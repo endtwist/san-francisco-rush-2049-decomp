@@ -36,7 +36,7 @@ void pp_res_load(s32 index)
     ResSlot *slot = &NAT_AT(arr_80156D38, index);
     u32 type = slot->type;
     s32 method = NAT_AT(arr_80123564, type);
-    s32 source = NAT_AT(arr_8011B5BC, type);
+    (void)NAT_AT(arr_8011B5BC, type);                  /* the bound check of the source table the ROM indexes here */
     u32 destination = slot->sub != 0 ? nat_word_get(slot->p0C) : slot->p0C;
     {
         nat_res_typed_drop((int)index);                                                  /* the slot loads new bytes: its loader objects go, and those of any resource that stood on the block */

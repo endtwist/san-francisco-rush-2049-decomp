@@ -17,9 +17,6 @@
 void pp_tree_insert(unk_80143F58_t *t, heap_800992AC_960 **pp, heap_800992AC_960 *n);
 extern s32 pp_snd_priority_cmp(heap_800992AC_960 *arg0, heap_800992AC_960 *arg1);
 
-/* the ROM address of the comparator the tree header holds (boot_gfx stores it): the replay and the thunk's check of the header only */
-static const u32 SND_PRIORITY_CMP_ROM = 0x8009539Cu;
-
 /* Inserts node n below the link `*pp` of the tree t: descends to the first empty link by the order of snd_priority_cmp (called with n and the node met; negative = first child, else second child),
  * stores n there as a leaf (both links cleared) and counts it in t->count. */
 void pp_tree_insert(unk_80143F58_t *t, heap_800992AC_960 **pp, heap_800992AC_960 *n)

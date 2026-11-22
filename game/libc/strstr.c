@@ -9,7 +9,6 @@
 #include <string.h>
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat_view.h"
 
 const char *pp_strstr(const char *haystack, const char *needle);
 
@@ -18,17 +17,4 @@ const char *pp_strstr(const char *haystack, const char *needle);
 const char *pp_strstr(const char *haystack, const char *needle)
 {
     return strstr(haystack, needle);
-}
-
-/* the strings of the harness: copied up to the terminating NUL (the game's loop does not read past it) */
-static u32 view_cstr(char *dst, u32 n64, u32 max)
-{
-    u32 i;
-    for (i = 0; i + 1 < max; i++) {
-        dst[i] = (char)(nat_word_get((n64 + i) & ~3u) >> (24 - 8 * ((n64 + i) & 3)));
-        if (dst[i] == 0)
-            return i;
-    }
-    dst[i] = 0;
-    return i;
 }

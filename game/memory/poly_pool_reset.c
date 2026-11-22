@@ -28,10 +28,10 @@ void pp_poly_pool_reset(void)
         poly_record_free((u32)node->handle);
         pool_node_remove(nat_map_n64(&skid_pool), nat_map_n64(node));
     }
-    unk_8015522C = nat_map_n64(effect_objs);
-    unk_80155224 = 100;
-    unk_80155228 = 36;
-    unk_80155220 = 1;
+    skid_pool.mem = effect_objs;
+    skid_pool.count = 100;
+    skid_pool.size = 36;
+    skid_pool.doubly = 1;
     pool_linked_list_init(nat_map_n64(&skid_pool));
     memset(skid_marks, 0, sizeof skid_marks);
 }

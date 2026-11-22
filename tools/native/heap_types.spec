@@ -629,6 +629,10 @@ root checkpoint_cells_tail 0x80151CF4 CheckpointCellsTail 10
 #   skid marks (game/audio/skid_marks_fade.c, pool at 0x80155220): the pool header (head of the active list +16, free list +20) and the
 #   100 nodes of 36 bytes from 0x80155B30. Only the node members the fade reads or writes are declared.
 struct SkidPool 24
+  doubly  0  u8
+  count   4  s32
+  size    8  s32
+  mem    12  ptr EffectObj
   active 16  ptr EffectObj
   free   20  ptr EffectObj
 global skid_pool 0x80155220 SkidPool

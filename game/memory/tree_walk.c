@@ -17,12 +17,6 @@ typedef void (*TreeWalkFn)(heap_800992AC_960 *node, s32 index);
 void pp_tree_walk(s32 arg0, heap_800992AC_960 *n, s32 *count, TreeWalkFn fn);
 extern void pp_snd_voice_rank_apply(heap_800992AC_960 *v, s32 dist);
 
-/* the ROM address of the callback, for the replay of the recorded call under the harness */
-static u32 walk_fn_rom(TreeWalkFn fn)
-{
-    return fn == pp_snd_voice_rank_apply ? 0x800951E0u : 0;
-}
-
 /* In-order walk of the tree below n: the first child, then fn(node, index) with the running index `*count`, which is incremented, then the second child. arg0 is passed down and otherwise unused. */
 void pp_tree_walk(s32 arg0, heap_800992AC_960 *n, s32 *count, TreeWalkFn fn)
 {
