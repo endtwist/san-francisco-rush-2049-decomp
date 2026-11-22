@@ -15,6 +15,8 @@
 #include "native/nat_locks.h"
 #include "rom_calls.h"
 s16 pp_text_line_height(void);
+void pp_text_draw(s16 x, s16 y, const u8 *object);
+s32 pp_text_width(const u8 *str, s16 maxlen);
 void pp_UpdateBlit(Blit *spr);
 s32 pp_text_font_set(s32 selection);
 void pp_text_depth_set(f32 value);
@@ -41,11 +43,11 @@ s32 pp_pause_menu_draw(Blit *blt)
         y = pp_text_line_height() * 2 + pause_panel.anchor_y;
         nat_font_set_locked(10);
         for (i = 0; i != 8; i++) {
-            u32 str;
+            const u8 *str;
 
             pp_text_color_set((s32)i == (s32)menurow ? 22 : 1);
-            str = nat_map_n64(nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 112) * 4u + (u32)i * 4u + 4u));
-            text_draw((s16)((u32)x - ((u32)text_width(str, -1) >> 1)), (s16)y, str);
+            str = nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 112) * 4u + (u32)i * 4u + 4u);
+            pp_text_draw((s16)((u32)x - ((u32)pp_text_width(str, -1) >> 1)), (s16)y, str);
             y = y + pp_text_line_height();
         }
         pp_text_depth_set(-1.0f);

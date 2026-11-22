@@ -420,7 +420,7 @@ void fe_cir_standings(void)
         if (k < num_humans)
             pp_text_strcpy(name, NAT_AT(players, k).handle_48->object->name);
         else
-            pp_text_strcpy(name, (const u8 *)nat_map_host(NAT_AT(gPlayerInputEnabled, rec->id_vj_id)));
+            pp_text_strcpy(name, NAT_AT(random_names, rec->id_vj_id).name);
         x1 = (s16)(x0 + 0xF);
         pp_text_draw_fitted((s16)x1, (s16)(y + 2), 0x78, name);
         race = cir_race_pick;

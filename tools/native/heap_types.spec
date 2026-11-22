@@ -3961,3 +3961,13 @@ array results_title_text 0x80120600 u8 12 fixed
 struct LanguageName 4
   text 0 ptr u8
 root language_names 0x801164D0 LanguageName 6 fixed
+#   the names the standings text prints (results_standings_text fills them, postrace_screen_draw draws them): five pointers to name strings
+struct StandingsName 4
+  name 0 ptr u8
+root standings_names 0x80143FE0 StandingsName 5 fixed
+#   the "%d" the post-race standings print a place with (ROM data; the three bytes the sessions read and the pad byte)
+array fmt_place 0x80120674 u8 4 fixed
+#   the table of 55 names the standings draw for rows without a record (pointers to ROM strings, 0x801147C8)
+struct RandomName 4
+  name 0 ptr u8
+root random_names 0x801147C8 RandomName 55 fixed

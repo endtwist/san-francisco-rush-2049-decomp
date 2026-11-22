@@ -72,7 +72,7 @@ void pp_results_standings_text(void)
 
         if (e == -1) {
             seed = w2_rand(seed);
-            arr_80143FE0[i] = gPlayerInputEnabled[(s32)((seed >> 16) & 0x7FFF) % 55];
+            standings_names[i].name = NAT_AT(random_names, (s32)((seed >> 16) & 0x7FFF) % 55).name;
             seed = w2_rand(seed);
             t = t + (f32)((s32)((seed >> 16) & 0x7FFF) % 1000) / 1000.0f;
             secs = w2_f2u(t);
@@ -80,9 +80,9 @@ void pp_results_standings_text(void)
             fmt = fmt_time_race;
         } else {
             if ((u32)e < 0x15u)
-                arr_80143FE0[i] = nat_map_n64(&NAT_AT(name_table, e));
+                standings_names[i].name = NAT_AT(name_table, e).chars;
             else
-                arr_80143FE0[i] = nat_peek_u32((u32)e) + 0x14u;      /* the slot a player handle names: the name inside its note object */
+                standings_names[i].name = (u8 *)nat_map_host(nat_peek_u32((u32)e) + 0x14u);      /* the slot a player handle names: the name inside its note object */
             t = NAT_AT(rank_weights[NAT_IDX(row, 12)].weight, kind * 5 + i);
             secs = w2_f2u(t);
             seed = secs;
