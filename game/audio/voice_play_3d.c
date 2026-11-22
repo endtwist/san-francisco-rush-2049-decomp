@@ -19,6 +19,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_host.h"
 #include "native/nat_bounds.h"
 #include "native/nat_thunk.h"
 #include "rom_calls.h"
@@ -192,10 +193,10 @@ s32 pp_voice_play_3d(const f32 *pos, u32 a1, f32 volume, f32 a3, f32 x, f32 y, u
     (void)a3;
     if (snd_buffers.voice_manager == 0)
         return -1;
-    rom_osRecvMesg(0x80142728u, 0, 1);
+    nat_snd_lock_take();
     cam = entity_at(voice_entity_alloc());
     if (cam == NULL) {
-        rom_osSendMesg(0x80142728u, 0, 0);
+        nat_snd_lock_give();
         return -1;
     }
     cam->x_c = pos[0];
@@ -223,14 +224,14 @@ s32 pp_voice_play_3d(const f32 *pos, u32 a1, f32 volume, f32 a3, f32 x, f32 y, u
     object->f16 = -2.0f;
     node->camera = cam;
     result = cam->tag = node->tag;
-    rom_osSendMesg(0x80142728u, 0, 0);
-    rom_osSendMesg(0x801427A8u, nat_map_n64(object), 0);
-    rom_osRecvMesg(0x80142728u, 0, 1);
+    nat_snd_lock_give();
+    nat_snd_cmd_post(object);
+    nat_snd_lock_take();
     if (cam->active == 0) {
         ll_insert_before(&active_l, cam, entity_at(voice_entity_active_list.head));
         cam->queued = 1;
     }
-    rom_osSendMesg(0x80142728u, 0, 0);
+    nat_snd_lock_give();
     return (s32)result;
 }
 

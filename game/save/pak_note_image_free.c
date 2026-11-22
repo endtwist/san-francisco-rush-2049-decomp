@@ -19,6 +19,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_host.h"
 #include "native/nat_bounds.h"
 #include "native/nat_heap.h"
 #include "rom_calls.h"
@@ -136,9 +137,9 @@ void pp_pak_note_image_free(PakNoteHandle *h)
     if (s->enabled != 0) {
         u32 data = (u32)s->enabled;
 
-        rom_osRecvMesg(0x80152770u, 0, 1);
+        osRecvMesg(nat_heap_lock(), NULL, OS_MESG_BLOCK);
         note_heap_free(data, 0);
-        rom_osSendMesg(0x80152770u, 0, 0);
+        osSendMesg(nat_heap_lock(), NULL, OS_MESG_NOBLOCK);
         s->enabled = 0;
         NAT_AT(NAT_AT(paks, s->port).file_busy, s->file) = 0;
     }

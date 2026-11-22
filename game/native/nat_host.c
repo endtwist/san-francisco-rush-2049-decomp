@@ -333,3 +333,48 @@ int32_t nat_lzss_decompress(const uint8_t *src, size_t srclen, uint8_t *dst, siz
 
 /* the harness hook of nat_stage.h (tools/native/harness/dc_main.c sets it; the game leaves it 0) */
 void (*nat_stage_hook)(unsigned n64, unsigned words) = 0;
+
+/* the sound command lock (the one-token queue every sound call takes around its work on the sound lists and command pool) */
+static OSMesgQueue s_snd_lock;
+static OSMesg s_snd_lock_msg[1];
+static int s_snd_lock_ready;
+
+OSMesgQueue *nat_snd_lock(void)
+{
+    if (!s_snd_lock_ready) {
+        osCreateMesgQueue(&s_snd_lock, s_snd_lock_msg, 1);
+        osSendMesg(&s_snd_lock, NULL, OS_MESG_NOBLOCK);
+        s_snd_lock_ready = 1;
+    }
+    return &s_snd_lock;
+}
+
+/* the sound command queue (128 slots; the sound command thread receives from it, a command is the pointer of its block) */
+static OSMesgQueue s_snd_cmd_queue;
+static OSMesg s_snd_cmd_msg[128];
+static int s_snd_cmd_ready;
+
+OSMesgQueue *nat_snd_cmd_queue(void)
+{
+    if (!s_snd_cmd_ready) {
+        osCreateMesgQueue(&s_snd_cmd_queue, s_snd_cmd_msg, 128);
+        s_snd_cmd_ready = 1;
+    }
+    return &s_snd_cmd_queue;
+}
+
+/* the serial interface lock (Controller Pak, controllers and rumble share it): created with its token when the game's flag `siq_created` is
+ * still clear, so a second call of nat_si_queue_create starts the queue over, as the original's osCreateMesgQueue did */
+static OSMesgQueue s_si_queue;
+static OSMesg s_si_queue_msg[1];
+
+OSMesgQueue *nat_si_queue(void)
+{
+    return &s_si_queue;
+}
+
+void nat_si_queue_create(void)
+{
+    osCreateMesgQueue(&s_si_queue, s_si_queue_msg, 1);
+    osSendMesg(&s_si_queue, NULL, OS_MESG_NOBLOCK);
+}

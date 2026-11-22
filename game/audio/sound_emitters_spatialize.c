@@ -20,6 +20,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_host.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
 s32 pp_voice_is_active(s32 id);
@@ -51,7 +52,7 @@ void pp_sound_emitters_spatialize(void)
 {
     const f32 zero = 0.0f, one = 1.0f;
     heap_800C84FC_2816 *emitter;
-    rom_osRecvMesg(0x80142728u, 0, 1);
+    nat_snd_lock_take();
     emitter = entity_obj(voice_entity_active_list.head);
     while (emitter != NULL) {
         heap_800C84FC_2816 *next = emitter->next;
@@ -135,7 +136,7 @@ void pp_sound_emitters_spatialize(void)
         }
         emitter = next;
     }
-    rom_osSendMesg(0x80142728u, 0, 0);
+    nat_snd_lock_give();
 }
 
 PPRet pp_thunk_sound_emitters_spatialize(const PPArg *a)

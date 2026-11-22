@@ -15,10 +15,13 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_host.h"
 #include "native/nat_bounds.h"
 #include "audio/nat_frame.h"
 #include "rom_calls.h"
 #undef pak_note_flush_locked   /* rom_calls.h: the registry call macro of this function */
+#undef pak_note_flush          /* the native function (game/save/pak_note_flush.c) is called directly */
+s32 pak_note_flush(PakNoteHandle *h, s32 mode);
 
 s32 pak_note_flush_locked(PakNoteHandle *h, s32 mode);
 
@@ -29,16 +32,15 @@ s32 pak_note_flush_locked(PakNoteHandle *h, s32 mode)
 
     if (siq_created == 0) {
         siq_created = 1;
-        rom_osCreateMesgQueue(0x801497D0u, 0x801527E4u, 1);
-        rom_osSendMesg(0x801497D0u, 0, 0);
+        nat_si_queue_create();
     }
-    rom_osRecvMesg(0x801497D0u, nat_map_n64(NAT_FRAME_SLOT(0x58, 0x4C)), 1);
+    nat_si_lock_take();
     pk->busy = 1;
     pk->result = 0;
-    v = pak_note_flush(nat_map_n64(h), (u32)mode);
+    v = pak_note_flush(h, mode);
     pk->result = (s8)v;
     pk->busy = 0;
-    rom_osSendMesg(0x801497D0u, 0, 0);
+    nat_si_lock_give();
     return pk->result;
 }
 

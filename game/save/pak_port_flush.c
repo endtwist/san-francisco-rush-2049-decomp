@@ -19,9 +19,12 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_host.h"
 #include "native/nat_bounds.h"
 #include "audio/nat_frame.h"
 #include "rom_calls.h"
+#undef pak_note_flush          /* the native function (game/save/pak_note_flush.c) is called directly */
+s32 pak_note_flush(PakNoteHandle *h, s32 mode);
 
 s32 pp_pak_port_flush(s32 index, s32 mode);
 
@@ -36,10 +39,9 @@ s32 pp_pak_port_flush(s32 index, s32 mode)
     }
     if (!siq_created) {
         siq_created = 1;
-        rom_osCreateMesgQueue(0x801497D0u, 0x801527E4u, 1);
-        rom_osSendMesg(0x801497D0u, 0, 0);
+        nat_si_queue_create();
     }
-    rom_osRecvMesg(0x801497D0u, nat_map_n64(NAT_FRAME_SLOT(8, 0)), 1);
+    nat_si_lock_take();
     port->busy = 1;
     node = pak_note_lists[index].head;
     while (node != NULL) {
@@ -47,7 +49,7 @@ s32 pp_pak_port_flush(s32 index, s32 mode)
         PakNoteHandle *next = file->next;
 
         if (file->enabled != 0 && NAT_AT(port->file_on, file->file) != 0) {
-            if (!pak_note_flush(nat_map_n64(node), (u32)mode)) {
+            if (!pak_note_flush(node, mode)) {
                 break;
             }
             port->result = 1;
@@ -55,7 +57,7 @@ s32 pp_pak_port_flush(s32 index, s32 mode)
         node = next;
     }
     port->busy = 0;
-    rom_osSendMesg(0x801497D0u, 0, 0);
+    nat_si_lock_give();
     return node == NULL;
 }
 

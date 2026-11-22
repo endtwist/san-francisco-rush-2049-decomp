@@ -96,4 +96,17 @@ int32_t nat_inflate_ram(const uint8_t *src, size_t srclen, uint8_t *dst, size_t 
  * length = (b1 & 15) + 2; distance 0 with length nibble 0 ends the stream. The bytes written, or -1 on a bad pair / short input /
  * full output. */
 int32_t nat_lzss_decompress(const uint8_t *src, size_t srclen, uint8_t *dst, size_t dstcap);
+/* the sound command lock and command queue (the sound functions of game/audio) */
+OSMesgQueue *nat_snd_lock(void);
+static inline void nat_snd_lock_take(void) { osRecvMesg(nat_snd_lock(), NULL, OS_MESG_BLOCK); }
+static inline void nat_snd_lock_give(void) { osSendMesg(nat_snd_lock(), NULL, OS_MESG_NOBLOCK); }
+OSMesgQueue *nat_snd_cmd_queue(void);
+static inline void nat_snd_cmd_post(void *command) { osSendMesg(nat_snd_cmd_queue(), command, OS_MESG_NOBLOCK); }
+/* the serial interface queue of the Controller Pak, controller and rumble code: nat_si_queue_create makes it with its one token (callers
+ * do it while the game flag siq_created is clear and set the flag), take / give are the lock */
+OSMesgQueue *nat_si_queue(void);
+void nat_si_queue_create(void);
+static inline void nat_si_lock_take(void) { osRecvMesg(nat_si_queue(), NULL, OS_MESG_BLOCK); }
+static inline void nat_si_lock_give(void) { osSendMesg(nat_si_queue(), NULL, OS_MESG_NOBLOCK); }
+
 #endif

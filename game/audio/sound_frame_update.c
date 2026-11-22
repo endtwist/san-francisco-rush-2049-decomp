@@ -25,6 +25,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_host.h"
 #include "native/nat_bounds.h"
 #include "nat_frame.h"
 #include "rom_calls.h"
@@ -61,7 +62,7 @@ void pp_sound_frame_update(void)
     if (snd_manager.running) {
         sound_emitters_spatialize();
         sound_emitter_schedule();
-        rom_osRecvMesg(0x80142728u, 0, 1);
+        nat_snd_lock_take();
         snd_priority_tree_80143F60.root = 0;
         unk_80143F58.count = 0;
         snd_cmds.stop_count = 0;
@@ -97,15 +98,15 @@ void pp_sound_frame_update(void)
         }
         *NAT_FRAME_SLOT(8, 0) = 0;
         tree_walk(nat_map_n64(&unk_80143F58), snd_priority_tree_80143F60.root, nat_map_n64(NAT_FRAME_SLOT(8, 0)), 0x800951E0u);
-        rom_osSendMesg(0x80142728u, 0, 0);
+        nat_snd_lock_give();
         for (i = 0; i < snd_cmds.stop_count; i++)
-            rom_osSendMesg(0x801427A8u, NAT_AT(arr_80143CF0, i), 0);
+            nat_snd_cmd_post(nat_map_host(NAT_AT(arr_80143CF0, i)));
         for (i = 0; i < snd_cmds.start_count; i++)
-            rom_osSendMesg(0x801427A8u, NAT_AT(arr_80143AE8, i), 0);
+            nat_snd_cmd_post(nat_map_host(NAT_AT(arr_80143AE8, i)));
     }
-    rom_osRecvMesg(0x80142728u, 0, 1);
+    nat_snd_lock_take();
     voices_update();
-    rom_osSendMesg(0x80142728u, 0, 0);
+    nat_snd_lock_give();
 }
 
 PPRet pp_thunk_sound_frame_update(const PPArg *a)

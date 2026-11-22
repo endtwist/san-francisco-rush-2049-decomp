@@ -13,6 +13,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_host.h"
 #include "native/nat_snd.h"
 #include "native/nat_thunk.h"
 #include "rom_calls.h"
@@ -34,7 +35,7 @@ static heap_800992AC_5440 *snd_node_find(s32 h)
 void pp_voice_position_set(s32 h, const f32 *p, s32 unused, f32 a, f32 b)
 {
     heap_800992AC_5440 *node;
-    rom_osRecvMesg(0x80142728u, 0, 1);
+    nat_snd_lock_take();
     node = snd_node_find(h);
     if (node != NULL) {
         heap_800C84FC_2816 *c = node->camera;
@@ -47,7 +48,7 @@ void pp_voice_position_set(s32 h, const f32 *p, s32 unused, f32 a, f32 b)
             c->x_1c = a > 1.0f ? 1.0f : a;
         c->f36 = b;
     }
-    rom_osSendMesg(0x80142728u, 0, 0);
+    nat_snd_lock_give();
 }
 
 PPRet pp_thunk_voice_position_set(const PPArg *a)
