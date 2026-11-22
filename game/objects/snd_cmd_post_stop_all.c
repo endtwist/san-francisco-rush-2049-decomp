@@ -11,6 +11,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+SndCmdSlot *pp_snd_cmd_alloc(void);
 
 #define SND_LOCK 0x80142728u /* message queue of the command lock (a host-owned queue) */
 #define SND_CMDQ 0x801427A8u /* the sound thread's command queue */
@@ -22,7 +23,7 @@ void pp_snd_cmd_post_stop_all(void)
     SndCmdSlot *cmd;
 
     rom_osRecvMesg(SND_LOCK, 0, 1);
-    cmd = (SndCmdSlot *)nat_ptr((u32)snd_cmd_alloc());
+    cmd = pp_snd_cmd_alloc();
     /* snd_cmd_alloc returns 0 when all 128 blocks are busy; the original then stores at address 2, which is no member */
     if (cmd != NULL)
         cmd->kind = 7;
