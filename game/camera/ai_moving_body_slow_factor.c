@@ -13,7 +13,6 @@
  * ROM: 0x800BEE2C (496 bytes)
  */
 #include "pp_rt.h"
-#include "rom_calls.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "physics/movcoll_native.h"

@@ -13,7 +13,6 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
 #include "hud/blit_native.h"
 
 s32 pp_hud_crossbones_anim(Blit *blit);

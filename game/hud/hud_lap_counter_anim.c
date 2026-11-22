@@ -15,7 +15,6 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_str.h"
-#include "rom_calls.h"
 #include "frontend/text_native.h"
 #include "render/rdl_text.h"
 

@@ -23,10 +23,8 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_voice.h"
-#include "rom_calls.h"
 void pp_snd_set_mono(u8 value);
 s32 pp_snd_voice_start(rec57_t *voice, f32 volume, f32 pan);
-#undef voice_request_stop
 
 void pp_voices_update(void);
 s32 pp_sndFXKeyOff(u32 identifier);

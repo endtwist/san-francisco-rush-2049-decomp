@@ -18,14 +18,7 @@
 #include "native/nat_args.h"
 #include "native/nat_bounds.h"
 #include "native/nat_idx.h"
-#include "rom_calls.h"
 
-#undef scene_node_free /* the converted functions are called directly */
-#undef scene_node_hide
-#undef scene_node_show
-#undef vec3_normalize
-#undef LookInDir
-#undef mat3_copy
 
 void scene_node_free(s16 index, s32 free_children, s32 free_siblings);   /* render/scene_node_free.c */
 void scene_node_hide(s32 node, s32 mode, u32 views);                     /* render/scene_node_hide.c */

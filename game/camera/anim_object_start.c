@@ -19,7 +19,6 @@
  * dc-direct: 0x800C085C=objects/anim_path_reset.c
  */
 #include "pp_rt.h"
-#include "rom_calls.h"
 #undef anim_object_start     /* rom_calls.h: the registry call of this function */
 #include "native/nat_idx.h"
 #include "native/types.h"
