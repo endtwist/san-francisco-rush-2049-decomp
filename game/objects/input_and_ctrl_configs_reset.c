@@ -10,8 +10,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "rom_calls.h"
-#undef input_init
+void pp_profile_controls_default(s8 *controls);
 void pp_input_init(void);
 
 void pp_input_and_ctrl_configs_reset(void);
@@ -22,9 +21,9 @@ void pp_input_and_ctrl_configs_reset(void)
     s32 i;
 
     pp_input_init();
-    profile_controls_default(nat_map_n64(&unk_8013C228[0]));
+    pp_profile_controls_default((s8 *)unk_8013C228);
     for (i = 0; i < 4; i++)
-        rom_memcpy(nat_map_n64(&ctrl_config[i]), nat_map_n64(&unk_8013C228[0]), 10);
+        memcpy(ctrl_config[i].values, unk_8013C228, 10);
 }
 
 PPRet pp_thunk_input_and_ctrl_configs_reset(const PPArg *a)

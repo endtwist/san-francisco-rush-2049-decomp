@@ -21,10 +21,7 @@
 #include "native/nat_args.h"
 #include "native/nat_bounds.h"
 #include "audio/nat_frame.h"
-#include "rom_calls.h"
-#undef effect_node_free
-#undef scene_node_hide
-#undef scene_node_show
+void pp_rotateuv(const f32 *angles, f32 *mat);
 void effect_node_free(EffectNode *node, s32 unlink);
 void scene_node_hide(s32 node, s32 mode, u32 views);
 void scene_node_show(s32 node, s32 mode, u32 views);
@@ -48,12 +45,12 @@ void pp_track_prop_car_match_update(EffectNode *node, s16 on)
     t = (TexAnimModel *)nat_obj_at(NAT_SID_TexAnimModel, nat_map_n64(node->link));
     if (t->flags & 2) {
         const AngleVec *vel = (const AngleVec *)nat_obj_at(NAT_SID_AngleVec, nat_map_n64(t->data));
-        u32 angles = nat_map_n64(NAT_FRAME_SLOT(16, 0));
+        f32 angles[3];
 
-        nat_st_f32(angles + 0, vel->v[0] * tick_dt);
-        nat_st_f32(angles + 4, vel->v[1] * tick_dt);
-        nat_st_f32(angles + 8, vel->v[2] * tick_dt);
-        rotateuv(angles, nat_map_n64(&t->mat[0]));
+        angles[0] = vel->v[0] * tick_dt;
+        angles[1] = vel->v[1] * tick_dt;
+        angles[2] = vel->v[2] * tick_dt;
+        pp_rotateuv(angles, &t->mat[0]);
         return;
     }
     handle = (s32)(((u32)(u16)t->handle_hi << 16) | (u16)t->id);

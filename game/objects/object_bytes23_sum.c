@@ -7,7 +7,8 @@
  * ROM: 0x800B7128 (72 bytes)
  */
 #include "pp_rt.h"
-#include "rom_calls.h"
+u8 pp_text_glyph_height(void);
+u8 pp_object_type_byte3_get(void);
 
 s16 pp_object_bytes23_sum(void);
 
@@ -16,8 +17,8 @@ s16 pp_object_bytes23_sum(void)
 {
     {
         u8 first;
-        first = (u8)text_glyph_height();
-        return (s16)(first + (u8)object_type_byte3_get());
+        first = pp_text_glyph_height();
+        return (s16)(first + pp_object_type_byte3_get());
     }
 }
 

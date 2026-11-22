@@ -25,6 +25,7 @@
 #include "native/nat_nb.h"
 #include "audio/nat_frame.h"
 #include "rom_calls.h"
+void pp_text_draw(s16 x, s16 y, const u8 *object);
 #undef snd_play
 #undef text_color_set
 #undef text_depth_set
@@ -40,7 +41,7 @@ s32 pp_hud_time_remaining_clock(s32 arg0);
 s32 pp_hud_time_remaining_clock(s32 arg0)
 {
     u8 digit[5];
-    u32 str;
+    u8 str[2];
     u32 lock;
     s32 mode;
     f32 left;
@@ -112,20 +113,19 @@ s32 pp_hud_time_remaining_clock(s32 arg0)
     wc = pp_font_char_width(0x3A);
     wcol = wc + 1;
     x -= (wd * 3 + wc + 1) / 2;
-    str = nat_map_n64(NAT_FRAME_SLOT(0xD8, 0xC8));
     for (k = 0; k < 5; k++) {
         u8 ch = digit[k];
 
-        nb_put8(str + 1, 0);
-        nb_put8(str, ch);
+        str[1] = 0;
+        str[0] = ch;
         if (!(k < 1) || ch != '0') {
             s32 ys = (s16)y;
             s32 y1 = (s16)(y + 1);
 
             pp_text_color_set(0);
-            text_draw((s32)(s16)(x + 1), y1, str);
+            pp_text_draw((s16)(x + 1), (s16)y1, str);
             pp_text_color_set(14);
-            text_draw((s32)(s16)x, ys, str);
+            pp_text_draw((s16)x, (s16)ys, str);
         }
         if (k == 1 || k == 2)
             x += (wd + wcol) / 2;

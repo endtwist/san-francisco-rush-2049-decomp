@@ -13,8 +13,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "rom_calls.h"
-#undef effect_node_free
+void pp_rotateuv(const f32 *angles, f32 *mat);
 void effect_node_free(EffectNode *node, s32 unlink);
 
 void pp_object_rotate_countdown_update(EffectNode *node, s16 mode);
@@ -31,7 +30,7 @@ void pp_object_rotate_countdown_update(EffectNode *node, s16 mode)
         count = model->count;
         if (count != 0) {
             model->count = (s16)(count - 1);
-            rotateuv(nat_map_n64(model->data), nat_map_n64(&model->mat[0]));
+            pp_rotateuv((const f32 *)nat_obj_at(NAT_SID_AngleVec, nat_map_n64(model->data)), model->mat);
             count = model->count;
         }
         if (count == 0)

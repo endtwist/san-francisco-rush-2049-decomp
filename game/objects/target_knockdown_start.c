@@ -13,8 +13,9 @@
 #include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "rom_calls.h"
 #include "native/nat_buf.h"
+EffectNode *effect_node_alloc(void);
+void LookInDir(const f32 *dir, f32 (*m)[3]);
 s32 pp_car_sfx_play_at(s32 sound, s32 slot, const f32 *position, u8 mode);
 
 void pp_target_knockdown_start(Target *t);
@@ -25,11 +26,10 @@ void pp_target_knockdown_start(Target *t)
     EffectNode *node;
 
     t->state = 7;
-    node = (EffectNode *)nat_map_host(effect_node_alloc());
+    node = effect_node_alloc();
     if (node != NULL) {
         const CarData *car;
         f32 dir[3];
-        u32 dir_addr;
 
         node->count = 0;
         node->unk_14 = info->animation;
@@ -39,9 +39,7 @@ void pp_target_knockdown_start(Target *t)
         dir[0] = car->dir_14[0] * 0.125f;
         dir[1] = car->dir_14[1] * 0.125f;
         dir[2] = car->dir_14[2] * 0.125f;
-        dir_addr = nat_local_addr(dir, sizeof dir);
-        LookInDir(dir_addr, nat_map_n64(t->uv));
-        nat_local_release(dir);
+        LookInDir(dir, (f32 (*)[3])t->uv);
         t->flags = (u8)(t->flags & ~6);
         node->next = freelist;
         freelist = node;

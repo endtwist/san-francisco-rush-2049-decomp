@@ -12,7 +12,7 @@
 #include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "rom_calls.h"
+EffectNode *effect_node_alloc(void);
 s32 pp_car_sfx_play_at(s32 sound, s32 slot, const f32 *position, u8 mode);
 
 void pp_target_hit_stationary_start(Target *t);
@@ -23,7 +23,7 @@ void pp_target_hit_stationary_start(Target *t)
     EffectNode *node;
 
     t->state = 12;
-    node = (EffectNode *)nat_map_host(effect_node_alloc());
+    node = effect_node_alloc();
     if (node != NULL) {
         node->count = 0;
         node->unk_14 = info->animation;

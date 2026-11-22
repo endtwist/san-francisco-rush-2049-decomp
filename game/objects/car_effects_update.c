@@ -25,16 +25,13 @@
 #include "native/nat_stage.h"
 #include "render/car_native.h"
 #include "crash/crash.h"
-#include "rom_calls.h"
-#undef car_skids_update
 void car_skids_update(s32 slot);
 
 void pp_car_effects_update(s16 player);
 
 _Static_assert(offsetof(Car, sviscode_3) == offsetof(Car, sviscode) + 3 * sizeof(u16), "the effect states are not four consecutive halfwords");
 
-/* the registry call or, at the switch, the direct call of crash_effect_spawn */
-#define SPAWN(player, type, alt) NAT_CALL(rom_crash_effect_spawn((player), (type), (alt), 0), (crash_effect_spawn)((player), (type), (alt), NULL))
+#define SPAWN(player, type, alt) crash_effect_spawn((player), (type), (alt), NULL)
 
 /* cpak_read @ 0x800B0180 */
 void pp_car_effects_update(s16 player_w)

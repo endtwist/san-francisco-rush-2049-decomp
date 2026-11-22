@@ -15,8 +15,7 @@
 #include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "rom_calls.h"
-#undef mat3_rotate_y
+EffectNode *effect_node_alloc(void);
 void mat3_rotate_y(f32 angle, f32 (*uv)[3]);
 s32 pp_car_sfx_play_at(s32 sound, s32 slot, const f32 *position, u8 mode);
 
@@ -30,7 +29,7 @@ void pp_target_hit_turn_start(Target *t)
     f32 dot;
 
     t->state = 7;
-    v = (EffectNode *)nat_map_host(effect_node_alloc());
+    v = effect_node_alloc();
     if (v == NULL)
         return;
     v->count = 0;

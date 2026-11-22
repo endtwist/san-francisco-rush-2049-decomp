@@ -22,6 +22,7 @@
 #include "native/nat_args.h"
 #include "audio/nat_frame.h"
 #include "rom_calls.h"
+void pp_rotateuv(const f32 *angles, f32 *mat);
 #undef effect_node_free
 #undef scene_node_free
 void effect_node_free(EffectNode *node, s32 unlink);
@@ -44,7 +45,7 @@ void pp_debris_object_update(EffectNode *obj, s16 mode)
     TexAnimModel *m;
     AngleVec *w;
     AngleVec *v;
-    u32 angles;
+    f32 angles[3];
     u32 phys;
 
     if (mode == 0) {
@@ -63,11 +64,10 @@ void pp_debris_object_update(EffectNode *obj, s16 mode)
     m->pos[1] = m->pos[1] + (v->v[1] + arr_80121DDC[1] * 0.15f);
     v->v[2] = v->v[2] + arr_80121DDC[2] * 0.15f;
     m->pos[2] = m->pos[2] + (v->v[2] + arr_80121DDC[2] * 0.15f);
-    angles = nat_map_n64(NAT_FRAME_SLOT(40, 24));
-    nat_st_f32(angles + 0, w->v[0] * tick_dt);
-    nat_st_f32(angles + 4, w->v[1] * tick_dt);
-    nat_st_f32(angles + 8, w->v[2] * tick_dt);
-    rotateuv(angles, nat_map_n64(&m->mat[0]));
+    angles[0] = w->v[0] * tick_dt;
+    angles[1] = w->v[1] * tick_dt;
+    angles[2] = w->v[2] * tick_dt;
+    pp_rotateuv(angles, &m->mat[0]);
     obj->value = obj->value - tick_dt;
     if (obj->value <= 0.0f)
         pp_debris_remove(obj, m, &NAT_AT(object_models, m->type));
