@@ -21,12 +21,14 @@
 #include "rom_calls.h"
 
 #undef frame_event_dispatch /* rom_calls.h: the registry call macro of this function */
+#undef frame_task_submit    /* the function itself is called */
 
 #define EVENT_QUEUE 0x8002ECF8u           /* gRetraceMesgQueue: the scheduler's messages */
 #define FRAME_DONE_QUEUE 0x8002ECC0u      /* gEventMesgQueue */
 #define SYNC_MAGIC 0x80142D90u            /* gSyncMagic: the message posted when a frame can start */
 
 void frame_event_dispatch(void);
+void frame_task_submit(void);
 void pp_snd_pre_nmi(void);
 void pp_rumble_init_all(void);
 void pp_gfx_frame_begin(void);
