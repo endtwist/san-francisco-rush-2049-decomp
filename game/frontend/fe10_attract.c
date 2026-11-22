@@ -594,9 +594,9 @@ PPRet pp_thunk_att_pos(const PPArg *a)
     return r;
 }
 
-static const PPPortInfo at_800C0AC0 = { "anim_object_update", 0x800C0AC0u, "ii", 'v', 32, pp_thunk_anim_object_update, 'h' };
-static const PPPortInfo at_800C00E0 = { "att_rot", 0x800C00E0u, "i", 'v', 32, pp_thunk_att_rot, 'h' };
-static const PPPortInfo at_800C04CC = { "att_pos", 0x800C04CCu, "i", 'v', 32, pp_thunk_att_pos, 'h' };
+static const PPPortInfo info_anim_object_update = { "anim_object_update", 0x800C0AC0u, "ii", 'v', 32, pp_thunk_anim_object_update, 'h' };
+static const PPPortInfo info_att_rot = { "att_rot", 0x800C00E0u, "i", 'v', 32, pp_thunk_att_rot, 'h' };
+static const PPPortInfo info_att_pos = { "att_pos", 0x800C04CCu, "i", 'v', 32, pp_thunk_att_pos, 'h' };
 /* The one port of these three addresses. The frame counter of the task is not truncated to 16 bits before the comparison with the frame count (the ROM computes the next frame as 32 bits and compares it
  * with slt, so a task counter and frame count of 0x7FFF reset the counter and leave the colour table alone). */
-const PPPortInfo *const fe10_attract_entries[] = { &at_800C0AC0, &at_800C00E0, &at_800C04CC, NULL };
+const PPPortInfo *const fe10_attract_entries[] = { &info_anim_object_update, &info_att_rot, &info_att_pos, NULL };

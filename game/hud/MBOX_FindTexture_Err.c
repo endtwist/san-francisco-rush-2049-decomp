@@ -16,6 +16,7 @@
 #include "native/nat_bounds.h"
 #include "native/loaders/nl_objs.h"
 #include "native/nat_search.h"
+#include "audio/nat_frame.h"
 #include "rom_calls.h"
 s8 pp_res_slot_loaded_get(s32 arg0);
 

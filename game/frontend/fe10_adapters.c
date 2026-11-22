@@ -24,12 +24,12 @@ static PPRet t_track_leave(const PPArg *a) { RET0; (void)a; fe_track_leave(); re
 
 static PPRet t_car(const PPArg *a) { RET0; (void)a; fe_car_screen(); return r; }
 static PPRet t_car_setup(const PPArg *a) { RET0; (void)a; fe_car_setup(); return r; }
-static const PPPortInfo fe10_803A1EAC = { "fe_car_screen", 0x803A1EACu, "", 'v', 32, t_car, 'A' };
-static const PPPortInfo fe10_803A0FD8 = { "fe_car_setup", 0x803A0FD8u, "", 'v', 32, t_car_setup, 'A' };
-static const PPPortInfo fe10_8038E5DC = { "fe_track_screen", 0x8038E5DCu, "", 'v', 32, t_track, 'A' };
-static const PPPortInfo fe10_8038B940 = { "fe_track_leave", 0x8038B940u, "", 'v', 32, t_track_leave, 'A' };
+static const PPPortInfo info_fe_car_screen = { "fe_car_screen", 0x803A1EACu, "", 'v', 32, t_car, 'A' };
+static const PPPortInfo info_fe_car_setup = { "fe_car_setup", 0x803A0FD8u, "", 'v', 32, t_car_setup, 'A' };
+static const PPPortInfo info_fe_track_screen = { "fe_track_screen", 0x8038E5DCu, "", 'v', 32, t_track, 'A' };
+static const PPPortInfo info_fe_track_leave = { "fe_track_leave", 0x8038B940u, "", 'v', 32, t_track_leave, 'A' };
 
-static const PPPortInfo *const g_core[] = { &fe10_8038E5DC, &fe10_8038B940, &fe10_803A1EAC, &fe10_803A0FD8, NULL };
+static const PPPortInfo *const g_core[] = { &info_fe_track_screen, &info_fe_track_leave, &info_fe_car_screen, &info_fe_car_setup, NULL };
 /* per-group lists of the further SELECT TRACK / car-select statics (game/frontend/fe10_<group>.c) */
 extern const PPPortInfo *const fe10_tracksetup_entries[], *const fe10_trackframe_entries[],
     *const fe10_carfns1_entries[], *const fe10_carfns2_entries[], *const fe10_cheats_entries[];
