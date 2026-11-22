@@ -22,7 +22,9 @@
 #include "native/nat_bounds.h"
 #include "car_native.h"
 #include "scene_native.h"
-#include "rom_calls.h"
+
+s32 scene_node_create_owned(s32 id, s16 layer, s16 parent, s32 flags, s16 row, s16 col, s32 dynamic);
+void scene_node_hide(s32 node, s32 mode, u32 views);
 
 void pp_car_anim_slot_init(s16 slot, s16 idx);
 

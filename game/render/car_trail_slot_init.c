@@ -7,16 +7,19 @@
  * hides it and calls car_vis_flag_clear for the slot.
  *
  * ROM: 0x800B0A88 (448 bytes)
- * Native: the pose vector is a local; scene_node_pose_set still takes its N64 address (nat_local_addr) until it is converted. A slot above the
+ * Native: the pose vector is a local passed to scene_node_pose_set. A slot above the
  * six cars, or a trail slot index past the 21 slots of the table, is a fault (the original wrote into whatever followed the table).
  */
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "native/nat_buf.h"
 #include "car_native.h"
-#include "rom_calls.h"
+
+s32 scene_node_create_owned(s32 id, s16 layer, s16 parent, s32 flags, s16 row, s16 col, s32 dynamic);
+void scene_node_pose_set(s16 node, const f32 *pos, const f32 *mat);
+void scene_node_hide(s32 node, s32 mode, u32 views);
+void car_vis_flag_clear(s16 car, s16 which);
 
 void pp_car_trail_slot_init(s16 slot, s16 idx);
 
@@ -33,7 +36,6 @@ void pp_car_trail_slot_init(s16 slot, s16 idx)
     s32 type;
     s32 tex;
     f32 pos[3];
-    u32 pos_addr;
 
     if (game_mode == 2 || game_mode == 6 || car->s7CA != 0) {
         entry->cb = 0;
@@ -48,9 +50,7 @@ void pp_car_trail_slot_init(s16 slot, s16 idx)
     pos[1] = NAT_AT(arr_8011B4B4, type).unk_4;
     tex = NAT_AT(car_param_idx.v, 13 + slot * 13 + type) * 4 + idx;
     entry->handle = (s16)scene_node_create_owned((s32)NAT_AT(texframes, 218 + tex + TRAIL_TEX_FIRST).tex_id_0, 15, NAT_AT(car_part_slots, slot).id_0[0], 0, (s32)slot, -1, 1);
-    pos_addr = nat_local_addr(pos, sizeof pos);
-    scene_node_pose_set(entry->handle, pos_addr, 0);
-    nat_local_release(pos);
+    scene_node_pose_set(entry->handle, pos, NULL);
     scene_node_hide(entry->handle, 1, 15);
     car_vis_flag_clear(slot, idx);
 }

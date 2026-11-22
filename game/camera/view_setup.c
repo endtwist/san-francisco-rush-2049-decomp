@@ -11,12 +11,11 @@
  * ROM: 0x800A5908 (312 bytes)
  */
 #include "pp_rt.h"
-#include "rom_calls.h"
-#undef view_setup   /* rom_calls.h names the callers' macro; this file defines the function */
 #include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat.h"
 void pp_fill_color_set(u16 color);
+arr_8017A510_t *view_projection_set(s32 idx, f32 fovx, f32 fovy, f32 width, f32 height, f32 nearz, f32 farz);
 
 void view_setup(s32 index, Vp16 *first, Rect16 *bounds, f32 horizontal, f32 vertical, f32 width, f32 height, f32 near_plane, f32 far_plane);
 

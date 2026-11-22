@@ -11,7 +11,7 @@
  *
  * ROM: 0x80093B20 (3280 bytes)
  * Native: the palette of the track is a table of 32 colour words that arr_8011AF90 names by address (a word table of the rodata: read with
- * nat_peek_u32); the colour words are locals (the part colour's address goes to car_parts_color_set through nat_local_addr).
+ * nat_peek_u32); the colour words are locals; the scene-node, part and colour callees are direct calls (the visual record the part call takes is the slot, its scene-node handle member).
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -21,8 +21,20 @@
 #include "car_native.h"
 #include "scene_native.h"
 #include "rom_calls.h"
+#undef scene_node_hide            /* the converted functions, called directly */
+#undef scene_node_show
+#undef car_exhaust_flames_update
+#undef car_parts_color_set
+#undef car_model_texture_get
+#undef visual_part_show_set
 
 void pp_car_draw_cb(CarSlot *ent, s16 alive);
+void scene_node_hide(s32 node, s32 mode, u32 views);
+void scene_node_show(s32 node, s32 mode, u32 views);
+void pp_car_exhaust_flames_update(s16 idx, s32 hidden);
+void car_parts_color_set(s16 idx, const u32 *color);
+u16 car_model_texture_get(s16 car, u8 part);
+s32 visual_part_show_set(const s16 *object, s32 show, s32 part);
 
 /* a byte (0 the most significant) of a colour word */
 static u32 color_byte(u32 word, s32 k)
@@ -54,8 +66,6 @@ void pp_car_draw_cb(CarSlot *ent, s16 alive)
     s32 hidden, m14, m10, v1, id, a3, k;
     u16 tex0, t;
     f32 f0, f2, g;
-    u32 ent_addr;
-    u32 col_addr;
     s32 sel;
 
     slot = ent->handle;
@@ -74,9 +84,8 @@ void pp_car_draw_cb(CarSlot *ent, s16 alive)
     m14 = mdl->node;
     m10 = mdl->body_10;
     st = &NAT_AT(cars, car);
-    ent_addr = nat_map_n64(ent);
     if (st->car_type == 2)
-        car_exhaust_flames_update(car, hidden);
+        pp_car_exhaust_flames_update(car, hidden);
     palette = NAT_AT(arr_8011AF90, track_index);
     p0 = palette_pick(palette, (u16)c->sound_flags_0);
     p3 = palette_pick(palette, (u16)c->sound_flags_3);
@@ -130,9 +139,7 @@ void pp_car_draw_cb(CarSlot *ent, s16 alive)
     } else {
         col_a = with_alpha(col_a, 255);
     }
-    col_addr = nat_local_addr(&col_a, sizeof col_a);
-    car_parts_color_set(car, col_addr);
-    nat_local_release(&col_a);
+    car_parts_color_set(car, &col_a);
     id = mdl->node;
     SCENE_NODE((s16)id).v3C = col_b0;
     SCENE_NODE((s16)id).texture1 = col_b1;
@@ -144,7 +151,7 @@ void pp_car_draw_cb(CarSlot *ent, s16 alive)
         }
         scene_node_hide(m10, 1, 15);
         scene_node_hide(m14, 1, 15);
-        visual_part_show_set(ent_addr, 1, (s32)c->slot_35C);
+        visual_part_show_set(&ent->handle, 1, (s32)c->slot_35C);
         return;
     }
     v1 = (s32)(gstate & 256);
@@ -160,12 +167,12 @@ void pp_car_draw_cb(CarSlot *ent, s16 alive)
             SCENE_NODE(ent->handle).id = texframes[236].tex_id_0;
         scene_node_hide(m10, 1, 15);
         scene_node_hide(m14, 1, 15);
-        visual_part_show_set(ent_addr, c->render_state >= 2, (s32)c->slot_35C);
+        visual_part_show_set(&ent->handle, c->render_state >= 2, (s32)c->slot_35C);
         return;
     }
     if (gstate & 256)
         return;
-    visual_part_show_set(ent_addr, c->render_state >= 2, (s32)c->slot_35C);
+    visual_part_show_set(&ent->handle, c->render_state >= 2, (s32)c->slot_35C);
     if (c->in_tunnel != 0) {
         if (c->color < 17) {
             scene_node_hide(m14, 1, 15);

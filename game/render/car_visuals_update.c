@@ -15,8 +15,7 @@
  * ROM: 0x800924F4 (1676 bytes)
  * Native: v is a CarSlot (state = the scale step, handle = the scene object, index = the car, flags, time), the car's model record is
  * cars[slot] and its game record game_car[slot]. The scale vector and the matrix are one local frame (the original's 48 bytes: the vector at
- * +0, the matrix at +12); the callees that take them are the native functions, called directly in the end state, and under the harness their
- * registry calls are replayed (nat_stage.h). The growth and shrink steps of the original share one body that the shrink branch enters with
+ * +0, the matrix at +12); the callees that take them are the native functions, called directly. The growth and shrink steps of the original share one body that the shrink branch enters with
  * a goto; here the branch decides first (`growing`). The sound start of the two show paths is one helper.
  */
 #include "pp_rt.h"
@@ -26,17 +25,31 @@
 #include "native/nat_stage.h"
 #include "car_native.h"
 #include "rom_calls.h"
+#undef scene_node_hide            /* the converted functions, called directly */
+#undef scene_node_show
+#undef car_vis_flag_clear
+#undef visual_part_show_set
+#undef snd_play
+#undef snd_params_set
+#undef snd_volume_set
+#undef snd_free
+#undef crash_effect_spawn
 s32 pp_visual_show_set(s32 flag, u32 obj);
+void scene_node_hide(s32 node, s32 mode, u32 views);
+void scene_node_show(s32 node, s32 mode, u32 views);
+void car_vis_flag_clear(s16 car, s16 which);
+s32 visual_part_show_set(const s16 *object, s32 show, s32 part);
+u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);
+void pp_snd_params_set(s32 h, f32 x, f32 y, f32 z, f32 w);
+void pp_snd_volume_set(s32 h, f32 opacity);
+void pp_snd_free(s32 h);
+void crash_effect_spawn(s32 slot_w, u32 type, s32 alt, const f32 *vec);
 
 void pp_car_visuals_update(CarSlot *v, s16 op);
 
 void (scene_node_pose_set)(s16 node, const f32 *pos, const f32 *mat);
 void (mat3_copy)(const f32 *src, f32 *dst);
 void (mat3_rotate_x)(f32 angle, f32 (*uv)[3]);
-
-#define FRAME_SIZE 48
-#define FRAME_POS NAT_FRAME_ADDR(FRAME_SIZE, 0)
-#define FRAME_MAT NAT_FRAME_ADDR(FRAME_SIZE, 12)
 
 #define FLAG_REVERSE   1u        /* the slot is the second trail of the car */
 #define FLAG_ANIM_ON   0x10u     /* the trail is shown */
@@ -56,19 +69,19 @@ typedef struct Frame {
 /* Starts the car's sound 61 and sets its parameters under the sound command lock. */
 static void sound_start(Car *model)
 {
-    s32 handle = snd_play(61, model->slot_7C6, 2, 2);
+    s32 handle = pp_snd_play(61, model->slot_7C6, 2, 2);
 
     model->sound = handle;
     rom_osRecvMesg(0x80142728u, 0, 1);
-    snd_params_set(handle, -2.0f, -2.0f, -2.0f, 0.75f);
+    pp_snd_params_set(handle, -2.0f, -2.0f, -2.0f, 0.75f);
     rom_osSendMesg(0x80142728u, 0, 0);
-    snd_volume_set(model->sound, 0.5f);
+    pp_snd_volume_set(model->sound, 0.5f);
 }
 
 static void sound_release(Car *model)
 {
     if (model->sound != -1) {
-        snd_free(model->sound);
+        pp_snd_free(model->sound);
         model->sound = -1;
     }
 }
@@ -159,14 +172,14 @@ void pp_car_visuals_update(CarSlot *v, s16 op)
         (mat3_rotate_x)(NAT_AT(game_car, slot).pl_input->sy * unk_801239FC, (f32 (*)[3])frame.mat);
         (scene_node_pose_set)(v->handle, NULL, frame.mat);
         if (num_humans == 1) {
-            rom_crash_effect_spawn(slot, reverse ? 7 : 6, 0, FRAME_POS);
+            crash_effect_spawn(slot, reverse ? 7 : 6, 0, frame.pos);
         }
     }
     car = &NAT_AT(game_car, slot);
     hulk = (car->flags_E8 & 16) != 0;
     lucent = unk_80140418 != 0 || (car->flags_E8 & 8) != 0;
     if (pp_visual_show_set(!hulk && !car->hidden, nat_map_n64(v))) {
-        visual_part_show_set(nat_map_n64(v), car->render_state >= 2, (s32)car->slot_35C);
+        visual_part_show_set(&v->handle, car->render_state >= 2, (s32)car->slot_35C);
         if (lucent)
             NAT_AT(models, v->handle).flags ^= 2147483648u;
         else
