@@ -3035,7 +3035,7 @@ typedef struct unk_80399ADA_t unk_80399ADA_t;
 typedef struct unk_8039A534_t unk_8039A534_t;
 typedef struct unk_803B28A9_t unk_803B28A9_t;
 typedef struct unk_803B301D_t unk_803B301D_t;
-typedef struct unk_803B3068_t unk_803B3068_t;
+typedef struct unk_803B308D_t unk_803B308D_t;
 typedef struct unk_803B30FD_t unk_803B30FD_t;
 typedef struct unk_803B340D_t unk_803B340D_t;
 typedef struct unk_803B42D1_t unk_803B42D1_t;
@@ -6190,7 +6190,7 @@ enum {
     NAT_SID_unk_8039A534_t = 3020,
     NAT_SID_unk_803B28A9_t = 3021,
     NAT_SID_unk_803B301D_t = 3022,
-    NAT_SID_unk_803B3068_t = 3023,
+    NAT_SID_unk_803B308D_t = 3023,
     NAT_SID_unk_803B30FD_t = 3024,
     NAT_SID_unk_803B340D_t = 3025,
     NAT_SID_unk_803B42D1_t = 3026,
@@ -111247,16 +111247,10 @@ struct unk_803B301D_t {
     u16 unk_1;  /* N64 +0x1 */
 };
 
-/* unk_803B3068_t: 40 bytes native, 40 bytes N64 */
-struct unk_803B3068_t {
-    union { s32 unk_0; u32 unk_0_u32; };  /* N64 +0x0 */
-    union { s32 unk_4_; struct { s16 unk_6; s16 unk_4; }; };  /* N64 +0x4 */
-    union { s32 unk_8_; struct { s16 unk_A; s16 unk_8; }; };  /* N64 +0x8 */
-    union { s32 unk_C_; struct { s16 unk_E; s16 unk_C; }; };  /* N64 +0xC */
-    union { s32 unk_10_; struct { s16 unk_12; s16 unk_10; }; };  /* N64 +0x10 */
-    s32 unk_14[4];  /* N64 +0x14 */
-    u8 unk_25;  /* N64 +0x25 */
-    u16 unk_26;  /* N64 +0x26 */
+/* unk_803B308D_t: 4 bytes native, 3 bytes N64 */
+struct unk_803B308D_t {
+    u8 unk_0;  /* N64 +0x0 */
+    u16 unk_1;  /* N64 +0x1 */
 };
 
 /* unk_803B30FD_t: 48 bytes native, 707 bytes N64 */
@@ -222329,8 +222323,9 @@ extern u32 car_tint_colours[2];
 extern u32 car_select_row_color;
 extern f32 car_select_split_scale;
 extern u32 car_select_fade_color;
-extern unk_803B3068_t unk_803B3068;
+extern BlitDescriptor cheats_blit;
 extern u8 cs_init;
+extern unk_803B308D_t unk_803B308D;
 extern Blit *cs_handle;
 extern s32 cs_sel;
 extern u32 cs_exit;

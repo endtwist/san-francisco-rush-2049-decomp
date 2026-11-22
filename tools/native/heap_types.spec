@@ -3975,3 +3975,5 @@ root random_names 0x801147C8 RandomName 55 fixed
 global ghost_save_header 0x80140800 ptr
 ptrglobal ghost_save_header GhostHeader
 global ghost_entry_pages 0x803BA7EB u8
+#   the cheat code screen's blit descriptor (overlay data at 0x803B3068; it ends where cs_init starts)
+root cheats_blit 0x803B3068 BlitDescriptor 1 fixed

@@ -9109,8 +9109,9 @@ root	car_tint_colours		0x803B3054	0	4	2	4	be	u32				1000000
 root	car_select_row_color		0x803B305C	0	4	1	4	be	u32				1000000
 root	car_select_split_scale		0x803B3060	0	4	1	4	be	f32				1000000
 root	car_select_fade_color		0x803B3064	0	4	1	4	be	u32				1000000
-root	unk_803B3068		0x803B3068	0	40	1	40	be	struct	unk_803B3068_t			
+root	cheats_blit		0x803B3068	0	36	1	36	be	struct	BlitDescriptor			
 root	cs_init		0x803B308C	0	1	1	1	be	u8				6
+root	unk_803B308D		0x803B308D	0	3	1	3	be	struct	unk_803B308D_t			
 root	cs_handle		0x803B3090	0	4	1	4	be	ptr				1000000
 root	cs_sel		0x803B3094	0	4	1	4	be	s32				29
 root	cs_exit		0x803B3098	0	4	1	4	be	u32				6
@@ -125998,14 +125999,8 @@ member	unk_803B28A9_t	unk_0	0x0	0	1	1	1	be	u8			access trace	1
 member	unk_803B28A9_t	unk_1	0x1	2	2	1	2	be	u16			access trace	1
 member	unk_803B301D_t	unk_0	0x0	0	1	1	1	be	u8			access trace	1
 member	unk_803B301D_t	unk_1	0x1	2	2	1	2	be	u16			access trace	1
-member	unk_803B3068_t	unk_0	0x0	0	4	1	4	be	s32		unk_0_u32:u32	access trace	27
-member	unk_803B3068_t	unk_4_	0x4	4	4	1	4	be	s32		unk_6:s16@0,unk_4:s16@2	access trace	25
-member	unk_803B3068_t	unk_8_	0x8	8	4	1	4	be	s32		unk_A:s16@0,unk_8:s16@2	access trace	25
-member	unk_803B3068_t	unk_C_	0xC	12	4	1	4	be	s32		unk_E:s16@0,unk_C:s16@2	access trace	25
-member	unk_803B3068_t	unk_10_	0x10	16	4	1	4	be	s32		unk_12:s16@0,unk_10:s16@2	access trace	25
-member	unk_803B3068_t	unk_14	0x14	20	4	4	4	be	s32			access trace	106
-member	unk_803B3068_t	unk_25	0x25	36	1	1	1	be	u8			access trace	1
-member	unk_803B3068_t	unk_26	0x26	38	2	1	2	be	u16			access trace	1
+member	unk_803B308D_t	unk_0	0x0	0	1	1	1	be	u8			access trace	1
+member	unk_803B308D_t	unk_1	0x1	2	2	1	2	be	u16			access trace	1
 member	unk_803B30FD_t	unk_0	0x0	0	1	1	1	be	u8			access trace	1
 member	unk_803B30FD_t	unk_1	0x1	2	2	1	2	be	u16			access trace	1
 member	unk_803B30FD_t	unk_40	0x40	4	1	1	1	be	u8			access trace	1

@@ -7,7 +7,7 @@
  * ROM: 0x800B4FB0 (1472 bytes)
  * Native: the kind is walk_disable, the panel anchor and the blit handles are pause_panel, the player anchors are pause_pos[(humans - 1) * 4 + player] (x, y), the strings are entries
  * of the language table (native/nat_str.h) and of the menu-asset table (lang_text.strings with the header halfword +0x70); the blit descriptors handed to NewMultiBlit are the
- * records of unk_80117284 (the last word of the member before each is the descriptor's address); the box callback of kind 6 is the ROM code address of
+ * five records of pause_blits (shared, kind 6, 8, 7 follow the first); the box callback of kind 6 is the ROM code address of
  * blit_controllers_present_update, passed as the address until ui_box_create is converted.
  */
 #include "pp_rt.h"

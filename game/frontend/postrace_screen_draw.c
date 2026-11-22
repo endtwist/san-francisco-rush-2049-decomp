@@ -7,9 +7,9 @@
  *
  * ROM: 0x80105480 (1780 bytes)
  * Native: the screen state is cur_80140B20, the entered name entry_name, the entry flags new_aux[i].flag, the record kind results.record_kind, the team slots places[kind].slot[row],
- * the colours arr_801146AC, the table names arr_80143FE0 (string addresses) and standings_text[r].text; the strings are entries of the language table (native/nat_str.h) and
- * of the menu-asset table (lang_text.strings with the header halfwords +0x36 and +0x6E); the rank format is the static string at 0x80120674. The three frame buffers
- * (one glyph with its terminator, the rank text, the ellipsized name) are local arrays at their frame addresses for the callees that take N64 addresses.
+ * the colours arr_801146AC, the table names standings_names (string pointers) and standings_text[r].text; the strings are entries of the language table (native/nat_str.h) and
+ * of the menu-asset table (lang_text.strings with the header halfwords +0x36 and +0x6E); the rank format is the static string fmt_place. The three buffers
+ * (one glyph with its terminator, the rank text, the ellipsized name) are local arrays.
  */
 #include "pp_rt.h"
 #include "native/types.h"

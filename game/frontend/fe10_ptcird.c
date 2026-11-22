@@ -40,7 +40,7 @@ void screen_fade_set(f32 amount);
 void title_pos_calc(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *xy);
 /* the ui_box_move of game/frontend: a box is five blits */
 typedef struct UiBoxGroup { Blit *part[5]; } UiBoxGroup;
-void pp_ui_box_move(const UiBoxGroup *group, s32 x1, s32 y1, s32 x2, s32 y2);
+void pp_ui_box_move_record(const arr_80116DE4_t *box, s32 x1, s32 y1, s32 x2, s32 y2);
 /* the message lines of the circuit screen (fe10_ptcir.c): the buffer is filled with one text line for player p */
 void fe_cir_str_908(u8 *buf, s32 p);
 void fe_cir_str_988(u8 *buf, s32 p);
@@ -111,13 +111,7 @@ static s32 msg_line(const u8 *buf, s32 y)
 
 static void box_at(s32 x0, s32 y0, s32 x1, s32 y1)
 {
-    UiBoxGroup group;
-    s32 i;
-
-    group.part[0] = (Blit *)nat_ptr(cir_box->part_vj_part);
-    for (i = 1; i < 5; i++)
-        group.part[i] = (Blit *)nat_ptr(NAT_AT(cir_box->raw_10, i - 1));
-    pp_ui_box_move(&group, x0, y0, x1, y1);
+    pp_ui_box_move_record(cir_box, x0, y0, x1, y1);
 }
 
 /* the message box sized by w (s16), rows y0 .. y + 4 */
