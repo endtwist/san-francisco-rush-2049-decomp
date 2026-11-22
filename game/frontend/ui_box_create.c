@@ -11,10 +11,10 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
+#include "hud/blit_native.h"
 
 arr_80116DE4_t *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
-Blit *pp_NewBlit(u32 owner, s32 x, s32 y);   /* hud/NewBlit.c */
-void pp_ui_box_move_record(const arr_80116DE4_t *box, s32 x1, s32 y1, s32 x2, s32 y2);    /* ui_box_move.c */
+void pp_ui_box_move_record(const arr_80116DE4_t *box, s32 x1, s32 y1, s32 x2, s32 y2);   /* ui_box_move.c */
 
 /* With no free group the result is the position after the last one (the original's group pointer has run off the table: a value, never
  * dereferenced here); the caller passes it back to the box functions, which take a group by address. */
@@ -41,30 +41,30 @@ arr_80116DE4_t *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 
         y1 = y2;
         y2 = t;
     }
-    group->unk_2 = 0;
-    group->unk_3 = 0;
-    group->unk_4 = 16;
-    group->unk_5 = (u8)style;
-    group->unk_6 = 0;
-    group->unk_7 = 0;
-    group->g = 192;
-    group->h = (u8)style;
+    group->text_a[0] = 0;
+    group->text_a[1] = 0;
+    group->text_a[2] = 16;
+    group->text_a[3] = (u8)style;
+    group->text_b[0] = 0;
+    group->text_b[1] = 0;
+    group->text_b[2] = 192;
+    group->text_b[3] = (u8)style;
     group->own = (u8)own;
     group->active = 1;
     for (i = 0; i < 5; i++) {
         part[i] = pp_NewBlit(0, x1, y1);
         group->parts[i] = part[i];
         part[i]->alpha = (u8)style;
-        part[i]->image = nat_map_n64(&group->unk_2);
+        part[i]->image = nat_map_n64(group->text_a);
         part[i]->anim_func = (u32)word40;
         part[i]->anim_id = (u32)word44;
         part[i]->unk_30 = 0;
     }
     part[0]->unk_30 = (s32)nat_map_n64(group);     /* the handle of the box the first blit belongs to */
-    part[0]->image = nat_map_n64(&group->unk_6);
-    part[1]->image = nat_map_n64(&group->unk_6);
-    part[3]->image = nat_map_n64(&group->unk_6);
-    part[4]->image = nat_map_n64(&group->unk_6);
+    part[0]->image = nat_map_n64(group->text_b);
+    part[1]->image = nat_map_n64(group->text_b);
+    part[3]->image = nat_map_n64(group->text_b);
+    part[4]->image = nat_map_n64(group->text_b);
     pp_ui_box_move_record(group, x1, y1, x2, y2);
     return group;
 }

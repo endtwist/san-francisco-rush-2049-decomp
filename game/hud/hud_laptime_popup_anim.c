@@ -15,8 +15,8 @@
 #include "native/nat_bounds.h"
 #include "native/nat_buf.h"
 #include "rom_calls.h"
+#include "frontend/text_native.h"
 s32 pp_font_char_width(u16 id);
-void pp_text_depth_set(f32 value);
 
 s32 pp_hud_laptime_popup_anim(Blit *blit);
 
@@ -24,7 +24,6 @@ s32 pp_hud_laptime_popup_anim(Blit *blit)
 {
     u8 digits[9];
     u8 glyph[2] = { 0, 0 };
-    u32 glyph_addr;
     s32 i;
     s32 j;
     s32 ms;
@@ -44,14 +43,11 @@ s32 pp_hud_laptime_popup_anim(Blit *blit)
     pp_text_depth_set((f32)0);
     justify_v = 3;
     justify = 1;
-    rom_osRecvMesg(0x801461D0u, 0, 1);
-    text_font_set(nplayers == 1 ? 1 : 2);
-    rom_osSendMesg(0x801461D0u, 0, 0);
+    pp_text_font_set_locked(nplayers == 1 ? 1 : 2);
     width1 = (u8)pp_font_char_width(56) + 1;
-    old_spacing = (s8)text_spacing_set(0);
+    old_spacing = (s8)pp_text_spacing_set(0);
     width2 = (u8)pp_font_char_width(58) + 1;
-    text_spacing_set(old_spacing);
-    glyph_addr = nat_local_addr(glyph, sizeof glyph);
+    pp_text_spacing_set(old_spacing);
     for (i = 0; i < nplayers; i++) {
         if (walk_disable == 0) {
             NAT_AT(laptime_timer, i) = NAT_AT(laptime_timer, i) - tick_dt;
@@ -84,12 +80,12 @@ s32 pp_hud_laptime_popup_anim(Blit *blit)
             glyph[0] = digits[j];
             if (digits[j] != 58 && digits[j] != 46) {
                 glyph[0] = 56;
-                text_color_set(0);
-                text_draw((s16)px, (s16)y, glyph_addr);
+                pp_text_color_set(0);
+                pp_text_draw((s16)px, (s16)y, glyph);
                 glyph[0] = digits[j];
             }
-            text_color_set(22);
-            text_draw((s16)px, (s16)y, glyph_addr);
+            pp_text_color_set(22);
+            pp_text_draw((s16)px, (s16)y, glyph);
             if (j == 1 || j == 2 || j == 4 || j == 5) {
                 px = px + (width1 + width2) / 2;
             } else {
@@ -99,7 +95,6 @@ s32 pp_hud_laptime_popup_anim(Blit *blit)
         /* ROM 0x80108A18..0x80108A20: after the 9 glyphs, screen_fade_set(-1.0f) */
         screen_fade_set(-1.0f);
     }
-    nat_local_release(glyph);
     justify_v = 3;
     justify = 0;
     pp_text_depth_set(-1.0f);

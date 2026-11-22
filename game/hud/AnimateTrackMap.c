@@ -13,6 +13,7 @@
  */
 #include "pp_rt.h"
 #include "rom_calls.h"
+#include "hud/blit_native.h"
 #include "native/nat_idx.h"
 #include "native/nat_buf.h"
 #include "native/nat_track_b6.h"
@@ -20,6 +21,7 @@
 #include "native/nat.h"
 
 #define ROUTE_PTS_N 816
+#define TEXT_TRACKMAP_FOUR 0xA4 /* offset in hud_text of the track map texture name for four players */
 
 s32 pp_AnimateTrackMap(Blit *blt, u8 *texels, const RoadPointV *route_pts);
 
@@ -52,21 +54,21 @@ s32 pp_AnimateTrackMap(Blit *blt, u8 *texels, const RoadPointV *route_pts)
     hide = nplayers >= 5 || unk_80156B88.unk_54 == 0;
     if (hide != blt->hide) {
         blt->hide = (s8)hide;
-        UpdateBlit(nat_map_n64(blt));
+        pp_UpdateBlit(blt);
     }
     if (blt->hide)
         return 1;
     if (!(blt->anim_id & 16))
         return 1;
     if (nplayers == 4)
-        RenameBlit(nat_map_n64(blt), 0x80120E40u, 0);
+        pp_RenameBlit(blt, nat_map_n64(&hud_text[TEXT_TRACKMAP_FOUR]), 0);
     size = blt->width;
     arr_80116198[5].unk_4 = size;
     if (blt->anim_id & 16) {
         blt->anim_id = blt->anim_id & 15;
         blt->x = (s16)(map_origin[nat_idx(nplayers - 1, 4)].x - pp_div_s32(size, 2));
         blt->y = (s16)(map_origin[nat_idx(nplayers - 1, 4)].y - pp_div_s32(size, 2));
-        UpdateBlit(nat_map_n64(blt));
+        pp_UpdateBlit(blt);
     }
     dx = map_max - map_min;
     dz = hud_801407B8.map_max_z - unk_801407D8;

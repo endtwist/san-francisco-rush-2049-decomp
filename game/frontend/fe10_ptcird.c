@@ -39,8 +39,7 @@ u8 *pp_text_strcat(u8 *destination, const u8 *source);
 void screen_fade_set(f32 amount);
 void title_pos_calc(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *xy);
 /* the ui_box_move of game/frontend: a box is five blits */
-typedef struct UiBoxGroup { Blit *part[5]; } UiBoxGroup;
-void pp_ui_box_move_record(const arr_80116DE4_t *box, s32 x1, s32 y1, s32 x2, s32 y2);
+void pp_ui_box_move_record(const arr_80116DE4_t *box, s32 x1, s32 y1, s32 x2, s32 y2);   /* ui_box_move.c */
 /* the message lines of the circuit screen (fe10_ptcir.c): the buffer is filled with one text line for player p */
 void fe_cir_str_908(u8 *buf, s32 p);
 void fe_cir_str_988(u8 *buf, s32 p);

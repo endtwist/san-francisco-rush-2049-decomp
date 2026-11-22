@@ -10,6 +10,7 @@
 #include "native/types.h"
 #include "native/nat_gfx2d.h"
 #include "rom_calls.h"
+#include "frontend/text_native.h"
 
 void pp_ui_prim_depth_set(u16 depth);
 
@@ -19,7 +20,7 @@ void pp_ui_prim_depth_set(u16 depth)
         gfx2d_emit(0xEE000000u, (u32)depth << 16);        /* gDPSetPrimDepth(depth, 0) */
         ui_prim_depth = (s16)depth;
     }
-    ui_draw_flags_set(16);
+    pp_ui_draw_flags_set(16);
 }
 
 PPRet pp_thunk_ui_prim_depth_set(const PPArg *a)

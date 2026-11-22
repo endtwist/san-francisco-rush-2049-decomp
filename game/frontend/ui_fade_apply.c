@@ -10,6 +10,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "rom_calls.h"
+#include "frontend/text_native.h"
 
 void pp_ui_fade_apply(u16 arg0);
 
@@ -19,8 +20,8 @@ void pp_ui_fade_apply(u16 arg0)
         ui_8011EACF.fill_alpha = (u8)arg0;
         ui_palette_img = NULL;
     }
-    ui_palette_set(0x8011EACCu, 4, 1, 0);
-    ui_draw_flags_set(32);
+    pp_ui_palette_fade_set();
+    pp_ui_draw_flags_set(32);
 }
 
 PPRet pp_thunk_ui_fade_apply(const PPArg *a)

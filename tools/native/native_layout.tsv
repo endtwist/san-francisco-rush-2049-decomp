@@ -2101,7 +2101,7 @@ root	arr_80123418		0x80123418	0	4	37	4	be	u32				1
 root	arr_801234AC		0x801234AC	0	1	184	1	be	s8				1
 root	arr_80123564		0x80123564	0	4	183	4	be	s32				1
 root	pad_name_text		0x80123840	0	1	16	1	be	u8				1000000
-root	vec3_inv_len_n		0x80123888	0	4	1	4	be	struct	vec3_inv_len_t			
+root	vec3_inv_len		0x80123888	0	4	1	4	be	struct	vec3_inv_len_t			
 root	k_spark		0x80123890	0	16	1	16	be	struct	k_spark_t			
 root	atanf_coef		0x801238C0	0	36	1	36	be	struct	atanf_coef_t			
 root	atanf_range		0x801238E4	0	16	1	16	be	struct	atanf_range_t			
@@ -13626,14 +13626,8 @@ member	options_menu_8015273C_t	row_speed	0x0	0	4	1	4	be	f32			N3a.tsv	4
 member	options_menu_rows_t	enabled	0x0	0	4	1	4	be	s32			N3.tsv	7
 member	arr_80116DE4_t	active	0x0	0	1	1	1	be	s8			decomp struct field .active (port generator comment)	4
 member	arr_80116DE4_t	own	0x1	1	1	1	1	be	u8			decomp struct field .own (port generator comment)	2
-member	arr_80116DE4_t	unk_2	0x2	2	1	1	1	be	u8				1
-member	arr_80116DE4_t	unk_3	0x3	3	1	1	1	be	u8				1
-member	arr_80116DE4_t	unk_4	0x4	4	1	1	1	be	u8				1
-member	arr_80116DE4_t	unk_5	0x5	5	1	1	1	be	u8				1
-member	arr_80116DE4_t	unk_6	0x6	6	1	1	1	be	u8				1
-member	arr_80116DE4_t	unk_7	0x7	7	1	1	1	be	u8				1
-member	arr_80116DE4_t	g	0x8	8	1	1	1	be	u8			decomp struct field .g (port generator comment)	1
-member	arr_80116DE4_t	h	0x9	9	1	1	1	be	u8			decomp struct field .h (port generator comment)	1
+member	arr_80116DE4_t	text_a	0x2	2	1	4	1	be	u8			heap_types.spec	20
+member	arr_80116DE4_t	text_b	0x6	6	1	4	1	be	u8			heap_types.spec	20
 member	arr_80116DE4_t	parts	0xC	16	4	5	4	be	ptr	Blit		heap_types.spec	20
 member	code_symbols_t	chars	0x0	0	4	1	4	be	ptr			N3b.tsv	5
 member	code_symbols_inverse_t	index	0x0	0	1	1	1	be	u8			N3b.tsv	2

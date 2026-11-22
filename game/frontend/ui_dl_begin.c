@@ -11,6 +11,7 @@
 #include "native/types.h"
 #include "native/nat_gfx2d.h"
 #include "rom_calls.h"
+#include "frontend/text_native.h"
 
 void pp_ui_dl_begin(void);
 
@@ -38,9 +39,9 @@ void pp_ui_dl_begin(void)
     gfx2d_emit(0xE7000000u, 0x00000000u);       /* gDPPipeSync */
     gfx2d_emit(0xE3000C00u, 0x00000000u);
     gfx2d_emit(0xD9000000u, 0x00000000u);
-    ui_draw_mode_set(1);
+    pp_ui_draw_mode_set(1);
     if (video.height >= 221)
-        ui_draw_flags_set(32768);
+        pp_ui_draw_flags_set(32768);
 }
 
 PPRet pp_thunk_ui_dl_begin(const PPArg *a)

@@ -15,6 +15,7 @@
 #include "native/nat_bounds.h"
 #include "native/nat_idx.h"
 #include "rom_calls.h"
+#include "hud/blit_native.h"
 void pp_RenameBlit(Blit *blit, u32 name, s32 preserve);
 
 #define TEXT_TACH_2P 0x00 /* offsets in hud_text of the rev meter texture names for two players and for three or more */
@@ -37,14 +38,14 @@ s32 pp_AnimateTach(Blit *blt)
             blt->anim_func = 0;
         if (blt->hide != 1) {
             blt->hide = 1;
-            UpdateBlit(nat_map_n64(blt));
+            pp_UpdateBlit(blt);
         }
         return 1;
     }
     hide = hud_8015B25C.tach_on == 0 || NAT_AT(cars, slot).autotrans != 0 || NAT_AT(game_car, cars[slot].slot_7C6).place_locked_EF == 1;
     if (hide != blt->hide) {
         blt->hide = (s8)hide;
-        UpdateBlit(nat_map_n64(blt));
+        pp_UpdateBlit(blt);
     }
     if (blt->hide)
         return 1;
@@ -68,7 +69,7 @@ s32 pp_AnimateTach(Blit *blt)
         blt->bot = (s16)(blt->height - 1);
     }
     blt->alpha = 254;
-    UpdateBlit(nat_map_n64(blt));
+    pp_UpdateBlit(blt);
     return 1;
 }
 

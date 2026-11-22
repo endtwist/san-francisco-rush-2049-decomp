@@ -16,6 +16,7 @@
 #include "native/nat.h"
 #include "native/nat_str.h"
 #include "rom_calls.h"
+#include "frontend/text_native.h"
 #include "render/rdl_text.h"
 
 void pp_text_printf(s32 x, s32 y, const u8 *fmt, const RdlArg *args);
@@ -37,17 +38,13 @@ s32 pp_hud_lap_counter_anim(s32 arg0)
     (void)arg0;
     if ((gstate & 8) || !(gstate & 4194304) || game_mode == 1 || game_mode == 5 || hud_options.show_lap_place_counters == 0)
         return 1;
-    text_depth_set(0.0f);
+    pp_text_depth_set(0.0f);
     justify_v = 3;
     justify = 1;
     if (nplayers == 1) {
-        rom_osRecvMesg(0x801461D0u, 0, 1);
-        text_font_set(11);
-        rom_osSendMesg(0x801461D0u, 0, 0);
+        pp_text_font_set_locked(11);
     } else {
-        rom_osRecvMesg(0x801461D0u, 0, 1);
-        text_font_set(12);
-        rom_osSendMesg(0x801461D0u, 0, 0);
+        pp_text_font_set_locked(12);
     }
     for (i = 0; i < nplayers; i++) {
         s32 x, y;
@@ -59,14 +56,14 @@ s32 pp_hud_lap_counter_anim(s32 arg0)
             continue;
         x = lap_xy[nplayers - 1][i][0];
         y = lap_xy[nplayers - 1][i][1];
-        text_color_set(0);
+        pp_text_color_set(0);
         pp_text_printf((s32)(s16)(x + 1), (s32)(s16)(y + 1), nat_str_entry(lang_text.strs, 824), lap_args);
-        text_color_set(1);
+        pp_text_color_set(1);
         pp_text_printf((s32)(s16)x, (s32)(s16)y, nat_str_entry(lang_text.strs, 824), lap_args);
     }
     justify_v = 3;
     justify = 0;
-    text_depth_set(-1.0f);
+    pp_text_depth_set(-1.0f);
     return 1;
 }
 

@@ -15,6 +15,7 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
+#include "hud/blit_native.h"
 
 s32 pp_hud_odometer_anim(Blit *blt);
 
@@ -37,7 +38,7 @@ s32 pp_hud_odometer_anim(Blit *blt)
         blt->anim_func = 0;
         if (blt->hide != 1) {
             blt->hide = 1;
-            UpdateBlit(nat_map_n64(blt));
+            pp_UpdateBlit(blt);
         }
         return 1;
     }
@@ -48,7 +49,7 @@ s32 pp_hud_odometer_anim(Blit *blt)
     hide = hud_8015F734.odometer_on == 0 || NAT_AT(game_car, NAT_AT(cars, slot).slot_7C6).place_locked_EF == 1;
     if (hide != blt->hide) {
         blt->hide = (s8)hide;
-        UpdateBlit(nat_map_n64(blt));
+        pp_UpdateBlit(blt);
     }
     hide = blt->hide;
     if (hide) {
@@ -98,7 +99,7 @@ s32 pp_hud_odometer_anim(Blit *blt)
     }
     blt->right = (s16)(blt->left + blt->width / 2 - 1);
     blt->bot = (s16)(blt->top + blt->width / 2 - 1);
-    UpdateBlit(nat_map_n64(blt));
+    pp_UpdateBlit(blt);
     return 1;
 }
 

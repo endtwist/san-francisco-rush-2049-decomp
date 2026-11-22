@@ -15,20 +15,19 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
-#undef RemoveBlit
+#include "hud/blit_native.h"
 
 void pp_ui_box_release(arr_80116DE4_t *box);
-void RemoveBlit(Blit *blit);
+
 
 void pp_ui_box_release(arr_80116DE4_t *box)
 {
     s32 i;
     if (box != NULL && box->active != 0) {
         for (i = 0; i < 5; i++) {
-            Blit **slot = &box->parts[i];
-            if (*slot != NULL) {
-                RemoveBlit(*slot);
-                *slot = NULL;
+            if (box->parts[i] != NULL) {
+                RemoveBlit(box->parts[i]);
+                box->parts[i] = NULL;
             }
         }
         box->active = 0;

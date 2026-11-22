@@ -14,28 +14,22 @@
 #include "native/nat.h"
 #include "native/nat_str.h"
 #include "rom_calls.h"
+#include "frontend/text_native.h"
+#include "hud/blit_native.h"
 
 s32 pp_pause_confirm_draw(Blit *blt);
 
-static void font_lock_set(u32 lock, s32 v)
-{
-    rom_osRecvMesg(lock, 0, 1);
-    text_font_set(v);
-    rom_osSendMesg(lock, 0, 0);
-}
-
 /* draws the string centred on x */
-static void draw_centred(s32 x, s32 y, u32 str)
+static void draw_centred(s32 x, s32 y, const u8 *str)
 {
-    u32 w = (u32)text_width(str, -1);
+    u32 w = (u32)pp_text_width(str, -1);
 
-    text_draw((s32)(s16)((s16)x - (s32)(w >> 1)), (s32)(s16)y, str);
+    pp_text_draw((s16)((s16)x - (s32)(w >> 1)), (s16)y, str);
 }
 
 s32 pp_pause_confirm_draw(Blit *blt)
 {
-    u32 lock = nat_map_n64(&arr_801461C0[4]);
-    u32 heading;
+    const u8 *heading;
     const u8 *choices;
     s32 hv = walk_disable < 7;
     s32 hide = blt->hide;
@@ -45,28 +39,28 @@ s32 pp_pause_confirm_draw(Blit *blt)
 
     if (hv != hide) {
         blt->hide = (s8)(u8)hv;
-        UpdateBlit(nat_map_n64(blt));
+        pp_UpdateBlit(blt);
         hide = blt->hide;
     }
     if (hide != 0) return 1;
-    heading = nat_map_n64(nat_str_entry(lang_text.strs, 0x360));
-    text_depth_set(0.0f);
-    font_lock_set(lock, 0xD);
+    heading = nat_str_entry(lang_text.strs, 0x360);
+    pp_text_depth_set(0.0f);
+    pp_text_font_set_locked(0xD);
     x = pause_panel.anchor_x;
-    y = text_line_height() * 2 + pause_panel.anchor_y;
-    font_lock_set(lock, 0xA);
-    text_color_set(1);
+    y = pp_text_line_height() * 2 + pause_panel.anchor_y;
+    pp_text_font_set_locked(0xA);
+    pp_text_color_set(1);
     draw_centred(x, y, heading);
-    y += text_line_height();
-    w = (s32)text_width(heading, -1);
+    y += pp_text_line_height();
+    w = (s32)pp_text_width(heading, -1);
     choices = (const u8 *)lang_text.strings + (u32)nat_be16(lang_text.header, 0x30) * 4;
     x = pause_panel.anchor_x - w / 4;
-    text_color_set(pause_menu_flip ? 0x16 : 1);
-    draw_centred(x, y, nat_map_n64(nat_str_entry(choices, 0)));
+    pp_text_color_set(pause_menu_flip ? 0x16 : 1);
+    draw_centred(x, y, nat_str_entry(choices, 0));
     x = pause_panel.anchor_x + w / 4;
-    text_color_set(pause_menu_flip ? 1 : 0x16);
-    draw_centred(x, y, nat_map_n64(nat_str_entry(choices, 4)));
-    text_depth_set(-1.0f);
+    pp_text_color_set(pause_menu_flip ? 1 : 0x16);
+    draw_centred(x, y, nat_str_entry(choices, 4));
+    pp_text_depth_set(-1.0f);
     return 1;
 }
 

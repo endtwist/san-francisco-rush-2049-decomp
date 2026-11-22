@@ -16,23 +16,16 @@
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"
 #include "rom_calls.h"
-void pp_text_color_set(s32 mode);
+#include "frontend/text_native.h"
+#include "hud/blit_native.h"
 
 s32 pp_hud_player_name_anim(Blit *blt);
 
-static void font_lock_set(u32 lock, s32 v)
-{
-    rom_osRecvMesg(lock, 0, 1);
-    text_font_set(v);
-    rom_osSendMesg(lock, 0, 0);
-}
-
 s32 pp_hud_player_name_anim(Blit *blt)
 {
-    u32 lock = nat_map_n64(&arr_801461C0[4]);
     u32 h = gstate & 0x400000u;
     s32 hide = blt->hide;
-    u32 name;
+    const u8 *name;
     u32 w;
     u32 lim;
     s32 n;
@@ -40,7 +33,7 @@ s32 pp_hud_player_name_anim(Blit *blt)
 
     if ((s32)h != hide) {
         blt->hide = (s8)(u8)h;
-        UpdateBlit(nat_map_n64(blt));
+        pp_UpdateBlit(blt);
         hide = blt->hide;
     }
     if (hide != 0) {
@@ -49,13 +42,13 @@ s32 pp_hud_player_name_anim(Blit *blt)
     }
     justify = 1;
     justify_v = 1;
-    font_lock_set(lock, 0xB);
-    name = nat_map_n64(nat_str_entry(lang_text.strs, 0x388));
-    w = (u32)text_width(name, -1);
+    pp_text_font_set_locked(0xB);
+    name = nat_str_entry(lang_text.strs, 0x388);
+    w = (u32)pp_text_width(name, -1);
     n = nplayers;
     lim = n >= 3 ? 160 : n >= 2 ? 240 : 320;
     if (lim + 8 < w) {
-        font_lock_set(lock, 0xC);
+        pp_text_font_set_locked(0xC);
         n = nplayers;
     }
     for (i = 0; i < n; i++) {
@@ -68,7 +61,7 @@ s32 pp_hud_player_name_anim(Blit *blt)
         if (NAT_AT(paks, port).rumble_pak != 0) continue;
         at = &NAT_AT(hud_name_pos, n * 4 + i - 4);
         pp_text_color_set(NAT_AT(arr_801146AC, i));
-        text_draw((s32)(s16)at->x, (s32)(s16)at->y, name);
+        pp_text_draw((s16)at->x, (s16)at->y, name);
         n = nplayers;
     }
     justify_v = 3;

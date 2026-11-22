@@ -14,6 +14,7 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
+#include "hud/blit_native.h"
 
 #define MAP_MAX_Z (hud_801407B8.map_max_z) /* the z of the world bounds, next to x (map_max / map_min) */
 #define MAP_MIN_Z (unk_801407D8)
@@ -26,7 +27,7 @@ static s32 pp_Hidden(Blit *blt, s32 hide)
 {
     if (hide != blt->hide) {
         blt->hide = (s8)hide;
-        UpdateBlit(nat_map_n64(blt));
+        pp_UpdateBlit(blt);
     }
     return blt->hide;
 }
@@ -81,13 +82,13 @@ s32 pp_AnimateDot(Blit *blt)
     if (slot < track_801527A4.nslots) {
         blt->alpha = (u8)((sched.retrace_count & 8) && flash ? 64 : 255);
         if (m->kind == 2)
-            stat_race_update(nat_map_n64(blt), (s32)slot, (s32)size, (s32)size);
+            stat_race_update(blt, (s32)slot, (s32)size, (s32)size);
         else if (m->kind == 1)
-            stat_race_update(nat_map_n64(blt), 7, (s32)size, (s32)size);
+            stat_race_update(blt, 7, (s32)size, (s32)size);
     } else {
         return pp_Hidden(blt, 1);
     }
-    UpdateBlit(nat_map_n64(blt));
+    pp_UpdateBlit(blt);
     return 1;
 }
 

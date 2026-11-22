@@ -14,6 +14,7 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
+#include "hud/blit_native.h"
 
 s32 pp_hud_crossbones_anim(Blit *blit);
 
@@ -25,14 +26,14 @@ s32 pp_hud_crossbones_anim(Blit *blit)
     if (elimination_rule == 0 || player >= (u32)nplayers || NAT_AT(game_car, NAT_AT(cars, player).slot_7C6).place_locked_EF == 1) {
         if (blit->hide != 1) {
             blit->hide = 1;
-            UpdateBlit(nat_map_n64(blit));
+            pp_UpdateBlit(blit);
         }
         return blit->hide;
     }
     anchor = &NAT_AT(crossbones_pos, (nplayers - 1) * 4 + (s32)player);
     blit->x = (s16)(anchor->x - blit->width / 2);
     blit->y = (s16)anchor->y;
-    UpdateBlit(nat_map_n64(blit));
+    pp_UpdateBlit(blit);
     return 1;
 }
 

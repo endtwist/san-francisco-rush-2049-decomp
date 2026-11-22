@@ -10,6 +10,7 @@
 #include "native/types.h"
 #include "native/nat_gfx2d.h"
 #include "rom_calls.h"
+#include "frontend/text_native.h"
 
 void pp_ui_draw_flags_set(u32 mask);
 
@@ -34,11 +35,11 @@ void pp_ui_draw_flags_set(u32 mask)
         if (mask & 16)
         {
             gfx2d_emit(0xE2001D00u, 0x00000004u);
-            ui_draw_mode_set(ui.draw_mode);
+            pp_ui_draw_mode_set(ui.draw_mode);
         }
         if (mask & 32)
         {
-            ui_draw_mode_set(ui.draw_mode);
+            pp_ui_draw_mode_set(ui.draw_mode);
         }
     }
 }

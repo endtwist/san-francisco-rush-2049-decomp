@@ -45,6 +45,17 @@ void pp_ui_palette_set(const u8 *img, s32 mode, s32 pal, s32 bank)
     ui_palette_img = (void *)img;
 }
 
+/* ui_palette_set of the fade colour at 0x8011EACC with mode 4: the fade colour as the primitive colour (red, green, blue of unk_8011EACC and the alpha of ui_8011EACF) and the
+ * word that follows it as the environment colour; the cached image is the colour's own address. */
+void pp_ui_palette_fade_set(void)
+{
+    if (nat_map_n64(unk_8011EACC) == nat_map_n64(ui_palette_img))
+        return;
+    gfx2d_emit(0xFA000000u, ((u32)unk_8011EACC[0] << 24) | ((u32)unk_8011EACC[1] << 16) | ((u32)unk_8011EACC[2] << 8) | (u32)ui_8011EACF.fill_alpha);   /* gDPSetPrimColor */
+    gfx2d_emit(0xFB000000u, arr_8011EAD0[0]);                                                                                                           /* gDPSetEnvColor */
+    ui_palette_img = unk_8011EACC;
+}
+
 PPRet pp_thunk_ui_palette_set(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;

@@ -7713,14 +7713,8 @@ struct options_menu_rows_t {
 struct arr_80116DE4_t {
     s8 active;  /* N64 +0x0 */
     u8 own;  /* N64 +0x1 */
-    u8 unk_2;  /* N64 +0x2 */
-    u8 unk_3;  /* N64 +0x3 */
-    u8 unk_4;  /* N64 +0x4 */
-    u8 unk_5;  /* N64 +0x5 */
-    u8 unk_6;  /* N64 +0x6 */
-    u8 unk_7;  /* N64 +0x7 */
-    u8 g;  /* N64 +0x8 */
-    u8 h;  /* N64 +0x9 */
+    u8 text_a[4];  /* N64 +0x2 */
+    u8 text_b[4];  /* N64 +0x6 */
     Blit *parts[5];  /* N64 +0xC */
 };
 
@@ -215314,7 +215308,7 @@ extern u32 arr_80123418[37];
 extern s8 arr_801234AC[184];
 extern s32 arr_80123564[183];
 extern u8 pad_name_text[16];
-extern vec3_inv_len_t vec3_inv_len_n;
+extern vec3_inv_len_t vec3_inv_len;
 extern k_spark_t k_spark;
 extern atanf_coef_t atanf_coef;
 extern atanf_range_t atanf_range;

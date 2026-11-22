@@ -12,10 +12,10 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
-s32 pp_text_width(const u8 *str, s16 maxlen);
+#include "frontend/text_native.h"
 
-void pp_text_draw(s16 x, s16 y, const u8 *object);
 void pp_text_draw_string(const u8 *str, s16 len);    /* text_draw_string.c */
+s16 pp_object_bytes23_sum(void);                     /* objects/object_bytes23_sum.c */
 
 void pp_text_draw(s16 x, s16 y, const u8 *object)
 {
@@ -24,9 +24,9 @@ void pp_text_draw(s16 x, s16 y, const u8 *object)
     else if (justify == 2)
         x = (s16)((u32)x - (u32)pp_text_width(object, -1));
     if (justify_v == 1)
-        y = (s16)(y - (s16)object_bytes23_sum() / 2);
+        y = (s16)(y - (s16)pp_object_bytes23_sum() / 2);
     else if (justify_v == 4)
-        y = (s16)(y - (s16)object_bytes23_sum());
+        y = (s16)(y - (s16)pp_object_bytes23_sum());
     if (x != -32768)
         text.x = x;
     if (y != -32768)

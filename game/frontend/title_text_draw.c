@@ -12,41 +12,33 @@
 #include "native/nat.h"
 #include "native/nat_str.h"
 #include "rom_calls.h"
+#include "frontend/text_native.h"
 void pp_text_draw_wrapped(s16 x, s16 y, s16 width, s16 height, s16 page, s16 skip_lines, u8 *str);
 
 #undef title_text_draw /* rom_calls.h: the registry call macro of this function */
 
 s32 pp_title_text_draw(s32 arg0);
 
-static void font_lock_set(u32 lock, s32 v)
-{
-    rom_osRecvMesg(lock, 0, 1);
-    text_font_set(v);
-    rom_osSendMesg(lock, 0, 0);
-}
-
 s32 pp_title_text_draw(s32 arg0)
 {
-    u32 lock = nat_map_n64(&arr_801461C0[4]);
-
     (void)arg0;
-    text_depth_set(0.0f);
+    pp_text_depth_set(0.0f);
     justify = 1;
     justify_v = 1;
     if (unk_801613E8 == 1) {
-        font_lock_set(lock, 13);
-        text_color_set(22);
+        pp_text_font_set_locked(13);
+        pp_text_color_set(22);
         pp_text_draw_wrapped(160, 10, 320, 110, -1, 0, title_text);
         pp_text_draw_wrapped(160, 190, 320, 110, -1, 0, nat_str_entry(lang_text.strs, 33 * 4));
     } else {
-        font_lock_set(lock, 11);
-        text_color_set(22);
+        pp_text_font_set_locked(11);
+        pp_text_color_set(22);
         pp_text_draw_wrapped(160, 185, 320, 110, -1, 0, nat_str_entry(lang_text.strs, 32 * 4));
-        text_color_set(1);
+        pp_text_color_set(1);
     }
     justify_v = 3;
     justify = 0;
-    text_depth_set(-1.0f);
+    pp_text_depth_set(-1.0f);
     return 1;
 }
 

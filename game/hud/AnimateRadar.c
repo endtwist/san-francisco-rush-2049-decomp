@@ -15,6 +15,7 @@
 #include "native/nat_bounds.h"
 #include "native/nat_idx.h"
 #include "rom_calls.h"
+#include "hud/blit_native.h"
 void pp_RenameBlit(Blit *blit, u32 name, s32 preserve);
 
 #define TEXT_RADAR_TEXTURE 0x98 /* offset in hud_text of the radar texture name for two or more players */
@@ -32,7 +33,7 @@ s32 pp_AnimateRadar(Blit *node)
         node->anim_func = 0;
         if (node->hide != 1) {
             node->hide = 1;
-            UpdateBlit(nat_map_n64(node));
+            pp_UpdateBlit(node);
         }
         return node->hide;
     }
@@ -41,7 +42,7 @@ s32 pp_AnimateRadar(Blit *node)
         hidden = NAT_AT(game_car, index).place_locked_EF == 1;
     if (hidden != node->hide) {
         node->hide = (s8)hidden;
-        UpdateBlit(nat_map_n64(node));
+        pp_UpdateBlit(node);
     }
     if (node->hide != 0)
         return 1;
@@ -52,7 +53,7 @@ s32 pp_AnimateRadar(Blit *node)
         pp_RenameBlit(node, nat_map_n64(&hud_text[TEXT_RADAR_TEXTURE]), 0);
         node->alpha = 96;
     }
-    UpdateBlit(nat_map_n64(node));
+    pp_UpdateBlit(node);
     radar_w = node->width;
     radar_h = node->height;
     return 1;

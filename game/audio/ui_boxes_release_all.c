@@ -15,8 +15,7 @@
 /* length of a native array (declared in game/native/types.h) */
 #define MX_COUNT(a) ((s32)(sizeof(a) / sizeof((a)[0])))
 #include "rom_calls.h"
-#undef RemoveBlit
-void RemoveBlit(Blit *blit);
+#include "hud/blit_native.h"
 
 void pp_ui_boxes_release_all(s32 arg0);
 
@@ -29,10 +28,9 @@ void pp_ui_boxes_release_all(s32 all)
         arr_80116DE4_t *box = &arr_80116DE4[b];
         if (box->active != 0 && (all != 0 || (s8)box->own == 0)) {
             for (i = 0; i < 5; i++) {
-                Blit **slot = &box->parts[i];
-                if (*slot != NULL) {
-                    RemoveBlit(*slot);
-                    *slot = NULL;
+                if (box->parts[i] != NULL) {
+                    RemoveBlit(box->parts[i]);
+                    box->parts[i] = NULL;
                 }
             }
             box->active = 0;

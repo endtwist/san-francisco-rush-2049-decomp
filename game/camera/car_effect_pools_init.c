@@ -19,6 +19,7 @@
 #include "native/nat.h"
 
 void car_effect_pools_init(void);
+Xform *pp_xform_alloc(void);   /* render/xform_alloc.c */
 
 /* car_effect_pools_init @ 0x800AF51C */
 void car_effect_pools_init(void)
@@ -26,7 +27,7 @@ void car_effect_pools_init(void)
     s16 i;
 
     for (i = 0; i < 50; i++)
-        blast_effects_8013C238[i].node = (Xform *)nat_ptr((u32)xform_alloc());   /* an element of xform_pool */
+        blast_effects_8013C238[i].node = pp_xform_alloc();   /* an element of xform_pool */
     for (i = 0; i < 6; i++) {
         car_effect_recs[i].handle = -1;
         car_particle_pools[i].handle_4 = -1;

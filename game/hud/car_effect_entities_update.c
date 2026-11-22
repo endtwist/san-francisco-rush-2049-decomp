@@ -18,8 +18,27 @@
 #include "native/nat_args.h"
 #include "native/nat_bounds.h"
 #include "native/nat_idx.h"
-#include "audio/nat_frame.h"
 #include "rom_calls.h"
+
+#undef scene_node_free /* the converted functions are called directly */
+#undef scene_node_hide
+#undef scene_node_show
+#undef vec3_normalize
+#undef LookInDir
+#undef mat3_copy
+
+void scene_node_free(s16 index, s32 free_children, s32 free_siblings);   /* render/scene_node_free.c */
+void scene_node_hide(s32 node, s32 mode, u32 views);                     /* render/scene_node_hide.c */
+void scene_node_show(s32 node, s32 mode, u32 views);                     /* render/scene_node_show.c */
+f32 pp_vec3_normalize(f32 *v);                                           /* math/vec3_normalize.c */
+void LookInDir(const f32 *dir, f32 (*m)[3]);                             /* math/LookInDir.c */
+void mat3_copy(const f32 *src, f32 *dst);                                /* math/mat3_copy.c */
+
+/* the pool header as pp_pool_node_remove (memory/pool_node_remove.c) takes it */
+typedef struct PoolNode PoolNode;
+struct PoolNode { PoolNode *prev; PoolNode *next; };
+typedef struct Pool { u8 doubly; PoolNode *active; PoolNode *free; } Pool;
+void pp_pool_node_remove(Pool *pool, PoolNode *node);
 
 #define WHEEL_POS_AT(k, m) (offsetof(CarData, m) == offsetof(CarData, dr_tirepos_0_dr_tirepos) + 4 * (k))
 _Static_assert(WHEEL_POS_AT(3, dr_tirepos_1_x) && WHEEL_POS_AT(4, dr_tirepos_1_y) && WHEEL_POS_AT(5, dr_tirepos_1_z) &&
@@ -63,8 +82,12 @@ static s32 puff_handle(const EffectEntity *puff)
 /* frees the puff's scene node and returns it to the pool */
 static void puff_remove(EffectEntity *puff)
 {
+    Pool pool = { entity_pool.doubly, (PoolNode *)entity_pool.active, (PoolNode *)entity_pool.free };
+
     scene_node_free(puff->index, 0, 0);
-    pool_node_remove(nat_map_n64(&entity_pool), nat_map_n64(puff));
+    pp_pool_node_remove(&pool, (PoolNode *)puff);
+    entity_pool.active = (EffectEntity *)pool.active;
+    entity_pool.free = (EffectEntity *)pool.free;
 }
 
 void pp_car_effect_entities_update(void)
@@ -85,8 +108,8 @@ void pp_car_effect_entities_update(void)
         car = puff->car;
         type = (s16)((puff->flags >> 17) & 15);
         if (puff->flags & 16) {
-            u32 dir;
-            u32 mat;
+            f32 dir[3];
+            f32 mat[3][3];
             u32 *flags;
 
             player = &NAT_AT(game_car, car);
@@ -116,14 +139,12 @@ void pp_car_effect_entities_update(void)
                 puff_remove(puff);
                 continue;
             }
-            dir = nat_map_n64(NAT_FRAME_SLOT(88, 12));
-            mat = nat_map_n64(NAT_FRAME_SLOT(88, 52));
-            nat_st_f32(dir + 0, player->dir_14[0]);
-            nat_st_f32(dir + 4, player->dir_14[1]);
-            nat_st_f32(dir + 8, player->dir_14[2]);
-            vec3_normalize(dir);
+            dir[0] = player->dir_14[0];
+            dir[1] = player->dir_14[1];
+            dir[2] = player->dir_14[2];
+            pp_vec3_normalize(dir);
             LookInDir(dir, mat);
-            mat3_copy(mat, nat_map_n64(&puff->matrix[0]));
+            mat3_copy(&mat[0][0], puff->matrix);
             if (aspeed < 90) {
                 if (speed < 0)
                     scale = ((f32)(s32)aspeed / 7.0e1f) * 0.75f + 0.25f;
