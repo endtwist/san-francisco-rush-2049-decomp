@@ -18,6 +18,9 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+void pp_audio_shutdown(void);
+void pp_snd_cmd_post_stop_all(void);
+void pp_snd_cmd_post_music_stop(void);
 void pp_heap_free_locked(u32 address);
 
 void voice_manager_shutdown(void);
@@ -36,8 +39,8 @@ void voice_manager_shutdown(void)
         pp_heap_free_locked(nat_map_n64(snd_buffers.voice_manager));
         snd_buffers.voice_manager = 0;
     }
-    snd_cmd_post_music_stop();
-    snd_cmd_post_stop_all();
+    pp_snd_cmd_post_music_stop();
+    pp_snd_cmd_post_stop_all();
     /* wait until the audio thread has consumed both messages: no slot of the command pool in use. The ROM restarts its scan from the first slot. */
     for (;;) {
         for (slot = 0; slot < 128 && !arr_80142DD8[slot].used; slot++)
@@ -47,7 +50,7 @@ void voice_manager_shutdown(void)
         pp_spin();
     }
     snd_manager.running = 0;
-    audio_shutdown();
+    pp_audio_shutdown();
     pp_heap_free_locked(snd_sources.table);
     pp_heap_free_locked(snd_priority_tree.nodes);
     pp_heap_free_locked(events.pool);

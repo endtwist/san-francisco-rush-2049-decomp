@@ -105,11 +105,18 @@ int32_t nat_inflate_ram(const uint8_t *src, size_t srclen, uint8_t *dst, size_t 
 int32_t nat_lzss_decompress(const uint8_t *src, size_t srclen, uint8_t *dst, size_t dstcap);
 /* the sound command lock (the sound functions of game/audio; the command queue stays the registry queue until its consumer, the sound command thread, is converted) */
 OSMesgQueue *nat_snd_lock(void);
+int nat_snd_lock_is_free(void);                            /* the token is in the queue */
 void nat_snd_lock_create(void);                            /* makes the queue again, with its one token */
 #ifndef NAT_LOCKS_H     /* the same function as nat_locks.h's: whichever header comes first defines it */
 static inline void nat_snd_lock_take(void) { osRecvMesg(nat_snd_lock(), NULL, OS_MESG_BLOCK); }
 #endif
-static inline void nat_snd_lock_give(void) { osSendMesg(nat_snd_lock(), NULL, OS_MESG_NOBLOCK); }
+/* a host that steps the sound command thread itself (game/audio/audio_thread.c, the snapshot path) sets the hook: it runs after every give */
+extern void (*nat_snd_lock_given_hook)(void);
+static inline void nat_snd_lock_give(void)
+{
+    if (osSendMesg(nat_snd_lock(), NULL, OS_MESG_NOBLOCK) == 0 && nat_snd_lock_given_hook != NULL)
+        nat_snd_lock_given_hook();
+}
 /* the serial interface queue of the Controller Pak, controller and rumble code: nat_si_queue_create makes it with its one token (callers
  * do it while the game flag siq_created is clear and set the flag), take / give are the lock */
 OSMesgQueue *nat_si_queue(void);

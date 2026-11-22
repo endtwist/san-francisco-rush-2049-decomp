@@ -35,6 +35,7 @@
 #include "deflate_native.h"
 #include "deflate_thunk.h"
 #include "rom_calls.h"
+u32 pp_heap_alloc(Heap *heap, u32 size);
 void heap_free(u32 address, s32 tag);
 
 void _tr_init(internal_state *s);
@@ -101,7 +102,7 @@ static u32 zheap_alloc(u32 size)
 
     if (size > DM_HEAP_BYTES)
         pp_fault("deflate_mem: block beyond the heap", size);
-    n64 = (u32)heap_alloc(0, (s32)size);
+    n64 = (u32)pp_heap_alloc(NULL, (s32)size);
     if (n64 == 0)
         pp_fault("deflate_mem: heap exhausted", size);
     return n64;

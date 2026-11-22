@@ -31,6 +31,30 @@
 #include <stdio.h>
 #include "rom_calls.h"
 #include "state.h"
+#undef PhysicsObjectList_Update
+#undef process_inputs
+#undef pad_init
+#undef frame_event_dispatch
+#undef UpdateActiveObjects
+#undef fe_screen_dispatch
+void pp_res_models_mirror_apply(s32 index);
+void pp_pak_insert_poll(void);
+void pp_ui_dl_begin(void);
+void PhysicsObjectList_Update(void);
+void pp_view_records_update(void);
+void process_inputs(void);
+void pp_frame_submit_and_poll_inputs(void);
+void pp_playgame_state_change(void);
+void pp_RaceStateMachine_Update(void);
+void pp_pad_process(void);
+void pad_init(void);
+void pp_gfx_frame_begin(void);
+void frame_event_dispatch(void);
+void pp_game_late_init(void);
+void UpdateActiveObjects(void);
+void pp_controller_missing_ticker(void);
+void race_state_update(void);
+void fe_screen_dispatch(void);
 void pp_res_slot_type_init(s32 arg0);
 void pp_race_clock_preset(s32 t);
 #undef ui_frame_draw
@@ -122,8 +146,8 @@ void bsp_main(u32 arg)
     osStartThread(0x80034690u);
     osCreateThread(0x80034840u, 5, 0x800E7808u, 0, 0x80031D70u + 0x960u, 7);
     osStartThread(0x80034840u);
-    game_late_init();
-    ui_dl_begin();
+    pp_game_late_init();
+    pp_ui_dl_begin();
     osCreateThread(0x800344E0u, 7, 0x800024FCu, pp_ld_u32(fp + 0x50), 0x80030AB0u + 0x12C0u, 5);
     ST(gSyncMagic, 0xABF);
     if (pp_ld_s8(0x8002B028u) == 0) osStartThread(0x800344E0u);
@@ -263,12 +287,12 @@ s32 bsp_game_loop(void)
         pp_st_u8(0x801146ECu, 1);
     }
     if (LD(g_gstate) == pp_ld_u32(0x801174B8u)) {
-        frame_submit_and_poll_inputs();
+        pp_frame_submit_and_poll_inputs();
     } else {
         /* wait until no gfx task is in flight (lh / bnel spin: interrupts run) */
         while (LD(taskcount) != 0) boot_os_spin();
         ST(gfx2p, 0);
-        gfx_frame_begin();
+        pp_gfx_frame_begin();
         pp_st_u32(0x801497F4u, LD(g_gfxp));
         process_inputs();
     }
@@ -292,18 +316,18 @@ s32 bsp_game_loop(void)
         }
     }
 after_sound:
-    playgame_state_change();
+    pp_playgame_state_change();
     u32 st = LD(g_gstate);
     if (st & 0x7C03FFFEu) {
         fe_screen_dispatch();
         st = LD(g_gstate);
     }
     if ((st & (1u << 21)) || (st & (1u << 22))) {   /* sll 10 / sll 9: bits 21, 22 */
-        RaceStateMachine_Update();
+        pp_RaceStateMachine_Update();
         if (pp_ld_u32(0x801170FCu) != 0) {
             UpdateActiveObjects();
             PhysicsObjectList_Update();
-            view_records_update();
+            pp_view_records_update();
             ui_frame_draw(0);
             pp_st_u32(fp - 0x8C, 0);   /* 0x800A04C4 (frame 0x100) saves the game thread s3 (0) at its sp + 0x5C = ROM sp - 0xA4; shadow - 0x8C: the generated dispatcher 0x800FD238 keeps no 0x18 ROM frame. Read as alpha residue by 0x8038A820 */
             return 1;   /* the ROM returns 1 here without the frame-counter increment */
@@ -311,14 +335,14 @@ after_sound:
     }
     st = LD(g_gstate);
     if (st & 0x03FC0000u) {
-        rom_race_state_update();
+        race_state_update();
         st = LD(g_gstate);
     }
     if (st == pp_ld_u32(0x801174B8u)) {
-        controller_missing_ticker();
+        pp_controller_missing_ticker();
         UpdateActiveObjects();
         PhysicsObjectList_Update();
-        view_records_update();
+        pp_view_records_update();
         ui_frame_draw(0);
         pp_st_u32(fp - 0x8C, 0);   /* 0x800A04C4 (frame 0x100) saves the game thread s3 (0) at its sp + 0x5C = ROM sp - 0xA4; shadow - 0x8C: the generated dispatcher 0x800FD238 keeps no 0x18 ROM frame. Read as alpha residue by 0x8038A820 */
         pp_st_u32(fp + 0x54, 1);
@@ -372,7 +396,7 @@ s32 bsp_pad_read(void)
             rom_osRecvMesg(q, fp + 0x74, 1);
         } while (pp_ld_s16(pp_ld_u32(fp + 0x74)) != 5);
         osContGetQuery(0x80149440u);
-        pak_insert_poll();
+        pp_pak_insert_poll();
     }
     if (osContStartReadData(q) != 0) {
         rom_osSendMesg(0x801497D0u, 0, 0);
@@ -401,7 +425,7 @@ s32 bsp_pad_read(void)
         pp_st_s8(rec + 9, y);
         pp_st_u8(rec + 10, 0); pp_st_u8(rec + 11, 0); pp_st_u8(rec + 12, 0); pp_st_u8(rec + 13, 0);
     }
-    pad_process();
+    pp_pad_process();
     return 1;
 }
 
@@ -451,7 +475,7 @@ s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, u32 arena)
         if (v >= 0) {
             if (pp_ld_s8(0x80156D3Bu + (u32)v * 20u) != 0) {
                 pp_st_s32(fp + 0x6C, v);
-                res_models_mirror_apply(v);
+                pp_res_models_mirror_apply(v);
             }
             return v;
         }

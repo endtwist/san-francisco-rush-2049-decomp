@@ -28,6 +28,7 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
+#include "native/nat_locks.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
@@ -53,14 +54,12 @@ void pp_audio_options_input(void);
 /* Posts a command block with kind 1 to the sound queue under the command lock. */
 static void sound_cmd_post_kind1(void)
 {
-    u32 msg;
     SndCmdSlot *cmd;
-    rom_osRecvMesg(0x80142728u, 0, 1);
+    nat_lock_take(NAT_LOCK_SOUND);
     cmd = pp_snd_cmd_alloc();
-    msg = nat_map_n64(cmd);
     cmd->kind = 1;
-    rom_osSendMesg(0x80142728u, 0, 0);
-    rom_osSendMesg(0x801427A8u, msg, 0);
+    nat_lock_give(NAT_LOCK_SOUND);
+    nat_snd_cmd_send(cmd);
 }
 
 /* Starts the selected song: a sync entry for songs 0 to 11, song 12 is the sync entry 6 with debug flags or the selected music without. */

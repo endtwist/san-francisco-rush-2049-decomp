@@ -24,6 +24,7 @@
 #include "native/nat_stage.h"
 #include "rom_calls.h"
 #include "render/rdl_text.h"
+s16 pp_text_line_height(void);
 void pp_text_color_set(s32 mode);
 s32 pp_text_font_set(s32 selection);
 void pp_text_depth_set(f32 value);
@@ -119,7 +120,7 @@ s32 pp_hud_finish_panel_anim(s32 arg0)
         s32 me;
 
         if (rumble_box[4] == 0) {
-            s32 half = text_line_height() / 2;
+            s32 half = pp_text_line_height() / 2;
 
             rumble_box[4] = ui_box_create(0x5B, 0x6A - half, 0xE5, half + 0x72, 0xC0, 0, 0, 1);
         }
@@ -158,7 +159,7 @@ s32 pp_hud_finish_panel_anim(s32 arg0)
         if (n == 4 && i >= 2)
             y += 12;
         if (NAT_AT(rumble_box, i) == 0) {
-            s32 h = text_line_height() * 3 / 2;
+            s32 h = pp_text_line_height() * 3 / 2;
             s32 box = ui_box_create(x - 0x45, y - h - 4, x + 0x45, h + y + 4, 0xC0, 0, i * 16, 1);
 
             NAT_AT(rumble_box, i) = box;

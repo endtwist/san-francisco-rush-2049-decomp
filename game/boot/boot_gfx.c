@@ -2,7 +2,7 @@
  * boot_gfx — start-up of the display-list machinery and audio command list.
  *
  * bg_gfx_init (ROM 0x800C8B8C; called voice_manager_start in the registry) sets up the
- * command-queue lock 0x80142728, the audio start-up (0x800A5D34), the graphics thread (id 10,
+ * sound command lock (nat_snd_lock_create), the audio start-up (0x800A5D34), the graphics thread (id 10,
  * entry 0x800992AC, priority 10) and the task and command pools. Its arguments are as every
  * caller passes them (game_late_init and the state change code): (32, 16, 16, 5, 64, 1.0, 200.0, 0)
  * or (8, 8, 0, 0, 0, 1.0, 200.0, 0); the first three are used as u8 and the last four go
@@ -18,6 +18,7 @@ void pp_audio_init(u32 a0, u32 a1, u32 a2);
 void pp_snd_listener_voice_pools_init(s32 numA, s32 numB, f32 arg2, f32 arg3, s32 arg4);
 s32 pp_highest_set_bit(s32 arg0);
 void voice_manager_shutdown(void);
+void nat_snd_lock_create(void);   /* game/native/nat_host.c: the sound command lock (one token) */
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
 #define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
@@ -50,8 +51,7 @@ void bg_gfx_init(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6, u32 s7)
     }
     if (pp_ld_s8(0x80110274u) == 0) {
         pp_st_u8(0x80110274u, 1);
-        rom_osCreateMesgQueue(0x80142728u, 0x80142768u, 1);
-        rom_osSendMesg(0x80142728u, 0, 0);
+        nat_snd_lock_create();
     }
     pp_audio_init(a0 & 0xFF, n1, n2);
     if (pp_ld_u32(fp + 0x38) == 0) {

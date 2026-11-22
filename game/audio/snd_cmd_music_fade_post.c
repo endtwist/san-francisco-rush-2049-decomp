@@ -10,6 +10,7 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
+#include "native/nat_locks.h"
 #include "native/nat.h"
 #include "rom_calls.h"
 SndCmdSlot * pp_snd_cmd_alloc(void);
@@ -19,13 +20,13 @@ void pp_snd_cmd_music_fade_post(s32 arg0);
 void pp_snd_cmd_music_fade_post(s32 arg0)
 {
     SndCmdSlot *slot;
-    rom_osRecvMesg(0x80142728u, 0, 1);
+    nat_lock_take(NAT_LOCK_SOUND);
     slot = pp_snd_cmd_alloc();
     slot->kind = 11;
     /* the volume is the byte at +4 of the block: the high byte of its first payload word */
     slot->value = (slot->value & 0x00FFFFFFu) | ((u32)(u8)arg0 << 24);
-    rom_osSendMesg(0x80142728u, 0, 0);
-    rom_osSendMesg(0x801427A8u, nat_map_n64(slot), 0);
+    nat_lock_give(NAT_LOCK_SOUND);
+    nat_snd_cmd_send(slot);
 }
 
 PPRet pp_thunk_snd_cmd_music_fade_post(const PPArg *a)

@@ -19,6 +19,7 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
+#include "native/nat_locks.h"
 #include "native/nat.h"
 #include "native/nat_snd.h"
 #include "rom_calls.h"
@@ -72,14 +73,14 @@ static void pp_snd_params_set(s32 h, f32 x, f32 y, f32 z, f32 w)
         }
     }
     if (m != NULL)
-        rom_osSendMesg(0x801427A8u, nat_map_n64(m), 0);
+        nat_snd_cmd_send(m);
 }
 
 void pp_entity_hierarchy_update(s32 h, f32 value)
 {
-    rom_osRecvMesg(0x80142728u, 0, 1);
+    nat_lock_take(NAT_LOCK_SOUND);
     pp_snd_params_set(h, -2.0f, -2.0f, -2.0f, value);
-    rom_osSendMesg(0x80142728u, 0, 0);
+    nat_lock_give(NAT_LOCK_SOUND);
 }
 
 PPRet pp_thunk_entity_hierarchy_update(const PPArg *a)

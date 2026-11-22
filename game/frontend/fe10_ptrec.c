@@ -30,6 +30,13 @@
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"
 #include "rom_calls.h"
+#undef records_merge_player
+#undef stats_totals_accumulate
+void pp_pak_note_image_release(PakImageObj *obj);
+void records_merge_player(const ProfileRef *handle);
+s32 pp_profile_load(ProfileRef *h);
+s32 pp_profile_progress_erase(ProfileRef *arg0);
+void stats_totals_accumulate(const ProfileRef *handle);
 
 /* the callees that have a native function: rom_calls.h names every ROM function as a registry macro, these are called directly */
 #undef scene_node_show
@@ -713,13 +720,13 @@ void fe_rec_records_input(void)
                     PakNoteHandle *selected = note_selected();
 
                     if (selected != NULL) {
-                        if (profile_progress_erase(nat_map_n64(selected)) != 0)
+                        if (pp_profile_progress_erase((ProfileRef *)(selected)) != 0)
                             dlg_c = 1;
                     } else {
                         s32 i;
 
                         for (i = 0; i != 4; i++)
-                            profile_progress_erase(nat_map_n64(&default_car[i]));
+                            pp_profile_progress_erase((ProfileRef *)(&default_car[i]));
                         dlg_c = 1;
                     }
                 }
@@ -746,7 +753,7 @@ void fe_rec_records_input(void)
             PakNoteHandle *selected = note_selected();
 
             if (selected != NULL) {
-                if (profile_load(nat_map_n64(selected)) == 0)
+                if (pp_profile_load((ProfileRef *)(selected)) == 0)
                     return;
                 pp_pak_file_active_set((PakNoteHandle *)nat_map_host(note_selected()->note->func), 1);
                 fe_rec_page(1);
@@ -759,19 +766,19 @@ void fe_rec_records_input(void)
             PakNoteHandle *n;
 
             for (i = 0; i != 4; i++) {
-                stats_totals_accumulate(nat_map_n64(&default_car[i]));
-                records_merge_player(nat_map_n64(&default_car[i]));
+                stats_totals_accumulate((const ProfileRef *)(&default_car[i]));
+                records_merge_player((const ProfileRef *)(&default_car[i]));
             }
             for (n = note_first(); n != NULL; n = n->note->next) {
                 if (n->note->image != 0) {
-                    stats_totals_accumulate(nat_map_n64(n));
-                    records_merge_player(nat_map_n64(n));
+                    stats_totals_accumulate((const ProfileRef *)(n));
+                    records_merge_player((const ProfileRef *)(n));
                 } else {
-                    if (profile_load(nat_map_n64(n)) == 0)
+                    if (pp_profile_load((ProfileRef *)(n)) == 0)
                         return;
-                    stats_totals_accumulate(nat_map_n64(n));
-                    records_merge_player(nat_map_n64(n));
-                    pak_note_image_release(nat_map_n64(n));
+                    stats_totals_accumulate((const ProfileRef *)(n));
+                    records_merge_player((const ProfileRef *)(n));
+                    pp_pak_note_image_release((PakImageObj *)(n));
                 }
             }
         }
@@ -934,7 +941,7 @@ void fe_rec_screen(void)
             fe_rec_page(0);
             if (note_selected() != NULL) {
                 pp_pak_file_active_set((PakNoteHandle *)nat_map_host(note_selected()->note->func), 0);
-                pak_note_image_release(nat_map_n64(note_selected()));
+                pp_pak_note_image_release((PakImageObj *)(note_selected()));
             }
         }
     }

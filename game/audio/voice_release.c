@@ -13,6 +13,7 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
+#include "native/nat_locks.h"
 #include "native/nat.h"
 #include "native/nat_host.h"
 #include "native/nat_snd.h"
@@ -84,6 +85,6 @@ static void pp_snd_free(s32 h)
     }
     nat_snd_lock_give();
     if (m != NULL)
-        rom_osSendMesg(0x801427A8u, nat_map_n64(m), 0);
+        nat_snd_cmd_send(m);
 }
 

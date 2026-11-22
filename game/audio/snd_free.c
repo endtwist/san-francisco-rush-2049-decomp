@@ -11,6 +11,7 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
+#include "native/nat_locks.h"
 #include "native/nat.h"
 #include "native/nat_snd.h"
 #include "rom_calls.h"
@@ -49,7 +50,7 @@ void pp_snd_free(s32 h)
 {
     SndCmdSlot *m = NULL;
     heap_800992AC_5440 *node;
-    rom_osRecvMesg(0x80142728u, 0, 1);
+    nat_lock_take(NAT_LOCK_SOUND);
     node = snd_node_find(h);
     if (node != NULL) {
         m = snd_cmd_take();
@@ -57,9 +58,9 @@ void pp_snd_free(s32 h)
         m->value = nat_map_n64(node);
         node->msg_count = (u8)(node->msg_count + 1);
     }
-    rom_osSendMesg(0x80142728u, 0, 0);
+    nat_lock_give(NAT_LOCK_SOUND);
     if (m != NULL)
-        rom_osSendMesg(0x801427A8u, nat_map_n64(m), 0);
+        nat_snd_cmd_send(m);
 }
 
 PPRet pp_thunk_snd_free(const PPArg *a)

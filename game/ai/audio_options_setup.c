@@ -27,10 +27,13 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
+#include "native/nat_locks.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "audio/nat_frame.h"
 #include "rom_calls.h"
+void pp_view_records_reset_all(void);
+void pp_audio_options_layout_measure(void);
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
 s32 scene_node_create(s32 id, u32 object, s16 parent, s32 flags);
 #undef controller_and_player_input_clear
@@ -57,6 +60,7 @@ void pp_view_frame_quads_create(void);
 #define AUDIO_BLIT_SMALL 1             /* audio_options_blits[1..2]: the two-element group of the small screen */
 
 void pp_audio_options_setup(void);
+SndCmdSlot * pp_snd_cmd_alloc(void);
 
 /* the first float of the 3x3 matrix of record k (+12 of the 64-byte record) */
 static f32 *row_mat(int k)
@@ -125,12 +129,11 @@ void pp_audio_options_setup(void)
     s32 name;
     f32 ang;
     u32 out;
-    u32 msg;
     s32 n;
     SndCmdSlot *cmd;
 
     options_80117428.synced = 1;
-    audio_options_layout_measure();
+    pp_audio_options_layout_measure();
     out = nat_map_n64(NAT_FRAME_SLOT(24, 0));
     if (gstate & AUDIO_DEBUG_MASK) {
         pp_view_frame_quads_create();
@@ -170,7 +173,7 @@ void pp_audio_options_setup(void)
         audio_options.rows_11_pos_pos[2] = 2.0e2f;
         audio_options.rows_built = 1;
         audio_options.snap = 1;
-        view_records_reset_all();
+        pp_view_records_reset_all();
         audio_options.blit = pp_NewMultiBlit(0, 0, &audio_options_blits[AUDIO_BLIT_FULL], 1);
     } else {
         audio_options.blit = pp_NewMultiBlit(0, 0, &audio_options_blits[AUDIO_BLIT_SMALL], 2);
@@ -179,12 +182,11 @@ void pp_audio_options_setup(void)
     audio_options.leave_state = 0;
     audio_options.song = options.song;
     if (audio_options.selected_row == 1 || audio_options.selected_row == 2) {
-        rom_osRecvMesg(0x80142728u, 0, 1);
-        msg = (u32)snd_cmd_alloc();
-        cmd = (SndCmdSlot *)nat_map_host(msg);
+        nat_lock_take(NAT_LOCK_SOUND);
+        cmd = pp_snd_cmd_alloc();
         cmd->kind = 1;
-        rom_osSendMesg(0x80142728u, 0, 0);
-        rom_osSendMesg(0x801427A8u, msg, 0);
+        nat_lock_give(NAT_LOCK_SOUND);
+        nat_snd_cmd_send(cmd);
         pp_snd_master_volume_queue((f32)options.music_volume / 1.0e1f, unk_801241D0, 1, 0);
         n = audio_options.song;
         if (n < 12) {

@@ -356,6 +356,7 @@ int32_t nat_lzss_decompress(const uint8_t *src, size_t srclen, uint8_t *dst, siz
 void (*nat_stage_hook)(unsigned n64, unsigned words) = 0;
 
 /* the sound command lock (the one-token queue every sound call takes around its work on the sound lists and command pool) */
+void (*nat_snd_lock_given_hook)(void) = 0;
 static OSMesgQueue s_snd_lock;
 static OSMesg s_snd_lock_msg[1];
 static int s_snd_lock_ready;
@@ -365,6 +366,11 @@ void nat_snd_lock_create(void)
     osCreateMesgQueue(&s_snd_lock, s_snd_lock_msg, 1);
     osSendMesg(&s_snd_lock, NULL, OS_MESG_NOBLOCK);
     s_snd_lock_ready = 1;
+}
+
+int nat_snd_lock_is_free(void)
+{
+    return MQ_GET_COUNT(nat_snd_lock()) > 0;
 }
 
 OSMesgQueue *nat_snd_lock(void)

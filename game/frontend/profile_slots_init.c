@@ -15,6 +15,8 @@
 #include "native/nat.h"
 #include "native/nat_idx.h"
 #include "rom_calls.h"
+u32 pp_heap_alloc(Heap *heap, u32 size);
+void pp_profile_init(ProfileRef *h);
 void pp_heap_block_use_count_adjust(u32 address, s32 decrement);
 
 void pp_profile_slots_init(void);
@@ -36,7 +38,7 @@ void pp_profile_slots_init(void)
         default_car[i].object = slot;
         slot->next = &profile_data_refs[i];
         profile_data_refs[i].data = &profile_bodies[i];
-        profile_init(nat_map_n64(&default_car[i]));
+        pp_profile_init((ProfileRef *)(&default_car[i]));
         rom_sprintf(nat_map_n64(slot->name), 0x801211B0u, i + 1);
         rom_strcpy(nat_map_n64(&slot->next->data->head[13]), nat_map_n64(slot->name));
     }
@@ -56,13 +58,13 @@ void pp_profile_slots_init(void)
         unk_8013FECA = 3;
     }
     n = (unk_80156994 ? 12 : 1) * 3;
-    block = (u32)heap_alloc(0, (s32)((u32)n * RECORD_SIZE));
+    block = (u32)pp_heap_alloc(NULL, (s32)((u32)n * RECORD_SIZE));
     for (i = 0; i < n; i++)
         rec[NAT_IDX(i, SLOT_TABLE_SIZE)] = (GhostRecord *)nat_obj_new(NAT_SID_GhostRecord, block + (u32)i * RECORD_SIZE);
     car_model_slots[1].data = (CarModelBuf *)rec[0];   /* the word 0x8013FEC4: the model gives it to the car model slot table (slot -2, its data word); it holds the record array */
     pp_heap_block_use_count_adjust(block, 0);
     rom_memset(block, 0, (u32)n * RECORD_SIZE);
-    block = (u32)heap_alloc(0, (s32)((u32)n * 4u));
+    block = (u32)pp_heap_alloc(NULL, (s32)((u32)n * 4u));
     table = (GhostSlotTable *)nat_obj_new(NAT_SID_GhostSlotTable, block);
     ghost_8012E6F8.slot_table = table;
     pp_heap_block_use_count_adjust(block, 0);

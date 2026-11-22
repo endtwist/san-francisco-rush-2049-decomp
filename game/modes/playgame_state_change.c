@@ -35,6 +35,15 @@
 #include "native/nat_buf.h"
 #include "native/nat_font.h"
 #include "rom_calls.h"
+#undef records_reset
+void pp_pak_note_image_release(PakImageObj *obj);
+void pp_res_models_mirror_apply(s32 index);
+void race_load_slots_reset(void);
+void pp_scene_cleanup_slots(void);
+void pp_voice_buffers_free(void);
+void pp_frontend_res_ensure_active(void);
+void records_reset(void);
+void pp_state_change_preprocess(void);
 s8 pp_text_spacing_set(s8 value);
 #undef player_cleanup_slots
 #undef view_fog_set
@@ -152,7 +161,7 @@ static s32 pp_res_request(s32 kind, s32 skip, s32 async, s32 flag, u32 buf)
     if (skip == 0 && (found = pp_res_slot_find(kind, (s8)flag)) >= 0) {
         slot = found;
         if (NAT_AT(arr_80156D38, slot).loaded_3 != 0)
-            res_models_mirror_apply(slot);
+            pp_res_models_mirror_apply(slot);
         return slot;
     }
     slot = found;
@@ -191,62 +200,15 @@ static s32 pp_res_request(s32 kind, s32 skip, s32 async, s32 flag, u32 buf)
     return slot;
 }
 
-/* snd_master_volume_queue @ 0x800C9210 (private copy) */
-static u32 f32_bits(f32 v)
-{
-    u32 b;
+void pp_snd_master_volume_queue(f32 blend, f32 amount, s32 first, s32 second);
 
-    memcpy(&b, &v, sizeof b);
-    return b;
-}
-
-static void pp_snd_master_volume_queue(f32 blend, f32 amount, s32 first, s32 second)
-{
-    SndCmdSlot *cmd;
-
-    rom_osRecvMesg(0x80142728u, 0, 1);
-    cmd = (SndCmdSlot *)nat_map_host(snd_cmd_alloc());
-    cmd->kind = 10;
-    if (blend < 0.0f)
-        cmd->value = f32_bits(0.0f);
-    else
-        cmd->value = f32_bits(blend > 1.0f ? 1.0f : blend);
-    cmd->arg08 = f32_bits(amount < 0.0f ? 0.0f : amount);
-    cmd->byte0C = (s8)first;
-    cmd->byte0D = (s8)second;
-    rom_osSendMesg(0x80142728u, 0, 0);
-    rom_osSendMesg(0x801427A8u, nat_map_n64(cmd), 0);
-}
-
-/* text_font_set @ 0x800B4200 (private copy): returns the previous font */
-static s32 pp_text_font_set(s32 selection)
-{
-    s8 old = text.font;
-
-    text.font = (s8)selection;
-    if (selection != -1) {
-        text.font_slot = pp_res_slot_find(text.font + 38, -1);
-        if (text.font_slot < 0) {
-            text.font_slot = pp_res_request(text.font + 38, 0, 0, 1, 0);
-            pp_res_slot_activate(text.font_slot);
-        }
-        text.tex_slot = pp_res_slot_find(text.font + 22, -1);
-        if (text.tex_slot < 0) {
-            text.tex_slot = pp_res_request(text.font + 22, 0, 0, 0, unk_80114740);
-            pp_res_slot_activate(text.tex_slot);
-        }
-        pp_text_font_tables_refresh(old != selection);
-    }
-    if (selection == 0)
-        pp_text_spacing_set(1);
-    return old;
-}
+s32 pp_text_font_set(s32 selection);
 
 /* the voice manager of a menu state: restarted in full unless the Expansion Pak flag is set */
 static void voice_manager_restart_full(void)
 {
     voice_manager_start(32, 16, 16, 5, 64, 1.0f, 2.0e2f, 0);
-    voice_buffers_free();
+    pp_voice_buffers_free();
 }
 
 /* the human players to state 1 and mode 1, the rest of the four to state 0 */
@@ -276,7 +238,7 @@ void pp_playgame_state_change(void)
 
     if ((s32)gstate == gstate_next)
         return;
-    state_change_preprocess();
+    pp_state_change_preprocess();
     state = gstate_next;
     gstate = (u32)state;
     if (state & 1) {
@@ -286,7 +248,7 @@ void pp_playgame_state_change(void)
         unk_80149774.unk_0 = 0;
         unk_80149794 = 0;
         unk_801497C4 = 0;
-        rom_race_load_slots_reset();
+        race_load_slots_reset();
         if (unk_80156994 == 0)
             voice_manager_restart_full();
         pp_display_enable(1);
@@ -302,12 +264,12 @@ void pp_playgame_state_change(void)
         gstate_next = 2;
     } else if (state & 2) {
         player_cleanup_slots();
-        rom_race_load_slots_reset();
+        race_load_slots_reset();
         if (unk_80156994 == 0)
             voice_manager_restart_full();
         pp_snd_master_volume_queue((f32)options.sfx_volume / 1.0e1f, unk_80123FB4, 0, 1);
         pp_display_enable(1);
-        frontend_res_ensure_active();
+        pp_frontend_res_ensure_active();
         pp_player_state_set(-1, 0);
         pp_player_state_set(0, 1);
         pp_player_mode_set(-1, 1);
@@ -315,12 +277,12 @@ void pp_playgame_state_change(void)
     } else if (!(state & 1073741824)) {
         if (state & 4) {
             player_cleanup_slots();
-            rom_race_load_slots_reset();
+            race_load_slots_reset();
             if (unk_80156994 == 0)
                 voice_manager_restart_full();
             pp_snd_master_volume_queue((f32)options.sfx_volume / 1.0e1f, unk_80123FB8, 0, 1);
             pp_display_enable(1);
-            frontend_res_ensure_active();
+            pp_frontend_res_ensure_active();
             if (!(gstate_latch & 8183744)) {
                 s32 i;
 
@@ -347,10 +309,10 @@ void pp_playgame_state_change(void)
             const GhostRefA *node;
 
             for (node = ghost_refs_a.first; node != NULL; node = node->next->next)
-                pak_note_image_release(nat_map_n64(node));
-            scene_cleanup_slots();
+                pp_pak_note_image_release((PakImageObj *)(node));
+            pp_scene_cleanup_slots();
             player_cleanup_slots();
-            rom_race_load_slots_reset();
+            race_load_slots_reset();
             if (unk_80156994 == 0)
                 voice_manager_start(8, 8, 0, 0, 0, 1.0f, 2.0e2f, 0);
             pp_display_enable(0);
@@ -384,9 +346,9 @@ void pp_playgame_state_change(void)
                 state = (s32)gstate;
             } else if (state & 262144) {
                 if (no_hud == 0) {
-                    scene_cleanup_slots();
+                    pp_scene_cleanup_slots();
                     player_cleanup_slots();
-                    rom_race_load_slots_reset();
+                    race_load_slots_reset();
                 }
                 pp_display_enable(0);
                 if (no_hud == 0) {
@@ -431,8 +393,8 @@ void pp_playgame_state_change(void)
                 pp_visual_objects_update(1);
                 state = (s32)gstate;
             } else if (state & 536870912) {
-                scene_cleanup_slots();
-                rom_race_load_slots_reset();
+                pp_scene_cleanup_slots();
+                race_load_slots_reset();
                 pp_res_request(55, 0, 0, 0, 0);
                 state = (s32)gstate;
             }

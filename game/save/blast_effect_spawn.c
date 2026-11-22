@@ -29,6 +29,7 @@
 #include "native/nat_bounds.h"
 #include "native/nat_thunk.h"
 #include "rom_calls.h"
+s32 pp_voice_play_3d(const f32 *pos, u32 a1, f32 volume, f32 a3, f32 x, f32 y, u32 index, u32 other, u32 value, u8 mode);
 s32 scene_node_create(s32 id, u32 object, s16 parent, s32 flags);
 #undef scene_node_free
 void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
@@ -139,7 +140,7 @@ void pp_blast_effect_spawn(const void *src, s32 attach, f32 level, s32 cue)
             kind = 0.5f <= level ? 0x45 : 0x2F;
         if (sfx_enable.unk_0 == 0)
             return;
-        voice_play_3d(nat_map_n64(&slot->pos_x), 0x801141B0u, 400.0f, 0.0f, 1.0f, 0.0f, kind, (s32)rec->handle, 0, 0x80);
+        pp_voice_play_3d((const f32 *)(&slot->pos_x), 0x801141B0u, 400.0f, 0.0f, 1.0f, 0.0f, kind, (s32)rec->handle, 0, 0x80);
     }
 }
 

@@ -26,6 +26,8 @@
 #include "native/nat_bounds.h"
 #include "audio/nat_frame.h"
 #include "rom_calls.h"
+void pp_view_records_reset_all(void);
+void pp_video_options_names_layout(void);
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
 s32 scene_node_create(s32 id, u32 object, s16 parent, s32 flags);
 #undef controller_and_player_input_clear
@@ -61,7 +63,7 @@ void pp_video_options_screen_setup(void)
     u32 out;
 
     options_80117428.synced = 1;
-    video_options_names_layout();
+    pp_video_options_names_layout();
     out = nat_map_n64(NAT_FRAME_SLOT(24, 0));
     if (gstate & VIDEO_HUD_MASK) {
         pp_view_frame_quads_create();
@@ -100,7 +102,7 @@ void pp_video_options_screen_setup(void)
         video_nodes[11].pos[2] = 2.0e2f;
         video_options.rows_built = 1;
         video_options.snap_rows = 1;
-        view_records_reset_all();
+        pp_view_records_reset_all();
         video_options.multiblit = NewMultiBlit(0, 0, VIDEO_LIST_FULL, 2);
     } else {
         video_options.multiblit = NewMultiBlit(0, 0, VIDEO_LIST_SMALL, 2);

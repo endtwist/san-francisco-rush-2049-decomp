@@ -19,6 +19,7 @@
 #include "native/nat_str.h"
 #include "render/rdl_text.h"
 #include "rom_calls.h"
+void pp_options_hud_list_draw(void);
 
 s32 pp_text_font_set(s32 selection);
 void pp_text_color_set(s32 mode);
@@ -49,7 +50,7 @@ s32 pp_options_screen_draw(u32 state)
 
     (void)state;
     if (options_menu.list_mode == 1) {
-        options_hud_list_draw();
+        pp_options_hud_list_draw();
         return 1;
     }
     memset(buf, 0, sizeof buf);

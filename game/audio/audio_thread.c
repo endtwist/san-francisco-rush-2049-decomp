@@ -186,14 +186,16 @@ s32 gc_dma_thread_step(void)
  * slot sp+0xC4 = g_held), and runs it if the lock is free; with the lock held it stays
  * blocked on the lock holding the message until the lock is sent back. */
 #define SND_CMDQ    0x801427A8u
-#define SND_LOCK    0x80142728u
 void musyx_sound_cmd_handle(u32 msg);     /* the thread's loop body */
 
 static u32 g_held;                        /* message the thread received, waiting for the lock */
 static int g_in_thread, g_sched;          /* the thread is running / the host scheduler posts */
 static long g_cmds;
 
-static int lock_free(void) { return pp_ld_s32(SND_LOCK + 8) > 0; }
+/* the sound command lock is the host queue of game/native/nat_host.c (declared here: this file includes the emulated state header, which the native headers do not mix with) */
+extern void (*nat_snd_lock_given_hook)(void);
+int nat_snd_lock_is_free(void);
+static int lock_free(void) { return nat_snd_lock_is_free(); }
 
 s32 gc_sound_cmd_post_retrace(void)
 {
@@ -249,8 +251,15 @@ static void after_send(u32 mq, s32 rc)
 {
     if (rc != 0 || g_in_thread || g_sched)
         return;
-    if (mq == SND_CMDQ || mq == SND_LOCK)
+    if (mq == SND_CMDQ)
         gc_sound_cmd_drain();
+}
+/* the sound lock was given back (nat_snd_lock_given_hook): the thread runs as after a send to the lock queue */
+static void after_lock_give(void)
+{
+    if (g_in_thread || g_sched)
+        return;
+    gc_sound_cmd_drain();
 }
 static PPRet w_send(const PPArg *a)
 {
@@ -275,6 +284,7 @@ void gc_sound_cmd_attach(void)
     g_prev_jam = pp_lookup(0x80007440u);
     pp_hand_add(&i_w_send);
     pp_hand_add(&i_w_jam);
+    nat_snd_lock_given_hook = after_lock_give;
 }
 
 /* One VI frame of the audio side, in the order the N64's thread priorities give (scheduler >

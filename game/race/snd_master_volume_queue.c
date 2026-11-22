@@ -10,6 +10,7 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
+#include "native/nat_locks.h"
 #include "native/nat.h"
 #include "rom_calls.h"
 SndCmdSlot * pp_snd_cmd_alloc(void);
@@ -27,7 +28,7 @@ void pp_snd_master_volume_queue(f32 blend, f32 amount, s32 first, s32 second)
 {
     SndCmdSlot *cmd;
 
-    rom_osRecvMesg(0x80142728u, 0, 1);
+    nat_lock_take(NAT_LOCK_SOUND);
     cmd = pp_snd_cmd_alloc();
     cmd->kind = 10;
     if (blend < 0.0f)
@@ -37,8 +38,8 @@ void pp_snd_master_volume_queue(f32 blend, f32 amount, s32 first, s32 second)
     cmd->arg08 = f32_bits(amount < 0.0f ? 0.0f : amount);
     cmd->byte0C = (s8)first;
     cmd->byte0D = (s8)second;
-    rom_osSendMesg(0x80142728u, 0, 0);
-    rom_osSendMesg(0x801427A8u, nat_map_n64(cmd), 0);
+    nat_lock_give(NAT_LOCK_SOUND);
+    nat_snd_cmd_send(cmd);
 }
 
 PPRet pp_thunk_snd_master_volume_queue(const PPArg *a)

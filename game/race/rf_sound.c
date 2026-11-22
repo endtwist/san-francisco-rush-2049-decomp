@@ -19,6 +19,7 @@
 #include <stddef.h>
 #include "pp_rt.h"
 #include "native/types.h"
+#include "native/nat_locks.h"
 #include "native/nat.h"
 #include "native/nat_idx.h"
 #include "native/nat_bounds.h"
@@ -70,9 +71,9 @@ static void layer_update(layers_t *l, s32 k, f32 level, f32 style)
 
         l->style[k] = style;
         handle = l->handle[k];
-        rom_osRecvMesg(0x80142728u, 0, 1);
+        nat_lock_take(NAT_LOCK_SOUND);
         pp_snd_params_set(handle, -2.0f, -2.0f, -2.0f, style);
-        rom_osSendMesg(0x80142728u, 0, 0);
+        nat_lock_give(NAT_LOCK_SOUND);
     }
 }
 

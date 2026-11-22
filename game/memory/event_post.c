@@ -26,6 +26,7 @@
 #include "native/nat_lock_ids.h"
 #include "rom_calls.h"
 #undef event_post   /* rom_calls.h names every ROM function as a call macro; this file defines it */
+u32 pp_event_alloc(void);
 
 u32 pp_event_post(s32 type, f32 delay, s32 func, s32 data, s32 _a_nargs, ...);
 static u32 cs_body(s32 type, f32 delay, s32 func, s32 data, s32 nargs, const u32 *va);
@@ -54,7 +55,7 @@ static u32 cs_body(s32 type, f32 delay, s32 func, s32 data, s32 nargs, const u32
     u32 handle;
 
     nat_lock_take(NAT_LOCK_SOUND);
-    n64 = event_alloc();
+    n64 = pp_event_alloc();
     ev = (heap_800992AC_384 *)nat_obj_at(NAT_SID_heap_800992AC_384, n64);
     arg[0] = &ev->arg0;
     arg[1] = &ev->arg1;

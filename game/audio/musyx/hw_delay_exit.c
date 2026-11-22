@@ -9,12 +9,13 @@
 #include "musyx_hooks.h"
 #include "native/types.h"
 #include "rom_calls.h"
+void pp_hw_delay_release(void);
 
 void pp_hw_delay_exit(void);
 
 void pp_hw_delay_exit(void)
 {
-    hw_delay_release();
+    pp_hw_delay_release();
     if (hw.delay_buffer != 0) {
         mx_free(hw.delay_buffer);
     }

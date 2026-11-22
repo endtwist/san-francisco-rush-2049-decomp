@@ -30,6 +30,7 @@
 #include "native/nat_str.h"
 #include "native/nat_host.h"
 #include "rom_calls.h"
+s32 pp_strcmp(const u8 *s1, const u8 *s2);
 void heap_free(u32 address, s32 tag);
 #undef pak_note_delete
 void pak_note_delete(PakNoteHandle *node);
@@ -95,7 +96,7 @@ s32 pak_ghost_save(s32 port, default_car_t *profile, PakEntrySlot *slot, s32 dis
                 pp_fault("pak_ghost_save: listed entry without a note", 0);
             old_note = old->note->note;
             if (port == (s32)old_note->port) {
-                if (rom_strcmp(nat_map_n64(&old->name[0]), nat_map_n64(&ghost->name[0])) == 0 &&
+                if (pp_strcmp((const u8 *)(&old->name[0]), (const u8 *)(&ghost->name[0])) == 0 &&
                     old->ident_a == ghost->ident_a && old->ident_b == ghost->ident_b &&
                     ghost->player == old->track && ghost->mode == old->hhigh) {
                     for (i = 0; i < 4; i++) {

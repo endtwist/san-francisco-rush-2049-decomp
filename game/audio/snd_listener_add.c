@@ -15,6 +15,7 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
+#include "native/nat_locks.h"
 #include "native/nat.h"
 #include "native/nat_thunk.h"
 #include "rom_calls.h"
@@ -28,9 +29,9 @@ ListenerNode *pp_snd_listener_add(const f32 a[3], const f32 b[3], const f32 c[3]
     ListenerNode *node;
     if (snd_buffers.listener == 0)
         return NULL;
-    rom_osRecvMesg(0x80142728u, 0, 1);
+    nat_lock_take(NAT_LOCK_SOUND);
     if (snd_listener_free_list.head == 0) {
-        rom_osSendMesg(0x80142728u, 0, 0);
+        nat_lock_give(NAT_LOCK_SOUND);
         return NULL;
     }
     node = (ListenerNode *)nat_obj_at(NAT_SID_heap_800C84FC_320, snd_listener_free_list.head);
@@ -50,7 +51,7 @@ ListenerNode *pp_snd_listener_add(const f32 a[3], const f32 b[3], const f32 c[3]
     node->d_z = d[2];
     list_insert_before(nat_map_n64(&snd_listener_list), nat_map_n64(node), snd_listener_list.head);
     node->ready = 1;
-    rom_osSendMesg(0x80142728u, 0, 0);
+    nat_lock_give(NAT_LOCK_SOUND);
     return node;
 }
 

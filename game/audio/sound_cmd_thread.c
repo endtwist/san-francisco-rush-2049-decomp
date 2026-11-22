@@ -5,8 +5,8 @@
  * registers it as a client of the scheduler (osScAddClient, 0x8002E8E8). It
  * then loops forever, receiving one message at a time. A scheduler retrace
  * message (s16 type 1) runs the per-frame sound_frame_update. Anything else is
- * a command block from snd_cmd_alloc: the thread takes the command lock
- * 0x80142728, runs the handler for the opcode (u8 at +2; operands from +4),
+ * a command block from snd_cmd_alloc: the thread takes the sound command lock
+ * (NAT_LOCK_SOUND), runs the handler for the opcode (u8 at +2; operands from +4),
  * clears the block's busy byte (+3) and gives the lock back.
  *
  * Opcodes (cur_song is 0x80110240; sound nodes: +0 next, +0x10 state, +0x18
@@ -46,7 +46,9 @@
 #include "native/nat.h"
 #include "native/nat_bits.h"
 #include "native/nat_buf.h"
+#include "native/nat_locks.h"
 #include "rom_calls.h"
+void pp_snd_node_requeue_state3(rec59_t *n);
 void pp_voice_request_stop(s32 handle);
 s32 pp_voice_request_start(s32 resource, f32 value, f32 stream);
 void pp_voice_request_doppler_set(s32 handle, f32 value);
@@ -62,7 +64,6 @@ void pp_music_start(s32 arg0, s32 arg1);
 
 #define LISTBLK    0x80144020u          /* the playing list's header (in the ROM the thread's frame pointer; head at +8) */
 #define CMDQ       0x801427A8u
-#define CMDLOCK    0x80142728u
 #define SCHEDULER  0x8002E8E8u          /* the scheduler (client list owner); the platform creates it */
 #define UNCHANGED  (-2.0f)
 
@@ -109,11 +110,11 @@ void musyx_sound_cmd_handle(u32 msg)
         pp_sound_frame_update();
         return;
     }
-    rom_osRecvMesg(CMDLOCK, 0, 1);
+    nat_lock_take(NAT_LOCK_SOUND);
     cmd = (SndCmdSlot *)nat_map_host(msg);
     dispatch(cmd);
     cmd->used = 0;
-    rom_osSendMesg(CMDLOCK, 0, 0);
+    nat_lock_give(NAT_LOCK_SOUND);
 }
 
 /* ---- the command handlers (dispatch and the opcode bodies) ---- */
@@ -265,7 +266,7 @@ static void op_stop_sound(const SndCmdSlot *cmd)
     }
     pp_voice_request_stop(node->voice_handle);
     if (node->looped != 0)
-        snd_node_requeue_state3(nat_map_n64(node));
+        pp_snd_node_requeue_state3((rec59_t *)(node));
     else
         effect_setup(node);
 }

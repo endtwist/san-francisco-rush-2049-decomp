@@ -13,6 +13,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+s32 pp_dma_list_next(void);
 
 s32 pp_dma_list_start(s32 arg0, s32 arg1, s32 arg2);
 
@@ -25,7 +26,7 @@ s32 pp_dma_list_start(s32 arg0, s32 arg1, s32 arg2)
         unk_80153F1C = (u32)arg2;
         unk_80153F10.unk_4 = 0;
         unk_80153F10.unk_0 = 1;
-        dma_list_next();
+        pp_dma_list_next();
     }
     return 1;
 }

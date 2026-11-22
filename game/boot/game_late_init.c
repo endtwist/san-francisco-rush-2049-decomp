@@ -24,6 +24,13 @@
 #include "native/nat_host.h"
 #include "native/nat_bits.h"
 #include "rom_calls.h"
+u32 pp_heap_alloc(Heap *heap, u32 size);
+u32 pp_heap_alloc_top(Heap *heap, u32 size);
+void pp_scene_reset(void);
+void pp_view_records_reset_all(void);
+void pp_profile_slots_init(void);
+void pp_options_defaults_init(void);
+void pp_input_and_ctrl_configs_reset(void);
 void heap_free(u32 address, s32 tag);
 void pp_heap_block_use_count_adjust(u32 address, s32 decrement);
 void hud_obj_pool_init(void);
@@ -65,7 +72,7 @@ void pp_game_late_init(void)
     u32 buffer_c;
 
     pp_heap_system_init(HEAP_COUNT, HEAP_ALIGN);
-    profile_slots_init();
+    pp_profile_slots_init();
     unk_8015F738 = 0;
     unk_80161380 = 0;
     unk_80161398 = 0;
@@ -76,13 +83,13 @@ void pp_game_late_init(void)
         {
         }
     pp_viewport_setup(boot_info_word(), vi_mode_index(), video.width, video.height);
-    buffer_a = (u32)heap_alloc(0, FRAME_BUFFER_BYTES);
+    buffer_a = (u32)pp_heap_alloc(NULL, FRAME_BUFFER_BYTES);
     gfx.dl_buffer = buffer_a;
     pp_heap_block_use_count_adjust(buffer_a, 0);
-    buffer_b = (u32)heap_alloc_top(0, FRAME_BUFFER_BYTES);
+    buffer_b = (u32)pp_heap_alloc_top(NULL, FRAME_BUFFER_BYTES);
     unk_80156CBC.unk_30 = buffer_b;                          /* taskrec[2].framebuffer */
     pp_heap_block_use_count_adjust(buffer_b, 0);
-    buffer_c = (u32)heap_alloc_top(0, FRAME_BUFFER_BYTES);
+    buffer_c = (u32)pp_heap_alloc_top(NULL, FRAME_BUFFER_BYTES);
     unk_80157240 = buffer_c;
     pp_heap_block_use_count_adjust(buffer_c, 0);
     gfx.dl_buffer = (gfx.dl_buffer + 32) & ~63u;
@@ -98,9 +105,9 @@ void pp_game_late_init(void)
     gfx_frame.mtx_cursor = FRAME_LIST_A + FRAME_MTX_OFFSET;
     gfxp = nat_map_host(FRAME_LIST_A + FRAME_DL_OFFSET);
     unk_801497F4 = FRAME_LIST_A + FRAME_DL_OFFSET;
-    scene_reset();
+    pp_scene_reset();
     hud_obj_pool_init();
-    view_records_reset_all();
+    pp_view_records_reset_all();
     voice_manager_start(32, 16, 16, 5, 64, 1.0f, 2.0e2f, 0);
     if (!unk_80156994)
         {
@@ -115,9 +122,9 @@ void pp_game_late_init(void)
                     snd_buffers.voice_manager = NULL;
                 }
         }
-    input_and_ctrl_configs_reset();
+    pp_input_and_ctrl_configs_reset();
     pp_player_state_set(-1, 0);
-    options_defaults_init();
+    pp_options_defaults_init();
     viTickStart();
     if (!unk_801147C0)
         {

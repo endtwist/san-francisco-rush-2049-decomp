@@ -17,6 +17,8 @@
 #include "native/nat_bounds.h"
 #include "audio/nat_frame.h"
 #include "rom_calls.h"
+void pp_view_records_reset_all(void);
+void pp_options_title_box_place(void);
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
 s32 scene_node_create(s32 id, u32 object, s16 parent, s32 flags);
 #undef mat3_tilt_x
@@ -124,15 +126,15 @@ void pp_options_menu_setup(void)
         arr_8011650C[31].pos[2] = 2.0e2f;
         options_menu.list_mode = 1;
         options_menu.snap = 1;
-        view_records_reset_all();
+        pp_view_records_reset_all();
         var_v0 = (Blit *)nat_map_host((u32)NewMultiBlit(0, 0, nat_map_n64(&options_menu_rows[14]), 1));
     } else {
         options_menu.controller_removed = (s8)(NAT_AT(pads, player0_pad()).connected == 0);
         nat_text_lock_take();
         pp_text_font_set(13);
         nat_text_lock_give();
-        options_title_box_place();
-        temp_s4_3 = (s16)(text_line_height() * 2 + 10);
+        pp_options_title_box_place();
+        temp_s4_3 = (s16)(pp_text_line_height() * 2 + 10);
         nat_text_lock_take();
         pp_text_font_set(11);
         nat_text_lock_give();

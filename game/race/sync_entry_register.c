@@ -8,6 +8,7 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
+#include "native/nat_locks.h"
 #include "native/nat.h"
 #include "rom_calls.h"
 SndCmdSlot * pp_snd_cmd_alloc(void);
@@ -18,13 +19,13 @@ void pp_sync_entry_register(s32 arg0, s32 arg1)
 {
     SndCmdSlot *cmd;
 
-    rom_osRecvMesg(0x80142728u, 0, 1);
+    nat_lock_take(NAT_LOCK_SOUND);
     cmd = pp_snd_cmd_alloc();
     cmd->kind = 0;
     cmd->value = (u32)arg0;
     cmd->arg08 = (cmd->arg08 & 0x00FFFFFFu) | ((u32)(u8)arg1 << 24);    /* a byte store at +8: the high byte of the big-endian word */
-    rom_osSendMesg(0x80142728u, 0, 0);
-    rom_osSendMesg(0x801427A8u, nat_map_n64(cmd), 0);
+    nat_lock_give(NAT_LOCK_SOUND);
+    nat_snd_cmd_send(cmd);
 }
 
 PPRet pp_thunk_sync_entry_register(const PPArg *a)
