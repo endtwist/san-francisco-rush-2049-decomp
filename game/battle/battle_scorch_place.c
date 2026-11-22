@@ -7,10 +7,9 @@
  * poly records (scorch_ring): once the ring is full the next record is recycled (record_set_flag_8000), otherwise a new one is made
  * (prim_alloc); the four records after it get the fade table entries 1 to 4 and the new mark the corner quad (poly_record_set).
  *
- * Native: the corners and the surface hit are locals. The mark's primitive and the fade table are the overlay's data (scorch_vertices, scorch_fade); prim_alloc and
- * poly_record_set are called directly (a record is its index in poly_records; under the harness NAT_CALL replays the recorded registry call with the N64 operands).
- * trk_surface_probe takes the grid, polygon table and lists its thunk gathers: it stays a registry call that takes the corner words and writes the hit through the cells
- * of the original's 0xF8-byte frame (nat_stage.h: the corners are staged into the cells the callee reads, the hit is read from the cells it wrote).
+ * Native: the corners, the surface hit and the road matrix are locals. The mark's primitive and the fade table are the overlay's data (scorch_vertices,
+ * scorch_fade); prim_alloc and poly_record_set are called directly (a record is its index in poly_records). trk_surface_probe_at probes the corner in place
+ * (the original passes the frame cell that holds the corner: the four tries move it, a failed probe leaves it moved).
  *
  * ROM: 0x8038A408 (1220 bytes)
  */
@@ -19,36 +18,15 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "native/nat_stage.h"
 #include "native/ptr_placeholders.h"
-#include "rom_calls.h"
-
-#undef prim_alloc          /* rom_calls.h names the registry calls; the native functions are called below */
-#undef poly_record_set
 
 void battle_scorch_place(const f32 *pos, s32 car);
 struct FlagRecord;
 extern void pp_record_set_flag_8000(struct FlagRecord *rec);   /* render/record_set_flag_8000.c: sets bit 15 of the record's flag halfword (the head of a PolyRecord) */
 
-#define FRAME 0xF8u
+s32 trk_surface_probe_at(f32 pos[3], f32 out[3], f32 mat[9]);   /* camera/trk_surface_probe.c: moves pos by its four tries, writes the hit point and the road matrix */
 extern s32 prim_alloc(s32 active, const Vec3 *vertices, u16 parameter, const u32 *color, u16 flags, s32 indexed);   /* render/prim_alloc.c */
 extern void poly_record_set(s32 record, s32 count, const Vec3 *positions, u16 parameter, const u32 *color, u16 flags, s32 indexed);   /* render/poly_record_set.c */
-
-/* the registry calls of these two functions, for the replay under the harness (their macros are undefined above) */
-static u32 replay_prim_alloc(u32 active, u32 vertices, u32 parameter, u32 color, u32 flags, u32 indexed)
-{
-    return pp_call_i(0x800A78BCu, "iiiiii", "prim_alloc", 6, pp_ai(active), pp_ai(vertices), pp_ai(parameter), pp_ai(color), pp_ai(flags), pp_ai(indexed));
-}
-
-static void replay_poly_record_set(u32 record, u32 count, u32 positions, u32 parameter, u32 color, u32 flags, u32 indexed)
-{
-    pp_call_v(0x8008C074u, "iiiiiii", "poly_record_set", 7, pp_ai(record), pp_ai(count), pp_ai(positions), pp_ai(parameter), pp_ai(color), pp_ai(flags), pp_ai(indexed));
-}
-
-static PolyRecord *record_at(u32 n64)
-{
-    return n64 != 0 ? (PolyRecord *)nat_ptr(n64) : NULL;
-}
 
 /* a record by the index prim_alloc gives (-1: none) and the index of a record */
 static PolyRecord *record_pointer(s32 index)
@@ -63,11 +41,6 @@ static s32 record_index(const PolyRecord *rec)
     return (s32)(rec - poly_records);
 }
 
-static u32 record_n64(const PolyRecord *rec)
-{
-    return rec != NULL ? nat_map_n64(rec) : 0;
-}
-
 void battle_scorch_place(const f32 *pos, s32 car)
 {
     static const u8 pairs[4][2] = { { 0, 1 }, { 1, 2 }, { 2, 3 }, { 3, 0 } };
@@ -75,6 +48,7 @@ void battle_scorch_place(const f32 *pos, s32 car)
     ScorchRing *ring = &scorch_ring;
     f32 corner[4][3];
     f32 hit[3];
+    f32 road[9];
     s32 i;
     s32 idx;
     s32 next;
@@ -111,8 +85,7 @@ void battle_scorch_place(const f32 *pos, s32 car)
             corner[i][2] = corner[i][2] + 6.0f;
             break;
         }
-        if (trk_surface_probe(NAT_FRAME_ADDR(FRAME, 0x98 + 12 * i), NAT_FRAME_ADDR(FRAME, 0xEC), NAT_FRAME_ADDR(FRAME, 0xC8)) != 0) {
-            nat_local_f32v(NAT_FRAME_ADDR(FRAME, 0xEC), hit, 3);
+        if (trk_surface_probe_at(corner[i], hit, road) != 0) {
             corner[i][0] = hit[0];
             corner[i][2] = hit[2];
             corner[i][1] = hit[1] + 0.25f;

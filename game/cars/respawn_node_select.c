@@ -17,8 +17,7 @@
  * ROM: 0x800D348C (1684 bytes)
  * Native: takes the Car (cars[]) and the two result words (members or cells of the caller's frame). The route points are route_pts->pts and the side
  * paths road_graph.branches->b[k].pts (RoadPoint: x, y, z). The section windows of a checkpoint row are the halfwords from second_point
- * (cp_window below: the row's words at +0x2C + 2 * k). race_branch_remap is converted: the end state calls it directly, the harness replays the
- * registry call with the original's frame words (a 0xC8-byte frame: the path at +0x84, the node at +0x80).
+ * (cp_window below: the row's words at +0x2C + 2 * k). race_branch_remap is converted: it is called directly on the two result words.
  */
 #include <stddef.h>
 #include <stdlib.h>
@@ -27,7 +26,6 @@
 #include "native/nat.h"
 #include "native/nat_idx.h"
 #include "native/nat_bounds.h"
-#include "native/nat_stage.h"
 #include "native/nat_track_b6.h"
 #include "native/nat_thunk_b6.h"
 #include "native/nat_road_table.h"
@@ -40,9 +38,6 @@ extern void battle_player_reset(s32 player);   /* battle/battle_player_reset.c *
 void pp_respawn_node_select(Car *car, s32 *out_path, s32 *out_node);
 s32 (race_branch_remap)(s32 node, s32 pos, s32 *out_node, s32 *out_pos, s32 stop_typed);
 
-#define FRAME_SIZE 0xC8
-#define F(off) NAT_FRAME_ADDR(FRAME_SIZE, off)
-#define FRAME_S32(off) ((s32)*nat_cell(F(off)))
 #define BRANCHES 1916
 #define ROUTE_POINTS 816
 
@@ -60,14 +55,6 @@ static s16 cp_window(s32 i, s32 k)
     if (k == 5)
         return c->index;
     return checkpoint_cells_tail[i].cell[nat_idx(k - 6, 9)];
-}
-
-/* a word the replayed callee reads or leaves as it was is the value the original's frame held */
-static void stage_s32(u32 n64, s32 v)
-{
-    *nat_cell(n64) = (u32)v;
-    if (nat_stage_hook)
-        nat_stage_hook(n64, 1);
 }
 
 static f32 dist3(const RoadPoint *n, f32 x, f32 y, f32 z)
@@ -170,8 +157,6 @@ static void select_nearest(const Car *car, const RoadPoint *route, s32 mode, f32
     }
     k = *path;
     if (k >= 0 && branch_at(k)->type == 0) {
-        stage_s32(F(0x84), *path);
-        stage_s32(F(0x80), *node);
         (race_branch_remap)(k, *node, path, node, 1);
     }
     k = *path;

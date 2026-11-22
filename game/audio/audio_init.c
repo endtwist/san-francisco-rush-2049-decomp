@@ -11,9 +11,9 @@
  * Native: the flag and slot words are the model's (audio.initialized, music.song_handle, unk_80151960, unk_80152464 / 80152690 / 801526D8, the
  * resource slots arr_80156D38, song_table, audio_801525FC.sample_bank_rom_offset). The platform objects it creates are model roots: the audio queue
  * (unk_80152750), the DMA thread record (unk_80035260) and the audio thread record (unk_800350B0); the platform layer's osCreateMesgQueue /
- * osCreateThread / osStartThread take them by address, as do the callees that are not converted in this task (race_load_slots_reset, res_request,
- * voices_init) and the sound API (snd*: they take the resource words, which are loader data until the switch), so all of these stay registry
- * calls. The sample bank offset is the SampleBank's rom_base (nl_samplebank.h); the group words are SampleSource words kept as the API takes them.
+ * osCreateThread / osStartThread take them by address (the kernel's objects: registry calls) and res_request has no C definition (registry call). The
+ * sound API (pp_snd*), race_load_slots_reset, the slot and voice callees are direct calls (the resource words are mapped by mxr_ptr). The sample bank offset
+ * is the SampleBank's rom_base (nl_samplebank.h); the group words are SampleSource words kept as the API takes them.
  *
  * ROM: 0x800A5D34 (352 bytes)
  */
@@ -22,6 +22,7 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
+#include "musyx/musyx_native.h"
 s32 pp_sndInit(u32 frequency, u8 voices, u8 setting1, u8 setting2, u16 count, u32 flags);
 s32 pp_snd_reinit(u32 frequency, u8 voices, u8 setting1, u8 setting2, u16 count, u32 flags);
 void pp_sndVolume(u8 channel, u16 duration, u8 mode);
@@ -29,6 +30,13 @@ void pp_sndMasterVolume(u8 channel, u16 duration, u8 first, u8 second);
 void pp_res_debug_hook(s32 arg0, s32 arg1, s32 arg2);
 void pp_res_slot_activate(s32 index);
 void pp_voices_init(s32 count);
+void pp_sndSilence(void);
+u8 pp_sndIsIdle(void);
+s32 pp_sndPopGroup(void);
+void pp_sndQuit(void);
+void pp_snd_set_hooks(const u8 *callbacks);
+s32 pp_sndPushGroup(const u8 *groups, u16 identifier, u32 address, const u8 *records, const u8 *resources);
+void race_load_slots_reset(void);   /* race/race_load_slots_reset.c */
 
 void pp_audio_init(u32 a0, u32 a1, u32 a2);
 
@@ -58,7 +66,7 @@ void pp_audio_init(u32 a0, u32 a1, u32 a2)
         osStartThread(nat_map_n64(&unk_80035260));
         osCreateThread(nat_map_n64(&unk_800350B0), 9, 0x8008AA40u, 0, AUDIO_THREAD_STACK, 9);
         osStartThread(nat_map_n64(&unk_800350B0));
-        rom_race_load_slots_reset();
+        race_load_slots_reset();
         for (k = 0; k < 3; k++) {
             s32 slot = res_request(6 + k, 0, 0, 0, 0);
             pp_res_slot_activate(slot);
@@ -66,23 +74,23 @@ void pp_audio_init(u32 a0, u32 a1, u32 a2)
             *destination[k] = NAT_AT(arr_80156D38, slot).p0C;
         }
         audio_801525FC.sample_bank_rom_offset = SAMPLE_BANK_ROM_OFFSET;
-        snd_set_hooks(SOUND_HOOKS);
+        pp_snd_set_hooks(mxr_ptr(SOUND_HOOKS));
         v = (u32)(s32)audio.initialized;
     }
     if (v != 0) {
-        sndSilence();
-        while (sndIsIdle() == 0)
+        pp_sndSilence();
+        while (pp_sndIsIdle() == 0)
             pp_spin();                                   /* the original polls until the audio thread has idled every voice */
         for (k = 0; k != 4; k++)
-            sndPopGroup();
-        sndQuit();
+            (void)pp_sndPopGroup();
+        pp_sndQuit();
         pp_snd_reinit(0x5622, a0 & 0xFFu, a2 & 0xFFu, a1 & 0xFFu, 0, flags);
     } else {
         pp_sndInit(0x5622, a0 & 0xFFu, a2 & 0xFFu, a1 & 0xFFu, 0, flags);
         audio.initialized = 1;
     }
     for (k = 0; k < GROUP_ROWS; k++)
-        sndPushGroup(unk_80152464, song_table[FIRST_GROUP_ROW + k].group_id, audio_801525FC.sample_bank_rom_offset, unk_80152690, unk_801526D8.unk_0);
+        (void)pp_sndPushGroup(mxr_ptr(unk_80152464), song_table[FIRST_GROUP_ROW + k].group_id, audio_801525FC.sample_bank_rom_offset, mxr_ptr(unk_80152690), mxr_ptr(unk_801526D8.unk_0));
     pp_sndVolume(0x7F, 0, 0xFF);
     pp_sndMasterVolume(0x7F, 0, 1, 1);
     pp_voices_init(a1);

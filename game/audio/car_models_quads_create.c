@@ -14,7 +14,7 @@
  *
  * ROM: 0x800B1B48 (992 bytes)
  * Native: the three 24-byte records of a car (+512 main, +536 and +560 peers) are slots 10 to 12 of the car's CarSlot table (callback cb, owner index, target
- * state, scale time, primitive handle); the corner table is `corner` (four QuadCorners: the positions prim_alloc takes), the main colour is the word at
+ * state, scale time, primitive handle); the corner table is `corner` (four QuadCorners: the positions prim_alloc takes), the main colour is the word of
  * 0x8011AD8C (the bytes unk_8011AD60.unk_2C_ / unk_2E_ and car_shadow_alpha, assembled into a local word) and the peer colour a local word of the table row.
  * prim_alloc takes the positions and the colour word as native pointers and returns the index of the polygon record (-1: all in use, where the
  * original's address difference of 0 gave the handle below). car_model_build is converted; car_scene_slots_init is still the ported function (under the harness
@@ -24,19 +24,15 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "native/nat_stage.h"
 #include "native/ptr_placeholders.h"
 #include "render/car_native.h"
-#include "rom_calls.h"
 
-#define SHADOW_COLOUR_ADDR 0x8011AD8Cu    /* the colour word of the main primitive (RGB constants, alpha car_shadow_alpha) */
 #define POLY_POOL_BASE 0x8015B268u
-#define FRAME_SIZE 8                     /* the original's PP_FRAME: the peer colour at offset 0 */
 
 void pp_car_models_quads_create(void);
 void pp_car_model_build(s16 index, s16 palette, s32 mode);
 void pp_car_scene_slots_init(s16 slot);
-s32 (prim_alloc)(s32 active, const Vec3 *vertices, u16 parameter, const u32 *color, u16 flags, s32 indexed);
+s32 prim_alloc(s32 active, const Vec3 *vertices, u16 parameter, const u32 *color, u16 flags, s32 indexed);
 
 /* the polygon record's index as the original stored it: the record's address less the pool's base over the record size (an index, or for a failed
  * allocation, whose "address" was 0, the quotient of the wrapped difference) */
@@ -48,14 +44,9 @@ static s16 record_handle(s32 index)
 }
 
 /* allocates a primitive over the corner table; `record` is the polygon record's index */
-static s32 primitive_make(u16 parameter, u32 colour_word, u32 colour_addr, u16 flags)
+static s32 primitive_make(u16 parameter, u32 colour_word, u16 flags)
 {
-    s32 created = -1;
-    u32 record_addr;
-
-    (void)record_addr;
-    created = (prim_alloc)(4, (const Vec3 *)corner, parameter, &colour_word, flags, 1);
-    return created;
+    return prim_alloc(4, (const Vec3 *)corner, parameter, &colour_word, flags, 1);
 }
 
 void pp_car_models_quads_create(void)
@@ -91,7 +82,7 @@ void pp_car_models_quads_create(void)
         else
             flags = 15;
         colour_word = ((u32)unk_8011AD60.unk_2C_ << 16) | ((u32)unk_8011AD60.unk_2E_ << 8) | car_shadow_alpha;
-        created = primitive_make(arr_80161368[6], colour_word, SHADOW_COLOUR_ADDR, (u16)(flags | 33280));
+        created = primitive_make(arr_80161368[6], colour_word, (u16)(flags | 33280));
         main_slot->handle = record_handle(created);
         if (num_humans < 2 || NAT_AT(slots, i).kind_7 != 6)
             continue;
@@ -116,9 +107,9 @@ void pp_car_models_quads_create(void)
             slot->index = i;
             slot->state = (s16)j;
             if (game_mode == 6)
-                created = primitive_make(arr_80161368[7], colour_word, NAT_FRAME_ADDR(FRAME_SIZE, 0), (u16)((1 << j) | 12800));
+                created = primitive_make(arr_80161368[7], colour_word, (u16)((1 << j) | 12800));
             else
-                created = primitive_make(arr_80161368[7], colour_word, NAT_FRAME_ADDR(FRAME_SIZE, 0), (u16)((1 << j) | 4608));
+                created = primitive_make(arr_80161368[7], colour_word, (u16)((1 << j) | 4608));
             NAT_AT(poly_records, created).z = 1;
             slot->handle = record_handle(created);
             peer++;

@@ -17,6 +17,7 @@
 #include "rom_calls.h"
 
 void battle_apply_damage(CarData *source, CarData *target, s32 amount);
+void m_800C55E4_kill_credit(s32 a, s32 b, s32 c);   /* battle/src/battle_rules.c: the kill credit (battle_kill_credit) */
 
 void battle_apply_damage(CarData *source, CarData *target, s32 amount)
 {
@@ -37,7 +38,7 @@ void battle_apply_damage(CarData *source, CarData *target, s32 amount)
     if (target->pl_health > 0)
         return;
     target->pl_health = 0;
-    pp_call_v(0x800C55E4u, "iii", "battle_kill_credit", 3, pp_ai((u32)(s32)source->pl_car), pp_ai((u32)(s32)target->pl_car), pp_ai(1));
+    m_800C55E4_kill_credit(source->pl_car, target->pl_car, 1);
     NAT_AT(cars, target->pl_car).enabled = 1;
 }
 

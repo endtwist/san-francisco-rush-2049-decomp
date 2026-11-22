@@ -28,6 +28,8 @@
 #include "native/nat_bounds.h"
 #include "audio/snd_layer.h"
 #include "rom_calls.h"
+#undef car_impact_feedback   /* rom_calls.h: the registry call of this function */
+void car_impact_feedback(Car *m);   /* input/car_impact_feedback.c */
 void pp_snd_free(s32 h);
 void pp_voice_release(s32 h);
 void pp_snd_volume_set(s32 h, f32 opacity);
@@ -133,7 +135,7 @@ void pp_car_sound_update(Car *model)
     if (model->kind != 2)
         return;
     rf_car_surface_layers(model);
-    car_impact_feedback(nat_map_n64(model));
+    car_impact_feedback(model);
     if (timer_sec < NAT_AT(arr_80110020, original_slot))
         NAT_AT(arr_80110020, original_slot) = 0.0f;
     if (!(model->flags & 16) && (NAT_AT(players, original_slot).edge & (u32)NAT_AT(players, original_slot).unk_38) &&
