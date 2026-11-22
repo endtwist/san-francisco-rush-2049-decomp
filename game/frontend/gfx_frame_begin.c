@@ -26,6 +26,14 @@ void pp_ui_dl_begin(void);
 
 void pp_gfx_frame_begin(void);
 
+/* osVirtualToPhysical of a KSEG0 / KSEG1 address (the only kind the display-list words carry here): the low 29 bits */
+static u32 physical_address(u32 virtual_address)
+{
+    if (virtual_address >= 0x80000000u && virtual_address < 0xC0000000u)
+        return virtual_address & 0x1FFFFFFFu;
+    return 0xFFFFFFFFu;     /* a user or mapped address needs the TLB, which the host does not have: osVirtualToPhysical answers -1 */
+}
+
 void pp_gfx_frame_begin(void)
 {
     {
@@ -42,16 +50,16 @@ void pp_gfx_frame_begin(void)
         gfx3d_emit(3674603520u, 0);
         gfx3d_emit(3724541952u, 0x8002E528u);
         gfx3d_emit(3724541952u, 0x8002E4A0u);
-        gfx3d_emit(4261412864u, rom_osVirtualToPhysical(gfx.dl_buffer));
+        gfx3d_emit(4261412864u, physical_address(gfx.dl_buffer));
         gfx3d_emit(3875536896u, 0);
         gfx3d_emit(3808430593u, 3145728);
-        gfx3d_emit(4279238656u | (u32)((video.width - 1) & 4095), rom_osVirtualToPhysical(gfx.dl_buffer));
+        gfx3d_emit(4279238656u | (u32)((video.width - 1) & 4095), physical_address(gfx.dl_buffer));
         gfx3d_emit(4143972352u, 4294770684u);
         gfx3d_emit(4127195136u | (u32)(((video.width - 1) & 1023) << 14) | (u32)(((video.height - 1) & 1023) << 2), ((0 & 1023) << 14) | ((0 & 1023) << 2));
         gfx3d_emit(3657433087u, 1);
         color = gfx_80124FC8.fill_color_word;
         gfx3d_emit(3875536896u, 0);
-        gfx3d_emit(4279238656u | (u32)((video.width - 1) & 4095), rom_osVirtualToPhysical(taskrec[frame].next_framebuffer));
+        gfx3d_emit(4279238656u | (u32)((video.width - 1) & 4095), physical_address(taskrec[frame].next_framebuffer));
         gfx3d_emit(4143972352u, color);
         gfx3d_emit(4127195136u | (u32)(((video.width - 1) & 1023) << 14) | (u32)(((video.height - 1) & 1023) << 2), ((0 & 1023) << 14) | ((0 & 1023) << 2));
         layout = split_views_setup_2p_narrow(0);

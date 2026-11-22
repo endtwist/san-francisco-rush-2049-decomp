@@ -14,22 +14,23 @@
 #include "native/nat_bounds.h"
 #include "native/nat_font.h"
 #include "native/nat_buf.h"
+#include "native/loaders/nl_objs.h"
 #include "rom_calls.h"
 #include "frontend/text_native.h"
 void pp_draw_tex_rect(s32 x, s32 y, s32 right, s32 bottom, s32 s, s32 t);
 void pp_ui_clip_rect_set(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void pp_tex_image_load_emit(const u8 *image, u16 type, u16 siz, u16 width, u16 height, u16 uls, u16 ult, u16 lrs, u16 lrt, u16 pal, s32 tile);   /* objects/tex_image_load_emit.c */
 
 
 void pp_text_glyphs_emit(const u8 *str, u32 length);
 
-/* texture page of the glyph sheet: its image word, size and the texture load for it */
-static void page_setup(u32 image)
+/* texture page of the glyph sheet: the page's texture record (a NlTexture of the font's texture bank) and the texture load for it */
+static void page_setup(const NlTexture *page)
 {
-    u32 size = nat_peek_u32(image + 0x10);       /* width and height halfwords of the page record */
-    u32 w = size >> 16;
-    u32 h = size & 0xFFFFu;
+    u32 w = page->width;
+    u32 h = page->height;
 
-    tex_image_load_emit(nat_peek_u32(image + 0x18), (u16)text.tex_fmt, (u16)text.tex_siz, w, h, 0, 0, w - 1, h - 1, 0, 0);
+    pp_tex_image_load_emit(page->image, (u16)text.tex_fmt, (u16)text.tex_siz, (u16)w, (u16)h, 0, 0, (u16)(w - 1), (u16)(h - 1), 0, 0);
 }
 
 /* IDO unsigned float->int under round-to-zero (cvt.w.s, Invalid -> retry biased by 2^31) */
@@ -60,7 +61,7 @@ void pp_text_glyphs_emit(const u8 *str, u32 length)
     if (text.flags & 0x20)
         text.color = (text.color & 0xFFFFFF00u) | (u8)f2u_rz(text_801146BC.fade_amount);      /* byte 3 of the big-endian colour word (0x80149B4B) */
     pp_ui_palette_set(&text.color, (u32)text.tex_fmt, (u32)text.tex_siz, 0);
-    page_setup((u32)text.page_tex[0]);
+    page_setup((const NlTexture *)nat_map_host((u32)text.page_tex[0]));
     cur_page = 0;
     if (str[0] == 0xFF) { length = (length - 2) & 0xFFFF; s = str + 1; wide = 1; step = 2; }
     else                { length = (length - 1) & 0xFFFF; s = str;     wide = 0; step = 1; }
@@ -90,7 +91,7 @@ void pp_text_glyphs_emit(const u8 *str, u32 length)
             }
             if (cur_page != g->b5) {
                 cur_page = g->b5;
-                page_setup((u32)text.page_tex[nat_index(g->b5, 4, __LINE__)]);
+                page_setup((const NlTexture *)nat_map_host((u32)text.page_tex[nat_index(g->b5, 4, __LINE__)]));
             }
             if (bank->hdr.monospace != 0)
                 off = (bank->hdr.fixed_width - (s32)g->b8 + (s32)g->b6 - 1) / 2;

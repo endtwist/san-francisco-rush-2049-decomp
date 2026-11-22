@@ -18,6 +18,7 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"
+#include "native/nat_profile_blk.h"
 #include "rom_calls.h"
 
 /* callee ports: the native functions of their files, called directly */
@@ -80,6 +81,23 @@ static const u8 *lang_str(u32 off)
 static s32 text_w(const u8 *s)
 {
     return pp_text_width(s, TEXT_UNLIMITED);
+}
+
+/* profile_colour_get: the car colour of the mode block the profile's mode byte picks (the block of mode 6, 4 or 5, else the race block), a byte 2 into it */
+static u8 profile_colour(const ProfileRef *handle)
+{
+    const ProfileBlock *data = pb_data(handle->slot);
+
+    switch (data->mode) {
+    case 6:
+        return data->b6[2];
+    case 4:
+        return data->b4[2];
+    case 5:
+        return data->b5[2];
+    default:
+        return data->a[2];
+    }
 }
 
 static ProfileRef *profile_of(s32 p)
@@ -320,7 +338,7 @@ static void option_car(PlayerRec *rec, s32 p, s32 d)
     if (game_mode == 6)
         rec->active = 6;
     else
-        rec->active = (u8)profile_colour_get(nat_map_n64(rec->handle_48));
+        rec->active = profile_colour((ProfileRef *)rec->handle_48);
     {
         s32 k;
         u8 c = rec->active;
