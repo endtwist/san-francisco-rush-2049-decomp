@@ -26,6 +26,15 @@
 #include "native/nat_seq.h"
 #include "native/nat_buf.h"
 #include "rom_calls.h"
+s32 pp_sndSeqPlayEx(u16 group, u16 item, u32 context, u32 option);
+void pp_seqSpeed(u32 identifier, u16 value);
+void pp_sndSeqSpeed(u32 identifier, u16 value);
+void pp_seqContinue(u32 identifier);
+void pp_sndSeqContinue(u32 identifier);
+void pp_seqMute(u32 identifier, u32 first, u32 second);
+void pp_sndSeqMute(u32 identifier, u32 first, u32 second);
+void pp_seqVolume(u8 channel, u16 duration, u32 identifier, u8 flags);
+void pp_sndSeqVolume(u8 value, u16 duration, u32 identifier, u8 mode);
 u32 pp_seqGetPrivateId(u32 identifier);
 
 void pp_seqCrossFade(const SequenceRequest *state, u32 *result, u8 unlocked);
@@ -40,7 +49,7 @@ void pp_seqCrossFade(const SequenceRequest *state, u32 *result, u8 unlocked)
     u32 index;
     SequenceContext *context;
     memset(&options, 0, sizeof options);
-    index = seqGetPrivateId(state->identifier);
+    index = pp_seqGetPrivateId(state->identifier);
     if (index != 4294967295u) {
         if (state->flags & 4) {
             context = &NAT_AT(seq_contexts, index);
@@ -70,36 +79,36 @@ void pp_seqCrossFade(const SequenceRequest *state, u32 *result, u8 unlocked)
         } else {
             if (unlocked) {
                 if (state->flags & 1)
-                    seqVolume(0, state->duration, state->identifier, 2);
+                    pp_seqVolume(0, state->duration, state->identifier, 2);
                 else if (state->flags & 64)
-                    seqVolume(0, state->duration, state->identifier, 3);
+                    pp_seqVolume(0, state->duration, state->identifier, 3);
                 else
-                    seqVolume(0, state->duration, state->identifier, 1);
+                    pp_seqVolume(0, state->duration, state->identifier, 1);
             } else {
                 if (state->flags & 1)
-                    sndSeqVolume(0, state->duration, state->identifier, 2);
+                    pp_sndSeqVolume(0, state->duration, state->identifier, 2);
                 else if (state->flags & 64)
-                    sndSeqVolume(0, state->duration, state->identifier, 3);
+                    pp_sndSeqVolume(0, state->duration, state->identifier, 3);
                 else
-                    sndSeqVolume(0, state->duration, state->identifier, 1);
+                    pp_sndSeqVolume(0, state->duration, state->identifier, 1);
             }
             if (result != NULL) {
                 if (state->flags & 2) {
                     if (pp_seqGetPrivateId(state->next_identifier) != 4294967295u) {
                         if (unlocked) {
-                            seqContinue(state->next_identifier);
-                            seqVolume(state->channel, state->next_duration, state->next_identifier, 0);
+                            pp_seqContinue(state->next_identifier);
+                            pp_seqVolume(state->channel, state->next_duration, state->next_identifier, 0);
                             if (state->flags & 16)
-                                seqMute(state->next_identifier, state->first, state->second);
+                                pp_seqMute(state->next_identifier, state->first, state->second);
                             if (state->flags & 32)
-                                seqSpeed(state->next_identifier, state->value);
+                                pp_seqSpeed(state->next_identifier, state->value);
                         } else {
-                            sndSeqContinue(state->next_identifier);
-                            sndSeqVolume(state->channel, state->next_duration, state->next_identifier, 0);
+                            pp_sndSeqContinue(state->next_identifier);
+                            pp_sndSeqVolume(state->channel, state->next_duration, state->next_identifier, 0);
                             if (state->flags & 16)
-                                sndSeqMute(state->next_identifier, state->first, state->second);
+                                pp_sndSeqMute(state->next_identifier, state->first, state->second);
                             if (state->flags & 32)
-                                sndSeqSpeed(state->next_identifier, state->value);
+                                pp_sndSeqSpeed(state->next_identifier, state->value);
                         }
                         *result = state->next_identifier;
                     } else {
@@ -125,11 +134,11 @@ void pp_seqCrossFade(const SequenceRequest *state, u32 *result, u8 unlocked)
                     if (unlocked) {
                         *result = (u32)seqPlaySong(state->group, state->program, state->stream, options_addr, 1);
                         if (*result != 4294967295u && (state->flags & 128))
-                            seqMute(*result, 0, 0);
+                            pp_seqMute(*result, 0, 0);
                     } else {
-                        *result = (u32)sndSeqPlayEx(state->group, state->program, state->stream, options_addr);
+                        *result = (u32)pp_sndSeqPlayEx(state->group, state->program, state->stream, options_addr);
                         if (*result != 4294967295u && (state->flags & 128))
-                            sndSeqMute(*result, 0, 0);
+                            pp_sndSeqMute(*result, 0, 0);
                     }
                     nat_local_release(&options);
                 }

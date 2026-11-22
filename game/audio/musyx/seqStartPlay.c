@@ -23,6 +23,9 @@
 #include "musyx_native.h"
 #include "native/nat_seq.h"
 #include "rom_calls.h"
+void pp_seq_program_map_build(u8 *map, const u8 *record);
+void pp_synthVolume(u8 volume, u16 time, u8 vGroup, u8 seqMode, u32 seqId);
+void pp_synthSetMusicVolumeType(u8 channel, u8 value);
 void pp_inpSetMidiCtrl(u8 controller, u8 channel, u8 set, u8 value);
 void pp_seq_program_change(SequenceContext *context, u8 program, u8 channel);
 void pp_inpResetMidiCtrl(u8 channel, u8 set);
@@ -56,8 +59,8 @@ u32 pp_seqStartPlay(const u8 *bank_a, const u8 *bank_b, const u8 *program, const
     context->bank_a = (void *)bank_a;
     context->bank_b = (void *)bank_b;
     context->sequence_data = (void *)data;
-    seq_program_map_build(nat_map_n64(context->map_a), nat_map_n64(bank_a));
-    seq_program_map_build(nat_map_n64(context->map_b), nat_map_n64(context->bank_b));
+    pp_seq_program_map_build(context->map_a, bank_a);
+    pp_seq_program_map_build(context->map_b, context->bank_b);
     context->channelFC4 = (u8)(slot + 23);
     for (i = 0; i < 64; i++)
         context->channels528[i] = context->channelFC4;
@@ -78,13 +81,13 @@ u32 pp_seqStartPlay(const u8 *bank_a, const u8 *bank_b, const u8 *program, const
         if (options->flags & 8) {
             for (i = 0; i < options->map_count; i++) {
                 NAT_AT(context->channels528, options->map[i * 2 + 0]) = options->map[i * 2 + 1];
-                synthSetMusicVolumeType(options->map[i * 2 + 1], 0);
+                pp_synthSetMusicVolumeType(options->map[i * 2 + 1], 0);
             }
         }
         if (options->flags & 4) {
-            synthVolume(options->volume, options->fade_time, context->channelFC4, 0, 0);
+            pp_synthVolume(options->volume, options->fade_time, context->channelFC4, 0, 0);
             for (i = 0; i < options->fade_count; i++)
-                synthVolume(options->volume, options->fade_time, options->fade_groups[i], 0, 0);
+                pp_synthVolume(options->volume, options->fade_time, options->fade_groups[i], 0, 0);
         }
     }
     context->rate124 = mxr_be32(data + 16);

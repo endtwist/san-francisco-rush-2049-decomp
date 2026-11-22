@@ -24,6 +24,7 @@
 #include "native/nat_bounds.h"
 #include "musyx_native.h"
 #include "rom_calls.h"
+void pp_seq_note_free(SequenceNode *node);
 u32 pp_synthStartSound(u32 packed, u8 key, u8 volume, u8 panning, u8 channel, u8 set, u16 offset, u16 section, u8 group, s16 priorityOffset);
 void pp_inpSetMidiCtrl(u8 controller, u8 channel, u8 set, u8 value);
 void pp_seq_channel_ctrl130_set(u8 channel, u8 value);
@@ -101,7 +102,7 @@ u8 pp_seq_track_events_handle(void)
                                     note->fraction = CTX->track_fraction[i];
                                     note->whole = CTX->track_whole[i];
                                 } else {
-                                    seq_note_free(nat_map_n64(note));
+                                    pp_seq_note_free(note);
                                 }
                             }
                         }

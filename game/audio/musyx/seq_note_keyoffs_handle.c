@@ -15,6 +15,7 @@
 #include "native/nat.h"
 #include "rom_calls.h"
 #include "musyx_native.h"
+s32 pp_synthSendKeyOff(u32 key);
 
 s32 pp_seq_note_keyoffs_handle(void);
 
@@ -31,7 +32,7 @@ s32 pp_seq_note_keyoffs_handle(void)
         next = node->next;
         sum = (s32)((u32)node->whole + (u32)context->half120);
         if (sum >= node->deadline) {
-            synthSendKeyOff(node->identifier);
+            pp_synthSendKeyOff(node->identifier);
             seq_note_to_keyoff(MX_ADDR(node));
         } else {
             sum = (s32)(node->fraction + context->fraction118);

@@ -9,6 +9,10 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "rom_calls.h"
+void pp_hwDisableIrq(void);
+void pp_hwEnableIrq(void);
+void pp_seqKillAllInstances(void);
+void pp_s3d_emitters_remove_all(void);
 void pp_synthKillAllVoices(u8 preserve_external);
 
 void pp_sndSilence(void);
@@ -16,11 +20,11 @@ void pp_sndSilence(void);
 void pp_sndSilence(void)
 {
     if (snd_engine.initialized) {
-        hwDisableIrq();
-        seqKillAllInstances();
-        s3d_emitters_remove_all();
+        pp_hwDisableIrq();
+        pp_seqKillAllInstances();
+        pp_s3d_emitters_remove_all();
         pp_synthKillAllVoices(0);
-        hwEnableIrq();
+        pp_hwEnableIrq();
     }
 }
 

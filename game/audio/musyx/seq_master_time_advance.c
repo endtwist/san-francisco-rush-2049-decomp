@@ -4,7 +4,7 @@
  *
  * Does nothing if the sequence has no master track. The time is a 16.16
  * value kept as separate fraction and whole parts; the step comes from
- * seq_tick_rate_update().
+ * pp_seq_tick_rate_update().
  *
  * ROM: 0x80018AEC (80 bytes)
  */
@@ -14,6 +14,7 @@
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
 #include "musyx_native.h"
+void pp_seq_tick_rate_update(void);
 
 void pp_seq_master_time_advance(void);
 

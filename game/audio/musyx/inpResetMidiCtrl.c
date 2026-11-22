@@ -13,6 +13,9 @@
 #include "native/types.h"
 #include "musyx_native.h"
 #include "rom_calls.h"
+void pp_inpSetMidiCtrl(u8 controller, u8 channel, u8 set, u8 value);
+void pp_inpSetMidiLastNote(u8 channel, u8 set, u8 value);
+void pp_synth_porta_flag_set(u8 channel, u8 set, u8 value);
 
 void pp_inpResetMidiCtrl(u8 channel, u8 set);
 
@@ -31,18 +34,18 @@ void pp_inpResetMidiCtrl(u8 channel, u8 set)
     for (i = 0; i < 134; i++) {
         ctrl[i] = 0;
     }
-    inpSetMidiCtrl(7, channel, set, 127);
-    inpSetMidiCtrl(10, channel, set, 64);
-    inpSetMidiCtrl(128, channel, set, 64);
-    inpSetMidiCtrl(129, channel, set, 0);
-    inpSetMidiCtrl(64, channel, set, 0);
-    inpSetMidiCtrl(65, channel, set, 0);
-    inpSetMidiCtrl(91, channel, set, 0);
-    inpSetMidiCtrl(131, channel, set, 0);
-    inpSetMidiCtrl(132, channel, set, 64);
-    inpSetMidiCtrl(133, channel, set, 0);
-    inpSetMidiLastNote(channel, set, 255);
-    synth_porta_flag_set(channel, set, 0);
+    pp_inpSetMidiCtrl(7, channel, set, 127);
+    pp_inpSetMidiCtrl(10, channel, set, 64);
+    pp_inpSetMidiCtrl(128, channel, set, 64);
+    pp_inpSetMidiCtrl(129, channel, set, 0);
+    pp_inpSetMidiCtrl(64, channel, set, 0);
+    pp_inpSetMidiCtrl(65, channel, set, 0);
+    pp_inpSetMidiCtrl(91, channel, set, 0);
+    pp_inpSetMidiCtrl(131, channel, set, 0);
+    pp_inpSetMidiCtrl(132, channel, set, 64);
+    pp_inpSetMidiCtrl(133, channel, set, 0);
+    pp_inpSetMidiLastNote(channel, set, 255);
+    pp_synth_porta_flag_set(channel, set, 0);
 }
 
 PPRet pp_thunk_inpResetMidiCtrl(const PPArg *a)

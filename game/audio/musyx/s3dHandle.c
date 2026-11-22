@@ -10,7 +10,7 @@
  * stop when silent) or has its volume, pan, surround pan and doppler pushed
  * to the voice with s3d_fx_params_set() and is added to its group's running
  * list. A fade-in counter is stepped while flag 0x100000 is set. At the end
- * s3d_emitters_start() starts the queued emitters.
+ * pp_s3d_emitters_start() starts the queued emitters.
  *
  * Also holds local copies of the helper functions listed below.
  *
@@ -26,6 +26,9 @@
 #include "native/nat_stage.h"
 #include "native/nat_s3d.h"
 #include "rom_calls.h"
+void pp_s3d_emitters_start(void);
+u32 pp_synthFXStart(u16 identifier, u8 first, u8 second);
+s32 pp_synthSendKeyOff(u32 key);
 u32 pp_sndFXCheck(u32 value);
 
 static void pp_s3d_emitter_shutdown(Emitter *state);
@@ -44,7 +47,7 @@ static void pp_s3d_emitter_shutdown(Emitter *state)
         s3d.emitter_list = state->next;
     state->flags &= 65535u;
     if (state->handle != 4294967295u)
-        synthSendKeyOff(state->handle);
+        pp_synthSendKeyOff(state->handle);
 }
 
 /* s3d_start_lists_clear @ 0x8001D928 */
@@ -82,7 +85,7 @@ void pp_s3dHandle(void)
                     if (s3d_starting_emitter_add(nat_map_n64(emitter), volume, pan_x, pan_y, pan_z, doppler))
                         continue;
                 } else {
-                    emitter->handle = (u32)synthFXStart(emitter->sound_id, 127, 64);
+                    emitter->handle = (u32)pp_synthFXStart(emitter->sound_id, 127, 64);
                     if (emitter->handle == 4294967295u) {
                         if (!(emitter->flags & 2)) {
                             emitter->flags |= 262144;
@@ -105,7 +108,7 @@ void pp_s3dHandle(void)
                 if (emitter->flags & 1)
                     s3d_running_emitter_add(nat_map_n64(emitter), volume);
                 if (volume == 0.0f && (emitter->flags & 4)) {
-                    synthSendKeyOff(emitter->handle);
+                    pp_synthSendKeyOff(emitter->handle);
                     emitter->handle = 4294967295u;
                     if (emitter->flags & 2)
                         emitter->flags |= 524288;
@@ -125,7 +128,7 @@ void pp_s3dHandle(void)
             emitter->flags |= 131072;
         }
     }
-    s3d_emitters_start();
+    pp_s3d_emitters_start();
 }
 
 PPRet pp_thunk_s3dHandle(const PPArg *a)

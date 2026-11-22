@@ -18,6 +18,7 @@
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
 #include "musyx_native.h"
+void pp_synthVolume(u8 volume, u16 time, u8 vGroup, u8 seqMode, u32 seqId);
 
 /* the context of the running sequence instance with this public id (bit 31 of the id: the instance is still queued), or -1 */
 static s32 seq_find(u32 identifier)
@@ -41,10 +42,10 @@ void pp_seqVolume(u8 channel, u16 duration, u32 identifier, u8 flags)
     if (index >= 0) {
         SequenceContext *ctx = &seq_contexts[index];
         if (!(identifier & 2147483648u)) {
-            synthVolume(channel, duration, ctx->channelFC4, flags, original);
+            pp_synthVolume(channel, duration, ctx->channelFC4, flags, original);
             for (i = 0; i < 64; i++) {
                 if (ctx->channels528[i] != ctx->channelFC4) {
-                    synthVolume(channel, duration, ctx->channels528[i], 0, 0);
+                    pp_synthVolume(channel, duration, ctx->channels528[i], 0, 0);
                 }
             }
         } else {

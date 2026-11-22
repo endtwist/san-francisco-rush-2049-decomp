@@ -17,6 +17,7 @@
 #include "native/nat.h"
 #include "rom_calls.h"
 #include "musyx_native.h"
+s32 pp_voiceKillSound(u32 key);
 
 static void release_list(SequenceNode **list);
 static void pp_seq_notes_release(SequenceContext *state);
@@ -50,12 +51,12 @@ static void pp_seq_notes_kill(SequenceContext *context)
     SequenceNode *entry;
     entry = context->note_head;
     while (entry != NULL) {
-        voiceKillSound(entry->identifier);
+        pp_voiceKillSound(entry->identifier);
         entry = entry->next;
     }
     entry = context->note_tail;
     while (entry != NULL) {
-        voiceKillSound(entry->identifier);
+        pp_voiceKillSound(entry->identifier);
         entry = entry->next;
     }
 }

@@ -8,6 +8,8 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "rom_calls.h"
+void pp_hwDisableIrq(void);
+void pp_hwEnableIrq(void);
 s32 pp_synth_fx_set_pan(u32 identifier, u8 value);
 
 s32 pp_snd_fx_panning(u32 identifier, u8 value);
@@ -17,9 +19,9 @@ s32 pp_snd_fx_panning(u32 identifier, u8 value)
     s32 result;
     result = -1;
     if (snd_engine.initialized) {
-        hwDisableIrq();
+        pp_hwDisableIrq();
         result = pp_synth_fx_set_pan(identifier, value);
-        hwEnableIrq();
+        pp_hwEnableIrq();
     }
     return result;
 }
