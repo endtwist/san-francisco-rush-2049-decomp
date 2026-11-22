@@ -18,6 +18,8 @@
 #include "native/nat.h"
 #include "native/nat_gfx3d.h"
 #include "rom_calls.h"
+#undef split_views_setup_2p_narrow   /* the converted function, called directly */
+s32 split_views_setup_2p_narrow(s32 players);
 
 void pp_gfx_frame_begin(void);
 

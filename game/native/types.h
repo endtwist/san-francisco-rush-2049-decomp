@@ -9241,7 +9241,7 @@ struct PlayerRec {
     default_car_t *handle_48;  /* N64 +0x48 */
 };
 
-/* Car: 2064 bytes native, 2056 bytes N64 */
+/* Car: 2072 bytes native, 2056 bytes N64 */
 struct Car {
     union { CarSpec *tires; struct { u8 raw_3; u8 raw_2; u8 raw_1; s8 unk_0_vj_unk_0; }; };  /* N64 +0x0 */
     CarTuning *params;  /* N64 +0x4 */
@@ -9617,7 +9617,7 @@ struct Car {
     s8 thumpflag_642_;  /* N64 +0x642 */
     s8 last_collision_kind;  /* N64 +0x643 */
     s16 collision_mask;  /* N64 +0x644 */
-    u32 unk_648;  /* N64 +0x648 */
+    CollPoly *unk_648;  /* N64 +0x648 */
     f32 unk_64c;  /* N64 +0x64C */
     f32 forceavg;  /* N64 +0x650 */
     f32 colrad;  /* N64 +0x654 */

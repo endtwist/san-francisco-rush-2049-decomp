@@ -22,6 +22,10 @@
 #include "native/nat.h"
 #include "native/nat_track_b5.h"
 #include "rom_calls.h"
+#undef wheel_surface_flags_update   /* the converted function, called directly */
+void wheel_surface_flags_update(s16 index);
+#undef game_reckon_all   /* the converted function, called directly */
+void game_reckon_all(f32 time);
 
 #undef update_game_data /* rom_calls.h: the registry call macro of this function */
 

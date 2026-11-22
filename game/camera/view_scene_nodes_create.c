@@ -14,6 +14,8 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
+#undef player_xform_table_clear   /* the converted function, called directly */
+void player_xform_table_clear(void);
 
 void pp_view_scene_nodes_create(void);
 

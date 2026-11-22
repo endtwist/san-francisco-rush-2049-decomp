@@ -47,7 +47,7 @@ void road(Car *car)
     for (i = 0; i < 12; i++)
         force[i] = 0.0f;
     phys_wheel_pre_pass(car);
-    car->unk_648 = 0;
+    car->unk_648 = NULL;
     for (i = 0; i < 4; i++) {
         f32 last;
         f32 point[3] = { 0.0f, 0.0f, 0.0f };   /* the road point under the wheel */

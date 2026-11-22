@@ -16,6 +16,9 @@
  */
 #include "runtime/pp_rt.h"
 #include "rom_calls.h"
+#undef venue_ids_init_and_spawn   /* the converted function, called directly */
+void venue_ids_init_and_spawn(void);
+void pp_effect_entity_pool_init(void);
 #include "state.h"
 #include "records.h"
 u32 pp_bsearch(u32 key, u32 base, u32 n, u32 size, u32 compar);
@@ -181,7 +184,7 @@ s32 race_load_venue(s32 idx, s32 async, s32 quiet)
     s32 v = LD(g_track_index);
     if (v >= 0 && v < 6) track_point_list_advance();
     poly_pool_reset();
-    effect_entity_pool_init();
+    pp_effect_entity_pool_init();
     car_effect_pools_init();
     if (pp_ld_s8(0x80156994u) != 0 || !(pp_ld_u32(sp + 0x20) < 0x8011A93Cu))
         pp_call_v(0x8038A8CCu, "", "battle_scorch_reset", 0);

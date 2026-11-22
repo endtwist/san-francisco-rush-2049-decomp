@@ -41,7 +41,7 @@ void surface_push_apply(Car *m)
 {
     f32 a[3];      /* the frame's +0 vector */
     f32 b[3];      /* +12 */
-    const CollPoly *p = (const CollPoly *)nat_obj_at(NAT_SID_CollPoly, m->unk_648);
+    const CollPoly *p = m->unk_648;
     s32 i;
     s32 count = 0;
     s32 mag;

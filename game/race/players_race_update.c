@@ -10,6 +10,8 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+#undef car_reckon_snapshot   /* the converted function, called directly */
+void car_reckon_snapshot(Car *object);
 #include "race/native_bound.h"
 
 void pp_players_race_update(void);
@@ -19,7 +21,7 @@ void pp_players_race_update(void)
     s32 i;
     for (i = 0; i != 6; i++) {
         if (cars[nb_idx(i, 6)].in_game_7C8 != 0 && game_car[i].pl_excluded < 2)
-            car_reckon_snapshot(nat_map_n64(&cars[i]));
+            car_reckon_snapshot(&cars[i]);
     }
 }
 

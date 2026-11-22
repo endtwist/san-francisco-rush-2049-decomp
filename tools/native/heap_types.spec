@@ -896,6 +896,8 @@ struct TorqueCurve 240
   v 0 s16[120]
 root torque_curve 0x8011F724 TorqueCurve 1
 ptrfield Car 0x40C TorqueCurve
+#   the face the car is pushing against (rest2 L09: set by phys_wheel_force, read by phys_phase_b and surface_push_apply; was a word)
+ptrfield Car 0x648 CollPoly
 #   the car record bytes steer_constants and skid_quad_init use that no port touched in the sessions: the second steering constant
 #   (steer_constants writes it) and the wheel heights of the rear wheels (skid_quad_init)
 field Car 0x3C8 f32 unk_3C8

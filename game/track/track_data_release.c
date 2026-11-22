@@ -11,6 +11,8 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+#undef player_xform_table_clear   /* the converted function, called directly */
+void player_xform_table_clear(void);
 #undef track_data_release   /* rom_calls.h: the registry call macro of this function */
 
 void track_data_release(s32 arg0);

@@ -2,7 +2,7 @@
 
 - global blocks (roots): 12956  (10904 scalars or arrays of scalars, 2052 structs or arrays of structs) and 0 untyped byte runs
 - struct types: 3142  (48 of them heap record types), members: 194350
-- pointer members: 303, with a typed target: 183
+- pointer members: 304, with a typed target: 184
 - union alternatives: 15860, views kept out of the structs: 2929, bytes members covering view-only bytes: 482
 
 ## Coverage of the access trace (tools/refactor/data/access_trace.tsv.gz: every address a port touched in the 22 sessions)
