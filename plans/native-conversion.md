@@ -2988,3 +2988,50 @@ Build (measured, `-j2`, `/tmp/native-rest2`, deleted afterwards): `make -C game/
 Outside the test class: addr 1,337, cpu 0, dispatch 809, image 205 (124 files). Not zero: addr 742 of the 1,337 are `game/boot` (`boot_pfs` 186, `boot_inflate` 172, `boot_spine` 121, `boot_os` 110, `boot_libultra` 76, `boot_online` 37: the kernel, the boot spine and the PFS / inflate emulation on kernel objects at fixed addresses; their replacement is `nat_platform.c`, which defines the names `core/os_shim.c` defines and is not linked), `race_load.c` 118 (loader words with no spec root), the view itself (`pp_rt.h` 92, `shims.c` 77, `core.c` 46, `native_ser.c` 37, `state.h` / `records.h` 72) and 41 other files with a few hits; dispatch 709 of 809 are the macro definitions of `rom_calls.h` (they leave with the registry); image 205 are the renderer's display-list reader (`rdl*.h`, `rdl_live.c`, `rdl_interp.c`), `core`, `native_ser.c`, `pp_registry.c`, the battle and track memory mirrors. Each of these is a lane's "left" item (L01, L02, L06, L07, L10, L16) and was not attempted in this integration. Test class: untouched.
 
 Not done in the integration: `converted.tsv` (rows of changed files stay NOTRUN until the Test phase; the diffcheck json it is made from does not exist before it), the oracle registries under `game/tests` and `game/physics/test` (`pp_registry_count` of their own tables, `phys_phase_*` signatures: rebuilt in the Test phase), `tools/objects/mutants.sh`.
+
+## Rest round 3, plan (branch `native/rest3-plan`, from `native/rest2` fb8e0cac; code only, nothing run)
+
+`python3 tools/native/rest3_plan.py` (from `rest2_plan.py`; writes `tools/native/rest3_plan.json`) measured the tree exactly as `native/rest2` leaves it. Changes to the tool: a static function has callers in its own file only (a same-named static elsewhere is another function; this removed the false joins between `texture`, `width`, `profile_ref`, `peek_word`), a typed alternative is found through function-pointer parameters (`osCreateThread`), the sound lock users are one unit, and the lanes are assembled by theme. The generated files, `heap_types.spec` and `audit_summary.json` are unchanged by it.
+
+**Audit** (`end_state_audit.py`, identical to the table of the round 2 integration):
+
+```
+class               addr       cpu  dispatch    bridge       lit      name      goto     image macrocall
+prod                1138         0        89     13274      6179      5200        46       117      2602
+header               199         0       720      1449      2570      2022         0        86       741
+generated              0         0         0         1     12950   1708340         0         0         0
+runtime-other          0         0         0         0         0         0         0         0         0
+other                  0         0         0         4       788       211        19         2        28
+test                10155     72390      2690      2252     11775      9145      4629       291        24
+```
+
+Outside the test class: addr 1,337 (124 files carry addr, dispatch or image hits; 1,164 functions or file-scope units; `hits.by_file` has each by file and function), cpu 0, dispatch 809 (709 are the macro definitions of `rom_calls.h`), image 205. The lane totals reproduce the audit (addr 1,337, dispatch 809, image 205, macrocall 3,371, bridge 14,727).
+
+**ROM / overlay functions with no C definition anywhere in game/** (`rom.no_c_definition`): 51. Of the 1,662 live ROM functions, 59 have no registration and nothing in the game calls them by registry; 8 of those have their C inside a parent definition (`highscore_entry_anim` in `highscore_name_entry_draw`, seven battle functions in `battle_player_hud` / `battle_weapons_update` / `battle_frame`), which leaves 28 `write` (no C anywhere: `osViModeTableGet`, `__osSpDma`, `__osTlbInit`, `osPiGetAccess`, the dispatcher and thread queue functions ...), 19 `folded` (only named by the hand kernel and shim sources: `osViInit`, `__osPopThread`, `__osProbeTLB`, `guOrthoF`, `guPerspectiveF`, `dll_init` ...) and 4 compiler support routines (`__udivdi3`, `__ashldi3`, `__muldi3`, `__floatundisf`: the C operator). The 51 are written in L03 in `game/libultra/`. Fifteen more addresses are served only by the shim table of `runtime/shims/shims.c` (C with address interfaces; they are interface callees of L16).
+
+**A registry call to an address that has no registration** (`rom.reached_without_any_registration`): `crash_detect` 0x800E0B20, called as `rom_crash_detect(addr)` at `game/physics/sym.c:54` (lane L10), has its C in `crash/crash_detect.c` but no `pp_info` since L15 removed the registration glue of the crash files; the macro runs the loud stub and returns 0, so crash detection is skipped in that path. `crash_wreck_timer` 0x800D138C has no registration either and no registry call site (it is called by name). The integration restored 130 registry entries; these two were not among them. L10 replaces the call by `crash_detect(car)`.
+
+**Callees with an N64-address interface** (`iface`): 169 rows (151 functions, 14 with a typed alternative that exists) outside the address view, 112 address-view primitives in `core`, `runtime`, `native`. No callee without a typed alternative has a caller outside its lane. Registry call sites: 2,599 macro sites and 41 literal sites over 394 callees; 600 link-word sites (`nat_map_host` / `nat_ptr*`).
+
+**Lanes** (weight = 3 x (addr + dispatch + image) + 2 x macrocall + bridge / 2 + 8 per address-interface callee; deleted registry files weigh 1; L03 adds 8 per function to write):
+
+| lane | content | files | weight | addr | dispatch | image | macrocall | bridge | iface callees |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| L01 | hub callees, the sound lock, the boot kernel files, and all their callers | 156 | 5883 | 594 | 45 | 15 | 1139 | 2134 | 72 |
+| L02 | Controller Pak file system (`boot_pfs.c`) onto the typed OSPfs | 1 | 921 | 186 | 4 | 1 | 21 | 69 | 34 |
+| L03 | `race_load` / audio threads / small boot files onto the platform layer; the 51 functions with no C | 15 | 875 | 120 | 2 | 0 | 27 | 110 | 3 |
+| L04 | display-list reader, Mac bridge (`gcb.c`, Swift), hand input and modes | 50 | 462 | 5 | 2 | 35 | 85 | 300 | 2 |
+| L05 | frontend, hud | 108 | 675 | 0 | 3 | 0 | 112 | 789 | 6 |
+| L06 | camera, hud, render | 75 | 672 | 0 | 0 | 0 | 198 | 536 | 1 |
+| L07 | render, track | 90 | 673 | 0 | 0 | 1 | 169 | 616 | 3 |
+| L08 | objects, track | 67 | 669 | 1 | 4 | 11 | 193 | 471 | 0 |
+| L09 | physics, objects | 69 | 672 | 3 | 4 | 0 | 177 | 578 | 1 |
+| L10 | race, physics, battle, hud | 69 | 775 | 1 | 9 | 8 | 120 | 578 | 24 |
+| L11 | audio, cars, ai, battle | 87 | 674 | 33 | 3 | 3 | 108 | 571 | 7 |
+| L12 | audio | 194 | 673 | 0 | 0 | 1 | 20 | 1245 | 1 |
+| L13 | audio | 149 | 669 | 0 | 0 | 0 | 46 | 1122 | 2 |
+| L14 | save, memory | 93 | 670 | 0 | 1 | 0 | 110 | 718 | 11 |
+| L15 | math, memory, inflate, libc | 107 | 580 | 6 | 1 | 0 | 86 | 742 | 2 |
+| L16 | address view, registry and platform link-in removal (after every other lane) | 72 | 2832 | 388 | 731 | 130 | 760 | 4148 | 112 |
+
+L01 is one component and cannot be split under the rule that a callee and all its callers change in one lane: the hub callees `pp_text_sprintf`, `pp_scene_node_tex_set`, `scene_node_create`, `heap_free`, `pp_heap_block_use_count_adjust`, `pp_sign_extend_call`, `pp_heap_free_locked`, `mx_free` (callers in 12 to 27 files each, overlapping), the registry callers of `osPiStartDma` (`boot_res_pi_read`: boot_inflate, inflate_io_wait, dma_list_next) which tie the boot kernel files (556 of the 742 address uses of `game/boot`) into it, and the 37 non-final files that take the sound lock 0x80142728 (two queues at this state: the registry queue `boot_gfx` creates and the host queue of `nat_host.c`; after the lane all use `NAT_LOCK_SOUND`). L04 holds `rdl_live.c`, `rdl_interp.c` and the files that the display-list reader joins, with `Rush2049-Mac/Sources/GameCoreBridge/gcb.c` (134 addr, 31 image, 12 dispatch by the audit patterns), the four Swift files that name `GCB_STEP_HANDPHYS` / `useHandPhysics`, and the hand input / modes files. L16 runs after L01..L15 and also rebuilds the oracle registries under `game/tests`, `game/physics/test`, `game/runtime/test` and `tools/objects/mutants.sh`.
