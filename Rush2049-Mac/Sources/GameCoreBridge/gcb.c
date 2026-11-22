@@ -8,10 +8,14 @@
 #include "core.h"
 #include "native/nat.h"      /* the switch: nat_export (mirror_copy) */
 #include "input/pad_host.h"   /* nat_pad_host_read */
+#include "native/nat_bridge.h"  /* the race and car state as plain values */
 #include "race/race.h"
 void race_frame_update(void);   /* game/race/race_frame.c 0x800FA9B4 */
 void pp_pad_process(void);      /* game/input/pad_process.c */
 void process_inputs(void);      /* game/input/process_inputs.c */
+void pp_frame_submit_and_poll_inputs(void);   /* game/modes/frame_submit_and_poll_inputs.c */
+void UpdateActiveObjects(void);               /* game/objects/UpdateActiveObjects.c */
+void PhysicsObjectList_Update(void);          /* game/physics/PhysicsObjectList_Update.c */
 #define HUD_A_RACE_TIME 0x801543CCu   /* f32 seconds: the race clock (game/hud/hud.h held the constant; the header went with the superseded validation ports) */
 #define RACE_ROAD 0x801407F0u         /* u16 count, ptr nodes (s16 xyz): the road description (race/race.h held the constant) */
 #include "track/track_mem.h"
@@ -289,8 +293,8 @@ static void host_pad_read(void)
 }
 
 /* ---- frame ------------------------------------------------------------------ */
-int gcb_num_cars(void) { int n = (s8)gc_r8(RACE_G_NUM_CARS); return n < 0 ? 0 : (n > 8 ? 8 : n); }
-int gcb_player_car(void) { return gc_r8(IN_A_REC + IN_REC_CAR); }
+int gcb_num_cars(void) { return nat_bridge_num_cars(); }
+int gcb_player_car(void) { return nat_bridge_player_car(); }
 
 /* HOST fault guard (dev safety net, not game logic; references/car-physics.md: "must
  * never fire on ROM-reachable states"). A ported function that dereferences
@@ -324,17 +328,14 @@ static PPRet h_car_update(const PPArg *a)
         if (g_car_update_port) return g_car_update_port->fn(a);
         pp_fault("car update 0x800E56F8: no port linked", 0x800E56F8u);
     }
-    u32 c = RACE_CAR_BASE + (u32)i * RACE_CAR_STRIDE, rr = RACE_REC_BASE + (u32)i * RACE_REC_STRIDE;
-    if (!g_ai_enabled && (s8)gc_r8(c + CAR_KIND) != 2) { g_ai_skipped++; return r; }
-    static u8 save_car[0x808], save_rec[0x3B8];
-    memcpy(save_car, gc_ptr(c, 0x808), 0x808);
-    memcpy(save_rec, gc_ptr(rr, 0x3B8), 0x3B8);
+    if (!g_ai_enabled && nat_bridge_car_kind(i) != 2) { g_ai_skipped++; return r; }
+    static u8 save[NAT_BRIDGE_CAR_STATE_MAX];
+    nat_bridge_car_state_save(i, save);
     u32 sp = pp_sp;
     jmp_buf jb, *prev = pp_fault_jmp;
     if (setjmp(jb)) {
         pp_fault_jmp = prev; pp_sp = sp;
-        memcpy(gc_ptr(c, 0x808), save_car, 0x808);
-        memcpy(gc_ptr(rr, 0x3B8), save_rec, 0x3B8);
+        nat_bridge_car_state_restore(i, save);
         g_faults++;
         snprintf(g_last_fault, sizeof g_last_fault, "car %d: %s", i, pp_fault_msg);
         if (g_faults <= 20) fprintf(stderr, "GCB FAULT #%ld (car update skipped, state restored): %s\n", g_faults, g_last_fault);
@@ -355,7 +356,7 @@ static const PPPortInfo hi_car_update = { "car_update(guard)", 0x800E56F8u, "i",
 static PPRet h_sim_step(const PPArg *a) { PPRet r; memset(&r, 0, sizeof r); (void)a; race_sim_step(); return r; }
 static const PPPortInfo hi_sim_step = { "race_sim_step(hand)", 0x800E6AF8u, "", 'v', 32, h_sim_step, 'h' };
 
-static void guarded_call0(u32 addr, const char *name, void (*native)(void))
+static void guarded_call0(const char *name, void (*native)(void))
 {
     u32 sp = pp_sp;
     jmp_buf jb, *prev = pp_fault_jmp;
@@ -366,7 +367,7 @@ static void guarded_call0(u32 addr, const char *name, void (*native)(void))
         return;
     }
     pp_fault_jmp = &jb;
-    if (native) native(); else pp_call_v(addr, "", name, 0);
+    native();
     pp_fault_jmp = prev;
 }
 
@@ -534,13 +535,13 @@ static void frame_report(void)
  * none when live building is off (dev). */
 static void main_on_frame_done(int host)
 {
-    gc_w8(A_FS_RENDER, 0);
+    nat_bridge_fs_render_set(0);
     if (!g_frame_drawn) return;
     g_frame_drawn = 0;
     if (!live_on()) return;
     if (live_step(RDL_LIVE_END, &g_live_e) != 0) return;
-    gc_w8(A_FRAMEIDX, (u8)(gc_r8(A_FRAMEIDX) ^ 1u));
-    gc_w32(A_RSPQ_DEPTH, gc_r32(A_RSPQ_DEPTH) + 1u);
+    nat_bridge_frame_index_toggle();
+    nat_bridge_rsp_depth_add(1);
     if (host) frame_report();
 }
 /* the retrace branch's condition, ROM 0x800EE668..0x800EE6EC */
@@ -548,21 +549,21 @@ static int retrace_branch_taken(void)
 {
     u32 cur = gc_r32(gc_r32(A_VI_CURR) + 4u);   /* osViGetCurrentFramebuffer 0x80007790: __osViCurr->framep */
     u32 nxt = gc_r32(gc_r32(A_VI_NEXT) + 4u);   /* osViGetNextFramebuffer 0x800077D0: __osViNext->framep */
-    return nxt == cur && (s8)gc_r8(A_FS_PENDING) == 0 && (s8)gc_r8(A_FS_CURRENT) == 0 && (s8)gc_r8(A_FS_RENDER) == 0
-        && gc_r32(A_SC_FIELDS) != gc_r32(A_END_FIELD) && gc_r32(A_RSPQ_DEPTH) < 2u;
+    return nxt == cur && nat_bridge_fs_pending() == 0 && nat_bridge_fs_current() == 0 && nat_bridge_fs_render() == 0
+        && nat_bridge_sc_fields() != nat_bridge_end_field() && nat_bridge_rsp_depth() < 2u;
 }
 /* message type 1 (retrace), ROM 0x800EE668..0x800EE738 */
 static int main_on_retrace(void)
 {
     int taken = retrace_branch_taken();
     if (taken) {
-        gc_w32(A_RETRACES, 0);
+        nat_bridge_retraces_clear();
         if (live_on() && live_step(RDL_LIVE_BEGIN, &g_live_b) == 0) g_frame_drawn = 1;
         else memset(&g_live_b, 0, sizeof g_live_b);
-        gc_w8(A_FS_CURRENT, 1);
+        nat_bridge_fs_current_set(1);
         pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(Q_FSYNC), pp_ai(A_MSG_ABF), pp_ai(1));
     }
-    gc_w32(A_RETRACES, gc_r32(A_RETRACES) + 1u);
+    nat_bridge_retraces_inc();
     return taken;
 }
 /* frame_event_dispatch 0x800EE5DC after its osRecvMesg: one message.
@@ -575,13 +576,13 @@ static int main_thread_msg(u32 m, int host)
     switch (type) {
     case 2750:
         g_mt_msgs[0]++;
-        if (host && g_end_applied) { gc_w8(A_FS_RENDER, 0); g_end_applied = 0; }
+        if (host && g_end_applied) { nat_bridge_fs_render_set(0); g_end_applied = 0; }
         else main_on_frame_done(host);
         break;
     case 2:
         g_mt_msgs[1]++;
-        gc_w32(A_DONE_TOGGLE, gc_r32(A_DONE_TOGGLE) ^ 1u);
-        gc_w32(A_RSPQ_DEPTH, gc_r32(A_RSPQ_DEPTH) - 1u);
+        nat_bridge_done_toggle();
+        nat_bridge_rsp_depth_add(-1);
         break;
     case 1:
         g_mt_msgs[2]++;
@@ -642,13 +643,13 @@ static void frame_sync(void)
     merged[n] = NULL;
     pp_hand_table = merged;
     g_fs_calls++;
-    pp_call_v(0x800C9AE0u, "", "frame_submit_and_poll_inputs", 0);
+    pp_frame_submit_and_poll_inputs();   /* the game thread's frame sync */
     pp_hand_table = saved;
 }
 static void frame_sync_guarded(void)
 {
     const PPPortInfo *const *saved = pp_hand_table;
-    guarded_call0(0x800C9AE0u, "frame sync (game_mode_handler)", frame_sync);
+    guarded_call0("frame sync (game_mode_handler)", frame_sync);
     pp_hand_table = saved;   /* also after a fault inside the port */
 }
 /* game thread after the state handler: prep + draw; then the next frame
@@ -700,7 +701,7 @@ long gcb_ai_skipped(void) { return g_ai_skipped; }
  * texture-scroll writer 0x800BD104 carried into a display-list opcode byte
  * (; RUSH_SELFTEST=framesync,  P6). */
 #define GCB_SC_RETRACE_COUNT 0x8002EB64u
-static void vi_retrace(void) { gc_w32(GCB_SC_RETRACE_COUNT, gc_r32(GCB_SC_RETRACE_COUNT) + 1u); }
+static void vi_retrace(void) { nat_bridge_sc_fields_inc(); }
 
 /* ---- audio side per VI frame ---------------------------
  * game/audio gc_audio_vi_tick(): the audio thread (scheduler retrace ->
@@ -739,7 +740,7 @@ int gcb_step(int flags)
      * speeds, car controls, local-player timebase/clutch/reset request/car
      * update, the AI round-robin and players_race_update. It gates itself on
      * game state 0x801174B4 & 0x600008 and the run flag 0x801525F0. */
-    guarded_call0(0x800E6AF8u, "race_sim_step", race_sim_step);
+    guarded_call0("race_sim_step", race_sim_step);
     g_ticks_run++;
     if (flags & GCB_STEP_RACE) {
         /* ROM per-game-frame race update 0x800FA9B4 race_frame_update
@@ -773,21 +774,19 @@ int gcb_step(int flags)
         if (frame) {
             if (!nofs) frame_sync_guarded();   /* ROM frame sync 0x800C9AE0 (+ main thread around it) */
             else if (g_frame_drawn == 0 && live_on() && live_step(RDL_LIVE_BEGIN, &g_live_b) == 0) g_frame_drawn = 1;
-            guarded_call0(0x800FA9B4u, "race_frame_update", race_frame_update);
+            guarded_call0("race_frame_update", race_frame_update);
             /* ROM game_loop 0x800FD464 runs these after the race frame (0x800FD6A4..):
              * object updates; without them explosions never start.
              * TODO: ROM also runs 0x800FBC30 first and skips both on state-change frames. */
-            guarded_call0(0x800F733Cu, "UpdateActiveObjects", NULL);
-            guarded_call0(0x800B0868u, "PhysicsObjectList_Update", NULL);
+            guarded_call0("UpdateActiveObjects", UpdateActiveObjects);
+            guarded_call0("PhysicsObjectList_Update", PhysicsObjectList_Update);
             frame_draw_and_end();   /* prep + draw, then the frame end (HLE live) */
         }
         /* BRIDGE (references/car-physics.md "still a bridge rule"): GO. In the ROM the
          * flip is requested in 0x800FBF88 at 0x800FC230 (0x801174B8 =
          * 0x400000) and applied by the state switch 0x800CA3B4; neither is
          * ported. Applied here when the ROM race clock reaches 0. */
-        u32 gs = gc_r32(0x801174B4u);
-        if ((gs & 0x200000u) && gc_rf32(HUD_A_RACE_TIME) >= 0.0f)
-            gc_w32(0x801174B4u, (gs & ~0x200000u) | 0x400000u);
+        nat_bridge_go_flip();
     }
     return 0;
 }
@@ -846,7 +845,7 @@ static void audio_vi(void)
     if (!gcb_audio_driving()) return;
     gc_audio_task_hook = count_task;
     long f = g_faults;
-    guarded_call0(0, "audio VI tick (gc_audio_vi_tick)", audio_vi_body);
+    guarded_call0("audio VI tick (gc_audio_vi_tick)", audio_vi_body);
     if (g_faults != f) g_audio_faults++;
     g_audio_vi_ticks++;
 }
@@ -867,7 +866,7 @@ static void audio_resume(void)
     if (audio_sndcmd()) gc_audio_vi_reset();
     if (!gcb_audio_driving()) return;
     gc_audio_task_hook = count_task;
-    guarded_call0(0, "audio resume", audio_resume_body);
+    guarded_call0("audio resume", audio_resume_body);
 }
 long gcb_audio_vi_ticks(void) { return g_audio_vi_ticks; }
 long gcb_audio_faults(void) { return g_audio_faults; }
@@ -1024,9 +1023,9 @@ static void boot_reach(const PPPortInfo *p)
     if (!g_exit_game_opt) return;
     if (boot_res_overlay == 1 && boot_stats.inflates != g_exit_game_seen) {
         g_exit_game_seen = boot_stats.inflates;
-        gc_w8(0x803B65E4u + 9u, 1);
+        nat_bridge_menu_row_enable(9);
     }
-    if (p && p->addr == 0x800EE7ACu && gc_r32(0x801174B4u) == 0x10u && gc_r32(0x803B6A68u) == 9u) g_exit_game_req = 1;
+    if (p && p->addr == 0x800EE7ACu && nat_bridge_game_state() == 0x10u && nat_bridge_menu_selected() == 9) g_exit_game_req = 1;
 }
 void gcb_set_exit_game_option(int on) { g_exit_game_opt = on != 0; }
 int  gcb_exit_game_requested(void) { return g_exit_game_req; }
@@ -1101,8 +1100,8 @@ void gcb_boot_info(GcbBootInfo *o)
     o->running = g_boot && g_boot_alive;
     o->field = g_boot_field_now;
     o->granted = g_boot_granted;
-    o->frames = gc_r32(0x80142AFCu);        /* game_loop passes */
-    o->state = gc_r32(0x801174B4u);
+    o->frames = nat_bridge_game_frames();   /* game_loop passes */
+    o->state = nat_bridge_game_state();
     o->gfx_tasks = g_boot_gfx; o->audio_tasks = g_boot_audio;
     u32 a[64]; long n[64]; const char *l[64];
     o->stubs = pp_stub_stats(a, n, l, 64);
@@ -1165,10 +1164,11 @@ static void sa_add(u32 *f, u16 b, u32 hold, u32 gap, int pad)
 }
 static void sa_code(u32 *f, int k)
 {
-    u32 r = 0x803B3460u + 0xA4u * (u32)k;
-    int n = gc_r8(r);
+    int n;
+    u32 held[20], pressed[20];
+    if (!nat_bridge_cheat_code(k, &n, held, pressed)) return;
     for (int i = 0; i < n && i < 20; i++) {
-        u16 h = sa_raw(gc_r32(r + 4 + 4 * (u32)i)), p = sa_raw(gc_r32(r + 0x54 + 4 * (u32)i));
+        u16 h = sa_raw(held[i]), p = sa_raw(pressed[i]);
         if (h) sa_add(f, h, 8, 8, 0);
         sa_add(f, (u16)(h | p), 12, 28, 0);
     }
@@ -1242,7 +1242,7 @@ static void sa_pad(void *u, int ch, u16 *b, s8 *x, s8 *y, int *present)
 static void sa_reach(const PPPortInfo *p)
 {
     if (g_sa_injected || !p || p->addr != 0x800C9AE0u) return;
-    if (gc_r32(0x801174B4u) != 0x100u) return;
+    if (nat_bridge_game_state() != 0x100u) return;
     const GcbStandaloneReq *rq = g_sa_rq;
     g_sa_injected = 1; g_sa_info->inject_field = boot_os_field();
     for (int i = 0; i < rq->npokes; i++) {
@@ -1254,7 +1254,7 @@ static int sa_retrace(void *u, u32 field)
 {
     (void)u;
     const GcbStandaloneReq *rq = g_sa_rq; GcbStandaloneInfo *in = g_sa_info;
-    u32 st = gc_r32(0x801174B4u);
+    u32 st = nat_bridge_game_state();
     static int trace = -1, seen;
     if (trace < 0) { const char *e = getenv("GCB_SA_TRACE"); trace = e && e[0] == '1'; }
     if (trace) {   /* dev: every loud stub with the field / state of its first call */
@@ -1286,8 +1286,8 @@ static int sa_retrace(void *u, u32 field)
 static void sa_fill_info(GcbStandaloneInfo *in)
 {
     in->field = boot_os_field();
-    in->frames = gc_r32(0x80142AFCu);
-    in->state = gc_r32(0x801174B4u);
+    in->frames = nat_bridge_game_frames();
+    in->state = nat_bridge_game_state();
     u32 a[64]; long n[64]; const char *l[64];
     in->stubs = pp_stub_stats(a, n, l, 64);
     for (int i = 0; i < in->stubs && i < 16; i++) in->stub_addr[i] = a[i];
@@ -1882,44 +1882,32 @@ static u32 rec_addr(int slot) { return RACE_REC_BASE + (u32)slot * RACE_REC_STRI
 
 void gcb_car(int i, GcbCar *o)
 {
-    u32 c = car_addr(i);
+    NatBridgeCar c;
+    nat_bridge_car(i, &c);
     memset(o, 0, sizeof *o);
-    for (int k = 0; k < 3; k++) { o->pos[k] = gc_rf32(c + 0x22C + 4 * k); o->vel[k] = gc_rf32(c + 0x220 + 4 * k); }
-    for (int k = 0; k < 9; k++) o->M[k] = gc_rf32(c + 0x2EC + 4 * k);
-    o->speed = sqrtf(o->vel[0] * o->vel[0] + o->vel[1] * o->vel[1] + o->vel[2] * o->vel[2]);
-    o->rpm = (s16)gc_r16(c + 0x7D0);
-    o->gear = (s8)gc_r8(c + IN_CAR_GEAR);
-    o->steer = gc_rf32(c + IN_CAR_STEER); o->gas = gc_rf32(c + IN_CAR_GAS); o->brake = gc_rf32(c + IN_CAR_BRAKE);
-    o->lap = (s8)gc_r8(c + CAR_LAPS);
-    o->nextCp = (s16)gc_r16(c + CAR_NEXT_CP);
-    o->kind = (s8)gc_r8(c + CAR_KIND);
-    int slot = (s16)gc_r16(c + CAR_SLOT);
-    if (slot >= 0 && slot < 8) {
-        u32 r = rec_addr(slot);
-        o->place = (s8)gc_r8(r + REC_PLACE);
-        o->finished = (s8)gc_r8(r + REC_LOCKED);
-        o->finishTime = gc_rf32(r + REC_FINTIME);
-        o->raceDist = gc_rf32(r + REC_DIST);
-    }
+    memcpy(o->pos, c.pos, sizeof o->pos);
+    memcpy(o->vel, c.vel, sizeof o->vel);
+    memcpy(o->M, c.M, sizeof o->M);
+    o->speed = c.speed;
+    o->rpm = c.rpm;
+    o->gear = c.gear;
+    o->steer = c.steer; o->gas = c.gas; o->brake = c.brake;
+    o->lap = c.lap;
+    o->nextCp = c.next_cp;
+    o->kind = c.kind;
+    o->place = c.place;
+    o->finished = c.finished;
+    o->finishTime = c.finish_time;
+    o->raceDist = c.race_dist;
 }
 
-void gcb_place_car(int i, const float pos[3], const float M[9])
-{
-    u32 c = car_addr(i);
-    for (int k = 0; k < 3; k++) { gc_wf32(c + 0x22C + 4 * k, pos[k]); gc_wf32(c + 0x238 + 4 * k, pos[k]);
-        gc_wf32(c + 0x220 + 4 * k, 0); gc_wf32(c + 0x40 + 4 * k, 0); gc_wf32(c + 0x4C + 4 * k, 0); }
-    for (int k = 0; k < 9; k++) gc_wf32(c + 0x2EC + 4 * k, M[k]);
-}
+void gcb_place_car(int i, const float pos[3], const float M[9]) { nat_bridge_place_car(i, pos, M); }
 
-float gcb_race_time(void) { return gc_rf32(HUD_A_RACE_TIME); }
-int   gcb_laps_to_win(void) { return (s16)gc_r16(RACE_G_TOTAL_LAPS); }
-void  gcb_set_laps_to_win(int n) { gc_w16(RACE_G_TOTAL_LAPS, (u16)n); }
-int   gcb_num_checkpoints(void) { return (s16)gc_r16(RACE_CP_HDR + CPH_COUNT); }
-void  gcb_checkpoint(int i, float p[3])
-{
-    u32 e = RACE_CP_TABLE + (u32)i * RACE_CP_STRIDE;
-    for (int k = 0; k < 3; k++) p[k] = gc_rf32(e + CP_POS + 4 * k);
-}
+float gcb_race_time(void) { return nat_bridge_race_time(); }
+int   gcb_laps_to_win(void) { return nat_bridge_laps_to_win(); }
+void  gcb_set_laps_to_win(int n) { nat_bridge_set_laps_to_win(n); }
+int   gcb_num_checkpoints(void) { return nat_bridge_num_checkpoints(); }
+void  gcb_checkpoint(int i, float p[3]) { nat_bridge_checkpoint(i, p); }
 
 
 /* FNV-1a 64 over the whole 8 MB mirror (tests: "nothing written back") */
@@ -1944,28 +1932,42 @@ uint8_t  gcb_ru8(uint32_t a) { return gc_r8(a); }
 int16_t  gcb_rs16(uint32_t a) { return (int16_t)gc_r16(a); }
 void     gcb_ws16(uint32_t a, int16_t v) { gc_w16(a, (u16)v); }
 
-int gcb_car_body(int slot) { return gc_r8(0x80153E88u + (u32)slot * 8u + 1u); }
-int gcb_track_id(void) { return (s16)gc_r16(RACE_CP_HDR); }
-uint32_t gcb_game_state(void) { return gc_r32(0x801174B4u); }
-uint32_t gcb_race_panel(void) { return gc_r32(0x801170FCu); }
+int gcb_car_body(int slot) { return nat_bridge_car_body(slot); }
+int gcb_track_id(void) { return nat_bridge_track_id(); }
+uint32_t gcb_game_state(void) { return nat_bridge_game_state(); }
+uint32_t gcb_race_panel(void) { return nat_bridge_race_panel(); }
 
+/* the x / z of road point i (ft) as the autopilot reads them */
+static int road_xz(int i, float *x, float *z)
+{
+    int px, pz;
+    if (!nat_bridge_road_point(i, &px, &pz)) return 0;
+    *x = (float)px; *z = (float)pz;
+    return 1;
+}
 int8_t gcb_autopilot_stick(int ahead)
 {
-    u32 n = gc_r16(RACE_ROAD), pts = gc_r32(RACE_ROAD + 4);
-    if (n < 2 || pts < 0x80000000u) return 0;
+    int n = nat_bridge_road_points();
+    if (n < 2) return 0;
     GcbCar c; gcb_car(gcb_player_car(), &c);
-    u32 best = 0; float bd = 1e30f;
-    for (u32 i = 0; i < n; i++) {
-        float dx = (s16)gc_r16(pts + i * 6) - c.pos[0], dz = (s16)gc_r16(pts + i * 6 + 4) - c.pos[2];
+    int best = 0; float bd = 1e30f;
+    for (int i = 0; i < n; i++) {
+        float x, z;
+        if (!road_xz(i, &x, &z)) return 0;
+        float dx = x - c.pos[0], dz = z - c.pos[2];
         float d = dx * dx + dz * dz; if (d < bd) { bd = d; best = i; }
     }
     /* lap direction: pick the neighbour that points along the car's nose */
     float fx = c.M[6], fz = c.M[8];
-    u32 nx = (best + 1) % n, pv = (best + n - 1) % n;
-    float ax = (s16)gc_r16(pts + nx * 6) - (s16)gc_r16(pts + pv * 6), az = (s16)gc_r16(pts + nx * 6 + 4) - (s16)gc_r16(pts + pv * 6 + 4);
+    int nx = (best + 1) % n, pv = (best + n - 1) % n;
+    float nxx, nxz, pvx, pvz;
+    if (!road_xz(nx, &nxx, &nxz) || !road_xz(pv, &pvx, &pvz)) return 0;
+    float ax = nxx - pvx, az = nxz - pvz;
     int dir = (ax * fx + az * fz) >= 0 ? 1 : -1;
-    u32 t = (u32)(((int)best + dir * ahead) % (int)n + (int)n) % n;
-    float tx = (s16)gc_r16(pts + t * 6) - c.pos[0], tz = (s16)gc_r16(pts + t * 6 + 4) - c.pos[2];
+    int t = (((best + dir * ahead) % n) + n) % n;
+    float tpx, tpz;
+    if (!road_xz(t, &tpx, &tpz)) return 0;
+    float tx = tpx - c.pos[0], tz = tpz - c.pos[2];
     /* signed angle from nose to target in the x/z plane; body x (row0) sign
      * decides which stick direction turns toward it */
     float cross = fx * tz - fz * tx, dot = fx * tx + fz * tz;
