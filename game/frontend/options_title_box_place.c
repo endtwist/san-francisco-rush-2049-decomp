@@ -28,12 +28,10 @@ s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
 void pp_options_title_box_place(void)
 {
     u8 buf[0x44];
-    u32 buf_addr;
     u32 w, v;
     s32 half;
 
     memset(buf, 0, sizeof buf);
-    buf_addr = nat_frame_local(buf, sizeof buf, 0x48, 0);
     nat_text_lock_take();
     pp_text_font_set(13);
     nat_text_lock_give();
@@ -41,7 +39,7 @@ void pp_options_title_box_place(void)
         const RdlArg args[] = { { 'i', { .i = (s32)((u32)unk_8015698C + 1u) } }, { 'p', { .p = nat_str_entry(lang_text.strs, 0x3A4) } }, { 0, { 0 } } };
 
         pp_text_sprintf(buf, fmt_options_box, args);
-        w = (u32)text_width(buf_addr, -1);
+        w = (u32)pp_text_width(buf, -1);
     } else {
         w = (u32)pp_text_width(nat_str_entry(lang_text.strs, 0xC8), -1);
     }
@@ -53,7 +51,6 @@ void pp_options_title_box_place(void)
         v = (u32)pp_text_line_height();
         options_menu.title_box = (u32)nat_map_n64(pp_ui_box_create((u32)(0x98 - half), 6, (u32)(half + 0xA8), v + 14, 0xB0, 0, 0, 0));
     }
-    nat_local_release(buf);
 }
 
 PPRet pp_thunk_options_title_box_place(const PPArg *a)

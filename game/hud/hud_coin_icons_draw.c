@@ -20,6 +20,7 @@
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
 #include "render/rdl_text.h"
+void pp_text_draw(s16 x, s16 y, const u8 *object);
 void pp_text_color_set(s32 mode);
 #undef scene_node_show
 void scene_node_show(s32 node, s32 mode, u32 views);
@@ -56,15 +57,13 @@ s32 pp_hud_coin_icons_draw(s32 arg0)
 {
     s16 xy[2];
     u8 text[8];
-    u32 xy_addr, text_addr;
-    u32 lock = nat_map_n64(&arr_801461C0[4]);
+    u32 xy_addr;
     s32 p, k;
 
     (void)arg0;
     memset(xy, 0, sizeof xy);
     memset(text, 0, sizeof text);
     xy_addr = nat_frame_local(xy, sizeof xy, FRAME_SIZE, XY_OFF);
-    text_addr = nat_frame_local(text, sizeof text, FRAME_SIZE, TEXT_OFF);
     pp_text_depth_set(0.0f);
     nat_text_lock_take();
     pp_text_font_set(nplayers == 1 ? 10 : 12);
@@ -108,9 +107,9 @@ s32 pp_hud_coin_icons_draw(s32 arg0)
 
                     pp_text_sprintf(text, &hud_text[TEXT_FMT_COIN_COUNT], count_args);
                     pp_text_color_set(0);
-                    text_draw((s32)(s16)(x + 1), (s32)(s16)(y + 1), text_addr);
+                    pp_text_draw((s16)((s32)(s16)(x + 1)), (s16)((s32)(s16)(y + 1)), text);
                     pp_text_color_set(1);
-                    text_draw(x, y, text_addr);
+                    pp_text_draw((s16)(x), (s16)(y), text);
                 } else {
                     scene_node_hide((u32)(s32)icon->handle, 1, 15);
                 }
@@ -121,7 +120,6 @@ s32 pp_hud_coin_icons_draw(s32 arg0)
     justify_v = 3;
     pp_text_depth_set(-1.0f);
     nat_local_release(xy);
-    nat_local_release(text);
     return 1;
 }
 

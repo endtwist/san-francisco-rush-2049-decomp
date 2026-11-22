@@ -52,7 +52,6 @@ void battle_results_draw(void);
 /* the text lock: osRecvMesg on the display message queue, set the font, osSendMesg */
 static void font_lock_set(s32 font)
 {
-    u32 queue = nat_map_n64(&arr_801461C0[4]);
 
     nat_text_lock_take();
     pp_text_font_set(font);

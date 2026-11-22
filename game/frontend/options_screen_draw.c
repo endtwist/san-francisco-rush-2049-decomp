@@ -28,22 +28,24 @@ void pp_text_shadow_set(u32 first, u32 second);
 void (screen_fade_set)(f32 amount);
 
 s32 pp_options_screen_draw(u32 state);
+void pp_options_row_draw(s32 index, s32 x, s32 y, const char *label, const char *value);
+void pp_text_draw(s16 x, s16 y, const u8 *object);
+s32 pp_text_width(const u8 *str, s16 maxlen);
 s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
 
 /* the value text of a row: the word of the string table (lang_text.strings) at the option's value plus the table's string offset */
-static u32 value_text(s32 value)
+static const char *value_text(s32 value)
 {
-    return nat_be32(lang_text.strings, (u32)(value + nat_be16(lang_text.header, 32)) * 4u);
+    return (const char *)nat_str_entry(lang_text.strings, (u32)(value + nat_be16(lang_text.header, 32)) * 4u);
 }
 
 s32 pp_options_screen_draw(u32 state)
 {
     u8 buf[128];
-    u32 buf_addr;
     s32 index;
     s32 y;
     s16 visible;
-    u32 label;
+    const u8 *label;
 
     (void)state;
     if (options_menu.list_mode == 1) {
@@ -51,7 +53,6 @@ s32 pp_options_screen_draw(u32 state)
         return 1;
     }
     memset(buf, 0, sizeof buf);
-    buf_addr = nat_frame_local(buf, sizeof buf, 128, 0);
     pp_text_depth_set(0.0f);
     nat_text_lock_take();
     pp_text_font_set(13);
@@ -61,10 +62,10 @@ s32 pp_options_screen_draw(u32 state)
         const RdlArg args[] = { { 'i', { .i = (s32)(unk_8015698C + 1) } }, { 'p', { .p = nat_str_entry(lang_text.strs, 233 * 4u) } }, { 0, { 0 } } };
 
         pp_text_sprintf(buf, fmt_options_title, args);
-        text_draw((s16)(160 - ((u32)text_width(buf_addr, (s16)-1) >> 1)), 10, buf_addr);
+        pp_text_draw((s16)(160 - ((u32)pp_text_width(buf, (s16)-1) >> 1)), 10, buf);
     } else {
-        label = nat_be32(lang_text.strs, 50 * 4u);
-        text_draw((s16)(160 - ((u32)text_width(label, (s16)-1) >> 1)), 10, label);
+        label = nat_str_entry(lang_text.strs, 50 * 4u);
+        pp_text_draw((s16)(160 - ((u32)pp_text_width(label, (s16)-1) >> 1)), 10, label);
     }
     y = pp_text_line_height() * 2 + 10;
     nat_text_lock_take();
@@ -76,46 +77,46 @@ s32 pp_options_screen_draw(u32 state)
             continue;
         switch (index) {
         case 1:
-            options_row_draw(1, 160, y, nat_be32(lang_text.strs, 13 * 4u), value_text(options.player_arrows));
+            pp_options_row_draw(1, 160, y, (const char *)nat_str_entry(lang_text.strs, 13 * 4u), value_text(options.player_arrows));
             break;
         case 2:
-            options_row_draw(2, 160, y, nat_be32(lang_text.strs, 15 * 4u), value_text(options.value));
+            pp_options_row_draw(2, 160, y, (const char *)nat_str_entry(lang_text.strs, 15 * 4u), value_text(options.value));
             break;
         case 3:
-            options_row_draw(3, 160, y, nat_be32(lang_text.strs, 16 * 4u), value_text(options.radar_on));
+            pp_options_row_draw(3, 160, y, (const char *)nat_str_entry(lang_text.strs, 16 * 4u), value_text(options.radar_on));
             break;
         case 4:
-            options_row_draw(4, 160, y, nat_be32(lang_text.strs, 17 * 4u), value_text(options.clock_on));
+            pp_options_row_draw(4, 160, y, (const char *)nat_str_entry(lang_text.strs, 17 * 4u), value_text(options.clock_on));
             break;
         case 5:
-            options_row_draw(5, 160, y, nat_be32(lang_text.strs, 18 * 4u), value_text(options.countdown_clock_on));
+            pp_options_row_draw(5, 160, y, (const char *)nat_str_entry(lang_text.strs, 18 * 4u), value_text(options.countdown_clock_on));
             break;
         case 6:
-            options_row_draw(6, 160, y, nat_be32(lang_text.strs, 19 * 4u), value_text(options.tach_on));
+            pp_options_row_draw(6, 160, y, (const char *)nat_str_entry(lang_text.strs, 19 * 4u), value_text(options.tach_on));
             break;
         case 7:
-            options_row_draw(7, 160, y, nat_be32(lang_text.strs, 20 * 4u), value_text(options.speedo_on));
+            pp_options_row_draw(7, 160, y, (const char *)nat_str_entry(lang_text.strs, 20 * 4u), value_text(options.speedo_on));
             break;
         case 8:
-            options_row_draw(8, 160, y, nat_be32(lang_text.strs, 21 * 4u), value_text(options.odometer_on));
+            pp_options_row_draw(8, 160, y, (const char *)nat_str_entry(lang_text.strs, 21 * 4u), value_text(options.odometer_on));
             break;
         case 9:
-            options_row_draw(9, 160, y, nat_be32(lang_text.strs, 22 * 4u), value_text(options.counters_on));
+            pp_options_row_draw(9, 160, y, (const char *)nat_str_entry(lang_text.strs, 22 * 4u), value_text(options.counters_on));
             break;
         case 10:
-            options_row_draw(10, 160, y, nat_be32(lang_text.strs, 23 * 4u), value_text(options.shifter_on));
+            pp_options_row_draw(10, 160, y, (const char *)nat_str_entry(lang_text.strs, 23 * 4u), value_text(options.shifter_on));
             break;
         case 11:
-            options_row_draw(11, 160, y, nat_be32(lang_text.strs, 24 * 4u), value_text(options.metric));
+            pp_options_row_draw(11, 160, y, (const char *)nat_str_entry(lang_text.strs, 24 * 4u), value_text(options.metric));
             break;
         case 12:
-            options_row_draw(12, 160, y, nat_be32(lang_text.strs, 26 * 4u), value_text(options.wrong_way_on));
+            pp_options_row_draw(12, 160, y, (const char *)nat_str_entry(lang_text.strs, 26 * 4u), value_text(options.wrong_way_on));
             break;
         case 13:
-            options_row_draw(13, 160, y, nat_be32(lang_text.strs, 14 * 4u), value_text(options.coin_display));
+            pp_options_row_draw(13, 160, y, (const char *)nat_str_entry(lang_text.strs, 14 * 4u), value_text(options.coin_display));
             break;
         case 0:
-            options_row_draw(0, 160, y, nat_be32(lang_text.strs, 25 * 4u), NAT_AT(arr_801164D0, nat_language_get()));
+            pp_options_row_draw(0, 160, y, (const char *)nat_str_entry(lang_text.strs, 25 * 4u), (const char *)nat_map_host(NAT_AT(arr_801164D0, nat_language_get())));
             break;
         }
         y = y + pp_text_line_height();
@@ -124,7 +125,6 @@ s32 pp_options_screen_draw(u32 state)
     (screen_fade_set)(-1.0f);
     pp_text_shadow_set(text_801146BC.menu_shadow_a, text_801146BC.menu_shadow_b);
     pp_text_depth_set(-1.0f);
-    nat_local_release(buf);
     return 1;
 }
 
