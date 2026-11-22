@@ -14,7 +14,7 @@
  * Native: the viewports are views[] (the car of a viewport is View.player), the car records game_car[] (CarData: render_state is the camera view
  * mode, slot_35C the viewport of the car) and cars[] (Car), the pad words p1_cur_words / edge words, the per-viewport tables cam_hold (the fourth viewport's word is arr_801106C0[0]), vec,
  * wheel_contact_count and wheel_contact_avg, the car models models[].obj (Xform). The camera functions init_view3, profile_view_set, blink_resurrecting_cars,
- * mat3_copy are called directly; init_camera_on_track and setcamview keep their registry calls (their thunks gather the road and the profile).
+ * mat3_copy are called directly; init_camera_on_track_for and setcamview_for gather the road and the profile and call the typed functions.
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -30,6 +30,9 @@ void init_view3(CarData *gc);
 void pp_profile_view_set(ProfileRef *handle, u8 value);
 void blink_resurrecting_cars(void);
 void mat3_copy(const f32 *src, f32 *dst);
+void init_camera_on_track_for(const CarData *object);   /* camera/init_camera_on_track.c */
+void setcamview_for(CarData *e);                         /* camera/setcamview.c */
+f32 pp_shim_viGetTimeToDeadline(void);                   /* runtime/shims/shims.c */
 
 static u32 lcg(void)
 {
@@ -96,7 +99,7 @@ static s32 attract_camera(CarData *rec, s32 s, s32 m)
         return m;
     if (m == 4)
         return m;
-    if (!(viGetTimeToDeadline() > 3.0f))
+    if (!(pp_shim_viGetTimeToDeadline() > 3.0f))
         return m;
     NAT_AT(unk_801106A0.last_clock, s) = race_clock;
     r1 = lcg();
@@ -110,7 +113,7 @@ static s32 attract_camera(CarData *rec, s32 s, s32 m)
     case 3: return m == 2 ? m : 3;
     case 4: init_view3(rec); return 10;
     default:
-        init_camera_on_track(nat_map_n64(rec));
+        init_camera_on_track_for(rec);
         *hold_time(s) = 3.0f;
         return 6;
     }
@@ -196,7 +199,7 @@ void race_player_update(void)
             rec->saved_render_state = (s8)m;
             rec->render_state = (s8)m;
         }
-        setcamview(nat_map_n64(rec));
+        setcamview_for(rec);
         wheel_contacts(car, s);
     }
 

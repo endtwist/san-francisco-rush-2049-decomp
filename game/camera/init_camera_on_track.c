@@ -74,10 +74,9 @@ void init_camera_on_track(const CarData *object, const RoadPointV *points, s32 n
     fix_camera_in_space(0, object, pos, mat);
 }
 
-PPRet pp_thunk_init_camera_on_track(const PPArg *a)
+/* the camera for a car: the route points and the track's camera table gathered as typed views (the callers of the game call this) */
+void init_camera_on_track_for(const CarData *object)
 {
-    PPRet r; memset(&r, 0, sizeof r);
-    const CarData *object = (const CarData *)nat_ptr(a[0].v.i);
     s16 track = (s16)((u32)object->route >> 16);
     RoadPointV *points = nt_get_points_stride(nt_points_addr(routes[nat_idx(track, 4)].points), 1024, 8);
     u32 taddr = arr_801108B0[nat_idx(track_index, 6)];
@@ -96,6 +95,12 @@ PPRet pp_thunk_init_camera_on_track(const PPArg *a)
     init_camera_on_track(object, points, 1024, table, ntable);
     free(table);
     free(points);
+}
+
+PPRet pp_thunk_init_camera_on_track(const PPArg *a)
+{
+    PPRet r; memset(&r, 0, sizeof r);
+    init_camera_on_track_for((const CarData *)nat_ptr(a[0].v.i));
     return r;
 }
 const PPPortInfo pp_info_init_camera_on_track = { "init_camera_on_track", 0x800EB690u, "i", 'v', 32, pp_thunk_init_camera_on_track, 'g' };
