@@ -32,6 +32,7 @@
 #include "native/nat_buf.h"
 #include "native/nat_thunk_b6.h"
 #include "native/nat_dispatch.h"
+#include "race/object_hit.h"
 
 void pp_race_car_object_hit_test(s16 player);
 
@@ -120,7 +121,7 @@ static s32 shape_test_obj(s32 shape, Target *obj, s16 player)
 }
 
 /* ObjectModel.callback: the word is the ROM address of one of the nine handlers of the static set (nat_dispatch.h) */
-static void hit_handler(u32 callback, Target *obj)
+void object_hit_handler(u32 callback, Target *obj)
 {
     switch (nat_dispatch_id(hit_handler_roms, NAT_OH_COUNT_, callback)) {
     case NAT_OH_ANIM_OBJECT_START: anim_object_start((AnimObj *)nat_obj_at(NAT_SID_AnimObj, nat_map_n64(obj))); break;
@@ -142,7 +143,7 @@ static void hit_record(Target *obj, const ObjectModel *type, s16 player)
     obj->flags = (u8)(obj->flags | 4);
     obj->slot = (s8)player;
     if (type->callback != 0)
-        hit_handler(type->callback, obj);
+        object_hit_handler(type->callback, obj);
 }
 
 /* race_car_object_hit_test @ 0x800BEAA0 */

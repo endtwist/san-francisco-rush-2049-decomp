@@ -24,8 +24,8 @@
  * same way), the route points route_pts (RoutePtsBlock), the checkpoints checkpoints[] (cp_first_point / cp_second_point name the per-path elements).
  * The frame cells of the original (heading, probe, node and index results, the saved velocity, the offset vector) are locals. The converted callees
  * (syminit, respawn_node_select, car_route_marker_init, matrix_heading, mat3_rot02, mat3_copy, make_quat_from_uvs, vec3_mul_mat3) are called
- * directly. trk_surface_probe, car_orient_on_path, path_nearest_point, path_dist_to_section, path_pos_advance, the ROM sin and cos and
- * race_passed_checkpoint stay registry calls: their natives take gathered views their thunks build, or the state's addresses.
+ * directly, as are trk_surface_probe_at (on local copies of the position and matrix), car_orient_on_path, path_nearest_point, path_dist_to_section,
+ * path_pos_advance, the ROM sin and cos and race_passed_checkpoint; the road and route views they take are gathered at the call.
  * The unsigned-byte -> float conversions of the route speed keep no +2^32 fix (a byte is never negative). The constants are the ROM's rodata floats
  * (unk_80124184 .. unk_8012419C, far_124190, maxspd) under the names of their use, the lui immediates (2.0, 3.0, 10.0, 20.0, 1.5) are literals.
  */
@@ -68,6 +68,7 @@ void car_orient_on_path(s32 mode, s32 idx, s32 path, f32 (*m)[3], const RoadPoin
 s16 path_nearest_point(const RoadPointV *pos, const RoadPointV *points, s32 count);
 s32 path_dist_to_section(const RoadView *road, s32 mode, s32 path, s32 point, s32 sec);
 void path_pos_advance(const RoadView *road, s32 mode, s32 segment, s32 distance, s32 increment, s32 *out_segment, s32 *out_distance);
+s32 trk_surface_probe_at(f32 pos[3], f32 out[3], f32 mat[9]);   /* camera/trk_surface_probe.c */
 float nat_rom_sinf(float x);   /* libultra __sinf, __cosf (native/nat_host.c) */
 float nat_rom_cosf(float x);
 
@@ -308,7 +309,8 @@ void race_respawn_place(Car *car)
         u32 hit;
         s32 blocked;
         f32 s, c;
-        u32 probe_addr;
+        f32 probe_pos[3];
+        f32 probe_mat[9];
 
         car->speed = 0;
         car->raw_660 = car->RWR[0];
@@ -316,9 +318,12 @@ void race_respawn_place(Car *car)
         car->raw_668 = car->RWR[2];
         pp_matrix_heading(&car->reckon_UV_00, &head);
         head = -head;
-        probe_addr = nat_local_addr(probe, sizeof probe);
-        hit = trk_surface_probe(nat_map_n64(&car->raw_660), probe_addr, nat_map_n64(&car->resurrect_uvs_00));
-        nat_local_release(probe);
+        /* the probe moves its position through four tries and writes the road matrix: both go in and come back */
+        memcpy(probe_pos, &car->raw_660, sizeof probe_pos);
+        memcpy(probe_mat, &car->resurrect_uvs_00, sizeof probe_mat);
+        hit = (u32)trk_surface_probe_at(probe_pos, probe, probe_mat);
+        memcpy(&car->raw_660, probe_pos, sizeof probe_pos);
+        memcpy(&car->resurrect_uvs_00, probe_mat, sizeof probe_mat);
         if (hit) {
             if (polygon_flags(hit) & 0x2000) {
                 blocked = 1;
