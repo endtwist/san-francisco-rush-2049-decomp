@@ -23,6 +23,22 @@
 void RemoveBlit(Blit *blit);
 #undef split_views_setup_2p_narrow   /* the converted function, called directly */
 s32 split_views_setup_2p_narrow(s32 players);
+#undef track_data_release
+#undef effect_node_free
+#undef split_views_setup_2p_narrow
+#undef RemoveBlit
+void pp_results_menu_boxes_set(s32 mode);
+void blink_resurrecting_cars(void);
+SndCmdSlot * pp_snd_cmd_alloc(void);
+void track_data_release(s32 arg0);
+void effect_node_free(EffectNode *node, s32 unlink);
+void pp_poly_pool_reset(void);
+s32 split_views_setup_2p_narrow(s32 players);
+void RemoveBlit(Blit *blit);
+void gfx_fill_screen(u16 color);
+void pp_results_menu_close(void);
+void pp_results_menu_input(void);
+void pp_menu_input_sound_play(s32 arg0);
 s32 pp_results_menu_row_enabled(s32 row);
 
 void pp_finish_state_alt(void);
@@ -30,7 +46,7 @@ void pp_finish_state_alt(void);
 void pp_finish_state_alt(void)
 {
     if (results_menu_80114728.shown == 0) {
-        results_menu_boxes_set(1);
+        pp_results_menu_boxes_set(1);
         results_menu.selected = 0;
         if (pp_results_menu_row_enabled(0) == 0) {
             for (;;) {
@@ -53,14 +69,14 @@ void pp_finish_state_alt(void)
         SndCmdSlot *msg;
 
         rom_osRecvMesg(0x80142728u, 0, 1);
-        msg = (SndCmdSlot *)nat_map_host(snd_cmd_alloc());
+        msg = pp_snd_cmd_alloc();
         msg->kind = 1;
         rom_osSendMesg(0x80142728u, 0, 0);
         rom_osSendMesg(0x801427A8u, nat_map_n64(msg), 0);
         track_data_release((s32)track_index);
         while (freelist != NULL)
-            effect_node_free(nat_map_n64(freelist), 1);
-        poly_pool_reset();
+            effect_node_free(freelist, 1);
+        pp_poly_pool_reset();
         nplayers = 1;
         split_views_setup_2p_narrow(1);
         if (players_hud_blit != NULL) {
@@ -69,14 +85,14 @@ void pp_finish_state_alt(void)
         }
         gfx_fill_screen(1);
         gstate_latch = 1;
-        results_menu_close();
+        pp_results_menu_close();
         gstate_next = 4;
     } else if (results_menu.mode == 1) {
-        results_menu_input();
+        pp_results_menu_input();
     } else if (results_menu.mode == 2) {
         if (any_edge & 7) {
-            menu_input_sound_play(4);
-            results_menu_boxes_set(1);
+            pp_menu_input_sound_play(4);
+            pp_results_menu_boxes_set(1);
         }
     }
 }

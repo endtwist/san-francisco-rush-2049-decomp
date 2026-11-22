@@ -30,6 +30,12 @@
 #include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat.h"
+f32 car_mass_scale_calc(const Car *car);
+f32 tire_slip_factor_get(const Car *car);
+f32 antispin_gain_get(const Car *car);
+void tire_desc_copy(const TireDesc *src, Car *m, s32 tire);
+void tire_constants(Car *m, s32 tire, f32 otw);
+void steer_constants(Car *m);
 
 static f32 traction_type_factor_get(const Car *m);
 void carsetup(Car *m);
@@ -70,7 +76,7 @@ void carsetup(Car *m)
     m->params = &car_tunes[NAT_IDX(m->tune_type_B, 3)];
     m->tires = (CarSpec *)car;
     m->unk_5b8 = car_param_vals.v[NAT_IDX(car_param_idx.v[NAT_IDX(mode * 13 + type, 68)], 3)];
-    m->mass_scale = car_mass_scale_calc(nat_map_n64(m));
+    m->mass_scale = car_mass_scale_calc(m);
     mass_delta = mass_part_value[NAT_IDX(m->mass_type, 6)].value - k_car_mass.part_reference_spring;
     type = m->car_type;
     m->spring = car_type_spring_base[NAT_IDX(type, 14)].rate + mass_delta * 1.0e3f;
@@ -79,8 +85,8 @@ void carsetup(Car *m)
     m->magicdif = (u8)(car_type_drive_flags[NAT_IDX(type, 124)].flags & 1);
     m->nothrusttorque = (u8)(car_type_drive_flags[type].flags & 2);
     m->torquecurve = &torque_curve;
-    m->torque_scale = tire_slip_factor_get(nat_map_n64(m));
-    resistance = antispin_gain_get(nat_map_n64(m));
+    m->torque_scale = tire_slip_factor_get(m);
+    resistance = antispin_gain_get(m);
     m->drag = resistance;
     m->rolling_resistance = traction_type_factor_get(m);
     m->wheelbase_5C8 = car->tire_positions[0] - car->tire_positions[2];
@@ -96,11 +102,11 @@ void carsetup(Car *m)
     for (i = 0; i < 4; i++) {
         const TireDesc *desc = i == 0 ? car->tire_info_0 : i == 1 ? car->tire_info_1 : i == 2 ? car->tire_info_2 : car->tire_info_3;
 
-        tire_desc_copy(nat_map_n64(desc), nat_map_n64(tire[i].tradius));
+        tire_desc_copy(desc, m, i);
         if (i < 2)
-            tire_constants(nat_map_n64(m), nat_map_n64(tire[i].tradius), -car->tire_positions[i + 2]);
+            tire_constants(m, i, -car->tire_positions[i + 2]);
         else
-            tire_constants(nat_map_n64(m), nat_map_n64(tire[i].tradius), car->tire_positions[i - 2]);
+            tire_constants(m, i, car->tire_positions[i - 2]);
         *tire[i].angvel = m->V_z_48 / *tire[i].tradius;
         *compression[i] = 0.0f;
         *tire_velocity[i][0] = 0.0f;
@@ -110,7 +116,7 @@ void carsetup(Car *m)
     for (i = 0; i < 4; i++)
         *brake_gain[i] = (m->mass * *tire[i].cfmax) * car_type_brake_gain_scale[NAT_IDX(m->car_type, 13)].scale;
     m->dwinvmi = *tire[2].invmi / (f32)2;
-    steer_constants(nat_map_n64(m));
+    steer_constants(m);
     m->GRW_z = 0.0f;
     m->GRW_x = 0.0f;
     m->GRW_y = -m->mass;

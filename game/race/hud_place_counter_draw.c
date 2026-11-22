@@ -25,6 +25,12 @@
 #include "native/nat_stage.h"
 #include "native/types.h"
 #include "native/nat.h"
+s32 pp_text_font_set(s32 selection);
+void pp_text_depth_set(f32 value);
+s32 pp_font_char_width(u16 id);
+s32 race_car_tracked(s32 slot);
+void pp_text_color_set(s32 mode);
+void pp_set_text_rgba(u8 a, u8 b, u8 c, u8 d);
 
 s32 hud_place_counter_draw(void);
 void pp_text_draw(s16 x, s16 y, const u8 *object);
@@ -32,7 +38,7 @@ void pp_text_draw(s16 x, s16 y, const u8 *object);
 static void font(s32 n)
 {
     rom_osRecvMesg(0x801461D0u, 0, 1);
-    text_font_set(n);
+    pp_text_font_set(n);
     rom_osSendMesg(0x801461D0u, 0, 0);
 }
 
@@ -50,18 +56,18 @@ s32 hud_place_counter_draw(void)
 
     if ((gstate & 8) || track_801527A4.nslots < 2 || game_mode == 1 || hud_options.show_lap_place_counters == 0)
         return 1;
-    text_depth_set(0.0f);
+    pp_text_depth_set(0.0f);
     justify_v = 3;
     justify = 1;
     font(nplayers == 1 ? 8 : 5);
-    step = font_char_width(56);
+    step = pp_font_char_width(56);
     text[1] = 47;
     text[2] = (u8)(track_801527A4.nslots + 48);
     for (p = 0; p < nplayers; p++) {
         const CarData *car = &game_car[NAT_IDX(p, 6)];
         s32 col = NAT_IDX(p, 7);
 
-        if (rom_race_car_tracked((s16)p) == 0)
+        if (race_car_tracked((s16)p) == 0)
             continue;
         if (car->place_locked_EF == 1)
             continue;
@@ -77,19 +83,19 @@ s32 hud_place_counter_draw(void)
                 font(nplayers == 1 ? 8 : 5);
             else
                 font(nplayers == 1 ? 5 : 6);
-            text_color_set(0);
+            pp_text_color_set(0);
             pp_text_draw((s16)(s6 + 1), (s16)y1, ch);
             if (c == 0)
-                set_text_rgba(arr_80116168[col].unk_0, arr_80116168[col].unk_1, arr_80116168[col].unk_2, 255);
+                pp_set_text_rgba(arr_80116168[col].unk_0, arr_80116168[col].unk_1, arr_80116168[col].unk_2, 255);
             else
-                text_color_set(1);
+                pp_text_color_set(1);
             pp_text_draw((s16)s6, (s16)y0, ch);
             s6 = s6 + step;
         }
     }
     justify_v = 3;
     justify = 0;
-    text_depth_set(-1.0f);
+    pp_text_depth_set(-1.0f);
     return 1;
 }
 

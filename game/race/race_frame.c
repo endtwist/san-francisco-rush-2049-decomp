@@ -24,6 +24,7 @@
 #include "native/nat_bounds.h"
 #include "native/nat_ghost.h"
 #include "rom_calls.h"
+void race_stunt_frame(void);
 #undef race_frame_players
 #undef race_frame_update
 #undef car_sounds_stop
@@ -32,6 +33,10 @@
 #undef view_vec_clear
 #undef car_effects_update
 #undef tex_anim_update
+#undef stunt_abort
+#undef car_effects_update
+#undef race_car_object_hit_test
+#undef race_hud_and_hint_update
 #undef scene_node_pose_set
 
 void race_frame_players(void);
@@ -85,7 +90,7 @@ void race_frame_update(void)
     race_frame_players();
     mode = game_mode;
     if (mode == 4) {
-        rom_race_stunt_frame();
+        race_stunt_frame();
     } else if (mode == 6) {
         pp_call_v(0x8038FCE0u, "", "battle_8038FCE0", 0);
         pp_call_v(0x80390F60u, "", "battle_80390F60", 0);

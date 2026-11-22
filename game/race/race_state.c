@@ -30,15 +30,18 @@
 #undef pak_note_scan
 #undef camera_race_setup
 #undef tex_anim_update
+#undef race_car_object_hit_test
 #undef race_clock_preset
 #undef race_car_tracked
 #undef snd_listeners_free
 #undef players_frame_update
 #undef car_effects_update
 #undef snd_master_volume_queue
-#undef view_fog_update
 #undef controller_and_player_input_clear
 #undef race_slot_configs_assign
+#undef race_prepare_step
+#undef finish_state_alt
+#undef results_screen_step
 #undef race_frame_players
 
 void race_state_update(void);

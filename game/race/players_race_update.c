@@ -13,6 +13,7 @@
 #undef car_reckon_snapshot   /* the converted function, called directly */
 void car_reckon_snapshot(Car *object);
 #include "race/native_bound.h"
+void car_reckon_snapshot(Car *object);
 
 void pp_players_race_update(void);
 

@@ -19,6 +19,7 @@
 #include "native/nat_bounds.h"
 #include "native/nat_profile_blk.h"
 #include "rom_calls.h"
+void pp_profile_stats_commit(ProfileRef *handle, u8 mode);
 
 void pp_race_stats_commit(void);
 
@@ -166,7 +167,7 @@ void pp_race_stats_commit(void)
         stat_add(&stats, 0, course, player, record);
         stat_store(&stats, bytes);
         stat_add(&NAT_AT(rank_weights, course), 1, course, player, record);
-        profile_stats_commit(nat_map_n64(record->handle_48), (u8)resource_course);
+        pp_profile_stats_commit(record->handle_48, (u8)resource_course);
     }
 }
 

@@ -26,6 +26,16 @@
 void wheel_surface_flags_update(s16 index);
 #undef game_reckon_all   /* the converted function, called directly */
 void game_reckon_all(f32 time);
+#undef mat3_copy
+#undef mat3_rotate_x
+#undef mat3_rotate_z
+#undef vec3_mul_mat3
+void game_reckon_all(f32 time);
+void mat3_copy(const f32 *src, f32 *dst);
+void mat3_rotate_x(f32 angle, f32 (*uv)[3]);
+void mat3_rotate_z(f32 angle, f32 (*uv)[3]);
+void vec3_mul_mat3(const f32 *vec, f32 *out, const f32 *mat);
+void wheel_surface_flags_update(s16 index);
 
 
 void update_game_data(void);
@@ -64,8 +74,8 @@ void update_game_data(void)
         m->euler_sum[0] = (f32)0;
         m->euler_sum[1] = (f32)0;
         m->euler_sum[2] = (f32)0;
-        mat3_copy(nat_map_n64(&m->reckon_UV_00), nat_map_n64(gc->matrix));
-        mat3_copy(nat_map_n64(&m->reckon_UV_00), nat_map_n64(&gc->dr_uvs_tilt_00));
+        mat3_copy(&m->reckon_UV_00, gc->matrix);
+        mat3_copy(&m->reckon_UV_00, &gc->dr_uvs_tilt_00);
         force = &m->TIREFORCE_0_x;                  /* the four tire force vectors: twelve consecutive floats */
         sum[0] = force[0] + force[3];
         sum[1] = force[1] + force[4];
@@ -96,7 +106,7 @@ void update_game_data(void)
         }
         gc->roll_E0_ = gc->roll_E0_ * 0.6f + 0.4f * value;
         tilt = &gc->dr_uvs_tilt_00;
-        mat3_rotate_x(gc->roll_E0_, nat_map_n64(tilt));
+        mat3_rotate_x(gc->roll_E0_, (f32 (*)[3])tilt);
         bound = curve->v[6];
         value = sum[0] - bound;
         if (value > 0.0f) {
@@ -116,7 +126,7 @@ void update_game_data(void)
             }
         }
         gc->pitch_E4_ = gc->pitch_E4_ * 0.7f + 0.3f * value;
-        mat3_rotate_z(gc->pitch_E4_, nat_map_n64(tilt));
+        mat3_rotate_z(gc->pitch_E4_, (f32 (*)[3])tilt);
         for (j = 0; j < 4; j++) {
             const CarSpec *spec = m->tires;
             f32 *tp[3];
@@ -131,10 +141,17 @@ void update_game_data(void)
             *dst[j][1] = spec->tire_pos_y[j];
             *dst[j][2] = spec->tire_positions[j];
             car_tirepos(gc, j, tp);
-            vec3_mul_mat3(nat_map_n64(&spec->tire_pos_x[j]), nat_map_n64(tp[0]), nat_map_n64(gc->matrix));
-            *tp[0] = *tp[0] + gc->pos[0];
-            *tp[1] = *tp[1] + gc->pos[1];
-            *tp[2] = *tp[2] + gc->pos[2];
+            {
+                f32 tire_pos[3], world[3];     /* the tire's position in the car (a vector in the car spec: three members) and in the world */
+
+                tire_pos[0] = spec->tire_pos_x[j];
+                tire_pos[1] = spec->tire_pos_y[j];
+                tire_pos[2] = spec->tire_positions[j];
+                vec3_mul_mat3(tire_pos, world, gc->matrix);
+                *tp[0] = world[0] + gc->pos[0];
+                *tp[1] = world[1] + gc->pos[1];
+                *tp[2] = world[2] + gc->pos[2];
+            }
         }
         gc->dir_14[0] = m->reckon_RWA_x;
         gc->dir_14[1] = m->reckon_RWA_y;
