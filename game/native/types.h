@@ -10841,9 +10841,8 @@ struct fe_ovl_803B4638_t {
     f32 mode_select_z;  /* N64 +0x14 */
 };
 
-/* fe_ovl_t: 120 bytes native, 9796 bytes N64 */
+/* fe_ovl_t: 84 bytes native, 9796 bytes N64 */
 struct fe_ovl_t {
-    u32 main_menu_blits[9];  /* N64 +0x8A8 */
     u32 main_menu_snap;  /* N64 +0xD3C */
     f32 main_menu_scale;  /* N64 +0xD40 */
     f32 main_menu_spacing;  /* N64 +0xD44 */
@@ -222387,7 +222386,7 @@ extern CheatCode cheat_codes[22];
 extern CheatCode *cheat_seq;
 extern f32 code_deadline;
 extern u32 cheat_step;
-extern u32 startup_blits[18];
+extern BlitDescriptor startup_blits[2];
 extern u32 startup_jingle;
 extern u8 startup_jingle_started;
 extern unk_803B42D1_t unk_803B42D1;
@@ -222397,7 +222396,7 @@ extern s32 unk_803B4330[13];
 extern u32 mode_active;
 extern fe_ovl_803B4638_t fe_ovl_803B4638;
 extern f32 mode_select_depth;
-extern u32 mode_select_blits[9];
+extern BlitDescriptor mode_select_blit;
 extern u8 mode_setup;
 extern s8 mode_rows[1];
 extern unk_803B467A_t unk_803B467A;
@@ -222443,6 +222442,7 @@ extern u32 records_node_colour;
 extern u32 records_rows_colour;
 extern u32 totals_rows_colour;
 extern u32 car_part_colour;
+extern BlitDescriptor main_menu_blit;
 extern u8 menu_ready;
 extern u32 menu_obj;
 extern s8 menu_row_enabled[10];
@@ -222451,7 +222451,7 @@ extern MenuRow menu_rows[18];
 extern u32 menu_rec_end;
 extern u32 menu_sel;
 extern u32 menu_action;
-extern u32 after_title_blits[27];
+extern BlitDescriptor after_title_blits[3];
 extern u32 after_title_started;
 extern u32 after_title_music;
 extern s32 after_title_flag;
@@ -222491,7 +222491,7 @@ extern u32 track_text_color;
 extern s8 title_choice;
 extern unk_803B839D_t unk_803B839D;
 extern u8 title_pak_count;
-extern u32 title_blits[9];
+extern BlitDescriptor title_blit;
 extern u32 title_music;
 extern u8 car_select_text[645];
 extern u8 cir_text[407];

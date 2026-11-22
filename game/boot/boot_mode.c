@@ -195,7 +195,7 @@ void fe_mode_setup(void)
     mode_active = 1;
     fe_ovl_803B4638.mode_select_snap = 1;
     pp_view_records_reset_all();
-    mode_screenobj = NewMultiBlit(0, 0, nat_map_n64(mode_select_blits), 1);
+    mode_screenobj = NewMultiBlit(0, 0, nat_map_n64(&mode_select_blit), 1);
     mode_confirm = 0;
     controller_and_player_input_clear();
     v = pp_profile_mode_get((ProfileRef *)(void *)players[0].handle_48);

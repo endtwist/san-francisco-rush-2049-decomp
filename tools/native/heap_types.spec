@@ -2774,7 +2774,6 @@ root menu_rows 0x803B6610 MenuRow 18 fixed
 #   (0x803B6A54, 0x803B6A5C, 0x803B6A64: f32, next to main_menu_scale / x0 / z), the text style word the row objects take (0x803B6A74), and the
 #   blit descriptor table of the menu music (0x803B65B8: one 36-byte descriptor NewMultiBlit reads)
 extend fe_ovl
-  main_menu_blits   2216 u32[9]
   main_menu_spacing 3396 f32
   main_menu_y0      3404 f32
   main_menu_depth   3412 f32
@@ -2842,7 +2841,7 @@ extend fe_ovl_803B4638
 global mode_select_depth 0x803B4650 f32
 global mode_select_style 0x803B46A4 u32
 #   the blit descriptor of the screen's sound (0x803B4654: one 36-byte descriptor NewMultiBlit reads)
-array mode_select_blits 0x803B4654 u32 9 fixed
+global mode_select_blit 0x803B4654 BlitDescriptor
 #   the constants of the screen's layout (frontend overlay rodata from 0x803B951C: f32)
 struct ModeConsts 44
   angle_offset 0  f32
@@ -2868,14 +2867,14 @@ struct ModeNames 56
 root mode_names_text 0x803B8864 ModeNames 1 fixed
 #   the front-end overlay's start-up, title and after-title screens (boot/boot_frontend.c): flags, handles, blit descriptors (36-byte records NewMultiBlit
 #   reads: two for the start-up jingle screen, one for the title, three for the after-title screen) and texts (ROM data read as strings)
-array startup_blits 0x803B4284 u32 18 fixed
+global startup_blits 0x803B4284 BlitDescriptor 2
 global startup_jingle 0x803B42CC u32
 global startup_jingle_started 0x803B42D0 u8
 global title_choice 0x803B839C s8
 global title_pak_count 0x803B83A0 u8
-array title_blits 0x803B83A4 u32 9 fixed
+global title_blit 0x803B83A4 BlitDescriptor
 global title_music 0x803B83C8 u32
-array after_title_blits 0x803B6A78 u32 27 fixed
+global after_title_blits 0x803B6A78 BlitDescriptor 3
 global after_title_started 0x803B6AE4 u32
 global after_title_music 0x803B6AE8 u32
 global after_title_flag 0x803B6AEC s32
@@ -3927,3 +3926,4 @@ struct VoiceReqFreeList 16
   head     8 u32
   tail     12 u32
 root voice_req_free_list 0x80146138 VoiceReqFreeList 1
+global main_menu_blit 0x803B65B8 BlitDescriptor

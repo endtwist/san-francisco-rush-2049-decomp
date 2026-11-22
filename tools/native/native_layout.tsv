@@ -9153,7 +9153,7 @@ root	cheat_codes		0x803B3460	0	164	22	164	be	struct	CheatCode
 root	cheat_seq		0x803B4278	0	4	1	4	be	ptr				1000000
 root	code_deadline		0x803B427C	0	4	1	4	be	f32				11
 root	cheat_step		0x803B4280	0	4	1	4	be	u32				18
-root	startup_blits		0x803B4284	0	4	18	4	be	u32				1000000
+root	startup_blits		0x803B4284	0	36	2	36	be	struct	BlitDescriptor			
 root	startup_jingle		0x803B42CC	0	4	1	4	be	u32				1000000
 root	startup_jingle_started		0x803B42D0	0	1	1	1	be	u8				1000000
 root	unk_803B42D1		0x803B42D1	0	3	1	3	be	struct	unk_803B42D1_t			
@@ -9163,7 +9163,7 @@ root	unk_803B4330		0x803B4330	0	4	13	64	be	s32				325
 root	mode_active		0x803B4634	0	4	1	4	be	u32				5
 root	fe_ovl_803B4638		0x803B4638	0	24	1	24	be	struct	fe_ovl_803B4638_t			
 root	mode_select_depth		0x803B4650	0	4	1	4	be	f32				1000000
-root	mode_select_blits		0x803B4654	0	4	9	4	be	u32				1000000
+root	mode_select_blit		0x803B4654	0	36	1	36	be	struct	BlitDescriptor			
 root	mode_setup		0x803B4678	0	1	1	1	be	u8				3
 root	mode_rows		0x803B4679	0	1	1	7	be	s8				1
 root	unk_803B467A		0x803B467A	0	58	1	58	be	struct	unk_803B467A_t			
@@ -9209,6 +9209,7 @@ root	records_node_colour		0x803B65A8	0	4	1	4	be	u32				1000000
 root	records_rows_colour		0x803B65AC	0	4	1	4	be	u32				1000000
 root	totals_rows_colour		0x803B65B0	0	4	1	4	be	u32				1000000
 root	car_part_colour		0x803B65B4	0	4	1	4	be	u32				1000000
+root	main_menu_blit		0x803B65B8	0	36	1	36	be	struct	BlitDescriptor			
 root	menu_ready		0x803B65DC	0	1	1	1	be	u8				8
 root	menu_obj		0x803B65E0	0	4	1	4	be	u32				6
 root	menu_row_enabled		0x803B65E4	0	1	10	1	be	s8				1000000
@@ -9217,7 +9218,7 @@ root	menu_rows		0x803B6610	0	60	18	60	be	struct	MenuRow
 root	menu_rec_end		0x803B6A48	0	4	1	4	be	u32				5
 root	menu_sel		0x803B6A68	0	4	1	4	be	u32				27
 root	menu_action		0x803B6A70	0	4	1	4	be	u32				13
-root	after_title_blits		0x803B6A78	0	4	27	4	be	u32				1000000
+root	after_title_blits		0x803B6A78	0	36	3	36	be	struct	BlitDescriptor			
 root	after_title_started		0x803B6AE4	0	4	1	4	be	u32				1000000
 root	after_title_music		0x803B6AE8	0	4	1	4	be	u32				1000000
 root	after_title_flag		0x803B6AEC	0	4	1	4	be	s32				1000000
@@ -9257,7 +9258,7 @@ root	track_text_color		0x803B8398	0	4	1	4	be	u32				1000000
 root	title_choice		0x803B839C	0	1	1	1	be	s8				1000000
 root	unk_803B839D		0x803B839D	0	7	1	7	be	struct	unk_803B839D_t			
 root	title_pak_count		0x803B83A0	0	1	1	1	be	u8				1000000
-root	title_blits		0x803B83A4	0	4	9	4	be	u32				1000000
+root	title_blit		0x803B83A4	0	36	1	36	be	struct	BlitDescriptor			
 root	title_music		0x803B83C8	0	4	1	4	be	u32				1000000
 root	car_select_text		0x803B83CC	0	1	645	1	be	u8				1000000
 root	cir_text		0x803B8651	0	1	407	1	be	u8				1000000
@@ -15411,28 +15412,27 @@ member	fe_ovl_803B4638_t	mode_select_spacing	0x8	8	4	1	4	be	f32			heap_types.spe
 member	fe_ovl_803B4638_t	mode_select_x0	0xC	12	4	1	4	be	f32			N3a.tsv	2
 member	fe_ovl_803B4638_t	mode_select_y0	0x10	16	4	1	4	be	f32			heap_types.spec	20
 member	fe_ovl_803B4638_t	mode_select_z	0x14	20	4	1	4	be	f32			N3a.tsv	2
-member	fe_ovl_t	main_menu_blits	0x8A8	0	4	9	4	be	u32			heap_types.spec	20
-member	fe_ovl_t	main_menu_snap	0xD3C	36	4	1	4	be	u32			N3a.tsv	6
-member	fe_ovl_t	main_menu_scale	0xD40	40	4	1	4	be	f32			N3a.tsv	6
-member	fe_ovl_t	main_menu_spacing	0xD44	44	4	1	4	be	f32			heap_types.spec	20
-member	fe_ovl_t	main_menu_x0	0xD48	48	4	1	4	be	f32			N3a.tsv	3
-member	fe_ovl_t	main_menu_y0	0xD4C	52	4	1	4	be	f32			heap_types.spec	20
-member	fe_ovl_t	main_menu_z	0xD50	56	4	1	4	be	f32			N3a.tsv	3
-member	fe_ovl_t	main_menu_depth	0xD54	60	4	1	4	be	f32			heap_types.spec	20
-member	fe_ovl_t	main_menu_max_players	0xD5C	64	4	1	4	be	u32			N3a.tsv	14
-member	fe_ovl_t	main_menu_style	0xD64	68	4	1	4	be	u32			heap_types.spec	20
-member	fe_ovl_t	track_select_snap_rows	0x1A08	72	4	1	4	be	u32			N3a.tsv	7
-member	fe_ovl_t	track_select_row_scale	0x1A0C	76	4	1	4	be	f32			N3a.tsv	9
-member	fe_ovl_t	track_select_row_pitch	0x1A10	80	4	1	4	be	f32			N3a.tsv	5
-member	fe_ovl_t	track_select_blit	0x1FC0	84	4	1	4	be	u32			N3a.tsv	4
-member	fe_ovl_t	track_select_set_up	0x1FC4	88	1	1	1	be	u8			N3a.tsv	3
-member	fe_ovl_t	track_select_vertex_rows	0x1FC8	92	4	1	4	be	s32			N3a.tsv	14
-member	fe_ovl_t	track_select_phase	0x1FD0	96	4	1	4	be	f32			N3a.tsv	9
-member	fe_ovl_t	track_select_name_object	0x2574	100	4	1	4	be	s32			N3a.tsv	8
-member	fe_ovl_t	track_select_venue_sound	0x2578	104	4	1	4	be	u32			N3a.tsv	6
-member	fe_ovl_t	track_select_venue_sound_2	0x257C	108	4	1	4	be	u32			N3a.tsv	9
-member	fe_ovl_t	track_select_sky_angle	0x2580	112	4	1	4	be	f32			N3a.tsv	7
-member	fe_ovl_t	track_select_spin	0x2640	116	4	1	4	be	f32			N3a.tsv	5
+member	fe_ovl_t	main_menu_snap	0xD3C	0	4	1	4	be	u32			N3a.tsv	6
+member	fe_ovl_t	main_menu_scale	0xD40	4	4	1	4	be	f32			N3a.tsv	6
+member	fe_ovl_t	main_menu_spacing	0xD44	8	4	1	4	be	f32			heap_types.spec	20
+member	fe_ovl_t	main_menu_x0	0xD48	12	4	1	4	be	f32			N3a.tsv	3
+member	fe_ovl_t	main_menu_y0	0xD4C	16	4	1	4	be	f32			heap_types.spec	20
+member	fe_ovl_t	main_menu_z	0xD50	20	4	1	4	be	f32			N3a.tsv	3
+member	fe_ovl_t	main_menu_depth	0xD54	24	4	1	4	be	f32			heap_types.spec	20
+member	fe_ovl_t	main_menu_max_players	0xD5C	28	4	1	4	be	u32			N3a.tsv	14
+member	fe_ovl_t	main_menu_style	0xD64	32	4	1	4	be	u32			heap_types.spec	20
+member	fe_ovl_t	track_select_snap_rows	0x1A08	36	4	1	4	be	u32			N3a.tsv	7
+member	fe_ovl_t	track_select_row_scale	0x1A0C	40	4	1	4	be	f32			N3a.tsv	9
+member	fe_ovl_t	track_select_row_pitch	0x1A10	44	4	1	4	be	f32			N3a.tsv	5
+member	fe_ovl_t	track_select_blit	0x1FC0	48	4	1	4	be	u32			N3a.tsv	4
+member	fe_ovl_t	track_select_set_up	0x1FC4	52	1	1	1	be	u8			N3a.tsv	3
+member	fe_ovl_t	track_select_vertex_rows	0x1FC8	56	4	1	4	be	s32			N3a.tsv	14
+member	fe_ovl_t	track_select_phase	0x1FD0	60	4	1	4	be	f32			N3a.tsv	9
+member	fe_ovl_t	track_select_name_object	0x2574	64	4	1	4	be	s32			N3a.tsv	8
+member	fe_ovl_t	track_select_venue_sound	0x2578	68	4	1	4	be	u32			N3a.tsv	6
+member	fe_ovl_t	track_select_venue_sound_2	0x257C	72	4	1	4	be	u32			N3a.tsv	9
+member	fe_ovl_t	track_select_sky_angle	0x2580	76	4	1	4	be	f32			N3a.tsv	7
+member	fe_ovl_t	track_select_spin	0x2640	80	4	1	4	be	f32			N3a.tsv	5
 member	fe_ovl_803B9A84_t	track_select_list_speed	0xDD8	0	4	1	4	be	f32			N3a.tsv	4
 member	fe_ovl_803B9A84_t	track_select_row_speed	0xDF8	4	4	1	4	be	f32			N3a.tsv	5
 member	fe_ovl_803B9A84_t	mode_select_marker_speed	0x1194	8	4	1	4	be	f32			N3a.tsv	10

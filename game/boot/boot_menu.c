@@ -213,7 +213,7 @@ void fe_menu_enter(void)
     menu_rec_end = 1;
     fe_ovl.main_menu_snap = 1;
     pp_view_records_reset_all();
-    menu_obj = NewMultiBlit(0, 0, nat_map_n64(fe_ovl.main_menu_blits), 1);
+    menu_obj = NewMultiBlit(0, 0, nat_map_n64(&main_menu_blit), 1);
     menu_action = 0;
     controller_and_player_input_clear();
     if (cheat_menu_on == 0) {

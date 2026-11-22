@@ -251,7 +251,7 @@ void fe_pak_check_screen(void)
         return;
     }
     if (title_music == 0) {
-        title_music = NewMultiBlit(0, 0, nat_map_n64(title_blits), 1);
+        title_music = NewMultiBlit(0, 0, nat_map_n64(&title_blit), 1);
         pp_player_state_set(-1, 1);
         pp_player_mode_set(-1, 1);
         cnt = title_pak_count;
