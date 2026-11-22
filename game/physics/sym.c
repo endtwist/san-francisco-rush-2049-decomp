@@ -8,6 +8,8 @@
  * lastforce and clears it.
  *
  * ROM: 0x800E3724 (600 bytes)
+ *
+ * dc-direct: 
  */
 #include "pp_rt.h"
 #include "native/types.h"

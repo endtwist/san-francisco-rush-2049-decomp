@@ -17,6 +17,8 @@
  * view_vec_clear, car_effects_update, race_car_object_hit_test, car_effect_entities_update, tex_anim_update and race_hud_and_hint_update are
  * called directly. The battle overlay's frame and the callees that are not native yet (race_stunt_frame, race_route_progress,
  * race_check_checkpoints, race_frame_human_visibility, race_car_reset_check) stay registry calls.
+ *
+ * dc-direct: 0x8038FCE0=battle/battle_adapters.c, 0x80390F60=battle/battle_adapters.c, 0x800D169C=race/race_modes.c, 0x800F8EC8=race/race.c, 0x800AEB54=race/load_frame.c, 0x800CF69C=race/race_car_reset_check.c
  */
 #include "pp_rt.h"
 #include "native/types.h"

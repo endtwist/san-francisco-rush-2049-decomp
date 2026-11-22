@@ -11,6 +11,8 @@
  * native functions.
  *
  * ROM: 0x800B338C (180 bytes)
+ *
+ * dc-direct: 0x80092E2C=game/frontend/res_record_find_by_name.c, 0x800B2DF8=game/audio/venue_placements_spawn.c
  */
 #include "pp_rt.h"
 #include "native/nat_idx.h"

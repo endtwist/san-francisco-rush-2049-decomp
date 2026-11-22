@@ -24,6 +24,8 @@
  * finds no free slot among the 16 takes the record after the last, as the original does.
  *
  * dc-const: 80118DFC=0,80118E00=0,80118E04=0   (the body's velocity, three ROM zeros at 0x80118DFC)
+ *
+ * dc-direct: 0x800C1604=game/camera/anim_object_start.c, 0x8010DF90=game/objects/target_pickup_collect.c, 0x8010E72C=game/objects/target_visual_start.c, 0x8010D9CC=game/objects/target_knockdown_start.c, 0x8010DCFC=frontend/fe10_ptpak.c, 0x8010DAF8=game/objects/target_hit_stationary_start.c, 0x8010DBB8=game/objects/target_hit_turn_start.c, 0x8010D3C0=battle/battle_adapters.c, 0x8010C7F4=battle/battle_adapters.c
  */
 #include "pp_rt.h"
 #include "rom_calls.h"

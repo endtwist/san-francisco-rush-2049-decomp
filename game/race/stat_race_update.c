@@ -7,6 +7,8 @@
  * looks the texture up again) and ignored if it still has none.
  *
  * ROM: 0x800FE5B0 (396 bytes)
+ *
+ * dc-direct: 0x800EF5B0=game/hud/RenameBlit.c
  */
 #include "pp_rt.h"
 #include "native/types.h"

@@ -17,6 +17,8 @@
  * the kill limit), the team tables team_table / team_kills, the replay test the ghost chain of ghost_binds[]. The converted callees are called
  * directly, including ghost_race_setup_port, race_countdown, race_go_reset, race_time_limit, bv_deadline_set (the frame deadline) and
  * init_state_begin (through the profile owner view).
+ *
+ * dc-direct: 0x800014F0=boot/boot_vi.c, 0x800015BC=runtime/shims/gen/viDeadlinePassed.c, 0x800D510C=frontend/fe10_ptpak.c, 0x800C9BE0=game/modes/init_state_begin.c, 0x800FBF2C=race/race_countdown.c, 0x800FBED8=race/race_countdown.c, 0x800FBE60=race/race_countdown.c
  */
 #include "pp_rt.h"
 #include "native/types.h"

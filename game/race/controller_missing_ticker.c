@@ -17,6 +17,8 @@
  * position is controller_missing_x and the first pad without a controller unk_801613B0. The two buffers the original kept in its 264-byte frame (the number at
  * +0, 8 bytes; the line at +8, 256 bytes) are local arrays; the two format strings ("%d" and "%s%s%s%s%s%d%s") are string literals; the text functions are the
  * typed pp_text_* ones. The font lock is NAT_LOCK_FONT (platform state).
+ *
+ * dc-direct: 0x800B4360=render/rdl_text_sprintf.c, 0x800A4770=game/libc/strcat.c, 0x800B71D4=game/frontend/text_draw.c, 0x800B3FA4=game/frontend/text_width.c
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -27,7 +29,7 @@
 #include "native/nat_lock_ids.h"
 #include "frontend/fe10_pt_text.h"
 
-u8 *pp_text_strcat(u8 *destination, const u8 *source);
+u8 *pp_strcat(u8 *dest, const u8 *src);   /* libc/strcat.c */
 
 void pp_controller_missing_ticker(void);
 
@@ -62,7 +64,7 @@ void pp_controller_missing_ticker(void)
         pp_text_sprintf(number, (const u8 *)"%d", number_args);
         pp_text_sprintf(line, (const u8 *)"%s%s%s%s%s%d%s", line_args);
     }
-    pp_text_strcat(line, nat_str_entry(lang_text.strs, 512));
+    pp_strcat(line, nat_str_entry(lang_text.strs, 512));
     nat_lock_take(NAT_LOCK_FONT);
     pp_text_font_set(11);
     nat_lock_give(NAT_LOCK_FONT);

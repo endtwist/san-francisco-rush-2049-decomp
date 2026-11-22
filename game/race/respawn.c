@@ -28,6 +28,8 @@
  * path_pos_advance, the ROM sin and cos and race_passed_checkpoint; the road and route views they take are gathered at the call.
  * The unsigned-byte -> float conversions of the route speed keep no +2^32 fix (a byte is never negative). The constants are the ROM's rodata floats
  * (unk_80124184 .. unk_8012419C, far_124190, maxspd) under the names of their use, the lui immediates (2.0, 3.0, 10.0, 20.0, 1.5) are literals.
+ *
+ * dc-direct: 0x800C4200=game/camera/trk_surface_probe.c
  */
 #include <math.h>
 #include <stdlib.h>

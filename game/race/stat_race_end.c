@@ -12,6 +12,8 @@
  * not cleared (the ROM did not clear it either: it only passes the address on).
  *
  * ROM: 0x800FE4AC (116 bytes)
+ *
+ * dc-direct: 0x80095EC0=game/memory/heap_poison.c
  */
 #include "pp_rt.h"
 #include "native/nat_idx.h"

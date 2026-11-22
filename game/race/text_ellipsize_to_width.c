@@ -12,6 +12,8 @@
  * Native: dst and src are `u8 *` (the thunk maps them from their N64 addresses, native/nat_buf.h); the 24-byte frame buffer is a
  * local array. The text functions are the typed pp_text_* ones. The ellipsis is the string in arr_80121DDC (a model
  * member typed f32; its bytes are the string).
+ *
+ * dc-direct: 0x800B3FA4=game/frontend/text_width.c, 0x800BE6A4=game/frontend/text_strcpy.c, 0x800BE4F0=game/frontend/text_strcat.c, 0x800BE744=game/frontend/text_char_count.c
  */
 #include "pp_rt.h"
 #include "native/types.h"

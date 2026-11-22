@@ -13,6 +13,8 @@
  * ROM: 0x800FBF2C (92 bytes)  race_countdown
  * ROM: 0x800FBE60 (120 bytes)  race_go_reset
  * ROM: 0x800FBED8 (84 bytes)  race_time_limit
+ *
+ * dc-direct: 0x80001578=runtime/shims/shims.c
  */
 #include "pp_rt.h"
 #include "native/types.h"

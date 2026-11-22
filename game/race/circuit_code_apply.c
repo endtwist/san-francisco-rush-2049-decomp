@@ -22,6 +22,8 @@
  * dc-const: 80111770=0000001E,80111774=00000014,80111778=0000000F,8011177C=0000000A,80111780=00000005   (weights 1..5: a code the bound check rejects never reads them, and without them the replay's sum check would reject the code a mutant let through)
  *
  * ROM: 0x800FE080 (1068 bytes)
+ *
+ * dc-direct: 0x800DC628=game/save/code_bits_begin.c, 0x800DC57C=game/save/code_bits_read.c, 0x800FDF88=game/race/race_record_begin.c, 0x800F34D8=game/modes/circuit_session_rebuild.c
  */
 #include "pp_rt.h"
 #include "native/types.h"

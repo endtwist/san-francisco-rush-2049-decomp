@@ -12,6 +12,8 @@
  * ROM: 0x800AEB54 (452 bytes)  race_frame_human_visibility
  * Native: the matrix is los[4 * row + column], the positions game_car[i].pos, the eye points, the ray's end point and the scratch matrix locals. world_raycast_at
  * gathers the road's collision tables and takes the locals.
+ *
+ * dc-direct: 0x800ADD58=game/track/world_raycast.c
  */
 #include "runtime/pp_rt.h"
 #include "native/types.h"

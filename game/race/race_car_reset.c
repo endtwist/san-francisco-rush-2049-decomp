@@ -12,6 +12,8 @@
  * cleared. Last, the running word is set to 1. The action and the index are s16.
  *
  * ROM: 0x800E543C (700 bytes)
+ *
+ * dc-direct: 0x800D1CE0=race/race.c, 0x800D3B28=race/respawn.c
  */
 #include "pp_rt.h"
 #include "native/types.h"
