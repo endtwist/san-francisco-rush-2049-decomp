@@ -15,6 +15,7 @@
 #undef ui_box_release
 void pp_ui_box_release(arr_80116DE4_t *box);
 s32 pp_viDeadlinePassed(void);
+PakEntrySlot *pp_pak_ghost_compress(GhostHeader *arg0, s8 *arg1);
 void pp_results_standings_text(void);
 void pp_ghost_save_update(void);
 void pp_unlocks_msg_update(void);
@@ -68,10 +69,10 @@ void pp_results_screen_step(void)
             }
         }
         if (flag == 1) {
-            if (game_mode == 2 && unk_80140800 != 0) {
+            if (game_mode == 2 && ghost_save_header != NULL) {
                 pp_res_release_by_id(track_index + 139);
-                ghost.compressed = (PakEntrySlot *)nat_ptr((u32)pak_ghost_compress(unk_80140800, nat_map_n64(&unk_803BA7EB)));
-                unk_80140800 = 0;
+                ghost.compressed = pp_pak_ghost_compress(ghost_save_header, (s8 *)&ghost_entry_pages);
+                ghost_save_header = NULL;
                 if (unlocks.all_unlocked != 0) {
                     pp_results_screen_mode_set(4);
                 } else {

@@ -2494,7 +2494,7 @@ u16 map_net;
 unk_801407F2_t unk_801407F2;
 RoutePtsBlock *route_pts;
 road_graph_t road_graph;
-s32 unk_80140800;
+GhostHeader *ghost_save_header;
 ImpactPoint impact_points[20];
 s16 *track_vertex_table;
 u8 arr_801409F0[16];
@@ -9469,7 +9469,7 @@ u32 snap_3BA7D4;
 f32 vhdr;
 f32 vrow;
 s8 records_row_enabled[11];
-u8 unk_803BA7EB;
+u8 ghost_entry_pages;
 s8 records_row_visible[11];
 u8 arr_803BA7FB[1];
 s8 records_totals_enabled[2];
@@ -450839,7 +450839,7 @@ const NatRoot nat_roots[] = {
     { "unk_801407F2", (void *)&unk_801407F2, 0x801407F2u, 1, 10, sizeof(unk_801407F2_t), 2783, 0, 0 },
     { "route_pts", (void *)&route_pts, 0x801407F4u, 1, 4, sizeof(void *), -1, 10, 4 },
     { "road_graph", (void *)&road_graph, 0x801407F8u, 1, 8, sizeof(road_graph_t), 326, 0, 0 },
-    { "unk_80140800", (void *)&unk_80140800, 0x80140800u, 1, 4, 4, -1, 4, 4 },
+    { "ghost_save_header", (void *)&ghost_save_header, 0x80140800u, 1, 4, sizeof(void *), -1, 10, 4 },
     { "impact_points", (void *)impact_points, 0x80140808u, 20, 24, sizeof(ImpactPoint), 2435, 0, 0 },
     { "track_vertex_table", (void *)&track_vertex_table, 0x801409E8u, 1, 4, sizeof(void *), -1, 10, 4 },
     { "arr_801409F0", (void *)arr_801409F0, 0x801409F0u, 16, 1, 1, -1, 1, 1 },
@@ -457814,7 +457814,7 @@ const NatRoot nat_roots[] = {
     { "vhdr", (void *)&vhdr, 0x803BA7D8u, 1, 4, 4, -1, 8, 4 },
     { "vrow", (void *)&vrow, 0x803BA7DCu, 1, 4, 4, -1, 8, 4 },
     { "records_row_enabled", (void *)records_row_enabled, 0x803BA7E0u, 11, 1, 1, -1, 0, 1 },
-    { "unk_803BA7EB", (void *)&unk_803BA7EB, 0x803BA7EBu, 1, 1, 1, -1, 1, 1 },
+    { "ghost_entry_pages", (void *)&ghost_entry_pages, 0x803BA7EBu, 1, 1, 1, -1, 1, 1 },
     { "records_row_visible", (void *)records_row_visible, 0x803BA7F0u, 11, 1, 1, -1, 0, 1 },
     { "arr_803BA7FB", (void *)arr_803BA7FB, 0x803BA7FBu, 1, 1, 1, -1, 1, 1 },
     { "records_totals_enabled", (void *)records_totals_enabled, 0x803BA7FCu, 2, 1, 1, -1, 0, 1 },

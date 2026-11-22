@@ -31,6 +31,13 @@ for dp, dn, fn in os.walk('game'):
                 ret = (pm.group(1) + (' *' if pm.group(2) else '')).strip()
                 params = [x.strip() for x in pm.group(3).split(',')] if pm.group(3).strip() not in ('', 'void') else []
                 native.setdefault(addr, ('pp_' + cname, ret, params, p))
+            else:
+                # a native function that carries the registry name itself (the macro of rom_calls.h is #undef'd where it is called directly)
+                pu = re.search(r'^((?:const\s+)?[A-Za-z_][\w \*]*?)\s*(\*?)\s*%s\(([^)]*)\)\s*;' % re.escape(cname), s, re.M)
+                if pu and not re.match(r'(return|else|goto)\b', pu.group(1)):
+                    ret = (pu.group(1) + (' *' if pu.group(2) else '')).strip()
+                    params = [x.strip() for x in pu.group(3).split(',')] if pu.group(3).strip() not in ('', 'void') else []
+                    native.setdefault(addr, (cname, ret, params, p))
 
 macros = {}      # name -> (addr, nargs)
 mrx = re.compile(r'^#define (\w+)\(([^)]*)\)\s+.*pp_call_\w\(0x([0-9A-F]+)u,\s*"([^"]*)"')
@@ -125,6 +132,8 @@ def rewrite(src):
             out.append(src[pos:])
             break
         name = m.group(1)
+        if re.search(r'^#undef\s+%s\b' % name, src, re.M):
+            out.append(src[pos:m.end()]); pos = m.end(); continue        # already the native function of that name
         sp = split_args(src, m.end())
         if sp is None:
             out.append(src[pos:m.end()])
@@ -166,26 +175,30 @@ def errors(path):
     return {int(m.group(1)) for m in re.finditer(r'^%s:(\d+):\d+: error' % re.escape(path), r.stderr, re.M)}, r.stderr
 
 
+def add_decls(text, path):
+    """the #undef of the registry macros whose native function carries the same name, and the prototypes of the direct callees the file does not declare"""
+    used = {t[0]: t for t in table.values() if re.search(r'(?<![\w.>])%s\(' % t[0], text)}
+    lines = []
+    for name, t in sorted(table.items()):
+        if t[0] == name and t[3] != path and re.search(r'(?<![\w.>])%s\(' % name, text) and not re.search(r'^#undef\s+%s\b' % name, text, re.M):
+            lines.append('#undef %s' % name)
+    for fn, (fn2, ret, params, f) in sorted(used.items()):
+        if f != path and not re.search(r'^[A-Za-z_][\w \*]*\b%s\([^)]*\)\s*;' % fn, text, re.M):
+            lines.append('%s %s(%s);' % (ret, fn, ', '.join(params) if params else 'void'))
+    if not lines:
+        return text
+    incs = list(re.finditer(r'^#include .*$', text, re.M))
+    at = incs[-1].end() if incs else 0
+    return text[:at] + '\n' + '\n'.join(lines) + text[at:]
+
+
 def process(path):
     orig = open(path, errors='surrogateescape').read()
     new, n = rewrite(orig)
     if n == 0:
         return 0, 0
     base_err, _ = errors(path)
-    # declarations of the direct callees the file does not declare
-    decls = []
-    for name in sorted({m.group(1) for m in re.finditer(r'\b(pp_\w+)\(', new)}):
-        pass
-    used = {t[0]: t for t in table.values() if re.search(r'\b%s\(' % t[0], new)}
-    miss = []
-    for fn, (fn2, ret, params, f) in used.items():
-        if not re.search(r'^[A-Za-z_][\w \*]*\b%s\([^)]*\)\s*;' % fn, new, re.M) and f != path:
-            miss.append('%s %s(%s);' % (ret, fn, ', '.join(params) if params else 'void'))
-    if miss:
-        # after the last #include
-        incs = list(re.finditer(r'^#include .*$', new, re.M))
-        at = incs[-1].end() if incs else 0
-        new = new[:at] + '\n' + '\n'.join(miss) + new[at:]
+    new = add_decls(new, path)
     open(path, 'w', errors='surrogateescape').write(new)
     err, text = errors(path)
     bad = err - base_err
@@ -202,7 +215,8 @@ def process(path):
             m = name_rx.search(cur, pos)
             if not m:
                 break
-            one = cur[:m.end()]
+            if re.search(r'^#undef\s+%s\b' % m.group(1), cur, re.M):
+                pos = m.end(); continue
             sp = split_args(cur, m.end())
             if sp is None:
                 pos = m.end(); continue
@@ -216,11 +230,7 @@ def process(path):
             if any(c is None for c in conv):
                 pos = end; continue
             trial = cur[:m.start()] + '%s(%s)' % (fn, ', '.join(conv)) + cur[end:]
-            # a declaration of the callee when missing
-            if not re.search(r'^[A-Za-z_][\w \*]*\b%s\([^)]*\)\s*;' % fn, trial, re.M) and f != path:
-                incs = list(re.finditer(r'^#include .*$', trial, re.M))
-                at = incs[-1].end() if incs else 0
-                trial = trial[:at] + '\n%s %s(%s);' % (ret, fn, ', '.join(params) if params else 'void') + trial[at:]
+            trial = add_decls(trial, path)
             open(path, 'w', errors='surrogateescape').write(trial)
             e2, etext = errors(path)
             if e2 - base_err:

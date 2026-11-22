@@ -2492,7 +2492,7 @@ root	map_net		0x801407F0	0	2	1	2	be	u16				41
 root	unk_801407F2		0x801407F2	0	10	1	10	be	struct	unk_801407F2_t			
 root	route_pts		0x801407F4	0	4	1	4	be	ptr				77
 root	road_graph		0x801407F8	0	8	1	8	be	struct	road_graph_t			
-root	unk_80140800		0x80140800	0	4	1	4	be	s32				1000000
+root	ghost_save_header		0x80140800	0	4	1	4	be	ptr				1000000
 root	impact_points		0x80140808	0	24	20	24	be	struct	ImpactPoint			
 root	track_vertex_table		0x801409E8	0	4	1	4	be	ptr				1000000
 root	arr_801409F0		0x801409F0	0	1	16	1	be	u8				1
@@ -9467,7 +9467,7 @@ root	snap_3BA7D4		0x803BA7D4	0	4	1	4	be	u32				10
 root	vhdr		0x803BA7D8	0	4	1	4	be	f32				10
 root	vrow		0x803BA7DC	0	4	1	4	be	f32				11
 root	records_row_enabled		0x803BA7E0	0	1	11	1	be	s8				1000000
-root	unk_803BA7EB		0x803BA7EB	0	1	1	1	be	u8				4
+root	ghost_entry_pages		0x803BA7EB	0	1	1	1	be	u8				1000000
 root	records_row_visible		0x803BA7F0	0	1	11	1	be	s8				1000000
 root	arr_803BA7FB		0x803BA7FB	0	1	1	1	be	u8				1
 root	records_totals_enabled		0x803BA7FC	0	1	2	1	be	s8				1000000

@@ -3971,3 +3971,7 @@ array fmt_place 0x80120674 u8 4 fixed
 struct RandomName 4
   name 0 ptr u8
 root random_names 0x801147C8 RandomName 55 fixed
+#   the ghost the results screen saves: the header of the recording (set by the ghost pak screen), and the pages one ghost entry takes on a pak
+global ghost_save_header 0x80140800 ptr
+ptrglobal ghost_save_header GhostHeader
+global ghost_entry_pages 0x803BA7EB u8
