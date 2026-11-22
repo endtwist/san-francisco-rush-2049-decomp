@@ -305,10 +305,8 @@ void race_state_update(void)
         race_slot_configs_assign();
         unk_80150F14 = unk_80150EFC.unk_0;
         gstate_next = 0x80000u;
-        goto setup;
     }
-    if (v & 0x80000u) {
-setup:
+    if ((v & 0x40000u) || (v & 0x80000u)) {   /* the set-up begin continues into the set-up step */
         if (pp_race_prepare_step(1, 0) != 0) {
             first = 1;
             gstate_next = 0x200000u;

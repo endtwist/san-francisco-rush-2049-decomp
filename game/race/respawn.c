@@ -246,6 +246,7 @@ void race_respawn_place(Car *car)
     s32 relocate;
     f32 placed;
     CarData *rec;
+    s32 settled = 0;   /* the car was placed by the arena relocation: only the tail runs */
 
     if (elimination_rule != 0 && car->resurrect_velocity != 0.0f && car->state_6CC == 0)
         return;
@@ -353,17 +354,18 @@ void race_respawn_place(Car *car)
             car->grid_pos_z = 0.0f;
             car->grid_pos_y = 0.0f;
             car->grid_pos_x = 0.0f;
-            goto tail;
+            settled = 1;
         }
     }
 
-    {
+    if (!settled) {
         f32 scale = rec->collidable_309 ? DIST_SCALE_COLLIDABLE : DIST_SCALE_PLAIN;
         s32 mode;
         f32 gap;
         f32 spd;
         s32 dist;
         s32 nxc;
+        s32 on_node = 0;   /* the arena node was a spawn node: placed, only the tail runs */
 
         car->done_a = 0;
         rec->pl_active = car->done_a;
@@ -388,7 +390,7 @@ void race_respawn_place(Car *car)
                 car->flags = car->flags & ~0x10u;
                 car->grid_pos_y = 0.0f;
                 car->grid_pos_x = 0.0f;
-                goto tail;
+                on_node = 1;
             }
         } else {
             /* nearest point of the car's AI route inside the current section */
@@ -418,102 +420,103 @@ void race_respawn_place(Car *car)
             car_route_marker_init(car, (s16)bi);
         }
 
-        /* walk forward along the road from (node, idx) by the settle distance */
-        car->resurrect_time = car->clock;
-        mode = game_mode;
-        respawn_settle_time = mode == 5 || mode == 0 || mode == 1 || mode == 3 || mode == 2 ? SETTLE_TIME_RACE : 1.5f;
-        gap = car->resurrect_time - car->resurrect_velocity + respawn_settle_time;
-        if (mode_is(mode, 1, 6, 4, 5) || ARENA_RELOCATE_MODE != 0) {
-            car->speed = 0;
-        } else if (car->speed < 0) {
-            car->speed = 1;
-        } else if (arena) {
-            s32 px, py, pz;
-            s32 sec;
+        if (!on_node) {
+            /* walk forward along the road from (node, idx) by the settle distance */
+            car->resurrect_time = car->clock;
+            mode = game_mode;
+            respawn_settle_time = mode == 5 || mode == 0 || mode == 1 || mode == 3 || mode == 2 ? SETTLE_TIME_RACE : 1.5f;
+            gap = car->resurrect_time - car->resurrect_velocity + respawn_settle_time;
+            if (mode_is(mode, 1, 6, 4, 5) || ARENA_RELOCATE_MODE != 0) {
+                car->speed = 0;
+            } else if (car->speed < 0) {
+                car->speed = 1;
+            } else if (arena) {
+                s32 px, py, pz;
+                s32 sec;
 
-            if (node >= 0) {
-                node_point(&nat_road_table()->b[nat_idx(node, 1916)], idx, &px, &py, &pz);
+                if (node >= 0) {
+                    node_point(&nat_road_table()->b[nat_idx(node, 1916)], idx, &px, &py, &pz);
+                } else {
+                    const RoadPoint *rp = &nat_route_pts()->pts[nat_idx(idx, 816)];
+
+                    px = rp->x;
+                    py = rp->y;
+                    pz = rp->z;
+                }
+                sec = (u32)(s32)nearest_route_point(px, py, pz);
+                car->speed = pp_f2i_s32(route_speed(0, sec) * ARENA_START_SPEED_SCALE);
             } else {
-                const RoadPoint *rp = &nat_route_pts()->pts[nat_idx(idx, 816)];
-
-                px = rp->x;
-                py = rp->y;
-                pz = rp->z;
+                car->speed = pp_f2i_s32(route_speed(node, idx) * ROUTE_START_SPEED_SCALE);
             }
-            sec = (u32)(s32)nearest_route_point(px, py, pz);
-            car->speed = pp_f2i_s32(route_speed(0, sec) * ARENA_START_SPEED_SCALE);
-        } else {
-            car->speed = pp_f2i_s32(route_speed(node, idx) * ROUTE_START_SPEED_SCALE);
-        }
-        spd = (f32)car->speed;
-        if (MAX_START_SPEED < spd) {
-            car->speed = 146;
-            spd = (f32)146;
-        }
-        dist = pp_f2i_s32(spd * scale * gap / 20.0f);
-        nxc = car->next_cp;
-        if (cp_hdr.finish_checkpoint == nxc && total_laps == car->laps_7E8 + 1 && !mode_is(game_mode, 1, 4, 6, 5)) {
-            s32 left = dist_to_section(arena, node, idx, nxc) / 2;
+            spd = (f32)car->speed;
+            if (MAX_START_SPEED < spd) {
+                car->speed = 146;
+                spd = (f32)146;
+            }
+            dist = pp_f2i_s32(spd * scale * gap / 20.0f);
+            nxc = car->next_cp;
+            if (cp_hdr.finish_checkpoint == nxc && total_laps == car->laps_7E8 + 1 && !mode_is(game_mode, 1, 4, 6, 5)) {
+                s32 left = dist_to_section(arena, node, idx, nxc) / 2;
 
-            if (left < dist) dist = left;        /* never past the finish line */
-        }
-        node2 = 0;
-        idx2 = 0;
-        pos_advance(arena, node, idx, dist, &node2, &idx2);
-        if (node2 >= 0) {
-            if (arena) {
-                s32 x, y, z;
+                if (left < dist) dist = left;        /* never past the finish line */
+            }
+            node2 = 0;
+            idx2 = 0;
+            pos_advance(arena, node, idx, dist, &node2, &idx2);
+            if (node2 >= 0) {
+                if (arena) {
+                    s32 x, y, z;
 
-                node_point(&NAT_AT(nat_road_table()->b, node2), idx2, &x, &y, &z);
-                place_at(car, x, y, z);
-                if (!mode_is3(game_mode, 1, 6, 4)) {
-                    s32 lim = cp_second_point(&NAT_AT(checkpoints, car->next_cp), node2);
+                    node_point(&NAT_AT(nat_road_table()->b, node2), idx2, &x, &y, &z);
+                    place_at(car, x, y, z);
+                    if (!mode_is3(game_mode, 1, 6, 4)) {
+                        s32 lim = cp_second_point(&NAT_AT(checkpoints, car->next_cp), node2);
 
-                    if (lim >= 0 && !(idx2 < lim)) checkpoint(car);
+                        if (lim >= 0 && !(idx2 < lim)) checkpoint(car);
+                    }
+                } else {
+                    s32 cp = car->last_cp, nx = car->next_cp;
+                    s32 x, y, z;
+
+                    route_point(node2, idx2, &x, &y, &z);
+                    place_at(car, x, y, z);
+                    if ((nx < cp && idx2 < cp_first_point(&NAT_AT(checkpoints, cp), node2))
+                        || (cp < nx && !(idx2 < cp_first_point(&NAT_AT(checkpoints, nx), node2))))
+                        checkpoint(car);
                 }
             } else {
-                s32 cp = car->last_cp, nx = car->next_cp;
-                s32 x, y, z;
+                const RoadPoint *p = &NAT_AT(nat_route_pts()->pts, idx2);
 
-                route_point(node2, idx2, &x, &y, &z);
-                place_at(car, x, y, z);
-                if ((nx < cp && idx2 < cp_first_point(&NAT_AT(checkpoints, cp), node2))
-                    || (cp < nx && !(idx2 < cp_first_point(&NAT_AT(checkpoints, nx), node2))))
-                    checkpoint(car);
+                place_at(car, p->x, p->y, p->z);
+                if (!mode_is3(game_mode, 1, 6, 4)) {
+                    s32 cp = car->last_cp, nx = car->next_cp;
+
+                    if ((nx < cp && idx2 < NAT_AT(checkpoints, cp).node)
+                        || (cp < nx && !(idx2 < NAT_AT(checkpoints, nx).node)))
+                        checkpoint(car);
+                }
             }
-        } else {
-            const RoadPoint *p = &NAT_AT(nat_route_pts()->pts, idx2);
+            if (!mode_is(game_mode, 1, 6, 4, 5)) car->speed = 58;
+            orient_on_path(car, arena, idx2, node2);
+            if (arena) {
+                s32 m;
 
-            place_at(car, p->x, p->y, p->z);
-            if (!mode_is3(game_mode, 1, 6, 4)) {
-                s32 cp = car->last_cp, nx = car->next_cp;
-
-                if ((nx < cp && idx2 < NAT_AT(checkpoints, cp).node)
-                    || (cp < nx && !(idx2 < NAT_AT(checkpoints, nx).node)))
-                    checkpoint(car);
+                if (game_mode == 2) set_grid(car, 6);
+                else set_grid(car, car->slot_7C6 + 6);
+                m = game_mode;
+                if (m != 6 && m != 4 && m != 5 && ARENA_RELOCATE_MODE == 0) {
+                    vec3_mul_mat3(&car->grid_pos_x, vec, &car->resurrect_uvs_00);
+                    car->raw_660 = vec[0] + car->raw_660;
+                    car->unk_664 = vec[1] + car->unk_664;
+                    car->raw_668 = vec[2] + car->raw_668;
+                } else {
+                    zero_grid(car);
+                }
             }
+            zero_grid(car);
         }
-        if (!mode_is(game_mode, 1, 6, 4, 5)) car->speed = 58;
-        orient_on_path(car, arena, idx2, node2);
-        if (arena) {
-            s32 m;
-
-            if (game_mode == 2) set_grid(car, 6);
-            else set_grid(car, car->slot_7C6 + 6);
-            m = game_mode;
-            if (m != 6 && m != 4 && m != 5 && ARENA_RELOCATE_MODE == 0) {
-                vec3_mul_mat3(&car->grid_pos_x, vec, &car->resurrect_uvs_00);
-                car->raw_660 = vec[0] + car->raw_660;
-                car->unk_664 = vec[1] + car->unk_664;
-                car->raw_668 = vec[2] + car->raw_668;
-            } else {
-                zero_grid(car);
-            }
-        }
-        zero_grid(car);
     }
 
-tail:
     make_quat_from_uvs((const f32 (*)[3])&car->UV_00_2EC, car->quat_start);
     make_quat_from_uvs((const f32 (*)[3])&car->resurrect_uvs_00, car->quat_end);
     {
