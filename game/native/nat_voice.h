@@ -42,4 +42,9 @@ static inline void voice_req_active_prepare(void)
         voice_req_active_list.tail = (heap_800A4CB8_1536 *)nat_obj_at(NAT_SID_heap_800A4CB8_1536, nat_map_n64(voice_req_active_list.tail));
 }
 
+/* the request list operations (game/audio/voice_request_post.c, voice_req_find.c) */
+void pp_voice_request_post(heap_800A4CB8_1536 *req);          /* files a request: retires the voice on a kind-2 request, queues the rest as active */
+void voice_req_free_detach(heap_800A4CB8_1536 *node);         /* takes a node off the free list (the callers took it from the back) */
+heap_800A4CB8_1536 *voice_req_find(const heap_800A4CB8_384 *key);   /* the newest active kind-3 request of the voice, or NULL */
+
 #endif

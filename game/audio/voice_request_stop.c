@@ -28,36 +28,6 @@
 
 void pp_voice_request_stop(s32 handle);
 
-/* Queues a voice request (ROM 0x800953CC, a copy of voice_request_post held in this file): a request of kind 2 for a voice that is not held
- * cancels the requests queued for the same voice (they go back to the free list), clears the voice and goes to the free list itself; every
- * other request is queued as active. The lists are the game's generic lists (list_remove / list_insert_before take the list and the record
- * by address). */
-static void post_request(heap_800A4CB8_1536 *req)
-{
-    const u32 active = 0x80146160u, freel = 0x80146138u;
-    if (req->kind == 2) {
-        heap_800A4CB8_384 *voice = req->key_s32;
-        if (voice->hold == 0) {
-            heap_800A4CB8_1536 *node = voice_req_active_list.tail;
-            while (node != NULL) {
-                heap_800A4CB8_384 *node_voice = node->key_s32;
-                heap_800A4CB8_1536 *previous = node->prev_link;
-                if (voice == node_voice) {
-                    list_remove(active, nat_map_n64(node));
-                    list_insert_before(freel, nat_map_n64(node), voice_req_free_list.head);
-                    voice = req->key_s32;
-                }
-                node = previous;
-            }
-            voice->in_use = 0;
-            voice->handle = 0;
-            list_insert_before(freel, nat_map_n64(req), voice_req_free_list.head);
-            return;
-        }
-    }
-    list_insert_before(active, nat_map_n64(req), nat_map_n64(voice_req_active_list.head));
-}
-
 /* Queues a stop request for the voice `handle` names (-1 and a stale handle are ignored): the entry is flagged (its third flag byte set,
  * its handle cleared) and a kind-2 request for it is posted. */
 void pp_voice_request_stop(s32 handle)
@@ -74,12 +44,12 @@ void pp_voice_request_stop(s32 handle)
     if (node == NULL)
         return;
     node->busy = 0;
-    list_remove(0x80146138u, nat_map_n64(node));
+    voice_req_free_detach(node);
     node->kind = 2;
     node->key_s32 = entry;
     entry->stopping = 1;
     entry->handle = 0;
-    post_request(node);
+    pp_voice_request_post(node);
 }
 
 PPRet pp_thunk_voice_request_stop(const PPArg *a)

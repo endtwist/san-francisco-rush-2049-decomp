@@ -25,6 +25,8 @@
 #include "native/nat_bits.h"
 #include "native/nat_voice.h"
 #include "rom_calls.h"
+#undef voice_req_find       /* the native functions are called directly */
+#undef voice_request_post
 
 void pp_voice_request_pan_set(s32 handle, f32 pan);
 
@@ -40,7 +42,7 @@ void pp_voice_request_pan_set(s32 handle, f32 pan)
     entry = voice_slot((u32)(handle & 0xFF));
     if (entry == NULL || entry->handle != handle)
         return;
-    node = voice_req_node_at(voice_req_find(nat_map_n64(entry)));
+    node = voice_req_find(entry);
     if (node != NULL) {
         node->stream = pan;
         return;
@@ -49,14 +51,14 @@ void pp_voice_request_pan_set(s32 handle, f32 pan)
     if (node == NULL)
         return;
     node->busy = 0;
-    list_remove(0x80146138u, nat_map_n64(node));
+    voice_req_free_detach(node);
     node->kind = 3;
     node->value = -2.0f;
     node->key_s32 = entry;
     node->priority = -2.0f;
     node->route = -2.0f;
     node->stream = pan;
-    voice_request_post(nat_map_n64(node));
+    pp_voice_request_post(node);
 }
 
 PPRet pp_thunk_voice_request_pan_set(const PPArg *a)
