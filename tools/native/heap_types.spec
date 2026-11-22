@@ -3904,3 +3904,6 @@ array pak_ghost_ext_name 0x801211C8 u8 4 fixed
 array profile_cheat_name 0x801211CC u8 16 fixed
 # the request nodes of the voice request lists link to request nodes (+0 next, +4 prev)
 ptrfield heap_800A4CB8_1536 0 heap_800A4CB8_1536
+# ---- rest3 lane L06 (camera): the camera list (anim_object_start, camera_list_clear, camera_scene_dir_get) holds the camera objects
+#   (AnimObj records of the level object pool) themselves
+ptrfield camera_list_8013C300_t 0 AnimObj

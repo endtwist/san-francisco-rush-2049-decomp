@@ -11,7 +11,7 @@
  *
  * ROM: 0x80093B20 (3280 bytes)
  * Native: the palette of the track is a table of 32 colour words that arr_8011AF90 names by address (a word table of the rodata: read with
- * nat_peek_u32); the colour words are locals; the scene-node, part and colour callees are direct calls (the visual record the part call takes is the slot, its scene-node handle member).
+ * nat_peek_u32); the colour words are locals; the scene-node, part and colour callees are direct calls (the visual record the part call takes is the slot, its scene-node handle member); the car-mines texture name is built as bytes from the words of arr_80123418 and passed to the typed pp_res_record_find_by_name.
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -20,13 +20,6 @@
 #include "native/nat_buf.h"
 #include "car_native.h"
 #include "scene_native.h"
-#include "rom_calls.h"
-#undef scene_node_hide            /* the converted functions, called directly */
-#undef scene_node_show
-#undef car_exhaust_flames_update
-#undef car_parts_color_set
-#undef car_model_texture_get
-#undef visual_part_show_set
 
 void pp_car_draw_cb(CarSlot *ent, s16 alive);
 void scene_node_hide(s32 node, s32 mode, u32 views);
@@ -35,6 +28,23 @@ void pp_car_exhaust_flames_update(s16 idx, s32 hidden);
 void car_parts_color_set(s16 idx, const u32 *color);
 u16 car_model_texture_get(s16 car, u8 part);
 s32 visual_part_show_set(const s16 *object, s32 show, s32 part);
+s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);   /* frontend/res_record_find_by_name.c */
+
+/* The name of the car-mines texture: the game keeps it as the big-endian words of arr_80123418 from word 35 on; here its bytes in order, ended
+ * by the first zero byte or after 16 bytes (the length the lookup copies). */
+static void mines_texture_name(u8 *dst)
+{
+    u32 i;
+
+    for (i = 0; i < 16; i++) {
+        u32 w = 35 + i / 4;
+
+        dst[i] = w < sizeof arr_80123418 / sizeof arr_80123418[0] ? (u8)(arr_80123418[w] >> (24 - 8 * (i % 4))) : 0;
+        if (dst[i] == 0)
+            return;
+    }
+    dst[16] = 0;
+}
 
 /* a byte (0 the most significant) of a colour word */
 static u32 color_byte(u32 word, s32 k)
@@ -156,7 +166,10 @@ void pp_car_draw_cb(CarSlot *ent, s16 alive)
     }
     v1 = (s32)(gstate & 256);
     if (v1 != 0 && cheats_8013FECC.car_mines != 0 && c->hidden == 0) {
-        texframes[236].tex_id_0 = (u16)res_record_find_by_name(nat_map_n64(&arr_80123418[35]), 0, (s32)(s8)(lang.unk_0_0 - 1), 0);
+        u8 mines_name[17];
+
+        mines_texture_name(mines_name);
+        texframes[236].tex_id_0 = (u16)pp_res_record_find_by_name(mines_name, 0, (s8)(lang.unk_0_0 - 1), 0);
         c->hidden = 1;
         v1 = (s32)(gstate & 256);
     }
