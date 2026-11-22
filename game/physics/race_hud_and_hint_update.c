@@ -14,8 +14,8 @@
  * ROM: 0x800F0100 (1396 bytes)
  * dc-direct: 0x800B4200=frontend/text_font_set.c, 0x800B45BC=audio/ui_boxes_release_all.c, 0x800B3B4C=frontend/ui_box_create.c
  * Native: the four players' icon slots are laptime_timer[i], split_time[i] and split_last[i] (the three floats) and hud_coin_icon[i * 2 + j].handle (the two
- * model ids); text_font_set, ui_boxes_release_all and ui_box_create are the native functions, called directly (the scalar callees); the blit lists (NewMultiBlit) and the hint strings (text_width) are ROM data
- * with no typed home, the OS queue calls, the frame timer calls (viScheduleTick, viGetTimeToDeadline: boot_vi.c) and the battle HUD setup (0x803925D0) are not native, so those stay registry calls. The hint lines are arr_80114A0C[hint].strs[line] (string addresses of the ROM, measured by address), the hint title an entry of the menu
+ * model ids); text_font_set, ui_boxes_release_all and ui_box_create are the native functions, called directly (the scalar callees); the blit lists (NewMultiBlit) and the hint lines (text_width) are ROM data
+ * with no typed home; the title is measured by pp_text_width on its native bytes, viScheduleTick (a boot adapter) and the battle HUD setup (0x803925D0, a hand port on the mirror) stay registry calls; the time to the deadline is pp_shim_viGetTimeToDeadline, called directly. The hint lines are arr_80114A0C[hint].strs[line] (string addresses of the ROM, measured by address), the hint title an entry of the menu
  * strings (lang_text.strings with the header halfword 0, nat_be16 / nat_be32). The blit lists handed to NewMultiBlit are ROM data.
  */
 #include "pp_rt.h"
@@ -23,6 +23,7 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"
+#include "native/nat_font.h"
 #include "rom_calls.h"
 #include "native/nat_lock_ids.h"
 #undef text_font_set       /* the converted functions, called directly */
@@ -33,6 +34,9 @@ s32 pp_text_font_set(s32 selection);
 void pp_ui_boxes_release_all(s32 all);
 arr_80116DE4_t *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
 
+f32 pp_shim_viGetTimeToDeadline(void);   /* runtime/shims/shims.c */
+s32 pp_text_width(const u8 *str, s16 maxlen);   /* frontend/text_width.c */
+
 void pp_race_hud_and_hint_update(void);
 
 /* the blit lists of the HUD (ROM data) and the sound cue each start-up variant takes */
@@ -42,7 +46,14 @@ void pp_race_hud_and_hint_update(void);
 #define BLIT_HUD_STANDARD 0x80114C58u
 #define BLIT_HUD_MAIN 0x801158DCu
 
+/* the width of a hint line (a ROM string, measured by its address) */
 static u32 width(const void *s) { return (u32)text_width(nat_map_n64(s), -1); }
+/* the width of the hint title (a string of the language resource: native bytes) */
+static u32 title_width(const u8 *s)
+{
+    nat_font_attach();
+    return (u32)pp_text_width(s, -1);
+}
 static u32 snd(u32 cue, u32 k)
 {
     return (u32)NewMultiBlit(0, 0, cue, k);
@@ -98,7 +109,7 @@ void pp_race_hud_and_hint_update(void)
 
         unk_80154394 = -1;
         viScheduleTick(90.0f);
-        t = viGetTimeToDeadline();
+        t = pp_shim_viGetTimeToDeadline();
         unk_8015462C = t / 13.0f;
         unk_80154644 = timer_sec;
     }
@@ -126,7 +137,7 @@ void pp_race_hud_and_hint_update(void)
         nat_lock_give(NAT_LOCK_FONT);
         hint = unk_80154394;
         title = nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 0) * 4u + (u32)hint * 4u);
-        unk_801543A8 = width(title);
+        unk_801543A8 = title_width(title);
         unk_801543B0 = 0;
         line = hint_line(hint, 0);
         while (line != NULL) {

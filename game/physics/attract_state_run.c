@@ -13,7 +13,7 @@
  * The name is the original's; nothing here is collision related.
  *
  * Native: the flags and counters are the roots of the model (unk_801140F4.unk_58 is the byte at 0x8011414C), attract_blit a Blit pointer; the
- * callees stay registry calls with N64 operands (the descriptor at 0x80114128 is arr_801140F8[4], the blit handle goes through
+ * NewMultiBlit and viScheduleTick stay registry calls with N64 operands (the frame deadline test is pp_viDeadlinePassed, called directly; the descriptor at 0x80114128 is arr_801140F8[4], the blit handle goes through
  * nat_map_n64 / nat_map_host).
  *
  * ROM: 0x800FD024 (532 bytes)
@@ -28,6 +28,7 @@
 void RemoveBlit(Blit *blit);
 void pp_attract_demo_race(s32 start);
 void controller_and_player_input_clear(void);
+s32 pp_viDeadlinePassed(void);   /* runtime/shims/gen/viDeadlinePassed.c */
 #undef attract_state_run   /* rom_calls.h names the callers' macro; this file defines the function */
 
 void attract_state_run(void);
@@ -62,7 +63,7 @@ void attract_state_run(void)
         pp_attract_demo_race(0);
         unk_801140F4.unk_58 = 0;
         gstate_next = 4;
-    } else if (((any_edge & 7) && unk_80114154) || viDeadlinePassed()) {
+    } else if (((any_edge & 7) && unk_80114154) || pp_viDeadlinePassed()) {
         selected = (any_edge & 1) != 0;
         if (attract_blit) {
             RemoveBlit(attract_blit);
@@ -70,7 +71,7 @@ void attract_state_run(void)
         }
         pp_attract_demo_race(0);
         unk_801140F4.unk_58 = 0;
-        if (attract_step == 5 && viDeadlinePassed()) {
+        if (attract_step == 5 && pp_viDeadlinePassed()) {
             gstate_next = 2;
         } else {
             gstate_next = 4;
