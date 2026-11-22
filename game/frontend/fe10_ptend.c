@@ -18,6 +18,7 @@
 #include <string.h>
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_host.h"
 #include "native/nat_bounds.h"
 #include "native/nat_buf.h"
 #include "native/nat_str.h"
@@ -53,9 +54,9 @@ static void font_lock_set(s32 font)
 {
     u32 queue = nat_map_n64(&arr_801461C0[4]);
 
-    rom_osRecvMesg(queue, 0, 1);
+    nat_text_lock_take();
     pp_text_font_set(font);
-    rom_osSendMesg(queue, 0, 0);
+    nat_text_lock_give();
 }
 
 static s32 text_width_of(const u8 *s) { return pp_text_width(s, -1); }

@@ -11,6 +11,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_host.h"
 #include "native/nat_buf.h"
 #include "native/nat_str.h"
 #include "render/rdl_text.h"
@@ -33,9 +34,9 @@ void pp_audio_options_title_box_set(void)
 
     memset(buf, 0, sizeof buf);
     buf_addr = nat_frame_local(buf, sizeof buf, 80, 0);
-    rom_osRecvMesg(lock, 0, 1);
+    nat_text_lock_take();
     pp_text_font_set(13);
-    rom_osSendMesg(lock, 0, 0);
+    nat_text_lock_give();
     if (audio_options.controller_flag) {
         const RdlArg args[] = { { 'i', { .i = (s32)(unk_8015698C + 1) } }, { 'p', { .p = nat_str_entry(lang_text.strs, 233 * 4u) } }, { 0, { 0 } } };
 

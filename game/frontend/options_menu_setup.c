@@ -13,6 +13,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_host.h"
 #include "native/nat_bounds.h"
 #include "audio/nat_frame.h"
 #include "rom_calls.h"
@@ -43,7 +44,6 @@ static s32 player0_pad(void)
 
 void pp_options_menu_setup(void)
 {
-    u32 text_lock = nat_map_n64(&arr_801461C0[4]);
     s32 sp9C;
     s32 i;
     s32 var_v0;
@@ -54,13 +54,13 @@ void pp_options_menu_setup(void)
     f32 temp_f22;
 
     options_80117428.synced = 1;
-    rom_osRecvMesg(text_lock, 0, 1);
+    nat_text_lock_take();
     pp_text_font_set(13);
-    rom_osSendMesg(text_lock, 0, 0);
+    nat_text_lock_give();
     temp_s4 = 210 - pp_text_line_height() * 2;
-    rom_osRecvMesg(text_lock, 0, 1);
+    nat_text_lock_take();
     pp_text_font_set(11);
-    rom_osSendMesg(text_lock, 0, 0);
+    nat_text_lock_give();
     temp_s4_2 = temp_s4 - pp_text_line_height();
     options_menu_80149B84.row_count = 0;
     for (i = 0; i < 14; i++) {
@@ -128,14 +128,14 @@ void pp_options_menu_setup(void)
         var_v0 = NewMultiBlit(0, 0, nat_map_n64(&options_menu_rows[14]), 1);
     } else {
         options_menu.controller_removed = (s8)(NAT_AT(pads, player0_pad()).connected == 0);
-        rom_osRecvMesg(text_lock, 0, 1);
+        nat_text_lock_take();
         pp_text_font_set(13);
-        rom_osSendMesg(text_lock, 0, 0);
+        nat_text_lock_give();
         options_title_box_place();
         temp_s4_3 = (s16)(text_line_height() * 2 + 10);
-        rom_osRecvMesg(text_lock, 0, 1);
+        nat_text_lock_take();
         pp_text_font_set(11);
-        rom_osSendMesg(text_lock, 0, 0);
+        nat_text_lock_give();
         pp_ui_box_create(40, temp_s4_3 - 4, 280, pp_text_line_height() * options_menu_80149B84.visible_rows + temp_s4_3 + 4, 176, 0, 0, 0);
         var_v0 = NewMultiBlit(0, 0, nat_map_n64(&options_menu_rows[23]), 1);
     }

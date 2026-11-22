@@ -12,6 +12,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_host.h"
 #include "native/nat_buf.h"
 #include "native/nat_bounds.h"
 #include "native/nat_language.h"
@@ -52,9 +53,9 @@ s32 pp_options_screen_draw(u32 state)
     memset(buf, 0, sizeof buf);
     buf_addr = nat_frame_local(buf, sizeof buf, 128, 0);
     pp_text_depth_set(0.0f);
-    rom_osRecvMesg(0x801461D0u, 0, 1);
+    nat_text_lock_take();
     pp_text_font_set(13);
-    rom_osSendMesg(0x801461D0u, 0, 0);
+    nat_text_lock_give();
     pp_text_color_set(1);
     if ((gstate & 8126464) && options_menu.controller_removed) {
         const RdlArg args[] = { { 'i', { .i = (s32)(unk_8015698C + 1) } }, { 'p', { .p = nat_str_entry(lang_text.strs, 233 * 4u) } }, { 0, { 0 } } };
@@ -66,9 +67,9 @@ s32 pp_options_screen_draw(u32 state)
         text_draw((s16)(160 - ((u32)text_width(label, (s16)-1) >> 1)), 10, label);
     }
     y = pp_text_line_height() * 2 + 10;
-    rom_osRecvMesg(0x801461D0u, 0, 1);
+    nat_text_lock_take();
     pp_text_font_set(11);
-    rom_osSendMesg(0x801461D0u, 0, 0);
+    nat_text_lock_give();
     visible = 0;
     for (index = 0; index < 14; index++) {
         if (!NAT_AT(options_menu_rows, index).enabled || index < options_menu_80149B84.scroll || visible >= options_menu_80149B84.visible_rows)

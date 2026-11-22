@@ -19,6 +19,7 @@
 #include <string.h>
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_host.h"
 #include "native/nat_gfx2d.h"
 #include "native/nat_str.h"
 #include "render/rdl_text.h"
@@ -87,9 +88,9 @@ static void font_select(s32 font)
 {
     u32 lock = nat_map_n64(&arr_801461C0[4]);
 
-    rom_osRecvMesg(lock, 0, 1);
+    nat_text_lock_take();
     pp_text_font_set(font);
-    rom_osSendMesg(lock, 0, 0);
+    nat_text_lock_give();
 }
 
 /* the string at byte offset off of the language string table */

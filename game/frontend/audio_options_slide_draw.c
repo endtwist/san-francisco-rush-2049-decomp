@@ -15,6 +15,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_host.h"
 #include "native/nat_buf.h"
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"
@@ -38,9 +39,9 @@ _Static_assert(offsetof(View, pos_24) == offsetof(View, rot_0) + 9 * sizeof(f32)
 
 static void w2_lock_setup(s32 v)
 {
-    rom_osRecvMesg(0x801461D0u, 0, 1);
+    nat_text_lock_take();
     pp_text_font_set(v);
-    rom_osSendMesg(0x801461D0u, 0, 0);
+    nat_text_lock_give();
 }
 static void w2_pos(const f32 *node, s16 xy[2])
 {

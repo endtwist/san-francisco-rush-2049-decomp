@@ -14,6 +14,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_host.h"
 #include "native/nat_buf.h"
 #include "native/nat_bounds.h"
 #include "native/nat_stage.h"
@@ -40,9 +41,9 @@ s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
 
 static void font_lock_set(u32 lock, s32 v)
 {
-    rom_osRecvMesg(lock, 0, 1);
+    nat_text_lock_take();
     pp_text_font_set(v);
-    rom_osSendMesg(lock, 0, 0);
+    nat_text_lock_give();
 }
 static u32 width(u32 s) { return (u32)text_width(s, -1); }
 static u32 str(u32 off) { return nat_map_n64(nat_str_entry(lang_text.strs, off)); }

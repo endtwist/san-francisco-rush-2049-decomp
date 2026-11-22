@@ -81,6 +81,10 @@ void nat_mem_free(u32 addr);                               /* heap_free_locked: 
 OSMesgQueue *nat_heap_lock(void);                          /* the heap lock queue (one token) */
 static inline void nat_heap_lock_take(void) { osRecvMesg(nat_heap_lock(), NULL, OS_MESG_BLOCK); }     /* the game's heap functions take the lock around their work ... */
 static inline void nat_heap_lock_give(void) { osSendMesg(nat_heap_lock(), NULL, OS_MESG_NOBLOCK); }   /* ... and give it back */
+/* the text display lock (the font mutex the text and HUD drawing hold around font selection and text calls): a one-token queue of its own */
+OSMesgQueue *nat_text_lock(void);
+static inline void nat_text_lock_take(void) { osRecvMesg(nat_text_lock(), NULL, OS_MESG_BLOCK); }
+static inline void nat_text_lock_give(void) { osSendMesg(nat_text_lock(), NULL, OS_MESG_NOBLOCK); }
 
 /* ---- libultra gu on native float matrices */
 float nat_rom_sinf(float x);                               /* libultra __sinf / __cosf, bit for bit (a private copy until the math unit lands) */

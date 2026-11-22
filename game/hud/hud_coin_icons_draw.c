@@ -15,6 +15,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_host.h"
 #include "native/nat_buf.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
@@ -65,9 +66,9 @@ s32 pp_hud_coin_icons_draw(s32 arg0)
     xy_addr = nat_frame_local(xy, sizeof xy, FRAME_SIZE, XY_OFF);
     text_addr = nat_frame_local(text, sizeof text, FRAME_SIZE, TEXT_OFF);
     pp_text_depth_set(0.0f);
-    rom_osRecvMesg(lock, 0, 1);
+    nat_text_lock_take();
     pp_text_font_set(nplayers == 1 ? 10 : 12);
-    rom_osSendMesg(lock, 0, 0);
+    nat_text_lock_give();
     justify = 0;
     justify_v = 1;
     if (nplayers > 0) {

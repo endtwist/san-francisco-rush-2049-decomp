@@ -16,6 +16,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_host.h"
 #include "native/nat_buf.h"
 #include "native/nat_bounds.h"
 #include "native/nat_idx.h"
@@ -86,7 +87,6 @@ s32 pp_hud_finish_panel_anim(s32 arg0)
     u8 pos_text[0x20];  /* the position and ordinal (frame +0xC8) */
     u8 time_text[0x20]; /* the best lap or time (frame +0xA8) */
     u32 line_addr, pos_addr, time_addr;
-    u32 lock = nat_map_n64(&arr_801461C0[4]);
     s32 n;
     s32 i;
     s32 finished = 0;
@@ -110,9 +110,9 @@ s32 pp_hud_finish_panel_anim(s32 arg0)
     pp_text_depth_set(0.0f);
     justify = 1;
     justify_v = 1;
-    rom_osRecvMesg(lock, 0, 1);
+    nat_text_lock_take();
     pp_text_font_set(10);
-    rom_osSendMesg(lock, 0, 0);
+    nat_text_lock_give();
 
     n = nplayers;
     if (n >= 2 && finished == n && (elimination_rule == 0 || team != 0)) {

@@ -413,15 +413,15 @@ void pp_playgame_state_change(void)
                     pp_font_size_set(3);
                     pp_font_size_set(9);
                     pp_font_size_set(8);
-                    rom_osRecvMesg(0x801461D0u, 0, 1);
+                    nat_text_lock_take();
                     pp_text_font_set(5);
-                    rom_osSendMesg(0x801461D0u, 0, 0);
-                    rom_osRecvMesg(0x801461D0u, 0, 1);
+                    nat_text_lock_give();
+                    nat_text_lock_take();
                     pp_text_font_set(6);
-                    rom_osSendMesg(0x801461D0u, 0, 0);
-                    rom_osRecvMesg(0x801461D0u, 0, 1);
+                    nat_text_lock_give();
+                    nat_text_lock_take();
                     pp_text_font_set(7);
-                    rom_osSendMesg(0x801461D0u, 0, 0);
+                    nat_text_lock_give();
                 }
                 pp_player_mode_set(-1, 0);
                 state = (s32)gstate;

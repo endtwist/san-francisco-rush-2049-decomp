@@ -41,8 +41,6 @@ void pp_heap_system_init(u16 count, u16 a);
 #define FRAME_MTX_OFFSET 1728u
 #define FRAME_DL_OFFSET 40128u     /* the frame's display list starts this far into the block */
 #define TASK_KIND_VIEW 2
-#define FONT_QUEUE 0x801461D0u
-#define FONT_QUEUE_SLOTS 0x801461FCu
 #define DEFAULT_FOV 90.0f
 
 void pp_game_late_init(void);
@@ -126,8 +124,7 @@ void pp_game_late_init(void)
     if (!unk_801147C0)
         {
             unk_801147C0 = 1;
-            rom_osCreateMesgQueue(FONT_QUEUE, FONT_QUEUE_SLOTS, 1);
-            rom_osSendMesg(FONT_QUEUE, 0, 0);
+            (void)nat_text_lock();      /* the font lock exists, its token in it */
         }
     text.font = -1;
 }

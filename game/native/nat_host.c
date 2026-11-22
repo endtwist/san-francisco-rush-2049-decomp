@@ -155,6 +155,20 @@ OSMesgQueue *nat_heap_lock(void)
     return &s_heap_lock;
 }
 
+static OSMesgQueue s_text_lock;
+static OSMesg s_text_lock_msg[1];
+static int s_text_lock_ready;
+
+OSMesgQueue *nat_text_lock(void)
+{
+    if (!s_text_lock_ready) {
+        osCreateMesgQueue(&s_text_lock, s_text_lock_msg, 1);
+        osSendMesg(&s_text_lock, NULL, OS_MESG_NOBLOCK);
+        s_text_lock_ready = 1;
+    }
+    return &s_text_lock;
+}
+
 void nat_mem_free(u32 addr)
 {
     OSMesgQueue *q = nat_heap_lock();

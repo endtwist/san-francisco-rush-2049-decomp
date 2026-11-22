@@ -13,6 +13,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_host.h"
 #include "native/nat_buf.h"
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"
@@ -31,9 +32,9 @@ s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
 
 static void slot_locked(s32 sel)
 {
-    rom_osRecvMesg(0x801461D0u, 0, 1);
+    nat_text_lock_take();
     pp_text_font_set(sel);
-    rom_osSendMesg(0x801461D0u, 0, 0);
+    nat_text_lock_give();
 }
 
 void pp_results_standings_stunt_draw(void)

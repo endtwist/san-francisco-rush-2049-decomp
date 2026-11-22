@@ -13,6 +13,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_host.h"
 #include "native/nat_bounds.h"
 #include "native/nat_idx.h"
 #include "native/nat_str.h"
@@ -96,9 +97,9 @@ void pp_results_standings_text(void)
     }
     if (results_title_boxes[0].handle == 0)
         return;
-    rom_osRecvMesg(0x801461D0u, 0, 1);
+    nat_text_lock_take();
     pp_text_font_set(0xDu);
-    rom_osSendMesg(0x801461D0u, 0, 0);
+    nat_text_lock_give();
     {
         u32 obj = nat_be32(lang_text.strings, (u32)nat_be16(lang_text.header, 0x36) * 4u + (u32)(results.record_kind * 4));
         s32 width = text_width(obj, -1);

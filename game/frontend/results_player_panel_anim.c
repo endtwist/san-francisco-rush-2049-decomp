@@ -13,6 +13,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_host.h"
 #include "native/nat_buf.h"
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"
@@ -59,7 +60,6 @@ s32 pp_results_player_panel_anim(Blit *blt)
 {
     u8 txt[TXT_LEN + 1], tmp[TMP_LEN + 1];
     u32 txt_addr, tmp_addr;
-    u32 lock = nat_map_n64(&arr_801461C0[4]);
     s32 i;
 
     (void)blt;
@@ -80,9 +80,9 @@ s32 pp_results_player_panel_anim(Blit *blt)
             continue;
         }
         rec = &NAT_AT(players, i);
-        rom_osRecvMesg(lock, 0, 1);
+        nat_text_lock_take();
         pp_text_font_set(0xB);
-        rom_osSendMesg(lock, 0, 0);
+        nat_text_lock_give();
         if (rec->port == 5)
             continue;
         joined = NAT_AT(unk_8015418C, i);
