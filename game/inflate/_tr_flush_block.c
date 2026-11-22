@@ -19,9 +19,7 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "deflate_native.h"
-#include "deflate_thunk.h"
 
 u32 _tr_flush_block(internal_state *s, const u8 *buf, u32 stored_len, s32 eof);
 void init_block(internal_state *s);

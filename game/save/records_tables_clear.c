@@ -7,25 +7,23 @@
  *
  * ROM: 0x800C9404 (124 bytes)
  *
- * Native: each table is cleared as a whole by the memset of the libc shim, from the address of the model's block that starts it
- * (round 3, U4: the stunt, battle, obstacle and circuit statistics are whole records tables of the model, stunt_stats, battle_stats,
- * obstacle_stats and circuit_stats; the best-time table arr_80150F88 is whole already).
+ * Native: each table is cleared as a whole from the model's blocks: the best-time rows (rank_weights and the halfwords arr_80150F88 holds
+ * of the same rows), stunt_stats (and the halfwords of arr_80151410), battle_stats, obstacle_stats and circuit_stats.
  */
 #include "pp_rt.h"
+#include <string.h>
 #include "native/types.h"
-#include "native/nat.h"
-#include "rom_calls.h"
-
-#undef records_tables_clear   /* rom_calls.h names every ROM function as a call macro; this file defines it */
 
 void records_tables_clear(void);
 
 /* records_tables_clear @ 0x800C9404 */
 void records_tables_clear(void)
 {
-    rom_memset(nat_map_n64(&arr_80150F88[0]), 0, 1152u);
-    rom_memset(nat_map_n64(&stunt_stats[0]), 0, 256u);
-    rom_memset(nat_map_n64(&battle_stats[0]), 0, 96u);
-    rom_memset(nat_map_n64(&obstacle_stats), 0, 24u);
-    rom_memset(nat_map_n64(&circuit_stats[0]), 0, 112u);
+    memset(rank_weights, 0, sizeof rank_weights);
+    memset(arr_80150F88, 0, sizeof arr_80150F88);
+    memset(stunt_stats, 0, sizeof stunt_stats);
+    memset(arr_80151410, 0, sizeof arr_80151410);
+    memset(battle_stats, 0, sizeof battle_stats);
+    memset(&obstacle_stats, 0, sizeof obstacle_stats);
+    memset(circuit_stats, 0, sizeof circuit_stats);
 }

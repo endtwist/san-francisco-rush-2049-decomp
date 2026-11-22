@@ -9,8 +9,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_nb.h"
 
 u8 *pp_strncpy(u8 *dest, const u8 *src, u32 n);
 

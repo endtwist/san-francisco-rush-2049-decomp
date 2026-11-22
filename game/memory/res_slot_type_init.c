@@ -10,7 +10,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 
 void pp_res_slot_type_init(s32 arg0);

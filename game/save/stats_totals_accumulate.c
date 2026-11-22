@@ -16,67 +16,84 @@
  *
  * ROM: 0x800F769C (1020 bytes)
  *
- * Native: the object, its model and the holder are handle records the model does not type, and the five totals tables are cut across
- * unrelated blocks of it. The function takes the handle chain and the totals as the typed shapes of records_rows.h (the registry
- * thunk builds them from the image and writes the changed bytes back; the caller passes the real records once the model has them).
+ * Native: the handle is a ProfileRef (profile slot -> data cell -> the note block, whose prog_a .. prog_e are the five tables, big-endian); the
+ * totals are the model's rank_weights (a, with the flag halfwords of arr_80150F88), stunt_stats (b, flags in arr_80151410), battle_stats (c),
+ * obstacle_stats (d) and circuit_stats (e).
  */
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_idx.h"
-#include "native/nat.h"
-#include "save/records_rows.h"
+#include "native/loaders/nl_core.h"
 
-typedef struct StatsHolder { const StatsTables *statistics; } StatsHolder;
-typedef struct StatsModel { const StatsHolder *holder; } StatsModel;
-typedef struct StatsObject { const StatsModel *model; } StatsObject;
+void stats_totals_accumulate(const ProfileRef *handle);
 
-void stats_totals_accumulate(const StatsObject *object, StatsTables *totals);
-
-/* stats_totals_accumulate @ 0x800F769C */
-void stats_totals_accumulate(const StatsObject *object, StatsTables *totals)
+void stats_totals_accumulate(const ProfileRef *handle)
 {
-    const StatsTables *s;
+    const ProfileBlock *data;
+    const u8 *row;
     s32 i;
     s32 j;
     s32 k;
-    if (!object->model->holder)
+    if (!handle->slot->next)
         return;
-    s = object->model->holder->statistics;
-    for (i = 0; i < 12; i++) {
-        totals->a[NAT_IDX(i, 12)].total = totals->a[i].total + s->a[i].total;
-        for (k = 0; k < 9; k++)
-            totals->a[i].count[NAT_IDX(k, 9)] = (u16)(totals->a[i].count[k] + s->a[i].count[k]);
-        totals->a[i].sum = totals->a[i].sum + s->a[i].sum;
-        totals->a[i].flags = (u16)(totals->a[i].flags | s->a[i].flags);
+    data = handle->slot->next->data;
+    for (i = 0; i < 12; i++) {                                   /* a: 96-byte rows */
+        RankWeights *t = &rank_weights[NAT_IDX(i, 12)];
+        row = &data->prog_a[96 * i];
+        t->sum = t->sum + nl_bef32(row + 64);
+        t->flagged = (u16)(t->flagged + nl_be16(row + 68));
+        t->count = (u16)(t->count + nl_be16(row + 70));
+        t->first_count = (u16)(t->first_count + nl_be16(row + 72));
+        t->second_count = (u16)(t->second_count + nl_be16(row + 74));
+        t->third_count = (u16)(t->third_count + nl_be16(row + 76));
+        t->samples = (u16)(t->samples + nl_be16(row + 78));
+        t->flag_count = (u16)(t->flag_count + nl_be16(row + 80));
+        t->flag_all_samples_count = (u16)(t->flag_all_samples_count + nl_be16(row + 82));
+        t->updates = (u16)(t->updates + nl_be16(row + 84));
+        t->distance = t->distance + nl_be32(row + 88);
+        arr_80150F88[i].unk_5C = (u16)(arr_80150F88[i].unk_5C | nl_be16(row + 92));
     }
-    for (i = 0; i < 4; i++) {
-        (void)NAT_IDX(i, 4);
-        if (totals->b[i].max0 < s->b[i].max0)
-            totals->b[i].max0 = s->b[i].max0;
-        if (totals->b[i].max1 < s->b[i].max1)
-            totals->b[i].max1 = s->b[i].max1;
-        totals->b[i].total = totals->b[i].total + s->b[i].total;
-        totals->b[i].count0 = (u16)(totals->b[i].count0 + s->b[i].count0);
-        totals->b[i].count1 = (u16)(totals->b[i].count1 + s->b[i].count1);
+    for (i = 0; i < 4; i++) {                                    /* b: 64-byte rows */
+        StuntStat *t = &stunt_stats[NAT_IDX(i, 4)];
+        row = &data->prog_b[64 * i];
+        if (t->maximum < nl_be32(row + 4))
+            t->maximum = nl_be32(row + 4);
+        if (t->rate < nl_be32(row + 8))
+            t->rate = nl_be32(row + 8);
+        t->total = t->total + nl_be32(row + 12);
+        t->frames = (u16)(t->frames + nl_be16(row + 16));
+        t->extra = (u16)(t->extra + nl_be16(row + 18));
         for (j = 0; j < 10; j++)
-            totals->b[i].sum[NAT_IDX(j, 10)] = totals->b[i].sum[j] + s->b[i].sum[j];
-        totals->b[i].flags = (u16)(totals->b[i].flags | s->b[i].flags);
+            t->counters[NAT_IDX(j, 10)] = t->counters[j] + nl_be32(row + 20 + 4 * j);
+        arr_80151410[i].unk_3C = (u16)(arr_80151410[i].unk_3C | nl_be16(row + 60));
     }
-    for (i = 0; i < 8; i++)
-        for (k = 0; k < 4; k++)
-            totals->c[NAT_IDX(i, 8)].count[NAT_IDX(k, 4)] = (u16)(totals->c[i].count[k] + s->c[i].count[k]);
-    for (i = 0; i != 1; i++) {
-        if (s->d[i].minimum > 0.0f && (totals->d[i].minimum == 0.0f || s->d[i].minimum < totals->d[i].minimum))
-            totals->d[i].minimum = s->d[i].minimum;
-        totals->d[i].total = totals->d[i].total + s->d[i].total;
-        for (k = 0; k < 5; k++)
-            totals->d[i].count[NAT_IDX(k, 5)] = (u16)(totals->d[i].count[k] + s->d[i].count[k]);
+    for (i = 0; i < 8; i++) {                                    /* c: 12-byte rows */
+        BattleStat *t = &battle_stats[NAT_IDX(i, 8)];
+        row = &data->prog_c[12 * i];
+        t->count = (u16)(t->count + nl_be16(row + 4));
+        t->wins = (u16)(t->wins + nl_be16(row + 6));
+        t->others = (u16)(t->others + nl_be16(row + 8));
+        t->absolute = (u16)(t->absolute + nl_be16(row + 10));
     }
-    for (k = 0; k < 4; k++) {
-        for (j = 0; j < 6; j++)
-            totals->e[NAT_IDX(k, 4)].count[NAT_IDX(j, 6)] = (u16)(totals->e[k].count[j] + s->e[k].count[j]);
-        if (totals->e[k].maximum < s->e[k].maximum)
-            totals->e[k].maximum = s->e[k].maximum;
-        totals->e[k].total = totals->e[k].total + s->e[k].total;
+    row = data->prog_d;                                          /* d: one 24-byte row */
+    if (nl_bef32(row + 4) > 0.0f && (obstacle_stats.minimum == 0.0f || nl_bef32(row + 4) < obstacle_stats.minimum))
+        obstacle_stats.minimum = nl_bef32(row + 4);
+    obstacle_stats.total = obstacle_stats.total + nl_bef32(row + 8);
+    obstacle_stats.count = (u16)(obstacle_stats.count + nl_be16(row + 12));
+    obstacle_stats.finished = (u16)(obstacle_stats.finished + nl_be16(row + 14));
+    obstacle_stats.sum = (u16)(obstacle_stats.sum + nl_be16(row + 16));
+    obstacle_stats.enabled = (u16)(obstacle_stats.enabled + nl_be16(row + 18));
+    obstacle_stats.enabled_finished = (u16)(obstacle_stats.enabled_finished + nl_be16(row + 20));
+    for (k = 0; k < 4; k++) {                                    /* e: 28-byte rows */
+        CircuitStat *t = &circuit_stats[NAT_IDX(k, 4)];
+        row = &data->prog_e[28 * k];
+        t->total = (u16)(t->total + nl_be16(row + 4));
+        for (j = 0; j < 3; j++)
+            t->count[NAT_IDX(j, 3)] = (u16)(t->count[j] + nl_be16(row + 6 + 2 * j));
+        t->unkC = (u16)(t->unkC + nl_be16(row + 12));
+        t->unkE = (u16)(t->unkE + nl_be16(row + 14));
+        if (t->best < nl_be16(row + 16))
+            t->best = nl_be16(row + 16);
+        t->sum = (s32)((u32)t->sum + nl_be32(row + 24));
     }
 }

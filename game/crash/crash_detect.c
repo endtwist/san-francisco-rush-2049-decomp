@@ -19,12 +19,11 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_idx.h"
-#include "rom_calls.h"
 #include "crash/crash.h"
 
 f32 pp_vec3_length(const f32 *v);
+void b_803914B4_hit_event(s32 a, s32 b, s32 c);   /* battle overlay (battle/src/battle_rules.c) */
 
 /* the crash statement block of the ROM: the caller has checked car->enabled == 0 */
 static void crash_set(Car *car)
@@ -33,7 +32,7 @@ static void crash_set(Car *car)
     s32 slot8 = (s8)slot;
 
     if (game_mode == 6 || game_mode == 4)
-        pp_call_v(0x803914B4u, "iii", "overlay_803914B4", 3, pp_ai((u32)slot8), pp_ai((u32)slot8), pp_ai((u32)-1));   /* battle overlay: hit event */
+        b_803914B4_hit_event(slot8, slot8, -1);   /* battle overlay: hit event */
     car->enabled = 1;
 }
 

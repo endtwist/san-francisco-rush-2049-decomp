@@ -17,8 +17,10 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_idx.h"
-#include "rom_calls.h"
 #include "crash/crash.h"
+
+typedef struct RoadPointV RoadPointV;   /* s16 x, y, z: the layout of RoadPoint */
+void car_place_on_path(s16 mode, Car *state, s32 callbackFlag, const RoadPointV *route_pts, const RoadPointV *route_set);
 
 void crash_wreck_timer(s32 index_w)
 {
@@ -35,7 +37,7 @@ void crash_wreck_timer(s32 index_w)
         if (car->enabled == 0)
             return;
         rec->respawn_event = -1;
-        car_place_on_path(2, nat_map_n64(car), 0);
+        car_place_on_path(2, car, 0, (const RoadPointV *)route_pts->pts, NULL);
         rec->clear = 1;
         rec->wreck_time = car->clock;
     } else if (rec->clear == 1) {

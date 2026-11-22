@@ -8,8 +8,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_nb.h"
 
 f32 pp_vec3_length(const f32 *v);
 

@@ -15,9 +15,7 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "deflate_native.h"
-#include "deflate_thunk.h"
 
 s32 _tr_tally(internal_state *s, u32 dist, u32 lc);
 

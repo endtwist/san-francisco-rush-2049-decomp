@@ -9,7 +9,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 
 s8 pp_res_slot_loaded_get(s32 arg0);

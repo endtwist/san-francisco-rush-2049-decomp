@@ -17,7 +17,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "deflate_native.h"
 
 void _tr_init(internal_state *s);

@@ -9,8 +9,6 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_idx.h"
-#include "native/nat.h"
-#include "native/nat_thunk_buf.h"
 
 void mat3_mul(const f32 (*m)[3], const f32 (*in)[3], f32 (*out)[3]);
 

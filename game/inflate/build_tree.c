@@ -14,7 +14,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "deflate_native.h"
 
 void build_tree(internal_state *s, tree_desc_s *desc);

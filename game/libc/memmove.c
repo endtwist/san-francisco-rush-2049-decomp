@@ -11,8 +11,6 @@
 #include <string.h>
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_view.h"
 
 void *pp_memmove(void *dst, const void *src, u32 n);
 

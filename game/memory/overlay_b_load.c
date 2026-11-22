@@ -12,7 +12,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "rom_calls.h"
 
 void pp_game_load_overlay(u32 dst, u32 name, u32 end, u32 bss_end, u32 rom_start, u32 bss_start, s8 *loaded, u32 rom);

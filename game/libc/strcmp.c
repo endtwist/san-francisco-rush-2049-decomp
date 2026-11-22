@@ -9,8 +9,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_nb.h"
 
 s32 pp_strcmp(const u8 *s1, const u8 *s2);
 

@@ -9,7 +9,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 s32 pp_audio_frame_callback_set(s32 arg0);
 

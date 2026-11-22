@@ -11,7 +11,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "deflate_native.h"
 
 void scan_tree(internal_state *s, ct_data_s *tree, s32 max_code);

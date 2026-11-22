@@ -13,8 +13,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_stage.h"
 
 void pp_tree_insert(unk_80143F58_t *t, heap_800992AC_960 **pp, heap_800992AC_960 *n);
 extern s32 pp_snd_priority_cmp(heap_800992AC_960 *arg0, heap_800992AC_960 *arg1);

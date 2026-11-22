@@ -1,8 +1,7 @@
 /*
  * crash — declarations for the car crash chain: detection, wreck timer, effect spawner.
  *
- * These three functions run on the RDRAM mirror (N64 addresses in, callees through
- * pp_call) and are registered for dispatch by crash10_adapters.c.
+ * These three functions are native C on the typed car and car-data records.
  *
  * crash_detect: per-car crash detection after the
  * physics step. Sets the crash byte at car+0x640 on a body impact, overspeed or spin

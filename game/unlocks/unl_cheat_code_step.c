@@ -10,7 +10,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 s32 unl_cheat_code_step(void);
 

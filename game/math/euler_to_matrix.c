@@ -10,11 +10,9 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_thunk_buf.h"
-#include "rom_calls.h"
 
-#undef euler_to_matrix   /* rom_calls.h names every ROM function as a call macro; this file defines it */
+float gc_rom_sinf(float x);
+float gc_rom_cosf(float x);
 
 void euler_to_matrix(f32 (*matrix)[3], const f32 *angle);
 
@@ -28,12 +26,12 @@ void euler_to_matrix(f32 (*matrix)[3], const f32 *angle)
     f32 cz;
     f32 sz;
     f32 product;
-    cx = rom_cosf(angle[0]);
-    sx = rom_sinf(angle[0]);
-    cy = rom_cosf(angle[1]);
-    sy = rom_sinf(angle[1]);
-    cz = rom_cosf(angle[2]);
-    sz = rom_sinf(angle[2]);
+    cx = gc_rom_cosf(angle[0]);
+    sx = gc_rom_sinf(angle[0]);
+    cy = gc_rom_cosf(angle[1]);
+    sy = gc_rom_sinf(angle[1]);
+    cz = gc_rom_cosf(angle[2]);
+    sz = gc_rom_sinf(angle[2]);
     product = sy * sx;
     matrix[2][1] = sx;
     matrix[0][0] = cy * cz - product * sz;

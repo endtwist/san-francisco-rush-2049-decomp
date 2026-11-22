@@ -11,8 +11,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_stage.h"
 
 typedef void (*TreeWalkFn)(heap_800992AC_960 *node, s32 index);
 

@@ -12,9 +12,7 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "deflate_native.h"
-#include "deflate_thunk.h"
 
 void flush_pending(z_stream_s *strm);
 

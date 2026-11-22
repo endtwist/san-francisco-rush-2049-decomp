@@ -12,7 +12,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 f32 pp_tanf(f32 x);
 f32 pp_modff(f32 input, f32 *ip);   /* libm modff (game/runtime/shims/gen/modff.c) */

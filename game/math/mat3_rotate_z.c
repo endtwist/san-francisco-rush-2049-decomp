@@ -9,11 +9,9 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_thunk_buf.h"
-#include "rom_calls.h"
 
-#undef mat3_rotate_z   /* rom_calls.h names every ROM function as a call macro; this file defines it */
+float gc_rom_sinf(float x);
+float gc_rom_cosf(float x);
 
 void mat3_rotate_z(f32 angle, f32 (*uv)[3]);
 
@@ -25,8 +23,8 @@ void mat3_rotate_z(f32 angle, f32 (*uv)[3])
     f32 cost;
     s32 i;
     if (angle < -0.0001f || angle > 0.0001f) {
-        sint = rom_sinf(angle);
-        cost = rom_cosf(angle);
+        sint = gc_rom_sinf(angle);
+        cost = gc_rom_cosf(angle);
         for (i = 0; i < 3; i++) {
             ut = uv[0][i] * cost - uv[1][i] * sint;
             uv[1][i] = uv[1][i] * cost + uv[0][i] * sint;

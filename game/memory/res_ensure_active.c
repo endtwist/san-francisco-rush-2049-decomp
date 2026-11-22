@@ -10,7 +10,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "rom_calls.h"
 void pp_res_slot_activate(s32 index);
 s32 pp_res_slot_find(s32 arg0, s8 arg1);

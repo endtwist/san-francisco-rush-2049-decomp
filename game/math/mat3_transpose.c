@@ -7,8 +7,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_thunk_buf.h"
 
 void mat3_transpose(f32 (*a)[3]);
 

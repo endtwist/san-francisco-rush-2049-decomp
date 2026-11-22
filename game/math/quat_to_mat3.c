@@ -12,8 +12,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_nb.h"
 
 void pp_quat_to_mat3(f32 *mat, const f32 *q, s32 normal);
 

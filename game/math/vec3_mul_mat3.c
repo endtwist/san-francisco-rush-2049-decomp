@@ -8,8 +8,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_view.h"
 
 void vec3_mul_mat3(const f32 *vec, f32 *out, const f32 *mat);
 

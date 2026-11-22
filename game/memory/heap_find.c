@@ -10,7 +10,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_heap.h"
 
 Heap *pp_heap_find(u32 address);

@@ -7,32 +7,24 @@
  *
  * ROM: 0x800C9480 (168 bytes)
  *
- * Native: the owner table is 12 x 3 x 5 handles of the entries that own the best times; the model cuts it across several blocks, so
- * the function takes it as the typed shape RecordOwners (records_rows.h: the registry thunk reads it from the image and writes it
- * back; the caller passes the table once the model keeps it whole). The two name tables are cleared by the libc memset from the
- * model's blocks.
+ * Native: the owner table is rank_ids (12 tracks x 15 entries), the two name tables are name_table and arr_80151A78.
  */
 #include "pp_rt.h"
+#include <string.h>
 #include "native/types.h"
-#include "native/nat.h"
-#include "save/records_rows.h"
-#include "rom_calls.h"
 
-#undef records_reset   /* rom_calls.h names every ROM function as a call macro; this file defines it */
-
-void records_reset(RecordOwners *owners);
+void records_tables_clear(void);
+void records_reset(void);
 
 /* records_reset @ 0x800C9480 */
-void records_reset(RecordOwners *owners)
+void records_reset(void)
 {
     s32 i;
-    s32 j;
     s32 k;
     records_tables_clear();
     for (i = 0; i < 12; i++)
-        for (j = 0; j < 3; j++)
-            for (k = 0; k < 5; k++)
-                owners->entry[i][j][k] = (u32)-1;
-    rom_memset(nat_map_n64(&name_table[0]), 0, 260);
-    rom_memset(nat_map_n64(&arr_80151A78[0]), 0, 40);
+        for (k = 0; k < 15; k++)
+            rank_ids[i].id[k] = -1;
+    memset(name_table, 0, sizeof name_table);
+    memset(arr_80151A78, 0, sizeof arr_80151A78);
 }

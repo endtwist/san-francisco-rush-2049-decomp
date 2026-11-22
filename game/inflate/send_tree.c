@@ -13,9 +13,7 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "deflate_native.h"
-#include "deflate_thunk.h"
 
 #define REP_3_6 16
 #define REPZ_3_10 17

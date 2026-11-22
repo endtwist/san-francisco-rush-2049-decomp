@@ -10,10 +10,11 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
+#include "native/nat.h"
 void pp_menu_input_sound_play(s32 arg0);
+void pp_ui_box_release(arr_80116DE4_t *box);
+void pp_results_screen_mode_set(s32 mode);
 
 void pp_unlocks_msg_update(void);
 s32 pp_viDeadlinePassed(void);   /* runtime/shims/gen/viDeadlinePassed.c */
@@ -31,7 +32,7 @@ void pp_unlocks_msg_update(void)
                 NAT_AT(new_flag, i).flag = 0;
             }
         } else if (NAT_AT(results_boxes, i).handle != 0) {
-            ui_box_release(NAT_AT(results_boxes, i).handle);
+            pp_ui_box_release((arr_80116DE4_t *)nat_map_host(NAT_AT(results_boxes, i).handle));
             NAT_AT(results_boxes, i).handle = 0;
         }
     }
@@ -41,10 +42,10 @@ void pp_unlocks_msg_update(void)
     }
     if (done == 1) {
         if (results_80143CE8.circuit_code_ready)
-            results_screen_mode_set(2);
+            pp_results_screen_mode_set(2);
         else if (game_mode == 0 || game_mode == 3 || game_mode == 2)
-            results_screen_mode_set(3);
+            pp_results_screen_mode_set(3);
         else
-            results_screen_mode_set(0);
+            pp_results_screen_mode_set(0);
     }
 }

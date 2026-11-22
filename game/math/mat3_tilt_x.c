@@ -11,11 +11,9 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_idx.h"
-#include "native/nat.h"
-#include "native/nat_thunk_buf.h"
-#include "rom_calls.h"
 
-#undef mat3_tilt_x   /* rom_calls.h names every ROM function as a call macro; this file defines it */
+float gc_rom_sinf(float x);
+float gc_rom_cosf(float x);
 
 void mat3_tilt_x(f32 angle, f32 (*uv)[3]);
 
@@ -27,8 +25,8 @@ void mat3_tilt_x(f32 angle, f32 (*uv)[3])
     f32 cost;
     s32 i;
     if (angle < -0.001f || angle > 0.001f) {
-        sint = rom_sinf(angle);
-        cost = rom_cosf(angle);
+        sint = gc_rom_sinf(angle);
+        cost = gc_rom_cosf(angle);
         for (i = 0; i < 3; i++) {
             (void)NAT_IDX(i, 3);
             ut = uv[i][1] * cost - uv[i][2] * sint;

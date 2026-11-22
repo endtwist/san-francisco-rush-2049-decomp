@@ -25,7 +25,7 @@
  *   s04 state; after every frame its cheat state must equal the logged words,
  *   and at the end every byte of the s02 / s05 slices it can write must match.
  */
-#include "../unlocks.h"
+#include "unlocks.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

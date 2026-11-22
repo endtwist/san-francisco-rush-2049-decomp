@@ -9,7 +9,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 void pp_audio_frame_callback_clear(s32 arg0);
 

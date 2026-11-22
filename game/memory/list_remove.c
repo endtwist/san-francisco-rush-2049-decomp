@@ -15,7 +15,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_links.h"
 
 typedef struct ListLink { void *next; void *prev; } ListLink;

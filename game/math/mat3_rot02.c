@@ -9,8 +9,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_thunk_buf.h"
 
 void mat3_rot02(f32 sine, f32 cosine, f32 (*m)[3]);
 

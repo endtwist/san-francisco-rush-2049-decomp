@@ -9,7 +9,6 @@
 #include <string.h>
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_view.h"
 
 const char *pp_strstr(const char *haystack, const char *needle);

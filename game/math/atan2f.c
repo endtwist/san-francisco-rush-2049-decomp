@@ -10,8 +10,9 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "rom_calls.h"
+
+f32 pp_atanf(f32 arg0);
+f32 atanf_pos(f32 arg0);
 
 f32 pp_atan2f(f32 y, f32 x);
 
@@ -23,18 +24,18 @@ f32 pp_atan2f(f32 y, f32 x)
             return (f32)0;
         }
         if (y > 0.0f) {
-            return unk_801238F4;
+            return 1.57079637f;
         }
-        return unk_801238F8;
+        return (-1.57079637f);
     }
     if (x < 0.0f) {
         if (y >= 0.0f) {
-            return unk_801238FC - atanf_pos(-y / x);
+            return 3.14159274f - atanf_pos(-y / x);
         }
-        return atanf_pos(y / x) + unk_80123900;
+        return atanf_pos(y / x) + (-3.14159274f);
     }
     if (y > (f32)0) {
-        return rom_atanf(y / x);
+        return pp_atanf(y / x);
     }
-    return -rom_atanf(-y / x);
+    return -pp_atanf(-y / x);
 }

@@ -10,8 +10,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_nb.h"
 #include "rom_calls.h"
 f32 pp_atan2f(f32 y, f32 x);
 

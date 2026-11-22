@@ -11,7 +11,6 @@
 #include "pp_rt.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 f32 asin_acos_kernel(f32 x, s32 flag);
 

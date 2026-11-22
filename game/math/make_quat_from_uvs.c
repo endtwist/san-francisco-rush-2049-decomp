@@ -10,8 +10,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_thunk_buf.h"
 
 void make_quat_from_uvs(const f32 (*m)[3], f32 *q);
 

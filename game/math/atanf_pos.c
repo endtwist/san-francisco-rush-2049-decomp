@@ -11,7 +11,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 static f32 atanf_poly(f32 arg0);
 f32 atanf_pos(f32 arg0);

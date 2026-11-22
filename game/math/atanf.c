@@ -7,7 +7,8 @@
  * ROM: 0x8008C720 (72 bytes)
  */
 #include "pp_rt.h"
-#include "rom_calls.h"
+
+f32 atanf_pos(f32 arg0);
 
 f32 pp_atanf(f32 arg0);
 

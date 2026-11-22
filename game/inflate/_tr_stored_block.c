@@ -15,9 +15,7 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "deflate_native.h"
-#include "deflate_thunk.h"
 
 void _tr_stored_block(internal_state *s, const u8 *buf, u32 stored_len, s32 eof);
 void bi_windup(internal_state *s);

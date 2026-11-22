@@ -9,8 +9,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_nb.h"
 
 s32 pp_memcmp(const u8 *left, const u8 *right, s32 count);
 

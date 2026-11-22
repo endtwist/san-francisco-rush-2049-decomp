@@ -13,7 +13,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "deflate_native.h"
 
 void gen_bitlen(internal_state *s, tree_desc_s *desc);

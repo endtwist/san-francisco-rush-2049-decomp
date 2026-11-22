@@ -13,9 +13,7 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "deflate_native.h"
-#include "deflate_thunk.h"
 
 u32 longest_match(internal_state *s, u16 cur_match);
 

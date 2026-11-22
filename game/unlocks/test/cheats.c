@@ -14,7 +14,7 @@
  * ROM: 0x8039C910 (1844 bytes)  unl_cheats_screen
  * ROM: 0x8039B120 (244 bytes)  unl_circuit_progress
  */
-#include "../unlocks.h"
+#include "unlocks.h"
 
 static u32 call(u32 fn, u32 a0, u32 a1, u32 a2, u32 a3)
 {
