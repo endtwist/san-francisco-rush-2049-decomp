@@ -58,7 +58,7 @@ s32 gc_audio_sp_task_start(u32 t)
     n = pp_ld_u32(t + 0x34);                         /* data_size = SFD count       */
     if (gc_audio_task_hook)
         gc_audio_task_hook(data, n);
-    return gc_audio_submit_task(gc_rdram, data & 0x1FFFFFFFu, n);
+    return gc_audio_submit_sfd(data, n);
 }
 
 /* __scTaskComplete for an audio task: done message, current RSP task cleared (__scHandleRSP) */

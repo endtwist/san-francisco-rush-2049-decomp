@@ -2,9 +2,9 @@
  * audio_out — host audio output bridge.
  *
  * Producer (game thread): the platform layer calls gc_audio_submit_task() at
- * the point where the game hands a MusyX audio task (OSTask type 2) to the RSP
- * (osSpTaskStart in the host shims). The task's SFD blocks are read from the
- * RDRAM mirror and synthesised by the high-level mixer (mixer.h) into a
+ * the point where the game hands a MusyX audio task to the platform layer
+ * (nat_audio_task_submit, through the sink gc_audio_attach registers). The task's
+ * AudioBlocks are synthesised by the high-level mixer (mixer.h) into a
  * lock-free single-producer / single-consumer ring of float stereo frames.
  *
  * Consumer (real-time audio thread): the host's audio callback (CoreAudio)
@@ -17,6 +17,7 @@
 #define GAMECORE_AUDIO_AUDIO_OUT_H
 
 #include "../core/core.h"
+typedef struct AudioBlock AudioBlock;   /* native/types.h */
 
 #ifdef __cplusplus
 extern "C" {
@@ -26,10 +27,12 @@ extern "C" {
  * Must not race with gc_audio_render (call before starting the host stream). */
 void gc_audio_init(double out_rate, int interp);
 
-/* Game thread: synthesise one audio task from the RDRAM image (big-endian,
- * gc_rdram in the game). data_ptr / nsfd = the OSTask's data_ptr / data_size.
+/* Game thread: synthesise one audio task from its AudioBlocks (the commands and their number of the platform layer's AudioTask).
  * Returns frames queued (frames dropped if the ring is full are not counted). */
-int gc_audio_submit_task(const u8* rdram, u32 data_ptr, u32 nsfd);
+int gc_audio_submit_task(const AudioBlock* blocks, u32 nblocks);
+
+/* Registers the mixer as the sink of nat_audio_task_submit and as the reader of sample bytes (the state's address map). */
+void gc_audio_attach(void);
 
 /* Audio thread: copy up to `frames` interleaved float stereo frames into out;
  * the rest is zero-filled. Returns the frames that came from the ring. */

@@ -50,6 +50,9 @@
 
 RaceHooks race_hooks;
 
+void race_passed_checkpoint(Car *car, f32 t);
+void pp_race_record_init(Car *car, CarData *rec);
+
 #define CARS 6                  /* car records and slots of a race */
 #define KIND_LOCAL_HUMAN 6      /* SlotStatus.kind_7 of a local player's slot */
 #define OWNER_INPUT 2           /* Car.kind of a car driven from an input struct */

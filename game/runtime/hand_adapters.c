@@ -18,8 +18,11 @@
  */
 #include "pp_rt.h"
 #include <stdio.h>
+#include "native/types.h"
 #include "native/nat.h"
 #include "race/race.h"
+void race_passed_checkpoint(Car *car, f32 t);
+void pp_race_record_init(Car *car, CarData *rec);
 /* racebattle hand ports without a generated twin: compiled into this
  * translation unit because ported/Makefile's HAND_SRCS lists only race.c
  * (ported/ outside hand/ is not ours); libgamecore.a builds them as their

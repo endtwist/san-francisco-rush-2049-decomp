@@ -21,7 +21,7 @@ endforeach()
 
 add_library(gamecore STATIC ${GC_SRCS})
 target_include_directories(gamecore PUBLIC
-  "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_CURRENT_SOURCE_DIR}/core")
+  "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_CURRENT_SOURCE_DIR}/core" "${CMAKE_CURRENT_SOURCE_DIR}/runtime")
 # MIPS FPU has no FMA: keep single-precision rounding identical to the ROM.
 target_compile_options(gamecore PRIVATE -ffp-contract=off -Wall -Wextra
   -Wno-unused-parameter -Wno-unused-but-set-variable)

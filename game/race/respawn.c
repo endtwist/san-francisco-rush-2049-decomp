@@ -57,6 +57,7 @@ s32 pp_viDeadlinePassed(void);
 #undef path_pos_advance
 
 void race_respawn_place(Car *car);
+void race_passed_checkpoint(Car *car, f32 t);
 void pp_syminit(Car *car);
 void pp_respawn_node_select(Car *car, s32 *out_path, s32 *out_node);
 void car_route_marker_init(const Car *car, s16 point);

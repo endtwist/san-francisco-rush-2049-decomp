@@ -27,7 +27,6 @@
 #define GAMECORE_RACE_H
 
 #include "../core/core.h"
-#include "../native/types.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -137,7 +136,7 @@ extern RaceHooks race_hooks;     /* zero-initialised: sfx/hud/format_time loud s
 
 /* ---- decompiled functions ---------------------------------------------- */
 void race_check_checkpoints(void);                  /* 0x800F8EC8 */
-void race_passed_checkpoint(Car *car, f32 t);       /* 0x800D24C8 */
+/* 0x800D24C8 race_passed_checkpoint(Car *car, f32 t): native, typed (race.c); declared by the files that include native/types.h */
 void race_rank_update(void);                        /* 0x800D1AB0 */
 void race_finish_place(s32 slot, f32 t);            /* 0x800D1CE0 */
 void race_lap_time_record(s32 slot, f32 t);         /* 0x800D2054 */
@@ -169,7 +168,7 @@ void race_car_snapshot(s32 car_index, s32 unused);  /* 0x800D4D84 */
 
 /* 0x800EC270: per-car race-record checkpoint init at race start (a0 = car,
  * a1 = record). Called from the race/car init 0x800EC2F8 (not decompiled). */
-void pp_race_record_init(Car *car, CarData *rec);   /* 0x800EC270 */
+/* 0x800EC270 pp_race_record_init(Car *car, CarData *rec): native, typed (race.c) */
 
 /* Race clock: fragment of sim_step 0x800E6AF8 (0x800E6B40..0x800E6B9C):
  * while RACE_G_RUNNING != 0, ticks = ++RACE_G_TICKS; RACE_G_RACE_CLOCK =
@@ -201,7 +200,7 @@ s32  race_branch_map(s32 node, s32 pos, s32 *out_node, s32 *out_pos, s32 stop_ty
 s32  race_replay_step(s32 player, u32 dt_out);  /* 0x800E5D64 mode-2 replay reader */
 void race_route_progress(void);                 /* 0x800D169C mode 5 */
 void race_car_reset(s32 action, s32 index);     /* 0x800E543C */
-void race_respawn_place(Car *car);               /* 0x800D3B28 */
+/* 0x800D3B28 race_respawn_place(Car *car): native, typed (respawn.c) */
 void race_frame_players(void);                  /* 0x800EC0DC */
 void race_frame_update(void);                   /* 0x800FA9B4 per-frame race update */
 void race_player_update(void);                  /* 0x800EB90C per-viewport camera / contacts */

@@ -5,28 +5,30 @@
  * sample bytes each voice points at, resamples them at the voice pitch, applies
  * the four per-voice envelope ramps and mixes to float stereo.
  *
- * Voice contract (what the CPU engine writes per voice, 0x50 bytes, BE):
- *   +0x00 u32 env[4]      Q16.16 gains for {left, right, send cc0, send e50}
- *                         (gain = (env >> 16) / 32768)
- *   +0x10 s32 env_step[4] added per DAC frame
- *   +0x20 u16 pitch_frac  Q0.16 start phase; +0x22 u16 pitch_step Q4.12 source
+ * Voice contract (what the CPU engine writes per voice, an AudioCmd of native/types.h; the offsets are the N64 record's):
+ *   +0x00 u32 start[4]    Q16.16 gains for {left, right, send cc0, send e50}
+ *                         (gain = (start >> 16) / 32768)
+ *   +0x10 s32 step[4]     added per DAC frame
+ *   +0x20 u16 phase       Q0.16 start phase; +0x22 u16 rate Q4.12 source
  *                         samples per DAC frame
- *   +0x24 catsrc[2]       {u32 p1, u32 p2, u16 n1, u16 n2}: ADPCM block bytes =
- *                         p1[0..n1) ++ p2[0..n2) (sample-cache lines); [0] is the
+ *   +0x24 pieces[2]       {u32 ram[2], u16 len[2]}: ADPCM block bytes =
+ *                         ram[0][0..len[0]) ++ ram[1][0..len[1]) (sample-cache lines); [0] is the
  *                         current position, [1] the loop-start blocks
- *   +0x3C u8 frames[2]    32-sample frames to decode from catsrc[0] / [1]
- *   +0x3E u8 skip[2]      skip >= 32: first block's A frame is skipped; the low
+ *   +0x3C blocks_a/b      32-sample frames to decode from pieces[0] / [1]
+ *   +0x3E skip_a/b        skip >= 32: first block's A frame is skipped; the low
  *                         5 bits are the start offset inside the first frame
  *   +0x40 u32 codebook    0x100-byte codebook (engine's codebook cache)
- *   +0x44 u32 out         non-zero on the last voice: output buffer (ends list)
- *   +0x48 u16 end, +0x4A u16 restart (bit 15: index into the catsrc[1] frames,
- *         else into catsrc[0]'s), +0x4E u16 start bias
+ *   +0x44 u32 output      non-zero on the last voice: output buffer (ends list)
+ *   +0x48 u16 end_a, +0x4A u16 end_b (restart: bit 15: index into the pieces[1] frames,
+ *         else into pieces[0]'s), +0x4E u16 loop_skip (start bias)
  * Positions are counted in decoded samples from the first decoded frame of
- * catsrc[0]. These fields are the CPU->RSP data contract, not code from any
- * RSP implementation.
+ * pieces[0]. These fields are the CPU->RSP data contract, not code from any
+ * RSP implementation. A block is the native AudioBlock the engine hands to the platform layer
+ * (nat_audio_task_submit); the sample bytes are read through gc_mixer_sample_bytes.
  *
  * ROM: none (C helper)
  */
+#include "../native/types.h"
 #include "mixer.h"
 #include "musyx_adpcm.h"
 #include <math.h>
@@ -36,18 +38,12 @@
 #define BUFS    (MAXFR * 32 + 64)
 #define HIST    64
 
-/* ---- RDRAM (big-endian) ---- */
-static u32 rd32(const u8* r, u32 a)
+/* ---- the sample bytes: the host pointer of `n` bytes at the N64 physical address `phys` (set by the platform glue; audio_out.c) ---- */
+const u8* (*gc_mixer_sample_bytes)(u32 phys, u32 n);
+
+static const u8* sample_bytes(u32 phys, u32 n)
 {
-    a &= 0x7FFFFF;
-    if (a > GC_RDRAM_SIZE - 4) return 0;
-    return (u32)r[a] << 24 | (u32)r[a + 1] << 16 | (u32)r[a + 2] << 8 | r[a + 3];
-}
-static u16 rd16(const u8* r, u32 a)
-{
-    a &= 0x7FFFFF;
-    if (a > GC_RDRAM_SIZE - 2) return 0;
-    return (u16)(r[a] << 8 | r[a + 1]);
+    return gc_mixer_sample_bytes(phys & 0x1FFFFFFFu, n);
 }
 
 /* ---- windowed-sinc table: sinc(x) * kaiser(x / ZC), x in [0, ZC] ---- */
@@ -107,12 +103,13 @@ u32 gc_mixer_voice_mask = 0xFFFFFFFFu;  /* diagnostics: voices to mix */
  * saturate after every voice's accumulation, -1 = off */
 int gc_mixer_sat_mode = 0;
 
-static void gather(const u8* r, u32 cs, u8* dst, int cap, int* len)
+static void gather(const AudioPieces* pc, u8* dst, int cap, int* len)
 {
-    u32 p1 = rd32(r, cs) & 0x1FFFFFFF, p2 = rd32(r, cs + 4) & 0x1FFFFFFF;
-    int n1 = rd16(r, cs + 8), n2 = rd16(r, cs + 10), n = 0, i;
-    for (i = 0; i < n1 && n < cap; i++) dst[n++] = r[(p1 + i) & 0x7FFFFF];
-    for (i = 0; i < n2 && n < cap; i++) dst[n++] = r[(p2 + i) & 0x7FFFFF];
+    int n1 = pc->len[0], n2 = pc->len[1], n = 0;
+    if (n1 > cap) n1 = cap;
+    if (n1 > 0) { memcpy(dst, sample_bytes(pc->ram[0], (u32)n1), (size_t)n1); n = n1; }
+    if (n2 > cap - n) n2 = cap - n;
+    if (n2 > 0) { memcpy(dst + n, sample_bytes(pc->ram[1], (u32)n2), (size_t)n2); n += n2; }
     *len = n;
 }
 
@@ -219,14 +216,13 @@ static void save_tail(const Src* s, s16* tail, int* ntail, double pos_last)
 
 static Src g_src;   /* scratch; the mixer is not re-entrant */
 
-int gc_mixer_render_sfd(GcMixer* m, const u8* r, u32 sfd, float* out, int cap)
+int gc_mixer_render_block(GcMixer* m, const AudioBlock* blk, float* out, int cap)
 {
     double ratio = m->out_rate > 0 ? GC_MIXER_N64_RATE / m->out_rate : 1.0;
     double tau0 = m->out_rate > 0 ? m->phase : 0.0;
     int nout = 0, v, i;
     double t;
     float send0[GC_MIXER_SUBFRAME + 1];
-    sfd &= 0x1FFFFFFF;
 
     /* Release offsets: the SFD header's voice mask (+0x04) names the voices
      * that stopped; each one's last mixed value is added to a per-mix offset
@@ -234,9 +230,9 @@ int gc_mixer_render_sfd(GcMixer* m, const u8* r, u32 sfd, float* out, int cap)
      * mid-wave fades out instead of clicking (observed in
      * emulator recordings). The offset is a DC level on L/R. */
     {
-        u32 mask = rd32(r, sfd + 4);
+        u32 mask = blk->changed;
         int k;
-        if (rd32(r, sfd + 0xC)) m->fx_seen++;
+        if (blk->loop != NULL) m->fx_seen++;
         m->base_prev[0] = m->base[0];
         m->base_prev[1] = m->base[1];
         for (v = 0; v < 32; v++)
@@ -275,44 +271,41 @@ int gc_mixer_render_sfd(GcMixer* m, const u8* r, u32 sfd, float* out, int cap)
     }
 
     for (v = 0; v < 32; v++) {
-        u32 vp = sfd + 0x10 + (u32)v * 0x50;
-        u32 outp = rd32(r, vp + 0x44);
-        int n0 = rd16(r, vp + 0x24 + 8);
+        const AudioCmd* vc = &blk->cmd[v];
+        u32 outp = vc->output;
+        int n0 = vc->pieces[0].len[0];
         if (n0 && (gc_mixer_voice_mask >> v & 1u)) {
             Src* s = &g_src;
             u8 bytes[MAXFR * 20 + 80];
             s16 book[128];
-            u8 bookb[0x100];
-            int len, fr0 = r[(vp + 0x3C) & 0x7FFFFF], fr1 = r[(vp + 0x3D) & 0x7FFFFF];
-            int sk0 = r[(vp + 0x3E) & 0x7FFFFF], sk1 = r[(vp + 0x3F) & 0x7FFFFF];
-            u32 tbl = rd32(r, vp + 0x40) & 0x1FFFFFFF;
-            double pq = rd16(r, vp + 0x20) / 65536.0;
-            double step = rd16(r, vp + 0x22) / 4096.0;
+            int len, fr0 = vc->blocks_a, fr1 = vc->blocks_b;
+            int sk0 = vc->skip_a, sk1 = vc->skip_b;
+            double pq = vc->phase / 65536.0;
+            double step = vc->rate / 4096.0;
             double env[4], des[4], pos0, fc;
-            int e, rst = rd16(r, vp + 0x4A);
+            int e, rst = vc->end_b;
             for (e = 0; e < 4; e++) {
-                env[e] = (double)(s32)rd32(r, vp + 4 * e) / 65536.0 / 32768.0;
-                des[e] = (double)(s32)rd32(r, vp + 0x10 + 4 * e) / 65536.0 / 32768.0;
+                env[e] = (double)(s32)vc->start[e] / 65536.0 / 32768.0;
+                des[e] = (double)(s32)vc->step[e] / 65536.0 / 32768.0;
             }
-            for (i = 0; i < 0x100; i++) bookb[i] = r[(tbl + i) & 0x7FFFFF];
-            musyx_load_codebook(bookb, book);
-            gather(r, vp + 0x24, bytes, sizeof bytes, &len);
+            musyx_load_codebook(sample_bytes(vc->codebook, 0x100), book);
+            gather(&vc->pieces[0], bytes, sizeof bytes, &len);
             if (fr0) s->na = decode_frames(bytes, len, book, fr0, sk0, s->a);
             else     s->na = decode_pcm(bytes, len, s->a, BUFS);
             s->nb = 0;
-            if (fr1 || rd16(r, vp + 0x30 + 8)) {
-                gather(r, vp + 0x30, bytes, sizeof bytes, &len);
+            if (fr1 || vc->pieces[1].len[0]) {
+                gather(&vc->pieces[1], bytes, sizeof bytes, &len);
                 if (fr1) s->nb = decode_frames(bytes, len, book, fr1, sk1, s->b);
                 else if (!fr0) s->nb = decode_pcm(bytes, len, s->b, BUFS);
             }
-            s->end = rd16(r, vp + 0x48);
+            s->end = vc->end_a;
             s->restart_in_b = (rst & 0x8000) != 0;
             s->restart = rst & 0x7FFF;
             attach_history(s, m->tail[v], m->ntail[v]);
 
             /* position of DAC frame i: start + bias + (frac + i*step); +1 puts
              * the sample on the centre of the 4-tap window the RSP reads */
-            pos0 = (double)(sk0 & 31) + rd16(r, vp + 0x4E) + gc_mixer_center_bias + pq;
+            pos0 = (double)(sk0 & 31) + vc->loop_skip + gc_mixer_center_bias + pq;
             fc = step * ratio > 1.0 ? 1.0 / (step * ratio) : 1.0;
             for (i = 0; i < nout; i++) {
                 double tau = tau0 + i * ratio;
@@ -361,11 +354,11 @@ int gc_mixer_render_sfd(GcMixer* m, const u8* r, u32 sfd, float* out, int cap)
     return nout;
 }
 
-int gc_mixer_render_task(GcMixer* m, const u8* r, u32 data_ptr, u32 nsfd, float* out, int cap)
+int gc_mixer_render_task(GcMixer* m, const AudioBlock* blocks, u32 nblocks, float* out, int cap)
 {
-    u32 s;
+    u32 b;
     int n = 0;
-    for (s = 0; s < nsfd && s < 8; s++)
-        n += gc_mixer_render_sfd(m, r, (data_ptr & 0x1FFFFFFF) + s * 0xA10u, out + 2 * n, cap - n);
+    for (b = 0; b < nblocks && b < 8; b++)
+        n += gc_mixer_render_block(m, &blocks[b], out + 2 * n, cap - n);
     return n;
 }
