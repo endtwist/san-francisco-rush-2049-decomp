@@ -8,13 +8,13 @@
  *
  * ROM: 0x8010B560 (112 bytes)
  * Native: the blit is a Blit record; 0x80149D98 is the model's `menurow` word. The image word is the N64 address of the
- * image data (the model keeps it as u32); UpdateBlit stays a ROM-address call and takes the record's N64 address.
+ * image data (the model keeps it as u32); UpdateBlit is a direct call on the record.
  */
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "rom_calls.h"
 
+void pp_UpdateBlit(Blit *spr);
 static s32 Hidden(Blit *blt, s32 hide);
 s32 pp_blit_hide_callback(Blit *blt);
 
@@ -23,7 +23,7 @@ s32 Hidden(Blit *blt, s32 hide)
 {
     if (hide != blt->hide) {
         blt->hide = (s8)hide;
-        UpdateBlit(nat_map_n64(blt));
+        pp_UpdateBlit(blt);
     }
     return blt->hide;
 }
@@ -34,7 +34,7 @@ s32 pp_blit_hide_callback(Blit *blt)
     if (Hidden(blt, (s32)menurow != 0))
         return 1;
     blt->image = 0x80117358u;
-    UpdateBlit(nat_map_n64(blt));
+    pp_UpdateBlit(blt);
     blt->anim_func = 0;
     return 1;
 }

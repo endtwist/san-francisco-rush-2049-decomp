@@ -20,6 +20,20 @@
 #include "records.h"
 u32 pp_bsearch(u32 key, u32 base, u32 n, u32 size, u32 compar);
 void pp_level_object_pools_init(s32 arg0);
+#undef car_effect_pools_init
+#undef effect_node_pool_init
+#undef venue_ids_init_and_spawn   /* rom_calls.h: the registry call macros of the callees below, called directly here */
+void pp_car_model_tables_init(s32 for_game);
+void pp_car_slots_shuffle_load(s32 force);
+void pp_effect_entity_pool_init(void);
+void pp_gate_table_load(void);
+void pp_poly_pool_reset(void);
+void pp_res_debug_hook(s32 arg0, s32 arg1, s32 arg2);
+void pp_road_data_load_and_ai_reset(void);
+void pp_view_scene_nodes_create(void);
+void car_effect_pools_init(void);
+void effect_node_pool_init(void);
+void venue_ids_init_and_spawn(void);
 
 void (*race_load_spin_hook)(void);
 /* race_load_slots_reset (0x800A5BB8): native, in race_load_slots_reset.c; the hook it waits through is this one */
@@ -61,7 +75,7 @@ static u32 vt_req(s32 id, s32 async)
     return res_request(id, 0, async, 0, 0);
 }
 static void vt_req0(s32 id) { vt_req(id, 0); }
-static void slot_touch(u32 s) { res_debug_hook(s, 0, 0); }
+static void slot_touch(u32 s) { pp_res_debug_hook(s, 0, 0); }
 static s32 slot_loaded(u32 s) { return LD(arr_80156D38, s, loaded); }
 static u32 slot_data(u32 s) { return LD(arr_80156D38, s, p0C); }
 
@@ -157,7 +171,7 @@ s32 race_load_venue(s32 idx, s32 async, s32 quiet)
     if (pp_ld_s8(VT + 0) != 0) return 1;
     pp_st_u8(VT + 0, 1);
     pp_level_object_pools_init((s32)pp_ld_s16(sp + 0xAA));
-    view_scene_nodes_create();
+    pp_view_scene_nodes_create();
     u32 ent = 0x8011A924u + (u32)pp_ld_s32(sp + 0xA8) * 4u;
     pp_st_s16(0x80149D90u, -1);   /* 800BC0A4: lui 0x8015 + -0x6270 (load10: was 0x80159D90) */
     pp_st_u32(sp + 0x20, ent);
@@ -170,18 +184,18 @@ s32 race_load_venue(s32 idx, s32 async, s32 quiet)
     venue_ids_init_and_spawn();
     u32 nomenu = LD(g_gstate) & 0x100u;
     if (nomenu == 0 && pp_ld_u32(sp + 0xB0) == 0) {
-        car_slots_shuffle_load(0);
+        pp_car_slots_shuffle_load(0);
         nomenu = LD(g_gstate) & 0x100u;
     }
-    car_model_tables_init(nomenu == 0);
+    pp_car_model_tables_init(nomenu == 0);
     pp_st_u8(0x80110680u, 0);
     pp_st_u8(0x80110681u, 0);
-    gate_table_load();
-    road_data_load_and_ai_reset();
+    pp_gate_table_load();
+    pp_road_data_load_and_ai_reset();
     s32 v = LD(g_track_index);
     if (v >= 0 && v < 6) track_point_list_advance();
-    poly_pool_reset();
-    effect_entity_pool_init();
+    pp_poly_pool_reset();
+    pp_effect_entity_pool_init();
     car_effect_pools_init();
     if (pp_ld_s8(0x80156994u) != 0 || !(pp_ld_u32(sp + 0x20) < 0x8011A93Cu))
         pp_call_v(0x8038A8CCu, "", "battle_scorch_reset", 0);

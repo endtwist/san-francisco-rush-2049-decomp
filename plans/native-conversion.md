@@ -2649,3 +2649,28 @@ Left, with the exact reason:
 - bridge 1927: 1,308 of the hits across the tree are the `pp_thunk_*` / `pp_info_*` / `PPArg` / `PPRet` of each ported function. They stay: `tools/native/harness/dc_main.c` finds a function through `dc_find(addr)` -> `PPPortInfo` -> thunk, so the thunks are the entry of the per-function verification of the Test phase; the registry entries go with the last lane. The rest are `nat_map_n64` / `nat_local_*` / `nat_ptr` on `u32` link words (`link_words` of `rest2_plan.json`).
 - name 1185 (376 distinct names in the lane): `unk_*`, `arr_*`, `fe_<address>` function names and `<struct>_<address>` roots. A name needs the meaning of the datum; the lane has no source for them beyond the comments of the files, and 227 are used only inside the lane, so they can be renamed together with their spec roots in a naming pass (`rename` of spec root, `types.h` regeneration, one commit); that pass was not made here.
 - lit 1675: the N64 address literals are the same string tables, queues and ROM entry points as above and leave with them.
+## Rest round 2, lane L02 (branch `native/rest2-L02`, from `native/rest2-plan` 2e353bc3; code only, build only)
+
+Lane L02 of `tools/native/rest2_plan.json` (19 files: boot, audio threads, resource chunk and slot fixup, `race_load.c`, two libultra helpers). The plan commit (`rest2_plan.py`, `rest2_plan.json`, `end_state_audit.py`,
+`audit_summary.json`, this file) is the first commit of the branch. Measured with the plan's own counters over the 19 files (`rest2_plan.measure`), before -> after: addr 329 -> 329, dispatch 8 -> 8,
+image 4 -> 3, macrocall 94 -> 62, bridge 209 -> 204.
+
+- Direct calls: `UpdateBlit` in `blit_hide_callback.c`, `callback_init.c`, `struct_callback_init.c` (the `nat_map_n64(blit)` words are gone); `snd_master_volume_queue` in `sfx_flag_set_effects_volume.c`; the voice,
+  music, sound-frame and sound-node callees of `sound_cmd_thread.c` (`pp_voice_request_*`, `pp_voices_stop_all`, `pp_music_stop`, `pp_snd_cmd_music_fade_handle`, `pp_sound_frame_update`, `pp_snd_node_free(node)`);
+  `bv_mode_build` and `viewport_scale` in `viewport_setup.c`; the eleven scalar-argument callees of `race_load_venue`; `pp_snd_pre_nmi` and `pp_dma_list_next` in `audio_thread.c`.
+- `boot_vi.c`: the `osSetIntMask` pair around the VI mode build is removed (the platform scheduler switches threads at blocking calls only).
+- `design_decisions.tsv`: 59 rows for the ROM functions that have no C definition: 4 `c-operator` (libgcc), 2 `typed` (`guOrthoF`, `guPerspectiveF` are in `native/nat_host.c`) and `__write_exponent` (`nat_sprintf`),
+  `platform` rows for the libultra kernel, TLB, thread-queue and device functions (none is reached by game code; the services are `nat_platform.c`; native code has no CPU status, TLB, cartridge or RSP registers), 8
+  `inside-parent` rows.
+- Build: `make -j2 -C game/runtime lib` (1,173 port objects, 98 hand objects, 18 shim objects) and the link of the headless runner (the link step of `tools/playable/run`) pass; no test suite was run.
+
+Not converted, with the reason:
+- `boot_pfs.c` (addr 186): its entry points are the callee side of the registry for `osPfsInitPak` ... `osMotorInit`; the callers (`save/pak_*.c`, `input/rumble_init_all.c`) pass `nat_map_n64(ctl) + 12` (the OSPfs embedded in the
+  pak control record) and buffers by address. The typed callee is `nat_platform.c` (`OSPfs *`, host pak image); using it needs the pak record's `pfs` member typed in the spec (its `queue` word is a host pointer there)
+  and the callers changed with it, then `boot_pfs.c` and `boot_pak.c` are deleted. That change is across `save/` and `input/` files that are not in this lane.
+- `audio_thread.c`, `sound_cmd_thread.c` (queue and scheduler calls), `race_load.c` (`res_request` / `lookup_with_output` / list calls): the queues and the scheduler client are kernel objects at ROM addresses;
+  `rom_osSendMesg` / `rom_osRecvMesg` / `osScAddClient` take their addresses until the kernel objects are typed `OSMesgQueue` roots and `nat_platform.c` replaces `core/os_shim.c`; the list callees keep u32 link words in the model.
+- `race_load.c` (addr 118): the slot words, chunk iterators and ghost records it writes (`0x80143A10`, `0x801497C0`, `0x801526DC`, the ghost header and list tables at `0x80140A18`, `0x80142530`, `0x80140AF8`, `0x80140B28`) have no
+  roots or record types in the spec, and `res_request` has no typed native callee.
+- the 15 thunks and `PPPortInfo` records of the small files stay: the blit callbacks, `frame_callback_add`, `title_pos_calc`, `viewport_setup`, `osAiSetFrequency`, `dcache_create_dirty_range` are reached by ROM address from
+  data tables and from other lanes' registry macros until those callers are direct.
