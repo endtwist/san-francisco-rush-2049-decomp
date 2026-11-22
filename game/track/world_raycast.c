@@ -28,8 +28,6 @@
 u32 world_raycast(const QNode *grid, s32 grid_count, u32 grid_base, const CollPoly *polys, s32 poly_count, u32 polys_base, const u8 *lists,
                   const f32 start[3], f32 end[3], f32 mat[9], f32 radius, s32 snap, s32 skipType);
 
-u32 world_raycast_at(u32 start_n, u32 end_n, u32 mat_n, f32 radius, s32 snap, s32 skipType);
-
 static f32 ray_floor(f32 v)
 {
     if (v < 0.0f && (f32)pp_f2i_s32(v) != v)
@@ -233,7 +231,16 @@ u32 world_raycast_at(const f32 start[3], f32 end[3], f32 mat[9], f32 radius, s32
 PPRet pp_thunk_world_raycast(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = world_raycast_at(a[0].v.i, a[1].v.i, a[2].v.i, a[3].v.f, (s32)a[4].v.i, (s32)a[5].v.i);
+    {
+        u32 start_n = a[0].v.i, end_n = a[1].v.i, mat_n = a[2].v.i;
+        f32 start[3], end[3], mat[9];
+        nat_ld_f32v(start_n, start, 3);
+        nat_ld_f32v(end_n, end, 3);
+        nat_ld_f32v(mat_n, mat, 9);
+        r.i = world_raycast_at(start, end, mat, a[3].v.f, (s32)a[4].v.i, (s32)a[5].v.i);
+        nat_st_f32v(end_n, end, 3);
+        nat_st_f32v(mat_n, mat, 9);
+    }
     return r;
 }
 const PPPortInfo pp_info_world_raycast = { "world_raycast", 0x800ADD58u, "iiifii", 'i', 32, pp_thunk_world_raycast, 'g' };

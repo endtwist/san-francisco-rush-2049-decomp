@@ -28,6 +28,7 @@
  * as the slot in the original; the native code uses -1 there (no caller passes skip).
  */
 #include "pp_rt.h"
+#include "modes/modes.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_host.h"
