@@ -61,6 +61,7 @@ GATE = {
     # references/controller-pak-and-saves.md: the Controller Pak / Rumble Pak libultra (boot_pfs.c) and the accessory (boot_pak.c) only run
     # with an accessory inserted, which the modes gate never does: their gate is the pak gate
     'game/boot/boot_pfs.c': PAK,
+    'game/boot/boot_pfs_rom.c': PAK,
     'game/boot/boot_pak.c': PAK,
 }
 PLATFORM_FILES = list(GATE)
@@ -70,7 +71,7 @@ SHIMGEN = 'game/runtime/shims/gen/'
 INV = os.path.join(ROOT, 'tools/coverage/data/functions.csv')
 SHIPPED_PORTS = os.path.join(ROOT, 'tools/coverage/data/shipped_ports.tsv')
 EVIDENCE = os.path.join(ROOT, 'tools/coverage/data/evidence.tsv')
-BOOT_LAYER = ('game/boot/boot_os.c', 'game/boot/boot_libultra.c', 'game/boot/boot_pfs.c')
+BOOT_LAYER = ('game/boot/boot_os.c', 'game/boot/boot_libultra.c', 'game/boot/boot_pfs.c', 'game/boot/boot_pfs_rom.c')
 
 
 def boot_front():
