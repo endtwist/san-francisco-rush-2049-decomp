@@ -18,6 +18,8 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_stage.h"
+void pp_UpdateBlit(Blit *spr);
+void pp_RenameBlit(Blit *blit, u32 name, s32 preserve);
 
 s32 pp_results_menu_row_blit_update(Blit *blit);
 void (title_pos_calc)(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *xy);
@@ -107,14 +109,14 @@ s32 pp_results_menu_row_blit_update(Blit *blit)
     hidden = blit->hide;
     if (want != hidden) {
         blit->hide = want;
-        UpdateBlit(nat_map_n64(blit));
+        pp_UpdateBlit(blit);
         hidden = blit->hide;
     }
     if (hidden != 0)
         return 1;
     if (shown != 0) {
         if (nplayers >= 2)
-            RenameBlit(nat_map_n64(blit), 0x80120234u, 0);       /* the ROM string of the second-player label */
+            pp_RenameBlit(blit, 0x80120234u, 0);       /* the ROM string of the second-player label */
         if (NAT_AT(arr_80154618, player) != 0) {
             const ResultsRow *rec = result_row(player, row);
 
@@ -130,7 +132,7 @@ s32 pp_results_menu_row_blit_update(Blit *blit)
         }
         if (stat != 0)
             blit->x = (s16)(blit->x + (nplayers == 1 ? 20 : 10));
-        UpdateBlit(nat_map_n64(blit));
+        pp_UpdateBlit(blit);
         blit->anim_id = blit->anim_id & 16773375u;
         if (stat != 0) {
             s16 h = blit->height;
@@ -155,15 +157,15 @@ s32 pp_results_menu_row_blit_update(Blit *blit)
         want = (s8)(blit->alpha == 0);
         if (want != hidden) {
             blit->hide = want;
-            UpdateBlit(nat_map_n64(blit));
+            pp_UpdateBlit(blit);
             hidden = blit->hide;
         }
         if (hidden != 0)
             return 1;
-        UpdateBlit(nat_map_n64(blit));
+        pp_UpdateBlit(blit);
     } else {
         blit->alpha = 254;
-        UpdateBlit(nat_map_n64(blit));
+        pp_UpdateBlit(blit);
     }
     if (stat == 0) {
         s8 kind = row_kind(NAT_AT(players, player).port, row);

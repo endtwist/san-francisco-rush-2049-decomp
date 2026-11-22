@@ -41,6 +41,9 @@
 #include "audio/nat_frame.h"
 #include "native/nat_stage.h"
 #include "rom_calls.h"
+s32 pp_pak_err_map(s32 error);
+void pp_pak_note_link(s32 arg0, PakNoteHandle *arg1);
+void pp_pak_notes_close_all(s32 index);
 s32 pp_pak_port_flush(s32 index, s32 mode);
 void pp_pak_state_reset(u8 port);
 
@@ -143,13 +146,13 @@ void pp_pak_poll(s32 unused, s32 quiet)
                     continue;
                 }
                 if (p->files_active == 0 && p->active == 0 && p->busy == 0) {
-                    pak_notes_close_all(port);
+                    pp_pak_notes_close_all(port);
                     pp_pak_state_reset((u8)port);
                 }
                 p->retained_5 = 0;
                 flags[port] = 1;
             } else if (p->poll_pending != 0 && p->files_active == 0 && p->active == 0 && p->busy == 0) {
-                pak_notes_close_all(port);
+                pp_pak_notes_close_all(port);
                 pp_pak_state_reset((u8)port);
             }
             continue;
@@ -172,7 +175,7 @@ void pp_pak_poll(s32 unused, s32 quiet)
             if (*pfs_queue == 0) {
                 result = 1;
             }
-            p->status = (u32)pak_err_map(result);
+            p->status = (u32)pp_pak_err_map(result);
             if ((s32)p->status == PAK_STATUS_NO_MEMORY_PAK) {
                 if (osMotorInit(PAK_MSG_QUEUE_ARG, pfs, port) == 0) {
                     if (p->rumble_pak == 0) {
@@ -314,7 +317,7 @@ void pp_pak_poll(s32 unused, s32 quiet)
             if (same_pak) {
                 break;
             }
-            pak_notes_close_all(port);
+            pp_pak_notes_close_all(port);
             if (other_port >= 0) {
                 /* the pak of this port is the one `other_port` held: the port takes its note list and file table over */
                 PakState *other = &paks[other_port];
@@ -357,7 +360,7 @@ void pp_pak_poll(s32 unused, s32 quiet)
                 p->file_on[i] = 0;
                 p->file_busy[i] = 0;
                 p->file_bitmap[i] = (u16)((((u32)(p->file_size[i] + 31) >> 5) + 7) >> 3);
-                p->status = (u32)pak_err_map(e);
+                p->status = (u32)pp_pak_err_map(e);
                 if (p->file_size[i] != 0) {
                     PakNoteHandle *h = pak_801460E0.head;
                     PakNote *note;
@@ -379,7 +382,7 @@ void pp_pak_poll(s32 unused, s32 quiet)
                         note->ext_name[2] = 0;
                     }
                     note->enabled = 0;
-                    pak_note_link(0, nat_map_n64(h));
+                    pp_pak_note_link(0, h);
                 }
             }
             break;

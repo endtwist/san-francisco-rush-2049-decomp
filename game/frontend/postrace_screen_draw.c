@@ -18,6 +18,7 @@
 #include "native/nat_buf.h"
 #include "native/nat_str.h"
 #include "rom_calls.h"
+void pp_text_depth_set(f32 value);
 void pp_text_color_set(s32 mode);
 s32 pp_text_font_set(s32 selection);
 
@@ -53,7 +54,7 @@ s32 pp_postrace_screen_draw(s32 arg0)
     glyph_a = nat_frame_local(glyph, sizeof glyph, FRAME, 0x1F0);
     rank_a = nat_frame_local(rank, sizeof rank, FRAME, 0x188);
     name_a = nat_frame_local(name, sizeof name, FRAME, 0x88);
-    text_depth_set(0.0f);
+    pp_text_depth_set(0.0f);
     switch ((u32)cur_80140B20) {
     case 1:
         rom_unlocks_msg_draw();
@@ -149,7 +150,7 @@ s32 pp_postrace_screen_draw(s32 arg0)
     default:
         break;
     }
-    text_depth_set(-1.0f);
+    pp_text_depth_set(-1.0f);
     nat_local_release(name);
     nat_local_release(rank);
     nat_local_release(glyph);

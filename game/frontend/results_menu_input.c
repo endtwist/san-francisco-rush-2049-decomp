@@ -11,6 +11,9 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+void pp_menu_input_sound_updown(s32 arg0);
+void pp_menu_input_sound_play(s32 arg0);
+void pp_results_menu_boxes_set(s32 mode);
 s32 pp_results_menu_row_enabled(s32 row);
 
 void pp_results_menu_input(void);
@@ -49,10 +52,10 @@ void pp_results_menu_input(void)
 
     buttons = any_edge;
     if (buttons & 3) {
-        menu_input_sound_play(buttons);
+        pp_menu_input_sound_play(buttons);
         switch (results_menu.selected) {
         case 0:
-            results_menu_boxes_set(2);
+            pp_results_menu_boxes_set(2);
             break;
         case 1:
             if (game_mode == 2) {
@@ -93,7 +96,7 @@ void pp_results_menu_input(void)
     } else {
         buttons = any_repeat;
         if (buttons & 1024) {
-            menu_input_sound_updown(buttons);
+            pp_menu_input_sound_updown(buttons);
             do {
                 results_menu.selected = results_menu.selected - 1;
                 if (results_menu.selected < 0) {
@@ -101,7 +104,7 @@ void pp_results_menu_input(void)
                 }
             } while (pp_results_menu_row_enabled(results_menu.selected) == 0);
         } else if (buttons & 2048) {
-            menu_input_sound_updown(buttons);
+            pp_menu_input_sound_updown(buttons);
             do {
                 results_menu.selected = results_menu.selected + 1;
                 if (results_menu.selected >= 7) {

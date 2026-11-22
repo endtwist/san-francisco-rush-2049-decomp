@@ -12,6 +12,11 @@
 #include "native/nat_idx.h"
 #include "native/nat_stage.h"
 #include "rom_calls.h"
+void pp_res_release_by_id(s32 a);
+void pp_visual_objects_update(s32 action);
+void pp_menu_input_sound_leftright(s32 arg0);
+void pp_results_screen_mode_set(s32 mode);
+void pp_GetHighScoreName(s32 player);
 void pp_menu_input_sound_play(s32 arg0);
 void pp_pak_note_scan(u32 a0, u32 a1);
 
@@ -26,10 +31,10 @@ void pp_results_screen_step(void)
     if (results.started == 0) {
         results_flow_update();
         pp_pak_note_scan(1, 0);
-        visual_objects_update(0);
+        pp_visual_objects_update(0);
     }
     if (abort_flag != 0) {
-        results_screen_mode_set(0);
+        pp_results_screen_mode_set(0);
         return;
     }
     switch (cur_80140B20) {
@@ -40,7 +45,7 @@ void pp_results_screen_step(void)
         for (i = 0; i < num_humans; i++) {
             if ((players[nat_idx(i, 4)].edge & 3) != 0 || viDeadlinePassed() != 0) {
                 pp_menu_input_sound_play(players[nat_idx(i, 4)].edge);
-                results_screen_mode_set(3);
+                pp_results_screen_mode_set(3);
             }
         }
         break;
@@ -48,7 +53,7 @@ void pp_results_screen_step(void)
         flag = 1;
         for (i = 0; i < num_humans; i++) {
             if (new_aux[nat_idx(i, 4)].flag == 1) {
-                GetHighScoreName(i);
+                pp_GetHighScoreName(i);
                 flag = 0;
             } else if (results_boxes[nat_idx(i, 4)].handle != 0) {
                 ui_box_release(results_boxes[i].handle);
@@ -57,18 +62,18 @@ void pp_results_screen_step(void)
         }
         if (flag == 1) {
             if (game_mode == 2 && unk_80140800 != 0) {
-                res_release_by_id(track_index + 139);
+                pp_res_release_by_id(track_index + 139);
                 ghost.compressed = (PakEntrySlot *)nat_ptr((u32)pak_ghost_compress(unk_80140800, nat_map_n64(&unk_803BA7EB)));
                 unk_80140800 = 0;
                 if (unlocks.all_unlocked != 0) {
-                    results_screen_mode_set(4);
+                    pp_results_screen_mode_set(4);
                 } else {
                     (pak_ghost_save)((s32)ghost.save_port, players[0].handle_48, ghost.compressed, 1);
                     ghost.compressed = NULL;
-                    results_screen_mode_set(5);
+                    pp_results_screen_mode_set(5);
                 }
             } else {
-                results_screen_mode_set(5);
+                pp_results_screen_mode_set(5);
             }
         }
         break;
@@ -78,7 +83,7 @@ void pp_results_screen_step(void)
         break;
     case 5:
         if (game_mode != 2 && (any_edge & 12288) != 0) {
-            menu_input_sound_leftright(any_edge);
+            pp_menu_input_sound_leftright(any_edge);
             if (results.record_kind == 0) {
                 results.record_kind = 1;
             } else {
@@ -93,7 +98,7 @@ void pp_results_screen_step(void)
                 viScheduleTick(15.0f);
             } else {
                 pp_menu_input_sound_play(any_edge);
-                results_screen_mode_set(0);
+                pp_results_screen_mode_set(0);
             }
         }
         break;

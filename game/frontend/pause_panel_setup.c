@@ -16,6 +16,8 @@
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"
 #include "rom_calls.h"
+arr_80116DE4_t * pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
+s32 pp_text_width(const u8 *str, s16 maxlen);
 
 s32 pp_text_font_set(s32 selection);
 s16 pp_text_line_height(void);
@@ -35,12 +37,12 @@ static void font_lock(s32 arg)
 
 static s32 str_width(const u8 *str)
 {
-    return text_width(nat_map_n64(str), -1);
+    return pp_text_width(str, -1);
 }
 
 static void panel_box(s32 x0, s32 y0, s32 x1, s32 y1, u32 cb)
 {
-    ui_box_create(x0, y0, x1, y1, 0xB0u, cb, 0, 0);
+    pp_ui_box_create(x0, y0, x1, y1, 0xB0u, cb, 0, 0);
 }
 
 static u32 sound(const void *desc)

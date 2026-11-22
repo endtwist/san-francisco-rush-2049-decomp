@@ -15,6 +15,11 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
+void pp_menu_input_sound_updown(s32 arg0);
+void pp_menu_input_sound_leftright(s32 arg0);
+void pp_menu_input_sound_play(s32 arg0);
+u8 pp_FilterBadChars(u8 *name);
+s16 pp_name_table_find_or_add(const u8 *name);
 
 void pp_GetHighScoreName(s32 player);
 
@@ -44,7 +49,7 @@ void pp_GetHighScoreName(s32 player)
     s32 row, place;
 
     if (input->repeat & 1024) {
-        menu_input_sound_updown(input->repeat);
+        pp_menu_input_sound_updown(input->repeat);
         if (*cell == -1)
             *cell = 52;
         else if (*cell == -2)
@@ -60,7 +65,7 @@ void pp_GetHighScoreName(s32 player)
         else
             *cell = (s16)(*cell - 9);
     } else if (input->repeat & 2048) {
-        menu_input_sound_updown(input->repeat);
+        pp_menu_input_sound_updown(input->repeat);
         if (*cell == -1)
             *cell = 7;
         else if (*cell == -2)
@@ -76,7 +81,7 @@ void pp_GetHighScoreName(s32 player)
         else
             *cell = -1;
     } else if (input->repeat & 4096) {
-        menu_input_sound_leftright(input->repeat);
+        pp_menu_input_sound_leftright(input->repeat);
         if (*cell == -1)
             *cell = -2;
         else if (*cell == -2)
@@ -88,7 +93,7 @@ void pp_GetHighScoreName(s32 player)
         else
             *cell = (s16)(*cell - 1);
     } else if (input->repeat & 8192) {
-        menu_input_sound_leftright(input->repeat);
+        pp_menu_input_sound_leftright(input->repeat);
         if (*cell == -1)
             *cell = -3;
         else if (*cell == -2)
@@ -101,7 +106,7 @@ void pp_GetHighScoreName(s32 player)
             *cell = (s16)(*cell + 1);
     }
     if ((input->edge & 3) || viDeadlinePassed()) {
-        menu_input_sound_play(input->edge);
+        pp_menu_input_sound_play(input->edge);
         if ((input->edge & 1) || viDeadlinePassed())
             *cell = -1;
         if (*cell == -2) {
@@ -116,9 +121,9 @@ void pp_GetHighScoreName(s32 player)
                 *cursor = (s16)(*cursor - 1);
                 NAT_AT(NAT_AT(entry_names, player).chars, *cursor) = 0;
             }
-            FilterBadChars(nat_map_n64(name));
+            pp_FilterBadChars(name);
             NAT_AT(new_aux, player).flag = 0;
-            idx = (s16)name_table_find_or_add(nat_map_n64(name));
+            idx = (s16)pp_name_table_find_or_add(name);
             NAT_AT(arr_801148D4, input->port) = idx;
             NAT_AT(arr_801424F0, player) = idx;
             for (row = 0; row < 3; row++) {
@@ -138,7 +143,7 @@ void pp_GetHighScoreName(s32 player)
                 *cell = -1;
         }
     } else if (input->edge & 4) {
-        menu_input_sound_play(input->edge);
+        pp_menu_input_sound_play(input->edge);
         if (*cursor > 0) {
             *cursor = (s16)(*cursor - 1);
             NAT_AT(NAT_AT(entry_names, player).chars, *cursor) = 0;

@@ -11,6 +11,8 @@
 #include "native/types.h"
 #include "native/nat_language.h"
 #include "rom_calls.h"
+s8 pp_option_default_get(s32 selector);
+void pp_controls_map_apply(s32 mode);
 void pp_snd_cmd_music_fade_post(s32 arg0);
 void pp_snd_master_volume_queue(f32 blend, f32 amount, s32 first, s32 second);
 
@@ -75,9 +77,9 @@ void pp_options_defaults_init(void)
         players[i].handle_44 = -1;
         players[i].raw_0 = (u8)i;
     }
-    controls_map_apply(1);
+    pp_controls_map_apply(1);
     for (i = 0; i < 41; i++) {
-        d[i] = (s8)option_default_get(i);
+        d[i] = (s8)pp_option_default_get(i);
     }
     options_store(d);
     pp_snd_master_volume_queue((f32)options.sfx_volume / 1.0e1f, unk_80124308, 0, 1);

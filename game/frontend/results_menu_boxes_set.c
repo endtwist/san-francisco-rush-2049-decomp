@@ -13,6 +13,12 @@
 #include "native/nat.h"
 #include "native/nat_str.h"
 #include "rom_calls.h"
+void pp_res_slot_activate(s32 index);
+s32 pp_res_slot_find(s32 arg0, s8 arg1);
+arr_80116DE4_t * pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
+void pp_text_font_tables_refresh(s32 force);
+s8 pp_text_spacing_set(s8 value);
+void pp_ui_boxes_release_all(s32 arg0);
 s32 pp_results_menu_row_enabled(s32 row);
 s32 pp_text_width(const u8 *str, s16 maxlen);
 
@@ -25,20 +31,20 @@ static s32 font_select(s32 selection)
 
     text.font = (s8)selection;
     if (selection != -1) {
-        text.font_slot = res_slot_find(text.font + 38, -1);
+        text.font_slot = pp_res_slot_find(text.font + 38, -1);
         if (text.font_slot < 0) {
             text.font_slot = res_request(text.font + 38, 0, 0, 1, 0);
-            res_slot_activate(text.font_slot);
+            pp_res_slot_activate(text.font_slot);
         }
-        text.tex_slot = res_slot_find(text.font + 22, -1);
+        text.tex_slot = pp_res_slot_find(text.font + 22, -1);
         if (text.tex_slot < 0) {
             text.tex_slot = res_request(text.font + 22, 0, 0, 0, unk_80114740);
-            res_slot_activate(text.tex_slot);
+            pp_res_slot_activate(text.tex_slot);
         }
-        text_font_tables_refresh(old != selection);
+        pp_text_font_tables_refresh(old != selection);
     }
     if (selection == 0) {
-        text_spacing_set(1);
+        pp_text_spacing_set(1);
     }
     return old;
 }
@@ -57,7 +63,7 @@ void pp_results_menu_boxes_set(s32 mode)
         return;
     }
     if (results_menu.mode == 1) {
-        ui_boxes_release_all(0);
+        pp_ui_boxes_release_all(0);
     }
     results_menu.mode = mode;
     if (results_menu.mode == 1) {
@@ -68,7 +74,7 @@ void pp_results_menu_boxes_set(s32 mode)
         x = unk_80114724;
         y = unk_80114725;
         h = (s16)text_line_height();
-        ui_box_create(x - width / 2 - 8, y - 4, width / 2 + x + 8, h + y + 4, 176, 0, 0, 0);
+        pp_ui_box_create(x - width / 2 - 8, y - 4, width / 2 + x + 8, h + y + 4, 176, 0, 0, 0);
         rom_osRecvMesg(lock, 0, 1);
         font_select(10);
         rom_osSendMesg(lock, 0, 0);
@@ -84,7 +90,7 @@ void pp_results_menu_boxes_set(s32 mode)
             }
         }
         h = (s16)text_line_height();
-        ui_box_create(x - width / 2 - 8, 114, width / 2 + x + 8, h * count + 122, 176, 0, 0, 0);
+        pp_ui_box_create(x - width / 2 - 8, 114, width / 2 + x + 8, h * count + 122, 176, 0, 0, 0);
     }
 }
 

@@ -15,6 +15,10 @@
 #include "native/nat_language.h"
 #include "native/nat_str.h"
 #include "native/nat_stage.h"
+s32 pp_text_font_set(s32 selection);
+void pp_text_depth_set(f32 value);
+void pp_text_color_set(s32 mode);
+void pp_text_shadow_set(u32 first, u32 second);
 
 void pp_options_hud_list_draw(void);
 void (title_pos_calc)(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *xy);
@@ -46,21 +50,21 @@ void pp_options_hud_list_draw(void)
     s16 xy[2];
     u32 label;
 
-    text_depth_set(0.0f);
+    pp_text_depth_set(0.0f);
     justify_v = 1;
     justify = 0;
-    text_depth_set(3.232e4f);
+    pp_text_depth_set(3.232e4f);
     row_pos(arr_8011650C[31].pos, xy);
     x = xy[0];
     y = xy[1];
     rom_osRecvMesg(0x801461D0u, 0, 1);
-    text_font_set(13);
+    pp_text_font_set(13);
     rom_osSendMesg(0x801461D0u, 0, 0);
-    text_color_set(1);
+    pp_text_color_set(1);
     label = nat_be32(lang_text.strs, 50 * 4u);
     text_draw((s16)((u32)x - ((u32)text_width(label, (s16)-1) >> 1)), (s16)y, label);
     rom_osRecvMesg(0x801461D0u, 0, 1);
-    text_font_set(11);
+    pp_text_font_set(11);
     rom_osSendMesg(0x801461D0u, 0, 0);
     for (index = 0; index < 14; index++) {
         const arr_8011650C_t *row = &arr_8011650C[index];
@@ -68,7 +72,7 @@ void pp_options_hud_list_draw(void)
         if ((row->ang > 0.6981317f && row->ang < 2.443461f) || row->alpha == 0)
             continue;
         screen_fade_set((f32)row->alpha);
-        text_depth_set(32384.0f);
+        pp_text_depth_set(32384.0f);
         row_pos(row->pos, xy);
         x = xy[0] + 50;
         y = xy[1];
@@ -121,8 +125,8 @@ void pp_options_hud_list_draw(void)
     justify_v = 3;
     justify = 0;
     screen_fade_set(-1.0f);
-    text_shadow_set(text_801146BC.menu_shadow_a, text_801146BC.menu_shadow_b);
-    text_depth_set(-1.0f);
+    pp_text_shadow_set(text_801146BC.menu_shadow_a, text_801146BC.menu_shadow_b);
+    pp_text_depth_set(-1.0f);
 }
 
 PPRet pp_thunk_options_hud_list_draw(const PPArg *a)

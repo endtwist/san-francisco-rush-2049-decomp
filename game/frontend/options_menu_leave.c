@@ -8,6 +8,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "rom_calls.h"
+void pp_ui_boxes_release_all(s32 arg0);
 
 void pp_options_menu_leave(void);
 
@@ -16,7 +17,7 @@ void pp_options_menu_leave(void)
     s32 i;
 
     if (!(gstate & 2080636926)) {
-        ui_boxes_release_all(0);
+        pp_ui_boxes_release_all(0);
         options_menu.title_box = 0;
     }
     if (options_menu.blit != 0) {

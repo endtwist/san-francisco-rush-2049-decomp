@@ -16,6 +16,9 @@
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"
 #include "rom_calls.h"
+void pp_UpdateBlit(Blit *spr);
+s32 pp_text_font_set(s32 selection);
+void pp_text_color_set(s32 mode);
 
 s32 pp_attract_text_draw(Blit *blt);
 
@@ -35,7 +38,7 @@ s32 pp_attract_text_draw(Blit *blt)
     hide = blt->hide;
     if (hv != hide) {
         blt->hide = (s8)(u8)hv;
-        UpdateBlit(nat_map_n64(blt));
+        pp_UpdateBlit(blt);
         hide = blt->hide;
     }
     if (hide != 0) return 1;
@@ -46,12 +49,12 @@ s32 pp_attract_text_draw(Blit *blt)
     default: x = 0x122 - (s32)unk_801543A8; y = 0x9B - (s32)unk_801543B0 * 10; break;
     }
     rom_osRecvMesg(lock, 0, 1);
-    text_font_set(0xB);
+    pp_text_font_set(0xB);
     rom_osSendMesg(lock, 0, 0);
-    text_color_set(0xE);
+    pp_text_color_set(0xE);
     x = (s16)x;
     text_at(x, y, nat_map_n64(nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 0) * 4u + (u32)(unk_80154394 * 4))));
-    text_color_set(1);
+    pp_text_color_set(1);
     y += 15;
     for (i = 0; i < (s32)unk_801543B0; i++, y += 10)
         text_at(x, y, nat_map_n64(NAT_AT(arr_80114A0C, unk_80154394).strs[nat_index(i, 11, __LINE__)]));

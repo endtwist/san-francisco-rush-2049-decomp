@@ -13,6 +13,8 @@
 #include "native/nat.h"
 #include "native/nat_idx.h"
 #include "rom_calls.h"
+void pp_menu_input_sound_updown(s32 arg0);
+void pp_menu_input_sound_play(s32 arg0);
 void pp_pause_panel_setup(s32 kind);
 
 #define MODE_ATTRACT_MASK 0x7C03FFFEu   /* the game states that run the options menu from the attract demo */
@@ -60,10 +62,10 @@ void pp_options_menu_input(void)
         options_menu_setup();
     }
     if (held & 5) {
-        menu_input_sound_play(held);
+        pp_menu_input_sound_play(held);
         unk_80116DA0 = 2;
     } else if (pressed & 0x400) {
-        menu_input_sound_updown(pressed);
+        pp_menu_input_sound_updown(pressed);
         v = cursor_116D9C - 1;
         for (;;) {
             cursor_116D9C = (s16)v;
@@ -78,7 +80,7 @@ void pp_options_menu_input(void)
             v = v - 1;
         }
     } else if (pressed & 0x800) {
-        menu_input_sound_updown(pressed);
+        pp_menu_input_sound_updown(pressed);
         v = cursor_116D9C + 1;
         for (;;) {
             cursor_116D9C = (s16)v;

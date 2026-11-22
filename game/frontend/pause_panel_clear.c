@@ -16,6 +16,7 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
+void pp_ui_boxes_release_all(s32 arg0);
 
 void pp_pause_panel_clear(void);
 
@@ -63,7 +64,7 @@ void pp_pause_panel_clear(void)
         }
         break;
     }
-    ui_boxes_release_all(0);
+    pp_ui_boxes_release_all(0);
     pause_panel.box = 0;
 }
 

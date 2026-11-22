@@ -10,6 +10,7 @@
 #include "native/types.h"
 #include "native/nat_language.h"
 #include "rom_calls.h"
+void pp_res_slot_activate(s32 index);
 
 void pp_lang_init(void);
 
@@ -20,7 +21,7 @@ void pp_lang_init(void)
         nat_language_set(0);
         unk_80140A10 = unk_8002E860;
         unk_80140AF0 = res_request((s32)unk_8002E860, 0, 0, 0, 0);
-        res_slot_activate(unk_80140AF0);
+        pp_res_slot_activate(unk_80140AF0);
         lang_text_parse();
         lang_update();
     }

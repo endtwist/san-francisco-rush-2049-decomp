@@ -11,6 +11,7 @@
 #include "native/nat.h"
 #include "native/nat_idx.h"
 #include "rom_calls.h"
+void pp_text_color_set(s32 mode);
 void pp_text_draw(s16 x, s16 y, const u8 *object);
 
 void pp_options_row_draw(s32 index, s32 x, s32 y, const char *label, const char *value);
@@ -31,7 +32,7 @@ void pp_options_row_draw(s32 index, s32 x, s32 y, const char *label, const char 
     } else {
         colour = index == cursor_116D9C ? 0x16 : 1;
     }
-    text_color_set(colour);
+    pp_text_color_set(colour);
     ry = (s16)y;
     pp_text_draw((s32)(s16)(x - 0x69), ry, label);
     pp_text_draw((s32)(s16)(x + 0x28), ry, value);

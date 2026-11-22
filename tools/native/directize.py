@@ -177,7 +177,7 @@ def process(path):
     used = {t[0]: t for t in table.values() if re.search(r'\b%s\(' % t[0], new)}
     miss = []
     for fn, (fn2, ret, params, f) in used.items():
-        if not re.search(r'^[\w \*]*\b%s\([^)]*\)\s*;' % fn, new, re.M) and f != path:
+        if not re.search(r'^[A-Za-z_][\w \*]*\b%s\([^)]*\)\s*;' % fn, new, re.M) and f != path:
             miss.append('%s %s(%s);' % (ret, fn, ', '.join(params) if params else 'void'))
     if miss:
         # after the last #include
@@ -215,13 +215,15 @@ def process(path):
                 pos = end; continue
             trial = cur[:m.start()] + '%s(%s)' % (fn, ', '.join(conv)) + cur[end:]
             # a declaration of the callee when missing
-            if not re.search(r'\b%s\([^)]*\)\s*;' % fn, trial) and f != path:
+            if not re.search(r'^[A-Za-z_][\w \*]*\b%s\([^)]*\)\s*;' % fn, trial, re.M) and f != path:
                 incs = list(re.finditer(r'^#include .*$', trial, re.M))
                 at = incs[-1].end() if incs else 0
                 trial = trial[:at] + '\n%s %s(%s);' % (ret, fn, ', '.join(params) if params else 'void') + trial[at:]
             open(path, 'w', errors='surrogateescape').write(trial)
-            e2, _ = errors(path)
+            e2, etext = errors(path)
             if e2 - base_err:
+                if os.environ.get('DIRECTIZE_WHY'):
+                    print('  revert', m.group(1), etext.strip().split('\n')[0][:200], file=sys.stderr)
                 reverted += 1
                 pos = end
                 open(path, 'w', errors='surrogateescape').write(cur)

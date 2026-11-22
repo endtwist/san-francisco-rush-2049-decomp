@@ -13,6 +13,9 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+s32 pp_text_font_set(s32 selection);
+void pp_text_depth_set(f32 value);
+void pp_text_color_set(s32 mode);
 s32 pp_results_menu_row_enabled(s32 row);
 
 void pp_results_menu_draw(void);
@@ -42,19 +45,19 @@ void pp_results_menu_draw(void)
     s32 x;
     s32 y;
 
-    text_depth_set(0.0f);
+    pp_text_depth_set(0.0f);
     justify_v = 3;
     justify = 1;
     rom_osRecvMesg(0x801461D0u, 0, 1);
-    text_font_set(13);
+    pp_text_font_set(13);
     rom_osSendMesg(0x801461D0u, 0, 0);
-    text_color_set(1);
+    pp_text_color_set(1);
     x = unk_80114724;
     y = unk_80114725;
     text_draw((s32)(s16)x, (s32)(s16)y, lang_word(lang_text.strs, 0xFC));
     y = 0x76;
     rom_osRecvMesg(0x801461D0u, 0, 1);
-    text_font_set(10);
+    pp_text_font_set(10);
     rom_osSendMesg(0x801461D0u, 0, 0);
     for (i = 0; i != 7; i++) {
         u32 str;
@@ -66,13 +69,13 @@ void pp_results_menu_draw(void)
             if (m != 4 && m != 6)
                 str = lang_word(lang_text.strs, 0);
         }
-        text_color_set(i == results_menu.selected ? 0x16 : 1);
+        pp_text_color_set(i == results_menu.selected ? 0x16 : 1);
         text_draw((s32)(s16)x, (s32)(s16)y, str);
         y = (s16)(y + text_line_height());
     }
     justify_v = 3;
     justify = 0;
-    text_depth_set(-1.0f);
+    pp_text_depth_set(-1.0f);
     switch (game_mode) {
     case 0: case 2: case 3: case 5:
         results_standings_race_draw();

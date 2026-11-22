@@ -10,6 +10,7 @@
 #include "native/types.h"
 #include "native/nat_idx.h"
 #include "rom_calls.h"
+s32 pp_text_font_set(s32 selection);
 arr_80116DE4_t * pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
 
 s32 pp_notice_box_create_once(s32 arg0);
@@ -22,7 +23,7 @@ s32 pp_notice_box_create_once(s32 arg0)
     if (unk_8011AD38 == 0) {
         if (!(gstate & 2080636926)) {
             rom_osRecvMesg(0x801461D0u, 0, 1);
-            text_font_set(13);
+            pp_text_font_set(13);
             rom_osSendMesg(0x801461D0u, 0, 0);
             /* the controller flag is set when the pad of the player at 0x8015698C is not connected */
             video_options.controller_flag = (s8)(pads[nat_idx(unk_8015698C, 4)].connected == 0);

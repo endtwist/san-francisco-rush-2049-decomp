@@ -21,6 +21,9 @@
 #include "native/nat_idx.h"
 #include "native/nat_str.h"
 #include "rom_calls.h"
+arr_80116DE4_t * pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
+s32 pp_text_font_set(s32 selection);
+void pp_ghost_record_match(s32 idx);
 
 /* the box rectangles table has four player counts of four rectangles */
 #define RESULTS_BOX_ROWS 16
@@ -36,14 +39,14 @@ static void box_clear(u32 *handle)
 
 static u32 box_create(s32 x, s32 y, s32 right, s32 bottom, u32 colour)
 {
-    return (u32)ui_box_create(x, y, right, bottom, colour, 0, 0, 0);
+    return (u32)pp_ui_box_create(x, y, right, bottom, colour, 0, 0, 0);
 }
 
 /* the text under the font of the given size, taken under the text lock */
 static void font_locked(s32 font)
 {
     rom_osRecvMesg(0x801461D0u, 0, 1);
-    text_font_set(font);
+    pp_text_font_set(font);
     rom_osSendMesg(0x801461D0u, 0, 0);
 }
 
@@ -147,7 +150,7 @@ void pp_results_screen_mode_set(s32 mode)
         ghost_save_row = 0;
         ghost.save_port = 0;
         for (i = 0; i != 4; i++)
-            ghost_record_match(i);
+            pp_ghost_record_match(i);
         shown = cur_80140B20;
         break;
     case 5:

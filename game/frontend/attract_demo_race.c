@@ -11,6 +11,7 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
+void pp_attract_slots_setup(s8 owner);
 void pp_car_sound_reset(s16 arg0);
 s32 pp_race_prepare_step(s32 arg0, s32 arg1);
 
@@ -29,7 +30,7 @@ void pp_attract_demo_race(s32 start)
                     if (!(gstate & 0x2000000u))
                         {
                             game_mode = 0;
-                            attract_slots_setup(attract_step);
+                            pp_attract_slots_setup(attract_step);
                         }
                 }
             if (!unk_80114154 && pp_race_prepare_step((s32)(gstate & 8), 0))
