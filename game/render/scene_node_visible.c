@@ -12,7 +12,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "scene_native.h"
-#include "rom_calls.h"
+s32 scene_chain_visible(const ModelRec *node, s32 view);
 
 s32 scene_node_visible(const ModelRec *node, s32 view);
 
@@ -21,7 +21,7 @@ s32 scene_node_visible(const ModelRec *node, s32 view)
 {
     if (!(node->flags & ((u32)256 << (view & 31))))
         return 1;
-    if (node->child >= 0 && scene_chain_visible(nat_map_n64(&SCENE_NODE(node->child)), view) != 0)
+    if (node->child >= 0 && scene_chain_visible(&SCENE_NODE(node->child), view) != 0)
         return 1;
     return 0;
 }

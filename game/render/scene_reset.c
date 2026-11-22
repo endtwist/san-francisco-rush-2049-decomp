@@ -14,7 +14,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "rom_calls.h"
+void viewport_fullscreen_set(void);
 
 void pp_scene_reset(void);
 

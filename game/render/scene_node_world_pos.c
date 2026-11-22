@@ -12,7 +12,7 @@
 #include "native/nat.h"
 #include "scene_native.h"
 #include "thunk_words.h"
-#include "rom_calls.h"
+s16 scene_parent_find(s16 child);
 
 void scene_node_world_pos(f32 *out, s32 node);
 
@@ -31,12 +31,12 @@ void scene_node_world_pos(f32 *out, s32 node)
     out[0] = node_position(node, 0);
     out[1] = node_position(node, 1);
     out[2] = node_position(node, 2);
-    ancestor = (s16)scene_parent_find((s16)node);
+    ancestor = scene_parent_find((s16)node);
     while (ancestor != -1) {
         out[0] = out[0] + node_position(ancestor, 0);
         out[1] = out[1] + node_position(ancestor, 1);
         out[2] = out[2] + node_position(ancestor, 2);
-        ancestor = (s16)scene_parent_find((s16)ancestor);
+        ancestor = scene_parent_find((s16)ancestor);
     }
 }
 

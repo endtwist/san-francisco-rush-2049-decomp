@@ -1,7 +1,7 @@
 /*
  * rdl_obj — maps drawn display-list streams back to model-record names and LOD slots.
  *
- * Two sources are merged. A scan of the RDRAM image looks for 88-byte
+ * Two sources are merged. A scan of the emulated memory image looks for 88-byte
  * object-header records (a NUL-terminated [A-Z0-9_]{2,15} name at +0x0C,
  * f32 radius at +0x10, then 16-byte LOD records from +0x1C holding switch
  * distance, stream, vertex pool and flags); a frame display list G_DL whose

@@ -12,14 +12,31 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/loaders/nl_objs.h"
 #include "scene_native.h"
-#include "rom_calls.h"
-#undef scene_find_by_name   /* rom_calls.h names the registry call; this file defines the function */
 
 s16 scene_find_by_name(const char *name);
 
-/* The first live node whose model record (88 bytes, in the table the node's id selects: id >> 10, record id & 1023) starts with the
- * given name. The model records are resource data: the comparison is the host strcmp, called with the record's address word. */
+/* The first 20 bytes of a model record as the resource holds them (big-endian words): the name of 13 to 16 characters runs on into the format word,
+ * and the comparison goes on into the radius when a name has no end there (a name of 20 or more characters is not met). */
+static void model_head_bytes(const NlModel *m, char out[21])
+{
+    u32 fmt = m->fmt;
+    f32 radius = m->radius;
+    u32 radius_bits;
+    s32 i;
+
+    memcpy(&radius_bits, &radius, sizeof radius_bits);
+    memcpy(out, m->name, 12);
+    for (i = 0; i < 4; i++) {
+        out[12 + i] = (char)(fmt >> (24 - 8 * i));
+        out[16 + i] = (char)(radius_bits >> (24 - 8 * i));
+    }
+    out[20] = '\0';
+}
+
+/* The first live node whose model record (88 bytes, in the table the node's id selects: id >> 10, record id & 1023) starts with the given name.
+ * A table with no records loaded (NULL) matches nothing. */
 s16 scene_find_by_name(const char *name)
 {
     s32 i;
@@ -27,9 +44,12 @@ s16 scene_find_by_name(const char *name)
     for (i = 0; i < SCENE_NODE_COUNT; i++) {
         u16 id = SCENE_NODE(i).id;
         const model_tabs_t *tab = &NAT_AT(model_tabs, id >> 10);
-        u32 record = (tab->ptr ? nat_map_n64(tab->ptr) : 0) + (u32)(id & 1023) * 88u;
+        char head[21];
 
-        if (rom_strcmp(nat_map_n64(name), record) == 0)
+        if (tab->ptr == NULL)
+            continue;
+        model_head_bytes(&tab->ptr[id & 1023], head);
+        if (strcmp(name, head) == 0)
             return (s16)i;
     }
     return -1;

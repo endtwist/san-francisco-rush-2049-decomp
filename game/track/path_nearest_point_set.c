@@ -15,9 +15,9 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_track_b6.h"
-#include "rom_calls.h"
+s16 path_point_next(s16 point, s16 path);
+void car_route_marker_init(const Car *car, s16 point);
 
-#undef path_nearest_point_set /* rom_calls.h: the registry call macro of this function */
 
 void path_nearest_point_set(Car *state, s16 selector, s16 point, const RoadPointV *ref, const RoadPointV *search);
 
@@ -64,8 +64,8 @@ void path_nearest_point_set(Car *state, s16 selector, s16 point, const RoadPoint
         }
     }
     for (i = 0; i < state->slot_7C6; i++)
-        point = (s16)path_point_next(point, path);
-    car_route_marker_init(nat_map_n64(state), point);
+        point = path_point_next(point, path);
+    car_route_marker_init(state, point);
 }
 
 PPRet pp_thunk_path_nearest_point_set(const PPArg *a)

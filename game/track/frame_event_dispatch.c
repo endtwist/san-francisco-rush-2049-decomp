@@ -8,7 +8,7 @@
  * flag (gGameStateFlag), runs frame_task_submit, toggles frameidx and increments frame_events_pending. Type 2 toggles bit 0 of
  * arr_80116198[6].unk_4 and decrements frame_events_pending.
  *
- * Native: the receive still goes through the registry (osRecvMesg writes the message pointer into a word of the caller's frame, which
+ * Native: the libultra services (receive, send, retrace video) and apply_display_mode still go through the registry (no C definition yet: platform objects of the scheduler queues); the receive (osRecvMesg writes the message pointer into a word of the caller's frame, which
  * is read back; the message is the scheduler's record, of which only the s16 type is read); the flags are the typed globals.
  *
  * ROM: 0x800EE5DC (464 bytes)
@@ -21,12 +21,17 @@
 #include "rom_calls.h"
 
 #undef frame_event_dispatch /* rom_calls.h: the registry call macro of this function */
+#undef frame_task_submit    /* the function itself is called */
 
 #define EVENT_QUEUE 0x8002ECF8u           /* gRetraceMesgQueue: the scheduler's messages */
 #define FRAME_DONE_QUEUE 0x8002ECC0u      /* gEventMesgQueue */
 #define SYNC_MAGIC 0x80142D90u            /* gSyncMagic: the message posted when a frame can start */
 
 void frame_event_dispatch(void);
+void frame_task_submit(void);
+void pp_snd_pre_nmi(void);
+void pp_rumble_init_all(void);
+void pp_gfx_frame_begin(void);
 
 void frame_event_dispatch(void)
 {
@@ -39,11 +44,11 @@ void frame_event_dispatch(void)
     msg = nat_ld_u32(fp + 0);
     switch ((s32)(s16)(nat_peek_u32(msg) >> 16)) {          /* EventMessage.type: the halfword at +0 */
     case 4:
-        snd_pre_nmi();
+        pp_snd_pre_nmi();
         apply_display_mode();
         osViBlack(1);
         running = 0;
-        rumble_init_all();
+        pp_rumble_init_all();
         pak.active = 0;
         for (;;) {
         }
@@ -52,7 +57,7 @@ void frame_event_dispatch(void)
         if (osViGetNextFramebuffer() == framebuffer && !unk_80035471.unk_0_0_ && !unk_80035470.unk_0_0 && !gGameStateFlag
             && sched.retrace_count != ticks_02EB98 && frame_events_pending < 2) {
             unk_80151AE0 = 0;
-            gfx_frame_begin();
+            pp_gfx_frame_begin();
             unk_80035470.unk_0_0 = 1;
             rom_osSendMesg(FRAME_DONE_QUEUE, SYNC_MAGIC, 1);
         }

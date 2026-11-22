@@ -37,13 +37,7 @@
 #include "native/loaders/nl_objs.h"
 #include "poly_native.h"
 #include "scene_native.h"
-#include "rom_calls.h"
 
-#undef mat3_copy
-#undef mat3_rotate_z
-#undef vec3_mul_mat3
-#undef mtx_rot_to_fixed
-#undef billboard_yaw_mtx
 
 void render_view(s32 view, const View *eye);
 s32 trk_scenery_cull(s32 vp, const f32 *pos, s32 force_all);

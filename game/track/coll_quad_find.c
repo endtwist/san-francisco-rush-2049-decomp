@@ -8,9 +8,9 @@
  * trk_grid_descend for that node, with out as the result pointer.
  *
  * The grid is a typed parameter (the registry thunk gathers it from the loaded
- * collision data) and a node is a pointer into it. The callee and the caller's
- * cache name a node by its address (grid_base + 20 * index), so the grid's base
- * address comes along only to build that handle for the callee.
+ * collision data) and a node is a pointer into it; the callee is trk_grid_descend, called
+ * directly with the same grid. The thunk turns the node pointer back into the address
+ * the registry callers hold and stores the quadrant through the address they pass.
  *
  * ROM: 0x800ACA9C (216 bytes)
  */
@@ -19,13 +19,12 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_track_b5.h"
-#include "rom_calls.h"
 
-#undef coll_quad_find /* rom_calls.h: the registry call macro of this function */
 
-u32 coll_quad_find(const QNode *grid, s32 grid_count, u32 grid_base, const QNode *n, s16 x, s16 y, u32 out);
+const QNode *coll_quad_find(const QNode *grid, s32 grid_count, const QNode *n, s16 x, s16 y, s16 *out);
+const QNode *trk_grid_descend(const QNode *grid, const QNode *n, s16 x, s16 y, s16 *out);
 
-u32 coll_quad_find(const QNode *grid, s32 grid_count, u32 grid_base, const QNode *n, s16 x, s16 y, u32 out)
+const QNode *coll_quad_find(const QNode *grid, s32 grid_count, const QNode *n, s16 x, s16 y, s16 *out)
 {
     s16 outside;
 
@@ -36,10 +35,10 @@ u32 coll_quad_find(const QNode *grid, s32 grid_count, u32 grid_base, const QNode
         if (!outside)
             break;
         if (n->next == -1)
-            return 0;
+            return NULL;
         n = &grid[nat_idx((s32)n->next, (u32)grid_count)];
     }
-    return (u32)trk_grid_descend(grid_base + 20u * (u32)(n - grid), x, y, out);
+    return trk_grid_descend(grid, n, x, y, out);
 }
 
 PPRet pp_thunk_coll_quad_find(const PPArg *a)
@@ -49,9 +48,14 @@ PPRet pp_thunk_coll_quad_find(const PPArg *a)
         /* the grid root word is read only when the call starts at the root or follows a sibling link; otherwise the call's own node is the first one gathered */
         u32 base = g_grid_base != 0 ? g_grid_base : a[0].v.i;
         s32 count = nt_grid_count();
-        QNode *grid = nt_get_grid(base, count);
+        QNode *grid = nt_get_grid(base, QGRID_MAX);          /* trk_grid_descend follows child indices over the whole table */
+        s16 quadrant = nt_get_s16(a[3].v.i);
+        const QNode *start = a[0].v.i != 0 ? &grid[nat_idx((s32)((a[0].v.i - base) / 20u), (u32)count)] : NULL;
+        const QNode *found = coll_quad_find(grid, count, start, (s16)a[1].v.i, (s16)a[2].v.i, &quadrant);
 
-        r.i = coll_quad_find(grid, count, base, a[0].v.i != 0 ? &grid[nat_idx((s32)((a[0].v.i - base) / 20u), (u32)count)] : NULL, (s16)a[1].v.i, (s16)a[2].v.i, a[3].v.i);
+        r.i = found ? base + 20u * (u32)(found - grid) : 0;
+        if (found)
+            nt_put_s16(a[3].v.i, quadrant);
         free(grid);
     }
     return r;

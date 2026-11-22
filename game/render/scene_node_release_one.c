@@ -9,8 +9,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "rom_calls.h"
-#undef scene_node_release_one   /* rom_calls.h names the registry call; this file defines the function */
+void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
 
 void scene_node_release_one(s16 index);
 

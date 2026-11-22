@@ -18,8 +18,10 @@
 #include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_gbi.h"
 #include "rom_calls.h"
 void pp_text_cmd_queue_replay(s32 arg);
+GfxCmd *pp_ui_dl_end(void);
 
 #undef frame_task_submit /* rom_calls.h: the registry call macro of this function */
 
@@ -48,17 +50,6 @@ static u32 *task_word(taskrec_t *record, u32 off)
     return &record->raw_48[(off - 56u) / 4u];
 }
 
-/* append one command to the display list at gfxp: the list is a byte command buffer of the renderer (not state), so the words go to
- * the image at the write pointer and the pointer advances by one command */
-static void dl_append(u32 w0, u32 w1)
-{
-    u32 at = nat_map_n64(gfxp);
-
-    nat_poke_u32(at, w0);
-    nat_poke_u32(at + 4, w1);
-    gfxp = (GfxCmd *)nat_map_host(at + 8);
-}
-
 void frame_task_submit(void)
 {
     taskrec_t *record;
@@ -71,10 +62,10 @@ void frame_task_submit(void)
     record = &taskrec[nat_idx(frameidx, 2)];
     record_n64 = nat_map_n64(record);
     pp_text_cmd_queue_replay(1);
-    display = ui_dl_end();
-    dl_append(3724541952u, display);
-    dl_append(3909091328u, 0);
-    dl_append(3741319168u, 0);
+    display = nat_map_n64(pp_ui_dl_end());
+    gfx_emit(&gfxp, 3724541952u, display);
+    gfx_emit(&gfxp, 3909091328u, 0);
+    gfx_emit(&gfxp, 3741319168u, 0);
     block = nat_map_n64(gfx_frame.block) + DL_BLOCK_OFFSET;
     *task_word(record, 48) = block;                                                                   /* data_ptr */
     *task_word(record, 52) = (u32)((s32)(nat_map_n64(gfxp) - block) / 8) * 8u;                        /* data_size */

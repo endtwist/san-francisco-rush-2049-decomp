@@ -49,12 +49,12 @@ typedef struct { float col[3], dir[3]; } RdlLight;
 
 /* One TMEM load (for provenance: source address of the bytes a tile reads). */
 typedef struct {
-    uint32_t src;          /* RDRAM address of the first loaded byte       */
+    uint32_t src;          /* N64 address of the first loaded byte        */
     uint16_t tmem_lo, tmem_hi; /* byte range in TMEM [lo, hi)              */
     uint8_t  siz, kind;    /* timg size; 0 block, 1 tile, 2 tlut           */
     uint16_t timg_w, dxt;
     uint16_t rows;         /* LOADTILE rows                                */
-    uint32_t row_bytes;    /* LOADTILE bytes per row in RDRAM              */
+    uint32_t row_bytes;    /* LOADTILE bytes per row in the source image   */
     uint32_t serial;
 } RdlLoad;
 

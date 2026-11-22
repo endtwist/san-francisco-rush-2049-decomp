@@ -14,7 +14,6 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
 void pp_ui_prim_depth_set(u16 depth);
 
 void screen_dim_curve_set(f32 value);

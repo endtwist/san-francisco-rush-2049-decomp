@@ -1,9 +1,9 @@
 /*
  * rdl_text_printf -- printf(x, y, fmt, ...) of the text renderer: formats into a 256-byte buffer and draws it.
  *
- * (x, y, fmt, ...) go through vsprintf (0x80002CD0) into a buffer, then text_draw (0x800B71D4) draws the buffer at (short x, short y).
- * Native: the arguments are a typed list (rdl_text.h); the 256-byte buffer is a local array that gets its frame address for the two
- * callees that still take N64 addresses, and the words vsprintf walks are a local array, one word per argument.
+ * (x, y, fmt, ...) go through vsprintf (0x80002CD0) into a buffer, then pp_text_draw (0x800B71D4, a direct call) draws the buffer at (short x, short y).
+ * Native: the arguments are a typed list (rdl_text.h); the 256-byte buffer is a local array that gets its frame address for vsprintf,
+ * which still takes N64 addresses (a libc routine with no typed version yet), and the words vsprintf walks are a local array, one word per argument.
  *
  * ROM: 0x800BE9E8 (size not recorded)
  */
@@ -19,6 +19,7 @@
 #define VA_OFFSET 0x104u
 
 void pp_text_printf(s32 x, s32 y, const u8 *fmt, const RdlArg *args);
+void pp_text_draw(s16 x, s16 y, const u8 *object);
 
 void pp_text_printf(s32 x, s32 y, const u8 *fmt, const RdlArg *args)
 {
@@ -46,7 +47,7 @@ void pp_text_printf(s32 x, s32 y, const u8 *fmt, const RdlArg *args)
     }
     rom_vsprintf(buf_addr, nat_map_n64(fmt), va_addr);
     nat_local_release(va_bytes);
-    text_draw((s32)(s16)x, (s32)(s16)y, buf_addr);
+    pp_text_draw((s16)x, (s16)y, buf);
     nat_local_release(buf);
 }
 

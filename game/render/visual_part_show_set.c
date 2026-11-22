@@ -12,10 +12,10 @@
  * ROM: 0x8008D8D8 (100 bytes)
  */
 #include "pp_rt.h"
-#include "rom_calls.h"
-#undef visual_part_show_set   /* rom_calls.h names the callers' macro; this file defines the function */
 #include "native/types.h"
 #include "native/nat.h"
+void scene_node_show(s32 node, s32 mode, u32 views);
+void scene_node_hide(s32 node, s32 mode, u32 views);
 
 static s32 visual_whole_show_set(s32 show, const s16 *object);
 s32 visual_part_show_set(const s16 *object, s32 show, s32 part);

@@ -16,14 +16,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_track_b6.h"
-
-typedef struct QNode {
-    u8 mask;                   /* +3 */
-    s16 x0, x1, y0, y1;        /* +4 .. +10 */
-    u16 child[4];              /* +12 */
-} QNode;
-
-#define QGRID_MAX 8192
+#include "native/nat_track_b5.h"          /* QNode, QGRID_MAX */
 
 const QNode *trk_grid_descend(const QNode *grid, const QNode *n, s16 x, s16 y, s16 *out);
 

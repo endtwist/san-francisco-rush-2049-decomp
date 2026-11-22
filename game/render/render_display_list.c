@@ -28,10 +28,7 @@
 #include "native/nat_gbi.h"
 #include "native/nat_render_glue.h"
 #include "native/loaders/nl_objs.h"
-#include "rom_calls.h"
 
-#undef tex_dim_log2
-#undef tex_tlut_load
 
 void render_display_list(GfxCmd **gp, const NlTexture *tex, const DlRect *rect, const DlRect *clip, const NlPalette *palettes);
 s32 pp_tex_dim_log2(s32 arg0);

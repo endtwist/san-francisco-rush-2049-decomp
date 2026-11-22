@@ -8,8 +8,9 @@
  * ROM: 0x8008B26C (72 bytes)
  */
 #include "pp_rt.h"
-#include "rom_calls.h"
 #include "records.h"
+void scene_node_show(s32 node, s32 mode, u32 views);
+void scene_node_hide(s32 node, s32 mode, u32 views);
 
 s32 pp_visual_show_set(s32 flag, u32 obj);
 

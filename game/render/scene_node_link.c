@@ -12,8 +12,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "scene_native.h"
-#include "rom_calls.h"
-#undef scene_node_link   /* rom_calls.h names the registry call; this file defines the function */
+s16 scene_node_last_sibling(s16 node);
 
 void scene_node_link(s16 node, s16 parent);
 
@@ -23,14 +22,14 @@ void scene_node_link(s16 node, s16 parent)
         if (scene.root < 0)
             scene.root = node;
         else
-            SCENE_NODE((s16)scene_node_last_sibling(scene.root)).sibling = node;
+            SCENE_NODE(scene_node_last_sibling(scene.root)).sibling = node;
     } else {
         ModelRec *p = &SCENE_NODE(parent);
 
         if (p->child == -1)
             p->child = node;
         else
-            SCENE_NODE((s16)scene_node_last_sibling(p->child)).sibling = node;
+            SCENE_NODE(scene_node_last_sibling(p->child)).sibling = node;
     }
 }
 

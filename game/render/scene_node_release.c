@@ -9,7 +9,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "rom_calls.h"
+void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
 
 void scene_node_release(s16 node, s32 free_children);
 

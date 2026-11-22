@@ -7,8 +7,8 @@
  * zeroed and the 36-byte identity matrix at 0x8011418C is copied into it
  * (through 0x8008D6B0). Returns the record's address.
  *
- * Native form: xform_pool[] of Xform (spec), the index is bound-checked (the pool has 131 records, the highest index the sessions reach is 130), the matrix copy is the
- * callee mat3_copy with pointers to the identity matrix and the record.
+ * Native form: xform_pool[] of Xform (spec), the index is bound-checked (the pool has 131 records, the highest index the sessions reach is 130), the matrix is a copy
+ * of the identity matrix.
  *
  * ROM: 0x800A7D6C (132 bytes)
  */
@@ -16,9 +16,11 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_idx.h"
-#include "rom_calls.h"
 
 Xform *pp_xform_alloc(void);
+
+/* the identity matrix the transform starts with (the ROM's c_identity: 1 0 0 / 0 1 0 / 0 0 1) */
+static const f32 identity_matrix[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };
 
 Xform *pp_xform_alloc(void)
 {
@@ -32,7 +34,7 @@ Xform *pp_xform_alloc(void)
     e->pos_x = 0.0f;
     e->pos_y = 0.0f;
     e->pos_z = 0.0f;
-    mat3_copy(nat_map_n64(&c_identity[0]), nat_map_n64(e));
+    memcpy(e->m, identity_matrix, sizeof identity_matrix);
     return e;
 }
 
