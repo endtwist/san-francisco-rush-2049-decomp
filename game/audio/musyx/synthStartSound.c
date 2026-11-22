@@ -17,6 +17,10 @@
 #include "native/nat.h"
 #include "musyx_native.h"
 #include "rom_calls.h"
+u32 pp_dataGetKeymap(u16 key);
+u32 pp_synth_legato_try(u8 key, u8 channel, u8 set);
+u32 pp_synth_layer_start(u32 packed, u16 allocation, u8 key, u8 volume, u8 panning, u8 channel, u8 set, u16 offset, u16 section, u8 group);
+u32 pp_macStart(u32 packed, u16 allocation, u8 key, u8 volume, u8 panning, u8 channel, u8 set, u16 offset, u16 section, u8 start, u8 group);
 
 u32 pp_synthStartSound(u32 packed, u8 key, u8 volume, u8 panning, u8 channel, u8 set, u16 offset, u16 section, u8 group, s16 priorityOffset);
 
@@ -38,12 +42,12 @@ u32 pp_synthStartSound(u32 packed, u8 key, u8 volume, u8 panning, u8 channel, u8
     packed = (packed & 4294902015u) | ((u32)priority << 8);
     switch (id & 49152) {
     case 0:
-        result = synth_legato_try(key, channel, set);
+        result = pp_synth_legato_try(key, channel, set);
         if (result != 4294967295u)
             return result;
-        return macStart(packed, (u16)(packed >> 16), key, volume, panning, channel, set, offset, section, 1, group);
+        return pp_macStart(packed, (u16)(packed >> 16), key, volume, panning, channel, set, offset, section, 1, group);
     case 16384:
-        keymap = mxr_from(dataGetKeymap(id));
+        keymap = mxr_from(pp_dataGetKeymap(id));
         if (keymap != NULL) {
             index = (u8)(key & 127);
             if (mxr_be16(keymap + index * 8u + 0) != 65535) {
@@ -65,17 +69,17 @@ u32 pp_synthStartSound(u32 packed, u8 key, u8 volume, u8 panning, u8 channel, u8
                 priority = priority > 255 ? 255 : (priority < 0 ? 0 : priority);
                 packed = (packed & 255) | ((u32)priority << 8) | ((u32)mxr_be16(keymap + index * 8u + 0) << 16);
                 if ((mxr_be16(keymap + index * 8u + 0) & 49152) == 0) {
-                    result = synth_legato_try((u8)note, channel, set);
+                    result = pp_synth_legato_try((u8)note, channel, set);
                     if (result != 4294967295u)
                         return result;
-                    return macStart(packed, id, (u8)(note | (key & 128)), volume, panning, channel, set, offset, section, 1, group);
+                    return pp_macStart(packed, id, (u8)(note | (key & 128)), volume, panning, channel, set, offset, section, 1, group);
                 }
-                return synth_layer_start(packed, id, (u8)(note | (key & 128)), volume, panning, channel, set, offset, section, group);
+                return pp_synth_layer_start(packed, id, (u8)(note | (key & 128)), volume, panning, channel, set, offset, section, group);
             }
         }
         break;
     case 32768:
-        return synth_layer_start(packed, (u16)(packed >> 16), key, volume, panning, channel, set, offset, section, group);
+        return pp_synth_layer_start(packed, (u16)(packed >> 16), key, volume, panning, channel, set, offset, section, group);
     }
     return 4294967295u;
 }

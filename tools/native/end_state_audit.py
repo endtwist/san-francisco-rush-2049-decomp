@@ -20,15 +20,28 @@ import os, re, sys, collections, json
 ROOT = sys.argv[1]
 G = os.path.join(ROOT, 'game')
 PAT = {
-    'addr': re.compile(r'\b(pp_ld_[us](8|16|32)|pp_st_[us](8|16|32)|pp_ld_f|pp_st_f|pp_p|pp_copy|pp_zero|nat_mem_\w+|fe_[rw](8|16|32)|gc_mem_ops|mipsi_mem|pp_mem\w*)\b'),
+    # core-memory accessors (gc_r*/gc_w*, the LD/ST field macros of the hand ports, the PP_FRAME_ROM frame slots) are emulated-memory access too
+    'addr': re.compile(r'\b(pp_ld_[us](8|16|32)|pp_st_[us](8|16|32)|pp_ld_f|pp_st_f|pp_p|pp_copy|pp_zero|nat_mem_\w+|fe_[rw](8|16|32)|gc_mem_ops|mipsi_mem|pp_mem\w*|gc_r(s?8|s?16|32|f32|f64)|gc_w(8|16|32|f32|f64)|gc_read|gc_write|gc_copy|gc_zero|PP_FRAME_ROM|NAT_FRAME_ADDR)\b'),
     'cpu': re.compile(r'\b(FeCpu|mipsi_\w+|Mipsi\w*)\b|c->r\[|\bc->f\['),
     'dispatch': re.compile(r'\b(pp_call_\w+|fe_t3_call|fe_t3_enter|fe_t3_find|fe_ext|pp_unported_call|C[IV])\s*\('),
-    'bridge': re.compile(r'\b(pp_thunk_\w+|pp_info_\w+|PPArg|PPRet|nat_ptr\w*|nat_obj_at|nat_addr\w*|nat_attach\w*|nat_boot_import|pp_ai|pp_af)\b'),
+    'bridge': re.compile(r'\b(pp_thunk_\w+|pp_info_\w+|PPArg|PPRet|nat_ptr\w*|nat_obj_at|nat_addr\w*|nat_attach\w*|nat_boot_import|pp_ai|pp_af|nat_map_n64|nat_map_host|nat_local_\w+|nat_alias_n64|nat_cell\w*|nat_win_\w+|NatWin|nb_(get|put)_\w+|nb_view\w*|lk_(load|store|free|n64)|NAT_CALL|nat_residue\w*)\b'),
     'lit': re.compile(r'\b0x80[0-9A-Fa-f]{6}u?\b'),
     'name': re.compile(r'\b(unk_\w+|arr_\w+|heap_[0-9A-Fa-f]{8}\w*|rec\d+_t|[A-Za-z]\w*_[0-9A-F]{3,8})\b'),
     'goto': re.compile(r'\bgoto\s+\w+'),
-    'image': re.compile(r'\b(gc_rdram|rdram|nat_mem_snapshot|RDRAM)\b'),
+    'image': re.compile(r'\b(gc_rdram|rdram|nat_mem_snapshot|RDRAM|g_residue\w*|nat_residue\w*|pp_scratch|mirror_copy)\b'),
 }
+def rom_call_macros():
+    names = set()
+    try:
+        for line in open(os.path.join(G, 'runtime', 'rom_calls.h'), errors='replace'):
+            m = re.match(r'#define (\w+)\(', line)
+            if m and 'pp_call_' in line:
+                names.add(m.group(1))
+    except OSError:
+        pass
+    return names
+MACRO_NAMES = rom_call_macros()
+PAT['macrocall'] = re.compile(r'(?<![\w.>])(' + '|'.join(sorted(map(re.escape, MACRO_NAMES), key=len, reverse=True)) + r')\(') if MACRO_NAMES else re.compile(r'(?!x)x')
 COMMENT_ORIGIN = re.compile(r'ROM:|@ ?0x80|origin', re.I)
 
 def lib_sources():

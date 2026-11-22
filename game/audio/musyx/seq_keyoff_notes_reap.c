@@ -2,7 +2,7 @@
  * seq_keyoff_notes_reap — MusyX sequencer: frees finished key-off notes.
  *
  * Walks the current sequence's key-off list and frees every note whose voice
- * id no longer resolves (sndFXCheck() returns -1).
+ * id no longer resolves (pp_sndFXCheck() returns -1).
  *
  * Also holds local copies of the helper functions listed below.
  *
@@ -13,6 +13,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+u32 pp_sndFXCheck(u32 value);
 
 static void pp_seq_keyoff_note_free(SequenceNode *node);
 void pp_seq_keyoff_notes_reap(void);
@@ -40,7 +41,7 @@ void pp_seq_keyoff_notes_reap(void)
     entry = seq.current_context->note_tail;
     while (entry != NULL) {
         next = entry->next;
-        if (sndFXCheck(entry->identifier) == 4294967295u)
+        if (pp_sndFXCheck(entry->identifier) == 4294967295u)
             pp_seq_keyoff_note_free(entry);
         entry = next;
     }

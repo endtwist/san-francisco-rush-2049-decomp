@@ -22,6 +22,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_track_b6.h"
+f32 pp_atan2f(f32 y, f32 x);
 
 #define ROUTE_PTS_N 816
 #define FRAME 32u
@@ -144,7 +145,7 @@ void pp_race_car_reset_check(const RoadView *road, const RoadPointV *route_pts)
         NAT_CALL(mat3_mul_vec3(NAT_FRAME_ADDR(FRAME, 0), NAT_FRAME_ADDR(FRAME, 12), nat_map_n64(model->matrix)),
                  (mat3_mul_vec3)(heading, rotated, model->matrix),
                  nat_local_f32v(NAT_FRAME_ADDR(FRAME, 12), rotated, 3));
-        model->angle = rom_atan2f(rotated[0], rotated[2]);
+        model->angle = pp_atan2f(rotated[0], rotated[2]);
     }
 }
 

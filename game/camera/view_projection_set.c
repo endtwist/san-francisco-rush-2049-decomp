@@ -16,6 +16,8 @@
 #include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat.h"
+f32 pp_atanf(f32 arg0);
+f32 pp_tanf(f32 x);
 
 arr_8017A510_t *view_projection_set(s32 idx, f32 fovx, f32 fovy, f32 width, f32 height, f32 nearz, f32 farz);
 
@@ -44,7 +46,7 @@ arr_8017A510_t *view_projection_set(s32 idx, f32 fovx, f32 fovy, f32 width, f32 
                 h = height / 2.0f;
             else
                 h = height;
-            fy = rom_atanf((rom_tanf(fx / 2.0f) * h) / width) * (f32)2;
+            fy = pp_atanf((rom_tanf(fx / 2.0f) * h) / width) * (f32)2;
         }
         v->ortho = 0;
     } else {
@@ -53,8 +55,8 @@ arr_8017A510_t *view_projection_set(s32 idx, f32 fovx, f32 fovy, f32 width, f32 
     }
     v->fovx = fx;
     v->fovy = fy;
-    v->tanx = rom_tanf(fx / 2.0f);
-    v->tany = rom_tanf(v->fovy / 2.0f);
+    v->tanx = pp_tanf(fx / 2.0f);
+    v->tany = pp_tanf(v->fovy / 2.0f);
     v->invy = 0.5f / v->tany;
     v->invx = 0.5f / v->tanx;
     return v;

@@ -8,6 +8,8 @@
  */
 #include "pp_rt.h"
 #include "rom_calls.h"
+void pp_res_slot_activate(s32 index);
+s32 pp_res_slot_find(s32 arg0, s8 arg1);
 
 static void pp_res_ensure_active(s32 id);
 void pp_frontend_res_ensure_active(void);
@@ -16,9 +18,9 @@ static /* res_ensure_active @ 0x800C9334 */
 void pp_res_ensure_active(s32 id)
 {
     {
-        if (res_slot_find(id, (s8)-1) < 0)
+        if (pp_res_slot_find(id, (s8)-1) < 0)
             {
-                res_slot_activate(res_request(id, 0, 0, 0, 0));
+                pp_res_slot_activate(res_request(id, 0, 0, 0, 0));
             }
     }
 }

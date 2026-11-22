@@ -15,6 +15,7 @@
 #include "native/nat_bounds.h"
 #include "native/nat_idx.h"
 #include "rom_calls.h"
+void pp_RenameBlit(Blit *blit, u32 name, s32 preserve);
 
 #define TEXT_TACH_2P 0x00 /* offsets in hud_text of the rev meter texture names for two players and for three or more */
 #define TEXT_TACH_3P 0x10
@@ -48,9 +49,9 @@ s32 pp_AnimateTach(Blit *blt)
     if (blt->hide)
         return 1;
     if (nplayers == 2)
-        RenameBlit(nat_map_n64(blt), nat_map_n64(&hud_text[TEXT_TACH_2P]), 0);
+        pp_RenameBlit(blt, nat_map_n64(&hud_text[TEXT_TACH_2P]), 0);
     else if (nplayers >= 3)
-        RenameBlit(nat_map_n64(blt), nat_map_n64(&hud_text[TEXT_TACH_3P]), 0);
+        pp_RenameBlit(blt, nat_map_n64(&hud_text[TEXT_TACH_3P]), 0);
     anchor = &NAT_AT(tach_anchor, nplayers - 1);
     blt->x = (s16)(anchor->x[nat_idx(slot, 4)] - pp_div_s32(blt->width, 2));
     blt->y = (s16)anchor->y[slot];

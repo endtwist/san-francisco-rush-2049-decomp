@@ -11,10 +11,12 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
+void pp_UpdateBlit(Blit *spr);
+s32 pp_font_char_width(u16 id);
 
 s32 pp_text_font_set(s32 selection);
 
-#define APPLY(o) UpdateBlit(nat_map_n64(o))
+#define APPLY(o) pp_UpdateBlit(o)
 
 s32 pp_hud_speed_bg_anim(Blit *obj);
 
@@ -44,7 +46,7 @@ s32 pp_hud_speed_bg_anim(Blit *obj)
     rom_osRecvMesg(nat_map_n64(&arr_801461C0[4]), 0, 1);
     pp_text_font_set(nplayers == 1 ? 4 : 1);
     rom_osSendMesg(nat_map_n64(&arr_801461C0[4]), 0, 0);
-    sh = font_char_width(0x38);
+    sh = pp_font_char_width(0x38);
     n = nplayers;
     /* the entry of player idx among n players: 4 entries per player count (flat index n * 4 + idx) */
     obj->x = (s16)(u16)((u32)NAT_AT(speedo_pos, n * 4 + idx).x - (u32)sh * 2u - 2u);

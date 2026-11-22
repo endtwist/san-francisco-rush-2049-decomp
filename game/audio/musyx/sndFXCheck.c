@@ -1,6 +1,6 @@
 /*
  * sndFXCheck — MusyX API: returns the voice id if it still refers to a live
- * voice (vidGetInternalId() finds it), else 0xFFFFFFFF.
+ * voice (pp_vidGetInternalId() finds it), else 0xFFFFFFFF.
  *
  * ROM: 0x800201D0 (48 bytes)
  */
@@ -10,12 +10,13 @@
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
 #include "musyx_native.h"
+s32 pp_vidGetInternalId(u32 key);
 
 u32 pp_sndFXCheck(u32 value);
 
 u32 pp_sndFXCheck(u32 value)
 {
-    if (vidGetInternalId(value) != -1) {
+    if (pp_vidGetInternalId(value) != -1) {
         return value;
     }
     return 4294967295u;

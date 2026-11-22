@@ -5,7 +5,7 @@
 # merged production dispatch (: a hand port wins over the
 # generated/wave-2 port only where it agrees with the ROM). Called by a wave-2
 # batch test.sh AFTER tools/port/w2_evidence.sh (whose relinked objects it
-# reuses): relinks them with the shared driver game/runtime/oracle.c, the
+# reuses): relinks them with the shared driver game/runtime/test/oracle.c, the
 # REAL hand adapters (the game/*/*_adapters.c registries: every lane, the hand-port sources
 # they need, the host shims) instead of the batch's empty hand stub, and runs
 # the batch's cases of every shadowed function with -x. Exit 1 if any hand port

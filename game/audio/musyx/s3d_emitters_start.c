@@ -23,6 +23,7 @@
 #include "native/nat_bounds.h"
 #include "native/nat_s3d.h"
 #include "rom_calls.h"
+u32 pp_synthFXStart(u16 identifier, u8 first, u8 second);
 
 void pp_s3d_emitters_start(void);
 
@@ -54,7 +55,7 @@ void pp_s3d_emitters_start(void)
                         state->counter = 0;
                     }
                 }
-                state->handle = (u32)synthFXStart(state->sound_id, 127, 64);
+                state->handle = (u32)pp_synthFXStart(state->sound_id, 127, 64);
                 if (state->handle == 4294967295u) {
                     if (!(state->flags & 2)) {
                         state->flags |= 262144;

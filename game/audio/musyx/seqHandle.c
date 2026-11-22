@@ -21,6 +21,9 @@
 #include "native/types.h"
 #include "musyx_native.h"
 #include "rom_calls.h"
+void pp_synthSetBpm(u32 value, u8 index);
+s32 pp_synthIsFadeOutActive(u8 index);
+u32 pp_sndFXCheck(u32 value);
 
 static void pp_seq_keyoff_note_free(SequenceNode *node);
 static void pp_seq_keyoff_notes_reap(void);
@@ -53,7 +56,7 @@ static void pp_seq_keyoff_notes_reap(void)
     entry = seq.current_context->note_tail;
     while (entry != NULL) {
         next = entry->next;
-        if (sndFXCheck(entry->identifier) == 4294967295u)
+        if (pp_sndFXCheck(entry->identifier) == 4294967295u)
             pp_seq_keyoff_note_free(entry);
         entry = next;
     }
@@ -68,7 +71,7 @@ static void pp_seq_tempo_track_handle(void)
             if (context->highF74 + context->half120 < mxr_be32((const u8 *)context->currentF6C))
                 break;
             context->rate124 = mxr_be32((const u8 *)context->currentF6C + 4);
-            synthSetBpm(context->rate124, (u8)seq.current_index);
+            pp_synthSetBpm(context->rate124, (u8)seq.current_index);
             context->currentF6C = (const u8 *)context->currentF6C + 8;
         }
     }
@@ -85,7 +88,7 @@ void pp_seqHandle(void)
             if (seq_contexts[i].activeFC0) {
                 seq.current_context = &seq_contexts[i];
                 seq.current_index = (u32)i;
-                seq.current_fade_out_active = (u8)synthIsFadeOutActive(seq_contexts[i].channelFC4);
+                seq.current_fade_out_active = (u8)pp_synthIsFadeOutActive(seq_contexts[i].channelFC4);
                 pp_seq_tempo_track_handle();
                 seq_tick_rate_update();
                 seq_master_time_advance();

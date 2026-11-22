@@ -20,6 +20,7 @@
 #include "native/nat_bounds.h"
 #include "native/nat_view.h"
 #include "rom_calls.h"
+u32 pp_snd_start_cmd(u32 index, u32 other, u32 value, u8 mode, f32 x, f32 y, f32 z);
 #undef mat3_mul_vec3        /* rom_calls.h: the registry call; the converted function is called directly */
 
 void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);
@@ -63,8 +64,8 @@ s32 pp_car_sfx_play_at(s32 sound, s32 slot, const f32 *position, u8 mode)
             direction = direction | 2;
     }
     if (sound == 6)
-        return snd_start_cmd(sound, slot, 1, mode, 1.0f, 0.0f, 0.0f);
-    return snd_start_cmd(sound, slot, 1, mode, 1.0f, (f32)NAT_AT(arr_8011F020, direction), (f32)NAT_AT(arr_8011F040, direction));
+        return pp_snd_start_cmd(sound, slot, 1, mode, 1.0f, 0.0f, 0.0f);
+    return pp_snd_start_cmd(sound, slot, 1, mode, 1.0f, (f32)NAT_AT(arr_8011F020, direction), (f32)NAT_AT(arr_8011F040, direction));
 }
 
 PPRet pp_thunk_car_sfx_play_at(const PPArg *a)

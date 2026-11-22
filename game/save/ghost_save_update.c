@@ -25,6 +25,7 @@
 #include "native/nat_bounds.h"
 #include "native/nat_stage.h"
 #include "rom_calls.h"
+void pp_ghost_record_match(s32 idx);
 
 void pp_ghost_save_update(void);
 s32 (pak_ghost_save)(s32 port, default_car_t *profile, PakEntrySlot *slot, s32 discard);   /* the native function; the name in parentheses bypasses the registry macro of rom_calls.h */
@@ -116,7 +117,7 @@ void pp_ghost_save_update(void)
         if (finished == 1)
             results_screen_mode_set(5);
     }
-    ghost_record_match((s32)ghost.save_port);
+    pp_ghost_record_match((s32)ghost.save_port);
 }
 
 PPRet pp_thunk_ghost_save_update(const PPArg *a)

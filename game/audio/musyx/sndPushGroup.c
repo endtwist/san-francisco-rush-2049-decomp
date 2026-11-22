@@ -18,6 +18,12 @@
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
 #include "musyx_native.h"
+void pp_snd_group_insert_macros(const u8 *ids, const u8 *resources);
+void pp_snd_group_insert_curves(const u8 *ids, const u8 *resources);
+void pp_snd_group_insert_keymaps(const u8 *ids, const u8 *resources);
+void pp_snd_group_insert_layers(const u8 *ids, const u8 *resources);
+void pp_snd_group_insert_sdir(const u8 *ids, u32 address, const u8 *records);
+void pp_snd_group_insert_fx(u16 id, const u8 *data);
 
 s32 pp_sndPushGroup(const u8 *groups, u16 identifier, u32 address, const u8 *records, const u8 *resources);
 
@@ -35,13 +41,13 @@ s32 pp_sndPushGroup(const u8 *groups, u16 identifier, u32 address, const u8 *rec
         while (mxr_be32(group) != 4294967295u) {
             if (mxr_be16(group + 4) == identifier) {
                 NAT_AT(snd_group_slots, snd_group_stack.count).group = (void *)group;
-                snd_group_insert_macros(nat_map_n64(group_part(group, 0)), nat_map_n64(resources));
-                snd_group_insert_sdir(nat_map_n64(group_part(group, 1)), address, nat_map_n64(records));
-                snd_group_insert_curves(nat_map_n64(group_part(group, 2)), nat_map_n64(resources));
-                snd_group_insert_keymaps(nat_map_n64(group_part(group, 3)), nat_map_n64(resources));
-                snd_group_insert_layers(nat_map_n64(group_part(group, 4)), nat_map_n64(resources));
+                pp_snd_group_insert_macros(group_part(group, 0), resources);
+                pp_snd_group_insert_sdir(group_part(group, 1), address, records);
+                pp_snd_group_insert_curves(group_part(group, 2), resources);
+                pp_snd_group_insert_keymaps(group_part(group, 3), resources);
+                pp_snd_group_insert_layers(group_part(group, 4), resources);
                 if (mxr_be16(group + 6) == 1) {
-                    snd_group_insert_fx(identifier, nat_map_n64(group_part(group, 5)));
+                    pp_snd_group_insert_fx(identifier, group_part(group, 5));
                 }
                 snd_group_stack.count = (s16)(snd_group_stack.count + 1);
                 return 1;

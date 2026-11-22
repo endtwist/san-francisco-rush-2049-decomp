@@ -35,6 +35,7 @@
 #include "boot.h"
 #include "rom_calls.h"
 #include "state.h"
+void pp_heap_free_locked(u32 address);
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
 #define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
@@ -580,7 +581,7 @@ u32 bi_inflate_ram(u32 src, u32 len, u32 dst)
     pp_st_u32(fp + 0x1C, h);
     huft_pool_init(h, 0x2EE0);
     inflate_loop();
-    heap_free_locked(pp_ld_u32(fp + 0x1C));
+    pp_heap_free_locked(pp_ld_u32(fp + 0x1C));
     return LD(outptr) - pp_ld_u32(fp + 0x28);
 }
 

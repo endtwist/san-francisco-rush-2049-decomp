@@ -8,13 +8,14 @@
 #include "rom_calls.h"
 #include "native/types.h"
 #include "native/nat.h"
+void pp_synth_var_set(VoiceState *voice, u8 isController, u8 index, s16 value);
 
 u8 pp_synth_mcmd_set_var(VoiceState *state, MacroCommand *command);
 
 u8 pp_synth_mcmd_set_var(VoiceState *state, MacroCommand *command)
 {
     {
-        synth_var_set(nat_map_n64(state), (u8)(command->word0 >> 8), (u8)(command->word0 >> 16), (s16)command->word1);
+        pp_synth_var_set(state, (u8)(command->word0 >> 8), (u8)(command->word0 >> 16), (s16)command->word1);
         return 0;
     }
 }

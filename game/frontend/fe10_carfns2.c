@@ -29,6 +29,7 @@
 #include "native/nat_thunk.h"
 #include "render/scene_native.h"
 #include "rom_calls.h"
+s32 pp_sign_extend_call(u32 value, u32 data, s32 index, u32 flags);
 /* rom_calls.h: the registry calls of the callees that are converted; they are called directly here */
 #undef scene_node_hide
 #undef scene_node_show
@@ -491,7 +492,7 @@ void fe_car_stats(s32 player)
                 title = pp_res_record_find_by_name(text, 0, (s8)language, 1);
                 nat_local_release(text);
                 /* 0x8008E398 returns 0x8008E26C's v0 (registry sig says 'v') */
-                node = sign_extend_call((u32)title, (u32)addr_of(&bar->xf), 0xFFFFFFFFu, 0);
+                node = pp_sign_extend_call((u32)title, (u32)addr_of(&bar->xf), 0xFFFFFFFFu, 0);
                 bar->node = (s16)node;
                 scene_node_hide(bar->node, 1, ALL_VIEWS);
                 if (nplayers == 1) {

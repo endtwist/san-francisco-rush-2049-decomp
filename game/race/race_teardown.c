@@ -15,6 +15,7 @@
 #include "native/nat.h"
 #include "native/nat_idx.h"
 #include "rom_calls.h"
+void pp_car_sound_reset(s16 arg0);
 #undef race_teardown   /* rom_calls.h names the callers' macro; this file defines the function */
 
 void race_teardown(void);
@@ -43,7 +44,7 @@ void race_teardown(void)
         players_hud_blit = 0;
     }
     for (i = 0; i < num_cars; i++)
-        car_sound_reset(cars[NAT_IDX(i, 9)].slot_7C6);
+        pp_car_sound_reset(cars[NAT_IDX(i, 9)].slot_7C6);
     players_frame_update();
     snd_listeners_free();
     while (freelist != NULL)

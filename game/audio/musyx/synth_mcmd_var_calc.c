@@ -13,6 +13,8 @@
 #include "rom_calls.h"
 #include "native/types.h"
 #include "native/nat.h"
+s16 pp_synth_var_get(VoiceState *voice, u8 isController, u8 index);
+void pp_synth_var_set(VoiceState *voice, u8 isController, u8 index, s16 value);
 
 u8 pp_synth_mcmd_var_calc(VoiceState *voice, MacroCommand *command, u8 operation);
 
@@ -22,14 +24,14 @@ u8 pp_synth_mcmd_var_calc(VoiceState *voice, MacroCommand *command, u8 operation
         s32 left;
         s32 right;
         s32 result;
-        left = (s16)synth_var_get(nat_map_n64(voice), (u8)((command->word0 >> 24) & 255), (u8)(command->word1 & 255));
+        left = (s16)pp_synth_var_get(voice, (u8)((command->word0 >> 24) & 255), (u8)(command->word1 & 255));
         if (operation == 4)
             {
                 right = (s16)(command->word1 >> 8);
             }
         else
             {
-                right = (s16)synth_var_get(nat_map_n64(voice), (u8)((command->word1 >> 8) & 255), (u8)((command->word1 >> 16) & 255));
+                right = (s16)pp_synth_var_get(voice, (u8)((command->word1 >> 8) & 255), (u8)((command->word1 >> 16) & 255));
             }
         switch ((s32)operation)
             {
@@ -47,7 +49,7 @@ u8 pp_synth_mcmd_var_calc(VoiceState *voice, MacroCommand *command, u8 operation
                     result = right != 0 ? pp_div_s32(left, right) : 0;
                 break;
             }
-        synth_var_set(nat_map_n64(voice), (u8)((command->word0 >> 8) & 255), (u8)((command->word0 >> 16) & 255), (s16)(result < -32768 ? -32768 : (result > 32767 ? 32767 : result)));
+        pp_synth_var_set(voice, (u8)((command->word0 >> 8) & 255), (u8)((command->word0 >> 16) & 255), (s16)(result < -32768 ? -32768 : (result > 32767 ? 32767 : result)));
         return 0;
     }
 }

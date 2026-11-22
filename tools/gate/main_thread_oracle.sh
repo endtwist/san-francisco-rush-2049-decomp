@@ -11,7 +11,7 @@ B="${GC_BUILD_DIR:-$(gc_tree_default /tmp/snapfree-build9)}/gate"; mkdir -p "$B"
 GCBC="${1:-$APP/Sources/GameCoreBridge/gcb.c}"
 CF="-O1 -g -std=gnu11 -ffp-contract=off -fwrapv -fno-strict-aliasing -w -I$GC -I$GC/core $GC_RT_IFLAGS -I$GC_SHIMS -I$APP/Sources/GameCoreBridge/include"
 [ "$B/rom.o" -nt "$GC_RT/pp_fallback_rom.c" ] || cc $CF -Dpp_unported_call=pp_rom_unported_call -Dpp_set_ipa_map=pp_rom_set_ipa_map -c "$GC_RT/pp_fallback_rom.c" -o "$B/rom.o"
-[ "$B/mipsi.o" -nt "$GC_RT/mipsi.c" ] || cc $CF -c "$GC_RT/mipsi.c" -o "$B/mipsi.o"
+[ "$B/mipsi.o" -nt "$GC_RT/test/mipsi.c" ] || cc $CF -c "$GC_RT/test/mipsi.c" -o "$B/mipsi.o"
 BIN="$B/main_thread_oracle${MT_TAG:+_$MT_TAG}"
 cc $CF -o "$BIN" "$ROOT/tools/gate/main_thread_oracle.c" "$GCBC" "$B/rom.o" "$B/mipsi.o" "$APP/$(gc_tree_default .gamecore)/libgamecore_app.a" -lz -lm
 S="${SNAPFIX:-$ROOT/dumps/standalone/fixtures/start}"   # dev fixtures: the app has no start snapshots

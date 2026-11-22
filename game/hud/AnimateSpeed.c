@@ -18,6 +18,9 @@
 #include "native/nat_str.h"
 #include "native/nat_font.h"
 #include "rom_calls.h"
+void pp_text_draw(s16 x, s16 y, const u8 *object);
+void pp_text_font_tables_refresh(s32 force);
+s32 pp_font_char_width(u16 id);
 
 s32 pp_AnimateSpeed(s32 arg0);
 
@@ -49,7 +52,7 @@ s32 pp_AnimateSpeed(s32 arg0)
     justify_v = 3;
     justify = 1;
     locked_slot(lock, nplayers == 1 ? 4 : 1);
-    step = font_char_width(0x38) + 1;
+    step = pp_font_char_width(0x38) + 1;
 
     for (i = 0; i < nplayers; i++) {
         s32 np = nplayers;
@@ -96,21 +99,21 @@ s32 pp_AnimateSpeed(s32 arg0)
         }
 
         x = NAT_AT(speedo_pos, nplayers * 4 + i).x;
-        /* inlined object_bytes_sum_global(): the font metrics after two text_font_tables_refresh(0) calls */
-        text_font_tables_refresh(0);
+        /* inlined object_bytes_sum_global(): the font metrics after two pp_text_font_tables_refresh(0) calls */
+        pp_text_font_tables_refresh(0);
         bank = nat_font_current();
         t1 = bank->hdr.b2;
-        text_font_tables_refresh(0);
+        pp_text_font_tables_refresh(0);
         bank = nat_font_current();
         d = (s16)(bank->hdr.b3 + t1);
         ylab = y + d - 4;
         locked_slot(lock, 12);
         lab = nat_str_entry(lang_text.strs, metric != 0 ? 0x32C : 0x328);
         text_color_set(0);
-        text_draw((s32)(s16)(x + 1), (s32)(s16)(ylab + 1), nat_map_n64(lab));
+        pp_text_draw((s32)(s16)(x + 1), (s32)(s16)(ylab + 1), lab);
         lab = nat_str_entry(lang_text.strs, metric != 0 ? 0x32C : 0x328);
         text_color_set(1);
-        text_draw((s32)(s16)x, (s32)(s16)ylab, nat_map_n64(lab));
+        pp_text_draw((s32)(s16)x, (s32)(s16)ylab, lab);
     }
     justify_v = 3;
     justify = 0;

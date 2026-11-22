@@ -21,6 +21,8 @@
  * ROM: 0x800CCFC8 .. 0x800CD01C  unl_name_cheat (part of 0x800CCEFC)
  */
 #include "unlocks.h"
+s32 pp_unl_any_track(s32 idx);
+s32 pp_unl_any_circuit(s32 field);
 
 UnlCallFn unl_call;
 
@@ -213,7 +215,7 @@ void unl_recompute(void)
 
 /* ---- queries ------------------------------------------------------------- */
 /* 0x800F7564 (76 B): any active player has circuit `item` */
-s32 unl_any_circuit(s32 item)
+s32 pp_unl_any_circuit(s32 item)
 {
     s32 r = 0, n = nplayers();
     for (s32 p = 0; p < n; p++)
@@ -221,7 +223,7 @@ s32 unl_any_circuit(s32 item)
     return r;
 }
 /* 0x800F7644 (88 B): any active player has track `item` (0..18) */
-s32 unl_any_track(s32 item)
+s32 pp_unl_any_track(s32 item)
 {
     s32 r = 0, n = nplayers();
     for (s32 p = 0; p < n; p++)

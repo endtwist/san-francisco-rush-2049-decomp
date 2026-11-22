@@ -18,6 +18,9 @@
 #include "native/nat_bounds.h"
 #include "musyx_native.h"
 #include "rom_calls.h"
+u32 pp_synth_legato_try(u8 key, u8 channel, u8 set);
+u32 pp_vidMakeNew(VoiceState *state);
+u32 pp_macStart(u32 packed, u16 allocation, u8 key, u8 volume, u8 panning, u8 channel, u8 set, u16 offset, u16 section, u8 start, u8 group);
 
 u32 pp_synth_layer_start(u32 packed, u16 allocation, u8 key, u8 volume, u8 panning, u8 channel, u8 set, u16 offset, u16 section, u8 group);
 
@@ -48,7 +51,7 @@ u32 pp_synth_layer_start(u32 packed, u16 allocation, u8 key, u8 volume, u8 panni
                 continue;
             note = (key & 127) + (s8)layer[4];
             note = note > 127 ? 127 : (note < 0 ? 0 : note);
-            current = synth_legato_try((u8)note, channel, set);
+            current = pp_synth_legato_try((u8)note, channel, set);
             if (current != 4294967295u)
                 return current;
             priority = (s32)((packed >> 8) & 255);
@@ -65,11 +68,11 @@ u32 pp_synth_layer_start(u32 packed, u16 allocation, u8 key, u8 volume, u8 panni
             nextPacked = (packed & 255) | ((u32)priority << 8) | (id << 16);
             if ((id & 49152) == 0) {
                 if (result == 4294967295u) {
-                    previous = macStart(nextPacked, allocation, (u8)(note | (key & 128)), scaled, (u8)pan, channel, set, offset, section, 0, group);
+                    previous = pp_macStart(nextPacked, allocation, (u8)(note | (key & 128)), scaled, (u8)pan, channel, set, offset, section, 0, group);
                     if (previous != 4294967295u)
-                        result = vidMakeNew(nat_map_n64(&NAT_AT(synth_voice_table, previous & 255)));
+                        result = pp_vidMakeNew(&NAT_AT(synth_voice_table, previous & 255));
                 } else {
-                    current = macStart(nextPacked, allocation, (u8)(note | (key & 128)), scaled, (u8)pan, channel, set, offset, section, 0, group);
+                    current = pp_macStart(nextPacked, allocation, (u8)(note | (key & 128)), scaled, (u8)pan, channel, set, offset, section, 0, group);
                     if (current != 4294967295u) {
                         NAT_AT(synth_voice_table, previous & 255).next_identifier = current;
                         NAT_AT(synth_voice_table, current & 255).parent_identifier = previous;

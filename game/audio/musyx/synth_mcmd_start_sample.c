@@ -20,12 +20,14 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+void pp_hwInitSamplePlayback(u32 index, const unk_80056208_t *sample, u8 reset);
+s32 pp_dataGetSample(u16 identifier, unk_80056208_t *sample);
 
 u8 pp_synth_mcmd_start_sample(VoiceState *state, cmd_t *command);
 
 u8 pp_synth_mcmd_start_sample(VoiceState *state, cmd_t *command)
 {
-    if (dataGetSample((u16)(command->unk_0 >> 8), nat_map_n64(&unk_80056208)) == 0) {
+    if (pp_dataGetSample((u16)(command->unk_0 >> 8), &unk_80056208) == 0) {
         switch ((s32)(u8)(command->unk_0 >> 24)) {
         case 0:
             unk_80056208.offset = command->unk_4;
@@ -41,7 +43,7 @@ u8 pp_synth_mcmd_start_sample(VoiceState *state, cmd_t *command)
         }
         if (unk_80056208.offset >= unk_80056208.length)
             unk_80056208.offset = unk_80056208.length - 1;
-        hwInitSamplePlayback(state->identifier & 255, nat_map_n64(&unk_80056208), (u8)((state->flags & 512) == 0));
+        pp_hwInitSamplePlayback(state->identifier & 255, &unk_80056208, (u8)((state->flags & 512) == 0));
         state->pitch5C = unk_80056208.frequency;
         state->sample_data58 = unk_80056208.data;
         state->flags |= 32;

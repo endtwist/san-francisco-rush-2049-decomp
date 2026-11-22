@@ -31,6 +31,8 @@
 #include "native/nat_bounds.h"
 #include "audio/nat_frame.h"
 #include "rom_calls.h"
+void pp_snd_master_volume_queue(f32 blend, f32 amount, s32 first, s32 second);
+void pp_scene_node_tex_set(s16 node_index, s32 value, s32 word);
 
 #undef NewMultiBlit
 #undef view_frame_quads_create
@@ -135,8 +137,8 @@ void pp_audio_options_setup(void)
                     NAT_AT(models, id).v3C = keep;
             }
         }
-        scene_node_tex_set((s32)audio_options.rows_8_node, MBOX_FindTexture_Err(nat_map_n64(&unk_8011F6E4.unk_C), out, 0, (s32)(s8)(lang.unk_0_0 - 1), 1), -1);
-        scene_node_tex_set((s32)audio_options.rows_9_node, MBOX_FindTexture_Err(nat_map_n64(unk_8011F6E4.unk_14), out, 0, (s32)(s8)(lang.unk_0_0 - 1), 1), -1);
+        pp_scene_node_tex_set((s32)audio_options.rows_8_node, MBOX_FindTexture_Err(nat_map_n64(&unk_8011F6E4.unk_C), out, 0, (s32)(s8)(lang.unk_0_0 - 1), 1), -1);
+        pp_scene_node_tex_set((s32)audio_options.rows_9_node, MBOX_FindTexture_Err(nat_map_n64(unk_8011F6E4.unk_14), out, 0, (s32)(s8)(lang.unk_0_0 - 1), 1), -1);
         rom_memcpy(nat_map_n64(row_mat(9)), nat_map_n64(&c_identity[0]), 36);
         ang = unk_801241C0;
         mat3_tilt_x(ang, nat_map_n64(row_mat(9)));
@@ -149,7 +151,7 @@ void pp_audio_options_setup(void)
         audio_options.rows_10_pos_pos[1] = unk_801241C4;
         audio_options.rows_10_pos_pos[2] = 1.0e2f;
         audio_options.rows_10_pos_pos[0] = unk_801241CC;
-        scene_node_tex_set((s32)audio_options.rows_11_node, MBOX_FindTexture_Err(nat_map_n64(unk_8011F6E4.unk_18), out, 0, (s32)(s8)(lang.unk_0_0 - 1), 1), -1);
+        pp_scene_node_tex_set((s32)audio_options.rows_11_node, MBOX_FindTexture_Err(nat_map_n64(unk_8011F6E4.unk_18), out, 0, (s32)(s8)(lang.unk_0_0 - 1), 1), -1);
         rom_memcpy(nat_map_n64(row_mat(11)), nat_map_n64(&c_identity[0]), 36);
         mat3_tilt_x(ang, nat_map_n64(row_mat(11)));
         audio_options.rows_11_pos_pos[1] = 115.0f;
@@ -172,7 +174,7 @@ void pp_audio_options_setup(void)
         cmd->kind = 1;
         rom_osSendMesg(0x80142728u, 0, 0);
         rom_osSendMesg(0x801427A8u, msg, 0);
-        snd_master_volume_queue((f32)options.music_volume / 1.0e1f, unk_801241D0, 1, 0);
+        pp_snd_master_volume_queue((f32)options.music_volume / 1.0e1f, unk_801241D0, 1, 0);
         n = audio_options.song;
         if (n < 12) {
             sync_entry_register(n, 1);

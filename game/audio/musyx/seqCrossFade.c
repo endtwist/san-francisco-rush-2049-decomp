@@ -26,6 +26,7 @@
 #include "native/nat_seq.h"
 #include "native/nat_buf.h"
 #include "rom_calls.h"
+u32 pp_seqGetPrivateId(u32 identifier);
 
 void pp_seqCrossFade(const SequenceRequest *state, u32 *result, u8 unlocked);
 
@@ -84,7 +85,7 @@ void pp_seqCrossFade(const SequenceRequest *state, u32 *result, u8 unlocked)
             }
             if (result != NULL) {
                 if (state->flags & 2) {
-                    if (seqGetPrivateId(state->next_identifier) != 4294967295u) {
+                    if (pp_seqGetPrivateId(state->next_identifier) != 4294967295u) {
                         if (unlocked) {
                             seqContinue(state->next_identifier);
                             seqVolume(state->channel, state->next_duration, state->next_identifier, 0);

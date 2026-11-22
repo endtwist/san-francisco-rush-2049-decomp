@@ -10,6 +10,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+void pp_view_record_reset(s16 arg0);
 
 void pp_view_records_reset_all(void);
 
@@ -18,7 +19,7 @@ void pp_view_records_reset_all(void)
     s32 k;
 
     for (k = 0; k < 4; k++)
-        view_record_reset((s16)(1 << k));
+        pp_view_record_reset((s16)(1 << k));
     view_records_update();
 }
 

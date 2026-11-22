@@ -1,7 +1,7 @@
 /*
  * seqStop — MusyX sequencer: stops a sequence.
  *
- * Like seqPause(), and also marks the instance's slot free. For a crossfade
+ * Like pp_seqPause(), and also marks the instance's slot free. For a crossfade
  * request still waiting (id with bit 31) the stored request is cancelled.
  *
  * Also holds local copies of the helper functions listed below.
@@ -16,6 +16,7 @@
 #include "native/nat.h"
 #include "rom_calls.h"
 #include "musyx_native.h"
+void pp_seqPause(u32 identifier);
 
 static void release_list(SequenceNode **list);
 static void pp_seq_notes_release(SequenceContext *state);

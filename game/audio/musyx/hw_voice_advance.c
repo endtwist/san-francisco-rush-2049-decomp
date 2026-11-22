@@ -13,6 +13,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+f64 pp_f64_trunc_u32(f64 value);
 
 void pp_hw_voice_advance(AudioState *audio, u16 samples);
 
@@ -21,13 +22,13 @@ void pp_hw_voice_advance(AudioState *audio, u16 samples)
     f64 increment = (f64)(audio->rate * samples) * 0.000244140625;
     f64 loop_end;
     if (audio->loop_length != 0 && (audio->held != 0 || audio->stop_loop == 0) &&
-        f64_trunc_u32(audio->position) <= (f64)(audio->loop_start + audio->loop_length)) {
+        pp_f64_trunc_u32(audio->position) <= (f64)(audio->loop_start + audio->loop_length)) {
         loop_end = (f64)(audio->loop_start + audio->loop_length);
         if (audio->position + increment < loop_end) {
             audio->position = audio->position + increment;
         } else {
             increment = increment - (loop_end - audio->position);
-            increment = increment - f64_trunc_u32(increment / (f64)audio->loop_length) * (f64)audio->loop_length;
+            increment = increment - pp_f64_trunc_u32(increment / (f64)audio->loop_length) * (f64)audio->loop_length;
             audio->position = (f64)audio->loop_start + increment;
         }
     } else if (audio->position + increment >= (f64)audio->length) {

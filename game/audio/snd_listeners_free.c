@@ -17,6 +17,7 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
+void pp_node_hook_noop(u32 node);
 
 void pp_snd_listeners_free(void);
 
@@ -31,7 +32,7 @@ static void listener_release(s32 handle)
         return;
     node = (ListenerNode *)nat_obj_at(NAT_SID_heap_800C84FC_320, (u32)handle);
     rom_osRecvMesg(0x80142728u, 0, 1);
-    node_hook_noop(nat_map_n64(node));
+    pp_node_hook_noop(nat_map_n64(node));
     if (node->ready != 0) {
         list_remove(nat_map_n64(&snd_listener_list), nat_map_n64(node));
         node->ready = 0;

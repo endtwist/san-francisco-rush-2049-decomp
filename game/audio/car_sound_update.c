@@ -27,6 +27,8 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
+void pp_snd_free(s32 h);
+u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);
 
 void pp_car_sound_update(Car *model);
 
@@ -102,7 +104,7 @@ void pp_car_sound_update(Car *model)
         entry = &NAT_AT(arr_80140640, slot);
         if (entry->handle == -1 && level > 0.0f) {
             if (model->kind == 2)
-                entry->handle = (s32)snd_play(36, (s32)model->slot_7C6, 2, 2);
+                entry->handle = (s32)pp_snd_play(36, (s32)model->slot_7C6, 2, 2);
             else
                 entry->handle = (s32)voice_play_3d(nat_map_n64(model->RWR), nat_map_n64(&unk_801141B0), 4.0e2f, 0.0f, 1.0f, 0.0f, 36, slot, 0, 130);
         }
@@ -130,13 +132,13 @@ void pp_car_sound_update(Car *model)
         timer_sec - NAT_AT(arr_80110020, original_slot) > 0.1f) {
         NAT_AT(arr_80110020, original_slot) = timer_sec;
         NAT_AT(arr_801407E0, original_slot) =
-            (s32)snd_play(NAT_AT(car_tex_index, 81 + original_slot * 13 + model->car_type) + 26, original_slot, 1, 4);
+            (s32)pp_snd_play(NAT_AT(car_tex_index, 81 + original_slot * 13 + model->car_type) + 26, original_slot, 1, 4);
     }
     if (model->bog_state == 1) {
-        NAT_AT(arr_801407C0, original_slot) = (s32)snd_play(25, original_slot, 2, 1);
+        NAT_AT(arr_801407C0, original_slot) = (s32)pp_snd_play(25, original_slot, 2, 1);
         model->bog_state = 2;
     } else if (model->bog_state == 3) {
-        snd_free(NAT_AT(arr_801407C0, original_slot));
+        pp_snd_free(NAT_AT(arr_801407C0, original_slot));
         NAT_AT(arr_801407C0, original_slot) = -1;
         model->bog_state = 0;
     }

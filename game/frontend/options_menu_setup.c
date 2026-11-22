@@ -16,6 +16,8 @@
 #include "native/nat_bounds.h"
 #include "audio/nat_frame.h"
 #include "rom_calls.h"
+void pp_scene_node_tex_set(s16 node_index, s32 value, s32 word);
+arr_80116DE4_t * pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
 
 s32 pp_text_font_set(s32 selection);
 
@@ -94,8 +96,8 @@ void pp_options_menu_setup(void)
                 NAT_AT(models, node).v3C = (u32)sp9C;
             }
         }
-        scene_node_tex_set((s32)(s16)arr_8011650C[28].handle, MBOX_FindTexture_Err(0x8012102Cu, nat_map_n64(NAT_FRAME_SLOT(8, 0)), 0, (s32)(s8)(lang.unk_0_0 - 1), 1), -1);
-        scene_node_tex_set((s32)(s16)arr_8011650C[29].handle, MBOX_FindTexture_Err(0x80121034u, nat_map_n64(NAT_FRAME_SLOT(8, 0)), 0, (s32)(s8)(lang.unk_0_0 - 1), 1), -1);
+        pp_scene_node_tex_set((s32)(s16)arr_8011650C[28].handle, MBOX_FindTexture_Err(0x8012102Cu, nat_map_n64(NAT_FRAME_SLOT(8, 0)), 0, (s32)(s8)(lang.unk_0_0 - 1), 1), -1);
+        pp_scene_node_tex_set((s32)(s16)arr_8011650C[29].handle, MBOX_FindTexture_Err(0x80121034u, nat_map_n64(NAT_FRAME_SLOT(8, 0)), 0, (s32)(s8)(lang.unk_0_0 - 1), 1), -1);
         rom_memcpy(nat_map_n64(arr_8011650C[29].mat), 0x8011418Cu, 36);
         temp_f20 = unk_80124238;
         mat3_tilt_x(temp_f20, nat_map_n64(arr_8011650C[29].mat));
@@ -109,7 +111,7 @@ void pp_options_menu_setup(void)
         arr_8011650C[30].pos[1] = temp_f22;
         arr_8011650C[30].pos[2] = 1.0e2f;
         arr_8011650C[30].pos[0] = unk_80124244;
-        scene_node_tex_set((s32)(s16)arr_8011650C[31].handle, MBOX_FindTexture_Err(0x80121038u, nat_map_n64(NAT_FRAME_SLOT(8, 0)), 0, (s32)(s8)(lang.unk_0_0 - 1), 1), -1);
+        pp_scene_node_tex_set((s32)(s16)arr_8011650C[31].handle, MBOX_FindTexture_Err(0x80121038u, nat_map_n64(NAT_FRAME_SLOT(8, 0)), 0, (s32)(s8)(lang.unk_0_0 - 1), 1), -1);
         rom_memcpy(nat_map_n64(arr_8011650C[31].mat), 0x8011418Cu, 36);
         mat3_tilt_x(temp_f20, nat_map_n64(arr_8011650C[31].mat));
         arr_8011650C[31].pos[1] = 115.0f;
@@ -129,7 +131,7 @@ void pp_options_menu_setup(void)
         rom_osRecvMesg(text_lock, 0, 1);
         pp_text_font_set(11);
         rom_osSendMesg(text_lock, 0, 0);
-        ui_box_create(40, temp_s4_3 - 4, 280, pp_text_line_height() * options_menu_80149B84.visible_rows + temp_s4_3 + 4, 176, 0, 0, 0);
+        pp_ui_box_create(40, temp_s4_3 - 4, 280, pp_text_line_height() * options_menu_80149B84.visible_rows + temp_s4_3 + 4, 176, 0, 0, 0);
         var_v0 = NewMultiBlit(0, 0, nat_map_n64(&options_menu_rows[23]), 1);
     }
     options_menu.blit = var_v0;

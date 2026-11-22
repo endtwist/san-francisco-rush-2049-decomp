@@ -30,6 +30,7 @@
 #include "native/nat_bounds.h"
 #include "native/nat_buf.h"
 #include "rom_calls.h"
+u32 pp_heap_handle_alloc(Heap *heap, u32 size);
 
 void pp_ghost_record_insert(const u8 *entry, const u8 *payload);
 static void pp_release_handle(GhostHandle *handle);
@@ -97,7 +98,7 @@ void pp_ghost_record_insert(const u8 *entry, const u8 *payload)
     rom_memcpy(nat_map_n64(record->name), nat_map_n64(entry + 22), 13);
     rom_memcpy(nat_map_n64(record->ident), nat_map_n64(entry + 40), 8);
     record->score = score;
-    handle_addr = (u32)heap_handle_alloc(0, (s32)(bytes + 88u));
+    handle_addr = (u32)pp_heap_handle_alloc(NULL, (s32)(bytes + 88u));
     record->handle = (GhostHandle *)nat_obj_at(NAT_SID_GhostHandle, handle_addr);
     block = header_of(record->handle);
     rom_memcpy(nat_map_n64(block), nat_map_n64(entry), 88u);

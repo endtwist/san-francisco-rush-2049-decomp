@@ -1,7 +1,7 @@
 /* game/race/test/oracle_hand.c — ROM-vs-C differential oracle for the
  * racebattle hand ports that have no generated port.
  *
- * Same method as the shared driver game/runtime/oracle.c,
+ * Same method as the shared driver game/runtime/test/oracle.c,
  * reduced to what these functions need:
  *   - one memory: gc_rdram == mipsi_mem, pp_scratch right above it;
  *   - REF  = the ROM function in mipsi on the (perturbed) real state;
@@ -25,7 +25,7 @@
  * Exit 1 on any FAIL.
  */
 #include "runtime/pp_rt.h"
-#include "runtime/mipsi.h"
+#include "runtime/test/mipsi.h"
 #include <setjmp.h>
 #include <stdio.h>
 #include <stdlib.h>

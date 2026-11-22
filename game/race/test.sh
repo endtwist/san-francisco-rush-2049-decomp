@@ -47,8 +47,8 @@ export DUMPS=${DUMPS:-$(cd "$G/.." && pwd)/dumps}
 set -e
 $CC -O2 -std=gnu11 -ffp-contract=off -fwrapv -fno-strict-aliasing -Wall -Wno-unused-parameter \
     -I"$G" -I"$G/core" -I"$G/runtime" -o "$GCB/oracle_hand" \
-    -I"$D/test" "$D/test/oracle_hand.c" "$D/sim_step.c" $RACE_HAND_SRCS "$G/runtime/pp_registry.c" "$G/runtime/pp_fallback_rom.c" \
-    "$G/runtime/mipsi.c" "$G/core/core.c" "$G/core/os_shim.c" -lz -lm
+    -I"$D/test" "$D/test/oracle_hand.c" "$D/sim_step.c" $RACE_HAND_SRCS "$G/runtime/pp_registry.c" "$G/runtime/test/pp_fallback_rom.c" \
+    "$G/runtime/test/mipsi.c" "$G/core/core.c" "$G/core/os_shim.c" -lz -lm
 set +e
 cat "$D"/test/cases_sim_*.txt "$D"/test/cases_race_*.txt >"$GCB/cases_hand.txt"
 "$GCB/oracle_hand" "$GCB/cases_hand.txt" -c "$GCB/branches_unexecuted.txt" | grep -v '^INVALID'; rc3=${PIPESTATUS[0]}
@@ -78,7 +78,7 @@ fi
 set -e
 $CC -O2 -std=gnu11 -ffp-contract=off -fwrapv -fno-strict-aliasing -Wall -Wno-unused-parameter \
     -I"$G" -I"$G/core" -I"$G/runtime" -o "$GCB/oracle_load" "$D/test/oracle_load.c" "$D/race_load.c" "$D/load_frame.c" \
-    "$G/runtime/pp_registry.c" "$G/runtime/pp_fallback_rom.c" "$G/runtime/mipsi.c" "$G/core/core.c" "$G/core/os_shim.c" -lz -lm
+    "$G/runtime/pp_registry.c" "$G/runtime/test/pp_fallback_rom.c" "$G/runtime/test/mipsi.c" "$G/core/core.c" "$G/core/os_shim.c" -lz -lm
 set +e
 cat "$D"/test/cases_load_*.txt >"$GCB/cases_load.txt"
 rc5=0

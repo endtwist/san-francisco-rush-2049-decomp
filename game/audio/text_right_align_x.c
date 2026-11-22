@@ -13,12 +13,13 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+s32 pp_text_width(const u8 *str, s16 maxlen);
 
 s16 pp_text_right_align_x(const u8 *str, s16 x);
 
 s16 pp_text_right_align_x(const u8 *str, s16 x)
 {
-    return (s16)(x - text_width(nat_map_n64(str), -1));
+    return (s16)(x - pp_text_width(str, -1));
 }
 
 PPRet pp_thunk_text_right_align_x(const PPArg *a)

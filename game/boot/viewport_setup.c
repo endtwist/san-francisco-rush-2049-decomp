@@ -1,5 +1,5 @@
 /*
- * viewport_setup — the game's VI mode and screen geometry set-up: viewport_setup(tvType, modeIndex, width, height).
+ * viewport_setup — the game's VI mode and screen geometry set-up: pp_viewport_setup(tvType, modeIndex, width, height).
  *
  * Picks the tick rate of the TV system (50 Hz for type 0, else 60 Hz) and the matching tick length, remembers the TV type and the mode index, points the viewport
  * at the mode's entry of the VI mode table (0x8002B1B0 + 0x50 * mode), takes the four screen edges from the entry's horizontal and vertical start / end words, and

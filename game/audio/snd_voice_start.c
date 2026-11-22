@@ -13,17 +13,20 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+s32 pp_snd_fx_volume(u32 identifier, u8 value);
+s32 pp_snd_fx_panning(u32 identifier, u8 value);
+s32 pp_sndFXStartEx(u16 item, u8 channel, u8 value);
 
 s32 pp_snd_voice_start(rec57_t *voice, f32 volume, f32 pan);
 
 /* Starts the effect of a voice slot (an element of the voice table, rec57) at the given volume and pan (-1.0 .. 1.0). */
 s32 pp_snd_voice_start(rec57_t *voice, f32 volume, f32 pan)
 {
-    voice->unk_10 = sndFXStartEx(voice->unk_E, 255, 255);
+    voice->unk_10 = pp_sndFXStartEx(voice->unk_E, 255, 255);
     if (voice->unk_10 == -1)
         return 0;
-    snd_fx_volume(voice->unk_10, (s32)(u8)pp_f2i_u32(volume * 127.0f));
-    snd_fx_panning(voice->unk_10, (s32)(u8)pp_f2i_u32(((pan + 1.0f) * 0.5f) * 127.0f));
+    pp_snd_fx_volume(voice->unk_10, (s32)(u8)pp_f2i_u32(volume * 127.0f));
+    pp_snd_fx_panning(voice->unk_10, (s32)(u8)pp_f2i_u32(((pan + 1.0f) * 0.5f) * 127.0f));
     voice->unk_1 = 1;
     return 1;
 }

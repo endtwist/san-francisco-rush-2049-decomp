@@ -1,4 +1,4 @@
-/* coverage/3/tools/oracle3.c — COPY of game/runtime/oracle.c (do not
+/* coverage/3/tools/oracle3.c — COPY of game/runtime/test/oracle.c (do not
  * edit the original from here) with one extension for perturbed real states:
  *   any case line may carry  poke=ADDR:VAL[:b|h|w|f][,ADDR:VAL...]
  *   applied to the loaded REAL dump before the case runs, so the ROM (REF)
@@ -18,7 +18,7 @@
  * Everything else (verdicts, isolation, report format) is unchanged.
  *
  * Original header:
- * game/runtime/oracle.c — ROM-vs-port differential oracle for every
+ * game/runtime/test/oracle.c — ROM-vs-port differential oracle for every
  * function in the ported registry. Validation build only.
  *
  * Case file lines (game/tests/oracle/test/cases.txt, written by

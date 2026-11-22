@@ -22,10 +22,7 @@ root	ticks_per_sec		0x8002AFB4	0	4	1	4	be	f32				15
 root	tick_len		0x8002AFB8	0	4	1	4	be	f32				23
 root	video		0x8002AFC0	0	8	1	8	be	struct	video_t			
 root	gViewportBoundsTable		0x8002AFC8	0	16	3	16	be	struct	gViewportBoundsTable_t			
-root	gViewportOffsetXExtra		0x8002AFF8	0	8	3	8	be	struct	gViewportOffsetXExtra_t			
-root	vi_mode_delay		0x8002B010	0	2	1	2	be	s16				1000000
-root	vi_mode_next		0x8002B014	0	4	1	4	be	u32				1000000
-root	unk_8002B020		0x8002B020	0	17	1	17	be	struct	unk_8002B020_t			
+root	gViewportOffsetXExtra		0x8002AFF8	0	8	49	8	be	struct	gViewportOffsetXExtra_t			
 root	t_mask		0x8002B184	0	2	18	2	be	struct	t_mask_t			
 root	t_lbits		0x8002B1A8	0	4	1	4	be	u32				1
 root	t_dbits		0x8002B1AC	0	68	1	68	be	struct	t_dbits_t			
@@ -2656,10 +2653,7 @@ root	snd_handle		0x801460F8	0	16	1	16	be	struct	snd_handle_t
 root	voice_req		0x80146100	0	4	1	4	be	struct	voice_req_t			
 root	options		0x80146108	0	41	1	41	be	struct	options_t			
 root	unk_80146119		0x80146119	0	1	1	1	be	u8				1000000
-root	unk_80146138		0x80146138	0	1	1	1	be	u8				1
-root	unk_80146139		0x80146139	0	1	1	1	be	u8				1
-root	unk_8014613C		0x8014613C	0	4	1	4	be	u32				1
-root	voice_req_free_list		0x80146140	0	8	1	8	be	struct	voice_req_free_list_t			
+root	voice_req_free_list		0x80146138	0	16	1	16	be	struct	VoiceReqFreeList			
 root	default_car		0x80146150	0	4	4	4	be	struct	default_car_t			
 root	voice_req_active_list		0x80146160	0	16	1	16	be	struct	voice_req_active_list_t			
 root	snd_listener_free_list		0x80146170	0	16	1	16	be	struct	snd_listener_free_list_t			
@@ -41052,10 +41046,11 @@ member	PlayersConsts	pitch_n	0x2C	36	4	1	4	be	f32			heap_types.spec	20
 member	ProfileSelection	profile	0x0	0	4	1	4	be	ptr	ProfileRef		heap_types.spec	20
 member	NameBuffer	c	0x0	0	1	13	1	be	u8			heap_types.spec	20
 member	BoxSlot	box	0x0	0	4	1	4	be	ptr	arr_80116DE4_t		heap_types.spec	20
-member	unk_8002B020_t	unk_0	0x0	0	4	1	4	be	u32		unk_0_s32:s32	access trace	76
-member	unk_8002B020_t	unk_4	0x4	4	4	1	4	be	s32		unk_4_u32:u32	access trace	37
-member	unk_8002B020_t	unk_8	0x8	8	1	1	1	be	s8			access trace	22
-member	unk_8002B020_t	unk_10	0x10	9	1	1	1	be	s8		unk_10_u8:u8	access trace	1342
+member	VoiceReqFreeList	indirect	0x0	0	1	1	1	be	u8			heap_types.spec	20
+member	VoiceReqFreeList	doubly	0x1	1	1	1	1	be	u8			heap_types.spec	20
+member	VoiceReqFreeList	count	0x4	4	4	1	4	be	u32			heap_types.spec	20
+member	VoiceReqFreeList	head	0x8	8	4	1	4	be	u32			heap_types.spec	20
+member	VoiceReqFreeList	tail	0xC	12	4	1	4	be	u32			heap_types.spec	20
 member	unk_8002B1B0_t	unk_0	0x0	0	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_1	0x1	1	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_2	0x2	2	1	1	1	be	u8			access trace	35

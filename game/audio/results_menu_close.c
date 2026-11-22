@@ -1,7 +1,7 @@
 /*
  * results_menu_close — closes the results menu overlay.
  *
- * Calls results_menu_boxes_set(0), ui_boxes_release_all(1), removes the blit
+ * Calls pp_results_menu_boxes_set(0), pp_ui_boxes_release_all(1), removes the blit
  * whose handle is stored at 0x8011472C (if any) and clears that word, then
  * clears the flag byte 0x80114728. No parameters.
  *
@@ -11,13 +11,15 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+void pp_ui_boxes_release_all(s32 arg0);
+void pp_results_menu_boxes_set(s32 mode);
 
 void pp_results_menu_close(void);
 
 void pp_results_menu_close(void)
 {
-    results_menu_boxes_set(0);
-    ui_boxes_release_all(1);
+    pp_results_menu_boxes_set(0);
+    pp_ui_boxes_release_all(1);
     if (results_menu_80114728.handle != 0) {
         RemoveBlit(results_menu_80114728.handle);
         results_menu_80114728.handle = 0;

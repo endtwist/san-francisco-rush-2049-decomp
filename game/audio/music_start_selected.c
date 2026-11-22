@@ -18,6 +18,8 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+void pp_sync_entry_register(s32 arg0, s32 arg1);
+void pp_snd_master_volume_queue(f32 blend, f32 amount, s32 first, s32 second);
 
 void pp_music_start_selected(s32 mode);
 
@@ -39,11 +41,11 @@ void pp_music_start_selected(s32 mode)
         } while (selected == 5);
     }
     amount = mode ? 1.0f : unk_801241A8;
-    snd_master_volume_queue((f32)level / 1.0e1f, amount, 1, 0);
+    pp_snd_master_volume_queue((f32)level / 1.0e1f, amount, 1, 0);
     if (options.song == 12)
         sync_entry_register(selected, 1);
     else if (options.song < 12)
-        sync_entry_register((s32)options.song, 1);
+        pp_sync_entry_register((s32)options.song, 1);
 }
 
 PPRet pp_thunk_music_start_selected(const PPArg *a)

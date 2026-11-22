@@ -31,6 +31,7 @@
 #include "native/nat_buf.h"
 #include "native/nat_profile_blk.h"
 #include "rom_calls.h"
+s32 pp_code_string_decode(const u8 *str);
 
 s32 pp_circuit_code_apply(const u8 *code);
 
@@ -54,7 +55,7 @@ s32 pp_circuit_code_apply(const u8 *code)
     PlayerRec *player;
 
     code_bits_begin(86, 14);
-    if (code_string_decode(nat_map_n64(code)) == 0) {
+    if (pp_code_string_decode(code) == 0) {
         return 0;
     }
     at = nat_frame_local(raw, sizeof raw, FRAME_SIZE, 0);

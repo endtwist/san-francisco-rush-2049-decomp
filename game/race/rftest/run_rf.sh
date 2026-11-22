@@ -23,8 +23,8 @@ fi
 CC=${CC:-cc}
 $CC -O2 -std=gnu11 -ffp-contract=off -fwrapv -fno-strict-aliasing -Wall -Wno-unused-parameter \
     -I"$G" -I"$G/core" -I"$G/runtime" -o "$GCB/oracle_rf" \
-    "$D/oracle_rf.c" "$G/frontend/fe10_attract.c" "$P/rf_sound.c" "$P/rf_quad.c" "$G/runtime/pp_registry.c" "$G/runtime/pp_fallback_rom.c" \
-    "$G/runtime/mipsi.c" "$G/core/core.c" "$G/core/os_shim.c" -lz -lm
+    "$D/oracle_rf.c" "$G/frontend/fe10_attract.c" "$P/rf_sound.c" "$P/rf_quad.c" "$G/runtime/pp_registry.c" "$G/runtime/test/pp_fallback_rom.c" \
+    "$G/runtime/test/mipsi.c" "$G/core/core.c" "$G/core/os_shim.c" -lz -lm
 cat "$D"/cases_rf_*.txt >"$GCB/cases_rf.txt"
 set +e
 "$GCB/oracle_rf" "$GCB/cases_rf.txt" -m "$D/ipa_maps_rf.txt" ${ONLY:+-f $ONLY} -c "$GCB/branches_unexecuted.txt" | tee "$GCB/oracle_rf.out" | grep -v '^INVALID'

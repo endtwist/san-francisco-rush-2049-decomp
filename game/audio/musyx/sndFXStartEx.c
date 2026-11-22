@@ -10,6 +10,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "rom_calls.h"
+u32 pp_synthFXStart(u16 identifier, u8 first, u8 second);
 
 s32 pp_sndFXStartEx(u16 item, u8 channel, u8 value);
 
@@ -19,7 +20,7 @@ s32 pp_sndFXStartEx(u16 item, u8 channel, u8 value)
     result = -1;
     if (snd_engine.initialized) {
         hwDisableIrq();
-        result = synthFXStart(item, channel, value);
+        result = pp_synthFXStart(item, channel, value);
         hwEnableIrq();
     }
     return result;

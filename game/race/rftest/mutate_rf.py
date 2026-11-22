@@ -133,7 +133,7 @@ def main():
         o = os.path.join(scratch, os.path.basename(s) + ".o")
         subprocess.run(["cc", "-c"] + CFLAGS + incs() + [s, "-o", o], check=True)
         objs[s] = o
-    common = [HERE + "/oracle_rf.c", rt + "pp_registry.c", rt + "pp_fallback_rom.c", rt + "mipsi.c",
+    common = [HERE + "/oracle_rf.c", rt + "pp_registry.c", rt + "test/pp_fallback_rom.c", rt + "test/mipsi.c",
               GC + "/core/core.c", GC + "/core/os_shim.c"]
     base = os.path.join(scratch, "common.a")
     cobj = []

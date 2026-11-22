@@ -32,8 +32,8 @@ done
 [ -n "$NSRCS" ] && NSRCS="$NSRCS $G/native/native_layout.c $G/native/native_ser.c $G/native/nat_heap.c"
 python3 "$D/test/gen_cases_fe10.py" > "$OUT/cases_fe10.txt"
 cc $CF -DFE10_IPA_MAPS="\"$G/tests/oracle/test/ipa_maps.txt\"" -I"$G" -I"$G/core" -I"$G/runtime" -I"$D/test" -o "$OUT/oracle_fe10" \
-   "$D/test/oracle_fe10.c" "$D/test/fe10_stubs.c" $SRCS $NSRCS $PSRCS "$G/runtime/pp_registry.c" "$G/runtime/pp_fallback_rom.c" \
-   "$G/runtime/mipsi.c" "$G/core/core.c" "$G/core/os_shim.c" -lz -lm
+   "$D/test/oracle_fe10.c" "$D/test/fe10_stubs.c" $SRCS $NSRCS $PSRCS "$G/runtime/pp_registry.c" "$G/runtime/test/pp_fallback_rom.c" \
+   "$G/runtime/test/mipsi.c" "$G/core/core.c" "$G/core/os_shim.c" -lz -lm
 set +e
 "$OUT/oracle_fe10" "$OUT/cases_fe10.txt" -c "$OUT/branches_unexecuted.txt" | grep -v '^INVALID'; rc=${PIPESTATUS[0]}
 rc2=0

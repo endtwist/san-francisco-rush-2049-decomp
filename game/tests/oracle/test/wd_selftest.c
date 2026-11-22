@@ -8,7 +8,7 @@
  *   3. a second hang right after it is caught as well (the signal stays
  *      deliverable after a longjmp out of the handler).
  * Exit 0 = PASS. Env: PP_CASE_SECONDS is forced to 1 here.
- * Build: cc -Igame/runtime wd_selftest.c game/runtime/mipsi.c -lm */
+ * Build: cc -Igame/runtime wd_selftest.c game/runtime/test/mipsi.c -lm */
 #include "mipsi.h"
 #include <setjmp.h>
 #include <stdio.h>

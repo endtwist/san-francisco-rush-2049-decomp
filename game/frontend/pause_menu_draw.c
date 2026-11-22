@@ -13,6 +13,7 @@
 #include "native/nat.h"
 #include "native/nat_str.h"
 #include "rom_calls.h"
+void pp_text_color_set(s32 mode);
 
 s32 pp_pause_menu_draw(Blit *blt);
 
@@ -45,7 +46,7 @@ s32 pp_pause_menu_draw(Blit *blt)
         for (i = 0; i != 8; i++) {
             u32 str;
 
-            text_color_set((s32)i == (s32)menurow ? 22 : 1);
+            pp_text_color_set((s32)i == (s32)menurow ? 22 : 1);
             str = nat_map_n64(nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 112) * 4u + (u32)i * 4u + 4u));
             text_draw((s16)((u32)x - ((u32)text_width(str, -1) >> 1)), (s16)y, str);
             y = y + text_line_height();

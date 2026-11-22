@@ -6,7 +6,7 @@
  * taken from pak_dirty_next one at a time: each is written with osPfsReadWriteFile(&pfs, file, write, offset, length, address) and
  * cleared with pak_dirty_mark(h, address, length, 0). With no run left the entry's modified flag is cleared, pak_port_dirty_refresh
  * recomputes the port flag, and the result is 1.
- * A write error e becomes the status word paks[port].status = pak_err_map(e). With mode != 0 the function then returns 0 at once.
+ * A write error e becomes the status word paks[port].status = pp_pak_err_map(e). With mode != 0 the function then returns 0 at once.
  * With mode == 0 the status is replaced by 3 (no pak: rumble pak present, or the port enabled with retained_9 clear) or 2 (port not
  * enabled), the pak lock is released, the error callback (pak_80144008.error_callback) is called as (port, status, 0, 0, &retry,
  * &abort, 0) with pak.error_port = port around it, the lock is taken again (the queue is created on first use) and the same write
@@ -29,6 +29,7 @@
 #include "audio/nat_frame.h"
 #include "native/nat_stage.h"
 #include "rom_calls.h"
+s32 pp_pak_err_map(s32 error);
 #undef pak_note_flush       /* rom_calls.h: the registry call macro of this function */
 #undef pak_dirty_next       /* native functions called directly */
 #undef pak_dirty_mark
@@ -90,7 +91,7 @@ s32 pak_note_flush(PakNoteHandle *h, s32 mode)
             if (e == 0) {
                 break;
             }
-            pk->status = (u32)pak_err_map(e);
+            pk->status = (u32)pp_pak_err_map(e);
             if (mode == 0) {
                 if (pk->rumble_pak != 0) {
                     pk->status = 3;

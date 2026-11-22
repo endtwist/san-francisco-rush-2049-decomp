@@ -13,6 +13,8 @@
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
 #include "musyx_native.h"
+s32 pp_vidGetInternalId(u32 key);
+void pp_inpSetMidiCtrl(u8 controller, u8 channel, u8 set, u8 value);
 
 s32 pp_synth_fx_set_doppler(u32 identifier, u16 value);
 
@@ -21,7 +23,7 @@ s32 pp_synth_fx_set_doppler(u32 identifier, u16 value)
     VoiceState *voice;
     s32 result = -1;
     u8 slot;
-    identifier = vidGetInternalId(identifier);
+    identifier = pp_vidGetInternalId(identifier);
     while (identifier != 4294967295u) {
         voice = &NAT_AT(synth_voice_table, identifier & 255);
         if (voice->identifier != identifier) {
@@ -30,11 +32,11 @@ s32 pp_synth_fx_set_doppler(u32 identifier, u16 value)
         result = 0;
         slot = (u8)(identifier & 255);
         if (voice->flags & 2) {
-            inpSetMidiCtrl(132, slot, voice->channel55, (u8)(value >> 7));
-            inpSetMidiCtrl(133, slot, voice->channel55, (u8)(value & 127));
+            pp_inpSetMidiCtrl(132, slot, voice->channel55, (u8)(value >> 7));
+            pp_inpSetMidiCtrl(133, slot, voice->channel55, (u8)(value & 127));
         } else {
-            inpSetMidiCtrl(132, slot, voice->set, (u8)(value >> 7));
-            inpSetMidiCtrl(133, slot, voice->set, (u8)(value & 127));
+            pp_inpSetMidiCtrl(132, slot, voice->set, (u8)(value >> 7));
+            pp_inpSetMidiCtrl(133, slot, voice->set, (u8)(value & 127));
         }
         identifier = voice->next_identifier;
     }

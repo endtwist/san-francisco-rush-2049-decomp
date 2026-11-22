@@ -9,6 +9,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "rom_calls.h"
+void pp_ui_prim_depth_set(u16 depth);
 
 void pp_text_depth_set(f32 value);
 
@@ -17,7 +18,7 @@ void pp_text_depth_set(f32 value)
     unk_80114744.unk_0 = value;
     if (value > 0.0f) {
         text.flags |= 16;
-        ui_prim_depth_set((u16)pp_f2i_u32(value));
+        pp_ui_prim_depth_set((u16)pp_f2i_u32(value));
     } else {
         text.flags &= ~16u;
     }

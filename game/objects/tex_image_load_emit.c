@@ -19,6 +19,7 @@
 #include "native/nat.h"
 #include "native/nat_gfx2d.h"
 #include "rom_calls.h"
+s32 pp_tex_dim_log2(s32 arg0);
 
 void pp_tex_image_load_emit(const u8 *image, u16 type, u16 siz, u16 width, u16 height, u16 uls, u16 ult, u16 lrs, u16 lrt, u16 pal, s32 tile);
 
@@ -103,8 +104,8 @@ void pp_tex_image_load_emit(const u8 *image, u16 type, u16 siz, u16 width, u16 h
     }
     else
     {
-        masks = (u16)tex_dim_log2((s32)width);
-        maskt = (u16)tex_dim_log2((s32)height);
+        masks = (u16)pp_tex_dim_log2((s32)width);
+        maskt = (u16)pp_tex_dim_log2((s32)height);
     }
     if (type == 0)
     {

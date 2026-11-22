@@ -21,6 +21,8 @@
 #include "native/nat_buf.h"
 #include "car_native.h"
 #include "rom_calls.h"
+s32 pp_visual_show_set(s32 flag, u32 obj);
+void pp_scene_node_tex_set(s16 node_index, s32 value, s32 word);
 
 void pp_anim_state_update(CarSlot *v, s16 op);
 
@@ -112,7 +114,7 @@ void pp_anim_state_update(CarSlot *v, s16 op)
     if (show)
         show = car->hidden == 0;
     v_addr = nat_map_n64(v);
-    if (!visual_show_set(show, v_addr))
+    if (!pp_visual_show_set(show, v_addr))
         return;
     visual_part_show_set(v_addr, car->render_state >= 2, (s32)controller);
     if (tire_surface_code(m, tire) == 1) {
@@ -164,7 +166,7 @@ void pp_anim_state_update(CarSlot *v, s16 op)
             if (!unk_80156994 && unk_8015978C() >= 0 && unk_8015978C() < 6)
                 index = 16;
         }
-        scene_node_tex_set(v->handle, nat_map_n64(NAT_AT(texdef_ref, index).def), -1);
+        pp_scene_node_tex_set(v->handle, nat_map_n64(NAT_AT(texdef_ref, index).def), -1);
     }
     fa = nat_local_addr(&frame, sizeof frame);
     euler_to_matrix(fa + (u32)offsetof(__typeof__(frame), mat), fa + (u32)offsetof(__typeof__(frame), euler));

@@ -11,13 +11,14 @@
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
 #include "musyx_native.h"
+u32 pp_synthGetTicksPerSecond(VoiceState *state);
 
 void pp_sndConvertTicks(u32 *value, VoiceState *state);
 
 void pp_sndConvertTicks(u32 *value, VoiceState *state)
 {
     u32 rate;
-    rate = synthGetTicksPerSecond(nat_map_n64(state));
+    rate = pp_synthGetTicksPerSecond(state);
     *value = (pp_div_u32(*value << 16, rate) * 1000u) >> 5;
 }
 

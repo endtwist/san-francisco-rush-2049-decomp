@@ -2654,7 +2654,7 @@ typedef struct PlayersConsts PlayersConsts;
 typedef struct ProfileSelection ProfileSelection;
 typedef struct NameBuffer NameBuffer;
 typedef struct BoxSlot BoxSlot;
-typedef struct unk_8002B020_t unk_8002B020_t;
+typedef struct VoiceReqFreeList VoiceReqFreeList;
 typedef struct unk_8002B1B0_t unk_8002B1B0_t;
 typedef struct unk_8002EC00_t unk_8002EC00_t;
 typedef struct unk_8002F180_t unk_8002F180_t;
@@ -5808,7 +5808,7 @@ enum {
     NAT_SID_ProfileSelection = 2639,
     NAT_SID_NameBuffer = 2640,
     NAT_SID_BoxSlot = 2641,
-    NAT_SID_unk_8002B020_t = 2642,
+    NAT_SID_VoiceReqFreeList = 2642,
     NAT_SID_unk_8002B1B0_t = 2643,
     NAT_SID_unk_8002EC00_t = 2644,
     NAT_SID_unk_8002F180_t = 2645,
@@ -24767,12 +24767,13 @@ struct BoxSlot {
     arr_80116DE4_t *box;  /* N64 +0x0 */
 };
 
-/* unk_8002B020_t: 12 bytes native, 17 bytes N64 */
-struct unk_8002B020_t {
-    union { u32 unk_0; s32 unk_0_s32; };  /* N64 +0x0 */
-    union { s32 unk_4; u32 unk_4_u32; };  /* N64 +0x4 */
-    s8 unk_8;  /* N64 +0x8 */
-    union { s8 unk_10; u8 unk_10_u8; };  /* N64 +0x10 */
+/* VoiceReqFreeList: 16 bytes native, 16 bytes N64 */
+struct VoiceReqFreeList {
+    u8 indirect;  /* N64 +0x0 */
+    u8 doubly;  /* N64 +0x1 */
+    u32 count;  /* N64 +0x4 */
+    u32 head;  /* N64 +0x8 */
+    u32 tail;  /* N64 +0xC */
 };
 
 /* unk_8002B1B0_t: 56 bytes native, 80 bytes N64 */
@@ -213255,10 +213256,7 @@ extern f32 ticks_per_sec;
 extern f32 tick_len;
 extern video_t video;
 extern gViewportBoundsTable_t gViewportBoundsTable[3];
-extern gViewportOffsetXExtra_t gViewportOffsetXExtra[3];
-extern s16 vi_mode_delay;
-extern u32 vi_mode_next;
-extern unk_8002B020_t unk_8002B020;
+extern gViewportOffsetXExtra_t gViewportOffsetXExtra[49];
 extern t_mask_t t_mask[18];
 extern u32 t_lbits;
 extern t_dbits_t t_dbits;
@@ -215889,10 +215887,7 @@ extern snd_handle_t snd_handle;
 extern voice_req_t voice_req;
 extern options_t options;
 extern u8 unk_80146119;
-extern u8 unk_80146138;
-extern u8 unk_80146139;
-extern u32 unk_8014613C;
-extern voice_req_free_list_t voice_req_free_list;
+extern VoiceReqFreeList voice_req_free_list;
 extern default_car_t default_car[4];
 extern voice_req_active_list_t voice_req_active_list;
 extern snd_listener_free_list_t snd_listener_free_list;

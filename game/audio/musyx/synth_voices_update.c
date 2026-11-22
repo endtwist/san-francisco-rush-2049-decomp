@@ -19,7 +19,7 @@
  * controllers (mono mode, 0x8004F2F8, forces pan centre and no surround) and
  * everything goes to hwSetVolume(). After the voices, the 32 fader groups
  * (40 bytes each from 0x8004F300) are stepped, and when a fade ends its
- * action runs: 1 seqStop, 2 seqPause, 3 seqMute(id, 0, 0). It ends with
+ * action runs: 1 seqStop, 2 seqPause, 3 pp_seqMute(id, 0, 0). It ends with
  * hw_voices_update_done_noop().
  *
  * ROM: 0x8001A658 (2812 bytes)
@@ -29,6 +29,8 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
+u8 pp_hwIsActive(s32 index);
+void pp_seqMute(u32 identifier, u32 first, u32 second);
 
 void pp_synth_voices_update(void);
 
@@ -66,7 +68,7 @@ static void voice_update(VoiceState *v, s32 index)
     u32 k;
     if (v->command00 != 0) {
         macHandle(addr);
-    } else if (hwIsActive(index) == 0) {
+    } else if (pp_hwIsActive(index) == 0) {
         return;
     }
     if (v->activeBD != 0)
@@ -295,7 +297,7 @@ void pp_synth_voices_update(void)
                 else if (act == 2)
                     seqPause(c->seqId);
                 else if (act == 3)
-                    seqMute(c->seqId, 0, 0);
+                    pp_seqMute(c->seqId, 0, 0);
             }
         }
         v1 = c->pauseTime;

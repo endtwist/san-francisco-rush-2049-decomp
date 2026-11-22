@@ -4,7 +4,7 @@
  * With no_hud clear it reads the track blob at track_blob + 812: a 16-byte header copied to the map_net block, the section records (pointer saved
  * in unk_80153E80), a u16 count (the vertex count) followed by the 6-byte point array (pointer in unk_801409E8, also stored in the header), the
  * per-section point pointers (the blob's own section records get the address of their point run at +12), and four lists with an 8-byte header
- * each (copied to routes[], counts to arr_801527D0, data pointers to arr_80153EF8). Either way it ends by calling gate_cross_indices_update(-1),
+ * each (copied to routes[], counts to arr_801527D0, data pointers to arr_80153EF8). Either way it ends by calling pp_gate_cross_indices_update(-1),
  * road_graph_link_build, track_bounds_compute and gate_path_lengths_compute.
  *
  * gate_path_lengths_compute (static) walks the checkpoint sections in loop order and sums segment lengths along the route-0 point list (sqrt of the
@@ -26,6 +26,7 @@
 #include "native/nat_bounds.h"
 #include "native/nat_track_b6.h"
 #include "rom_calls.h"
+void pp_gate_cross_indices_update(s16 mode);
 
 void pp_road_data_load(void);
 
@@ -158,7 +159,7 @@ void pp_road_data_load(void)
 
     if (no_hud != 0) {
         gate_path_lengths_compute();
-        gate_cross_indices_update(-1);
+        pp_gate_cross_indices_update(-1);
         road_graph_link_build();
         track_bounds_compute();
         gate_path_lengths_compute();
@@ -195,7 +196,7 @@ void pp_road_data_load(void)
         routes[k].points = (NlRoutePt8 *)nat_map_host(run + 8);
         run = run + 8 + count * 8u;
     }
-    gate_cross_indices_update(-1);
+    pp_gate_cross_indices_update(-1);
     road_graph_link_build();
     track_bounds_compute();
     gate_path_lengths_compute();

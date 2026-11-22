@@ -15,6 +15,7 @@
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
 #include "musyx_native.h"
+void pp_sndConvertMs(u32 time);
 
 void pp_synthVolume(u8 volume, u16 time, u8 vGroup, u8 seqMode, u32 seqId);
 
@@ -35,7 +36,7 @@ void pp_synthVolume(u8 volume, u16 time, u8 vGroup, u8 seqMode, u32 seqId)
         ++time;
     }
     *ticks = time;
-    sndConvertMs(nat_map_n64(ticks));
+    pp_sndConvertMs(nat_map_n64(ticks));
     switch ((s32)vGroup) {
     case 255:
         for (i = 0; i < 32; ++i) {

@@ -1,7 +1,7 @@
 /*
  * car_scene_slots_init — sets up a car's sound and animation slots.
  *
- * Calls car_slot_nodes_init(slot) and car_part_slots_init(slot). When debug_flags &
+ * Calls pp_car_slot_nodes_init(slot) and car_part_slots_init(slot). When debug_flags &
  * 8 is clear, or the Expansion Pak flag at 0x80156994 is non-zero, the two
  * trail slots (car_trail_slot_init, idx 0 and 1) and the two animation slots
  * (car_anim_slot_init, idx 0 and 1) are set up; game_mode 6 also calls

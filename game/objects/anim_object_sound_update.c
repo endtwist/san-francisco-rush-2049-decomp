@@ -18,6 +18,7 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
+s32 pp_voice_is_playing(s32 h);
 
 void pp_anim_object_sound_update(LevelObject *o);
 
@@ -72,7 +73,7 @@ void pp_anim_object_sound_update(LevelObject *o)
         anim_object_sound_start_a(nat_map_n64(o));
         return;
     }
-    if (voice_is_playing(o->handle) != 0)
+    if (pp_voice_is_playing(o->handle) != 0)
         return;
     voice_release(o->handle);
     m = &NAT_AT(object_models, o->model);

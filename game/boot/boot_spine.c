@@ -31,6 +31,9 @@
 #include <stdio.h>
 #include "rom_calls.h"
 #include "state.h"
+u32 pp_heap_block_size(u32 address);
+s32 pp_res_slot_find(s32 arg0, s8 arg1);
+void pp_res_load(s32 index);
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
 #define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
@@ -336,7 +339,7 @@ void bsp_loader_thread(u32 arg)
     osSetThreadPri(0x80034690u, 3);
     for (;;) {
         rom_osRecvMesg(0x80156BB0u, fp + 0x44, 1);
-        res_load(pp_ld_u32(0x801569ACu));
+        pp_res_load(pp_ld_u32(0x801569ACu));
         rom_osSendMesg(0x80035440u, 0, 1);
     }
 }
@@ -444,7 +447,7 @@ s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, u32 arena)
     PP_FRAME_ROM(fp, 0x70);
     pp_st_u32(fp + 0x78, async);
     if (reload == 0) {
-        s32 v = res_slot_find(id, (s32)(s8)kind);
+        s32 v = pp_res_slot_find(id, (s32)(s8)kind);
         if (v >= 0) {
             if (pp_ld_s8(0x80156D3Bu + (u32)v * 20u) != 0) {
                 pp_st_s32(fp + 0x6C, v);
@@ -465,7 +468,7 @@ s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, u32 arena)
         u32 p = (kind & 0xFF) != 0 ? (u32)heap_handle_alloc(arena, size)
                                    : (u32)heap_alloc(arena, size);
         pp_st_u32(s + 0xC, p);
-        pp_st_u32(s + 8, heap_block_size(pp_ld_u32(s + 0xC)));
+        pp_st_u32(s + 8, pp_heap_block_size(pp_ld_u32(s + 0xC)));
         res_slot_type_init(i);
         slot = i;
         break;
@@ -479,7 +482,7 @@ s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, u32 arena)
         rom_osSendMesg(0x80156BB0u, 0, 1);
     } else {
         pp_st_s32(fp + 0x6C, slot);
-        res_load(slot);
+        pp_res_load(slot);
     }
     return slot;
 }

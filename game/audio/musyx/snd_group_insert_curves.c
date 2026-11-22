@@ -11,6 +11,7 @@
 #include "native/nat.h"
 #include "rom_calls.h"
 #include "musyx_native.h"
+s32 pp_dataInsertCurve(u16 id, u32 payload);
 
 void pp_snd_group_insert_curves(const u8 *ids, const u8 *resources);
 
@@ -21,7 +22,7 @@ void pp_snd_group_insert_curves(const u8 *ids, const u8 *resources)
     while ((id = mxr_be16(ids)) != 65535) {
         entry = (const u8 *)mxr_from(snd_pool_find_curve(id, nat_map_n64(resources)));
         if (entry != NULL) {
-            dataInsertCurve(id, nat_map_n64(entry + 8));
+            pp_dataInsertCurve(id, nat_map_n64(entry + 8));
         }
         ids += 2;
     }

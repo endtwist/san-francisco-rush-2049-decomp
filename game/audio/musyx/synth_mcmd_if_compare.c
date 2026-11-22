@@ -10,6 +10,7 @@
 #include "rom_calls.h"
 #include "native/types.h"
 #include "native/nat.h"
+s16 pp_synth_var_get(VoiceState *voice, u8 isController, u8 index);
 
 u8 pp_synth_mcmd_if_compare(VoiceState *voice, MacroCommand *command, u8 comparison);
 
@@ -19,8 +20,8 @@ u8 pp_synth_mcmd_if_compare(VoiceState *voice, MacroCommand *command, u8 compari
         s16 left;
         s16 right;
         u8 condition;
-        left = (s16)synth_var_get(nat_map_n64(voice), (u8)(command->word0 >> 8), (u8)(command->word0 >> 16));
-        right = (s16)synth_var_get(nat_map_n64(voice), (u8)(command->word0 >> 24), (u8)command->word1);
+        left = (s16)pp_synth_var_get(voice, (u8)(command->word0 >> 8), (u8)(command->word0 >> 16));
+        right = (s16)pp_synth_var_get(voice, (u8)(command->word0 >> 24), (u8)command->word1);
         switch ((s32)comparison)
             {
                 case 0:

@@ -24,6 +24,10 @@
 #include "native/nat_bounds.h"
 #include "musyx_native.h"
 #include "rom_calls.h"
+u32 pp_synthStartSound(u32 packed, u8 key, u8 volume, u8 panning, u8 channel, u8 set, u16 offset, u16 section, u8 group, s16 priorityOffset);
+void pp_inpSetMidiCtrl(u8 controller, u8 channel, u8 set, u8 value);
+void pp_seq_channel_ctrl130_set(u8 channel, u8 value);
+void pp_seq_program_change(SequenceContext *context, u8 program, u8 channel);
 
 u8 pp_seq_track_events_handle(void);
 
@@ -63,9 +67,9 @@ u8 pp_seq_track_events_handle(void)
             } else {
                 advance = 4;
                 if ((key & 128) == 128 && velocity == 0) {
-                    seq_program_change(nat_map_n64(CTX), (u8)(key & 127), channel);
+                    pp_seq_program_change(CTX, (u8)(key & 127), channel);
                 } else if ((key & 128) == 128 && velocity == 1) {
-                    seq_channel_ctrl130_set((u8)(key & 127), channel);
+                    pp_seq_channel_ctrl130_set((u8)(key & 127), channel);
                 } else if ((key & 128) == 128 && (velocity & 128) == 128) {
                     if ((velocity & 127) == 104) {
                         if (CTX->pending_FF4) {
@@ -73,7 +77,7 @@ u8 pp_seq_track_events_handle(void)
                             CTX->pending_FF4 = 0;
                         }
                     } else {
-                        inpSetMidiCtrl((u8)(velocity & 127), channel, (u8)seq.current_index, (u8)(key & 127));
+                        pp_inpSetMidiCtrl((u8)(velocity & 127), channel, (u8)seq.current_index, (u8)(key & 127));
                     }
                 } else if (key != 0 || velocity != 0) {
                     u32 enabled[2];
@@ -90,7 +94,7 @@ u8 pp_seq_track_events_handle(void)
                             velocity = velocity > 127 ? 127 : (velocity < 0 ? 0 : velocity);
                             note = (SequenceNode *)nat_map_host(seq_note_alloc());
                             if (note != NULL) {
-                                identifier = synthStartSound(program, (u8)key, (u8)velocity, 64, channel, (u8)seq.current_index, 0, (u16)number, NAT_AT(CTX->channels528, number), (s16)(seq.current_fade_out_active ? -1 : 0));
+                                identifier = pp_synthStartSound(program, (u8)key, (u8)velocity, 64, channel, (u8)seq.current_index, 0, (u16)number, NAT_AT(CTX->channels528, number), (s16)(seq.current_fade_out_active ? -1 : 0));
                                 if (identifier != 4294967295u) {
                                     note->identifier = identifier;
                                     note->deadline = (s32)(mxr_be16(events + 4) + due);

@@ -1,6 +1,6 @@
 /*
  * snd_group_remove_fx — MusyX: unregisters an SFX group's FX table with
- * dataRemoveFX().
+ * pp_dataRemoveFX().
  *
  * ROM: 0x80015348 (36 bytes)
  */
@@ -8,12 +8,13 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+s32 pp_dataRemoveFX(u16 id);
 
 void pp_snd_group_remove_fx(u16 id);
 
 void pp_snd_group_remove_fx(u16 id)
 {
-    dataRemoveFX(id);
+    pp_dataRemoveFX(id);
 }
 
 PPRet pp_thunk_snd_group_remove_fx(const PPArg *a)

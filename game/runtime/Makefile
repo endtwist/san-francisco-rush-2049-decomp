@@ -149,7 +149,7 @@ $(BUILD)/obj/rt/pp_fallback_stub_inner.o: $(ROOT)/pp_fallback_stub.c $(ROOT)/pp_
 	@mkdir -p $(dir $@)
 	@$(CC) $(PP_CFLAGS) -Dpp_unported_call=pp_stub_unported_call -c $< -o $@
 
-$(BUILD)/obj/rt/pp_fallback_rom_shimoracle.o: $(ROOT)/pp_fallback_rom.c $(ROOT)/pp_rt.h
+$(BUILD)/obj/rt/pp_fallback_rom_shimoracle.o: $(ROOT)/test/pp_fallback_rom.c $(ROOT)/pp_rt.h
 	@mkdir -p $(dir $@)
 	@$(CC) $(PP_CFLAGS) -Dpp_unported_call=pp_rom_unported_call -c $< -o $@
 
@@ -168,6 +168,10 @@ $(BUILD)/obj/gen_hand/hand_discovered.o: $(HAND_DISC) $(ROOT)/pp_rt.h
 $(BUILD)/obj/rt/%.o: $(ROOT)/%.c $(ROOT)/pp_rt.h
 	@mkdir -p $(dir $@)
 	@$(CC) $(PP_CFLAGS) -c $< -o $@
+# the validation-only pieces (the R4300 interpreter, the ROM fallback, the differential oracle) are under runtime/test
+$(BUILD)/obj/rt/%.o: $(ROOT)/test/%.c $(ROOT)/pp_rt.h
+	@mkdir -p $(dir $@)
+	@$(CC) $(PP_CFLAGS) -I$(ROOT)/test -c $< -o $@
 
 $(BUILD)/host/%.o: $(GC)/%.c
 	@mkdir -p $(dir $@)
@@ -183,7 +187,7 @@ list-oracle-link:
 	@for f in $(PORT_OBJS) $(VAL_OBJS) $(HOST_OBJS) $(SHIM_OBJS) $(SHIM_DEPS); do echo "$$f"; done
 
 survey: $(BUILD)/survey
-$(BUILD)/survey: $(ROOT)/survey.c $(ROOT)/mipsi.c
+$(BUILD)/survey: $(ROOT)/test/survey.c $(ROOT)/test/mipsi.c
 	@mkdir -p $(dir $@)
 	$(CC) -O2 -o $@ $^ -lz -lm
 

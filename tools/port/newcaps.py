@@ -14,7 +14,7 @@ New states (all archived in the repo, oracle starting states only):
   dumps/render/live/*.bin.gz     emulator: live track-2 race (render lane)
   dumps/boot/*.bin.gz            (if any)
 Method (same as tools/port/discover.py, restricted to the new states and the targets):
-  1. survey (game/runtime/survey.c): which ROM functions each function reaches when
+  1. survey (game/runtime/test/survey.c): which ROM functions each function reaches when
      run in mipsi from the dump -> capture parents for every target;
   2. per target, up to --per-dump parents per new dump (cheapest first), `capture` lines
      with the IPA argument map of tools/port/data/argmaps.txt;

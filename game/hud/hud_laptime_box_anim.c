@@ -18,6 +18,7 @@
 #include "native/nat_bits.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
+s32 pp_font_char_width(u16 id);
 
 s32 pp_hud_laptime_box_anim(Blit *blit);
 
@@ -62,9 +63,9 @@ s32 pp_hud_laptime_box_anim(Blit *blit)
     rom_osRecvMesg(0x801461D0u, 0, 1);
     text_font_set(nplayers == 1 ? 1 : 2);
     rom_osSendMesg(0x801461D0u, 0, 0);
-    width56 = font_char_width(56) + 1;
+    width56 = pp_font_char_width(56) + 1;
     old_spacing = (s8)text_spacing_set(0);
-    width58 = font_char_width(58) + 1;
+    width58 = pp_font_char_width(58) + 1;
     text_spacing_set(old_spacing);
     timer = laptime_timer[player];
     color = &NAT_AT(laptime_color, player);

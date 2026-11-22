@@ -18,6 +18,7 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
+void pp_heap_block_use_count_adjust(u32 address, s32 decrement);
 
 void pp_voices_init(s32 count);
 
@@ -36,17 +37,17 @@ void pp_voices_init(s32 count)
     voice_req_active_list.count = 0;
     snd_voices_801460F4.count = count;
     /* list_init(free list, indirect 0, doubly 1) */
-    unk_80146138 = 0;
-    unk_80146139 = 1;
+    voice_req_free_list.indirect = 0;
+    voice_req_free_list.doubly = 1;
     voice_req_free_list.head = 0;
     voice_req_free_list.tail = 0;
-    unk_8014613C = 0;
+    voice_req_free_list.count = 0;
     snd_voices.table = (heap_800A4CB8_384 *)nat_map_host((u32)heap_alloc(0, (s32)((u32)snd_voices_801460F4.count * 24u)));
-    heap_block_use_count_adjust(nat_map_n64(snd_voices.table), 0);
+    pp_heap_block_use_count_adjust(nat_map_n64(snd_voices.table), 0);
     rom_memset(nat_map_n64(snd_voices.table), 0, (u32)snd_voices_801460F4.count * 24u);
     n = count * 3;
     voice_req.pool = (u32)heap_alloc(0, (s32)((u32)n * 32u));
-    heap_block_use_count_adjust(voice_req.pool, 0);
+    pp_heap_block_use_count_adjust(voice_req.pool, 0);
     rom_memset(voice_req.pool, 0, (u32)n * 32u);
     for (i = 0; i < n; i++)
         list_insert_before(0x80146138u, voice_req.pool + (u32)i * 32u + 0, voice_req_free_list.head);

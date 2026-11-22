@@ -16,6 +16,7 @@
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"
 #include "rom_calls.h"
+void pp_text_color_set(s32 mode);
 
 s32 pp_hud_player_name_anim(Blit *blt);
 
@@ -66,7 +67,7 @@ s32 pp_hud_player_name_anim(Blit *blt)
         port = (s32)(((u32)NAT_AT(players, i).car >> 16) & 0xFF);
         if (NAT_AT(paks, port).rumble_pak != 0) continue;
         at = &NAT_AT(hud_name_pos, n * 4 + i - 4);
-        text_color_set(NAT_AT(arr_801146AC, i));
+        pp_text_color_set(NAT_AT(arr_801146AC, i));
         text_draw((s32)(s16)at->x, (s32)(s16)at->y, name);
         n = nplayers;
     }

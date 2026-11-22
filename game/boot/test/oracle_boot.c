@@ -14,7 +14,7 @@
  * Usage: oracle_boot CASEFILE [-f NAME,..] [-v] [-x] [-c covreport]
  */
 #include "runtime/pp_rt.h"
-#include "runtime/mipsi.h"
+#include "runtime/test/mipsi.h"
 #include <setjmp.h>
 #include <zlib.h>
 #include <stdio.h>

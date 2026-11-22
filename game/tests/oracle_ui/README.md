@@ -14,7 +14,7 @@ reaches the function.
 | `gen/registry.c` | `pp_registry` of the validated functions (production dispatch table) |
 | `overrides/<name>.c` | HAND decompilations / fixes (header says what was wrong vs the ROM). Always tried as variant `vo`. |
 | `unvalidated/<name>.c` | best candidate of every FAIL / UNTESTED / REJECTED / VACUOUS / UNTESTABLE function (oracle only, never production) + `registry_all.c` |
-| `support/oracle_w2.c` | copy of the wave-1 oracle (`game/runtime/oracle.c`) + `entry` case lines (emulator-captured function-entry states) |
+| `support/oracle_w2.c` | copy of the wave-1 oracle (`game/runtime/test/oracle.c`) + `entry` case lines (emulator-captured function-entry states) |
 | `support/hand_none.c` | no hand-port adapters in this batch |
 | `test/cases.txt` | GENERATED oracle cases (see `test/README.md`) |
 | `test/ipa_maps_ui.txt` | register maps of IPA ROM callees our C calls |

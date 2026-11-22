@@ -23,13 +23,14 @@
 #include "native/loaders/nl_samplebank.h"
 #include "musyx_native.h"
 #include "rom_calls.h"
+void pp_hw_voice_reset(u16 index, u16 flags);
 
 void pp_hwInitSamplePlayback(u32 index, const unk_80056208_t *sample, u8 reset);
 
 void pp_hwInitSamplePlayback(u32 index, const unk_80056208_t *sample, u8 reset)
 {
     AudioState *voice;
-    hw_voice_reset((u16)index, 0);
+    pp_hw_voice_reset((u16)index, 0);
     voice = MX_VOICE(index);
     if (reset) {
         voice->initial_count = 0;

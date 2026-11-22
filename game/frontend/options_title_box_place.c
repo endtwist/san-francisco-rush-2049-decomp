@@ -15,6 +15,8 @@
 #include "native/nat_str.h"
 #include "render/rdl_text.h"
 #include "rom_calls.h"
+arr_80116DE4_t * pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
+s32 pp_text_width(const u8 *str, s16 maxlen);
 
 s32 pp_text_font_set(s32 selection);
 s16 pp_text_line_height(void);
@@ -40,7 +42,7 @@ void pp_options_title_box_place(void)
         pp_text_sprintf(buf, fmt_options_box, args);
         w = (u32)text_width(buf_addr, -1);
     } else {
-        w = (u32)text_width(nat_map_n64(nat_str_entry(lang_text.strs, 0xC8)), -1);
+        w = (u32)pp_text_width(nat_str_entry(lang_text.strs, 0xC8), -1);
     }
     half = (s32)w / 2;
     if (options_menu.title_box != 0) {
@@ -48,7 +50,7 @@ void pp_options_title_box_place(void)
         ui_box_move(options_menu.title_box, (u32)(0x98 - half), 6, (u32)(half + 0xA8), v + 14);
     } else {
         v = (u32)pp_text_line_height();
-        options_menu.title_box = (u32)ui_box_create((u32)(0x98 - half), 6, (u32)(half + 0xA8), v + 14, 0xB0, 0, 0, 0);
+        options_menu.title_box = (u32)pp_ui_box_create((u32)(0x98 - half), 6, (u32)(half + 0xA8), v + 14, 0xB0, 0, 0, 0);
     }
     nat_local_release(buf);
 }

@@ -4,7 +4,7 @@
  *
  * For each active voice copies the previous integer position (offset 16) to
  * offset 20 and stores the current position (the double at offset 8) as an
- * integer at offset 16. hwGetPos() returns the older one.
+ * integer at offset 16. pp_hwGetPos() returns the older one.
  *
  * ROM: 0x80013C84 (236 bytes)
  */
@@ -12,6 +12,7 @@
 #include "native/types.h"
 #include "musyx_native.h"
 #include "rom_calls.h"
+u32 pp_hwGetPos(s32 index);
 
 void pp_hw_voice_positions_latch(void);
 

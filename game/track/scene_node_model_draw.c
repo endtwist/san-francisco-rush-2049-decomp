@@ -28,6 +28,7 @@
 #include "native/loaders/nl_objs.h"
 #include "render/scene_native.h"
 #include "rom_calls.h"
+f32 pp_atan2f(f32 y, f32 x);
 
 #undef scene_node_model_draw   /* rom_calls.h names the registry call; this file defines the function */
 #undef render_display_list
@@ -148,7 +149,7 @@ s32 scene_node_model_draw(GfxCmd **gp, const ModelRec *parent, s32 count, s32 fl
         direction[1] = track_render.node_obj_pos[1] - camera->pos_24[1];
         direction[2] = track_render.node_obj_pos[2] - camera->pos_24[2];
         pp_vec3_normalize(direction);
-        yaw = rom_atan2f(direction[0], direction[2]);
+        yaw = pp_atan2f(direction[0], direction[2]);
         clip_rect.x0 = pp_f2i_u16(-yaw * 1303.7972f + 6144.0f);
         pitch = asin_acos_kernel(direction[1], 0);
         clip_rect.y0 = pp_f2i_u16(-pitch * 1303.7972f + 2048.0f);

@@ -29,6 +29,7 @@
 #include "native/nat_bounds.h"
 #include "native/nat_thunk.h"
 #include "rom_calls.h"
+void pp_car_explosion_spawn(s16 car);
 #undef blast_effect_spawn   /* rom_calls.h: the registry call macro of this function */
 
 void pp_blast_effect_spawn(const void *src, s32 attach, f32 level, s32 cue);
@@ -55,7 +56,7 @@ void pp_blast_effect_spawn(const void *src, s32 attach, f32 level, s32 cue)
     if (unk_80156994 == 0) {
         s32 m = track_index;
         if (m >= 0 && m < 6) {
-            car_explosion_spawn((s32)car);
+            pp_car_explosion_spawn((s32)car);
             return;
         }
     }

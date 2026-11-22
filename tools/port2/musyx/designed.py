@@ -6,7 +6,7 @@ Every line is a `direct` differential of the function on a real RDRAM dump with 
 `patch=` state perturbation (applied after load, identical for REF = ROM code in
 mipsi and CAND = the C port; callees run as ROM code on both sides). Each group
 is commented with the ROM path it targets. Runs only through the shared oracle
-(game/runtime/oracle.c, via tools/port/w2_evidence.sh): the batch's own
+(game/runtime/test/oracle.c, via tools/port/w2_evidence.sh): the batch's own
 oracle_w2.c has no patch= support.
 
 Writes game/tests/oracle_musyx/cases_designed.txt.  usage: designed.py

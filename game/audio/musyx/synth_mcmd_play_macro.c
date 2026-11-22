@@ -16,6 +16,8 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_idx.h"
+void pp_synth_fx_ctrls_copy(VoiceState *destination, VoiceState *source);
+u32 pp_macStart(u32 packed, u16 allocation, u8 key, u8 volume, u8 panning, u8 channel, u8 set, u16 offset, u16 section, u8 start, u8 group);
 
 u8 pp_synth_mcmd_play_macro(VoiceState *state, MacroCommand *command);
 
@@ -30,8 +32,7 @@ u8 pp_synth_mcmd_play_macro(VoiceState *state, MacroCommand *command)
     if (state->external4C)
         key = key | 128;
     state->activeBD = 1;
-    child = macStart(macro, state->allocationBA, (u8)key, (u8)(state->volume30 >> 16), (u8)(state->panning38 >> 16), state->channel, state->set,
-                     (u16)command->word1, state->volume_curve, 0, state->groupBE);
+    child = pp_macStart(macro, state->allocationBA, (u8)key, (u8)(state->volume30 >> 16), (u8)(state->panning38 >> 16), state->channel, state->set, (u16)command->word1, state->volume_curve, 0, state->groupBE);
     state->activeBD = 0;
     if (child != 4294967295u) {
         synth_voice_table[NAT_IDX((u8)child, 32)].parent_identifier = state->identifier;
@@ -41,7 +42,7 @@ u8 pp_synth_mcmd_play_macro(VoiceState *state, MacroCommand *command)
         }
         state->next_identifier = child;
         if (state->external4C)
-            synth_fx_ctrls_copy(nat_map_n64(&synth_voice_table[NAT_IDX((u8)child, 32)]), nat_map_n64(state));
+            pp_synth_fx_ctrls_copy(&synth_voice_table[NAT_IDX((u8)child, 32)], state);
     }
     return 0;
 }

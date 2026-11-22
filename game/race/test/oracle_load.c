@@ -29,7 +29,7 @@
  * -i FILE ("ADDR MAP" lines: game/tests/oracle/test/ipa_maps.txt, e.g. 80095FD8 a1,a2).
  * Usage: oracle_load CASEFILE [-i IPAFILE] [-f NAME[,NAME...]] [-v] [-x] [-c covreport]   exit 1 on any FAIL. */
 #include "runtime/pp_rt.h"
-#include "runtime/mipsi.h"
+#include "runtime/test/mipsi.h"
 #include <setjmp.h>
 #include <stdio.h>
 #include <stdlib.h>

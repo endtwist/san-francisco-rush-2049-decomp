@@ -17,6 +17,9 @@
 #include "native/nat_bounds.h"
 #include "native/nat_text.h"
 #include "rom_calls.h"
+void pp_text_glyphs_emit(const u8 *str, u32 length);
+void pp_set_text_rgba(u8 a, u8 b, u8 c, u8 d);
+s32 pp_text_font_set(s32 selection);
 
 #undef text_cmd_queue_replay /* rom_calls.h: the registry call macro of this function */
 
@@ -41,7 +44,7 @@ void pp_text_cmd_queue_replay(s32 arg)
     unk_8011473C = (s8)arg;
     text_style_defaults(nat_map_n64(&text.color), nat_map_n64(&text_801146BC.fade_amount), nat_map_n64(&text.x), nat_map_n64(&text.y),
                         nat_map_n64(&text.font), nat_map_n64(&text.line_gap), nat_map_n64(&text.char_gap));
-    text_font_set((s32)text.font);
+    pp_text_font_set((s32)text.font);
     text.flags = text.flags & 32768;
     n = text_cmd_count;
     for (i = 0; i < n; ) {
@@ -54,7 +57,7 @@ void pp_text_cmd_queue_replay(s32 arg)
         switch (op) {
         case 0:
             i++;
-            text_font_set((s32)q_at(p));
+            pp_text_font_set((s32)q_at(p));
             n = text_cmd_count;
             break;
         case 1:
@@ -89,7 +92,7 @@ void pp_text_cmd_queue_replay(s32 arg)
             break;
         }
         case 5:
-            set_text_rgba(q_at(p), q_at(p + 1), q_at(p + 2), q_at(p + 3));
+            pp_set_text_rgba(q_at(p), q_at(p + 1), q_at(p + 2), q_at(p + 3));
             i = i + 4;
             n = text_cmd_count;
             break;
@@ -97,7 +100,7 @@ void pp_text_cmd_queue_replay(s32 arg)
             s32 len = (s32)q_at(p);
 
             i++;
-            text_glyphs_emit(nat_map_n64(&NAT_AT(text_cmd_buf, i)), len);
+            pp_text_glyphs_emit(&NAT_AT(text_cmd_buf, i), len);
             n = text_cmd_count;
             i = i + len;
             break;

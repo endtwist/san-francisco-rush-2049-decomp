@@ -14,6 +14,9 @@
 #include "stunt.h"
 #include "pak.h"
 #include "ghost.h"
+s32 pp_pak_err_map(s32 error);
+void pp_stunt_detect_wheelie(s32 idx);
+void pp_stunt_detect_endo(s32 idx);
 
 static unsigned char* slurp(const char* path, long* n)
 {
@@ -91,7 +94,7 @@ static int test_stunt_detect(const char* dir)
         gc_w32(STUNT_G_F730_ADDR, gc_be32(c + 16)); gc_w32(STUNT_CLOCK_ADDR, gc_be32(c + 20));
         for (i = 0; i < 4; i++) gc_w32(STUNT_CAR_BASE + p * STUNT_CAR_STRIDE + 0x5EC + 4 * i, gc_be32(c + 24 + 4 * i));
         gc_write(ra, ri, 0x78); gc_write(da, di, 0x7C);
-        if (fn == 0) stunt_detect_wheelie((s32)p); else stunt_detect_endo((s32)p);
+        if (fn == 0) pp_stunt_detect_wheelie((s32)p); else pp_stunt_detect_endo((s32)p);
         tot[fn & 1]++;
         if (memcmp(ri, ro, 0x78)) awarded++;
         if (memcmp(gc_ptr(ra, 0x78), ro, 0x78) || memcmp(gc_ptr(da, 0x7C), dout, 0x7C)) fails[fn & 1]++;
@@ -198,7 +201,7 @@ static int test_pak_leaf(const char* dir)
     cnt = gc_be32(c); c += 4 + cnt * (20 + 48 + 4 + 12);
     cnt = gc_be32(c); c += 4;
     for (k = 0; k < cnt; k++, c += 8)
-        if (pak_err_map((s32)gc_be32(c)) != (s32)gc_be32(c + 4)) fr++;
+        if (pp_pak_err_map((s32)gc_be32(c)) != (s32)gc_be32(c + 4)) fr++;
     printf("%s: pak_err_map 0x800A1E94 vs ROM code: %u inputs, %d mismatches\n", fr ? "FAIL" : "PASS", cnt, fr);
     free(b);
     return fe || fm || fn || fr;

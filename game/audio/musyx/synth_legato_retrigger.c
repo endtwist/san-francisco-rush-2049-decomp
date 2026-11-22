@@ -17,6 +17,8 @@
 #include "native/nat.h"
 #include "rom_calls.h"
 #include "musyx_native.h"
+u8 pp_hwIsActive(s32 index);
+void pp_inpSetMidiLastNote(u8 channel, u8 set, u8 value);
 
 u32 pp_synth_legato_retrigger(u8 key, u8 channel, u8 set);
 
@@ -31,7 +33,7 @@ u32 pp_synth_legato_retrigger(u8 key, u8 channel, u8 set)
     MX_CHECK_COUNT(snd_engine_8004FA18.voice_count, synth_voice_table);
     for (i = 0; i < snd_engine_8004FA18.voice_count; i++) {
         state = &synth_voice_table[i];
-        if (state->identifier != 4294967295u && state->channel == channel && state->set == set && (state->flags & 16) && (!(state->flags & 8) || (state->flags & 1073741824)) && (u8)hwIsActive(i)) {
+        if (state->identifier != 4294967295u && state->channel == channel && state->set == set && (state->flags & 16) && (!(state->flags & 8) || (state->flags & 1073741824)) && (u8)pp_hwIsActive(i)) {
             last = state;
             state->pitch = ((u32)state->key << 16) + (u32)pp_div_s32(state->cents * 65536, 100);
             state->original_key = (u8)state->key;
@@ -56,7 +58,7 @@ u32 pp_synth_legato_retrigger(u8 key, u8 channel, u8 set)
     }
     if (result != 4294967295u) {
         voiceSetLastStarted(MX_ADDR(last));
-        inpSetMidiLastNote(last->channel, last->set, (u8)last->key);
+        pp_inpSetMidiLastNote(last->channel, last->set, (u8)last->key);
     }
     return result;
 }

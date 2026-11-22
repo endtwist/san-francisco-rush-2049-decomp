@@ -13,6 +13,7 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
+void pp_menu_input_sound_play(s32 arg0);
 
 void pp_unlocks_msg_update(void);
 s32 pp_viDeadlinePassed(void);   /* runtime/shims/gen/viDeadlinePassed.c */
@@ -26,7 +27,7 @@ void pp_unlocks_msg_update(void)
         if (NAT_AT(new_flag, i).flag == 1) {
             u32 edge = NAT_AT(players, i).edge;
             if ((edge & 3) || pp_viDeadlinePassed()) {
-                menu_input_sound_play(NAT_AT(players, i).edge);
+                pp_menu_input_sound_play(NAT_AT(players, i).edge);
                 NAT_AT(new_flag, i).flag = 0;
             }
         } else if (NAT_AT(results_boxes, i).handle != 0) {

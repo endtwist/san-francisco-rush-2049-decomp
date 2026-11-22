@@ -13,6 +13,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+s32 pp_results_menu_row_enabled(s32 row);
 
 void pp_results_menu_draw(void);
 
@@ -57,7 +58,7 @@ void pp_results_menu_draw(void)
     rom_osSendMesg(0x801461D0u, 0, 0);
     for (i = 0; i != 7; i++) {
         u32 str;
-        if (results_menu_row_enabled(i) == 0)
+        if (pp_results_menu_row_enabled(i) == 0)
             continue;
         str = lang_word(lang_text.strings, lang_half(lang_text.header, 0x5A) * 4u + (u32)i * 4u);
         if (i == 0) {

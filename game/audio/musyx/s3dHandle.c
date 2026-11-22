@@ -6,7 +6,7 @@
  * doppler and pan from s3d_emitter_calc(). A starting emitter either goes
  * into its group's start queue (s3d_starting_emitter_add) or starts its
  * sound effect directly with synthFXStart(); a running one is checked with
- * sndFXCheck() and is keyed off when its volume reaches 0 (for emitters that
+ * pp_sndFXCheck() and is keyed off when its volume reaches 0 (for emitters that
  * stop when silent) or has its volume, pan, surround pan and doppler pushed
  * to the voice with s3d_fx_params_set() and is added to its group's running
  * list. A fade-in counter is stepped while flag 0x100000 is set. At the end
@@ -26,6 +26,7 @@
 #include "native/nat_stage.h"
 #include "native/nat_s3d.h"
 #include "rom_calls.h"
+u32 pp_sndFXCheck(u32 value);
 
 static void pp_s3d_emitter_shutdown(Emitter *state);
 static void pp_s3d_start_lists_clear(void);
@@ -95,7 +96,7 @@ void pp_s3dHandle(void)
                     }
                 }
             } else {
-                emitter->handle = (u32)sndFXCheck(emitter->handle);
+                emitter->handle = (u32)pp_sndFXCheck(emitter->handle);
                 if (emitter->handle == 4294967295u) {
                     if (emitter->flags & 2)
                         emitter->flags |= 131072;

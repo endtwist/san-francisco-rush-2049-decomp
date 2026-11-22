@@ -13,6 +13,7 @@
 #include "rom_calls.h"
 #include "native/types.h"
 #include "native/nat.h"
+u8 pp_hwIsActive(s32 index);
 
 u8 pp_synth_mcmd_loop(VoiceState *state, MacroCommand *command);
 
@@ -39,7 +40,7 @@ u8 pp_synth_mcmd_loop(VoiceState *state, MacroCommand *command)
     if (again) {
         if (((u8)(word0 >> 8) & 1) != 0 && !(state->flags & 0x40000000u) && (state->flags & 8))
             state->loop68 = 0;
-        else if (((u8)(word0 >> 24) & 1) && !(state->flags & 32) && !(u8)hwIsActive(state->identifier & 255))
+        else if (((u8)(word0 >> 24) & 1) && !(state->flags & 32) && !(u8)pp_hwIsActive(state->identifier & 255))
             state->loop68 = 0;
         else
             state->current04 = state->command00 + (u32)(s32)(u16)word1 * 8u;

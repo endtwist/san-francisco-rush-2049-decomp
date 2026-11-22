@@ -13,7 +13,7 @@
  * branch-outcome coverage of the target's range over the REF runs.
  * Usage: oracle_rf CASEFILE [-f NAME] [-v] [-D] [-x] [-c covreport] [-m ipa_maps] */
 #include "runtime/pp_rt.h"
-#include "runtime/mipsi.h"
+#include "runtime/test/mipsi.h"
 #include "race/raceframe.h"
 #include <setjmp.h>
 #include <zlib.h>

@@ -19,6 +19,7 @@
 #include "native/nat_audio_types.h"
 #include "native/nat_idx.h"
 #include "rom_calls.h"
+u16 pp_inpGetMidiCtrl(u8 controller, u8 channel, u8 set);
 
 u16 pp_synth_input_eval(VoiceState *voice, const ControlInput *input);
 
@@ -44,7 +45,7 @@ u16 pp_synth_input_eval(VoiceState *voice, const ControlInput *input)
                 tmp = tmp + tmp;
                 break;
             default:
-                tmp = (u16)inpGetMidiCtrl(controller, voice->channel, voice->set) - 8192;
+                tmp = (u16)pp_inpGetMidiCtrl(controller, voice->channel, voice->set) - 8192;
                 break;
             }
             tmp = (s32)((u32)(s32)input->source[i].scale * (u32)tmp) >> 8;
@@ -64,7 +65,7 @@ u16 pp_synth_input_eval(VoiceState *voice, const ControlInput *input)
             }
             value = (u32)(combined + 8192);
         } else {
-            tmp = (u16)inpGetMidiCtrl(controller, voice->channel, voice->set);
+            tmp = (u16)pp_inpGetMidiCtrl(controller, voice->channel, voice->set);
             tmp = (s32)((u32)(s32)input->source[i].scale * (u32)tmp) >> 8;
             if (tmp > 16383)
                 tmp = 16383;

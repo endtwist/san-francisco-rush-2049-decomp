@@ -18,7 +18,7 @@
  * debug_flags & 0x7C0000, flips byte 0x8011064C and calls audio_options_title_box_set when
  * the player's flag changes. When abort_flag is set or the leave value is
  * non-zero it calls audio_options_exit and either sets gstate_next to 4 / 16 (in
- * the any_edge modes) or calls pause_panel_setup(1).
+ * the any_edge modes) or calls pp_pause_panel_setup(1).
  *
  * ROM: 0x800D7634 (1804 bytes)
  * Native: the screen state is audio_options, the settings are options, the pad words any_edge / unk_80156998[] (indexed by the current player,
@@ -31,6 +31,9 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
+void pp_snd_cmd_music_fade_post(s32 arg0);
+void pp_snd_master_volume_queue(f32 blend, f32 amount, s32 first, s32 second);
+void pp_pause_panel_setup(s32 kind);
 
 #define AUDIO_DEBUG_MASK 0x7C03FFFEu   /* the debug flag bits that select the any_edge pad word and the exit to the game state */
 #define AUDIO_TITLE_MASK 0x7C0000u     /* the debug flag bits of the modes that track the controller flag */
@@ -82,7 +85,7 @@ void pp_audio_options_input(void)
     } else if (pad & 2) {
         if (audio_options.selected_row == 2) {
             sound_cmd_post_kind1();
-            snd_master_volume_queue((f32)options.music_volume / 1.0e1f, unk_801241D4, 1, 0);
+            pp_snd_master_volume_queue((f32)options.music_volume / 1.0e1f, unk_801241D4, 1, 0);
             song_start();
         }
     } else if (pad & 3072) {
@@ -98,7 +101,7 @@ void pp_audio_options_input(void)
             row = 3;
         }
         if (row == 1 || row == 2) {
-            snd_master_volume_queue((f32)options.music_volume / 1.0e1f, unk_801241D8, 1, 0);
+            pp_snd_master_volume_queue((f32)options.music_volume / 1.0e1f, unk_801241D8, 1, 0);
             song_start();
         }
     } else if (pad & 12288) {
@@ -111,7 +114,7 @@ void pp_audio_options_input(void)
                 options.sfx_volume = 0;
             else if (options.sfx_volume < 0)
                 options.sfx_volume = 10;
-            snd_master_volume_queue((f32)options.sfx_volume / 1.0e1f, unk_801241DC, 0, 1);
+            pp_snd_master_volume_queue((f32)options.sfx_volume / 1.0e1f, unk_801241DC, 0, 1);
             break;
         case 1:
             options.music_volume = (s8)(options.music_volume + step);
@@ -119,7 +122,7 @@ void pp_audio_options_input(void)
                 options.music_volume = 0;
             else if (options.music_volume < 0)
                 options.music_volume = 10;
-            snd_master_volume_queue((f32)options.music_volume / 1.0e1f, unk_801241E0, 1, 0);
+            pp_snd_master_volume_queue((f32)options.music_volume / 1.0e1f, unk_801241E0, 1, 0);
             break;
         case 2:
             sound_cmd_post_kind1();
@@ -134,12 +137,12 @@ void pp_audio_options_input(void)
             }
             audio_options.current_song = song;
             options.song = (s8)song;
-            snd_master_volume_queue((f32)options.music_volume / 1.0e1f, unk_801241E4, 1, 0);
+            pp_snd_master_volume_queue((f32)options.music_volume / 1.0e1f, unk_801241E4, 1, 0);
             song_start();
             break;
         case 3:
             options.music_mode = (s8)(options.music_mode == 0);
-            snd_cmd_music_fade_post((s32)options.music_mode);
+            pp_snd_cmd_music_fade_post((s32)options.music_mode);
             break;
         }
     }
@@ -156,7 +159,7 @@ void pp_audio_options_input(void)
             gstate_next = 4;
             return;
         }
-        pause_panel_setup(1);
+        pp_pause_panel_setup(1);
         return;
     }
     if (audio_options.leave_state != 0) {
@@ -165,7 +168,7 @@ void pp_audio_options_input(void)
             gstate_next = 16;
             return;
         }
-        pause_panel_setup(1);
+        pp_pause_panel_setup(1);
     }
 }
 

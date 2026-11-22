@@ -1,4 +1,4 @@
-/* game/tests/oracle_ui/support/oracle_w2.c — COPY of game/runtime/oracle.c
+/* game/tests/oracle_ui/support/oracle_w2.c — COPY of game/runtime/test/oracle.c
  * (wave 1 owns that file; copied read-only) with one addition for wave 2:
  *   entry NAME DUMP REGS [args=MAP]
  *       DUMP is an 8 MB RDRAM image captured AT THE ENTRY of NAME in a real game
@@ -321,7 +321,7 @@ static void expand(const char *in, char *out, size_t cap)
 }
 
 /* poke= / patch= on direct lines (cleanup lane C1, references/boot-and-threads.md): the same state edits as the shared oracle
- * (game/runtime/oracle.c opt / apply_poke / parse_ops+apply_ops, copied), applied to the loaded
+ * (game/runtime/test/oracle.c opt / apply_poke / parse_ops+apply_ops, copied), applied to the loaded
  * dump before the differential so REF and CAND start from the edited memory (a patched ROM callee is
  * code in RDRAM: both sides run it). Order as there: poke= first, then patch=. Before, this copy
  * ignored both, so a direct line that relies on them (profile_ctrl_config_set's logging stub at 0x800A2504)

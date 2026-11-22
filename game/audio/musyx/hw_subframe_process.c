@@ -14,6 +14,7 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
+void pp_hw_subframe_build(u32 output, u16 samples);
 
 s32 pp_hw_subframe_process(u16 index, u16 count);
 
@@ -29,7 +30,7 @@ s32 pp_hw_subframe_process(u16 index, u16 count)
             synth_update();
         }
     }
-    hw_subframe_build(NAT_AT(ai_buffers, index).ptr, count);
+    pp_hw_subframe_build(NAT_AT(ai_buffers, index).ptr, count);
     return 1;
 }
 

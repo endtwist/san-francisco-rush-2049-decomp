@@ -18,6 +18,8 @@
 #include "rom_calls.h"
 #include "state.h"
 #include "records.h"
+u32 pp_bsearch(u32 key, u32 base, u32 n, u32 size, u32 compar);
+void pp_level_object_pools_init(s32 arg0);
 
 void (*race_load_spin_hook)(void);
 /* race_load_slots_reset (0x800A5BB8): native, in race_load_slots_reset.c; the hook it waits through is this one */
@@ -154,13 +156,13 @@ s32 race_load_venue(s32 idx, s32 async, s32 quiet)
     }
     if (pp_ld_s8(VT + 0) != 0) return 1;
     pp_st_u8(VT + 0, 1);
-    level_object_pools_init((s32)pp_ld_s16(sp + 0xAA));
+    pp_level_object_pools_init((s32)pp_ld_s16(sp + 0xAA));
     view_scene_nodes_create();
     u32 ent = 0x8011A924u + (u32)pp_ld_s32(sp + 0xA8) * 4u;
     pp_st_s16(0x80149D90u, -1);   /* 800BC0A4: lui 0x8015 + -0x6270 (load10: was 0x80159D90) */
     pp_st_u32(sp + 0x20, ent);
     rom_strcpy(sp + 0x34, pp_ld_u32(ent));
-    u32 r = rom_bsearch(sp + 0x30, LD(venue_whdr_entries), pp_ld_u32(LD(venue_whdr)), 0x14, 0x8008AD48u);
+    u32 r = pp_bsearch(sp + 0x30, LD(venue_whdr_entries), pp_ld_u32(LD(venue_whdr)), 0x14, 0x8008AD48u);
     ST(scene_boxes, pp_ld_u32(r));
     model_node_tree_create(LD(scene_boxes), -1);
     road_tables_init();

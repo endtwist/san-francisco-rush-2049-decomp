@@ -11,19 +11,20 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+void pp_inpSetMidiCtrl(u8 controller, u8 channel, u8 set, u8 value);
 
 void pp_inpSetMidiCtrl14(u8 controller, u8 channel, u8 set, u16 value);
 
 void pp_inpSetMidiCtrl14(u8 controller, u8 channel, u8 set, u16 value)
 {
     if (controller < 64) {
-        inpSetMidiCtrl((u8)(controller & 31), channel, set, (u8)(value >> 7));
-        inpSetMidiCtrl((u8)((controller & 31) + 32), channel, set, (u8)(value & 127));
+        pp_inpSetMidiCtrl((u8)(controller & 31), channel, set, (u8)(value >> 7));
+        pp_inpSetMidiCtrl((u8)((controller & 31) + 32), channel, set, (u8)(value & 127));
     } else if (controller == 128 || controller == 129 || controller == 132 || controller == 133) {
-        inpSetMidiCtrl((u8)(controller & 254), channel, set, (u8)(value >> 7));
-        inpSetMidiCtrl((u8)((controller & 254) + 1), channel, set, (u8)(value & 127));
+        pp_inpSetMidiCtrl((u8)(controller & 254), channel, set, (u8)(value >> 7));
+        pp_inpSetMidiCtrl((u8)((controller & 254) + 1), channel, set, (u8)(value & 127));
     } else {
-        inpSetMidiCtrl(controller, channel, set, (u8)(value >> 7));
+        pp_inpSetMidiCtrl(controller, channel, set, (u8)(value >> 7));
     }
 }
 

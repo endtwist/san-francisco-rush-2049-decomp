@@ -3,7 +3,7 @@
  * and the AI driver / path search, all on the RDRAM mirror.
  *
  * Method = game/race/test/oracle_hand.c = the shared driver
- * game/runtime/oracle.c, reduced to what these need, plus
+ * game/runtime/test/oracle.c, reduced to what these need, plus
  * entry captures and argument words:
  *   - one memory: gc_rdram == mipsi_mem, pp_scratch right above it;
  *   - state = a real emulator RDRAM dump (dumps/), optionally perturbed
@@ -45,7 +45,7 @@
  *   -m: IPA argument maps of ROM callees (game/tests/oracle/test/capture_maps.txt)
  * Exit 1 on any FAIL. */
 #include "runtime/pp_rt.h"
-#include "runtime/mipsi.h"
+#include "runtime/test/mipsi.h"
 #include "physics/physai.h"
 #include "ai/ai.h"
 #include <setjmp.h>

@@ -19,6 +19,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+s32 pp_results_menu_row_enabled(s32 row);
 
 void pp_finish_state_alt(void);
 
@@ -27,7 +28,7 @@ void pp_finish_state_alt(void)
     if (results_menu_80114728.shown == 0) {
         results_menu_boxes_set(1);
         results_menu.selected = 0;
-        if (results_menu_row_enabled(0) == 0) {
+        if (pp_results_menu_row_enabled(0) == 0) {
             for (;;) {
                 s32 i = results_menu.selected + 1;
 
@@ -36,7 +37,7 @@ void pp_finish_state_alt(void)
                     results_menu.selected = 0;
                     break;
                 }
-                if (results_menu_row_enabled(i) != 0)
+                if (pp_results_menu_row_enabled(i) != 0)
                     break;
             }
         }

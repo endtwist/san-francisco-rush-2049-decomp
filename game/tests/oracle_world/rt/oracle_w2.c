@@ -1,4 +1,4 @@
-/* game/tests/oracle_world/rt/oracle_w2.c — COPY of game/tests/oracle_ui/support/oracle_w2.c (itself a copy of game/runtime/oracle.c
+/* game/tests/oracle_world/rt/oracle_w2.c — COPY of game/tests/oracle_ui/support/oracle_w2.c (itself a copy of game/runtime/test/oracle.c
  * ; both copied read-only, only the W2CAP default differs) with one addition for wave 2:
  *   entry NAME DUMP REGS [args=MAP]
  *       DUMP is an 8 MB RDRAM image captured AT THE ENTRY of NAME in a real game

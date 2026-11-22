@@ -6,7 +6,7 @@
  * 0x80116DBC, 1)) and the box (prompt_box_open(box, mode, 10, 10, 300, 180)), then for each player i below nplayers saves the view's fog
  * (view_fog_get into six arrays: halfwords 0x88 / 0x80, bytes 0x7C / 0x78 / 0x74 / 0x70 of the frame) and hides it with view_fog_set(1000,
  * 999, 0, 0, 0, 255, i). Until prompt_box_update sets the done byte (frame +0x97): when the thread id is 7 the frame is submitted and the
- * inputs polled, and unless mode is 10, 11, 12 or 13 pak_note_scan(0, 0) runs. Then the blit is removed and every player's view is restored
+ * inputs polled, and unless mode is 10, 11, 12 or 13 pp_pak_note_scan(0, 0) runs. Then the blit is removed and every player's view is restored
  * with the saved values.
  *
  * Native: the frame cells (0x98 bytes) are the arrays the registry callees write and the done byte prompt_box_update sets; the blit handle is
@@ -19,6 +19,7 @@
 #include "native/nat.h"
 #include "audio/nat_frame.h"
 #include "rom_calls.h"
+void pp_pak_note_scan(u32 a0, u32 a1);
 
 void pak_error_box(u32 box, s32 mode, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6);
 
@@ -66,7 +67,7 @@ void pak_error_box(u32 box, s32 mode, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6)
             frame_submit_and_poll_inputs();
         }
         if (mode != 11 && mode != 12 && mode != 13 && mode != 10) {
-            pak_note_scan(0, 0);
+            pp_pak_note_scan(0, 0);
         }
         prompt_box_update(box, a4, a5, frame_n64(0x97), a6);
     }

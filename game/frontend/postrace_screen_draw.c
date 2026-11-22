@@ -18,6 +18,8 @@
 #include "native/nat_buf.h"
 #include "native/nat_str.h"
 #include "rom_calls.h"
+void pp_text_color_set(s32 mode);
+s32 pp_text_font_set(s32 selection);
 
 #undef postrace_screen_draw /* rom_calls.h: the registry call macro of this function */
 
@@ -25,8 +27,8 @@ s32 pp_postrace_screen_draw(s32 arg0);
 
 #define LOCK()   (void)rom_osRecvMesg(0x801461D0u, 0, 1)
 #define UNLOCK() (void)rom_osSendMesg(0x801461D0u, 0, 0)
-#define SLOT(k)  (void)text_font_set(k)
-#define COLOR(c) text_color_set(c)
+#define SLOT(k)  (void)pp_text_font_set(k)
+#define COLOR(c) pp_text_color_set(c)
 #define DRAW(x, y, s) text_draw((u32)(s32)(s16)(x), (u32)(s32)(s16)(y), s)
 #define FRAME 0x248u
 

@@ -3,7 +3,7 @@
  * frame.
  *
  * Each voice has a 24-byte stream record at 0x8004FA50. For every voice in
- * streaming mode (mode 1) it reads the play position with hwGetPos(). If the
+ * streaming mode (mode 1) it reads the play position with pp_hwGetPos(). If the
  * position has moved, the stream's callback is called for the part of the
  * ring buffer that was played since the last call (in two pieces when the
  * position wrapped), to refill it, and if the callback returns non-zero that
@@ -18,6 +18,7 @@
 #include "native/types.h"
 #include "musyx_native.h"
 #include "rom_calls.h"
+u32 pp_hwGetPos(s32 index);
 
 void pp_streamHandle(void);
 
@@ -31,7 +32,7 @@ void pp_streamHandle(void)
             /* A stream record gets mode 1 only from the stream allocation of the library, which nothing in the game calls (streamInit
              * is the one writer of the mode and writes 0), so no record has a refill callback: the callback word has no target to call
              * and the refill / flush of the played part is not reached. The play position still follows the voice. */
-            arr_8004FA50[i].position = hwGetPos(i);
+            arr_8004FA50[i].position = pp_hwGetPos(i);
         }
     }
 }

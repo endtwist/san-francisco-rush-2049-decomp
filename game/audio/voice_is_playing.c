@@ -17,6 +17,7 @@
 #include "native/nat.h"
 #include "native/nat_snd.h"
 #include "rom_calls.h"
+s32 pp_voice_is_active(s32 id);
 
 s32 pp_voice_is_playing(s32 h);
 static s32 pp_voice_playing_check(s32 h);
@@ -66,7 +67,7 @@ static s32 pp_voice_playing_check(s32 h)
         else if (node->state_s32 != 2)
             r = 0;
         else
-            r = voice_is_active(node->voice_link);
+            r = pp_voice_is_active(node->voice_link);
     } else {
         r = 0;
     }

@@ -17,6 +17,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+void pp_pak_state_reset(u8 port);
 
 void pp_pak_system_init(s32 mode);
 
@@ -46,7 +47,7 @@ void pp_pak_system_init(s32 mode)
         pak_note_lists[port].tail = NULL;
         pak_note_lists[port].count = 0;
         paks[port].retained_5 = 0;
-        pak_state_reset((u8)port);
+        pp_pak_state_reset((u8)port);
     }
     osCreateThread(0x800349F0u, 2, 0x8008A77Cu, 0, 0x800329F0u, 6);
     osStartThread(0x800349F0u);

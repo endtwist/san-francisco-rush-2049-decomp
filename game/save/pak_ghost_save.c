@@ -30,6 +30,9 @@
 #include "native/nat_str.h"
 #include "native/nat_host.h"
 #include "rom_calls.h"
+u32 pp_heap_block_size(u32 address);
+s32 pp_pak_port_flush(s32 index, s32 mode);
+s32 pp_ghost_slot_bind(PakEntrySlot *h, s32 back, s32 select);
 #undef pak_ghost_save   /* rom_calls.h: the registry call macro of this function */
 
 s32 pak_ghost_save(s32 port, default_car_t *profile, PakEntrySlot *slot, s32 discard);
@@ -99,7 +102,7 @@ s32 pak_ghost_save(s32 port, default_car_t *profile, PakEntrySlot *slot, s32 dis
                             break;
                         }
                     }
-                    if (ghost_slot_bind(nat_map_n64(link), 0, 0) != 0) {
+                    if (pp_ghost_slot_bind(link, 0, 0) != 0) {
                         GhostHeader *older = ghost_of(old);
 
                         ghost_record_insert(nat_map_n64(older), nat_map_n64(older) + 0x58);
@@ -114,7 +117,7 @@ s32 pak_ghost_save(s32 port, default_car_t *profile, PakEntrySlot *slot, s32 dis
     }
     /* the entry the note is made for is the slot's entry in every case */
     entry = entry_of(slot);
-    size = heap_block_size(nat_map_n64(entry->image));
+    size = pp_heap_block_size(nat_map_n64(entry->image));
     ext = ghost->mode != 0 ? nat_map_n64(ghost_note_suffix_mode_set) : nat_map_n64(ghost_note_suffix_mode_clear);
     if (profile == NULL || profile->object == NULL || profile->object->note == NULL || profile->object->note->note == NULL)
         pp_fault("pak_ghost_save: profile without a note", 0);
@@ -143,7 +146,7 @@ s32 pak_ghost_save(s32 port, default_car_t *profile, PakEntrySlot *slot, s32 dis
     entry->image = image;
     pak_note_mark_dirty(opened, nat_map_n64(image->header), (u32)size);
     pak_note_flush_locked(opened, 0);
-    pak_port_flush((u32)port, 1);
+    pp_pak_port_flush((u32)port, 1);
     pak_note_image_free(opened);
     entry->image = NULL;
     entry->samples = NULL;

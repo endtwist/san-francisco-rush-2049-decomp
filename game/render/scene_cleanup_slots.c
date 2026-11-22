@@ -8,15 +8,16 @@
  */
 #include "pp_rt.h"
 #include "rom_calls.h"
+void pp_slot_deactivate(s32 index);
 
 void pp_scene_cleanup_slots(void);
 
 void pp_scene_cleanup_slots(void)
 {
     {
-        slot_deactivate(res_slot_find(54, (s8)-1));
-        slot_deactivate(res_slot_find(58, (s8)-1));
-        slot_deactivate(res_slot_find(59, (s8)-1));
+        pp_slot_deactivate(res_slot_find(54, (s8)-1));
+        pp_slot_deactivate(res_slot_find(58, (s8)-1));
+        pp_slot_deactivate(res_slot_find(59, (s8)-1));
     }
 }
 

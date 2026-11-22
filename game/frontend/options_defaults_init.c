@@ -11,6 +11,8 @@
 #include "native/types.h"
 #include "native/nat_language.h"
 #include "rom_calls.h"
+void pp_snd_cmd_music_fade_post(s32 arg0);
+void pp_snd_master_volume_queue(f32 blend, f32 amount, s32 first, s32 second);
 
 void pp_options_defaults_init(void);
 
@@ -78,9 +80,9 @@ void pp_options_defaults_init(void)
         d[i] = (s8)option_default_get(i);
     }
     options_store(d);
-    snd_master_volume_queue((f32)options.sfx_volume / 1.0e1f, unk_80124308, 0, 1);
-    snd_master_volume_queue((f32)options.music_volume / 1.0e1f, unk_8012430C, 1, 0);
-    snd_cmd_music_fade_post((s32)options.music_mode);
+    pp_snd_master_volume_queue((f32)options.sfx_volume / 1.0e1f, unk_80124308, 0, 1);
+    pp_snd_master_volume_queue((f32)options.music_volume / 1.0e1f, unk_8012430C, 1, 0);
+    pp_snd_cmd_music_fade_post((s32)options.music_mode);
     total_laps = options.track_value;
     unk_80142724 = options.extra_cars;
     unk_80156B88.unk_54 = options.value;

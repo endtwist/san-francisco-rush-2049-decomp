@@ -25,6 +25,7 @@
 #include "native/nat_nb.h"
 #include "audio/nat_frame.h"
 #include "rom_calls.h"
+s32 pp_font_char_width(u16 id);
 
 s32 pp_hud_time_remaining_clock(s32 arg0);
 
@@ -99,8 +100,8 @@ s32 pp_hud_time_remaining_clock(s32 arg0)
     rom_osRecvMesg(lock, 0, 1);
     text_font_set(slot);
     rom_osSendMesg(lock, 0, 0);
-    wd = font_char_width(0x38) + 1;
-    wc = font_char_width(0x3A);
+    wd = pp_font_char_width(0x38) + 1;
+    wc = pp_font_char_width(0x3A);
     wcol = wc + 1;
     x -= (wd * 3 + wc + 1) / 2;
     str = nat_map_n64(NAT_FRAME_SLOT(0xD8, 0xC8));

@@ -3,7 +3,7 @@
  *
  * Picks the pressed and held masks (the attract-mode words in demo states, otherwise the current player's pad), moves the cursor 0x80116D9C up and down over the 14 rows, skipping rows whose
  * enable byte (0x80116D14) is 0, keeps the scroll offset 0x80149DA2 in range, and on left or right changes the row's option: row 0 cycles the language (0x8013FEC8, 0..5) and applies it, the other
- * rows flip a byte of the option table 0x80146108. Then runs the common per-frame calls; on exit it runs options_menu_leave and pause_panel_setup(1).
+ * rows flip a byte of the option table 0x80146108. Then runs the common per-frame calls; on exit it runs options_menu_leave and pp_pause_panel_setup(1).
  *
  * ROM: 0x800DB1E0 (1400 bytes)
  */
@@ -13,6 +13,7 @@
 #include "native/nat.h"
 #include "native/nat_idx.h"
 #include "rom_calls.h"
+void pp_pause_panel_setup(s32 kind);
 
 #define MODE_ATTRACT_MASK 0x7C03FFFEu   /* the game states that run the options menu from the attract demo */
 
@@ -157,14 +158,14 @@ void pp_options_menu_input(void)
         if (gstate & MODE_ATTRACT_MASK) {
             gstate_next = 4;
         } else {
-            pause_panel_setup(1);
+            pp_pause_panel_setup(1);
         }
     } else if (unk_80116DA0 != 0) {
         options_menu_leave();
         if (gstate & MODE_ATTRACT_MASK) {
             gstate_next = 16;
         } else {
-            pause_panel_setup(1);
+            pp_pause_panel_setup(1);
         }
     }
 }

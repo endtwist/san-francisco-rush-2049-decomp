@@ -12,6 +12,7 @@
 #include "native/nat.h"
 #include "native/nat_str.h"
 #include "rom_calls.h"
+void pp_text_draw_wrapped(s16 x, s16 y, s16 width, s16 height, s16 page, s16 skip_lines, u8 *str);
 
 #undef title_text_draw /* rom_calls.h: the registry call macro of this function */
 
@@ -35,12 +36,12 @@ s32 pp_title_text_draw(s32 arg0)
     if (unk_801613E8 == 1) {
         font_lock_set(lock, 13);
         text_color_set(22);
-        text_draw_wrapped(160, 10, 320, 110, -1, 0, nat_map_n64(title_text));
-        text_draw_wrapped(160, 190, 320, 110, -1, 0, nat_map_n64(nat_str_entry(lang_text.strs, 33 * 4)));
+        pp_text_draw_wrapped(160, 10, 320, 110, -1, 0, title_text);
+        pp_text_draw_wrapped(160, 190, 320, 110, -1, 0, nat_str_entry(lang_text.strs, 33 * 4));
     } else {
         font_lock_set(lock, 11);
         text_color_set(22);
-        text_draw_wrapped(160, 185, 320, 110, -1, 0, nat_map_n64(nat_str_entry(lang_text.strs, 32 * 4)));
+        pp_text_draw_wrapped(160, 185, 320, 110, -1, 0, nat_str_entry(lang_text.strs, 32 * 4));
         text_color_set(1);
     }
     justify_v = 3;

@@ -11,6 +11,8 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
+void pp_car_sound_reset(s16 arg0);
+s32 pp_race_prepare_step(s32 arg0, s32 arg1);
 
 void pp_attract_demo_race(s32 start);
 
@@ -30,7 +32,7 @@ void pp_attract_demo_race(s32 start)
                             attract_slots_setup(attract_step);
                         }
                 }
-            if (!unk_80114154 && race_prepare_step((s32)(gstate & 8), 0))
+            if (!unk_80114154 && pp_race_prepare_step((s32)(gstate & 8), 0))
                 {
                     camera_race_setup();
                     rom_race_frame_players();
@@ -47,7 +49,7 @@ void pp_attract_demo_race(s32 start)
             unk_8011415C = 0;
             unk_80114154 = 0;
             for (i = 0; i < num_cars; i++)
-                car_sound_reset(NAT_AT(cars, i).slot_7C6);
+                pp_car_sound_reset(NAT_AT(cars, i).slot_7C6);
             players_frame_update();
             snd_listeners_free();
             race_hud_release();

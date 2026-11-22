@@ -210,7 +210,7 @@ def main():
             summ.append('| %s | %s | %s | %s -> %s | %s | %s |' % (r['name'], r['group'], r['lines'], r['mut0'], r['mut'],
                                                                  r['weak'], why))
     summ += ['', '## For other owners (not changed here)', '',
-             '1. **Stock oracle blind spot** (`game/runtime/oracle.c`, tools/port): only RDRAM is compared, so a',
+             '1. **Stock oracle blind spot** (`game/runtime/test/oracle.c`, tools/port): only RDRAM is compared, so a',
              '   captured call writing through a pointer to its caller\'s stack-local (vectors, matrices; the oracle stack',
              '   lives above 8 MB) is never checked. oracle2 `-K` compares the caller frames above sp+48 (sp+16..47 hold',
              '   stack args the oracle replicates for REF only, after the snapshot). No new FAIL appeared with `-K`;',

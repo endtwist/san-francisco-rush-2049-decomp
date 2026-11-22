@@ -13,6 +13,7 @@
 #include "native/nat.h"
 #include "native/nat_nb.h"
 #include "rom_calls.h"
+f32 pp_atan2f(f32 y, f32 x);
 
 void pp_matrix_heading(const f32 *m, f32 *out);
 
@@ -21,9 +22,9 @@ void pp_matrix_heading(const f32 *m, f32 *out)
 {
     f32 x = m[6];
     if (fabsf(x) < unk_80123F80 && fabsf(m[8]) < unk_80123F80)
-        *out = rom_atan2f(m[2], m[0]);
+        *out = pp_atan2f(m[2], m[0]);
     else
-        *out = rom_atan2f(-x, m[8]);
+        *out = pp_atan2f(-x, m[8]);
 }
 
 PPRet pp_thunk_matrix_heading(const PPArg *a)

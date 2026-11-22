@@ -26,6 +26,7 @@
 #include "native/nat_stage.h"
 #include "car_native.h"
 #include "rom_calls.h"
+s32 pp_visual_show_set(s32 flag, u32 obj);
 
 void pp_car_visuals_update(CarSlot *v, s16 op);
 
@@ -171,7 +172,7 @@ void pp_car_visuals_update(CarSlot *v, s16 op)
     car = &NAT_AT(game_car, slot);
     hulk = (car->flags_E8 & 16) != 0;
     lucent = unk_80140418 != 0 || (car->flags_E8 & 8) != 0;
-    if (visual_show_set(!hulk && !car->hidden, nat_map_n64(v))) {
+    if (pp_visual_show_set(!hulk && !car->hidden, nat_map_n64(v))) {
         visual_part_show_set(nat_map_n64(v), car->render_state >= 2, (s32)car->slot_35C);
         if (lucent)
             NAT_AT(models, v->handle).flags ^= 2147483648u;

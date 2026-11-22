@@ -1,4 +1,4 @@
-/* game/tests/oracle_musyx/rt/oracle_w2.c — COPY (via the wave-2 ui copy) of game/runtime/oracle.c
+/* game/tests/oracle_musyx/rt/oracle_w2.c — COPY (via the wave-2 ui copy) of game/runtime/test/oracle.c
  * (wave 1 owns that file; copied read-only) with one addition for wave 2:
  *   entry NAME DUMP REGS [args=MAP]
  *       DUMP is an 8 MB RDRAM image captured AT THE ENTRY of NAME in a real game

@@ -23,6 +23,7 @@
 #include "native/nat_bounds.h"
 #include "../audio/nat_frame.h"
 #include "rom_calls.h"
+void pp_scene_node_tex_set(s16 node_index, s32 value, s32 word);
 #undef video_options_draw   /* rom_calls.h names the registry call; this file defines the function */
 
 #define PI_F 3.1415927f
@@ -92,8 +93,8 @@ void video_options_draw(void)
         /* BUTTON_SELECT once the button is past half way over, BUTTON before */
         name = MBOX_FindTexture_Err(nat_map_n64(&button_names[HALF_PI_F < row->ang ? 0 : 16]), nat_map_n64(FRAME_SLOT(28)), 0,
                                     (s32)(s8)(lang.unk_0_0 - 1), 1);
-        scene_node_tex_set((s16)row->node, name, -1);
-        scene_node_tex_set((s16)right->node, name, -1);
+        pp_scene_node_tex_set((s16)row->node, name, -1);
+        pp_scene_node_tex_set((s16)right->node, name, -1);
         if (NAT_AT(video_options_slot_active, i).active == 0) {
             scene_node_hide(row->node, 1, ALL_VIEWS);
             scene_node_hide(right->node, 1, ALL_VIEWS);

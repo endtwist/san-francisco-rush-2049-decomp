@@ -8,7 +8,7 @@
  * The source address comes from the table at 0x8011B5BC and, for the DMA, the
  * size from the table at 0x8002E580. The destination is the slot's data word
  * (+12), or the word it points to when the slot's byte +5 is non-zero. Afterwards
- * the slot's byte +0 is set to 1 and res_slot_fixup(slot, 1) parses and
+ * the slot's byte +0 is set to 1 and pp_res_slot_fixup(slot, 1) parses and
  * relocates the loaded data.
  *
  * Native: the slot and the three tables are the model's arrays. The cartridge is not a native object: the data of resource `type` comes from the

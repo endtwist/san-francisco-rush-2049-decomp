@@ -20,6 +20,7 @@
 #include "native/nat.h"
 #include "musyx_native.h"
 #include "rom_calls.h"
+void pp_seq_tempo_track_restart(u32 value);
 
 u8 pp_seq_pattern_list_handle(void);
 
@@ -57,7 +58,7 @@ u8 pp_seq_pattern_list_handle(void)
                 context->list_fraction[i] = 0;
                 if (first_loop) {
                     first_loop = 0;
-                    seq_tempo_track_restart(mxr_be32(sequence + 20));
+                    pp_seq_tempo_track_restart(mxr_be32(sequence + 20));
                     context->loop_count = (u16)(context->loop_count + 1);
                 }
                 break;

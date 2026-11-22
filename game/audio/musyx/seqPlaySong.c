@@ -17,6 +17,7 @@
 #include "musyx_native.h"
 #include "native/nat_seq.h"
 #include "rom_calls.h"
+u32 pp_seqStartPlay(const u8 *bank_a, const u8 *bank_b, const u8 *program, const u8 *data, const SequenceOptions *options);
 
 s32 pp_seqPlaySong(u16 id, u16 program_id, const u8 *stream, const SequenceOptions *options, u8 unlocked);
 
@@ -43,10 +44,10 @@ s32 pp_seqPlaySong(u16 id, u16 program_id, const u8 *stream, const SequenceOptio
                     for (; mxr_be16(program) != 65535; program += 132) {
                         if (mxr_be16(program) == program_id) {
                             if (unlocked) {
-                                result = seqStartPlay(nat_map_n64(bank_a), nat_map_n64(bank_b), nat_map_n64(program), nat_map_n64(stream), nat_map_n64(options));
+                                result = pp_seqStartPlay(bank_a, bank_b, program, stream, options);
                             } else {
                                 hwDisableIrq();
-                                result = seqStartPlay(nat_map_n64(bank_a), nat_map_n64(bank_b), nat_map_n64(program), nat_map_n64(stream), nat_map_n64(options));
+                                result = pp_seqStartPlay(bank_a, bank_b, program, stream, options);
                                 hwEnableIrq();
                             }
                             return result;

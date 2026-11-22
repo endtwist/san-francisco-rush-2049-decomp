@@ -1,7 +1,7 @@
 /*
  * game_late_init — late game initialisation, run by the main thread after the scheduler is up.
  *
- * Sets up the heaps (heap_system_init(50, 10)), saves the options, waits for the boot info word
+ * Sets up the heaps (pp_heap_system_init(50, 10)), saves the options, waits for the boot info word
  * at 0x80000300 and runs viewport_setup with the TV type and the screen size. It allocates the
  * three 140832-byte buffers (one from the bottom of the heap, two from the top) and aligns
  * them to 64 bytes, fills the two task views at 0x80156BE0 (command lists 0x800586D0 and
@@ -23,6 +23,8 @@
 #include "native/nat.h"
 #include "native/nat_bits.h"
 #include "rom_calls.h"
+void pp_viewport_setup(u32 tv, u32 mode, s32 w, s32 h);
+void pp_heap_system_init(u16 count, u16 a);
 
 #define HEAP_COUNT 50
 #define HEAP_ALIGN 10
@@ -60,7 +62,7 @@ void pp_game_late_init(void)
     u32 buffer_b;
     u32 buffer_c;
 
-    heap_system_init(HEAP_COUNT, HEAP_ALIGN);
+    pp_heap_system_init(HEAP_COUNT, HEAP_ALIGN);
     profile_slots_init();
     unk_8015F738 = 0;
     unk_80161380 = 0;
@@ -71,7 +73,7 @@ void pp_game_late_init(void)
     while (!boot_info_word())
         {
         }
-    viewport_setup(boot_info_word(), vi_mode_index(), video.width, video.height);
+    pp_viewport_setup(boot_info_word(), vi_mode_index(), video.width, video.height);
     buffer_a = (u32)heap_alloc(0, FRAME_BUFFER_BYTES);
     gfx.dl_buffer = buffer_a;
     heap_block_use_count_adjust(buffer_a, 0);

@@ -4,7 +4,7 @@
 #
 # tools/port/merge.py compiles such a file INSTEAD of the batch's own port of the
 # same name in the production registry. This script validates it with the shared
-# ROM-vs-C driver (game/runtime/oracle.c, as tools/port/w2_evidence.sh):
+# ROM-vs-C driver (game/runtime/test/oracle.c, as tools/port/w2_evidence.sh):
 #   1. builds the batch's validation objects (make -C gamecore/wave2/<batch> oracle);
 #   2. relinks them with the override object in place of the batch's object
 #      ("ovr") and, for comparison, unchanged ("orig"), each with the shared driver;

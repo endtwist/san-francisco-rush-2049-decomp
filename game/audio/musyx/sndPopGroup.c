@@ -14,6 +14,12 @@
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
 #include "musyx_native.h"
+void pp_snd_group_remove_macros(const u8 *ids);
+void pp_snd_group_remove_curves(const u8 *ids);
+void pp_snd_group_remove_keymaps(const u8 *ids);
+void pp_snd_group_remove_layers(const u8 *ids);
+void pp_snd_group_remove_sdir(const u8 *ids);
+void pp_snd_group_remove_fx(u16 id);
 
 s32 pp_sndPopGroup(void);
 
@@ -28,13 +34,13 @@ s32 pp_sndPopGroup(void)
     const u8 *group;
     if (snd_engine.initialized != 0 && snd_group_stack.count != 0) {
         group = (const u8 *)NAT_AT(snd_group_slots, --snd_group_stack.count).group;
-        snd_group_remove_macros(nat_map_n64(group_part(group, 0)));
-        snd_group_remove_sdir(nat_map_n64(group_part(group, 1)));
-        snd_group_remove_curves(nat_map_n64(group_part(group, 2)));
-        snd_group_remove_keymaps(nat_map_n64(group_part(group, 3)));
-        snd_group_remove_layers(nat_map_n64(group_part(group, 4)));
+        pp_snd_group_remove_macros(group_part(group, 0));
+        pp_snd_group_remove_sdir(group_part(group, 1));
+        pp_snd_group_remove_curves(group_part(group, 2));
+        pp_snd_group_remove_keymaps(group_part(group, 3));
+        pp_snd_group_remove_layers(group_part(group, 4));
         if (mxr_be16(group + 6) == 1) {
-            snd_group_remove_fx(mxr_be16(group + 4));
+            pp_snd_group_remove_fx(mxr_be16(group + 4));
         }
         return 1;
     }

@@ -26,6 +26,7 @@
 #include "native/nat.h"
 #include "native/nat_profile_blk.h"
 #include "rom_calls.h"
+s8 pp_option_default_get(s32 selector);
 #undef pak_block_checksum    /* the native function (game/save/pak_block_checksum.c) is called directly */
 
 u32 pp_pak_block_checksum(const u8 *data, u32 size);
@@ -53,12 +54,12 @@ void pp_profile_init(ProfileRef *h)
         pp_profile_car_parts_default_set(h, i);
     }
     for (i = 0; i < 21; i++) {
-        profile_option_set(handle, (u8)i, (s8)option_default_get(i));
+        profile_option_set(handle, (u8)i, (s8)pp_option_default_get(i));
     }
     saved = track_index;
     for (track_index = 0; track_index < 19; track_index = (s8)(track_index + 1)) {
         for (i = 21; i < 41; i++) {
-            profile_option_set(handle, (u8)i, (s8)option_default_get(i));
+            profile_option_set(handle, (u8)i, (s8)pp_option_default_get(i));
         }
     }
     track_index = saved;

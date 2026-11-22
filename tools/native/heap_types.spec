@@ -3470,8 +3470,8 @@ struct OSSched 644
   audio_pending    0x280 u32
 root sched 0x8002E8E8 OSSched 1
 #   the pending video mode change (vi_mode_tick, boot/boot_sched.c): the swaps left before it takes effect, and the address of the OSViMode record to set (a row of the ROM's mode table)
-global vi_mode_delay 0x8002B010 s16
-global vi_mode_next 0x8002B014 u32
+#   (the pending video mode change is element 3 of gViewportOffsetXExtra: the swaps left are the halfword at its +0, the OSViMode address is unk_4)
+count gViewportOffsetXExtra 8
 
 # ---- rest lane L09: the car-select screen (game/frontend/fe10_carfns1.c) and the cheats screen (game/frontend/fe10_cheats.c)
 
@@ -3917,3 +3917,13 @@ array fmt_stunt_score 0x8012034C u8 4 fixed
 array fmt_stunt_best 0x80120350 u8 4 fixed
 array fmt_time_race 0x8012060C u8 16 fixed
 array fmt_time_best 0x8012061C u8 16 fixed
+
+# ---- integration: the free list of the voice requests starts at its list header (0x80146138: the indirect and doubly-linked bytes, the count, then the head and tail words
+# the voice code reads), so the address of the root is the header the list routines take
+struct VoiceReqFreeList 16
+  indirect 0 u8
+  doubly   1 u8
+  count    4 u32
+  head     8 u32
+  tail     12 u32
+root voice_req_free_list 0x80146138 VoiceReqFreeList 1

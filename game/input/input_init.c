@@ -19,13 +19,15 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+void pp_player_mode_set(s32 player, s32 value);
+void pp_player_state_set(s32 player, s32 value);
 
 #undef input_init   /* rom_calls.h names every ROM function as a call macro; this file defines it */
 
 void pp_controller_poll(void);
 void pp_input_init(void);
 
-/* player_state_set(-1, v) and player_mode_set(-1, v) of the original's private copies: every player's flag */
+/* pp_player_state_set(-1, v) and pp_player_mode_set(-1, v) of the original's private copies: every player's flag */
 static void players_state_set(s32 value)
 {
     s32 i;

@@ -18,6 +18,7 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
+void pp_snd_master_volume_queue(f32 blend, f32 amount, s32 first, s32 second);
 
 void pp_snd_listeners_init(void);
 
@@ -32,7 +33,7 @@ void pp_snd_listeners_init(void)
             else
                 players[i].handle_44 = -1;
         }
-        snd_master_volume_queue((f32)options.sfx_volume / 1.0e1f, unk_801241AC, 0, 1);
+        pp_snd_master_volume_queue((f32)options.sfx_volume / 1.0e1f, unk_801241AC, 0, 1);
     }
 }
 

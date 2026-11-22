@@ -12,6 +12,7 @@
 #include "native/types.h"
 #include "musyx_native.h"
 #include "rom_calls.h"
+void pp_synthSetBpm(u32 value, u8 index);
 
 void pp_seq_tempo_track_handle(void);
 
@@ -23,7 +24,7 @@ void pp_seq_tempo_track_handle(void)
             if (context->highF74 + context->half120 < mxr_be32((const u8 *)context->currentF6C))
                 break;
             context->rate124 = mxr_be32((const u8 *)context->currentF6C + 4);
-            synthSetBpm(context->rate124, (u8)seq.current_index);
+            pp_synthSetBpm(context->rate124, (u8)seq.current_index);
             context->currentF6C = (const u8 *)context->currentF6C + 8;
         }
     }

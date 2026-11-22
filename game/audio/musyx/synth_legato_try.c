@@ -9,15 +9,17 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+u32 pp_synth_legato_retrigger(u8 key, u8 channel, u8 set);
+u8 pp_synth_porta_flag_get(u8 channel, u8 set);
 
 u32 pp_synth_legato_try(u8 key, u8 channel, u8 set);
 
 u32 pp_synth_legato_try(u8 key, u8 channel, u8 set)
 {
     u32 identifier;
-    if (channel != 255 && (u8)synth_porta_flag_get(channel, set) != 0) {
+    if (channel != 255 && (u8)pp_synth_porta_flag_get(channel, set) != 0) {
         key = (u8)(key & 127);
-        identifier = synth_legato_retrigger(key, channel, set);
+        identifier = pp_synth_legato_retrigger(key, channel, set);
         if (identifier != 4294967295u) {
             return identifier;
         }

@@ -1,5 +1,5 @@
 # batch 16 lane A: designed states for the last audio functions. New oracle options used here
-# (game/runtime/oracle.c): ret=REG, logcall=ADDR/N, mmiolog=1, recvpatch=K:..., inject value E, and
+# (game/runtime/test/oracle.c): ret=REG, logcall=ADDR/N, mmiolog=1, recvpatch=K:..., inject value E, and
 # inject= lines whose two sides both return normally (no further receive) are compared like any direct line.
 #
 # ---- inflate_io_wait 0x80004A10 (LZSS input refill): returns the next input buffer in t1 (ret=t1). The PI manager

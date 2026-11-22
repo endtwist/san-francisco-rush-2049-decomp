@@ -41,6 +41,8 @@
 #include "audio/nat_frame.h"
 #include "native/nat_stage.h"
 #include "rom_calls.h"
+s32 pp_pak_port_flush(s32 index, s32 mode);
+void pp_pak_state_reset(u8 port);
 
 extern void pak_error_box(u32 box, s32 mode, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6);   /* frontend/pak_error_box.c: the only target of pak_80144008.error_callback (nat_dispatch.h NAT_PAK_ERROR_TARGETS) */
 
@@ -144,13 +146,13 @@ void pp_pak_poll(s32 unused, s32 quiet)
                 }
                 if (p->files_active == 0 && p->active == 0 && p->busy == 0) {
                     pak_notes_close_all(port);
-                    pak_state_reset((u8)port);
+                    pp_pak_state_reset((u8)port);
                 }
                 p->retained_5 = 0;
                 flags[port] = 1;
             } else if (p->poll_pending != 0 && p->files_active == 0 && p->active == 0 && p->busy == 0) {
                 pak_notes_close_all(port);
-                pak_state_reset((u8)port);
+                pp_pak_state_reset((u8)port);
             }
             continue;
         }
@@ -301,7 +303,7 @@ void pp_pak_poll(s32 unused, s32 quiet)
             }
             /* write back the port's modified notes */
             rom_osSendMesg(PAK_QUEUE, 0, 0);
-            if (pak_port_flush(port, 0) == 0) {
+            if (pp_pak_port_flush(port, 0) == 0) {
                 flags[port] = 0;
                 lock_take(0x80);
                 break;

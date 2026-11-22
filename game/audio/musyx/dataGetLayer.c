@@ -13,6 +13,7 @@
 #include "native/nat_thunk.h"
 #include "musyx_native.h"
 #include "rom_calls.h"
+u32 pp_sndBSearch(u32 key, u32 base, s32 count, s32 size, u32 compare);
 
 u32 pp_dataGetLayer(u16 key, u16 *auxiliary);
 
@@ -22,7 +23,7 @@ u32 pp_dataGetLayer(u16 key, u16 *auxiliary)
     u32 value;
     unk_80042694 = key;
     /* the key record starts 4 bytes before its only member */
-    entry = sndBSearch(MX_ADDR(&unk_80042694) - 4u, MX_ADDR(&arr_8003CE20[0]), data_registry.layer_count, 12, 0x80016F58u);
+    entry = pp_sndBSearch(MX_ADDR(&unk_80042694) - 4u, MX_ADDR(&arr_8003CE20[0]), data_registry.layer_count, 12, 0x80016F58u);
     if (entry != 0) {
         *auxiliary = MX_PTR(arr_8003CE20_t, entry)->parameter;
         value = MX_PTR(arr_8003CE20_t, entry)->payload;

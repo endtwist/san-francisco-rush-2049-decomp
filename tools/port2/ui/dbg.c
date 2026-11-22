@@ -3,7 +3,7 @@
  *   dbg NAME~TAG DUMP PARENTHEX HIT [args=MAP] [-ipa FILE]
  *   dbg NAME~TAG DUMP direct
  *
- * Reproduces one oracle differential (same method as game/runtime/oracle.c:
+ * Reproduces one oracle differential (same method as game/runtime/test/oracle.c:
  * capture the HIT-th real entry of NAME under PARENT in mipsi; REF = ROM code,
  * CAND = the variant's C with every callee as ROM code) and prints
  *   - the top-level call sequence of REF (jal sites inside NAME) and of CAND

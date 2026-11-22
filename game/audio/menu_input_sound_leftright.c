@@ -11,12 +11,13 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);
 
 void pp_menu_input_sound_leftright(s32 arg0);
 
 void pp_menu_input_sound_leftright(s32 arg0)
 {
-    snd_play((arg0 & 4096) ? 41 : 44, 0, 1, 0u);
+    pp_snd_play((arg0 & 4096) ? 41 : 44, 0, 1, 0u);
 }
 
 PPRet pp_thunk_menu_input_sound_leftright(const PPArg *a)

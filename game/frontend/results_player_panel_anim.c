@@ -19,6 +19,7 @@
 #include "native/nat_stage.h"
 #include "render/rdl_text.h"
 #include "rom_calls.h"
+void pp_text_draw_wrapped(s16 x, s16 y, s16 width, s16 height, s16 page, s16 skip_lines, u8 *str);
 
 void pp_text_color_set(s32 mode);
 s32 pp_text_font_set(s32 selection);
@@ -117,8 +118,7 @@ s32 pp_results_player_panel_anim(Blit *blt)
             justify = 1;
             lay = w2_layout(i);
             bw = lay->width;
-            text_draw_wrapped((s32)(s16)lay->x, (s32)(s16)lay->box_y, (s32)(s16)(bw / 2), (s32)(s16)lay->height, -1, 0,
-                              nat_map_n64(nat_str_entry(lang_text.strs, 0x98)));
+            pp_text_draw_wrapped((s32)(s16)lay->x, (s32)(s16)lay->box_y, (s32)(s16)(bw / 2), (s32)(s16)lay->height, -1, 0, nat_str_entry(lang_text.strs, 0x98));
             justify_v = 3;
             justify = 0;
             continue;

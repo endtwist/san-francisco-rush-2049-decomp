@@ -11,6 +11,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+s32 pp_results_menu_row_enabled(s32 row);
 
 void pp_results_menu_input(void);
 
@@ -98,7 +99,7 @@ void pp_results_menu_input(void)
                 if (results_menu.selected < 0) {
                     results_menu.selected = 6;
                 }
-            } while (results_menu_row_enabled(results_menu.selected) == 0);
+            } while (pp_results_menu_row_enabled(results_menu.selected) == 0);
         } else if (buttons & 2048) {
             menu_input_sound_updown(buttons);
             do {
@@ -106,7 +107,7 @@ void pp_results_menu_input(void)
                 if (results_menu.selected >= 7) {
                     results_menu.selected = 0;
                 }
-            } while (results_menu_row_enabled(results_menu.selected) == 0);
+            } while (pp_results_menu_row_enabled(results_menu.selected) == 0);
         }
     }
 }

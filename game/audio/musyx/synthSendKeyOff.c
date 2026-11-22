@@ -13,6 +13,7 @@
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
 #include "musyx_native.h"
+s32 pp_vidGetInternalId(u32 key);
 
 s32 pp_synthSendKeyOff(u32 key);
 
@@ -21,7 +22,7 @@ s32 pp_synthSendKeyOff(u32 key)
     VoiceState *voice;
     s32 result = -1;
     if (snd_engine.initialized) {
-        key = (u32)vidGetInternalId(key);
+        key = (u32)pp_vidGetInternalId(key);
         while (key != 4294967295u) {
             voice = &NAT_AT(synth_voice_table, key & 255);
             if (voice->identifier == key) {

@@ -257,7 +257,7 @@
     "game/race/race_adapters.c",
     "game/race/race.c",
     "game/race/race.h",
-    "game/runtime/pp_fallback_rom.c",
+    "game/runtime/test/pp_fallback_rom.c",
     "game/render/car_visuals_update.c"
    ],
    "unit_files": 6,

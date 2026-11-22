@@ -20,6 +20,7 @@
 #include "native/nat_buf.h"
 #include "render/poly_native.h"
 #include "rom_calls.h"
+void * pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
 
 void pp_race_countdown_numbers_draw(s32 show);
 
@@ -55,7 +56,7 @@ void pp_race_countdown_numbers_draw(s32 show)
                 frame.quad[i][2] += view->pos_24[2];
             }
             if (*poly == 0) {
-                MBOX_FindTexture_Err(nat_map_n64(&unk_80120288.unk_0[0]), nat_map_n64(&unk_80154398), 0, (s32)(s8)(lang.unk_0_0 - 1), 1);
+                pp_MBOX_FindTexture_Err(&unk_80120288.unk_0[0], &unk_80154398, 0, (s32)(s8)(lang.unk_0_0 - 1), 1);
                 *poly = prim_alloc(4, fa, unk_80154398, nat_map_n64(&unk_801140F4), (u16)((1 << player) | 33472), 1);
                 unk_801543A4 = 4;
             } else if (unk_80152032 < unk_801543A4) {

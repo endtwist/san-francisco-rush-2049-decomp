@@ -16,6 +16,8 @@
 #include "native/nat_bounds.h"
 #include "audio/nat_frame.h"
 #include "rom_calls.h"
+u32 pp_bsearch(u32 key, u32 base, u32 n, u32 size, u32 compar);
+s8 pp_res_slot_loaded_get(s32 arg0);
 
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
 
@@ -32,9 +34,9 @@ void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err)
     if (hi < 0 || hi >= lang.unk_0_0)
         hi = (s8)(lang.unk_0_0 - 1);
     for (i = lo; i <= hi; i++) {
-        if (!(s8)res_slot_loaded_get(i))
+        if (!(s8)pp_res_slot_loaded_get(i))
             continue;
-        found = rom_bsearch(key, nat_map_n64(NAT_AT(arr_80151AE8, i).first), (u32)arr_80151AE8[i].count, 36, 0x8009508Cu);
+        found = pp_bsearch(key, nat_map_n64(NAT_AT(arr_80151AE8, i).first), (u32)arr_80151AE8[i].count, 36, 0x8009508Cu);
         if (found != 0)
             break;
     }

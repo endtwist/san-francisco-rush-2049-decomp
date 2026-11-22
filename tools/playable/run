@@ -40,8 +40,8 @@ case " $* " in *" --build-only "*) echo "$BIN"; exit 0;; esac
 case " $* " in *" --discover "*)
   # development-only reach discovery (tools/playable/discover.c): unported calls run as ROM code in mipsi
   BIN="$OUT/run_discover"; DN=0; [ -x "$BIN" ] || DN=1
-  for s in $SRCS $HDRS "$HERE/discover.c" "$GC_RT/mipsi.c" "$GCB/ported/libgamecore_ported.a"; do [ "$s" -nt "$BIN" ] && DN=1; done
-  [ $DN = 1 ] && cc $CF -o "$BIN" $SRCS "$HERE/discover.c" "$GC_RT/mipsi.c" "$GCB/ported/libgamecore_ported.a" "$GC/core/core.c" "$GC/core/os_shim.c" \
+  for s in $SRCS $HDRS "$HERE/discover.c" "$GC_RT/test/mipsi.c" "$GCB/ported/libgamecore_ported.a"; do [ "$s" -nt "$BIN" ] && DN=1; done
+  [ $DN = 1 ] && cc $CF -o "$BIN" $SRCS "$HERE/discover.c" "$GC_RT/test/mipsi.c" "$GCB/ported/libgamecore_ported.a" "$GC/core/core.c" "$GC/core/os_shim.c" \
      "$GC/physics/helpers.c" "$GC/physics/pa_flag_reset.c" "$GC/physics/pa_input_smooth.c" "$GC/physics/pa_pre_sub.c" \
      "$GC/physics/physics_host.c" $NATIVE_SRCS -lz -lm -lpthread;;
 esac

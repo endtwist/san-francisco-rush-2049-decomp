@@ -2,7 +2,7 @@
  * car_models_quads_create — creates the per-car overlay primitives for the six car slots.
  *
  * For every active car (+1992 of the 2056-byte records at 0x8014A250) it calls
- * car_model_build(i, 15, 1) and car_scene_slots_init(i). Then, for each active
+ * pp_car_model_build(i, 15, 1) and pp_car_scene_slots_init(i). Then, for each active
  * car, it fills the car's main 24-byte record (callback 0x8008D120, owner i,
  * scale from 0x801543CC) and allocates a primitive for it with prim_alloc
  * (alpha 192, group flags 1 or 15 depending on bit 256 of 0x801174B4), storing

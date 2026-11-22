@@ -1,7 +1,7 @@
 /*
  * results_screen_step — per-frame step of the post-race screens.
  *
- * On the first frame (0x801148A4 == 0) it runs results_flow_update, pak_note_scan(1, 0) and visual_objects_update. With the abort flag (0x80157244) set it goes to mode 0. Otherwise it switches on the screen state
+ * On the first frame (0x801148A4 == 0) it runs results_flow_update, pp_pak_note_scan(1, 0) and visual_objects_update. With the abort flag (0x80157244) set it goes to mode 0. Otherwise it switches on the screen state
  * (0x80140B20): it calls results_standings_text, unlocks_msg_update and GetHighScoreName, and changes mode with results_screen_mode_set; it also uses deadlines (viDeadlinePassed) and button presses.
  *
  * ROM: 0x800F64D4 (976 bytes)
@@ -12,6 +12,8 @@
 #include "native/nat_idx.h"
 #include "native/nat_stage.h"
 #include "rom_calls.h"
+void pp_menu_input_sound_play(s32 arg0);
+void pp_pak_note_scan(u32 a0, u32 a1);
 
 void pp_results_screen_step(void);
 s32 (pak_ghost_save)(s32 port, default_car_t *profile, PakEntrySlot *slot, s32 discard);   /* the native function; the name in parentheses bypasses the registry macro of rom_calls.h */
@@ -23,7 +25,7 @@ void pp_results_screen_step(void)
 
     if (results.started == 0) {
         results_flow_update();
-        pak_note_scan(1, 0);
+        pp_pak_note_scan(1, 0);
         visual_objects_update(0);
     }
     if (abort_flag != 0) {
@@ -37,7 +39,7 @@ void pp_results_screen_step(void)
     case 2:
         for (i = 0; i < num_humans; i++) {
             if ((players[nat_idx(i, 4)].edge & 3) != 0 || viDeadlinePassed() != 0) {
-                menu_input_sound_play(players[nat_idx(i, 4)].edge);
+                pp_menu_input_sound_play(players[nat_idx(i, 4)].edge);
                 results_screen_mode_set(3);
             }
         }
@@ -72,7 +74,7 @@ void pp_results_screen_step(void)
         }
         break;
     case 4:
-        pak_note_scan(0, 0);
+        pp_pak_note_scan(0, 0);
         ghost_save_update();
         break;
     case 5:
@@ -91,7 +93,7 @@ void pp_results_screen_step(void)
                 results_standings_text();
                 viScheduleTick(15.0f);
             } else {
-                menu_input_sound_play(any_edge);
+                pp_menu_input_sound_play(any_edge);
                 results_screen_mode_set(0);
             }
         }

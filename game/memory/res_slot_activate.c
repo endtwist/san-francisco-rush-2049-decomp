@@ -1,7 +1,7 @@
 /*
  * res_slot_activate — marks a resource slot active.
  *
- * Calls res_debug_hook, then heap_block_use_count_adjust(data, 0) on the slot's data word
+ * Calls res_debug_hook, then pp_heap_block_use_count_adjust(data, 0) on the slot's data word
  * (+12), which for a block with no owner slot bumps the lock count so
  * heap_compact leaves the block alone, and sets the slot's active byte (+2).
  * The file includes a private copy of res_debug_hook.
@@ -14,6 +14,7 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
+void pp_heap_block_use_count_adjust(u32 address, s32 decrement);
 
 void pp_res_slot_activate(s32 index);
 
@@ -21,7 +22,7 @@ void pp_res_slot_activate(s32 index);
 void pp_res_slot_activate(s32 index)
 {
     ResSlot *slot = &NAT_AT(arr_80156D38, index);
-    heap_block_use_count_adjust(slot->p0C, 0);
+    pp_heap_block_use_count_adjust(slot->p0C, 0);
     slot->active = 1;
 }
 

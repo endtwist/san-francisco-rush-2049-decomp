@@ -13,6 +13,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+s32 pp_car_sfx_play_at(s32 sound, s32 slot, const f32 *position, u8 mode);
 
 void pp_target_hit_stationary_start(Target *t);
 
@@ -31,7 +32,7 @@ void pp_target_hit_stationary_start(Target *t)
         t->flags = (u8)(t->flags & 0xF9);
         node->next = freelist;
         freelist = node;
-        car_sfx_play_at((u32)info->trackA, (s32)t->slot, nat_map_n64(t->soundPos), 2);
+        pp_car_sfx_play_at((u32)info->trackA, (s32)t->slot, t->soundPos, 2);
     }
 }
 

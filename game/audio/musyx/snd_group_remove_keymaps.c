@@ -1,6 +1,6 @@
 /*
  * snd_group_remove_keymaps — MusyX: drops a reference on each keymap id in
- * the 0xFFFF-terminated list `ids` with dataRemoveKeymap().
+ * the 0xFFFF-terminated list `ids` with pp_dataRemoveKeymap().
  *
  * ROM: 0x80015178 (88 bytes)
  */
@@ -9,6 +9,7 @@
 #include "native/nat.h"
 #include "rom_calls.h"
 #include "musyx_native.h"
+s32 pp_dataRemoveKeymap(u16 id);
 
 void pp_snd_group_remove_keymaps(const u8 *ids);
 
@@ -17,7 +18,7 @@ void pp_snd_group_remove_keymaps(const u8 *ids)
     u16 id;
     id = mxr_be16(ids);
     while (id != 65535) {
-        dataRemoveKeymap(id);
+        pp_dataRemoveKeymap(id);
         ids += 2;
         id = mxr_be16(ids);
     }

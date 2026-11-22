@@ -63,7 +63,7 @@ awk -F'\t' -v nreg="$NREG" 'NR > 1 { v[$4]++; dp += $5; dt += $6; inv += $12 }
         printf "differentials: %d pass, %d fail, %d invalid (REF faulted)\n", dp, dt - dp, inv }' "$B/report.tsv"
 grep -h 'case lines skipped' "$B"/shard*.log | awk '{s += $(NF-5)} END {if (s) print s " case lines skipped (dump missing)"}'
 #  evidence gate: the same ports + cases through the shared driver
-# game/runtime/oracle.c (caller frame from the ROM disassembly, caller
+# game/runtime/test/oracle.c (caller frame from the ROM disassembly, caller
 # stack compared, VACUOUS = all-pass but the ROM wrote 0 compared bytes: not a pass)
 echo "== evidence (shared oracle, ; VACUOUS is not counted as validated) =="
 # + cases_designed.txt (tools/port2/musyx/designed.py): patch= perturbations of real dumps for

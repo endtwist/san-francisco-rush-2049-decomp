@@ -424,17 +424,18 @@ void bs_main(OSSched *sc)
  * (the field counter, the new OSViMode record, the old one named by gViewportStruct) */
 void bs_vi_mode_tick(void)
 {
+    gViewportOffsetXExtra_t *pending = &gViewportOffsetXExtra[3];     /* the halfword at +0 counts the swaps left */
     s16 counter;
 
-    if (vi_mode_delay == 0)
+    if ((s16)(pending->unk_0 >> 16) == 0)
         return;
-    counter = (s16)(vi_mode_delay - 1);
-    vi_mode_delay = counter;
+    counter = (s16)((s16)(pending->unk_0 >> 16) - 1);
+    pending->unk_0 = (pending->unk_0 & 0xFFFFu) | ((u32)(u16)counter << 16);
     if (counter != 0)
         return;
-    if ((nat_ld_u32(gViewportStruct.unk_0 + 0x2C) & 0xFFFF) == (nat_ld_u32(vi_mode_next + 0x2C) & 0xFFFF))
+    if ((nat_ld_u32(gViewportStruct.unk_0 + 0x2C) & 0xFFFF) == (nat_ld_u32(gViewportOffsetXExtra[3].unk_4 + 0x2C) & 0xFFFF))
         osViBlack(0);
-    osViSetMode(vi_mode_next);
+    osViSetMode(gViewportOffsetXExtra[3].unk_4);
     osViSetSpecialFeatures(0xAA);
 }
 

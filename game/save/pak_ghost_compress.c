@@ -31,6 +31,8 @@
 #include "native/nat_thunk.h"
 #include "native/nat_stage.h"
 #include "rom_calls.h"
+u32 pp_heap_block_size(u32 address);
+u32 pp_heap_handle_alloc(Heap *heap, u32 size);
 
 PakEntrySlot *pp_pak_ghost_compress(GhostHeader *arg0, s8 *arg1);
 
@@ -61,7 +63,7 @@ PakEntrySlot *pp_pak_ghost_compress(GhostHeader *arg0, s8 *arg1)
     slot = (PakEntrySlot *)nat_map_host((u32)pak_entry_alloc());
     entry = ghost_entry(slot);
     rom_memset(nat_map_n64(entry), 0, 44);
-    entry->image = (GhostHandle *)nat_obj_at(NAT_SID_GhostHandle, (u32)heap_handle_alloc(0, packed_len + 88));
+    entry->image = (GhostHandle *)nat_obj_at(NAT_SID_GhostHandle, (u32)pp_heap_handle_alloc(NULL, packed_len + 88));
     block = ghost_header(entry);
     rom_memcpy(nat_map_n64(block), nat_map_n64(arg0), 88);
     block->format = 17;
@@ -85,7 +87,7 @@ PakEntrySlot *pp_pak_ghost_compress(GhostHeader *arg0, s8 *arg1)
     entry->ident_a = block->ident_a;
     entry->ident_b = block->ident_b;
     entry->score = block->score;
-    *arg1 = (s8)((heap_block_size(nat_map_n64(entry->image)) + 255) >> 8);
+    *arg1 = (s8)((pp_heap_block_size(nat_map_n64(entry->image)) + 255) >> 8);
     return slot;
 }
 

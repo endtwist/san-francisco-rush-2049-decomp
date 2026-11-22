@@ -1,4 +1,4 @@
-/* game/tests/oracle_loop/rt/w2_oracle.c — COPY of game/runtime/oracle.c
+/* game/tests/oracle_loop/rt/w2_oracle.c — COPY of game/runtime/test/oracle.c
  * (wave 1, read-only) with one wave-2 extension, to be upstreamed:
  *   direct cases honour args=MAP: each explicit argument is placed in the
  *   register (or sp+N slot) the map names instead of the o32 slot, so a
@@ -8,7 +8,7 @@
  *   differentials of the function; 0 = the PASS is vacuous: the ROM wrote nothing).
  *   W2_DIFFDUMP=N prints the first N differing bytes (addr, before, REF, CAND).
  * Everything else is byte-identical to the wave-1 driver. */
-/* game/runtime/oracle.c — ROM-vs-port differential oracle for every
+/* game/runtime/test/oracle.c — ROM-vs-port differential oracle for every
  * function in the ported registry. Validation build only.
  *
  * Case file lines (game/tests/oracle/test/cases.txt, written by

@@ -17,8 +17,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "pak.h"
+s32 pp_pak_err_map(s32 error);
 
-s32 pak_err_map(s32 e)
+s32 pp_pak_err_map(s32 e)
 {
     /* jump table 0x80123B68; PFS_ERR_* numbering from libultra os_pfs.h */
     static const s32 map[12] = { 0, 2, 3, 4, 5, 7, 9, 6, 6, 8, 10, 10 };

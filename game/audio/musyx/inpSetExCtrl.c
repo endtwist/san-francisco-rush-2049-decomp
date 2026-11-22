@@ -12,19 +12,21 @@
 #include "native/types.h"
 #include "musyx_native.h"
 #include "rom_calls.h"
+void pp_inpSetMidiCtrl14(u8 controller, u8 channel, u8 set, u16 value);
+u8 pp_inpTranslateExCtrl(u8 controller);
 
 void pp_inpSetExCtrl(const VoiceState *voice, u8 controller, s16 value);
 
 void pp_inpSetExCtrl(const VoiceState *voice, u8 controller, s16 value)
 {
     value = (s16)(value < 0 ? 0 : (value > 16383 ? 16383 : (s32)value));
-    switch ((s32)(u8)inpTranslateExCtrl(controller)) {
+    switch ((s32)(u8)pp_inpTranslateExCtrl(controller)) {
     case 160:
     case 161:
         break;
     default:
         if (voice->channel != 255) {
-            inpSetMidiCtrl14(controller, voice->channel, voice->set, (u16)value);
+            pp_inpSetMidiCtrl14(controller, voice->channel, voice->set, (u16)value);
         }
         break;
     }

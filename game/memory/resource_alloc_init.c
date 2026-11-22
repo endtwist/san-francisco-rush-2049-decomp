@@ -2,7 +2,7 @@
  * resource_alloc_init — allocates a locked block from the default heap.
  *
  * Calls heap_alloc on the default heap (heap 0) for arg0 bytes, then locks the
- * block with heap_block_use_count_adjust(block, 0), and returns the payload address.
+ * block with pp_heap_block_use_count_adjust(block, 0), and returns the payload address.
  * The second argument is ignored.
  *
  * ROM: 0x8010FC80 (64 bytes)
@@ -12,6 +12,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+void pp_heap_block_use_count_adjust(u32 address, s32 decrement);
 
 u32 pp_resource_alloc_init(s32 size, s32 unused);
 
@@ -22,7 +23,7 @@ u32 pp_resource_alloc_init(s32 size, s32 unused)
 
     (void)unused;
     payload = heap_alloc(0, size);
-    heap_block_use_count_adjust(payload, 0);
+    pp_heap_block_use_count_adjust(payload, 0);
     return payload;
 }
 

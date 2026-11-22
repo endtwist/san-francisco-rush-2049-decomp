@@ -39,6 +39,7 @@
 #include "rom_calls.h"
 #include "ai/ai.h"
 #include "ai/ai_route.h"
+f32 pp_atan2f(f32 y, f32 x);
 
 #undef ai_drive
 #undef text_draw
@@ -221,7 +222,7 @@ void ai_drive(Car *car)
     /* steering */
     slot = car->slot_7C6;
     target[0] = target[0] * (car->dt_634_ * unk_80124470);
-    ang = rom_atan2f(nav->unk_330, target[0]);
+    ang = pp_atan2f(nav->unk_330, target[0]);
     if (ang < 0.0f) {
         cl = 0.0f;
     } else {

@@ -78,7 +78,7 @@ def oc(br):
     return s
 
 
-MAX_IGNORE = 64     # game/runtime/oracle.c ORACLE_MAX_IGN (the oracle exits on more)
+MAX_IGNORE = 64     # game/runtime/test/oracle.c ORACLE_MAX_IGN (the oracle exits on more)
 
 
 def ignore_ranges(pokes):

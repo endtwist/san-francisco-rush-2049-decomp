@@ -19,7 +19,7 @@ overrides/<name>.c    host-C hand fixes (replace gen/<name>.c in the build and t
                       C in tools/port2/vehicle/hand/ and go through the same transform
 test/cases_designed.txt  hand-designed lines (shared-driver evidence step of test.sh)
 mutation.json         executed-line mutation results (copy of the build-dir file, status.py)
-rt/w2_oracle.c        oracle: copy of game/runtime/oracle.c + OS-stub case
+rt/w2_oracle.c        oracle: copy of game/runtime/test/oracle.c + OS-stub case
                       modes (capos/diros), VACUOUS verdict, W2_DIFF/W2_TRACE/W2_PEEK
                       debug output, stack slots 0..3 replicated for IPA stack params,
                       `entry`/`entryos` case modes (emulator entry captures)

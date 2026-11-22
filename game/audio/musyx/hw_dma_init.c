@@ -18,6 +18,8 @@
 #include "native/nat.h"
 #include "musyx_native.h"
 #include "rom_calls.h"
+void pp_hw_codebook_cache_init(s32 count);
+void pp_hw_sample_cache_init(u16 count);
 
 void pp_hw_dma_init(u16 count, u32 frequency, u8 mode);
 
@@ -36,9 +38,9 @@ void pp_hw_dma_init(u16 count, u32 frequency, u8 mode)
     recs = nat_map_host(mx_alloc((u32)(hw.dma_slot_count * 2) * 12u, 0));
     rom_osCreateMesgQueue(0x800382B0u, 0x800382C8u, 1);
     hw.dma_busy = 0;
-    hw_codebook_cache_init((s32)hw.dma_slot_count);
+    pp_hw_codebook_cache_init((s32)hw.dma_slot_count);
     MX_CHECK(mode, arr_8002C5D0);
-    hw_sample_cache_init((u16)(arr_8002C5D0[mode] * count));
+    pp_hw_sample_cache_init((u16)(arr_8002C5D0[mode] * count));
 }
 
 PPRet pp_thunk_hw_dma_init(const PPArg *a)

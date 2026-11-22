@@ -11,6 +11,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+void pp_hw_init_common(const u32 *frequency, u16 count, u16 size, u8 mode);
 
 s32 pp_hw_reinit(u32 *frequency, u16 count, u16 size, u32 flags);
 
@@ -20,7 +21,7 @@ s32 pp_hw_reinit(u32 *frequency, u16 count, u16 size, u32 flags)
 {
     hw_lock_init();
     hw_ai_set_frequency(nat_map_n64(frequency));
-    hw_init_common(nat_map_n64(frequency), count, size, (u8)hw_flags_to_mode(flags));
+    pp_hw_init_common(frequency, count, size, (u8)hw_flags_to_mode(flags));
     return 0;
 }
 

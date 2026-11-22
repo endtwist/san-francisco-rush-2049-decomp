@@ -12,6 +12,8 @@
 #include "rom_calls.h"
 #include "native/types.h"
 #include "native/nat.h"
+u32 pp_dataGetMacro(u16 key);
+u8 pp_synth_mcmd_end(VoiceState *state, cmd_t *command);
 
 u8 pp_synth_mcmd_goto(VoiceState *state, MacroCommand *command);
 
@@ -19,7 +21,7 @@ u8 pp_synth_mcmd_goto(VoiceState *state, MacroCommand *command)
 {
     {
         u32 address;
-        if ((address = dataGetMacro((u16)(command->word0 >> 16))) != 0)
+        if ((address = pp_dataGetMacro((u16)(command->word0 >> 16))) != 0)
             {
                 (state->saved08 = state->command00);
                 (state->saved0C = state->current04);
@@ -27,7 +29,7 @@ u8 pp_synth_mcmd_goto(VoiceState *state, MacroCommand *command)
                 (state->current04 = address + (command->word1 & 65535) * 8u);
                 return 0;
             }
-        return (u8)synth_mcmd_end(nat_map_n64(state), nat_map_n64(command));
+        return (u8)pp_synth_mcmd_end(state, command);
     }
 }
 

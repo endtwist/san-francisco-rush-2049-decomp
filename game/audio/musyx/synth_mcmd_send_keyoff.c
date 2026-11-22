@@ -4,7 +4,7 @@
  *
  * For every voice whose identifier equals the command's macro id combined
  * with the key (the command's offset plus this voice's base key), calls
- * macSetExternalKeyoff().
+ * pp_macSetExternalKeyoff().
  *
  * ROM: 0x80022324 (172 bytes)
  */
@@ -13,6 +13,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_idx.h"
+s32 pp_macSetExternalKeyoff(u32 id);
 
 u8 pp_synth_mcmd_send_keyoff(VoiceState *voice, MacroCommand *command);
 
@@ -24,7 +25,7 @@ u8 pp_synth_mcmd_send_keyoff(VoiceState *voice, MacroCommand *command)
     id = id | ((command->word0 >> 16) << 16);
     for (i = 0; i < snd_engine_8004FA18.voice_count; ++i) {
         if ((id | i) == synth_voice_table[NAT_IDX(i, 32)].identifier)
-            macSetExternalKeyoff(id | i);
+            pp_macSetExternalKeyoff(id | i);
     }
     return 0;
 }

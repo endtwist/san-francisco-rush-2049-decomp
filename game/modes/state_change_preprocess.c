@@ -13,6 +13,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+void pp_res_slot_activate(s32 index);
 
 static s32 pp_res_slot_find(s32 arg0, s8 arg1);
 static void pp_res_ensure_active(s32 id);
@@ -40,7 +41,7 @@ void pp_res_ensure_active(s32 id)
     {
         if (pp_res_slot_find(id, -1) < 0)
             {
-                res_slot_activate(res_request(id, 0, 0, 0, 0));
+                pp_res_slot_activate(res_request(id, 0, 0, 0, 0));
             }
     }
 }

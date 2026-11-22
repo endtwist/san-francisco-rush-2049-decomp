@@ -12,7 +12,7 @@
  *      dumps/fA/caps; optional): C vs ROM, all 8 MB.
  * usage: inflate_check ROM.z64 RESOURCES_DIR DUMP [CAPTURE.bin(.gz)] */
 #include "runtime/pp_rt.h"
-#include "runtime/mipsi.h"
+#include "runtime/test/mipsi.h"
 #include "boot.h"
 #include <zlib.h>
 #include <stdio.h>

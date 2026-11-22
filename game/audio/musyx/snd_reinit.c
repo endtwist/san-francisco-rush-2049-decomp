@@ -2,7 +2,7 @@
  * snd_reinit — MusyX: restarts the engine at a new rate.
  *
  * Like sndInit(), but uses hw_reinit() (no new AI thread) for the hardware
- * side before snd_init_engine().
+ * side before pp_snd_init_engine().
  *
  * ROM: 0x800108E0 (160 bytes)
  */
@@ -11,6 +11,8 @@
 #include "native/nat.h"
 #include "../nat_frame.h"
 #include "rom_calls.h"
+s32 pp_snd_init_engine(u32 frequency);
+s32 pp_hw_reinit(u32 *frequency, u16 count, u16 size, u32 flags);
 
 s32 pp_snd_reinit(u32 frequency, u8 voices, u8 setting1, u8 setting2, u16 count, u32 flags);
 
@@ -28,9 +30,9 @@ s32 pp_snd_reinit(u32 frequency, u8 voices, u8 setting1, u8 setting2, u16 count,
         snd_engine_8004FA18.voice_count = 32;
     voice_pool.sequenced_limit = setting1;
     voice_pool.external_limit = setting2;
-    result = hw_reinit(nat_map_n64(slot), snd_engine_8004FA18.voice_count, count, flags);
+    result = pp_hw_reinit(slot, snd_engine_8004FA18.voice_count, count, flags);
     if (result == 0)
-        result = snd_init_engine(*slot);
+        result = pp_snd_init_engine(*slot);
     return result;
 }
 

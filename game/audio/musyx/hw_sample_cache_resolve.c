@@ -10,7 +10,7 @@
  * this sample that overlap the range are topped up (to 0x600, or to the end
  * of the request rounded up to 0x100), moved to the front, and the part they
  * cover is cut off the request. What is left is loaded into lines taken with
- * hw_sample_cache_take_line(). Every load appends a 12-byte {length, ROM
+ * pp_hw_sample_cache_take_line(). Every load appends a 12-byte {length, ROM
  * source, RAM destination} request to the PI request list. One piece gives
  * {ram1, len1, 0}; two pieces are ordered by ROM address. A request is
  * assumed to need at most two pieces.

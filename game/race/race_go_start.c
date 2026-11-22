@@ -11,6 +11,7 @@
 #include "native/nat.h"
 #include "rom_calls.h"
 #include "race/native_bound.h"
+void pp_car_sounds_start(Car *vehicle);
 
 void pp_race_go_start(void);
 
@@ -19,7 +20,7 @@ void pp_race_go_start(void)
     s32 i;
     if ((gstate & 8) || (gstate & 8126464)) {
         for (i = 0; i < num_cars; i++)
-            car_sounds_start(nat_map_n64(&cars[nb_idx(i, 6)]));
+            pp_car_sounds_start(&cars[nb_idx(i, 6)]);
     }
     if (!(gstate & 8))
         rumble.enabled = 1;

@@ -9,6 +9,9 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+void pp_inpSetMidiLastNote(u8 channel, u8 set, u8 value);
+s32 pp_voiceIsLastStarted(VoiceState *voice);
+u8 pp_synth_mcmd_wait(VoiceState *state, cmd_t *command);
 
 u8 pp_synth_mcmd_set_note(VoiceState *state, cmd_t *command);
 
@@ -16,10 +19,10 @@ u8 pp_synth_mcmd_set_note(VoiceState *state, cmd_t *command)
 {
     state->key = (u16)((u8)(command->unk_0 >> 8) & 127);
     state->cents = (s8)(command->unk_0 >> 16);
-    if (voiceIsLastStarted(nat_map_n64(state)))
-        inpSetMidiLastNote(state->channel, state->set, (u8)state->key);
+    if (pp_voiceIsLastStarted(state))
+        pp_inpSetMidiLastNote(state->channel, state->set, (u8)state->key);
     command->unk_0 = 4;
-    return (u8)synth_mcmd_wait(nat_map_n64(state), nat_map_n64(command));
+    return (u8)pp_synth_mcmd_wait(state, command);
 }
 
 PPRet pp_thunk_synth_mcmd_set_note(const PPArg *a)

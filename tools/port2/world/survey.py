@@ -2,7 +2,7 @@
 """survey.py — real call contexts for the wave-2 `world` batch.
 
 Same method as tools/port/discover.py (read-only reuse of
-game/runtime/survey.c + mipsi.c, built into our own build dir): every
+game/runtime/test/survey.c + mipsi.c, built into our own build dir): every
 game function (tools/port/data/functable.json) is run with zero args in mipsi
 on every distinct full 8 MB dump (repo fixtures + /tmp/m64ctl + $PP_EXTRA_DUMPS
 + /tmp/m64-w2-world/*.bin); a parent that reaches a batch target is a capture

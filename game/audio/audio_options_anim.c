@@ -24,6 +24,7 @@
 #include "native/nat.h"
 #include "rom_calls.h"
 #include "nat_frame.h"
+void pp_scene_node_tex_set(s16 node_index, s32 value, s32 word);
 
 void pp_audio_options_anim(void);
 
@@ -83,8 +84,8 @@ void pp_audio_options_anim(void)
             name = MBOX_FindTexture_Err(nat_map_n64(unk_8011F6E4.unk_28), nat_map_n64(NAT_FRAME_SLOT(64, 60)), 0, (s32)(s8)(lang.unk_0_0 - 1), 1);
         else
             name = MBOX_FindTexture_Err(nat_map_n64(unk_8011F6E4.unk_38), nat_map_n64(NAT_FRAME_SLOT(64, 60)), 0, (s32)(s8)(lang.unk_0_0 - 1), 1);
-        scene_node_tex_set((s16)arr_801102B4[i].handle, name, -1);
-        scene_node_tex_set((s16)arr_801102B4[i + 4].handle, name, -1);
+        pp_scene_node_tex_set((s16)arr_801102B4[i].handle, name, -1);
+        pp_scene_node_tex_set((s16)arr_801102B4[i + 4].handle, name, -1);
         scene_node_show(arr_801102B4[i].handle, 0, 15);
         scene_node_show(arr_801102B4[i + 4].handle, 0, 15);
         y = y - 4.0e1f;

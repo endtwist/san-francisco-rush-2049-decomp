@@ -15,6 +15,7 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
+void pp_ui_prim_depth_set(u16 depth);
 #undef screen_dim_curve_set   /* rom_calls.h names the registry call; this file defines the function */
 
 void screen_dim_curve_set(f32 value);
@@ -40,7 +41,7 @@ void screen_dim_curve_set(f32 value)
     unk_80114744.unk_0 = value;
     if (value > 0.0f) {
         text.flags |= 16;
-        ui_prim_depth_set(pp_f2i_u16(value));
+        pp_ui_prim_depth_set(pp_f2i_u16(value));
     } else {
         text.flags &= ~16u;
     }

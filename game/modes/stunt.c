@@ -23,6 +23,8 @@
  * ROM: 0x800C220C (524 bytes)  stunt_detect_endo
  */
 #include "stunt.h"
+void pp_stunt_detect_wheelie(s32 idx);
+void pp_stunt_detect_endo(s32 idx);
 
 s32 g_stunt_stale_points = 0;
 
@@ -146,7 +148,7 @@ static void stunt_timed_awards(s32 player, s32 type, u32 t_start, u32 t_end)
     } while (0.0f < t);
 }
 
-void stunt_detect_wheelie(s32 player)
+void pp_stunt_detect_wheelie(s32 player)
 {
     const u32 d = STUNT_DET_BASE + (u32)player * STUNT_DET_STRIDE;
     const u32 car = STUNT_CAR_BASE + (u32)player * STUNT_CAR_STRIDE;
@@ -170,7 +172,7 @@ void stunt_detect_wheelie(s32 player)
     gc_wf32(d + 0x50, -1.0f);
 }
 
-void stunt_detect_endo(s32 player)
+void pp_stunt_detect_endo(s32 player)
 {
     const u32 d = STUNT_DET_BASE + (u32)player * STUNT_DET_STRIDE;
     const u32 car = STUNT_CAR_BASE + (u32)player * STUNT_CAR_STRIDE;

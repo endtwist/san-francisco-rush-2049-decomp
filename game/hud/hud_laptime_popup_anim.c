@@ -15,6 +15,8 @@
 #include "native/nat_bounds.h"
 #include "native/nat_buf.h"
 #include "rom_calls.h"
+s32 pp_font_char_width(u16 id);
+void pp_text_depth_set(f32 value);
 
 s32 pp_hud_laptime_popup_anim(Blit *blit);
 
@@ -39,15 +41,15 @@ s32 pp_hud_laptime_popup_anim(Blit *blit)
     if ((gstate & 8) || clock_on == 0) {
         return 1;
     }
-    text_depth_set((f32)0);
+    pp_text_depth_set((f32)0);
     justify_v = 3;
     justify = 1;
     rom_osRecvMesg(0x801461D0u, 0, 1);
     text_font_set(nplayers == 1 ? 1 : 2);
     rom_osSendMesg(0x801461D0u, 0, 0);
-    width1 = (u8)font_char_width(56) + 1;
+    width1 = (u8)pp_font_char_width(56) + 1;
     old_spacing = (s8)text_spacing_set(0);
-    width2 = (u8)font_char_width(58) + 1;
+    width2 = (u8)pp_font_char_width(58) + 1;
     text_spacing_set(old_spacing);
     glyph_addr = nat_local_addr(glyph, sizeof glyph);
     for (i = 0; i < nplayers; i++) {
@@ -100,7 +102,7 @@ s32 pp_hud_laptime_popup_anim(Blit *blit)
     nat_local_release(glyph);
     justify_v = 3;
     justify = 0;
-    text_depth_set(-1.0f);
+    pp_text_depth_set(-1.0f);
     return 1;
 }
 

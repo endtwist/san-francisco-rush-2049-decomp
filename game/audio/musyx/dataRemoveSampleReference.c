@@ -4,7 +4,7 @@
  * Looks for `id` in every registered sample directory and decrements its
  * reference count; at 0 it calls hwRemoveSample() with the sample's
  * descriptor and offset. If no sample in that directory is referenced any
- * more, the directory itself is removed with dataRemoveSDir(). Returns 1 if
+ * more, the directory itself is removed with pp_dataRemoveSDir(). Returns 1 if
  * the id was found, 0 otherwise.
  *
  * ROM: 0x800163A8 (296 bytes)
@@ -13,6 +13,7 @@
 #include "native/types.h"
 #include "musyx_native.h"
 #include "rom_calls.h"
+s32 pp_dataRemoveSDir(u32 records);
 
 s32 pp_dataRemoveSampleReference(u16 id);
 
@@ -40,7 +41,7 @@ s32 pp_dataRemoveSampleReference(u16 id)
         }
         if (found) {
             if (!used) {
-                dataRemoveSDir(arr_800385A8[i].records);
+                pp_dataRemoveSDir(arr_800385A8[i].records);
             }
             return 1;
         }

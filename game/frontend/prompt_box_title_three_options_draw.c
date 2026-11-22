@@ -16,6 +16,8 @@
 #include "native/nat_bounds.h"
 #include "native/nat_thunk.h"
 #include "rom_calls.h"
+void pp_text_draw(s16 x, s16 y, const u8 *object);
+void pp_text_draw_wrapped(s16 x, s16 y, s16 width, s16 height, s16 page, s16 skip_lines, u8 *str);
 
 s32 pp_text_font_set(s32 selection);
 void pp_text_color_set(s32 mode);
@@ -44,19 +46,19 @@ void pp_prompt_box_title_three_options_draw(s32 f1, s32 row, s32 col, s32 f2, co
     r = &NAT_AT(prompt_boxes, row * 2 + col);
     w = r->arg[2];
     h = r->arg[3] - 40;
-    text_draw_wrapped((s32)(s16)(w / 2 + r->arg[0]), (s32)(s16)(h / 2 + r->arg[1] + 20), w, (s32)(s16)h, -1, 0, nat_map_n64(buf));
+    pp_text_draw_wrapped((s32)(s16)(w / 2 + r->arg[0]), (s32)(s16)(h / 2 + r->arg[1] + 20), w, (s32)(s16)h, -1, 0, buf);
     n = pp_text_line_height();
     cx = (s16)(r->arg[2] / 2 + r->arg[0]);
     base = r->arg[3] + r->arg[1] - n * 3;
     slot_locked(f1 ? 10 : 11);
     pp_text_color_set(f1 ? 0x16 : 1);
-    text_draw(cx, (s32)(s16)(base - (f1 ? 1 : 0)), nat_map_n64(str1));
+    pp_text_draw(cx, (s32)(s16)(base - (f1 ? 1 : 0)), str1);
     slot_locked(f2 ? 10 : 11);
     pp_text_color_set(f2 ? 0x16 : 1);
-    text_draw(cx, (s32)(s16)(base - (f2 ? 1 : 0) + n), nat_map_n64(str2));
+    pp_text_draw(cx, (s32)(s16)(base - (f2 ? 1 : 0) + n), str2);
     slot_locked(any ? 11 : 10);
     pp_text_color_set(any ? 1 : 0x16);
-    text_draw(cx, (s32)(s16)(base - (any ? 0 : 1) + n * 2), nat_map_n64(str3));
+    pp_text_draw(cx, (s32)(s16)(base - (any ? 0 : 1) + n * 2), str3);
     justify_v = 3;
     justify = 0;
 }

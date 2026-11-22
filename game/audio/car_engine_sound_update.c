@@ -29,6 +29,8 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
+f32 pp_rand_float_max(f32 max);
+s32 pp_voice_is_playing(s32 h);
 
 #define GSTATE_RACE_RUNNING 0x400000u
 
@@ -102,10 +104,10 @@ void pp_car_engine_sound_update(Car *vehicle)
                 if (set->extra_handle != -1)
                     player_conditional_check(nat_map_n64(&set->extra_handle), 1);
             } else if (0.75f < (f32)(s32)unk_80152032) {
-                if (set->extra_handle == -1 || voice_is_playing(set->extra_handle) == 0) {
-                    if (pp_f2i_s32(rand_float_max(5.0f)) == 0) {
+                if (set->extra_handle == -1 || pp_voice_is_playing(set->extra_handle) == 0) {
+                    if (pp_f2i_s32(pp_rand_float_max(5.0f)) == 0) {
                         set->extra_handle = (s32)voice_play_3d(ref, (s32)ref, 4.0e2f, 0.0f, 1.0f, 0.0f,
-                                                               pp_f2i_s32(rand_float_max(3.0f) + 98.0f), player, 0, 128);
+                                                               pp_f2i_s32(pp_rand_float_max(3.0f) + 98.0f), player, 0, 128);
                         voice_position_set(set->extra_handle, (s32)pos, (s32)ref, 0.8f, -2.0f);
                     }
                 }

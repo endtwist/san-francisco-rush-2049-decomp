@@ -13,6 +13,8 @@
 #include "native/nat.h"
 #include "native/nat_str.h"
 #include "rom_calls.h"
+s32 pp_results_menu_row_enabled(s32 row);
+s32 pp_text_width(const u8 *str, s16 maxlen);
 
 void pp_results_menu_boxes_set(s32 mode);
 
@@ -62,7 +64,7 @@ void pp_results_menu_boxes_set(s32 mode)
         rom_osRecvMesg(lock, 0, 1);
         font_select(13);
         rom_osSendMesg(lock, 0, 0);
-        width = text_width(nat_map_n64(nat_str_entry(lang_text.strs, 252)), -1);
+        width = pp_text_width(nat_str_entry(lang_text.strs, 252), -1);
         x = unk_80114724;
         y = unk_80114725;
         h = (s16)text_line_height();
@@ -73,8 +75,8 @@ void pp_results_menu_boxes_set(s32 mode)
         width = 0;
         count = 0;
         for (i = 0; i < 7; i++) {
-            if (results_menu_row_enabled(i) == 1) {
-                y = text_width(nat_map_n64(nat_str_entry(lang_text.strings, (u32)(nat_be16(lang_text.header, 90) + i) * 4u)), -1);
+            if (pp_results_menu_row_enabled(i) == 1) {
+                y = pp_text_width(nat_str_entry(lang_text.strings, (u32)(nat_be16(lang_text.header, 90) + i) * 4u), -1);
                 count++;
                 if (width < y) {
                     width = y;

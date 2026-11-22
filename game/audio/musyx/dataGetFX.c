@@ -12,6 +12,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+u32 pp_sndBSearch(u32 key, u32 base, s32 count, s32 size, u32 compare);
 
 u32 pp_dataGetFX(u16 key);
 
@@ -23,7 +24,7 @@ u32 pp_dataGetFX(u16 key)
         unk_800426A0.key = key;
         for (i = 0; i < data_registry_80042228.fx_count; i++)
             {
-                entry = sndBSearch(nat_map_n64(&unk_800426A0), arr_80042230[i].descriptors, (s32)arr_80042230[i].count, 12, 0x80017018u);
+                entry = pp_sndBSearch(nat_map_n64(&unk_800426A0), arr_80042230[i].descriptors, (s32)arr_80042230[i].count, 12, 0x80017018u);
                 if (entry != 0)
                     {
                         return entry;

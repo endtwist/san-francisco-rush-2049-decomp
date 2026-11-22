@@ -26,6 +26,8 @@
 #include <string.h>
 #include "rom_calls.h"
 #include "state.h"
+void pp_scene_node_tex_set(s16 node_index, s32 value, s32 word);
+void pp_text_shadow_set(u32 first, u32 second);
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
 #define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
@@ -113,7 +115,7 @@ static void fade(f32 a) { screen_fade_set(a); }
 static void depth(f32 z) { text_depth_set(z); }
 static void shadow_default(void)
 {
-    text_shadow_set(LD(g_text.menu_shadow_a), LD(g_text.menu_shadow_b));
+    pp_text_shadow_set(LD(g_text.menu_shadow_a), LD(g_text.menu_shadow_b));
 }
 /* a results-screen cell box (0x80100D5C: x, w, colour bytes, y, h) */
 static void cell(s32 x, s32 y, s32 w, s32 h, u32 r, u32 g, u32 b, u32 a)
@@ -140,7 +142,7 @@ static void texture(u32 r, u32 name)
     PP_FRAME_ROM(fp, 0x28);
     pp_st_u32(fp + 0x10, 1);
     u32 t = MBOX_FindTexture_Err(name, fp + 0x20, 0, lang(), 1);
-    scene_node_tex_set((s32)(s16)pp_ld_s32(r + 4), t, 0xFFFFFFFFu);
+    pp_scene_node_tex_set((s32)(s16)pp_ld_s32(r + 4), t, 0xFFFFFFFFu);
 }
 static void obj_new(int i, u32 model)
 {

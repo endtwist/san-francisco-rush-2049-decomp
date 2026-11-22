@@ -1,5 +1,5 @@
 /* game/tests/oracle_vehicle/rt/w2_oracle.c — wave-2 vehicle oracle: a COPY of
- * game/runtime/oracle.c (wave 1, read-only; same verdict rules) with
+ * game/runtime/test/oracle.c (wave 1, read-only; same verdict rules) with
  * three additions :
  *   1. case modes `capos` / `diros` = capture / direct with the libultra stub
  *      set active (OS_STUBS file, -s): listed OS entry points return 0

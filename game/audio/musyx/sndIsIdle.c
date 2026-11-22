@@ -10,6 +10,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "rom_calls.h"
+u8 pp_hwIsActive(s32 index);
 
 u8 pp_sndIsIdle(void);
 
@@ -22,7 +23,7 @@ u8 pp_sndIsIdle(void)
         voice_pool_8004BE94.alloc_locked = 1;
         if (hwGlobalActivity() == 0) {
             for (i = 0; i < snd_engine_8004FA18.voice_count; i++) {
-                active = (u8)(active | (u8)hwIsActive(i));
+                active = (u8)(active | (u8)pp_hwIsActive(i));
             }
         } else {
             active = 1;

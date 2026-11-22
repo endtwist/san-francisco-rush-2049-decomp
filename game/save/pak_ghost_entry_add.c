@@ -27,6 +27,7 @@
 #include "native/nat_stage.h"
 #include "native/nat_str.h"
 #include "rom_calls.h"
+void pp_pak_note_load(PakNoteHandle *node, s32 offset, s32 size);
 
 ProfileRef *pak_ghost_entry_add(PakNoteHandle *entry);
 s32 (pak_note_check_repair)(ProfileRef *handle, s32 repair);   /* the native function; the name in parentheses bypasses the registry macro of rom_calls.h */
@@ -67,7 +68,7 @@ ProfileRef *pak_ghost_entry_add(PakNoteHandle *entry)
         if (nat_map_n64(node->slot->note) == nat_map_n64(entry))
             return NULL;
     }
-    pak_note_load(nat_map_n64(entry), 0, (u32)entry->note->length);
+    pp_pak_note_load(entry, 0, (u32)entry->note->length);
     note = entry->note;
     if (note->enabled == 0)
         return NULL;

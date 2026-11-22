@@ -27,6 +27,8 @@
 #include "native/nat_bounds.h"
 #include "native/nat_stage.h"
 #include "rom_calls.h"
+s32 pp_res_slot_find(s32 arg0, s8 arg1);
+u32 pp_heap_free_bytes(u32 heap);
 
 extern void fe_car_slots_reset(void);   /* frontend/fe_car_slots_reset.c */
 
@@ -81,14 +83,14 @@ void pp_car_slots_shuffle_load(s32 force)
             sel->car_type = (u8)NAT_AT(car_tex_index, CAR_MODEL_TYPE_ROW + sel->model);
             sel->tune_3_ = (u8)NAT_AT(arr_80111648, sel->model);
             sel->variant_4_ = (u8)NAT_AT(arr_8011168C, sel->model);
-            available = heap_free_bytes(0);
+            available = pp_heap_free_bytes(0);
             scan = 0;
             fits = !(available < model_need(sel->model));
             if (!fits) {
                 /* the following models whose resource is not loaded and fits */
                 do {
-                    if (res_slot_find(sel->model + 88, -1) < 0) {
-                        available = heap_free_bytes(0);
+                    if (pp_res_slot_find(sel->model + 88, -1) < 0) {
+                        available = pp_heap_free_bytes(0);
                         if (available >= model_need(sel->model)) {
                             fits = 1;
                             break;
@@ -101,7 +103,7 @@ void pp_car_slots_shuffle_load(s32 force)
                     /* any following model that fits */
                     scan = 0;
                     do {
-                        available = heap_free_bytes(0);
+                        available = pp_heap_free_bytes(0);
                         scan++;
                         if (available >= model_need(sel->model)) {
                             fits = 1;
@@ -127,10 +129,10 @@ void pp_car_slots_shuffle_load(s32 force)
             continue;
         }
         if (i < 6 && NAT_AT(cars, i).kind == 2) {
-            available = heap_free_bytes(0);
+            available = pp_heap_free_bytes(0);
             if (available < model_need(sel->model)) {
                 for (sel->model = 0; sel->model < 13; sel->model = (u8)(sel->model + 1)) {
-                    available = heap_free_bytes(0);
+                    available = pp_heap_free_bytes(0);
                     if (available >= model_need(sel->model))
                         break;
                 }

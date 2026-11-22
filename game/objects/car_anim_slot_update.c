@@ -19,6 +19,7 @@
 #include "native/nat.h"
 #include "render/car_native.h"
 #include "rom_calls.h"
+s32 pp_visual_show_set(s32 flag, u32 obj);
 
 #undef car_anim_slot_update /* rom_calls.h: the registry call macro of this function */
 
@@ -62,7 +63,7 @@ void car_anim_slot_update(CarSlot *record, s16 mode)
     }
     view = unk_80140418 != 0 || (player->flags_E8 & 8) != 0;
     enabled = (player->flags_E8 & 16) == 0 && player->hidden == 0;
-    if (visual_show_set(enabled, nat_map_n64(record))) {
+    if (pp_visual_show_set(enabled, nat_map_n64(record))) {
         visual_part_show_set(nat_map_n64(record), player->render_state >= 2, (s32)player->slot_35C);
         if (view)
             models[nat_idx(record->handle, 600)].flags ^= 2147483648u;

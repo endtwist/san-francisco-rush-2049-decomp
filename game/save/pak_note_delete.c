@@ -25,6 +25,7 @@
 #include "audio/nat_frame.h"
 #include "native/nat_stage.h"
 #include "rom_calls.h"
+s32 pp_pak_err_map(s32 error);
 #undef pak_note_delete      /* rom_calls.h: the registry call macro of this function */
 
 extern void pak_error_box(u32 box, s32 mode, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6);   /* frontend/pak_error_box.c: the only target of pak_80144008.error_callback (nat_dispatch.h NAT_PAK_ERROR_TARGETS) */
@@ -67,7 +68,7 @@ void pak_note_delete(PakNoteHandle *node)
         if (result == 0) {
             break;
         }
-        ctl->status = (u32)pak_err_map(result);
+        ctl->status = (u32)pp_pak_err_map(result);
         rom_osSendMesg(PAK_QUEUE, 0, 0);
         pak.error_port = (s8)port;
         NAT_CALL(pp_call_v(pak_80144008.error_callback, "iiiiiii", "indirect", 7, pp_ai((u32)port), pp_ai(ctl->status), pp_ai(0), pp_ai(0),

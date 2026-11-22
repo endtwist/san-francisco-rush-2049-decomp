@@ -13,7 +13,7 @@
  * paused, +0x1A pending-command count, +0x24/+0x28/+0x2C/+0x30 parameters,
  * +0x3C voice handle; new sounds wait in list 0x80144C50 and move to the
  * playing list 0x80144020 when their voice starts):
- *    0  start song +4, if none is playing and it differs: music_start(song, s8 +8)
+ *    0  start song +4, if none is playing and it differs: pp_music_start(song, s8 +8)
  *    1  stop the current song, if any
  *    2  start sound +0x14 (see snd_play for the duplicate handling in +4)
  *    3  start the voice of sound +4 and move it to the playing list
@@ -23,7 +23,7 @@
  *    7  stop everything and free both sound lists
  *    8  pause all sounds
  *    9  resume all sounds
- *   10  snd_master_volume_set(+4, +8 * 1000.0, s8 +0xC, s8 +0xD)
+ *   10  pp_snd_master_volume_set(+4, +8 * 1000.0, s8 +0xC, s8 +0xD)
  *   11  0x800954A8(s8 +4)
  *  >=12 nothing
  *
@@ -47,6 +47,9 @@
 #include "native/nat_bits.h"
 #include "native/nat_buf.h"
 #include "rom_calls.h"
+void pp_voice_request_pan_set(s32 handle, f32 pan);
+void pp_snd_master_volume_set(f32 value, u16 channel, s32 first, s32 second);
+void pp_music_start(s32 arg0, s32 arg1);
 
 #define LISTBLK    0x80144020u          /* the playing list's header (in the ROM the thread's frame pointer; head at +8) */
 #define CMDQ       0x801427A8u
@@ -223,7 +226,7 @@ static void op_update_sound(const SndCmdSlot *cmd)
     f0 = cmd->f8;
     if (!(UNCHANGED == f0)) {
         if (node->state_u32 == 2)
-            voice_request_pan_set(node->voice_handle, nat_f32_bits(f0));
+            pp_voice_request_pan_set(node->voice_handle, nat_f32_bits(f0));
         node->pos_y = f0;
     }
     f0 = cmd->f12;
@@ -345,7 +348,7 @@ static void dispatch(const SndCmdSlot *cmd)
         if (cur_song == cmd->value || (s32)cur_song >= 0)
             break;
         cur_song = cmd->value;
-        music_start(cmd->value, (s32)(s8)(cmd->arg08 >> 24));
+        pp_music_start(cmd->value, (s32)(s8)(cmd->arg08 >> 24));
         break;
     case 1:
         if ((s32)cur_song < 0)
@@ -380,7 +383,7 @@ static void dispatch(const SndCmdSlot *cmd)
     case 10: {
         f32 ms = cmd->f8 * 1000.0f;
 
-        snd_master_volume_set(nat_bits_f32(cmd->value), pp_f2i_u32(ms), (s32)cmd->byte0C, (s32)cmd->byte0D);
+        pp_snd_master_volume_set(nat_bits_f32(cmd->value), pp_f2i_u32(ms), (s32)cmd->byte0C, (s32)cmd->byte0D);
         break;
     }
     case 11:

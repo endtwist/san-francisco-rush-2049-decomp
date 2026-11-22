@@ -12,14 +12,16 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+void pp_res_slot_activate(s32 index);
+s32 pp_res_slot_find(s32 arg0, s8 arg1);
 
 void pp_res_ensure_active(s32 id);
 
 /* Makes sure the resource `id` has an active slot: when no slot of any sub-type holds it, requests it and activates the slot. */
 void pp_res_ensure_active(s32 id)
 {
-    if (res_slot_find(id, (s8)-1) < 0)
-        res_slot_activate(res_request(id, 0, 0, 0, 0));
+    if (pp_res_slot_find(id, (s8)-1) < 0)
+        pp_res_slot_activate(res_request(id, 0, 0, 0, 0));
 }
 
 PPRet pp_thunk_res_ensure_active(const PPArg *a)

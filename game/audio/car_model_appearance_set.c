@@ -18,6 +18,7 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
+void pp_scene_node_tex_set(s16 node_index, s32 value, s32 word);
 
 void pp_car_model_appearance_set(s16 player, u8 mode, s32 apply);
 
@@ -69,9 +70,9 @@ void pp_car_model_appearance_set(s16 player, u8 mode, s32 apply)
     for (i = 0; i < 4; i++)
         resource_set_object((s16)slot->details_1C_[i], CAR_DETAIL_MODEL_ID);
     if (unk_80156994 || track_index >= 6)
-        scene_node_tex_set((s16)slot->details_1C_[0], nat_map_n64(NAT_AT(texdef_ref, 3 + car->body_type).def), -1);
+        pp_scene_node_tex_set((s16)slot->details_1C_[0], nat_map_n64(NAT_AT(texdef_ref, 3 + car->body_type).def), -1);
     else
-        scene_node_tex_set((s16)slot->details_1C_[0], nat_map_n64(texdef_ref[16].def), -1);
+        pp_scene_node_tex_set((s16)slot->details_1C_[0], nat_map_n64(texdef_ref[16].def), -1);
     scene_node_show(slot->id_0[0], 1, 15);
     if (model->render_state != 1)
         scene_node_hide(slot->body_10, 1, 15);

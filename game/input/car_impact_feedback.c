@@ -23,6 +23,8 @@
 #include "native/nat_thunk_buf.h"
 #include "input/impact_rows.h"
 #include "rom_calls.h"
+u32 pp_snd_start_cmd(u32 index, u32 other, u32 value, u8 mode, f32 x, f32 y, f32 z);
+void pp_snd_free(s32 h);
 
 #undef car_impact_feedback   /* rom_calls.h names every ROM function as a call macro; this file defines it */
 
@@ -67,7 +69,7 @@ static void callee_impact_state_reset(s32 player)
 static void callee_snd_free(s32 handle)
 {
     sync_out();
-    snd_free((u32)handle);
+    pp_snd_free((u32)handle);
     sync_in();
 }
 
@@ -75,7 +77,7 @@ static s32 callee_snd_start_cmd(s32 id, s32 player, u32 a, u32 b, f32 volume, f3
 {
     s32 r;
     sync_out();
-    r = snd_start_cmd((u32)id, player, a, b, volume, pan, pitch);
+    r = pp_snd_start_cmd((u32)id, player, a, b, volume, pan, pitch);
     sync_in();
     return r;
 }

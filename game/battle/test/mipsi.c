@@ -123,7 +123,7 @@ static int32_t round_mode(MipsCpu *c, double v, int mode)
      * Operation exception for cvt/round/trunc/ceil/floor.w; libultra's
      * __osException stops the game thread (panic path ROM 0x8000CEAC). IDO's
      * float->unsigned retry arm (andi 0x78; v - 2^31) is never reached alive.
-     * Same model as game/runtime/mipsi.c: fault. */
+     * Same model as game/runtime/test/mipsi.c: fault. */
     if (!(r >= -2147483648.0 && r <= 2147483647.0)) {
         c->fcr31 |= 0x00020000u;
         fault(c, "FPE: unimplemented operation (float->int out of range / NaN) at 0x%08X%c", c->pc, ' ');

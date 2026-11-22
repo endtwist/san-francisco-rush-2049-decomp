@@ -1,7 +1,7 @@
 /*
  * synth_volume_curve — MusyX synth: maps a 16.16 volume through a curve.
  *
- * Curve id 0 leaves it unchanged; otherwise the curve (dataGetCurve()) is a
+ * Curve id 0 leaves it unchanged; otherwise the curve (pp_dataGetCurve()) is a
  * 128-entry byte table and the volume is linearly interpolated between the
  * entries around it.
  *
@@ -12,6 +12,7 @@
 #include "native/nat.h"
 #include "musyx_native.h"
 #include "rom_calls.h"
+u32 pp_dataGetCurve(u16 key);
 
 u32 pp_synth_volume_curve(u32 volume, u16 curve);
 
@@ -24,7 +25,7 @@ u32 pp_synth_volume_curve(u32 volume, u16 curve)
     u32 low;
     u32 difference;
     if (curve != 0) {
-        if ((table = mxr_from((u32)dataGetCurve(curve))) != NULL) {
+        if ((table = mxr_from((u32)pp_dataGetCurve(curve))) != NULL) {
             high = volume >> 16;
             low = volume & 65535;
             if (high < 127) {

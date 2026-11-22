@@ -16,6 +16,7 @@
 #include "native/nat.h"
 #include "rom_calls.h"
 #include "native/nat_buf.h"
+s32 pp_car_sfx_play_at(s32 sound, s32 slot, const f32 *position, u8 mode);
 
 void pp_target_visual_start(Target *t);
 
@@ -43,7 +44,7 @@ void pp_target_visual_start(Target *t)
     nat_local_release(uvs);
     v->next = freelist;
     freelist = v;
-    car_sfx_play_at((u32)info->trackA, (s32)t->slot, nat_map_n64(t->soundPos), 2);
+    pp_car_sfx_play_at((u32)info->trackA, (s32)t->slot, t->soundPos, 2);
 }
 
 PPRet pp_thunk_target_visual_start(const PPArg *a)

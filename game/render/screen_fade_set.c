@@ -11,6 +11,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+void pp_ui_fade_apply(u16 arg0);
 #undef screen_fade_set   /* rom_calls.h names the registry call; this file defines the function */
 
 void screen_fade_set(f32 amount);
@@ -23,7 +24,7 @@ void screen_fade_set(f32 amount)
         text.flags &= ~32u;
     } else {
         text.flags |= 32;
-        ui_fade_apply((u16)pp_f2i_u32(amount));
+        pp_ui_fade_apply((u16)pp_f2i_u32(amount));
     }
 }
 

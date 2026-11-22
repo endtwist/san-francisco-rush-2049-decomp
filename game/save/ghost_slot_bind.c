@@ -8,7 +8,7 @@
  * the slot's image (+72) as o+40 and returns 0 when none arrived or when
  * the block fails pak_block_verify (checked without and with delete).
  * With back set it calls ghost_load_inflate; with select set it calls
- * heap_block_resize(o+40, 88), relocates both blocks and stores the word
+ * pp_heap_block_resize(o+40, 88), relocates both blocks and stores the word
  * at *(o+36) into the slot's field +76 (one dereference: *(o->h36)).
  * Returns 1 on success.
  *
@@ -39,6 +39,10 @@
 #include "native/nat.h"
 #include "native/nat_ghost.h"
 #include "rom_calls.h"
+void pp_heap_block_relocate(u32 addr);
+s32 pp_pak_block_verify(PakEntrySlot *handle, s32 del, s32 both);
+void pp_pak_note_load(PakNoteHandle *node, s32 offset, s32 size);
+void pp_heap_block_resize(u32 address, u32 desired);
 
 s32 pp_ghost_slot_bind(PakEntrySlot *h, s32 back, s32 select);
 void pp_ghost_entry_images_release(PakEntrySlot *h);
@@ -67,23 +71,23 @@ s32 pp_ghost_slot_bind(PakEntrySlot *h, s32 back, s32 select)
         }
         pp_ghost_entry_images_release(h);
     }
-    pak_note_load(nat_map_n64(o->note), 0, (s32)handle_note(o->note)->length);
+    pp_pak_note_load(o->note, 0, (s32)handle_note(o->note)->length);
     data = (u32)handle_note(o->note)->enabled;
     if (data == 0) {
         return 0;
     }
     o->image = (GhostHandle *)nat_obj_at(NAT_SID_GhostHandle, data);
     ghost_header(o)->offset = NULL;
-    if (pak_block_verify(nat_map_n64(h), 0, 1) && !pak_block_verify(nat_map_n64(h), 1, 1)) {
+    if (pp_pak_block_verify(h, 0, 1) && !pp_pak_block_verify(h, 1, 1)) {
         return 0;
     }
     if (back) {
         ghost_load_inflate(nat_map_n64(h));
     }
     if (select) {
-        heap_block_resize(nat_map_n64(ghost_image(o)), 88);
-        heap_block_relocate(nat_map_n64(ghost_image(o)));
-        heap_block_relocate(nat_map_n64(o->samples));
+        pp_heap_block_resize(nat_map_n64(ghost_image(o)), 88);
+        pp_heap_block_relocate(nat_map_n64(ghost_image(o)));
+        pp_heap_block_relocate(nat_map_n64(o->samples));
         block = ghost_header(o);
         if (ghost_samples(o) == NULL) {
             pp_fault("ghost_slot_bind: entry without a samples handle", 0);

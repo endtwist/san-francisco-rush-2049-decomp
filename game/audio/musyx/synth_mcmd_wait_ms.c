@@ -8,6 +8,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+u8 pp_synth_mcmd_wait(VoiceState *state, cmd_t *command);
 
 u8 pp_synth_mcmd_wait_ms(VoiceState *state, cmd_t *command);
 
@@ -15,7 +16,7 @@ u8 pp_synth_mcmd_wait_ms(VoiceState *state, cmd_t *command);
 u8 pp_synth_mcmd_wait_ms(VoiceState *state, cmd_t *command)
 {
     command->unk_4 = (command->unk_4 & 0xFFFF00FFu) | 0x00000100u;
-    return (u8)synth_mcmd_wait(nat_map_n64(state), nat_map_n64(command));
+    return (u8)pp_synth_mcmd_wait(state, command);
 }
 
 PPRet pp_thunk_synth_mcmd_wait_ms(const PPArg *a)

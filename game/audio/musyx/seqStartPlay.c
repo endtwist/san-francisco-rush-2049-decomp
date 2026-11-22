@@ -12,7 +12,7 @@
  * 16 channels' controllers, builds the channel program table from the banks
  * and applies the program's per-channel program, volume, pan, reverb and
  * chorus. Unless started paused the instance is made active. Returns the new
- * public id from seq_public_id_new().
+ * public id from pp_seq_public_id_new().
  *
  * ROM: 0x800178B0 (1160 bytes)
  */
@@ -23,6 +23,11 @@
 #include "musyx_native.h"
 #include "native/nat_seq.h"
 #include "rom_calls.h"
+void pp_inpSetMidiCtrl(u8 controller, u8 channel, u8 set, u8 value);
+void pp_seq_program_change(SequenceContext *context, u8 program, u8 channel);
+void pp_inpResetMidiCtrl(u8 channel, u8 set);
+void pp_synthSetBpm(u32 value, u8 index);
+u32 pp_seq_public_id_new(u32 slot);
 
 u32 pp_seqStartPlay(const u8 *bank_a, const u8 *bank_b, const u8 *program, const u8 *data, const SequenceOptions *options);
 
@@ -83,7 +88,7 @@ u32 pp_seqStartPlay(const u8 *bank_a, const u8 *bank_b, const u8 *program, const
         }
     }
     context->rate124 = mxr_be32(data + 16);
-    synthSetBpm(mxr_be32(data + 16), (u8)slot);
+    pp_synthSetBpm(mxr_be32(data + 16), (u8)slot);
     if (mxr_be32(data + 12)) {
         context->timingStartF68 = context->currentF6C = (void *)(data + mxr_be32(data + 12));
         context->lowF70 = context->highF74 = 0;
@@ -104,7 +109,7 @@ u32 pp_seqStartPlay(const u8 *bank_a, const u8 *bank_b, const u8 *program, const
     }
     context->note_head = context->note_tail = NULL;
     for (i = 0; i < 16; i++)
-        inpResetMidiCtrl((u8)i, (u8)slot);
+        pp_inpResetMidiCtrl((u8)i, (u8)slot);
     for (i = 0; i < 16; i++)
         context->programs[i] = 4294967295u;
     bank = bank_a;
@@ -121,11 +126,11 @@ u32 pp_seqStartPlay(const u8 *bank_a, const u8 *bank_b, const u8 *program, const
     }
     if (program) {
         for (i = 0; i < 16; i++) {
-            seq_program_change(nat_map_n64(context), program[4 + i * 8u + 0], (u8)i);
-            inpSetMidiCtrl(7, (u8)i, (u8)slot, program[4 + i * 8u + 1]);
-            inpSetMidiCtrl(10, (u8)i, (u8)slot, program[4 + i * 8u + 2]);
-            inpSetMidiCtrl(91, (u8)i, (u8)slot, program[4 + i * 8u + 3]);
-            inpSetMidiCtrl(93, (u8)i, (u8)slot, program[4 + i * 8u + 4]);
+            pp_seq_program_change(context, program[4 + i * 8u + 0], (u8)i);
+            pp_inpSetMidiCtrl(7, (u8)i, (u8)slot, program[4 + i * 8u + 1]);
+            pp_inpSetMidiCtrl(10, (u8)i, (u8)slot, program[4 + i * 8u + 2]);
+            pp_inpSetMidiCtrl(91, (u8)i, (u8)slot, program[4 + i * 8u + 3]);
+            pp_inpSetMidiCtrl(93, (u8)i, (u8)slot, program[4 + i * 8u + 4]);
         }
     }
     context->loop_count = 0;
@@ -135,7 +140,7 @@ u32 pp_seqStartPlay(const u8 *bank_a, const u8 *bank_b, const u8 *program, const
     } else {
         context->activeFC0 = 1;
     }
-    offset = seq_public_id_new(slot);
+    offset = pp_seq_public_id_new(slot);
     context->inactiveFC1 = 0;
     return offset;
 }

@@ -7,12 +7,13 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+void pp_hw_voice_activate(u16 index);
 
 void pp_hwStart(u32 index);
 
 void pp_hwStart(u32 index)
 {
-    hw_voice_activate((u16)index);
+    pp_hw_voice_activate((u16)index);
 }
 
 PPRet pp_thunk_hwStart(const PPArg *a)

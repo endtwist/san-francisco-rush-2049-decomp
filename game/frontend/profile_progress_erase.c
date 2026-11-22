@@ -17,6 +17,8 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+void pp_records_remove_owner(s32 handle);
+s32 pp_pak_port_flush(s32 index, s32 mode);
 #undef pak_note_mark_dirty   /* the native function (game/save/pak_note_mark_dirty.c) is called directly */
 
 s32 pp_profile_progress_erase(ProfileRef *arg0);
@@ -44,8 +46,8 @@ s32 pp_profile_progress_erase(ProfileRef *arg0)
         pak_note_image_release(nat_map_n64(arg0));
         return 0;
     }
-    records_remove_owner((s32)nat_map_n64(arg0));
-    pak_port_flush((s32)obj->note->note->port, 1);
+    pp_records_remove_owner((s32)nat_map_n64(arg0));
+    pp_pak_port_flush((s32)obj->note->note->port, 1);
     return 1;
 }
 

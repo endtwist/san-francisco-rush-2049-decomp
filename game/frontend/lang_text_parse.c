@@ -15,6 +15,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+u32 pp_res_slot_data_get(s32 index);
 
 void pp_lang_text_parse(void);
 
@@ -31,7 +32,7 @@ static const u8 *skip_u16_table(const u8 *p, u16 count) { return p + (size_t)((c
 
 void pp_lang_text_parse(void)
 {
-    u32 base = res_slot_data_get(unk_80140AF0);
+    u32 base = pp_res_slot_data_get(unk_80140AF0);
     const u8 *p = (const u8 *)nat_ptr(base);
     s32 i;
 

@@ -18,6 +18,7 @@
 extern void battle_player_reset(s32 player);   /* battle/battle_player_reset.c */
 #include "native/types.h"
 #include "native/nat.h"
+void pp_stunt_abort(s32 idx);
 
 #undef car_respawn_start /* rom_calls.h: the registry call macro of this function */
 
@@ -29,7 +30,7 @@ void car_respawn_start(s16 slot, s32 arg1)
         return;
     NAT_IDX(slot, 6);
     if (game_mode == 4)
-        stunt_abort((s32)slot);
+        pp_stunt_abort((s32)slot);
     if (game_mode == 6)
         NAT_CALL(pp_call_v(0x8038CA24u, "i", "func_8038ca24", 1, pp_ai((u32)slot)), battle_player_reset((s32)slot));
     car_place_on_path(2, nat_map_n64(&cars[slot]), 1);

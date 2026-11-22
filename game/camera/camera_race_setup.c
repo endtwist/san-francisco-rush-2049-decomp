@@ -3,7 +3,7 @@
  *
  * For each of the players (count in the byte 0x80152744), if the state byte
  * +2013 of the player's 2056-byte record is set and the player is not marked in
- * 0x801439F8, it calls car_model_appearance_set(slot, byte +8, 1) and marks it. It then
+ * 0x801439F8, it calls pp_car_model_appearance_set(slot, byte +8, 1) and marks it. It then
  * calls car_effects_update for the slot.
  *
  * Native: the player count is num_cars, the player records cars[] (slot_7C6 the slot index, data_valid_7DD_ the state byte, car_type) and
@@ -17,6 +17,7 @@
 #include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat.h"
+void pp_car_model_appearance_set(s16 player, u8 mode, s32 apply);
 
 void camera_race_setup(void);
 
@@ -32,7 +33,7 @@ void camera_race_setup(void)
 
             if (car->data_valid_7DD_ != 0) {
                 if (arr_801439F8[NAT_IDX(slot, 8)] == 0)
-                    car_model_appearance_set(slot, car->car_type, 1);
+                    pp_car_model_appearance_set(slot, car->car_type, 1);
                 arr_801439F8[NAT_IDX(slot, 8)] = 1;
                 car_effects_update(slot);
             }

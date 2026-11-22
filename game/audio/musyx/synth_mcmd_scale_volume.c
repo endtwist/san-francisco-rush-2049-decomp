@@ -10,6 +10,7 @@
 #include "rom_calls.h"
 #include "native/types.h"
 #include "native/nat.h"
+u32 pp_synth_volume_curve(u32 volume, u16 curve);
 
 u8 pp_synth_mcmd_scale_volume(VoiceState *state, MacroCommand *command);
 
@@ -31,7 +32,7 @@ u8 pp_synth_mcmd_scale_volume(VoiceState *state, MacroCommand *command)
                 (state->volume30 = 8323072);
             }
         curve = (u16)(((u8)(command->word0 >> 24) << 8) | (u8)command->word1);
-        (state->volume30 = synth_volume_curve(state->volume30, curve));
+        (state->volume30 = pp_synth_volume_curve(state->volume30, curve));
         return 0;
     }
 }

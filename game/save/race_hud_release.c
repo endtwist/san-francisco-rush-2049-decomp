@@ -2,7 +2,7 @@
  * race_hud_release — releases the records screen's blits and scene nodes.
  *
  * Takes no arguments. If the blit handle at 0x80154198 is set, it calls
- * ui_boxes_release_all(1), removes that blit (RemoveBlit) and clears the handle.
+ * pp_ui_boxes_release_all(1), removes that blit (RemoveBlit) and clears the handle.
  * For each player (count at 0x80151AD0) it clears the next entry of the table at
  * 0x80154350 and frees the scene node whose id is stored at 0x801541A8, and the
  * node at 0x801541DC, marking each id -1; then it clears 0x80154360. The blit at
@@ -20,6 +20,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+void pp_ui_boxes_release_all(s32 arg0);
 
 #undef race_hud_release   /* rom_calls.h names every ROM function as a call macro; this file defines it */
 
@@ -36,7 +37,7 @@ void race_hud_release(void)
 {
     s32 i;
     if (race_hud.blit_main != 0) {
-        ui_boxes_release_all(1);
+        pp_ui_boxes_release_all(1);
         RemoveBlit(race_hud.blit_main);
         race_hud.blit_main = 0;
         i = 0;

@@ -22,6 +22,7 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
+s32 pp_voice_is_active(s32 id);
 #undef vec3_normalize_safe    /* rom_calls.h: the registry call; race_vec_normalize is called directly */
 
 f32 race_vec_normalize(f32 v[3]);
@@ -56,7 +57,7 @@ void pp_sound_emitters_spatialize(void)
         heap_800C84FC_2816 *next = emitter->next;
         u32 node_addr = (u32)snd_handle_lookup(emitter->tag);
         heap_800992AC_5440 *node = node_obj(node_addr);
-        if (node->state_s32 == 2 && node->msg_count == 0 && node->looped == 0 && voice_is_active(node->voice_link) == 0) {
+        if (node->state_s32 == 2 && node->msg_count == 0 && node->looped == 0 && pp_voice_is_active(node->voice_link) == 0) {
             snd_node_free(node_addr);
             emitter = next;
             continue;

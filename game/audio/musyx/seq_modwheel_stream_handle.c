@@ -15,6 +15,7 @@
 #include "native/nat.h"
 #include "musyx_native.h"
 #include "rom_calls.h"
+void pp_inpSetMidiCtrl(u8 controller, u8 channel, u8 set, u8 value);
 
 void pp_seq_modwheel_stream_handle(void);
 
@@ -62,8 +63,8 @@ void pp_seq_modwheel_stream_handle(void)
                             context->track_mod_stream[i] = (const u8 *)context->track_mod_stream[i] + 1;
                         }
                         context->track_mod_value[i] = (u16)(context->track_mod_value[i] + change);
-                        inpSetMidiCtrl(1, context->track_channel[i], (u8)seq.current_index, (u8)(context->track_mod_value[i] >> 7));
-                        inpSetMidiCtrl(33, context->track_channel[i], (u8)seq.current_index, (u8)(context->track_mod_value[i] & 127));
+                        pp_inpSetMidiCtrl(1, context->track_channel[i], (u8)seq.current_index, (u8)(context->track_mod_value[i] >> 7));
+                        pp_inpSetMidiCtrl(33, context->track_channel[i], (u8)seq.current_index, (u8)(context->track_mod_value[i] & 127));
                     } else {
                         done = 1;
                     }

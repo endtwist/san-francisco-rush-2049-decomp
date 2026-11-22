@@ -20,6 +20,7 @@
 #undef text_wrap_line_count   /* rom_calls.h names the callers' macro; this file defines the function */
 #include "native/types.h"
 #include "native/nat.h"
+s32 pp_font_char_width(u16 id);
 
 static s8 text_gap_get(void);
 s16 text_wrap_line_count(s16 width, const u8 *text);
@@ -74,7 +75,7 @@ s16 text_wrap_line_count(s16 width, const u8 *string)
                 break;
             if (ch == 10)
                 break;
-            w = (s16)(w + font_char_width((u16)ch));
+            w = (s16)(w + pp_font_char_width((u16)ch));
             if (ch != 32) {
                 w = (s16)(w + gap);
             } else if (!(have_space && space == p - step)) {

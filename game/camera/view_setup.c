@@ -16,6 +16,7 @@
 #include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat.h"
+void pp_fill_color_set(u16 color);
 
 void view_setup(s32 index, Vp16 *first, Rect16 *bounds, f32 horizontal, f32 vertical, f32 width, f32 height, f32 near_plane, f32 far_plane);
 
@@ -41,7 +42,7 @@ void view_setup(s32 index, Vp16 *first, Rect16 *bounds, f32 horizontal, f32 vert
     d->green = 0;
     d->blue = 0;
     d->alpha = 255;
-    fill_color_set((u16)(((d->red << 8) & 63488) | ((d->green << 3) & 1984) | ((d->blue >> 2) & 62) | (1 & 1)));
+    pp_fill_color_set((u16)(((d->red << 8) & 63488) | ((d->green << 3) & 1984) | ((d->blue >> 2) & 62) | (1 & 1)));
 }
 
 PPRet pp_thunk_view_setup(const PPArg *a)

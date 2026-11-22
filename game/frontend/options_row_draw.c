@@ -11,6 +11,7 @@
 #include "native/nat.h"
 #include "native/nat_idx.h"
 #include "rom_calls.h"
+void pp_text_draw(s16 x, s16 y, const u8 *object);
 
 void pp_options_row_draw(s32 index, s32 x, s32 y, const char *label, const char *value);
 
@@ -32,8 +33,8 @@ void pp_options_row_draw(s32 index, s32 x, s32 y, const char *label, const char 
     }
     text_color_set(colour);
     ry = (s16)y;
-    text_draw((s32)(s16)(x - 0x69), ry, nat_map_n64(label));
-    text_draw((s32)(s16)(x + 0x28), ry, nat_map_n64(value));
+    pp_text_draw((s32)(s16)(x - 0x69), ry, label);
+    pp_text_draw((s32)(s16)(x + 0x28), ry, value);
 }
 
 PPRet pp_thunk_options_row_draw(const PPArg *a)

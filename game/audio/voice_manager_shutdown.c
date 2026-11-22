@@ -18,6 +18,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+void pp_heap_free_locked(u32 address);
 #undef voice_manager_shutdown   /* rom_calls.h names the registry call; this file defines the function */
 
 void voice_manager_shutdown(void);
@@ -29,11 +30,11 @@ void voice_manager_shutdown(void)
     if (!snd_manager.running)
         return;
     if (snd_buffers.listener) {
-        heap_free_locked(nat_map_n64(snd_buffers.listener));
+        pp_heap_free_locked(nat_map_n64(snd_buffers.listener));
         snd_buffers.listener = 0;
     }
     if (snd_buffers.voice_manager) {
-        heap_free_locked(nat_map_n64(snd_buffers.voice_manager));
+        pp_heap_free_locked(nat_map_n64(snd_buffers.voice_manager));
         snd_buffers.voice_manager = 0;
     }
     snd_cmd_post_music_stop();
@@ -48,9 +49,9 @@ void voice_manager_shutdown(void)
     }
     snd_manager.running = 0;
     audio_shutdown();
-    heap_free_locked(snd_sources.table);
-    heap_free_locked(snd_priority_tree.nodes);
-    heap_free_locked(events.pool);
+    pp_heap_free_locked(snd_sources.table);
+    pp_heap_free_locked(snd_priority_tree.nodes);
+    pp_heap_free_locked(events.pool);
 }
 
 PPRet pp_thunk_voice_manager_shutdown(const PPArg *a)

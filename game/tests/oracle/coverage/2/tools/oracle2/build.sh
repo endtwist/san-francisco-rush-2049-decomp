@@ -2,7 +2,7 @@
 # coverage/2/tools/oracle2/build.sh — RETIRED oracle2 build.
 # Every oracle2 feature (patch=/pre=/regs=/stopat=/inject=/ignore=, direct
 # args=, -K caller-stack comparison (default on), -R read/write sets, -S output
-# signatures, -D diffs) now lives in the stock game/runtime/oracle.c, so
+# signatures, -D diffs) now lives in the stock game/runtime/test/oracle.c, so
 # "oracle2" is the stock oracle: this builds it (`make oracle`, optionally with
 # extra cc flags, e.g. -fprofile-instr-generate -fcoverage-mapping for COV=1)
 # and installs it as PORTED_BUILD_DIR/cov2/oracle2/oracle2 for run.sh, pert.py,

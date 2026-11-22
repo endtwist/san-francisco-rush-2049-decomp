@@ -8,6 +8,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "rom_calls.h"
+s32 pp_synth_fx_set_span(u32 identifier, u8 value);
 
 s32 pp_snd_fx_surround_pan(u32 identifier, u8 value);
 
@@ -17,7 +18,7 @@ s32 pp_snd_fx_surround_pan(u32 identifier, u8 value)
     result = -1;
     if (snd_engine.initialized) {
         hwDisableIrq();
-        result = synth_fx_set_span(identifier, value);
+        result = pp_synth_fx_set_span(identifier, value);
         hwEnableIrq();
     }
     return result;

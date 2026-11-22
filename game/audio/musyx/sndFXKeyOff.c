@@ -1,7 +1,7 @@
 /*
  * sndFXKeyOff — MusyX API: keys off a sound effect voice.
  *
- * When the engine is running, calls synthSendKeyOff() under the engine lock
+ * When the engine is running, calls pp_synthSendKeyOff() under the engine lock
  * and returns its result; otherwise returns -1.
  *
  * ROM: 0x8001FE58 (76 bytes)
@@ -9,6 +9,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "rom_calls.h"
+s32 pp_synthSendKeyOff(u32 key);
 
 s32 pp_sndFXKeyOff(u32 identifier);
 
@@ -18,7 +19,7 @@ s32 pp_sndFXKeyOff(u32 identifier)
     result = -1;
     if (snd_engine.initialized) {
         hwDisableIrq();
-        result = synthSendKeyOff(identifier);
+        result = pp_synthSendKeyOff(identifier);
         hwEnableIrq();
     }
     return result;

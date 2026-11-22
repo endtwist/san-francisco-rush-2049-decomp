@@ -19,6 +19,7 @@
 #include "musyx_native.h"
 #include "rom_calls.h"
 #include "musyx_voice.h"
+void pp_hwKeyOff(s32 index);
 
 static VidNode *pp_vid_list_find(u32 key);
 static s32 pp_vidGetInternalId(u32 key);
@@ -76,7 +77,7 @@ s32 pp_voiceKillSound(u32 key)
                 result = 0;
                 if (synth_voice_table[index].command00 != 0)
                     pp_voiceKill(&synth_voice_table[index]);
-                hwKeyOff((s32)index);
+                pp_hwKeyOff((s32)index);
             }
             key = next;
         }

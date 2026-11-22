@@ -15,6 +15,9 @@
 #include "native/nat_font.h"
 #include "native/nat_buf.h"
 #include "rom_calls.h"
+void pp_draw_tex_rect(s32 x, s32 y, s32 right, s32 bottom, s32 s, s32 t);
+void pp_ui_palette_set(const u8 *img, s32 mode, s32 pal, s32 bank);
+void pp_ui_clip_rect_set(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 #undef text_glyphs_emit /* rom_calls.h: the registry call macro of this function */
 
@@ -51,13 +54,13 @@ void pp_text_glyphs_emit(const u8 *str, u32 length)
 
     text_font_tables_refresh(0);
     bank = nat_font_current();
-    ui_clip_rect_set(0, 0, (u32)video.width - 1, (u32)video.height - 1);
+    pp_ui_clip_rect_set(0, 0, (u32)video.width - 1, (u32)video.height - 1);
     ui_draw_flags_set(text.flags);
     ui_draw_flags_clear(~text.flags);
     ui_palette_img = NULL;
     if (text.flags & 0x20)
         text.color = (text.color & 0xFFFFFF00u) | (u8)f2u_rz(text_801146BC.fade_amount);      /* byte 3 of the big-endian colour word (0x80149B4B) */
-    ui_palette_set(nat_map_n64(&text.color), (u32)text.tex_fmt, (u32)text.tex_siz, 0);
+    pp_ui_palette_set(&text.color, (u32)text.tex_fmt, (u32)text.tex_siz, 0);
     page_setup((u32)text.page_tex[0]);
     cur_page = 0;
     if (str[0] == 0xFF) { length = (length - 2) & 0xFFFF; s = str + 1; wide = 1; step = 2; }
@@ -92,7 +95,7 @@ void pp_text_glyphs_emit(const u8 *str, u32 length)
             }
             if (bank->hdr.monospace != 0)
                 off = (bank->hdr.fixed_width - (s32)g->b8 + (s32)g->b6 - 1) / 2;
-            draw_tex_rect(off + x, y, g->b8 + (off + x) - g->b6, g->b9 + y - g->b7, g->b6, g->b7);
+            pp_draw_tex_rect(off + x, y, g->b8 + (off + x) - g->b6, g->b9 + y - g->b7, g->b6, g->b7);
             adv = bank->hdr.monospace != 0 ? (s32)bank->hdr.fixed_width : g->b8 - g->b6 + 1;
             x = x + adv + (s8)text.char_gap;
         }

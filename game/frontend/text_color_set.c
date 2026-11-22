@@ -16,6 +16,7 @@
 void pp_text_color_set(s32 mode);
 
 #include <assert.h>
+void pp_set_text_rgba(u8 a, u8 b, u8 c, u8 d);
 
 /* byte `i` (0 = red) of a big-endian colour word */
 static u8 color_byte(u32 word, int i)
@@ -36,13 +37,10 @@ void pp_text_color_set(s32 mode)
         from = text_80118E28.shadow_color_b;
         to = text_80118E28.shadow_color_a;
         amount = unk_8017A630;
-        set_text_rgba(pp_f2i_u8((f32)(s32)color_byte(from, 0) * (1.0f - amount) + (f32)(s32)color_byte(to, 0) * amount),
-                      pp_f2i_u8((f32)(s32)color_byte(from, 1) * (1.0f - amount) + (f32)(s32)color_byte(to, 1) * amount),
-                      pp_f2i_u8((f32)(s32)color_byte(from, 2) * (1.0f - amount) + (f32)(s32)color_byte(to, 2) * amount),
-                      pp_f2i_u8((f32)(s32)color_byte(from, 3) * (1.0f - amount) + (f32)(s32)color_byte(to, 3) * amount));
+        pp_set_text_rgba(pp_f2i_u8((f32)(s32)color_byte(from, 0) * (1.0f - amount) + (f32)(s32)color_byte(to, 0) * amount), pp_f2i_u8((f32)(s32)color_byte(from, 1) * (1.0f - amount) + (f32)(s32)color_byte(to, 1) * amount), pp_f2i_u8((f32)(s32)color_byte(from, 2) * (1.0f - amount) + (f32)(s32)color_byte(to, 2) * amount), pp_f2i_u8((f32)(s32)color_byte(from, 3) * (1.0f - amount) + (f32)(s32)color_byte(to, 3) * amount));
     } else {
         assert(mode >= 0 && mode < 22);
-        set_text_rgba(arr_80118E34[mode].color_0[0], arr_80118E34[mode].color_0[1], arr_80118E34[mode].color_0[2], arr_80118E34[mode].color_0[3]);
+        pp_set_text_rgba(arr_80118E34[mode].color_0[0], arr_80118E34[mode].color_0[1], arr_80118E34[mode].color_0[2], arr_80118E34[mode].color_0[3]);
     }
 }
 

@@ -26,8 +26,8 @@ CC=${CC:-cc}
 SRCS="$(ls "$P"/pa_*.c) $(ls "$G"/ai/ai_*.c 2>/dev/null || true)"
 $CC -O2 -std=gnu11 -ffp-contract=off -fwrapv -fno-strict-aliasing -Wall -Wno-unused-parameter \
     -I"$G" -I"$G/core" -I"$G/runtime" -o "$GCB/oracle_physai" \
-    "$D/oracle_physai.c" $SRCS ${PHYSAI_EXTRA_SRC:-} "$G/runtime/pp_registry.c" "$G/runtime/pp_fallback_rom.c" \
-    "$G/runtime/mipsi.c" "$G/core/core.c" "$G/core/os_shim.c" -lz -lm
+    "$D/oracle_physai.c" $SRCS ${PHYSAI_EXTRA_SRC:-} "$G/runtime/pp_registry.c" "$G/runtime/test/pp_fallback_rom.c" \
+    "$G/runtime/test/mipsi.c" "$G/core/core.c" "$G/core/os_shim.c" -lz -lm
 cat "$D"/cases_physai_*.txt >"$GCB/cases_physai.txt"
 set +e
 "$GCB/oracle_physai" "$GCB/cases_physai.txt" -m "$G/tests/oracle/test/capture_maps.txt" -m "$D/ipa_maps_physai.txt" ${ONLY:+-f $ONLY} -c "$GCB/branches_unexecuted.txt"; rc=$?

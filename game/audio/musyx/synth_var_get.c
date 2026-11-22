@@ -12,6 +12,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+u16 pp_inpGetExCtrl(const VoiceState *voice, u8 controller);
 
 s16 pp_synth_var_get(VoiceState *voice, u8 isController, u8 index);
 
@@ -19,7 +20,7 @@ s16 pp_synth_var_get(VoiceState *voice, u8 isController, u8 index)
 {
     s32 value;
     if (isController)
-        return (s16)(u16)inpGetExCtrl(nat_map_n64(voice), index);
+        return (s16)(u16)pp_inpGetExCtrl(voice, index);
     index = (u8)(index & 31);
     value = index < 16 ? (s32)voice->variables[index] : (s32)arr_8004BE98[index - 16].word;
     return (s16)value;

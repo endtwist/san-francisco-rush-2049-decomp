@@ -31,7 +31,7 @@ mkdir -p "$B"
 JOBS=$( (sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo 4) | head -1); M=${GC_MAX_JOBS:-4}; [ "$JOBS" -gt "$M" ] && JOBS=$M   # min(ncpu, GC_MAX_JOBS=4), 
 
 [ -f "$D/sources.mk" ] || { echo "FAIL wave2/loop: tests/oracle_loop/sources.mk missing"; exit 1; }
-[ -f "$ROOT/game/runtime/mipsi.c" ] || { echo "FAIL wave2/loop: the runtime game/runtime missing"; exit 1; }
+[ -f "$ROOT/game/runtime/test/mipsi.c" ] || { echo "FAIL wave2/loop: the runtime game/runtime missing"; exit 1; }
 
 echo "== build (wave2/loop ports + oracle) =="
 if ! make -s -C "$D" -j"$JOBS" BUILD="$B" lib oracle >"$B/build.log" 2>&1; then
@@ -54,7 +54,7 @@ grep -E '^(FAIL|KFAIL|XPASS) ' "$B/oracle.log"
 sed -n '/^functions: /,$p' "$B/oracle.log" | sed 's/ported oracle/wave2\/loop oracle/'
 echo "per-function report: $B/report.tsv   full log: $B/oracle.log"
 #  evidence gate: the same ports + cases through the shared driver
-# game/runtime/oracle.c (caller frame from the ROM disassembly, caller
+# game/runtime/test/oracle.c (caller frame from the ROM disassembly, caller
 # stack compared, VACUOUS = all-pass but the ROM wrote 0 compared bytes: not a pass)
 echo "== evidence (shared oracle, ; VACUOUS is not counted as validated) =="
 M64CTL="$M64CTL" W2CAP="$W2CAP" sh "$ROOT/tools/port/w2_evidence.sh" loop "$D" "$B" -- "$D/test/cases.txt" "$D/test/cases_designed.txt" "$D"/test/cases_designed_audio16*.txt -- -a "$D/test/ipa_maps.txt" -s "$D/test/os_stubs.txt" || rc=1

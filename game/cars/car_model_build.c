@@ -24,6 +24,8 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
+void pp_scene_node_tex_set(s16 node_index, s32 value, s32 word);
+void pp_car_paint_palette_build(s16 index, s16 palette, u8 first, u8 second, u8 third);
 
 void pp_car_model_build(s16 index, s16 palette, s32 mode);
 
@@ -47,7 +49,7 @@ void pp_car_model_build(s16 index, s16 palette, s32 mode)
     slot->body_10 = scene_node_create_owned(NAT_AT(texframes, resource_index + 1).tex_id_0, palette, (s16)slot->id_0[0], base | 128, index, (s16)-1, mode);
     slot->node = scene_node_create_owned(NAT_AT(texframes, resource_index + 2).tex_id_0, palette, (s16)slot->id_0[0], base | 2637952, index, (s16)-1, mode);
     texture = NAT_AT(arr_80161368, 9);   /* the texture index word of the model file, the tenth halfword of the table */
-    scene_node_tex_set((s16)slot->node, (s32)(nat_map_n64(NAT_AT(arr_80151AE8, texture >> 10).first) + (u32)((texture & 1023) * 36)), -1);
+    pp_scene_node_tex_set((s16)slot->node, (s32)(nat_map_n64(NAT_AT(arr_80151AE8, texture >> 10).first) + (u32)((texture & 1023) * 36)), -1);
     model = &NAT_AT(models, (s16)slot->node);
     if (!mode) {
         model->v3C = unk_8011AE58.unk_0;
@@ -67,9 +69,9 @@ void pp_car_model_build(s16 index, s16 palette, s32 mode)
     if (unk_80156994 || track_index >= 6) {
         car = index % 13;
         variant = NAT_AT(slots, car).kind_7 == 6 ? car + 1 : 0;
-        scene_node_tex_set((s16)slot->details_1C_[0], nat_map_n64(NAT_AT(texdef_ref, 3 + NAT_AT(car_tex_index, variant * 13 + car)).def), -1);
+        pp_scene_node_tex_set((s16)slot->details_1C_[0], nat_map_n64(NAT_AT(texdef_ref, 3 + NAT_AT(car_tex_index, variant * 13 + car)).def), -1);
     } else {
-        scene_node_tex_set((s16)slot->details_1C_[0], nat_map_n64(NAT_AT(texdef_ref, 16).def), -1);
+        pp_scene_node_tex_set((s16)slot->details_1C_[0], nat_map_n64(NAT_AT(texdef_ref, 16).def), -1);
     }
     if (mode) {
         for (k = 4; k < 9; k++)
@@ -86,7 +88,7 @@ void pp_car_model_build(s16 index, s16 palette, s32 mode)
         values = NAT_AT(arr_8011AF90, track_index);
         state->texture0 = (u32)(s32)nat_peek_u32(values);
         state->texture1 = (u32)(s32)nat_peek_u32(values);
-        car_paint_palette_build(index, NAT_AT(slots, index).model, (u8)vehicle->tune, (u8)vehicle->variant, (u8)vehicle->style);
+        pp_car_paint_palette_build(index, NAT_AT(slots, index).model, (u8)vehicle->tune, (u8)vehicle->variant, (u8)vehicle->style);
     }
     car_parts_color_set(index, nat_map_n64(&unk_8011AE58));
 }

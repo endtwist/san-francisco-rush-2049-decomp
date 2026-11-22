@@ -23,6 +23,8 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
+u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);
+s32 pp_voice_is_active(s32 id);
 
 void pp_sound_emitter_schedule(void);
 
@@ -97,7 +99,7 @@ void pp_sound_emitter_schedule(void)
             advance = 1;
             if (n64 != 0) {
                 node = node_obj(n64);
-                advance = node->state_s32 == 2 && node->msg_count == 0 && voice_is_active(node->voice_link) == 0;
+                advance = node->state_s32 == 2 && node->msg_count == 0 && pp_voice_is_active(node->voice_link) == 0;
                 if (advance)
                     snd_node_free(n64);
             }
@@ -113,7 +115,7 @@ void pp_sound_emitter_schedule(void)
                     event_free(nat_map_n64(ev));
                 } else {
                     ev->flag24 = (u8)(index + 1);
-                    played = snd_play(emitter_id(ev, index), ev->data, ev->func, ev->type);
+                    played = pp_snd_play(emitter_id(ev, index), ev->data, ev->func, ev->type);
                     ev->link = played;
                     node = node_obj((u32)snd_handle_lookup(played));
                     node->camera = (heap_800C84FC_2816 *)ev;     /* the owner word of the node: here the emitter record */

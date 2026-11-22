@@ -12,6 +12,10 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+s32 pp_synth_fx_set_pan(u32 identifier, u8 value);
+s32 pp_synth_fx_set_span(u32 identifier, u8 value);
+s32 pp_synth_fx_set_doppler(u32 identifier, u16 value);
+s32 pp_synth_fx_set_volume(u32 identifier, u8 value);
 
 void pp_s3d_fx_params_set(Emitter *em, f32 vol, f32 xPan, f32 yPan, f32 zPan, f32 doppler);
 
@@ -21,13 +25,13 @@ void pp_s3d_fx_params_set(Emitter *em, f32 vol, f32 xPan, f32 yPan, f32 zPan, f3
     u32 identifier = em->handle;
     (void)yPan;
     if (em->flags & 1048576u) {
-        synth_fx_set_volume(identifier, (u8)s3d_clamp_7bit((u8)pp_f2i_u32((em->fade * vol) * 127.0f)));
+        pp_synth_fx_set_volume(identifier, (u8)s3d_clamp_7bit((u8)pp_f2i_u32((em->fade * vol) * 127.0f)));
     } else {
-        synth_fx_set_volume(identifier, (u8)s3d_clamp_7bit((u8)pp_f2i_u32(vol * 127.0f)));
+        pp_synth_fx_set_volume(identifier, (u8)s3d_clamp_7bit((u8)pp_f2i_u32(vol * 127.0f)));
     }
-    synth_fx_set_pan(identifier, (u8)s3d_clamp_7bit((u8)pp_f2i_u32((1.0f + xPan) * 64.0f)));
-    synth_fx_set_span(identifier, (u8)s3d_clamp_7bit((u8)pp_f2i_u32((1.0f - zPan) * 64.0f)));
-    synth_fx_set_doppler(identifier, (u16)s3d_clamp_14bit(pp_f2i_u32(doppler * 8192.0f)));
+    pp_synth_fx_set_pan(identifier, (u8)s3d_clamp_7bit((u8)pp_f2i_u32((1.0f + xPan) * 64.0f)));
+    pp_synth_fx_set_span(identifier, (u8)s3d_clamp_7bit((u8)pp_f2i_u32((1.0f - zPan) * 64.0f)));
+    pp_synth_fx_set_doppler(identifier, (u16)s3d_clamp_14bit(pp_f2i_u32(doppler * 8192.0f)));
 }
 
 PPRet pp_thunk_s3d_fx_params_set(const PPArg *a)

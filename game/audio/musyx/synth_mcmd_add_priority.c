@@ -9,6 +9,7 @@
 #include "rom_calls.h"
 #include "native/types.h"
 #include "native/nat.h"
+void pp_voiceSetPriority(VoiceState *state, u8 channel);
 
 u8 pp_synth_mcmd_add_priority(VoiceState *state, MacroCommand *command);
 
@@ -27,7 +28,7 @@ u8 pp_synth_mcmd_add_priority(VoiceState *state, MacroCommand *command)
             {
                 value = (s16)(value > 255 ? 255 : value);
             }
-        voiceSetPriority(nat_map_n64(state), (u8)value);
+        pp_voiceSetPriority(state, (u8)value);
         return 0;
     }
 }

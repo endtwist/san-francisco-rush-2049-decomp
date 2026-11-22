@@ -25,6 +25,7 @@
 #include "native/nat.h"
 #include "native/nat_ghost.h"
 #include "rom_calls.h"
+u32 pp_heap_handle_alloc(Heap *heap, u32 size);
 
 void pp_ghost_load_inflate(PakEntrySlot *h);
 
@@ -36,7 +37,7 @@ void pp_ghost_load_inflate(PakEntrySlot *h)
     if (block->offset == NULL) {
         s32 inflated;
 
-        entry->samples = (GhostDataHandle *)nat_obj_at(NAT_SID_GhostDataHandle, (u32)heap_handle_alloc(0, block->samples_bytes));
+        entry->samples = (GhostDataHandle *)nat_obj_at(NAT_SID_GhostDataHandle, (u32)pp_heap_handle_alloc(NULL, block->samples_bytes));
         block->offset = entry->samples->samples;
         inflated = inflate_ram(nat_map_n64(block) + 88u, (s32)block->bytes, nat_map_n64(block->offset));
         block->tail = (u32)(inflated / 3);

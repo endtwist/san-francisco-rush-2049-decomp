@@ -5,7 +5,7 @@
 #
 # Called by game/tests/oracle_<batch>/test.sh AFTER the batch's own oracle build
 # (BUILD_DIR holds its objects). Relinks the batch's validation objects with the
-# shared driver game/runtime/oracle.c in place of the batch's copy of it
+# shared driver game/runtime/test/oracle.c in place of the batch's copy of it
 # (same ports, registry, mipsi, ROM fallback), and runs the batch's case files
 # through it, sharded by function. The shared driver adds what the batch copies
 # lack: per-function caller-frame replication from the ROM disassembly, caller

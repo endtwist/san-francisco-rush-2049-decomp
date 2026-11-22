@@ -11,6 +11,7 @@
 #include "native/types.h"
 #include "musyx_native.h"
 #include "rom_calls.h"
+u32 pp_sndBSearch(u32 key, u32 base, s32 count, s32 size, u32 compare);
 
 u32 pp_dataGetKeymap(u16 key);
 
@@ -18,7 +19,7 @@ u32 pp_dataGetKeymap(u16 key)
 {
     unk_80042684 = key;
     /* the key record starts 4 bytes before its only member */
-    data_lookup.keymap_result = MX_PTR(arr_8003C618_t, sndBSearch(MX_ADDR(&unk_80042684) - 4u, MX_ADDR(&arr_8003C618[0]), data_registry.keymap_count, 8, 0x80016E40u));
+    data_lookup.keymap_result = MX_PTR(arr_8003C618_t, pp_sndBSearch(MX_ADDR(&unk_80042684) - 4u, MX_ADDR(&arr_8003C618[0]), data_registry.keymap_count, 8, 0x80016E40u));
     if (data_lookup.keymap_result != 0)
         return data_lookup.keymap_result->payload;
     return 0;

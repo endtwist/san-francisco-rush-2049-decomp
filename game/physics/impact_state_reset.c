@@ -15,6 +15,7 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
+void pp_snd_free(s32 h);
 
 void pp_impact_state_reset(s16 slot);
 
@@ -29,7 +30,7 @@ void pp_impact_state_reset(s16 slot)
         point->force = 0.0f;
         point->timestamp = 0.0f;
     }
-    snd_free(NAT_AT(impact_snd_handle, slot));
+    pp_snd_free(NAT_AT(impact_snd_handle, slot));
     NAT_AT(impact_snd_handle, slot) = -1;
     NAT_AT(impact_scrape_state, slot) = 0;
     NAT_AT(impact_state_80140B10, slot).scrape_time = 0.0f;

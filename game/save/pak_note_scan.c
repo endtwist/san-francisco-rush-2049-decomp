@@ -1,7 +1,7 @@
 /*
  * pak_note_scan — scans each port's pak notes for the game's own saves.
  *
- * Calls pak_poll(a0, a1), then waits out a frame counter (0x8011742C).
+ * Calls pp_pak_poll(a0, a1), then waits out a frame counter (0x8011742C).
  * For each port that has a usable pak and has not been scanned (flags at
  * 0x80117434), it walks the port's note list, keeping notes whose name
  * at +18 matches the game's note name (string at 0x801211BC). A note
@@ -29,6 +29,7 @@
 #include "native/nat_stage.h"
 #include "native/nat_str.h"
 #include "rom_calls.h"
+void pp_pak_poll(s32 unused, s32 quiet);
 
 void pp_pak_note_scan(u32 a0, u32 a1);
 
@@ -95,7 +96,7 @@ void pp_pak_note_scan(u32 a0, u32 a1)
     s32 port;
     s8 current;
 
-    pak_poll(a0, a1);
+    pp_pak_poll(a0, a1);
     if (pak_scan.wait_frames >= 2) {
         pak_scan.wait_frames = (s8)(pak_scan.wait_frames - 1);
         return;

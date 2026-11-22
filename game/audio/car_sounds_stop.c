@@ -26,6 +26,7 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
+void pp_snd_free(s32 h);
 
 void pp_car_sounds_stop(Car *car);
 
@@ -64,13 +65,13 @@ void pp_car_sounds_stop(Car *car)
         impact = &NAT_AT(layers, slot);
         for (i = 0; i < 3; i++)
             layer_stop(impact->handle[i], nat_map_n64(&impact->handle[i]), 0);
-        snd_free(NAT_AT(impact_snd_handle, slot));
+        pp_snd_free(NAT_AT(impact_snd_handle, slot));
         NAT_AT(impact_snd_handle, slot) = -1;
         NAT_AT(impact_scrape_state, slot) = 0;
         NAT_AT(impact_state_80140B10, slot).scrape_time = 0.0f;
-        snd_free(NAT_AT(arr_801407E0, slot));
+        pp_snd_free(NAT_AT(arr_801407E0, slot));
         NAT_AT(arr_801407E0, slot) = -1;
-        snd_free(NAT_AT(arr_801407C0, slot));
+        pp_snd_free(NAT_AT(arr_801407C0, slot));
         NAT_AT(arr_801407C0, slot) = -1;
     }
 }

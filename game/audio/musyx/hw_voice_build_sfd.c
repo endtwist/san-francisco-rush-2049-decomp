@@ -10,7 +10,7 @@
  * end of a one-shot. For ADPCM data (format 3: 64-sample blocks of 0x28
  * bytes after a 0x100-byte codebook) or PCM16 (format 0) it records the
  * source addresses and lengths, going through hw_sample_cache_resolve() for
- * streamed samples (flag bit 0) and hw_codebook_fetch() for the codebook, or
+ * streamed samples (flag bit 0) and pp_hw_codebook_fetch() for the codebook, or
  * pointing straight into RAM otherwise. It then steps the envelope with
  * hw_env_update(), converts the four voice gains into the record's start
  * values and per-frame steps (the steps are skipped for a voice that has

@@ -27,6 +27,8 @@
 #include "audio/nat_frame.h"
 #include "native/nat_stage.h"
 #include "rom_calls.h"
+u32 pp_heap_handle_alloc(Heap *heap, u32 size);
+s32 pp_pak_err_map(s32 error);
 
 extern void pak_error_box(u32 box, s32 mode, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6);   /* frontend/pak_error_box.c: the only target of pak_80144008.error_callback (nat_dispatch.h NAT_PAK_ERROR_TARGETS) */
 
@@ -60,7 +62,7 @@ void pp_pak_note_load(PakNoteHandle *node, s32 offset, s32 size)
         return;
     }
     ctl = &NAT_AT(paks, port);
-    h = (u32)heap_handle_alloc(0, (u32)NAT_AT(ctl->file_bitmap, index) + req->length);
+    h = (u32)pp_heap_handle_alloc(NULL, (u32)NAT_AT(ctl->file_bitmap, index) + req->length);
     req->enabled = (s32)h;
     rom_memset(nat_peek_u32(h) + req->length, 0, NAT_AT(ctl->file_bitmap, index));
     rom_osInvalDCache(nat_peek_u32((u32)req->enabled), req->length);
@@ -74,7 +76,7 @@ void pp_pak_note_load(PakNoteHandle *node, s32 offset, s32 size)
             NAT_AT(ctl->file_busy, index) = (s8)((u32)size != req->length);
             return;
         }
-        ctl->status = (u32)pak_err_map(result);
+        ctl->status = (u32)pp_pak_err_map(result);
         if ((s32)ctl->status == 9) {
             rom_osSendMesg(PAK_QUEUE, 0, 0);
             pak_note_delete(nat_map_n64(node));

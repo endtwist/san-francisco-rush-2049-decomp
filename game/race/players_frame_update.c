@@ -12,6 +12,7 @@
 #include "native/nat.h"
 #include "rom_calls.h"
 #include "race/native_bound.h"
+void pp_car_sounds_stop(Car *car);
 
 void pp_players_frame_update(void);
 
@@ -20,7 +21,7 @@ void pp_players_frame_update(void)
     s32 i;
     running = 0;
     for (i = 0; i < num_cars; i++)
-        car_sounds_stop(nat_map_n64(&cars[nb_idx(i, 6)]));
+        pp_car_sounds_stop(&cars[nb_idx(i, 6)]);
     if (!(gstate & 8))
         rumble_init_all();
 }

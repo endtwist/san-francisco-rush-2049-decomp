@@ -12,6 +12,7 @@
 #include "native/types.h"
 #include "musyx_native.h"
 #include "rom_calls.h"
+u32 pp_sndBSearch(u32 key, u32 base, s32 count, s32 size, u32 compare);
 
 u32 pp_dataGetMacro(u16 key);
 
@@ -30,7 +31,7 @@ u32 pp_dataGetMacro(u16 key)
         unk_80042630 = first;
         MX_CHECK(first, arr_8003E228);
         /* the key record starts 4 bytes before its only member */
-        data_lookup.macro_result = MX_PTR(arr_8003E228_t, sndBSearch(MX_ADDR(&unk_80042638) - 4u, MX_ADDR(&arr_8003E228[first]), count, 8, 0x80016BF8u));
+        data_lookup.macro_result = MX_PTR(arr_8003E228_t, pp_sndBSearch(MX_ADDR(&unk_80042638) - 4u, MX_ADDR(&arr_8003E228[first]), count, 8, 0x80016BF8u));
         if (data_lookup.macro_result != 0) {
             return data_lookup.macro_result->payload;
         }

@@ -8,7 +8,7 @@
  * non-o32 register (IPA) and the direct case is flagged.
  *   ipacheck CASEFILE ADDRMAP   (ADDRMAP: "NAME HEXADDR SIG" lines)
  *   prints: NAME DUMP  OK|IPA|FAULT
- * Build: cc -O2 -I game/runtime ipacheck.c game/runtime/mipsi.c -lz */
+ * Build: cc -O2 -I game/runtime ipacheck.c game/runtime/test/mipsi.c -lz */
 #include "mipsi.h"
 #include <stdio.h>
 #include <stdlib.h>

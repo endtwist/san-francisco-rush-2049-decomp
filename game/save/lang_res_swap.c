@@ -14,6 +14,7 @@
 #include "native/types.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
+s32 pp_res_slot_find(s32 arg0, s8 arg1);
 
 void pp_lang_res_swap(s32 arg0, s32 arg1);
 
@@ -23,8 +24,8 @@ void pp_lang_res_swap(s32 arg0, s32 arg1)
     s32 v;
     ResSlot *slot;
 
-    if (res_slot_find(arg1, (s8)-1) < 0) {
-        v = res_slot_find(arg0, (s8)-1);
+    if (pp_res_slot_find(arg1, (s8)-1) < 0) {
+        v = pp_res_slot_find(arg0, (s8)-1);
         if (v >= 0) {
             if (taskcount != 0) {
                 do {

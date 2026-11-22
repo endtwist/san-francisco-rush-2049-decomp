@@ -27,6 +27,7 @@
 #include "native/nat.h"
 #include "musyx_native.h"
 #include "rom_calls.h"
+u8 pp_hwIsActive(s32 index);
 
 void pp_macHandle(VoiceState *v);
 
@@ -262,7 +263,7 @@ void pp_macHandle(VoiceState *v)
         v->wait_base = now;
     }
     if (f & 0x100000u) {
-        if (hwIsActive(v->identifier & 0xFF) == 0) {
+        if (pp_hwIsActive(v->identifier & 0xFF) == 0) {
             u32 fl = v->flags, now = v->wait_clock;
             v->flags = fl & 0xFFEFFFFFu;
             v->deadline9C = 0;

@@ -17,6 +17,7 @@
 #include "native/nat_audio_types.h"
 #include "native/nat_idx.h"
 #include "rom_calls.h"
+u8 pp_inpTranslateExCtrl(u8 controller);
 
 void pp_synth_input_select(VoiceState *state, ControlInput *control, MacroCommand *command, u32 flag);
 
@@ -33,7 +34,7 @@ void pp_synth_input_select(VoiceState *state, ControlInput *control, MacroComman
     }
     if (control->count < 4) {
         index = control->count++;
-        control->source[NAT_IDX(index, 4)].controller = (u8)inpTranslateExCtrl((u8)(command->word0 >> 8));
+        control->source[NAT_IDX(index, 4)].controller = (u8)pp_inpTranslateExCtrl((u8)(command->word0 >> 8));
         control->source[index].combine = combination;
         control->source[index].scale = (s16)pp_div_s32((s16)(command->word0 >> 16) * 256, 100);
     }

@@ -1,7 +1,7 @@
 /*
  * circuit_code_build — packs a circuit session into the bit stream.
  *
- * Starts an 86-bit code stream (code_bits_begin(86, 14)) and writes the
+ * Starts an 86-bit code stream (pp_code_bits_begin(86, 14)) and writes the
  * current player's circuit session fields into it: the bytes at session
  * offsets +8 (3 bits), +5 (1 bit), +9 (5 bits), the word at +12 (20 bits)
  * and the byte at +7 (3 bits), then the 9-bit score of each of the six
@@ -22,6 +22,8 @@
 #include "native/profile_types.h"
 #include "native/nat_thunk.h"
 #include "rom_calls.h"
+s32 pp_code_bits_write(u32 value, u32 nbits);
+s32 pp_code_bits_begin(u32 a, u32 b);
 
 void pp_circuit_code_build(s32 arg0, const ProfileOwner *owner);
 
@@ -32,14 +34,14 @@ void pp_circuit_code_build(s32 arg0, const ProfileOwner *owner)
 
     circuit_session_rebuild();
     circuit.race_index = (s8)(circuit.race_index - 1);
-    code_bits_begin(86u, 14u);
-    code_bits_write((u32)(s32)session->b8, 3u);
-    code_bits_write(session->b5, 1u);
-    code_bits_write((u32)(s32)session->b9, 5u);
-    code_bits_write(session->w12, 20u);
-    code_bits_write(session->b7, 3u);
+    pp_code_bits_begin(86u, 14u);
+    pp_code_bits_write((u32)(s32)session->b8, 3u);
+    pp_code_bits_write(session->b5, 1u);
+    pp_code_bits_write((u32)(s32)session->b9, 5u);
+    pp_code_bits_write(session->w12, 20u);
+    pp_code_bits_write(session->b7, 3u);
     for (i = 0; i < 6; i++)
-        code_bits_write(gShadowTextureId[i].h2, 9u);
+        pp_code_bits_write(gShadowTextureId[i].h2, 9u);
     code_string_encode(arg0);
 }
 

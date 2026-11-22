@@ -12,6 +12,7 @@
 #include "native/nat.h"
 #include "rom_calls.h"
 #include "musyx_native.h"
+s32 pp_dataInsertLayer(u16 id, u32 payload, u16 parameter);
 
 void pp_snd_group_insert_layers(const u8 *ids, const u8 *resources);
 
@@ -22,7 +23,7 @@ void pp_snd_group_insert_layers(const u8 *ids, const u8 *resources)
     while ((id = mxr_be16(ids)) != 65535) {
         entry = (const u8 *)mxr_from(snd_pool_find_layer(id, nat_map_n64(resources)));
         if (entry != NULL) {
-            dataInsertLayer(id, nat_map_n64(entry + 12), mxr_be16(entry + 10));
+            pp_dataInsertLayer(id, nat_map_n64(entry + 12), mxr_be16(entry + 10));
         }
         ids += 2;
     }

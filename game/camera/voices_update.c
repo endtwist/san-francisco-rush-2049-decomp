@@ -25,6 +25,8 @@
 #include "native/nat.h"
 #include "native/nat_voice.h"
 #include "rom_calls.h"
+void pp_snd_set_mono(u8 value);
+s32 pp_snd_voice_start(rec57_t *voice, f32 volume, f32 pan);
 #undef sndFXCheck                /* the converted synth and voice calls, called directly */
 #undef snd_fx_panning
 #undef snd_fx_surround_pan
@@ -134,7 +136,7 @@ static void request_run(heap_800A4CB8_1536 *req)
         return;
     switch (req->kind) {
     case REQ_START:
-        if (snd_voices_total > 0 && snd_voice_start(nat_map_n64(voice), req->value, req->stream) != 0) {
+        if (snd_voices_total > 0 && pp_snd_voice_start(voice, req->value, req->stream) != 0) {
             snd_voices_total = snd_voices_total - 1;
             request_release(req);
         } else {
@@ -154,7 +156,7 @@ static void request_run(heap_800A4CB8_1536 *req)
             request_defer(req);
         break;
     case REQ_MONO:
-        snd_set_mono(pp_f2i_s32(req->value) & 255);
+        pp_snd_set_mono(pp_f2i_s32(req->value) & 255);
         request_release(req);
         break;
     default:

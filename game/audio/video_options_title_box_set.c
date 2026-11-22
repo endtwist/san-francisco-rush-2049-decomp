@@ -24,6 +24,7 @@
 #include "native/nat_str.h"
 #include "render/rdl_text.h"
 #include "rom_calls.h"
+arr_80116DE4_t * pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
 #undef text_font_set   /* rom_calls.h: the registry calls; the text routines below are called directly */
 #undef text_width
 #undef text_line_height
@@ -65,7 +66,7 @@ void pp_video_options_title_box_set(void)
     if (video_options.title_box != 0) {
         ui_box_move((u32)video_options.title_box, (u32)(0x98 - half_w), 6, (u32)(half_w + 0xA8), line + 0xE);
     } else {
-        video_options.title_box = (s32)ui_box_create((u32)(0x98 - half_w), 6, (u32)(half_w + 0xA8), line + 0xE, 0xB0, 0, 0, 0);
+        video_options.title_box = (s32)pp_ui_box_create((u32)(0x98 - half_w), 6, (u32)(half_w + 0xA8), line + 0xE, 0xB0, 0, 0, 0);
     }
     nat_local_release(buf);
 }

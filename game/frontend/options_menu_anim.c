@@ -19,6 +19,7 @@
 #include "native/nat_bounds.h"
 #include "audio/nat_frame.h"
 #include "rom_calls.h"
+void pp_scene_node_tex_set(s16 node_index, s32 value, s32 word);
 
 void pp_options_menu_anim(void);
 
@@ -152,8 +153,8 @@ void pp_options_menu_anim(void)
             name = MBOX_FindTexture_Err(0x80121048u, nat_map_n64(NAT_FRAME_SLOT(FRAME, SLOT_ERR)), 0, (s32)(s8)(lang.unk_0_0 - 1), 1);
         else
             name = MBOX_FindTexture_Err(0x80121058u, nat_map_n64(NAT_FRAME_SLOT(FRAME, SLOT_ERR)), 0, (s32)(s8)(lang.unk_0_0 - 1), 1);
-        scene_node_tex_set((s16)row->handle, name, -1);
-        scene_node_tex_set((s16)row2->handle, name, -1);
+        pp_scene_node_tex_set((s16)row->handle, name, -1);
+        pp_scene_node_tex_set((s16)row2->handle, name, -1);
         if (1.4e2f < row->pos[1] || row->pos[1] < -1.6e2f)
             row->alpha = 0;
         else if (1.0e2f < row->pos[1])

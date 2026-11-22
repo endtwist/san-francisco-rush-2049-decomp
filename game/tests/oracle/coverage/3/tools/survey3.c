@@ -1,4 +1,4 @@
-/* coverage/3 copy of game/runtime/survey.c with MAXF raised (extra overlay parents). */
+/* coverage/3 copy of game/runtime/test/survey.c with MAXF raised (extra overlay parents). */
 /* survey.c — which game functions does each game function reach when run in
  * mipsi from a real dump with zero args? Used to find capture parents
  * (contexts that reach a target with REAL arguments and memory).

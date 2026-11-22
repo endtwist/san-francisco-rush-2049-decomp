@@ -17,6 +17,7 @@
 #include "native/nat_buf.h"
 #include "native/nat_str.h"
 #include "rom_calls.h"
+void pp_text_draw(s16 x, s16 y, const u8 *object);
 
 s32 pp_text_font_set(s32 selection);
 void pp_text_color_set(s32 mode);
@@ -67,11 +68,10 @@ void pp_prompt_box_text_draw(s32 row, s32 col)
         flag = r->enabled;
         slot_locked(flag ? 11 : 10);
         pp_text_color_set(flag ? 1 : 0x16);
-        text_draw((s32)(s16)cx, (s32)(s16)(base - (flag ? 0 : 1) + n), nat_map_n64(nat_str_entry(lang_text.strs, 0x3B0)));
+        pp_text_draw((s32)(s16)cx, (s32)(s16)(base - (flag ? 0 : 1) + n), nat_str_entry(lang_text.strs, 0x3B0));
         slot_locked(flag ? 10 : 11);
         pp_text_color_set(flag ? 0x16 : 1);
-        text_draw((s32)(s16)cx, (s32)(s16)(base - (flag ? 1 : 0)),
-                  nat_map_n64(nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 0x32) * 4u)));
+        pp_text_draw((s32)(s16)cx, (s32)(s16)(base - (flag ? 1 : 0)), nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 0x32) * 4u));
     }
     justify_v = 3;
     justify = 0;

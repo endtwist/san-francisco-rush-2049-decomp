@@ -14,6 +14,8 @@
 #include "native/nat_bounds.h"
 #include "native/nat_buf.h"
 #include "rom_calls.h"
+u32 pp_bsearch(u32 key, u32 base, u32 n, u32 size, u32 compar);
+s8 pp_res_slot_loaded_get(s32 arg0);
 
 s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);
 
@@ -47,10 +49,10 @@ s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain)
         last = (s8)(lang.unk_0_0 - 1);
     }
     for (i = first; i <= last; i++) {
-        if ((s8)res_slot_loaded_get(i) == 0) {
+        if ((s8)pp_res_slot_loaded_get(i) == 0) {
             continue;
         }
-        found = rom_bsearch(key_addr, bank_addr(&NAT_AT(model_tabs, i)), (u32)NAT_AT(model_tabs, i).count, 88u, 0x80095120u);
+        found = pp_bsearch(key_addr, bank_addr(&NAT_AT(model_tabs, i)), (u32)NAT_AT(model_tabs, i).count, 88u, 0x80095120u);
         if (found != 0) {
             break;
         }

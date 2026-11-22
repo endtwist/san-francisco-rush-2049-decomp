@@ -16,6 +16,8 @@
 #include "native/nat_buf.h"
 #include "native/nat_text.h"
 #include "rom_calls.h"
+s32 pp_text_byte_len(const u8 *str, s16 max);
+void pp_text_glyphs_emit(const u8 *str, u32 length);
 
 #undef text_draw_string /* rom_calls.h: the registry call macro of this function */
 
@@ -45,8 +47,8 @@ void pp_text_draw_string(const u8 *str, s16 len)
     f32 fade;
 
     if (unk_80114744.unk_0 >= 0.0f) {
-        n = text_byte_len(nat_map_n64(str), len);
-        text_glyphs_emit(nat_map_n64(str), (u16)n);
+        n = pp_text_byte_len(str, len);
+        pp_text_glyphs_emit(str, (u16)n);
         return;
     }
     if (unk_8011473C != 0) {
@@ -79,7 +81,7 @@ void pp_text_draw_string(const u8 *str, s16 len)
     fade = text_801146BC.fade_amount;
     if (track_801527A4.amount != fade) needed += 5;
     if (track_801527A4.shadow_color != text.color) needed += 5;
-    n = text_byte_len(nat_map_n64(str), len);
+    n = pp_text_byte_len(str, len);
     at = text_cmd_count;
     if (at + (needed + n + 2) >= QUEUE_END) {
         rom_osSendMesg(QLOCK, 0, 0);

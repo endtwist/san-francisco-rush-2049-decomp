@@ -2,7 +2,7 @@
  * synth_mcmd_set_adsr — SoundMacro command 0x0C (SETADSR): loads an
  * envelope.
  *
- * Fetches the curve named in the command (dataGetCurve()), byte-swaps its
+ * Fetches the curve named in the command (pp_dataGetCurve()), byte-swaps its
  * four u16 fields (attack, decay, sustain, release), hands them to
  * hwSetADSR() for the voice's hardware voice and sets flag 0x200. Does
  * nothing if the curve is missing.
@@ -14,6 +14,7 @@
 #include "native/nat.h"
 #include "../nat_frame.h"
 #include "rom_calls.h"
+u32 pp_dataGetCurve(u16 key);
 
 u8 pp_synth_mcmd_set_adsr(VoiceState *state, cmd_t *command);
 
@@ -28,7 +29,7 @@ u8 pp_synth_mcmd_set_adsr(VoiceState *state, cmd_t *command)
     u16 decay;
     u16 sustain;
     u16 release;
-    curve = dataGetCurve((u16)(command->unk_0 >> 8));
+    curve = pp_dataGetCurve((u16)(command->unk_0 >> 8));
     if (curve != 0) {
         table = (heap_80097798_12544 *)nat_obj_at(NAT_SID_heap_80097798_12544, curve);
         attack = (u16)((table->attack >> 8) | (table->attack << 8));

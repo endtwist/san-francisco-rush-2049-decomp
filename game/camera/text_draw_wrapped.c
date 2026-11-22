@@ -20,8 +20,11 @@
 #include "native/nat.h"
 #include "native/nat_buf.h"
 #include "rom_calls.h"
+s32 pp_font_char_width(u16 id);
 
 #undef text_draw_wrapped /* rom_calls.h: the registry call macro of this function */
+s32 pp_text_width(const u8 *str, s16 maxlen);        /* frontend/text_width.c */
+void pp_text_draw_string(const u8 *str, s16 len);    /* frontend/text_draw_string.c */
 
 void pp_text_draw_wrapped(s16 x, s16 y, s16 width, s16 height, s16 page, s16 skip_lines, u8 *str);
 
@@ -89,7 +92,7 @@ void pp_text_draw_wrapped(s16 x, s16 y, s16 width, s16 height, s16 page, s16 ski
             }
             if (ch == 0 || ch == 13 || ch == 10)
                 break;
-            line_width = (s16)(line_width + font_char_width((u16)ch));
+            line_width = (s16)(line_width + pp_font_char_width((u16)ch));
             if (ch != 32)
                 line_width = (s16)(line_width + spacing);
             else if (last_space != scan - step)
@@ -119,7 +122,7 @@ void pp_text_draw_wrapped(s16 x, s16 y, s16 width, s16 height, s16 page, s16 ski
                     saved_byte = line_start[-1];
                     line_start[-1] = 255;
                 }
-                pixels = text_width(nat_map_n64(drawn), count);
+                pixels = pp_text_width(drawn, count);
                 if ((s32)justify == 1)
                     draw_x = (s16)(x - (pixels >> 1));
                 else if ((s32)justify == 2)
@@ -130,7 +133,7 @@ void pp_text_draw_wrapped(s16 x, s16 y, s16 width, s16 height, s16 page, s16 ski
                     text.x = draw_x;
                 if (cursor_y != -32768)
                     text.y = cursor_y;
-                text_draw_string(nat_map_n64(drawn), count);
+                pp_text_draw_string(drawn, count);
                 if (wide)
                     line_start[-1] = saved_byte;
             }

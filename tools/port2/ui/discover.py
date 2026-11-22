@@ -2,7 +2,7 @@
 """tools/port2/ui/discover.py — real call contexts for the wave-2 `ui` batch.
 
 Same method as tools/port/discover.py (read-only reuse of its helpers and of
-game/runtime/survey.c): every game function is run with zero args in
+game/runtime/test/survey.c): every game function is run with zero args in
 mipsi on every distinct full 8 MB RDRAM dump; a parent that reaches a batch
 function T is a capture context for T. Raw survey output is cached per dump
 in $GC_BUILD_DIR/wave2-ui/survey/ (keyed by dump content hash).

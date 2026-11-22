@@ -69,7 +69,7 @@ OVL_LO = 0x8038A400
 COLS = ['addr', 'branch_pc', 'outcome', 'reason', 'method']
 
 # KSEG1 hardware status registers and the bits that are DMA-busy / error status (never produced by the
-# oracle's mipsi: every KSEG1 read returns 0, game/runtime/mipsi.c addr_ok)
+# oracle's mipsi: every KSEG1 read returns 0, game/runtime/test/mipsi.c addr_ok)
 HWREG = {
     0xA4600010: ('PI_STATUS', 0x7),          # DMA busy | IO busy | error
     0xA4800018: ('SI_STATUS', 0xB),          # DMA busy | IO read busy | DMA error
@@ -144,7 +144,7 @@ def f(w):
 
 
 def is_cbr(w):
-    """the oracle's conditional-branch rule (game/runtime/oracle.c analyze)"""
+    """the oracle's conditional-branch rule (game/runtime/test/oracle.c analyze)"""
     d = f(w); op, rs, rt = d['op'], d['rs'], d['rt']
     if op in (4, 0x14, 5, 0x15) and rs != rt: return True
     if op in (6, 7, 0x16, 0x17) and rs != 0: return True
@@ -387,7 +387,7 @@ def fpe_outcomes(ws, base):
     (the U/O/Z/V flags; inexact excluded) and `beq(l) x, $zero` / `bne(l) x, $zero`. The outcome taken when the
     flags are non-zero needs the conversion to set O or V, but on the R4300 an out-of-range or NaN cvt.w raises the
     unmaskable Unimplemented Operation exception instead of setting a flag (libultra __osException -> panic), and
-    U/Z cannot come from a conversion; the arm is never reached alive (game/runtime/mipsi.c models the trap).
+    U/Z cannot come from a conversion; the arm is never reached alive (game/runtime/test/mipsi.c models the trap).
     The second conversion of IDO's unsigned sequence lies inside that arm (classify: `arm`)."""
     out = {}
 

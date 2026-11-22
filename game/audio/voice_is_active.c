@@ -13,6 +13,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+u32 pp_sndFXCheck(u32 value);
 
 s32 pp_voice_is_active(s32 id);
 
@@ -24,7 +25,7 @@ s32 pp_voice_is_active(s32 id)
         slot = (u8)id;
         if (slot < sizeof rec57 / sizeof rec57[0] && id == rec57[slot].unk_8) {
             if (rec57[slot].unk_1 != 0)
-                return sndFXCheck((u32)rec57[slot].unk_10) != (u32)-1;
+                return pp_sndFXCheck((u32)rec57[slot].unk_10) != (u32)-1;
             return 1;
         }
     }

@@ -4,7 +4,7 @@
  * sign_extend_call -> scene_node_create), so wrapper inputs are genuine.
  *   argprobe DUMP PARENTHEX TARGETHEX [MAXHITS]
  * prints: hit a0 a1 a2 a3 sp+16 sp+20 sp+24 f12 f14 (hex words; floats as bits+value)
- * Build: cc -O2 -I game/runtime argprobe.c game/runtime/mipsi.c -lz */
+ * Build: cc -O2 -I game/runtime argprobe.c game/runtime/test/mipsi.c -lz */
 #include "mipsi.h"
 #include <stdio.h>
 #include <stdlib.h>

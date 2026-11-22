@@ -28,6 +28,7 @@
 #include "native/nat_bounds.h"
 #include "nat_frame.h"
 #include "rom_calls.h"
+s32 pp_voice_is_active(s32 id);
 
 typedef heap_800992AC_5440 SndNode;
 
@@ -67,7 +68,7 @@ void pp_sound_frame_update(void)
         snd_cmds.start_count = 0;
         for (effect = node_at(snd_playing_list.head); effect != NULL; effect = next) {
             next = effect->next_node;
-            if (!voice_is_active(effect->voice_link)) {
+            if (!pp_voice_is_active(effect->voice_link)) {
                 if (effect->looped)
                     snd_node_requeue_state3(nat_map_n64(effect));
                 else

@@ -13,6 +13,9 @@
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
 #include "musyx_native.h"
+void pp_inpSetMidiLastNote(u8 channel, u8 set, u8 value);
+s32 pp_voiceIsLastStarted(VoiceState *voice);
+u8 pp_synth_mcmd_wait(VoiceState *state, cmd_t *command);
 
 u8 pp_synth_mcmd_add_note(VoiceState *state, cmd_t *command);
 
@@ -25,11 +28,11 @@ u8 pp_synth_mcmd_add_note(VoiceState *state, cmd_t *command)
     }
     state->key = (u16)((s16)state->key < 0 ? 0 : (state->key > 127 ? 127 : (s32)state->key));
     state->cents = (s8)(command->unk_0 >> 16);
-    if (voiceIsLastStarted(nat_map_n64(state))) {
-        inpSetMidiLastNote(state->channel, state->set, (u8)state->key);
+    if (pp_voiceIsLastStarted(state)) {
+        pp_inpSetMidiLastNote(state->channel, state->set, (u8)state->key);
     }
     command->unk_0 = 4;
-    return (u8)synth_mcmd_wait(nat_map_n64(state), nat_map_n64(command));
+    return (u8)pp_synth_mcmd_wait(state, command);
 }
 
 PPRet pp_thunk_synth_mcmd_add_note(const PPArg *a)

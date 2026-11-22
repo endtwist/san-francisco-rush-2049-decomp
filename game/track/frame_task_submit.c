@@ -1,7 +1,7 @@
 /*
  * frame_task_submit — closes the frame's display list and submits it to the RSP.
  *
- * Runs text_cmd_queue_replay(1), ends the display list (ui_dl_end) and appends three commands to the list at gfxp. It fills the 128-byte
+ * Runs pp_text_cmd_queue_replay(1), ends the display list (ui_dl_end) and appends three commands to the list at gfxp. It fills the 128-byte
  * task record taskrec[frameidx] with the graphics task: display list range from the frame's block + 40128, ucode and data pointers, stack,
  * output buffer and yield buffer, the flags (0 or 2 depending on frame_events_pending), the reply queue 0x8002ECF8 and the next frame
  * buffer. It then stops and restarts the thread at 0x8002E998, increments taskcount, posts the record to the queue at 0x8002E960 and
@@ -19,6 +19,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+void pp_text_cmd_queue_replay(s32 arg);
 
 #undef frame_task_submit /* rom_calls.h: the registry call macro of this function */
 
@@ -69,7 +70,7 @@ void frame_task_submit(void)
     unk_80156B88.unk_44 = nat_map_n64(gfx2p);
     record = &taskrec[nat_idx(frameidx, 2)];
     record_n64 = nat_map_n64(record);
-    text_cmd_queue_replay(1);
+    pp_text_cmd_queue_replay(1);
     display = ui_dl_end();
     dl_append(3724541952u, display);
     dl_append(3909091328u, 0);
