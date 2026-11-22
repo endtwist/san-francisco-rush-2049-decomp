@@ -18,6 +18,7 @@
 #include "pp_rt.h"
 #include "rom_calls.h"
 #undef car_place_on_path
+#undef race_car_reset_check   /* rom_calls.h: the registry call macro of this function */
 #include "native/nat_idx.h"
 #include "native/nat_stage.h"
 #include "native/types.h"
@@ -32,6 +33,7 @@ f32 pp_atan2f(f32 y, f32 x);
 #define FRAME 32u
 
 void pp_race_car_reset_check(const RoadView *road, const RoadPointV *route_pts);
+void race_car_reset_check(void);
 void (race_road_next)(s32 branch, s32 idx, s32 *out_branch, s32 *out_idx);
 void (mat3_mul_vec3)(const f32 *vec, f32 *out, const f32 *mat);
 
@@ -144,9 +146,9 @@ void pp_race_car_reset_check(const RoadView *road, const RoadPointV *route_pts)
     }
 }
 
-PPRet pp_thunk_race_car_reset_check(const PPArg *a)
+/* the per-frame entry: the road descriptors and the route points as typed views */
+void race_car_reset_check(void)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
     RoadView rv;
     RoadPointV *rpts = nt_get_points(nat_map_n64(route_pts), ROUTE_PTS_N);
 
@@ -154,6 +156,12 @@ PPRet pp_thunk_race_car_reset_check(const PPArg *a)
     pp_race_car_reset_check(&rv, rpts);
     nt_road_free(&rv);
     free(rpts);
+}
+
+PPRet pp_thunk_race_car_reset_check(const PPArg *a)
+{
+    PPRet r; memset(&r, 0, sizeof r); (void)a;
+    race_car_reset_check();
     return r;
 }
 const PPPortInfo pp_info_race_car_reset_check = { "race_car_reset_check", 0x800CF69Cu, "", 'v', 32, pp_thunk_race_car_reset_check, 'g' };

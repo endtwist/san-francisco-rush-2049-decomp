@@ -6,9 +6,9 @@
  * third and the fourth when the cone-mines or car-mines cheat is on, then spawns the venue placements.
  *
  * Native: the id table is texframes[386] and the four name tables are runs of arr_8011AF90 (the words are the N64 addresses of ROM strings,
- * the model has no string objects for the data section: res_record_find_by_name keeps going through the registry with the word, as
- * car_model_tables_init does with its name tables); the "MINEG1" literal is the string (the replayed call carries its address 0x8012325C).
- * venue_placements_spawn is not converted yet and stays a registry call.
+ * the model has no string objects for the data section: name_string turns the word into the host pointer of the string, as the other
+ * name tables of the program do); the "MINEG1" literal is the string. res_record_find_by_name and venue_placements_spawn are the typed
+ * native functions.
  *
  * ROM: 0x800B338C (180 bytes)
  */
@@ -23,10 +23,12 @@
 void venue_ids_init_and_spawn(void);
 s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);
 
-/* the word k of the name tables that start at N64 address `table` (inside arr_8011AF90, 0x8011AF90 + 4 * word) */
-static u32 name_word(u32 table, s32 k)
+void pp_venue_placements_spawn(void);   /* audio/venue_placements_spawn.c */
+
+/* the name k of the table that starts at N64 address `table` (inside arr_8011AF90, 0x8011AF90 + 4 * word) */
+static const u8 *name_string(u32 table, s32 k)
 {
-    return arr_8011AF90[NAT_IDX((s32)((table - 0x8011AF90u) / 4u) + k, 248)];
+    return (const u8 *)nat_map_host(arr_8011AF90[NAT_IDX((s32)((table - 0x8011AF90u) / 4u) + k, 248)]);
 }
 
 /* venue_ids_init_and_spawn @ 0x800B338C */
@@ -35,11 +37,11 @@ void venue_ids_init_and_spawn(void)
     s32 i;
 
     for (i = 157; i < 216; i++)
-        texframes[NAT_IDX(i, 386)].tex_id_0 = (u16)res_record_find_by_name(name_word(0x8011B02Cu, i - 157), 0, (s8)(lang.unk_0_0 - 1), 0);
+        texframes[NAT_IDX(i, 386)].tex_id_0 = (u16)pp_res_record_find_by_name(name_string(0x8011B02Cu, i - 157), 0, (s8)(lang.unk_0_0 - 1), 0);
     for (; i < 224; i++)
-        texframes[NAT_IDX(i, 386)].tex_id_0 = (u16)res_record_find_by_name(name_word(0x8011AFDCu, i - 216), 0, (s8)(lang.unk_0_0 - 1), 0);
+        texframes[NAT_IDX(i, 386)].tex_id_0 = (u16)pp_res_record_find_by_name(name_string(0x8011AFDCu, i - 216), 0, (s8)(lang.unk_0_0 - 1), 0);
     for (; i < 236; i++)
-        texframes[NAT_IDX(i, 386)].tex_id_0 = (u16)res_record_find_by_name(name_word(0x8011AFFCu, i - 224), 0, (s8)(lang.unk_0_0 - 1), 0);
+        texframes[NAT_IDX(i, 386)].tex_id_0 = (u16)pp_res_record_find_by_name(name_string(0x8011AFFCu, i - 224), 0, (s8)(lang.unk_0_0 - 1), 0);
     if (cheats_8013FECC.cone_mines || cheats_8013FECC.car_mines) {
         s32 id;
 
@@ -48,8 +50,8 @@ void venue_ids_init_and_spawn(void)
         i++;
     }
     for (; i < 386; i++)
-        texframes[i].tex_id_0 = (u16)res_record_find_by_name(name_word(0x8011B118u, i - 236), 0, (s8)(lang.unk_0_0 - 1), 0);
-    venue_placements_spawn();
+        texframes[i].tex_id_0 = (u16)pp_res_record_find_by_name(name_string(0x8011B118u, i - 236), 0, (s8)(lang.unk_0_0 - 1), 0);
+    pp_venue_placements_spawn();
 }
 
 PPRet pp_thunk_venue_ids_init_and_spawn(const PPArg *a)

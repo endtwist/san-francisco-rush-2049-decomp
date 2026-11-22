@@ -13,6 +13,7 @@
 #include "native/nat.h"
 #include "rom_calls.h"
 void pp_UpdateBlit(Blit *spr);
+void pp_RenameBlit(Blit *blit, u32 name, s32 preserve);   /* hud/RenameBlit.c */
 
 #undef stat_race_update /* rom_calls.h: the registry call macro of this function */
 
@@ -27,7 +28,7 @@ void stat_race_update(Blit *blt, s32 index, s32 hSize, s32 vSize)
     if (blt == NULL)
         return;
     if (blt->info == NULL || blt->info->width == 0) {
-        RenameBlit(nat_map_n64(blt), blt->name, 1);
+        pp_RenameBlit(blt, blt->name, 1);
         if (blt->info == NULL)
             return;
     }

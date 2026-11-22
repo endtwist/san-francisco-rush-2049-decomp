@@ -6,7 +6,7 @@
  * poison fill and its merge with the neighbouring free blocks, under the lock at
  * 0x80152770. The find and free steps are the ROM's heap routines (the same body
  * as heap_free.c, which is not called: the ROM runs its own copy, and the poison fill
- * stays a call to heap_poison), on the native Heap and Block records.
+ * is pp_heap_poison on the freed bytes), on the native Heap and Block records.
  *
  * Native: the buffer address is the slot's typed data pointer. The slot's pointer is
  * not cleared (the ROM did not clear it either: it only passes the address on).
@@ -18,7 +18,22 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_host.h"
-#include "rom_calls.h"
+#include "native/nat_nb.h"
+
+void pp_heap_poison(u32 *words, u32 size);   /* memory/heap_poison.c */
+
+/* heap_poison @ 0x80095EC0 on the freed bytes at N64 address `address`: the filled words go back to the state */
+static void poison_bytes(u32 address, u32 size)
+{
+    u32 n = size >> 2;
+    u32 *words = (u32 *)calloc(n ? n : 1, 4);
+    u32 i;
+
+    pp_heap_poison(words, size);
+    for (i = 0; i < n; i++)
+        nb_put_u32(address + 4 * i, words[i]);
+    free(words);
+}
 
 
 void stat_race_end(s32 index);
@@ -72,7 +87,7 @@ static void heap_free_block(u32 address, s32 tag)
     Block *next;
     Block *prev;
 
-    heap_poison(nat_obj_n64(block) + 32, block->size);
+    poison_bytes(nat_obj_n64(block) + 32, block->size);
     if (block->owner != NULL)
         nat_poke_u32(nat_map_n64(block->owner), 0);     /* the handle slot that held the payload address */
     next = block->next;
@@ -86,7 +101,7 @@ static void heap_free_block(u32 address, s32 tag)
         {
             u32 header = nat_obj_n64(next);
             nat_obj_free(next);           /* the header is no object any more: the poison below is bytes of the image */
-            heap_poison(header, 32);
+            poison_bytes(header, 32);
         }
     }
     prev = block->prev;
@@ -104,7 +119,7 @@ static void heap_free_block(u32 address, s32 tag)
         {
             u32 header = nat_obj_n64(block);
             nat_obj_free(block);
-            heap_poison(header, 32);
+            poison_bytes(header, 32);
         }
     }
 }

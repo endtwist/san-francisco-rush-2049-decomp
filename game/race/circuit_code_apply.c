@@ -12,13 +12,12 @@
  * data +1780 of the player's object), copies the six values as s16 into a 12-byte row
  * of 0x80155148, calls circuit_session_rebuild and returns 1.
  *
- * Native: the fields are a local byte array of big-endian words (a frame the callee code_bits_read writes through: nat_frame_local gives it the address the original's
- * frame slot had for the nine calls), the ranking is a local array of indices. The limit table is circuit_mode[].track_count (an index of four or
+ * Native: the fields are a local array of words that pp_code_bits_read fills, the ranking is a local array of indices. The limit table is circuit_mode[].track_count (an index of four or
  * more is a fault: the original read the words behind the table), the weight table arr_8011176C[], the player's session record the bytes at +1780
  * of the profile block (nat_profile_blk.h), the per-port values arr_80155140[] and circuit_score_rows[port].score[] (the 12-byte rows of 0x80155148,
  * heap_types.spec). The code string is a byte run the caller owns (the thunk opens a window on it for the call to code_string_decode). A field
- * that code_bits_read could not read keeps 0 (the original used whatever its frame held). race_record_begin, circuit_session_rebuild and the
- * bit-stream routines stay registry calls. No session calls it: verified on seeds that the reference port records.
+ * that code_bits_read could not read keeps 0 (the original used whatever its frame held). race_record_begin, circuit_session_rebuild (through the profile
+ * owner view) and the bit-stream routines are called directly. No session calls it: verified on seeds that the reference port records.
  *
  * dc-const: 80111770=0000001E,80111774=00000014,80111778=0000000F,8011177C=0000000A,80111780=00000005   (weights 1..5: a code the bound check rejects never reads them, and without them the replay's sum check would reject the code a mutant let through)
  *
@@ -30,46 +29,42 @@
 #include "native/nat_bounds.h"
 #include "native/nat_buf.h"
 #include "native/nat_profile_blk.h"
-#include "rom_calls.h"
+#include "native/profile_types.h"
+#include "native/nat_thunk.h"
 s32 pp_code_string_decode(const u8 *str);
+s32 pp_code_bits_begin(u32 a, u32 b);                         /* save/code_bits_begin.c */
+s32 pp_code_bits_read(u32 *dest, u32 count);                  /* save/code_bits_read.c */
+void pp_race_record_begin(s32 arg0);                          /* race/race_record_begin.c */
+void pp_circuit_session_rebuild(const ProfileOwner *owner);   /* modes/circuit_session_rebuild.c */
 
 s32 pp_circuit_code_apply(const u8 *code);
-
-#define FRAME_SIZE 72u   /* the original's frame: the fields at +0 .. +40, the ranking at +44 */
 
 /* the fields of the code in the order they are read: limit index (3 bits), flag (1), multiplier (5), word (20), byte (3), six 9-bit values */
 enum { F_INDEX, F_FLAG, F_MULT, F_WORD, F_BYTE, F_VALUES, F_COUNT = F_VALUES + 6 };
 
 s32 pp_circuit_code_apply(const u8 *code)
 {
-    u8 raw[4 * F_COUNT] = { 0 };   /* the frame bytes as the callee writes them (big-endian words) */
-    u32 f[F_COUNT];
+    u32 f[F_COUNT] = { 0 };        /* the fields: a field that could not be read keeps 0 */
     s32 order[6];
     s32 i;
     s32 j;
     s32 t;
     u32 wsum;
     u32 vsum;
-    u32 at;
     ProfileBlock *data;
     PlayerRec *player;
 
-    code_bits_begin(86, 14);
+    pp_code_bits_begin(86, 14);
     if (pp_code_string_decode(code) == 0) {
         return 0;
     }
-    at = nat_frame_local(raw, sizeof raw, FRAME_SIZE, 0);
-    code_bits_read(at + 4u * F_INDEX, 3);
-    code_bits_read(at + 4u * F_FLAG, 1);
-    code_bits_read(at + 4u * F_MULT, 5);
-    code_bits_read(at + 4u * F_WORD, 20);
-    code_bits_read(at + 4u * F_BYTE, 3);
+    pp_code_bits_read(&f[F_INDEX], 3);
+    pp_code_bits_read(&f[F_FLAG], 1);
+    pp_code_bits_read(&f[F_MULT], 5);
+    pp_code_bits_read(&f[F_WORD], 20);
+    pp_code_bits_read(&f[F_BYTE], 3);
     for (i = 0; i < 6; i++) {
-        code_bits_read(at + 4u * (F_VALUES + (u32)i), 9);
-    }
-    nat_local_release(raw);
-    for (i = 0; i < F_COUNT; i++) {
-        f[i] = pb_get32(raw + 4 * i);
+        pp_code_bits_read(&f[F_VALUES + (u32)i], 9);
     }
     if (f[F_MULT] == 0 || f[F_MULT] >= (u32)NAT_AT(circuit_mode, f[F_INDEX]).track_count * 4) {
         return 0;
@@ -101,7 +96,7 @@ s32 pp_circuit_code_apply(const u8 *code)
         return 0;
     }
     data = pb_data(NAT_AT(players, unk_801543D4).handle_48->object);
-    race_record_begin(f[F_INDEX]);
+    pp_race_record_begin((s32)f[F_INDEX]);
     *pb_at(data, 1786, 1) = 1;
     *pb_at(data, 1785, 1) = (u8)f[F_FLAG];
     *pb_at(data, 1789, 1) = (u8)f[F_MULT];
@@ -112,7 +107,7 @@ s32 pp_circuit_code_apply(const u8 *code)
     for (i = 0; i < 6; i++) {
         NAT_AT(circuit_score_rows, player->port).score[i] = (u16)(s16)f[F_VALUES + (u32)i];
     }
-    circuit_session_rebuild();
+    pp_circuit_session_rebuild(unk_801543D4 < 4 ? nat_profile_owner_view(nat_map_n64(players[unk_801543D4].handle_48)) : NULL);
     return 1;
 }
 
