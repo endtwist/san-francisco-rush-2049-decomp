@@ -6,7 +6,7 @@
  * when not found (complain only selects an error report that does nothing here).
  *
  * ROM: 0x80092E2C (436 bytes)
- * Native: the bank table is model_tabs[i] (record table address and count) and lang.unk_0_0 the bank count; the name arrives as `u8 *` into a window of its bytes (native/nat_buf.h), the search key is a local array; the strncpy / bsearch callees still take N64 addresses (nat_map_n64, nat_local_addr) and the comparison routine its ROM code address until they are converted. The null-name path copies "AAANULLOBJ" with the function's own code and is not verified by diffcheck (the key is not visible to the bsearch callee replay). A bank outside the 64 is a fault (NAT_AT).
+ * Native: the bank table is model_tabs[i] (record table address and count) and lang.unk_0_0 the bank count; the name arrives as `u8 *` into a window of its bytes (native/nat_buf.h), the search key is a local array; strncpy is the native libc function; the bsearch callee still takes N64 addresses (nat_map_n64, nat_local_addr) and the comparison routine its ROM code address until it is converted. The null-name path copies "AAANULLOBJ" with the function's own code and is not verified by diffcheck (the key is not visible to the bsearch callee replay). A bank outside the 64 is a fault (NAT_AT).
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -15,6 +15,7 @@
 #include "native/nat_buf.h"
 #include "rom_calls.h"
 u32 pp_bsearch(u32 key, u32 base, u32 n, u32 size, u32 compar);
+u8 *pp_strncpy(u8 *dest, const u8 *src, u32 n);
 s8 pp_res_slot_loaded_get(s32 arg0);
 
 s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);
@@ -24,10 +25,9 @@ static u32 bank_addr(const model_tabs_t *tab) { return tab->ptr ? nat_map_n64(ta
 
 /* The name (up to 16 characters; a null or empty name becomes "AAANULLOBJ", the string the original read from 0x80120E68) is copied into the
  * 88-byte search key with the strncpy callee, and every loaded bank (model_tabs[i]: the address of its table of 88-byte records and the record count;
- * lang.unk_0_0 is the bank count) is searched with the bsearch callee. The callees still take N64 addresses (nat_map_n64 / nat_local_addr) and
- * the comparison routine is passed as its ROM code address until they are converted. The result is the record index or'ed with the bank << 10, or
- * -1. A null or empty name copies the string with the function's own code, not through a callee: that path leaves the key where the harness
- * cannot show it to the bsearch callee, so only the strncpy path is verified by diffcheck. A bank outside the 64 is a fault (NAT_AT). */
+ * lang.unk_0_0 is the bank count) is searched with the bsearch callee. The bsearch callee still takes N64 addresses (nat_map_n64 / nat_local_addr) and
+ * the comparison routine is passed as its ROM code address until it is converted. The result is the record index or'ed with the bank << 10, or
+ * -1. A bank outside the 64 is a fault (NAT_AT). */
 s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain)
 {
     static const u8 null_name[] = "AAANULLOBJ";
@@ -40,7 +40,7 @@ s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain)
     if (name == NULL || name[0] == 0) {
         memcpy(key, null_name, sizeof null_name);
     } else {
-        rom_strncpy(key_addr, nat_map_n64(name), 16);
+        pp_strncpy(key, name, 16);
     }
     if (first < 0) {
         first = 0;
