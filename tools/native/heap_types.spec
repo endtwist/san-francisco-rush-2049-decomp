@@ -661,7 +661,6 @@ struct MovcollItem 32
   vertex_data 24 u8[8]
 #   car model tables (car_model_tables_init): the 13 s16 model slots at 0x80142B08, the four bytes written at 0x80138664, the 24 texture
 #   definition pointers at 0x80143F68, 157 texture ids at 0x801427C0 (156 and the one after), 10 ids at 0x80161368
-array car_model_slot 0x80142B08 s16 13
 array rgb_four 0x80138664 u8 4
 struct TexDefRef 4
   def 0 ptr
@@ -1797,7 +1796,17 @@ struct GhostHeader 88
   loaded 5  s8
   player 6  s8
   mode   7  u8
-  raw_8  8  u8[14]
+  car    8  u8
+  setup_front 9 u8[3]
+  tire   12 s8
+  setup_mid 13 u8[2]
+  paint_r 15 u8
+  paint_g 16 u8
+  paint_b 17 s8
+  tyre   18 s8
+  setup_gap 19 u8
+  wheel_front 20 s8
+  wheel_rear 21 s8
   name   22 u8[13]
   raw_35 35 u8
   cleared_36 36 s16
@@ -2305,7 +2314,7 @@ global unk_801407D8 0x801407D8 s16
 count arr_8011F060 4
 # ---- round 3, U3-pointers-audio: the tables car_model_build reads. The car texture words are entries 3..15 (and the default one, 16) of texdef_ref; the
 # table that picks a car's texture by variant row (up to 14 rows of 13 bytes) and the texture index word of the model file at 0x8016137A.
-array car_tex_index 0x8011157C s8 182
+array car_tex_index 0x8011157C s8 149 fixed
 # ---- round 3, task U4: frontend and save.
 #   the symbol table of the circuit code (code_symbols.chars points at it: 32 characters, code_bits_begin inverts it)
 array code_symbol_chars 0x8012108C u8 32
@@ -3224,3 +3233,135 @@ struct FePakList 6
   rows   2 s16
   cursor 4 s16
 root fe_pak_list 0x803B9E38 FePakList 1 fixed
+
+# ---- lane L07 (rest of the conversion), crash_detect: its tuning floats (ROM data), named by what the code compares
+#   wheel load levels 1..3: a wheel's load above the first / second / third floor raises the level of the thump
+#   body impact: a corner force counts as long above crash_corner_ratio * the crash threshold; with 4 / 3 long corners the impact speed is cut by the summed length * crash_corner_cut_4 / _3
+#   roof: the up component of the car's axes below crash_roof_up_slow / crash_roof_up_fast counts as upside down for the slow / fast roof cases
+global crash_load_floor_1 0x80124394 f32
+global crash_load_floor_2 0x80124398 f32
+global crash_load_floor_3 0x8012439C f32
+global crash_corner_ratio 0x801243A0 f32
+global crash_corner_cut_4 0x801243A4 f32
+global crash_corner_cut_3 0x801243A8 f32
+global crash_roof_up_slow 0x801243AC f32
+global crash_roof_up_fast 0x801243B0 f32
+#   (lane L07) the car setup bytes of the header (+8 .. +21: the car id and the option bytes the car select applies to an extra slot in mode 2: car, tire option, paint colour, tyre texture, wheel scales in percent minus 75)
+# ---- lane L07, fe10_carfns2 (car select screen, overlay image A): the screen's records, named by what fe_car_frame / fe_car_model / fe_car_stats do with them
+#   a car-select list entry (12 bytes; 13 a player from 0x803B9BC8): the highlight (0..1, rises on the selected entry), the heading (radians) and the car id
+struct CarSelectEntry 12
+  highlight 0 f32
+  heading   4 f32
+  car       9 s8
+root car_select_entries 0x803B9BC8 CarSelectEntry 52 fixed
+#   the shown model of a car id (24 bytes, 52 car ids from 0x803BA2F0): shown / hide-pending flags, the sound record state, the paint colour and tyre last applied, the wheel scales last applied
+struct CarSelectModel 24
+  shown           0 u8
+  hide_pending    1 u8
+  sound_ready     2 u8
+  sound_allocated 3 u8
+  sound           4 u32
+  paint_r         8 u8
+  paint_g         9 u8
+  paint_b        10 u8
+  tyre           12 s32
+  wheel_front    16 f32
+  wheel_rear     20 f32
+root car_select_models 0x803BA2F0 CarSelectModel 52 fixed
+#   the 16 car sound records (12 bytes: resource handle, in-use flag, car id; handle -1 / car -1 when free)
+struct CarSoundRecord 12
+  handle 0 u32
+  in_use 4 u8
+  car    5 s8
+root car_sound_records 0x803BA230 CarSoundRecord 16 fixed
+#   a stat bar of the car select (52 bytes; the panel is shown for one player only, 11 bars from 0x803B2618): the text node (-1 none), the value shown, the node's transform
+struct StatBar 52
+  node  0 s16
+  value 2 s16
+  xf    4 Xform
+root car_stat_bars 0x803B2618 StatBar 11 fixed
+#   the two light records the stat bar nodes use (NodeLights), the header node of the stat panel (a scene node handle, -1 none; its low half is the parent of the bars)
+root car_stat_lights 0x803B2858 NodeLights 2 fixed
+global car_stat_header 0x803B25C8 s32
+#   per bar: the option kind it shows (0..4: engine, frame, transmission, tyres, colour) as u16, and per kind the address of the format string of its text
+array car_stat_bar_kind 0x803B2600 u16 11 fixed
+array car_stat_format 0x803B25EC u32 5 fixed
+#   the direction the stat panel's light is taken from (a vector), the name of the stat panel text resource (a string, 16 bytes read)
+array car_stat_axis 0x803B303C f32 3 fixed
+array car_stat_title_name 0x803B85CC u8 16 fixed
+#   the colours car 1's model is tinted with (flag 1 / flag 0), and the colour word the car parts take (the last byte is the alpha)
+array car_tint_colours 0x803B3054 u32 2 fixed
+global car_part_colour 0x803B65B4 u32
+#   per player: the car shown, the highlighted list entry, the number of cars in the list, the confirmed flag, the part texture, the cursor row; the shown car of the extra (network) slots
+array car_select_car 0x803B9FD0 s8 4 fixed
+array car_select_list_index 0x803B9FD4 s8 4 fixed
+array car_select_count 0x803BA020 s16 4 fixed
+array car_select_confirmed 0x803BA028 s8 4 fixed
+array car_select_part_texture 0x803B28B0 s16 4 fixed
+array car_select_cursor_row 0x803B28B8 u32 4 fixed
+array car_select_slot_car 0x803BA018 s16 4 fixed
+global car_select_slot_last 0x803BA00C s8
+global car_select_confirm_frames 0x803BA030 u32
+#   the kind of each row of a player's screen (19 words a player: 1 .. 5 = an option row the stat bars show, 11 = the turntable row)
+struct CarSelectRows 76
+  kind 0 s32[19]
+root car_select_rows 0x803BA060 CarSelectRows 4 fixed
+#   the two name board matrices of a player (two transforms, 96 bytes a player)
+struct NameBoard 96
+  board 0 Xform[2:48]
+root car_name_boards 0x803B9E40 NameBoard 4 fixed
+#   the option tables of the car select: 13 default entries then 4 rows of 13 (the current option of each car for each player): the rows replace `current`
+extend car_trans
+  defaults 0 s8[13]
+  current 13 s8[52]
+extend car_engine
+  defaults 0 s8[13]
+  current 13 s8[52]
+extend car_tire
+  defaults 0 s8[13]
+  current 13 s8[52]
+extend car_frame
+  defaults 0 s8[13]
+  current 13 s8[52]
+extend car_colour
+  defaults 0 s8[13]
+  current 13 s8[52]
+#   ROM constants of fe_car_frame / fe_car_stats (floats)
+global car_select_neg_pi 0x803B9674 f32
+global car_select_pi 0x803B9678 f32
+global car_select_two_pi 0x803B967C f32
+global car_select_settle_heading 0x803B9680 f32
+global car_select_confirm_step 0x803B9684 f32
+global car_select_confirm_offset 0x803B9688 f32
+global car_turntable_bias_in 0x803B968C f32
+global car_turntable_upper 0x803B9690 f32
+global car_turntable_rate_a1 0x803B9694 f32
+global car_turntable_rate_a2 0x803B9698 f32
+global car_turntable_lower 0x803B969C f32
+global car_turntable_rate_b1 0x803B96A0 f32
+global car_turntable_rate_b2 0x803B96A4 f32
+global car_turntable_rate_c1 0x803B96A8 f32
+global car_turntable_rate_c2 0x803B96AC f32
+global car_turntable_rate_d1 0x803B96B0 f32
+global car_turntable_rate_d2 0x803B96B4 f32
+global car_turntable_bias_out 0x803B96B8 f32
+global car_select_spin_rate 0x803B96BC f32
+global car_select_tilt 0x803B96C0 f32
+global car_select_y_hatch_single 0x803B96C4 f32
+global car_select_y_hatch_split 0x803B96C8 f32
+global car_select_y_single 0x803B96CC f32
+global car_select_y_split 0x803B96D0 f32
+global car_select_mirror_roll 0x803B96D4 f32
+global car_select_mirror_scale 0x803B96D8 f32
+global car_select_board_tilt_a 0x803B96DC f32
+global car_select_board_tilt_b 0x803B96E0 f32
+global car_select_board_y_single 0x803B96E4 f32
+global car_select_board_y_split 0x803B96E8 f32
+global car_stat_gain 0x803B9628 f32
+global car_stat_turn_a 0x803B966C f32
+global car_stat_turn_b 0x803B9670 f32
+#   the paint colour of each car id for each player (red, green: u8; blue: s8; 13 cars a player, 4 players), the shown model id of each car id (52, the table the car select and the race slots share)
+array car_paint_red 0x80111611 u8 52 fixed
+array car_paint_green 0x80111655 u8 52 fixed
+array car_paint_blue 0x80111699 s8 52 fixed
+array car_model_slot 0x80142B08 s16 52 fixed

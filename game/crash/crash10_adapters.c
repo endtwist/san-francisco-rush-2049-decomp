@@ -13,16 +13,15 @@
 #include "crash/crash.h"
 #include <string.h>
 
-static PPRet hc_crash_detect(const PPArg *a) { PPRet r; memset(&r, 0, sizeof r); crash_detect(a[0].v.i); return r; }
-
-static const PPPortInfo hci_E0B20 = { "crash_detect",      0x800E0B20u, "i", 'v', 32, hc_crash_detect,      'h' };
+/* crash_detect is native: its registry entry (pp_info, thunk) is in crash_detect.c */
+extern const PPPortInfo pp_info_crash_detect;
 /* crash_wreck_timer is native: its registry entry (pp_info, thunk) is in crash_wreck.c */
 extern const PPPortInfo pp_info_crash_wreck_timer;
 
 /* crash_effect_spawn is native: its registry entry (pp_info, thunk) is in crash_effect.c */
 extern const PPPortInfo pp_info_crash_effect_spawn;
 
-static const PPPortInfo *const pp_hand_crash10_registry[] = { &hci_E0B20, &pp_info_crash_wreck_timer, &pp_info_crash_effect_spawn, 0 };
+static const PPPortInfo *const pp_hand_crash10_registry[] = { &pp_info_crash_detect, &pp_info_crash_wreck_timer, &pp_info_crash_effect_spawn, 0 };
 
 /* Entry point the runtime uses to find this table. */
 const PPPortInfo *const *hand_crash10_register(void) { return pp_hand_crash10_registry; }
