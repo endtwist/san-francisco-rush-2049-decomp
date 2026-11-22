@@ -40,6 +40,7 @@
 #include "native/nat_bounds.h"
 #include "audio/nat_frame.h"
 #include "native/nat_stage.h"
+#include "native/nat_locks.h"
 #include "rom_calls.h"
 void pp_pak_lock(void);
 s32 pp_pak_err_map(s32 error);
@@ -52,8 +53,6 @@ extern void pak_error_box_show(s32 port, s32 mode, s8 *flag_a, s8 *flag_b, u32 p
 
 void pp_pak_poll(s32 unused, s32 quiet);
 
-#define PAK_QUEUE 0x801497D0u
-#define PAK_QUEUE_BUF 0x801527E4u
 #define POLL_FRAME 0x100u
 #define PFS_SIZE 104u
 #define PAK_MSG_QUEUE_ARG 0x80035458u
@@ -66,15 +65,10 @@ static u32 frame_n64(u32 off)
     return nat_map_n64(NAT_FRAME_SLOT(POLL_FRAME, off & ~3u)) + (off & 3u);
 }
 
-/* Takes the pak lock, creating its queue on first use; the message slot is a word of the frame. */
+/* Takes the pak lock; the message slot is a word of the frame. */
 static void lock_take(u32 slot)
 {
-    if (siq_created == 0) {
-        siq_created = 1;
-        rom_osCreateMesgQueue(PAK_QUEUE, PAK_QUEUE_BUF, 1);
-        rom_osSendMesg(PAK_QUEUE, 0, 0);
-    }
-    rom_osRecvMesg(PAK_QUEUE, frame_n64(slot), 1);
+    nat_pak_lock_take(frame_n64(slot));
 }
 
 /* The two flags the error callback sets: what this function does with them, by effect. */
@@ -180,7 +174,7 @@ void pp_pak_poll(s32 unused, s32 quiet)
                     flags[port] = 0;
                     break;
                 }
-                rom_osSendMesg(PAK_QUEUE, 0, 0);
+                nat_pak_lock_release();
                 for (;;) {
                     error_report(port, 10, &callback, PAK_IS_DISABLED);
                     pak.error_port = -1;
@@ -197,12 +191,12 @@ void pp_pak_poll(s32 unused, s32 quiet)
                             break;
                         }
                         if (osPfsRepairId(pfs) == 0) {
-                            rom_osSendMesg(PAK_QUEUE, 0, 0);
+                            nat_pak_lock_release();
                             error_report(port, 13, &callback, 0);
                             reinit = 1;
                             break;
                         }
-                        rom_osSendMesg(PAK_QUEUE, 0, 0);
+                        nat_pak_lock_release();
                         error_report(port, 12, &callback, 0);
                         pak.error_port = -1;
                         continue;
@@ -293,7 +287,7 @@ void pp_pak_poll(s32 unused, s32 quiet)
                 }
             }
             /* write back the port's modified notes */
-            rom_osSendMesg(PAK_QUEUE, 0, 0);
+            nat_pak_lock_release();
             if (pp_pak_port_flush(port, 0) == 0) {
                 flags[port] = 0;
                 lock_take(0x80);
@@ -378,7 +372,7 @@ void pp_pak_poll(s32 unused, s32 quiet)
             break;
         }
     }
-    rom_osSendMesg(PAK_QUEUE, 0, 0);
+    nat_pak_lock_release();
     for (port = 0; port < 4; port++) {
         NAT_AT(paks, port).has_pak = (s8)flags[port];
     }
