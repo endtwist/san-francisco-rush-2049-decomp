@@ -34,12 +34,14 @@ s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain); 
  * by the first zero byte or after 16 bytes (the length the lookup copies). */
 static void mines_texture_name(u8 *dst)
 {
+    const u32 *words = arr_80123418;
+    u32 count = sizeof arr_80123418 / sizeof *words;
     u32 i;
 
     for (i = 0; i < 16; i++) {
         u32 w = 35 + i / 4;
 
-        dst[i] = w < sizeof arr_80123418 / sizeof arr_80123418[0] ? (u8)(arr_80123418[w] >> (24 - 8 * (i % 4))) : 0;
+        dst[i] = w < count ? (u8)(words[w] >> (24 - 8 * (i % 4))) : 0;
         if (dst[i] == 0)
             return;
     }
