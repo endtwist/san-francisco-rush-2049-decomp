@@ -2727,3 +2727,131 @@ array coin_icon_names 0x801161BC u32 2 fixed
 extend name_entry_80117420
   charset 0 ptr u8
 array name_charset 0x80121178 u8 55 fixed
+
+# ---- rest lane L01 (audio and boot)
+#   the format of the video options title text (video_options_title_box_set): a number and a name, ROM data read as a string
+array video_title_format 0x80122614 u8 16 fixed
+#   the main menu's rows (boot/boot_menu.c): 18 records of 60 bytes from 0x803B6610 (frontend overlay data): the ten menu rows, then the player-count
+#   marker row, the scenery text rows, the selection bar and the player-count digits marker; each is a string id (rows 0 to 9: the name table index), the scene
+#   object handle, an eased highlight level, and a transform with position
+struct MenuRow 60
+  string_id 0  u32
+  handle    4  s32
+  highlight 8  f32
+  xf        12 Xform
+root menu_rows 0x803B6610 MenuRow 18 fixed
+#   main menu scalars the frontend overlay keeps (boot/boot_menu.c): the row spacing, the first row's y and the projection depth the rows are laid out with
+#   (0x803B6A54, 0x803B6A5C, 0x803B6A64: f32, next to main_menu_scale / x0 / z), the text style word the row objects take (0x803B6A74), and the
+#   blit descriptor table of the menu music (0x803B65B8: one 36-byte descriptor NewMultiBlit reads)
+extend fe_ovl
+  main_menu_blits   2216 u32[9]
+  main_menu_spacing 3396 f32
+  main_menu_y0      3404 f32
+  main_menu_depth   3412 f32
+  main_menu_style   3428 u32
+#   the table of the main menu's row names (eight addresses of the resource names a row's string id indexes; 0x803B65F0), the button sequence of the
+#   cheat code the menu arms (0x803B41D4, 41 words: the count in the first, then the press and hold masks of each step).
+array menu_row_names 0x803B65F0 u32 8 fixed
+array cheat_codes 0x803B41D4 s32 41 fixed
+#   the constants of the main menu layout (frontend overlay rodata, 0x803B93C4..0x803B93FC: f32)
+struct MenuConsts 60
+  ease_rate        0  f32
+  angle_offset     4  f32
+  marker_scale     8  f32
+  highlight_on     12 f32
+  bar_spin         16 f32
+  bar_scale        20 f32
+  music_blend      24 f32
+  scenery_tilt     28 f32
+  scenery_a_y      32 f32
+  scenery_a_x      36 f32
+  scenery_b_turn   40 f32
+  scenery_b_x      44 f32
+  scenery_c_y      48 f32
+  scenery_c_x      52 f32
+  scenery_d_x      56 f32
+root menu_consts 0x803B93C4 MenuConsts 1 fixed
+#   the highlight windows the 3D menu's text draws by (0x803B99C0..0x803B99D0: f32): fade_high / fade_low bound the fade window, hidden_high /
+#   hidden_low the window in which a row is not drawn, lit_below the highlight under which a row is drawn in the plain colour
+struct MenuFade 20
+  fade_high   0  f32
+  fade_low    4  f32
+  hidden_high 8  f32
+  hidden_low  12 f32
+  lit_below   16 f32
+root menu_fade 0x803B99C0 MenuFade 1 fixed
+#   the texture / format names of the main menu (frontend overlay rodata from 0x803B8CD8, each name runs to the next)
+struct MenuNames 104
+  fmt_flat     0  u8[4]
+  fmt_3d       4  u8[4]
+  scenery_0    8  u8[16]
+  scenery_1    24 u8[4]
+  scenery_2    28 u8[4]
+  scenery_3    32 u8[8]
+  row_lit      40 u8[16]
+  row_dim      56 u8[8]
+  count_lit    64 u8[16]
+  count_dim    80 u8[8]
+  title_lit    88 u8[8]
+  title_dim    96 u8[8]
+root menu_names 0x803B8CD8 MenuNames 1 fixed
+#   the SELECT MODE screen (boot/boot_mode.c, frontend overlay data): 13 records of 64 bytes from 0x803B42F4 (seven modes, the selection bar at 7, the
+#   scenery text rows 8 to 12); a record is the string id (rows 0 to 6: the index into mode_names), the scene object handle, the eased highlight level and a
+#   transform with position
+struct ModeRecord 64
+  string_id 0  u32
+  handle    4  s32
+  highlight 8  f32
+  xf        12 Xform
+root mode_records 0x803B42F4 ModeRecord 13 fixed
+array mode_names 0x803B42D4 u32 8 fixed
+#   which mode is enabled for a player count: one byte per [(players - 1) * 7 + mode], players 1 to 4 (the ROM indexes from 0x803B4679 with players * 7 + mode)
+array mode_enabled 0x803B4680 s8 28 fixed
+extend fe_ovl_803B4638
+  mode_select_spacing 8  f32
+  mode_select_y0      16 f32
+global mode_select_depth 0x803B4650 f32
+global mode_select_style 0x803B46A4 u32
+#   the blit descriptor of the screen's sound (0x803B4654: one 36-byte descriptor NewMultiBlit reads)
+array mode_select_blits 0x803B4654 u32 9 fixed
+#   the constants of the screen's layout (frontend overlay rodata from 0x803B951C: f32)
+struct ModeConsts 44
+  angle_offset 0  f32
+  ease_rate    4  f32
+  highlight_on 8  f32
+  bar_spin     12 f32
+  scenery_tilt 16 f32
+  scenery_y    20 f32
+  scenery_a_x  24 f32
+  scenery_b_turn 28 f32
+  scenery_b_x  32 f32
+  scenery_c_x  36 f32
+  scenery_d_x  40 f32
+root mode_consts 0x803B951C ModeConsts 1 fixed
+#   the texture names of the screen (frontend overlay rodata from 0x803B8864, each name runs to the next)
+struct ModeNames 56
+  bar        0  u8[8]
+  scenery_1  8  u8[4]
+  scenery_2  12 u8[4]
+  scenery_3  16 u8[16]
+  row_lit    32 u8[16]
+  row_dim    48 u8[8]
+root mode_names_text 0x803B8864 ModeNames 1 fixed
+#   the front-end overlay's start-up, title and after-title screens (boot/boot_frontend.c): flags, handles, blit descriptors (36-byte records NewMultiBlit
+#   reads: two for the start-up jingle screen, one for the title, three for the after-title screen) and texts (ROM data read as strings)
+array startup_blits 0x803B4284 u32 18 fixed
+global startup_jingle 0x803B42CC u32
+global startup_jingle_started 0x803B42D0 u8
+global title_choice 0x803B839C s8
+global title_pak_count 0x803B83A0 u8
+array title_blits 0x803B83A4 u32 9 fixed
+global title_music 0x803B83C8 u32
+array after_title_blits 0x803B6A78 u32 27 fixed
+global after_title_started 0x803B6AE4 u32
+global after_title_music 0x803B6AE8 u32
+global after_title_flag 0x803B6AEC s32
+global main_menu_exit_blend 0x803B9400 f32
+array menu_row_enabled 0x803B65E4 s8 10 fixed
+array title_pak_format 0x803B92B4 u8 32 fixed
+array after_title_text 0x803B8D64 u8 48 fixed
+array version_format 0x803B87E8 u8 32 fixed

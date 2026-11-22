@@ -13,39 +13,54 @@
  * here.
  *
  * ROM: 0x800B574C (332 bytes)
- * Native: the 76-byte frame buffer is a local array (nat_frame_local); the strings are `const u8 *` of the language table (native/nat_str.h) passed on as addresses to the
- * callees that still take them; the box handle is video_options.title_box. The format is the ROM string at 0x80122614, handed to the text sprintf callee as its address.
+ * Native: the 76-byte buffer is a local array (registered for the text sprintf callee with nat_local_addr); the strings are `const u8 *` of the language table
+ * (native/nat_str.h); the text routines (font, sprintf, width, line height) are called directly; the format is video_title_format. The box handle is
+ * video_options.title_box; ui_box_move / ui_box_create take the group by its handle until the box records are one type.
  */
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_buf.h"
 #include "native/nat_str.h"
+#include "render/rdl_text.h"
 #include "rom_calls.h"
+#undef text_font_set   /* rom_calls.h: the registry calls; the text routines below are called directly */
+#undef text_width
+#undef text_line_height
 
 void pp_video_options_title_box_set(void);
+s32 pp_text_font_set(s32 selection);                                    /* frontend/text_font_set.c */
+s32 pp_text_width(const u8 *str, s16 maxlen);                           /* frontend/text_width.c */
+s16 pp_text_line_height(void);                                          /* frontend/text_line_height.c */
+s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);        /* render/rdl_text_sprintf.c */
 
 void pp_video_options_title_box_set(void)
 {
     u8 buf[0x4C];
-    u32 buf_addr;
     u32 q = nat_map_n64(&arr_801461C0[4]);
     s32 half_w, w;
     u32 line;
 
     memset(buf, 0, sizeof buf);
-    buf_addr = nat_frame_local(buf, sizeof buf, 0x90, 0x44);
+    nat_local_addr(buf, sizeof buf);
     rom_osRecvMesg(q, 0, 1);
-    text_font_set(13);
+    pp_text_font_set(13);
     rom_osSendMesg(q, 0, 0);
     if (video_options.controller_flag != 0) {
-        pp_call_i(0x800B4360u, "iiii", "text_sprintf", 4, pp_ai(buf_addr), pp_ai(0x80122614u),
-                  pp_ai((u32)unk_8015698C + 1u), pp_ai(nat_map_n64(nat_str_entry(lang_text.strs, 0x3A4))));
-        w = text_width(buf_addr, -1);
+        RdlArg args[3];
+
+        args[0].k = 'i';
+        args[0].v.i = (s32)((u32)unk_8015698C + 1u);
+        args[1].k = 'p';
+        args[1].v.p = nat_str_entry(lang_text.strs, 0x3A4);
+        args[2].k = 0;
+        args[2].v.i = 0;
+        pp_text_sprintf(buf, video_title_format, args);
+        w = pp_text_width(buf, -1);
     } else {
-        w = text_width(nat_map_n64(nat_str_entry(lang_text.strs, 0xD4)), -1);
+        w = pp_text_width(nat_str_entry(lang_text.strs, 0xD4), -1);
     }
-    line = (u32)text_line_height();
+    line = (u32)(s32)pp_text_line_height();
     half_w = w / 2;
     if (video_options.title_box != 0) {
         ui_box_move((u32)video_options.title_box, (u32)(0x98 - half_w), 6, (u32)(half_w + 0xA8), line + 0xE);

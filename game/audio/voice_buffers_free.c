@@ -1,154 +1,33 @@
 /*
  * voice_buffers_free — frees the two voice-entity manager buffers.
  *
- * For each of the pointers at 0x8011025C and 0x80110260 that is non-zero,
- * frees the heap block under the heap lock and clears the pointer.
- * The heap helpers in this file are static copies of the ROM routines:
- * heap_find (0x80095F8C) returns the heap in the list at 0x801527C8 whose
- * range holds an address; heap_block_find (0x80095EF4) finds the block for
- * an address and tag; heap_free (0x80095FD8) poisons a block, marks it
- * free and merges it with free neighbours; heap_free_locked (0x800960D4)
- * runs heap_free between a receive and a send on the heap lock queue
- * 0x80152770.
+ * For each of the two buffers the sound system holds (the listener table and
+ * the voice manager table) that is present, frees its heap block under the
+ * heap lock and clears the pointer.
  *
  * ROM: 0x800C885C (188 bytes)
+ * Native: the pointers are typed members of snd_buffers; the free is heap_free_locked (memory/heap_free_locked.c, native
+ * Heap / Block objects), called directly with the block's payload address.
  */
 #include "pp_rt.h"
-#include "state.h"
-#include "rom_calls.h"
+#include "native/types.h"
+#include "native/nat.h"
 
-static u32 pp_heap_find(u32 arg0);
-static u32 pp_heap_block_find(u32 heap, u32 addr, s32 tag);
-static void pp_heap_free(u32 address, s32 tag);
-static void pp_heap_free_locked(u32 address);
+void pp_heap_free_locked(u32 address);
 void pp_voice_buffers_free(void);
-
-static
-u32 pp_heap_find(u32 arg0)
-{
-    {
-        s32 var_v0;
-        s32 var_v1;
-        var_v0 = pp_ld_s32(0x801527C8u);
-        var_v1 = 0;
-        if (var_v0 != 0)
-            {
-                do
-                    {
-                        if (arg0 >= pp_ld_u32((u32)var_v0 + 8 * 1u) && arg0 < pp_ld_u32((u32)var_v0 + 16 * 1u))
-                            {
-                                var_v1 = var_v0;
-                            }
-                        var_v0 = pp_ld_s32((u32)var_v0 + 4 * 1u);
-                    }
-                while (var_v0 != 0);
-            }
-        return (u32)var_v1;
-    }
-}
-
-static
-u32 pp_heap_block_find(u32 heap, u32 addr, s32 tag)
-{
-    {
-        u32 p;
-        u32 b;
-        p = heap + 24 /*Heap.pool*/;
-        while (1)
-            {
-                if (p == 0 || pp_ld_u32(p + 4 /*Pool.base*/) == 0)
-                    break;
-                if (addr >= pp_ld_u32(p + 4 /*Pool.base*/) && addr < pp_ld_u32(p + 4 /*Pool.base*/) + (u32)pp_ld_s32(p + 0 /*Pool.count*/) * 4u)
-                    {
-                        addr = pp_ld_u32(addr);
-                        break;
-                    }
-                p = pp_ld_u32(p + 8 /*Pool.next*/);
-            }
-        b = pp_ld_u32(heap + 8 /*Heap.blocks*/);
-        while (b != 0)
-            {
-                if (tag != pp_ld_s8(b + 21 /*Block.tag*/) || addr < b || (pp_ld_u32(b + 4 /*Block.next*/) != 0 && addr >= pp_ld_u32(b + 4 /*Block.next*/)))
-                    {
-                        b = pp_ld_u32(b + 4 /*Block.next*/);
-                    }
-                else
-                    break;
-            }
-        return b;
-    }
-}
-
-static
-void pp_heap_free(u32 address, s32 tag)
-{
-    {
-        u32 heap;
-        u32 block;
-        u32 next;
-        u32 prev;
-        heap = pp_heap_find(address);
-        block = pp_heap_block_find(heap, address, tag);
-        heap_poison(block + 32 * 1u, pp_ld_u32(block + 8 /*Block.pad8*/ + 1 * 4u));
-        if (pp_ld_u32(block + 8 /*Block.pad8*/ + 2 * 4u))
-            pp_st_u32(pp_ld_u32(block + 8 /*Block.pad8*/ + 2 * 4u), 0);
-        next = pp_ld_u32(block + 4 /*Block.next*/);
-        if (next && pp_ld_s8(next + 20 /*Block.pad14*/) == 0)
-            {
-                pp_st_u32(block + 4 /*Block.next*/, pp_ld_u32(next + 4 /*Block.next*/));
-                if (pp_ld_u32(block + 4 /*Block.next*/))
-                    pp_st_u32(pp_ld_u32(block + 4 /*Block.next*/) + 8 /*Block.pad8*/ + 0 * 4u, block);
-                else
-                    pp_st_u32(heap + 12 /*Heap.padc*/ + 0 * 4u, block);
-                pp_st_u32(block + 8 /*Block.pad8*/ + 1 * 4u, pp_ld_u32(block + 8 /*Block.pad8*/ + 1 * 4u) + (pp_ld_u32(next + 8 /*Block.pad8*/ + 1 * 4u) + 32));
-                heap_poison(next, 32);
-            }
-        prev = pp_ld_u32(block + 8 /*Block.pad8*/ + 0 * 4u);
-        pp_st_u32(block + 8 /*Block.pad8*/ + 2 * 4u, 0);
-        pp_st_s8(block + 20 /*Block.pad14*/, 0);
-        pp_st_s8(block + 21 /*Block.tag*/, 0);
-        pp_st_u8(block + 22 /*Block.counter*/, 0);
-        if (prev && pp_ld_s8(prev + 20 /*Block.pad14*/) == 0)
-            {
-                pp_st_u32(prev + 4 /*Block.next*/, pp_ld_u32(block + 4 /*Block.next*/));
-                if (pp_ld_u32(prev + 4 /*Block.next*/))
-                    pp_st_u32(pp_ld_u32(prev + 4 /*Block.next*/) + 8 /*Block.pad8*/ + 0 * 4u, prev);
-                else
-                    pp_st_u32(heap + 12 /*Heap.padc*/ + 0 * 4u, prev);
-                pp_st_u32(prev + 8 /*Block.pad8*/ + 1 * 4u, pp_ld_u32(prev + 8 /*Block.pad8*/ + 1 * 4u) + (pp_ld_u32(block + 8 /*Block.pad8*/ + 1 * 4u) + 32));
-                heap_poison(block, 32);
-            }
-    }
-}
-
-static
-void pp_heap_free_locked(u32 address)
-{
-    {
-        s32 u0;
-        s32 u1;
-        s32 u2;
-        s32 u3;
-        rom_osRecvMesg(0x80152770u, 0, 1);
-        pp_heap_free(address, 0);
-        rom_osSendMesg(0x80152770u, 0, 0);
-    }
-}
 
 void pp_voice_buffers_free(void)
 {
-    {
-        if (LD(snd_buffers.listener))
-            {
-                pp_heap_free_locked(LD(snd_buffers.listener));
-                ST(snd_buffers.listener, 0);
-            }
-        if (LD(snd_buffers.voice_manager))
-            {
-                pp_heap_free_locked(LD(snd_buffers.voice_manager));
-                ST(snd_buffers.voice_manager, 0);
-            }
-    }
+    if (snd_buffers.listener != NULL)
+        {
+            pp_heap_free_locked(nat_map_n64(snd_buffers.listener));
+            snd_buffers.listener = NULL;
+        }
+    if (snd_buffers.voice_manager != NULL)
+        {
+            pp_heap_free_locked(nat_map_n64(snd_buffers.voice_manager));
+            snd_buffers.voice_manager = NULL;
+        }
 }
 
 PPRet pp_thunk_voice_buffers_free(const PPArg *a)

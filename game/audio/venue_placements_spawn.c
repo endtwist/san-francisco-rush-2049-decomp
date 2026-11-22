@@ -46,6 +46,8 @@
 s32 pp_venue_object_spawn_node(AnimScene *scene, ModelNode *model, s16 parent, const f32 *pos, s8 index, s32 place, s32 other);
 void pp_venue_object_node_activate(Target *node);
 void pp_venue_placements_spawn(void);
+u32 pp_heap_alloc(Heap *heap, u32 size);   /* memory/heap_alloc.c */
+void b_8039133C_pickup_setup(s32 keep_array);   /* battle/src/battle_main.c */
 
 #define GSTATE_ATTRACT 8u               /* game state bit 3 */
 #define MODE_RACE_CHECK 2               /* game mode 2: placements with an action tag spawn only when a resource asks for it */
@@ -127,10 +129,10 @@ static void pools_allocate(void)
 
     for (i = 0; i < VENUE_CATEGORIES; i++) {
         if (venue_pool_count[i])
-            venue_pool_base.p[i] = nat_map_host((u32)heap_alloc(0, (u32)(venue_stride[i] * venue_pool_count[i])));
+            venue_pool_base.p[i] = nat_map_host((u32)pp_heap_alloc(NULL, (u32)(venue_stride[i] * venue_pool_count[i])));
     }
     if (movcoll_body_slots)
-        movcoll_bodies = (MovcollBody *)nat_obj_at(NAT_SID_MovcollBody, (u32)heap_alloc(0, (u32)(movcoll_body_slots * BODY_N64_SIZE)));
+        movcoll_bodies = (MovcollBody *)nat_obj_at(NAT_SID_MovcollBody, (u32)pp_heap_alloc(NULL, (u32)(movcoll_body_slots * BODY_N64_SIZE)));
     for (i = 0; i < unk_801497EC; i++) {
         u32 key = key_word(i);
         Target *node;
@@ -176,7 +178,7 @@ void pp_venue_placements_spawn(void)
     for (node = venue_first_object(); node != NULL; node = venue_next_object(node))
         pp_venue_object_node_activate(node);
     if (game_mode == MODE_BATTLE)
-        pp_call_v(0x8039133Cu, "i", "func_8039133C", 1, pp_ai((u32)(s32)level_objects_no_hud));   /* the battle overlay: a direct call once overlays are gone */
+        b_8039133C_pickup_setup((s32)level_objects_no_hud);   /* the battle pickup table set-up (battle/src/battle_main.c) */
 }
 
 PPRet pp_thunk_venue_placements_spawn(const PPArg *a)

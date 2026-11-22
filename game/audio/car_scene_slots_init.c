@@ -25,8 +25,8 @@
  *
  * Native: the car's slot table is car_slot_table(slot) (car_native.h: slot 0, the voice slots 6 to 9), the block behind the model slot
  * pointer a CarModelBuf (car_model_slots[3 + slot].data: the two tables are its `v` and the first eight words of `palette_hi`), the slot
- * table of the part records car_part_slots[slot].details_1C_. The two slot initialisers are the converted functions (render/), called
- * directly; car_slot_nodes_init, car_part_slots_init and the battle overlay call stay registry calls. A slot above the six cars is a fault.
+ * table of the part records car_part_slots[slot].details_1C_. The two slot initialisers, car_slot_nodes_init, car_part_slots_init and battle_hud_attach (the
+ * battle overlay's func_8038C910) are called directly. A slot above the six cars is a fault.
  *
  * dc-direct: 0x800B0A88=render/car_trail_slot_init.c, 0x800B08FC=render/car_anim_slot_init.c
  */
@@ -35,10 +35,11 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "render/car_native.h"
-#include "rom_calls.h"
-#undef car_scene_slots_init   /* rom_calls.h: the registry call of this function */
 
 void pp_car_scene_slots_init(s16 slot);
+void pp_car_slot_nodes_init(s16 slot);     /* save/car_slot_nodes_init.c */
+void car_part_slots_init(s16 slot);        /* render/car_part_slots_init.c */
+void battle_hud_attach(s32 player);        /* battle/battle_hud_attach.c (the battle overlay) */
 void pp_car_trail_slot_init(s16 slot, s16 idx);
 void pp_car_anim_slot_init(s16 slot, s16 idx);
 
@@ -50,7 +51,7 @@ void pp_car_scene_slots_init(s16 slot)
     s16 i;
     s32 t;
 
-    car_slot_nodes_init(slot);
+    pp_car_slot_nodes_init(slot);
     car_part_slots_init(slot);
     t = gstate & 8;
     if (t == 0 || (t != 0 && unk_80156994 != 0)) {
@@ -60,7 +61,7 @@ void pp_car_scene_slots_init(s16 slot)
         pp_car_anim_slot_init(slot, 1);
     }
     if (game_mode == 6) {
-        (void)(s32)pp_call_i(0x8038C910u, "i", "func_8038c910", 1, pp_ai((u32)slot));
+        battle_hud_attach(slot);
     }
     dst = NAT_AT(car_model_slots, 3 + slot).data;
     if (track_index == 3 || track_index == 5) {

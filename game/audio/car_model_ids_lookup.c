@@ -15,24 +15,27 @@
 #include "native/nat.h"
 #include "native/nat_buf.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
+#include "native/nat_host.h"
 
 void pp_car_model_ids_lookup(s16 slot, s16 car, s8 model);
-s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);
+s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);   /* frontend/res_record_find_by_name.c */
 
 /* Looks up the three texture ids of a car slot: "<car name><suffix j>" in the bank `model` for each of three suffixes, stored at
- * texframes[slot * 3 + j]. The name table and the suffix table hold the addresses of their strings. */
+ * texframes[slot * 3 + j]. The name table and the suffix table hold the strings (the entries name them); the format string is the 99-byte
+ * run unk_80123364 at byte 84. The name is built in a local buffer that the record lookup (which takes a mapped pointer) reads. */
 void pp_car_model_ids_lookup(s16 slot, s16 car, s8 model)
 {
+    u8 name[64];
     s32 j;
     s32 k;
-    u8 name[64] = { 0 };
-    u32 name_addr = nat_local_bytes(name, sizeof name);
+    const char *car_name = (const char *)nat_map_host(NAT_AT(arr_80110D3C, car));
+
+    memset(name, 0, sizeof name);
+    nat_local_addr(name, sizeof name);
     k = slot * 3;
     for (j = 0; j < 3; ++j, ++k) {
-        pp_call_i(0x80004990u, "iiii", "sprintf", 4, pp_ai(name_addr), pp_ai(nat_map_n64(&unk_80123364[84])),
-                  pp_ai(NAT_AT(arr_80110D3C, car)), pp_ai(arr_8011B42C[j]));
-        NAT_AT(texframes, k).tex_id_0 = (u16)pp_res_record_find_by_name(name, (s8)(s32)model, (s8)(s32)model, 1);
+        nat_sprintf((char *)name, (const char *)&unk_80123364[84], car_name, (const char *)nat_map_host(arr_8011B42C[j]));
+        NAT_AT(texframes, k).tex_id_0 = (u16)pp_res_record_find_by_name(name, model, model, 1);
     }
     nat_local_release(name);
 }

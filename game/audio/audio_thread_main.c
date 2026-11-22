@@ -13,7 +13,7 @@
  * Native: the scheduler client record and the received message word are one local that lives as long as the thread (the scheduler keeps the
  * client's address; nat_local_addr names it for the callees that still take N64 addresses and is never released: the function does not return).
  * A message is the record the scheduler posts; its first s16 is the kind. The frame callback is a code address of the game
- * (indirect call through the registry).
+ * (the only target the game installs is snd_audio_frame: called directly while the word is set).
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -25,6 +25,7 @@
 #define AUDIO_QUEUE 0x80152788u  /* the audio thread's message queue (8 slots at 0x801527A8) */
 
 void pp_audio_thread_main(u32 arg);
+void pp_snd_audio_frame(void);
 
 static void controller_rumble_thunk(void)
 {
@@ -52,7 +53,7 @@ void pp_audio_thread_main(u32 arg)
             if (cb_frame != 0) {
                 while (cur_aud != 0 && cur_aud == nat_map_n64(gc_aud_sched.unk_274))
                     pp_spin();   /* ROM: busy wait while the scheduler's current task is the retrace task; the scheduler thread ends it */
-                pp_call_v(cb_frame, "i", "indirect", 1, pp_ai(cb_frame));
+                pp_snd_audio_frame();   /* the only frame callback the game installs (NAT_AF_SND_AUDIO_FRAME) */
             }
             clock = clock + tick_len;
             if (clock > 1.44e4f)
