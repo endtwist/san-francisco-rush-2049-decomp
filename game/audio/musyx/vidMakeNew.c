@@ -64,11 +64,3 @@ u32 pp_vidMakeNew(VoiceState *state)
     state->entry18 = node;
     return key;
 }
-
-PPRet pp_thunk_vidMakeNew(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_vidMakeNew((VoiceState *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_vidMakeNew = { "vidMakeNew", 0x8001ECE0u, "i", 'i', 32, pp_thunk_vidMakeNew, 'g' };

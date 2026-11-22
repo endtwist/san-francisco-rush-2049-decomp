@@ -60,11 +60,3 @@ void pp_voice_request_pan_set(s32 handle, f32 pan)
     node->stream = pan;
     pp_voice_request_post(node);
 }
-
-PPRet pp_thunk_voice_request_pan_set(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pp_voice_request_pan_set((s32)a[0].v.i, nat_bits_f32(a[1].v.i));
-    return r;
-}
-const PPPortInfo pp_info_voice_request_pan_set = { "voice_request_pan_set", 0x80095B10u, "ii", 'v', 32, pp_thunk_voice_request_pan_set, 'o' };

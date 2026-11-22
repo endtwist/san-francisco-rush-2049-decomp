@@ -21,11 +21,3 @@ s16 pp_text_right_align_x(const u8 *str, s16 x)
 {
     return (s16)(x - pp_text_width(str, -1));
 }
-
-PPRet pp_thunk_text_right_align_x(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)(s32)pp_text_right_align_x((const u8 *)nat_ptr(a[0].v.i), (s16)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_text_right_align_x = { "text_right_align_x", 0x800B7170u, "ii", 'i', 16, pp_thunk_text_right_align_x, 'g' };

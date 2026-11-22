@@ -12,6 +12,7 @@
 #include "native/nat.h"
 #include "native/nat_host.h"
 #include "rom_calls.h"
+void pp_voices_stop_all(void);   /* audio/voices_stop_all.c */
 void heap_free(u32 address, s32 tag);
 
 void pp_voices_shutdown(void);
@@ -26,7 +27,7 @@ static void heap_free_with_lock(u32 block)
 
 void pp_voices_shutdown(void)
 {
-    voices_stop_all();
+    pp_voices_stop_all();
     /* the stop-pending flag is the byte at N64 +0 of the word snd_voices_80110288.stop_pending (its top byte) */
     while ((s8)((u32)snd_voices_80110288.stop_pending >> 24) != 0)
         pp_spin();

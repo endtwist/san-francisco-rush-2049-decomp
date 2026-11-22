@@ -17,11 +17,3 @@ u8 pp_synth_mcmd_untrap_event(VoiceState *state, cmd_t *command)
     state->trap1C = 0;
     return 0;
 }
-
-PPRet pp_thunk_synth_mcmd_untrap_event(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_synth_mcmd_untrap_event((VoiceState *)nat_ptr(a[0].v.i), (cmd_t *)nat_ptr(a[1].v.i));
-    return r;
-}
-const PPPortInfo pp_info_synth_mcmd_untrap_event = { "synth_mcmd_untrap_event", 0x80021F68u, "ii", 'i', 8, pp_thunk_synth_mcmd_untrap_event, 'g' };

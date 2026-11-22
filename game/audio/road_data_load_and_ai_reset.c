@@ -30,11 +30,3 @@ void pp_road_data_load_and_ai_reset(void)
     unk_80154188.unk_8 = race_clock;
     unk_80154182 = -1;
 }
-
-PPRet pp_thunk_road_data_load_and_ai_reset(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_road_data_load_and_ai_reset();
-    return r;
-}
-const PPPortInfo pp_info_road_data_load_and_ai_reset = { "road_data_load_and_ai_reset", 0x800BAD58u, "", 'v', 32, pp_thunk_road_data_load_and_ai_reset, 'g' };

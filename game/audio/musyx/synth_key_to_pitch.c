@@ -32,11 +32,3 @@ u32 pp_synth_key_to_pitch(VoiceState *state, u32 key)
     }
     return result;
 }
-
-PPRet pp_thunk_synth_key_to_pitch(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_synth_key_to_pitch((VoiceState *)nat_ptr(a[0].v.i), a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_synth_key_to_pitch = { "synth_key_to_pitch", 0x8001A5D8u, "ii", 'i', 32, pp_thunk_synth_key_to_pitch, 'g' };

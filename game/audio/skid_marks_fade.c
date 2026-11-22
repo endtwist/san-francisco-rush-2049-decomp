@@ -53,11 +53,3 @@ void pp_skid_marks_fade(void)
         }
     }
 }
-
-PPRet pp_thunk_skid_marks_fade(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_skid_marks_fade();
-    return r;
-}
-const PPPortInfo pp_info_skid_marks_fade = { "skid_marks_fade", 0x800B066Cu, "", 'v', 32, pp_thunk_skid_marks_fade, 'g' };

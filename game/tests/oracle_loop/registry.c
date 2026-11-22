@@ -7,7 +7,6 @@ extern const PPPortInfo pp_info_car_shadow_quad_update;
 extern const PPPortInfo pp_info_car_explosion_spawn;
 extern const PPPortInfo pp_info_res_slot_fixup;
 extern const PPPortInfo pp_info_music_start;
-extern const PPPortInfo pp_info_sound_emitter_schedule;
 extern const PPPortInfo pp_info_sound_frame_update;
 extern const PPPortInfo pp_info_render_view;
 extern const PPPortInfo pp_info_pak_note_mark_dirty;
@@ -27,7 +26,6 @@ extern const PPPortInfo pp_info_syminit;
 extern const PPPortInfo pp_info_race_teardown;
 extern const PPPortInfo pp_info_music_start_selected;
 extern const PPPortInfo pp_info_snd_listener_add;
-extern const PPPortInfo pp_info_snd_listeners_init;
 extern const PPPortInfo pp_info_audio_options_anim;
 extern const PPPortInfo pp_info_audio_options_input;
 extern const PPPortInfo pp_info_options_menu_leave;
@@ -66,7 +64,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_car_explosion_spawn,
     &pp_info_res_slot_fixup,
     &pp_info_music_start,
-    &pp_info_sound_emitter_schedule,
     &pp_info_sound_frame_update,   /* override */
     &pp_info_render_view,
     &pp_info_pak_note_mark_dirty,   /* override */
@@ -86,7 +83,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_race_teardown,
     &pp_info_music_start_selected,
     &pp_info_snd_listener_add,
-    &pp_info_snd_listeners_init,
     &pp_info_audio_options_anim,
     &pp_info_audio_options_input,   /* override */
     &pp_info_options_menu_leave,

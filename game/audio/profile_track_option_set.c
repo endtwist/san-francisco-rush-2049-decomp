@@ -63,30 +63,3 @@ void pp_profile_track_option_set(const ProfileOwner *owner, u32 a0, u32 a2)
     pp_pak_note_mark_dirty(object->note_n64 != 0 ? (PakNoteHandle *)nat_obj_at(NAT_SID_PakNoteHandle, object->note_n64) : NULL,
                            resource->fields_n64 + 0x48, 0x14);
 }
-
-PPRet pp_thunk_profile_track_option_set(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    {
-        u32 slot = a[2].v.i;
-        u32 obj = nat_peek_u32(slot);
-        u32 handle = obj ? nat_peek_u32(obj + 44) : 0;
-        u32 fields = handle ? nat_peek_u32(handle) : 0;
-        const ProfileOwner *view = nat_profile_owner_view(slot);
-        u8 before[NL_PROFILE_SIZE], after[NL_PROFILE_SIZE];
-        u32 i;
-        ProfileObject *ob = view->object;
-        if (ob == NULL || ob->resource == NULL || ob->resource->fields == NULL)
-            pp_fault("profile_track_option_set: no profile behind the slot", slot);
-        ob->note_n64 = nat_peek_u32(obj + 8);
-        ob->resource->fields_n64 = fields;
-        nl_profile_serialize(ob->resource->fields, before, sizeof before);
-        pp_profile_track_option_set(view, a[0].v.i, a[1].v.i);
-        nl_profile_serialize(ob->resource->fields, after, sizeof after);
-        for (i = 0; i < NL_PROFILE_SIZE; i += 4)
-            if (memcmp(before + i, after + i, 4) != 0)
-                nat_poke_u32(fields + i, ((u32)after[i] << 24) | ((u32)after[i + 1] << 16) | ((u32)after[i + 2] << 8) | after[i + 3]);
-    }
-    return r;
-}
-const PPPortInfo pp_info_profile_track_option_set = { "profile_track_option_set", 0x800B4738u, "iii", 'v', 32, pp_thunk_profile_track_option_set, 'o' };

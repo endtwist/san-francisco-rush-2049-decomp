@@ -30,6 +30,7 @@
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"
 #include "rom_calls.h"
+void pp_ui_box_release(arr_80116DE4_t *box);   /* audio/ui_box_release.c */
 
 /* the callees that have a native function: rom_calls.h names every ROM function as a registry macro, these are called directly */
 #undef scene_node_show
@@ -473,7 +474,7 @@ void fe_rec_leave(void)
     }
     setup_3BA7D0 = 0;
     if (records_box != 0) {
-        ui_box_release(records_box);
+        pp_ui_box_release((arr_80116DE4_t *)nat_map_host(records_box));
         records_box = 0;
     }
     if (records_blit != 0) {

@@ -261,11 +261,3 @@ void pp_snd_node_free(SndNode *effect)
         effect->owner_list = 0x80143FF8u;
     }
 }
-
-PPRet pp_thunk_snd_node_free(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_snd_node_free(node_at(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_snd_node_free = { "snd_node_free", 0x80095800u, "i", 'v', 32, pp_thunk_snd_node_free, 'g' };

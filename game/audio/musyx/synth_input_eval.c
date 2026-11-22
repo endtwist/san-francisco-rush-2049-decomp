@@ -86,28 +86,3 @@ u16 pp_synth_input_eval(VoiceState *voice, const ControlInput *input)
     }
     return (u16)value;
 }
-
-/* the harness hands the input block over as bytes of the image: made into the native struct here */
-static void control_input_in(ControlInput *dst, u32 n64)
-{
-    u8 b[17];
-    s32 k;
-    nat_bytes_in(b, n64, sizeof b);
-    memset(dst, 0, sizeof *dst);
-    for (k = 0; k < 4; k++) {
-        dst->source[k].controller = b[4 * k];
-        dst->source[k].combine = b[4 * k + 1];
-        dst->source[k].scale = (s16)(((u32)b[4 * k + 2] << 8) | b[4 * k + 3]);
-    }
-    dst->count = b[16];
-}
-
-PPRet pp_thunk_synth_input_eval(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    ControlInput input;
-    control_input_in(&input, a[1].v.i);
-    r.i = pp_synth_input_eval((VoiceState *)nat_ptr(a[0].v.i), &input);
-    return r;
-}
-const PPPortInfo pp_info_synth_input_eval = { "synth_input_eval", 0x80021150u, "ii", 'i', 16, pp_thunk_synth_input_eval, 'g' };

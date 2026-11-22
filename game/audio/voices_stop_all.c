@@ -25,11 +25,3 @@ void pp_voices_stop_all(void)
     }
     snd_voices_80110288.stop_pending = (s32)(((u32)snd_voices_80110288.stop_pending & 0x00FFFFFFu) | (1u << 24));
 }
-
-PPRet pp_thunk_voices_stop_all(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_voices_stop_all();
-    return r;
-}
-const PPPortInfo pp_info_voices_stop_all = { "voices_stop_all", 0x800958B8u, "", 'v', 32, pp_thunk_voices_stop_all, 'g' };

@@ -38,11 +38,3 @@ u32 pp_synth_portamento_apply(VoiceState *state, u32 target)
     }
     return target;
 }
-
-PPRet pp_thunk_synth_portamento_apply(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_synth_portamento_apply((VoiceState *)nat_ptr(a[0].v.i), a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_synth_portamento_apply = { "synth_portamento_apply", 0x80019AD4u, "ii", 'i', 32, pp_thunk_synth_portamento_apply, 'g' };

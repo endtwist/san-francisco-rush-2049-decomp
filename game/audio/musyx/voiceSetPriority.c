@@ -67,11 +67,3 @@ void pp_voiceSetPriority(VoiceState *state, u8 channel)
     voice_channel_head[channel].voice_index = index;
     state->channel2E = channel;
 }
-
-PPRet pp_thunk_voiceSetPriority(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_voiceSetPriority((VoiceState *)nat_ptr(a[0].v.i), (u8)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_voiceSetPriority = { "voiceSetPriority", 0x8001EF8Cu, "ii", 'v', 32, pp_thunk_voiceSetPriority, 'g' };

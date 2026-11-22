@@ -26,11 +26,3 @@ void pp_voice_free_list_init(void)
     voice_pool.free_head = 0;
     voice_pool.free_tail = (u8)(snd_engine_8004FA18.voice_count - 1);
 }
-
-PPRet pp_thunk_voice_free_list_init(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_voice_free_list_init();
-    return r;
-}
-const PPPortInfo pp_info_voice_free_list_init = { "voice_free_list_init", 0x8001F7ECu, "", 'v', 32, pp_thunk_voice_free_list_init, 'g' };

@@ -31,6 +31,7 @@
 #include "native/nat_bounds.h"
 #include "audio/nat_frame.h"
 #include "rom_calls.h"
+SndCmdSlot *pp_snd_cmd_alloc(void);   /* audio/snd_cmd_alloc.c */
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
 s32 scene_node_create(s32 id, u32 object, s16 parent, s32 flags);
 #undef controller_and_player_input_clear
@@ -180,8 +181,8 @@ void pp_audio_options_setup(void)
     audio_options.song = options.song;
     if (audio_options.selected_row == 1 || audio_options.selected_row == 2) {
         rom_osRecvMesg(0x80142728u, 0, 1);
-        msg = (u32)snd_cmd_alloc();
-        cmd = (SndCmdSlot *)nat_map_host(msg);
+        cmd = pp_snd_cmd_alloc();
+        msg = nat_map_n64(cmd);
         cmd->kind = 1;
         rom_osSendMesg(0x80142728u, 0, 0);
         rom_osSendMesg(0x801427A8u, msg, 0);

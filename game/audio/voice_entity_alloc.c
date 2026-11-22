@@ -30,13 +30,3 @@ VoiceEntity *pp_voice_entity_alloc(void)
     entity->active = 0;
     return entity;
 }
-
-PPRet pp_thunk_voice_entity_alloc(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    VoiceEntity *entity = pp_voice_entity_alloc();
-
-    r.i = entity != NULL ? nat_map_n64(entity) : 0;
-    return r;
-}
-const PPPortInfo pp_info_voice_entity_alloc = { "voice_entity_alloc", 0x800AED20u, "", 'i', 32, pp_thunk_voice_entity_alloc, 'g' };

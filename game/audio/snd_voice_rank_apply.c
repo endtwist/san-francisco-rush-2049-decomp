@@ -63,11 +63,3 @@ void pp_snd_voice_rank_apply(heap_800992AC_960 *v, s32 dist)
         v->sound->msg_count++;
     }
 }
-
-PPRet pp_thunk_snd_voice_rank_apply(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_snd_voice_rank_apply((heap_800992AC_960 *)nat_obj_at(NAT_SID_heap_800992AC_960, a[0].v.i), (s32)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_snd_voice_rank_apply = { "snd_voice_rank_apply", 0x800951E0u, "ii", 'v', 32, pp_thunk_snd_voice_rank_apply, 'g' };

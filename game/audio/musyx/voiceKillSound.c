@@ -85,11 +85,3 @@ s32 pp_voiceKillSound(u32 key)
     }
     return result;
 }
-
-PPRet pp_thunk_voiceKillSound(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_voiceKillSound(a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_voiceKillSound = { "voiceKillSound", 0x8001FA18u, "i", 'i', 32, pp_thunk_voiceKillSound, 'g' };

@@ -85,11 +85,3 @@ void pp_race_countdown_numbers_draw(s32 show)
     }
     nat_local_release(&frame);
 }
-
-PPRet pp_thunk_race_countdown_numbers_draw(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_race_countdown_numbers_draw((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_race_countdown_numbers_draw = { "race_countdown_numbers_draw", 0x800B61FCu, "i", 'v', 32, pp_thunk_race_countdown_numbers_draw, 'g' };

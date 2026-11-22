@@ -104,11 +104,3 @@ void pp_stunt_stats_add(void)
         profile_stats_commit(nat_map_n64(record->handle_48), (u8)track_index);
     }
 }
-
-PPRet pp_thunk_stunt_stats_add(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_stunt_stats_add();
-    return r;
-}
-const PPPortInfo pp_info_stunt_stats_add = { "stunt_stats_add", 0x800F4D94u, "", 'v', 32, pp_thunk_stunt_stats_add, 'g' };

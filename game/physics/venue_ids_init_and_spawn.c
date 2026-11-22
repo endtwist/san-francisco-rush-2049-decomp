@@ -18,6 +18,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+void pp_venue_placements_spawn(void);   /* audio/venue_placements_spawn.c */
 #undef venue_ids_init_and_spawn   /* rom_calls.h names the callers' macro; this file defines the function */
 
 void venue_ids_init_and_spawn(void);
@@ -49,7 +50,7 @@ void venue_ids_init_and_spawn(void)
     }
     for (; i < 386; i++)
         texframes[i].tex_id_0 = (u16)res_record_find_by_name(name_word(0x8011B118u, i - 236), 0, (s8)(lang.unk_0_0 - 1), 0);
-    venue_placements_spawn();
+    pp_venue_placements_spawn();
 }
 
 PPRet pp_thunk_venue_ids_init_and_spawn(const PPArg *a)

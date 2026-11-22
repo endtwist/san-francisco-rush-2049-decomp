@@ -49,11 +49,3 @@ void pp_voiceFree(VoiceState *state)
     }
     state->identifier = 4294967295u;
 }
-
-PPRet pp_thunk_voiceFree(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_voiceFree((VoiceState *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_voiceFree = { "voiceFree", 0x8001F6ECu, "i", 'v', 32, pp_thunk_voiceFree, 'g' };

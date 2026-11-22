@@ -42,11 +42,3 @@ s32 pp_synth_fx_set_doppler(u32 identifier, u16 value)
     }
     return result;
 }
-
-PPRet pp_thunk_synth_fx_set_doppler(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_synth_fx_set_doppler(a[0].v.i, (u16)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_synth_fx_set_doppler = { "synth_fx_set_doppler", 0x8001B4A4u, "ii", 'i', 32, pp_thunk_synth_fx_set_doppler, 'g' };

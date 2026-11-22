@@ -54,11 +54,3 @@ void pp_voiceInit(void)
     voice_pool.external_in_use = 0;
     voice_pool.sequenced_in_use = 0;
 }
-
-PPRet pp_thunk_voiceInit(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_voiceInit();
-    return r;
-}
-const PPPortInfo pp_info_voiceInit = { "voiceInit", 0x8001F864u, "", 'v', 32, pp_thunk_voiceInit, 'g' };

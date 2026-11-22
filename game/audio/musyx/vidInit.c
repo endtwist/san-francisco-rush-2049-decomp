@@ -31,11 +31,3 @@ void pp_vidInit(void)
     }
     previous->next = NULL;
 }
-
-PPRet pp_thunk_vidInit(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_vidInit();
-    return r;
-}
-const PPPortInfo pp_info_vidInit = { "vidInit", 0x8001E9B0u, "", 'v', 32, pp_thunk_vidInit, 'g' };

@@ -24,11 +24,3 @@ void pp_voiceInitLastStarted(void)
         last_started[i].voice_index = 255;
     }
 }
-
-PPRet pp_thunk_voiceInitLastStarted(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_voiceInitLastStarted();
-    return r;
-}
-const PPPortInfo pp_info_voiceInitLastStarted = { "voiceInitLastStarted", 0x800218CCu, "", 'v', 32, pp_thunk_voiceInitLastStarted, 'g' };

@@ -31,11 +31,3 @@ s32 pp_voice_is_active(s32 id)
     }
     return 0;
 }
-
-PPRet pp_thunk_voice_is_active(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_voice_is_active((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_voice_is_active = { "voice_is_active", 0x800987E8u, "i", 'i', 32, pp_thunk_voice_is_active, 'g' };

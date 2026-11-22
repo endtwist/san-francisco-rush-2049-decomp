@@ -34,11 +34,3 @@ s32 pp_synthSendKeyOff(u32 key)
     }
     return result;
 }
-
-PPRet pp_thunk_synthSendKeyOff(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_synthSendKeyOff(a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_synthSendKeyOff = { "synthSendKeyOff", 0x8001B8C4u, "i", 'i', 32, pp_thunk_synthSendKeyOff, 'g' };

@@ -23,11 +23,3 @@ void pp_snd_node_requeue_state3(rec59_t *n)
     list_insert_before(nat_map_n64(&snd_wait_list), nat_map_n64(n), list2);
     n->unk_8 = (s32)nat_map_n64(&snd_wait_list);
 }
-
-PPRet pp_thunk_snd_node_requeue_state3(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_snd_node_requeue_state3((rec59_t *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_snd_node_requeue_state3 = { "snd_node_requeue_state3", 0x800959DCu, "i", 'v', 32, pp_thunk_snd_node_requeue_state3, 'g' };

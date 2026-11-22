@@ -80,12 +80,3 @@ s32 pp_voice_request_start(s32 resource, f32 value, f32 stream)
     pp_voice_request_post(submission);
     return entry->handle;
 }
-
-PPRet pp_thunk_voice_request_start(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    voice_req_active_prepare();
-    r.i = (u32)pp_voice_request_start((s32)a[0].v.i, a[1].v.f, a[2].v.f);
-    return r;
-}
-const PPPortInfo pp_info_voice_request_start = { "voice_request_start", 0x80095D04u, "iff", 'i', 32, pp_thunk_voice_request_start, 'g' };

@@ -85,11 +85,3 @@ u32 pp_synth_layer_start(u32 packed, u16 allocation, u8 key, u8 volume, u8 panni
     }
     return result;
 }
-
-PPRet pp_thunk_synth_layer_start(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_synth_layer_start(a[0].v.i, (u16)a[1].v.i, (u8)a[2].v.i, (u8)a[3].v.i, (u8)a[4].v.i, (u8)a[5].v.i, (u8)a[6].v.i, (u16)a[7].v.i, (u16)a[8].v.i, (u8)a[9].v.i);
-    return r;
-}
-const PPPortInfo pp_info_synth_layer_start = { "synth_layer_start", 0x80019F48u, "iiiiiiiiii", 'i', 32, pp_thunk_synth_layer_start, 'g' };

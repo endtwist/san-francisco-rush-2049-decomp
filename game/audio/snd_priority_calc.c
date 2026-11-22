@@ -37,11 +37,3 @@ s32 pp_snd_priority_calc(heap_800992AC_5440 *record)
     }
     return result;
 }
-
-PPRet pp_thunk_snd_priority_calc(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_snd_priority_calc((heap_800992AC_5440 *)nat_obj_at(NAT_SID_heap_800992AC_5440, a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_snd_priority_calc = { "snd_priority_calc", 0x80098710u, "i", 'i', 32, pp_thunk_snd_priority_calc, 'g' };

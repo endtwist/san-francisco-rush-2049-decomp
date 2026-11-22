@@ -112,14 +112,3 @@ SndNode *pp_snd_node_alloc(void)
     node->owner_list = nat_map_n64(&snd_wait_list);
     return node;
 }
-
-PPRet pp_thunk_snd_node_alloc(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    {
-        SndNode *node = pp_snd_node_alloc();
-        r.i = node ? nat_map_n64(node) : 0;
-    }
-    return r;
-}
-const PPPortInfo pp_info_snd_node_alloc = { "snd_node_alloc", 0x80092278u, "", 'i', 32, pp_thunk_snd_node_alloc, 'g' };

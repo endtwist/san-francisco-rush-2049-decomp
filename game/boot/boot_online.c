@@ -27,6 +27,7 @@
 #include "rom_calls.h"
 #include "state.h"
 #include "native/nat_lock_ids.h"
+void pp_view_frame_quads_free(void);   /* audio/view_frame_quads_free.c */
 void pp_pak_note_scan(u32 a0, u32 a1);
 void pp_set_next_game_state(s32 arg0);
 #undef scene_node_free
@@ -339,7 +340,7 @@ static void build_rows(void)
 static void screen_free(void)
 {
     if (g_elem) { RemoveBlit(g_elem); g_elem = 0; }
-    view_frame_quads_free();
+    pp_view_frame_quads_free();
     obj_free_all();
     g_built = -1;
 }

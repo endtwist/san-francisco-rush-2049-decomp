@@ -42,11 +42,3 @@ void pp_voiceRemovePriority(VoiceState *state)
         link->active = 0;
     }
 }
-
-PPRet pp_thunk_voiceRemovePriority(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_voiceRemovePriority((VoiceState *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_voiceRemovePriority = { "voiceRemovePriority", 0x8001EE9Cu, "i", 'v', 32, pp_thunk_voiceRemovePriority, 'g' };

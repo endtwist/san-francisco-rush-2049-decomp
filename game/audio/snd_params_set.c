@@ -67,11 +67,3 @@ void pp_snd_params_set(s32 h, f32 x, f32 y, f32 z, f32 w)
     if (m != NULL)
         rom_osSendMesg(0x801427A8u, nat_map_n64(m), 0);
 }
-
-PPRet pp_thunk_snd_params_set(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_snd_params_set((s32)a[0].v.i, a[1].v.f, a[2].v.f, a[3].v.f, a[4].v.f);
-    return r;
-}
-const PPPortInfo pp_info_snd_params_set = { "snd_params_set", 0x80091CA4u, "iffff", 'v', 32, pp_thunk_snd_params_set, 'g' };

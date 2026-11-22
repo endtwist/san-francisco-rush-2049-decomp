@@ -35,11 +35,3 @@ void pp_view_frame_quads_free(void)
         }
     }
 }
-
-PPRet pp_thunk_view_frame_quads_free(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_view_frame_quads_free();
-    return r;
-}
-const PPPortInfo pp_info_view_frame_quads_free = { "view_frame_quads_free", 0x800B557Cu, "", 'v', 32, pp_thunk_view_frame_quads_free, 'g' };

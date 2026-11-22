@@ -65,11 +65,3 @@ u32 pp_synth_legato_retrigger(u8 key, u8 channel, u8 set)
     }
     return result;
 }
-
-PPRet pp_thunk_synth_legato_retrigger(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_synth_legato_retrigger((u8)a[0].v.i, (u8)a[1].v.i, (u8)a[2].v.i);
-    return r;
-}
-const PPPortInfo pp_info_synth_legato_retrigger = { "synth_legato_retrigger", 0x80019C8Cu, "iii", 'i', 32, pp_thunk_synth_legato_retrigger, 'g' };
