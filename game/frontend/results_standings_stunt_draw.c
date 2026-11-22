@@ -17,16 +17,22 @@
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"
 #include "native/nat_stage.h"
+#include "render/rdl_text.h"
 #include "rom_calls.h"
 
+s32 pp_text_font_set(s32 selection);
+void pp_text_color_set(s32 mode);
+void pp_text_depth_set(f32 value);
+
 void pp_results_standings_stunt_draw(void);
+s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
 
 #define FRAME 0x188u
 
 static void slot_locked(s32 sel)
 {
     rom_osRecvMesg(0x801461D0u, 0, 1);
-    text_font_set(sel);
+    pp_text_font_set(sel);
     rom_osSendMesg(0x801461D0u, 0, 0);
 }
 
@@ -67,7 +73,7 @@ void pp_results_standings_stunt_draw(void)
             NAT_STAGE_BYTES(col_addr, col, sizeof col);
             results_cell_box_draw(c * 60 + 70, 60, col_addr, r * 14 + 36, 14);
         }
-    text_depth_set(0.0f);
+    pp_text_depth_set(0.0f);
     justify = 1;
     justify_v = 1;
     slot_locked(11);
@@ -84,13 +90,13 @@ void pp_results_standings_stunt_draw(void)
                 if (slot < num_humans) {
                     const default_car_t *handle;
 
-                    text_color_set(NAT_AT(arr_801146AC, slot));
+                    pp_text_color_set(NAT_AT(arr_801146AC, slot));
                     slot = NAT_AT(slots_80143F54_s1, r - 1).player;
                     handle = NAT_AT(players, slot).handle_48;
-                    s6 = nat_peek_u32(handle ? nat_map_n64(handle) : 0) + 0x14;
+                    s6 = nat_map_n64(((const ProfileRef *)handle)->slot->name);
                 } else {
-                    s6 = 0x80120344u;
-                    text_color_set(4);
+                    s6 = nat_map_n64(stunt_drone_name);
+                    pp_text_color_set(4);
                 }
                 text_ellipsize_to_width(name_addr, s6, 60);
                 text_draw(x, y, name_addr);
@@ -100,29 +106,37 @@ void pp_results_standings_stunt_draw(void)
             if (r == 0) {
                 slot_locked(12);
                 if (c == 1) {
-                    text_color_set(1);
+                    pp_text_color_set(1);
                     s6 = nat_be32(lang_text.strs, 0x208);
                 } else if (c == 2) {
-                    text_color_set(1);
+                    pp_text_color_set(1);
                     s6 = nat_be32(lang_text.strs, 0x354);
                 }
             } else if (c == 1) {
-                text_color_set(1);
+                pp_text_color_set(1);
                 s6 = num_addr;
-                pp_call_v(0x800B4360u, "iii", "text_sprintf", 3, pp_ai(num_addr), pp_ai(0x8012034Cu),
-                          pp_ai((u32)NAT_AT(stunt_scores, NAT_AT(slots_80143F54_s1, r - 1).player).key));
+                {
+                    const RdlArg args[] = { { 'i', { .i = (s32)NAT_AT(stunt_scores, NAT_AT(slots_80143F54_s1, r - 1).player).key } }, { 0, { 0 } } };
+
+                    pp_text_sprintf(num, fmt_stunt_score, args);
+                    NAT_STAGE_BYTES(num_addr, num, sizeof num);
+                }
             } else if (c == 2) {
-                text_color_set(1);
+                pp_text_color_set(1);
                 s6 = num_addr;
-                pp_call_v(0x800B4360u, "iii", "text_sprintf", 3, pp_ai(num_addr), pp_ai(0x80120350u),
-                          pp_ai((u32)NAT_AT(stunt_scores, NAT_AT(slots_80143F54_s1, r - 1).player).best));
+                {
+                    const RdlArg args[] = { { 'i', { .i = (s32)NAT_AT(stunt_scores, NAT_AT(slots_80143F54_s1, r - 1).player).best } }, { 0, { 0 } } };
+
+                    pp_text_sprintf(num, fmt_stunt_best, args);
+                    NAT_STAGE_BYTES(num_addr, num, sizeof num);
+                }
             }
             if (c != 0)
                 text_draw((s32)(s16)(c * 60 + 100), (s32)(s16)(r * 14 + 43), s6);
             slot_locked(11);
         }
     }
-    text_depth_set(-1.0f);
+    pp_text_depth_set(-1.0f);
     justify_v = 3;
     justify = 0;
     nat_local_release(num);

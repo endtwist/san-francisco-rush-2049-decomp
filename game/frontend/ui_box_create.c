@@ -13,6 +13,7 @@
 #include "rom_calls.h"
 
 arr_80116DE4_t *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
+Blit *pp_NewBlit(u32 owner, s32 x, s32 y);   /* hud/NewBlit.c */
 
 /* The five blit handles of a box record (words at +12 to +28; the model holds the first as part_vj_part and the rest as raw_10). */
 static u32 *ui_box_handle(arr_80116DE4_t *box, s32 i)
@@ -57,8 +58,8 @@ arr_80116DE4_t *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 
     group->active = 1;
     for (i = 0; i < 5; i++) {
         u32 *handle = ui_box_handle(group, i);
-        *handle = pp_call_i(0x800B3704u, "iiii", "NewBlit", 4, pp_ai(0), pp_ai((u32)x1), pp_ai((u32)y1), pp_ai(0));
-        part[i] = (Blit *)nat_ptr(*handle);
+        part[i] = pp_NewBlit(0, x1, y1);
+        *handle = nat_map_n64(part[i]);
         part[i]->alpha = (u8)style;
         part[i]->image = nat_map_n64(&group->unk_2);
         part[i]->anim_func = (u32)word40;

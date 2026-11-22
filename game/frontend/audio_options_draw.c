@@ -18,9 +18,18 @@
 #include "native/nat_bounds.h"
 #include "native/nat_stage.h"
 #include "native/nat_str.h"
+#include "render/rdl_text.h"
 #include "rom_calls.h"
 
+s32 pp_text_font_set(s32 selection);
+void pp_text_color_set(s32 mode);
+void pp_text_depth_set(f32 value);
+s16 pp_text_line_height(void);
+void (screen_fade_set)(f32 amount);
+
 s32 pp_audio_options_draw(Blit *blt);
+void pp_audio_options_slide_draw(void);
+s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
 
 /* the original's frame is 0x120 bytes; the text buffer is its slot at +0xEC (52 bytes, up to the saved column at +0x118) */
 #define FRAME_SIZE 0x120u
@@ -30,7 +39,7 @@ s32 pp_audio_options_draw(Blit *blt);
 static void font_lock_set(u32 lock, s32 v)
 {
     rom_osRecvMesg(lock, 0, 1);
-    text_font_set(v);
+    pp_text_font_set(v);
     rom_osSendMesg(lock, 0, 0);
 }
 static u32 width(u32 s) { return (u32)text_width(s, -1); }
@@ -48,25 +57,27 @@ s32 pp_audio_options_draw(Blit *blt)
     s32 y, cx, row;
 
     if (audio_options.rows_built == 1) {
-        pp_call_v(0x800FEE04u, "i", "audio_options_slide_draw", 1, pp_ai(nat_map_n64(blt)));
+        pp_audio_options_slide_draw();
         return 1;
     }
     memset(buf, 0, sizeof buf);
     buf_addr = nat_frame_local(buf, BUF_LEN, FRAME_SIZE, BUF_OFF);
     NAT_LOAD_BYTES(buf_addr, buf, BUF_LEN);
-    text_depth_set(0.0f);
+    pp_text_depth_set(0.0f);
     font_lock_set(lock, 13);
-    text_color_set(1);
+    pp_text_color_set(1);
     if ((gstate & 0x7C0000u) && audio_options.controller_flag != 0) {
-        pp_call_v(0x800B4360u, "iiii", "text_sprintf", 4, pp_ai(buf_addr), pp_ai(0x8011F6C4u),
-                  pp_ai((u32)(unk_8015698C + 1)), pp_ai(str(0x3A4)));
+        const RdlArg args[] = { { 'i', { .i = (s32)(unk_8015698C + 1) } }, { 'p', { .p = nat_str_entry(lang_text.strs, 0x3A4) } }, { 0, { 0 } } };
+
+        pp_text_sprintf(buf, fmt_audio_title, args);
+        NAT_STAGE_BYTES(buf_addr, buf, BUF_LEN);
         text_draw((u32)(s32)(s16)(0xA0 - (width(buf_addr) >> 1)), 10, buf_addr);
     } else {
         u32 w = width(str(0xD0));
 
         text_draw((u32)(s32)(s16)(0xA0 - (w >> 1)), 10, str(0xD0));
     }
-    y = text_line_height() * 2 + 10;
+    y = pp_text_line_height() * 2 + 10;
     font_lock_set(lock, 10);
     cx = audio_options.layout_value_x;
     for (row = 0; row != 4; row++) {
@@ -76,16 +87,24 @@ s32 pp_audio_options_draw(Blit *blt)
         s32 yy;
         u8 *p;
 
-        text_color_set(row == audio_options.selected_row ? 0x16 : 1);
+        pp_text_color_set(row == audio_options.selected_row ? 0x16 : 1);
         w = width(label);
         yy = (s16)y;
         text_draw((u32)(s32)(s16)((u32)xl - w), (u32)yy, label);
         switch (row) {
         case 0:
-            pp_call_v(0x800B4360u, "iii", "text_sprintf", 3, pp_ai(buf_addr), pp_ai(0x8011F6D8u), pp_ai((u32)(s32)options.sfx_volume));
+            {
+                const RdlArg args[] = { { 'i', { .i = (s32)options.sfx_volume } }, { 0, { 0 } } };
+
+                pp_text_sprintf(buf, fmt_audio_sfx, args);
+            }
             break;
         case 1:
-            pp_call_v(0x800B4360u, "iii", "text_sprintf", 3, pp_ai(buf_addr), pp_ai(0x8011F6DCu), pp_ai((u32)(s32)options.music_volume));
+            {
+                const RdlArg args[] = { { 'i', { .i = (s32)options.music_volume } }, { 0, { 0 } } };
+
+                pp_text_sprintf(buf, fmt_audio_music, args);
+            }
             break;
         case 2: {
             s32 v = audio_options.song;
@@ -111,12 +130,12 @@ s32 pp_audio_options_draw(Blit *blt)
         }
         NAT_STAGE_BYTES(buf_addr, buf, BUF_LEN);
         text_draw((u32)(s32)(s16)xv, (u32)yy, buf_addr);
-        y += text_line_height();
+        y += pp_text_line_height();
     }
-    screen_fade_set(-1.0f);
+    (screen_fade_set)(-1.0f);
     text_80118E28.shadow_color_a = text_801146BC.menu_shadow_a;
     text_80118E28.shadow_color_b = text_801146BC.menu_shadow_b;
-    text_depth_set(-1.0f);
+    pp_text_depth_set(-1.0f);
     nat_local_release(buf);
     return 1;
 }

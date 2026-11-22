@@ -22,7 +22,14 @@
 #include "native/nat_stage.h"
 #include "rom_calls.h"
 
+s32 pp_text_font_set(s32 selection);
+void pp_text_color_set(s32 mode);
+void pp_text_depth_set(f32 value);
+void (screen_fade_set)(f32 amount);
+void (screen_dim_curve_set)(f32 value);
+
 void pp_game_results_exit(s32 arg);
+void pp_text_ellipsize_to_width(u8 *dst, const u8 *src, s16 maxWidth);
 void (title_pos_calc)(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *xy);
 
 /* the original's frame is 0xE8 bytes: the name text at +0 (224 bytes) and the screen position of title_pos_calc (x, y halfwords) at +0xE0 */
@@ -38,10 +45,10 @@ static const f32 HIGHLIGHT_LIMIT = 1.57079637f;   /* ROM 0x80124844: 90 degrees 
 static void font_lock_set(u32 lock, s32 v)
 {
     rom_osRecvMesg(lock, 0, 1);
-    text_font_set(v);
+    pp_text_font_set(v);
     rom_osSendMesg(lock, 0, 0);
 }
-static void w2_colour(s32 c) { text_color_set(c); }
+static void w2_colour(s32 c) { pp_text_color_set(c); }
 static void w2_text(s32 x, s32 y, u32 str)
 {
     text_draw((s32)(s16)x, (s32)(s16)y, str);
@@ -97,8 +104,7 @@ void pp_game_results_exit(s32 arg)
         font_lock_set(lock, nplayers >= 2 ? 0xB : 0xD);
         w2_colour(1);
         width = nplayers == 1 ? 0x96 : 0x45;
-        pp_call_v(0x800BE7BCu, "iiii", "text_ellipsize_to_width", 4, pp_ai(buf_addr), pp_ai(nat_map_n64(slot->name)),
-                  pp_ai((u32)(s32)(s16)width), pp_ai(nat_map_n64(slot)));
+        pp_text_ellipsize_to_width(buf, slot->name, (s16)width);
         w2_text(x, y, buf_addr);
         justify = 0;
         justify_v = 1;
@@ -131,8 +137,8 @@ void pp_game_results_exit(s32 arg)
                 n = row->alpha;
                 if (n == 0)
                     continue;
-                screen_fade_set((f32)n);
-                screen_dim_curve_set(row->pos[2] - 10.0f);
+                (screen_fade_set)((f32)n);
+                (screen_dim_curve_set)(row->pos[2] - 10.0f);
                 w2_project(player, row->pos, out);
                 k = i == 10 ? 35.0f : i == 11 ? 55.0f : 45.0f;
                 d = ((k * scale) * 300.0f) / board_layout.depth;
@@ -169,8 +175,8 @@ void pp_game_results_exit(s32 arg)
 end:
     justify_v = 3;
     justify = 0;
-    screen_fade_set(-1.0f);
-    text_depth_set(0.0f);
+    (screen_fade_set)(-1.0f);
+    pp_text_depth_set(0.0f);
     nat_local_release(buf);
 }
 

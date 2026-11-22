@@ -86,16 +86,11 @@ void pp_results_flow_update(void)
             u8 places[6];
             s8 keep;
             f32 time = car->fintime;
-            u32 time_bits;
 
             for (i = 0; i < 6; i++)
                 places[i] = (u8)NAT_AT(game_car, i).place_EE;
             keep = circuit.race_index;
-            memcpy(&time_bits, &time, sizeof time_bits);
-            if (NAT_HARNESS())
-                nat_stage_bytes(NAT_FRAME_ADDR(8, 0), places, 6);
-            NAT_CALL(pp_call_v(0x800F45F8u, "ii", "circuit_code_pack", 2, pp_ai(NAT_FRAME_ADDR(8, 0)), pp_ai(time_bits)),
-                     (pp_circuit_code_pack)(places, time));
+            pp_circuit_code_pack(places, time);
             circuit.race_index = keep;
             if (NAT_AT(players, unk_801543D4).handle_48->object->note == NULL) {
                 if (circuit.race_index < unk_80154640 - 1) {

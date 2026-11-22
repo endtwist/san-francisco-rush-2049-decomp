@@ -17,7 +17,13 @@
 #include "audio/nat_frame.h"
 #include "rom_calls.h"
 
+s32 pp_text_font_set(s32 selection);
+
 void pp_options_menu_setup(void);
+s16 pp_text_line_height(void);
+void pp_view_frame_quads_create(void);
+void (mat3_scale)(const f32 (*src)[3], f32 (*dst)[3], f32 scale);
+void (controller_and_player_input_clear)(void);
 
 /* 0x8015690C: the pad index of player 0 (see the header) */
 static s32 player0_pad(void)
@@ -42,22 +48,22 @@ void pp_options_menu_setup(void)
 
     options_80117428.synced = 1;
     rom_osRecvMesg(text_lock, 0, 1);
-    text_font_set(13);
+    pp_text_font_set(13);
     rom_osSendMesg(text_lock, 0, 0);
-    temp_s4 = 210 - text_line_height() * 2;
+    temp_s4 = 210 - pp_text_line_height() * 2;
     rom_osRecvMesg(text_lock, 0, 1);
-    text_font_set(11);
+    pp_text_font_set(11);
     rom_osSendMesg(text_lock, 0, 0);
-    temp_s4_2 = temp_s4 - text_line_height();
+    temp_s4_2 = temp_s4 - pp_text_line_height();
     options_menu_80149B84.row_count = 0;
     for (i = 0; i < 14; i++) {
         if (options_menu_rows[i].enabled != 0)
             options_menu_80149B84.row_count = (s16)(options_menu_80149B84.row_count + 1);
     }
-    if (options_menu_80149B84.row_count < pp_div_s32(temp_s4_2, (s32)pp_call_i(0x800B3F50u, "i", "text_line_height", 1, pp_ai(0))))
+    if (options_menu_80149B84.row_count < pp_div_s32(temp_s4_2, pp_text_line_height()))
         options_menu_80149B84.visible_rows = options_menu_80149B84.row_count;
     else
-        options_menu_80149B84.visible_rows = (s16)pp_div_s32(temp_s4_2, text_line_height());
+        options_menu_80149B84.visible_rows = (s16)pp_div_s32(temp_s4_2, pp_text_line_height());
     cursor_116D9C = 0;
     if (options_menu_rows[0].enabled == 0) {
         do {
@@ -69,7 +75,7 @@ void pp_options_menu_setup(void)
     options_menu_80149B84.scroll = cursor_116D9C;
     unk_80116DA0 = 0;
     if ((s32)gstate & 2080636926) {
-        (s32)pp_call_i(0x800B8374u, "ii", "view_frame_quads_create", 2, pp_ai(nat_map_n64(&options_menu_rows[0])), pp_ai(0));
+        pp_view_frame_quads_create();
         sp9C = unk_80116DAC;
         for (i = 0; i < 32; i++) {
             arr_8011650C_t *row = &arr_8011650C[i];
@@ -97,7 +103,7 @@ void pp_options_menu_setup(void)
         arr_8011650C[29].pos[1] = temp_f22;
         arr_8011650C[29].pos[2] = 1.0e2f;
         arr_8011650C[29].pos[0] = unk_80124240;
-        (s32)pp_call_i(0x8008B32Cu, "iii", "mat3_scale", 3, pp_ai(nat_map_n64(arr_8011650C[29].mat)), pp_ai(nat_map_n64(arr_8011650C[29].mat)), pp_ai(1056964608));
+        (mat3_scale)((const f32 (*)[3])arr_8011650C[29].mat, (f32 (*)[3])arr_8011650C[29].mat, 0.5f);
         rom_memcpy(nat_map_n64(arr_8011650C[30].mat), 0x8011418Cu, 36);
         mat3_tilt_x(temp_f20, nat_map_n64(arr_8011650C[30].mat));
         arr_8011650C[30].pos[1] = temp_f22;
@@ -116,18 +122,18 @@ void pp_options_menu_setup(void)
     } else {
         options_menu.controller_removed = (s8)(NAT_AT(pads, player0_pad()).connected == 0);
         rom_osRecvMesg(text_lock, 0, 1);
-        text_font_set(13);
+        pp_text_font_set(13);
         rom_osSendMesg(text_lock, 0, 0);
         options_title_box_place();
         temp_s4_3 = (s16)(text_line_height() * 2 + 10);
         rom_osRecvMesg(text_lock, 0, 1);
-        text_font_set(11);
+        pp_text_font_set(11);
         rom_osSendMesg(text_lock, 0, 0);
-        ui_box_create(40, temp_s4_3 - 4, 280, text_line_height() * options_menu_80149B84.visible_rows + temp_s4_3 + 4, 176, 0, 0, 0);
+        ui_box_create(40, temp_s4_3 - 4, 280, pp_text_line_height() * options_menu_80149B84.visible_rows + temp_s4_3 + 4, 176, 0, 0, 0);
         var_v0 = NewMultiBlit(0, 0, nat_map_n64(&options_menu_rows[23]), 1);
     }
     options_menu.blit = var_v0;
-    (s32)pp_call_i(0x800B6138u, "i", "controller_and_player_input_clear", 1, pp_ai(0));
+    (controller_and_player_input_clear)();
     options_menu.built = 1;
 }
 
