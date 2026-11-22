@@ -2635,7 +2635,7 @@ Done:
   `osSendMesg` / `osYieldThread` of `nat_platform.h` in `hwDisableIrq`, `hwEnableIrq`, `hwIRQEnterCritical`, `hwIRQLeaveCritical`, `hw_dma_wait`, `hw_task_wait` (the first five and `hw_dma_init` are lane L11 files: the
   queues of one family had to change together). The interrupt mask around the AI index in `snd_audio_frame` and the cache operations of `hw_sample_cache_init` / `hw_voices_alloc` vanish (one thread runs at a time,
   the cache is host memory); `rom_sqrtf` is `sqrtf`; `os_shim.c` gets `osYieldThread` (no-op, as the hand adapter was) until `nat_platform.c` replaces it.
-- Typed interfaces: `hw_task_submit(const AudioBlock *, u16)`, `sndSeqPlayEx(group, item, const u8 *stream, const SequenceOptions *)`, `sndConvertMs(u32 *)` (its eight callers, six of them in lane L13 files, pass the
+- Typed interfaces: `hw_task_submit(const AudioBlock *, u16)`, `sndSeqPlayEx(group, item, const u8 *stream, const SequenceOptions *)`, `sndConvertMs(u32 *)` (its seven callers, all in lane L13 files, pass the
   word they already held), `hw_env_attack` / `hw_env_release` / `hw_voice_activate` on `AudioState` (was the heap name `heap_8010FC80_3328`), `hw_voice_activate` and `sndConvertMs` no longer use `LD` / `STR`.
 - Builds (measured, -j2, build dirs under `/tmp/native-rest2-L12*`, deleted afterwards): `game/runtime` library (1,173 port objects, 98 hand objects, 18 shim objects), `make -C game lib`, the headless runner link
   (`tools/playable/run --build-only`), `-fsyntax-only` of every lane file and of `tools/native/harness/{dc_main,state_native,state_identity}.c`. No test run.
