@@ -33,7 +33,6 @@
 #define TLB_PAGE_MIN 0x2000u
 #define TLB_NOT_FOUND 0x80000000u
 
-KCp0 k_cp0;
 uint64_t k_vi_time_accum;
 uint32_t k_vi_last_count;
 uint32_t k_vi_retrace_count;
