@@ -14,9 +14,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
 void pp_ui_prim_depth_set(u16 depth);
-#undef screen_dim_curve_set   /* rom_calls.h names the registry call; this file defines the function */
 
 void screen_dim_curve_set(f32 value);
 

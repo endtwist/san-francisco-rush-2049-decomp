@@ -16,10 +16,10 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "scene_native.h"
-#include "rom_calls.h"
-#undef scene_node_free   /* rom_calls.h names the registry call; this file defines the function */
 
 void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
+s16 scene_node_find_parent(s16 node);
+s16 scene_node_find_prev(s16 node);
 
 void scene_node_free(s16 index, s32 free_children, s32 free_siblings)
 {
@@ -41,13 +41,13 @@ void scene_node_free(s16 index, s32 free_children, s32 free_siblings)
         }
     }
     /* unlink: the node is a first child, the root, or a later sibling of some node */
-    link = (s16)scene_node_find_parent(index);
+    link = scene_node_find_parent(index);
     if (link >= 0) {
         SCENE_NODE(link).child = node->sibling;
     } else if (index == scene.root) {
         scene.root = node->sibling;
     } else {
-        link = (s16)scene_node_find_prev(index);
+        link = scene_node_find_prev(index);
         if (link >= 0)
             SCENE_NODE(link).sibling = node->sibling;
     }

@@ -10,9 +10,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "rom_calls.h"
 void pp_ui_fade_apply(u16 arg0);
-#undef screen_fade_set   /* rom_calls.h names the registry call; this file defines the function */
 
 void screen_fade_set(f32 amount);
 

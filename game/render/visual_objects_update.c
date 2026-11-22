@@ -18,8 +18,6 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
-#undef pak_note_flush_locked     /* rom_calls.h: the registry call macro of the callee */
 
 void pp_visual_objects_update(s32 action);
 s32 pak_note_flush_locked(PakNoteHandle *h, s32 mode);

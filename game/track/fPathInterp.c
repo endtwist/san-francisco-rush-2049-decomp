@@ -20,10 +20,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_track_b5.h"
-#include "rom_calls.h"
 
-#undef fPathInterp /* rom_calls.h: the registry call macro of this function */
-#undef trk_lerp3 /* rom_calls.h: the registry call macro of this function */
 
 void trk_lerp3(const f32 a[3], const f32 b[3], f32 t, f32 out[3]);
 

@@ -14,9 +14,6 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "scene_native.h"
-#include "rom_calls.h"
-#undef scene_node_orient_place   /* rom_calls.h: the registry call of this function */
-#undef LookInDir                 /* the converted function, called directly */
 
 void LookInDir(const f32 *dir, f32 (*m)[3]);
 void scene_node_orient_place(s32 idx, f32 x, f32 y, f32 z, f32 nx, f32 ny, f32 nz);

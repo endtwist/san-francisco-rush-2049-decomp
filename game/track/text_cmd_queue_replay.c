@@ -17,7 +17,12 @@
 #include "native/nat_bounds.h"
 #include "native/nat_text.h"
 #include "rom_calls.h"
+#undef screen_fade_set   /* the function itself is called, not the registry macro */
 void pp_text_glyphs_emit(const u8 *str, u32 length);
+void pp_text_style_defaults(u32 *rgba, f32 *amount, s16 *x, s16 *y, s8 *bank, s8 *mode, s8 *variant);
+void pp_text_line_spacing_set(s16 a);
+void pp_text_char_spacing_set(s16 a);
+void screen_fade_set(f32 amount);
 void pp_set_text_rgba(u8 a, u8 b, u8 c, u8 d);
 s32 pp_text_font_set(s32 selection);
 
@@ -42,8 +47,7 @@ void pp_text_cmd_queue_replay(s32 arg)
         return;
     rom_osRecvMesg(QLOCK, 0, 1);
     unk_8011473C = (s8)arg;
-    text_style_defaults(nat_map_n64(&text.color), nat_map_n64(&text_801146BC.fade_amount), nat_map_n64(&text.x), nat_map_n64(&text.y),
-                        nat_map_n64(&text.font), nat_map_n64(&text.line_gap), nat_map_n64(&text.char_gap));
+    pp_text_style_defaults(&text.color, &text_801146BC.fade_amount, &text.x, &text.y, &text.font, &text.line_gap, (s8 *)&text.char_gap);
     pp_text_font_set((s32)text.font);
     text.flags = text.flags & 32768;
     n = text_cmd_count;
@@ -62,12 +66,12 @@ void pp_text_cmd_queue_replay(s32 arg)
             break;
         case 1:
             i++;
-            text_line_spacing_set((s32)q_at(p));
+            pp_text_line_spacing_set((s16)q_at(p));
             n = text_cmd_count;
             break;
         case 2:
             i++;
-            text_char_spacing_set((s32)q_at(p));
+            pp_text_char_spacing_set((s16)q_at(p));
             n = text_cmd_count;
             break;
         case 3: {

@@ -16,15 +16,16 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
-#undef scene_node_reparent      /* rom_calls.h: the registry call of this function */
+s16 scene_node_find_parent(s16 node);
+s16 scene_node_find_prev(s16 node);
+void scene_node_link(s16 node, s16 parent);
 
 void scene_node_reparent(s16 node, s16 parent);
 
 /* scene_node_reparent @ 0x800A7AE4 */
 void scene_node_reparent(s16 node, s16 parent)
 {
-    s16 old_parent = (s16)scene_node_find_parent(node);
+    s16 old_parent = scene_node_find_parent(node);
     s16 prev;
 
     if (old_parent != -1 && old_parent == parent)
@@ -35,7 +36,7 @@ void scene_node_reparent(s16 node, s16 parent)
     } else if (node == scene.root) {
         scene.root = NAT_AT(models, node).sibling;
     } else {
-        prev = (s16)scene_node_find_prev(node);
+        prev = scene_node_find_prev(node);
         if (prev >= 0)
             NAT_AT(models, prev).sibling = NAT_AT(models, node).sibling;
     }

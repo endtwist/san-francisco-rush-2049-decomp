@@ -16,6 +16,8 @@
 #undef text_style_reset /* rom_calls.h: the registry call macro of this function */
 
 void text_style_reset(void);
+void pp_text_style_defaults(u32 *rgba, f32 *amount, s16 *x, s16 *y, s8 *bank, s8 *mode, s8 *variant);
+s32 pp_text_font_set(s32 selection);
 
 /* the first byte of arr_8011474C (the big-endian top byte of the word): the only access to the float is this byte write */
 static void byte0_clear(f32 *w)
@@ -32,9 +34,8 @@ void text_style_reset(void)
     u32 lock = nat_map_n64(&arr_801461C0[4]);
 
     rom_osRecvMesg(lock, 0, 1);
-    text_style_defaults(nat_map_n64(&text.color), nat_map_n64(&text_801146BC.fade_amount), nat_map_n64(&text.x), nat_map_n64(&text.y),
-                        nat_map_n64(&text.font), nat_map_n64(&text.line_gap), nat_map_n64(&text.char_gap));
-    text_font_set(text.font);
+    pp_text_style_defaults(&text.color, &text_801146BC.fade_amount, &text.x, &text.y, &text.font, &text.line_gap, (s8 *)&text.char_gap);
+    pp_text_font_set((s32)text.font);
     text.flags = video.height >= 221 ? 0x8000u : 0u;
     byte0_clear(&arr_8011474C[0]);
     unk_8011473C = 0;

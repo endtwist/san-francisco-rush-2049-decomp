@@ -3,7 +3,7 @@
  *
  * Takes the tail node of the free request list at 0x80146138 (voice_req_free_list), clears its busy byte,
  * unlinks it with list_remove, sets its kind to 4, clears its key and sets its value to `value` as a
- * float, then hands it to voice_request_post. Sent by sound-thread command 11.
+ * float, then hands it to pp_voice_request_post (a direct call). Sent by sound-thread command 11.
  *
  * ROM: 0x800954A8 (128 bytes)
  * Native: the node is a heap_800A4CB8_1536 request record (the list's tail word is an N64 address in the model, so it becomes a pointer through nat_map_host); the list routines still take the list header and the node by N64 address. An empty list is a fault (the original wrote through address 0).
@@ -14,6 +14,7 @@
 #include "rom_calls.h"
 
 void pp_snd_cmd_music_fade_handle(s32 value);
+void pp_voice_request_post(heap_800A4CB8_1536 *req);
 
 void pp_snd_cmd_music_fade_handle(s32 value)
 {
@@ -27,7 +28,7 @@ void pp_snd_cmd_music_fade_handle(s32 value)
     node->kind = 4;
     node->key_s32 = NULL;
     node->value = (f32)value;
-    voice_request_post(nat_map_n64(node));
+    pp_voice_request_post(node);
 }
 
 PPRet pp_thunk_snd_cmd_music_fade_handle(const PPArg *a)

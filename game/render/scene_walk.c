@@ -27,14 +27,7 @@
 #include "native/nat_render_glue.h"
 #include "native/loaders/nl_objs.h"
 #include "scene_native.h"
-#include "rom_calls.h"
 
-#undef scene_walk   /* rom_calls.h names the registry call; this file defines the function */
-#undef scene_node_model_draw
-#undef scene_node_visible
-#undef scene_mtx_axes
-#undef scene_mtx_far
-#undef scene_mtx_instance
 
 s32 scene_walk(GfxCmd **gp, const ModelRec *parent, ModelRec *node, s32 view, s32 count, s32 more_in, s32 flags6, const NlPalette *pal);
 s32 scene_node_model_draw(GfxCmd **gp, const ModelRec *parent, s32 count, s32 flag, ModelRec *node, s32 view, const NlPalette *pal);
