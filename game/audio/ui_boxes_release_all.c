@@ -15,14 +15,10 @@
 /* length of a native array (declared in game/native/types.h) */
 #define MX_COUNT(a) ((s32)(sizeof(a) / sizeof((a)[0])))
 #include "rom_calls.h"
+#undef RemoveBlit
+void RemoveBlit(Blit *blit);
 
 void pp_ui_boxes_release_all(s32 arg0);
-
-/* The five blit handles of a box record (words at +12 to +28; the model holds the first as part_vj_part and the rest as raw_10). */
-static u32 *ui_box_handle(arr_80116DE4_t *box, s32 i)
-{
-    return i == 0 ? &box->part_vj_part : &box->raw_10[i - 1];
-}
 
 /* Releases every box that is in use and, unless `all` is set, not owned (byte +1 zero). */
 void pp_ui_boxes_release_all(s32 all)
@@ -33,10 +29,10 @@ void pp_ui_boxes_release_all(s32 all)
         arr_80116DE4_t *box = &arr_80116DE4[b];
         if (box->active != 0 && (all != 0 || (s8)box->own == 0)) {
             for (i = 0; i < 5; i++) {
-                u32 *slot = ui_box_handle(box, i);
-                if ((s32)*slot != 0) {
+                Blit **slot = &box->parts[i];
+                if (*slot != NULL) {
                     RemoveBlit(*slot);
-                    *slot = 0;
+                    *slot = NULL;
                 }
             }
             box->active = 0;

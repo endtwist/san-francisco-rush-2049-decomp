@@ -36,6 +36,7 @@ void pp_prompt_box_update(s32 player, s8 *flag_a, s8 *flag_b, s8 *done, s32 (*po
 s32 pp_osGetThreadId(struct OSThread *thread);
 
 void pak_error_box(u32 box, s32 mode, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6);
+void pak_error_box_show(s32 port, s32 mode, s8 *flag_a, s8 *flag_b, u32 poll);
 
 #define VIEWS 4
 
@@ -47,19 +48,18 @@ static s32 poll_call(void)
     return (s32)pp_call_i(poll_target, "", "indirect", 0);
 }
 
-void pak_error_box(u32 box, s32 mode, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6)
+/* The message box on typed flags: *flag_a and *flag_b are the two bytes prompt_box_update fills in (the caller's retry and abort flags), `poll` the ROM
+ * address of the routine it polls. The address form below is for the callers that hold the flags as emulated words. */
+void pak_error_box_show(s32 port, s32 mode, s8 *flag_a, s8 *flag_b, u32 poll)
 {
     Blit *blit;
     s32 i = 0;
     u16 fog_near[VIEWS], fog_far[VIEWS];
     u8 fog_red[VIEWS], fog_green[VIEWS], fog_blue[VIEWS], fog_alpha[VIEWS];
     s8 done = 0;
-    s8 flag_a = (s8)nt_rd8(a4), flag_b = (s8)nt_rd8(a5);
 
-    (void)a2;
-    (void)a3;
     blit = pp_NewMultiBlit(0, 0, &pak_box_blit, 1);
-    prompt_box_open(box, mode, 10, 10, 300, 180);
+    prompt_box_open(port, mode, 10, 10, 300, 180);
     if (nplayers > 0) {
         do {
             view_fog_get(&fog_near[nat_idx(i, VIEWS)], &fog_far[i], &fog_red[i], &fog_green[i], &fog_blue[i], &fog_alpha[i], i);
@@ -68,7 +68,7 @@ void pak_error_box(u32 box, s32 mode, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6)
         } while (i < nplayers);
         i = 0;
     }
-    poll_target = a6;
+    poll_target = poll;
     while (done == 0) {
         if (pp_osGetThreadId(NULL) == 7) {
             pp_frame_submit_and_poll_inputs();
@@ -76,10 +76,8 @@ void pak_error_box(u32 box, s32 mode, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6)
         if (mode != 11 && mode != 12 && mode != 13 && mode != 10) {
             pp_pak_note_scan(0, 0);
         }
-        pp_prompt_box_update(box, &flag_a, &flag_b, &done, a6 != 0 ? poll_call : NULL);
+        pp_prompt_box_update(port, flag_a, flag_b, &done, poll != 0 ? poll_call : NULL);
     }
-    nt_wr8(a4, (u8)flag_a);
-    nt_wr8(a5, (u8)flag_b);
     RemoveBlit(blit);
     if (nplayers > 0) {
         do {
@@ -87,6 +85,17 @@ void pak_error_box(u32 box, s32 mode, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6)
             i++;
         } while (i < nplayers);
     }
+}
+
+void pak_error_box(u32 box, s32 mode, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6)
+{
+    s8 flag_a = (s8)nt_rd8(a4), flag_b = (s8)nt_rd8(a5);
+
+    (void)a2;
+    (void)a3;
+    pak_error_box_show((s32)box, mode, &flag_a, &flag_b, a6);
+    nt_wr8(a4, (u8)flag_a);
+    nt_wr8(a5, (u8)flag_b);
 }
 
 PPRet pp_thunk_pak_error_box(const PPArg *a)

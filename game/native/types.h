@@ -7709,7 +7709,7 @@ struct options_menu_rows_t {
     s32 enabled;  /* N64 +0x0 */
 };
 
-/* arr_80116DE4_t: 32 bytes native, 32 bytes N64 */
+/* arr_80116DE4_t: 56 bytes native, 32 bytes N64 */
 struct arr_80116DE4_t {
     s8 active;  /* N64 +0x0 */
     u8 own;  /* N64 +0x1 */
@@ -7721,8 +7721,7 @@ struct arr_80116DE4_t {
     u8 unk_7;  /* N64 +0x7 */
     u8 g;  /* N64 +0x8 */
     u8 h;  /* N64 +0x9 */
-    u32 part_vj_part;  /* N64 +0xC */
-    u32 raw_10[4];  /* N64 +0x10 */
+    Blit *parts[5];  /* N64 +0xC */
 };
 
 /* code_symbols_t: 8 bytes native, 4 bytes N64 */

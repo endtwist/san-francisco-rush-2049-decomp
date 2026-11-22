@@ -3977,3 +3977,6 @@ ptrglobal ghost_save_header GhostHeader
 global ghost_entry_pages 0x803BA7EB u8
 #   the cheat code screen's blit descriptor (overlay data at 0x803B3068; it ends where cs_init starts)
 root cheats_blit 0x803B3068 BlitDescriptor 1 fixed
+#   the five blits of a UI box record (words at +12 .. +28: the members part_vj_part and raw_10 of the generated block): the Blit chains ui_box_create makes
+extend arr_80116DE4
+  parts 12 ptr[5] Blit

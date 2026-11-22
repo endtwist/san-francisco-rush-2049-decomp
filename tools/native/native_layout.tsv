@@ -13634,8 +13634,7 @@ member	arr_80116DE4_t	unk_6	0x6	6	1	1	1	be	u8				1
 member	arr_80116DE4_t	unk_7	0x7	7	1	1	1	be	u8				1
 member	arr_80116DE4_t	g	0x8	8	1	1	1	be	u8			decomp struct field .g (port generator comment)	1
 member	arr_80116DE4_t	h	0x9	9	1	1	1	be	u8			decomp struct field .h (port generator comment)	1
-member	arr_80116DE4_t	part_vj_part	0xC	12	4	1	4	be	u32			decomp struct field .part (port generator comment)	6
-member	arr_80116DE4_t	raw_10	0x10	16	4	4	4	be	u32			view bytes	0
+member	arr_80116DE4_t	parts	0xC	16	4	5	4	be	ptr	Blit		heap_types.spec	20
 member	code_symbols_t	chars	0x0	0	4	1	4	be	ptr			N3b.tsv	5
 member	code_symbols_inverse_t	index	0x0	0	1	1	1	be	u8			N3b.tsv	2
 member	arr_801170B0_t	unk_0_vj_unk_0	0x0	0	4	1	4	be	s32		raw_3:u8@0,raw_2:u8@1,raw_1:u8@2,unk_0:s8@3		1

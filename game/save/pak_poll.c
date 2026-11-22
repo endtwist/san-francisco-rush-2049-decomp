@@ -48,7 +48,7 @@ void pp_pak_notes_close_all(s32 index);
 s32 pp_pak_port_flush(s32 index, s32 mode);
 void pp_pak_state_reset(u8 port);
 
-extern void pak_error_box(u32 box, s32 mode, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6);   /* frontend/pak_error_box.c: the only target of pak_80144008.error_callback (nat_dispatch.h NAT_PAK_ERROR_TARGETS) */
+extern void pak_error_box_show(s32 port, s32 mode, s8 *flag_a, s8 *flag_b, u32 poll);   /* frontend/pak_error_box.c: the error callback (pak_80144008.error_callback) on typed flags */
 
 void pp_pak_poll(s32 unused, s32 quiet);
 
@@ -77,28 +77,17 @@ static void lock_take(u32 slot)
     rom_osRecvMesg(PAK_QUEUE, frame_n64(slot), 1);
 }
 
-/* The two bytes the error callback sets (frame +5 and +6): what this function does with them, by effect. */
-static u32 *callback_bytes(void)
-{
-    return NAT_FRAME_SLOT(POLL_FRAME, 4);
-}
+/* The two flags the error callback sets: what this function does with them, by effect. */
+typedef struct CallbackFlags {
+    s8 ignore;      /* the player chose to leave the pak unused */
+    s8 repair;      /* the player chose to repair the pak id */
+} CallbackFlags;
 
-static int callback_ignore_requested(void)
-{
-    return ((*callback_bytes() >> 16) & 0xFFu) != 0;
-}
-
-static int callback_repair_requested(void)
-{
-    return ((*callback_bytes() >> 8) & 0xFFu) != 0;
-}
-
-/* Calls the error callback (pak_80144008.error_callback, a ROM address until it is converted) for a port. The caller clears
- * pak.error_port again. */
-static void error_report(s32 port, s32 code, u32 last)
+/* Calls the error callback (pak_80144008.error_callback, pak_error_box) for a port. The caller clears pak.error_port again. */
+static void error_report(s32 port, s32 code, CallbackFlags *flags, u32 last)
 {
     pak.error_port = (s8)port;
-    pak_error_box((u32)port, code, 0, 0, frame_n64(5), frame_n64(6), last);
+    pak_error_box_show(port, code, &flags->ignore, &flags->repair, last);
 }
 
 static u8 image_byte(u32 a)
@@ -109,13 +98,13 @@ static u8 image_byte(u32 a)
 void pp_pak_poll(s32 unused, s32 quiet)
 {
     u8 flags[4] = { 0, 0, 0, 0 };
+    CallbackFlags callback = { 0, 0 };
     u32 pfs = frame_n64(8);
     u32 pfs_id = frame_n64(20);
     u32 *pfs_queue = NAT_FRAME_SLOT(POLL_FRAME, 12);
     s32 port;
 
     (void)unused;
-    *callback_bytes() &= ~0x00FFFF00u;
     if (pak.active == 0) {
         return;
     }
@@ -193,7 +182,7 @@ void pp_pak_poll(s32 unused, s32 quiet)
                 }
                 rom_osSendMesg(PAK_QUEUE, 0, 0);
                 for (;;) {
-                    error_report(port, 10, PAK_IS_DISABLED);
+                    error_report(port, 10, &callback, PAK_IS_DISABLED);
                     pak.error_port = -1;
                     if (p->enabled == 0) {
                         lock_take(0x70);
@@ -201,7 +190,7 @@ void pp_pak_poll(s32 unused, s32 quiet)
                         leave = 1;
                         break;
                     }
-                    if (callback_repair_requested()) {
+                    if (callback.repair != 0) {
                         lock_take(0x74);
                         result = osPfsInitPak(PAK_MSG_QUEUE_ARG, pfs, port);
                         if (result == 0) {
@@ -209,16 +198,16 @@ void pp_pak_poll(s32 unused, s32 quiet)
                         }
                         if (osPfsRepairId(pfs) == 0) {
                             rom_osSendMesg(PAK_QUEUE, 0, 0);
-                            error_report(port, 13, 0);
+                            error_report(port, 13, &callback, 0);
                             reinit = 1;
                             break;
                         }
                         rom_osSendMesg(PAK_QUEUE, 0, 0);
-                        error_report(port, 12, 0);
+                        error_report(port, 12, &callback, 0);
                         pak.error_port = -1;
                         continue;
                     }
-                    if (callback_ignore_requested()) {
+                    if (callback.ignore != 0) {
                         lock_take(0x78);
                         p->retained_5 = 1;
                         p->retained_9 = 0;
@@ -226,7 +215,7 @@ void pp_pak_poll(s32 unused, s32 quiet)
                         leave = 1;
                         break;
                     }
-                    error_report(port, 11, 0);
+                    error_report(port, 11, &callback, 0);
                     reinit = 1;
                     break;
                 }
