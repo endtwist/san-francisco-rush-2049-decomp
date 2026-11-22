@@ -7,10 +7,10 @@
  * poly records (scorch_ring): once the ring is full the next record is recycled (record_set_flag_8000), otherwise a new one is made
  * (prim_alloc); the four records after it get the fade table entries 1 to 4 and the new mark the corner quad (poly_record_set).
  *
- * Native: the corners and the surface hit are locals. trk_surface_probe and poly_record_set are not converted: they take the corner words and
- * write the hit through the cells of the original's 0xF8-byte frame (nat_stage.h: the corners are staged into the cells the callee reads, the hit
- * is read from the cells it wrote); the scene tables of the overlay (0x80394888 the mark's primitive, 0x803948B8 the fade table) are ROM data of the
- * callees and are passed by address until they take native tables.
+ * Native: the corners and the surface hit are locals. The mark's primitive and the fade table are the overlay's data (scorch_vertices, scorch_fade); prim_alloc and
+ * poly_record_set are called directly (a record is its index in poly_records; under the harness NAT_CALL replays the recorded registry call with the N64 operands).
+ * trk_surface_probe takes the grid, polygon table and lists its thunk gathers: it stays a registry call that takes the corner words and writes the hit through the cells
+ * of the original's 0xF8-byte frame (nat_stage.h: the corners are staged into the cells the callee reads, the hit is read from the cells it wrote).
  *
  * ROM: 0x8038A408 (1220 bytes)
  */
@@ -20,17 +20,47 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_stage.h"
+#include "native/ptr_placeholders.h"
 #include "rom_calls.h"
 
+#undef prim_alloc          /* rom_calls.h names the registry calls; the native functions are called below */
+#undef poly_record_set
+
 void battle_scorch_place(const f32 *pos, s32 car);
+struct FlagRecord;
+extern void pp_record_set_flag_8000(struct FlagRecord *rec);   /* render/record_set_flag_8000.c: sets bit 15 of the record's flag halfword (the head of a PolyRecord) */
 
 #define FRAME 0xF8u
-#define SCORCH_PRIM 0x80394888u     /* overlay data: the mark's primitive description (read by prim_alloc) */
-#define SCORCH_FADE 0x803948B8u     /* overlay data: the fade table (read by prim_alloc and poly_record_set) */
+extern s32 prim_alloc(s32 active, const Vec3 *vertices, u16 parameter, const u32 *color, u16 flags, s32 indexed);   /* render/prim_alloc.c */
+extern void poly_record_set(s32 record, s32 count, const Vec3 *positions, u16 parameter, const u32 *color, u16 flags, s32 indexed);   /* render/poly_record_set.c */
+
+/* the registry calls of these two functions, for the replay under the harness (their macros are undefined above) */
+static u32 replay_prim_alloc(u32 active, u32 vertices, u32 parameter, u32 color, u32 flags, u32 indexed)
+{
+    return pp_call_i(0x800A78BCu, "iiiiii", "prim_alloc", 6, pp_ai(active), pp_ai(vertices), pp_ai(parameter), pp_ai(color), pp_ai(flags), pp_ai(indexed));
+}
+
+static void replay_poly_record_set(u32 record, u32 count, u32 positions, u32 parameter, u32 color, u32 flags, u32 indexed)
+{
+    pp_call_v(0x8008C074u, "iiiiiii", "poly_record_set", 7, pp_ai(record), pp_ai(count), pp_ai(positions), pp_ai(parameter), pp_ai(color), pp_ai(flags), pp_ai(indexed));
+}
 
 static PolyRecord *record_at(u32 n64)
 {
     return n64 != 0 ? (PolyRecord *)nat_ptr(n64) : NULL;
+}
+
+/* a record by the index prim_alloc gives (-1: none) and the index of a record */
+static PolyRecord *record_pointer(s32 index)
+{
+    return index >= 0 ? &NAT_AT(poly_records, index) : NULL;
+}
+
+static s32 record_index(const PolyRecord *rec)
+{
+    if (rec == NULL)
+        pp_fault("scorch mark without a polygon record", 0);
+    return (s32)(rec - poly_records);
 }
 
 static u32 record_n64(const PolyRecord *rec)
@@ -103,14 +133,15 @@ void battle_scorch_place(const f32 *pos, s32 car)
     }
     if (ring->full != 0) {
         idx = ring->next;
-        pp_call_v(0x8008C874u, "i", "record_set_flag_8000", 1, pp_ai(record_n64(NAT_AT(ring->mark, idx))));
+        NAT_CALL(pp_call_v(0x8008C874u, "i", "record_set_flag_8000", 1, pp_ai(record_n64(NAT_AT(ring->mark, idx)))), pp_record_set_flag_8000((struct FlagRecord *)NAT_AT(ring->mark, idx)));
         next = idx + 1;
         ring->next = (u16)next;
         if (!((u16)next < 25))
             ring->next = 0;
     } else {
         idx = ring->next;
-        mark = record_at(prim_alloc(4, SCORCH_PRIM, ring->sprite, SCORCH_FADE, 0x820F, 1));
+        NAT_CALL(mark = record_at(replay_prim_alloc(4, nat_map_n64(scorch_vertices), ring->sprite, nat_map_n64(scorch_fade), 0x820F, 1)),
+                 mark = record_pointer(prim_alloc(4, (const Vec3 *)scorch_vertices, ring->sprite, scorch_fade, 0x820F, 1)));
         NAT_AT(ring->mark, idx) = mark;
         next = ring->next + 1;
         ring->next = (u16)next;
@@ -124,10 +155,12 @@ void battle_scorch_place(const f32 *pos, s32 car)
         PolyRecord *fade = NAT_AT(ring->mark, next < 25 ? next : next - 25);
 
         if (fade != NULL)
-            poly_record_set(record_n64(fade), 0, 0, 0, SCORCH_FADE + (u32)i * 4u, 0, 0);
+            NAT_CALL(replay_poly_record_set(record_n64(fade), 0, 0, 0, nat_map_n64(&scorch_fade[i]), 0, 0),
+                     poly_record_set(record_index(fade), 0, NULL, 0, &scorch_fade[i], 0, 0));
     }
     NAT_STAGE_F32V(NAT_FRAME_ADDR(FRAME, 0x98), &corner[0][0], 12);
-    poly_record_set(record_n64(NAT_AT(ring->mark, idx)), 0, NAT_FRAME_ADDR(FRAME, 0x98), 0, SCORCH_FADE, 0x60F, 0);
+    NAT_CALL(replay_poly_record_set(record_n64(NAT_AT(ring->mark, idx)), 0, NAT_FRAME_ADDR(FRAME, 0x98), 0, nat_map_n64(scorch_fade), 0x60F, 0),
+             poly_record_set(record_index(NAT_AT(ring->mark, idx)), 0, (const Vec3 *)corner, 0, scorch_fade, 0x60F, 0));
 }
 
 PPRet pp_thunk_battle_scorch_place(const PPArg *a)

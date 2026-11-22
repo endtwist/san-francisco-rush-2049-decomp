@@ -2489,3 +2489,38 @@ Files: `game/frontend/fe10_video.c`, `fe10_trackdraw.c`, `fe10_ptpak.c` (20 func
 - Kept as they are (shared names, renaming needs the owners of the other files): `video_options.adjust_on_1B8` / `adjust_on_1BB` (`video_options_screen_setup.c`, lane L13), `unk_8011AD60.unk_0` / `unk_4` (the box record words; `car_models_quads_create.c`, lane L01, uses the same root), `unk_8015698C`, `unk_8013F1D8`, `unk_80142724`, `unk_80142726`, `unk_80150EFC`, `unk_80156994`, `unk_803BA908`, `unk_803BA7EB`, `unk_80140800` (address word read by `results_screen_step.c`), `shown_3B7714`, `cursor_3BA85A`, `options.unk_21` / `unk_24`, `EffectNode.unk_14`, `gViewportStruct.unk_0`.
 - Not reducible to typed pointers before the platform switch: `pak_note_open` (the pfs object is embedded in `paks[port]` at +0xC and the file-state slots follow it, the libultra calls and `pak_error_box` take N64 addresses; the file name / extension of a file-state slot have no native member and are read and written in windows), the heap image of a note (`pp_heap_handle_alloc` handle word, payload words, `rom_memset`), the text lock queue and the pak lock queue objects (`rom_osRecvMesg` / `rom_osSendMesg` on `nat_map_n64` of the queue block), the track names of the first track-select row (words of ROM data without a native home, `arr_8011A8D8`), the `RenameBlit` name words, and the blit callback word (`animfunc`, the registry address of `fe_pak_draw`).
 - Behaviour notes for the test pass: `fe_pak_box_cb` takes no argument (the prompt box poll is called with none) and uses the selected controller; the ghost lists are walked as `ProfileRef` / `ProfileSlot` links in `profile_note_create` (the entries are the profile slots), the id words of both ghost lists are note handle addresses read through `nat_map_host`.
+
+## Rest conversion, lane L12 (branch `native/rest-L12`, from `eada6c12`; code only)
+
+Code only; diffcheck, mutation and G-ram run once at the end (owner decision). Files of lane L12 in `tools/native/rest_plan.json`: `frontend/fe10_attract.c`, `frontend/fe10_trackframe.c`,
+`input/{fe_screen_dispatch,frame_callbacks_run,prompt_box_update}.c`, `input/input.h`, `battle/{battle_apply_damage,battle_round_text_draw,battle_scorch_place}.c`, `memory/{res_load,tree_insert,tree_walk}.c`.
+
+- `fe10_attract.c` (`anim_object_update`, `att_rot`, `att_pos`): end-state C on `AnimObj` / `AnimCtl` / `AnimScene` / `AnimKey` (the keys through `anim_scene_key`), named scene, key and mode flags
+  (proposals taken from what the code does with them), the effect-node, sound, collision-body, scene-node and quaternion callees called directly. Spec: `AnimKey.speed` / `.duration`, `AnimScene.linked`,
+  `AnimObj.frame` / `.frame_first` / `.index`.
+- `fe10_trackframe.c` (eight functions of the SELECT TRACK screen): rows, venues, carousel, transforms (`Xform`), the light and the venue display list / vertex blocks are typed records; the matrix, blit,
+  scene-node and resource callees are called directly. Spec (all in the `lane L12` blocks at the end of `heap_types.spec`): row members `matrix`, `x` and 42 records, venue members `x_off`, `y_off`, `matrix`
+  and 20 records, `TrackLight`, `TrackVenueDl`, the list and name transforms, the pointer globals of the venue blocks (`track_vertex_block`, `track_dl_block`, `track_vertex_src`, `track_dl_src`,
+  `track_venue_name`), the overlay's f32 tuning values under names from their use (`track_list_*`, `track_sky_*`, `track_highlight_*`, ...), the four row-text resource names and the owner records of the venue sounds.
+- `prompt_box_update.c`: the text, sound, input and prompt-box callees are direct; the joiner and title-format strings of the main segment's data are arrays (`prompt_join_mode_*`, `prompt_player_fmt`).
+- `battle_scorch_place.c`: `prim_alloc` and `poly_record_set` are direct on `scorch_vertices` / `scorch_fade` (the battle overlay's data) and `poly_records` indices; `record_set_flag_8000` is direct.
+- `fe_screen_dispatch.c`, `frame_callbacks_run.c`, `tree_walk.c`, `tree_insert.c`, `battle_round_text_draw.c`: callees direct; the callbacks are function pointers (`snd_voice_rank_apply`, `snd_priority_cmp`,
+  `text_pulse_update`: the one target each of the recorded sessions and of the static call sites).
+- Direct calls are written `NAT_CALL(registry call with the N64 operands, direct call)`: the first argument runs only under the harness (`nat_stage.h`) and vanishes at the switch.
+
+Measured (`rest_plan.py` counting rules, the twelve files): address uses (`pp_ld_*`, `pp_st_*`, `pp_copy`, `pp_zero`, `pp_p`, `pp_call_*`, `CI(`, `CV(`, `F(`) 489 before, 16 after: 11 of the 16 only run under the harness
+(8 in `NAT_CALL` replay arms, 3 in the `static` helpers `replay_v0`, `replay_prim_alloc`, `replay_poly_record_set` that only those arms call) and 5 are real registry calls (listed below); `#define`d 0x80xxxxxx addresses
+62 before, 45 after (all in `input.h`). Builds: `game/runtime` library (1172 port objects, 91 hand objects) with `-j2`, clean; no test run.
+
+Left, with the reason:
+- `input/input.h` (45 address defines): read by `input/input.c` and `input/test_input.c` (the stand-alone controller module on the core memory, not lane files); they go with that module.
+- `fe_screen_dispatch.c`: the twelve front-end overlay screen handlers (0x8038.... to 0x803A....) exist only as ROM code (no C function): one registry call on the entry address (`fe_overlay_screen`).
+- `battle_apply_damage.c` (`battle_kill_credit`): the only implementation is the core-memory hand port (`battle_adapters.c` / `battle/src`), no native function; `battle_round_text_draw.c`
+  (`text_sprintf` 0x800B4360): a ROM-only variadic with no port; `prompt_box_update.c` (`sprintf`, the libultra queue lock) and `battle_round_text_draw.c` (queue lock): libultra / libc routines without a native function.
+- `battle_scorch_place.c` `trk_surface_probe`: its native form takes the grid, polygon table and lists that the thunk gathers (no direct call with the state alone).
+- `fe10_attract.c` `pool_node_remove`: takes the pool and node by their link words (`nat_links.h` shadows), the model has no typed pool.
+- `prompt_box_update.c` thunk: the poll callback is a ROM overlay routine called by the address the caller passes (one registry call in the thunk).
+- `fe10_trackframe.c` `fe_track_venue_draw`: the fourth byte of the vertex colour word is stale frame data in the original (the caller's saved register); it starts as the recorded frame held it
+  under the harness and as 0 in the end state, so the first vertices of a model differ in alpha there. `fe_track_light`: a venue value of 0x13 or more indexes `battle_state.fog` past its 19 entries (`NAT_AT` faults; the original read the next bytes).
+- The `track_*`, `scorch_*` and `prompt_*` globals are new names in a region (the front-end overlay, 0x803B....) that lanes L04, L06 and L14 (`fe10_track.c`, `fe10_trackdraw.c`, `fe10_tracksetup.c`) also model: the specs must
+  be reconciled at integration, one name per address.

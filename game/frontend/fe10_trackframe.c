@@ -2,7 +2,8 @@
  * fe10_trackframe — per-frame functions of the SELECT TRACK screen.
  *
  * fe_track_frame is the screen's per-frame update; fe_track_rows updates the rows, fe_track_light the lighting, fe_track_venue_load, fe_track_venue_anim and fe_track_venue_draw load, animate and draw the venue
- * model, and fe_track_snd_stop and fe_track_snd_release stop and release the screen's sounds. The functions use the screen words at 0x803B7718 and following, the camera (0x803B9A90) and the frame time (0x8002EB94).
+ * model, and fe_track_snd_stop and fe_track_snd_release stop and release the screen's sounds. The functions use the screen's state in the front-end overlay (fe_ovl, the venue and row records), the camera and the
+ * frame time.
  *
  * ROM: 0x8038C5EC (840 bytes)  fe_track_frame
  * ROM: 0x8038BBB4 (2616 bytes)  fe_track_rows
@@ -12,736 +13,932 @@
  * ROM: 0x8038B3EC (1096 bytes)  fe_track_venue_anim
  * ROM: 0x8038A820 (1168 bytes)  fe_track_venue_draw
  * ROM: 0x8038A634 (492 bytes)  fe_track_light
+ *
+ * Native: the rows are fe_ovl_track_rows (a row's second text is record 21 + k), the venues fe_ovl_track_venues (record 19 is the heading: its matrix and position are the venue-copy model's transform), the
+ * carousel fe_ovl_track_carousel, the transforms Xform records and the display list and vertex blocks of the venue models typed pointers (track_venue_dl, track_vertex_block, track_dl_block: one block each, written by
+ * element address). The matrix, blit, scene-node and resource callees are called directly (under the harness NAT_CALL replays the recorded registry call with the N64 operands of the original, locals at the
+ * address their slot had in its frame); the matrix operations are `static` wrappers over them. The names of the overlay's tuning values (track_* globals) are proposals taken from what the code does with them.
+ * The colour word of the rows' vertices keeps its fourth byte between rows as the original's frame slot did; the byte starts as the frame held it (harness) and as 0 in the end state.
  */
-#include "runtime/pp_rt.h"
+#include "pp_rt.h"
 #include <math.h>
 #include <string.h>
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "native/nat_stage.h"
 #include "rom_calls.h"
-#include "state.h"
-#include "records.h"
 
-#define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
-#define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
-#define A pp_ai
-#define F pp_ld_f32
-#define SF pp_st_f32
+#undef fe_track_light
 
-#define DT     0x8002EB94u
-#define VENUE  0x8014978Cu
-#define MODE   0x8014A110u
-#define OPT    0x80146108u
-#define CURSOR 0x803BA85Au
-#define KIND(r) (0x803BA8B0u + 2u * (u32)(s32)(r))
-#define IDENT  0x8011418Cu
-
-/* the gfx-task busy-wait (lh 0x8002EB70 / bnel spin): the host hands
- * hardware time on through the race-load hook (as fe10_track.c gfx_wait) */
+/* the gfx-task busy-wait: the host hands hardware time on through the race-load hook (as fe10_track.c gfx_wait) */
 extern void (*race_load_spin_hook)(void);
+
+extern void (RemoveBlit)(Blit *blit);                                   /* hud/RemoveBlit.c */
+extern Blit *pp_NewBlit(u32 owner, s32 x, s32 y);                       /* hud/NewBlit.c */
+extern void pp_UpdateBlit(Blit *spr);                                   /* hud/UpdateBlit.c */
+extern void (scene_node_release_one)(s16 index);                        /* render/scene_node_release_one.c */
+extern void (scene_node_color_set)(s16 index, const u32 *color);        /* render/scene_node_color_set.c */
+extern void (scene_node_hide)(s32 node, s32 mode, u32 views);           /* render/scene_node_hide.c */
+extern void (scene_node_show)(s32 node, s32 mode, u32 views);           /* render/scene_node_show.c */
+extern void pp_scene_node_tex_set(s16 node_index, s32 value, s32 word); /* render/scene_node_tex_set.c */
+extern void (mat3_scale)(const f32 (*src)[3], f32 (*dst)[3], f32 scale);   /* math/mat3_scale.c */
+extern void (mat3_tilt_x)(f32 angle, f32 (*uv)[3]);                     /* math/mat3_tilt_x.c */
+extern void (mat3_turn_z)(f32 angle, f32 (*uv)[3]);                     /* math/mat3_turn_z.c */
+extern void (mat3_rotate_y)(f32 angle, f32 (*uv)[3]);                   /* math/mat3_rotate_y.c */
+extern void (mat3_scale_rows)(const f32 (*src)[3], f32 (*dst)[3], f32 sx, f32 sy, f32 sz);   /* math/mat3_scale_rows.c */
+extern void (mat3_rows_rotate_y)(f32 angle, f32 (*rows)[3]);            /* render/mat3_rows_rotate_y.c */
+extern s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);   /* frontend/res_record_find_by_name.c */
+extern s32 pp_sign_extend_call(u32 value, u32 data, s32 index, u32 flags);   /* math/sign_extend_call.c */
+extern void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);   /* hud/MBOX_FindTexture_Err.c */
+extern s32 fe_track_row_ok(s32 k);                                      /* frontend/fe10_tracksetup.c */
+
+void fe_track_snd_stop(void);
+void fe_track_snd_release(void);
+void fe_track_light(s32 snap);
+void fe_track_venue_load(void);
+void fe_track_venue_anim(void);
+void fe_track_venue_draw(void);
+void fe_track_rows(void);
+void fe_track_frame(void);
+
+#define VENUE_HEADING 19        /* the venue record of the heading (the rows 0..18 are the venues) */
+#define ROW_COUNT 21            /* the rows of the list; a row's second text is record ROW_COUNT + k */
+#define TRACK_VENUES 6          /* the venues 0..5 are tracks (their models are copies of the overlay's data) */
+#define LIGHT_ALPHA_SCALE 192
+#define DL_HEADING 6            /* the heading's display list and vertex block are record 6 of track_venue_dl */
+
+#define MAT(m) ((f32 (*)[3])(m))
+#define CMAT(m) ((const f32 (*)[3])(m))
+
+static const f32 identity_matrix[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };
+
+/* the N64 address of a matrix, for the replay of a recorded call (the identity matrix is the ROM's constant) */
+static u32 mat_n64(const f32 *m)
+{
+    return m == identity_matrix ? 0x8011418Cu : nat_map_n64(m);
+}
+
+static void m_scale(const f32 *src, f32 *dst, f32 scale)
+{
+    NAT_CALL(mat3_scale(mat_n64(src), mat_n64(dst), scale), (mat3_scale)(CMAT(src), MAT(dst), scale));
+}
+
+static void m_tilt_x(f32 angle, f32 *m)
+{
+    NAT_CALL(mat3_tilt_x(angle, mat_n64(m)), (mat3_tilt_x)(angle, MAT(m)));
+}
+
+static void m_turn_z(f32 angle, f32 *m)
+{
+    NAT_CALL(mat3_turn_z(angle, mat_n64(m)), (mat3_turn_z)(angle, MAT(m)));
+}
+
+static void m_rows_rotate_y(f32 angle, f32 *m)
+{
+    NAT_CALL(mat3_rows_rotate_y(angle, mat_n64(m)), (mat3_rows_rotate_y)(angle, MAT(m)));
+}
+
+static void m_scale_rows(f32 *m, f32 sx, f32 sy, f32 sz)
+{
+    NAT_CALL(mat3_scale_rows(mat_n64(m), mat_n64(m), sx, sy, sz), (mat3_scale_rows)(CMAT(m), MAT(m), sx, sy, sz));
+}
+
+/* a call of one of this file's no-argument functions as the recording has it, under the harness */
+static void replay_v0(u32 entry, const char *name)
+{
+    pp_call_v(entry, "", name, 0);
+}
+
 static void tf_gfx_wait(void)
 {
-    while (LD(taskcount) != 0) {
-        if (!race_load_spin_hook) pp_fault("fe10: gfx task count != 0 and no host spin hook", 0x8038B3C8u);
+    while (taskcount != 0) {
+        if (!race_load_spin_hook)
+            pp_fault("fe10: gfx task count != 0 and no host spin hook", 0);
         race_load_spin_hook();
     }
 }
-static u32 lang(void) { return (u32)(s32)(s8)(LD(g_lang) - 1); }
-/* 0x8038ACB0 (row k offered in this mode / venue: v0; fe10_tracksetup.c
- * fe_track_row_ok (k), registered "i"): the ROM passes k in a1, a0 is not
- * an input (oracle IPA map "8038ACB0=a1") */
-static u32 row_ok(s32 k) { return CI(0x8038ACB0u, "i", "fe_track_row_ok", 1, A((u32)k)); }
 
-/* 0x8038AE50 (frame 0x18; s0 clobbered unsaved): the two venue sounds
- * 0x803B8288 / 0x803B828C stopped (0x800B358C) and cleared when set. */
+/* the last bank of the language resource: the screen's text resources are looked up in banks 0 .. last */
+static s8 last_bank(void)
+{
+    return (s8)(lang.unk_0_0 - 1);
+}
+
+/* whether row k is offered in this mode and venue (the ROM passes k in a1; a0 is not an input) */
+static s32 row_ok(s32 k)
+{
+    s32 ok;
+
+    NAT_CALL(ok = (s32)pp_call_i(0x8038ACB0u, "i", "fe_track_row_ok", 1, pp_ai((u32)k)), ok = fe_track_row_ok(k));
+    return ok;
+}
+
+/* a blit object by the handle word the overlay keeps it under */
+static Blit *blit_of(u32 handle)
+{
+    return (Blit *)nat_ptr(handle);
+}
+
+static Blit *new_blit(u32 owner, s32 x, s32 y)
+{
+    Blit *b;
+
+    NAT_CALL(b = blit_of(NewBlit(owner, x, y)), b = pp_NewBlit(owner, x, y));
+    return b;
+}
+
+static void update_blit(Blit *b)
+{
+    NAT_CALL(UpdateBlit(nat_map_n64(b)), pp_UpdateBlit(b));
+}
+
+static void remove_blit(u32 handle)
+{
+    NAT_CALL(RemoveBlit(handle), (RemoveBlit)(blit_of(handle)));
+}
+
+/* the vertex and the display list command at element i of a block (the blocks are made at their addresses, 16 and 8 bytes apart) */
+static VtxRec *vtx_at(const VtxRec *base, s32 i)
+{
+    return (VtxRec *)nat_obj_at(NAT_SID_VtxRec, nat_map_n64(base) + (u32)i * 16u);
+}
+
+static GfxCmd *cmd_at(const GfxCmd *base, s32 i)
+{
+    return (GfxCmd *)nat_obj_at(NAT_SID_GfxCmd, nat_map_n64(base) + (u32)i * 8u);
+}
+
+static void cmd_set(GfxCmd *base, s32 *n, u32 w0, u32 w1)
+{
+    GfxCmd *c = cmd_at(base, *n);
+
+    c->w1 = w1;
+    c->w0 = w0;
+    *n = *n + 1;
+}
+
+/* 0x8038AE50: the two venue sounds stopped and cleared when set. */
 void fe_track_snd_stop(void)
 {
-    PP_FRAME_ROM(fp, 0x18); (void)fp;
-    if (LD(fe_ovl.track_select.venue_sound) != 0) {
-        RemoveBlit(LD(fe_ovl.track_select.venue_sound));
-        ST(fe_ovl.track_select.venue_sound, 0);
+    if (fe_ovl.track_select_venue_sound != 0) {
+        remove_blit(fe_ovl.track_select_venue_sound);
+        fe_ovl.track_select_venue_sound = 0;
     }
-    if (LD(fe_ovl.track_select.venue_sound_2) != 0) {
-        RemoveBlit(LD(fe_ovl.track_select.venue_sound_2));
-        ST(fe_ovl.track_select.venue_sound_2, 0);
+    if (fe_ovl.track_select_venue_sound_2 != 0) {
+        remove_blit(fe_ovl.track_select_venue_sound_2);
+        fe_ovl.track_select_venue_sound_2 = 0;
     }
 }
 
-/* 0x8038B388 (frame 0x18; s0 / s1 clobbered unsaved): 0x8038AE50, the name
- * object 0x803B8284 released (0x80090254 ((s16) h), = -1) when set, then
- * the gfx-task wait. */
+/* the name object released (index in its low halfword) when set, and the gfx-task wait */
+static void name_object_release(void)
+{
+    s32 h = fe_ovl.track_select_name_object;
+
+    if (h != -1) {
+        NAT_CALL(scene_node_release_one((s32)(s16)h), (scene_node_release_one)((s16)h));
+        fe_ovl.track_select_name_object = -1;
+    }
+}
+
+/* 0x8038B388: the sounds stopped, the name object released, the gfx-task wait. */
 void fe_track_snd_release(void)
 {
-    PP_FRAME_ROM(fp, 0x18); (void)fp;
-    CV(0x8038AE50u, "", "fe_track_snd_stop", 0);
-    s32 h = LD(fe_ovl.track_select.name_object);
-    if (h != -1) {
-        scene_node_release_one((s32)(s16)h);
-        pp_st_u32(0x803B8284u, 0xFFFFFFFFu);
-    }
+    NAT_CALL(replay_v0(0x8038AE50u, "fe_track_snd_stop"), fe_track_snd_stop());
+    name_object_release();
     tf_gfx_wait();
 }
 
-/* 0x8038A634 (a0: snap; frame 0x20): the light venue s8 0x801427A0 follows
- * the venue while < 0x13; its colour (3 bytes 0x80114658 + 3 v) is copied
- * (a0 != 0) or eased by a tenth (signed division) into 0x803BA1E0 (also
- * kept at sp+0x1C); +3 = (s8 0x8013F1D8 * 192) / 3. With the venue sound
- * 0x803B828C: 0x803BA1FC = 0x803BA1E0, +4..+7 = 0, sound +0x12 = 0x7E00,
- * +0x18 = the alpha, +4 = 0x803BA1E8, 0x80094EC8 (sound). */
-void fe_track_light(s32 a0)
+/* 0x8038A634: the light colour follows the venue colour while the unlock value is below 0x13: copied (snap) or eased by a tenth (signed division); its alpha is the lighting
+ * level (scaled 192 / 3); with the second venue sound the light is attached to it. */
+void fe_track_light(s32 snap)
 {
-    PP_FRAME_ROM(fp, 0x20);
-    const u32 L = 0x803BA1E0u;
-    s32 v1 = LD(old_trans, 4, unlocked);
-    if (v1 < 0x13) {
-        pp_st_u8(0x801427A0u, (u8)LD(g_track_index));
-        v1 = LD(old_trans, 4, unlocked);
+    TrackLight *light = &track_light;
+    s32 trans = old_unlock_trans[0].trans[4];
+    const FogColor *venue;
+    s32 r, g, b;
+    Blit *sound;
+
+    if (trans < 0x13) {
+        old_trans_flag = track_index;
+        trans = old_unlock_trans[0].trans[4];
     }
-    u32 t = 0x80114658u + (u32)(v1 * 3);
-    s32 r = LDR(battle_state_4, t, color_r), g = LDR(battle_state_4, t, color_g), b = LDR(battle_state_4, t, color_b);
-    if (a0 != 0) {
-        pp_st_u8(L, (u8)r);
-        pp_st_u8(L + 1, (u8)g);
-        pp_st_u8(L + 2, (u8)b);
+    venue = &NAT_AT(battle_state.fog, trans);
+    r = venue->r;
+    g = venue->g;
+    b = venue->b;
+    if (snap != 0) {
+        light->color[0] = (u8)r;
+        light->color[1] = (u8)g;
+        light->color[2] = (u8)b;
     } else {
-        s32 c0 = pp_ld_u8(L), c1 = pp_ld_u8(L + 1), c2 = pp_ld_u8(L + 2);
-        pp_st_u8(L, (u8)(c0 + (r - c0) / 10));
-        pp_st_u8(L + 1, (u8)(c1 + (g - c1) / 10));
-        pp_st_u8(L + 2, (u8)(c2 + (b - c2) / 10));
+        s32 c0 = light->color[0], c1 = light->color[1], c2 = light->color[2];
+
+        light->color[0] = (u8)(c0 + (r - c0) / 10);
+        light->color[1] = (u8)(c1 + (g - c1) / 10);
+        light->color[2] = (u8)(c2 + (b - c2) / 10);
     }
-    pp_st_u8(fp + 0x1C, (u8)r);
-    pp_st_u8(fp + 0x1D, (u8)g);
-    pp_st_u8(fp + 0x1E, (u8)b);
-    pp_st_u8(L + 3, (u8)(pp_ld_s8(0x8013F1D8u) * 192 / 3));
-    u32 o = LD(fe_ovl.track_select.venue_sound_2);
-    if (o != 0) {
-        pp_st_u32(0x803BA1FCu, L);
-        pp_st_u8(L + 4, 0);
-        pp_st_u8(L + 5, 0);
-        pp_st_u8(L + 6, 0);
-        pp_st_u8(L + 7, 0);
-        pp_st_u16(o + 0x12, 0x7E00);
-        pp_st_u8(LD(fe_ovl.track_select.venue_sound_2) + 0x18, pp_ld_u8(L + 3));
-        pp_st_u32(LD(fe_ovl.track_select.venue_sound_2) + 4, 0x803BA1E8u);
-        UpdateBlit(LD(fe_ovl.track_select.venue_sound_2));
+    light->alpha = (u8)(unk_8013F1D8 * LIGHT_ALPHA_SCALE / 3);
+    if (fe_ovl.track_select_venue_sound_2 != 0) {
+        sound = blit_of(fe_ovl.track_select_venue_sound_2);
+        track_light_ref = light;
+        light->clear[0] = 0;
+        light->clear[1] = 0;
+        light->clear[2] = 0;
+        light->clear[3] = 0;
+        sound->state = 0x7E00;
+        blit_of(fe_ovl.track_select_venue_sound_2)->alpha = light->alpha;
+        blit_of(fe_ovl.track_select_venue_sound_2)->image = nat_map_n64(&light->image);
+        update_blit(blit_of(fe_ovl.track_select_venue_sound_2));
     }
 }
 
-/* 0x8038AEB0 (venue changed: load its sound / model; frame 0xB0, s0..s7 / fp
- * clobbered unsaved): sp+0x20 = 0x803B8328; 0x8038AE50; venue 0..18: its
- * sound 0x800B3704 (0x803B7788[v], 0xB0, 0x20) -> 0x803B8288 (+0x12 =
- * 0x7F00, 0x80094EC8), sound record 0x80140BF0[+0x34] +0x15 |= 1, and when
- * row 14 is offered (0x8038ACB0) the second sound 0x803B9260 -> 0x803B828C
- * (+0x12 = 0x7E00). Venue copy 0x803BAC90 0..5 (a track) with its model
- * (V+0x558 != -1): its colour / vertex arrays copied (0x80007C68: 0x803BABE8
- * [v] -> *0x803BAC00, 64 n + 64 bytes; 0x803BABC8 [v] -> *0x803BABE0, 40 n +
- * 56; n = 0x803B7CD8), in mode 3 with 0x801543DA[5 x 0x80154628] == 1 or
- * outside mode 3 with the option 0x80146124 a display list at 0x803BAB50
- * (pipe sync, sync, othermode, combine; n x (vertex load + 4 tri2); end),
- * then the name object 0x803B8254 (scale 2, angle 0x803B92D0, position
- * 0x803B832C); venue 6..17 without a name object: its name text
- * (0x80092E2C (0x803B7738[v], 0, language, 1) -> 0x8008E398 (.., 0x803BAC30,
- * -1, 0) -> 0x803B8284, scale 2, angle 0x803B92D4, position 0x803B832C).
- * 0x803BAC78 = the venue copy. */
+/* the display list of the heading / venue model that is drawn with a mirrored view: texture setup, other modes, combine, then per vertex row n a vertex load and four double triangles, end of list */
+static void venue_dl_write(GfxCmd *dl)
+{
+    s32 n = 0;
+    s32 t1;
+    s32 rows = fe_ovl.track_select_vertex_rows;
+
+    cmd_set(dl, &n, 0xD7000000u, 0xFFFFFFFFu);      /* G_TEXTURE */
+    cmd_set(dl, &n, 0xE7000000u, 0);                /* G_RDPPIPESYNC */
+    cmd_set(dl, &n, 0xE200001Cu, 0xC8112230u);      /* G_SETOTHERMODE_L */
+    cmd_set(dl, &n, 0xFCFFFFFFu, 0xFFFE7C38u);      /* G_SETCOMBINE */
+    for (t1 = 0; t1 < rows;) {
+        u32 vtx = nat_map_n64(track_vertex_block) + ((u32)(4 * t1) << 4);
+
+        if (t1 + 1 == rows) {
+            cmd_set(dl, &n, 0x01004008u, vtx);      /* G_VTX */
+            cmd_set(dl, &n, 0x01004010u, nat_map_n64(track_vertex_block));
+        } else {
+            cmd_set(dl, &n, 0x01008010u, vtx);
+        }
+        cmd_set(dl, &n, 0x06020A00u, 0x0008000Au);  /* G_TRI2 */
+        cmd_set(dl, &n, 0x06000806u, 0x000E0608u);
+        cmd_set(dl, &n, 0x06060E04u, 0x000C040Eu);
+        cmd_set(dl, &n, 0x06040C02u, 0x000A020Cu);
+        rows = fe_ovl.track_select_vertex_rows;
+        t1++;
+    }
+    cmd_set(dl, &n, 0xD7000002u, 0xFFFFFFFFu);      /* G_TEXTURE */
+    cmd_set(dl, &n, 0xDF000000u, 0);                /* G_ENDDL */
+}
+
+/* 0x8038AEB0: the venue changed: the old sounds stopped, the venue's sound started (and the second sound when row 14 is offered); a track venue (0..5) copies its colour and vertex
+ * arrays out of the overlay's data (vertex block 64 n + 64 bytes, display list block 40 n + 56) and, in mode 3 with the circuit's mirror flag or outside mode 3 with the mirror option, writes its
+ * display list; the name object (or the heading's) gets scale 2, its tilt and the name position; venue 6..17 without a name object looks its name text up. The shown venue becomes the target. */
 void fe_track_venue_load(void)
 {
-    PP_FRAME_ROM(fp, 0xB0);
-    pp_st_u32(fp + 0x20, pp_ld_u32(0x803B8328u));
-    CV(0x8038AE50u, "", "fe_track_snd_stop", 0);
-    s32 v = LD(g_track_index);
+    s32 v;
+    s32 vc;
+
+    NAT_CALL(replay_v0(0x8038AE50u, "fe_track_snd_stop"), fe_track_snd_stop());
+    v = track_index;
     if (v >= 0 && v < 0x13) {
-        u32 h = NewBlit(pp_ld_u32(0x803B7788u + 4u * (u32)v), 0xB0, 0x20);
-        ST(fe_ovl.track_select.venue_sound, h);
-        pp_st_u16(h + 0x12, 0x7F00);
-        UpdateBlit(LD(fe_ovl.track_select.venue_sound));
-        u32 e = 0x80140BF0u + ((u32)pp_ld_u16(LD(fe_ovl.track_select.venue_sound) + 0x34) << 5);
-        pp_st_u8(e + 0x15, (u8)(pp_ld_u8(e + 0x15) | 1));
+        Blit *sound = new_blit(NAT_AT(track_venue_blit_owner, v), 0xB0, 0x20);
+        u16 slot;
+
+        fe_ovl.track_select_venue_sound = nat_map_n64(sound);
+        sound->state = 0x7F00;
+        update_blit(blit_of(fe_ovl.track_select_venue_sound));
+        slot = blit_of(fe_ovl.track_select_venue_sound)->render_slot;
+        NAT_AT(ui_sprites, slot).flags = (u8)(NAT_AT(ui_sprites, slot).flags | 1);
         if (row_ok(0xE) == 1) {
-            h = NewBlit(0x803B9260u, 0xB0, 0x20);
-            ST(fe_ovl.track_select.venue_sound_2, h);
-            pp_st_u16(h + 0x12, 0x7E00);
-            UpdateBlit(LD(fe_ovl.track_select.venue_sound_2));
+            sound = new_blit(nat_map_n64(track_second_sound_owner), 0xB0, 0x20);
+            fe_ovl.track_select_venue_sound_2 = nat_map_n64(sound);
+            sound->state = 0x7E00;
+            update_blit(blit_of(fe_ovl.track_select_venue_sound_2));
         }
     }
-    s32 vc = pp_ld_s32(0x803BAC90u);
-    const u32 V = 0x803B7CE4u;
-    if (vc >= 0 && vc < 6) {
-        if (pp_ld_s32(V + 0x558) == -1) goto out;
+    vc = (s32)fe_ovl_803B9A84.track_select_target_venue;
+    if (vc >= 0 && vc < TRACK_VENUES) {
+        fe_ovl_track_venues_t *heading = &fe_ovl_track_venues[VENUE_HEADING];
+
+        if (heading->handle == -1)
+            goto out;
         {
-            u32 n = pp_ld_u32(0x803B7CD8u);
-            u32 src = pp_ld_u32(0x803BABE8u + 4u * (u32)vc);
-            rom_memcpy(pp_ld_u32(0x803BAC00u), src, n * 64u + 0x40u);
-            n = pp_ld_u32(0x803B7CD8u);
-            src = pp_ld_u32(0x803BABC8u + 4u * LD(fe_ovl.track_select.target_venue));
-            rom_memcpy(pp_ld_u32(0x803BABE0u), src, n * 5u * 8u + 0x38u);
+            u32 n = (u32)fe_ovl.track_select_vertex_rows;
+            u8 *src = NAT_AT(track_vertex_src, vc);
+            s32 mode;
+            int emit;
+
+            NAT_CALL(rom_memcpy(nat_map_n64(track_vertex_block), nat_map_n64(src), n * 64u + 0x40u), memcpy(track_vertex_block, src, n * 64u + 0x40u));
+            n = (u32)fe_ovl.track_select_vertex_rows;
+            src = NAT_AT(track_dl_src, fe_ovl_803B9A84.track_select_target_venue);
+            NAT_CALL(rom_memcpy(nat_map_n64(track_dl_block), nat_map_n64(src), n * 5u * 8u + 0x38u), memcpy(track_dl_block, src, n * 5u * 8u + 0x38u));
+            mode = game_mode;
+            if (mode == 3)
+                emit = NAT_AT(circuit_schedule, circuit.race_index).mirror == 1;
+            else
+                emit = options.mirror_mode != 0;
+            if (emit)
+                venue_dl_write(track_venue_dl[DL_HEADING].dl);
         }
-        s32 mode = LD(g_game_mode);
-        u32 v1 = pp_ld_u32(0x803BAB50u);
-        int emit;
-        if (mode == 3) emit = pp_ld_u8(0x801543DAu + (u32)(LD(g_circuit.race_index) * 5)) == 1;
-        else emit = LD(g_options.mirror_mode) != 0;
-        if (emit) {
-            pp_st_u32(v1 + 4, 0xFFFFFFFFu); pp_st_u32(v1, 0xD7000000u); v1 += 8;
-            pp_st_u32(v1, 0xE7000000u); pp_st_u32(v1 + 4, 0); v1 += 8;
-            pp_st_u32(v1 + 4, 0xC8112230u); pp_st_u32(v1, 0xE200001Cu); v1 += 8;
-            pp_st_u32(v1 + 4, 0xFFFE7C38u); pp_st_u32(v1, 0xFCFFFFFFu); v1 += 8;
-            s32 n = LD(fe_ovl.track_select.vertex_rows);
-            for (s32 t1 = 0; t1 < n; ) {
-                if (t1 + 1 == n) {
-                    pp_st_u32(v1, 0x01004008u);
-                    pp_st_u32(v1 + 4, pp_ld_u32(0x803BAC00u) + ((u32)(4 * t1) << 4)); v1 += 8;
-                    pp_st_u32(v1, 0x01004010u);
-                    pp_st_u32(v1 + 4, pp_ld_u32(0x803BAC00u)); v1 += 8;
-                } else {
-                    pp_st_u32(v1, 0x01008010u);
-                    pp_st_u32(v1 + 4, pp_ld_u32(0x803BAC00u) + ((u32)(4 * t1) << 4)); v1 += 8;
-                }
-                pp_st_u32(v1, 0x06020A00u); pp_st_u32(v1 + 4, 0x0008000Au); v1 += 8;
-                pp_st_u32(v1 + 4, 0x000E0608u); pp_st_u32(v1, 0x06000806u); v1 += 8;
-                pp_st_u32(v1 + 4, 0x000C040Eu); pp_st_u32(v1, 0x06060E04u); v1 += 8;
-                pp_st_u32(v1, 0x06040C02u); pp_st_u32(v1 + 4, 0x000A020Cu); v1 += 8;
-                n = LD(fe_ovl.track_select.vertex_rows);
-                t1++;
-            }
-            pp_st_u32(v1 + 4, 0xFFFFFFFFu); pp_st_u32(v1, 0xD7000002u); v1 += 8;
-            pp_st_u32(v1, 0xDF000000u); pp_st_u32(v1 + 4, 0);
-        }
-        mat3_scale(IDENT, 0x803B8254u, 2.0f);
-        mat3_tilt_x(F(0x803B92D0u), 0x803B8254u);
-        {
-            u32 x = pp_ld_u32(0x803B832Cu), y = pp_ld_u32(0x803B8330u), z = pp_ld_u32(0x803B8334u);
-            pp_st_u32(V + 0x594, x); pp_st_u32(V + 0x598, y); pp_st_u32(V + 0x59C, z);
-        }
-        vc = pp_ld_s32(0x803BAC90u);
+        m_scale(identity_matrix, heading->matrix, 2.0f);
+        m_tilt_x(track_model_tilt, heading->matrix);
+        heading->pos_x = track_name_pos[0];
+        heading->pos_y = track_name_pos[1];
+        heading->pos_z = track_name_pos[2];
+        vc = (s32)fe_ovl_803B9A84.track_select_target_venue;
     } else if (vc >= 6 && vc < 0x12) {
-        if (LD(fe_ovl.track_select.name_object) == -1) {
-            u32 l = lang();
-            u32 str = res_record_find_by_name(pp_ld_u32(0x803B7738u + 4u * (u32)vc), 0, l, 1);
-            u32 h = sign_extend_call(str, 0x803BAC30u, 0xFFFFFFFFu, 0);
-            pp_st_u32(0x803B8284u, h);
-            mat3_scale(IDENT, 0x803BAC30u, 2.0f);
-            mat3_tilt_x(F(0x803B92D4u), 0x803BAC30u);
-            u32 x = pp_ld_u32(0x803B832Cu), y = pp_ld_u32(0x803B8330u), z = pp_ld_u32(0x803B8334u);
-            pp_st_u32(0x803BAC54u, x); pp_st_u32(0x803BAC58u, y); pp_st_u32(0x803BAC5Cu, z);
-            vc = pp_ld_s32(0x803BAC90u);
+        if (fe_ovl.track_select_name_object == -1) {
+            const u8 *name = NAT_AT(track_venue_name, vc);
+            s32 record;
+            s32 handle;
+
+            NAT_CALL(record = res_record_find_by_name(nat_map_n64(name), 0, (u32)(s32)last_bank(), 1), record = pp_res_record_find_by_name(name, 0, last_bank(), 1));
+            NAT_CALL(handle = sign_extend_call((u32)record, nat_map_n64(&track_name_xform), 0xFFFFFFFFu, 0), handle = pp_sign_extend_call((u32)record, nat_map_n64(&track_name_xform), -1, 0));
+            fe_ovl.track_select_name_object = handle;
+            m_scale(identity_matrix, track_name_xform.m, 2.0f);
+            m_tilt_x(track_name_tilt, track_name_xform.m);
+            track_name_xform.pos_x = track_name_pos[0];
+            track_name_xform.pos_y = track_name_pos[1];
+            track_name_xform.pos_z = track_name_pos[2];
+            vc = (s32)fe_ovl_803B9A84.track_select_target_venue;
         }
     }
 out:
-    ST(fe_ovl.track_select.shown_venue, (u32)vc);
+    fe_ovl_803B9A84.track_select_shown_venue = (u32)vc;
 }
 
-/* 0x8038B3EC (venue model animation; frame 0x20, s0..s7 clobbered unsaved):
- * spin 0x803B8350 += frame time * 0x803B92D8 / 10 (modulo 0x803B92D8). While
- * the shown venue 0x803BAC78 differs from 0x803BAC90 the blend 0x803BACCC
- * falls by 4 x frame time; below 0 it is 0 and the new venue is loaded
- * (0x8038AE50, the name object released, the gfx wait, 0x8038AEB0); else
- * it rises to 1. Position V+0x594 = blend of the venue record's (+4, +8)
- * offset and 0x803B8344 ((origin 0x803B8338 + offset) x (1 - b) + 0x803B8344
- * x b) -> name object 0x803BAC30 +0x24.., scale (+0x10 x (1 - b) + b x +0x14)
- * on 0x803BAC30 and 0x803B8254 (0x8008B32C); mode 3 with 0x801543DA[5 x
- * 0x80154628] == 1, or a mode other than 3..6 with 0x80146124: both mirrored
- * (0x800FD754 (o, o, -1, 1, 1)); angles 0x8009EB10 (+0xC x (1 - b) + spin x
- * b) and 0x800B5898 (0x803B92DC x b + (1 - b) x 0x803B92E0) on both. */
+/* 0x8038B3EC: the venue model animation: the spin angle advances by the frame time (modulo its range). While the shown venue differs from the target the blend falls by 4 x frame time; below 0 it is 0
+ * and the new venue is loaded (sounds stopped, name object released, gfx wait, fe_track_venue_load); else it rises to 1. The heading's position blends the shown venue's offset and the focus,
+ * the name object takes it too; the models' scale, mirroring (mode 3 with the circuit's mirror flag, or a mode other than 3..6 with the mirror option) and angles follow the blend. */
 void fe_track_venue_anim(void)
 {
-    PP_FRAME_ROM(fp, 0x20); (void)fp;
-    const u32 S7 = 0x803BAC78u, S3 = 0x803BACCCu, S2 = 0x803BAC30u, S4 = 0x803B8254u;
+    fe_ovl_track_venues_t *heading = &fe_ovl_track_venues[VENUE_HEADING];
+    f32 *name = track_name_xform.m;
+    f32 *model = heading->matrix;
+    const fe_ovl_track_venues_t *shown;
+    u32 shown_venue;
+    f32 blend;
+    f32 inv;
+    const f32 one = 1.0f;
+    s32 mode;
+    int mirrored;
+
     {
-        f32 f2 = F(0x803B92D8u);
-        f32 f0 = LD(fe_ovl.track_select.spin) + (LD(tick_dt) * f2) / 10.0f;
-        ST(fe_ovl.track_select.spin, f0);
-        if (f2 < f0) ST(fe_ovl.track_select.spin, f0 - f2);
+        f32 range = track_spin_range;
+        f32 spin = fe_ovl.track_select_spin + (tick_dt * range) / 10.0f;
+
+        fe_ovl.track_select_spin = spin;
+        if (range < spin)
+            fe_ovl.track_select_spin = spin - range;
     }
-    u32 a3 = LD(fe_ovl.track_select.shown_venue);
-    const f32 f22 = 1.0f;
-    f32 f20;
-    if (LD(fe_ovl.track_select.target_venue) != a3) {
-        SF(S3, F(S3) - LD(tick_dt) * 4.0f);
-        f20 = F(S3);
-        if (f20 < 0.0f) {
-            SF(S3, 0.0f);
-            CV(0x8038AE50u, "", "fe_track_snd_stop", 0);
-            s32 h = LD(fe_ovl.track_select.name_object);
-            if (h != -1) {
-                scene_node_release_one((s32)(s16)h);
-                pp_st_u32(0x803B8284u, 0xFFFFFFFFu);
-            }
+    shown_venue = fe_ovl_803B9A84.track_select_shown_venue;
+    if (fe_ovl_803B9A84.track_select_target_venue != shown_venue) {
+        track_venue_blend = track_venue_blend - tick_dt * 4.0f;
+        blend = track_venue_blend;
+        if (blend < 0.0f) {
+            track_venue_blend = 0.0f;
+            NAT_CALL(replay_v0(0x8038AE50u, "fe_track_snd_stop"), fe_track_snd_stop());
+            name_object_release();
             tf_gfx_wait();
-            CV(0x8038AEB0u, "", "fe_track_venue_load", 0);
-            f20 = F(S3);
-            a3 = LD(fe_ovl.track_select.shown_venue);
+            NAT_CALL(replay_v0(0x8038AEB0u, "fe_track_venue_load"), fe_track_venue_load());
+            blend = track_venue_blend;
+            shown_venue = fe_ovl_803B9A84.track_select_shown_venue;
         }
     } else {
-        SF(S3, F(S3) + LD(tick_dt) * 4.0f);
-        f20 = F(S3);
-        if (f22 < f20) { SF(S3, f22); f20 = F(S3); }
-    }
-    const u32 S0 = 0x803B7CE4u;
-    {
-        f32 o0 = F(0x803B8338u), o1 = F(0x803B833Cu), o2 = F(0x803B8340u);
-        SF(S0 + 0x594, o0);
-        SF(S0 + 0x598, o1);
-        u32 s1 = S0 + a3 * 0x48u;
-        SF(S0 + 0x59C, o2);
-        f32 f10 = F(s1 + 4), f6 = F(S0 + 0x594), f8 = F(S0 + 0x598), f4;
-        f32 f0 = f22 - f20;
-        f4 = f6 + f10; SF(S0 + 0x594, f4);
-        f6 = F(s1 + 8); f4 = F(S0 + 0x594); f10 = f8 + f6; f8 = f4 * f0; f4 = F(S0 + 0x59C); SF(S0 + 0x598, f10);
-        f6 = F(S0 + 0x598); f10 = f6 * f0; SF(S0 + 0x594, f8); f6 = F(S0 + 0x594); f8 = f4 * f0; SF(S0 + 0x598, f10);
-        f10 = F(0x803B8344u); SF(S0 + 0x59C, f8); f4 = f10 * f20; f10 = F(S0 + 0x598); f8 = f6 + f4;
-        f6 = F(0x803B8348u); f4 = f6 * f20; SF(S0 + 0x594, f8);
-        f6 = F(S0 + 0x59C); f8 = f10 + f4; f10 = F(0x803B834Cu); f4 = f10 * f20; SF(S0 + 0x598, f8);
-        f10 = F(S0 + 0x594); SF(S2 + 0x24, f10); f8 = f6 + f4; f6 = F(S0 + 0x598); SF(S0 + 0x59C, f8);
-        f8 = F(s1 + 0x10); f4 = F(S0 + 0x59C); SF(S2 + 0x28, f6); f10 = f8 * f0; f6 = F(s1 + 0x14); SF(S2 + 0x2C, f4);
-        f4 = f20 * f6; f8 = f10 + f4;
-        mat3_scale(IDENT, S2, f8);
-    }
-    {
-        u32 t7 = LD(fe_ovl.track_select.shown_venue);
-        f20 = F(S3);
-        u32 s1 = S0 + t7 * 0x48u;
-        f32 f10 = f22 - f20;
-        f32 sc = F(s1 + 0x10) * f10 + f20 * F(s1 + 0x14);
-        mat3_scale(IDENT, S4, sc);
-    }
-    {
-        s32 mode = LD(g_game_mode);
-        int mir;
-        if (mode == 3 && pp_ld_u8(0x801543DAu + (u32)(LD(g_circuit.race_index) * 5)) == 1) mir = 1;
-        else if (mode == 3 || mode == 4 || mode == 6 || mode == 5) mir = 0;
-        else mir = LD(g_options.mirror_mode) != 0;
-        if (mir) {
-            const f32 f20m = -1.0f;
-            mat3_scale_rows(S2, S2, f20m, f22, f22);
-            mat3_scale_rows(S4, S4, f20m, f22, f22);
+        track_venue_blend = track_venue_blend + tick_dt * 4.0f;
+        blend = track_venue_blend;
+        if (one < blend) {
+            track_venue_blend = one;
+            blend = track_venue_blend;
         }
     }
+    shown = &NAT_AT(fe_ovl_track_venues, shown_venue);
+    inv = one - blend;
     {
-        u32 t9 = LD(fe_ovl.track_select.shown_venue);
-        f20 = F(S3);
-        f32 f4 = f22 - f20, f0 = LD(fe_ovl.track_select.spin);
-        f32 f6 = F(S0 + t9 * 0x48u + 0xC) * f4;
-        f32 f10 = f0 * f20;
-        mat3_rows_rotate_y(f6 + f10, S2);
-    }
-    f20 = F(S3);
-    const f32 f24 = F(0x803B92DCu);
-    {
-        f32 f4 = f22 - f20, f8 = f24 * f20;
-        const f32 f26 = F(0x803B92E0u);
-        f32 f6 = f4 * f26;
-        mat3_tilt_x(f8 + f6, S2);
-    }
-    {
-        u32 t8 = LD(fe_ovl.track_select.shown_venue);
-        f20 = F(S3);
-        f32 f4 = f22 - f20, f0 = LD(fe_ovl.track_select.spin);
-        f32 f8 = F(S0 + t8 * 0x48u + 0xC) * f4;
-        f32 f6 = f0 * f20;
-        mat3_rows_rotate_y(f8 + f6, S4);
+        f32 o0 = track_venue_origin[0], o1 = track_venue_origin[1], o2 = track_venue_origin[2];
+        f32 px, py, pz;
+        f32 sc;
+
+        px = (o0 + shown->x_off) * inv + track_venue_focus[0] * blend;
+        py = (o1 + shown->y_off) * inv + track_venue_focus[1] * blend;
+        pz = o2 * inv + track_venue_focus[2] * blend;
+        heading->pos_x = px;
+        heading->pos_y = py;
+        heading->pos_z = pz;
+        track_name_xform.pos_x = px;
+        track_name_xform.pos_y = py;
+        track_name_xform.pos_z = pz;
+        sc = shown->scale * inv + blend * shown->scale_target;
+        m_scale(identity_matrix, name, sc);
     }
     {
-        f20 = F(S3);
-        f32 f4 = f22 - f20, f10 = f24 * f20;
-        f32 f8 = f4 * F(0x803B92E0u);
-        mat3_tilt_x(f10 + f8, S4);
+        f32 sc;
+
+        shown = &NAT_AT(fe_ovl_track_venues, fe_ovl_803B9A84.track_select_shown_venue);
+        blend = track_venue_blend;
+        inv = one - blend;
+        sc = shown->scale * inv + blend * shown->scale_target;
+        m_scale(identity_matrix, model, sc);
     }
+    mode = game_mode;
+    if (mode == 3 && NAT_AT(circuit_schedule, circuit.race_index).mirror == 1)
+        mirrored = 1;
+    else if (mode == 3 || mode == 4 || mode == 6 || mode == 5)
+        mirrored = 0;
+    else
+        mirrored = options.mirror_mode != 0;
+    if (mirrored) {
+        m_scale_rows(name, -1.0f, one, one);
+        m_scale_rows(model, -1.0f, one, one);
+    }
+    {
+        f32 spin;
+
+        shown = &NAT_AT(fe_ovl_track_venues, fe_ovl_803B9A84.track_select_shown_venue);
+        blend = track_venue_blend;
+        inv = one - blend;
+        spin = fe_ovl.track_select_spin;
+        m_rows_rotate_y(shown->angle * inv + spin * blend, name);
+    }
+    blend = track_venue_blend;
+    inv = one - blend;
+    m_tilt_x(track_blend_tilt_in * blend + inv * track_blend_tilt_out, name);
+    {
+        f32 spin;
+
+        shown = &NAT_AT(fe_ovl_track_venues, fe_ovl_803B9A84.track_select_shown_venue);
+        blend = track_venue_blend;
+        inv = one - blend;
+        spin = fe_ovl.track_select_spin;
+        m_rows_rotate_y(shown->angle * inv + spin * blend, model);
+    }
+    blend = track_venue_blend;
+    inv = one - blend;
+    m_tilt_x(track_blend_tilt_in * blend + inv * track_blend_tilt_out, model);
 }
 
-/* 0x8038A820 (venue models; frame 0x60, s0..s7 / fp clobbered unsaved):
- * nothing until 0x803BAAE0. Per venue record V[k] (k 0..19) with a handle:
- * k < 0x13: transform +0x18 (identity 0x8011418C, scale +0x10, angle
- * 0x803B92C8 (0x800B5898), -angle +0xC (0x800B5940)), position = offset
- * 0x803B8388..90 + (+4, +8, z), the current venue scaled by 0x803B92CC. Rows
- * 0..5 (tracks) and 0x13 (heading, as 6) whose vertex block 0x803BAAE8 +
- * 16 t (+8) is present: per vertex row j < n (0x803B7CD8) a colour in the
- * word sp+0x4C: the phase row (n x 0x803B7CE0 -/+ j, mirrored by option
- * 0x80146123, truncated, wrapped into 0..n-1, x 2) dims the current venue's
- * colour (bits of venue + 1 / 0x803BAC78 + 1: 0xFF - a or 0xFF - 3a, a <=
- * 0x40), other tracks get 0x7F / 0x1F per bit of t + 1; the last row's
- * word = -1 first; every vertex pair from the third (bit 2 of the index) =
- * 0x000000FF; 4 (last row 8) vertices take bytes 2, 1, 0, 3 of the word at
- * +0xC. Byte 3 of the word is never written on most rows: it is whatever
- * the stack holds there (fe10_track.c stack_residue()); the port reads the
- * same shadow-stack slot. Then the phase 0x803B7CE0 += frame time / 5,
- * modulo 1. */
+/* the dimmed colour of the heading / current track's vertices: bits of the venue number + 1 pick the full or the 3x dimmed channel */
+static u8 vertex_channel(s32 venue_bits, s32 bit, s32 dim)
+{
+    return (u8)((venue_bits & bit) ? 0xFF - dim : 0xFF - dim * 3);
+}
+
+/* 0x8038A820: the venue models of the list. Per venue record with a handle: its matrix (scale, tilt, minus its angle) and position (the draw offset + its offsets; the current venue scaled up).
+ * The tracks (0..5) and the heading (record 19, as 6) with a vertex block recolour the vertices: per vertex row j a phase row (n x phase -/+ j, mirrored by the track-variant option, truncated and wrapped into
+ * 0..n-1, x 2) dims the current venue's colour (0xFF - a or 0xFF - 3a, a <= 0x40), other tracks take 0x7F / 0x1F per bit of the number + 1; the last row's colour word is -1 first; every vertex pair
+ * from the third (bit 2 of the index) is 0x000000FF; the four (last row eight) vertices take the bytes 2, 1, 0, 3 of the word. Then the phase advances by frame time / 5, modulo 1. */
 void fe_track_venue_draw(void)
 {
-    PP_FRAME_ROM(fp, 0x60);
-    if (LD(fe_ovl.track_select.models_built) == 0) return;
-    const f32 f22 = F(0x803B92C8u), f20 = F(0x803B92CCu);
-    const u32 s0 = fp + 0x4C;
-    u32 s7 = 0x803B7CE4u;
-    for (s32 v0 = 0; v0 < 0x14; v0++, s7 += 0x48) {
-        if (pp_ld_s32(s7) == -1) continue;
+    const f32 tilt = track_venue_tilt;
+    const f32 current_scale = track_venue_current_scale;
+    u8 colour[4];
+    s32 v0;
+
+    if (fe_ovl_803B9A84.track_select_models_built == 0)
+        return;
+    memset(colour, 0, sizeof colour);
+    NAT_LOAD_BYTES(NAT_FRAME_ADDR(0x60, 0x4C), colour, 4);
+    for (v0 = 0; v0 < 0x14; v0++) {
+        fe_ovl_track_venues_t *rec = &fe_ovl_track_venues[v0];
+        s32 t5;
+        const TrackVenueDl *models;
+        s32 rows, last, t0;
+
+        if (rec->handle == -1)
+            continue;
         if (v0 < 0x13) {
-            u32 s3 = s7 + 0x18;
-            pp_st_u32(fp + 0x5C, (u32)v0);
-            mat3_scale(IDENT, s3, F(s7 + 0x10));
-            mat3_tilt_x(f22, s3);
-            mat3_turn_z(-F(s7 + 0xC), s3);
-            f32 f4 = F(0x803B8390u), f8 = F(s7 + 4);
-            SF(s7 + 0x44, f4);
-            f32 f6 = F(0x803B8388u);
-            v0 = pp_ld_s32(fp + 0x5C);
-            SF(s7 + 0x3C, f6 + f8);
-            f6 = F(s7 + 8);
-            f4 = F(0x803B838Cu);
-            SF(s7 + 0x40, f4 + f6);
-            if (v0 == LD(g_track_index)) {
-                pp_st_u32(fp + 0x5C, (u32)v0);
-                mat3_scale(s3, s3, f20);
-                v0 = pp_ld_s32(fp + 0x5C);
-                f32 a = F(s7 + 0x3C), b = F(s7 + 0x40);
-                f32 a2 = a * f20;
-                f32 c = F(s7 + 0x44);
-                f32 b2 = b * f20;
-                SF(s7 + 0x3C, a2);
-                SF(s7 + 0x40, b2);
-                SF(s7 + 0x44, c * f20);
+            m_scale(identity_matrix, rec->matrix, rec->scale);
+            m_tilt_x(tilt, rec->matrix);
+            m_turn_z(-rec->angle, rec->matrix);
+            rec->pos_z = track_venue_draw_offset[2];
+            rec->pos_x = track_venue_draw_offset[0] + rec->x_off;
+            rec->pos_y = track_venue_draw_offset[1] + rec->y_off;
+            if (v0 == track_index) {
+                f32 a, b, c;
+
+                m_scale(rec->matrix, rec->matrix, current_scale);
+                a = rec->pos_x;
+                b = rec->pos_y;
+                c = rec->pos_z;
+                rec->pos_x = a * current_scale;
+                rec->pos_y = b * current_scale;
+                rec->pos_z = c * current_scale;
             }
         }
-        s32 t5 = v0 == 0x13 ? 6 : v0;
-        if (v0 >= 6 && v0 != 0x13) { pp_st_u32(fp + 0x5C, (u32)v0); continue; }
-        u32 s3 = 0x803BAAE8u + 16u * (u32)t5;
-        pp_st_u32(fp + 0x5C, (u32)v0);
-        if (pp_ld_u32(s3 + 8) == 0) continue;
-        s32 a2 = LD(fe_ovl.track_select.vertex_rows);
-        if (a2 <= 0) continue;
-        s32 a3 = a2 - 1;
-        for (s32 t0 = 0; t0 < a2; t0++) {
-            f32 f0 = (f32)a2 * LD(fe_ovl.track_select.phase);
-            s32 t9 = LD(g_options.track_variant);
-            u32 v1 = pp_ld_u32(s3 + 0xC) + ((u32)(4 * t0) << 4);
-            s32 t2 = LD(g_track_index);
-            s32 a0 = t9 == 0 ? pp_f2i_s32(f0 - (f32)t0) : pp_f2i_s32(f0 + (f32)t0);
-            if (a0 < 0) a0 += a2;
-            if (a3 < a0) a0 -= a2;
+        t5 = v0 == VENUE_HEADING ? DL_HEADING : v0;
+        if (v0 >= TRACK_VENUES && v0 != VENUE_HEADING)
+            continue;
+        models = &NAT_AT(track_venue_dl, t5);
+        if (models->dl == NULL)
+            continue;
+        rows = fe_ovl.track_select_vertex_rows;
+        if (rows <= 0)
+            continue;
+        last = rows - 1;
+        for (t0 = 0; t0 < rows; t0++) {
+            f32 phase = (f32)rows * fe_ovl.track_select_phase;
+            s32 variant = options.track_variant;
+            s32 track = track_index;
+            s32 a0 = variant == 0 ? pp_f2i_s32(phase - (f32)t0) : pp_f2i_s32(phase + (f32)t0);
+            s32 lim, a1;
+
+            if (a0 < 0)
+                a0 += rows;
+            if (last < a0)
+                a0 -= rows;
             a0 = a0 << 1;
-            if (t5 != t2 && t5 < 6) {
-                s32 v = t5 + 1;
-                pp_st_u8(s0, (v & 1) ? 0x7F : 0x1F);
-                pp_st_u8(s0 + 1, (v & 2) ? 0x7F : 0x1F);
-                pp_st_u8(s0 + 2, (v & 4) ? 0x7F : 0x1F);
+            if (t5 != track && t5 < 6) {
+                s32 bits = t5 + 1;
+
+                colour[0] = (bits & 1) ? 0x7F : 0x1F;
+                colour[1] = (bits & 2) ? 0x7F : 0x1F;
+                colour[2] = (bits & 4) ? 0x7F : 0x1F;
             } else {
-                s32 v = t5 < 6 ? t2 + 1 : pp_ld_s32(0x803BAC78u) + 1;
-                if (!(a0 < 0x40)) a0 = 0x40;
-                pp_st_u8(s0, (u8)((v & 1) ? 0xFF - a0 : 0xFF - a0 * 3));
-                pp_st_u8(s0 + 1, (u8)((v & 2) ? 0xFF - a0 : 0xFF - a0 * 3));
-                pp_st_u8(s0 + 2, (u8)((v & 4) ? 0xFF - a0 : 0xFF - a0 * 3));
+                s32 bits = t5 < 6 ? track + 1 : (s32)fe_ovl_803B9A84.track_select_shown_venue + 1;
+
+                if (!(a0 < 0x40))
+                    a0 = 0x40;
+                colour[0] = vertex_channel(bits, 1, a0);
+                colour[1] = vertex_channel(bits, 2, a0);
+                colour[2] = vertex_channel(bits, 4, a0);
             }
-            if (t0 == a3) pp_st_u32(s0, 0xFFFFFFFFu);
-            s32 lim = t0 == a3 ? 8 : 4;
-            s32 a1 = 0;
+            if (t0 == last) {
+                colour[0] = 0xFF;
+                colour[1] = 0xFF;
+                colour[2] = 0xFF;
+                colour[3] = 0xFF;
+            }
+            lim = t0 == last ? 8 : 4;
+            a1 = 0;
             do {
-                if (a1 & 2) pp_st_u32(s0, 0xFFu);
-                pp_st_u8(v1 + 0xC, pp_ld_u8(s0 + 2));
+                VtxRec *vtx = vtx_at(models->verts, 4 * t0 + a1);
+
+                if (a1 & 2) {
+                    colour[0] = 0;
+                    colour[1] = 0;
+                    colour[2] = 0;
+                    colour[3] = 0xFF;
+                }
+                vtx->color[0] = colour[2];
+                vtx->color[1] = colour[1];
+                vtx->color[2] = colour[0];
+                vtx->color[3] = colour[3];
                 a1++;
-                pp_st_u8(v1 + 0xD, pp_ld_u8(s0 + 1));
-                pp_st_u8(v1 + 0xE, pp_ld_u8(s0));
-                pp_st_u8(v1 + 0xF, pp_ld_u8(s0 + 3));
-                v1 += 16;
-                a2 = LD(fe_ovl.track_select.vertex_rows);
-                a3 = a2 - 1;
-                lim = t0 == a3 ? 8 : 4;
+                rows = fe_ovl.track_select_vertex_rows;
+                last = rows - 1;
+                lim = t0 == last ? 8 : 4;
             } while (a1 < lim);
         }
-        v0 = pp_ld_s32(fp + 0x5C);
     }
     {
         const f32 one = 1.0f;
-        ST(fe_ovl.track_select.phase, LD(fe_ovl.track_select.phase) + LD(tick_dt) / 5.0f);
-        f32 f0 = LD(fe_ovl.track_select.phase);
-        while (one < f0) {
-            ST(fe_ovl.track_select.phase, f0 - one);
-            f0 = LD(fe_ovl.track_select.phase);
+        f32 phase;
+
+        fe_ovl.track_select_phase = fe_ovl.track_select_phase + tick_dt / 5.0f;
+        phase = fe_ovl.track_select_phase;
+        while (one < phase) {
+            fe_ovl.track_select_phase = phase - one;
+            phase = fe_ovl.track_select_phase;
         }
     }
 }
 
-/* 0x8038BBB4 (row list animation; frame 0x78, s0..s7 / fp / f20..f30
- * clobbered unsaved): sp+0x53 = 1, sp+0x44 = 0x803B8398 (text style); only
- * while 0x803B7714. The list y follows the cursor (window 0x803B7728 ..
- * 0x803B772C, pitch 0x803B7720 x scale 0x803B771C); the list origin
- * 0x803B7604 (old value kept at sp+0x5C) = (0x803B7724 x z / 0x803B7730 -
- * 180 scale, y x 0x803B7734 / 0x803B7730, 0x803B7734), y following at speed
- * 0x803BA85C (60 / 10 x distance, clamped 180..540 x scale) unless snapping
- * (0x803B7718); spin R+0xAC8 += 0x803B92E4 x dt modulo; its transform
- * 0x803B75E0 (scale 0x803B92E8, angles R+0xAC8 / 0x803B92EC). Per row k
- * 0..20 (record R[k]): highlight +8 eases (0x803B92F4 / 0x803B92F8 x dt) to
- * 0x803B92F0 on the cursor row's kind, else to 0 (snap); +0x548 = the
- * highlight, 0 in mode 3 unless 0x80154628 == 0 and k == 0x14, and on kind 2
- * in mode 2; position (-155 scale + x, row y, z), y following at speed
- * 0x803BA87C unless snapping (a move clears sp+0x53), the second position
- * 50 scale to the right; transforms +0xC / +0x54C (scale, angle highlight -
- * 0x803B92EC), text styles 0x803B9284 / 94 and 0x803B929C / AC (lit when
- * highlight > 0x803B92EC) (0x800B24EC (s, sp+0x4A, 0, language, 1) ->
- * 0x8008D870 (+6 / +0x546, .., -1)); alpha +0x3C fades over 0x803B7720 x scale
- * at the window edges (0 outside; 0 when 0x8038ACB0 rejects the row), copied
- * to +0x57C and the style's alpha sp+0x47 (0x8008E06C); a rejected row is
- * hidden (0x8008AE8C), an offered one shown (0x8008B0D8) or hidden by its
- * alpha, and takes a row of the list. Speed 0x803BA87C = 0 when nothing
- * moved; 0x803B7718 = 0. */
+/* a row text's resource found and set as the texture of its scene node (the text of the lit / dim style); the texture is passed on by its address word (scene_node_tex_set has not taken a pointer yet) */
+static void row_text_set(u32 handle, const u8 *name)
+{
+    s16 out;
+    u32 tex;
+
+    NAT_CALL(tex = (u32)MBOX_FindTexture_Err(nat_map_n64(name), NAT_FRAME_ADDR(0x78, 0x4A), 0, (u32)(s32)last_bank(), 1),
+             tex = nat_map_n64(pp_MBOX_FindTexture_Err((const char *)name, &out, 0, last_bank(), 1)));
+    NAT_CALL(scene_node_tex_set((s32)(s16)handle, tex, 0xFFFFFFFFu), pp_scene_node_tex_set((s16)handle, (s32)tex, -1));
+}
+
+static void row_node_hide(u32 handle)
+{
+    NAT_CALL(scene_node_hide(handle, 0, 0xF), (scene_node_hide)((s32)handle, 0, 0xF));
+}
+
+static void row_node_show(u32 handle)
+{
+    NAT_CALL(scene_node_show(handle, 0, 0xF), (scene_node_show)((s32)handle, 0, 0xF));
+}
+
+static void row_node_colour(u32 handle, u32 *colour)
+{
+    NAT_STAGE_U32V(NAT_FRAME_ADDR(0x78, 0x44), colour, 1);
+    NAT_CALL(scene_node_color_set((s32)(s16)handle, NAT_FRAME_ADDR(0x78, 0x44)), (scene_node_color_set)((s16)handle, colour));
+}
+
+/* the speed a position follows its target at: 6 x the distance, but at least 180 x scale and at most 540 x scale (kept when already faster); the clamps as the original's compares */
+static f32 follow_speed(f32 speed, f32 distance, f32 scale)
+{
+    if (speed < (distance * 60.0f) / 10.0f) {
+        f32 high = 540.0f * scale, low = 180.0f * scale;
+
+        speed = (distance * 60.0f) / 10.0f;
+        if (!(speed < high))
+            speed = high;
+        if (!(low < speed))
+            speed = low;
+    }
+    return speed;
+}
+
+/* 0x8038BBB4: the row list animation, only while the list is shown. The list's y follows the cursor (window y_high .. y_low, pitch x scale); its origin is placed by perspective and follows its y at the
+ * speed above unless snapping; the spin advances and its transform is scaled and tilted. Per row k (0..20; record k, its second text record 21 + k): the highlight eases to the maximum on the
+ * cursor row's kind, else to 0 (snaps while snapping); the second highlight is 0 in mode 3 unless the circuit is 0 and k is 0x14, and on row 2 in mode 2; the row's position (x, y following at
+ * its speed unless snapping, z), the second text 50 x scale to the right, the matrices, the texture of each text (lit when its highlight exceeds the tilt), the alpha fading over pitch x scale at the
+ * window's edges (0 outside, or when the row is not offered), the colour with that alpha, hidden or shown with its second text. The row speed is 0 when nothing moved; snapping ends. */
 void fe_track_rows(void)
 {
-    PP_FRAME_ROM(fp, 0x78);
-    const u32 S5 = 0x803B771Cu, R = 0x803B6B14u;
-    u32 t8 = LD(shown_3B7714);
-    u32 t7 = pp_ld_u32(0x803B8398u);
-    pp_st_u8(fp + 0x53, 1);
-    pp_st_u32(fp + 0x44, t7);
-    if (t8 == 0) return;
-    f32 f20;
+    u8 settled = 1;
+    u32 colour = track_text_color;
+    f32 y_list;
+    f32 old[3];
+    f32 scale;
+    f32 y_row;
+    const f32 zero = 0.0f;
+    const f32 tilt = track_list_tilt;
+    const f32 hi_max = track_highlight_max;
+    s32 k;
+
+    if (shown_3B7714 == 0)
+        return;
     {
-        f32 f2 = (f32)(LD(st_nrows) - 1);
-        f32 f14 = F(0x803B7728u), f4 = F(0x803B772Cu), f12 = LD(fe_ovl.track_select.row_pitch), f18 = LD(fe_ovl.track_select.row_scale);
-        f32 f0 = f14 - f4;
-        if (f0 < (f2 * f12) * f18) f20 = f14 - ((f32)LD(cursor_3BA85A) * f0) / f2;
-        else f20 = f14 - ((f32)LD(cursor_3BA85A) * f12) * f18;
+        f32 span_rows = (f32)(nrows - 1);
+        f32 y_high = track_list_y_high, y_low = track_list_y_low;
+        f32 pitch = fe_ovl.track_select_row_pitch;
+        f32 row_scale = fe_ovl.track_select_row_scale;
+        f32 span = y_high - y_low;
+
+        if (span < (span_rows * pitch) * row_scale)
+            y_list = y_high - ((f32)cursor_3BA85A * span) / span_rows;
+        else
+            y_list = y_high - ((f32)cursor_3BA85A * pitch) * row_scale;
     }
-    rom_memcpy(fp + 0x5C, 0x803B7604u, 0xC);
+    NAT_CALL(rom_memcpy(NAT_FRAME_ADDR(0x78, 0x5C), nat_map_n64(&track_list_xform.pos_x), 0xC),
+             (old[0] = track_list_xform.pos_x, old[1] = track_list_xform.pos_y, old[2] = track_list_xform.pos_z),
+             nat_local_f32v(NAT_FRAME_ADDR(0x78, 0x5C), old, 3));
     {
-        f32 f2 = F(0x803B92E4u);
-        SF(R + 0xAC8, F(R + 0xAC8) + f2 * LD(tick_dt));
-        f32 f0 = F(R + 0xAC8);
-        if (f2 < f0) SF(R + 0xAC8, f0 - f2);
+        f32 range = track_list_spin_range;
+        f32 spin;
+
+        track_list_spin = track_list_spin + range * tick_dt;
+        spin = track_list_spin;
+        if (range < spin)
+            track_list_spin = spin - range;
     }
-    f32 f18;
     {
-        f32 f0 = F(0x803B7734u), f2 = F(0x803B7730u), f4 = F(0x803B7724u);
-        f32 f8 = f4 * f0;
-        f18 = LD(fe_ovl.track_select.row_scale);
-        SF(R + 0xAF8, f0);
-        f32 f4b = -180.0f * f18;
-        f32 f6 = f20 * f0;
-        SF(R + 0xAF0, f8 / f2 + f4b);
-        SF(R + 0xAF4, f6 / f2);
+        f32 depth = track_list_depth, row_depth = track_row_depth, x = track_list_x;
+        f32 sx = x * depth;
+        f32 sy;
+
+        scale = fe_ovl.track_select_row_scale;
+        track_list_xform.pos_z = depth;
+        sy = y_list * depth;
+        track_list_xform.pos_x = sx / row_depth + -180.0f * scale;
+        track_list_xform.pos_y = sy / row_depth;
     }
-    if (LD(fe_ovl.track_select.snap_rows) == 0) {
-        f32 f22 = F(fp + 0x60), f16 = F(R + 0xAF4), f2 = LD(fe_ovl.track_select.list_speed);
-        f32 f14 = fabsf(f16 - f22);
-        if (f2 < (f14 * 60.0f) / 10.0f) {
-            f32 f12 = 540.0f * f18, f0 = 180.0f * f18;
-            f2 = (f14 * 60.0f) / 10.0f;
-            if (!(f2 < f12)) f2 = f12;
-            if (!(f0 < f2)) f2 = f0;
-        }
-        if (f22 + f2 * LD(tick_dt) < f16) {
-            SF(R + 0xAF4, f22 + f2 * LD(tick_dt));
-            ST(fe_ovl.track_select.list_speed, f2);
-        } else if (f16 < f22 - f2 * LD(tick_dt)) {
-            SF(R + 0xAF4, f22 - f2 * LD(tick_dt));
-            ST(fe_ovl.track_select.list_speed, f2);
+    if (fe_ovl.track_select_snap_rows == 0) {
+        f32 y_old = old[1], y_goal = track_list_xform.pos_y, speed = fe_ovl_803B9A84.track_select_list_speed;
+        f32 distance = fabsf(y_goal - y_old);
+
+        speed = follow_speed(speed, distance, scale);
+        if (y_old + speed * tick_dt < y_goal) {
+            track_list_xform.pos_y = y_old + speed * tick_dt;
+            fe_ovl_803B9A84.track_select_list_speed = speed;
+        } else if (y_goal < y_old - speed * tick_dt) {
+            track_list_xform.pos_y = y_old - speed * tick_dt;
+            fe_ovl_803B9A84.track_select_list_speed = speed;
         } else {
-            ST(fe_ovl.track_select.list_speed, 180.0f * f18);
+            fe_ovl_803B9A84.track_select_list_speed = 180.0f * scale;
         }
     }
-    mat3_scale(IDENT, 0x803B75E0u, f18 * F(0x803B92E8u));
-    mat3_turn_z(F(R + 0xAC8), 0x803B75E0u);
-    const f32 f28 = F(0x803B92ECu);
-    mat3_tilt_x(f28, 0x803B75E0u);
-    f32 f24 = ((f32)LD(cursor_3BA85A) * LD(fe_ovl.track_select.row_pitch)) * LD(fe_ovl.track_select.row_scale) + f20;
-    const f32 f26 = 0.0f, f30 = F(0x803B92F0u);
-    u32 s0 = R, sfp = 0x803B6B44u, s3 = 0x803B6B20u, s4 = 0x803B7060u;
-    for (s32 s1 = 0; s1 != 0x15; s1++, s0 += 0x40, sfp += 0x40, s3 += 0x40, s4 += 0x40) {
-        if (s1 == pp_ld_s16(KIND(LD(cursor_3BA85A)))) {
-            f32 g = F(s0 + 8);
-            if (g < f30) { SF(s0 + 8, g + F(0x803B92F4u) * LD(tick_dt)); g = F(s0 + 8); }
-            if (f30 < g) SF(s0 + 8, f30);
-            if (LD(fe_ovl.track_select.snap_rows) != 0) SF(s0 + 8, f30);
-        } else {
-            f32 g = F(s0 + 8);
-            if (f26 < g) { SF(s0 + 8, g - F(0x803B92F8u) * LD(tick_dt)); g = F(s0 + 8); }
-            if (g < f26) SF(s0 + 8, f26);
-            if (LD(fe_ovl.track_select.snap_rows) != 0) SF(s0 + 8, f26);
-        }
-        {
-            s32 mode = LD(g_game_mode);
-            int zero;
-            if (mode == 3) zero = LD(g_circuit.race_index) != 0 || s1 != 0x14;
-            else zero = mode == 2 && s1 == 2;
-            if (zero) SF(s0 + 0x548, f26);
-            else pp_st_u32(s0 + 0x548, pp_ld_u32(s0 + 8));
-        }
-        rom_memcpy(fp + 0x5C, sfp, 0xC);
-        const f32 f20b = F(0x803B7724u);
-        f18 = LD(fe_ovl.track_select.row_scale);
-        SF(s0 + 0x34, f24);
-        SF(s0 + 0x30, -155.0f * f18 + f20b);
-        pp_st_u32(s0 + 0x38, pp_ld_u32(0x803B7730u));
-        if (LD(fe_ovl.track_select.snap_rows) == 0) {
-            f32 f22 = F(fp + 0x60), f2 = F(s0 + 0x34), f16 = LD(fe_ovl.track_select.row_speed);
-            f32 f14 = fabsf(f2 - f22);
-            if (f16 < (f14 * 60.0f) / 10.0f) {
-                f32 f12 = 540.0f * f18, f0 = 180.0f * f18;
-                f16 = (f14 * 60.0f) / 10.0f;
-                if (!(f16 < f12)) f16 = f12;
-                if (!(f0 < f16)) f16 = f0;
+    m_scale(identity_matrix, track_list_xform.m, scale * track_list_scale);
+    m_turn_z(track_list_spin, track_list_xform.m);
+    m_tilt_x(tilt, track_list_xform.m);
+    y_row = ((f32)cursor_3BA85A * fe_ovl.track_select_row_pitch) * fe_ovl.track_select_row_scale + y_list;
+    for (k = 0; k != ROW_COUNT; k++) {
+        fe_ovl_track_rows_t *row = &fe_ovl_track_rows[k];
+        fe_ovl_track_rows_t *row2 = &fe_ovl_track_rows[ROW_COUNT + k];
+        s32 mode;
+        int clear;
+        f32 x0;
+
+        if (k == NAT_AT(fe_ovl_track_select, cursor_3BA85A).row_kind) {
+            f32 g = row->highlight;
+
+            if (g < hi_max) {
+                row->highlight = g + track_highlight_rise * tick_dt;
+                g = row->highlight;
             }
-            if (f22 + f16 * LD(tick_dt) < f2) {
-                pp_st_u8(fp + 0x53, 0);
-                SF(s0 + 0x34, f22 + f16 * LD(tick_dt));
-                ST(fe_ovl.track_select.row_speed, f16);
+            if (hi_max < g)
+                row->highlight = hi_max;
+            if (fe_ovl.track_select_snap_rows != 0)
+                row->highlight = hi_max;
+        } else {
+            f32 g = row->highlight;
+
+            if (zero < g) {
+                row->highlight = g - track_highlight_fall * tick_dt;
+                g = row->highlight;
+            }
+            if (g < zero)
+                row->highlight = zero;
+            if (fe_ovl.track_select_snap_rows != 0)
+                row->highlight = zero;
+        }
+        mode = game_mode;
+        if (mode == 3)
+            clear = circuit.race_index != 0 || k != 0x14;
+        else
+            clear = mode == 2 && k == 2;
+        if (clear)
+            row2->highlight = zero;
+        else
+            row2->highlight = row->highlight;
+        NAT_CALL(rom_memcpy(NAT_FRAME_ADDR(0x78, 0x5C), nat_map_n64(&row->x), 0xC),
+                 (old[0] = row->x, old[1] = row->y, old[2] = row->z),
+                 nat_local_f32v(NAT_FRAME_ADDR(0x78, 0x5C), old, 3));
+        x0 = track_list_x;
+        scale = fe_ovl.track_select_row_scale;
+        row->y = y_row;
+        row->x = -155.0f * scale + x0;
+        row->z = track_row_depth;
+        if (fe_ovl.track_select_snap_rows == 0) {
+            f32 y_old = old[1], y_goal = row->y, speed = fe_ovl_803B9A84.track_select_row_speed;
+            f32 distance = fabsf(y_goal - y_old);
+
+            speed = follow_speed(speed, distance, scale);
+            if (y_old + speed * tick_dt < y_goal) {
+                settled = 0;
+                row->y = y_old + speed * tick_dt;
+                fe_ovl_803B9A84.track_select_row_speed = speed;
             } else {
-                ST(fe_ovl.track_select.row_speed, f16);
-                if (f2 < f22 - f16 * LD(tick_dt)) {
-                    pp_st_u8(fp + 0x53, 0);
-                    SF(s0 + 0x34, f22 - f16 * LD(tick_dt));
-                    ST(fe_ovl.track_select.row_speed, f16);
+                fe_ovl_803B9A84.track_select_row_speed = speed;
+                if (y_goal < y_old - speed * tick_dt) {
+                    settled = 0;
+                    row->y = y_old - speed * tick_dt;
+                    fe_ovl_803B9A84.track_select_row_speed = speed;
                 }
             }
         }
         {
-            f32 y = F(s0 + 0x34), x = 50.0f * f18, z = F(s0 + 0x38);
-            SF(s0 + 0x574, y);
-            SF(s0 + 0x578, z);
-            SF(s0 + 0x570, x + f20b);
-            mat3_scale(IDENT, s3, f18);
+            f32 y = row->y, x = 50.0f * scale, z = row->z;
+
+            row2->y = y;
+            row2->z = z;
+            row2->x = x + x0;
+            m_scale(identity_matrix, row->matrix, scale);
         }
-        mat3_scale(IDENT, s4, LD(fe_ovl.track_select.row_scale));
-        mat3_tilt_x(F(s0 + 8) - f28, s3);
-        mat3_tilt_x(F(s0 + 0x548) - f28, s4);
+        m_scale(identity_matrix, row2->matrix, fe_ovl.track_select_row_scale);
+        m_tilt_x(row->highlight - tilt, row->matrix);
+        m_tilt_x(row2->highlight - tilt, row2->matrix);
+        row_text_set(row->handle, tilt < row->highlight ? track_text_name_lit : track_text_name_dim);
+        row_text_set(row2->handle, tilt < row2->highlight ? track_text2_name_lit : track_text2_name_dim);
         {
-            u32 str = f28 < F(s0 + 8) ? 0x803B9284u : 0x803B9294u;
-            u32 l = lang();
-            pp_st_u32(fp + 0x10, 1);
-            u32 v = MBOX_FindTexture_Err(str, fp + 0x4A, 0, l, 1);
-            scene_node_tex_set((s32)pp_ld_s16(s0 + 6), v, 0xFFFFFFFFu);
-        }
-        {
-            u32 str = f28 < F(s0 + 0x548) ? 0x803B929Cu : 0x803B92ACu;
-            u32 l = lang();
-            pp_st_u32(fp + 0x10, 1);
-            u32 v = MBOX_FindTexture_Err(str, fp + 0x4A, 0, l, 1);
-            scene_node_tex_set((s32)pp_ld_s16(s0 + 0x546), v, 0xFFFFFFFFu);
-        }
-        {
-            f32 f14 = F(0x803B7728u), f12 = LD(fe_ovl.track_select.row_pitch) * LD(fe_ovl.track_select.row_scale), f2 = F(s0 + 0x34);
-            u8 al;
-            if (f14 + f12 < f2) al = 0;
-            else {
-                f32 f0 = F(0x803B772Cu);
-                if (f2 < f0 - f12) al = 0;
-                else if (f14 < f2) al = pp_f2i_u8(255.0f - ((f2 - f14) * 255.0f) / f12);
-                else if (f2 < f0) al = pp_f2i_u8(255.0f - ((f0 - f2) * 255.0f) / f12);
-                else al = 0xFF;
+            f32 y_high = track_list_y_high;
+            f32 fade = fe_ovl.track_select_row_pitch * fe_ovl.track_select_row_scale;
+            f32 y = row->y;
+            u8 alpha;
+
+            if (y_high + fade < y) {
+                alpha = 0;
+            } else {
+                f32 y_low = track_list_y_low;
+
+                if (y < y_low - fade)
+                    alpha = 0;
+                else if (y_high < y)
+                    alpha = pp_f2i_u8(255.0f - ((y - y_high) * 255.0f) / fade);
+                else if (y < y_low)
+                    alpha = pp_f2i_u8(255.0f - ((y_low - y) * 255.0f) / fade);
+                else
+                    alpha = 0xFF;
             }
-            pp_st_u8(s0 + 0x3C, al);
+            row->alpha = alpha;
         }
-        if (row_ok(s1) == 0) pp_st_u8(s0 + 0x3C, 0);
+        if (row_ok(k) == 0)
+            row->alpha = 0;
         {
-            u8 v = pp_ld_u8(s0 + 0x3C);
-            pp_st_u8(s0 + 0x57C, v);
-            pp_st_u8(fp + 0x47, v);
+            u8 alpha = row->alpha;
+
+            row2->alpha = alpha;
+            colour = (colour & ~0xFFu) | alpha;
         }
-        scene_node_color_set((s32)pp_ld_s16(s0 + 6), fp + 0x44);
-        scene_node_color_set((s32)pp_ld_s16(s0 + 0x546), fp + 0x44);
-        if (row_ok(s1) == 0) {
-            scene_node_hide(pp_ld_u32(s0 + 4), 0, 0xF);
-            scene_node_hide(pp_ld_u32(s0 + 0x544), 0, 0xF);
+        row_node_colour(row->handle, &colour);
+        row_node_colour(row2->handle, &colour);
+        if (row_ok(k) == 0) {
+            row_node_hide(row->handle);
+            row_node_hide(row2->handle);
             continue;
         }
-        if (pp_ld_u8(s0 + 0x3C) == 0) {
-            scene_node_hide(pp_ld_u32(s0 + 4), 0, 0xF);
-            scene_node_hide(pp_ld_u32(s0 + 0x544), 0, 0xF);
+        if (row->alpha == 0) {
+            row_node_hide(row->handle);
+            row_node_hide(row2->handle);
         } else {
-            scene_node_show(pp_ld_u32(s0 + 4), 0, 0xF);
-            scene_node_show(pp_ld_u32(s0 + 0x544), 0, 0xF);
+            row_node_show(row->handle);
+            row_node_show(row2->handle);
         }
-        f24 = f24 - LD(fe_ovl.track_select.row_pitch) * LD(fe_ovl.track_select.row_scale);
+        y_row = y_row - fe_ovl.track_select_row_pitch * fe_ovl.track_select_row_scale;
     }
-    if (pp_ld_s8(fp + 0x53) == 1) ST(fe_ovl.track_select.row_speed, f26);
-    ST(fe_ovl.track_select.snap_rows, 0);
+    if (settled == 1)
+        fe_ovl_803B9A84.track_select_row_speed = zero;
+    fe_ovl.track_select_snap_rows = 0;
 }
 
-/* 0x8038C5EC (SELECT TRACK per-frame update, called every frame by
- * 0x8038E5DC; frame 0xB0, s0 / f20 clobbered unsaved): the row list
- * 0x8038BBB4; the row-kind table rebuilt: count 0x803BA898 = 0, every row
- * kind 0..20 that 0x8038ACB0 offers appended to 0x803BA8B0. Sky angle
- * 0x803B8290 turns (30 x dt): down by 0x803B92FC (modulo 0x803B9300) when
- * exactly one of s8 0x80152570 / 0x80140A04 is set, else up by 0x803B9308
- * (modulo 0x803B9304). The 0x18-byte records 0x803BA918 (count 0x803BA852):
- * slot +0x14 = (j - index 0x803BA856) mod count, a slot change moves +0x10
- * by 100 (down when it is the next slot's), +4 / +0x10 slide by (record
- * index: +0x10 - +4) / 10 x 30 dt, wrapped into +-50 count. The camera
- * 0x803B9A90 +4 eases a tenth x 30 dt toward 0x803B7A20[record byte 0] - 5;
- * the sky transform (sp+0x5C: 0x8008D6B0 identity, 0x80090E9C (angle),
- * 0x800FD754 (2, 1, 2.5)). */
+/* 0x8038C5EC: the per-frame update of the SELECT TRACK screen (called every frame by the screen's state function): the row list; the row-kind table rebuilt (count 0, every row 0..20 that
+ * fe_track_row_ok offers appended); the sky angle turns (30 x dt: down when exactly one of the two mirror flags is set, else up, each modulo its range); the carousel records (slot = (j - index) mod count; a
+ * slot change moves x by 100 (down when it is the next slot's); x_home and x slide by (x - x_home) / 10 x 30 dt, wrapped into +-50 count); the camera's y eases a tenth x 30 dt toward the current venue's camera
+ * y - 5; the sky transform (identity, turned by the sky angle, rows scaled 2, 1, 2.5) is built for the callees and not kept. */
 void fe_track_frame(void)
 {
-    PP_FRAME_ROM(fp, 0xB0);
-    CV(0x8038BBB4u, "", "fe_track_rows", 0);
-    pp_st_u16(0x803BA898u, 0);
-    for (s32 a2 = 0; a2 < 0x15; a2++) {
+    s32 a2;
+    f32 step;
+    const fe_ovl_track_carousel_t *current;
+    s32 n;
+    f32 slide;
+
+    NAT_CALL(replay_v0(0x8038BBB4u, "fe_track_rows"), fe_track_rows());
+    nrows = 0;
+    for (a2 = 0; a2 < ROW_COUNT; a2++) {
         if (row_ok(a2) != 0) {
-            s32 c = LD(st_nrows);
-            pp_st_s16(KIND(c), (s16)a2);
-            ST(st_nrows, (s16)(c + 1));
+            s32 c = nrows;
+
+            NAT_AT(fe_ovl_track_select, c).row_kind = (s16)a2;
+            nrows = (s16)(c + 1);
         }
     }
-    f32 f18 = LD(tick_dt) * 30.0f;
+    step = tick_dt * 30.0f;
     {
-        s32 v0 = LD(hhigh);
-        int dec = v0 != 0 ? LD(mirror_b) == 0 : LD(mirror_b) != 0;
+        int dec = hhigh != 0 ? mirror_b.unk_0_0 == 0 : mirror_b.unk_0_0 != 0;
+
         if (dec) {
-            f32 f12 = LD(fe_ovl.track_select.sky_angle) - F(0x803B92FCu) * f18;
-            ST(fe_ovl.track_select.sky_angle, f12);
-            if (f12 < 0.0f) ST(fe_ovl.track_select.sky_angle, f12 + F(0x803B9300u));
+            f32 sky = fe_ovl.track_select_sky_angle - track_sky_down_speed * step;
+
+            fe_ovl.track_select_sky_angle = sky;
+            if (sky < 0.0f)
+                fe_ovl.track_select_sky_angle = sky + track_sky_down_wrap;
         } else {
-            f32 f0 = F(0x803B9304u);
-            f32 f12 = LD(fe_ovl.track_select.sky_angle) + F(0x803B9308u) * f18;
-            ST(fe_ovl.track_select.sky_angle, f12);
-            if (f0 <= f12) ST(fe_ovl.track_select.sky_angle, f12 - f0);
+            f32 wrap = track_sky_up_wrap;
+            f32 sky = fe_ovl.track_select_sky_angle + track_sky_up_speed * step;
+
+            fe_ovl.track_select_sky_angle = sky;
+            if (wrap <= sky)
+                fe_ovl.track_select_sky_angle = sky - wrap;
         }
     }
-    const u32 T = 0x803BA918u;
-    u32 t3 = T + (u32)(LD(vidx) * 24);
-    {
-        s32 sub = LD(vidx);
-        f32 f14 = ((F(t3 + 0x10) - F(t3 + 4)) / 10.0f) * f18;
-        s32 n = LD(vcnt);
-        if (n > 0) {
-            u32 end = T + (u32)(n * 24);
-            s32 a3 = -sub;
-            u32 v0 = T;
-            do {
-                s32 v1 = a3 < 0 ? a3 + n : a3;
-                s32 a0 = pp_ld_s8(v0 + 0x14);
-                if (v1 != a0) {
-                    s32 a2 = v1 - 1 < 0 ? n - 1 : v1 - 1;
-                    if (a2 == a0) SF(v0 + 0x10, F(v0 + 0x10) - 100.0f);
-                    else SF(v0 + 0x10, F(v0 + 0x10) + 100.0f);
-                    pp_st_u8(v0 + 0x14, (u8)v1);
+    current = &NAT_AT(fe_ovl_track_carousel, vidx);
+    slide = ((current->x - current->x_home) / 10.0f) * step;
+    n = vcnt;
+    if (n > 0) {
+        s32 j;
+        s32 a3 = -(s32)vidx;
+
+        for (j = 0; j < n; j++, a3++) {
+            fe_ovl_track_carousel_t *rec = &NAT_AT(fe_ovl_track_carousel, j);
+            s32 v1 = a3 < 0 ? a3 + n : a3;
+            s32 a0 = (s8)rec->slot;
+
+            if (v1 != a0) {
+                s32 prev = v1 - 1 < 0 ? n - 1 : v1 - 1;
+
+                if (prev == a0)
+                    rec->x = rec->x - 100.0f;
+                else
+                    rec->x = rec->x + 100.0f;
+                rec->slot = (u8)v1;
+            }
+            if (!(slide == 0.0f)) {
+                s32 w = n * 100;
+                f32 f2;
+                s32 h;
+
+                rec->x_home = rec->x_home + slide;
+                f2 = rec->x_home;
+                h = w / 2;
+                if (f2 < (f32)-h) {
+                    f32 x = rec->x, span = (f32)w;
+
+                    rec->x_home = f2 + span;
+                    rec->x = x + span;
+                } else if ((f32)h < f2) {
+                    f32 x = rec->x, span = (f32)w;
+
+                    rec->x_home = f2 - span;
+                    rec->x = x - span;
                 }
-                if (!(f14 == 0.0f)) {
-                    s32 w = n * 100;
-                    SF(v0 + 4, F(v0 + 4) + f14);
-                    f32 f2 = F(v0 + 4);
-                    s32 h = w / 2;
-                    if (f2 < (f32)-h) {
-                        f32 f4 = F(v0 + 0x10), f0 = (f32)w;
-                        SF(v0 + 4, f2 + f0);
-                        SF(v0 + 0x10, f4 + f0);
-                    } else if ((f32)h < f2) {
-                        f32 f8 = F(v0 + 0x10), f0 = (f32)w;
-                        SF(v0 + 4, f2 - f0);
-                        SF(v0 + 0x10, f8 - f0);
-                    }
-                }
-                v0 += 0x18;
-                a3++;
-            } while (v0 < end);
+            }
         }
     }
     {
-        s32 t8 = pp_ld_s8(t3);
-        f32 f4 = F(0x803B7A20u + (u32)(t8 * 4));
-        const u32 V = 0x803B9A90u;
-        f32 f0 = F(V + 4);
-        SF(V + 4, f0 + (((f4 - 5.0f) - f0) / 10.0f) * f18);
-        mat3_copy(IDENT, fp + 0x5C);
+        s32 venue = (s8)current->venue;
+        f32 camera_y = NAT_AT(track_venue_camera_y, venue);
+        f32 y = track_camera_y;
+
+        track_camera_y = y + (((camera_y - 5.0f) - y) / 10.0f) * step;
     }
-    mat3_rotate_y(LD(fe_ovl.track_select.sky_angle), fp + 0x5C);
-    pp_st_f32(fp + 0x10, 2.5f);
-    mat3_scale_rows(fp + 0x5C, fp + 0x5C, 2.0f, 1.0f, 2.5f);
+    /* the sky transform, built in the original's frame and not used afterwards */
+    NAT_CALL((mat3_copy(0x8011418Cu, NAT_FRAME_ADDR(0xB0, 0x5C)),
+              mat3_rotate_y(fe_ovl.track_select_sky_angle, NAT_FRAME_ADDR(0xB0, 0x5C)),
+              mat3_scale_rows(NAT_FRAME_ADDR(0xB0, 0x5C), NAT_FRAME_ADDR(0xB0, 0x5C), 2.0f, 1.0f, 2.5f)),
+             (void)0);
 }
 
 #define RET0 PPRet r; memset(&r, 0, sizeof r)
