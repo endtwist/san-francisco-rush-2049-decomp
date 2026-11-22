@@ -18,11 +18,12 @@
 #undef process_inputs   /* rom_calls.h names every ROM function as a call macro; this file defines it */
 
 void process_inputs(void);
+void pp_controller_poll(void);
 
 void process_inputs(void)
 {
     s32 player;
-    controller_poll();
+    pp_controller_poll();
     for (player = 0; player < 4; player++) {
         PlayerRec *record = &players[NAT_IDX(player, 4)];
         if (record->port == 5 || player >= num_humans) {

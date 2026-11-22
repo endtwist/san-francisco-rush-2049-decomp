@@ -8,6 +8,7 @@
  * process_inputs and frame_callbacks_run. The state change code calls it three times
  * after entering state 1 to settle the frame timing.
  *
+ * dc-direct: 0x800C997C=input/process_inputs.c, 0x800C9528=input/frame_callbacks_run.c
  * ROM: 0x800C9AE0 (256 bytes)
  * Native: the flags are gGameStateFlag, unk_80035471.unk_0_0 and unk_80035470.unk_0_0; 0x801497C8 is the display list cursor gfxp, whose word the
  * original copies into the u32 unk_801497F4 (the model keeps that word as an N64 address: nat_map_n64). The queues are platform objects outside the
@@ -20,7 +21,12 @@
 #include "native/nat_buf.h"
 #include "rom_calls.h"
 
+#undef process_inputs
+#undef frame_callbacks_run
+
 void pp_frame_submit_and_poll_inputs(void);
+void process_inputs(void);
+void frame_callbacks_run(void);
 
 typedef struct FrameMessage { s16 type; } FrameMessage;   /* the message record the display thread reads: its type word */
 
