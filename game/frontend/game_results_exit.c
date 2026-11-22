@@ -58,6 +58,86 @@ static const u8 *w2_string(u32 idx_off, u32 extra)
     return nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, idx_off) * 4u + extra);
 }
 
+/* the overlay of one player who has a port: the name, then the prompt (flag 0) or the 12-row split-time table */
+static void overlay_draw(s32 player, const PlayerRec *rec, s8 flag, f32 scale, u8 *buf, s16 out[2])
+{
+    const ProfileSlot *slot = rec->handle_48->object;
+    s32 x, y, width;
+
+    w2_project(player, NAT_AT(results_rows, player * 17 + 13).pos, out);
+    x = out[0];
+    y = out[1];
+    nat_font_set_locked(nplayers >= 2 ? 0xB : 0xD);
+    w2_colour(1);
+    width = nplayers == 1 ? 0x96 : 0x45;
+    pp_text_ellipsize_to_width(buf, slot->name, (s16)width);
+    w2_text(x, y, buf);
+    justify = 0;
+    justify_v = 1;
+    if (flag == 0) {
+        if ((gstate & 0x7C0000u) != 0) {
+            const ResultsLayout *box = &NAT_AT(results_layout, (nplayers - 1) * 4 + player);
+
+            nat_font_set_locked(nplayers == 1 ? 0xA : 0xB);
+            w2_colour(1);
+            justify = 1;
+            justify_v = 1;
+            pp_text_draw_wrapped((s32)(s16)box->x, (s32)(s16)box->box_y, (s32)(s16)box->width, (s32)(s16)box->height, -1, 0, (u8 *)nat_str_entry(lang_text.strs, 0x98));
+            justify_v = 3;
+            justify = 0;
+        }
+        return;
+    }
+    nat_font_set_locked(nplayers == 1 ? 0xB : 0xC);
+    {
+        s32 i;
+
+        for (i = 0; i != 12; i++) {
+            const ResultsRow *row = &NAT_AT(results_rows, player * 17 + i);
+            f32 k, d;
+            u32 n;
+
+            if (ROW_LIMIT_LOW < row->ang && row->ang < ROW_LIMIT_HIGH)
+                continue;
+            n = row->alpha;
+            if (n == 0)
+                continue;
+            (screen_fade_set)((f32)n);
+            (screen_dim_curve_set)(row->pos[2] - 10.0f);
+            w2_project(player, row->pos, out);
+            k = i == 10 ? 35.0f : i == 11 ? 55.0f : 45.0f;
+            d = ((k * scale) * 300.0f) / board_layout.depth;
+            x = pp_f2i_s32((f32)out[0] - d);
+            y = out[1];
+            text_80118E28.shadow_color_a = text_801146BC.menu_shadow_a;
+            text_80118E28.shadow_color_b = text_801146BC.menu_shadow_b;
+            if (row->ang < HIGHLIGHT_LIMIT) {
+                w2_colour(1);
+                if (NAT_AT(paks, rec->port).rumble_pak == 0 && i == 10)
+                    w2_colour(3);
+            } else {
+                w2_colour(0x16);
+            }
+            w2_text(x, y, w2_string(0x26, (u32)(i * 4)));
+            if (i == 10) {
+                f32 d2 = (25.0f * scale) * 300.0f;
+                s32 sel;
+                const u8 *s;
+
+                w2_project(player, NAT_AT(results_rows, player * 17 + 12).pos, out);
+                x = pp_f2i_s32((f32)out[0] - d2 / board_layout.depth);
+                sel = NAT_AT(paks, rec->port).rumble_pak;
+                y = out[1];
+                if (sel == 0)
+                    s = w2_string(0x20, 0);
+                else
+                    s = w2_string(0x22, (u32)((s32)(s8)slot->ctrl[10] * 4));
+                w2_text(x, y, s);
+            }
+        }
+    }
+}
+
 /* game_results_exit @ 0x800FFDE8: hand decompiled (wave2/loop) */
 void pp_game_results_exit(s32 arg)
 {
@@ -76,89 +156,11 @@ void pp_game_results_exit(s32 arg)
     rec = &NAT_AT(players, player);
     justify = 1;
     justify_v = 1;
-    if (rec->port == 5)
-        goto end;
-    flag = NAT_AT(unk_8015418C, player);
-    if (flag != 1 && (gstate & 0x7C0000u) == 0)
-        goto end;
-    {
-        const ProfileSlot *slot = rec->handle_48->object;
-        s32 x, y, width;
-
-        w2_project(player, NAT_AT(results_rows, player * 17 + 13).pos, out);
-        x = out[0];
-        y = out[1];
-        nat_font_set_locked(nplayers >= 2 ? 0xB : 0xD);
-        w2_colour(1);
-        width = nplayers == 1 ? 0x96 : 0x45;
-        pp_text_ellipsize_to_width(buf, slot->name, (s16)width);
-        w2_text(x, y, buf);
-        justify = 0;
-        justify_v = 1;
-        if (flag == 0) {
-            if ((gstate & 0x7C0000u) != 0) {
-                const ResultsLayout *box = &NAT_AT(results_layout, (nplayers - 1) * 4 + player);
-
-                nat_font_set_locked(nplayers == 1 ? 0xA : 0xB);
-                w2_colour(1);
-                justify = 1;
-                justify_v = 1;
-                pp_text_draw_wrapped((s32)(s16)box->x, (s32)(s16)box->box_y, (s32)(s16)box->width, (s32)(s16)box->height, -1, 0, (u8 *)nat_str_entry(lang_text.strs, 0x98));
-                justify_v = 3;
-                justify = 0;
-            }
-            goto end;
-        }
-        nat_font_set_locked(nplayers == 1 ? 0xB : 0xC);
-        {
-            s32 i;
-
-            for (i = 0; i != 12; i++) {
-                const ResultsRow *row = &NAT_AT(results_rows, player * 17 + i);
-                f32 k, d;
-                u32 n;
-
-                if (ROW_LIMIT_LOW < row->ang && row->ang < ROW_LIMIT_HIGH)
-                    continue;
-                n = row->alpha;
-                if (n == 0)
-                    continue;
-                (screen_fade_set)((f32)n);
-                (screen_dim_curve_set)(row->pos[2] - 10.0f);
-                w2_project(player, row->pos, out);
-                k = i == 10 ? 35.0f : i == 11 ? 55.0f : 45.0f;
-                d = ((k * scale) * 300.0f) / board_layout.depth;
-                x = pp_f2i_s32((f32)out[0] - d);
-                y = out[1];
-                text_80118E28.shadow_color_a = text_801146BC.menu_shadow_a;
-                text_80118E28.shadow_color_b = text_801146BC.menu_shadow_b;
-                if (row->ang < HIGHLIGHT_LIMIT) {
-                    w2_colour(1);
-                    if (NAT_AT(paks, rec->port).rumble_pak == 0 && i == 10)
-                        w2_colour(3);
-                } else {
-                    w2_colour(0x16);
-                }
-                w2_text(x, y, w2_string(0x26, (u32)(i * 4)));
-                if (i == 10) {
-                    f32 d2 = (25.0f * scale) * 300.0f;
-                    s32 sel;
-                    const u8 *s;
-
-                    w2_project(player, NAT_AT(results_rows, player * 17 + 12).pos, out);
-                    x = pp_f2i_s32((f32)out[0] - d2 / board_layout.depth);
-                    sel = NAT_AT(paks, rec->port).rumble_pak;
-                    y = out[1];
-                    if (sel == 0)
-                        s = w2_string(0x20, 0);
-                    else
-                        s = w2_string(0x22, (u32)((s32)(s8)slot->ctrl[10] * 4));
-                    w2_text(x, y, s);
-                }
-            }
-        }
+    if (rec->port != 5) {
+        flag = NAT_AT(unk_8015418C, player);
+        if (flag == 1 || (gstate & 0x7C0000u) != 0)
+            overlay_draw(player, rec, flag, scale, buf, out);
     }
-end:
     justify_v = 3;
     justify = 0;
     (screen_fade_set)(-1.0f);

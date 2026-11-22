@@ -17,7 +17,6 @@
 #include "rom_calls.h"
 
 void pp_name_entry_init(void);
-u8 *pp_memset(u8 *dest, s32 c, u32 n);
 u8 *pp_strcpy(u8 *dest, const u8 *src);
 u32 pp_strlen(const u8 *str);
 
@@ -56,7 +55,7 @@ void pp_name_entry_init(void)
             NAT_AT(new_aux, i).flag = 1;
             NAT_AT(name_entry, i).cell = -1;
             if ((u32)NAT_AT(arr_801424F0, i) == 4294967295u) {
-                pp_memset(entry, 0, 13);
+                memset(entry, 0, 13);
             } else {
                 pp_strcpy(entry, NAT_AT(name_table, NAT_AT(arr_801424F0, i)).chars);
             }
