@@ -34,14 +34,3 @@ f32 pp_vec3_normalize(f32 *v)
     v[2] = v[2] * inverse_length;
     return length;
 }
-
-PPRet pp_thunk_vec3_normalize(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    f32 *orig, *v = nb_load_f32(a[0].v.i, 3, &orig);
-    r.f = pp_vec3_normalize(v);
-    nb_store_words(a[0].v.i, v, orig, 3);
-    nb_free(v); free(orig);
-    return r;
-}
-const PPPortInfo pp_info_vec3_normalize = { "vec3_normalize", 0x8008E0B8u, "i", 'f', 32, pp_thunk_vec3_normalize, 'g' };

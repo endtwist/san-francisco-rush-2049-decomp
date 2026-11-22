@@ -49,11 +49,3 @@ s32 unl_cheat_code_step(void)
     cheat_step = step;
     return step == (code->words[0] >> 24) ? 1 : 0;
 }
-
-PPRet pp_thunk_unl_cheat_code_step(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)unl_cheat_code_step();
-    return r;
-}
-const PPPortInfo pp_info_unl_cheat_code_step = { "unl_cheat_code_step", 0x8038F648u, "", 'i', 32, pp_thunk_unl_cheat_code_step, 'g' };

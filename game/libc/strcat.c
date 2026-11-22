@@ -24,15 +24,3 @@ u8 *pp_strcat(u8 *dest, const u8 *src)
     }
     return dest;
 }
-
-PPRet pp_thunk_strcat(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    u32 dlen = nb_strlen(a[0].v.i), slen = nb_strlen(a[1].v.i);
-    u8 *orig, *dest = nb_load(a[0].v.i, dlen + slen + 1, &orig), *src = nb_load(a[1].v.i, slen + 1, NULL);
-    r.i = (u32)(pp_strcat(dest, src) - dest) + a[0].v.i;
-    nb_store(a[0].v.i, dest, orig, dlen + slen + 1);
-    nb_free(dest); free(orig); nb_free(src);
-    return r;
-}
-const PPPortInfo pp_info_strcat = { "strcat", 0x800A4770u, "ii", 'i', 32, pp_thunk_strcat, 'g' };

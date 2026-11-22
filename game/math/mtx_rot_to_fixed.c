@@ -37,16 +37,3 @@ void mtx_rot_to_fixed(const f32 *matrix, u32 *fixed)
     integer[1] = 1;
     integer[9] = 0;
 }
-
-PPRet pp_thunk_mtx_rot_to_fixed(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    f32 matrix[12];
-    u32 fixed[16];
-    nat_f32_in(matrix, a[0].v.i, 12);      /* three rows of 16 bytes; the fourth float of a row is not read */
-    nat_u32_in(fixed, a[1].v.i, 16);
-    mtx_rot_to_fixed(matrix, fixed);
-    nat_u32_out(fixed, a[1].v.i, 16);
-    return r;
-}
-const PPPortInfo pp_info_mtx_rot_to_fixed = { "mtx_rot_to_fixed", 0x8009E8B4u, "ii", 'v', 32, pp_thunk_mtx_rot_to_fixed, 'g' };

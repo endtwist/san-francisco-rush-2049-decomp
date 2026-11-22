@@ -64,32 +64,3 @@ void records_merge_player(const SaveEntry *entry, StatsTables *best, RecordOwner
         }
     }
 }
-
-PPRet pp_thunk_records_merge_player(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    u32 owner = nat_peek_u32(a[0].v.i);
-    u32 slot = owner ? nat_peek_u32(owner + 44u) : 0;
-    u32 data = slot ? nat_peek_u32(slot) : 0;
-    SaveSlot sl; SaveOwner ow; SaveEntry en;
-    StatsTables rec, best;
-    RecordOwners owners;
-    u8 raw_rec[RR_BYTES], raw_best[RR_BYTES], raw_own[720];
-    StatsBases gb = stats_bases_global();
-    memset(&rec, 0, sizeof rec);
-    sl.data = data ? &rec : NULL;
-    ow.slot = slot ? &sl : NULL;
-    en.owner = owner ? &ow : NULL;
-    en.handle = a[0].v.i;
-    if (data) {
-        StatsBases rb = stats_bases_record(data);
-        stats_tables_get(&rb, &rec, raw_rec);
-    }
-    stats_tables_get(&gb, &best, raw_best);
-    record_owners_get(&owners, raw_own);
-    records_merge_player(&en, &best, &owners);
-    stats_tables_put(&gb, &best, raw_best);
-    record_owners_put(&owners, raw_own);
-    return r;
-}
-const PPPortInfo pp_info_records_merge_player = { "records_merge_player", 0x800C734Cu, "i", 'v', 32, pp_thunk_records_merge_player, 'g' };

@@ -26,14 +26,3 @@ void pp_matrix_heading(const f32 *m, f32 *out)
     else
         *out = pp_atan2f(-x, m[8]);
 }
-
-PPRet pp_thunk_matrix_heading(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    f32 *m = nb_load_f32(a[0].v.i, 9, NULL), result = 0.0f;
-    pp_matrix_heading(m, &result);
-    nb_put_f32(a[1].v.i, result);
-    nb_free(m);
-    return r;
-}
-const PPPortInfo pp_info_matrix_heading = { "matrix_heading", 0x800C4180u, "ii", 'v', 32, pp_thunk_matrix_heading, 'g' };

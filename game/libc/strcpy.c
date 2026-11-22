@@ -21,15 +21,3 @@ u8 *pp_strcpy(u8 *dest, const u8 *src)
     }
     return dest;
 }
-
-PPRet pp_thunk_strcpy(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    u32 n = nb_strlen(a[1].v.i) + 1;
-    u8 *orig, *dest = nb_load(a[0].v.i, n, &orig), *src = nb_load(a[1].v.i, n, NULL);
-    r.i = (u32)(pp_strcpy(dest, src) - dest) + a[0].v.i;
-    nb_store(a[0].v.i, dest, orig, n);
-    nb_free(dest); free(orig); nb_free(src);
-    return r;
-}
-const PPPortInfo pp_info_strcpy = { "strcpy", 0x800A473Cu, "ii", 'i', 32, pp_thunk_strcpy, 'g' };

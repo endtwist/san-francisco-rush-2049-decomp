@@ -29,11 +29,3 @@ void records_tables_clear(void)
     rom_memset(nat_map_n64(&obstacle_stats), 0, 24u);
     rom_memset(nat_map_n64(&circuit_stats[0]), 0, 112u);
 }
-
-PPRet pp_thunk_records_tables_clear(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    records_tables_clear();
-    return r;
-}
-const PPPortInfo pp_info_records_tables_clear = { "records_tables_clear", 0x800C9404u, "", 'v', 32, pp_thunk_records_tables_clear, 'g' };

@@ -35,14 +35,3 @@ void pp_tree_walk(s32 arg0, heap_800992AC_960 *n, s32 *count, TreeWalkFn fn)
         pp_tree_walk(arg0, n->next, count, fn);
     }
 }
-
-PPRet pp_thunk_tree_walk(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    if (a[3].v.i != 0x800951E0u)
-        pp_fault("tree_walk: the callback is not snd_voice_rank_apply", a[3].v.i);
-    pp_tree_walk((s32)a[0].v.i, a[1].v.i ? (heap_800992AC_960 *)nat_obj_at(NAT_SID_heap_800992AC_960, a[1].v.i) : NULL, (s32 *)nat_ptr(a[2].v.i),
-                 pp_snd_voice_rank_apply);
-    return r;
-}
-const PPPortInfo pp_info_tree_walk = { "tree_walk", 0x80098574u, "iiii", 'v', 32, pp_thunk_tree_walk, 'g' };

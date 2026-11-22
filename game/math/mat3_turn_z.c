@@ -37,15 +37,3 @@ void mat3_turn_z(f32 angle, f32 (*uv)[3])
         }
     }
 }
-
-PPRet pp_thunk_mat3_turn_z(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    f32 m[3][3], m0[3][3];
-    nat_words_get(a[1].v.i, m, 9);
-    memcpy(m0, m, sizeof m0);
-    mat3_turn_z(a[0].v.f, m);
-    nat_words_put(a[1].v.i, m, m0, 9);
-    return r;
-}
-const PPPortInfo pp_info_mat3_turn_z = { "mat3_turn_z", 0x800B5940u, "fi", 'v', 32, pp_thunk_mat3_turn_z, 'g' };

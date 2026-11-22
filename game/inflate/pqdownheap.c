@@ -38,11 +38,3 @@ void pqdownheap(internal_state *s, ct_data_s *tree, s32 k)
     }
     s->heap[k] = v;
 }
-
-PPRet pp_thunk_pqdownheap(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pqdownheap((internal_state *)nat_obj_at(NAT_SID_internal_state, a[0].v.i), (ct_data_s *)nat_ptr(a[1].v.i), (s32)a[2].v.i);
-    return r;
-}
-const PPPortInfo pp_info_pqdownheap = { "pqdownheap", 0x800A928Cu, "iii", 'v', 32, pp_thunk_pqdownheap, 'g' };

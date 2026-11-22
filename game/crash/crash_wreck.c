@@ -45,11 +45,3 @@ void crash_wreck_timer(s32 index_w)
             rec->clear = 2;
     }
 }
-
-PPRet pp_thunk_crash_wreck_timer(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    crash_wreck_timer((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_crash_wreck_timer = { "crash_wreck_timer", 0x800D138Cu, "i", 'v', 32, pp_thunk_crash_wreck_timer, 'h' };

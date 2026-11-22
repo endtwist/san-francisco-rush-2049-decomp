@@ -21,18 +21,3 @@ void vec3_mul_mat3_signed(const f32 *vec, f32 *out, const f32 *mat)
     out[1] = (-vec[0] * mat[1] + vec[1] * mat[4]) + vec[2] * mat[7];
     out[2] = (-vec[0] * mat[2] + vec[1] * mat[5]) + vec[2] * mat[8];
 }
-
-PPRet pp_thunk_vec3_mul_mat3_signed(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    u32 a_vec = a[0].v.i, a_out = a[1].v.i, a_mat = a[2].v.i;
-    f32 vec[3], out[3], mat[9];
-    f32 *o = out;
-    nat_f32_in(vec, a_vec, 3);
-    nat_f32_in(mat, a_mat, 9);
-    if (a_out == a_vec) o = vec; else nat_f32_in(out, a_out, 3);
-    vec3_mul_mat3_signed(vec, o, mat);
-    nat_f32_out(o, a_out, 3);
-    return r;
-}
-const PPPortInfo pp_info_vec3_mul_mat3_signed = { "vec3_mul_mat3_signed", 0x8008C544u, "iii", 'v', 32, pp_thunk_vec3_mul_mat3_signed, 'g' };

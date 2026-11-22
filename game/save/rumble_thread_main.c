@@ -152,15 +152,3 @@ void rumble_thread_main(void *arg)
         rumble_pak_unlock();
     }
 }
-
-PPRet pp_thunk_rumble_thread_main(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    /* the three records live as long as the thread (the scheduler keeps the client's address): each gets its own pseudo address, none a word of some thread's stack */
-    (void)nat_local_addr(&client, sizeof client);
-    (void)nat_local_addr(&lock_message, sizeof lock_message);
-    (void)nat_local_addr(&tick_message, sizeof tick_message);
-    rumble_thread_main(NULL);
-    return r;
-}
-const PPPortInfo pp_info_rumble_thread_main = { "rumble_thread_main", 0x8008A77Cu, "i", 'v', 32, pp_thunk_rumble_thread_main, 'g' };

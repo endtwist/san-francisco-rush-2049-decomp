@@ -33,16 +33,3 @@ static u32 view_cstr(char *dst, u32 n64, u32 max)
     dst[i] = 0;
     return i;
 }
-
-PPRet pp_thunk_strstr(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    char hay[4096], ndl[4096];
-    const char *p;
-    view_cstr(hay, a[0].v.i, sizeof hay);
-    view_cstr(ndl, a[1].v.i, sizeof ndl);
-    p = pp_strstr(hay, ndl);
-    r.i = p ? a[0].v.i + (u32)(p - hay) : 0;
-    return r;
-}
-const PPPortInfo pp_info_strstr = { "strstr", 0x800A464Cu, "ii", 'i', 32, pp_thunk_strstr, 'g' };

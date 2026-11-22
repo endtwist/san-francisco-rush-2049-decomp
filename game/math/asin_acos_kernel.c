@@ -53,11 +53,3 @@ f32 asin_acos_kernel(f32 x, s32 flag)
     }
     return r;
 }
-
-PPRet pp_thunk_asin_acos_kernel(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.f = asin_acos_kernel(a[0].v.f, (s32)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_asin_acos_kernel = { "asin_acos_kernel", 0x8009C3F8u, "fi", 'f', 32, pp_thunk_asin_acos_kernel, 'g' };

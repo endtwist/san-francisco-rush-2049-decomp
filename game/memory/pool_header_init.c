@@ -42,17 +42,3 @@ static void pool_header_sync(void *shadow)
     nb_put_u32(pa + 8, (u32)p->size);
     nb_put_u32(pa, (nb_get_u32(pa) & 0x00FFFFFFu) | ((u32)p->doubly << 24));
 }
-
-PPRet pp_thunk_pool_header_init(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    PoolHdr *p = (PoolHdr *)calloc(1, sizeof *p);
-    pool_header_pa = a[0].v.i;
-    nb_register(p, a[0].v.i, 24);
-    nb_sync(p, pool_header_sync);
-    pp_pool_header_init(p, a[1].v.i ? (u8 *)nat_ptr(a[1].v.i) : NULL, (s32)a[2].v.i, (s32)a[3].v.i, (u8)a[4].v.i);
-    pool_header_sync(p);
-    nb_free(p);
-    return r;
-}
-const PPPortInfo pp_info_pool_header_init = { "pool_header_init", 0x800B0550u, "iiiii", 'v', 32, pp_thunk_pool_header_init, 'g' };

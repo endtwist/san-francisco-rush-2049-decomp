@@ -103,11 +103,3 @@ u32 pp_heap_handle_alloc(Heap *heap, u32 size)
     rom_osSendMesg(0x80152770u, 0, 0);
     return slot;
 }
-
-PPRet pp_thunk_heap_handle_alloc(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_heap_handle_alloc(a[0].v.i ? nat_heap_at(a[0].v.i) : NULL, a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_heap_handle_alloc = { "heap_handle_alloc", 0x800974ECu, "ii", 'i', 32, pp_thunk_heap_handle_alloc, 'g' };

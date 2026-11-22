@@ -23,13 +23,3 @@ void pp_rotateuv(const f32 *angles, f32 *mat)
     mat3_rotate_x(angles[0], nat_map_n64(mat));
     mat3_rotate_z(angles[2], nat_map_n64(mat));
 }
-
-PPRet pp_thunk_rotateuv(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    f32 *angles = nb_load_f32(a[0].v.i, 3, NULL);
-    pp_rotateuv(angles, (f32 *)nat_ptr(a[1].v.i));
-    nb_free(angles);
-    return r;
-}
-const PPPortInfo pp_info_rotateuv = { "rotateuv", 0x800D03DCu, "ii", 'v', 32, pp_thunk_rotateuv, 'g' };

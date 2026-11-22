@@ -68,16 +68,3 @@ void pp_track_coin_mark_collected(s32 index, s32 bit, const ProfileOwner *defaul
         }
     }
 }
-
-PPRet pp_thunk_track_coin_mark_collected(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    const PlayerRec *player = &players[NAT_IDX(a[0].v.i, 4)];
-    const ProfileOwner *default_owner = nat_profile_owner_rw(nat_map_n64(&default_car[NAT_IDX(player_selector(player), 4)]));
-    const ProfileOwner *own = player->handle_48 != NULL ? nat_profile_owner_rw(nat_map_n64(player->handle_48)) : NULL;
-    pp_track_coin_mark_collected((s32)a[0].v.i, (s32)a[1].v.i, default_owner, own);
-    nat_profile_flush();
-    nat_profile_release();
-    return r;
-}
-const PPPortInfo pp_info_track_coin_mark_collected = { "track_coin_mark_collected", 0x800F7C20u, "ii", 'v', 32, pp_thunk_track_coin_mark_collected, 'g' };

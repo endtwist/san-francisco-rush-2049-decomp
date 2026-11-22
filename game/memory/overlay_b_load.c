@@ -26,11 +26,3 @@ void pp_overlay_b_load(void)
     pp_game_load_overlay(0x8038A400u, 0x80123860u, 0x803BB380u, 0x8039B440u, 0x00BE4C70u, 0x80394F70u, &pp_ovl_flag_b,
                          gViewportOffsetXExtra[5].unk_4);
 }
-
-PPRet pp_thunk_overlay_b_load(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_overlay_b_load();
-    return r;
-}
-const PPPortInfo pp_info_overlay_b_load = { "overlay_b_load", 0x800A1244u, "", 'v', 32, pp_thunk_overlay_b_load, 'g' };

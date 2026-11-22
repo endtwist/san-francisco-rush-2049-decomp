@@ -51,20 +51,3 @@ s32 _tr_tally(internal_state *s, u32 dist, u32 lc)
     }
     return s->last_lit == s->lit_bufsize - 1;
 }
-
-PPRet pp_thunk__tr_tally(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    internal_state *s = (internal_state *)nat_obj_at(NAT_SID_internal_state, a[0].v.i);
-    DflBind lb, db;
-
-    dfl_bind(&lb, &s->l_buf, DFL_BUF_WINDOW);
-    dfl_bind16(&db, &s->d_buf, 2 * DFL_BUF_WINDOW);
-    r.i = (u32)_tr_tally(s, a[1].v.i, a[2].v.i);
-    dfl_restore(&lb);
-    dfl_restore(&db);
-    dfl_flush(&lb);
-    dfl_flush(&db);
-    return r;
-}
-const PPPortInfo pp_info__tr_tally = { "_tr_tally", 0x800AA028u, "iii", 'i', 32, pp_thunk__tr_tally, 'g' };

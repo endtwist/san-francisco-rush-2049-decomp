@@ -19,11 +19,3 @@ u32 pp_res_slot_data_get(s32 index)
 {
     return NAT_AT(arr_80156D38, index).p0C;
 }
-
-PPRet pp_thunk_res_slot_data_get(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_res_slot_data_get((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_res_slot_data_get = { "res_slot_data_get", 0x80096298u, "i", 'i', 32, pp_thunk_res_slot_data_get, 'g' };

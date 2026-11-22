@@ -19,11 +19,3 @@ s32 pp_audio_frame_callback_set(s32 arg0)
     cb_frame = (u32)arg0;
     return 0;
 }
-
-PPRet pp_thunk_audio_frame_callback_set(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_audio_frame_callback_set((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_audio_frame_callback_set = { "audio_frame_callback_set", 0x8010FC60u, "i", 'i', 32, pp_thunk_audio_frame_callback_set, 'g' };

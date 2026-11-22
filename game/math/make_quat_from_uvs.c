@@ -52,16 +52,3 @@ void make_quat_from_uvs(const f32 (*m)[3], f32 *q)
     q[2] = m[2][1] + m[1][2];
     q[3] = ((1.0f - m[0][0]) - m[1][1]) + m[2][2];
 }
-
-PPRet pp_thunk_make_quat_from_uvs(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    f32 m[3][3], q[4], q0[4];
-    nat_words_get(a[0].v.i, m, 9);
-    nat_words_get(a[1].v.i, q, 4);
-    memcpy(q0, q, sizeof q0);
-    make_quat_from_uvs((const f32 (*)[3])m, q);
-    nat_words_put(a[1].v.i, q, q0, 4);
-    return r;
-}
-const PPPortInfo pp_info_make_quat_from_uvs = { "make_quat_from_uvs", 0x800D14F4u, "ii", 'v', 32, pp_thunk_make_quat_from_uvs, 'g' };

@@ -31,11 +31,3 @@ f32 pp_rand_float_max(f32 max)
         return rannum;
     }
 }
-
-PPRet pp_thunk_rand_float_max(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.f = pp_rand_float_max(a[0].v.f);
-    return r;
-}
-const PPPortInfo pp_info_rand_float_max = { "rand_float_max", 0x8008B2E4u, "f", 'f', 32, pp_thunk_rand_float_max, 'g' };

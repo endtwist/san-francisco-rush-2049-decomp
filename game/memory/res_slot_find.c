@@ -26,11 +26,3 @@ s32 pp_res_slot_find(s32 arg0, s8 arg1)
     }
     return -1;
 }
-
-PPRet pp_thunk_res_slot_find(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_res_slot_find((s32)a[0].v.i, (s8)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_res_slot_find = { "res_slot_find", 0x80097694u, "ii", 'i', 32, pp_thunk_res_slot_find, 'g' };

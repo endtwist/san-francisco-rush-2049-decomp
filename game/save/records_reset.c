@@ -36,15 +36,3 @@ void records_reset(RecordOwners *owners)
     rom_memset(nat_map_n64(&name_table[0]), 0, 260);
     rom_memset(nat_map_n64(&arr_80151A78[0]), 0, 40);
 }
-
-PPRet pp_thunk_records_reset(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    RecordOwners owners;
-    u8 raw[720];
-    record_owners_get(&owners, raw);
-    records_reset(&owners);
-    record_owners_put(&owners, raw);
-    return r;
-}
-const PPPortInfo pp_info_records_reset = { "records_reset", 0x800C9480u, "", 'v', 32, pp_thunk_records_reset, 'g' };

@@ -111,14 +111,3 @@ void pp_quat_slerp(f32 frac, const f32 *q1, const f32 *q2, f32 *qr)
         }
     }
 }
-
-PPRet pp_thunk_quat_slerp(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    f32 *q1 = nb_load_f32(a[1].v.i, 4, NULL), *q2 = nb_load_f32(a[2].v.i, 4, NULL), *orig, *qr = nb_load_f32(a[3].v.i, 4, &orig);
-    pp_quat_slerp(a[0].v.f, q1, q2, qr);
-    nb_store_words(a[3].v.i, qr, orig, 4);
-    nb_free(q1); nb_free(q2); nb_free(qr); free(orig);
-    return r;
-}
-const PPPortInfo pp_info_quat_slerp = { "quat_slerp", 0x800BFD8Cu, "fiii", 'v', 32, pp_thunk_quat_slerp, 'g' };

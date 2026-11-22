@@ -70,11 +70,3 @@ void race_hud_release(void)
         (void)pp_call_i(0x8039244Cu, "", "func_8039244c", 0);
     }
 }
-
-PPRet pp_thunk_race_hud_release(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    race_hud_release();
-    return r;
-}
-const PPPortInfo pp_info_race_hud_release = { "race_hud_release", 0x800D58CCu, "", 'v', 32, pp_thunk_race_hud_release, 'g' };

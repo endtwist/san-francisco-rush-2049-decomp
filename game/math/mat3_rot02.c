@@ -25,15 +25,3 @@ void mat3_rot02(f32 sine, f32 cosine, f32 (*m)[3])
         m[0][c] = result;
     }
 }
-
-PPRet pp_thunk_mat3_rot02(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    f32 m[3][3], m0[3][3];
-    nat_words_get(a[2].v.i, m, 9);
-    memcpy(m0, m, sizeof m0);
-    mat3_rot02(a[0].v.f, a[1].v.f, m);
-    nat_words_put(a[2].v.i, m, m0, 9);
-    return r;
-}
-const PPPortInfo pp_info_mat3_rot02 = { "mat3_rot02", 0x800C40E8u, "ffi", 'v', 32, pp_thunk_mat3_rot02, 'g' };

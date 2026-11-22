@@ -21,16 +21,3 @@ void pp_heap_poison(u32 *words, u32 size)
     for (i = 0; i < (size >> 2); i++)
         words[i] = 0x7FFF0BADu;
 }
-
-PPRet pp_thunk_heap_poison(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    u32 n = a[1].v.i >> 2, i;
-    u32 *words = (u32 *)calloc(n ? n : 1, 4);
-    pp_heap_poison(words, a[1].v.i);
-    for (i = 0; i < n; i++)
-        nb_put_u32(a[0].v.i + 4 * i, words[i]);
-    free(words);
-    return r;
-}
-const PPPortInfo pp_info_heap_poison = { "heap_poison", 0x80095EC0u, "ii", 'v', 32, pp_thunk_heap_poison, 'g' };

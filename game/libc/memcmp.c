@@ -27,15 +27,3 @@ s32 pp_memcmp(const u8 *left, const u8 *right, s32 count)
     }
     return 0;
 }
-
-PPRet pp_thunk_memcmp(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    s32 count = (s32)a[2].v.i;
-    u32 n = count > 0 ? (u32)count : 0;
-    u8 *left = nb_load(a[0].v.i, n, NULL), *right = nb_load(a[1].v.i, n, NULL);
-    r.i = (u32)pp_memcmp(left, right, count);
-    nb_free(left); nb_free(right);
-    return r;
-}
-const PPPortInfo pp_info_memcmp = { "memcmp", 0x800A1910u, "iii", 'i', 32, pp_thunk_memcmp, 'g' };

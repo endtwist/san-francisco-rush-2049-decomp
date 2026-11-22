@@ -48,11 +48,3 @@ void pp_unlocks_msg_update(void)
             results_screen_mode_set(0);
     }
 }
-
-PPRet pp_thunk_unlocks_msg_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_unlocks_msg_update();
-    return r;
-}
-const PPPortInfo pp_info_unlocks_msg_update = { "unlocks_msg_update", 0x800F2718u, "", 'v', 32, pp_thunk_unlocks_msg_update, 'g' };

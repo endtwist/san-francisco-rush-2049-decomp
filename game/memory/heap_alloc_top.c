@@ -30,11 +30,3 @@ u32 pp_heap_alloc_top(Heap *heap, u32 size)
     rom_osSendMesg(0x80152770u, 0, 0);
     return payload;
 }
-
-PPRet pp_thunk_heap_alloc_top(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_heap_alloc_top(a[0].v.i ? nat_obj_at(NAT_SID_Heap, a[0].v.i) : NULL, a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_heap_alloc_top = { "heap_alloc_top", 0x800CC3C0u, "ii", 'i', 32, pp_thunk_heap_alloc_top, 'g' };

@@ -23,11 +23,3 @@ void pp_res_ensure_active(s32 id)
     if (pp_res_slot_find(id, (s8)-1) < 0)
         pp_res_slot_activate(res_request(id, 0, 0, 0, 0));
 }
-
-PPRet pp_thunk_res_ensure_active(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_res_ensure_active((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_res_ensure_active = { "res_ensure_active", 0x800C9334u, "i", 'v', 32, pp_thunk_res_ensure_active, 'g' };

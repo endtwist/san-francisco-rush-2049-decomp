@@ -90,11 +90,3 @@ void heap_init(Heap *heap, u16 count, u16 a)
         heap->tbl_slots = NULL;
     }
 }
-
-PPRet pp_thunk_heap_init(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    heap_init((Heap *)nat_obj_at(NAT_SID_Heap, a[0].v.i), (u16)a[1].v.i, (u16)a[2].v.i);
-    return r;
-}
-const PPPortInfo pp_info_heap_init = { "heap_init", 0x800E7B44u, "iii", 'v', 32, pp_thunk_heap_init, 'g' };

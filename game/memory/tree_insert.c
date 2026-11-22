@@ -43,24 +43,3 @@ void pp_tree_insert(unk_80143F58_t *t, heap_800992AC_960 **pp, heap_800992AC_960
             pp = &(*pp)->next;
     }
 }
-
-PPRet pp_thunk_tree_insert(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    heap_800992AC_960 *root = NULL, **slot;
-    int root_slot = a[1].v.i == 0x80143F60u;   /* the root word is a u32 in the model: marshal it as a typed link */
-    unk_80143F58_t *t = (unk_80143F58_t *)nat_ptr(a[0].v.i);
-    if (t->cmp != SND_PRIORITY_CMP_ROM)
-        pp_fault("tree_insert: the comparator is not snd_priority_cmp", t->cmp);
-    if (root_slot) {
-        if (snd_priority_tree_80143F60.root != 0)
-            root = (heap_800992AC_960 *)nat_obj_at(NAT_SID_heap_800992AC_960, snd_priority_tree_80143F60.root);
-        slot = &root;
-    } else
-        slot = (heap_800992AC_960 **)nat_ptr(a[1].v.i);
-    pp_tree_insert(t, slot, (heap_800992AC_960 *)nat_obj_at(NAT_SID_heap_800992AC_960, a[2].v.i));
-    if (root_slot)
-        snd_priority_tree_80143F60.root = root != NULL ? nat_map_n64(root) : 0;
-    return r;
-}
-const PPPortInfo pp_info_tree_insert = { "tree_insert", 0x80098620u, "iii", 'v', 32, pp_thunk_tree_insert, 'g' };

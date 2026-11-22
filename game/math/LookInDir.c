@@ -54,16 +54,3 @@ void LookInDir(const f32 *dir, f32 (*m)[3])
     m[0][1] = m[1][2] * m[2][0] - m[1][0] * m[2][2];
     m[0][2] = m[1][0] * m[2][1] - m[1][1] * m[2][0];
 }
-
-PPRet pp_thunk_LookInDir(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    f32 dir[3], m[3][3];
-    nat_words_get(a[0].v.i, dir, 3);
-    nat_words_get(a[1].v.i, m, 9);
-    nat_alias_add(m, 9, a[1].v.i);
-    LookInDir(dir, m);
-    nat_alias_end();
-    return r;
-}
-const PPPortInfo pp_info_LookInDir = { "LookInDir", 0x8008B4C4u, "ii", 'v', 32, pp_thunk_LookInDir, 'g' };

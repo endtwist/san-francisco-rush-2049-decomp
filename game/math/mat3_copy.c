@@ -20,15 +20,3 @@ void mat3_copy(const f32 *src, f32 *dst)
     for (i = 0; i < 9; i++)
         dst[i] = src[i];
 }
-
-PPRet pp_thunk_mat3_copy(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    f32 src[9], dst[9];
-    nat_f32_in(src, a[0].v.i, 9);
-    nat_f32_in(dst, a[1].v.i, 9);
-    mat3_copy(src, dst);
-    nat_f32_out(dst, a[1].v.i, 9);
-    return r;
-}
-const PPPortInfo pp_info_mat3_copy = { "mat3_copy", 0x8008D6B0u, "ii", 'v', 32, pp_thunk_mat3_copy, 'g' };

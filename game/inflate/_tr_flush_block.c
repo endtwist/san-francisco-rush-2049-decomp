@@ -101,24 +101,3 @@ u32 _tr_flush_block(internal_state *s, const u8 *buf, u32 stored_len, s32 eof)
     }
     return s->compressed_len >> 3;
 }
-
-PPRet pp_thunk__tr_flush_block(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    internal_state *s = (internal_state *)nat_obj_at(NAT_SID_internal_state, a[0].v.i);
-    u32 n = a[2].v.i > DFL_BUF_WINDOW ? DFL_BUF_WINDOW : a[2].v.i;     /* a perturbed length beyond the game's buffers: the case fails on its own */
-    DflBind pend, lb, db;
-
-    dfl_bind(&pend, &s->pending_buf, DFL_BUF_WINDOW);
-    dfl_bind(&lb, &s->l_buf, DFL_BUF_WINDOW);
-    dfl_bind16(&db, &s->d_buf, 2 * DFL_BUF_WINDOW);
-    r.i = _tr_flush_block(s, a[1].v.i ? nat_bytes_view(a[1].v.i, n) : NULL, a[2].v.i, (s32)a[3].v.i);
-    dfl_restore(&pend);
-    dfl_restore(&lb);
-    dfl_restore(&db);
-    dfl_flush(&pend);
-    dfl_flush(&lb);
-    dfl_flush(&db);
-    return r;
-}
-const PPPortInfo pp_info__tr_flush_block = { "_tr_flush_block", 0x800A99C8u, "iiii", 'i', 32, pp_thunk__tr_flush_block, 'g' };

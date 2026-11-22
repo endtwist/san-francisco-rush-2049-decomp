@@ -58,11 +58,3 @@ void pp_heap_system_init(u16 count, u16 a)
     }
     heap_init(heap_region_init(), count, a);
 }
-
-PPRet pp_thunk_heap_system_init(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_heap_system_init((u16)a[0].v.i, (u16)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_heap_system_init = { "heap_system_init", 0x800E7D0Cu, "ii", 'v', 32, pp_thunk_heap_system_init, 'g' };

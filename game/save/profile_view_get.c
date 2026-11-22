@@ -29,11 +29,3 @@ u8 pp_profile_view_get(const ProfileOwner *owner)
         return p->m_race.view;                                 /* +79 */
     }
 }
-
-PPRet pp_thunk_profile_view_get(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_profile_view_get(nat_profile_owner_view(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_profile_view_get = { "profile_view_get", 0x800CDE38u, "i", 'i', 8, pp_thunk_profile_view_get, 'g' };

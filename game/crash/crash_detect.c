@@ -161,11 +161,3 @@ void crash_detect(Car *car)
         crash_set(car);
     car->topscrape_641_ = 1;
 }
-
-PPRet pp_thunk_crash_detect(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    crash_detect((Car *)nat_map_host(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_crash_detect = { "crash_detect", 0x800E0B20u, "i", 'v', 32, pp_thunk_crash_detect, 'h' };

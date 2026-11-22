@@ -54,20 +54,3 @@ void pp_pool_node_remove(Pool *pool, PoolNode *node)
     node->prev = pool->free;
     pool->free = node;
 }
-
-PPRet pp_thunk_pool_node_remove(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    u32 pa = a[0].v.i, active = nb_get_u32(pa + 16), free0 = nb_get_u32(pa + 20);
-    Pool pool;
-    pool.doubly = (u8)(nb_get_u32(pa) >> 24);
-    pool.active = (PoolNode *)lk_load(active, 0, 0);
-    pool.free = (PoolNode *)lk_load(free0, 0, 0);
-    pp_pool_node_remove(&pool, (PoolNode *)lk_load(a[1].v.i, 0, 0));
-    lk_store();
-    if (lk_n64(pool.active) != active) nb_put_u32(pa + 16, lk_n64(pool.active));
-    if (lk_n64(pool.free) != free0) nb_put_u32(pa + 20, lk_n64(pool.free));
-    lk_free();
-    return r;
-}
-const PPPortInfo pp_info_pool_node_remove = { "pool_node_remove", 0x800AFA84u, "ii", 'v', 32, pp_thunk_pool_node_remove, 'g' };

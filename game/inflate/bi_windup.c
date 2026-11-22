@@ -29,17 +29,3 @@ void bi_windup(internal_state *s)
     s->bi_buf = 0;
     s->bi_valid = 0;
 }
-
-PPRet pp_thunk_bi_windup(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    internal_state *s = (internal_state *)nat_obj_at(NAT_SID_internal_state, a[0].v.i);
-    DflBind pend;
-
-    dfl_bind(&pend, &s->pending_buf, DFL_BUF_WINDOW);
-    bi_windup(s);
-    dfl_restore(&pend);
-    dfl_flush(&pend);
-    return r;
-}
-const PPPortInfo pp_info_bi_windup = { "bi_windup", 0x800A8174u, "i", 'v', 32, pp_thunk_bi_windup, 'g' };

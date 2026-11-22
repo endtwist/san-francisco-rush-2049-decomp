@@ -80,28 +80,3 @@ void stats_totals_accumulate(const StatsObject *object, StatsTables *totals)
         totals->e[k].total = totals->e[k].total + s->e[k].total;
     }
 }
-
-PPRet pp_thunk_stats_totals_accumulate(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    u32 model = nat_peek_u32(a[0].v.i);
-    u32 holder = model ? nat_peek_u32(model + 44u) : 0;
-    u32 stats = holder ? nat_peek_u32(holder) : 0;
-    StatsHolder h; StatsModel m; StatsObject o;
-    StatsTables rec, totals;
-    u8 raw_rec[RR_BYTES], raw_tot[RR_BYTES];
-    StatsBases gb = stats_bases_global();
-    memset(&rec, 0, sizeof rec);
-    h.statistics = stats ? &rec : NULL;
-    m.holder = holder ? &h : NULL;
-    o.model = model ? &m : NULL;
-    if (stats) {
-        StatsBases rb = stats_bases_record(stats);
-        stats_tables_get(&rb, &rec, raw_rec);
-    }
-    stats_tables_get(&gb, &totals, raw_tot);
-    stats_totals_accumulate(&o, &totals);
-    stats_tables_put(&gb, &totals, raw_tot);
-    return r;
-}
-const PPPortInfo pp_info_stats_totals_accumulate = { "stats_totals_accumulate", 0x800F769Cu, "i", 'v', 32, pp_thunk_stats_totals_accumulate, 'g' };
