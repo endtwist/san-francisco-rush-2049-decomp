@@ -12,25 +12,21 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_nb.h"
-
-typedef struct PoolNode PoolNode;
-struct PoolNode { PoolNode *prev; PoolNode *next; };
-typedef struct PoolHdr { u8 doubly; s32 count; s32 size; u8 *mem; PoolNode *active; PoolNode *free; } PoolHdr;
-
-void pp_pool_linked_list_init(PoolHdr *p);
-void pp_pool_header_init(PoolHdr *pool, u8 *mem, s32 size, s32 count, u8 doubly);
+#include "native/nat_pool.h"
 
 /* pool_header_init @ 0x800B0550 */
-void pp_pool_header_init(PoolHdr *pool, u8 *mem, s32 size, s32 count, u8 doubly)
+void pp_pool_header_init(PoolHdr *pool, u8 *mem, s32 size, s32 count, u8 doubly, size_t node_stride)
 {
     pool->mem = mem;
     pool->count = count;
     pool->size = size;
     pool->doubly = doubly;
-    pp_pool_linked_list_init(pool);
+    pp_pool_linked_list_init(pool, node_stride);
 }
 
-/* the registry entry stores the header words in the state and runs pool_linked_list_init on the header's address, as the ROM code does */
+PPRet pp_thunk_pool_linked_list_init(const PPArg *a);   /* pool_linked_list_init.c */
+
+/* the registry entry stores the header words in the state and runs the registry side of pool_linked_list_init on the header's address, as the ROM code does */
 PPRet pp_thunk_pool_header_init(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
@@ -39,7 +35,11 @@ PPRet pp_thunk_pool_header_init(const PPArg *a)
     nb_put_u32(pa + 4, a[3].v.i);
     nb_put_u32(pa + 8, a[2].v.i);
     nb_put_u32(pa, (nb_get_u32(pa) & 0x00FFFFFFu) | ((u32)(u8)a[4].v.i << 24));
-    pp_call_v(0x800B04D0u, "i", "pool_linked_list_init", 1, pp_ai(pa));
+    PPArg init_arg;
+    memset(&init_arg, 0, sizeof init_arg);
+    init_arg.k = 'i';
+    init_arg.v.i = pa;
+    pp_thunk_pool_linked_list_init(&init_arg);
     return r;
 }
 const PPPortInfo pp_info_pool_header_init = { "pool_header_init", 0x800B0550u, "iiiii", 'v', 32, pp_thunk_pool_header_init, 'g' };

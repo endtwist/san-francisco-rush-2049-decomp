@@ -22960,9 +22960,10 @@ struct TorqueCurve {
     s16 v[120];  /* N64 +0x0 */
 };
 
-/* EffectObj: 40 bytes native, 36 bytes N64 */
+/* EffectObj: 48 bytes native, 36 bytes N64 */
 struct EffectObj {
     EffectObj *next;  /* N64 +0x0 */
+    EffectObj *pool_next;  /* N64 +0x4 */
     f32 start;  /* N64 +0x8 */
     s32 handle;  /* N64 +0xC */
     f32 pos[3];  /* N64 +0x10 */
@@ -216131,7 +216132,6 @@ extern SkidPool skid_pool;
 extern gc_aud_sctask_t gc_aud_sctask;
 extern SkidMark skid_marks[24];
 extern EffectObj effect_objs[100];
-extern u32 unk_80155B34[100];
 extern u32 unk_80156940;
 extern u32 any_cur;
 extern u8 *unk_80156948;

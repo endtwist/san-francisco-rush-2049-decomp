@@ -16,15 +16,10 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_nb.h"
-
-typedef struct PoolNode PoolNode;
-struct PoolNode { PoolNode *prev; PoolNode *next; };
-typedef struct PoolHdr { u8 doubly; s32 count; s32 size; u8 *mem; PoolNode *active; PoolNode *free; } PoolHdr;
-
-void pp_pool_linked_list_init(PoolHdr *p);
+#include "native/nat_pool.h"
 
 /* pool_linked_list_init @ 0x800B04D0: empty active list, free list = the node memory, node i points to node i + 1, the last one to NULL. */
-void pp_pool_linked_list_init(PoolHdr *p)
+void pp_pool_linked_list_init(PoolHdr *p, size_t node_stride)
 {
     u8 *m = p->mem;
     s32 i;
@@ -32,8 +27,8 @@ void pp_pool_linked_list_init(PoolHdr *p)
     p->free = (PoolNode *)m;
     if (m != NULL) {
         for (i = 0; i < p->count - 1; i++)
-            *(PoolNode **)(m + (size_t)i * (size_t)p->size) = (PoolNode *)(m + (size_t)(i + 1) * (size_t)p->size);
-        *(PoolNode **)(m + (size_t)i * (size_t)p->size) = NULL;
+            *(PoolNode **)(m + (size_t)i * node_stride) = (PoolNode *)(m + (size_t)(i + 1) * node_stride);
+        *(PoolNode **)(m + (size_t)i * node_stride) = NULL;
     }
 }
 
@@ -54,7 +49,7 @@ PPRet pp_thunk_pool_linked_list_init(const PPArg *a)
         nb_register(block, m, (u32)nodes * (u32)size);
         p.mem = block;
     }
-    pp_pool_linked_list_init(&p);
+    pp_pool_linked_list_init(&p, (size_t)size);
     nb_put_u32(pa + 16, 0);
     nb_put_u32(pa + 20, m);
     if (block != NULL) {
