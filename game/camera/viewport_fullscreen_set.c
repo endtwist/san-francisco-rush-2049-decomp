@@ -9,9 +9,6 @@
  * ROM: 0x800A5A40 (252 bytes)
  */
 #include "pp_rt.h"
-#include "rom_calls.h"
-#undef viewport_fullscreen_set   /* rom_calls.h names the callers' macro; this file defines the function */
-#undef view_setup                /* the converted callee, called directly */
 #include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat.h"

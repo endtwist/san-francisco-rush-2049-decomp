@@ -10,20 +10,25 @@
  * ROM: 0x800C46D0 (1484 bytes)
  *
  * Native: the route and road tables are typed views the thunk gathers (RoadPointV lists, RoadView, native/nat_track_b6.h); the matrix is a
- * native f32[9]; the callees that are not native calls stay registry calls with the matrix and the locals as addresses.
+ * native f32[9]; the probe is trk_surface_probe_at on the locals, the other callees are direct calls on native vectors.
  */
 #include "pp_rt.h"
-#include "rom_calls.h"
-#undef car_orient_on_path    /* rom_calls.h: the registry call of this function */
 #include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_buf.h"
+#include "native/nat_host.h"
 #include "native/nat_track_b6.h"
 
 #define ROAD_LIST_N 256     /* the points of a road descriptor's list the thunk gathers (the code reads the lists of other descriptors without their counts) */
 #define ROUTE_SET_N 1024    /* the 8-byte points of a route set the thunk gathers */
 #define ROUTE_PTS_N 816     /* the 6-byte points of the route block (4,896 bytes) */
+
+f32 race_vec_normalize(f32 v[3]);
+s32 trk_surface_probe_at(f32 pos[3], f32 out[3], f32 mat[9]);
+void pp_matrix_heading(const f32 *m, f32 *out);
+void mat3_rot02(f32 sine, f32 cosine, f32 (*m)[3]);
+f32 asin_acos_kernel(f32 x, s32 flag);
 
 void car_orient_on_path(s32 mode, s32 idx, s32 path, f32 (*m)[3], const RoadPointV *route_pts, const RoadPointV *route_set, const RoadView *road);
 
@@ -39,7 +44,6 @@ void car_orient_on_path(s32 mode, s32 idx, s32 path, f32 (*m)[3], const RoadPoin
     f32 s;
     f32 c;
     f32 len;
-    u32 v0_addr, dir_addr, probe_addr, heading_addr, m_addr;
 
     if (path < 0) {
         const RoadPointV *p0 = &route_pts[nat_idx(idx, ROUTE_PTS_N)];
@@ -97,19 +101,14 @@ void car_orient_on_path(s32 mode, s32 idx, s32 path, f32 (*m)[3], const RoadPoin
         dir[1] = (f32)p1->y - v0[1];
         dir[2] = (f32)p1->z - v0[2];
     }
-    v0_addr = nat_local_addr(v0, sizeof v0);
-    dir_addr = nat_local_addr(dir, sizeof dir);
-    probe_addr = nat_local_addr(probe, sizeof probe);
-    heading_addr = nat_local_addr(heading, sizeof heading);
-    m_addr = nat_map_n64(m);
-    vec3_normalize_safe(dir_addr);
-    if (trk_surface_probe(v0_addr, probe_addr, m_addr) != 0) {
+    race_vec_normalize(dir);
+    if (trk_surface_probe_at(v0, probe, &m[0][0]) != 0) {
         ang = asin_acos_kernel(dir[0], 0);
         if (dir[2] < 0.0f)
             ang = unk_80123F84 - ang;
-        matrix_heading(m_addr, heading_addr);
-        s = rom_sinf(ang + heading[0]);
-        c = rom_cosf(ang + heading[0]);
+        pp_matrix_heading(&m[0][0], heading);
+        s = nat_rom_sinf(ang + heading[0]);
+        c = nat_rom_cosf(ang + heading[0]);
     } else {
         len = sqrtf(dir[2] * dir[2] + dir[0] * dir[0]);
         s = dir[1];
@@ -127,11 +126,7 @@ void car_orient_on_path(s32 mode, s32 idx, s32 path, f32 (*m)[3], const RoadPoin
         s = dir[0];
         c = dir[2];
     }
-    mat3_rot02(-s, c, m_addr);
-    nat_local_release(v0);
-    nat_local_release(dir);
-    nat_local_release(probe);
-    nat_local_release(heading);
+    mat3_rot02(-s, c, m);
 }
 
 PPRet pp_thunk_car_orient_on_path(const PPArg *a)

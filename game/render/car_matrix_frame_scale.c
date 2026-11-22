@@ -16,10 +16,6 @@
 #include "native/nat.h"
 #include "native/nat_thunk.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
-#undef car_matrix_frame_scale   /* rom_calls.h: the registry call of this function */
-#undef mat3_copy                /* the converted functions, called directly */
-#undef scene_node_pose_set
 
 void mat3_copy(const f32 *src, f32 *dst);
 void scene_node_pose_set(s16 node, const f32 *pos, const f32 *mat);

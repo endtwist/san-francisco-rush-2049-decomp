@@ -13,9 +13,7 @@
 #include "native/nat.h"
 #include "native/nat_thunk.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
-#undef circle_camera_around_car   /* rom_calls.h: the registry call of this function */
-#undef cam_view_follow            /* the converted function, called directly */
+#include "native/nat_host.h"
 
 void cam_view_follow(const CarData *object, const f32 *carpos, const f32 *matrix, const f32 *res);
 void circle_camera_around_car(const CarData *object, const f32 *carpos, const f32 *matrix);
@@ -37,9 +35,9 @@ void circle_camera_around_car(const CarData *object, const f32 *carpos, const f3
         ang = ((f32)pp_rem_u32(pp_f2i_u32(NAT_AT(finish_cam, car).circle_clock * 1.0e3f), 6000) * (1.0f / (f32)6000)) * 6.2831855f;
     else
         ang = ((f32)pp_rem_u32(pp_f2i_u32(race_clock * 1.0e3f), 6000) * (1.0f / (f32)6000)) * 6.2831855f;
-    offset[0] = rom_cosf(ang) * 15.0f;
+    offset[0] = nat_rom_cosf(ang) * 15.0f;
     offset[1] = 1.0e1f;
-    offset[2] = rom_sinf(ang) * 15.0f;
+    offset[2] = nat_rom_sinf(ang) * 15.0f;
     NAT_AT(rear_view_blend, slot).blend = 0.0f;
     cam_view_follow(object, carpos, matrix, offset);
 }

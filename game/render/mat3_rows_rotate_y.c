@@ -10,8 +10,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "rom_calls.h"
-#undef mat3_rows_rotate_y   /* rom_calls.h names the registry call; this file defines the function */
+#include "native/nat_host.h"
 
 void mat3_rows_rotate_y(f32 angle, f32 (*rows)[3]);
 
@@ -23,8 +22,8 @@ void mat3_rows_rotate_y(f32 angle, f32 (*rows)[3])
     s32 i;
 
     if (angle < -0.001f || angle > 0.001f) {
-        sine = rom_sinf(angle);
-        cosine = rom_cosf(angle);
+        sine = nat_rom_sinf(angle);
+        cosine = nat_rom_cosf(angle);
         for (i = 0; i < 3; i++) {
             f32 x = rows[i][0] * cosine + rows[i][2] * sine;
 

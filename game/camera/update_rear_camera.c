@@ -17,8 +17,6 @@
 #include <math.h>
 #include <stddef.h>
 #include "pp_rt.h"
-#include "rom_calls.h"
-#undef update_rear_camera   /* rom_calls.h names the callers' macro; this file defines the function */
 #include "native/nat_idx.h"
 #include "native/nat_stage.h"
 #include "native/nat_thunk.h"

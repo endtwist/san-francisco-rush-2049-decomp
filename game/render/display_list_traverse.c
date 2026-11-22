@@ -21,8 +21,6 @@
 #include "native/nat.h"
 #include "dl_bytes.h"
 #include "thunk_words.h"
-#include "rom_calls.h"
-#undef display_list_traverse   /* rom_calls.h names the registry call; this file defines the function */
 
 /* a command handler: gets the command's address, returns its length in words */
 typedef s32 (*DlCommandFn)(u8 *command);
