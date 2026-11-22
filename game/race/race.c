@@ -30,8 +30,8 @@
  * Native: the cars, their race records and the slot table are cars[], game_car[] and slots[]; the checkpoint table and its header are checkpoints[] and
  * cp_hdr; the road is route_pts->pts[] (the main road, map_net nodes) and road_graph.branches->b[] (each branch has its own points). The frame arrays of
  * the ROM (the sort lists and the times of the ranking functions) are locals of the size of the car table; an index past it is a fault. The other
- * subsystems' functions the hooks stand for (race_hooks, set by the host: sound, banner, time text, music) keep their trampolines; the branch remap is a
- * direct call. race_passed_checkpoint and race_record_init take the car and its race record; the registry's hand adapters map their address arguments to them.
+ * subsystems' functions (sound, banner, time text, music fade, branch remap, distance update) are direct calls; race_hooks is no longer read (the hand
+ * adapters of runtime/ still set it). race_passed_checkpoint and race_record_init take the car and its race record; the registry's hand adapters map their address arguments to them.
  *
  * dc-direct: 0x800D3430=race/branch.c, 0x800B9F60=race/race_road_next.c, 0x800CF604=race/race_car_tracked.c
  */
@@ -61,25 +61,36 @@ void pp_race_record_init(Car *car, CarData *rec);
 #define GSTATE_NO_LAPS 8        /* game state bit that suppresses lap counting */
 #define BODY_SECTIONS 2         /* RoadBranch.type of a branch the nearest-node search skips */
 
-/* ---- hook trampolines (loud stubs when unset) --------------------------- */
+/* ---- the callees of other subsystems: direct calls ----------------------- */
+u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);   /* audio/snd_play.c: 0x80092360 sfx / announcer */
+u32 pp_event_post(s32 type, f32 delay, s32 func, s32 data, s32 nargs, ...);   /* memory/event_post.c: 0x800D197C, the laps-to-go banner */
+s32 pp_time_to_digits(f32 value, u8 *out, u8 format);   /* hud/time_to_digits.c: 0x800D2128 */
+void bv_deadline_add(f32 secs);   /* boot/boot_vi.c: 0x8000153C */
+f32 pp_shim_viGetTimeToDeadline(void);   /* runtime/shims/shims.c: 0x80001578 */
+
 static void call_sfx(s32 id, s32 slot, s32 a2, s32 a3)
 {
-    if (race_hooks.sfx_play) { race_hooks.sfx_play(id, slot, a2, a3); return; }
-    GC_STUB("0x80092360 sfx_play not wired (audio subsystem)");
+    (void)pp_snd_play((u32)id, (u32)slot, (u32)a2, (u8)a3);
 }
 static void call_hud_message(s32 a0, f32 a1, s32 a2, s32 a3, s32 s10, s32 s14, s32 s18)
 {
-    if (race_hooks.hud_message) { race_hooks.hud_message(a0, a1, a2, a3, s10, s14, s18); return; }
-    GC_STUB("0x800D197C hud_message not wired (hud subsystem)");
+    (void)pp_event_post(a0, a1, a2, a3, s10, (u32)s14, (u32)s18);
 }
-static void call_format_time(f32 t, u32 dst, s32 mode)
+/* the split time `t` of `slot` as text: the eight bytes (two words, N64 byte order) of the slot's row in arr_80143A88[16..23] */
+static void format_split_time(f32 t, s32 slot)
 {
-    if (race_hooks.format_time) { race_hooks.format_time(t, dst, mode); return; }
-    GC_STUB("0x800D2128 split time formatter not decompiled (hud subsystem)");
+    s32 *word = &NAT_AT(arr_80143A88, 16 + slot * 2);
+    u8 text[8];
+    s32 k;
+
+    for (k = 0; k < 8; k++)
+        text[k] = (u8)((u32)NAT_AT(arr_80143A88, 16 + slot * 2 + k / 4) >> (24 - 8 * (k % 4)));
+    pp_time_to_digits(t, text, 0x66);
+    for (k = 0; k < 2; k++)
+        word[k] = (s32)(((u32)text[4 * k] << 24) | ((u32)text[4 * k + 1] << 16) | ((u32)text[4 * k + 2] << 8) | text[4 * k + 3]);
 }
 static void call_distance_update(void)
 {
-    if (race_hooks.distance_update) { race_hooks.distance_update(); return; }
     race_distance_update();
 }
 /* the remap of a branch position: `branch` and `node` in, the main-road node out (0x800D3430) */
@@ -88,22 +99,17 @@ static void call_branch_remap(s32 b, s32 n, s32* ob, s32* on)
     s32 branch = b;
     s32 node = n;
 
-    if (race_hooks.branch_remap) { race_hooks.branch_remap(b, n, ob, on); return; }
     race_branch_remap(b, n, &branch, &node, 0);
     *ob = branch;
     *on = node;
 }
 static f32 call_music_get(void)
 {
-    if (race_hooks.music_get) return race_hooks.music_get();
-    /* no hook: the ROM call (jal 0x80001578, result in f0), dispatched like
-     * every other callee (production: whatever 0x80001578 resolves to) */
-    return viGetTimeToDeadline();
+    return pp_shim_viGetTimeToDeadline();
 }
 static void call_music_set(f32 v)
 {
-    if (race_hooks.music_set) { race_hooks.music_set(v); return; }
-    viAddTicks(v);   /* the ROM call, f12 = v */
+    bv_deadline_add(v);
 }
 
 /* ---- 0x8008B3C8: vec3 magnitude ------------------------------------------
@@ -288,7 +294,7 @@ void race_split_time(s32 slot, f32 t)
     laptime_timer[nat_index(slot, 4, __LINE__)] = 6.0f;
     split_time[slot] = t - split_last[slot];
     split_last[slot] = t;
-    call_format_time(t, nat_map_n64(&NAT_AT(arr_80143A88, 16 + slot * 2)), 0x66);
+    format_split_time(t, slot);
 }
 
 /* ---- 0x800D24C8 race_passed_checkpoint (1120 B) --------------------------

@@ -15,7 +15,7 @@
  * ROM: 0x800C4F68 (1416 bytes)
  *
  * Native: the car is a Car record; the route block and the route set of the player's path are typed views the thunk gathers (RoadPointV
- * lists, native/nat_track_b6.h); the callees that are not native calls stay registry calls with the member addresses.
+ * lists, native/nat_track_b6.h); car_orient_on_path and path_nearest_point_set are direct calls on those lists and the car.
  * The Car members at the offsets the code uses carry the model's names: position +0x66C (resurrect_pos_x_66C, 3 floats), matrix +0x678
  * (resurrect_uvs_00, 9 floats), speed +0x6C0 (resurrect_velocity), saved speed +0x714 (clock), saved position +0x794 (reckonRWR),
  * player +0x7C6 (slot_7C6), current section +0x7E2 (last_cp), next section +0x7E4 (next_cp).
@@ -23,6 +23,9 @@
 #include "pp_rt.h"
 #include "rom_calls.h"
 #undef mat3_copy
+#undef car_place_on_path      /* rom_calls.h: the registry call of this function */
+#undef car_orient_on_path
+#undef path_nearest_point_set
 #include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat.h"
@@ -30,6 +33,8 @@
 void mat3_copy(const f32 *src, f32 *dst);
 f32 pp_vec3_normalize(f32 *v);
 void car_path_point_from_section(s16 index);
+void car_orient_on_path(s32 mode, s32 idx, s32 path, f32 (*m)[3], const RoadPointV *route_pts, const RoadPointV *route_set, const RoadView *road);   /* camera/car_orient_on_path.c */
+void path_nearest_point_set(Car *state, s16 selector, s16 point, const RoadPointV *ref, const RoadPointV *search);   /* track/path_nearest_point_set.c */
 
 #define ROUTE_PTS_N 816
 #define ROUTE_SET_N 1024
@@ -41,7 +46,7 @@ void car_place_on_path(s16 mode, Car *state, s32 callbackFlag, const RoadPointV 
 {
     f32 *position = &state->resurrect_pos_x_66C;
     f32 *matrix = &state->resurrect_uvs_00;
-    u32 matrix_addr = nat_map_n64(matrix);
+    RoadView no_road = { 0, NULL };   /* car_orient_on_path reads the road descriptors only for a path of the arena (path >= 0) */
     static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };   /* the data table at 0x8011418C */
     s32 i;
     s32 index;
@@ -52,7 +57,7 @@ void car_place_on_path(s16 mode, Car *state, s32 callbackFlag, const RoadPointV 
             const CarData *player;
             const RoadPointV *p;
 
-            car_orient_on_path(1, (s32)debug_spawn_section, -1, matrix_addr);
+            car_orient_on_path(1, (s32)debug_spawn_section, -1, (f32 (*)[3])matrix, route_pts, NULL, &no_road);
             for (i = cp_hdr.count - 1; i >= 0; i--) {
                 if (debug_spawn_section >= checkpoints[nat_idx(i, 10)].node) {
                     state->last_cp = (s16)i;
@@ -64,7 +69,7 @@ void car_place_on_path(s16 mode, Car *state, s32 callbackFlag, const RoadPointV 
                     break;
                 }
             }
-            path_nearest_point_set(nat_map_n64(state), (s16)-1, debug_spawn_section);
+            path_nearest_point_set(state, (s16)-1, debug_spawn_section, route_pts, route_set);
             player = &game_car[nat_idx(state->slot_7C6, 6)];
             p = &route_set[nat_idx((s16)((u32)player->nav_point >> 16), ROUTE_SET_N)];
             position[0] = (f32)p->x;
@@ -96,7 +101,7 @@ void car_place_on_path(s16 mode, Car *state, s32 callbackFlag, const RoadPointV 
             position[0] = (f32)p->x;
             position[1] = (f32)p->y;
             position[2] = (f32)p->z;
-            car_orient_on_path(1, (s32)checkpoints[nat_idx(state->last_cp, 10)].node, -1, matrix_addr);
+            car_orient_on_path(1, (s32)checkpoints[nat_idx(state->last_cp, 10)].node, -1, (f32 (*)[3])matrix, route_pts, NULL, &no_road);
             car_path_point_from_section(state->slot_7C6);
         }
         state->resurrect_velocity = 0.0f;

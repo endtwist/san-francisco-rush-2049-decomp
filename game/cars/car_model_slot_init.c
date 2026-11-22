@@ -24,6 +24,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 u32 pp_heap_free_bytes(u32 heap);
+u32 pp_heap_alloc(Heap *heap, u32 size);   /* memory/heap_alloc.c: NULL selects the default heap */
 
 void car_model_slot_init(s32 index, s32 kind, CarModelBuf *data);
 
@@ -50,8 +51,8 @@ void car_model_slot_init(s32 index, s32 kind, CarModelBuf *data)
             }
         }
     } else {
-        /* the buffer comes from the game heap (a port reached through the registry); its address is the pointer */
-        slot->data = (CarModelBuf *)nat_map_host((u32)heap_alloc(0, 512));
+        /* the buffer comes from the default game heap; the allocator returns its payload address */
+        slot->data = (CarModelBuf *)nat_map_host(pp_heap_alloc(NULL, 512));
     }
 }
 
