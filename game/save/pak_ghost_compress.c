@@ -65,10 +65,10 @@ PakEntrySlot *pp_pak_ghost_compress(GhostHeader *arg0, s8 *arg1)
     arg0->offset = NULL;
     slot = (PakEntrySlot *)nat_map_host((u32)pak_entry_alloc());
     entry = ghost_entry(slot);
-    rom_memset(nat_map_n64(entry), 0, 44);
+    memset(entry, 0, sizeof *entry);
     entry->image = (GhostHandle *)nat_obj_at(NAT_SID_GhostHandle, (u32)pp_heap_handle_alloc(NULL, packed_len + 88));
     block = ghost_header(entry);
-    rom_memcpy(nat_map_n64(block), nat_map_n64(arg0), 88);
+    *block = *arg0;     /* the 88-byte header: every member of GhostHeader */
     block->format = 17;
     block->offset = NULL;
     block->head = 0;
