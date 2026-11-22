@@ -27,7 +27,15 @@
 #include "native/nat_profile_blk.h"
 #include "rom_calls.h"
 s8 pp_option_default_get(s32 selector);
-#undef pak_block_checksum    /* the native function (game/save/pak_block_checksum.c) is called directly */
+#undef pak_block_checksum    /* the native functions are called directly */
+#undef profile_option_set
+#undef profile_car_set
+#undef profile_view_set
+#undef profile_controls_default
+void pp_profile_option_set(ProfileRef *handle, u8 selector, s8 value);
+void pp_profile_car_set(ProfileRef *handle, u8 value);
+void pp_profile_view_set(ProfileRef *handle, u8 value);
+void pp_profile_controls_default(s8 *controls);
 
 u32 pp_pak_block_checksum(const u8 *data, u32 size);
 void pp_profile_car_parts_default_set(ProfileRef *p, s32 idx);
@@ -40,32 +48,33 @@ void pp_profile_init(ProfileRef *h)
     ProfileBlock *data;
     s32 i;
     s8 saved;
-    u32 handle = nat_map_n64(h);
+    ProfileData *data_link = slot->next;
 
-    rom_memset(nat_map_n64(slot), 0, 44);
+    memset(slot, 0, sizeof *slot);
+    slot->next = data_link;      /* the original cleared the first 44 bytes: every member but the data link */
     data = pb_data(slot);
-    rom_memset(nat_map_n64(data), 0, 2064);
+    memset(data, 0, sizeof *data);
     data->head[12] = 16;
-    profile_controls_default(nat_map_n64(data->ctrl));
+    pp_profile_controls_default((s8 *)data->ctrl);
     data->ctrl[10] = 1;
     data->ctrl_sum = (s32)pp_pak_block_checksum(data->ctrl, 11);
-    rom_memcpy(nat_map_n64(slot->ctrl), nat_map_n64(data->ctrl), 11);
+    memcpy(slot->ctrl, data->ctrl, 11);
     for (i = 0; i < 13; i++) {
         pp_profile_car_parts_default_set(h, i);
     }
     for (i = 0; i < 21; i++) {
-        profile_option_set(handle, (u8)i, (s8)pp_option_default_get(i));
+        pp_profile_option_set(h, (u8)i, (s8)pp_option_default_get(i));
     }
     saved = track_index;
     for (track_index = 0; track_index < 19; track_index = (s8)(track_index + 1)) {
         for (i = 21; i < 41; i++) {
-            profile_option_set(handle, (u8)i, (s8)pp_option_default_get(i));
+            pp_profile_option_set(h, (u8)i, (s8)pp_option_default_get(i));
         }
     }
     track_index = saved;
     for (data->mode = 0; data->mode < 7; data->mode = (u8)(data->mode + 1)) {
-        profile_car_set(handle, 2);
-        profile_view_set(handle, 2);
+        pp_profile_car_set(h, 2);
+        pp_profile_view_set(h, 2);
     }
     data->mode = 0;
 }

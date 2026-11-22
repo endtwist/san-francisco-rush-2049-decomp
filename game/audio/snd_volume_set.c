@@ -10,6 +10,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_host.h"
 #include "native/nat_snd.h"
 #include "rom_calls.h"
 
@@ -67,9 +68,9 @@ static void pp_snd_params_set(s32 h, f32 x, f32 y, f32 z, f32 w)
 
 void pp_snd_volume_set(s32 h, f32 opacity)
 {
-    rom_osRecvMesg(0x80142728u, 0, 1);
+    nat_snd_lock_take();
     pp_snd_params_set(h, opacity < 0.0f ? 0.0f : (opacity > 1.0f ? 1.0f : opacity), -2.0f, -2.0f, -2.0f);
-    rom_osSendMesg(0x80142728u, 0, 0);
+    nat_snd_lock_give();
 }
 
 PPRet pp_thunk_snd_volume_set(const PPArg *a)

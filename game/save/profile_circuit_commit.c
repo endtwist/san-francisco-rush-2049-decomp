@@ -16,6 +16,8 @@
 #include "native/nat.h"
 #include "native/nat_profile_blk.h"
 #include "rom_calls.h"
+#undef pak_note_mark_dirty      /* the native function is called directly */
+void pp_pak_note_mark_dirty(PakNoteHandle *h, const void *range, u32 size);
 #undef pak_block_checksum    /* the native function (game/save/pak_block_checksum.c) is called directly */
 
 u32 pp_pak_block_checksum(const u8 *data, u32 size);
@@ -29,7 +31,7 @@ void pp_profile_circuit_commit(ProfileRef *handle, u8 kind)
     u8 *record = pb_at(data, 1668 + (u32)(kind * 28), 28);
 
     pb_put32(record, pp_pak_block_checksum(record + 4, 24));
-    pak_note_mark_dirty(pb_note(slot), nat_map_n64(record), 28);
+    pp_pak_note_mark_dirty(slot->note, record, 28);
 }
 
 PPRet pp_thunk_profile_circuit_commit(const PPArg *a)

@@ -19,6 +19,8 @@
 #include "native/nat.h"
 #include "native/nat_profile_blk.h"
 #include "rom_calls.h"
+#undef pak_note_mark_dirty      /* the native function is called directly */
+void pp_pak_note_mark_dirty(PakNoteHandle *h, const void *range, u32 size);
 #undef pak_block_checksum    /* the native function (game/save/pak_block_checksum.c) is called directly */
 
 u32 pp_pak_block_checksum(const u8 *data, u32 size);
@@ -40,7 +42,7 @@ void pp_profile_colour_set(ProfileRef *handle, u8 value)
             }
             data->a[2] = value;
             data->sum_a = pp_pak_block_checksum(data->a, 16);
-            pak_note_mark_dirty(pb_note(slot), nat_map_n64(&data->sum_a), 20);
+            pp_pak_note_mark_dirty(slot->note, &data->sum_a, 20);
             break;
         case 6:
             if (value == data->b6[2]) {
@@ -48,7 +50,7 @@ void pp_profile_colour_set(ProfileRef *handle, u8 value)
             }
             data->b6[2] = value;
             data->sum_6 = pp_pak_block_checksum(data->b6, 12);
-            pak_note_mark_dirty(pb_note(slot), nat_map_n64(&data->sum_6), 16);
+            pp_pak_note_mark_dirty(slot->note, &data->sum_6, 16);
             break;
         case 4:
             if (value == data->b4[2]) {
@@ -56,7 +58,7 @@ void pp_profile_colour_set(ProfileRef *handle, u8 value)
             }
             data->b4[2] = value;
             data->sum_4 = pp_pak_block_checksum(data->b4, 16);
-            pak_note_mark_dirty(pb_note(slot), nat_map_n64(&data->sum_4), 20);
+            pp_pak_note_mark_dirty(slot->note, &data->sum_4, 20);
             break;
         case 5:
             if (value == data->b5[2]) {
@@ -64,7 +66,7 @@ void pp_profile_colour_set(ProfileRef *handle, u8 value)
             }
             data->b5[2] = value;
             data->sum_5 = pp_pak_block_checksum(data->b5, 8);
-            pak_note_mark_dirty(pb_note(slot), nat_map_n64(&data->sum_5), 12);
+            pp_pak_note_mark_dirty(slot->note, &data->sum_5, 12);
             break;
     }
 }

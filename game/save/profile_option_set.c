@@ -32,6 +32,8 @@
 #include "native/nat.h"
 #include "native/nat_profile_blk.h"
 #include "rom_calls.h"
+#undef pak_note_mark_dirty      /* the native function is called directly */
+void pp_pak_note_mark_dirty(PakNoteHandle *h, const void *range, u32 size);
 #undef pak_block_checksum    /* the native function (game/save/pak_block_checksum.c) is called directly */
 
 u32 pp_pak_block_checksum(const u8 *data, u32 size);
@@ -90,7 +92,7 @@ void pp_profile_option_set(ProfileRef *handle, u8 selector, s8 value)
         }
         *field = (u8)value;
         data->opt_sum = pp_pak_block_checksum(pb_at(data, 32, 21), 21);
-        pak_note_mark_dirty(pb_note(slot), nat_map_n64(&data->opt_sum), 25);
+        pp_pak_note_mark_dirty(slot->note, &data->opt_sum, 25);
         return;
     }
     mode = track_index;
@@ -114,7 +116,7 @@ void pp_profile_option_set(ProfileRef *handle, u8 selector, s8 value)
     *field = (u8)value;
     words = table == 0 ? &data->sum_a : table == 1 ? &data->sum_6 : table == 2 ? &data->sum_4 : &data->sum_5;
     *words = pp_pak_block_checksum(pb_at(data, first[table], sum_len[table]), sum_len[table]);
-    pak_note_mark_dirty(pb_note(slot), nat_map_n64(words), dirty_len[table]);
+    pp_pak_note_mark_dirty(slot->note, words, dirty_len[table]);
 }
 
 PPRet pp_thunk_profile_option_set(const PPArg *a)

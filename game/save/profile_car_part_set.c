@@ -20,6 +20,8 @@
 #include "native/nat.h"
 #include "native/nat_profile_blk.h"
 #include "rom_calls.h"
+#undef pak_note_mark_dirty      /* the native function is called directly */
+void pp_pak_note_mark_dirty(PakNoteHandle *h, const void *range, u32 size);
 #undef pak_block_checksum    /* the native function (game/save/pak_block_checksum.c) is called directly */
 
 u32 pp_pak_block_checksum(const u8 *data, u32 size);
@@ -37,7 +39,7 @@ void pp_profile_car_part_set(ProfileRef *obj, u8 index, u8 field, s8 value)
         *option = (u8)value;
         car = pb_at(base, 1856 + (u32)(index * 16), 16);
         pb_put32(car, pp_pak_block_checksum(car + 4, 12));
-        pak_note_mark_dirty(pb_note(slot), nat_map_n64(car), 16);
+        pp_pak_note_mark_dirty(slot->note, car, 16);
     }
 }
 

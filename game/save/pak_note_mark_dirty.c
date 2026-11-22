@@ -20,9 +20,17 @@
 #include "rom_calls.h"
 
 void pak_dirty_mark(PakNoteHandle *h, u32 addr, u32 len, s32 set);
-void pp_pak_note_mark_dirty(PakNoteHandle *h, u32 addr, u32 size);
+void pp_pak_note_mark_dirty(PakNoteHandle *h, const void *range, u32 size);
+void pak_note_mark_dirty_at(PakNoteHandle *h, u32 addr, u32 size);
 
-void pp_pak_note_mark_dirty(PakNoteHandle *h, u32 addr, u32 size)
+/* Marks `size` bytes of the note image from the typed member `range` points at (a member of the data block the image holds). */
+void pp_pak_note_mark_dirty(PakNoteHandle *h, const void *range, u32 size)
+{
+    pak_note_mark_dirty_at(h, nat_map_n64(range), size);
+}
+
+/* The same by the image address of the range (the registry thunk's entry: the caller of the original passes an address word). */
+void pak_note_mark_dirty_at(PakNoteHandle *h, u32 addr, u32 size)
 {
     const PakNote *n;
 
@@ -38,7 +46,7 @@ void pp_pak_note_mark_dirty(PakNoteHandle *h, u32 addr, u32 size)
 PPRet pp_thunk_pak_note_mark_dirty(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
-    pp_pak_note_mark_dirty(a[0].v.i ? (PakNoteHandle *)nat_obj_at(NAT_SID_PakNoteHandle, a[0].v.i) : NULL, a[1].v.i, a[2].v.i);
+    pak_note_mark_dirty_at(a[0].v.i ? (PakNoteHandle *)nat_obj_at(NAT_SID_PakNoteHandle, a[0].v.i) : NULL, a[1].v.i, a[2].v.i);
     return r;
 }
 const PPPortInfo pp_info_pak_note_mark_dirty = { "pak_note_mark_dirty", 0x800A2504u, "iii", 'v', 32, pp_thunk_pak_note_mark_dirty, 'o' };

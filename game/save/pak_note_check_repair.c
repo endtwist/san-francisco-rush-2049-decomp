@@ -32,7 +32,18 @@
 #include "native/nat_stage.h"
 #include "native/nat_str.h"
 #include "rom_calls.h"
-#undef pak_block_checksum      /* the native function (game/save/pak_block_checksum.c) is called directly */
+#undef pak_note_delete           /* the native function is called directly */
+void pak_note_delete(PakNoteHandle *node);
+#undef pak_note_check_repair   /* rom_calls.h: the registry call macro of this function */
+#undef pak_block_checksum      /* the native functions are called directly */
+#undef pak_note_mark_dirty
+#undef profile_option_set
+#undef profile_controls_default
+#undef profile_car_parts_default_set
+void pp_pak_note_mark_dirty(PakNoteHandle *h, const void *range, u32 size);
+void pp_profile_option_set(ProfileRef *handle, u8 selector, s8 value);
+void pp_profile_controls_default(s8 *controls);
+void pp_profile_car_parts_default_set(ProfileRef *p, s32 idx);
 
 s32 pak_note_check_repair(ProfileRef *handle, s32 repair);
 u32 pp_pak_block_checksum(const u8 *data, u32 size);
@@ -73,10 +84,10 @@ static void put_be32(u8 *p, u32 v)
     p[3] = (u8)v;
 }
 
-/* the note's handle of the slot, marked dirty for `n` bytes at the N64 address `addr` of the block */
-static void write_range(const ProfileSlot *slot, u32 addr, u32 n)
+/* the note's handle of the slot, marked dirty for `n` bytes from `range` in the block */
+static void write_range(const ProfileSlot *slot, const void *range, u32 n)
 {
-    pak_note_mark_dirty(nat_map_n64(slot->note), addr, n);
+    pp_pak_note_mark_dirty(slot->note, range, n);
 }
 
 /* a table of `lim / stride` entries from `base`: the first word of an entry is the sum of the rest */
@@ -92,7 +103,7 @@ static s32 table_check(const ProfileSlot *slot, s32 repair, u8 *base, u32 stride
             bad = 1;
             if (repair != 0) {
                 memset(e, 0, stride);
-                write_range(slot, nat_map_n64(base) + i, stride);
+                write_range(slot, base + i, stride);
             }
         }
     }
@@ -107,10 +118,10 @@ static void group_reset(ProfileRef *handle, const ProfileSlot *slot, u32 *sum, u
 
     track_index = (s8)(u8)track;
     for (i = 0x15; i != 0x29; i++)
-        profile_option_set(nat_map_n64(handle), (u32)(i & 0xFF), (s32)*option_cell2(i - 0x15));
+        pp_profile_option_set(handle, (u8)(i & 0xFF), (s8)*option_cell2(i - 0x15));
     track_index = saved;
     *sum = 0; memset(bytes, 0, nbytes);
-    write_range(slot, nat_map_n64(sum), 4 + nbytes);
+    write_range(slot, sum, 4 + nbytes);
 }
 
 s32 pak_note_check_repair(ProfileRef *handle, s32 repair)
@@ -126,7 +137,7 @@ s32 pak_note_check_repair(ProfileRef *handle, s32 repair)
     block = slot->next->data;
     if (block->head[12] != 0x10) {
         if (repair != 0) {
-            pak_note_delete(nat_map_n64(slot->note));
+            pak_note_delete(slot->note);
             return 0;
         }
         result = 1;
@@ -135,24 +146,24 @@ s32 pak_note_check_repair(ProfileRef *handle, s32 repair)
         result = 1;
         if (repair != 0) {
             put_be32(block->head, pp_pak_block_checksum(&block->head[4], 0x18));
-            write_range(slot, nat_map_n64(block->head), 4);
+            write_range(slot, block->head, 4);
         }
     }
     if (pp_pak_block_checksum(block->opts, 0x15) != block->opt_sum) {
         result = 1;
         if (repair != 0) {
             for (i = 0; i != 0x15; i++)
-                profile_option_set(nat_map_n64(handle), (u32)(i & 0xFF), (s32)*option_cell(i));
+                pp_profile_option_set(handle, (u8)(i & 0xFF), (s8)*option_cell(i));
         }
     }
     if (pp_pak_block_checksum(block->ctrl, 0xB) != (u32)block->ctrl_sum) {
         result = 1;
         if (repair != 0) {
-            profile_controls_default(nat_map_n64(&slot->ctrl[0]));
+            pp_profile_controls_default((s8 *)&slot->ctrl[0]);
             slot->ctrl[10] = 1;
             memcpy(block->ctrl, slot->ctrl, 11);
             block->ctrl_sum = (s32)pp_pak_block_checksum(block->ctrl, 0xB);
-            write_range(slot, nat_map_n64(&block->ctrl_sum), 0xF);
+            write_range(slot, &block->ctrl_sum, 0xF);
         }
     }
     for (b = 0; b < 4; b++) {
@@ -179,8 +190,8 @@ s32 pak_note_check_repair(ProfileRef *handle, s32 repair)
         if (pp_pak_block_checksum(e + 4, 0xC) != be32(e)) {
             result = 1;
             if (repair != 0) {
-                profile_car_parts_default_set(nat_map_n64(handle), (u32)i);
-                write_range(slot, nat_map_n64(block->cars) + (u32)(i << 4), 0x10);
+                pp_profile_car_parts_default_set(handle, i);
+                write_range(slot, &block->cars[i << 4], 0x10);
             }
         }
     }

@@ -19,11 +19,16 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_host.h"
 #include "native/nat_bounds.h"
 #include "native/nat_thunk.h"
 #include "rom_calls.h"
 
 s32 pp_voice_play_3d(const f32 *pos, u32 a1, f32 volume, f32 a3, f32 x, f32 y, u32 index, u32 other, u32 value, u8 mode);
+#undef voice_entity_alloc   /* the native functions are called directly */
+#undef snd_cmd_alloc
+heap_800C84FC_2816 *pp_voice_entity_alloc(void);
+SndCmdSlot *pp_snd_cmd_alloc(void);
 
 typedef heap_800992AC_5440 SndNode;
 typedef heap_800C84FC_2816 VoiceEntity;
@@ -192,10 +197,10 @@ s32 pp_voice_play_3d(const f32 *pos, u32 a1, f32 volume, f32 a3, f32 x, f32 y, u
     (void)a3;
     if (snd_buffers.voice_manager == 0)
         return -1;
-    rom_osRecvMesg(0x80142728u, 0, 1);
-    cam = entity_at(voice_entity_alloc());
+    nat_snd_lock_take();
+    cam = pp_voice_entity_alloc();
     if (cam == NULL) {
-        rom_osSendMesg(0x80142728u, 0, 0);
+        nat_snd_lock_give();
         return -1;
     }
     cam->x_c = pos[0];
@@ -205,7 +210,7 @@ s32 pp_voice_play_3d(const f32 *pos, u32 a1, f32 volume, f32 a3, f32 x, f32 y, u
     cam->x_1c = x < 0.0f ? 0.0f : (1.0f < x ? 1.0f : x);
     cam->y_20 = y < 0.0f ? 0.0f : (1.0f < y ? 1.0f : y);
     cam->f36 = 1.0f;
-    object = (SndCmdSlot *)nat_map_host((u32)snd_cmd_alloc());
+    object = pp_snd_cmd_alloc();
     object->kind = 2;
     object->value = value;
     node = snd_node_alloc();
@@ -223,14 +228,14 @@ s32 pp_voice_play_3d(const f32 *pos, u32 a1, f32 volume, f32 a3, f32 x, f32 y, u
     object->f16 = -2.0f;
     node->camera = cam;
     result = cam->tag = node->tag;
-    rom_osSendMesg(0x80142728u, 0, 0);
+    nat_snd_lock_give();
     rom_osSendMesg(0x801427A8u, nat_map_n64(object), 0);
-    rom_osRecvMesg(0x80142728u, 0, 1);
+    nat_snd_lock_take();
     if (cam->active == 0) {
         ll_insert_before(&active_l, cam, entity_at(voice_entity_active_list.head));
         cam->queued = 1;
     }
-    rom_osSendMesg(0x80142728u, 0, 0);
+    nat_snd_lock_give();
     return (s32)result;
 }
 

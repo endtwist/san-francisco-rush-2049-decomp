@@ -14,13 +14,12 @@
 
 s32 pp_validate_and_call(const char *a, const char *b);
 
-/* strncmp over at most 15 characters; -1 when either string is missing. The strings are heap text outside the native model, so
- * the libc call (ROM 0x800950AC) still takes their addresses. */
+/* strncmp over at most 15 characters; -1 when either string is missing. */
 s32 pp_validate_and_call(const char *a, const char *b)
 {
     if (a == NULL || b == NULL)
         return -1;
-    return rom_strncmp(nat_map_n64(a), nat_map_n64(b), 15);
+    return strncmp(a, b, 15);
 }
 
 PPRet pp_thunk_validate_and_call(const PPArg *a)

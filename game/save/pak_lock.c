@@ -10,12 +10,11 @@
  * ROM: 0x8008A704 (112 bytes)  pak_lock
  * ROM: 0x8008A6FC  pak_lock_init
  * Native: the flag is siq_created. The queue and its buffer are platform objects outside the state model (OSMesgQueue, nat_platform.h): the
- * osCreateMesgQueue / osSendMesg / osRecvMesg callees still take their N64 addresses until the platform layer replaces them. The message slot
- * of the receive is a local word given a stack address for the call (nat_local_addr).
+ * platform queue of nat_host.h (nat_si_queue_create, nat_si_lock_take): the message of the receive is not read.
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat_buf.h"
+#include "native/nat_host.h"
 #include "rom_calls.h"
 
 static void pp_pak_lock_init(void);
@@ -25,21 +24,15 @@ static
 void pp_pak_lock_init(void)
 {
     siq_created = 1;
-    rom_osCreateMesgQueue(0x801497D0u, 0x801527E4u, 1);
-    rom_osSendMesg(0x801497D0u, 0, 0);
+    nat_si_queue_create();
 }
 
 void pp_pak_lock(void)
 {
-    u32 message = 0;
-    u32 message_addr;
-
     if (!siq_created) {
         pp_pak_lock_init();
     }
-    message_addr = nat_local_addr(&message, sizeof message);
-    rom_osRecvMesg(0x801497D0u, message_addr, 1);
-    nat_local_release(&message);
+    nat_si_lock_take();
 }
 
 PPRet pp_thunk_pak_lock(const PPArg *a)

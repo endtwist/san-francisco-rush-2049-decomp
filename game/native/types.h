@@ -21958,7 +21958,7 @@ struct heap_800992AC_960 {
 
 /* heap_800A4CB8_1536: 48 bytes native, 1536 bytes N64, heap allocation of 1536 bytes */
 struct heap_800A4CB8_1536 {
-    heap_800992AC_5440 *next_link;  /* N64 +0x0 */
+    heap_800A4CB8_1536 *next_link;  /* N64 +0x0 */
     heap_800A4CB8_1536 *prev_link;  /* N64 +0x4 */
     u8 kind;  /* N64 +0x8 */
     u8 busy;  /* N64 +0x9 */
@@ -215116,7 +215116,9 @@ extern unk_801210C4_t unk_801210C4;
 extern grid_ofs_t grid_ofs[12];
 extern u8 name_charset[55];
 extern unk_801211B0_t unk_801211B0;
-extern u8 arr_801211CC[20];
+extern u8 pak_note_game_name[12];
+extern u8 pak_ghost_ext_name[4];
+extern u8 profile_cheat_name[16];
 extern u8 unk_801211E0;
 extern u8 ghost_note_format[8];
 extern u8 ghost_note_suffix_mode_set[4];

@@ -14,6 +14,12 @@
 #include "native/types.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
+#undef res_debug_hook
+void pp_res_debug_hook(s32 arg0, s32 arg1, s32 arg2);
+#undef res_slot_type_init
+void pp_res_slot_type_init(s32 arg0);
+#undef res_load
+void pp_res_load(s32 index);
 s32 pp_res_slot_find(s32 arg0, s8 arg1);
 
 void pp_lang_res_swap(s32 arg0, s32 arg1);
@@ -32,14 +38,14 @@ void pp_lang_res_swap(s32 arg0, s32 arg1)
                     pp_spin();   /* ROM: lh / bnel self on the gfx-task count, ended by the scheduler thread */
                 } while (taskcount != 0);
             }
-            res_debug_hook(v, 1, 1);
+            pp_res_debug_hook(v, 1, 1);
             slot = &NAT_AT(arr_80156D38, v);
             slot->f0 = 0;
             slot->loaded = 0;
             slot->type = (u8)arg1;
             slot->mode = 0;
-            res_slot_type_init(v);
-            res_load(v);
+            pp_res_slot_type_init(v);
+            pp_res_load(v);
         }
     }
 }

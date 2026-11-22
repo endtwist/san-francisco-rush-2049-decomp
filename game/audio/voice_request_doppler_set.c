@@ -11,7 +11,7 @@
  * voice_request_volume_set, voice_request_pan_set and voice_request_surround_pan_set do the same
  * for the value, stream and priority fields.
  *
- * voice_request_post (static copy) files a request node. A kind-2 node whose
+ * voice_request_post files a request node. A kind-2 node whose
  * entry has flag byte 1 clear first moves every active node for the same entry
  * to the free list 0x80146138, clears the entry's flag byte 0 and handle, and
  * puts itself on the front of the free list. Any other node, and any kind-4
@@ -30,7 +30,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "rom_calls.h"
+#include "native/nat_voice.h"
 
 typedef heap_800A4CB8_1536 VoiceReq;
 typedef heap_800A4CB8_384 VoiceSlot;
@@ -38,53 +38,12 @@ typedef heap_800A4CB8_384 VoiceSlot;
 #define VOICE_SLOT_N64_SIZE 24u
 #define VOICE_SLOTS 256u            /* the handle's low byte selects the slot */
 
-static void pp_voice_request_post(VoiceReq *req);
-static VoiceReq *pp_voice_req_find(const VoiceSlot *key);
 void pp_voice_request_doppler_set(s32 handle, f32 value);
 
 /* The voice record at slot `index` (0..255) of the voice table. */
-static VoiceSlot *voice_slot(u32 index)
+static VoiceSlot *voice_slot_unchecked(u32 index)
 {
     return (VoiceSlot *)nat_obj_at(NAT_SID_heap_800A4CB8_384, nat_map_n64(snd_voices.table) + index * VOICE_SLOT_N64_SIZE);
-}
-
-/* Files a request: a kind-2 request for a voice that is not held cancels the queued requests for the same voice (they go back to the
- * request free list), clears the voice and goes to the free list itself; every other request is queued as active. */
-static void pp_voice_request_post(VoiceReq *req)
-{
-    const u32 active = 0x80146160u, freel = 0x80146138u;
-    if (req->kind == 2) {
-        VoiceSlot *voice = req->key_s32;
-        if (voice->hold == 0) {
-            VoiceReq *node = voice_req_active_list.tail;
-            while (node != NULL) {
-                VoiceReq *previous = node->prev_link;
-                if (voice == node->key_s32) {
-                    list_remove(active, nat_map_n64(node));
-                    list_insert_before(freel, nat_map_n64(node), voice_req_free_list.head);
-                    voice = req->key_s32;
-                }
-                node = previous;
-            }
-            voice->in_use = 0;
-            voice->handle = 0;
-            list_insert_before(freel, nat_map_n64(req), voice_req_free_list.head);
-            return;
-        }
-    }
-    list_insert_before(active, nat_map_n64(req), nat_map_n64(voice_req_active_list.head));
-}
-
-/* The newest active request (the list is walked from its tail) of kind 3 for the voice `key`, or NULL. */
-static VoiceReq *pp_voice_req_find(const VoiceSlot *key)
-{
-    VoiceReq *node;
-
-    for (node = voice_req_active_list.tail; node != NULL; node = node->prev_link) {
-        if (node->key_s32 == key && node->kind == 3)
-            return node;
-    }
-    return NULL;
 }
 
 /* Sets the doppler (route) field of the kind-3 request of the voice that `handle` names, queueing a new request when it has none. */
@@ -95,10 +54,10 @@ void pp_voice_request_doppler_set(s32 handle, f32 value)
 
     if (handle == -1 || snd_voices.table == NULL)
         return;
-    voice = voice_slot((u32)handle & (VOICE_SLOTS - 1u));
+    voice = voice_slot_unchecked((u32)handle & (VOICE_SLOTS - 1u));
     if (handle != voice->handle)
         return;
-    req = pp_voice_req_find(voice);
+    req = voice_req_find(voice);
     if (req != NULL) {
         req->route = value;
         return;
@@ -107,7 +66,7 @@ void pp_voice_request_doppler_set(s32 handle, f32 value)
         return;
     req = (VoiceReq *)nat_obj_at(NAT_SID_heap_800A4CB8_1536, voice_req_free_list.tail);
     req->busy = 0;
-    list_remove(0x80146138u, nat_map_n64(req));
+    voice_req_free_detach(req);
     req->kind = 3;
     req->value = -2.0f;
     req->key_s32 = voice;

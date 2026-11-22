@@ -28,7 +28,18 @@
 #include "native/nat_bounds.h"
 #include "native/nat_stage.h"
 #include "native/nat_str.h"
+#include "native/nat_list.h"
 #include "rom_calls.h"
+#undef pak_note_load
+void pp_pak_note_load(PakNoteHandle *node, s32 offset, s32 size);
+#undef pak_entry_alloc
+PakEntrySlot *pp_pak_entry_alloc(void);
+#undef pak_block_verify
+s32 pp_pak_block_verify(PakEntrySlot *handle, s32 del, s32 both);
+#undef pak_note_image_free
+void pp_pak_note_image_free(PakNoteHandle *h);
+#undef rom_pak_ghost_entry_add
+ProfileRef *pak_ghost_entry_add(PakNoteHandle *entry);
 void pp_pak_poll(s32 unused, s32 quiet);
 
 void pp_pak_note_scan(u32 a0, u32 a1);
@@ -48,19 +59,19 @@ static PakEntry *entry_of(PakEntrySlot *link)
 }
 
 /* the summary of a note that holds a ghost: a new entry in the list, ascending by best time */
+NAT_LIST_CHECK(GhostRefHeadB, first, last);
+
 static void entry_add(PakNoteHandle *handle, PakNote *note)
 {
     PakEntrySlot *slot;
     PakEntry *entry;
     GhostHeader *header;
     PakEntrySlot *before;
-    u32 slot_n64;
 
-    pak_note_load(nat_map_n64(handle), 0, 88);
+    pp_pak_note_load(handle, 0, 88);
     if (note->enabled == 0)
         return;
-    slot_n64 = (u32)pak_entry_alloc();
-    slot = (PakEntrySlot *)nat_ptr(slot_n64);
+    slot = pp_pak_entry_alloc();
     entry = slot->entry;
     if (entry == NULL)
         pp_fault("pak_note_scan: entry slot without an entry", 0);
@@ -72,7 +83,7 @@ static void entry_add(PakNoteHandle *handle, PakNote *note)
     entry->image = (GhostHandle *)nat_obj_at(NAT_SID_GhostHandle, (u32)note->enabled);
     header = entry->image->header;
     header->offset = 0;
-    if (pak_block_verify(slot_n64, 0, 0) != 0 && pak_block_verify(slot_n64, 1, 0) == 0) {
+    if (pp_pak_block_verify(slot, 0, 0) != 0 && pp_pak_block_verify(slot, 1, 0) == 0) {
         slot->entry = NULL;
         return;
     }
@@ -82,13 +93,13 @@ static void entry_add(PakNoteHandle *handle, PakNote *note)
     entry->ident_a = header->ident_a;
     entry->ident_b = header->ident_b;
     entry->score = header->score;
-    pak_note_image_free(nat_map_n64(handle));
+    pp_pak_note_image_free(handle);
     entry->image = NULL;
     for (before = (PakEntrySlot *)ghost_refs_b.first; before != NULL; before = entry_of(before)->next) {
         if (entry->score < entry_of(before)->score)
             break;
     }
-    list_insert_before(0x80152020u, slot_n64, nat_map_n64(before));
+    pp_list_insert_before((NatList *)&ghost_refs_b, slot, before);
 }
 
 void pp_pak_note_scan(u32 a0, u32 a1)
@@ -119,9 +130,9 @@ void pp_pak_note_scan(u32 a0, u32 a1)
                 PakNote *note = note_of(handle);
                 PakNoteHandle *next = note->next;
 
-                if (rom_strncmp(0x801211BCu, nat_map_n64(&note->name[0]), 8) == 0) {
-                    if (rom_strncmp(0x801211C8u, nat_map_n64(&note->ext_name[1]), 1) == 0) {
-                        rom_pak_ghost_entry_add(nat_map_n64(handle));
+                if (strncmp((const char *)pak_note_game_name, (const char *)&note->name[0], 8) == 0) {
+                    if (strncmp((const char *)pak_ghost_ext_name, (const char *)&note->ext_name[1], 1) == 0) {
+                        pak_ghost_entry_add(handle);
                     } else {
                         PakEntrySlot *link;
 

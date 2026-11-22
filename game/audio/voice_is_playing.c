@@ -15,6 +15,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_host.h"
 #include "native/nat_snd.h"
 #include "rom_calls.h"
 s32 pp_voice_is_active(s32 id);
@@ -37,13 +38,13 @@ static heap_800992AC_5440 *snd_node_find(s32 h)
 s32 pp_voice_is_playing(s32 h)
 {
     heap_800992AC_5440 *node;
-    rom_osRecvMesg(0x80142728u, 0, 1);
+    nat_snd_lock_take();
     node = snd_node_find(h);
     if (node == NULL) {
-        rom_osSendMesg(0x80142728u, 0, 0);
+        nat_snd_lock_give();
         return 0;
     }
-    rom_osSendMesg(0x80142728u, 0, 0);
+    nat_snd_lock_give();
     return pp_voice_playing_check(h);
 }
 
@@ -59,7 +60,7 @@ static s32 pp_voice_playing_check(s32 h)
 {
     s32 r;
     heap_800992AC_5440 *node;
-    rom_osRecvMesg(0x80142728u, 0, 1);
+    nat_snd_lock_take();
     node = snd_node_find(h);
     if (node != NULL) {
         if (node->state_s32 == 1 || node->state_s32 == 3)
@@ -71,6 +72,6 @@ static s32 pp_voice_playing_check(s32 h)
     } else {
         r = 0;
     }
-    rom_osSendMesg(0x80142728u, 0, 0);
+    nat_snd_lock_give();
     return r;
 }

@@ -21,6 +21,8 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+#undef pak_note_delete           /* the native function is called directly */
+void pak_note_delete(PakNoteHandle *node);
 
 void pp_profile_init(ProfileRef *h);
 s32 pp_profile_load(ProfileRef *h);
@@ -32,7 +34,7 @@ void pp_profile_load_or_init(ProfileRef *h)
 
     if (slot->note != NULL) {
         if (pp_profile_load(h)) {
-            pak_note_delete(nat_map_n64(slot->note));
+            pak_note_delete(slot->note);
         }
     } else {
         pp_profile_init(h);

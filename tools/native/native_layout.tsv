@@ -2007,7 +2007,9 @@ root	unk_801210C4		0x801210C4	0	34	1	34	be	struct	unk_801210C4_t
 root	grid_ofs		0x801210E8	0	12	12	12	be	struct	grid_ofs_t			
 root	name_charset		0x80121178	0	1	55	1	be	u8				1000000
 root	unk_801211B0		0x801211B0	0	50	1	50	be	struct	unk_801211B0_t			
-root	arr_801211CC		0x801211CC	0	1	20	1	be	u8				1
+root	pak_note_game_name		0x801211BC	0	1	12	1	be	u8				1000000
+root	pak_ghost_ext_name		0x801211C8	0	1	4	1	be	u8				1000000
+root	profile_cheat_name		0x801211CC	0	1	16	1	be	u8				1000000
 root	unk_801211E0		0x801211E0	0	1	1	1	be	u8				3
 root	ghost_note_format		0x801211E4	0	1	8	1	be	u8				1000000
 root	ghost_note_suffix_mode_set		0x801211EC	0	1	4	1	be	u8				1000000
@@ -19154,7 +19156,7 @@ member	heap_800992AC_5440	camera	0x40	72	4	1	4	be	ptr	heap_800C84FC_2816		rec H2
 member	heap_800992AC_960	child	0x0	0	4	1	4	be	ptr	heap_800992AC_960		rec H4	13
 member	heap_800992AC_960	next	0x4	8	4	1	4	be	ptr	heap_800992AC_960		rec H4	13
 member	heap_800992AC_960	sound	0x8	16	4	1	4	be	ptr	heap_800992AC_5440		rec H4	13
-member	heap_800A4CB8_1536	next_link	0x0	0	4	1	4	be	ptr	heap_800992AC_5440		rec H3	13
+member	heap_800A4CB8_1536	next_link	0x0	0	4	1	4	be	ptr	heap_800A4CB8_1536		rec H3	13
 member	heap_800A4CB8_1536	prev_link	0x4	8	4	1	4	be	ptr	heap_800A4CB8_1536		rec H3	13
 member	heap_800A4CB8_1536	kind	0x8	16	1	1	1	be	u8			rec H3	13
 member	heap_800A4CB8_1536	busy	0x9	17	1	1	1	be	u8			rec H3	13

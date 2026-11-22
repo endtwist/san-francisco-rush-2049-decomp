@@ -17,6 +17,12 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+#undef profile_option_get
+s32 pp_profile_option_get(ProfileRef *owner, u8 selector);
+#undef update_viewport
+void pp_update_viewport(s32 x, s32 y);
+#undef profile_option_set
+void pp_profile_option_set(ProfileRef *handle, u8 selector, s8 value);
 
 void pp_profile_options_sync(ProfileRef *handle);
 
@@ -35,19 +41,18 @@ static s8 *option_cell(s32 i)
 
 void pp_profile_options_sync(ProfileRef *handle)
 {
-    u32 owner = nat_map_n64(handle);
     s32 i;
 
     if (options_80117428.synced == 0) {
         options_80117428.synced = 1;
         for (i = 0; i < 21; i++) {
-            *option_cell(i) = (s8)profile_option_get(owner, i & 255);
+            *option_cell(i) = (s8)pp_profile_option_get(handle, (u8)(i & 255));
         }
-        update_viewport(options.screen_x_offset, options.screen_y_offset);
+        pp_update_viewport(options.screen_x_offset, options.screen_y_offset);
         return;
     }
     for (i = 0; i < 21; i++) {
-        profile_option_set(owner, i & 255, (s32)*option_cell(i));
+        pp_profile_option_set(handle, (u8)(i & 255), (s8)*option_cell(i));
     }
 }
 

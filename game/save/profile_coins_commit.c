@@ -21,6 +21,8 @@
 #include "native/nat.h"
 #include "native/nat_profile_blk.h"
 #include "rom_calls.h"
+#undef pak_note_mark_dirty      /* the native function is called directly */
+void pp_pak_note_mark_dirty(PakNoteHandle *h, const void *range, u32 size);
 #undef pak_block_checksum    /* the native function (game/save/pak_block_checksum.c) is called directly */
 
 u32 pp_pak_block_checksum(const u8 *data, u32 size);
@@ -40,16 +42,16 @@ void pp_profile_coins_commit(ProfileRef *handle, u8 mode)
         }
         record = pb_at(data, 140 + (u32)(mode * 96), 96);
         pb_put32(record, pp_pak_block_checksum(record + 4, 92));
-        pak_note_mark_dirty(pb_note(slot), nat_map_n64(record), 1);
-        pak_note_mark_dirty(pb_note(slot), nat_map_n64(record + 92), 2);
+        pp_pak_note_mark_dirty(slot->note, record, 1);
+        pp_pak_note_mark_dirty(slot->note, record + 92, 2);
         copy = pb_at(data, 716 + (u32)(mode * 96), 96);
-        pak_note_mark_dirty(pb_note(slot), nat_map_n64(copy), 1);
-        pak_note_mark_dirty(pb_note(slot), nat_map_n64(copy + 92), 2);
+        pp_pak_note_mark_dirty(slot->note, copy, 1);
+        pp_pak_note_mark_dirty(slot->note, copy + 92, 2);
     } else if (mode >= 14 && mode < 18) {
         record = pb_at(data, 396 + (u32)(mode * 64), 64);
         pb_put32(record, pp_pak_block_checksum(record + 4, 60));
-        pak_note_mark_dirty(pb_note(slot), nat_map_n64(record), 1);
-        pak_note_mark_dirty(pb_note(slot), nat_map_n64(record + 60), 2);
+        pp_pak_note_mark_dirty(slot->note, record, 1);
+        pp_pak_note_mark_dirty(slot->note, record + 60, 2);
     }
 }
 

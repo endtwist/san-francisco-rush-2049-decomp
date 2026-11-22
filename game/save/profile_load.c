@@ -24,6 +24,8 @@
 #include "native/nat.h"
 #include "native/nat_stage.h"
 #include "rom_calls.h"
+#undef profile_ctrl_config_set    /* the native function is called directly */
+void pp_profile_ctrl_config_set(ProfileRef *arg0, const u8 *controls);
 void pp_pak_note_load(PakNoteHandle *node, s32 offset, s32 size);
 
 s32 pp_profile_load(ProfileRef *h);
@@ -57,8 +59,8 @@ s32 pp_profile_load(ProfileRef *h)
     if (check(h, 0) && !check(h, 1)) {
         return 0;
     }
-    profile_ctrl_config_set(nat_map_n64(h), nat_map_n64(&obj->ctrl[0]));
-    if (rom_strcmp(nat_map_n64(&obj->name[0]), 0x801211CCu) == 0) {
+    pp_profile_ctrl_config_set(h, &obj->ctrl[0]);
+    if (strcmp((const char *)&obj->name[0], (const char *)profile_cheat_name) == 0) {
         cheat_menu_on = 1;
         cheat_allcars = 1;
         cheat_alltracks = 1;

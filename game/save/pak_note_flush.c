@@ -25,6 +25,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_host.h"
 #include "native/nat_bounds.h"
 #include "audio/nat_frame.h"
 #include "native/nat_stage.h"
@@ -39,17 +40,13 @@ s32 pak_dirty_next(PakNoteHandle *h, u32 *len, u32 *off, u32 *ptr);
 void pak_dirty_mark(PakNoteHandle *h, u32 addr, u32 len, s32 set);
 void pp_pak_port_dirty_refresh(s32 index);
 
-#define PAK_QUEUE 0x801497D0u
-#define PAK_QUEUE_BUF 0x801527E4u
-
-static void pak_lock_take(u32 *msg_cell)
+static void pak_lock_take(void)
 {
     if (siq_created == 0) {
         siq_created = 1;
-        rom_osCreateMesgQueue(PAK_QUEUE, PAK_QUEUE_BUF, 1);
-        rom_osSendMesg(PAK_QUEUE, 0, 0);
+        nat_si_queue_create();
     }
-    rom_osRecvMesg(PAK_QUEUE, nat_map_n64(msg_cell), 1);
+    nat_si_lock_take();
 }
 
 s32 pak_note_flush(PakNoteHandle *h, s32 mode)
@@ -97,11 +94,11 @@ s32 pak_note_flush(PakNoteHandle *h, s32 mode)
                 } else if (pk->enabled == 0) {
                     pk->status = 2;
                 }
-                rom_osSendMesg(PAK_QUEUE, 0, 0);
+                nat_si_lock_give();
                 pak.error_port = (s8)port;
                 pak_error_box((u32)port, (s32)pk->status, 0, 0, nat_map_n64(flags) + 3u, nat_map_n64(flags) + 2u, 0);
                 pak.error_port = -1;
-                pak_lock_take(NAT_FRAME_SLOT(0x70, 0x3C));
+                pak_lock_take();
                 if ((*flags & 0xFFu) != 0) {
                     continue;
                 }

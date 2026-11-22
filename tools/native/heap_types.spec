@@ -3894,3 +3894,9 @@ global phys_yaw_gain_fast 0x801243C0 f32
 global phys_angdrag_airborne 0x80114184 f32
 global phys_angdrag_enabled 0x80114188 f32
 global gravity_gear_scale 0x80114178 f32 3
+# ---- L14 (rest round 2): ROM data strings of the profile / ghost note code (the note name the game writes, the ghost note's file-extension letter and the cheat profile name), compared with strncmp / strcmp
+array pak_note_game_name 0x801211BC u8 12 fixed
+array pak_ghost_ext_name 0x801211C8 u8 4 fixed
+array profile_cheat_name 0x801211CC u8 16 fixed
+# the request nodes of the voice request lists link to request nodes (+0 next, +4 prev)
+ptrfield heap_800A4CB8_1536 0 heap_800A4CB8_1536

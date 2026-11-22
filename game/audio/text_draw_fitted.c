@@ -7,27 +7,26 @@
  * (x, y) with text_draw.
  *
  * ROM: 0x800BE9A0 (72 bytes)
- * Native: the 128-byte frame buffer is a local array (nat_frame_local gives it its frame address for the callees that still take N64 addresses); the source
- * string is a typed pointer that is only passed on.
+ * Native: the 128-byte buffer is a local array; text_ellipsize_to_width and text_draw take it and the source string as typed pointers.
  */
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "native/nat_buf.h"
 #include "rom_calls.h"
+#undef text_draw                   /* the native functions are called directly */
+#undef text_ellipsize_to_width
 
 void pp_text_draw_fitted(s16 x, s16 y, s16 max_width, const u8 *src);
+void pp_text_draw(s16 x, s16 y, const u8 *object);
+void pp_text_ellipsize_to_width(u8 *dst, const u8 *src, s16 maxWidth);
 
 void pp_text_draw_fitted(s16 x, s16 y, s16 max_width, const u8 *src)
 {
     u8 buf[128];
-    u32 buf_addr;
 
     memset(buf, 0, sizeof buf);
-    buf_addr = nat_frame_local(buf, sizeof buf, 128, 0);
-    text_ellipsize_to_width(buf_addr, nat_map_n64(src), max_width);
-    text_draw(x, (s32)y, buf_addr);
-    nat_local_release(buf);
+    pp_text_ellipsize_to_width(buf, src, max_width);
+    pp_text_draw(x, y, buf);
 }
 
 PPRet pp_thunk_text_draw_fitted(const PPArg *a)

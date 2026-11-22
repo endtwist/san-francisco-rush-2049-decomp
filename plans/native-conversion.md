@@ -2899,3 +2899,35 @@ Left, with the reason:
 - `race_countdown_numbers_draw`, `res_palette_find`, `skid_marks_fade`: `prim_alloc`, `poly_record_set` / `_free`, `vec3_mul_mat3_signed`, `sprintf`, `strcpy`, `bsearch` (with the ROM comparator address), `MBOX_FindTexture_Err` take addresses of locals and tables; the callees belong to render / libc / hud lanes.
 - `name` (307 hits): the roots and records are generator names (`snd_engine_8004FA18`, `arr_800504C8`, `heap_800992AC_5440`, `unk_80056208`, `cmd_t.unk_0` ...) used by files of other lanes; a rename needs the names and one rename over all users.
 - `lit` (320): the 154 `pp_info_*` ROM addresses and the queue addresses above.
+## Rest round 2, lane L14 (branch `native/rest2-L14`, from the plan commit 3d1204a4; code only, build only)
+
+Lane L14 of `tools/native/rest2_plan.json` (99 files: 66 of `save`, 32 of `audio`, `libc/bsearch.c`). Measured with `end_state_audit.py`'s patterns over the 99 files, before -> after: addr 0 -> 0, cpu 0 -> 0, dispatch 0 -> 0,
+image 0 -> 0, macrocall 246 -> 95, bridge 851 -> 728, lit 457 -> 383, name 254 -> 237. The macrocall counter matches a native function whose name equals a macro name (`pak_note_flush`, `scene_node_show`,
+`snd_handle_lookup`, ...), so 53 of the 95 are direct calls that stay counted; the registry macro uses left are 42. 450 of the 728 bridge hits are the thunk glue of the 99 files (`PPRet` 196, `PPArg` 98,
+`pp_thunk_*` 156): the thunks are the registry side of every function and go with the registry (L16).
+
+- Platform queues (`native/nat_host.h`, `nat_host.c`): `nat_snd_lock` / `nat_snd_lock_take` / `_give` (the sound command lock, 0x80142728) and `nat_si_queue` / `nat_si_queue_create` / `nat_si_lock_take` / `_give` (the serial
+  interface lock of the pak, controller and rumble code, 0x801497D0, still created under the game flag `siq_created`); the 21 lock sites of the audio units, the SI queue sites of `pak_lock`, `pak_note_flush(_locked)`,
+  `pak_port_flush` and the heap lock of `pak_note_image_free` take the queue objects; `pak_note_flush` is called with the handle.
+- Voice requests: the request lists are typed list operations on the request nodes in `voice_request_post.c` (`pp_voice_request_post`, `voice_req_free_detach`, `voice_req_find`; `native/nat_voice.h`); the six copies
+  of the post routine in `voice_request_start`, `_stop`, `_volume_set`, `_surround_pan_set`, `_doppler_set` (and `_pan_set`) are the direct call. The request node's `next_link` is a `heap_800A4CB8_1536 *` (spec `ptrfield`).
+- `native/nat_list.h`: the generic list routines (`pp_list_insert_before`, `pp_list_remove`) called on the typed headers whose layout is that of `NatList` (compile time check `NAT_LIST_CHECK`): the note lists of
+  `pak_note_link`, the ghost lists of `ghost_entries_drop`, `pak_note_scan`, `pak_ghost_entry_add`.
+- Typed calls: `pp_pak_note_mark_dirty(handle, member, size)` takes the member of the data block (eight profile units, `pak_note_check_repair`; the thunk keeps the address entry `pak_note_mark_dirty_at`);
+  `pp_profile_ctrl_config_set(ref, const u8 *)`; `pp_profile_option_set / _get`, `_car_part_set`, `_car_parts_default_set`, `_car_set`, `_view_set`, `_controls_default`, `pak_note_delete`, `pp_pak_note_load`,
+  `pp_pak_entry_alloc`, `pp_pak_block_verify`, `pp_pak_note_image_free`, `pp_lang_update`, `pp_update_viewport`, `pp_res_*`, `scene_node_*`, `pp_results_screen_mode_set`, the sound callees of the emitter, frame
+  update and play units (`snd_handle_lookup` returns the node; `pp_tree_walk` with a local rank counter), `pp_text_ellipsize_to_width` / `pp_text_draw` on a local buffer.
+- libc on typed arrays: `strcmp` / `strncmp` / `memcmp` / `memcpy` / `memset` for the names and control config of the ghost and profile units; `profile_init` clears the slot but its data link and the block with `memset`.
+- ROM name strings are model arrays (spec): `pak_note_game_name` (0x801211BC), `pak_ghost_ext_name` (0x801211C8), `profile_cheat_name` (0x801211CC).
+- Build: `make -j2 -C game/runtime lib` (1,173 port objects, 98 hand objects, 18 shim objects) and the link of the headless runner (`tools/playable/run --build-only`) pass; no test suite was run.
+
+Not converted, with the reason:
+- The sound command queue sends (0x801427A8; 7 sites): the consumer is `sound_cmd_thread.c` (L02) and the queue is a scheduler client; the sends stay registry sends until the consumer takes `OSMesgQueue` objects.
+  The other users of the lock and SI queue outside this lane (`boot_gfx`, `boot_spine`, `sound_cmd_thread`, `audio_options_setup`, `pad_init`, `rumble_init_all`, ...) must switch to the same accessors when their lanes are merged.
+- Shared u32 link words (`voice_req_free_list.head / tail`, `voice_entity_*_list.head`, `snd_playing_list`, `event_list`, `snd_priority_tree.root`, the blit handles of the ui boxes) have users in other lanes that
+  pass them to the registry macros (`pp_ai` casts), so they are not retyped here; `tree_insert`, `snd_node_requeue_state3`, `RemoveBlit` and the entity list calls stay.
+- The note image (the heap payload behind `PakNote.enabled`: image bytes plus the dirty bitmap behind the file), `pak_dirty_mark` / `pak_dirty_next` (u32 range addresses), `osPfsReadWriteFile`, `rom_osWritebackDCache`
+  (the OSPfs record inside the pak state, a platform object that `boot_pfs.c` (L02) owns), the ghost block and its checksum (`pak_block_verify`, `ghost_load_inflate`: the checksum runs over the raw N64 bytes of a
+  typed header and an unmodelled stream), `heap_poison` of the note image header, `bsearch` (u32 element addresses), `pak_state_reset` (clears the 772 bytes of the record, the OSPfs part included).
+- The callback and function-address words stored in records (`note->func`, `note->func_arg`, the car slot `cb`: 0x80094C28, 0x800949D4, 0x80093B20) and the ROM data addresses of the sound tables have no function pointer
+  members in the spec.
