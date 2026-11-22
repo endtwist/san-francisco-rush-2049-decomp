@@ -21,6 +21,13 @@
 #include "native/types.h"
 #include "musyx_native.h"
 #include "rom_calls.h"
+void pp_seq_track_time_advance(void);
+s32 pp_seq_note_keyoffs_handle(void);
+void pp_seq_pitchbend_stream_handle(void);
+void pp_seq_modwheel_stream_handle(void);
+u8 pp_seq_pattern_list_handle(void);
+void pp_seq_tick_rate_update(void);
+void pp_seq_master_time_advance(void);
 void pp_synthSetBpm(u32 value, u8 index);
 s32 pp_synthIsFadeOutActive(u8 index);
 u32 pp_sndFXCheck(u32 value);
@@ -90,14 +97,14 @@ void pp_seqHandle(void)
                 seq.current_index = (u32)i;
                 seq.current_fade_out_active = (u8)pp_synthIsFadeOutActive(seq_contexts[i].channelFC4);
                 pp_seq_tempo_track_handle();
-                seq_tick_rate_update();
-                seq_master_time_advance();
-                first = (u8)seq_pattern_list_handle();
+                pp_seq_tick_rate_update();
+                pp_seq_master_time_advance();
+                first = (u8)pp_seq_pattern_list_handle();
                 second = (u8)seq_track_events_handle();
-                seq_pitchbend_stream_handle();
-                seq_modwheel_stream_handle();
-                seq_track_time_advance();
-                third = (u8)seq_note_keyoffs_handle();
+                pp_seq_pitchbend_stream_handle();
+                pp_seq_modwheel_stream_handle();
+                pp_seq_track_time_advance();
+                third = (u8)pp_seq_note_keyoffs_handle();
                 pp_seq_keyoff_notes_reap();
                 if (!first && !second && !third) {
                     seq_contexts[i].activeFC0 = 0;

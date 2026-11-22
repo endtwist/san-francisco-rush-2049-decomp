@@ -8,12 +8,13 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "rom_calls.h"
+void pp_inpSetMidiCtrl(u8 controller, u8 channel, u8 set, u8 value);
 
 void pp_seq_channel_volume_set(u8 channel, u8 value);
 
 void pp_seq_channel_volume_set(u8 channel, u8 value)
 {
-    inpSetMidiCtrl(7, value, seq.current_index_byte, channel);
+    pp_inpSetMidiCtrl(7, value, seq.current_index_byte, channel);
 }
 
 PPRet pp_thunk_seq_channel_volume_set(const PPArg *a)

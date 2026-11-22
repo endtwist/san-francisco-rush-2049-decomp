@@ -14,6 +14,8 @@
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
 #include "musyx_native.h"
+void pp_hwEnableIrq(void);
+void pp_hwDisableIrq(void);
 
 /* the context of the running sequence instance with this public id (bit 31 of the id: the instance is still queued), or -1 */
 static s32 seq_find(u32 identifier)
@@ -45,9 +47,9 @@ void pp_sndSeqSpeed(u32 identifier, u16 value);
 void pp_sndSeqSpeed(u32 identifier, u16 value)
 {
     if (snd_engine.initialized) {
-        hwDisableIrq();
+        pp_hwDisableIrq();
         pp_seqSpeed(identifier, value);
-        hwEnableIrq();
+        pp_hwEnableIrq();
     }
 }
 

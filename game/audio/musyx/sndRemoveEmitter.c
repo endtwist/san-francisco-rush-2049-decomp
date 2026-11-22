@@ -14,6 +14,9 @@
 #include "native/nat.h"
 #include "native/nat_buf.h"
 #include "rom_calls.h"
+void pp_hwDisableIrq(void);
+void pp_hwEnableIrq(void);
+s32 pp_synthSendKeyOff(u32 key);
 
 static void pp_s3d_emitter_shutdown(Emitter *state);
 s32 pp_sndRemoveEmitter(Emitter *state);
@@ -29,16 +32,16 @@ static void pp_s3d_emitter_shutdown(Emitter *state)
         s3d.emitter_list = state->next;
     state->flags &= 65535u;
     if (state->handle != 4294967295u)
-        synthSendKeyOff(state->handle);
+        pp_synthSendKeyOff(state->handle);
 }
 
 /* sndRemoveEmitter @ 0x8001D4CC: shuts the emitter down under the engine's interrupt lock; 0 when the engine is not running */
 s32 pp_sndRemoveEmitter(Emitter *state)
 {
     if (snd_engine.initialized) {
-        hwDisableIrq();
+        pp_hwDisableIrq();
         pp_s3d_emitter_shutdown(state);
-        hwEnableIrq();
+        pp_hwEnableIrq();
         return 1;
     }
     return 0;

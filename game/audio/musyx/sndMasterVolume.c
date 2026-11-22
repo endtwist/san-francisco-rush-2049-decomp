@@ -11,18 +11,21 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "rom_calls.h"
+void pp_hwDisableIrq(void);
+void pp_hwEnableIrq(void);
+void pp_synthVolume(u8 volume, u16 time, u8 vGroup, u8 seqMode, u32 seqId);
 
 void pp_sndMasterVolume(u8 channel, u16 duration, u8 first, u8 second);
 
 void pp_sndMasterVolume(u8 channel, u16 duration, u8 first, u8 second)
 {
     if (snd_engine.initialized) {
-        hwDisableIrq();
+        pp_hwDisableIrq();
         if (first)
-            synthVolume(channel, duration, 21, 0, 0);
+            pp_synthVolume(channel, duration, 21, 0, 0);
         if (second)
-            synthVolume(channel, duration, 22, 0, 0);
-        hwEnableIrq();
+            pp_synthVolume(channel, duration, 22, 0, 0);
+        pp_hwEnableIrq();
     }
 }
 

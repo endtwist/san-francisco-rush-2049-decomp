@@ -10,11 +10,12 @@
 #include "rom_calls.h"
 #include "musyx_native.h"
 
+u16 pp_synth_input_eval(VoiceState *voice, const ControlInput *input);
 u16 pp_inpGetPitchBend(VoiceState *voice);
 
 u16 pp_inpGetPitchBend(VoiceState *voice)
 {
-    return (u16)synth_input_eval(MX_ADDR(voice), MX_INPUT_ADDR(voice, 3));
+    return (u16)pp_synth_input_eval(voice, &voice->input[3]);
 }
 
 PPRet pp_thunk_inpGetPitchBend(const PPArg *a)

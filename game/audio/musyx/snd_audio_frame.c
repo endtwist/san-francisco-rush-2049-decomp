@@ -13,7 +13,7 @@
  * wrapping around the ring, starts the DMA list and counts the buffers down
  * in 0x80038362. It then flushes the stream buffers, switches to the other
  * frame command buffer, waits for the previous audio task, submits the new
- * one with hw_task_submit_frame() and runs streamHandle(). Finally it leaves
+ * one with pp_hw_task_submit_frame() and runs pp_streamHandle(). Finally it leaves
  * the critical section.
  *
  * ROM: 0x80013DEC (780 bytes)
@@ -24,6 +24,19 @@
 #include "native/nat_bounds.h"
 #include "musyx_native.h"
 #include "rom_calls.h"
+void pp_hw_dma_list_reset(void);
+void pp_hw_task_wait(void);
+void pp_hw_task_submit_frame(void);
+void pp_hw_dma_wait(void);
+void pp_hw_dma_list_start(void);
+void pp_hw_frame_begin(void);
+void pp_hw_voice_positions_latch(void);
+void pp_hwIRQEnterCritical(void);
+void pp_hwIRQLeaveCritical(void);
+void pp_streamHandle(void);
+void pp_stream_buffers_flush(void);
+void pp_s3dHandle(void);
+s32 pp_hw_subframe_process(u16 index, u16 count);
 
 void pp_snd_audio_frame(void);
 
@@ -37,7 +50,7 @@ void pp_snd_audio_frame(void)
     u16 count;
     u16 target;
     u32 mask;
-    hwIRQEnterCritical();
+    pp_hwIRQEnterCritical();
     mask = __osDisableInt();
     if (hw.ai_playing_index == 0)
         target = (u16)(hw.ai_buffer_count - 1);
@@ -45,51 +58,51 @@ void pp_snd_audio_frame(void)
         target = (u16)(hw.ai_playing_index - 1);
     __osRestoreInt(mask);
     if (snd_engine.initialized != 0)
-        s3dHandle();
+        pp_s3dHandle();
     if (hw.last_built_index != 65535) {
-        hw_dma_wait();
-        hw_dma_list_reset();
+        pp_hw_dma_wait();
+        pp_hw_dma_list_reset();
         hw_codebook_cache_age();
-        hw_frame_begin();
+        pp_hw_frame_begin();
         if (target != hw.last_built_index) {
-            hw_voice_positions_latch();
+            pp_hw_voice_positions_latch();
             offset = 0;
             count = 0;
             if (hw.last_built_index < target) {
                 for (index = hw.last_built_index; index < target && count < hw.sfd_block_count; ) {
-                    hw_subframe_process(index++, offset);
+                    pp_hw_subframe_process(index++, offset);
                     offset = (u16)(offset + 192);
                     count++;
                 }
             } else {
                 for (index = hw.last_built_index; index < hw.ai_buffer_count && count < hw.sfd_block_count; ) {
-                    hw_subframe_process(index++, offset);
+                    pp_hw_subframe_process(index++, offset);
                     offset = (u16)(offset + 192);
                     count++;
                 }
                 for (index = 0; index < target && count < hw.sfd_block_count; ) {
-                    hw_subframe_process(index++, offset);
+                    pp_hw_subframe_process(index++, offset);
                     offset = (u16)(offset + 192);
                     count++;
                 }
             }
-            hw_dma_list_start();
+            pp_hw_dma_list_start();
             hw.frame_callback_drain = (s16)(hw.frame_callback_drain - count);
             hw.last_built_index = index;
         }
-        stream_buffers_flush();
+        pp_stream_buffers_flush();
         index = (u16)(hw.sfd_buffer_index ^ 1);
         hw.sfd_used_ptr = index == 0 ? &hw.sfd_used0 : &hw.sfd_used1;
         hw.sfd_current = (AudioBlock *)nat_obj_at(NAT_SID_AudioBlock, index == 0 ? hw.sfd_buffer0 : hw.sfd_buffer1);
-        hw_task_wait();
-        hw_task_submit_frame();
+        pp_hw_task_wait();
+        pp_hw_task_submit_frame();
         hw.sfd_buffer_index = (u8)(hw.sfd_buffer_index ^ 1);
         if (snd_engine.initialized != 0)
-            streamHandle();
+            pp_streamHandle();
     } else {
         hw.last_built_index = target;
     }
-    hwIRQLeaveCritical();
+    pp_hwIRQLeaveCritical();
 }
 
 PPRet pp_thunk_snd_audio_frame(const PPArg *a)

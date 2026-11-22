@@ -15,6 +15,9 @@
 #include "native/nat.h"
 #include "rom_calls.h"
 #include "musyx_native.h"
+void pp_hwDisableIrq(void);
+void pp_hwEnableIrq(void);
+s32 pp_voiceKillSound(u32 key);
 
 static void release_list(SequenceNode **list);
 static void pp_seq_notes_release(SequenceContext *state);
@@ -49,12 +52,12 @@ static void pp_seq_notes_kill(SequenceContext *context)
     SequenceNode *entry;
     entry = context->note_head;
     while (entry != NULL) {
-        voiceKillSound(entry->identifier);
+        pp_voiceKillSound(entry->identifier);
         entry = entry->next;
     }
     entry = context->note_tail;
     while (entry != NULL) {
-        voiceKillSound(entry->identifier);
+        pp_voiceKillSound(entry->identifier);
         entry = entry->next;
     }
 }
@@ -82,9 +85,9 @@ static void pp_seqStop(u32 identifier)
 void pp_sndSeqStop(u32 identifier)
 {
     if (snd_engine.initialized) {
-        hwDisableIrq();
+        pp_hwDisableIrq();
         pp_seqStop(identifier);
-        hwEnableIrq();
+        pp_hwEnableIrq();
     }
 }
 

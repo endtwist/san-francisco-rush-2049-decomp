@@ -20,6 +20,9 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
+void pp_vidRemoveVoiceReferences(VoiceState *state);
+u32 pp_vidMakeNew(VoiceState *state);
+void pp_voiceSetPriority(VoiceState *state, u8 channel);
 void pp_inpResetMidiCtrl(u8 channel, u8 set);
 u8 pp_hwIsActive(s32 index);
 s32 pp_voiceAllocate(u32 a0, u32 a1, u32 a2, u32 a3);
@@ -45,7 +48,7 @@ u32 pp_macStart(u32 packed, u16 allocation, u8 key, u8 volume, u8 panning, u8 ch
         index = pp_voiceAllocate(priority, (u8)packed, allocation, (u8)(external ? 1 : 0));
         if (index != -1) {
             state = &NAT_AT(synth_voice_table, index);
-            vidRemoveVoiceReferences(nat_map_n64(state));
+            pp_vidRemoveVoiceReferences(state);
             state->flags = (state->flags & 16) | 2;
             if ((u8)pp_hwIsActive(index))
                 state->flags |= 1;
@@ -78,9 +81,9 @@ u32 pp_macStart(u32 packed, u16 allocation, u8 key, u8 volume, u8 panning, u8 ch
             state->section56 = (u8)section;
             state->groupBF = group;
             state->identifier = (macro << 16) | ((u32)key << 8) | (u32)index;
-            voiceSetPriority(nat_map_n64(state), priority);
+            pp_voiceSetPriority(state, priority);
             if (start)
-                return vidMakeNew(nat_map_n64(state));
+                return pp_vidMakeNew(state);
             return state->identifier;
         }
     }

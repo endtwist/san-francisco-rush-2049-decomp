@@ -9,6 +9,8 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "rom_calls.h"
+void pp_hwDisableIrq(void);
+void pp_hwEnableIrq(void);
 s32 pp_synthSendKeyOff(u32 key);
 
 s32 pp_sndFXKeyOff(u32 identifier);
@@ -18,9 +20,9 @@ s32 pp_sndFXKeyOff(u32 identifier)
     s32 result;
     result = -1;
     if (snd_engine.initialized) {
-        hwDisableIrq();
+        pp_hwDisableIrq();
         result = pp_synthSendKeyOff(identifier);
-        hwEnableIrq();
+        pp_hwEnableIrq();
     }
     return result;
 }

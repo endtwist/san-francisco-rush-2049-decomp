@@ -2,7 +2,7 @@
  * seq_pitchbend_stream_handle — MusyX sequencer: plays the pitch wheel
  * streams of the current sequence.
  *
- * Same stream format as seq_modwheel_stream_handle(): each due event adds a
+ * Same stream format as pp_seq_modwheel_stream_handle(): each due event adds a
  * signed change to the track's 14-bit wheel value, which is written to
  * controllers 128 (high 7 bits) and 129 (low 7 bits) of the track's channel.
  *
@@ -13,6 +13,7 @@
 #include "native/nat.h"
 #include "musyx_native.h"
 #include "rom_calls.h"
+void pp_seq_modwheel_stream_handle(void);
 void pp_inpSetMidiCtrl(u8 controller, u8 channel, u8 set, u8 value);
 
 void pp_seq_pitchbend_stream_handle(void);
