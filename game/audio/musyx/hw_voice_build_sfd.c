@@ -79,12 +79,6 @@ static void pieces_resolve(AudioPieces *out, u32 offset, u32 length, u32 base)
     pp_hw_sample_cache_resolve(out, offset, length, base);
 }
 
-/* the byte of the original's frame that a replayed callee gets the address of */
-static u8 frame_byte_get(u32 n64)
-{
-    return (u8)(*nat_cell(n64 & ~3u) >> (24u - 8u * (n64 & 3u)));
-}
-
 void pp_hw_voice_build_sfd(AudioState *voice, u32 unused, u32 bit_index)
 {
     AudioBlock *block = audio_block(USED);
