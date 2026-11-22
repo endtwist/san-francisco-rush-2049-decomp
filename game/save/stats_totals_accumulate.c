@@ -3,7 +3,7 @@
  *
  * Takes an object whose model holder points at a statistics record (returns at
  * once if there is none) and merges that record's five tables into the totals
- * tables in RDRAM:
+ * session tables:
  *   a: 12 rows of 96 bytes at 0x80150F88 (float total, nine u16 counts,
  *      u32 sum added; flag bits OR-ed)
  *   b: 4 rows of 64 bytes at 0x80151410 (two u32 maxima kept; total, counts

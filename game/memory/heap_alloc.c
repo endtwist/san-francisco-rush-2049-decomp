@@ -17,7 +17,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_heap.h"
-#include "rom_calls.h"
+#include "native/nat_locks.h"
 
 u32 pp_heap_alloc(Heap *heap, u32 size);
 
@@ -26,8 +26,8 @@ u32 pp_heap_alloc(Heap *heap, u32 size)
 {
     u32 payload;
 
-    rom_osRecvMesg(0x80152770u, 0, 1);
+    nat_lock_take(NAT_LOCK_HEAP);
     payload = nat_heap_alloc(heap, size);
-    rom_osSendMesg(0x80152770u, 0, 0);
+    nat_lock_give(NAT_LOCK_HEAP);
     return payload;
 }

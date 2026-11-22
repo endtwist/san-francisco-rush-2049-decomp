@@ -12,6 +12,7 @@
  * the zeroed bytes skid_marks[24] (92 bytes each on the N64). The pool functions stay registry calls.
  */
 #include "pp_rt.h"
+#include <string.h>
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
@@ -32,5 +33,5 @@ void pp_poly_pool_reset(void)
     unk_80155228 = 36;
     unk_80155220 = 1;
     pool_linked_list_init(nat_map_n64(&skid_pool));
-    rom_memset(nat_map_n64(skid_marks), 0, 2208);
+    memset(skid_marks, 0, sizeof skid_marks);
 }

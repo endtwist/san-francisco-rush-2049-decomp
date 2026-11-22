@@ -23,6 +23,7 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include <stdarg.h>
+#include "native/nat_locks.h"
 #include "rom_calls.h"
 #undef event_post   /* rom_calls.h names every ROM function as a call macro; this file defines it */
 
@@ -52,7 +53,7 @@ static u32 cs_body(s32 type, f32 delay, s32 func, s32 data, s32 nargs, const u32
     s32 i;
     u32 handle;
 
-    rom_osRecvMesg(0x80142728u, 0, 1);
+    nat_lock_take(NAT_LOCK_SOUND);
     n64 = event_alloc();
     ev = (heap_800992AC_384 *)nat_obj_at(NAT_SID_heap_800992AC_384, n64);
     arg[0] = &ev->arg0;
@@ -75,6 +76,6 @@ static u32 cs_body(s32 type, f32 delay, s32 func, s32 data, s32 nargs, const u32
     list_insert_before(0x80149860u, n64, event_list.head);
     ev->active = 1;
     handle = ev->handle;
-    rom_osSendMesg(0x80142728u, 0, 0);
+    nat_lock_give(NAT_LOCK_SOUND);
     return handle;
 }

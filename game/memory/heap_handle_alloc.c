@@ -22,6 +22,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_heap.h"
+#include "native/nat_locks.h"
 #include "rom_calls.h"
 #undef heap_free     /* rom_calls.h names the registry calls; these files define the functions */
 #undef heap_block_find
@@ -67,7 +68,7 @@ u32 pp_heap_handle_alloc(Heap *heap, u32 size)
     u32 i;
     u32 count;
 
-    rom_osRecvMesg(0x80152770u, 0, 1);
+    nat_lock_take(NAT_LOCK_HEAP);
     h = heap ? heap : nat_heap_default();
     if (h->tbl_slots == NULL) {
         h->tbl_count = h->max_handles;
@@ -99,6 +100,6 @@ u32 pp_heap_handle_alloc(Heap *heap, u32 size)
         t = tbl_next(h, t);
     }
     nat_poke_u32(slot, heap_block_alloc(h, size, slot, 0));
-    rom_osSendMesg(0x80152770u, 0, 0);
+    nat_lock_give(NAT_LOCK_HEAP);
     return slot;
 }
