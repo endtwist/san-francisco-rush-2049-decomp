@@ -19,11 +19,13 @@
  * Native: the node is a Target (venue_native.h) and its descriptor a row of object_models[]; the animation record is an EffectNode pushed on `freelist`
  * (the head of the active effect list), the category 4 state record a VenueSceneRef, the category 5 slots VenueSlot records made at their addresses, the
  * moving-collision body a MovcollBody of movcoll_bodies. The records of the other categories are only addressed (venue_record_after), never read. The
- * callbacks are called through the registry by the code address in the descriptor, as race_car_object_hit_test does; the callees that take the node's
- * matrix and position (mat3_copy, movcoll_body_set) are NAT_CALLs. A descriptor index or a category outside its table is a fault; a category 5 search that
+ * callbacks run through object_hit_handler by the code address word of the descriptor (race/object_hit.h); the callees that take the node's
+ * matrix and position (mat3_copy, movcoll_body_set) are called directly. A descriptor index or a category outside its table is a fault; a category 5 search that
  * finds no free slot among the 16 takes the record after the last, as the original does.
  *
  * dc-const: 80118DFC=0,80118E00=0,80118E04=0   (the body's velocity, three ROM zeros at 0x80118DFC)
+ *
+ * dc-direct: 0x800C1604=game/camera/anim_object_start.c, 0x8010DF90=game/objects/target_pickup_collect.c, 0x8010E72C=game/objects/target_visual_start.c, 0x8010D9CC=game/objects/target_knockdown_start.c, 0x8010DCFC=frontend/fe10_ptpak.c, 0x8010DAF8=game/objects/target_hit_stationary_start.c, 0x8010DBB8=game/objects/target_hit_turn_start.c, 0x8010D3C0=battle/battle_adapters.c, 0x8010C7F4=battle/battle_adapters.c
  */
 #include "pp_rt.h"
 #include "rom_calls.h"
@@ -34,6 +36,7 @@
 #include "native/nat_stage.h"
 #include "movcoll_native.h"
 #include "venue_native.h"
+#include "race/object_hit.h"
 
 void (mat3_copy)(const f32 *src, f32 *dst);
 void (movcoll_body_set)(s32 index, const f32 *vel, const f32 *pos, const f32 *mat);
@@ -122,12 +125,12 @@ void pp_venue_object_node_activate(Target *node)
             animation->next = freelist;
             freelist = animation;
             if ((md->flags & 4) && md->callback != 0)
-                pp_call_v(md->callback, "i", "indirect", 1, pp_ai(nat_map_n64(node)));
+                object_hit_handler(md->callback, node);
         }
     }
     if (md->flags & 16384) {
         if ((node->flags & 16) == 0) {
-            pp_call_v(md->callback, "i", "indirect", 1, pp_ai(nat_map_n64(node)));
+            object_hit_handler(md->callback, node);
         } else {
             f32 velocity[3] = { 0.0f, 0.0f, 0.0f };
 

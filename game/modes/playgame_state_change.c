@@ -45,7 +45,6 @@ void pp_frontend_res_ensure_active(void);
 void records_reset(void);
 void pp_state_change_preprocess(void);
 s8 pp_text_spacing_set(s8 value);
-#undef player_cleanup_slots
 #undef view_fog_set
 
 /* the converted callees, called directly */

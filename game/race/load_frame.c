@@ -10,15 +10,18 @@
  * tested twice; the C keeps that.
  *
  * ROM: 0x800AEB54 (452 bytes)  race_frame_human_visibility
- * Native: the matrix is los[4 * row + column], the positions game_car[i].pos, the eye points, the ray's end point and the scratch matrix locals. world_raycast
- * stays a registry call (its native form takes the road's collision tables, which only its thunk gathers) on the locals' pseudo addresses.
+ * Native: the matrix is los[4 * row + column], the positions game_car[i].pos, the eye points, the ray's end point and the scratch matrix locals. world_raycast_at
+ * gathers the road's collision tables and takes the locals.
+ *
+ * dc-direct: 0x800ADD58=game/track/world_raycast.c
  */
 #include "runtime/pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_buf.h"
-#include "rom_calls.h"
+
+u32 world_raycast_at(const f32 start[3], f32 end[3], f32 mat[9], f32 radius, s32 snap, s32 skipType);   /* track/world_raycast.c */
 
 #define LOS_SIDE 4          /* the matrix is 4 x 4 */
 
@@ -28,9 +31,6 @@ void race_frame_human_visibility(void)
     f32 eye_a[3];
     f32 eye_b[3];
     f32 scratch[9];
-    u32 eye_a_addr;
-    u32 eye_b_addr;
-    u32 scratch_addr;
     s32 n;
     s32 last;
     s32 i;
@@ -49,9 +49,6 @@ void race_frame_human_visibility(void)
     memset(eye_a, 0, sizeof eye_a);
     memset(eye_b, 0, sizeof eye_b);
     memset(scratch, 0, sizeof scratch);
-    eye_a_addr = nat_local_addr(eye_a, sizeof eye_a);
-    eye_b_addr = nat_local_addr(eye_b, sizeof eye_b);
-    scratch_addr = nat_local_addr(scratch, sizeof scratch);
     i = 0;
     do {
         eye_a[0] = NAT_AT(game_car, i).pos[0];
@@ -63,7 +60,7 @@ void race_frame_human_visibility(void)
                 eye_b[0] = NAT_AT(game_car, j).pos[0];
                 eye_b[1] = NAT_AT(game_car, j).pos[1] + 5.0f;
                 eye_b[2] = NAT_AT(game_car, j).pos[2];
-                if (world_raycast(eye_a_addr, eye_b_addr, scratch_addr, 0.5f, 0, 0xFFFFu) != 0) {
+                if (world_raycast_at(eye_a, eye_b, scratch, 0.5f, 0, 0xFFFF) != 0) {
                     NAT_AT(los, LOS_SIDE * i + j) = 1;
                     NAT_AT(los, LOS_SIDE * j + i) = 1;
                 }
@@ -74,7 +71,4 @@ void race_frame_human_visibility(void)
         }
         i++;
     } while (i < last);
-    nat_local_release(scratch);
-    nat_local_release(eye_b);
-    nat_local_release(eye_a);
 }

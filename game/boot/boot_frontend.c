@@ -40,7 +40,6 @@
 #include "render/rdl_text.h"
 #include "rom_calls.h"
 #undef RemoveBlit
-#undef controller_and_player_input_clear
 
 void fe_menu_enter(void);
 void fe_menu_update(void);

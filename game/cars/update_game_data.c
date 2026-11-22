@@ -29,7 +29,6 @@ void game_reckon_all(f32 time);
 #undef mat3_copy
 #undef mat3_rotate_x
 #undef mat3_rotate_z
-#undef vec3_mul_mat3
 void game_reckon_all(f32 time);
 void mat3_copy(const f32 *src, f32 *dst);
 void mat3_rotate_x(f32 angle, f32 (*uv)[3]);

@@ -6,6 +6,8 @@
  * rumble motors (rumble_init_all).
  *
  * ROM: 0x800D5798 (144 bytes)
+ *
+ * dc-direct: 0x800A13E8=game/input/rumble_init_all.c
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -16,6 +18,7 @@
 void pp_car_sounds_stop(Car *car);
 
 void pp_players_frame_update(void);
+void pp_rumble_init_all(void);   /* input/rumble_init_all.c */
 
 void pp_players_frame_update(void)
 {

@@ -15,21 +15,23 @@
  * Native: the state words are gstate and gstate_next (gstate_latch the word set at the set-up begin), the cars cars[] (Car) and game_car[] (CarData),
  * the local players players[] (their first byte, raw_0, is the car slot), the stunt and battle rules stunt_rules / battle_rules (battle_rules_80142510
  * the kill limit), the team tables team_table / team_kills, the replay test the ghost chain of ghost_binds[]. The converted callees are called
- * directly; the callees that are not native yet (ghost_race_setup, race_countdown, race_go_reset, race_time_limit, race_frame_players' siblings
- * of the hand ports, init_state_begin whose thunk builds the profile owner, the clock shims) stay registry calls.
+ * directly, including ghost_race_setup_port, race_countdown, race_go_reset, race_time_limit, bv_deadline_set (the frame deadline) and
+ * init_state_begin (through the profile owner view).
+ *
+ * dc-direct: 0x800014F0=boot/boot_vi.c, 0x800015BC=runtime/shims/gen/viDeadlinePassed.c, 0x800D510C=frontend/fe10_ptpak.c, 0x800C9BE0=game/modes/init_state_begin.c, 0x800FBF2C=race/race_countdown.c, 0x800FBED8=race/race_countdown.c, 0x800FBE60=race/race_countdown.c
  */
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_ghost.h"
+#include "native/profile_types.h"
+#include "native/nat_thunk.h"
 #include "rom_calls.h"
 #include "modes/modes.h"
 #undef race_state_update
-#undef race_hud_release
 #undef music_start_selected
 #undef pak_note_scan
-#undef camera_race_setup
 #undef tex_anim_update
 #undef race_car_object_hit_test
 #undef race_clock_preset
@@ -38,7 +40,6 @@
 #undef players_frame_update
 #undef car_effects_update
 #undef snd_master_volume_queue
-#undef controller_and_player_input_clear
 #undef race_slot_configs_assign
 #undef race_prepare_step
 #undef finish_state_alt
@@ -72,8 +73,16 @@ void pp_finish_state_alt(void);
 void pp_results_screen_step(void);
 s32 pp_sfx_play(s32 arg0, s32 arg1, s32 arg2, u8 arg3);
 
-static void deadline(f32 s) { viScheduleTick(s); }
-static s32 deadline_passed(void) { return viDeadlinePassed(); }
+void bv_deadline_set(f32 secs);          /* boot/boot_vi.c: the frame deadline (viScheduleTick) */
+s32 pp_viDeadlinePassed(void);
+void ghost_race_setup_port(void);        /* frontend/fe10_ptpak.c */
+void pp_init_state_begin(const ProfileOwner *owner);
+void race_countdown(void);
+void race_go_reset(void);
+f32 race_time_limit(void);
+
+static void deadline(f32 s) { bv_deadline_set(s); }
+static s32 deadline_passed(void) { return pp_viDeadlinePassed(); }
 /* the ROM sets a0 = 0, a1 = 1 before the jal; 0x800C813C passes both through
  * to 0x800A377C, which homes and branches on a1 (0x800A37B4, 0x800A3A44) */
 static void ping(void) { pp_pak_note_scan(0, 1); }
@@ -81,7 +90,7 @@ static void over(void) { race_over.unk_0_0 = 1; over2 = 1; }
 static void sfx(s32 id, s32 b) { pp_sfx_play(id, 0, b, 0); }
 static void end_race(void)
 {
-    ghost_race_setup();
+    ghost_race_setup_port();
     race_hud_release();
 }
 static void music_fade(void)     /* 0x800F7F3C + 0x800C9210 (s1 1, s2 0, f20 0.0, f22 3.0) */
@@ -109,7 +118,7 @@ static void pre_go(void)
         pp_race_clock_preset(pp_f2i_s32(3.5f * ticks_per_sec));
         first = 0;
     }
-    rom_race_countdown();
+    race_countdown();
     pp_countdown_player_noop();
     ping();
 }
@@ -121,10 +130,10 @@ static void go(void)
     else if (m == 4) deadline(stunt_rules.win_type == 0 ? (f32)(stunt_rules.time_limit_minutes * 60) : 600.0f);
     else if (m == 5) deadline(300.0f);
     else if (m == 6) deadline(battle_rules.win_type == 1 ? (f32)(battle_rules.time_limit_minutes * 60) : 1200.0f);
-    else deadline(rom_race_time_limit());
+    else deadline(race_time_limit());
     sfx(0x4E, 1);
     pp_music_start_selected(0);
-    rom_race_go_reset();
+    race_go_reset();
     gstate_next = 0x400000u;                                 /* GO */
     lastping = race_clock;
 }
@@ -290,14 +299,12 @@ void race_state_update(void)
     u32 v = gstate;
     if (v & 0x40000u) {
         gstate_latch = 1;
-        init_state_begin();
+        pp_init_state_begin(unk_801543D4 < 4 ? nat_profile_owner_view(nat_map_n64(players[unk_801543D4].handle_48)) : NULL);
         race_slot_configs_assign();
         unk_80150F14 = unk_80150EFC.unk_0;
         gstate_next = 0x80000u;
-        goto setup;
     }
-    if (v & 0x80000u) {
-setup:
+    if ((v & 0x40000u) || (v & 0x80000u)) {   /* the set-up begin continues into the set-up step */
         if (pp_race_prepare_step(1, 0) != 0) {
             first = 1;
             gstate_next = 0x200000u;

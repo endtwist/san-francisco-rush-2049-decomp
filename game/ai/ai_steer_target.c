@@ -28,7 +28,6 @@
 #include "ai/ai_route.h"
 #include "native/nat_bounds.h"
 
-#undef mat3_mul_vec3
 #undef vec3_length
 
 void (mat3_mul_vec3)(const f32 *vec, f32 *out, const f32 *mat);

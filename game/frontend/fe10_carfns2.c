@@ -43,7 +43,6 @@ s32 pp_sign_extend_call(u32 value, u32 data, s32 index, u32 flags);
 #undef mat3_rotate_x
 #undef mat3_rotate_y
 #undef mat3_rotate_z
-#undef mat3_mul_vec3
 #undef res_slot_release
 
 void scene_node_hide(s32 node, s32 mode, u32 views);

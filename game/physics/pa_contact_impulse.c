@@ -18,7 +18,6 @@
 #include "physics/physai.h"
 #include "rom_calls.h"
 #undef wheel_contact_frame_build   /* rom_calls.h: the registry call macro of this function */
-#undef mat3_mul_vec3
 
 void (mat3_mul_vec3)(const f32 *vec, f32 *out, const f32 *mat);
 float nat_rom_sinf(float x);

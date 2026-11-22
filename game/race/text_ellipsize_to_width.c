@@ -9,48 +9,50 @@
  * the byte at 0x80149B70 is an extra pixel margin.
  *
  * ROM: 0x800BE7BC (484 bytes)
- * Native: dst and src are `u8 *` into windows of the bytes at their N64 addresses (native/nat_buf.h, mapped for the registry calls); the 24-byte frame buffer is a
- * local array (nat_frame_local gives it its frame address for the callees that still take N64 addresses). The ellipsis is the string in arr_80121DDC (a model
+ * Native: dst and src are `u8 *` (the thunk maps them from their N64 addresses, native/nat_buf.h); the 24-byte frame buffer is a
+ * local array. The text functions are the typed pp_text_* ones. The ellipsis is the string in arr_80121DDC (a model
  * member typed f32; its bytes are the string).
+ *
+ * dc-direct: 0x800B3FA4=game/frontend/text_width.c, 0x800BE6A4=game/frontend/text_strcpy.c, 0x800BE4F0=game/frontend/text_strcat.c, 0x800BE744=game/frontend/text_char_count.c
  */
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_buf.h"
-#include "rom_calls.h"
+#include "frontend/text_native.h"
+
+u8 *pp_text_strcpy(u8 *destination, const u8 *source);
+u8 *pp_text_strcat(u8 *destination, const u8 *source);
+s32 pp_text_char_count(const u8 *string);
 
 void pp_text_ellipsize_to_width(u8 *dst, const u8 *src, s16 maxWidth);
 
 void pp_text_ellipsize_to_width(u8 *dst, const u8 *src, s16 maxWidth)
 {
     u8 buf[24];
-    u32 buf_addr;
     s32 width;
     s32 wide;
     s32 len;
     s32 room;
     u8 *p;
-    u32 ellipsis = nat_map_n64(&arr_80121DDC[3]);
+    const u8 *ellipsis = (const u8 *)&arr_80121DDC[3];
 
     memset(buf, 0, sizeof buf);
-    buf_addr = nat_frame_local(buf, sizeof buf, 24, 0);
-    width = text_width(nat_map_n64(src), -1);
+    width = pp_text_width(src, -1);
     if (maxWidth >= width) {
-        text_strcpy(nat_map_n64(dst), nat_map_n64(src));
-        nat_local_release(buf);
+        pp_text_strcpy(dst, src);
         return;
     }
     wide = dst[0] == 255;
-    text_strcpy(nat_map_n64(dst), nat_map_n64(src));
-    len = text_char_count(nat_map_n64(dst));
+    pp_text_strcpy(dst, src);
+    len = pp_text_char_count(dst);
     if (len < 2) {
-        nat_local_release(buf);
         return;
     }
     len = len - 2;
     if (wide) {
         buf[0] = 255;
-        text_strcat(buf_addr, ellipsis);
+        pp_text_strcat(buf, ellipsis);
         p = dst + (u32)(len * 2);
         buf[7] = p[1];
         buf[8] = p[2];
@@ -61,12 +63,12 @@ void pp_text_ellipsize_to_width(u8 *dst, const u8 *src, s16 maxWidth)
         p[1] = 0;
         p[2] = 0;
     } else {
-        text_strcpy(buf_addr, ellipsis);
+        pp_text_strcpy(buf, ellipsis);
         p = dst + (u32)len;
-        text_strcat(buf_addr, nat_map_n64(p));
+        pp_text_strcat(buf, p);
         *p = 0;
     }
-    room = maxWidth - text_width(buf_addr, -1);
+    room = maxWidth - pp_text_width(buf, -1);
     while (room - (s8)text.char_gap < width) {
         len--;
         if (wide) {
@@ -78,10 +80,9 @@ void pp_text_ellipsize_to_width(u8 *dst, const u8 *src, s16 maxWidth)
         if (len == 0) {
             break;
         }
-        width = text_width(nat_map_n64(dst), -1);
+        width = pp_text_width(dst, -1);
     }
-    text_strcat(nat_map_n64(dst), buf_addr);
-    nat_local_release(buf);
+    pp_text_strcat(dst, buf);
 }
 
 PPRet pp_thunk_text_ellipsize_to_width(const PPArg *a)

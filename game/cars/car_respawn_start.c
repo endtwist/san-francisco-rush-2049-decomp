@@ -14,7 +14,6 @@
 #include "native/nat_idx.h"
 #include "native/nat_stage.h"
 #include "rom_calls.h"
-#undef car_place_on_path
 
 extern void battle_player_reset(s32 player);   /* battle/battle_player_reset.c */
 #include "native/types.h"

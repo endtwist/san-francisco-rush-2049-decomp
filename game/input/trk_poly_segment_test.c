@@ -28,12 +28,9 @@
 #include "native/nat_thunk_b6.h"
 #include "native/nat_thunk_buf.h"
 #include "rom_calls.h"
-#undef trk_edge_near      /* rom_calls.h names every ROM function as a call macro; these are the converted functions */
 #undef trk_vidx_decode
 #undef trk_poly_mat
 #undef trk_poly_segment_test
-#undef mat3_mul_vec3
-#undef vec3_mul_mat3
 
 /* one vertex of the collision data: three s16 and the u16 that holds the low five bits of each coordinate */
 typedef struct TrkVert { s16 x, y, z; u16 w; } TrkVert;

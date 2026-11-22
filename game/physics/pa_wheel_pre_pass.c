@@ -31,7 +31,6 @@
 #include "native/nat_stage.h"
 #include "physics/contact_native.h"
 #include "rom_calls.h"
-#undef mat3_mul_vec3          /* the converted functions, called directly */
 #undef phys_contact_apply
 
 _Static_assert(offsetof(Car, BODYRWR_3_z) - offsetof(Car, BODYRWR_0_x) == 11 * sizeof(f32), "Car.BODYRWR is not 12 consecutive floats");

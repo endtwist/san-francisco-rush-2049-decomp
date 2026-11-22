@@ -19,7 +19,6 @@
 #include "pp_rt.h"
 #include "rom_calls.h"
 #undef split_views_setup_2p_narrow   /* rom_calls.h names the callers' macro; this file defines the function */
-#undef view_setup
 #include "native/nat_bits.h"
 #include "native/nat_idx.h"
 #include "native/types.h"

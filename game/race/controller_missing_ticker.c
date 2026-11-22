@@ -15,9 +15,10 @@
  * ROM: 0x800FBC30 (496 bytes)
  * Native: the pads are pads[] (PadState.connected), the language strings are entries of lang_text.strs (native/nat_str.h, byte offsets 496 .. 512), the scroll
  * position is controller_missing_x and the first pad without a controller unk_801613B0. The two buffers the original kept in its 264-byte frame (the number at
- * +0, 8 bytes; the line at +8, 256 bytes) are local arrays that get the address of those frame slots (nat_frame_local) for the callees that still take
- * N64 addresses (sprintf, strcat, text_draw, text_width, and the two format strings, which are ROM data); the callees' writes into them land in the locals.
- * The font lock is the queue at 0x801461D0 (platform state).
+ * +0, 8 bytes; the line at +8, 256 bytes) are local arrays; the two format strings ("%d" and "%s%s%s%s%s%d%s") are string literals; the text functions are the
+ * typed pp_text_* ones. The font lock is NAT_LOCK_FONT (platform state).
+ *
+ * dc-direct: 0x800B4360=render/rdl_text_sprintf.c, 0x800A4770=game/libc/strcat.c, 0x800B71D4=game/frontend/text_draw.c, 0x800B3FA4=game/frontend/text_width.c
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -25,12 +26,10 @@
 #include "native/nat_bounds.h"
 #include "native/nat_buf.h"
 #include "native/nat_str.h"
-#include "rom_calls.h"
 #include "native/nat_lock_ids.h"
+#include "frontend/fe10_pt_text.h"
 
-/* the converted callees, called directly */
-void pp_text_color_set(s32 mode);
-s32 pp_text_font_set(s32 selection);
+u8 *pp_strcat(u8 *dest, const u8 *src);   /* libc/strcat.c */
 
 void pp_controller_missing_ticker(void);
 
@@ -38,8 +37,6 @@ void pp_controller_missing_ticker(void)
 {
     u8 number[8];
     u8 line[256];
-    u32 number_addr;
-    u32 line_addr;
     s32 n;
     s32 i;
     u32 state;
@@ -59,13 +56,15 @@ void pp_controller_missing_ticker(void)
     }
     memset(number, 0, sizeof number);
     memset(line, 0, sizeof line);
-    number_addr = nat_frame_local(number, sizeof number, 264, 0);
-    line_addr = nat_frame_local(line, sizeof line, 264, 8);
-    rom_sprintf(number_addr, 0x80120308u, i + 1);
-    (void)pp_call_i(0x80004990u, "iiiiiiiii", "sprintf", 9, pp_ai(line_addr), pp_ai(0x8012030Cu), pp_ai(nat_map_n64(nat_str_entry(lang_text.strs, 496))), pp_ai(number_addr),
-                    pp_ai(nat_map_n64(nat_str_entry(lang_text.strs, 500))), pp_ai(number_addr), pp_ai(nat_map_n64(nat_str_entry(lang_text.strs, 504))), pp_ai((u32)n),
-                    pp_ai(nat_map_n64(nat_str_entry(lang_text.strs, 508))));
-    rom_strcat(line_addr, nat_map_n64(nat_str_entry(lang_text.strs, 512)));
+    {
+        RdlArg number_args[] = { RDL_I(i + 1), RDL_END };
+        RdlArg line_args[] = { RDL_S(nat_str_entry(lang_text.strs, 496)), RDL_S(number), RDL_S(nat_str_entry(lang_text.strs, 500)), RDL_S(number),
+                               RDL_S(nat_str_entry(lang_text.strs, 504)), RDL_I(n), RDL_S(nat_str_entry(lang_text.strs, 508)), RDL_END };
+
+        pp_text_sprintf(number, (const u8 *)"%d", number_args);
+        pp_text_sprintf(line, (const u8 *)"%s%s%s%s%s%d%s", line_args);
+    }
+    pp_strcat(line, nat_str_entry(lang_text.strs, 512));
     nat_lock_take(NAT_LOCK_FONT);
     pp_text_font_set(11);
     nat_lock_give(NAT_LOCK_FONT);
@@ -73,19 +72,17 @@ void pp_controller_missing_ticker(void)
     state = gstate;
     if (!(state & 1) && !(state & 2)) {
         if ((state & 1073741824) || (state & 4) || (state & 8)) {
-            text_draw((s32)(s16)controller_missing_x, 8, line_addr);
+            pp_text_draw((s16)controller_missing_x, 8, line);
         } else {
-            text_draw((s32)(s16)controller_missing_x, 205, line_addr);
+            pp_text_draw((s16)controller_missing_x, 205, line);
         }
     }
     x = controller_missing_x;
-    w = text_width(line_addr, -1);
+    w = pp_text_width(line, -1);
     controller_missing_x = x - 1;
     if (x - 1 < -w) {
         controller_missing_x = 320;
     }
-    nat_local_release(number);
-    nat_local_release(line);
 }
 
 PPRet pp_thunk_controller_missing_ticker(const PPArg *a)

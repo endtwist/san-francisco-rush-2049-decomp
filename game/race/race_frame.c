@@ -17,6 +17,8 @@
  * view_vec_clear, car_effects_update, race_car_object_hit_test, car_effect_entities_update, tex_anim_update and race_hud_and_hint_update are
  * called directly. The battle overlay's frame and the callees that are not native yet (race_stunt_frame, race_route_progress,
  * race_check_checkpoints, race_frame_human_visibility, race_car_reset_check) stay registry calls.
+ *
+ * dc-direct: 0x8038FCE0=battle/battle_adapters.c, 0x80390F60=battle/battle_adapters.c, 0x800D169C=race/race_modes.c, 0x800F8EC8=race/race.c, 0x800AEB54=race/load_frame.c, 0x800CF69C=race/race_car_reset_check.c
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -42,6 +44,12 @@ void race_stunt_frame(void);
 void race_frame_players(void);
 void race_frame_update(void);
 void race_player_update(void);
+void race_route_progress(void);                 /* race/race_modes.c */
+void race_check_checkpoints(void);              /* race/race.c */
+void race_frame_human_visibility(void);         /* race/load_frame.c */
+void race_car_reset_check(void);                /* race/race_car_reset_check.c */
+void b_8038FCE0_battle_frame(void);             /* battle/src/battle_update.c */
+void b_80390F60_pickups_frame(void);            /* battle/src/battle_main.c */
 void race_drone_catchup(void);
 void update_game_data(void);
 void scene_node_pose_set(s16 node, const f32 *pos, const f32 *mat);
@@ -92,17 +100,17 @@ void race_frame_update(void)
     if (mode == 4) {
         race_stunt_frame();
     } else if (mode == 6) {
-        pp_call_v(0x8038FCE0u, "", "battle_8038FCE0", 0);
-        pp_call_v(0x80390F60u, "", "battle_80390F60", 0);
+        b_8038FCE0_battle_frame();
+        b_80390F60_pickups_frame();
     } else {
         if (mode == 5)
-            rom_race_route_progress();
+            race_route_progress();
         else
             race_drone_catchup();
-        rom_race_check_checkpoints();
+        race_check_checkpoints();
     }
     pp_car_effect_entities_update();
-    rom_race_frame_human_visibility();
+    race_frame_human_visibility();
 
     for (i = 0; i < num_cars; i++) {
         Car *car = &NAT_AT(cars, i);

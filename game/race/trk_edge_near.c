@@ -19,7 +19,6 @@
 #include "native/nat.h"
 #include "native/nat_args.h"
 #include "rom_calls.h"
-#undef trk_edge_near   /* rom_calls.h: the registry call macro of this function */
 
 s32 trk_edge_near(const f32 *e, const f32 *p, f32 *out, f32 tol);
 

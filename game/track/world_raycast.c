@@ -20,6 +20,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_track_u5.h"
+#include "native/nat_buf.h"
 #include "rom_calls.h"
 
 #undef world_raycast /* rom_calls.h: the registry call macro of this function */
@@ -205,9 +206,9 @@ u32 world_raycast(const QNode *grid, s32 grid_count, u32 grid_base, const CollPo
     }
 }
 
-/* world_raycast with the start, end and result operands as N64 addresses (a heap record's member, a frame cell or a caller's local address): the loaded road tables
- * (grid, polygons, polygon lists) are gathered for the call and the end point and the matrix are written back */
-u32 world_raycast_at(u32 start_n, u32 end_n, u32 mat_n, f32 radius, s32 snap, s32 skipType)
+/* the ray on the loaded track with native vectors: the collision grid, the polygon table and the lists are gathered as typed views; `end` and
+ * `mat` are mapped for the callees that name them by address for the length of the call */
+u32 world_raycast_at(const f32 start[3], f32 end[3], f32 mat[9], f32 radius, s32 snap, s32 skipType)
 {
     u32 gbase = g_grid_base;
     s32 gcount = nt_grid_count();
@@ -216,20 +217,14 @@ u32 world_raycast_at(u32 start_n, u32 end_n, u32 mat_n, f32 radius, s32 snap, s3
     s32 pcount = nt_poly_count();
     CollPoly *polys = nt_get_polys(pbase, pcount);
     u8 *lists = (u8 *)calloc(U5_LIST_BYTES, 1);
-    f32 start[3], end[3], mat[9];
     u32 hit;
 
     nt_get_fast(g_polylists, lists, U5_LIST_BYTES);
-    nat_ld_f32v(start_n, start, 3);
-    nat_ld_f32v(end_n, end, 3);
-    nat_ld_f32v(mat_n, mat, 9);
-    nat_foreign_add(end_n, sizeof end, end, sizeof end, 0, 0, "end");
-    nat_foreign_add(mat_n, sizeof mat, mat, sizeof mat, 0, 0, "mat");
+    nat_local_addr(end, 3 * sizeof(f32));
+    nat_local_addr(mat, 9 * sizeof(f32));
     hit = world_raycast(grid, gcount, gbase, polys, pcount, pbase, lists, start, end, mat, radius, snap, skipType);
-    nat_foreign_remove(end);
-    nat_foreign_remove(mat);
-    nat_st_f32v(end_n, end, 3);
-    nat_st_f32v(mat_n, mat, 9);
+    nat_local_release(end);
+    nat_local_release(mat);
     free(grid);
     free(polys);
     free(lists);

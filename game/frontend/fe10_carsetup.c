@@ -37,7 +37,6 @@
 #undef NewMultiBlit
 #undef view_records_reset_all
 #undef view_records_update
-#undef controller_and_player_input_clear
 #undef profile_car_part_set
 #undef profile_car_set
 #undef profile_colour_get

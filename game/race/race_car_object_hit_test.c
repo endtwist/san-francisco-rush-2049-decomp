@@ -19,9 +19,11 @@
  * the object types are object_models[] (shape = kind, onHit = callback), the objects of a leaf are Target records. The tree nodes and the key
  * array are loader-owned arrays that the model keeps as scattered words, so the leaf search reads them through a typed view of one node
  * (tree_node, an explicit big-endian gather) and the keys through nat_obj_at; a loader that hands the arrays out typed replaces both at the
- * switch. The shape tests and the hit handlers are called through the registry by the code addresses in the tables (the shape test gets the
- * player as the address of the original's frame slot, which is what the recorded calls hold). An object type or shape index outside its
+ * switch. The shape tests are the typed functions in the positions of the table at 0x80117518 (the table is ROM data) and the hit handlers
+ * those of the static set of nat_dispatch.h, found by the ROM address word of ObjectModel.callback. An object type or shape index outside its
  * table is a fault (the original read whatever lay beyond).
+ *
+ * dc-direct: 0x8010C6C8=game/physics/car_proximity_test.c, 0x8010C448=game/objects/OverlapTarget.c, 0x8010C588=game/objects/target_overlap_low.c, 0x8010C7CC=game/objects/target_overlap_none.c, 0x8010C02C=game/objects/object_box_car_collide.c, 0x8010C2E4=game/camera/camera_scene_trigger_update.c, 0x800C1604=game/camera/anim_object_start.c, 0x8010DF90=game/objects/target_pickup_collect.c, 0x8010E72C=game/objects/target_visual_start.c, 0x8010D9CC=game/objects/target_knockdown_start.c, 0x8010DCFC=frontend/fe10_ptpak.c, 0x8010DAF8=game/objects/target_hit_stationary_start.c, 0x8010DBB8=game/objects/target_hit_turn_start.c, 0x8010D3C0=battle/battle_adapters.c, 0x8010C7F4=battle/battle_adapters.c, 0x800AFA84=game/memory/pool_node_remove.c
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -31,7 +33,8 @@
 #include "native/nat_stage.h"
 #include "native/nat_buf.h"
 #include "native/nat_thunk_b6.h"
-#include "rom_calls.h"
+#include "native/nat_dispatch.h"
+#include "race/object_hit.h"
 
 void pp_race_car_object_hit_test(s16 player);
 
@@ -65,32 +68,75 @@ static Target *object_key(u32 keys, u32 i)
     return key != 0 ? (Target *)nat_obj_at(NAT_SID_Target, key) : NULL;
 }
 
-/* Runs the shape test `shape` (the table word is the code address) on an object with the player slot, the object's position and size: the
- * form of shapes 0 to 2, and the only one the battle pool walk uses. */
-static s32 shape_test_pos(s32 shape, Target *obj, u32 player_addr)
+/* the pool header and nodes as pp_pool_node_remove (memory/pool_node_remove.c) takes them */
+typedef struct PoolNode PoolNode;
+struct PoolNode { PoolNode *prev; PoolNode *next; };
+typedef struct Pool { u8 doubly; PoolNode *active; PoolNode *free; } Pool;
+void pp_pool_node_remove(Pool *pool, PoolNode *node);
+
+/* the typed shape tests, the positions of the table at 0x80117518 (ObjectModel.kind) */
+s32 pp_car_proximity_test(const s16 *player_index, const f32 *point, const f32 *radius_in, f32 *radial_error);
+s32 pp_OverlapTarget(const s16 *slotp, const f32 *pos, const f32 *radiusp, f32 *dist);
+s32 pp_target_overlap_low(const s16 *slotp, const f32 *pos, const f32 *radiusp, f32 *dist);
+s32 pp_target_overlap_none(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+s32 pp_object_box_car_collide(const Target *object, const s16 *index, const void *arg2, const void *arg3);
+s32 camera_scene_trigger_update(AnimObj *cam, s16 player, s32 arg2, s32 arg3);
+
+/* the typed hit handlers of ObjectModel.callback */
+void anim_object_start(AnimObj *cam);
+void pp_target_pickup_collect(Target *t);
+void pp_target_visual_start(Target *t);
+void pp_target_knockdown_start(Target *t);
+void mines_object_hit(Target *object);
+void pp_target_hit_stationary_start(Target *t);
+void pp_target_hit_turn_start(Target *t);
+void b_8010D3C0_pickup(u32 obj);        /* battle/src/battle_main.c (a battle pickup: the object by address) */
+void b_8010C7F4_mine_trigger(u32 obj);  /* battle/src/battle_main.c */
+
+NAT_DISPATCH_ROM_TABLE(hit_handler_roms, NAT_OBJECT_HIT_TARGETS)
+
+/* The shape test `shape` on an object and the player slot, in the form of shapes 0 to 2 (player, position, size): the only one the battle pool walk uses. */
+static s32 shape_test_pos(s32 shape, Target *obj, s16 player)
 {
-    return (s32)pp_call_i(arr_80117518[nat_idx(shape, SHAPE_COUNT)], "iiii", "indirect", 4, pp_ai(player_addr), pp_ai(nat_map_n64(&obj->pos[0])), pp_ai(nat_map_n64(&obj->radius)), pp_ai(0));
+    s16 slot = player;
+
+    switch (nat_idx(shape, SHAPE_COUNT)) {
+    case 0: return pp_car_proximity_test(&slot, &obj->pos[0], &obj->radius, NULL);
+    case 1: return pp_OverlapTarget(&slot, &obj->pos[0], &obj->radius, NULL);
+    case 2: return pp_target_overlap_low(&slot, &obj->pos[0], &obj->radius, NULL);
+    case 3: return pp_target_overlap_none(0, 0, 0, 0);
+    default: pp_fault("race_car_object_hit_test: a shape test that takes the object first, called with the position form", (u32)shape); return 0;
+    }
 }
 
 /* The form of shapes 3 to 5: the object and the player slot. */
-static s32 shape_test_obj(s32 shape, Target *obj, u32 player_addr)
+static s32 shape_test_obj(s32 shape, Target *obj, s16 player)
 {
-    return (s32)pp_call_i(arr_80117518[nat_idx(shape, SHAPE_COUNT)], "iiii", "indirect", 4, pp_ai(nat_map_n64(obj)), pp_ai(player_addr), pp_ai(0), pp_ai(0));
+    s16 slot = player;
+
+    switch (nat_idx(shape, SHAPE_COUNT)) {
+    case 3: return pp_target_overlap_none(0, 0, 0, 0);
+    case 4: return pp_object_box_car_collide(obj, &slot, NULL, NULL);
+    case 5: return camera_scene_trigger_update((AnimObj *)nat_obj_at(NAT_SID_AnimObj, nat_map_n64(obj)), slot, 0, 0);
+    default: pp_fault("race_car_object_hit_test: a shape test that takes the position form, called with the object first", (u32)shape); return 0;
+    }
 }
 
-/* The player slot the shape tests read (a halfword at an address): a four-byte local in N64 order. */
-static u32 player_slot(s16 player, u8 *bytes)
+/* ObjectModel.callback: the word is the ROM address of one of the nine handlers of the static set (nat_dispatch.h) */
+void object_hit_handler(u32 callback, Target *obj)
 {
-    bytes[0] = (u8)((u16)player >> 8);
-    bytes[1] = (u8)player;
-    bytes[2] = 0;
-    bytes[3] = 0;
-    return nat_local_bytes(bytes, 4);
-}
-
-static void player_slot_end(u8 *bytes)
-{
-    nat_local_release(bytes);
+    switch (nat_dispatch_id(hit_handler_roms, NAT_OH_COUNT_, callback)) {
+    case NAT_OH_ANIM_OBJECT_START: anim_object_start((AnimObj *)nat_obj_at(NAT_SID_AnimObj, nat_map_n64(obj))); break;
+    case NAT_OH_TARGET_PICKUP_COLLECT: pp_target_pickup_collect(obj); break;
+    case NAT_OH_TARGET_VISUAL_START: pp_target_visual_start(obj); break;
+    case NAT_OH_TARGET_KNOCKDOWN_START: pp_target_knockdown_start(obj); break;
+    case NAT_OH_MINES_OBJECT_HIT: mines_object_hit(obj); break;
+    case NAT_OH_TARGET_HIT_STATIONARY_START: pp_target_hit_stationary_start(obj); break;
+    case NAT_OH_TARGET_HIT_TURN_START: pp_target_hit_turn_start(obj); break;
+    case NAT_OH_ROM_8010D3C0: b_8010D3C0_pickup(nat_map_n64(obj)); break;
+    case NAT_OH_ROM_8010C7F4: b_8010C7F4_mine_trigger(nat_map_n64(obj)); break;
+    default: pp_fault("race_car_object_hit_test: object hit handler outside the static set", callback); break;
+    }
 }
 
 /* A hit: flag bit 4, the player that hit it, and the type's onHit handler. */
@@ -99,7 +145,7 @@ static void hit_record(Target *obj, const ObjectModel *type, s16 player)
     obj->flags = (u8)(obj->flags | 4);
     obj->slot = (s8)player;
     if (type->callback != 0)
-        pp_call_v(type->callback, "i", "indirect", 1, pp_ai(nat_map_n64(obj)));
+        object_hit_handler(type->callback, obj);
 }
 
 /* race_car_object_hit_test @ 0x800BEAA0 */
@@ -114,21 +160,24 @@ void pp_race_car_object_hit_test(s16 player)
     f32 pos[3];
     u32 idx;
     u32 i;
-    u8 slot_bytes[4];
-    u32 player_addr;
 
     if ((gstate & 8) && unk_80156994 == 0)
         return;
-    player_addr = player_slot(player, slot_bytes);
     if (game_mode == 6) {
         for (node = obj_pool.active; node != NULL; node = next) {
             Target *obj = node->obj;
             const ObjectModel *type = &object_models[nat_idx(obj->type, 131)];
 
             next = node->link;
-            if (shape_test_pos(type->kind, obj, player_addr)) {
+            if (shape_test_pos(type->kind, obj, player)) {
                 hit_record(obj, type, player);
-                pool_node_remove(nat_map_n64(&obj_pool), nat_map_n64(node));
+                {
+                    Pool pool = { obj_pool.doubly, (PoolNode *)obj_pool.active, (PoolNode *)obj_pool.free };
+
+                    pp_pool_node_remove(&pool, (PoolNode *)node);
+                    obj_pool.active = (ObjNode *)pool.active;
+                    obj_pool.free = (ObjNode *)pool.free;
+                }
             }
         }
     }
@@ -142,7 +191,6 @@ void pp_race_car_object_hit_test(s16 player)
     for (;;) {
         tree = tree_node(tree_base, idx);
         if (!(tree.minx <= pos[0] && pos[0] < tree.maxx && tree.minz <= pos[2] && pos[2] < tree.maxz)) {
-            player_slot_end(slot_bytes);
             return;
         }
         if (!(tree.flags & 1))
@@ -167,11 +215,10 @@ void pp_race_car_object_hit_test(s16 player)
 
             if (shape < 0 || shape > 5)
                 continue;
-            if (shape <= 2 ? shape_test_pos(shape, obj, player_addr) : shape_test_obj(shape, obj, player_addr))
+            if (shape <= 2 ? shape_test_pos(shape, obj, player) : shape_test_obj(shape, obj, player))
                 hit_record(obj, type, player);
         }
     }
-    player_slot_end(slot_bytes);
 }
 
 /* The pool nodes are heap records the model holds as objects made from typed pointer members of other objects; the pointer of a global block

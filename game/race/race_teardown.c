@@ -18,12 +18,10 @@
 #include "rom_calls.h"
 #undef split_views_setup_2p_narrow   /* the converted function, called directly */
 s32 split_views_setup_2p_narrow(s32 players);
-#undef race_hud_release
 #undef RemoveBlit
 #undef effect_node_free
 #undef track_data_release
 #undef split_views_setup_2p_narrow
-#undef controller_and_player_input_clear
 SndCmdSlot * pp_snd_cmd_alloc(void);
 void pp_race_countdown_numbers_draw(s32 show);
 void race_hud_release(void);

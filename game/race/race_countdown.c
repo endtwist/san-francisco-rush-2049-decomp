@@ -13,17 +13,20 @@
  * ROM: 0x800FBF2C (92 bytes)  race_countdown
  * ROM: 0x800FBE60 (120 bytes)  race_go_reset
  * ROM: 0x800FBED8 (84 bytes)  race_time_limit
+ *
+ * dc-direct: 0x80001578=runtime/shims/shims.c
  */
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "rom_calls.h"
 #include "race/native_bound.h"
+
+f32 pp_shim_viGetTimeToDeadline(void);   /* runtime/shims/shims.c: the time left to the frame deadline */
 
 /* 0x800FBF2C */
 void race_countdown(void)
 {
-    f32 t = viGetTimeToDeadline() + unk_801247F8;
+    f32 t = pp_shim_viGetTimeToDeadline() + unk_801247F8;
     unk_80152032 = (s16)pp_f2i_s32(t);
     if (!(unk_80152032 > 0))
         gstate_next = 0x100000;

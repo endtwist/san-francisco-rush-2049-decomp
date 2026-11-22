@@ -39,7 +39,6 @@
 #undef view_records_reset_all
 #undef view_frame_quads_create
 #undef view_frame_quads_free
-#undef controller_and_player_input_clear
 #undef RemoveBlit
 #undef menu_input_sound_play
 #undef menu_input_sound_updown

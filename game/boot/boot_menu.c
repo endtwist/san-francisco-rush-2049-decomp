@@ -37,7 +37,6 @@
 #undef mat3_turn_z
 #undef screen_fade_set
 #undef title_pos_calc
-#undef controller_and_player_input_clear
 #undef view_records_reset_all
 #undef view_frame_quads_create
 #undef sync_entry_register

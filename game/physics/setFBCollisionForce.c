@@ -27,8 +27,6 @@
 #include "native/nat_bounds.h"
 #include "native/nat_thunk.h"
 #include "rom_calls.h"
-#undef mat3_mul_vec3        /* the converted functions, called directly */
-#undef vec3_mul_mat3
 #undef vec3_length
 #undef battle_apply_damage
 

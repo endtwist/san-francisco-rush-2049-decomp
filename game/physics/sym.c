@@ -8,6 +8,8 @@
  * lastforce and clears it.
  *
  * ROM: 0x800E3724 (600 bytes)
+ *
+ * dc-direct: 
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -15,13 +17,13 @@
 #include "rom_calls.h"
 #undef sym   /* rom_calls.h names the callers' macro; this file defines the function */
 #undef drivetrain
-#undef car_physics_pipeline
 #include <assert.h>
 
 void controls(Car *car);
 void sym(Car *car);
 void drivetrain(Car *car);
 void car_physics_pipeline(Car *car);
+void crash_detect(Car *car);   /* crash/crash_detect.c */
 
 void sym(Car *car)
 {
@@ -37,7 +39,6 @@ void sym(Car *car)
                                { &car->peak_center_force_1_x, &car->peak_center_force_1_y, &car->peak_center_force_1_z } };
     f32 *last[3]       = { &car->lastforce_x, &car->lastforce_y, &car->lastforce_z };
     f32 *moment[3]     = { &car->CENTERMOMENT_x, &car->CENTERMOMENT_y, &car->CENTERMOMENT_z };
-    u32 addr = nat_map_n64(car);
     s32 i;
     s32 j;
 
@@ -51,7 +52,7 @@ void sym(Car *car)
     }
     drivetrain(car);
     car_physics_pipeline(car);
-    rom_crash_detect(addr);
+    crash_detect(car);
     car->rpm = pp_f2i_s16((car->engangvel * 9.549305f) * 0.9f);
     if (car->autotrans == 0 && car->throttle > 0.5f && (car->rpm >= 0 ? (s32)car->rpm : -car->rpm) < 600) {
         if (car->bog_state == 0)

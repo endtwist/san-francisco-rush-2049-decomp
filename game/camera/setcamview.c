@@ -28,7 +28,6 @@
 #include "rom_calls.h"
 #undef setcamview                    /* rom_calls.h: the registry call of this function */
 #undef mat3_copy
-#undef vec3_mul_mat3
 #undef view1_suscomp_offset
 #undef fix_camera_in_space
 #undef steady_move_cam
@@ -234,15 +233,20 @@ void setcamview(CarData *e, const ProfileOwner *owner)
     }
 }
 
-PPRet pp_thunk_setcamview(const PPArg *a)
+/* the camera of a car's view with the profile owner of its player (the callers of the game call this) */
+void setcamview_for(CarData *e)
 {
-    PPRet r; memset(&r, 0, sizeof r);
-    CarData *e = (CarData *)nat_ptr(a[0].v.i);
     const ProfileOwner *owner = NULL;
 
     if (e->pl_input != NULL && e->pl_input->handle_48 != 0)
         owner = nat_profile_owner_view(nat_map_n64(e->pl_input->handle_48));
     setcamview(e, owner);
+}
+
+PPRet pp_thunk_setcamview(const PPArg *a)
+{
+    PPRet r; memset(&r, 0, sizeof r);
+    setcamview_for((CarData *)nat_ptr(a[0].v.i));
     return r;
 }
 const PPPortInfo pp_info_setcamview = { "setcamview", 0x800EB028u, "i", 'v', 32, pp_thunk_setcamview, 'o' };
