@@ -38,7 +38,6 @@
 #include "native/nat_stage.h"
 #include "physics/contact_native.h"
 #include "rom_calls.h"
-#undef mat3_mul_vec3          /* the converted functions, called directly */
 #undef phys_contact_apply
 #undef mat3_copy
 #undef car_respawn_start

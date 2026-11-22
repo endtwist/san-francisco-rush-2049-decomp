@@ -17,7 +17,6 @@
 #include "rom_calls.h"
 #undef sym   /* rom_calls.h names the callers' macro; this file defines the function */
 #undef drivetrain
-#undef car_physics_pipeline
 #include <assert.h>
 
 void controls(Car *car);

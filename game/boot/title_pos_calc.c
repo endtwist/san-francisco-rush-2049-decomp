@@ -17,7 +17,6 @@
 #include "native/nat_view.h"
 #include "rom_calls.h"
 #undef title_pos_calc   /* rom_calls.h: the registry call macro of this function */
-#undef mat3_mul_vec3    /* the native function (game/math/mat3_mul_vec3.c) is called directly */
 
 void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);
 void title_pos_calc(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *xy);

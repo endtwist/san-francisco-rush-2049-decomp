@@ -17,8 +17,6 @@
  */
 #include "pp_rt.h"
 #include "rom_calls.h"
-#undef car_place_on_path
-#undef race_car_reset_check   /* rom_calls.h: the registry call macro of this function */
 #include "native/nat_idx.h"
 #include "native/nat_stage.h"
 #include "native/types.h"

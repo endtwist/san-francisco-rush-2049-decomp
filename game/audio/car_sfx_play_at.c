@@ -21,7 +21,6 @@
 #include "native/nat_view.h"
 #include "rom_calls.h"
 u32 pp_snd_start_cmd(u32 index, u32 other, u32 value, u8 mode, f32 x, f32 y, f32 z);
-#undef mat3_mul_vec3        /* rom_calls.h: the registry call; the converted function is called directly */
 
 void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);
 s32 pp_car_sfx_play_at(s32 sound, s32 slot, const f32 *position, u8 mode);

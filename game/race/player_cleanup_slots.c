@@ -10,7 +10,6 @@
  */
 #include "pp_rt.h"
 #include "rom_calls.h"
-#undef player_cleanup_slots   /* rom_calls.h names the callers' macro; this file defines the function */
 #include "native/types.h"
 #include "native/nat.h"
 void pp_slot_deactivate(s32 index);

@@ -13,7 +13,6 @@
  */
 #include "pp_rt.h"
 #include "rom_calls.h"
-#undef camera_race_setup   /* rom_calls.h names the callers' macro; this file defines the function */
 #include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat.h"

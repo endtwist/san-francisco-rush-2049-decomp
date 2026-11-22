@@ -18,7 +18,6 @@
 #include "rom_calls.h"
 #include "hud/blit_native.h"
 
-#undef mat3_mul_vec3 /* the converted functions are called directly */
 void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);   /* math/mat3_mul_vec3.c */
 s32 race_car_tracked(s32 slot);                                 /* race/race_car_tracked.c */
 

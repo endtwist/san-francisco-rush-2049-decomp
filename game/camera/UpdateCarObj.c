@@ -15,8 +15,6 @@
 #include "native/nat_thunk.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
-#undef mat3_mul_vec3
-#undef vec3_mul_mat3
 #undef interpolate
 
 void car_matrix_frame_scale(const CarData *car, const f32 *vel, const f32 *mat);

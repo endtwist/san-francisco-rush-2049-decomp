@@ -24,7 +24,6 @@
 #include "native/nat_idx.h"
 #include "rom_calls.h"
 #undef RemoveBlit
-#undef controller_and_player_input_clear
 void RemoveBlit(Blit *blit);
 void pp_attract_demo_race(s32 start);
 void controller_and_player_input_clear(void);

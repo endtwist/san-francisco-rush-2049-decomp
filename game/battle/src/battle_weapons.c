@@ -490,29 +490,36 @@ void b_8038CB20(void)
     while (s0 != 0) {
         u32 nx = BU32(s0);
         f32 f0;
+        s32 free_seg = 0;   /* the segment is dead: release its quad and the pool entry */
         WF32(s0 + 0xC, BF32(s0 + 0xC) - dt());
         f0 = BF32(s0 + 0xC);
-        if (f0 <= 0.0f) goto free_seg;
-        if (BU32(BU32(s0 + 0x18) + 8) & 0x1000u) {
-            WF32(s0 + 0xC, FC(0x3E4CCCCD));
-            f0 = BF32(s0 + 0xC);
+        if (f0 <= 0.0f) {
+            free_seg = 1;
+        } else {
+            if (BU32(BU32(s0 + 0x18) + 8) & 0x1000u) {
+                WF32(s0 + 0xC, FC(0x3E4CCCCD));
+                f0 = BF32(s0 + 0xC);
+            }
+            if (f0 <= BF32(0x80394D94u)) {
+                WF32(s0 + 0x10, BF32(s0 + 0x10) - dt());
+                if (BF32(s0 + 0x10) <= 0.0f) {
+                    u32 a;
+                    if (BU32(BU32(s0 + 0x18) + 8) & 8u) WF32(s0 + 0x10, 0.0f);
+                    else WF32(s0 + 0x10, BF32(0x80394D90u));
+                    a = BU8(s0 + 0x17);
+                    if (a < 0x17) {
+                        free_seg = 1;
+                    } else {
+                        WU8(s0 + 0x17, a - 0x17);
+                        ext_8008C074(BU32(s0 + 8), 0, 0, 0, s0 + 0x14, 0, 0);
+                    }
+                }
+            }
         }
-        if (!(f0 <= BF32(0x80394D94u))) goto next1;
-        WF32(s0 + 0x10, BF32(s0 + 0x10) - dt());
-        if (!(BF32(s0 + 0x10) <= 0.0f)) goto next1;
-        if (BU32(BU32(s0 + 0x18) + 8) & 8u) WF32(s0 + 0x10, 0.0f);
-        else WF32(s0 + 0x10, BF32(0x80394D90u));
-        {
-            u32 a = BU8(s0 + 0x17);
-            if (a < 0x17) goto free_seg;
-            WU8(s0 + 0x17, a - 0x17);
-            ext_8008C074(BU32(s0 + 8), 0, 0, 0, s0 + 0x14, 0, 0);
+        if (free_seg) {
+            ext_8008D0C0(BU32(s0 + 8));
+            ext_800AFA84_pool_free(0x80396B80u, s0);
         }
-        goto next1;
-    free_seg:
-        ext_8008D0C0(BU32(s0 + 8));
-        ext_800AFA84_pool_free(0x80396B80u, s0);
-    next1:
         s0 = nx;
     }
 

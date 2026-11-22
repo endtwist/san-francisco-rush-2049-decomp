@@ -21,7 +21,6 @@
 #include "native/nat_idx.h"
 #include "physics/physai.h"
 #include "rom_calls.h"
-#undef mat3_mul_vec3
 
 void phys_phase_c(Car *car);
 #define RUN(first, last, n) (offsetof(Car, last) == offsetof(Car, first) + sizeof(f32) * ((n) - 1))

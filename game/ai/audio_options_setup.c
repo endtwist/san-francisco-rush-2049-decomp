@@ -33,7 +33,6 @@
 #include "rom_calls.h"
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
 s32 scene_node_create(s32 id, u32 object, s16 parent, s32 flags);
-#undef controller_and_player_input_clear
 void controller_and_player_input_clear(void);
 void pp_sync_entry_register(s32 arg0, s32 arg1);
 void pp_music_start_selected(s32 mode);

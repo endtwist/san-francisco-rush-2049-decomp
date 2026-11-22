@@ -23,8 +23,6 @@
 #include "native/nat.h"
 #include "rom_calls.h"
 #undef PointInBody          /* the converted functions, called directly */
-#undef mat3_mul_vec3
-#undef vec3_mul_mat3
 
 _Static_assert(offsetof(Car, BODYR_3_z_120) == offsetof(Car, BODYR_0_x) + 11 * sizeof(f32), "the body corners are not twelve consecutive floats");
 _Static_assert(offsetof(Car, reckon_UV_22) == offsetof(Car, reckon_UV_00) + 8 * sizeof(f32), "reckon_UV is not nine consecutive floats");

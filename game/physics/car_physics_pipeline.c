@@ -10,7 +10,6 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
-#undef car_physics_pipeline   /* rom_calls.h names the callers' macro; this file defines the function */
 
 void car_physics_pipeline(Car *car);
 

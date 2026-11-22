@@ -47,14 +47,9 @@ s32 pp_viDeadlinePassed(void);
 #undef race_respawn_place
 #undef mat3_copy
 #undef matrix_heading
-#undef mat3_rot02
 #undef make_quat_from_uvs
-#undef vec3_mul_mat3
 #undef car_route_marker_init
 #undef car_orient_on_path
-#undef path_nearest_point
-#undef path_dist_to_section
-#undef path_pos_advance
 
 void race_respawn_place(Car *car);
 void race_passed_checkpoint(Car *car, f32 t);

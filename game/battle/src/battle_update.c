@@ -296,89 +296,87 @@ void b_8038E114_weapons_update(void)
                     }
                 }
             }
-            goto place;
-        }
-
-        /* ---------------- 4. collisions ---------------- */
-        if (BS8(rec + 6) == 4 || BS8(rec + 6) == 6)
-            hit = b_8038DA78_sweep_hit(rec, rec + 0x2C);
-        else
-            hit = b_8038DA78_sweep_hit(rec, prevp);
-        if (hit != 0) WU8(rec + 7, (u32)(BS8(rec + 7) | 0x80));
-        wall = ext_800ADD58_raycast(prevp, rec + 0x20, frame, f20, 0, 0xFFFF) != 0;
-        if (wall) {
+        } else {
             s32 k;
-            WU8(rec + 7, (u32)(BS8(rec + 7) | 0x80));
-            k = BS8(rec + 6);
-            if (k == 2) {
-                if (hit != 0) goto car_hit;
-                if (BF32(rec + 8) <= dt()) goto car_hit;   /* fuse expiring: explode */
-                bounce(rec, frame, 0, FC(0x3F666666));
-                {
-                    f32 r = ext_8008B2E4(3.0f);
-                    u32 st[6];
-                    st[0] = f2u(1.0f); st[1] = f2u(0.0f);
-                    st[2] = (u32)trunc_w(r + 70.0f);
-                    st[3] = (u32)BS8(rec + 4); st[4] = 0; st[5] = 0x80;
-                    ext_800AEFE0(rec + 0x20, 0x801141B0u, f2u(400.0f), f2u(0.0f), st);
-                }
-            } else if (k == 3) {
-                s32 fl = BS8(rec + 7);
-                if (fl & 2) {
-                    if (fabsf(BF32(rec + 0x14)) < 10.0f && fabsf(BF32(rec + 0x1C)) < 10.0f) {
-                        WF32(rec + 8, FC(0x33D6BF95));
-                        ext_800ABCC8(0x80394CFCu /* "WPR_MINE" */, -2, rec + 0x20, 0,
-                                     (u32)BS8(rec + 4), 1, 0);
+            s32 car_hit = 0;   /* the sweep or the fuse hit a car: damage or explode, then place */
+
+            /* ---------------- 4. collisions ---------------- */
+            if (BS8(rec + 6) == 4 || BS8(rec + 6) == 6)
+                hit = b_8038DA78_sweep_hit(rec, rec + 0x2C);
+            else
+                hit = b_8038DA78_sweep_hit(rec, prevp);
+            if (hit != 0) WU8(rec + 7, (u32)(BS8(rec + 7) | 0x80));
+            wall = ext_800ADD58_raycast(prevp, rec + 0x20, frame, f20, 0, 0xFFFF) != 0;
+            if (wall) {
+                WU8(rec + 7, (u32)(BS8(rec + 7) | 0x80));
+                k = BS8(rec + 6);
+                if (k == 2) {
+                    if (hit != 0 || BF32(rec + 8) <= dt()) {   /* fuse expiring: explode */
+                        car_hit = 1;
                     } else {
-                        bounce(rec, frame, 0, FC(0x3ECCCCCD));
+                        bounce(rec, frame, 0, FC(0x3F666666));
+                        {
+                            f32 r = ext_8008B2E4(3.0f);
+                            u32 st[6];
+                            st[0] = f2u(1.0f); st[1] = f2u(0.0f);
+                            st[2] = (u32)trunc_w(r + 70.0f);
+                            st[3] = (u32)BS8(rec + 4); st[4] = 0; st[5] = 0x80;
+                            ext_800AEFE0(rec + 0x20, 0x801141B0u, f2u(400.0f), f2u(0.0f), st);
+                        }
                     }
+                } else if (k == 3) {
+                    s32 fl = BS8(rec + 7);
+                    if (fl & 2) {
+                        if (fabsf(BF32(rec + 0x14)) < 10.0f && fabsf(BF32(rec + 0x1C)) < 10.0f) {
+                            WF32(rec + 8, FC(0x33D6BF95));
+                            ext_800ABCC8(0x80394CFCu /* "WPR_MINE" */, -2, rec + 0x20, 0,
+                                         (u32)BS8(rec + 4), 1, 0);
+                        } else {
+                            bounce(rec, frame, 0, FC(0x3ECCCCCD));
+                        }
+                    } else {
+                        WU8(rec + 7, (u32)(fl | 2));
+                        bounce(rec, frame, 1, 15.0f);
+                    }
+                } else if (k == 4 || k == 6) {
+                    u32 fx;
+                    explode(rec, rec + 0x2C, mag);
+                    fx = BU32(rec + 0x5C);
+                    WF32(rec + 8, FC(0x33D6BF95));
+                    if (fx != 0) WU32(fx + 8, BU32(fx + 8) | 0x1000u);
                 } else {
-                    WU8(rec + 7, (u32)(fl | 2));
-                    bounce(rec, frame, 1, 15.0f);
+                    wall_decal(rec, f22);
                 }
-            } else if (k == 4 || k == 6) {
-                u32 fx;
-                explode(rec, rec + 0x2C, mag);
-                fx = BU32(rec + 0x5C);
+            } else if (hit == 0) {
+                k = BS8(rec + 6);
+                if (BF32(rec + 8) <= dt() && (k == 2 || k == 4 || k == 6)) {
+                    if (k == 4 || k == 6) explode(rec, rec + 0x2C, mag);
+                    else explode(rec, prevp, mag);
+                    {
+                        u32 fx = BU32(rec + 0x5C);
+                        if (fx != 0) WU32(fx + 8, BU32(fx + 8) | 0x1000u);
+                    }
+                    WF32(rec + 8, FC(0x33D6BF95));
+                }
+            } else {
+                car_hit = 1;
+            }
+            if (car_hit) {
+                k = BS8(rec + 6);
                 WF32(rec + 8, FC(0x33D6BF95));
-                if (fx != 0) WU32(fx + 8, BU32(fx + 8) | 0x1000u);
-            } else {
-                wall_decal(rec, f22);
-            }
-            goto place;
-        }
-        if (hit == 0) {
-            s32 k;
-            if (!(BF32(rec + 8) <= dt())) goto place;
-            k = BS8(rec + 6);
-            if (k != 2 && k != 4 && k != 6) goto place;
-            if (k == 4 || k == 6) explode(rec, rec + 0x2C, mag);
-            else explode(rec, prevp, mag);
-            {
-                u32 fx = BU32(rec + 0x5C);
-                if (fx != 0) WU32(fx + 8, BU32(fx + 8) | 0x1000u);
-            }
-            WF32(rec + 8, FC(0x33D6BF95));
-            goto place;
-        }
-    car_hit:
-        {
-            s32 k = BS8(rec + 6);
-            WF32(rec + 8, FC(0x33D6BF95));
-            if (k == 2 || k == 4 || k == 6) {
-                u32 fx = BU32(rec + 0x5C);
-                if (fx != 0) WU32(fx + 8, BU32(fx + 8) | 0x1000u);
-                if (BS8(rec + 6) == 4 || BS8(rec + 6) == 6) explode(rec, rec + 0x2C, mag);
-                else explode(rec, prevp, mag);
-            } else {
-                s32 amount = mag;
-                if (BS8(rec + 7) & 1) amount = trunc_w((f32)amount * FC(0x3EB33333));
-                b_8038D3A4_apply_damage(pl, hit, amount);
-                wall_decal(rec, f22);
+                if (k == 2 || k == 4 || k == 6) {
+                    u32 fx = BU32(rec + 0x5C);
+                    if (fx != 0) WU32(fx + 8, BU32(fx + 8) | 0x1000u);
+                    if (BS8(rec + 6) == 4 || BS8(rec + 6) == 6) explode(rec, rec + 0x2C, mag);
+                    else explode(rec, prevp, mag);
+                } else {
+                    s32 amount = mag;
+                    if (BS8(rec + 7) & 1) amount = trunc_w((f32)amount * FC(0x3EB33333));
+                    b_8038D3A4_apply_damage(pl, hit, amount);
+                    wall_decal(rec, f22);
+                }
             }
         }
-
-    place:
         /* ---------------- 6. placement + flag phase ---------------- */
         if ((BS8(rec + 7) & 0x70) == 0) {
             WF32(rec + 0x2C, BF32(prevp));

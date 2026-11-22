@@ -14,7 +14,6 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
-#undef player_cleanup_slots
 void pp_res_slot_activate(s32 index);
 void pp_res_release_by_id(s32 id);
 void race_load_slots_reset(void);
