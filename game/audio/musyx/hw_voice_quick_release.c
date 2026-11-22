@@ -9,6 +9,8 @@
 #include "musyx_native.h"
 #include "rom_calls.h"
 
+void pp_hw_env_release(AudioState *audio);
+
 void pp_hw_voice_quick_release(s32 index, u8 release);
 
 void pp_hw_voice_quick_release(s32 index, u8 release)
@@ -16,7 +18,7 @@ void pp_hw_voice_quick_release(s32 index, u8 release)
     AudioState *voice = MX_VOICE(index);
     voice->release_count = 20;
     if (release) {
-        hw_env_release(MX_ADDR(voice));
+        pp_hw_env_release(voice);
     }
 }
 

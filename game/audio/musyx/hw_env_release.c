@@ -11,9 +11,9 @@
 #include "native/types.h"
 #include "native/nat.h"
 
-void pp_hw_env_release(heap_8010FC80_3328 *audio);
+void pp_hw_env_release(AudioState *audio);
 
-void pp_hw_env_release(heap_8010FC80_3328 *audio)
+void pp_hw_env_release(AudioState *audio)
 {
     audio->env_state = 3;
     audio->step = 0;
@@ -25,7 +25,7 @@ void pp_hw_env_release(heap_8010FC80_3328 *audio)
 PPRet pp_thunk_hw_env_release(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_hw_env_release((heap_8010FC80_3328 *)nat_obj_at(NAT_SID_heap_8010FC80_3328, a[0].v.i));
+    pp_hw_env_release((AudioState *)nat_ptr(a[0].v.i));
     return r;
 }
 const PPPortInfo pp_info_hw_env_release = { "hw_env_release", 0x80011A3Cu, "i", 'v', 32, pp_thunk_hw_env_release, 'g' };

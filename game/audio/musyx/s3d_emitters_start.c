@@ -23,6 +23,7 @@
 #include "native/nat_bounds.h"
 #include "native/nat_s3d.h"
 #include "rom_calls.h"
+void pp_s3d_fx_params_set(Emitter *em, f32 vol, f32 xPan, f32 yPan, f32 zPan, f32 doppler);
 u32 pp_synthFXStart(u16 identifier, u8 first, u8 second);
 
 void pp_s3d_emitters_start(void);
@@ -64,7 +65,7 @@ void pp_s3d_emitters_start(void)
                 } else {
                     state->fade = 0.0f;
                     state->flags |= 1048576;
-                    s3d_fx_params_set(nat_map_n64(state), entry->distance, entry->first, entry->second, entry->third, entry->fourth);
+                    pp_s3d_fx_params_set(state, entry->distance, entry->first, entry->second, entry->third, entry->fourth);
                     state->flags &= ~131072u;
                     if (group->active != NULL)
                         group->active = group->active->next;

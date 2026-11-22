@@ -44,8 +44,7 @@ void pp_hw_voices_alloc(u16 count, u32 frequency)
     hw.sfd_used1 = 0;
     hw.sfd_used0 = 0;
     hw.work_buffer = mx_alloc(664, 0);
-    rom_bzero(hw.work_buffer, 664);
-    rom_osWritebackDCache(hw.work_buffer, 664);
+    memset(nat_map_host(hw.work_buffer), 0, 664);
 }
 
 PPRet pp_thunk_hw_voices_alloc(const PPArg *a)

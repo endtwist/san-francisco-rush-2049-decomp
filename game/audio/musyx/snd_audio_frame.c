@@ -24,6 +24,7 @@
 #include "native/nat_bounds.h"
 #include "musyx_native.h"
 #include "rom_calls.h"
+void pp_hw_codebook_cache_age(void);
 void pp_hw_dma_list_reset(void);
 void pp_hw_task_wait(void);
 void pp_hw_task_submit_frame(void);
@@ -49,20 +50,17 @@ void pp_snd_audio_frame(void)
     u16 offset;
     u16 count;
     u16 target;
-    u32 mask;
     pp_hwIRQEnterCritical();
-    mask = __osDisableInt();
     if (hw.ai_playing_index == 0)
         target = (u16)(hw.ai_buffer_count - 1);
     else
         target = (u16)(hw.ai_playing_index - 1);
-    __osRestoreInt(mask);
     if (snd_engine.initialized != 0)
         pp_s3dHandle();
     if (hw.last_built_index != 65535) {
         pp_hw_dma_wait();
         pp_hw_dma_list_reset();
-        hw_codebook_cache_age();
+        pp_hw_codebook_cache_age();
         pp_hw_frame_begin();
         if (target != hw.last_built_index) {
             pp_hw_voice_positions_latch();

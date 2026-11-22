@@ -12,7 +12,7 @@
 #include "rom_calls.h"
 #include "native/types.h"
 #include "native/nat.h"
-void pp_sndConvertMs(u32 time);
+void pp_sndConvertMs(u32 *time);
 
 u8 pp_synth_mcmd_panning(VoiceState *voice, MacroCommand *command);
 
@@ -24,7 +24,7 @@ u8 pp_synth_mcmd_panning(VoiceState *voice, MacroCommand *command)
         (voice->flags = voice->flags | 65536);
         time = (command->word0 >> 16) & 65535;
         (voice->pan_ramp_time = time);
-        pp_sndConvertMs(nat_map_n64(&voice->pan_ramp_time));
+        pp_sndConvertMs(&voice->pan_ramp_time);
         (voice->panning38 = ((command->word0 >> 8) & 255) << 16);
         offset = (s8)command->word1;
         (voice->pan_target = ((u32)offset << 16) + voice->panning38);

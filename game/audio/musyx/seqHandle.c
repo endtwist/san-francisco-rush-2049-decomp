@@ -21,6 +21,7 @@
 #include "native/types.h"
 #include "musyx_native.h"
 #include "rom_calls.h"
+u8 pp_seq_track_events_handle(void);
 void pp_seq_track_time_advance(void);
 s32 pp_seq_note_keyoffs_handle(void);
 void pp_seq_pitchbend_stream_handle(void);
@@ -100,7 +101,7 @@ void pp_seqHandle(void)
                 pp_seq_tick_rate_update();
                 pp_seq_master_time_advance();
                 first = (u8)pp_seq_pattern_list_handle();
-                second = (u8)seq_track_events_handle();
+                second = (u8)pp_seq_track_events_handle();
                 pp_seq_pitchbend_stream_handle();
                 pp_seq_modwheel_stream_handle();
                 pp_seq_track_time_advance();

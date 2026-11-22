@@ -11,7 +11,7 @@
 #include "native/nat_idx.h"
 #include "../nat_frame.h"
 #include "rom_calls.h"
-void pp_sndConvertMs(u32 time);
+void pp_sndConvertMs(u32 *time);
 
 u8 pp_synth_mcmd_setup_lfo(VoiceState *state, MacroCommand *command);
 
@@ -23,7 +23,7 @@ u8 pp_synth_mcmd_setup_lfo(VoiceState *state, MacroCommand *command)
     u32 period;
     index = (u8)(command->word0 >> 8);
     *slot = (u16)(command->word0 >> 16);
-    pp_sndConvertMs(nat_map_n64(slot));
+    pp_sndConvertMs(slot);
     period = *slot;
     if (index == 0) {
         if (state->lfo_vj_period_16C != 0)

@@ -26,6 +26,9 @@
 #include "native/nat_stage.h"
 #include "native/nat_s3d.h"
 #include "rom_calls.h"
+s32 pp_s3d_starting_emitter_add(Emitter *object, f32 distance, f32 first, f32 second, f32 third, f32 fourth);
+void pp_s3d_running_emitter_add(Emitter *object, f32 distance);
+void pp_s3d_fx_params_set(Emitter *em, f32 vol, f32 xPan, f32 yPan, f32 zPan, f32 doppler);
 void pp_s3d_emitters_start(void);
 u32 pp_synthFXStart(u16 identifier, u8 first, u8 second);
 s32 pp_synthSendKeyOff(u32 key);
@@ -82,7 +85,7 @@ void pp_s3dHandle(void)
                     emitter->flags |= 524288;
                     emitter->flags &= (u32)~131072;
                 } else if (emitter->flags & 1) {
-                    if (s3d_starting_emitter_add(nat_map_n64(emitter), volume, pan_x, pan_y, pan_z, doppler))
+                    if (pp_s3d_starting_emitter_add(emitter, volume, pan_x, pan_y, pan_z, doppler))
                         continue;
                 } else {
                     emitter->handle = (u32)pp_synthFXStart(emitter->sound_id, 127, 64);
@@ -106,7 +109,7 @@ void pp_s3dHandle(void)
             }
             if (emitter->handle != 4294967295u) {
                 if (emitter->flags & 1)
-                    s3d_running_emitter_add(nat_map_n64(emitter), volume);
+                    pp_s3d_running_emitter_add(emitter, volume);
                 if (volume == 0.0f && (emitter->flags & 4)) {
                     pp_synthSendKeyOff(emitter->handle);
                     emitter->handle = 4294967295u;
@@ -115,7 +118,7 @@ void pp_s3dHandle(void)
                     else
                         emitter->flags |= 262144;
                 } else {
-                    s3d_fx_params_set(nat_map_n64(emitter), volume, pan_x, pan_y, pan_z, doppler);
+                    pp_s3d_fx_params_set(emitter, volume, pan_x, pan_y, pan_z, doppler);
                 }
             }
             if (emitter->flags & 1048576) {

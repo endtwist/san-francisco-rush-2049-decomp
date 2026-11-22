@@ -21,6 +21,7 @@
 #include "native/nat_bounds.h"
 #include "musyx_native.h"
 #include "rom_calls.h"
+void pp_hw_voice_build_sfd(AudioState *voice, u32 unused, u32 bit_index);
 
 void pp_hw_subframe_build(u32 output, u16 samples);
 
@@ -50,7 +51,7 @@ void pp_hw_subframe_build(u32 output, u16 samples)
             changed = changed | (1u << (voice->bit_index & 31));
         }
         if (voice->active != 0) {
-            hw_voice_build_sfd(MX_ADDR(voice), samples, active);
+            pp_hw_voice_build_sfd(voice, samples, active);
             active++;
         }
     }
