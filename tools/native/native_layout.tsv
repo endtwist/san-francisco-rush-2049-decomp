@@ -38017,7 +38017,7 @@ member	CollVert	frac	0x6	6	2	1	2	be	u16			heap_types.spec	20
 member	PlaceLayout	w	0x0	0	4	32	4	be	s32			heap_types.spec	20
 member	BodyCurve	v	0x0	0	4	9	4	be	f32			heap_types.spec	20
 member	AngleVec	v	0x0	0	4	3	4	be	f32			heap_types.spec	20
-member	PakImageObj	image	0x8	0	4	1	4	be	ptr			heap_types.spec	20
+member	PakImageObj	image	0x8	0	4	1	4	be	ptr	PakNoteHandle		heap_types.spec	20
 member	PakImageObj	linked	0x2C	8	4	1	4	be	s32			heap_types.spec	20
 member	HudAnchorRow	x	0x0	0	4	4	8	be	s32			heap_types.spec	20
 member	HudAnchorRow	y	0x4	16	4	4	8	be	s32			heap_types.spec	20

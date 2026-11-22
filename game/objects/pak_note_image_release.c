@@ -13,6 +13,8 @@
 #include "native/nat.h"
 #include "native/nat_thunk.h"
 #include "rom_calls.h"
+#undef pak_note_image_free   /* the converted function (save/pak_note_image_free.c), called directly */
+void pp_pak_note_image_free(PakNoteHandle *h);
 
 void pp_pak_note_image_release(PakImageObj *obj);
 
@@ -20,7 +22,7 @@ void pp_pak_note_image_release(PakImageObj *obj)
 {
     if (obj->linked != 0) {
         if (obj->image != NULL) {
-            pak_note_image_free(nat_map_n64(obj->image));
+            pp_pak_note_image_free(obj->image);
             obj->linked = 0;
         }
     }

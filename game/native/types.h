@@ -23455,7 +23455,7 @@ struct AngleVec {
 
 /* PakImageObj: 16 bytes native, 48 bytes N64 */
 struct PakImageObj {
-    void *image;  /* N64 +0x8 */
+    PakNoteHandle *image;  /* N64 +0x8 */
     s32 linked;  /* N64 +0x2C */
 };
 

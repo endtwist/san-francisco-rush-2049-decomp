@@ -28,6 +28,8 @@
 #include "native/nat_lock_ids.h"
 void pp_text_draw(s16 x, s16 y, const u8 *object);
 #undef snd_play
+#undef viGetTimeToDeadline
+f32 pp_shim_viGetTimeToDeadline(void);   /* runtime/shims/shims.c: (deadline - tick) * seconds per tick */
 #undef text_color_set
 #undef text_depth_set
 #undef text_font_set
@@ -68,7 +70,7 @@ s32 pp_hud_time_remaining_clock(s32 arg0)
         return 1;
     if (mode == 0 || mode == 1 || mode == 3)
         return 1;
-    left = viGetTimeToDeadline();
+    left = pp_shim_viGetTimeToDeadline();
     s0 = pp_f2i_s32(left);
     if (s0 < 0)
         s0 = 0;
