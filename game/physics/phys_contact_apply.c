@@ -30,13 +30,7 @@
 #include "native/nat_thunk.h"
 #include "native/types.h"
 #include "native/nat.h"
-
-typedef struct ContactRecord {
-    const CollPoly *poly;     /* +0 */
-    f32 m[9];                 /* +4: the face basis; the corner's face-space offset is m[3..5] */
-    s16 idx;                  /* +40: the corner */
-    f32 k;                    /* +44: the depth */
-} ContactRecord;
+#include "physics/contact_native.h"   /* ContactRecord */
 
 #define RUN(last, first, n) _Static_assert(offsetof(Car, last) - offsetof(Car, first) == ((n) - 1) * sizeof(f32), "Car." #first " is not " #n " consecutive floats")
 RUN(UV_22_30C, UV_00_2EC, 9);

@@ -11,13 +11,20 @@
  * target, a computed call that stays a registry call with the node's N64 address (the eight observed targets are units of this branch;
  * their native form is a dispatch table once they are converted, nat_dispatch.h).
  *
+ * skid_marks_fade is the native function, called directly. The callback word is a ROM address and no model member holds a function pointer or
+ * dispatch id yet (nat_dispatch.h lists the targets; the generator and serializer do not carry them), so the computed call stays a registry call.
+ *
  * ROM: 0x800B0868 (116 bytes)
+ * dc-direct: 0x800B066C=audio/skid_marks_fade.c
  */
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
 #undef PhysicsObjectList_Update   /* rom_calls.h names the callers' macro; this file defines the function */
+#undef skid_marks_fade             /* the converted function, called directly */
+
+void pp_skid_marks_fade(void);
 
 void PhysicsObjectList_Update(void);
 
@@ -36,7 +43,7 @@ void PhysicsObjectList_Update(void)
         if (next != NULL)
             next = node->next;
     }
-    skid_marks_fade();
+    pp_skid_marks_fade();
 }
 
 PPRet pp_thunk_PhysicsObjectList_Update(const PPArg *a)

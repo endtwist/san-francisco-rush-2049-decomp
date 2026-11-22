@@ -2,66 +2,111 @@
  * phys_phase_a_tail — car-vs-car contact test at the end of phase A.
  *
  * Also called by the sim step for cars not stepped this tick. Returns at once if
- * the lock byte at 0x8017A4D8 is set and game_mode is not 1, if car+0x7EA is 0, or
- * if game_mode is 2. Otherwise, for every later car in the six-car array (ending
- * at 0x8014D280) that has car+0x7C8 and +0x7EA set, and whose bounding spheres
- * (radius car+0x654) overlap, it takes each of the four body corners of this car
- * into the other car's frame and calls PointInBody; the first corner inside calls
- * setFBCollisionForce and ends the test. The same is then tried with the roles
- * swapped. The 5.0 passed to both is a ROM immediate.
+ * the lock byte (tail_lock) is set and game_mode is not 1, if the car's done_a flag (+0x7EA) is 0, or
+ * if game_mode is 2. Otherwise, for every later car in the six-car array that has
+ * in_game_7C8 and done_a set, and whose bounding spheres (colrad) overlap, it takes each of the
+ * four body corners of this car (BODYR) into the other car's frame and tests the corner with PointInBody;
+ * the first corner inside calls setFBCollisionForce and ends the test. The same is then tried with
+ * the roles swapped. The 5.0 is the height limit of the body test.
  *
  * ROM: 0x800CED3C (816 bytes)
+ * Native: takes the car; the later cars are the following elements of `cars`. The body corners (BODYR), the world positions (reckonRWR) and the
+ * matrices (reckon_UV) are runs of consecutive floats of the record (checked below). The three vector callees, PointInBody and
+ * setFBCollisionForce are the native functions, called directly with the locals of the original's frame (the offset vector d, the corner in the
+ * other frame q and the corner in world space p).
+ *
+ * dc-direct: 0x800A61B0=math/mat3_mul_vec3.c, 0x8009E820=math/vec3_mul_mat3.c, 0x800CEC8C=physics/PointInBody.c, 0x800CE358=physics/setFBCollisionForce.c
  */
-#include "physics/physai.h"
+#include <stddef.h>
+#include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
 #include "rom_calls.h"
-#include "state.h"
+#undef PointInBody          /* the converted functions, called directly */
+#undef mat3_mul_vec3
+#undef vec3_mul_mat3
 
-#define G_TAIL_LOCK  0x8017A4D8u
-#define G_MODE       0x8014A110u
-#define CARS_END     0x8014D280u
+_Static_assert(offsetof(Car, BODYR_3_z_120) == offsetof(Car, BODYR_0_x) + 11 * sizeof(f32), "the body corners are not twelve consecutive floats");
+_Static_assert(offsetof(Car, reckon_UV_22) == offsetof(Car, reckon_UV_00) + 8 * sizeof(f32), "reckon_UV is not nine consecutive floats");
+_Static_assert(offsetof(Car, reckonRWR) + 3 * sizeof(f32) == offsetof(Car, reckon_UV_00), "reckonRWR is not followed by the matrix");
 
-/* corner c of a (in a's frame) relative to b, in b's frame -> q; nonzero hit */
-static int corner_hits(u32 a, u32 b, u32 c, u32 p, u32 q)
+void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);
+void vec3_mul_mat3(const f32 *vec, f32 *out, const f32 *mat);
+s32 PointInBody(const Car *car, const f32 point[3], f32 ymax);
+void pp_setFBCollisionForce(Car *m, Car *m1, Car *m2, const f32 *dir, const f32 *pos);
+void phys_phase_a_tail(Car *car);
+
+#define HEIGHT_LIMIT 5.0f   /* PointInBody's ymax */
+
+/* the matrix of a car's reckoned orientation */
+static const f32 *reckon_matrix(const Car *car) { return &car->reckon_UV_00; }
+/* the four corners of a car's body box: [corner][x y z] */
+static const f32 *body_corners(const Car *car) { return &car->BODYR_0_x; }
+
+/* corner c of car a (in a's frame) taken into car b's frame -> q; nonzero when it lies inside b */
+static s32 corner_hits(const Car *a, const Car *b, const f32 *corner, f32 *p, f32 *q)
 {
-    vec3_mul_mat3(c, p, a + 0x7A0);
-    for (u32 k = 0; k < 3; k++) STF(p + 4 * k, LDF(a + 0x794 + 4 * k) + LDF(p + 4 * k));
-    for (u32 k = 0; k < 3; k++) STF(p + 4 * k, LDF(p + 4 * k) - LDF(b + 0x794 + 4 * k));
-    mat3_mul_vec3(p, q, b + 0x7A0);
-    return PointInBody(b, q, 5.0f) != 0;
+    s32 k;
+
+    vec3_mul_mat3(corner, p, reckon_matrix(a));
+    for (k = 0; k < 3; k++)
+        p[k] = a->reckonRWR[k] + p[k];
+    for (k = 0; k < 3; k++)
+        p[k] = p[k] - b->reckonRWR[k];
+    mat3_mul_vec3(p, q, reckon_matrix(b));
+    return PointInBody(b, q, HEIGHT_LIMIT) != 0;
 }
 
-void phys_phase_a_tail(u32 car)
+/* phys_phase_a_tail @ 0x800CED3C */
+void phys_phase_a_tail(Car *car)
 {
-    PP_FRAME(fp, 40);
-    const u32 d = fp + 0, p = fp + 12, q = fp + 24;
-    if (LD(tail_lock) && LD(g_game_mode) != 1)
+    f32 d[3];      /* the frame's +0 */
+    f32 p[3];      /* +12 */
+    f32 q[3];      /* +24 */
+    const Car *end = &cars[sizeof cars / sizeof cars[0]];
+    Car *other;
+
+    if (tail_lock && game_mode != 1)
         return;
-    if (!LDB(car + 0x7EA))
+    if (!car->done_a)
         return;
-    if (LD(g_game_mode) == 2)
+    if (game_mode == 2)
         return;
-    for (u32 o = car + PA_CAR_STRIDE; o < CARS_END; o += PA_CAR_STRIDE) {
-        if (!LDH(o + 0x7C8) || !LDB(o + 0x7EA))
+    for (other = car + 1; other < end; other++) {
+        f32 dist2;
+        f32 radii;
+        s32 k;
+        s32 corner;
+
+        if (!other->in_game_7C8 || !other->done_a)
             continue;
-        for (u32 k = 0; k < 3; k++) STF(d + 4 * k, LDF(car + 0x794 + 4 * k) - LDF(o + 0x794 + 4 * k));
-        f32 l = 0.0f;
-        for (u32 k = 0; k < 3; k++) l = l + LDF(d + 4 * k) * LDF(d + 4 * k);
-        f32 rr = LDF(car + 0x654) + LDF(o + 0x654);
-        if (l > rr * rr)
+        for (k = 0; k < 3; k++)
+            d[k] = car->reckonRWR[k] - other->reckonRWR[k];
+        dist2 = 0.0f;
+        for (k = 0; k < 3; k++)
+            dist2 = dist2 + d[k] * d[k];
+        radii = car->colrad + other->colrad;
+        if (dist2 > radii * radii)
             continue;
-        for (u32 c = car + 0xF4; c != car + 0xF4 + 48; c += 12) {
-            if (corner_hits(car, o, c, p, q)) {
-                pp_call_v(0x800CE358u, "iiiiif", "setFBCollisionForce", 6, pp_ai(car), pp_ai(car), pp_ai(o), pp_ai(d), pp_ai(q),
-                          pp_af(5.0f));
+        for (corner = 0; corner < 4; corner++) {
+            if (corner_hits(car, other, &body_corners(car)[3 * corner], p, q)) {
+                pp_setFBCollisionForce(car, car, other, d, q);
                 return;
             }
         }
-        for (u32 c = o + 0xF4; c != o + 0xF4 + 48; c += 12) {
-            if (corner_hits(o, car, c, p, q)) {
-                pp_call_v(0x800CE358u, "iiiiif", "setFBCollisionForce", 6, pp_ai(car), pp_ai(o), pp_ai(car), pp_ai(d), pp_ai(q),
-                          pp_af(5.0f));
+        for (corner = 0; corner < 4; corner++) {
+            if (corner_hits(other, car, &body_corners(other)[3 * corner], p, q)) {
+                pp_setFBCollisionForce(car, other, car, d, q);
                 return;
             }
         }
     }
 }
+
+PPRet pp_thunk_phys_phase_a_tail(const PPArg *a)
+{
+    PPRet r; memset(&r, 0, sizeof r);
+    phys_phase_a_tail((Car *)nat_ptr(a[0].v.i));
+    return r;
+}
+const PPPortInfo pp_info_phys_phase_a_tail = { "phys_phase_a_tail", 0x800CED3Cu, "i", 'v', 32, pp_thunk_phys_phase_a_tail, 'h' };

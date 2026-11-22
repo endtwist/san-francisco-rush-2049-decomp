@@ -33,25 +33,16 @@ void bsp_sim_thread(u32 arg);
 void bv_mode_build(void);
 void bg_gfx_init(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6, u32 s7);
 s32  bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, u32 arena);
+/* the scheduler's registry entries (boot_sched.c: native, typed OSSched / OSScTask) */
+PPRet bs_thunk_create(const PPArg *a), bs_thunk_main(const PPArg *a), bs_thunk_main_cmd(const PPArg *a), bs_thunk_retrace(const PPArg *a), bs_thunk_rsp(const PPArg *a),
+      bs_thunk_rdp(const PPArg *a), bs_thunk_ready(const PPArg *a), bs_thunk_complete(const PPArg *a), bs_thunk_append(const PPArg *a), bs_thunk_exec(const PPArg *a),
+      bs_thunk_yield(const PPArg *a), bs_thunk_schedule(const PPArg *a), bs_thunk_vi_tick(const PPArg *a);
 void bsp_vi_tick_start(void);
 void bv_time_enable(void);
 void bv_time_disable(void);
 void bv_empty(void);
 void bv_deadline_set(f32 secs);
 void bv_deadline_add(f32 secs);
-void bs_create_scheduler(u32 sc, u32 stack, s32 pri, u32 mode, u32 fields);
-void bs_main(u32 sc);
-void bs_main_cmd(u32 sc);
-void bs_on_retrace(u32 sc);
-void bs_handle_rsp(u32 sc);
-void bs_handle_rdp(u32 sc);
-u32  bs_task_ready(u32 sc, u32 t);
-s32  bs_task_complete(u32 sc, u32 t);
-void bs_append_list(u32 sc, u32 t);
-void bs_exec(u32 sc, u32 sp, u32 dp);
-void bs_yield(u32 sc);
-s32  bs_schedule(u32 sc, u32 spp, u32 dpp, s32 av);
-void bs_vi_mode_tick(void);
 
 #define RET0 PPRet r; memset(&r, 0, sizeof r)
 #define I(k) (a[k].v.i)
@@ -82,35 +73,22 @@ static PPRet t_tdis(const PPArg *a) { RET0; (void)a; bv_time_disable(); return r
 static PPRet t_empty(const PPArg *a){ RET0; (void)a; bv_empty(); return r; }
 static PPRet t_dset(const PPArg *a) { RET0; bv_deadline_set(a[0].v.f); return r; }
 static PPRet t_dadd(const PPArg *a) { RET0; bv_deadline_add(a[0].v.f); return r; }
-static PPRet t_sc_create(const PPArg *a)  { RET0; bs_create_scheduler(I(0), I(1), (s32)I(2), I(3), I(4)); return r; }
-static PPRet t_sc_main(const PPArg *a)    { RET0; bs_main(I(0)); return r; }
-static PPRet t_sc_cmd(const PPArg *a)     { RET0; bs_main_cmd(I(0)); return r; }
-static PPRet t_sc_retrace(const PPArg *a) { RET0; bs_on_retrace(I(0)); return r; }
-static PPRet t_sc_rsp(const PPArg *a)     { RET0; bs_handle_rsp(I(0)); return r; }
-static PPRet t_sc_rdp(const PPArg *a)     { RET0; bs_handle_rdp(I(0)); return r; }
-static PPRet t_sc_ready(const PPArg *a)   { RET0; r.i = bs_task_ready(I(0), I(1)); return r; }
-static PPRet t_sc_done(const PPArg *a)    { RET0; r.i = (u32)bs_task_complete(I(0), I(1)); return r; }
-static PPRet t_sc_append(const PPArg *a)  { RET0; bs_append_list(I(0), I(1)); return r; }
-static PPRet t_sc_exec(const PPArg *a)    { RET0; bs_exec(I(0), I(1), I(2)); return r; }
-static PPRet t_sc_yield(const PPArg *a)   { RET0; bs_yield(I(0)); return r; }
-static PPRet t_sc_sched(const PPArg *a)   { RET0; r.i = (u32)bs_schedule(I(0), I(1), I(2), (s32)I(3)); return r; }
-static PPRet t_vi_tick(const PPArg *a)    { RET0; (void)a; bs_vi_mode_tick(); return r; }
 
 #define E(nm, ad, sg, rt, fn) static const PPPortInfo hb_##nm = { #nm, ad, sg, rt, 32, fn, 'h' };
 E(boot_entry,          0x80000400u, "",      'v', t_entry)
-E(osCreateScheduler,   0x80000450u, "iiiii", 'v', t_sc_create)
-E(scMain,              0x8000063Cu, "i",     'v', t_sc_main)
-E(sched_main_cmd,           0x80000780u, "i",     'v', t_sc_cmd)
-E(sched_on_retrace,    0x80000880u, "i",     'v', t_sc_retrace)
-E(scHandleRSP,         0x80000950u, "i",     'v', t_sc_rsp)
-E(scHandleRDP,         0x80000ACCu, "i",     'v', t_sc_rdp)
-E(scTaskReady,         0x80000BA4u, "ii",    'i', t_sc_ready)
-E(__scTaskComplete,   0x80000C54u, "ii",    'i', t_sc_done)
-E(scAppendList,        0x80000D6Cu, "ii",    'v', t_sc_append)
-E(sched_start_task,    0x80000E20u, "iii",   'v', t_sc_exec)
-E(__scYield,             0x80000F88u, "i",     'v', t_sc_yield)
-E(__scSchedule,          0x80000FE8u, "iiii",  'i', t_sc_sched)
-E(vi_mode_tick,        0x80001D60u, "",      'v', t_vi_tick)
+E(osCreateScheduler,   0x80000450u, "iiiii", 'v', bs_thunk_create)
+E(scMain,              0x8000063Cu, "i",     'v', bs_thunk_main)
+E(sched_main_cmd,           0x80000780u, "i",     'v', bs_thunk_main_cmd)
+E(sched_on_retrace,    0x80000880u, "i",     'v', bs_thunk_retrace)
+E(scHandleRSP,         0x80000950u, "i",     'v', bs_thunk_rsp)
+E(scHandleRDP,         0x80000ACCu, "i",     'v', bs_thunk_rdp)
+E(scTaskReady,         0x80000BA4u, "ii",    'i', bs_thunk_ready)
+E(__scTaskComplete,   0x80000C54u, "ii",    'i', bs_thunk_complete)
+E(scAppendList,        0x80000D6Cu, "ii",    'v', bs_thunk_append)
+E(sched_start_task,    0x80000E20u, "iii",   'v', bs_thunk_exec)
+E(__scYield,             0x80000F88u, "i",     'v', bs_thunk_yield)
+E(__scSchedule,          0x80000FE8u, "iiii",  'i', bs_thunk_schedule)
+E(vi_mode_tick,        0x80001D60u, "",      'v', bs_thunk_vi_tick)
 E(vi_mode_index,       0x80001DFCu, "",      'i', t_vimode)
 E(boot_main,           0x800020F0u, "i",     'v', t_boot_main)
 E(idle_thread,         0x800021A4u, "i",     'v', t_idle)

@@ -14,11 +14,11 @@
  *
  * Native: the bodies are Car records (m, m1, m2), the players CarData records of their slots, pos and dir vectors the thunk reads into locals; the body
  * box is the twelve BODYR floats from +0xF4 (four corners), the matrices and vectors of a body consecutive floats of its record. The vector
- * callees (mat3_mul_vec3, vec3_mul_mat3, vec3_length, ForceApart) are the native functions, called directly; the battle damage is a registry call.
+ * callees (mat3_mul_vec3, vec3_mul_mat3, vec3_length, ForceApart, battle_apply_damage) are the native functions, called directly.
  *
  * ROM: 0x800CE358 (2356 bytes)
  *
- * dc-direct: 0x800A61B0=math/mat3_mul_vec3.c, 0x8009E820=math/vec3_mul_mat3.c, 0x8008B3C8=math/vec3_length.c, 0x800CE1EC=physics/ForceApart.c
+ * dc-direct: 0x800A61B0=math/mat3_mul_vec3.c, 0x8009E820=math/vec3_mul_mat3.c, 0x8008B3C8=math/vec3_length.c, 0x800CE1EC=physics/ForceApart.c, 0x8038D3A4=battle/battle_apply_damage.c
  */
 #include <math.h>
 #include "pp_rt.h"
@@ -31,11 +31,13 @@
 #undef vec3_mul_mat3
 #undef vec3_length
 #undef ForceApart
+#undef battle_apply_damage
 
 void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);
 void vec3_mul_mat3(const f32 *vec, f32 *out, const f32 *mat);
 f32 pp_vec3_length(const f32 *v);
 void ForceApart(Car *car, Car *a, Car *b, const f32 *dir);
+void battle_apply_damage(CarData *source, CarData *target, s32 amount);
 
 void pp_setFBCollisionForce(Car *m, Car *m1, Car *m2, const f32 *dir, const f32 *pos);
 
@@ -106,7 +108,7 @@ void pp_setFBCollisionForce(Car *m, Car *m1, Car *m2, const f32 *dir, const f32 
                 c1->pl_ammo = (s8)(c1->pl_ammo - 1);
                 time = 160;
                 time = (s32)((f32)time + m1->magvel_3F0 * 7.0f);
-                pp_call_v(0x8038D3A4u, "iii", "func_8038D3A4", 3, pp_ai(nat_map_n64(c1)), pp_ai(nat_map_n64(c2)), pp_ai((u32)time));
+                battle_apply_damage(c1, c2, time);
             }
         } else if (c2->pl_weapon == 5 && m1->respawn == -1 && c2->pl_refire_time <= (f32)0 && c1->clear == 0) {
             if (local_b[2] > 2.25f) {
@@ -114,7 +116,7 @@ void pp_setFBCollisionForce(Car *m, Car *m1, Car *m2, const f32 *dir, const f32 
                 c2->pl_ammo = (s8)(c2->pl_ammo - 1);
                 time = 160;
                 time = (s32)((f32)time + m2->magvel_3F0 * 7.0f);
-                pp_call_v(0x8038D3A4u, "iii", "func_8038D3A4", 3, pp_ai(nat_map_n64(c2)), pp_ai(nat_map_n64(c1)), pp_ai((u32)time));
+                battle_apply_damage(c2, c1, time);
             }
         }
     }

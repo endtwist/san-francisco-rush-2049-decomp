@@ -840,8 +840,14 @@ struct CarSpec 180
   unk_C            0xC f32
   unk_10           0x10 f32
   unk_14           0x14 f32
+  springrate       0x18 f32[4]
+  arspringrate     0x28 f32
+  cdamping         0x30 f32[4]
+  rdamping         0x40 f32[4]
   unk_50           0x50 f32
   unk_54           0x54 f32
+  drag_quad        0x58 f32
+  drag_const       0x5C f32
   tire_info_0      0x60 ptr TireDesc
   tire_info_1      0x64 ptr TireDesc
   tire_info_2      0x68 ptr TireDesc
@@ -3365,3 +3371,46 @@ array car_paint_red 0x80111611 u8 52 fixed
 array car_paint_green 0x80111655 u8 52 fixed
 array car_paint_blue 0x80111699 s8 52 fixed
 array car_model_slot 0x80142B08 s16 52 fixed
+
+# ---- lane L08, boot_sched (the RCP scheduler of the libultra-style module at 0x80000450..0x80001350, boot/boot_sched.c)
+#   A scheduler task record (OSScTask, 88 bytes): next in its list, state flags (+4: 1 RSP pending, 2 RDP pending, 0x10 yield requested, 0x20 yielded), task
+#   flags (+8: low three bits the kind, 0x20 swap the frame, 0x40 final task of the frame), the frame buffer to swap to, the embedded OSTask (+0x10: its type,
+#   1 graphics / 2 audio, and at +0x38 / +0x3C the RDP output buffer and the pointer to its size), the reply queue and message. The RDP output size is a u64
+#   in two words that the task points at.
+struct OSScSize 8
+  high 0 u32
+  low  4 u32
+struct OSScTask 88 heap
+  next        0x00 ptr OSScTask
+  state       0x04 u32
+  flags       0x08 u32
+  framebuffer 0x0C u32
+  task_type   0x10 u32
+  rdp_buffer  0x38 u32
+  rdp_size    0x3C ptr OSScSize
+  reply_queue 0x50 u32
+  reply_msg   0x54 u32
+#   The scheduler (OSSched, 0x284 bytes at 0x8002E8E8): the retrace message (type 1) and the pre-NMI message (type 4) it hands to its clients, the interrupt
+#   queue (OSMesgQueue, 24 bytes) with its 8 slots, the command queue with its 8 slots, the scheduler thread (OSThread, 432 bytes), the client list head,
+#   the audio and graphics task lists (head and tail), the tasks the RSP and RDP are running, the retrace count and the audio flag (1: an audio task is queued).
+struct OSSched 644
+  retrace_msg      0x000 u16
+  prenmi_msg       0x020 u16
+  interrupt_queue  0x040 u32[6]
+  interrupt_slots  0x058 u32[8]
+  command_queue    0x078 u32[6]
+  command_slots    0x090 u32[8]
+  thread           0x0B0 u32[108]
+  client_list      0x260 u32
+  audio_head       0x264 ptr OSScTask
+  gfx_head         0x268 ptr OSScTask
+  audio_tail       0x26C ptr OSScTask
+  gfx_tail         0x270 ptr OSScTask
+  rsp_task         0x274 ptr OSScTask
+  rdp_task         0x278 ptr OSScTask
+  retrace_count    0x27C u32
+  audio_pending    0x280 u32
+root sched 0x8002E8E8 OSSched 1
+#   the pending video mode change (vi_mode_tick, boot/boot_sched.c): the swaps left before it takes effect, and the address of the OSViMode record to set (a row of the ROM's mode table)
+global vi_mode_delay 0x8002B010 s16
+global vi_mode_next 0x8002B014 u32
