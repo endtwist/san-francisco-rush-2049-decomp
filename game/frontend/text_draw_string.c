@@ -16,6 +16,9 @@
 #include "native/nat_buf.h"
 #include "native/nat_text.h"
 #include "rom_calls.h"
+#include "text_native.h"
+u8 *pp_strcpy(u8 *dest, const u8 *src);                  /* libc/strcpy.c */
+u8 *pp_strncpy(u8 *dest, const u8 *src, u32 n);          /* libc/strncpy.c */
 s32 pp_text_byte_len(const u8 *str, s16 max);
 void pp_text_glyphs_emit(const u8 *str, u32 length);
 
@@ -23,8 +26,19 @@ void pp_text_glyphs_emit(const u8 *str, u32 length);
 
 void pp_text_draw_string(const u8 *str, s16 len);
 
-#define QLOCK nat_map_n64(&arr_801461C0[4])   /* the text display lock */
 #define QUEUE_END 800
+
+/* The text display lock: the queue of one message at arr_801461C0[4] that serialises the text command queue. The queue object is the kernel's
+ * (osCreateMesgQueue in the boot code), so it is taken and given through the kernel calls. */
+void pp_text_lock_acquire(void)
+{
+    rom_osRecvMesg(nat_map_n64(&arr_801461C0[4]), 0, 1);
+}
+
+void pp_text_lock_release(void)
+{
+    rom_osSendMesg(nat_map_n64(&arr_801461C0[4]), 0, 0);
+}
 
 /* appends one byte to the command queue */
 static void q_put(s32 at, u32 v)
@@ -43,7 +57,7 @@ static u32 f32_bits(f32 f)
 void pp_text_draw_string(const u8 *str, s16 len)
 {
     u8 frame_buf[256];
-    s32 needed, n, at;
+    s32 needed, n, at, k;
     f32 fade;
 
     if (unk_80114744.unk_0 >= 0.0f) {
@@ -52,16 +66,13 @@ void pp_text_draw_string(const u8 *str, s16 len)
         return;
     }
     if (unk_8011473C != 0) {
-        u32 buf = nat_frame_local(frame_buf, sizeof frame_buf, 256, 0);
-
         if (len < 0) {
-            rom_strcpy(buf, nat_map_n64(str));
+            pp_strcpy(frame_buf, str);
         } else {
-            rom_strncpy(buf, nat_map_n64(str), (s32)len);
+            pp_strncpy(frame_buf, str, (u32)len);
         }
-        nat_local_release(frame_buf);
     }
-    rom_osRecvMesg(QLOCK, 0, 1);
+    pp_text_lock_acquire();
     if (nat_text_q_on_get() == 0) {
         nat_text_q_on_set(1);
         text_cmd_count = 0;
@@ -84,7 +95,7 @@ void pp_text_draw_string(const u8 *str, s16 len)
     n = pp_text_byte_len(str, len);
     at = text_cmd_count;
     if (at + (needed + n + 2) >= QUEUE_END) {
-        rom_osSendMesg(QLOCK, 0, 0);
+        pp_text_lock_release();
         return;
     }
     if (track_801527A4.bank != text.font) {
@@ -135,16 +146,18 @@ void pp_text_draw_string(const u8 *str, s16 len)
         track_801527A4.shadow_color = text.color;
         q_put(at, 5);
         text_cmd_count = at + 1;
-        rom_memcpy(nat_map_n64(&NAT_AT(text_cmd_buf, at + 1)), nat_map_n64(&text.color), 4);
+        for (k = 0; k < 4; k++)
+            q_put(at + 1 + k, text.color >> (24 - 8 * k));      /* the colour word, big-endian */
         at = text_cmd_count + 4;
         text_cmd_count = at;
     }
     q_put(at, 6);
     q_put(at + 1, (u8)n);
     text_cmd_count = at + 2;
-    rom_memcpy(nat_map_n64(&NAT_AT(text_cmd_buf, at + 2)), nat_map_n64(str), n);
+    for (k = 0; k < n; k++)
+        q_put(at + 2 + k, str[k]);
     text_cmd_count = text_cmd_count + n;
-    rom_osSendMesg(QLOCK, 0, 0);
+    pp_text_lock_release();
 }
 
 PPRet pp_thunk_text_draw_string(const PPArg *a)

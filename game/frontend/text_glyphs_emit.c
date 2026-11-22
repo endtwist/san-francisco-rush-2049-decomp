@@ -15,8 +15,8 @@
 #include "native/nat_font.h"
 #include "native/nat_buf.h"
 #include "rom_calls.h"
+#include "text_native.h"
 void pp_draw_tex_rect(s32 x, s32 y, s32 right, s32 bottom, s32 s, s32 t);
-void pp_ui_palette_set(const u8 *img, s32 mode, s32 pal, s32 bank);
 void pp_ui_clip_rect_set(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
 #undef text_glyphs_emit /* rom_calls.h: the registry call macro of this function */
@@ -52,11 +52,11 @@ void pp_text_glyphs_emit(const u8 *str, u32 length)
     const u8 *s;
     s32 count, x, y, pos, prev, step, wide, ch, cur_page;
 
-    text_font_tables_refresh(0);
+    pp_text_font_tables_refresh(0);
     bank = nat_font_current();
     pp_ui_clip_rect_set(0, 0, (u32)video.width - 1, (u32)video.height - 1);
-    ui_draw_flags_set(text.flags);
-    ui_draw_flags_clear(~text.flags);
+    pp_ui_draw_flags_set(text.flags);
+    pp_ui_draw_flags_clear(~text.flags);
     ui_palette_img = NULL;
     if (text.flags & 0x20)
         text.color = (text.color & 0xFFFFFF00u) | (u8)f2u_rz(text_801146BC.fade_amount);      /* byte 3 of the big-endian colour word (0x80149B4B) */
