@@ -106,8 +106,8 @@ void *nat_foreign_host(u32 n64);   /* host address of a registered foreign objec
 /* ---- live memory view: the native state is the game's memory (the switch; native_ser.c, "live memory view").
  * nat_attach(rdram, scratch): the image becomes the residue (bytes no member or object holds) and the shadow stack the live scratch;
  * nat_boot_import(): the roots take their first values from the residue (power-on data sections). From then on addresses are read and
- * written through nat_mem_* (the accessors of pp_rt.h / core.c do it when PP_NATIVE_STATE is set). nat_mem_snapshot gives the image
- * the game would see, for consumers that still read one (HLE renderer, mixer, hashing). */
+ * written through nat_mem_* (the accessors of pp_rt.h / core.c do it when PP_NATIVE_STATE is set). The image the game would see for consumers
+ * that still read one (HLE renderer, mixer, hashing) is nat_export(dst) over a copy of the residue. */
 void nat_attach(u8 *rdram, u8 *scratch);
 int nat_is_attached(void);
 /* The roots that lie entirely inside [n64, n64 + len) leave the model (the block holds byte data that only address-based readers see: the model's members over it
@@ -126,7 +126,6 @@ void nat_mem_read(u32 a, void *dst, u32 n);
 void nat_mem_write(u32 a, const void *src, u32 n);
 void nat_mem_zero(u32 a, u32 n);
 void nat_mem_copy(u32 d, u32 s, u32 n);
-void nat_mem_snapshot(u8 *dst);
 u64 nat_cells_mark(void);
 void nat_cells_flush(u64 mark);
 

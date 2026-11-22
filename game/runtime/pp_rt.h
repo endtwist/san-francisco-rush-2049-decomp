@@ -192,13 +192,8 @@ static inline u32 pp_f2i_u32(f64 v) {
     { s32 w = (s32)v; return w < 0 ? 0xFFFFFFFFu : (u32)w; } }
 static inline u16 pp_f2i_u16(f64 v) { return (u16)pp_f2i_u32(v); }
 static inline u8  pp_f2i_u8 (f64 v) { return (u8)pp_f2i_u32(v); }
-static inline s64 pp_f2i_s64(f64 v) { return (s64)v; }
-static inline u64 pp_f2i_u64(f64 v) { return (u64)v; }
 #define pp_cv_s32 pp_f2i_s32
 #define pp_cv_s16 pp_f2i_s16
-#define pp_cv_u16 pp_f2i_u16
-#define pp_cv_s8  pp_f2i_s8
-#define pp_cv_u8  pp_f2i_u8
 #define pp_cv_u32 pp_f2i_u32
 /* div/rem: IDO guards /0 with `break 7` (game would crash); INT_MIN/-1
  * leaves INT_MIN. Host: report /0 as a fault, define the overflow case. */
@@ -208,10 +203,6 @@ static inline s32 pp_rem_s32(s32 a, s32 b) { if (!b) pp_fault("division by zero"
     return (b == -1) ? 0 : a % b; }
 static inline u32 pp_div_u32(u32 a, u32 b) { if (!b) pp_fault("division by zero", 0); return a / b; }
 static inline u32 pp_rem_u32(u32 a, u32 b) { if (!b) pp_fault("division by zero", 0); return a % b; }
-static inline s64 pp_div_s64(s64 a, s64 b) { if (!b) pp_fault("division by zero", 0); return a / b; }
-static inline s64 pp_rem_s64(s64 a, s64 b) { if (!b) pp_fault("division by zero", 0); return a % b; }
-static inline u64 pp_div_u64(u64 a, u64 b) { if (!b) pp_fault("division by zero", 0); return a / b; }
-static inline u64 pp_rem_u64(u64 a, u64 b) { if (!b) pp_fault("division by zero", 0); return a % b; }
 
 /* shadow stack frame: allocated in the scratch region, released at scope exit */
 /* pp_frame_top: pp_sp just above the innermost live shadow frame (its

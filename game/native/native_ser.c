@@ -1533,13 +1533,6 @@ void nat_mem_copy(u32 d, u32 s, u32 n)
     free(tmp);
 }
 
-/* the image the game would see: the residue with every member and object written over it (hashing, the HLE renderer's and the mixer's view) */
-void nat_mem_snapshot(u8 *dst)
-{
-    memcpy(dst, g_snap, RDRAM_MAX);
-    nat_export(dst);
-}
-
 /* kept for the registry (pp_run_port): in live mode a cell is synchronised whenever its word is touched, so a call has nothing to flush */
 u64 nat_cells_mark(void) { return 0; }
 void nat_cells_flush(u64 mark) { (void)mark; }
