@@ -8,34 +8,45 @@
  * indices at 0x8013F380 (u16 each). Nothing in it tests a collision.
  *
  * ROM: 0x800B9194 (240 bytes)
- * Native: the pool is entity_pool (EntityPool) over the 100 EffectEntity records effect_entities[]; the six cleared words are carflags[].flags and the six
- * texture ids arr_8013F380[] (the lookup writes them through the address the call is given); the six name words are ROM string addresses (arr_80117480[]).
- * pool_linked_list_init and MBOX_FindTexture_Err are registry calls on addresses until they are called directly; the free list and the links are
- * their result.
+ * Native: the pool is entity_pool (EntityPool) over the 100 EffectEntity records effect_entities[]: the free list is the records chained through their
+ * link member, the active list empty (the function pool_linked_list_init does this on a pool header, which the model holds only for the pools
+ * of untyped nodes). The six cleared words are carflags[].flags and the six texture ids arr_8013F380[] (MBOX_FindTexture_Err, called directly,
+ * returns the id); the six name words are ROM string addresses (arr_80117480[]), turned into the string by the address map.
  */
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
+
+void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);   /* hud/MBOX_FindTexture_Err.c */
 
 void pp_effect_entity_pool_init(void);
+
+#define EFFECT_ENTITY_COUNT 100
+#define TEXTURE_NAME_COUNT 6
 
 void pp_effect_entity_pool_init(void)
 {
     s32 i;
 
     entity_pool.mem = effect_entities;
-    entity_pool.count = 100;
+    entity_pool.count = EFFECT_ENTITY_COUNT;
     entity_pool.size = 88;
     entity_pool.doubly = 0;
-    pool_linked_list_init(nat_map_n64(&entity_pool));
-    for (i = 0; i < 6; i++) {
+    entity_pool.active = NULL;
+    entity_pool.free = &effect_entities[0];
+    for (i = 0; i < EFFECT_ENTITY_COUNT - 1; i++)
+        effect_entities[i].next = &effect_entities[i + 1];
+    effect_entities[EFFECT_ENTITY_COUNT - 1].next = NULL;
+    for (i = 0; i < TEXTURE_NAME_COUNT; i++) {
         NAT_AT(carflags, i).flags = 0;
     }
     if (unk_80156994 || track_index >= 6) {
-        for (i = 0; i < 6; i++) {
-            MBOX_FindTexture_Err(NAT_AT(arr_80117480, i), nat_map_n64(&NAT_AT(arr_8013F380, i)), 0, (s32)(s8)(lang.unk_0_0 - 1), 1);
+        for (i = 0; i < TEXTURE_NAME_COUNT; i++) {
+            s16 id;
+
+            (void)pp_MBOX_FindTexture_Err((const char *)nat_ptr((u32)NAT_AT(arr_80117480, i)), &id, 0, (s8)(lang.unk_0_0 - 1), 1);
+            NAT_AT(arr_8013F380, i) = (u16)id;
         }
     }
 }

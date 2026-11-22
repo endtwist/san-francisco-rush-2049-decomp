@@ -30,6 +30,8 @@ s32 prim_alloc(s32 active, const Vec3 *vertices, u16 parameter, const u32 *color
 #define QUAD_LIST_FLAG_128 0x8011421Cu /* ROM blit lists: the multi-blit of the frame quads (HUD flag 128 chooses) */
 #define QUAD_LIST_DEFAULT 0x801141D4u
 
+void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);   /* hud/MBOX_FindTexture_Err.c */
+
 void pp_view_frame_quads_create(void);
 
 void pp_view_frame_quads_create(void)

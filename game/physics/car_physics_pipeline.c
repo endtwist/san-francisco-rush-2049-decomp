@@ -9,24 +9,29 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "rom_calls.h"
-#undef car_physics_pipeline   /* rom_calls.h names the callers' macro; this file defines the function */
 
 void car_physics_pipeline(Car *car);
 
+/* the eight physics phases (physics/pa_phase_*.c, positions.c), each taking the car */
+void road(Car *car);
+void phys_phase_b(Car *car);
+void phys_phase_c(Car *car);
+void phys_phase_d(Car *car);
+void phys_phase_e(Car *car);
+void phys_phase_f(Car *car);
+void phys_phase_g(Car *car);
+void positions(Car *car);
+
 void car_physics_pipeline(Car *car)
 {
-    /* the phases are still ports reached by address (pp_call); the car goes to them as the address the map gives it */
-    u32 addr = nat_map_n64(car);
-
-    road(addr);
-    forces1(addr);
-    forces2(addr);
-    antispin(addr);
-    torques(addr);
-    accelerations(addr);
-    velocities(addr);
-    positions(addr);
+    road(car);
+    phys_phase_b(car);
+    phys_phase_c(car);
+    phys_phase_d(car);
+    phys_phase_e(car);
+    phys_phase_f(car);
+    phys_phase_g(car);
+    positions(car);
 }
 
 PPRet pp_thunk_car_physics_pipeline(const PPArg *a)
