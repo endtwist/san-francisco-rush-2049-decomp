@@ -26,6 +26,7 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
+#include "native/nat_locks.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "audio/snd_layer.h"
@@ -46,9 +47,9 @@ void pp_car_engine_sound_update(Car *vehicle);
 /* Sets the volume of a sound handle under the sound command lock. */
 static void pp_eng_volume(s32 handle, f32 value)
 {
-    rom_osRecvMesg(0x80142728u, 0, 1);
+    nat_lock_take(NAT_LOCK_SOUND);
     pp_snd_params_set(handle, -2.0f, -2.0f, -2.0f, value);
-    rom_osSendMesg(0x80142728u, 0, 0);
+    nat_lock_give(NAT_LOCK_SOUND);
 }
 
 void pp_car_engine_sound_update(Car *vehicle)

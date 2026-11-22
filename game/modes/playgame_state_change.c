@@ -191,56 +191,9 @@ static s32 pp_res_request(s32 kind, s32 skip, s32 async, s32 flag, u32 buf)
     return slot;
 }
 
-/* snd_master_volume_queue @ 0x800C9210 (private copy) */
-static u32 f32_bits(f32 v)
-{
-    u32 b;
+void pp_snd_master_volume_queue(f32 blend, f32 amount, s32 first, s32 second);
 
-    memcpy(&b, &v, sizeof b);
-    return b;
-}
-
-static void pp_snd_master_volume_queue(f32 blend, f32 amount, s32 first, s32 second)
-{
-    SndCmdSlot *cmd;
-
-    rom_osRecvMesg(0x80142728u, 0, 1);
-    cmd = (SndCmdSlot *)nat_map_host(snd_cmd_alloc());
-    cmd->kind = 10;
-    if (blend < 0.0f)
-        cmd->value = f32_bits(0.0f);
-    else
-        cmd->value = f32_bits(blend > 1.0f ? 1.0f : blend);
-    cmd->arg08 = f32_bits(amount < 0.0f ? 0.0f : amount);
-    cmd->byte0C = (s8)first;
-    cmd->byte0D = (s8)second;
-    rom_osSendMesg(0x80142728u, 0, 0);
-    rom_osSendMesg(0x801427A8u, nat_map_n64(cmd), 0);
-}
-
-/* text_font_set @ 0x800B4200 (private copy): returns the previous font */
-static s32 pp_text_font_set(s32 selection)
-{
-    s8 old = text.font;
-
-    text.font = (s8)selection;
-    if (selection != -1) {
-        text.font_slot = pp_res_slot_find(text.font + 38, -1);
-        if (text.font_slot < 0) {
-            text.font_slot = pp_res_request(text.font + 38, 0, 0, 1, 0);
-            pp_res_slot_activate(text.font_slot);
-        }
-        text.tex_slot = pp_res_slot_find(text.font + 22, -1);
-        if (text.tex_slot < 0) {
-            text.tex_slot = pp_res_request(text.font + 22, 0, 0, 0, unk_80114740);
-            pp_res_slot_activate(text.tex_slot);
-        }
-        pp_text_font_tables_refresh(old != selection);
-    }
-    if (selection == 0)
-        pp_text_spacing_set(1);
-    return old;
-}
+s32 pp_text_font_set(s32 selection);
 
 /* the voice manager of a menu state: restarted in full unless the Expansion Pak flag is set */
 static void voice_manager_restart_full(void)

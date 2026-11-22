@@ -20,6 +20,7 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
+#include "native/nat_locks.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_stage.h"
@@ -72,9 +73,9 @@ static void sound_start(Car *model)
     s32 handle = pp_snd_play(61, model->slot_7C6, 2, 2);
 
     model->sound = handle;
-    rom_osRecvMesg(0x80142728u, 0, 1);
+    nat_lock_take(NAT_LOCK_SOUND);
     pp_snd_params_set(handle, -2.0f, -2.0f, -2.0f, 0.75f);
-    rom_osSendMesg(0x80142728u, 0, 0);
+    nat_lock_give(NAT_LOCK_SOUND);
     pp_snd_volume_set(model->sound, 0.5f);
 }
 

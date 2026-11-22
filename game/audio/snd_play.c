@@ -18,6 +18,7 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
+#include "native/nat_locks.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_sndnode.h"
@@ -31,7 +32,7 @@ u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode)
     SndCmdSlot *object;
     SndNode *node;
     u32 result;
-    rom_osRecvMesg(0x80142728u, 0, 1);
+    nat_lock_take(NAT_LOCK_SOUND);
     object = pp_snd_cmd_alloc();
     object->kind = 2;
     object->value = value;
@@ -49,8 +50,8 @@ u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode)
     object->f12 = 0.0f;
     object->f16 = -2.0f;
     result = node->tag;
-    rom_osSendMesg(0x80142728u, 0, 0);
-    rom_osSendMesg(0x801427A8u, nat_map_n64(object), 0);
+    nat_lock_give(NAT_LOCK_SOUND);
+    nat_snd_cmd_send(object);
     return result;
 }
 

@@ -26,6 +26,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_host.h"
+#include "native/nat_locks.h"
 #include "native/nat_bounds.h"
 #include "nat_frame.h"
 #include "rom_calls.h"
@@ -52,6 +53,12 @@ void pp_sound_frame_update(void);
 static SndNode *node_at(u32 address)
 {
     return address ? (SndNode *)nat_obj_at(NAT_SID_heap_800992AC_5440, address) : NULL;
+}
+
+/* posts the queued command block at `address` (0: no block) to the sound thread */
+static void cmd_post(u32 address)
+{
+    nat_snd_cmd_send(address ? (const SndCmdSlot *)nat_map_host(address) : NULL);
 }
 
 /* Gives the sound its priority and files it in the priority tree: the next free 12-byte entry of the tree's array takes the sound. */
@@ -115,9 +122,9 @@ void pp_sound_frame_update(void)
         pp_tree_walk(0, snd_priority_tree_80143F60.root != 0 ? (heap_800992AC_960 *)nat_obj_at(NAT_SID_heap_800992AC_960, snd_priority_tree_80143F60.root) : NULL, &rank, pp_snd_voice_rank_apply);
         nat_snd_lock_give();
         for (i = 0; i < snd_cmds.stop_count; i++)
-            rom_osSendMesg(0x801427A8u, NAT_AT(arr_80143CF0, i), 0);
+            cmd_post(NAT_AT(arr_80143CF0, i));
         for (i = 0; i < snd_cmds.start_count; i++)
-            rom_osSendMesg(0x801427A8u, NAT_AT(arr_80143AE8, i), 0);
+            cmd_post(NAT_AT(arr_80143AE8, i));
     }
     nat_snd_lock_take();
     pp_voices_update();

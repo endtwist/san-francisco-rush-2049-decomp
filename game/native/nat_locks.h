@@ -41,10 +41,10 @@ static inline void nat_snd_lock_take(void) { nat_lock_take(NAT_LOCK_SOUND); }
 #endif
 static inline void nat_snd_lock_release(void) { nat_lock_give(NAT_LOCK_SOUND); }
 
-/* posts a filled sound command to the sound thread */
+/* posts a filled sound command to the sound thread (NULL, the command pool being exhausted, posts the message word 0) */
 static inline void nat_snd_cmd_send(const SndCmdSlot *cmd)
 {
-    (void)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(NAT_SND_QUEUE), pp_ai(nat_map_n64(cmd)), pp_ai(0));
+    (void)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(NAT_SND_QUEUE), pp_ai(cmd != NULL ? nat_map_n64(cmd) : 0u), pp_ai(0));
 }
 
 /* takes the Controller Pak lock (the serial interface queue of nat_host.h, made on first use); `message_addr` is not used */
