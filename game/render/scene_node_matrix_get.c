@@ -11,18 +11,18 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 
-u32 scene_node_matrix_get(s16 index);
+Xform *scene_node_matrix_get(s16 index);
 
-/* The node's object handle (a pointer to its transform since round 4, models.obj) as the address word the callers hold. */
-u32 scene_node_matrix_get(s16 index)
+/* The node's transform: models.obj. */
+Xform *scene_node_matrix_get(s16 index)
 {
-    return nat_map_n64(NAT_AT(models, index).obj);
+    return NAT_AT(models, index).obj;
 }
 
 PPRet pp_thunk_scene_node_matrix_get(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = scene_node_matrix_get((s16)a[0].v.i);
+    r.i = nat_map_n64(scene_node_matrix_get((s16)a[0].v.i));
     return r;
 }
 const PPPortInfo pp_info_scene_node_matrix_get = { "scene_node_matrix_get", 0x8008B3A0u, "i", 'i', 32, pp_thunk_scene_node_matrix_get, 'g' };
