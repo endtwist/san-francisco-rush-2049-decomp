@@ -32,7 +32,7 @@ u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode)
     SndNode *node;
     u32 result;
     rom_osRecvMesg(0x80142728u, 0, 1);
-    object = (SndCmdSlot *)nat_map_host((u32)pp_snd_cmd_alloc());
+    object = pp_snd_cmd_alloc();
     object->kind = 2;
     object->value = value;
     node = snd_node_alloc();

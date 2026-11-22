@@ -84,7 +84,6 @@ static void ramp(u32 *dst, u32 target, u32 rate, u32 time)
 /* the update of one voice (the original's loop body; `return` is its jump to the next voice) */
 static void voice_update(VoiceState *v, s32 index)
 {
-    u32 addr = nat_map_n64(v);
     u32 s0, a3, a1;
     s32 s1, vol;
     u32 k;

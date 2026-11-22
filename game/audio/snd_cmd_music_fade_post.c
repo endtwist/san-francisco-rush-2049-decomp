@@ -20,7 +20,7 @@ void pp_snd_cmd_music_fade_post(s32 arg0)
 {
     SndCmdSlot *slot;
     rom_osRecvMesg(0x80142728u, 0, 1);
-    slot = (SndCmdSlot *)nat_map_host((u32)pp_snd_cmd_alloc());
+    slot = pp_snd_cmd_alloc();
     slot->kind = 11;
     /* the volume is the byte at +4 of the block: the high byte of its first payload word */
     slot->value = (slot->value & 0x00FFFFFFu) | ((u32)(u8)arg0 << 24);
