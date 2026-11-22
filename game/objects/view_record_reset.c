@@ -11,7 +11,10 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "rom_calls.h"
+void mat3_copy(const f32 *src, f32 *dst);
+
+/* the identity matrix the ROM keeps at 0x8011418C (constant data) */
+static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };
 
 void pp_view_record_reset(s16 arg0);
 
@@ -35,7 +38,7 @@ void pp_view_record_reset(s16 arg0)
     v->pos_24[0] = 0.0f;
     v->pos_24[1] = 0.0f;
     v->pos_24[2] = 0.0f;
-    mat3_copy(nat_map_n64(&c_identity[0]), nat_map_n64(&v->rot_0[0]));
+    mat3_copy(identity, &v->rot_0[0]);
     v->spring_save = 0.0f;
 }
 

@@ -25,6 +25,8 @@
 #include "native/nat_thunk.h"
 #include "audio/nat_frame.h"
 #include "rom_calls.h"
+#undef effect_node_free
+void effect_node_free(EffectNode *node, s32 unlink);
 
 #define TEXT_BLU 0x80121DA0u
 #define TEXT_GRN 0x80121DA4u
@@ -44,7 +46,7 @@ void pp_track_prop_sound_init(EffectNode *obj, s16 mode)
     u16 palette_id;
 
     if (mode == 0) {
-        effect_node_free(nat_map_n64(obj), 1);
+        effect_node_free(obj, 1);
         return;
     }
     if (walk_disable != 0)

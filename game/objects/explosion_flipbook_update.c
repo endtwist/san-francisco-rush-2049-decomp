@@ -24,7 +24,9 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_thunk.h"
-#include "rom_calls.h"
+void pp_car_explosion_spawn(s16 car);
+void effect_node_free(EffectNode *node, s32 unlink);
+void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
 
 void pp_explosion_flipbook_update(EffectNode *node, s16 update, f32 *scene_pos);
 
@@ -36,7 +38,7 @@ void pp_explosion_flipbook_update(EffectNode *node, s16 update, f32 *scene_pos)
     if (!update || (node->state >= 0 && !NAT_AT(cars, node->state).enabled)) {
         scene_node_free(node->handle, 0, 0);
         node->handle = -1;
-        effect_node_free(nat_map_n64(node), 1);
+        effect_node_free(node, 1);
         return;
     }
     if (node->state >= 0) {
@@ -54,7 +56,7 @@ void pp_explosion_flipbook_update(EffectNode *node, s16 update, f32 *scene_pos)
         if (node->count == 30) {
             scene_node_free(node->handle, 0, 0);
             node->handle = -1;
-            effect_node_free(nat_map_n64(node), 1);
+            effect_node_free(node, 1);
             return;
         }
         NAT_AT(models, node->handle).id = NAT_AT(texframes, 164 + node->count).tex_id_0;
@@ -63,7 +65,7 @@ void pp_explosion_flipbook_update(EffectNode *node, s16 update, f32 *scene_pos)
             if (num_humans < 4 && (unk_80156994 || track_index >= 6) && node->count == 4)
                 pp_call_v(0x8038A408u, "ii", "func_8038A408", 2, pp_ai(nat_map_n64(NAT_AT(game_car, node->state).pos)), pp_ai((u32)(s32)node->state));
             if (node->count == 3)
-                car_explosion_spawn(node->state);
+                pp_car_explosion_spawn(node->state);
         }
     }
 }

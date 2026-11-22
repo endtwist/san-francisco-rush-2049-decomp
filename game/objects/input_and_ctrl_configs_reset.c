@@ -11,6 +11,8 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+#undef input_init
+void pp_input_init(void);
 
 void pp_input_and_ctrl_configs_reset(void);
 
@@ -19,7 +21,7 @@ void pp_input_and_ctrl_configs_reset(void)
 {
     s32 i;
 
-    input_init();
+    pp_input_init();
     profile_controls_default(nat_map_n64(&unk_8013C228[0]));
     for (i = 0; i < 4; i++)
         rom_memcpy(nat_map_n64(&ctrl_config[i]), nat_map_n64(&unk_8013C228[0]), 10);

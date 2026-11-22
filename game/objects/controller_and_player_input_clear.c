@@ -10,9 +10,8 @@
 #include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "rom_calls.h"
+void pp_controller_input_state_clear(void);
 
-#undef controller_and_player_input_clear /* rom_calls.h: the registry call macro of this function */
 
 void controller_and_player_input_clear(void);
 
@@ -20,7 +19,7 @@ void controller_and_player_input_clear(void)
 {
     s32 i;
 
-    controller_input_state_clear();
+    pp_controller_input_state_clear();
     for (i = 0; i < num_humans; i++) {
         PlayerRec *p = &players[nat_idx(i, 4)];
 

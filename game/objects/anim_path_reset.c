@@ -19,8 +19,9 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "rom_calls.h"
-#undef anim_path_reset   /* rom_calls.h names the registry call; this file defines the function */
+void mat3_copy(const f32 *src, f32 *dst);
+void mat3_transpose(f32 (*a)[3]);
+void pp_quat_to_mat3(f32 *mat, const f32 *q, s32 normal);
 
 #define ANIM_KEY_N64_SIZE 68u
 
@@ -62,9 +63,9 @@ void pp_anim_path_reset(s32 idx, AnimObj *cam)
     }
     if (scene->flags & 20480)
         scene->flags = scene->flags | 1024;
-    quat_to_mat3(nat_map_n64(cam->m), nat_map_n64(key->rot), 1);
-    mat3_copy(nat_map_n64(cam->m), nat_map_n64(ctl->mat));
-    mat3_transpose(nat_map_n64(ctl->mat));
+    pp_quat_to_mat3(cam->m, key->rot, 1);
+    mat3_copy(cam->m, ctl->mat);
+    mat3_transpose((f32 (*)[3])ctl->mat);
     for (i = 0; i < 3; i++) {
         cam->m[0 * 3 + i] = key->scale[0] * cam->m[0 * 3 + i];
         cam->m[1 * 3 + i] = key->scale[1] * cam->m[1 * 3 + i];

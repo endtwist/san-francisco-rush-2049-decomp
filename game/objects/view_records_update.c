@@ -15,7 +15,10 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
+void pp_hud_icons_task(void);
+void mat3_copy(const f32 *src, f32 *dst);
+void pp_race_countdown_numbers_draw(s32 show);
+void view_record_pos_to_player_node(s32 player);
 
 void pp_view_records_update(void);
 
@@ -29,7 +32,7 @@ void pp_view_records_update(void)
         v->mirror_x = v->pos_24[0];
         v->mirror_y = v->pos_24[1];
         v->mirror_z = v->pos_24[2];
-        mat3_copy(nat_map_n64(&v->rot_0[0]), nat_map_n64(&v->rot_30[0]));
+        mat3_copy(&v->rot_0[0], &v->rot_30[0]);
         v->rot_30[1] = -v->rot_30[1];
         v->rot_30[2] = -v->rot_30[2];
         v->rot_30[3] = -v->rot_30[3];
@@ -37,8 +40,8 @@ void pp_view_records_update(void)
         if (walk_disable == 0)
             view_record_pos_to_player_node(i);
     }
-    hud_icons_task();
-    race_countdown_numbers_draw(unk_80152032 > 0);
+    pp_hud_icons_task();
+    pp_race_countdown_numbers_draw(unk_80152032 > 0);
 }
 
 PPRet pp_thunk_view_records_update(const PPArg *a)

@@ -19,9 +19,18 @@
 #include "native/nat.h"
 #include "render/car_native.h"
 #include "rom_calls.h"
+#undef mat3_copy
+#undef scene_node_hide
+#undef scene_node_show
+void mat3_copy(const f32 *src, f32 *dst);
+void scene_node_hide(s32 node, s32 mode, u32 views);
+void scene_node_show(s32 node, s32 mode, u32 views);
 s32 pp_visual_show_set(s32 flag, u32 obj);
 
 #undef car_anim_slot_update /* rom_calls.h: the registry call macro of this function */
+
+/* the identity matrix the ROM keeps at 0x8011418C (constant data) */
+static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };
 
 void car_anim_slot_update(CarSlot *record, s16 mode);
 
@@ -50,7 +59,7 @@ void car_anim_slot_update(CarSlot *record, s16 mode)
     if (side_slot->flags & 16) {
         scene_node_show(record->handle, 0, 15);
         pose = (Xform *)nat_map_host(nat_map_n64(models[nat_idx(record->handle, 600)].obj));      /* the node's transform: an Xform of the pool */
-        mat3_copy(nat_map_n64(&c_identity[0]), nat_map_n64(pose));
+        mat3_copy(identity, pose->m);
         if (side)
             scale = player->pl_input->sx * 8.0f;
         else

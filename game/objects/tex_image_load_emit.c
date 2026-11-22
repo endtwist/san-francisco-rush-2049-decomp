@@ -18,7 +18,8 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_gfx2d.h"
-#include "rom_calls.h"
+void pp_ui_draw_flags_set(u32 mask);
+void pp_ui_draw_mode_set(s32 mode);
 s32 pp_tex_dim_log2(s32 arg0);
 
 void pp_tex_image_load_emit(const u8 *image, u16 type, u16 siz, u16 width, u16 height, u16 uls, u16 ult, u16 lrs, u16 lrt, u16 pal, s32 tile);
@@ -87,11 +88,11 @@ void pp_tex_image_load_emit(const u8 *image, u16 type, u16 siz, u16 width, u16 h
     }
     if (type == 3)
     {
-        ui_draw_flags_set(32);
+        pp_ui_draw_flags_set(32);
     }
     if (mode != ui.draw_mode)
     {
-        ui_draw_mode_set(mode);
+        pp_ui_draw_mode_set(mode);
     }
     if (img == unk_8012E684 && unk_8012E688 == tile)
     {
@@ -99,8 +100,8 @@ void pp_tex_image_load_emit(const u8 *image, u16 type, u16 siz, u16 width, u16 h
     }
     if (tile != 0)
     {
-        masks = (u16)tex_dim_log2(uls - lrs);
-        maskt = (u16)tex_dim_log2(ult - lrt);
+        masks = (u16)pp_tex_dim_log2(uls - lrs);
+        maskt = (u16)pp_tex_dim_log2(ult - lrt);
     }
     else
     {

@@ -16,6 +16,8 @@
 #include "native/nat_args.h"
 #include "audio/nat_frame.h"
 #include "rom_calls.h"
+#undef effect_node_free
+void effect_node_free(EffectNode *node, s32 unlink);
 
 void pp_object_rotate_by_velocity_update(EffectNode *node, s16 mode);
 
@@ -26,7 +28,7 @@ void pp_object_rotate_by_velocity_update(EffectNode *node, s16 mode)
     u32 angles;
 
     if (mode == 0) {
-        effect_node_free(nat_map_n64(node), 1);
+        effect_node_free(node, 1);
         return;
     }
     if (walk_disable == 0) {

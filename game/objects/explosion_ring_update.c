@@ -17,7 +17,8 @@
 #include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "rom_calls.h"
+void effect_node_free(EffectNode *node, s32 unlink);
+void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
 
 #undef explosion_ring_update /* rom_calls.h: the registry call macro of this function */
 
@@ -37,11 +38,11 @@ void explosion_ring_update(EffectNode *node, s16 update)
             scene_node_free((s16)rec->handle, 0, 0);
             rec->handle = -1;
         }
-        effect_node_free(nat_map_n64(node), 1);
+        effect_node_free(node, 1);
         return;
     }
     if (!update) {
-        effect_node_free(nat_map_n64(node), 1);
+        effect_node_free(node, 1);
         return;
     }
     rec->position[0] = game_car[car].pos[0];
@@ -60,7 +61,7 @@ void explosion_ring_update(EffectNode *node, s16 update)
                 scene_node_free((s16)rec->handle, 0, 0);
                 rec->handle = -1;
             }
-            effect_node_free(nat_map_n64(node), 1);
+            effect_node_free(node, 1);
             return;
         }
         if (phase >= 7) {

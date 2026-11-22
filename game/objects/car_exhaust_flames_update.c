@@ -25,7 +25,10 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
+void mat3_copy(const f32 *src, f32 *dst);
+void mat3_scale(const f32 (*src)[3], f32 (*dst)[3], f32 scale);
+void scene_node_hide(s32 node, s32 mode, u32 views);
+void scene_node_show(s32 node, s32 mode, u32 views);
 
 static s32 pp_et_rand(void);
 void pp_car_exhaust_flames_update(s16 idx, s32 hidden);
@@ -99,7 +102,7 @@ void pp_car_exhaust_flames_update(s16 idx, s32 hidden)
         pos[j] = src->m[6 + j] * -5.6f + pos[j];
     for (j = 0; j < 3; j++) {
         flame[j] = scene_obj_of(mdl->id_0[j + 1]);
-        mat3_copy(nat_map_n64(src), nat_map_n64(flame[j]));
+        mat3_copy(src->m, flame[j]->m);
         flame[j]->pos_x = pos[0];
         flame[j]->pos_y = pos[1];
         flame[j]->pos_z = pos[2];
@@ -139,7 +142,7 @@ void pp_car_exhaust_flames_update(s16 idx, s32 hidden)
     flame[1]->m[7] = flame[1]->m[7] * car->scale_374[1];
     flame[1]->m[8] = flame[1]->m[8] * car->scale_374[1];
     if (big) {
-        mat3_scale(nat_map_n64(flame[2]), nat_map_n64(flame[2]), car->scale_374[2]);
+        mat3_scale((const f32 (*)[3])flame[2]->m, (f32 (*)[3])flame[2]->m, car->scale_374[2]);
     } else {
         for (j = 0; j < 6; j++)
             flame[2]->m[j] = flame[2]->m[j] * car->scale_374[2];

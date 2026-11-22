@@ -11,8 +11,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "rom_calls.h"
-#undef effect_node_free   /* rom_calls.h names the registry call; this file defines the function */
+void scene_node_hide(s32 node, s32 mode, u32 views);
 
 void effect_node_free(EffectNode *node, s32 unlink);
 

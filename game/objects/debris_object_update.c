@@ -22,6 +22,10 @@
 #include "native/nat_args.h"
 #include "audio/nat_frame.h"
 #include "rom_calls.h"
+#undef effect_node_free
+#undef scene_node_free
+void effect_node_free(EffectNode *node, s32 unlink);
+void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
 
 static void pp_debris_remove(EffectNode *obj, TexAnimModel *m, const ObjectModel *k);
 void pp_debris_object_update(EffectNode *obj, s16 mode);
@@ -31,7 +35,7 @@ static void pp_debris_remove(EffectNode *obj, TexAnimModel *m, const ObjectModel
     if (k->flags & 8192)
         scene_node_free(m->id, 0, 0);
     pool_node_remove(0x80143FC8u, nat_map_n64(m));
-    effect_node_free(nat_map_n64(obj), 1);
+    effect_node_free(obj, 1);
 }
 
 /* debris_object_update @ 0x8010E4E4 */
@@ -44,7 +48,7 @@ void pp_debris_object_update(EffectNode *obj, s16 mode)
     u32 phys;
 
     if (mode == 0) {
-        effect_node_free(nat_map_n64(obj), 1);
+        effect_node_free(obj, 1);
         return;
     }
     if (walk_disable != 0)

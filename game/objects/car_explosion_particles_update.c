@@ -19,7 +19,10 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_track_b5.h"
-#include "rom_calls.h"
+void effect_node_free(EffectNode *node, s32 unlink);
+void mat3_rotate_x(f32 angle, f32 (*uv)[3]);
+void mat3_rotate_y(f32 angle, f32 (*uv)[3]);
+void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
 
 #undef car_explosion_particles_update /* rom_calls.h: the registry call macro of this function */
 
@@ -61,11 +64,11 @@ void car_explosion_particles_update(EffectNode *obj, s16 mode)
             pool->handle_4 = -1;
         }
         particles_free(pool);
-        effect_node_free(nat_map_n64(obj), 1);
+        effect_node_free(obj, 1);
         return;
     }
     if (mode == 0) {
-        effect_node_free(nat_map_n64(obj), 1);
+        effect_node_free(obj, 1);
         return;
     }
     pool->pos[0] = game_car[car].pos[0];
@@ -122,8 +125,8 @@ void car_explosion_particles_update(EffectNode *obj, s16 mode)
             p->pos[2] = game_car[car].pos[2] + dz;
             p->pos[1] = (game_car[car].pos[1] + p->height) - 3.0f;
             p->height = p->height + 0.2f;
-            mat3_rotate_x(p->pitch, nat_map_n64(p->mat));
-            mat3_rotate_y(p->yaw, nat_map_n64(p->mat));
+            mat3_rotate_x(p->pitch, (f32 (*)[3])p->mat);
+            mat3_rotate_y(p->yaw, (f32 (*)[3])p->mat);
             p->scale = p->scale + p->dscale;
             p->dscale = p->dscale - 0.002f;
             p->yaw = p->yaw + p->dyaw;
