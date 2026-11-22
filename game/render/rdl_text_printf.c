@@ -34,12 +34,9 @@ void pp_text_printf(s32 x, s32 y, const u8 *fmt, const RdlArg *args)
     for (n = 0; args[n].k; n++)
         va[n] = args[n].k == 'p' ? (args[n].v.p ? nat_map_n64(args[n].v.p) : 0) : (u32)args[n].v.i;
     buf_addr = nat_frame_local(buf, sizeof buf, FRAME_SIZE, 0);
-    if (NAT_HARNESS()) {
-        NAT_STAGE_U32V(NAT_FRAME_ADDR(FRAME_SIZE, VA_OFFSET), va, n);
-        va_addr = NAT_FRAME_ADDR(FRAME_SIZE, VA_OFFSET);
-    } else {
+    {
         int i;
-        for (i = 0; i < RDL_VA_WORDS; i++) {      /* the running game: the words are a byte run in N64 order with an address of its own */
+        for (i = 0; i < RDL_VA_WORDS; i++) {      /* the words are a byte run in N64 order with an address of its own */
             va_bytes[4 * i] = (u8)(va[i] >> 24);
             va_bytes[4 * i + 1] = (u8)(va[i] >> 16);
             va_bytes[4 * i + 2] = (u8)(va[i] >> 8);
@@ -48,8 +45,7 @@ void pp_text_printf(s32 x, s32 y, const u8 *fmt, const RdlArg *args)
         va_addr = nat_local_bytes(va_bytes, sizeof va_bytes);
     }
     rom_vsprintf(buf_addr, nat_map_n64(fmt), va_addr);
-    if (!NAT_HARNESS())
-        nat_local_release(va_bytes);
+    nat_local_release(va_bytes);
     text_draw((s32)(s16)x, (s32)(s16)y, buf_addr);
     nat_local_release(buf);
 }

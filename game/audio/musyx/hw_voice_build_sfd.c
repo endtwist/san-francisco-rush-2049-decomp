@@ -76,7 +76,7 @@ static s16 gain16(const AudioState *voice, s32 k)
 /* the piece lookup of a streamed sample (one registry call under the harness) */
 static void pieces_resolve(AudioPieces *out, u32 offset, u32 length, u32 base)
 {
-    NAT_CALL(hw_sample_cache_resolve(nat_map_n64(out), offset, length, base), pp_hw_sample_cache_resolve(out, offset, length, base));
+    pp_hw_sample_cache_resolve(out, offset, length, base);
 }
 
 /* the byte of the original's frame that a replayed callee gets the address of */
@@ -110,10 +110,9 @@ void pp_hw_voice_build_sfd(AudioState *voice, u32 unused, u32 bit_index)
 
     (void)unused;
     hw.cmd_cursor = hw.cmd_cursor + 0x50;
-    NAT_CALL(hw.cmd_cursor_aligned = dcache_create_dirty_range(hw.cmd_cursor_aligned, hw.cmd_cursor),
-             hw.cmd_cursor_aligned = pp_dcache_create_dirty_range(hw.cmd_cursor_aligned, hw.cmd_cursor));
+    hw.cmd_cursor_aligned = pp_dcache_create_dirty_range(hw.cmd_cursor_aligned, hw.cmd_cursor);
     length_pos = (((u32)voice->rate * 192u + 0xFFFu) >> 12) + 6;
-    NAT_CALL(f0 = f64_trunc_u32(voice->position), f0 = pp_f64_trunc_u32(voice->position));
+    f0 = pp_f64_trunc_u32(voice->position);
     loop_len = voice->loop_length;
     a3 = voice->loop_start + voice->loop_length;
     pos = pp_f2i_u32(f0);
@@ -215,7 +214,7 @@ void pp_hw_voice_build_sfd(AudioState *voice, u32 unused, u32 bit_index)
         t2 = t0 & 0x1F;
         if (voice->flags & 1) {
             pieces_resolve(&cmd->pieces[0], (A >> 6) * 0x28u + base + 0x100, ((((len_a + t2 + 0x1F) >> 5) + (t0 >> 5) + 1) >> 1) * 0x28u, base + 0x100);
-            NAT_CALL(cmd->codebook = hw_codebook_fetch(base), cmd->codebook = pp_hw_codebook_fetch(base));
+            cmd->codebook = pp_hw_codebook_fetch(base);
         } else {
             cmd->pieces[0].ram[0] = (A >> 6) * 0x28u + base + 0x100;
             cmd->pieces[0].len[1] = 0;
@@ -243,9 +242,7 @@ void pp_hw_voice_build_sfd(AudioState *voice, u32 unused, u32 bit_index)
             cmd->end_b = (u16)(t1 + marker);
     }
     voice->bit_index = (u8)bit_index;
-    NAT_CALL((nat_stage_bytes(NAT_FRAME_ADDR(FRAME_SIZE, STATE_OFFSET), &state, 1), hw_env_update(nat_map_n64(voice), SUBFRAME, NAT_FRAME_ADDR(FRAME_SIZE, STATE_OFFSET))),
-             pp_hw_env_update(voice, SUBFRAME, &state),
-             state = frame_byte_get(NAT_FRAME_ADDR(FRAME_SIZE, STATE_OFFSET)));
+    pp_hw_env_update(voice, SUBFRAME, &state);
     if (voice->active == 1) {
         for (k = 0; k < 4; k++) {
             s32 g = gain16(voice, (s32)k);
@@ -266,13 +263,13 @@ void pp_hw_voice_build_sfd(AudioState *voice, u32 unused, u32 bit_index)
         }
     }
     cmd->rate = voice->rate;
-    NAT_CALL(f0 = f64_trunc_u32(voice->position), f0 = pp_f64_trunc_u32(voice->position));
+    f0 = pp_f64_trunc_u32(voice->position);
     cmd->phase = (u16)pp_f2i_u32((voice->position - f0) * 65536.0);
     cmd->output = 0;
     cmd->step_len = (u16)(len_a * ((u32)voice->rate << 4) + cmd->phase);
     block = audio_block(USED);
     block->count = (u16)(block->count + 1);
-    NAT_CALL(hw_voice_advance(nat_map_n64(voice), SUBFRAME), pp_hw_voice_advance(voice, SUBFRAME));
+    pp_hw_voice_advance(voice, SUBFRAME);
     voice->active = state;
 }
 

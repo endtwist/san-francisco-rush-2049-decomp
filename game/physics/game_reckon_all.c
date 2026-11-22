@@ -47,14 +47,11 @@ void game_reckon_all(f32 time)
             m->reckonRWR[0] = m->RWR[0] + vec[0];
             m->reckonRWR[1] = m->RWR[1] + vec[1];
             m->reckonRWR[2] = m->RWR[2] + vec[2];
-            NAT_CALL(mat3_copy(nat_map_n64(&m->UV_00_2EC), nat_map_n64(&m->reckon_UV_00)),
-                     (mat3_copy)(&m->UV_00_2EC, &m->reckon_UV_00));
+            (mat3_copy)(&m->UV_00_2EC, &m->reckon_UV_00);
             vec[0] = m->W_x * deltime;
             vec[1] = m->W_y_50 * deltime;
             vec[2] = m->W_z * deltime;
-            NAT_STAGE_F32V(NAT_FRAME_ADDR(16, 0), vec, 3);
-            NAT_CALL(rotateuv(NAT_FRAME_ADDR(16, 0), nat_map_n64(&m->reckon_UV_00)),
-                     pp_rotateuv(vec, &m->reckon_UV_00));
+            pp_rotateuv(vec, &m->reckon_UV_00);
         }
     }
 }

@@ -74,12 +74,8 @@ static void tire_force(Car *car, s32 i, s32 other, s32 poor)
     const f32 *tire_uv = &(&car->tire_uv_0)[9 * wheel];
     f32 *force = &(&car->TIREFORCE_0_x)[3 * wheel];
 
-    NAT_CALL(pp_call_v(0x800BCBB8u, "iiiififfffffif", "tire_force_calc", 14, pp_ai(nat_map_n64(car)), pp_ai(nat_map_n64(tirev)), pp_ai(nat_map_n64(tire_uv)),
-                       pp_ai(nat_map_n64(car) + 0x430u + (u32)TIRE_RECORD_STRIDE * wheel), pp_af(torque[wheel]), pp_ai(nat_map_n64(force)), pp_af(suscomp[wheel]),
-                       pp_af(suscomp[mate]), pp_af(spec->springrate[wheel]), pp_af(spec->arspringrate), pp_af(spec->cdamping[wheel]),
-                       pp_af(spec->rdamping[wheel]), pp_ai((u32)poor), pp_af(1.0f)),
-             (tire_force_calc)(car, tirev, tire_uv, (s32)wheel, torque[wheel], force, suscomp[wheel], suscomp[mate], spec->springrate[wheel],
-                               spec->arspringrate, spec->cdamping[wheel], spec->rdamping[wheel], poor));
+    (tire_force_calc)(car, tirev, tire_uv, (s32)wheel, torque[wheel], force, suscomp[wheel], suscomp[mate], spec->springrate[wheel],
+                               spec->arspringrate, spec->cdamping[wheel], spec->rdamping[wheel], poor);
 }
 
 /* phys_phase_b @ 0x800E23A4 */

@@ -50,11 +50,11 @@ void fe_screen_dispatch(void)
     } else if (state & 4) {
         fe_overlay_screen(0x8038F454u, "fe_after_title_screen");
     } else if (state & 8) {
-        NAT_CALL(attract_state_run(), (attract_state_run)());
+        (attract_state_run)();
     } else if (state & 16) {
         mirror_b.unk_0_0 = 0;
-        NAT_CALL(slot = res_slot_find(54, (s8)-1), slot = pp_res_slot_find(54, -1));
-        NAT_CALL(res_models_mirror_apply(slot), pp_res_models_mirror_apply(slot));
+        slot = pp_res_slot_find(54, -1);
+        pp_res_models_mirror_apply(slot);
         fe_overlay_screen(0x80390418u, "fe_menu_screen");
     } else if (state & 8192) {
         fe_overlay_screen(0x80394058u, "func_80394058");
@@ -69,20 +69,20 @@ void fe_screen_dispatch(void)
     } else if (state & 256) {
         fe_overlay_screen(0x803A1EACu, "func_803a1eac");
     } else if (state & 512) {
-        NAT_CALL((void)options_menu_input(), pp_options_menu_input());
+        pp_options_menu_input();
     } else if (state & 1024) {
-        NAT_CALL(rom_fe_mainui_frame(), (fe_mainui_frame)());
+        (fe_mainui_frame)();
     } else if (state & 2048) {
-        NAT_CALL(audio_options_input(), pp_audio_options_input());
+        pp_audio_options_input();
     } else if (state & 4096) {
-        NAT_CALL(video_options_screen(), pp_video_options_screen());
+        pp_video_options_screen();
     } else if (state & 67108864) {
         fe_overlay_screen(0x803990D0u, "func_803990d0");
     } else if (state & 134217728) {
         fe_overlay_screen(0x8039C910u, "func_8039c910");
     }
-    NAT_CALL(screen_point_lists_scroll(), pp_screen_point_lists_scroll());
-    NAT_CALL(pak_note_scan(0, 0), pp_pak_note_scan(0, 0));
+    pp_screen_point_lists_scroll();
+    pp_pak_note_scan(0, 0);
 }
 
 PPRet pp_thunk_fe_screen_dispatch(const PPArg *a)

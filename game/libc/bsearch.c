@@ -68,7 +68,7 @@ u32 pp_bsearch(u32 key, u32 base, u32 n, u32 size, u32 compar)
     end = base + n * size * 1u;
     while (n != 0) {
         mid = base + pp_div_u32(n, 2) * size * 1u;
-        NAT_CALL(result = (s32)pp_call_i(compar, "ii", "indirect", 2, pp_ai(key), pp_ai(mid)), result = comparator(compar)(key, mid));
+        result = comparator(compar)(key, mid);
         if (result < 0) {
             n = pp_div_u32(n, 2);
         } else if (result > 0) {
@@ -80,7 +80,7 @@ u32 pp_bsearch(u32 key, u32 base, u32 n, u32 size, u32 compar)
         }
     }
     if (base < end) {
-        NAT_CALL(result = (s32)pp_call_i(compar, "ii", "indirect", 2, pp_ai(key), pp_ai(base)), result = comparator(compar)(key, base));
+        result = comparator(compar)(key, base);
         if (result == 0)
             return base;
     }

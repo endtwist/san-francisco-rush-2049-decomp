@@ -52,7 +52,7 @@ void pp_track_coin_mark_collected(s32 index, s32 bit, const ProfileOwner *defaul
             profile = own->object->resource->fields;
             profile->track[mode].coins = (u16)(profile->track[mode].coins | mask);
             profile->track[mode + 6].coins = (u16)(profile->track[mode + 6].coins | mask);
-            NAT_CALL(nat_profile_flush(), (void)0);
+            (void)0;
             profile_coins_commit(nat_map_n64(player->handle_48), (u8)mode);
         }
     } else if (mode >= 14 && mode < 18) {
@@ -63,7 +63,7 @@ void pp_track_coin_mark_collected(s32 index, s32 bit, const ProfileOwner *defaul
         } else {
             profile = own->object->resource->fields;
             profile->stunt[mode - 14].coins = (u16)(profile->stunt[mode - 14].coins | mask);
-            NAT_CALL(nat_profile_flush(), (void)0);
+            (void)0;
             profile_coins_commit(nat_map_n64(player->handle_48), (u8)mode);
         }
     }

@@ -134,21 +134,19 @@ static s8 hide_set(Blit *e, s32 hide)
 {
     s8 r;
 
-    NAT_CALL(r = (s8)blit_hide_set(nat_map_n64(e), (u32)hide), r = pp_blit_hide_set(e, hide));
+    r = pp_blit_hide_set(e, hide);
     return r;
 }
 
 static void commit(Blit *e)
 {
-    NAT_CALL(UpdateBlit(nat_map_n64(e)), pp_UpdateBlit(e));
+    pp_UpdateBlit(e);
 }
 
 /* screen position of a point (the player's view) in a local pair; node_n64 is the point's address in the original (a state word or a frame slot) */
 static void project(s32 player, const f32 *node, u32 node_n64, u32 xy_slot, s16 xy[2])
 {
-    NAT_CALL(title_pos_calc((u32)player, node_n64, nat_map_n64(&NAT_AT(views, player)), 0, xy_slot),
-             (title_pos_calc)(player, node, NAT_AT(views, player).rot_0, NULL, xy),
-             nat_local_s16v(xy_slot, xy, 2));
+    (title_pos_calc)(player, node, NAT_AT(views, player).rot_0, NULL, xy);
 }
 
 static void project_state(s32 player, const f32 *node, u32 xy_slot, s16 xy[2])
@@ -163,39 +161,39 @@ static s32 half(s32 v)
 
 static void draw(s32 x, s32 y, TextRef s)
 {
-    NAT_CALL(text_draw((u32)(s32)(s16)x, (u32)(s32)(s16)y, s.n64), pp_text_draw((s16)x, (s16)y, s.host));
+    pp_text_draw((s16)x, (s16)y, s.host);
 }
 
 static void set_depth(f32 depth)
 {
-    NAT_CALL(text_depth_set(depth), pp_text_depth_set(depth));
+    pp_text_depth_set(depth);
 }
 
 static void set_font(s32 sel)
 {
-    NAT_CALL(font_size_set((u32)sel), (void)pp_font_size_set(sel));
+    (void)pp_font_size_set(sel);
 }
 
 static void set_colour(s32 mode)
 {
-    NAT_CALL(text_color_set((u32)mode), pp_text_color_set(mode));
+    pp_text_color_set(mode);
 }
 
 static void set_mode(u32 first, u32 second)
 {
-    NAT_CALL(text_mode_set(first, second), pp_text_mode_set(first, second));
+    pp_text_mode_set(first, second);
 }
 
 static void set_fade(f32 amount)
 {
-    NAT_CALL(screen_fade_set(amount), (screen_fade_set)(amount));
+    (screen_fade_set)(amount);
 }
 
 static s32 line_height(void)
 {
     s32 h;
 
-    NAT_CALL(h = text_line_height(), h = pp_text_line_height());
+    h = pp_text_line_height();
     return h;
 }
 
@@ -204,7 +202,7 @@ static void put_text(TextRef s, s32 x, s32 y)
 {
     s32 v;
 
-    NAT_CALL(v = text_center_x(s.n64, (u32)(s32)(s16)x), v = pp_text_center_x(s.host, (s16)x));
+    v = pp_text_center_x(s.host, (s16)x);
     draw((s32)(s16)v, y, s);
 }
 
@@ -370,7 +368,7 @@ u32 fe_cd_cells(Blit *e)
         if (!(num_humans < 3) && p < 2) {
             u32 name = nat_map_n64(&car_select_text[TEXT_BARS_SMALL]);
 
-            NAT_CALL(RenameBlit(nat_map_n64(e), name, 0), pp_RenameBlit(e, name, 0));
+            pp_RenameBlit(e, name, 0);
             tag = e->anim_id;
         }
         e->anim_id = tag | 0x80000000u;
@@ -441,8 +439,7 @@ u32 fe_cd_labels(Blit *e)
             if (game_mode == 2)
                 continue;
             bank = (s8)(lang.unk_0_0 - 1);
-            NAT_CALL(entry = (u32)MBOX_FindTexture_Err(nat_map_n64(&car_select_text[TEXT_BARS_LARGE]), NAT_FRAME_ADDR(0x70, 0x66), 0, (u32)(s32)bank, 1),
-                     entry = nat_map_n64(pp_MBOX_FindTexture_Err((const char *)&car_select_text[TEXT_BARS_LARGE], &id, 0, bank, 1)));
+            entry = nat_map_n64(pp_MBOX_FindTexture_Err((const char *)&car_select_text[TEXT_BARS_LARGE], &id, 0, bank, 1));
             y = (s32)(row * 2u) * (texture_rows(entry) / 8) + 0x30;
             d = line_height();
             draw(0xA, y - d, header_text(0x1A, row));
@@ -472,8 +469,7 @@ static TextRef format_one(u8 *buffer, u32 format_off, s32 value)
     args[0].k = 'i';
     args[0].v.i = value;
     args[1].k = 0;
-    NAT_CALL(replay_sprintf(NAMES_BUFFER_SLOT, nat_map_n64(&car_select_text[format_off]), (u32)value),
-             (void)pp_text_sprintf(buffer, &car_select_text[format_off], args));
+    (void)pp_text_sprintf(buffer, &car_select_text[format_off], args);
     return buffer_text(buffer);
 }
 
@@ -483,11 +479,11 @@ static TextRef ghost_name(u8 *buffer, const PakEntrySlot *slot)
     if (slot != NULL) {
         TextRef name = text_state(slot->entry->name);
 
-        NAT_CALL(text_strcpy(NAMES_BUFFER_SLOT, name.n64), (void)pp_text_strcpy(buffer, name.host));
+        (void)pp_text_strcpy(buffer, name.host);
     } else {
         TextRef name = text_lang(lang_text.strings, (u32)nat_be16(lang_text.header, 0x1E) * 4u);
 
-        NAT_CALL(text_strcpy(NAMES_BUFFER_SLOT, name.n64), (void)pp_text_strcpy(buffer, name.host));
+        (void)pp_text_strcpy(buffer, name.host);
     }
     return buffer_text(buffer);
 }
@@ -576,8 +572,7 @@ u32 fe_cd_names(Blit *e)
             TextRef name = text_state(player->handle_48->object->name);
 
             set_colour(1);
-            NAT_CALL(text_draw_fitted((u32)(s32)(s16)s1, (u32)(s32)(s16)s2, (u32)(s32)(s16)name_width, name.n64),
-                     pp_text_draw_fitted((s16)s1, (s16)s2, (s16)name_width, name.host));
+            pp_text_draw_fitted((s16)s1, (s16)s2, (s16)name_width, name.host);
         }
         set_mode(0, 1);
         if (game_mode == 2 && !(car_extra_slots + 1 < 2)) {
@@ -597,15 +592,13 @@ u32 fe_cd_names(Blit *e)
                     args[0].k = 'i';
                     args[0].v.i = g;
                     args[1].k = 0;
-                    NAT_CALL(replay_sprintf(NAMES_BUFFER_SLOT, nat_map_n64(&car_select_text[TEXT_GHOST_FORMAT]), (u32)g),
-                             (void)pp_text_sprintf(text, &car_select_text[TEXT_GHOST_FORMAT], args));
+                    (void)pp_text_sprintf(text, &car_select_text[TEXT_GHOST_FORMAT], args);
                 }
                 set_colour(1);
                 put_text(buffer_text(text), s1, s2);
                 anchor[0] = car_select_screens[0].titles[0].pos[0];
                 anchor[1] = -car_select_screens[0].titles[0].pos[1] * 0.5f;
                 anchor[2] = car_select_screens[0].titles[0].pos[2];
-                NAT_STAGE_F32V(NAT_FRAME_ADDR(NAMES_FRAME, 0xC4), anchor, 3);
                 project(g, anchor, NAT_FRAME_ADDR(NAMES_FRAME, 0xC4), NAMES_XY_SLOT, xy);
                 ghost = NAT_AT(ghost_binds, g).slot;
                 s1 = xy[0];
@@ -637,8 +630,7 @@ u32 fe_cd_names(Blit *e)
                         args[2].k = 'i';
                         args[2].v.i = ms;
                         args[3].k = 0;
-                        NAT_CALL(replay_sprintf_time(NAMES_BUFFER_SLOT, nat_map_n64(&car_select_text[TEXT_TIME_FORMAT]), (u32)(sec / 60), (u32)(sec % 60), (u32)ms),
-                                 (void)pp_text_sprintf(text, &car_select_text[TEXT_TIME_FORMAT], args));
+                        (void)pp_text_sprintf(text, &car_select_text[TEXT_TIME_FORMAT], args);
                     }
                     set_colour(1);
                     put_text(buffer_text(text), x, s2);
@@ -656,7 +648,6 @@ u32 fe_cd_names(Blit *e)
             wait[0] = car_select_wait_pos[0];
             wait[1] = car_select_wait_pos[1];
             wait[2] = car_select_wait_pos[2];
-            NAT_STAGE_F32V(NAT_FRAME_ADDR(NAMES_FRAME, 0xAC), wait, 3);
             project(s3, wait, NAT_FRAME_ADDR(NAMES_FRAME, 0xAC), NAMES_XY_SLOT, xy);
             s1 = xy[0];
             d = line_height();
@@ -717,12 +708,12 @@ u32 fe_cd_names(Blit *e)
                         u32 header;
 
                         set_fade((f32)(s32)alpha);
-                        NAT_CALL(text_shadow_set(shadow_a, shadow_b), pp_text_shadow_set(shadow_a, shadow_b));
+                        pp_text_shadow_set(shadow_a, shadow_b);
                         if (row->level < dim)
                             set_colour(1);
                         else
                             set_colour(0x16);
-                        NAT_CALL(screen_dim_curve_set(row->pos[2] - 10.0f), (screen_dim_curve_set)(row->pos[2] - 10.0f));
+                        (screen_dim_curve_set)(row->pos[2] - 10.0f);
                         project_state(s3, row->pos, NAMES_XY_SLOT, xy);
                         shift = f20 / car_select_row_layout[LAYOUT_FOCAL_LENGTH];
                         s2 = xy[1];

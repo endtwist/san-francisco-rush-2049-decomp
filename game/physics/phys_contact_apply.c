@@ -91,14 +91,8 @@ void phys_contact_apply(Car *car, const ContactRecord *col)
     a[0] = a[0] + v[0];
     a[1] = a[1] + v[1];
     a[2] = a[2] + v[2];
-    NAT_STAGE_F32V(NAT_FRAME_ADDR(24, 0), a, 3);
-    NAT_CALL(vec3_mul_mat3(NAT_FRAME_ADDR(24, 0), NAT_FRAME_ADDR(24, 12), nat_map_n64(mat)),
-             (vec3_mul_mat3)(a, b, mat),
-             nat_local_f32v(NAT_FRAME_ADDR(24, 12), b, 3));
-    NAT_STAGE_F32V(NAT_FRAME_ADDR(24, 12), b, 3);
-    NAT_CALL(mat3_mul_vec3(NAT_FRAME_ADDR(24, 12), NAT_FRAME_ADDR(24, 0), harness_col + 4),
-             (mat3_mul_vec3)(b, a, col->m),
-             nat_local_f32v(NAT_FRAME_ADDR(24, 0), a, 3));
+    (vec3_mul_mat3)(a, b, mat);
+    (mat3_mul_vec3)(b, a, col->m);
     car->flags = car->flags | 1048576;
     i = col->poly->type & 15;
     f12 = k_contact.mass_numerator / car->mass_scale;
@@ -113,14 +107,8 @@ void phys_contact_apply(Car *car, const ContactRecord *col)
     else
         k = fabsf((mat[6] * col->m[3] + mat[7] * col->m[4]) + mat[8] * col->m[5]) * unk_80123F68 + unk_80123F6C;
     b[1] = ((-a[1] * f12) * car->idt_638_) * k;
-    NAT_STAGE_F32V(NAT_FRAME_ADDR(24, 12), b, 3);
-    NAT_CALL(vec3_mul_mat3(NAT_FRAME_ADDR(24, 12), NAT_FRAME_ADDR(24, 0), harness_col + 4),
-             (vec3_mul_mat3)(b, a, col->m),
-             nat_local_f32v(NAT_FRAME_ADDR(24, 0), a, 3));
-    NAT_STAGE_F32V(NAT_FRAME_ADDR(24, 0), a, 3);
-    NAT_CALL(mat3_mul_vec3(NAT_FRAME_ADDR(24, 0), NAT_FRAME_ADDR(24, 12), nat_map_n64(mat)),
-             (mat3_mul_vec3)(a, b, mat),
-             nat_local_f32v(NAT_FRAME_ADDR(24, 12), b, 3));
+    (vec3_mul_mat3)(b, a, col->m);
+    (mat3_mul_vec3)(a, b, mat);
     if ((i == 5 || i == 6) && *roadcode[idx] == 8 && fabsf(b[2]) < 4.0e3f && fabsf(b[1]) < 4.0e3f) {
         car->CENTERFORCE_z = car->CENTERFORCE_z + b[2];
         force[idx * 3 + 0] = force[idx * 3 + 0] + b[0];

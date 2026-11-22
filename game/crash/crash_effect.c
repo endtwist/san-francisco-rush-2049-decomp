@@ -423,8 +423,7 @@ void crash_effect_spawn(s32 slot_w, u32 type, s32 alt, const f32 *vec)
                 dir[0] = px - x;
                 dir[1] = prev[1] - y;
                 dir[2] = prev[2] - z;
-                NAT_STAGE_F32V(FRAME_DIR, dir, 3);
-                NAT_CALL(len = vec3_normalize(FRAME_DIR), len = pp_vec3_normalize(dir), nat_local_f32v(FRAME_DIR, dir, 3));
+                len = pp_vec3_normalize(dir);
                 if (!(len == 0.0f)) {
                     f32 f2 = rf((u32)i) * (len / rf((u32)count));
 

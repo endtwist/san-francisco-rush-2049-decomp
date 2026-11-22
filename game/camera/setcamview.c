@@ -92,9 +92,7 @@ static void matrix_from_view(View *cam)
 static void pull_eye_if_blocked(View *cam, const f32 *target, int local)
 {
     if (local)
-        NAT_STAGE_F32V(NAT_FRAME_ADDR(0x60, 0x4C), target, 3);
-    NAT_CALL((void)pos_pull_toward_target_if_blocked(nat_map_n64(cam->pos_24), local ? NAT_FRAME_ADDR(0x60, 0x4C) : nat_map_n64(target)),
-             (void)pp_pos_pull_toward_target_if_blocked(cam->pos_24, target));
+    (void)pp_pos_pull_toward_target_if_blocked(cam->pos_24, target);
 }
 
 /* setcamview @ 0x800EB028 */
@@ -208,8 +206,7 @@ void setcamview(CarData *e, const ProfileOwner *owner)
         pull_eye_if_blocked(cam, e->pos, 0);
         break;
     case 5:
-        NAT_CALL(circle_camera_around_car(nat_map_n64(e), nat_map_n64(cam->pos_24), nat_map_n64(&e->dr_uvs_tilt_00)),
-                 (circle_camera_around_car)(e, cam->pos_24, &e->dr_uvs_tilt_00));
+        (circle_camera_around_car)(e, cam->pos_24, &e->dr_uvs_tilt_00);
         eye_from_smoothed(cam);
         matrix_from_view(cam);
         break;

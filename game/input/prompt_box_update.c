@@ -67,45 +67,43 @@ static u32 lock_n64(void)
 
 static void text_color(s32 mode)
 {
-    NAT_CALL(text_color_set(mode), pp_text_color_set(mode));
+    pp_text_color_set(mode);
 }
 
 static void text_font(s32 sel)
 {
-    NAT_CALL((void)text_font_set(sel), (void)pp_text_font_set(sel));
+    (void)pp_text_font_set(sel);
 }
 
 static void text_at(s32 x, s32 y, const u8 *str)
 {
-    NAT_CALL(text_draw(x, y, N(str)), pp_text_draw((s16)x, (s16)y, str));
+    pp_text_draw((s16)x, (s16)y, str);
 }
 
 static s32 text_extent(const u8 *str)
 {
     s32 w;
 
-    NAT_CALL(w = text_width(N(str), -1), w = pp_text_width(str, -1));
+    w = pp_text_width(str, -1);
     return w;
 }
 
 static void title_draw(s32 player, s32 idx, const u8 *buf)
 {
-    NAT_CALL(prompt_box_title_draw(player, idx, N(buf)), pp_prompt_box_title_draw(player, idx, buf));
+    pp_prompt_box_title_draw(player, idx, buf);
 }
 
 /* the text of the slot's box drawn from its stored text */
 static void box_text_draw(s32 player, s32 idx)
 {
-    NAT_CALL(prompt_box_text_draw(player, idx), pp_prompt_box_text_draw(player, idx));
+    pp_prompt_box_text_draw(player, idx);
 }
 
 /* The two-option box. The callee takes the title and finds the two option lines itself (the two further words of the original's call are never read by it); the replay of
  * the recorded call under the harness hands all six words. */
 static void two_options_draw(const PromptBox *slot, s32 player, s32 idx, const u8 *title, const u8 *opt_a, const u8 *opt_b)
 {
-    NAT_CALL(pp_call_v(0x800DCDF4u, "iiiiii", "prompt_box_title_two_options_draw", 6, pp_ai((u32)slot->enabled), pp_ai((u32)player), pp_ai((u32)idx),
-                       pp_ai(N(title)), pp_ai(N(opt_a)), pp_ai(N(opt_b))),
-             pp_prompt_box_title_two_options_draw(slot->enabled, player, idx, title));
+    pp_prompt_box_title_two_options_draw(slot->enabled, player, idx, title);
 }
 
 static void font_locked(s32 sel)
@@ -118,9 +116,9 @@ static void font_locked(s32 sel)
 /* a two-part message: first string, joiner, second string */
 static void compose(u8 *buf, const u8 *first, const u8 *joiner, const u8 *second)
 {
-    NAT_CALL(text_strcpy(N(buf), N(first)), (void)pp_text_strcpy(buf, first));
-    NAT_CALL(text_strcat(N(buf), N(joiner)), (void)pp_text_strcat(buf, joiner));
-    NAT_CALL(text_strcat(N(buf), N(second)), (void)pp_text_strcat(buf, second));
+    (void)pp_text_strcpy(buf, first);
+    (void)pp_text_strcat(buf, joiner);
+    (void)pp_text_strcat(buf, second);
 }
 
 static void players_apply(const PromptBox *slot)
@@ -128,10 +126,10 @@ static void players_apply(const PromptBox *slot)
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        NAT_CALL(player_state_set(i, (s32)(s8)slot->primary[i]), pp_player_state_set(i, (s32)(s8)slot->primary[i]));
-        NAT_CALL(player_mode_set(i, (s32)(s8)slot->secondary[i]), pp_player_mode_set(i, (s32)(s8)slot->secondary[i]));
+        pp_player_state_set(i, (s32)(s8)slot->primary[i]);
+        pp_player_mode_set(i, (s32)(s8)slot->secondary[i]);
     }
-    NAT_CALL(process_inputs(), (process_inputs)());
+    (process_inputs)();
 }
 
 void pp_prompt_box_update(s32 player, s8 *flag_a, s8 *flag_b, s8 *done, NatPromptPollFn poll)
@@ -142,7 +140,7 @@ void pp_prompt_box_update(s32 player, s8 *flag_a, s8 *flag_b, s8 *done, NatPromp
     s32 w;
 
     if (poll != NULL && poll() != 0) {
-        NAT_CALL(prompt_box_mode_clear(player), pp_prompt_box_mode_clear(player));
+        pp_prompt_box_mode_clear(player);
     }
     /* the slot in use: the last one with a mode, else the last free one (which is claimed) */
     for (;;) {
@@ -186,8 +184,7 @@ void pp_prompt_box_update(s32 player, s8 *flag_a, s8 *flag_b, s8 *done, NatPromp
         compose(frame + 76, STRS(404), prompt_join_mode_1, STRS(408));
         justify = 1;
         justify_v = 1;
-        NAT_CALL(text_draw_wrapped((s32)(s16)(a2 / 2 + slot->arg[0]), (s32)(s16)(v1 / 2 + slot->arg[1] + 20), a2, v1, (s32)(s16)-1, 0, N(frame + 76)),
-                 pp_text_draw_wrapped((s16)(a2 / 2 + slot->arg[0]), (s16)(v1 / 2 + slot->arg[1] + 20), a2, v1, -1, 0, frame + 76));
+        pp_text_draw_wrapped((s16)(a2 / 2 + slot->arg[0]), (s16)(v1 / 2 + slot->arg[1] + 20), a2, v1, -1, 0, frame + 76);
         justify_v = 3;
         justify = 0;
         font_locked(11);
@@ -237,7 +234,7 @@ void pp_prompt_box_update(s32 player, s8 *flag_a, s8 *flag_b, s8 *done, NatPromp
         break;
     case 10:
         if (slot->unk_20 & 2048) {
-            NAT_CALL(menu_input_sound_updown(slot->unk_20), pp_menu_input_sound_updown(slot->unk_20));
+            pp_menu_input_sound_updown(slot->unk_20);
             if (slot->enabled != 0) {
                 slot->enabled = 0;
                 slot->unk_2 = 1;
@@ -248,7 +245,7 @@ void pp_prompt_box_update(s32 player, s8 *flag_a, s8 *flag_b, s8 *done, NatPromp
             }
         }
         if (slot->unk_20 & 1024) {
-            NAT_CALL(menu_input_sound_updown(slot->unk_20), pp_menu_input_sound_updown(slot->unk_20));
+            pp_menu_input_sound_updown(slot->unk_20);
             if (slot->enabled != 0) {
                 slot->enabled = 0;
             } else if (slot->unk_2 != 0) {
@@ -259,11 +256,10 @@ void pp_prompt_box_update(s32 player, s8 *flag_a, s8 *flag_b, s8 *done, NatPromp
             }
         }
         if (slot->unk_20 & 2) {
-            NAT_CALL((void)snd_play(37, 0, 1, 0), (void)pp_snd_play(37, 0, 1, 0));
+            (void)pp_snd_play(37, 0, 1, 0);
             slot->busy = 1;
         }
-        NAT_CALL(prompt_box_title_three_options_draw(slot->enabled, player, idx, slot->unk_2, N(STRS(472)), N(STRS(944)), N(MENU(52)), N(MENU_NEXT(52))),
-                 pp_prompt_box_title_three_options_draw(slot->enabled, player, idx, slot->unk_2, STRS(472), STRS(944), MENU(52), MENU_NEXT(52)));
+        pp_prompt_box_title_three_options_draw(slot->enabled, player, idx, slot->unk_2, STRS(472), STRS(944), MENU(52), MENU_NEXT(52));
         break;
     case 11:
         if ((u32)slot->deadline < (u32)sched.retrace_count) {

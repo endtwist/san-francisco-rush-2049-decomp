@@ -78,12 +78,9 @@ static s32 shape_test_obj(s32 shape, Target *obj, u32 player_addr)
     return (s32)pp_call_i(arr_80117518[nat_idx(shape, SHAPE_COUNT)], "iiii", "indirect", 4, pp_ai(nat_map_n64(obj)), pp_ai(player_addr), pp_ai(0), pp_ai(0));
 }
 
-/* The player slot the shape tests read (a halfword at an address): the original's frame slot under the harness (the recording holds it), a four-byte local in N64
- * order in the running game. */
+/* The player slot the shape tests read (a halfword at an address): a four-byte local in N64 order. */
 static u32 player_slot(s16 player, u8 *bytes)
 {
-    if (NAT_HARNESS())
-        return NAT_FRAME_ADDR(80, 0);
     bytes[0] = (u8)((u16)player >> 8);
     bytes[1] = (u8)player;
     bytes[2] = 0;
@@ -93,8 +90,7 @@ static u32 player_slot(s16 player, u8 *bytes)
 
 static void player_slot_end(u8 *bytes)
 {
-    if (!NAT_HARNESS())
-        nat_local_release(bytes);
+    nat_local_release(bytes);
 }
 
 /* A hit: flag bit 4, the player that hit it, and the type's onHit handler. */

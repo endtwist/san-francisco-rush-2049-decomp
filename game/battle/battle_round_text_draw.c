@@ -44,16 +44,15 @@ s32 pp_battle_round_text_draw(Blit *rec)
 
     if (rec->hide != 0) {
         rec->hide = 0;
-        NAT_CALL(UpdateBlit(nat_map_n64(rec)), pp_UpdateBlit(rec));
+        pp_UpdateBlit(rec);
         if (rec->hide != 0)
             return 1;
     }
     memset(buf, 0, sizeof buf);
     buf_addr = nat_frame_local(buf, sizeof buf, 0x98, 0x60);
-    NAT_LOAD_BYTES(buf_addr, buf, sizeof buf);
-    NAT_CALL(text_depth_set(0.0f), pp_text_depth_set(0.0f));
+    pp_text_depth_set(0.0f);
     rom_osRecvMesg(nat_map_n64(&arr_801461C0[4]), 0, 1);
-    NAT_CALL((void)text_font_set(13), (void)pp_text_font_set(13));
+    (void)pp_text_font_set(13);
     rom_osSendMesg(nat_map_n64(&arr_801461C0[4]), 0, 0);
     x = pause_panel.anchor_x;
     y = pause_panel.anchor_y;
@@ -61,7 +60,7 @@ s32 pp_battle_round_text_draw(Blit *rec)
     if (unk_80117284.unk_CC != 0) {
         pp_call_v(0x800B4360u, "iiii", "text_sprintf", 4, pp_ai(buf_addr), pp_ai(0x801210CCu),
                   pp_ai((u32)unk_8015698C + 1u), pp_ai(nat_be32(lang_text.strs, 0x3A4)));
-        NAT_CALL(text_color_set(1), pp_text_color_set(1));
+        pp_text_color_set(1);
     } else {
         s32 st = walk_disable;
 
@@ -69,7 +68,7 @@ s32 pp_battle_round_text_draw(Blit *rec)
             u32 idx = nat_be16(lang_text.header, 0x70);
 
             str = nat_str_entry(lang_text.strings, idx * 4u + (u32)st * 4u);
-            NAT_CALL(text_color_set(1), pp_text_color_set(1));
+            pp_text_color_set(1);
         } else if (st == 6) {
             buf[0] = 0;
         } else {
@@ -80,14 +79,13 @@ s32 pp_battle_round_text_draw(Blit *rec)
 
             pp_call_v(0x800B4360u, "iiii", "text_sprintf", 4, pp_ai(buf_addr), pp_ai(0x801210E0u),
                       pp_ai(nat_peek_u32(rp) + 0x14u), pp_ai(nat_be32(lang_text.strings, idx * 4u)));
-            NAT_CALL(text_color_set(NAT_AT(arr_801146AC, t)), pp_text_color_set(NAT_AT(arr_801146AC, t)));
+            pp_text_color_set(NAT_AT(arr_801146AC, t));
         }
     }
     if (str == buf)
-        NAT_STAGE_BYTES(buf_addr, buf, sizeof buf);
-    NAT_CALL(w = (u32)text_width(nat_map_n64(str), -1), w = (u32)pp_text_width(str, -1));
-    NAT_CALL(text_draw((s32)(s16)((u32)x - (w >> 1)), y, nat_map_n64(str)), pp_text_draw((s16)((u32)x - (w >> 1)), (s16)y, str));
-    NAT_CALL(text_depth_set(-1.0f), pp_text_depth_set(-1.0f));
+    w = (u32)pp_text_width(str, -1);
+    pp_text_draw((s16)((u32)x - (w >> 1)), (s16)y, str);
+    pp_text_depth_set(-1.0f);
     nat_local_release(buf);
     return 1;
 }

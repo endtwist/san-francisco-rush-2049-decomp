@@ -125,12 +125,8 @@ s32 pak_ghost_save(s32 port, default_car_t *profile, PakEntrySlot *slot, s32 dis
         char note_name[NOTE_NAME_BYTES];
 
         memset(note_name, 0, sizeof note_name);
-        NAT_LOAD_BYTES(name_n64, (u8 *)note_name, NOTE_NAME_BYTES);
-        NAT_CALL(pp_call_i(0x80004990u, "iiiii", "sprintf", 5, pp_ai(name_n64), pp_ai(nat_map_n64(ghost_note_format)), pp_ai(nat_map_n64(&profile->object->note->note->name[0])),
-                           pp_ai((u32)(ghost->player + 1)), pp_ai(ext)),
-                 nat_sprintf(note_name, (const char *)ghost_note_format, (const char *)&profile->object->note->note->name[0], ghost->player + 1,
-                             ghost->mode != 0 ? (const char *)ghost_note_suffix_mode_set : (const char *)ghost_note_suffix_mode_clear));
-        NAT_STAGE_BYTES(name_n64, (const u8 *)note_name, NOTE_NAME_BYTES);
+        nat_sprintf(note_name, (const char *)ghost_note_format, (const char *)&profile->object->note->note->name[0], ghost->player + 1,
+                             ghost->mode != 0 ? (const char *)ghost_note_suffix_mode_set : (const char *)ghost_note_suffix_mode_clear);
     }
     opened = (u32)pak_note_open((u32)port, name_n64, 0x801211F4u, (u32)size, 0x3544u, 0x4E525545u);
     if (opened == 0)

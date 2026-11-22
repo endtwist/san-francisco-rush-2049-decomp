@@ -71,10 +71,7 @@ void pp_s3dHandle(void)
             continue;
         }
         if (emitter->flags & 131073) {
-            NAT_CALL(s3d_emitter_calc(nat_map_n64(emitter), NAT_FRAME_ADDR(24, 0), NAT_FRAME_ADDR(24, 16), NAT_FRAME_ADDR(24, 4), NAT_FRAME_ADDR(24, 8), NAT_FRAME_ADDR(24, 12)),
-                     (pp_s3d_emitter_calc)(emitter, &volume, &doppler, &pan_x, &pan_y, &pan_z),
-                     volume = nat_local_f32(NAT_FRAME_ADDR(24, 0)), pan_x = nat_local_f32(NAT_FRAME_ADDR(24, 4)), pan_y = nat_local_f32(NAT_FRAME_ADDR(24, 8)),
-                     pan_z = nat_local_f32(NAT_FRAME_ADDR(24, 12)), doppler = nat_local_f32(NAT_FRAME_ADDR(24, 16)));
+            (pp_s3d_emitter_calc)(emitter, &volume, &doppler, &pan_x, &pan_y, &pan_z);
         }
         if (!(emitter->flags & 524288)) {
             if (emitter->flags & 131072) {

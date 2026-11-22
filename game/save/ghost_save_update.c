@@ -35,8 +35,7 @@ static s32 save_selected(s32 discard)
 {
     s32 result = 0;
 
-    NAT_CALL(result = pak_ghost_save((s32)ghost.save_port, nat_map_n64(players[0].handle_48), nat_map_n64(ghost.compressed), discard),
-             result = (pak_ghost_save)((s32)ghost.save_port, players[0].handle_48, ghost.compressed, discard));
+    result = (pak_ghost_save)((s32)ghost.save_port, players[0].handle_48, ghost.compressed, discard);
     return result;
 }
 

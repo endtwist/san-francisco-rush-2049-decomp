@@ -172,8 +172,7 @@ static void select_nearest(const Car *car, const RoadPoint *route, s32 mode, f32
     if (k >= 0 && branch_at(k)->type == 0) {
         stage_s32(F(0x84), *path);
         stage_s32(F(0x80), *node);
-        NAT_CALL(rom_race_branch_remap(k, (u32)*node, F(0x84), F(0x80), 1), (race_branch_remap)(k, *node, path, node, 1),
-                 *path = FRAME_S32(0x84); *node = FRAME_S32(0x80));
+        (race_branch_remap)(k, *node, path, node, 1);
     }
     k = *path;
     if (k >= 0 && branch_at(k)->type == 2)
@@ -270,7 +269,7 @@ void pp_respawn_node_select(Car *car, s32 *out_path, s32 *out_node)
         f32 prod;
         f32 f0;
 
-        NAT_CALL(pp_call_v(0x8038CA24u, "i", "func_8038CA24", 1, pp_ai((u32)(s32)car->slot_7C6)), battle_player_reset((s32)car->slot_7C6));
+        battle_player_reset((s32)car->slot_7C6);
         cnt = map_net;
         fc = (f32)cnt;
         seed.unk_0_0 = (s32)((u32)seed.unk_0_0 * 0x41C64E6Du + 0x3039u);

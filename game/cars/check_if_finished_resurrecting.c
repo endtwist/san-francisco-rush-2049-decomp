@@ -43,8 +43,8 @@ void pp_check_if_finished_resurrecting(Car *car)
     car->init_pos[0] = car->raw_660;
     car->init_pos[1] = car->unk_664;
     car->init_pos[2] = car->raw_668;
-    NAT_CALL(mat3_copy(nat_map_n64(&car->resurrect_uvs_00), nat_map_n64(&car->inituv_0)), (mat3_copy)(&car->resurrect_uvs_00, &car->inituv_0));
-    NAT_CALL(syminit(nat_map_n64(car)), pp_syminit(car));
+    (mat3_copy)(&car->resurrect_uvs_00, &car->inituv_0);
+    pp_syminit(car);
     if ((f32)car->speed >= 44.0f) {
         car->gear_730 = 2;
         car->commandgear = 2;

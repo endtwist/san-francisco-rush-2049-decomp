@@ -50,7 +50,7 @@ static s32 check(ProfileRef *cell, s32 repair)
 {
     s32 result = 0;
 
-    NAT_CALL(result = pak_note_check_repair(nat_map_n64(cell), (u32)repair), result = (pak_note_check_repair)(cell, repair));
+    result = (pak_note_check_repair)(cell, repair);
     return result;
 }
 
@@ -85,10 +85,9 @@ ProfileRef *pak_ghost_entry_add(PakNoteHandle *entry)
             return NULL;
     }
     block = record->next->data;
-    NAT_CALL(rom_memcpy(nat_map_n64(&record->name[0]), nat_map_n64(&block->head[13]), 0xD), memcpy(record->name, &block->head[13], 13));
-    NAT_CALL(rom_memcpy(nat_map_n64(&record->w12), nat_map_n64(&block->head[4]), 8),
-             record->w12 = (s32)nat_be32(block->head, 4); record->w16 = (s32)nat_be32(block->head, 8));
-    NAT_CALL(rom_memcpy(nat_map_n64(&record->ctrl[0]), nat_map_n64(&block->ctrl[0]), 0xB), memcpy(record->ctrl, block->ctrl, 11));
+    memcpy(record->name, &block->head[13], 13);
+    record->w12 = (s32)nat_be32(block->head, 4); record->w16 = (s32)nat_be32(block->head, 8);
+    memcpy(record->ctrl, block->ctrl, 11);
     if (options_80117428.synced == 0 && ghost_refs_a.first == NULL) {
         s32 language;
 

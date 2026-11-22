@@ -49,17 +49,6 @@ static void trk_poly_mat(const u8 *p, f32 (*o)[3])
         o[k / 3][k % 3] = (f32)be_s16(p + 2 * k) * 6.1035156e-5f;
 }
 
-/* the frame words as the original's frame held them before a replayed call (nat_stage.h: the callee's recorded effect lists changed words only) */
-static void stage_frame(f32 (*mat)[3], f32 (*mat2)[3], const f32 *va, const f32 *vb)
-{
-    if (NAT_HARNESS()) {
-        nat_stage_f32v(NAT_FRAME_ADDR(112, 36), &mat[0][0], 9);
-        nat_stage_f32v(NAT_FRAME_ADDR(112, 72), &mat2[0][0], 9);
-        nat_stage_f32v(NAT_FRAME_ADDR(112, 12), va, 3);
-        nat_stage_f32v(NAT_FRAME_ADDR(112, 24), vb, 3);
-    }
-}
-
 /* movcoll_rotate @ 0x800BF838 */
 void movcoll_rotate(s32 tag, const f32 *origin, const f32 (*m1)[3], const f32 (*m2)[3])
 {
@@ -78,11 +67,6 @@ void movcoll_rotate(s32 tag, const f32 *origin, const f32 (*m1)[3], const f32 (*
     memset(mat2, 0, sizeof mat2);
     memset(va, 0, sizeof va);
     memset(vb, 0, sizeof vb);
-    if (NAT_HARNESS()) {     /* the original's frame words at entry: stale values that a callee which leaves a word as it was does not rewrite */
-        nat_local_f32v(NAT_FRAME_ADDR(112, 72), &mat2[0][0], 9);
-        nat_local_f32v(NAT_FRAME_ADDR(112, 12), va, 3);
-        nat_local_f32v(NAT_FRAME_ADDR(112, 24), vb, 3);
-    }
     for (i = 0; i < movcoll_item_count.unk_0_0; i++) {
         MovcollItem *item = (MovcollItem *)nat_obj_at(NAT_SID_MovcollItem, items + (u32)i * 32u);
 
@@ -92,14 +76,8 @@ void movcoll_rotate(s32 tag, const f32 *origin, const f32 (*m1)[3], const f32 (*
             u16 frac = (u16)((item->vertex_data[6] << 8) | item->vertex_data[7]);
 
             trk_poly_mat(item->poly_data, mat);
-            stage_frame(mat, mat2, va, vb);
-            NAT_CALL(mat3_mul(harness_m1, NAT_FRAME_ADDR(112, 36), NAT_FRAME_ADDR(112, 72)),
-                     (mat3_mul)(m1, mat, mat2),
-                     nat_local_f32v(NAT_FRAME_ADDR(112, 72), &mat2[0][0], 9));
-            stage_frame(mat, mat2, va, vb);
-            NAT_CALL(mat3_mul(harness_m2, NAT_FRAME_ADDR(112, 72), NAT_FRAME_ADDR(112, 36)),
-                     (mat3_mul)(m2, mat2, mat),
-                     nat_local_f32v(NAT_FRAME_ADDR(112, 36), &mat[0][0], 9));
+            (mat3_mul)(m1, mat, mat2);
+            (mat3_mul)(m2, mat2, mat);
             out = (CollPoly *)nat_obj_at(NAT_SID_CollPoly, polys + item->poly * 24u);
             for (k = 0; k < 9; k++)
                 out->body[k] = pp_f2i_s16(mat[k / 3][k % 3] * 16384.0f);
@@ -109,14 +87,8 @@ void movcoll_rotate(s32 tag, const f32 *origin, const f32 (*m1)[3], const f32 (*
             vb[0] = va[0] - origin[0];
             vb[1] = va[1] - origin[1];
             vb[2] = va[2] - origin[2];
-            stage_frame(mat, mat2, va, vb);
-            NAT_CALL(vec3_mul_mat3(NAT_FRAME_ADDR(112, 24), NAT_FRAME_ADDR(112, 12), harness_m1),
-                     (vec3_mul_mat3)(vb, va, &m1[0][0]),
-                     nat_local_f32v(NAT_FRAME_ADDR(112, 12), va, 3));
-            stage_frame(mat, mat2, va, vb);
-            NAT_CALL(vec3_mul_mat3(NAT_FRAME_ADDR(112, 12), NAT_FRAME_ADDR(112, 24), harness_m2),
-                     (vec3_mul_mat3)(va, vb, &m2[0][0]),
-                     nat_local_f32v(NAT_FRAME_ADDR(112, 24), vb, 3));
+            (vec3_mul_mat3)(vb, va, &m1[0][0]);
+            (vec3_mul_mat3)(va, vb, &m2[0][0]);
             va[0] = vb[0] + origin[0];
             va[1] = vb[1] + origin[1];
             va[2] = vb[2] + origin[2];

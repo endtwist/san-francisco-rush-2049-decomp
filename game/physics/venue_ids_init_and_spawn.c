@@ -43,8 +43,7 @@ void venue_ids_init_and_spawn(void)
     if (cheats_8013FECC.cone_mines || cheats_8013FECC.car_mines) {
         s32 id;
 
-        NAT_CALL(id = res_record_find_by_name(0x8012325Cu, 0, (s8)(lang.unk_0_0 - 1), 0),
-                 id = pp_res_record_find_by_name((const u8 *)"MINEG1", 0, (s8)(lang.unk_0_0 - 1), 0));
+        id = pp_res_record_find_by_name((const u8 *)"MINEG1", 0, (s8)(lang.unk_0_0 - 1), 0);
         texframes[NAT_IDX(i, 386)].tex_id_0 = (u16)id;
         i++;
     }

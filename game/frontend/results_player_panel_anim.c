@@ -67,8 +67,6 @@ s32 pp_results_player_panel_anim(Blit *blt)
     memset(tmp, 0, sizeof tmp);
     txt_addr = nat_frame_local(txt, TXT_LEN, FRAME_SIZE, TXT_OFF);
     tmp_addr = nat_frame_local(tmp, TMP_LEN, FRAME_SIZE, TMP_OFF);
-    NAT_LOAD_BYTES(txt_addr, txt, TXT_LEN);
-    NAT_LOAD_BYTES(tmp_addr, tmp, TMP_LEN);
     pp_text_depth_set(0.0f);
     for (i = 0; i < nplayers; i++) {
         const PlayerRec *rec;
@@ -78,7 +76,7 @@ s32 pp_results_player_panel_anim(Blit *blt)
         u32 w;
 
         if (NAT_AT(arr_80154618, i) == 1) {
-            NAT_CALL(game_results_exit(i), pp_game_results_exit(i));
+            pp_game_results_exit(i);
             continue;
         }
         rec = &NAT_AT(players, i);

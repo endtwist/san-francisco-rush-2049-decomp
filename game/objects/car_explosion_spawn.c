@@ -59,7 +59,7 @@ void pp_car_explosion_spawn(s16 car_w)
 
             if (*handle != -1)
                 scene_node_free((s16)*handle, 0, 0);
-            NAT_CALL(mat3_copy(nat_map_n64(&c_identity[0]), nat_map_n64(&p->mat[0])), (mat3_copy)(identity, p->mat));
+            (mat3_copy)(identity, p->mat);
             p->pos[0] = vehicle->pos[0];
             p->pos[1] = vehicle->pos[1] - 3.0f;
             p->pos[2] = vehicle->pos[2];
@@ -83,7 +83,7 @@ void pp_car_explosion_spawn(s16 car_w)
             NAT_AT(models, (s16)*handle).v3C = 0xF4CD1400u | 128u;
         }
         if (num_humans < 4 && (unk_80156994 != 0 || track_index >= 6)) {
-            NAT_CALL(mat3_copy(nat_map_n64(&c_identity[0]), nat_map_n64(&pool->glow_mat[0])), (mat3_copy)(identity, pool->glow_mat));
+            (mat3_copy)(identity, pool->glow_mat);
             pool->pos[0] = vehicle->pos[0];
             pool->pos[1] = vehicle->pos[1];
             pool->pos[2] = vehicle->pos[2];
@@ -102,7 +102,7 @@ void pp_car_explosion_spawn(s16 car_w)
         freelist = node;
     }
     if (num_humans < 4 && (unk_80156994 != 0 || track_index >= 6))
-        NAT_CALL(rom_crash_effect_spawn(car_w, 5, 0, 0), (crash_effect_spawn)(car, 5, 0, NULL));
+        (crash_effect_spawn)(car, 5, 0, NULL);
 }
 
 PPRet pp_thunk_car_explosion_spawn(const PPArg *a)

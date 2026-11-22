@@ -59,7 +59,7 @@ u32 pp_hw_codebook_fetch(u32 id)
     node->countdown = 2;
     node->id = id;
     counter = counter + 0xC;
-    NAT_CALL(handle = dcache_create_dirty_range(handle, counter), (void)0);
+    (void)0;
     request = &recs[nrec];
     request->src = id;
     request->length = 0x100;

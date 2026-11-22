@@ -51,8 +51,6 @@ void pp_results_standings_stunt_draw(void)
     col_addr = nat_frame_local(col, sizeof col, FRAME, 0x134);
     name_addr = nat_frame_local(name, sizeof name, FRAME, 0x68);
     num_addr = nat_frame_local(num, sizeof num, FRAME, 0x150);
-    NAT_LOAD_BYTES(name_addr, name, sizeof name);
-    NAT_LOAD_BYTES(num_addr, num, sizeof num);
     for (r = 0; r < nrows; r++)
         for (c = 0; c < ncols; c++) {
             if (r == 0 && c == 0)
@@ -70,7 +68,6 @@ void pp_results_standings_stunt_draw(void)
                 default: break;
                 }
             }
-            NAT_STAGE_BYTES(col_addr, col, sizeof col);
             results_cell_box_draw(c * 60 + 70, 60, col_addr, r * 14 + 36, 14);
         }
     pp_text_depth_set(0.0f);
@@ -119,7 +116,6 @@ void pp_results_standings_stunt_draw(void)
                     const RdlArg args[] = { { 'i', { .i = (s32)NAT_AT(stunt_scores, NAT_AT(slots_80143F54_s1, r - 1).player).key } }, { 0, { 0 } } };
 
                     pp_text_sprintf(num, fmt_stunt_score, args);
-                    NAT_STAGE_BYTES(num_addr, num, sizeof num);
                 }
             } else if (c == 2) {
                 pp_text_color_set(1);
@@ -128,7 +124,6 @@ void pp_results_standings_stunt_draw(void)
                     const RdlArg args[] = { { 'i', { .i = (s32)NAT_AT(stunt_scores, NAT_AT(slots_80143F54_s1, r - 1).player).best } }, { 0, { 0 } } };
 
                     pp_text_sprintf(num, fmt_stunt_best, args);
-                    NAT_STAGE_BYTES(num_addr, num, sizeof num);
                 }
             }
             if (c != 0)

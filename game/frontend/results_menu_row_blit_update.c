@@ -58,9 +58,7 @@ static s8 row_kind(s32 state, s32 row)
 /* where title_pos_calc puts a result row of `player` on the screen */
 static void row_pos(s32 player, const ResultsRow *rec, s16 xy[2])
 {
-    NAT_CALL(title_pos_calc(player, nat_map_n64(rec->pos), nat_map_n64(&NAT_AT(views, player)), 0, XY_SLOT),
-             (title_pos_calc)(player, rec->pos, NAT_AT(views, player).rot_0, NULL, xy),
-             nat_local_s16v(XY_SLOT, xy, 2));
+    (title_pos_calc)(player, rec->pos, NAT_AT(views, player).rot_0, NULL, xy);
 }
 
 /* results_menu_row_blit_update @ 0x800FF724: blit callback of one results-menu row; blit.anim_id is the selector (player bits 12..15, flags and the row

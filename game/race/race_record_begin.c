@@ -36,7 +36,7 @@ void pp_race_record_begin(s32 arg0)
     ProfileBlock *block = pb_data(slot);
     u8 *rec = block->rec;
 
-    NAT_CALL(rom_memset(nat_map_n64(rec), 0, RACE_RECORD_SIZE), memset(rec, 0, RACE_RECORD_SIZE));
+    memset(rec, 0, RACE_RECORD_SIZE);
     pp_pak_note_mark_dirty(slot->note, nat_map_n64(rec), RACE_RECORD_SIZE);
     rec[8] = (u8)arg0;
     pb_put32(rec + 12, nat_f32_bits(timer_sec) & 1048575u);

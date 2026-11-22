@@ -67,8 +67,7 @@ void anim_object_start(AnimObj *cam)
                     cam->pos[0] = k->pos[0];
                     cam->pos[1] = k->pos[1];
                     cam->pos[2] = k->pos[2];
-                    NAT_CALL(quat_to_mat3(nat_map_n64(cam->m), nat_map_n64(k->rot), 1),
-                             pp_quat_to_mat3(cam->m, k->rot, 1));
+                    pp_quat_to_mat3(cam->m, k->rot, 1);
                 }
             }
             if (s->flags & 32) {
@@ -80,22 +79,13 @@ void anim_object_start(AnimObj *cam)
                 a[0] = k0->pos[0];
                 a[1] = k0->pos[1];
                 a[2] = k0->pos[2];
-                NAT_CALL(quat_to_mat3(NAT_FRAME_ADDR(FRAME, F_M), nat_map_n64(k0->rot), 1),
-                         pp_quat_to_mat3(m, k0->rot, 1),
-                         nat_local_f32v(NAT_FRAME_ADDR(FRAME, F_M), m, 9));
-                NAT_STAGE_F32V(NAT_FRAME_ADDR(FRAME, F_M), m, 9);
-                NAT_CALL(mat3_transpose(NAT_FRAME_ADDR(FRAME, F_M)),
-                         (mat3_transpose)((f32 (*)[3])m),
-                         nat_local_f32v(NAT_FRAME_ADDR(FRAME, F_M), m, 9));
+                pp_quat_to_mat3(m, k0->rot, 1);
+                (mat3_transpose)((f32 (*)[3])m);
                 v[0] = cam->pos[0] - a[0];
                 v[1] = cam->pos[1] - a[1];
                 v[2] = cam->pos[2] - a[2];
-                NAT_STAGE_F32V(NAT_FRAME_ADDR(FRAME, F_V), v, 3);
-                NAT_CALL(movcoll_translate((s32)s->id, NAT_FRAME_ADDR(FRAME, F_V)),
-                         (movcoll_translate)((s32)s->id, v));
-                NAT_STAGE_F32V(NAT_FRAME_ADDR(FRAME, F_M), m, 9);
-                NAT_CALL(movcoll_rotate((s32)s->id, nat_map_n64(cam->pos), NAT_FRAME_ADDR(FRAME, F_M), nat_map_n64(cam->m)),
-                         (movcoll_rotate)((s32)s->id, cam->pos, (const f32 (*)[3])m, (const f32 (*)[3])cam->m));
+                (movcoll_translate)((s32)s->id, v);
+                (movcoll_rotate)((s32)s->id, cam->pos, (const f32 (*)[3])m, (const f32 (*)[3])cam->m);
             }
         } else {
             if (sc->flags & 32) {
@@ -130,9 +120,7 @@ void anim_object_start(AnimObj *cam)
             {
                 u32 node_addr = 0;
 
-                NAT_CALL(node_addr = (u32)effect_node_alloc(),
-                         node = (effect_node_alloc)(),
-                         node = node_addr ? (EffectNode *)nat_ptr(node_addr) : NULL);
+                node = (effect_node_alloc)();
             }
             if (node != NULL) {
                 node->count = 0;

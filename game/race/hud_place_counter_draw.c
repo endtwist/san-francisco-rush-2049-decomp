@@ -78,14 +78,12 @@ s32 hud_place_counter_draw(void)
             else
                 font(nplayers == 1 ? 5 : 6);
             text_color_set(0);
-            if (NAT_HARNESS())
-                nat_stage_bytes(NAT_FRAME_ADDR(8, 0), ch, 2);
-            NAT_CALL(text_draw((s32)(s16)(s6 + 1), y1, NAT_FRAME_ADDR(8, 0)), pp_text_draw((s16)(s6 + 1), (s16)y1, ch));
+            pp_text_draw((s16)(s6 + 1), (s16)y1, ch);
             if (c == 0)
                 set_text_rgba(arr_80116168[col].unk_0, arr_80116168[col].unk_1, arr_80116168[col].unk_2, 255);
             else
                 text_color_set(1);
-            NAT_CALL(text_draw((s32)(s16)s6, y0, NAT_FRAME_ADDR(8, 0)), pp_text_draw((s16)s6, (s16)y0, ch));
+            pp_text_draw((s16)s6, (s16)y0, ch);
             s6 = s6 + step;
         }
     }

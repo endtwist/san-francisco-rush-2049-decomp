@@ -67,7 +67,7 @@ void pp_car_slots_shuffle_load(s32 force)
     s32 fits;
 
     if (force) {
-        NAT_CALL(pp_call_v(0x8039156Cu, "i", "fe_car_slots_reset", 1, pp_ai((u32)force)), fe_car_slots_reset());
+        fe_car_slots_reset();
         return;
     }
     loaded = 0;

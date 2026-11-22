@@ -58,9 +58,7 @@ static void w2_project(s32 player, const f32 *pos, s16 xy[2])
 {
     const View *cam = &NAT_AT(views, player);
 
-    NAT_CALL(title_pos_calc(player, nat_map_n64(pos), nat_map_n64(cam), 0, OUT_SLOT),
-             (title_pos_calc)(player, pos, cam->rot_0, NULL, xy),
-             nat_local_s16v(OUT_SLOT, xy, 2));
+    (title_pos_calc)(player, pos, cam->rot_0, NULL, xy);
 }
 /* the entry of the menu strings table named by the header halfword at idx_off, `extra` bytes on */
 static u32 w2_string(u32 idx_off, u32 extra)
@@ -83,7 +81,6 @@ void pp_game_results_exit(s32 arg)
     memset(buf, 0, sizeof buf);
     memset(out, 0, sizeof out);
     buf_addr = nat_frame_local(buf, TEXT_LEN, FRAME_SIZE, 0);
-    NAT_LOAD_BYTES(buf_addr, buf, TEXT_LEN);
     if (nplayers >= 2)
         scale = scale * 0.5f;
     font_lock_set(lock, 0xB);

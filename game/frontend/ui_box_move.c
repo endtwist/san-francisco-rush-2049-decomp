@@ -57,6 +57,19 @@ void pp_ui_box_move(const UiBoxGroup *group, s32 x1, s32 y1, s32 x2, s32 y2)
         UpdateBlit(nat_map_n64(group->part[i]));
 }
 
+/* The same move for a box record as ui_box_create makes it (arr_80116DE4_t): the five blits are the handle words at N64 +12 .. +28 of the record. */
+void pp_ui_box_move_record(const arr_80116DE4_t *box, s32 x1, s32 y1, s32 x2, s32 y2);
+void pp_ui_box_move_record(const arr_80116DE4_t *box, s32 x1, s32 y1, s32 x2, s32 y2)
+{
+    UiBoxGroup group;
+    s32 i;
+
+    group.part[0] = (Blit *)nat_ptr(box->part_vj_part);
+    for (i = 1; i < 5; i++)
+        group.part[i] = (Blit *)nat_ptr(box->raw_10[i - 1]);
+    pp_ui_box_move(&group, x1, y1, x2, y2);
+}
+
 PPRet pp_thunk_ui_box_move(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;

@@ -27,7 +27,7 @@ void pp_syminit(Car *car)
     car->brake_728 = 0.0f;
     car->gas = 1.0f;
     car->gear_730 = 1;
-    NAT_CALL(road(nat_map_n64(car)), (road)(car));
+    (road)(car);
     positions(nat_map_n64(car));
     car->rpm = (s16)pp_f2i_s32((car->engangvel * unk_8012416C) * unk_80124170);
 }

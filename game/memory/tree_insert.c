@@ -36,7 +36,7 @@ void pp_tree_insert(unk_80143F58_t *t, heap_800992AC_960 **pp, heap_800992AC_960
             t->count = t->count + 1;
             return;
         }
-        NAT_CALL(order = (s32)pp_call_i(SND_PRIORITY_CMP_ROM, "ii", "indirect", 2, pp_ai(nat_map_n64(n)), pp_ai(nat_map_n64(*pp))), order = pp_snd_priority_cmp(n, *pp));
+        order = pp_snd_priority_cmp(n, *pp);
         if (order < 0)
             pp = &(*pp)->child;
         else

@@ -88,7 +88,7 @@ void pp_zcfree(void *ptr)
     pp_mem_free(nat_map_n64(ptr));
     for (i = 0; i < DM_MAX_RUNS; i++) {
         if (dm_run[i].host == ptr) {
-            NAT_CALL(dm_run[i].freed = 1, dm_release(&dm_run[i]));
+            dm_release(&dm_run[i]);
             return;
         }
     }
@@ -127,7 +127,7 @@ static u8 *zbuf_new(u32 size, DmKind kind, u32 lit)
     run->orig = NULL;
     run->host = (u8 *)calloc(1, size ? size : 1);
     nat_foreign_add(n64, size, run->host, size, 0, 0, "deflate buffer");
-    NAT_CALL(dm_image_load(run), (void)0);
+    (void)0;
     return run->host;
 }
 
@@ -181,7 +181,7 @@ u32 pp_deflate_mem(const u8 *next_in, u32 avail_in, u8 *next_out, u32 avail_out,
     _tr_init(s);
     s->window_size = 2 * s->w_size;
     ((u16 *)s->head)[s->hash_size - 1] = 0;
-    NAT_CALL(rom_memset(nat_map_n64(s->head), 0, (s->hash_size - 1) * 2u), memset(s->head, 0, (s->hash_size - 1) * 2u));
+    memset(s->head, 0, (s->hash_size - 1) * 2u);
     s->strstart = 0;
     s->block_start = 0;
     s->lookahead = 0;
@@ -189,14 +189,14 @@ u32 pp_deflate_mem(const u8 *next_in, u32 avail_in, u8 *next_out, u32 avail_out,
     s->match_length = s->prev_length;
     s->match_available = 0;
     s->ins_h = 0;
-    NAT_CALL(dm_state = s, (void)0);
+    (void)0;
     deflate_slow(s);
     pp_zcfree(s->pending_buf);
     pp_zcfree(s->head);
     pp_zcfree(s->prev);
     pp_zcfree(s->window);
     pp_zcfree(s);
-    NAT_CALL((void)0, nat_obj_free(s));
+    nat_obj_free(s);
     return strm.total_out;
 }
 

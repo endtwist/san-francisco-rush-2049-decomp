@@ -102,9 +102,7 @@ s32 pak_note_flush(PakNoteHandle *h, s32 mode)
                 }
                 rom_osSendMesg(PAK_QUEUE, 0, 0);
                 pak.error_port = (s8)port;
-                NAT_CALL(pp_call_i(pak_80144008.error_callback, "iiiiiii", "pak_error_callback", 7, pp_ai((u32)port), pp_ai(pk->status), pp_ai(0), pp_ai(0),
-                                   pp_ai(nat_map_n64(flags) + 3u), pp_ai(nat_map_n64(flags) + 2u), pp_ai(0)),
-                         pak_error_box((u32)port, (s32)pk->status, 0, 0, nat_map_n64(flags) + 3u, nat_map_n64(flags) + 2u, 0));
+                pak_error_box((u32)port, (s32)pk->status, 0, 0, nat_map_n64(flags) + 3u, nat_map_n64(flags) + 2u, 0);
                 pak.error_port = -1;
                 pak_lock_take(NAT_FRAME_SLOT(0x70, 0x3C));
                 if ((*flags & 0xFFu) != 0) {

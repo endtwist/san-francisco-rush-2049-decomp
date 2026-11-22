@@ -63,15 +63,13 @@ void init_road(Car *m)
     f32 *const bodyrwr = &m->BODYRWR_0_x;
     f32 *const lastbodyrwr = &m->lastBODYRWR_0;
 
-    NAT_CALL(mat3_copy(nat_map_n64(&m->inituv_0), nat_map_n64(&m->UV_00_2EC)), (mat3_copy)(&m->inituv_0, &m->UV_00_2EC));
+    (mat3_copy)(&m->inituv_0, &m->UV_00_2EC);
     if (cheats_801427A1.super_speed) {
-        NAT_CALL(car_orientation_renormalize(nat_map_n64(m)), (car_orientation_renormalize)(m));
+        (car_orientation_renormalize)(m);
     }
-    NAT_CALL(mat3_copy(nat_map_n64(&m->inituv_0), nat_map_n64(&m->reckon_UV_00)), (mat3_copy)(&m->inituv_0, &m->reckon_UV_00));
-    NAT_CALL(mat3_copy(nat_map_n64(&m->inituv_0), nat_map_n64(rec->matrix)), (mat3_copy)(&m->inituv_0, rec->matrix));
-    NAT_CALL(vec3_mul_mat3(nat_map_n64(&m->grid_pos_x), NAT_FRAME_ADDR(16, 0), nat_map_n64(&m->UV_00_2EC)),
-             (vec3_mul_mat3)(&m->grid_pos_x, vec, &m->UV_00_2EC),
-             nat_local_f32v(NAT_FRAME_ADDR(16, 0), vec, 3));
+    (mat3_copy)(&m->inituv_0, &m->reckon_UV_00);
+    (mat3_copy)(&m->inituv_0, rec->matrix);
+    (vec3_mul_mat3)(&m->grid_pos_x, vec, &m->UV_00_2EC);
     m->RWR[0] = m->init_pos[0] + vec[0];
     m->RWR[1] = m->init_pos[1] + vec[1];
     m->RWR[2] = m->init_pos[2] + vec[2];
@@ -90,8 +88,7 @@ void init_road(Car *m)
         corner[0] = m->tires->tire_pos_x[i];
         corner[1] = m->tires->tire_pos_y[i];
         corner[2] = m->tires->tire_positions[i];
-        NAT_CALL(vec3_mul_mat3(nat_map_n64(&m->tires->tire_pos_x[i]), nat_map_n64(&tirerwr[i * 3]), nat_map_n64(&m->UV_00_2EC)),
-                 (vec3_mul_mat3)(corner, &tirerwr[i * 3], &m->UV_00_2EC));
+        (vec3_mul_mat3)(corner, &tirerwr[i * 3], &m->UV_00_2EC);
         tirerwr[i * 3 + 0] = tirerwr[i * 3 + 0] + m->RWR[0];
         tirerwr[i * 3 + 1] = tirerwr[i * 3 + 1] + m->RWR[1];
         tirerwr[i * 3 + 2] = tirerwr[i * 3 + 2] + m->RWR[2];
@@ -101,8 +98,7 @@ void init_road(Car *m)
         *sviscode[i] = roadcode[i];
         *roadboost[i] = 0;
         *sound_flags[i] = 0;
-        NAT_CALL(vec3_mul_mat3(nat_map_n64(&bodyr[i * 3]), nat_map_n64(&bodyrwr[i * 3]), nat_map_n64(&m->UV_00_2EC)),
-                 (vec3_mul_mat3)(&bodyr[i * 3], &bodyrwr[i * 3], &m->UV_00_2EC));
+        (vec3_mul_mat3)(&bodyr[i * 3], &bodyrwr[i * 3], &m->UV_00_2EC);
         bodyrwr[i * 3 + 0] = bodyrwr[i * 3 + 0] + m->RWR[0];
         bodyrwr[i * 3 + 1] = bodyrwr[i * 3 + 1] + m->RWR[1];
         bodyrwr[i * 3 + 2] = bodyrwr[i * 3 + 2] + m->RWR[2];

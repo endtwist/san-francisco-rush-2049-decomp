@@ -104,12 +104,10 @@ void msg_box_draw(void)
 
     memset(buf, 0, sizeof buf);
     buf_addr = nat_frame_local(buf, MSG_BUF_LEN, MSG_FRAME, MSG_BUF_OFF);
-    NAT_LOAD_BYTES(buf_addr, buf, MSG_BUF_LEN);
     font_lock_set(0xD);
     if (unk_80117284.unk_CC != 0) {
         pp_call_v(0x800B4360u, "iiii", "text_sprintf", 4, pp_ai(buf_addr), pp_ai(FMT_PAUSE_CONTROLLER),
                   pp_ai((u32)(unk_8015698C + 1)), pp_ai(nat_map_n64(lang_str(0x3A4))));
-        NAT_STAGE_BYTES(buf_addr, buf, MSG_BUF_LEN);
         w = text_width_of(buf);
     } else {
         u32 state = (u32)walk_disable;
@@ -124,7 +122,6 @@ void msg_box_draw(void)
 
             pp_call_v(0x800B4360u, "iiii", "text_sprintf", 4, pp_ai(buf_addr), pp_ai(FMT_PAUSE_PLAYER),
                       pp_ai(nat_map_n64(name)), pp_ai(nat_map_n64(menu_str(0x70, 0))));
-            NAT_STAGE_BYTES(buf_addr, buf, MSG_BUF_LEN);
             w = text_width_of(buf);
         }
     }
@@ -234,7 +231,6 @@ void stunt_results_draw(void)
 
     memset(num, 0, sizeof num);
     num_addr = nat_frame_local(num, STUNT_NUM_LEN, STUNT_FRAME, STUNT_NUM_OFF);
-    NAT_LOAD_BYTES(num_addr, num, STUNT_NUM_LEN);
     memset(name_buf, 0, sizeof name_buf);
     for (r = 0; r < STUNT_ROWS; r++) {
         if (cols <= 0)
@@ -305,26 +301,22 @@ void stunt_results_draw(void)
                             pp_text_color_set(1);
                             pp_call_v(0x800B4360u, "ii", "text_sprintf", 2, pp_ai(num_addr),
                                       pp_ai(nat_be32(lang_text.strings, (u32)nat_be16(lang_text.header, 0x4A) * 4u + (u32)(r - 3) * 4u)));
-                            NAT_STAGE_BYTES(num_addr, num, STUNT_NUM_LEN);
                         }
                     } else if (r == 1) {
                         s2 = num;
                         pp_text_color_set(1);
                         pp_call_v(0x800B4360u, "iii", "text_sprintf", 3, pp_ai(num_addr), pp_ai(FMT_STUNT_KEY),
                                   pp_ai((u32)NAT_AT(stunt_scores, c - 1).key));
-                        NAT_STAGE_BYTES(num_addr, num, STUNT_NUM_LEN);
                     } else if (r == 2) {
                         s2 = num;
                         pp_text_color_set(1);
                         pp_call_v(0x800B4360u, "iii", "text_sprintf", 3, pp_ai(num_addr), pp_ai(FMT_STUNT_BEST),
                                   pp_ai((u32)NAT_AT(stunt_scores, c - 1).best));
-                        NAT_STAGE_BYTES(num_addr, num, STUNT_NUM_LEN);
                     } else {
                         s2 = num;
                         pp_text_color_set(1);
                         pp_call_v(0x800B4360u, "iii", "text_sprintf", 3, pp_ai(num_addr), pp_ai(FMT_STUNT_TRICK),
                                   pp_ai((u32)(s32)NAT_AT(NAT_AT(stunt_scores, c - 1).hist, r - 3)));
-                        NAT_STAGE_BYTES(num_addr, num, STUNT_NUM_LEN);
                     }
                     text_at((s32)((u32)c * 60u) - (s32)((u32)cols * 60u) / 2 + 0xBE, ys + 7, s2);
                 }
@@ -359,7 +351,6 @@ void battle_results_draw(void)
 
     memset(num, 0, sizeof num);
     num_addr = nat_frame_local(num, BATTLE_NUM_LEN, BATTLE_FRAME, BATTLE_NUM_OFF);
-    NAT_LOAD_BYTES(num_addr, num, BATTLE_NUM_LEN);
     memset(name_buf, 0, sizeof name_buf);
     if (rows > 0) {
         for (r = 0; r != rows; r++)
@@ -434,7 +425,6 @@ void battle_results_draw(void)
                 }
                 pp_text_color_set(1);
                 pp_call_v(0x800B4360u, "iii", "text_sprintf", 3, pp_ai(num_addr), pp_ai(FMT_NUMBER), pp_ai((u32)n));
-                NAT_STAGE_BYTES(num_addr, num, BATTLE_NUM_LEN);
             }
             text_at(c * 60 + 0x64, r * 14 + 0x2B, s1);
         }

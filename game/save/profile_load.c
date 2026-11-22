@@ -34,7 +34,7 @@ static s32 check(ProfileRef *h, s32 repair)
 {
     s32 result = 0;
 
-    NAT_CALL(result = pak_note_check_repair(nat_map_n64(h), (u32)repair), result = (pak_note_check_repair)(h, repair));
+    result = (pak_note_check_repair)(h, repair);
     return result;
 }
 

@@ -94,9 +94,7 @@ static int callback_repair_requested(void)
 static void error_report(s32 port, s32 code, u32 last)
 {
     pak.error_port = (s8)port;
-    NAT_CALL(pp_call_i(pak_80144008.error_callback, "iiiiiii", "pak_error_callback", 7, pp_ai((u32)port), pp_ai((u32)code), pp_ai(0), pp_ai(0),
-                       pp_ai(frame_n64(5)), pp_ai(frame_n64(6)), pp_ai(last)),
-             pak_error_box((u32)port, code, 0, 0, frame_n64(5), frame_n64(6), last));
+    pak_error_box((u32)port, code, 0, 0, frame_n64(5), frame_n64(6), last);
 }
 
 static u8 image_byte(u32 a)

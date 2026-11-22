@@ -50,7 +50,7 @@ void pp_options_title_box_place(void)
         ui_box_move(options_menu.title_box, (u32)(0x98 - half), 6, (u32)(half + 0xA8), v + 14);
     } else {
         v = (u32)pp_text_line_height();
-        options_menu.title_box = (u32)pp_ui_box_create((u32)(0x98 - half), 6, (u32)(half + 0xA8), v + 14, 0xB0, 0, 0, 0);
+        options_menu.title_box = (u32)nat_map_n64(pp_ui_box_create((u32)(0x98 - half), 6, (u32)(half + 0xA8), v + 14, 0xB0, 0, 0, 0));
     }
     nat_local_release(buf);
 }

@@ -56,7 +56,7 @@ void initialize(Car *car)
     for (i = 0; i < 18; i++)
         vectors[NAT_IDX(i, 18)] = 0.0f;
     car->engangvel = 0.0f;
-    NAT_CALL(mat3_copy(0x8011418Cu, nat_map_n64(uv)), (mat3_copy)(identity_matrix, uv));
+    (mat3_copy)(identity_matrix, uv);
     if (cheats_801427A1.super_speed) {
         f32 diagonal = unk_80124168;
 
@@ -64,9 +64,9 @@ void initialize(Car *car)
         uv[4] = diagonal;
         uv[8] = diagonal;
     }
-    NAT_CALL(carsetup(nat_map_n64(car)), (carsetup)(car));
-    NAT_CALL(init_road(nat_map_n64(car)), (init_road)(car));
-    NAT_CALL(init_collision(nat_map_n64(car)), (init_collision)(car));
+    (carsetup)(car);
+    (init_road)(car);
+    (init_collision)(car);
     car->enabled = 0;
     rec->pl_health = 800;
     rec->pl_3a0 = 0;

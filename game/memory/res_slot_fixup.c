@@ -123,34 +123,32 @@ void pp_res_slot_fixup(s32 slot, s32 first)
             src = res_word(r->p0C);
         else
             src = r->p0C;
-        if (!NAT_HARNESS())
-            nat_res_typed_forget(src, nat_heap_block_size(src));     /* objects of an earlier resource that stood on this block are gone: the words below are the block's own */
+        nat_res_typed_forget(src, nat_heap_block_size(src));     /* objects of an earlier resource that stood on this block are gone: the words below are the block's own */
         if (first != 0) {
-            NAT_CALL(res_chunks_init(CTX_ADDR, src), pp_res_chunks_init(&ctx, src));
+            pp_res_chunks_init(&ctx, src);
         } else {
             base = res_word(r->p0C) - r->w10;
-            NAT_CALL(res_chunks_rebase(CTX_ADDR, (s32)src, (s32)base), pp_res_chunks_rebase(&ctx, src, base));
+            pp_res_chunks_rebase(&ctx, src, base);
         }
         r->w10 = res_word(r->p0C);
-        NAT_CALL(value = lookup_with_output(CTX_ADDR, KEY_OBHD, nat_map_n64(&objs->count)), value = pp_lookup_with_output(&ctx, KEY_OBHD, &objs->count));
+        value = pp_lookup_with_output(&ctx, KEY_OBHD, &objs->count);
         objs_addr = (u32)value;
         objs->ptr = (NlModel *)nat_map_host(objs_addr);
-        NAT_CALL(value = lookup_with_output(CTX_ADDR, KEY_TXHD, nat_map_n64(&texs->count)), value = pp_lookup_with_output(&ctx, KEY_TXHD, &texs->count));
+        value = pp_lookup_with_output(&ctx, KEY_TXHD, &texs->count);
         texs->first = (NlTexture *)nat_map_host((u32)value);
-        NAT_CALL(value = lookup_with_output(CTX_ADDR, KEY_PLHD, nat_map_n64(&pals->count)), value = pp_lookup_with_output(&ctx, KEY_PLHD, &pals->count));
+        value = pp_lookup_with_output(&ctx, KEY_PLHD, &pals->count);
         pals->pal = (NlPalette *)nat_map_host((u32)value);
         if (r->type >= 101 && r->type < 120) {
-            NAT_CALL(value = lookup_with_output(CTX_ADDR, KEY_PTHD, nat_map_n64(&unk_801392D4)), value = pp_lookup_with_output(&ctx, KEY_PTHD, &unk_801392D4.unk_0));
+            value = pp_lookup_with_output(&ctx, KEY_PTHD, &unk_801392D4.unk_0);
             paths_addr = (u32)value;
             venue_scene_records = (heap_80097798_1194272 *)nat_map_host(paths_addr);
         }
-        NAT_CALL(value = lookup_with_output(CTX_ADDR, KEY_TXLD, SIZE_ADDR), value = pp_lookup_with_output(&ctx, KEY_TXLD, &tex_size));
+        value = pp_lookup_with_output(&ctx, KEY_TXLD, &tex_size);
         tex_lists = (u32)value;
-        NAT_CALL(tex_size = (s32)*nat_cell(SIZE_ADDR), (void)0);
-        NAT_CALL(value = lookup_with_output(CTX_ADDR, KEY_IMAG, 0), value = pp_lookup_with_output(&ctx, KEY_IMAG, NULL));
+        (void)0;
+        value = pp_lookup_with_output(&ctx, KEY_IMAG, NULL);
         image = (u32)value;
-        NAT_CALL(dl_image_addrs_rebase(tex_lists, tex_lists + (u32)tex_size, (s32)image),
-                 res_call_words3(pp_thunk_dl_image_addrs_rebase, tex_lists, tex_lists + (u32)tex_size, image));
+        res_call_words3(pp_thunk_dl_image_addrs_rebase, tex_lists, tex_lists + (u32)tex_size, image);
         for (i = 0; i < texs->count; i++)
             res_word_add(nat_map_n64(texs->first) + (u32)i * 36u + 24u, image);
         for (i = 0; i < pals->count; i++)
@@ -162,8 +160,7 @@ void pp_res_slot_fixup(s32 slot, s32 first)
                     u32 sub = objs_addr + (u32)i * 88u + 32u + (u32)j * 16u;
                     res_word_add(sub + 0, delta);
                     res_word_add(sub + 4, delta);
-                    NAT_CALL(dl_relocate(res_word(sub + 0), (s32)delta, -1, mirror_b.unk_0_0 != 0, flags),
-                             res_call_dl_relocate(res_word(sub + 0), delta, mirror_b.unk_0_0 != 0, flags));
+                    res_call_dl_relocate(res_word(sub + 0), delta, mirror_b.unk_0_0 != 0, flags);
                 }
             }
         }
@@ -173,7 +170,7 @@ void pp_res_slot_fixup(s32 slot, s32 first)
                 res_word_add(paths_addr + (u32)i * 36u + 24u, delta);
             }
         }
-        if (!NAT_HARNESS()) {
+        {
             /* the switch: the tables name the loader's records (NlModel, NlTexture, NlPalette), made from the file at the block's address with the flags above;
              * the words of the block stay what the loops above made them */
             const NlObjs *typed = nat_res_typed_attach(slot, (s32)r->type, (s32)NAT_AT(arr_80123564, r->type), src, nat_heap_block_size(src), flags,
@@ -188,7 +185,7 @@ void pp_res_slot_fixup(s32 slot, s32 first)
             }
         }
         r->loaded = 1;
-        NAT_CALL(res_models_mirror_apply(slot), pp_res_models_mirror_apply(slot));
+        pp_res_models_mirror_apply(slot);
     }
 }
 

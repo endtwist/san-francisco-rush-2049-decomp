@@ -111,7 +111,6 @@ void battle_scorch_place(const f32 *pos, s32 car)
             corner[i][2] = corner[i][2] + 6.0f;
             break;
         }
-        NAT_STAGE_F32V(NAT_FRAME_ADDR(FRAME, 0x98 + 12 * i), corner[i], 3);
         if (trk_surface_probe(NAT_FRAME_ADDR(FRAME, 0x98 + 12 * i), NAT_FRAME_ADDR(FRAME, 0xEC), NAT_FRAME_ADDR(FRAME, 0xC8)) != 0) {
             nat_local_f32v(NAT_FRAME_ADDR(FRAME, 0xEC), hit, 3);
             corner[i][0] = hit[0];
@@ -133,15 +132,14 @@ void battle_scorch_place(const f32 *pos, s32 car)
     }
     if (ring->full != 0) {
         idx = ring->next;
-        NAT_CALL(pp_call_v(0x8008C874u, "i", "record_set_flag_8000", 1, pp_ai(record_n64(NAT_AT(ring->mark, idx)))), pp_record_set_flag_8000((struct FlagRecord *)NAT_AT(ring->mark, idx)));
+        pp_record_set_flag_8000((struct FlagRecord *)NAT_AT(ring->mark, idx));
         next = idx + 1;
         ring->next = (u16)next;
         if (!((u16)next < 25))
             ring->next = 0;
     } else {
         idx = ring->next;
-        NAT_CALL(mark = record_at(replay_prim_alloc(4, nat_map_n64(scorch_vertices), ring->sprite, nat_map_n64(scorch_fade), 0x820F, 1)),
-                 mark = record_pointer(prim_alloc(4, (const Vec3 *)scorch_vertices, ring->sprite, scorch_fade, 0x820F, 1)));
+        mark = record_pointer(prim_alloc(4, (const Vec3 *)scorch_vertices, ring->sprite, scorch_fade, 0x820F, 1));
         NAT_AT(ring->mark, idx) = mark;
         next = ring->next + 1;
         ring->next = (u16)next;
@@ -155,12 +153,9 @@ void battle_scorch_place(const f32 *pos, s32 car)
         PolyRecord *fade = NAT_AT(ring->mark, next < 25 ? next : next - 25);
 
         if (fade != NULL)
-            NAT_CALL(replay_poly_record_set(record_n64(fade), 0, 0, 0, nat_map_n64(&scorch_fade[i]), 0, 0),
-                     poly_record_set(record_index(fade), 0, NULL, 0, &scorch_fade[i], 0, 0));
+            poly_record_set(record_index(fade), 0, NULL, 0, &scorch_fade[i], 0, 0);
     }
-    NAT_STAGE_F32V(NAT_FRAME_ADDR(FRAME, 0x98), &corner[0][0], 12);
-    NAT_CALL(replay_poly_record_set(record_n64(NAT_AT(ring->mark, idx)), 0, NAT_FRAME_ADDR(FRAME, 0x98), 0, nat_map_n64(scorch_fade), 0x60F, 0),
-             poly_record_set(record_index(NAT_AT(ring->mark, idx)), 0, (const Vec3 *)corner, 0, scorch_fade, 0x60F, 0));
+    poly_record_set(record_index(NAT_AT(ring->mark, idx)), 0, (const Vec3 *)corner, 0, scorch_fade, 0x60F, 0);
 }
 
 PPRet pp_thunk_battle_scorch_place(const PPArg *a)

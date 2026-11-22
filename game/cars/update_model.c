@@ -129,11 +129,11 @@ void pp_update_model(s32 index)
         }
         return;
     }
-    NAT_CALL(rom_crash_wreck_timer((s16)i), (crash_wreck_timer)((s16)i));
-    NAT_CALL(check_if_finished_resurrecting(nat_map_n64(car)), pp_check_if_finished_resurrecting(car));
+    (crash_wreck_timer)((s16)i);
+    pp_check_if_finished_resurrecting(car);
     if (rec->clear == 2 && rec->pl_excluded <= 0) {
-        NAT_CALL(car_sound_reset((s16)i), pp_car_sound_reset((s16)i));
-        NAT_CALL(rom_race_car_reset(2, (s16)i), (race_car_reset)(2, (s16)i));
+        pp_car_sound_reset((s16)i);
+        (race_car_reset)(2, (s16)i);
     } else if (car->enabled != 0 && rec->pl_excluded >= 2) {
         car->enabled = 0;
     }
@@ -144,23 +144,23 @@ void pp_update_model(s32 index)
         car->fastin_modeltime = car->fastin_modeltime * factor;
     }
     if (car->respawn >= 0) {
-        NAT_CALL(update_resurrecting_car(nat_map_n64(car)), (update_resurrecting_car)(car));
+        (update_resurrecting_car)(car);
         if (pl != NULL && (gstate & 4194304))
             NAT_AT(paks, pl->port).request = 0;
-        NAT_CALL(rom_race_car_snapshot(i, f32_bits(car->clock)), (race_car_snapshot)(i, f32_bits(car->clock)));
+        (race_car_snapshot)(i, f32_bits(car->clock));
     } else if (car->selected != 0) {
         if (pl != NULL) {
-            NAT_CALL(sym(nat_map_n64(car)), (sym)(car));
+            (sym)(car);
             if ((gstate & 4194304) && (game_mode != 2 || net_slot_free(car->slot_7C6)))
                 player_level_set(car, rec, pl);
         } else {
-            NAT_CALL(rom_ai_drive(nat_map_n64(car)), (ai_drive)(car));
-            NAT_CALL(sym(nat_map_n64(car)), (sym)(car));
+            (ai_drive)(car);
+            (sym)(car);
         }
-        NAT_CALL(rom_race_car_snapshot(i, f32_bits(car->clock)), (race_car_snapshot)(i, f32_bits(car->clock)));
+        (race_car_snapshot)(i, f32_bits(car->clock));
     }
     if (game_mode != 2 || car->slot_7C6 == 0)
-        NAT_CALL(car_sound_update(nat_map_n64(car)), pp_car_sound_update(car));
+        pp_car_sound_update(car);
     if (car->enabled != 0) {
         car->flags = car->flags | 112;
     } else {

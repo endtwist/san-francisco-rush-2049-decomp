@@ -45,12 +45,12 @@ void frame_callbacks_run(void)
 {
     s32 i;
     if (frame_callbacks.initialized == 0) {
-        NAT_CALL(frame_callbacks_init(), pp_frame_callbacks_init());
+        pp_frame_callbacks_init();
     }
     for (i = 0; i < 10; i++) {
         u32 callback = frame_callback(i);
         if (callback != 0) {
-            NAT_CALL(pp_call_v(callback, "", "indirect", 0), frame_callback_fn(callback)());
+            frame_callback_fn(callback)();
         }
     }
 }

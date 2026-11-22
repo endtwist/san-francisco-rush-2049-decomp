@@ -96,9 +96,6 @@ s32 pp_hud_finish_panel_anim(s32 arg0)
     line_addr = nat_frame_local(line, sizeof line, FRAME, 0x104);
     pos_addr = nat_frame_local(pos_text, sizeof pos_text, FRAME, 0xC8);
     time_addr = nat_frame_local(time_text, sizeof time_text, FRAME, 0xA8);
-    NAT_LOAD_BYTES(line_addr, line, sizeof line);
-    NAT_LOAD_BYTES(pos_addr, pos_text, sizeof pos_text);
-    NAT_LOAD_BYTES(time_addr, time_text, sizeof time_text);
 
     n = nplayers;
     for (i = 0; i < n; i++) {
@@ -138,7 +135,6 @@ s32 pp_hud_finish_panel_anim(s32 arg0)
 
             pp_text_sprintf(line, strtab(0x31C), args);
         }
-        NAT_STAGE_BYTES(line_addr, line, sizeof line);
         text_draw_wrapped(0xA0, 0x6E, 0xA0, 0x6E, -1, 0, line_addr);
     }
 
@@ -216,7 +212,6 @@ s32 pp_hud_finish_panel_anim(s32 arg0)
             }
             pp_text_sprintf(line, &hud_text[TEXT_FMT_PANEL], panel_args);
         }
-        NAT_STAGE_BYTES(line_addr, line, sizeof line);
         text_draw_wrapped((s32)(s16)x, (s32)(s16)y, 0xA0, 0x6E, -1, 0, line_addr);
         n = nplayers;
     }

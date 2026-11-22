@@ -64,7 +64,7 @@ u8 player_coin_count(s32 index, s32 lane, const ProfileOwner *owner)
             mask = 255;
         bits = bits & mask;
     }
-    NAT_CALL(count = unl_bitcount(bits, 16), count = pp_unl_bitcount(bits, 16));
+    count = pp_unl_bitcount(bits, 16);
     return (u8)count;
 }
 

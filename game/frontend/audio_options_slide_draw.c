@@ -44,9 +44,7 @@ static void w2_lock_setup(s32 v)
 }
 static void w2_pos(const f32 *node, s16 xy[2])
 {
-    NAT_CALL(title_pos_calc(0, nat_map_n64(node), nat_map_n64(&views[0]), 0, XY_SLOT),
-             (title_pos_calc)(0, node, views[0].rot_0, NULL, xy),
-             nat_local_s16v(XY_SLOT, xy, 2));
+    (title_pos_calc)(0, node, views[0].rot_0, NULL, xy);
 }
 static void w2_text(s32 x, s32 y, u32 s)
 {
@@ -72,7 +70,6 @@ void pp_audio_options_slide_draw(void)
 
     memset(buf, 0, sizeof buf);
     buf_addr = nat_frame_local(buf, 0x34, 0xF0, 0xBC);
-    NAT_LOAD_BYTES(buf_addr, buf, 0x34);
     pp_text_depth_set(0.0f);
     justify_v = 1;
     justify = 0;
@@ -148,7 +145,6 @@ void pp_audio_options_slide_draw(void)
             u8 c = *p;
             *p = c >= 0x61 && c < 0x7B ? (u8)(c ^ 0x20) : c;
         }
-        NAT_STAGE_BYTES(buf_addr, buf, 0x34);
         w2_pos(arr_801102B4[i + 4].pos_30, out);
         x = out[0] - 0x23;
         y = out[1];

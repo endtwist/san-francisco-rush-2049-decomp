@@ -64,10 +64,8 @@ void positions(Car *m)
     s32 i;
 
     m->lastRWR_x_238 = rwr[0], m->lastRWR_y = rwr[1], m->lastRWR_z_240 = rwr[2];
-    NAT_CALL(vec3_mul_mat3(nat_map_n64(&m->A_x_28), nat_map_n64(&m->RWA_x), nat_map_n64(uv)),
-             (vec3_mul_mat3)(&m->A_x_28, &m->RWA_x, uv));
-    NAT_CALL(vec3_mul_mat3(nat_map_n64(&m->V_x_40), nat_map_n64(rwv), nat_map_n64(uv)),
-             (vec3_mul_mat3)(&m->V_x_40, rwv, uv));
+    (vec3_mul_mat3)(&m->A_x_28, &m->RWA_x, uv);
+    (vec3_mul_mat3)(&m->V_x_40, rwv, uv);
     u[0] = rwv[0] * m->dt_634_;
     u[1] = rwv[1] * m->dt_634_;
     u[2] = rwv[2] * m->dt_634_;
@@ -82,22 +80,20 @@ void positions(Car *m)
         m->euler_sum[1] = u[1] + m->euler_sum[1];
         m->euler_sum[2] = u[2] + m->euler_sum[2];
     }
-    NAT_STAGE_F32V(NAT_FRAME_ADDR(72, 0), u, 3);
-    NAT_CALL(rotateuv(NAT_FRAME_ADDR(72, 0), nat_map_n64(uv)), pp_rotateuv(u, uv));
+    pp_rotateuv(u, uv);
     if ((m->fastin_lasttime & 1023) == 1023) {
         if (cheats_801427A1.super_speed != 0) {
-            NAT_CALL(car_orientation_renormalize(nat_map_n64(m)), (car_orientation_renormalize)(m));
+            (car_orientation_renormalize)(m);
         } else {
             for (i = 0; i < 3; i++) {
-                NAT_CALL(movef = vec3_inv_len(nat_map_n64(&uv[i * 3])), movef = pp_vec3_inv_len(&uv[i * 3]));
+                movef = pp_vec3_inv_len(&uv[i * 3]);
                 uv[i * 3 + 0] = uv[i * 3 + 0] * movef;
                 uv[i * 3 + 1] = uv[i * 3 + 1] * movef;
                 uv[i * 3 + 2] = uv[i * 3 + 2] * movef;
             }
         }
     }
-    NAT_CALL(mat3_mul_vec3(nat_map_n64(rwv), nat_map_n64(&m->V_x_40), nat_map_n64(uv)),
-             (mat3_mul_vec3)(rwv, &m->V_x_40, uv));
+    (mat3_mul_vec3)(rwv, &m->V_x_40, uv);
     u[1] = 0.0f;
     for (i = 0; i < 4; i++) {
         movef = *tpcomp[i] - 0.5f;
@@ -109,10 +105,7 @@ void positions(Car *m)
     if (u[1] > 0.0f) {
         u[0] = 0.0f;
         u[2] = 0.0f;
-        NAT_STAGE_F32V(NAT_FRAME_ADDR(72, 0), u, 3);
-        NAT_CALL(vec3_mul_mat3(NAT_FRAME_ADDR(72, 0), NAT_FRAME_ADDR(72, 12), nat_map_n64(uv)),
-                 (vec3_mul_mat3)(u, t, uv),
-                 nat_local_f32v(NAT_FRAME_ADDR(72, 12), t, 3));
+        (vec3_mul_mat3)(u, t, uv);
         rwr[0] = t[0] + rwr[0];
         rwr[1] = t[1] + rwr[1];
         rwr[2] = t[2] + rwr[2];
@@ -123,9 +116,7 @@ void positions(Car *m)
         u[0] = m->tires->tire_pos_x[i];
         u[1] = m->tires->tire_pos_y[i] + *tpcomp[i];
         u[2] = m->tires->tire_positions[i];
-        NAT_STAGE_F32V(NAT_FRAME_ADDR(72, 0), u, 3);
-        NAT_CALL(vec3_mul_mat3(NAT_FRAME_ADDR(72, 0), nat_map_n64(rwp), nat_map_n64(uv)),
-                 (vec3_mul_mat3)(u, rwp, uv));
+        (vec3_mul_mat3)(u, rwp, uv);
         rwp[0] = rwp[0] + rwr[0];
         rwp[1] = rwp[1] + rwr[1];
         rwp[2] = rwp[2] + rwr[2];
@@ -134,8 +125,7 @@ void positions(Car *m)
         f32 *bp = &bodyr[i * 3];
         f32 *rwp = &bodyrwr[i * 3];
 
-        NAT_CALL(vec3_mul_mat3(nat_map_n64(bp), nat_map_n64(rwp), nat_map_n64(uv)),
-                 (vec3_mul_mat3)(bp, rwp, uv));
+        (vec3_mul_mat3)(bp, rwp, uv);
         rwp[0] = rwp[0] + rwr[0];
         rwp[1] = rwp[1] + rwr[1];
         rwp[2] = rwp[2] + rwr[2];

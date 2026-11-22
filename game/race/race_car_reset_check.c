@@ -119,14 +119,8 @@ void pp_race_car_reset_check(const RoadView *road, const RoadPointV *route_pts)
             continue;
         segment = model->branch;     /* N64 +0xFA: the low half of the word at +0xF8 */
         point = model->node;
-        if (NAT_HARNESS()) {      /* the original's frame holds the start of the walk (the callee's unchanged outputs are not in the recording) */
-            *nat_cell(NAT_FRAME_ADDR(FRAME, 24)) = (u32)segment;
-            *nat_cell(NAT_FRAME_ADDR(FRAME, 28)) = (u32)point;
-        }
         for (j = 0; j < 5; j++) {
-            NAT_CALL(rom_race_road_next(segment, point, NAT_FRAME_ADDR(FRAME, 24), NAT_FRAME_ADDR(FRAME, 28)),
-                     (race_road_next)(segment, point, &segment, &point),
-                     segment = (s32)*nat_cell(NAT_FRAME_ADDR(FRAME, 24)), point = (s32)*nat_cell(NAT_FRAME_ADDR(FRAME, 28)));
+            (race_road_next)(segment, point, &segment, &point);
         }
         if (segment >= 0) {
             const RoadPointV *p = &road_branch(road, segment)->points[nat_idx(point, road_branch(road, segment)->num_points)];
@@ -141,10 +135,7 @@ void pp_race_car_reset_check(const RoadView *road, const RoadPointV *route_pts)
             heading[1] = (f32)(s32)p->y - model->pos[1];
             heading[2] = (f32)(s32)p->z - model->pos[2];
         }
-        NAT_STAGE_F32V(NAT_FRAME_ADDR(FRAME, 0), heading, 3);
-        NAT_CALL(mat3_mul_vec3(NAT_FRAME_ADDR(FRAME, 0), NAT_FRAME_ADDR(FRAME, 12), nat_map_n64(model->matrix)),
-                 (mat3_mul_vec3)(heading, rotated, model->matrix),
-                 nat_local_f32v(NAT_FRAME_ADDR(FRAME, 12), rotated, 3));
+        (mat3_mul_vec3)(heading, rotated, model->matrix);
         model->angle = pp_atan2f(rotated[0], rotated[2]);
     }
 }

@@ -72,19 +72,14 @@ s32 pp_object_box_car_collide(const Target *object, const s16 *index, const void
     for (i = 0; i < 4; i++) {
         const f32 *car_corner = &car->BODYR_0_x + i * 3;
 
-        NAT_CALL(vec3_mul_mat3(nat_map_n64(car_corner), NAT_FRAME_ADDR(40, 12), nat_map_n64(&car->reckon_UV_00)),
-                 (vec3_mul_mat3)(car_corner, corner, &car->reckon_UV_00),
-                 nat_local_f32v(NAT_FRAME_ADDR(40, 12), corner, 3));
+        (vec3_mul_mat3)(car_corner, corner, &car->reckon_UV_00);
         corner[0] = car->reckonRWR[0] + corner[0];
         corner[1] = car->reckonRWR[1] + corner[1];
         corner[2] = car->reckonRWR[2] + corner[2];
         corner[0] = corner[0] - other->pos[0];
         corner[1] = corner[1] - other->pos[1];
         corner[2] = corner[2] - other->pos[2];
-        NAT_STAGE_F32V(NAT_FRAME_ADDR(40, 12), corner, 3);
-        NAT_CALL(mat3_mul_vec3(NAT_FRAME_ADDR(40, 12), NAT_FRAME_ADDR(40, 24), nat_map_n64(&other->m[0])),
-                 (mat3_mul_vec3)(corner, local, other->m),
-                 nat_local_f32v(NAT_FRAME_ADDR(40, 24), local, 3));
+        (mat3_mul_vec3)(corner, local, other->m);
         if (local[0] > box->bodyr[1] || local[0] < box->bodyr[0])
             hit = 0;
         else if (local[1] > box->bodyy[0] || local[1] < box->bodyy[1])
@@ -94,10 +89,7 @@ s32 pp_object_box_car_collide(const Target *object, const s16 *index, const void
         else
             hit = 1;
         if (hit) {
-            NAT_STAGE_F32V(NAT_FRAME_ADDR(40, 0), dir, 3);
-            NAT_CALL(car_object_collide((s32)nat_map_n64(car), nat_map_n64(car), nat_map_n64(other), NAT_FRAME_ADDR(40, 0), NAT_FRAME_ADDR(40, 24)),
-                     (car_object_collide)(0, car, other, dir, local),
-                     (void)0);
+            (car_object_collide)(0, car, other, dir, local);
             return 0;
         }
     }

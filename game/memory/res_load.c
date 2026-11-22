@@ -40,29 +40,15 @@ void pp_res_load(s32 index)
     s32 method = NAT_AT(arr_80123564, type);
     s32 source = NAT_AT(arr_8011B5BC, type);
     u32 destination = slot->sub != 0 ? nat_word_get(slot->p0C) : slot->p0C;
-    if (!NAT_HARNESS()) {
+    {
         nat_res_typed_drop((int)index);                                                  /* the slot loads new bytes: its loader objects go, and those of any resource that stood on the block */
         nat_res_typed_forget(destination, nat_heap_block_size(destination));
     }
-    NAT_CALL(
-        {
-            if (method == 0) {
-                s32 size = NAT_AT(arr_8002E580, type).unk_0;
-                pp_call_i(0x80008460u, "iii", "osInvalICache", 3, pp_ai(destination), pp_ai((u32)size), pp_ai(type * 4u));
-                rom_osInvalDCache(destination, (u32)size);
-                rom_osPiStartDma(NAT_FRAME_ADDR(8, 0), 0, 0, (u32)source, destination, (u32)size, 0x80035410u);
-                rom_osRecvMesg(0x80035410u, 0, 1);
-            } else if (method == 1) {
-                lzss_decompress(source, destination, (s32)(type * 4u));
-            } else {
-                pp_call_i(0x800026C0u, "iiii", "inflate_decompress", 4, pp_ai((u32)source), pp_ai(destination), pp_ai(1), pp_ai(type * 4u));
-            }
-        },
-        (void)nat_res_fill((int)type, method, (unsigned char *)nat_map_host(destination), nat_heap_block_size(destination)));
+    (void)nat_res_fill((int)type, method, (unsigned char *)nat_map_host(destination), nat_heap_block_size(destination));
     if (type >= 38 && type < 54)
         nat_font_forget(destination, nat_heap_block_size(destination));     /* a font block holds new bytes: its metrics objects are made again */
     slot->f0 = 1;
-    NAT_CALL(res_slot_fixup(index, 1), pp_res_slot_fixup(index, 1));
+    pp_res_slot_fixup(index, 1);
 }
 
 PPRet pp_thunk_res_load(const PPArg *a)

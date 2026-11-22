@@ -71,9 +71,7 @@ void pak_note_delete(PakNoteHandle *node)
         ctl->status = (u32)pp_pak_err_map(result);
         rom_osSendMesg(PAK_QUEUE, 0, 0);
         pak.error_port = (s8)port;
-        NAT_CALL(pp_call_v(pak_80144008.error_callback, "iiiiiii", "indirect", 7, pp_ai((u32)port), pp_ai(ctl->status), pp_ai(0), pp_ai(0),
-                           pp_ai(nat_map_n64(retry)), pp_ai(nat_map_n64(retry) + 4u), pp_ai(0x8008A6A4u)),
-                 pak_error_box((u32)port, (s32)ctl->status, 0, 0, nat_map_n64(retry), nat_map_n64(retry) + 4u, 0x8008A6A4u));
+        pak_error_box((u32)port, (s32)ctl->status, 0, 0, nat_map_n64(retry), nat_map_n64(retry) + 4u, 0x8008A6A4u);
         pak.error_port = -1;
         for (cur = NAT_AT(pak_note_lists, port).head; cur != NULL; cur = cur->note->next) {
             if (node == cur) {
@@ -91,7 +89,7 @@ void pak_note_delete(PakNoteHandle *node)
     }
     osPfsFreeBlocks(nat_map_n64(ctl) + 12u, nat_map_n64(ctl) + 120u);
     if (req->func != 0) {
-        NAT_CALL(pp_call_v(req->func, "i", "indirect", 1, pp_ai(nat_map_n64(node))), pp_ghost_entries_drop(nat_map_n64(node)));
+        pp_ghost_entries_drop(nat_map_n64(node));
     }
     NAT_AT(ctl->file_size, file) = 0;
     buf = (u32)req->enabled;

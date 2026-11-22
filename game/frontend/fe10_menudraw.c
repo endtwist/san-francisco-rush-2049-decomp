@@ -43,7 +43,7 @@ void (title_pos_calc)(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *x
 void screen_fade_set(f32 amount);
 void screen_dim_curve_set(f32 value);
 s16 text_wrap_line_count(s16 width, const u8 *text);
-void pp_ui_box_move(const arr_80116DE4_t *group, s32 x1, s32 y1, s32 x2, s32 y2);
+void pp_ui_box_move_record(const arr_80116DE4_t *box, s32 x1, s32 y1, s32 x2, s32 y2);    /* ui_box_move.c */
 u8 pp_text_glyph_height(void);
 s16 pp_text_line_height(void);
 s32 pp_text_width(const u8 *str, s16 maxlen);
@@ -436,7 +436,7 @@ void fe_md_panel(s32 p)
 
     if (!(num_humans < 2))
         f22 = f22 * 0.5f;
-    pp_ui_box_move(NAT_AT(players_boxes, p).box, -0x14, 0, -0xA, 0xA);
+    pp_ui_box_move_record(NAT_AT(players_boxes, p).box, -0x14, 0, -0xA, 0xA);
     n = num_humans;
     if (n == 1)
         select_font(0xD);
@@ -700,7 +700,7 @@ void fe_md_wait(s32 p)
     cx = layout->x;
     lh = pp_text_line_height();
     h = wd / 2;
-    pp_ui_box_move(NAT_AT(players_boxes, p).box, cx - h - 4, y0, cx + h + 4, 2 * lh + y0 + 8);
+    pp_ui_box_move_record(NAT_AT(players_boxes, p).box, cx - h - 4, y0, cx + h + 4, 2 * lh + y0 + 8);
 }
 
 /* ---- 0x803A8B74 the name entry (frame 0x58) ---- */
@@ -787,7 +787,7 @@ void fe_md_name(s32 p)
     put(w, y16, &players_name_keys[KEY_THIRD]);
     bx = layout_of(p)->x;
     ry += 0xA;
-    pp_ui_box_move(NAT_AT(players_boxes, p).box, bx - 0x38, box_top, bx + 0x38, ry + 4);
+    pp_ui_box_move_record(NAT_AT(players_boxes, p).box, bx - 0x38, box_top, bx + 0x38, ry + 4);
 }
 
 /* ---- 0x803A9088 the car / ghost panel (frame 0x110) ---------------- */
@@ -868,14 +868,14 @@ void fe_md_9088(s32 p)
             y108 = y108 + (s32)((u32)lh * (u32)lines);
         }
         h = layout_of(p)->width / 2;
-        pp_ui_box_move(NAT_AT(players_boxes, p).box, x104 - h - 4, s5, h + x104 + 4, y108 + 4);
+        pp_ui_box_move_record(NAT_AT(players_boxes, p).box, x104 - h - 4, s5, h + x104 + 4, y108 + 4);
     } else {
         f32 f30, f28, f26, f24;
         const s8 *pad = &NAT_AT(player_pad, p);
         const s8 *status = &NAT_AT(pad_profiles, p);
         s32 fpv = 0, x38b = x38, row;
 
-        pp_ui_box_move(NAT_AT(players_boxes, p).box, -0x14, 0, -0xA, 0xA);
+        pp_ui_box_move_record(NAT_AT(players_boxes, p).box, -0x14, 0, -0xA, 0xA);
         f30 = players_dialog_window[0];
         f28 = players_dialog_window[1];
         f26 = players_dialog_window[2];
@@ -1012,7 +1012,7 @@ s32 fe_md_players_draw(Blit *element)
                 fe_md_wait(p);
                 break;
             case 2:
-                pp_ui_box_move(NAT_AT(players_boxes, p).box, -0x14, 0, -0xA, 0xA);
+                pp_ui_box_move_record(NAT_AT(players_boxes, p).box, -0x14, 0, -0xA, 0xA);
                 break;
             case 3:
                 fe_md_name(p);

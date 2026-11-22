@@ -64,7 +64,7 @@ static void entry_add(PakNoteHandle *handle, PakNote *note)
     entry = slot->entry;
     if (entry == NULL)
         pp_fault("pak_note_scan: entry slot without an entry", 0);
-    NAT_CALL(rom_memset(nat_map_n64(entry), 0, 44), memset(entry, 0, sizeof *entry));
+    memset(entry, 0, sizeof *entry);
     entry->note = handle;
     note->func = 0x80094C28u;                   /* ghost_entries_drop */
     note_of(entry->note)->func_arg = 0x800949D4u;  /* ghost_ref_replace */
@@ -78,7 +78,7 @@ static void entry_add(PakNoteHandle *handle, PakNote *note)
     }
     entry->track = header->player;
     entry->hhigh = header->mode;
-    NAT_CALL(rom_memcpy(nat_map_n64(&entry->name[0]), nat_map_n64(&header->name[0]), 13), memcpy(entry->name, header->name, 13));
+    memcpy(entry->name, header->name, 13);
     entry->ident_a = header->ident_a;
     entry->ident_b = header->ident_b;
     entry->score = header->score;

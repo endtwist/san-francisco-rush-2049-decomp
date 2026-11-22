@@ -54,9 +54,7 @@ static s32 primitive_make(u16 parameter, u32 colour_word, u32 colour_addr, u16 f
     u32 record_addr;
 
     (void)record_addr;
-    NAT_CALL(record_addr = prim_alloc(4, nat_map_n64(corner), parameter, colour_addr, flags, 1),
-             created = (prim_alloc)(4, (const Vec3 *)corner, parameter, &colour_word, flags, 1),
-             created = record_addr != 0 ? (s32)((record_addr - POLY_POOL_BASE) / 88u) : -1);
+    created = (prim_alloc)(4, (const Vec3 *)corner, parameter, &colour_word, flags, 1);
     return created;
 }
 
@@ -73,8 +71,8 @@ void pp_car_models_quads_create(void)
     _Static_assert(sizeof(QuadCorner) == sizeof(Vec3), "the corner table is an array of Vec3");
     for (i = 0; i < 6; i++) {
         if (NAT_AT(cars, i).in_game_7C8) {
-            NAT_CALL(car_model_build(i, 15, 1), pp_car_model_build(i, 15, 1));
-            NAT_CALL(car_scene_slots_init(i), pp_car_scene_slots_init(i));
+            pp_car_model_build(i, 15, 1);
+            pp_car_scene_slots_init(i);
         }
     }
     for (i = 0; i < 6; i++) {
@@ -106,8 +104,6 @@ void pp_car_models_quads_create(void)
             colour_bytes[2] = row->unk_2;
             colour_bytes[3] = row->unk_3;
             colour_word = ((u32)colour_bytes[0] << 24) | ((u32)colour_bytes[1] << 16) | ((u32)colour_bytes[2] << 8) | colour_bytes[3];
-            if (NAT_HARNESS())
-                nat_stage_bytes(NAT_FRAME_ADDR(FRAME_SIZE, 0), colour_bytes, 4);
         }
         peer = 0;
         for (j = 0; j < nplayers; j++) {

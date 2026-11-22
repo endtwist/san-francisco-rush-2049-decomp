@@ -92,7 +92,7 @@ static s32 table_check(const ProfileSlot *slot, s32 repair, u8 *base, u32 stride
         if (pp_pak_block_checksum(e + 4, stride - 4) != be32(e)) {
             bad = 1;
             if (repair != 0) {
-                NAT_CALL(rom_memset(nat_map_n64(base) + i, 0, stride), memset(e, 0, stride));
+                memset(e, 0, stride);
                 write_range(slot, nat_map_n64(base) + i, stride);
             }
         }
@@ -110,7 +110,7 @@ static void group_reset(ProfileRef *handle, const ProfileSlot *slot, u32 *sum, u
     for (i = 0x15; i != 0x29; i++)
         profile_option_set(nat_map_n64(handle), (u32)(i & 0xFF), (s32)*option_cell2(i - 0x15));
     track_index = saved;
-    NAT_CALL(rom_memset(nat_map_n64(sum), 0, 4 + nbytes), *sum = 0; memset(bytes, 0, nbytes));
+    *sum = 0; memset(bytes, 0, nbytes);
     write_range(slot, nat_map_n64(sum), 4 + nbytes);
 }
 
@@ -151,7 +151,7 @@ s32 pak_note_check_repair(ProfileRef *handle, s32 repair)
         if (repair != 0) {
             profile_controls_default(nat_map_n64(&slot->ctrl[0]));
             slot->ctrl[10] = 1;
-            NAT_CALL(rom_memcpy(nat_map_n64(&block->ctrl[0]), nat_map_n64(&slot->ctrl[0]), 0xB), memcpy(block->ctrl, slot->ctrl, 11));
+            memcpy(block->ctrl, slot->ctrl, 11);
             block->ctrl_sum = (s32)pp_pak_block_checksum(block->ctrl, 0xB);
             write_range(slot, nat_map_n64(&block->ctrl_sum), 0xF);
         }

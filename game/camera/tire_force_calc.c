@@ -84,10 +84,7 @@ void tire_force_calc(Car *m, const f32 *tirev, const f32 *tireuvs, s32 tire_inde
     } else if (normal > m->mass) {
         normal = m->mass;
     }
-    NAT_CALL(tire_friction_circle(nat_map_n64(m), nat_map_n64(tirev), normal, torque, nat_map_n64(m) + 1072u + 92u * (u32)tire_index, NAT_FRAME_ADDR(24, 0),
-                                  NAT_FRAME_ADDR(24, 4)),
-             (tire_friction_circle)(m, tirev, normal, torque, tire_index, &sideforce, &traction),
-             sideforce = nat_local_f32(NAT_FRAME_ADDR(24, 0)), traction = nat_local_f32(NAT_FRAME_ADDR(24, 4)));
+    (tire_friction_circle)(m, tirev, normal, torque, tire_index, &sideforce, &traction);
     if (tire_index == 2 || tire_index == 3) {
         traction = traction * tire_scale[nat_idx(m->category, 6)].k[nat_idx(m->tune_type_B, 3)];
         traction = traction * (1.0f + (tire_gear_scale[nat_idx(m->transmission_type, 7)].k[nat_idx(m->gear_3F4, 6)] - (f32)1) * (1.0f - fabsf(m->steer)));
@@ -98,8 +95,7 @@ void tire_force_calc(Car *m, const f32 *tirev, const f32 *tireuvs, s32 tire_inde
     }
     vec[2] = traction;
     vec[0] = sideforce;
-    NAT_STAGE_F32V(NAT_FRAME_ADDR(24, 8), vec, 3);
-    NAT_CALL(vec3_mul_mat3(NAT_FRAME_ADDR(24, 8), nat_map_n64(forcevec), nat_map_n64(tireuvs)), (vec3_mul_mat3)(vec, forcevec, tireuvs));
+    (vec3_mul_mat3)(vec, forcevec, tireuvs);
     *tire_result(m, tire_index, 0) = sideforce;
     *tire_result(m, tire_index, 1) = traction;
 }

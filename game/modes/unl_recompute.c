@@ -71,7 +71,7 @@ static s32 bitcount(u32 bits)
 {
     s32 count;
 
-    NAT_CALL(count = unl_bitcount(bits, 16), count = pp_unl_bitcount(bits, 16));
+    count = pp_unl_bitcount(bits, 16);
     return count;
 }
 

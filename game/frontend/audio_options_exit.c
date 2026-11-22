@@ -94,7 +94,7 @@ void pp_audio_options_exit(void)
             s32 handle = row_handle(k);
 
             if (handle != HANDLE_NONE) {
-                NAT_CALL(scene_node_free((s16)handle, 0, 0),(scene_node_free)((s16)handle, 0, 0));
+                (scene_node_free)((s16)handle, 0, 0);
                 row_handle_clear(k);
             }
         }
@@ -104,7 +104,7 @@ void pp_audio_options_exit(void)
             audio_options.title_box = 0;
         }
         if (audio_options.blit != NULL) {
-            NAT_CALL(RemoveBlit(nat_map_n64(audio_options.blit)), (RemoveBlit)(audio_options.blit));
+            (RemoveBlit)(audio_options.blit);
             audio_options.blit = NULL;
         }
         pp_view_frame_quads_free();

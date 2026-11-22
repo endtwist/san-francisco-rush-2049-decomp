@@ -102,22 +102,22 @@ static u32 mat_n64(const f32 *m)
 
 static void m_scale(const f32 *src, f32 *dst, f32 scale)
 {
-    NAT_CALL(mat3_scale(mat_n64(src), mat_n64(dst), scale), (mat3_scale)(CMAT(src), MAT(dst), scale));
+    (mat3_scale)(CMAT(src), MAT(dst), scale);
 }
 
 static void m_tilt_x(f32 angle, f32 *m)
 {
-    NAT_CALL(mat3_tilt_x(angle, mat_n64(m)), (mat3_tilt_x)(angle, MAT(m)));
+    (mat3_tilt_x)(angle, MAT(m));
 }
 
 static void m_turn_z(f32 angle, f32 *m)
 {
-    NAT_CALL(mat3_turn_z(angle, mat_n64(m)), (mat3_turn_z)(angle, MAT(m)));
+    (mat3_turn_z)(angle, MAT(m));
 }
 
 static void m_identity(f32 *m)
 {
-    NAT_CALL(rom_memcpy(nat_map_n64(m), 0x8011418Cu, 0x24), memcpy(m, identity_matrix, sizeof identity_matrix));
+    memcpy(m, identity_matrix, sizeof identity_matrix);
 }
 
 /* calls of this file's own functions as the recording has them, under the harness */
@@ -146,7 +146,7 @@ static s32 unl_track(s32 idx)
 {
     s32 r;
 
-    NAT_CALL(r = (s32)unl_any_track((u32)idx), r = pp_unl_any_track(idx));
+    r = pp_unl_any_track(idx);
     return r;
 }
 
@@ -161,7 +161,7 @@ static s32 find_name(const u8 *name)
 {
     s32 r;
 
-    NAT_CALL(r = (s32)res_record_find_by_name(nat_map_n64(name), 0, (u32)(s32)last_bank(), 1), r = pp_res_record_find_by_name(name, 0, last_bank(), 1));
+    r = pp_res_record_find_by_name(name, 0, last_bank(), 1);
     return r;
 }
 
@@ -170,7 +170,7 @@ static u32 node_make(s32 record, f32 *m, u32 flags)
 {
     u32 handle;
 
-    NAT_CALL(handle = sign_extend_call((u32)record, nat_map_n64(m), 0xFFFFFFFFu, flags), handle = (u32)pp_sign_extend_call((u32)record, nat_map_n64(m), -1, flags));
+    handle = (u32)pp_sign_extend_call((u32)record, nat_map_n64(m), -1, flags);
     return handle;
 }
 
@@ -180,15 +180,13 @@ static void node_text_set(u32 handle, const u8 *name)
     s16 out;
     u32 tex;
 
-    NAT_CALL(tex = (u32)MBOX_FindTexture_Err(nat_map_n64(name), NAT_FRAME_ADDR(0x48, 0x3E), 0, (u32)(s32)last_bank(), 1),
-             tex = nat_map_n64(pp_MBOX_FindTexture_Err((const char *)name, &out, 0, last_bank(), 1)));
-    NAT_CALL(scene_node_tex_set((s32)(s16)handle, tex, 0xFFFFFFFFu), pp_scene_node_tex_set((s16)handle, (s32)tex, -1));
+    tex = nat_map_n64(pp_MBOX_FindTexture_Err((const char *)name, &out, 0, last_bank(), 1));
+    pp_scene_node_tex_set((s16)handle, (s32)tex, -1);
 }
 
 static void node_colour_set(u32 handle, u32 *colour)
 {
-    NAT_STAGE_U32V(NAT_FRAME_ADDR(0x48, 0x44), colour, 1);
-    NAT_CALL(scene_node_color_set((s32)(s16)handle, NAT_FRAME_ADDR(0x48, 0x44)), (scene_node_color_set)((s16)handle, colour));
+    (scene_node_color_set)((s16)handle, colour);
 }
 
 /* 0 when the venue is not offered or not unlocked; else whether the venue is in the game mode's range (stunt 14..17, 18 alone, battle 6..13, race 0..5) */
@@ -269,7 +267,7 @@ static s32 venue_ok(s32 v)
 {
     s32 r;
 
-    NAT_CALL(r = (s32)replay_i1(0x8038B834u, "fe_track_venue_ok", (u32)v), r = fe_track_venue_ok(v));
+    r = fe_track_venue_ok(v);
     return r;
 }
 
@@ -277,7 +275,7 @@ static s32 row_ok(s32 k)
 {
     s32 r;
 
-    NAT_CALL(r = (s32)replay_i1(0x8038ACB0u, "fe_track_row_ok", (u32)k), r = fe_track_row_ok(k));
+    r = fe_track_row_ok(k);
     return r;
 }
 
@@ -349,7 +347,7 @@ void fe_track_screen_objects(void)
     rec->x = track_setup_values[VALUE_BUTTON3_X];
     track_objects_ready = 1;
     fe_ovl.track_select_snap_rows = 1;
-    NAT_CALL(view_records_reset_all(), pp_view_records_reset_all());
+    pp_view_records_reset_all();
 }
 
 /* a host buffer for a block the game heap handed out at n64 (the display list and vertex data are output, not state: the block is registered at its N64 address) */
@@ -367,7 +365,7 @@ static u8 *heap_block(u32 size, u8 **aligned)
     u32 n64;
     u8 *host;
 
-    NAT_CALL(n64 = (u32)heap_alloc(0, size + 7), n64 = pp_heap_alloc(NULL, size + 7));
+    n64 = pp_heap_alloc(NULL, size + 7);
     host = block_new(n64, size + 7);
     *aligned = host + (((n64 + 7u) & ~7u) - n64);
     return host;
@@ -651,9 +649,9 @@ void fe_track_venue_models(void)
                     if (v >= 0 && v < TRACK_COUNT) {
                         handle = (s32)res_request((u32)v + TRACK_RESOURCE_BASE, 0, 0, 0, 0);
                         track_venue_resource = handle;
-                        NAT_CALL(track_blob = res_slot_data_get((u32)handle), track_blob = pp_res_slot_data_get(handle));
-                        NAT_CALL(gate_table_load(), pp_gate_table_load());
-                        NAT_CALL(road_data_load(), pp_road_data_load());
+                        track_blob = pp_res_slot_data_get(handle);
+                        pp_gate_table_load();
+                        pp_road_data_load();
                         v = track_index;
                     } else {
                         track_venue_resource = -1;
@@ -712,7 +710,7 @@ void fe_track_venue_models(void)
                     if ((s32)NAT_AT(fe_ovl_track_venues, v).handle == -1)
                         venue_object_make(v, record, 1.0f, track_setup_values[VALUE_VENUE_TILT], track_race_pos);
                     if (track_venue_resource != -1) {
-                        NAT_CALL(res_slot_release((u32)track_venue_resource), (res_slot_release)(track_venue_resource));
+                        (res_slot_release)(track_venue_resource);
                         v = track_index;
                     }
                     track_venue_resource = -1;
@@ -760,14 +758,14 @@ static s32 profile_track(s32 mode)
 
 static void profile_track_store(s32 player, s32 mode, u32 value)
 {
-    NAT_CALL(profile_track_set(nat_map_n64(NAT_AT(players, player).handle_48), (u32)mode, value), pp_profile_track_set(profile_of(player), mode, (u8)value));
+    pp_profile_track_set(profile_of(player), mode, (u8)value);
 }
 
 static s32 profile_option(s32 player, u32 selector)
 {
     s32 r;
 
-    NAT_CALL(r = profile_option_get(nat_map_n64(NAT_AT(players, player).handle_48), selector), r = pp_profile_option_get(profile_of(player), (u8)selector));
+    r = pp_profile_option_get(profile_of(player), (u8)selector);
     return r;
 }
 
@@ -800,7 +798,7 @@ void fe_track_setup(void)
         NAT_AT(fe_ovl_track_select, n).row_kind = (s16)i;
         track_row_count = (s16)(n + 1);
     }
-    NAT_CALL(replay_v0(0x8038CD14u, "fe_track_venue_models"), fe_track_venue_models());
+    fe_track_venue_models();
     mode = game_mode;
     if (mode == 3) {
         u8 b = NAT_AT(circuit_schedule, circuit.race_index).track;
@@ -844,14 +842,13 @@ void fe_track_setup(void)
             settings[i] = (s8)profile_option(0, (u32)(OPTION_FIRST + i) & 0xFFu);
     }
     init_state_begin();
-    NAT_CALL(view_frame_quads_create(), pp_view_frame_quads_create());
-    NAT_CALL(replay_v0(0x8038C93Cu, "fe_track_screen_objects"), fe_track_screen_objects());
+    pp_view_frame_quads_create();
+    fe_track_screen_objects();
     {
         Blit *blit;
         u32 handle;
 
-        NAT_CALL(handle = (u32)NewMultiBlit(0, 0, nat_map_n64(track_blit_descriptors), BLIT_DESCRIPTORS),
-                 (blit = pp_NewMultiBlit(0, 0, track_blit_descriptors, BLIT_DESCRIPTORS), handle = nat_map_n64(blit)));
+        (blit = pp_NewMultiBlit(0, 0, track_blit_descriptors, BLIT_DESCRIPTORS), handle = nat_map_n64(blit));
         fe_ovl.track_select_blit = handle;
     }
     /* the selection's index among the accepted venues */
@@ -913,7 +910,7 @@ void fe_track_setup(void)
         camera_y = NAT_AT(track_venue_camera_y, venue);
         track_list_camera[2] = 0.0f;
         track_list_camera[1] = camera_y - 5.0f;
-        NAT_CALL(replay_v1(0x8038A634u, "fe_track_8038A634", 1), fe_track_light(1));
+        fe_track_light(1);
     }
     {
         s32 b = SPIN_STEP;
@@ -927,9 +924,9 @@ void fe_track_setup(void)
         track_spin_angle = (u16)(s16)angle;
         track_spin_fraction = 0;
     }
-    NAT_CALL(view_record_reset(1), pp_view_record_reset(1));
-    NAT_CALL(view_records_update(), pp_view_records_update());
-    NAT_CALL(controller_and_player_input_clear(), (controller_and_player_input_clear)());
+    pp_view_record_reset(1);
+    pp_view_records_update();
+    (controller_and_player_input_clear)();
     fe_ovl.track_select_set_up = 1;
     v = track_index;
     fe_ovl_803B9A84.track_select_shown_venue = 0xFFFFFFFFu;

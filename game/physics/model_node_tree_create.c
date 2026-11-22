@@ -48,22 +48,19 @@ void pp_model_node_tree_create(ModelNode *node, s16 parent)
         s32 accepted = 0;
 
         model_node_current = current;
-        NAT_CALL(accepted = venue_object_spawn_node(nat_map_n64(current), parent, 0, 1, -1, 1, 0),
-                 accepted = pp_venue_object_spawn_node(NULL, current, parent, NULL, -1, 1, 0));
+        accepted = pp_venue_object_spawn_node(NULL, current, parent, NULL, -1, 1, 0);
         if (!accepted) {
             s32 model = 0;
             s32 result = parent;
 
-            NAT_CALL(model = res_record_find_by_name(nat_map_n64(current->name), 0, (s8)(lang.unk_0_0 - 1), 1),
-                     model = (pp_res_record_find_by_name)(current->name, 0, (s8)(lang.unk_0_0 - 1), 1));
+            model = (pp_res_record_find_by_name)(current->name, 0, (s8)(lang.unk_0_0 - 1), 1);
             if (gstate & GSTATE_ATTRACT)
                 result = (s16)scene_node_create(model, nat_map_n64(&current->matrix[0]), (s16)result, (s32)(current->flags | SCENE_FLAGS_ATTRACT));
             else
                 result = (s16)scene_node_create(model, nat_map_n64(&current->matrix[0]), (s16)result, (s32)current->flags);
             if (current->minimum[0] != current->maximum[0] || current->minimum[1] != current->maximum[1]) {
                 if (parent == -1)
-                    NAT_CALL(model_bbox_vertices(nat_map_n64(&current->minimum[0]), nat_map_n64(&current->maximum[0]), (s16)result),
-                             (model_bbox_vertices)(current->minimum, current->maximum, (s16)result));
+                    (model_bbox_vertices)(current->minimum, current->maximum, (s16)result);
             }
             if (scenery_first == -1)
                 scenery_first = (s16)result;

@@ -44,8 +44,7 @@ static inline f32 nat_local_f32(u32 n64)
  * helper below writes; the harness then checks those words against the ones the original's callee read (the recorded `in` words of the
  * call), which it skips for the frame words a native function does not stage. A weak definition: production builds that include this header
  * link without the harness. */
-extern void (*nat_stage_hook)(u32 n64, u32 words);
-__attribute__((weak)) void (*nat_stage_hook)(u32 n64, u32 words) = 0;
+extern void (*nat_stage_hook)(u32 n64, u32 words);    /* defined once, in native/nat_host.c */
 
 /* the opposite direction: a local the original kept in its frame, written into the frame words before a replayed call, so that the words the
  * callee leaves as they were (the recorded effect lists only words it changed) hold the value the original's frame held at that point */

@@ -55,8 +55,7 @@ s32 prim_alloc(s32 active, const Vec3 *vertices, u16 parameter, const u32 *color
         POLY_RECORD(i).flags |= 1024;
         POLY_RECORD(i).parameter = parameter;
     }
-    NAT_CALL(replay_poly_record_set(nat_map_n64(&POLY_RECORD(i)), active, replay_vertices, parameter, replay_color, 0, indexed),
-             poly_record_set(i, active, vertices, parameter, color, 0, indexed));
+    poly_record_set(i, active, vertices, parameter, color, 0, indexed);
     return i;
 }
 

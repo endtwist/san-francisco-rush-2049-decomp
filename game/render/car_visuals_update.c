@@ -77,8 +77,7 @@ static void sound_release(Car *model)
 static void scale_step(CarSlot *v, Frame *frame, s32 delta, f32 interval)
 {
     frame->pos[0] = frame->pos[0] * ((f32)v->state / 6.0f);
-    NAT_STAGE_F32V(FRAME_POS, frame->pos, 3);
-    NAT_CALL(scene_node_pose_set(v->handle, FRAME_POS, 0), (scene_node_pose_set)(v->handle, frame->pos, NULL));
+    (scene_node_pose_set)(v->handle, frame->pos, NULL);
     v->state = (s16)(v->state + delta);
     v->time = race_clock + interval;
 }
@@ -156,16 +155,10 @@ void pp_car_visuals_update(CarSlot *v, s16 op)
         }
     }
     if (v->flags & FLAG_ANIM_ON) {
-        NAT_CALL(mat3_copy(nat_map_n64(&c_identity[0]), FRAME_MAT), (mat3_copy)(identity, frame.mat),
-                 nat_local_f32v(FRAME_MAT, frame.mat, 9));
-        NAT_STAGE_F32V(FRAME_MAT, frame.mat, 9);
-        NAT_CALL(mat3_rotate_x(NAT_AT(game_car, slot).pl_input->sy * unk_801239FC, FRAME_MAT),
-                 (mat3_rotate_x)(NAT_AT(game_car, slot).pl_input->sy * unk_801239FC, (f32 (*)[3])frame.mat),
-                 nat_local_f32v(FRAME_MAT, frame.mat, 9));
-        NAT_STAGE_F32V(FRAME_MAT, frame.mat, 9);
-        NAT_CALL(scene_node_pose_set(v->handle, 0, FRAME_MAT), (scene_node_pose_set)(v->handle, NULL, frame.mat));
+        (mat3_copy)(identity, frame.mat);
+        (mat3_rotate_x)(NAT_AT(game_car, slot).pl_input->sy * unk_801239FC, (f32 (*)[3])frame.mat);
+        (scene_node_pose_set)(v->handle, NULL, frame.mat);
         if (num_humans == 1) {
-            NAT_STAGE_F32V(FRAME_POS, frame.pos, 3);
             rom_crash_effect_spawn(slot, reverse ? 7 : 6, 0, FRAME_POS);
         }
     }

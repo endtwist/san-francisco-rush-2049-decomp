@@ -39,7 +39,7 @@ static void dma_request(u32 length, u32 source, u32 destination)
 {
     PiRequest *request;
     counter = counter + 0xC;
-    NAT_CALL(handle = dcache_create_dirty_range(handle, counter), (void)0);
+    (void)0;
     request = &recs[nrec];
     request->src = source;
     request->length = length;
@@ -50,7 +50,7 @@ static void dma_request(u32 length, u32 source, u32 destination)
 static heap_8010FC80_6144 *take_line(u32 tag)
 {
     heap_8010FC80_6144 *line;
-    NAT_CALL(line = (heap_8010FC80_6144 *)nat_map_host(hw_sample_cache_take_line(tag)), line = pp_hw_sample_cache_take_line(tag));
+    line = pp_hw_sample_cache_take_line(tag);
     return line;
 }
 

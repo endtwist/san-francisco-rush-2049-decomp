@@ -64,9 +64,9 @@ void pp_results_flow_update(void)
     if (options.song < 13) {
         f32 blend;
 
-        NAT_CALL(sync_entry_register(5, 1), (pp_sync_entry_register)(5, 1));
+        (pp_sync_entry_register)(5, 1);
         blend = (f32)options.music_volume / 1.0e1f;
-        NAT_CALL(snd_master_volume_queue(blend, unk_80124600, 1, 0), (pp_snd_master_volume_queue)(blend, unk_80124600, 1, 0));
+        (pp_snd_master_volume_queue)(blend, unk_80124600, 1, 0);
     }
     memcpy(old_unlock_tracks, unlock_tracks, sizeof old_unlock_tracks);
     memcpy(old_unlock_cars, unlock_cars, sizeof old_unlock_cars);
@@ -110,8 +110,8 @@ void pp_results_flow_update(void)
     add = hhigh != 0 ? 6 : 0;
     results_80142528.records_group = (s16)(add + track_index);
     if (game_mode == 0 || game_mode == 2 || game_mode == 3)
-        NAT_CALL(name_entry_init(), (pp_name_entry_init)());
-    NAT_CALL(controller_and_player_input_clear(), (controller_and_player_input_clear)());
+        (pp_name_entry_init)();
+    (controller_and_player_input_clear)();
     if (changed)
         results_screen_mode_set(1);
     else if (results_80143CE8.circuit_code_ready != 0)
@@ -119,7 +119,7 @@ void pp_results_flow_update(void)
     else if (game_mode == 0 || game_mode == 3 || game_mode == 2)
         results_screen_mode_set(3);
     else
-        NAT_CALL(results_boxes_free(), (pp_results_boxes_free)());
+        (pp_results_boxes_free)();
 }
 
 PPRet pp_thunk_results_flow_update(const PPArg *a)

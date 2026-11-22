@@ -131,8 +131,7 @@ void pp_coin_object_update(EffectNode *node, s16 update)
     rate[0] = coin->spin[0] * tick_dt;
     rate[1] = coin->spin[1] * tick_dt;
     rate[2] = coin->spin[2] * tick_dt;
-    NAT_STAGE_F32V(NAT_FRAME_ADDR(136, 0), rate, 3);
-    NAT_CALL(rotateuv(NAT_FRAME_ADDR(136, 0), nat_map_n64(coin->matrix)), (pp_rotateuv)(rate, coin->matrix));
+    (pp_rotateuv)(rate, coin->matrix);
 }
 
 PPRet pp_thunk_coin_object_update(const PPArg *a)

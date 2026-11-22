@@ -84,9 +84,7 @@ void pp_pak_note_load(PakNoteHandle *node, s32 offset, s32 size)
         }
         rom_osSendMesg(PAK_QUEUE, 0, 0);
         pak.error_port = (s8)port;
-        NAT_CALL(pp_call_v(pak_80144008.error_callback, "iiiiiii", "indirect", 7, pp_ai((u32)port), pp_ai(ctl->status), pp_ai(0), pp_ai(0),
-                           pp_ai(nat_map_n64(retry)), pp_ai(nat_map_n64(retry) + 4u), pp_ai(0x8008A6A4u)),
-                 pak_error_box((u32)port, (s32)ctl->status, 0, 0, nat_map_n64(retry), nat_map_n64(retry) + 4u, 0x8008A6A4u));
+        pak_error_box((u32)port, (s32)ctl->status, 0, 0, nat_map_n64(retry), nat_map_n64(retry) + 4u, 0x8008A6A4u);
         pak.error_port = -1;
         load_lock_take(NAT_FRAME_SLOT(16, 4));
         if ((s8)(*retry >> 24) == 0) {

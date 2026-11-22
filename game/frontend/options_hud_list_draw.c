@@ -28,9 +28,7 @@ _Static_assert(offsetof(View, pos_24) == offsetof(View, rot_0) + 9 * sizeof(f32)
 /* the position of one list row (or of the list anchor) on the screen: the x and y of title_pos_calc */
 static void row_pos(const f32 *node, s16 xy[2])
 {
-    NAT_CALL(title_pos_calc(0, nat_map_n64(node), nat_map_n64(&views[0]), 0, XY_SLOT),
-             (title_pos_calc)(0, node, views[0].rot_0, NULL, xy),
-             nat_local_s16v(XY_SLOT, xy, 2));
+    (title_pos_calc)(0, node, views[0].rot_0, NULL, xy);
 }
 
 /* The value text of row `index`: the word of the string table (lang_text.strings) at the option's value plus the table's string offset. */

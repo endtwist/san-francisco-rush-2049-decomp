@@ -45,11 +45,33 @@ PAT['macrocall'] = re.compile(r'(?<![\w.>])(' + '|'.join(sorted(map(re.escape, M
 COMMENT_ORIGIN = re.compile(r'ROM:|@ ?0x80|origin', re.I)
 
 def lib_sources():
+    """every source compiled into the game: game/lib.mk (libgamecore.a), game/runtime/ports.mk (the production port sources),
+    the hand-adapter lanes and the hand-port sources their .mk files add (HAND_SRCS), the runtime and shim sources of the production
+    library, and the native-state sources of runtime/Makefile (NATIVE_LIB_DEPS)"""
     s = set()
-    mk = os.path.join(G, 'lib.mk')
-    for line in open(mk):
-        m = re.match(r'\s*([\w/.-]+\.c)\b', line)
-        if m: s.add('game/' + m.group(1))
+    def add(rel):
+        rel = rel.strip().replace('$(GC)/', '').replace('$(ROOT)/', 'runtime/').replace('$(GC)', '')
+        if rel.endswith('.c'): s.add('game/' + rel)
+    for mk in ('lib.mk', 'runtime/ports.mk'):
+        for line in open(os.path.join(G, mk)):
+            m = re.match(r'\s*([\w/.-]+\.c)\b', line)
+            if m: s.add('game/' + m.group(1))
+    for dp, dn, fn in os.walk(G):
+        for f in fn:
+            if f.endswith('_adapters.mk'):
+                for tok in re.findall(r'\$\(GC\)/([\w/.-]+\.c)', open(os.path.join(dp, f)).read()):
+                    s.add('game/' + tok)
+            if f.endswith('_adapters.c') and os.sep + 'test' not in dp:
+                s.add(os.path.relpath(os.path.join(dp, f), ROOT))
+    mf = open(os.path.join(G, 'runtime', 'Makefile')).read()
+    for tok in re.findall(r'\$\(GC\)/([\w/.-]+\.c)', mf.split('NATIVE_LIB_DEPS :=')[1].split('\n')[0]):
+        s.add('game/' + tok)
+    for rel in ('pp_registry.c', 'registry_prod.c', 'hand_adapters.c', 'hand_discovered.c', 'pp_fallback_stub.c', 'shims/pp_shim_fallback.c', 'shims/shims.c'):
+        s.add('game/runtime/' + rel)
+    for f in os.listdir(os.path.join(G, 'runtime', 'shims', 'gen')):
+        if f.endswith('.c'): s.add('game/runtime/shims/gen/' + f)
+    for rel in ('core/core.c', 'core/os_shim.c', 'physics/physics_host.c', 'physics/helpers.c', 'physics/pa_flag_reset.c', 'physics/pa_input_smooth.c', 'physics/pa_pre_sub.c'):
+        s.add('game/' + rel)
     return s
 
 PROD = lib_sources()

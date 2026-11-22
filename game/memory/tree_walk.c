@@ -30,7 +30,7 @@ void pp_tree_walk(s32 arg0, heap_800992AC_960 *n, s32 *count, TreeWalkFn fn)
 {
     if (n != NULL) {
         pp_tree_walk(arg0, n->child, count, fn);
-        NAT_CALL(pp_call_v(walk_fn_rom(fn), "ii", "indirect", 2, pp_ai(nat_map_n64(n)), pp_ai((u32)*count)), fn(n, *count));
+        fn(n, *count);
         *count = *count + 1;
         pp_tree_walk(arg0, n->next, count, fn);
     }

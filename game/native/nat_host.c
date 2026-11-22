@@ -330,3 +330,6 @@ int32_t nat_lzss_decompress(const uint8_t *src, size_t srclen, uint8_t *dst, siz
         bits--;
     }
 }
+
+/* the harness hook of nat_stage.h (tools/native/harness/dc_main.c sets it; the game leaves it 0) */
+void (*nat_stage_hook)(unsigned n64, unsigned words) = 0;

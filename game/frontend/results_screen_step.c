@@ -63,8 +63,7 @@ void pp_results_screen_step(void)
                 if (unlocks.all_unlocked != 0) {
                     results_screen_mode_set(4);
                 } else {
-                    NAT_CALL(pak_ghost_save((s32)ghost.save_port, nat_map_n64(players[0].handle_48), nat_map_n64(ghost.compressed), 1),
-                             (pak_ghost_save)((s32)ghost.save_port, players[0].handle_48, ghost.compressed, 1));
+                    (pak_ghost_save)((s32)ghost.save_port, players[0].handle_48, ghost.compressed, 1);
                     ghost.compressed = NULL;
                     results_screen_mode_set(5);
                 }

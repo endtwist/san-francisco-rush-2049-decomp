@@ -62,7 +62,6 @@ s32 pp_audio_options_draw(Blit *blt)
     }
     memset(buf, 0, sizeof buf);
     buf_addr = nat_frame_local(buf, BUF_LEN, FRAME_SIZE, BUF_OFF);
-    NAT_LOAD_BYTES(buf_addr, buf, BUF_LEN);
     pp_text_depth_set(0.0f);
     font_lock_set(lock, 13);
     pp_text_color_set(1);
@@ -70,7 +69,6 @@ s32 pp_audio_options_draw(Blit *blt)
         const RdlArg args[] = { { 'i', { .i = (s32)(unk_8015698C + 1) } }, { 'p', { .p = nat_str_entry(lang_text.strs, 0x3A4) } }, { 0, { 0 } } };
 
         pp_text_sprintf(buf, fmt_audio_title, args);
-        NAT_STAGE_BYTES(buf_addr, buf, BUF_LEN);
         text_draw((u32)(s32)(s16)(0xA0 - (width(buf_addr) >> 1)), 10, buf_addr);
     } else {
         u32 w = width(str(0xD0));
@@ -128,7 +126,6 @@ s32 pp_audio_options_draw(Blit *blt)
 
             *p = ch >= 0x61 && ch < 0x7B ? (u8)(ch ^ 0x20) : ch;
         }
-        NAT_STAGE_BYTES(buf_addr, buf, BUF_LEN);
         text_draw((u32)(s32)(s16)xv, (u32)yy, buf_addr);
         y += pp_text_line_height();
     }

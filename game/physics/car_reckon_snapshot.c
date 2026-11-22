@@ -32,8 +32,7 @@ void (mat3_copy)(const f32 *src, f32 *dst);
 /* car_reckon_snapshot @ 0x800D4DFC */
 void car_reckon_snapshot(Car *object)
 {
-    NAT_CALL(mat3_copy(nat_map_n64(&object->UV_00_2EC), nat_map_n64(&object->reckon_UV_00)),
-             (mat3_copy)(&object->UV_00_2EC, &object->reckon_UV_00));
+    (mat3_copy)(&object->UV_00_2EC, &object->reckon_UV_00);
     object->mph_758_ = (s16)pp_f2i_s32(((object->tire3_tradius * object->tire3_angvel + object->tire2_angvel * object->tire2_tradius) * 0.5f) * 2.7272727f);
     object->wheelHeight_vj_wheelHeight = object->suscomp_0;
     object->unk_760 = object->suscomp_1_5D0;

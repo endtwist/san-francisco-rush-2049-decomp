@@ -85,17 +85,17 @@ static LevelObject *sound_object(AnimObj *e)
 
 static void sound_start_a(AnimObj *e)
 {
-    NAT_CALL(anim_object_sound_start_a(nat_map_n64(e)), pp_anim_object_sound_start_a(sound_object(e)));
+    pp_anim_object_sound_start_a(sound_object(e));
 }
 
 static void sound_start_b(AnimObj *e)
 {
-    NAT_CALL(anim_object_sound_start_b(nat_map_n64(e)), pp_anim_object_sound_start_b(sound_object(e)));
+    pp_anim_object_sound_start_b(sound_object(e));
 }
 
 static void path_reset_first(AnimObj *e)
 {
-    NAT_CALL(anim_path_reset(0, nat_map_n64(e)), pp_anim_path_reset(0, e));
+    pp_anim_path_reset(0, e);
 }
 
 /* the progress through the current key: t is the time into it (counted from its end while playing backward), dur its duration */
@@ -237,7 +237,7 @@ static int att_ctrl(AnimObj *e, AnimCtl *st, AnimScene *d)
 static void att_sound(const AnimScene *d)
 {
     if ((u32)d->flags & SCENE_COLLISION_BODY)
-        NAT_CALL(movcoll_restore_tag((s32)d->id), pp_movcoll_restore_tag((s32)d->id));
+        pp_movcoll_restore_tag((s32)d->id);
 }
 
 /* the key steps of one frame; returns the current key */
@@ -340,24 +340,20 @@ void att_rot(AnimObj *e)
         whole = dur == 0.0f;
     }
     if (whole) {
-        NAT_CALL(quat_to_mat3(nat_map_n64(e->m), nat_map_n64(kr->rot), 1), pp_quat_to_mat3(e->m, kr->rot, 1));
+        pp_quat_to_mat3(e->m, kr->rot, 1);
     } else {
         f32 q[4];
         s32 n = k + 1;
 
         if (!(n < d->count) && ((u32)d->flags & SCENE_LOOP))
             n = 0;
-        NAT_CALL(quat_slerp(t / dur, nat_map_n64(kr->rot), nat_map_n64(anim_scene_key(d, n)->rot), NAT_FRAME_ADDR(0x60, 0x50)),
-                 pp_quat_slerp(t / dur, kr->rot, anim_scene_key(d, n)->rot, q),
-                 nat_local_f32v(NAT_FRAME_ADDR(0x60, 0x50), q, 4));
-        NAT_STAGE_F32V(NAT_FRAME_ADDR(0x60, 0x50), q, 4);
-        NAT_CALL(quat_to_mat3(nat_map_n64(e->m), NAT_FRAME_ADDR(0x60, 0x50), 1), pp_quat_to_mat3(e->m, q, 1));
+        pp_quat_slerp(t / dur, kr->rot, anim_scene_key(d, n)->rot, q);
+        pp_quat_to_mat3(e->m, q, 1);
     }
     if (!((u32)d->flags & SCENE_COLLISION_BODY))
         return;
     if (body_near(e, sfxdist2_a))
-        NAT_CALL(movcoll_rotate((s32)d->id, nat_map_n64(e->pos), nat_map_n64(st->mat), nat_map_n64(e->m)),
-                 (movcoll_rotate)((s32)d->id, e->pos, (const f32 (*)[3])st->mat, (const f32 (*)[3])e->m));
+        (movcoll_rotate)((s32)d->id, e->pos, (const f32 (*)[3])st->mat, (const f32 (*)[3])e->m);
 }
 
 /* 0x800C04CC: the position step */
@@ -417,8 +413,7 @@ void att_pos(AnimObj *e)
     if (!((u32)d->flags & SCENE_COLLISION_BODY))
         return;
     if (body_near(e, sfxdist2_b)) {
-        NAT_STAGE_F32V(NAT_FRAME_ADDR(0x80, 0x74), w, 3);
-        NAT_CALL(movcoll_translate((s32)d->id, NAT_FRAME_ADDR(0x80, 0x74)), (movcoll_translate)((s32)d->id, w));
+        (movcoll_translate)((s32)d->id, w);
     }
 }
 
@@ -441,7 +436,7 @@ void anim_object_update(EffectNode *task, s32 flag)
     u32 gs;
 
     if ((s16)flag == 0) {
-        NAT_CALL(effect_node_free(nat_map_n64(task), 1), (effect_node_free)(task, 1));
+        (effect_node_free)(task, 1);
         return;
     }
     gs = gstate;
@@ -471,7 +466,7 @@ void anim_object_update(EffectNode *task, s32 flag)
         if ((u32)d->flags & SCENE_HALTED)
             sound_start_b(e);
         else
-            NAT_CALL(anim_object_sound_update(nat_map_n64(e)), pp_anim_object_sound_update(sound_object(e)));
+            pp_anim_object_sound_update(sound_object(e));
     } else {
         sound_start_b(e);
     }
@@ -516,9 +511,7 @@ void anim_object_update(EffectNode *task, s32 flag)
             else
                 v[i] = ax * s;
         }
-        NAT_STAGE_F32V(NAT_FRAME_ADDR(0xF8, 0xC0), v, 3);
-        NAT_CALL(movcoll_body_set((s32)e->index, NAT_FRAME_ADDR(0xF8, 0xC0), nat_map_n64(e->pos), nat_map_n64(e->m)),
-                 (movcoll_body_set)((s32)e->index, v, e->pos, e->m));
+        (movcoll_body_set)((s32)e->index, v, e->pos, e->m);
     }
     kr = anim_scene_key(d, st->idx);
     if (!(kr->key_flags & KEY_KEEP_SCALE)) {
@@ -547,9 +540,9 @@ void anim_object_update(EffectNode *task, s32 flag)
     if (e->flags & 2)
         return;
     if (!((u32)d->flags & SCENE_KEEP_COLOUR))
-        NAT_CALL(scene_node_free((s32)e->slot, 0, 0), (scene_node_free)(e->slot, 0, 0));
+        (scene_node_free)(e->slot, 0, 0);
     pool_node_remove(nat_map_n64(&level_obj_pool), nat_map_n64(e));
-    NAT_CALL(effect_node_free(nat_map_n64(task), 1), (effect_node_free)(task, 1));
+    (effect_node_free)(task, 1);
 }
 
 PPRet pp_thunk_anim_object_update(const PPArg *a)

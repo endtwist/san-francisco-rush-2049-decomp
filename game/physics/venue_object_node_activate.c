@@ -77,7 +77,7 @@ static void sound_node_state_assign(Target *node, const ObjectModel *md, s32 cat
             node->index = (s8)movcoll_body_count;
             movcoll_body_count = movcoll_body_count + 1;
             body = movcoll_body(node->index);
-            NAT_CALL(mat3_copy(0x8011418Cu, nat_map_n64(&body->m[0])), (mat3_copy)(identity, body->m));
+            (mat3_copy)(identity, body->m);
             for (i = 0; i < 3; i++) {
                 body->vel[i] = 0.0f;
                 body->pos[i] = 0.0f;
@@ -113,9 +113,7 @@ void pp_venue_object_node_activate(Target *node)
         EffectNode *animation = NULL;
         u32 animation_n64 = 0;
 
-        NAT_CALL(animation_n64 = (u32)effect_node_alloc(),
-                 animation = (effect_node_alloc)(),
-                 animation = animation_n64 ? (EffectNode *)nat_ptr(animation_n64) : NULL);
+        animation = (effect_node_alloc)();
         if (animation != NULL) {
             animation->count = 0;
             animation->unk_14 = md->animation;
@@ -133,9 +131,7 @@ void pp_venue_object_node_activate(Target *node)
         } else {
             f32 velocity[3] = { 0.0f, 0.0f, 0.0f };
 
-            NAT_STAGE_F32V(NAT_FRAME_ADDR(16, 0), velocity, 3);
-            NAT_CALL(movcoll_body_set((s32)node->index, NAT_FRAME_ADDR(16, 0), nat_map_n64(&node->pos[0]), nat_map_n64(&node->uv[0])),
-                     (movcoll_body_set)(node->index, velocity, node->pos, node->uv));
+            (movcoll_body_set)(node->index, velocity, node->pos, node->uv);
         }
     }
 }

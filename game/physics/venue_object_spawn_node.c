@@ -79,7 +79,7 @@ static s32 name_contains(const u8 *name, const char *needle, u32 needle_n64)
 {
     u32 found = 0;
 
-    NAT_CALL(found = rom_strstr(nat_map_n64(name), needle_n64), found = strstr((const char *)name, needle) != NULL);
+    found = strstr((const char *)name, needle) != NULL;
     return found != 0;
 }
 
@@ -88,8 +88,7 @@ static s32 name_has_prefix(const u8 *name, const u8 *prefix)
 {
     s32 differs = 0;
 
-    NAT_CALL(differs = rom_strncmp(nat_map_n64(name), nat_map_n64(prefix), rom_strlen(nat_map_n64(prefix))),
-             differs = strncmp((const char *)name, (const char *)prefix, strlen((const char *)prefix)) != 0);
+    differs = strncmp((const char *)name, (const char *)prefix, strlen((const char *)prefix)) != 0;
     return differs == 0;
 }
 
@@ -98,8 +97,7 @@ static s32 record_key(const u8 *file)
 {
     s32 key = 0;
 
-    NAT_CALL(key = res_record_find_by_name(nat_map_n64(file), 0, (s8)(lang.unk_0_0 - 1), 1),
-             key = (pp_res_record_find_by_name)(file, 0, (s8)(lang.unk_0_0 - 1), 1));
+    key = (pp_res_record_find_by_name)(file, 0, (s8)(lang.unk_0_0 - 1), 1);
     return key;
 }
 
@@ -107,7 +105,7 @@ static f32 model_size(s32 key)
 {
     f32 size = 0.0f;
 
-    NAT_CALL(size = model_record_f10_get(key), size = (model_record_f10_get)(key));
+    size = (model_record_f10_get)(key);
     return size;
 }
 
@@ -188,9 +186,9 @@ s32 pp_venue_object_spawn_node(AnimScene *scene, ModelNode *model, s16 parent, c
             node->soundPos[1] = from[1];
             node->soundPos[2] = from[2];
             if (model != NULL)
-                NAT_CALL(mat3_copy(nat_map_n64(&model->matrix[0]), nat_map_n64(&node->uv[0])), (mat3_copy)(model->matrix, node->uv));
+                (mat3_copy)(model->matrix, node->uv);
             else
-                NAT_CALL(mat3_copy(0x8011418Cu, nat_map_n64(&node->uv[0])), (mat3_copy)(identity, node->uv));
+                (mat3_copy)(identity, node->uv);
             if (mflags & DESC_BOX_ORIGIN) {
                 flags = flags | NODE_FLAG_ATTACHED;
                 res = -1;
@@ -201,7 +199,7 @@ s32 pp_venue_object_spawn_node(AnimScene *scene, ModelNode *model, s16 parent, c
             }
             if (category == CATEGORY_COIN) {
                 res = -1;
-                NAT_CALL(mat3_copy(0x8011418Cu, nat_map_n64(&node->uv[0])), (mat3_copy)(identity, node->uv));
+                (mat3_copy)(identity, node->uv);
                 flags = flags | NODE_FLAG_COIN;
             }
             if (num_humans < 2 || !(mflags & DESC_ONE_PLAYER))
@@ -215,7 +213,7 @@ s32 pp_venue_object_spawn_node(AnimScene *scene, ModelNode *model, s16 parent, c
             }
             if (category == CATEGORY_SCENE && model_size(node->key) < 5.0e1f)
                 NAT_AT(models, node->node).flags |= SCENE_FLAG_DETAILED;
-            NAT_CALL(scene_node_world_pos(nat_map_n64(&node->pos[0]), node->node), (scene_node_world_pos)(node->pos, node->node));
+            (scene_node_world_pos)(node->pos, node->node);
         }
         if (md->value == -1.0f)
             node->radius = model_size(node->key);
