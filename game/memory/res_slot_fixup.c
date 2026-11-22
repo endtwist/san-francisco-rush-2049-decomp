@@ -4,16 +4,15 @@
  * Called after res_load (first = 1) and again when a movable resource has moved
  * (first = 0). If the slot's byte +3 is 0 it only sets the loaded byte (+1).
  * Otherwise, when first is set or the slot's byte +5 is non-zero, it builds
- * relocation flags from the player count (0x8014A108 = 1 gives 2, = 2 gives 4)
- * and the byte at 0x80152570 (16 if non-zero, else 8), finds the data
+ * relocation flags from the player count (num_humans = 1 gives 2, = 2 gives 4)
+ * and the hhigh flag (16 if non-zero, else 8), finds the data
  * (through the slot's handle when byte +5 is set), and parses its chunk table
  * (res_chunks_init, or res_chunks_rebase using the move delta). It then
  * stores the OBHD (objects), TXHD (textures) and PLHD (palettes) tables in the
- * per-slot tables at 0x801161F4, 0x80151AE8 and 0x80138670, plus the PTHD table
- * at 0x801392D0 for ids 101-119, adds the IMAG chunk address to the texture and
+ * per-slot object, texture and palette tables, plus the PTHD table
+ * (venue_scene_records) for ids 101-119, adds the IMAG chunk address to the texture and
  * palette records, and, on the first load, adds the data address to each
- * object's sub-records and relocates their display lists with the function at
- * 0x80096734. Ids 101-119 also get their PTHD records offset. It finishes by
+ * object's sub-records and relocates their display lists (dl_relocate). Ids 101-119 also get their PTHD records offset. It finishes by
  * setting the loaded byte and calling res_models_mirror_apply.
  *
  * Native: the slot, the three per-slot tables, the count of PTHD records and the flags are the model's members. The chunk table is a local ResTab
@@ -21,7 +20,7 @@
  * palette and path records of the resource) are words of the resource at the addresses the chunk table gives: the relocation is the addition the
  * file format asks for, done on those words (nat_word_get / nat_word_put). The native loader of the end state (nl_res, nat_res_load) builds these
  * records with absolute pointers and does none of this; until the switch the function does what the original did to the words.
- * Under the harness the callees are the recorded calls (NAT_CALL), their effect on the chunk table cells comes from the recording.
+ * Under the harness the callees are the recorded calls, their effect on the chunk table cells comes from the recording.
  * In the running game (not the harness) the three tables then name the loader's own records: nat_res_typed_attach loads the file again at the block's address and
  * model_tabs[slot].ptr / arr_80151AE8[slot].first / arr_80138670[slot].pal point at them (pointer-only map entries; the words of the block stay the memory view's).
  *
@@ -31,7 +30,6 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "native/nat_stage.h"
 #include "native/nat_view.h"
 #include "native/nat_reschunks.h"
 #include "native/nat_res_typed.h"
@@ -43,12 +41,6 @@ void pp_res_chunks_init(ResTab *table, u32 header);
 void pp_res_chunks_rebase(ResTab *table, u32 base, u32 delta);
 s32 pp_lookup_with_output(ResTab *table, s32 key, s32 *out);
 void pp_res_models_mirror_apply(s32 index);
-
-#define FRAME_SIZE 32      /* PP_FRAME size of the original */
-#define CTX_SLOT 20        /* its chunk table (ResTab, 12 bytes) */
-#define SIZE_SLOT 8        /* the size lookup_with_output returned for the texture display lists */
-#define CTX_ADDR NAT_FRAME_ADDR(FRAME_SIZE, CTX_SLOT)
-#define SIZE_ADDR NAT_FRAME_ADDR(FRAME_SIZE, SIZE_SLOT)
 
 #define KEY_OBHD 1329743940   /* 'OBHD' */
 #define KEY_TXHD 1415071812   /* 'TXHD' */
@@ -105,7 +97,6 @@ void pp_res_slot_fixup(s32 slot, s32 first)
     s32 j;
     s32 value;
     u32 delta;
-    (void)ctx;
     if (r->loaded_3 == 0) {
         r->loaded = 1;
         return;
@@ -145,7 +136,6 @@ void pp_res_slot_fixup(s32 slot, s32 first)
         }
         value = pp_lookup_with_output(&ctx, KEY_TXLD, &tex_size);
         tex_lists = (u32)value;
-        (void)0;
         value = pp_lookup_with_output(&ctx, KEY_IMAG, NULL);
         image = (u32)value;
         res_call_words3(pp_thunk_dl_image_addrs_rebase, tex_lists, tex_lists + (u32)tex_size, image);

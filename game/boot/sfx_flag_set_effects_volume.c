@@ -1,12 +1,11 @@
 /*
  * sfx_flag_set_effects_volume — sets a flag byte and sends a speed command to the sound command queue.
  *
- * Despite its name it does not wait for a retrace. It stores `flag` in the byte at
- * 0x8010FFC0 and calls snd_master_volume_queue with blend = 0 when the flag is set, otherwise the signed byte
- * at 0x80146115 divided by 10, the amount at 0x801247EC and the two flags 0 and 1. snd_master_volume_queue
- * (file-private copy, ROM 0x800C9210) takes the queue lock 0x80142728, allocates a sound
+ * Despite its name it does not wait for a retrace. It stores `flag` in the sound-effects enable byte
+ * and calls snd_master_volume_queue with blend = 0 when the flag is set, otherwise the sfx volume option divided by 10,
+ * the amount word and the two flags 0 and 1. snd_master_volume_queue takes the sound lock, allocates a sound
  * command, fills it as type 10 (blend clamped to 0..1, amount floored at 0, the two flag
- * bytes) and sends it to the command queue at 0x801427A8.
+ * bytes) and sends it to the sound command queue.
  *
  * ROM: 0x800FB234 (148 bytes)  sfx_flag_set_effects_volume
  */

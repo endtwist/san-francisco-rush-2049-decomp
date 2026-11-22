@@ -1049,6 +1049,12 @@ PP_PROD_SRCS := \
   audio/sound_cmd_thread.c \
   audio/audio_init.c \
   libultra/osAiSetFrequency.c \
+  libultra/os_cpu.c \
+  libultra/os_dev.c \
+  libultra/os_exception.c \
+  libultra/os_hw.c \
+  libultra/os_thread.c \
+  libultra/os_vi.c \
   audio/video_options_title_box_set.c \
   audio/profile_track_option_set.c \
   frontend/prompt_box_title_three_options_draw.c \
