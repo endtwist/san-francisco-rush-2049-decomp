@@ -33,7 +33,6 @@ f32 pp_atan2f(f32 y, f32 x);
 #undef scene_node_model_draw   /* rom_calls.h names the registry call; this file defines the function */
 #undef tex_tlut_load
 #undef vec3_normalize
-#undef asin_acos_kernel
 
 s32 scene_node_model_draw(GfxCmd **gp, const ModelRec *parent, s32 count, s32 flag, ModelRec *node, s32 view, const NlPalette *pal);
 void render_display_list(GfxCmd **gp, const NlTexture *tex, const DlRect *rect, const DlRect *clip, const NlPalette *palettes);
@@ -133,8 +132,8 @@ s32 scene_node_model_draw(GfxCmd **gp, const ModelRec *parent, s32 count, s32 fl
 
         pp_gfx_lookat_build(lights, -camera->pos_24[0], camera->pos_24[1], camera->pos_24[2], -track_render.node_obj_pos[0],
                             track_render.node_obj_pos[1], track_render.node_obj_pos[2], 0.0f, 1.0f, 0.0f);
-        gfx_emit(&gfx, G_MOVEMEM << 24 | 0x8000Au, nat_map_n64(&lights->l[0]));
-        gfx_emit(&gfx, G_MOVEMEM << 24 | 0x8030Au, nat_map_n64(&lights->l[1]));
+        gfx_emit_ptr(&gfx, G_MOVEMEM << 24 | 0x8000Au, &lights->l[0]);
+        gfx_emit_ptr(&gfx, G_MOVEMEM << 24 | 0x8030Au, &lights->l[1]);
         gfx_emit(&gfx, G_GEOMETRYMODE << 24 | 0xFFFFFFu, 0x40000u);
         track_render.lookat_count = (s8)(track_render.lookat_count + 1);
         gfx_emit(&gfx, G_GEOMETRYMODE << 24 | 0xFEFFFFu, 0);

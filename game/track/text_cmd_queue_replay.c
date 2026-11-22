@@ -18,7 +18,6 @@
 #include "native/nat_text.h"
 #include "rom_calls.h"
 #include "native/nat_lock_ids.h"
-#undef screen_fade_set   /* the function itself is called, not the registry macro */
 void pp_text_glyphs_emit(const u8 *str, u32 length);
 void pp_text_style_defaults(u32 *rgba, f32 *amount, s16 *x, s16 *y, s8 *bank, s8 *mode, s8 *variant);
 void pp_text_line_spacing_set(s16 a);

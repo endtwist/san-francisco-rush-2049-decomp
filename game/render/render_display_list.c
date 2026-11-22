@@ -19,7 +19,7 @@
  * dc-direct: 0x80087804=render/tex_dim_log2.c, 0x80099B30=render/tex_tlut_load.c
  *
  * Native: the cursor is a GfxCmd pointer (nat_gfx.h), the texture an NlTexture of the loader (nl_objs.h) and the palettes the loader's
- * NlPalette records (24 bytes each in the N64 image); a texel address in a command is the N64 address word of the image.
+ * NlPalette records (24 bytes each in the N64 image); a texel address in a command is the image's address (gfx_emit_ptr).
  */
 #include <stdlib.h>
 #include "pp_rt.h"
@@ -33,12 +33,6 @@
 void render_display_list(GfxCmd **gp, const NlTexture *tex, const DlRect *rect, const DlRect *clip, const NlPalette *palettes);
 s32 pp_tex_dim_log2(s32 arg0);
 void tex_tlut_load(GfxCmd **gfxp, const NlPalette *palette);
-
-/* the N64 address word of a texel image or display list */
-static u32 image_addr(const NlTexture *tex)
-{
-    return tex->image != NULL ? nat_map_n64(tex->image) : 0;
-}
 
 /* the dxt field of a G_LOADBLOCK: 2048 / the line length in 64-bit words, rounded up */
 static u32 load_dxt(s32 line_words)
@@ -60,7 +54,7 @@ void render_display_list(GfxCmd **gp, const NlTexture *tex, const DlRect *rect, 
         return;
 
     if (!(tex->flags & 134217728)) {
-        gfx_emit(&gfx, G_DL << 24, image_addr(tex));
+        gfx_emit_ptr(&gfx, G_DL << 24, tex->image);
     } else {
         if (rect != 0) {
             masks = (u16)(pp_tex_dim_log2(rect->x0 - rect->x1) - 5);
@@ -90,7 +84,7 @@ void render_display_list(GfxCmd **gp, const NlTexture *tex, const DlRect *rect, 
             }
             if (tex->siz == 2) {
                 if (rect != 0) {
-                    gfx_emit(&gfx, G_SETTIMG << 24 | 0x100000u | ((u32)(tex->width - 1) & 0xFFF), image_addr(tex));
+                    gfx_emit_ptr(&gfx, G_SETTIMG << 24 | 0x100000u | ((u32)(tex->width - 1) & 0xFFF), tex->image);
                     gfx_emit(&gfx, G_SETTILE << 24 | 0x100000u | ((u32)((((rect->x1 >> 5) - (rect->x0 >> 5) + 1) * 2 + 7) >> 3) & 0x1FF) << 9, 0x7000000u | (cmt & 3) << 18 | (maskt & 0xF) << 14 | (cms & 3) << 8 | (masks & 0xF) << 4);
                     gfx_emit(&gfx, G_RDPLOADSYNC << 24, 0);
                     gfx_emit(&gfx, G_LOADTILE << 24 | ((u32)((rect->x0 >> 5) << 2) & 0xFFF) << 12 | ((u32)((rect->y0 >> 5) << 2) & 0xFFF), 0x7000000u | ((u32)((rect->x1 >> 5) << 2) & 0xFFF) << 12 | ((u32)((rect->y1 >> 5) << 2) & 0xFFF));
@@ -98,7 +92,7 @@ void render_display_list(GfxCmd **gp, const NlTexture *tex, const DlRect *rect, 
                     gfx_emit(&gfx, G_SETTILE << 24 | 0x100000u | ((u32)((((rect->x1 >> 5) - (rect->x0 >> 5) + 1) * 2 + 7) >> 3) & 0x1FF) << 9, (cmt & 3) << 18 | (maskt & 0xF) << 14 | (cms & 3) << 8 | (masks & 0xF) << 4);
                     gfx_emit(&gfx, G_SETTILESIZE << 24 | ((u32)((rect->x0 >> 5) << 2) & 0xFFF) << 12 | ((u32)((rect->y0 >> 5) << 2) & 0xFFF), ((u32)((rect->x1 >> 5) << 2) & 0xFFF) << 12 | ((u32)((rect->y1 >> 5) << 2) & 0xFFF));
                 } else {
-                    gfx_emit(&gfx, G_SETTIMG << 24 | 0x100000u, image_addr(tex));
+                    gfx_emit_ptr(&gfx, G_SETTIMG << 24 | 0x100000u, tex->image);
                     gfx_emit(&gfx, G_SETTILE << 24 | 0x100000u, 0x7000000u | (cmt & 3) << 18 | (maskt & 0xF) << 14 | (cms & 3) << 8 | (masks & 0xF) << 4);
                     gfx_emit(&gfx, G_RDPLOADSYNC << 24, 0);
                     gfx_emit(&gfx, G_LOADBLOCK << 24, 0x7000000u | ((u32)(tex->width * tex->height - 1 < 2047 ? tex->width * tex->height - 1 : 2047) & 0xFFF) << 12 | (load_dxt(tex->width * 2 / 8) & 0xFFF));
@@ -108,7 +102,7 @@ void render_display_list(GfxCmd **gp, const NlTexture *tex, const DlRect *rect, 
                 }
             } else {
                 if (rect != 0) {
-                    gfx_emit(&gfx, G_SETTIMG << 24 | 0x180000u | ((u32)(tex->width - 1) & 0xFFF), image_addr(tex));
+                    gfx_emit_ptr(&gfx, G_SETTIMG << 24 | 0x180000u | ((u32)(tex->width - 1) & 0xFFF), tex->image);
                     gfx_emit(&gfx, G_SETTILE << 24 | 0x180000u | ((u32)((((rect->x1 >> 5) - (rect->x0 >> 5) + 1) * 2 + 7) >> 3) & 0x1FF) << 9, 0x7000000u | (cmt & 3) << 18 | (maskt & 0xF) << 14 | (cms & 3) << 8 | (masks & 0xF) << 4);
                     gfx_emit(&gfx, G_RDPLOADSYNC << 24, 0);
                     gfx_emit(&gfx, G_LOADTILE << 24 | ((u32)((rect->x0 >> 5) << 2) & 0xFFF) << 12 | ((u32)((rect->y0 >> 5) << 2) & 0xFFF), 0x7000000u | ((u32)((rect->x1 >> 5) << 2) & 0xFFF) << 12 | ((u32)((rect->y1 >> 5) << 2) & 0xFFF));
@@ -116,7 +110,7 @@ void render_display_list(GfxCmd **gp, const NlTexture *tex, const DlRect *rect, 
                     gfx_emit(&gfx, G_SETTILE << 24 | 0x180000u | ((u32)((((rect->x1 >> 5) - (rect->x0 >> 5) + 1) * 2 + 7) >> 3) & 0x1FF) << 9, (cmt & 3) << 18 | (maskt & 0xF) << 14 | (cms & 3) << 8 | (masks & 0xF) << 4);
                     gfx_emit(&gfx, G_SETTILESIZE << 24 | ((u32)((rect->x0 >> 5) << 2) & 0xFFF) << 12 | ((u32)((rect->y0 >> 5) << 2) & 0xFFF), ((u32)((rect->x1 >> 5) << 2) & 0xFFF) << 12 | ((u32)((rect->y1 >> 5) << 2) & 0xFFF));
                 } else {
-                    gfx_emit(&gfx, G_SETTIMG << 24 | 0x180000u, image_addr(tex));
+                    gfx_emit_ptr(&gfx, G_SETTIMG << 24 | 0x180000u, tex->image);
                     gfx_emit(&gfx, G_SETTILE << 24 | 0x180000u, 0x7000000u | (cmt & 3) << 18 | (maskt & 0xF) << 14 | (cms & 3) << 8 | (masks & 0xF) << 4);
                     gfx_emit(&gfx, G_RDPLOADSYNC << 24, 0);
                     gfx_emit(&gfx, G_LOADBLOCK << 24, 0x7000000u | ((u32)(tex->width * tex->height - 1 < 2047 ? tex->width * tex->height - 1 : 2047) & 0xFFF) << 12 | (load_dxt(tex->width * 4 / 8) & 0xFFF));
@@ -133,7 +127,7 @@ void render_display_list(GfxCmd **gp, const NlTexture *tex, const DlRect *rect, 
             }
             if (tex->siz == 1) {
                 if (rect != 0) {
-                    gfx_emit(&gfx, G_SETTIMG << 24 | 0x480000u | ((u32)(tex->width - 1) & 0xFFF), image_addr(tex));
+                    gfx_emit_ptr(&gfx, G_SETTIMG << 24 | 0x480000u | ((u32)(tex->width - 1) & 0xFFF), tex->image);
                     gfx_emit(&gfx, G_SETTILE << 24 | 0x480000u | ((u32)(((rect->x1 >> 5) - (rect->x0 >> 5) + 1 + 7) >> 3) & 0x1FF) << 9, 0x7000000u | (cmt & 3) << 18 | (maskt & 0xF) << 14 | (cms & 3) << 8 | (masks & 0xF) << 4);
                     gfx_emit(&gfx, G_RDPLOADSYNC << 24, 0);
                     gfx_emit(&gfx, G_LOADTILE << 24 | ((u32)((rect->x0 >> 5) << 2) & 0xFFF) << 12 | ((u32)((rect->y0 >> 5) << 2) & 0xFFF), 0x7000000u | ((u32)((rect->x1 >> 5) << 2) & 0xFFF) << 12 | ((u32)((rect->y1 >> 5) << 2) & 0xFFF));
@@ -141,7 +135,7 @@ void render_display_list(GfxCmd **gp, const NlTexture *tex, const DlRect *rect, 
                     gfx_emit(&gfx, G_SETTILE << 24 | 0x480000u | ((u32)(((rect->x1 >> 5) - (rect->x0 >> 5) + 1 + 7) >> 3) & 0x1FF) << 9, (cmt & 3) << 18 | (maskt & 0xF) << 14 | (cms & 3) << 8 | (masks & 0xF) << 4);
                     gfx_emit(&gfx, G_SETTILESIZE << 24 | ((u32)((rect->x0 >> 5) << 2) & 0xFFF) << 12 | ((u32)((rect->y0 >> 5) << 2) & 0xFFF), ((u32)((rect->x1 >> 5) << 2) & 0xFFF) << 12 | ((u32)((rect->y1 >> 5) << 2) & 0xFFF));
                 } else {
-                    gfx_emit(&gfx, G_SETTIMG << 24 | 0x500000u, image_addr(tex));
+                    gfx_emit_ptr(&gfx, G_SETTIMG << 24 | 0x500000u, tex->image);
                     gfx_emit(&gfx, G_SETTILE << 24 | 0x500000u, 0x7000000u | (cmt & 3) << 18 | (maskt & 0xF) << 14 | (cms & 3) << 8 | (masks & 0xF) << 4);
                     gfx_emit(&gfx, G_RDPLOADSYNC << 24, 0);
                     gfx_emit(&gfx, G_LOADBLOCK << 24, 0x7000000u | ((u32)(((tex->width * tex->height + 1) >> 1) - 1 < 2047 ? ((tex->width * tex->height + 1) >> 1) - 1 : 2047) & 0xFFF) << 12 | (load_dxt(tex->width / 8) & 0xFFF));
@@ -151,7 +145,7 @@ void render_display_list(GfxCmd **gp, const NlTexture *tex, const DlRect *rect, 
                 }
             } else {
                 if (rect != 0) {
-                    gfx_emit(&gfx, G_SETTIMG << 24 | 0x480000u | ((u32)((tex->width >> 1) - 1) & 0xFFF), image_addr(tex));
+                    gfx_emit_ptr(&gfx, G_SETTIMG << 24 | 0x480000u | ((u32)((tex->width >> 1) - 1) & 0xFFF), tex->image);
                     gfx_emit(&gfx, G_SETTILE << 24 | 0x480000u | ((u32)(((((rect->x1 >> 5) - (rect->x0 >> 5) + 1) >> 1) + 7) >> 3) & 0x1FF) << 9, 0x7000000u | (cmt & 3) << 18 | (maskt & 0xF) << 14 | (cms & 3) << 8 | (masks & 0xF) << 4);
                     gfx_emit(&gfx, G_RDPLOADSYNC << 24, 0);
                     gfx_emit(&gfx, G_LOADTILE << 24 | ((u32)((rect->x0 >> 5) << 1) & 0xFFF) << 12 | ((u32)((rect->y0 >> 5) << 2) & 0xFFF), 0x7000000u | ((u32)((rect->x1 >> 5) << 1) & 0xFFF) << 12 | ((u32)((rect->y1 >> 5) << 2) & 0xFFF));
@@ -159,7 +153,7 @@ void render_display_list(GfxCmd **gp, const NlTexture *tex, const DlRect *rect, 
                     gfx_emit(&gfx, G_SETTILE << 24 | 0x400000u | ((u32)(((((rect->x1 >> 5) - (rect->x0 >> 5) + 1) >> 1) + 7) >> 3) & 0x1FF) << 9, (cmt & 3) << 18 | (maskt & 0xF) << 14 | (cms & 3) << 8 | (masks & 0xF) << 4);
                     gfx_emit(&gfx, G_SETTILESIZE << 24 | ((u32)((rect->x0 >> 5) << 2) & 0xFFF) << 12 | ((u32)((rect->y0 >> 5) << 2) & 0xFFF), ((u32)((rect->x1 >> 5) << 2) & 0xFFF) << 12 | ((u32)((rect->y1 >> 5) << 2) & 0xFFF));
                 } else {
-                    gfx_emit(&gfx, G_SETTIMG << 24 | 0x500000u, image_addr(tex));
+                    gfx_emit_ptr(&gfx, G_SETTIMG << 24 | 0x500000u, tex->image);
                     gfx_emit(&gfx, G_SETTILE << 24 | 0x500000u, 0x7000000u | (cmt & 3) << 18 | (maskt & 0xF) << 14 | (cms & 3) << 8 | (masks & 0xF) << 4);
                     gfx_emit(&gfx, G_RDPLOADSYNC << 24, 0);
                     gfx_emit(&gfx, G_LOADBLOCK << 24, 0x7000000u | ((u32)(((tex->width * tex->height + 3) >> 2) - 1 < 2047 ? ((tex->width * tex->height + 3) >> 2) - 1 : 2047) & 0xFFF) << 12 | (load_dxt(tex->width / 16) & 0xFFF));
@@ -176,7 +170,7 @@ void render_display_list(GfxCmd **gp, const NlTexture *tex, const DlRect *rect, 
             }
             if (tex->siz == 1) {
                 if (rect != 0) {
-                    gfx_emit(&gfx, G_SETTIMG << 24 | 0x880000u | ((u32)(tex->width - 1) & 0xFFF), image_addr(tex));
+                    gfx_emit_ptr(&gfx, G_SETTIMG << 24 | 0x880000u | ((u32)(tex->width - 1) & 0xFFF), tex->image);
                     gfx_emit(&gfx, G_SETTILE << 24 | 0x880000u | ((u32)(((rect->x1 >> 5) - (rect->x0 >> 5) + 1 + 7) >> 3) & 0x1FF) << 9, 0x7000000u | (cmt & 3) << 18 | (maskt & 0xF) << 14 | (cms & 3) << 8 | (masks & 0xF) << 4);
                     gfx_emit(&gfx, G_RDPLOADSYNC << 24, 0);
                     gfx_emit(&gfx, G_LOADTILE << 24 | ((u32)((rect->x0 >> 5) << 2) & 0xFFF) << 12 | ((u32)((rect->y0 >> 5) << 2) & 0xFFF), 0x7000000u | ((u32)((rect->x1 >> 5) << 2) & 0xFFF) << 12 | ((u32)((rect->y1 >> 5) << 2) & 0xFFF));
@@ -184,7 +178,7 @@ void render_display_list(GfxCmd **gp, const NlTexture *tex, const DlRect *rect, 
                     gfx_emit(&gfx, G_SETTILE << 24 | 0x880000u | ((u32)(((rect->x1 >> 5) - (rect->x0 >> 5) + 1 + 7) >> 3) & 0x1FF) << 9, (cmt & 3) << 18 | (maskt & 0xF) << 14 | (cms & 3) << 8 | (masks & 0xF) << 4);
                     gfx_emit(&gfx, G_SETTILESIZE << 24 | ((u32)((rect->x0 >> 5) << 2) & 0xFFF) << 12 | ((u32)((rect->y0 >> 5) << 2) & 0xFFF), ((u32)((rect->x1 >> 5) << 2) & 0xFFF) << 12 | ((u32)((rect->y1 >> 5) << 2) & 0xFFF));
                 } else {
-                    gfx_emit(&gfx, G_SETTIMG << 24 | 0x900000u, image_addr(tex));
+                    gfx_emit_ptr(&gfx, G_SETTIMG << 24 | 0x900000u, tex->image);
                     gfx_emit(&gfx, G_SETTILE << 24 | 0x900000u, 0x7000000u | (cmt & 3) << 18 | (maskt & 0xF) << 14 | (cms & 3) << 8 | (masks & 0xF) << 4);
                     gfx_emit(&gfx, G_RDPLOADSYNC << 24, 0);
                     gfx_emit(&gfx, G_LOADBLOCK << 24, 0x7000000u | ((u32)(((tex->width * tex->height + 1) >> 1) - 1 < 2047 ? ((tex->width * tex->height + 1) >> 1) - 1 : 2047) & 0xFFF) << 12 | (load_dxt(tex->width / 8) & 0xFFF));
@@ -194,7 +188,7 @@ void render_display_list(GfxCmd **gp, const NlTexture *tex, const DlRect *rect, 
                 }
             } else {
                 if (rect != 0) {
-                    gfx_emit(&gfx, G_SETTIMG << 24 | 0x880000u | ((u32)((tex->width >> 1) - 1) & 0xFFF), image_addr(tex));
+                    gfx_emit_ptr(&gfx, G_SETTIMG << 24 | 0x880000u | ((u32)((tex->width >> 1) - 1) & 0xFFF), tex->image);
                     gfx_emit(&gfx, G_SETTILE << 24 | 0x880000u | ((u32)(((((rect->x1 >> 5) - (rect->x0 >> 5) + 1) >> 1) + 7) >> 3) & 0x1FF) << 9, 0x7000000u | (cmt & 3) << 18 | (maskt & 0xF) << 14 | (cms & 3) << 8 | (masks & 0xF) << 4);
                     gfx_emit(&gfx, G_RDPLOADSYNC << 24, 0);
                     gfx_emit(&gfx, G_LOADTILE << 24 | ((u32)((rect->x0 >> 5) << 1) & 0xFFF) << 12 | ((u32)((rect->y0 >> 5) << 2) & 0xFFF), 0x7000000u | ((u32)((rect->x1 >> 5) << 1) & 0xFFF) << 12 | ((u32)((rect->y1 >> 5) << 2) & 0xFFF));
@@ -202,7 +196,7 @@ void render_display_list(GfxCmd **gp, const NlTexture *tex, const DlRect *rect, 
                     gfx_emit(&gfx, G_SETTILE << 24 | 0x800000u | ((u32)(((((rect->x1 >> 5) - (rect->x0 >> 5) + 1) >> 1) + 7) >> 3) & 0x1FF) << 9, (cmt & 3) << 18 | (maskt & 0xF) << 14 | (cms & 3) << 8 | (masks & 0xF) << 4);
                     gfx_emit(&gfx, G_SETTILESIZE << 24 | ((u32)((rect->x0 >> 5) << 2) & 0xFFF) << 12 | ((u32)((rect->y0 >> 5) << 2) & 0xFFF), ((u32)((rect->x1 >> 5) << 2) & 0xFFF) << 12 | ((u32)((rect->y1 >> 5) << 2) & 0xFFF));
                 } else {
-                    gfx_emit(&gfx, G_SETTIMG << 24 | 0x900000u, image_addr(tex));
+                    gfx_emit_ptr(&gfx, G_SETTIMG << 24 | 0x900000u, tex->image);
                     gfx_emit(&gfx, G_SETTILE << 24 | 0x900000u, 0x7000000u | (cmt & 3) << 18 | (maskt & 0xF) << 14 | (cms & 3) << 8 | (masks & 0xF) << 4);
                     gfx_emit(&gfx, G_RDPLOADSYNC << 24, 0);
                     gfx_emit(&gfx, G_LOADBLOCK << 24, 0x7000000u | ((u32)(((tex->width * tex->height + 3) >> 2) - 1 < 2047 ? ((tex->width * tex->height + 3) >> 2) - 1 : 2047) & 0xFFF) << 12 | (load_dxt(tex->width / 16) & 0xFFF));
@@ -219,7 +213,7 @@ void render_display_list(GfxCmd **gp, const NlTexture *tex, const DlRect *rect, 
             }
             if (tex->siz == 2) {
                 if (rect != 0) {
-                    gfx_emit(&gfx, G_SETTIMG << 24 | 0x700000u | ((u32)(tex->width - 1) & 0xFFF), image_addr(tex));
+                    gfx_emit_ptr(&gfx, G_SETTIMG << 24 | 0x700000u | ((u32)(tex->width - 1) & 0xFFF), tex->image);
                     gfx_emit(&gfx, G_SETTILE << 24 | 0x700000u | ((u32)((((rect->x1 >> 5) - (rect->x0 >> 5) + 1) * 2 + 7) >> 3) & 0x1FF) << 9, 0x7000000u | (cmt & 3) << 18 | (maskt & 0xF) << 14 | (cms & 3) << 8 | (masks & 0xF) << 4);
                     gfx_emit(&gfx, G_RDPLOADSYNC << 24, 0);
                     gfx_emit(&gfx, G_LOADTILE << 24 | ((u32)((rect->x0 >> 5) << 2) & 0xFFF) << 12 | ((u32)((rect->y0 >> 5) << 2) & 0xFFF), 0x7000000u | ((u32)((rect->x1 >> 5) << 2) & 0xFFF) << 12 | ((u32)((rect->y1 >> 5) << 2) & 0xFFF));
@@ -227,7 +221,7 @@ void render_display_list(GfxCmd **gp, const NlTexture *tex, const DlRect *rect, 
                     gfx_emit(&gfx, G_SETTILE << 24 | 0x700000u | ((u32)((((rect->x1 >> 5) - (rect->x0 >> 5) + 1) * 2 + 7) >> 3) & 0x1FF) << 9, (cmt & 3) << 18 | (maskt & 0xF) << 14 | (cms & 3) << 8 | (masks & 0xF) << 4);
                     gfx_emit(&gfx, G_SETTILESIZE << 24 | ((u32)((rect->x0 >> 5) << 2) & 0xFFF) << 12 | ((u32)((rect->y0 >> 5) << 2) & 0xFFF), ((u32)((rect->x1 >> 5) << 2) & 0xFFF) << 12 | ((u32)((rect->y1 >> 5) << 2) & 0xFFF));
                 } else {
-                    gfx_emit(&gfx, G_SETTIMG << 24 | 0x700000u, image_addr(tex));
+                    gfx_emit_ptr(&gfx, G_SETTIMG << 24 | 0x700000u, tex->image);
                     gfx_emit(&gfx, G_SETTILE << 24 | 0x700000u, 0x7000000u | (cmt & 3) << 18 | (maskt & 0xF) << 14 | (cms & 3) << 8 | (masks & 0xF) << 4);
                     gfx_emit(&gfx, G_RDPLOADSYNC << 24, 0);
                     gfx_emit(&gfx, G_LOADBLOCK << 24, 0x7000000u | ((u32)(tex->width * tex->height - 1 < 2047 ? tex->width * tex->height - 1 : 2047) & 0xFFF) << 12 | (load_dxt(tex->width * 2 / 8) & 0xFFF));
@@ -238,7 +232,7 @@ void render_display_list(GfxCmd **gp, const NlTexture *tex, const DlRect *rect, 
             } else
                 if (tex->siz == 1) {
                 if (rect != 0) {
-                    gfx_emit(&gfx, G_SETTIMG << 24 | 0x680000u | ((u32)(tex->width - 1) & 0xFFF), image_addr(tex));
+                    gfx_emit_ptr(&gfx, G_SETTIMG << 24 | 0x680000u | ((u32)(tex->width - 1) & 0xFFF), tex->image);
                     gfx_emit(&gfx, G_SETTILE << 24 | 0x680000u | ((u32)(((rect->x1 >> 5) - (rect->x0 >> 5) + 1 + 7) >> 3) & 0x1FF) << 9, 0x7000000u | (cmt & 3) << 18 | (maskt & 0xF) << 14 | (cms & 3) << 8 | (masks & 0xF) << 4);
                     gfx_emit(&gfx, G_RDPLOADSYNC << 24, 0);
                     gfx_emit(&gfx, G_LOADTILE << 24 | ((u32)((rect->x0 >> 5) << 2) & 0xFFF) << 12 | ((u32)((rect->y0 >> 5) << 2) & 0xFFF), 0x7000000u | ((u32)((rect->x1 >> 5) << 2) & 0xFFF) << 12 | ((u32)((rect->y1 >> 5) << 2) & 0xFFF));
@@ -246,7 +240,7 @@ void render_display_list(GfxCmd **gp, const NlTexture *tex, const DlRect *rect, 
                     gfx_emit(&gfx, G_SETTILE << 24 | 0x680000u | ((u32)(((rect->x1 >> 5) - (rect->x0 >> 5) + 1 + 7) >> 3) & 0x1FF) << 9, (cmt & 3) << 18 | (maskt & 0xF) << 14 | (cms & 3) << 8 | (masks & 0xF) << 4);
                     gfx_emit(&gfx, G_SETTILESIZE << 24 | ((u32)((rect->x0 >> 5) << 2) & 0xFFF) << 12 | ((u32)((rect->y0 >> 5) << 2) & 0xFFF), ((u32)((rect->x1 >> 5) << 2) & 0xFFF) << 12 | ((u32)((rect->y1 >> 5) << 2) & 0xFFF));
                 } else {
-                    gfx_emit(&gfx, G_SETTIMG << 24 | 0x700000u, image_addr(tex));
+                    gfx_emit_ptr(&gfx, G_SETTIMG << 24 | 0x700000u, tex->image);
                     gfx_emit(&gfx, G_SETTILE << 24 | 0x700000u, 0x7000000u | (cmt & 3) << 18 | (maskt & 0xF) << 14 | (cms & 3) << 8 | (masks & 0xF) << 4);
                     gfx_emit(&gfx, G_RDPLOADSYNC << 24, 0);
                     gfx_emit(&gfx, G_LOADBLOCK << 24, 0x7000000u | ((u32)(((tex->width * tex->height + 1) >> 1) - 1 < 2047 ? ((tex->width * tex->height + 1) >> 1) - 1 : 2047) & 0xFFF) << 12 | (load_dxt(tex->width / 8) & 0xFFF));
@@ -256,7 +250,7 @@ void render_display_list(GfxCmd **gp, const NlTexture *tex, const DlRect *rect, 
                 }
             } else {
                 if (rect != 0) {
-                    gfx_emit(&gfx, G_SETTIMG << 24 | 0x680000u | ((u32)((tex->width >> 1) - 1) & 0xFFF), image_addr(tex));
+                    gfx_emit_ptr(&gfx, G_SETTIMG << 24 | 0x680000u | ((u32)((tex->width >> 1) - 1) & 0xFFF), tex->image);
                     gfx_emit(&gfx, G_SETTILE << 24 | 0x680000u | ((u32)(((((rect->x1 >> 5) - (rect->x0 >> 5) + 1) >> 1) + 7) >> 3) & 0x1FF) << 9, 0x7000000u | (cmt & 3) << 18 | (maskt & 0xF) << 14 | (cms & 3) << 8 | (masks & 0xF) << 4);
                     gfx_emit(&gfx, G_RDPLOADSYNC << 24, 0);
                     gfx_emit(&gfx, G_LOADTILE << 24 | ((u32)((rect->x0 >> 5) << 1) & 0xFFF) << 12 | ((u32)((rect->y0 >> 5) << 2) & 0xFFF), 0x7000000u | ((u32)((rect->x1 >> 5) << 1) & 0xFFF) << 12 | ((u32)((rect->y1 >> 5) << 2) & 0xFFF));
@@ -264,7 +258,7 @@ void render_display_list(GfxCmd **gp, const NlTexture *tex, const DlRect *rect, 
                     gfx_emit(&gfx, G_SETTILE << 24 | 0x600000u | ((u32)(((((rect->x1 >> 5) - (rect->x0 >> 5) + 1) >> 1) + 7) >> 3) & 0x1FF) << 9, (cmt & 3) << 18 | (maskt & 0xF) << 14 | (cms & 3) << 8 | (masks & 0xF) << 4);
                     gfx_emit(&gfx, G_SETTILESIZE << 24 | ((u32)((rect->x0 >> 5) << 2) & 0xFFF) << 12 | ((u32)((rect->y0 >> 5) << 2) & 0xFFF), ((u32)((rect->x1 >> 5) << 2) & 0xFFF) << 12 | ((u32)((rect->y1 >> 5) << 2) & 0xFFF));
                 } else {
-                    gfx_emit(&gfx, G_SETTIMG << 24 | 0x700000u, image_addr(tex));
+                    gfx_emit_ptr(&gfx, G_SETTIMG << 24 | 0x700000u, tex->image);
                     gfx_emit(&gfx, G_SETTILE << 24 | 0x700000u, 0x7000000u | (cmt & 3) << 18 | (maskt & 0xF) << 14 | (cms & 3) << 8 | (masks & 0xF) << 4);
                     gfx_emit(&gfx, G_RDPLOADSYNC << 24, 0);
                     gfx_emit(&gfx, G_LOADBLOCK << 24, 0x7000000u | ((u32)(((tex->width * tex->height + 3) >> 2) - 1 < 2047 ? ((tex->width * tex->height + 3) >> 2) - 1 : 2047) & 0xFFF) << 12 | (load_dxt(tex->width / 16) & 0xFFF));

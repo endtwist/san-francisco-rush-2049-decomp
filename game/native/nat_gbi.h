@@ -3,11 +3,13 @@
  *
  * A command is a GfxCmd (two words, nat_gfx.h); the high byte of w0 is the opcode. The opcodes below are the ones the 3D draw
  * code emits; gfx_emit appends one command at a cursor and advances it. An address inside a command is an N64 address word the
- * renderer resolves (nat_map_n64 of the object). The command buffer is output to the RSP, not game state.
+ * renderer resolves: gfx_emit_ptr takes the object the command names and writes its address word (the one place that mapping is made).
+ * The command buffer is output to the RSP, not game state.
  */
 #ifndef NAT_GBI_H
 #define NAT_GBI_H
 #include "native/nat_gfx.h"
+#include "native/nat.h"
 
 #define G_VTX 0x01u
 #define G_CULLDL 0x03u
@@ -50,6 +52,12 @@ static inline void gfx_emit(GfxCmd **cursor, u32 w0, u32 w1)
     g->w0 = w0;
     g->w1 = w1;
     *cursor = g + 1;
+}
+
+/* append one command whose second word is the address of an object (NULL: 0) */
+static inline void gfx_emit_ptr(GfxCmd **cursor, u32 w0, const void *target)
+{
+    gfx_emit(cursor, w0, target != NULL ? nat_map_n64(target) : 0);
 }
 
 /* gDPPipeSync */

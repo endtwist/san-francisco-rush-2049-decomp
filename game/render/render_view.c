@@ -77,7 +77,7 @@ static void view_state_emit(const arr_8017A510_t *cam, FrameHead *head, s32 view
 {
     s32 fog_range = (s32)cam->far_clip - (s32)cam->near_clip;
 
-    gfx_emit(&gfxp, G_MOVEMEM << 24 | (u32)((16u - 1) / 8) << 19 | 8u, nat_map_n64(&head->vp[view]));
+    gfx_emit_ptr(&gfxp, G_MOVEMEM << 24 | (u32)((16u - 1) / 8) << 19 | 8u, &head->vp[view]);
     gfx_pipesync(&gfxp);
     gfx_setscissor(&gfxp, 0, (f32)(u16)cam->bounds->left, (f32)(u16)cam->bounds->top, (f32)(u16)cam->bounds->right, (f32)(u16)cam->bounds->bottom);
     gfx_emit(&gfxp, G_SETFOGCOLOR << 24, (u32)cam->red << 24 | (u32)cam->green << 16 | (u32)cam->blue << 8 | cam->alpha);
@@ -269,7 +269,7 @@ static void poly_list_draw(const View *camera, s32 view, s32 *depth)
             mode = POLY_MODE_PLAIN;
             poly_texture_mode(POLY_MODE_PLAIN, fog);
         }
-        gfx_emit(&gfxp, G_VTX << 24 | ((u32)poly->count & 0xFFu) << 12 | ((u32)(0 + poly->count) & 0x7Fu) << 1, nat_map_n64(vtx_cursor));
+        gfx_emit_ptr(&gfxp, G_VTX << 24 | ((u32)poly->count & 0xFFu) << 12 | ((u32)(0 + poly->count) & 0x7Fu) << 1, vtx_cursor);
         vtx_cursor += poly->count;
         poly_triangles(poly);
     }
@@ -322,7 +322,7 @@ void render_view(s32 view, const View *eye)
         pp_guPerspective(head->proj[view].w, &persp_norm, cam->fovy * 57.295776f, cam->aspect, cam->near * 16.0f, cam->fog * 16.0f, 1.0f);
         gfx_emit(&gfxp, G_MOVEWORD << 24 | 14u << 16, persp_norm);
     }
-    gfx_emit(&gfxp, G_MTX << 24 | (u32)((64u - 1) / 8) << 19 | (u32)((4 | 2 | 0) ^ 1), nat_map_n64(&head->proj[view]));
+    gfx_emit_ptr(&gfxp, G_MTX << 24 | (u32)((64u - 1) / 8) << 19 | (u32)((4 | 2 | 0) ^ 1), &head->proj[view]);
     if (mirror_a) {
         mat3_copy(camera->rot_0, &m3[0][0]);
         mat3_rotate_z(3.1415927f, m3);
@@ -355,11 +355,11 @@ void render_view(s32 view, const View *eye)
         head->vtx[view].ob[2] = 0;
     }
     mtx_rot_to_fixed(look_mtx.f, head->look[view].w);
-    gfx_emit(&gfxp, G_MTX << 24 | (u32)((64u - 1) / 8) << 19 | (u32)((4 | 0 | 0) ^ 1), nat_map_n64(&head->look[view]));
+    gfx_emit_ptr(&gfxp, G_MTX << 24 | (u32)((64u - 1) / 8) << 19 | (u32)((4 | 0 | 0) ^ 1), &head->look[view]);
     pp_guMtxIdent(head->ident.w);
     if (!mirror_b.unk_0_0)
         head->ident.w[0] = (u32)4294901760u;
-    gfx_emit(&gfxp, G_MTX << 24 | (u32)((64u - 1) / 8) << 19 | (u32)((0 | 2 | 0) ^ 1), nat_map_n64(&head->ident));
+    gfx_emit_ptr(&gfxp, G_MTX << 24 | (u32)((64u - 1) / 8) << 19 | (u32)((0 | 2 | 0) ^ 1), &head->ident);
     dl_patch = NULL;
     scene_extra.root_a_filter = 0;
     scene_extra.root_a = -1;
