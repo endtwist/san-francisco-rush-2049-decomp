@@ -57,10 +57,10 @@ PPRet pp_thunk_camera_scene_dir_get(const PPArg *a)
 
     /* the camera objects are heap objects: an imported state leaves a pointer to each as a token, the harness makes the object */
     for (i = 0; i < camera_list.count; i++) {
-        AnimObj *cam = camera_list_8013C300[nat_idx(i, 30)].camera;
+        AnimObj **slot = &camera_list_8013C300[nat_idx(i, 30)].camera;
 
-        if (cam && nat_is_token(cam))
-            camera_list_8013C300[nat_idx(i, 30)].camera = (AnimObj *)nat_obj_at(NAT_SID_AnimObj, nat_map_n64(cam));
+        if (*slot && nat_is_token(*slot))
+            *slot = (AnimObj *)nat_obj_at(NAT_SID_AnimObj, nat_map_n64(*slot));
     }
     camera_scene_dir_get((s32)a[0].v.i, v);
     nt_wrf(out + 0, v[0]);

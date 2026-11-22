@@ -11,7 +11,7 @@
  *
  * ROM: 0x80093B20 (3280 bytes)
  * Native: the palette of the track is a table of 32 colour words that arr_8011AF90 names by address (a word table of the rodata: read with
- * nat_peek_u32); the colour words are locals; the scene-node, part and colour callees are direct calls (the visual record the part call takes is the slot, its scene-node handle member); the car-mines texture name is built as bytes from the words of arr_80123418 and passed to the typed pp_res_record_find_by_name.
+ * nat_peek_u32); the colour words are locals; the scene-node, part and colour callees are direct calls (the visual record the part call takes is the slot, its scene-node handle member); the car-mines texture name is built as bytes from the words of the name table and passed to the typed pp_res_record_find_by_name.
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -30,7 +30,7 @@ u16 car_model_texture_get(s16 car, u8 part);
 s32 visual_part_show_set(const s16 *object, s32 show, s32 part);
 s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);   /* frontend/res_record_find_by_name.c */
 
-/* The name of the car-mines texture: the game keeps it as the big-endian words of arr_80123418 from word 35 on; here its bytes in order, ended
+/* The name of the car-mines texture: the game keeps it as the big-endian words of the name table from word 35 on; here its bytes in order, ended
  * by the first zero byte or after 16 bytes (the length the lookup copies). */
 static void mines_texture_name(u8 *dst)
 {
