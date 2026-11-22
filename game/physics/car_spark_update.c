@@ -29,6 +29,15 @@
 #include "native/nat.h"
 #include "render/car_native.h"
 #include "rom_calls.h"
+#undef scene_node_show   /* the converted functions, called directly */
+#undef scene_node_hide
+#undef LookInDir
+#undef mat3_scale
+
+void scene_node_show(s32 node, s32 mode, u32 views);
+void scene_node_hide(s32 node, s32 mode, u32 views);
+void LookInDir(const f32 *dir, f32 (*m)[3]);
+void mat3_scale(const f32 (*src)[3], f32 (*dst)[3], f32 scale);
 
 #undef car_spark_update /* rom_calls.h: the registry call macro of this function */
 
@@ -63,7 +72,7 @@ static f32 random_f32(f32 max)
 /* the transform of a scene node */
 static Xform *model_mat(s16 node)
 {
-    return (Xform *)nat_map_host(nat_map_n64(models[nat_idx(node, 600)].obj));
+    return models[nat_idx(node, 600)].obj;
 }
 
 /* scene_node_orient_place: the position slot holds (x, y, z) while LookInDir builds the matrix from it, then it takes (nx, ny, nz) */
@@ -75,7 +84,7 @@ static void node_orient_place(s32 node, f32 x, f32 y, f32 z, f32 nx, f32 ny, f32
     v->pos_x = x;
     v->pos_y = y;
     v->pos_z = z;
-    LookInDir(nat_map_n64(&v->pos_x), nat_map_n64(v));
+    LookInDir(&v->pos_x, (f32 (*)[3])v->m);
     v->pos_x = nx;
     v->pos_y = ny;
     v->pos_z = nz;
@@ -92,7 +101,7 @@ static void spark_place(const CarSlot *slot, f32 dx, f32 dy, f32 dz)
     t = (s16)pp_f2i_s32(cars[car].magvel_3F0);
     if (t < 100) {
         m = model_mat(slot->handle);
-        mat3_scale(nat_map_n64(m), nat_map_n64(m), (f32)t / 1.0e2f);
+        mat3_scale((const f32 (*)[3])m->m, (f32 (*)[3])m->m, (f32)t / 1.0e2f);
     }
 }
 

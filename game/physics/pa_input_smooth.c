@@ -17,8 +17,10 @@
 #include "native/nat.h"
 #include "rom_calls.h"
 #undef engine   /* rom_calls.h: the registry call macro of this function */
+#undef enginetorque
 
 void engine(Car *car);
+s16 enginetorque(const Car *m, s16 rpm, s16 throttle, const TorqueCurve *torquecurve);
 
 #define K_RPM_DISABLED 0x1.3193e8p+3f   /* 0x801243E0 */
 #define K_RPM_REVERSE  0x1.3193e8p+3f   /* 0x801243E4 */
@@ -28,7 +30,7 @@ void engine(Car *car);
 static f32 torque(Car *car, f32 k, s32 thr)
 {
     s16 rpm = (s16)pp_f2i_s32(car->engangvel * k);
-    return (f32)(s16)enginetorque(nat_map_n64(car), (s32)rpm, (s32)(s16)thr, (s32)nat_map_n64(car->torquecurve));
+    return (f32)enginetorque(car, rpm, (s16)thr, car->torquecurve);
 }
 
 void engine(Car *car)

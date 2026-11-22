@@ -869,6 +869,7 @@ struct TireDesc 24
   v 0 f32[6]
 root tire_descs 0x8011F814 TireDesc 2
 struct CarTuning 44
+  rear_blend  0x0 f32
   unk_8        0x8 f32
   unk_C        0xC f32
   clutch_gain 0x10 f32
@@ -876,6 +877,7 @@ struct CarTuning 44
   unk_18      0x18 f32
   unk_1C      0x1C f32
   scale       0x20 f32
+  drift_gain  0x24 f32
 root car_tunes 0x801116D0 CarTuning 3
 ptrfield Car 0 CarSpec
 ptrfield Car 4 CarTuning
@@ -3927,3 +3929,13 @@ struct VoiceReqFreeList 16
   tail     12 u32
 root voice_req_free_list 0x80146138 VoiceReqFreeList 1
 global main_menu_blit 0x803B65B8 BlitDescriptor
+
+# ---- rest2 L09: the constants the car physics phases C, D and G read (hand ports on the mirror before), named for what they set:
+#   the rear tires'' z-force blend of the tuning record is CarTuning.rear_blend (+0x0), the slide correction of phase D is CarTuning.drift_gain (+0x24)
+global phys_vel_zero_throttle 0x801243B4 f32
+global phys_vel_zero_eps 0x801243B8 f32
+global phys_angvel_damping 0x801243BC f32
+global phys_yaw_gain_fast 0x801243C0 f32
+global phys_angdrag_airborne 0x80114184 f32
+global phys_angdrag_enabled 0x80114188 f32
+global gravity_gear_scale 0x80114178 f32 3

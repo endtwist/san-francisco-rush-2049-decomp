@@ -17,20 +17,27 @@
 #include "native/nat.h"
 #include "rom_calls.h"
 #undef drivetrain   /* rom_calls.h: the registry call macro of this function */
+#undef autoshift
+#undef engine
+#undef transmission
+#undef whatslips
 
 void drivetrain(Car *car);
+void autoshift(Car *car);
+void engine(Car *car);
+void transmission(Car *car);
+void whatslips(Car *car);
 
 void drivetrain(Car *car)
 {
     f32 rearload;
-    u32 m = nat_map_n64(car);
 
     if (car->autotrans != 0)
-        autoshift(m);
-    engine(m);
-    transmission(m);
+        autoshift(car);
+    engine(car);
+    transmission(car);
     car->dwangvel = (car->tire2_angvel + car->tire3_angvel) * 0.5f;
-    whatslips(m);
+    whatslips(car);
     rearload = car->TIREFORCE_2_y_80 + car->TIREFORCE_3_y;
     if (car->magicdif == 0 || rearload < 500.0f) {
         car->torque_2 = car->torque_2 + car->dwtorque * 0.5f;

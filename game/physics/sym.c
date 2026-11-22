@@ -14,10 +14,14 @@
 #include "native/nat.h"
 #include "rom_calls.h"
 #undef sym   /* rom_calls.h names the callers' macro; this file defines the function */
+#undef drivetrain
+#undef car_physics_pipeline
 #include <assert.h>
 
 void controls(Car *car);
 void sym(Car *car);
+void drivetrain(Car *car);
+void car_physics_pipeline(Car *car);
 
 void sym(Car *car)
 {
@@ -45,8 +49,8 @@ void sym(Car *car)
         car->brake_3D4 = 0.0f;
         car->throttle = 0.0f;
     }
-    drivetrain(addr);
-    car_physics_pipeline(addr);
+    drivetrain(car);
+    car_physics_pipeline(car);
     rom_crash_detect(addr);
     car->rpm = pp_f2i_s16((car->engangvel * 9.549305f) * 0.9f);
     if (car->autotrans == 0 && car->throttle > 0.5f && (car->rpm >= 0 ? (s32)car->rpm : -car->rpm) < 600) {
