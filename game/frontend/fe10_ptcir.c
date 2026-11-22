@@ -35,6 +35,7 @@
 #include "native/nat_buf.h"
 #include "rom_calls.h"
 #include "render/rdl_text.h"
+#include "modes/modes.h"
 
 /* the native functions of these names are called directly (rom_calls.h: the registry call macros of the same functions) */
 #undef scene_node_show

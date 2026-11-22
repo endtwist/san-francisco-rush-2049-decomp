@@ -31,6 +31,7 @@
 #include "native/nat_buf.h"
 #include "native/nat_profile_blk.h"
 #include "rom_calls.h"
+#include "modes/modes.h"
 s32 pp_code_string_decode(const u8 *str);
 
 s32 pp_circuit_code_apply(const u8 *code);

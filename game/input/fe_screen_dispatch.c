@@ -1,17 +1,16 @@
 /*
  * fe_screen_dispatch — runs the screen handler for the current front-end game state.
  *
- * Tests the game-state bits in 0x801174B4 in order and calls one handler: 0x2 start-up screen, 0x40000000 title screen,
- * 0x4 after-title screen, 0x8 debug collision, 0x10 menu screen (first clears the mirror flag 0x80140A04 and applies model
+ * Tests the game-state bits in gstate in order and calls one handler: 0x2 start-up screen, 0x40000000 title screen,
+ * 0x4 after-title screen, 0x8 debug collision, 0x10 menu screen (first clears the mirror flag mirror_b and applies model
  * mirroring to resource slot 54), 0x2000, 0x20 player select, 0x40 mode select, 0x4000, 0x80 track select, 0x100,
  * 0x200 options menu input, 0x400, 0x800 audio options, 0x1000 video options, 0x4000000 (Controller Pak manager),
  * 0x8000000 (cheats). It then scrolls the screen point lists and runs pp_pak_note_scan(0, 0).
  *
  * ROM: 0x800FD238 (484 bytes)
  *
- * Native: the handlers the game has as C functions are called directly (under the harness NAT_CALL replays the recorded registry call). The handlers that live in
- * the front-end overlay (0x8038.... to 0x803A....) have no C function: they exist only as ROM code, so they stay registry calls on their code address
- * (fe_overlay_screen) until they are written. The resource slot handle is returned by one callee and handed to the next without being looked into.
+ * Native: every handler is a C function called directly (the front-end screens of the overlay, fe10_*.c and boot_*.c). The resource slot handle is returned
+ * by one callee and handed to the next without being looked into.
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -31,12 +30,18 @@ extern void pp_screen_point_lists_scroll(void);    /* frontend/screen_point_list
 extern void pp_pak_note_scan(u32 a0, u32 a1);      /* save/pak_note_scan.c */
 extern void pp_res_models_mirror_apply(s32 index); /* memory/res_models_mirror_apply.c */
 extern s32 pp_res_slot_find(s32 arg0, s8 arg1);    /* memory/res_slot_find.c */
-
-/* a screen handler of the front-end overlay: ROM code only, run through the registry on its entry address */
-static void fe_overlay_screen(u32 entry, const char *name)
-{
-    (void)pp_call_i(entry, "", name, 0);
-}
+extern void fe_startup_screen(void);               /* boot/boot_frontend.c */
+extern void fe_pak_check_screen(void);             /* boot/boot_frontend.c */
+extern void fe_after_title(void);                  /* boot/boot_frontend.c */
+extern void fe_main_menu(void);                    /* boot/boot_frontend.c */
+extern void fe_players_screen(void);               /* boot/boot_players.c */
+extern void fe_mode_screen(void);                  /* boot/boot_mode.c */
+extern void fe_rec_screen(void);                   /* frontend/fe10_ptrec.c */
+extern void fe_cir_screen(void);                   /* frontend/fe10_ptcir.c */
+extern void fe_track_screen(void);                 /* frontend/fe10_track.c */
+extern void fe_car_screen(void);                   /* frontend/fe10_car.c */
+extern void fe_pak_screen(void);                   /* frontend/fe10_ptpak.c */
+extern void fe_cheats_screen(void);                /* frontend/fe10_cheats.c */
 
 /* fe_screen_dispatch @ 0x800FD238 */
 void fe_screen_dispatch(void)
@@ -44,30 +49,30 @@ void fe_screen_dispatch(void)
     s32 state = (s32)gstate;
     s32 slot;
     if (state & 2) {
-        fe_overlay_screen(0x8039A2A0u, "fe_startup_screen");
+        fe_startup_screen();
     } else if (state & 1073741824) {
-        fe_overlay_screen(0x8038A400u, "fe_pak_check_screen");
+        fe_pak_check_screen();
     } else if (state & 4) {
-        fe_overlay_screen(0x8038F454u, "fe_after_title_screen");
+        fe_after_title();
     } else if (state & 8) {
         (attract_state_run)();
     } else if (state & 16) {
         mirror_b.unk_0_0 = 0;
         slot = pp_res_slot_find(54, -1);
         pp_res_models_mirror_apply(slot);
-        fe_overlay_screen(0x80390418u, "fe_menu_screen");
+        fe_main_menu();
     } else if (state & 8192) {
-        fe_overlay_screen(0x80394058u, "func_80394058");
+        fe_rec_screen();
     } else if (state & 32) {
-        fe_overlay_screen(0x8039842Cu, "fe_players_screen");
+        fe_players_screen();
     } else if (state & 64) {
-        fe_overlay_screen(0x80399D10u, "fe_mode_screen");
+        fe_mode_screen();
     } else if (state & 16384) {
-        fe_overlay_screen(0x8039C140u, "func_8039c140");
+        fe_cir_screen();
     } else if (state & 128) {
-        fe_overlay_screen(0x8038E5DCu, "func_8038e5dc");
+        fe_track_screen();
     } else if (state & 256) {
-        fe_overlay_screen(0x803A1EACu, "func_803a1eac");
+        fe_car_screen();
     } else if (state & 512) {
         pp_options_menu_input();
     } else if (state & 1024) {
@@ -77,9 +82,9 @@ void fe_screen_dispatch(void)
     } else if (state & 4096) {
         pp_video_options_screen();
     } else if (state & 67108864) {
-        fe_overlay_screen(0x803990D0u, "func_803990d0");
+        fe_pak_screen();
     } else if (state & 134217728) {
-        fe_overlay_screen(0x8039C910u, "func_8039c910");
+        fe_cheats_screen();
     }
     pp_screen_point_lists_scroll();
     pp_pak_note_scan(0, 0);

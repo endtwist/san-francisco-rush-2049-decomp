@@ -1,17 +1,17 @@
 /*
  * frame_submit_and_poll_inputs — one frame step: waits for the display message, then reads the controllers.
  *
- * Sets the flag bytes 0x80035472 = 1 and 0x80035471 = 0, posts a message (type 2750) to
+ * Sets the flag bytes gGameStateFlag = 1 and 0x80035471 = 0, posts a message (type 2750) to
  * the queue at 0x8002ECF8, then waits for a message on the queue at 0x8002ECC0 (once
  * without blocking, once blocking) and drains any more. It then sets 0x80035471 = 1 and
- * 0x80035470 = 0, copies the word at 0x801497C8 to 0x801497F4, calls viUpdateTime,
+ * 0x80035470 = 0, copies the word at gfxp to frame_dl_start, calls viUpdateTime,
  * process_inputs and frame_callbacks_run. The state change code calls it three times
  * after entering state 1 to settle the frame timing.
  *
- * dc-direct: 0x800C997C=input/process_inputs.c, 0x800C9528=input/frame_callbacks_run.c
+ * dc-direct: process_inputs=input/process_inputs.c, frame_callbacks_run=input/frame_callbacks_run.c
  * ROM: 0x800C9AE0 (256 bytes)
- * Native: the flags are gGameStateFlag, unk_80035471.unk_0_0 and unk_80035470.unk_0_0; 0x801497C8 is the display list cursor gfxp, whose word the
- * original copies into the u32 unk_801497F4 (the model keeps that word as an N64 address: nat_map_n64). The queues are platform objects outside the
+ * Native: the flags are gGameStateFlag, unk_80035471.unk_0_0 and unk_80035470.unk_0_0; gfxp is the display list cursor gfxp, whose word the
+ * original copies into the pointer frame_dl_start. The queues are platform objects outside the
  * state model: osSendMesg / osRecvMesg still take their N64 addresses. The message record and the receive slot are locals given stack addresses for
  * the calls (nat_local_addr).
  */
@@ -20,6 +20,7 @@
 #include "native/nat.h"
 #include "native/nat_buf.h"
 #include "rom_calls.h"
+#include "modes/modes.h"
 
 #undef process_inputs
 #undef frame_callbacks_run
@@ -52,7 +53,7 @@ void pp_frame_submit_and_poll_inputs(void)
     nat_local_release(&message);
     unk_80035471.unk_0_0 = 1;
     unk_80035470.unk_0_0 = 0;
-    unk_801497F4 = nat_map_n64(gfxp);
+    frame_dl_start = gfxp;
     viUpdateTime();
     process_inputs();
     frame_callbacks_run();

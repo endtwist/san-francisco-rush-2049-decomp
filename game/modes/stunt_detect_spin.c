@@ -5,11 +5,11 @@
  * when the y-axis angular rate is the largest while airborne, accumulates the three
  * rates, and when the y total is within the window around a turn awards a spin
  * (type 4), then zeros the x and z totals and subtracts a turn from the y total.
- * The file holds a private copy of stunt_award (ROM 0x800C1B60).
+ * The file holds a private copy of stunt_award (ROM stunt_award).
  *
  * ROM: 0x800C26C4 (640 bytes)  stunt_detect_spin
  * ROM: 0x800C1B60 (1188 bytes)  stunt_award
- * Native: the stunt award of the private copy is nat_stunt_award (native/nat_stunt.h, shared by the converted detector files); the word read as stunt_tricks[4] +0x20 (0x80156BD8) is unk_80156B88.unk_50.
+ * Native: the stunt award of the private copy is nat_stunt_award (native/nat_stunt.h, shared by the converted detector files); the word read as stunt_tricks[4] +0x20 is unk_80156B88.unk_50.
  */
 #include <math.h>
 #include "pp_rt.h"
@@ -60,11 +60,3 @@ void pp_stunt_detect_spin(s32 idx)
         p->unk_24 = c->vz;
     }
 }
-
-PPRet pp_thunk_stunt_detect_spin(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_stunt_detect_spin((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_stunt_detect_spin = { "stunt_detect_spin", 0x800C26C4u, "i", 'v', 32, pp_thunk_stunt_detect_spin, 'g' };

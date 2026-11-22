@@ -12,6 +12,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_bounds.h"
+#include "native/nat_lock_ids.h"
 #include "rom_calls.h"
 
 void pp_controller_input_state_clear(void);
@@ -20,7 +21,7 @@ void pp_controller_input_state_clear(void)
 {
     s32 i;
 
-    rom_osRecvMesg(0x801497A8u, 0, 1);
+    nat_lock_take(NAT_LOCK_INPUT);
     any_cur = 0;
     any_repeat = 0;
     any_edge = 0;
@@ -33,7 +34,7 @@ void pp_controller_input_state_clear(void)
         NAT_AT(repeat, i).buttons = 0;
         NAT_AT(unk_80156998, i) = 0;
     }
-    rom_osSendMesg(0x801497A8u, 0, 0);
+    nat_lock_give(NAT_LOCK_INPUT);
 }
 
 PPRet pp_thunk_controller_input_state_clear(const PPArg *a)

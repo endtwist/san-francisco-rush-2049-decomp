@@ -2,10 +2,10 @@
  * pad_process — per-frame processing of the four pads' raw state.
  *
  * For each port: a disconnected pad zeroes its raw sticks and resets its calibration range to 70; a connected pad copies its
- * stick bytes, optionally turns the stick into d-pad bits (beyond -56 / +57, when 0x80149B74[port] is set), resets the range
+ * stick bytes, optionally turns the stick into d-pad bits (beyond -56 / +57, when stick_dpad[port] is set), resets the range
  * on the reset bit (0x40000), and widens each axis range by 1 (up to 127) while the stick exceeds it. It stores the held word
- * (0x8013FED0), the newly pressed word (0x801403C0), adds those presses to the latch (0x80149B10), keeps the previous word
- * (0x80149B30) and writes the normalised stick floats (0x80140620, x then y per port). The file carries static copies of
+ * (pad_cur), the newly pressed word, adds those presses to the latch, keeps the previous word
+ * (prev) and writes the normalised stick floats (pad_sticks, x then y per port). The file carries static copies of
  * input_init, controller_poll and pad_stick_scale.
  *
  * ROM: 0x800E7134 (676 bytes)
@@ -20,7 +20,9 @@
 #include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_lock_ids.h"
 #include "rom_calls.h"
+#include "input/input.h"
 
 #undef pad_process   /* rom_calls.h names every ROM function as a call macro; this file defines it */
 
@@ -38,7 +40,7 @@ static f32 pad_stick_scale(f32 range, f32 calib, s32 raw)
     return v;
 }
 
-/* the held word of a pad, 0x8013FED0 + 4 * pad (the reader is pad_buttons_cur in pad_homes.h): pad 2's word is the bytes of
+/* the held word of a pad, pad_cur + 4 * pad (the reader is pad_buttons_cur in pad_homes.h): pad 2's word is the bytes of
  * car_model_slots[2] (active, marker, value), pad 3's the slot's data word (a pointer member in the model: the value is a token) */
 static void pad_buttons_set(s32 pad, u32 value)
 {
@@ -67,7 +69,7 @@ void pp_pad_process(void)
 
     if (init_done == 0)
         pp_input_init();
-    rom_osRecvMesg(0x801497A8u, 0, 1);
+    nat_lock_take(NAT_LOCK_INPUT);
     for (pad = 0; pad < 4; pad++) {
         PadState *state = &pads[pad];
         stickb_t *raw = &stickb[pad];
@@ -113,13 +115,5 @@ void pp_pad_process(void)
         y = pad_stick_scale(1.0f, (f32)calib->y, raw->raw_y);
         pad_sticks[pad].y = y;
     }
-    rom_osSendMesg(0x801497A8u, 0, 0);
+    nat_lock_give(NAT_LOCK_INPUT);
 }
-
-PPRet pp_thunk_pad_process(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_pad_process();
-    return r;
-}
-const PPPortInfo pp_info_pad_process = { "pad_process", 0x800E7134u, "", 'v', 32, pp_thunk_pad_process, 'g' };

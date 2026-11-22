@@ -22,12 +22,17 @@
 #include "native/nat_gbi.h"
 #include "native/nat_gfx3d.h"
 #include "native/nat_render_glue.h"
+#include "native/nat_scene_emit.h"
 #include "native/loaders/nl_objs.h"
 #include "rom_calls.h"
 
 #undef ui_frame_draw   /* rom_calls.h names the registry call; this file defines the function */
 
 void ui_frame_draw(s32 arg0);
+
+GfxCmd *scene_emit_first;   /* the span of the main display list the scenes of this frame wrote (nat_scene_emit.h) */
+GfxCmd *scene_emit_last;
+s32 scene_emit_views;
 void render_view(s32 view, const View *eye);
 void pp_ui_draw_flags_set(u32 mask);
 void pp_ui_draw_flags_clear(u32 mask);
@@ -213,8 +218,12 @@ void ui_frame_draw(s32 arg0)
     track_render.lookat_count = 0;
     viewport_lights_emit(unk_80140618);
     vtx_cursor = vtx_buffer[NAT_IDX(frameidx, 2)];
-    for (i = 0; i < nviews; i++)
+    for (i = 0; i < nviews; i++) {
+        if (scene_emit_views++ == 0)
+            scene_emit_first = gfxp;
         render_view(i, &NAT_AT(views, i));
+        scene_emit_last = gfxp;
+    }
     gfx_geometrymode(&gfxp, 65536, 0);
     gfx_pipesync(&gfxp);
     gfx_setscissor(&gfxp, 0, 0.0f, 0.0f, (f32)video.width, (f32)video.height);

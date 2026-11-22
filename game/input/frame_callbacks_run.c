@@ -1,7 +1,7 @@
 /*
  * frame_callbacks_run — runs the registered per-frame callbacks.
  *
- * If the callback table has not been initialised (s8 0x801147C4 is 0) it calls frame_callbacks_init, then calls
+ * If the callback table has not been initialised (s8 frame_callbacks is 0) it calls frame_callbacks_init, then calls
  * every nonzero entry of the callback pointer table 0x801551E8..0x80155210 (ten entries) in order.
  *
  * ROM: 0x800C9528 (104 bytes)
@@ -54,11 +54,3 @@ void frame_callbacks_run(void)
         }
     }
 }
-
-PPRet pp_thunk_frame_callbacks_run(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    frame_callbacks_run();
-    return r;
-}
-const PPPortInfo pp_info_frame_callbacks_run = { "frame_callbacks_run", 0x800C9528u, "", 'v', 32, pp_thunk_frame_callbacks_run, 'g' };

@@ -2,7 +2,7 @@
  * trk_poly_segment_test — tests a segment against one track polygon and returns the crossing point.
  *
  * p1 and p2 are the segment ends in world space, poly is a track polygon record (up to 15 vertex indices, run-length coded,
- * into the vertex table at 0x8015201C; the polygon's nine frame values are scaled by 2^-14 into a 3x3 matrix, mat). Both
+ * into the vertex table at g_verts; the polygon's nine frame values are scaled by 2^-14 into a 3x3 matrix, mat). Both
  * points are moved into the polygon's frame; if p1 is below the polygon plane or p2 above it the result is 0. Otherwise the segment
  * is cut at the plane, and the crossing is tested against every polygon edge. Returns 1 with the crossing point in out (world
  * space), -1 with the nearest edge point in vcOut when the crossing lies outside an edge by less than rad2 (and flag is not
@@ -112,39 +112,37 @@ s16 pp_trk_poly_segment_test(const f32 *p1, const f32 *p2, f32 *out, const CollP
         if (trk_edge_near(vert, a, vc_out, rad2) == 0)
             return 0;
         res = -1;
-        goto done;
-    }
-    vert_pos(&verts[(u16)idx[1]], vert);
-    c = a[2] * vert[0] - a[0] * vert[2];
-    if (c < (f32)0) {
-        if (flag > 0)
-            return 0;
-        if (trk_edge_near(vert, a, vc_out, rad2) == 0)
-            return 0;
-        res = -1;
-        goto done;
-    }
-    for (k = 2; (u32)k < n; k++) {
-        prev[0] = vert[0];
-        prev[2] = vert[2];
-        vert_pos(&verts[(u16)idx[nat_index(k, IDX_MAX, __LINE__)]], vert);
-        rel[0] = vert[0] - prev[0];
-        rel[1] = 0.0f;
-        rel[2] = vert[2] - prev[2];
-        d[0] = a[0] - prev[0];
-        d[1] = 0.0f;
-        d[2] = a[2] - prev[2];
-        c = d[2] * rel[0] - d[0] * rel[2];
+    } else {
+        vert_pos(&verts[(u16)idx[1]], vert);
+        c = a[2] * vert[0] - a[0] * vert[2];
         if (c < (f32)0) {
             if (flag > 0)
                 return 0;
-            if (trk_edge_near(rel, d, vc_out, rad2) == 0)
+            if (trk_edge_near(vert, a, vc_out, rad2) == 0)
                 return 0;
             res = -1;
-            goto done;
+        } else {
+            for (k = 2; (u32)k < n && res == 1; k++) {
+                prev[0] = vert[0];
+                prev[2] = vert[2];
+                vert_pos(&verts[(u16)idx[nat_index(k, IDX_MAX, __LINE__)]], vert);
+                rel[0] = vert[0] - prev[0];
+                rel[1] = 0.0f;
+                rel[2] = vert[2] - prev[2];
+                d[0] = a[0] - prev[0];
+                d[1] = 0.0f;
+                d[2] = a[2] - prev[2];
+                c = d[2] * rel[0] - d[0] * rel[2];
+                if (c < (f32)0) {
+                    if (flag > 0)
+                        return 0;
+                    if (trk_edge_near(rel, d, vc_out, rad2) == 0)
+                        return 0;
+                    res = -1;
+                }
+            }
         }
     }
-done:
     vec3_mul_mat3(a, out, mat);
     out[0] = out[0] + origin[0];
     out[1] = out[1] + origin[1];

@@ -3922,3 +3922,7 @@ root ghost_race_entry_slots 0x80140AF8 PakEntrySlot 4 fixed
 root ghost_race_entries 0x80140B28 PakEntry 4 fixed
 root ghost_race_header_cells 0x80142500 GhostHandle 4 fixed
 root ghost_race_headers 0x80142530 GhostHeader 4 fixed
+# ---- rest3 L04: the frame's display-list start. frame_submit_and_poll_inputs copies the display-list cursor into the word 0x801497F4 once per frame (game_late_init sets
+#   it to the first frame's list): the word is a pointer to the command the frame's list began at (the renderer reads the frame from it)
+global frame_dl_start 0x801497F4 ptr
+ptrglobal frame_dl_start GfxCmd

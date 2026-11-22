@@ -12,6 +12,7 @@
 #include "native/nat.h"
 #include "rom_calls.h"
 #include "race/native_bound.h"
+#include "input/input.h"
 void pp_car_sounds_stop(Car *car);
 
 void pp_players_frame_update(void);
@@ -23,7 +24,7 @@ void pp_players_frame_update(void)
     for (i = 0; i < num_cars; i++)
         pp_car_sounds_stop(&cars[nb_idx(i, 6)]);
     if (!(gstate & 8))
-        rumble_init_all();
+        pp_rumble_init_all();
 }
 
 PPRet pp_thunk_players_frame_update(const PPArg *a)

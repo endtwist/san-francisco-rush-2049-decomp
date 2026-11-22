@@ -1,7 +1,7 @@
 /*
  * blit_slot_crop_set — sets the four rectangle bounds of a sprite slot.
  *
- * Slot arg0 of the sprite slot table (0x80140BF0): +0x18 = arg1, +0x1A = arg3, +0x1C = arg2, +0x1E = arg4. A negative
+ * Slot arg0 of the sprite slot table: +0x18 = arg1, +0x1A = arg3, +0x1C = arg2, +0x1E = arg4. A negative
  * argument selects a default: 0 for arg1 and arg3, the slot width (+0x12 or +0x10) minus 1 for arg2 and arg4.
  *
  * ROM: 0x80094E00 (136 bytes)
@@ -37,11 +37,3 @@ void blit_slot_crop_set(s32 slot, s32 arg1, s32 arg2, s32 arg3, s32 arg4)
     }
     b->unk_1E = (s16)arg4;
 }
-
-PPRet pp_thunk_blit_slot_crop_set(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    blit_slot_crop_set((s32)a[0].v.i, (s32)a[1].v.i, (s32)a[2].v.i, (s32)a[3].v.i, (s32)a[4].v.i);
-    return r;
-}
-const PPPortInfo pp_info_blit_slot_crop_set = { "blit_slot_crop_set", 0x80094E00u, "iiiii", 'v', 32, pp_thunk_blit_slot_crop_set, 'g' };

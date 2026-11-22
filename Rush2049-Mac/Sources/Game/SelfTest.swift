@@ -12,19 +12,17 @@ import Metal
 //   OLD-DECOMP = the pre-fix RushPhysics harness trajectory; the
 //          old Swift approximation column was removed with Sources/Physics
 //          (invented behaviour, moved to Legacy/ and deleted in batch 12)
-//   ROM  = gamecore (decompiled per-car update on the RDRAM mirror)
-//   HAND = gamecore with game/physics hand ports for car_pre_phase and
-//          car_integrate (GCB_STEP_HANDPHYS) — must equal ROM bit for bit.
-// Prints a table and writes CSV to $RUSH_SELFTEST_OUT (if set). Exit 0 iff
-// ROM == HAND exactly and the ROM car moved forward on the road.
+//   ROM  = gamecore (the game's own per-car update on the native state)
+// Prints a table and writes CSV to $RUSH_SELFTEST_OUT (if set). Exit 0 iff the car moved forward
+// on the road.
 
 enum SelfTest {
     static func run() -> Int32 {
         let core = GameCore.shared
         let n = 480
-        func romRun(hand: Bool) -> [(Float, SIMD3<Float>)] {
+        func romRun() -> [(Float, SIMD3<Float>)] {
             guard core.load(venue: allVenues[0], car: 0) else { return [] }
-            core.aiEnabled = true; core.useHandPhysics = hand   // AI on: the grid car ahead drives off
+            core.aiEnabled = true   // AI on: the grid car ahead drives off
             var out: [(Float, SIMD3<Float>)] = []
             for _ in 0..<n {
                 core.setPad(buttons: N64Button.A, sx: 0, sy: 0); core.step()
@@ -32,8 +30,8 @@ enum SelfTest {
             }
             return out
         }
-        let rom = romRun(hand: false), hand = romRun(hand: true)
-        guard rom.count == n, hand.count == n else { print("selftest: venue start failed"); return 2 }
+        let rom = romRun()
+        guard rom.count == n else { print("selftest: venue start failed"); return 2 }
         let start = romToApp(1905.0, 531.1, 1889.0)   // T1 grid pose of car 0 (app frame)
         // OLD-DECOMP: the pre-fix RushPhysics harness trajectory the old app
         // replayed (decomp_trajectory.json, : [t, E, U, S] at 30 Hz,
@@ -46,23 +44,20 @@ enum SelfTest {
             let i = min(traj.count - 1, Int((Double(t) * 30).rounded()))
             return Float(traj[0][1] - traj[i][1])
         }
-        var csv = "frame,t,old_decomp_dist,rom_speed,rom_x,rom_y,rom_z,hand_equal\n"
-        print("frame   t   | OLD-DECOMP dist |  ROM speed  dist | HAND==ROM")
-        var allEqual = true
+        var csv = "frame,t,old_decomp_dist,rom_speed,rom_x,rom_y,rom_z\n"
+        print("frame   t   | OLD-DECOMP dist |  ROM speed  dist")
         for f in 0..<n {
-            let eq = rom[f].0 == hand[f].0 && rom[f].1 == hand[f].1
-            allEqual = allEqual && eq
             let t = Float(f + 1) / 60
             let dRom = simd_length(rom[f].1 - start)
-            csv += "\(f + 1),\(t),\(oldDecompDist(t)),\(rom[f].0),\(rom[f].1.x),\(rom[f].1.y),\(rom[f].1.z),\(eq)\n"
+            csv += "\(f + 1),\(t),\(oldDecompDist(t)),\(rom[f].0),\(rom[f].1.x),\(rom[f].1.y),\(rom[f].1.z)\n"
             if (f + 1) % 30 == 0 {
-                print(String(format: "%4d %5.2f | %9.1f       | %7.1f %7.1f | %@", f + 1, t, oldDecompDist(t), rom[f].0, dRom, eq ? "yes" : "NO"))
+                print(String(format: "%4d %5.2f | %9.1f       | %7.1f %7.1f", f + 1, t, oldDecompDist(t), rom[f].0, dRom))
             }
         }
         if let p = ProcessInfo.processInfo.environment["RUSH_SELFTEST_OUT"] { try? csv.write(toFile: p, atomically: true, encoding: .utf8) }
         let moved = rom[n - 1].1.x < start.x - 100 && abs(rom[n - 1].1.z - start.z) < 10
-        print("ROM car moved forward on the road: \(moved); HAND ports == wave-1 ports on all \(n) frames: \(allEqual); faults: \(core.faults)")
-        return (moved && allEqual) ? 0 : 1
+        print("ROM car moved forward on the road: \(moved); faults: \(core.faults)")
+        return moved ? 0 : 1
     }
 }
 

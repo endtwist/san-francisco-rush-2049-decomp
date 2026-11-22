@@ -1,7 +1,7 @@
 /*
  * prompt_box_update — per-frame update of one player's prompt box.
  *
- * arg0 is the player; the boxes live at 0x80153FD8 + 88 * player, two 44-byte slots each. It finds the slot in use (claiming a
+ * arg0 is the player; the boxes live at prompt_boxes + 88 * player, two 44-byte slots each. It finds the slot in use (claiming a
  * free one and setting the caller's flags when none is) and draws it according to its mode: a title with the player number,
  * the plain prompt text, controller-pak related messages and several timed messages (modes 10..14 wait on a deadline against
  * the retrace tick). Modes 5, 7 and 8 draw through prompt_box_title_two_options_draw, the text modes through prompt_box_title_draw. The
@@ -29,6 +29,7 @@
 
 typedef s32 (*NatPromptPollFn)(void);
 
+int nat_sprintf(char *dst, const char *fmt, ...);   /* native/nat_host.c (its header cannot be included together with rom_calls.h) */
 void pp_prompt_box_update(s32 player, s8 *flag_a, s8 *flag_b, s8 *done, NatPromptPollFn poll);
 extern void pp_prompt_box_toggle_enable(s32 arg0, s32 arg1);
 extern void pp_prompt_box_mark_done(s32 arg1, s32 arg2);
@@ -165,7 +166,7 @@ void pp_prompt_box_update(s32 player, s8 *flag_a, s8 *flag_b, s8 *done, NatPromp
     text_color(1);
     font_locked(11);
     text_color(1);
-    rom_sprintf(N(frame), N(prompt_player_fmt), player + 1);
+    nat_sprintf((char *)frame, (const char *)prompt_player_fmt, player + 1);
     w = text_extent(frame);
     text_at((s32)(s16)((u32)(s32)(s16)(slot->arg[2] / 2 + slot->arg[0]) - ((u32)w >> 1)), (s32)slot->arg[1], frame);
     switch (slot->mode) {
@@ -296,18 +297,3 @@ static s32 poll_call(void)
 {
     return (s32)pp_call_i(poll_target, "", "indirect", 0);
 }
-
-PPRet pp_thunk_prompt_box_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    s8 va = (s8)nt_rd8(a[1].v.i), vb = (s8)nt_rd8(a[2].v.i), vd = (s8)nt_rd8(a[3].v.i);
-    s8 oa = va, ob = vb, od = vd;
-
-    poll_target = a[4].v.i;
-    pp_prompt_box_update((s32)a[0].v.i, &va, &vb, &vd, a[4].v.i != 0 ? poll_call : NULL);
-    if (va != oa) nt_wr8(a[1].v.i, (u8)va);
-    if (vb != ob) nt_wr8(a[2].v.i, (u8)vb);
-    if (vd != od) nt_wr8(a[3].v.i, (u8)vd);
-    return r;
-}
-const PPPortInfo pp_info_prompt_box_update = { "prompt_box_update", 0x800DD4ACu, "iiiii", 'v', 32, pp_thunk_prompt_box_update, 'o' };

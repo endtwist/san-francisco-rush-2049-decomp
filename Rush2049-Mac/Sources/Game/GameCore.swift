@@ -59,7 +59,6 @@ final class GameCore {
     private(set) var loaded = false
     var aiEnabled = true
     private(set) var xtrackActive = false   // DEV-ONLY prototype (RUSH_XTRACK) applied to this session
-    var useHandPhysics = false     // GCB_STEP_HANDPHYS: game/physics hand ports for pre_phase + integrate
     var frame = 0
 
     private init() {
@@ -141,7 +140,6 @@ final class GameCore {
         guard loaded else { return }
         var flags = Int32(GCB_STEP_INPUT | GCB_STEP_RACE)
         if aiEnabled { flags |= Int32(GCB_STEP_AI) }
-        if useHandPhysics { flags |= Int32(GCB_STEP_HANDPHYS) }
         gcb_step(flags)
         if xtrackActive { gcb_xtrack_guard() }   // DEV-ONLY prototype: track1 respawn -> back onto the SF loop
         frame += 1

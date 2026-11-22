@@ -25,6 +25,7 @@
 #include "native/nat_stage.h"
 #include "native/nat_locks.h"
 #include "rom_calls.h"
+#include "modes/modes.h"
 void pp_results_stats_commit_by_mode(void);
 void pp_results_screen_mode_set(s32 mode);
 

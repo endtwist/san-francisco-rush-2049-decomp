@@ -244,23 +244,6 @@ final class GameCoreTests: XCTestCase {
         XCTAssertGreaterThan(steer, 0.5)
     }
 
-    /// Hand ports (game/physics car_pre_phase + car_integrate) and the
-    /// wave-1 ports of the same ROM functions give the same trajectory.
-    func testHandPhysicsMatchesPortedPhysics() {
-        func run(_ hand: Bool) -> [Float] {
-            load("track3")
-            var out: [Float] = []
-            for _ in 0..<180 {
-                gcb_set_pad(0, 0x8000, 20, 0)
-                gcb_step(Int32(GCB_STEP_INPUT | GCB_STEP_RACE) | (hand ? Int32(GCB_STEP_HANDPHYS) : 0))
-                var c = GcbCar(); gcb_car(0, &c); out += [c.pos.0, c.pos.1, c.pos.2]
-            }
-            return out
-        }
-        let a = run(false), b = run(true)
-        XCTAssertEqual(a, b, "bit-identical trajectory")
-    }
-
     /// Race logic: the race clock advances 1/60 s per step. (The host HUD text /
     /// minimap side channel of the removed extracted-mesh view is gone, :
     /// the game's own HUD is part of its frame DL.)

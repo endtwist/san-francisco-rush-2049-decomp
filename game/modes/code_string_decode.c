@@ -2,12 +2,12 @@
  * code_string_decode — decodes an entered code string into the code bit buffer and checks its checksum.
  *
  * Despite its name it has nothing to do with standings. It clears the bit buffer
- * (0x8012E618, length 0x801170E8), then turns each character of `str` into 5 bits through
- * the table at 0x80116FE8 and appends them (code_bits_write); a character that is not in
+ * (0x8012E618, length code_bits), then turns each character of `str` into 5 bits through
+ * the table at code_symbols_inverse and appends them (code_bits_write); a character that is not in
  * the table, or a string longer than the buffer, returns 0. It then sums the data bits
  * folded to the checksum width (code_bits_checksum) and compares that with the checksum
  * bits stored at the end of the code; returns 1 when they match, otherwise 0. The file holds
- * private copies of code_bits_checksum (ROM 0x800DC120) and code_bits_write (0x800DC1AC).
+ * private copies of code_bits_checksum (ROM code_bits_checksum) and code_bits_write.
  *
  * ROM: 0x800DC248 (432 bytes)  code_string_decode
  * ROM: 0x800DC120 (140 bytes)  code_bits_checksum
@@ -66,17 +66,6 @@ s32 pp_code_string_decode(const u8 *str)
     code_bits.cursor = 0;
     return 1;
 }
-
-PPRet pp_thunk_code_string_decode(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    NatWin w;
-    const u8 *str = nat_win_open(&w, a[0].v.i, NAT_WIN);
-    r.i = (u32)pp_code_string_decode(str);
-    nat_win_close(&w);
-    return r;
-}
-const PPPortInfo pp_info_code_string_decode = { "code_string_decode", 0x800DC248u, "i", 'i', 32, pp_thunk_code_string_decode, 'g' };
 
 /* code_bits_checksum @ 0x800DC120 */
 static s32 pp_code_bits_checksum(void)

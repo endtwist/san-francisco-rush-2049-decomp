@@ -1,0 +1,220 @@
+/*
+ * nat_bridge.c -- the race and car state the Mac bridge reports, read from (and a few writes into) the native records. See nat_bridge.h.
+ */
+#include <math.h>
+#include "pp_rt.h"
+#include "native/nat_idx.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bridge.h"
+
+#define BRIDGE_MAX_CARS 8
+
+_Static_assert(sizeof(Car) + sizeof(CarData) <= NAT_BRIDGE_CAR_STATE_MAX, "NAT_BRIDGE_CAR_STATE_MAX holds a car and its race record");
+#define CP_COUNT ((s32)(sizeof checkpoints / sizeof checkpoints[0]))
+#define SLOT_COUNT ((s32)(sizeof slots / sizeof slots[0]))
+#define GAME_CAR_COUNT ((s32)(sizeof game_car / sizeof game_car[0]))
+#define CAR_COUNT ((s32)(sizeof cars / sizeof cars[0]))
+
+int nat_bridge_num_cars(void)
+{
+    int n = (s8)num_cars;
+    return n < 0 ? 0 : (n > BRIDGE_MAX_CARS ? BRIDGE_MAX_CARS : n);
+}
+
+int nat_bridge_player_car(void)
+{
+    return players[0].raw_0;
+}
+
+void nat_bridge_car(int i, NatBridgeCar *o)
+{
+    const Car *car;
+    int slot;
+
+    memset(o, 0, sizeof *o);
+    if (i < 0 || i >= CAR_COUNT)
+        return;
+    car = &cars[i];
+    o->pos[0] = car->RWR[0];
+    o->pos[1] = car->RWR[1];
+    o->pos[2] = car->RWR[2];
+    o->vel[0] = car->RWV_x_220;
+    o->vel[1] = car->RWV_y;
+    o->vel[2] = car->RWV_z_228;
+    o->M[0] = car->UV_00_2EC;
+    o->M[1] = car->UV_01;
+    o->M[2] = car->UV_02_2F4;
+    o->M[3] = car->UV_10;
+    o->M[4] = car->UV_11_2FC;
+    o->M[5] = car->UV_12;
+    o->M[6] = car->UV_20_304;
+    o->M[7] = car->UV_21;
+    o->M[8] = car->UV_22_30C;
+    o->speed = sqrtf(o->vel[0] * o->vel[0] + o->vel[1] * o->vel[1] + o->vel[2] * o->vel[2]);
+    o->rpm = car->rpm;
+    o->gear = car->gear_730;
+    o->steer = car->steer;
+    o->gas = car->gas;
+    o->brake = car->brake_728;
+    o->lap = car->laps_7E8;
+    o->next_cp = car->next_cp;
+    o->kind = car->kind;
+    slot = car->slot_7C6;
+    if (slot >= 0 && slot < GAME_CAR_COUNT) {
+        const CarData *record = &game_car[slot];
+
+        o->place = record->place_EE;
+        o->finished = record->place_locked_EF;
+        o->finish_time = record->fintime;
+        o->race_dist = record->distance_100;
+    }
+}
+
+void nat_bridge_place_car(int i, const float pos[3], const float M[9])
+{
+    Car *car;
+
+    if (i < 0 || i >= CAR_COUNT)
+        return;
+    car = &cars[i];
+    car->RWR[0] = pos[0];
+    car->RWR[1] = pos[1];
+    car->RWR[2] = pos[2];
+    car->lastRWR_x_238 = pos[0];
+    car->lastRWR_y = pos[1];
+    car->lastRWR_z_240 = pos[2];
+    car->RWV_x_220 = 0.0f;
+    car->RWV_y = 0.0f;
+    car->RWV_z_228 = 0.0f;
+    car->V_x_40 = 0.0f;
+    car->V_y = 0.0f;
+    car->V_z_48 = 0.0f;
+    car->W_x = 0.0f;
+    car->W_y_50 = 0.0f;
+    car->W_z = 0.0f;
+    car->UV_00_2EC = M[0];
+    car->UV_01 = M[1];
+    car->UV_02_2F4 = M[2];
+    car->UV_10 = M[3];
+    car->UV_11_2FC = M[4];
+    car->UV_12 = M[5];
+    car->UV_20_304 = M[6];
+    car->UV_21 = M[7];
+    car->UV_22_30C = M[8];
+}
+
+float nat_bridge_race_time(void) { return race_clock; }
+
+int nat_bridge_laps_to_win(void) { return total_laps; }
+
+void nat_bridge_set_laps_to_win(int n) { total_laps = (s16)n; }
+
+int nat_bridge_num_checkpoints(void) { return cp_hdr.count; }
+
+void nat_bridge_checkpoint(int i, float p[3])
+{
+    const Checkpoint *cp;
+
+    if (i < 0 || i >= CP_COUNT) {
+        p[0] = p[1] = p[2] = 0.0f;
+        return;
+    }
+    cp = &checkpoints[i];
+    p[0] = cp->pos_0[0];
+    p[1] = cp->pos_0[1];
+    p[2] = cp->pos_0[2];
+}
+
+int nat_bridge_car_body(int slot)
+{
+    return slot >= 0 && slot < SLOT_COUNT ? slots[slot].model : 0;
+}
+
+int nat_bridge_track_id(void) { return cp_hdr.unk_0; }
+
+uint32_t nat_bridge_game_state(void) { return gstate; }
+
+uint32_t nat_bridge_race_panel(void) { return (uint32_t)walk_disable; }
+
+int nat_bridge_road_points(void)
+{
+    return route_pts != NULL ? (int)map_net : 0;
+}
+
+int nat_bridge_road_point(int i, int *x, int *z)
+{
+    if (route_pts == NULL || i < 0 || i >= (int)(sizeof route_pts->pts / sizeof route_pts->pts[0]))
+        return 0;
+    *x = route_pts->pts[i].x;
+    *z = route_pts->pts[i].z;
+    return 1;
+}
+
+size_t nat_bridge_car_state_size(void) { return sizeof(Car) + sizeof(CarData); }
+
+void nat_bridge_car_state_save(int i, void *dst)
+{
+    u8 *out = (u8 *)dst;
+
+    memcpy(out, &cars[NAT_IDX(i, CAR_COUNT)], sizeof(Car));
+    memcpy(out + sizeof(Car), &game_car[NAT_IDX(i, GAME_CAR_COUNT)], sizeof(CarData));
+}
+
+void nat_bridge_car_state_restore(int i, const void *src)
+{
+    const u8 *in = (const u8 *)src;
+
+    memcpy(&cars[NAT_IDX(i, CAR_COUNT)], in, sizeof(Car));
+    memcpy(&game_car[NAT_IDX(i, GAME_CAR_COUNT)], in + sizeof(Car), sizeof(CarData));
+}
+
+int nat_bridge_car_kind(int i) { return cars[NAT_IDX(i, CAR_COUNT)].kind; }
+
+int nat_bridge_fs_render(void) { return gGameStateFlag; }
+void nat_bridge_fs_render_set(int v) { gGameStateFlag = (u8)v; }
+int nat_bridge_fs_pending(void) { return unk_80035471.unk_0_0_; }
+int nat_bridge_fs_current(void) { return unk_80035470.unk_0_0; }
+void nat_bridge_fs_current_set(int v) { unk_80035470.unk_0_0 = (s8)v; }
+void nat_bridge_frame_index_toggle(void) { frameidx = (s8)(frameidx ^ 1); }
+uint32_t nat_bridge_rsp_depth(void) { return frame_events_pending; }
+void nat_bridge_rsp_depth_add(int d) { frame_events_pending = frame_events_pending + (u32)d; }
+void nat_bridge_done_toggle(void) { arr_80116198[6].unk_4 = arr_80116198[6].unk_4 ^ 1; }
+void nat_bridge_retraces_clear(void) { unk_80151AE0 = 0; }
+void nat_bridge_retraces_inc(void) { unk_80151AE0 = unk_80151AE0 + 1; }
+uint32_t nat_bridge_sc_fields(void) { return sched.retrace_count; }
+void nat_bridge_sc_fields_inc(void) { sched.retrace_count = sched.retrace_count + 1u; }
+uint32_t nat_bridge_end_field(void) { return (uint32_t)ticks_02EB98; }
+uint32_t nat_bridge_game_frames(void) { return unk_80142AFC; }
+
+void nat_bridge_go_flip(void)
+{
+    u32 gs = gstate;
+
+    if ((gs & 0x200000u) && race_clock >= 0.0f)
+        gstate = (gs & ~0x200000u) | 0x400000u;
+}
+
+int nat_bridge_cheat_code(int k, int *n, uint32_t held[20], uint32_t pressed[20])
+{
+    const CheatCode *code;
+    int i;
+
+    if (k < 0 || k >= (int)(sizeof cheat_codes / sizeof cheat_codes[0]))
+        return 0;
+    code = &cheat_codes[k];
+    *n = (int)(code->words[0] >> 24);                  /* the step count is the first byte of the record */
+    for (i = 0; i < 20; i++) {
+        held[i] = code->words[1 + i];                  /* +4 + 4 * i */
+        pressed[i] = code->words[21 + i];              /* +0x54 + 4 * i */
+    }
+    return 1;
+}
+
+void nat_bridge_menu_row_enable(int row)
+{
+    if (row >= 0 && row < (int)(sizeof menu_row_enabled / sizeof menu_row_enabled[0]))
+        menu_row_enabled[row] = 1;
+}
+
+int nat_bridge_menu_selected(void) { return (int)menu_sel; }

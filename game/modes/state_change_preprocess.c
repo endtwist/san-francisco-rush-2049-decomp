@@ -6,14 +6,15 @@
  * also resets the race load slots; bit 0x80 owner 60; bit 0x20000000 owner 55, and
  * requests the resource slots 54, 58 and 59 when they are not loaded (res_ensure_active);
  * bit 0x10000000 runs player_cleanup_slots. Only the first matching bit is handled.
- * The file keeps private copies of the slot lookup (0x80097694) and res_ensure_active (0x800C9334).
+ * The file keeps private copies of the slot lookup and res_ensure_active.
  *
  * ROM: 0x800CA300 (180 bytes)
- * dc-direct: 0x800A4AC4=memory/res_release_by_id.c, 0x800A5BB8=race/race_load_slots_reset.c, 0x800C90E0=race/player_cleanup_slots.c
+ * dc-direct: res_release_by_id=memory/res_release_by_id.c, 0x800A5BB8=race/race_load_slots_reset.c, player_cleanup_slots=race/player_cleanup_slots.c
  */
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "modes/modes.h"
 #undef player_cleanup_slots
 void pp_res_slot_activate(s32 index);
 void pp_res_release_by_id(s32 id);
@@ -40,13 +41,15 @@ s32 pp_res_slot_find(s32 arg0, s8 arg1)
     }
 }
 
+s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, u32 arena);   /* boot/boot_spine.c */
+
 static /* res_ensure_active @ 0x800C9334 */
 void pp_res_ensure_active(s32 id)
 {
     {
         if (pp_res_slot_find(id, -1) < 0)
             {
-                pp_res_slot_activate(res_request(id, 0, 0, 0, 0));
+                pp_res_slot_activate(bsp_resource_request((u32)id, 0, 0, 0, 0));
             }
     }
 }
@@ -80,11 +83,3 @@ void pp_state_change_preprocess(void)
                             player_cleanup_slots();
     }
 }
-
-PPRet pp_thunk_state_change_preprocess(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_state_change_preprocess();
-    return r;
-}
-const PPPortInfo pp_info_state_change_preprocess = { "state_change_preprocess", 0x800CA300u, "", 'v', 32, pp_thunk_state_change_preprocess, 'g' };

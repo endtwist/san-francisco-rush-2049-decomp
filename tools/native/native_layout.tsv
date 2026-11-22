@@ -2701,7 +2701,7 @@ root	unk_801497C4		0x801497C4	0	1	1	1	be	u8				3
 root	gfxp		0x801497C8	0	4	1	4	be	ptr				242
 root	unk_801497E8		0x801497E8	0	1	1	1	be	u8				1
 root	unk_801497EC		0x801497EC	0	4	1	4	be	s32				1
-root	unk_801497F4		0x801497F4	0	4	1	4	be	u32				4
+root	frame_dl_start		0x801497F4	0	4	1	4	be	ptr				1000000
 root	g_polys		0x801497F8	0	4	1	4	be	ptr				19
 root	venue_whdr		0x801497FC	0	4	1	4	be	ptr				3
 root	unk_80149808		0x80149808	0	1	1	1	be	u8				1

@@ -5,7 +5,7 @@
  * the z-axis angular rate is the largest while airborne, accumulates the three rates,
  * and when the z total is within the window around a turn awards right roll (type 3)
  * for a positive total or left roll (type 2) for a negative one. The file holds a
- * private copy of stunt_award (ROM 0x800C1B60).
+ * private copy of stunt_award (ROM stunt_award).
  *
  * ROM: 0x800C2944 (668 bytes)  stunt_detect_roll
  * ROM: 0x800C1B60 (1188 bytes)  stunt_award
@@ -63,11 +63,3 @@ void pp_stunt_detect_roll(s32 idx)
         p->unk_C = c->vz;
     }
 }
-
-PPRet pp_thunk_stunt_detect_roll(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_stunt_detect_roll((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_stunt_detect_roll = { "stunt_detect_roll", 0x800C2944u, "i", 'v', 32, pp_thunk_stunt_detect_roll, 'g' };

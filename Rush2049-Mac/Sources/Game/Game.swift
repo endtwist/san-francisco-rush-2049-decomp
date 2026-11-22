@@ -182,7 +182,6 @@ class Game {
             NSApp.terminate(nil); return
         }
         core.aiEnabled = env["RUSH_AI"] != "0" && !core.xtrackActive   // DEV-ONLY xtrack prototype: AI off (track1 route)
-        core.useHandPhysics = env["RUSH_HANDPHYS"] == "1"
         if let l = env["RUSH_LAPS"], let n = Int(l), n > 0 { core.setLapsToWin(n) }   // the game's own laps option (0x80152734)
         renderer.active = true
         tickAccum = 0; lastTick = CACurrentMediaTime()
@@ -232,10 +231,10 @@ class Game {
         // frame exactly (no blend)
         renderer.presentTick = fixedStep ? nil : Double(gcb_ticks()) + min(1, max(0, tickAccum * 60))
         let me = core.car(pi).raw
-        ui.debugLine = String(format: "%@  car %@  tick %d  gear %d rpm %d  AI %@  faults %d  ports %d  %@  %@  interp %@",
+        ui.debugLine = String(format: "%@  car %@  tick %d  gear %d rpm %d  AI %@  faults %d  ports %d  %@  interp %@",
                               allVenues[selectedVenue].name, carName(core.carIndex), core.frame, me.gear, me.rpm,
                               core.aiEnabled ? "on" : "off (dev switch)", core.faults, Int(gcb_registry_size()),
-                              AudioOutput.shared.status, core.useHandPhysics ? "handphys" : "",
+                              AudioOutput.shared.status,
                               renderer.interpEnabled ? String(format: "on f=%.2f", renderer.hle?.lastFactor ?? 1) : "off")
         ui.hleLabel = renderer.hleLabel
     }

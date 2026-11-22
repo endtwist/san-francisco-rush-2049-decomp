@@ -2,17 +2,17 @@
  * init_state_begin — loads the race options into the game's working variables for the new game mode.
  *
  * Outside attract mode (game state bit 8) it first writes the 21 user option bytes
- * (table at 0x80146108) into the profile of each local player. It then copies the
+ * (table at options) into the profile of each local player. It then copies the
  * common options into their working variables (volume and display options among them)
- * and applies the settings of the current game mode (0x8014A110, modes 0 to 6): total
+ * and applies the settings of the current game mode (game_mode, modes 0 to 6): total
  * laps, the opponent count, mirror mode, the weapons and damage switches, difficulty
  * (diff), the elimination rule and so on. Some of those come from the options
  * table, some are fixed per mode and in mode 3 they come from the circuit
  * session and the player's profile. In attract mode the settings are fixed demo values (3 laps
  * and so on). Finally, for game states whose bits are in the mask 0x7BF0FFFE, the two
- * switches at 0x80140A04 and 0x8013F1D9 are cleared.
+ * switches at mirror_b and mirror_c are cleared.
  *
- * dc-direct: 0x800B4818=save/profile_option_set.c
+ * dc-direct: profile_option_set=save/profile_option_set.c
  * ROM: 0x800C9BE0 (1816 bytes)
  * Native: the 21 option bytes are read through a switch over the members (byte 17 of the original's run is the global unk_80146119: the model keeps it apart); the
  * circuit rows of mode 3 are circuit_schedule[race_index] (bytes 0 to 2) and arr_801543D8[race_index] (bytes 3 and 4); the player's profile is the ProfileOwner chain
@@ -27,6 +27,7 @@
 #include "native/profile_types.h"
 #include "native/nat_thunk.h"
 #include "rom_calls.h"
+#include "modes/modes.h"
 
 void pp_init_state_begin(const ProfileOwner *owner);
 void pp_profile_option_set(ProfileRef *handle, u8 selector, s8 value);
@@ -240,10 +241,8 @@ void pp_init_state_begin(const ProfileOwner *owner)
     }
 }
 
-PPRet pp_thunk_init_state_begin(const PPArg *a)
+/* init_state_begin @ 0x800C9BE0: the profile of the current player slot */
+void init_state_begin(void)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
     pp_init_state_begin(unk_801543D4 < 4 ? nat_profile_owner_view(nat_map_n64(players[unk_801543D4].handle_48)) : NULL);
-    return r;
 }
-const PPPortInfo pp_info_init_state_begin = { "init_state_begin", 0x800C9BE0u, "", 'v', 32, pp_thunk_init_state_begin, 'g' };

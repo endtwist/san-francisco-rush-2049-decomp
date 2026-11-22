@@ -215815,7 +215815,7 @@ extern u8 unk_801497C4;
 extern GfxCmd *gfxp;
 extern u8 unk_801497E8;
 extern s32 unk_801497EC;
-extern u32 unk_801497F4;
+extern GfxCmd *frame_dl_start;
 extern CollPoly *g_polys;
 extern void *venue_whdr;
 extern u8 unk_80149808;

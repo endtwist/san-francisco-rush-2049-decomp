@@ -22,6 +22,7 @@
 #include "native/profile_types.h"
 #include "native/nat_thunk.h"
 #include "rom_calls.h"
+#include "modes/modes.h"
 s32 pp_code_bits_write(u32 value, u32 nbits);
 s32 pp_code_bits_begin(u32 a, u32 b);
 

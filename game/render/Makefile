@@ -39,9 +39,9 @@ live: $(BUILD)/rdl_live
 $(BUILD)/rdl_live.o: $(HERE)/rdl_live.c $(HERE)/rdl_live.h $(PORTED)/pp_rt.h
 	@mkdir -p $(BUILD)
 	$(CC) -O2 -g -std=gnu11 -ffp-contract=off -Wall -Wextra -Werror -Wno-unused-parameter -I$(HERE) -I$(PORTED) -I$(ROOT)/game/core -I$(ROOT)/game -c -o $@ $<
-$(BUILD)/rdl_live: $(TOOLS)/rdl_live.c $(BUILD)/rdl_live.o $(BUILD)/librender.a $(HERE)/rdl.h $(PLIB) $(PHOST)
-	$(CC) -O2 -g -std=gnu11 -ffp-contract=off -Wall -Wextra -Werror -Wno-unused-parameter -I$(HERE) -I$(PORTED) -I$(ROOT)/game/core -I$(ROOT)/game \
-	    -o $@ $(TOOLS)/rdl_live.c $(BUILD)/rdl_live.o $(BUILD)/librender.a $(PLIB) $(PHOST) -lz -lm
+$(BUILD)/rdl_live: $(TOOLS)/rdl_live.c $(TOOLS)/rdl_live_check.c $(TOOLS)/rdl_live_check.h $(BUILD)/rdl_live.o $(BUILD)/librender.a $(HERE)/rdl.h $(PLIB) $(PHOST)
+	$(CC) -O2 -g -std=gnu11 -ffp-contract=off -Wall -Wextra -Werror -Wno-unused-parameter -I$(HERE) -I$(TOOLS) -I$(PORTED) -I$(ROOT)/game/core -I$(ROOT)/game \
+	    -o $@ $(TOOLS)/rdl_live.c $(TOOLS)/rdl_live_check.c $(BUILD)/rdl_live.o $(BUILD)/librender.a $(PLIB) $(PHOST) -lz -lm
 # ported/Makefile does not know render_adapters.c #includes rdl_hud.c: drop
 # the stale adapter object so the lib picks the edit up
 $(PLIB) $(PHOST): FORCE

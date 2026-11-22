@@ -383,6 +383,25 @@ OSMesgQueue *nat_snd_lock(void)
     return &s_snd_lock;
 }
 
+/* the controller state lock: one token, made by input_init (the game flag mutex_made) and on first use */
+static OSMesgQueue s_input_lock;
+static OSMesg s_input_lock_msg[1];
+static int s_input_lock_ready;
+
+void nat_input_lock_create(void)
+{
+    osCreateMesgQueue(&s_input_lock, s_input_lock_msg, 1);
+    osSendMesg(&s_input_lock, NULL, OS_MESG_NOBLOCK);
+    s_input_lock_ready = 1;
+}
+
+OSMesgQueue *nat_input_lock(void)
+{
+    if (!s_input_lock_ready)
+        nat_input_lock_create();
+    return &s_input_lock;
+}
+
 /* the serial interface lock (Controller Pak, controllers and rumble share it): created with its token when the game's flag `siq_created` is
  * still clear, so a second call of nat_si_queue_create starts the queue over, as the original's osCreateMesgQueue did */
 static OSMesgQueue s_si_queue;

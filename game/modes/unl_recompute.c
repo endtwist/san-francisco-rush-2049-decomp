@@ -5,8 +5,8 @@
  * tables of unlocked cars (13 per player), tracks (19), circuits (4), transmissions (8),
  * engines (9), tires (5) and frames (6) from the profile's saved data: collected-coin bit
  * counts per track and cup, the sum of per-track totals, cup scores and stunt scores
- * against thresholds. The ALL CARS (0x801164C0), ALL TRACKS (0x801164C2) and ALL PARTS
- * (0x801164C4) cheat values, when 1, set the whole table. A player whose profile is not
+ * against thresholds. The ALL CARS, ALL TRACKS and ALL PARTS
+ * (cheat_allparts) cheat values, when 1, set the whole table. A player whose profile is not
  * loaded is skipped. The same function exists in game/unlocks as unl_recompute.
  *
  * ROM: 0x800F2A28 (2728 bytes)
@@ -24,6 +24,7 @@
 #include "native/profile_types.h"
 #include "native/nat_thunk.h"
 #include "rom_calls.h"
+#include "modes/modes.h"
 
 s32 pp_unl_bitcount(u32 x, u8 n);
 void pp_unl_recompute(const ProfileOwner *const owners[4]);
@@ -263,17 +264,13 @@ void pp_unl_recompute(const ProfileOwner *const owners[4])
     }
 }
 
-PPRet pp_thunk_unl_recompute(const PPArg *a)
+/* unl_recompute @ 0x800F2A28: the profiles of the four player slots */
+void unl_recompute(void)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    {
-        const ProfileOwner *owners[4];
-        s32 i;
+    const ProfileOwner *owners[4];
+    s32 i;
 
-        for (i = 0; i < 4; i++)
-            owners[i] = nat_profile_owner_view(nat_map_n64(players[i].handle_48));
-        pp_unl_recompute(owners);
-    }
-    return r;
+    for (i = 0; i < 4; i++)
+        owners[i] = nat_profile_owner_view(nat_map_n64(players[i].handle_48));
+    pp_unl_recompute(owners);
 }
-const PPPortInfo pp_info_unl_recompute = { "unl_recompute", 0x800F2A28u, "", 'v', 32, pp_thunk_unl_recompute, 'g' };

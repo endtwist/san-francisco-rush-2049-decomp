@@ -28,6 +28,7 @@
 #include "native/nat_stage.h"
 #include "native/loaders/nl_objs.h"
 #include "rom_calls.h"
+#include "modes/modes.h"
 
 s32 fe_track_venue_ok(s32 venue);
 s32 fe_track_row_ok(s32 k);

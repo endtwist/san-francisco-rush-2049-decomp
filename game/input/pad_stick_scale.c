@@ -26,11 +26,3 @@ f32 pp_pad_stick_scale(f32 range, f32 calib, s32 raw)
         return v;
     }
 }
-
-PPRet pp_thunk_pad_stick_scale(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.f = pp_pad_stick_scale(a[0].v.f, a[1].v.f, (s32)a[2].v.i);
-    return r;
-}
-const PPPortInfo pp_info_pad_stick_scale = { "pad_stick_scale", 0x800C9590u, "ffi", 'f', 32, pp_thunk_pad_stick_scale, 'g' };

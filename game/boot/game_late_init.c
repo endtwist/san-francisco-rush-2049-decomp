@@ -104,7 +104,7 @@ void pp_game_late_init(void)
     gfx_frame.block = nat_map_host(FRAME_LIST_A);
     gfx_frame.mtx_cursor = FRAME_LIST_A + FRAME_MTX_OFFSET;
     gfxp = nat_map_host(FRAME_LIST_A + FRAME_DL_OFFSET);
-    unk_801497F4 = FRAME_LIST_A + FRAME_DL_OFFSET;
+    frame_dl_start = gfxp;
     pp_scene_reset();
     hud_obj_pool_init();
     pp_view_records_reset_all();

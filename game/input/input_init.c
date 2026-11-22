@@ -1,9 +1,9 @@
 /*
  * input_init — first-call initialisation of the controller path, then the first poll.
  *
- * On the first call (0x80111954 is 0) it sets the player state and mode of all players to 1, sets the stick calibration
- * ranges (0x80149AF8, 8 bytes) to 70, and creates the input mutex (queue 0x801497A8). It waits while the osContInit bit
- * pattern byte (0x80111950) is 0x80 (a byte compare), then runs controller_poll. The file carries static copies of
+ * On the first call (init_done is 0) it sets the player state and mode of all players to 1, sets the stick calibration
+ * ranges (pad_calib, 8 bytes) to 70, and creates the input mutex (queue 0x801497A8). It waits while the osContInit bit
+ * pattern byte is 0x80 (a byte compare), then runs controller_poll. The file carries static copies of
  * controller_poll and pad_stick_scale.
  *
  * ROM: 0x800E7038 (252 bytes)
@@ -18,7 +18,9 @@
 #include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_lock_ids.h"
 #include "rom_calls.h"
+#include "input/input.h"
 void pp_player_mode_set(s32 player, s32 value);
 void pp_player_state_set(s32 player, s32 value);
 
@@ -62,18 +64,9 @@ void pp_input_init(void)
     if (mutex_made == 0) {
         pad_calib[0].y = 70;
         mutex_made = 1;
-        rom_osCreateMesgQueue(0x801497A8u, 0x80152730u, 1);
-        rom_osSendMesg(0x801497A8u, 0, 0);
+        nat_lock_create(NAT_LOCK_INPUT);
     }
     while (bitpattern == 128)
         pp_spin();   /* ROM: lbu t9 / beql t9,v0,self, ended by another thread (pp_spin_hook) */
     pp_controller_poll();
 }
-
-PPRet pp_thunk_input_init(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_input_init();
-    return r;
-}
-const PPPortInfo pp_info_input_init = { "input_init", 0x800E7038u, "", 'v', 32, pp_thunk_input_init, 'g' };

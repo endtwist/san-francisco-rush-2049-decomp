@@ -8,7 +8,7 @@
  * Despite its name it checks no unlock.
  *
  * ROM: 0x800DC794 (248 bytes)
- * dc-direct: 0x80094EC8=hud/UpdateBlit.c
+ * dc-direct: UpdateBlit=hud/UpdateBlit.c
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -39,18 +39,3 @@ void pp_ui_box_text_pair_set(arr_80116DE4_t *box, const u8 *first, const u8 *sec
         pp_UpdateBlit(part);
     }
 }
-
-PPRet pp_thunk_ui_box_text_pair_set(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    u8 first[4], second[4];
-    s32 i;
-
-    for (i = 0; i < 4; i++) {
-        first[i] = nt_rd8(a[1].v.i + i);
-        second[i] = nt_rd8(a[2].v.i + i);
-    }
-    pp_ui_box_text_pair_set((arr_80116DE4_t *)nat_ptr(a[0].v.i), first, second);
-    return r;
-}
-const PPPortInfo pp_info_ui_box_text_pair_set = { "ui_box_text_pair_set", 0x800DC794u, "iii", 'v', 32, pp_thunk_ui_box_text_pair_set, 'g' };
