@@ -41,6 +41,12 @@ static u16 blob_u16(u32 addr)
     return (u16)(blob_word(addr) >> ((2u - (addr & 2u)) * 8u));
 }
 
+/* a word at any halfword-aligned address (the lists of the blob follow 6-byte point runs) */
+static u32 blob_u32(u32 addr)
+{
+    return ((u32)blob_u16(addr) << 16) | blob_u16(addr + 2u);
+}
+
 static s16 blob_s16(u32 addr)
 {
     return (s16)blob_u16(addr);
@@ -166,10 +172,16 @@ void pp_road_data_load(void)
         return;
     }
     blob = track_blob + 812;
-    rom_memcpy(nat_map_n64(&map_net), blob, 16);
+    /* the 16-byte header: the node count, a halfword and the three bytes after the branch count that the model keeps (unk_801407F2), the branch
+     * count; the two words at +4 and +12 are not read (the branches pointer is set below) */
+    map_net = blob_u16(blob);
+    unk_801407F2.unk_0_ = blob_u16(blob + 2);
+    road_graph.branch_count = blob_u8(blob + 8);
+    for (i = 0; i < 3; i++)
+        unk_801407F2.unk_7[i] = blob_u8(blob + 9 + (u32)i);
     unk_80153E80 = blob + 16;
     sections = unk_80153E80 + (u32)road_graph.branch_count * 16u;
-    rom_memcpy(nat_map_n64(&track_801527A4.vertex_count), sections, 2);
+    track_801527A4.vertex_count = blob_u16(sections);
     points = sections + 2;
     track_vertex_table = (s16 *)nat_map_host(points);
     run = points + (u32)map_net * 6u;
@@ -189,7 +201,7 @@ void pp_road_data_load(void)
     for (k = 0; k < 4; k++) {
         u32 count;
 
-        rom_memcpy(nat_map_n64(&routes[k]), run, 8);
+        routes[k].numPoints = blob_u32(run);   /* the record's other word (+4) is replaced by the points pointer below */
         count = routes[k].numPoints >> 16;
         arr_801527D0[k] = (s16)count;
         arr_80153EF8[k] = run + 8;

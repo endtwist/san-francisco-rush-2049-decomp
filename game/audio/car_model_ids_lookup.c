@@ -22,7 +22,7 @@ s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain); 
 
 /* Looks up the three texture ids of a car slot: "<car name><suffix j>" in the bank `model` for each of three suffixes, stored at
  * texframes[slot * 3 + j]. The name table and the suffix table hold the strings (the entries name them); the format string is the 99-byte
- * run unk_80123364 at byte 84. The name is built in a local buffer that the record lookup (which takes a mapped pointer) reads. */
+ * run unk_80123364 at byte 84. The name is built in a local buffer that the record lookup reads through its pointer. */
 void pp_car_model_ids_lookup(s16 slot, s16 car, s8 model)
 {
     u8 name[64];
@@ -31,13 +31,11 @@ void pp_car_model_ids_lookup(s16 slot, s16 car, s8 model)
     const char *car_name = (const char *)nat_map_host(NAT_AT(arr_80110D3C, car));
 
     memset(name, 0, sizeof name);
-    nat_local_addr(name, sizeof name);
     k = slot * 3;
     for (j = 0; j < 3; ++j, ++k) {
         nat_sprintf((char *)name, (const char *)&unk_80123364[84], car_name, (const char *)nat_map_host(arr_8011B42C[j]));
         NAT_AT(texframes, k).tex_id_0 = (u16)pp_res_record_find_by_name(name, model, model, 1);
     }
-    nat_local_release(name);
 }
 
 PPRet pp_thunk_car_model_ids_lookup(const PPArg *a)

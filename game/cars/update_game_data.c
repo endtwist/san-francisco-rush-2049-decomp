@@ -51,7 +51,7 @@ void update_game_data(void)
     u16 snd_flags = 0;
     f32 bound;
 
-    osStopThread(0x80034840u);
+    osStopThread(nat_map_n64(&unk_80034840));   /* the thread record of the kernel */
     game_reckon_all(race_clock);
     for (i = 0; i < 6; i++) {
         Car *m = &cars[nat_idx(i, 6)];                 /* the six cars (the table has more elements: they are not cars) */
@@ -238,7 +238,7 @@ void update_game_data(void)
             gc->collide_time_30C_ = 0.0f;
         gc->data_valid_EC_ = m->data_valid_7DD_;
     }
-    osStartThread(0x80034840u);
+    osStartThread(nat_map_n64(&unk_80034840));
 }
 
 PPRet pp_thunk_update_game_data(const PPArg *a)
