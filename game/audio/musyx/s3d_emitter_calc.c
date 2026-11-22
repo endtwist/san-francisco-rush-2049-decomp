@@ -8,7 +8,7 @@
  * over distance / maximum distance. Unless the emitter is silenced (flag
  * 0x80000), the doppler factor comes from the relative speed along the line
  * between emitter and listener against the listener's speed of sound. The
- * emitter position is moved into the listener's frame with salApplyMatrix():
+ * emitter position is moved into the listener's frame with salApplyMatrix:
  * the front/back part is scaled by the listener's front and back ranges, and
  * the normalised x and y give the pan. Volume is summed over the listeners;
  * pan x, y and z are averaged over them. Results: *vol, *dop (1.0 if none),
@@ -19,6 +19,7 @@
  * dc-const: 8002D900=3C888889   (the 1/60 s step, a rodata word compiled in)
  * dc-direct: 0x80024BF0=audio/musyx/salApplyMatrix.c, 0x80024C9C=audio/musyx/salNormalizeVector.c
  */
+#include <math.h>
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
@@ -46,7 +47,7 @@ void pp_s3d_emitter_calc(const Emitter *e, f32 *vol, f32 *dop, f32 *px, f32 *py,
         f32 dx = e->pos[0] - l->pos[0];
         f32 dy = e->pos[1] - l->pos[1];
         f32 dz = e->pos[2] - l->pos[2];
-        f32 d = rom_sqrtf(dx * dx + dy * dy + dz * dz);
+        f32 d = sqrtf(dx * dx + dy * dy + dz * dz);
         f32 maxd = e->max_dist, t, c, mn, g;
         u32 fl;
         if (!(d <= maxd))
@@ -63,12 +64,12 @@ void pp_s3d_emitter_calc(const Emitter *e, f32 *vol, f32 *dop, f32 *px, f32 *py,
             f32 vx = l->vel[0] - e->vel[0];
             f32 vy = l->vel[1] - e->vel[1];
             f32 vz = l->vel[2] - e->vel[2];
-            f32 dv = rom_sqrtf(vx * vx + vy * vy + vz * vz);
+            f32 dv = sqrtf(vx * vx + vy * vy + vz * vz);
             if (0.0f < dv) {
                 f32 nx = (e->pos[0] + e->vel[0] * step) - (l->pos[0] + l->vel[0] * step);
                 f32 ny = (e->pos[1] + e->vel[1] * step) - (l->pos[1] + l->vel[1] * step);
                 f32 nz = (e->pos[2] + e->vel[2] * step) - (l->pos[2] + l->vel[2] * step);
-                f32 d2 = rom_sqrtf(nx * nx + ny * ny + nz * nz);
+                f32 d2 = sqrtf(nx * nx + ny * ny + nz * nz);
                 f32 sp = l->speed;
                 if (d2 < d)
                     *dop = sp / (sp - dv);

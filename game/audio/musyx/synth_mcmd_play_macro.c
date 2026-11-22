@@ -4,7 +4,7 @@
  *
  * The new macro id and step come from the command; its key is the voice's
  * original note plus a signed byte (clamped, with bit 7 kept for external
- * voices). It is started with macStart() with this voice's volume, pan,
+ * voices). It is started with macStart with this voice's volume, pan,
  * channel, set, section and group and linked in as this voice's child (an
  * existing child is chained behind it). An external voice also copies its
  * controllers to the child (synth_fx_ctrls_copy).

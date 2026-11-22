@@ -38,8 +38,8 @@ void pp_seqSpeed(u32 identifier, u16 value)
         if ((identifier & 2147483648u) == 0) {
             seq_contexts[index].speed = value;
         } else {
-            seq_contexts[index].valueFEC = value;
-            seq_contexts[index].flags = (u8)(seq_contexts[index].flags | 32);
+            seq_contexts[index].request.value = value;
+            seq_contexts[index].request.flags = (u8)(seq_contexts[index].request.flags | 32);
         }
     }
 }

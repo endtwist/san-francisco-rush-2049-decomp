@@ -13,6 +13,7 @@
  * dc-direct: 0x8010FC80=memory/resource_alloc_init.c   (the service hook: musyx_hooks.h)
  */
 #include "pp_rt.h"
+#include "musyx_os.h"
 #include "musyx_hooks.h"
 #include "native/types.h"
 #include "native/nat.h"
@@ -22,6 +23,9 @@ void pp_hw_codebook_cache_init(s32 count);
 void pp_hw_sample_cache_init(u16 count);
 
 void pp_hw_dma_init(u16 count, u32 frequency, u8 mode);
+
+OSMesgQueue hw_dma_queue;
+static OSMesg hw_dma_done[1];
 
 void pp_hw_dma_init(u16 count, u32 frequency, u8 mode)
 {
@@ -36,7 +40,7 @@ void pp_hw_dma_init(u16 count, u32 frequency, u8 mode)
     size = (((size + 63) >> 6) * 40 + 15) & 65520;
     unk_800382AC = size;
     recs = nat_map_host(mx_alloc((u32)(hw.dma_slot_count * 2) * 12u, 0));
-    rom_osCreateMesgQueue(0x800382B0u, 0x800382C8u, 1);
+    osCreateMesgQueue(&hw_dma_queue, hw_dma_done, 1);
     hw.dma_busy = 0;
     pp_hw_codebook_cache_init((s32)hw.dma_slot_count);
     MX_CHECK(mode, arr_8002C5D0);

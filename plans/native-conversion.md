@@ -2835,3 +2835,43 @@ Lane L11 of `tools/native/rest2_plan.json`: 107 files (92 `audio`, 10 `ai`, 3 `r
 - `macrocall` 119: the audit counts every `name(` of a macro of `rom_calls.h`; the 42 live sites above are part of it, the others are text matches that are no registry call here (definitions, declarations and comments of the native function that bears the macro's name: `set_catchup`, `update_resurrecting_car`, `path_point_next`, ...) and go when `rom_calls.h` is deleted.
 - Open fault `race.txt`: `native array index out of range 492` is `__LINE__` of `race.c` (`road_node`): `route_pts->pts[i]` with `i` outside 0..815 inside `race_road_length`, called by `gate_cross_indices_update` from `road_data_load`. Not reproduced: the only reproduction is the headless runner on `race.txt`, which the code phase does not run (the auto-mode classifier also denied the one diagnostic run). The finders return 0..`map_net`-1, so `i` leaves the table when `map_net` is above 816 (`RoutePtsBlock` has 816 points: the size of the one block the trace recorded) or when the road is not loaded (`no_hud` branch of `road_data_load`). To be decided in the Test phase by printing `map_net` and the node pair at the fault.
 - Names: `unk_*`, `arr_*` and address-suffixed names of the lane's files are not renamed here.
+## Rest round 2, lane L12 (branch `native/rest2-L12`, from `native/rest2-plan` 2e353bc3; MusyX files `game/audio/musyx`, 141 files; code only, build only)
+
+Done:
+- Registry macro calls: 243 sites in the lane's files before, 4 after (2 `osYieldThread` that are now the real function of `nat_platform.h` and that `end_state_audit.py` counts because `rom_calls.h` defines a macro of the
+  same name, 1 `rom_bzero` of the work area, 1 `rom_osWritebackDCache` in the thunk of `hw_stream_loop_pad` that the harness keeps in its call log). 155 sites became direct calls by `tools/native/directize.py`
+  (fixed: it treated every call statement as a prototype and so reverted 75 sites, and a call without arguments never matched its arity), 28 by hand (typed `Emitter`, `VoiceState`, `AudioState`, `SequenceNode`,
+  `SequenceContext` operands instead of `nat_map_n64`), the rest were mentions in comments (`name()` written as `name`).
+- Records added to the spec (`tools/native/heap_types.spec`, regenerated: `types.h`, `native_layout.c`, `native_layout.tsv`, `native_model.md`): `ControlSource` / `ControlInput` and `VoiceState.input[9]`
+  (replaces 72 scalar members `inputN_controller` .. `inputN_count`; `inpInit` and the nine `inpGet*` read the record, they call `synth_input_eval` on `&voice->input[k]`; `MX_INPUT_ADDR` stays for the lane that still passes
+  the address to `synth_input_select`) and `SequenceRequest` (`SequenceContext.request`, `request_result`, `request_pending` replace 19 members with placeholder names such as `valueFE0`, `firstFE4`, `pending_FF4`,
+  `request_pad_4046`). `seqCrossFade` copies the request as a record, calls `seqPlaySong` / `sndSeqPlayEx` with the stream pointer and the options record (no frame cell), `seq_track_events_handle` runs the stored request
+  with `&CTX->request`. The hand records of `nat_audio_types.h` (`ControlInput`, `ControlSource`) and `nat_seq.h` (`SequenceRequest`) are gone.
+- Platform objects: the engine lock and the PI completion queue are `OSMesgQueue` objects (`hw_lock_queue`, `hw_dma_queue`, `musyx_os.h`), created by `hw_lock_init` / `hw_dma_init` and used with `osRecvMesg` /
+  `osSendMesg` / `osYieldThread` of `nat_platform.h` in `hwDisableIrq`, `hwEnableIrq`, `hwIRQEnterCritical`, `hwIRQLeaveCritical`, `hw_dma_wait`, `hw_task_wait` (the first five and `hw_dma_init` are lane L11 files: the
+  queues of one family had to change together). The interrupt mask around the AI index in `snd_audio_frame` and the cache operations of `hw_sample_cache_init` / `hw_voices_alloc` vanish (one thread runs at a time,
+  the cache is host memory); `rom_sqrtf` is `sqrtf`; `os_shim.c` gets `osYieldThread` (no-op, as the hand adapter was) until `nat_platform.c` replaces it.
+- Typed interfaces: `hw_task_submit(const AudioBlock *, u16)`, `sndSeqPlayEx(group, item, const u8 *stream, const SequenceOptions *)`, `sndConvertMs(u32 *)` (its seven callers, all in lane L13 files, pass the
+  word they already held), `hw_env_attack` / `hw_env_release` / `hw_voice_activate` on `AudioState` (was the heap name `heap_8010FC80_3328`), `hw_voice_activate` and `sndConvertMs` no longer use `LD` / `STR`.
+- Builds (measured, -j2, build dirs under `/tmp/native-rest2-L12*`, deleted afterwards): `game/runtime` library (1,173 port objects, 98 hand objects, 18 shim objects), `make -C game lib`, the headless runner link
+  (`tools/playable/run --build-only`), `-fsyntax-only` of every lane file and of `tools/native/harness/{dc_main,state_native,state_identity}.c`. No test run.
+
+Measured (`tools/native/end_state_audit.py` counting rules over the 141 lane files), before / after: addr 0 / 0, cpu 0 / 0, dispatch 0 / 0, goto 0 / 0, image 1 / 1, macrocall 243 / 4, bridge 926 / 899, lit 305 / 301, name 171 / 151.
+
+Left, with the reason:
+- bridge 899: 835 of them are the registry thunk of each function (`PPRet`, `PPArg`, `pp_thunk_*`, `pp_info_*`) and 36 `nat_ptr` / 14 `nat_obj_at` / 2 `nat_cell` inside those thunks. The thunk is the entry the diffcheck harness
+  runs a function through (`tools/native/harness/dc_main.c` finds the function by its registry entry), and 45 of the lane's functions are still called by registry macro from files of other lanes (`rest2_plan.json`
+  `hits`: `inpGet*` and `sndConvertTicks` from `synth_voices_update`, `sndPushGroup` / `sndPopGroup` / `sndQuit` ... from `audio_init.c`, `sndRand` from the `synth_mcmd_*` files, ...). They go with the registry in the final lane.
+  The other 64 are address views of memory the model does not type: `nat_map_n64` / `nat_map_host` / `nat_obj_at(NAT_SID_AudioBlock, ...)` of the command buffers (`hw.sfd_current`, `hw_frame_begin`, `hw_subframe_build`,
+  `hw_voice_build_sfd`, `snd_audio_frame`: the buffers are `mx_alloc` heap blocks whose records are 2584 bytes natively and 2576 on the N64, and `hw.cmd_cursor*` are state words that hold their addresses), the sample cache
+  nodes (`hw_sample_cache_init`), and the `MX_ADDR` / `MX_PTR` helpers of `musyx_native.h` that other lanes' files still use.
+- macrocall 4: see above. `rom_bzero` of the work area (`hw_voices_alloc`): the area is mixer scratch that the mixer reads from the image; its native form is `AudioBlock.work` as a buffer owned by the mixer (lane L16).
+- Resource memory: `mxr_ptr` / `mxr_from` / `mx_ld_u32` (macro command words of `macHandle`, sound group records of `seqPlaySong`, `snd_group_slots`) read sound data through windows of the image. Their native form needs
+  `dataGetMacro` / `dataGetLayer` / `sndPushGroup` (lanes L11 and L01: `pp_dataGetFX`, `pp_sndBSearch`, `snd_compare`, `mx_free` are their interface rows) to return pointers to loader-owned buffers first.
+- `hw_dma_list_reset` / `hw_dma_list_start` / `hw_codebook_cache_*`: the request list `recs` is passed to `dma_list_start` (lane L15, memory) by its address and the completion queue by `0x800382B0`; the PI
+  service takes tokens for cart addresses. `hw_frame_callback_install` / `_remove` register `snd_audio_frame` by its ROM address (`audio_frame_callback_set`, memory lane). These need that service typed first.
+- name 151, lit 301: the placeholder names are generated roots and heap records of the state model (`heap_8010FC80_6144`, `head_038358`, `unk_8003835C`, `arr_8004FDA0_t`, `seq_80043EB0`, `unk_2c`, ...), named from address
+  by `gen_native.py` from `tools/refactor/names/*.tsv`; a readable name is a change of those tables (all lanes use them), not of the lane's files. 139 of the lit hits are the ROM address of `pp_info_*`, the rest are
+  addresses in header comments (state words, queues, tables) and the two callback addresses above.
+- Merge notes: `hwDisableIrq.c`, `hwEnableIrq.c`, `hwIRQEnterCritical.c`, `hwIRQLeaveCritical.c`, `hw_dma_init.c` (lane L11) and `synth_mcmd_{portamento,wait,vibrato,panning,setup_lfo}.c`, `synthVolume.c`,
+  `synth_volume_ramp_start.c`, `synth_layer_start.c` (lane L13) were edited for the queues and for `sndConvertMs(u32 *)`; `synth_mcmd_*_select.c` keep working through `MX_INPUT_ADDR`.

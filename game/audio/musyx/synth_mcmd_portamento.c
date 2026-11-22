@@ -16,7 +16,7 @@
 #include "native/nat_idx.h"
 #include "../nat_frame.h"
 #include "rom_calls.h"
-void pp_sndConvertMs(u32 time);
+void pp_sndConvertMs(u32 *time);
 
 u8 pp_synth_mcmd_portamento(VoiceState *state, MacroCommand *command);
 
@@ -27,7 +27,7 @@ u8 pp_synth_mcmd_portamento(VoiceState *state, MacroCommand *command)
     state->state98 = (u8)(command->word0 >> 16);
     *slot = (u16)(command->word1 >> 16);
     if ((u8)(command->word1 >> 8) & 1)
-        pp_sndConvertMs(nat_map_n64(slot));
+        pp_sndConvertMs(slot);
     else
         sndConvertTicks(nat_map_n64(slot), nat_map_n64(state));
     state->stored90 = *slot;

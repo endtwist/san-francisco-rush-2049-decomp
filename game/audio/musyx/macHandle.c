@@ -27,6 +27,12 @@
 #include "native/nat.h"
 #include "musyx_native.h"
 #include "rom_calls.h"
+void pp_hwBreak(s32 index);
+void pp_voiceFree(VoiceState *state);
+void pp_inpSetMidiLastNote(u8 channel, u8 set, u8 value);
+u8 pp_inpGetMidiLastNote(u8 channel, u8 set);
+void pp_inpInit(VoiceState *voice);
+void pp_voiceSetLastStarted(VoiceState *voice);
 u8 pp_hwIsActive(s32 index);
 
 void pp_macHandle(VoiceState *v);
@@ -162,15 +168,15 @@ void pp_macHandle(VoiceState *v)
     if (f & 3) {
         if (f & 1) {
             v->flags = f & ~1u;
-            hwBreak(v->identifier & 0xFF);
+            pp_hwBreak(v->identifier & 0xFF);
             f = v->flags;
         }
         if (f & 0x40) {
             v->flags = 0;
-            voiceFree(nat_map_n64(v));
+            pp_voiceFree(v);
             return;
         }
-        inpInit(nat_map_n64(v));
+        pp_inpInit(v);
         {
             u32 b52 = v->volume52, b53 = v->panning53, b54 = v->channel54;
             u32 b55 = v->channel55, b56 = v->section56, r, v1;
@@ -180,13 +186,13 @@ void pp_macHandle(VoiceState *v)
             v->channel = (u8)b54;
             v->set = (u8)b55;
             v->volume_curve = (u8)b56;
-            r = inpGetMidiLastNote(b54, b55);
+            r = pp_inpGetMidiLastNote(b54, b55);
             /* ROM: v1 = (+0x4E << 8) | +0x4F, used only as a byte: the low byte +0x4F */
             v1 = v->base_key & 0xFF;
             v->original_key = (u8)(r == 0xFF ? v1 : r);
-            inpSetMidiLastNote(v->channel, v->set, v1);
+            pp_inpSetMidiLastNote(v->channel, v->set, v1);
         }
-        voiceSetLastStarted(nat_map_n64(v));
+        pp_voiceSetLastStarted(v);
         t = v->flags;
         v->loop68 = 0;
         v->lfo170 = 0;

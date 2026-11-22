@@ -14,7 +14,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
-void pp_sndConvertMs(u32 time);
+void pp_sndConvertMs(u32 *time);
 
 u8 pp_synth_volume_ramp_start(VoiceState *state, MacroCommand *command, u32 start);
 
@@ -27,7 +27,7 @@ u8 pp_synth_volume_ramp_start(VoiceState *state, MacroCommand *command, u32 star
     u16 curve;
     state->volume_ramp_time = (u16)(command->word1 >> 16);
     if ((u8)(command->word1 >> 8) & 1)
-        pp_sndConvertMs(nat_map_n64(&state->volume_ramp_time));
+        pp_sndConvertMs(&state->volume_ramp_time);
     else
         sndConvertTicks(nat_map_n64(&state->volume_ramp_time), nat_map_n64(state));
     milliseconds = sndConvert2Ms(state->volume_ramp_time);

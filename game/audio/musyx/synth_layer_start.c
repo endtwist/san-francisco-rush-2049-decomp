@@ -2,11 +2,11 @@
  * synth_layer_start — MusyX synth: starts a layer, one voice for each of its
  * entries.
  *
- * Looks up the layer table (dataGetLayer()) and, for each 12-byte entry
+ * Looks up the layer table (dataGetLayer) and, for each 12-byte entry
  * whose key range covers the key, works out the transposed note, pan (unless
  * its pan byte has bit 7 set, which forces 128), volume and priority from
- * the entry. Legato is tried first (synth_legato_try()). Entries that name a
- * SoundMacro are started with macStart(); the voices are chained as parent
+ * the entry. Legato is tried first (synth_legato_try). Entries that name a
+ * SoundMacro are started with macStart; the voices are chained as parent
  * and child and the first one's public id is returned (0xFFFFFFFF if nothing
  * started).
  *
@@ -18,6 +18,7 @@
 #include "native/nat_bounds.h"
 #include "musyx_native.h"
 #include "rom_calls.h"
+u32 pp_dataGetLayer(u16 key, u16 *auxiliary);
 u32 pp_synth_legato_try(u8 key, u8 channel, u8 set);
 u32 pp_vidMakeNew(VoiceState *state);
 u32 pp_macStart(u32 packed, u16 allocation, u8 key, u8 volume, u8 panning, u8 channel, u8 set, u16 offset, u16 section, u8 start, u8 group);
@@ -29,7 +30,7 @@ u32 pp_synth_layer_start(u32 packed, u16 allocation, u8 key, u8 volume, u8 panni
  * frame the original passed (mxl_slot). */
 u32 pp_synth_layer_start(u32 packed, u16 allocation, u8 key, u8 volume, u8 panning, u8 channel, u8 set, u16 offset, u16 section, u8 group)
 {
-    u32 *count_slot = mxl_slot();
+    u16 layer_count = 0;
     const u8 *layer;
     u32 result;
     u32 previous = 0;
@@ -42,9 +43,9 @@ u32 pp_synth_layer_start(u32 packed, u16 allocation, u8 key, u8 volume, u8 panni
     s32 priority;
     u8 scaled;
     result = 4294967295u;
-    layer = mxr_from(dataGetLayer((u16)(packed >> 16), nat_map_n64(count_slot)));
+    layer = mxr_from(pp_dataGetLayer((u16)(packed >> 16), &layer_count));
     if (layer != NULL) {
-        count = (s32)(u16)(*count_slot >> 16);
+        count = (s32)layer_count;
         for (i = 0; i < count; i++, layer += 12) {
             u32 id = mxr_be16(layer + 0);
             if (id == 65535 || layer[2] > (key & 127) || layer[3] < (key & 127))

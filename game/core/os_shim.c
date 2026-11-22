@@ -262,6 +262,10 @@ void osInvalICache(void* p, s32 len)     { (void)p; (void)len; }
 void osWritebackDCache(void* p, s32 len) { (void)p; (void)len; }
 void osWritebackDCacheAll(void)          { }
 
+/* osYieldThread: the host runs each thread body to completion, so a yield returns at once (native/nat_platform.c has the scheduler's version;
+ * audio/musyx/hw_dma_wait.c and hw_task_wait.c call this symbol directly) */
+void osYieldThread(void)                 { }
+
 u32 osVirtualToPhysical(void* p)
 {
     gc_rdram_init();

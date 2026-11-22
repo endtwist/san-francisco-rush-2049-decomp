@@ -16,6 +16,7 @@
 #include "native/types.h"
 #include "musyx_native.h"
 #include "rom_calls.h"
+s32 pp_voiceKillSound(u32 key);
 
 static void pp_seq_notes_release(SequenceContext *state);
 static void pp_seq_notes_kill(const SequenceContext *context);
@@ -57,12 +58,12 @@ static void pp_seq_notes_kill(const SequenceContext *context)
     const SequenceNode *entry;
     entry = context->note_head;
     while (entry != NULL) {
-        voiceKillSound(entry->identifier);
+        pp_voiceKillSound(entry->identifier);
         entry = entry->next;
     }
     entry = context->note_tail;
     while (entry != NULL) {
-        voiceKillSound(entry->identifier);
+        pp_voiceKillSound(entry->identifier);
         entry = entry->next;
     }
 }
@@ -83,7 +84,7 @@ static void pp_seqStop(u32 identifier)
             identifier = identifier & 2147483647u;
             MX_CHECK(identifier, seq_contexts);
             if (seq_contexts[identifier].activeFC0 && !seq_contexts[identifier].inactiveFC1) {
-                seq_contexts[identifier].pendingFF0 = 0;
+                seq_contexts[identifier].request_result = 0;
             }
         }
     }

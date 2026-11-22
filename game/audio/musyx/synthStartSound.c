@@ -4,11 +4,11 @@
  * The top two bits of the id in `packed` choose the kind: a SoundMacro (0),
  * a keymap (0x4000) or a layer (0x8000). The priority byte in `packed` is
  * shifted by `priorityOffset` and clamped. A macro first tries to reuse a
- * voice with synth_legato_try() and otherwise starts with macStart(). A
+ * voice with synth_legato_try and otherwise starts with macStart. A
  * keymap looks up the entry for the key, transposes the note, adjusts pan
  * (an entry with bit 7 set in its pan byte forces 128) and priority, and
  * starts what it names, a macro or a layer. A layer starts with
- * synth_layer_start(). Returns the voice id, or 0xFFFFFFFF.
+ * synth_layer_start. Returns the voice id, or 0xFFFFFFFF.
  *
  * ROM: 0x8001A270 (872 bytes)
  */

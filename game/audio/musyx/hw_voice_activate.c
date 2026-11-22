@@ -5,19 +5,19 @@
  * ROM: 0x80011C84 (84 bytes)
  */
 #include "pp_rt.h"
-#include "state.h"
-#include "rom_calls.h"
-#include "records.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "musyx_native.h"
+
+void pp_hw_env_attack(AudioState *audio);
 
 void pp_hw_voice_activate(u16 index);
 
 void pp_hw_voice_activate(u16 index)
 {
-    {
-        u32 audio = LD(g_hw.voice_slots) + index * 104u;
-        hw_env_attack(audio);
-        STR(heap_8010FC80_3328, audio, active, 1);
-    }
+    AudioState *audio = MX_VOICE(index);
+    pp_hw_env_attack(audio);
+    audio->active = 1;
 }
 
 PPRet pp_thunk_hw_voice_activate(const PPArg *a)

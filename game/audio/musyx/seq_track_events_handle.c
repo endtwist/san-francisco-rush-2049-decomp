@@ -8,11 +8,11 @@
  * program change, with velocity 1 a controller 130 change, and with velocity
  * bit 7 set a controller change (controller = velocity & 127, value = key &
  * 127), except controller 104, which is the crossfade sync marker: it runs
- * the stored crossfade request, if any, with seqCrossFade(). Anything else
+ * the stored crossfade request, if any, with seqCrossFade. Anything else
  * is a note: unless the track is disabled in the 64-bit enable mask, key and
  * velocity are offset by the track's transpose and velocity offset and
  * clamped to 0..127, and a note node is allocated and the voice started with
- * synthStartSound() on the channel's current program; the note's key-off
+ * synthStartSound on the channel's current program; the note's key-off
  * deadline is the event time plus the note length. Returns non-zero if any
  * track still has events.
  *
@@ -24,6 +24,9 @@
 #include "native/nat_bounds.h"
 #include "musyx_native.h"
 #include "rom_calls.h"
+void pp_seq_note_free(SequenceNode *node);
+void pp_seqCrossFade(const SequenceRequest *state, u32 *result, u8 unlocked);
+SequenceNode *pp_seq_note_alloc(void);
 u32 pp_synthStartSound(u32 packed, u8 key, u8 volume, u8 panning, u8 channel, u8 set, u16 offset, u16 section, u8 group, s16 priorityOffset);
 void pp_inpSetMidiCtrl(u8 controller, u8 channel, u8 set, u8 value);
 void pp_seq_channel_ctrl130_set(u8 channel, u8 value);
@@ -72,9 +75,9 @@ u8 pp_seq_track_events_handle(void)
                     pp_seq_channel_ctrl130_set((u8)(key & 127), channel);
                 } else if ((key & 128) == 128 && (velocity & 128) == 128) {
                     if ((velocity & 127) == 104) {
-                        if (CTX->pending_FF4) {
-                            seqCrossFade(nat_map_n64(&CTX->request_identifier), nat_map_n64(CTX->pendingFF0), 1);
-                            CTX->pending_FF4 = 0;
+                        if (CTX->request_pending) {
+                            pp_seqCrossFade(&CTX->request, (u32 *)CTX->request_result, 1);
+                            CTX->request_pending = 0;
                         }
                     } else {
                         pp_inpSetMidiCtrl((u8)(velocity & 127), channel, (u8)seq.current_index, (u8)(key & 127));
@@ -92,7 +95,7 @@ u8 pp_seq_track_events_handle(void)
                             key = key > 127 ? 127 : (key < 0 ? 0 : key);
                             velocity = velocity + CTX->track_velocity_offset[i];
                             velocity = velocity > 127 ? 127 : (velocity < 0 ? 0 : velocity);
-                            note = (SequenceNode *)nat_map_host(seq_note_alloc());
+                            note = pp_seq_note_alloc();
                             if (note != NULL) {
                                 identifier = pp_synthStartSound(program, (u8)key, (u8)velocity, 64, channel, (u8)seq.current_index, 0, (u16)number, NAT_AT(CTX->channels528, number), (s16)(seq.current_fade_out_active ? -1 : 0));
                                 if (identifier != 4294967295u) {
@@ -101,7 +104,7 @@ u8 pp_seq_track_events_handle(void)
                                     note->fraction = CTX->track_fraction[i];
                                     note->whole = CTX->track_whole[i];
                                 } else {
-                                    seq_note_free(nat_map_n64(note));
+                                    pp_seq_note_free(note);
                                 }
                             }
                         }

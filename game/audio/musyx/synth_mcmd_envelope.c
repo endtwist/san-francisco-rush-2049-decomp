@@ -10,12 +10,13 @@
 #include "native/nat_idx.h"
 #include "../nat_frame.h"
 #include "rom_calls.h"
+u8 pp_synth_volume_ramp_start(VoiceState *state, MacroCommand *command, u32 start);
 
 u8 pp_synth_mcmd_envelope(VoiceState *state, MacroCommand *command);
 
 u8 pp_synth_mcmd_envelope(VoiceState *state, MacroCommand *command)
 {
-    return (u8)synth_volume_ramp_start(nat_map_n64(state), nat_map_n64(command), state->volume30);
+    return (u8)pp_synth_volume_ramp_start(state, command, state->volume30);
 }
 
 PPRet pp_thunk_synth_mcmd_envelope(const PPArg *a)

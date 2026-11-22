@@ -25,7 +25,6 @@ void pp_hw_sample_cache_init(u16 count)
     heap_8010FC80_6144 *nodes;
     MX_CHECK_COUNT(count, audio_cache_nodes);
     unk_8003834C = mx_alloc((u32)(count * 1536), 0);
-    rom_osInvalDCache(unk_8003834C, count * 1536);
     unk_80038350 = nat_map_host(mx_alloc(count * 24u, 0));
     tail = NULL;
     head_038358 = NULL;

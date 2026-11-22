@@ -14,6 +14,8 @@
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
 #include "musyx_native.h"
+void pp_hwEnableIrq(void);
+void pp_hwDisableIrq(void);
 
 /* the context of the running sequence instance with this public id (bit 31 of the id: the instance is still queued), or -1 */
 static s32 seq_find(u32 identifier)
@@ -35,9 +37,9 @@ static void pp_seqMute(u32 identifier, u32 first, u32 second)
             seq_contexts[index].enabled = first;
             seq_contexts[index].second114 = second;
         } else {
-            seq_contexts[index].firstFE4 = first;
-            seq_contexts[index].secondFE8 = second;
-            seq_contexts[index].flags = (u8)(seq_contexts[index].flags | 16);
+            seq_contexts[index].request.first = first;
+            seq_contexts[index].request.second = second;
+            seq_contexts[index].request.flags = (u8)(seq_contexts[index].request.flags | 16);
         }
     }
 }
@@ -47,9 +49,9 @@ void pp_sndSeqMute(u32 identifier, u32 first, u32 second);
 void pp_sndSeqMute(u32 identifier, u32 first, u32 second)
 {
     if (snd_engine.initialized) {
-        hwDisableIrq();
+        pp_hwDisableIrq();
         pp_seqMute(identifier, first, second);
-        hwEnableIrq();
+        pp_hwEnableIrq();
     }
 }
 

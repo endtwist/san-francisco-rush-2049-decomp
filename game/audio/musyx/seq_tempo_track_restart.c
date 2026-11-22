@@ -16,6 +16,8 @@
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
 #include "musyx_native.h"
+void pp_seq_tick_rate_update(void);
+void pp_synthSetBpm(u32 value, u8 index);
 
 void pp_seq_tempo_track_restart(u32 value);
 
@@ -29,7 +31,7 @@ static void seq_tempo_track_handle(void)
                 break;
             }
             ctx->rate124 = mxr_be32((const u8 *)ctx->currentF6C + 4);
-            synthSetBpm(ctx->rate124, seq.current_index_byte);
+            pp_synthSetBpm(ctx->rate124, seq.current_index_byte);
             ctx->currentF6C = (const u8 *)ctx->currentF6C + 8;
         }
     }
@@ -43,7 +45,7 @@ void pp_seq_tempo_track_restart(u32 value)
         ctx->highF74 = value;
         ctx->lowF70 = 0;
         seq_tempo_track_handle();
-        seq_tick_rate_update();
+        pp_seq_tick_rate_update();
     }
 }
 

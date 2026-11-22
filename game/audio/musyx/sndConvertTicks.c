@@ -1,7 +1,7 @@
 /*
  * sndConvertTicks — MusyX: converts the tick count stored at `value` in
  * place into a 24.8 time, using the tick rate of voice state `state`
- * (synthGetTicksPerSecond()).
+ * (synthGetTicksPerSecond).
  *
  * ROM: 0x8001E940 (96 bytes)
  */

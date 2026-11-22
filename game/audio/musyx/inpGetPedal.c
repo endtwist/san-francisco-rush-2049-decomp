@@ -1,6 +1,6 @@
 /*
  * inpGetPedal — MusyX input layer: returns a voice's sustain pedal input
- * (default controller 64), evaluated through synth_input_eval().
+ * (default controller 64), evaluated through synth_input_eval.
  *
  * ROM: 0x800214E8 (32 bytes)
  */
@@ -10,11 +10,12 @@
 #include "rom_calls.h"
 #include "musyx_native.h"
 
+u16 pp_synth_input_eval(VoiceState *voice, const ControlInput *input);
 u16 pp_inpGetPedal(VoiceState *voice);
 
 u16 pp_inpGetPedal(VoiceState *voice)
 {
-    return (u16)synth_input_eval(MX_ADDR(voice), MX_INPUT_ADDR(voice, 6));
+    return (u16)pp_synth_input_eval(voice, &voice->input[6]);
 }
 
 PPRet pp_thunk_inpGetPedal(const PPArg *a)

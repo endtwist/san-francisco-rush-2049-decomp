@@ -9,13 +9,13 @@
  * pieces depending on whether it runs past the loop end, wraps, or hits the
  * end of a one-shot. For ADPCM data (format 3: 64-sample blocks of 0x28
  * bytes after a 0x100-byte codebook) or PCM16 (format 0) it records the
- * source addresses and lengths, going through hw_sample_cache_resolve() for
+ * source addresses and lengths, going through hw_sample_cache_resolve for
  * streamed samples (flag bit 0) and pp_hw_codebook_fetch() for the codebook, or
  * pointing straight into RAM otherwise. It then steps the envelope with
- * hw_env_update(), converts the four voice gains into the record's start
+ * hw_env_update, converts the four voice gains into the record's start
  * values and per-frame steps (the steps are skipped for a voice that has
  * only just started), stores the pitch and sub-sample phase, bumps the
- * block's command count, advances the voice with hw_voice_advance() and
+ * block's command count, advances the voice with hw_voice_advance and
  * stores the resulting active state in the voice.
  *
  * ROM: 0x80012D18 (3148 bytes)
@@ -77,12 +77,6 @@ static s16 gain16(const AudioState *voice, s32 k)
 static void pieces_resolve(AudioPieces *out, u32 offset, u32 length, u32 base)
 {
     pp_hw_sample_cache_resolve(out, offset, length, base);
-}
-
-/* the byte of the original's frame that a replayed callee gets the address of */
-static u8 frame_byte_get(u32 n64)
-{
-    return (u8)(*nat_cell(n64 & ~3u) >> (24u - 8u * (n64 & 3u)));
 }
 
 void pp_hw_voice_build_sfd(AudioState *voice, u32 unused, u32 bit_index)

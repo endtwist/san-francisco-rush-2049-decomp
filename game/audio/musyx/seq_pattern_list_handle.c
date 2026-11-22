@@ -20,6 +20,8 @@
 #include "native/nat.h"
 #include "musyx_native.h"
 #include "rom_calls.h"
+void pp_seq_program_change(SequenceContext *context, u8 program, u8 channel);
+void pp_seq_channel_volume_set(u8 channel, u8 value);
 void pp_seq_tempo_track_restart(u32 value);
 
 u8 pp_seq_pattern_list_handle(void);
@@ -83,9 +85,9 @@ u8 pp_seq_pattern_list_handle(void)
                 context->track_transpose[i] = (s8)event[10];
                 context->track_number[i] = (u8)i;
                 if (event[4] != 255)
-                    seq_program_change(MX_ADDR(context), event[4], context->track_channel[i]);
+                    pp_seq_program_change(context, event[4], context->track_channel[i]);
                 if (event[5] != 255)
-                    seq_channel_volume_set(event[5], context->track_channel[i]);
+                    pp_seq_channel_volume_set(event[5], context->track_channel[i]);
                 context->list_cursor[i] = (const u8 *)context->list_cursor[i] + 12;
                 break;
             }
