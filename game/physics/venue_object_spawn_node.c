@@ -36,7 +36,6 @@
 #include "native/nat_stage.h"
 #include "native/nat_thunk.h"
 #include "venue_native.h"
-#undef scene_node_create
 s32 scene_node_create(s32 id, u32 object, s16 parent, s32 flags);
 
 void (mat3_copy)(const f32 *src, f32 *dst);

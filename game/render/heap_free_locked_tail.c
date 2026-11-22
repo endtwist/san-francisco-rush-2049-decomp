@@ -14,7 +14,6 @@
 #include "native/nat.h"
 #include "native/nat_host.h"
 #include "rom_calls.h"
-#undef heap_free     /* rom_calls.h names the registry call; the native heap_free of game/memory/heap_free.c is called directly */
 
 void heap_free(u32 address, s32 tag);
 void heap_free_locked_tail(u32 address);

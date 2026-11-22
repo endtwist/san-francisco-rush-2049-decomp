@@ -24,10 +24,8 @@
 #include "native/nat_host.h"
 #include "native/nat_bits.h"
 #include "rom_calls.h"
-#undef heap_free
 void heap_free(u32 address, s32 tag);
 void pp_heap_block_use_count_adjust(u32 address, s32 decrement);
-#undef hud_obj_pool_init
 void hud_obj_pool_init(void);
 void pp_player_state_set(s32 player, s32 value);
 void pp_viewport_setup(u32 tv, u32 mode, s32 w, s32 h);

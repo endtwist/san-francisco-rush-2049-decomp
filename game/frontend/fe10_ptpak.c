@@ -54,7 +54,6 @@
 #undef pak_note_flush_locked
 #undef pak_error_box
 #undef pak_note_delete
-#undef heap_free
 
 typedef s32 (*NatPromptPollFn)(void);
 typedef struct ListHead { u8 indirect; u8 doubly; u32 count; void *head; void *tail; } ListHead;

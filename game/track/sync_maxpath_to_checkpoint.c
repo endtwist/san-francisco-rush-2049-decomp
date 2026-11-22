@@ -18,10 +18,8 @@
 #include "native/nat.h"
 #include "rom_calls.h"
 void pp_heap_block_use_count_adjust(u32 address, s32 decrement);
-#undef heap_alloc_at
 u32 heap_alloc_at(u32 addr, u32 size);
 
-#undef sync_maxpath_to_checkpoint /* rom_calls.h: the registry call macro of this function */
 
 #define OVL_A_START 0x8038A400u        /* link address of the front-end overlay (image A) */
 #define OVL_A_END 0x803BB380u

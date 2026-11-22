@@ -19,7 +19,6 @@
 #include "native/nat.h"
 #include "rom_calls.h"
 void pp_heap_free_locked(u32 address);
-#undef voice_manager_shutdown   /* rom_calls.h names the registry call; this file defines the function */
 
 void voice_manager_shutdown(void);
 

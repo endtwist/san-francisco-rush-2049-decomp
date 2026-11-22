@@ -35,10 +35,8 @@
 #include "native/nat_stage.h"
 #include "native/nat_ghost.h"
 #include "rom_calls.h"
-#undef scene_node_release_one      /* the converted functions, called directly */
 #undef RemoveBlit
 #undef viewport_fullscreen_set
-#undef scene_node_color_set
 #undef scene_node_hide
 #undef scene_node_show
 #undef mat3_tilt_x

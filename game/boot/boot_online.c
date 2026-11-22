@@ -34,7 +34,6 @@ void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
 void scene_node_hide(s32 node, s32 mode, u32 views);
 #undef scene_node_show
 void scene_node_show(s32 node, s32 mode, u32 views);
-#undef scene_node_create
 s32 scene_node_create(s32 id, u32 object, s16 parent, s32 flags);
 void pp_menu_input_sound_updown(s32 arg0);
 void pp_menu_input_sound_play(s32 arg0);

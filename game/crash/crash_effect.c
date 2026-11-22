@@ -35,7 +35,6 @@
 void scene_node_hide(s32 node, s32 mode, u32 views);
 #undef scene_node_show
 void scene_node_show(s32 node, s32 mode, u32 views);
-#undef scene_node_create
 s32 scene_node_create(s32 id, u32 object, s16 parent, s32 flags);
 void pp_car_wheel_fx_spawn(s16 idx, u32 type);
 void pp_scene_node_tex_set(s16 node_index, s32 value, s32 word);

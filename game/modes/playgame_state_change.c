@@ -36,8 +36,6 @@
 #include "native/nat_font.h"
 #include "rom_calls.h"
 s8 pp_text_spacing_set(s8 value);
-#undef heap_alloc_at
-#undef heap_free
 #undef player_cleanup_slots
 #undef view_fog_set
 

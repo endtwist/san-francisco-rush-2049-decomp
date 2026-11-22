@@ -32,7 +32,6 @@
 #include "native/nat_thunk.h"
 #include "native/nat_stage.h"
 #include "rom_calls.h"
-#undef heap_free
 void heap_free(u32 address, s32 tag);
 u32 pp_pak_block_checksum(const u8 *data, u32 size);
 u32 pp_heap_block_size(u32 address);

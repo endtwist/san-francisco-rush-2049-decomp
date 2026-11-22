@@ -26,7 +26,6 @@
 #undef xform_alloc
 #undef init_state_begin
 #undef viewport_fullscreen_set
-#undef split_views_setup_2p_full_width
 #undef car_slots_shuffle_load
 #undef car_model_tables_init
 #undef view_frame_quads_create
@@ -42,8 +41,6 @@
 #undef profile_car_part_set
 #undef profile_car_set
 #undef profile_colour_get
-#undef unl_car_unlocked
-#undef unl_trans_unlocked
 
 /* callee ports: the native functions of their files, called directly */
 Xform *pp_xform_alloc(void);

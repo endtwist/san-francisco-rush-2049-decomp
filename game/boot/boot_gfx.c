@@ -17,7 +17,6 @@ void pp_heap_block_use_count_adjust(u32 address, s32 decrement);
 void pp_audio_init(u32 a0, u32 a1, u32 a2);
 void pp_snd_listener_voice_pools_init(s32 numA, s32 numB, f32 arg2, f32 arg3, s32 arg4);
 s32 pp_highest_set_bit(s32 arg0);
-#undef voice_manager_shutdown
 void voice_manager_shutdown(void);
 
 #define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)

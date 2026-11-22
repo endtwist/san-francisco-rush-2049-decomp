@@ -34,8 +34,6 @@
 /* the callees that have a native function: rom_calls.h names every ROM function as a registry macro, these are called directly */
 #undef scene_node_show
 #undef scene_node_hide
-#undef scene_node_color_set
-#undef scene_node_release_one
 #undef mat3_scale
 #undef mat3_tilt_x
 #undef mat3_turn_z

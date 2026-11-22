@@ -17,7 +17,6 @@
 #include "native/nat_host.h"
 #include "native/nat_ghost.h"
 #include "rom_calls.h"
-#undef heap_free     /* rom_calls.h names the registry calls; the heap routines of this file are its own copies */
 
 void pp_ghost_entry_images_release(PakEntrySlot *h);
 

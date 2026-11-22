@@ -32,11 +32,9 @@
 #include "rom_calls.h"
 #undef scene_node_hide
 #undef scene_node_show
-#undef scene_node_color_set
 #undef mat3_scale
 #undef mat3_tilt_x
 #undef mat3_turn_z
-#undef mat3_scale_rows
 #undef screen_fade_set
 #undef title_pos_calc
 #undef controller_and_player_input_clear

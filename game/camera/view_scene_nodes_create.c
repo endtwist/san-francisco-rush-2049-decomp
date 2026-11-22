@@ -14,7 +14,6 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
-#undef scene_node_create
 s32 scene_node_create(s32 id, u32 object, s16 parent, s32 flags);
 #undef player_xform_table_clear
 void player_xform_table_clear(void);

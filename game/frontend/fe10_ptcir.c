@@ -37,8 +37,6 @@
 #include "render/rdl_text.h"
 
 /* the native functions of these names are called directly (rom_calls.h: the registry call macros of the same functions) */
-#undef scene_node_color_set
-#undef scene_node_release_one
 #undef scene_node_show
 #undef scene_node_hide
 #undef mat3_scale

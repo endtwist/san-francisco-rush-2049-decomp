@@ -30,7 +30,6 @@
 #include "native/nat_str.h"
 #include "native/nat_host.h"
 #include "rom_calls.h"
-#undef heap_free
 void heap_free(u32 address, s32 tag);
 #undef pak_note_delete
 void pak_note_delete(PakNoteHandle *node);

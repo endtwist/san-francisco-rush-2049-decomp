@@ -23,7 +23,6 @@
 #include "native/nat_track_b5.h"
 #include "crash/crash.h"
 #include "rom_calls.h"
-#undef scene_node_create
 s32 scene_node_create(s32 id, u32 object, s16 parent, s32 flags);
 #undef scene_node_free
 void scene_node_free(s16 index, s32 free_children, s32 free_siblings);

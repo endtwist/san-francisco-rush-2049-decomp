@@ -2628,7 +2628,7 @@ The plan files were committed first (8b2a5bee: `rest2_plan.py` / `.json`, `end_s
 | before | 576 | 42 | 13 | 2022 | 1748 | 1201 | 1427 |
 | after | 575 | 42 | 13 | 1927 | 1675 | 1185 | 1063 |
 
-Whole tree, same script: prod macrocall 4821 to 3991, header macrocall 1249 to 780, header dispatch 1210 to 759, header bridge 2413 to 1497 (the dropped macro definitions). Real uses of the registry macros (a name followed by `(` in a file that includes `rom_calls.h` and does not `#undef` it; `/tmp`-free scan, 502 in the lane, 2,643 in the tree) are the number that measures the registry: the audit counts every occurrence of the name, direct calls of a same-named native function included, so a macro leaves the count only when it is deleted.
+Whole tree, same script: prod macrocall 4821 to 3991, header macrocall 1249 to 780, header dispatch 1210 to 759, header bridge 2413 to 1497 (the dropped macro definitions). Real uses of the registry macros (a name followed by `(` in a file that includes `rom_calls.h` and does not `#undef` it: 502 in the lane, 2,643 in the tree) are the number that measures the registry: the audit counts every occurrence of the name, direct calls of a same-named native function included, so a macro leaves the count only when it is deleted.
 
 Done:
 - `tools/native/drop_dead_macros.py`: 451 macros of `rom_calls.h` that no source uses as a macro (every occurrence is in a file that `#undef`s it, or in a file that does not include the header) are deleted, with the matching `#undef` lines of the lane (names in `tools/native/dead_macros_dropped.json`). `rom_calls.h` now defines 748 macros, each with a real use.

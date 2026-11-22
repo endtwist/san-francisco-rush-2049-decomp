@@ -14,9 +14,7 @@
 #include "native/nat.h"
 #include "native/nat_host.h"
 #include "rom_calls.h"
-#undef heap_free
 void heap_free(u32 address, s32 tag);
-#undef sync_maxpath_to_checkpoint
 void sync_maxpath_to_checkpoint(void);
 
 #define OVERLAY_BASE 0x8038A400u   /* the overlay region: loaded and released as one heap block */

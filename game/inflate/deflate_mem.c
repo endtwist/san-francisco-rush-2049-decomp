@@ -35,10 +35,7 @@
 #include "deflate_native.h"
 #include "deflate_thunk.h"
 #include "rom_calls.h"
-#undef heap_free
 void heap_free(u32 address, s32 tag);
-#undef _tr_init       /* converted functions, called directly */
-#undef deflate_slow
 
 void _tr_init(internal_state *s);
 s32 deflate_slow(internal_state *s);
