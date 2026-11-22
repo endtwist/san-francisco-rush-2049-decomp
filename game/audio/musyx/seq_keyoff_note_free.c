@@ -10,8 +10,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "rom_calls.h"
 
 void pp_seq_keyoff_note_free(SequenceNode *node);
 
@@ -30,11 +28,3 @@ void pp_seq_keyoff_note_free(SequenceNode *node)
     node->previous = NULL;
     seq_80043EB0.note_free_list = node;
 }
-
-PPRet pp_thunk_seq_keyoff_note_free(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pp_seq_keyoff_note_free((SequenceNode *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_seq_keyoff_note_free = { "seq_keyoff_note_free", 0x80017470u, "i", 'v', 32, pp_thunk_seq_keyoff_note_free, 'g' };

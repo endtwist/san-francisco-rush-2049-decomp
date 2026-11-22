@@ -27,11 +27,3 @@ void pp_hwKeyOff(s32 index)
         }
     }
 }
-
-PPRet pp_thunk_hwKeyOff(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_hwKeyOff((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_hwKeyOff = { "hwKeyOff", 0x80014B3Cu, "i", 'v', 32, pp_thunk_hwKeyOff, 'g' };

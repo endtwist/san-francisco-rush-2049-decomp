@@ -12,11 +12,9 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "musyx_native.h"
 #include "native/nat_seq.h"
-#include "rom_calls.h"
 void pp_hwDisableIrq(void);
 void pp_hwEnableIrq(void);
 u32 pp_seqStartPlay(const u8 *bank_a, const u8 *bank_b, const u8 *program, const u8 *data, const SequenceOptions *options);
@@ -62,11 +60,3 @@ s32 pp_seqPlaySong(u16 id, u16 program_id, const u8 *stream, const SequenceOptio
     }
     return -1;
 }
-
-PPRet pp_thunk_seqPlaySong(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_seqPlaySong((u16)a[0].v.i, (u16)a[1].v.i, mxr_ptr(a[2].v.i), nat_seq_options_view(a[3].v.i), (u8)a[4].v.i);
-    return r;
-}
-const PPPortInfo pp_info_seqPlaySong = { "seqPlaySong", 0x8001558Cu, "iiiii", 'i', 32, pp_thunk_seqPlaySong, 'g' };

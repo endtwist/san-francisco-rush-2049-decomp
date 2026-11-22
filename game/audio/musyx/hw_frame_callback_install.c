@@ -22,11 +22,3 @@ void pp_hw_frame_callback_install(void)
     hw.pre_frame_hook = 0;
     pp_audio_frame_callback_set(0x80013DECu);
 }
-
-PPRet pp_thunk_hw_frame_callback_install(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_hw_frame_callback_install();
-    return r;
-}
-const PPPortInfo pp_info_hw_frame_callback_install = { "hw_frame_callback_install", 0x800140F8u, "", 'v', 32, pp_thunk_hw_frame_callback_install, 'g' };

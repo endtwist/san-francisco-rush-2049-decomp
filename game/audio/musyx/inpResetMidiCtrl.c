@@ -12,7 +12,6 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
-#include "rom_calls.h"
 void pp_inpSetMidiCtrl(u8 controller, u8 channel, u8 set, u8 value);
 void pp_inpSetMidiLastNote(u8 channel, u8 set, u8 value);
 void pp_synth_porta_flag_set(u8 channel, u8 set, u8 value);
@@ -47,11 +46,3 @@ void pp_inpResetMidiCtrl(u8 channel, u8 set)
     pp_inpSetMidiLastNote(channel, set, 255);
     pp_synth_porta_flag_set(channel, set, 0);
 }
-
-PPRet pp_thunk_inpResetMidiCtrl(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_inpResetMidiCtrl((u8)a[0].v.i, (u8)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_inpResetMidiCtrl = { "inpResetMidiCtrl", 0x80020820u, "ii", 'v', 32, pp_thunk_inpResetMidiCtrl, 'g' };

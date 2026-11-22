@@ -37,11 +37,3 @@ u32 pp_sndGetPitch(u8 note, u32 encoded_value)
     }
     return pp_f2i_u32((value * 4096.0f) / (f32)synth.mixer_rate);
 }
-
-PPRet pp_thunk_sndGetPitch(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_sndGetPitch((u8)a[0].v.i, a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_sndGetPitch = { "sndGetPitch", 0x8001E50Cu, "ii", 'i', 32, pp_thunk_sndGetPitch, 'g' };

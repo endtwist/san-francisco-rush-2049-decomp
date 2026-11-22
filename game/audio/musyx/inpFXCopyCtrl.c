@@ -13,7 +13,6 @@
 #include <math.h>
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_view.h"
 #include "native/nat_idx.h"
 
@@ -40,11 +39,3 @@ void pp_inpFXCopyCtrl(u8 controller, VoiceState *destination, VoiceState *source
         d[NAT_IDX(controller, 134)] = s[controller];
     }
 }
-
-PPRet pp_thunk_inpFXCopyCtrl(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pp_inpFXCopyCtrl((u8)a[0].v.i, (VoiceState *)nat_ptr(a[1].v.i), (VoiceState *)nat_ptr(a[2].v.i));
-    return r;
-}
-const PPPortInfo pp_info_inpFXCopyCtrl = { "inpFXCopyCtrl", 0x80020DA8u, "iii", 'v', 32, pp_thunk_inpFXCopyCtrl, 'g' };

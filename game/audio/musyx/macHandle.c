@@ -24,9 +24,7 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "musyx_native.h"
-#include "rom_calls.h"
 void pp_hwBreak(s32 index);
 void pp_voiceFree(VoiceState *state);
 void pp_inpSetMidiLastNote(u8 channel, u8 set, u8 value);
@@ -284,11 +282,3 @@ void pp_macHandle(VoiceState *v)
     v->wait_base = t;
     v->deadline9C = 0;
 }
-
-PPRet pp_thunk_macHandle(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pp_macHandle((VoiceState *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_macHandle = { "macHandle", 0x80023E9Cu, "i", 'v', 32, pp_thunk_macHandle, 'o' };

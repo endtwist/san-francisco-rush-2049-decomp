@@ -14,9 +14,7 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
 #include "musyx_native.h"
 void pp_snd_group_insert_macros(const u8 *ids, const u8 *resources);
 void pp_snd_group_insert_curves(const u8 *ids, const u8 *resources);

@@ -10,9 +10,7 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
 #include "musyx_native.h"
 void pp_snd_group_remove_macros(const u8 *ids);
 void pp_snd_group_remove_curves(const u8 *ids);
@@ -46,14 +44,3 @@ s32 pp_sndPopGroup(void)
     }
     return 0;
 }
-
-PPRet pp_thunk_sndPopGroup(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    if (snd_group_stack.count > 0 && snd_group_stack.count <= MX_COUNT(snd_group_slots)) {
-        mxr_fix(&snd_group_slots[snd_group_stack.count - 1].group);
-    }
-    r.i = (u32)pp_sndPopGroup();
-    return r;
-}
-const PPPortInfo pp_info_sndPopGroup = { "sndPopGroup", 0x800154A4u, "", 'i', 32, pp_thunk_sndPopGroup, 'g' };

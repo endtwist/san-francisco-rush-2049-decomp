@@ -6,8 +6,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "rom_calls.h"
 #include "musyx_native.h"
 const u8 *pp_snd_pool_find(u16 id, const u8 *entry);
 
@@ -17,11 +15,3 @@ const u8 *pp_snd_pool_find_curve(u16 id, const u8 *resource)
 {
     return pp_snd_pool_find(id, resource + mxr_be32(resource + 4));
 }
-
-PPRet pp_thunk_snd_pool_find_curve(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = nat_map_n64(pp_snd_pool_find_curve((u16)a[0].v.i, mxr_ptr(a[1].v.i)));
-    return r;
-}
-const PPPortInfo pp_info_snd_pool_find_curve = { "snd_pool_find_curve", 0x80014E90u, "ii", 'i', 32, pp_thunk_snd_pool_find_curve, 'g' };

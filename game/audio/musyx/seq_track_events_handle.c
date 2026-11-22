@@ -20,10 +20,8 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "musyx_native.h"
-#include "rom_calls.h"
 void pp_seq_note_free(SequenceNode *node);
 void pp_seqCrossFade(const SequenceRequest *state, u32 *result, u8 unlocked);
 SequenceNode *pp_seq_note_alloc(void);
@@ -116,16 +114,3 @@ u8 pp_seq_track_events_handle(void)
     }
     return active;
 }
-
-PPRet pp_thunk_seq_track_events_handle(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    if (seq.current_context) {
-        s32 i;
-        for (i = 0; i < 64; i++)
-            mxr_fix(&seq.current_context->track_events[i]);   /* the only stream pointers the function reads */
-    }
-    r.i = pp_seq_track_events_handle();
-    return r;
-}
-const PPPortInfo pp_info_seq_track_events_handle = { "seq_track_events_handle", 0x80017D38u, "", 'i', 8, pp_thunk_seq_track_events_handle, 'g' };

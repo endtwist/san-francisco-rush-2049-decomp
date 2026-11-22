@@ -13,7 +13,6 @@
 #include "pp_rt.h"
 #include "musyx_hooks.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "rom_calls.h"
 s32 pp_osAiSetFrequency(u32 frequency);
 
@@ -31,11 +30,3 @@ void pp_hw_ai_init(u32 *frequency)
     osCreateThread(0x80038040u, 0, 0x80010A40u, 0, unk_800381F0 + 1024, 122);
     osStartThread(0x80038040u);
 }
-
-PPRet pp_thunk_hw_ai_init(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_hw_ai_init((u32 *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_hw_ai_init = { "hw_ai_init", 0x80010C68u, "i", 'v', 32, pp_thunk_hw_ai_init, 'g' };

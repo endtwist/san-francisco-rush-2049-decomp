@@ -24,11 +24,3 @@ void pp_hw_frame_callback_remove(void)
     }
     pp_audio_frame_callback_clear(0x80013DECu);
 }
-
-PPRet pp_thunk_hw_frame_callback_remove(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_hw_frame_callback_remove();
-    return r;
-}
-const PPPortInfo pp_info_hw_frame_callback_remove = { "hw_frame_callback_remove", 0x80014140u, "", 'v', 32, pp_thunk_hw_frame_callback_remove, 'g' };

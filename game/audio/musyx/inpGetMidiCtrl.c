@@ -12,7 +12,6 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
-#include "rom_calls.h"
 
 u16 pp_inpGetMidiCtrl(u8 controller, u8 channel, u8 set);
 
@@ -45,11 +44,3 @@ u16 pp_inpGetMidiCtrl(u8 controller, u8 channel, u8 set)
     }
     return (u16)(ctrl[controller] << 7);
 }
-
-PPRet pp_thunk_inpGetMidiCtrl(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_inpGetMidiCtrl((u8)a[0].v.i, (u8)a[1].v.i, (u8)a[2].v.i);
-    return r;
-}
-const PPPortInfo pp_info_inpGetMidiCtrl = { "inpGetMidiCtrl", 0x80020A04u, "iii", 'i', 16, pp_thunk_inpGetMidiCtrl, 'g' };

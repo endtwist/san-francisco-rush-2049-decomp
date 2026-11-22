@@ -9,8 +9,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "rom_calls.h"
 #include "musyx_native.h"
 u32 pp_hwTransAddr(u32 address);
 s32 pp_dataAddSampleReference(u16 id, SampleRecord *records);
@@ -28,11 +26,3 @@ void pp_snd_group_insert_sdir(const u8 *ids, u32 address, const u8 *records)
         }
     }
 }
-
-PPRet pp_thunk_snd_group_insert_sdir(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_snd_group_insert_sdir(mxr_ptr(a[0].v.i), a[1].v.i, mxr_ptr(a[2].v.i));
-    return r;
-}
-const PPPortInfo pp_info_snd_group_insert_sdir = { "snd_group_insert_sdir", 0x80015228u, "iii", 'v', 32, pp_thunk_snd_group_insert_sdir, 'g' };

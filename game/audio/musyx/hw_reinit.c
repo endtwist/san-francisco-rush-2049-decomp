@@ -9,8 +9,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "rom_calls.h"
 void pp_hw_ai_set_frequency(u32 *frequency);
 void pp_hw_lock_init(void);
 u8 pp_hw_flags_to_mode(u32 flags);
@@ -27,11 +25,3 @@ s32 pp_hw_reinit(u32 *frequency, u16 count, u16 size, u32 flags)
     pp_hw_init_common(frequency, count, size, (u8)pp_hw_flags_to_mode(flags));
     return 0;
 }
-
-PPRet pp_thunk_hw_reinit(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_hw_reinit((u32 *)nat_ptr(a[0].v.i), (u16)a[1].v.i, (u16)a[2].v.i, a[3].v.i);
-    return r;
-}
-const PPPortInfo pp_info_hw_reinit = { "hw_reinit", 0x80014434u, "iiii", 'i', 32, pp_thunk_hw_reinit, 'g' };

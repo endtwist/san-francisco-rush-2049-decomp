@@ -9,7 +9,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "rom_calls.h"
 void pp_hw_voices_free(void);
 void pp_hw_sample_cache_free(void);
 void pp_hw_codebook_cache_free(void);
@@ -32,11 +31,3 @@ void pp_hwExit(void)
         pp_hw_voices_free();
     }
 }
-
-PPRet pp_thunk_hwExit(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_hwExit();
-    return r;
-}
-const PPPortInfo pp_info_hwExit = { "hwExit", 0x800144F0u, "", 'v', 32, pp_thunk_hwExit, 'g' };

@@ -12,9 +12,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
-#include "rom_calls.h"
 #include "musyx_native.h"
 
 /* the context of the running sequence instance with this public id (bit 31 of the id: the instance is still queued), or -1 */
@@ -43,11 +40,3 @@ void pp_seqSpeed(u32 identifier, u16 value)
         }
     }
 }
-
-PPRet pp_thunk_seqSpeed(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_seqSpeed(a[0].v.i, (u16)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_seqSpeed = { "seqSpeed", 0x80018F20u, "ii", 'v', 32, pp_thunk_seqSpeed, 'g' };

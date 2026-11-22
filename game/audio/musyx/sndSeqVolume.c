@@ -10,9 +10,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
-#include "rom_calls.h"
 #include "musyx_native.h"
 void pp_hwEnableIrq(void);
 void pp_hwDisableIrq(void);
@@ -75,11 +72,3 @@ void pp_sndSeqVolume(u8 value, u16 duration, u32 identifier, u8 mode)
         pp_hwEnableIrq();
     }
 }
-
-PPRet pp_thunk_sndSeqVolume(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_sndSeqVolume((u8)a[0].v.i, (u16)a[1].v.i, a[2].v.i, (u8)a[3].v.i);
-    return r;
-}
-const PPPortInfo pp_info_sndSeqVolume = { "sndSeqVolume", 0x80019370u, "iiii", 'v', 32, pp_thunk_sndSeqVolume, 'g' };

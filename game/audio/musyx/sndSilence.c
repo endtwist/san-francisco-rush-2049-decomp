@@ -8,7 +8,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "rom_calls.h"
 void pp_hwDisableIrq(void);
 void pp_hwEnableIrq(void);
 void pp_seqKillAllInstances(void);
@@ -27,11 +26,3 @@ void pp_sndSilence(void)
         pp_hwEnableIrq();
     }
 }
-
-PPRet pp_thunk_sndSilence(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_sndSilence();
-    return r;
-}
-const PPPortInfo pp_info_sndSilence = { "sndSilence", 0x80020274u, "", 'v', 32, pp_thunk_sndSilence, 'g' };

@@ -29,11 +29,3 @@ void pp_hw_delay_alloc(u32 rate, u16 duration)
         hw.delay_buffer = 0;
     }
 }
-
-PPRet pp_thunk_hw_delay_alloc(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_hw_delay_alloc(a[0].v.i, (u16)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_hw_delay_alloc = { "hw_delay_alloc", 0x80010DD8u, "ii", 'v', 32, pp_thunk_hw_delay_alloc, 'g' };

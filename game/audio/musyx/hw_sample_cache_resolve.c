@@ -25,11 +25,8 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_stage.h"
-#include "native/nat_pireq.h"
 #include "native/nat_audio_types.h"
-#include "rom_calls.h"
 
 void pp_hw_sample_cache_resolve(AudioPieces *out, u32 a1, u32 a2, u32 tag);
 heap_8010FC80_6144 *pp_hw_sample_cache_take_line(u32 tag);
@@ -177,30 +174,3 @@ void pp_hw_sample_cache_resolve(AudioPieces *out, u32 a1, u32 a2, u32 tag)
         out->len[1] = (u16)piece_len[0];
     }
 }
-
-/* The harness thunk: the output record is three state words, the request list a window (nat_pireq.h). */
-PPRet pp_thunk_hw_sample_cache_resolve(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    AudioPieces pieces;
-    u32 w2 = nat_word_get(a[0].v.i + 8);
-    NatPiWindow window;
-    u32 before[3];
-    pieces.ram[0] = nat_word_get(a[0].v.i);
-    pieces.ram[1] = nat_word_get(a[0].v.i + 4);
-    pieces.len[0] = (u16)(w2 >> 16);
-    pieces.len[1] = (u16)w2;
-    before[0] = pieces.ram[0]; before[1] = pieces.ram[1]; before[2] = w2;
-    nat_pireq_open(&window, 3);
-    pp_hw_sample_cache_resolve(&pieces, a[1].v.i, a[2].v.i, a[3].v.i);
-    nat_pireq_close(&window);
-    w2 = (u32)pieces.len[0] << 16 | pieces.len[1];
-    if (pieces.ram[0] != before[0])
-        nat_word_put(a[0].v.i, pieces.ram[0]);
-    if (pieces.ram[1] != before[1])
-        nat_word_put(a[0].v.i + 4, pieces.ram[1]);
-    if (w2 != before[2])
-        nat_word_put(a[0].v.i + 8, w2);
-    return r;
-}
-const PPPortInfo pp_info_hw_sample_cache_resolve = { "hw_sample_cache_resolve", 0x80012730u, "iiii", 'v', 32, pp_thunk_hw_sample_cache_resolve, 'o' };

@@ -17,10 +17,8 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "musyx_native.h"
-#include "rom_calls.h"
 void pp_hw_voice_build_sfd(AudioState *voice, u32 unused, u32 bit_index);
 
 void pp_hw_subframe_build(u32 output, u16 samples);
@@ -79,11 +77,3 @@ void pp_hw_subframe_build(u32 output, u16 samples)
         audio_block(USED)->count = 0;
     }
 }
-
-PPRet pp_thunk_hw_subframe_build(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_hw_subframe_build(a[0].v.i, (u16)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_hw_subframe_build = { "hw_subframe_build", 0x800139D4u, "ii", 'v', 32, pp_thunk_hw_subframe_build, 'g' };

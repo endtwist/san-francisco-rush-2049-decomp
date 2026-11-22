@@ -13,11 +13,3 @@ u8 pp_s3d_clamp_7bit(u8 value)
         return 127;
     return value;
 }
-
-PPRet pp_thunk_s3d_clamp_7bit(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_s3d_clamp_7bit((u8)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_s3d_clamp_7bit = { "s3d_clamp_7bit", 0x8001CC9Cu, "i", 'i', 8, pp_thunk_s3d_clamp_7bit, 'g' };

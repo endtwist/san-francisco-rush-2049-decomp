@@ -6,9 +6,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
-#include "rom_calls.h"
 #include "musyx_native.h"
 
 void pp_seq_note_pool_init(void);
@@ -27,11 +24,3 @@ void pp_seq_note_pool_init(void)
     }
     previous->next = NULL;
 }
-
-PPRet pp_thunk_seq_note_pool_init(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_seq_note_pool_init();
-    return r;
-}
-const PPPortInfo pp_info_seq_note_pool_init = { "seq_note_pool_init", 0x800171C0u, "", 'v', 32, pp_thunk_seq_note_pool_init, 'g' };

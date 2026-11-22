@@ -22,10 +22,8 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_stage.h"
 #include "native/nat_s3d.h"
-#include "rom_calls.h"
 s32 pp_s3d_starting_emitter_add(Emitter *object, f32 distance, f32 first, f32 second, f32 third, f32 fourth);
 void pp_s3d_running_emitter_add(Emitter *object, f32 distance);
 void pp_s3d_fx_params_set(Emitter *em, f32 vol, f32 xPan, f32 yPan, f32 zPan, f32 doppler);
@@ -133,11 +131,3 @@ void pp_s3dHandle(void)
     }
     pp_s3d_emitters_start();
 }
-
-PPRet pp_thunk_s3dHandle(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_s3dHandle();
-    return r;
-}
-const PPPortInfo pp_info_s3dHandle = { "s3dHandle", 0x8001DDE0u, "", 'v', 32, pp_thunk_s3dHandle, 'g' };

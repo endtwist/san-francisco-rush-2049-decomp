@@ -15,7 +15,6 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
-#include "rom_calls.h"
 s32 pp_voiceKillSound(u32 key);
 
 static void pp_seq_notes_release(SequenceContext *state);
@@ -97,11 +96,3 @@ void pp_seqKillAllInstances(void)
         pp_seqStop(seq_contexts[i].identifier);
     }
 }
-
-PPRet pp_thunk_seqKillAllInstances(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_seqKillAllInstances();
-    return r;
-}
-const PPPortInfo pp_info_seqKillAllInstances = { "seqKillAllInstances", 0x80018E6Cu, "", 'v', 32, pp_thunk_seqKillAllInstances, 'g' };

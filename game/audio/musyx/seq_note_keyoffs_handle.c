@@ -12,8 +12,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "rom_calls.h"
 #include "musyx_native.h"
 void pp_seq_note_to_keyoff(SequenceNode *node);
 s32 pp_synthSendKeyOff(u32 key);
@@ -45,11 +43,3 @@ s32 pp_seq_note_keyoffs_handle(void)
     }
     return 1;
 }
-
-PPRet pp_thunk_seq_note_keyoffs_handle(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_seq_note_keyoffs_handle();
-    return r;
-}
-const PPPortInfo pp_info_seq_note_keyoffs_handle = { "seq_note_keyoffs_handle", 0x80018184u, "", 'i', 32, pp_thunk_seq_note_keyoffs_handle, 'g' };

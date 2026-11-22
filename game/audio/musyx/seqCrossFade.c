@@ -20,12 +20,10 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "musyx_native.h"
 #include "native/nat_seq.h"
 #include "native/nat_buf.h"
-#include "rom_calls.h"
 s32 pp_seqPlaySong(u16 id, u16 program_id, const u8 *stream, const SequenceOptions *options, u8 unlocked);
 s32 pp_sndSeqPlayEx(u16 group, u16 item, const u8 *stream, const SequenceOptions *options);
 void pp_seqSpeed(u32 identifier, u16 value);
@@ -126,21 +124,3 @@ void pp_seqCrossFade(const SequenceRequest *state, u32 *result, u8 unlocked)
         }
     }
 }
-
-PPRet pp_thunk_seqCrossFade(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    /* `result` is a word of the caller's memory: a local copy registered at its address (a context may keep the pointer, and the export maps it
-     * back), written back after the call */
-    u32 *word = NULL;
-    if (a[1].v.i) {
-        word = (u32 *)malloc(sizeof *word);
-        *word = nt_rd32(a[1].v.i);
-        nat_foreign_add(a[1].v.i, 4, word, 4, 0, 0, "result word");
-    }
-    pp_seqCrossFade(nat_seq_request_view(a[0].v.i), word, (u8)a[2].v.i);
-    if (word)
-        nt_wr32(a[1].v.i, *word);
-    return r;
-}
-const PPPortInfo pp_info_seqCrossFade = { "seqCrossFade", 0x80019490u, "iii", 'v', 32, pp_thunk_seqCrossFade, 'g' };

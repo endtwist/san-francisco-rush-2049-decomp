@@ -19,10 +19,8 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_s3d.h"
-#include "rom_calls.h"
 void pp_s3d_fx_params_set(Emitter *em, f32 vol, f32 xPan, f32 yPan, f32 zPan, f32 doppler);
 u32 pp_synthFXStart(u16 identifier, u8 first, u8 second);
 
@@ -74,11 +72,3 @@ void pp_s3d_emitters_start(void)
         }
     }
 }
-
-PPRet pp_thunk_s3d_emitters_start(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_s3d_emitters_start();
-    return r;
-}
-const PPPortInfo pp_info_s3d_emitters_start = { "s3d_emitters_start", 0x8001DC08u, "", 'v', 32, pp_thunk_s3d_emitters_start, 'g' };

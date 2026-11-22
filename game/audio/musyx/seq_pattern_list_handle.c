@@ -17,9 +17,7 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "musyx_native.h"
-#include "rom_calls.h"
 void pp_seq_program_change(SequenceContext *context, u8 program, u8 channel);
 void pp_seq_channel_volume_set(u8 channel, u8 value);
 void pp_seq_tempo_track_restart(u32 value);
@@ -101,12 +99,3 @@ u8 pp_seq_pattern_list_handle(void)
     }
     return active;
 }
-
-PPRet pp_thunk_seq_pattern_list_handle(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    mxr_fix_context(seq.current_context);   /* the lists and the sequence are song data: windows of the image */
-    r.i = pp_seq_pattern_list_handle();
-    return r;
-}
-const PPPortInfo pp_info_seq_pattern_list_handle = { "seq_pattern_list_handle", 0x80018634u, "", 'i', 8, pp_thunk_seq_pattern_list_handle, 'g' };

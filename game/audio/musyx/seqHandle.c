@@ -20,7 +20,6 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
-#include "rom_calls.h"
 u8 pp_seq_track_events_handle(void);
 void pp_seq_track_time_advance(void);
 s32 pp_seq_note_keyoffs_handle(void);
@@ -115,11 +114,3 @@ void pp_seqHandle(void)
         }
     }
 }
-
-PPRet pp_thunk_seqHandle(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_seqHandle();
-    return r;
-}
-const PPPortInfo pp_info_seqHandle = { "seqHandle", 0x800198C8u, "", 'v', 32, pp_thunk_seqHandle, 'g' };

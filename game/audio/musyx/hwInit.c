@@ -12,7 +12,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 void pp_hw_lock_init(void);
 void pp_hw_ai_init(u32 *frequency);
 void pp_hw_init_common(const u32 *frequency, u16 count, u16 size, u8 mode);
@@ -30,11 +29,3 @@ s32 pp_hwInit(u32 *frequency, u16 count, u16 size, u32 flags)
     pp_hw_init_common(frequency, count, size, pp_hw_flags_to_mode(flags));
     return 0;
 }
-
-PPRet pp_thunk_hwInit(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_hwInit((u32 *)nat_ptr(a[0].v.i), (u16)a[1].v.i, (u16)a[2].v.i, a[3].v.i);
-    return r;
-}
-const PPPortInfo pp_info_hwInit = { "hwInit", 0x800143C0u, "iiii", 'i', 32, pp_thunk_hwInit, 'g' };

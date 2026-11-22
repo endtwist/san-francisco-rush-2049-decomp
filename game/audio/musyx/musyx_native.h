@@ -54,14 +54,14 @@ static inline u32 mx_seq_private_id(u32 identifier)
 
 #endif
 
-/* ---- round 1, batch B2: MusyX resource data (sound groups, pools, id lists) and the harness thunks that expose it.
+/* ---- round 1, batch B2: MusyX resource data (sound groups, pools, id lists) as a window of the recorded image.
  *
  * The data of a sound group is a byte run loaded from the cart, big-endian on disk: the native code reads it through a `const u8 *`
  * with the explicit helpers below (audit rule PUNNING: formats convert at the boundary). Resource memory is not part of the native
- * state model, so under diffcheck the thunk gives the function a window of the recorded image (mxr_ptr: a private byte copy,
+ * state model, so the function is given a window of the recorded image (mxr_ptr: a private byte copy,
  * big-endian, 256 KB from the address). Pointers into it go back to their N64 address for the calls the function makes
  * (nat_map_n64 through the nat_foreign_n64 hook), and an address a callee returned comes back as a pointer (mxr_from). At the
- * switch the windows and the hook go away with the thunks: the loaders hand out the pointers and callees return them. */
+ * switch the windows and the hook go away: the loaders hand out the pointers and callees return them. */
 #ifndef MUSYX_NATIVE_RES_H
 #define MUSYX_NATIVE_RES_H
 #include <stdlib.h>

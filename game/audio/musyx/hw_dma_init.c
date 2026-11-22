@@ -13,12 +13,9 @@
  * dc-direct: 0x8010FC80=memory/resource_alloc_init.c   (the service hook: musyx_hooks.h)
  */
 #include "pp_rt.h"
-#include "musyx_os.h"
 #include "musyx_hooks.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "musyx_native.h"
-#include "rom_calls.h"
 void pp_hw_codebook_cache_init(s32 count);
 void pp_hw_sample_cache_init(u16 count);
 
@@ -46,11 +43,3 @@ void pp_hw_dma_init(u16 count, u32 frequency, u8 mode)
     MX_CHECK(mode, arr_8002C5D0);
     pp_hw_sample_cache_init((u16)(arr_8002C5D0[mode] * count));
 }
-
-PPRet pp_thunk_hw_dma_init(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_hw_dma_init((u16)a[0].v.i, a[1].v.i, (u8)a[2].v.i);
-    return r;
-}
-const PPPortInfo pp_info_hw_dma_init = { "hw_dma_init", 0x800114C0u, "iii", 'v', 32, pp_thunk_hw_dma_init, 'g' };

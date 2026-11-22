@@ -19,10 +19,8 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/loaders/nl_samplebank.h"
 #include "musyx_native.h"
-#include "rom_calls.h"
 void pp_hw_voice_reset(u16 index, u16 flags);
 
 void pp_hwInitSamplePlayback(u32 index, const unk_80056208_t *sample, u8 reset);
@@ -55,11 +53,3 @@ void pp_hwInitSamplePlayback(u32 index, const unk_80056208_t *sample, u8 reset)
     if (nl_sample_source_from_word(&nl_sample_bank, sample->data).kind != SRC_RESIDENT)
         voice->flags |= 1;
 }
-
-PPRet pp_thunk_hwInitSamplePlayback(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_hwInitSamplePlayback(a[0].v.i, (const unk_80056208_t *)nat_ptr(a[1].v.i), (u8)a[2].v.i);
-    return r;
-}
-const PPPortInfo pp_info_hwInitSamplePlayback = { "hwInitSamplePlayback", 0x800146B4u, "iii", 'v', 32, pp_thunk_hwInitSamplePlayback, 'g' };

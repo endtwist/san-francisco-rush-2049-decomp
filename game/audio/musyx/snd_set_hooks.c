@@ -11,8 +11,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "rom_calls.h"
 #include "musyx_native.h"
 
 void pp_snd_set_hooks(const u8 *callbacks);

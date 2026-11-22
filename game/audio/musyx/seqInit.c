@@ -51,11 +51,3 @@ void pp_seqInit(void)
     pp_seq_note_pool_init();
     pp_seq_id_counter_reset();
 }
-
-PPRet pp_thunk_seqInit(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_seqInit();
-    return r;
-}
-const PPPortInfo pp_info_seqInit = { "seqInit", 0x800199F4u, "", 'v', 32, pp_thunk_seqInit, 'g' };

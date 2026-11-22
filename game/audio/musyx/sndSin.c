@@ -26,11 +26,3 @@ s16 pp_sndSin(u16 phase)
     }
     return (s16)-NAT_AT(snd_sin_table, 1023 - (phase & 1023));
 }
-
-PPRet pp_thunk_sndSin(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)(s32)pp_sndSin((u16)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_sndSin = { "sndSin", 0x8001E7BCu, "i", 'i', 16, pp_thunk_sndSin, 'g' };

@@ -29,6 +29,10 @@ void pp_sndMasterVolume(u8 channel, u16 duration, u8 first, u8 second);
 void pp_res_debug_hook(s32 arg0, s32 arg1, s32 arg2);
 void pp_res_slot_activate(s32 index);
 void pp_voices_init(s32 count);
+void pp_sndSilence(void);
+u8 pp_sndIsIdle(void);
+s32 pp_sndPopGroup(void);
+void pp_sndQuit(void);
 
 void pp_audio_init(u32 a0, u32 a1, u32 a2);
 
@@ -70,12 +74,12 @@ void pp_audio_init(u32 a0, u32 a1, u32 a2)
         v = (u32)(s32)audio.initialized;
     }
     if (v != 0) {
-        sndSilence();
-        while (sndIsIdle() == 0)
+        pp_sndSilence();
+        while (pp_sndIsIdle() == 0)
             pp_spin();                                   /* the original polls until the audio thread has idled every voice */
         for (k = 0; k != 4; k++)
-            sndPopGroup();
-        sndQuit();
+            pp_sndPopGroup();
+        pp_sndQuit();
         pp_snd_reinit(0x5622, a0 & 0xFFu, a2 & 0xFFu, a1 & 0xFFu, 0, flags);
     } else {
         pp_sndInit(0x5622, a0 & 0xFFu, a2 & 0xFFu, a1 & 0xFFu, 0, flags);

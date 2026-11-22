@@ -16,11 +16,3 @@ void pp_streamInit(void)
         arr_8004FA50[i].mode = 0;
     }
 }
-
-PPRet pp_thunk_streamInit(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    (void)a; pp_streamInit();
-    return r;
-}
-const PPPortInfo pp_info_streamInit = { "streamInit", 0x8001C390u, "", 'v', 32, pp_thunk_streamInit, 'o' };

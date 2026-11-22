@@ -8,8 +8,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "rom_calls.h"
 #include "musyx_native.h"
 s32 pp_dataRemoveSampleReference(u16 id);
 
@@ -26,11 +24,3 @@ void pp_snd_group_remove_sdir(const u8 *ids)
         pp_dataRemoveSampleReference(mxr_be16(ids + 2 * i));
     }
 }
-
-PPRet pp_thunk_snd_group_remove_sdir(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_snd_group_remove_sdir(mxr_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_snd_group_remove_sdir = { "snd_group_remove_sdir", 0x800152A8u, "i", 'v', 32, pp_thunk_snd_group_remove_sdir, 'g' };

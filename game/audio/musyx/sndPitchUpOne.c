@@ -15,11 +15,3 @@ u16 pp_sndPitchUpOne(u16 value)
         return (u16)pp_f2i_u32((f32)value * unk_8002D924);
     }
 }
-
-PPRet pp_thunk_sndPitchUpOne(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_sndPitchUpOne((u16)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_sndPitchUpOne = { "sndPitchUpOne", 0x8001E440u, "i", 'i', 16, pp_thunk_sndPitchUpOne, 'g' };

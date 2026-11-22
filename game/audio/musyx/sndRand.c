@@ -16,11 +16,3 @@ u16 pp_sndRand(void)
     snd_rand.seed = snd_rand.seed * 2822053219u;
     return (u16)(snd_rand.seed >> 6);
 }
-
-PPRet pp_thunk_sndRand(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_sndRand();
-    return r;
-}
-const PPPortInfo pp_info_sndRand = { "sndRand", 0x8001E790u, "", 'i', 16, pp_thunk_sndRand, 'g' };

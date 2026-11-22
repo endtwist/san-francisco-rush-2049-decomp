@@ -17,10 +17,7 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_stage.h"
-#include "native/nat_pireq.h"
-#include "rom_calls.h"
 
 u32 pp_hw_codebook_fetch(u32 id);
 
@@ -67,15 +64,3 @@ u32 pp_hw_codebook_fetch(u32 id)
     nrec = (u16)(nrec + 1);
     return node->unk_8;
 }
-
-/* The request list is the allocator's array in the end state; under the harness the thunk gives the function a host array of the entries it can reach (nat_pireq.h). */
-PPRet pp_thunk_hw_codebook_fetch(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    NatPiWindow window;
-    nat_pireq_open(&window, 1);
-    r.i = pp_hw_codebook_fetch(a[0].v.i);
-    nat_pireq_close(&window);
-    return r;
-}
-const PPPortInfo pp_info_hw_codebook_fetch = { "hw_codebook_fetch", 0x80012234u, "i", 'i', 32, pp_thunk_hw_codebook_fetch, 'o' };

@@ -20,10 +20,7 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
 #include "musyx_native.h"
-#include "rom_calls.h"
 void pp_hw_codebook_cache_age(void);
 void pp_hw_dma_list_reset(void);
 void pp_hw_task_wait(void);
@@ -102,11 +99,3 @@ void pp_snd_audio_frame(void)
     }
     pp_hwIRQLeaveCritical();
 }
-
-PPRet pp_thunk_snd_audio_frame(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_snd_audio_frame();
-    return r;
-}
-const PPPortInfo pp_info_snd_audio_frame = { "snd_audio_frame", 0x80013DECu, "", 'v', 32, pp_thunk_snd_audio_frame, 'g' };

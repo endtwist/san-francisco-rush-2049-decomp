@@ -22,10 +22,7 @@
 #include <math.h>
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_s3d.h"
-#include "native/nat_thunk.h"
-#include "rom_calls.h"
 
 void pp_s3d_emitter_calc(const Emitter *e, f32 *vol, f32 *dop, f32 *px, f32 *py, f32 *pz);
 void pp_salApplyMatrix(const f32 *mat, const f32 *in, f32 *out);
@@ -102,17 +99,3 @@ void pp_s3d_emitter_calc(const Emitter *e, f32 *vol, f32 *dop, f32 *px, f32 *py,
         *pz = zsum / fn;
     }
 }
-
-PPRet pp_thunk_s3d_emitter_calc(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    f32 vol = nt_rdf(a[1].v.i), dop = nt_rdf(a[2].v.i), px = nt_rdf(a[3].v.i), py = nt_rdf(a[4].v.i), pz = nt_rdf(a[5].v.i);
-    pp_s3d_emitter_calc((const Emitter *)nat_obj_at(NAT_SID_Emitter, a[0].v.i), &vol, &dop, &px, &py, &pz);
-    nt_wrf(a[1].v.i, vol);
-    nt_wrf(a[2].v.i, dop);
-    nt_wrf(a[3].v.i, px);
-    nt_wrf(a[4].v.i, py);
-    nt_wrf(a[5].v.i, pz);
-    return r;
-}
-const PPPortInfo pp_info_s3d_emitter_calc = { "s3d_emitter_calc", 0x8001C860u, "iiiiii", 'v', 32, pp_thunk_s3d_emitter_calc, 'o' };

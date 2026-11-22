@@ -9,7 +9,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "musyx_native.h"
 
@@ -29,11 +28,3 @@ void pp_seq_program_map_build(u8 *map, const u8 *record)
         record += 8;
     }
 }
-
-PPRet pp_thunk_seq_program_map_build(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_seq_program_map_build((u8 *)nat_map_host(a[0].v.i), mxr_ptr(a[1].v.i));
-    return r;
-}
-const PPPortInfo pp_info_seq_program_map_build = { "seq_program_map_build", 0x8001785Cu, "ii", 'v', 32, pp_thunk_seq_program_map_build, 'g' };

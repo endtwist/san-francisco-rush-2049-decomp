@@ -11,7 +11,6 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
-#include "rom_calls.h"
 u16 pp_inpGetMidiCtrl(u8 controller, u8 channel, u8 set);
 u8 pp_inpTranslateExCtrl(u8 controller);
 
@@ -33,11 +32,3 @@ u16 pp_inpGetExCtrl(const VoiceState *voice, u8 controller)
     }
     return value;
 }
-
-PPRet pp_thunk_inpGetExCtrl(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_inpGetExCtrl((const VoiceState *)nat_ptr(a[0].v.i), (u8)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_inpGetExCtrl = { "inpGetExCtrl", 0x800215A8u, "ii", 'i', 16, pp_thunk_inpGetExCtrl, 'g' };

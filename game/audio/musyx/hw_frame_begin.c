@@ -10,7 +10,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_idx.h"
 #include "musyx_native.h"
 
@@ -34,11 +33,3 @@ void pp_hw_frame_begin(void)
     *hw.sfd_used_ptr = 0;
     hw.sfd_current->count = 0;   /* the command count of the first block (the halfword at +0 of the buffer) */
 }
-
-PPRet pp_thunk_hw_frame_begin(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_hw_frame_begin();
-    return r;
-}
-const PPPortInfo pp_info_hw_frame_begin = { "hw_frame_begin", 0x80013964u, "", 'v', 32, pp_thunk_hw_frame_begin, 'g' };

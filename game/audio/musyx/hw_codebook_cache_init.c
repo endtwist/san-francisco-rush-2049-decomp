@@ -14,7 +14,6 @@
 #include "musyx_hooks.h"
 #include "native/types.h"
 #include "musyx_native.h"
-#include "rom_calls.h"
 
 void pp_hw_codebook_cache_init(s32 count);
 
@@ -40,11 +39,3 @@ void pp_hw_codebook_cache_init(s32 count)
     nodes[i - 1].next = NULL;
     unk_80038340 = 0;
 }
-
-PPRet pp_thunk_hw_codebook_cache_init(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_hw_codebook_cache_init((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_hw_codebook_cache_init = { "hw_codebook_cache_init", 0x80011F60u, "i", 'v', 32, pp_thunk_hw_codebook_cache_init, 'g' };

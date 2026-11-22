@@ -21,11 +21,3 @@ void pp_hw_task_wait(void)
         hw.task_pending = 0;
     }
 }
-
-PPRet pp_thunk_hw_task_wait(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_hw_task_wait();
-    return r;
-}
-const PPPortInfo pp_info_hw_task_wait = { "hw_task_wait", 0x800118C0u, "", 'v', 32, pp_thunk_hw_task_wait, 'g' };

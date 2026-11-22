@@ -46,11 +46,3 @@ void pp_hw_voices_alloc(u16 count, u32 frequency)
     hw.work_buffer = mx_alloc(664, 0);
     rom_bzero(hw.work_buffer, 664);   /* the work area is mixer scratch read from the image: zeroed there until the mixer takes AudioBlock.work as a native buffer */
 }
-
-PPRet pp_thunk_hw_voices_alloc(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_hw_voices_alloc((u16)a[0].v.i, a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_hw_voices_alloc = { "hw_voices_alloc", 0x80011104u, "ii", 'v', 32, pp_thunk_hw_voices_alloc, 'g' };

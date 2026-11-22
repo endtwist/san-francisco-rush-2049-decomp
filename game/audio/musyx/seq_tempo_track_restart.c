@@ -12,9 +12,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
-#include "rom_calls.h"
 #include "musyx_native.h"
 void pp_seq_tick_rate_update(void);
 void pp_synthSetBpm(u32 value, u8 index);
@@ -48,13 +45,3 @@ void pp_seq_tempo_track_restart(u32 value)
         pp_seq_tick_rate_update();
     }
 }
-
-PPRet pp_thunk_seq_tempo_track_restart(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    mxr_fix(&seq.current_context->timingStartF68);
-    mxr_fix(&seq.current_context->currentF6C);
-    pp_seq_tempo_track_restart(a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_seq_tempo_track_restart = { "seq_tempo_track_restart", 0x80018B3Cu, "i", 'v', 32, pp_thunk_seq_tempo_track_restart, 'g' };

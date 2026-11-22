@@ -8,7 +8,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "rom_calls.h"
 void pp_hwExit(void);
 void pp_s3dExit(void);
 
@@ -22,11 +21,3 @@ void pp_sndQuit(void)
         snd_engine.initialized = 0;
     }
 }
-
-PPRet pp_thunk_sndQuit(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_sndQuit();
-    return r;
-}
-const PPPortInfo pp_info_sndQuit = { "sndQuit", 0x800109C0u, "", 'v', 32, pp_thunk_sndQuit, 'g' };

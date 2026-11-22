@@ -35,11 +35,3 @@ u8 pp_inpTranslateExCtrl(u8 controller)
     }
     return controller;
 }
-
-PPRet pp_thunk_inpTranslateExCtrl(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_inpTranslateExCtrl((u8)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_inpTranslateExCtrl = { "inpTranslateExCtrl", 0x80021548u, "i", 'i', 8, pp_thunk_inpTranslateExCtrl, 'g' };

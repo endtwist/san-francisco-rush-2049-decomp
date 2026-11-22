@@ -18,11 +18,9 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "musyx_native.h"
 #include "native/nat_seq.h"
-#include "rom_calls.h"
 void pp_seq_program_map_build(u8 *map, const u8 *record);
 void pp_synthVolume(u8 volume, u16 time, u8 vGroup, u8 seqMode, u32 seqId);
 void pp_synthSetMusicVolumeType(u8 channel, u8 value);
@@ -147,11 +145,3 @@ u32 pp_seqStartPlay(const u8 *bank_a, const u8 *bank_b, const u8 *program, const
     context->inactiveFC1 = 0;
     return offset;
 }
-
-PPRet pp_thunk_seqStartPlay(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_seqStartPlay(mxr_ptr(a[0].v.i), mxr_ptr(a[1].v.i), mxr_ptr(a[2].v.i), mxr_ptr(a[3].v.i), nat_seq_options_view(a[4].v.i));
-    return r;
-}
-const PPPortInfo pp_info_seqStartPlay = { "seqStartPlay", 0x800178B0u, "iiiii", 'i', 32, pp_thunk_seqStartPlay, 'g' };

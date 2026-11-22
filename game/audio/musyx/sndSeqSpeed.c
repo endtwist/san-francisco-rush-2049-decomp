@@ -10,9 +10,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
-#include "rom_calls.h"
 #include "musyx_native.h"
 void pp_hwEnableIrq(void);
 void pp_hwDisableIrq(void);
@@ -52,11 +49,3 @@ void pp_sndSeqSpeed(u32 identifier, u16 value)
         pp_hwEnableIrq();
     }
 }
-
-PPRet pp_thunk_sndSeqSpeed(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_sndSeqSpeed(a[0].v.i, (u16)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_sndSeqSpeed = { "sndSeqSpeed", 0x80018FA4u, "ii", 'v', 32, pp_thunk_sndSeqSpeed, 'g' };

@@ -8,7 +8,6 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
-#include "rom_calls.h"
 
 void pp_inpSetMidiCtrl(u8 controller, u8 channel, u8 set, u8 value);
 
@@ -25,11 +24,3 @@ void pp_inpSetMidiCtrl(u8 controller, u8 channel, u8 set, u8 value)
     MX_CHECK(controller, midi_ctrl_channels[0].ctrl);
     mx_midi_ctrl(channel, set)[controller] = (u8)(value & 127);
 }
-
-PPRet pp_thunk_inpSetMidiCtrl(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_inpSetMidiCtrl((u8)a[0].v.i, (u8)a[1].v.i, (u8)a[2].v.i, (u8)a[3].v.i);
-    return r;
-}
-const PPPortInfo pp_info_inpSetMidiCtrl = { "inpSetMidiCtrl", 0x80020610u, "iiii", 'v', 32, pp_thunk_inpSetMidiCtrl, 'g' };

@@ -10,9 +10,7 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "musyx_native.h"
-#include "rom_calls.h"
 void pp_seq_modwheel_stream_handle(void);
 void pp_inpSetMidiCtrl(u8 controller, u8 channel, u8 set, u8 value);
 
@@ -75,12 +73,3 @@ void pp_seq_pitchbend_stream_handle(void)
         }
     }
 }
-
-PPRet pp_thunk_seq_pitchbend_stream_handle(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    mxr_fix_context(seq.current_context);   /* the streams are song data: windows of the image */
-    pp_seq_pitchbend_stream_handle();
-    return r;
-}
-const PPPortInfo pp_info_seq_pitchbend_stream_handle = { "seq_pitchbend_stream_handle", 0x8001824Cu, "", 'v', 32, pp_thunk_seq_pitchbend_stream_handle, 'g' };

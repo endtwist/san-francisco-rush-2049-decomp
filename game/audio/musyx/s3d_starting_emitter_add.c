@@ -11,9 +11,7 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
 
 s32 pp_s3d_starting_emitter_add(Emitter *object, f32 distance, f32 first, f32 second, f32 third, f32 fourth);
 
@@ -69,11 +67,3 @@ s32 pp_s3d_starting_emitter_add(Emitter *object, f32 distance, f32 first, f32 se
     s3d.start_queue_count++;
     return 1;
 }
-
-PPRet pp_thunk_s3d_starting_emitter_add(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_s3d_starting_emitter_add((Emitter *)nat_obj_at(NAT_SID_Emitter, a[0].v.i), a[1].v.f, a[2].v.f, a[3].v.f, a[4].v.f, a[5].v.f);
-    return r;
-}
-const PPPortInfo pp_info_s3d_starting_emitter_add = { "s3d_starting_emitter_add", 0x8001DA74u, "ifffff", 'i', 32, pp_thunk_s3d_starting_emitter_add, 'g' };

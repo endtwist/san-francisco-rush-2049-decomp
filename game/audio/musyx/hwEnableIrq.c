@@ -25,11 +25,3 @@ void pp_hwEnableIrq(void)
             }
     }
 }
-
-PPRet pp_thunk_hwEnableIrq(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_hwEnableIrq();
-    return r;
-}
-const PPPortInfo pp_info_hwEnableIrq = { "hwEnableIrq", 0x800145DCu, "", 'v', 32, pp_thunk_hwEnableIrq, 'g' };
