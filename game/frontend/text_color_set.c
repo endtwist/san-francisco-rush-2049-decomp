@@ -12,6 +12,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "rom_calls.h"
+#include "frontend/text_native.h"
 
 void pp_text_color_set(s32 mode);
 
@@ -31,7 +32,7 @@ void pp_text_color_set(s32 mode)
         u32 from, to;
         if (!unk_80118E1C) {
             unk_80118E1C = 1;
-            text_pulse_update();
+            pp_text_pulse_update();
             frame_callback_add(0x800947F0u);
         }
         from = text_80118E28.shadow_color_b;

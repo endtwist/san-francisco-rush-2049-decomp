@@ -12,34 +12,24 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "native/nat_buf.h"
 #include "native/nat_str.h"
 #include "rom_calls.h"
+#include "frontend/text_native.h"
 
 s32 pp_AnimateShifter(s32 arg0);
 
-static void font_lock_set(u32 lock, s32 v)
-{
-    rom_osRecvMesg(lock, 0, 1);
-    text_font_set(v);
-    rom_osSendMesg(lock, 0, 0);
-}
-
 s32 pp_AnimateShifter(s32 arg0)
 {
-    u32 lock = nat_map_n64(&arr_801461C0[4]);
     u8 letter[8];
-    u32 letter_addr;
     s32 n;
     s32 np;
     s32 i;
 
     (void)arg0;
     memset(letter, 0, sizeof letter);
-    letter_addr = nat_frame_local(letter, sizeof letter, 8, 0);
-    text_depth_set(0.0f);
+    pp_text_depth_set(0.0f);
     n = nplayers;
-    font_lock_set(lock, n == 1 ? 0xA : n == 2 ? 0xB : 0xC);
+    pp_text_font_set_locked(n == 1 ? 0xA : n == 2 ? 0xB : 0xC);
     np = nplayers;
     for (i = 0; i < np; i++) {
         const Car *car = &NAT_AT(cars, i);
@@ -48,34 +38,33 @@ s32 pp_AnimateShifter(s32 arg0)
         s32 x;
         s32 y;
         s32 w;
-        u32 name;
+        const u8 *name;
 
         if (hud_80161394.shifter_on == 0) continue;
         if (car->autotrans != 0) continue;
         if (NAT_AT(game_car, car->slot_7C6).place_locked_EF == 1) continue;
-        name = nat_map_n64(nat_str_entry(lang_text.strs, 0x330));
+        name = nat_str_entry(lang_text.strs, 0x330);
         at = &NAT_AT(hud_shifter_pos, np * 4 + i - 4);
         x = (s16)(at->x - 4);
         y = at->y;
-        text_color_set(0);
-        w = text_width(name, -1);
-        text_draw((s32)(s16)(x + 1 - w), (s32)(s16)(y + 1), name);
-        text_color_set(1);
-        w = text_width(name, -1);
-        text_draw((s32)(s16)(x - w), (s32)(s16)y, name);
+        pp_text_color_set(0);
+        w = pp_text_width(name, -1);
+        pp_text_draw((s16)(x + 1 - w), (s16)(y + 1), name);
+        pp_text_color_set(1);
+        w = pp_text_width(name, -1);
+        pp_text_draw((s16)(x - w), (s16)y, name);
         at = &NAT_AT(hud_shifter_pos, nplayers * 4 + i - 4);
         x = (s16)(at->x + 4);
         y = at->y;
         letter[0] = (u8)(gear == -1 ? 'R' : gear == 0 ? 'N' : gear + 0x30);
         letter[1] = 0;
-        text_color_set(0);
-        text_draw((s32)(s16)(x + 1), (s32)(s16)(y + 1), letter_addr);
-        text_color_set(14);
-        text_draw((s32)(s16)x, (s32)(s16)y, letter_addr);
+        pp_text_color_set(0);
+        pp_text_draw((s16)(x + 1), (s16)(y + 1), letter);
+        pp_text_color_set(14);
+        pp_text_draw((s16)x, (s16)y, letter);
         np = nplayers;
     }
-    text_depth_set(-1.0f);
-    nat_local_release(letter);
+    pp_text_depth_set(-1.0f);
     return 1;
 }
 

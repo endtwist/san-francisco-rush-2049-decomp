@@ -14,6 +14,7 @@
 #include "rom_calls.h"
 
 void pp_snd_listeners_update(void);
+void pp_snd_listener_vectors_set(f32 (*node_vectors)[3], const f32 *a, const f32 *b, const f32 *c, const f32 *d);   /* snd_listener_vectors_set.c */
 
 #include <assert.h>
 
@@ -25,8 +26,8 @@ void pp_snd_listeners_update(void)
         if (players[i].handle_44 != -1) {
             u8 model = players[i].raw_0;
             assert(model < sizeof cars / sizeof cars[0]);
-            snd_listener_vectors_set((u32)players[i].handle_44, nat_map_n64(&cars[model].RWR), nat_map_n64(&unk_801141B0),
-                                     nat_map_n64(&views[i].rot_0[6]), nat_map_n64(&views[i].rot_0[3]));
+            pp_snd_listener_vectors_set((f32 (*)[3])nat_ptr((u32)players[i].handle_44 + 12u), cars[model].RWR, &unk_801141B0.x, &views[i].rot_0[6],
+                                        &views[i].rot_0[3]);
         }
     }
 }

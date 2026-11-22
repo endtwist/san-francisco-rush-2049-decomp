@@ -18,6 +18,8 @@
 #include "native/nat_bits.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
+#include "frontend/text_native.h"
+#include "hud/blit_native.h"
 s32 pp_font_char_width(u16 id);
 
 s32 pp_hud_laptime_box_anim(Blit *blit);
@@ -39,7 +41,7 @@ s32 pp_hud_laptime_box_anim(Blit *blit)
         blit->anim_func = 0;
         if (blit->hide != 1) {
             blit->hide = 1;
-            UpdateBlit(nat_map_n64(blit));
+            pp_UpdateBlit(blit);
         }
         return 1;
     }
@@ -55,18 +57,16 @@ s32 pp_hud_laptime_box_anim(Blit *blit)
     }
     if (hide != blit->hide) {
         blit->hide = (s8)hide;
-        UpdateBlit(nat_map_n64(blit));
+        pp_UpdateBlit(blit);
     }
     if (blit->hide != 0) {
         return 1;
     }
-    rom_osRecvMesg(0x801461D0u, 0, 1);
-    text_font_set(nplayers == 1 ? 1 : 2);
-    rom_osSendMesg(0x801461D0u, 0, 0);
+    pp_text_font_set_locked(nplayers == 1 ? 1 : 2);
     width56 = pp_font_char_width(56) + 1;
-    old_spacing = (s8)text_spacing_set(0);
+    old_spacing = (s8)pp_text_spacing_set(0);
     width58 = pp_font_char_width(58) + 1;
-    text_spacing_set(old_spacing);
+    pp_text_spacing_set(old_spacing);
     timer = laptime_timer[player];
     color = &NAT_AT(laptime_color, player);
     if (timer < 3.0f) {
@@ -85,11 +85,11 @@ s32 pp_hud_laptime_box_anim(Blit *blit)
     blit->x = (s16)(anchor->x - text_width / 2);
     blit->width = text_width;
     blit->y = (s16)anchor->y;
-    blit->height = (s16)text_line_height();
+    blit->height = (s16)pp_text_line_height();
     blit->state = 100;
     blit->image = nat_map_n64(color);
     blit->alpha = color->alpha;
-    UpdateBlit(nat_map_n64(blit));
+    pp_UpdateBlit(blit);
     return 1;
 }
 

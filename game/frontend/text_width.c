@@ -15,7 +15,7 @@
 #include "native/nat_font.h"
 #include "native/nat_buf.h"
 #include "rom_calls.h"
-#include "text_native.h"
+#include "frontend/text_native.h"
 
 s32 pp_text_width(const u8 *str, s16 maxlen)
 {

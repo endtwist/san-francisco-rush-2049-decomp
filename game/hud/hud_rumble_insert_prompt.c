@@ -16,20 +16,14 @@
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"
 #include "rom_calls.h"
+#include "frontend/text_native.h"
+#include "hud/blit_native.h"
 
 s32 pp_hud_rumble_insert_prompt(Blit *blt);
 
-static void font_lock_set(u32 lock, s32 v)
-{
-    rom_osRecvMesg(lock, 0, 1);
-    text_font_set(v);
-    rom_osSendMesg(lock, 0, 0);
-}
-
 s32 pp_hud_rumble_insert_prompt(Blit *blt)
 {
-    u32 lock = nat_map_n64(&arr_801461C0[4]);
-    u32 message = nat_map_n64(nat_str_entry(lang_text.strs, 904));
+    const u8 *message = nat_str_entry(lang_text.strs, 904);
     s32 width;
     s32 limit;
     s32 line;
@@ -37,19 +31,19 @@ s32 pp_hud_rumble_insert_prompt(Blit *blt)
     s32 i;
     s32 result;
 
-    font_lock_set(lock, 11);
-    width = text_width(message, -1);
+    pp_text_font_set_locked(11);
+    width = pp_text_width(message, -1);
     if (nplayers >= 3) {
         limit = 160;
     } else {
         limit = nplayers >= 2 ? 240 : 320;
     }
     if (limit + 8 < width) {
-        font_lock_set(lock, 12);
-        width = text_width(message, -1);
+        pp_text_font_set_locked(12);
+        width = pp_text_width(message, -1);
     }
     count = nplayers;
-    line = text_line_height();
+    line = pp_text_line_height();
     for (i = 0; i < count; i++) {
         s32 port = (s32)(((u32)NAT_AT(players, i).car >> 16) & 0xFF);
 
@@ -58,14 +52,18 @@ s32 pp_hud_rumble_insert_prompt(Blit *blt)
                 const HudNameSlot *at = &NAT_AT(hud_name_pos, count * 4 + i - 4);
                 s32 half_w = width / 2;
                 s32 half_h = line / 2;
-                s32 box = ui_box_create(at->x - half_w - 8, at->y - half_h - 4, half_w + at->x + 8, half_h + at->y + 4, 255, 0, i, 1);
+                arr_80116DE4_t *box = pp_ui_box_create(at->x - half_w - 8, at->y - half_h - 4, half_w + at->x + 8, half_h + at->y + 4, 255, 0, i, 1);
+                u32 color_a = NAT_AT(arr_80116198, i).unk_0;
+                u32 color_b = NAT_AT(arr_80116198, i).unk_4;
+                u8 first[4] = { (u8)(color_a >> 24), (u8)(color_a >> 16), (u8)(color_a >> 8), (u8)color_a };      /* the colours as the big-endian bytes of their words */
+                u8 second[4] = { (u8)(color_b >> 24), (u8)(color_b >> 16), (u8)(color_b >> 8), (u8)color_b };
 
-                NAT_AT(rumble_box, i) = box;
-                ui_box_text_pair_set(box, nat_map_n64(&NAT_AT(arr_80116198, i).unk_0), nat_map_n64(&NAT_AT(arr_80116198, i).unk_4));
+                NAT_AT(rumble_box, i) = nat_map_n64(box);
+                pp_ui_box_text_pair_set(box, first, second);
                 count = nplayers;
             }
         } else if (NAT_AT(rumble_box, i) != 0) {
-            ui_box_release(NAT_AT(rumble_box, i));
+            pp_ui_box_release((arr_80116DE4_t *)nat_map_host(NAT_AT(rumble_box, i)));
             NAT_AT(rumble_box, i) = 0;
             count = nplayers;
         }
@@ -75,7 +73,7 @@ s32 pp_hud_rumble_insert_prompt(Blit *blt)
         blt->anim_func = 0;
         if (blt->hide != 1) {
             blt->hide = 1;
-            UpdateBlit(nat_map_n64(blt));
+            pp_UpdateBlit(blt);
         }
         result = 0;
     }

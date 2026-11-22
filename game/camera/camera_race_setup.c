@@ -18,6 +18,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 void pp_car_model_appearance_set(s16 player, u8 mode, s32 apply);
+void pp_car_effects_update(s16 player);   /* objects/car_effects_update.c */
 
 void camera_race_setup(void);
 
@@ -35,7 +36,7 @@ void camera_race_setup(void)
                 if (arr_801439F8[NAT_IDX(slot, 8)] == 0)
                     pp_car_model_appearance_set(slot, car->car_type, 1);
                 arr_801439F8[NAT_IDX(slot, 8)] = 1;
-                car_effects_update(slot);
+                pp_car_effects_update(slot);
             }
             i = (s16)(i + 1);
         } while (i < num_cars);

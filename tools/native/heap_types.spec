@@ -3927,3 +3927,12 @@ struct VoiceReqFreeList 16
   tail     12 u32
 root voice_req_free_list 0x80146138 VoiceReqFreeList 1
 global main_menu_blit 0x803B65B8 BlitDescriptor
+
+# ---- rest2 lane L05 (frontend / hud / camera) ----
+#   the UI box record (32 bytes, 16 of them at 0x80116DE4: ui_box_create): the five blits that draw the box are the pointer words at +12 .. +28
+#   (the four edges and the fill), `parts` replaces the generated words part_vj_part and raw_10
+#   +2 and +6 are two 4-byte colour words the box's blits point at (ui_box_text_pair_set copies them in; `text_a` is the third blit's, `text_b` the others')
+extend arr_80116DE4
+  text_a 2 u8[4]
+  text_b 6 u8[4]
+  parts 12 ptr[5] Blit

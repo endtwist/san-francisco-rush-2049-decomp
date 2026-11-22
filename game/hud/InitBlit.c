@@ -12,6 +12,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+#include "hud/blit_native.h"
 
 #undef InitBlit /* rom_calls.h: the registry call macro of this function */
 

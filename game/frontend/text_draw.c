@@ -12,7 +12,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
-#include "text_native.h"
+#include "frontend/text_native.h"
 
 void pp_text_draw_string(const u8 *str, s16 len);    /* text_draw_string.c */
 s16 pp_object_bytes23_sum(void);                     /* objects/object_bytes23_sum.c */

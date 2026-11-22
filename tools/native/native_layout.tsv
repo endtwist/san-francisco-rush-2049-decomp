@@ -13628,16 +13628,9 @@ member	options_menu_8015273C_t	row_speed	0x0	0	4	1	4	be	f32			N3a.tsv	4
 member	options_menu_rows_t	enabled	0x0	0	4	1	4	be	s32			N3.tsv	7
 member	arr_80116DE4_t	active	0x0	0	1	1	1	be	s8			decomp struct field .active (port generator comment)	4
 member	arr_80116DE4_t	own	0x1	1	1	1	1	be	u8			decomp struct field .own (port generator comment)	2
-member	arr_80116DE4_t	unk_2	0x2	2	1	1	1	be	u8				1
-member	arr_80116DE4_t	unk_3	0x3	3	1	1	1	be	u8				1
-member	arr_80116DE4_t	unk_4	0x4	4	1	1	1	be	u8				1
-member	arr_80116DE4_t	unk_5	0x5	5	1	1	1	be	u8				1
-member	arr_80116DE4_t	unk_6	0x6	6	1	1	1	be	u8				1
-member	arr_80116DE4_t	unk_7	0x7	7	1	1	1	be	u8				1
-member	arr_80116DE4_t	g	0x8	8	1	1	1	be	u8			decomp struct field .g (port generator comment)	1
-member	arr_80116DE4_t	h	0x9	9	1	1	1	be	u8			decomp struct field .h (port generator comment)	1
-member	arr_80116DE4_t	part_vj_part	0xC	12	4	1	4	be	u32			decomp struct field .part (port generator comment)	6
-member	arr_80116DE4_t	raw_10	0x10	16	4	4	4	be	u32			view bytes	0
+member	arr_80116DE4_t	text_a	0x2	2	1	4	1	be	u8			heap_types.spec	20
+member	arr_80116DE4_t	text_b	0x6	6	1	4	1	be	u8			heap_types.spec	20
+member	arr_80116DE4_t	parts	0xC	16	4	5	4	be	ptr	Blit		heap_types.spec	20
 member	code_symbols_t	chars	0x0	0	4	1	4	be	ptr			N3b.tsv	5
 member	code_symbols_inverse_t	index	0x0	0	1	1	1	be	u8			N3b.tsv	2
 member	arr_801170B0_t	unk_0_vj_unk_0	0x0	0	4	1	4	be	s32		raw_3:u8@0,raw_2:u8@1,raw_1:u8@2,unk_0:s8@3		1

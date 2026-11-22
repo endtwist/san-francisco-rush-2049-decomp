@@ -18,6 +18,7 @@
 #include "native/nat_idx.h"
 #include "audio/nat_frame.h"
 #include "rom_calls.h"
+#include "hud/blit_native.h"
 
 static s32 pp_Hidden(Blit *blt, s32 hide);
 s32 pp_AnimateTraffic(Blit *blt);
@@ -41,7 +42,7 @@ static s32 pp_Hidden(Blit *blt, s32 hide)
 {
     if (hide != blt->hide) {
         blt->hide = (s8)hide;
-        UpdateBlit(nat_map_n64(blt));
+        pp_UpdateBlit(blt);
     }
     return blt->hide;
 }
@@ -101,12 +102,12 @@ s32 pp_AnimateTraffic(Blit *blt)
     blt->x = (s16)(blt->x + anchor->x[nat_idx(view, 4)]);
     blt->y = (s16)(blt->y + anchor->y[view]);
     if (m->kind == 2)
-        stat_race_update(nat_map_n64(blt), (s32)m->slot_7C6, pp_f2i_s32((f32)(s32)blt->width * 0.125f), (s32)blt->height);
+        stat_race_update(blt, (s32)m->slot_7C6, pp_f2i_s32((f32)(s32)blt->width * 0.125f), (s32)blt->height);
     else if (m->kind == 1)
-        stat_race_update(nat_map_n64(blt), 5, pp_f2i_s32((f32)(s32)blt->width * 0.125f), (s32)blt->height);
+        stat_race_update(blt, 5, pp_f2i_s32((f32)(s32)blt->width * 0.125f), (s32)blt->height);
     blt->x = (s16)(blt->x - pp_div_s32(width, 2));
     blt->y = (s16)(blt->y - pp_div_s32(height, 2));
-    UpdateBlit(nat_map_n64(blt));
+    pp_UpdateBlit(blt);
     return 1;
 }
 

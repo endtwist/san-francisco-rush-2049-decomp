@@ -15,7 +15,7 @@
 #include "native/nat_font.h"
 #include "native/nat_buf.h"
 #include "rom_calls.h"
-#include "text_native.h"
+#include "frontend/text_native.h"
 void pp_draw_tex_rect(s32 x, s32 y, s32 right, s32 bottom, s32 s, s32 t);
 void pp_ui_clip_rect_set(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 

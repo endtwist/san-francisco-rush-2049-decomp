@@ -14,6 +14,8 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
+#include "frontend/text_native.h"
+#include "hud/blit_native.h"
 s32 pp_font_char_width(u16 id);
 
 s32 pp_hud_elapsed_bg_anim(Blit *blit);
@@ -29,7 +31,7 @@ s32 pp_hud_elapsed_bg_anim(Blit *blit)
     disabled = (blit->anim_id == 1 && nplayers >= 2) || (blit->anim_id == 2 && nplayers < 2);
     if (disabled != blit->hide) {
         blit->hide = (s8)disabled;
-        UpdateBlit(nat_map_n64(blit));
+        pp_UpdateBlit(blit);
     }
     if (blit->hide) {
         blit->anim_func = 0;
@@ -38,24 +40,22 @@ s32 pp_hud_elapsed_bg_anim(Blit *blit)
     disabled = (gstate & 8) != 0 || (gstate & 0x400000) == 0 || clock_on == 0;
     if (disabled != blit->hide) {
         blit->hide = (s8)disabled;
-        UpdateBlit(nat_map_n64(blit));
+        pp_UpdateBlit(blit);
     }
     if (blit->hide) {
         return 1;
     }
-    rom_osRecvMesg(0x801461D0u, 0, 1);
-    text_font_set(nplayers == 1 ? 1 : 2);
-    rom_osSendMesg(0x801461D0u, 0, 0);
+    pp_text_font_set_locked(nplayers == 1 ? 1 : 2);
     width56 = pp_font_char_width(56) + 1;
-    old_spacing = (s8)text_spacing_set(0);
+    old_spacing = (s8)pp_text_spacing_set(0);
     width58 = pp_font_char_width(58) + 1;
-    text_spacing_set(old_spacing);
+    pp_text_spacing_set(old_spacing);
     anchor = &NAT_AT(elapsed_bg_pos, nplayers - 1);
     blit->x = (s16)(anchor->x - (width56 * 7 + width58 * 2) / 2);
     blit->y = (s16)(anchor->y - 1);
     blit->state = 100;
     blit->alpha = unk_80116187;
-    UpdateBlit(nat_map_n64(blit));
+    pp_UpdateBlit(blit);
     return 1;
 }
 

@@ -10,39 +10,10 @@
 #include "native/types.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
+#include "frontend/text_native.h"
 
-static void pp_gfx_lock(void);
-static void pp_gfx_unlock(void);
-static s32 pp_font_set(s32 font);
+void pp_audio_options_title_box_set(void);   /* frontend/audio_options_title_box_set.c */
 s32 pp_audio_options_boxes_create_once(s32 arg0);
-
-static
-void pp_gfx_lock(void)
-{
-    {
-        rom_osRecvMesg(0x801461D0u, 0, 1);
-    }
-}
-
-static
-void pp_gfx_unlock(void)
-{
-    {
-        rom_osSendMesg(0x801461D0u, 0, 0);
-    }
-}
-
-static
-s32 pp_font_set(s32 font)
-{
-    {
-        s32 old;
-        pp_gfx_lock();
-        old = text_font_set(font);
-        pp_gfx_unlock();
-        return old;
-    }
-}
 
 s32 pp_audio_options_boxes_create_once(s32 arg0)
 {
@@ -50,13 +21,13 @@ s32 pp_audio_options_boxes_create_once(s32 arg0)
 
     if (!audio_options.boxes_created) {
         if (!(gstate & 2080636926u)) {
-            pp_font_set(13);
+            pp_text_font_set_locked(13);
             audio_options.controller_flag = (s8)!NAT_AT(pads, unk_8015698C).connected;
-            audio_options_title_box_set();
-            h = (s16)((s16)text_line_height() * 2 + 10);
-            pp_font_set(10);
-            ui_box_create(audio_options.layout_x - 8, h - 4, audio_options.layout_width + audio_options.layout_x + 8,
-                          h + audio_options.layout_height + 4, 176, 0, 0, 0);
+            pp_audio_options_title_box_set();
+            h = (s16)((s16)pp_text_line_height() * 2 + 10);
+            pp_text_font_set_locked(10);
+            pp_ui_box_create(audio_options.layout_x - 8, h - 4, audio_options.layout_width + audio_options.layout_x + 8,
+                              h + audio_options.layout_height + 4, 176, 0, 0, 0);
         }
         audio_options.boxes_created = 1;
     }

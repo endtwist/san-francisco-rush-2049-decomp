@@ -10,6 +10,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+#include "hud/blit_native.h"
 
 void pp_RenameBlit(Blit *blit, u32 name, s32 preserve);
 
@@ -23,9 +24,9 @@ void pp_RenameBlit(Blit *blit, u32 name, s32 preserve)
         ti = (u32)MBOX_FindTexture_Err(blit->name, nat_map_n64(&blit->tex_index), 0, (s8)(lang.unk_0_0 - 1), 1);
         blit->info = (heap_80097798_16416 *)nat_ptr(ti);
     } else {
-        InitBlit(nat_map_n64(blit));
+        InitBlit(blit);
     }
-    UpdateBlit(nat_map_n64(blit));
+    pp_UpdateBlit(blit);
 }
 
 PPRet pp_thunk_RenameBlit(const PPArg *a)

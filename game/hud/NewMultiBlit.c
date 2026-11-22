@@ -13,6 +13,7 @@
 #include "native/nat.h"
 #include "native/nat_thunk.h"
 #include "rom_calls.h"
+#include "hud/blit_native.h"
 
 #undef UpdateBlit
 #undef RemoveBlit

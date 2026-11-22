@@ -12,6 +12,7 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
+#include "hud/blit_native.h"
 
 Blit *pp_NewBlit(u32 owner, s32 x, s32 y);
 
@@ -33,9 +34,9 @@ Blit *pp_NewBlit(u32 owner, s32 x, s32 y)
     object->anim_id = (u32)-1;
     object->unk_30 = -1;
     object->unk_38 = 0;
-    InitBlit(nat_map_n64(object));
+    InitBlit(object);
     object->render_slot = (u16)(s16)ZOID_AddBlit(object->tex_index, 0, 0, x, y, -1, -1);
-    UpdateBlit(nat_map_n64(object));
+    pp_UpdateBlit(object);
     return object;
 }
 

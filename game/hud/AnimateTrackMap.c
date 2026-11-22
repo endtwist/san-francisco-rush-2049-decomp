@@ -13,6 +13,7 @@
  */
 #include "pp_rt.h"
 #include "rom_calls.h"
+#include "hud/blit_native.h"
 #include "native/nat_idx.h"
 #include "native/nat_buf.h"
 #include "native/nat_track_b6.h"
@@ -52,7 +53,7 @@ s32 pp_AnimateTrackMap(Blit *blt, u8 *texels, const RoadPointV *route_pts)
     hide = nplayers >= 5 || unk_80156B88.unk_54 == 0;
     if (hide != blt->hide) {
         blt->hide = (s8)hide;
-        UpdateBlit(nat_map_n64(blt));
+        pp_UpdateBlit(blt);
     }
     if (blt->hide)
         return 1;
@@ -66,7 +67,7 @@ s32 pp_AnimateTrackMap(Blit *blt, u8 *texels, const RoadPointV *route_pts)
         blt->anim_id = blt->anim_id & 15;
         blt->x = (s16)(map_origin[nat_idx(nplayers - 1, 4)].x - pp_div_s32(size, 2));
         blt->y = (s16)(map_origin[nat_idx(nplayers - 1, 4)].y - pp_div_s32(size, 2));
-        UpdateBlit(nat_map_n64(blt));
+        pp_UpdateBlit(blt);
     }
     dx = map_max - map_min;
     dz = hud_801407B8.map_max_z - unk_801407D8;

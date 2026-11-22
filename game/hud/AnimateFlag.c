@@ -21,6 +21,8 @@
 #include "native/nat_bounds.h"
 #include "native/nat_idx.h"
 #include "rom_calls.h"
+#include "frontend/text_native.h"
+#include "hud/blit_native.h"
 #include "render/rdl_text.h"
 
 void pp_text_printf(s32 x, s32 y, const u8 *fmt, const RdlArg *args);
@@ -38,15 +40,8 @@ static void hide_set(Blit *blt, s32 hide)
 {
     if (hide != blt->hide) {
         blt->hide = (s8)hide;
-        UpdateBlit(nat_map_n64(blt));
+        pp_UpdateBlit(blt);
     }
-}
-
-static void font_set_locked(u32 lock, s32 font)
-{
-    rom_osRecvMesg(lock, 0, 1);
-    text_font_set(font);
-    rom_osSendMesg(lock, 0, 0);
 }
 
 s32 pp_AnimateFlag(Blit *blt)
@@ -96,20 +91,19 @@ s32 pp_AnimateFlag(Blit *blt)
     hide_set(blt, hide);
     if (blt->hide != 0) {
         if (game_mode != 1 && !(gstate & 8)) {
-            u32 lock = nat_map_n64(&arr_801461C0[4]); /* 0x801461D0 */
-            const RdlArg lap_args[] = { { 'i', { .i = laps_left } }, { 0, { .i = 0 } } };
+                    const RdlArg lap_args[] = { { 'i', { .i = laps_left } }, { 0, { .i = 0 } } };
 
-            font_set_locked(lock, nplayers < 4 ? 6 : 7);
-            text_depth_set(0.0f);
+            pp_text_font_set_locked(nplayers < 4 ? 6 : 7);
+            pp_text_depth_set(0.0f);
             justify_v = 1;
             justify = 1;
-            text_color_set(0);
+            pp_text_color_set(0);
             pp_text_printf((s32)(s16)(x + 1), (s32)(s16)(y + 1), &hud_text[LAP_FMT_SHADOW], lap_args);
-            text_color_set(11);
+            pp_text_color_set(11);
             pp_text_printf((s32)(s16)x, (s32)(s16)y, &hud_text[LAP_FMT_FACE], lap_args);
             justify_v = 3;
             justify = 0;
-            text_depth_set(-1.0f);
+            pp_text_depth_set(-1.0f);
         }
     } else {
         if (mirror_b.unk_0_0 != 0)
@@ -121,7 +115,7 @@ s32 pp_AnimateFlag(Blit *blt)
             blt->unk_30 = 100;
             blt->anim_id = pp_rem_u32(blt->anim_id + 1, 5u);
         }
-        stat_race_update(nat_map_n64(blt), blt->anim_id, (s32)blt->width, (s32)blt->width);
+        stat_race_update(blt, blt->anim_id, (s32)blt->width, (s32)blt->width);
     }
     return 1;
 }

@@ -11,6 +11,8 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
+#include "frontend/text_native.h"
+#include "hud/blit_native.h"
 void pp_UpdateBlit(Blit *spr);
 s32 pp_font_char_width(u16 id);
 
@@ -43,9 +45,7 @@ s32 pp_hud_speed_bg_anim(Blit *obj)
     }
     if (hide != cur) { obj->hide = (s8)hide; APPLY(obj); cur = obj->hide; }
     if (cur != 0) return 1;
-    rom_osRecvMesg(nat_map_n64(&arr_801461C0[4]), 0, 1);
-    pp_text_font_set(nplayers == 1 ? 4 : 1);
-    rom_osSendMesg(nat_map_n64(&arr_801461C0[4]), 0, 0);
+    pp_text_font_set_locked(nplayers == 1 ? 4 : 1);
     sh = pp_font_char_width(0x38);
     n = nplayers;
     /* the entry of player idx among n players: 4 entries per player count (flat index n * 4 + idx) */

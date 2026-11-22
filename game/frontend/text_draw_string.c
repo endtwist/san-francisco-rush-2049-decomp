@@ -16,7 +16,7 @@
 #include "native/nat_buf.h"
 #include "native/nat_text.h"
 #include "rom_calls.h"
-#include "text_native.h"
+#include "frontend/text_native.h"
 u8 *pp_strcpy(u8 *dest, const u8 *src);                  /* libc/strcpy.c */
 u8 *pp_strncpy(u8 *dest, const u8 *src, u32 n);          /* libc/strncpy.c */
 s32 pp_text_byte_len(const u8 *str, s16 max);

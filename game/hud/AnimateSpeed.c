@@ -14,30 +14,18 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "native/nat_buf.h"
 #include "native/nat_str.h"
 #include "native/nat_font.h"
 #include "rom_calls.h"
-void pp_text_draw(s16 x, s16 y, const u8 *object);
-void pp_text_font_tables_refresh(s32 force);
+#include "frontend/text_native.h"
 s32 pp_font_char_width(u16 id);
 
 s32 pp_AnimateSpeed(s32 arg0);
 
-static void locked_slot(u32 lock, s32 sel)
-{
-    rom_osRecvMesg(lock, 0, 1);
-    text_font_set(sel);
-    rom_osSendMesg(lock, 0, 0);
-}
-
 s32 pp_AnimateSpeed(s32 arg0)
 {
-    u32 lock = nat_map_n64(&arr_801461C0[4]);      /* 0x801461D0 */
-    u8 buf[4];                                     /* 2-byte string: char, NUL (frame +0x114) */
-    u8 digits[4];                                  /* 3 ASCII digits (frame +0x118) */
-    u32 buf_addr;
-    u32 digits_addr;
+    u8 buf[4];                                     /* 2-byte string: char, NUL */
+    u8 digits[4];                                  /* 3 ASCII digits */
     s32 step, i;
 
     (void)arg0;                                    /* ROM only spills it to its home slot */
@@ -45,13 +33,10 @@ s32 pp_AnimateSpeed(s32 arg0)
         return 1;
     memset(buf, 0, sizeof buf);
     memset(digits, 0, sizeof digits);
-    buf_addr = nat_frame_local(buf, sizeof buf, 0x120, 0x114);
-    digits_addr = nat_frame_local(digits, sizeof digits, 0x120, 0x118);
-    (void)digits_addr;
-    text_depth_set(0.0f);
+    pp_text_depth_set(0.0f);
     justify_v = 3;
     justify = 1;
-    locked_slot(lock, nplayers == 1 ? 4 : 1);
+    pp_text_font_set_locked(nplayers == 1 ? 4 : 1);
     step = pp_font_char_width(0x38) + 1;
 
     for (i = 0; i < nplayers; i++) {
@@ -79,7 +64,7 @@ s32 pp_AnimateSpeed(s32 arg0)
         digits[0] = (u8)(pp_rem_s32(pp_f2i_s32(f6), 10) + 0x30);
         digits[1] = (u8)(pp_rem_s32(pp_f2i_s32(f0 / 10.0f), 10) + 0x30);
         digits[2] = (u8)(pp_rem_s32(pp_f2i_s32(f0), 10) + 0x30);
-        locked_slot(lock, np == 1 ? 4 : 1);
+        pp_text_font_set_locked(np == 1 ? 4 : 1);
 
         y16 = (s16)y;                              /* lh 0x10a(sp): low half of the y word */
         for (k = 0; k != 3; k++, x += step) {
@@ -89,13 +74,13 @@ s32 pp_AnimateSpeed(s32 arg0)
             c = digits[k];
             if (c != 0x3A && c != 0x2E) {          /* not ':' / '.': draw the '8' ghost first */
                 buf[0] = 0x38;
-                text_color_set(0);
-                text_draw((s32)(s16)x, (s32)y16, buf_addr);
+                pp_text_color_set(0);
+                pp_text_draw((s16)x, y16, buf);
                 c = digits[k];
             }
             buf[0] = c;
-            text_color_set(14);
-            text_draw((s32)(s16)x, (s32)y16, buf_addr);
+            pp_text_color_set(14);
+            pp_text_draw((s16)x, y16, buf);
         }
 
         x = NAT_AT(speedo_pos, nplayers * 4 + i).x;
@@ -107,19 +92,17 @@ s32 pp_AnimateSpeed(s32 arg0)
         bank = nat_font_current();
         d = (s16)(bank->hdr.b3 + t1);
         ylab = y + d - 4;
-        locked_slot(lock, 12);
+        pp_text_font_set_locked(12);
         lab = nat_str_entry(lang_text.strs, metric != 0 ? 0x32C : 0x328);
-        text_color_set(0);
+        pp_text_color_set(0);
         pp_text_draw((s32)(s16)(x + 1), (s32)(s16)(ylab + 1), lab);
         lab = nat_str_entry(lang_text.strs, metric != 0 ? 0x32C : 0x328);
-        text_color_set(1);
+        pp_text_color_set(1);
         pp_text_draw((s32)(s16)x, (s32)(s16)ylab, lab);
     }
     justify_v = 3;
     justify = 0;
-    text_depth_set(-1.0f);
-    nat_local_release(buf);
-    nat_local_release(digits);
+    pp_text_depth_set(-1.0f);
     return 1;
 }
 

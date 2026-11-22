@@ -10,7 +10,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "rom_calls.h"
-#include "text_native.h"
+#include "frontend/text_native.h"
 
 void pp_res_slot_activate(s32 index);   /* memory/res_slot_activate.c */
 s32 pp_res_slot_find(s32 arg0, s8 arg1);   /* memory/res_slot_find.c */
@@ -38,11 +38,14 @@ s32 pp_text_font_set(s32 selection)
 }
 
 /* the font changes under the text display lock (the HUD callbacks that draw text switch fonts this way) */
-void pp_text_font_set_locked(s32 selection)
+s32 pp_text_font_set_locked(s32 selection)
 {
+    s32 old;
+
     pp_text_lock_acquire();
-    pp_text_font_set(selection);
+    old = pp_text_font_set(selection);
     pp_text_lock_release();
+    return old;
 }
 
 PPRet pp_thunk_text_font_set(const PPArg *a)

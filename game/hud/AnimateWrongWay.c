@@ -16,16 +16,18 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_idx.h"
-#include "native/nat_thunk.h"
+#include "native/nat_str.h"
 #include "rom_calls.h"
+#include "frontend/text_native.h"
 
 s32 pp_AnimateWrongWay(s32 arg0);
 
-/* the N64 address of the "wrong way" string: word 26 of the language string table */
-static u32 warning_text(void)
+/* the "wrong way" string: entry 26 of the language string table */
+static const u8 *warning_text(void)
 {
-    return nt_rd32(nat_map_n64(lang_text.strs) + 0x68u);
+    return nat_str_entry(lang_text.strs, 0x68u);
 }
+
 
 s32 pp_AnimateWrongWay(s32 arg0)
 {
@@ -35,7 +37,7 @@ s32 pp_AnimateWrongWay(s32 arg0)
     (void)arg0;
     if (game_mode == 5)
         return 1;
-    text_depth_set(0.0f);
+    pp_text_depth_set(0.0f);
     n = nplayers;
     justify = 1;
     justify_v = 1;
@@ -65,29 +67,26 @@ s32 pp_AnimateWrongWay(s32 arg0)
         if (d < 2.0f)
             continue;
         {
-            u32 lock = nat_map_n64(&arr_801461C0[4]);
             const HudAnchorRow *anchor;
             s32 x;
             s32 y;
 
-            rom_osRecvMesg(lock, 0, 1);
-            text_font_set(n == 1 ? 10 : 11);
-            rom_osSendMesg(lock, 0, 0);
+            pp_text_font_set_locked(n == 1 ? 10 : 11);
             screen_fade_set(unk_8017A630 * 255.0f);
             anchor = &NAT_AT(wrong_way_anchor, nplayers - 1);
             x = anchor->x[nat_idx(i, 4)];
             y = anchor->y[i];
-            text_color_set(0);
-            text_draw((s32)(s16)(x + 1), (s32)(s16)(y + 1), warning_text());
-            text_color_set(14);
-            text_draw((s32)(s16)x, (s32)(s16)y, warning_text());
+            pp_text_color_set(0);
+            pp_text_draw((s16)(x + 1), (s16)(y + 1), warning_text());
+            pp_text_color_set(14);
+            pp_text_draw((s16)x, (s16)y, warning_text());
         }
         n = nplayers;
     }
     justify_v = 3;
     justify = 0;
     screen_fade_set(-1.0f);
-    text_depth_set(-1.0f);
+    pp_text_depth_set(-1.0f);
     return 1;
 }
 
