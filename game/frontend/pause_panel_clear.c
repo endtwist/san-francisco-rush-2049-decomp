@@ -5,9 +5,8 @@
  * (ui_boxes_release_all).
  *
  * Native: the player's profile is players[i].handle_48 -> default_car entry -> ProfileSlot (link +44: the loaded profile); a player without a
- * handle has none loaded. The blits are the words of pause_panel (blit addresses handed to RemoveBlit); the panel kind is the global word
- * walk_disable (the model's name for 0x801170FC). profile_options_sync, RemoveBlit and ui_boxes_release_all stay registry calls with the N64
- * address of the handle.
+ * handle has none loaded. The blits are the Blit pointers of pause_panel; the panel kind is the global word
+ * walk_disable (the model's name for 0x801170FC). profile_options_sync, RemoveBlit and ui_boxes_release_all are direct calls.
  *
  * ROM: 0x800B4E68 (328 bytes)
  */
@@ -16,6 +15,11 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
+#undef RemoveBlit
+#undef profile_options_sync
+void RemoveBlit(Blit *blit);
+void pp_profile_options_sync(ProfileRef *handle);
+void pp_ui_boxes_release_all(s32 arg0);
 
 void pp_pause_panel_clear(void);
 
@@ -25,15 +29,15 @@ void pp_pause_panel_clear(void)
 
     switch ((u32)walk_disable) {
     case 0u:
-        if (pause_panel.blit_kind_1) {
+        if (pause_panel.blit_kind_1 != NULL) {
             RemoveBlit(pause_panel.blit_kind_1);
-            pause_panel.blit_kind_1 = 0;
+            pause_panel.blit_kind_1 = NULL;
         }
         for (i = 0; i < num_humans; i++) {
             default_car_t *handle = NAT_AT(players, i).handle_48;
 
             if (handle != NULL && handle->object->next != NULL) {
-                profile_options_sync(nat_map_n64(handle));
+                pp_profile_options_sync((ProfileRef *)handle);
             }
         }
         /* fall through */
@@ -45,26 +49,26 @@ void pp_pause_panel_clear(void)
     case 6u:
     case 7u:
     case 8u:
-        if (pause_panel.blit_shared) {
+        if (pause_panel.blit_shared != NULL) {
             RemoveBlit(pause_panel.blit_shared);
-            pause_panel.blit_shared = 0;
+            pause_panel.blit_shared = NULL;
         }
-        if (pause_panel.blit_kind_6) {
+        if (pause_panel.blit_kind_6 != NULL) {
             RemoveBlit(pause_panel.blit_kind_6);
-            pause_panel.blit_kind_6 = 0;
+            pause_panel.blit_kind_6 = NULL;
         }
-        if (pause_panel.blit_kind_8) {
+        if (pause_panel.blit_kind_8 != NULL) {
             RemoveBlit(pause_panel.blit_kind_8);
-            pause_panel.blit_kind_8 = 0;
+            pause_panel.blit_kind_8 = NULL;
         }
-        if (pause_panel.blit_kind_7) {
+        if (pause_panel.blit_kind_7 != NULL) {
             RemoveBlit(pause_panel.blit_kind_7);
-            pause_panel.blit_kind_7 = 0;
+            pause_panel.blit_kind_7 = NULL;
         }
         break;
     }
-    ui_boxes_release_all(0);
-    pause_panel.box = 0;
+    pp_ui_boxes_release_all(0);
+    pause_panel.box = NULL;
 }
 
 PPRet pp_thunk_pause_panel_clear(const PPArg *a)

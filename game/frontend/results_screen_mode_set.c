@@ -11,52 +11,58 @@
  * results_80146208 (mode 2), results_menu_boxes[3] (mode 4: title and two panels) and results_title_boxes[2] (mode 5), the
  * per-player rectangles are results_player_boxes[(nplayers - 1) * 4 + player] (ResultsBox: x, y, w, h), the mode-5 table selector is
  * results.record_kind, the title string comes out of lang_text as in results_standings_text, the ghost save row is ghost_save_row and the
- * ghost's port byte ghost.save_port. A box handle is the id ui_box_create answers (an N64 address of the box record the UI code
- * owns); the UI, text, blit and tick calls stay registry calls. A player index or player count outside the tables is a fault (the original read
- * and wrote the neighbouring words).
+ * ghost's port byte ghost.save_port. A box handle is the box record ui_box_create answers (a pointer into the UI box table); the looping blit is a
+ * Blit chain made from the descriptor results_blit. The text, blit and box calls are direct; the tick and the text lock stay registry calls. A player index
+ * or player count outside the tables is a fault (the original read and wrote the neighbouring words).
  */
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_idx.h"
 #include "native/nat_str.h"
+#include "native/nat_locks.h"
 #include "rom_calls.h"
+#undef ui_box_release
+#undef RemoveBlit
+void pp_ui_box_release(arr_80116DE4_t *box);
+void RemoveBlit(Blit *blit);
+Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits);
+s32 pp_text_width(const u8 *str, s16 maxlen);
+s16 pp_text_line_height(void);
+void pp_results_standings_text(void);
+void pp_results_boxes_free(void);
+arr_80116DE4_t * pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
+s32 pp_text_font_set(s32 selection);
+void pp_ghost_record_match(s32 idx);
 
 /* the box rectangles table has four player counts of four rectangles */
 #define RESULTS_BOX_ROWS 16
 
 /* a registered box handle: released and cleared when set */
-static void box_clear(u32 *handle)
+static void box_clear(arr_80116DE4_t **handle)
 {
-    if (*handle != 0) {
-        ui_box_release(*handle);
-        *handle = 0;
+    if (*handle != NULL) {
+        pp_ui_box_release(*handle);
+        *handle = NULL;
     }
 }
 
-static u32 box_create(s32 x, s32 y, s32 right, s32 bottom, u32 colour)
+static arr_80116DE4_t *box_create(s32 x, s32 y, s32 right, s32 bottom, u32 colour)
 {
-    return (u32)ui_box_create(x, y, right, bottom, colour, 0, 0, 0);
+    return pp_ui_box_create(x, y, right, bottom, colour, 0, 0, 0);
 }
 
 /* the text under the font of the given size, taken under the text lock */
-static void font_locked(s32 font)
-{
-    rom_osRecvMesg(0x801461D0u, 0, 1);
-    text_font_set(font);
-    rom_osSendMesg(0x801461D0u, 0, 0);
-}
-
 /* a box for the player rectangles of the current player count (0xB0 is the panel colour) */
 static void player_boxes_make(void)
 {
     s32 i;
 
     for (i = 0; i < num_humans; i++) {
-        u32 *handle = &results_boxes[nat_idx(i, 4)].handle;
+        arr_80116DE4_t **handle = &results_boxes[nat_idx(i, 4)].handle;
         const ResultsBox *rect;
 
-        if (*handle != 0)
+        if (*handle != NULL)
             continue;
         rect = &results_player_boxes[nat_idx((nplayers - 1) * 4 + i, RESULTS_BOX_ROWS)];
         *handle = box_create(rect->x, rect->y, rect->w + rect->x, rect->h + rect->y, 0xB0u);
@@ -64,11 +70,11 @@ static void player_boxes_make(void)
     viScheduleTick(600.0f);
 }
 
-/* the title box: centred on the width of the string object `obj` (an N64 address of a language string) */
-static u32 title_box_make(u32 obj)
+/* the title box: centred on the width of the string `obj` */
+static arr_80116DE4_t *title_box_make(const u8 *obj)
 {
-    s32 width = text_width(obj, -1);
-    s32 line = text_line_height();
+    s32 width = pp_text_width(obj, -1);
+    s32 line = pp_text_line_height();
     s32 half = width / 2;
 
     return box_create(0x98 - half, 6, half + 0xA8, line + 0xE, 0xB0u);
@@ -84,9 +90,9 @@ void pp_results_screen_mode_set(s32 mode)
 
     if (mode == cur)
         return;
-    if (snd_1148CC != 0) {
+    if (snd_1148CC != NULL) {
         RemoveBlit(snd_1148CC);
-        snd_1148CC = 0;
+        snd_1148CC = NULL;
         cur = cur_80140B20;
     }
     switch (cur) {                                   /* tear down the old mode */
@@ -111,7 +117,7 @@ void pp_results_screen_mode_set(s32 mode)
     shown = mode;
     switch (mode) {                                  /* set up the new mode */
     case 0:
-        results_boxes_free();
+        pp_results_boxes_free();
         shown = cur_80140B20;
         break;
     case 1:
@@ -125,49 +131,49 @@ void pp_results_screen_mode_set(s32 mode)
         shown = cur_80140B20;
         break;
     case 4:
-        if (results_menu_boxes[0].handle == 0) {
-            font_locked(0xD);
-            results_menu_boxes[0].handle = title_box_make(0x80120600u);
+        if (results_menu_boxes[0].handle == NULL) {
+            nat_font_set_locked(0xD);
+            results_menu_boxes[0].handle = title_box_make(results_title_text);
         }
-        if (results_menu_boxes[1].handle == 0) {
+        if (results_menu_boxes[1].handle == NULL) {
             s32 line;
 
-            font_locked(0xA);
-            line = text_line_height();
+            nat_font_set_locked(0xA);
+            line = pp_text_line_height();
             results_menu_boxes[1].handle = box_create(0x5B, 0x33, 0xE5, line * 3 + 0x3B, 0xB0u);
         }
-        if (results_menu_boxes[2].handle == 0) {
+        if (results_menu_boxes[2].handle == NULL) {
             s32 line;
 
-            font_locked(0xA);
-            line = text_line_height();
+            nat_font_set_locked(0xA);
+            line = pp_text_line_height();
             results_menu_boxes[2].handle = box_create(0x5B, 0x6A, 0xE5, line * 5 + 0x72, 0xB0u);
         }
         viScheduleTick(600.0f);
         ghost_save_row = 0;
         ghost.save_port = 0;
         for (i = 0; i != 4; i++)
-            ghost_record_match(i);
+            pp_ghost_record_match(i);
         shown = cur_80140B20;
         break;
     case 5:
         results.record_kind = game_mode == 2 ? 2 : 0;
-        results_standings_text();
-        if (results_title_boxes[0].handle == 0) {
-            u32 obj;
+        pp_results_standings_text();
+        if (results_title_boxes[0].handle == NULL) {
+            const u8 *obj;
 
-            font_locked(0xD);
-            obj = nat_be32(lang_text.strings, (u32)nat_be16(lang_text.header, 0x36) * 4u + (u32)(results.record_kind * 4));
+            nat_font_set_locked(0xD);
+            obj = nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 0x36) * 4u + (u32)(results.record_kind * 4));
             results_title_boxes[0].handle = title_box_make(obj);
         }
-        if (results_title_boxes[1].handle == 0)
+        if (results_title_boxes[1].handle == NULL)
             results_title_boxes[1].handle = box_create(8, 0x4B, 0x138, 0xC8, 0xB0u);
         viScheduleTick(game_mode == 2 ? 30.0f : 15.0f);
         shown = cur_80140B20;
         break;
     }
     if (shown != 0)
-        snd_1148CC = NewMultiBlit(0, 0, nat_map_n64(&unk_801148A8), 1);
+        snd_1148CC = pp_NewMultiBlit(0, 0, &results_blit, 1);
 }
 
 PPRet pp_thunk_results_screen_mode_set(const PPArg *a)

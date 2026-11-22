@@ -14,12 +14,7 @@
 
 arr_80116DE4_t *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
 Blit *pp_NewBlit(u32 owner, s32 x, s32 y);   /* hud/NewBlit.c */
-
-/* The five blit handles of a box record (words at +12 to +28; the model holds the first as part_vj_part and the rest as raw_10). */
-static u32 *ui_box_handle(arr_80116DE4_t *box, s32 i)
-{
-    return i == 0 ? &box->part_vj_part : &NAT_AT(box->raw_10, i - 1);
-}
+void pp_ui_box_move_record(const arr_80116DE4_t *box, s32 x1, s32 y1, s32 x2, s32 y2);    /* ui_box_move.c */
 
 /* With no free group the result is the position after the last one (the original's group pointer has run off the table: a value, never
  * dereferenced here); the caller passes it back to the box functions, which take a group by address. */
@@ -57,9 +52,8 @@ arr_80116DE4_t *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 
     group->own = (u8)own;
     group->active = 1;
     for (i = 0; i < 5; i++) {
-        u32 *handle = ui_box_handle(group, i);
         part[i] = pp_NewBlit(0, x1, y1);
-        *handle = nat_map_n64(part[i]);
+        group->parts[i] = part[i];
         part[i]->alpha = (u8)style;
         part[i]->image = nat_map_n64(&group->unk_2);
         part[i]->anim_func = (u32)word40;
@@ -71,7 +65,7 @@ arr_80116DE4_t *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 
     part[1]->image = nat_map_n64(&group->unk_6);
     part[3]->image = nat_map_n64(&group->unk_6);
     part[4]->image = nat_map_n64(&group->unk_6);
-    ui_box_move(nat_map_n64(group), (u32)x1, (u32)y1, (u32)x2, (u32)y2);
+    pp_ui_box_move_record(group, x1, y1, x2, y2);
     return group;
 }
 

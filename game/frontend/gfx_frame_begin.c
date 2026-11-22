@@ -18,6 +18,11 @@
 #include "native/nat.h"
 #include "native/nat_gfx3d.h"
 #include "rom_calls.h"
+#undef split_views_setup_2p_narrow
+#undef text_style_reset
+s32 split_views_setup_2p_narrow(s32 players);
+void text_style_reset(void);
+void pp_ui_dl_begin(void);
 
 void pp_gfx_frame_begin(void);
 
@@ -116,7 +121,7 @@ void pp_gfx_frame_begin(void)
             osViSetSpecialFeatures(16);
         else
             osViSetSpecialFeatures(32);
-        ui_dl_begin();
+        pp_ui_dl_begin();
         text_style_reset();
     }
 }

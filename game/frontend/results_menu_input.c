@@ -10,7 +10,24 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_locks.h"
 #include "rom_calls.h"
+#undef RemoveBlit
+#undef track_data_release
+#undef effect_node_free
+#undef split_views_setup_2p_narrow
+#undef race_teardown
+void RemoveBlit(Blit *blit);
+void track_data_release(s32 arg0);
+void effect_node_free(EffectNode *node, s32 unlink);
+s32 split_views_setup_2p_narrow(s32 players);
+void race_teardown(void);
+SndCmdSlot *pp_snd_cmd_alloc(void);
+void pp_results_menu_close(void);
+void pp_poly_pool_reset(void);
+void pp_menu_input_sound_updown(s32 arg0);
+void pp_menu_input_sound_play(s32 arg0);
+void pp_results_menu_boxes_set(s32 mode);
 s32 pp_results_menu_row_enabled(s32 row);
 
 void pp_results_menu_input(void);
@@ -20,11 +37,11 @@ static void post_sound_command(u8 kind)
 {
     SndCmdSlot *msg;
 
-    rom_osRecvMesg(0x80142728u, 0, 1);
-    msg = (SndCmdSlot *)nat_map_host(snd_cmd_alloc());
+    nat_snd_lock_take();
+    msg = pp_snd_cmd_alloc();
     msg->kind = kind;
-    rom_osSendMesg(0x80142728u, 0, 0);
-    rom_osSendMesg(0x801427A8u, nat_map_n64(msg), 0);
+    nat_snd_lock_release();
+    nat_snd_cmd_send(msg);
 }
 
 /* leaves the results for a new race: drops the track data and the effect nodes, resets the polygon pool and the split screen */
@@ -32,14 +49,14 @@ static void release_race_for_restart(void)
 {
     track_data_release((s32)track_index);
     while (freelist != 0) {
-        effect_node_free(nat_map_n64(freelist), 1);
+        effect_node_free(freelist, 1);
     }
-    poly_pool_reset();
+    pp_poly_pool_reset();
     nplayers = 1;
     split_views_setup_2p_narrow(1);
-    if (players_hud_blit != 0) {
+    if (players_hud_blit != NULL) {
         RemoveBlit(players_hud_blit);
-        players_hud_blit = 0;
+        players_hud_blit = NULL;
     }
 }
 
@@ -49,20 +66,20 @@ void pp_results_menu_input(void)
 
     buttons = any_edge;
     if (buttons & 3) {
-        menu_input_sound_play(buttons);
+        pp_menu_input_sound_play(buttons);
         switch (results_menu.selected) {
         case 0:
-            results_menu_boxes_set(2);
+            pp_results_menu_boxes_set(2);
             break;
         case 1:
             if (game_mode == 2) {
                 post_sound_command(1);
                 release_race_for_restart();
-                results_menu_close();
+                pp_results_menu_close();
                 gstate_latch = 262144;
                 gstate_next = 4;
             } else {
-                results_menu_close();
+                pp_results_menu_close();
                 no_hud = 1;
                 post_sound_command(7);
                 race_teardown();
@@ -86,14 +103,14 @@ void pp_results_menu_input(void)
             } else if (results_menu.selected == 6) {
                 gstate_latch = 16;
             }
-            results_menu_close();
+            pp_results_menu_close();
             gstate_next = 4;
             break;
         }
     } else {
         buttons = any_repeat;
         if (buttons & 1024) {
-            menu_input_sound_updown(buttons);
+            pp_menu_input_sound_updown(buttons);
             do {
                 results_menu.selected = results_menu.selected - 1;
                 if (results_menu.selected < 0) {
@@ -101,7 +118,7 @@ void pp_results_menu_input(void)
                 }
             } while (pp_results_menu_row_enabled(results_menu.selected) == 0);
         } else if (buttons & 2048) {
-            menu_input_sound_updown(buttons);
+            pp_menu_input_sound_updown(buttons);
             do {
                 results_menu.selected = results_menu.selected + 1;
                 if (results_menu.selected >= 7) {

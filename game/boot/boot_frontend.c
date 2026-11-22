@@ -118,7 +118,7 @@ void fe_startup_screen(void)
         h = (s8)held;
         unk_80149794 = 1;
         if (h != 0) {
-            unk_803BA7EB = (u8)pp_pak_bytes_to_pages(0x810);
+            ghost_entry_pages = (u8)pp_pak_bytes_to_pages(0x810);
             pp_set_next_game_state(0x04000000);
             return;
         }
@@ -189,7 +189,7 @@ static void title_leave(void)
         RemoveBlit((Blit *)nat_map_host(title_music));
         title_music = 0;
     }
-    unk_803BA7EB = (u8)pp_pak_bytes_to_pages(0x810);
+    ghost_entry_pages = (u8)pp_pak_bytes_to_pages(0x810);
     pp_set_next_game_state(title_choice != 0 ? 0x04000000 : 4);
 }
 

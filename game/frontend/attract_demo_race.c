@@ -11,6 +11,23 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
+#undef camera_race_setup
+#undef race_hud_release
+#undef effect_node_free
+#undef car_visuals_hide
+#undef track_data_release
+void camera_race_setup(void);
+void race_frame_players(void);
+void race_go_reset(void);
+void race_frame_update(void);
+void race_hud_release(void);
+void effect_node_free(EffectNode *node, s32 unlink);
+void car_visuals_hide(s16 car);
+void track_data_release(s32 arg0);
+void pp_poly_pool_reset(void);
+void pp_snd_listeners_free(void);
+void pp_players_frame_update(void);
+void pp_attract_slots_setup(s8 owner);
 void pp_car_sound_reset(s16 arg0);
 s32 pp_race_prepare_step(s32 arg0, s32 arg1);
 
@@ -29,19 +46,19 @@ void pp_attract_demo_race(s32 start)
                     if (!(gstate & 0x2000000u))
                         {
                             game_mode = 0;
-                            attract_slots_setup(attract_step);
+                            pp_attract_slots_setup(attract_step);
                         }
                 }
             if (!unk_80114154 && pp_race_prepare_step((s32)(gstate & 8), 0))
                 {
                     camera_race_setup();
-                    rom_race_frame_players();
-                    rom_race_go_reset();
+                    race_frame_players();
+                    race_go_reset();
                     unk_80114154 = 1;
                 }
             else if (unk_80114154)
                 {
-                    rom_race_frame_update();
+                    race_frame_update();
                 }
         }
     else
@@ -50,12 +67,12 @@ void pp_attract_demo_race(s32 start)
             unk_80114154 = 0;
             for (i = 0; i < num_cars; i++)
                 pp_car_sound_reset(NAT_AT(cars, i).slot_7C6);
-            players_frame_update();
-            snd_listeners_free();
+            pp_players_frame_update();
+            pp_snd_listeners_free();
             race_hud_release();
             while (freelist)
-                effect_node_free(nat_map_n64(freelist), 1);
-            poly_pool_reset();
+                effect_node_free(freelist, 1);
+            pp_poly_pool_reset();
             for (i = 0; i < num_cars; i++)
                 car_visuals_hide(i);
             /* the index byte of the four input slots: the byte of slots 0 to 3 is the first byte of players[0..3] */

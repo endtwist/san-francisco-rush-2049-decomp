@@ -1,5 +1,5 @@
 """Seeds for pak_ghost_compress (0x800CC50C): no session calls it. arg0 is the ghost header of the race (sample buffer +76, entry count +84, the player, mode,
-name, ident words and score the pak entry copies); arg1 the byte the page count goes to (0x803BA7EB, unk_803BA7EB). The stride of the sample
+name, ident words and score the pak entry copies); arg1 the byte the page count goes to (0x803BA7EB, ghost_entry_pages). The stride of the sample
 arrays comes from the six-entry table 0x80111754 at the track index (0x8014978C) and the tick rate 0x8002AFB4 (several tracks, tick rates and counts,
 including a count of zero); the original's callees answer: memmove of the three arrays, the checksum, heap_alloc_top for the packed bytes, deflate_mem
 (results below, at and above the raw length), the lock around two heap_free calls, pak_entry_alloc (a slot and entry of the pool), memset of the entry,
@@ -10,7 +10,7 @@ import r5_u2_ghost_lib as L
 
 TEMPLATE = {'addr': 0x800CC50C, 'sym': b'pak_ghost_compress', 'ret': 'i', 'sp': 0x8081A000}
 TABLE, TRACK, TPS = 0x80111754, 0x8014978C, 0x8002AFB4
-OUT = 0x803BA7E8                      # the word that holds unk_803BA7EB (byte 3)
+OUT = 0x803BA7E8                      # the word that holds ghost_entry_pages (byte 3)
 OUT_BYTE = 0x803BA7EB
 
 

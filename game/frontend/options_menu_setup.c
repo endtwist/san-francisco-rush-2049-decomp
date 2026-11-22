@@ -46,7 +46,7 @@ void pp_options_menu_setup(void)
 {
     s32 sp9C;
     s32 i;
-    s32 var_v0;
+    Blit *var_v0;
     s32 temp_s4;
     s32 temp_s4_2;
     s16 temp_s4_3;
@@ -125,7 +125,7 @@ void pp_options_menu_setup(void)
         options_menu.list_mode = 1;
         options_menu.snap = 1;
         view_records_reset_all();
-        var_v0 = NewMultiBlit(0, 0, nat_map_n64(&options_menu_rows[14]), 1);
+        var_v0 = (Blit *)nat_map_host((u32)NewMultiBlit(0, 0, nat_map_n64(&options_menu_rows[14]), 1));
     } else {
         options_menu.controller_removed = (s8)(NAT_AT(pads, player0_pad()).connected == 0);
         nat_text_lock_take();
@@ -137,7 +137,7 @@ void pp_options_menu_setup(void)
         pp_text_font_set(11);
         nat_text_lock_give();
         pp_ui_box_create(40, temp_s4_3 - 4, 280, pp_text_line_height() * options_menu_80149B84.visible_rows + temp_s4_3 + 4, 176, 0, 0, 0);
-        var_v0 = NewMultiBlit(0, 0, nat_map_n64(&options_menu_rows[23]), 1);
+        var_v0 = (Blit *)nat_map_host((u32)NewMultiBlit(0, 0, nat_map_n64(&options_menu_rows[23]), 1));
     }
     options_menu.blit = var_v0;
     (controller_and_player_input_clear)();

@@ -17,6 +17,8 @@
 #include "rom_calls.h"
 void pp_car_sound_reset(s16 arg0);
 #undef race_teardown   /* rom_calls.h names the callers' macro; this file defines the function */
+#undef RemoveBlit
+void RemoveBlit(Blit *blit);
 
 void race_teardown(void);
 
@@ -39,9 +41,9 @@ void race_teardown(void)
 
     race_countdown_numbers_draw(0);
     race_hud_release();
-    if (players_hud_blit != 0) {
+    if (players_hud_blit != NULL) {
         RemoveBlit(players_hud_blit);
-        players_hud_blit = 0;
+        players_hud_blit = NULL;
     }
     for (i = 0; i < num_cars; i++)
         pp_car_sound_reset(cars[NAT_IDX(i, 9)].slot_7C6);

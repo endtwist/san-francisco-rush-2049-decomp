@@ -75,9 +75,9 @@ void pp_race_hud_and_hint_update(void)
                 s32 n = nplayers;
 
                 if (n == 2)
-                    players_hud_blit = (s32)snd(BLIT_HUD_TWO_PLAYERS, 1);
+                    players_hud_blit = (Blit *)nat_map_host(snd(BLIT_HUD_TWO_PLAYERS, 1));
                 else if (n == 3)
-                    players_hud_blit = (s32)snd(BLIT_HUD_THREE_PLAYERS, 1);
+                    players_hud_blit = (Blit *)nat_map_host(snd(BLIT_HUD_THREE_PLAYERS, 1));
             }
             if (game_mode == 6 || game_mode == 4)
                 pp_call_v(0x803925D0u, "i", "func_803925D0", 1, pp_ai(0));

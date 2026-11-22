@@ -10,6 +10,8 @@
 #include "native/types.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
+u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);
+void pp_menu_input_sound_leftright(s32 arg0);
 
 void pp_prompt_box_toggle_enable(s32 arg0, s32 arg1);
 
@@ -20,11 +22,11 @@ void pp_prompt_box_toggle_enable(s32 arg0, s32 arg1)
     PromptBox *box = &NAT_AT(prompt_boxes, arg0 * 2 + arg1);
 
     if (box->unk_20 & 3072) {
-        menu_input_sound_leftright(box->unk_20);
+        pp_menu_input_sound_leftright(box->unk_20);
         box->enabled = (s8)!box->enabled;
     }
     if (box->unk_20 & 2) {
-        snd_play(37, 0, 1, 0u);
+        pp_snd_play(37, 0, 1, 0u);
         box->busy = 1;
     }
 }

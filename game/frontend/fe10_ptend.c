@@ -24,6 +24,8 @@
 #include "native/nat_str.h"
 #include "native/nat_stage.h"
 #include "rom_calls.h"
+void pp_ui_box_move_record(const arr_80116DE4_t *box, s32 x1, s32 y1, s32 x2, s32 y2);    /* frontend/ui_box_move.c */
+arr_80116DE4_t *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
 
 void pp_text_depth_set(f32 value);
 s32 pp_text_font_set(s32 selection);
@@ -105,7 +107,7 @@ void msg_box_draw(void)
     memset(buf, 0, sizeof buf);
     buf_addr = nat_frame_local(buf, MSG_BUF_LEN, MSG_FRAME, MSG_BUF_OFF);
     font_lock_set(0xD);
-    if (unk_80117284.unk_CC != 0) {
+    if (pause_pad_present != 0) {
         pp_call_v(0x800B4360u, "iiii", "text_sprintf", 4, pp_ai(buf_addr), pp_ai(FMT_PAUSE_CONTROLLER),
                   pp_ai((u32)(unk_8015698C + 1)), pp_ai(nat_map_n64(lang_str(0x3A4))));
         w = text_width_of(buf);
@@ -127,10 +129,10 @@ void msg_box_draw(void)
     }
     x = pause_panel.anchor_x;
     y = pause_panel.anchor_y;
-    if (pause_panel.box == 0)
-        pause_panel.box = ui_box_create(-0x14, 0, -10, 10, 0xB0, 0, 0, 0);
+    if (pause_panel.box == NULL)
+        pause_panel.box = pp_ui_box_create(-0x14, 0, -10, 10, 0xB0, 0, 0, 0);
     if (w == 0) {
-        ui_box_move(pause_panel.box, -0x14, 0, -10, 10);
+        pp_ui_box_move_record(pause_panel.box, -0x14, 0, -10, 10);
         nat_local_release(buf);
         return;
     }
@@ -138,7 +140,7 @@ void msg_box_draw(void)
         s32 h = pp_text_line_height();
         s32 half = w / 2;
 
-        ui_box_move(pause_panel.box, x - half - 8, y - 4, half + x + 8, h + y + 4);
+        pp_ui_box_move_record(pause_panel.box, x - half - 8, y - 4, half + x + 8, h + y + 4);
     }
     nat_local_release(buf);
 }

@@ -30,7 +30,7 @@
  * descriptor of the screen a local MultiBlit whose callback word is the registry address of fe_pak_draw. What stays in terms of N64 addresses: the libultra pak calls of pak_note_open
  * (the pfs object is embedded in paks[port]: its address and the file-state slots are given to the calls that still take addresses), the heap image of a note
  * (the handle slot and payload words of the native heap), the file name and extension of the file-state slots (bytes with no native member, read and written in windows), and the ghost save header word
- * (unk_80140800, an address word the results screen reads).
+ * (ghost_save_header, the header the results screen reads).
  */
 #include "pp_rt.h"
 #include <stdio.h>
@@ -530,7 +530,7 @@ void fe_pak_draw_notes(void)
 
         args[0].k = 'p'; args[0].v.p = lang_str(0x160);
         args[1].k = 'p'; args[1].v.p = lang_str(0x168);
-        args[2].k = 'i'; args[2].v.i = unk_803BA7EB;
+        args[2].k = 'i'; args[2].v.i = ghost_entry_pages;
         args[3].k = 'p'; args[3].v.p = lang_str(0x158);
         args[4].k = 'p'; args[4].v.p = lang_str(0x26C);
         args[5].k = 0;
@@ -605,7 +605,7 @@ void fe_pak_draw_ctrls(void)
 
             if (in_a || in_b)
                 off = 0x27C;
-            else if (pp_pak_free_notes_count(port) != 0 && !(pp_pak_free_pages(port) < (u32)unk_803BA7EB))
+            else if (pp_pak_free_notes_count(port) != 0 && !(pp_pak_free_pages(port) < (u32)ghost_entry_pages))
                 off = 0x278;
             else
                 off = 0x284;
@@ -659,7 +659,7 @@ void ghost_race_setup_port(void)
 {
     s32 k;
 
-    unk_80140800 = 0;
+    ghost_save_header = NULL;
     if (game_mode != 2)
         return;
     disable_flag = 1;
@@ -678,7 +678,7 @@ void ghost_race_setup_port(void)
             if (player->place_locked_EF != 0) {
                 header->score = player->fintime;
                 header->tail = header->head;
-                unk_80140800 = (s32)nat_map_n64(header);
+                ghost_save_header = header;
             } else {
                 u32 lock = nat_map_n64(&unk_80152750.unk_1C[1]);
                 u32 buffer = nat_map_n64(header->offset);

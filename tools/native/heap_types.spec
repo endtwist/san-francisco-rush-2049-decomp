@@ -3927,3 +3927,56 @@ struct VoiceReqFreeList 16
   tail     12 u32
 root voice_req_free_list 0x80146138 VoiceReqFreeList 1
 global main_menu_blit 0x803B65B8 BlitDescriptor
+
+# ---- rest2 lane L04 (frontend, save): the u32 words that hold the objects the results screen, the pause panel and the options menu create.
+#   results_80146208.sound_handles / results_boxes / results_title_boxes / results_menu_boxes `handle`: the UI box record ui_box_create answers
+#   (a 32-byte entry of the table at 0x80116DE4); pause_panel blit_*, options_menu.blit, players_hud_blit, snd_1148CC: the blit chain NewMultiBlit answers
+ptrfield results_80146208_t 0 arr_80116DE4_t
+ptrfield results_boxes_t 0 arr_80116DE4_t
+ptrfield results_title_boxes_t 0 arr_80116DE4_t
+ptrfield results_menu_boxes_t 0 arr_80116DE4_t
+ptrfield pause_panel_t 0xB8 Blit
+ptrfield pause_panel_t 0xBC Blit
+ptrfield pause_panel_t 0xC0 Blit
+ptrfield pause_panel_t 0xC4 Blit
+ptrfield pause_panel_t 0xC8 Blit
+ptrfield options_menu_t 0x8C Blit
+global players_hud_blit 0x801541A4 ptr
+ptrglobal players_hud_blit Blit
+global snd_1148CC 0x801148CC ptr
+ptrglobal snd_1148CC Blit
+#   the single-blit and five-blit descriptor tables NewMultiBlit reads (ROM data of the data segment): the pause panel's five (shared, kind 6, 8, 7 follow the
+#   first), the pak message box's, the results screen's looping sound blit (ends where snd_1148CC starts)
+root pause_blits 0x80117284 BlitDescriptor 5 fixed
+root pak_box_blit 0x80116DBC BlitDescriptor 1 fixed
+root results_blit 0x801148A8 BlitDescriptor 1 fixed
+#   the two flag bytes the pause panel keeps after its descriptors (read by the race state machine, the pause confirm and the end-of-race message box):
+#   a controller is present (+0xCC of the old block that began at 0x80117284), the menu flip (+0xD0)
+global pause_pad_present 0x80117350 s8
+global pause_menu_flip 0x80117354 s8
+ptrfield pause_panel_t 0xCC arr_80116DE4_t
+#   the title string of the results menu (ROM data, 12 bytes before fmt_time_race; results_screen_mode_set measures it for the title box)
+array results_title_text 0x80120600 u8 12 fixed
+#   the six language names the options screens print (pointers to ROM strings, 0x801164D0)
+struct LanguageName 4
+  text 0 ptr u8
+root language_names 0x801164D0 LanguageName 6 fixed
+#   the names the standings text prints (results_standings_text fills them, postrace_screen_draw draws them): five pointers to name strings
+struct StandingsName 4
+  name 0 ptr u8
+root standings_names 0x80143FE0 StandingsName 5 fixed
+#   the "%d" the post-race standings print a place with (ROM data; the three bytes the sessions read and the pad byte)
+array fmt_place 0x80120674 u8 4 fixed
+#   the table of 55 names the standings draw for rows without a record (pointers to ROM strings, 0x801147C8)
+struct RandomName 4
+  name 0 ptr u8
+root random_names 0x801147C8 RandomName 55 fixed
+#   the ghost the results screen saves: the header of the recording (set by the ghost pak screen), and the pages one ghost entry takes on a pak
+global ghost_save_header 0x80140800 ptr
+ptrglobal ghost_save_header GhostHeader
+global ghost_entry_pages 0x803BA7EB u8
+#   the cheat code screen's blit descriptor (overlay data at 0x803B3068; it ends where cs_init starts)
+root cheats_blit 0x803B3068 BlitDescriptor 1 fixed
+#   the five blits of a UI box record (words at +12 .. +28: the members part_vj_part and raw_10 of the generated block): the Blit chains ui_box_create makes
+extend arr_80116DE4
+  parts 12 ptr[5] Blit

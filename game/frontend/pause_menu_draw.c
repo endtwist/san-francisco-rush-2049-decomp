@@ -12,21 +12,20 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_str.h"
+#include "native/nat_locks.h"
 #include "rom_calls.h"
+s16 pp_text_line_height(void);
+void pp_text_draw(s16 x, s16 y, const u8 *object);
+s32 pp_text_width(const u8 *str, s16 maxlen);
+void pp_UpdateBlit(Blit *spr);
+s32 pp_text_font_set(s32 selection);
+void pp_text_depth_set(f32 value);
 void pp_text_color_set(s32 mode);
 
 s32 pp_pause_menu_draw(Blit *blt);
 
-static void font_lock_set(u32 lock, s32 v)
-{
-    rom_osRecvMesg(lock, 0, 1);
-    text_font_set(v);
-    rom_osSendMesg(lock, 0, 0);
-}
-
 s32 pp_pause_menu_draw(Blit *blt)
 {
-    u32 lock = nat_map_n64(&arr_801461C0[4]);
     s8 hide = blt->hide;
     s16 x;
     s32 y;
@@ -34,24 +33,24 @@ s32 pp_pause_menu_draw(Blit *blt)
 
     if (hide != 0) {
         blt->hide = 0;
-        UpdateBlit(nat_map_n64(blt));
+        pp_UpdateBlit(blt);
         hide = blt->hide;
     }
     if (hide == 0) {
-        text_depth_set(0.0f);
-        font_lock_set(lock, 13);
+        pp_text_depth_set(0.0f);
+        nat_font_set_locked(13);
         x = pause_panel.anchor_x;
-        y = text_line_height() * 2 + pause_panel.anchor_y;
-        font_lock_set(lock, 10);
+        y = pp_text_line_height() * 2 + pause_panel.anchor_y;
+        nat_font_set_locked(10);
         for (i = 0; i != 8; i++) {
-            u32 str;
+            const u8 *str;
 
             pp_text_color_set((s32)i == (s32)menurow ? 22 : 1);
-            str = nat_map_n64(nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 112) * 4u + (u32)i * 4u + 4u));
-            text_draw((s16)((u32)x - ((u32)text_width(str, -1) >> 1)), (s16)y, str);
-            y = y + text_line_height();
+            str = nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 112) * 4u + (u32)i * 4u + 4u);
+            pp_text_draw((s16)((u32)x - ((u32)pp_text_width(str, -1) >> 1)), (s16)y, str);
+            y = y + pp_text_line_height();
         }
-        text_depth_set(-1.0f);
+        pp_text_depth_set(-1.0f);
     }
     return 1;
 }

@@ -36,8 +36,8 @@ void pp_visual_objects_update(s32 action);
 void race_teardown(void);
 
 #define MENU_STATE walk_disable        /* 0x801170FC */
-#define CONTROLLER_PRESENT unk_80117284.unk_CC      /* 0x80117350 */
-#define MENU_FLIP unk_80117284.unk_D0               /* 0x80117354 */
+#define CONTROLLER_PRESENT pause_pad_present      /* 0x80117350 */
+#define MENU_FLIP pause_menu_flip               /* 0x80117354 */
 #define SELECTED_PLAYER unk_8015698C                /* 0x8015698C: p1_cur[5].buttons, the player that opened the menu */
 
 enum { EXIT_NONE, EXIT_TEARDOWN, EXIT_CONTROL_BYTE };

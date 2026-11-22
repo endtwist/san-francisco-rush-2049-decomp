@@ -18,15 +18,16 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_stage.h"
+void pp_UpdateBlit(Blit *spr);
+void pp_RenameBlit(Blit *blit, u32 name, s32 preserve);
+#undef stat_race_update
+void stat_race_update(Blit *blt, s32 index, s32 hSize, s32 vSize);
 
 s32 pp_results_menu_row_blit_update(Blit *blit);
 void (title_pos_calc)(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *xy);
 
 /* the first view record of a player is the projection title_pos_calc takes: nine matrix floats and the position, contiguous */
 _Static_assert(offsetof(View, pos_24) == offsetof(View, rot_0) + 9 * sizeof(f32), "View.rot_0 and View.pos_24 are twelve consecutive floats");
-
-/* the original's 8-byte frame: the two halfwords title_pos_calc writes (x at +0, y at +2) */
-#define XY_SLOT NAT_FRAME_ADDR(8, 0)
 
 /* the tables below are indexed by `player * N + row` in the original with a row that may leave its player's part: the flat index is kept and
  * only its end is tested */
@@ -107,14 +108,14 @@ s32 pp_results_menu_row_blit_update(Blit *blit)
     hidden = blit->hide;
     if (want != hidden) {
         blit->hide = want;
-        UpdateBlit(nat_map_n64(blit));
+        pp_UpdateBlit(blit);
         hidden = blit->hide;
     }
     if (hidden != 0)
         return 1;
     if (shown != 0) {
         if (nplayers >= 2)
-            RenameBlit(nat_map_n64(blit), 0x80120234u, 0);       /* the ROM string of the second-player label */
+            pp_RenameBlit(blit, 0x80120234u, 0);       /* the ROM string of the second-player label */
         if (NAT_AT(arr_80154618, player) != 0) {
             const ResultsRow *rec = result_row(player, row);
 
@@ -130,13 +131,13 @@ s32 pp_results_menu_row_blit_update(Blit *blit)
         }
         if (stat != 0)
             blit->x = (s16)(blit->x + (nplayers == 1 ? 20 : 10));
-        UpdateBlit(nat_map_n64(blit));
+        pp_UpdateBlit(blit);
         blit->anim_id = blit->anim_id & 16773375u;
         if (stat != 0) {
             s16 h = blit->height;
 
             blit->anim_id = (blit->anim_id & 65535u) | 1835008u;
-            stat_race_update(nat_map_n64(blit), unk_801140E8, (s32)h, (s32)h);
+            stat_race_update(blit, unk_801140E8, (s32)h, (s32)h);
         }
     }
     if (NAT_AT(arr_80154618, player) != 0) {
@@ -155,15 +156,15 @@ s32 pp_results_menu_row_blit_update(Blit *blit)
         want = (s8)(blit->alpha == 0);
         if (want != hidden) {
             blit->hide = want;
-            UpdateBlit(nat_map_n64(blit));
+            pp_UpdateBlit(blit);
             hidden = blit->hide;
         }
         if (hidden != 0)
             return 1;
-        UpdateBlit(nat_map_n64(blit));
+        pp_UpdateBlit(blit);
     } else {
         blit->alpha = 254;
-        UpdateBlit(nat_map_n64(blit));
+        pp_UpdateBlit(blit);
     }
     if (stat == 0) {
         s8 kind = row_kind(NAT_AT(players, player).port, row);
@@ -177,7 +178,7 @@ s32 pp_results_menu_row_blit_update(Blit *blit)
             if (last == 25 && (row == 0 || row == 1))
                 last = next;
             h = blit->height;
-            stat_race_update(nat_map_n64(blit), NAT_AT(arr_8011407C, last), (s32)h, (s32)h);
+            stat_race_update(blit, NAT_AT(arr_8011407C, last), (s32)h, (s32)h);
         }
     }
     return 1;

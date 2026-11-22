@@ -6,8 +6,8 @@
  *
  * Native: the handle is a ProfileRef -> ProfileSlot (note handle +8, link +44) -> ProfileSlot (data) -> ProfileBlock; the six cleared regions are
  * bytes of the block that no member covers (the block's N64 address + offset, memset through the registry as before), the dirty ranges go to
- * the native pak_note_mark_dirty directly. profile_load, pak_note_flush_locked, pak_note_image_release, records_remove_owner and pak_port_flush
- * stay registry calls with the N64 addresses of the typed objects until the switch (they make registry calls of their own).
+ * the native pak_note_mark_dirty directly. profile_load and pak_note_flush_locked are direct calls; pak_note_image_release (it takes a view of the profile slot) and the byte clears
+ * of the block stay registry calls with the N64 addresses.
  *
  * dc-inline: 0x800A2504, 0x800A1DD4
  *
@@ -20,6 +20,9 @@
 void pp_records_remove_owner(s32 handle);
 s32 pp_pak_port_flush(s32 index, s32 mode);
 #undef pak_note_mark_dirty   /* the native function (game/save/pak_note_mark_dirty.c) is called directly */
+#undef pak_note_flush_locked
+s32 pp_profile_load(ProfileRef *h);
+s32 pak_note_flush_locked(PakNoteHandle *h, s32 mode);
 
 s32 pp_profile_progress_erase(ProfileRef *arg0);
 void pp_pak_note_mark_dirty(PakNoteHandle *h, u32 addr, u32 size);
@@ -33,7 +36,7 @@ s32 pp_profile_progress_erase(ProfileRef *arg0)
     u32 block;
     int i;
 
-    if (profile_load(nat_map_n64(arg0)) == 0) {
+    if (pp_profile_load(arg0) == 0) {
         return 0;
     }
     obj = arg0->slot;
@@ -42,7 +45,7 @@ s32 pp_profile_progress_erase(ProfileRef *arg0)
         rom_memset(block + region[i].off, 0, region[i].len);
         pp_pak_note_mark_dirty(obj->note, block + region[i].off, region[i].len);
     }
-    if ((s8)pak_note_flush_locked(nat_map_n64(obj->note), 0) == 0) {
+    if ((s8)pak_note_flush_locked(obj->note, 0) == 0) {
         pak_note_image_release(nat_map_n64(arg0));
         return 0;
     }

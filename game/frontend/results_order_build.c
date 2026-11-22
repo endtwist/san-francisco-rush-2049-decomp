@@ -11,6 +11,7 @@
 #include "native/nat.h"
 #include "native/nat_idx.h"
 #include "rom_calls.h"
+s32 pp_time_to_digits(f32 value, u8 *out, u8 format);
 
 s32 pp_results_order_build(s32 arg0);
 
@@ -27,7 +28,7 @@ s32 pp_results_order_build(s32 arg0)
     for (k = 0; k < 4; k++) {
         const CarData *gc = &game_car[nat_idx(k, 6)];
         /* the digits of car k: an 8-byte string at 0x801439D8 + 8 * k, filled by time_to_digits */
-        time_to_digits(gc->place_locked_EF == 1 ? gc->fintime : race_clock, nat_map_n64(&time_digits[k]), 102);
+        pp_time_to_digits(gc->place_locked_EF == 1 ? gc->fintime : race_clock, (u8 *)&time_digits[k], 102);
     }
     for (i = 0; i < 6; i++) {
         arr_80142DB4[i] = -1;

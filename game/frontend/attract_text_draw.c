@@ -8,25 +8,29 @@
  * ROM: 0x8010A53C (616 bytes)
  * Native: the blit is a `Blit *` (hide at +0x1A); the game state is gstate, the flag word unk_80138660, the page index unk_80154394, the corner mode unk_801543A0, the corner
  * insets unk_801543A8 and the line count unk_801543B0; the title is the entry that the header halfword 0 indexes in lang_text.strings (native/nat_str.h); the page lines are the
- * strs of arr_80114A0C (pointers to static strings, handed on to text_draw as their addresses).
+ * strs of arr_80114A0C (pointers to static strings, handed on to text_draw).
  */
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"
+#include "native/nat_locks.h"
 #include "rom_calls.h"
+void pp_UpdateBlit(Blit *spr);
+void pp_text_draw(s16 x, s16 y, const u8 *object);
+s32 pp_text_font_set(s32 selection);
+void pp_text_color_set(s32 mode);
 
 s32 pp_attract_text_draw(Blit *blt);
 
-static void text_at(s32 x, s32 y, u32 s)
+static void text_at(s32 x, s32 y, const u8 *s)
 {
-    text_draw((s32)(s16)x, (s32)(s16)y, s);
+    pp_text_draw((s16)x, (s16)y, s);
 }
 
 s32 pp_attract_text_draw(Blit *blt)
 {
-    u32 lock = nat_map_n64(&arr_801461C0[4]);
     s32 hv = (gstate & 8) == 0;
     s32 hide;
     s32 x, y, i;
@@ -35,7 +39,7 @@ s32 pp_attract_text_draw(Blit *blt)
     hide = blt->hide;
     if (hv != hide) {
         blt->hide = (s8)(u8)hv;
-        UpdateBlit(nat_map_n64(blt));
+        pp_UpdateBlit(blt);
         hide = blt->hide;
     }
     if (hide != 0) return 1;
@@ -45,16 +49,14 @@ s32 pp_attract_text_draw(Blit *blt)
     case 2: x = 30; y = 0x9B - (s32)unk_801543B0 * 10; break;
     default: x = 0x122 - (s32)unk_801543A8; y = 0x9B - (s32)unk_801543B0 * 10; break;
     }
-    rom_osRecvMesg(lock, 0, 1);
-    text_font_set(0xB);
-    rom_osSendMesg(lock, 0, 0);
-    text_color_set(0xE);
+    nat_font_set_locked(0xB);
+    pp_text_color_set(0xE);
     x = (s16)x;
-    text_at(x, y, nat_map_n64(nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 0) * 4u + (u32)(unk_80154394 * 4))));
-    text_color_set(1);
+    text_at(x, y, nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 0) * 4u + (u32)(unk_80154394 * 4)));
+    pp_text_color_set(1);
     y += 15;
     for (i = 0; i < (s32)unk_801543B0; i++, y += 10)
-        text_at(x, y, nat_map_n64(NAT_AT(arr_80114A0C, unk_80154394).strs[nat_index(i, 11, __LINE__)]));
+        text_at(x, y, (const u8 *)NAT_AT(arr_80114A0C, unk_80154394).strs[nat_index(i, 11, __LINE__)]);
     return 1;
 }
 

@@ -19,6 +19,7 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_stage.h"
+#include "native/nat_locks.h"
 #include "rom_calls.h"
 #undef audio_options_exit        /* rom_calls.h: the registry call of this function */
 #undef snd_cmd_alloc             /* the converted functions, called directly */
@@ -84,11 +85,11 @@ void pp_audio_options_exit(void)
     SndCmdSlot *cmd;
     s32 k;
 
-    rom_osRecvMesg(0x80142728u, 0, 1);
+    nat_snd_lock_take();
     cmd = pp_snd_cmd_alloc();
     cmd->kind = 1;
-    rom_osSendMesg(0x80142728u, 0, 0);
-    rom_osSendMesg(0x801427A8u, nat_map_n64(cmd), 0);
+    nat_snd_lock_release();
+    nat_snd_cmd_send(cmd);
     if (audio_options.open != 0) {
         for (k = 0; k < PAGE_ROWS; k++) {
             s32 handle = row_handle(k);

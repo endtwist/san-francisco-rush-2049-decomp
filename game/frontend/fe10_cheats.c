@@ -10,7 +10,7 @@
  * Native: the cheat bytes are the model's own members (the aliases below name the ones the model still holds under their address), the unlocked
  * bytes cheat_revealed[21], the menu values the members of cheats, the screen sound a `Blit *` (cs_handle), the armed code record a pointer into
  * cheat_codes (cheat_seq). The sound and set_next_game_state callees are called directly; the code matcher is unl_cheat_code_step; the one multi-blit
- * descriptor table the screen is made from is overlay data (its N64 address is passed to NewMultiBlit).
+ * descriptor the screen is made from is the model root cheats_blit.
  *
  * ROM: 0x8039C910 (1844 bytes)  fe_cheats_screen
  
@@ -43,10 +43,8 @@
 #define FOG_COLOR_BIAS 0x12
 #define NEXT_STATE_FRONT_END 4
 #define NEXT_STATE_MENU 0x10
-#define CHEATS_BLIT_TABLE 0x803B3068u        /* overlay data: the screen's one blit descriptor */
 
-typedef struct MultiBlit MultiBlit;
-Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const MultiBlit *mblit, s16 nblits);
+Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits);
 #undef RemoveBlit
 void RemoveBlit(Blit *blit);
 void pp_view_frame_quads_create(void);
@@ -178,7 +176,7 @@ void fe_cheats_screen(void)
         else if (fog_value < 0)
             cheats.fog_color_value = 8;
         pp_view_frame_quads_create();
-        cs_handle = pp_NewMultiBlit(0, 0, (const MultiBlit *)nat_ptr(CHEATS_BLIT_TABLE), 1);
+        cs_handle = pp_NewMultiBlit(0, 0, &cheats_blit, 1);
         cs_sel = 0;
         cs_exit = 0;
         cheat_seq = &cheat_codes[0];

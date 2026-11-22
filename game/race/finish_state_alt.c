@@ -19,6 +19,8 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+#undef RemoveBlit
+void RemoveBlit(Blit *blit);
 s32 pp_results_menu_row_enabled(s32 row);
 
 void pp_finish_state_alt(void);
@@ -59,9 +61,9 @@ void pp_finish_state_alt(void)
         poly_pool_reset();
         nplayers = 1;
         split_views_setup_2p_narrow(1);
-        if (players_hud_blit != 0) {
+        if (players_hud_blit != NULL) {
             RemoveBlit(players_hud_blit);
-            players_hud_blit = 0;
+            players_hud_blit = NULL;
         }
         gfx_fill_screen(1);
         gstate_latch = 1;

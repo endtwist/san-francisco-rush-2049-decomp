@@ -20,6 +20,7 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"
+#include "native/nat_locks.h"
 #include "rom_calls.h"
 
 #define PAUSE_KIND walk_disable
@@ -39,15 +40,6 @@ s32 pp_text_width(const u8 *str, s16 maxlen);
 void pp_text_draw(s16 x, s16 y, const u8 *object);
 s16 pp_text_line_height(void);
 s32 pp_pause_rumble_draw(Blit *blit);
-
-static void font_lock_set(s32 font)
-{
-    u32 lock = nat_map_n64(&arr_801461C0[4]);
-
-    rom_osRecvMesg(lock, 0, 1);
-    pp_text_font_set(font);
-    rom_osSendMesg(lock, 0, 0);
-}
 
 /* text s centred on x: x - (width >> 1), both coordinates s16 */
 static void text_draw_centred(s32 x, s32 y, const u8 *s)
@@ -80,13 +72,13 @@ s32 pp_pause_rumble_draw(Blit *blit)
         s32 x;
         s32 y;
 
-        font_lock_set(FONT_STATUS);
+        nat_font_set_locked(FONT_STATUS);
         x = (s16)pause_pos[1].x;
         y = (s16)(pause_pos[1].y - pp_text_line_height() / 2);
         pp_text_color_set(0x16);
         text_draw_centred(x, y, nat_str_entry(lang_text.strs, TEXT_NO_PAK_ANY));
     }
-    font_lock_set(FONT_PLAYERS);
+    nat_font_set_locked(FONT_PLAYERS);
     pp_text_color_set(1);
     for (p = 0; p < num_humans; p++) {
         const PausePos *at = &NAT_AT(pause_pos, 4 * (num_humans - 1) + p);

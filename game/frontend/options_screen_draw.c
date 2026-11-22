@@ -116,7 +116,7 @@ s32 pp_options_screen_draw(u32 state)
             pp_options_row_draw(13, 160, y, (const char *)nat_str_entry(lang_text.strs, 14 * 4u), value_text(options.coin_display));
             break;
         case 0:
-            pp_options_row_draw(0, 160, y, (const char *)nat_str_entry(lang_text.strs, 25 * 4u), (const char *)nat_map_host(NAT_AT(arr_801164D0, nat_language_get())));
+            pp_options_row_draw(0, 160, y, (const char *)nat_str_entry(lang_text.strs, 25 * 4u), (const char *)NAT_AT(language_names, nat_language_get()).text);
             break;
         }
         y = y + pp_text_line_height();

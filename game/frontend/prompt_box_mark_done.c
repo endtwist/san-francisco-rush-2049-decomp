@@ -11,6 +11,7 @@
 #include "native/types.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
+void pp_menu_input_sound_play(s32 arg0);
 
 void pp_prompt_box_mark_done(s32 arg1, s32 arg2);
 
@@ -23,7 +24,7 @@ void pp_prompt_box_mark_done(s32 arg1, s32 arg2)
     box = &NAT_AT(prompt_boxes, flat);     /* a slot outside the eight is a fault */
     v = box->unk_20;
     if ((v & 7) != 0) {
-        menu_input_sound_play(v);
+        pp_menu_input_sound_play(v);
         box->busy = 1;
     }
 }

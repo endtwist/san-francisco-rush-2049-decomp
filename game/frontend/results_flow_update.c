@@ -23,7 +23,10 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_stage.h"
+#include "native/nat_locks.h"
 #include "rom_calls.h"
+void pp_results_stats_commit_by_mode(void);
+void pp_results_screen_mode_set(s32 mode);
 
 SndCmdSlot *pp_snd_cmd_alloc(void);
 void pp_sync_entry_register(s32 arg0, s32 arg1);
@@ -56,11 +59,11 @@ void pp_results_flow_update(void)
     s32 add;
 
     ghost.compressed = 0;
-    rom_osRecvMesg(0x80142728u, 0, 1);
+    nat_snd_lock_take();
     slot = pp_snd_cmd_alloc();
     slot->kind = 1;
-    rom_osSendMesg(0x80142728u, 0, 0);
-    rom_osSendMesg(0x801427A8u, nat_map_n64(slot), 0);
+    nat_snd_lock_release();
+    nat_snd_cmd_send(slot);
     if (options.song < 13) {
         f32 blend;
 
@@ -75,7 +78,7 @@ void pp_results_flow_update(void)
     memcpy(old_unlock_engines, unlock_engines, sizeof old_unlock_engines);
     memcpy(old_unlock_tires, unlock_tires, sizeof old_unlock_tires);
     memcpy(old_unlock_frames, unlock_frames, sizeof old_unlock_frames);
-    results_stats_commit_by_mode();
+    pp_results_stats_commit_by_mode();
     cur_80140B20 = 0;
     results.started = 1;
     results_80143CE8.circuit_code_ready = 0;
@@ -113,11 +116,11 @@ void pp_results_flow_update(void)
         (pp_name_entry_init)();
     (controller_and_player_input_clear)();
     if (changed)
-        results_screen_mode_set(1);
+        pp_results_screen_mode_set(1);
     else if (results_80143CE8.circuit_code_ready != 0)
-        results_screen_mode_set(2);
+        pp_results_screen_mode_set(2);
     else if (game_mode == 0 || game_mode == 3 || game_mode == 2)
-        results_screen_mode_set(3);
+        pp_results_screen_mode_set(3);
     else
         (pp_results_boxes_free)();
 }

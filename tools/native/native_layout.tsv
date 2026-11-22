@@ -1663,15 +1663,10 @@ root	arr_8011474C		0x8011474C	0	4	1	8	be	f32				6
 root	arr_80114750		0x80114750	0	8	14	8	be	struct	arr_80114750_t			
 root	unk_801147C0		0x801147C0	0	1	1	1	be	s8				4
 root	frame_callbacks		0x801147C4	0	1	1	1	be	struct	frame_callbacks_t			
-root	gPlayerInputEnabled		0x801147C8	0	4	55	4	be	u32				2
+root	random_names		0x801147C8	0	4	55	4	be	struct	RandomName			
 root	results		0x801148A4	0	45	1	45	be	struct	results_t			
-root	unk_801148A8		0x801148A8	0	36	1	36	be	struct	unk_801148A8_t			
-root	arr_801148B8		0x801148B8	0	2	1	48	be	s16				2
-root	arr_801148BA		0x801148BA	0	2	1	48	be	s16				4
-root	arr_801148BC		0x801148BC	0	2	1	48	be	s16				2
-root	arr_801148BE		0x801148BE	0	2	1	48	be	s16				1
-root	arr_801148C0		0x801148C0	0	48	1	48	be	struct	arr_801148C0_t			
-root	snd_1148CC		0x801148CC	0	4	1	4	be	s32				4
+root	results_blit		0x801148A8	0	36	1	36	be	struct	BlitDescriptor			
+root	snd_1148CC		0x801148CC	0	4	1	4	be	ptr				1000000
 root	arr_801148D4		0x801148D4	0	4	4	4	be	s32				2
 root	unlocks		0x801148E4	0	12	1	12	be	struct	unlocks_t			
 root	results_player_boxes		0x801148E8	0	12	16	12	be	struct	ResultsBox			
@@ -1809,7 +1804,7 @@ root	cheats		0x801164A4	0	42	1	42	be	struct	cheats_t
 root	cheat_allcars		0x801164C0	0	2	1	2	be	s16				8
 root	cheat_alltracks		0x801164C2	0	2	1	2	be	s16				9
 root	cheat_allparts		0x801164C4	0	2	1	2	be	s16				8
-root	arr_801164D0		0x801164D0	0	4	6	4	be	u32				2
+root	language_names		0x801164D0	0	4	6	4	be	struct	LanguageName			
 root	arr_801164E8		0x801164E8	0	4	9	4	be	u32				2
 root	arr_8011650C		0x8011650C	0	64	32	64	be	struct	arr_8011650C_t			
 root	options_menu		0x80116D0C	0	157	1	157	be	struct	options_menu_t			
@@ -1820,6 +1815,7 @@ root	unk_80116DAC		0x80116DAC	0	4	1	4	be	s32				1
 root	unk_80116DB0		0x80116DB0	0	4	1	4	be	u32				1000000
 root	unk_80116DB4		0x80116DB4	0	1	1	1	be	s8				3
 root	unk_80116DB8		0x80116DB8	0	1	1	1	be	s8				2
+root	pak_box_blit		0x80116DBC	0	36	1	36	be	struct	BlitDescriptor			
 root	arr_80116DE4		0x80116DE4	0	32	16	32	be	struct	arr_80116DE4_t			
 root	code_symbols		0x80116FE4	0	4	1	4	be	struct	code_symbols_t			
 root	code_symbols_inverse		0x80116FE8	0	1	200	1	be	struct	code_symbols_inverse_t			
@@ -1829,10 +1825,10 @@ root	code_bits		0x801170E8	0	20	1	20	be	struct	code_bits_t
 root	walk_disable		0x801170FC	0	4	1	4	be	s32				35
 root	pause_pos		0x80117110	0	24	16	24	be	struct	PausePos			
 root	pause_panel		0x80117280	0	208	1	208	be	struct	pause_panel_t			
-root	unk_80117284		0x80117284	0	213	1	213	be	struct	unk_80117284_t			
-root	unk_801172DA		0x801172DA	0	2	1	2	be	s16				1
-root	unk_801172F8		0x801172F8	0	2	1	2	be	s16				1
-root	unk_801172FA		0x801172FA	0	2	1	2	be	s16				1
+root	pause_blits		0x80117284	0	36	5	36	be	struct	BlitDescriptor			
+root	pause_pad_present		0x80117350	0	1	1	1	be	s8				1000000
+root	pause_menu_flip		0x80117354	0	1	1	1	be	s8				1000000
+root	unk_80117358		0x80117358	0	1	1	1	be	u8				1007
 root	unk_80117359		0x80117359	0	1	3	1	be	u8				3
 root	seed		0x8011735C	0	8	1	8	be	struct	seed_t			
 root	arena_last_placed		0x80117360	0	4	6	4	be	f32				1000000
@@ -1985,9 +1981,10 @@ root	unk_8012035C		0x8012035C	0	189	1	189	be	struct	unk_8012035C_t
 root	unk_80120484		0x80120484	0	80	1	80	be	struct	unk_80120484_t			
 root	unk_80120520		0x80120520	0	1	21	1	be	u8				17009
 root	unk_801205D4		0x801205D4	0	1	10	1	be	u8				1891
+root	results_title_text		0x80120600	0	1	12	1	be	u8				1000000
 root	fmt_time_race		0x8012060C	0	1	16	1	be	u8				1000000
 root	fmt_time_best		0x8012061C	0	1	16	1	be	u8				1000000
-root	unk_80120674		0x80120674	0	1	3	1	be	u8				7155
+root	fmt_place		0x80120674	0	1	4	1	be	u8				1000000
 root	bad_word_text		0x80120678	0	1	164	1	be	u8				1000000
 root	unk_801209C4		0x801209C4	0	1	970	1	be	u8				619
 root	hud_text		0x80120D9C	0	1	204	1	be	u8				1000000
@@ -2495,7 +2492,7 @@ root	map_net		0x801407F0	0	2	1	2	be	u16				41
 root	unk_801407F2		0x801407F2	0	10	1	10	be	struct	unk_801407F2_t			
 root	route_pts		0x801407F4	0	4	1	4	be	ptr				77
 root	road_graph		0x801407F8	0	8	1	8	be	struct	road_graph_t			
-root	unk_80140800		0x80140800	0	4	1	4	be	s32				1000000
+root	ghost_save_header		0x80140800	0	4	1	4	be	ptr				1000000
 root	impact_points		0x80140808	0	24	20	24	be	struct	ImpactPoint			
 root	track_vertex_table		0x801409E8	0	4	1	4	be	ptr				1000000
 root	arr_801409F0		0x801409F0	0	1	16	1	be	u8				1
@@ -2576,7 +2573,7 @@ root	unk_80143F58		0x80143F58	0	8	1	8	be	struct	unk_80143F58_t
 root	snd_priority_tree_80143F60		0x80143F60	0	4	1	4	be	struct	snd_priority_tree_80143F60_t			
 root	texdef_ref		0x80143F68	0	4	24	4	be	struct	TexDefRef			
 root	level_obj_pool		0x80143FC8	0	24	1	24	be	struct	LevelObjPool			
-root	arr_80143FE0		0x80143FE0	0	4	5	4	be	u32				4
+root	standings_names		0x80143FE0	0	4	5	4	be	struct	StandingsName			
 root	framecount		0x80143FF4	0	4	1	4	be	s32				16
 root	snd_free_list		0x80143FF8	0	16	1	16	be	struct	snd_free_list_t			
 root	pak_80144008		0x80144008	0	4	1	4	be	struct	pak_80144008_t			
@@ -2972,7 +2969,7 @@ root	unk_80154182		0x80154182	0	2	1	2	be	s16				8
 root	unk_80154188		0x80154188	0	12	1	12	be	struct	unk_80154188_t			
 root	unk_8015418C		0x8015418C	0	1	4	1	be	s8				1000000
 root	race_hud		0x80154198	0	12	1	12	be	struct	race_hud_t			
-root	players_hud_blit		0x801541A4	0	4	1	4	be	s32				14
+root	players_hud_blit		0x801541A4	0	4	1	4	be	ptr				1000000
 root	hud_coin_icon		0x801541A8	0	52	8	52	be	struct	CoinIcon			
 root	debug_spawn_section		0x80154348	0	2	1	2	be	s16				4
 root	rumble_box		0x80154350	0	4	5	4	be	s32				1000000
@@ -9112,8 +9109,9 @@ root	car_tint_colours		0x803B3054	0	4	2	4	be	u32				1000000
 root	car_select_row_color		0x803B305C	0	4	1	4	be	u32				1000000
 root	car_select_split_scale		0x803B3060	0	4	1	4	be	f32				1000000
 root	car_select_fade_color		0x803B3064	0	4	1	4	be	u32				1000000
-root	unk_803B3068		0x803B3068	0	40	1	40	be	struct	unk_803B3068_t			
+root	cheats_blit		0x803B3068	0	36	1	36	be	struct	BlitDescriptor			
 root	cs_init		0x803B308C	0	1	1	1	be	u8				6
+root	unk_803B308D		0x803B308D	0	3	1	3	be	struct	unk_803B308D_t			
 root	cs_handle		0x803B3090	0	4	1	4	be	ptr				1000000
 root	cs_sel		0x803B3094	0	4	1	4	be	s32				29
 root	cs_exit		0x803B3098	0	4	1	4	be	u32				6
@@ -9470,7 +9468,7 @@ root	snap_3BA7D4		0x803BA7D4	0	4	1	4	be	u32				10
 root	vhdr		0x803BA7D8	0	4	1	4	be	f32				10
 root	vrow		0x803BA7DC	0	4	1	4	be	f32				11
 root	records_row_enabled		0x803BA7E0	0	1	11	1	be	s8				1000000
-root	unk_803BA7EB		0x803BA7EB	0	1	1	1	be	u8				4
+root	ghost_entry_pages		0x803BA7EB	0	1	1	1	be	u8				1000000
 root	records_row_visible		0x803BA7F0	0	1	11	1	be	s8				1000000
 root	arr_803BA7FB		0x803BA7FB	0	1	1	1	be	u8				1
 root	records_totals_enabled		0x803BA7FC	0	1	2	1	be	s8				1000000
@@ -13559,7 +13557,7 @@ member	results_t	started	0x0	0	1	1	1	be	u8			N3.tsv	3
 member	results_t	record_kind	0x2C	1	1	1	1	be	s8			N3.tsv	12
 member	results_80142528_t	records_group	0x0	0	2	1	2	be	s16			N3.tsv	4
 member	results_80143CE8_t	circuit_code_ready	0x0	0	1	1	1	be	s8			N3a.tsv	4
-member	results_80146208_t	sound_handles	0x0	0	4	1	4	be	u32			N3.tsv	6
+member	results_80146208_t	sound_handles	0x0	0	4	1	4	be	ptr	arr_80116DE4_t		N3.tsv	6
 member	results_80149778_t	title_box	0x0	0	4	1	4	be	u32			N3a.tsv	4
 member	arr_801148C0_t	unk_0_vj_unk_0	0x0	0	2	1	2	be	s16				6
 member	arr_801148C0_t	unk_2_vj_unk_2	0x2	2	2	1	2	be	s16				1
@@ -13618,9 +13616,9 @@ member	arr_8011650C_t	alpha	0x3C	60	1	1	1	be	u8			decomp struct field .alpha (po
 member	options_menu_t	list_mode	0x0	0	4	1	4	be	s32			N3.tsv	5
 member	options_menu_t	snap	0x4	4	4	1	4	be	s32			N3a.tsv	6
 member	options_menu_t	built	0x88	8	1	1	1	be	s8			N3.tsv	3
-member	options_menu_t	blit	0x8C	12	4	1	4	be	s32			N3a.tsv	4
-member	options_menu_t	title_box	0x98	16	4	1	4	be	u32			N3a.tsv	4
-member	options_menu_t	controller_removed	0x9C	20	1	1	1	be	s8			N3.tsv	5
+member	options_menu_t	blit	0x8C	16	4	1	4	be	ptr	Blit		N3a.tsv	4
+member	options_menu_t	title_box	0x98	24	4	1	4	be	u32			N3a.tsv	4
+member	options_menu_t	controller_removed	0x9C	28	1	1	1	be	s8			N3.tsv	5
 member	options_menu_80149B84_t	visible_rows	0x0	0	2	1	2	be	s16			N3.tsv	5
 member	options_menu_80149B84_t	row_count	0x218	2	2	1	2	be	s16			N3.tsv	6
 member	options_menu_80149B84_t	scroll	0x21E	4	2	1	2	be	s16			N3.tsv	10
@@ -13636,8 +13634,7 @@ member	arr_80116DE4_t	unk_6	0x6	6	1	1	1	be	u8				1
 member	arr_80116DE4_t	unk_7	0x7	7	1	1	1	be	u8				1
 member	arr_80116DE4_t	g	0x8	8	1	1	1	be	u8			decomp struct field .g (port generator comment)	1
 member	arr_80116DE4_t	h	0x9	9	1	1	1	be	u8			decomp struct field .h (port generator comment)	1
-member	arr_80116DE4_t	part_vj_part	0xC	12	4	1	4	be	u32			decomp struct field .part (port generator comment)	6
-member	arr_80116DE4_t	raw_10	0x10	16	4	4	4	be	u32			view bytes	0
+member	arr_80116DE4_t	parts	0xC	16	4	5	4	be	ptr	Blit		heap_types.spec	20
 member	code_symbols_t	chars	0x0	0	4	1	4	be	ptr			N3b.tsv	5
 member	code_symbols_inverse_t	index	0x0	0	1	1	1	be	u8			N3b.tsv	2
 member	arr_801170B0_t	unk_0_vj_unk_0	0x0	0	4	1	4	be	s32		raw_3:u8@0,raw_2:u8@1,raw_1:u8@2,unk_0:s8@3		1
@@ -13650,12 +13647,12 @@ member	code_bits_t	inverse_pending	0x10	8	4	1	4	be	s32			N3b.tsv	2
 member	code_bits_8012E618_t	data	0x0	0	1	32	1	be	u8			heap_types.spec	20
 member	pause_panel_t	anchor_x	0x0	0	2	1	2	be	s16			N3.tsv	8
 member	pause_panel_t	anchor_y	0x2	2	2	1	2	be	s16			N3.tsv	6
-member	pause_panel_t	blit_kind_1	0xB8	4	4	1	4	be	u32			N3a.tsv	5
-member	pause_panel_t	blit_shared	0xBC	8	4	1	4	be	u32			N3a.tsv	6
-member	pause_panel_t	blit_kind_6	0xC0	12	4	1	4	be	u32			N3a.tsv	4
-member	pause_panel_t	blit_kind_8	0xC4	16	4	1	4	be	u32			N3a.tsv	4
-member	pause_panel_t	blit_kind_7	0xC8	20	4	1	4	be	u32			N3a.tsv	4
-member	pause_panel_t	box	0xCC	24	4	1	4	be	u32			N3a.tsv	5
+member	pause_panel_t	blit_kind_1	0xB8	8	4	1	4	be	ptr	Blit		N3a.tsv	5
+member	pause_panel_t	blit_shared	0xBC	16	4	1	4	be	ptr	Blit		N3a.tsv	6
+member	pause_panel_t	blit_kind_6	0xC0	24	4	1	4	be	ptr	Blit		N3a.tsv	4
+member	pause_panel_t	blit_kind_8	0xC4	32	4	1	4	be	ptr	Blit		N3a.tsv	4
+member	pause_panel_t	blit_kind_7	0xC8	40	4	1	4	be	ptr	Blit		N3a.tsv	4
+member	pause_panel_t	box	0xCC	48	4	1	4	be	ptr	arr_80116DE4_t		N3a.tsv	5
 member	seed_t	unk_0_0	0x0	0	4	1	4	be	s32			ours crash/crash_effect.c:45 (G_SEED)	79
 member	name_entry_80117420_t	charset	0x0	0	4	1	4	be	ptr			heap_types.spec	20
 member	options_80117428_t	synced	0x0	0	1	1	1	be	s8			N3.tsv	8
@@ -14219,15 +14216,15 @@ member	voice_entity_active_list_t	count	0x4	4	4	1	4	be	u32			heap_types.spec	20
 member	voice_entity_active_list_t	head	0x8	8	4	1	4	be	u32			N4b.tsv	9
 member	voice_entity_active_list_t	tail	0xC	12	4	1	4	be	u32			rec H5	13
 member	screen_t	left_once	0x0	0	1	1	1	be	s8			N3.tsv	5
-member	results_boxes_t	handle	0x0	0	4	1	4	be	u32			N3.tsv	15
+member	results_boxes_t	handle	0x0	0	4	1	4	be	ptr	arr_80116DE4_t		N3.tsv	15
 member	cont_status_t	status	0x2	0	1	1	1	be	u8			decomp struct field OSContStatus.status (port generator comment)	2
 member	cont_status_t	unk_3	0x3	1	1	1	1	be	u8				3
 member	blit_pool_t	blit	0x0	0	4	1	4	be	ptr	Blit		N3.tsv	6
 member	level_t	object_tree	0x0	0	4	1	4	be	ptr	ObjTreeNode		N2.tsv	4
 member	level_t	placement_keys	0x50	8	4	1	4	be	ptr	heap_80097798_17056		N2.tsv	6
 member	unk_80149774_t	unk_0	0x0	0	1	1	1	be	u8				3
-member	results_title_boxes_t	handle	0x0	0	4	1	4	be	u32			N3.tsv	5
-member	results_menu_boxes_t	handle	0x0	0	4	1	4	be	u32			N3.tsv	5
+member	results_title_boxes_t	handle	0x0	0	4	1	4	be	ptr	arr_80116DE4_t		N3.tsv	5
+member	results_menu_boxes_t	handle	0x0	0	4	1	4	be	ptr	arr_80116DE4_t		N3.tsv	5
 member	event_free_list_t	head	0x0	0	4	1	4	be	u32			N4b.tsv	4
 member	event_list_t	head	0x0	0	4	1	4	be	u32			N4b.tsv	4
 member	split_view_bounds_t	full_left	0x0	0	2	1	2	be	s16			N1.tsv	3
@@ -41051,6 +41048,9 @@ member	VoiceReqFreeList	doubly	0x1	1	1	1	1	be	u8			heap_types.spec	20
 member	VoiceReqFreeList	count	0x4	4	4	1	4	be	u32			heap_types.spec	20
 member	VoiceReqFreeList	head	0x8	8	4	1	4	be	u32			heap_types.spec	20
 member	VoiceReqFreeList	tail	0xC	12	4	1	4	be	u32			heap_types.spec	20
+member	LanguageName	text	0x0	0	4	1	4	be	ptr			heap_types.spec	20
+member	StandingsName	name	0x0	0	4	1	4	be	ptr			heap_types.spec	20
+member	RandomName	name	0x0	0	4	1	4	be	ptr			heap_types.spec	20
 member	unk_8002B1B0_t	unk_0	0x0	0	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_1	0x1	1	1	1	1	be	u8			access trace	35
 member	unk_8002B1B0_t	unk_2	0x2	2	1	1	1	be	u8			access trace	35
@@ -42245,10 +42245,6 @@ member	unk_801146EC_t	unk_0	0x0	0	1	1	1	be	s8		unk_0_u8:u8	access trace	70458
 member	unk_801146EC_t	unk_14	0x14	4	4	1	4	be	u32			access trace	14
 member	unk_801146EC_t	unk_18	0x18	8	2	8	2	be	s16			access trace	70
 member	unk_801146EC_t	unk_28	0x28	24	4	4	4	be	u32			access trace	42
-member	unk_801148A8_t	unk_0	0x0	0	4	1	4	be	u32			access trace	22
-member	unk_801148A8_t	unk_4	0x4	4	2	6	2	be	s16			access trace	88
-member	unk_801148A8_t	unk_1C	0x1C	16	4	1	4	be	u32			access trace	22
-member	unk_801148A8_t	unk_20	0x20	20	4	1	4	be	u32			access trace	22
 member	unk_80115064_t	unk_0	0x0	0	4	3	4	be	u32			access trace	54
 member	unk_80115064_t	unk_C	0xC	12	2	8	2	be	s16			access trace	72
 member	unk_80115064_t	unk_1C	0x1C	28	4	5	4	be	u32			access trace	72
@@ -42462,24 +42458,6 @@ member	unk_801161B8_t	unk_0	0x0	0	4	1	4	be	s32			access trace	24218
 member	unk_801161B8_t	unk_C	0xC	4	4	1	4	be	s32			access trace	1834244
 member	unk_801161B8_t	unk_14	0x14	8	4	1	4	be	s32			access trace	140390
 member	unk_801161B8_t	unk_18	0x18	12	4	1	4	be	s32			access trace	1
-member	unk_80117284_t	unk_0	0x0	0	4	1	4	be	u32			access trace	14
-member	unk_80117284_t	unk_4	0x4	4	2	8	2	be	s16			access trace	70
-member	unk_80117284_t	unk_14	0x14	20	4	5	4	be	u32			access trace	62
-member	unk_80117284_t	unk_28	0x28	40	2	8	2	be	s16			access trace	100
-member	unk_80117284_t	unk_38	0x38	56	4	5	4	be	u32			access trace	76
-member	unk_80117284_t	unk_4C	0x4C	76	2	5	2	be	s16			access trace	56
-member	unk_80117284_t	unk_58	0x58	86	2	1	2	be	s16			access trace	8
-member	unk_80117284_t	unk_5A	0x5A	88	2	1	2	be	s16			access trace	8
-member	unk_80117284_t	unk_5C	0x5C	92	4	5	4	be	u32			access trace	50
-member	unk_80117284_t	unk_70	0x70	112	2	1	2	be	s16			access trace	1
-member	unk_80117284_t	unk_72	0x72	114	2	1	2	be	s16			access trace	1
-member	unk_80117284_t	unk_78	0x78	116	2	4	2	be	s16			access trace	4
-member	unk_80117284_t	unk_80	0x80	124	4	5	4	be	u32			access trace	8
-member	unk_80117284_t	unk_94	0x94	144	2	8	2	be	s16			access trace	10
-member	unk_80117284_t	unk_A4	0xA4	160	4	4	4	be	u32			access trace	6
-member	unk_80117284_t	unk_CC	0xCC	176	1	1	1	be	s8		unk_CC_u8:u8	access trace	2031
-member	unk_80117284_t	unk_D0	0xD0	177	1	1	1	be	s8		unk_D0_u8:u8	access trace	103
-member	unk_80117284_t	unk_D4	0xD4	178	1	1	1	be	u8			access trace	1007
 member	unk_80118D70_t	unk_0	0x0	0	4	3	4	be	f32			access trace	218400
 member	unk_80118D70_t	unk_24	0x24	12	4	3	4	be	f32			access trace	102531
 member	unk_80118EE8_t	unk_0	0x0	0	4	21	4	be	u32			access trace	43098
@@ -126020,14 +125998,8 @@ member	unk_803B28A9_t	unk_0	0x0	0	1	1	1	be	u8			access trace	1
 member	unk_803B28A9_t	unk_1	0x1	2	2	1	2	be	u16			access trace	1
 member	unk_803B301D_t	unk_0	0x0	0	1	1	1	be	u8			access trace	1
 member	unk_803B301D_t	unk_1	0x1	2	2	1	2	be	u16			access trace	1
-member	unk_803B3068_t	unk_0	0x0	0	4	1	4	be	s32		unk_0_u32:u32	access trace	27
-member	unk_803B3068_t	unk_4_	0x4	4	4	1	4	be	s32		unk_6:s16@0,unk_4:s16@2	access trace	25
-member	unk_803B3068_t	unk_8_	0x8	8	4	1	4	be	s32		unk_A:s16@0,unk_8:s16@2	access trace	25
-member	unk_803B3068_t	unk_C_	0xC	12	4	1	4	be	s32		unk_E:s16@0,unk_C:s16@2	access trace	25
-member	unk_803B3068_t	unk_10_	0x10	16	4	1	4	be	s32		unk_12:s16@0,unk_10:s16@2	access trace	25
-member	unk_803B3068_t	unk_14	0x14	20	4	4	4	be	s32			access trace	106
-member	unk_803B3068_t	unk_25	0x25	36	1	1	1	be	u8			access trace	1
-member	unk_803B3068_t	unk_26	0x26	38	2	1	2	be	u16			access trace	1
+member	unk_803B308D_t	unk_0	0x0	0	1	1	1	be	u8			access trace	1
+member	unk_803B308D_t	unk_1	0x1	2	2	1	2	be	u16			access trace	1
 member	unk_803B30FD_t	unk_0	0x0	0	1	1	1	be	u8			access trace	1
 member	unk_803B30FD_t	unk_1	0x1	2	2	1	2	be	u16			access trace	1
 member	unk_803B30FD_t	unk_40	0x40	4	1	1	1	be	u8			access trace	1
