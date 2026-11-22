@@ -19,6 +19,7 @@
 #include "native/nat.h"
 #include "native/nat_lock_ids.h"
 #include "rom_calls.h"
+#include "input/input.h"
 
 void pp_controller_poll(void);
 static f32 pp_pad_stick_scale(f32 range, f32 calib, s32 raw);
@@ -88,14 +89,6 @@ void pp_controller_poll(void)
     }
     nat_lock_give(NAT_LOCK_INPUT);
 }
-
-PPRet pp_thunk_controller_poll(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_controller_poll();
-    return r;
-}
-const PPPortInfo pp_info_controller_poll = { "controller_poll", 0x800C95DCu, "", 'v', 32, pp_thunk_controller_poll, 'g' };
 
 static f32 pp_pad_stick_scale(f32 range, f32 calib, s32 raw)
 {

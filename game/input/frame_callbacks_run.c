@@ -54,11 +54,3 @@ void frame_callbacks_run(void)
         }
     }
 }
-
-PPRet pp_thunk_frame_callbacks_run(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    frame_callbacks_run();
-    return r;
-}
-const PPPortInfo pp_info_frame_callbacks_run = { "frame_callbacks_run", 0x800C9528u, "", 'v', 32, pp_thunk_frame_callbacks_run, 'g' };

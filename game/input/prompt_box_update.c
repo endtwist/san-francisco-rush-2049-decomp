@@ -297,18 +297,3 @@ static s32 poll_call(void)
 {
     return (s32)pp_call_i(poll_target, "", "indirect", 0);
 }
-
-PPRet pp_thunk_prompt_box_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    s8 va = (s8)nt_rd8(a[1].v.i), vb = (s8)nt_rd8(a[2].v.i), vd = (s8)nt_rd8(a[3].v.i);
-    s8 oa = va, ob = vb, od = vd;
-
-    poll_target = a[4].v.i;
-    pp_prompt_box_update((s32)a[0].v.i, &va, &vb, &vd, a[4].v.i != 0 ? poll_call : NULL);
-    if (va != oa) nt_wr8(a[1].v.i, (u8)va);
-    if (vb != ob) nt_wr8(a[2].v.i, (u8)vb);
-    if (vd != od) nt_wr8(a[3].v.i, (u8)vd);
-    return r;
-}
-const PPPortInfo pp_info_prompt_box_update = { "prompt_box_update", 0x800DD4ACu, "iiiii", 'v', 32, pp_thunk_prompt_box_update, 'o' };

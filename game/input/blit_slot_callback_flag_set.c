@@ -22,11 +22,3 @@ void blit_slot_callback_flag_set(s32 slot, s32 enable)
     }
     s->flags = (u8)(s->flags & 65407);
 }
-
-PPRet pp_thunk_blit_slot_callback_flag_set(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    blit_slot_callback_flag_set((s32)a[0].v.i, (s32)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_blit_slot_callback_flag_set = { "blit_slot_callback_flag_set", 0x80094D20u, "ii", 'v', 32, pp_thunk_blit_slot_callback_flag_set, 'g' };

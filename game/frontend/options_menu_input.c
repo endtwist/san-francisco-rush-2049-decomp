@@ -13,6 +13,7 @@
 #include "native/nat.h"
 #include "native/nat_idx.h"
 #include "rom_calls.h"
+#include "modes/modes.h"
 void pp_lang_update(void);
 void pp_options_menu_leave(void);
 void pp_options_menu_anim(void);

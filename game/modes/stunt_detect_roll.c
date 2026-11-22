@@ -63,11 +63,3 @@ void pp_stunt_detect_roll(s32 idx)
         p->unk_C = c->vz;
     }
 }
-
-PPRet pp_thunk_stunt_detect_roll(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_stunt_detect_roll((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_stunt_detect_roll = { "stunt_detect_roll", 0x800C2944u, "i", 'v', 32, pp_thunk_stunt_detect_roll, 'g' };

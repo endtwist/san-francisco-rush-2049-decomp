@@ -14,6 +14,7 @@
 #include "pp_rt.h"
 #include "state.h"
 #include "rom_calls.h"
+#include "modes/modes.h"
 #undef player_cleanup_slots
 void pp_res_slot_activate(s32 index);
 void pp_res_release_by_id(s32 id);
@@ -82,11 +83,3 @@ void pp_state_change_preprocess(void)
                             player_cleanup_slots();
     }
 }
-
-PPRet pp_thunk_state_change_preprocess(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_state_change_preprocess();
-    return r;
-}
-const PPPortInfo pp_info_state_change_preprocess = { "state_change_preprocess", 0x800CA300u, "", 'v', 32, pp_thunk_state_change_preprocess, 'g' };

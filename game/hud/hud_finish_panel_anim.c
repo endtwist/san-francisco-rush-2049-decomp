@@ -24,6 +24,8 @@
 #include "native/nat_stage.h"
 #include "rom_calls.h"
 #include "render/rdl_text.h"
+#include "frontend/text_native.h"
+#include "native/nat_bits.h"
 void pp_text_color_set(s32 mode);
 s32 pp_text_font_set(s32 selection);
 void pp_text_depth_set(f32 value);
@@ -159,10 +161,14 @@ s32 pp_hud_finish_panel_anim(s32 arg0)
             y += 12;
         if (NAT_AT(rumble_box, i) == 0) {
             s32 h = text_line_height() * 3 / 2;
-            s32 box = ui_box_create(x - 0x45, y - h - 4, x + 0x45, h + y + 4, 0xC0, 0, i * 16, 1);
+            arr_80116DE4_t *box = pp_ui_box_create(x - 0x45, y - h - 4, x + 0x45, h + y + 4, 0xC0, 0, i * 16, 1);
+            u32 color_a = nat_f32_bits(NAT_AT(arr_80116148, i).unk_0);
+            u32 color_b = (u32)NAT_AT(arr_80116148, i).unk_4;
+            u8 first[4] = { (u8)(color_a >> 24), (u8)(color_a >> 16), (u8)(color_a >> 8), (u8)color_a };      /* the colours as the big-endian bytes of their words */
+            u8 second[4] = { (u8)(color_b >> 24), (u8)(color_b >> 16), (u8)(color_b >> 8), (u8)color_b };
 
-            NAT_AT(rumble_box, i) = box;
-            ui_box_text_pair_set(box, nat_map_n64(&NAT_AT(arr_80116148, i).unk_0), nat_map_n64(&NAT_AT(arr_80116148, i).unk_4));
+            NAT_AT(rumble_box, i) = nat_map_n64(box);
+            pp_ui_box_text_pair_set(box, first, second);
         }
         mode = game_mode;
         name = player_name(i);

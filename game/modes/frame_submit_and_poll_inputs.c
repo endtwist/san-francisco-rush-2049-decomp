@@ -20,6 +20,7 @@
 #include "native/nat.h"
 #include "native/nat_buf.h"
 #include "rom_calls.h"
+#include "modes/modes.h"
 
 #undef process_inputs
 #undef frame_callbacks_run

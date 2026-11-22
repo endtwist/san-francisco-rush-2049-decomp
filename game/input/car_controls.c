@@ -147,14 +147,6 @@ void car_controls(void)
     }
 }
 
-PPRet pp_thunk_car_controls(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    car_controls();
-    return r;
-}
-const PPPortInfo pp_info_car_controls = { "car_controls", 0x800E681Cu, "", 'v', 32, pp_thunk_car_controls, 'g' };
-
 static void manual_gear_update(Car *st, const PlayerRec *in)
 {
     s32 speed;

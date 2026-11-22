@@ -27,6 +27,7 @@
 #include "native/nat_bounds.h"
 #include "native/profile_types.h"
 #include "native/nat_thunk.h"
+#include "modes/modes.h"
 
 void pp_circuit_session_rebuild(const ProfileOwner *owner);
 
@@ -211,10 +212,8 @@ void pp_circuit_session_rebuild(const ProfileOwner *owner)
         gShadowTextureId[order[i]].place = (u8)i;
 }
 
-PPRet pp_thunk_circuit_session_rebuild(const PPArg *a)
+/* circuit_session_rebuild @ 0x800F34D8: the profile of the current player slot */
+void circuit_session_rebuild(void)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
     pp_circuit_session_rebuild(unk_801543D4 < 4 ? nat_profile_owner_view(nat_map_n64(players[unk_801543D4].handle_48)) : NULL);
-    return r;
 }
-const PPPortInfo pp_info_circuit_session_rebuild = { "circuit_session_rebuild", 0x800F34D8u, "", 'v', 32, pp_thunk_circuit_session_rebuild, 'g' };

@@ -67,17 +67,6 @@ s32 pp_code_string_decode(const u8 *str)
     return 1;
 }
 
-PPRet pp_thunk_code_string_decode(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    NatWin w;
-    const u8 *str = nat_win_open(&w, a[0].v.i, NAT_WIN);
-    r.i = (u32)pp_code_string_decode(str);
-    nat_win_close(&w);
-    return r;
-}
-const PPPortInfo pp_info_code_string_decode = { "code_string_decode", 0x800DC248u, "i", 'i', 32, pp_thunk_code_string_decode, 'g' };
-
 /* code_bits_checksum @ 0x800DC120 */
 static s32 pp_code_bits_checksum(void)
 {

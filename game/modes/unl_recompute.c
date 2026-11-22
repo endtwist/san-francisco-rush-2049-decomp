@@ -24,6 +24,7 @@
 #include "native/profile_types.h"
 #include "native/nat_thunk.h"
 #include "rom_calls.h"
+#include "modes/modes.h"
 
 s32 pp_unl_bitcount(u32 x, u8 n);
 void pp_unl_recompute(const ProfileOwner *const owners[4]);
@@ -263,17 +264,13 @@ void pp_unl_recompute(const ProfileOwner *const owners[4])
     }
 }
 
-PPRet pp_thunk_unl_recompute(const PPArg *a)
+/* unl_recompute @ 0x800F2A28: the profiles of the four player slots */
+void unl_recompute(void)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    {
-        const ProfileOwner *owners[4];
-        s32 i;
+    const ProfileOwner *owners[4];
+    s32 i;
 
-        for (i = 0; i < 4; i++)
-            owners[i] = nat_profile_owner_view(nat_map_n64(players[i].handle_48));
-        pp_unl_recompute(owners);
-    }
-    return r;
+    for (i = 0; i < 4; i++)
+        owners[i] = nat_profile_owner_view(nat_map_n64(players[i].handle_48));
+    pp_unl_recompute(owners);
 }
-const PPPortInfo pp_info_unl_recompute = { "unl_recompute", 0x800F2A28u, "", 'v', 32, pp_thunk_unl_recompute, 'g' };

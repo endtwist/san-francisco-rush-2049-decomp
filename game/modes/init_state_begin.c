@@ -27,6 +27,7 @@
 #include "native/profile_types.h"
 #include "native/nat_thunk.h"
 #include "rom_calls.h"
+#include "modes/modes.h"
 
 void pp_init_state_begin(const ProfileOwner *owner);
 void pp_profile_option_set(ProfileRef *handle, u8 selector, s8 value);
@@ -240,10 +241,8 @@ void pp_init_state_begin(const ProfileOwner *owner)
     }
 }
 
-PPRet pp_thunk_init_state_begin(const PPArg *a)
+/* init_state_begin @ 0x800C9BE0: the profile of the current player slot */
+void init_state_begin(void)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
     pp_init_state_begin(unk_801543D4 < 4 ? nat_profile_owner_view(nat_map_n64(players[unk_801543D4].handle_48)) : NULL);
-    return r;
 }
-const PPPortInfo pp_info_init_state_begin = { "init_state_begin", 0x800C9BE0u, "", 'v', 32, pp_thunk_init_state_begin, 'g' };

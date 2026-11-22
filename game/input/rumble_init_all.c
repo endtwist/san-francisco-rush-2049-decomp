@@ -21,6 +21,7 @@
 #include "native/nat_locks.h"
 #include "native/nat_thunk_buf.h"
 #include "rom_calls.h"
+#include "input/input.h"
 
 #undef rumble_init_all   /* rom_calls.h names every ROM function as a call macro; this file defines it */
 
@@ -52,11 +53,3 @@ void pp_rumble_init_all(void)
     }
     nat_pak_lock_release();
 }
-
-PPRet pp_thunk_rumble_init_all(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_rumble_init_all();
-    return r;
-}
-const PPPortInfo pp_info_rumble_init_all = { "rumble_init_all", 0x800A13E8u, "", 'v', 32, pp_thunk_rumble_init_all, 'g' };

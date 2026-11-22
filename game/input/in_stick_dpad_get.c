@@ -10,6 +10,7 @@
 #include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "input/input.h"
 
 s8 in_stick_dpad_get(s32 port);
 
@@ -26,11 +27,3 @@ s8 in_stick_dpad_get(s32 port)
     }
     return stick_dpad[NAT_IDX(port, 4)].enabled;
 }
-
-PPRet pp_thunk_in_stick_dpad_get(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)(s32)in_stick_dpad_get((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_in_stick_dpad_get = { "in_stick_dpad_get", 0x800DDEA4u, "i", 'i', 8, pp_thunk_in_stick_dpad_get, 'g' };

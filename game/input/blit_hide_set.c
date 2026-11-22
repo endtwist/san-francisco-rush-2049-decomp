@@ -24,11 +24,3 @@ s8 pp_blit_hide_set(Blit *blit, s32 value)
     }
     return blit->hide;
 }
-
-PPRet pp_thunk_blit_hide_set(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)(s32)pp_blit_hide_set((Blit *)nat_ptr(a[0].v.i), (s32)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_blit_hide_set = { "blit_hide_set", 0x80094F88u, "ii", 'i', 8, pp_thunk_blit_hide_set, 'g' };

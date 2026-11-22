@@ -22,6 +22,7 @@
 #include "native/nat_locks.h"
 #include "native/nat_thunk_buf.h"
 #include "rom_calls.h"
+#include "input/input.h"
 
 #undef pad_init   /* rom_calls.h names every ROM function as a call macro; this file defines it */
 
@@ -54,11 +55,3 @@ void pad_init(void)
         pads[NAT_IDX(i, 4)].connected = 0;
     }
 }
-
-PPRet pp_thunk_pad_init(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pad_init();
-    return r;
-}
-const PPPortInfo pp_info_pad_init = { "pad_init", 0x800E7710u, "", 'v', 32, pp_thunk_pad_init, 'g' };

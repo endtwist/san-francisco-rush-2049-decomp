@@ -31,6 +31,8 @@
 #include <stdio.h>
 #include "rom_calls.h"
 #include "state.h"
+#include "input/input.h"
+#include "modes/modes.h"
 void pp_res_slot_type_init(s32 arg0);
 void pp_race_clock_preset(s32 t);
 #undef ui_frame_draw
@@ -401,7 +403,7 @@ s32 bsp_pad_read(void)
         pp_st_s8(rec + 9, y);
         pp_st_u8(rec + 10, 0); pp_st_u8(rec + 11, 0); pp_st_u8(rec + 12, 0); pp_st_u8(rec + 13, 0);
     }
-    pad_process();
+    pp_pad_process();
     return 1;
 }
 

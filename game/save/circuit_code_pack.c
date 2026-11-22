@@ -31,6 +31,7 @@
 #include "native/nat_profile_blk.h"
 #include "native/nat_thunk.h"
 #include "rom_calls.h"
+#include "modes/modes.h"
 
 void pp_circuit_code_pack(u8 *values, f32 time);
 

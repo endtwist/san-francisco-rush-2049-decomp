@@ -9,6 +9,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "modes/modes.h"
 
 void pp_set_next_game_state(s32 arg0);
 
@@ -17,11 +18,3 @@ void pp_set_next_game_state(s32 arg0)
 {
     gstate_next = arg0;
 }
-
-PPRet pp_thunk_set_next_game_state(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_set_next_game_state((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_set_next_game_state = { "set_next_game_state", 0x800B5570u, "i", 'v', 32, pp_thunk_set_next_game_state, 'g' };

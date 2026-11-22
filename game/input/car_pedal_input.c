@@ -73,11 +73,3 @@ void car_pedal_input(Car *st, const PlayerRec *in)
     }
     st->brake_728 = (f32)pp_f2i_s32(q) / (f32)15;
 }
-
-PPRet pp_thunk_car_pedal_input(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    car_pedal_input((Car *)nat_ptr(a[0].v.i), (const PlayerRec *)nat_ptr(a[1].v.i));
-    return r;
-}
-const PPPortInfo pp_info_car_pedal_input = { "car_pedal_input", 0x800E6460u, "ii", 'v', 32, pp_thunk_car_pedal_input, 'g' };

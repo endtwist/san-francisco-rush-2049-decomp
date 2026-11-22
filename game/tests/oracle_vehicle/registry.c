@@ -25,8 +25,6 @@ extern const PPPortInfo pp_info_car_orient_on_path;
 extern const PPPortInfo pp_info_car_place_on_path;
 extern const PPPortInfo pp_info_audio_options_layout_measure;
 extern const PPPortInfo pp_info_audio_options_setup;
-extern const PPPortInfo pp_info_controls_map_apply;
-extern const PPPortInfo pp_info_ctrl_map_entry_valid;
 extern const PPPortInfo pp_info_car_engine_sound_update;
 extern const PPPortInfo pp_info_car_sound_update;
 extern const PPPortInfo pp_info_update_model;
@@ -68,8 +66,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_car_place_on_path,   /* 0x800C4F68 */
     &pp_info_audio_options_layout_measure,   /* 0x800D6E7C */
     &pp_info_audio_options_setup,   /* 0x800D71D0 */
-    &pp_info_controls_map_apply,   /* 0x800D7E88 */
-    &pp_info_ctrl_map_entry_valid,   /* 0x800D8078 */
     &pp_info_car_engine_sound_update,   /* 0x800E0050 */
     &pp_info_car_sound_update,   /* 0x800E05F0 */
     &pp_info_update_model,   /* 0x800E56F8 */

@@ -35,6 +35,7 @@
 #include "native/nat_buf.h"
 #include "native/nat_font.h"
 #include "rom_calls.h"
+#include "modes/modes.h"
 s8 pp_text_spacing_set(s8 value);
 #undef player_cleanup_slots
 #undef view_fog_set
@@ -276,7 +277,7 @@ void pp_playgame_state_change(void)
 
     if ((s32)gstate == gstate_next)
         return;
-    state_change_preprocess();
+    pp_state_change_preprocess();
     state = gstate_next;
     gstate = (u32)state;
     if (state & 1) {

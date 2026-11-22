@@ -29,11 +29,3 @@ void pp_stunt_award(s32 idx, s32 code, s32 hits)
     (void)hits;
     nat_stunt_award(idx, code);
 }
-
-PPRet pp_thunk_stunt_award(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pp_stunt_award((s32)a[0].v.i, (s32)a[1].v.i, (s32)a[2].v.i);
-    return r;
-}
-const PPPortInfo pp_info_stunt_award = { "stunt_award", 0x800C1B60u, "iii", 'v', 32, pp_thunk_stunt_award, 'g' };

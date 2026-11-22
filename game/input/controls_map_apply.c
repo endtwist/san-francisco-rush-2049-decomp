@@ -54,11 +54,3 @@ void pp_controls_map_apply(s32 mode)
             bindings[i] = ctrl_button_table[NAT_IDX(config[i], 26)].binding;
     }
 }
-
-PPRet pp_thunk_controls_map_apply(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_controls_map_apply((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_controls_map_apply = { "controls_map_apply", 0x800D7E88u, "i", 'v', 32, pp_thunk_controls_map_apply, 'g' };

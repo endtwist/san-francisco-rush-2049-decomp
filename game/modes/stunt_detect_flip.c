@@ -64,11 +64,3 @@ void pp_stunt_detect_flip(s32 idx)
         p->flip_acc_z = c->vz;
     }
 }
-
-PPRet pp_thunk_stunt_detect_flip(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_stunt_detect_flip((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_stunt_detect_flip = { "stunt_detect_flip", 0x800C2430u, "i", 'v', 32, pp_thunk_stunt_detect_flip, 'g' };

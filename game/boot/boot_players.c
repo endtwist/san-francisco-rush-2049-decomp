@@ -107,7 +107,7 @@ u8 pp_FilterBadChars(u8 *name);
 u32 ghost_note_create_port(u32 port, u32 name);   /* profile_note_create: the profile node's N64 address (or 0) */
 void fe_players_draw(u32 player);                 /* frontend/fe10_plydraw.c */
 void fe_mainui_frame(void);                       /* frontend/fe10_mainui.c */
-PPRet pp_thunk_unl_recompute(const PPArg *a);     /* modes/unl_recompute.c: builds the owner views from players[].handle_48 */
+void unl_recompute(void);                         /* modes/unl_recompute.c: builds the owner views from players[].handle_48 */
 
 #define PLAYERS_MAX 4
 #define ROWS 14                  /* rows a player's panel lists */
@@ -167,13 +167,10 @@ static void player_modes(s32 i, s32 on)
     if (!(i < 2)) pp_player_mode_set(i, on);
 }
 
-/* the unlock recompute takes the players' profile chains as views: the registry thunk makes them */
+/* the unlock recompute of the players' profile chains (unl_recompute builds their views) */
 static void unlocks_recompute(void)
 {
-    PPArg none[1];
-
-    memset(none, 0, sizeof none);
-    (void)pp_thunk_unl_recompute(none);
+    unl_recompute();
 }
 
 void fe_players_rows(s32 p);

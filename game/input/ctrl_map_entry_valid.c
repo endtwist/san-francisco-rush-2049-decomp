@@ -36,13 +36,3 @@ s32 ctrl_map_entry_valid(s8 car, const ControlRows *rows)
     return kind != 23 && arr_80114060[NAT_IDX(kind, 28)] == 1 && (idx != 2 || row[2] == 25 || row[2] == 19) &&
            (idx < 3 || (kind != 19 && kind != 25));
 }
-
-PPRet pp_thunk_ctrl_map_entry_valid(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    ControlRows rows;
-    nat_bytes_get(0x8013C068u, rows.b, sizeof rows.b);
-    r.i = (u32)ctrl_map_entry_valid((s8)a[0].v.i, &rows);
-    return r;
-}
-const PPPortInfo pp_info_ctrl_map_entry_valid = { "ctrl_map_entry_valid", 0x800D8078u, "i", 'i', 32, pp_thunk_ctrl_map_entry_valid, 'g' };

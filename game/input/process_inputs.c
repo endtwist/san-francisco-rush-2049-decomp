@@ -14,6 +14,7 @@
 #include "native/nat.h"
 #include "input/pad_homes.h"
 #include "rom_calls.h"
+#include "input/input.h"
 
 #undef process_inputs   /* rom_calls.h names every ROM function as a call macro; this file defines it */
 
@@ -42,11 +43,3 @@ void process_inputs(void)
         }
     }
 }
-
-PPRet pp_thunk_process_inputs(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    process_inputs();
-    return r;
-}
-const PPPortInfo pp_info_process_inputs = { "process_inputs", 0x800C997Cu, "", 'v', 32, pp_thunk_process_inputs, 'g' };

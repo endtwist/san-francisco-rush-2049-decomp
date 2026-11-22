@@ -10,7 +10,6 @@ extern const PPPortInfo pp_info_text_line_height;
 extern const PPPortInfo pp_info_text_font_set;
 extern const PPPortInfo pp_info_font_size_set;
 extern const PPPortInfo pp_info_text_draw_string;
-extern const PPPortInfo pp_info_controller_poll;
 extern const PPPortInfo pp_info_playgame_state_change;
 extern const PPPortInfo pp_info_ghost_load_inflate;
 extern const PPPortInfo pp_info_profile_ctrl_config_set;
@@ -22,11 +21,7 @@ extern const PPPortInfo pp_info_prompt_box_title_draw;
 extern const PPPortInfo pp_info_prompt_box_title_three_options_draw;
 extern const PPPortInfo pp_info_prompt_box_title_two_options_draw;
 extern const PPPortInfo pp_info_prompt_box_text_draw;
-extern const PPPortInfo pp_info_prompt_box_update;
 extern const PPPortInfo pp_info_impact_point_record;
-extern const PPPortInfo pp_info_car_impact_feedback;
-extern const PPPortInfo pp_info_input_init;
-extern const PPPortInfo pp_info_pad_process;
 extern const PPPortInfo pp_info_gfx_frame_begin;
 extern const PPPortInfo pp_info_AnimateSpeed;
 extern const PPPortInfo pp_info_attract_state_run;
@@ -45,7 +40,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_text_font_set,
     &pp_info_font_size_set,
     &pp_info_text_draw_string,
-    &pp_info_controller_poll,
     &pp_info_playgame_state_change,
     &pp_info_ghost_load_inflate,
     &pp_info_profile_ctrl_config_set,
@@ -57,11 +51,7 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_prompt_box_title_three_options_draw,
     &pp_info_prompt_box_title_two_options_draw,
     &pp_info_prompt_box_text_draw,
-    &pp_info_prompt_box_update,
     &pp_info_impact_point_record,
-    &pp_info_car_impact_feedback,
-    &pp_info_input_init,
-    &pp_info_pad_process,
     &pp_info_gfx_frame_begin,
     &pp_info_AnimateSpeed,
     &pp_info_attract_state_run,

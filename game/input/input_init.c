@@ -20,6 +20,7 @@
 #include "native/nat.h"
 #include "native/nat_lock_ids.h"
 #include "rom_calls.h"
+#include "input/input.h"
 void pp_player_mode_set(s32 player, s32 value);
 void pp_player_state_set(s32 player, s32 value);
 
@@ -69,11 +70,3 @@ void pp_input_init(void)
         pp_spin();   /* ROM: lbu t9 / beql t9,v0,self, ended by another thread (pp_spin_hook) */
     pp_controller_poll();
 }
-
-PPRet pp_thunk_input_init(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_input_init();
-    return r;
-}
-const PPPortInfo pp_info_input_init = { "input_init", 0x800E7038u, "", 'v', 32, pp_thunk_input_init, 'g' };

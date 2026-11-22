@@ -37,11 +37,3 @@ void blit_slot_crop_set(s32 slot, s32 arg1, s32 arg2, s32 arg3, s32 arg4)
     }
     b->unk_1E = (s16)arg4;
 }
-
-PPRet pp_thunk_blit_slot_crop_set(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    blit_slot_crop_set((s32)a[0].v.i, (s32)a[1].v.i, (s32)a[2].v.i, (s32)a[3].v.i, (s32)a[4].v.i);
-    return r;
-}
-const PPPortInfo pp_info_blit_slot_crop_set = { "blit_slot_crop_set", 0x80094E00u, "iiiii", 'v', 32, pp_thunk_blit_slot_crop_set, 'g' };

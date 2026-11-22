@@ -55,11 +55,3 @@ void car_steer_input(Car *st, const PlayerRec *in)
     }
     st->steer = prev;
 }
-
-PPRet pp_thunk_car_steer_input(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    car_steer_input((Car *)nat_ptr(a[0].v.i), (const PlayerRec *)nat_ptr(a[1].v.i));
-    return r;
-}
-const PPPortInfo pp_info_car_steer_input = { "car_steer_input", 0x800E627Cu, "ii", 'v', 32, pp_thunk_car_steer_input, 'g' };

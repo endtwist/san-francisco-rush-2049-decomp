@@ -22,6 +22,7 @@
 #include "native/nat.h"
 #include "native/nat_lock_ids.h"
 #include "rom_calls.h"
+#include "input/input.h"
 
 #undef pad_process   /* rom_calls.h names every ROM function as a call macro; this file defines it */
 
@@ -116,11 +117,3 @@ void pp_pad_process(void)
     }
     nat_lock_give(NAT_LOCK_INPUT);
 }
-
-PPRet pp_thunk_pad_process(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_pad_process();
-    return r;
-}
-const PPPortInfo pp_info_pad_process = { "pad_process", 0x800E7134u, "", 'v', 32, pp_thunk_pad_process, 'g' };

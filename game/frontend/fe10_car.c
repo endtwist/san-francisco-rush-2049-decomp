@@ -19,6 +19,7 @@
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"
 #include "rom_calls.h"
+#include "modes/modes.h"
 
 /* callee ports: the native functions of their files, called directly */
 s32 pp_text_width(const u8 *str, s16 maxlen);

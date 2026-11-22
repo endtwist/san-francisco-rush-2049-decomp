@@ -22,6 +22,7 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
+#include "input/input.h"
 #undef car_impact_feedback   /* rom_calls.h names every ROM function as a call macro; this file defines it, and calls impact_point_record directly */
 #undef impact_point_record
 
@@ -262,11 +263,3 @@ void car_impact_feedback(Car *m)
         }
     }
 }
-
-PPRet pp_thunk_car_impact_feedback(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    car_impact_feedback((Car *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_car_impact_feedback = { "car_impact_feedback", 0x800DEF68u, "i", 'v', 32, pp_thunk_car_impact_feedback, 'g' };

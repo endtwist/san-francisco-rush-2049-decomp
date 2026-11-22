@@ -48,11 +48,3 @@ void pp_stunt_detect_wheelie(s32 idx)
         p->wheelie_end_50_ = -1.0f;
     }
 }
-
-PPRet pp_thunk_stunt_detect_wheelie(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_stunt_detect_wheelie((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_stunt_detect_wheelie = { "stunt_detect_wheelie", 0x800C2004u, "i", 'v', 32, pp_thunk_stunt_detect_wheelie, 'g' };

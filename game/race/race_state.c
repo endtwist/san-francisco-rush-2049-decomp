@@ -24,6 +24,7 @@
 #include "native/nat_bounds.h"
 #include "native/nat_ghost.h"
 #include "rom_calls.h"
+#include "modes/modes.h"
 #undef race_state_update
 #undef race_hud_release
 #undef music_start_selected

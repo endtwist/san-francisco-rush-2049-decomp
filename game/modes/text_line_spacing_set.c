@@ -28,16 +28,3 @@ void pp_text_line_spacing_set(s16 a)
         text.line_gap = (s8)(u8)a;
     }
 }
-
-PPRet pp_thunk_text_line_spacing_set(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    if ((s16)a[0].v.i < 0) {
-        nat_font_attach();
-        pp_text_line_spacing_set((s16)a[0].v.i);
-    } else {
-        pp_text_line_spacing_set((s16)a[0].v.i);
-    }
-    return r;
-}
-const PPPortInfo pp_info_text_line_spacing_set = { "text_line_spacing_set", 0x800ED7B4u, "i", 'v', 32, pp_thunk_text_line_spacing_set, 'g' };

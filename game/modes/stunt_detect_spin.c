@@ -60,11 +60,3 @@ void pp_stunt_detect_spin(s32 idx)
         p->unk_24 = c->vz;
     }
 }
-
-PPRet pp_thunk_stunt_detect_spin(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_stunt_detect_spin((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_stunt_detect_spin = { "stunt_detect_spin", 0x800C26C4u, "i", 'v', 32, pp_thunk_stunt_detect_spin, 'g' };
