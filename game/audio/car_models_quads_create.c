@@ -4,13 +4,13 @@
  * For every active car (in_game_7C8 of the cars table) it calls pp_car_model_build(i, 15, 1) and pp_car_scene_slots_init(i). Then, for each
  * active car, it fills the car's main 24-byte record (the shadow quad callback, owner i, scale from race_clock) and allocates a primitive for
  * it with prim_alloc (alpha 192, group flags 1 or 15 depending on bit 256 of gstate), storing the primitive's index in the record. With two or
- * more humans and a slot config byte of 6, it then takes a colour (from arr_8011B558 by slot or, when game_mode is 6, by the team table) and
+ * more humans and a slot config byte of 6, it then takes a colour (from slot_quad_colors by slot or, when game_mode is 6, by the team table) and
  * gives the car one peer record per other slot j (the quad callback, target j) with its own primitive; leftover peer records are cleared.
  *
  * ROM: 0x800B1B48 (992 bytes)
  * Native: the three 24-byte records of a car (+512 main, +536 and +560 peers) are slots 10 to 12 of the car's CarSlot table (callback cb, owner index, target
  * state, scale time, primitive handle); the corner table is `corner` (four QuadCorners: the positions prim_alloc takes), the main colour is the word of
- * unk_8011AD60 (the bytes unk_2C_ / unk_2E_ and car_shadow_alpha, assembled into a local word) and the peer colour a local word of the table row.
+ * shadow_color_and_boxes (the bytes unk_2C_ / unk_2E_ and car_shadow_alpha, assembled into a local word) and the peer colour a local word of the table row.
  * prim_alloc takes the positions and the colour word as native pointers and returns the index of the polygon record (-1: all in use, where the
  * original's address difference of 0 gave the handle FAILED_PRIMITIVE_HANDLE). car_model_build and car_scene_slots_init are direct calls.
  */
@@ -55,7 +55,7 @@ void pp_car_models_quads_create(void)
 
     _Static_assert(sizeof(QuadCorner) == sizeof(Vec3), "the corner table is an array of Vec3");
     for (i = 0; i < 6; i++) {
-        if (NAT_AT(cars, i).in_game_7C8) {
+        if (NAT_AT(cars, i).in_game) {
             pp_car_model_build(i, 15, 1);
             pp_car_scene_slots_init(i);
         }
@@ -63,7 +63,7 @@ void pp_car_models_quads_create(void)
     for (i = 0; i < 6; i++) {
         u32 colour_word;
 
-        if (!NAT_AT(cars, i).in_game_7C8)
+        if (!NAT_AT(cars, i).in_game)
             continue;
         car_slots = car_slot_table(i);
         main_slot = &car_slots[10];
@@ -75,19 +75,19 @@ void pp_car_models_quads_create(void)
             flags = 1;
         else
             flags = 15;
-        colour_word = ((u32)unk_8011AD60.unk_2C_ << 16) | ((u32)unk_8011AD60.unk_2E_ << 8) | car_shadow_alpha;
-        created = primitive_make(arr_80161368[6], colour_word, (u16)(flags | 33280));
+        colour_word = ((u32)shadow_color_and_boxes.shadow_color_rg << 16) | ((u32)shadow_color_and_boxes.shadow_color_b << 8) | car_shadow_alpha;
+        created = primitive_make(effect_texture_ids[6], colour_word, (u16)(flags | 33280));
         main_slot->handle = record_handle(created);
-        if (num_humans < 2 || NAT_AT(slots, i).kind_7 != 6)
+        if (num_humans < 2 || NAT_AT(slots, i).kind != 6)
             continue;
         {
-            const arr_8011B558_t *row = &NAT_AT(arr_8011B558, game_mode == 6 ? (s32)NAT_AT(team_table, i) : (s32)i);
+            const SlotQuadColor *row = &NAT_AT(slot_quad_colors, game_mode == 6 ? (s32)NAT_AT(team_table, i) : (s32)i);
             u8 colour_bytes[4];
 
             colour_bytes[0] = row->r;
             colour_bytes[1] = row->g;
-            colour_bytes[2] = row->unk_2;
-            colour_bytes[3] = row->unk_3;
+            colour_bytes[2] = row->b;
+            colour_bytes[3] = row->a;
             colour_word = ((u32)colour_bytes[0] << 24) | ((u32)colour_bytes[1] << 16) | ((u32)colour_bytes[2] << 8) | colour_bytes[3];
         }
         peer = 0;
@@ -101,9 +101,9 @@ void pp_car_models_quads_create(void)
             slot->index = i;
             slot->state = (s16)j;
             if (game_mode == 6)
-                created = primitive_make(arr_80161368[7], colour_word, (u16)((1 << j) | 12800));
+                created = primitive_make(effect_texture_ids[7], colour_word, (u16)((1 << j) | 12800));
             else
-                created = primitive_make(arr_80161368[7], colour_word, (u16)((1 << j) | 4608));
+                created = primitive_make(effect_texture_ids[7], colour_word, (u16)((1 << j) | 4608));
             NAT_AT(poly_records, created).z = 1;
             slot->handle = record_handle(created);
             peer++;

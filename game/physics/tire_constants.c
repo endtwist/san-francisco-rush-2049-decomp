@@ -24,7 +24,7 @@ void tire_constants(Car *m, s32 tire, f32 otw)
 {
     CarTireRef t = car_tire_ref(m, tire);
 
-    *t.zforce = ((m->mass * otw) / m->wheelbase_5C8) * 0.5f;
+    *t.zforce = ((m->mass * otw) / m->wheelbase) * 0.5f;
     *t.afmax = (((f32)3 * *t.cfmax) * *t.zforce) / *t.cstiff;
     *t.k1 = *t.cstiff / *t.zforce;
     *t.k2 = (*t.k1 * *t.k1) / ((f32)3 * *t.cfmax);

@@ -9,8 +9,8 @@
  *
  * Native: a player's screen state is the car_select_* arrays (cursor row, top row, input armed, confirmed, part sound, the car and its list index, the 13-car list with its count, the list entries with
  * their highlight / heading / offset / car), the option tables are car_trans / car_engine / car_tire / car_frame / car_colour (13 defaults, then the current option of each car for each player in `current`),
- * car_param_idx, car_tex_index, arr_80111648, arr_8011168C and the wheel scale tables (the same 13 + 52 layout), the two arrow models of a player are car_select_arrow_nodes with the scene nodes the
- * transforms of car_name_boards carry. The profile of a player is players[p].handle_48. The screen's 38 blits are car_select_blits (NewMultiBlit's descriptors); the 48 transforms it allocates are kept
+ * car_param_idx, car_tex_index, car_tune_idx, car_variant_idx and the wheel scale tables (the same 13 + 52 layout), the two arrow models of a player are car_select_arrow_nodes with the scene nodes the
+ * transforms of car_name_boards carry. The profile of a player is players[p].profile. The screen's 38 blits are car_select_blits (NewMultiBlit's descriptors); the 48 transforms it allocates are kept
  * as handles in the table of transform owners (owner_table_set). The callees take typed pointers (their own ports); the player of fe_car_rows_setup is its argument (the original reads the byte of its caller's frame).
  *
  * dc-direct: ROM: 0x803A0498=frontend/fe10_carfns1.c, 0x8039D300=frontend/fe10_carfns1.c, 0x8039E3BC=frontend/fe10_carfns1.c, 0x8039FF04=frontend/fe10_carfns1.c, xform_alloc=render/xform_alloc.c, init_state_begin=modes/init_state_begin.c, viewport_fullscreen_set=camera/viewport_fullscreen_set.c, split_views_setup_2p_full_width=render/split_views_setup_2p_full_width.c, car_slots_shuffle_load=cars/car_slots_shuffle_load.c, car_model_tables_init=audio/car_model_tables_init.c, view_frame_quads_create=objects/view_frame_quads_create.c, ui_box_create=frontend/ui_box_create.c, mat3_copy=math/mat3_copy.c, res_record_find_by_name=frontend/res_record_find_by_name.c, sign_extend_call=math/sign_extend_call.c, scene_node_hide=render/scene_node_hide.c, scene_node_show=render/scene_node_show.c, unl_car_unlocked=unlocks/unl_car_unlocked.c, unl_trans_unlocked=unlocks/unl_trans_unlocked.c, unl_engine_unlocked=unlocks/unl_engine_unlocked.c, unl_tire_unlocked=unlocks/unl_tire_unlocked.c, unl_frame_unlocked=unlocks/unl_frame_unlocked.c, profile_car_part_get=save/profile_car_part_get.c, profile_car_part_set=save/profile_car_part_set.c, profile_car_get=save/profile_car_get.c, profile_car_set=save/profile_car_set.c, profile_colour_get=save/profile_colour_get.c, NewMultiBlit=hud/NewMultiBlit.c, view_records_reset_all=objects/view_records_reset_all.c, view_records_update=objects/view_records_update.c, controller_and_player_input_clear=objects/controller_and_player_input_clear.c
@@ -29,7 +29,7 @@ s32 split_views_setup_2p_full_width(s32 count);
 void pp_car_slots_shuffle_load(s32 force);
 void pp_car_model_tables_init(s32 for_game);
 void pp_view_frame_quads_create(void);
-arr_80116DE4_t *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
+UiBox *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
 void mat3_copy(const f32 *src, f32 *dst);
 s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, void *arena);   /* boot/boot_spine.c */
 s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);
@@ -71,18 +71,18 @@ static const f32 identity_matrix[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f
 
 static const ProfileOwner *profile_owner(const PlayerRec *rec)
 {
-    return (const ProfileOwner *)rec->handle_48;
+    return (const ProfileOwner *)rec->profile;
 }
 
 static ProfileRef *profile_ref(const PlayerRec *rec)
 {
-    return (ProfileRef *)rec->handle_48;
+    return (ProfileRef *)rec->profile;
 }
 
 /* the saved option `option` of car c in the profile of the player */
 static s8 profile_option(const PlayerRec *rec, s32 c, s32 option)
 {
-    return pp_profile_car_part_get(rec->handle_48, (u8)(c & 0xFF), (u8)option);
+    return pp_profile_car_part_get(rec->profile, (u8)(c & 0xFF), (u8)option);
 }
 
 /* the option byte at *slot, while the unlock test (player, value) says 0: value - 1, at -1 -> 0 and stop */
@@ -123,7 +123,7 @@ void fe_car_setup(void)
 
     fe_car_ghosts();
     req(0x3E);
-    if (unk_80156994 != 0) {
+    if (expansion_pak != 0) {
         req(0x50);
         req(0x3D);
     } else if (track_index >= 6) {
@@ -165,11 +165,11 @@ void fe_car_setup(void)
     }
     for (i = 0; i < XFORMS; i++)
         owner_table_set(i, pp_xform_alloc());
-    pp_init_state_begin(unk_801543D4 < 4 ? (const ProfileOwner *)NAT_AT(players, unk_801543D4).handle_48 : NULL);
+    pp_init_state_begin(current_player < 4 ? (const ProfileOwner *)NAT_AT(players, current_player).profile : NULL);
     padkind[0] = 0;
-    unk_80146181 = 0;
-    unk_80146182 = 0;
-    unk_80146183 = 0;
+    padkind_1 = 0;
+    padkind_2 = 0;
+    padkind_3 = 0;
     for (i = 0; i < 6; i++)
         game_car[i].nav_seg_len = 90.0f;
     viewport_fullscreen_set();
@@ -179,7 +179,7 @@ void fe_car_setup(void)
     if (game_mode == 2) {
         car_extra_slots = 3;
         nplayers = 4;
-        if (unk_80156994 == 0) {
+        if (expansion_pak == 0) {
             car_extra_slots = 1;
             nplayers = 2;
         }
@@ -215,8 +215,8 @@ void fe_car_setup(void)
             s8 *frame = &car_frame.current[CARS * p];
             s8 *param = &car_param_idx.v[OPTION_CURRENT + CARS * p];
             s8 *model_row = &car_tex_index[OPTION_MODEL_ROW + OPTION_CURRENT + CARS * p];
-            s8 *tune = &arr_80111648[OPTION_CURRENT + CARS * p];
-            s8 *variant = &arr_8011168C[OPTION_CURRENT + CARS * p];
+            s8 *tune = &car_tune_idx[OPTION_CURRENT + CARS * p];
+            s8 *variant = &car_variant_idx[OPTION_CURRENT + CARS * p];
             s8 *part8 = &car_tex_index[OPTION_CURRENT + CARS * p];
             s8 *sound_row = &car_tex_index[OPTION_SOUND_ROW + OPTION_CURRENT + CARS * p];
             f32 *wheel_front = &wheel_scale_front[OPTION_CURRENT + CARS * p];
@@ -228,10 +228,10 @@ void fe_car_setup(void)
             mat3_copy(identity_matrix, board->board[0].m);
             mat3_copy(identity_matrix, board->board[1].m);
             /* the two arrow models: pp_sign_extend_call is scene_node_create with a 16-bit index */
-            handle = pp_res_record_find_by_name(&car_select_text[0x1E4], 0, (s8)(lang.unk_0_0 - 1), 1);
+            handle = pp_res_record_find_by_name(&car_select_text[0x1E4], 0, (s8)(lang.language - 1), 1);
             handle = pp_sign_extend_call(handle, &board->board[0], -1, 0x40000u);
             NAT_AT(car_select_arrow_nodes, p).node[0] = handle;
-            handle = pp_res_record_find_by_name(&car_select_text[0x1E4 + ARROW_NAME_SIZE], 0, (s8)(lang.unk_0_0 - 1), 1);
+            handle = pp_res_record_find_by_name(&car_select_text[0x1E4 + ARROW_NAME_SIZE], 0, (s8)(lang.language - 1), 1);
             handle = pp_sign_extend_call(handle, &board->board[1], -1, 0);
             NAT_AT(car_select_arrow_nodes, p).node[1] = handle;
             scene_node_hide(car_select_arrow_nodes[p].node[0], 1, 15);
@@ -274,7 +274,7 @@ void fe_car_setup(void)
                 sound_row[c] = (s8)profile_option(rec, c, 9);
                 wheel_front[c] = (f32)(s32)profile_option(rec, c, 10) / 100.0f + 0.75f;
                 wheel_rear[c] = (f32)(s32)profile_option(rec, c, 11) / 100.0f + 0.75f;
-                if (unk_801407D0 == 0) {
+                if (cheat_tire_scaling == 0) {
                     wheel_front[c] = wheel_scale_front[c];
                     wheel_rear[c] = wheel_scale_rear[c];
                 }

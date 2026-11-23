@@ -78,7 +78,7 @@ void PhysicsObjectList_Update(void)
     EffectNode *next = node ? node->next : NULL;
 
     while (node != NULL) {
-        u32 callback = node->unk_14;
+        u32 callback = node->callback;
 
         if (callback != 0)
             effect_node_run(node, callback);

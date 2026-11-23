@@ -52,7 +52,7 @@ s32 pp_hud_laptime_popup_anim(Blit *blit)
             NAT_AT(laptime_timer, i) = NAT_AT(laptime_timer, i) - tick_dt;
         }
         t = NAT_AT(laptime_timer, i);
-        if (t <= 0.0f || NAT_AT(game_car, i).place_locked_EF == 1) {
+        if (t <= 0.0f || NAT_AT(game_car, i).place_locked == 1) {
             laptime_timer[i] = 0.0f;
             continue;
         }

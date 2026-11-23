@@ -13,12 +13,12 @@
 #include "native/nat.h"
 #include "native/nat_snd.h"
 
-heap_800992AC_5440 *pp_snd_handle_lookup(s32 h);
+SndNode *pp_snd_handle_lookup(s32 h);
 
 /* The live node of a handle, or NULL for -1 and for a handle whose slot has been reused. */
-heap_800992AC_5440 *pp_snd_handle_lookup(s32 h)
+SndNode *pp_snd_handle_lookup(s32 h)
 {
-    heap_800992AC_5440 *node;
+    SndNode *node;
     if (h == -1)
         return NULL;
     node = snd_node_slot((u32)(h & snd_handle.index_mask));

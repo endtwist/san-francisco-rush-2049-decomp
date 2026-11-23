@@ -111,7 +111,7 @@ void pp_venue_object_node_activate(Target *node)
 
     sound_node_state_assign(node, md, category);
     if (node->texture != -1)
-        NAT_AT(models, (s16)node->node).id = NAT_AT(texframes, node->texture).tex_id_0;
+        NAT_AT(models, (s16)node->node).id = NAT_AT(texframes, node->texture).res_id;
     if (md->flags & 2) {
         EffectNode *animation = NULL;
         u32 animation_n64 = 0;
@@ -119,7 +119,7 @@ void pp_venue_object_node_activate(Target *node)
         animation = (effect_node_alloc)();
         if (animation != NULL) {
             animation->count = 0;
-            animation->unk_14 = md->animation;
+            animation->callback = md->animation;
             animation->link = node;
             animation->value = 0.0f;
             animation->next = freelist;

@@ -19,11 +19,11 @@ void pp_dataInit(void);
 void pp_dataInit(void)
 {
     s32 i;
-    data_registry_800385A0.sample_dir_count = 0;
-    data_registry_800385A0.curve_count = 0;
+    data_sample_registry.sample_dir_count = 0;
+    data_sample_registry.curve_count = 0;
     data_registry.keymap_count = 0;
     data_registry.layer_count = 0;
-    data_registry_80042228.fx_count = 0;
+    data_fx_registry.fx_count = 0;
     data_registry.macro_count = 0;
     for (i = 0; i < MX_COUNT(macro_ranges); ++i) {
         macro_ranges[i].count = 0;

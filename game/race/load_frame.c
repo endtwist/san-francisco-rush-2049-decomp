@@ -37,7 +37,7 @@ void race_frame_human_visibility(void)
     s32 j;
 
     memset(los, 0, sizeof los);
-    if (unk_801613A8 == 0)
+    if (player_arrows == 0)
         return;
     if (game_mode != 6)
         return;

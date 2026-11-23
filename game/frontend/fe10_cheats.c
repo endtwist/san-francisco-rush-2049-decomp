@@ -24,12 +24,12 @@
 #include "native/nat_bounds.h"
 
 /* the cheat bytes that the model names by their address */
-#define CHEAT_INVISIBLE_CAR unk_80140418     /* menu item 7 */
-#define CHEAT_SUPER_TIRES unk_80142DB0       /* item 10: 2 is on */
-#define CHEAT_SUICIDE_MODE unk_8017A634      /* item 12: 0..2 */
-#define CHEAT_RESURRECT_IN_PLACE unk_801407B0
-#define CHEAT_FRAME_SCALE unk_801613AB       /* item 18: 0..3 */
-#define CHEAT_TIRE_SCALING unk_801407D0
+#define CHEAT_INVISIBLE_CAR cheat_invisible_car     /* menu item 7 */
+#define CHEAT_SUPER_TIRES cheat_super_tires       /* item 10: 2 is on */
+#define CHEAT_SUICIDE_MODE cheat_suicide_mode      /* item 12: 0..2 */
+#define CHEAT_RESURRECT_IN_PLACE cheat_resurrect_in_place
+#define CHEAT_FRAME_SCALE cheat_frame_scale       /* item 18: 0..3 */
+#define CHEAT_TIRE_SCALING cheat_tire_scaling
 #define CHEAT_FOG_COLOR old_trans_flag       /* item 20: 0, then 0x13 + the colour 1..8 */
 
 #define CHEAT_COUNT 21
@@ -153,16 +153,16 @@ void fe_cheats_screen(void)
         s32 tire_scaling = CHEAT_TIRE_SCALING;
 
         cheats.tail_lock_value = tail_lock;
-        cheats.cone_mines_value = cheats_8013FECC.cone_mines;
-        cheats.car_mines_value = cheats_8013FECC.car_mines;
-        cheats.auto_abort_value = cheats_8013FECC.auto_abort;
-        cheats.super_speed_value = cheats_801427A1.super_speed;
+        cheats.cone_mines_value = cheat_mines_abort.cone_mines;
+        cheats.car_mines_value = cheat_mines_abort.car_mines;
+        cheats.auto_abort_value = cheat_mines_abort.auto_abort;
+        cheats.super_speed_value = cheat_super_speed.super_speed;
         cheats.invincible_value = human_nocrash;
         cheats.invisible_car_value = CHEAT_INVISIBLE_CAR;
         cheats.invisible_track_value = scenery_off.scenery_disabled;
         cheats.brakes_value = no_brake;
         cheats.super_tires_value = (s16)(CHEAT_SUPER_TIRES == 2);
-        cheats.mass_value = cheats_80143F1C.mass;
+        cheats.mass_value = cheat_mass.mass;
         cheats.suicide_mode_value = CHEAT_SUICIDE_MODE;
         cheats.resurrect_in_place_value = CHEAT_RESURRECT_IN_PLACE;
         cheats.frame_scale_value = CHEAT_FRAME_SCALE;
@@ -223,11 +223,11 @@ void fe_cheats_screen(void)
         if ((u32)cur < CHEAT_COUNT) {
             switch (cur) {
             case 0: flip(&tail_lock, 0); break;
-            case 1: flip(&cheats_8013FECC.cone_mines, 1); break;
-            case 2: flip(&cheats_8013FECC.car_mines, 2); break;
+            case 1: flip(&cheat_mines_abort.cone_mines, 1); break;
+            case 2: flip(&cheat_mines_abort.car_mines, 2); break;
             case 3: cheats.track_orientation_value ^= 1; break;
-            case 4: flip(&cheats_8013FECC.auto_abort, 4); break;
-            case 5: flip(&cheats_801427A1.super_speed, 5); break;
+            case 4: flip(&cheat_mines_abort.auto_abort, 4); break;
+            case 5: flip(&cheat_super_speed.super_speed, 5); break;
             case 6: flip(&human_nocrash, 6); break;
             case 7: flip(&CHEAT_INVISIBLE_CAR, 7); break;
             case 8: flip(&scenery_off.scenery_disabled, 8); break;
@@ -236,7 +236,7 @@ void fe_cheats_screen(void)
                 CHEAT_SUPER_TIRES = (CHEAT_SUPER_TIRES == 0) ? 2 : 0;
                 cheats.super_tires_value = (s16)(CHEAT_SUPER_TIRES == 2);
                 break;
-            case 11: step(&cheats_80143F1C.mass, d, 3, 11); break;
+            case 11: step(&cheat_mass.mass, d, 3, 11); break;
             case 12: step(&CHEAT_SUICIDE_MODE, d, 3, 12); break;
             case 13: cheats.battle_paint_shop_value ^= 1; break;
             case 14: cheat_allcars ^= 1; break;

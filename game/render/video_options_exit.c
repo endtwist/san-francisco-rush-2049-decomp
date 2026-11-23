@@ -6,7 +6,7 @@
  * VideoNode records (handle at +4, reset to -1), clears video_options.rows_built,
  * clears the sound handles, clears video_options.title_box, removes the blit
  * video_options.multiblit if there is one, calls 0x800B557C, and clears
- * unk_8011AD38 and video_options.open.
+ * notice_box_created and video_options.open.
  *
  * ROM: 0x800B5688 (196 bytes)
  * Native: the twelve records are video_nodes[] (VideoNode), the screen's flags are members of video_options; the callees are direct calls; the blit is the Blit pointer video_options.multiblit holds.
@@ -43,7 +43,7 @@ void pp_video_options_exit(void)
         video_options.multiblit = NULL;
     }
     pp_view_frame_quads_free();
-    unk_8011AD38 = 0;
+    notice_box_created = 0;
     video_options.open = 0;
 }
 

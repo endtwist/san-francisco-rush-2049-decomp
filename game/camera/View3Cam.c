@@ -42,13 +42,13 @@ void View3Cam(const CarData *car, const f32 *vel);
  * `car` is the view's car record (CarData): slot at +0x35C, camera mode at +0x35D, velocity at +0x14, orientation at +0x2C and +0x50. */
 void View3Cam(const CarData *car, const f32 *vel)
 {
-    s32 idx = car->slot_35C;
+    s32 idx = car->view_slot;
     View *view = &NAT_AT(views, idx);
-    f32 *lift = &NAT_AT(arr_80155210, idx);                              /* the lift timer, 0 .. 1 */
+    f32 *lift = &NAT_AT(view3_lift_timer, idx);                              /* the lift timer, 0 .. 1 */
     f32 *follow = &NAT_AT(chase_follow_timer, idx).timer;                /* the follow distance timer, 0 .. 1 */
     s8 contacts = NAT_AT(wheel_contact_count, idx);
     f32 average = NAT_AT(wheel_contact_avg, idx);
-    f32 back = NAT_AT(chase_cam_801526F8, idx).offset_axis_scale;        /* sp94: the offset behind the car */
+    f32 back = NAT_AT(chase_cam_axis, idx).offset_axis_scale;        /* sp94: the offset behind the car */
     f32 up = NAT_AT(chase_cam, idx).offset_dir_scale;                    /* sp90: and above it */
     f32 reach, len, speed_gain, blend;
     f32 car_up[3];          /* the car's own up axis (negated third matrix row, then its second row) */
@@ -63,21 +63,21 @@ void View3Cam(const CarData *car, const f32 *vel)
         back = back - 6.0f;
         up = up - 2.0f;
     }
-    len = pp_vec3_length(car->dir_14);
+    len = pp_vec3_length(car->vel);
     if (len > 100.0f)
         speed_gain = 0.25f;
     else
         speed_gain = len * 0.0025f;
     reach = sqrtf(back * back + up * up) * (1.0f + speed_gain);
     back = back * (1.0f + speed_gain);
-    if (NAT_AT(arr_80152574, idx) != 0 || game_mode == 6) {
+    if (NAT_AT(view3_blend_skip, idx) != 0 || game_mode == 6) {
         blend = (f32)0.0;
     } else if (len < 140.0f) {
         blend = 0.8f - (len / 140.0f) * 0.6f;
     } else {
         blend = 0.2f;
     }
-    NAT_AT(arr_80152574, idx) = 0;
+    NAT_AT(view3_blend_skip, idx) = 0;
     /* the follow timer: up with the frame time while the wheels hold the ground, ten times faster below speed 30, else down */
     if (contacts >= 3 && average > 0.5f)
         *follow = *follow + tick_dt;
@@ -112,14 +112,14 @@ void View3Cam(const CarData *car, const f32 *vel)
             away[0] = car_up[0];
             away[1] = car_up[1];
             away[2] = car_up[2];
-        } else if (car->V_A4[2] < (f32)0 && contacts >= 3) {
-            away[0] = car->dir_14[0] * ((f32)1 / len);
-            away[1] = car->dir_14[1] * ((f32)1 / len);
-            away[2] = car->dir_14[2] * ((f32)1 / len);
+        } else if (car->V[2] < (f32)0 && contacts >= 3) {
+            away[0] = car->vel[0] * ((f32)1 / len);
+            away[1] = car->vel[1] * ((f32)1 / len);
+            away[2] = car->vel[2] * ((f32)1 / len);
         } else {
-            away[0] = car->dir_14[0] * ((f32)-1 / len);
-            away[1] = car->dir_14[1] * ((f32)-1 / len);
-            away[2] = car->dir_14[2] * ((f32)-1 / len);
+            away[0] = car->vel[0] * ((f32)-1 / len);
+            away[1] = car->vel[1] * ((f32)-1 / len);
+            away[2] = car->vel[2] * ((f32)-1 / len);
         }
     }
     if (*follow == 0.0f) {
@@ -144,14 +144,14 @@ void View3Cam(const CarData *car, const f32 *vel)
         }
     }
     if (blend > (f32)0) {
-        arr_80155178_t *last = &NAT_AT(arr_80155178, idx);
+        ChaseOffsetDir *last = &NAT_AT(view3_last_offset_dir, idx);
 
         offset_dir[0] = offset_dir[0] * (1.0f - blend);
         offset_dir[1] = offset_dir[1] * (1.0f - blend);
         offset_dir[2] = offset_dir[2] * (1.0f - blend);
-        offset_dir[0] = offset_dir[0] + last->unk_0 * blend;
-        offset_dir[1] = offset_dir[1] + last->unk_4 * blend;
-        offset_dir[2] = offset_dir[2] + last->unk_8 * blend;
+        offset_dir[0] = offset_dir[0] + last->x * blend;
+        offset_dir[1] = offset_dir[1] + last->y * blend;
+        offset_dir[2] = offset_dir[2] + last->z * blend;
         len = pp_vec3_length(offset_dir);
         if (len < 0.1f) {
             offset_dir[0] = car_up[0];
@@ -163,9 +163,9 @@ void View3Cam(const CarData *car, const f32 *vel)
             offset_dir[2] = offset_dir[2] * (1.0f / len);
         }
     }
-    NAT_AT(arr_80155178, idx).unk_0 = offset_dir[0];
-    NAT_AT(arr_80155178, idx).unk_4 = offset_dir[1];
-    NAT_AT(arr_80155178, idx).unk_8 = offset_dir[2];
+    NAT_AT(view3_last_offset_dir, idx).x = offset_dir[0];
+    NAT_AT(view3_last_offset_dir, idx).y = offset_dir[1];
+    NAT_AT(view3_last_offset_dir, idx).z = offset_dir[2];
     /* the lift direction: from straight up (0, 1, 0) to the car's second matrix row */
     for (i = 0; i < 3; i++)
         car_up[i] = car->matrix[3 + i];
@@ -196,14 +196,14 @@ void View3Cam(const CarData *car, const f32 *vel)
         }
     }
     if (blend > (f32)0) {
-        arr_801551A8_t *last = &NAT_AT(arr_801551A8, idx);
+        ChaseLiftDir *last = &NAT_AT(view3_last_lift_dir, idx);
 
         lift_dir[0] = lift_dir[0] * (1.0f - blend);
         lift_dir[1] = lift_dir[1] * (1.0f - blend);
         lift_dir[2] = lift_dir[2] * (1.0f - blend);
-        lift_dir[0] = lift_dir[0] + last->unk_0 * blend;
-        lift_dir[1] = lift_dir[1] + last->unk_4 * blend;
-        lift_dir[2] = lift_dir[2] + last->unk_8 * blend;
+        lift_dir[0] = lift_dir[0] + last->x * blend;
+        lift_dir[1] = lift_dir[1] + last->y * blend;
+        lift_dir[2] = lift_dir[2] + last->z * blend;
         len = pp_vec3_length(lift_dir);
         if (len < 0.1f) {
             lift_dir[0] = car_up[0];
@@ -215,9 +215,9 @@ void View3Cam(const CarData *car, const f32 *vel)
             lift_dir[2] = lift_dir[2] * (1.0f / len);
         }
     }
-    NAT_AT(arr_801551A8, idx).unk_0 = lift_dir[0];
-    NAT_AT(arr_801551A8, idx).unk_4 = lift_dir[1];
-    NAT_AT(arr_801551A8, idx).unk_8 = lift_dir[2];
+    NAT_AT(view3_last_lift_dir, idx).x = lift_dir[0];
+    NAT_AT(view3_last_lift_dir, idx).y = lift_dir[1];
+    NAT_AT(view3_last_lift_dir, idx).z = lift_dir[2];
     /* the eye: back along the offset direction, up along the lift direction; the view's forward is that offset normalised */
     eye[0] = offset_dir[0] * back;
     eye[1] = offset_dir[1] * back;
@@ -238,9 +238,9 @@ void View3Cam(const CarData *car, const f32 *vel)
         eye[1] = eye[1] + lift_dir[1] * 4.0f;
         eye[2] = eye[2] + lift_dir[2] * 4.0f;
     }
-    view->v84_84[0] = vel[0] + eye[0];
-    view->v84_84[1] = vel[1] + eye[1];
-    view->v84_84[2] = vel[2] + eye[2];
+    view->eye_smoothed[0] = vel[0] + eye[0];
+    view->eye_smoothed[1] = vel[1] + eye[1];
+    view->eye_smoothed[2] = vel[2] + eye[2];
     view->forward[0] = view->forward[0] * -1.0f;
     view->forward[1] = view->forward[1] * -1.0f;
     view->forward[2] = view->forward[2] * -1.0f;

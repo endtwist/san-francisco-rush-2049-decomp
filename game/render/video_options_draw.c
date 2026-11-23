@@ -85,7 +85,7 @@ void video_options_draw(void)
         mat3_tilt_x(row->ang - HALF_PI_F, (f32 (*)[3])(&row->mat[0]));
         memcpy(&right->mat[0], &row->mat[0], 36);
         /* BUTTON_SELECT once the button is past half way over, BUTTON before */
-        name = (pp_MBOX_FindTexture_Err((const char *)(&button_names[HALF_PI_F < row->ang ? 0 : 16]), &(s16){0}, 0, (s32)(s8)(lang.unk_0_0 - 1), 1));
+        name = (pp_MBOX_FindTexture_Err((const char *)(&button_names[HALF_PI_F < row->ang ? 0 : 16]), &(s16){0}, 0, (s32)(s8)(lang.language - 1), 1));
         pp_scene_node_tex_set((s16)row->node, (NlTexture *)name, -1);
         pp_scene_node_tex_set((s16)right->node, (NlTexture *)name, -1);
         if (NAT_AT(video_options_slot_active, i).active == 0) {
@@ -114,19 +114,19 @@ void video_options_draw(void)
         f32 prev_y = old_pos[1];
 
         y = NAT_AT(video_nodes, 8).pos[1];
-        if (video_options_80152678.selector_step < (fabsf(y - prev_y) * 6.0e1f) / 1.0e1f) {
+        if (video_selector.selector_step < (fabsf(y - prev_y) * 6.0e1f) / 1.0e1f) {
             f32 step = (fabsf(y - prev_y) * 6.0e1f) / 1.0e1f;
 
             step = step < 5.4e2f * video_options.speed_scale ? step : 5.4e2f * video_options.speed_scale;
             step = 1.8e2f * video_options.speed_scale < step ? step : 1.8e2f * video_options.speed_scale;
-            video_options_80152678.selector_step = step;
+            video_selector.selector_step = step;
         }
-        if (prev_y + video_options_80152678.selector_step * tick_dt < y)
-            NAT_AT(video_nodes, 8).pos[1] = prev_y + video_options_80152678.selector_step * tick_dt;
-        else if (y < prev_y - video_options_80152678.selector_step * tick_dt)
-            NAT_AT(video_nodes, 8).pos[1] = prev_y - video_options_80152678.selector_step * tick_dt;
+        if (prev_y + video_selector.selector_step * tick_dt < y)
+            NAT_AT(video_nodes, 8).pos[1] = prev_y + video_selector.selector_step * tick_dt;
+        else if (y < prev_y - video_selector.selector_step * tick_dt)
+            NAT_AT(video_nodes, 8).pos[1] = prev_y - video_selector.selector_step * tick_dt;
         else
-            video_options_80152678.selector_step = 1.8e2f * video_options.speed_scale;
+            video_selector.selector_step = 1.8e2f * video_options.speed_scale;
     }
     mat3_turn_z(NAT_AT(video_nodes, 8).ang, (f32 (*)[3])(&NAT_AT(video_nodes, 8).mat[0]));
     mat3_tilt_x(HALF_PI_F, (f32 (*)[3])(&NAT_AT(video_nodes, 8).mat[0]));

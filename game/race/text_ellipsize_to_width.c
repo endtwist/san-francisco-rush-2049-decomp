@@ -10,7 +10,7 @@
  *
  * ROM: 0x800BE7BC (484 bytes)
  * Native: dst and src are `u8 *` (the thunk maps them from their N64 addresses, native/nat_buf.h); the 24-byte frame buffer is a
- * local array. The text functions are the typed pp_text_* ones. The ellipsis is the string in arr_80121DDC (a model
+ * local array. The text functions are the typed pp_text_* ones. The ellipsis is the string in debris_accel (a model
  * member typed f32; its bytes are the string).
  *
  * dc-direct: 0x800B3FA4=game/frontend/text_width.c, 0x800BE6A4=game/frontend/text_strcpy.c, 0x800BE4F0=game/frontend/text_strcat.c, 0x800BE744=game/frontend/text_char_count.c
@@ -35,7 +35,7 @@ void pp_text_ellipsize_to_width(u8 *dst, const u8 *src, s16 maxWidth)
     s32 len;
     s32 room;
     u8 *p;
-    const u8 *ellipsis = (const u8 *)&arr_80121DDC[3];
+    const u8 *ellipsis = (const u8 *)&debris_accel[3];
 
     memset(buf, 0, sizeof buf);
     width = pp_text_width(src, -1);

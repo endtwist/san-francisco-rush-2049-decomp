@@ -19,7 +19,7 @@ void effect_node_free(EffectNode *node, s32 unlink)
 {
     if (node->handle >= 0)
         scene_node_hide((s32)node->handle, 1, 15);
-    node->unk_14 = 0;
+    node->callback = 0;
     node->handle = -1;
     if (unlink) {
         EffectNode *head = (EffectNode *)freelist;

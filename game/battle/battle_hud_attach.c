@@ -33,8 +33,8 @@ void battle_hud_attach(s32 player)
     hud->cb = battle_player_hud_cb;
     hud->index = (s16)p;
     hud->time = timer_sec;
-    handle = scene_node_create_owned(NAT_AT(texframes, 217).tex_id_0, 15, slot->id_0[0], 0x2000, p, -1, 1);
-    slot->unk_18 = (u32)handle;
+    handle = scene_node_create_owned(NAT_AT(texframes, 217).res_id, 15, slot->model_nodes[0], 0x2000, p, -1, 1);
+    slot->hud_node = (u32)handle;
     hud->handle = (s16)handle;
     scene_node_pose_set(hud->handle, &NAT_AT(battle_mount[1].pos, NAT_AT(cars, p).car_type), 0);
 }

@@ -27,9 +27,9 @@ void UpdateCarObj(const CarData *car, const f32 *vel, const f32 *mat, const f32 
  * `car` is the view's car record (CarData): slot at +0x35C, camera mode at +0x35D, velocity at +0x14, orientation at +0x2C. */
 void UpdateCarObj(const CarData *car, const f32 *vel, const f32 *mat, const f32 *carpos)
 {
-    s32 pl = car->slot_35C;
+    s32 pl = car->view_slot;
     f32 camoff[3];
-    f32 ab = NAT_AT(chase_cam_801526F8, pl).offset_axis_scale;     /* the offset behind the car (negated for mode 10) */
+    f32 ab = NAT_AT(chase_cam_axis, pl).offset_axis_scale;     /* the offset behind the car (negated for mode 10) */
     f32 AB = NAT_AT(chase_cam, pl).offset_dir_scale;               /* and above it */
     f32 at_rest[3] = { 0.0f, 0.0f, 0.0f };      /* the offset at rest */
     f32 moving[3];                              /* the offset from the velocity */
@@ -38,14 +38,14 @@ void UpdateCarObj(const CarData *car, const f32 *vel, const f32 *mat, const f32 
 
     car_matrix_frame_scale(car, vel, mat);
     if (car->render_state == 10)
-        ab = -NAT_AT(chase_cam_801526F8, pl).offset_axis_scale;
+        ab = -NAT_AT(chase_cam_axis, pl).offset_axis_scale;
     /* update_rear_camera (ROM 0x800E92C8, a private copy in each caller): the camera offset behind the car from its velocity and orientation: at rest
      * (speed below 100) the fixed offset (0, AB, -ab) in the car's frame, above it the velocity mirrored and rescaled, blended between the two for
      * speeds under 100; it also sets the view's rear-view blend. */
     if (car->render_state == 8)
         magvel = (f32)0;
     else
-        magvel = sqrtf(car->dir_14[0] * car->dir_14[0] + car->dir_14[2] * car->dir_14[2]);
+        magvel = sqrtf(car->vel[0] * car->vel[0] + car->vel[2] * car->vel[2]);
     if (magvel <= 1.0e2f) {
         tmp[0] = 0.0f;
         tmp[1] = AB;
@@ -61,16 +61,16 @@ void UpdateCarObj(const CarData *car, const f32 *vel, const f32 *mat, const f32 
     }
     if (magvel > (f32)1) {
         if (car->render_state == 4) {
-            tmp[0] = car->V_A4[2];
-            tmp[1] = car->V_A4[1];
+            tmp[0] = car->V[2];
+            tmp[1] = car->V[1];
             tmp[2] = 0.0f;
             vec3_mul_mat3(tmp, moving, car->matrix);
             moving[0] = -moving[0];
             moving[2] = -moving[2];
         } else {
-            moving[0] = car->dir_14[0];
-            moving[1] = car->dir_14[1];
-            moving[2] = car->dir_14[2];
+            moving[0] = car->vel[0];
+            moving[1] = car->vel[1];
+            moving[2] = car->vel[2];
             if (ab < (f32)0)
                 moving[1] = -moving[1];
             mat3_mul_vec3(moving, tmp, car->matrix);

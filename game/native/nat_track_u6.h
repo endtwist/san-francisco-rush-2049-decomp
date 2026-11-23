@@ -107,9 +107,9 @@ static inline s16 *cp_slot(s32 i, s32 j)
     switch (nat_idx(j, 20)) {
     case 0: return &c->node;
     case 1: return &c->first_point_24_;
-    case 2: case 3: case 4: return &c->raw_26[j - 2];
+    case 2: case 3: case 4: return &c->first_point_alt[j - 2];
     case 5: return &c->second_point;
-    case 6: case 7: case 8: case 9: return &c->raw_2E[j - 6];
+    case 6: case 7: case 8: case 9: return &c->second_point_rest[j - 6];
     case 10: return &c->index;
     default: return &checkpoint_cells_tail[i].cell[j - 11];
     }

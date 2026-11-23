@@ -50,8 +50,8 @@ static s32 spark_show_set(s32 flag, const CarSlot *slot)
 /* rand: steps the shared generator, 15 bits from bit 16 */
 static s32 rand_step(void)
 {
-    seed.unk_0_0 = (s32)((u32)seed.unk_0_0 * 1103515245u + 12345u);
-    return (seed.unk_0_0 >> 16) & 32767;
+    seed.state = (s32)((u32)seed.state * 1103515245u + 12345u);
+    return (seed.state >> 16) & 32767;
 }
 
 /* Random: a float in [0, max) */
@@ -91,8 +91,8 @@ static void spark_place(const CarSlot *slot, f32 dx, f32 dy, f32 dz)
     s16 t;
     Xform *m;
 
-    node_orient_place(slot->handle, game_car[car].V_A4[0], game_car[car].V_A4[1], game_car[car].V_A4[2], dx, dy, dz);
-    t = (s16)pp_f2i_s32(cars[car].magvel_3F0);
+    node_orient_place(slot->handle, game_car[car].V[0], game_car[car].V[1], game_car[car].V[2], dx, dy, dz);
+    t = (s16)pp_f2i_s32(cars[car].magvel);
     if (t < 100) {
         m = model_mat(slot->handle);
         mat3_scale((const f32 (*)[3])m->m, (f32 (*)[3])m->m, (f32)t / 1.0e2f);
@@ -118,7 +118,7 @@ void pp_car_spark_update(CarSlot *slot, s32 on, s32 id, f32 dx, f32 dy, f32 dz, 
         if (slot->state >= 6)
             slot->state = 5;
         if (spark_show_set(slot->state >= 0, slot) != 0) {
-            model_part_set((s32)texframes[nat_idx(id, 386)].tex_id_0, 0, (s32)arr_80161368[nat_idx(slot->state, 10)]);
+            model_part_set((s32)texframes[nat_idx(id, 386)].res_id, 0, (s32)effect_texture_ids[nat_idx(slot->state, 10)]);
             return;
         }
     }

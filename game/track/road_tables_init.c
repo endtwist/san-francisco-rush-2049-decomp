@@ -33,9 +33,9 @@ void road_tables_init(const u8 *road)
 
     for (i = 0; i < 6; i++)
         count[i] = (u16)((road[2 * i] << 8) | road[2 * i + 1]);
-    chase_cam_target = (heap_80097798_351456 *)road;
+    chase_cam_target = (RoadResource *)road;
     segs = road + 16;
-    g_segs.unk_0 = nat_map_n64(segs);
+    g_segs.table_addr = nat_map_n64(segs);
     grid = segs + (u32)(count[0] * 132);
     g_grid_base = nat_map_n64(grid);
     polys = grid + (u32)(count[1] * 20);
@@ -44,7 +44,7 @@ void road_tables_init(const u8 *road)
     g_verts = (void *)verts;
     items = verts + (u32)(count[3] * 8);
     movcoll_items = (void *)items;
-    movcoll_item_count.unk_0_0 = count[4];
+    movcoll_item_count.count = count[4];
     vidx = items + (u32)(count[4] * 32);
     g_vidx = nat_map_n64(vidx);
     g_polylists = nat_map_n64(vidx + (u32)(s32)count[5]);
@@ -77,7 +77,7 @@ PPRet pp_thunk_road_tables_init(const PPArg *a)
             g_polys = (CollPoly *)nat_map_host(polys);
             g_verts = nat_map_host(verts);
             movcoll_items = nat_map_host(items);
-            chase_cam_target = (heap_80097798_351456 *)nat_map_host(head_n64);
+            chase_cam_target = (RoadResource *)nat_map_host(head_n64);
         }
         free(block);
     }

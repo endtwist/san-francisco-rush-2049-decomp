@@ -19,17 +19,17 @@ void init_view3(CarData *gc)
 {
     s8 view;
     gc->saved_render_state = 2;
-    view = gc->slot_35C;
+    view = gc->view_slot;
     gc->render_state = gc->saved_render_state;
     NAT_IDX(view, 4);
     if (gstate & 8) {
         chase_cam[view].offset_dir_scale = 5.0f;
-        chase_cam_801526F8[view].offset_axis_scale = 2.0e1f;
+        chase_cam_axis[view].offset_axis_scale = 2.0e1f;
     } else {
         chase_cam[view].offset_dir_scale = 3.0f;
-        chase_cam_801526F8[view].offset_axis_scale = 16.0f;
+        chase_cam_axis[view].offset_axis_scale = 16.0f;
     }
-    arr_80152574[view] = 1;
+    view3_blend_skip[view] = 1;
 }
 
 PPRet pp_thunk_init_view3(const PPArg *a)

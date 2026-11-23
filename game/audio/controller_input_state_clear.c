@@ -32,7 +32,7 @@ void pp_controller_input_state_clear(void)
         NAT_AT(p1_cur_words, i) = 0;
         NAT_AT(latch, i).buttons = 0;
         NAT_AT(repeat, i).buttons = 0;
-        NAT_AT(unk_80156998, i) = 0;
+        NAT_AT(pad_edge_latched, i) = 0;
     }
     nat_lock_give(NAT_LOCK_INPUT);
 }

@@ -10,9 +10,9 @@
  * id kept at 0x8017A63C: 0 for one view, 1 for two, 2 for four. The name does
  * not describe it: no wheels are drawn.
  *
- * Native: the views are arr_8017A510[], their viewports viewports[1..6] (16 bytes each from 0x8011EA30) and clip rectangles the
+ * Native: the views are view_projections[], their viewports viewports[1..6] (16 bytes each from 0x8011EA30) and clip rectangles the
  * roots view_rect_full / _two_top / _two_bottom / _quad_tl / _tr / _bl / _br (Rect16 at 0x80149870, B00, B20, B40, B58, B68, B78); the horizontal field of view is
- * the float word the model holds as unk_80154188.unk_0; view_setup is called directly.
+ * the float word the model holds as fov_and_search_clock.fov_bits; view_setup is called directly.
  *
  * ROM: 0x800A6BE4 (2072 bytes)
  */
@@ -33,8 +33,8 @@ s32 split_views_setup_2p_narrow(s32 players)
 {
     s32 width;
     s32 height;
-    /* the horizontal field of view: the float word the model holds as unk_80154188.unk_0 (CarData element 6, nav_seg_len) */
-    f32 fov = nat_bits_f32(unk_80154188.unk_0);
+    /* the horizontal field of view: the float word the model holds as fov_and_search_clock.fov_bits (CarData element 6, nav_seg_len) */
+    f32 fov = nat_bits_f32(fov_and_search_clock.fov_bits);
 
     if (players > 0) {
         nviews = (u8)players;
@@ -47,8 +47,8 @@ s32 split_views_setup_2p_narrow(s32 players)
             view_rect_full.top = 0;
             view_rect_full.right = (s16)video.width;
             view_rect_full.bottom = (s16)video.height;
-            arr_8017A510[0].first = &viewports[0];
-            arr_8017A510[0].bounds = &view_rect_full;
+            view_projections[0].first = &viewports[0];
+            view_projections[0].bounds = &view_rect_full;
             split_layout = 0;
         } else if (players == 2) {
             width = video.width * 3;
@@ -61,8 +61,8 @@ s32 split_views_setup_2p_narrow(s32 players)
             view_rect_two_top.top = 0;
             view_rect_two_top.right = (s16)(pp_div_s32(width, 4) + 2);
             view_rect_two_top.bottom = (s16)(pp_div_s32(height, 2) - 1);
-            arr_8017A510[0].first = &viewports[1];
-            arr_8017A510[0].bounds = &view_rect_two_top;
+            view_projections[0].first = &viewports[1];
+            view_projections[0].bounds = &view_rect_two_top;
             view_setup(1, &viewports[2], &view_rect_two_bottom, fov, 0.0f, (f32)pp_div_s32(width, 4), (f32)pp_div_s32(height, 2),
                        (f32)(pp_div_s32(width, 8) + 2), (f32)pp_div_s32(height * 3, 4));
             width = video.width * 3;
@@ -71,8 +71,8 @@ s32 split_views_setup_2p_narrow(s32 players)
             view_rect_two_bottom.top = (s16)(pp_div_s32(height, 2) + 1);
             view_rect_two_bottom.right = (s16)(pp_div_s32(width, 4) + 2);
             view_rect_two_bottom.bottom = (s16)height;
-            arr_8017A510[1].first = &viewports[2];
-            arr_8017A510[1].bounds = &view_rect_two_bottom;
+            view_projections[1].first = &viewports[2];
+            view_projections[1].bounds = &view_rect_two_bottom;
             split_layout = 1;
         } else if (players == 3 || players == 4) {
             width = video.width;
@@ -85,8 +85,8 @@ s32 split_views_setup_2p_narrow(s32 players)
             view_rect_quad_tl.top = 0;
             view_rect_quad_tl.right = (s16)(pp_div_s32(width, 2) - 1);
             view_rect_quad_tl.bottom = (s16)(pp_div_s32(height, 2) - 1);
-            arr_8017A510[0].first = &viewports[3];
-            arr_8017A510[0].bounds = &view_rect_quad_tl;
+            view_projections[0].first = &viewports[3];
+            view_projections[0].bounds = &view_rect_quad_tl;
             view_setup(1, &viewports[4], &view_rect_quad_tr, fov * k_split_views.narrow_quad_fov_scale[1], 0.0f,
                        (f32)pp_div_s32(width, 2), (f32)pp_div_s32(height, 2), (f32)(pp_div_s32(width * 3, 4) - 2), (f32)(pp_div_s32(height, 4) + 1));
             width = video.width;
@@ -95,8 +95,8 @@ s32 split_views_setup_2p_narrow(s32 players)
             view_rect_quad_tr.top = 0;
             view_rect_quad_tr.right = (s16)width;
             view_rect_quad_tr.bottom = (s16)(pp_div_s32(height, 2) - 1);
-            arr_8017A510[1].first = &viewports[4];
-            arr_8017A510[1].bounds = &view_rect_quad_tr;
+            view_projections[1].first = &viewports[4];
+            view_projections[1].bounds = &view_rect_quad_tr;
             view_setup(2, &viewports[5], &view_rect_quad_bl, fov * k_split_views.narrow_quad_fov_scale[2], 0.0f,
                        (f32)pp_div_s32(width, 2), (f32)(pp_div_s32(height, 2) + 2), (f32)(pp_div_s32(width, 4) + 1), (f32)(pp_div_s32(height * 3, 4) + 2));
             width = video.width;
@@ -105,8 +105,8 @@ s32 split_views_setup_2p_narrow(s32 players)
             view_rect_quad_bl.top = (s16)(pp_div_s32(height, 2) + 1);
             view_rect_quad_bl.right = (s16)(pp_div_s32(width, 2) - 1);
             view_rect_quad_bl.bottom = (s16)height;
-            arr_8017A510[2].first = &viewports[5];
-            arr_8017A510[2].bounds = &view_rect_quad_bl;
+            view_projections[2].first = &viewports[5];
+            view_projections[2].bounds = &view_rect_quad_bl;
             view_setup(3, &viewports[6], &view_rect_quad_br, fov * k_split_views.narrow_quad_fov_scale[3], 0.0f,
                        (f32)pp_div_s32(width, 2), (f32)(pp_div_s32(height, 2) + 2), (f32)(pp_div_s32(width * 3, 4) - 2), (f32)(pp_div_s32(height * 3, 4) + 2));
             width = video.width;
@@ -115,8 +115,8 @@ s32 split_views_setup_2p_narrow(s32 players)
             view_rect_quad_br.top = (s16)(pp_div_s32(height, 2) + 1);
             view_rect_quad_br.right = (s16)width;
             view_rect_quad_br.bottom = (s16)height;
-            arr_8017A510[3].first = &viewports[6];
-            arr_8017A510[3].bounds = &view_rect_quad_br;
+            view_projections[3].first = &viewports[6];
+            view_projections[3].bounds = &view_rect_quad_br;
             split_layout = 2;
         }
     }

@@ -18,7 +18,7 @@
  * race_hud_blits (the standard list from entry 0, the main list from entry 89, the two- and three-player entries 97 and 98) and race_hud_debug_blit, handed to
  * pp_NewMultiBlit as descriptor tables; the blit chains the HUD keeps are the typed pointers race_hud.blit_main / blit_standard and players_hud_blit. bv_deadline_set (the
  * tick start) and the battle HUD setup battle_hud_setup are called directly; the time to the deadline is pp_shim_viGetTimeToDeadline. The hint lines are
- * arr_80114A0C[hint].strs[line] (string pointers of the data segment, measured through a byte window), the hint title an entry of the menu
+ * hint_texts[hint].strs[line] (string pointers of the data segment, measured through a byte window), the hint title an entry of the menu
  * strings (lang_text.strings with the header halfword 0, nat_be16 / nat_be32).
  */
 #include "pp_rt.h"
@@ -35,7 +35,7 @@ void bv_deadline_set(f32 secs);   /* boot/boot_vi.c: viScheduleTick */
 void battle_hud_setup(void);   /* battle/src/battle_hud.c: the battle HUD setup, 0x803925D0 */
 s32 pp_text_font_set(s32 selection);
 void pp_ui_boxes_release_all(s32 all);
-arr_80116DE4_t *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
+UiBox *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
 
 f32 pp_shim_viGetTimeToDeadline(void);   /* runtime/shims/shims.c */
 s32 pp_text_width(const u8 *str, s16 maxlen);   /* frontend/text_width.c */
@@ -75,7 +75,7 @@ static Blit *blit_group(const BlitDescriptor *list, s32 count)
 /* line `line` of hint `hint` (NULL past the last line) */
 static const void *hint_line(s32 hint, s32 line)
 {
-    return NAT_AT(NAT_AT(arr_80114A0C, hint).strs, line);
+    return NAT_AT(NAT_AT(hint_texts, hint).strs, line);
 }
 
 void pp_race_hud_and_hint_update(void)
@@ -97,7 +97,7 @@ void pp_race_hud_and_hint_update(void)
         if ((s32)(fl << 6) < 0 || (fl & 8)) {
             race_hud.blit_main = blit_group(&race_hud_debug_blit, 1);
         } else {
-            if (unk_80156994 != 0 || track_index >= 6) {
+            if (expansion_pak != 0 || track_index >= 6) {
                 s32 n = nplayers;
 
                 if (n == 2)
@@ -111,24 +111,24 @@ void pp_race_hud_and_hint_update(void)
                 race_hud.blit_standard = blit_group(&race_hud_blits[HUD_LIST_STANDARD], 0x59);
             race_hud.blit_main = blit_group(&race_hud_blits[HUD_LIST_MAIN], 8);
         }
-        unk_80142D70 = 0;
+        results_order_built = 0;
         init = 1;
     }
     if (!(gstate & 8))
         return;
-    if (unk_80138660 == 0)
+    if (hints_enabled == 0)
         return;
     if (init) {
         f32 t;
 
-        unk_80154394 = -1;
+        hint_index = -1;
         bv_deadline_set(90.0f);
         t = pp_shim_viGetTimeToDeadline();
-        unk_8015462C = t / 13.0f;
-        unk_80154644 = timer_sec;
+        hint_period = t / 13.0f;
+        hint_next_time = timer_sec;
     }
     {
-        f32 next = unk_80154644;
+        f32 next = hint_next_time;
         f32 per, r, m, q;
         u32 lcg;
         const u8 *title;
@@ -137,45 +137,45 @@ void pp_race_hud_and_hint_update(void)
 
         if (!(next <= timer_sec))
             return;
-        per = unk_8015462C;
-        lcg = (u32)seed.unk_0_0 * 0x41C64E6Du + 0x3039u;
-        unk_80154394 = unk_80154394 + 1;
-        seed.unk_0_0 = (s32)lcg;
-        unk_80154644 = next + per;
+        per = hint_period;
+        lcg = (u32)seed.state * 0x41C64E6Du + 0x3039u;
+        hint_index = hint_index + 1;
+        seed.state = (s32)lcg;
+        hint_next_time = next + per;
         r = (f32)(((s32)lcg >> 16) & 0x7FFF);
         m = r * 4.0f;
         q = m / 32768.0f;
-        unk_801543A0 = pp_f2i_s32(q);
+        hint_corner = pp_f2i_s32(q);
         nat_lock_take(NAT_LOCK_FONT);
         (void)pp_text_font_set(11);
         nat_lock_give(NAT_LOCK_FONT);
-        hint = unk_80154394;
+        hint = hint_index;
         title = nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 0) * 4u + (u32)hint * 4u);
-        unk_801543A8 = title_width(title);
-        unk_801543B0 = 0;
+        hint_width = title_width(title);
+        hint_line_count = 0;
         line = hint_line(hint, 0);
         while (line != NULL) {
-            if (unk_801543A8 < width(line))
-                unk_801543A8 = width(hint_line(hint, (s32)unk_801543B0));
-            unk_801543B0 = unk_801543B0 + 1;
-            line = hint_line(hint, (s32)unk_801543B0);
+            if (hint_width < width(line))
+                hint_width = width(hint_line(hint, (s32)hint_line_count));
+            hint_line_count = hint_line_count + 1;
+            line = hint_line(hint, (s32)hint_line_count);
         }
-        corner = unk_801543A0;
+        corner = hint_corner;
         if (corner == 0) {
             x = 0x14;
             y = 0x14;
         } else if (corner == 1) {
-            x = 0x118 - (s32)unk_801543A8;
+            x = 0x118 - (s32)hint_width;
             y = 0x14;
         } else if (corner == 2) {
             x = 0x14;
-            y = 0x91 - (s32)unk_801543B0 * 10;
+            y = 0x91 - (s32)hint_line_count * 10;
         } else {
-            x = 0x118 - (s32)unk_801543A8;
-            y = 0x91 - (s32)unk_801543B0 * 10;
+            x = 0x118 - (s32)hint_width;
+            y = 0x91 - (s32)hint_line_count * 10;
         }
         pp_ui_boxes_release_all(0);
-        (void)pp_ui_box_create(x, y, (s32)((u32)x + unk_801543A8 + 0x14), (s32)(unk_801543B0 * 10u + (u32)y + 0x20), 0xC0, 0, 0, 0);
+        (void)pp_ui_box_create(x, y, (s32)((u32)x + hint_width + 0x14), (s32)(hint_line_count * 10u + (u32)y + 0x20), 0xC0, 0, 0, 0);
     }
 }
 

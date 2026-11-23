@@ -31,7 +31,7 @@ static void player_stick_get(u32 player, f32 *x, f32 *y)
     *y = pad_axis_v(player);
 }
 
-/* Fills the record of player `player` from the per-player input words and calls pp_player_state_set(player, 1); without `force` nothing happens unless the record's slot byte is 5 and bit 0 of its word in unk_80156998 is set. */
+/* Fills the record of player `player` from the per-player input words and calls pp_player_state_set(player, 1); without `force` nothing happens unless the record's slot byte is 5 and bit 0 of its word in pad_edge_latched is set. */
 void pp_player_record_activate(u32 player, s32 force)
 {
     PlayerRec *record;
@@ -40,7 +40,7 @@ void pp_player_record_activate(u32 player, s32 force)
     if (player >= 4)
         pp_fault("player index out of range", player);
     record = &players[player];
-    word = &unk_80156998[player];
+    word = &pad_edge_latched[player];
     if (force == 0) {
         if (record->port != 5)
             return;

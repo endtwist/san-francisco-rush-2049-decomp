@@ -50,7 +50,7 @@ s32 pp_AnimateSpeed(s32 arg0)
         NlFontMetrics *bank;
         u8 t1;
 
-        if (NAT_AT(game_car, NAT_AT(cars, i).slot_7C6).place_locked_EF == 1)
+        if (NAT_AT(game_car, NAT_AT(cars, i).slot).place_locked == 1)
             continue;
         f0 = (f32)(NAT_AT(game_car, i).branch >> 2) * speed_k;
         if (metric != 0)

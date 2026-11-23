@@ -28,17 +28,17 @@ s32 pp_results_order_build(s32 arg0)
     for (k = 0; k < 4; k++) {
         const CarData *gc = &game_car[nat_idx(k, 6)];
         /* the digits of car k: an 8-byte string at 0x801439D8 + 8 * k, filled by time_to_digits */
-        pp_time_to_digits(gc->place_locked_EF == 1 ? gc->fintime : race_clock, (u8 *)&time_digits[k], 102);
+        pp_time_to_digits(gc->place_locked == 1 ? gc->fintime : race_clock, (u8 *)&time_digits[k], 102);
     }
     for (i = 0; i < 6; i++) {
-        arr_80142DB4[i] = -1;
+        results_order_slots[i] = -1;
     }
     num = num_cars;
     for (i = 0; i < num; i++) {
         idx = 0;
         for (j = 0; j < num; j++) {
-            idx = cars[nat_idx(j, 6)].slot_7C6;
-            if (i == game_car[nat_idx(idx, 6)].place_EE) {
+            idx = cars[nat_idx(j, 6)].slot;
+            if (i == game_car[nat_idx(idx, 6)].place) {
                 break;
             }
         }
@@ -46,19 +46,19 @@ s32 pp_results_order_build(s32 arg0)
     }
     i = 0;
     for (j = 0; j < local_player_count; j++) {
-        arr_80142DB4[nat_idx(num - j - 1, 6)] = (s8)players[nat_idx(j, 4)].raw_0;    /* raw_0: the slot byte of the player record */
+        results_order_slots[nat_idx(num - j - 1, 6)] = (s8)players[nat_idx(j, 4)].car_slot;    /* raw_0: the slot byte of the player record */
     }
     for (; i < num; i++) {
         idx = by_place[nat_idx(i, 6)];
         if (cars[nat_idx(idx, 6)].kind == 1) {
-            arr_80142DB4[nat_idx(num - j - 1, 6)] = (s8)idx;
+            results_order_slots[nat_idx(num - j - 1, 6)] = (s8)idx;
             j++;
         }
         if (j == num) {
             break;
         }
     }
-    unk_80142D70 = 1;
+    results_order_built = 1;
     return 1;
 }
 

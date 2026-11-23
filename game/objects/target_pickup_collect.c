@@ -31,8 +31,8 @@ void pp_target_pickup_collect(Target *t)
 
     t->flags = (u8)(t->flags & 0xFB);
     data = t->data;
-    if (game_car[nat_idx(slot, 6)].slot_35C >= 0 && track_coin_collected_of_player((s32)slot, (s32)data->coin) == 0) {
-        s32 bit = 1 << (game_car[nat_idx(t->slot, 6)].slot_35C & 31);
+    if (game_car[nat_idx(slot, 6)].view_slot >= 0 && track_coin_collected_of_player((s32)slot, (s32)data->coin) == 0) {
+        s32 bit = 1 << (game_car[nat_idx(t->slot, 6)].view_slot & 31);
 
         pp_track_coin_mark_collected((s32)t->slot, (s32)data->coin);
         scene_node_hide((u32)t->node, 1, (u32)bit);

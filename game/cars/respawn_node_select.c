@@ -38,7 +38,7 @@ s32 (race_branch_remap)(s32 node, s32 pos, s32 *out_node, s32 *out_pos, s32 stop
 #define BRANCHES 1916
 #define ROUTE_POINTS 816
 
-_Static_assert(offsetof(Checkpoint, index) == offsetof(Checkpoint, raw_2E) + 4 * sizeof(s16) && offsetof(Checkpoint, raw_2E) == offsetof(Checkpoint, second_point) + sizeof(s16),
+_Static_assert(offsetof(Checkpoint, index) == offsetof(Checkpoint, second_point_rest) + 4 * sizeof(s16) && offsetof(Checkpoint, second_point_rest) == offsetof(Checkpoint, second_point) + sizeof(s16),
                "the section window halfwords of a checkpoint row are not consecutive");
 
 /* the halfword at +0x2C + 2 * k of checkpoint row i: second_point (k = 0), raw_2E[k - 1] (k = 1 to 4), index (k = 5), then the cells of
@@ -82,9 +82,9 @@ static void select_nearest(const Car *car, s32 mode, f32 f26, s32 *path, s32 *no
 {
     f32 best = f26;
     s32 t3 = map_net;
-    f32 x = car->resurrect_pos_x_66C;
-    f32 y = car->resurrect_pos_y_670;
-    f32 z = car->resurrect_pos_z_674;
+    f32 x = car->resurrect_pos_x;
+    f32 y = car->resurrect_pos_y;
+    f32 z = car->resurrect_pos_z;
     s32 a3;
     s32 k;
 
@@ -201,7 +201,7 @@ void pp_respawn_node_select(Car *car, s32 *out_path, s32 *out_node)
 {
     s32 path = -1;
     s32 node = 0;
-    f32 f26 = unk_80124180;
+    f32 f26 = respawn_search_init_dist;
     s32 mode = game_mode;
 
     if (mode == 6) {
@@ -213,11 +213,11 @@ void pp_respawn_node_select(Car *car, s32 *out_path, s32 *out_node)
         f32 prod;
         f32 f0;
 
-        battle_player_reset((s32)car->slot_7C6);
+        battle_player_reset((s32)car->slot);
         cnt = map_net;
         fc = (f32)cnt;
-        seed.unk_0_0 = (s32)((u32)seed.unk_0_0 * 0x41C64E6Du + 0x3039u);
-        fr = (f32)((seed.unk_0_0 >> 16) & 0x7FFF);
+        seed.state = (s32)((u32)seed.state * 0x41C64E6Du + 0x3039u);
+        fr = (f32)((seed.state >> 16) & 0x7FFF);
         prod = fr * fc;
         f0 = prod / 32768.0f;
         if (cnt > 0) {
@@ -245,15 +245,15 @@ void pp_respawn_node_select(Car *car, s32 *out_path, s32 *out_node)
                     f32 b;
                     f32 d;
 
-                    if (a1 == car->slot_7C6)
+                    if (a1 == car->slot)
                         continue;
                     nd = route_point(a2);
                     nx = (f32)nd->x;
                     nz = (f32)nd->z;
                     other = &NAT_AT(cars, a1);
                     if (other->respawn >= 0) {
-                        px = other->raw_660;
-                        pz = other->raw_668;
+                        px = other->respawn_pos_x;
+                        pz = other->respawn_pos_z;
                     } else {
                         px = other->RWR[0];
                         pz = other->RWR[2];

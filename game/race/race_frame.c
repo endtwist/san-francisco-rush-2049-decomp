@@ -101,11 +101,11 @@ void race_frame_update(void)
     for (i = 0; i < num_cars; i++) {
         Car *car = &NAT_AT(cars, i);
         CarData *rec = &NAT_AT(game_car, i);
-        s16 slot = car->slot_7C6;
+        s16 slot = car->slot;
 
         if (rec->respawn_event < 0) {
             /* re-placed this frame */
-            s32 view = rec->slot_35C;
+            s32 view = rec->view_slot;
             s32 quiet_mode;
 
             if (!(gstate & 8)) {
@@ -115,13 +115,13 @@ void race_frame_update(void)
             if (view >= 0) {
                 View *cam = &NAT_AT(views, view);
                 s8 prev = rec->render_state;
-                f32 x = cam->pos_24[0], y = cam->pos_24[1], z = cam->pos_24[2];
+                f32 x = cam->eye[0], y = cam->eye[1], z = cam->eye[2];
 
                 rec->render_state = 4;
                 rec->saved_render_state = prev;
-                cam->v84_84[0] = x;
-                cam->v84_84[1] = y;
-                cam->v84_84[2] = z;
+                cam->eye_smoothed[0] = x;
+                cam->eye_smoothed[1] = y;
+                cam->eye_smoothed[2] = z;
             }
             pp_blast_effect_spawn(&slot, 1, 1.0f, 0);
             pp_car_sounds_stop(car);
@@ -129,16 +129,16 @@ void race_frame_update(void)
                 int quiet = 0;
 
                 quiet_mode = game_mode;
-                if (quiet_mode == 2 && replay_playing(car->slot_7C6))
+                if (quiet_mode == 2 && replay_playing(car->slot))
                     quiet = 1;
-                if (!quiet && sfx_enable.unk_0 != 0) {
-                    pp_snd_play(0x2D, (u32)(s32)car->slot_7C6, 1, 1);
+                if (!quiet && sfx_enable.enabled != 0) {
+                    pp_snd_play(0x2D, (u32)(s32)car->slot, 1, 1);
                     quiet_mode = game_mode;
                 }
             } else {
-                s32 sl = car->slot_7C6;
+                s32 sl = car->slot;
 
-                if (sfx_enable.unk_0 != 0)
+                if (sfx_enable.enabled != 0)
                     /* the second operand is an int the callee never reads; the arguments 3 to 6 are floats */
                     pp_voice_play_3d(car->RWR, 0, 400.0f, 0.0f, 1.0f, 0.0f, 0x2D, (u32)sl, 0, 0x80);
                 quiet_mode = game_mode;
@@ -147,7 +147,7 @@ void race_frame_update(void)
                 pp_stunt_abort((s32)slot);
             rec->respawn_event = 0;
         } else if (rec->respawn_event > 0) {
-            s32 view = rec->slot_35C;
+            s32 view = rec->view_slot;
 
             NAT_AT(carflags, slot).flags &= ~0x20u;
             if (view >= 0) {
@@ -158,7 +158,7 @@ void race_frame_update(void)
         }
         pp_car_effects_update(slot);
         {
-            u32 kind = NAT_AT(slots, slot).kind_7;
+            u32 kind = NAT_AT(slots, slot).kind;
 
             if (kind == 0 || kind == 6) {
                 if (game_mode != 2 || slot == 0)

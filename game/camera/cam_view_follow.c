@@ -26,9 +26,9 @@ void cam_view_follow(const CarData *object, const f32 *carpos, const f32 *matrix
 /* cam_view_follow @ 0x800E8D50: the camera of view `object->slot_35C` follows the car at `carpos`; `res` is an offset of the target. */
 void cam_view_follow(const CarData *object, const f32 *carpos, const f32 *matrix, const f32 *res)
 {
-    s32 slot = object->slot_35C;
+    s32 slot = object->view_slot;
     View *view = &NAT_AT(views, slot);
-    f32 *lag = &NAT_AT(arr_80152708, slot);
+    f32 *lag = &NAT_AT(view_follow_lag, slot);
     f32 dir[3];
     s32 i;
 
@@ -46,8 +46,8 @@ void cam_view_follow(const CarData *object, const f32 *carpos, const f32 *matrix
             *lag = *lag * 0.5f;
     }
     for (i = 0; i < 3; i++) {
-        view->v84_84[i] = view->v84_84[i] * *lag + (carpos[i] + res[i]) * (1.0f - *lag);
-        dir[i] = carpos[i] - view->v84_84[i];
+        view->eye_smoothed[i] = view->eye_smoothed[i] * *lag + (carpos[i] + res[i]) * (1.0f - *lag);
+        dir[i] = carpos[i] - view->eye_smoothed[i];
     }
     LookInDir(dir, (f32 (*)[3])view->right);
 }

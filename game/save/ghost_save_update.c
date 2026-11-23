@@ -12,9 +12,9 @@
  * save and switches the results screen to mode 5. Ends every frame by
  * calling ghost_record_match for the selected slot.
  *
- * Native: the slot is ghost.save_port, the row ghost_save_row, the slot statuses arr_801461C0[] (ghost_record_match writes them), the pad words any_cur / any_edge
+ * Native: the slot is ghost.save_port, the row ghost_save_row, the slot statuses ghost_port_status[] (ghost_record_match writes them), the pad words any_cur / any_edge
  * and the screen's flags the members of ghost_save (notice_name_open, confirm_open, confirm_yes, notice_port_open = the saved flag). The ghost is ghost.compressed (a
- * PakEntrySlot), the profile players[0].handle_48. pak_ghost_save (converted: game/save/pak_ghost_save.c) is a direct call in the end state; ghost_record_match and
+ * PakEntrySlot), the profile players[0].profile. pak_ghost_save (converted: game/save/pak_ghost_save.c) is a direct call in the end state; ghost_record_match and
  * results_screen_mode_set are registry calls. A slot outside the ten status words is a fault.
  *
  * ROM: 0x800F1930 (980 bytes)
@@ -36,14 +36,14 @@ static s32 save_selected(s32 discard)
 {
     s32 result = 0;
 
-    result = (pak_ghost_save)((s32)ghost.save_port, players[0].handle_48, ghost.compressed, discard);
+    result = (pak_ghost_save)((s32)ghost.save_port, players[0].profile, ghost.compressed, discard);
     return result;
 }
 
 /* rows 1, and 2 on a slot that is neither empty nor used, are not selectable */
 static int row_skipped(void)
 {
-    return ghost_save_row == 1 || (ghost_save_row == 2 && NAT_AT(arr_801461C0, ghost.save_port) != 0 && NAT_AT(arr_801461C0, ghost.save_port) != 1);
+    return ghost_save_row == 1 || (ghost_save_row == 2 && NAT_AT(ghost_port_status, ghost.save_port) != 0 && NAT_AT(ghost_port_status, ghost.save_port) != 1);
 }
 
 void pp_ghost_save_update(void)
@@ -96,7 +96,7 @@ void pp_ghost_save_update(void)
             ghost_save.notice_port_open = 0;
             finished = 1;
         } else if ((any_edge & 2) && ghost_save_row == 2) {
-            s32 status = NAT_AT(arr_801461C0, ghost.save_port);
+            s32 status = NAT_AT(ghost_port_status, ghost.save_port);
 
             if (status == 0) {
                 if (save_selected(0))

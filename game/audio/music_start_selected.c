@@ -31,16 +31,16 @@ void pp_music_start_selected(s32 mode)
 
     if (level == 0)
         return;
-    selected = arr_8010FFD4[nat_idx(track_index, 19)];
+    selected = track_song_table[nat_idx(track_index, 19)];
     if (selected == -1) {
         do {
-            u32 next = (u32)seed.unk_0_0 * 1103515245u + 12345u;
+            u32 next = (u32)seed.state * 1103515245u + 12345u;
 
-            seed.unk_0_0 = (s32)next;
+            seed.state = (s32)next;
             selected = pp_f2i_s32(((f32)(((s32)next >> 16) & 32767) * 12.0f) / 32768.0f);
         } while (selected == 5);
     }
-    amount = mode ? 1.0f : unk_801241A8;
+    amount = mode ? 1.0f : music_start_amount;
     pp_snd_master_volume_queue((f32)level / 1.0e1f, amount, 1, 0);
     if (options.song == 12)
         pp_sync_entry_register(selected, 1);

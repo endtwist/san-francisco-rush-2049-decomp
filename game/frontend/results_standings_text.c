@@ -19,7 +19,7 @@
 #include "native/nat_str.h"
 #include "native/rank_id.h"
 #include "render/rdl_text.h"
-void pp_ui_box_move_record(const arr_80116DE4_t *box, s32 x1, s32 y1, s32 x2, s32 y2);    /* frontend/ui_box_move.c */
+void pp_ui_box_move_record(const UiBox *box, s32 x1, s32 y1, s32 x2, s32 y2);    /* frontend/ui_box_move.c */
 
 s32 pp_text_font_set(s32 selection);
 s16 pp_text_line_height(void);
@@ -55,11 +55,11 @@ void pp_results_standings_text(void)
     u32 seed;
     s32 i;
 
-    results_80142528.records_group = (s16)((mirror ? 6 : 0) + track);
+    results_records.records_group = (s16)((mirror ? 6 : 0) + track);
     kind = results.record_kind;
-    row = results_80142528.records_group;
-    t = NAT_AT(arr_8002E870, (mirror ? 0x13 : 0) + track);
-    seed = w2_f2u(t * unk_801245B4);
+    row = results_records.records_group;
+    t = NAT_AT(record_base_times, (mirror ? 0x13 : 0) + track);
+    seed = w2_f2u(t * record_seed_scale);
     if (kind == 1) {
         s32 m;
 

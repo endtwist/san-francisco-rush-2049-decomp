@@ -37,8 +37,8 @@ void pp_results_menu_draw(void)
     justify = 1;
     nat_font_set_locked(13);
     pp_text_color_set(1);
-    x = unk_80114724;
-    y = unk_80114725;
+    x = results_menu_x;
+    y = results_menu_y;
     pp_text_draw((s16)x, (s16)y, nat_str_entry(lang_text.strs, 0xFC));
     y = 0x76;
     nat_font_set_locked(10);

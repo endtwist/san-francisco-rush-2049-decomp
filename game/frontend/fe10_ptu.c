@@ -8,14 +8,14 @@
  * ROM: 0x80103D28 (2516 bytes)  unlocks_msg_draw
  * ROM: 0x80104B14 (2404 bytes)  ghost_save_draw
  *
- * Native: the kills table reads the finishing teams team_table[], the names players[i].handle_48->object->name, the kill counts score_grid[] (four per column) and the
+ * Native: the kills table reads the finishing teams team_table[], the names players[i].profile->object->name, the kill counts score_grid[] (four per column) and the
  * stunt-less car record game_car[].pl_3a3; the unlocks message compares the unlock tables unlock_*[player] with their snapshots old_unlock_*[player] taken before the
  * race (new_flag[] says which player has news), places its text by the player's box results_player_boxes[(nplayers - 1) * 4 + player] and sizes the player's box group
  * results_boxes[player].handle with it; the ghost save screen reads ghost.compressed (the entry being saved), ghost.save_port, the per-port entry slots pak_port_slots[] and states
- * arr_801461C0[], the port names arr_8011EAD0[] and the ghost_save flags. The text buffers are local arrays.
+ * ghost_port_status[], the port names ui_word_table[] and the ghost_save flags. The text buffers are local arrays.
  */
 #include "fe10_pt_text.h"
-void pp_ui_box_move_record(const arr_80116DE4_t *box, s32 x1, s32 y1, s32 x2, s32 y2);    /* frontend/ui_box_move.c */
+void pp_ui_box_move_record(const UiBox *box, s32 x1, s32 y1, s32 x2, s32 y2);    /* frontend/ui_box_move.c */
 
 void pp_results_kills_table_draw(void);
 void pp_unlocks_msg_draw(void);
@@ -54,7 +54,7 @@ static void tint(u8 c[4], s32 team, u8 v)
 
 static const u8 *player_name(s32 player)
 {
-    return NAT_AT(players, player).handle_48->object->name;
+    return NAT_AT(players, player).profile->object->name;
 }
 
 /* results_kills_table_draw @ 0x80102980 */
@@ -113,7 +113,7 @@ void pp_results_kills_table_draw(void)
             if (r == 0) {
                 s32 x = 0xA0 - cols * 60 / 2;
 
-                pp_text_color_set((s32)NAT_AT(arr_801146AC, NAT_AT(team_table, c - 1)));
+                pp_text_color_set((s32)NAT_AT(player_text_colors, NAT_AT(team_table, c - 1)));
                 text = player_name(c - 1);
                 pp_text_ellipsize_to_width(name, text, 0x3C);
                 pp_text_draw((s16)(x + c * 60 + 0x1E), (s16)(y + 8), name);
@@ -126,7 +126,7 @@ void pp_results_kills_table_draw(void)
                 } else {
                     s32 x = 0xA0 - cols * 60 / 2;
 
-                    pp_text_color_set((s32)NAT_AT(arr_801146AC, NAT_AT(team_table, r - 2)));
+                    pp_text_color_set((s32)NAT_AT(player_text_colors, NAT_AT(team_table, r - 2)));
                     text = player_name(r - 2);
                     pp_text_ellipsize_to_width(name, text, 0x3C);
                     pp_text_draw((s16)(x + 0x1E), (s16)(y + 8), name);
@@ -314,7 +314,7 @@ static const PakEntry *port_entry(s32 port)
 /* the name of a save port */
 static const u8 *port_name(s32 port)
 {
-    return (const u8 *)nat_map_host(NAT_AT(arr_8011EAD0, port));
+    return (const u8 *)nat_map_host(NAT_AT(ui_word_table, port));
 }
 
 /* ghost_save_draw @ 0x80104B14 */
@@ -381,7 +381,7 @@ void pp_ghost_save_draw(void)
         pp_text_color_set(i == ghost_save_row ? 0x16 : 1);
         time_text[0] = 0;
         if (i == 1) {
-            s32 state = NAT_AT(arr_801461C0, ghost.save_port);
+            s32 state = NAT_AT(ghost_port_status, ghost.save_port);
 
             switch (state) {
             case -5: text = lang_string(0x280); break;
@@ -395,7 +395,7 @@ void pp_ghost_save_draw(void)
 
                 text = entry->name;
                 ghost_time(time_text, rom_text(0x80120664u), entry->score);
-                state = NAT_AT(arr_801461C0, ghost.save_port);
+                state = NAT_AT(ghost_port_status, ghost.save_port);
                 break;
             }
             default: break;
@@ -406,7 +406,7 @@ void pp_ghost_save_draw(void)
             text = lang_label(0x5C, (u32)i);
         }
         if (i == 2) {
-            s32 state = NAT_AT(arr_801461C0, ghost.save_port);
+            s32 state = NAT_AT(ghost_port_status, ghost.save_port);
 
             if (state != 0 && state != 1)
                 pp_text_color_set(4);

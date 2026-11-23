@@ -6,7 +6,7 @@
  * 0x80140BDC, the byte is raised to index + 1.
  *
  * ROM: 0x800972C4 (88 bytes)
- * Native: the slot index and the resource id (a byte) are checked against the 64 slots and the 184 entries of the type table arr_801234AC; the byte at 0x80140BDC is lang.unk_0_0.
+ * Native: the slot index and the resource id (a byte) are checked against the 64 slots and the 184 entries of the type table res_type_has_object_tables; the byte at 0x80140BDC is lang.language.
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -15,14 +15,14 @@
 
 void pp_res_slot_type_init(s32 arg0);
 
-/* Sets the type flag of slot `arg0` from the type table entry of its resource id; a non-zero flag raises the byte at lang.unk_0_0 to arg0 + 1 unless that is already above arg0. */
+/* Sets the type flag of slot `arg0` from the type table entry of its resource id; a non-zero flag raises the byte at lang.language to arg0 + 1 unless that is already above arg0. */
 void pp_res_slot_type_init(s32 arg0)
 {
-    ResSlot *slot = &NAT_AT(arr_80156D38, arg0);
-    slot->loaded_3 = NAT_AT(arr_801234AC, slot->type);
-    if (slot->loaded_3 != 0) {
-        if (!(arg0 < lang.unk_0_0))
-            lang.unk_0_0 = (u8)(arg0 + 1);
+    ResSlot *slot = &NAT_AT(res_slots, arg0);
+    slot->has_object_tables = NAT_AT(res_type_has_object_tables, slot->type);
+    if (slot->has_object_tables != 0) {
+        if (!(arg0 < lang.language))
+            lang.language = (u8)(arg0 + 1);
     }
 }
 

@@ -49,9 +49,9 @@ s32 pp_scene_mtx_instance(s32 idx, const SceneInstance *src, GuMtx *out, f32 w, 
     } else {
         const View *v = &NAT_AT(views, idx);
 
-        x = src->pos[0] - v->pos_24[0];
-        y = src->pos[1] - v->pos_24[1];
-        z = src->pos[2] - v->pos_24[2];
+        x = src->pos[0] - v->eye[0];
+        y = src->pos[1] - v->eye[1];
+        z = src->pos[2] - v->eye[2];
     }
     if (x <= -2048.0f || x >= 2048.0f)
         return 0;

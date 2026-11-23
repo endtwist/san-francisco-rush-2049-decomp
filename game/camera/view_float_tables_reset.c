@@ -16,8 +16,8 @@ void view_float_tables_reset(void)
 {
     s32 i;
     for (i = 0; i < 6; i++) {
-        arr_80151510[i] = 1.0f;
-        arr_801515D8[i] = 1.0f;
+        view_float_table_a[i] = 1.0f;
+        view_float_table_b[i] = 1.0f;
     }
 }
 

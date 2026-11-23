@@ -39,7 +39,7 @@ void car_place_on_path(s16 mode, Car *state, s32 callbackFlag, const RoadPointV 
 /* car_place_on_path @ 0x800C4F68 */
 void car_place_on_path(s16 mode, Car *state, s32 callbackFlag, const RoadPointV *route_pts, const RoadPointV *route_set)
 {
-    f32 *position = &state->resurrect_pos_x_66C;
+    f32 *position = &state->resurrect_pos_x;
     f32 *matrix = &state->resurrect_uvs_00;
     RoadView no_road = { 0, NULL };   /* car_orient_on_path reads the road descriptors only for a path of the arena (path >= 0) */
     static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };   /* the data table */
@@ -65,22 +65,22 @@ void car_place_on_path(s16 mode, Car *state, s32 callbackFlag, const RoadPointV 
                 }
             }
             path_nearest_point_set(state, (s16)-1, debug_spawn_section, route_pts, route_set);
-            player = &game_car[nat_idx(state->slot_7C6, 6)];
+            player = &game_car[nat_idx(state->slot, 6)];
             p = &route_set[nat_idx((s16)((u32)player->nav_point >> 16), ROUTE_SET_N)];
             position[0] = (f32)p->x;
             position[1] = (f32)p->y;
             position[2] = (f32)p->z;
         } else if (game_mode == 6 || game_mode == 4) {
-            s32 slot = state->slot_7C6 == 0 ? 0 : (state->slot_7C6 == 1 ? 2 : (state->slot_7C6 == 2 ? 1 : 3));
+            s32 slot = state->slot == 0 ? 0 : (state->slot == 1 ? 2 : (state->slot == 2 ? 1 : 3));
             const Checkpoint *c = &checkpoints[nat_idx(slot, 10)];
 
-            position[0] = c->pos_0[0];     /* the table words the code names by the header's address: +12 is the first record's first float */
-            position[1] = c->pos_0[1];
-            position[2] = c->pos_0[2];
+            position[0] = c->pos[0];     /* the table words the code names by the header's address: +12 is the first record's first float */
+            position[1] = c->pos[1];
+            position[2] = c->pos[2];
             mat3_copy(identity, matrix);
-            matrix[6] = c->normal_C[0];
-            matrix[7] = c->normal_C[1];
-            matrix[8] = c->normal_C[2];
+            matrix[6] = c->normal[0];
+            matrix[7] = c->normal[1];
+            matrix[8] = c->normal[2];
             matrix[6] = matrix[6] * -1.0f;
             matrix[7] = 0.0f;
             matrix[8] = matrix[8] * -1.0f;
@@ -89,7 +89,7 @@ void car_place_on_path(s16 mode, Car *state, s32 callbackFlag, const RoadPointV 
             matrix[1] = matrix[5] * matrix[6] - matrix[8] * matrix[3];
             matrix[2] = matrix[3] * matrix[7] - matrix[6] * matrix[4];
             pp_vec3_normalize(matrix);
-            car_path_point_from_section(state->slot_7C6);
+            car_path_point_from_section(state->slot);
         } else {
             const RoadPointV *p = &route_pts[nat_idx(checkpoints[nat_idx(state->last_cp, 10)].node, ROUTE_PTS_N)];
 
@@ -97,7 +97,7 @@ void car_place_on_path(s16 mode, Car *state, s32 callbackFlag, const RoadPointV 
             position[1] = (f32)p->y;
             position[2] = (f32)p->z;
             car_orient_on_path(1, (s32)checkpoints[nat_idx(state->last_cp, 10)].node, -1, (f32 (*)[3])matrix, route_pts, NULL, &no_road);
-            car_path_point_from_section(state->slot_7C6);
+            car_path_point_from_section(state->slot);
         }
         state->resurrect_velocity = 0.0f;
     } else if (mode == 2) {
@@ -120,7 +120,7 @@ void car_place_on_path_model(s16 mode, Car *state, s32 callbackFlag)
     RoadPointV *set = NULL;
 
     if (mode == 0 && (gstate & 8))
-        set = nt_get_points_stride(nt_points_addr(routes[nat_idx((s16)((u32)game_car[nat_idx(state->slot_7C6, 6)].route >> 16), 4)].points), ROUTE_SET_N, 8);
+        set = nt_get_points_stride(nt_points_addr(routes[nat_idx((s16)((u32)game_car[nat_idx(state->slot, 6)].route >> 16), 4)].points), ROUTE_SET_N, 8);
     car_place_on_path(mode, state, callbackFlag, rpts, set);
     free(set);
 }

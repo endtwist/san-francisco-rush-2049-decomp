@@ -94,7 +94,7 @@ void pp_tex_image_load_emit(const u8 *image, u16 type, u16 siz, u16 width, u16 h
     {
         pp_ui_draw_mode_set(mode);
     }
-    if (img == unk_8012E684 && unk_8012E688 == tile)
+    if (img == ui_loaded_image && ui_loaded_tile == tile)
     {
         return;
     }
@@ -110,10 +110,10 @@ void pp_tex_image_load_emit(const u8 *image, u16 type, u16 siz, u16 width, u16 h
     }
     if (type == 0)
     {
-        if (unk_8012E680 != 0)
+        if (ui_textlut_state != 0)
         {
             gfx2d_emit(0xE3001001u, 0x00000000u);
-            unk_8012E680 = 0;
+            ui_textlut_state = 0;
         }
         if (siz == 2)
         {
@@ -177,10 +177,10 @@ void pp_tex_image_load_emit(const u8 *image, u16 type, u16 siz, u16 width, u16 h
     else
     if (type == 2 || type == 5)
     {
-        if (unk_8012E680 != 1)
+        if (ui_textlut_state != 1)
         {
             gfx2d_emit(0xE3001001u, 0x00008000u);
-            unk_8012E680 = 1;
+            ui_textlut_state = 1;
         }
         if (siz == 1)
         {
@@ -249,10 +249,10 @@ void pp_tex_image_load_emit(const u8 *image, u16 type, u16 siz, u16 width, u16 h
     else
     if (type == 4)
     {
-        if (unk_8012E680 != 0)
+        if (ui_textlut_state != 0)
         {
             gfx2d_emit(0xE3001001u, 0x00000000u);
-            unk_8012E680 = 0;
+            ui_textlut_state = 0;
         }
         if (siz == 1)
         {
@@ -316,10 +316,10 @@ void pp_tex_image_load_emit(const u8 *image, u16 type, u16 siz, u16 width, u16 h
     else
     if (type == 3)
     {
-        if (unk_8012E680 != 0)
+        if (ui_textlut_state != 0)
         {
             gfx2d_emit(0xE3001001u, 0x00000000u);
-            unk_8012E680 = 0;
+            ui_textlut_state = 0;
         }
         if (siz == 2)
         {
@@ -410,8 +410,8 @@ void pp_tex_image_load_emit(const u8 *image, u16 type, u16 siz, u16 width, u16 h
             }
         }
     }
-    unk_8012E684 = img;
-    unk_8012E688 = tile;
+    ui_loaded_image = img;
+    ui_loaded_tile = tile;
 }
 
 PPRet pp_thunk_tex_image_load_emit(const PPArg *a)

@@ -16,8 +16,8 @@ void pp_voiceInitPrioSort(void);
 void pp_voiceInitPrioSort(void)
 {
     u32 i;
-    assert(snd_engine_8004FA18.voice_count <= MX_COUNT(voice_priority_links));
-    for (i = 0; i < snd_engine_8004FA18.voice_count; i++) {
+    assert(snd_voice_config.voice_count <= MX_COUNT(voice_priority_links));
+    for (i = 0; i < snd_voice_config.voice_count; i++) {
         voice_priority_links[i].active = 0;
     }
     for (i = 0; i < 256; i++) {

@@ -34,7 +34,7 @@ static s32 slot_in_game(s16 slot)
     u32 a;
 
     if (slot >= 0 && slot < 6)
-        return NAT_AT(cars, slot).in_game_7C8 != 0;
+        return NAT_AT(cars, slot).in_game != 0;
     a = nat_map_n64(&cars[0]) + (u32)(s32)slot * CAR_N64_SIZE + CAR_IN_GAME_OFFSET;
     return (s16)(nat_peek_u32(a & ~3u) >> ((a & 2u) ? 0 : 16)) != 0;
 }
@@ -65,12 +65,12 @@ s32 pp_AnimateTraffic(Blit *blt)
     view = (s32)((blt->anim_id >> 8) & 15);
     width = pp_f2i_s32((f32)(s32)blt->width * 0.125f);
     height = blt->height;
-    if (view >= nplayers || (gstate & 8) || track_801527A4.nslots < 2) {
+    if (view >= nplayers || (gstate & 8) || track_state_block.nslots < 2) {
         blt->anim_func = NULL;
         return pp_Hidden(blt, 1);
     }
     slot = (s16)(blt->anim_id & 15);
-    if (pp_Hidden(blt, !unk_80156CE0.unk_8 || NAT_AT(game_car, view).place_locked_EF == 1))
+    if (pp_Hidden(blt, !scene_misc_state.radar_on || NAT_AT(game_car, view).place_locked == 1))
         return 1;
     if (!slot_in_game(slot)) {
         blt->anim_func = NULL;
@@ -87,7 +87,7 @@ s32 pp_AnimateTraffic(Blit *blt)
     mat3_mul_vec3(rel, out, view_car->matrix);
     blt->x = pp_f2i_s16((f32)radar_w * 0.5f);
     blt->y = 16;
-    if (mirror_b.unk_0_0) {
+    if (mirror_b.mirrored) {
         scale = 1.0f / 4.8e2f;
         blt->x = pp_cv_s16((f32)blt->x + (-out[0] * scale) * (f32)radar_w);
     } else {
@@ -101,7 +101,7 @@ s32 pp_AnimateTraffic(Blit *blt)
     blt->x = (s16)(blt->x + anchor->x[nat_idx(view, 4)]);
     blt->y = (s16)(blt->y + anchor->y[view]);
     if (m->kind == 2)
-        stat_race_update(blt, (s32)m->slot_7C6, pp_f2i_s32((f32)(s32)blt->width * 0.125f), (s32)blt->height);
+        stat_race_update(blt, (s32)m->slot, pp_f2i_s32((f32)(s32)blt->width * 0.125f), (s32)blt->height);
     else if (m->kind == 1)
         stat_race_update(blt, 5, pp_f2i_s32((f32)(s32)blt->width * 0.125f), (s32)blt->height);
     blt->x = (s16)(blt->x - pp_div_s32(width, 2));

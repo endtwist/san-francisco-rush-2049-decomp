@@ -20,9 +20,9 @@ void pp_results_menu_close(void)
 {
     pp_results_menu_boxes_set(0);
     pp_ui_boxes_release_all(1);
-    if (results_menu_80114728.handle != NULL) {
-        RemoveBlit(results_menu_80114728.handle);
-        results_menu_80114728.handle = NULL;
+    if (results_menu_state.handle != NULL) {
+        RemoveBlit(results_menu_state.handle);
+        results_menu_state.handle = NULL;
     }
-    results_menu_80114728.shown = 0;
+    results_menu_state.shown = 0;
 }

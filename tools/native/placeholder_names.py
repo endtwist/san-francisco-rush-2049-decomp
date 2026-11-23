@@ -13,7 +13,8 @@ naming_worklist.py (what has still to be named).
 import re
 
 ADDR_RX = re.compile(r'(?:^|_)8[0-9A-F]{7}(?:_|$)')
-PREFIX_RX = re.compile(r'^(unk|arr|heap|raw)_|^rec\d')
+# heap_ and arr_ are placeholders only in their address forms (heap_800992AC_5440, arr_8011650C): heap_lock_created, heap_len (zlib) are real names
+PREFIX_RX = re.compile(r'^(unk|raw)_|^(arr)_8[0-9A-F]{7}|^(heap)_8[0-9A-F]{7}_|^rec\d')
 
 
 def placeholder_class(name, off=None):
@@ -22,7 +23,7 @@ def placeholder_class(name, off=None):
         name = name[8:]
     m = PREFIX_RX.match(name)
     if m:
-        return m.group(1) if m.group(1) else 'rec'
+        return m.group(1) or m.group(2) or m.group(3) or 'rec'
     if ADDR_RX.search(name):
         return 'addr'
     if off is not None:

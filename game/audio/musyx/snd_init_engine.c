@@ -25,7 +25,7 @@ s32 pp_snd_init_engine(u32 frequency)
     pp_dataInitStack();
     pp_dataInit();
     pp_seqInit();
-    voice_pool_8004BE94.alloc_locked = 0;
+    voice_alloc_lock.alloc_locked = 0;
     pp_synthInit(frequency);
     pp_streamInit();
     pp_s3dInit();

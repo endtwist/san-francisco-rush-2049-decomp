@@ -22,8 +22,8 @@ void steer_constants(Car *m)
 {
     const CarSpec *spec = m->tires;
 
-    m->steergain = (5.4e2f / spec->unk_50) * k_steer.gain_scale;
-    m->unk_3C8 = (spec->unk_54 * spec->unk_50) / (m->mass * (spec->tire_positions[2] / m->wheelbase_5C8));
+    m->steergain = (5.4e2f / spec->steerratio) * k_steer.gain_scale;
+    m->trail = (spec->swtpg * spec->steerratio) / (m->mass * (spec->tire_positions[2] / m->wheelbase));
 }
 
 PPRet pp_thunk_steer_constants(const PPArg *a)

@@ -44,7 +44,7 @@ s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
 static const ProfileOwner *coin_owner(ProfileView *view, s32 p)
 {
     const PlayerRec *player = &NAT_AT(players, p);
-    const default_car_t *handle = player->handle_48 ? player->handle_48 : &default_car[NAT_IDX(((u32)player->car >> 16) & 0xFFu, 4)];
+    const default_car_t *handle = player->profile ? player->profile : &default_car[NAT_IDX(((u32)player->car >> 16) & 0xFFu, 4)];
 
     return nat_profile_view_of(view, handle);
 }
@@ -87,7 +87,7 @@ s32 pp_hud_coin_icons_draw(s32 arg0)
                     s32 node;
 
                     /* the resource name: the string of the program data the table holds */
-                    node = pp_res_record_find_by_name((const u8 *)NAT_AT(coin_icon_names, k).name, 0, (s8)(lang.unk_0_0 - 1), 1);
+                    node = pp_res_record_find_by_name((const u8 *)NAT_AT(coin_icon_names, k).name, 0, (s8)(lang.language - 1), 1);
                     node = scene_node_create(node, &icon->xf, -1, 0);
                     icon->handle = (s16)node;
                     scene_node_hide((u32)(s32)icon->handle, 1, 15);
@@ -100,10 +100,10 @@ s32 pp_hud_coin_icons_draw(s32 arg0)
                 xy[0] = (s16)(u16)slot->x;
                 xy[1] = (s16)(u16)((u32)step_y(nplayers) * (u32)k + (u32)slot->y);
                 view_screen_point_unproject(p, xy, view, 2.0f, &icon->xf.pos_x);
-                if (options.coin_display != 0 && game_car[p].place_locked_EF != 1) {
+                if (options.coin_display != 0 && game_car[p].place_locked != 1) {
                     s32 x, y;
 
-                    scene_node_show((u32)(s32)icon->handle, 0, arr_80114C48[p]);
+                    scene_node_show((u32)(s32)icon->handle, 0, player_view_mask[p]);
                     slot = anchor_of(nplayers, p);
                     x = (s16)((nplayers == 1 ? 12 : 8) + slot->x);
                     y = (s16)((u32)step_y(nplayers) * (u32)k + (u32)slot->y);

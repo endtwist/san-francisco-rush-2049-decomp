@@ -13,12 +13,12 @@
 void pp_frame_callbacks_init(void);
 
 /* Slot i of the ten-word callback table. The model has no array root for it, so the slot is picked by index:
- * slot 0 is track_801527A4.unk_0_2A44 and slots 1..9 are unk_801551EC.unk_0[0..8]. */
+ * slot 0 is track_state_block.frame_callback_0 and slots 1..9 are frame_callbacks_1_9.slots[0..8]. */
 static s32 *frame_callback_slot(int i)
 {
     if (i < 0 || i >= 10)
         pp_fault("frame callback slot out of range", (u32)i);
-    return i == 0 ? &track_801527A4.unk_0_2A44 : (s32 *)&unk_801551EC.unk_0[i - 1];
+    return i == 0 ? &track_state_block.frame_callback_0 : (s32 *)&frame_callbacks_1_9.slots[i - 1];
 }
 
 /* Zeroes the ten callback slots the first time (frame_callbacks.initialized is 0), then marks the table initialized. */

@@ -39,7 +39,7 @@ u8 *pp_text_strcat(u8 *destination, const u8 *source);
 void screen_fade_set(f32 amount);
 void title_pos_calc(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *xy);
 /* the ui_box_move of game/frontend: a box is five blits */
-void pp_ui_box_move_record(const arr_80116DE4_t *box, s32 x1, s32 y1, s32 x2, s32 y2);   /* ui_box_move.c */
+void pp_ui_box_move_record(const UiBox *box, s32 x1, s32 y1, s32 x2, s32 y2);   /* ui_box_move.c */
 /* the message lines of the circuit screen (fe10_ptcir.c): the buffer is filled with one text line for player p */
 void fe_cir_str_908(u8 *buf, s32 p);
 void fe_cir_str_988(u8 *buf, s32 p);
@@ -89,7 +89,7 @@ static s32 max_w(s32 w, const u8 *s)
 /* the screen position (x, y) of a row's anchor point, projected through the first camera */
 static void project(const f32 *anchor, s16 xy[2])
 {
-    title_pos_calc(0, anchor, views[0].rot_0, NULL, xy);
+    title_pos_calc(0, anchor, views[0].orientation, NULL, xy);
 }
 
 /* x = trunc ((f32) px - 35.0f * the list scale) */
@@ -240,10 +240,10 @@ s32 fe_cir_draw(u32 blit)
             lx = list_x(xy);
             ly = xy[1];
             if (rec->tilt < SELECT_ANGLE) {
-                pp_text_shadow_set(text_801146BC.menu_shadow_a, text_801146BC.menu_shadow_b);
+                pp_text_shadow_set(text_defaults.menu_shadow_a, text_defaults.menu_shadow_b);
                 colour(1);
             } else {
-                pp_text_shadow_set(text_801146BC.menu_shadow_a, text_801146BC.menu_shadow_b);
+                pp_text_shadow_set(text_defaults.menu_shadow_a, text_defaults.menu_shadow_b);
                 colour(0x16);
             }
             text_at(lx, ly, str_tab(0x56, (u32)k));
@@ -309,7 +309,7 @@ s32 fe_cir_draw(u32 blit)
             kind = cir_circuit;
             t1 = NAT_AT(circuit_mode, kind).track_count;
             s5 = h + 0x81;
-            if (unk_80156994 == 0 && !(t1 < 5))
+            if (expansion_pak == 0 && !(t1 < 5))
                 t1 = 5;
             t0 = kind == 3 ? 4 : 2;
             nat_sprintf((char *)buf, "%d %s", (int)(t0 * (u32)t1), (const char *)txt(0x11C));
@@ -411,7 +411,7 @@ void fe_cir_standings(void)
         text_at(x, y + 1, number);
         font(0xB);
         if (k < num_humans)
-            pp_text_strcpy(name, NAT_AT(players, k).handle_48->object->name);
+            pp_text_strcpy(name, NAT_AT(players, k).profile->object->name);
         else
             pp_text_strcpy(name, NAT_AT(random_names, rec->id_vj_id).name);
         x1 = (s16)(x0 + 0xF);

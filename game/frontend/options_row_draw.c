@@ -24,11 +24,11 @@ void pp_options_row_draw(s32 index, s32 x, s32 y, const char *label, const char 
 
     if (options_menu.list_mode == 1) {
         /* the slide table has 32 rows (0x8011650C, stride 64) */
-        f32 angle = arr_8011650C[nat_idx(index, 32)].ang;
-        text_801146BC_t *shadow = &text_801146BC;
-        text_80118E28.shadow_color_a = shadow->menu_shadow_a;
-        text_80118E28.shadow_color_b = shadow->menu_shadow_b;
-        colour = angle < unk_801248D4 ? 1 : 0x16;
+        f32 angle = options_nodes[nat_idx(index, 32)].ang;
+        TextDefaults *shadow = &text_defaults;
+        text_shadow.shadow_color_a = shadow->menu_shadow_a;
+        text_shadow.shadow_color_b = shadow->menu_shadow_b;
+        colour = angle < options_select_angle ? 1 : 0x16;
     } else {
         colour = index == cursor_116D9C ? 0x16 : 1;
     }

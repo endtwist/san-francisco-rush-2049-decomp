@@ -14,7 +14,7 @@
  * selected by the player's byte 1. Finishes by calling
  * profile_circuit_commit for the profile and kind.
  *
- * Native: the player's profile is players[i].handle_48 -> default_car entry -> ProfileSlot -> ProfileData -> ProfileBlock (the note image,
+ * Native: the player's profile is players[i].profile -> default_car entry -> ProfileSlot -> ProfileData -> ProfileBlock (the note image,
  * native/nat_profile_blk.h: the kind is the byte at +1788, the record the 28 big-endian bytes at +1668 + 28 * kind, read into a CircuitStat,
  * updated and written back; the time to compare is the float at +1796); the session copy is circuit_stats[] (four records). One update routine
  * serves both. A kind outside the profile's four is a fault. profile_circuit_commit is called directly with the profile handle (default_car_t and ProfileRef are the one record).
@@ -93,7 +93,7 @@ static void stat_add(CircuitStat *rec, f32 time)
 
 void pp_circuit_stats_add(void)
 {
-    PlayerRec *player = &NAT_AT(players, unk_801543D4);
+    PlayerRec *player = &NAT_AT(players, current_player);
     ProfileSlot *slot;
     ProfileBlock *data;
     CircuitStat rec;
@@ -101,10 +101,10 @@ void pp_circuit_stats_add(void)
     f32 time;
     u8 *bytes;
 
-    if (player->handle_48 == NULL) {
-        player->handle_48 = &NAT_AT(default_car, player->port);
+    if (player->profile == NULL) {
+        player->profile = &NAT_AT(default_car, player->port);
     }
-    slot = player->handle_48->object;
+    slot = player->profile->object;
     data = pb_data(slot);
     kind = (s8)*pb_at(data, 1788, 1);
     time = pb_getf(pb_at(data, 1796, 4));
@@ -113,7 +113,7 @@ void pp_circuit_stats_add(void)
     stat_add(&rec, time);
     stat_store(&rec, bytes);
     stat_add(&NAT_AT(circuit_stats, kind), time);
-    pp_profile_circuit_commit((ProfileRef *)player->handle_48, (u8)(s8)*pb_at(data, 1788, 1));
+    pp_profile_circuit_commit((ProfileRef *)player->profile, (u8)(s8)*pb_at(data, 1788, 1));
 }
 
 PPRet pp_thunk_circuit_stats_add(const PPArg *a)

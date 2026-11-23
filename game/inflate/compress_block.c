@@ -38,17 +38,17 @@ void compress_block(internal_state *s, const ct_data_s *ltree, const ct_data_s *
             } else {
                 code = zlib_length_code[lc].code;
                 send_code(s, code + LITERALS + 1, ltree);
-                extra = arr_8011E888[code];
+                extra = extra_lbits[code];
                 if (extra != 0) {
-                    lc = lc - arr_80152578[code];
+                    lc = lc - base_length[code];
                     send_bits(s, lc, extra);
                 }
                 dist--;
                 code = (u32)(dist < 256 ? (s32)zlib_dist_code[dist].code : (s32)zlib_dist_code[256 + (dist >> 7)].code);
                 send_code(s, code, dtree);
-                extra = arr_8011E8FC[code];
+                extra = extra_dbits[code];
                 if (extra != 0) {
-                    dist = dist - (u32)arr_80152600[code];
+                    dist = dist - (u32)base_dist[code];
                     send_bits(s, (s32)dist, extra);
                 }
             }

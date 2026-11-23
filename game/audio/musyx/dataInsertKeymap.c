@@ -24,13 +24,13 @@ s32 pp_dataInsertKeymap(u16 id, const u8 *payload)
     s32 i;
     s32 j;
     pp_hwDisableIrq();
-    for (i = 0; i < data_registry.keymap_count && arr_8003C618[i].id < id; i++) {}
+    for (i = 0; i < data_registry.keymap_count && keymap_table[i].id < id; i++) {}
     if (i < data_registry.keymap_count) {
-        if (arr_8003C618[i].id != id) {
+        if (keymap_table[i].id != id) {
             if (data_registry.keymap_count < 2048) {
-                MX_CHECK(data_registry.keymap_count, arr_8003C618);
+                MX_CHECK(data_registry.keymap_count, keymap_table);
                 for (j = data_registry.keymap_count - 1; j >= i; j--) {
-                    arr_8003C618[j + 1] = arr_8003C618[j];
+                    keymap_table[j + 1] = keymap_table[j];
                 }
                 data_registry.keymap_count = data_registry.keymap_count + 1;
             } else {
@@ -38,22 +38,22 @@ s32 pp_dataInsertKeymap(u16 id, const u8 *payload)
                 return 0;
             }
         } else {
-            arr_8003C618[i].references = (u16)(arr_8003C618[i].references + 1);
+            keymap_table[i].references = (u16)(keymap_table[i].references + 1);
             pp_hwEnableIrq();
             return 0;
         }
     } else {
         if (data_registry.keymap_count < 2048) {
-            MX_CHECK(data_registry.keymap_count, arr_8003C618);
+            MX_CHECK(data_registry.keymap_count, keymap_table);
             data_registry.keymap_count = data_registry.keymap_count + 1;
         } else {
             pp_hwEnableIrq();
             return 0;
         }
     }
-    arr_8003C618[i].payload = (void *)payload;
-    arr_8003C618[i].id = id;
-    arr_8003C618[i].references = 1;
+    keymap_table[i].payload = (void *)payload;
+    keymap_table[i].id = id;
+    keymap_table[i].references = 1;
     pp_hwEnableIrq();
     return 1;
 }

@@ -49,11 +49,11 @@ void pp_view_frame_quads_create(void)
     PointList *list;
     const ScrollPoint *row;
 
-    unk_801391E4 = 1025;
+    frame_quad_scale = 1025;
     for (i = 0; i < 4; i++) {
         color = frame_quad_param;
-        point_scroll_dims.dims = (ScreenDims *)pp_MBOX_FindTexture_Err(QUAD_TEXTURE_NAME, &texture_id, 0, (s8)(lang.unk_0_0 - 1), 1);
-        scale = (f32)unk_801391E4;
+        point_scroll_dims.dims = (ScreenDims *)pp_MBOX_FindTexture_Err(QUAD_TEXTURE_NAME, &texture_id, 0, (s8)(lang.language - 1), 1);
+        scale = (f32)frame_quad_scale;
         row = &NAT_AT(scroll_points, (nplayers - 1) * 4 + i);
         right = row->rect[1] * scale;
         bottom = row->rect[3] * scale;

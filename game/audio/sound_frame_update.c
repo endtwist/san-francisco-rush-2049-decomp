@@ -11,8 +11,8 @@
  * states. In every case it finally calls voices_update under the lock.
  *
  * ROM: 0x80098FB8 (756 bytes)
- * Native: the sounds are heap records (heap_800992AC_5440) reached through the typed heads of the playing and waiting lists; the tree entries are
- * 12-byte records of the array behind snd_priority_tree.nodes (heap_800992AC_960, made at their address in the array) and the tree root is a typed
+ * Native: the sounds are heap records (SndNode) reached through the typed heads of the playing and waiting lists; the tree entries are
+ * 12-byte records of the array behind snd_priority_tree.nodes (SndPriorityNode, made at their address in the array) and the tree root is a typed
  * link. The queued commands are command block pointers of the two queue arrays. tree_insert and tree_walk are called directly.
  */
 #include "pp_rt.h"
@@ -22,28 +22,27 @@
 #include "native/nat_locks.h"
 #include "native/nat_bounds.h"
 s32 pp_voice_is_active(s32 id);
-void pp_snd_node_free(heap_800992AC_5440 *effect);
-void pp_snd_node_requeue_state3(heap_800992AC_5440 *n);   /* audio/snd_node_requeue_state3.c */
-s32 pp_snd_priority_calc(heap_800992AC_5440 *record);
+void pp_snd_node_free(SndNode *effect);
+void pp_snd_node_requeue_state3(SndNode *n);   /* audio/snd_node_requeue_state3.c */
+s32 pp_snd_priority_calc(SndNode *record);
 void pp_sound_emitters_spatialize(void);
 void pp_sound_emitter_schedule(void);
 void pp_voices_update(void);
-typedef void (*TreeWalkFn)(heap_800992AC_960 *node, s32 index);
-void pp_tree_walk(s32 arg0, heap_800992AC_960 *n, s32 *count, TreeWalkFn fn);
-void pp_snd_voice_rank_apply(heap_800992AC_960 *v, s32 dist);
-void pp_tree_insert(SndPriorityTree *t, heap_800992AC_960 **pp, heap_800992AC_960 *n);   /* memory/tree_insert.c */
+typedef void (*TreeWalkFn)(SndPriorityNode *node, s32 index);
+void pp_tree_walk(s32 arg0, SndPriorityNode *n, s32 *count, TreeWalkFn fn);
+void pp_snd_voice_rank_apply(SndPriorityNode *v, s32 dist);
+void pp_tree_insert(SndPriorityTree *t, SndPriorityNode **pp, SndPriorityNode *n);   /* memory/tree_insert.c */
 
-typedef heap_800992AC_5440 SndNode;
 
 void pp_sound_frame_update(void);
 
 /* Gives the sound its priority and files it in the priority tree: the next free 12-byte entry of the tree's array takes the sound. */
 static void sound_tree_insert(SndNode *effect)
 {
-    heap_800992AC_960 *entry;
+    SndPriorityNode *entry;
 
     effect->priority = pp_snd_priority_calc(effect);
-    entry = (heap_800992AC_960 *)nat_obj_at(NAT_SID_heap_800992AC_960, nat_map_n64(snd_priority_tree.nodes) + (u32)priority_tree.count * 12u);
+    entry = (SndPriorityNode *)nat_obj_at(NAT_SID_SndPriorityNode, nat_map_n64(snd_priority_tree.nodes) + (u32)priority_tree.count * 12u);
     entry->sound = effect;
     pp_tree_insert(&priority_tree, &priority_tree.root, entry);
 }

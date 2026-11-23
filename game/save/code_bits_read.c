@@ -8,7 +8,7 @@
  * fewer than that remain before the stream length at 0x801170EC.
  *
  * Native: the destination is a word the caller owns (a frame cell or a global word): the function gets a u32 pointer, the thunk reads
- * the word first and writes it back. The bit buffer is code_bits_8012E618.data (32 bytes): a cursor past it is a fault (the original read
+ * the word first and writes it back. The bit buffer is code_bit_buffer.data (32 bytes): a cursor past it is a fault (the original read
  * whatever lay there).
  *
  * ROM: 0x800DC57C (172 bytes)
@@ -34,10 +34,10 @@ s32 pp_code_bits_read(u32 *dest, u32 count)
     for (i = 0; i < count; i++, code_bits.cursor++) {
         u32 byte = (u32)(code_bits.cursor >> 3);
 
-        if (byte >= sizeof code_bits_8012E618.data) {
+        if (byte >= sizeof code_bit_buffer.data) {
             pp_fault("code_bits_read: cursor outside the bit buffer", code_bits.cursor);
         }
-        *dest |= (u32)(((code_bits_8012E618.data[byte] >> (code_bits.cursor & 7)) & 1) << (i & 31));
+        *dest |= (u32)(((code_bit_buffer.data[byte] >> (code_bits.cursor & 7)) & 1) << (i & 31));
     }
     return 1;
 }

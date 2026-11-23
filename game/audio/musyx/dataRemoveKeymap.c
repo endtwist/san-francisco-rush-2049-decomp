@@ -21,14 +21,14 @@ s32 pp_dataRemoveKeymap(u16 id)
 {
     s32 i;
     s32 j;
-    MX_CHECK_COUNT(data_registry.keymap_count, arr_8003C618);
+    MX_CHECK_COUNT(data_registry.keymap_count, keymap_table);
     pp_hwDisableIrq();
-    for (i = 0; i < data_registry.keymap_count && id != arr_8003C618[i].id; i++) {}
+    for (i = 0; i < data_registry.keymap_count && id != keymap_table[i].id; i++) {}
     if (i != data_registry.keymap_count) {
-        arr_8003C618[i].references = (u16)(arr_8003C618[i].references - 1);
-        if (arr_8003C618[i].references == 0) {
+        keymap_table[i].references = (u16)(keymap_table[i].references - 1);
+        if (keymap_table[i].references == 0) {
             for (j = i + 1; j < data_registry.keymap_count; j++) {
-                arr_8003C618[j - 1] = arr_8003C618[j];
+                keymap_table[j - 1] = keymap_table[j];
             }
             data_registry.keymap_count = data_registry.keymap_count - 1;
             pp_hwEnableIrq();

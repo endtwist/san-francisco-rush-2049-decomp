@@ -14,10 +14,10 @@ void upshift(Car *car);
 
 void upshift(Car *car)
 {
-    if (car->gear_3F4 < 4) {
+    if (car->gear < 4) {
         f32 clock = car->clock;
         if (car->shifttime < clock) {
-            car->gear_3F4 = (s16)(car->gear_3F4 + 1);
+            car->gear = (s16)(car->gear + 1);
             car->shifttime = clock + 1.0f;
         }
     }

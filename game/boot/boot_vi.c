@@ -10,8 +10,8 @@
  * Native: the VI modes are OSViMode records of the model (native/types.h, the libultra layout): the two buffers a viewport mode is
  * built in are `nat_vi.custom[2]` (boot/boot_vi.h), the mode in force `nat_vi.current`. The base mode
  * the game selected is the entry of the mode table (vi_mode_table) that the mode index of viewport_setup picks
- * (gViewportStruct.mode names it); the pending-change counter (the high halfword of gViewportOffsetXExtra[3].unk_0) and the mode in force
- * (gViewportOffsetXExtra[3].unk_4, nonzero once a mode was built) are the words viewport_setup and vi_mode_tick read. The screen edges, offsets,
+ * (gViewportStruct.mode names it); the pending-change counter (the high halfword of gViewportOffsetXExtra[3].word0) and the mode in force
+ * (gViewportOffsetXExtra[3].word1, nonzero once a mode was built) are the words viewport_setup and vi_mode_tick read. The screen edges, offsets,
  * scales and the two float factors are the native globals gViewportLeftEdge ... gViewportFloatB. The 80-byte copy of the base mode is a struct
  * copy and the cache write-back of the record is dropped (the native record has no cache). The interrupt-mask pair around the build is gone: no
  * interrupt or thread switch can occur between its two halves (the platform scheduler switches threads at blocking calls only).
@@ -35,7 +35,7 @@ const OSViMode *bv_base_mode(void)
     return gViewportStruct.mode;
 }
 
-#define VI_CUSTOM_WORD 0x8002EC00u          /* the address word of the first of the two buffers: the model word of the mode in force (gViewportOffsetXExtra[3].unk_4) is this or this + 0x50 */
+#define VI_CUSTOM_WORD 0x8002EC00u          /* the address word of the first of the two buffers: the model word of the mode in force (gViewportOffsetXExtra[3].word1) is this or this + 0x50 */
 #define VI_MODE_STRIDE 0x50u                /* the bytes of one OSViMode record in the model */
 
 /* the mode in force: the buffer the last build left in force. The model word names it, so a state that was loaded (the host pointer is still
@@ -45,7 +45,7 @@ OSViMode *bv_mode_in_force(void)
     u32 word;
 
     if (nat_vi.current != NULL) return nat_vi.current;
-    word = gViewportOffsetXExtra[3].unk_4;
+    word = gViewportOffsetXExtra[3].word1;
     if (word == 0) return NULL;
     if (word != VI_CUSTOM_WORD && word != VI_CUSTOM_WORD + VI_MODE_STRIDE) gc_fatal("viewport: mode in force 0x%08X is no VI mode buffer", word);
     nat_vi.current = &nat_vi.custom[(word - VI_CUSTOM_WORD) / VI_MODE_STRIDE];
@@ -94,8 +94,8 @@ void bv_mode_build(void)
     mode->field[0].y_scale = (mode->field[0].y_scale & 0xFFFF0000u) | vertical_scale;
     mode->field[1].y_scale = (mode->field[1].y_scale & 0xFFFF0000u) | vertical_scale;
     /* the pending change: two swaps until it is applied (vi_mode_tick), and the mode in force is no longer none */
-    gViewportOffsetXExtra[3].unk_0 = (gViewportOffsetXExtra[3].unk_0 & 0xFFFFu) | (2u << 16);
-    gViewportOffsetXExtra[3].unk_4 = VI_CUSTOM_WORD + VI_MODE_STRIDE * (u32)(nat_vi.current - &nat_vi.custom[0]);
+    gViewportOffsetXExtra[3].word0 = (gViewportOffsetXExtra[3].word0 & 0xFFFFu) | (2u << 16);
+    gViewportOffsetXExtra[3].word1 = VI_CUSTOM_WORD + VI_MODE_STRIDE * (u32)(nat_vi.current - &nat_vi.custom[0]);
 }
 
 /* update_viewport 0x80001F2C (x, y): moves the viewport by an offset and rebuilds the VI mode. An axis takes the new offset when its moved edges
@@ -115,9 +115,9 @@ void update_viewport(s32 x, s32 y)
     right = gViewportRightEdge + x + gViewportXOverflow;
     bottom = gViewportBottomEdge + y + gViewportYOverflow;
     if (left > limit->left_min && left < limit->left_max && right > limit->right_min && right < limit->right_max)
-        gViewportScaleX = (s16)((s16)(offset->unk_4 >> 16) + x);
+        gViewportScaleX = (s16)((s16)(offset->word1 >> 16) + x);
     if (top > limit->top_min && top < limit->top_max && bottom > limit->bottom_min && bottom < limit->bottom_max)
-        gViewportScaleY = (s16)((s16)offset->unk_6 + y);
+        gViewportScaleY = (s16)((s16)offset->word1_low + y);
     bv_mode_build();
 }
 

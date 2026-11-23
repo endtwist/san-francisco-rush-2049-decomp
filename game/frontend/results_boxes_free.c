@@ -10,7 +10,7 @@
 #include "native/types.h"
 #include "native/nat_idx.h"
 #include "rom_calls.h"
-void pp_ui_box_release(arr_80116DE4_t *box);
+void pp_ui_box_release(UiBox *box);
 
 void pp_results_boxes_free(void);
 
@@ -18,27 +18,27 @@ void pp_results_boxes_free(void)
 {
     s32 i;
 
-    if (results_80146208.sound_handles != NULL) {
-        pp_ui_box_release(results_80146208.sound_handles);
-        results_80146208.sound_handles = NULL;
+    if (results_sound_box.sound_handles != NULL) {
+        pp_ui_box_release(results_sound_box.sound_handles);
+        results_sound_box.sound_handles = NULL;
     }
     /* one box per human player; the table has room for 4 */
     for (i = 0; i < num_humans; i++) {
-        arr_80116DE4_t **box = &results_boxes[nat_idx(i, 4)].handle;
+        UiBox **box = &results_boxes[nat_idx(i, 4)].handle;
         if (*box != NULL) {
             pp_ui_box_release(*box);
             *box = NULL;
         }
     }
     for (i = 0; i < 2; i++) {
-        arr_80116DE4_t **box = &results_title_boxes[nat_idx(i, 2)].handle;
+        UiBox **box = &results_title_boxes[nat_idx(i, 2)].handle;
         if (*box != NULL) {
             pp_ui_box_release(*box);
             *box = NULL;
         }
     }
     for (i = 0; i < 3; i++) {
-        arr_80116DE4_t **box = &results_menu_boxes[nat_idx(i, 3)].handle;
+        UiBox **box = &results_menu_boxes[nat_idx(i, 3)].handle;
         if (*box != NULL) {
             pp_ui_box_release(*box);
             *box = NULL;

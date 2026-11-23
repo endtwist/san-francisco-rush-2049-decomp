@@ -46,25 +46,25 @@ void pp_track_coin_mark_collected(s32 index, s32 bit)
         return;
     if (mode >= 0 && mode < 6) {
         mask = 1u << (bit & 31);
-        if (player->handle_48 == NULL) {
+        if (player->profile == NULL) {
             profile = default_car[NAT_IDX(player->port, 4)].object->next->data;
             coins_or(&profile->prog_a[TRACK_ROW_BYTES * (u32)mode + TRACK_COINS], mask);
             coins_or(&profile->prog_a[TRACK_ROW_BYTES * (u32)(mode + 6) + TRACK_COINS], mask);
-        } else if (player->handle_48->object->next != NULL) {
-            profile = player->handle_48->object->next->data;
+        } else if (player->profile->object->next != NULL) {
+            profile = player->profile->object->next->data;
             coins_or(&profile->prog_a[TRACK_ROW_BYTES * (u32)mode + TRACK_COINS], mask);
             coins_or(&profile->prog_a[TRACK_ROW_BYTES * (u32)(mode + 6) + TRACK_COINS], mask);
-            pp_profile_coins_commit((ProfileRef *)player->handle_48, (u8)mode);
+            pp_profile_coins_commit((ProfileRef *)player->profile, (u8)mode);
         }
     } else if (mode >= 14 && mode < 18) {
         mask = 1u << (bit & 31);
-        if (player->handle_48 == NULL) {
+        if (player->profile == NULL) {
             profile = default_car[NAT_IDX(player->port, 4)].object->next->data;
             coins_or(&profile->prog_b[STUNT_ROW_BYTES * (u32)(mode - 14) + STUNT_COINS], mask);
         } else {
-            profile = player->handle_48->object->next->data;
+            profile = player->profile->object->next->data;
             coins_or(&profile->prog_b[STUNT_ROW_BYTES * (u32)(mode - 14) + STUNT_COINS], mask);
-            pp_profile_coins_commit((ProfileRef *)player->handle_48, (u8)mode);
+            pp_profile_coins_commit((ProfileRef *)player->profile, (u8)mode);
         }
     }
 }

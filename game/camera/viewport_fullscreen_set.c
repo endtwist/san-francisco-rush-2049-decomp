@@ -24,15 +24,15 @@ void viewport_fullscreen_set(void)
 
     nviews = 1;
     split_layout = 0;
-    /* the horizontal field of view is the float of the word the model holds as unk_80154188.unk_0 (CarData element 6, nav_seg_len) */
-    view_setup(0, &viewports[0], &view_rect_full, unk_80154188.unk_0_f32, 0.0f, (f32)video.width, (f32)video.height, (f32)pp_div_s32(video.width, 2),
+    /* the horizontal field of view is the float of the word the model holds as fov_and_search_clock.fov_bits (CarData element 6, nav_seg_len) */
+    view_setup(0, &viewports[0], &view_rect_full, fov_and_search_clock.fov, 0.0f, (f32)video.width, (f32)video.height, (f32)pp_div_s32(video.width, 2),
                (f32)pp_div_s32(video.height, 2));
     height = (u16)video.height;
     width = (u16)video.width;
     view_rect_full.left = 0;
     view_rect_full.top = 0;
-    arr_8017A510[0].first = &viewports[0];
-    arr_8017A510[0].bounds = &view_rect_full;
+    view_projections[0].first = &viewports[0];
+    view_projections[0].bounds = &view_rect_full;
     view_rect_full.bottom = (s16)height;
     view_rect_full.right = (s16)width;
 }

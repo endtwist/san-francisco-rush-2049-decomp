@@ -33,8 +33,8 @@ u32 pp_synth_legato_retrigger(u8 key, u8 channel, u8 set)
     VoiceState *state;
     VoiceState *last = NULL;
     result = 4294967295u;
-    MX_CHECK_COUNT(snd_engine_8004FA18.voice_count, synth_voice_table);
-    for (i = 0; i < snd_engine_8004FA18.voice_count; i++) {
+    MX_CHECK_COUNT(snd_voice_config.voice_count, synth_voice_table);
+    for (i = 0; i < snd_voice_config.voice_count; i++) {
         state = &synth_voice_table[i];
         if (state->identifier != 4294967295u && state->channel == channel && state->set == set && (state->flags & 16) && (!(state->flags & 8) || (state->flags & 1073741824)) && (u8)pp_hwIsActive(i)) {
             last = state;

@@ -34,9 +34,9 @@ void pp_attract_demo_race(s32 start)
 
     if (start)
         {
-            if (!unk_8011415C)
+            if (!attract_started)
                 {
-                    unk_8011415C = 1;
+                    attract_started = 1;
                     nplayers = 1;
                     if (!(gstate & 0x2000000u))
                         {
@@ -44,24 +44,24 @@ void pp_attract_demo_race(s32 start)
                             pp_attract_slots_setup(attract_step);
                         }
                 }
-            if (!unk_80114154 && pp_race_prepare_step((s32)(gstate & 8), 0))
+            if (!attract_race_running && pp_race_prepare_step((s32)(gstate & 8), 0))
                 {
                     camera_race_setup();
                     race_frame_players();
                     race_go_reset();
-                    unk_80114154 = 1;
+                    attract_race_running = 1;
                 }
-            else if (unk_80114154)
+            else if (attract_race_running)
                 {
                     race_frame_update();
                 }
         }
     else
         {
-            unk_8011415C = 0;
-            unk_80114154 = 0;
+            attract_started = 0;
+            attract_race_running = 0;
             for (i = 0; i < num_cars; i++)
-                pp_car_sound_reset(NAT_AT(cars, i).slot_7C6);
+                pp_car_sound_reset(NAT_AT(cars, i).slot);
             pp_players_frame_update();
             pp_snd_listeners_free();
             race_hud_release();
@@ -71,10 +71,10 @@ void pp_attract_demo_race(s32 start)
             for (i = 0; i < num_cars; i++)
                 car_visuals_hide(i);
             /* the index byte of the four input slots: the byte of slots 0 to 3 is the first byte of players[0..3] */
-            players[0].raw_0 = 0;
-            players[1].raw_0 = 1;
-            players[2].raw_0 = 2;
-            players[3].raw_0 = 3;
+            players[0].car_slot = 0;
+            players[1].car_slot = 1;
+            players[2].car_slot = 2;
+            players[3].car_slot = 3;
             if (!(gstate & 0x2000000u))
                 track_data_release(track_index);
         }

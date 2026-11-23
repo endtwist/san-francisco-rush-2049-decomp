@@ -30,40 +30,40 @@ void controls(Car *car)
     f32 *angvel[4]    = { &car->tire0_angvel, &car->tire1_angvel, &car->tire2_angvel, &car->tire3_angvel };
     s32 i;
 
-    assert(car->slot_7C6 >= 0 && car->slot_7C6 < 6);   /* game_car has 6 entries (audit rule R6) */
-    data = &game_car[car->slot_7C6];
+    assert(car->slot >= 0 && car->slot < 6);   /* game_car has 6 entries (audit rule R6) */
+    data = &game_car[car->slot];
     car->dt_634_ = car->fastin_modeltime;
     car->idt_638_ = 1.0f / car->dt_634_;
     car->steerangle = car->steergain * car->steer;
     car->clutch = car->mainin_clutch;
-    if (data->place_locked_EF == 1)
+    if (data->place_locked == 1)
         car->throttle = 0.0f;
     else
         car->throttle = car->gas;
-    if (race_over_b || data->place_locked_EF) {
-        car->brake_3D4 = 0.7f;
+    if (race_over_b || data->place_locked) {
+        car->brake = 0.7f;
         car->throttle = 0.0f;
         car->clutch = 1.0f;
-    } else if (race_over.unk_0_0) {
-        car->brake_3D4 = 0.33f;
+    } else if (race_over.flag) {
+        car->brake = 0.33f;
         car->throttle = 0.0f;
         car->clutch = 1.0f;
     } else {
-        car->brake_3D4 = car->brake_728;
+        car->brake = car->mainin_brake;
     }
-    if (car->brake_3D4 > 0.99f)
-        car->brake_3D4 = 1.0f;
+    if (car->brake > 0.99f)
+        car->brake = 1.0f;
     if (!car->autotrans) {
-        car->gear_3F4 = car->gear_730;
-        car->commandgear = car->gear_3F4;
+        car->gear = car->mainin_gear;
+        car->commandgear = car->gear;
     } else {
-        car->commandgear = car->gear_730;
+        car->commandgear = car->mainin_gear;
     }
     if (car->fastin_lasttime < 0) {
         car->commandgear = 0;
-        car->gear_3F4 = 0;
+        car->gear = 0;
         car->clutch = 1.0f;
-        car->brake_3D4 = 1.0f;
+        car->brake = 1.0f;
     }
     for (i = 0; i < 4; i++) {
         f32 w = *angvel[i];
@@ -79,7 +79,7 @@ void controls(Car *car)
             else
                 rolloff = -1.0f;
         }
-        *torque[i] = (-*brakegain[i] * car->brake_3D4) * rolloff;
+        *torque[i] = (-*brakegain[i] * car->brake) * rolloff;
     }
 }
 

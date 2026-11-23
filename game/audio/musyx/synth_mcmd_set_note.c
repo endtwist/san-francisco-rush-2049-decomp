@@ -11,16 +11,16 @@
 #include "rom_calls.h"
 void pp_inpSetMidiLastNote(u8 channel, u8 set, u8 value);
 s32 pp_voiceIsLastStarted(VoiceState *voice);
-u8 pp_synth_mcmd_wait(VoiceState *state, cmd_t *command);
+u8 pp_synth_mcmd_wait(VoiceState *state, MacroCommand *command);
 
-u8 pp_synth_mcmd_set_note(VoiceState *state, cmd_t *command);
+u8 pp_synth_mcmd_set_note(VoiceState *state, MacroCommand *command);
 
-u8 pp_synth_mcmd_set_note(VoiceState *state, cmd_t *command)
+u8 pp_synth_mcmd_set_note(VoiceState *state, MacroCommand *command)
 {
-    state->key = (u16)((u8)(command->unk_0 >> 8) & 127);
-    state->cents = (s8)(command->unk_0 >> 16);
+    state->key = (u16)((u8)(command->word0 >> 8) & 127);
+    state->cents = (s8)(command->word0 >> 16);
     if (pp_voiceIsLastStarted(state))
         pp_inpSetMidiLastNote(state->channel, state->set, (u8)state->key);
-    command->unk_0 = 4;
+    command->word0 = 4;
     return (u8)pp_synth_mcmd_wait(state, command);
 }

@@ -2,13 +2,13 @@
  * road_data_load — parses the road-graph data of a loaded track.
  *
  * With no_hud clear it reads the track blob at track_blob + 812: a 16-byte header (map_net, the branch count and the bytes after it), the section records (position
- * saved in unk_80153E80), a u16 count (the vertex count) followed by the 6-byte point array (track_vertex_table, also route_pts), the
+ * saved in road_branch_table_pos), a u16 count (the vertex count) followed by the 6-byte point array (track_vertex_table, also route_pts), the
  * per-section point runs (the blob's own section records get the position of their point run at +12), and four lists with an 8-byte header
- * each (copied to routes[], counts to arr_801527D0, data positions to arr_80153EF8). Either way it ends by calling pp_gate_cross_indices_update(-1),
+ * each (copied to routes[], counts to route_point_counts, data positions to route_data_pos). Either way it ends by calling pp_gate_cross_indices_update(-1),
  * road_graph_link_build, track_bounds_compute and gate_path_lengths_compute.
  *
  * gate_path_lengths_compute (static) walks the checkpoint sections in loop order and sums segment lengths along the route-0 point list (sqrt of the
- * squared s16 deltas divided by a per-segment weight byte times the constant unk_80123DF4), storing the sums as s16 in timer_a and timer_b of each
+ * squared s16 deltas divided by a per-segment weight byte times the constant route_speed_scale), storing the sums as s16 in timer_a and timer_b of each
  * section; it then sets the header's first field to the first section's timer_a plus 10 and adds a share (the timer_b values summed, divided by
  * 30) to it and to the finish section's timer_b. point_next returns the point after one, or the first point of the loop section at the end.
  *
@@ -135,7 +135,7 @@ static s64 ceil_div(s64 a, s64 b)
  * 1, whose point run is a range of the vertex array */
 static void track_bounds_update(void)
 {
-    s32 vertex_count = (s32)track_801527A4.vertex_count;
+    s32 vertex_count = (s32)track_state_block.vertex_count;
     u32 vertex_base = nat_map_n64(track_vertex_table);
     RoadPointV *vertices = points_read(vertex_base, vertex_count);
     s32 range_count = (s32)road_graph.branch_count;
@@ -157,10 +157,10 @@ static void track_bounds_update(void)
     track_bounds_compute(vertices, vertex_count, ranges, range_count, bounds_min, bounds_max);
     map_min = bounds_min[0];
     track_bounds.min_y = bounds_min[1];
-    unk_801407D8 = bounds_min[2];
+    map_min_z = bounds_min[2];
     map_max = bounds_max[0];
     track_bounds.max_y = bounds_max[1];
-    hud_801407B8.map_max_z = bounds_max[2];
+    map_z_bounds.map_max_z = bounds_max[2];
     free(vertices);
     free(ranges);
 }
@@ -186,7 +186,7 @@ static f32 segment_length(u32 points, s32 p, s32 q, f32 *weight)
 
 static void gate_path_lengths_compute(void)
 {
-    f32 k = unk_80123DF4;
+    f32 k = route_speed_scale;
     s32 pass;
     s32 section;
     s32 sum_section;
@@ -237,7 +237,7 @@ static void gate_path_lengths_compute(void)
         }
     }
     section = cp_hdr.finish_checkpoint;
-    cp_hdr.unk_0 = (s16)(checkpoints[0].timer_a + 10);
+    cp_hdr.start_time = (s16)(checkpoints[0].timer_a + 10);
     total = 0.0f;
     sum_section = section;
     do {
@@ -251,7 +251,7 @@ static void gate_path_lengths_compute(void)
     {
         f32 share = total / 3.0e1f;
 
-        cp_hdr.unk_0 = (s16)pp_f2i_s32((f32)cp_hdr.unk_0 + share);
+        cp_hdr.start_time = (s16)pp_f2i_s32((f32)cp_hdr.start_time + share);
         NAT_AT(checkpoints, section).timer_b = (s16)pp_f2i_s32((f32)NAT_AT(checkpoints, section).timer_b + share);
     }
 }
@@ -273,28 +273,28 @@ void pp_road_data_load(void)
         return;
     }
     blob = track_blob + 812;
-    /* the 16-byte header: the node count, a halfword and the three bytes after the branch count that the model keeps (unk_801407F2), the branch
+    /* the 16-byte header: the node count, a halfword and the three bytes after the branch count that the model keeps (road_header_extra), the branch
      * count; the two words at +4 and +12 are not read (the branches pointer is set below) */
     map_net = track_blob_u16(blob);
-    unk_801407F2.unk_0_ = track_blob_u16(blob + 2);
+    road_header_extra.halfword_after_node_count = track_blob_u16(blob + 2);
     road_graph.branch_count = track_blob_u8(blob + 8);
     for (i = 0; i < 3; i++)
-        unk_801407F2.unk_7[i] = track_blob_u8(blob + 9 + (u32)i);
-    unk_80153E80 = blob + 16;
-    sections = unk_80153E80 + (u32)road_graph.branch_count * 16u;
-    track_801527A4.vertex_count = track_blob_u16(sections);
+        road_header_extra.bytes_after_branch_count[i] = track_blob_u8(blob + 9 + (u32)i);
+    road_branch_table_pos = blob + 16;
+    sections = road_branch_table_pos + (u32)road_graph.branch_count * 16u;
+    track_state_block.vertex_count = track_blob_u16(sections);
     points = sections + 2;
     track_vertex_table = (s16 *)nat_map_host(points);
     run = points + (u32)map_net * 6u;
     route_pts = (RoutePtsBlock *)track_vertex_table;
     if (road_graph.branch_count > 0) {
-        road_graph.branches = (RoadBranchTable *)nat_map_host(unk_80153E80);
+        road_graph.branches = (RoadBranchTable *)nat_map_host(road_branch_table_pos);
     } else {
-        unk_80153E80 = 0;
+        road_branch_table_pos = 0;
         road_graph.branches = NULL;
     }
     for (i = 0; i < road_graph.branch_count; i++) {
-        u32 record = (unk_80153E80 + (u32)i * 16u);
+        u32 record = (road_branch_table_pos + (u32)i * 16u);
 
         section_points_set(record, run);
         run += (u32)track_blob_u16(record + 10) * 6u;
@@ -304,8 +304,8 @@ void pp_road_data_load(void)
 
         routes[k].numPoints = track_blob_u32(run);   /* the record's other word (+4) is replaced by the points pointer below */
         count = routes[k].numPoints >> 16;
-        arr_801527D0[k] = (s16)count;
-        arr_80153EF8[k] = run + 8;
+        route_point_counts[k] = (s16)count;
+        route_data_pos[k] = run + 8;
         routes[k].points = (NlRoutePt8 *)nat_map_host(run + 8);
         run = run + 8 + count * 8u;
     }

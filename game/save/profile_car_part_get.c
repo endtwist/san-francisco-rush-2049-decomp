@@ -9,7 +9,7 @@
  * ROM: 0x800CDA60 (48 bytes)
  *
  * Native: the handle is the player's profile handle (ProfileRef -> ProfileSlot -> ProfileData -> ProfileBlock), the type its caller (the car
- * select screen) holds as PlayerRec.handle_48; the car table is the `cars` bytes of the block (the 4-byte checksum of an entry and its 12
+ * select screen) holds as PlayerRec.profile; the car table is the `cars` bytes of the block (the 4-byte checksum of an entry and its 12
  * options, big-endian bytes). A byte past the end of the block is the next body of profile_bodies (the four bodies are contiguous in
  * memory), read from the big-endian image of that block; one past the last body is a fault (the original read whatever followed the array).
  * A handle without a slot or a slot without a data block is a fault (the original read through address 0).

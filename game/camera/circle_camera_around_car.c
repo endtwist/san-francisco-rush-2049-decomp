@@ -22,7 +22,7 @@ void circle_camera_around_car(const CarData *object, const f32 *carpos, const f3
  * the moment the car finished once its controller byte is 2). */
 void circle_camera_around_car(const CarData *object, const f32 *carpos, const f32 *matrix)
 {
-    s32 slot = object->slot_35C;
+    s32 slot = object->view_slot;
     s8 car = object->pl_car;
     f32 offset[3];
     f32 ang;

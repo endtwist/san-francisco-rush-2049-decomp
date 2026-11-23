@@ -12,7 +12,7 @@
  * ROM: 0x800C95DC (928 bytes)
  *
  * Native: the per-pad words are the arrays of the model (pad_calib, stickb, prev, latch, repeat, p1_cur_words, pad_axes, pad_repeat_ts, or_enable); the mutex is
- * the queue word of unk_80149790. A pad index is bounded by the four pads of the loop.
+ * the queue word of object_tree_chunk_word. A pad index is bounded by the four pads of the loop.
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -50,26 +50,26 @@ void pp_controller_poll(void)
             pad_axes[i].h = 0.0f;
             repeat[i].buttons = 0;
             p1_cur_words[i] = 0;
-            unk_80156998[i] = 0;
+            pad_edge_latched[i] = 0;
         }
         nat_lock_give(NAT_LOCK_INPUT);
         return;
     }
     repeat_time = repeat_sec;
     for (i = 0; i < 4; i++) {
-        x = pp_pad_stick_scale(1.0f, (f32)pad_calib[i].x, stickb[i].raw_x_0);
-        pad_axes[i].v = pp_pad_stick_scale(1.0f, (f32)pad_calib[i].y, stickb[i].raw_y);
+        x = pp_pad_stick_scale(1.0f, (f32)pad_calib[i].x, stickb[i].x);
+        pad_axes[i].v = pp_pad_stick_scale(1.0f, (f32)pad_calib[i].y, stickb[i].y);
         pad_axes[i].h = x;
         p1_cur_words[i] = prev[i].buttons;
         held = (s32)p1_cur_words[i];
-        unk_80156998[i] = latch[i].buttons;
+        pad_edge_latched[i] = latch[i].buttons;
         latch[i].buttons = 0;
         repeat[i].buttons = 0;
         if (held != 0)
             last_input = sched.retrace_count;
         connected = or_enable[i].enabled;
         if (connected) {
-            any_edge |= unk_80156998[i];
+            any_edge |= pad_edge_latched[i];
             any_cur |= (u32)held;
         }
         for (b = 1; b < 32; b++) {

@@ -59,7 +59,7 @@ static void wall_decal(WeaponRec *rec, f32 k)
     v[6] = bx + (ax + px);  v[7] = by + (ay + py);  v[8] = bz + (az + pz);
     v[9] = bx + (px - ax);  v[10] = by + (py - ay); v[11] = bz + (pz - az);
     if (wall_decal_sprite == 0)
-        (void)pp_MBOX_FindTexture_Err("HIT_WALL", (s16 *)&wall_decal_sprite, 0, (s8)(lang.unk_0_0 - 1), 1);
+        (void)pp_MBOX_FindTexture_Err("HIT_WALL", (s16 *)&wall_decal_sprite, 0, (s8)(lang.language - 1), 1);
     node = nat_pool_alloc(NAT_POOL(decal_pool));
     if (node == NULL)
         pp_fault("wall_decal: the decal pool is empty", 0);
@@ -184,9 +184,9 @@ void battle_weapons_update(void)
                     pl->pl_3a0 = 6;
                     pp_sfx_play(weapon_sound[3], rec->owner, 1, 1);
                     pl->pl_refire_time = 1.0f;
-                    rec->vel[0] = rec->mat[3] * 15.0f + pl->dir_14[0];
-                    rec->vel[1] = rec->mat[4] * 15.0f + pl->dir_14[1];
-                    rec->vel[2] = rec->mat[5] * 15.0f + pl->dir_14[2];
+                    rec->vel[0] = rec->mat[3] * 15.0f + pl->vel[0];
+                    rec->vel[1] = rec->mat[4] * 15.0f + pl->vel[1];
+                    rec->vel[2] = rec->mat[5] * 15.0f + pl->vel[2];
                     pl->pl_3a4 = 0;
                     rec->life = 5.0f;
                 } else {
@@ -442,7 +442,7 @@ static void car_stats_restore(Car *car)
     f32 f2;
     f32 f14;
 
-    car->BODYR_1_z_108 = f0;
+    car->BODYR_1_z = f0;
     car->BODYR_0_z = f0;
     f2 = b->rear;
     f14 = f2 < f0 ? car->BODYR_0_z : f2;
@@ -588,9 +588,9 @@ void battle_frame(void)
             pl->pl_refire_time = 0.1666667f;
             rec->life = 3.1666667f;
             rec->radius = 15.0f;
-            rec->vel[0] = rec->mat[6] * 75.0f + pl->dir_14[0];
-            rec->vel[1] = rec->mat[7] * 75.0f + pl->dir_14[1];
-            rec->vel[2] = rec->mat[8] * 75.0f + pl->dir_14[2];
+            rec->vel[0] = rec->mat[6] * 75.0f + pl->vel[0];
+            rec->vel[1] = rec->mat[7] * 75.0f + pl->vel[1];
+            rec->vel[2] = rec->mat[8] * 75.0f + pl->vel[2];
             break;
         case 4:
             spark_type = 0;
@@ -598,7 +598,7 @@ void battle_frame(void)
             pl->pl_refire_time = 1.0f;
             rec->life = 15.0f;
             rec->radius = 2.0f;
-            rec->vel[2] = (rec->mat[8] * pl->dir_14[2] + (pl->dir_14[0] * rec->mat[6] + pl->dir_14[1] * rec->mat[7])) + 165.0f;
+            rec->vel[2] = (rec->mat[8] * pl->vel[2] + (pl->vel[0] * rec->mat[6] + pl->vel[1] * rec->mat[7])) + 165.0f;
             break;
         case 6:
             spark_type = 2;
@@ -607,9 +607,9 @@ void battle_frame(void)
             rec->life = 10.0f;
             rec->radius = 1.0f;
             mat3_rotate_x(pl->pl_aim_pitch, ROWS(rec->mat));
-            rec->vel[0] = rec->mat[6] * 50.0f + pl->dir_14[0];
-            rec->vel[1] = rec->mat[7] * 50.0f + pl->dir_14[1];
-            rec->vel[2] = rec->mat[8] * 50.0f + pl->dir_14[2];
+            rec->vel[0] = rec->mat[6] * 50.0f + pl->vel[0];
+            rec->vel[1] = rec->mat[7] * 50.0f + pl->vel[1];
+            rec->vel[2] = rec->mat[8] * 50.0f + pl->vel[2];
             break;
         case 7:
             pl->pl_refire_time = 1.0f;
@@ -651,9 +651,9 @@ void battle_frame(void)
                 r = pp_rand_float_max(0.3f);
                 k = 0.88f;
                 cs->life = r + 0.5f;
-                cs->vel[0] = cs->xf.m[3] * 28.0f + pl->dir_14[0];
-                cs->vel[1] = cs->xf.m[4] * 28.0f + pl->dir_14[1];
-                cs->vel[2] = cs->xf.m[5] * 28.0f + pl->dir_14[2];
+                cs->vel[0] = cs->xf.m[3] * 28.0f + pl->vel[0];
+                cs->vel[1] = cs->xf.m[4] * 28.0f + pl->vel[1];
+                cs->vel[2] = cs->xf.m[5] * 28.0f + pl->vel[2];
                 cs->vel[2] = cs->vel[2] * k;
                 cs->vel[1] = cs->vel[1] * k;
                 cs->vel[0] = cs->vel[0] * k;

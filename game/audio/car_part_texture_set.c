@@ -7,7 +7,7 @@
  * select the 64-byte entry (car * 13 + part) of the car model table
  * car_part_slots, and `tex` is -1..10; any other value returns at once.
  * With tex == -1 the entry's scene node (+20) is hidden for that mask
- * (scene_node_hide). Otherwise the texture named by table arr_8011B438[tex] is
+ * (scene_node_hide). Otherwise the texture named by table car_part_color_words[tex] is
  * looked up in the resource banks, set on the node (scene_node_tex_set) and the
  * node is shown again for the mask (scene_node_show).
  *
@@ -56,7 +56,7 @@ void pp_car_part_texture_set(s16 part, s16 car, s16 tex)
     if (tex == -1) {
         scene_node_hide(slot->node, 0, (s32)mask);
     } else {
-        texture = (NlTexture *)pp_MBOX_FindTexture_Err(NAT_AT(sheen_texture_names, tex), &(s16){0}, 0, (s8)(lang.unk_0_0 - 1), 1);
+        texture = (NlTexture *)pp_MBOX_FindTexture_Err(NAT_AT(sheen_texture_names, tex), &(s16){0}, 0, (s8)(lang.language - 1), 1);
         pp_scene_node_tex_set((s16)slot->node, texture, -1);
         scene_node_show(slot->node, 0, (s32)mask);
     }

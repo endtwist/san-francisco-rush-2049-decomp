@@ -21,12 +21,12 @@ s32 pp_snd_reinit(u32 frequency, u8 voices, u8 setting1, u8 setting2, u16 count,
     s32 result;
     snd_engine.initialized = 0;
     if (voices <= 32)
-        snd_engine_8004FA18.voice_count = voices;
+        snd_voice_config.voice_count = voices;
     else
-        snd_engine_8004FA18.voice_count = 32;
+        snd_voice_config.voice_count = 32;
     voice_pool.sequenced_limit = setting1;
     voice_pool.external_limit = setting2;
-    result = pp_hw_reinit(&rate, snd_engine_8004FA18.voice_count, count, flags);
+    result = pp_hw_reinit(&rate, snd_voice_config.voice_count, count, flags);
     if (result == 0)
         result = pp_snd_init_engine(rate);
     return result;

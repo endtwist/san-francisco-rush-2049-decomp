@@ -39,7 +39,7 @@ void mat3_copy(const f32 *src, f32 *dst);
 
 #define WHEEL_POS_AT(k, m) (offsetof(CarData, m) == offsetof(CarData, dr_tirepos_0_dr_tirepos) + 4 * (k))
 _Static_assert(WHEEL_POS_AT(3, dr_tirepos_1_x) && WHEEL_POS_AT(4, dr_tirepos_1_y) && WHEEL_POS_AT(5, dr_tirepos_1_z) &&
-               WHEEL_POS_AT(6, dr_tirepos_2_x_8C) && WHEEL_POS_AT(7, dr_tirepos_2_y_90) && WHEEL_POS_AT(8, dr_tirepos_2_z_94) &&
+               WHEEL_POS_AT(6, dr_tirepos_2_x) && WHEEL_POS_AT(7, dr_tirepos_2_y) && WHEEL_POS_AT(8, dr_tirepos_2_z) &&
                WHEEL_POS_AT(9, dr_tirepos_3_x) && WHEEL_POS_AT(10, dr_tirepos_3_y) && WHEEL_POS_AT(11, dr_tirepos_3_z),
                "the wheel positions are not twelve consecutive floats");
 
@@ -47,8 +47,8 @@ void pp_car_wheel_fx_spawn(s16 idx, u32 type);
 
 static f32 pp_rand_float_max(f32 max)
 {
-    seed.unk_0_0 = (s32)((u32)seed.unk_0_0 * 1103515245u + 12345u);
-    return ((f32)((seed.unk_0_0 >> 16) & 32767) * max) / 32768.0f;
+    seed.state = (s32)((u32)seed.state * 1103515245u + 12345u);
+    return ((f32)((seed.state >> 16) & 32767) * max) / 32768.0f;
 }
 
 /* takes a record of the pool; NULL when it is empty */
@@ -95,7 +95,7 @@ void pp_car_wheel_fx_spawn(s16 idx, u32 type)
 {
     const CarData *car = &NAT_AT(game_car, idx);
     u32 *flags = &NAT_AT(carflags, idx).flags;
-    s16 speed = (s16)((s16)((u32)car->mph_F8 >> 16) >> 2);
+    s16 speed = (s16)((s16)((u32)car->mph_branch >> 16) >> 2);
     s16 aspeed = pp_f2i_s16(fabsf((f32)speed));
     f32 scale = 0.0f;
     f32 dir[3];
@@ -133,9 +133,9 @@ void pp_car_wheel_fx_spawn(s16 idx, u32 type)
     o->car = idx;
     fl = (type << 17) | 16;
     o->flags = fl;
-    dir[0] = car->dir_14[0];
-    dir[1] = car->dir_14[1];
-    dir[2] = car->dir_14[2];
+    dir[0] = car->vel[0];
+    dir[1] = car->vel[1];
+    dir[2] = car->vel[2];
     pp_vec3_normalize(dir);
     LookInDir(dir, mat);
     mat3_copy(&mat[0][0], o->matrix);
@@ -148,7 +148,7 @@ void pp_car_wheel_fx_spawn(s16 idx, u32 type)
             o->matrix[k] = o->matrix[k] * scale;
     }
     fx_motion(o, car, type, 0);
-    fx_node(o, (s32)NAT_AT(texframes, 205 + 0).tex_id_0);
+    fx_node(o, (s32)NAT_AT(texframes, 205 + 0).res_id);
     o = fx_alloc();
     if (o == NULL)
         return;
@@ -161,7 +161,7 @@ void pp_car_wheel_fx_spawn(s16 idx, u32 type)
             o->matrix[k] = o->matrix[k] * scale;
     }
     fx_motion(o, car, type, 4);
-    fx_node(o, (s32)NAT_AT(texframes, 205 + 4).tex_id_0);
+    fx_node(o, (s32)NAT_AT(texframes, 205 + 4).res_id);
 }
 
 PPRet pp_thunk_car_wheel_fx_spawn(const PPArg *a)

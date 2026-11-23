@@ -5,7 +5,7 @@
  *
  * ROM: 0x800B6BEC (1280 bytes)
  * Native: the command queue is text_cmd_buf[] (800 bytes) with its length word text_cmd_count, the style the queue last recorded is the shadow_color / amount / x / y /
- * bank / mode / variant members of track_801527A4; the queue records are 0 font, 1 line gap, 2 character gap, 3 position, 4 fade, 5 colour, 6 string. The string is a
+ * bank / mode / variant members of track_state_block; the queue records are 0 font, 1 line gap, 2 character gap, 3 position, 4 fade, 5 colour, 6 string. The string is a
  * `const u8 *` into a window of the bytes at its N64 address, handed on to the callees through the address map. The 256-byte frame buffer of the original (the
  * strcpy / strncpy target that nothing reads again) is a local array at its frame address.
  */
@@ -28,7 +28,7 @@ void pp_text_draw_string(const u8 *str, s16 len);
 
 #define QUEUE_END 800
 
-/* The text display lock: the queue of one message at arr_801461C0[4] that serialises the text command queue. The queue object is the kernel's
+/* The text display lock: the queue of one message at ghost_port_status[4] that serialises the text command queue. The queue object is the kernel's
  * (osCreateMesgQueue in the boot code), so it is taken and given through the kernel calls. */
 void pp_text_lock_acquire(void)
 {
@@ -60,12 +60,12 @@ void pp_text_draw_string(const u8 *str, s16 len)
     s32 needed, n, at, k;
     f32 fade;
 
-    if (unk_80114744.unk_0 >= 0.0f) {
+    if (text_depth.depth >= 0.0f) {
         n = pp_text_byte_len(str, len);
         pp_text_glyphs_emit(str, (u16)n);
         return;
     }
-    if (unk_8011473C != 0) {
+    if (text_replay_mode != 0) {
         if (len < 0) {
             pp_strcpy(frame_buf, str);
         } else {
@@ -76,50 +76,50 @@ void pp_text_draw_string(const u8 *str, s16 len)
     if (nat_text_q_on_get() == 0) {
         nat_text_q_on_set(1);
         text_cmd_count = 0;
-        track_801527A4.shadow_color = 0xE6E6E6FFu;
-        track_801527A4.amount = -1.0f;
-        track_801527A4.x = 0;
-        track_801527A4.y = 0;
-        track_801527A4.bank = -1;
-        track_801527A4.mode = -1;
-        track_801527A4.variant = -1;
+        track_state_block.shadow_color = 0xE6E6E6FFu;
+        track_state_block.amount = -1.0f;
+        track_state_block.x = 0;
+        track_state_block.y = 0;
+        track_state_block.bank = -1;
+        track_state_block.mode = -1;
+        track_state_block.variant = -1;
     }
     needed = 0;
-    if (track_801527A4.bank != text.font) needed += 2;
-    if (track_801527A4.mode != text.line_gap) needed += 2;
-    if (track_801527A4.variant != (s8)text.char_gap) needed += 2;
-    if (track_801527A4.x != text.x || track_801527A4.y != text.y) needed += 5;
-    fade = text_801146BC.fade_amount;
-    if (track_801527A4.amount != fade) needed += 5;
-    if (track_801527A4.shadow_color != text.color) needed += 5;
+    if (track_state_block.bank != text.font) needed += 2;
+    if (track_state_block.mode != text.line_gap) needed += 2;
+    if (track_state_block.variant != (s8)text.char_gap) needed += 2;
+    if (track_state_block.x != text.x || track_state_block.y != text.y) needed += 5;
+    fade = text_defaults.fade_amount;
+    if (track_state_block.amount != fade) needed += 5;
+    if (track_state_block.shadow_color != text.color) needed += 5;
     n = pp_text_byte_len(str, len);
     at = text_cmd_count;
     if (at + (needed + n + 2) >= QUEUE_END) {
         pp_text_lock_release();
         return;
     }
-    if (track_801527A4.bank != text.font) {
-        track_801527A4.bank = text.font;
+    if (track_state_block.bank != text.font) {
+        track_state_block.bank = text.font;
         q_put(at, 0);
         q_put(at + 1, (u8)text.font);
         at += 2;
         text_cmd_count = at;
     }
-    if (track_801527A4.mode != text.line_gap) {
-        track_801527A4.mode = text.line_gap;
+    if (track_state_block.mode != text.line_gap) {
+        track_state_block.mode = text.line_gap;
         q_put(at, 1);
         q_put(at + 1, (u8)text.line_gap);
         at += 2;
         text_cmd_count = at;
     }
-    if (track_801527A4.variant != (s8)text.char_gap) {
-        track_801527A4.variant = (s8)text.char_gap;
+    if (track_state_block.variant != (s8)text.char_gap) {
+        track_state_block.variant = (s8)text.char_gap;
         q_put(at, 2);
         q_put(at + 1, text.char_gap);
         at += 2;
         text_cmd_count = at;
     }
-    if (track_801527A4.x != text.x || track_801527A4.y != text.y) {
+    if (track_state_block.x != text.x || track_state_block.y != text.y) {
         q_put(at, 3);
         q_put(at + 1, (u16)text.x >> 8);
         q_put(at + 2, (u8)text.x);
@@ -127,13 +127,13 @@ void pp_text_draw_string(const u8 *str, s16 len)
         q_put(at + 4, (u8)text.y);
         at += 5;
         text_cmd_count = at;
-        track_801527A4.x = text.x;
-        track_801527A4.y = text.y;
+        track_state_block.x = text.x;
+        track_state_block.y = text.y;
     }
-    if (track_801527A4.amount != fade) {
+    if (track_state_block.amount != fade) {
         u32 bits = f32_bits(fade);
 
-        track_801527A4.amount = fade;
+        track_state_block.amount = fade;
         q_put(at, 4);
         q_put(at + 1, bits >> 24);
         q_put(at + 2, bits >> 16);
@@ -142,8 +142,8 @@ void pp_text_draw_string(const u8 *str, s16 len)
         at += 5;
         text_cmd_count = at;
     }
-    if (track_801527A4.shadow_color != text.color) {
-        track_801527A4.shadow_color = text.color;
+    if (track_state_block.shadow_color != text.color) {
+        track_state_block.shadow_color = text.color;
         q_put(at, 5);
         text_cmd_count = at + 1;
         for (k = 0; k < 4; k++)

@@ -36,7 +36,7 @@ static void show_in_view(const CarData *pl, s32 node)
     s32 v;
 
     scene_node_show(node, 0, 0xF);
-    v = pl->slot_35C;
+    v = pl->view_slot;
     if (v >= 0 && pl->render_state < 2)
         scene_node_hide(node, 1, 1u << (v & 31));
 }
@@ -84,13 +84,13 @@ void battle_player_hud(CarSlot *rec, s32 alive)
         return;
     }
     color = battle_owner_color(pl);
-    scene_node_color_set((s16)part->unk_18, &color);
-    m = scene_node_matrix_get((s16)part->id_0[0]);
+    scene_node_color_set((s16)part->hud_node, &color);
+    m = scene_node_matrix_get((s16)part->model_nodes[0]);
     if (pl->pl_weapon == 8) {
         scene_node_hide(rec->handle, 1, 0xF);
-    } else if (pl->slot_35C >= 0 && pl->render_state < 2) {
+    } else if (pl->view_slot >= 0 && pl->render_state < 2) {
         scene_node_show(rec->handle, 0, 0xF);
-        scene_node_hide(rec->handle, 1, 1u << (pl->slot_35C & 31));
+        scene_node_hide(rec->handle, 1, 1u << (pl->view_slot & 31));
     } else {
         scene_node_show(rec->handle, 0, 0xF);
     }
@@ -155,8 +155,8 @@ void battle_player_hud(CarSlot *rec, s32 alive)
             pp_fault("battle_player_hud: a weapon kind above 8 reads an uninitialised stack word", 0);
             return;
         }
-        scene_node_id_set((s16)part->unk_18, NAT_AT(texframes, icon).tex_id_0);
-        scene_node_pose_set((s16)part->unk_18, mount_of(car, pl->pl_weapon)->v, NULL);
+        scene_node_id_set((s16)part->hud_node, NAT_AT(texframes, icon).res_id);
+        scene_node_pose_set((s16)part->hud_node, mount_of(car, pl->pl_weapon)->v, NULL);
     }
 
     /* ---- every frame: markers follow the car ---- */

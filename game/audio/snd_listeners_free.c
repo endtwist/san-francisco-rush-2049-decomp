@@ -7,7 +7,7 @@
  * command lock.
  *
  * ROM: 0x800D5374 (328 bytes)
- * Native: the player records are players[] (the loop bound is checked against its length) and the listener nodes are heap_800C84FC_320
+ * Native: the player records are players[] (the loop bound is checked against its length) and the listener nodes are ListenerNode
  * objects. A player's node handle is the node as a typed pointer (snd_listener.h; "none" is the pointer-only value of -1); the two list headers are typed (their head and tail are listener nodes) and the list routines are called directly on them.
  */
 #include "pp_rt.h"
@@ -48,8 +48,8 @@ void pp_snd_listeners_free(void)
 {
     s32 i;
     for (i = 0; i < num_humans; i++) {
-        listener_release(NAT_AT(players, i).handle_44);
-        players[i].handle_44 = snd_listener_none();
+        listener_release(NAT_AT(players, i).listener);
+        players[i].listener = snd_listener_none();
     }
 }
 

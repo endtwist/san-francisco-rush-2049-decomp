@@ -17,7 +17,7 @@ void camera_list_clear(void)
 {
     s32 i;
     for (i = 0; i < 30; i++)
-        camera_list_8013C300[i].camera = NULL;
+        camera_list_ptrs[i].camera = NULL;
     camera_list.count = 0;
 }
 

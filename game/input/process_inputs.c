@@ -36,7 +36,7 @@ void process_inputs(void)
         } else {
             s32 sel = record->port;
             record->cur = pad_p1_cur(sel);
-            record->edge = unk_80156998[NAT_IDX(sel, 4)];
+            record->edge = pad_edge_latched[NAT_IDX(sel, 4)];
             record->repeat = repeat[NAT_IDX(sel, 5)].buttons;
             record->sx = pad_axis_h(sel);
             record->sy = pad_axis_v(sel);

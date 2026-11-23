@@ -29,15 +29,15 @@ void autoshift(Car *car)
     f32 fact = (car->throttle + 3.0f) * 0.25f;
     const CarSpec *params = car->tires;
     const CarTuning *tune = car->params;
-    f32 gain = tune->unk_14;
-    f32 up = gain * params->unk_AC * fact;
-    f32 down = gain * params->unk_B0 * fact;
+    f32 gain = tune->shift_angvel_gain;
+    f32 up = gain * params->upshiftangvel * fact;
+    f32 down = gain * params->downshiftangvel * fact;
     s16 cmd = car->commandgear;
     if (cmd == 0 || cmd == -1) {
-        car->gear_3F4 = cmd;
+        car->gear = cmd;
         return;
     }
-    if (car->gear_3F4 == 0 || car->gear_3F4 == -1)
+    if (car->gear == 0 || car->gear == -1)
         find_best_gear(car, up, down);
     if (car->engangvel > up)
         upshift(car);

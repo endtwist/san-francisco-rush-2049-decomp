@@ -145,10 +145,10 @@ u32 pp_deflate_mem(const u8 *next_in, u32 avail_in, u8 *next_out, u32 avail_out,
     s->d_buf = overlay + (s->lit_bufsize / 2u) * 2u;
     s->l_buf = (u8 *)s->pending_buf + (1 + 2u) * s->lit_bufsize;
     s->level = level;
-    s->good_match = NAT_AT(arr_8011E838, level).good_length;
-    s->max_lazy_match = NAT_AT(arr_8011E838, level).max_lazy;
-    s->nice_match = NAT_AT(arr_8011E838, level).nice_length;
-    s->max_chain_length = NAT_AT(arr_8011E838, level).max_chain;
+    s->good_match = NAT_AT(configuration_table, level).good_length;
+    s->max_lazy_match = NAT_AT(configuration_table, level).max_lazy;
+    s->nice_match = NAT_AT(configuration_table, level).nice_length;
+    s->max_chain_length = NAT_AT(configuration_table, level).max_chain;
     s->pending = 0;
     s->pending_out = s->pending_buf;
     _tr_init(s);

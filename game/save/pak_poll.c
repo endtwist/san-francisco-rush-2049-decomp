@@ -22,7 +22,7 @@
  * used.
  *
  * Native: the port records are PakState (paks[4]), the note lists pak_note_lists[4] of PakNoteHandle / PakNote, the free list
- * pak_801460E0; the per-port flags are a local array. The OSPfs (104 bytes, ROM sp+0x138) is a local typed object copied from and to the
+ * pak_note_free_list; the per-port flags are a local array. The OSPfs (104 bytes, ROM sp+0x138) is a local typed object copied from and to the
  * record's own OSPfs members (pak_pfs.h), the two flags the error callback writes are the CallbackFlags of the function; osPfsInitPak,
  * osPfsFileState, osPfsFreeBlocks, osPfsRepairId and osMotorInit are the typed library functions (boot/boot_pfs.h) on the SI event queue
  * object (pfs_si_queue), the pak ids are compared and the records copied with memcmp / assignments, the file names decoded with
@@ -53,9 +53,9 @@ void pp_pak_notes_close_all(s32 index);
 s32 pp_pak_port_flush(s32 index, s32 mode);
 void pp_pak_state_reset(u8 port);
 
-NAT_LIST_CHECK(pak_801460E0_t, head, tail);
+NAT_LIST_CHECK(pak_note_free_list_t, head, tail);
 
-extern void pak_error_box_show(s32 port, s32 mode, s8 *flag_a, s8 *flag_b, u32 poll);   /* frontend/pak_error_box.c: the error callback (pak_80144008.error_callback) on typed flags */
+extern void pak_error_box_show(s32 port, s32 mode, s8 *flag_a, s8 *flag_b, u32 poll);   /* frontend/pak_error_box.c: the error callback (pak_error_hook.error_callback) on typed flags */
 
 void pp_pak_poll(s32 unused, s32 quiet);
 
@@ -74,7 +74,7 @@ typedef struct CallbackFlags {
     s8 repair;      /* the player chose to repair the pak id */
 } CallbackFlags;
 
-/* Calls the error callback (pak_80144008.error_callback, pak_error_box) for a port. The caller clears pak.error_port again. */
+/* Calls the error callback (pak_error_hook.error_callback, pak_error_box) for a port. The caller clears pak.error_port again. */
 static void error_report(s32 port, s32 code, CallbackFlags *flags, u32 last)
 {
     pak.error_port = (s8)port;
@@ -113,7 +113,7 @@ void pp_pak_poll(s32 unused, s32 quiet)
             p->changed = 0;
             if (p->enabled != 0) {
                 p->enabled = 0;
-                p->retained_9 = 0;
+                p->file_table_valid = 0;
                 p->status = 0;
                 if (p->rumble_pak != 0) {
                     p->rumble_pak = 0;
@@ -128,7 +128,7 @@ void pp_pak_poll(s32 unused, s32 quiet)
                     pp_pak_notes_close_all(port);
                     pp_pak_state_reset((u8)port);
                 }
-                p->retained_5 = 0;
+                p->faulted = 0;
                 flags[port] = 1;
             } else if (p->poll_pending != 0 && p->files_active == 0 && p->active == 0 && p->busy == 0) {
                 pp_pak_notes_close_all(port);
@@ -197,8 +197,8 @@ void pp_pak_poll(s32 unused, s32 quiet)
                     }
                     if (callback.ignore != 0) {
                         lock_take();
-                        p->retained_5 = 1;
-                        p->retained_9 = 0;
+                        p->faulted = 1;
+                        p->file_table_valid = 0;
                         flags[port] = 0;
                         leave = 1;
                         break;
@@ -225,8 +225,8 @@ void pp_pak_poll(s32 unused, s32 quiet)
                 p->status = 0;
             } else if (result != 0) {
                 flags[port] = 0;
-                p->retained_5 = 1;
-                p->retained_9 = 0;
+                p->faulted = 1;
+                p->file_table_valid = 0;
                 break;
             }
             if (p->poll_pending == 0) {
@@ -238,7 +238,7 @@ void pp_pak_poll(s32 unused, s32 quiet)
                 flags[port] = 0;
                 pak_pfs_store(p, &pfs);
                 pak_free_blocks(p);
-                p->retained_9 = 1;
+                p->file_table_valid = 1;
                 if (p->busy != 0) {
                     break;
                 }
@@ -303,7 +303,7 @@ void pp_pak_poll(s32 unused, s32 quiet)
 
                 pak_pfs_store(p, &pfs);
                 pak_free_blocks(p);
-                p->retained_9 = 1;
+                p->file_table_valid = 1;
                 pak_note_lists[port] = pak_note_lists[other_port];
                 pak_note_lists[other_port].head = NULL;
                 pak_note_lists[other_port].tail = NULL;
@@ -324,15 +324,15 @@ void pp_pak_poll(s32 unused, s32 quiet)
                 }
                 flags[port] = 0;
                 other->poll_pending = 0;
-                other->retained_9 = 0;
-                if (other->enabled != 0 && other->retained_5 == 0) {
+                other->file_table_valid = 0;
+                if (other->enabled != 0 && other->faulted == 0) {
                     other->changed = 1;
                 }
                 flags[other_port] = 1;
                 break;
             }
             /* a new pak: read the 16 file entries and make a note handle for each file */
-            p->retained_9 = 1;
+            p->file_table_valid = 1;
             p->files_active = 0;
             p->active = 0;
             pak_pfs_store(p, &pfs);
@@ -349,13 +349,13 @@ void pp_pak_poll(s32 unused, s32 quiet)
                 p->file_bitmap[i] = (u16)((((u32)(p->file_size[i] + 31) >> 5) + 7) >> 3);
                 p->status = (u32)pp_pak_err_map(e);
                 if (p->file_size[i] != 0) {
-                    PakNoteHandle *h = pak_801460E0.head;
+                    PakNoteHandle *h = pak_note_free_list.head;
                     PakNote *note;
 
                     if (h == NULL) {
                         pp_fault("pak_poll: the free note list is empty", (u32)i);
                     }
-                    pp_list_remove((NatList *)&pak_801460E0, h);
+                    pp_list_remove((NatList *)&pak_note_free_list, h);
                     note = h->note;
                     note->func = 0;
                     note->func_arg = 0;

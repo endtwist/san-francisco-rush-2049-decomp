@@ -35,15 +35,15 @@ void prompt_box_open(s32 player, s32 mode, s32 arg2, s32 arg3, s32 arg4, s32 arg
     s32 j;
 
     if (mode == 10)
-        unk_80116DB4 = 1;
-    if (!unk_80116DB8) {
+        prompt_mode10_opened = 1;
+    if (!prompt_boxes_inited) {
         for (j = 0; j < 4; j++) {
             for (i = 0; i < 2; i++) {
                 prompt_boxes[j * 2 + i].mode = 0;
                 prompt_boxes[j * 2 + i].busy = 1;
             }
         }
-        unk_80116DB8 = 1;
+        prompt_boxes_inited = 1;
     }
     for (j = 0; j < 2; j++) {
         if (NAT_AT(prompt_boxes, player * 2 + j).mode == 0)
@@ -53,7 +53,7 @@ void prompt_box_open(s32 player, s32 mode, s32 arg2, s32 arg3, s32 arg4, s32 arg
     box->busy = 0;
     box->deadline = (u32)pp_f2i_s32(3.0f * ticks_per_sec) + (u32)sched.retrace_count;
     box->enabled = 1;
-    box->unk_2 = 0;
+    box->option_b_selected = 0;
     box->mode = mode;
     for (i = 0; i < 4; i++) {
         box->primary[i] = (u8)(s8)in_any_enable_get(i);

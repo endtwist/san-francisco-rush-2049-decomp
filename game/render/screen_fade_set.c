@@ -17,7 +17,7 @@ void screen_fade_set(f32 amount);
 /* Sets the screen fade amount (0..255). Outside [0, 255) the fade is off (text.flags bit 0x20 cleared); inside it is on and the fade is applied. */
 void screen_fade_set(f32 amount)
 {
-    text_801146BC.fade_amount = amount;
+    text_defaults.fade_amount = amount;
     if (amount < 0.0f || amount >= 255.0f) {
         text.flags &= ~32u;
     } else {

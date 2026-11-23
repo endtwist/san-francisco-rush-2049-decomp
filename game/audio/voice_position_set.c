@@ -21,9 +21,9 @@
 void pp_voice_position_set(s32 h, const f32 *p, s32 unused, f32 a, f32 b);
 
 /* The live node of a handle, or NULL (the same lookup as snd_handle_lookup.c). */
-static heap_800992AC_5440 *snd_node_find(s32 h)
+static SndNode *snd_node_find(s32 h)
 {
-    heap_800992AC_5440 *node;
+    SndNode *node;
     if (h == -1)
         return NULL;
     node = snd_node_slot((u32)(h & snd_handle.index_mask));
@@ -34,18 +34,18 @@ static heap_800992AC_5440 *snd_node_find(s32 h)
 
 void pp_voice_position_set(s32 h, const f32 *p, s32 unused, f32 a, f32 b)
 {
-    heap_800992AC_5440 *node;
+    SndNode *node;
     nat_snd_lock_take();
     node = snd_node_find(h);
     if (node != NULL) {
-        heap_800C84FC_2816 *c = node->camera;
-        c->x_c = p[0];
-        c->y_10 = p[1];
+        VoiceEntity *c = node->camera;
+        c->x = p[0];
+        c->y = p[1];
         c->z = p[2];
         if (a < 0.0f)
-            c->x_1c = 0.0f;
+            c->gain_near = 0.0f;
         else
-            c->x_1c = a > 1.0f ? 1.0f : a;
+            c->gain_near = a > 1.0f ? 1.0f : a;
         c->f36 = b;
     }
     nat_snd_lock_give();

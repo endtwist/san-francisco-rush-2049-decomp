@@ -12,12 +12,12 @@
 #include "native/types.h"
 #include "native/nat.h"
 
-heap_800A4CB8_1536 *pp_voice_req_find(const heap_800A4CB8_384 *key);
+VoiceReq *pp_voice_req_find(const VoiceSlot *key);
 
 /* The newest active request (the list is walked from its tail) of kind 3 that belongs to the voice entry `key`, or NULL. */
-heap_800A4CB8_1536 *pp_voice_req_find(const heap_800A4CB8_384 *key)
+VoiceReq *pp_voice_req_find(const VoiceSlot *key)
 {
-    heap_800A4CB8_1536 *node;
+    VoiceReq *node;
 
     for (node = voice_req_active_list.tail; node != NULL; node = node->prev_link) {
         if (node->key_s32 == key && node->kind == 3)

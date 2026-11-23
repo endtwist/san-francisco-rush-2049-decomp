@@ -51,7 +51,7 @@ void pp_ai_path_search(s32 flag, Car *car, CarData *nav)
         nav->nav_switch_time = race_clock;
     }
     now = race_clock;
-    if (flag != 0 && now - unk_80154188.unk_8 > 0.5f && (unk_80154182 == -1 || car->slot_7C6 == NAT_AT(rr_list, unk_80154182))) {
+    if (flag != 0 && now - fov_and_search_clock.last_search_time > 0.5f && (rr_idx == -1 || car->slot == NAT_AT(rr_list, rr_idx))) {
         s16 i = 0;
         s16 best = 0, sel = -1;
         f32 best_score = 0.0f;
@@ -66,20 +66,20 @@ void pp_ai_path_search(s32 flag, Car *car, CarData *nav)
 
         if ((s16)((u32)rr_count >> 16) > 0) {
             do {
-                unk_80154182 = (s16)(unk_80154182 + 1);
-                if (!(unk_80154182 < (s16)((u32)rr_count >> 16)))
-                    unk_80154182 = 0;
-                if (NAT_AT(cars, NAT_AT(rr_list, unk_80154182)).s7CA != 0)
+                rr_idx = (s16)(rr_idx + 1);
+                if (!(rr_idx < (s16)((u32)rr_count >> 16)))
+                    rr_idx = 0;
+                if (NAT_AT(cars, NAT_AT(rr_list, rr_idx)).s7CA != 0)
                     break;
                 i = (s16)(i + 1);
             } while (i < (s16)((u32)rr_count >> 16));
         }
-        unk_80154188.unk_8 = now;
+        fov_and_search_clock.last_search_time = now;
         cx = car->reckonRWR[0];
         cz = car->reckonRWR[2];
-        vx = car->RWV_x_220;
+        vx = car->RWV_x;
         vy = car->RWV_y;
-        vz = car->RWV_z_228;
+        vz = car->RWV_z;
         len = vx * vx + vz * vz;
         if (len < ai_path_consts[AI_HEADING_MIN_SQ]) {
             dir2 = 0.0f;

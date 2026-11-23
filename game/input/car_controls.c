@@ -35,16 +35,16 @@ void car_controls(void)
         if (walk_disable != 0 || (gstate & 8)) {
             continue;
         }
-        st = &cars[NAT_IDX(in->raw_0, NCARS)];
+        st = &cars[NAT_IDX(in->car_slot, NCARS)];
         car_pedal_input(st, in);
         car_steer_input(st, in);
         manual_gear_update(st, in);
-        if (game_mode != 2 && race_over.unk_0_0 == 0 && (pad_buttons_cur(in->port) & in->btn731)) {
+        if (game_mode != 2 && race_over.flag == 0 && (pad_buttons_cur(in->port) & in->btn731)) {
             st->flagB = 1;
         } else {
             st->flagB = 0;
         }
-        if (game_mode != 6 && race_over.unk_0_0 == 0 && (edge_801403C0[NAT_IDX(in->port, 4)] & in->btn732)) {
+        if (game_mode != 6 && race_over.flag == 0 && (pad_edge_now[NAT_IDX(in->port, 4)] & in->btn732)) {
             st->flagA = 1;
             continue;
         } else {
@@ -60,39 +60,39 @@ static void manual_gear_update(Car *st, const PlayerRec *in)
     if (st->enabled != 0) {
         return;
     }
-    if (game_car[NAT_IDX(st->slot_7C6, NGAMECARS)].pl_excluded > 0 || race_over.unk_0_0 != 0) {
+    if (game_car[NAT_IDX(st->slot, NGAMECARS)].pl_excluded > 0 || race_over.flag != 0) {
         return;
     }
     if (pad_buttons_cur(pad) & in->reverse) {
-        st->gear_730 = -1;
+        st->mainin_gear = -1;
         return;
     }
-    if (edge_801403C0[NAT_IDX(pad, 4)] & in->geardn) {
-        st->gear_730 = (s8)(st->gear_730 - 1);
-        if (st->gear_730 <= 0) {
-            st->gear_730 = 1;
+    if (pad_edge_now[NAT_IDX(pad, 4)] & in->geardn) {
+        st->mainin_gear = (s8)(st->mainin_gear - 1);
+        if (st->mainin_gear <= 0) {
+            st->mainin_gear = 1;
         }
         return;
     }
-    if (edge_801403C0[NAT_IDX(pad, 4)] & in->gearup) {
-        st->gear_730 = (s8)(st->gear_730 + 1);
-        if (st->gear_730 >= 5) {
-            st->gear_730 = 4;
+    if (pad_edge_now[NAT_IDX(pad, 4)] & in->gearup) {
+        st->mainin_gear = (s8)(st->mainin_gear + 1);
+        if (st->mainin_gear >= 5) {
+            st->mainin_gear = 4;
         }
-        if (st->gear_730 != 0) {
+        if (st->mainin_gear != 0) {
             return;
         }
-    } else if (st->gear_730 >= 0) {
+    } else if (st->mainin_gear >= 0) {
         return;
     }
-    speed = game_car[NAT_IDX(st->slot_7C6, NGAMECARS)].mph_F8_ >> 2;
+    speed = game_car[NAT_IDX(st->slot, NGAMECARS)].mph_F8_ >> 2;
     if (speed >= 111) {
-        st->gear_730 = 4;
+        st->mainin_gear = 4;
     } else if (speed >= 81) {
-        st->gear_730 = 3;
+        st->mainin_gear = 3;
     } else if (speed >= 51) {
-        st->gear_730 = 2;
+        st->mainin_gear = 2;
     } else {
-        st->gear_730 = 1;
+        st->mainin_gear = 1;
     }
 }

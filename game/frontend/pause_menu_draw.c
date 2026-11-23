@@ -6,7 +6,7 @@
  *
  * ROM: 0x8010B7FC (460 bytes)
  * Native: the blit is a `Blit *` (hide at +0x1A); the lines are the entries from index +1 of the table the header halfword +0x70 names in lang_text.strings
- * (native/nat_str.h); the selection is menurow; the lock is arr_801461C0[4].
+ * (native/nat_str.h); the selection is menurow; the lock is ghost_port_status[4].
  */
 #include "pp_rt.h"
 #include "native/types.h"

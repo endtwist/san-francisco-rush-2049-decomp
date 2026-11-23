@@ -7,7 +7,7 @@
  *
  * ROM: 0x800B24EC (364 bytes)
  * Native: the name is a string (ROM data), compared directly (the original's copy of it on its stack frame is not needed); the bank's entries are
- * the loader's NlTexture array (arr_80151AE8[i].first) searched with nat_table_search. The id goes out through `out`, which the thunk stores into the
+ * the loader's NlTexture array (texture_tabs[i].first) searched with nat_table_search. The id goes out through `out`, which the thunk stores into the
  * halfword the caller named; the entry is returned as a pointer into that array (callers outside this file take it as `void *`).
  */
 #include "pp_rt.h"
@@ -51,14 +51,14 @@ void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err)
     (void)err;
     if (lo < 0)
         lo = 0;
-    if (hi < 0 || hi >= lang.unk_0_0)
-        hi = (s8)(lang.unk_0_0 - 1);
+    if (hi < 0 || hi >= lang.language)
+        hi = (s8)(lang.language - 1);
     for (i = lo; i <= hi; i++) {
-        const arr_80151AE8_t *bank;
+        const TextureBank *bank;
 
         if (!(s8)pp_res_slot_loaded_get(i))
             continue;
-        bank = &NAT_AT(arr_80151AE8, i);
+        bank = &NAT_AT(texture_tabs, i);
         found = nat_table_search(bank->first, (u32)bank->count, sizeof(NlTexture), name, texture_compare);
         if (found >= 0)
             break;
@@ -68,7 +68,7 @@ void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err)
         return NULL;
     }
     *out = (s16)(found | (i << 10));
-    return &arr_80151AE8[i].first[found];
+    return &texture_tabs[i].first[found];
 }
 
 PPRet pp_thunk_MBOX_FindTexture_Err(const PPArg *a)

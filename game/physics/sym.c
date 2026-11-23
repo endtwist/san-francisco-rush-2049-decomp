@@ -29,10 +29,10 @@ void sym(Car *car)
 {
     /* the x y z member runs of the car: centre force, body force of the four corners, the two peaks, last force, moment */
     f32 *center[3]     = { &car->CENTERFORCE_x, &car->CENTERFORCE_y, &car->CENTERFORCE_z };
-    f32 *body[4][3]    = { { &car->BODYFORCE_0_x, &car->BODYFORCE_0_y_C8, &car->BODYFORCE_0_z },
-                           { &car->BODYFORCE_1_x_D0, &car->BODYFORCE_1_y, &car->BODYFORCE_1_z_D8 },
-                           { &car->BODYFORCE_2_x, &car->BODYFORCE_2_y_E0, &car->BODYFORCE_2_z },
-                           { &car->BODYFORCE_3_x_E8, &car->BODYFORCE_3_y, &car->BODYFORCE_3_z_F0 } };
+    f32 *body[4][3]    = { { &car->BODYFORCE_0_x, &car->BODYFORCE_0_y, &car->BODYFORCE_0_z },
+                           { &car->BODYFORCE_1_x, &car->BODYFORCE_1_y, &car->BODYFORCE_1_z },
+                           { &car->BODYFORCE_2_x, &car->BODYFORCE_2_y, &car->BODYFORCE_2_z },
+                           { &car->BODYFORCE_3_x, &car->BODYFORCE_3_y, &car->BODYFORCE_3_z } };
     f32 *peak_body[2][3]   = { { &car->peak_body_force_0_x, &car->peak_body_force_0_y, &car->peak_body_force_0_z },
                                { &car->peak_body_force_1_x, &car->peak_body_force_1_y, &car->peak_body_force_1_z } };
     f32 *peak_center[2][3] = { { &car->peak_center_force_0_x, &car->peak_center_force_0_y, &car->peak_center_force_0_z },
@@ -43,11 +43,11 @@ void sym(Car *car)
     s32 j;
 
     controls(car);
-    assert(car->slot_7C6 >= 0 && car->slot_7C6 < 6);   /* game_car has 6 entries (audit rule R6) */
-    if (car->enabled || game_car[car->slot_7C6].pl_excluded) {
+    assert(car->slot >= 0 && car->slot < 6);   /* game_car has 6 entries (audit rule R6) */
+    if (car->enabled || game_car[car->slot].pl_excluded) {
         car->steerangle = 0.0f;
         car->clutch = 0.0f;
-        car->brake_3D4 = 0.0f;
+        car->brake = 0.0f;
         car->throttle = 0.0f;
     }
     drivetrain(car);

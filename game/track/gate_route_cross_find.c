@@ -31,8 +31,8 @@ s16 gate_route_cross_find(const Checkpoint *gate, const RoadPointV *points, s32 
     s16 closest = 0;
     s16 n, i;
 
-    dir[0] = gate->normal_C[0];
-    dir[1] = gate->normal_C[2];
+    dir[0] = gate->normal[0];
+    dir[1] = gate->normal[2];
     for (n = -1, i = 0; n < count; i++, n++) {
         f32 d[2];
         f32 dist;
@@ -40,8 +40,8 @@ s16 gate_route_cross_find(const Checkpoint *gate, const RoadPointV *points, s32 
 
         if (i == count)
             i = 0;
-        d[0] = (f32)(s32)points[i].x - gate->pos_0[0];
-        d[1] = (f32)(s32)points[i].z - gate->pos_0[2];
+        d[0] = (f32)(s32)points[i].x - gate->pos[0];
+        d[1] = (f32)(s32)points[i].z - gate->pos[2];
         dist = d[0] * d[0] + d[1] * d[1];
         sign = d[0] * dir[0] + d[1] * dir[1] < 0.0f ? -1 : 1;
         if (dist < best) {

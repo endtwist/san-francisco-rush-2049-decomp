@@ -54,7 +54,7 @@ void pp_model_node_tree_create(ModelNode *node, s16 parent)
             s32 model = 0;
             s32 result = parent;
 
-            model = (pp_res_record_find_by_name)(current->name, 0, (s8)(lang.unk_0_0 - 1), 1);
+            model = (pp_res_record_find_by_name)(current->name, 0, (s8)(lang.language - 1), 1);
             if (gstate & GSTATE_ATTRACT)
                 result = (s16)scene_node_create(model, (Xform *)current->matrix, (s16)result, (s32)(current->flags | SCENE_FLAGS_ATTRACT));
             else

@@ -30,13 +30,13 @@ static FrameCallbackFn frame_callback_fn(u32 callback)
     return pp_text_pulse_update;
 }
 
-/* Entry i of the callback table. The entries are the ROM addresses of the callbacks (frame_callback_fn turns one into the function); the model cuts the ten-word table where bigger blocks overlap it: entry 0 is a member of track_801527A4, entries
- * 1..9 of unk_801551EC. */
+/* Entry i of the callback table. The entries are the ROM addresses of the callbacks (frame_callback_fn turns one into the function); the model cuts the ten-word table where bigger blocks overlap it: entry 0 is a member of track_state_block, entries
+ * 1..9 of frame_callbacks_1_9. */
 static u32 frame_callback(s32 i)
 {
     switch (NAT_IDX(i, 10)) {
-    case 0: return (u32)track_801527A4.unk_0_2A44;
-    default: return unk_801551EC.unk_0[i - 1];
+    case 0: return (u32)track_state_block.frame_callback_0;
+    default: return frame_callbacks_1_9.slots[i - 1];
     }
 }
 

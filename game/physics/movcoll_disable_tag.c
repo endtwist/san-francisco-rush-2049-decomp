@@ -23,7 +23,7 @@ void movcoll_disable_tag(u32 id)
 {
     s32 i;
 
-    for (i = 0; i < movcoll_item_count.unk_0_0; i++) {
+    for (i = 0; i < movcoll_item_count.count; i++) {
         const MovcollItem *item = movcoll_item(i);
 
         if (item->id == id)

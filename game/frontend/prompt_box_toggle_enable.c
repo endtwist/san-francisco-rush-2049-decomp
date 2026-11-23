@@ -21,11 +21,11 @@ void pp_prompt_box_toggle_enable(s32 arg0, s32 arg1)
 {
     PromptBox *box = &NAT_AT(prompt_boxes, arg0 * 2 + arg1);
 
-    if (box->unk_20 & 3072) {
-        pp_menu_input_sound_leftright(box->unk_20);
+    if (box->edge & 3072) {
+        pp_menu_input_sound_leftright(box->edge);
         box->enabled = (s8)!box->enabled;
     }
-    if (box->unk_20 & 2) {
+    if (box->edge & 2) {
         pp_snd_play(37, 0, 1, 0u);
         box->busy = 1;
     }

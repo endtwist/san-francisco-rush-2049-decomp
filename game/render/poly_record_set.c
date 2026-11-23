@@ -62,7 +62,7 @@ void poly_record_set(s32 record, s32 count, const Vec3 *positions, u16 parameter
         POLY_RECORD(record).flags |= 1024;
     }
     if (POLY_RECORD(record).flags & 1024) {
-        const arr_80151AE8_t *list = &NAT_AT(arr_80151AE8, POLY_RECORD(record).parameter >> 10);
+        const TextureBank *list = &NAT_AT(texture_tabs, POLY_RECORD(record).parameter >> 10);
 
         texture = list->first + (POLY_RECORD(record).parameter & 1023);
     }
@@ -72,7 +72,7 @@ void poly_record_set(s32 record, s32 count, const Vec3 *positions, u16 parameter
         if (texture != NULL) {
             s32 corner = i;
 
-            if (mirror_b.unk_0_0 && (POLY_RECORD(record).flags & 128))
+            if (mirror_b.mirrored && (POLY_RECORD(record).flags & 128))
                 corner = i + 4;
             texture_corner(texture, corner, &vertex->s, &vertex->t);
         }
@@ -122,7 +122,7 @@ PPRet pp_thunk_poly_record_set(const PPArg *a)
     u16 parameter_after = (s32)a[6].v.i != 0 ? (u16)a[3].v.i : POLY_RECORD(record).parameter;
     ThunkWords positions, color;
     ThunkArray textures;
-    arr_80151AE8_t *first_list = NULL;
+    TextureBank *first_list = NULL;
     NlTexture *first_saved = NULL;
     int have_textures = 0;
     const Vec3 *positions_in = NULL;
@@ -131,7 +131,7 @@ PPRet pp_thunk_poly_record_set(const PPArg *a)
     if ((s32)a[6].v.i != 0)
         flags_after |= 1024;
     if (flags_after & 1024) {
-        arr_80151AE8_t *list = &NAT_AT(arr_80151AE8, parameter_after >> 10);
+        TextureBank *list = &NAT_AT(texture_tabs, parameter_after >> 10);
         u32 entries = (u32)(parameter_after & 1023) + 1;
 
         if (list->count > 0 && (u32)list->count > entries)

@@ -22,7 +22,7 @@ void set_catchup(void);
 /* a car takes part in the catch-up: in the game, not out of the race, and a drone (or difficulty 5) */
 static int catchup_car(s16 i)
 {
-    return cars[i].in_game_7C8 != 0 && game_car[i].pl_excluded < 2 && (cars[i].kind == 2 || diff == 5);
+    return cars[i].in_game != 0 && game_car[i].pl_excluded < 2 && (cars[i].kind == 2 || diff == 5);
 }
 
 void set_catchup(void)
@@ -35,11 +35,11 @@ void set_catchup(void)
     f32 bd;
     f32 k1;
     f32 k2;
-    s8 mode = unk_80150F14; /* the catch-up mode byte at 0x80150F14 */
+    s8 mode = catchup_mode; /* the catch-up mode byte at 0x80150F14 */
 
     if ((num_humans == 1 && diff < 5) || mode == 0) {
         for (j = 0; j < 6; j++) {
-            if (slots[j].kind_7 == 0 || slots[j].kind_7 == 6)
+            if (slots[j].kind == 0 || slots[j].kind == 6)
                 cars[j].scale = 1.0f;
         }
     } else {
@@ -48,17 +48,17 @@ void set_catchup(void)
             if (catchup_car(i)) {
                 if (best == -1)
                     best = i;
-                else if (game_car[best].distance_100 < game_car[i].distance_100)
+                else if (game_car[best].distance < game_car[i].distance)
                     best = i;
             }
         }
         k1 = 0.1f;
         k2 = 1.5e3f;
         /* with no candidate the loop below does not run; the original read the word before the table */
-        bd = best >= 0 ? game_car[best].distance_100 : 0.0f;
+        bd = best >= 0 ? game_car[best].distance : 0.0f;
         for (i = 0; i < 6; i++) {
             if (catchup_car(i)) {
-                d = bd - game_car[i].distance_100;
+                d = bd - game_car[i].distance;
                 if (d > k2)
                     s = k1 + 1.0f;
                 else

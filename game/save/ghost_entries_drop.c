@@ -51,8 +51,8 @@ void pp_ghost_entries_drop(u32 identifier)
     for (node = ghost_refs_a.first; node != NULL; node = object_a(node)->next) {
         if ((u32)object_a(node)->id == identifier) {
             for (i = 0; i < num_humans; i++) {
-                if (nat_map_n64(NAT_AT(players, i).handle_48) == nat_map_n64(node))
-                    NAT_AT(players, i).handle_48 = NULL;
+                if (nat_map_n64(NAT_AT(players, i).profile) == nat_map_n64(node))
+                    NAT_AT(players, i).profile = NULL;
             }
             pp_records_remove_owner(node);
             pp_list_remove((NatList *)&ghost_refs_a, node);

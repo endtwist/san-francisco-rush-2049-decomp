@@ -18,11 +18,11 @@ void pp_stream_buffers_flush(void);
 void pp_stream_buffers_flush(void)
 {
     s32 i;
-    assert(snd_engine_8004FA18.voice_count <= MX_COUNT(arr_8004FA50));
-    for (i = 0; i < snd_engine_8004FA18.voice_count; i++) {
-        MX_CHECK(i, arr_8004FA50);
-        if (arr_8004FA50[i].mode == 1) {
-            pp_hw_stream_loop_pad(arr_8004FA50[i].buffer, arr_8004FA50[i].samples);
+    assert(snd_voice_config.voice_count <= MX_COUNT(stream_slots));
+    for (i = 0; i < snd_voice_config.voice_count; i++) {
+        MX_CHECK(i, stream_slots);
+        if (stream_slots[i].mode == 1) {
+            pp_hw_stream_loop_pad(stream_slots[i].buffer, stream_slots[i].samples);
         }
     }
 }

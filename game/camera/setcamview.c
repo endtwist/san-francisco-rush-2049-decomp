@@ -43,23 +43,23 @@ void setcamview(CarData *e, const ProfileOwner *owner);
 /* the eye leaves the call as the sum of the call's result and the eye (operand order: result first) */
 static void eye_add(View *cam, const f32 *v)
 {
-    cam->pos_24[0] = v[0] + cam->pos_24[0];
-    cam->pos_24[1] = v[1] + cam->pos_24[1];
-    cam->pos_24[2] = v[2] + cam->pos_24[2];
+    cam->eye[0] = v[0] + cam->eye[0];
+    cam->eye[1] = v[1] + cam->eye[1];
+    cam->eye[2] = v[2] + cam->eye[2];
 }
 
 static void eye_from_smoothed(View *cam)
 {
-    f32 x = cam->v84_84[0], y = cam->v84_84[1], z = cam->v84_84[2];
+    f32 x = cam->eye_smoothed[0], y = cam->eye_smoothed[1], z = cam->eye_smoothed[2];
 
-    cam->pos_24[0] = x;
-    cam->pos_24[1] = y;
-    cam->pos_24[2] = z;
+    cam->eye[0] = x;
+    cam->eye[1] = y;
+    cam->eye[2] = z;
 }
 
 static void eye_save(const View *cam, f32 *v)
 {
-    f32 x = cam->pos_24[0], y = cam->pos_24[1], z = cam->pos_24[2];
+    f32 x = cam->eye[0], y = cam->eye[1], z = cam->eye[2];
 
     v[0] = x;
     v[1] = y;
@@ -69,50 +69,50 @@ static void eye_save(const View *cam, f32 *v)
 /* the view matrix (right, up, forward: nine floats from +0x60) becomes the orientation */
 static void matrix_from_view(View *cam)
 {
-    memcpy(cam->rot_0, cam->right, 9 * sizeof(f32));
+    memcpy(cam->orientation, cam->right, 9 * sizeof(f32));
 }
 
 /* pos_pull_toward_target_if_blocked @ 0x800C69C0: pulls the eye a quarter of the way toward `target` when a ray between them hits. `target` is the
  * car's position or `local`, the vector the original kept in its frame (+0x4C of the 0x60-byte frame). */
 static void pull_eye_if_blocked(View *cam, const f32 *target)
 {
-    (void)pp_pos_pull_toward_target_if_blocked(cam->pos_24, target);
+    (void)pp_pos_pull_toward_target_if_blocked(cam->eye, target);
 }
 
 /* setcamview @ 0x800EB028 */
 void setcamview(CarData *e, const ProfileOwner *owner)
 {
     Car *pl = &NAT_AT(cars, e->pl_car);
-    View *cam = &NAT_AT(views, e->slot_35C);
+    View *cam = &NAT_AT(views, e->view_slot);
     f32 out[3];
     f32 v[3];
 
-    cam->pos_24[0] = e->pos[0];
-    cam->pos_24[1] = e->pos[1];
-    cam->pos_24[2] = e->pos[2];
-    cam->pos_24[1] = cam->pos_24[1] + 0.25f;
+    cam->eye[0] = e->pos[0];
+    cam->eye[1] = e->pos[1];
+    cam->eye[2] = e->pos[2];
+    cam->eye[1] = cam->eye[1] + 0.25f;
     switch ((u8)e->render_state) {
     case 0: {
         f32 h;
 
-        car_matrix_frame_scale(e, cam->pos_24, &e->dr_uvs_tilt_00);
+        car_matrix_frame_scale(e, cam->eye, &e->dr_uvs_tilt_00);
         v[0] = 0.0f;
         h = view1_suscomp_offset(pl);
-        v[1] = h + unk_80110688;
-        v[2] = unk_8011068C;
-        memcpy(cam->rot_0, e->matrix, 9 * sizeof(f32));
-        vec3_mul_mat3(v, out, cam->rot_0);
+        v[1] = h + wormoff_y;
+        v[2] = wormoff_z;
+        memcpy(cam->orientation, e->matrix, 9 * sizeof(f32));
+        vec3_mul_mat3(v, out, cam->orientation);
         eye_add(cam, out);
         break;
     }
     case 1: {
         f32 k, lo, hi, d, nd, y;
-        vec_t *vel = &NAT_AT(vec, e->slot_35C);
+        vec_t *vel = &NAT_AT(vec, e->view_slot);
         s32 lane;
 
-        k = unk_80124548;
-        lo = unk_8012454C;
-        hi = unk_80124550;
+        k = drivers_eye_force_scale;
+        lo = drivers_eye_force_min;
+        hi = drivers_eye_force_max;
         for (lane = 0; lane < 2; lane++) {
             f32 *cf0 = lane == 0 ? &pl->peak_center_force_0_x : &pl->peak_center_force_0_z;
             f32 *cf1 = lane == 0 ? &pl->peak_center_force_1_x : &pl->peak_center_force_1_z;
@@ -138,7 +138,7 @@ void setcamview(CarData *e, const ProfileOwner *owner)
             *bf0 = 0.0f;
             *bf1 = 0.0f;
         }
-        d = unk_8011069C;
+        d = acc_elasticity;
         nd = 1.0f - d;
         for (lane = 0; lane < 2; lane++) {
             f32 *w = lane == 0 ? &vel->x : &vel->z;
@@ -146,16 +146,16 @@ void setcamview(CarData *e, const ProfileOwner *owner)
 
             *w = a + *w * d;
         }
-        vel->y = vel->y * unk_801106A0.unk_0 - cam->spring_save;
-        v[0] = unk_80110690 - vel->x;
-        v[1] = unk_80110694 - vel->y;
-        v[2] = unk_80110698 - vel->z;
-        memcpy(cam->rot_0, &e->dr_uvs_tilt_00, 9 * sizeof(f32));
-        vec3_mul_mat3(v, out, cam->rot_0);
+        vel->y = vel->y * cam_y_damp_misc.acc_elasticity2 - cam->spring_save;
+        v[0] = driveroff_x - vel->x;
+        v[1] = driveroff_y - vel->y;
+        v[2] = driveroff_z - vel->z;
+        memcpy(cam->orientation, &e->dr_uvs_tilt_00, 9 * sizeof(f32));
+        vec3_mul_mat3(v, out, cam->orientation);
         y = out[1];
         if (y < 0.0f)
-            cam->pos_24[1] = cam->pos_24[1] - y * unk_80124554;
-        car_matrix_frame_scale(e, cam->pos_24, cam->rot_0);
+            cam->eye[1] = cam->eye[1] - y * drivers_eye_flip_factor;
+        car_matrix_frame_scale(e, cam->eye, cam->orientation);
         eye_add(cam, out);
         break;
     }
@@ -165,9 +165,9 @@ void setcamview(CarData *e, const ProfileOwner *owner)
         {
             f32 eye[3];   /* the callee gets the eye as it is before the call: it writes the view's eye */
 
-            eye[0] = cam->pos_24[0];
-            eye[1] = cam->pos_24[1];
-            eye[2] = cam->pos_24[2];
+            eye[0] = cam->eye[0];
+            eye[1] = cam->eye[1];
+            eye[2] = cam->eye[2];
             View3Cam(e, eye);
         }
         matrix_from_view(cam);
@@ -177,40 +177,40 @@ void setcamview(CarData *e, const ProfileOwner *owner)
         break;
     case 10:
         eye_save(cam, v);
-        UpdateCarObj(e, cam->pos_24, &e->dr_uvs_tilt_00, v);
+        UpdateCarObj(e, cam->eye, &e->dr_uvs_tilt_00, v);
         matrix_from_view(cam);
         eye_from_smoothed(cam);
         pull_eye_if_blocked(cam, v);
         break;
     case 8:
         eye_save(cam, v);
-        UpdateCarObj(e, cam->pos_24, &e->dr_uvs_tilt_00, v);
+        UpdateCarObj(e, cam->eye, &e->dr_uvs_tilt_00, v);
         matrix_from_view(cam);
         eye_from_smoothed(cam);
         break;
     case 4:
-        DeathCam(e, cam->pos_24, &e->dr_uvs_tilt_00);
+        DeathCam(e, cam->eye, &e->dr_uvs_tilt_00);
         eye_from_smoothed(cam);
         matrix_from_view(cam);
         pull_eye_if_blocked(cam, e->pos);
         break;
     case 5:
-        (circle_camera_around_car)(e, cam->pos_24, &e->dr_uvs_tilt_00);
+        (circle_camera_around_car)(e, cam->eye, &e->dr_uvs_tilt_00);
         eye_from_smoothed(cam);
         matrix_from_view(cam);
         break;
     case 6:
-        fix_camera_in_space(2, e, cam->pos_24, &e->dr_uvs_tilt_00);
+        fix_camera_in_space(2, e, cam->eye, &e->dr_uvs_tilt_00);
         eye_from_smoothed(cam);
         matrix_from_view(cam);
         break;
     case 7:
-        steady_move_cam(2, e, cam->pos_24, &e->dr_uvs_tilt_00, owner);
+        steady_move_cam(2, e, cam->eye, &e->dr_uvs_tilt_00, owner);
         eye_from_smoothed(cam);
         matrix_from_view(cam);
         break;
     case 9:
-        cam_path_follow(2, e, cam->pos_24, &e->dr_uvs_tilt_00);
+        cam_path_follow(2, e, cam->eye, &e->dr_uvs_tilt_00);
         eye_from_smoothed(cam);
         matrix_from_view(cam);
         break;
@@ -224,8 +224,8 @@ void setcamview_for(CarData *e)
 {
     const ProfileOwner *owner = NULL;
 
-    if (e->pl_input != NULL && e->pl_input->handle_48 != NULL)
-        owner = nat_profile_owner_of(e->pl_input->handle_48);
+    if (e->pl_input != NULL && e->pl_input->profile != NULL)
+        owner = nat_profile_owner_of(e->pl_input->profile);
     setcamview(e, owner);
     if (owner != NULL)
         nat_profile_owner_release(owner);

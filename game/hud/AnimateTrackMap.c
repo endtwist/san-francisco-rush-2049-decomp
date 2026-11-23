@@ -7,7 +7,7 @@
  * Native: the blit is a Blit record, the texture its info record's image (the thunk hands the texel bytes as a window: a 4-bit buffer of size * size / 2
  * bytes), the route points RoadPointV (nat_track_b6.h, the first map_net of the track's point list). The original's search of the road descriptors for the
  * list that holds point i sat under `i >= map_net` inside a loop that runs while `i < map_net`: it never ran and is not carried over. The map size is
- * kept in the HUD word the original wrote (arr_80116198[5].unk_4), which the callees read.
+ * kept in the HUD word the original wrote (hud_word_table[5].second), which the callees read.
  *
  * ROM: 0x80109468 (1528 bytes)
  */
@@ -52,7 +52,7 @@ s32 pp_AnimateTrackMap(Blit *blt, u8 *texels, const RoadPointV *route_pts)
     s32 row;
     u8 *cell;
 
-    hide = nplayers >= 5 || unk_80156B88.unk_54 == 0;
+    hide = nplayers >= 5 || gfx_stunt_map_misc.map_on == 0;
     if (hide != blt->hide) {
         blt->hide = (s8)hide;
         pp_UpdateBlit(blt);
@@ -64,7 +64,7 @@ s32 pp_AnimateTrackMap(Blit *blt, u8 *texels, const RoadPointV *route_pts)
     if (nplayers == 4)
         pp_RenameBlit(blt, &hud_text[TEXT_TRACKMAP_FOUR], 0);
     size = blt->width;
-    arr_80116198[5].unk_4 = size;
+    hud_word_table[5].second = size;
     if (blt->anim_id & 16) {
         blt->anim_id = blt->anim_id & 15;
         blt->x = (s16)(map_origin[nat_idx(nplayers - 1, 4)].x - pp_div_s32(size, 2));
@@ -72,7 +72,7 @@ s32 pp_AnimateTrackMap(Blit *blt, u8 *texels, const RoadPointV *route_pts)
         pp_UpdateBlit(blt);
     }
     dx = map_max - map_min;
-    dz = hud_801407B8.map_max_z - unk_801407D8;
+    dz = map_z_bounds.map_max_z - map_min_z;
     if (dz < dx) {
         t = size - 8;
         w = t;
@@ -91,11 +91,11 @@ s32 pp_AnimateTrackMap(Blit *blt, u8 *texels, const RoadPointV *route_pts)
         const RoadPointV *p = &route_pts[nat_idx(i, ROUTE_PTS_N)];
 
         px = pp_div_s32(((s32)p->x - map_min) * w, dx) + offx;
-        pz = pp_div_s32(((s32)p->z - unk_801407D8) * h, dz) + offz;
+        pz = pp_div_s32(((s32)p->z - map_min_z) * h, dz) + offz;
         for (y = pz - 2; y <= pz + 2; y++) {
             for (x = px - 2; x <= px + 2; x++) {
                 if (x >= 0 && x < size && y >= 0 && y < size) {
-                    col = mirror_b.unk_0_0 == 0 ? size - x - 1 : x;
+                    col = mirror_b.mirrored == 0 ? size - x - 1 : x;
                     row = pp_div_s32((size - y - 1) * size, 2) + pp_div_s32(col, 2);
                     cell = texel(texels, size, row);
                     if (x <= px - 2 || x >= px + 2 || y <= pz - 2 || y >= pz + 2) {

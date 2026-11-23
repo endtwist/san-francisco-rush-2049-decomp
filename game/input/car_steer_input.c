@@ -24,14 +24,14 @@ void car_steer_input(Car *st, const PlayerRec *in)
     f32 q;
     f32 d;
     f32 prev;
-    if (race_over.unk_0_0 != 0) {
+    if (race_over.flag != 0) {
         st->steer = 0.0f;
         return;
     }
     x = pad_stick_x(in->port);
     prev = st->steer;
     if (in->steer == 25) {
-        if (x < steer_k.unk_0) {
+        if (x < steer_k.deadzone_low) {
             f32 c = steer_k.deadzone_low_shift;
             x = x + c;
         } else if (steer_k.deadzone_high < x) {
@@ -50,7 +50,7 @@ void car_steer_input(Car *st, const PlayerRec *in)
     } else if (d < steer_k.change_down) {
         prev = x;
     }
-    if ((mirror_a != 0 || mirror_b.unk_0_0 != 0) && (mirror_a == 0 || mirror_b.unk_0_0 == 0 || mirror_c != 0)) {
+    if ((mirror_a != 0 || mirror_b.mirrored != 0) && (mirror_a == 0 || mirror_b.mirrored == 0 || mirror_c != 0)) {
         prev = -prev;
     }
     st->steer = prev;

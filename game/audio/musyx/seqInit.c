@@ -25,7 +25,7 @@ static void pp_seq_note_pool_init(void)
     SequenceNode *previous;
     s32 i;
     previous = NULL;
-    seq_80043EB0.note_free_list = &seq_nodes[0];
+    seq_free_notes.note_free_list = &seq_nodes[0];
     for (i = 0; i < MX_COUNT(seq_nodes); i++) {
         seq_nodes[i].previous = previous;
         if (previous != NULL) {

@@ -7,7 +7,7 @@
  * list and puts it on the free list at 0x801460E0.
  *
  * ROM: 0x800A3640 (204 bytes)
- * Native: the port lists are pak_note_lists[] and the free list pak_801460E0, a handle is a PakNoteHandle and its object a PakNote (the callback is its code
+ * Native: the port lists are pak_note_lists[] and the free list pak_note_free_list, a handle is a PakNoteHandle and its object a PakNote (the callback is its code
  * address `func`, called through the registry: ghost_entries_drop; the image is the member `enabled`, the N64 address of a heap payload). The callees take
  * N64 addresses (nat_map_n64). A port outside the four lists is a fault (NAT_AT); the next handle is read before the callback runs, as the original did.
  */
@@ -25,7 +25,7 @@ extern void pp_ghost_entries_drop(u32 identifier);   /* save/ghost_entries_drop.
 void pp_pak_notes_close_all(s32 index);
 
 NAT_LIST_CHECK(pak_note_lists_t, head, tail);
-NAT_LIST_CHECK(pak_801460E0_t, head, tail);
+NAT_LIST_CHECK(pak_note_free_list_t, head, tail);
 
 void pp_pak_notes_close_all(s32 index)
 {
@@ -40,7 +40,7 @@ void pp_pak_notes_close_all(s32 index)
         }
         pak_note_image_drop(object);
         pp_list_remove((NatList *)&NAT_AT(pak_note_lists, handle->note->port), handle);
-        pp_list_insert_before((NatList *)&pak_801460E0, handle, pak_801460E0.head);
+        pp_list_insert_before((NatList *)&pak_note_free_list, handle, pak_note_free_list.head);
         handle = next;
     }
 }

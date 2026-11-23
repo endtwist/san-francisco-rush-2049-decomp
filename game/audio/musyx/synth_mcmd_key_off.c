@@ -8,9 +8,9 @@
 #include "native/types.h"
 #include "native/nat.h"
 
-u8 pp_synth_mcmd_key_off(VoiceState *state, cmd_t *command);
+u8 pp_synth_mcmd_key_off(VoiceState *state, MacroCommand *command);
 
-u8 pp_synth_mcmd_key_off(VoiceState *state, cmd_t *command)
+u8 pp_synth_mcmd_key_off(VoiceState *state, MacroCommand *command)
 {
     (void)command;
     state->flags |= 128;

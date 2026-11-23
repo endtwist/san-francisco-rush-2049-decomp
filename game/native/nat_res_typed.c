@@ -65,8 +65,8 @@ void nat_res_typed_drop(int slot)
         u32 textures = nl_res_n64(t->res, o->textures);
         u32 palettes = nl_res_n64(t->res, o->palettes);
         int own_models = model_tabs[slot].ptr == o->models;
-        int own_textures = arr_80151AE8[slot].first == o->textures;
-        int own_palettes = arr_80138670[slot].pal == o->palettes;
+        int own_textures = texture_tabs[slot].first == o->textures;
+        int own_palettes = palette_tabs[slot].pal == o->palettes;
 
         for (i = 0; i < t->nhost; i++) {
             nat_foreign_remove(t->host[i]);
@@ -75,10 +75,10 @@ void nat_res_typed_drop(int slot)
             model_tabs[slot].ptr = (NlModel *)nat_map_host(models);
         }
         if (own_textures) {
-            arr_80151AE8[slot].first = (NlTexture *)nat_map_host(textures);
+            texture_tabs[slot].first = (NlTexture *)nat_map_host(textures);
         }
         if (own_palettes) {
-            arr_80138670[slot].pal = (NlPalette *)nat_map_host(palettes);
+            palette_tabs[slot].pal = (NlPalette *)nat_map_host(palettes);
         }
     }
     quarantine_put(t->res);

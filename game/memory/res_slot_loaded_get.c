@@ -17,12 +17,12 @@ s8 pp_res_slot_loaded_get(s32 arg0);
 /* The type flag (+3) of slot `arg0` when it has data and is marked loaded (+1); 0 otherwise. */
 s8 pp_res_slot_loaded_get(s32 arg0)
 {
-    const ResSlot *slot = &NAT_AT(arr_80156D38, arg0);
+    const ResSlot *slot = &NAT_AT(res_slots, arg0);
     if (slot->p0C == 0)
         return 0;
     if (slot->loaded == 0)
         return 0;
-    return slot->loaded_3;
+    return slot->has_object_tables;
 }
 
 PPRet pp_thunk_res_slot_loaded_get(const PPArg *a)

@@ -28,7 +28,7 @@ static inline void nat_stunt_award(s32 idx, s32 code)
     p->active = 1;
     p->time = race_clock;
     if (code != 11) {
-        s16 *count = &NAT_AT(p->cnt_20, code);
+        s16 *count = &NAT_AT(p->cnt, code);
 
         if (*count == 0 && p->count > 0) {
             p->mult = p->mult + 1;
@@ -61,25 +61,25 @@ static inline void nat_stunt_award(s32 idx, s32 code)
         hits = 0;
         if (p->no_bonus == 0) {
             for (i = 0; i < 10; i++) {
-                if (p->cnt_20[i] > 0) {
+                if (p->cnt[i] > 0) {
                     hits++;
                 }
-                p->hist[i] = (s16)(p->hist[i] + p->cnt_20[i]);
+                p->hist[i] = (s16)(p->hist[i] + p->cnt[i]);
             }
-            if ((p->cnt_20[0] != 0 || p->cnt_20[1] != 0 || p->cnt_20[2] != 0 || p->cnt_20[3] != 0 || p->cnt_20[4] != 0)
-                && p->wing <= 1.0f && (hits == 1 || (hits == 2 && p->cnt_20[9] != 0))) {
-                if (p->cnt_20[4] != 0) {
+            if ((p->cnt[0] != 0 || p->cnt[1] != 0 || p->cnt[2] != 0 || p->cnt[3] != 0 || p->cnt[4] != 0)
+                && p->wing <= 1.0f && (hits == 1 || (hits == 2 && p->cnt[9] != 0))) {
+                if (p->cnt[4] != 0) {
                     p->msg = 11;
                     p->mult = p->mult + 15;
-                } else if (p->cnt_20[0] != 0 || p->cnt_20[1] != 0) {
+                } else if (p->cnt[0] != 0 || p->cnt[1] != 0) {
                     p->mult = p->mult + 25;
                     p->msg = 13;
                 } else {
                     p->mult = p->mult + 25;
                     p->msg = 12;
                 }
-            } else if (p->cnt_20[9] != 0 || p->cnt_20[5] != 0 || p->cnt_20[0] != 0 || p->cnt_20[1] != 0 || p->cnt_20[2] != 0
-                       || p->cnt_20[3] != 0 || p->cnt_20[4] != 0) {
+            } else if (p->cnt[9] != 0 || p->cnt[5] != 0 || p->cnt[0] != 0 || p->cnt[1] != 0 || p->cnt[2] != 0
+                       || p->cnt[3] != 0 || p->cnt[4] != 0) {
                 if (p->wing == 0.0f) {
                     p->mult = p->mult + 7;
                     p->wing_msg = 1;
@@ -113,8 +113,8 @@ static inline void nat_stunt_award(s32 idx, s32 code)
         p->last = p->cur;
         p->wing_msg_prev = p->wing_msg;
         for (i = 0; i < 10; i++) {
-            p->prevcnt[i] = p->cnt_20[i];
-            p->cnt_20[i] = 0;
+            p->prevcnt[i] = p->cnt[i];
+            p->cnt[i] = 0;
         }
         p->msg = 0;
         p->wing_msg = 0;
@@ -124,7 +124,7 @@ static inline void nat_stunt_award(s32 idx, s32 code)
         p->cur = 0;
         p->wing = 0.0f;
         memset(&NAT_AT(stunt_tricks, idx), 0, sizeof NAT_AT(stunt_tricks, idx));   /* the N64 record is 124 bytes; its one unused word has no member */
-        stunt_tricks[idx].flags_0 = stunt_tricks[idx].flags_0 | 352321536;
+        stunt_tricks[idx].flags = stunt_tricks[idx].flags | 352321536;
     }
 }
 

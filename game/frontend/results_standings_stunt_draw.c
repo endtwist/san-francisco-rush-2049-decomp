@@ -5,7 +5,7 @@
  * Each print holds the ROM: 0x801461D0 display lock. Dispatched for game mode 4 by results_menu_draw.
  *
  * ROM: 0x80101D84 (1176 bytes)
- * Native: the player slot of each row is slots_80143F54_s1[row - 1].player, the scores are stunt_scores[slot].key / .best (the words at ROM: 0x8015204C and 0x80152040), the name is the string inside the note
+ * Native: the player slot of each row is finish_order[row - 1].player, the scores are stunt_scores[slot].key / .best (the words at ROM: 0x8015204C and 0x80152040), the name is the string inside the note
  * object the player's handle names (ProfileRef.slot->name, as results_standings_text); the colour of a cell box (4 bytes), the name buffer (204 bytes) and the number buffer (40 bytes)
  * are locals. The string stunt_drone_name and the formats fmt_stunt_score / fmt_stunt_best are ROM strings of the model; the header texts are entries of the language table.
  */
@@ -55,7 +55,7 @@ void pp_results_standings_stunt_draw(void)
             col[2] = 0;
             col[3] = 0xC0;
             if (c > 0 && r > 0) {
-                switch (NAT_AT(slots_80143F54_s1, r - 1).player) {
+                switch (NAT_AT(finish_order, r - 1).player) {
                 case 0: col[2] = 0x80; break;
                 case 1: col[0] = 0x80; break;
                 case 2: col[1] = 0x80; col[0] = 0x80; break;
@@ -78,13 +78,13 @@ void pp_results_standings_stunt_draw(void)
                 s32 slot;
 
                 slot_locked(11);
-                slot = NAT_AT(slots_80143F54_s1, r - 1).player;
+                slot = NAT_AT(finish_order, r - 1).player;
                 if (slot < num_humans) {
                     const default_car_t *handle;
 
-                    pp_text_color_set(NAT_AT(arr_801146AC, slot));
-                    slot = NAT_AT(slots_80143F54_s1, r - 1).player;
-                    handle = NAT_AT(players, slot).handle_48;
+                    pp_text_color_set(NAT_AT(player_text_colors, slot));
+                    slot = NAT_AT(finish_order, r - 1).player;
+                    handle = NAT_AT(players, slot).profile;
                     text = ((const ProfileRef *)handle)->slot->name;
                 } else {
                     text = stunt_drone_name;
@@ -108,7 +108,7 @@ void pp_results_standings_stunt_draw(void)
                 pp_text_color_set(1);
                 text = num;
                 {
-                    const RdlArg args[] = { { 'i', { .i = (s32)NAT_AT(stunt_scores, NAT_AT(slots_80143F54_s1, r - 1).player).key } }, { 0, { 0 } } };
+                    const RdlArg args[] = { { 'i', { .i = (s32)NAT_AT(stunt_scores, NAT_AT(finish_order, r - 1).player).key } }, { 0, { 0 } } };
 
                     pp_text_sprintf(num, fmt_stunt_score, args);
                 }
@@ -116,7 +116,7 @@ void pp_results_standings_stunt_draw(void)
                 pp_text_color_set(1);
                 text = num;
                 {
-                    const RdlArg args[] = { { 'i', { .i = (s32)NAT_AT(stunt_scores, NAT_AT(slots_80143F54_s1, r - 1).player).best } }, { 0, { 0 } } };
+                    const RdlArg args[] = { { 'i', { .i = (s32)NAT_AT(stunt_scores, NAT_AT(finish_order, r - 1).player).best } }, { 0, { 0 } } };
 
                     pp_text_sprintf(num, fmt_stunt_best, args);
                 }

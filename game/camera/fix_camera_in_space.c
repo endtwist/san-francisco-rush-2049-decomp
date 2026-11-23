@@ -21,21 +21,21 @@ void fix_camera_in_space(s16 mode, const CarData *object, const f32 *carpos, con
  * points it from there at the car at `carpos`. */
 void fix_camera_in_space(s16 mode, const CarData *object, const f32 *carpos, const f32 *matrix)
 {
-    s8 slot = object->slot_35C;
+    s8 slot = object->view_slot;
     fixed_camera_pos_t *fixed = &NAT_AT(fixed_camera_pos, slot);
     f32 offset[3];
     f32 length;
     f32 factor;
 
     if (mode == 0) {
-        NAT_AT(arr_8012E670, slot) = 0;
+        NAT_AT(fixed_cam_distance_rule, slot) = 0;
         fixed->x = carpos[0];
         fixed->y = carpos[1];
         fixed->z = carpos[2];
         return;
     }
     if (mode == 1) {
-        NAT_AT(arr_8012E670, slot) = 1;
+        NAT_AT(fixed_cam_distance_rule, slot) = 1;
         fixed->x = carpos[0];
         fixed->y = carpos[1];
         fixed->z = carpos[2];
@@ -45,10 +45,10 @@ void fix_camera_in_space(s16 mode, const CarData *object, const f32 *carpos, con
     offset[1] = fixed->y - carpos[1];
     offset[2] = fixed->z - carpos[2];
     NAT_AT(rear_view_blend, slot).blend = 0.0f;
-    if (NAT_AT(arr_8012E670, slot) != 0) {
+    if (NAT_AT(fixed_cam_distance_rule, slot) != 0) {
         length = sqrtf((offset[0] * offset[0] + offset[1] * offset[1]) + offset[2] * offset[2]);
         if (length != 0.0f) {
-            factor = ((length - 5.0e1f) * unk_801244D4 + 2.0e1f) / length;
+            factor = ((length - 5.0e1f) * fixed_cam_distance_gain + 2.0e1f) / length;
             offset[0] = offset[0] * factor;
             offset[1] = offset[1] * factor;
             offset[2] = offset[2] * factor;

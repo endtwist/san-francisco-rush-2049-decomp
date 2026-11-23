@@ -20,7 +20,7 @@
  * ROM: 0x800E05F0 (1328 bytes)
  *
  * Native: the car is a Car record (contact halfwords sviscode[0..2] and sviscode_3, the four wheel power values level_vj_level and
- * wheel_b..wheel_d), the wheel layer an element of arr_80140640. The layer helpers keep the original's mode tests.
+ * wheel_b..wheel_d), the wheel layer an element of car_wheel_layers. The layer helpers keep the original's mode tests.
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -56,7 +56,7 @@ static f32 power_of(const Car *model, s32 i)
     }
 }
 
-static void layer_set(arr_80140640_t *state, f32 level, f32 style)
+static void layer_set(CarWheelLayer *state, f32 level, f32 style)
 {
     if (level != state->level) {
         state->level = level;
@@ -68,7 +68,7 @@ static void layer_set(arr_80140640_t *state, f32 level, f32 style)
     }
 }
 
-static void layer_stop(arr_80140640_t *e, s32 mode)
+static void layer_stop(CarWheelLayer *e, s32 mode)
 {
     if (mode == 2)
         pp_snd_free(e->handle);
@@ -79,41 +79,41 @@ static void layer_stop(arr_80140640_t *e, s32 mode)
 
 void pp_car_sound_update(Car *model)
 {
-    s32 original_slot = model->slot_7C6;
+    s32 original_slot = model->slot;
     s32 slot;
-    arr_80140640_t *entry;
+    CarWheelLayer *entry;
     f32 style;
     f32 level;
     f32 weighted;
     f32 value;
     s32 i;
-    if (!sfx_enable.unk_0)
+    if (!sfx_enable.enabled)
         return;
-    if (NAT_AT(arr_8010FFCC, original_slot)) {
-        NAT_AT(arr_8010FFCC, original_slot) = 0;
+    if (NAT_AT(car_sound_skip_next, original_slot)) {
+        NAT_AT(car_sound_skip_next, original_slot) = 0;
         return;
     }
-    NAT_AT(arr_8010FFCC, original_slot) = 1;
+    NAT_AT(car_sound_skip_next, original_slot) = 1;
     if (!NAT_AT(sfx_ready, original_slot))
         return;
     pp_car_engine_sound_update(model);
-    slot = model->slot_7C6;
+    slot = model->slot;
     if (model->kind == 2) {
         style = 0.5f;
         level = value = 0.0f;
         for (i = 0; i < 4; i++) {
             if (contact_of(model, i) == 0) {
-                weighted = power_of(model, i) * NAT_AT(arr_8011F060, i);
-                value = (weighted - NAT_AT(arr_8011F060, i) / 2.0f) + (f32)1;
+                weighted = power_of(model, i) * NAT_AT(wheel_sound_weights, i);
+                value = (weighted - NAT_AT(wheel_sound_weights, i) / 2.0f) + (f32)1;
                 style = style < value ? value : style;
                 value = weighted * 0.6f;
                 level = level < value ? value : level;
             }
         }
-        entry = &NAT_AT(arr_80140640, slot);
+        entry = &NAT_AT(car_wheel_layers, slot);
         if (entry->handle == -1 && level > 0.0f) {
             if (model->kind == 2)
-                entry->handle = (s32)pp_snd_play(36, (s32)model->slot_7C6, 2, 2);
+                entry->handle = (s32)pp_snd_play(36, (s32)model->slot, 2, 2);
             else
                 entry->handle = (s32)pp_voice_play_3d(model->RWR, 0, 4.0e2f, 0.0f, 1.0f, 0.0f, 36, slot, 0, 130);
         }
@@ -135,20 +135,20 @@ void pp_car_sound_update(Car *model)
         return;
     rf_car_surface_layers(model);
     car_impact_feedback(model);
-    if (timer_sec < NAT_AT(arr_80110020, original_slot))
-        NAT_AT(arr_80110020, original_slot) = 0.0f;
-    if (!(model->flags & 16) && (NAT_AT(players, original_slot).edge & (u32)NAT_AT(players, original_slot).unk_38) &&
-        timer_sec - NAT_AT(arr_80110020, original_slot) > 0.1f) {
-        NAT_AT(arr_80110020, original_slot) = timer_sec;
-        NAT_AT(arr_801407E0, original_slot) =
+    if (timer_sec < NAT_AT(horn_last_time, original_slot))
+        NAT_AT(horn_last_time, original_slot) = 0.0f;
+    if (!(model->flags & 16) && (NAT_AT(players, original_slot).edge & (u32)NAT_AT(players, original_slot).horn) &&
+        timer_sec - NAT_AT(horn_last_time, original_slot) > 0.1f) {
+        NAT_AT(horn_last_time, original_slot) = timer_sec;
+        NAT_AT(horn_handle, original_slot) =
             (s32)pp_snd_play(NAT_AT(car_tex_index, 81 + original_slot * 13 + model->car_type) + 26, original_slot, 1, 4);
     }
     if (model->bog_state == 1) {
-        NAT_AT(arr_801407C0, original_slot) = (s32)pp_snd_play(25, original_slot, 2, 1);
+        NAT_AT(bog_sound_handle, original_slot) = (s32)pp_snd_play(25, original_slot, 2, 1);
         model->bog_state = 2;
     } else if (model->bog_state == 3) {
-        pp_snd_free(NAT_AT(arr_801407C0, original_slot));
-        NAT_AT(arr_801407C0, original_slot) = -1;
+        pp_snd_free(NAT_AT(bog_sound_handle, original_slot));
+        NAT_AT(bog_sound_handle, original_slot) = -1;
         model->bog_state = 0;
     }
 }

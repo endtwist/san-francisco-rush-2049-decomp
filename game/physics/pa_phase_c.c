@@ -24,14 +24,14 @@
 
 void phys_phase_c(Car *car);
 #define RUN(first, last, n) (offsetof(Car, last) == offsetof(Car, first) + sizeof(f32) * ((n) - 1))
-_Static_assert(RUN(TIREFORCE_0_x, TIREFORCE_3_z_90, 12), "the tire forces are not twelve consecutive floats");
-_Static_assert(RUN(BODYFORCE_0_x, BODYFORCE_3_z_F0, 12), "the body forces are not twelve consecutive floats");
-_Static_assert(RUN(F_x_10, F_z, 3), "F is not three consecutive floats");
+_Static_assert(RUN(TIREFORCE_0_x, TIREFORCE_3_z, 12), "the tire forces are not twelve consecutive floats");
+_Static_assert(RUN(BODYFORCE_0_x, BODYFORCE_3_z, 12), "the body forces are not twelve consecutive floats");
+_Static_assert(RUN(F_x, F_z, 3), "F is not three consecutive floats");
 _Static_assert(RUN(GRW_x, GRW_z, 3), "GRW is not three consecutive floats");
-_Static_assert(RUN(G_x_208, G_z_210, 3), "G is not three consecutive floats");
-_Static_assert(RUN(D_x_58, D_z_60, 3), "D is not three consecutive floats");
+_Static_assert(RUN(G_x, G_z, 3), "G is not three consecutive floats");
+_Static_assert(RUN(D_x, D_z, 3), "D is not three consecutive floats");
 _Static_assert(RUN(CENTERFORCE_x, CENTERFORCE_z, 3), "the centre force is not three consecutive floats");
-_Static_assert(RUN(UV_00_2EC, UV_22_30C, 9), "UV is not nine consecutive floats");
+_Static_assert(RUN(UV_00, UV_22, 9), "UV is not nine consecutive floats");
 
 void (mat3_mul_vec3)(const f32 *vec, f32 *out, const f32 *mat);
 
@@ -59,7 +59,7 @@ static void rear_blend(const Car *car, f32 *wz, s32 code, f32 t)
 void phys_phase_c(Car *car)
 {
     f32 *const tf = &car->TIREFORCE_0_x;
-    f32 *const f = &car->F_x_10;
+    f32 *const f = &car->F_x;
     f32 *const bf = &car->BODYFORCE_0_x;
     f32 fp[3];                                  /* the summed body forces */
     s32 i;
@@ -68,8 +68,8 @@ void phys_phase_c(Car *car)
         f32 t = (tf[8] + tf[11]) * 0.5f;        /* z of the rear tires 2 and 3 */
 
         if (t > 0.0f) {
-            rear_blend(car, &tf[8], car->roadcode_3_618, t);
-            rear_blend(car, &tf[11], car->roadcode_2_614, t);
+            rear_blend(car, &tf[8], car->roadcode_3, t);
+            rear_blend(car, &tf[11], car->roadcode_2, t);
         }
     }
     for (i = 0; i < 3; i++)
@@ -77,15 +77,15 @@ void phys_phase_c(Car *car)
     vadd_to(f, tf + 6);
     vadd_to(f, tf + 9);
     car->GRW_y = car->mass_scale * force_scale * -1.0f;
-    if (car->state_3F8 != 0 && car->RWR[1] <= car->lastRWR_y) {
-        s32 row = car->kind == 2 ? car->slot_7C6 + 1 : 0;
+    if (car->wing_deployed != 0 && car->RWR[1] <= car->lastRWR_y) {
+        s32 row = car->kind == 2 ? car->slot + 1 : 0;
         s8 k = car_param_idx.v[NAT_IDX(row * 13 + car->car_type, 68)];
 
         car->GRW_y = car->GRW_y * NAT_AT(gravity_gear_scale, k);
     }
-    (mat3_mul_vec3)(&car->GRW_x, &car->G_x_208, &car->UV_00_2EC);
-    vadd_to(f, &car->G_x_208);
-    vadd_to(f, &car->D_x_58);
+    (mat3_mul_vec3)(&car->GRW_x, &car->G_x, &car->UV_00);
+    vadd_to(f, &car->G_x);
+    vadd_to(f, &car->D_x);
     for (i = 0; i < 3; i++)
         fp[i] = bf[i] + bf[3 + i];
     vadd_to(fp, bf + 6);

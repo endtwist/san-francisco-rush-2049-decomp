@@ -14,8 +14,8 @@
 #include "native/nat_buf.h"
 #include "native/nat_str.h"
 #include "render/rdl_text.h"
-arr_80116DE4_t * pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
-void pp_ui_box_move_record(const arr_80116DE4_t *box, s32 x1, s32 y1, s32 x2, s32 y2);   /* frontend/ui_box_move.c */
+UiBox * pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
+void pp_ui_box_move_record(const UiBox *box, s32 x1, s32 y1, s32 x2, s32 y2);   /* frontend/ui_box_move.c */
 s32 pp_text_width(const u8 *str, s16 maxlen);
 
 s32 pp_text_font_set(s32 selection);
@@ -35,7 +35,7 @@ void pp_options_title_box_place(void)
     pp_text_font_set(13);
     nat_text_lock_give();
     if (options_menu.controller_removed != 0) {
-        const RdlArg args[] = { { 'i', { .i = (s32)((u32)unk_8015698C + 1u) } }, { 'p', { .p = nat_str_entry(lang_text.strs, 0x3A4) } }, { 0, { 0 } } };
+        const RdlArg args[] = { { 'i', { .i = (s32)((u32)menu_player + 1u) } }, { 'p', { .p = nat_str_entry(lang_text.strs, 0x3A4) } }, { 0, { 0 } } };
 
         pp_text_sprintf(buf, fmt_options_box, args);
         w = (u32)pp_text_width(buf, -1);

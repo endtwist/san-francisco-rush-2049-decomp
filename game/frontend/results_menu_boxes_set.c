@@ -15,7 +15,7 @@
 #include "native/nat_locks.h"
 #include "rom_calls.h"
 s16 pp_text_line_height(void);
-arr_80116DE4_t * pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
+UiBox * pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
 void pp_ui_boxes_release_all(s32 arg0);
 s32 pp_results_menu_row_enabled(s32 row);
 s32 pp_text_width(const u8 *str, s16 maxlen);
@@ -41,8 +41,8 @@ void pp_results_menu_boxes_set(s32 mode)
     if (results_menu.mode == 1) {
         nat_font_set_locked(13);
         width = pp_text_width(nat_str_entry(lang_text.strs, 252), -1);
-        x = unk_80114724;
-        y = unk_80114725;
+        x = results_menu_x;
+        y = results_menu_y;
         h = (s16)pp_text_line_height();
         pp_ui_box_create(x - width / 2 - 8, y - 4, width / 2 + x + 8, h + y + 4, 176, 0, 0, 0);
         nat_font_set_locked(10);

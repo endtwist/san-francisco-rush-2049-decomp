@@ -43,7 +43,7 @@ void carsetup(Car *m);
 /* traction_type_factor_get (ROM 0x800D0A1C): the table by the vehicle's traction type */
 static f32 traction_type_factor_get(const Car *m)
 {
-    return arr_8011121C[NAT_IDX(m->traction_type, 5)];
+    return traction_rolling_resistance[NAT_IDX(m->traction_type, 5)];
 }
 
 /* carsetup @ 0x800D0BA0 */
@@ -51,13 +51,13 @@ void carsetup(Car *m)
 {
     CarTireRef tire[4] = { car_tire_ref(m, 0), car_tire_ref(m, 1), car_tire_ref(m, 2), car_tire_ref(m, 3) };
     f32 *const brake_gain[4] = { &m->brakegain_0, &m->brakegain_1, &m->brakegain_2, &m->brakegain_3 };
-    f32 *const compression[4] = { &m->suscomp_0, &m->suscomp_1_5D0, &m->suscomp_2, &m->suscomp_3 };
+    f32 *const compression[4] = { &m->suscomp_0, &m->suscomp_1, &m->suscomp_2, &m->suscomp_3 };
     f32 *const tire_velocity[4][3] = {
-        { &m->TIREV_0_x, &m->TIREV_0_y_98, &m->TIREV_0_z }, { &m->TIREV_1_x_A0, &m->TIREV_1_y, &m->TIREV_1_z_A8 },
+        { &m->TIREV_0_x, &m->TIREV_0_y, &m->TIREV_0_z }, { &m->TIREV_1_x, &m->TIREV_1_y, &m->TIREV_1_z },
         { &m->TIREV_2_x, &m->TIREV_2_y, &m->TIREV_2_z }, { &m->TIREV_3_x, &m->TIREV_3_y, &m->TIREV_3_z } };
     f32 *const tire_force[3][3] = {
-        { &m->TIREFORCE_1_x_70, &m->TIREFORCE_1_y, &m->TIREFORCE_1_z_78 }, { &m->TIREFORCE_2_x, &m->TIREFORCE_2_y_80, &m->TIREFORCE_2_z_84 },
-        { &m->TIREFORCE_3_x_88, &m->TIREFORCE_3_y, &m->TIREFORCE_3_z_90 } };
+        { &m->TIREFORCE_1_x, &m->TIREFORCE_1_y, &m->TIREFORCE_1_z }, { &m->TIREFORCE_2_x, &m->TIREFORCE_2_y, &m->TIREFORCE_2_z },
+        { &m->TIREFORCE_3_x, &m->TIREFORCE_3_y, &m->TIREFORCE_3_z } };
     const CarSpec *car;
     const bounds_t *size;
     f32 mass_delta;
@@ -68,14 +68,14 @@ void carsetup(Car *m)
     s32 i;
 
     if (m->kind == 2)
-        mode = m->slot_7C6 + 1;
+        mode = m->slot + 1;
     else
         mode = 0;
     type = m->car_type;
     car = car_spec_table[NAT_IDX(type, 13)].spec;
-    m->params = &car_tunes[NAT_IDX(m->tune_type_B, 3)];
+    m->params = &car_tunes[NAT_IDX(m->tune_type, 3)];
     m->tires = (CarSpec *)car;
-    m->unk_5b8 = car_param_vals.v[NAT_IDX(car_param_idx.v[NAT_IDX(mode * 13 + type, 68)], 3)];
+    m->wing_torque_gain = car_param_vals.v[NAT_IDX(car_param_idx.v[NAT_IDX(mode * 13 + type, 68)], 3)];
     m->mass_scale = car_mass_scale_calc(m);
     mass_delta = mass_part_value[NAT_IDX(m->mass_type, 6)].value - k_car_mass.part_reference_spring;
     type = m->car_type;
@@ -89,14 +89,14 @@ void carsetup(Car *m)
     resistance = antispin_gain_get(m);
     m->drag = resistance;
     m->rolling_resistance = traction_type_factor_get(m);
-    m->wheelbase_5C8 = car->tire_positions[0] - car->tire_positions[2];
+    m->wheelbase = car->tire_positions[0] - car->tire_positions[2];
     size = &bounds[type];
     m->BODYR_0_x = m->BODYR_2_x = size->side;
-    m->BODYR_1_x_100 = m->BODYR_3_x_118 = -size->side;
-    m->BODYR_0_y_F8 = m->BODYR_1_y = size->height;
-    m->BODYR_2_y_110 = m->BODYR_3_y = size->height;
-    m->BODYR_0_z = m->BODYR_1_z_108 = size->front;
-    m->BODYR_2_z = m->BODYR_3_z_120 = -size->rear;
+    m->BODYR_1_x = m->BODYR_3_x = -size->side;
+    m->BODYR_0_y = m->BODYR_1_y = size->height;
+    m->BODYR_2_y = m->BODYR_3_y = size->height;
+    m->BODYR_0_z = m->BODYR_1_z = size->front;
+    m->BODYR_2_z = m->BODYR_3_z = -size->rear;
     max_length = size->rear < size->front ? size->front : size->rear;
     m->colrad = sqrtf((max_length * max_length + size->side * size->side) + size->height * size->height);
     for (i = 0; i < 4; i++) {
@@ -107,7 +107,7 @@ void carsetup(Car *m)
             tire_constants(m, i, -car->tire_positions[i + 2]);
         else
             tire_constants(m, i, car->tire_positions[i - 2]);
-        *tire[i].angvel = m->V_z_48 / *tire[i].tradius;
+        *tire[i].angvel = m->V_z / *tire[i].tradius;
         *compression[i] = 0.0f;
         *tire_velocity[i][0] = 0.0f;
         *tire_velocity[i][1] = 0.0f;
@@ -120,16 +120,16 @@ void carsetup(Car *m)
     m->GRW_z = 0.0f;
     m->GRW_x = 0.0f;
     m->GRW_y = -m->mass;
-    m->gear_730 = 0;
+    m->mainin_gear = 0;
     m->commandgear = 0;
-    m->state_3F8 = 0;
+    m->wing_deployed = 0;
     m->idt_638_ = 0.0f;
-    m->D_x_58 = 0.0f;
+    m->D_x = 0.0f;
     m->D_y = 0.0f;
-    m->D_z_60 = 0.0f;
-    m->G_x_208 = 0.0f;
+    m->D_z = 0.0f;
+    m->G_x = 0.0f;
     m->G_y = 0.0f;
-    m->G_z_210 = 0.0f;
+    m->G_z = 0.0f;
     m->CENTERMOMENT_x = 0.0f;
     m->CENTERMOMENT_y = 0.0f;
     m->CENTERMOMENT_z = 0.0f;
@@ -139,9 +139,9 @@ void carsetup(Car *m)
         *tire_force[i][2] = 0.0f;
     }
     m->TIREFORCE_0_x = 0.0f;
-    m->TIREFORCE_0_y_68 = 0.0f;
+    m->TIREFORCE_0_y = 0.0f;
     m->TIREFORCE_0_z = 0.0f;
-    m->brake_3D4 = 0.0f;
+    m->brake = 0.0f;
     m->engtorque = 0.0f;
     m->clutchtorque = 0.0f;
     m->clutchangvel = 0.0f;

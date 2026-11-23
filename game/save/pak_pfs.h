@@ -25,7 +25,7 @@
 static inline void pak_pfs_load(OSPfs *pfs, const PakState *p)
 {
     pfs->status = p->pfs_status;
-    pfs->queue = p->unk_4;
+    pfs->queue = p->pfs_queue;
     pfs->channel = p->channel;
     memcpy(pfs->id, p->pfs_id, sizeof pfs->id);
     memcpy(pfs->label, p->pfs_label, sizeof pfs->label);
@@ -42,7 +42,7 @@ static inline void pak_pfs_load(OSPfs *pfs, const PakState *p)
 static inline void pak_pfs_store(PakState *p, const OSPfs *pfs)
 {
     p->pfs_status = pfs->status;
-    p->unk_4 = pfs->queue;
+    p->pfs_queue = pfs->queue;
     p->channel = pfs->channel;
     memcpy(p->pfs_id, pfs->id, sizeof pfs->id);
     memcpy(p->pfs_label, pfs->label, sizeof pfs->label);

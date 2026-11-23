@@ -13,7 +13,7 @@
 #include "native/nat_bounds.h"
 #include "native/nat.h"
 void pp_menu_input_sound_play(s32 arg0);
-void pp_ui_box_release(arr_80116DE4_t *box);
+void pp_ui_box_release(UiBox *box);
 void pp_results_screen_mode_set(s32 mode);
 
 void pp_unlocks_msg_update(void);
@@ -41,7 +41,7 @@ void pp_unlocks_msg_update(void)
             done = 0;
     }
     if (done == 1) {
-        if (results_80143CE8.circuit_code_ready)
+        if (circuit_code.circuit_code_ready)
             pp_results_screen_mode_set(2);
         else if (game_mode == 0 || game_mode == 3 || game_mode == 2)
             pp_results_screen_mode_set(3);

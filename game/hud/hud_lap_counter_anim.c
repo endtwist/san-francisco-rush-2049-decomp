@@ -47,11 +47,11 @@ s32 pp_hud_lap_counter_anim(s32 arg0)
     }
     for (i = 0; i < nplayers; i++) {
         s32 x, y;
-        const RdlArg lap_args[] = { { 'i', { .i = cars[i].laps_7E8 + 1 } }, { 'i', { .i = total_laps } }, { 0, { .i = 0 } } };
+        const RdlArg lap_args[] = { { 'i', { .i = cars[i].laps + 1 } }, { 'i', { .i = total_laps } }, { 0, { .i = 0 } } };
 
-        if (total_laps == cars[i].laps_7E8)
+        if (total_laps == cars[i].laps)
             continue;
-        if (game_car[i].place_locked_EF == 1)
+        if (game_car[i].place_locked == 1)
             continue;
         x = lap_xy[nplayers - 1][i][0];
         y = lap_xy[nplayers - 1][i][1];

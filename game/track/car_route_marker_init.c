@@ -21,7 +21,7 @@ void car_route_marker_init(const Car *car, s16 point);
 /* car_route_marker_init @ 0x800C4C9C */
 void car_route_marker_init(const Car *car, s16 point)
 {
-    CarData *gc = &game_car[NAT_IDX(car->slot_7C6, 6)];
+    CarData *gc = &game_car[NAT_IDX(car->slot, 6)];
 
     gc->nav_point = (s32)(((u32)(u16)point << 16) | 0xFFFFu);   /* s16 +824 = point, s16 +826 = -1 */
     gc->nav_switch_time = race_clock;

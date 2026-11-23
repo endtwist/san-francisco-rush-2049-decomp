@@ -17,15 +17,15 @@ u32 pp_sndFXCheck(u32 value);
 
 s32 pp_voice_is_active(s32 id);
 
-/* True while the voice with this id is playing: it holds a slot of the voice table (rec57) and, once started, its effect is live. */
+/* True while the voice with this id is playing: it holds a slot of the voice table (voice_slots_view) and, once started, its effect is live. */
 s32 pp_voice_is_active(s32 id)
 {
     u8 slot;
     if (id != -1) {
         slot = (u8)id;
-        if (slot < sizeof rec57 / sizeof rec57[0] && id == rec57[slot].unk_8) {
-            if (rec57[slot].unk_1 != 0)
-                return pp_sndFXCheck((u32)rec57[slot].unk_10) != (u32)-1;
+        if (slot < sizeof voice_slots_view / sizeof voice_slots_view[0] && id == voice_slots_view[slot].handle) {
+            if (voice_slots_view[slot].hold != 0)
+                return pp_sndFXCheck((u32)voice_slots_view[slot].fx_handle) != (u32)-1;
             return 1;
         }
     }

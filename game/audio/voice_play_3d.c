@@ -3,7 +3,7 @@
  *
  * Returns -1 if the voice-manager buffer is not set up or no voice entity is free. Otherwise, under the sound command lock: takes an entity
  * (voice_entity_alloc) and stores the position (3 floats at pos), the volume and two pan values clamped to 0..1; takes a command from the pool
- * (kind 2, carrying value) and a sound node (index, other, mode, the sound code from the table arr_8011F5CC); links node and entity; the node's
+ * (kind 2, carrying value) and a sound node (index, other, mode, the sound code from the table sound_looped_flags); links node and entity; the node's
  * tag is the handle returned and also stored in the entity. After unlocking, posts the command to the sound thread queue, then locks
  * again and inserts the entity into the active list if it was not already active. The a1 and a3 arguments are not used.
  * snd_node_alloc (takes a node from the free list, stamps a new generation into its handle, defaults its fields and moves it to
@@ -44,12 +44,12 @@ s32 pp_voice_play_3d(const f32 *pos, u32 a1, f32 volume, f32 a3, f32 x, f32 y, u
         nat_snd_lock_give();
         return -1;
     }
-    cam->x_c = pos[0];
-    cam->y_10 = pos[1];
+    cam->x = pos[0];
+    cam->y = pos[1];
     cam->z = pos[2];
     cam->volume = volume;
-    cam->x_1c = x < 0.0f ? 0.0f : (1.0f < x ? 1.0f : x);
-    cam->y_20 = y < 0.0f ? 0.0f : (1.0f < y ? 1.0f : y);
+    cam->gain_near = x < 0.0f ? 0.0f : (1.0f < x ? 1.0f : x);
+    cam->gain_far = y < 0.0f ? 0.0f : (1.0f < y ? 1.0f : y);
     cam->f36 = 1.0f;
     object = pp_snd_cmd_alloc();
     object->kind = 2;
@@ -57,13 +57,13 @@ s32 pp_voice_play_3d(const f32 *pos, u32 a1, f32 volume, f32 a3, f32 x, f32 y, u
     node = pp_snd_node_alloc();
     object->node = node;
     node->mode = 1;
-    node->unk_34 = index;
-    node->unk_38 = other;
-    node->unk_1b = mode;
+    node->sound_index = index;
+    node->owner_slot = other;
+    node->base_priority = mode;
     node->state_s32 = 1;
-    node->unk_18_u8 = 0;
+    node->paused_u8 = 0;
     node->msg_count = 1;
-    node->looped = (s8)NAT_AT(arr_8011F5CC, index);
+    node->looped = (s8)NAT_AT(sound_looped_flags, index);
     object->f8 = 0.0f;
     object->f12 = 0.0f;
     object->f16 = -2.0f;

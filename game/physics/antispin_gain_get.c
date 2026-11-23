@@ -19,7 +19,7 @@ f32 antispin_gain_get(const Car *car);
 /* antispin_gain_get @ 0x800D0A34 */
 f32 antispin_gain_get(const Car *car)
 {
-    f32 gain = antispin_gain[NAT_IDX(car->traction_type, 5)].gain[NAT_IDX(car->tune_type_B, 3)];
+    f32 gain = antispin_gain[NAT_IDX(car->traction_type, 5)].gain[NAT_IDX(car->tune_type, 3)];
     s8 body_class = car_type_body_class[NAT_IDX(car->car_type, 16)].class;
     if (body_class == 0)
         gain = gain + k_antispin.gain_plus;

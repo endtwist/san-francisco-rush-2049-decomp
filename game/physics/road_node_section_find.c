@@ -10,7 +10,7 @@
  * Nothing is clamped.
  *
  * Native: the graph is road_graph (branch_count and the RoadBranchTable the word at +4 points at, spec: 1916 branches of 16 bytes), the walk
- * record arr_80143A88[24], the checkpoints checkpoints[] (node, second_point) and cp_hdr.count; the section result goes through the
+ * record road_walk_nodes[24], the checkpoints checkpoints[] (node, second_point) and cp_hdr.count; the section result goes through the
  * caller's pointer. No session reaches the function (the graph code uses its own file-local copy): never called.
  *
  * ROM: 0x800B9A0C (344 bytes)  road_node_section_find
@@ -43,9 +43,9 @@ static s32 road_node_walk_check(s32 node, s32 depth)
         if ((next >= 0 && branch(next)->type == 0) || (prev >= 0 && branch(prev)->type == 0))
             return 0;
     }
-    arr_80143A88[NAT_IDX(depth, 24)] = node;
+    road_walk_nodes[NAT_IDX(depth, 24)] = node;
     for (i = 0; i < depth; i++) {
-        if (node == arr_80143A88[i])
+        if (node == road_walk_nodes[i])
             return 0;
     }
     return 1;

@@ -71,12 +71,12 @@ extern void fe_track_light(s32 snap);                                         /*
 #define OPTION_COUNT 20
 #define TRACK_RESOURCE_BASE 0x9E  /* the resource of track v is 0x9E + v */
 #define BLIT_DESCRIPTORS 0x11
-#define ATTRACT_MODE (unk_80156994)   /* the attract demo is running (named by its use here) */
-#define SPIN_STEP (unk_80142726)      /* the list's spin step setting: 0 = one unit a frame, else five times it */
-#define MAP_MAX_Z (hud_801407B8.map_max_z)
-#define MAP_MIN_Z (unk_801407D8)
+#define ATTRACT_MODE (expansion_pak)   /* the attract demo is running (named by its use here) */
+#define SPIN_STEP (wind_level)      /* the list's spin step setting: 0 = one unit a frame, else five times it */
+#define MAP_MAX_Z (map_z_bounds.map_max_z)
+#define MAP_MIN_Z (map_min_z)
 
-_Static_assert(offsetof(options_t, unk_28) - offsetof(options_t, track_value) == OPTION_COUNT - 1, "the track options are consecutive bytes");
+_Static_assert(offsetof(options_t, battle_penalty_option) - offsetof(options_t, track_value) == OPTION_COUNT - 1, "the track options are consecutive bytes");
 
 /* track_setup_values */
 enum {
@@ -119,7 +119,7 @@ static void m_identity(f32 *m)
 /* the last bank of the language resource: the screen's text resources are looked up in banks 0 .. last */
 static s8 last_bank(void)
 {
-    return (s8)(lang.unk_0_0 - 1);
+    return (s8)(lang.language - 1);
 }
 
 static s32 unl_track(s32 idx)
@@ -133,7 +133,7 @@ static s32 unl_track(s32 idx)
 /* the profile slot of a player (the typed handle chain of the pak layer: its first word is the profile object) */
 static ProfileRef *profile_of(s32 player)
 {
-    return (ProfileRef *)NAT_AT(players, player).handle_48;
+    return (ProfileRef *)NAT_AT(players, player).profile;
 }
 
 /* the record of the resource a name finds (the model of a venue or a row text) */
@@ -776,7 +776,7 @@ void fe_track_setup(void)
     track_row_cursor = 0;
     track_row_top = 0;
     track_list_moving = 0;
-    fe_ovl_803B9A84.track_select_shown_venue = 0xFFFFFFFFu;
+    fe_menu_state.track_select_shown_venue = 0xFFFFFFFFu;
     track_row_count = 0;
     for (i = 0; i < ROW_COUNT; i++) {
         s32 n;
@@ -912,7 +912,7 @@ void fe_track_setup(void)
     (controller_and_player_input_clear)();
     fe_ovl.track_select_set_up = 1;
     v = track_index;
-    fe_ovl_803B9A84.track_select_shown_venue = 0xFFFFFFFFu;
+    fe_menu_state.track_select_shown_venue = 0xFFFFFFFFu;
     track_select_target_venue = (u32)v;
     track_venue_blend = 0.0f;
 }

@@ -5,8 +5,8 @@
  * moving the camera smoothly behind it. The camera vector at 0x801526A8[view]
  * is also written here.
  *
- * Native: the car is a CarData (view slot, camera mode, matrix, position), the per-view state is the members of arr_8012E690 (the point the
- * camera moves from), arr_8012E6C8 (phase), arr_8012E6E8 (time in the phase) and arr_801108C8 (phase lengths); the vectors the original kept
+ * Native: the car is a CarData (view slot, camera mode, matrix, position), the per-view state is the members of steady_cam_pos (the point the
+ * camera moves from), steady_cam_leg (phase), steady_cam_leg_time (time in the phase) and steady_cam_leg_length (phase lengths); the vectors the original kept
  * in its frame are locals. The profile of the car's player is the typed chain of profile_types.h, a parameter (the thunk builds it from
  * the player's handle word, as player_coin_count's does). The camera offset behind the car is the private copy of update_rear_camera that
  * DeathCam and UpdateCarObj hold too (ROM 0x800E92C8, 788 bytes); the callees are the native functions, called directly.
@@ -47,12 +47,12 @@ static void rear_camera_offset(const CarData *car, f32 ab, f32 AB, f32 *camoff)
     f32 b;
     f32 fact;
     f32 magvel;
-    s32 pl = car->slot_35C;
+    s32 pl = car->view_slot;
 
     if (car->render_state == 8)
         magvel = (f32)0;
     else
-        magvel = sqrtf(car->dir_14[0] * car->dir_14[0] + car->dir_14[2] * car->dir_14[2]);
+        magvel = sqrtf(car->vel[0] * car->vel[0] + car->vel[2] * car->vel[2]);
     if (magvel <= 1.0e2f) {
         u[0] = 0.0f;
         u[1] = AB;
@@ -68,16 +68,16 @@ static void rear_camera_offset(const CarData *car, f32 ab, f32 AB, f32 *camoff)
     }
     if (magvel > (f32)1) {
         if (car->render_state == 4) {
-            u[0] = car->V_A4[2];
-            u[1] = car->V_A4[1];
+            u[0] = car->V[2];
+            u[1] = car->V[1];
             u[2] = 0.0f;
             vec3_mul_mat3(u, v, car->matrix);
             v[0] = -v[0];
             v[2] = -v[2];
         } else {
-            v[0] = car->dir_14[0];
-            v[1] = car->dir_14[1];
-            v[2] = car->dir_14[2];
+            v[0] = car->vel[0];
+            v[1] = car->vel[1];
+            v[2] = car->vel[2];
             if (ab < (f32)0)
                 v[1] = -v[1];
             mat3_mul_vec3(v, u, car->matrix);
@@ -122,10 +122,10 @@ static void rear_camera_offset(const CarData *car, f32 ab, f32 AB, f32 *camoff)
 
 /* steady_move_cam @ 0x800E95DC: `pos` is the view's camera position (the Initialize mode, 0, takes the start point in it and leaves it as the
  * offset from the car), `uvs` the car's orientation for cam_view_follow. Phases: 0 and 1 move the camera from `from` toward the point behind the
- * car (phase 0) or toward the rear offset (phase 1) over the time arr_801108C8[phase]; 2 hands the view back to the profile's view mode. */
+ * car (phase 0) or toward the rear offset (phase 1) over the time steady_cam_leg_length[phase]; 2 hands the view back to the profile's view mode. */
 void steady_move_cam(s16 mode, CarData *car, f32 *pos, const f32 *uvs, const ProfileOwner *owner)
 {
-    s32 pl = car->slot_35C;
+    s32 pl = car->view_slot;
     f32 step[3];            /* the vector of the frame's table slot of this player: where the camera is still to go */
     f32 aim[3];
     f32 rel[3];
@@ -133,43 +133,43 @@ void steady_move_cam(s16 mode, CarData *car, f32 *pos, const f32 *uvs, const Pro
     s32 i;
 
     if (mode == 0) {
-        NAT_AT(arr_8012E690, pl).x = pos[0];
-        NAT_AT(arr_8012E690, pl).y = pos[1];
-        NAT_AT(arr_8012E690, pl).z = pos[2];
+        NAT_AT(steady_cam_pos, pl).x = pos[0];
+        NAT_AT(steady_cam_pos, pl).y = pos[1];
+        NAT_AT(steady_cam_pos, pl).z = pos[2];
         for (i = 0; i < 3; i++)
-            NAT_AT(views, pl).v84_84[i] = pos[i];
+            NAT_AT(views, pl).eye_smoothed[i] = pos[i];
         for (i = 0; i < 3; i++)
             pos[i] = pos[i] - car->pos[i];
         LookInDir(pos, (f32 (*)[3])NAT_AT(views, pl).right);
-        NAT_AT(arr_8012E6C8, pl) = 0;
-        NAT_AT(arr_8012E6E8, pl) = 0.0f;
+        NAT_AT(steady_cam_leg, pl) = 0;
+        NAT_AT(steady_cam_leg_time, pl) = 0.0f;
         return;
     }
-    switch (NAT_AT(arr_8012E6C8, pl)) {
+    switch (NAT_AT(steady_cam_leg, pl)) {
     case 0:
         /* the offset the call computes is not used in this phase: its effect is the rear-view blend */
-        rear_camera_offset(car, NAT_AT(chase_cam_801526F8, pl).offset_axis_scale, NAT_AT(chase_cam, pl).offset_dir_scale, camoff);
+        rear_camera_offset(car, NAT_AT(chase_cam_axis, pl).offset_axis_scale, NAT_AT(chase_cam, pl).offset_dir_scale, camoff);
         aim[0] = car->pos[0] - car->matrix[6] * 4.0e1f;
         aim[1] = car->pos[1] + 5.0f;
         aim[2] = car->pos[2] - car->matrix[8] * 4.0e1f;
-        step[0] = aim[0] - NAT_AT(arr_8012E690, pl).x;
-        step[1] = aim[1] - NAT_AT(arr_8012E690, pl).y;
-        step[2] = aim[2] - NAT_AT(arr_8012E690, pl).z;
-        step[0] = step[0] * (NAT_AT(arr_8012E6E8, pl) / NAT_AT(arr_801108C8, NAT_AT(arr_8012E6C8, pl)));
-        step[1] = step[1] * (NAT_AT(arr_8012E6E8, pl) / NAT_AT(arr_801108C8, NAT_AT(arr_8012E6C8, pl)));
-        step[2] = step[2] * (NAT_AT(arr_8012E6E8, pl) / NAT_AT(arr_801108C8, NAT_AT(arr_8012E6C8, pl)));
+        step[0] = aim[0] - NAT_AT(steady_cam_pos, pl).x;
+        step[1] = aim[1] - NAT_AT(steady_cam_pos, pl).y;
+        step[2] = aim[2] - NAT_AT(steady_cam_pos, pl).z;
+        step[0] = step[0] * (NAT_AT(steady_cam_leg_time, pl) / NAT_AT(steady_cam_leg_length, NAT_AT(steady_cam_leg, pl)));
+        step[1] = step[1] * (NAT_AT(steady_cam_leg_time, pl) / NAT_AT(steady_cam_leg_length, NAT_AT(steady_cam_leg, pl)));
+        step[2] = step[2] * (NAT_AT(steady_cam_leg_time, pl) / NAT_AT(steady_cam_leg_length, NAT_AT(steady_cam_leg, pl)));
         break;
     case 1:
-        rear_camera_offset(car, NAT_AT(chase_cam_801526F8, pl).offset_axis_scale, NAT_AT(chase_cam, pl).offset_dir_scale, camoff);
+        rear_camera_offset(car, NAT_AT(chase_cam_axis, pl).offset_axis_scale, NAT_AT(chase_cam, pl).offset_dir_scale, camoff);
         aim[0] = pos[0] + camoff[0];
         aim[1] = pos[1] + camoff[1];
         aim[2] = pos[2] + camoff[2];
-        step[0] = aim[0] - NAT_AT(arr_8012E690, pl).x;
-        step[1] = aim[1] - NAT_AT(arr_8012E690, pl).y;
-        step[2] = aim[2] - NAT_AT(arr_8012E690, pl).z;
-        step[0] = step[0] * (NAT_AT(arr_8012E6E8, pl) / NAT_AT(arr_801108C8, NAT_AT(arr_8012E6C8, pl)));
-        step[1] = step[1] * (NAT_AT(arr_8012E6E8, pl) / NAT_AT(arr_801108C8, NAT_AT(arr_8012E6C8, pl)));
-        step[2] = step[2] * (NAT_AT(arr_8012E6E8, pl) / NAT_AT(arr_801108C8, NAT_AT(arr_8012E6C8, pl)));
+        step[0] = aim[0] - NAT_AT(steady_cam_pos, pl).x;
+        step[1] = aim[1] - NAT_AT(steady_cam_pos, pl).y;
+        step[2] = aim[2] - NAT_AT(steady_cam_pos, pl).z;
+        step[0] = step[0] * (NAT_AT(steady_cam_leg_time, pl) / NAT_AT(steady_cam_leg_length, NAT_AT(steady_cam_leg, pl)));
+        step[1] = step[1] * (NAT_AT(steady_cam_leg_time, pl) / NAT_AT(steady_cam_leg_length, NAT_AT(steady_cam_leg, pl)));
+        step[2] = step[2] * (NAT_AT(steady_cam_leg_time, pl) / NAT_AT(steady_cam_leg_length, NAT_AT(steady_cam_leg, pl)));
         break;
     case 2:
         init_view3(car);
@@ -183,32 +183,32 @@ void steady_move_cam(s16 mode, CarData *car, f32 *pos, const f32 *uvs, const Pro
             car->render_state = (s8)v;
             car->saved_render_state = (s8)v;
             if (car->render_state == 1) {
-                NAT_AT(vec, car->slot_35C).x = (f32)0;
-                NAT_AT(vec, car->slot_35C).y = (f32)0;
-                NAT_AT(vec, car->slot_35C).z = (f32)0;
+                NAT_AT(vec, car->view_slot).x = (f32)0;
+                NAT_AT(vec, car->view_slot).y = (f32)0;
+                NAT_AT(vec, car->view_slot).z = (f32)0;
             }
         }
         break;
     default:
         break;
     }
-    if (NAT_AT(arr_8012E6C8, pl) == 0 || NAT_AT(arr_8012E6C8, pl) == 1) {
-        aim[0] = NAT_AT(arr_8012E690, pl).x + step[0];
-        aim[1] = NAT_AT(arr_8012E690, pl).y + step[1];
-        aim[2] = NAT_AT(arr_8012E690, pl).z + step[2];
+    if (NAT_AT(steady_cam_leg, pl) == 0 || NAT_AT(steady_cam_leg, pl) == 1) {
+        aim[0] = NAT_AT(steady_cam_pos, pl).x + step[0];
+        aim[1] = NAT_AT(steady_cam_pos, pl).y + step[1];
+        aim[2] = NAT_AT(steady_cam_pos, pl).z + step[2];
         rel[0] = aim[0] - pos[0];
         rel[1] = aim[1] - pos[1];
         rel[2] = aim[2] - pos[2];
         NAT_AT(rear_view_blend, pl).blend = (f32)0;
         cam_view_follow(car, pos, uvs, rel);
-        NAT_AT(views, pl).v84_84[1] = NAT_AT(views, pl).v84_84[1] + 4.0f;
-        NAT_AT(arr_8012E6E8, pl) = NAT_AT(arr_8012E6E8, pl) + tick_dt;
-        if (NAT_AT(arr_801108C8, NAT_AT(arr_8012E6C8, pl)) <= NAT_AT(arr_8012E6E8, pl)) {
-            NAT_AT(arr_8012E6C8, pl) = (s16)(NAT_AT(arr_8012E6C8, pl) + 1);
-            NAT_AT(arr_8012E6E8, pl) = 0.0f;
-            NAT_AT(arr_8012E690, pl).x = NAT_AT(views, pl).v84_84[0];
-            NAT_AT(arr_8012E690, pl).y = NAT_AT(views, pl).v84_84[1];
-            NAT_AT(arr_8012E690, pl).z = NAT_AT(views, pl).v84_84[2];
+        NAT_AT(views, pl).eye_smoothed[1] = NAT_AT(views, pl).eye_smoothed[1] + 4.0f;
+        NAT_AT(steady_cam_leg_time, pl) = NAT_AT(steady_cam_leg_time, pl) + tick_dt;
+        if (NAT_AT(steady_cam_leg_length, NAT_AT(steady_cam_leg, pl)) <= NAT_AT(steady_cam_leg_time, pl)) {
+            NAT_AT(steady_cam_leg, pl) = (s16)(NAT_AT(steady_cam_leg, pl) + 1);
+            NAT_AT(steady_cam_leg_time, pl) = 0.0f;
+            NAT_AT(steady_cam_pos, pl).x = NAT_AT(views, pl).eye_smoothed[0];
+            NAT_AT(steady_cam_pos, pl).y = NAT_AT(views, pl).eye_smoothed[1];
+            NAT_AT(steady_cam_pos, pl).z = NAT_AT(views, pl).eye_smoothed[2];
         }
     }
 }
@@ -225,8 +225,8 @@ PPRet pp_thunk_steady_move_cam(const PPArg *a)
         pos[i] = nt_rdf(a[2].v.i + 4 * i);
     for (i = 0; a[3].v.i != 0 && i < 9; i++)
         uvs[i] = nt_rdf(a[3].v.i + 4 * i);
-    if (car->pl_input != NULL && car->pl_input->handle_48 != NULL)
-        owner = nat_profile_owner_of(car->pl_input->handle_48);
+    if (car->pl_input != NULL && car->pl_input->profile != NULL)
+        owner = nat_profile_owner_of(car->pl_input->profile);
     steady_move_cam((s16)a[0].v.i, car, pos, a[3].v.i != 0 ? uvs : NULL, owner);
     if (owner != NULL)
         nat_profile_owner_release(owner);

@@ -4,7 +4,7 @@
  * Sets depth 0, draws the string (text table ROM: 0x8017A4E4, centred through text_draw_wrapped) with the flag 0x801613E8 choosing the layout; the plain arm (flag not 1) also sets text colour 1.
  *
  * ROM: 0x80100B8C (408 bytes)
- * Native: the flag is unk_801613E8, the alignment words are justify / justify_v, the lock is arr_801461C0[4]; the strings are the language table entries 32 and 33
+ * Native: the flag is title_notice_layout_flag, the alignment words are justify / justify_v, the lock is ghost_port_status[4]; the strings are the language table entries 32 and 33
  * (native/nat_str.h) and the static title text title_text (the 12 bytes at title_text).
  */
 #include "pp_rt.h"
@@ -25,7 +25,7 @@ s32 pp_title_text_draw(s32 arg0)
     pp_text_depth_set(0.0f);
     justify = 1;
     justify_v = 1;
-    if (unk_801613E8 == 1) {
+    if (title_notice_layout_flag == 1) {
         pp_text_font_set_locked(13);
         pp_text_color_set(22);
         pp_text_draw_wrapped(160, 10, 320, 110, -1, 0, title_text);

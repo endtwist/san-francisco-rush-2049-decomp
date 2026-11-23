@@ -34,11 +34,11 @@
 #include "native/nat_idx.h"
 #include "physics/contact_native.h"
 
-_Static_assert(offsetof(Car, unk_3AC) - offsetof(Car, unk_3A0) == 3 * sizeof(u32), "the four grid cells of the car are not consecutive");
+_Static_assert(offsetof(Car, wheel_cell_3) - offsetof(Car, wheel_cell_0) == 3 * sizeof(u32), "the four grid cells of the car are not consecutive");
 _Static_assert(offsetof(Car, sviscode_3) == offsetof(Car, sviscode) + 3 * sizeof(u16), "sviscode");
 _Static_assert(offsetof(Car, roadboost_3) - offsetof(Car, roadboost) == 3 * sizeof(s16), "roadboost");
 _Static_assert(offsetof(Car, sound_flags_3) - offsetof(Car, sound_flags_0) == 3 * sizeof(s16), "sound_flags");
-_Static_assert(offsetof(Car, wheelPoly_5A0) + 4 * sizeof(u16) <= offsetof(Car, magicdif), "wheelPoly");
+_Static_assert(offsetof(Car, wheelPoly) + 4 * sizeof(u16) <= offsetof(Car, magicdif), "wheelPoly");
 
 void mat3_copy(const f32 *src, f32 *dst);
 void car_respawn_start(s16 slot, s32 arg1);
@@ -85,8 +85,8 @@ void phys_wheel_force(Car *car, const f32 *pos, f32 *out, s32 *code, f32 *basis,
     s32 vertex = 0;                   /* the edge of the best face */
     f32 tube[3];
     const u32 w = nat_idx(wheel, WHEELS);
-    u32 *const cell_of = &car->unk_3A0;
-    u16 *const hint = &car->wheelPoly_5A0[0];
+    u32 *const cell_of = &car->wheel_cell_0;
+    u16 *const hint = &car->wheelPoly[0];
     u16 *const visual = &car->sviscode[0];
     s16 *const boost = &car->roadboost;
     s16 *const attributes = &car->sound_flags_0;
@@ -147,7 +147,7 @@ void phys_wheel_force(Car *car, const f32 *pos, f32 *out, s32 *code, f32 *basis,
         return;
     }
     if (out[1] < 1.0f && (best->cnt & 0x30))
-        car->unk_648 = best;
+        car->push_poly = best;
     if (best->type & FACE_SOLID_WALL) {
         tube[0] = out[0];
         tube[1] = out[1];
@@ -181,7 +181,7 @@ void phys_wheel_force(Car *car, const f32 *pos, f32 *out, s32 *code, f32 *basis,
         s32 kind = *code;
 
         if ((kind == 3 || kind == 4 || kind == 7) && out[1] < TRIGGER_DEPTH) {
-            s32 player = car->slot_7C6;
+            s32 player = car->slot;
             const CarData *record = &NAT_AT(game_car, player);
 
             if (record->pl_excluded != 0 || record->clear != 0 || car->respawn != -1)
@@ -198,7 +198,7 @@ void phys_wheel_force(Car *car, const f32 *pos, f32 *out, s32 *code, f32 *basis,
             } else {
                 car->index = 1;
                 car_respawn_start((s16)player, 1);
-                if (sfx_enable.unk_0 != 0)
+                if (sfx_enable.enabled != 0)
                     pp_snd_play(SOUND_RESPAWN, 0, 1, 2);
             }
         }

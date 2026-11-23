@@ -15,7 +15,7 @@
  *
  * ROM: 0x800D5E64 (584 bytes)
  *
- * Native: the car is a Car record, the sound set an element of arr_80140420 (definition pointer, two layer states, the extra layer state),
+ * Native: the car is a Car record, the sound set an element of car_sound_sets (definition pointer, two layer states, the extra layer state),
  * the definition a CarSndDef. The layer states are reset by snd_layer_state_init, which takes the N64 address of a state.
  */
 #include "pp_rt.h"
@@ -31,12 +31,12 @@ s32 pp_voice_play_3d(const f32 *pos, u32 a1, f32 volume, f32 a3, f32 x, f32 y, u
 
 void pp_car_sounds_start(Car *vehicle)
 {
-    s16 player = vehicle->slot_7C6;
-    arr_80140420_t *set;
+    s16 player = vehicle->slot;
+    CarSoundSet *set;
     s32 i;
-    if (!sfx_enable.unk_0 || vehicle->enabled)
+    if (!sfx_enable.enabled || vehicle->enabled)
         return;
-    set = &NAT_AT(arr_80140420, player);
+    set = &NAT_AT(car_sound_sets, player);
     set->definition = &NAT_AT(car_snd_defs, vehicle->category);
     for (i = 0; i < 2; i++) {
         s32 object;
@@ -46,19 +46,19 @@ void pp_car_sounds_start(Car *vehicle)
             if (vehicle->kind == 2)
                 set->handle[i] = (s32)pp_snd_start_cmd(object, player, 0, 0, 0.0f, 0.0f, 0.0f);
             else
-                set->handle[i] = (s32)pp_voice_play_3d((const f32 *)&unk_801141B0, 0, 4.0e2f, 0.0f, 1.0f, 0.0f, object,
+                set->handle[i] = (s32)pp_voice_play_3d((const f32 *)&default_view_pos, 0, 4.0e2f, 0.0f, 1.0f, 0.0f, object,
                                                     player, 0, 128);
         }
     }
     snd_layer_reset(snd_layer_extra(set));
-    snd_layer_reset(snd_layer_wheel(&NAT_AT(arr_80140640, player)));
+    snd_layer_reset(snd_layer_wheel(&NAT_AT(car_wheel_layers, player)));
     if (player < 4) {
         for (i = 0; i < 3; i++)
             snd_layer_reset(snd_layer_impact(&NAT_AT(layers, player), i));
         NAT_AT(impact_snd_handle, player) = -1;
         pp_impact_state_reset(player);
-        NAT_AT(arr_801407E0, player) = -1;
-        NAT_AT(arr_801407C0, player) = -1;
+        NAT_AT(horn_handle, player) = -1;
+        NAT_AT(bog_sound_handle, player) = -1;
     }
     NAT_AT(sfx_ready, player) = 1;
 }

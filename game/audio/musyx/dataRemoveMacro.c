@@ -21,23 +21,23 @@ s32 pp_dataRemoveMacro(u16 id);
 s32 pp_dataRemoveMacro(u16 id)
 {
     ResourceRange *range;
-    arr_8003E228_t *entry;
+    MacroEntry *entry;
     s32 first;
     s32 i;
     s32 j;
-    MX_CHECK_COUNT(data_registry.macro_count, arr_8003E228);
+    MX_CHECK_COUNT(data_registry.macro_count, macro_table);
     pp_hwDisableIrq();
     MX_CHECK(id >> 6, macro_ranges);
     range = &macro_ranges[id >> 6];
     if (range->count != 0) {
         first = range->first;
-        for (i = 0; i < range->count && arr_8003E228[first + i].id != id; ++i) {}
+        for (i = 0; i < range->count && macro_table[first + i].id != id; ++i) {}
         if (i < range->count) {
-            entry = &arr_8003E228[first + i];
+            entry = &macro_table[first + i];
             entry->references = (u16)(entry->references - 1);
             if (entry->references == 0) {
                 for (j = first + i + 1; j < data_registry.macro_count; ++j) {
-                    arr_8003E228[j - 1] = arr_8003E228[j];
+                    macro_table[j - 1] = macro_table[j];
                 }
                 for (i = 0; i < MX_COUNT(macro_ranges); ++i) {
                     if (first < macro_ranges[i].first) {

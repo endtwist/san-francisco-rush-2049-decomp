@@ -10,7 +10,7 @@
  * (0x801170F0), resets the bit cursor (0x801170F4) and returns 1.
  *
  * Native: code_symbols.chars is the typed symbol table (u8 *), code_symbols_inverse the 200-entry index table and
- * code_bits_8012E618.data the 32-byte bit buffer; a symbol code outside the 200-entry table is a fault (the original wrote past it).
+ * code_bit_buffer.data the 32-byte bit buffer; a symbol code outside the 200-entry table is a fault (the original wrote past it).
  *
  * ROM: 0x800DC628 (248 bytes)
  */
@@ -43,7 +43,7 @@ s32 pp_code_bits_begin(u32 a, u32 b)
         return 0;
     }
     for (i = 0; i < code_bits.byte_count; i++) {
-        code_bits_8012E618.data[i] = 0;
+        code_bit_buffer.data[i] = 0;
     }
     code_bits.data_bits = (u16)a;
     code_bits.check_bits = (u16)b;

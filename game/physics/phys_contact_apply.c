@@ -33,12 +33,12 @@
 #include "physics/contact_native.h"   /* ContactRecord */
 
 #define RUN(last, first, n) _Static_assert(offsetof(Car, last) - offsetof(Car, first) == ((n) - 1) * sizeof(f32), "Car." #first " is not " #n " consecutive floats")
-RUN(UV_22_30C, UV_00_2EC, 9);
-RUN(BODYR_3_z_120, BODYR_0_x, 12);
-RUN(TIRERWR_3_z_270, TIRERWR_0_x, 12);
+RUN(UV_22, UV_00, 9);
+RUN(BODYR_3_z, BODYR_0_x, 12);
+RUN(TIRERWR_3_z, TIRERWR_0_x, 12);
 RUN(BODYRWR_3_z, BODYRWR_0_x, 12);
-RUN(BODYFORCE_3_z_F0, BODYFORCE_0_x, 12);
-RUN(V_z_48, V_x_40, 3);
+RUN(BODYFORCE_3_z, BODYFORCE_0_x, 12);
+RUN(V_z, V_x, 3);
 RUN(W_z, W_x, 3);
 
 void phys_contact_apply(Car *car, const ContactRecord *col);
@@ -60,10 +60,10 @@ void phys_contact_apply(Car *car, const ContactRecord *col)
     f32 *const tirerwr = &car->TIRERWR_0_x;
     f32 *const bodyrwr = &car->BODYRWR_0_x;
     f32 *const force = &car->BODYFORCE_0_x;
-    const f32 *const v = &car->V_x_40;
+    const f32 *const v = &car->V_x;
     const f32 *const w = &car->W_x;
-    s32 *const roadcode[4] = { &car->roadcode_0_60C, &car->roadcode_1_610, &car->roadcode_2_614, &car->roadcode_3_618 };
-    const f32 *mat = &car->UV_00_2EC;
+    s32 *const roadcode[4] = { &car->roadcode_0, &car->roadcode_1, &car->roadcode_2, &car->roadcode_3 };
+    const f32 *mat = &car->UV_00;
 
     k = col->k;
     idx = fc_corner[NAT_IDX(col->idx, 8)];
@@ -103,9 +103,9 @@ void phys_contact_apply(Car *car, const ContactRecord *col)
     b[0] = -a[0] * k;
     b[2] = -a[2] * k;
     if (car->kind == 1)
-        k = fabsf((mat[6] * col->m[3] + mat[7] * col->m[4]) + mat[8] * col->m[5]) * unk_80123F60 + unk_80123F64;
+        k = fabsf((mat[6] * col->m[3] + mat[7] * col->m[4]) + mat[8] * col->m[5]) * contact_vertical_slope_drone + contact_vertical_base_drone;
     else
-        k = fabsf((mat[6] * col->m[3] + mat[7] * col->m[4]) + mat[8] * col->m[5]) * unk_80123F68 + unk_80123F6C;
+        k = fabsf((mat[6] * col->m[3] + mat[7] * col->m[4]) + mat[8] * col->m[5]) * contact_vertical_slope_non_drone + contact_vertical_base_non_drone;
     b[1] = ((-a[1] * f12) * car->idt_638_) * k;
     (vec3_mul_mat3)(b, a, col->m);
     (mat3_mul_vec3)(a, b, mat);

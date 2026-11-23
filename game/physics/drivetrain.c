@@ -38,18 +38,18 @@ void drivetrain(Car *car)
     transmission(car);
     car->dwangvel = (car->tire2_angvel + car->tire3_angvel) * 0.5f;
     whatslips(car);
-    rearload = car->TIREFORCE_2_y_80 + car->TIREFORCE_3_y;
+    rearload = car->TIREFORCE_2_y + car->TIREFORCE_3_y;
     if (car->magicdif == 0 || rearload < 500.0f) {
         car->torque_2 = car->torque_2 + car->dwtorque * 0.5f;
         car->torque_3 = car->torque_3 + car->dwtorque * 0.5f;
-    } else if (car->TIREFORCE_2_y_80 <= 0.0f) {
+    } else if (car->TIREFORCE_2_y <= 0.0f) {
         car->torque_2 = 0.0f;
         car->torque_3 = car->torque_3 + car->dwtorque;
     } else if (car->TIREFORCE_3_y <= 0.0f) {
         car->torque_3 = 0.0f;
         car->torque_2 = car->torque_2 + car->dwtorque;
     } else {
-        car->torque_2 = car->torque_2 + (car->dwtorque * car->TIREFORCE_2_y_80) / rearload;
+        car->torque_2 = car->torque_2 + (car->dwtorque * car->TIREFORCE_2_y) / rearload;
         car->torque_3 = car->torque_3 + (car->dwtorque * car->TIREFORCE_3_y) / rearload;
     }
     car->tire2_invmi = car->efdwinvmi * 2.0f;

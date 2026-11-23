@@ -43,7 +43,7 @@ void msg_box_draw(void);      /* frontend/fe10_ptend.c: the pause message box */
 #define MENU_STATE walk_disable        /* 0x801170FC */
 #define CONTROLLER_PRESENT pause_pad_present      /* 0x80117350 */
 #define MENU_FLIP pause_menu_flip               /* 0x80117354 */
-#define SELECTED_PLAYER unk_8015698C                /* 0x8015698C: p1_cur[5].buttons, the player that opened the menu */
+#define SELECTED_PLAYER menu_player                /* 0x8015698C: p1_cur[5].buttons, the player that opened the menu */
 
 enum { EXIT_NONE, EXIT_TEARDOWN, EXIT_CONTROL_BYTE };
 
@@ -115,7 +115,7 @@ void pp_RaceStateMachine_Update(void)
         menurow = 0;
         gScTimeEnabled = 1;
         post_sound_command(7);
-        pp_snd_master_volume_queue(0.0f, unk_801242A8, 1, 0);
+        pp_snd_master_volume_queue(0.0f, pause_music_volume_amount, 1, 0);
         pp_snd_listeners_free();
         pp_players_frame_update();
         for (obj = level_object_of(level_obj_pool.active); obj != NULL; obj = level_object_of(obj->next)) {
@@ -139,7 +139,7 @@ void pp_RaceStateMachine_Update(void)
                 break;
             case 1: pp_pause_panel_setup(5); break;
             case 2:
-                NAT_AT(unk_8015418C, SELECTED_PLAYER) = 1;
+                NAT_AT(player_board_active, SELECTED_PLAYER) = 1;
                 pp_pause_panel_setup(4);
                 break;
             case 3: pp_pause_panel_setup(2); break;

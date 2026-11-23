@@ -9,7 +9,7 @@
  * ROM: 0x80102448 (1336 bytes)  results_stunts_table_draw
  * ROM: 0x80101904 (1152 bytes)  results_standings_battle_draw
  *
- * Native: the state is the model's own: the players' profile chain (players[i].handle_48->object->name), the stunt score records, the finish order of the cars (slots_80143F54_s1),
+ * Native: the state is the model's own: the players' profile chain (players[i].profile->object->name), the stunt score records, the finish order of the cars (finish_order),
  * the results box rectangles, the name entry cursors and letters. The strings of the language tables are typed pointers (nat_str_entry). The text and box callees are called directly; the
  * message box handle stays the id ui_box_create answers. The text is formatted by pp_text_sprintf, called directly with a typed argument list and the format as a C string (FMT_*); the
  * buffers are native local arrays. highscore_entry_anim (0x80104A58) is not a function of its own: its instructions are the tail of highscore_name_entry_draw, the letter grid and
@@ -24,8 +24,8 @@
 #include "native/nat_str.h"
 #include "native/nat_stage.h"
 #include "render/rdl_text.h"
-void pp_ui_box_move_record(const arr_80116DE4_t *box, s32 x1, s32 y1, s32 x2, s32 y2);    /* frontend/ui_box_move.c */
-arr_80116DE4_t *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
+void pp_ui_box_move_record(const UiBox *box, s32 x1, s32 y1, s32 x2, s32 y2);    /* frontend/ui_box_move.c */
+UiBox *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
 
 void pp_text_depth_set(f32 value);
 s32 pp_text_font_set(s32 selection);
@@ -110,7 +110,7 @@ void msg_box_draw(void)
     memset(buf, 0, sizeof buf);
     font_lock_set(0xD);
     if (pause_pad_present != 0) {
-        RdlArg args[] = { RDL_I(unk_8015698C + 1), RDL_S(lang_str(0x3A4)), RDL_END };
+        RdlArg args[] = { RDL_I(menu_player + 1), RDL_S(lang_str(0x3A4)), RDL_END };
 
         pp_text_sprintf(buf, FMT_PAUSE_CONTROLLER, args);
         w = text_width_of(buf);
@@ -123,7 +123,7 @@ void msg_box_draw(void)
         } else if (state == 6) {
             w = 0;
         } else {
-            RdlArg args[] = { RDL_S(NAT_AT(players, unk_8015698C).handle_48->object->name), RDL_S(menu_str(0x70, 0)), RDL_END };
+            RdlArg args[] = { RDL_S(NAT_AT(players, menu_player).profile->object->name), RDL_S(menu_str(0x70, 0)), RDL_END };
 
             pp_text_sprintf(buf, FMT_PAUSE_PLAYER, args);
             w = text_width_of(buf);
@@ -193,7 +193,7 @@ void hs_entry_draw(s32 p)
     x = entry_box(p)->centre_x;
     row_y = (s16)y;
     cursor = &NAT_AT(name_entry, p).cell;
-    charset = name_entry_80117420.charset;
+    charset = name_entry_charset.charset;
     col_x = x - 0x30;
     for (i = 0; i != 0x36; i++) {
         letter[0] = charset[i];
@@ -208,11 +208,11 @@ void hs_entry_draw(s32 p)
         }
     }
     kx = entry_box(p)->centre_x - 0x24;
-    key_draw(*cursor, -3, kx, row_y, &unk_801149A8[8]);
+    key_draw(*cursor, -3, kx, row_y, &name_entry_key_labels[8]);
     kx += 0x24;
-    key_draw(*cursor, -2, kx, row_y, &unk_801149A8[0]);
+    key_draw(*cursor, -2, kx, row_y, &name_entry_key_labels[0]);
     kx += 0x24;
-    key_draw(*cursor, -1, kx, row_y, &unk_801149A8[4]);
+    key_draw(*cursor, -1, kx, row_y, &name_entry_key_labels[4]);
 }
 
 /* ---- 0x80102448 ------------------------------------------------------------------------------ */
@@ -281,8 +281,8 @@ void stunt_results_draw(void)
                 if (r == 0) {
                     s32 x = 0xA0 - cols * 60 / 2;
 
-                    pp_text_color_set((s32)NAT_AT(arr_801146AC, c - 1));
-                    s2 = NAT_AT(players, c - 1).handle_48->object->name;
+                    pp_text_color_set((s32)NAT_AT(player_text_colors, c - 1));
+                    s2 = NAT_AT(players, c - 1).profile->object->name;
                     pp_text_ellipsize_to_width(name_buf, s2, 0x3C);
                     text_at(x + c * 60 + 0x1E, ys + 7, name_buf);
                 } else {
@@ -356,7 +356,7 @@ void battle_results_draw(void)
                     continue;
                 box_colour_set(col);
                 if (c > 0 && r > 0)
-                    box_colour_tint(col, NAT_AT(team_table, NAT_AT(slots_80143F54_s1, r - 1).player));
+                    box_colour_tint(col, NAT_AT(team_table, NAT_AT(finish_order, r - 1).player));
                 pp_results_cell_box_draw(c * 60 + 0x46, 0x3C, col, r * 14 + 0x24, 0xE);
             }
     }
@@ -379,10 +379,10 @@ void battle_results_draw(void)
                 s32 v;
 
                 font_lock_set(0xB);
-                v = NAT_AT(slots_80143F54_s1, r - 1).player;
+                v = NAT_AT(finish_order, r - 1).player;
                 if (v < num_humans) {
-                    pp_text_color_set((s32)NAT_AT(arr_801146AC, NAT_AT(team_table, v)));
-                    s1 = NAT_AT(players, v).handle_48->object->name;
+                    pp_text_color_set((s32)NAT_AT(player_text_colors, NAT_AT(team_table, v)));
+                    s1 = NAT_AT(players, v).profile->object->name;
                 } else {
                     s1 = blank_name;
                     pp_text_color_set(4);
@@ -404,13 +404,13 @@ void battle_results_draw(void)
 
                 s1 = num;
                 if (c == 1) {
-                    s32 v = NAT_AT(slots_80143F54_s1, r - 1).player;
+                    s32 v = NAT_AT(finish_order, r - 1).player;
 
-                    n = game_car[NAT_AT(players, v).raw_0].pl_3a3;
+                    n = game_car[NAT_AT(players, v).car_slot].pl_3a3;
                 } else if (c == 2) {
                     if (num_humans > 0) {
                         s32 k;
-                        s32 v = NAT_AT(slots_80143F54_s1, r - 1).player;
+                        s32 v = NAT_AT(finish_order, r - 1).player;
 
                         for (k = 0; k < num_humans; k++) {
                             s32 e = NAT_AT(score_grid, v + 4 * k);

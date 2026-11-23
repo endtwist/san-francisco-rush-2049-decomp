@@ -33,10 +33,10 @@ s32 camera_scene_trigger_update(AnimObj *cam, s16 player, s32 arg2, s32 arg3)
         return 0;
     sc = cam->ctl->scene;
     id = (s32)((u32)(s32)sc->id << 11);
-    f0 = coll_poly_at(car->wheelPoly_5A0[0])->cnt;
-    f1 = coll_poly_at(car->wheelPoly_5A0[1])->cnt;
-    f2 = coll_poly_at(car->wheelPoly_5A0[2])->cnt;
-    f3 = coll_poly_at(car->wheelPoly_5A0[3])->cnt;
+    f0 = coll_poly_at(car->wheelPoly[0])->cnt;
+    f1 = coll_poly_at(car->wheelPoly[1])->cnt;
+    f2 = coll_poly_at(car->wheelPoly[2])->cnt;
+    f3 = coll_poly_at(car->wheelPoly[3])->cnt;
     if (((f0 & 32) && (f0 & 63488) == id) || ((f1 & 32) && (f1 & 63488) == id) || ((f2 & 32) && (f2 & 63488) == id) || ((f3 & 32) && (f3 & 63488) == id)) {
         if (((u32)sc->flags >> 24) == 0 || (sc->flags & 16384))
             sc->flags = (s32)((u32)sc->flags | 512);

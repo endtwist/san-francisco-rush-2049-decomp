@@ -15,7 +15,7 @@
  * offset by 6 when the high flag (hhigh) is set, and the commit argument by 19.
  * The name is the original's; the code does not assign drones.
  *
- * Native: the player's profile is players[i].handle_48 -> default_car entry -> ProfileSlot -> ProfileData -> ProfileBlock (the note image,
+ * Native: the player's profile is players[i].profile -> default_car entry -> ProfileSlot -> ProfileData -> ProfileBlock (the note image,
  * native/nat_profile_blk.h: the track's record is the 96 big-endian bytes at +140 + 96 * table, read into a RankWeights (the model's record of
  * the session table: the five best times are weight[10 .. 14]), updated and written back); the session table is rank_weights[]
  * (twelve records). One update routine serves both; the second set also shifts the rank holders: the player bytes places[2].slot[k] (k = 0..4)
@@ -80,7 +80,7 @@ static void stat_add(RankWeights *stats, s32 which, s32 table, s32 player, const
     s32 j;
     s32 sample;
 
-    if (model->place_locked_EF) {
+    if (model->place_locked) {
         time = model->fintime;
         for (i = 0; i < 5; i++) {
             if (stats->weight[10 + i] == 0.0f || time < stats->weight[10 + i]) {
@@ -94,8 +94,8 @@ static void stat_add(RankWeights *stats, s32 which, s32 table, s32 player, const
                 stats->weight[10 + i] = time;
                 if (which == 1) {
                     *holder_byte(10 + j) = (s8)player;
-                    if (record->handle_48->object->note != NULL) {
-                        NAT_AT(rank_ids, table).id[10 + i] = record->handle_48;
+                    if (record->profile->object->note != NULL) {
+                        NAT_AT(rank_ids, table).id[10 + i] = record->profile;
                     }
                 }
                 break;
@@ -128,10 +128,10 @@ void pp_race_stats_commit_mode2(void)
         RankWeights stats;
         u8 *bytes;
 
-        if (record->handle_48 == NULL) {
-            record->handle_48 = &NAT_AT(default_car, record->port);
+        if (record->profile == NULL) {
+            record->profile = &NAT_AT(default_car, record->port);
         }
-        slot = record->handle_48->object;
+        slot = record->profile->object;
         if (slot->next == NULL) {
             return;
         }
@@ -140,7 +140,7 @@ void pp_race_stats_commit_mode2(void)
         stat_add(&stats, 0, table, player, record);
         stat_store(&stats, bytes);
         stat_add(&NAT_AT(rank_weights, table), 1, table, player, record);
-        pp_profile_stats_commit((ProfileRef *)record->handle_48, (u8)refresh);  /* the handle record: a default_car entry, whose one word is the slot */
+        pp_profile_stats_commit((ProfileRef *)record->profile, (u8)refresh);  /* the handle record: a default_car entry, whose one word is the slot */
     }
 }
 

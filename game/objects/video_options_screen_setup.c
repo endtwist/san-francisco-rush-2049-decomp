@@ -62,16 +62,16 @@ void pp_video_options_screen_setup(void)
     s32 idx;
     VideoNode *rec;
 
-    options_80117428.synced = 1;
+    options_sync.synced = 1;
     pp_video_options_names_layout();
     if (gstate & VIDEO_HUD_MASK) {
         pp_view_frame_quads_create();
-        keep = unk_8011AD88;
+        keep = video_node_color;
         for (k = 0; k < 12; k++) {
             rec = &video_nodes[k];
             if (rec->node == -1) {
                 memcpy(&rec->mat[0], identity, sizeof identity);
-                s = pp_res_record_find_by_name(NAT_AT(panel_record_names, rec->kind), 0, (s8)(lang.unk_0_0 - 1), 1);
+                s = pp_res_record_find_by_name(NAT_AT(panel_record_names, rec->kind), 0, (s8)(lang.language - 1), 1);
                 v1 = rec->kind;
                 flags = v1 == 0 || v1 == 1 || v1 == 2 ? 270336 : 0;
                 id = scene_node_create(s, &rec->mat[0], -1, flags);
@@ -79,21 +79,21 @@ void pp_video_options_screen_setup(void)
                 NAT_AT(models, id).v3C = keep;
             }
         }
-        pp_scene_node_tex_set((s32)(s16)video_nodes[8].node, pp_MBOX_FindTexture_Err(VIDEO_TEX_A, &(s16){0}, 0, (s32)(s8)(lang.unk_0_0 - 1), 1), -1);
-        pp_scene_node_tex_set((s32)(s16)video_nodes[9].node, pp_MBOX_FindTexture_Err(VIDEO_TEX_B, &(s16){0}, 0, (s32)(s8)(lang.unk_0_0 - 1), 1), -1);
+        pp_scene_node_tex_set((s32)(s16)video_nodes[8].node, pp_MBOX_FindTexture_Err(VIDEO_TEX_A, &(s16){0}, 0, (s32)(s8)(lang.language - 1), 1), -1);
+        pp_scene_node_tex_set((s32)(s16)video_nodes[9].node, pp_MBOX_FindTexture_Err(VIDEO_TEX_B, &(s16){0}, 0, (s32)(s8)(lang.language - 1), 1), -1);
         memcpy(&video_nodes[9].mat[0], identity, sizeof identity);
-        ang = unk_80123DE4;
+        ang = video_panel_tilt;
         mat3_tilt_x(ang, (f32 (*)[3])(&video_nodes[9].mat[0]));
-        video_nodes[9].pos[1] = unk_80123DE8;
+        video_nodes[9].pos[1] = video_pair_pos_y;
         video_nodes[9].pos[2] = 1.0e2f;
-        video_nodes[9].pos[0] = unk_80123DEC;
+        video_nodes[9].pos[0] = video_node9_pos_x;
         mat3_scale((const f32 (*)[3])(&video_nodes[9].mat[0]), (f32 (*)[3])(&video_nodes[9].mat[0]), 0.5f);
         memcpy(&video_nodes[10].mat[0], identity, sizeof identity);
         mat3_tilt_x(ang, (f32 (*)[3])(&video_nodes[10].mat[0]));
-        video_nodes[10].pos[1] = unk_80123DE8;
+        video_nodes[10].pos[1] = video_pair_pos_y;
         video_nodes[10].pos[2] = 1.0e2f;
-        video_nodes[10].pos[0] = unk_80123DF0;
-        pp_scene_node_tex_set((s32)(s16)video_nodes[11].node, pp_MBOX_FindTexture_Err(VIDEO_TEX_C, &(s16){0}, 0, (s32)(s8)(lang.unk_0_0 - 1), 1), -1);
+        video_nodes[10].pos[0] = video_node10_pos_x;
+        pp_scene_node_tex_set((s32)(s16)video_nodes[11].node, pp_MBOX_FindTexture_Err(VIDEO_TEX_C, &(s16){0}, 0, (s32)(s8)(lang.language - 1), 1), -1);
         memcpy(&video_nodes[11].mat[0], identity, sizeof identity);
         mat3_tilt_x(ang, (f32 (*)[3])(&video_nodes[11].mat[0]));
         video_nodes[11].pos[1] = 115.0f;
@@ -122,8 +122,8 @@ void pp_video_options_screen_setup(void)
                 break;
         }
     }
-    video_options.adjust_on_1B8 = 0;
-    video_options.adjust_on_1BB[1] = 0;
+    video_options.countdown_box_on = 0;
+    video_options.confirm_box_on_flags[1] = 0;
     video_options.swap_rows = 0;
     video_options.leave_code = 0;
     video_options.open = 1;

@@ -1,0 +1,14 @@
+# tools/native/names/decisions.tsv -- how the collisions between the naming lanes were resolved (read by names_merge.py).
+# kind old new source reason.  Policy: one old name proposed twice with two new names: the better-evidenced one (the one that fits the names of its siblings and of its block);
+# two things that would get the same new name: qualified by their struct (or, for a type that cannot merge, a descriptive name).
+kind	old	new	source	reason
+field	unk_801140F4_t.unk_0	countdown_color	behavior	lane 3 names the block attract_run_state; the word is the countdown number colour passed to prim_alloc and poly_record_set (race_countdown_numbers_draw), so the countdown name states its role, poly_color only its use
+root	arr_801102B4	audio_options_row_data	behavior	lane 1 also names the element type of this block AudioOptionsRowData (type arr_801102B4_t); lane 2 proposed audio_options_nodes for the same block; the type and the block keep one stem
+field	unk_8011AD60_t.unk_2C	shadow_color_r	behavior	the two lanes name the same bytes; lane 1's shadow_color_<channel> set also covers the colour word view (shadow_color_rg) and ties the bytes to the root shadow_color_and_boxes
+field	unk_8011AD60_t.unk_2D	shadow_color_g	behavior	see unk_2C
+field	unk_8011AD60_t.unk_2C_	shadow_color_rg	behavior	see unk_2C: the u16 view of shadow_color_r and shadow_color_g
+field	unk_8011AD60_t.unk_2E_	shadow_color_b	behavior	see unk_2C
+field	Car.unk_664	respawn_pos_y	behavior	the siblings Car.raw_660 and Car.raw_668 are respawn_pos_x and respawn_pos_z (lane 3); lane 5 calls the y of the same three floats placement_pos_y; one stem for x, y, z
+field	unk_80154188_t.unk_0_f32	fov	behavior	two rows would both be fov in one union: the float view is what code reads as the field of view (view_setup argument), the u32 view is its bit pattern
+field	unk_80154188_t.unk_0	fov_bits	behavior	the u32 view of the float fov (game_late_init stores nat_f32_bits(DEFAULT_FOV), split_views_setup_2p_narrow reads nat_bits_f32)
+type	heap_80097798_1194272	VenueSceneBlock	neutral	lane 6 proposed AnimScene (merge), but the layouts differ: this is the 1194272-byte heap block venue_scene_records points at (the members from +0x10 are those of AnimScene, the members from +0x34 belong to other records of the block), AnimScene is a 36-byte element; a distinct descriptive name, no merge

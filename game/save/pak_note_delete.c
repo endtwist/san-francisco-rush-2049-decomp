@@ -33,13 +33,13 @@
 void pak_note_image_drop(PakNote *note);   /* save/pak_note_image_free.c */
 s32 pp_pak_err_map(s32 error);
 
-extern void pak_error_box_show(s32 port, s32 mode, s8 *flag_a, s8 *flag_b, u32 poll);   /* frontend/pak_error_box.c: the error callback (pak_80144008.error_callback) on typed flags */
+extern void pak_error_box_show(s32 port, s32 mode, s8 *flag_a, s8 *flag_b, u32 poll);   /* frontend/pak_error_box.c: the error callback (pak_error_hook.error_callback) on typed flags */
 extern void pp_ghost_entries_drop(u32 identifier);   /* save/ghost_entries_drop.c: the only target of PakNote.func (nat_dispatch.h NAT_PAK_NOTE_TARGETS) */
 
 void pak_note_delete(PakNoteHandle *node);
 
 NAT_LIST_CHECK(pak_note_lists_t, head, tail);
-NAT_LIST_CHECK(pak_801460E0_t, head, tail);
+NAT_LIST_CHECK(pak_note_free_list_t, head, tail);
 
 void pak_note_delete(PakNoteHandle *node)
 {
@@ -88,7 +88,7 @@ void pak_note_delete(PakNoteHandle *node)
     NAT_AT(ctl->file_size, file) = 0;
     pak_note_image_drop(req);
     pp_list_remove((NatList *)&NAT_AT(pak_note_lists, node->note->port), node);
-    pp_list_insert_before((NatList *)&pak_801460E0, node, pak_801460E0.head);
+    pp_list_insert_before((NatList *)&pak_note_free_list, node, pak_note_free_list.head);
     nat_pak_lock_release();
 }
 

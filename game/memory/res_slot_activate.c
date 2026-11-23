@@ -20,7 +20,7 @@ void pp_res_slot_activate(s32 index);
 /* Marks resource slot `index` active and adjusts the use count of its data block (heap_block_use_count_adjust with 0). */
 void pp_res_slot_activate(s32 index)
 {
-    ResSlot *slot = &NAT_AT(arr_80156D38, index);
+    ResSlot *slot = &NAT_AT(res_slots, index);
     pp_heap_block_use_count_adjust(nat_map_host(slot->p0C), 0);
     slot->active = 1;
 }

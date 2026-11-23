@@ -6,7 +6,7 @@
  *
  * ROM: 0x800F207C (1684 bytes)
  * Native: the player's controller record is players[player] (its repeat word at +0xC, its edge word at +4, its port the byte at +1); the grid cell is name_entry[player].cell (0 .. 53: nine
- * letters a row, six rows, the charset string name_entry_80117420.charset names; -1 end, -2 delete, -3 space), the cursor name_cursor[player], the name entry_names[player] (13 bytes: the
+ * letters a row, six rows, the charset string name_entry_charset.charset names; -1 end, -2 delete, -3 space), the cursor name_cursor[player], the name entry_names[player] (13 bytes: the
  * byte before the first character, read when the cursor is 0, is the last byte of the previous player's name, or for player 0 the byte entry_names_guard); the accepted name's table index goes to
  * port_name_index[port] and name_entry_source[player], and into the results of the rows the player won (rank_ids[records_group].id[row * 5 + place] where places[row].slot[place] is the player).
  */
@@ -35,10 +35,10 @@ static u8 name_byte(s32 player, s32 idx)
     return NAT_AT(NAT_AT(entry_names, player).chars, idx);
 }
 
-/* the letter of grid cell `cell`: the charset string name_entry_80117420.charset names, 54 letters */
+/* the letter of grid cell `cell`: the charset string name_entry_charset.charset names, 54 letters */
 static u8 charset_at(s32 cell)
 {
-    return name_entry_80117420.charset[nat_index(cell, CHARSET_LEN, __LINE__)];
+    return name_entry_charset.charset[nat_index(cell, CHARSET_LEN, __LINE__)];
 }
 
 void pp_GetHighScoreName(s32 player)
@@ -130,7 +130,7 @@ void pp_GetHighScoreName(s32 player)
             for (row = 0; row < 3; row++) {
                 for (place = 0; place < 5; place++) {
                     if (NAT_AT(places, row).slot[place] == player)
-                        NAT_AT(rank_ids, results_80142528.records_group).id[row * 5 + place] = NAT_AT(name_entry_source, player).owner;
+                        NAT_AT(rank_ids, results_records.records_group).id[row * 5 + place] = NAT_AT(name_entry_source, player).owner;
                 }
             }
         } else if (*cursor < 12 && (*cell != -3 || *cursor > 0)) {

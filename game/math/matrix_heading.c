@@ -16,11 +16,11 @@ f32 pp_atan2f(f32 y, f32 x);
 
 void pp_matrix_heading(const f32 *m, f32 *out);
 
-/* Heading angle (atan2) of a 3x3 matrix whose elements 0, 2, 6 and 8 are used: from (m[2], m[0]) when both m[6] and m[8] are below the threshold unk_80123F80 in magnitude, else from (-m[6], m[8]). */
+/* Heading angle (atan2) of a 3x3 matrix whose elements 0, 2, 6 and 8 are used: from (m[2], m[0]) when both m[6] and m[8] are below the threshold matrix_heading_degenerate_limit in magnitude, else from (-m[6], m[8]). */
 void pp_matrix_heading(const f32 *m, f32 *out)
 {
     f32 x = m[6];
-    if (fabsf(x) < unk_80123F80 && fabsf(m[8]) < unk_80123F80)
+    if (fabsf(x) < matrix_heading_degenerate_limit && fabsf(m[8]) < matrix_heading_degenerate_limit)
         *out = pp_atan2f(m[2], m[0]);
     else
         *out = pp_atan2f(-x, m[8]);

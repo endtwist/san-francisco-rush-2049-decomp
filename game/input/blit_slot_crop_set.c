@@ -22,9 +22,9 @@ void blit_slot_crop_set(s32 slot, s32 arg1, s32 arg2, s32 arg3, s32 arg4)
         b->t0 = (s16)arg1;
     }
     if (arg3 < 0) {
-        b->unk_1A = 0;
+        b->s0 = 0;
     } else {
-        b->unk_1A = (s16)arg3;
+        b->s0 = (s16)arg3;
     }
     if (arg2 < 0) {
         b->t1 = (s16)(b->h - 1);
@@ -32,8 +32,8 @@ void blit_slot_crop_set(s32 slot, s32 arg1, s32 arg2, s32 arg3, s32 arg4)
         b->t1 = (s16)arg2;
     }
     if (arg4 < 0) {
-        b->unk_1E = (s16)(b->w - 1);
+        b->s1 = (s16)(b->w - 1);
         return;
     }
-    b->unk_1E = (s16)arg4;
+    b->s1 = (s16)arg4;
 }

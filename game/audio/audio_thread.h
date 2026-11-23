@@ -85,7 +85,7 @@ s32 gc_audio_sched_audio_tasks(void);
 s32 gc_dma_thread_step(void);
 
 /* Sound-command thread sound_cmd_thread (thread 10, pri 10; queue NAT_Q_SND_CMD, the sound command lock,
- * block pool arr_80142DD8 x 128). It is a scheduler client too: a retrace message runs
+ * block pool snd_cmd_pool x 128). It is a scheduler client too: a retrace message runs
  * the per-frame sound update sound_frame_update; a command block runs under the lock and is freed.
  * gc_sound_cmd_post_retrace  post the scheduler's retrace message to the queue.
  * gc_sound_cmd_step          the thread for one message (its decompiled loop body,

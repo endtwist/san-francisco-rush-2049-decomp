@@ -21,15 +21,15 @@ void car_light_tex_select(const CarSlot *slot, s16 flag);
  * 0 or the car's light bit (0x1000) is clear or its 0x10 bit is set, the on tables otherwise; tracks 3 and 5 take the second table of the pair. */
 void car_light_tex_select(const CarSlot *slot, s16 flag)
 {
-    static const u16 *const tables[3] = { unk_8011B57C, unk_8011B58C, unk_8011B59C };
+    static const u16 *const tables[3] = { car_light_vals_unlit_std, car_light_tex_mid, car_light_vals_lit_track35 };
     s32 car = slot->index;
-    u32 car_flags = NAT_AT(game_car, car).flags_E8;
+    u32 car_flags = NAT_AT(game_car, car).flags;
     int lit = (car_flags & 4096) != 0 && (car_flags & 16) == 0;
     CarModelBuf *light = NAT_AT(car_model_slots, car + 3).data;
     int night = track_index == 3 || track_index == 5;
     const u16 *table = tables[(flag == 0 || !lit ? 0 : 1) + (night ? 1 : 0)];
-    /* the ROM does not test for a car whose light entry has no object: it stores through address 0 + 320, which is low memory (unk_80000140) */
-    u16 *v = light != NULL ? light->v : unk_80000140;
+    /* the ROM does not test for a car whose light entry has no object: it stores through address 0 + 320, which is low memory (car_light_null_vals) */
+    u16 *v = light != NULL ? light->v : car_light_null_vals;
     s32 k;
 
     for (k = 0; k < 8; k++)

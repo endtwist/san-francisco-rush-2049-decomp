@@ -6,7 +6,7 @@
  * again (nat_font_forget). text.bank / text.glyphs of the model point at them; text.bank maps to the font's address and back (pointer-only map entries).
  *
  * Each text function of the original holds a private copy of text_font_tables_refresh (ROM 0x800B3D18) and calls it with `force` 0, so the force branch
- * (page texture addresses, line and character gap) never runs there. The refresh follows the font slot (arr_80156D38[text.font_slot].p0C is the handle
+ * (page texture addresses, line and character gap) never runs there. The refresh follows the font slot (res_slots[text.font_slot].p0C is the handle
  * of the slot's block, the word it holds is the font's address) and, when that is not the font text.bank names, installs it (nat_font_install): text.bank /
  * text.glyphs, the kerning row addresses in the glyph records (objects and the words of the block), and the character-to-glyph table.
  */
@@ -63,7 +63,7 @@ static inline void nat_font_attach(void)
 /* the address of the font metrics of the current font slot: the word the slot's handle holds */
 static inline u32 nat_font_slot_addr(void)
 {
-    ResSlot *slot = &NAT_AT(arr_80156D38, text.font_slot);
+    ResSlot *slot = &NAT_AT(res_slots, text.font_slot);
 
     return nat_peek_u32(slot->p0C);
 }

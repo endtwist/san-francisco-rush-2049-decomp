@@ -22,15 +22,15 @@ void model_bbox_vertices(const f32 *min, const f32 *max, s16 node);
  * word) and moves the pool's slot counter on by 8, raising its high-water mark. */
 void model_bbox_vertices(const f32 *min, const f32 *max, s16 node)
 {
-    s32 slot = unk_80156CE0.unk_0;
+    s32 slot = scene_misc_state.bbox_slot_count;
     s32 k;
 
     SCENE_NODE(node).lights |= (u32)((slot << 3) | 7);
-    unk_80156CE0.unk_0 = slot + 8;
-    if (unk_80156CE0.unk_50 < unk_80156CE0.unk_0)
-        unk_80156CE0.unk_50 = unk_80156CE0.unk_0;
+    scene_misc_state.bbox_slot_count = slot + 8;
+    if (scene_misc_state.bbox_slot_high_water < scene_misc_state.bbox_slot_count)
+        scene_misc_state.bbox_slot_high_water = scene_misc_state.bbox_slot_count;
     for (k = 0; k < 8; k++) {
-        s16 *corner = NAT_AT(arr_80157248, slot + k).v_0;
+        s16 *corner = NAT_AT(bbox_vertices, slot + k).pos16;
 
         corner[0] = pp_f2i_s16(((k & 4) ? max[0] : min[0]) * 16.0f);
         corner[1] = pp_f2i_s16(((k & 2) ? max[1] : min[1]) * 16.0f);

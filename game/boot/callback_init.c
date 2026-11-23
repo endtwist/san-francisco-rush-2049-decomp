@@ -14,7 +14,7 @@ s32 pp_callback_init(Blit *blit);
 
 s32 pp_callback_init(Blit *blit)
 {
-    blit->image = unk_801146EC.blit_color;   /* the image record of the boot data the blit shows */
+    blit->image = frame_loop_state.blit_color;   /* the image record of the boot data the blit shows */
     pp_UpdateBlit(blit);
     return 1;
 }

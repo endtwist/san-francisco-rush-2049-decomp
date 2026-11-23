@@ -97,7 +97,7 @@ void battle_hud_setup(void)
         for (i = 0; i < num_humans; i++) {
             s32 x = NAT_AT(NAT_AT(stunt_box_pos, nplayers - 1).x, i);
             s32 y = NAT_AT(NAT_AT(stunt_box_pos, nplayers - 1).y, i);
-            arr_80116DE4_t *box = pp_ui_box_create(x - half_w, y - half_h, x + half_w, y + half_h, 0x80, 0, i * 16, 1);
+            UiBox *box = pp_ui_box_create(x - half_w, y - half_h, x + half_w, y + half_h, 0x80, 0, i * 16, 1);
 
             pp_ui_box_text_pair_set(box, NAT_AT(stunt_box_words, i).first, NAT_AT(stunt_box_words, i).second);
         }
@@ -200,7 +200,7 @@ s32 battle_scoreboard_hud(void)
                     pp_font_size_set(11);
                     pp_text_color_set(0);
                     pp_text_draw_wrapped((s16)(x + 1), (s16)(y + 1), 0x90, 0x6E, -1, 0, buf);
-                    pp_text_color_set((s32)NAT_AT(arr_801146AC, NAT_AT(team_table, ev->score_player)));
+                    pp_text_color_set((s32)NAT_AT(player_text_colors, NAT_AT(team_table, ev->score_player)));
                     pp_text_draw_wrapped((s16)x, (s16)y, 0x90, 0x6E, -1, 0, buf);
                 }
             }

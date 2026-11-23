@@ -2,7 +2,7 @@
  * hw_ai_init — MusyX hardware layer: starts the audio interface driver.
  *
  * Creates the AI event queue (NAT_Q_AI_EVENT, 4 messages) and registers it for
- * OS_EVENT_AI (the message is the event byte unk_80038220), sets the DAC rate with pp_osAiSetFrequency(*frequency) and
+ * OS_EVENT_AI (the message is the event byte hw_ai_event_message), sets the DAC rate with pp_osAiSetFrequency(*frequency) and
  * writes the rate actually obtained both to hw.ai_sample_rate and back through
  * `frequency`. Then allocates a 1 KB stack through the allocation callback
  * (hw.alloc_fn: the block stays, the heap layout is game state; the platform thread has its own stack)
@@ -22,13 +22,13 @@ void pp_hw_ai_init(u32 *frequency);
 
 void pp_hw_ai_init(u32 *frequency)
 {
-    unk_80038220 = 1;
+    hw_ai_event_message = 1;
     nat_queue_create(NAT_Q_AI_EVENT);
-    osSetEventMesg(OS_EVENT_AI, nat_queue(NAT_Q_AI_EVENT), &unk_80038220);
+    osSetEventMesg(OS_EVENT_AI, nat_queue(NAT_Q_AI_EVENT), &hw_ai_event_message);
     hw.ai_sample_rate = (u32)pp_osAiSetFrequency(*frequency);
     *frequency = hw.ai_sample_rate;
     /* the allocation hook (word 6 of the snd_set_hooks table 0x8011EAAC) has the one static target resource_alloc_init: musyx_hooks.h */
-    unk_800381F0 = mx_alloc(1024, 128);
+    hw_ai_thread_stack = mx_alloc(1024, 128);
     osCreateThread(nat_thread(NAT_T_AI), 0, pp_hw_ai_thread, NULL, NULL, 122);
     osStartThread(nat_thread(NAT_T_AI));
 }

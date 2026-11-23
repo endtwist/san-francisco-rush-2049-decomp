@@ -33,11 +33,11 @@ void pp_target_hit_turn_start(Target *t)
     if (v == NULL)
         return;
     v->count = 0;
-    v->unk_14 = info->animation;
+    v->callback = info->animation;
     v->link = t;
     v->value = 0.0333333f;
     car = &game_car[nat_idx(t->slot, 6)];
-    dot = (car->dir_14[0] * t->uv[6] + car->dir_14[1] * t->uv[7]) + car->dir_14[2] * t->uv[8];
+    dot = (car->vel[0] * t->uv[6] + car->vel[1] * t->uv[7]) + car->vel[2] * t->uv[8];
     if (dot > 0.0f)
         mat3_rotate_y(3.1415927f, (f32 (*)[3])t->uv);
     t->flags = (u8)(t->flags & ~6);

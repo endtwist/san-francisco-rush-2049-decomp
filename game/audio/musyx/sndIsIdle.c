@@ -20,15 +20,15 @@ u8 pp_sndIsIdle(void)
     s32 i;
     active = 0;
     if (snd_engine.initialized) {
-        voice_pool_8004BE94.alloc_locked = 1;
+        voice_alloc_lock.alloc_locked = 1;
         if (pp_hwGlobalActivity() == 0) {
-            for (i = 0; i < snd_engine_8004FA18.voice_count; i++) {
+            for (i = 0; i < snd_voice_config.voice_count; i++) {
                 active = (u8)(active | (u8)pp_hwIsActive(i));
             }
         } else {
             active = 1;
         }
-        voice_pool_8004BE94.alloc_locked = 0;
+        voice_alloc_lock.alloc_locked = 0;
     }
     return (u8)(active == 0);
 }

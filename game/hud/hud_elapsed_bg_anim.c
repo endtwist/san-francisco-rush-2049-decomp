@@ -3,7 +3,7 @@
  *
  * Hidden when its mode (anim_id: 1 or 2) does not suit the player count (1 only below two players, 2 only from two), or when game state bit 8
  * is set, the race is not running (0x400000) or the clock is off (clock_on). Otherwise it measures the digit widths (characters 56 and 58) with font
- * 1 or 2, centres the blit on the anchor from elapsed_bg_pos, sets its state to 100 and its alpha from unk_80116187 and calls UpdateBlit.
+ * 1 or 2, centres the blit on the anchor from elapsed_bg_pos, sets its state to 100 and its alpha from hud_bg_alpha and calls UpdateBlit.
  *
  * ROM: 0x801073D8 (580 bytes)
  * Native: the blit is a Blit record; the anchor of a player count is elapsed_bg_pos[players - 1] (a count outside 1..4 is a fault: NAT_AT).
@@ -53,7 +53,7 @@ s32 pp_hud_elapsed_bg_anim(Blit *blit)
     blit->x = (s16)(anchor->x - (width56 * 7 + width58 * 2) / 2);
     blit->y = (s16)(anchor->y - 1);
     blit->state = 100;
-    blit->alpha = unk_80116187;
+    blit->alpha = hud_bg_alpha;
     pp_UpdateBlit(blit);
     return 1;
 }

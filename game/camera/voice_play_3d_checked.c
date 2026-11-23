@@ -17,7 +17,7 @@ s32 voice_play_3d_checked(const f32 *pos, s32 second, f32 x, f32 y, f32 z, f32 s
 /* voice_play_3d_checked @ 0x800AEFE0: `pos` is the 3-float position the voice is played at (voice_play_3d stores it in the voice entity). */
 s32 voice_play_3d_checked(const f32 *pos, s32 second, f32 x, f32 y, f32 z, f32 scalar, s32 index, s32 mode, s32 flags, u8 final)
 {
-    if (!sfx_enable.unk_0)
+    if (!sfx_enable.enabled)
         return -1;
     if (index == -1)
         return -1;

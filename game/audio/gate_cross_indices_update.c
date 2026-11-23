@@ -82,14 +82,14 @@ static s32 gate_node_cross_find(const RoadView *road, s16 who, s16 route)
     r = road_branch(road, route);
     if (r->type == 2)
         return who == 0 ? 0 : -1;
-    dir[0] = gate->normal_C[0];
-    dir[1] = gate->normal_C[2];
+    dir[0] = gate->normal[0];
+    dir[1] = gate->normal[2];
     for (i = 0; i < (s32)r->num_points; i++) {
         f32 d[2];
         s16 side;
 
-        d[0] = (f32)(s32)r->points[i].x - gate->pos_0[0];
-        d[1] = (f32)(s32)r->points[i].z - gate->pos_0[2];
+        d[0] = (f32)(s32)r->points[i].x - gate->pos[0];
+        d[1] = (f32)(s32)r->points[i].z - gate->pos[2];
         if (d[0] * d[0] + d[1] * d[1] <= (f32)gate->radius2) {
             side = d[0] * dir[0] + d[1] * dir[1] < 0.0f ? -1 : 1;
             if (first) {

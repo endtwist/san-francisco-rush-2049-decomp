@@ -21,12 +21,12 @@ s32 pp_dataAddSampleReference(u16 id, SampleRecord *records);
 s32 pp_dataAddSampleReference(u16 id, SampleRecord *records)
 {
     u32 index;
-    MX_CHECK_COUNT(data_registry_800385A0.sample_dir_count, arr_800385A8);
-    for (index = 0; index < (u32)data_registry_800385A0.sample_dir_count && arr_800385A8[index].records != records; ++index) {}
+    MX_CHECK_COUNT(data_sample_registry.sample_dir_count, sample_dir_table);
+    for (index = 0; index < (u32)data_sample_registry.sample_dir_count && sample_dir_table[index].records != records; ++index) {}
     while (records->identifier != 65535) {
         if (records->identifier == id) {
             if (records->references == 0) {
-                records->data = arr_800385A8[index].base + records->offset * 1u;
+                records->data = sample_dir_table[index].base + records->offset * 1u;
                 pp_hwSaveSample(NULL, &records->data);
             }
             records->references = (u16)(records->references + 1);

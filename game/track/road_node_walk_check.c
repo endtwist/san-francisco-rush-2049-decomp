@@ -4,7 +4,7 @@
  * node is a node index and depth the length of the chain so far. It returns 0
  * at once for a negative node, for a node of type 0, or for a node whose next
  * node fails the type test. Otherwise it records the node in the visited list
- * arr_80143A88[depth] and returns 0 when that node already appears among the
+ * road_walk_nodes[depth] and returns 0 when that node already appears among the
  * first depth entries, 1 when it does not.
  *
  * The road descriptors are a typed parameter (the registry thunk gathers them from the loaded road).
@@ -29,9 +29,9 @@ s32 road_node_walk_check(const RoadView *road, s32 node, s32 depth)
         if ((b->next >= 0 && road_branch(road, b->next)->type == 0) || (b->prev >= 0 && road_branch(road, b->prev)->type == 0))
             return 0;
     }
-    arr_80143A88[nat_idx(depth, 24)] = node;
+    road_walk_nodes[nat_idx(depth, 24)] = node;
     for (i = 0; i < depth; i++) {
-        if (node == arr_80143A88[nat_idx(i, 24)])
+        if (node == road_walk_nodes[nat_idx(i, 24)])
             return 0;
     }
     return 1;

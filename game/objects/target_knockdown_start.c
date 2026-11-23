@@ -32,13 +32,13 @@ void pp_target_knockdown_start(Target *t)
         f32 dir[3];
 
         node->count = 0;
-        node->unk_14 = info->animation;
+        node->callback = info->animation;
         node->link = t;
-        node->value = unk_801249BC;
+        node->value = target_knockdown_time;
         car = &game_car[nat_idx(t->slot, 6)];
-        dir[0] = car->dir_14[0] * 0.125f;
-        dir[1] = car->dir_14[1] * 0.125f;
-        dir[2] = car->dir_14[2] * 0.125f;
+        dir[0] = car->vel[0] * 0.125f;
+        dir[1] = car->vel[1] * 0.125f;
+        dir[2] = car->vel[2] * 0.125f;
         LookInDir(dir, (f32 (*)[3])t->uv);
         t->flags = (u8)(t->flags & ~6);
         node->next = freelist;

@@ -26,9 +26,9 @@ f32 pp_shim_viGetTimeToDeadline(void);   /* runtime/shims/shims.c: the time left
 /* 0x800FBF2C */
 void race_countdown(void)
 {
-    f32 t = pp_shim_viGetTimeToDeadline() + unk_801247F8;
-    unk_80152032 = (s16)pp_f2i_s32(t);
-    if (!(unk_80152032 > 0))
+    f32 t = pp_shim_viGetTimeToDeadline() + countdown_ceil_bias;
+    countdown_value = (s16)pp_f2i_s32(t);
+    if (!(countdown_value > 0))
         gstate_next = 0x100000;
 }
 
@@ -44,9 +44,9 @@ void race_go_reset(void)
         f32 y = game_car[i].pos[1];
         f32 z = game_car[i].pos[2];
         game_car[i].odo = 0.0f;
-        prev_pos[i].unk_0 = x;
-        prev_pos[i].unk_4 = y;
-        prev_pos[i].unk_8 = z;
+        prev_pos[i].x = x;
+        prev_pos[i].y = y;
+        prev_pos[i].z = z;
     }
 }
 
@@ -56,7 +56,7 @@ f32 race_time_limit(void)
     if (game_mode == 2) {
         s32 k = track_index;
         if (k >= 0 && k < 6)
-            return arr_80111754[k];
+            return track_time_limit[k];
     }
     return 600.0f;
 }

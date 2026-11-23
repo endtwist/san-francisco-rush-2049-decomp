@@ -26,12 +26,12 @@ s32 pp_dataInsertMacro(u16 id, const u8 *payload);
 s32 pp_dataInsertMacro(u16 id, const u8 *payload)
 {
     ResourceRange *range;
-    arr_8003E228_t *entry;
+    MacroEntry *entry;
     s32 first;
     s32 position;
     s32 i;
     s32 j;
-    MX_CHECK_COUNT(data_registry.macro_count, arr_8003E228);
+    MX_CHECK_COUNT(data_registry.macro_count, macro_table);
     pp_hwDisableIrq();
     MX_CHECK(id >> 6, macro_ranges);
     range = &macro_ranges[id >> 6];
@@ -41,10 +41,10 @@ s32 pp_dataInsertMacro(u16 id, const u8 *payload)
         position = first;
     } else {
         first = range->first;
-        for (i = 0; i < range->count && arr_8003E228[first + i].id < id; ++i) {}
+        for (i = 0; i < range->count && macro_table[first + i].id < id; ++i) {}
         position = first + i;
         if (i < range->count) {
-            entry = &arr_8003E228[position];
+            entry = &macro_table[position];
             if (entry->id == id) {
                 entry->references = (u16)(entry->references + 1);
                 pp_hwEnableIrq();
@@ -59,10 +59,10 @@ s32 pp_dataInsertMacro(u16 id, const u8 *payload)
             }
         }
         for (j = data_registry.macro_count - 1; j >= position; --j) {
-            arr_8003E228[j + 1] = arr_8003E228[j];
+            macro_table[j + 1] = macro_table[j];
         }
-        MX_CHECK(position, arr_8003E228);
-        entry = &arr_8003E228[position];
+        MX_CHECK(position, macro_table);
+        entry = &macro_table[position];
         entry->payload = (u8 *)payload;
         entry->id = id;
         entry->references = 1;

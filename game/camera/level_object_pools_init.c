@@ -10,10 +10,10 @@
  * builds its free list.
  *
  * Native: the pools are the header records level_obj_pool (memory: the 130 records level_objects) and obj_pool (memory: the heap block
- * unk_80151A70, 15 nodes of 8 bytes, each an ObjNode); pool_init is the helper below, one per header type, with
+ * obj_pool_nodes, 15 nodes of 8 bytes, each an ObjNode); pool_init is the helper below, one per header type, with
  * the game's own slot size as the value it stores (the size word of the header is game data, not sizeof). The counter group cleared at
- * the end is the words the race code keeps for the level (unk_80150B64, unk_80151408, bomb_slots, movcoll_body_slots, unk_80151688,
- * unk_801515F0, coins). The heap block of the small pool is pp_heap_alloc on the default heap (its
+ * the end is the words the race code keeps for the level (level_state_word_a, level_state_word_b, bomb_slots, movcoll_body_slots, plain_coin_count,
+ * gold_coin_count, coins). The heap block of the small pool is pp_heap_alloc on the default heap (its
  * result is an address word until the heap is typed); the battle counter reset (func_803914A8, a ROM-only overlay function that clears one
  * byte) is the pickup count, pick_tab.count; camera_list_clear is the native function, called directly.
  *
@@ -89,10 +89,10 @@ void pp_level_object_pools_init(s32 arg0)
     level_pool_init(&level_obj_pool, level_objects, LEVEL_OBJECTS, LEVEL_OBJECT_SIZE);
     level_objects_no_hud = no_hud;
     camera_list_clear();
-    unk_80150B64 = 0;
+    level_state_word_a = 0;
     for (i = 0; i < 8; i++)
         NAT_AT(venue_pool_count, i) = 0;
-    unk_80151408 = 0;
+    level_state_word_b = 0;
     for (i = 0; i < 4; i++) {
         NAT_AT(bomb_slots, i).bomb[0] = NULL;
         NAT_AT(bomb_slots, i).bomb[1] = NULL;
@@ -105,15 +105,15 @@ void pp_level_object_pools_init(s32 arg0)
             u32 block;
 
             block = pp_heap_alloc(NULL, 120);
-            unk_80151A70 = (ObjNode *)nat_obj_new(NAT_SID_ObjNode, block);
+            obj_pool_nodes = (ObjNode *)nat_obj_new(NAT_SID_ObjNode, block);
         }
         venue_pool_count[5] = 16;
         pick_tab.count = 0;   /* the battle overlay's counter clear (0x803914A8) clears the pickup count */
-        node_pool_init(&obj_pool, unk_80151A70, SMALL_POOL_NODES, SMALL_POOL_NODE_SIZE);
+        node_pool_init(&obj_pool, obj_pool_nodes, SMALL_POOL_NODES, SMALL_POOL_NODE_SIZE);
     }
     movcoll_body_slots = 0;
-    unk_80151688 = 0;
-    unk_801515F0 = 0;
+    plain_coin_count = 0;
+    gold_coin_count = 0;
     coins.next_number = 0;
     coins.next_number_special = 0;
 }

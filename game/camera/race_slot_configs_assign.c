@@ -11,7 +11,7 @@
  * linear congruential generator (0x8011735C) and frand scales it by a range.
  *
  * Native: the slot configs are slots[] (SlotStatus: track, selection_5, flags_6_, kind_7), the slot count nslots, the place
- * table gShadowTextureId[].place and the seed seed.unk_0_0. The s16 at 0x80142724 (the extra-car count of the options) lies over two
+ * table gShadowTextureId[].place and the seed seed.state. The s16 at 0x80142724 (the extra-car count of the options) lies over two
  * blocks of the model, the high byte unk_801426A1.unk_83 and the low byte old_tracks[7].track1_0: read as the word they form (PUNNING).
  * Indices are asserted against the real table lengths (slots 14, places 6).
  *
@@ -29,8 +29,8 @@ void race_slot_configs_assign(void);
 /* rand @ 0x8008B2B4 */
 static s32 rand_next(void)
 {
-    seed.unk_0_0 = (s32)((u32)seed.unk_0_0 * 1103515245u + 12345u);
-    return (seed.unk_0_0 >> 16) & 32767;
+    seed.state = (s32)((u32)seed.state * 1103515245u + 12345u);
+    return (seed.state >> 16) & 32767;
 }
 
 static f32 frand(f32 range)
@@ -46,7 +46,7 @@ void race_slot_configs_assign(void)
     s32 prior;
     u8 next = 0;
 
-    extra = unk_80142724;      /* the extra-cars halfword at 0x80142724 (the two bytes after the seventh option record) */
+    extra = extra_cars;      /* the extra-cars halfword at 0x80142724 (the two bytes after the seventh option record) */
     if (6 - num_humans < extra)
         extra = 6 - num_humans;
     switch (game_mode) {
@@ -56,38 +56,38 @@ void race_slot_configs_assign(void)
         extra = 0;
         break;
     }
-    track_801527A4.nslots = (s16)(num_humans + extra);
+    track_state_block.nslots = (s16)(num_humans + extra);
 
     for (slot = 0; slot < 6; slot++) {
         SlotStatus *config = &slots[NAT_IDX(slot, 14)];
 
-        if (game_mode == 3 && slot < track_801527A4.nslots && circuit.race_index > 0) {
-            config->selection_5 = gShadowTextureId[NAT_IDX(slot == 0 ? (s32)unk_801543D4 : (slot == 1 ? unk_801543D4 ^ 1 : slot), 6)].place;
+        if (game_mode == 3 && slot < track_state_block.nslots && circuit.race_index > 0) {
+            config->start_place = gShadowTextureId[NAT_IDX(slot == 0 ? (s32)current_player : (slot == 1 ? current_player ^ 1 : slot), 6)].place;
             config->flags_6_ = 176;
             if (slot < num_humans)
-                config->kind_7 = 6;
+                config->kind = 6;
             else
-                config->kind_7 = 0;
+                config->kind = 0;
         } else if (slot < num_humans) {
-            config->selection_5 = (u8)extra++;
-            config->kind_7 = 6;
+            config->start_place = (u8)extra++;
+            config->kind = 6;
             config->flags_6_ = 176;
-        } else if (slot < track_801527A4.nslots) {
+        } else if (slot < track_state_block.nslots) {
             if (game_mode == 3) {
                 do {
-                    config->selection_5 = pp_f2i_u8(frand((f32)track_801527A4.nslots));
+                    config->start_place = pp_f2i_u8(frand((f32)track_state_block.nslots));
                     for (prior = 0; prior < slot; prior++) {
-                        if (config->selection_5 == slots[prior].selection_5)
+                        if (config->start_place == slots[prior].start_place)
                             break;
                     }
                 } while (prior != slot);
             } else {
-                config->selection_5 = next++;
+                config->start_place = next++;
             }
-            config->kind_7 = 0;
+            config->kind = 0;
             config->flags_6_ = 176;
         } else {
-            config->kind_7 = 7;
+            config->kind = 7;
             config->flags_6_ = 0;
         }
         config->track = track_index;

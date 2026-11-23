@@ -2,7 +2,7 @@
  * snd_layer.h -- the layer states of the car sounds as typed references.
  *
  * A layer state is the sound handle (-1: no layer) and four values (-2.0: unset). The model holds them as members of three records: the two engine
- * layers and the extra layer of a sound set (arr_80140420_t), the wheel layer (arr_80140640_t) and the three impact layers (layers_t). A SndLayerRef
+ * layers and the extra layer of a sound set (CarSoundSet), the wheel layer (CarWheelLayer) and the three impact layers (layers_t). A SndLayerRef
  * names the five members of one layer, so a caller resets or stops a layer without an address.
  */
 #ifndef GAME_AUDIO_SND_LAYER_H
@@ -26,7 +26,7 @@ static inline void snd_layer_reset(SndLayerRef layer)
 }
 
 /* engine layer i (0 or 1) of a sound set */
-static inline SndLayerRef snd_layer_engine(arr_80140420_t *set, int i)
+static inline SndLayerRef snd_layer_engine(CarSoundSet *set, int i)
 {
     SndLayerRef r = { &set->handle[i], { &set->level[i], &set->style[i], &set->value2[i], &set->value3[i] } };
 
@@ -34,7 +34,7 @@ static inline SndLayerRef snd_layer_engine(arr_80140420_t *set, int i)
 }
 
 /* the extra layer of a sound set */
-static inline SndLayerRef snd_layer_extra(arr_80140420_t *set)
+static inline SndLayerRef snd_layer_extra(CarSoundSet *set)
 {
     SndLayerRef r = { &set->extra_handle, { &set->extra_value[0], &set->extra_value[1], &set->extra_value[2], &set->extra_value[3] } };
 
@@ -42,7 +42,7 @@ static inline SndLayerRef snd_layer_extra(arr_80140420_t *set)
 }
 
 /* the wheel layer */
-static inline SndLayerRef snd_layer_wheel(arr_80140640_t *w)
+static inline SndLayerRef snd_layer_wheel(CarWheelLayer *w)
 {
     SndLayerRef r = { &w->handle, { &w->level, &w->style, &w->value2, &w->value3 } };
 

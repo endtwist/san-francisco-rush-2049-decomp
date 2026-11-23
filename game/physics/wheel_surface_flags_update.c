@@ -13,7 +13,7 @@
  * is on surface 8 or 2, or 0x8013FECB is set.
  *
  * Native: the car is cars[index] (wheel codes sviscode[3] + sviscode_3, levels level_vj_level + wheel_b..d, flags, the tire members tire0..3_
- * sideforce / traction, params->scale); the flag-bit tables are arr_80120EBC / ECC / EDC and the curves surface_curves[] (SurfaceCurve, spec:
+ * sideforce / traction, params->scale); the flag-bit tables are effect_flag_second / ECC / EDC and the curves surface_curves[] (SurfaceCurve, spec:
  * five s32 thresholds, first and second float thresholds). The segment search never leaves the five thresholds (the sample is clamped to the last one).
  *
  * ROM: 0x800E7FA0 (1244 bytes)
@@ -52,14 +52,14 @@ void wheel_surface_flags_update(s16 index)
     alternate = wheel[1] == 2 || wheel[2] == 2;
     for (i = 0; i < 4; i++) {
         if (wheel[i] == 1)
-            car->flags = car->flags | arr_80120ECC[i];
+            car->flags = car->flags | wheel_surface1_flag[i];
         else
-            car->flags = car->flags & ~(arr_80120EDC[i] | arr_80120ECC[i]);
+            car->flags = car->flags & ~(effect_flag_first[i] | wheel_surface1_flag[i]);
     }
-    if (blocked || alternate || race_over.unk_0_0 != 0) {
+    if (blocked || alternate || race_over.flag != 0) {
         for (i = 0; i < 4; i++) {
             level[i] = 0.0f;
-            car->flags = car->flags & ~(arr_80120EDC[i] | arr_80120EBC[i]);
+            car->flags = car->flags & ~(effect_flag_first[i] | effect_flag_second[i]);
         }
     } else {
         curve = &surface_curves[0];
@@ -102,18 +102,18 @@ void wheel_surface_flags_update(s16 index)
                 f = ((f32)(sample - curve->level[segment]) / (f32)(curve->level[segment + 1] - curve->level[segment]) + (f32)segment) * 0.25f;
                 level[i] = f;
                 if (curve->first < f)
-                    car->flags = car->flags | arr_80120EDC[i];
+                    car->flags = car->flags | effect_flag_first[i];
                 if (curve->second < level[i])
-                    car->flags = car->flags | arr_80120EBC[i];
+                    car->flags = car->flags | effect_flag_second[i];
             } else if (level[i] != 0.0f) {
                 if (curve->first < level[i])
-                    car->flags = car->flags | arr_80120EDC[i];
+                    car->flags = car->flags | effect_flag_first[i];
                 if (curve->second < level[i])
-                    car->flags = car->flags | arr_80120EBC[i];
+                    car->flags = car->flags | effect_flag_second[i];
                 level[i] = level[i] - 0.125f;
                 if (level[i] <= 0.0f) {
                     level[i] = 0.0f;
-                    car->flags = car->flags & ~(arr_80120EDC[i] | arr_80120EBC[i]);
+                    car->flags = car->flags & ~(effect_flag_first[i] | effect_flag_second[i]);
                 }
             }
         }

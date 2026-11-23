@@ -54,7 +54,7 @@ s16 enginetorque(const Car *m, s16 rpm, s16 throttle, const TorqueCurve *torquec
     left = interp(torquecurve->v[NAT_IDX(tindex * 12 + rindex, 120)], torquecurve->v[NAT_IDX(tindex * 12 + rindex + 1, 120)], rrem, 1150 - 1);
     right = interp(torquecurve->v[NAT_IDX((tindex + 1) * 12 + rindex, 120)], torquecurve->v[NAT_IDX((tindex + 1) * 12 + rindex + 1, 120)], rrem, 1150 - 1);
     right = interp(left, right, trem, 14);
-    right = (s16)((f32)right * (m->params->unk_8 * torque_factors[NAT_IDX(m->category, 9)].factor[NAT_IDX(m->tune_type_B, 3)]));
+    right = (s16)((f32)right * (m->params->torque_gain * torque_factors[NAT_IDX(m->category, 9)].factor[NAT_IDX(m->tune_type, 3)]));
     return right;
 }
 

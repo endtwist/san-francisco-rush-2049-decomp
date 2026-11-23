@@ -17,7 +17,7 @@
 #include "native/nat_track_b6.h"
 
 /* one record of a fixed-camera table (16 bytes at the address the table word holds): a flag byte and the camera position; the table ends at the
- * record whose y equals unk_80124558 */
+ * record whose y equals fixed_cam_table_end_y */
 typedef struct Position16V {
     s8 flag;
     f32 position[3];
@@ -49,7 +49,7 @@ void init_camera_on_track(const CarData *object, const RoadPointV *points, s32 n
     point[1] = (f32)points[nat_idx(index, (u32)npoints)].y;
     point[2] = (f32)points[nat_idx(index, (u32)npoints)].z;
     if (table != NULL) {
-        while (table[nat_idx(e, (u32)ntable)].position[1] != unk_80124558) {
+        while (table[nat_idx(e, (u32)ntable)].position[1] != fixed_cam_table_end_y) {
             const Position16V *entry = &table[e];
 
             dx = entry->position[0] - point[0];
@@ -61,9 +61,9 @@ void init_camera_on_track(const CarData *object, const RoadPointV *points, s32 n
             e++;
         }
     }
-    seed.unk_0_0 = seed.unk_0_0 * 1103515245 + 12345;
+    seed.state = seed.state * 1103515245 + 12345;
     pos[0] = point[0];
-    pos[1] = ((f32)(((s32)seed.unk_0_0 >> 16) & 32767) * 1.0e1f) / 32768.0f + (point[1] + 1.0e1f);
+    pos[1] = ((f32)(((s32)seed.state >> 16) & 32767) * 1.0e1f) / 32768.0f + (point[1] + 1.0e1f);
     pos[2] = point[2];
     pp_pos_pull_toward_target_if_blocked(pos, point);
     fix_camera_in_space(0, object, pos, mat);
@@ -74,7 +74,7 @@ void init_camera_on_track_for(const CarData *object)
 {
     s16 track = (s16)((u32)object->route >> 16);
     RoadPointV *points = nt_get_points_stride(nt_points_addr(routes[nat_idx(track, 4)].points), 1024, 8);
-    u32 taddr = arr_801108B0[nat_idx(track_index, 6)];
+    u32 taddr = track_fixed_cam_table[nat_idx(track_index, 6)];
     Position16V *table = NULL;
     s32 ntable = 0;
 

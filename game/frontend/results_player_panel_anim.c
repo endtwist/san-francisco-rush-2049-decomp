@@ -71,7 +71,7 @@ s32 pp_results_player_panel_anim(Blit *blt)
         s32 x, y, rx, ry, drawn, j;
         u32 w;
 
-        if (NAT_AT(arr_80154618, i) == 1) {
+        if (NAT_AT(player_board_built, i) == 1) {
             pp_game_results_exit(i);
             continue;
         }
@@ -81,13 +81,13 @@ s32 pp_results_player_panel_anim(Blit *blt)
         nat_text_lock_give();
         if (rec->port == 5)
             continue;
-        joined = NAT_AT(unk_8015418C, i);
+        joined = NAT_AT(player_board_active, i);
         if (joined != 1 && !(gstate & 0x7C0000u))
             continue;
         lay = w2_layout(i);
         y = lay->y;
         x = lay->x;
-        w2_colour((s32)NAT_AT(arr_801146AC, i));
+        w2_colour((s32)NAT_AT(player_text_colors, i));
         y += 10;
         if (NAT_AT(pads, i).connected == 0) {
             const RdlArg args[] = { { 'i', { .i = i + 1 } }, { 'p', { .p = nat_str_entry(lang_text.strs, 0x3A4) } }, { 0, { 0 } } };
@@ -96,7 +96,7 @@ s32 pp_results_player_panel_anim(Blit *blt)
         } else {
             const RdlArg args[] = { { 'p', { .p = tmp } }, { 0, { 0 } } };
 
-            pp_text_ellipsize_to_width(tmp, rec->handle_48->object->name, 0x45);
+            pp_text_ellipsize_to_width(tmp, rec->profile->object->name, 0x45);
             pp_text_sprintf(txt, nat_str_entry(lang_text.strs, 0x94), args);
         }
         w = w2_width(txt);
@@ -132,7 +132,7 @@ s32 pp_results_player_panel_anim(Blit *blt)
             if (NAT_AT(paks, rec->port).rumble_pak == 0 && j == 10)
                 w2_colour(3);
             else
-                w2_colour(j == NAT_AT(arr_8014A0F8, i) ? 0x16 : 1);
+                w2_colour(j == NAT_AT(player_board_cursor, i) ? 0x16 : 1);
             s = w2_str(0x26, j);
             if (j == 11) {
                 s32 cx = (s16)w2_layout(i)->x;
@@ -151,7 +151,7 @@ s32 pp_results_player_panel_anim(Blit *blt)
                 if (NAT_AT(paks, rec->port).rumble_pak == 0)
                     s = w2_str(0x20, 0);
                 else
-                    s = w2_str(0x22, (s8)rec->handle_48->object->ctrl[10]);
+                    s = w2_str(0x22, (s8)rec->profile->object->ctrl[10]);
                 w2_text((s16)(rx + 0x14), ty, s);
             }
             drawn++;

@@ -6,7 +6,7 @@
  * arg1 is not negative, sub-id byte (+5) equal to arg1. Returns -1 if none.
  *
  * ROM: 0x80097694 (260 bytes)
- * Native: the slot table is arr_80156D38[64] (typed ResSlot records: p0C the data address word, type the resource id, sub); the bound of the scan is the table length.
+ * Native: the slot table is res_slots[64] (typed ResSlot records: p0C the data address word, type the resource id, sub); the bound of the scan is the table length.
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -20,7 +20,7 @@ s32 pp_res_slot_find(s32 arg0, s8 arg1)
 {
     s32 i;
     for (i = 0; i < 64; i++) {
-        const ResSlot *slot = &NAT_AT(arr_80156D38, i);
+        const ResSlot *slot = &NAT_AT(res_slots, i);
         if (slot->p0C != 0 && arg0 == slot->type && (arg1 < 0 || arg1 == slot->sub))
             return i;
     }

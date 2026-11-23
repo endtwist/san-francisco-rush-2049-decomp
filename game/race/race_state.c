@@ -13,7 +13,7 @@
  *
  * ROM: 0x800FBF88 (2672 bytes)
  * Native: the state words are gstate and gstate_next (gstate_latch the word set at the set-up begin), the cars cars[] (Car) and game_car[] (CarData),
- * the local players players[] (their first byte, raw_0, is the car slot), the stunt and battle rules stunt_rules / battle_rules (battle_rules_80142510
+ * the local players players[] (their first byte, raw_0, is the car slot), the stunt and battle rules stunt_rules / battle_rules (battle_kill_rules
  * the kill limit), the team tables team_table / team_kills, the replay test the ghost chain of ghost_binds[]. The converted callees are called
  * directly, including ghost_race_setup_port, race_countdown, race_go_reset, race_time_limit, bv_deadline_set (the frame deadline) and
  * init_state_begin (through the profile owner view).
@@ -69,7 +69,7 @@ static s32 deadline_passed(void) { return pp_viDeadlinePassed(); }
 /* the ROM sets a0 = 0, a1 = 1 before the call; the wrapper passes both through
  * to the pak note scan, which branches on a1 */
 static void ping(void) { pp_pak_note_scan(0, 1); }
-static void over(void) { race_over.unk_0_0 = 1; over2 = 1; }
+static void over(void) { race_over.flag = 1; over2 = 1; }
 static void sfx(s32 id, s32 b) { pp_sfx_play(id, 0, b, 0); }
 static void end_race(void)
 {
@@ -95,7 +95,7 @@ static void pre_go(void)
     camera_race_setup();
     race_frame_players();
     tex_anim_update();
-    pp_race_car_object_hit_test(NAT_AT(cars, 0).slot_7C6);
+    pp_race_car_object_hit_test(NAT_AT(cars, 0).slot);
     if (first != 0) {
         deadline(3.5f);
         pp_race_clock_preset(pp_f2i_s32(3.5f * ticks_per_sec));
@@ -135,7 +135,7 @@ static void over_wait(void)
     }
     if (deadline_passed() == 0) {
         s32 m = game_mode;
-        if (m != 4 && m != 5 && m != 6) { race_over.unk_0_0 = 0; over2 = 0; }
+        if (m != 4 && m != 5 && m != 6) { race_over.flag = 0; over2 = 0; }
     }
 }
 
@@ -153,7 +153,7 @@ static void stunt_end(void)
         break;
     }
     case 2: {
-        s32 n = num_humans, lim = unk_80140AD8, cnt = 0;
+        s32 n = num_humans, lim = stunt_count_limit, cnt = 0;
         s32 i;
         for (i = 0; i < n; i++) {
             CarData *rec = &NAT_AT(game_car, i);
@@ -185,11 +185,11 @@ static void battle_end(void)
     }
     for (i = 0; i < 4; i++) {
         team_kills_t *t = &team_kills[i];
-        if (battle_state.match_point_sfx_played == 0 && battle_rules_80142510.kill_limit == t->kills + 1) {
+        if (battle_state.match_point_sfx_played == 0 && battle_kill_rules.kill_limit == t->kills + 1) {
             battle_state.match_point_sfx_played = 1;
             sfx(2, 2);
         }
-        if (!(t->kills < battle_rules_80142510.kill_limit)) {
+        if (!(t->kills < battle_kill_rules.kill_limit)) {
             pp_results_sort();
             over();
         }
@@ -202,14 +202,14 @@ static void lap_end(void)          /* modes 0, 1, 3: the local players' laps */
     s32 i;
     s32 team;
     for (i = 0; i < n; i++)
-        if (NAT_AT(game_car, NAT_AT(players, i).raw_0).place_locked_EF == 0) return;
+        if (NAT_AT(game_car, NAT_AT(players, i).car_slot).place_locked == 0) return;
     race_state.local_finished_all_laps = 0;
     team = total_laps;
     for (i = 0; i < n; i++)
-        if (team == NAT_AT(cars, i).laps_7E8) race_state.local_finished_all_laps = 1;
+        if (team == NAT_AT(cars, i).laps) race_state.local_finished_all_laps = 1;
     /* the ROM tests the race_over value it loaded before the mode switch (0 on this path) */
-    if (elimination_rule != 0) elimination_timer.unk_0 = 0.0f;
-    race_over.unk_0_0 = 1;
+    if (elimination_rule != 0) elimination_timer.elapsed = 0.0f;
+    race_over.flag = 1;
     pp_results_sort();
     music_fade();
 }
@@ -220,17 +220,17 @@ static void other_end(void)        /* any other mode: the deadline ends the race
     s32 team;
     s32 i;
     if (!deadline_passed()) return;
-    if (race_over.unk_0_0 == 0) {
-        race_over.unk_0_0 = 1;
+    if (race_over.flag == 0) {
+        race_over.flag = 1;
         pp_results_sort();
         music_fade();
     }
     n = num_humans;
     team = total_laps;
     for (i = 0; i < n; i++) {
-        u32 slot = NAT_AT(players, i).raw_0;
+        u32 slot = NAT_AT(players, i).car_slot;
         int quiet = 0;
-        if (team == NAT_AT(cars, slot).laps_7E8) continue;
+        if (team == NAT_AT(cars, slot).laps) continue;
         if (game_mode == 2 && replay_playing((s32)slot)) quiet = 1;
         if (!quiet) sfx(0x16, 1);
         over2 = 1;
@@ -253,7 +253,7 @@ static void racing(void)
         end_race();
         return;
     }
-    if (race_over.unk_0_0 != 0) { over_wait(); return; }
+    if (race_over.flag != 0) { over_wait(); return; }
     m = game_mode;
     if (m == 4) stunt_end();
     else if (m == 6) battle_end();
@@ -266,8 +266,8 @@ static void results_begin(void)
     s32 i;
     for (i = 0; i < num_cars; i++) {
         CarData *rec = &NAT_AT(game_car, i);
-        pp_car_sound_reset(NAT_AT(cars, i).slot_7C6);
-        rec->flags_E8 = rec->flags_E8 & ~8u;
+        pp_car_sound_reset(NAT_AT(cars, i).slot);
+        rec->flags = rec->flags & ~8u;
         pp_car_effects_update(rec->pl_car);
     }
     pp_players_frame_update();
@@ -282,9 +282,9 @@ void race_state_update(void)
     u32 v = gstate;
     if (v & 0x40000u) {
         gstate_latch = 1;
-        pp_init_state_begin(unk_801543D4 < 4 ? nat_profile_owner_view(nat_map_n64(players[unk_801543D4].handle_48)) : NULL);
+        pp_init_state_begin(current_player < 4 ? nat_profile_owner_view(nat_map_n64(players[current_player].profile)) : NULL);
         race_slot_configs_assign();
-        unk_80150F14 = unk_80150EFC.unk_0;
+        catchup_mode = catchup_setting.catchup_mode;
         gstate_next = 0x80000u;
     }
     if ((v & 0x40000u) || (v & 0x80000u)) {   /* the set-up begin continues into the set-up step */
@@ -306,7 +306,7 @@ void race_state_update(void)
     if (gstate & 0x600000u) {
         s32 i;
         for (i = 0; i < nplayers; i++)
-            view_fog_update(i, NAT_AT(views, i).pos_24);
+            view_fog_update(i, NAT_AT(views, i).eye);
     }
 }
 

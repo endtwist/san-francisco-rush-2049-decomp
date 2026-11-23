@@ -42,7 +42,7 @@ s32 pp_AnimateTach(Blit *blt)
         }
         return 1;
     }
-    hide = hud_8015B25C.tach_on == 0 || NAT_AT(cars, slot).autotrans != 0 || NAT_AT(game_car, cars[slot].slot_7C6).place_locked_EF == 1;
+    hide = hud_tach.tach_on == 0 || NAT_AT(cars, slot).autotrans != 0 || NAT_AT(game_car, cars[slot].slot).place_locked == 1;
     if (hide != blt->hide) {
         blt->hide = (s8)hide;
         pp_UpdateBlit(blt);

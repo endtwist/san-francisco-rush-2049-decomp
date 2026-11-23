@@ -3,8 +3,8 @@
  * name does not match).
  *
  * Despite the name nothing is loaded. It copies `name` to a local buffer,
- * clamps the bank range to lo..hi (hi defaults to the last bank, lang.unk_0_0 banks) and, for each bank that is loaded, binary-searches
- * its sorted 24-byte palette records (arr_80138670[bank]: base and count) for the name.
+ * clamps the bank range to lo..hi (hi defaults to the last bank, lang.language banks) and, for each bank that is loaded, binary-searches
+ * its sorted 24-byte palette records (palette_tabs[bank]: base and count) for the name.
  * Returns the record and stores the id (record index | bank << 10) in
  * the u16 at `out`; if there is no match returns NULL and stores 0. Callers use
  * the record's colour pointer (+20).
@@ -62,12 +62,12 @@ void *pp_res_palette_find(const char *name, u16 *out, s8 lo, s8 hi)
     strcpy(key, name);
     if (lo < 0)
         lo = 0;
-    if (hi < 0 || hi >= lang.unk_0_0)
-        hi = (s8)(lang.unk_0_0 - 1);
+    if (hi < 0 || hi >= lang.language)
+        hi = (s8)(lang.language - 1);
     for (i = lo; i <= hi; i++) {
         if ((s8)pp_res_slot_loaded_get(i) == 0)
             continue;
-        found = palette_search(key, NAT_AT(arr_80138670, i).pal, (u32)arr_80138670[i].count);
+        found = palette_search(key, NAT_AT(palette_tabs, i).pal, (u32)palette_tabs[i].count);
         if (found != NULL)
             break;
     }
@@ -75,6 +75,6 @@ void *pp_res_palette_find(const char *name, u16 *out, s8 lo, s8 hi)
         *out = 0;
         return NULL;
     }
-    *out = (u16)((s32)(found - arr_80138670[i].pal) | (i << 10));
+    *out = (u16)((s32)(found - palette_tabs[i].pal) | (i << 10));
     return found;
 }

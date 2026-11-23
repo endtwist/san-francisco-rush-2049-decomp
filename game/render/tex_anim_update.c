@@ -67,7 +67,7 @@ typedef struct ObjectView {         /* 36 bytes */
     u32 raw_20[2];
 } ObjectView;
 
-#define STATIC_FRAMES unk_8011905C   /* the static frame table the first six tracks use (the animation records hold its address) */
+#define STATIC_FRAMES static_flipbook_frames   /* the static frame table the first six tracks use (the animation records hold its address) */
 
 void tex_anim_update(void);
 
@@ -81,7 +81,7 @@ void tex_anim_update(void)
     s32 i;
     s32 offset;
 
-    if ((gstate & 8) && !unk_80156994)
+    if ((gstate & 8) && !expansion_pak)
         return;
     pa = (PaletteAnimation *)nat_map_host(NAT_AT(tex_anim_table, track_index).row);
     if (pa != NULL && pa->owner != 0) {
@@ -194,7 +194,7 @@ void tex_anim_update(void)
     oa = (ObjectAnimation *)nat_map_host(NAT_AT(tex_flipbook_table, track_index).sequence);
     if (oa != NULL && oa->count != 0) {
         do {
-            if (!(!unk_80156994 && track_index >= 0 && track_index < 6 && oa->frames == nat_map_n64(&STATIC_FRAMES[0]))) {
+            if (!(!expansion_pak && track_index >= 0 && track_index < 6 && oa->frames == nat_map_n64(&STATIC_FRAMES[0]))) {
                 oa->delay = oa->delay - tick_dt;
                 if (oa->delay <= 0.0f) {
                     AnimationFrame *frames;
@@ -380,7 +380,7 @@ PPRet pp_thunk_tex_anim_update(const PPArg *a)
     u32 k, n, m;
 
     needs.n = 0;
-    if (!((gstate & 8) && !unk_80156994) && track_index >= 0 && track_index < 38) {
+    if (!((gstate & 8) && !expansion_pak) && track_index >= 0 && track_index < 38) {
         u32 row = NAT_AT(tex_anim_table, track_index).row;
         u32 seq = NAT_AT(tex_flipbook_table, track_index).sequence;
 

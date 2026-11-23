@@ -13,8 +13,8 @@
  *
  * The static helper (ROM 0x800D54E0) does the stop and reset of one layer.
  *
- * Native: the car is a Car, the sound set an element of arr_80140420 (its layer states are two `handle` / `level` / .. pairs and the fourth
- * record `extra_*`), the wheel layer an element of arr_80140640, the three impact layers one element of `layers`. The tables are indexed through
+ * Native: the car is a Car, the sound set an element of car_sound_sets (its layer states are two `handle` / `level` / .. pairs and the fourth
+ * record `extra_*`), the wheel layer an element of car_wheel_layers, the three impact layers one element of `layers`. The tables are indexed through
  * NAT_AT: a slot outside a table is a fault (the original ran into the next global; the mode 2 tables hold the four local players). The
  * callees are native functions called directly; a layer state is handed over as the references to its five members (audio/snd_layer.h).
  *
@@ -42,17 +42,17 @@ static void layer_stop(s32 handle, SndLayerRef state, s32 positioned)
 
 void pp_car_sounds_stop(Car *car)
 {
-    s32 slot = car->slot_7C6;
+    s32 slot = car->slot;
     s32 positioned;
-    arr_80140420_t *set;
+    CarSoundSet *set;
     layers_t *impact;
     s32 i;
 
     if (!NAT_AT(sfx_ready, slot))
         return;
     NAT_AT(sfx_ready, slot) = 0;
-    NAT_AT(arr_8010FFCC, slot) = (s8)((slot & 1) == 0);
-    set = &NAT_AT(arr_80140420, slot);
+    NAT_AT(car_sound_skip_next, slot) = (s8)((slot & 1) == 0);
+    set = &NAT_AT(car_sound_sets, slot);
     positioned = car->kind != 2;
     for (i = 0; i < 2; i++) {
         if (set->handle[i] != -1)
@@ -60,7 +60,7 @@ void pp_car_sounds_stop(Car *car)
     }
     if (set->extra_handle != -1)
         layer_stop(set->extra_handle, snd_layer_extra(set), positioned);
-    layer_stop(NAT_AT(arr_80140640, slot).handle, snd_layer_wheel(&NAT_AT(arr_80140640, slot)), positioned);
+    layer_stop(NAT_AT(car_wheel_layers, slot).handle, snd_layer_wheel(&NAT_AT(car_wheel_layers, slot)), positioned);
     if (car->kind == 2) {
         impact = &NAT_AT(layers, slot);
         for (i = 0; i < 3; i++)
@@ -68,11 +68,11 @@ void pp_car_sounds_stop(Car *car)
         pp_snd_free(NAT_AT(impact_snd_handle, slot));
         NAT_AT(impact_snd_handle, slot) = -1;
         NAT_AT(impact_scrape_state, slot) = 0;
-        NAT_AT(impact_state_80140B10, slot).scrape_time = 0.0f;
-        pp_snd_free(NAT_AT(arr_801407E0, slot));
-        NAT_AT(arr_801407E0, slot) = -1;
-        pp_snd_free(NAT_AT(arr_801407C0, slot));
-        NAT_AT(arr_801407C0, slot) = -1;
+        NAT_AT(impact_scrape_timers, slot).scrape_time = 0.0f;
+        pp_snd_free(NAT_AT(horn_handle, slot));
+        NAT_AT(horn_handle, slot) = -1;
+        pp_snd_free(NAT_AT(bog_sound_handle, slot));
+        NAT_AT(bog_sound_handle, slot) = -1;
     }
 }
 

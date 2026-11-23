@@ -45,7 +45,7 @@ s32 pp_hud_odometer_anim(Blit *blt)
     if (options.metric) {
         dist = dist / 0.6f;
     }
-    hide = hud_8015F734.odometer_on == 0 || NAT_AT(game_car, NAT_AT(cars, slot).slot_7C6).place_locked_EF == 1;
+    hide = hud_odometer.odometer_on == 0 || NAT_AT(game_car, NAT_AT(cars, slot).slot).place_locked == 1;
     if (hide != blt->hide) {
         blt->hide = (s8)hide;
         pp_UpdateBlit(blt);

@@ -15,22 +15,22 @@
 #include "musyx_native.h"
 void pp_inpSetMidiLastNote(u8 channel, u8 set, u8 value);
 s32 pp_voiceIsLastStarted(VoiceState *voice);
-u8 pp_synth_mcmd_wait(VoiceState *state, cmd_t *command);
+u8 pp_synth_mcmd_wait(VoiceState *state, MacroCommand *command);
 
-u8 pp_synth_mcmd_add_note(VoiceState *state, cmd_t *command);
+u8 pp_synth_mcmd_add_note(VoiceState *state, MacroCommand *command);
 
-u8 pp_synth_mcmd_add_note(VoiceState *state, cmd_t *command)
+u8 pp_synth_mcmd_add_note(VoiceState *state, MacroCommand *command)
 {
-    if ((u8)(command->unk_0 >> 24) == 0) {
-        state->key = (u16)(state->key + (s8)(u8)(command->unk_0 >> 8));
+    if ((u8)(command->word0 >> 24) == 0) {
+        state->key = (u16)(state->key + (s8)(u8)(command->word0 >> 8));
     } else {
-        state->key = (u16)(state->base_key + (s8)(u8)(command->unk_0 >> 8));
+        state->key = (u16)(state->base_key + (s8)(u8)(command->word0 >> 8));
     }
     state->key = (u16)((s16)state->key < 0 ? 0 : (state->key > 127 ? 127 : (s32)state->key));
-    state->cents = (s8)(command->unk_0 >> 16);
+    state->cents = (s8)(command->word0 >> 16);
     if (pp_voiceIsLastStarted(state)) {
         pp_inpSetMidiLastNote(state->channel, state->set, (u8)state->key);
     }
-    command->unk_0 = 4;
+    command->word0 = 4;
     return (u8)pp_synth_mcmd_wait(state, command);
 }

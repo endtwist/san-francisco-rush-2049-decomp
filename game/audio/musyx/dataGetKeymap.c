@@ -1,7 +1,7 @@
 /*
  * dataGetKeymap — MusyX: looks up a keymap by id.
  *
- * Binary-searches the sorted keymap table (arr_8003C618, keymap_count 8-byte
+ * Binary-searches the sorted keymap table (keymap_table, keymap_count 8-byte
  * entries) and returns the keymap data pointer, or 0 if the id is not
  * registered.
  *
@@ -16,8 +16,8 @@ const u8 *pp_dataGetKeymap(u16 key);
 
 const u8 *pp_dataGetKeymap(u16 key)
 {
-    unk_80042684 = key;
-    data_lookup.keymap_result = (arr_8003C618_t *)pp_sndBSearch(&unk_80042684, &arr_8003C618[0], data_registry.keymap_count, sizeof arr_8003C618[0], snd_entry_id_compare);
+    keymap_search_key = key;
+    data_lookup.keymap_result = (KeymapEntry *)pp_sndBSearch(&keymap_search_key, &keymap_table[0], data_registry.keymap_count, sizeof keymap_table[0], snd_entry_id_compare);
     if (data_lookup.keymap_result != NULL)
         return data_lookup.keymap_result->payload;
     return NULL;

@@ -77,14 +77,14 @@ static void sprite_palette_set(const input_buffer_t *e, const NlTexture *tex)
         pal = (const NlPalette *)e->pal;
         pp_ui_palette_set(pal->colors, (s32)tex->fmt, (s32)tex->siz, 0);
     } else if (tex->palette >= 0) {
-        pal = &NAT_AT(arr_80138670, e->model >> 10).pal[tex->palette];
+        pal = &NAT_AT(palette_tabs, e->model >> 10).pal[tex->palette];
         pp_ui_palette_set(pal->colors, (s32)tex->fmt, (s32)tex->siz, 0);
     } else if (tex->fmt == TEX_FMT_IA) {
         ui_ia_color[3] = e->color;
         pp_ui_palette_set(ui_ia_color, (s32)tex->fmt, (s32)tex->siz, 0);
     } else if (tex->fmt != 0) {
-        if (NAT_AT(arr_80138670, e->model >> 10).count != 0) {
-            pal = NAT_AT(arr_80138670, e->model >> 10).pal;
+        if (NAT_AT(palette_tabs, e->model >> 10).count != 0) {
+            pal = NAT_AT(palette_tabs, e->model >> 10).pal;
             pp_ui_palette_set(pal->colors, (s32)tex->fmt, (s32)tex->siz, 0);
         }
     }
@@ -107,10 +107,10 @@ static void sprite_textured_draw(input_buffer_t *e, const ui_sprites_t *sprite, 
     if (video.height > 240)
         lines = lines + lines;
     pp_ui_clip_rect_set(x, y, x + e->w - 1, y + lines - 1);
-    sw = e->unk_1E - e->unk_1A + 1;
+    sw = e->s1 - e->s0 + 1;
     th = e->t1 - e->t0 + 1;
     width = tex->width;
-    lines = NAT_AT(arr_8011ED0C, width >> ((4 - tex->siz) & 31));
+    lines = NAT_AT(tile_lines_by_width, width >> ((4 - tex->siz) & 31));
     if (tex->fmt == 2 || tex->fmt == 5)
         lines = lines >> 1;
     if (lines < 2 || ((15 >> (tex->siz & 31)) & width)) {
@@ -146,10 +146,10 @@ static void sprite_textured_draw(input_buffer_t *e, const ui_sprites_t *sprite, 
             lines = e->t1 - t + 1;
         if (flip) {
             pp_tex_image_load_emit(tex->image, tex->fmt, tex->siz, tex->width, tex->height, 0, (u16)(tex->height - (t + lines)), (u16)(sw - 1), (u16)(tex->height - t - 1), 0, tile);
-            pp_draw_tex_rect(x, y, x + sw - 1, y + lines - 1, (s32)e->unk_1A, tex->height - t - lines);
+            pp_draw_tex_rect(x, y, x + sw - 1, y + lines - 1, (s32)e->s0, tex->height - t - lines);
         } else {
             pp_tex_image_load_emit(tex->image, tex->fmt, tex->siz, tex->width, tex->height, 0, (u16)t, (u16)(sw - 1), (u16)(t + lines - 1), 0, tile);
-            pp_draw_tex_rect(x, y, x + sw - 1, y + lines - 1, (s32)e->unk_1A, t);
+            pp_draw_tex_rect(x, y, x + sw - 1, y + lines - 1, (s32)e->s0, t);
         }
         if (video.height > 240)
             y = y + lines;
@@ -165,7 +165,7 @@ static void sprites_draw(void)
 {
     s32 i;
 
-    for (i = 0; i < ui_801613AC.sprite_count; i++) {
+    for (i = 0; i < ui_sprite_list.sprite_count; i++) {
         input_buffer_t *e = &NAT_AT(input_buffer, i);
         const ui_sprites_t *sprite = &NAT_AT(ui_sprites, i);
 
@@ -206,12 +206,12 @@ void ui_frame_draw(s32 arg0)
 {
     s32 i;
 
-    track_render_8017A4B0.last_palette_table = 0;
+    palette_cache.last_palette_table = 0;
     scene_ortho_state = -1;
     gfx_state.last_texture = 0;
     gfx_geometrymode(&gfxp, 131072 | 262144, 0);
     track_render.lookat_count = 0;
-    viewport_lights_emit(unk_80140618);
+    viewport_lights_emit(viewport_lights_layout);
     vtx_cursor = vtx_buffer[NAT_IDX(frameidx, 2)];
     for (i = 0; i < nviews; i++) {
         if (scene_emit_views++ == 0)

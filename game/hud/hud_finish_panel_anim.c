@@ -66,7 +66,7 @@ static const u8 *strtab(u32 off) { return nat_str_entry(lang_text.strs, off); }
 /* the name inside the note object a player's handle names */
 static const u8 *player_name(s32 player)
 {
-    return NAT_AT(players, player).handle_48->object->name;
+    return NAT_AT(players, player).profile->object->name;
 }
 
 /* the m:ss.mmm arguments of a finish time */
@@ -96,9 +96,9 @@ s32 pp_hud_finish_panel_anim(s32 arg0)
 
     n = nplayers;
     for (i = 0; i < n; i++) {
-        if (total_laps == NAT_AT(cars, i).laps_7E8)
+        if (total_laps == NAT_AT(cars, i).laps)
             team = 1;
-        if (NAT_AT(game_car, NAT_AT(cars, i).slot_7C6).place_locked_EF == 1)
+        if (NAT_AT(game_car, NAT_AT(cars, i).slot).place_locked == 1)
             finished++;
     }
     pp_text_depth_set(0.0f);
@@ -118,13 +118,13 @@ s32 pp_hud_finish_panel_anim(s32 arg0)
             rumble_box[4].box = pp_ui_box_create(0x5B, 0x6A - half, 0xE5, half + 0x72, 0xC0, 0, 0, 1);
         }
         pp_text_color_set(0x16);
-        me = slots_80143F54_s1[0].player;
-        if (NAT_AT(cars, NAT_AT(cars, me).slot_7C6).kind == 1) {
+        me = finish_order[0].player;
+        if (NAT_AT(cars, NAT_AT(cars, me).slot).kind == 1) {
             const RdlArg args[] = { ARG_END };
 
             pp_text_sprintf(line, strtab(0x320), args);
-        } else if (unk_80150B60 != 0) {
-            const RdlArg args[] = { ARG_INT((u32)unk_80150B60 + 1u), ARG_STR(&cars[0]), ARG_END };
+        } else if (winner_tie_count != 0) {
+            const RdlArg args[] = { ARG_INT((u32)winner_tie_count + 1u), ARG_STR(&cars[0]), ARG_END };
 
             pp_text_sprintf(line, strtab(0x324), args);
         } else {
@@ -142,9 +142,9 @@ s32 pp_hud_finish_panel_anim(s32 arg0)
         s32 x, y, mode, car;
         const u8 *name;
 
-        if (elimination_rule != 0 && total_laps != NAT_AT(cars, i).laps_7E8)
+        if (elimination_rule != 0 && total_laps != NAT_AT(cars, i).laps)
             continue;
-        if (NAT_AT(game_car, NAT_AT(cars, i).slot_7C6).place_locked_EF != 1)
+        if (NAT_AT(game_car, NAT_AT(cars, i).slot).place_locked != 1)
             continue;
         anchor = &NAT_AT(wrong_way_anchor, n - 1);
         x = anchor->x[nat_idx(i, 4)];
@@ -153,9 +153,9 @@ s32 pp_hud_finish_panel_anim(s32 arg0)
             y += 12;
         if (NAT_AT(rumble_box, i).box == NULL) {
             s32 h = pp_text_line_height() * 3 / 2;
-            arr_80116DE4_t *box = pp_ui_box_create(x - 0x45, y - h - 4, x + 0x45, h + y + 4, 0xC0, 0, i * 16, 1);
-            u32 color_a = nat_f32_bits(NAT_AT(arr_80116148, i).unk_0);
-            u32 color_b = (u32)NAT_AT(arr_80116148, i).unk_4;
+            UiBox *box = pp_ui_box_create(x - 0x45, y - h - 4, x + 0x45, h + y + 4, 0xC0, 0, i * 16, 1);
+            u32 color_a = nat_f32_bits(NAT_AT(finish_panel_colors, i).color_a);
+            u32 color_b = (u32)NAT_AT(finish_panel_colors, i).color_b;
             u8 first[4] = { (u8)(color_a >> 24), (u8)(color_a >> 16), (u8)(color_a >> 8), (u8)color_a };      /* the colours as the big-endian bytes of their words */
             u8 second[4] = { (u8)(color_b >> 24), (u8)(color_b >> 16), (u8)(color_b >> 8), (u8)color_b };
 
@@ -189,8 +189,8 @@ s32 pp_hud_finish_panel_anim(s32 arg0)
 
             pp_text_sprintf(line, &hud_text[TEXT_FMT_BATTLE_COUNT], args);
         } else {
-            s32 place = NAT_AT(game_car, car).place_EE;
-            s32 laps = NAT_AT(cars, car).laps_7E8;
+            s32 place = NAT_AT(game_car, car).place;
+            s32 laps = NAT_AT(cars, car).laps;
             const u8 *ordinal = nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 0x6E) * 4u + (u32)place * 4u);
 
             const RdlArg pos_args[] = { ARG_INT(place + 1), ARG_STR(ordinal), ARG_END };

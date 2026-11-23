@@ -20,19 +20,19 @@ s32 pp_s3d_starting_emitter_add(Emitter *object, f32 distance, f32 first, f32 se
 s32 pp_s3d_starting_emitter_add(Emitter *object, f32 distance, f32 first, f32 second, f32 third, f32 fourth)
 {
     s32 i;
-    arr_8004FDA0_t *group;
-    arr_8004FF28_t *current;
-    arr_8004FF28_t *head;
-    arr_8004FF28_t *next;
-    arr_8004FF28_t *node;
+    S3dGroup *group;
+    S3dWaitingNode *current;
+    S3dWaitingNode *head;
+    S3dWaitingNode *next;
+    S3dWaitingNode *node;
     for (i = 0; i < s3d.group_count; i++) {
-        if (NAT_AT(arr_8004FDA0, i).identifier == object->group)
+        if (NAT_AT(s3d_groups, i).identifier == object->group)
             break;
     }
     if (i == s3d.group_count) {
         if (s3d.group_count == 32)
             return 0;
-        group = &NAT_AT(arr_8004FDA0, i);
+        group = &NAT_AT(s3d_groups, i);
         group->large = NULL;
         group->active = NULL;
         group->identifier = object->group;
@@ -40,10 +40,10 @@ s32 pp_s3d_starting_emitter_add(Emitter *object, f32 distance, f32 first, f32 se
     }
     if (s3d.start_queue_count == 32)
         return 0;
-    group = &NAT_AT(arr_8004FDA0, i);
+    group = &NAT_AT(s3d_groups, i);
     head = group->large;
     current = head;
-    node = &NAT_AT(arr_8004FF28, s3d.start_queue_count);
+    node = &NAT_AT(s3d_waiting_nodes, s3d.start_queue_count);
     if (head != NULL) {
         next = current->next;
         while (next != NULL) {

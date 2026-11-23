@@ -120,7 +120,7 @@ static RoadSegV *gather_segments(s32 *count)
     u32 header = chase_cam_target ? nat_map_n64(chase_cam_target) : 0;
 
     *count = (s32)nt_get_u16(header);
-    return nt_get_segs(g_segs.unk_0, *count);
+    return nt_get_segs(g_segs.table_addr, *count);
 }
 
 /* the point and basis of a tube road segment (the face's wall) at `position`: `point` and `basis` are the callee's outputs */

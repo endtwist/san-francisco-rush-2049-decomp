@@ -7,8 +7,8 @@
  * is not active, numbers the language slot (one past the last slot with data), compacts the heap and initialises the language strings.
  *
  * ROM: 0x800A5BB8 (372 bytes)  race_load_slots_reset
- * Native: the counters are scene_node_count, ui_801613AC.sprite_count, xform_count and prim_pool.count; the slots are arr_80156D38[] (ResSlot), the
- * language slot lang.unk_0_0, the word unk_80156CE0.unk_0 after the task records and the viewport record default_view. The lock queue is the loader lock of nat_queues.h.
+ * Native: the counters are scene_node_count, ui_sprite_list.sprite_count, xform_count and prim_pool.count; the slots are res_slots[] (ResSlot), the
+ * language slot lang.language, the word scene_misc_state.bbox_slot_count after the task records and the viewport record default_view. The lock queue is the loader lock of nat_queues.h.
  * The callees are direct calls.
  *
  * dc-direct: 0x800A5A40=camera/viewport_fullscreen_set.c, 0x800A5488=hud/hud_obj_pool_init.c, 0x80096130=race/res_slot_release.c,
@@ -56,26 +56,26 @@ void race_load_slots_reset(void)
     osSendMesg(nat_queue(NAT_Q_LOADER_LOCK), NULL, OS_MESG_BLOCK);
     spin_gfx_count();
     scene_node_count = 0;
-    unk_80156CE0.unk_0 = 0;
-    ui_801613AC.sprite_count = 0;
+    scene_misc_state.bbox_slot_count = 0;
+    ui_sprite_list.sprite_count = 0;
     xform_count = 0;
     prim_pool.count = 0;
     scene.root = -1;
     viewport_fullscreen_set();
-    scene_801613B8.view_scale = 1.0f;
-    unk_80140618 = 0;
+    scene_scale.view_scale = 1.0f;
+    viewport_lights_layout = 0;
     viewport_ptr = &default_view;
     hud_obj_pool_init();
     for (i = 0; i < RESOURCE_SLOTS; i++) {
-        const ResSlot *slot = &arr_80156D38[i];
+        const ResSlot *slot = &res_slots[i];
 
         if (slot->p0C != 0 && slot->active == 0)
             res_slot_release(i);
     }
-    lang.unk_0_0 = 0;
+    lang.language = 0;
     for (i = 0; i < RESOURCE_SLOTS; i++)
-        if (arr_80156D38[i].p0C != 0)
-            lang.unk_0_0 = (u8)(i + 1);
+        if (res_slots[i].p0C != 0)
+            lang.language = (u8)(i + 1);
     pp_heap_compact(NULL);
     pp_lang_init();
 }

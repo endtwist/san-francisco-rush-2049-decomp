@@ -18,9 +18,9 @@ void pp_seq_note_free(SequenceNode *node)
         node->previous->next = node->next;
     else
         seq.current_context->note_head = node->next;
-    node->next = seq_80043EB0.note_free_list;
+    node->next = seq_free_notes.note_free_list;
     if (node->next != NULL)
-        seq_80043EB0.note_free_list->previous = node;
+        seq_free_notes.note_free_list->previous = node;
     node->previous = NULL;
-    seq_80043EB0.note_free_list = node;
+    seq_free_notes.note_free_list = node;
 }

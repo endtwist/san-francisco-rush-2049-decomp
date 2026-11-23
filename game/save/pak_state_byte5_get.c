@@ -6,7 +6,7 @@
  * keeps it across a reset.
  *
  * ROM: 0x800A35F8 (36 bytes)
- * Native: paks[port].retained_5; a port outside 0 to 3 returns 0 (the original read whatever lay after the table).
+ * Native: paks[port].faulted; a port outside 0 to 3 returns 0 (the original read whatever lay after the table).
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -18,7 +18,7 @@ s8 pp_pak_state_byte5_get(s32 port)
     if (((u32)port >> 2) != 0) {   /* the four ports are 0 to 3 */
         return 0;
     }
-    return paks[port].retained_5;
+    return paks[port].faulted;
 }
 
 PPRet pp_thunk_pak_state_byte5_get(const PPArg *a)

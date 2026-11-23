@@ -20,14 +20,14 @@ s32 pp_race_all_finished_check(void)
     s32 result;
     s16 idx;
     if (elimination_rule != 0 && num_humans >= 2 && race_state.local_finished_all_laps != 0) {
-        if (elimination_timer.unk_0 > 0.0f) {
-            elimination_timer.unk_0 = elimination_timer.unk_0 + tick_dt;
-            if (elimination_timer.unk_0 > 4.0f)
+        if (elimination_timer.elapsed > 0.0f) {
+            elimination_timer.elapsed = elimination_timer.elapsed + tick_dt;
+            if (elimination_timer.elapsed > 4.0f)
                 return 1;
         } else {
             for (i = 0; i < num_humans; i++) {
-                if (total_laps == cars[nb_idx(i, 6)].laps_7E8)
-                    elimination_timer.unk_0 = tick_dt;
+                if (total_laps == cars[nb_idx(i, 6)].laps)
+                    elimination_timer.elapsed = tick_dt;
             }
         }
         return 0;
@@ -38,10 +38,10 @@ s32 pp_race_all_finished_check(void)
     else
         n = num_cars;
     for (i = 0; i < n; i++) {
-        idx = cars[nb_idx(i, 6)].slot_7C6;
+        idx = cars[nb_idx(i, 6)].slot;
         if (cars[nb_idx(idx, 6)].kind == 2) {
-            if (elimination_rule == 0 || total_laps == cars[idx].laps_7E8) {
-                if (cars[idx].magvel_3F0 > 5.0f) {
+            if (elimination_rule == 0 || total_laps == cars[idx].laps) {
+                if (cars[idx].magvel > 5.0f) {
                     result = 0;
                     break;
                 }

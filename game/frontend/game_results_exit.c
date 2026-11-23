@@ -50,7 +50,7 @@ static void w2_project(s32 player, const f32 *pos, s16 xy[2])
 {
     const View *cam = &NAT_AT(views, player);
 
-    (title_pos_calc)(player, pos, cam->rot_0, NULL, xy);
+    (title_pos_calc)(player, pos, cam->orientation, NULL, xy);
 }
 /* the entry of the menu strings table named by the header halfword at idx_off, `extra` bytes on */
 static const u8 *w2_string(u32 idx_off, u32 extra)
@@ -61,7 +61,7 @@ static const u8 *w2_string(u32 idx_off, u32 extra)
 /* the overlay of one player who has a port: the name, then the prompt (flag 0) or the 12-row split-time table */
 static void overlay_draw(s32 player, const PlayerRec *rec, s8 flag, f32 scale, u8 *buf, s16 out[2])
 {
-    const ProfileSlot *slot = rec->handle_48->object;
+    const ProfileSlot *slot = rec->profile->object;
     s32 x, y, width;
 
     w2_project(player, NAT_AT(results_rows, player * 17 + 13).pos, out);
@@ -109,8 +109,8 @@ static void overlay_draw(s32 player, const PlayerRec *rec, s8 flag, f32 scale, u
             d = ((k * scale) * 300.0f) / board_layout.depth;
             x = pp_f2i_s32((f32)out[0] - d);
             y = out[1];
-            text_80118E28.shadow_color_a = text_801146BC.menu_shadow_a;
-            text_80118E28.shadow_color_b = text_801146BC.menu_shadow_b;
+            text_shadow.shadow_color_a = text_defaults.menu_shadow_a;
+            text_shadow.shadow_color_b = text_defaults.menu_shadow_b;
             if (row->ang < HIGHLIGHT_LIMIT) {
                 w2_colour(1);
                 if (NAT_AT(paks, rec->port).rumble_pak == 0 && i == 10)
@@ -157,7 +157,7 @@ void pp_game_results_exit(s32 arg)
     justify = 1;
     justify_v = 1;
     if (rec->port != 5) {
-        flag = NAT_AT(unk_8015418C, player);
+        flag = NAT_AT(player_board_active, player);
         if (flag == 1 || (gstate & 0x7C0000u) != 0)
             overlay_draw(player, rec, flag, scale, buf, out);
     }

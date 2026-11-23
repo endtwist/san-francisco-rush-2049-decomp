@@ -9,10 +9,10 @@
 #include "native/types.h"
 #include "native/nat.h"
 
-u8 pp_synth_mcmd_set_age_count(VoiceState *state, cmd_t *command);
+u8 pp_synth_mcmd_set_age_count(VoiceState *state, MacroCommand *command);
 
-u8 pp_synth_mcmd_set_age_count(VoiceState *state, cmd_t *command)
+u8 pp_synth_mcmd_set_age_count(VoiceState *state, MacroCommand *command)
 {
-    state->age28 = (u32)((u16)(command->unk_0 >> 16) << 15);
+    state->age28 = (u32)((u16)(command->word0 >> 16) << 15);
     return 0;
 }

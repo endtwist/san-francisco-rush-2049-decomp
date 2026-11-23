@@ -126,7 +126,7 @@ PPRet pp_thunk_trk_road_tube(const PPArg *a)
     {
         u32 hdr = chase_cam_target ? nat_map_n64(chase_cam_target) : 0;
         s32 count = (s32)nt_get_u16(hdr);
-        u32 base = g_segs.unk_0;
+        u32 base = g_segs.table_addr;
         RoadSegV *segs = nt_get_segs(base, count);
         f32 pos[3], outPos[3], outMat[9];
 

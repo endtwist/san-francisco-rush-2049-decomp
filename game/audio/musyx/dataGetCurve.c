@@ -16,8 +16,8 @@ const u8 *pp_dataGetCurve(u16 key);
 
 const u8 *pp_dataGetCurve(u16 key)
 {
-    unk_80042670.key = key;
-    data_lookup.curve_result = (CurveEntry *)pp_sndBSearch(&unk_80042670.key, curve_table, data_registry_800385A0.curve_count, sizeof curve_table[0], snd_entry_id_compare);
+    curve_search_key.key = key;
+    data_lookup.curve_result = (CurveEntry *)pp_sndBSearch(&curve_search_key.key, curve_table, data_sample_registry.curve_count, sizeof curve_table[0], snd_entry_id_compare);
     if (data_lookup.curve_result != NULL) {
         return data_lookup.curve_result->payload;
     }

@@ -25,15 +25,15 @@ void race_car_snapshot(s32 car_index, s32 unused)
     NAT_IDX(car_index, 9);
     car = &cars[car_index];
     k = car->time_fudge_7F4_;
-    car->unk_734 = car->RWA_x;
-    car->unk_738 = car->RWA_y_218;
-    car->unk_73C = car->RWA_z;
-    car->unk_740 = car->RWV_x_220 * k;
-    car->unk_744 = car->RWV_y * k;
-    car->unk_748 = car->RWV_z_228 * k;
-    car->unk_74C = car->RWR[0];
-    car->unk_750 = car->RWR[1];
-    car->unk_754 = car->RWR[2];
+    car->base_RWA_x = car->RWA_x;
+    car->base_RWA_y = car->RWA_y;
+    car->base_RWA_z = car->RWA_z;
+    car->base_RWV_x = car->RWV_x * k;
+    car->base_RWV_y = car->RWV_y * k;
+    car->base_RWV_z = car->RWV_z * k;
+    car->base_RWR_x = car->RWR[0];
+    car->base_RWR_y = car->RWR[1];
+    car->base_RWR_z = car->RWR[2];
 }
 
 PPRet pp_thunk_race_car_snapshot(const PPArg *a)

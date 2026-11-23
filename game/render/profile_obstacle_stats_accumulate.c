@@ -11,7 +11,7 @@
  * profile_stats_commit for the player. Stops at once if a profile has no
  * resource.
  *
- * Native: the player's profile is players[i].handle_48 -> default_car entry -> ProfileSlot -> ProfileData -> ProfileBlock (the note image,
+ * Native: the player's profile is players[i].profile -> default_car entry -> ProfileSlot -> ProfileData -> ProfileBlock (the note image,
  * native/nat_profile_blk.h: the record is the 24 big-endian bytes at +1644 + 24 * (track_index - 18), read into an ObstacleStat, updated and
  * written back); the session copy is obstacle_stats[] (one record). One update routine serves both. A record outside the profile's or the
  * session's is a fault. The player's car is game_car[index] (index: the byte at +0 of the player record). pp_profile_stats_commit is
@@ -85,10 +85,10 @@ void pp_profile_obstacle_stats_accumulate(void)
         ObstacleStat stats;
         u8 *bytes;
 
-        if (record->handle_48 == NULL) {
-            record->handle_48 = &NAT_AT(default_car, record->port);
+        if (record->profile == NULL) {
+            record->profile = &NAT_AT(default_car, record->port);
         }
-        slot = record->handle_48->object;
+        slot = record->profile->object;
         if (slot->next == NULL) {
             return;
         }
@@ -100,7 +100,7 @@ void pp_profile_obstacle_stats_accumulate(void)
             pp_fault("profile_obstacle_stats_accumulate: session record outside the one obstacle table", (u32)table);
         }
         stat_add(&obstacle_stats, player, record);
-        pp_profile_stats_commit((ProfileRef *)record->handle_48, (u8)track_index);   /* default_car_t and ProfileRef are the same one-pointer record */
+        pp_profile_stats_commit((ProfileRef *)record->profile, (u8)track_index);   /* default_car_t and ProfileRef are the same one-pointer record */
     }
 }
 

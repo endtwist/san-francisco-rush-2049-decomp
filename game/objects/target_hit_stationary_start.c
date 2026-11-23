@@ -26,9 +26,9 @@ void pp_target_hit_stationary_start(Target *t)
     node = effect_node_alloc();
     if (node != NULL) {
         node->count = 0;
-        node->unk_14 = info->animation;
+        node->callback = info->animation;
         node->link = t;
-        node->value = unk_801249C0;
+        node->value = target_hit_stationary_time;
         t->flags = (u8)(t->flags & 0xF9);
         node->next = freelist;
         freelist = node;

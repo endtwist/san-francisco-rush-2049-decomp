@@ -30,7 +30,7 @@
 #include "native/profile_types.h"
 #include "native/nat_profile_view.h"
 
-void pp_ui_box_move_record(const arr_80116DE4_t *box, s32 x1, s32 y1, s32 x2, s32 y2);   /* frontend/ui_box_move.c */
+void pp_ui_box_move_record(const UiBox *box, s32 x1, s32 y1, s32 x2, s32 y2);   /* frontend/ui_box_move.c */
 s32 pp_fe_records_page(const Blit *task);
 void pp_fe_records_list(void);
 void pp_fe_records_time(u8 *buf, f32 f);
@@ -80,13 +80,13 @@ static const u8 *label(u32 off, u32 k) { return lang_label(off, k); }
 /* the shadow pair of the menus (two words by value) */
 static void shadow(void)
 {
-    pp_text_shadow_set(text_801146BC.menu_shadow_a, text_801146BC.menu_shadow_b);
+    pp_text_shadow_set(text_defaults.menu_shadow_a, text_defaults.menu_shadow_b);
 }
 
 /* title_pos_calc (0, node, the screen's matrix, 0, out): the position of a node projected on the screen */
 static void proj(const f32 *node, s16 out[2])
 {
-    title_pos_calc(0, node, NAT_AT(views, 0).rot_0, NULL, out);
+    title_pos_calc(0, node, NAT_AT(views, 0).orientation, NULL, out);
 }
 
 /* IDO u32 -> f32: cvt.s.w, + 2^32 when negative */
@@ -451,7 +451,7 @@ static void list_box(s32 x, s32 *py, u32 fmt, u32 alt, s32 extra, int second)
     pp_text_depth_set(0.0f);
     *py += line_h();
     if (note != NULL) {
-        RdlArg args[] = { RDL_S((const void *)&fe_ovl_pak_screen_803BA830[4]), RDL_END };
+        RdlArg args[] = { RDL_S((const void *)&pak_port_notes[4]), RDL_END };
 
         pp_text_sprintf(text, lang_string(fmt), args);
         message = text;
@@ -643,11 +643,11 @@ void pp_fe_records_list(void)
             s32 ys = (s16)y;
 
             draw(s5, ys, label(0x64, 1));
-            s1 = (const u8 *)nat_map_host(NAT_AT(arr_8011EAD0, ctl));
+            s1 = (const u8 *)nat_map_host(NAT_AT(ui_word_table, ctl));
             draw(xv, ys, s1);
         } else if (row == 2) {
             static const u16 text_offset[5] = { 0x294, 0x2A4, 0x298, 0x2A0, 0x250 };
-            u32 selector = NAT_AT(fe_ovl_pak_screen_803BA830, ctl).port_note_count + 4u;
+            u32 selector = NAT_AT(pak_port_notes, ctl).port_note_count + 4u;
             s32 ys = (s16)y;
 
             if (selector < 5)

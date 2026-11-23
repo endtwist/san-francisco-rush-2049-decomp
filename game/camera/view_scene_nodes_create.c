@@ -28,7 +28,7 @@ void pp_view_scene_nodes_create(void)
     s32 handle;
     Xform *xform;
 
-    if (unk_8013F1D8 > 0) {
+    if (fog_level > 0) {
         player_xform_table_clear();
         return;
     }
@@ -40,7 +40,7 @@ void pp_view_scene_nodes_create(void)
     /* the player xform table: four words at 0x80124FD0 (player_xform) */
     for (i = 0; i < nplayers; i++) {
 
-        handle = pp_res_record_find_by_name((const u8 *)(&arr_801211F8[0x14]), 0, (s8)(lang.unk_0_0 - 1), 1);
+        handle = pp_res_record_find_by_name((const u8 *)(&res_name_strings[0x14]), 0, (s8)(lang.language - 1), 1);
         xform = pp_xform_alloc();
         NAT_AT(player_xform, i).xform = xform;
         scene_node_create(handle, xform, -1, ((s16)(1 << (i & 31)) << 8) ^ 3840);

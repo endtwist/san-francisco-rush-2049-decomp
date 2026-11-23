@@ -29,19 +29,19 @@ void pp_view_records_update(void)
     for (i = 0; i < nplayers; i++) {
         View *v = &NAT_AT(views, i);
 
-        v->mirror_x = v->pos_24[0];
-        v->mirror_y = v->pos_24[1];
-        v->mirror_z = v->pos_24[2];
-        mat3_copy(&v->rot_0[0], &v->rot_30[0]);
-        v->rot_30[1] = -v->rot_30[1];
-        v->rot_30[2] = -v->rot_30[2];
-        v->rot_30[3] = -v->rot_30[3];
-        v->rot_30[6] = -v->rot_30[6];
+        v->mirror_x = v->eye[0];
+        v->mirror_y = v->eye[1];
+        v->mirror_z = v->eye[2];
+        mat3_copy(&v->orientation[0], &v->mirror_rot[0]);
+        v->mirror_rot[1] = -v->mirror_rot[1];
+        v->mirror_rot[2] = -v->mirror_rot[2];
+        v->mirror_rot[3] = -v->mirror_rot[3];
+        v->mirror_rot[6] = -v->mirror_rot[6];
         if (walk_disable == 0)
             view_record_pos_to_player_node(i);
     }
     pp_hud_icons_task();
-    pp_race_countdown_numbers_draw(unk_80152032 > 0);
+    pp_race_countdown_numbers_draw(countdown_value > 0);
 }
 
 PPRet pp_thunk_view_records_update(const PPArg *a)

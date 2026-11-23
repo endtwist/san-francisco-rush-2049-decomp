@@ -19,6 +19,6 @@ u8 pp_synth_porta_flag_get(u8 channel, u8 set)
         MX_CHECK(set * 16 + channel, porta_active);
         return porta_active[set * 16 + channel];
     }
-    MX_CHECK(channel, arr_80056140);
-    return arr_80056140[channel];
+    MX_CHECK(channel, synth_porta_flags);
+    return synth_porta_flags[channel];
 }

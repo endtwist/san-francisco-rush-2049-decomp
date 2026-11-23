@@ -12,7 +12,7 @@
  * calls profile_stats_commit with the player's resource and track_index. The
  * whole call returns early if a player's resource is not loaded.
  *
- * Native: the player's profile is players[i].handle_48 -> default_car entry -> ProfileSlot -> ProfileData -> ProfileBlock (the note image,
+ * Native: the player's profile is players[i].profile -> default_car entry -> ProfileSlot -> ProfileData -> ProfileBlock (the note image,
  * native/nat_profile_blk.h: the block is the 64 big-endian bytes at +1292 + 64 * (track_index - 14), read into a StuntStat, updated and
  * written back); the session copy is stunt_stats[], the live counters stunt_scores[]. One update routine serves both. A block outside the
  * profile's four, or the session's four, is a fault. pp_profile_stats_commit is called directly with the handle.
@@ -91,10 +91,10 @@ void pp_stunt_stats_add(void)
         StuntStat stats;
         u8 *bytes;
 
-        if (record->handle_48 == NULL) {
-            record->handle_48 = &NAT_AT(default_car, record->port);
+        if (record->profile == NULL) {
+            record->profile = &NAT_AT(default_car, record->port);
         }
-        slot = record->handle_48->object;
+        slot = record->profile->object;
         if (slot->next == NULL) {
             return;
         }
@@ -103,6 +103,6 @@ void pp_stunt_stats_add(void)
         stat_add(&stats, &NAT_AT(stunt_scores, player), record);
         stat_store(&stats, bytes);
         stat_add(&NAT_AT(stunt_stats, selector), &NAT_AT(stunt_scores, player), record);
-        pp_profile_stats_commit((ProfileRef *)record->handle_48, (u8)track_index);   /* the handle record: a default_car entry, whose one word is the slot */
+        pp_profile_stats_commit((ProfileRef *)record->profile, (u8)track_index);   /* the handle record: a default_car entry, whose one word is the slot */
     }
 }

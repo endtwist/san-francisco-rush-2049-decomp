@@ -56,11 +56,11 @@ void pp_car_engine_sound_update(Car *vehicle)
 {
     f32 rpm;
     f32 load;
-    s32 player = vehicle->slot_7C6;
-    arr_80140420_t *set;
+    s32 player = vehicle->slot;
+    CarSoundSet *set;
     s32 i;
 
-    if (sfx_enable.unk_0 == 0)
+    if (sfx_enable.enabled == 0)
         return;
     if (vehicle->rpm < 0)
         rpm = (f32)-vehicle->rpm;
@@ -69,7 +69,7 @@ void pp_car_engine_sound_update(Car *vehicle)
     load = vehicle->engtorque;
     if (!(gstate & GSTATE_RACE_RUNNING) && vehicle->kind != 2 && !(rpm < 8.9e2f))
         rpm = 8.9e2f;
-    set = &NAT_AT(arr_80140420, player);
+    set = &NAT_AT(car_sound_sets, player);
     for (i = 0; i < 2; i++) {
         const CarSndDef *def;
         f32 vol;
@@ -107,10 +107,10 @@ void pp_car_engine_sound_update(Car *vehicle)
             if (gstate & GSTATE_RACE_RUNNING) {
                 if (set->extra_handle != -1)
                     pp_player_conditional_check(snd_layer_extra(set), 1);
-            } else if (0.75f < (f32)(s32)unk_80152032) {
+            } else if (0.75f < (f32)(s32)countdown_value) {
                 if (set->extra_handle == -1 || pp_voice_is_playing(set->extra_handle) == 0) {
                     if (pp_f2i_s32(pp_rand_float_max(5.0f)) == 0) {
-                        set->extra_handle = (s32)pp_voice_play_3d((const f32 *)&unk_801141B0, 0, 4.0e2f, 0.0f, 1.0f, 0.0f,
+                        set->extra_handle = (s32)pp_voice_play_3d((const f32 *)&default_view_pos, 0, 4.0e2f, 0.0f, 1.0f, 0.0f,
                                                                pp_f2i_s32(pp_rand_float_max(3.0f) + 98.0f), player, 0, 128);
                         pp_voice_position_set(set->extra_handle, vehicle->RWR, 0, 0.8f, -2.0f);
                     }

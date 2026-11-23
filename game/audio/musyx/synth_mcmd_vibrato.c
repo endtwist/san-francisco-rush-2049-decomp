@@ -18,28 +18,28 @@
 void pp_sndConvertTicks(u32 *value, VoiceState *state);
 void pp_sndConvertMs(u32 *time);
 
-u8 pp_synth_mcmd_vibrato(VoiceState *state, cmd_t *command);
+u8 pp_synth_mcmd_vibrato(VoiceState *state, MacroCommand *command);
 
 /* The period (milliseconds or ticks) is converted in place by sndConvertMs / sndConvertTicks. */
-u8 pp_synth_mcmd_vibrato(VoiceState *state, cmd_t *command)
+u8 pp_synth_mcmd_vibrato(VoiceState *state, MacroCommand *command)
 {
     s8 keyRange;
     s8 centRange;
     u32 period;
-    if ((u8)(command->unk_0 >> 24) & 3)
+    if ((u8)(command->word0 >> 24) & 3)
         state->flags |= 32768;
     else
         state->flags &= (u32)~32768;
-    period = (u16)(command->unk_4 >> 16);
-    if ((u8)(command->unk_4 >> 8) & 1)
+    period = (u16)(command->word1 >> 16);
+    if ((u8)(command->word1 >> 8) & 1)
         pp_sndConvertMs(&period);
     else
         pp_sndConvertTicks(&period, state);
     if (period) {
         state->flags |= 16384;
         state->vibrato_period = period;
-        keyRange = (s8)(command->unk_0 >> 8);
-        centRange = (s8)(command->unk_0 >> 16);
+        keyRange = (s8)(command->word0 >> 8);
+        centRange = (s8)(command->word0 >> 16);
         if (keyRange < 0) {
             if (centRange < 0)
                 state->vibrato_depth_cents = (u8)-centRange;

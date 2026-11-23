@@ -22,8 +22,8 @@ void pp_ui_boxes_release_all(s32 all)
 {
     s32 b;
     s32 i;
-    for (b = 0; b < MX_COUNT(arr_80116DE4); b++) {
-        arr_80116DE4_t *box = &arr_80116DE4[b];
+    for (b = 0; b < MX_COUNT(ui_boxes); b++) {
+        UiBox *box = &ui_boxes[b];
         if (box->active != 0 && (all != 0 || (s8)box->own == 0)) {
             for (i = 0; i < 5; i++) {
                 if (box->parts[i] != NULL) {

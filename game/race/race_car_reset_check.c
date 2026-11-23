@@ -60,21 +60,21 @@ void pp_race_car_reset_check(const RoadView *road, const RoadPointV *route_pts)
         return;
     }
     for (car_index = 0; car_index < num_cars; car_index++) {
-        owner = cars[nat_idx(car_index, 6)].slot_7C6;
+        owner = cars[nat_idx(car_index, 6)].slot;
         vehicle = &cars[nat_idx(owner, 6)];
         model = &game_car[nat_idx(owner, 6)];
-        if (!vehicle->s7CA && slots[nat_idx(owner, 14)].kind_7 != 6)
+        if (!vehicle->s7CA && slots[nat_idx(owner, 14)].kind != 6)
             continue;
         force = vehicle->force;
         if (model->pos[1] < -1.9e2f && !model->pl_excluded && !model->clear && vehicle->respawn == -1) {
-            vehicle->state_6CC = 1;
-            car_respawn_start((u32)vehicle->slot_7C6, 0);
+            vehicle->reset_requested = 1;
+            car_respawn_start((u32)vehicle->slot, 0);
             return;
         }
         if (game_mode == 4 || game_mode == 5 || game_mode == 6)
             continue;
-        if ((gstate & 4194312) && game_mode != 1 && !cheats_8013FECC.auto_abort && !race_over_b && !race_over.unk_0_0 && model->place_locked_EF != 1
-            && race_car_tracked(vehicle->slot_7C6) && vehicle->drone_scale_7EC > unk_80124124 && (vehicle->magvel_3F0 < 25.0f || force)) {
+        if ((gstate & 4194312) && game_mode != 1 && !cheat_mines_abort.auto_abort && !race_over_b && !race_over.flag && model->place_locked != 1
+            && race_car_tracked(vehicle->slot) && vehicle->drone_scale > stuck_check_min_drone_scale && (vehicle->magvel < 25.0f || force)) {
             if (!force) {
                 if (vehicle->stuck_time == 0.0f)
                     vehicle->stuck_time = vehicle->clock;
@@ -94,7 +94,7 @@ void pp_race_car_reset_check(const RoadView *road, const RoadPointV *route_pts)
                 model->clear = 2;
                 model->pl_excluded = -1;
                 vehicle->stuck_time = 0.0f;
-                vehicle->state_6CC = 1;
+                vehicle->reset_requested = 1;
             }
         } else
             vehicle->stuck_time = 0.0f;
@@ -103,13 +103,13 @@ void pp_race_car_reset_check(const RoadView *road, const RoadPointV *route_pts)
         owner = (u8)((u32)players[nat_idx(player_index, 4)].car >> 24);     /* the player byte: the first byte of the input record */
         model = &game_car[nat_idx(owner, 6)];
         vehicle = &cars[nat_idx(owner, 6)];
-        if (model->distance_100 > model->last_distance) {
+        if (model->distance > model->last_distance) {
             model->start = 0.0f;
-            model->last_distance = model->distance_100;
+            model->last_distance = model->distance;
             model->angle = 0.0f;
             continue;
         }
-        if (!race_car_tracked(vehicle->slot_7C6)) {
+        if (!race_car_tracked(vehicle->slot)) {
             model->start = 0.0f;
             model->angle = 0.0f;
             continue;

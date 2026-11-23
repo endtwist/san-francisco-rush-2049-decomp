@@ -6,7 +6,7 @@
  * the head of the listener list snd_listener_list, sets its ready flag and returns the node.
  *
  * ROM: 0x800D63EC (324 bytes)
- * Native: the node is a heap_800C84FC_320 object (the list heads and tails are typed pointers) and the function returns it. The two list operations are the unlink of the free list and the insert before the head of the listener list,
+ * Native: the node is a ListenerNode object (the list heads and tails are typed pointers) and the function returns it. The two list operations are the unlink of the free list and the insert before the head of the listener list,
  * both lists doubly linked and direct (indirect 0, doubly 1: what snd_listener_voice_pools_init sets), written on the nodes' typed next and prev
  * members and the head and tail words. An empty free list (the original stored through address 0) takes no node: the lock is released and the
  * result is NULL.
@@ -16,7 +16,6 @@
 #include "native/nat_locks.h"
 #include "native/nat.h"
 
-typedef heap_800C84FC_320 ListenerNode;
 
 ListenerNode *pp_snd_listener_add(const f32 a[3], const f32 b[3], const f32 c[3], const f32 d[3]);
 

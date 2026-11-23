@@ -5,7 +5,7 @@
  * init_steady_move_cam; clears 0x801106B4[view] and 0x80110680.
  *
  * Native: the hold time of view i is cam_hold[i] (three words, 0x801106B4..0x801106BF); the fourth view's word, 0x801106C0, is also the first
- * entry of the car squash table arr_801106C0 (the table is read from index 1 on), which is where the model keeps it. A view's car is game_car[views[i].player] (the CarData holds the view slot, +0x35C, and the camera mode, +0x35D); the callees are
+ * entry of the car squash table cheat_frame_scale_table (the table is read from index 1 on), which is where the model keeps it. A view's car is game_car[views[i].player] (the CarData holds the view slot, +0x35C, and the camera mode, +0x35D); the callees are
  * the native functions, called directly.
  *
  * ROM: 0x800FADE0 (260 bytes)
@@ -29,14 +29,14 @@ void init_view(void)
     for (i = 0; i < nplayers; i++) {
         CarData *car = &NAT_AT(game_car, (u8)NAT_AT(views, i).player);
 
-        car->slot_35C = (s8)i;
+        car->view_slot = (s8)i;
         init_view3(car);
         car->render_state = 7;
         init_steady_move_cam(car);
         if (i < 3)
             NAT_AT(cam_hold, i).time = 0.0f;
         else
-            NAT_AT(arr_801106C0, i - 3) = 0.0f;       /* the fourth hold time is the word that starts the car squash table (see above) */
+            NAT_AT(cheat_frame_scale_table, i - 3) = 0.0f;       /* the fourth hold time is the word that starts the car squash table (see above) */
     }
     for (i = 0; i < 6; i++)
         NAT_AT(finished, i).controller = 0;

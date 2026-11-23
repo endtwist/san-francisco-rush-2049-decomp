@@ -25,31 +25,31 @@
 #include "rom_calls.h"
 s32 pp_voice_is_active(s32 id);
 
-heap_800992AC_5440 *pp_snd_handle_lookup(s32 h);
-void pp_snd_node_free(heap_800992AC_5440 *effect);
+SndNode *pp_snd_handle_lookup(s32 h);
+void pp_snd_node_free(SndNode *effect);
 void pp_snd_params_set(s32 h, f32 x, f32 y, f32 z, f32 w);
 f32 race_vec_normalize(f32 v[3]);
 void pp_sound_emitters_spatialize(void);
 
-/* sound_emitters_spatialize. The emitter list is voice_entity_active_list (records heap_800C84FC_2816: position x_c / y_10 / z, range
- * `volume`, near and far gain x_1c / y_20, the sound handle `tag`), the listener list snd_listener_list (heap_800C84FC_320: position a_*, the two
+/* sound_emitters_spatialize. The emitter list is voice_entity_active_list (records VoiceEntity: position x_c / y_10 / z, range
+ * `volume`, near and far gain x_1c / y_20, the sound handle `tag`), the listener list snd_listener_list (ListenerNode: position a_*, the two
  * basis vectors c_* and d_*); per listener the original kept three float arrays in its frame (gain at +0xC0, side pan at +0xE8, front pan at
  * +0xD4), here three local arrays. */
 void pp_sound_emitters_spatialize(void)
 {
     const f32 zero = 0.0f, one = 1.0f;
-    heap_800C84FC_2816 *emitter;
+    VoiceEntity *emitter;
     nat_snd_lock_take();
     emitter = voice_entity_active_list.head;
     while (emitter != NULL) {
-        heap_800C84FC_2816 *next = emitter->next;
-        heap_800992AC_5440 *node = pp_snd_handle_lookup(emitter->tag);
+        VoiceEntity *next = emitter->next;
+        SndNode *node = pp_snd_handle_lookup(emitter->tag);
         if (node->state_s32 == 2 && node->msg_count == 0 && node->looped == 0 && pp_voice_is_active(node->voice_link) == 0) {
             pp_snd_node_free(node);
             emitter = next;
             continue;
         }
-        if (node->unk_18_s8 != 0) {
+        if (node->paused_s8 != 0) {
             emitter = next;
             continue;
         }
@@ -59,14 +59,14 @@ void pp_sound_emitters_spatialize(void)
             f32 gains[8], side[8], front[8];
             f32 d[3];
             s32 i, n, k = 0;
-            heap_800C84FC_320 *l;
+            ListenerNode *l;
             memset(gains, 0, sizeof gains);
             memset(side, 0, sizeof side);
             memset(front, 0, sizeof front);
             for (l = snd_listener_list.head; l != NULL; l = l->next, k++) {
                 f32 dist, m0x, m0y, m0z, m1x, m1y, m1z, cx, cy, cz, dx, dy, dz, P, R, f14, f2, f0;
-                d[0] = emitter->x_c - l->a_x;
-                d[1] = emitter->y_10 - l->a_y;
+                d[0] = emitter->x - l->a_x;
+                d[1] = emitter->y - l->a_y;
                 d[2] = emitter->z - l->a_z;
                 dist = race_vec_normalize(d);
                 m0x = l->c_x; m0y = l->c_y; m0z = l->c_z;
@@ -82,15 +82,15 @@ void pp_sound_emitters_spatialize(void)
                 f14 = emitter->volume;
                 if (zero < f14) {
                     f32 f4 = dist / f14;
-                    f32 f12 = emitter->x_1c;
-                    NAT_AT(gains, k) = f12 - (f12 - emitter->y_20) * f4;
+                    f32 f12 = emitter->gain_near;
+                    NAT_AT(gains, k) = f12 - (f12 - emitter->gain_far) * f4;
                     f2 = gains[k];
                     if (f2 < zero) {
                         gains[k] = zero;
                         f2 = gains[k];
                     }
                 } else {
-                    NAT_AT(gains, k) = emitter->x_1c;
+                    NAT_AT(gains, k) = emitter->gain_near;
                     f2 = gains[k];
                 }
                 f0 = side[k];

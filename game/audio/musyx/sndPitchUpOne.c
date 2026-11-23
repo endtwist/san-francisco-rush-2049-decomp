@@ -12,6 +12,6 @@ u16 pp_sndPitchUpOne(u16 value);
 u16 pp_sndPitchUpOne(u16 value)
 {
     {
-        return (u16)pp_f2i_u32((f32)value * unk_8002D924);
+        return (u16)pp_f2i_u32((f32)value * semitone_ratio);
     }
 }

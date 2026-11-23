@@ -26,7 +26,7 @@
 void heap_init(Heap *heap, u16 count, u16 a);
 void pp_heap_system_init(u16 count, u16 a);
 
-/* NOTE: the init-once flag is the byte unk_80116488 */
+/* NOTE: the init-once flag is the byte heap_lock_created */
 
 /* heap_region_init @ 0x800E7D04: the default heap header sits at the first 32-byte boundary at or after 0x8017A640 and ends at the
  * RAM size; more than 4 MB of RAM sets the Expansion Pak byte. */
@@ -39,15 +39,15 @@ static Heap *heap_region_init(void)
     h = (Heap *)nat_obj_at(NAT_SID_Heap, header);
     h->end = osMemSize | 0x80000000u;
     if (h->end >= 0x80400001u)
-        unk_80156994 = 1;
+        expansion_pak = 1;
     return h;
 }
 
 /* heap_system_init @ 0x800E7D0C: creates the heap lock on the first call, then (re)builds the default heap. */
 void pp_heap_system_init(u16 count, u16 a)
 {
-    if (unk_80116488 == 0) {
-        unk_80116488 = 1;
+    if (heap_lock_created == 0) {
+        heap_lock_created = 1;
         nat_lock_create(NAT_LOCK_HEAP);
     }
     heap_init(heap_region_init(), count, a);

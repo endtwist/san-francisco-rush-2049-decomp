@@ -40,7 +40,7 @@ void pp_finish_state_alt(void);
 
 void pp_finish_state_alt(void)
 {
-    if (results_menu_80114728.shown == 0) {
+    if (results_menu_state.shown == 0) {
         pp_results_menu_boxes_set(1);
         results_menu.selected = 0;
         if (pp_results_menu_row_enabled(0) == 0) {
@@ -56,8 +56,8 @@ void pp_finish_state_alt(void)
                     break;
             }
         }
-        results_menu_80114728.handle = pp_NewMultiBlit(0, 0, &results_menu_blit, 1);
-        results_menu_80114728.shown = 1;
+        results_menu_state.handle = pp_NewMultiBlit(0, 0, &results_menu_blit, 1);
+        results_menu_state.shown = 1;
     }
     blink_resurrecting_cars();
     if (abort_flag != 0) {

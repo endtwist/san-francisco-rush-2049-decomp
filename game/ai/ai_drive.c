@@ -52,7 +52,7 @@ void pp_ai_steer_target(s32 n_in);
 void pp_text_draw(s16 x, s16 y, const u8 *object);
 void pp_text_color_set(s32 mode);
 
-_Static_assert(offsetof(CarData, unk_330) == offsetof(CarData, nav_target_328) + 2 * sizeof(f32) && offsetof(CarData, unk_32C) == offsetof(CarData, nav_target_328) + sizeof(f32),
+_Static_assert(offsetof(CarData, nav_target_z) == offsetof(CarData, nav_target_x) + 2 * sizeof(f32) && offsetof(CarData, nav_target_y) == offsetof(CarData, nav_target_x) + sizeof(f32),
                "the target point is not three consecutive floats");
 
 void ai_drive(Car *car);
@@ -76,7 +76,7 @@ static void path_search(u32 flag, Car *car, CarData *nav)
 
 void ai_drive(Car *car)
 {
-    s32 slot = car->slot_7C6;
+    s32 slot = car->slot;
     CarData *nav = &NAT_AT(game_car, slot);
     s16 ni;
     f32 t;
@@ -101,7 +101,7 @@ void ai_drive(Car *car)
     f32 ang;
     f32 st;
     s32 far;
-    f32 *target = &nav->nav_target_328;
+    f32 *target = &nav->nav_target_x;
 
     path_search(1, car, nav);
     if (nav->nav_seg_len <= nav->nav_along) {
@@ -118,18 +118,18 @@ void ai_drive(Car *car)
         t = 0.0f;
     else if (1.0f < t)
         t = 1.0f;
-    k = unk_80124454;
+    k = ai_speed_flag_scale;
     f0 = (f32)ai_route_point(path_of(nav), point_of(nav)).speed * k;
     f1 = (f32)ai_route_point(path_of(nav), ni).speed * k;
     nav->nav_target_speed = (f1 - f0) * t + f0;
     a = nav->nav_across;
     a = 0.0f < a ? a : -a;
-    if (a < unk_80124458)
+    if (a < ai_across_free_dist)
         g = 1.0f;
     else if (80.0f < a)
-        g = unk_8012445C;
+        g = ai_across_far_factor;
     else
-        g = 1.0f - a * a * unk_80124460;
+        g = 1.0f - a * a * ai_across_penalty;
     nav->nav_target_speed = nav->nav_target_speed * g;
     if (nav->nav_target_speed < 28.0f)
         nav->nav_target_speed = 28.0f;
@@ -156,7 +156,7 @@ void ai_drive(Car *car)
         seg = sqrtf(dx * dx + dy * dy + dz * dz);
         rem = rem - seg;
     }
-    if (seg < unk_80124464) {
+    if (seg < ai_short_segment_len) {
         pp_text_color_set(5);
         pp_text_draw(0x50, 0xA0, &hud_text[TEXT_SHORT_SEGMENT]);
         w = 1.0f;
@@ -170,12 +170,12 @@ void ai_drive(Car *car)
     target[0] = (f32)(q.x - p.x) * w + (f32)p.x;
     target[1] = (f32)(q.y - p.y) * w + (f32)p.y;
     target[2] = (f32)(q.z - p.z) * w + (f32)p.z;
-    pp_ai_steer_target((s32)car->slot_7C6);
+    pp_ai_steer_target((s32)car->slot);
 
     /* throttle law (0x800E5074..0x800E52C4) */
     vy = car->RWV_y;
     s = nav->nav_target_speed;
-    dif = unk_8015439C.unk_2C;
+    dif = ai_settings.difficulty;
     if (vy < 0.0f) {
         s = s * spd_mul[nat_idx(dif, 4)];
     } else {
@@ -184,15 +184,15 @@ void ai_drive(Car *car)
         if (s < fl)
             s = fl;
     }
-    s = s * car->drone_scale_7EC;
-    slot = car->slot_7C6;
+    s = s * car->drone_scale;
+    slot = car->slot;
     if (dif < 2 && (car->tire0_slipflag == 40 || car->tire1_slipflag == 40)) {
         NAT_AT(ai_gas, slot) = 0.0f;
         G = NAT_AT(ai_gas, slot);
         NAT_AT(ai_brake, slot) = 0.0f;
     } else {
-        f32 vx = car->RWV_x_220;
-        f32 vz = car->RWV_z_228;
+        f32 vx = car->RWV_x;
+        f32 vz = car->RWV_z;
         f32 want = s * ai_speed_scale;
         f32 have = sqrtf(vx * vx + vy * vy + vz * vz);
         f32 e = want - have;
@@ -219,20 +219,20 @@ void ai_drive(Car *car)
     else if (1.0f < B)
         NAT_AT(ai_brake, slot) = 1.0f;
     car->gas = G;
-    car->brake_728 = NAT_AT(ai_brake, slot);
+    car->mainin_brake = NAT_AT(ai_brake, slot);
 
     /* steering */
-    slot = car->slot_7C6;
-    target[0] = target[0] * (car->dt_634_ * unk_80124470);
-    ang = pp_atan2f(nav->unk_330, target[0]);
+    slot = car->slot;
+    target[0] = target[0] * (car->dt_634_ * ai_steer_dt_gain);
+    ang = pp_atan2f(nav->nav_target_z, target[0]);
     if (ang < 0.0f) {
         cl = 0.0f;
     } else {
-        f32 pi = unk_80124474;
+        f32 pi = ai_steer_angle_max;
 
         cl = pi < ang ? pi : ang;
     }
-    st = 1.0f - cl * unk_80124478;
+    st = 1.0f - cl * ai_steer_angle_gain;
     NAT_AT(ai_steer, slot) = st;
     car->steer = st;
     far = 0;

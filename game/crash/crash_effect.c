@@ -57,17 +57,17 @@ _Static_assert(offsetof(EffectEntity, next) == offsetof(PoolNode, prev), "Effect
 _Static_assert(offsetof(Car, sviscode_3) == offsetof(Car, sviscode) + 3 * sizeof(u16) && offsetof(Car, roadboost) == offsetof(Car, sviscode) + 4 * sizeof(u16) &&
                offsetof(Car, roadboost_1) == offsetof(Car, roadboost) + sizeof(s16) && offsetof(Car, roadboost_2) == offsetof(Car, roadboost) + 2 * sizeof(s16) &&
                offsetof(Car, roadboost_3) == offsetof(Car, roadboost) + 3 * sizeof(s16), "the effect state halfwords are not eight consecutive halfwords");
-_Static_assert(offsetof(Car, unk_760) == offsetof(Car, wheelHeight_vj_wheelHeight) + sizeof(f32) && offsetof(Car, unk_764) == offsetof(Car, unk_760) + sizeof(f32) &&
-               offsetof(Car, unk_768) == offsetof(Car, unk_764) + sizeof(f32), "the wheel heights are not four consecutive floats");
+_Static_assert(offsetof(Car, wheelHeight_1) == offsetof(Car, wheelHeight_vj_wheelHeight) + sizeof(f32) && offsetof(Car, wheelHeight_2) == offsetof(Car, wheelHeight_1) + sizeof(f32) &&
+               offsetof(Car, wheelHeight_3) == offsetof(Car, wheelHeight_2) + sizeof(f32), "the wheel heights are not four consecutive floats");
 #define WHEEL_POS_AT(k, m) (offsetof(CarData, m) == offsetof(CarData, dr_tirepos_0_dr_tirepos) + 4 * (k))
-_Static_assert(WHEEL_POS_AT(3, dr_tirepos_1_x) && WHEEL_POS_AT(6, dr_tirepos_2_x_8C) && WHEEL_POS_AT(9, dr_tirepos_3_x) && WHEEL_POS_AT(11, dr_tirepos_3_z),
+_Static_assert(WHEEL_POS_AT(3, dr_tirepos_1_x) && WHEEL_POS_AT(6, dr_tirepos_2_x) && WHEEL_POS_AT(9, dr_tirepos_3_x) && WHEEL_POS_AT(11, dr_tirepos_3_z),
                "the wheel positions are not twelve consecutive floats");
 
 /* the game's linear congruential generator (seed), 15 bits */
 static u32 rng(void)
 {
-    seed.unk_0_0 = (s32)((u32)seed.unk_0_0 * 1103515245u + 12345u);
-    return ((u32)seed.unk_0_0 >> 16) & 0x7FFFu;
+    seed.state = (s32)((u32)seed.state * 1103515245u + 12345u);
+    return ((u32)seed.state >> 16) & 0x7FFFu;
 }
 
 static f32 rf(u32 r) { return (f32)(s32)r; }
@@ -133,10 +133,10 @@ void crash_effect_spawn(s32 slot_w, u32 type, s32 alt, const f32 *vec)
     states = &car->sviscode[0];
     sub = (s16)states[nat_idx((s32)type, 8)];
     for (k = 0; k < 6; k++)
-        col[k] = arr_8011749C[k];
+        col[k] = crash_effect_colors[k];
     if (crash_effect_early == 0 && type < 4 && alt == 0)
         return;
-    v = (s16)((s16)((u32)rec->mph_F8 >> 16) >> 2);
+    v = (s16)((s16)((u32)rec->mph_branch >> 16) >> 2);
     fv = rf((u32)v);
     fv = fv < 0.0f ? -fv : fv;
     if (sub == 8 && type < 5)
@@ -209,31 +209,31 @@ void crash_effect_spawn(s32 slot_w, u32 type, s32 alt, const f32 *vec)
             return;
         ent->flags = type << 17;
         ent->car = (s16)slot;
-        ent->timer = unk_80123960;
+        ent->timer = crash_particle_timer_init;
         if (type == 5) {
             ent->frame = -1;
-            m = scene_node_create(NAT_AT(texframes, 204).tex_id_0, &ent->matrix[0], (u32)-1, 5u << 16 | 0x2000u);
+            m = scene_node_create(NAT_AT(texframes, 204).res_id, &ent->matrix[0], (u32)-1, 5u << 16 | 0x2000u);
             ent_handle_set(ent, m);
-            NAT_AT(models, m).scaleB = unk_80123964;
+            NAT_AT(models, m).scaleB = crash_explosion_scale_b;
         } else {
             s32 vn = track_index;
 
-            if (unk_80156994 == 0 && vn >= 0 && vn < 6) {
+            if (expansion_pak == 0 && vn >= 0 && vn < 6) {
                 ent->frame = 0;
-                m = scene_node_create(NAT_AT(texframes, 195).tex_id_0, &ent->matrix[0], (u32)-1, 5u << 16 | 0x2000u);
+                m = scene_node_create(NAT_AT(texframes, 195).res_id, &ent->matrix[0], (u32)-1, 5u << 16 | 0x2000u);
             } else {
                 f32 r = rf(rng()) * 8.0f;
 
                 ent->frame = (s16)(s32)(r / k32768);
-                m = scene_node_create(NAT_AT(texframes, 196 + (s32)ent->frame).tex_id_0, &ent->matrix[0], (u32)-1, 5u << 16 | 0x2000u);
+                m = scene_node_create(NAT_AT(texframes, 196 + (s32)ent->frame).res_id, &ent->matrix[0], (u32)-1, 5u << 16 | 0x2000u);
             }
             ent_handle_set(ent, m);
         }
         /* lifetime */
         if (type >= 6) {
-            f32 r = rf(rng()) * unk_80123968;
+            f32 r = rf(rng()) * crash_trail_life_range;
 
-            ent->life = r / k32768 + unk_8012396C;
+            ent->life = r / k32768 + crash_trail_life_min;
         } else if (count == 1) {
             ent->life = rf(rng()) * 1.5f / k32768 + 0.5f;
         } else if (type == 5) {
@@ -247,10 +247,10 @@ void crash_effect_spawn(s32 slot_w, u32 type, s32 alt, const f32 *vec)
             f32 b;
             f32 c;
 
-            ent->velocity[0] = rec->dir_14[0];
-            ent->velocity[1] = rec->dir_14[1];
+            ent->velocity[0] = rec->vel[0];
+            ent->velocity[1] = rec->vel[1];
             a = ent->velocity[0] * 0.125f;
-            ent->velocity[2] = rec->dir_14[2];
+            ent->velocity[2] = rec->vel[2];
             b = ent->velocity[1] * 0.125f;
             c = ent->velocity[2] * 0.125f;
             ent->velocity[0] = a;
@@ -269,10 +269,10 @@ void crash_effect_spawn(s32 slot_w, u32 type, s32 alt, const f32 *vec)
             f32 b;
             f32 c;
 
-            ent->velocity[0] = rec->dir_14[0];
-            ent->velocity[1] = rec->dir_14[1];
+            ent->velocity[0] = rec->vel[0];
+            ent->velocity[1] = rec->vel[1];
             a = ent->velocity[0] * half;
-            ent->velocity[2] = rec->dir_14[2];
+            ent->velocity[2] = rec->vel[2];
             b = ent->velocity[1] * half;
             c = ent->velocity[2] * half;
             ent->velocity[0] = a;
@@ -316,7 +316,7 @@ void crash_effect_spawn(s32 slot_w, u32 type, s32 alt, const f32 *vec)
             x = (rf(r4) * 7.0f / k32768 - 3.5f) * rec->matrix[6] + x;
             y = (rf(r5) * 7.0f / k32768 - 3.5f) * rec->matrix[7] + y;
             z = (rf(r6) * 7.0f / k32768 - 3.5f) * rec->matrix[8] + z;
-            h = NAT_AT(arr_8011744C, car->car_type);
+            h = NAT_AT(car_effect_offset, car->car_type);
             x = h * rec->matrix[3] + x;
             y = h * rec->matrix[4] + y;
             y = y + 0.75f;
@@ -329,9 +329,9 @@ void crash_effect_spawn(s32 slot_w, u32 type, s32 alt, const f32 *vec)
             f32 ex;
             f32 hh;
 
-            NAT_AT(models, ent_handle(ent)).scaleA = unk_80123990;
-            h = NAT_AT(arr_8013F380, i);
-            pp_scene_node_tex_set((s32)ent->index, &NAT_AT(arr_80151AE8, (s32)h >> 10).first[h & 0x3FFu], (u32)-1);
+            NAT_AT(models, ent_handle(ent)).scaleA = crash_explosion_scale_a;
+            h = NAT_AT(crash_explosion_textures, i);
+            pp_scene_node_tex_set((s32)ent->index, &NAT_AT(texture_tabs, (s32)h >> 10).first[h & 0x3FFu], (u32)-1);
             x = rec->pos[0];
             y = rec->pos[1];
             z = rec->pos[2];
@@ -344,7 +344,7 @@ void crash_effect_spawn(s32 slot_w, u32 type, s32 alt, const f32 *vec)
             x = ent->velocity[2] * rec->matrix[6] + x;
             y = ent->velocity[2] * rec->matrix[7] + y;
             z = ent->velocity[2] * rec->matrix[8] + z;
-            hh = NAT_AT(arr_8011744C, car->car_type);
+            hh = NAT_AT(car_effect_offset, car->car_type);
             x = hh * rec->matrix[3] + x;
             y = hh * rec->matrix[4] + y;
             z = hh * rec->matrix[5] + z;
@@ -378,7 +378,7 @@ void crash_effect_spawn(s32 slot_w, u32 type, s32 alt, const f32 *vec)
             NAT_AT(models, ent_handle(ent)).scaleA = rf(r4) * 0.75f / k32768 + 0.25f;
         }
         if (type >= 6) {
-            f32 c0 = unk_80123994;
+            f32 c0 = crash_trail_offset_axis2;
             f32 c1;
             f32 r;
             f32 px;
@@ -395,7 +395,7 @@ void crash_effect_spawn(s32 slot_w, u32 type, s32 alt, const f32 *vec)
             x = rec->matrix[6] * c0 + x;
             y = rec->matrix[7] * c0 + y;
             z = rec->matrix[8] * c0 + z;
-            c1 = type == 6 ? unk_80123998 : unk_8012399C;
+            c1 = type == 6 ? crash_trail6_offset_axis0 : crash_trail7_offset_axis0;
             x = vec[0] * rec->matrix[0] + x;
             y = vec[0] * rec->matrix[1] + y;
             z = vec[0] * rec->matrix[2] + z;
@@ -409,11 +409,11 @@ void crash_effect_spawn(s32 slot_w, u32 type, s32 alt, const f32 *vec)
             if (first != 0) {
                 u32 *flags = &NAT_AT(carflags, slot).flags;
                 u32 w = *flags;
-                arr_8013C098_t *tr = &NAT_AT(arr_8013C098, slot);
+                crash_trail_points_t *tr = &NAT_AT(crash_trail_points, slot);
 
                 if (type == 6 || type == 7) {
                     u32 bit = type == 6 ? 0x4000u : 0x8000u;
-                    f32 *pt = type == 6 ? &tr->unk_0_vj_unk_0 : &tr->trail_b[0];
+                    f32 *pt = type == 6 ? &tr->trail_a : &tr->trail_b[0];
 
                     if (!(w & bit)) {
                         *flags = w | bit;
@@ -441,13 +441,13 @@ void crash_effect_spawn(s32 slot_w, u32 type, s32 alt, const f32 *vec)
                     z = dir[2] * f2 + z;
                 }
             }
-            r = rf(rng()) * unk_801239A0;
-            NAT_AT(models, ent_handle(ent)).scaleA = r / k32768 + unk_801239A4;
+            r = rf(rng()) * crash_trail_scale_range;
+            NAT_AT(models, ent_handle(ent)).scaleA = r / k32768 + crash_trail_scale_min;
         }
         first = 0;
         scene_node_show((u32)ent_handle(ent), 0, 0xF);
         {
-            s32 mk = rec->slot_35C;
+            s32 mk = rec->view_slot;
 
             if (mk >= 0) {
                 s32 st = rec->render_state;
@@ -468,9 +468,9 @@ void crash_effect_spawn(s32 slot_w, u32 type, s32 alt, const f32 *vec)
             ModelRec *node = &NAT_AT(models, ent_handle(ent));
             u8 nb;
 
-            node->raw_3C = b;
-            node->unk_3D = b;
-            node->unk_3E = b;
+            node->red = b;
+            node->green = b;
+            node->blue = b;
             node->alpha = 0xFF;
             nb = (u8)(b - 3);
             *fa = nb < 0x35 ? 0x35 : nb;

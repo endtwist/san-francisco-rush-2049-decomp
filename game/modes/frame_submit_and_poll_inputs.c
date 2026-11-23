@@ -1,16 +1,16 @@
 /*
  * frame_submit_and_poll_inputs — one frame step: waits for the display message, then reads the controllers.
  *
- * Sets the flag bytes gGameStateFlag = 1 and unk_80035471 = 0, posts a message (type 2750) to
+ * Sets the flag bytes gGameStateFlag = 1 and game_update_active = 0, posts a message (type 2750) to
  * the display thread's request queue (NAT_Q_FRAME_REQUEST), then waits for a message on its reply queue (NAT_Q_FRAME_REPLY; once
- * without blocking, once blocking) and drains any more. It then sets unk_80035471 = 1 and
- * unk_80035470 = 0, copies the word at gfxp to frame_dl_start, calls viUpdateTime,
+ * without blocking, once blocking) and drains any more. It then sets game_update_active = 1 and
+ * frame_begun = 0, copies the word at gfxp to frame_dl_start, calls viUpdateTime,
  * process_inputs and frame_callbacks_run. The state change code calls it three times
  * after entering state 1 to settle the frame timing.
  *
  * dc-direct: process_inputs=input/process_inputs.c, frame_callbacks_run=input/frame_callbacks_run.c
  * ROM: 0x800C9AE0 (256 bytes)
- * Native: the flags are gGameStateFlag, unk_80035471.unk_0_0 and unk_80035470.unk_0_0; gfxp is the display list cursor gfxp, whose word the
+ * Native: the flags are gGameStateFlag, game_update_active.flag and frame_begun.flag; gfxp is the display list cursor gfxp, whose word the
  * original copies into the pointer frame_dl_start. The queues are platform handles (nat_queues.h); the request is a NatFrameMsg local that
  * lives until the reply arrives (the display thread reads it while this thread waits), the reply message is not used.
  */
@@ -38,13 +38,13 @@ void pp_frame_submit_and_poll_inputs(void)
     gGameStateFlag = 1;
     message.type = NAT_FRAME_MSG_REQUEST;
     osSendMesg(nat_queue(NAT_Q_FRAME_REQUEST), &message, OS_MESG_BLOCK);     /* the display thread reads the record while this thread waits for the reply: it lives until then */
-    unk_80035471.unk_0_0 = 0;
+    game_update_active.flag = 0;
     (void)osRecvMesg(nat_queue(NAT_Q_FRAME_REPLY), &reply, OS_MESG_NOBLOCK);
     osRecvMesg(nat_queue(NAT_Q_FRAME_REPLY), &reply, OS_MESG_BLOCK);
     while (osRecvMesg(nat_queue(NAT_Q_FRAME_REPLY), &reply, OS_MESG_NOBLOCK) != -1) {
     }
-    unk_80035471.unk_0_0 = 1;
-    unk_80035470.unk_0_0 = 0;
+    game_update_active.flag = 1;
+    frame_begun.flag = 0;
     frame_dl_start = gfxp;
     viUpdateTime();
     process_inputs();

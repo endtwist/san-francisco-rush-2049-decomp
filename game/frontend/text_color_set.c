@@ -6,7 +6,7 @@
  * and sets it with set_text_rgba.
  *
  * ROM: 0x800B74A0 (1028 bytes)
- * Native: the pulsing flag, the amount, the two shadow words and the colour table are the globals unk_80118E1C, unk_8017A630, text_80118E28 and arr_80118E34[22] of
+ * Native: the pulsing flag, the amount, the two shadow words and the colour table are the globals text_pulse_started, text_pulse, text_shadow and text_colors[22] of
  * native/types.h. A colour word is big-endian: red is the top byte. The callback address passed to frame_callback_add stays a ROM address until that function takes a function pointer.
  */
 #include "pp_rt.h"
@@ -31,18 +31,18 @@ void pp_text_color_set(s32 mode)
     if (mode == 22) {
         f32 amount;
         u32 from, to;
-        if (!unk_80118E1C) {
-            unk_80118E1C = 1;
+        if (!text_pulse_started) {
+            text_pulse_started = 1;
             pp_text_pulse_update();
             pp_frame_callback_add(0x800947F0);      /* the per-frame callback text_pulse_update (its entry address) */
         }
-        from = text_80118E28.shadow_color_b;
-        to = text_80118E28.shadow_color_a;
-        amount = unk_8017A630;
+        from = text_shadow.shadow_color_b;
+        to = text_shadow.shadow_color_a;
+        amount = text_pulse;
         pp_set_text_rgba(pp_f2i_u8((f32)(s32)color_byte(from, 0) * (1.0f - amount) + (f32)(s32)color_byte(to, 0) * amount), pp_f2i_u8((f32)(s32)color_byte(from, 1) * (1.0f - amount) + (f32)(s32)color_byte(to, 1) * amount), pp_f2i_u8((f32)(s32)color_byte(from, 2) * (1.0f - amount) + (f32)(s32)color_byte(to, 2) * amount), pp_f2i_u8((f32)(s32)color_byte(from, 3) * (1.0f - amount) + (f32)(s32)color_byte(to, 3) * amount));
     } else {
         assert(mode >= 0 && mode < 22);
-        pp_set_text_rgba(arr_80118E34[mode].color_0[0], arr_80118E34[mode].color_0[1], arr_80118E34[mode].color_0[2], arr_80118E34[mode].color_0[3]);
+        pp_set_text_rgba(text_colors[mode].rgba[0], text_colors[mode].rgba[1], text_colors[mode].rgba[2], text_colors[mode].rgba[3]);
     }
 }
 

@@ -20,7 +20,7 @@
  * ROM: 0x8009F058 (5228 bytes)
  * dc-direct: 0x8009EBC0=track/trk_scenery_cull.c, 0x8009DD88=render/scene_walk.c, 0x80099BFC=render/render_display_list.c, 0x80008BB4=runtime/shims/gen/guOrtho.c, 0x80008E50=runtime/shims/gen/guPerspective.c, 0x80008EB0=runtime/shims/gen/guLookAtF.c, 0x8000941C=runtime/shims/gen/guMtxIdent.c, 0x8008D6B0=math/mat3_copy.c, 0x8009EA68=math/mat3_rotate_z.c, 0x8009E820=math/vec3_mul_mat3.c, 0x8009E8B4=math/mtx_rot_to_fixed.c, 0x8009E9D8=camera/billboard_yaw_mtx.c
  *
- * Native: the camera is the arr_8017A510 record of the view, the eye a View record, the display list is written through the cursor gfxp into the
+ * Native: the camera is the view_projections record of the view, the eye a View record, the display list is written through the cursor gfxp into the
  * frame block (gfx_frame.block is its head: the viewport, vertex, projection, look-at and identity matrices of the view), the poly records are
  * poly_records / poly_vertices_k (poly_native.h), the vertices of the poly list go into the vertex buffer vtx_buffer through vtx_cursor, and a
  * command's address word is the N64 address of the object it names (nat_map_n64). A poly record's texture is a record of the texture table of its list.
@@ -70,7 +70,7 @@ VtxRec vtx_buffer[2][GFX3D_VTX_COUNT];
 #define POLY_MODE_TEX3 3            /* textured, no flag 0x200 */
 
 /* the viewport, the scissor, the fog and the other modes the 3D list starts with */
-static void view_state_emit(const arr_8017A510_t *cam, FrameHead *head, s32 view, s32 *depth)
+static void view_state_emit(const ViewDesc *cam, FrameHead *head, s32 view, s32 *depth)
 {
     s32 fog_range = (s32)cam->far_clip - (s32)cam->near_clip;
 
@@ -97,13 +97,13 @@ static s32 poly_vertices(s32 record, const PolyRecord *poly, const View *camera)
         VtxRec *dst = &vtx_cursor[j];
 
         if (!(poly->flags & POLY_CAMERA_SPACE)) {
-            v[0] = src->x - camera->pos_24[0] * 16.0f;
-            v[1] = src->y - camera->pos_24[1] * 16.0f;
-            v[2] = src->z - camera->pos_24[2] * 16.0f;
+            v[0] = src->x - camera->eye[0] * 16.0f;
+            v[1] = src->y - camera->eye[1] * 16.0f;
+            v[2] = src->z - camera->eye[2] * 16.0f;
             if (v[0] <= -32768.0f || 32768.0f <= v[0] || v[1] <= -32768.0f || 32768.0f <= v[1] || v[2] <= -32768.0f || 32768.0f <= v[2])
                 return 0;
         } else {
-            vec3_mul_mat3(&src->x, v, camera->rot_0);
+            vec3_mul_mat3(&src->x, v, camera->orientation);
         }
         dst->ob[0] = pp_f2i_s16(v[0]);
         dst->ob[1] = pp_f2i_s16(v[1]);
@@ -163,7 +163,7 @@ static void poly_triangles(const PolyRecord *poly)
         gfx_emit(&gfxp, G_TRI2 << 24 | (u32)(0 * 2) << 16 | (u32)(2 * 2) << 8 | (u32)(1 * 2), (u32)(2 * 2) << 16 | (u32)(0 * 2) << 8 | (u32)(1 * 2));
         if (poly->count >= 4)
             gfx_emit(&gfxp, G_TRI2 << 24 | (u32)(2 * 2) << 16 | (u32)(0 * 2) << 8 | (u32)(3 * 2), (u32)(0 * 2) << 16 | (u32)(2 * 2) << 8 | (u32)(3 * 2));
-    } else if (mirror_b.unk_0_0) {
+    } else if (mirror_b.mirrored) {
         if (poly->count == 3)
             gfx_emit(&gfxp, G_TRI1 << 24 | (u32)(1 * 2) << 16 | (u32)(0 * 2) << 8 | (u32)(2 * 2), 0);
         else
@@ -247,10 +247,10 @@ static void poly_list_draw(const View *camera, s32 view, s32 *depth)
             gfx_emit(&gfxp, G_SETPRIMCOLOR << 24, poly_vertex(i, 0)->color);
         if (poly->flags & POLY_TEXTURED) {
             s32 list = poly->parameter >> 10;
-            NlTexture *tex = &NAT_AT(arr_80151AE8, list).first[poly->parameter & 1023];
+            NlTexture *tex = &NAT_AT(texture_tabs, list).first[poly->parameter & 1023];
 
             if (tex != gfx_state.last_texture) {
-                render_display_list(&gfxp, tex, NULL, NULL, NAT_AT(arr_80138670, list).pal);
+                render_display_list(&gfxp, tex, NULL, NULL, NAT_AT(palette_tabs, list).pal);
                 gfx_state.last_texture = tex;
             }
             if (poly->flags & POLY_TEX_MODE2) {
@@ -292,7 +292,7 @@ static void extra_root_draw(s32 root, s32 view, s16 *filter_a, s16 *filter_b, s3
 
 void render_view(s32 view, const View *eye)
 {
-    arr_8017A510_t *cam = &NAT_AT(arr_8017A510, view);
+    ViewDesc *cam = &NAT_AT(view_projections, view);
     View *camera = &NAT_AT(views, view);
     FrameHead *head = (FrameHead *)gfx_frame.block;
     f32 m3[3][3];
@@ -300,7 +300,7 @@ void render_view(s32 view, const View *eye)
     s32 depth;
     s32 i;
 
-    trk_scenery_cull(view, eye->pos_24, 0);
+    trk_scenery_cull(view, eye->eye, 0);
     if (cam->first == NULL)
         pp_fault("render_view: the view has no viewport record", (u32)view);
     memcpy(&head->vp[view], cam->first, sizeof head->vp[view]);
@@ -321,25 +321,25 @@ void render_view(s32 view, const View *eye)
     }
     gfx_emit_ptr(&gfxp, G_MTX << 24 | (u32)((64u - 1) / 8) << 19 | (u32)((4 | 2 | 0) ^ 1), &head->proj[view]);
     if (mirror_a) {
-        mat3_copy(camera->rot_0, &m3[0][0]);
+        mat3_copy(camera->orientation, &m3[0][0]);
         mat3_rotate_z(3.1415927f, m3);
-        if (mirror_b.unk_0_0) {
+        if (mirror_b.mirrored) {
             m3[2][0] = m3[2][0] * -1.0f;
             m3[1][0] = m3[1][0] * -1.0f;
         }
         nat_guLookAtF((f32 (*)[4])look_mtx.f, 0.0f, 0.0f, 0.0f, -m3[2][0], m3[2][1], m3[2][2], -m3[1][0], m3[1][1], m3[1][2]);
-    } else if (mirror_b.unk_0_0) {
-        nat_guLookAtF((f32 (*)[4])look_mtx.f, 0.0f, 0.0f, 0.0f, camera->rot_0[6], camera->rot_0[7], camera->rot_0[8], camera->rot_0[3], camera->rot_0[4], camera->rot_0[5]);
+    } else if (mirror_b.mirrored) {
+        nat_guLookAtF((f32 (*)[4])look_mtx.f, 0.0f, 0.0f, 0.0f, camera->orientation[6], camera->orientation[7], camera->orientation[8], camera->orientation[3], camera->orientation[4], camera->orientation[5]);
     } else {
-        nat_guLookAtF((f32 (*)[4])look_mtx.f, 0.0f, 0.0f, 0.0f, -camera->rot_0[6], camera->rot_0[7], camera->rot_0[8], -camera->rot_0[3], camera->rot_0[4], camera->rot_0[5]);
+        nat_guLookAtF((f32 (*)[4])look_mtx.f, 0.0f, 0.0f, 0.0f, -camera->orientation[6], camera->orientation[7], camera->orientation[8], -camera->orientation[3], camera->orientation[4], camera->orientation[5]);
     }
-    nat_guLookAtF((f32 (*)[4])view_mtx.f, camera->rot_0[6], camera->rot_0[7], camera->rot_0[8], 0.0f, 0.0f, 0.0f, camera->rot_0[3], camera->rot_0[4], camera->rot_0[5]);
-    if (scene_801613B8.view_scale != (f32)1) {
+    nat_guLookAtF((f32 (*)[4])view_mtx.f, camera->orientation[6], camera->orientation[7], camera->orientation[8], 0.0f, 0.0f, 0.0f, camera->orientation[3], camera->orientation[4], camera->orientation[5]);
+    if (scene_scale.view_scale != (f32)1) {
         s32 j;
 
         for (i = 0; i < 3; i++)
             for (j = 0; j < 3; j++)
-                view_mtx.f[i * 4 + j] = view_mtx.f[i * 4 + j] * scene_801613B8.view_scale;
+                view_mtx.f[i * 4 + j] = view_mtx.f[i * 4 + j] * scene_scale.view_scale;
     }
     billboard_yaw_mtx(&billboard_mtx);
     if (num_humans < 2) {
@@ -354,7 +354,7 @@ void render_view(s32 view, const View *eye)
     mtx_rot_to_fixed(look_mtx.f, head->look[view].w);
     gfx_emit_ptr(&gfxp, G_MTX << 24 | (u32)((64u - 1) / 8) << 19 | (u32)((4 | 0 | 0) ^ 1), &head->look[view]);
     nat_guMtxIdent((GuMtx *)head->ident.w);
-    if (!mirror_b.unk_0_0)
+    if (!mirror_b.mirrored)
         head->ident.w[0] = (u32)4294901760u;
     gfx_emit_ptr(&gfxp, G_MTX << 24 | (u32)((64u - 1) / 8) << 19 | (u32)((0 | 2 | 0) ^ 1), &head->ident);
     dl_patch = NULL;

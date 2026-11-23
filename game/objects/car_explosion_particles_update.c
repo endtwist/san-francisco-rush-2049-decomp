@@ -3,7 +3,7 @@
  *
  * Installed by car_explosion_spawn. Nothing happens while walk_disable is non-zero. The explosion lifetime of the car's particle pool
  * counts down by the frame time (tick_dt); when it reaches 0, or the car's respawn state is non-negative, the four particle scene
- * nodes are freed. When the car's enabled byte is clear it also frees the glow node (with unk_80156994 set or track_index >= 6),
+ * nodes are freed. When the car's enabled byte is clear it also frees the glow node (with expansion_pak set or track_index >= 6),
  * frees the particles and the effect node. While running it copies the car position into the pool and animates the particles with the
  * shared random generator (seed) and the matrix rotations mat3_rotate_x and mat3_rotate_y.
  *
@@ -58,7 +58,7 @@ void car_explosion_particles_update(EffectNode *obj, s16 mode)
     if (pool->life <= 0.0f || cars[car].respawn >= 0)
         particles_free(pool);
     if (cars[car].enabled == 0) {
-        if (unk_80156994 != 0 || track_index >= 6) {
+        if (expansion_pak != 0 || track_index >= 6) {
             if (pool->handle_4 != -1)
                 scene_node_free((s16)pool->handle_4, 0, 0);
             pool->handle_4 = -1;
@@ -81,12 +81,12 @@ void car_explosion_particles_update(EffectNode *obj, s16 mode)
         } else if (pool->phase == 1) {
             pool->alpha = (u8)(pool->alpha + 31);
         } else if (pool->phase >= 2) {
-            seed.unk_0_0 = (s32)((u32)seed.unk_0_0 * 1103515245u + 12345u);
-            pool->phase = (u8)(pp_f2i_s32(((f32)((seed.unk_0_0 >> 16) & 32767) * 3.0f) / 32768.0f) * -1);
+            seed.state = (s32)((u32)seed.state * 1103515245u + 12345u);
+            pool->phase = (u8)(pp_f2i_s32(((f32)((seed.state >> 16) & 32767) * 3.0f) / 32768.0f) * -1);
             pool->alpha = 95;
         }
         pool->phase = (u8)(pool->phase + 1);
-        if (num_humans < 4 && (unk_80156994 != 0 || track_index >= 6)) {
+        if (num_humans < 4 && (expansion_pak != 0 || track_index >= 6)) {
             ModelRec *glow = &models[nat_idx((s16)pool->handle_4, 600)];
 
             glow->v3C = 0xFFFFFF00u | pool->alpha;               /* white with the pool's alpha */

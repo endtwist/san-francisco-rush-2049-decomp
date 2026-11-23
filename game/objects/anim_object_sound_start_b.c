@@ -25,7 +25,7 @@ void pp_voice_release(s32 h);
  * -1 when sound is off or the track is -1. */
 static s32 camera_track_entry(LevelObject *o, f32 volume, s32 id, s32 value)
 {
-    if (sfx_enable.unk_0 == 0)
+    if (sfx_enable.enabled == 0)
         return -1;
     if (id == -1)
         return -1;

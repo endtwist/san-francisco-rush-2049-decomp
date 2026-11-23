@@ -17,7 +17,7 @@
 #include "native/nat_locks.h"
 #include "rom_calls.h"
 void pp_pause_panel_clear(void);
-arr_80116DE4_t * ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, BlitFn anim, s32 word44, s32 own);
+UiBox * ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, BlitFn anim, s32 word44, s32 own);
 s32 pp_blit_controllers_present_update(Blit *spr);   /* audio/blit_controllers_present_update.c */
 s32 pp_text_width(const u8 *str, s16 maxlen);
 

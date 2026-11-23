@@ -59,8 +59,8 @@ void pp_options_menu_input(void)
         held = any_edge;
         pressed = any_repeat;
     } else {
-        s32 p = unk_8015698C;
-        held = unk_80156998[nat_idx(p, 4)];
+        s32 p = menu_player;
+        held = pad_edge_latched[nat_idx(p, 4)];
         pressed = repeat[nat_idx(p, 4)].buttons;
     }
     if (options_menu.built == 0) {
@@ -68,7 +68,7 @@ void pp_options_menu_input(void)
     }
     if (held & 5) {
         pp_menu_input_sound_play(held);
-        unk_80116DA0 = 2;
+        options_exit_request = 2;
     } else if (pressed & 0x400) {
         pp_menu_input_sound_updown(pressed);
         v = cursor_116D9C - 1;
@@ -101,23 +101,23 @@ void pp_options_menu_input(void)
         }
     }
     /* scroll offset: centre the cursor in a window of `rows`, clamp to [0, 14-rows] */
-    rows = options_menu_80149B84.visible_rows;
+    rows = options_list.visible_rows;
     want = cursor_116D9C - rows / 2;
-    v = options_menu_80149B84.scroll;
+    v = options_list.scroll;
     if (v < want) {
-        options_menu_80149B84.scroll = (s16)want;
-        v = options_menu_80149B84.scroll;
+        options_list.scroll = (s16)want;
+        v = options_list.scroll;
     }
     if (want < v) {
-        options_menu_80149B84.scroll = (s16)want;
-        v = options_menu_80149B84.scroll;
+        options_list.scroll = (s16)want;
+        v = options_list.scroll;
     }
     if (14 - rows < v) {
-        options_menu_80149B84.scroll = (s16)(14 - rows);
-        v = options_menu_80149B84.scroll;
+        options_list.scroll = (s16)(14 - rows);
+        v = options_list.scroll;
     }
     if (v < 0) {
-        options_menu_80149B84.scroll = 0;
+        options_list.scroll = 0;
     }
     if (held & 0x3000) {
         s32 dir = (held & 0x1000) ? -1 : 1;
@@ -138,7 +138,7 @@ void pp_options_menu_input(void)
                 x = nat_language_get();
             }
             options.language = (s8)x;
-            unk_80146119 = 1;
+            language_chosen = 1;
             pp_lang_update();
         } else if (row == 1) {
             options.player_arrows = (s8)(options.player_arrows == 0);
@@ -153,10 +153,10 @@ void pp_options_menu_input(void)
     }
     pp_options_menu_anim();
     if (gstate & 0x7C0000u) {
-        s32 none = pads[nat_idx(unk_8015698C, 4)].connected == 0;
+        s32 none = pads[nat_idx(menu_player, 4)].connected == 0;
 
         if (none != options_menu.controller_removed) {
-            options_menu.controller_removed = (s8)(pads[nat_idx(unk_8015698C, 4)].connected == 0);
+            options_menu.controller_removed = (s8)(pads[nat_idx(menu_player, 4)].connected == 0);
             pp_options_title_box_place();
         }
     }
@@ -167,7 +167,7 @@ void pp_options_menu_input(void)
         } else {
             pp_pause_panel_setup(1);
         }
-    } else if (unk_80116DA0 != 0) {
+    } else if (options_exit_request != 0) {
         pp_options_menu_leave();
         if (gstate & MODE_ATTRACT_MASK) {
             gstate_next = 16;

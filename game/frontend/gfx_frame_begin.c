@@ -56,7 +56,7 @@ void pp_gfx_frame_begin(void)
         gfx3d_emit(4143972352u, 4294770684u);
         gfx3d_emit(4127195136u | (u32)(((video.width - 1) & 1023) << 14) | (u32)(((video.height - 1) & 1023) << 2), ((0 & 1023) << 14) | ((0 & 1023) << 2));
         gfx3d_emit(3657433087u, 1);
-        color = gfx_80124FC8.fill_color_word;
+        color = clear_fill.fill_color_word;
         gfx3d_emit(3875536896u, 0);
         gfx3d_emit(4279238656u | (u32)((video.width - 1) & 4095), physical_address(taskrec[frame].next_framebuffer));
         gfx3d_emit(4143972352u, color);

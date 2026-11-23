@@ -22,7 +22,7 @@
  * records with absolute pointers and does none of this; until the switch the function does what the original did to the words.
  * Under the harness the callees are the recorded calls, their effect on the chunk table cells comes from the recording.
  * In the running game (not the harness) the three tables then name the loader's own records: nat_res_typed_attach loads the file again at the block's address and
- * model_tabs[slot].ptr / arr_80151AE8[slot].first / arr_80138670[slot].pal point at them (pointer-only map entries; the words of the block stay the memory view's).
+ * model_tabs[slot].ptr / texture_tabs[slot].first / palette_tabs[slot].pal point at them (pointer-only map entries; the words of the block stay the memory view's).
  *
  * ROM: 0x80096CA8 (1204 bytes)
  */
@@ -92,10 +92,10 @@ static void res_word_add(u32 a, u32 delta) { nat_word_put(a, nat_word_get(a) + d
 /* res_slot_fixup @ 0x80096CA8 */
 void pp_res_slot_fixup(s32 slot, s32 first)
 {
-    ResSlot *r = &NAT_AT(arr_80156D38, slot);
+    ResSlot *r = &NAT_AT(res_slots, slot);
     model_tabs_t *objs = &NAT_AT(model_tabs, slot);
-    arr_80151AE8_t *texs = &NAT_AT(arr_80151AE8, slot);
-    arr_80138670_t *pals = &NAT_AT(arr_80138670, slot);
+    TextureBank *texs = &NAT_AT(texture_tabs, slot);
+    palette_tab_t *pals = &NAT_AT(palette_tabs, slot);
     ResTab ctx;
     u32 flags = 0;
     u32 src;
@@ -112,7 +112,7 @@ void pp_res_slot_fixup(s32 slot, s32 first)
     s32 j;
     s32 value;
     u32 delta;
-    if (r->loaded_3 == 0) {
+    if (r->has_object_tables == 0) {
         r->loaded = 1;
         return;
     }
@@ -148,9 +148,9 @@ void pp_res_slot_fixup(s32 slot, s32 first)
         pals_addr = (u32)value;
         pals->pal = (NlPalette *)nat_map_host(pals_addr);
         if (r->type >= 101 && r->type < 120) {
-            value = pp_lookup_with_output(&ctx, KEY_PTHD, &unk_801392D4.unk_0);
+            value = pp_lookup_with_output(&ctx, KEY_PTHD, &venue_scene_count.count);
             paths_addr = (u32)value;
-            venue_scene_records = (heap_80097798_1194272 *)nat_map_host(paths_addr);
+            venue_scene_records = (VenueSceneBlock *)nat_map_host(paths_addr);
         }
         value = pp_lookup_with_output(&ctx, KEY_TXLD, &tex_size);
         tex_lists = (u32)value;
@@ -168,12 +168,12 @@ void pp_res_slot_fixup(s32 slot, s32 first)
                     u32 sub = objs_addr + (u32)i * 88u + 32u + (u32)j * 16u;
                     res_word_add(sub + 0, delta);
                     res_word_add(sub + 4, delta);
-                    res_dl_relocate(res_word(sub + 0), delta, mirror_b.unk_0_0 != 0, flags);
+                    res_dl_relocate(res_word(sub + 0), delta, mirror_b.mirrored != 0, flags);
                 }
             }
         }
         if (r->type >= 101 && r->type < 120) {
-            for (i = 0; i < unk_801392D4.unk_0; i++) {
+            for (i = 0; i < venue_scene_count.count; i++) {
                 res_word_add(paths_addr + (u32)i * 36u + 28u, delta);
                 res_word_add(paths_addr + (u32)i * 36u + 24u, delta);
             }
@@ -181,8 +181,8 @@ void pp_res_slot_fixup(s32 slot, s32 first)
         {
             /* the switch: the tables name the loader's records (NlModel, NlTexture, NlPalette), made from the file at the block's address with the flags above;
              * the words of the block stay what the loops above made them */
-            const NlObjs *typed = nat_res_typed_attach(slot, (s32)r->type, (s32)NAT_AT(arr_80123564, r->type), src, block_bytes, flags,
-                                                       first != 0 ? mirror_b.unk_0_0 != 0 : r->mode != 0, first != 0);
+            const NlObjs *typed = nat_res_typed_attach(slot, (s32)r->type, (s32)NAT_AT(res_type_load_method, r->type), src, block_bytes, flags,
+                                                       first != 0 ? mirror_b.mirrored != 0 : r->mode != 0, first != 0);
             if (typed != NULL) {
                 if (typed->models != NULL)
                     objs->ptr = typed->models;

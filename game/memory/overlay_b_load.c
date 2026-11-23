@@ -21,7 +21,7 @@ void pp_overlay_b_load(void);
 void pp_overlay_b_load(void)
 {
     pp_game_load_overlay(nat_map_host(0x8038A400u), 0x803BB380u - 0x8038A400u, nat_map_host(0x80394F70u), 0x8039B440u - 0x80394F70u, &pp_ovl_flag_b,
-                         gViewportOffsetXExtra[5].unk_4);
+                         gViewportOffsetXExtra[5].word1);
 }
 
 PPRet pp_thunk_overlay_b_load(const PPArg *a)

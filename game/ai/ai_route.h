@@ -34,13 +34,13 @@ static inline NlRoutePt8 ai_route_point(s32 path, s32 index)
 }
 
 /* the point count path `path` has reached at checkpoint row `c`: the halfword at +0x30 + 2 * path of the 80-byte row (raw_2E[1..3], then the row's index member, which follows them) */
-_Static_assert(offsetof(Checkpoint, index) == offsetof(Checkpoint, raw_2E) + 4 * sizeof(s16), "Checkpoint.index follows raw_2E");
+_Static_assert(offsetof(Checkpoint, index) == offsetof(Checkpoint, second_point_rest) + 4 * sizeof(s16), "Checkpoint.index follows raw_2E");
 static inline s16 ai_checkpoint_reach(const Checkpoint *c, s32 path)
 {
     switch (path) {
-    case 0: return c->raw_2E[1];
-    case 1: return c->raw_2E[2];
-    case 2: return c->raw_2E[3];
+    case 0: return c->second_point_rest[1];
+    case 1: return c->second_point_rest[2];
+    case 2: return c->second_point_rest[3];
     case 3: return c->index;
     }
     __builtin_trap();

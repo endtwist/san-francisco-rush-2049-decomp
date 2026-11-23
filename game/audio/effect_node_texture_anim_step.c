@@ -60,7 +60,7 @@ void pp_effect_node_texture_anim_step(EffectNode *obj, s16 mode)
         f = (s16)(m->base + obj->count);
         if (f != m->cur) {
             id = m->id;
-            tex = NAT_AT(texframes, f).tex_id_0;
+            tex = NAT_AT(texframes, f).res_id;
             NAT_AT(models, id).id = tex;
             m->cur = f;
         }

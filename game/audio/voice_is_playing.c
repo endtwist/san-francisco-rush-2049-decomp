@@ -24,9 +24,9 @@ s32 pp_voice_is_playing(s32 h);
 static s32 pp_voice_playing_check(s32 h);
 
 /* The live node of a handle, or NULL (the same lookup as snd_handle_lookup.c). */
-static heap_800992AC_5440 *snd_node_find(s32 h)
+static SndNode *snd_node_find(s32 h)
 {
-    heap_800992AC_5440 *node;
+    SndNode *node;
     if (h == -1)
         return NULL;
     node = snd_node_slot((u32)(h & snd_handle.index_mask));
@@ -37,7 +37,7 @@ static heap_800992AC_5440 *snd_node_find(s32 h)
 
 s32 pp_voice_is_playing(s32 h)
 {
-    heap_800992AC_5440 *node;
+    SndNode *node;
     nat_snd_lock_take();
     node = snd_node_find(h);
     if (node == NULL) {
@@ -59,7 +59,7 @@ const PPPortInfo pp_info_voice_is_playing = { "voice_is_playing", 0x800BF148u, "
 static s32 pp_voice_playing_check(s32 h)
 {
     s32 r;
-    heap_800992AC_5440 *node;
+    SndNode *node;
     nat_snd_lock_take();
     node = snd_node_find(h);
     if (node != NULL) {

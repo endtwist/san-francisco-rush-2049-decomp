@@ -13,7 +13,7 @@
  *
  * ROM: 0x800D6E7C (852 bytes)
  * Native: the 48-byte frame buffer is a local array (nat_frame_local); the strings are `const u8 *` taken from the string tables (native/nat_str.h) and passed to the callees
- * that still take N64 addresses; the layout is audio_options.layout_*. The lock word is arr_801461C0[4].
+ * that still take N64 addresses; the layout is audio_options.layout_*. The lock word is ghost_port_status[4].
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -58,9 +58,9 @@ void pp_audio_options_layout_measure(void)
             w0 = pp_text_width(label, -1);
         }
         if (row == 0 || row == 1) {
-            v = pp_text_width(&unk_8011F6E4.unk_4[0], -1);
+            v = pp_text_width(&audio_options_strings.value_str_a[0], -1);
             if (w1 < v) {
-                w1 = pp_text_width(&unk_8011F6E4.unk_8, -1);
+                w1 = pp_text_width(&audio_options_strings.value_str_b, -1);
             }
         } else if (row == 2) {
             for (i = 0; i != 14; i++) {

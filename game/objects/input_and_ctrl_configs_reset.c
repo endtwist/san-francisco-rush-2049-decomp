@@ -21,9 +21,9 @@ void pp_input_and_ctrl_configs_reset(void)
     s32 i;
 
     pp_input_init();
-    pp_profile_controls_default((s8 *)unk_8013C228);
+    pp_profile_controls_default((s8 *)default_controls);
     for (i = 0; i < 4; i++)
-        memcpy(ctrl_config[i].values, unk_8013C228, 10);
+        memcpy(ctrl_config[i].values, default_controls, 10);
 }
 
 PPRet pp_thunk_input_and_ctrl_configs_reset(const PPArg *a)

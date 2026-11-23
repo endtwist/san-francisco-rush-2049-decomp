@@ -6,7 +6,7 @@
  * Nothing here concerns pitch.
  *
  * ROM: 0x800959DC (72 bytes)
- * Native: the node is a sound node (heap_800992AC_5440) and the list it is on is the SndNodeList its owner word points to (the playing list, the
+ * Native: the node is a sound node (SndNode) and the list it is on is the SndNodeList its owner word points to (the playing list, the
  * waiting list or the free list); the unlink and the insert are the game's list routines (list_remove, list_insert_before).
  */
 #include "pp_rt.h"

@@ -5,7 +5,7 @@
  * and +0x760.
  *
  * Native: the car is a Car; the two compression words are wheelHeight_vj_wheelHeight and unk_760 (spec `field`), the rest
- * length is the global word unk_80124518.
+ * length is the global word view1_suscomp_rest.
  *
  * ROM: 0x800EAFDC (76 bytes)
  */
@@ -18,9 +18,9 @@ f32 view1_suscomp_offset(const Car *car);
 /* view1_suscomp_offset @ 0x800EAFDC */
 f32 view1_suscomp_offset(const Car *car)
 {
-    f32 t = (car->wheelHeight_vj_wheelHeight + car->unk_760) * 0.5f;
-    if (unk_80124518 < t)
-        return t - unk_80124518;
+    f32 t = (car->wheelHeight_vj_wheelHeight + car->wheelHeight_1) * 0.5f;
+    if (view1_suscomp_rest < t)
+        return t - view1_suscomp_rest;
     return 0.0f;
 }
 

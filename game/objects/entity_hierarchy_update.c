@@ -30,9 +30,9 @@ static void pp_snd_params_set(s32 h, f32 x, f32 y, f32 z, f32 w);
 void pp_entity_hierarchy_update(s32 h, f32 value);
 
 /* The live node of a handle, or NULL (the same lookup as snd_handle_lookup.c). */
-static heap_800992AC_5440 *snd_node_find(s32 h)
+static SndNode *snd_node_find(s32 h)
 {
-    heap_800992AC_5440 *node;
+    SndNode *node;
     if (h == -1)
         return NULL;
     node = snd_node_slot((u32)(h & snd_handle.index_mask));
@@ -45,11 +45,11 @@ static heap_800992AC_5440 *snd_node_find(s32 h)
 static SndCmdSlot *snd_cmd_take(void)
 {
     s32 i;
-    for (i = 0; i < NAT_COUNT(arr_80142DD8); i++) {
-        if (arr_80142DD8[i].used == 0) {
-            arr_80142DD8[i].used = 1;
-            arr_80142DD8[i].id = -1;
-            return &arr_80142DD8[i];
+    for (i = 0; i < NAT_COUNT(snd_cmd_pool); i++) {
+        if (snd_cmd_pool[i].used == 0) {
+            snd_cmd_pool[i].used = 1;
+            snd_cmd_pool[i].id = -1;
+            return &snd_cmd_pool[i];
         }
     }
     return NULL;
@@ -58,7 +58,7 @@ static SndCmdSlot *snd_cmd_take(void)
 static void pp_snd_params_set(s32 h, f32 x, f32 y, f32 z, f32 w)
 {
     SndCmdSlot *m = NULL;
-    heap_800992AC_5440 *node = snd_node_find(h);
+    SndNode *node = snd_node_find(h);
     if (node != NULL) {
         if ((x != -2.0f && x != node->pos_x) || (y != -2.0f && y != node->pos_y) || (z != -2.0f && z != node->pos_z) ||
             (w != -2.0f && w != node->pos_w)) {

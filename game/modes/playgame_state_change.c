@@ -19,7 +19,7 @@
  * Native: the state words are gstate, gstate_next, gstate_latch, num_humans, nplayers, the load-slot and screen flag bytes and the model's names
  * for the rest; the private copies of the helpers are static native functions over the same members (the overlay flags are pp_ovl_flag_a / pp_ovl_flag_b). The ghost list is ghost_refs_a (its head word is the first element of the list the original reads as
  * the sixth element of the old record table); a node holds the link to its object, whose own first word is the next node. The pak note of a player is
- * players[i].handle_48 -> ProfileSlot (note, +8), handed to the callee as the typed record (NULL when the player has none). */
+ * players[i].profile -> ProfileSlot (note, +8), handed to the callee as the typed record (NULL when the player has none). */
 #include "pp_rt.h"
 #include "modes/modes.h"
 #include "native/types.h"
@@ -100,7 +100,7 @@ static void load_overlay(u32 clear_start, u32 clear_end, s8 *loaded, u32 rom)
 /* ROM: 0x800A1244 overlay_b_load (private copy): the ROM pointer of overlay B is the word at the second slot of the VI offset table */
 static void pp_overlay_b_load(void)
 {
-    load_overlay(OVERLAY_B_BSS, OVERLAY_B_BSS_END, &pp_ovl_flag_b, gViewportOffsetXExtra[5].unk_4);
+    load_overlay(OVERLAY_B_BSS, OVERLAY_B_BSS_END, &pp_ovl_flag_b, gViewportOffsetXExtra[5].word1);
 }
 
 static void overlay_release(void)
@@ -119,7 +119,7 @@ static void pp_display_enable(s32 on)
                 overlay_release();
                 pp_ovl_flag_b = 0;
             }
-            load_overlay(OVERLAY_A_BSS, OVERLAY_A_BSS_END, &pp_ovl_flag_a, gViewportOffsetXExtra[5].unk_0);
+            load_overlay(OVERLAY_A_BSS, OVERLAY_A_BSS_END, &pp_ovl_flag_a, gViewportOffsetXExtra[5].word0);
             display.enabled = 1;
         }
     } else if (display.enabled) {
@@ -173,14 +173,14 @@ void pp_playgame_state_change(void)
     state = gstate_next;
     gstate = (u32)state;
     if (state & 1) {
-        unk_801461F8 = 0;
-        unk_80146205 = 0;
+        main_menu_entered = 0;
+        state1_cleared_flag = 0;
         screen.left_once = 0;
-        unk_80149774.unk_0 = 0;
-        unk_80149794 = 0;
-        unk_801497C4 = 0;
+        after_title_visits.count = 0;
+        startup_first_pass_done = 0;
+        pak_system_started = 0;
         race_load_slots_reset();
-        if (unk_80156994 == 0)
+        if (expansion_pak == 0)
             voice_manager_restart_full();
         pp_display_enable(1);
         num_humans = 1;
@@ -196,7 +196,7 @@ void pp_playgame_state_change(void)
     } else if (state & 2) {
         player_cleanup_slots();
         race_load_slots_reset();
-        if (unk_80156994 == 0)
+        if (expansion_pak == 0)
             voice_manager_restart_full();
         pp_snd_master_volume_queue((f32)options.sfx_volume / 1.0e1f, state2_sfx_amount, 0, 1);
         pp_display_enable(1);
@@ -209,7 +209,7 @@ void pp_playgame_state_change(void)
         if (state & 4) {
             player_cleanup_slots();
             race_load_slots_reset();
-            if (unk_80156994 == 0)
+            if (expansion_pak == 0)
                 voice_manager_restart_full();
             pp_snd_master_volume_queue((f32)options.sfx_volume / 1.0e1f, state4_sfx_amount, 0, 1);
             pp_display_enable(1);
@@ -220,15 +220,15 @@ void pp_playgame_state_change(void)
                 for (i = 0; i < num_humans; i++) {
                     const PlayerRec *player = &NAT_AT(players, i);
 
-                    if (player->handle_48 != NULL) {
-                        pp_pak_file_active_set(player->handle_48->object->note, 0);
+                    if (player->profile != NULL) {
+                        pp_pak_file_active_set(player->profile->object->note, 0);
                     }
                 }
             }
             pp_player_state_set(-1, 0);
             pp_player_state_set(0, 1);
             pp_player_mode_set(-1, 1);
-            if (unk_80156994 != 0 && !(gstate_latch & 8126464) && options.song < 13) {
+            if (expansion_pak != 0 && !(gstate_latch & 8126464) && options.song < 13) {
                 pp_snd_master_volume_queue((f32)options.music_volume / 1.0e1f, state4_music_amount, 1, 0);
                 pp_sync_entry_register(6, 1);
             }
@@ -242,10 +242,10 @@ void pp_playgame_state_change(void)
             pp_scene_cleanup_slots();
             player_cleanup_slots();
             race_load_slots_reset();
-            if (unk_80156994 == 0)
+            if (expansion_pak == 0)
                 bg_gfx_init(8, 8, 0, 0, 0, 1.0f, 2.0e2f, 0);
             pp_display_enable(0);
-            if (unk_80156994 != 0)
+            if (expansion_pak != 0)
                 pp_overlay_b_load();
             state = (s32)gstate;
         } else if (state & 16) {
@@ -281,7 +281,7 @@ void pp_playgame_state_change(void)
                 }
                 pp_display_enable(0);
                 if (no_hud == 0) {
-                    s8 expansion = unk_80156994;
+                    s8 expansion = expansion_pak;
 
                     if (expansion == 0 && game_mode != 6 && game_mode != 4 && game_mode != 5)
                         bg_gfx_init(8, 8, 0, 0, 0, 1.0f, 2.0e2f, 0);
@@ -289,7 +289,7 @@ void pp_playgame_state_change(void)
                         pp_snd_listener_voice_pools_init(5, 64, 1.0f, 2.0e2f, 0);
                     pp_visual_objects_update(1);
                 }
-                if (game_mode == 6 || game_mode == 4 || game_mode == 5 || unk_80156994 != 0)
+                if (game_mode == 6 || game_mode == 4 || game_mode == 5 || expansion_pak != 0)
                     pp_overlay_b_load();
                 if (no_hud == 0) {
                     pp_font_size_set(13);

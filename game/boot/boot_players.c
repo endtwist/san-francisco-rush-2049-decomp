@@ -22,8 +22,8 @@
  * -1 END, -2 DEL, -3 SPACE), name_length its length; players_dialog_text the copy under the delete dialog (name_pending, name_answer,
  * dialog_open). players_layout is the list layout, players_row_layouts[(n - 1) * 4].height the panel's height for n players, row_names / players_names
  * / players_consts the ROM texture names and layout constants, players_blit the screen's sound, players_setup /
- * players_confirm (1 all ready, 2 back) / players_sound / players_style the screen flags; unk_8015418C is the player's profile lock (set
- * once the profile is loaded), arr_80154618 the results screen's per-player state word, unk_80154188.unk_0_f32 the field of view.
+ * players_confirm (1 all ready, 2 back) / players_sound / players_style the screen flags; player_board_active is the player's profile lock (set
+ * once the profile is loaded), player_board_built the results screen's per-player state word, fov_and_search_clock.fov the field of view.
  * Frame slots are locals.
  * The text, scene node, matrix, texture and blit callees are called directly with typed pointers (the row's Xform, the NlTexture
  * of a name, the row-name strings, the profile note with the name).
@@ -82,8 +82,8 @@ void pp_view_records_reset_all(void);
 void pp_view_frame_quads_create(void);
 void pp_view_frame_quads_free(void);
 void pp_visual_objects_update(s32 action);
-void pp_ui_box_release(arr_80116DE4_t *box);
-arr_80116DE4_t *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
+void pp_ui_box_release(UiBox *box);
+UiBox *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
 Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDesc *mblit, s16 nblits);   /* BlitDesc is the layout of the callee's MultiBlit */
 void RemoveBlit(Blit *blit);
 s32 pp_font_size_set(s32 sel);
@@ -98,7 +98,7 @@ u8 pp_FilterBadChars(u8 *name);
 ProfileRef *ghost_note_create_port(s32 port, const u8 *name);   /* frontend/fe10_ptpak.c, profile_note_create: the profile node (or NULL) */
 void fe_players_draw(u32 player);                 /* frontend/fe10_plydraw.c */
 void fe_mainui_frame(void);                       /* frontend/fe10_mainui.c */
-void unl_recompute(void);                         /* modes/unl_recompute.c: builds the owner views from players[].handle_48 */
+void unl_recompute(void);                         /* modes/unl_recompute.c: builds the owner views from players[].profile */
 
 #define PLAYERS_MAX 4
 #define ROWS 14                  /* rows a player's panel lists */
@@ -143,15 +143,15 @@ static u8 profile_pad(const ProfileRef *n) { return n->slot->note->note->port; }
 static ProfileRef *list_first(void) { return (ProfileRef *)ghost_refs_a.first; }
 static ProfileRef *list_last(void) { return (ProfileRef *)ghost_refs_a.last; }
 static ProfileRef *default_profile(s32 p) { return (ProfileRef *)&NAT_AT(default_car, p); }
-static ProfileRef *car_of(s32 p) { return (ProfileRef *)NAT_AT(players, p).handle_48; }
-static void car_set(s32 p, ProfileRef *car) { NAT_AT(players, p).handle_48 = (default_car_t *)car; }
+static ProfileRef *car_of(s32 p) { return (ProfileRef *)NAT_AT(players, p).profile; }
+static void car_set(s32 p, ProfileRef *car) { NAT_AT(players, p).profile = (default_car_t *)car; }
 
 /* row-flag tables: the 14 flags of player p */
 static s8 *avail_of(s32 p) { return &NAT_AT(players_row_enabled, p * ROWS); }
 static s8 *shown_of(s32 p) { return &NAT_AT(rows_enabled, p * ROWS); }
 
 /* the string-table column of every text lookup: (s8)(language byte - 1) */
-static s8 last_bank(void) { return (s8)(lang.unk_0_0 - 1); }
+static s8 last_bank(void) { return (s8)(lang.language - 1); }
 
 /* every human player's pad, every player's modes */
 static void player_modes(s32 i, s32 on)
@@ -543,7 +543,7 @@ void fe_players_choose(s32 p)
             fe_players_row_flags(-1);
             if (NAT_AT(confirmed, p) != 1) fe_players_set_substate(p, SUB_CHOSEN);
             else if (pp_profile_load(car_of(p)) != 0) {
-                NAT_AT(unk_8015418C, p) = 1;
+                NAT_AT(player_board_active, p) = 1;
                 pp_pak_file_active_set(car_of(p)->slot->note, 1);
                 fe_players_set_substate(p, SUB_RELEASE);
             }
@@ -554,7 +554,7 @@ void fe_players_choose(s32 p)
                 fe_players_row_flags(-1);
                 if (NAT_AT(confirmed, p) != 1) fe_players_set_substate(p, SUB_CHOSEN);
                 else {
-                    NAT_AT(unk_8015418C, p) = 1;
+                    NAT_AT(player_board_active, p) = 1;
                     pp_pak_file_active_set(car_of(p)->slot->note, 1);
                     fe_players_set_substate(p, SUB_RELEASE);
                 }
@@ -621,7 +621,7 @@ void fe_players_leave(void)
     for (i = 0; i < num_humans; i++) {
         s32 p = (s8)i;
         PlayersPanel *panel = &NAT_AT(players_panels, p);
-        arr_80116DE4_t *box;
+        UiBox *box;
 
         for (r = 0; r != PANEL_ROWS; r++) {
             ResultsRow *row = &panel->rows[r];
@@ -643,7 +643,7 @@ void fe_players_leave(void)
         players_sound = NULL;
     }
     pp_view_frame_quads_free();
-    unk_80154188.unk_0_f32 = 90.0f;
+    fov_and_search_clock.fov = 90.0f;
     nplayers = 1;
     viewport_fullscreen_set();
     pp_scene_reset();
@@ -800,7 +800,7 @@ void fe_players_screen(void)
                 break;
             }
             case SUB_RELEASE:
-                if (NAT_AT(unk_8015418C, i) != 0) break;
+                if (NAT_AT(player_board_active, i) != 0) break;
                 pp_visual_objects_update(1);
                 pp_pak_file_active_set(car_of(i)->slot->note, 0);
                 pp_pak_note_image_release((PakImageObj *)car_of(i)->slot);
@@ -999,7 +999,7 @@ void fe_players_name_entry(s32 p)
             if (n <= 0) return;
             name[n] = 0x20;
         } else {
-            name[n] = name_entry_80117420.charset[v];
+            name[n] = name_entry_charset.charset[v];
         }
         *len = (s16)(n + 1);
         n = *len;

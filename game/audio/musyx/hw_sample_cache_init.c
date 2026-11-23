@@ -24,15 +24,15 @@ void pp_hw_sample_cache_init(u16 count);
 void pp_hw_sample_cache_init(u16 count)
 {
     s32 i;
-    heap_8010FC80_6144 *nodes;
+    SampleCacheLine *nodes;
     MX_CHECK_COUNT(count, audio_cache_nodes);
     sample_cache_buffers = mx_alloc((u32)(count * 1536), 0);
     hw_sample_nodes_block = mx_alloc(count * 24u, 0);                 /* the heap block the original takes (its place in the heap stays); the nodes are a host array */
-    sample_cache_lines = (heap_8010FC80_6144 *)calloc((size_t)count, sizeof(heap_8010FC80_6144));
+    sample_cache_lines = (SampleCacheLine *)calloc((size_t)count, sizeof(SampleCacheLine));
     sample_cache_oldest = NULL;
     sample_cache_newest = NULL;
     sample_cache_free = sample_cache_lines;
-    nodes = (heap_8010FC80_6144 *)sample_cache_lines;
+    nodes = (SampleCacheLine *)sample_cache_lines;
     nodes[0].prev_node = NULL;
     nodes[0].buffer = sample_cache_buffers;
     for (i = 1; i < count; i++) {

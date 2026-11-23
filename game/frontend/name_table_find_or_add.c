@@ -4,7 +4,7 @@
  * Compares the name (strcmp) with the entries of the table at 0x80151968 / 0x80151A78 and returns the index of a match; otherwise copies it (strcpy) into a free or replaced entry and returns that index.
  *
  * ROM: 0x800F1D04 (888 bytes)
- * Native: the name table is name_table[20] (13-byte names), the ages arr_80151A78[20] and the score tables rank_ids[12].id[15] (heap_types.spec; native/rank_id.h); an index past a table is a fault (NAT_AT); the oldest-name search starts from entry 0 (the original left its result unset when no age was above 0, which the +1 on every age rules out).
+ * Native: the name table is name_table[20] (13-byte names), the ages name_table_ages[20] and the score tables rank_ids[12].id[15] (heap_types.spec; native/rank_id.h); an index past a table is a fault (NAT_AT); the oldest-name search starts from entry 0 (the original left its result unset when no age was above 0, which the +1 on every age rules out).
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -18,7 +18,7 @@ u8 *pp_strcpy(u8 *dest, const u8 *src);
 
 s16 pp_name_table_find_or_add(const u8 *name);
 
-/* The high-score name table: 20 names of 13 bytes (name_table), the age of each (arr_80151A78), and the score tables that refer to a name by
+/* The high-score name table: 20 names of 13 bytes (name_table), the age of each (name_table_ages), and the score tables that refer to a name by
  * its index (rank_ids[track].id[15], none: the -1 value). The strcmp / strcpy callees are the native libc functions. */
 s16 pp_name_table_find_or_add(const u8 *name)
 {
@@ -32,18 +32,18 @@ s16 pp_name_table_find_or_add(const u8 *name)
     void *victim;
 
     for (i = 0; i < 20; i++) {
-        NAT_AT(arr_80151A78, i) = (u16)(NAT_AT(arr_80151A78, i) + 1);
+        NAT_AT(name_table_ages, i) = (u16)(NAT_AT(name_table_ages, i) + 1);
     }
     for (i = 0; i < 20; i++) {
         if (pp_strcmp(NAT_AT(name_table, i).chars, name) == 0) {
-            NAT_AT(arr_80151A78, i) = 0;
+            NAT_AT(name_table_ages, i) = 0;
             return i;
         }
     }
     for (i = 0; i < 20; i++) {
         if (NAT_AT(name_table, i).chars[0] == 0) {
             pp_strcpy(NAT_AT(name_table, i).chars, name);
-            NAT_AT(arr_80151A78, i) = 0;
+            NAT_AT(name_table_ages, i) = 0;
             return i;
         }
     }
@@ -61,14 +61,14 @@ s16 pp_name_table_find_or_add(const u8 *name)
     for (i = 0; i < 20; i++) {
         if (uses[i] == 0) {
             pp_strcpy(NAT_AT(name_table, i).chars, name);
-            NAT_AT(arr_80151A78, i) = 0;
+            NAT_AT(name_table_ages, i) = 0;
             return i;
         }
     }
     oldest = 0;
     for (i = 0; i < 20; i++) {
-        if (oldest < NAT_AT(arr_80151A78, i)) {
-            oldest = (s16)NAT_AT(arr_80151A78, i);
+        if (oldest < NAT_AT(name_table_ages, i)) {
+            oldest = (s16)NAT_AT(name_table_ages, i);
             best = i;
         }
     }
@@ -81,7 +81,7 @@ s16 pp_name_table_find_or_add(const u8 *name)
         }
     }
     pp_strcpy(NAT_AT(name_table, best).chars, name);
-    NAT_AT(arr_80151A78, best) = 0;
+    NAT_AT(name_table_ages, best) = 0;
     return best;
 }
 

@@ -24,14 +24,14 @@ void pp_streamHandle(void);
 void pp_streamHandle(void)
 {
     s32 i;
-    assert(snd_engine_8004FA18.voice_count <= MX_COUNT(arr_8004FA50));
-    for (i = 0; i < snd_engine_8004FA18.voice_count; i++) {
-        MX_CHECK(i, arr_8004FA50);
-        if (arr_8004FA50[i].mode == 1) {
+    assert(snd_voice_config.voice_count <= MX_COUNT(stream_slots));
+    for (i = 0; i < snd_voice_config.voice_count; i++) {
+        MX_CHECK(i, stream_slots);
+        if (stream_slots[i].mode == 1) {
             /* A stream record gets mode 1 only from the stream allocation of the library, which nothing in the game calls (streamInit
              * is the one writer of the mode and writes 0), so no record has a refill callback: the callback word has no target to call
              * and the refill / flush of the played part is not reached. The play position still follows the voice. */
-            arr_8004FA50[i].position = pp_hwGetPos(i);
+            stream_slots[i].position = pp_hwGetPos(i);
         }
     }
 }

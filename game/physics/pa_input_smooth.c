@@ -37,13 +37,13 @@ void engine(Car *car)
 {
     if (car->enabled != 0)
         car->engtorque = torque(car, K_RPM_DISABLED, 0);
-    else if (car->gear_3F4 < 0)
+    else if (car->gear < 0)
         car->engtorque = torque(car, K_RPM_REVERSE, pp_f2i_s32(car->throttle * 128.0f));
     else
         car->engtorque = torque(car, K_RPM_FORWARD, pp_f2i_s32(car->throttle * 128.0f));
-    if ((car->roadcode_2_614 == 1 || car->roadcode_2_614 == 2) && (car->roadcode_3_618 == 1 || car->roadcode_3_618 == 2))
+    if ((car->roadcode_2 == 1 || car->roadcode_2 == 2) && (car->roadcode_3 == 1 || car->roadcode_3 == 2))
         car->engtorque = car->engtorque * 1.5f;
-    if (car->autotrans != 0 && car->gear_3F4 != 4)
+    if (car->autotrans != 0 && car->gear != 4)
         car->engtorque = car->engtorque * K_TORQUE_AUTO;
 }
 

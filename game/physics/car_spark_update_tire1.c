@@ -48,8 +48,8 @@ static s32 pp_visual_show_set(s32 flag, const CarSlot *slot)
 
 static s32 pp_rand(void)
 {
-    seed.unk_0_0 = (s32)((u32)seed.unk_0_0 * 1103515245u + 12345u);
-    return (seed.unk_0_0 >> 16) & 32767;
+    seed.state = (s32)((u32)seed.state * 1103515245u + 12345u);
+    return (seed.state >> 16) & 32767;
 }
 
 static f32 pp_Random(f32 max)
@@ -87,8 +87,8 @@ static void pp_spark_place(CarSlot *slot, const CarData *car, f32 nx, f32 ny, f3
     s16 t;
     Xform *m;
 
-    pp_scene_node_orient_place(slot->handle, car->V_A4[0], car->V_A4[1], car->V_A4[2], nx, ny, nz);
-    t = (s16)pp_f2i_s32(cars[nat_idx(slot->index, 6)].magvel_3F0);
+    pp_scene_node_orient_place(slot->handle, car->V[0], car->V[1], car->V[2], nx, ny, nz);
+    t = (s16)pp_f2i_s32(cars[nat_idx(slot->index, 6)].magvel);
     if (t < 100) {
         m = pp_model_mat(slot->handle);
         mat3_scale((const f32 (*)[3])m->m, (f32 (*)[3])m->m, (f32)t / 1.0e2f);
@@ -127,7 +127,7 @@ static void pp_car_spark_update(CarSlot *slot, s32 flag, s32 id, f32 nx, f32 ny,
                 slot->state = 5;
             }
             if (pp_visual_show_set(slot->state >= 0, slot) != 0) {
-                model_part_set((s32)NAT_AT(texframes, id).tex_id_0, 0, (s32)NAT_AT(arr_80161368, slot->state));
+                model_part_set((s32)NAT_AT(texframes, id).res_id, 0, (s32)NAT_AT(effect_texture_ids, slot->state));
                 return;
             }
         }
@@ -146,8 +146,8 @@ void pp_car_spark_update_tire1(CarSlot *slot, s16 enable)
 
     car = &game_car[nat_idx(slot->index, 6)];
     rec = &cars[nat_idx(slot->index, 6)];
-    lvl = (s16)pp_f2i_s32(rec->magvel_3F0);
-    flag = lvl >= 21 && (car->flags_E8 & 256) != 0;
+    lvl = (s16)pp_f2i_s32(rec->magvel);
+    flag = lvl >= 21 && (car->flags & 256) != 0;
     pp_car_spark_update(slot, flag, 194, car->TIRER_1_x - k_spark.tire1_x_offset, car->TIRER_1_y + rec->tire1_tradius * two, car->TIRER_1_z, enable);
 }
 

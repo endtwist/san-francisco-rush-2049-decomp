@@ -10,7 +10,7 @@
  *
  * ROM: 0x8008C884 (2048 bytes)
  * Native: the task is the CarSlot the car's slot table holds (index: the car, state: the view, handle: the polygon record); the car, its record, the view
- * and the split-screen layout are cars[], game_car[], views[], arr_8017A510[] (the viewport records) and split_layout. The colour word and the four
+ * and the split-screen layout are cars[], game_car[], views[], view_projections[] (the viewport records) and split_layout. The colour word and the four
  * corners are locals; the corner table is corner[]. The battle band constants are the marker_* roots of the spec.
  *
  * dc-direct: 0x8008C074=render/poly_record_set.c, 0x8008C768=math/atan2f.c, 0x8008B3C8=math/vec3_length.c, 0x8008C544=math/vec3_mul_mat3_signed.c
@@ -69,7 +69,7 @@ static void car_quad(const CarSlot *task)
     QuadCorner out[4];
     s32 c;
 
-    if (unk_801613A8 == 0 || (s32)(gstate << 9) >= 0)
+    if (player_arrows == 0 || (s32)(gstate << 9) >= 0)
         hide = 1;
     else if (rec->clear == 0 && car->respawn < 0)
         hide = 0;
@@ -95,16 +95,16 @@ static void car_quad(const CarSlot *task)
             colour = colour_byte_set(colour, 3, 0x20);
     }
     if (car->kind == PLAYER_KIND) {
-        s32 team = car->slot_7C6;
-        const arr_8011B558_t *row;
+        s32 team = car->slot;
+        const SlotQuadColor *row;
 
         if (mode == BATTLE)
             team = NAT_AT(team_table, team);
-        row = &NAT_AT(arr_8011B558, team);
+        row = &NAT_AT(slot_quad_colors, team);
         colour = colour_byte_set(colour, 0, row->r);
         colour = colour_byte_set(colour, 1, row->g);
-        colour = colour_byte_set(colour, 2, row->unk_2);
-        if (NAT_AT(los, car->slot_7C6 * 4 + view_index) != 0 && !(colour_byte_get(colour, 3) < 0x71))
+        colour = colour_byte_set(colour, 2, row->b);
+        if (NAT_AT(los, car->slot * 4 + view_index) != 0 && !(colour_byte_get(colour, 3) < 0x71))
             colour = colour_byte_set(colour, 3, 0x70);
         if (mode == 2 && task->index > 0)
             colour = colour_byte_set(colour, 3, 0x80);
@@ -114,11 +114,11 @@ static void car_quad(const CarSlot *task)
         colour = colour_byte_set(colour, 2, quad_neutral_rgb[2]);
     }
     view = &NAT_AT(views, view_index);
-    delta[0] = rec->pos[0] - view->pos_24[0];
-    delta[1] = rec->pos[1] - view->pos_24[1];
-    delta[2] = rec->pos[2] - view->pos_24[2];
+    delta[0] = rec->pos[0] - view->eye[0];
+    delta[1] = rec->pos[1] - view->eye[1];
+    delta[2] = rec->pos[2] - view->eye[2];
     if (mode == BATTLE) {
-        const arr_8017A510_t *viewport = &NAT_AT(arr_8017A510, view_index);
+        const ViewDesc *viewport = &NAT_AT(view_projections, view_index);
         f32 angle;
         f32 fovx = viewport->fovx;
         f32 fovy = viewport->fovy;
@@ -133,7 +133,7 @@ static void car_quad(const CarSlot *task)
         s32 first = 0;
         s32 band;           /* 0: the strip along the middle, 1: a side strip, 2: no strip */
 
-        vec3_mul_mat3_signed(delta, &out[0].x, view->rot_0);
+        vec3_mul_mat3_signed(delta, &out[0].x, view->orientation);
         angle = pp_atan2f(-out[0].x, out[0].z);
         depth = marker_depth / fovx;
         if (!(split_layout < 2)) {
@@ -194,7 +194,7 @@ static void car_quad(const CarSlot *task)
         f32 scale = distance / 25.0f;
 
         for (c = 0; c < 4; c++) {
-            vec3_mul_mat3_signed(&corner[c].x, &out[c].x, view->rot_30);
+            vec3_mul_mat3_signed(&corner[c].x, &out[c].x, view->mirror_rot);
             out[c].x = rec->pos[0] + out[c].x * scale;
             out[c].y = ((rec->pos[1] + out[c].y * scale) + scale) + 5.0f;
             out[c].z = rec->pos[2] + out[c].z * scale;

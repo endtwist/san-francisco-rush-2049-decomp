@@ -11,7 +11,7 @@
  *
  * Native: the display list is written as GfxCmd words (nat_gfx.h) through the write pointer; the palette record is the loader's NlPalette
  * (nl_objs.h) and the table's address goes into the command as the address word the renderer reads; the remembered table is
- * track_render_8017A4B0.last_palette_table.
+ * palette_cache.last_palette_table.
  *
  * ROM: 0x80099B30 (204 bytes)
  */
@@ -30,8 +30,8 @@ void tex_tlut_load(GfxCmd **gfxp, const NlPalette *palette)
     GfxCmd *gfx = *gfxp;
     u32 table = nat_map_n64(palette->colors);
 
-    if ((u32)track_render_8017A4B0.last_palette_table != table || dl_patch != NULL) {
-        track_render_8017A4B0.last_palette_table = (s32)table;
+    if ((u32)palette_cache.last_palette_table != table || dl_patch != NULL) {
+        palette_cache.last_palette_table = (s32)table;
         /* G_SETTIMG: the palette table */
         gfx->w0 = (253u << 24) | (0u << 21) | (2u << 19) | ((1 - 1) & 4095u);
         gfx->w1 = table;

@@ -19,9 +19,9 @@
 #include "native/types.h"
 #include "native/nat.h"
 
-_Static_assert(offsetof(Car, UV_22_30C) - offsetof(Car, UV_00_2EC) == 8 * sizeof(f32), "Car.UV is one 3x3 matrix");
+_Static_assert(offsetof(Car, UV_22) - offsetof(Car, UV_00) == 8 * sizeof(f32), "Car.UV is one 3x3 matrix");
 _Static_assert(offsetof(Car, reckon_UV_22) - offsetof(Car, reckon_UV_00) == 8 * sizeof(f32), "Car.reckon_UV is one 3x3 matrix");
-_Static_assert(offsetof(Car, RWV_z_228) - offsetof(Car, RWV_x_220) == 2 * sizeof(f32), "Car.RWV is three consecutive floats");
+_Static_assert(offsetof(Car, RWV_z) - offsetof(Car, RWV_x) == 2 * sizeof(f32), "Car.RWV is three consecutive floats");
 
 void game_reckon_all(f32 time);
 void (mat3_copy)(const f32 *src, f32 *dst);
@@ -37,8 +37,8 @@ void game_reckon_all(f32 time)
     for (i = 0; i < 6; i++) {
         Car *m = &cars[i];
 
-        if (m->in_game_7C8 && game_car[i].pl_excluded < 2) {
-            const f32 *rwv = &m->RWV_x_220;
+        if (m->in_game && game_car[i].pl_excluded < 2) {
+            const f32 *rwv = &m->RWV_x;
 
             deltime = (time - m->clock) * m->time_fudge_7F4_;
             vec[0] = rwv[0] * deltime;
@@ -47,9 +47,9 @@ void game_reckon_all(f32 time)
             m->reckonRWR[0] = m->RWR[0] + vec[0];
             m->reckonRWR[1] = m->RWR[1] + vec[1];
             m->reckonRWR[2] = m->RWR[2] + vec[2];
-            (mat3_copy)(&m->UV_00_2EC, &m->reckon_UV_00);
+            (mat3_copy)(&m->UV_00, &m->reckon_UV_00);
             vec[0] = m->W_x * deltime;
-            vec[1] = m->W_y_50 * deltime;
+            vec[1] = m->W_y * deltime;
             vec[2] = m->W_z * deltime;
             pp_rotateuv(vec, &m->reckon_UV_00);
         }

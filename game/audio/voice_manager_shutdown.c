@@ -4,7 +4,7 @@
  * Runs only while the manager's running flag (snd_manager.running) is set. Frees
  * the listener and voice manager buffers (snd_buffers), posts the two shutdown
  * commands (music stop and stop all), then waits until no slot of the sound
- * command pool (arr_80142DD8, 128 slots) is in use. Only the audio thread ends
+ * command pool (snd_cmd_pool, 128 slots) is in use. Only the audio thread ends
  * that wait by freeing the two messages posted here: the ROM busy-waits,
  * restarting its pool scan from the first slot, and the port calls pp_spin() once
  * per restart so the threaded game does not spin forever. Afterwards clears the
@@ -41,7 +41,7 @@ void voice_manager_shutdown(void)
     pp_snd_cmd_post_stop_all();
     /* wait until the audio thread has consumed both messages: no slot of the command pool in use. The ROM restarts its scan from the first slot. */
     for (;;) {
-        for (slot = 0; slot < 128 && !arr_80142DD8[slot].used; slot++)
+        for (slot = 0; slot < 128 && !snd_cmd_pool[slot].used; slot++)
             ;
         if (slot >= 128)
             break;

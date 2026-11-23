@@ -16,7 +16,7 @@
  *
  * Native: the model ids at 0x801428F8 and 0x80142944 are entries 156 and 194 of the id table texframes (the same words as the resource ids at 0x801427C0).
  * The car's instances are a CarPartSlot (root, body_10 = the secondary part, node = the body, details_1C_[9]); a handle word's low
- * halfword is the scene node id the texture calls take. The per-track texture word table (arr_8011AF90) names a word of the rodata by address
+ * halfword is the scene node id the texture calls take. The per-track texture word table (venue_ptr_table) names a word of the rodata by address
  * (read with nat_peek_u32, as car_draw_cb.c reads the palette table).
  */
 #include "pp_rt.h"
@@ -47,18 +47,18 @@ void pp_car_model_build(s16 index, s16 palette, s32 mode)
     base = (u32)((!mode ? 262148 : 0) | 8192);
     resource_index = (s16)(index * 3);
     slot = &NAT_AT(car_part_slots, index);
-    slot->id_0[0] = scene_node_create_owned(NAT_AT(texframes, resource_index + 0).tex_id_0, palette, (s16)-1, base | 24, index, 0, mode);
-    slot->body_10 = scene_node_create_owned(NAT_AT(texframes, resource_index + 1).tex_id_0, palette, (s16)slot->id_0[0], base | 128, index, (s16)-1, mode);
-    slot->node = scene_node_create_owned(NAT_AT(texframes, resource_index + 2).tex_id_0, palette, (s16)slot->id_0[0], base | 2637952, index, (s16)-1, mode);
-    texture = NAT_AT(arr_80161368, 9);   /* the texture index word of the model file, the tenth halfword of the table */
-    pp_scene_node_tex_set((s16)slot->node, &NAT_AT(arr_80151AE8, texture >> 10).first[texture & 1023], -1);
+    slot->model_nodes[0] = scene_node_create_owned(NAT_AT(texframes, resource_index + 0).res_id, palette, (s16)-1, base | 24, index, 0, mode);
+    slot->companion_node_a = scene_node_create_owned(NAT_AT(texframes, resource_index + 1).res_id, palette, (s16)slot->model_nodes[0], base | 128, index, (s16)-1, mode);
+    slot->node = scene_node_create_owned(NAT_AT(texframes, resource_index + 2).res_id, palette, (s16)slot->model_nodes[0], base | 2637952, index, (s16)-1, mode);
+    texture = NAT_AT(effect_texture_ids, 9);   /* the texture index word of the model file, the tenth halfword of the table */
+    pp_scene_node_tex_set((s16)slot->node, &NAT_AT(texture_tabs, texture >> 10).first[texture & 1023], -1);
     model = &NAT_AT(models, (s16)slot->node);
     if (!mode) {
-        model->v3C = unk_8011AE58.unk_0;
-        model->texture1 = unk_8011AE58.unk_0;
+        model->v3C = car_default_color.rgba;
+        model->texture1 = car_default_color.rgba;
     } else {
-        model->v3C = NAT_AT(arr_8011ADC0, track_index).first;
-        model->texture1 = NAT_AT(arr_8011ADC0, track_index).second;
+        model->v3C = NAT_AT(track_car_body_colors, track_index).first;
+        model->texture1 = NAT_AT(track_car_body_colors, track_index).second;
     }
     if (!mode) {
         flags = (u32)(offset | 262144 | 8196 | 8192);
@@ -67,17 +67,17 @@ void pp_car_model_build(s16 index, s16 palette, s32 mode)
         flags = (u32)(variant | offset | 8192);
     }
     for (k = 0; k < 4; k++)
-        slot->details_1C_[k] = scene_node_create_owned(NAT_AT(texframes, 156).tex_id_0, palette, (s16)slot->id_0[0], flags, index, 3 + k, mode);
-    if (unk_80156994 || track_index >= 6) {
+        slot->details_1C_[k] = scene_node_create_owned(NAT_AT(texframes, 156).res_id, palette, (s16)slot->model_nodes[0], flags, index, 3 + k, mode);
+    if (expansion_pak || track_index >= 6) {
         car = index % 13;
-        variant = NAT_AT(slots, car).kind_7 == 6 ? car + 1 : 0;
+        variant = NAT_AT(slots, car).kind == 6 ? car + 1 : 0;
         pp_scene_node_tex_set((s16)slot->details_1C_[0], (NlTexture *)NAT_AT(texdef_ref, 3 + NAT_AT(car_tex_index, variant * 13 + car)).def, -1);
     } else {
         pp_scene_node_tex_set((s16)slot->details_1C_[0], (NlTexture *)NAT_AT(texdef_ref, 16).def, -1);
     }
     if (mode) {
         for (k = 4; k < 9; k++)
-            slot->details_1C_[k] = scene_node_create_owned(NAT_AT(texframes, 194).tex_id_0, palette, (s16)slot->id_0[0], 3840, index, 3 + k, mode);
+            slot->details_1C_[k] = scene_node_create_owned(NAT_AT(texframes, 194).res_id, palette, (s16)slot->model_nodes[0], 3840, index, 3 + k, mode);
     } else {
         for (k = 4; k < 9; k++)
             slot->details_1C_[k] = -1;
@@ -87,12 +87,12 @@ void pp_car_model_build(s16 index, s16 palette, s32 mode)
         u32 values;
         Car *vehicle = &NAT_AT(cars, index);
         state->color = 255;
-        values = NAT_AT(arr_8011AF90, track_index);
+        values = NAT_AT(venue_ptr_table, track_index);
         state->texture0 = (u32)(s32)nat_peek_u32(values);
         state->texture1 = (u32)(s32)nat_peek_u32(values);
         pp_car_paint_palette_build(index, NAT_AT(slots, index).model, (u8)vehicle->tune, (u8)vehicle->variant, (u8)vehicle->style);
     }
-    car_parts_color_set(index, &unk_8011AE58);
+    car_parts_color_set(index, &car_default_color);
 }
 
 PPRet pp_thunk_car_model_build(const PPArg *a)

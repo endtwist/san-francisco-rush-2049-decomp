@@ -8,7 +8,7 @@
  * profile with profile_option_set.
  *
  * Native: the live array is the members of `options` in N64 order (option_cell: the 21 bytes at 0x80146108 .. 0x8014611C are the
- * members value .. screen_y_offset; byte 17 is the global unk_80146119); profile_option_get / profile_option_set stay
+ * members value .. screen_y_offset; byte 17 is the global language_chosen); profile_option_get / profile_option_set stay
  * registry calls with the N64 address of the profile handle.
  *
  * ROM: 0x800B4DA4 (196 bytes)
@@ -28,7 +28,7 @@ static s8 *option_cell(s32 i)
     s8 *const cells[21] = {
         &options.value, &options.radar_on, &options.clock_on, &options.countdown_clock_on, &options.tach_on, &options.speedo_on,
         &options.odometer_on, &options.counters_on, &options.shifter_on, &options.metric, &options.player_arrows, &options.coin_display,
-        &options.music_volume, &options.sfx_volume, &options.song, &options.music_mode, &options.language, (s8 *)&unk_80146119,
+        &options.music_volume, &options.sfx_volume, &options.song, &options.music_mode, &options.language, (s8 *)&language_chosen,
         &options.wrong_way_on, &options.screen_x_offset, &options.screen_y_offset,
     };
 
@@ -39,8 +39,8 @@ void pp_profile_options_sync(ProfileRef *handle)
 {
     s32 i;
 
-    if (options_80117428.synced == 0) {
-        options_80117428.synced = 1;
+    if (options_sync.synced == 0) {
+        options_sync.synced = 1;
         for (i = 0; i < 21; i++) {
             *option_cell(i) = (s8)pp_profile_option_get(handle, (u8)(i & 255));
         }

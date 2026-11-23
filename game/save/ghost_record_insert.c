@@ -4,7 +4,7 @@
  * `entry` is an 88-byte ghost header and `payload` the ghost data that
  * follows it (header.bytes long). The row of the table at the ghost state's
  * slot_table is chosen from the header's player and mode (a single row when the s8
- * unk_80156994 is 0). The row has u8 unk_8013FECA slots of 44-byte records.
+ * expansion_pak is 0). The row has u8 ghost_group_size slots of 44-byte records.
  * Scanning from slot 0, it finds the first slot holding a record of the same
  * player and mode whose score is not above the entry's; the entry goes into
  * the slot before it, and nothing is stored if that is before slot 0.
@@ -53,7 +53,7 @@ static GhostHeader *header_of(GhostHandle *handle)
 /* the record of slot `index` of the table (the original dereferenced the pointer: a missing record is a fault) */
 static GhostRecord *record_at(s32 index)
 {
-    GhostRecord *record = NAT_AT(ghost_8012E6F8.slot_table->recs, index);
+    GhostRecord *record = NAT_AT(ghost_slots.slot_table->recs, index);
 
     if (record == NULL) {
         pp_fault("ghost slot without a record", 0);
@@ -74,12 +74,12 @@ void pp_ghost_record_insert(const u8 *entry, const u8 *payload)
     GhostHeader *block;
     u32 handle_addr;
 
-    if (unk_80156994 == 0) {
+    if (expansion_pak == 0) {
         first = 0;
     } else {
         first = ((mode ? 6 : 0) + player) * 3;
     }
-    for (i = 0; i < (u8)unk_8013FECA; i++) {
+    for (i = 0; i < (u8)ghost_group_size; i++) {
         GhostHandle *h = record_at(first + i)->handle;
 
         if (h != NULL && player == header_of(h)->player && mode == header_of(h)->mode && !(score < header_of(h)->score)) {
@@ -130,7 +130,7 @@ PPRet pp_thunk_ghost_record_insert(const PPArg *a)
 
     /* the harness state keeps the table pointer (a root member) as a plain word: make the table an object, its records follow */
     if (table) {
-        ghost_8012E6F8.slot_table = (GhostSlotTable *)nat_obj_at(NAT_SID_GhostSlotTable, table);
+        ghost_slots.slot_table = (GhostSlotTable *)nat_obj_at(NAT_SID_GhostSlotTable, table);
     }
     nat_win_map(&we);
     nat_win_map(&wp);

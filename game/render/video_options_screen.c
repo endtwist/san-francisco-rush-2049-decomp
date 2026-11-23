@@ -3,7 +3,7 @@
  *
  * Reads the buttons from the shared pad words (any_edge, any_repeat, any_cur) when
  * gstate & 0x7C03FFFE is non-zero, otherwise from the current player's
- * (unk_8015698C). Up and down (0x400, 0x800) move the selected row over the visible
+ * (menu_player). Up and down (0x400, 0x800) move the selected row over the visible
  * rows, wrapping from 0 to 3. On rows 0 and 1 left and right
  * (0x1000, 0x2000, with auto-repeat) change the screen position offsets
  * y_offset and x_offset within -32 to 32, store them as the option bytes
@@ -78,24 +78,24 @@ void pp_video_options_screen(void)
         rep = (s32)any_repeat;
         hold = (s32)any_cur;
     } else {
-        btn = (s32)NAT_AT(unk_80156998, unk_8015698C);
-        rep = (s32)NAT_AT(repeat, unk_8015698C).buttons;
-        hold = (s32)NAT_AT(p1_cur_words, unk_8015698C);
+        btn = (s32)NAT_AT(pad_edge_latched, menu_player);
+        rep = (s32)NAT_AT(repeat, menu_player).buttons;
+        hold = (s32)NAT_AT(p1_cur_words, menu_player);
     }
     if (video_options.open == 0)
         pp_video_options_screen_setup();
-    if (video_options.adjust_on_1B8 == 1) {
+    if (video_options.countdown_box_on == 1) {
         if (pp_viDeadlinePassed()) {
-            video_options.adjust_on_1B8 = 0;
-            video_options.adjust_on_1BB[1] = 1;
+            video_options.countdown_box_on = 0;
+            video_options.confirm_box_on_flags[1] = 1;
             video_options.swap_rows = 0;
         }
-    } else if (video_options.adjust_on_1BB[1] == 1) {
+    } else if (video_options.confirm_box_on_flags[1] == 1) {
         if (btn & 7) {
             pp_menu_input_sound_play(btn);
             if (btn & 4)
                 video_options.swap_rows = 0;
-            video_options.adjust_on_1BB[1] = 0;
+            video_options.confirm_box_on_flags[1] = 0;
         } else if (btn & BTN_LEFT_RIGHT) {
             pp_menu_input_sound_leftright(btn);
             video_options.swap_rows = (s8)!video_options.swap_rows;
@@ -138,14 +138,14 @@ void pp_video_options_screen(void)
             video_options.x_offset = 0;
             options.screen_x_offset = 0;
             options.screen_y_offset = 0;
-            unk_8011AD48 = 0;
+            video_options_reset_word = 0;
             video_dither_filter = 0;
             pp_update_viewport(0, 0);
         }
     }
     video_options_draw();
     if (gstate & BTN_PAD_FOLLOW) {
-        PadState *pad = &NAT_AT(pads, unk_8015698C);
+        PadState *pad = &NAT_AT(pads, menu_player);
 
         if (!pad->connected != video_options.controller_flag) {
             video_options.controller_flag = (s8)!pad->connected;

@@ -11,7 +11,7 @@
 #include "native/nat.h"
 #include "native/nat_idx.h"
 #include "native/nat_stage.h"
-void pp_ui_box_release(arr_80116DE4_t *box);
+void pp_ui_box_release(UiBox *box);
 void bv_deadline_set(f32 secs);   /* boot/boot_vi.c: the frame deadline */
 s32 pp_viDeadlinePassed(void);
 PakEntrySlot *pp_pak_ghost_compress(GhostHeader *arg0, s8 *arg1);
@@ -44,7 +44,7 @@ void pp_results_screen_step(void)
         pp_results_screen_mode_set(0);
         return;
     }
-    switch (cur_80140B20) {
+    switch (results_screen_mode) {
     case 1:
         pp_unlocks_msg_update();
         break;
@@ -75,7 +75,7 @@ void pp_results_screen_step(void)
                 if (unlocks.all_unlocked != 0) {
                     pp_results_screen_mode_set(4);
                 } else {
-                    pak_ghost_save((s32)ghost.save_port, players[0].handle_48, ghost.compressed, 1);
+                    pak_ghost_save((s32)ghost.save_port, players[0].profile, ghost.compressed, 1);
                     ghost.compressed = NULL;
                     pp_results_screen_mode_set(5);
                 }

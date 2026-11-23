@@ -105,7 +105,7 @@ void car_orient_on_path(s32 mode, s32 idx, s32 path, f32 (*m)[3], const RoadPoin
     if (trk_surface_probe_poly(v0, probe, &m[0][0]) != NULL) {
         ang = asin_acos_kernel(dir[0], 0);
         if (dir[2] < 0.0f)
-            ang = unk_80123F84 - ang;
+            ang = heading_mirror_angle - ang;
         pp_matrix_heading(&m[0][0], heading);
         s = nat_rom_sinf(ang + heading[0]);
         c = nat_rom_cosf(ang + heading[0]);

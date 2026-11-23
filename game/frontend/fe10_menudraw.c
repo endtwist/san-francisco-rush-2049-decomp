@@ -38,7 +38,7 @@ void title_pos_calc(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *xy)
 void screen_fade_set(f32 amount);
 void screen_dim_curve_set(f32 value);
 s16 text_wrap_line_count(s16 width, const u8 *text);
-void pp_ui_box_move_record(const arr_80116DE4_t *box, s32 x1, s32 y1, s32 x2, s32 y2);    /* ui_box_move.c */
+void pp_ui_box_move_record(const UiBox *box, s32 x1, s32 y1, s32 x2, s32 y2);    /* ui_box_move.c */
 u8 pp_text_glyph_height(void);
 s16 pp_text_line_height(void);
 s32 pp_text_width(const u8 *str, s16 maxlen);
@@ -123,7 +123,7 @@ static s32 align_center(const u8 *str, s32 x)
 /* the text shadow pair of the menu text */
 static void shadow(void)
 {
-    pp_text_shadow_set(text_801146BC.menu_shadow_a, text_801146BC.menu_shadow_b);
+    pp_text_shadow_set(text_defaults.menu_shadow_a, text_defaults.menu_shadow_b);
 }
 
 /* the menu value of cheat item k (items 14 to 16 are the cheat_all* words, the rest members of cheats) */
@@ -188,7 +188,7 @@ s32 fe_md_cheats_draw(Blit *element)
             it -= CHEAT_COUNT;
         id = nat_be16(lang_text.data4, 2u * nat_be16(lang_text.data3, 0) + 2u * (u32)it);
         if (it == 0x12) {
-            const RdlArg args[] = { ARG_INT(unk_801613AB), ARG_END };
+            const RdlArg args[] = { ARG_INT(cheat_frame_scale), ARG_END };
 
             memset(text, 0, sizeof text);
             pp_text_sprintf(text, &cir_text[0x17], args);
@@ -240,7 +240,7 @@ s32 fe_md_mode_draw(Blit *element)
     style(1);
     if ((s32)mode_active == 1) {
         pp_text_mode_set(0, 1);
-        title_pos_calc(0, &mode_records[12].xf.pos_x, views[0].rot_0, NULL, xy);
+        title_pos_calc(0, &mode_records[12].xf.pos_x, views[0].orientation, NULL, xy);
         x = xy[0];
         y = xy[1];
     }
@@ -285,7 +285,7 @@ s32 fe_md_mode_draw(Blit *element)
                 shadow();
                 style(0x16);
             }
-            title_pos_calc(0, &rec->xf.pos_x, views[0].rot_0, NULL, xy);
+            title_pos_calc(0, &rec->xf.pos_x, views[0].orientation, NULL, xy);
             x = (s16)(xy[0] - 0x2D);
             y = xy[1];
         }
@@ -393,7 +393,7 @@ static const u8 *profile_name(const ProfileRef *node)
 /* the name of the profile of player p: the handle the player holds, else the default profile of the pad */
 static const u8 *player_profile_name(s32 p)
 {
-    const default_car_t *handle = NAT_AT(players, p).handle_48;
+    const default_car_t *handle = NAT_AT(players, p).profile;
 
     if (handle != NULL)
         return handle->object->name;
@@ -419,7 +419,7 @@ static void fe_md_panel(s32 p)
 {
     f32 f22 = players_layout.scale;
     ResultsRow *rows = NAT_AT(players_panels, p).rows;
-    const f32 *view = NAT_AT(views, p).rot_0;
+    const f32 *view = NAT_AT(views, p).orientation;
     s32 *cursor = &NAT_AT(cursor_row, p);
     u8 title_text[0x18];
     s16 xy[2];
@@ -445,7 +445,7 @@ static void fe_md_panel(s32 p)
         memset(title_text, 0, sizeof title_text);
         pp_text_sprintf(title_text, &players_text[TEXT_PANEL_TITLE], args);
     }
-    style(NAT_AT(arr_801146AC, p));
+    style(NAT_AT(player_text_colors, p));
     pp_text_mode_set(0, 1);
     title_pos_calc(p, rows[ROW_TITLE].pos, view, NULL, xy);
     xa4 = xy[0];
@@ -542,7 +542,7 @@ static void fe_md_panel(s32 p)
             style(*cursor == 1 ? 0x16 : 1);
             y = (s16)ya8;
             put(xac, y, s3);
-            s3 = (const u8 *)nat_map_host(NAT_AT(arr_8011EAD0, (s32)*pad));
+            s3 = (const u8 *)nat_map_host(NAT_AT(ui_word_table, (s32)*pad));
             put(s6, y, s3);
         } else if (row == 2) {
             s32 b = *status;
@@ -641,7 +641,7 @@ static void fe_md_panel(s32 p)
 static void fe_md_wait(s32 p)
 {
     const PlayersLayout *layout;
-    const f32 *view = NAT_AT(views, p).rot_0;
+    const f32 *view = NAT_AT(views, p).orientation;
     const ResultsRow *title_row = &NAT_AT(players_panels, p).rows[ROW_TITLE];
     s16 xy[2];
     const u8 *s1;
@@ -651,7 +651,7 @@ static void fe_md_wait(s32 p)
 
     select_font(num_humans < 2 ? 0xD : 0xB);
     s1 = player_profile_name(p);
-    style(NAT_AT(arr_801146AC, p));
+    style(NAT_AT(player_text_colors, p));
     pp_text_mode_set(1, 1);
     title_pos_calc(p, title_row->pos, view, NULL, xy);
     d = title_row->pos[2] - 10.0f;
@@ -681,7 +681,7 @@ static void fe_md_wait(s32 p)
         count++;
     }
     if (count == 1) {
-        style(NAT_AT(arr_801146AC, other));
+        style(NAT_AT(player_text_colors, other));
         s1 = player_profile_name(other);
     } else {
         s1 = lang_str(0x7C);
@@ -701,7 +701,7 @@ static void fe_md_wait(s32 p)
 /* ---- 0x803A8B74 the name entry (frame 0x58) ---- */
 static void fe_md_name(s32 p)
 {
-    const f32 *view = NAT_AT(views, p).rot_0;
+    const f32 *view = NAT_AT(views, p).orientation;
     const ResultsRow *title_row = &NAT_AT(players_panels, p).rows[ROW_TITLE];
     const s16 *cursor = &NAT_AT(name_key, p);
     const PlayersLayout *layout;
@@ -754,7 +754,7 @@ static void fe_md_name(s32 p)
     do {
         s32 c = *cursor;
 
-        one[0] = name_entry_80117420.charset[i];
+        one[0] = name_entry_charset.charset[i];
         style(i == c ? 0x16 : 1);
         w = align_center(one, rx);
         put(w, y16, one);
@@ -791,7 +791,7 @@ static void fe_md_car_panel(s32 p)
     s32 n = num_humans;
     f32 f22 = players_layout.scale;
     ResultsRow *rows = NAT_AT(players_panels, p).rows;
-    const f32 *view = NAT_AT(views, p).rot_0;
+    const f32 *view = NAT_AT(views, p).orientation;
     const ResultsRow *title_row = &rows[ROW_TITLE];
     const PlayersLayout *layout;
     u8 text[0x90];
@@ -803,7 +803,7 @@ static void fe_md_car_panel(s32 p)
         f22 = f22 * 0.5f;
     select_font(n < 2 ? 0xD : 0xC);
     s7 = lang_str(0x230);
-    style(NAT_AT(arr_801146AC, p));
+    style(NAT_AT(player_text_colors, p));
     pp_text_mode_set(0, 1);
     title_pos_calc(p, title_row->pos, view, NULL, xy);
     x104 = xy[0];
@@ -930,7 +930,7 @@ static void fe_md_car_panel(s32 p)
                 style(NAT_AT(car_row, p) == 1 ? 0x16 : 1);
                 yy = (s16)y108;
                 put(fpv, yy, menu_str(0x2A, row));
-                s7 = (const u8 *)nat_map_host(NAT_AT(arr_8011EAD0, (s32)*pad));
+                s7 = (const u8 *)nat_map_host(NAT_AT(ui_word_table, (s32)*pad));
                 put(x38b, yy, s7);
             } else if (row == 2) {
                 s32 b = *status;
@@ -1033,7 +1033,7 @@ s32 fe_md_players_draw(Blit *element)
                     select_font(0xD);
                 memset(text, 0, sizeof text);
                 pp_text_sprintf(text, &players_text[six ? TEXT_TITLE_WAIT : TEXT_TITLE_PANEL], args);
-                style(NAT_AT(arr_801146AC, p));
+                style(NAT_AT(player_text_colors, p));
                 x16 = (s16)x;
                 w = align_center(text, x16);
                 put(w, y, text);

@@ -108,7 +108,7 @@ static void tf_gfx_wait(void)
 /* the last bank of the language resource: the screen's text resources are looked up in banks 0 .. last */
 static s8 last_bank(void)
 {
-    return (s8)(lang.unk_0_0 - 1);
+    return (s8)(lang.language - 1);
 }
 
 /* whether row k is offered in this mode and venue (the ROM passes k in a1; a0 is not an input) */
@@ -219,7 +219,7 @@ void fe_track_light(s32 snap)
         light->color[1] = (u8)(c1 + (g - c1) / 10);
         light->color[2] = (u8)(c2 + (b - c2) / 10);
     }
-    light->alpha = (u8)(unk_8013F1D8 * LIGHT_ALPHA_SCALE / 3);
+    light->alpha = (u8)(fog_level * LIGHT_ALPHA_SCALE / 3);
     if (fe_ovl.track_select_venue_sound_2 != NULL) {
         sound = fe_ovl.track_select_venue_sound_2;
         track_light_ref = light;
@@ -338,7 +338,7 @@ void fe_track_venue_load(void)
             vc = (s32)track_select_target_venue;
         }
     }
-    fe_ovl_803B9A84.track_select_shown_venue = (u32)vc;
+    fe_menu_state.track_select_shown_venue = (u32)vc;
 }
 
 /* ROM: 0x8038B3EC: the venue model animation: the spin angle advances by the frame time (modulo its range). While the shown venue differs from the target the blend falls by 4 x frame time; below 0 it is 0
@@ -365,7 +365,7 @@ void fe_track_venue_anim(void)
         if (range < spin)
             fe_ovl.track_select_spin = spin - range;
     }
-    shown_venue = fe_ovl_803B9A84.track_select_shown_venue;
+    shown_venue = fe_menu_state.track_select_shown_venue;
     if (track_select_target_venue != shown_venue) {
         track_venue_blend = track_venue_blend - tick_dt * 4.0f;
         blend = track_venue_blend;
@@ -376,7 +376,7 @@ void fe_track_venue_anim(void)
             tf_gfx_wait();
             fe_track_venue_load();
             blend = track_venue_blend;
-            shown_venue = fe_ovl_803B9A84.track_select_shown_venue;
+            shown_venue = fe_menu_state.track_select_shown_venue;
         }
     } else {
         track_venue_blend = track_venue_blend + tick_dt * 4.0f;
@@ -408,7 +408,7 @@ void fe_track_venue_anim(void)
     {
         f32 sc;
 
-        shown = &NAT_AT(fe_ovl_track_venues, fe_ovl_803B9A84.track_select_shown_venue);
+        shown = &NAT_AT(fe_ovl_track_venues, fe_menu_state.track_select_shown_venue);
         blend = track_venue_blend;
         inv = one - blend;
         sc = shown->scale * inv + blend * shown->scale_target;
@@ -428,7 +428,7 @@ void fe_track_venue_anim(void)
     {
         f32 spin;
 
-        shown = &NAT_AT(fe_ovl_track_venues, fe_ovl_803B9A84.track_select_shown_venue);
+        shown = &NAT_AT(fe_ovl_track_venues, fe_menu_state.track_select_shown_venue);
         blend = track_venue_blend;
         inv = one - blend;
         spin = fe_ovl.track_select_spin;
@@ -440,7 +440,7 @@ void fe_track_venue_anim(void)
     {
         f32 spin;
 
-        shown = &NAT_AT(fe_ovl_track_venues, fe_ovl_803B9A84.track_select_shown_venue);
+        shown = &NAT_AT(fe_ovl_track_venues, fe_menu_state.track_select_shown_venue);
         blend = track_venue_blend;
         inv = one - blend;
         spin = fe_ovl.track_select_spin;
@@ -527,7 +527,7 @@ void fe_track_venue_draw(void)
                 colour[1] = (bits & 2) ? 0x7F : 0x1F;
                 colour[2] = (bits & 4) ? 0x7F : 0x1F;
             } else {
-                s32 bits = t5 < 6 ? track + 1 : (s32)fe_ovl_803B9A84.track_select_shown_venue + 1;
+                s32 bits = t5 < 6 ? track + 1 : (s32)fe_menu_state.track_select_shown_venue + 1;
 
                 if (!(a0 < 0x40))
                     a0 = 0x40;
@@ -670,18 +670,18 @@ void fe_track_rows(void)
         fe_ovl_track_rows[43].y = sy / row_depth;
     }
     if (fe_ovl.track_select_snap_rows == 0) {
-        f32 y_old = old[1], y_goal = fe_ovl_track_rows[43].y, speed = fe_ovl_803B9A84.track_select_list_speed;
+        f32 y_old = old[1], y_goal = fe_ovl_track_rows[43].y, speed = fe_menu_state.track_select_list_speed;
         f32 distance = fabsf(y_goal - y_old);
 
         speed = follow_speed(speed, distance, scale);
         if (y_old + speed * tick_dt < y_goal) {
             fe_ovl_track_rows[43].y = y_old + speed * tick_dt;
-            fe_ovl_803B9A84.track_select_list_speed = speed;
+            fe_menu_state.track_select_list_speed = speed;
         } else if (y_goal < y_old - speed * tick_dt) {
             fe_ovl_track_rows[43].y = y_old - speed * tick_dt;
-            fe_ovl_803B9A84.track_select_list_speed = speed;
+            fe_menu_state.track_select_list_speed = speed;
         } else {
-            fe_ovl_803B9A84.track_select_list_speed = 180.0f * scale;
+            fe_menu_state.track_select_list_speed = 180.0f * scale;
         }
     }
     m_scale(identity_matrix, fe_ovl_track_rows[43].matrix, scale * track_list_scale);
@@ -734,20 +734,20 @@ void fe_track_rows(void)
         row->x = -155.0f * scale + x0;
         row->z = track_row_depth;
         if (fe_ovl.track_select_snap_rows == 0) {
-            f32 y_old = old[1], y_goal = row->y, speed = fe_ovl_803B9A84.track_select_row_speed;
+            f32 y_old = old[1], y_goal = row->y, speed = fe_menu_state.track_select_row_speed;
             f32 distance = fabsf(y_goal - y_old);
 
             speed = follow_speed(speed, distance, scale);
             if (y_old + speed * tick_dt < y_goal) {
                 settled = 0;
                 row->y = y_old + speed * tick_dt;
-                fe_ovl_803B9A84.track_select_row_speed = speed;
+                fe_menu_state.track_select_row_speed = speed;
             } else {
-                fe_ovl_803B9A84.track_select_row_speed = speed;
+                fe_menu_state.track_select_row_speed = speed;
                 if (y_goal < y_old - speed * tick_dt) {
                     settled = 0;
                     row->y = y_old - speed * tick_dt;
-                    fe_ovl_803B9A84.track_select_row_speed = speed;
+                    fe_menu_state.track_select_row_speed = speed;
                 }
             }
         }
@@ -811,7 +811,7 @@ void fe_track_rows(void)
         y_row = y_row - fe_ovl.track_select_row_pitch * fe_ovl.track_select_row_scale;
     }
     if (settled == 1)
-        fe_ovl_803B9A84.track_select_row_speed = zero;
+        fe_menu_state.track_select_row_speed = zero;
     fe_ovl.track_select_snap_rows = 0;
 }
 
@@ -839,7 +839,7 @@ void fe_track_frame(void)
     }
     step = tick_dt * 30.0f;
     {
-        int dec = hhigh != 0 ? mirror_b.unk_0_0 == 0 : mirror_b.unk_0_0 != 0;
+        int dec = hhigh != 0 ? mirror_b.mirrored == 0 : mirror_b.mirrored != 0;
 
         if (dec) {
             f32 sky = fe_ovl.track_select_sky_angle - track_sky_down_speed * step;

@@ -13,7 +13,7 @@
  * ROM: 0x800AFB38 (540 bytes)
  *
  * Native: the mark is a SkidMark (skid_marks[]), its effect object an EffectObj of the pool skid_pool (typed active list, nodes
- * effect_objs[]; the pool is handled as a NatPool), the camera position views[0].pos_24. skid_segment_start takes the colour as its four bytes (the
+ * effect_objs[]; the pool is handled as a NatPool), the camera position views[0].eye. skid_segment_start takes the colour as its four bytes (the
  * word of the game's colour tables, 0x8011AD8C or 0x80117438, which car_skids_update passes as a local rgba array: it calls it directly; skid_segment_update, the registry entry that
  * takes the table's address, reads the four bytes there and calls it). The original's private copy of skid_quad_init is the converted function (physics/skid_quad_init.c); the pool functions (nat_pool_alloc,
  * nat_pool_node_remove), prim_alloc, poly_record_set and poly_record_free are called directly: the four vertices are the twelve consecutive floats from quad,
@@ -60,7 +60,7 @@ static EffectObj *skid_mark_alloc(const u8 rgba[4])
         fars = skid_pool.active;
         for (s = skid_pool.active; s->next; s = s->next) {
             for (dsq = 0.0f, i = 0; i < 3; i++) {
-                d = s->pos[i] - views[0].pos_24[i];
+                d = s->pos[i] - views[0].eye[i];
                 dsq = dsq + d * d;
             }
             if (dsq > fardsq) {
@@ -78,7 +78,7 @@ static EffectObj *skid_mark_alloc(const u8 rgba[4])
     s->bytes[1] = rgba[1];
     s->bytes[2] = rgba[2];
     s->bytes[3] = 192;
-    record = prim_alloc(4, (const Vec3 *)corner, arr_80161368[8], &colour, ((gstate & 256) ? 1 : 15) | 4608, 1);
+    record = prim_alloc(4, (const Vec3 *)corner, effect_texture_ids[8], &colour, ((gstate & 256) ? 1 : 15) | 4608, 1);
     s->handle = record < 0 ? 0 : (s32)nat_map_n64(&POLY_RECORD(record));
     if (s->handle == 0) {
         nat_pool_node_remove((NatPool *)&skid_pool, s);

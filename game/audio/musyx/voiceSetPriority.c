@@ -17,7 +17,7 @@ void pp_voiceRemovePriority(VoiceState *state);
 void pp_voiceSetPriority(VoiceState *state, u8 channel);
 
 /* Puts the voice at the head of the list of priority level `channel` (voice_channel_head, voice_priority_links links) and, when the
- * level had no voice, inserts the level into the ascending list of used levels (voice_group_list, arr_80050648). */
+ * level had no voice, inserts the level into the ascending list of used levels (voice_group_list, voice_level_links). */
 void pp_voiceSetPriority(VoiceState *state, u8 channel)
 {
     u8 index;
@@ -45,22 +45,22 @@ void pp_voiceSetPriority(VoiceState *state, u8 channel)
                 previous = current;
                 while (current != 65535 && channel >= current) {
                     previous = current;
-                    current = arr_80050648[current].next;
+                    current = voice_level_links[current].next;
                 }
-                arr_80050648[previous].next = channel;
-                arr_80050648[channel].next = current;
-                arr_80050648[channel].previous = previous;
+                voice_level_links[previous].next = channel;
+                voice_level_links[channel].next = current;
+                voice_level_links[channel].previous = previous;
                 if (current != 65535)
-                    arr_80050648[current].previous = channel;
+                    voice_level_links[current].previous = channel;
             } else {
-                arr_80050648[channel].next = voice_group_list.head;
-                arr_80050648[channel].previous = 65535;
-                arr_80050648[voice_group_list.head].previous = channel;
+                voice_level_links[channel].next = voice_group_list.head;
+                voice_level_links[channel].previous = 65535;
+                voice_level_links[voice_group_list.head].previous = channel;
                 voice_group_list.head = channel;
             }
         } else {
-            arr_80050648[channel].next = 65535;
-            arr_80050648[channel].previous = 65535;
+            voice_level_links[channel].next = 65535;
+            voice_level_links[channel].previous = 65535;
             voice_group_list.head = channel;
         }
     }

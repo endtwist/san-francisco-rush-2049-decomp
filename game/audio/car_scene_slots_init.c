@@ -54,7 +54,7 @@ void pp_car_scene_slots_init(s16 slot)
     pp_car_slot_nodes_init(slot);
     car_part_slots_init(slot);
     t = gstate & 8;
-    if (t == 0 || (t != 0 && unk_80156994 != 0)) {
+    if (t == 0 || (t != 0 && expansion_pak != 0)) {
         pp_car_trail_slot_init(slot, 0);
         pp_car_trail_slot_init(slot, 1);
         pp_car_anim_slot_init(slot, 0);
@@ -66,8 +66,8 @@ void pp_car_scene_slots_init(s16 slot)
     dst = NAT_AT(car_model_slots, 3 + slot).data;
     if (track_index == 3 || track_index == 5) {
         for (i = 0; i < 8; i++) {
-            dst->v[i] = unk_8011B58C[i];
-            dst->palette_hi[i] = unk_8011B5AC[i];
+            dst->v[i] = car_light_tex_mid[i];
+            dst->palette_hi[i] = car_light_palette_night[i];
         }
     }
     table[0].cb = car_light_tex_select_cb;

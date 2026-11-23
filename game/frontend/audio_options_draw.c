@@ -66,7 +66,7 @@ s32 pp_audio_options_draw(Blit *blt)
     font_lock_set(13);
     pp_text_color_set(1);
     if ((gstate & 0x7C0000u) && audio_options.controller_flag != 0) {
-        const RdlArg args[] = { { 'i', { .i = (s32)(unk_8015698C + 1) } }, { 'p', { .p = nat_str_entry(lang_text.strs, 0x3A4) } }, { 0, { 0 } } };
+        const RdlArg args[] = { { 'i', { .i = (s32)(menu_player + 1) } }, { 'p', { .p = nat_str_entry(lang_text.strs, 0x3A4) } }, { 0, { 0 } } };
 
         pp_text_sprintf(buf, fmt_audio_title, args);
         pp_text_draw((s16)(0xA0 - (width(buf) >> 1)), 10, buf);
@@ -130,8 +130,8 @@ s32 pp_audio_options_draw(Blit *blt)
         y += pp_text_line_height();
     }
     screen_fade_set(-1.0f);
-    text_80118E28.shadow_color_a = text_801146BC.menu_shadow_a;
-    text_80118E28.shadow_color_b = text_801146BC.menu_shadow_b;
+    text_shadow.shadow_color_a = text_defaults.menu_shadow_a;
+    text_shadow.shadow_color_b = text_defaults.menu_shadow_b;
     pp_text_depth_set(-1.0f);
     return 1;
 }

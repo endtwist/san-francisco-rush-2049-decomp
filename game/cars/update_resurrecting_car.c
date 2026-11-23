@@ -31,9 +31,9 @@ void make_uvs_from_quat(const f32 *q, f32 (*uvs)[3]);
 f32 pp_vec3_length(const f32 *v);
 void car_orientation_renormalize(Car *car);
 
-_Static_assert(offsetof(Car, unk_664) == offsetof(Car, raw_660) + sizeof(f32) && offsetof(Car, raw_668) == offsetof(Car, raw_660) + 2 * sizeof(f32),
+_Static_assert(offsetof(Car, respawn_pos_y) == offsetof(Car, respawn_pos_x) + sizeof(f32) && offsetof(Car, respawn_pos_z) == offsetof(Car, respawn_pos_x) + 2 * sizeof(f32),
                "the respawn position is not three consecutive floats");
-_Static_assert(offsetof(Car, UV_22_30C) == offsetof(Car, UV_00_2EC) + 8 * sizeof(f32) && offsetof(Car, UV_12) == offsetof(Car, UV_00_2EC) + 5 * sizeof(f32),
+_Static_assert(offsetof(Car, UV_22) == offsetof(Car, UV_00) + 8 * sizeof(f32) && offsetof(Car, UV_12) == offsetof(Car, UV_00) + 5 * sizeof(f32),
                "the car's matrix is not nine consecutive floats");
 
 void update_resurrecting_car(Car *m)
@@ -46,19 +46,19 @@ void update_resurrecting_car(Car *m)
     f32 quat[4];     /* the interpolated quaternion */
     f32 *rwv[3];
     s16 i;
-    s16 node = m->slot_7C6;
+    s16 node = m->slot;
     f32 *waypoint = resurrect_nodes[nat_idx(node, 34)].pos;
-    f32 *respawn_pos = &m->raw_660;
+    f32 *respawn_pos = &m->respawn_pos_x;
 
-    rwv[0] = &m->RWV_x_220;
+    rwv[0] = &m->RWV_x;
     rwv[1] = &m->RWV_y;
-    rwv[2] = &m->RWV_z_228;
+    rwv[2] = &m->RWV_z;
     if (m->respawn == 0) {
         f32 diff[3];
 
-        diff[0] = m->init_pos[0] - m->raw_660;
-        diff[1] = m->init_pos[1] - m->unk_664;
-        diff[2] = m->init_pos[2] - m->raw_668;
+        diff[0] = m->init_pos[0] - m->respawn_pos_x;
+        diff[1] = m->init_pos[1] - m->respawn_pos_y;
+        diff[2] = m->init_pos[2] - m->respawn_pos_z;
         temp = pp_vec3_length(diff) / (f32)8;
         if (temp > (f32)100)
             temp = (f32)100;
@@ -72,7 +72,7 @@ void update_resurrecting_car(Car *m)
         if ((s32)m->flags & 16)
             m->flags = (u32)((s32)m->flags & ~16);
         m->respawn = -2;
-        if (slots[nat_idx(node, 14)].kind_7 == 6 || m->s7CA)
+        if (slots[nat_idx(node, 14)].kind == 6 || m->s7CA)
             m->hide_car_7DF_ = 0;
     } else {
         if ((s32)m->flags & 16)
@@ -83,15 +83,15 @@ void update_resurrecting_car(Car *m)
             interpolate(m->quat_start, m->quat_end, 4, (f32)0.0, respawn_settle_time / (f32)2, scale, quat);
             make_uvs_from_quat(quat, uvs);
             scale = (f32)1 - ((f32)2 * scale) / respawn_settle_time;
-            if (slots[nat_idx(node, 14)].kind_7 == 6) {
+            if (slots[nat_idx(node, 14)].kind == 6) {
                 for (i = 0; i < 3; i++) {
                     *rwv[i] = *rwv[i] * scale;
                     if (fabsf(*rwv[i]) < 0.01f)
                         *rwv[i] = (f32)0;
                 }
             }
-            mat3_copy(&uvs[0][0], &m->UV_00_2EC);
-            if (cheats_801427A1.super_speed)
+            mat3_copy(&uvs[0][0], &m->UV_00);
+            if (cheat_super_speed.super_speed)
                 car_orientation_renormalize(m);
         } else {
             interpolate(waypoint, respawn_pos, 3, respawn_settle_time / (f32)2, respawn_settle_time, f32_state, pos);

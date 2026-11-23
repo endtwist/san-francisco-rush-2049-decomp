@@ -19,9 +19,9 @@
 #include "native/nat.h"
 
 /* the nine s16 path-point words of a checkpoint record are consecutive */
-_Static_assert(offsetof(Checkpoint, raw_26) == offsetof(Checkpoint, first_point_24_) + 2 &&
+_Static_assert(offsetof(Checkpoint, first_point_alt) == offsetof(Checkpoint, first_point_24_) + 2 &&
                offsetof(Checkpoint, second_point) == offsetof(Checkpoint, first_point_24_) + 8 &&
-               offsetof(Checkpoint, raw_2E) == offsetof(Checkpoint, first_point_24_) + 10,
+               offsetof(Checkpoint, second_point_rest) == offsetof(Checkpoint, first_point_24_) + 10,
                "Checkpoint path points are not nine consecutive s16");
 
 void car_path_point_from_section(s16 index);

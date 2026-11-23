@@ -10,7 +10,7 @@
  * +10 is nonzero, and the 256 s16 of text.char_to_glyph (indexed by character code,
  * taken from record byte +4) are set to -1 and then to the glyph index. With
  * `force`, the header's texture count (+11) of 36-byte texture definitions
- * (from the bank text.tex_slot in arr_80151AE8) are listed in text.page_tex, and header bytes +4 and +8 are copied to
+ * (from the bank text.tex_slot in texture_tabs) are listed in text.page_tex, and header bytes +4 and +8 are copied to
  * text.line_gap and text.char_gap. In every case text.tex_fmt is set to 4 (header mode +1 == 1) or 3
  * and text.tex_siz to 0 or 1 accordingly.
  *
@@ -35,7 +35,7 @@ void pp_text_font_tables_refresh(s32 force)
 
     if (force) {
         for (i = 0; i < bank->hdr.b11; i++)
-            NAT_AT(text.page_tex, i) = NAT_AT(arr_80151AE8, text.tex_slot).first + i;
+            NAT_AT(text.page_tex, i) = NAT_AT(texture_tabs, text.tex_slot).first + i;
         text.line_gap = (s8)bank->hdr.b4;
         text.char_gap = bank->hdr.char_gap;
     }

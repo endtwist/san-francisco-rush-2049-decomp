@@ -30,5 +30,5 @@ void pp_stunt_abort(s32 idx)
         nat_stunt_award(idx, 11);
     }
     memset(tricks, 0, sizeof *tricks);   /* the 124 bytes of the N64 record: the native record has no member in its one unused word */
-    tricks->flags_0 = tricks->flags_0 | 352321536;
+    tricks->flags = tricks->flags | 352321536;
 }

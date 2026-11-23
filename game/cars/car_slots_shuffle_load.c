@@ -16,7 +16,7 @@
  * copies the first slot's model and handle.
  *
  * Native: the slot table is slots[] (SlotStatus: model, car_type, tune, variant), the three byte tables of the model are car_tex_index (the
- * model type, row 136), arr_80111648 and arr_8011168C, the size of a model's archive is arr_8002E580[88 + model]. The original's gotos are the
+ * model type, row 136), car_tune_idx and car_variant_idx, the size of a model's archive is res_size_table[88 + model]. The original's gotos are the
  * three exits of the search for room (a model that fits, a model reused from an earlier slot).
  *
  * ROM: 0x800BB140 (1372 bytes)
@@ -40,14 +40,14 @@ void pp_car_slots_shuffle_load(s32 force);
 /* the next value of the game's random generator (bits 16 to 30), as the original's inlined copy of rand */
 static s32 next_rand(void)
 {
-    seed.unk_0_0 = (s32)((u32)seed.unk_0_0 * 1103515245u + 12345u);
-    return (seed.unk_0_0 >> 16) & 32767;
+    seed.state = (s32)((u32)seed.state * 1103515245u + 12345u);
+    return (seed.state >> 16) & 32767;
 }
 
 /* the bytes the model's archive needs, with the margin the original keeps free */
 static u32 model_need(u32 model)
 {
-    return (u32)NAT_AT(arr_8002E580, 88 + (s32)model).unk_0 + 512u;
+    return (u32)NAT_AT(res_size_table, 88 + (s32)model).size + 512u;
 }
 
 static void load_model(s32 slot, SlotStatus *sel, s32 *loaded)
@@ -82,8 +82,8 @@ void pp_car_slots_shuffle_load(s32 force)
                         break;
             } while (scan != i);
             sel->car_type = (u8)NAT_AT(car_tex_index, CAR_MODEL_TYPE_ROW + sel->model);
-            sel->tune_3_ = (u8)NAT_AT(arr_80111648, sel->model);
-            sel->variant_4_ = (u8)NAT_AT(arr_8011168C, sel->model);
+            sel->tune_3_ = (u8)NAT_AT(car_tune_idx, sel->model);
+            sel->variant_4_ = (u8)NAT_AT(car_variant_idx, sel->model);
             available = pp_heap_free_bytes(0);
             scan = 0;
             fits = !(available < model_need(sel->model));

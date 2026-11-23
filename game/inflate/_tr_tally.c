@@ -44,7 +44,7 @@ s32 _tr_tally(internal_state *s, u32 dist, u32 lc)
         s32 dcode;
 
         for (dcode = 0; dcode < D_CODES; dcode++)
-            out_length += s->dyn_dtree[dcode].freq * (u32)(5 + arr_8011E8FC[dcode]);
+            out_length += s->dyn_dtree[dcode].freq * (u32)(5 + extra_dbits[dcode]);
         out_length >>= 3;
         if (s->matches < s->last_lit / 2 && out_length < in_length / 2)
             return 1;

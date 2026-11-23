@@ -60,7 +60,7 @@ void pp_track_prop_sound_init(EffectNode *obj, s16 mode)
             i = 1;
         else
             i = 0;
-        palette = pp_res_palette_find(flag_palette[i], &palette_id, 0, (s8)(lang.unk_0_0 - 1));
+        palette = pp_res_palette_find(flag_palette[i], &palette_id, 0, (s8)(lang.language - 1));
         NAT_AT(models, (s16)m->node).pal = (NlPalette *)palette;
         p = pp_strstr(name, TEXT_OFF);
         if (p != NULL)
@@ -70,7 +70,7 @@ void pp_track_prop_sound_init(EffectNode *obj, s16 mode)
         obj->count = (s16)i;
         m->flags = (u8)(m->flags | 1);
     }
-    obj->unk_14 = CB_TEXTURE_ANIM_STEP;
+    obj->callback = CB_TEXTURE_ANIM_STEP;
     obj->value = 0.0f;
 }
 

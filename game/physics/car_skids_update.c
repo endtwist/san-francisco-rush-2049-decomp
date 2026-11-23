@@ -18,7 +18,7 @@
  * and game_car[slot] (wheel flags flags_E8, the twelve wheel-position floats); the four marks are skid_marks[4 * slot + i]. The original's
  * private copies of skid_quad_init, skid_mark_alloc and skid_segment_update are the converted functions (physics/skid_quad_init.c,
  * skid_segment_update.c), and segment_midpoint_store too, all called directly; only skid_tire_update, which the original keeps in
- * this file, is here. The mark colour is a local rgba array: the bytes of the shadow colour word at 0x8011AD8C (unk_8011AD60.unk_2C / unk_2D / unk_2E_ and
+ * this file, is here. The mark colour is a local rgba array: the bytes of the shadow colour word at 0x8011AD8C (shadow_color_and_boxes.shadow_color_r / unk_2D / unk_2E_ and
  * car_shadow_alpha) for terrain 0, the four bytes of the table at 0x80117438 (skid_mark_rgba) otherwise.
  *
  * dc-direct: 0x800AFB38=physics/skid_segment_update.c, 0x800AF8C0=physics/skid_quad_init.c, 0x800AF844=physics/segment_midpoint_store.c, 0x8008B474=math/vector_copy_scale.c
@@ -35,7 +35,7 @@ _Static_assert(offsetof(Car, sviscode_3) == offsetof(Car, sviscode) + 3 * sizeof
 /* the twelve wheel-position floats of a car (CarData, N64 +0x74) are consecutive members */
 #define WHEELPOS_AT(k, m) (offsetof(CarData, m) == offsetof(CarData, dr_tirepos_0_dr_tirepos) + 4 * (k))
 _Static_assert(WHEELPOS_AT(3, dr_tirepos_1_x) && WHEELPOS_AT(4, dr_tirepos_1_y) && WHEELPOS_AT(5, dr_tirepos_1_z) &&
-               WHEELPOS_AT(6, dr_tirepos_2_x_8C) && WHEELPOS_AT(7, dr_tirepos_2_y_90) && WHEELPOS_AT(8, dr_tirepos_2_z_94) &&
+               WHEELPOS_AT(6, dr_tirepos_2_x) && WHEELPOS_AT(7, dr_tirepos_2_y) && WHEELPOS_AT(8, dr_tirepos_2_z) &&
                WHEELPOS_AT(9, dr_tirepos_3_x) && WHEELPOS_AT(10, dr_tirepos_3_y) && WHEELPOS_AT(11, dr_tirepos_3_z),
                "CarData wheel positions are not twelve consecutive floats");
 
@@ -96,12 +96,12 @@ void car_skids_update(s32 slot)
     terrain = &m->sviscode[0];
     for (i = 0; i < 4; i++) {
         ns = &skid_marks[nat_idx(slot * 4 + i, 24)];
-        on = (game_car[NAT_IDX(slot, 6)].flags_E8 & arr_8011743C[i]) != 0 && m->respawn == -1 && terrain[i] != 8 && (coll_poly_at(m->wheelPoly_5A0[i])->cnt & 48) == 0;
+        on = (game_car[NAT_IDX(slot, 6)].flags & wheel_skid_flag[i]) != 0 && m->respawn == -1 && terrain[i] != 8 && (coll_poly_at(m->wheelPoly[i])->cnt & 48) == 0;
         laston = ns->obj != NULL;
         if (terrain[i] == 0) {
-            rgba[0] = unk_8011AD60.unk_2C;
-            rgba[1] = unk_8011AD60.unk_2D;
-            rgba[2] = unk_8011AD60.unk_2E_;
+            rgba[0] = shadow_color_and_boxes.shadow_color_r;
+            rgba[1] = shadow_color_and_boxes.shadow_color_g;
+            rgba[2] = shadow_color_and_boxes.shadow_color_b;
             rgba[3] = car_shadow_alpha;
         } else {
             rgba[0] = (u8)skid_mark_rgba[0];

@@ -13,7 +13,7 @@
  *
  * Native: the board of a player is 17 ResultsRow of results_rows (rows 0 .. 11 the columns, 12 the setting's second object, 13 the title, 14 the board itself:
  * its angle spins, matrix and position are rebuilt each frame, 15 the cursor, 16 the arrow), laid out by board_layout; the control rows are ctrl_config[port]
- * and the profile slot of a player is players[i].handle_48->object (the default slot of the port while it has none); the descriptor tables of the board's
+ * and the profile slot of a player is players[i].profile->object (the default slot of the port while it has none); the descriptor tables of the board's
  * background are board_blits_*; the callees take typed pointers, the data words of the original are literals.
  */
 #include "pp_rt.h"
@@ -39,7 +39,7 @@ void mat3_tilt_x(f32 angle, f32 (*uv)[3]);
 void mat3_turn_z(f32 angle, f32 (*uv)[3]);
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
 s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);
-arr_80116DE4_t *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
+UiBox *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
 Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDesc *mblit, s16 nblits);
 void RemoveBlit(Blit *blit);
 void pp_mainui_ncols_update(void);
@@ -90,21 +90,21 @@ static const char *const KIND_OBJECT[11] = {
 
 /* The blocks of the model that are shared with converted files outside this unit and keep their generated names: the column cursor, the board-active
  * byte, the board-built word and the duplicate marks. */
-static s16 *cursor(s32 p) { return &NAT_AT(arr_8014A0F8, p); }
-static s8 *board_active(s32 p) { return &NAT_AT(unk_8015418C, p); }
-static u32 *board_built(s32 p) { return &NAT_AT(arr_80154618, p); }
+static s16 *cursor(s32 p) { return &NAT_AT(player_board_cursor, p); }
+static s8 *board_active(s32 p) { return &NAT_AT(player_board_active, p); }
+static u32 *board_built(s32 p) { return &NAT_AT(player_board_built, p); }
 /* the duplicate mark of column c of player p: the marks are ten a player, a column past the tenth reads the next player's first marks */
 static s8 mark_get(s32 p, s32 c)
 {
     s32 flat = p * 10 + c;
 
-    return flat < 40 ? NAT_AT(arr_80149DA8, flat / 10).on[flat % 10] : 0;
+    return flat < 40 ? NAT_AT(player_board_marks, flat / 10).on[flat % 10] : 0;
 }
-static void mark_set(s32 p, s32 c, s8 v) { NAT_AT(arr_80149DA8, p).on[NAT_IDX(c, 10)] = v; }
+static void mark_set(s32 p, s32 c, s8 v) { NAT_AT(player_board_marks, p).on[NAT_IDX(c, 10)] = v; }
 
 static ResultsRow *board_row(s32 p, s32 k) { return &NAT_AT(results_rows, NAT_IDX(p, PLAYERS) * BOARD_ROWS + NAT_IDX(k, BOARD_ROWS)); }
 static f32 (*mat(ResultsRow *row))[3] { return (f32 (*)[3])row->mat; }
-static s8 last_slot(void) { return (s8)(lang.unk_0_0 - 1); }
+static s8 last_slot(void) { return (s8)(lang.language - 1); }
 
 static void node_tex_set(const ResultsRow *row, NlTexture *texture)
 {
@@ -122,7 +122,7 @@ static NlTexture *find_texture(const char *name)
 /* the profile slot a player's bindings come from: its own, else the default slot of its port */
 static ProfileSlot *player_slot(const PlayerRec *rec)
 {
-    return rec->handle_48 != NULL ? rec->handle_48->object : NAT_AT(default_car, rec->port).object;
+    return rec->profile != NULL ? rec->profile->object : NAT_AT(default_car, rec->port).object;
 }
 
 /* whether the cursor of player p may stand on column c: a shown column, and column 10 only with a rumble pak in the port */
@@ -352,7 +352,7 @@ void fe_mainui_frame(void)
             if (e & 0x1000) {
                 pp_snd_play(0x29, 0, 1, 0);
                 if (*cursor(i) == COLUMN_SETTING) {
-                    ProfileSlot *slot = rec->handle_48->object;
+                    ProfileSlot *slot = rec->profile->object;
                     s32 v = (s8)(slot->ctrl[10] - 1);
 
                     if (v < 0)
@@ -368,7 +368,7 @@ void fe_mainui_frame(void)
             } else if (e & 0x2000) {
                 pp_snd_play(0x2C, 0, 1, 0);
                 if (*cursor(i) == COLUMN_SETTING) {
-                    ProfileSlot *slot = rec->handle_48->object;
+                    ProfileSlot *slot = rec->profile->object;
                     s32 v = (s8)(slot->ctrl[10] + 1);
 
                     if (v >= 3)
@@ -403,7 +403,7 @@ void fe_mainui_frame(void)
         }
         /* closing */
         if (gstate & RACE_MASK) {
-            const default_car_t *c = rec->handle_48;
+            const default_car_t *c = rec->profile;
 
             if (c != NULL) {
                 const PakNoteHandle *o = c->object->note;

@@ -16,7 +16,7 @@ void view_fog_get(u16 *near_clip, u16 *far_clip, u8 *red, u8 *green, u8 *blue, u
 /* view_fog_get @ 0x800A7428 */
 void view_fog_get(u16 *near_clip, u16 *far_clip, u8 *red, u8 *green, u8 *blue, u8 *alpha, s32 view)
 {
-    arr_8017A510_t *v = &arr_8017A510[NAT_IDX(view, 4)];
+    ViewDesc *v = &view_projections[NAT_IDX(view, 4)];
     *near_clip = v->near_clip;
     *far_clip = v->far_clip;
     *red = v->red;

@@ -8,7 +8,7 @@
  * past the stream length at 0x801170EC.
  *
  * ROM: 0x800DC1AC (156 bytes)
- * Native: the bit buffer is code_bits_8012E618.data (32 bytes, heap_types.spec), the cursor code_bits.cursor; a byte past the buffer is a fault (NAT_AT).
+ * Native: the bit buffer is code_bit_buffer.data (32 bytes, heap_types.spec), the cursor code_bits.cursor; a byte past the buffer is a fault (NAT_AT).
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -27,7 +27,7 @@ s32 pp_code_bits_write(u32 value, u32 nbits)
         return 0;
     }
     for (i = 0; i < nbits; code_bits.cursor++, value = value >> 1, i++) {
-        u8 *byte = &NAT_AT(code_bits_8012E618.data, code_bits.cursor >> 3);
+        u8 *byte = &NAT_AT(code_bit_buffer.data, code_bits.cursor >> 3);
 
         *byte = (u8)(*byte | ((value & 1) << (code_bits.cursor & 7)));
     }

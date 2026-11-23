@@ -51,7 +51,7 @@ static f32 lerp(f32 in1, f32 in2, f32 x, f32 out1, f32 out2)
 
 static f32 dist_of(s16 a, s16 b)
 {
-    return REC(a).distance_100 - REC(b).distance_100;
+    return REC(a).distance - REC(b).distance;
 }
 
 static f32 approach(f32 cur, f32 target)
@@ -86,7 +86,7 @@ static void steer(Frame *f, s16 index, s32 n, s16 nhum)
     if (game_mode == 3) {
         s16 col = track_index;
         s16 high = hhigh ? 6 : 0;
-        s16 slot = CAR(index).slot_7C6;
+        s16 slot = CAR(index).slot;
         f32 h = (f32)NAT_AT(NAT_AT(gShadowTextureId, slot).skill, col + high);
         diff_scale = diff_scale * (h * 0.125f + 0.75f);
     }
@@ -166,13 +166,13 @@ static void steer(Frame *f, s16 index, s32 n, s16 nhum)
             }
         }
     }
-    if (race_over.unk_0_0 || race_over_b) time_scale = min_boost;
+    if (race_over.flag || race_over_b) time_scale = min_boost;
     last_human = nhum > 0 ? f->human[nhum - 1] : f->drone[5];
-    if (final_lap && REC(last_human).place_EE > f->place[index]) {
+    if (final_lap && REC(last_human).place > f->place[index]) {
         scale = min_brake;
         time_scale = min_boost;
     }
-    CAR(index).drone_scale_7EC = approach(CAR(index).drone_scale_7EC, scale);
+    CAR(index).drone_scale = approach(CAR(index).drone_scale, scale);
     CAR(index).time_boost = approach(CAR(index).time_boost, time_scale);
 }
 
@@ -189,13 +189,13 @@ void race_drone_catchup(void)
     set_catchup();
     n = num_cars;
     for (i = 0; i < n; i++) {
-        s16 sl = CAR(i).slot_7C6;
-        NAT_AT(f->place, sl) = REC(sl).place_EE;
+        s16 sl = CAR(i).slot;
+        NAT_AT(f->place, sl) = REC(sl).place;
     }
     for (i = 0; i < n; i++) {
         index = 0;
         for (j = 0; j < n; j++) {
-            index = CAR(j).slot_7C6;
+            index = CAR(j).slot;
             if (NAT_AT(f->place, index) == i) break;
         }
         NAT_AT(f->order, i) = index;
@@ -206,8 +206,8 @@ void race_drone_catchup(void)
 
     if (gstate & 8u) {
         for (i = 0; i < n; i++) {
-            index = CAR(i).slot_7C6;
-            if (CAR(index).kind == 1) CAR(index).drone_scale_7EC = 1.0f;
+            index = CAR(i).slot;
+            if (CAR(index).kind == 1) CAR(index).drone_scale = 1.0f;
         }
         return;
     }
@@ -216,15 +216,15 @@ void race_drone_catchup(void)
         for (i = 0; i < ndr; i++) {
             j = (s16)(ndr - i - 1);
             CAR(f->drone[i]).time_boost = (f32)j * 0.02f + 0.98f;
-            CAR(f->drone[i]).drone_scale_7EC = 1.0f;
+            CAR(f->drone[i]).drone_scale = 1.0f;
         }
         return;
     }
     for (i = 0; i < n; i++) {
-        index = CAR(i).slot_7C6;
+        index = CAR(i).slot;
         NAT_AT(f->pairs, index) = 0;
         for (j = i; j < n; j++) {
-            index2 = CAR(j).slot_7C6;
+            index2 = CAR(j).slot;
             if (index == index2) {
                 NAT_AT(NAT_AT(f->dist, index), index2) = 100000000.0f;
             } else {
@@ -274,7 +274,7 @@ void race_drone_catchup(void)
         }
     }
     for (i = 0; i < n; i++) {
-        index = CAR(i).slot_7C6;
+        index = CAR(i).slot;
         if (CAR(index).s7CA) steer(f, index, n, nhum);
     }
 }

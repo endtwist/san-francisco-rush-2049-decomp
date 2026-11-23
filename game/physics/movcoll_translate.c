@@ -32,7 +32,7 @@ void movcoll_translate(s32 id, const f32 *off)
 {
     u32 i;
 
-    for (i = 0; i < movcoll_item_count.unk_0_0; i++) {
+    for (i = 0; i < movcoll_item_count.count; i++) {
         const MovcollItem *item = movcoll_item((s32)i);
 
         if (id == item->id) {

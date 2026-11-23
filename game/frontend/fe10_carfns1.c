@@ -40,7 +40,7 @@
 #undef scene_node_show
 
 void pp_res_release_by_id(s32 a);
-void pp_ui_box_release(arr_80116DE4_t *box);
+void pp_ui_box_release(UiBox *box);
 void scene_node_release_one(s16 index);
 void RemoveBlit(Blit *blit);
 void pp_view_frame_quads_free(void);
@@ -72,10 +72,10 @@ PakEntrySlot *fe_car_ghost_next(PakEntrySlot *cursor, s32 d);
 void fe_car_models_reset(void);
 void fe_car_rows_update(s32 p);
 
-#define EXPANSION_PAK unk_80156994          /* set by heap_system_init when the machine has more than 4 MB of RAM */
-#define CHEAT_TIRE_SCALING unk_801407D0     /* the cheats screen's item 19 */
-#define FIELD_OF_VIEW unk_80154188.unk_0_f32  /* the field of view, the float of the record one past the last car */
-#define LANGUAGE lang.unk_0_0               /* the language byte: 1 .. n */
+#define EXPANSION_PAK expansion_pak          /* set by heap_system_init when the machine has more than 4 MB of RAM */
+#define CHEAT_TIRE_SCALING cheat_tire_scaling     /* the cheats screen's item 19 */
+#define FIELD_OF_VIEW fov_and_search_clock.fov  /* the field of view, the float of the record one past the last car */
+#define LANGUAGE lang.language               /* the language byte: 1 .. n */
 
 #define ROW_COUNT 19                         /* the option rows of a player */
 #define TITLE_BANNER 0                       /* indexes into CarSelectScreen.titles */
@@ -298,7 +298,7 @@ static PakEntrySlot *ghost_list_tail(void) { return (PakEntrySlot *)ghost_refs_b
 void fe_car_ghosts(void)
 {
     PakEntrySlot *picked[PICKED_COUNT];
-    ProfileSlot *profile = players[0].handle_48->object;
+    ProfileSlot *profile = players[0].profile->object;
     PakEntrySlot *best = NULL;
     PakEntrySlot *n;
     PakEntrySlot *next;
@@ -690,9 +690,9 @@ void fe_car_models_reset(void)
 
     for (i = 0; i < 52; i++)
         model_reset(&car_select_models[i]);
-    /* the model slots the screen shares with the car model table: the 52 bytes from 0x8013FE90 (the eight of arr_8013FE90, the slots 0 and 1) */
+    /* the model slots the screen shares with the car model table: the 52 bytes from 0x8013FE90 (the eight of car_model_slot_ready, the slots 0 and 1) */
     for (i = 0; i < 8; i++)
-        arr_8013FE90[i] = 0;
+        car_model_slot_ready[i] = 0;
     car_model_slots[0].flag = 0;
     car_model_slots[0].flag1 = 0;
     car_model_slots[0].active = 0;

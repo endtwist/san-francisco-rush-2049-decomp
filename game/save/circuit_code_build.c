@@ -11,7 +11,7 @@
  * s8 at 0x80154628; afterwards it passes arg0 to code_string_encode.
  *
  * ROM: 0x800F42C8 (240 bytes)
- * Native: the player's profile is the ProfileOwner chain of native/profile_types.h that the thunk builds from players[current].handle_48 (the original
+ * Native: the player's profile is the ProfileOwner chain of native/profile_types.h that the thunk builds from players[current].profile (the original
  * indexed the table of four with the current-player byte unchecked: a byte past 3 is a fault); the session block is NlProfile.session (b8, b5, b9, w12, b7), the six
  * ranking entries are gShadowTextureId[k].h2; the bit writers and the string encoder (pp_code_string_encode, which gets the output buffer) are called directly.
  */
@@ -51,7 +51,7 @@ void pp_circuit_code_build(u8 *out, const ProfileOwner *owner)
 PPRet pp_thunk_circuit_code_build(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_circuit_code_build((u8 *)nat_ptr(a[0].v.i), nat_profile_owner_view(nat_map_n64(NAT_AT(players, unk_801543D4).handle_48)));
+    pp_circuit_code_build((u8 *)nat_ptr(a[0].v.i), nat_profile_owner_view(nat_map_n64(NAT_AT(players, current_player).profile)));
     return r;
 }
 const PPPortInfo pp_info_circuit_code_build = { "circuit_code_build", 0x800F42C8u, "i", 'v', 32, pp_thunk_circuit_code_build, 'g' };

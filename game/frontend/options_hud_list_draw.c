@@ -31,12 +31,12 @@ void pp_options_hud_list_draw(void);
 void (title_pos_calc)(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *xy);
 
 /* the first view record is the projection title_pos_calc takes: nine matrix floats and the position, contiguous */
-_Static_assert(offsetof(View, pos_24) == offsetof(View, rot_0) + 9 * sizeof(f32), "View.rot_0 and View.pos_24 are twelve consecutive floats");
+_Static_assert(offsetof(View, eye) == offsetof(View, orientation) + 9 * sizeof(f32), "View.rot_0 and View.pos_24 are twelve consecutive floats");
 
 /* the position of one list row (or of the list anchor) on the screen: the x and y of title_pos_calc */
 static void row_pos(const f32 *node, s16 xy[2])
 {
-    (title_pos_calc)(0, node, views[0].rot_0, NULL, xy);
+    (title_pos_calc)(0, node, views[0].orientation, NULL, xy);
 }
 
 /* The value text of row `index`: the word of the string table (lang_text.strings) at the option's value plus the table's string offset. */
@@ -74,7 +74,7 @@ static const char *option_value(s32 index)
     }
 }
 
-/* options_hud_list_draw @ 0x8010A8D0: draws the title and one row per HUD option (14 rows of the slide list arr_8011650C, the anchor is row 31). */
+/* options_hud_list_draw @ 0x8010A8D0: draws the title and one row per HUD option (14 rows of the slide list options_nodes, the anchor is row 31). */
 void pp_options_hud_list_draw(void)
 {
     s32 index;
@@ -87,7 +87,7 @@ void pp_options_hud_list_draw(void)
     justify_v = 1;
     justify = 0;
     pp_text_depth_set(3.232e4f);
-    row_pos(arr_8011650C[31].pos, xy);
+    row_pos(options_nodes[31].pos, xy);
     x = xy[0];
     y = xy[1];
     nat_font_set_locked(13);
@@ -96,7 +96,7 @@ void pp_options_hud_list_draw(void)
     pp_text_draw((s16)((u32)x - ((u32)pp_text_width(label, (s16)-1) >> 1)), (s16)y, label);
     nat_font_set_locked(11);
     for (index = 0; index < 14; index++) {
-        const arr_8011650C_t *row = &arr_8011650C[index];
+        const OptionsNode *row = &options_nodes[index];
 
         if ((row->ang > 0.6981317f && row->ang < 2.443461f) || row->alpha == 0)
             continue;
@@ -111,7 +111,7 @@ void pp_options_hud_list_draw(void)
     justify_v = 3;
     justify = 0;
     screen_fade_set(-1.0f);
-    pp_text_shadow_set(text_801146BC.menu_shadow_a, text_801146BC.menu_shadow_b);
+    pp_text_shadow_set(text_defaults.menu_shadow_a, text_defaults.menu_shadow_b);
     pp_text_depth_set(-1.0f);
 }
 

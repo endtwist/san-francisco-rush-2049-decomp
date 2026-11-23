@@ -29,8 +29,8 @@ s16 gate_road_cross_find(const RoadPointV *points, s32 count, s16 gate_index)
     f32 minDist;
     f32 dist;
     f32 dx, dz;
-    f32 dirx = gate->normal_C[0];
-    f32 dirz = gate->normal_C[2];
+    f32 dirx = gate->normal[0];
+    f32 dirz = gate->normal[2];
     s16 best = 0;
     s16 prevSide = 0;
     s16 side;
@@ -41,8 +41,8 @@ s16 gate_road_cross_find(const RoadPointV *points, s32 count, s16 gate_index)
     for (i = -1, j = 0; i < count; j++, i++) {
         if (j == count)
             j = 0;
-        dx = (f32)(s32)points[nat_idx(j, (u32)count)].x - gate->pos_0[0];
-        dz = (f32)(s32)points[nat_idx(j, (u32)count)].z - gate->pos_0[2];
+        dx = (f32)(s32)points[nat_idx(j, (u32)count)].x - gate->pos[0];
+        dz = (f32)(s32)points[nat_idx(j, (u32)count)].z - gate->pos[2];
         dist = dx * dx + dz * dz;
         if (dx * dirx + dz * dirz < 0.0f)
             side = -1;

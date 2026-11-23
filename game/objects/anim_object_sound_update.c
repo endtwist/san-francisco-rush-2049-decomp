@@ -86,7 +86,7 @@ void pp_anim_object_sound_update(LevelObject *o)
         o->state = 1;
         return;
     }
-    if (sfx_enable.unk_0 == 0) {
+    if (sfx_enable.enabled == 0) {
         handle = -1;
     } else {
         handle = pp_voice_play_3d(o->pos, 0, m->voice_volume, vol, pitch, vol, (u32)id, 0, (u32)m->voice_value, 0x80);

@@ -29,11 +29,11 @@ void pp_options_menu_leave(void)
     pp_view_frame_quads_free();
     /* the 32 rows of the slide table (0x8011650C, stride 64): each holds the model handle of its row, -1 for none */
     for (i = 0; i < 32; i++) {
-        s32 handle = arr_8011650C[i].handle;
+        s32 handle = options_nodes[i].handle;
 
         if (handle != -1) {
             scene_node_free((s16)handle, 0, 0);
-            arr_8011650C[i].handle = -1;
+            options_nodes[i].handle = -1;
         }
     }
     options_menu.list_mode = 0;

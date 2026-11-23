@@ -53,17 +53,17 @@ void pp_explosion_flipbook_update(EffectNode *node, s16 update)
     }
     node->value = node->value - tick_dt;
     if (node->state < 0 || node->value <= 0.0f) {
-        node->value = unk_801239C8;
+        node->value = explosion_frame_time;
         if (node->count == 30) {
             scene_node_free(node->handle, 0, 0);
             node->handle = -1;
             effect_node_free(node, 1);
             return;
         }
-        NAT_AT(models, node->handle).id = NAT_AT(texframes, 164 + node->count).tex_id_0;
+        NAT_AT(models, node->handle).id = NAT_AT(texframes, 164 + node->count).res_id;
         node->count = (s16)(node->count + 1);
         if (node->state >= 0) {
-            if (num_humans < 4 && (unk_80156994 || track_index >= 6) && node->count == 4)
+            if (num_humans < 4 && (expansion_pak || track_index >= 6) && node->count == 4)
                 battle_scorch_place(NAT_AT(game_car, node->state).pos, (s32)node->state);
             if (node->count == 3)
                 pp_car_explosion_spawn(node->state);

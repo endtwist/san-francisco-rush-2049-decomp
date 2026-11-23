@@ -37,9 +37,9 @@ void InitBlit(Blit *blit)
         blit->height = 0;
         blit->image = NULL;
     } else {
-        const NlTexture *entry = (const NlTexture *)pp_MBOX_FindTexture_Err((const char *)blit->name, (s16 *)&blit->tex_index, 0, (s8)(lang.unk_0_0 - 1), 1);   /* the texture directory entry, NULL when there is none */
+        const NlTexture *entry = (const NlTexture *)pp_MBOX_FindTexture_Err((const char *)blit->name, (s16 *)&blit->tex_index, 0, (s8)(lang.language - 1), 1);   /* the texture directory entry, NULL when there is none */
 
-        blit->info = (heap_80097798_16416 *)entry;
+        blit->info = (BlitTexture *)entry;
         blit->width = (s16)(entry != NULL ? entry->width : 0);
         blit->height = (s16)(entry != NULL ? entry->height : 0);
         blit->image = NULL;

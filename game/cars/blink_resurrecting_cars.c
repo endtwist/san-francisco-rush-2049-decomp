@@ -27,11 +27,11 @@ void blink_resurrecting_cars(void)
         Car *car = &cars[i];
         CarData *gc = &game_car[i];
         f32 elapsed;
-        if (car->in_game_7C8 == 0)
+        if (car->in_game == 0)
             continue;
         if (gc->data_valid_EC_ == 0)
             continue;
-        if (gc->collidable_309 != 0) {
+        if (gc->collidable != 0) {
             car->flags &= ~8;
             continue;
         }

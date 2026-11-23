@@ -20,14 +20,14 @@ s32 pp_dataRemoveFX(u16 id)
 {
     s32 i;
     s32 j;
-    assert(data_registry_80042228.fx_count <= MX_COUNT(arr_80042230));
-    for (i = 0; i < data_registry_80042228.fx_count && id != arr_80042230[i].id; i++) {}
-    if (i != data_registry_80042228.fx_count) {
+    assert(data_fx_registry.fx_count <= MX_COUNT(fx_group_table));
+    for (i = 0; i < data_fx_registry.fx_count && id != fx_group_table[i].id; i++) {}
+    if (i != data_fx_registry.fx_count) {
         pp_hwDisableIrq();
-        for (j = i + 1; j < data_registry_80042228.fx_count; j++) {
-            arr_80042230[j - 1] = arr_80042230[j];
+        for (j = i + 1; j < data_fx_registry.fx_count; j++) {
+            fx_group_table[j - 1] = fx_group_table[j];
         }
-        data_registry_80042228.fx_count = data_registry_80042228.fx_count - 1;
+        data_fx_registry.fx_count = data_fx_registry.fx_count - 1;
         pp_hwEnableIrq();
         return 1;
     }

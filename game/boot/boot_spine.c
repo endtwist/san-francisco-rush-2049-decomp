@@ -325,7 +325,7 @@ static void game_thread_entry(void *arg)
 
 /* ---- game_loop (ROM: 0x800FD464) ------------------------------------------------------- */
 /* One pass of the game thread: front end / attract, input, the play-state machine and, in race states, the object / physics /
- * effects / pad updates. unk_801146EC.unk_0 is the first-run flag, game_frames the frame counter, gstate the game state bits,
+ * effects / pad updates. frame_loop_state.frames_reset_done is the first-run flag, game_frames the frame counter, gstate the game state bits,
  * gstate_next the previous state, taskcount the gfx tasks in flight (busy-wait), last_input the frame count at the last menu sound
  * start, game_state_flags the menu loop's blit, frame_dl_start <- gfxp (the per-pass display list latch). */
 s32 bsp_game_loop(void)
@@ -336,9 +336,9 @@ s32 bsp_game_loop(void)
     f32 seconds;
     s32 result = 0;
 
-    if (unk_801146EC.unk_0 == 0) {
+    if (frame_loop_state.frames_reset_done == 0) {
         game_frames = 0;
-        unk_801146EC.unk_0 = 1;
+        frame_loop_state.frames_reset_done = 1;
     }
     if (gstate == (u32)gstate_next) {
         pp_frame_submit_and_poll_inputs();
@@ -484,12 +484,12 @@ s32 bsp_pad_read(void)
         }
         record->buttons = 0;
         for (bit = 0; bit < PAD_BUTTON_BITS; bit++)
-            if (remap[bit].raw_bit & state->button)
+            if (remap[bit].hw_button_mask & state->button)
                 record->buttons |= 1u << bit;
         record->sx = (u8)state->stick_x;
         record->sy = state->stick_y;
-        record->unk_a = 0;
-        record->unk_b = 0;
+        record->unused_a = 0;
+        record->unused_b = 0;
         record->throttle = 0;
         record->brake = 0;
     }
@@ -539,13 +539,13 @@ s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, Heap *arena)
     if (reload == 0) {
         s32 found = pp_res_slot_find((s32)id, (s8)kind);
         if (found >= 0) {
-            if (arr_80156D38[nat_idx(found, RES_SLOT_COUNT)].loaded_3 != 0)
+            if (res_slots[nat_idx(found, RES_SLOT_COUNT)].has_object_tables != 0)
                 pp_res_models_mirror_apply(found);
             return found;
         }
     }
     for (i = 0; i != RES_SLOT_COUNT; i++) {
-        ResSlot *entry = &arr_80156D38[i];
+        ResSlot *entry = &res_slots[i];
         u32 size;
 
         if (entry->p0C != 0)
@@ -556,9 +556,9 @@ s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, Heap *arena)
         entry->mode = 0;
         entry->type = (u8)id;
         entry->sub = (s8)(u8)kind;
-        size = (arr_8002E580[nat_idx(id, RES_TYPE_COUNT)].unk_0 + RES_SIZE_ALIGN) & ~RES_SIZE_ALIGN;
+        size = (res_size_table[nat_idx(id, RES_TYPE_COUNT)].size + RES_SIZE_ALIGN) & ~RES_SIZE_ALIGN;
         entry->p0C = (kind & 0xFF) != 0 ? pp_heap_handle_alloc(arena, size) : pp_heap_alloc(arena, size);
-        entry->unk_8 = pp_heap_block_size(nat_map_host(entry->p0C));
+        entry->block_size = pp_heap_block_size(nat_map_host(entry->p0C));
         pp_res_slot_type_init(i);
         slot = i;
         break;

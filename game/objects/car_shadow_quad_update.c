@@ -4,7 +4,7 @@
  * Visual record callback (v = the car's slot record, op = 0 frees it: the polygon record of its handle is released). Otherwise the quad
  * is hidden (flag 0x8000 set) when the wheel air distances differ by more than 20, when the car's hidden byte is set, or in related
  * states. If it is shown, the four corners start at the car's tire positions lowered by the air distance (clamped at 0) plus a margin up
- * to 2, are stretched by a per-body-type scale table (arr_8011F914, 16 bytes per body type, type 13 when car flag 16 is set), and are
+ * to 2, are stretched by a per-body-type scale table (car_shadow_stretch, 16 bytes per body type, type 13 when car flag 16 is set), and are
  * passed to poly_record_set. The shadow alpha is 255 minus the mean air distance times 8 (clamped to 20..255), at most 192. The car's
  * player bit in the record flags is cleared or set according to the car state bytes slot_35C and render_state.
  *
@@ -42,7 +42,7 @@ void car_shadow_quad_update(CarSlot *v, s16 op)
     Car *m;
     CarData *gc;
     PolyRecord *poly;
-    const arr_8011F914_t *scale;
+    const car_shadow_stretch_t *scale;
 
     if (op == 0) {
         if (v->handle >= 0)
@@ -55,17 +55,17 @@ void car_shadow_quad_update(CarSlot *v, s16 op)
     gc = &game_car[car];
     m = &cars[car];
     poly = &poly_records[nat_idx(v->handle, 200)];
-    d1 = m->airdist_76C[3] - m->airdist_76C[1];
-    offset = m->airdist_76C[2] - m->airdist_76C[0];
-    fscale = m->airdist_76C[1] - m->airdist_76C[0];
-    bscale = m->airdist_76C[3] - m->airdist_76C[2];
+    d1 = m->airdist[3] - m->airdist[1];
+    offset = m->airdist[2] - m->airdist[0];
+    fscale = m->airdist[1] - m->airdist[0];
+    bscale = m->airdist[3] - m->airdist[2];
     if (fabsf(d1) > (f32)20 || fabsf(offset) > (f32)20 || fabsf(fscale) > (f32)20 || fabsf(bscale) > (f32)20 || gc->hidden != 0
-        || m->respawn > -1 || (gc->flags_E8 & 8) || unk_80140418 != 0 || m->hide_car_7DF_) {
+        || m->respawn > -1 || (gc->flags & 8) || cheat_invisible_car != 0 || m->hide_car_7DF_) {
         poly->flags = (u16)(poly->flags | 32768);
         return;
     }
     for (d1 = (f32)(i = 0); i < 4; i++) {
-        wd[i] = m->airdist_76C[i];
+        wd[i] = m->airdist[i];
         d1 = d1 + wd[i];
         if (wd[i] < 0.0f)
             wd[i] = 0.0f;
@@ -81,13 +81,13 @@ void car_shadow_quad_update(CarSlot *v, s16 op)
         quad[i][1] = (*tp[1] - wd[whl]) + offset;
         quad[i][2] = *tp[2];
     }
-    if (gc->flags_E8 & 16)
+    if (gc->flags & 16)
         body = 13;
     else
         body = m->car_type;
-    scale = &arr_8011F914[nat_idx(body, 28)];
-    fscale = scale->unk_0;
-    bscale = scale->unk_4;
+    scale = &car_shadow_stretch[nat_idx(body, 28)];
+    fscale = scale->front_width_scale;
+    bscale = scale->rear_width_scale;
     for (i = 0; i < 3; i++) {
         len = quad[0][i] - quad[1][i];
         quad[0][i] = quad[0][i] + len * fscale;
@@ -96,8 +96,8 @@ void car_shadow_quad_update(CarSlot *v, s16 op)
         quad[3][i] = quad[3][i] + len * bscale;
         quad[2][i] = quad[2][i] - len * bscale;
     }
-    fscale = scale->unk_8;
-    bscale = scale->unk_C;
+    fscale = scale->front_length_scale;
+    bscale = scale->rear_length_scale;
     for (i = 0; i < 3; i++) {
         len = quad[0][i] - quad[3][i];
         quad[0][i] = quad[0][i] + len * fscale;
@@ -110,14 +110,14 @@ void car_shadow_quad_update(CarSlot *v, s16 op)
     car_shadow_alpha = pp_f2i_u8(255.0f - (d1 * 8.0f < 2.0e1f ? 2.0e1f : (d1 * 8.0f > 255.0f ? 255.0f : d1 * 8.0f)));
     if (car_shadow_alpha > 192)
         car_shadow_alpha = 192;
-    i = gc->slot_35C;
+    i = gc->view_slot;
     if (i >= 0 && (gc->render_state == 0 || gc->render_state == 1)) {
         i = (s16)~(1 << i);
         poly->flags = (u16)(i & poly->flags);
     } else {
         poly->flags = (u16)(poly->flags | 15);
     }
-    colour = ((u32)unk_8011AD60.unk_2C_ << 16) | ((u32)unk_8011AD60.unk_2E_ << 8) | car_shadow_alpha;
+    colour = ((u32)shadow_color_and_boxes.shadow_color_rg << 16) | ((u32)shadow_color_and_boxes.shadow_color_b << 8) | car_shadow_alpha;
     poly_record_set((s32)nat_idx(v->handle, 200), 4, (const Vec3 *)quad, 0, &colour, 0, 0);
 }
 

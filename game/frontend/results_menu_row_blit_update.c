@@ -8,8 +8,8 @@
  * ROM: 0x800FF724 (1732 bytes)
  *
  * Native: the blit is a Blit (anim_id is the selector word), the result rows are ResultsRow (position and alpha), the layout table ResultsLayout (rows of the
- * 24-byte records for one to four players, heap_types.spec), the enable bytes arr_80149DA8[].on, the control kinds ctrl_config[].values, the per-player byte
- * unk_8015418C; title_pos_calc is the native function (replayed from the call log under the harness, nat_stage.h), the blit callees take the Blit. A table indexed `player * stride + row` keeps its flat index (a row past the player's part reads the next one, as in the original).
+ * 24-byte records for one to four players, heap_types.spec), the enable bytes player_board_marks[].on, the control kinds ctrl_config[].values, the per-player byte
+ * player_board_active; title_pos_calc is the native function (replayed from the call log under the harness, nat_stage.h), the blit callees take the Blit. A table indexed `player * stride + row` keeps its flat index (a row past the player's part reads the next one, as in the original).
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -24,7 +24,7 @@ s32 pp_results_menu_row_blit_update(Blit *blit);
 void title_pos_calc(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *xy);
 
 /* the first view record of a player is the projection title_pos_calc takes: nine matrix floats and the position, contiguous */
-_Static_assert(offsetof(View, pos_24) == offsetof(View, rot_0) + 9 * sizeof(f32), "View.rot_0 and View.pos_24 are twelve consecutive floats");
+_Static_assert(offsetof(View, eye) == offsetof(View, orientation) + 9 * sizeof(f32), "View.rot_0 and View.pos_24 are twelve consecutive floats");
 
 /* the tables below are indexed by `player * N + row` in the original with a row that may leave its player's part: the flat index is kept and
  * only its end is tested */
@@ -42,7 +42,7 @@ static s8 row_flag(s32 player, s32 row)
 
     if (flat >= 40)
         return 0;
-    return NAT_AT(arr_80149DA8, nat_index(flat, 40, __LINE__) / 10).on[flat % 10];
+    return NAT_AT(player_board_marks, nat_index(flat, 40, __LINE__) / 10).on[flat % 10];
 }
 
 /* the control kind of row `row` of the configuration `state` (four configurations of ten rows; a row is below 10 here, the others are hidden first) */
@@ -56,7 +56,7 @@ static s8 row_kind(s32 state, s32 row)
 /* where title_pos_calc puts a result row of `player` on the screen */
 static void row_pos(s32 player, const ResultsRow *rec, s16 xy[2])
 {
-    title_pos_calc(player, rec->pos, NAT_AT(views, player).rot_0, NULL, xy);
+    title_pos_calc(player, rec->pos, NAT_AT(views, player).orientation, NULL, xy);
 }
 
 /* results_menu_row_blit_update @ 0x800FF724: blit callback of one results-menu row; blit.anim_id is the selector (player bits 12..15, flags and the row
@@ -97,7 +97,7 @@ s32 pp_results_menu_row_blit_update(Blit *blit)
     if (want == 0 && (stat == 0 || (want = (s8)(row_flag(player, row) == 0)) == 0)) {
         want = (s8)((row < 10) ^ 1);
         if (want == 0) {
-            want = (s8)(NAT_AT(unk_8015418C, player) == 0);
+            want = (s8)(NAT_AT(player_board_active, player) == 0);
             if (want == 0)
                 want = (s8)(ncols < count);
         }
@@ -113,7 +113,7 @@ s32 pp_results_menu_row_blit_update(Blit *blit)
     if (shown != 0) {
         if (nplayers >= 2)
             pp_RenameBlit(blit, (const u8 *)nat_map_host(0x80120234u), 0);       /* the ROM string of the second-player label */
-        if (NAT_AT(arr_80154618, player) != 0) {
+        if (NAT_AT(player_board_built, player) != 0) {
             const ResultsRow *rec = result_row(player, row);
 
             row_pos(player, rec, xy);
@@ -134,10 +134,10 @@ s32 pp_results_menu_row_blit_update(Blit *blit)
             s16 h = blit->height;
 
             blit->anim_id = (blit->anim_id & 65535u) | 1835008u;
-            stat_race_update(blit, unk_801140E8, (s32)h, (s32)h);
+            stat_race_update(blit, results_stat_id_extra, (s32)h, (s32)h);
         }
     }
-    if (NAT_AT(arr_80154618, player) != 0) {
+    if (NAT_AT(player_board_built, player) != 0) {
         const ResultsRow *rec = result_row(player, row);
         u8 alpha;
 
@@ -175,7 +175,7 @@ s32 pp_results_menu_row_blit_update(Blit *blit)
             if (last == 25 && (row == 0 || row == 1))
                 last = next;
             h = blit->height;
-            stat_race_update(blit, NAT_AT(arr_8011407C, last), (s32)h, (s32)h);
+            stat_race_update(blit, NAT_AT(results_stat_ids, last), (s32)h, (s32)h);
         }
     }
     return 1;

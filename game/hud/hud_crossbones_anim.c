@@ -22,7 +22,7 @@ s32 pp_hud_crossbones_anim(Blit *blit)
     u32 player = blit->anim_id;
     const SpeedoSlot *anchor;
 
-    if (elimination_rule == 0 || player >= (u32)nplayers || NAT_AT(game_car, NAT_AT(cars, player).slot_7C6).place_locked_EF == 1) {
+    if (elimination_rule == 0 || player >= (u32)nplayers || NAT_AT(game_car, NAT_AT(cars, player).slot).place_locked == 1) {
         if (blit->hide != 1) {
             blit->hide = 1;
             pp_UpdateBlit(blit);

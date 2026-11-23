@@ -21,7 +21,7 @@ void road_graph_nearest(const RoadView *road, const RoadPointV *route, s32 skip,
 
 void road_graph_nearest(const RoadView *road, const RoadPointV *route, s32 skip, s32 at_start, s32 *out_node, const RoadPointV *pos, s32 *out_idx)
 {
-    f32 best = unk_80123DF8;
+    f32 best = road_search_max_dist;
     s32 i, j;
 
     *out_node = -1;

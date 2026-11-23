@@ -8,7 +8,7 @@
  * come from two float tables (0x801112DC, 0x801113E0) converted as value * 100 - 75.
  *
  * Native: the profile is a ProfileRef; the ten byte tables and the two float tables are the model's own arrays (car_trans.defaults,
- * car_engine.defaults, car_tire.defaults, car_frame.defaults, car_param_idx.v, arr_80111648, arr_8011168C,
+ * car_engine.defaults, car_tire.defaults, car_frame.defaults, car_param_idx.v, car_tune_idx, car_variant_idx,
  * and car_tex_index for the three byte tables it overlaps (arr_8011157C, car_model_type, car_part9), wheel_scale_front, wheel_scale_rear); a car index outside the 13 cars is a fault (the original read the
  * bytes after the table). profile_car_part_set stays a registry call with the N64 address of the profile (a native function, converted in
  * the same task, that the harness checks by its arguments).
@@ -39,8 +39,8 @@ void pp_profile_car_parts_default_set(ProfileRef *p, s32 idx)
     pp_profile_car_part_set(p, (u8)idx, 3, NAT_AT(car_frame.defaults, idx));
     pp_profile_car_part_set(p, (u8)idx, 4, NAT_AT(car_param_idx.v, idx));
     pp_profile_car_part_set(p, (u8)idx, 5, NAT_AT(car_tex_index, CAR_MODEL_TYPE_ROW + idx));
-    pp_profile_car_part_set(p, (u8)idx, 6, NAT_AT(arr_80111648, idx));
-    pp_profile_car_part_set(p, (u8)idx, 7, NAT_AT(arr_8011168C, idx));
+    pp_profile_car_part_set(p, (u8)idx, 6, NAT_AT(car_tune_idx, idx));
+    pp_profile_car_part_set(p, (u8)idx, 7, NAT_AT(car_variant_idx, idx));
     pp_profile_car_part_set(p, (u8)idx, 8, NAT_AT(car_tex_index, idx));
     pp_profile_car_part_set(p, (u8)idx, 9, NAT_AT(car_tex_index, CAR_PART9_ROW + idx));
     pp_profile_car_part_set(p, (u8)idx, 10, pp_f2i_s8(NAT_AT(wheel_scale_front, idx) * 1.0e2f - 75.0f));

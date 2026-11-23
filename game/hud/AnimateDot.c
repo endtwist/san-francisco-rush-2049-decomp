@@ -7,7 +7,7 @@
  *
  * ROM: 0x80109A60 (1268 bytes)
  * Native: the blit is a Blit record, the cars are cars[] / game_car[], the map origin is map_origin[players - 1] (spec) and the texture size
- * arr_80116198[5].unk_4; the draw slot of the blit is ui_sprites[render_slot].
+ * hud_word_table[5].second; the draw slot of the blit is ui_sprites[render_slot].
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -16,9 +16,9 @@
 #include "rom_calls.h"
 #include "hud/blit_native.h"
 
-#define MAP_MAX_Z (hud_801407B8.map_max_z) /* the z of the world bounds, next to x (map_max / map_min) */
-#define MAP_MIN_Z (unk_801407D8)
-#define MAP_TEXTURE_SIZE (arr_80116198[5].unk_4)
+#define MAP_MAX_Z (map_z_bounds.map_max_z) /* the z of the world bounds, next to x (map_max / map_min) */
+#define MAP_MIN_Z (map_min_z)
+#define MAP_TEXTURE_SIZE (hud_word_table[5].second)
 
 static s32 pp_Hidden(Blit *blt, s32 hide);
 s32 pp_AnimateDot(Blit *blt);
@@ -49,8 +49,8 @@ s32 pp_AnimateDot(Blit *blt)
     const HudXY *origin;
 
     id = blt->anim_id;
-    slot = arr_80142DB4[id & 15];
-    if (pp_Hidden(blt, nplayers >= 5 || slot == -1 || !unk_80156B88.unk_54))
+    slot = results_order_slots[id & 15];
+    if (pp_Hidden(blt, nplayers >= 5 || slot == -1 || !gfx_stunt_map_misc.map_on))
         return 1;
     m = &NAT_AT(cars, slot);
     car = &NAT_AT(game_car, slot);
@@ -69,7 +69,7 @@ s32 pp_AnimateDot(Blit *blt)
     origin = &NAT_AT(map_origin, nplayers - 1);
     blt->x = (s16)(origin->x + xo - pp_div_s32(size + MAP_TEXTURE_SIZE, 2));
     blt->y = (s16)(origin->y + yo - pp_div_s32(size + MAP_TEXTURE_SIZE, 2));
-    if (mirror_b.unk_0_0) {
+    if (mirror_b.mirrored) {
         blt->x = pp_cv_s16((f32)blt->x + ((car->pos[0] - (f32)(s32)map_min) * (f32)map_width) / (f32)world_width);
     } else {
         blt->x = pp_cv_s16((f32)blt->x + ((f32)(map_width - 1) - ((car->pos[0] - (f32)(s32)map_min) * (f32)map_width) / (f32)world_width));
@@ -79,7 +79,7 @@ s32 pp_AnimateDot(Blit *blt)
     flash = (s16)(car->clear || m->enabled || !m->done_b || m->hide_car_7DF_ || m->respawn != -1);
     if (car->pl_excluded > 0)
         flash = 0;
-    if (slot < track_801527A4.nslots) {
+    if (slot < track_state_block.nslots) {
         blt->alpha = (u8)((sched.retrace_count & 8) && flash ? 64 : 255);
         if (m->kind == 2)
             stat_race_update(blt, (s32)slot, (s32)size, (s32)size);

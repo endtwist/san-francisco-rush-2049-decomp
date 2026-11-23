@@ -10,8 +10,8 @@
  *
  * The vertex array, the ranges and the two bounds are typed parameters of the step (vertex_bounds_find); the native entry track_bounds_compute()
  * (the ROM function takes no argument) gathers the vertices and the ranges from the loaded track and stores the bounds in the model's
- * members: the minimum in map_min (x), track_bounds.min_y and unk_801407D8 (z), the maximum in map_max (x), track_bounds.max_y and
- * hud_801407B8.map_max_z (z).
+ * members: the minimum in map_min (x), track_bounds.min_y and map_min_z (z), the maximum in map_max (x), track_bounds.max_y and
+ * map_z_bounds.map_max_z (z).
  *
  * ROM: 0x800B9740 (408 bytes)
  */
@@ -64,7 +64,7 @@ static void vertex_bounds_find(const RoadPointV *vertices, s32 vertex_count, con
 
 void track_bounds_compute(void)
 {
-    s32 vertex_count = (s32)track_801527A4.vertex_count;
+    s32 vertex_count = (s32)track_state_block.vertex_count;
     u32 vbase = nat_map_n64(track_vertex_table);
     RoadPointV *vertices = nt_get_points(vbase, vertex_count);
     s32 range_count = (s32)road_graph.branch_count;
@@ -74,10 +74,10 @@ void track_bounds_compute(void)
     vertex_bounds_find(vertices, vertex_count, ranges, range_count, bounds_min, bounds_max);
     map_min = bounds_min[0];
     track_bounds.min_y = bounds_min[1];
-    unk_801407D8 = bounds_min[2];
+    map_min_z = bounds_min[2];
     map_max = bounds_max[0];
     track_bounds.max_y = bounds_max[1];
-    hud_801407B8.map_max_z = bounds_max[2];
+    map_z_bounds.map_max_z = bounds_max[2];
     free(vertices);
     free(ranges);
 }

@@ -46,8 +46,8 @@ void frame_task_submit(void)
     u32 display;
     u32 block;
 
-    unk_80156B88.unk_20 = nat_map_n64(gfxp);
-    unk_80156B88.unk_44 = nat_map_n64(gfx2p);
+    gfx_stunt_map_misc.gfxp_at_submit = nat_map_n64(gfxp);
+    gfx_stunt_map_misc.gfx2p_at_submit = nat_map_n64(gfx2p);
     record = &taskrec[nat_idx(frameidx, 2)];
     pp_text_cmd_queue_replay(1);
     display = nat_map_n64(pp_ui_dl_end());

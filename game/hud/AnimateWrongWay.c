@@ -6,10 +6,10 @@
  * flag (0x8013F2F8[i]) and start time (0x801543B8[i]) and after 2 seconds draws the warning under the 0x801461D0 lock.
  *
  * ROM: 0x80108AB0 (760 bytes)
- * Native: the race record is game_car[i] (angle at +0x364), the flags are arr_8013F2F8[i] and the start times the track block's wrong_way_time[i]
+ * Native: the race record is game_car[i] (angle at +0x364), the flags are wrong_way_active[i] and the start times the track block's wrong_way_time[i]
  * (spec: four elements); the warning position is wrong_way_anchor[players - 1] (spec). The warning text is the language string at word 26 of the
  * string table: lang_text.strs points into the language data (big-endian words), whose word is read through the address map until the text
- * callees take pointers. The queue at 0x801461D0 is arr_801461C0[4].
+ * callees take pointers. The queue at 0x801461D0 is ghost_port_status[4].
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -51,19 +51,19 @@ s32 pp_AnimateWrongWay(s32 arg0)
             quiet = 1;
         else if ((s32)(gstate << 9) >= 0)
             quiet = 1;
-        else if (car->place_locked_EF == 1)
+        else if (car->place_locked == 1)
             quiet = 1;
-        else if (hud_80161394.wrong_way_on == 0)
+        else if (hud_shifter_wrong_way.wrong_way_on == 0)
             quiet = 1;
         else
             quiet = game_mode == 1;
         if (quiet) {
-            NAT_AT(arr_8013F2F8, i) = 0;
-            NAT_AT(track_801527A4.wrong_way_time, i) = timer_sec;
+            NAT_AT(wrong_way_active, i) = 0;
+            NAT_AT(track_state_block.wrong_way_time, i) = timer_sec;
             continue;
         }
-        d = timer_sec - track_801527A4.wrong_way_time[i];
-        arr_8013F2F8[i] = 1;
+        d = timer_sec - track_state_block.wrong_way_time[i];
+        wrong_way_active[i] = 1;
         if (d < 2.0f)
             continue;
         {
@@ -72,7 +72,7 @@ s32 pp_AnimateWrongWay(s32 arg0)
             s32 y;
 
             pp_text_font_set_locked(n == 1 ? 10 : 11);
-            screen_fade_set(unk_8017A630 * 255.0f);
+            screen_fade_set(text_pulse * 255.0f);
             anchor = &NAT_AT(wrong_way_anchor, nplayers - 1);
             x = anchor->x[nat_idx(i, 4)];
             y = anchor->y[i];

@@ -4,10 +4,10 @@
  * Walks the checkpoint records (checkpoints[], count in cp_hdr.count) twice: pass 0 stores each section's length in
  * timer_a, pass 1 in timer_b. A section runs from its first route point (path 0) to the first point of the next
  * checkpoint (the point count of the route when the next checkpoint is not ahead); its length is the sum of the segment lengths of
- * the route points (8 bytes each: x, y, z as s16, a speed byte at +6), each divided by (speed * unk_80123DF4). The last segment
+ * the route points (8 bytes each: x, y, z as s16, a speed byte at +6), each divided by (speed * route_speed_scale). The last segment
  * of a section ends at path_point_next of its start point (the call is made once per axis, three times in a row, as the ROM does).
  * Pass 0 starts at the arming checkpoint, pass 1 at the finish checkpoint; both walk the loop until the finish checkpoint is
- * reached (pass 0 walks it a second time when the arming checkpoint is not 0). It then sets cp_hdr.unk_0 to timer_a of
+ * reached (pass 0 walks it a second time when the arming checkpoint is not 0). It then sets cp_hdr.start_time to timer_a of
  * checkpoint 0 plus 10 and adds one thirtieth of the sum of the timer_b values of the loop (finish checkpoint round the
  * loop) to it and to timer_b of the finish checkpoint. The IPA callers pass no arguments.
  *
@@ -43,7 +43,7 @@ static f32 segment_time(const RoutePtW *pts, s32 a, s32 b)
     f32 dy = (f32)(q->y - p->y);
     f32 dz = (f32)(q->z - p->z);
 
-    return sqrtf(dz * dz + (dx * dx + dy * dy)) / ((f32)p->speed * unk_80123DF4);
+    return sqrtf(dz * dz + (dx * dx + dy * dy)) / ((f32)p->speed * route_speed_scale);
 }
 
 void gate_path_lengths_compute(const RoutePtW *pts)
@@ -87,7 +87,7 @@ void gate_path_lengths_compute(const RoutePtW *pts)
             dx = (f32)(pts[nat_idx(n0, ROUTE_PTS_MAX)].x - p->x);
             dy = (f32)(pts[nat_idx(n1, ROUTE_PTS_MAX)].y - p->y);
             dz = (f32)(pts[nat_idx(n2, ROUTE_PTS_MAX)].z - p->z);
-            len += sqrtf(dz * dz + (dx * dx + dy * dy)) / ((f32)p->speed * unk_80123DF4);
+            len += sqrtf(dz * dz + (dx * dx + dy * dy)) / ((f32)p->speed * route_speed_scale);
             *(pass == 0 ? &c->timer_a : &c->timer_b) = (s16)pp_f2i_s32(len);
             cur = next;
             if (next != finish)
@@ -99,7 +99,7 @@ void gate_path_lengths_compute(const RoutePtW *pts)
     }
 
     sum_cp = finish;
-    cp_hdr.unk_0 = (s16)(checkpoints[0].timer_a + 10);
+    cp_hdr.start_time = (s16)(checkpoints[0].timer_a + 10);
     sum = 0.0f;
     do {
         next = (s16)(sum_cp + 1);
@@ -109,7 +109,7 @@ void gate_path_lengths_compute(const RoutePtW *pts)
         sum_cp = next;
     } while (next != finish);
     third = sum / 30.0f;
-    cp_hdr.unk_0 = (s16)pp_f2i_s32((f32)cp_hdr.unk_0 + third);
+    cp_hdr.start_time = (s16)pp_f2i_s32((f32)cp_hdr.start_time + third);
     checkpoints[nat_idx(finish, 10)].timer_b = (s16)pp_f2i_s32((f32)checkpoints[nat_idx(finish, 10)].timer_b + third);
 }
 

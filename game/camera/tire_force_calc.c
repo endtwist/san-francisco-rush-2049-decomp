@@ -29,7 +29,7 @@
 
 /* the four tire basis matrices are 36 consecutive floats, the four force vectors twelve */
 _Static_assert(offsetof(Car, tire_uv_35) - offsetof(Car, tire_uv_0) == 35 * sizeof(f32), "Car.tire_uv is not 36 consecutive floats");
-_Static_assert(offsetof(Car, TIREFORCE_3_z_90) - offsetof(Car, TIREFORCE_0_x) == 11 * sizeof(f32), "Car.TIREFORCE is not 12 consecutive floats");
+_Static_assert(offsetof(Car, TIREFORCE_3_z) - offsetof(Car, TIREFORCE_0_x) == 11 * sizeof(f32), "Car.TIREFORCE is not 12 consecutive floats");
 
 void tire_force_calc(Car *m, const f32 *tirev, const f32 *tireuvs, s32 tire_index, f32 torque, f32 *forcevec, f32 suscomp, f32 otsuscomp,
                      f32 springrate, f32 arspringrate, f32 cdamping, f32 rdamping, s32 poortract);
@@ -74,7 +74,7 @@ void tire_force_calc(Car *m, const f32 *tirev, const f32 *tireuvs, s32 tire_inde
     } else {
         vec[1] = (f32)0;
     }
-    vec[1] = vec[1] * (m->idt_638_ * (m->idt_638_ * unk_80123E10 - unk_80123E14));
+    vec[1] = vec[1] * (m->idt_638_ * (m->idt_638_ * tire_normal_dt_scale_a - tire_normal_dt_scale_b));
     normal = vec[1];
     if (normal < 0.0f) {
         normal = (f32)0;
@@ -84,12 +84,12 @@ void tire_force_calc(Car *m, const f32 *tirev, const f32 *tireuvs, s32 tire_inde
     }
     (tire_friction_circle)(m, tirev, normal, torque, tire_index, &sideforce, &traction);
     if (tire_index == 2 || tire_index == 3) {
-        traction = traction * tire_scale[nat_idx(m->category, 6)].k[nat_idx(m->tune_type_B, 3)];
-        traction = traction * (1.0f + (tire_gear_scale[nat_idx(m->transmission_type, 7)].k[nat_idx(m->gear_3F4, 6)] - (f32)1) * (1.0f - fabsf(m->steer)));
-        traction = traction * m->params->unk_18;
-        sideforce = sideforce * (m->rolling_resistance * (1.0f - m->params->unk_1C * unk_80123E18));
+        traction = traction * tire_scale[nat_idx(m->category, 6)].k[nat_idx(m->tune_type, 3)];
+        traction = traction * (1.0f + (tire_gear_scale[nat_idx(m->transmission_type, 7)].k[nat_idx(m->gear, 6)] - (f32)1) * (1.0f - fabsf(m->steer)));
+        traction = traction * m->params->rear_traction_mul;
+        sideforce = sideforce * (m->rolling_resistance * (1.0f - m->params->rear_sideforce_cut * rear_sideforce_cut_scale));
         if (poortract)
-            sideforce = sideforce * (unk_80142DB0 == 2 ? unk_80123E1C : m->torque_scale * unk_80123E20 + unk_80123E24);
+            sideforce = sideforce * (cheat_super_tires == 2 ? poortract_sideforce_super_tires : m->torque_scale * poortract_sideforce_torque_gain + poortract_sideforce_base);
     }
     vec[2] = traction;
     vec[0] = sideforce;

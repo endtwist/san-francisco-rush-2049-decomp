@@ -40,7 +40,7 @@ void pp_car_model_ids_lookup(s16 slot, s16 car, s8 model)
     k = slot * 3;
     for (j = 0; j < 3; ++j, ++k) {
         nat_sprintf((char *)name, "%s%s", car_name, model_suffixes[j]);
-        NAT_AT(texframes, k).tex_id_0 = (u16)pp_res_record_find_by_name(name, model, model, 1);
+        NAT_AT(texframes, k).res_id = (u16)pp_res_record_find_by_name(name, model, model, 1);
     }
 }
 

@@ -16,7 +16,7 @@
  * place below level 2, a top-4 place at level 0. It ends by updating the
  * pak note checksum of the player's handle.
  *
- * Native: the player's profile is players[i].handle_48 -> default_car entry -> ProfileSlot -> ProfileData -> ProfileBlock (the note image,
+ * Native: the player's profile is players[i].profile -> default_car entry -> ProfileSlot -> ProfileData -> ProfileBlock (the note image,
  * native/nat_profile_blk.h: the 76-byte session is the bytes at +1780: level +7, mode +8, length +9, score (float) +16, the nine-byte packed fields
  * from +20). `values` is a byte run the caller owns: the function gets a pointer, the thunk reads the bytes first and writes the changed ones
  * back. No first or second place among the six rankings is a fault (the original used whatever the registers held). circuit_session_rebuild,
@@ -40,8 +40,8 @@ void pp_circuit_code_pack(u8 *values, f32 time);
 
 void pp_circuit_code_pack(u8 *values, f32 time)
 {
-    PlayerRec *player = &NAT_AT(players, unk_801543D4);
-    ProfileBlock *data = pb_data(player->handle_48->object);
+    PlayerRec *player = &NAT_AT(players, current_player);
+    ProfileBlock *data = pb_data(player->profile->object);
     s32 count;
     s32 i;
     s32 j;
@@ -54,7 +54,7 @@ void pp_circuit_code_pack(u8 *values, f32 time)
     u8 *level = pb_at(data, 1787, 1);
 
     count = 6 - (num_humans == 1 ? 0 : 2);
-    if (unk_801543D4 > 0) {
+    if (current_player > 0) {
         values[0] = (u8)(values[0] ^ values[1]);
         values[1] = (u8)(values[1] ^ values[0]);
         values[0] = (u8)(values[0] ^ values[1]);
@@ -73,7 +73,7 @@ void pp_circuit_code_pack(u8 *values, f32 time)
     *length = (u8)((s8)*length + 1);
     circuit_session_rebuild();
     circuit.race_index = (s8)(circuit.race_index - 1);
-    if ((s8)*length >= unk_80154640) {
+    if ((s8)*length >= circuit_race_count) {
         pp_circuit_stats_add();
     }
     if ((s8)*pb_at(data, 1788, 1) == 3) {
@@ -98,7 +98,7 @@ void pp_circuit_code_pack(u8 *values, f32 time)
             *level = (u8)(*level + 1);
         }
     }
-    pp_pak_note_block_checksum_update((const ProfileRef *)player->handle_48);   /* default_car_t and ProfileRef are the one record of the profile handle */
+    pp_pak_note_block_checksum_update((const ProfileRef *)player->profile);   /* default_car_t and ProfileRef are the one record of the profile handle */
 }
 
 PPRet pp_thunk_circuit_code_pack(const PPArg *a)

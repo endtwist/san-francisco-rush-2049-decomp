@@ -13,7 +13,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 u8 *pp_dataGetMacro(u16 key);
-u8 pp_synth_mcmd_end(VoiceState *state, cmd_t *command);
+u8 pp_synth_mcmd_end(VoiceState *state, MacroCommand *command);
 
 u8 pp_synth_mcmd_goto(VoiceState *state, MacroCommand *command);
 

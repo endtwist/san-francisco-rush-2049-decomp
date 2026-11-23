@@ -90,7 +90,7 @@ void placement_objects_import(void)
     s32 i;
 
     free(placement_objects);
-    placement_object_count = unk_801497EC;
+    placement_object_count = placement_key_count;
     placement_objects = (Target **)calloc((size_t)(placement_object_count > 0 ? placement_object_count : 1), sizeof(Target *));
     for (i = 0; i < placement_object_count; i++)
         placement_objects[i] = venue_object_at(nat_peek_u32(nat_map_n64(level.placement_keys) + (u32)i * 4u));
@@ -120,7 +120,7 @@ static void placements_spawn(void)
     f32 origin[3] = { 0.0f, 0.0f, 0.0f };
     s32 i;
 
-    for (i = 0; i < unk_801392D4.unk_0; i++) {
+    for (i = 0; i < venue_scene_count.count; i++) {
         AnimScene *scene = venue_scene(i);
         u32 flags;
         s32 j;
@@ -162,7 +162,7 @@ static void pools_allocate(void)
     if (movcoll_body_slots)
         movcoll_bodies = (MovcollBody *)nat_obj_at(NAT_SID_MovcollBody, (u32)pp_heap_alloc(NULL, (u32)(movcoll_body_slots * BODY_N64_SIZE)));
     free(placement_objects);
-    placement_object_count = unk_801497EC;
+    placement_object_count = placement_key_count;
     placement_objects = (Target **)calloc((size_t)(placement_object_count > 0 ? placement_object_count : 1), sizeof(Target *));
     for (i = 0; i < placement_object_count; i++) {
         u32 key = key_word(i);
@@ -185,9 +185,9 @@ void pp_venue_placements_spawn(void)
     Target *node;
     s32 i;
 
-    if ((gstate & GSTATE_ATTRACT) && !unk_80156994)
+    if ((gstate & GSTATE_ATTRACT) && !expansion_pak)
         return;
-    if (unk_801392D4.unk_0)
+    if (venue_scene_count.count)
         placements_spawn();
     if (!level_objects_no_hud)
         pools_allocate();

@@ -34,7 +34,7 @@ static const char *const stunt_icon_names[10] = {
 /* the resource id of a named resource in the battle's bank */
 static s32 res_lookup(const char *name)
 {
-    return pp_res_record_find_by_name((const u8 *)name, 0, (s8)(lang.unk_0_0 - 1), 1);
+    return pp_res_record_find_by_name((const u8 *)name, 0, (s8)(lang.language - 1), 1);
 }
 
 /* a "%i" formatted into buf */
@@ -168,7 +168,7 @@ s32 battle_status_icons(void)
             slot->handle = (s16)battle_scene_create((u32)res, &slot->xf, -1, 0);
             icon_node_setup(slot->handle, v, 1.5f);
         }
-        mat3_scale((const f32 (*)[3])cam->rot_0, ROWS(slot->xf.m), scale);
+        mat3_scale((const f32 (*)[3])cam->orientation, ROWS(slot->xf.m), scale);
         mat3_rotate_y(hud_icon_angle, ROWS(slot->xf.m));
         point[0] = (s16)NAT_AT(status_icon_pos, nplayers - 1).x[v];
         point[1] = (s16)NAT_AT(status_icon_pos, nplayers - 1).y[v];
@@ -215,13 +215,13 @@ s32 battle_weapon_icons(void)
 
                 if ((u32)shown < 8u)
                     icon = 0xD8 + shown;
-                slot->handle = (s16)battle_scene_create(NAT_AT(texframes, icon).tex_id_0, &slot->xf, -1, 0x42000);
+                slot->handle = (s16)battle_scene_create(NAT_AT(texframes, icon).res_id, &slot->xf, -1, 0x42000);
                 scene_node_color_set(slot->handle, &white);
                 icon_node_setup(slot->handle, v, 1.5f);
                 shown = slot->kind;
             }
         }
-        mat3_scale((const f32 (*)[3])cam->rot_0, ROWS(slot->xf.m), shown == 7 ? ring_scale : small_scale);
+        mat3_scale((const f32 (*)[3])cam->orientation, ROWS(slot->xf.m), shown == 7 ? ring_scale : small_scale);
         mat3_rotate_y(hud_icon_angle, ROWS(slot->xf.m));
         point[0] = (s16)NAT_AT(ammo_pos, nplayers - 1).x[v];
         point[1] = (s16)NAT_AT(ammo_pos, nplayers - 1).y[v];
@@ -323,7 +323,7 @@ void battle_icons(void)
                     scene_node_hide(coin->handle, 1, 0xF);
                     scene_node_show(coin->handle, 0, NAT_AT(view_mask, v));
                 }
-                mat3_scale((const f32 (*)[3])cam->rot_0, ROWS(coin->xf.m), num_humans < 3 ? small_scale : large_scale);
+                mat3_scale((const f32 (*)[3])cam->orientation, ROWS(coin->xf.m), num_humans < 3 ? small_scale : large_scale);
                 mat3_rotate_x(turn, ROWS(coin->xf.m));
                 point[0] = (s16)NAT_AT(NAT_AT(battle_score_pos, nplayers - 1).x, v);
                 point[1] = (s16)NAT_AT(NAT_AT(battle_score_pos, nplayers - 1).y, v);
@@ -376,7 +376,7 @@ void battle_icons(void)
                     StuntIcon *icon;
 
                     if (rec->flag == 0)
-                        rec->prevcnt[k] = rec->cnt_20[k];
+                        rec->prevcnt[k] = rec->cnt[k];
                     if (rec->prevcnt[k] == 0)
                         continue;
                     for (;;) {
@@ -414,7 +414,7 @@ void battle_icons(void)
                         icon->pos[0] = (s16)pp_f2i_s32((f32)(icon->goal[0] - x0) * f0 + (f32)x0);
                         icon->pos[1] = (s16)pp_f2i_s32((f32)(icon->goal[1] - y0) * f0 + (f32)y0);
                         view_screen_point_unproject(p, icon->pos, cam, 2.0f, &icon->xf.pos_x);
-                        mat3_scale((const f32 (*)[3])cam->rot_0, ROWS(icon->xf.m), nplayers == 2 ? big_scale : small_scale);
+                        mat3_scale((const f32 (*)[3])cam->orientation, ROWS(icon->xf.m), nplayers == 2 ? big_scale : small_scale);
                         icon->alpha = fade;
                         color = 0xFFFFFF00u | (alpha & 0xFFu);
                         scene_node_color_set(icon->handle, &color);

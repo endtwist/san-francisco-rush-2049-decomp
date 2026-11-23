@@ -436,10 +436,10 @@ void bs_vi_mode_tick(void)
     const OSViMode *selected;
     s16 counter;
 
-    if ((s16)(pending->unk_0 >> 16) == 0)
+    if ((s16)(pending->word0 >> 16) == 0)
         return;
-    counter = (s16)((s16)(pending->unk_0 >> 16) - 1);
-    pending->unk_0 = (pending->unk_0 & 0xFFFFu) | ((u32)(u16)counter << 16);
+    counter = (s16)((s16)(pending->word0 >> 16) - 1);
+    pending->word0 = (pending->word0 & 0xFFFFu) | ((u32)(u16)counter << 16);
     if (counter != 0)
         return;
     selected = bv_base_mode();

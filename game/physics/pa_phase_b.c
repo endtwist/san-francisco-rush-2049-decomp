@@ -34,12 +34,12 @@
 #undef wheel_contact_frame_build
 
 _Static_assert(offsetof(Car, TIREV_3_z) - offsetof(Car, TIREV_0_x) == 11 * sizeof(f32), "Car.TIREV is not 12 consecutive floats");
-_Static_assert(offsetof(Car, TIREFORCE_3_z_90) - offsetof(Car, TIREFORCE_0_x) == 11 * sizeof(f32), "Car.TIREFORCE is not 12 consecutive floats");
+_Static_assert(offsetof(Car, TIREFORCE_3_z) - offsetof(Car, TIREFORCE_0_x) == 11 * sizeof(f32), "Car.TIREFORCE is not 12 consecutive floats");
 _Static_assert(offsetof(Car, tire_uv_35) - offsetof(Car, tire_uv_0) == 35 * sizeof(f32), "Car.tire_uv is not 36 consecutive floats");
 _Static_assert(offsetof(Car, torque_3) - offsetof(Car, torque_0) == 3 * sizeof(f32), "Car.torque is not four consecutive floats");
 _Static_assert(offsetof(Car, suscomp_3) - offsetof(Car, suscomp_0) == 3 * sizeof(f32), "Car.suscomp is not four consecutive floats");
-_Static_assert(offsetof(Car, roadcode_3_618) - offsetof(Car, roadcode_0_60C) == 3 * sizeof(s32), "Car.roadcode is not four consecutive words");
-_Static_assert(offsetof(Car, UV_22_30C) - offsetof(Car, UV_00_2EC) == 8 * sizeof(f32), "Car.UV is not nine consecutive floats");
+_Static_assert(offsetof(Car, roadcode_3) - offsetof(Car, roadcode_0) == 3 * sizeof(s32), "Car.roadcode is not four consecutive words");
+_Static_assert(offsetof(Car, UV_22) - offsetof(Car, UV_00) == 8 * sizeof(f32), "Car.UV is not nine consecutive floats");
 
 void surface_push_apply(Car *m);
 void wheel_contact_frame_build(const f32 *origin, const f32 *u, const f32 *v, f32 angle, const f32 *basis, const f32 *src, f32 *out, f32 *point);
@@ -59,7 +59,7 @@ static void wheel_frame(Car *car, s32 i, f32 steer)
     const u32 wheel = nat_idx(i, TIRE_COUNT);
     const f32 position[3] = { spec->tire_pos_x[wheel], spec->tire_pos_y[wheel], spec->tire_positions[wheel] };   /* the wheel's x, y, z are three arrays of the parameter block */
 
-    wheel_contact_frame_build(&car->V_x_40, &car->W_x, position, steer, &car->UV_00_2EC, &car->wheel_basis[9 * wheel],
+    wheel_contact_frame_build(&car->V_x, &car->W_x, position, steer, &car->UV_00, &car->wheel_basis[9 * wheel],
                               &(&car->tire_uv_0)[9 * wheel], &(&car->TIREV_0_x)[3 * wheel]);
 }
 
@@ -82,9 +82,9 @@ static void tire_force(Car *car, s32 i, s32 other, s32 poor)
 /* phys_phase_b @ 0x800E23A4 */
 void phys_phase_b(Car *car)
 {
-    s32 *code = &car->roadcode_0_60C;
+    s32 *code = &car->roadcode_0;
     f32 *tire_force_z0 = &car->TIREFORCE_0_z;
-    f32 *tire_force_z1 = &car->TIREFORCE_1_z_78;
+    f32 *tire_force_z1 = &car->TIREFORCE_1_z;
     const CarData *record;
     const CarSpec *spec;
     f32 throttle_left;
@@ -107,45 +107,45 @@ void phys_phase_b(Car *car)
     poor = (code[2] == 1 || code[2] == 2) && (code[3] == 1 || code[0] == 2);
     tire_force(car, 2, 3, poor);
     tire_force(car, 3, 2, poor);
-    if (car->unk_648)
+    if (car->push_poly)
         surface_push_apply(car);
 
-    record = &NAT_AT(game_car, car->slot_7C6);
+    record = &NAT_AT(game_car, car->slot);
     if (!record->in_tunnel && code[0] == ROAD_AIR && code[1] == ROAD_AIR && code[2] == ROAD_AIR && code[3] == ROAD_AIR) {
-        car->D_x_58 = car->UV_00_2EC * (f32)unk_80142726 * (f32)unk_80142726 * 80.0f;
-        car->D_y = car->UV_10 * (f32)unk_80142726 * (f32)unk_80142726 * 80.0f;
+        car->D_x = car->UV_00 * (f32)wind_level * (f32)wind_level * 80.0f;
+        car->D_y = car->UV_10 * (f32)wind_level * (f32)wind_level * 80.0f;
     } else {
-        car->D_x_58 = 0.0f;
+        car->D_x = 0.0f;
         car->D_y = 0.0f;
     }
     if (!record->in_tunnel)
-        speed = car->V_z_48 - car->UV_20_304 * (f32)unk_80142726 * 20.0f;
+        speed = car->V_z - car->UV_20 * (f32)wind_level * 20.0f;
     else
-        speed = car->V_z_48;
+        speed = car->V_z;
     spec = car->tires;
     if (car->flags & 0x10) {
-        base = unk_801243CC;
+        base = drag_base_flagged;
         k = 10.0f;
     } else {
         base = 30.0f;
         k = spec->drag_quad;
     }
     if (speed > 0.0f)
-        car->D_z_60 = -(spec->drag_const + base + k * speed * speed);
+        car->D_z = -(spec->drag_const + base + k * speed * speed);
     else
-        car->D_z_60 = spec->drag_const + base + k * speed * speed;
-    if (car->state_3F8) {
-        s32 row = car->kind == 2 ? car->slot_7C6 + 1 : 0;
+        car->D_z = spec->drag_const + base + k * speed * speed;
+    if (car->wing_deployed) {
+        s32 row = car->kind == 2 ? car->slot + 1 : 0;
         s8 index = car_param_idx.v[nat_idx((s32)((u32)row * 13u + car->car_type), sizeof car_param_idx.v)];
 
-        car->D_z_60 = car->D_z_60 * NAT_AT(arr_8011416C, index);
+        car->D_z = car->D_z * NAT_AT(wing_drag_scale, index);
     }
     if (code[3] == 1 && code[2] == 1)
-        car->D_z_60 = car->D_z_60 + unk_80114160 * (unk_80142DB0 == 2 ? unk_801243D0 : 1.0f - car->torque_scale) * speed;
+        car->D_z = car->D_z + dirt_drag_coef * (cheat_super_tires == 2 ? dirt_drag_coef_super_tires : 1.0f - car->torque_scale) * speed;
     else if (code[3] == 2 && code[2] == 2)
-        car->D_z_60 = car->D_z_60 + unk_80114164 * (unk_80142DB0 == 2 ? unk_801243D4 : 1.0f - car->torque_scale) * speed;
+        car->D_z = car->D_z + water_drag_coef * (cheat_super_tires == 2 ? water_drag_coef_super_tires : 1.0f - car->torque_scale) * speed;
     else
-        car->D_z_60 = car->D_z_60 + unk_80114168 * (unk_80142DB0 == 2 ? 0.0f : car->torque_scale) * speed;
+        car->D_z = car->D_z + pavement_drag_coef * (cheat_super_tires == 2 ? 0.0f : car->torque_scale) * speed;
 }
 
 PPRet pp_thunk_phys_phase_b(const PPArg *a)

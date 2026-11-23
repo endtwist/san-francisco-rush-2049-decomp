@@ -57,7 +57,7 @@ static void *button_texture(int selected)
 {
     s16 id;
 
-    return pp_MBOX_FindTexture_Err(selected ? "BUTTON_SELECT" : "BUTTON", &id, 0, (s8)(lang.unk_0_0 - 1), 1);
+    return pp_MBOX_FindTexture_Err(selected ? "BUTTON_SELECT" : "BUTTON", &id, 0, (s8)(lang.language - 1), 1);
 }
 
 static void set_texture(ResultsRow *row, const void *texture)

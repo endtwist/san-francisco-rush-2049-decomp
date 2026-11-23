@@ -24,10 +24,10 @@ s32 pp_dataInsertSDir(SampleRecord *records, u32 base)
     u16 count;
     u16 i;
     SampleRecord *entry;
-    MX_CHECK_COUNT(data_registry_800385A0.sample_dir_count, arr_800385A8);
-    for (index = 0; index < data_registry_800385A0.sample_dir_count && arr_800385A8[index].records != records; ++index) {}
-    if (index == data_registry_800385A0.sample_dir_count) {
-        if (data_registry_800385A0.sample_dir_count < 8) {
+    MX_CHECK_COUNT(data_sample_registry.sample_dir_count, sample_dir_table);
+    for (index = 0; index < data_sample_registry.sample_dir_count && sample_dir_table[index].records != records; ++index) {}
+    if (index == data_sample_registry.sample_dir_count) {
+        if (data_sample_registry.sample_dir_count < 8) {
             count = 0;
             entry = records;
             while (entry->identifier != 65535) {
@@ -36,14 +36,14 @@ s32 pp_dataInsertSDir(SampleRecord *records, u32 base)
             }
             entry = records;
             pp_hwDisableIrq();
-            arr_800385A8[data_registry_800385A0.sample_dir_count].records = records;
-            arr_800385A8[data_registry_800385A0.sample_dir_count].base = base;
-            arr_800385A8[data_registry_800385A0.sample_dir_count].count = count;
+            sample_dir_table[data_sample_registry.sample_dir_count].records = records;
+            sample_dir_table[data_sample_registry.sample_dir_count].base = base;
+            sample_dir_table[data_sample_registry.sample_dir_count].count = count;
             for (i = 0; i < count; ++i) {
                 entry->references = 0;
                 entry++;
             }
-            data_registry_800385A0.sample_dir_count = data_registry_800385A0.sample_dir_count + 1;
+            data_sample_registry.sample_dir_count = data_sample_registry.sample_dir_count + 1;
             pp_hwEnableIrq();
             return 1;
         }

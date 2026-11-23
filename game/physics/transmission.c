@@ -20,8 +20,8 @@ void transmission(Car *m);
 /* transmission @ 0x800E2C70 */
 void transmission(Car *m)
 {
-    m->transratio = m->params->unk_C * gear_ratios.v[NAT_IDX(m->transmission_type * 6 + m->gear_3F4, 48)];
-    m->totalratio = m->tires->unk_A4 * m->transratio;
+    m->transratio = m->params->trans_ratio_gain * gear_ratios.v[NAT_IDX(m->transmission_type * 6 + m->gear, 48)];
+    m->totalratio = m->tires->dwratio * m->transratio;
 }
 
 PPRet pp_thunk_transmission(const PPArg *a)

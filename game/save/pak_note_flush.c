@@ -8,7 +8,7 @@
  * recomputes the port flag, and the result is 1.
  * A write error e becomes the status word paks[port].status = pp_pak_err_map(e). With mode != 0 the function then returns 0 at once.
  * With mode == 0 the status is replaced by 3 (no pak: rumble pak present, or the port enabled with retained_9 clear) or 2 (port not
- * enabled), the pak lock is released, the error callback (pak_80144008.error_callback) is called as (port, status, 0, 0, &retry,
+ * enabled), the pak lock is released, the error callback (pak_error_hook.error_callback) is called as (port, status, 0, 0, &retry,
  * &abort, 0) with pak.error_port = port around it, the lock is taken again (the queue is created on first use) and the same write
  * is repeated while the callback sets `retry`; otherwise the flag is cleared as above and the result is 0.
  *
@@ -33,7 +33,7 @@
 #include "save/pak_pfs.h"
 s32 pp_pak_err_map(s32 error);
 
-extern void pak_error_box_show(s32 port, s32 mode, s8 *flag_a, s8 *flag_b, u32 poll);   /* frontend/pak_error_box.c: the error callback (pak_80144008.error_callback) on typed flags */
+extern void pak_error_box_show(s32 port, s32 mode, s8 *flag_a, s8 *flag_b, u32 poll);   /* frontend/pak_error_box.c: the error callback (pak_error_hook.error_callback) on typed flags */
 
 s32 pak_note_flush(PakNoteHandle *h, s32 mode);
 s32 pak_dirty_next(PakNoteHandle *h, u32 *len, u32 *off, u32 *ptr);
@@ -91,7 +91,7 @@ s32 pak_note_flush(PakNoteHandle *h, s32 mode)
             if (mode == 0) {
                 if (pk->rumble_pak != 0) {
                     pk->status = 3;
-                } else if (pk->enabled != 0 && pk->retained_9 == 0) {
+                } else if (pk->enabled != 0 && pk->file_table_valid == 0) {
                     pk->status = 3;
                 } else if (pk->enabled == 0) {
                     pk->status = 2;

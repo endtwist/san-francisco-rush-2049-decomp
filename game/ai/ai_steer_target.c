@@ -35,9 +35,9 @@ f32 pp_vec3_length(const f32 *v);
 void ai_moving_body_slow_factor(const Car *car, f32 *out);
 void pp_ai_steer_target(s32 n_in);
 
-_Static_assert(offsetof(CarData, unk_330) == offsetof(CarData, nav_target_328) + 2 * sizeof(f32) && offsetof(CarData, unk_32C) == offsetof(CarData, nav_target_328) + sizeof(f32),
+_Static_assert(offsetof(CarData, nav_target_z) == offsetof(CarData, nav_target_x) + 2 * sizeof(f32) && offsetof(CarData, nav_target_y) == offsetof(CarData, nav_target_x) + sizeof(f32),
                "the target point is not three consecutive floats");
-_Static_assert(offsetof(Car, reckon_UV_22) == offsetof(Car, reckon_UV_00) + 8 * sizeof(f32) && offsetof(Car, reckon_UV_20_7B8) == offsetof(Car, reckon_UV_00) + 6 * sizeof(f32),
+_Static_assert(offsetof(Car, reckon_UV_22) == offsetof(Car, reckon_UV_00) + 8 * sizeof(f32) && offsetof(Car, reckon_UV_20) == offsetof(Car, reckon_UV_00) + 6 * sizeof(f32),
                "the car's basis is not nine consecutive floats");
 
 /* the point index and the path of the navigation record: the high halves of the words nav_point and route */
@@ -56,7 +56,7 @@ void pp_ai_steer_target(s32 n_in)
     s16 n = (s16)n_in;
     Car *car = &NAT_AT(cars, n);
     CarData *rec = &NAT_AT(game_car, n);
-    f32 *target = &rec->nav_target_328;
+    f32 *target = &rec->nav_target_x;
     f32 *prev = NAT_AT(ai_prev, n).v;
     f32 *base = NAT_AT(ai_base, n).v;
     const Car *last = car;
@@ -68,7 +68,7 @@ void pp_ai_steer_target(s32 n_in)
     for (k = 0; k < 3; k++)
         d[k] = target[k] - car->reckonRWR[k];
     mat3_mul_vec3(d, l, &car->reckon_UV_00);
-    if (car->idt_638_ == 0.0f || car->magvel_3F0 < ai_path_consts[AI_STEER_MIN_SPEED]) {
+    if (car->idt_638_ == 0.0f || car->magvel < ai_path_consts[AI_STEER_MIN_SPEED]) {
         car->avoid_ok = 0;
         l[0] = 0.0f;
         rec->nav_target_speed = 100.0f;
@@ -79,7 +79,7 @@ void pp_ai_steer_target(s32 n_in)
     }
     pt = ai_route_point(path_of(rec), point_of(rec));
     f = (f32)pt.speed * ai_path_consts[AI_SPEED_FLAG_UNIT];
-    if (car->magvel_3F0 < f * 0.5f) {
+    if (car->magvel < f * 0.5f) {
         NlRoutePt8 pt2;
 
         l[0] = l[0] * ai_path_consts[AI_SLOW_TARGET_X];
@@ -100,7 +100,7 @@ void pp_ai_steer_target(s32 n_in)
     }
     {
         f32 len = pp_vec3_length(l);
-        f32 g = car->magvel_3F0 * car->dt_634_ / len;
+        f32 g = car->magvel * car->dt_634_ / len;
         f32 t[3], raw[3], mypos[3];
         f32 factor = 1.0f;          /* k lives in memory: the slow-factor callee gets its address */
         f32 kf;
@@ -116,7 +116,7 @@ void pp_ai_steer_target(s32 n_in)
         for (k = 0; k < 3; k++)
             mypos[k] = car->reckonRWR[k];
         for (i = 0; i < num_cars; i++) {
-            s16 o = NAT_AT(cars, i).slot_7C6;
+            s16 o = NAT_AT(cars, i).slot;
             const Car *oc;
             f32 qx, qz, x;
 

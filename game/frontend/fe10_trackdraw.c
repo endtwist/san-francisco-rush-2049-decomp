@@ -43,7 +43,7 @@ u32 fe_td_venue_box(Blit *e);
 u32 fe_td_arrow(Blit *e);
 u32 fe_td_text(Blit *e);
 
-_Static_assert(offsetof(View, pos_24) == offsetof(View, rot_0) + 9 * sizeof(f32), "View.rot_0 and View.pos_24 are twelve consecutive floats");
+_Static_assert(offsetof(View, eye) == offsetof(View, orientation) + 9 * sizeof(f32), "View.rot_0 and View.pos_24 are twelve consecutive floats");
 _Static_assert(offsetof(fe_ovl_track_rows_t, y) == offsetof(fe_ovl_track_rows_t, x) + sizeof(f32) &&
                offsetof(fe_ovl_track_rows_t, z) == offsetof(fe_ovl_track_rows_t, y) + sizeof(f32), "a row's x, y, z are three consecutive floats");
 
@@ -94,7 +94,7 @@ u32 fe_td_venue_box(Blit *e)
         hide = row->alpha == 0;
     if (pp_blit_hide_set(e, hide) != 0)
         return 1;
-    title_pos_calc(0, &row->x, views[0].rot_0, NULL, xy);
+    title_pos_calc(0, &row->x, views[0].orientation, NULL, xy);
     w = e->width;
     h = e->height;
     e->x = (s16)(xy[0] - w / 2);
@@ -121,13 +121,13 @@ u32 fe_td_venue_box(Blit *e)
         e->bot = (s16)(e->bot + h4);
         wm = e->width - 1;
         if (kind == 0xE)
-            e->right = (s16)((s32)((u32)wm * (u32)(s32)unk_8013F1D8) / 3);
+            e->right = (s16)((s32)((u32)wm * (u32)(s32)fog_level) / 3);
         else if (kind == 0xF)
-            e->right = (s16)((s32)((u32)wm * (u32)(s32)unk_80142726) / 4);
+            e->right = (s16)((s32)((u32)wm * (u32)(s32)wind_level) / 4);
         else if (kind == 0x12)
             e->right = (s16)((s32)((u32)wm * (u32)(s32)diff) / 5);
         else if (kind == 0x13)
-            e->right = (s16)((s32)((u32)wm * (u32)(s32)unk_80150EFC.unk_0) / 2);
+            e->right = (s16)((s32)((u32)wm * (u32)(s32)catchup_setting.catchup_mode) / 2);
     }
     pp_UpdateBlit(e);
     return 1;
@@ -192,7 +192,7 @@ u32 fe_td_arrow(Blit *e)
 /* the colour of a row part: the menu shadow colour, then colour 1 near / 0x16 far */
 static void colour(int near)
 {
-    pp_text_shadow_set(text_801146BC.menu_shadow_a, text_801146BC.menu_shadow_b);
+    pp_text_shadow_set(text_defaults.menu_shadow_a, text_defaults.menu_shadow_b);
     pp_text_color_set(near ? 1 : 0x16);
 }
 
@@ -205,7 +205,7 @@ static void text_row(const fe_ovl_track_rows_t *row, u32 alpha, s32 *x, s32 *y)
     int near;
 
     screen_fade_set((f32)alpha);
-    title_pos_calc(0, &row->x, views[0].rot_0, NULL, xy);
+    title_pos_calc(0, &row->x, views[0].orientation, NULL, xy);
     k = 35.0f * fe_ovl.track_select_row_scale;
     px = (f32)xy[0];
     *y = xy[1];
@@ -244,10 +244,10 @@ static void row_value(u8 *buf, s32 kind, s32 x, s32 y)
             put(x, y, lang_str(0x30));
         break;
     }
-    case 4: put(x, y, onoff(0x48, options.unk_21 != 0)); break;
+    case 4: put(x, y, onoff(0x48, options.stunt_toggle != 0)); break;
     case 5: print_int(buf, x, y, options.stunt_score_limit); break;
     case 6: print_int(buf, x, y, options.stunt_time_limit_minutes); break;
-    case 7: print_int(buf, x, y, options.unk_24); break;
+    case 7: print_int(buf, x, y, options.stunt_count_limit); break;
     case 8:
         if (options.battle_win_type == 1)
             put(x, y, lang_str(0x340));
@@ -272,7 +272,7 @@ static void row_value(u8 *buf, s32 kind, s32 x, s32 y)
                 put(x, y, onoff(0x20, b != 0));
         }
         break;
-    case 17: print_int(buf, x, y, unk_80142724); break;
+    case 17: print_int(buf, x, y, extra_cars); break;
     case 20: put(x, y, onoff(0x20, elimination_rule != 0)); break;
     default: break;
     }
@@ -291,14 +291,14 @@ u32 fe_td_text(Blit *e)
         return 1;
     pp_text_depth_set(0.0f);
     pp_text_mode_set(0, 1);
-    title_pos_calc(0, &fe_ovl_track_rows[42].x, views[0].rot_0, NULL, xy);
+    title_pos_calc(0, &fe_ovl_track_rows[42].x, views[0].orientation, NULL, xy);
     x = xy[0];
     y = xy[1];
     pp_font_size_set(0xD);
     pp_text_color_set(1);
     pp_text_sprintf(buf, lang_str(0xB4), none);
     put(pp_text_center_x(buf, (s16)x), y, buf);
-    if (unk_80156994 == 0 && track_index == 5) {
+    if (expansion_pak == 0 && track_index == 5) {
         f32 pitch = fe_ovl.track_select_row_pitch * fe_ovl.track_select_row_scale;
         f32 node[3];
         const u8 *str;
@@ -307,7 +307,7 @@ u32 fe_td_text(Blit *e)
         node[1] = fe_ovl_track_rows[0].y - pitch;
         node[2] = fe_ovl_track_rows[0].z;
         pp_font_size_set(0xB);
-        title_pos_calc(0, node, views[0].rot_0, NULL, xy);
+        title_pos_calc(0, node, views[0].orientation, NULL, xy);
         str = lang_str(0x3A0);
         x = xy[0];
         y = xy[1];

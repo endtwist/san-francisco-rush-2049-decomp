@@ -21,15 +21,15 @@ void pp_s3d_running_emitter_add(Emitter *object, f32 distance);
 void pp_s3d_running_emitter_add(Emitter *object, f32 distance)
 {
     s32 i;
-    arr_8004FDA0_t *group;
-    arr_800502B0_t *current;
-    arr_800502B0_t *previous;
-    arr_800502B0_t *node;
+    S3dGroup *group;
+    S3dRunningNode *current;
+    S3dRunningNode *previous;
+    S3dRunningNode *node;
     for (i = 0; i < s3d.group_count; i++) {
-        if (NAT_AT(arr_8004FDA0, i).identifier == object->group)
+        if (NAT_AT(s3d_groups, i).identifier == object->group)
             break;
     }
-    group = &NAT_AT(arr_8004FDA0, i);
+    group = &NAT_AT(s3d_groups, i);
     if (i == s3d.group_count) {
         group->large = NULL;
         group->active = NULL;
@@ -44,7 +44,7 @@ void pp_s3d_running_emitter_add(Emitter *object, f32 distance)
         previous = current;
         current = current->next;
     }
-    node = &NAT_AT(arr_800502B0, s3d.running_entry_count);
+    node = &NAT_AT(s3d_running_nodes, s3d.running_entry_count);
     if (previous == NULL)
         group->active = node;
     else

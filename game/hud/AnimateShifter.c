@@ -6,7 +6,7 @@
  *
  * ROM: 0x800EF288 (808 bytes)
  * Native: the players are cars[i], the anchors hud_shifter_pos (flat entry n * 4 + i - 4: the table starts at n = 1), the name the language string at +0x330 of lang_text.strs (native/nat_str.h); the
- * gear letter is a local array (nat_frame_local gives it its frame address for text_draw); the lock is arr_801461C0[4].
+ * gear letter is a local array (nat_frame_local gives it its frame address for text_draw); the lock is ghost_port_status[4].
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -33,16 +33,16 @@ s32 pp_AnimateShifter(s32 arg0)
     np = nplayers;
     for (i = 0; i < np; i++) {
         const Car *car = &NAT_AT(cars, i);
-        s32 gear = car->gear_730;
+        s32 gear = car->mainin_gear;
         const HudShifterSlot *at;
         s32 x;
         s32 y;
         s32 w;
         const u8 *name;
 
-        if (hud_80161394.shifter_on == 0) continue;
+        if (hud_shifter_wrong_way.shifter_on == 0) continue;
         if (car->autotrans != 0) continue;
-        if (NAT_AT(game_car, car->slot_7C6).place_locked_EF == 1) continue;
+        if (NAT_AT(game_car, car->slot).place_locked == 1) continue;
         name = nat_str_entry(lang_text.strs, 0x330);
         at = &NAT_AT(hud_shifter_pos, np * 4 + i - 4);
         x = (s16)(at->x - 4);

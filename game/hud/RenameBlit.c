@@ -19,9 +19,9 @@ void pp_RenameBlit(Blit *blit, const u8 *name, s32 preserve)
     blit->name = (u8 *)name;
     if (preserve) {
         /* the texture lookup also fills the blit's texture index (+12) through the address it is given */
-        void *entry = pp_MBOX_FindTexture_Err((const char *)blit->name, (s16 *)&blit->tex_index, 0, (s8)(lang.unk_0_0 - 1), 1);
+        void *entry = pp_MBOX_FindTexture_Err((const char *)blit->name, (s16 *)&blit->tex_index, 0, (s8)(lang.language - 1), 1);
 
-        blit->info = (heap_80097798_16416 *)entry;      /* the directory entry */
+        blit->info = (BlitTexture *)entry;      /* the directory entry */
     } else {
         InitBlit(blit);
     }

@@ -4,7 +4,7 @@
  * Computes the projection from the view's zoom (arctangent and tangent of the
  * zoom).
  *
- * Native: the view is arr_8017A510[idx] (the model's view descriptor; the descriptor pointer the original returns is the descriptor);
+ * Native: the view is view_projections[idx] (the model's view descriptor; the descriptor pointer the original returns is the descriptor);
  * invy is a float member; the arctangent and tangent are ROM routines reached through the registry.
  *
  * ROM: 0x800A5744 (452 bytes)
@@ -17,12 +17,12 @@
 f32 pp_atanf(f32 arg0);
 f32 pp_tanf(f32 x);
 
-arr_8017A510_t *view_projection_set(s32 idx, f32 fovx, f32 fovy, f32 width, f32 height, f32 nearz, f32 farz);
+ViewDesc *view_projection_set(s32 idx, f32 fovx, f32 fovy, f32 width, f32 height, f32 nearz, f32 farz);
 
 /* view_projection_set @ 0x800A5744 */
-arr_8017A510_t *view_projection_set(s32 idx, f32 fovx, f32 fovy, f32 width, f32 height, f32 nearz, f32 farz)
+ViewDesc *view_projection_set(s32 idx, f32 fovx, f32 fovy, f32 width, f32 height, f32 nearz, f32 farz)
 {
-    arr_8017A510_t *v = &arr_8017A510[NAT_IDX(idx, 4)];
+    ViewDesc *v = &view_projections[NAT_IDX(idx, 4)];
     f32 fx;
     f32 fy;
     f32 h;

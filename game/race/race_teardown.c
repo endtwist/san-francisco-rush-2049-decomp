@@ -4,7 +4,7 @@
  * Stops the sounds, runs the records screen, resets the car sounds, frees the
  * sound listeners and entities, and requests the next game state.
  *
- * Native: the state is the model's roots (num_cars, cars[].slot_7C6, players_hud_blit, freelist, no_hud, nplayers, gstate_next); the sound
+ * Native: the state is the model's roots (num_cars, cars[].slot, players_hud_blit, freelist, no_hud, nplayers, gstate_next); the sound
  * command node is a SndCmdSlot (as results_menu_input posts it); every callee is a direct call (the front-end screen dispatch is fe_after_title_screen). No session calls the function: its evidence is targeted cases.
  *
  * ROM: 0x800D5A04 (428 bytes)
@@ -58,7 +58,7 @@ void race_teardown(void)
         players_hud_blit = NULL;
     }
     for (i = 0; i < num_cars; i++)
-        pp_car_sound_reset(cars[NAT_IDX(i, 9)].slot_7C6);
+        pp_car_sound_reset(cars[NAT_IDX(i, 9)].slot);
     pp_players_frame_update();
     pp_snd_listeners_free();
     while (freelist != NULL)

@@ -6,7 +6,7 @@
  * matrix whose rows are (-b, 0, a), (0, 1, 0) and (-a, 0, -b) into the output.
  *
  * Native: the output is a Mtx4F (the caller passes billboard_mtx); elements 2 and 10 of the camera matrix are look_mtx.f[2] and
- * look_mtx.f[10] (the only two words of it any port reads here), the length limit is unk_80123B00.
+ * look_mtx.f[10] (the only two words of it any port reads here), the length limit is billboard_yaw_min_len.
  *
  * ROM: 0x8009E9D8 (144 bytes)
  */
@@ -24,7 +24,7 @@ void billboard_yaw_mtx(Mtx4F *m)
     f32 b = look_mtx.f[10];
     f32 len = sqrtf(a * a + b * b);
 
-    if (len < unk_80123B00) {
+    if (len < billboard_yaw_min_len) {
         a = 0.0f;
         b = 1.0f;
     } else {

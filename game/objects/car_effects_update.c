@@ -48,29 +48,29 @@ void pp_car_effects_update(s16 player_w)
 
     elapsed = (f32)((u64)rdptime * (u64)64 / 3000);
     if (ticks_per_sec == 5.0e1f) {
-        crash_effect_early = (s8)(elapsed < unk_80123C10);
+        crash_effect_early = (s8)(elapsed < crash_effect_early_limit_50hz);
     } else if (num_humans >= 2) {
-        crash_effect_early = (s8)(elapsed < unk_80123C14);
+        crash_effect_early = (s8)(elapsed < crash_effect_early_limit_multi);
     } else {
-        crash_effect_early = (s8)(elapsed < unk_80123C18);
+        crash_effect_early = (s8)(elapsed < crash_effect_early_limit_single);
     }
-    if (car->flags_E8 & 96)
+    if (car->flags & 96)
         SPAWN(player_w, 4, 0);
     if (effects[0] == 2)
         SPAWN(player_w, 0, 1);
-    else if (car->flags_E8 & 262144)
+    else if (car->flags & 262144)
         SPAWN(player_w, 0, 0);
     if (effects[1] == 2)
         SPAWN(player_w, 1, 1);
-    else if (car->flags_E8 & 524288)
+    else if (car->flags & 524288)
         SPAWN(player_w, 1, 0);
     if (effects[2] == 2)
         SPAWN(player_w, 2, 1);
-    else if (car->flags_E8 & 65536)
+    else if (car->flags & 65536)
         SPAWN(player_w, 2, 0);
     if (effects[3] == 2)
         SPAWN(player_w, 3, 1);
-    else if (car->flags_E8 & 131072)
+    else if (car->flags & 131072)
         SPAWN(player_w, 3, 0);
     for (i = 0; i < CAR_SLOT_COUNT; i++, callback++) {
         if (callback->cb != NULL)

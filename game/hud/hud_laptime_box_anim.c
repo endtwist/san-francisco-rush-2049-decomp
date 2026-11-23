@@ -50,7 +50,7 @@ s32 pp_hud_laptime_box_anim(Blit *blit)
         if (!hide) {
             hide = (nat_f32_bits(NAT_AT(laptime_timer, player)) >> 24) == 0;
             if (!hide) {
-                hide = NAT_AT(game_car, player).place_locked_EF == 1;
+                hide = NAT_AT(game_car, player).place_locked == 1;
             }
         }
     }

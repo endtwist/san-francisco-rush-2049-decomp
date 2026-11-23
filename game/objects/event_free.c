@@ -9,7 +9,7 @@
  *
  * ROM: 0x80098874 (100 bytes)
  *
- * Native: the entry is an event node (heap_800992AC_384: handle at +8, busy +12, active +13); the two list operations are the
+ * Native: the entry is an event node (EventNode: handle at +8, busy +12, active +13); the two list operations are the
  * event list helpers of nat_event.h on the list headers of the model (as in event_post).
  */
 #include "pp_rt.h"
@@ -17,10 +17,10 @@
 #include "native/nat.h"
 #include "native/nat_event.h"
 
-void pp_event_free(heap_800992AC_384 *ev);
+void pp_event_free(EventNode *ev);
 
 /* event_free @ 0x80098874 */
-void pp_event_free(heap_800992AC_384 *ev)
+void pp_event_free(EventNode *ev)
 {
     ev->handle = (u32)((s32)ev->handle & snd_handle.index_mask);
     if (ev->active != 0) {
@@ -34,7 +34,7 @@ void pp_event_free(heap_800992AC_384 *ev)
 PPRet pp_thunk_event_free(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_event_free((heap_800992AC_384 *)nat_obj_at(NAT_SID_heap_800992AC_384, a[0].v.i));
+    pp_event_free((EventNode *)nat_obj_at(NAT_SID_EventNode, a[0].v.i));
     return r;
 }
 const PPPortInfo pp_info_event_free = { "event_free", 0x80098874u, "i", 'v', 32, pp_thunk_event_free, 'g' };

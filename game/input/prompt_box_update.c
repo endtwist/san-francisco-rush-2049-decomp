@@ -155,7 +155,7 @@ void pp_prompt_box_update(s32 player, s8 *flag_a, s8 *flag_b, s8 *done, NatPromp
         }
     }
     memset(frame, 0, sizeof frame);
-    slot->unk_20 = (s32)any_edge;
+    slot->edge = (s32)any_edge;
     slot->held = (s32)any_cur;
     font_locked(11);
     text_color(1);
@@ -224,33 +224,33 @@ void pp_prompt_box_update(s32 player, s8 *flag_a, s8 *flag_b, s8 *done, NatPromp
         title_draw(player, idx, frame + 1500);
         break;
     case 10:
-        if (slot->unk_20 & 2048) {
-            pp_menu_input_sound_updown(slot->unk_20);
+        if (slot->edge & 2048) {
+            pp_menu_input_sound_updown(slot->edge);
             if (slot->enabled != 0) {
                 slot->enabled = 0;
-                slot->unk_2 = 1;
-            } else if (slot->unk_2 != 0) {
-                slot->unk_2 = 0;
+                slot->option_b_selected = 1;
+            } else if (slot->option_b_selected != 0) {
+                slot->option_b_selected = 0;
             } else {
                 slot->enabled = 1;
             }
         }
-        if (slot->unk_20 & 1024) {
-            pp_menu_input_sound_updown(slot->unk_20);
+        if (slot->edge & 1024) {
+            pp_menu_input_sound_updown(slot->edge);
             if (slot->enabled != 0) {
                 slot->enabled = 0;
-            } else if (slot->unk_2 != 0) {
-                slot->unk_2 = 0;
+            } else if (slot->option_b_selected != 0) {
+                slot->option_b_selected = 0;
                 slot->enabled = 1;
             } else {
-                slot->unk_2 = 1;
+                slot->option_b_selected = 1;
             }
         }
-        if (slot->unk_20 & 2) {
+        if (slot->edge & 2) {
             (void)pp_snd_play(37, 0, 1, 0);
             slot->busy = 1;
         }
-        pp_prompt_box_title_three_options_draw(slot->enabled, player, idx, slot->unk_2, STRS(472), STRS(944), MENU(52), MENU_NEXT(52));
+        pp_prompt_box_title_three_options_draw(slot->enabled, player, idx, slot->option_b_selected, STRS(472), STRS(944), MENU(52), MENU_NEXT(52));
         break;
     case 11:
         if ((u32)slot->deadline < (u32)sched.retrace_count) {
@@ -280,7 +280,7 @@ void pp_prompt_box_update(s32 player, s8 *flag_a, s8 *flag_b, s8 *done, NatPromp
     if (slot->busy != 0) {
         slot->mode = 0;
         *flag_a = slot->enabled;
-        *flag_b = slot->unk_2;
+        *flag_b = slot->option_b_selected;
         players_apply(slot);
     }
 }

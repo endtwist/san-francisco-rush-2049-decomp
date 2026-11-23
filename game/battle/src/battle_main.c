@@ -49,7 +49,7 @@ void battle_pickup_handler(LevelObject *obj)
     pl = BATTLE_PLAYER(p);
     obj->flags = (u8)(v1 & 0xFFFFFFF9u);
     car = BATTLE_CAR(p);
-    if (pl->flags_E8 & 0x10u) {
+    if (pl->flags & 0x10u) {
         obj->flags = (u8)((v1 & 0xFFFFFFF9u) | 2u);
         return;
     }
@@ -93,7 +93,7 @@ void battle_pickup_handler(LevelObject *obj)
         f32 f2;
         f32 f14;
 
-        car->BODYR_1_z_108 = f0;
+        car->BODYR_1_z = f0;
         car->BODYR_0_z = f0;
         f2 = b->rear;
         f14 = f2 < f0 ? car->BODYR_0_z : f2;
@@ -189,13 +189,13 @@ static void pickup_respawn(f32 *timer, s8 *slot_index, s32 marker, s32 type, u16
 /* health pickup (type 353), rand(10) + 5 s, marker 4, model sprite 353 */
 void battle_health_respawn(void)
 {
-    pickup_respawn(&pick_tab.timer_health, &pick_tab.slot_health, 4, 0x161, NAT_AT(texframes, 353).tex_id_0, 10.0f, 5.0f);
+    pickup_respawn(&pick_tab.timer_health, &pick_tab.slot_health, 4, 0x161, NAT_AT(texframes, 353).res_id, 10.0f, 5.0f);
 }
 
 /* shield pickup (type 359), rand(60) + 90 s, marker 3, model sprite 359 */
 void battle_shield_respawn(void)
 {
-    pickup_respawn(&pick_tab.timer_shield, &pick_tab.slot_shield, 3, 0x167, NAT_AT(texframes, 359).tex_id_0, 60.0f, 90.0f);
+    pickup_respawn(&pick_tab.timer_shield, &pick_tab.slot_shield, 3, 0x167, NAT_AT(texframes, 359).res_id, 60.0f, 90.0f);
 }
 
 /* Battle pickup / armour pass (after battle_frame in game mode 6): health and shield respawn, then for each human player with armour (flag 1) the flash state
@@ -253,7 +253,7 @@ void battle_pickups_frame(void)
         if (v1 > 0)
             pl->pl_3a0 = (u8)(v1 - 1);
     }
-    pickup_respawn(&pick_tab.timer_armour, &pick_tab.slot_armour, 2, 0x162, NAT_AT(texframes, 354).tex_id_0, 60.0f, 90.0f);
+    pickup_respawn(&pick_tab.timer_armour, &pick_tab.slot_armour, 2, 0x162, NAT_AT(texframes, 354).res_id, 60.0f, 90.0f);
 }
 
 /* Pickup table setup (at race start): keep_array == 0 allocates the slot array (count * 8 bytes of the game heap); every object of the level list with flag 0x20

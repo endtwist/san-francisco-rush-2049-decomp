@@ -7,8 +7,8 @@
  *
  * ROM: 0x800F1210 (1816 bytes)
  *
- * Native: the current mode is cur_80140B20, the box handles are the `handle` members of results_boxes[4] (one per human player),
- * results_80146208 (mode 2), results_menu_boxes[3] (mode 4: title and two panels) and results_title_boxes[2] (mode 5), the
+ * Native: the current mode is results_screen_mode, the box handles are the `handle` members of results_boxes[4] (one per human player),
+ * results_sound_box (mode 2), results_menu_boxes[3] (mode 4: title and two panels) and results_title_boxes[2] (mode 5), the
  * per-player rectangles are results_player_boxes[(nplayers - 1) * 4 + player] (ResultsBox: x, y, w, h), the mode-5 table selector is
  * results.record_kind, the title string comes out of lang_text as in results_standings_text, the ghost save row is ghost_save_row and the
  * ghost's port byte ghost.save_port. A box handle is the box record ui_box_create answers (a pointer into the UI box table); the looping blit is a
@@ -21,7 +21,7 @@
 #include "native/nat_idx.h"
 #include "native/nat_str.h"
 #include "native/nat_locks.h"
-void pp_ui_box_release(arr_80116DE4_t *box);
+void pp_ui_box_release(UiBox *box);
 void RemoveBlit(Blit *blit);
 void bv_deadline_set(f32 secs);   /* boot/boot_vi.c: the frame deadline */
 Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits);
@@ -29,7 +29,7 @@ s32 pp_text_width(const u8 *str, s16 maxlen);
 s16 pp_text_line_height(void);
 void pp_results_standings_text(void);
 void pp_results_boxes_free(void);
-arr_80116DE4_t * pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
+UiBox * pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
 s32 pp_text_font_set(s32 selection);
 void pp_ghost_record_match(s32 idx);
 
@@ -37,7 +37,7 @@ void pp_ghost_record_match(s32 idx);
 #define RESULTS_BOX_ROWS 16
 
 /* a registered box handle: released and cleared when set */
-static void box_clear(arr_80116DE4_t **handle)
+static void box_clear(UiBox **handle)
 {
     if (*handle != NULL) {
         pp_ui_box_release(*handle);
@@ -45,7 +45,7 @@ static void box_clear(arr_80116DE4_t **handle)
     }
 }
 
-static arr_80116DE4_t *box_create(s32 x, s32 y, s32 right, s32 bottom, u32 colour)
+static UiBox *box_create(s32 x, s32 y, s32 right, s32 bottom, u32 colour)
 {
     return pp_ui_box_create(x, y, right, bottom, colour, 0, 0, 0);
 }
@@ -57,7 +57,7 @@ static void player_boxes_make(void)
     s32 i;
 
     for (i = 0; i < num_humans; i++) {
-        arr_80116DE4_t **handle = &results_boxes[nat_idx(i, 4)].handle;
+        UiBox **handle = &results_boxes[nat_idx(i, 4)].handle;
         const ResultsBox *rect;
 
         if (*handle != NULL)
@@ -69,7 +69,7 @@ static void player_boxes_make(void)
 }
 
 /* the title box: centred on the width of the string `obj` */
-static arr_80116DE4_t *title_box_make(const u8 *obj)
+static UiBox *title_box_make(const u8 *obj)
 {
     s32 width = pp_text_width(obj, -1);
     s32 line = pp_text_line_height();
@@ -82,7 +82,7 @@ void pp_results_screen_mode_set(s32 mode);
 
 void pp_results_screen_mode_set(s32 mode)
 {
-    s32 cur = cur_80140B20;
+    s32 cur = results_screen_mode;
     s32 shown;
     s32 i;
 
@@ -91,7 +91,7 @@ void pp_results_screen_mode_set(s32 mode)
     if (snd_1148CC != NULL) {
         RemoveBlit(snd_1148CC);
         snd_1148CC = NULL;
-        cur = cur_80140B20;
+        cur = results_screen_mode;
     }
     switch (cur) {                                   /* tear down the old mode */
     case 1:
@@ -100,7 +100,7 @@ void pp_results_screen_mode_set(s32 mode)
             box_clear(&results_boxes[nat_idx(i, 4)].handle);
         break;
     case 2:
-        box_clear(&results_80146208.sound_handles);
+        box_clear(&results_sound_box.sound_handles);
         break;
     case 4:
         for (i = 0; i < 3; i++)
@@ -111,22 +111,22 @@ void pp_results_screen_mode_set(s32 mode)
             box_clear(&results_title_boxes[i].handle);
         break;
     }
-    cur_80140B20 = mode;
+    results_screen_mode = mode;
     shown = mode;
     switch (mode) {                                  /* set up the new mode */
     case 0:
         pp_results_boxes_free();
-        shown = cur_80140B20;
+        shown = results_screen_mode;
         break;
     case 1:
     case 3:
         player_boxes_make();
-        shown = cur_80140B20;
+        shown = results_screen_mode;
         break;
     case 2:
-        results_80146208.sound_handles = box_create(0x53, 0x46, 0xED, 0x88, 0xC0u);
+        results_sound_box.sound_handles = box_create(0x53, 0x46, 0xED, 0x88, 0xC0u);
         bv_deadline_set(600.0f);
-        shown = cur_80140B20;
+        shown = results_screen_mode;
         break;
     case 4:
         if (results_menu_boxes[0].handle == NULL) {
@@ -152,7 +152,7 @@ void pp_results_screen_mode_set(s32 mode)
         ghost.save_port = 0;
         for (i = 0; i != 4; i++)
             pp_ghost_record_match(i);
-        shown = cur_80140B20;
+        shown = results_screen_mode;
         break;
     case 5:
         results.record_kind = game_mode == 2 ? 2 : 0;
@@ -167,7 +167,7 @@ void pp_results_screen_mode_set(s32 mode)
         if (results_title_boxes[1].handle == NULL)
             results_title_boxes[1].handle = box_create(8, 0x4B, 0x138, 0xC8, 0xB0u);
         bv_deadline_set(game_mode == 2 ? 30.0f : 15.0f);
-        shown = cur_80140B20;
+        shown = results_screen_mode;
         break;
     }
     if (shown != 0)

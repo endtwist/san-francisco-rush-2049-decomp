@@ -10,7 +10,7 @@
  *
  * ROM: 0x80097CA0 (2228 bytes)
  *
- * Native: the voice slots are heap_800A4CB8_384 records and the requests heap_800A4CB8_1536 nodes (nat_voice.h); the counts of released voices are
+ * Native: the voice slots are VoiceSlot records and the requests VoiceReq nodes (nat_voice.h); the counts of released voices are
  * voice_release_history[5], the running total snd_voices_total. The original walks the requests newest first through their back links and reads the link
  * before it may move the node, as the loops here do. The synth calls (sndFXKeyOff, snd_fx_volume, sndFXCheck, snd_fx_panning, snd_fx_surround_pan,
  * snd_fx_doppler) and voice_request_stop are called directly (the key-off and volume calls repeat the handle in an extra register argument of the original,
@@ -24,7 +24,7 @@
 #include "native/nat.h"
 #include "native/nat_voice.h"
 void pp_snd_set_mono(u8 value);
-s32 pp_snd_voice_start(rec57_t *voice, f32 volume, f32 pan);
+s32 pp_snd_voice_start(VoiceSlotView *voice, f32 volume, f32 pan);
 
 void pp_voices_update(void);
 s32 pp_sndFXKeyOff(u32 identifier);
@@ -39,14 +39,14 @@ void pp_voice_request_stop(s32 handle);
 enum { REQ_START = 0, REQ_STOP = 2, REQ_PARAMS = 3, REQ_MONO = 4 };
 
 /* A request that is done goes back to the pool. */
-static void request_release(heap_800A4CB8_1536 *req)
+static void request_release(VoiceReq *req)
 {
     voice_req_release(req);
 }
 
 /* The request could not be carried out now: count the attempt, hold back the other requests for the voice for this call, and give up on it after ten
  * attempts unless it is a start request. */
-static void request_defer(heap_800A4CB8_1536 *req)
+static void request_defer(VoiceReq *req)
 {
     req->busy = (u8)(req->busy + 1);
     if (req->key_s32 != NULL)
@@ -57,7 +57,7 @@ static void request_defer(heap_800A4CB8_1536 *req)
 
 /* A stop request: key the synth voice off (once) and free the slot when the synth no longer holds the voice. Returns 1 when the request is done, 0 when
  * it has to be tried again. */
-static s32 voice_stop_run(heap_800A4CB8_384 *voice)
+static s32 voice_stop_run(VoiceSlot *voice)
 {
     s32 done = 1;
 
@@ -82,7 +82,7 @@ static s32 voice_stop_run(heap_800A4CB8_384 *voice)
 
 /* A parameter request: the volume, the pan, the surround pan and the doppler ratio of the synth voice, each set only when the request carries a value
  * (-2 means none). Returns 0 when the synth refused one of them (the request is tried again), else 1. */
-static s32 voice_params_run(heap_800A4CB8_1536 *req, heap_800A4CB8_384 *voice)
+static s32 voice_params_run(VoiceReq *req, VoiceSlot *voice)
 {
     f32 f;
 
@@ -112,9 +112,9 @@ static s32 voice_params_run(heap_800A4CB8_1536 *req, heap_800A4CB8_384 *voice)
 }
 
 /* One request of the queue (the node `req`): run it, then release it or defer it. */
-static void request_run(heap_800A4CB8_1536 *req)
+static void request_run(VoiceReq *req)
 {
-    heap_800A4CB8_384 *voice = req->key_s32;
+    VoiceSlot *voice = req->key_s32;
 
     if (voice != NULL && voice->stopping != 0 && req->kind != REQ_STOP) {
         request_release(req);
@@ -156,9 +156,9 @@ static void request_run(heap_800A4CB8_1536 *req)
 /* voices_update @ 0x80097CA0 */
 void pp_voices_update(void)
 {
-    heap_800A4CB8_1536 *req;
-    heap_800A4CB8_1536 *previous;
-    heap_800A4CB8_384 *voice;
+    VoiceReq *req;
+    VoiceReq *previous;
+    VoiceSlot *voice;
     s32 count;
     s32 i;
     s32 marked;
@@ -174,7 +174,7 @@ void pp_voices_update(void)
 
     /* a staged stop is pending: stop the marked voices that are still running, up to a quarter of the voices */
     if (voice_handle_state.stop_pending != 0) {
-        count = snd_voices_801460F4.count;
+        count = snd_voice_slot_count.count;
         marked = 0;
         for (i = 0; i < count; i++) {
             voice = voice_slot((u32)i);

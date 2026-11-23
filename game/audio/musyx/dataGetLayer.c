@@ -1,10 +1,10 @@
 /*
  * dataGetLayer — MusyX: looks up a layer table by id.
  *
- * Binary-searches the sorted layer table (arr_8003CE20, layer_count entries).
+ * Binary-searches the sorted layer table (layer_table, layer_count entries).
  * On a hit it stores the layer's entry count through `auxiliary` (a u16
  * pointer) and returns the layer data pointer; otherwise returns 0. The
- * address of the last entry found (or 0) is left in unk_8004269C.
+ * address of the last entry found (or 0) is left in layer_found_entry.
  *
  * ROM: 0x80016F80 (152 bytes)
  */
@@ -18,17 +18,17 @@ const u8 *pp_dataGetLayer(u16 key, u16 *auxiliary);
 
 const u8 *pp_dataGetLayer(u16 key, u16 *auxiliary)
 {
-    arr_8003CE20_t *entry;
+    LayerEntry *entry;
     const u8 *value;
-    unk_80042694 = key;
-    entry = (arr_8003CE20_t *)pp_sndBSearch(&unk_80042694, &arr_8003CE20[0], data_registry.layer_count, sizeof arr_8003CE20[0], snd_entry_id_compare);
+    layer_search_key = key;
+    entry = (LayerEntry *)pp_sndBSearch(&layer_search_key, &layer_table[0], data_registry.layer_count, sizeof layer_table[0], snd_entry_id_compare);
     if (entry != NULL) {
         *auxiliary = entry->parameter;
         value = entry->payload;
-        unk_8004269C = MX_ADDR(entry);
+        layer_found_entry = MX_ADDR(entry);
         return value;
     }
-    unk_8004269C = 0;
+    layer_found_entry = 0;
     return NULL;
 }
 

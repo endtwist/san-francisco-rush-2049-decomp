@@ -66,7 +66,7 @@ void fe_screen_dispatch(void)
     } else if (state & 8) {
         (attract_state_run)();
     } else if (state & 16) {
-        mirror_b.unk_0_0 = 0;
+        mirror_b.mirrored = 0;
         slot = pp_res_slot_find(54, -1);
         pp_res_models_mirror_apply(slot);
         fe_menu_screen();

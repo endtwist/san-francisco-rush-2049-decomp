@@ -42,7 +42,7 @@ void race_car_reset(s32 action_w, s32 index_w)
     if (elimination_rule != 0 && rec->pl_excluded == 0 && action == 2) {
         rec->pl_excluded = 1;
         car->enabled = 0;
-        race_finish_place(index, rec->time_4);
+        race_finish_place(index, rec->time);
         car->selected = 1;
         return;
     }
@@ -50,7 +50,7 @@ void race_car_reset(s32 action_w, s32 index_w)
         rec->pl_excluded = 0;
     car->selected = 0;
     if (action == 0) {
-        car->camera = game_mode == 2 ? 0 : (s16)slot->selection_5;
+        car->camera = game_mode == 2 ? 0 : (s16)slot->start_place;
         car_place_on_path_model(0, car, 0);
     } else {
         car->camera = (s16)(game_mode == 2 ? 6 : index + 6);
@@ -69,11 +69,11 @@ void race_car_reset(s32 action_w, s32 index_w)
     car->level_vj_level = 0.0f;
     car->tire0_sideforce = 0.0f;
     car->tire0_traction = 0.0f;
-    if (game_mode != 2 || car->slot_7C6 == 0)
+    if (game_mode != 2 || car->slot == 0)
         pp_car_sounds_start(car);
-    if (slot->kind_7 == 6) {
+    if (slot->kind == 6) {
         if (action != 0)
-            car->gear_730 = (f32)car->speed >= 44.0f ? 2 : 1;
+            car->mainin_gear = (f32)car->speed >= 44.0f ? 2 : 1;
         rec->angle = 0.0f;
     }
     running = 1;

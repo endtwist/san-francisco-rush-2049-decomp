@@ -28,7 +28,7 @@ EffectNode *effect_node_alloc(void)
     node->handle = -1;
     node->state = 0;
     node->link = NULL;
-    node->unk_14 = 0;
+    node->callback = 0;
     node->value = 0.0f;
     return node;
 }

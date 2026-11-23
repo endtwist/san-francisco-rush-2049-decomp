@@ -29,7 +29,7 @@ void pp_ui_fill_rect(s32 x0, s32 y0, s32 x1, s32 y1, const u8 *color)
         return;
     gfx2d_emit(0xE7000000u, 0x00000000u);                                           /* gDPPipeSync */
     gfx2d_emit(0xFA000000u, ((u32)color[0] << 24) | ((u32)color[1] << 16) | ((u32)color[2] << 8) | (u32)color[3]);   /* gDPSetPrimColor */
-    ui_8011EACF.fill_alpha = color[3];
+    ui_fill_alpha.fill_alpha = color[3];
     pp_ui_palette_set(color, -1, -1, 0);
     pp_ui_draw_mode_set(1);
     pp_ui_draw_flags_set(16384);

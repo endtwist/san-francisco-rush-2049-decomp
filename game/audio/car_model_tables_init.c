@@ -44,11 +44,11 @@ void pp_car_model_tables_init(s32 for_game)
 {
     s32 i;
     s32 k;
-    s8 last_bank = (s8)(lang.unk_0_0 - 1);
+    s8 last_bank = (s8)(lang.language - 1);
     assert(sizeof car_part_slots / sizeof car_part_slots[0] >= 52);
     for (i = 0; i < 32; i++) {
-        arr_8013F300[i] = (u32)((u16)(((arr_801226C0[i].r << 8) & 63488) | ((arr_801226C0[i].g << 3) & 1984) |
-                                      ((arr_801226C0[i].unk_2 >> 2) & 62) | (0 & 1)) | 1);
+        paint_colors_5551[i] = (u32)((u16)(((paint_colors[i].r << 8) & 63488) | ((paint_colors[i].g << 3) & 1984) |
+                                      ((paint_colors[i].b >> 2) & 62) | (0 & 1)) | 1);
     }
     rgb_four[0] = 11;
     rgb_four[1] = 5;
@@ -60,22 +60,22 @@ void pp_car_model_tables_init(s32 for_game)
     if (gstate & 256) {
         fe_car_models_reset();
         for (i = 0; i < 156; i++)
-            texframes[i].tex_id_0 = 0;
+            texframes[i].res_id = 0;
     } else {
         for (i = 0; i < 13; i++) {
             pp_car_model_ids_lookup((s16)i, (s16)slots[i].model, car_model_slot[i]);
-            arr_8013FE90[i] = 0;
+            car_model_slot_ready[i] = 0;
         }
     }
     for (k = 0; k < 24; k++) {
         s16 id;
-        texdef_ref[k].def = pp_MBOX_FindTexture_Err(texdef_names[k], &id, 0, (s8)(lang.unk_0_0 - 1), 0);
+        texdef_ref[k].def = pp_MBOX_FindTexture_Err(texdef_names[k], &id, 0, (s8)(lang.language - 1), 0);
     }
-    texframes[156].tex_id_0 = (u16)(s16)pp_res_record_find_by_name((const u8 *)texdef_names[24], 0, last_bank, 1);
+    texframes[156].res_id = (u16)(s16)pp_res_record_find_by_name((const u8 *)texdef_names[24], 0, last_bank, 1);
     for (k = 0; k < 10; k++) {
         s16 id;
-        pp_MBOX_FindTexture_Err(effect_texture_names[k], &id, 0, (s8)(lang.unk_0_0 - 1), 0);
-        arr_80161368[k] = (u16)id;
+        pp_MBOX_FindTexture_Err(effect_texture_names[k], &id, 0, (s8)(lang.language - 1), 0);
+        effect_texture_ids[k] = (u16)id;
     }
 }
 

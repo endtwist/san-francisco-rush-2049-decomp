@@ -24,13 +24,13 @@ void pp_stunt_detect_endo(s32 idx)
 {
     StuntTrick *p = &NAT_AT(stunt_tricks, idx);
     Car *h = &NAT_AT(cars, idx);
-    s32 fl = p->flags_0;
+    s32 fl = p->flags;
     f32 r;
 
     if (fl & 2) {
         if (g_mode_addr >= 3 || g_f728_addr > 0 || h->wheel_gap[0] > 0.75f || h->wheel_gap[1] > 0.75f
             || h->wheel_gap[2] < 1.0f || h->wheel_gap[3] < 1.0f) {
-            p->flags_0 = fl & ~2;
+            p->flags = fl & ~2;
             p->t48 = race_clock;
             r = p->t48 - p->endo_start_44_;
             if (r > 0.25f) {
@@ -44,7 +44,7 @@ void pp_stunt_detect_endo(s32 idx)
     } else if ((g_mode_addr == 2 && g_f730_addr == 2)
                || ((h->wheel_gap[0] < 0.75f || h->wheel_gap[1] < 0.75f) && h->wheel_gap[2] > 2.5f)
                || h->wheel_gap[3] > 2.5f) {
-        p->flags_0 = fl | 2;
+        p->flags = fl | 2;
         p->endo_start_44_ = race_clock;
         p->t48 = -1.0f;
     }

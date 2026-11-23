@@ -23,26 +23,26 @@ void phys_phase_d(Car *car)
 {
     if (car->flags & 0x10)
         return;
-    if (car->roadcode_0_60C != 8 || car->roadcode_1_610 != 8) {
+    if (car->roadcode_0 != 8 || car->roadcode_1 != 8) {
         f32 s = car->drag;
         f32 speed;
 
-        s = s + car->brake_3D4 * 0.5f;
+        s = s + car->brake * 0.5f;
         if (s > 1.0f)
             s = 1.0f;
-        speed = car->magvel_3F0;
+        speed = car->magvel;
         if (speed > 100.0f)
             car->CENTERMOMENT_y = car->CENTERMOMENT_y - car->steer * phys_yaw_gain_fast * s;
         else
             car->CENTERMOMENT_y = car->CENTERMOMENT_y - car->steer * speed * 120.0f * s;
     }
-    if (car->V_z_48 < 0.0f)
+    if (car->V_z < 0.0f)
         return;
     if (car->s7CA != 0) {
-        if (car->V_x_40 * car->W_y_50 > 0.0f)
-            car->CENTERMOMENT_y = car->CENTERMOMENT_y - car->V_x_40 * 100.0f;
-    } else if (car->V_x_40 * car->W_y_50 > 0.0f && car->brake_3D4 < 0.5f) {
-        car->CENTERMOMENT_y = car->CENTERMOMENT_y - car->V_x_40 * 100.0f * car->params->drift_gain;
+        if (car->V_x * car->W_y > 0.0f)
+            car->CENTERMOMENT_y = car->CENTERMOMENT_y - car->V_x * 100.0f;
+    } else if (car->V_x * car->W_y > 0.0f && car->brake < 0.5f) {
+        car->CENTERMOMENT_y = car->CENTERMOMENT_y - car->V_x * 100.0f * car->params->drift_gain;
     }
 }
 

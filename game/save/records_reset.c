@@ -7,7 +7,7 @@
  *
  * ROM: 0x800C9480 (168 bytes)
  *
- * Native: the owner table is rank_ids (12 tracks x 15 entries), the two name tables are name_table and arr_80151A78.
+ * Native: the owner table is rank_ids (12 tracks x 15 entries), the two name tables are name_table and name_table_ages.
  */
 #include "pp_rt.h"
 #include <string.h>
@@ -29,7 +29,7 @@ void records_reset(void)
         for (k = 0; k < 15; k++)
             rank_ids[i].id[k] = rank_id_none();
     memset(name_table, 0, sizeof name_table);
-    memset(arr_80151A78, 0, sizeof arr_80151A78);
+    memset(name_table_ages, 0, sizeof name_table_ages);
 }
 
 PPRet pp_thunk_records_reset(const PPArg *a)

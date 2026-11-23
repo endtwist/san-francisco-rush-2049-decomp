@@ -10,7 +10,7 @@
  * ROM: 0x800C1604 (1020 bytes)
  *
  * Native: the object is an AnimObj, its control record an AnimCtl, the scene an AnimScene and the keys AnimKey records (camera_native.h); the
- * table at 0x80117530 is object_models[], the colour table models[], the camera list camera_list_8013C300[] (the objects' addresses) with
+ * table at 0x80117530 is object_models[], the colour table models[], the camera list camera_list_ptrs[] (the objects' addresses) with
  * camera_list.count, the effect node an EffectNode pushed on `freelist`. The original's private copy of anim_path_reset is the converted
  * pp_anim_path_reset (objects/anim_path_reset.c), called directly. The vectors and the matrix the original keeps in its 112-byte frame
  * (a +48, v +60, m +72) are locals; calls that hand them on are NAT_CALLs (nat_stage.h: the registry call under the harness, the direct
@@ -88,7 +88,7 @@ void anim_object_start(AnimObj *cam)
             }
         } else {
             if (sc->flags & 32) {
-                camera_list_8013C300[nat_idx(camera_list.count, 30)].camera = cam;
+                camera_list_ptrs[nat_idx(camera_list.count, 30)].camera = cam;
                 camera_list.count = camera_list.count + 1;
             }
             mx = 0.0f;
@@ -114,7 +114,7 @@ void anim_object_start(AnimObj *cam)
                 sc->flags = sc->flags & ~1048576;
                 sc->flags = sc->flags | 2098176;
                 if (!(sc->flags & 32768))
-                    models[nat_idx(cam->slot, 600)].id = texframes[nat_idx(349, 386)].tex_id_0;
+                    models[nat_idx(cam->slot, 600)].id = texframes[nat_idx(349, 386)].res_id;
             }
             {
                 u32 node_addr = 0;
@@ -123,7 +123,7 @@ void anim_object_start(AnimObj *cam)
             }
             if (node != NULL) {
                 node->count = 0;
-                node->unk_14 = tbl->animation;
+                node->callback = tbl->animation;
                 node->link = cam;
                 if (tbl->shape == 361)
                     node->value = 0.25f;

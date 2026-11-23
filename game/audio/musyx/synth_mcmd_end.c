@@ -12,9 +12,9 @@
 void pp_vidRemoveVoiceReferences(VoiceState *state);
 void pp_voiceFree(VoiceState *state);
 
-u8 pp_synth_mcmd_end(VoiceState *state, cmd_t *command);
+u8 pp_synth_mcmd_end(VoiceState *state, MacroCommand *command);
 
-u8 pp_synth_mcmd_end(VoiceState *state, cmd_t *command)
+u8 pp_synth_mcmd_end(VoiceState *state, MacroCommand *command)
 {
     (void)command;
     pp_vidRemoveVoiceReferences(state);

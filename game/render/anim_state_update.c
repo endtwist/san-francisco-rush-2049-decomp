@@ -12,7 +12,7 @@
  * ROM: 0x8008D93C (1840 bytes)
  * Native: the pose, matrix and euler angles are locals the typed callees (euler_to_matrix, mat3_scale, scene_node_pose_set) take by pointer. The per-tire members
  * of the car record (suspension, angular velocity, surface code, tire description) are named per tire in the model, hence the switches; the byte
- * 0x8015978C is the high byte of arr_80157248[596].v_0[2] (the model has no member of its own for it).
+ * 0x8015978C is the high byte of bbox_vertices[596].pos16[2] (the model has no member of its own for it).
  *
  * dc-direct: 0x8008B32C=math/mat3_scale.c
  */
@@ -37,7 +37,7 @@ static f32 tire_suspension(const Car *m, s32 tire)
 {
     switch (nat_index(tire, 4, __LINE__)) {
     case 0: return m->suscomp_0;
-    case 1: return m->suscomp_1_5D0;
+    case 1: return m->suscomp_1;
     case 2: return m->suscomp_2;
     default: return m->suscomp_3;
     }
@@ -74,7 +74,7 @@ static f32 tire_radius(const CarSpec *spec, s32 tire)
 /* the byte at N64 0x8015978C */
 static s8 unk_8015978C(void)
 {
-    return (s8)((u16)arr_80157248[596].v_0[2] >> 8);
+    return (s8)((u16)bbox_vertices[596].pos16[2] >> 8);
 }
 
 /* anim_state_update @ 0x8008D93C */
@@ -102,14 +102,14 @@ void pp_anim_state_update(CarSlot *v, s16 op)
     m = &NAT_AT(cars, slot);
     car = &NAT_AT(game_car, slot);
     spring = tire_suspension(m, tire);
-    lucent = unk_80140418 != 0;
+    lucent = cheat_invisible_car != 0;
     if (!lucent)
-        lucent = (car->flags_E8 & 8) != 0;
+        lucent = (car->flags & 8) != 0;
     mph = (s16)(car->mph_F8_ >> 2);
-    controller = car->slot_35C;
-    appearance = (s32)car->flags_E8;
+    controller = car->view_slot;
+    appearance = (s32)car->flags;
     if (m->kind == 2)
-        row = (s16)(m->slot_7C6 + 1);
+        row = (s16)(m->slot + 1);
     else
         row = 0;
     config = NAT_AT(car_spec_table, m->car_type).spec;
@@ -120,9 +120,9 @@ void pp_anim_state_update(CarSlot *v, s16 op)
         return;
     visual_part_show_set(&v->handle, car->render_state >= 2, (s32)controller);
     if (tire_surface_code(m, tire) == 1) {
-        t = (f32)(mph >> 2) * unk_80123940;
-        if (t > unk_8012393C)
-            t = unk_8012393C;
+        t = (f32)(mph >> 2) * wheel_jitter_per_speed;
+        if (t > wheel_jitter_max)
+            t = wheel_jitter_max;
         spring = spring + ((f32)pp_rand() * t) / 32768.0f;
     }
     if (spring < (f32)0)
@@ -138,7 +138,7 @@ void pp_anim_state_update(CarSlot *v, s16 op)
     if (controller >= 0 && car->render_state == 1 && tire == 0) {
         View *view = &NAT_AT(views, controller);
 
-        t = (f32)(mph >> 2) * unk_80123944;
+        t = (f32)(mph >> 2) * wheel_shake_per_speed;
         if (tire_surface_code(m, tire) == 1)
             spring2 = (((f32)pp_rand() * 2.0f) / 32768.0f - 1.0f) * t;
         else if (tire_surface_code(m, tire) == 8)
@@ -150,7 +150,7 @@ void pp_anim_state_update(CarSlot *v, s16 op)
     vel = tire_angvel(m, tire);
     lastpos = v->angle;
     if (vel > 64.0f)
-        lastpos = lastpos + unk_80123948;
+        lastpos = lastpos + wheel_spin_step_fast;
     else
         lastpos = lastpos + vel * (race_clock - v->time);
     v->angle = lastpos;
@@ -161,13 +161,13 @@ void pp_anim_state_update(CarSlot *v, s16 op)
     if (tire == 0) {
         index = m->body_type;
         if (vel > 64.0f) {
-            if (!unk_80156994 && unk_8015978C() >= 0 && unk_8015978C() < 6)
+            if (!expansion_pak && unk_8015978C() >= 0 && unk_8015978C() < 6)
                 index = 0;
             else
-                index = NAT_AT(arr_80123264, index);
+                index = NAT_AT(tire_blur_texdef_by_body, index);
         } else {
             index = (s16)(index + 3);
-            if (!unk_80156994 && unk_8015978C() >= 0 && unk_8015978C() < 6)
+            if (!expansion_pak && unk_8015978C() >= 0 && unk_8015978C() < 6)
                 index = 16;
         }
         pp_scene_node_tex_set(v->handle, (NlTexture *)NAT_AT(texdef_ref, index).def, -1);

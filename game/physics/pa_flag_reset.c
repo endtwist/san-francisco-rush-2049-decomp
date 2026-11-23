@@ -21,9 +21,9 @@ f32 pp_vec3_inv_len(const f32 *v);
 void car_orientation_renormalize(Car *car)
 {
     f32 *rows[3][3] = {
-        { &car->UV_00_2EC, &car->UV_01, &car->UV_02_2F4 },
-        { &car->UV_10, &car->UV_11_2FC, &car->UV_12 },
-        { &car->UV_20_304, &car->UV_21, &car->UV_22_30C },
+        { &car->UV_00, &car->UV_01, &car->UV_02 },
+        { &car->UV_10, &car->UV_11, &car->UV_12 },
+        { &car->UV_20, &car->UV_21, &car->UV_22 },
     };
     int i;
 

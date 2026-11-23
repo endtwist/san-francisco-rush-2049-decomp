@@ -41,7 +41,7 @@ static inline s16 cp_first_point(const Checkpoint *c, s32 path)
 {
     switch (path) {
     case 0: return c->first_point_24_;
-    case 1: case 2: case 3: return c->raw_26[path - 1];
+    case 1: case 2: case 3: return c->first_point_alt[path - 1];
     }
     __builtin_trap();
 }
@@ -51,7 +51,7 @@ static inline s16 cp_second_point(const Checkpoint *c, s32 path)
     if (path == 0)
         return c->second_point;
     if (path >= 1 && path <= 4)
-        return c->raw_2E[path - 1];
+        return c->second_point_rest[path - 1];
     __builtin_trap();
 }
 

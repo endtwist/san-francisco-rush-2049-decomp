@@ -114,7 +114,7 @@ static inline CarParticle *car_particles_of(s32 car)
 
 static inline s32 *car_particle_handle(CarParticlePool *pool, s32 piece)
 {
-    s32 *const all[5] = { &pool->handle_0, &pool->handle_1, &pool->handle_2, &pool->handle_3, &pool->handle_4 };
+    s32 *const all[5] = { &pool->explosion_node_0, &pool->handle_1, &pool->handle_2, &pool->handle_3, &pool->handle_4 };
 
     return all[nat_idx(piece, 5)];
 }
@@ -126,7 +126,7 @@ static inline void car_tirepos(CarData *c, s32 j, f32 *out[3])
     f32 *const all[4][3] = {
         { &c->dr_tirepos_0_dr_tirepos[0], &c->dr_tirepos_0_dr_tirepos[1], &c->dr_tirepos_0_dr_tirepos[2] },
         { &c->dr_tirepos_1_x, &c->dr_tirepos_1_y, &c->dr_tirepos_1_z },
-        { &c->dr_tirepos_2_x_8C, &c->dr_tirepos_2_y_90, &c->dr_tirepos_2_z_94 },
+        { &c->dr_tirepos_2_x, &c->dr_tirepos_2_y, &c->dr_tirepos_2_z },
         { &c->dr_tirepos_3_x, &c->dr_tirepos_3_y, &c->dr_tirepos_3_z },
     };
     s32 k = (s32)nat_idx(j, 4);

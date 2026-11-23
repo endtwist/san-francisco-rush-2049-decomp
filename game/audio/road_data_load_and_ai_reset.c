@@ -27,6 +27,6 @@ void pp_road_data_load_and_ai_reset(void)
         NAT_AT(ai_brake, i) = 0.0f;
         NAT_AT(ai_gas, i) = 0.0f;
     }
-    unk_80154188.unk_8 = race_clock;
-    unk_80154182 = -1;
+    fov_and_search_clock.last_search_time = race_clock;
+    rr_idx = -1;
 }

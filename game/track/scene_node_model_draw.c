@@ -92,13 +92,13 @@ s32 scene_node_model_draw(GfxCmd **gp, const ModelRec *parent, s32 count, s32 fl
         if (count < 2) {
             camera = &NAT_AT(views, view);
             if (count > 0) {
-                offset[0] = xform_pos(parent->obj, 0) + xform_pos(node->obj, 0) - camera->pos_24[0];
-                offset[1] = xform_pos(parent->obj, 1) + xform_pos(node->obj, 1) - camera->pos_24[1];
-                offset[2] = xform_pos(parent->obj, 2) + xform_pos(node->obj, 2) - camera->pos_24[2];
+                offset[0] = xform_pos(parent->obj, 0) + xform_pos(node->obj, 0) - camera->eye[0];
+                offset[1] = xform_pos(parent->obj, 1) + xform_pos(node->obj, 1) - camera->eye[1];
+                offset[2] = xform_pos(parent->obj, 2) + xform_pos(node->obj, 2) - camera->eye[2];
             } else {
-                offset[0] = xform_pos(node->obj, 0) - camera->pos_24[0];
-                offset[1] = xform_pos(node->obj, 1) - camera->pos_24[1];
-                offset[2] = xform_pos(node->obj, 2) - camera->pos_24[2];
+                offset[0] = xform_pos(node->obj, 0) - camera->eye[0];
+                offset[1] = xform_pos(node->obj, 1) - camera->eye[1];
+                offset[2] = xform_pos(node->obj, 2) - camera->eye[2];
             }
         }
         x = offset[0];
@@ -128,7 +128,7 @@ s32 scene_node_model_draw(GfxCmd **gp, const ModelRec *parent, s32 count, s32 fl
         f32 yaw;
         f32 pitch;
 
-        pp_gfx_lookat_build(lights, -camera->pos_24[0], camera->pos_24[1], camera->pos_24[2], -track_render.node_obj_pos[0],
+        pp_gfx_lookat_build(lights, -camera->eye[0], camera->eye[1], camera->eye[2], -track_render.node_obj_pos[0],
                             track_render.node_obj_pos[1], track_render.node_obj_pos[2], 0.0f, 1.0f, 0.0f);
         gfx_emit_ptr(&gfx, G_MOVEMEM << 24 | 0x8000Au, &lights->l[0]);
         gfx_emit_ptr(&gfx, G_MOVEMEM << 24 | 0x8030Au, &lights->l[1]);
@@ -140,9 +140,9 @@ s32 scene_node_model_draw(GfxCmd **gp, const ModelRec *parent, s32 count, s32 fl
         if (NAT_AT(node->tex, lod) != NULL) {
             gfx_emit(&gfx, G_TEXTURE << 24 | 2, ((u32)(NAT_AT(node->tex, lod)->width << 7) & 0xFFFF) << 16 | ((u32)(NAT_AT(node->tex, lod)->height << 6) & 0xFFFF));
         }
-        direction[0] = track_render.node_obj_pos[0] - camera->pos_24[0];
-        direction[1] = track_render.node_obj_pos[1] - camera->pos_24[1];
-        direction[2] = track_render.node_obj_pos[2] - camera->pos_24[2];
+        direction[0] = track_render.node_obj_pos[0] - camera->eye[0];
+        direction[1] = track_render.node_obj_pos[1] - camera->eye[1];
+        direction[2] = track_render.node_obj_pos[2] - camera->eye[2];
         pp_vec3_normalize(direction);
         yaw = pp_atan2f(direction[0], direction[2]);
         clip_rect.x0 = pp_f2i_u16(-yaw * 1303.7972f + 6144.0f);
@@ -157,13 +157,13 @@ s32 scene_node_model_draw(GfxCmd **gp, const ModelRec *parent, s32 count, s32 fl
     if (node->pal != NULL)
         tex_tlut_load(&gfx, node->pal);
     if (NAT_AT(set->level, lod).flags & LEVEL_TEXTURE_LOAD) {
-        pals = node->pal != NULL ? NULL : NAT_AT(arr_80138670, node->id >> 10).pal;
+        pals = node->pal != NULL ? NULL : NAT_AT(palette_tabs, node->id >> 10).pal;
         if (NAT_AT(node->tex, lod) != NULL) {
             render_display_list(&gfx, NAT_AT(node->tex, lod), node->rect, node->clip, pals);
         } else if (NAT_AT(set->level, lod).flags & LEVEL_OWN_TEXTURE) {
             u16 own = NAT_AT(set->level, lod).tex;
 
-            render_display_list(&gfx, &NAT_AT(arr_80151AE8, own >> 10).first[own & 1023], node->rect, node->clip, pals);
+            render_display_list(&gfx, &NAT_AT(texture_tabs, own >> 10).first[own & 1023], node->rect, node->clip, pals);
         }
     } else if (node->clip != NULL) {
         gfx_emit(&gfx, G_SETTILESIZE << 24 | ((u32)(node->clip->x0 >> 3) & 0xFFF) << 12 | ((u32)(node->clip->y0 >> 3) & 0xFFF),
@@ -190,7 +190,7 @@ s32 scene_node_model_draw(GfxCmd **gp, const ModelRec *parent, s32 count, s32 fl
         scene_ortho_state = 1;
     }
     if (NAT_AT(set->level, lod).flags & LEVEL_PALETTE_RELOAD) {
-        track_render_8017A4B0.last_palette_table = 0;
+        palette_cache.last_palette_table = 0;
         if (pal != NULL)
             tex_tlut_load(&gfx, pal);
     }

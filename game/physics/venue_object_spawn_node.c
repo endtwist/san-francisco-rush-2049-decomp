@@ -105,7 +105,7 @@ static s32 record_key(const u8 *file)
 {
     s32 key = 0;
 
-    key = (pp_res_record_find_by_name)(file, 0, (s8)(lang.unk_0_0 - 1), 1);
+    key = (pp_res_record_find_by_name)(file, 0, (s8)(lang.language - 1), 1);
     return key;
 }
 
@@ -134,11 +134,11 @@ s32 pp_venue_object_spawn_node(AnimScene *scene, ModelNode *model, s16 parent, c
 
         if (!name_has_prefix(name, md->name))
             continue;
-        if ((gstate & GSTATE_ATTRACT) && !unk_80156994)
+        if ((gstate & GSTATE_ATTRACT) && !expansion_pak)
             return 1;
         if (game_mode == 2 && md->kind == KIND_BODY && other)
             return 1;
-        if (!unk_80156994 && !(md->flags & DESC_VISIBLE_ANYWAY))
+        if (!expansion_pak && !(md->flags & DESC_VISIBLE_ANYWAY))
             return 1;
         if (!(md->flags & ~DESC_SHARED_HIDDEN))
             return 1;
@@ -182,9 +182,9 @@ s32 pp_venue_object_spawn_node(AnimScene *scene, ModelNode *model, s16 parent, c
         if (category == CATEGORY_COIN) {
             if (name_contains(name, "GOLD")) {
                 node->flags = (u8)(node->flags | 64);
-                unk_801515F0 = unk_801515F0 + 1;
+                gold_coin_count = gold_coin_count + 1;
             } else {
-                unk_80151688 = unk_80151688 + 1;
+                plain_coin_count = plain_coin_count + 1;
             }
         }
         if (place) {

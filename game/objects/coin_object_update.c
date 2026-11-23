@@ -86,8 +86,8 @@ void pp_coin_object_update(EffectNode *node, s16 update)
         return;
     }
     if (!(entity->flags & 1)) {
-        color_special = unk_80118E14;
-        color_normal = unk_80118E18;
+        color_special = coin_color_special;
+        color_normal = coin_color_normal;
         if (entity->flags & 64) {
             number = coins.next_number_special + 8;
             coin->coin = (u16)number;
@@ -98,7 +98,7 @@ void pp_coin_object_update(EffectNode *node, s16 update)
             coins.next_number = coins.next_number + 1;
         }
         resource_set_object((s16)entity->node,
-                            (s16)pp_res_record_find_by_name(unk_80121DB0.unk_0, 0, (s8)(lang.unk_0_0 - 1), 1));
+                            (s16)pp_res_record_find_by_name(coin_record_names.names, 0, (s8)(lang.language - 1), 1));
         coin->spin[0] = 0.0f;
         coin->spin[2] = 0.0f;
         coin->spin[1] = 3.0f;
@@ -107,10 +107,10 @@ void pp_coin_object_update(EffectNode *node, s16 update)
         coin->position[1] = entity->soundPos[1];
         coin->position[2] = entity->soundPos[2];
         if (entity->flags & 64) {
-            coin->handle = scene_node_create(pp_res_record_find_by_name(&unk_80121DB0.unk_0[12], 0, (s8)(lang.unk_0_0 - 1), 1), coin->matrix, (s16)-1, 262144);
+            coin->handle = scene_node_create(pp_res_record_find_by_name(&coin_record_names.names[12], 0, (s8)(lang.language - 1), 1), coin->matrix, (s16)-1, 262144);
             resource_set_color((s16)entity->node, color_special);
         } else {
-            coin->handle = scene_node_create(pp_res_record_find_by_name(unk_80121DB0.unk_1C, 0, (s8)(lang.unk_0_0 - 1), 1), coin->matrix, (s16)-1, 262144);
+            coin->handle = scene_node_create(pp_res_record_find_by_name(coin_record_names.normal_coin_name, 0, (s8)(lang.language - 1), 1), coin->matrix, (s16)-1, 262144);
             resource_set_color((s16)entity->node, color_normal);
         }
         coin->mask = 0;
@@ -120,7 +120,7 @@ void pp_coin_object_update(EffectNode *node, s16 update)
                 alone = 0;
                 coin->mask = (u16)(coin->mask | (1 << (i & 31)));
             } else {
-                s32 bit = 1 << (game_car[nat_idx(i, 6)].slot_35C & 31);
+                s32 bit = 1 << (game_car[nat_idx(i, 6)].view_slot & 31);
 
                 scene_node_hide((u32)entity->node, 1, (u32)bit);
                 scene_node_hide((u32)coin->handle, 1, (u32)bit);

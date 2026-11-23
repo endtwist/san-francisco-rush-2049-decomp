@@ -28,7 +28,7 @@ void pp_movcoll_restore_tag(s32 arg0)
     const MovcollItem *item;
     CollPoly *poly;
     CollVert *vertex;
-    for (i = 0; i < movcoll_item_count.unk_0_0; i++) {
+    for (i = 0; i < movcoll_item_count.count; i++) {
         item = (const MovcollItem *)nat_obj_at(NAT_SID_MovcollItem, items + (u32)i * 32u);
         if (arg0 == item->id) {
             poly = (CollPoly *)nat_obj_at(NAT_SID_CollPoly, polys + item->poly * 24u);

@@ -19,7 +19,7 @@ s32 pp_results_menu_row_enabled(s32 row)
             result = 0;
         }
         /* the player's car record: the index is the byte at 0x801543D4, and cars are 6 (audit rule R6) */
-        if (row == 5 && (unk_801543D4 >= 6 || game_car[unk_801543D4].place_locked_EF == 0)) {
+        if (row == 5 && (current_player >= 6 || game_car[current_player].place_locked == 0)) {
             result = 0;
         }
     } else if (game_mode == 1) {

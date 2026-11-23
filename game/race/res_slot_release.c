@@ -26,7 +26,7 @@ void res_slot_release(s32 i)
     ResSlot *slot;
 
     NAT_IDX(i, 64);
-    slot = &arr_80156D38[i];
+    slot = &res_slots[i];
     if (slot->p0C == 0)
         return;
     while (taskcount != 0) {
@@ -40,10 +40,10 @@ void res_slot_release(s32 i)
     slot->p0C = 0;
     model_tabs[i].ptr = NULL;
     model_tabs[i].count = 0;
-    arr_80151AE8[i].first = NULL;
-    arr_80151AE8[i].count = 0;
-    arr_80138670[i].pal = NULL;
-    arr_80138670[i].count = 0;
+    texture_tabs[i].first = NULL;
+    texture_tabs[i].count = 0;
+    palette_tabs[i].pal = NULL;
+    palette_tabs[i].count = 0;
 }
 
 PPRet pp_thunk_res_slot_release(const PPArg *a)

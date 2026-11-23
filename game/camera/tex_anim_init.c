@@ -58,7 +58,7 @@ static const NlTexture *find_texture(const char *name)
 {
     s16 id;     /* the id the lookup stores; the original wrote it to its frame and never read it */
 
-    return (const NlTexture *)pp_MBOX_FindTexture_Err(name, &id, 0, (s8)(lang.unk_0_0 - 1), 1);
+    return (const NlTexture *)pp_MBOX_FindTexture_Err(name, &id, 0, (s8)(lang.language - 1), 1);
 }
 
 /* the 32-bit word at `offset` of a bank entry (texture +24 data, +28 flags; palette +20 data): the bank is data outside the model, an absent
@@ -75,7 +75,7 @@ void pp_tex_anim_init(void)
     u32 first_seq;
     s32 i, k;
 
-    if ((gstate & 8) && !unk_80156994)
+    if ((gstate & 8) && !expansion_pak)
         return;
     first_row = tex_anim_table[nat_idx(track_index, 38)].row;
     if (first_row) {
@@ -87,7 +87,7 @@ void pp_tex_anim_init(void)
                 row->data = entry_word(find_texture(name_string(row->name)), 24);
             } else {
                 u16 id;
-                const NlPalette *palette = (const NlPalette *)pp_res_palette_find(name_string(row->name), &id, 0, (s8)(lang.unk_0_0 - 1));
+                const NlPalette *palette = (const NlPalette *)pp_res_palette_find(name_string(row->name), &id, 0, (s8)(lang.language - 1));
 
                 if (palette != NULL)
                     row->data = entry_word(palette, 20);
@@ -106,9 +106,9 @@ void pp_tex_anim_init(void)
             TexItem *item = item_at(seq, i);
             const NlTexture *entry;
 
-            if (unk_80156994 || track_index >= 6) {
+            if (expansion_pak || track_index >= 6) {
                 entry = find_texture(name_string(item->name));
-            } else if (!unk_80156994 && track_index >= 0 && track_index < 6 && nat_map_n64(seq->items) != 0x8011905Cu) {
+            } else if (!expansion_pak && track_index >= 0 && track_index < 6 && nat_map_n64(seq->items) != 0x8011905Cu) {
                 entry = find_texture(name_string(item->name));
             } else {
                 continue;

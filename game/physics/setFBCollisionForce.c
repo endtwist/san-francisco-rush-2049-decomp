@@ -46,7 +46,7 @@ static f32 *body_centre_force(Car *c) { return &c->CENTERFORCE_x; }
 
 static CarData *player_of(const Car *c)
 {
-    return &NAT_AT(game_car, c->slot_7C6);
+    return &NAT_AT(game_car, c->slot);
 }
 
 /* setFBCollisionForce @ 0x800CE358 */
@@ -68,22 +68,22 @@ void pp_setFBCollisionForce(Car *m, Car *m1, Car *m2, const f32 *dir, const f32 
     CarData *c1;
     CarData *c2;
 
-    if (m1->slot_7C6 >= 0 && m2->slot_7C6 >= 0 && game_mode != 6) {
+    if (m1->slot >= 0 && m2->slot >= 0 && game_mode != 6) {
         c1 = player_of(m1);
         c2 = player_of(m2);
         if (c1->hidden) {
             m2->enabled = 1;
             c1->hidden = 0;
-            m2->RWV_x_220 = m2->RWV_x_220 * 0.5f;
+            m2->RWV_x = m2->RWV_x * 0.5f;
             m2->RWV_y = m2->RWV_y * 0.5f;
-            m2->RWV_z_228 = m2->RWV_z_228 * 0.5f;
+            m2->RWV_z = m2->RWV_z * 0.5f;
         }
         if (c2->hidden) {
             m1->enabled = 1;
             c2->hidden = 0;
-            m1->RWV_x_220 = m1->RWV_x_220 * 0.5f;
+            m1->RWV_x = m1->RWV_x * 0.5f;
             m1->RWV_y = m1->RWV_y * 0.5f;
-            m1->RWV_z_228 = m1->RWV_z_228 * 0.5f;
+            m1->RWV_z = m1->RWV_z * 0.5f;
         }
     }
     rel[0] = m1->reckonRWR[0] - m2->reckonRWR[0];
@@ -104,7 +104,7 @@ void pp_setFBCollisionForce(Car *m, Car *m1, Car *m2, const f32 *dir, const f32 
                 c1->pl_refire_time = 0.3333333f;
                 c1->pl_ammo = (s8)(c1->pl_ammo - 1);
                 time = 160;
-                time = (s32)((f32)time + m1->magvel_3F0 * 7.0f);
+                time = (s32)((f32)time + m1->magvel * 7.0f);
                 battle_apply_damage(c1, c2, time);
             }
         } else if (c2->pl_weapon == 5 && m1->respawn == -1 && c2->pl_refire_time <= (f32)0 && c1->clear == 0) {
@@ -112,7 +112,7 @@ void pp_setFBCollisionForce(Car *m, Car *m1, Car *m2, const f32 *dir, const f32 
                 c2->pl_refire_time = 0.3333333f;
                 c2->pl_ammo = (s8)(c2->pl_ammo - 1);
                 time = 160;
-                time = (s32)((f32)time + m2->magvel_3F0 * 7.0f);
+                time = (s32)((f32)time + m2->magvel * 7.0f);
                 battle_apply_damage(c2, c1, time);
             }
         }
@@ -175,7 +175,7 @@ void pp_setFBCollisionForce(Car *m, Car *m1, Car *m2, const f32 *dir, const f32 
     body_centre_force(m1)[1] = body_centre_force(m1)[1] - local_b[1];
     body_centre_force(m1)[2] = body_centre_force(m1)[2] - local_b[2];
     flag = m1->kind == 2 || m2->kind == 2;
-    if (unk_8017A634 == 1 || (unk_8017A634 == 2 && flag) || pp_vec3_length(local_b) > m1->crashthreshold * 0.5f) {
+    if (cheat_suicide_mode == 1 || (cheat_suicide_mode == 2 && flag) || pp_vec3_length(local_b) > m1->crashthreshold * 0.5f) {
         if (game_mode != 6 && m1->enabled == 0 && player_of(m1)->pl_excluded != 2)
             m1->enabled = 1;
     }
@@ -186,7 +186,7 @@ void pp_setFBCollisionForce(Car *m, Car *m1, Car *m2, const f32 *dir, const f32 
     body_centre_force(m2)[0] = body_centre_force(m2)[0] + force[0];
     body_centre_force(m2)[1] = body_centre_force(m2)[1] + force[1];
     body_centre_force(m2)[2] = body_centre_force(m2)[2] + force[2];
-    if (unk_8017A634 == 1 || (unk_8017A634 == 2 && flag) || pp_vec3_length(force) > m2->crashthreshold * 0.5f) {
+    if (cheat_suicide_mode == 1 || (cheat_suicide_mode == 2 && flag) || pp_vec3_length(force) > m2->crashthreshold * 0.5f) {
         if (game_mode != 6 && m2->enabled == 0 && player_of(m2)->pl_excluded != 2)
             m2->enabled = 1;
     }

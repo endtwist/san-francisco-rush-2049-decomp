@@ -6,7 +6,7 @@
  * float, then hands it to pp_voice_request_post (a direct call). Sent by sound-thread command 11.
  *
  * ROM: 0x800954A8 (128 bytes)
- * Native: the node is a heap_800A4CB8_1536 request record (voice_req_free_back makes it from the list's tail word); the list work is voice_req_free_detach and pp_voice_request_post on the node. An empty list is a fault (the original wrote through address 0).
+ * Native: the node is a VoiceReq request record (voice_req_free_back makes it from the list's tail word); the list work is voice_req_free_detach and pp_voice_request_post on the node. An empty list is a fault (the original wrote through address 0).
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -14,11 +14,11 @@
 #include "native/nat_voice.h"
 
 void pp_snd_cmd_music_fade_handle(s32 value);
-void pp_voice_request_post(heap_800A4CB8_1536 *req);
+void pp_voice_request_post(VoiceReq *req);
 
 void pp_snd_cmd_music_fade_handle(s32 value)
 {
-    heap_800A4CB8_1536 *node = voice_req_free_back();
+    VoiceReq *node = voice_req_free_back();
 
     if (node == NULL) {
         pp_fault("music fade without a free request node", 0);

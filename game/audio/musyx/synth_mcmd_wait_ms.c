@@ -8,13 +8,13 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
-u8 pp_synth_mcmd_wait(VoiceState *state, cmd_t *command);
+u8 pp_synth_mcmd_wait(VoiceState *state, MacroCommand *command);
 
-u8 pp_synth_mcmd_wait_ms(VoiceState *state, cmd_t *command);
+u8 pp_synth_mcmd_wait_ms(VoiceState *state, MacroCommand *command);
 
 /* Byte 6 of the command (bits 8 to 15 of its second word) is the "milliseconds" option of WAIT. */
-u8 pp_synth_mcmd_wait_ms(VoiceState *state, cmd_t *command)
+u8 pp_synth_mcmd_wait_ms(VoiceState *state, MacroCommand *command)
 {
-    command->unk_4 = (command->unk_4 & 0xFFFF00FFu) | 0x00000100u;
+    command->word1 = (command->word1 & 0xFFFF00FFu) | 0x00000100u;
     return (u8)pp_synth_mcmd_wait(state, command);
 }

@@ -23,8 +23,8 @@ void car_parts_color_set(s16 idx, const u32 *color)
     s16 ids[6];
     s32 k;
 
-    ids[0] = (s16)rec->id_0[0];
-    ids[1] = (s16)rec->body_10;
+    ids[0] = (s16)rec->model_nodes[0];
+    ids[1] = (s16)rec->companion_node_a;
     for (k = 0; k < 4; k++)
         ids[2 + k] = (s16)rec->details_1C_[k];
     for (k = 0; k < 6; k++)

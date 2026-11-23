@@ -16,7 +16,7 @@
  *
  * Native: the source is an s16 car index (attach set) or three floats (a position); in the first branch the original reads the s16 at the source
  * whatever `attach` is, which for a position is the high half of x (nat_f32_bits >> 16). The effect records are EffectNode (effect_node_pool, linked through
- * freelist), the car's follow node CarEffectRec, the 50 ring slots Xform elements of xform_pool (blast_effects_8013C238[].node) and the cars CarData. The nodes
+ * freelist), the car's follow node CarEffectRec, the 50 ring slots Xform elements of xform_pool (blast_effect_nodes[].node) and the cars CarData. The nodes
  * (effect_node_alloc), the scene nodes (they take the record's matrix by pointer), car_explosion_spawn, mat3_copy and voice_play_3d are direct calls. A car index
  * outside the six cars, or a ring slot with no transform, is a fault.
  *
@@ -44,7 +44,7 @@ void pp_blast_effect_spawn(const void *src, s32 attach, f32 level, s32 cue);
 /* the early exit of the original: with the flag byte clear and a track index of 0-5 only the car explosion is spawned, and then only the first halfword of the source is read */
 static s32 blast_explosion_only(void)
 {
-    return unk_80156994 == 0 && track_index >= 0 && track_index < 6;
+    return expansion_pak == 0 && track_index >= 0 && track_index < 6;
 }
 
 void pp_blast_effect_spawn(const void *src, s32 attach, f32 level, s32 cue)
@@ -63,7 +63,7 @@ void pp_blast_effect_spawn(const void *src, s32 attach, f32 level, s32 cue)
         return;
     }
     if (attach != 0 && num_humans < 4) {
-        u32 saved = unk_8011B554;
+        u32 saved = blast_follow_color;
         EffectNode *follow = effect_node_alloc();
 
         if (follow != NULL) {
@@ -71,7 +71,7 @@ void pp_blast_effect_spawn(const void *src, s32 attach, f32 level, s32 cue)
             const CarData *vehicle = &NAT_AT(game_car, car);
             s32 old;
 
-            follow->unk_14 = 0x80090B68u;          /* callback: the follow node's update */
+            follow->callback = 0x80090B68u;          /* callback: the follow node's update */
             follow->state = car;
             follow->value = race_clock;
             mat3_copy(identity, &ring->mat[0]);
@@ -81,12 +81,12 @@ void pp_blast_effect_spawn(const void *src, s32 attach, f32 level, s32 cue)
             ring->position[2] = vehicle->pos[2];
             if (old != -1)
                 scene_node_free((s32)(s16)old, 0, 0);
-            handle = scene_node_create(NAT_AT(texframes, 163).tex_id_0, &ring->mat[0], (u32)-1, 0x42000u);
+            handle = scene_node_create(NAT_AT(texframes, 163).res_id, &ring->mat[0], (u32)-1, 0x42000u);
             ring->handle = handle;
             ring->alpha = 0xF0;
             ring->phase = 0;
             NAT_AT(models, handle).v3C = saved;
-            ring->delay = unk_80123C00;
+            ring->delay = blast_follow_delay_init;
             follow->next = freelist;
             freelist = follow;
         }
@@ -94,12 +94,12 @@ void pp_blast_effect_spawn(const void *src, s32 attach, f32 level, s32 cue)
     rec = effect_node_alloc();
     if (rec == NULL)
         return;
-    slot = NAT_AT(blast_effects_8013C238, blast_effects.next_slot).node;
+    slot = NAT_AT(blast_effect_nodes, blast_effects.next_slot).node;
     if (slot == NULL)
         pp_fault("blast_effect_spawn: ring slot without a transform", 0);
     mat3_copy(identity, &slot->m[0]);
-    rec->unk_14 = 0x800908A0u;                     /* callback: the effect's update */
-    rec->value = unk_80123C04;
+    rec->callback = 0x800908A0u;                     /* callback: the effect's update */
+    rec->value = blast_effect_value_init;
     if (attach != 0) {
         const CarData *vehicle;
 
@@ -115,7 +115,7 @@ void pp_blast_effect_spawn(const void *src, s32 attach, f32 level, s32 cue)
         slot->pos_z = ((const f32 *)src)[2];
     }
     rec->count = 0;
-    handle = scene_node_create(NAT_AT(texframes, 164).tex_id_0, slot, (u32)-1, 0x50000u);
+    handle = scene_node_create(NAT_AT(texframes, 164).res_id, slot, (u32)-1, 0x50000u);
     rec->handle = (s16)handle;
     rec->next = freelist;
     freelist = rec;
@@ -132,7 +132,7 @@ void pp_blast_effect_spawn(const void *src, s32 attach, f32 level, s32 cue)
             kind = 0x2D;
         else
             kind = 0.5f <= level ? 0x45 : 0x2F;
-        if (sfx_enable.unk_0 == 0)
+        if (sfx_enable.enabled == 0)
             return;
         pp_voice_play_3d((const f32 *)(&slot->pos_x), 0x801141B0u, 400.0f, 0.0f, 1.0f, 0.0f, kind, (s32)rec->handle, 0, 0x80);
     }

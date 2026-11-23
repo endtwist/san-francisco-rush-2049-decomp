@@ -23,8 +23,8 @@ void phys_phase_e(Car *car);
 
 #define RUN(first, last, n) (offsetof(Car, last) == offsetof(Car, first) + sizeof(f32) * ((n) - 1))
 _Static_assert(RUN(M_x, M_z, 3), "M is not three consecutive floats");
-_Static_assert(RUN(TIREFORCE_0_x, TIREFORCE_3_z_90, 12), "the tire forces are not twelve consecutive floats");
-_Static_assert(RUN(BODYFORCE_0_x, BODYFORCE_3_z_F0, 12), "the body forces are not twelve consecutive floats");
+_Static_assert(RUN(TIREFORCE_0_x, TIREFORCE_3_z, 12), "the tire forces are not twelve consecutive floats");
+_Static_assert(RUN(BODYFORCE_0_x, BODYFORCE_3_z, 12), "the body forces are not twelve consecutive floats");
 _Static_assert(RUN(suscomp_0, suscomp_3, 4), "suscomp is not four consecutive floats");
 _Static_assert(RUN(CENTERMOMENT_x, CENTERMOMENT_z, 3), "the centre moment is not three consecutive floats");
 
@@ -36,7 +36,7 @@ static void add_cross(Car *car, const f32 *f, const f32 r[3])
     f32 c2 = f[0] * r[1] - f[1] * r[0];
 
     car->M_x = car->M_x + c0;
-    car->M_y_20 = car->M_y_20 + c1;
+    car->M_y = car->M_y + c1;
     car->M_z = car->M_z + c2;
 }
 
@@ -54,7 +54,7 @@ void phys_phase_e(Car *car)
     s32 k;
 
     car->M_x = 0.0f;
-    car->M_y_20 = 0.0f;
+    car->M_y = 0.0f;
     car->M_z = 0.0f;
     for (i = 0; i < 4; i++) {
         r[0] = spec->tire_pos_x[i];
@@ -71,23 +71,23 @@ void phys_phase_e(Car *car)
         add_cross(car, body_force + 3 * i, r);
     }
     if (!(car->flags & 0x10) && gap[0] > 5.0f && gap[1] > 5.0f && gap[2] > 5.0f && gap[3] > 5.0f && game_mode != 6) {
-        car->state_3F8 = car->flagB ? 1 : 0;
-        if (car->state_3F8) {
-            const CarData *rec = &game_car[NAT_IDX(car->slot_7C6, 6)];
+        car->wing_deployed = car->flagB ? 1 : 0;
+        if (car->wing_deployed) {
+            const CarData *rec = &game_car[NAT_IDX(car->slot, 6)];
             const PlayerRec *input = rec->pl_input;
 
             if (input != NULL) {
-                f32 g = car->unk_5b8;
-                f32 k2 = car->magvel_3F0;
+                f32 g = car->wing_torque_gain;
+                f32 k2 = car->magvel;
                 s32 sign;
 
                 car->M_x = car->M_x - input->sy * g * k2;
-                sign = mirror_b.unk_0_0 ? -1 : 1;
+                sign = mirror_b.mirrored ? -1 : 1;
                 car->M_z = car->M_z + input->sx * g * k2 * (f32)sign;
             }
         }
     } else {
-        car->state_3F8 = 0;
+        car->wing_deployed = 0;
     }
     for (k = 0; k < 3; k++)
         (&car->M_x)[k] = (&car->M_x)[k] + moment[k];

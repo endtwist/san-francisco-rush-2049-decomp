@@ -48,9 +48,9 @@ void pp_car_anim_slot_init(s16 slot, s16 idx)
     entry->index = slot;
     entry->idx = idx;
     tex = NAT_AT(car_param_idx.v, 13 + slot * 13 + car->car_type) * 4 + idx + 226;
-    entry->handle = (s16)scene_node_create_owned((s32)NAT_AT(texframes, tex).tex_id_0, 15, (s32)table[nat_index(TRAIL_FIRST + idx, CAR_SLOT_COUNT, __LINE__)].handle, 0, (s32)slot, -1, 1);
+    entry->handle = (s16)scene_node_create_owned((s32)NAT_AT(texframes, tex).res_id, 15, (s32)table[nat_index(TRAIL_FIRST + idx, CAR_SLOT_COUNT, __LINE__)].handle, 0, (s32)slot, -1, 1);
     hd = entry->handle;
-    *scene_node_obj_f32(hd, 40) = unk_80123C1C;
+    *scene_node_obj_f32(hd, 40) = car_anim_node_height;
     scene_node_hide(entry->handle, 1, 15);
 }
 

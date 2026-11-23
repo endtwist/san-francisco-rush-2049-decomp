@@ -10,7 +10,7 @@
  * Native: the overlay data is the model's. mode_records holds the 13 records (the seven modes SINGLE RACE,
  * PRACTICE, GHOST RACE, CIRCUIT, STUNT, OBSTACLE, BATTLE; record 7 the spinning selection bar; records 8 to 12
  * the fixed scenery text): the string id (an index into mode_names), the scene object handle, the eased highlight
- * level and a transform with position. mode_active is the set-up flag, fe_ovl_803B4638 the snap flag, scale,
+ * level and a transform with position. mode_active is the set-up flag, mode_select_anim the snap flag, scale,
  * spacing and the first row's position, mode_select_depth the projection depth, mode_enabled the enabled flags
  * [(players - 1) * 7 + mode], mode_sel the selection, mode_confirm the confirm state (1 A, 2 back); mode_consts,
  * mode_names_text and mode_names are the layout constants, texture names and row names. Frame slots are locals.
@@ -70,7 +70,7 @@ static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
 typedef f32 (*Mat3)[3];
 
 /* the last bank of the resource tables: (s8)(language byte - 1), the column every text lookup uses */
-static s8 last_bank(void) { return (s8)(lang.unk_0_0 - 1); }
+static s8 last_bank(void) { return (s8)(lang.language - 1); }
 
 static Mat3 mat_of(ModeRecord *rec) { return (Mat3)rec->xf.m; }
 
@@ -170,12 +170,12 @@ void fe_mode_setup(void)
         s5->xf.pos_z = 200.0f;
     }
     mode_active = 1;
-    fe_ovl_803B4638.mode_select_snap = 1;
+    mode_select_anim.mode_select_snap = 1;
     pp_view_records_reset_all();
     mode_screenobj = pp_NewMultiBlit(0, 0, &mode_select_blit, 1);
     mode_confirm = 0;
     controller_and_player_input_clear();
-    v = pp_profile_mode_get((ProfileRef *)(void *)players[0].handle_48);
+    v = pp_profile_mode_get((ProfileRef *)(void *)players[0].profile);
     mode_sel = v;
     mode_sel = v - 1 < 6 ? v : 0;
     mode_setup = 1;
@@ -204,7 +204,7 @@ void fe_mode_animate(void)
         const f32 f22 = mode_consts.highlight_on;
         ModeRecord *bar = &mode_records[RECORD_BAR];
 
-        f20 = fe_ovl_803B4638.mode_select_y0;
+        f20 = mode_select_anim.mode_select_y0;
         for (k = 0; k != MODES; k++) {
             ModeRecord *rec = &mode_records[k];
             u32 sn;
@@ -215,22 +215,22 @@ void fe_mode_animate(void)
                 sel_y = f20;
                 if (f0 < f22) { rec->highlight = f0 + f28 * tick_dt; f0 = rec->highlight; }
                 if (f22 < f0) rec->highlight = f22;
-                else if (fe_ovl_803B4638.mode_select_snap == 1) rec->highlight = f22;
+                else if (mode_select_anim.mode_select_snap == 1) rec->highlight = f22;
             } else {
                 f32 f0 = rec->highlight;
 
                 if (f26 < f0) { rec->highlight = f0 - f28 * tick_dt; f0 = rec->highlight; }
                 if (f0 < f26) rec->highlight = f26;
-                else if (fe_ovl_803B4638.mode_select_snap == 1) rec->highlight = f26;
+                else if (mode_select_anim.mode_select_snap == 1) rec->highlight = f26;
             }
             matrix_identity(rec);
             prev_row[0] = rec->xf.pos_x;
             prev_row[1] = rec->xf.pos_y;
             prev_row[2] = rec->xf.pos_z;
-            sn = fe_ovl_803B4638.mode_select_snap;
+            sn = mode_select_anim.mode_select_snap;
             rec->xf.pos_y = f20;
-            rec->xf.pos_x = fe_ovl_803B4638.mode_select_x0;
-            rec->xf.pos_z = fe_ovl_803B4638.mode_select_z;
+            rec->xf.pos_x = mode_select_anim.mode_select_x0;
+            rec->xf.pos_z = mode_select_anim.mode_select_z;
             if (sn == 0) {
                 f32 f2 = prev_row[1], f0 = rec->xf.pos_y;
 
@@ -243,7 +243,7 @@ void fe_mode_animate(void)
                 scene_node_hide(rec->handle, 0, 0xF);
             } else {
                 scene_node_show(rec->handle, 0, 0xF);
-                f20 = f20 - fe_ovl_803B4638.mode_select_spacing * fe_ovl_803B4638.mode_select_scale;
+                f20 = f20 - mode_select_anim.mode_select_spacing * mode_select_anim.mode_select_scale;
             }
         }
         prev_bar[0] = bar->xf.pos_x;
@@ -258,20 +258,20 @@ void fe_mode_animate(void)
             if (f2 < f0) bar->highlight = f0 - f2;
         }
         matrix_identity(bar);
-        bar->xf.pos_x = fe_ovl_803B4638.mode_select_x0 - 80.0f;
+        bar->xf.pos_x = mode_select_anim.mode_select_x0 - 80.0f;
         {
             f32 d = mode_select_depth;
 
             bar->xf.pos_z = d;
-            bar->xf.pos_y = (sel_y * d) / fe_ovl_803B4638.mode_select_z;
+            bar->xf.pos_y = (sel_y * d) / mode_select_anim.mode_select_z;
         }
-        if (fe_ovl_803B4638.mode_select_snap == 0)
-            fe_marker_follow(&fe_ovl_803B9A84.mode_select_marker_speed, &bar->xf.pos_y, prev_bar[1], fe_ovl_803B4638.mode_select_scale);
+        if (mode_select_anim.mode_select_snap == 0)
+            fe_marker_follow(&fe_menu_state.mode_select_marker_speed, &bar->xf.pos_y, prev_bar[1], mode_select_anim.mode_select_scale);
         mat3_turn_z(bar->highlight, mat_of(bar));
         mat3_tilt_x(f30, mat_of(bar));
         mat3_scale(mat_of(bar), mat_of(bar), 0.4f);
     }
-    fe_ovl_803B4638.mode_select_snap = 0;
+    mode_select_anim.mode_select_snap = 0;
 }
 
 /* the three identical exit sequences of 0x80399D10: the mode objects released (scene_node_release_one of each
@@ -355,7 +355,7 @@ void fe_mode_screen(void)
         select_next_enabled();
     }
     for (i = 0; i < num_humans; i++) {
-        ProfileRef *profile = (ProfileRef *)(void *)NAT_AT(players, i).handle_48;
+        ProfileRef *profile = (ProfileRef *)(void *)NAT_AT(players, i).profile;
         PakNoteHandle *note = profile->slot->note;
 
         if (note == NULL) continue;

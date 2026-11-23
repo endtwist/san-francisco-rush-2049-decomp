@@ -22,7 +22,7 @@ void pp_hw_delay_alloc(u32 rate, u16 duration)
     if (duration != 0) {
         count = pp_div_u32(duration * rate, 1000);
         count = count + (192 - pp_rem_u32(count, 192));
-        unk_800382F4 = count;
+        hw_delay_frames = count;
         hw.delay_loop = 0;
         hw.delay_buffer = mx_alloc(count * 2, 0);
     } else {

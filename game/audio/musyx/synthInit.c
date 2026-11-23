@@ -26,7 +26,7 @@ void pp_synthInit(u32 configuration)
 {
     s32 i;
     synth.mixer_rate = (s32)configuration;
-    unk_8004F804 = 10240;
+    synth_init_word = 10240;
     pp_synthSetBpm(120, 255);
     synth.mono = 0;
     for (i = 0; i < 32; i++) {
@@ -48,7 +48,7 @@ void pp_synthInit(u32 configuration)
         voice->sweepNumber48[1] = 0;
         voice->activeBD = 0;
         voice->groupBE = 23;
-        voice->lfo_vj_period_16C = 0;
+        voice->lfo_0_period = 0;
         voice->lfo170 = 0;
         voice->lfo_1_period = 0;
         voice->lfo17C = 0;

@@ -29,8 +29,8 @@ static void checkpoint_load(s32 i, u32 at)
     s32 j;
 
     for (j = 0; j < 3; j++) {
-        c->pos_0[j] = track_blob_f32(at + 0x00 + (u32)j * 4u);
-        c->normal_C[j] = track_blob_f32(at + 0x0C + (u32)j * 4u);
+        c->pos[j] = track_blob_f32(at + 0x00 + (u32)j * 4u);
+        c->normal[j] = track_blob_f32(at + 0x0C + (u32)j * 4u);
     }
     c->radius2 = (s32)track_blob_u32(at + 0x18);
     c->flags = track_blob_s16(at + 0x1C);
@@ -39,10 +39,10 @@ static void checkpoint_load(s32 i, u32 at)
     c->node = track_blob_s16(at + 0x22);
     c->first_point_24_ = track_blob_s16(at + 0x24);
     for (j = 0; j < 3; j++)
-        c->raw_26[j] = track_blob_s16(at + 0x26 + (u32)j * 2u);
+        c->first_point_alt[j] = track_blob_s16(at + 0x26 + (u32)j * 2u);
     c->second_point = track_blob_s16(at + 0x2C);
     for (j = 0; j < 4; j++)
-        c->raw_2E[j] = track_blob_s16(at + 0x2E + (u32)j * 2u);
+        c->second_point_rest[j] = track_blob_s16(at + 0x2E + (u32)j * 2u);
     c->index = track_blob_s16(at + 0x36);
     for (j = 0; j < 9; j++)
         checkpoint_cells_tail[i].cell[j] = track_blob_s16(at + 0x38 + (u32)j * 2u);
@@ -59,10 +59,10 @@ static void checkpoint_cells_clear(s32 i)
     c->node = 0;
     c->first_point_24_ = 0;
     for (j = 0; j < 3; j++)
-        c->raw_26[j] = 0;
+        c->first_point_alt[j] = 0;
     c->second_point = 0;
     for (j = 0; j < 4; j++)
-        c->raw_2E[j] = 0;
+        c->second_point_rest[j] = 0;
     c->index = 0;
     for (j = 0; j < 9; j++)
         checkpoint_cells_tail[i].cell[j] = 0;
@@ -72,14 +72,14 @@ void pp_gate_table_load(void)
 {
     s16 i;
     cp_hdr.count = track_blob_s16(track_blob + 8);
-    unk_80151CF2.unk_0 = track_blob_u8(track_blob + 10);
-    unk_80151CF2.unk_1 = track_blob_u8(track_blob + 11);
+    checkpoint_header_bytes.first_byte = track_blob_u8(track_blob + 10);
+    checkpoint_header_bytes.second_byte = track_blob_u8(track_blob + 11);
     for (i = 0; i < CHECKPOINT_COUNT; i++)
         checkpoint_load(i, track_blob + CHECKPOINT_HEADER_SIZE + (u32)i * CHECKPOINT_SIZE);
     cp_hdr.arming_checkpoint = -1;
     cp_hdr.loop_checkpoint = cp_hdr.arming_checkpoint;
     cp_hdr.finish_checkpoint = cp_hdr.loop_checkpoint;
-    cp_hdr.unk_0 = 90;
+    cp_hdr.start_time = 90;
     for (i = 0; i < cp_hdr.count; i++) {
         if (cp_hdr.finish_checkpoint < 0 && (checkpoints[i].flags & 1))
             cp_hdr.finish_checkpoint = i;

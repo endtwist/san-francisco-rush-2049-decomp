@@ -35,10 +35,10 @@ void pp_view_record_reset(s16 arg0)
     v = &views[i];
 
     v->player = (s8)i;
-    v->pos_24[0] = 0.0f;
-    v->pos_24[1] = 0.0f;
-    v->pos_24[2] = 0.0f;
-    mat3_copy(identity, &v->rot_0[0]);
+    v->eye[0] = 0.0f;
+    v->eye[1] = 0.0f;
+    v->eye[2] = 0.0f;
+    mat3_copy(identity, &v->orientation[0]);
     v->spring_save = 0.0f;
 }
 

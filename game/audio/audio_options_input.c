@@ -21,8 +21,8 @@
  * the any_edge modes) or calls pp_pause_panel_setup(1).
  *
  * ROM: 0x800D7634 (1804 bytes)
- * Native: the screen state is audio_options, the settings are options, the pad words any_edge / unk_80156998[] (indexed by the current player,
- * unk_8015698C, checked against the table length) and pads[]. The original also read the two stick floats of pad_axes and the address of the
+ * Native: the screen state is audio_options, the settings are options, the pad words any_edge / pad_edge_latched[] (indexed by the current player,
+ * menu_player, checked against the table length) and pads[]. The original also read the two stick floats of pad_axes and the address of the
  * pad record into locals nothing used afterwards; they are not reproduced. The sound command block is the SndCmdSlot snd_cmd_alloc returns
  * (its address goes to the queue as the message); the callees are registry calls.
  */
@@ -85,7 +85,7 @@ void pp_audio_options_input(void)
     if (gstate & AUDIO_DEBUG_MASK)
         pad = any_edge;
     else
-        pad = NAT_AT(unk_80156998, unk_8015698C);
+        pad = NAT_AT(pad_edge_latched, menu_player);
     if (audio_options.open == 0)
         pp_audio_options_setup();
     if (pad & 5) {
@@ -94,7 +94,7 @@ void pp_audio_options_input(void)
     } else if (pad & 2) {
         if (audio_options.selected_row == 2) {
             sound_cmd_post_kind1();
-            pp_snd_master_volume_queue((f32)options.music_volume / 1.0e1f, unk_801241D4, 1, 0);
+            pp_snd_master_volume_queue((f32)options.music_volume / 1.0e1f, options_back_amount, 1, 0);
             song_start();
         }
     } else if (pad & 3072) {
@@ -110,7 +110,7 @@ void pp_audio_options_input(void)
             row = 3;
         }
         if (row == 1 || row == 2) {
-            pp_snd_master_volume_queue((f32)options.music_volume / 1.0e1f, unk_801241D8, 1, 0);
+            pp_snd_master_volume_queue((f32)options.music_volume / 1.0e1f, options_row_amount, 1, 0);
             song_start();
         }
     } else if (pad & 12288) {
@@ -123,7 +123,7 @@ void pp_audio_options_input(void)
                 options.sfx_volume = 0;
             else if (options.sfx_volume < 0)
                 options.sfx_volume = 10;
-            pp_snd_master_volume_queue((f32)options.sfx_volume / 1.0e1f, unk_801241DC, 0, 1);
+            pp_snd_master_volume_queue((f32)options.sfx_volume / 1.0e1f, options_sfx_amount, 0, 1);
             break;
         case 1:
             options.music_volume = (s8)(options.music_volume + step);
@@ -131,7 +131,7 @@ void pp_audio_options_input(void)
                 options.music_volume = 0;
             else if (options.music_volume < 0)
                 options.music_volume = 10;
-            pp_snd_master_volume_queue((f32)options.music_volume / 1.0e1f, unk_801241E0, 1, 0);
+            pp_snd_master_volume_queue((f32)options.music_volume / 1.0e1f, options_music_amount, 1, 0);
             break;
         case 2:
             sound_cmd_post_kind1();
@@ -146,7 +146,7 @@ void pp_audio_options_input(void)
             }
             audio_options.current_song = song;
             options.song = (s8)song;
-            pp_snd_master_volume_queue((f32)options.music_volume / 1.0e1f, unk_801241E4, 1, 0);
+            pp_snd_master_volume_queue((f32)options.music_volume / 1.0e1f, options_song_amount, 1, 0);
             song_start();
             break;
         case 3:
@@ -157,8 +157,8 @@ void pp_audio_options_input(void)
     }
     pp_audio_options_anim();
     if (gstate & AUDIO_TITLE_MASK) {
-        if ((NAT_AT(pads, unk_8015698C).connected == 0) != audio_options.controller_flag) {
-            audio_options.controller_flag = (s8)(pads[unk_8015698C].connected == 0);
+        if ((NAT_AT(pads, menu_player).connected == 0) != audio_options.controller_flag) {
+            audio_options.controller_flag = (s8)(pads[menu_player].connected == 0);
             pp_audio_options_title_box_set();
         }
     }

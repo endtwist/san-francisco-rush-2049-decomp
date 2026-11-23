@@ -23,9 +23,9 @@ u8 pp_synth_mcmd_setup_lfo(VoiceState *state, MacroCommand *command)
     period = (u16)(command->word0 >> 16);
     pp_sndConvertMs(&period);
     if (index == 0) {
-        if (state->lfo_vj_period_16C != 0)
-            state->lfo_vj_phase = 0;
-        state->lfo_vj_period_16C = period;
+        if (state->lfo_0_period != 0)
+            state->lfo_0_phase = 0;
+        state->lfo_0_period = period;
     } else {
         NAT_IDX(index, 2);
         if (state->lfo_1_period != 0)

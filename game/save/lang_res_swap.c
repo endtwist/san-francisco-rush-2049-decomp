@@ -8,7 +8,7 @@
  * is already loaded or arg0 has no slot.
  *
  * ROM: 0x800A501C (240 bytes)
- * Native: the resource slot is arr_80156D38[v] (ResSlot: the generated members of the block plus f0, loaded, mode and type, heap_types.spec); a slot outside the 64 is a fault (NAT_AT).
+ * Native: the resource slot is res_slots[v] (ResSlot: the generated members of the block plus f0, loaded, mode and type, heap_types.spec); a slot outside the 64 is a fault (NAT_AT).
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -21,7 +21,7 @@ s32 pp_res_slot_find(s32 arg0, s8 arg1);
 
 void pp_lang_res_swap(s32 arg0, s32 arg1);
 
-/* The resource slot is arr_80156D38[v] (the extension members f0, loaded, mode and type of heap_types.spec); a slot outside the 64 is a fault. */
+/* The resource slot is res_slots[v] (the extension members f0, loaded, mode and type of heap_types.spec); a slot outside the 64 is a fault. */
 void pp_lang_res_swap(s32 arg0, s32 arg1)
 {
     s32 v;
@@ -36,7 +36,7 @@ void pp_lang_res_swap(s32 arg0, s32 arg1)
                 } while (taskcount != 0);
             }
             pp_res_debug_hook(v, 1, 1);
-            slot = &NAT_AT(arr_80156D38, v);
+            slot = &NAT_AT(res_slots, v);
             slot->f0 = 0;
             slot->loaded = 0;
             slot->type = (u8)arg1;

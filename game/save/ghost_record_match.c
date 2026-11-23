@@ -14,11 +14,11 @@
  * last matching entry wins.
  *
  * Native: the slot is paks[idx] (enabled, retained_5, rumble_pak), the pad pads[idx].connected, the results pak_port_slots[] (the link record of the
- * match, as its N64 address: unconverted readers take it) and arr_801461C0[]. The list at 0x80152028 is the chain of pak_note_scan: the head
+ * match, as its N64 address: unconverted readers take it) and ghost_port_status[]. The list at 0x80152028 is the chain of pak_note_scan: the head
  * word and every list word is a PakEntrySlot (a slot of pak_entry_slots whose first word is the entry), the entry's first word the next slot
  * (the head is declared GhostRefB* for the other users of the list; it is the same record). An entry's note word is the handle of the Controller
  * Pak note that holds the ghost (its record's port byte +16 is the id compared with idx, its name +18). The reference is player 0's profile slot
- * (players[0].handle_48 -> slot): its note, its two words (+12, +16) and its name. A null link or note where the original read low memory is a
+ * (players[0].profile -> slot): its note, its two words (+12, +16) and its name. A null link or note where the original read low memory is a
  * fault. strncmp and strcmp stay registry calls on the addresses of the byte runs. No session calls it: verified on seeds that the reference
  * port records.
  *
@@ -34,9 +34,9 @@ void pp_ghost_record_match(s32 idx);
 /* the reference: player 0's profile slot */
 static const ProfileSlot *reference_slot(void)
 {
-    if (players[0].handle_48 == NULL || players[0].handle_48->object == NULL)
+    if (players[0].profile == NULL || players[0].profile->object == NULL)
         pp_fault("ghost_record_match: player 0 has no profile slot", 0);
-    return players[0].handle_48->object;
+    return players[0].profile->object;
 }
 
 /* the note record behind a note handle */
@@ -56,23 +56,23 @@ void pp_ghost_record_match(s32 idx)
 
     NAT_AT(pak_port_slots, idx).slot = NULL;
     if (NAT_AT(pads, idx).connected == 0) {
-        NAT_AT(arr_801461C0, idx) = -4;
+        NAT_AT(ghost_port_status, idx) = -4;
         return;
     }
     slot = &NAT_AT(paks, idx);
     if (slot->enabled == 0) {
-        NAT_AT(arr_801461C0, idx) = -1;
+        NAT_AT(ghost_port_status, idx) = -1;
         return;
     }
-    if (slot->retained_5 != 0) {
-        NAT_AT(arr_801461C0, idx) = -2;
+    if (slot->faulted != 0) {
+        NAT_AT(ghost_port_status, idx) = -2;
         return;
     }
     if (slot->rumble_pak != 0) {
-        NAT_AT(arr_801461C0, idx) = -3;
+        NAT_AT(ghost_port_status, idx) = -3;
         return;
     }
-    NAT_AT(arr_801461C0, idx) = 0;
+    NAT_AT(ghost_port_status, idx) = 0;
     if (game_mode == 2) {
         for (link = (PakEntrySlot *)ghost_refs_b.first; link != NULL; link = entry->next) {
             entry = link->entry;
@@ -91,9 +91,9 @@ void pp_ghost_record_match(s32 idx)
                 continue;
             NAT_AT(pak_port_slots, idx).slot = link;
             if (strcmp((const char *)entry->name, (const char *)ref->name) == 0 && entry->ident_a == ref->w12 && entry->ident_b == ref->w16)
-                NAT_AT(arr_801461C0, idx) = 1;
+                NAT_AT(ghost_port_status, idx) = 1;
             else
-                NAT_AT(arr_801461C0, idx) = 2;
+                NAT_AT(ghost_port_status, idx) = 2;
         }
     }
 }

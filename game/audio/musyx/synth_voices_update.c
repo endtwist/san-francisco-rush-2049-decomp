@@ -95,8 +95,8 @@ static void voice_update(VoiceState *v, s32 index)
     if (v->activeBD != 0)
         return;
     /* the two LFOs */
-    if (v->lfo_vj_period_16C != 0) {
-        u32 r = lfo_step(&v->lfo_vj_phase, v->lfo_vj_period_16C);
+    if (v->lfo_0_period != 0) {
+        u32 r = lfo_step(&v->lfo_0_phase, v->lfo_0_period);
         v->lfo170 = (s16)(u16)r;
     }
     if (v->lfo_1_period != 0) {
@@ -292,7 +292,7 @@ void pp_synth_voices_update(void)
 {
     s32 index;
     u32 i;
-    for (index = 0; index < snd_engine_8004FA18.voice_count; index++)
+    for (index = 0; index < snd_voice_config.voice_count; index++)
         voice_update(&NAT_AT(synth_voice_table, index), index);
     /* the fader groups: the fade of the volume, then the fade of the pause volume (and the action when a fade ends) */
     for (i = 0; i < 32; i++) {

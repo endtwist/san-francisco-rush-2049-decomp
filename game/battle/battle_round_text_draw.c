@@ -11,7 +11,7 @@
  *
  * ROM: 0x8010B5D0 (556 bytes)
  * Native: the task record is a Blit; the 56-byte frame buffer is a local array (nat_frame_local; it starts from the bytes the original's frame held and is staged
- * for the text sprintf callee that fills it); the player's name is the name of the ProfileSlot the player's profile handle holds (players[].handle_48 -> object -> name); the strings are the language tables (nat_str_entry); the formats 0x801210CC and 0x801210E0 are ROM
+ * for the text sprintf callee that fills it); the player's name is the name of the ProfileSlot the player's profile handle holds (players[].profile -> object -> name); the strings are the language tables (nat_str_entry); the formats 0x801210CC and 0x801210E0 are ROM
  * strings handed to the text sprintf callee as their addresses. The text, font, colour and blit callees are called directly (under the harness NAT_CALL replays the
  * recorded registry call); text_sprintf has no native function (a ROM-only variadic) and stays a registry call.
  */
@@ -49,7 +49,7 @@ s32 pp_battle_round_text_draw(Blit *rec)
     y = pause_panel.anchor_y;
     str = buf;
     if (pause_pad_present != 0) {
-        const RdlArg args[] = { RDL_I((u32)unk_8015698C + 1u), RDL_S(nat_str_entry(lang_text.strs, 0x3A4)), RDL_END };
+        const RdlArg args[] = { RDL_I((u32)menu_player + 1u), RDL_S(nat_str_entry(lang_text.strs, 0x3A4)), RDL_END };
 
         pp_text_sprintf(buf, (const u8 *)"CONTROLLER %d %s", args);
         pp_text_color_set(1);
@@ -64,12 +64,12 @@ s32 pp_battle_round_text_draw(Blit *rec)
         } else if (st == 6) {
             buf[0] = 0;
         } else {
-            u32 t = (u32)unk_8015698C;
+            u32 t = (u32)menu_player;
             u32 idx = nat_be16(lang_text.header, 0x70);
             const RdlArg args[] = { RDL_S(battle_player_name((s32)t)), RDL_S(nat_str_entry(lang_text.strings, idx * 4u)), RDL_END };
 
             pp_text_sprintf(buf, (const u8 *)"%s %s", args);
-            pp_text_color_set(NAT_AT(arr_801146AC, t));
+            pp_text_color_set(NAT_AT(player_text_colors, t));
         }
     }
     w = (u32)pp_text_width(str, -1);

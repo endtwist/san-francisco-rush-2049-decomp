@@ -8,7 +8,7 @@
  * below the second argument the gear goes up by one. The chosen gear is
  * stored in the model (+1012). The third argument is not used.
  *
- * Native: the model is a Car: the tuning and parameter records are Car.params / Car.tires (CarTuning.unk_C, CarSpec.unk_A4), the ratio
+ * Native: the model is a Car: the tuning and parameter records are Car.params / Car.tires (CarTuning.trans_ratio_gain, CarSpec.dwratio), the ratio
  * table gear_ratios.v[transmission_type * 6 + gear] (eight rows of six), the driveshaft speed dwangvel and the gear gear_3F4. The loop is the original
  * goto as a while.
  *
@@ -25,14 +25,14 @@ void find_best_gear(Car *m, f32 limit, f32 unused);
 void find_best_gear(Car *m, f32 limit, f32 unused)
 {
     (void)unused;
-    m->gear_3F4 = 1;
-    while (m->gear_3F4 < 4) {
-        f32 product = (m->params->unk_C * m->tires->unk_A4) * gear_ratios.v[NAT_IDX(m->transmission_type * 6 + m->gear_3F4, 48)];
+    m->gear = 1;
+    while (m->gear < 4) {
+        f32 product = (m->params->trans_ratio_gain * m->tires->dwratio) * gear_ratios.v[NAT_IDX(m->transmission_type * 6 + m->gear, 48)];
         f32 value = m->dwangvel * product;
 
         if (value < limit)
             break;
-        m->gear_3F4 = (s16)(m->gear_3F4 + 1);
+        m->gear = (s16)(m->gear + 1);
     }
 }
 

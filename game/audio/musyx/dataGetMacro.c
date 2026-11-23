@@ -3,7 +3,7 @@
  *
  * The id's top bits (id >> 6) select a {count, first} range in the 512-entry
  * range index (macro_ranges). If the range is non-empty its slice of the
- * sorted macro table (arr_8003E228) is binary-searched.
+ * sorted macro table (macro_table) is binary-searched.
  * Returns the macro data pointer, or 0 if the id is not registered.
  *
  * ROM: 0x80016C20 (192 bytes)
@@ -23,13 +23,13 @@ u8 *pp_dataGetMacro(u16 key)
     group = key >> 6;
     MX_CHECK(group, macro_ranges);
     count = macro_ranges[group].count;
-    unk_80042634 = group;
+    macro_search_group = group;
     if (count != 0) {
         first = macro_ranges[group].first;
-        unk_80042638.key = key;
-        unk_80042630 = first;
-        MX_CHECK(first, arr_8003E228);
-        data_lookup.macro_result = (arr_8003E228_t *)pp_sndBSearch(&unk_80042638.key, &arr_8003E228[first], count, sizeof arr_8003E228[0], snd_entry_id_compare);
+        macro_search_key.key = key;
+        macro_search_first = first;
+        MX_CHECK(first, macro_table);
+        data_lookup.macro_result = (MacroEntry *)pp_sndBSearch(&macro_search_key.key, &macro_table[first], count, sizeof macro_table[0], snd_entry_id_compare);
         if (data_lookup.macro_result != NULL) {
             return data_lookup.macro_result->payload;
         }

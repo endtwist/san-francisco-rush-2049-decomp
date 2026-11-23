@@ -7,7 +7,7 @@
  *
  * Native: the sound command is a SndCmdSlot (snd_cmd_alloc is called directly); the snapshot is old_unlock_*[4] (the model rows of the old_* blocks of unlocks.h, one row
  * per player in the same shape as unlock_*[4]) and the copy and the per-player comparison are memcpy / memcmp of those rows (called directly: dc-inline); the six places handed to
- * circuit_code_pack are a local array and its time is the finish time of the current player's car. The profile chain of players[].handle_48 is the ProfileOwner view of the profile code
+ * circuit_code_pack are a local array and its time is the finish time of the current player's car. The profile chain of players[].profile is the ProfileOwner view of the profile code
  * (native/profile_types.h), which circuit_code_build takes as built from the profile slot (nat_profile_owner_of) and unl_recompute builds itself: both are direct calls. The
  * callees that are not converted yet (results_stats_commit_by_mode, results_screen_mode_set) are called directly by their native names. The current player byte indexes game_car and players
  * (a byte past 5 / 3 is a fault); the human count indexes new_flag and new_aux.
@@ -83,26 +83,26 @@ void pp_results_flow_update(void)
     memcpy(old_unlock_tires, unlock_tires, sizeof old_unlock_tires);
     memcpy(old_unlock_frames, unlock_frames, sizeof old_unlock_frames);
     pp_results_stats_commit_by_mode();
-    cur_80140B20 = 0;
+    results_screen_mode = 0;
     results.started = 1;
-    results_80143CE8.circuit_code_ready = 0;
+    circuit_code.circuit_code_ready = 0;
     if (game_mode == 3) {
-        CarData *car = &NAT_AT(game_car, unk_801543D4);
+        CarData *car = &NAT_AT(game_car, current_player);
 
-        if (car->place_locked_EF != 0) {
+        if (car->place_locked != 0) {
             u8 places[6];
             s8 keep;
             f32 time = car->fintime;
 
             for (i = 0; i < 6; i++)
-                places[i] = (u8)NAT_AT(game_car, i).place_EE;
+                places[i] = (u8)NAT_AT(game_car, i).place;
             keep = circuit.race_index;
             pp_circuit_code_pack(places, time);
             circuit.race_index = keep;
-            if (NAT_AT(players, unk_801543D4).handle_48->object->note == NULL) {
-                if (circuit.race_index < unk_80154640 - 1) {
-                    results_80143CE8.circuit_code_ready = 1;
-                    const ProfileOwner *owner = nat_profile_owner_of(NAT_AT(players, unk_801543D4).handle_48);
+            if (NAT_AT(players, current_player).profile->object->note == NULL) {
+                if (circuit.race_index < circuit_race_count - 1) {
+                    circuit_code.circuit_code_ready = 1;
+                    const ProfileOwner *owner = nat_profile_owner_of(NAT_AT(players, current_player).profile);
 
                     pp_circuit_code_build((u8 *)entry_name, owner);
                     nat_profile_owner_release(owner);
@@ -118,13 +118,13 @@ void pp_results_flow_update(void)
         new_aux[NAT_IDX(i, 4)].flag = 0;
     }
     add = hhigh != 0 ? 6 : 0;
-    results_80142528.records_group = (s16)(add + track_index);
+    results_records.records_group = (s16)(add + track_index);
     if (game_mode == 0 || game_mode == 2 || game_mode == 3)
         pp_name_entry_init();
     controller_and_player_input_clear();
     if (changed)
         pp_results_screen_mode_set(1);
-    else if (results_80143CE8.circuit_code_ready != 0)
+    else if (circuit_code.circuit_code_ready != 0)
         pp_results_screen_mode_set(2);
     else if (game_mode == 0 || game_mode == 3 || game_mode == 2)
         pp_results_screen_mode_set(3);

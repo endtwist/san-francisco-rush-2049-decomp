@@ -24,10 +24,10 @@ u32 pp_synthFXStart(u16 identifier, u8 first, u8 second)
     const FxDescriptor *preset = pp_dataGetFX(identifier);
     if (preset != NULL) {
         if (first == 255)
-            first = (u8)(preset->unk_4 >> 8);
+            first = (u8)(preset->macro_id_low_defaults >> 8);
         if (second == 255)
-            second = (u8)preset->unk_4;
-        result = pp_synthStartSound(((u32)preset->unk_2 << 16) | (((preset->unk_4 >> 16) & 255u) << 8) | (preset->unk_4 >> 24), (u8)(preset->flags | 128), first, second, 255, 255, 0, 255, preset->parameter, 0);
+            second = (u8)preset->macro_id_low_defaults;
+        result = pp_synthStartSound(((u32)preset->macro_id_high << 16) | (((preset->macro_id_low_defaults >> 16) & 255u) << 8) | (preset->macro_id_low_defaults >> 24), (u8)(preset->flags | 128), first, second, 255, 255, 0, 255, preset->parameter, 0);
     }
     return result;
 }

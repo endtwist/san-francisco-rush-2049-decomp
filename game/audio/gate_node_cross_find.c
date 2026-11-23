@@ -55,12 +55,12 @@ s32 pp_gate_node_cross_find(s16 who, s16 route)
     }
     assert(who >= 0 && who < (s32)(sizeof checkpoints / sizeof checkpoints[0]));
     section = &checkpoints[who];
-    normal[0] = section->normal_C[0];
-    normal[1] = section->normal_C[2];
+    normal[0] = section->normal[0];
+    normal[1] = section->normal[2];
     for (i = 0; i < r->num; i++) {
         const RoadPoint *point = road_point_at(r, i);
-        delta[0] = (f32)(s32)point->x - section->pos_0[0];
-        delta[1] = (f32)(s32)point->z - section->pos_0[2];
+        delta[0] = (f32)(s32)point->x - section->pos[0];
+        delta[1] = (f32)(s32)point->z - section->pos[2];
         if (delta[0] * delta[0] + delta[1] * delta[1] <= (f32)section->radius2) {
             if (delta[0] * normal[0] + delta[1] * normal[1] < 0.0f)
                 side = -1;

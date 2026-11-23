@@ -155,7 +155,7 @@ void pp_race_car_object_hit_test(s16 player)
     u32 idx;
     u32 i;
 
-    if ((gstate & 8) && unk_80156994 == 0)
+    if ((gstate & 8) && expansion_pak == 0)
         return;
     if (game_mode == 6) {
         for (node = obj_pool.active; node != NULL; node = next) {

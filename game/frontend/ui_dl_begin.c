@@ -25,15 +25,15 @@ void pp_ui_dl_begin(void)
     ui_clip_x1 = video.width - 1;
     ui_clip_y1 = video.height - 1;
     ui_prim_depth = 0;
-    ui_8011EACF.fill_alpha = 255;
-    unk_8012E684 = 0;
-    unk_8012E688 = 0;
+    ui_fill_alpha.fill_alpha = 255;
+    ui_loaded_image = 0;
+    ui_loaded_tile = 0;
     ui_dl_index++;
     if (ui_dl_index >= 2)
         ui_dl_index = 0;
     gfx2p = gfx2d_buffer(ui_dl_index);
     ui.draw_mode = -1;
-    unk_8012E680 = -1;
+    ui_textlut_state = -1;
     ui_palette_img = NULL;
     gfx2d_emit(0xF9000000u, 0x00000010u);       /* gDPSetBlendColor */
     gfx2d_emit(0xE7000000u, 0x00000000u);       /* gDPPipeSync */

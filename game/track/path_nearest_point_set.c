@@ -24,7 +24,7 @@ void path_nearest_point_set(Car *state, s16 selector, s16 point, const RoadPoint
 /* the path (route set) of the car's slot: the halfword at the start of its route word */
 static s16 car_path(const Car *state)
 {
-    return (s16)(game_car[nat_idx(state->slot_7C6, 6)].route >> 16);
+    return (s16)(game_car[nat_idx(state->slot, 6)].route >> 16);
 }
 
 /* the point indices [start, stop) of the car's path that are searched: from the first point of the checkpoint last_cp up to the
@@ -43,7 +43,7 @@ static void scan_range(const Car *state, s16 path, s32 *start, s32 *stop)
 void path_nearest_point_set(Car *state, s16 selector, s16 point, const RoadPointV *ref, const RoadPointV *search)
 {
     s16 path = car_path(state);
-    f32 best = unk_80123F88;
+    f32 best = nearest_dist_init;
     f32 x = (f32)ref[point].x;
     f32 y = (f32)ref[point].y;
     f32 z = (f32)ref[point].z;
@@ -63,7 +63,7 @@ void path_nearest_point_set(Car *state, s16 selector, s16 point, const RoadPoint
             point = (s16)i;
         }
     }
-    for (i = 0; i < state->slot_7C6; i++)
+    for (i = 0; i < state->slot; i++)
         point = path_point_next(point, path);
     car_route_marker_init(state, point);
 }

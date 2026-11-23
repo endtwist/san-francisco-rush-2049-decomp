@@ -24,9 +24,9 @@
 int boot_res_overlay;
 u32 boot_res_overlay_rom;
 
-/* the overlay ROM offsets of the boot data: the front-end overlay (gViewportOffsetXExtra[5].unk_0) and the battle-HUD overlay (.unk_4) */
-#define OVERLAY_A_ROM   (gViewportOffsetXExtra[5].unk_0)
-#define OVERLAY_B_ROM   (gViewportOffsetXExtra[5].unk_4)
+/* the overlay ROM offsets of the boot data: the front-end overlay (gViewportOffsetXExtra[5].word0) and the battle-HUD overlay (.unk_4) */
+#define OVERLAY_A_ROM   (gViewportOffsetXExtra[5].word0)
+#define OVERLAY_B_ROM   (gViewportOffsetXExtra[5].word1)
 
 /* the access log's "who": current N64 thread + running port (static buffer:
  * one game thread runs at a time) */

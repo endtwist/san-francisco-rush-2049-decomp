@@ -25,20 +25,20 @@ s16 path_point_next(s16 point, s16 path);
 void cam_path_follow(s16 update, const CarData *object, const f32 *position, const f32 *matrix);
 
 /* cam_path_follow @ 0x800E8F10: the camera of a view follows a point that runs along the car's route. Per view slot the state is the route point
- * the follow point is past (arr_801391E8), the route (arr_80138878), the race clock it started at (arr_801392B8) and the distance it has
- * covered since the last point (arr_80139308). The route's points are the loader-owned list behind routes[track].points (8 bytes each). */
+ * the follow point is past (path_follow_point), the route (path_follow_route), the race clock it started at (path_follow_start_clock) and the distance it has
+ * covered since the last point (path_follow_covered). The route's points are the loader-owned list behind routes[track].points (8 bytes each). */
 void cam_path_follow(s16 update, const CarData *object, const f32 *position, const f32 *matrix)
 {
-    s8 slot = object->slot_35C;
+    s8 slot = object->view_slot;
 
     if (!update) {
         s16 start = (s16)pp_f2i_s32(position[0]);
 
-        NAT_AT(arr_801391E8, slot) = start;
-        NAT_AT(arr_80138668, slot) = start;
-        NAT_AT(arr_80138878, slot) = (s16)((u32)object->route >> 16);          /* the route: the high half of the word at +0x33C */
-        NAT_AT(arr_801392B8, slot) = race_clock;
-        NAT_AT(arr_80139308, slot) = 0.0f;
+        NAT_AT(path_follow_point, slot) = start;
+        NAT_AT(path_follow_start_point, slot) = start;
+        NAT_AT(path_follow_route, slot) = (s16)((u32)object->route >> 16);          /* the route: the high half of the word at +0x33C */
+        NAT_AT(path_follow_start_clock, slot) = race_clock;
+        NAT_AT(path_follow_covered, slot) = 0.0f;
     } else {
         s16 track;
         s16 previous;
@@ -50,22 +50,22 @@ void cam_path_follow(s16 update, const CarData *object, const f32 *position, con
         s32 count;
         RoadPointV *pts;
 
-        if (NAT_AT(arr_801392B8, slot) > race_clock)
-            NAT_AT(arr_801392B8, slot) = 0.0f;
-        track = NAT_AT(arr_80138878, slot);
+        if (NAT_AT(path_follow_start_clock, slot) > race_clock)
+            NAT_AT(path_follow_start_clock, slot) = 0.0f;
+        track = NAT_AT(path_follow_route, slot);
         count = route_count(track);
         pts = nt_get_points_stride(nt_points_addr(routes[nat_idx(track, 6)].points), count, 8);
-        amount = (race_clock - NAT_AT(arr_801392B8, slot)) * (1.0e2f + (f32)((s16)((u32)object->mph_F8 >> 16) >> 2) * 1.4666667f) - NAT_AT(arr_80139308, slot);
-        for (previous = NAT_AT(arr_801391E8, slot); ; ) {
+        amount = (race_clock - NAT_AT(path_follow_start_clock, slot)) * (1.0e2f + (f32)((s16)((u32)object->mph_branch >> 16) >> 2) * 1.4666667f) - NAT_AT(path_follow_covered, slot);
+        for (previous = NAT_AT(path_follow_point, slot); ; ) {
             next = (s16)path_point_next(previous, track);
             step[0] = (f32)(pts[nat_idx(next, (u32)count)].x - pts[nat_idx(previous, (u32)count)].x);
             step[1] = (f32)(pts[nat_idx(next, (u32)count)].y - pts[nat_idx(previous, (u32)count)].y);
             step[2] = (f32)(pts[nat_idx(next, (u32)count)].z - pts[nat_idx(previous, (u32)count)].z);
             length = sqrtf((step[0] * step[0] + step[1] * step[1]) + step[2] * step[2]);
             if (length <= amount) {
-                NAT_AT(arr_80139308, slot) = NAT_AT(arr_80139308, slot) + length;
+                NAT_AT(path_follow_covered, slot) = NAT_AT(path_follow_covered, slot) + length;
                 previous = (s16)next;
-                NAT_AT(arr_801391E8, slot) = (s16)next;
+                NAT_AT(path_follow_point, slot) = (s16)next;
                 amount = amount - length;
             } else {
                 target[0] = (amount / length) * step[0] + (f32)(s32)pts[nat_idx(previous, (u32)count)].x;

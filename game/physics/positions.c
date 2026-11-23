@@ -29,16 +29,16 @@
 #include "native/nat.h"
 
 #define RUN(last, first, n) _Static_assert(offsetof(Car, last) - offsetof(Car, first) == ((n) - 1) * sizeof(f32), "Car." #first " is not " #n " consecutive floats")
-RUN(UV_22_30C, UV_00_2EC, 9);
-RUN(BODYR_3_z_120, BODYR_0_x, 12);
-RUN(TIRERWR_3_z_270, TIRERWR_0_x, 12);
+RUN(UV_22, UV_00, 9);
+RUN(BODYR_3_z, BODYR_0_x, 12);
+RUN(TIRERWR_3_z, TIRERWR_0_x, 12);
 RUN(BODYRWR_3_z, BODYRWR_0_x, 12);
-RUN(A_z_30, A_x_28, 3);
-RUN(V_z_48, V_x_40, 3);
+RUN(A_z, A_x, 3);
+RUN(V_z, V_x, 3);
 RUN(W_z, W_x, 3);
 RUN(RWA_z, RWA_x, 3);
-RUN(RWV_z_228, RWV_x_220, 3);
-RUN(lastRWR_z_240, lastRWR_x_238, 3);
+RUN(RWV_z, RWV_x, 3);
+RUN(lastRWR_z, lastRWR_x, 3);
 
 void positions(Car *m);
 void (vec3_mul_mat3)(const f32 *vec, f32 *out, const f32 *mat);
@@ -50,21 +50,21 @@ void (car_orientation_renormalize)(Car *car);
 /* positions @ 0x800D0424 */
 void positions(Car *m)
 {
-    f32 *const uv = &m->UV_00_2EC;
+    f32 *const uv = &m->UV_00;
     f32 *const rwr = m->RWR;
     f32 *const tirerwr = &m->TIRERWR_0_x;
     f32 *const bodyr = &m->BODYR_0_x;
     f32 *const bodyrwr = &m->BODYRWR_0_x;
     f32 *const tpcomp[4] = { &m->tpcomp_0, &m->tpcomp_1, &m->tpcomp_2, &m->tpcomp_3 };
-    f32 *const rwv = &m->RWV_x_220;
+    f32 *const rwv = &m->RWV_x;
     f32 u[3];    /* the frame's +0 vector */
     f32 t[3];    /* +12 */
     f32 movef;
     s32 i;
 
-    m->lastRWR_x_238 = rwr[0], m->lastRWR_y = rwr[1], m->lastRWR_z_240 = rwr[2];
-    (vec3_mul_mat3)(&m->A_x_28, &m->RWA_x, uv);
-    (vec3_mul_mat3)(&m->V_x_40, rwv, uv);
+    m->lastRWR_x = rwr[0], m->lastRWR_y = rwr[1], m->lastRWR_z = rwr[2];
+    (vec3_mul_mat3)(&m->A_x, &m->RWA_x, uv);
+    (vec3_mul_mat3)(&m->V_x, rwv, uv);
     u[0] = rwv[0] * m->dt_634_;
     u[1] = rwv[1] * m->dt_634_;
     u[2] = rwv[2] * m->dt_634_;
@@ -72,7 +72,7 @@ void positions(Car *m)
     rwr[1] = u[1] + rwr[1];
     rwr[2] = u[2] + rwr[2];
     u[0] = m->W_x * m->dt_634_;
-    u[1] = m->W_y_50 * m->dt_634_;
+    u[1] = m->W_y * m->dt_634_;
     u[2] = m->W_z * m->dt_634_;
     if (game_mode == 4) {
         m->euler_sum[0] = u[0] + m->euler_sum[0];
@@ -81,7 +81,7 @@ void positions(Car *m)
     }
     pp_rotateuv(u, uv);
     if ((m->fastin_lasttime & 1023) == 1023) {
-        if (cheats_801427A1.super_speed != 0) {
+        if (cheat_super_speed.super_speed != 0) {
             (car_orientation_renormalize)(m);
         } else {
             for (i = 0; i < 3; i++) {
@@ -92,7 +92,7 @@ void positions(Car *m)
             }
         }
     }
-    (mat3_mul_vec3)(rwv, &m->V_x_40, uv);
+    (mat3_mul_vec3)(rwv, &m->V_x, uv);
     u[1] = 0.0f;
     for (i = 0; i < 4; i++) {
         movef = *tpcomp[i] - 0.5f;

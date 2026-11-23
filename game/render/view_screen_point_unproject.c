@@ -21,17 +21,17 @@ void vec3_mul_mat3(const f32 *vec, f32 *out, const f32 *mat);
 
 void view_screen_point_unproject(s32 view, const s16 *screen, const View *cam, f32 depth, f32 *out);
 
-/* view_screen_point_unproject @ 0x800A6094. The view descriptor members (arr_8017A510, the names of the model are placeholders): invx is the x scale,
+/* view_screen_point_unproject @ 0x800A6094. The view descriptor members (view_projections, the names of the model are placeholders): invx is the x scale,
  * invy the y scale, w and h the projection factors, nearz and farz the screen centre. */
 void view_screen_point_unproject(s32 view, const s16 *screen, const View *cam, f32 depth, f32 *out)
 {
-    const arr_8017A510_t *desc = &NAT_AT(arr_8017A510, view);
+    const ViewDesc *desc = &NAT_AT(view_projections, view);
     f32 x = (((f32)(s32)screen[0] - desc->nearz) * depth) / (desc->invx * desc->w);
     f32 point[3];
     f32 world[3];
     f32 y = ((desc->farz - (f32)(s32)screen[1]) * depth) / (desc->invy * desc->h);
 
-    if (mirror_b.unk_0_0)
+    if (mirror_b.mirrored)
         x = -x;
     if (mirror_a) {
         x = -x;
@@ -40,10 +40,10 @@ void view_screen_point_unproject(s32 view, const s16 *screen, const View *cam, f
     point[0] = x;
     point[1] = y;
     point[2] = depth;
-    vec3_mul_mat3(point, world, cam->rot_0);
-    out[0] = world[0] + cam->pos_24[0];
-    out[1] = world[1] + cam->pos_24[1];
-    out[2] = world[2] + cam->pos_24[2];
+    vec3_mul_mat3(point, world, cam->orientation);
+    out[0] = world[0] + cam->eye[0];
+    out[1] = world[1] + cam->eye[1];
+    out[2] = world[2] + cam->eye[2];
 }
 
 PPRet pp_thunk_view_screen_point_unproject(const PPArg *a)

@@ -22,7 +22,7 @@ void pp_prompt_box_mark_done(s32 arg1, s32 arg2)
     s32 v;
 
     box = &NAT_AT(prompt_boxes, flat);     /* a slot outside the eight is a fault */
-    v = box->unk_20;
+    v = box->edge;
     if ((v & 7) != 0) {
         pp_menu_input_sound_play(v);
         box->busy = 1;

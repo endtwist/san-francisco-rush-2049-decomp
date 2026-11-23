@@ -35,7 +35,7 @@ void pak_note_delete(PakNoteHandle *node);
 u32 pp_heap_handle_alloc(Heap *heap, u32 size);
 s32 pp_pak_err_map(s32 error);
 
-extern void pak_error_box_show(s32 port, s32 mode, s8 *flag_a, s8 *flag_b, u32 poll);   /* frontend/pak_error_box.c: the error callback (pak_80144008.error_callback) on typed flags */
+extern void pak_error_box_show(s32 port, s32 mode, s8 *flag_a, s8 *flag_b, u32 poll);   /* frontend/pak_error_box.c: the error callback (pak_error_hook.error_callback) on typed flags */
 
 void pp_pak_note_load(PakNoteHandle *node, s32 offset, s32 size);
 

@@ -24,7 +24,7 @@
 enum { WEAPON_NONE = 8 };
 
 /* the count of player records in play (the s16 the overlay re-reads every iteration) */
-#define BATTLE_PLAYERS (track_801527A4.nslots)
+#define BATTLE_PLAYERS (track_state_block.nslots)
 
 /* the player records are game_car[], their cars cars[]; an index outside is a fault */
 #define BATTLE_PLAYER(i) (&NAT_AT(game_car, (i)))

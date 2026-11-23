@@ -54,7 +54,7 @@ void race_passed_checkpoint(Car *car, f32 t);
 void pp_race_record_init(Car *car, CarData *rec);
 
 #define CARS 6                  /* car records and slots of a race */
-#define KIND_LOCAL_HUMAN 6      /* SlotStatus.kind_7 of a local player's slot */
+#define KIND_LOCAL_HUMAN 6      /* SlotStatus.kind of a local player's slot */
 #define OWNER_INPUT 2           /* Car.kind of a car driven from an input struct */
 #define GAME_MODE_NO_RACE 1     /* game mode with no race logic */
 #define GAME_MODE_REPLAY 2
@@ -76,15 +76,15 @@ static void call_hud_message(s32 a0, f32 a1, s32 a2, s32 a3, s32 s10, s32 s14, s
 {
     (void)pp_event_post(a0, a1, a2, a3, s10, (u32)s14, (u32)s18);
 }
-/* the split time `t` of `slot` as text: the eight bytes (two words, N64 byte order) of the slot's row in arr_80143A88[16..23] */
+/* the split time `t` of `slot` as text: the eight bytes (two words, N64 byte order) of the slot's row in road_walk_nodes[16..23] */
 static void format_split_time(f32 t, s32 slot)
 {
-    s32 *word = &NAT_AT(arr_80143A88, 16 + slot * 2);
+    s32 *word = &NAT_AT(road_walk_nodes, 16 + slot * 2);
     u8 text[8];
     s32 k;
 
     for (k = 0; k < 8; k++)
-        text[k] = (u8)((u32)NAT_AT(arr_80143A88, 16 + slot * 2 + k / 4) >> (24 - 8 * (k % 4)));
+        text[k] = (u8)((u32)NAT_AT(road_walk_nodes, 16 + slot * 2 + k / 4) >> (24 - 8 * (k % 4)));
     pp_time_to_digits(t, text, 0x66);
     for (k = 0; k < 2; k++)
         word[k] = (s32)(((u32)text[4 * k] << 24) | ((u32)text[4 * k + 1] << 16) | ((u32)text[4 * k + 2] << 8) | text[4 * k + 3]);
@@ -148,14 +148,14 @@ void race_rank_update(void)
     memset(dist, 0, sizeof dist);
     for (i = 0; i < n; i++) {
         const Car *car = &NAT_AT(cars, i);
-        s16 slot = car->slot_7C6;
+        s16 slot = car->slot;
         const CarData *rec = &NAT_AT(game_car, slot);
 
-        if (rec->pl_excluded > 0 && car->laps_7E8 < total_laps) {
+        if (rec->pl_excluded > 0 && car->laps < total_laps) {
             nskip++;
             continue;
         }
-        if (rec->place_locked_EF != 1) {
+        if (rec->place_locked != 1) {
             NAT_AT(list, cnt) = slot;
             cnt++;
         }
@@ -164,14 +164,14 @@ void race_rank_update(void)
     for (i = 0; i < cnt; i++) {
         s16 s = NAT_AT(list, i);
 
-        NAT_AT(dist, s) = (s32)NAT_AT(game_car, s).distance_100;
+        NAT_AT(dist, s) = (s32)NAT_AT(game_car, s).distance;
     }
     for (i = 0; i < cnt; i++) {
         s16 best = i;
 
         for (j = (s16)(i + 1); j < cnt; j++)
             if (NAT_AT(dist, NAT_AT(list, best)) < NAT_AT(dist, NAT_AT(list, j))) best = j;
-        NAT_AT(game_car, NAT_AT(list, best)).place_EE = (s8)(u8)(i + n - cnt - nskip);
+        NAT_AT(game_car, NAT_AT(list, best)).place = (s8)(u8)(i + n - cnt - nskip);
         list[best] = (s16)(list[best] ^ list[i]);
         list[i] = (s16)(list[i] ^ list[best]);
         list[best] = (s16)(list[best] ^ list[i]);
@@ -198,16 +198,16 @@ void race_finish_place(s32 slot, f32 t)
 
     memset(list, 0, sizeof list);
     memset(times, 0, sizeof times);
-    rec0->place_locked_EF = 1;
+    rec0->place_locked = 1;
     rec0->fintime = t;
     n = num_cars;
 
     for (i = 0; i < n; i++) {
-        s16 s = NAT_AT(cars, i).slot_7C6;
+        s16 s = NAT_AT(cars, i).slot;
         const CarData *r = &NAT_AT(game_car, s);
         const Car *cc;
 
-        if (r->place_locked_EF != 1) continue;
+        if (r->place_locked != 1) continue;
         k++;
         NAT_AT(list, k) = s;
         cc = &NAT_AT(cars, s);                    /* car indexed by slot */
@@ -217,11 +217,11 @@ void race_finish_place(s32 slot, f32 t)
                 fincount++;
         }
         total = total_laps;
-        if (r->pl_excluded > 0 && cc->laps_7E8 < total) {
+        if (r->pl_excluded > 0 && cc->laps < total) {
             f32 lap = lap_length;
             s32 q = (s32)(nine * lap);
 
-            NAT_AT(times, k) = (base + (f32)q) - r->distance_100;
+            NAT_AT(times, k) = (base + (f32)q) - r->distance;
         }
     }
 
@@ -259,10 +259,10 @@ void race_finish_place(s32 slot, f32 t)
         s16 s = NAT_AT(list, i);
         CarData *r = &NAT_AT(game_car, s);
 
-        if (r->pl_excluded > 0 && NAT_AT(cars, s).laps_7E8 < total_laps)
-            r->place_EE = (s8)(u8)(track_801527A4.nslots - k + i - 1);
+        if (r->pl_excluded > 0 && NAT_AT(cars, s).laps < total_laps)
+            r->place = (s8)(u8)(track_state_block.nslots - k + i - 1);
         else
-            r->place_EE = (s8)(u8)i;
+            r->place = (s8)(u8)i;
     }
     race_rank_update();
 }
@@ -307,19 +307,19 @@ void race_passed_checkpoint(Car *car, f32 t)
 
     car->last_cp = car->next_cp;
     last = car->last_cp;
-    slot = car->slot_7C6;
+    slot = car->slot;
     car->next_cp = (s16)(last + 1 == cp_hdr.count ? cp_hdr.loop_checkpoint : last + 1);
     if (cp_hdr.finish_checkpoint == last && car->laparmed != 0 &&
         game_mode != GAME_MODE_NO_RACE && !(gstate & GSTATE_NO_LAPS)) {
         lapped = 1;
-        car->laps_7E8 = (s8)(car->laps_7E8 + 1);
+        car->laps = (s8)(car->laps + 1);
     }
     if (car->laparmed == 0 &&
         cp_hdr.arming_checkpoint == car->last_cp)
         car->laparmed = 1;
 
     ent = &NAT_AT(slots, slot);
-    if (ent->kind_7 == KIND_LOCAL_HUMAN) {         /* local human player */
+    if (ent->kind == KIND_LOCAL_HUMAN) {         /* local human player */
         s16 fin = cp_hdr.finish_checkpoint;
         s8 v;
 
@@ -328,42 +328,42 @@ void race_passed_checkpoint(Car *car, f32 t)
             fin = cp_hdr.finish_checkpoint;
         }
         v = fin == car->next_cp;
-        if (v) v = total_laps == car->laps_7E8 + 1;
+        if (v) v = total_laps == car->laps + 1;
         final_lap = v;
     }
     if (!lapped) return;
 
-    race_lap_time_record(car->slot_7C6, t);
-    if (total_laps == car->laps_7E8 &&
-        NAT_AT(game_car, slot).place_locked_EF == 0)
-        race_finish_place(car->slot_7C6, t);
+    race_lap_time_record(car->slot, t);
+    if (total_laps == car->laps &&
+        NAT_AT(game_car, slot).place_locked == 0)
+        race_finish_place(car->slot, t);
 
-    if (ent->kind_7 != KIND_LOCAL_HUMAN) return;
+    if (ent->kind != KIND_LOCAL_HUMAN) return;
     if (game_mode == GAME_MODE_REPLAY && slot != 0) return;
     {
         s16 total = total_laps;
-        s32 left = total - car->laps_7E8;
+        s32 left = total - car->laps;
         s8 old = laps_left;
         s8 now;
 
         laps_left = (s8)(old < left ? old : left);
-        if (total == car->laps_7E8) {
+        if (total == car->laps) {
             CarData *rec = &NAT_AT(game_car, slot);
 
-            if (rec->place_locked_EF != -1) {
+            if (rec->place_locked != -1) {
                 s32 snd;
 
                 NAT_AT(finished, slot).controller = 1;
                 NAT_AT(finish_cam, slot).circle_clock = timer_sec;
-                switch (rec->place_EE) {
+                switch (rec->place) {
                 case 0:  snd = 0x40; break;
                 case 1:  snd = 0x44; break;
                 case 2:  snd = 0x43; break;
                 default: snd = 0x41; break;
                 }
-                if (sfx_enable.unk_0) call_sfx(snd, slot, 1, 1);
+                if (sfx_enable.enabled) call_sfx(snd, slot, 1, 1);
                 rec->pl_active = 1;
-                rec->collidable_309 = 1;
+                rec->collidable = 1;
                 rec->collide_count_311_ = (s8)((u8)rec->collide_count_311_ | 1);
                 rec->collide_time_30C_ = 0.0f;
                 car->done_a = 1;
@@ -375,7 +375,7 @@ void race_passed_checkpoint(Car *car, f32 t)
         now = laps_left;
         if (old == now) return;
         if (now == 1) {
-            if (sfx_enable.unk_0) call_sfx(0x4A, slot, 1, 1);   /* final lap */
+            if (sfx_enable.enabled) call_sfx(0x4A, slot, 1, 1);   /* final lap */
         } else {
             call_hud_message(0, 2.0f, 1, 0, 2, now + 0x4F, 0x50);       /* N laps to go */
         }
@@ -390,21 +390,21 @@ void race_check_checkpoints(void)
 {
     s16 i;
 
-    for (i = 0; i < track_801527A4.nslots; i++) {
+    for (i = 0; i < track_state_block.nslots; i++) {
         CarData *rec = &NAT_AT(game_car, i);
         prev_pos_t *prev = &NAT_AT(prev_pos, i);
         f32 d[3];
         u8 st;
 
-        d[0] = rec->pos[0] - prev->unk_0;
-        d[1] = rec->pos[1] - prev->unk_4;
-        d[2] = rec->pos[2] - prev->unk_8;
+        d[0] = rec->pos[0] - prev->x;
+        d[1] = rec->pos[1] - prev->y;
+        d[2] = rec->pos[2] - prev->z;
         rec->odo = rec->odo + race_vec_mag(d);
-        prev->unk_0 = rec->pos[0];
-        prev->unk_4 = rec->pos[1];
-        prev->unk_8 = rec->pos[2];
+        prev->x = rec->pos[0];
+        prev->y = rec->pos[1];
+        prev->z = rec->pos[2];
 
-        st = NAT_AT(slots, i).kind_7;
+        st = NAT_AT(slots, i).kind;
         if (!(st == 0 || st == KIND_LOCAL_HUMAN)) continue;
         if (rec->clear != 0) continue;
         {
@@ -415,14 +415,14 @@ void race_check_checkpoints(void)
 
             if (car->respawn != -1) continue;
             cp = &NAT_AT(checkpoints, car->next_cp);
-            dx = rec->pos[0] - cp->pos_0[0];
-            dy = rec->pos[1] - cp->pos_0[1];
-            dz = rec->pos[2] - cp->pos_0[2];
+            dx = rec->pos[0] - cp->pos[0];
+            dy = rec->pos[1] - cp->pos[1];
+            dz = rec->pos[2] - cp->pos[2];
             {
-                f32 a = dx * cp->normal_C[0];
-                f32 b = dy * cp->normal_C[1];
+                f32 a = dx * cp->normal[0];
+                f32 b = dy * cp->normal[1];
                 f32 ab = a + b;
-                f32 c = cp->normal_C[2] * dz;
+                f32 c = cp->normal[2] * dz;
 
                 dot = c + ab;
             }
@@ -434,7 +434,7 @@ void race_check_checkpoints(void)
                 r2 = dx * dx + dz * dz;
                 if (r2 < (f32)cp->radius2) {
                     f32 frac = dot / (dot - NAT_AT(prev_dot, i));
-                    f32 t = rec->time_4 - tick_dt * frac;
+                    f32 t = rec->time - tick_dt * frac;
 
                     race_passed_checkpoint(car, t);
                 }
@@ -455,15 +455,15 @@ void race_check_checkpoints(void)
     }
     if (local_player_count != 1) { lead_flag = 0; return; }
     {
-        u8 me = players[0].raw_0;
+        u8 me = players[0].car_slot;
 
-        if (NAT_AT(game_car, me).place_EE != 0 || (gstate & GSTATE_NO_LAPS)) {
+        if (NAT_AT(game_car, me).place != 0 || (gstate & GSTATE_NO_LAPS)) {
             lead_flag = 0;
             return;
         }
         if (lead_flag == 0 && lead_time == 0.0f) {
             lead_time = timer_sec;
-            if (sfx_enable.unk_0) call_sfx(0x10, me, 1, 1);
+            if (sfx_enable.enabled) call_sfx(0x10, me, 1, 1);
         }
         lead_flag = 1;
     }
@@ -556,7 +556,7 @@ void race_distance_update(void)
     const f32 branch_limit = branch2;
     s16 ci;
     for (ci = 0; ci < num_cars; ci++) {
-        s16 slot = NAT_AT(cars, ci).slot_7C6;
+        s16 slot = NAT_AT(cars, ci).slot;
         Car *car = &NAT_AT(cars, slot);           /* car indexed by slot */
         CarData *rec;
         s16 p[3];
@@ -564,7 +564,7 @@ void race_distance_update(void)
         s32 best = 0, bbr = -1, cur, k;
         if (!race_car_tracked(slot)) continue;
         rec = &NAT_AT(game_car, slot);
-        if (rec->place_locked_EF == 1) continue;
+        if (rec->place_locked == 1) continue;
 
         p[0] = (s16)(s32)car->RWR[0];
         p[1] = (s16)(s32)car->RWR[1];
@@ -676,31 +676,31 @@ void race_distance_update(void)
                 along = zz + xx;
             }
         }
-        rec->distance_100 = 0.0f;
+        rec->distance = 0.0f;
         {
-            s32 laps = car->laps_7E8, j, v0;
+            s32 laps = car->laps, j, v0;
             if (laps > 0) {
                 f32 lapd = (f32)(laps - 1) * lap_length;
                 f32 add = lap1_length + lapd;
                 s16 lc = car->last_cp;
                 s16 fin = cp_hdr.finish_checkpoint;
-                rec->distance_100 = rec->distance_100 + add;
+                rec->distance = rec->distance + add;
                 v0 = lc < fin ? cp_hdr.count : lc;
                 for (j = fin; j < v0; j++)
-                    rec->distance_100 = rec->distance_100 + NAT_AT(checkpoints, j).seglen;
+                    rec->distance = rec->distance + NAT_AT(checkpoints, j).seglen;
                 if (v0 != car->last_cp) {
                     for (j = cp_hdr.loop_checkpoint; j < car->last_cp; j++)
-                        rec->distance_100 = rec->distance_100 + NAT_AT(checkpoints, j).seglen;
+                        rec->distance = rec->distance + NAT_AT(checkpoints, j).seglen;
                 }
             } else {
                 for (j = 0; j < car->last_cp; j++)
-                    rec->distance_100 = rec->distance_100 + NAT_AT(checkpoints, j).seglen;
+                    rec->distance = rec->distance + NAT_AT(checkpoints, j).seglen;
             }
         }
         {
             f32 rl = race_road_length(cp_node(car->last_cp), best);
-            rec->distance_100 = rec->distance_100 + rl;
-            rec->distance_100 = rec->distance_100 + along;
+            rec->distance = rec->distance + rl;
+            rec->distance = rec->distance + along;
         }
     }
 }
@@ -724,11 +724,11 @@ void pp_race_record_init(Car *car, CarData *rec)
     rec->nav_across = 0.0f;
     rec->nav_switch_time = race_clock;
     if (car->kind == 1) {
-        s32 v = unk_801161B8.unk_18;                      /* the round-robin counter of the AI cars */
+        s32 v = drone_route_cursor.next_drone_route;                      /* the round-robin counter of the AI cars */
 
         rec->route = (s32)(((u32)(u16)v << 16) | (u16)v);
         v++;
-        unk_801161B8.unk_18 = v < 4 ? v : 0;
+        drone_route_cursor.next_drone_route = v < 4 ? v : 0;
     } else {
         rec->route = (s32)((u32)rec->route & 0xFFFFu);
     }

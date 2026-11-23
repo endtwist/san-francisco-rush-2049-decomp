@@ -19,8 +19,8 @@ f32 car_mass_scale_calc(const Car *car);
 f32 car_mass_scale_calc(const Car *car)
 {
     f32 d = mass_part_value[NAT_IDX(car->mass_type, 6)].value - k_car_mass.part_reference;
-    return ((car_type_base_mass[NAT_IDX(car->car_type, 13)].mass + d * k_car_mass.scale_per_unit) + (f32)cheats_80143F1C.mass * k_car_mass.scale_per_unit) *
-           tune_table[NAT_IDX(car->tune_type_B, 2)].mass_factor;
+    return ((car_type_base_mass[NAT_IDX(car->car_type, 13)].mass + d * k_car_mass.scale_per_unit) + (f32)cheat_mass.mass * k_car_mass.scale_per_unit) *
+           tune_table[NAT_IDX(car->tune_type, 2)].mass_factor;
 }
 
 PPRet pp_thunk_car_mass_scale_calc(const PPArg *a)

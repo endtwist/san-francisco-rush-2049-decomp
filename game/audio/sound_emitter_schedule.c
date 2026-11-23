@@ -26,15 +26,15 @@
 u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);
 s32 pp_voice_is_active(s32 id);
 void pp_snd_free(s32 h);
-void pp_snd_node_free(heap_800992AC_5440 *effect);
-void pp_event_free(heap_800992AC_384 *ev);
-heap_800992AC_5440 *pp_snd_handle_lookup(s32 h);
+void pp_snd_node_free(SndNode *effect);
+void pp_event_free(EventNode *ev);
+SndNode *pp_snd_handle_lookup(s32 h);
 
 void pp_sound_emitter_schedule(void);
 
 /* the sound id word `k` of an emitter: the four ids at +28, and the words behind them (data at +44, func at +48) that the original read for an
  * index of 4 or 5 */
-static s32 emitter_id(const heap_800992AC_384 *ev, u32 k)
+static s32 emitter_id(const EventNode *ev, u32 k)
 {
     switch (k) {
     case 0: return ev->arg0;
@@ -51,9 +51,9 @@ static s32 emitter_id(const heap_800992AC_384 *ev, u32 k)
 /* sound_emitter_schedule @ 0x800988D8 (the window of an emitter is on the 14400.0 clock, which wraps) */
 void pp_sound_emitter_schedule(void)
 {
-    heap_800992AC_384 *ev;
-    heap_800992AC_384 *next;
-    heap_800992AC_5440 *node;
+    EventNode *ev;
+    EventNode *next;
+    SndNode *node;
     f32 f0;
     f32 f14;
     f32 f12;
@@ -108,7 +108,7 @@ void pp_sound_emitter_schedule(void)
                     played = pp_snd_play(emitter_id(ev, index), ev->data, ev->func, ev->type);
                     ev->link = played;
                     node = pp_snd_handle_lookup(played);
-                    node->camera = (heap_800C84FC_2816 *)ev;     /* the owner word of the node: here the emitter record */
+                    node->camera = (VoiceEntity *)ev;     /* the owner word of the node: here the emitter record */
                 }
             }
         }

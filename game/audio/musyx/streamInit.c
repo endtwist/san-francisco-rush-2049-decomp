@@ -11,8 +11,8 @@
 void pp_streamInit(void)
 {
     s32 i;
-    assert(snd_engine_8004FA18.voice_count <= MX_COUNT(arr_8004FA50));
-    for (i = 0; i < snd_engine_8004FA18.voice_count; i++) {
-        arr_8004FA50[i].mode = 0;
+    assert(snd_voice_config.voice_count <= MX_COUNT(stream_slots));
+    for (i = 0; i < snd_voice_config.voice_count; i++) {
+        stream_slots[i].mode = 0;
     }
 }

@@ -13,8 +13,6 @@
 #include "native/nat.h"
 #include "native/nat_list.h"
 
-typedef heap_800992AC_5440 SndNode;
-typedef heap_800C84FC_2816 VoiceEntity;
 
 NAT_LIST_CHECK(SndNodeList, head, tail);
 NAT_LIST_CHECK(voice_entity_free_list_t, head, tail);

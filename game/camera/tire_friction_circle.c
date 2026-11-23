@@ -27,7 +27,7 @@ f32 pp_tire_slip_alpha_calc(const f32 *vector);
 
 /* the four tire velocity vectors of a car are twelve consecutive floats */
 #define TIREV_AT(k, m) (offsetof(Car, m) == offsetof(Car, TIREV_0_x) + 4 * (k))
-_Static_assert(TIREV_AT(1, TIREV_0_y_98) && TIREV_AT(2, TIREV_0_z) && TIREV_AT(3, TIREV_1_x_A0) && TIREV_AT(4, TIREV_1_y) && TIREV_AT(5, TIREV_1_z_A8) &&
+_Static_assert(TIREV_AT(1, TIREV_0_y) && TIREV_AT(2, TIREV_0_z) && TIREV_AT(3, TIREV_1_x) && TIREV_AT(4, TIREV_1_y) && TIREV_AT(5, TIREV_1_z) &&
                TIREV_AT(6, TIREV_2_x) && TIREV_AT(7, TIREV_2_y) && TIREV_AT(8, TIREV_2_z) && TIREV_AT(9, TIREV_3_x) && TIREV_AT(10, TIREV_3_y) &&
                TIREV_AT(11, TIREV_3_z), "the tire velocities are not twelve consecutive floats");
 
@@ -63,8 +63,8 @@ void tire_friction_circle(Car *m, const f32 *tirev, f32 normalforce, f32 torque,
         *trp = *sfp = (f32)0;
         *t.slipflag = (s8)(*t.slipflag + 3);
         *t.angvel = *t.angvel + (realtorque * *t.invmi) * m->dt_634_;
-        if (m->brake_3D4 > (f32)0) {
-            *t.angvel = *t.angvel - ((m->brake_3D4 * 1.0e3f) * *t.invmi) * m->dt_634_;
+        if (m->brake > (f32)0) {
+            *t.angvel = *t.angvel - ((m->brake * 1.0e3f) * *t.invmi) * m->dt_634_;
             if (*t.angvel < (f32)0)
                 *t.angvel = (f32)0;
         }
@@ -94,7 +94,7 @@ void tire_friction_circle(Car *m, const f32 *tirev, f32 normalforce, f32 torque,
         }
     } else if (*t.angvel < roadangvel) {
         *t.sliptorque = -maxtorque;
-        if (m->brake_3D4 > unk_80123E0C && roadangvel > 5.0f)
+        if (m->brake > brake_lock_threshold && roadangvel > 5.0f)
             *t.angvel = roadangvel - fabsf(m->steerangle) * (roadangvel - *t.angvel);
         else
             *t.angvel = *t.angvel + ((realtorque - *t.sliptorque) * *t.invmi) * m->dt_634_;
@@ -109,7 +109,7 @@ void tire_friction_circle(Car *m, const f32 *tirev, f32 normalforce, f32 torque,
                 *sfp = (f32)0;
             } else {
                 *trp = (-maxtraction * patchvel) / patchspeed;
-                if (m->magvel_3F0 > 2.0e1f) {
+                if (m->magvel > 2.0e1f) {
                     patchspeed = sqrtf(tirev[2] * tirev[2] + tirev[0] * tirev[0]);
                     *sfp = (-maxtraction * tirev[0]) / (2.0f + patchspeed);
                 } else {

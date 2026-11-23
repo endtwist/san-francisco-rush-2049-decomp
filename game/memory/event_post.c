@@ -14,7 +14,7 @@
  *
  * ROM: 0x800D197C (308 bytes)
  *
- * Native: the event node is the heap record heap_800992AC_384 (arg0..arg3 are the four argument words); the allocator, the
+ * Native: the event node is the heap record EventNode (arg0..arg3 are the four argument words); the allocator, the
  * list insertion and the lock stay registry calls on N64 addresses (the node's address is its handle). The clock is the model's
  * f32 `clock`.
  */

@@ -30,11 +30,11 @@ static void release_list(SequenceNode **list)
     if (node != NULL) {
         while (node->next != NULL)
             node = node->next;
-        if (seq_80043EB0.note_free_list != NULL) {
-            node->next = seq_80043EB0.note_free_list;
-            seq_80043EB0.note_free_list->previous = node;
+        if (seq_free_notes.note_free_list != NULL) {
+            node->next = seq_free_notes.note_free_list;
+            seq_free_notes.note_free_list->previous = node;
         }
-        seq_80043EB0.note_free_list = *list;
+        seq_free_notes.note_free_list = *list;
         *list = NULL;
     }
 }

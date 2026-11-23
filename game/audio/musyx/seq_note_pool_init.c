@@ -14,7 +14,7 @@ void pp_seq_note_pool_init(void)
 {
     SequenceNode *previous = NULL;
     s32 i;
-    seq_80043EB0.note_free_list = &seq_nodes[0];
+    seq_free_notes.note_free_list = &seq_nodes[0];
     for (i = 0; i < 256; i++) {
         seq_nodes[i].previous = previous;
         if (previous != NULL) {

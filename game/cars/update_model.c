@@ -70,7 +70,7 @@ static int net_slot_free(s32 slot)
 /* the level a human player's car gets from its motion (the pak request byte) */
 static void player_level_set(Car *car, CarData *rec, PlayerRec *pl)
 {
-    s32 var_a0 = pp_f2i_s32((fabsf(car->F_x_10) + fabsf(car->F_y)) + fabsf(car->F_z));
+    s32 var_a0 = pp_f2i_s32((fabsf(car->F_x) + fabsf(car->F_y)) + fabsf(car->F_z));
     s32 level = 0;
     s8 ctrl;
 
@@ -85,9 +85,9 @@ static void player_level_set(Car *car, CarData *rec, PlayerRec *pl)
             var_a0 = var_a0 + pp_div_s32(scaled, 800);
         }
     }
-    while (level < 36 && var_a0 >= unk_801163F8[level])
+    while (level < 36 && var_a0 >= pak_level_thresholds[level])
         level++;
-    ctrl = (s8)pl->handle_48->object->ctrl[10];   /* the player's profile slot: ctrl byte 10 */
+    ctrl = (s8)pl->profile->object->ctrl[10];   /* the player's profile slot: ctrl byte 10 */
     if (ctrl == 0) {
         level = 0;
     } else if (ctrl == 1) {
@@ -105,27 +105,27 @@ void pp_update_model(s32 index)
     PlayerRec *pl = rec->pl_input;
     Car *car = &cars[i];
 
-    if (rec->pl_excluded == 1 && (car->magvel_3F0 < 5.0f || car->selected == 0)) {
+    if (rec->pl_excluded == 1 && (car->magvel < 5.0f || car->selected == 0)) {
         rec->pl_excluded = 2;
         rec->clear = 0;
         car->enabled = 0;
         car->selected = 0;
-        car->magvel_3F0 = 0.0f;
+        car->magvel = 0.0f;
         if (pl != NULL) {
-            if (track_801527A4.sched_row >= 7)
-                track_801527A4.sched_row = (s16)(track_801527A4.sched_row - 7);
+            if (track_state_block.sched_row >= 7)
+                track_state_block.sched_row = (s16)(track_state_block.sched_row - 7);
             NAT_AT(paks, pl->port).request = 0;
             return;
         }
         {
-            s32 idx = track_801527A4.ai_cursor;
+            s32 idx = track_state_block.ai_cursor;
             s32 last = ai_count - 1;
 
             for (; idx < last; idx++)
-                NAT_AT(ai_list, idx).car_index_0 = NAT_AT(ai_list, idx + 1).car_index_0;
+                NAT_AT(ai_list, idx).car_index = NAT_AT(ai_list, idx + 1).car_index;
             ai_count = (s16)last;
-            track_801527A4.ai_cursor = (s16)(track_801527A4.ai_cursor - 1);
-            track_801527A4.sched_row = (s16)(track_801527A4.sched_row - 1);
+            track_state_block.ai_cursor = (s16)(track_state_block.ai_cursor - 1);
+            track_state_block.sched_row = (s16)(track_state_block.sched_row - 1);
         }
         return;
     }
@@ -151,7 +151,7 @@ void pp_update_model(s32 index)
     } else if (car->selected != 0) {
         if (pl != NULL) {
             (sym)(car);
-            if ((gstate & 4194304) && (game_mode != 2 || net_slot_free(car->slot_7C6)))
+            if ((gstate & 4194304) && (game_mode != 2 || net_slot_free(car->slot)))
                 player_level_set(car, rec, pl);
         } else {
             (ai_drive)(car);
@@ -159,7 +159,7 @@ void pp_update_model(s32 index)
         }
         (race_car_snapshot)(i, f32_bits(car->clock));
     }
-    if (game_mode != 2 || car->slot_7C6 == 0)
+    if (game_mode != 2 || car->slot == 0)
         pp_car_sound_update(car);
     if (car->enabled != 0) {
         car->flags = car->flags | 112;
@@ -180,8 +180,8 @@ void pp_update_model(s32 index)
             var_f0 = car->clock - rec->collide_time_30C_;
         }
         /* (game_mode != 6 || game_mode != 5) is always true */
-        if ((race_over.unk_0_0 != 0 || var_f0 >= 5.0f || ((game_mode == 6 || game_mode == 5) && k_car.collidable_grace_modes_5_6 < var_f0)) &&
-            ((kind = NAT_AT(slots, car->slot_7C6).kind_7) == 0 || kind == 6)) {
+        if ((race_over.flag != 0 || var_f0 >= 5.0f || ((game_mode == 6 || game_mode == 5) && k_car.collidable_grace_modes_5_6 < var_f0)) &&
+            ((kind = NAT_AT(slots, car->slot).kind) == 0 || kind == 6)) {
             car->done_a = 1;
             car->done_b = 1;
             rec->collide_time_30C_ = 0.0f;

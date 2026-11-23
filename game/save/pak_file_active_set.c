@@ -43,7 +43,7 @@ void pp_pak_file_active_set(PakNoteHandle *handle, s32 active)
             }
             if (i >= 16) {
                 port->files_active = 0;
-                if (port->retained_9 == 0) {
+                if (port->file_table_valid == 0) {
                     port->enabled = 0;
                 }
             }

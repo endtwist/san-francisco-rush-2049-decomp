@@ -12,7 +12,7 @@
  * Native: the quad and the texture-name buffer are one local frame; every callee takes typed pointers (vec3_mul_mat3_signed, prim_alloc,
  * poly_record_set, nat_sprintf, pp_MBOX_FindTexture_Err). A polygon is a record of poly_records named by its index; a player's countdown polygon
  * is a pointer to its record (countdown_polys, none: NULL). The matrix of a view is its rot_30 member; the name strings are
- * the bytes of unk_80120288.
+ * the bytes of countdown_texture_names.
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -63,43 +63,43 @@ void pp_race_countdown_numbers_draw(s32 show)
             for (i = 0; i < 4; i++) {
                 f32 corner[3];
 
-                arr_801140F8[i].unk_8 = size;
+                countdown_corners[i].z = size;
                 corner[0] = corner_xy[i][0];
                 corner[1] = corner_xy[i][1];
                 corner[2] = size;
-                vec3_mul_mat3_signed(corner, frame.quad[i], view->rot_30);
-                frame.quad[i][0] += view->pos_24[0];
-                frame.quad[i][1] += view->pos_24[1];
-                frame.quad[i][2] += view->pos_24[2];
+                vec3_mul_mat3_signed(corner, frame.quad[i], view->mirror_rot);
+                frame.quad[i][0] += view->eye[0];
+                frame.quad[i][1] += view->eye[1];
+                frame.quad[i][2] += view->eye[2];
             }
             if (*poly == NULL) {
                 s32 record;
 
-                pp_MBOX_FindTexture_Err((const char *)&unk_80120288.unk_0[0], (s16 *)&unk_80154398, 0, (s8)(lang.unk_0_0 - 1), 1);
-                record = prim_alloc(4, (const Vec3 *)frame.quad, unk_80154398, &unk_801140F4.unk_0, (u16)((1 << player) | 33472), 1);
+                pp_MBOX_FindTexture_Err((const char *)&countdown_texture_names.names[0], (s16 *)&countdown_texture, 0, (s8)(lang.language - 1), 1);
+                record = prim_alloc(4, (const Vec3 *)frame.quad, countdown_texture, &attract_run_state.countdown_color, (u16)((1 << player) | 33472), 1);
                 *poly = record < 0 ? NULL : &POLY_RECORD(record);
-                unk_801543A4 = 4;
-            } else if (unk_80152032 < unk_801543A4) {
+                countdown_shown_number = 4;
+            } else if (countdown_value < countdown_shown_number) {
                 if (player + 1 == nplayers) {
-                    nat_sprintf(frame.name, (const char *)&unk_80120288.unk_0[8], (s32)unk_80152032);
-                    pp_MBOX_FindTexture_Err(frame.name, (s16 *)&unk_80154398, 0, (s8)(lang.unk_0_0 - 1), 1);
-                    unk_801543A4 = (u16)unk_80152032;
-                    if (unk_80152032 == 3)
+                    nat_sprintf(frame.name, (const char *)&countdown_texture_names.names[8], (s32)countdown_value);
+                    pp_MBOX_FindTexture_Err(frame.name, (s16 *)&countdown_texture, 0, (s8)(lang.language - 1), 1);
+                    countdown_shown_number = (u16)countdown_value;
+                    if (countdown_value == 3)
                         pp_sfx_play(75, 0, 1, 0);
-                    else if (unk_80152032 == 2)
+                    else if (countdown_value == 2)
                         pp_sfx_play(76, 0, 1, 0);
                     else
                         pp_sfx_play(77, 0, 1, 0);
                 }
-                poly_record_set(poly_record_index(*poly), 4, (const Vec3 *)frame.quad, unk_80154398, &unk_801140F4.unk_0, 0, 1);
+                poly_record_set(poly_record_index(*poly), 4, (const Vec3 *)frame.quad, countdown_texture, &attract_run_state.countdown_color, 0, 1);
                 (*poly)->flags &= 32767;
             } else {
-                poly_record_set(poly_record_index(*poly), 4, (const Vec3 *)frame.quad, unk_80154398, &unk_801140F4.unk_0, 0, 1);
+                poly_record_set(poly_record_index(*poly), 4, (const Vec3 *)frame.quad, countdown_texture, &attract_run_state.countdown_color, 0, 1);
             }
         } else if (*poly != NULL) {
             poly_record_free(poly_record_index(*poly));
             *poly = NULL;
-            unk_80152032 = -1;
+            countdown_value = -1;
         }
     }
 }

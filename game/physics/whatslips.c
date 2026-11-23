@@ -40,7 +40,7 @@ void whatslips(Car *m)
         curclmaxt = (f32)0;
     else
         curclmaxt = (((f32)0.8 - m->clutch) * (f32)1.25) * spec->clutchmaxt;
-    if (m->gear_3F4 == 0 || curclmaxt == (f32)0) {
+    if (m->gear == 0 || curclmaxt == (f32)0) {
         m->clutchtorque = (f32)0;
         m->dwtorque = (f32)0;
         m->clutchangvel = m->engangvel;

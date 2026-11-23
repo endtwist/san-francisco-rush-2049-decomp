@@ -8,7 +8,7 @@
  * car's profile object) or, without one, from the profile slot of the car the
  * player drives.
  *
- * Native: the profile is the typed chain of the model: the player's handle (players[i].handle_48, a default_car entry; without one the
+ * Native: the profile is the typed chain of the model: the player's handle (players[i].profile, a default_car entry; without one the
  * entry of the player's port) -> its ProfileSlot (+0) -> the slot's data link (+44, ProfileSlot.next) -> the ProfileBlock (+0, ProfileData.data),
  * the note image of the profile. The coins words are big-endian halfwords of the block's byte regions: the track blocks start at +0x8C, 96 bytes
  * each, coins at +0x5C; the stunt blocks at +0x50C, 64 bytes each, coins at +0x3C. A slot that has no object or no block (the original read
@@ -51,17 +51,17 @@ u32 track_coin_collected_of_player(s32 index, s32 bit)
     if (selector >= 0 && selector < 6) {
         const ProfileSlot *slot;
 
-        if (player->handle_48 == NULL) {
+        if (player->profile == NULL) {
             slot = default_car[nat_idx(player->port, 4)].object;      /* slot +0, object +44, handle +0 */
         } else {
-            slot = player->handle_48->object;
+            slot = player->profile->object;
             if (slot->next == NULL)
                 return 1;
         }
         return coins_at(slot, PROFILE_TRACK_BASE + (u32)selector * PROFILE_TRACK_SIZE + PROFILE_TRACK_COINS) & mask;
     }
     if (selector >= 14 && selector < 18) {
-        const ProfileSlot *slot = player->handle_48 == NULL ? default_car[nat_idx(player->port, 4)].object : player->handle_48->object;
+        const ProfileSlot *slot = player->profile == NULL ? default_car[nat_idx(player->port, 4)].object : player->profile->object;
 
         return coins_at(slot, PROFILE_STUNT_BASE + (u32)(selector - 14) * PROFILE_STUNT_SIZE + PROFILE_STUNT_COINS) & mask;
     }

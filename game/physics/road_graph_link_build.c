@@ -14,7 +14,7 @@
  *
  * Native: the road descriptors and the route point list are the typed views of nat_track_b6.h (the model has no typed members for the
  * loader-owned arrays; the registry thunk gathers them from the state and writes the links and sections back); the walk record is
- * arr_80143A88[24], the sections come from checkpoints[] (node) and cp_hdr.count. The two result words of the nearest search are locals
+ * road_walk_nodes[24], the sections come from checkpoints[] (node) and cp_hdr.count. The two result words of the nearest search are locals
  * (zero at the start of the build: the original left them to whatever the frame held, which a search that finds no point inside the
  * start radius would have stored).
  *
@@ -40,9 +40,9 @@ static s32 road_walk_check_local(const RoadView *road, s32 node, s32 depth)
         if ((next >= 0 && road_branch(road, next)->type == 0) || (prev >= 0 && road_branch(road, prev)->type == 0))
             return 0;
     }
-    arr_80143A88[NAT_IDX(depth, 24)] = node;
+    road_walk_nodes[NAT_IDX(depth, 24)] = node;
     for (i = 0; i < depth; i++) {
-        if (node == arr_80143A88[i])
+        if (node == road_walk_nodes[i])
             return 0;
     }
     return 1;
@@ -60,7 +60,7 @@ static void road_graph_nearest(const RoadView *road, const RoadPointV *route, s3
     s32 i;
     s32 j;
 
-    best = unk_80123DF8;
+    best = road_search_max_dist;
     *outNode = -1;
     for (i = 0; i < map_net; i++) {
         dx = (f32)(route[i].x - pos->x);

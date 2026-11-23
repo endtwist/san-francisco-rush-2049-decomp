@@ -16,7 +16,7 @@ void pp_hw_codebook_cache_age(void);
 
 void pp_hw_codebook_cache_age(void)
 {
-    heap_8010FC80_1920 *node;
+    CodebookNode *node;
     for (node = codebook_active; node != NULL; node = node->next) {
         if (node->countdown != 0) {
             node->countdown = (u16)(node->countdown - 1);

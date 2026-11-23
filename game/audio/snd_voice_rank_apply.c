@@ -6,7 +6,7 @@
  * `v` is a tree entry (sound node at +8) and `dist` its rank in the walk. A
  * sound in state 1 is left alone. A sound in state 2 (playing) is stopped, with
  * a stop command (opcode 5), when its rank is at least 0.75 times the voice
- * limit (snd_manager_80146200.voice_limit), or when it is a looping sound whose level (+36) is 0.0 or
+ * limit (snd_manager_request.voice_limit), or when it is a looping sound whose level (+36) is 0.0 or
  * less and more than 0.2 of the sound clock has passed since its start; a sound
  * over the limit that is not playing is left waiting. Otherwise a sound that is
  * not yet playing gets a voice start command (opcode 3) if its level is above
@@ -26,7 +26,7 @@
 SndCmdSlot * pp_snd_cmd_alloc(void);
 
 static s32 pp_clock_deadline_passed(f32 x, f32 delta);
-void pp_snd_voice_rank_apply(heap_800992AC_960 *v, s32 dist);
+void pp_snd_voice_rank_apply(SndPriorityNode *v, s32 dist);
 
 static s32 pp_clock_deadline_passed(f32 x, f32 delta)
 {
@@ -37,13 +37,13 @@ static s32 pp_clock_deadline_passed(f32 x, f32 delta)
 }
 
 /* Queues the stop (state 2, far or silent looped sound) or the start (state 0, audible) of the sound of voice slot v. */
-void pp_snd_voice_rank_apply(heap_800992AC_960 *v, s32 dist)
+void pp_snd_voice_rank_apply(SndPriorityNode *v, s32 dist)
 {
-    heap_800992AC_5440 *s = v->sound;
+    SndNode *s = v->sound;
     SndCmdSlot *c;
     if (s->state_s32 == 1)
         return;
-    if ((f32)dist >= (f32)snd_manager_80146200.voice_limit * 0.75f ||
+    if ((f32)dist >= (f32)snd_manager_request.voice_limit * 0.75f ||
         (s->looped && s->state_s32 == 2 && s->pos_x <= 0.0f && pp_clock_deadline_passed(s->start, 0.2f))) {
         if (s->state_s32 != 2)
             return;

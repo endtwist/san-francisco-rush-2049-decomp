@@ -13,7 +13,7 @@
  *
  * ROM: 0x800EEDB0 (1240 bytes)
  * Native: the anchors are clock_anchor[players - 1] and, in mode 4 with two or more players, map_origin[players - 1] (spec); the beep counter is
- * arr_80116198[4].unk_0. The five digits are a local array; text_draw is still a registry call that takes the address of a string, so each character
+ * hud_word_table[4].first_word. The five digits are a local array; text_draw is still a registry call that takes the address of a string, so each character
  * goes through the string slot of the unconverted port (216-byte frame, offset 0xC8: character and terminator; audio/nat_frame.h), which disappears
  * when text_draw takes the string.
  */
@@ -57,7 +57,7 @@ s32 pp_hud_time_remaining_clock(s32 arg0)
     (void)arg0;
     if ((s32)(gstate << 9) >= 0)
         return 1;
-    if (hud_options_8015B24C.clock_enabled == 0)
+    if (hud_clock.clock_enabled == 0)
         return 1;
     mode = game_mode;
     if (mode == 6 && battle_rules.win_type == 0)
@@ -70,19 +70,19 @@ s32 pp_hud_time_remaining_clock(s32 arg0)
     s0 = pp_f2i_s32(left);
     if (s0 < 0)
         s0 = 0;
-    unk_80124F74 = s0;
+    clock_seconds_left = s0;
     if (s0 < 31) {
-        s32 beeps = arr_80116198[4].unk_0;
+        s32 beeps = hud_word_table[4].first_word;
 
         if (!(beeps < s0)) {
-            arr_80116198[4].unk_0 = beeps < 6 ? beeps - 1 : 5;
-            if (unk_8011FFC0 != 0)
+            hud_word_table[4].first_word = beeps < 6 ? beeps - 1 : 5;
+            if (clock_beep_sound_on != 0)
                 pp_snd_play(2, 0, 2, 0);
         }
-        if (unk_80124F74 < 6 && (sched.retrace_count & 8))
+        if (clock_seconds_left < 6 && (sched.retrace_count & 8))
             return 1;
     } else {
-        arr_80116198[4].unk_0 = 30;
+        hud_word_table[4].first_word = 30;
     }
     x = NAT_AT(clock_anchor, nplayers - 1).x;
     y = clock_anchor[nplayers - 1].y;

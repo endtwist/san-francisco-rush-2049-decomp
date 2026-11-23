@@ -29,7 +29,7 @@
 #include "physics/movcoll_native.h"
 
 /* the four corner points of a car are twelve consecutive floats (Car.BODYR_0_x .. BODYR_3_z_120), the orientation nine (reckon_UV_00 .. _22) */
-_Static_assert(offsetof(Car, BODYR_3_z_120) - offsetof(Car, BODYR_0_x) == 11 * sizeof(f32), "Car.BODYR is one block of 4 x 3 floats");
+_Static_assert(offsetof(Car, BODYR_3_z) - offsetof(Car, BODYR_0_x) == 11 * sizeof(f32), "Car.BODYR is one block of 4 x 3 floats");
 _Static_assert(offsetof(Car, reckon_UV_22) - offsetof(Car, reckon_UV_00) == 8 * sizeof(f32), "Car.reckon_UV is one 3x3 matrix");
 
 s32 pp_object_box_car_collide(const Target *object, const s16 *index, const void *arg2, const void *arg3);

@@ -13,9 +13,9 @@
 #include "native/types.h"
 #include "native/nat.h"
 
-void tree_walk(s32 arg0, heap_800992AC_960 *n, s32 *count, u32 fn);
+void tree_walk(s32 arg0, SndPriorityNode *n, s32 *count, u32 fn);
 
-void tree_walk(s32 arg0, heap_800992AC_960 *n, s32 *count, u32 fn)
+void tree_walk(s32 arg0, SndPriorityNode *n, s32 *count, u32 fn)
 {
     if (n != NULL) {
         tree_walk(arg0, n->child, count, fn);
@@ -28,7 +28,7 @@ void tree_walk(s32 arg0, heap_800992AC_960 *n, s32 *count, u32 fn)
 PPRet pp_thunk_tree_walk(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
-    tree_walk((s32)a[0].v.i, a[1].v.i ? (heap_800992AC_960 *)nat_obj_at(NAT_SID_heap_800992AC_960, a[1].v.i) : NULL, (s32 *)nat_ptr(a[2].v.i), a[3].v.i);
+    tree_walk((s32)a[0].v.i, a[1].v.i ? (SndPriorityNode *)nat_obj_at(NAT_SID_SndPriorityNode, a[1].v.i) : NULL, (s32 *)nat_ptr(a[2].v.i), a[3].v.i);
     return r;
 }
 const PPPortInfo pp_info_tree_walk = { "tree_walk", 0x80098574u, "iiii", 'v', 32, pp_thunk_tree_walk, 'g' };

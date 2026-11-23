@@ -36,9 +36,9 @@ s32 pp_car_sfx_play_at(s32 sound, s32 slot, const f32 *position, u8 mode)
     f32 side_squared;
     f32 forward_squared;
     s32 direction;
-    if (sfx_enable.unk_0 == 0)
+    if (sfx_enable.enabled == 0)
         return -1;
-    if (NAT_AT(slots, slot).kind_7 != 6)
+    if (NAT_AT(slots, slot).kind != 6)
         return -1;
     car = &NAT_AT(game_car, slot);
     offset[0] = position[0] - car->pos[0];
@@ -64,7 +64,7 @@ s32 pp_car_sfx_play_at(s32 sound, s32 slot, const f32 *position, u8 mode)
     }
     if (sound == 6)
         return pp_snd_start_cmd(sound, slot, 1, mode, 1.0f, 0.0f, 0.0f);
-    return pp_snd_start_cmd(sound, slot, 1, mode, 1.0f, (f32)NAT_AT(arr_8011F020, direction), (f32)NAT_AT(arr_8011F040, direction));
+    return pp_snd_start_cmd(sound, slot, 1, mode, 1.0f, (f32)NAT_AT(snd_dir_pan_y, direction), (f32)NAT_AT(snd_dir_pan_z, direction));
 }
 
 PPRet pp_thunk_car_sfx_play_at(const PPArg *a)

@@ -8,7 +8,7 @@
  *
  * dc-vary: 80152740=43000000; 80152740=42200000; 80152740=44200000; 80152740=3f800000
  *
- * Native: the rows are arr_8011650C (the model's 64-byte row records: kind, node, angle, matrix, position, alpha), the row enables options_menu_rows. The callees
+ * Native: the rows are options_nodes (the model's 64-byte row records: kind, node, angle, matrix, position, alpha), the row enables options_menu_rows. The callees
  * take typed pointers. The position a row had before the frame moves it is the local old_y. The colour word of the rows is the local `color` (alpha in its low byte),
  * copied into the scene nodes' colour word.
  */
@@ -46,7 +46,7 @@ void pp_options_menu_anim(void)
     f32 sel_y;
     f32 speed;
     u32 color;
-    arr_8011650C_t *sel = &arr_8011650C[28];
+    OptionsNode *sel = &options_nodes[28];
     f32 old_y;      /* the row's vertical position before this frame moves it */
 
     flag = 1;
@@ -65,11 +65,11 @@ void pp_options_menu_anim(void)
     memcpy(sel->mat, identity, sizeof identity);
     sel->pos[0] = -1.6e2f;
     sel->pos[2] = 225.0f;
-    sel_y = 75.0f - ((f32)n * 165.0f) / (f32)(options_menu_80149B84.row_count - 1);
+    sel_y = 75.0f - ((f32)n * 165.0f) / (f32)(options_list.row_count - 1);
     sel->pos[1] = sel_y;
     if (options_menu.snap == 0) {
         y = sel->pos[1];
-        speed = options_menu_8015273C.row_speed;
+        speed = options_row_motion.row_speed;
         if (speed < (fabsf(y - old_y) * 6.0e1f) / 1.0e1f) {
             speed = (fabsf(y - old_y) * 6.0e1f) / 1.0e1f;
             if (!(speed < 5.4e2f))
@@ -79,12 +79,12 @@ void pp_options_menu_anim(void)
         }
         if (old_y + speed * tick_dt < y) {
             sel->pos[1] = old_y + speed * tick_dt;
-            options_menu_8015273C.row_speed = speed;
+            options_row_motion.row_speed = speed;
         } else if (y < old_y - speed * tick_dt) {
             sel->pos[1] = old_y - speed * tick_dt;
-            options_menu_8015273C.row_speed = speed;
+            options_row_motion.row_speed = speed;
         } else {
-            options_menu_8015273C.row_speed = 1.8e2f;
+            options_row_motion.row_speed = 1.8e2f;
         }
     }
     mat3_turn_z(sel->ang, (f32 (*)[3])(sel->mat));
@@ -92,8 +92,8 @@ void pp_options_menu_anim(void)
     mat3_scale((const f32 (*)[3])(sel->mat), (f32 (*)[3])(sel->mat), 0.4f);
     yi = pp_f2i_s32(sel_y * 1.33f + (f32)(n * 40));
     for (i = 0; i < 14; i++) {
-        arr_8011650C_t *row = &arr_8011650C[i];
-        arr_8011650C_t *row2 = &arr_8011650C[i + 14];
+        OptionsNode *row = &options_nodes[i];
+        OptionsNode *row2 = &options_nodes[i + 14];
 
         if (i == cursor_116D9C) {
             if (row->ang < 3.1415927f)
@@ -139,9 +139,9 @@ void pp_options_menu_anim(void)
         mat3_tilt_x(row->ang - 1.5707964f, (f32 (*)[3])(row->mat));
         mat3_tilt_x(row2->ang - 1.5707964f, (f32 (*)[3])(row2->mat));
         if (1.5707964f < row->ang)
-            name = (NlTexture *)pp_MBOX_FindTexture_Err("BUTTON_SELECT", &(s16){0}, 0, (s8)(lang.unk_0_0 - 1), 1);
+            name = (NlTexture *)pp_MBOX_FindTexture_Err("BUTTON_SELECT", &(s16){0}, 0, (s8)(lang.language - 1), 1);
         else
-            name = (NlTexture *)pp_MBOX_FindTexture_Err("BUTTON", &(s16){0}, 0, (s8)(lang.unk_0_0 - 1), 1);
+            name = (NlTexture *)pp_MBOX_FindTexture_Err("BUTTON", &(s16){0}, 0, (s8)(lang.language - 1), 1);
         pp_scene_node_tex_set((s16)row->handle, name, -1);
         pp_scene_node_tex_set((s16)row2->handle, name, -1);
         if (1.4e2f < row->pos[1] || row->pos[1] < -1.6e2f)

@@ -39,8 +39,8 @@ s32 pp_hud_speed_bg_anim(Blit *obj)
     if (cur != 0) { obj->anim_func = NULL; return 1; }
     if (speedo_on == 0) hide = 1;
     else {
-        s32 pl = NAT_AT(cars, idx).slot_7C6;
-        hide = NAT_AT(game_car, pl).place_locked_EF == 1;
+        s32 pl = NAT_AT(cars, idx).slot;
+        hide = NAT_AT(game_car, pl).place_locked == 1;
     }
     if (hide != cur) { obj->hide = (s8)hide; APPLY(obj); cur = obj->hide; }
     if (cur != 0) return 1;
@@ -52,7 +52,7 @@ s32 pp_hud_speed_bg_anim(Blit *obj)
     n = nplayers;
     obj->y = (s16)(u16)((u32)(n == 1) + (u32)NAT_AT(speedo_pos, (n - 1) * 4 + idx).y);
     obj->state = 100;
-    obj->alpha = unk_80116187;
+    obj->alpha = hud_bg_alpha;
     APPLY(obj);
     return 1;
 }

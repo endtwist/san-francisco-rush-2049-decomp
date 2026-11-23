@@ -22,17 +22,17 @@ typedef struct t_dbits_t t_dbits_t;
 typedef struct vi_mgr_t vi_mgr_t;
 typedef struct pi_mgr_t pi_mgr_t;
 typedef struct os_vi_context_next_t os_vi_context_next_t;
-typedef struct hw_8002C5DC_t hw_8002C5DC_t;
+typedef struct hw_engine_lock_t hw_engine_lock_t;
 typedef struct hw_t hw_t;
 typedef struct snd_engine_t snd_engine_t;
-typedef struct snd_engine_8004FA18_t snd_engine_8004FA18_t;
+typedef struct snd_voice_config_t snd_voice_config_t;
 typedef struct snd_rand_t snd_rand_t;
-typedef struct arr_8002E580_t arr_8002E580_t;
+typedef struct res_size_table_t res_size_table_t;
 typedef struct gfx_t gfx_t;
-typedef struct gfx_80124FC8_t gfx_80124FC8_t;
+typedef struct clear_fill_t clear_fill_t;
 typedef struct gViewportStruct_t gViewportStruct_t;
-typedef struct unk_80035470_t unk_80035470_t;
-typedef struct unk_80035471_t unk_80035471_t;
+typedef struct frame_begun_t frame_begun_t;
+typedef struct game_update_active_t game_update_active_t;
 typedef struct os_thread_800354F0_t os_thread_800354F0_t;
 typedef struct msg_queue_800366A0_t msg_queue_800366A0_t;
 typedef struct vi_retrace_msg_t vi_retrace_msg_t;
@@ -46,59 +46,58 @@ typedef struct pfsbuf_t pfsbuf_t;
 typedef struct arr_80037FA8_t arr_80037FA8_t;
 typedef struct ai_buffers_t ai_buffers_t;
 typedef struct snd_group_stack_t snd_group_stack_t;
-typedef struct data_registry_800385A0_t data_registry_800385A0_t;
+typedef struct data_sample_registry_t data_sample_registry_t;
 typedef struct data_registry_t data_registry_t;
-typedef struct data_registry_80042228_t data_registry_80042228_t;
-typedef struct arr_800385A8_t arr_800385A8_t;
-typedef struct arr_8003C618_t arr_8003C618_t;
-typedef struct arr_8003CE20_t arr_8003CE20_t;
-typedef struct arr_8003E228_t arr_8003E228_t;
-typedef struct arr_80042230_t arr_80042230_t;
+typedef struct data_fx_registry_t data_fx_registry_t;
+typedef struct sample_dir_table_t sample_dir_table_t;
+typedef struct KeymapEntry KeymapEntry;
+typedef struct LayerEntry LayerEntry;
+typedef struct MacroEntry MacroEntry;
+typedef struct fx_group_table_t fx_group_table_t;
 typedef struct data_lookup_t data_lookup_t;
-typedef struct unk_80042648_t unk_80042648_t;
-typedef struct unk_800426A0_t unk_800426A0_t;
-typedef struct seq_80043EB0_t seq_80043EB0_t;
+typedef struct sample_search_key_t sample_search_key_t;
+typedef struct fx_search_key_t fx_search_key_t;
+typedef struct seq_free_notes_t seq_free_notes_t;
 typedef struct seq_t seq_t;
-typedef struct voice_pool_8004BE94_t voice_pool_8004BE94_t;
+typedef struct voice_alloc_lock_t voice_alloc_lock_t;
 typedef struct voice_pool_t voice_pool_t;
 typedef struct synth_voices_t synth_voices_t;
 typedef struct synth_t synth_t;
 typedef struct synth_tick_rate_t synth_tick_rate_t;
-typedef struct arr_8004FA50_t arr_8004FA50_t;
+typedef struct stream_slots_t stream_slots_t;
 typedef struct s3d_t s3d_t;
-typedef struct arr_8004FDA0_t arr_8004FDA0_t;
-typedef struct arr_8004FF28_t arr_8004FF28_t;
-typedef struct arr_800502B0_t arr_800502B0_t;
+typedef struct S3dGroup S3dGroup;
+typedef struct S3dWaitingNode S3dWaitingNode;
+typedef struct S3dRunningNode S3dRunningNode;
 typedef struct voice_channel_head_t voice_channel_head_t;
-typedef struct arr_80050648_t arr_80050648_t;
+typedef struct VoiceLevelLink VoiceLevelLink;
 typedef struct voice_group_list_t voice_group_list_t;
 typedef struct vid_list_t vid_list_t;
 typedef struct midi_ctrl_block_t midi_ctrl_block_t;
 typedef struct last_started_t last_started_t;
-typedef struct unk_80056208_t unk_80056208_t;
-typedef struct cmd_t cmd_t;
+typedef struct SampleInfo SampleInfo;
 typedef struct arr_80056230_t arr_80056230_t;
 typedef struct sfx_enable_t sfx_enable_t;
 typedef struct snd_manager_t snd_manager_t;
-typedef struct snd_manager_80146200_t snd_manager_80146200_t;
+typedef struct snd_manager_request_t snd_manager_request_t;
 typedef struct snd_sources_t snd_sources_t;
 typedef struct snd_priority_tree_t snd_priority_tree_t;
 typedef struct snd_cmds_t snd_cmds_t;
-typedef struct snd_handle_80110254_t snd_handle_80110254_t;
+typedef struct snd_serials_t snd_serials_t;
 typedef struct snd_handle_t snd_handle_t;
 typedef struct snd_buffers_t snd_buffers_t;
 typedef struct events_t events_t;
 typedef struct snd_stats_t snd_stats_t;
 typedef struct snd_voices_t snd_voices_t;
-typedef struct snd_voices_801460F4_t snd_voices_801460F4_t;
+typedef struct snd_voice_slot_count_t snd_voice_slot_count_t;
 typedef struct audio_options_res_names_t audio_options_res_names_t;
 typedef struct audio_options_rows_t audio_options_rows_t;
-typedef struct arr_801102B4_t arr_801102B4_t;
+typedef struct AudioOptionsRowData AudioOptionsRowData;
 typedef struct audio_options_records_t audio_options_records_t;
 typedef struct audio_options_t audio_options_t;
 typedef struct finish_cam_t finish_cam_t;
 typedef struct finished_t finished_t;
-typedef struct unk_801106A0_t unk_801106A0_t;
+typedef struct cam_y_damp_misc_t cam_y_damp_misc_t;
 typedef struct last_cam_change_t last_cam_change_t;
 typedef struct cam_hold_t cam_hold_t;
 typedef struct car_type_brake_gain_scale_t car_type_brake_gain_scale_t;
@@ -125,97 +124,97 @@ typedef struct car_part9_t car_part9_t;
 typedef struct car_model_type_t car_model_type_t;
 typedef struct tune_table_t tune_table_t;
 typedef struct circuit_mode_t circuit_mode_t;
-typedef struct arr_80111794_t arr_80111794_t;
-typedef struct arr_801117A4_t arr_801117A4_t;
+typedef struct circuit_fog_roll_max_t circuit_fog_roll_max_t;
+typedef struct circuit_wind_roll_max_t circuit_wind_roll_max_t;
 typedef struct ctrl_button_table_t ctrl_button_table_t;
 typedef struct mainui_t mainui_t;
-typedef struct arr_801140F8_t arr_801140F8_t;
+typedef struct countdown_corners_t countdown_corners_t;
 typedef struct c_identity_t c_identity_t;
 typedef struct arr_80114190_t arr_80114190_t;
 typedef struct arr_80114194_t arr_80114194_t;
-typedef struct arr_80114198_t arr_80114198_t;
-typedef struct arr_8011419C_t arr_8011419C_t;
-typedef struct unk_801141B0_t unk_801141B0_t;
+typedef struct default_view_up_x_t default_view_up_x_t;
+typedef struct default_view_up_y_t default_view_up_y_t;
+typedef struct default_view_pos_t default_view_pos_t;
 typedef struct math_t math_t;
 typedef struct battle_state_t battle_state_t;
-typedef struct text_801146BC_t text_801146BC_t;
-typedef struct text_80118E28_t text_80118E28_t;
+typedef struct TextDefaults TextDefaults;
+typedef struct text_shadow_t text_shadow_t;
 typedef struct text_t text_t;
-typedef struct results_menu_80114728_t results_menu_80114728_t;
+typedef struct results_menu_state_t results_menu_state_t;
 typedef struct results_menu_t results_menu_t;
-typedef struct unk_80114744_t unk_80114744_t;
-typedef struct arr_80114750_t arr_80114750_t;
+typedef struct text_depth_t text_depth_t;
+typedef struct CurvePoint CurvePoint;
 typedef struct frame_callbacks_t frame_callbacks_t;
 typedef struct results_t results_t;
-typedef struct results_80142528_t results_80142528_t;
-typedef struct results_80143CE8_t results_80143CE8_t;
-typedef struct results_80146208_t results_80146208_t;
+typedef struct results_records_t results_records_t;
+typedef struct circuit_code_t circuit_code_t;
+typedef struct results_sound_box_t results_sound_box_t;
 typedef struct unlocks_t unlocks_t;
-typedef struct arr_80114A0C_t arr_80114A0C_t;
+typedef struct hint_texts_t hint_texts_t;
 typedef struct speedo_pos_t speedo_pos_t;
 typedef struct clock_pos_t clock_pos_t;
 typedef struct arr_80115D88_t arr_80115D88_t;
 typedef struct map_pos_t map_pos_t;
-typedef struct arr_80116148_t arr_80116148_t;
-typedef struct arr_80116168_t arr_80116168_t;
-typedef struct arr_80116198_t arr_80116198_t;
+typedef struct finish_panel_colors_t finish_panel_colors_t;
+typedef struct place_counter_color_t place_counter_color_t;
+typedef struct hud_word_table_t hud_word_table_t;
 typedef struct model_tabs_t model_tabs_t;
 typedef struct cheats_t cheats_t;
-typedef struct cheats_8013FECC_t cheats_8013FECC_t;
-typedef struct cheats_801427A1_t cheats_801427A1_t;
-typedef struct cheats_80143F1C_t cheats_80143F1C_t;
-typedef struct arr_8011650C_t arr_8011650C_t;
+typedef struct cheat_mines_abort_t cheat_mines_abort_t;
+typedef struct cheat_super_speed_t cheat_super_speed_t;
+typedef struct cheat_mass_t cheat_mass_t;
+typedef struct OptionsNode OptionsNode;
 typedef struct options_menu_t options_menu_t;
-typedef struct options_menu_80149B84_t options_menu_80149B84_t;
-typedef struct options_menu_8015273C_t options_menu_8015273C_t;
+typedef struct options_list_t options_list_t;
+typedef struct options_row_motion_t options_row_motion_t;
 typedef struct options_menu_rows_t options_menu_rows_t;
-typedef struct arr_80116DE4_t arr_80116DE4_t;
+typedef struct UiBox UiBox;
 typedef struct code_symbols_t code_symbols_t;
 typedef struct code_symbols_inverse_t code_symbols_inverse_t;
 typedef struct code_bits_t code_bits_t;
-typedef struct code_bits_8012E618_t code_bits_8012E618_t;
+typedef struct code_bit_buffer_t code_bit_buffer_t;
 typedef struct pause_panel_t pause_panel_t;
 typedef struct seed_t seed_t;
-typedef struct name_entry_80117420_t name_entry_80117420_t;
-typedef struct options_80117428_t options_80117428_t;
+typedef struct name_entry_charset_t name_entry_charset_t;
+typedef struct options_sync_t options_sync_t;
 typedef struct options_t options_t;
 typedef struct pak_scan_t pak_scan_t;
 typedef struct display_t display_t;
 typedef struct fc_edges_t fc_edges_t;
 typedef struct ObjectModel ObjectModel;
-typedef struct arr_80118E34_t arr_80118E34_t;
+typedef struct text_colors_t text_colors_t;
 typedef struct tex_flipbook_table_t tex_flipbook_table_t;
 typedef struct tex_anim_table_t tex_anim_table_t;
 typedef struct video_options_records_t video_options_records_t;
 typedef struct video_options_t video_options_t;
-typedef struct video_options_80152678_t video_options_80152678_t;
+typedef struct video_selector_t video_selector_t;
 typedef struct video_options_slot_active_t video_options_slot_active_t;
 typedef struct corner_t corner_t;
-typedef struct arr_8011ADC0_t arr_8011ADC0_t;
-typedef struct unk_8011AE58_t unk_8011AE58_t;
-typedef struct arr_8011B4B4_t arr_8011B4B4_t;
-typedef struct arr_8011B558_t arr_8011B558_t;
-typedef struct arr_8011E838_t arr_8011E838_t;
+typedef struct track_car_body_colors_t track_car_body_colors_t;
+typedef struct car_default_color_t car_default_color_t;
+typedef struct car_trail_offset_t car_trail_offset_t;
+typedef struct SlotQuadColor SlotQuadColor;
+typedef struct configuration_table_t configuration_table_t;
 typedef struct zlib_bl_order_t zlib_bl_order_t;
 typedef struct viewport_t viewport_t;
 typedef struct music_t music_t;
 typedef struct audio_t audio_t;
-typedef struct ui_8011EACF_t ui_8011EACF_t;
+typedef struct ui_fill_alpha_t ui_fill_alpha_t;
 typedef struct ui_t ui_t;
-typedef struct ui_801613AC_t ui_801613AC_t;
+typedef struct ui_sprite_list_t ui_sprite_list_t;
 typedef struct pak_t pak_t;
-typedef struct pak_80144008_t pak_80144008_t;
-typedef struct pak_801460E0_t pak_801460E0_t;
+typedef struct pak_error_hook_t pak_error_hook_t;
+typedef struct pak_note_free_list_t pak_note_free_list_t;
 typedef struct rumble_t rumble_t;
 typedef struct asin_acos_coef_t asin_acos_coef_t;
 typedef struct bounds_t bounds_t;
-typedef struct arr_8011F914_t arr_8011F914_t;
+typedef struct car_shadow_stretch_t car_shadow_stretch_t;
 typedef struct remap_t remap_t;
 typedef struct sched_tab_t sched_tab_t;
 typedef struct grid_ofs_t grid_ofs_t;
-typedef struct arr_80121D54_t arr_80121D54_t;
+typedef struct team_light_color_t team_light_color_t;
 typedef struct battle_pickup_t battle_pickup_t;
-typedef struct arr_801226C0_t arr_801226C0_t;
+typedef struct paint_colors_t paint_colors_t;
 typedef struct vec3_inv_len_t vec3_inv_len_t;
 typedef struct k_spark_t k_spark_t;
 typedef struct atanf_coef_t atanf_coef_t;
@@ -232,11 +231,11 @@ typedef struct k_force_apart_t k_force_apart_t;
 typedef struct k_steer_t k_steer_t;
 typedef struct k_antispin_t k_antispin_t;
 typedef struct k_car_mass_t k_car_mass_t;
-typedef struct unk_80124184_t unk_80124184_t;
-typedef struct unk_80124188_t unk_80124188_t;
-typedef struct unk_80124194_t unk_80124194_t;
-typedef struct unk_80124198_t unk_80124198_t;
-typedef struct unk_8012419C_t unk_8012419C_t;
+typedef struct attract_start_speed_scale_t attract_start_speed_scale_t;
+typedef struct respawn_dist_scale_collidable_t respawn_dist_scale_collidable_t;
+typedef struct respawn_settle_time_race_t respawn_settle_time_race_t;
+typedef struct arena_start_speed_scale_t arena_start_speed_scale_t;
+typedef struct route_start_speed_scale_t route_start_speed_scale_t;
 typedef struct k_impact_t k_impact_t;
 typedef struct k_engine_t k_engine_t;
 typedef struct k_car_t k_car_t;
@@ -246,46 +245,46 @@ typedef struct k_car_push_t k_car_push_t;
 typedef struct wrong_way_t wrong_way_t;
 typedef struct gBssStart_t gBssStart_t;
 typedef struct track_render_t track_render_t;
-typedef struct track_render_8017A4B0_t track_render_8017A4B0_t;
+typedef struct palette_cache_t palette_cache_t;
 typedef struct scene_extra_t scene_extra_t;
 typedef struct Route Route;
 typedef struct fixed_camera_pos_t fixed_camera_pos_t;
-typedef struct arr_8012E690_t arr_8012E690_t;
-typedef struct ghost_8012E6F8_t ghost_8012E6F8_t;
+typedef struct steady_cam_pos_t steady_cam_pos_t;
+typedef struct ghost_slots_t ghost_slots_t;
 typedef struct ghost_t ghost_t;
 typedef struct ModelRec ModelRec;
-typedef struct arr_80138670_t arr_80138670_t;
+typedef struct palette_tab_t palette_tab_t;
 typedef struct effect_nodes_t effect_nodes_t;
-typedef struct unk_801392D4_t unk_801392D4_t;
+typedef struct venue_scene_count_t venue_scene_count_t;
 typedef struct carflags_t carflags_t;
 typedef struct ctrl_config_t ctrl_config_t;
 typedef struct blast_effects_t blast_effects_t;
-typedef struct arr_8013C098_t arr_8013C098_t;
-typedef struct blast_effects_8013C238_t blast_effects_8013C238_t;
-typedef struct camera_list_8013C300_t camera_list_8013C300_t;
+typedef struct crash_trail_points_t crash_trail_points_t;
+typedef struct blast_effect_nodes_t blast_effect_nodes_t;
+typedef struct camera_list_ptrs_t camera_list_ptrs_t;
 typedef struct camera_list_t camera_list_t;
 typedef struct pool_13F1E0_t pool_13F1E0_t;
 typedef struct language_t language_t;
 typedef struct race_over_t race_over_t;
 typedef struct cur_t cur_t;
-typedef struct arr_80140420_t arr_80140420_t;
+typedef struct CarSoundSet CarSoundSet;
 typedef struct scenery_off_t scenery_off_t;
 typedef struct fstick_t fstick_t;
-typedef struct arr_80140640_t arr_80140640_t;
+typedef struct CarWheelLayer CarWheelLayer;
 typedef struct layers_t layers_t;
 typedef struct track_bounds_t track_bounds_t;
-typedef struct hud_801407B8_t hud_801407B8_t;
+typedef struct map_z_bounds_t map_z_bounds_t;
 typedef struct hud_t hud_t;
-typedef struct hud_8015B25C_t hud_8015B25C_t;
-typedef struct hud_8015F734_t hud_8015F734_t;
-typedef struct hud_80161394_t hud_80161394_t;
+typedef struct hud_tach_t hud_tach_t;
+typedef struct hud_odometer_t hud_odometer_t;
+typedef struct hud_shifter_wrong_way_t hud_shifter_wrong_way_t;
 typedef struct stunt_rules_t stunt_rules_t;
 typedef struct road_graph_t road_graph_t;
 typedef struct mirror_b_t mirror_b_t;
 typedef struct impact_state_t impact_state_t;
 typedef struct battle_rules_t battle_rules_t;
-typedef struct battle_rules_80142510_t battle_rules_80142510_t;
-typedef struct impact_state_80140B10_t impact_state_80140B10_t;
+typedef struct battle_kill_rules_t battle_kill_rules_t;
+typedef struct impact_scrape_timers_t impact_scrape_timers_t;
 typedef struct lang_t lang_t;
 typedef struct input_buffer_t input_buffer_t;
 typedef struct ui_sprites_t ui_sprites_t;
@@ -301,7 +300,7 @@ typedef struct venue_load_t venue_load_t;
 typedef struct track_res_slots_t track_res_slots_t;
 typedef struct race_state_t race_state_t;
 typedef struct new_aux_t new_aux_t;
-typedef struct slots_80143F54_s1_t slots_80143F54_s1_t;
+typedef struct finish_order_t finish_order_t;
 typedef struct car_variant_tex_t car_variant_tex_t;
 typedef struct object_pool_t object_pool_t;
 typedef struct snd_free_list_t snd_free_list_t;
@@ -325,7 +324,7 @@ typedef struct results_boxes_t results_boxes_t;
 typedef struct cont_status_t cont_status_t;
 typedef struct blit_pool_t blit_pool_t;
 typedef struct level_t level_t;
-typedef struct unk_80149774_t unk_80149774_t;
+typedef struct after_title_visits_t after_title_visits_t;
 typedef struct results_title_boxes_t results_title_boxes_t;
 typedef struct results_menu_boxes_t results_menu_boxes_t;
 typedef struct event_free_list_t event_free_list_t;
@@ -339,7 +338,7 @@ typedef struct stickb_t stickb_t;
 typedef struct or_enable_t or_enable_t;
 typedef struct stick_dpad_t stick_dpad_t;
 typedef struct repeat_ts_t repeat_ts_t;
-typedef struct arr_80149DA8_t arr_80149DA8_t;
+typedef struct player_board_marks_t player_board_marks_t;
 typedef struct text_cmd_buf_t text_cmd_buf_t;
 typedef struct results_scroll_t results_scroll_t;
 typedef struct PlayerRec PlayerRec;
@@ -354,13 +353,11 @@ typedef struct unlock_trans_t unlock_trans_t;
 typedef struct unlock_engines_t unlock_engines_t;
 typedef struct unlock_tires_t unlock_tires_t;
 typedef struct unlock_frames_t unlock_frames_t;
-typedef struct arr_80150F88_t arr_80150F88_t;
-typedef struct arr_80151410_t arr_80151410_t;
 typedef struct coins_t coins_t;
 typedef struct names_t names_t;
 typedef struct fog_t fog_t;
 typedef struct places_t places_t;
-typedef struct arr_80151AE8_t arr_80151AE8_t;
+typedef struct TextureBank TextureBank;
 typedef struct cp_hdr_t cp_hdr_t;
 typedef struct Checkpoint Checkpoint;
 typedef struct g_segs_t g_segs_t;
@@ -374,9 +371,9 @@ typedef struct movcoll_item_count_t movcoll_item_count_t;
 typedef struct slot_table_t slot_table_t;
 typedef struct vec_t vec_t;
 typedef struct chase_cam_t chase_cam_t;
-typedef struct chase_cam_801526F8_t chase_cam_801526F8_t;
+typedef struct chase_cam_axis_t chase_cam_axis_t;
 typedef struct rear_view_blend_t rear_view_blend_t;
-typedef struct track_801527A4_t track_801527A4_t;
+typedef struct track_state_block_t track_state_block_t;
 typedef struct heap_t heap_t;
 typedef struct ai_list_t ai_list_t;
 typedef struct CarData CarData;
@@ -384,11 +381,10 @@ typedef struct SlotStatus SlotStatus;
 typedef struct ai_prev_t ai_prev_t;
 typedef struct ai_base_t ai_base_t;
 typedef struct circuit_schedule_t circuit_schedule_t;
-typedef struct arr_801543D8_t arr_801543D8_t;
 typedef struct gShadowTextureId_t gShadowTextureId_t;
 typedef struct circuit_t circuit_t;
-typedef struct arr_80155178_t arr_80155178_t;
-typedef struct arr_801551A8_t arr_801551A8_t;
+typedef struct ChaseOffsetDir ChaseOffsetDir;
+typedef struct ChaseLiftDir ChaseLiftDir;
 typedef struct chase_follow_timer_t chase_follow_timer_t;
 typedef struct gc_aud_sctask_t gc_aud_sctask_t;
 typedef struct stick_t stick_t;
@@ -397,19 +393,19 @@ typedef struct edge_t edge_t;
 typedef struct StuntTrick StuntTrick;
 typedef struct taskrec_t taskrec_t;
 typedef struct PadState PadState;
-typedef struct arr_80157248_t arr_80157248_t;
-typedef struct hud_options_8015B24C_t hud_options_8015B24C_t;
+typedef struct BboxVertex BboxVertex;
+typedef struct hud_clock_t hud_clock_t;
 typedef struct hud_options_t hud_options_t;
 typedef struct gfx_frame_t gfx_frame_t;
 typedef struct scene_t scene_t;
-typedef struct scene_801613B8_t scene_801613B8_t;
+typedef struct scene_scale_t scene_scale_t;
 typedef struct rates_t rates_t;
 typedef struct prim_pool_t prim_pool_t;
 typedef struct resurrect_nodes_t resurrect_nodes_t;
 typedef struct texttab_t texttab_t;
 typedef struct menu_assets_t menu_assets_t;
 typedef struct gfx_state_t gfx_state_t;
-typedef struct arr_8017A510_t arr_8017A510_t;
+typedef struct ViewDesc ViewDesc;
 typedef struct battle_ovl_view_mask_t battle_ovl_view_mask_t;
 typedef struct battle_ovl_health_colour_t battle_ovl_health_colour_t;
 typedef struct battle_ovl_shield_max_scale_t battle_ovl_shield_max_scale_t;
@@ -428,9 +424,9 @@ typedef struct lock0_t lock0_t;
 typedef struct battle_ovl_lock0_t battle_ovl_lock0_t;
 typedef struct scr_t scr_t;
 typedef struct fe_ovl_cir_models_t fe_ovl_cir_models_t;
-typedef struct fe_ovl_803B4638_t fe_ovl_803B4638_t;
+typedef struct mode_select_anim_t mode_select_anim_t;
 typedef struct fe_ovl_t fe_ovl_t;
-typedef struct fe_ovl_803B9A84_t fe_ovl_803B9A84_t;
+typedef struct fe_menu_state_t fe_menu_state_t;
 typedef struct code_table_t code_table_t;
 typedef struct fe_ovl_mode_items_t fe_ovl_mode_items_t;
 typedef struct fe_ovl_players_block_t fe_ovl_players_block_t;
@@ -443,13 +439,13 @@ typedef struct fe_ovl_records_screen_t fe_ovl_records_screen_t;
 typedef struct rowsa_t rowsa_t;
 typedef struct rowsb_t rowsb_t;
 typedef struct fe_ovl_pak_screen_t fe_ovl_pak_screen_t;
-typedef struct fe_ovl_pak_screen_803BA830_t fe_ovl_pak_screen_803BA830_t;
+typedef struct pak_port_notes_t pak_port_notes_t;
 typedef struct fe_ovl_track_select_t fe_ovl_track_select_t;
 typedef struct fe_ovl_track_carousel_t fe_ovl_track_carousel_t;
 typedef struct fe_ovl_pads_t fe_ovl_pads_t;
 typedef struct fe_ovl_players_t fe_ovl_players_t;
 typedef struct tlut_scratch_t tlut_scratch_t;
-typedef struct rec57_t rec57_t;
+typedef struct VoiceSlotView VoiceSlotView;
 typedef struct unk_8038A3E0_t unk_8038A3E0_t;
 typedef struct unk_807B8480_t unk_807B8480_t;
 typedef struct os_vi_context_curr_t os_vi_context_curr_t;
@@ -473,42 +469,42 @@ typedef struct race_hud_t race_hud_t;
 typedef struct coin_icons_t coin_icons_t;
 typedef struct UnlockRec_1 UnlockRec_1;
 typedef struct gc_aud_sched_t gc_aud_sched_t;
-typedef struct unk_80042638_t unk_80042638_t;
-typedef struct unk_80042670_t unk_80042670_t;
-typedef struct unk_801141A4_t unk_801141A4_t;
+typedef struct macro_search_key_t macro_search_key_t;
+typedef struct curve_search_key_t curve_search_key_t;
+typedef struct default_view_target_t default_view_target_t;
 typedef struct unk_80161438_t unk_80161438_t;
 typedef struct heap_80006814_12000 heap_80006814_12000;
 typedef struct heap_80097798_1088 heap_80097798_1088;
-typedef struct heap_80097798_1194272 heap_80097798_1194272;
+typedef struct VenueSceneBlock VenueSceneBlock;
 typedef struct heap_80097798_1248 heap_80097798_1248;
 typedef struct heap_80097798_12544 heap_80097798_12544;
 typedef struct heap_80097798_12864 heap_80097798_12864;
 typedef struct heap_80097798_157728 heap_80097798_157728;
 typedef struct heap_80097798_160512 heap_80097798_160512;
-typedef struct heap_80097798_16416 heap_80097798_16416;
-typedef struct heap_80097798_17056 heap_80097798_17056;
+typedef struct BlitTexture BlitTexture;
+typedef struct PlacementKeyBlock PlacementKeyBlock;
 typedef struct heap_80097798_17952 heap_80097798_17952;
 typedef struct heap_80097798_19072 heap_80097798_19072;
 typedef struct heap_80097798_192 heap_80097798_192;
 typedef struct heap_80097798_219296 heap_80097798_219296;
 typedef struct heap_80097798_285280 heap_80097798_285280;
 typedef struct heap_80097798_30656 heap_80097798_30656;
-typedef struct heap_80097798_351456 heap_80097798_351456;
+typedef struct RoadResource RoadResource;
 typedef struct heap_80097798_40128 heap_80097798_40128;
 typedef struct heap_80097798_45696 heap_80097798_45696;
 typedef struct heap_80097798_5472 heap_80097798_5472;
 typedef struct heap_80097798_6880 heap_80097798_6880;
 typedef struct heap_80097798_93312 heap_80097798_93312;
-typedef struct heap_800992AC_384 heap_800992AC_384;
-typedef struct heap_800992AC_5440 heap_800992AC_5440;
-typedef struct heap_800992AC_960 heap_800992AC_960;
-typedef struct heap_800A4CB8_1536 heap_800A4CB8_1536;
-typedef struct heap_800A4CB8_384 heap_800A4CB8_384;
+typedef struct EventNode EventNode;
+typedef struct SndNode SndNode;
+typedef struct SndPriorityNode SndPriorityNode;
+typedef struct VoiceReq VoiceReq;
+typedef struct VoiceSlot VoiceSlot;
 typedef struct heap_800B2DF8_1216 heap_800B2DF8_1216;
 typedef struct heap_800B2DF8_1536 heap_800B2DF8_1536;
 typedef struct heap_800B2DF8_832 heap_800B2DF8_832;
-typedef struct heap_800C84FC_2816 heap_800C84FC_2816;
-typedef struct heap_800C84FC_320 heap_800C84FC_320;
+typedef struct VoiceEntity VoiceEntity;
+typedef struct ListenerNode ListenerNode;
 typedef struct heap_800CA3B4_200576 heap_800CA3B4_200576;
 typedef struct heap_800CA3B4_384 heap_800CA3B4_384;
 typedef struct heap_800CA3B4_390080 heap_800CA3B4_390080;
@@ -516,9 +512,9 @@ typedef struct heap_800CA3B4_89056 heap_800CA3B4_89056;
 typedef struct heap_800CD104_2336 heap_800CD104_2336;
 typedef struct heap_800CDEEC_160 heap_800CDEEC_160;
 typedef struct heap_800CDEEC_1600 heap_800CDEEC_1600;
-typedef struct heap_8010FC80_1920 heap_8010FC80_1920;
+typedef struct CodebookNode CodebookNode;
 typedef struct heap_8010FC80_3328 heap_8010FC80_3328;
-typedef struct heap_8010FC80_6144 heap_8010FC80_6144;
+typedef struct SampleCacheLine SampleCacheLine;
 typedef struct heap_8010FC80_7744 heap_8010FC80_7744;
 typedef struct heap_8038CD14_4064 heap_8038CD14_4064;
 typedef struct heap_8038CD14_6496 heap_8038CD14_6496;
@@ -824,25 +820,25 @@ typedef struct MusicState MusicState;
 typedef struct VoiceHandleState VoiceHandleState;
 typedef struct SndPriorityTree SndPriorityTree;
 typedef struct VoicePriorityLink VoicePriorityLink;
-typedef struct unk_801104B8_t unk_801104B8_t;
-typedef struct unk_801140F4_t unk_801140F4_t;
-typedef struct unk_801141A0_t unk_801141A0_t;
-typedef struct unk_801146EC_t unk_801146EC_t;
-typedef struct unk_801161B8_t unk_801161B8_t;
-typedef struct unk_8011AD60_t unk_8011AD60_t;
-typedef struct unk_8011F6E4_t unk_8011F6E4_t;
-typedef struct unk_80120288_t unk_80120288_t;
-typedef struct unk_80121DB0_t unk_80121DB0_t;
-typedef struct unk_801407F2_t unk_801407F2_t;
-typedef struct unk_80149790_t unk_80149790_t;
-typedef struct unk_80150EFC_t unk_80150EFC_t;
-typedef struct unk_80151CF2_t unk_80151CF2_t;
-typedef struct unk_801526D8_t unk_801526D8_t;
-typedef struct unk_80154188_t unk_80154188_t;
-typedef struct unk_8015439C_t unk_8015439C_t;
-typedef struct unk_801551EC_t unk_801551EC_t;
-typedef struct unk_80156B88_t unk_80156B88_t;
-typedef struct unk_80156CE0_t unk_80156CE0_t;
+typedef struct audio_options_hi_t audio_options_hi_t;
+typedef struct attract_run_state_t attract_run_state_t;
+typedef struct default_view_up_z_t default_view_up_z_t;
+typedef struct frame_loop_state_t frame_loop_state_t;
+typedef struct drone_route_cursor_t drone_route_cursor_t;
+typedef struct shadow_color_and_boxes_t shadow_color_and_boxes_t;
+typedef struct audio_options_strings_t audio_options_strings_t;
+typedef struct countdown_texture_names_t countdown_texture_names_t;
+typedef struct coin_record_names_t coin_record_names_t;
+typedef struct road_header_extra_t road_header_extra_t;
+typedef struct object_tree_chunk_word_t object_tree_chunk_word_t;
+typedef struct catchup_setting_t catchup_setting_t;
+typedef struct checkpoint_header_bytes_t checkpoint_header_bytes_t;
+typedef struct audio_and_road_data_t audio_and_road_data_t;
+typedef struct fov_and_search_clock_t fov_and_search_clock_t;
+typedef struct ai_settings_t ai_settings_t;
+typedef struct frame_callbacks_1_9_t frame_callbacks_1_9_t;
+typedef struct gfx_stunt_map_misc_t gfx_stunt_map_misc_t;
+typedef struct scene_misc_state_t scene_misc_state_t;
 
 /* function-pointer types of members (heap_types.spec fntype): the N64 word of such a member is the ROM address of the function, which only the serializer reads (nat_callbacks.c) */
 typedef s32 (*BlitFn)(Blit *blit);
@@ -869,17 +865,17 @@ enum {
     NAT_SID_vi_mgr_t = 6,
     NAT_SID_pi_mgr_t = 7,
     NAT_SID_os_vi_context_next_t = 8,
-    NAT_SID_hw_8002C5DC_t = 9,
+    NAT_SID_hw_engine_lock_t = 9,
     NAT_SID_hw_t = 10,
     NAT_SID_snd_engine_t = 11,
-    NAT_SID_snd_engine_8004FA18_t = 12,
+    NAT_SID_snd_voice_config_t = 12,
     NAT_SID_snd_rand_t = 13,
-    NAT_SID_arr_8002E580_t = 14,
+    NAT_SID_res_size_table_t = 14,
     NAT_SID_gfx_t = 15,
-    NAT_SID_gfx_80124FC8_t = 16,
+    NAT_SID_clear_fill_t = 16,
     NAT_SID_gViewportStruct_t = 17,
-    NAT_SID_unk_80035470_t = 18,
-    NAT_SID_unk_80035471_t = 19,
+    NAT_SID_frame_begun_t = 18,
+    NAT_SID_game_update_active_t = 19,
     NAT_SID_os_thread_800354F0_t = 20,
     NAT_SID_msg_queue_800366A0_t = 21,
     NAT_SID_vi_retrace_msg_t = 22,
@@ -893,803 +889,799 @@ enum {
     NAT_SID_arr_80037FA8_t = 30,
     NAT_SID_ai_buffers_t = 31,
     NAT_SID_snd_group_stack_t = 32,
-    NAT_SID_data_registry_800385A0_t = 33,
+    NAT_SID_data_sample_registry_t = 33,
     NAT_SID_data_registry_t = 34,
-    NAT_SID_data_registry_80042228_t = 35,
-    NAT_SID_arr_800385A8_t = 36,
-    NAT_SID_arr_8003C618_t = 37,
-    NAT_SID_arr_8003CE20_t = 38,
-    NAT_SID_arr_8003E228_t = 39,
-    NAT_SID_arr_80042230_t = 40,
+    NAT_SID_data_fx_registry_t = 35,
+    NAT_SID_sample_dir_table_t = 36,
+    NAT_SID_KeymapEntry = 37,
+    NAT_SID_LayerEntry = 38,
+    NAT_SID_MacroEntry = 39,
+    NAT_SID_fx_group_table_t = 40,
     NAT_SID_data_lookup_t = 41,
-    NAT_SID_unk_80042648_t = 42,
-    NAT_SID_unk_800426A0_t = 43,
-    NAT_SID_seq_80043EB0_t = 44,
+    NAT_SID_sample_search_key_t = 42,
+    NAT_SID_fx_search_key_t = 43,
+    NAT_SID_seq_free_notes_t = 44,
     NAT_SID_seq_t = 45,
-    NAT_SID_voice_pool_8004BE94_t = 46,
+    NAT_SID_voice_alloc_lock_t = 46,
     NAT_SID_voice_pool_t = 47,
     NAT_SID_synth_voices_t = 48,
     NAT_SID_synth_t = 49,
     NAT_SID_synth_tick_rate_t = 50,
-    NAT_SID_arr_8004FA50_t = 51,
+    NAT_SID_stream_slots_t = 51,
     NAT_SID_s3d_t = 52,
-    NAT_SID_arr_8004FDA0_t = 53,
-    NAT_SID_arr_8004FF28_t = 54,
-    NAT_SID_arr_800502B0_t = 55,
+    NAT_SID_S3dGroup = 53,
+    NAT_SID_S3dWaitingNode = 54,
+    NAT_SID_S3dRunningNode = 55,
     NAT_SID_voice_channel_head_t = 56,
-    NAT_SID_arr_80050648_t = 57,
+    NAT_SID_VoiceLevelLink = 57,
     NAT_SID_voice_group_list_t = 58,
     NAT_SID_vid_list_t = 59,
     NAT_SID_midi_ctrl_block_t = 60,
     NAT_SID_last_started_t = 61,
-    NAT_SID_unk_80056208_t = 62,
-    NAT_SID_cmd_t = 63,
-    NAT_SID_arr_80056230_t = 64,
-    NAT_SID_sfx_enable_t = 65,
-    NAT_SID_snd_manager_t = 66,
-    NAT_SID_snd_manager_80146200_t = 67,
-    NAT_SID_snd_sources_t = 68,
-    NAT_SID_snd_priority_tree_t = 69,
-    NAT_SID_snd_cmds_t = 70,
-    NAT_SID_snd_handle_80110254_t = 71,
-    NAT_SID_snd_handle_t = 72,
-    NAT_SID_snd_buffers_t = 73,
-    NAT_SID_events_t = 74,
-    NAT_SID_snd_stats_t = 75,
-    NAT_SID_snd_voices_t = 76,
-    NAT_SID_snd_voices_801460F4_t = 77,
-    NAT_SID_audio_options_res_names_t = 78,
-    NAT_SID_audio_options_rows_t = 79,
-    NAT_SID_arr_801102B4_t = 80,
-    NAT_SID_audio_options_records_t = 81,
-    NAT_SID_audio_options_t = 82,
-    NAT_SID_finish_cam_t = 83,
-    NAT_SID_finished_t = 84,
-    NAT_SID_unk_801106A0_t = 85,
-    NAT_SID_last_cam_change_t = 86,
-    NAT_SID_cam_hold_t = 87,
-    NAT_SID_car_type_brake_gain_scale_t = 88,
-    NAT_SID_car_type_base_mass_t = 89,
-    NAT_SID_car_type_spring_base_t = 90,
-    NAT_SID_car_type_damping_base_t = 91,
-    NAT_SID_car_colour_t = 92,
-    NAT_SID_gear_ratio_t = 93,
-    NAT_SID_car_trans_t = 94,
-    NAT_SID_car_engine_t = 95,
-    NAT_SID_engine_torque_scale_t = 96,
-    NAT_SID_car_tire_t = 97,
-    NAT_SID_antispin_gain_t = 98,
-    NAT_SID_car_frame_t = 99,
-    NAT_SID_mass_part_value_t = 100,
-    NAT_SID_car_part4_t = 101,
-    NAT_SID_car_wheel_scale_front_t = 102,
-    NAT_SID_car_wheel_scale_rear_t = 103,
-    NAT_SID_car_type_drive_flags_t = 104,
-    NAT_SID_body_force_curve_t = 105,
-    NAT_SID_car_type_body_class_t = 106,
-    NAT_SID_car_part8_t = 107,
-    NAT_SID_car_part9_t = 108,
-    NAT_SID_car_model_type_t = 109,
-    NAT_SID_tune_table_t = 110,
-    NAT_SID_circuit_mode_t = 111,
-    NAT_SID_arr_80111794_t = 112,
-    NAT_SID_arr_801117A4_t = 113,
-    NAT_SID_ctrl_button_table_t = 114,
-    NAT_SID_mainui_t = 115,
-    NAT_SID_arr_801140F8_t = 116,
-    NAT_SID_c_identity_t = 117,
-    NAT_SID_arr_80114190_t = 118,
-    NAT_SID_arr_80114194_t = 119,
-    NAT_SID_arr_80114198_t = 120,
-    NAT_SID_arr_8011419C_t = 121,
-    NAT_SID_unk_801141B0_t = 122,
-    NAT_SID_math_t = 123,
-    NAT_SID_battle_state_t = 124,
-    NAT_SID_text_801146BC_t = 125,
-    NAT_SID_text_80118E28_t = 126,
-    NAT_SID_text_t = 127,
-    NAT_SID_results_menu_80114728_t = 128,
-    NAT_SID_results_menu_t = 129,
-    NAT_SID_unk_80114744_t = 130,
-    NAT_SID_arr_80114750_t = 131,
-    NAT_SID_frame_callbacks_t = 132,
-    NAT_SID_results_t = 133,
-    NAT_SID_results_80142528_t = 134,
-    NAT_SID_results_80143CE8_t = 135,
-    NAT_SID_results_80146208_t = 136,
-    NAT_SID_unlocks_t = 137,
-    NAT_SID_arr_80114A0C_t = 138,
-    NAT_SID_speedo_pos_t = 139,
-    NAT_SID_clock_pos_t = 140,
-    NAT_SID_arr_80115D88_t = 141,
-    NAT_SID_map_pos_t = 142,
-    NAT_SID_arr_80116148_t = 143,
-    NAT_SID_arr_80116168_t = 144,
-    NAT_SID_arr_80116198_t = 145,
-    NAT_SID_model_tabs_t = 146,
-    NAT_SID_cheats_t = 147,
-    NAT_SID_cheats_8013FECC_t = 148,
-    NAT_SID_cheats_801427A1_t = 149,
-    NAT_SID_cheats_80143F1C_t = 150,
-    NAT_SID_arr_8011650C_t = 151,
-    NAT_SID_options_menu_t = 152,
-    NAT_SID_options_menu_80149B84_t = 153,
-    NAT_SID_options_menu_8015273C_t = 154,
-    NAT_SID_options_menu_rows_t = 155,
-    NAT_SID_arr_80116DE4_t = 156,
-    NAT_SID_code_symbols_t = 157,
-    NAT_SID_code_symbols_inverse_t = 158,
-    NAT_SID_code_bits_t = 159,
-    NAT_SID_code_bits_8012E618_t = 160,
-    NAT_SID_pause_panel_t = 161,
-    NAT_SID_seed_t = 162,
-    NAT_SID_name_entry_80117420_t = 163,
-    NAT_SID_options_80117428_t = 164,
-    NAT_SID_options_t = 165,
-    NAT_SID_pak_scan_t = 166,
-    NAT_SID_display_t = 167,
-    NAT_SID_fc_edges_t = 168,
-    NAT_SID_ObjectModel = 169,
-    NAT_SID_arr_80118E34_t = 170,
-    NAT_SID_tex_flipbook_table_t = 171,
-    NAT_SID_tex_anim_table_t = 172,
-    NAT_SID_video_options_records_t = 173,
-    NAT_SID_video_options_t = 174,
-    NAT_SID_video_options_80152678_t = 175,
-    NAT_SID_video_options_slot_active_t = 176,
-    NAT_SID_corner_t = 177,
-    NAT_SID_arr_8011ADC0_t = 178,
-    NAT_SID_unk_8011AE58_t = 179,
-    NAT_SID_arr_8011B4B4_t = 180,
-    NAT_SID_arr_8011B558_t = 181,
-    NAT_SID_arr_8011E838_t = 182,
-    NAT_SID_zlib_bl_order_t = 183,
-    NAT_SID_viewport_t = 184,
-    NAT_SID_music_t = 185,
-    NAT_SID_audio_t = 186,
-    NAT_SID_ui_8011EACF_t = 187,
-    NAT_SID_ui_t = 188,
-    NAT_SID_ui_801613AC_t = 189,
-    NAT_SID_pak_t = 190,
-    NAT_SID_pak_80144008_t = 191,
-    NAT_SID_pak_801460E0_t = 192,
-    NAT_SID_rumble_t = 193,
-    NAT_SID_asin_acos_coef_t = 194,
-    NAT_SID_bounds_t = 195,
-    NAT_SID_arr_8011F914_t = 196,
-    NAT_SID_remap_t = 197,
-    NAT_SID_sched_tab_t = 198,
-    NAT_SID_grid_ofs_t = 199,
-    NAT_SID_arr_80121D54_t = 200,
-    NAT_SID_battle_pickup_t = 201,
-    NAT_SID_arr_801226C0_t = 202,
-    NAT_SID_vec3_inv_len_t = 203,
-    NAT_SID_k_spark_t = 204,
-    NAT_SID_atanf_coef_t = 205,
-    NAT_SID_atanf_range_t = 206,
-    NAT_SID_k_rot_t = 207,
-    NAT_SID_k_split_views_t = 208,
-    NAT_SID_k_skid_t = 209,
-    NAT_SID_hud_icons_t = 210,
-    NAT_SID_stunt_flip_t = 211,
-    NAT_SID_stunt_spin_t = 212,
-    NAT_SID_stunt_roll_t = 213,
-    NAT_SID_k_contact_t = 214,
-    NAT_SID_k_force_apart_t = 215,
-    NAT_SID_k_steer_t = 216,
-    NAT_SID_k_antispin_t = 217,
-    NAT_SID_k_car_mass_t = 218,
-    NAT_SID_unk_80124184_t = 219,
-    NAT_SID_unk_80124188_t = 220,
-    NAT_SID_unk_80124194_t = 221,
-    NAT_SID_unk_80124198_t = 222,
-    NAT_SID_unk_8012419C_t = 223,
-    NAT_SID_k_impact_t = 224,
-    NAT_SID_k_engine_t = 225,
-    NAT_SID_k_car_t = 226,
-    NAT_SID_k_auto_clutch_t = 227,
-    NAT_SID_steer_k_t = 228,
-    NAT_SID_k_car_push_t = 229,
-    NAT_SID_wrong_way_t = 230,
-    NAT_SID_gBssStart_t = 231,
-    NAT_SID_track_render_t = 232,
-    NAT_SID_track_render_8017A4B0_t = 233,
-    NAT_SID_scene_extra_t = 234,
-    NAT_SID_Route = 235,
-    NAT_SID_fixed_camera_pos_t = 236,
-    NAT_SID_arr_8012E690_t = 237,
-    NAT_SID_ghost_8012E6F8_t = 238,
-    NAT_SID_ghost_t = 239,
-    NAT_SID_ModelRec = 240,
-    NAT_SID_arr_80138670_t = 241,
-    NAT_SID_effect_nodes_t = 242,
-    NAT_SID_unk_801392D4_t = 243,
-    NAT_SID_carflags_t = 244,
-    NAT_SID_ctrl_config_t = 245,
-    NAT_SID_blast_effects_t = 246,
-    NAT_SID_arr_8013C098_t = 247,
-    NAT_SID_blast_effects_8013C238_t = 248,
-    NAT_SID_camera_list_8013C300_t = 249,
-    NAT_SID_camera_list_t = 250,
-    NAT_SID_pool_13F1E0_t = 251,
-    NAT_SID_language_t = 252,
-    NAT_SID_race_over_t = 253,
-    NAT_SID_cur_t = 254,
-    NAT_SID_arr_80140420_t = 255,
-    NAT_SID_scenery_off_t = 256,
-    NAT_SID_fstick_t = 257,
-    NAT_SID_arr_80140640_t = 258,
-    NAT_SID_layers_t = 259,
-    NAT_SID_track_bounds_t = 260,
-    NAT_SID_hud_801407B8_t = 261,
-    NAT_SID_hud_t = 262,
-    NAT_SID_hud_8015B25C_t = 263,
-    NAT_SID_hud_8015F734_t = 264,
-    NAT_SID_hud_80161394_t = 265,
-    NAT_SID_stunt_rules_t = 266,
-    NAT_SID_road_graph_t = 267,
-    NAT_SID_mirror_b_t = 268,
-    NAT_SID_impact_state_t = 269,
-    NAT_SID_battle_rules_t = 270,
-    NAT_SID_battle_rules_80142510_t = 271,
-    NAT_SID_impact_state_80140B10_t = 272,
-    NAT_SID_lang_t = 273,
-    NAT_SID_input_buffer_t = 274,
-    NAT_SID_ui_sprites_t = 275,
-    NAT_SID_new_flag_t = 276,
-    NAT_SID_old_tracks_t = 277,
-    NAT_SID_old_cars_t = 278,
-    NAT_SID_old_trans_t = 279,
-    NAT_SID_texframes_t = 280,
-    NAT_SID_car_models_t = 281,
-    NAT_SID_venue_ids_t = 282,
-    NAT_SID_repeat_t = 283,
-    NAT_SID_venue_load_t = 284,
-    NAT_SID_track_res_slots_t = 285,
-    NAT_SID_race_state_t = 286,
-    NAT_SID_new_aux_t = 287,
-    NAT_SID_slots_80143F54_s1_t = 288,
-    NAT_SID_car_variant_tex_t = 289,
-    NAT_SID_object_pool_t = 290,
-    NAT_SID_snd_free_list_t = 291,
-    NAT_SID_name_entry_t = 292,
-    NAT_SID_snd_playing_list_t = 293,
-    NAT_SID_PakState = 294,
-    NAT_SID_snd_wait_list_t = 295,
-    NAT_SID_pak_note_lists_t = 296,
-    NAT_SID_ghost_save_t = 297,
-    NAT_SID_voice_req_t = 298,
-    NAT_SID_opt_t = 299,
-    NAT_SID_voice_req_free_list_t = 300,
-    NAT_SID_default_car_t = 301,
-    NAT_SID_voice_req_active_list_t = 302,
-    NAT_SID_snd_listener_free_list_t = 303,
-    NAT_SID_snd_listener_list_t = 304,
-    NAT_SID_voice_entity_free_list_t = 305,
-    NAT_SID_voice_entity_active_list_t = 306,
-    NAT_SID_screen_t = 307,
-    NAT_SID_results_boxes_t = 308,
-    NAT_SID_cont_status_t = 309,
-    NAT_SID_blit_pool_t = 310,
-    NAT_SID_level_t = 311,
-    NAT_SID_unk_80149774_t = 312,
-    NAT_SID_results_title_boxes_t = 313,
-    NAT_SID_results_menu_boxes_t = 314,
-    NAT_SID_event_free_list_t = 315,
-    NAT_SID_event_list_t = 316,
-    NAT_SID_split_view_bounds_t = 317,
-    NAT_SID_lap_times_t = 318,
-    NAT_SID_calib_t = 319,
-    NAT_SID_latch_t = 320,
-    NAT_SID_prev_t = 321,
-    NAT_SID_stickb_t = 322,
-    NAT_SID_or_enable_t = 323,
-    NAT_SID_stick_dpad_t = 324,
-    NAT_SID_repeat_ts_t = 325,
-    NAT_SID_arr_80149DA8_t = 326,
-    NAT_SID_text_cmd_buf_t = 327,
-    NAT_SID_results_scroll_t = 328,
-    NAT_SID_PlayerRec = 329,
-    NAT_SID_Car = 330,
-    NAT_SID_car_base_t = 331,
-    NAT_SID_cameras_t = 332,
-    NAT_SID_View = 333,
-    NAT_SID_UnlockRec = 334,
-    NAT_SID_unlock_cars_t = 335,
-    NAT_SID_unlock_circuits_t = 336,
-    NAT_SID_unlock_trans_t = 337,
-    NAT_SID_unlock_engines_t = 338,
-    NAT_SID_unlock_tires_t = 339,
-    NAT_SID_unlock_frames_t = 340,
-    NAT_SID_arr_80150F88_t = 341,
-    NAT_SID_arr_80151410_t = 342,
-    NAT_SID_coins_t = 343,
-    NAT_SID_names_t = 344,
-    NAT_SID_fog_t = 345,
-    NAT_SID_places_t = 346,
-    NAT_SID_arr_80151AE8_t = 347,
-    NAT_SID_cp_hdr_t = 348,
-    NAT_SID_Checkpoint = 349,
-    NAT_SID_g_segs_t = 350,
-    NAT_SID_StuntScore = 351,
-    NAT_SID_prev_pos_t = 352,
-    NAT_SID_zlib_dist_code_t = 353,
-    NAT_SID_zlib_length_code_t = 354,
-    NAT_SID_team_kills_t = 355,
-    NAT_SID_elimination_timer_t = 356,
-    NAT_SID_movcoll_item_count_t = 357,
-    NAT_SID_slot_table_t = 358,
-    NAT_SID_vec_t = 359,
-    NAT_SID_chase_cam_t = 360,
-    NAT_SID_chase_cam_801526F8_t = 361,
-    NAT_SID_rear_view_blend_t = 362,
-    NAT_SID_track_801527A4_t = 363,
-    NAT_SID_heap_t = 364,
-    NAT_SID_ai_list_t = 365,
-    NAT_SID_CarData = 366,
-    NAT_SID_SlotStatus = 367,
-    NAT_SID_ai_prev_t = 368,
-    NAT_SID_ai_base_t = 369,
-    NAT_SID_circuit_schedule_t = 370,
-    NAT_SID_arr_801543D8_t = 371,
-    NAT_SID_gShadowTextureId_t = 372,
-    NAT_SID_circuit_t = 373,
-    NAT_SID_arr_80155178_t = 374,
-    NAT_SID_arr_801551A8_t = 375,
-    NAT_SID_chase_follow_timer_t = 376,
-    NAT_SID_gc_aud_sctask_t = 377,
-    NAT_SID_stick_t = 378,
-    NAT_SID_p1_cur_t = 379,
-    NAT_SID_edge_t = 380,
-    NAT_SID_StuntTrick = 381,
-    NAT_SID_taskrec_t = 382,
-    NAT_SID_PadState = 383,
-    NAT_SID_arr_80157248_t = 384,
-    NAT_SID_hud_options_8015B24C_t = 385,
-    NAT_SID_hud_options_t = 386,
-    NAT_SID_gfx_frame_t = 387,
-    NAT_SID_scene_t = 388,
-    NAT_SID_scene_801613B8_t = 389,
-    NAT_SID_rates_t = 390,
-    NAT_SID_prim_pool_t = 391,
-    NAT_SID_resurrect_nodes_t = 392,
-    NAT_SID_texttab_t = 393,
-    NAT_SID_menu_assets_t = 394,
-    NAT_SID_gfx_state_t = 395,
-    NAT_SID_arr_8017A510_t = 396,
-    NAT_SID_battle_ovl_view_mask_t = 397,
-    NAT_SID_battle_ovl_health_colour_t = 398,
-    NAT_SID_battle_ovl_shield_max_scale_t = 399,
-    NAT_SID_battle_ovl_trail_colour_t = 400,
-    NAT_SID_mount_tab_t = 401,
-    NAT_SID_battle_ovl_80394EB8_t = 402,
-    NAT_SID_battle_ovl_t = 403,
-    NAT_SID_battle_ovl_weapon_icon_t = 404,
-    NAT_SID_battle_ovl_status_icon_t = 405,
-    NAT_SID_battle_ovl_team_coin_t = 406,
-    NAT_SID_battle_ovl_hit_event_t = 407,
-    NAT_SID_battle_ovl_hud_marker_state_t = 408,
-    NAT_SID_lock1_t = 409,
-    NAT_SID_battle_ovl_lock1_t = 410,
-    NAT_SID_lock0_t = 411,
-    NAT_SID_battle_ovl_lock0_t = 412,
-    NAT_SID_scr_t = 413,
-    NAT_SID_fe_ovl_cir_models_t = 414,
-    NAT_SID_fe_ovl_803B4638_t = 415,
-    NAT_SID_fe_ovl_t = 416,
-    NAT_SID_fe_ovl_803B9A84_t = 417,
-    NAT_SID_code_table_t = 418,
-    NAT_SID_fe_ovl_mode_items_t = 419,
-    NAT_SID_fe_ovl_players_block_t = 420,
-    NAT_SID_obj_t = 421,
-    NAT_SID_menu_rec_t = 422,
-    NAT_SID_fe_ovl_track_rows_t = 423,
-    NAT_SID_fe_ovl_track_venues_t = 424,
-    NAT_SID_fe_ovl_car_select_t = 425,
-    NAT_SID_fe_ovl_records_screen_t = 426,
-    NAT_SID_rowsa_t = 427,
-    NAT_SID_rowsb_t = 428,
-    NAT_SID_fe_ovl_pak_screen_t = 429,
-    NAT_SID_fe_ovl_pak_screen_803BA830_t = 430,
-    NAT_SID_fe_ovl_track_select_t = 431,
-    NAT_SID_fe_ovl_track_carousel_t = 432,
-    NAT_SID_fe_ovl_pads_t = 433,
-    NAT_SID_fe_ovl_players_t = 434,
-    NAT_SID_tlut_scratch_t = 435,
-    NAT_SID_rec57_t = 436,
-    NAT_SID_unk_8038A3E0_t = 437,
-    NAT_SID_unk_807B8480_t = 438,
-    NAT_SID_os_vi_context_curr_t = 439,
-    NAT_SID_msg_queue_8002ECC0_t = 440,
-    NAT_SID_msg_queue_8002ECF8_t = 441,
-    NAT_SID_msg_queue_8002F190_t = 442,
-    NAT_SID_os_thread_800344E0_t = 443,
-    NAT_SID_os_thread_80034690_t = 444,
-    NAT_SID_os_thread_80034840_t = 445,
-    NAT_SID_os_thread_800349F0_t = 446,
-    NAT_SID_os_thread_80034BA0_t = 447,
-    NAT_SID_os_thread_80034D50_t = 448,
-    NAT_SID_os_thread_80034F00_t = 449,
-    NAT_SID_os_thread_800350B0_t = 450,
-    NAT_SID_os_thread_80035260_t = 451,
-    NAT_SID_msg_queue_80035410_t = 452,
-    NAT_SID_msg_queue_80035428_t = 453,
-    NAT_SID_msg_queue_80035440_t = 454,
-    NAT_SID_circuit_placed_t = 455,
-    NAT_SID_race_hud_t = 456,
-    NAT_SID_coin_icons_t = 457,
-    NAT_SID_UnlockRec_1 = 458,
-    NAT_SID_gc_aud_sched_t = 459,
-    NAT_SID_unk_80042638_t = 460,
-    NAT_SID_unk_80042670_t = 461,
-    NAT_SID_unk_801141A4_t = 462,
-    NAT_SID_unk_80161438_t = 463,
-    NAT_SID_heap_80006814_12000 = 464,
-    NAT_SID_heap_80097798_1088 = 465,
-    NAT_SID_heap_80097798_1194272 = 466,
-    NAT_SID_heap_80097798_1248 = 467,
-    NAT_SID_heap_80097798_12544 = 468,
-    NAT_SID_heap_80097798_12864 = 469,
-    NAT_SID_heap_80097798_157728 = 470,
-    NAT_SID_heap_80097798_160512 = 471,
-    NAT_SID_heap_80097798_16416 = 472,
-    NAT_SID_heap_80097798_17056 = 473,
-    NAT_SID_heap_80097798_17952 = 474,
-    NAT_SID_heap_80097798_19072 = 475,
-    NAT_SID_heap_80097798_192 = 476,
-    NAT_SID_heap_80097798_219296 = 477,
-    NAT_SID_heap_80097798_285280 = 478,
-    NAT_SID_heap_80097798_30656 = 479,
-    NAT_SID_heap_80097798_351456 = 480,
-    NAT_SID_heap_80097798_40128 = 481,
-    NAT_SID_heap_80097798_45696 = 482,
-    NAT_SID_heap_80097798_5472 = 483,
-    NAT_SID_heap_80097798_6880 = 484,
-    NAT_SID_heap_80097798_93312 = 485,
-    NAT_SID_heap_800992AC_384 = 486,
-    NAT_SID_heap_800992AC_5440 = 487,
-    NAT_SID_heap_800992AC_960 = 488,
-    NAT_SID_heap_800A4CB8_1536 = 489,
-    NAT_SID_heap_800A4CB8_384 = 490,
-    NAT_SID_heap_800B2DF8_1216 = 491,
-    NAT_SID_heap_800B2DF8_1536 = 492,
-    NAT_SID_heap_800B2DF8_832 = 493,
-    NAT_SID_heap_800C84FC_2816 = 494,
-    NAT_SID_heap_800C84FC_320 = 495,
-    NAT_SID_heap_800CA3B4_200576 = 496,
-    NAT_SID_heap_800CA3B4_384 = 497,
-    NAT_SID_heap_800CA3B4_390080 = 498,
-    NAT_SID_heap_800CA3B4_89056 = 499,
-    NAT_SID_heap_800CD104_2336 = 500,
-    NAT_SID_heap_800CDEEC_160 = 501,
-    NAT_SID_heap_800CDEEC_1600 = 502,
-    NAT_SID_heap_8010FC80_1920 = 503,
-    NAT_SID_heap_8010FC80_3328 = 504,
-    NAT_SID_heap_8010FC80_6144 = 505,
-    NAT_SID_heap_8010FC80_7744 = 506,
-    NAT_SID_heap_8038CD14_4064 = 507,
-    NAT_SID_heap_8038CD14_6496 = 508,
-    NAT_SID_Heap = 509,
-    NAT_SID_Block = 510,
-    NAT_SID_EffectNode = 511,
-    NAT_SID_SndCmdSlot = 512,
-    NAT_SID_Blit = 513,
-    NAT_SID_UnlockCarRow = 514,
-    NAT_SID_UnlockCircuitRow = 515,
-    NAT_SID_UnlockTransRow = 516,
-    NAT_SID_UnlockEngineRow = 517,
-    NAT_SID_UnlockTireRow = 518,
-    NAT_SID_UnlockFrameRow = 519,
-    NAT_SID_UnlockTrackRow = 520,
-    NAT_SID_TimeDigitRow = 521,
-    NAT_SID_CurveEntry = 522,
-    NAT_SID_ResourceRange = 523,
-    NAT_SID_MidiChannelControls = 524,
-    NAT_SID_AudioState = 525,
-    NAT_SID_SampleRecord = 526,
-    NAT_SID_FxDescriptor = 527,
-    NAT_SID_SequenceNode = 528,
-    NAT_SID_SequenceRequest = 529,
-    NAT_SID_SequenceContext = 530,
-    NAT_SID_ControlSource = 531,
-    NAT_SID_ControlInput = 532,
-    NAT_SID_VoiceState = 533,
-    NAT_SID_ChannelState = 534,
-    NAT_SID_VidNode = 535,
-    NAT_SID_SndGroupSlot = 536,
-    NAT_SID_ChannelLink = 537,
-    NAT_SID_RankIds = 538,
-    NAT_SID_RankWeights = 539,
-    NAT_SID_CheckpointCellsTail = 540,
-    NAT_SID_SkidPool = 541,
-    NAT_SID_CarPartSlot = 542,
-    NAT_SID_MovcollItem = 543,
-    NAT_SID_TexDefRef = 544,
-    NAT_SID_RoadPoint = 545,
-    NAT_SID_RoadBranch = 546,
-    NAT_SID_TexAnimModel = 547,
-    NAT_SID_PolyRecord = 548,
-    NAT_SID_PolyVertex = 549,
-    NAT_SID_CarSlot = 550,
-    NAT_SID_PromptBox = 551,
-    NAT_SID_AntispinRow = 552,
-    NAT_SID_XformSlot = 553,
-    NAT_SID_PlaceRow = 554,
-    NAT_SID_ImpactPoint = 555,
-    NAT_SID_Mtx4F = 556,
-    NAT_SID_CarSpec = 557,
-    NAT_SID_TireDesc = 558,
-    NAT_SID_CarTuning = 559,
-    NAT_SID_GearRatios = 560,
-    NAT_SID_TorqueFactorRow = 561,
-    NAT_SID_TorqueCurve = 562,
-    NAT_SID_EffectObj = 563,
-    NAT_SID_SkidMark = 564,
-    NAT_SID_Vp16 = 565,
-    NAT_SID_Rect16 = 566,
-    NAT_SID_CarEffectRec = 567,
-    NAT_SID_CarParticlePool = 568,
-    NAT_SID_CarParticle = 569,
-    NAT_SID_CarModelBuf = 570,
-    NAT_SID_CarModelSlot = 571,
-    NAT_SID_Texture36 = 572,
-    NAT_SID_SurfaceCurve = 573,
-    NAT_SID_CarSpecPtr = 574,
-    NAT_SID_CarParamIdx = 575,
-    NAT_SID_CarParamVals = 576,
-    NAT_SID_RoadBranchTable = 577,
-    NAT_SID_PakFileText = 578,
-    NAT_SID_HighName = 579,
-    NAT_SID_PakEntry = 580,
-    NAT_SID_PakEntrySlot = 581,
-    NAT_SID_GhostRefA = 582,
-    NAT_SID_GhostRefB = 583,
-    NAT_SID_GhostRefHeadA = 584,
-    NAT_SID_GhostRefHeadB = 585,
-    NAT_SID_ProfileBlock = 586,
-    NAT_SID_ProfileSlot = 587,
-    NAT_SID_ProfileData = 588,
-    NAT_SID_ProfileRef = 589,
-    NAT_SID_PakNote = 590,
-    NAT_SID_PakNoteHandle = 591,
-    NAT_SID_ResSlot = 592,
-    NAT_SID_PointList = 593,
-    NAT_SID_PointListSlot = 594,
-    NAT_SID_ScreenDims = 595,
-    NAT_SID_ScreenDimsRef = 596,
-    NAT_SID_ScrollPoint = 597,
-    NAT_SID_PadWord = 598,
-    NAT_SID_PadStick = 599,
-    NAT_SID_PadAxis = 600,
-    NAT_SID_LangText = 601,
-    NAT_SID_Xform = 602,
-    NAT_SID_ViewRecord = 603,
-    NAT_SID_RoutePtsBlock = 604,
-    NAT_SID_Mat3x3 = 605,
-    NAT_SID_SampleSource = 606,
-    NAT_SID_SampleBank = 607,
-    NAT_SID_SongRow = 608,
-    NAT_SID_PiRequest = 609,
-    NAT_SID_GfxCmd = 610,
-    NAT_SID_VtxRec = 611,
-    NAT_SID_CollPoly = 612,
-    NAT_SID_ObjTreeNode = 613,
-    NAT_SID_RoadHeader = 614,
-    NAT_SID_MacroCommand = 615,
-    NAT_SID_SpeedoSlot = 616,
-    NAT_SID_TireScaleRow = 617,
-    NAT_SID_GearScaleRow = 618,
-    NAT_SID_ViewClipTab = 619,
-    NAT_SID_ViewFogTab = 620,
-    NAT_SID_FogRegionList = 621,
-    NAT_SID_FogRegionTab = 622,
-    NAT_SID_CollVert = 623,
-    NAT_SID_PlaceLayout = 624,
-    NAT_SID_BodyCurve = 625,
-    NAT_SID_AngleVec = 626,
-    NAT_SID_PakImageObj = 627,
-    NAT_SID_HudAnchorRow = 628,
-    NAT_SID_HudXY = 629,
-    NAT_SID_EffectEntity = 630,
-    NAT_SID_EntityPool = 631,
-    NAT_SID_VideoNode = 632,
-    NAT_SID_LapColor = 633,
-    NAT_SID_GhostHeader = 634,
-    NAT_SID_GhostHandle = 635,
-    NAT_SID_GhostDataHandle = 636,
-    NAT_SID_GhostRecord = 637,
-    NAT_SID_GhostSlotTable = 638,
-    NAT_SID_PadCalib = 639,
-    NAT_SID_PadRepeatTs = 640,
-    NAT_SID_HudNameSlot = 641,
-    NAT_SID_HudShifterSlot = 642,
-    NAT_SID_MovcollRec = 643,
-    NAT_SID_MovcollBody = 644,
-    NAT_SID_TargetData = 645,
-    NAT_SID_Target = 646,
-    NAT_SID_CamHold = 647,
-    NAT_SID_LevelObjPool = 648,
-    NAT_SID_BadWordTable = 649,
-    NAT_SID_LevelObject = 650,
-    NAT_SID_StandingsText = 651,
-    NAT_SID_AnimKey = 652,
-    NAT_SID_AnimCtl = 653,
-    NAT_SID_AnimScene = 654,
-    NAT_SID_AnimObj = 655,
-    NAT_SID_ObjNode = 656,
-    NAT_SID_ObjPool = 657,
-    NAT_SID_ct_data_s = 658,
-    NAT_SID_tree_desc_s = 659,
-    NAT_SID_internal_state = 660,
-    NAT_SID_Emitter = 661,
-    NAT_SID_S3dListener = 662,
-    NAT_SID_AudioLoop = 663,
-    NAT_SID_AudioPieces = 664,
-    NAT_SID_AudioCmd = 665,
-    NAT_SID_AudioBlock = 666,
-    NAT_SID_CarSndDef = 667,
-    NAT_SID_StuntStat = 668,
-    NAT_SID_BattleStat = 669,
-    NAT_SID_ObstacleStat = 670,
-    NAT_SID_CircuitStat = 671,
-    NAT_SID_z_stream_s = 672,
-    NAT_SID_static_tree_desc_s = 673,
-    NAT_SID_ResultsRow = 674,
-    NAT_SID_ResultsLayout = 675,
-    NAT_SID_SkillRow = 676,
-    NAT_SID_CircuitScoreRow = 677,
-    NAT_SID_QuadCorner = 678,
-    NAT_SID_VenueSlot = 679,
-    NAT_SID_HeapHandleTable = 680,
-    NAT_SID_HandleSlot = 681,
-    NAT_SID_VenueNode = 682,
-    NAT_SID_PausePos = 683,
-    NAT_SID_TexAnimRow = 684,
-    NAT_SID_TexItem = 685,
-    NAT_SID_TexSequence = 686,
-    NAT_SID_BattleLock = 687,
-    NAT_SID_BattleHud = 688,
-    NAT_SID_MountVec = 689,
-    NAT_SID_MountRow = 690,
-    NAT_SID_ScorchRing = 691,
-    NAT_SID_FogColor = 692,
-    NAT_SID_ResultsBox = 693,
-    NAT_SID_DlRect = 694,
-    NAT_SID_LightDef = 695,
-    NAT_SID_NodeLights = 696,
-    NAT_SID_GhostBind = 697,
-    NAT_SID_PoolPtrs = 698,
-    NAT_SID_StaticPtrs = 699,
-    NAT_SID_ModelNode = 700,
-    NAT_SID_VenueSceneRef = 701,
-    NAT_SID_CoinIcon = 702,
-    NAT_SID_MenuRow = 703,
-    NAT_SID_MenuConsts = 704,
-    NAT_SID_MenuFade = 705,
-    NAT_SID_MenuNames = 706,
-    NAT_SID_ModeRecord = 707,
-    NAT_SID_ModeConsts = 708,
-    NAT_SID_ModeNames = 709,
-    NAT_SID_MenuLayout = 710,
-    NAT_SID_PlayersPanel = 711,
-    NAT_SID_BlitDesc = 712,
-    NAT_SID_ScreenObject = 713,
-    NAT_SID_ScreenRow = 714,
-    NAT_SID_ModelLevelSave = 715,
-    NAT_SID_WheelLimits = 716,
-    NAT_SID_WheelLimitsRear = 717,
-    NAT_SID_CarBox = 718,
-    NAT_SID_CarRows = 719,
-    NAT_SID_CirModel = 720,
-    NAT_SID_CarSelectBox = 721,
-    NAT_SID_CarSelectEntry = 722,
-    NAT_SID_NameBoard = 723,
-    NAT_SID_CarSelectArrowNodes = 724,
-    NAT_SID_BlitDescriptor = 725,
-    NAT_SID_CirConsts = 726,
-    NAT_SID_ArrowPos = 727,
-    NAT_SID_FePakOverlay = 728,
-    NAT_SID_FePakPage = 729,
-    NAT_SID_FePakList = 730,
-    NAT_SID_CarSelectEntry_1 = 731,
-    NAT_SID_CarSelectModel = 732,
-    NAT_SID_CarSoundRecord = 733,
-    NAT_SID_StatBar = 734,
-    NAT_SID_CarSelectRows = 735,
-    NAT_SID_NameBoard_1 = 736,
-    NAT_SID_OSScSize = 737,
-    NAT_SID_OSScTask = 738,
-    NAT_SID_OSScClient = 739,
-    NAT_SID_OSSched = 740,
-    NAT_SID_OSViFieldRegs = 741,
-    NAT_SID_OSViMode = 742,
-    NAT_SID_CarSelectElement = 743,
-    NAT_SID_CarSelectScreen = 744,
-    NAT_SID_CarSelectRowKinds = 745,
-    NAT_SID_CarSelectFactors = 746,
-    NAT_SID_CarSelectFactors_1 = 747,
-    NAT_SID_Rgba8 = 748,
-    NAT_SID_CarSelectSwatches = 749,
-    NAT_SID_CarSelectArrowNodes_1 = 750,
-    NAT_SID_CheatCode = 751,
-    NAT_SID_TrackLight = 752,
-    NAT_SID_TrackVenueDl = 753,
-    NAT_SID_TrackRowDefaults = 754,
-    NAT_SID_ScreenRow_1 = 755,
-    NAT_SID_ModeRecord_1 = 756,
-    NAT_SID_PlayersLayout = 757,
-    NAT_SID_UiBoxRef = 758,
-    NAT_SID_ProfileCursor = 759,
-    NAT_SID_AiVec3 = 760,
-    NAT_SID_PlayersNames = 761,
-    NAT_SID_PlayersConsts = 762,
-    NAT_SID_ProfileSelection = 763,
-    NAT_SID_NameBuffer = 764,
-    NAT_SID_BoxSlot = 765,
-    NAT_SID_VoiceReqFreeList = 766,
-    NAT_SID_LanguageName = 767,
-    NAT_SID_StandingsName = 768,
-    NAT_SID_RandomName = 769,
-    NAT_SID_WorldHdrEntry = 770,
-    NAT_SID_WorldHdr = 771,
-    NAT_SID_WeaponRec = 772,
-    NAT_SID_WeaponPool = 773,
-    NAT_SID_FxNode = 774,
-    NAT_SID_FxPool = 775,
-    NAT_SID_Particle = 776,
-    NAT_SID_ParticlePool = 777,
-    NAT_SID_TrailSeg = 778,
-    NAT_SID_TrailPool = 779,
-    NAT_SID_DecalNode = 780,
-    NAT_SID_DecalPool = 781,
-    NAT_SID_Casing = 782,
-    NAT_SID_CasingPool = 783,
-    NAT_SID_ShieldBubble = 784,
-    NAT_SID_PickSlot = 785,
-    NAT_SID_PickTab = 786,
-    NAT_SID_BombState = 787,
-    NAT_SID_BombSlots = 788,
-    NAT_SID_PickSlots = 789,
-    NAT_SID_HudIcon = 790,
-    NAT_SID_StuntIcon = 791,
-    NAT_SID_StuntIconRing = 792,
-    NAT_SID_HealthColor = 793,
-    NAT_SID_HealthBar = 794,
-    NAT_SID_PosRow16 = 795,
-    NAT_SID_BoxWords = 796,
-    NAT_SID_NameEntrySource = 797,
-    NAT_SID_SndNodeList = 798,
-    NAT_SID_SndCmdQueue = 799,
-    NAT_SID_RumbleBoxSlot = 800,
-    NAT_SID_CoinIconName = 801,
-    NAT_SID_XformOwnerRow = 802,
-    NAT_SID_PakPortSlot = 803,
-    NAT_SID_EventList = 804,
-    NAT_SID_PiList = 805,
-    NAT_SID_AudioConfiguration = 806,
-    NAT_SID_MusicState = 807,
-    NAT_SID_VoiceHandleState = 808,
-    NAT_SID_SndPriorityTree = 809,
-    NAT_SID_VoicePriorityLink = 810,
-    NAT_SID_unk_801104B8_t = 811,
-    NAT_SID_unk_801140F4_t = 812,
-    NAT_SID_unk_801141A0_t = 813,
-    NAT_SID_unk_801146EC_t = 814,
-    NAT_SID_unk_801161B8_t = 815,
-    NAT_SID_unk_8011AD60_t = 816,
-    NAT_SID_unk_8011F6E4_t = 817,
-    NAT_SID_unk_80120288_t = 818,
-    NAT_SID_unk_80121DB0_t = 819,
-    NAT_SID_unk_801407F2_t = 820,
-    NAT_SID_unk_80149790_t = 821,
-    NAT_SID_unk_80150EFC_t = 822,
-    NAT_SID_unk_80151CF2_t = 823,
-    NAT_SID_unk_801526D8_t = 824,
-    NAT_SID_unk_80154188_t = 825,
-    NAT_SID_unk_8015439C_t = 826,
-    NAT_SID_unk_801551EC_t = 827,
-    NAT_SID_unk_80156B88_t = 828,
-    NAT_SID_unk_80156CE0_t = 829,
+    NAT_SID_SampleInfo = 62,
+    NAT_SID_arr_80056230_t = 63,
+    NAT_SID_sfx_enable_t = 64,
+    NAT_SID_snd_manager_t = 65,
+    NAT_SID_snd_manager_request_t = 66,
+    NAT_SID_snd_sources_t = 67,
+    NAT_SID_snd_priority_tree_t = 68,
+    NAT_SID_snd_cmds_t = 69,
+    NAT_SID_snd_serials_t = 70,
+    NAT_SID_snd_handle_t = 71,
+    NAT_SID_snd_buffers_t = 72,
+    NAT_SID_events_t = 73,
+    NAT_SID_snd_stats_t = 74,
+    NAT_SID_snd_voices_t = 75,
+    NAT_SID_snd_voice_slot_count_t = 76,
+    NAT_SID_audio_options_res_names_t = 77,
+    NAT_SID_audio_options_rows_t = 78,
+    NAT_SID_AudioOptionsRowData = 79,
+    NAT_SID_audio_options_records_t = 80,
+    NAT_SID_audio_options_t = 81,
+    NAT_SID_finish_cam_t = 82,
+    NAT_SID_finished_t = 83,
+    NAT_SID_cam_y_damp_misc_t = 84,
+    NAT_SID_last_cam_change_t = 85,
+    NAT_SID_cam_hold_t = 86,
+    NAT_SID_car_type_brake_gain_scale_t = 87,
+    NAT_SID_car_type_base_mass_t = 88,
+    NAT_SID_car_type_spring_base_t = 89,
+    NAT_SID_car_type_damping_base_t = 90,
+    NAT_SID_car_colour_t = 91,
+    NAT_SID_gear_ratio_t = 92,
+    NAT_SID_car_trans_t = 93,
+    NAT_SID_car_engine_t = 94,
+    NAT_SID_engine_torque_scale_t = 95,
+    NAT_SID_car_tire_t = 96,
+    NAT_SID_antispin_gain_t = 97,
+    NAT_SID_car_frame_t = 98,
+    NAT_SID_mass_part_value_t = 99,
+    NAT_SID_car_part4_t = 100,
+    NAT_SID_car_wheel_scale_front_t = 101,
+    NAT_SID_car_wheel_scale_rear_t = 102,
+    NAT_SID_car_type_drive_flags_t = 103,
+    NAT_SID_body_force_curve_t = 104,
+    NAT_SID_car_type_body_class_t = 105,
+    NAT_SID_car_part8_t = 106,
+    NAT_SID_car_part9_t = 107,
+    NAT_SID_car_model_type_t = 108,
+    NAT_SID_tune_table_t = 109,
+    NAT_SID_circuit_mode_t = 110,
+    NAT_SID_circuit_fog_roll_max_t = 111,
+    NAT_SID_circuit_wind_roll_max_t = 112,
+    NAT_SID_ctrl_button_table_t = 113,
+    NAT_SID_mainui_t = 114,
+    NAT_SID_countdown_corners_t = 115,
+    NAT_SID_c_identity_t = 116,
+    NAT_SID_arr_80114190_t = 117,
+    NAT_SID_arr_80114194_t = 118,
+    NAT_SID_default_view_up_x_t = 119,
+    NAT_SID_default_view_up_y_t = 120,
+    NAT_SID_default_view_pos_t = 121,
+    NAT_SID_math_t = 122,
+    NAT_SID_battle_state_t = 123,
+    NAT_SID_TextDefaults = 124,
+    NAT_SID_text_shadow_t = 125,
+    NAT_SID_text_t = 126,
+    NAT_SID_results_menu_state_t = 127,
+    NAT_SID_results_menu_t = 128,
+    NAT_SID_text_depth_t = 129,
+    NAT_SID_CurvePoint = 130,
+    NAT_SID_frame_callbacks_t = 131,
+    NAT_SID_results_t = 132,
+    NAT_SID_results_records_t = 133,
+    NAT_SID_circuit_code_t = 134,
+    NAT_SID_results_sound_box_t = 135,
+    NAT_SID_unlocks_t = 136,
+    NAT_SID_hint_texts_t = 137,
+    NAT_SID_speedo_pos_t = 138,
+    NAT_SID_clock_pos_t = 139,
+    NAT_SID_arr_80115D88_t = 140,
+    NAT_SID_map_pos_t = 141,
+    NAT_SID_finish_panel_colors_t = 142,
+    NAT_SID_place_counter_color_t = 143,
+    NAT_SID_hud_word_table_t = 144,
+    NAT_SID_model_tabs_t = 145,
+    NAT_SID_cheats_t = 146,
+    NAT_SID_cheat_mines_abort_t = 147,
+    NAT_SID_cheat_super_speed_t = 148,
+    NAT_SID_cheat_mass_t = 149,
+    NAT_SID_OptionsNode = 150,
+    NAT_SID_options_menu_t = 151,
+    NAT_SID_options_list_t = 152,
+    NAT_SID_options_row_motion_t = 153,
+    NAT_SID_options_menu_rows_t = 154,
+    NAT_SID_UiBox = 155,
+    NAT_SID_code_symbols_t = 156,
+    NAT_SID_code_symbols_inverse_t = 157,
+    NAT_SID_code_bits_t = 158,
+    NAT_SID_code_bit_buffer_t = 159,
+    NAT_SID_pause_panel_t = 160,
+    NAT_SID_seed_t = 161,
+    NAT_SID_name_entry_charset_t = 162,
+    NAT_SID_options_sync_t = 163,
+    NAT_SID_options_t = 164,
+    NAT_SID_pak_scan_t = 165,
+    NAT_SID_display_t = 166,
+    NAT_SID_fc_edges_t = 167,
+    NAT_SID_ObjectModel = 168,
+    NAT_SID_text_colors_t = 169,
+    NAT_SID_tex_flipbook_table_t = 170,
+    NAT_SID_tex_anim_table_t = 171,
+    NAT_SID_video_options_records_t = 172,
+    NAT_SID_video_options_t = 173,
+    NAT_SID_video_selector_t = 174,
+    NAT_SID_video_options_slot_active_t = 175,
+    NAT_SID_corner_t = 176,
+    NAT_SID_track_car_body_colors_t = 177,
+    NAT_SID_car_default_color_t = 178,
+    NAT_SID_car_trail_offset_t = 179,
+    NAT_SID_SlotQuadColor = 180,
+    NAT_SID_configuration_table_t = 181,
+    NAT_SID_zlib_bl_order_t = 182,
+    NAT_SID_viewport_t = 183,
+    NAT_SID_music_t = 184,
+    NAT_SID_audio_t = 185,
+    NAT_SID_ui_fill_alpha_t = 186,
+    NAT_SID_ui_t = 187,
+    NAT_SID_ui_sprite_list_t = 188,
+    NAT_SID_pak_t = 189,
+    NAT_SID_pak_error_hook_t = 190,
+    NAT_SID_pak_note_free_list_t = 191,
+    NAT_SID_rumble_t = 192,
+    NAT_SID_asin_acos_coef_t = 193,
+    NAT_SID_bounds_t = 194,
+    NAT_SID_car_shadow_stretch_t = 195,
+    NAT_SID_remap_t = 196,
+    NAT_SID_sched_tab_t = 197,
+    NAT_SID_grid_ofs_t = 198,
+    NAT_SID_team_light_color_t = 199,
+    NAT_SID_battle_pickup_t = 200,
+    NAT_SID_paint_colors_t = 201,
+    NAT_SID_vec3_inv_len_t = 202,
+    NAT_SID_k_spark_t = 203,
+    NAT_SID_atanf_coef_t = 204,
+    NAT_SID_atanf_range_t = 205,
+    NAT_SID_k_rot_t = 206,
+    NAT_SID_k_split_views_t = 207,
+    NAT_SID_k_skid_t = 208,
+    NAT_SID_hud_icons_t = 209,
+    NAT_SID_stunt_flip_t = 210,
+    NAT_SID_stunt_spin_t = 211,
+    NAT_SID_stunt_roll_t = 212,
+    NAT_SID_k_contact_t = 213,
+    NAT_SID_k_force_apart_t = 214,
+    NAT_SID_k_steer_t = 215,
+    NAT_SID_k_antispin_t = 216,
+    NAT_SID_k_car_mass_t = 217,
+    NAT_SID_attract_start_speed_scale_t = 218,
+    NAT_SID_respawn_dist_scale_collidable_t = 219,
+    NAT_SID_respawn_settle_time_race_t = 220,
+    NAT_SID_arena_start_speed_scale_t = 221,
+    NAT_SID_route_start_speed_scale_t = 222,
+    NAT_SID_k_impact_t = 223,
+    NAT_SID_k_engine_t = 224,
+    NAT_SID_k_car_t = 225,
+    NAT_SID_k_auto_clutch_t = 226,
+    NAT_SID_steer_k_t = 227,
+    NAT_SID_k_car_push_t = 228,
+    NAT_SID_wrong_way_t = 229,
+    NAT_SID_gBssStart_t = 230,
+    NAT_SID_track_render_t = 231,
+    NAT_SID_palette_cache_t = 232,
+    NAT_SID_scene_extra_t = 233,
+    NAT_SID_Route = 234,
+    NAT_SID_fixed_camera_pos_t = 235,
+    NAT_SID_steady_cam_pos_t = 236,
+    NAT_SID_ghost_slots_t = 237,
+    NAT_SID_ghost_t = 238,
+    NAT_SID_ModelRec = 239,
+    NAT_SID_palette_tab_t = 240,
+    NAT_SID_effect_nodes_t = 241,
+    NAT_SID_venue_scene_count_t = 242,
+    NAT_SID_carflags_t = 243,
+    NAT_SID_ctrl_config_t = 244,
+    NAT_SID_blast_effects_t = 245,
+    NAT_SID_crash_trail_points_t = 246,
+    NAT_SID_blast_effect_nodes_t = 247,
+    NAT_SID_camera_list_ptrs_t = 248,
+    NAT_SID_camera_list_t = 249,
+    NAT_SID_pool_13F1E0_t = 250,
+    NAT_SID_language_t = 251,
+    NAT_SID_race_over_t = 252,
+    NAT_SID_cur_t = 253,
+    NAT_SID_CarSoundSet = 254,
+    NAT_SID_scenery_off_t = 255,
+    NAT_SID_fstick_t = 256,
+    NAT_SID_CarWheelLayer = 257,
+    NAT_SID_layers_t = 258,
+    NAT_SID_track_bounds_t = 259,
+    NAT_SID_map_z_bounds_t = 260,
+    NAT_SID_hud_t = 261,
+    NAT_SID_hud_tach_t = 262,
+    NAT_SID_hud_odometer_t = 263,
+    NAT_SID_hud_shifter_wrong_way_t = 264,
+    NAT_SID_stunt_rules_t = 265,
+    NAT_SID_road_graph_t = 266,
+    NAT_SID_mirror_b_t = 267,
+    NAT_SID_impact_state_t = 268,
+    NAT_SID_battle_rules_t = 269,
+    NAT_SID_battle_kill_rules_t = 270,
+    NAT_SID_impact_scrape_timers_t = 271,
+    NAT_SID_lang_t = 272,
+    NAT_SID_input_buffer_t = 273,
+    NAT_SID_ui_sprites_t = 274,
+    NAT_SID_new_flag_t = 275,
+    NAT_SID_old_tracks_t = 276,
+    NAT_SID_old_cars_t = 277,
+    NAT_SID_old_trans_t = 278,
+    NAT_SID_texframes_t = 279,
+    NAT_SID_car_models_t = 280,
+    NAT_SID_venue_ids_t = 281,
+    NAT_SID_repeat_t = 282,
+    NAT_SID_venue_load_t = 283,
+    NAT_SID_track_res_slots_t = 284,
+    NAT_SID_race_state_t = 285,
+    NAT_SID_new_aux_t = 286,
+    NAT_SID_finish_order_t = 287,
+    NAT_SID_car_variant_tex_t = 288,
+    NAT_SID_object_pool_t = 289,
+    NAT_SID_snd_free_list_t = 290,
+    NAT_SID_name_entry_t = 291,
+    NAT_SID_snd_playing_list_t = 292,
+    NAT_SID_PakState = 293,
+    NAT_SID_snd_wait_list_t = 294,
+    NAT_SID_pak_note_lists_t = 295,
+    NAT_SID_ghost_save_t = 296,
+    NAT_SID_voice_req_t = 297,
+    NAT_SID_opt_t = 298,
+    NAT_SID_voice_req_free_list_t = 299,
+    NAT_SID_default_car_t = 300,
+    NAT_SID_voice_req_active_list_t = 301,
+    NAT_SID_snd_listener_free_list_t = 302,
+    NAT_SID_snd_listener_list_t = 303,
+    NAT_SID_voice_entity_free_list_t = 304,
+    NAT_SID_voice_entity_active_list_t = 305,
+    NAT_SID_screen_t = 306,
+    NAT_SID_results_boxes_t = 307,
+    NAT_SID_cont_status_t = 308,
+    NAT_SID_blit_pool_t = 309,
+    NAT_SID_level_t = 310,
+    NAT_SID_after_title_visits_t = 311,
+    NAT_SID_results_title_boxes_t = 312,
+    NAT_SID_results_menu_boxes_t = 313,
+    NAT_SID_event_free_list_t = 314,
+    NAT_SID_event_list_t = 315,
+    NAT_SID_split_view_bounds_t = 316,
+    NAT_SID_lap_times_t = 317,
+    NAT_SID_calib_t = 318,
+    NAT_SID_latch_t = 319,
+    NAT_SID_prev_t = 320,
+    NAT_SID_stickb_t = 321,
+    NAT_SID_or_enable_t = 322,
+    NAT_SID_stick_dpad_t = 323,
+    NAT_SID_repeat_ts_t = 324,
+    NAT_SID_player_board_marks_t = 325,
+    NAT_SID_text_cmd_buf_t = 326,
+    NAT_SID_results_scroll_t = 327,
+    NAT_SID_PlayerRec = 328,
+    NAT_SID_Car = 329,
+    NAT_SID_car_base_t = 330,
+    NAT_SID_cameras_t = 331,
+    NAT_SID_View = 332,
+    NAT_SID_UnlockRec = 333,
+    NAT_SID_unlock_cars_t = 334,
+    NAT_SID_unlock_circuits_t = 335,
+    NAT_SID_unlock_trans_t = 336,
+    NAT_SID_unlock_engines_t = 337,
+    NAT_SID_unlock_tires_t = 338,
+    NAT_SID_unlock_frames_t = 339,
+    NAT_SID_coins_t = 340,
+    NAT_SID_names_t = 341,
+    NAT_SID_fog_t = 342,
+    NAT_SID_places_t = 343,
+    NAT_SID_TextureBank = 344,
+    NAT_SID_cp_hdr_t = 345,
+    NAT_SID_Checkpoint = 346,
+    NAT_SID_g_segs_t = 347,
+    NAT_SID_StuntScore = 348,
+    NAT_SID_prev_pos_t = 349,
+    NAT_SID_zlib_dist_code_t = 350,
+    NAT_SID_zlib_length_code_t = 351,
+    NAT_SID_team_kills_t = 352,
+    NAT_SID_elimination_timer_t = 353,
+    NAT_SID_movcoll_item_count_t = 354,
+    NAT_SID_slot_table_t = 355,
+    NAT_SID_vec_t = 356,
+    NAT_SID_chase_cam_t = 357,
+    NAT_SID_chase_cam_axis_t = 358,
+    NAT_SID_rear_view_blend_t = 359,
+    NAT_SID_track_state_block_t = 360,
+    NAT_SID_heap_t = 361,
+    NAT_SID_ai_list_t = 362,
+    NAT_SID_CarData = 363,
+    NAT_SID_SlotStatus = 364,
+    NAT_SID_ai_prev_t = 365,
+    NAT_SID_ai_base_t = 366,
+    NAT_SID_circuit_schedule_t = 367,
+    NAT_SID_gShadowTextureId_t = 368,
+    NAT_SID_circuit_t = 369,
+    NAT_SID_ChaseOffsetDir = 370,
+    NAT_SID_ChaseLiftDir = 371,
+    NAT_SID_chase_follow_timer_t = 372,
+    NAT_SID_gc_aud_sctask_t = 373,
+    NAT_SID_stick_t = 374,
+    NAT_SID_p1_cur_t = 375,
+    NAT_SID_edge_t = 376,
+    NAT_SID_StuntTrick = 377,
+    NAT_SID_taskrec_t = 378,
+    NAT_SID_PadState = 379,
+    NAT_SID_BboxVertex = 380,
+    NAT_SID_hud_clock_t = 381,
+    NAT_SID_hud_options_t = 382,
+    NAT_SID_gfx_frame_t = 383,
+    NAT_SID_scene_t = 384,
+    NAT_SID_scene_scale_t = 385,
+    NAT_SID_rates_t = 386,
+    NAT_SID_prim_pool_t = 387,
+    NAT_SID_resurrect_nodes_t = 388,
+    NAT_SID_texttab_t = 389,
+    NAT_SID_menu_assets_t = 390,
+    NAT_SID_gfx_state_t = 391,
+    NAT_SID_ViewDesc = 392,
+    NAT_SID_battle_ovl_view_mask_t = 393,
+    NAT_SID_battle_ovl_health_colour_t = 394,
+    NAT_SID_battle_ovl_shield_max_scale_t = 395,
+    NAT_SID_battle_ovl_trail_colour_t = 396,
+    NAT_SID_mount_tab_t = 397,
+    NAT_SID_battle_ovl_80394EB8_t = 398,
+    NAT_SID_battle_ovl_t = 399,
+    NAT_SID_battle_ovl_weapon_icon_t = 400,
+    NAT_SID_battle_ovl_status_icon_t = 401,
+    NAT_SID_battle_ovl_team_coin_t = 402,
+    NAT_SID_battle_ovl_hit_event_t = 403,
+    NAT_SID_battle_ovl_hud_marker_state_t = 404,
+    NAT_SID_lock1_t = 405,
+    NAT_SID_battle_ovl_lock1_t = 406,
+    NAT_SID_lock0_t = 407,
+    NAT_SID_battle_ovl_lock0_t = 408,
+    NAT_SID_scr_t = 409,
+    NAT_SID_fe_ovl_cir_models_t = 410,
+    NAT_SID_mode_select_anim_t = 411,
+    NAT_SID_fe_ovl_t = 412,
+    NAT_SID_fe_menu_state_t = 413,
+    NAT_SID_code_table_t = 414,
+    NAT_SID_fe_ovl_mode_items_t = 415,
+    NAT_SID_fe_ovl_players_block_t = 416,
+    NAT_SID_obj_t = 417,
+    NAT_SID_menu_rec_t = 418,
+    NAT_SID_fe_ovl_track_rows_t = 419,
+    NAT_SID_fe_ovl_track_venues_t = 420,
+    NAT_SID_fe_ovl_car_select_t = 421,
+    NAT_SID_fe_ovl_records_screen_t = 422,
+    NAT_SID_rowsa_t = 423,
+    NAT_SID_rowsb_t = 424,
+    NAT_SID_fe_ovl_pak_screen_t = 425,
+    NAT_SID_pak_port_notes_t = 426,
+    NAT_SID_fe_ovl_track_select_t = 427,
+    NAT_SID_fe_ovl_track_carousel_t = 428,
+    NAT_SID_fe_ovl_pads_t = 429,
+    NAT_SID_fe_ovl_players_t = 430,
+    NAT_SID_tlut_scratch_t = 431,
+    NAT_SID_VoiceSlotView = 432,
+    NAT_SID_unk_8038A3E0_t = 433,
+    NAT_SID_unk_807B8480_t = 434,
+    NAT_SID_os_vi_context_curr_t = 435,
+    NAT_SID_msg_queue_8002ECC0_t = 436,
+    NAT_SID_msg_queue_8002ECF8_t = 437,
+    NAT_SID_msg_queue_8002F190_t = 438,
+    NAT_SID_os_thread_800344E0_t = 439,
+    NAT_SID_os_thread_80034690_t = 440,
+    NAT_SID_os_thread_80034840_t = 441,
+    NAT_SID_os_thread_800349F0_t = 442,
+    NAT_SID_os_thread_80034BA0_t = 443,
+    NAT_SID_os_thread_80034D50_t = 444,
+    NAT_SID_os_thread_80034F00_t = 445,
+    NAT_SID_os_thread_800350B0_t = 446,
+    NAT_SID_os_thread_80035260_t = 447,
+    NAT_SID_msg_queue_80035410_t = 448,
+    NAT_SID_msg_queue_80035428_t = 449,
+    NAT_SID_msg_queue_80035440_t = 450,
+    NAT_SID_circuit_placed_t = 451,
+    NAT_SID_race_hud_t = 452,
+    NAT_SID_coin_icons_t = 453,
+    NAT_SID_UnlockRec_1 = 454,
+    NAT_SID_gc_aud_sched_t = 455,
+    NAT_SID_macro_search_key_t = 456,
+    NAT_SID_curve_search_key_t = 457,
+    NAT_SID_default_view_target_t = 458,
+    NAT_SID_unk_80161438_t = 459,
+    NAT_SID_heap_80006814_12000 = 460,
+    NAT_SID_heap_80097798_1088 = 461,
+    NAT_SID_VenueSceneBlock = 462,
+    NAT_SID_heap_80097798_1248 = 463,
+    NAT_SID_heap_80097798_12544 = 464,
+    NAT_SID_heap_80097798_12864 = 465,
+    NAT_SID_heap_80097798_157728 = 466,
+    NAT_SID_heap_80097798_160512 = 467,
+    NAT_SID_BlitTexture = 468,
+    NAT_SID_PlacementKeyBlock = 469,
+    NAT_SID_heap_80097798_17952 = 470,
+    NAT_SID_heap_80097798_19072 = 471,
+    NAT_SID_heap_80097798_192 = 472,
+    NAT_SID_heap_80097798_219296 = 473,
+    NAT_SID_heap_80097798_285280 = 474,
+    NAT_SID_heap_80097798_30656 = 475,
+    NAT_SID_RoadResource = 476,
+    NAT_SID_heap_80097798_40128 = 477,
+    NAT_SID_heap_80097798_45696 = 478,
+    NAT_SID_heap_80097798_5472 = 479,
+    NAT_SID_heap_80097798_6880 = 480,
+    NAT_SID_heap_80097798_93312 = 481,
+    NAT_SID_EventNode = 482,
+    NAT_SID_SndNode = 483,
+    NAT_SID_SndPriorityNode = 484,
+    NAT_SID_VoiceReq = 485,
+    NAT_SID_VoiceSlot = 486,
+    NAT_SID_heap_800B2DF8_1216 = 487,
+    NAT_SID_heap_800B2DF8_1536 = 488,
+    NAT_SID_heap_800B2DF8_832 = 489,
+    NAT_SID_VoiceEntity = 490,
+    NAT_SID_ListenerNode = 491,
+    NAT_SID_heap_800CA3B4_200576 = 492,
+    NAT_SID_heap_800CA3B4_384 = 493,
+    NAT_SID_heap_800CA3B4_390080 = 494,
+    NAT_SID_heap_800CA3B4_89056 = 495,
+    NAT_SID_heap_800CD104_2336 = 496,
+    NAT_SID_heap_800CDEEC_160 = 497,
+    NAT_SID_heap_800CDEEC_1600 = 498,
+    NAT_SID_CodebookNode = 499,
+    NAT_SID_heap_8010FC80_3328 = 500,
+    NAT_SID_SampleCacheLine = 501,
+    NAT_SID_heap_8010FC80_7744 = 502,
+    NAT_SID_heap_8038CD14_4064 = 503,
+    NAT_SID_heap_8038CD14_6496 = 504,
+    NAT_SID_Heap = 505,
+    NAT_SID_Block = 506,
+    NAT_SID_EffectNode = 507,
+    NAT_SID_SndCmdSlot = 508,
+    NAT_SID_Blit = 509,
+    NAT_SID_UnlockCarRow = 510,
+    NAT_SID_UnlockCircuitRow = 511,
+    NAT_SID_UnlockTransRow = 512,
+    NAT_SID_UnlockEngineRow = 513,
+    NAT_SID_UnlockTireRow = 514,
+    NAT_SID_UnlockFrameRow = 515,
+    NAT_SID_UnlockTrackRow = 516,
+    NAT_SID_TimeDigitRow = 517,
+    NAT_SID_CurveEntry = 518,
+    NAT_SID_ResourceRange = 519,
+    NAT_SID_MidiChannelControls = 520,
+    NAT_SID_AudioState = 521,
+    NAT_SID_SampleRecord = 522,
+    NAT_SID_FxDescriptor = 523,
+    NAT_SID_SequenceNode = 524,
+    NAT_SID_SequenceRequest = 525,
+    NAT_SID_SequenceContext = 526,
+    NAT_SID_ControlSource = 527,
+    NAT_SID_ControlInput = 528,
+    NAT_SID_VoiceState = 529,
+    NAT_SID_ChannelState = 530,
+    NAT_SID_VidNode = 531,
+    NAT_SID_SndGroupSlot = 532,
+    NAT_SID_ChannelLink = 533,
+    NAT_SID_RankIds = 534,
+    NAT_SID_RankWeights = 535,
+    NAT_SID_CheckpointCellsTail = 536,
+    NAT_SID_SkidPool = 537,
+    NAT_SID_CarPartSlot = 538,
+    NAT_SID_MovcollItem = 539,
+    NAT_SID_TexDefRef = 540,
+    NAT_SID_RoadPoint = 541,
+    NAT_SID_RoadBranch = 542,
+    NAT_SID_TexAnimModel = 543,
+    NAT_SID_PolyRecord = 544,
+    NAT_SID_PolyVertex = 545,
+    NAT_SID_CarSlot = 546,
+    NAT_SID_PromptBox = 547,
+    NAT_SID_AntispinRow = 548,
+    NAT_SID_XformSlot = 549,
+    NAT_SID_PlaceRow = 550,
+    NAT_SID_ImpactPoint = 551,
+    NAT_SID_Mtx4F = 552,
+    NAT_SID_CarSpec = 553,
+    NAT_SID_TireDesc = 554,
+    NAT_SID_CarTuning = 555,
+    NAT_SID_GearRatios = 556,
+    NAT_SID_TorqueFactorRow = 557,
+    NAT_SID_TorqueCurve = 558,
+    NAT_SID_EffectObj = 559,
+    NAT_SID_SkidMark = 560,
+    NAT_SID_Vp16 = 561,
+    NAT_SID_Rect16 = 562,
+    NAT_SID_CarEffectRec = 563,
+    NAT_SID_CarParticlePool = 564,
+    NAT_SID_CarParticle = 565,
+    NAT_SID_CarModelBuf = 566,
+    NAT_SID_CarModelSlot = 567,
+    NAT_SID_Texture36 = 568,
+    NAT_SID_SurfaceCurve = 569,
+    NAT_SID_CarSpecPtr = 570,
+    NAT_SID_CarParamIdx = 571,
+    NAT_SID_CarParamVals = 572,
+    NAT_SID_RoadBranchTable = 573,
+    NAT_SID_PakFileText = 574,
+    NAT_SID_HighName = 575,
+    NAT_SID_PakEntry = 576,
+    NAT_SID_PakEntrySlot = 577,
+    NAT_SID_GhostRefA = 578,
+    NAT_SID_GhostRefB = 579,
+    NAT_SID_GhostRefHeadA = 580,
+    NAT_SID_GhostRefHeadB = 581,
+    NAT_SID_ProfileBlock = 582,
+    NAT_SID_ProfileSlot = 583,
+    NAT_SID_ProfileData = 584,
+    NAT_SID_ProfileRef = 585,
+    NAT_SID_PakNote = 586,
+    NAT_SID_PakNoteHandle = 587,
+    NAT_SID_ResSlot = 588,
+    NAT_SID_PointList = 589,
+    NAT_SID_PointListSlot = 590,
+    NAT_SID_ScreenDims = 591,
+    NAT_SID_ScreenDimsRef = 592,
+    NAT_SID_ScrollPoint = 593,
+    NAT_SID_PadWord = 594,
+    NAT_SID_PadStick = 595,
+    NAT_SID_PadAxis = 596,
+    NAT_SID_LangText = 597,
+    NAT_SID_Xform = 598,
+    NAT_SID_ViewRecord = 599,
+    NAT_SID_RoutePtsBlock = 600,
+    NAT_SID_Mat3x3 = 601,
+    NAT_SID_SampleSource = 602,
+    NAT_SID_SampleBank = 603,
+    NAT_SID_SongRow = 604,
+    NAT_SID_PiRequest = 605,
+    NAT_SID_GfxCmd = 606,
+    NAT_SID_VtxRec = 607,
+    NAT_SID_CollPoly = 608,
+    NAT_SID_ObjTreeNode = 609,
+    NAT_SID_RoadHeader = 610,
+    NAT_SID_MacroCommand = 611,
+    NAT_SID_SpeedoSlot = 612,
+    NAT_SID_TireScaleRow = 613,
+    NAT_SID_GearScaleRow = 614,
+    NAT_SID_ViewClipTab = 615,
+    NAT_SID_ViewFogTab = 616,
+    NAT_SID_FogRegionList = 617,
+    NAT_SID_FogRegionTab = 618,
+    NAT_SID_CollVert = 619,
+    NAT_SID_PlaceLayout = 620,
+    NAT_SID_BodyCurve = 621,
+    NAT_SID_AngleVec = 622,
+    NAT_SID_PakImageObj = 623,
+    NAT_SID_HudAnchorRow = 624,
+    NAT_SID_HudXY = 625,
+    NAT_SID_EffectEntity = 626,
+    NAT_SID_EntityPool = 627,
+    NAT_SID_VideoNode = 628,
+    NAT_SID_LapColor = 629,
+    NAT_SID_GhostHeader = 630,
+    NAT_SID_GhostHandle = 631,
+    NAT_SID_GhostDataHandle = 632,
+    NAT_SID_GhostRecord = 633,
+    NAT_SID_GhostSlotTable = 634,
+    NAT_SID_PadCalib = 635,
+    NAT_SID_PadRepeatTs = 636,
+    NAT_SID_HudNameSlot = 637,
+    NAT_SID_HudShifterSlot = 638,
+    NAT_SID_MovcollRec = 639,
+    NAT_SID_MovcollBody = 640,
+    NAT_SID_TargetData = 641,
+    NAT_SID_Target = 642,
+    NAT_SID_CamHold = 643,
+    NAT_SID_LevelObjPool = 644,
+    NAT_SID_BadWordTable = 645,
+    NAT_SID_LevelObject = 646,
+    NAT_SID_StandingsText = 647,
+    NAT_SID_AnimKey = 648,
+    NAT_SID_AnimCtl = 649,
+    NAT_SID_AnimScene = 650,
+    NAT_SID_AnimObj = 651,
+    NAT_SID_ObjNode = 652,
+    NAT_SID_ObjPool = 653,
+    NAT_SID_ct_data_s = 654,
+    NAT_SID_tree_desc_s = 655,
+    NAT_SID_internal_state = 656,
+    NAT_SID_Emitter = 657,
+    NAT_SID_S3dListener = 658,
+    NAT_SID_AudioLoop = 659,
+    NAT_SID_AudioPieces = 660,
+    NAT_SID_AudioCmd = 661,
+    NAT_SID_AudioBlock = 662,
+    NAT_SID_CarSndDef = 663,
+    NAT_SID_StuntStat = 664,
+    NAT_SID_BattleStat = 665,
+    NAT_SID_ObstacleStat = 666,
+    NAT_SID_CircuitStat = 667,
+    NAT_SID_z_stream_s = 668,
+    NAT_SID_static_tree_desc_s = 669,
+    NAT_SID_ResultsRow = 670,
+    NAT_SID_ResultsLayout = 671,
+    NAT_SID_SkillRow = 672,
+    NAT_SID_CircuitScoreRow = 673,
+    NAT_SID_QuadCorner = 674,
+    NAT_SID_VenueSlot = 675,
+    NAT_SID_HeapHandleTable = 676,
+    NAT_SID_HandleSlot = 677,
+    NAT_SID_VenueNode = 678,
+    NAT_SID_PausePos = 679,
+    NAT_SID_TexAnimRow = 680,
+    NAT_SID_TexItem = 681,
+    NAT_SID_TexSequence = 682,
+    NAT_SID_BattleLock = 683,
+    NAT_SID_BattleHud = 684,
+    NAT_SID_MountVec = 685,
+    NAT_SID_MountRow = 686,
+    NAT_SID_ScorchRing = 687,
+    NAT_SID_FogColor = 688,
+    NAT_SID_ResultsBox = 689,
+    NAT_SID_DlRect = 690,
+    NAT_SID_LightDef = 691,
+    NAT_SID_NodeLights = 692,
+    NAT_SID_GhostBind = 693,
+    NAT_SID_PoolPtrs = 694,
+    NAT_SID_StaticPtrs = 695,
+    NAT_SID_ModelNode = 696,
+    NAT_SID_VenueSceneRef = 697,
+    NAT_SID_CoinIcon = 698,
+    NAT_SID_MenuRow = 699,
+    NAT_SID_MenuConsts = 700,
+    NAT_SID_MenuFade = 701,
+    NAT_SID_MenuNames = 702,
+    NAT_SID_ModeRecord = 703,
+    NAT_SID_ModeConsts = 704,
+    NAT_SID_ModeNames = 705,
+    NAT_SID_MenuLayout = 706,
+    NAT_SID_PlayersPanel = 707,
+    NAT_SID_BlitDesc = 708,
+    NAT_SID_ScreenObject = 709,
+    NAT_SID_ScreenRow = 710,
+    NAT_SID_ModelLevelSave = 711,
+    NAT_SID_WheelLimits = 712,
+    NAT_SID_WheelLimitsRear = 713,
+    NAT_SID_CarBox = 714,
+    NAT_SID_CarRows = 715,
+    NAT_SID_CirModel = 716,
+    NAT_SID_CarSelectBox = 717,
+    NAT_SID_CarSelectEntry = 718,
+    NAT_SID_NameBoard = 719,
+    NAT_SID_CarSelectArrowNodes = 720,
+    NAT_SID_BlitDescriptor = 721,
+    NAT_SID_CirConsts = 722,
+    NAT_SID_ArrowPos = 723,
+    NAT_SID_FePakOverlay = 724,
+    NAT_SID_FePakPage = 725,
+    NAT_SID_FePakList = 726,
+    NAT_SID_CarSelectEntry_1 = 727,
+    NAT_SID_CarSelectModel = 728,
+    NAT_SID_CarSoundRecord = 729,
+    NAT_SID_StatBar = 730,
+    NAT_SID_CarSelectRows = 731,
+    NAT_SID_NameBoard_1 = 732,
+    NAT_SID_OSScSize = 733,
+    NAT_SID_OSScTask = 734,
+    NAT_SID_OSScClient = 735,
+    NAT_SID_OSSched = 736,
+    NAT_SID_OSViFieldRegs = 737,
+    NAT_SID_OSViMode = 738,
+    NAT_SID_CarSelectElement = 739,
+    NAT_SID_CarSelectScreen = 740,
+    NAT_SID_CarSelectRowKinds = 741,
+    NAT_SID_CarSelectFactors = 742,
+    NAT_SID_CarSelectFactors_1 = 743,
+    NAT_SID_Rgba8 = 744,
+    NAT_SID_CarSelectSwatches = 745,
+    NAT_SID_CarSelectArrowNodes_1 = 746,
+    NAT_SID_CheatCode = 747,
+    NAT_SID_TrackLight = 748,
+    NAT_SID_TrackVenueDl = 749,
+    NAT_SID_TrackRowDefaults = 750,
+    NAT_SID_ScreenRow_1 = 751,
+    NAT_SID_ModeRecord_1 = 752,
+    NAT_SID_PlayersLayout = 753,
+    NAT_SID_UiBoxRef = 754,
+    NAT_SID_ProfileCursor = 755,
+    NAT_SID_AiVec3 = 756,
+    NAT_SID_PlayersNames = 757,
+    NAT_SID_PlayersConsts = 758,
+    NAT_SID_ProfileSelection = 759,
+    NAT_SID_NameBuffer = 760,
+    NAT_SID_BoxSlot = 761,
+    NAT_SID_VoiceReqFreeList = 762,
+    NAT_SID_LanguageName = 763,
+    NAT_SID_StandingsName = 764,
+    NAT_SID_RandomName = 765,
+    NAT_SID_WorldHdrEntry = 766,
+    NAT_SID_WorldHdr = 767,
+    NAT_SID_WeaponRec = 768,
+    NAT_SID_WeaponPool = 769,
+    NAT_SID_FxNode = 770,
+    NAT_SID_FxPool = 771,
+    NAT_SID_Particle = 772,
+    NAT_SID_ParticlePool = 773,
+    NAT_SID_TrailSeg = 774,
+    NAT_SID_TrailPool = 775,
+    NAT_SID_DecalNode = 776,
+    NAT_SID_DecalPool = 777,
+    NAT_SID_Casing = 778,
+    NAT_SID_CasingPool = 779,
+    NAT_SID_ShieldBubble = 780,
+    NAT_SID_PickSlot = 781,
+    NAT_SID_PickTab = 782,
+    NAT_SID_BombState = 783,
+    NAT_SID_BombSlots = 784,
+    NAT_SID_PickSlots = 785,
+    NAT_SID_HudIcon = 786,
+    NAT_SID_StuntIcon = 787,
+    NAT_SID_StuntIconRing = 788,
+    NAT_SID_HealthColor = 789,
+    NAT_SID_HealthBar = 790,
+    NAT_SID_PosRow16 = 791,
+    NAT_SID_BoxWords = 792,
+    NAT_SID_NameEntrySource = 793,
+    NAT_SID_SndNodeList = 794,
+    NAT_SID_SndCmdQueue = 795,
+    NAT_SID_RumbleBoxSlot = 796,
+    NAT_SID_CoinIconName = 797,
+    NAT_SID_XformOwnerRow = 798,
+    NAT_SID_PakPortSlot = 799,
+    NAT_SID_EventList = 800,
+    NAT_SID_PiList = 801,
+    NAT_SID_AudioConfiguration = 802,
+    NAT_SID_MusicState = 803,
+    NAT_SID_VoiceHandleState = 804,
+    NAT_SID_SndPriorityTree = 805,
+    NAT_SID_VoicePriorityLink = 806,
+    NAT_SID_audio_options_hi_t = 807,
+    NAT_SID_attract_run_state_t = 808,
+    NAT_SID_default_view_up_z_t = 809,
+    NAT_SID_frame_loop_state_t = 810,
+    NAT_SID_drone_route_cursor_t = 811,
+    NAT_SID_shadow_color_and_boxes_t = 812,
+    NAT_SID_audio_options_strings_t = 813,
+    NAT_SID_countdown_texture_names_t = 814,
+    NAT_SID_coin_record_names_t = 815,
+    NAT_SID_road_header_extra_t = 816,
+    NAT_SID_object_tree_chunk_word_t = 817,
+    NAT_SID_catchup_setting_t = 818,
+    NAT_SID_checkpoint_header_bytes_t = 819,
+    NAT_SID_audio_and_road_data_t = 820,
+    NAT_SID_fov_and_search_clock_t = 821,
+    NAT_SID_ai_settings_t = 822,
+    NAT_SID_frame_callbacks_1_9_t = 823,
+    NAT_SID_gfx_stunt_map_misc_t = 824,
+    NAT_SID_scene_misc_state_t = 825,
 };
 
 /* rdram_base_t: 4 bytes native, 128 bytes N64 */
@@ -1717,8 +1709,8 @@ struct gViewportBoundsTable_t {
 
 /* gViewportOffsetXExtra_t: 8 bytes native, 8 bytes N64 */
 struct gViewportOffsetXExtra_t {
-    u32 unk_0;  /* N64 +0x0 */
-    union { u32 unk_4; struct { u16 unk_6; }; };  /* N64 +0x4 */
+    u32 word0;  /* N64 +0x0 */
+    union { u32 word1; struct { u16 word1_low; }; };  /* N64 +0x4 */
 };
 
 /* t_mask_t: 2 bytes native, 2 bytes N64 */
@@ -1762,8 +1754,8 @@ struct os_vi_context_next_t {
     u32 msg;  /* N64 +0x14 */
 };
 
-/* hw_8002C5DC_t: 4 bytes native, 4 bytes N64 */
-struct hw_8002C5DC_t {
+/* hw_engine_lock_t: 4 bytes native, 4 bytes N64 */
+struct hw_engine_lock_t {
     s32 engine_lock_depth;  /* N64 +0x0 */
 };
 
@@ -1813,8 +1805,8 @@ struct snd_engine_t {
     u8 initialized;  /* N64 +0x0 */
 };
 
-/* snd_engine_8004FA18_t: 1 bytes native, 1 bytes N64 */
-struct snd_engine_8004FA18_t {
+/* snd_voice_config_t: 1 bytes native, 1 bytes N64 */
+struct snd_voice_config_t {
     u8 voice_count;  /* N64 +0x0 */
 };
 
@@ -1823,9 +1815,9 @@ struct snd_rand_t {
     u32 seed;  /* N64 +0x0 */
 };
 
-/* arr_8002E580_t: 4 bytes native, 4 bytes N64 */
-struct arr_8002E580_t {
-    s32 unk_0;  /* N64 +0x0 */
+/* res_size_table_t: 4 bytes native, 4 bytes N64 */
+struct res_size_table_t {
+    s32 size;  /* N64 +0x0 */
 };
 
 /* gfx_t: 4 bytes native, 4 bytes N64 */
@@ -1833,8 +1825,8 @@ struct gfx_t {
     u32 dl_buffer;  /* N64 +0x0 */
 };
 
-/* gfx_80124FC8_t: 4 bytes native, 4 bytes N64 */
-struct gfx_80124FC8_t {
+/* clear_fill_t: 4 bytes native, 4 bytes N64 */
+struct clear_fill_t {
     u32 fill_color_word;  /* N64 +0x0 */
 };
 
@@ -1848,14 +1840,14 @@ struct gViewportStruct_t {
     u8 _pad_0x40[0xC];  /* N64 +0x40 */
 };
 
-/* unk_80035470_t: 1 bytes native, 1 bytes N64 */
-struct unk_80035470_t {
-    s8 unk_0_0;  /* N64 +0x0 */
+/* frame_begun_t: 1 bytes native, 1 bytes N64 */
+struct frame_begun_t {
+    s8 flag;  /* N64 +0x0 */
 };
 
-/* unk_80035471_t: 1 bytes native, 1 bytes N64 */
-struct unk_80035471_t {
-    u8 unk_0_0;  /* N64 +0x0 */
+/* game_update_active_t: 1 bytes native, 1 bytes N64 */
+struct game_update_active_t {
+    u8 flag;  /* N64 +0x0 */
 };
 
 /* os_thread_800354F0_t: 16 bytes native, 16 bytes N64 */
@@ -1945,8 +1937,8 @@ struct snd_group_stack_t {
     s16 count;  /* N64 +0x0 */
 };
 
-/* data_registry_800385A0_t: 8 bytes native, 21656 bytes N64 */
-struct data_registry_800385A0_t {
+/* data_sample_registry_t: 8 bytes native, 21656 bytes N64 */
+struct data_sample_registry_t {
     s32 sample_dir_count;  /* N64 +0x0 */
     s32 curve_count;  /* N64 +0x68 */
 };
@@ -1958,42 +1950,42 @@ struct data_registry_t {
     s32 macro_count;  /* N64 +0x1410 */
 };
 
-/* data_registry_80042228_t: 4 bytes native, 4 bytes N64 */
-struct data_registry_80042228_t {
+/* data_fx_registry_t: 4 bytes native, 4 bytes N64 */
+struct data_fx_registry_t {
     s32 fx_count;  /* N64 +0x0 */
 };
 
-/* arr_800385A8_t: 16 bytes native, 12 bytes N64 */
-struct arr_800385A8_t {
+/* sample_dir_table_t: 16 bytes native, 12 bytes N64 */
+struct sample_dir_table_t {
     SampleRecord *records;  /* N64 +0x0 */
     u32 base;  /* N64 +0x4 */
     u16 count;  /* N64 +0x8 */
 };
 
-/* arr_8003C618_t: 16 bytes native, 8 bytes N64 */
-struct arr_8003C618_t {
+/* KeymapEntry: 16 bytes native, 8 bytes N64 */
+struct KeymapEntry {
     void *payload;  /* N64 +0x0 */
     u16 id;  /* N64 +0x4 */
     u16 references;  /* N64 +0x6 */
 };
 
-/* arr_8003CE20_t: 16 bytes native, 12 bytes N64 */
-struct arr_8003CE20_t {
+/* LayerEntry: 16 bytes native, 12 bytes N64 */
+struct LayerEntry {
     void *payload;  /* N64 +0x0 */
     u16 id;  /* N64 +0x4 */
     u16 parameter;  /* N64 +0x6 */
     u16 references;  /* N64 +0x8 */
 };
 
-/* arr_8003E228_t: 16 bytes native, 8 bytes N64 */
-struct arr_8003E228_t {
+/* MacroEntry: 16 bytes native, 8 bytes N64 */
+struct MacroEntry {
     u8 *payload;  /* N64 +0x0 */
     u16 id;  /* N64 +0x4 */
     u16 references;  /* N64 +0x6 */
 };
 
-/* arr_80042230_t: 16 bytes native, 8 bytes N64 */
-struct arr_80042230_t {
+/* fx_group_table_t: 16 bytes native, 8 bytes N64 */
+struct fx_group_table_t {
     u16 id;  /* N64 +0x0 */
     u16 count;  /* N64 +0x2 */
     FxDescriptor *descriptors;  /* N64 +0x4 */
@@ -2001,23 +1993,23 @@ struct arr_80042230_t {
 
 /* data_lookup_t: 24 bytes native, 76 bytes N64 */
 struct data_lookup_t {
-    arr_8003E228_t *macro_result;  /* N64 +0x0 */
+    MacroEntry *macro_result;  /* N64 +0x0 */
     CurveEntry *curve_result;  /* N64 +0x38 */
-    arr_8003C618_t *keymap_result;  /* N64 +0x48 */
+    KeymapEntry *keymap_result;  /* N64 +0x48 */
 };
 
-/* unk_80042648_t: 2 bytes native, 2 bytes N64 */
-struct unk_80042648_t {
+/* sample_search_key_t: 2 bytes native, 2 bytes N64 */
+struct sample_search_key_t {
     u16 key;  /* N64 +0x0 */
 };
 
-/* unk_800426A0_t: 2 bytes native, 2 bytes N64 */
-struct unk_800426A0_t {
+/* fx_search_key_t: 2 bytes native, 2 bytes N64 */
+struct fx_search_key_t {
     u16 key;  /* N64 +0x0 */
 };
 
-/* seq_80043EB0_t: 8 bytes native, 4048 bytes N64 */
-struct seq_80043EB0_t {
+/* seq_free_notes_t: 8 bytes native, 4048 bytes N64 */
+struct seq_free_notes_t {
     SequenceNode *note_free_list;  /* N64 +0x0 */
 };
 
@@ -2029,8 +2021,8 @@ struct seq_t {
     u32 public_id_counter;  /* N64 +0xC */
 };
 
-/* voice_pool_8004BE94_t: 1 bytes native, 1 bytes N64 */
-struct voice_pool_8004BE94_t {
+/* voice_alloc_lock_t: 1 bytes native, 1 bytes N64 */
+struct voice_alloc_lock_t {
     u8 alloc_locked;  /* N64 +0x0 */
 };
 
@@ -2084,8 +2076,8 @@ struct synth_tick_rate_t {
     u32 rate;  /* N64 +0x0 */
 };
 
-/* arr_8004FA50_t: 24 bytes native, 24 bytes N64 */
-struct arr_8004FA50_t {
+/* stream_slots_t: 24 bytes native, 24 bytes N64 */
+struct stream_slots_t {
     u8 mode;  /* N64 +0x0 */
     u32 callback;  /* N64 +0x4 */
     u32 buffer;  /* N64 +0x8 */
@@ -2103,16 +2095,16 @@ struct s3d_t {
     u8 running_entry_count;  /* N64 +0x6E0 */
 };
 
-/* arr_8004FDA0_t: 24 bytes native, 12 bytes N64 */
-struct arr_8004FDA0_t {
+/* S3dGroup: 24 bytes native, 12 bytes N64 */
+struct S3dGroup {
     u32 identifier;  /* N64 +0x0 */
-    arr_8004FF28_t *large;  /* N64 +0x4 */
-    arr_800502B0_t *active;  /* N64 +0x8 */
+    S3dWaitingNode *large;  /* N64 +0x4 */
+    S3dRunningNode *active;  /* N64 +0x8 */
 };
 
-/* arr_8004FF28_t: 40 bytes native, 28 bytes N64 */
-struct arr_8004FF28_t {
-    arr_8004FF28_t *next;  /* N64 +0x0 */
+/* S3dWaitingNode: 40 bytes native, 28 bytes N64 */
+struct S3dWaitingNode {
+    S3dWaitingNode *next;  /* N64 +0x0 */
     f32 distance;  /* N64 +0x4 */
     f32 first;  /* N64 +0x8 */
     f32 second;  /* N64 +0xC */
@@ -2121,9 +2113,9 @@ struct arr_8004FF28_t {
     Emitter *object;  /* N64 +0x18 */
 };
 
-/* arr_800502B0_t: 24 bytes native, 12 bytes N64 */
-struct arr_800502B0_t {
-    arr_800502B0_t *next;  /* N64 +0x0 */
+/* S3dRunningNode: 24 bytes native, 12 bytes N64 */
+struct S3dRunningNode {
+    S3dRunningNode *next;  /* N64 +0x0 */
     f32 distance;  /* N64 +0x4 */
     Emitter *object;  /* N64 +0x8 */
 };
@@ -2133,8 +2125,8 @@ struct voice_channel_head_t {
     u8 voice_index;  /* N64 +0x0 */
 };
 
-/* arr_80050648_t: 4 bytes native, 4 bytes N64 */
-struct arr_80050648_t {
+/* VoiceLevelLink: 4 bytes native, 4 bytes N64 */
+struct VoiceLevelLink {
     u16 next;  /* N64 +0x0 */
     u16 previous;  /* N64 +0x2 */
 };
@@ -2161,8 +2153,8 @@ struct last_started_t {
     u8 voice_index;  /* N64 +0x0 */
 };
 
-/* unk_80056208_t: 28 bytes native, 25 bytes N64 */
-struct unk_80056208_t {
+/* SampleInfo: 28 bytes native, 25 bytes N64 */
+struct SampleInfo {
     u32 frequency;  /* N64 +0x0 */
     u32 data;  /* N64 +0x4 */
     u32 offset;  /* N64 +0x8 */
@@ -2170,12 +2162,6 @@ struct unk_80056208_t {
     u32 loopstart;  /* N64 +0x10 */
     u32 looplength;  /* N64 +0x14 */
     u8 format;  /* N64 +0x18 */
-};
-
-/* cmd_t: 8 bytes native, 8 bytes N64 */
-struct cmd_t {
-    u32 unk_0;  /* N64 +0x0 */
-    u32 unk_4;  /* N64 +0x4 */
 };
 
 /* arr_80056230_t: 36 bytes native, 4648 bytes N64 */
@@ -2197,7 +2183,7 @@ struct arr_80056230_t {
 
 /* sfx_enable_t: 1 bytes native, 5 bytes N64 */
 struct sfx_enable_t {
-    s8 unk_0;  /* N64 +0x0 */
+    s8 enabled;  /* N64 +0x0 */
 };
 
 /* snd_manager_t: 2 bytes native, 73 bytes N64 */
@@ -2206,20 +2192,20 @@ struct snd_manager_t {
     s8 voices_running;  /* N64 +0x48 */
 };
 
-/* snd_manager_80146200_t: 4 bytes native, 4 bytes N64 */
-struct snd_manager_80146200_t {
+/* snd_manager_request_t: 4 bytes native, 4 bytes N64 */
+struct snd_manager_request_t {
     s32 voice_limit;  /* N64 +0x0 */
 };
 
 /* snd_sources_t: 16 bytes native, 36 bytes N64 */
 struct snd_sources_t {
-    heap_800992AC_5440 *table;  /* N64 +0x0 */
+    SndNode *table;  /* N64 +0x0 */
     s32 capacity;  /* N64 +0x20 */
 };
 
 /* snd_priority_tree_t: 8 bytes native, 5280 bytes N64 */
 struct snd_priority_tree_t {
-    heap_800992AC_960 *nodes;  /* N64 +0x0 */
+    SndPriorityNode *nodes;  /* N64 +0x0 */
 };
 
 /* snd_cmds_t: 8 bytes native, 8 bytes N64 */
@@ -2228,8 +2214,8 @@ struct snd_cmds_t {
     s32 stop_count;  /* N64 +0x4 */
 };
 
-/* snd_handle_80110254_t: 8 bytes native, 8 bytes N64 */
-struct snd_handle_80110254_t {
+/* snd_serials_t: 8 bytes native, 8 bytes N64 */
+struct snd_serials_t {
     u32 source_serial;  /* N64 +0x0 */
     u32 event_serial;  /* N64 +0x4 */
 };
@@ -2242,15 +2228,15 @@ struct snd_handle_t {
 
 /* snd_buffers_t: 24 bytes native, 20 bytes N64 */
 struct snd_buffers_t {
-    heap_800C84FC_320 *listener;  /* N64 +0x0 */
-    heap_800C84FC_2816 *voice_manager;  /* N64 +0x4 */
+    ListenerNode *listener;  /* N64 +0x0 */
+    VoiceEntity *voice_manager;  /* N64 +0x4 */
     s32 listener_count;  /* N64 +0xC */
     s32 voice_manager_count;  /* N64 +0x10 */
 };
 
 /* events_t: 8 bytes native, 4 bytes N64 */
 struct events_t {
-    heap_800992AC_384 *pool;  /* N64 +0x0 */
+    EventNode *pool;  /* N64 +0x0 */
 };
 
 /* snd_stats_t: 12 bytes native, 12 bytes N64 */
@@ -2262,11 +2248,11 @@ struct snd_stats_t {
 
 /* snd_voices_t: 8 bytes native, 4 bytes N64 */
 struct snd_voices_t {
-    heap_800A4CB8_384 *table;  /* N64 +0x0 */
+    VoiceSlot *table;  /* N64 +0x0 */
 };
 
-/* snd_voices_801460F4_t: 4 bytes native, 4 bytes N64 */
-struct snd_voices_801460F4_t {
+/* snd_voice_slot_count_t: 4 bytes native, 4 bytes N64 */
+struct snd_voice_slot_count_t {
     s32 count;  /* N64 +0x0 */
 };
 
@@ -2280,12 +2266,12 @@ struct audio_options_rows_t {
     s32 res_name_index;  /* N64 +0x0 */
 };
 
-/* arr_801102B4_t: 56 bytes native, 64 bytes N64 */
-struct arr_801102B4_t {
+/* AudioOptionsRowData: 56 bytes native, 64 bytes N64 */
+struct AudioOptionsRowData {
     s32 handle;  /* N64 +0x4 */
     f32 ang;  /* N64 +0x8 */
     f32 mat[9];  /* N64 +0xC */
-    f32 pos_30[3];  /* N64 +0x30 */
+    f32 anchor_pos[3];  /* N64 +0x30 */
 };
 
 /* audio_options_records_t: 20 bytes native, 64 bytes N64 */
@@ -2320,7 +2306,7 @@ struct audio_options_t {
     s32 leave_state;  /* N64 +0x182 */
     s32 song;  /* N64 +0x186 */
     s32 current_song;  /* N64 +0x18A */
-    arr_80116DE4_t *title_box;  /* N64 +0x18E */
+    UiBox *title_box;  /* N64 +0x18E */
     s8 controller_flag;  /* N64 +0x192 */
     s32 layout_x;  /* N64 +0x196 */
     s32 layout_width;  /* N64 +0x19A */
@@ -2338,9 +2324,9 @@ struct finished_t {
     s8 controller;  /* N64 +0x0 */
 };
 
-/* unk_801106A0_t: 20 bytes native, 20 bytes N64 */
-struct unk_801106A0_t {
-    f32 unk_0;  /* N64 +0x0 */
+/* cam_y_damp_misc_t: 20 bytes native, 20 bytes N64 */
+struct cam_y_damp_misc_t {
+    f32 acc_elasticity2;  /* N64 +0x0 */
     f32 last_clock[4];  /* N64 +0x4 */
 };
 
@@ -2481,13 +2467,13 @@ struct circuit_mode_t {
     s32 track_count;  /* N64 +0x0 */
 };
 
-/* arr_80111794_t: 2 bytes native, 4 bytes N64 */
-struct arr_80111794_t {
+/* circuit_fog_roll_max_t: 2 bytes native, 4 bytes N64 */
+struct circuit_fog_roll_max_t {
     u16 lo;  /* N64 +0x2 */
 };
 
-/* arr_801117A4_t: 2 bytes native, 4 bytes N64 */
-struct arr_801117A4_t {
+/* circuit_wind_roll_max_t: 2 bytes native, 4 bytes N64 */
+struct circuit_wind_roll_max_t {
     u16 lo;  /* N64 +0x2 */
 };
 
@@ -2503,10 +2489,10 @@ struct mainui_t {
     f32 layout_depth;  /* N64 +0xC */
 };
 
-/* arr_801140F8_t: 8 bytes native, 12 bytes N64 */
-struct arr_801140F8_t {
+/* countdown_corners_t: 8 bytes native, 12 bytes N64 */
+struct countdown_corners_t {
     u8 _pad_0x0[0x1];  /* N64 +0x0 */
-    f32 unk_8;  /* N64 +0x8 */
+    f32 z;  /* N64 +0x8 */
 };
 
 /* c_identity_t: 4 bytes native, 224 bytes N64 */
@@ -2524,18 +2510,18 @@ struct arr_80114194_t {
     f32 slot_vj_slot;  /* N64 +0x0 */
 };
 
-/* arr_80114198_t: 4 bytes native, 224 bytes N64 */
-struct arr_80114198_t {
+/* default_view_up_x_t: 4 bytes native, 224 bytes N64 */
+struct default_view_up_x_t {
     f32 slot_vj_slot;  /* N64 +0x0 */
 };
 
-/* arr_8011419C_t: 4 bytes native, 224 bytes N64 */
-struct arr_8011419C_t {
+/* default_view_up_y_t: 4 bytes native, 224 bytes N64 */
+struct default_view_up_y_t {
     f32 slot_vj_slot;  /* N64 +0x0 */
 };
 
-/* unk_801141B0_t: 12 bytes native, 12 bytes N64 */
-struct unk_801141B0_t {
+/* default_view_pos_t: 12 bytes native, 12 bytes N64 */
+struct default_view_pos_t {
     f32 x;  /* N64 +0x0 */
     f32 y;  /* N64 +0x4 */
     f32 z;  /* N64 +0x8 */
@@ -2559,15 +2545,15 @@ struct battle_state_t {
     FogColor fog[19];  /* N64 +0x4 */
 };
 
-/* text_801146BC_t: 12 bytes native, 144 bytes N64 */
-struct text_801146BC_t {
+/* TextDefaults: 12 bytes native, 144 bytes N64 */
+struct TextDefaults {
     u32 menu_shadow_a;  /* N64 +0x0 */
     u32 menu_shadow_b;  /* N64 +0x4 */
     f32 fade_amount;  /* N64 +0x8C */
 };
 
-/* text_80118E28_t: 8 bytes native, 8 bytes N64 */
-struct text_80118E28_t {
+/* text_shadow_t: 8 bytes native, 8 bytes N64 */
+struct text_shadow_t {
     u32 shadow_color_a;  /* N64 +0x0 */
     u32 shadow_color_b;  /* N64 +0x4 */
 };
@@ -2591,8 +2577,8 @@ struct text_t {
     s8 font;  /* N64 +0x620 */
 };
 
-/* results_menu_80114728_t: 16 bytes native, 6280 bytes N64 */
-struct results_menu_80114728_t {
+/* results_menu_state_t: 16 bytes native, 6280 bytes N64 */
+struct results_menu_state_t {
     s8 shown;  /* N64 +0x0 */
     Blit *handle;  /* N64 +0x4 */
 };
@@ -2603,13 +2589,13 @@ struct results_menu_t {
     s32 selected;  /* N64 +0x970 */
 };
 
-/* unk_80114744_t: 4 bytes native, 8 bytes N64 */
-struct unk_80114744_t {
-    f32 unk_0;  /* N64 +0x0 */
+/* text_depth_t: 4 bytes native, 8 bytes N64 */
+struct text_depth_t {
+    f32 depth;  /* N64 +0x0 */
 };
 
-/* arr_80114750_t: 8 bytes native, 8 bytes N64 */
-struct arr_80114750_t {
+/* CurvePoint: 8 bytes native, 8 bytes N64 */
+struct CurvePoint {
     f32 x;  /* N64 +0x0 */
     f32 y;  /* N64 +0x4 */
 };
@@ -2625,19 +2611,19 @@ struct results_t {
     s8 record_kind;  /* N64 +0x2C */
 };
 
-/* results_80142528_t: 2 bytes native, 2 bytes N64 */
-struct results_80142528_t {
+/* results_records_t: 2 bytes native, 2 bytes N64 */
+struct results_records_t {
     s16 records_group;  /* N64 +0x0 */
 };
 
-/* results_80143CE8_t: 1 bytes native, 1 bytes N64 */
-struct results_80143CE8_t {
+/* circuit_code_t: 1 bytes native, 1 bytes N64 */
+struct circuit_code_t {
     s8 circuit_code_ready;  /* N64 +0x0 */
 };
 
-/* results_80146208_t: 8 bytes native, 4 bytes N64 */
-struct results_80146208_t {
-    arr_80116DE4_t *sound_handles;  /* N64 +0x0 */
+/* results_sound_box_t: 8 bytes native, 4 bytes N64 */
+struct results_sound_box_t {
+    UiBox *sound_handles;  /* N64 +0x0 */
 };
 
 /* unlocks_t: 1 bytes native, 12 bytes N64 */
@@ -2645,8 +2631,8 @@ struct unlocks_t {
     s8 all_unlocked;  /* N64 +0x0 */
 };
 
-/* arr_80114A0C_t: 88 bytes native, 44 bytes N64 */
-struct arr_80114A0C_t {
+/* hint_texts_t: 88 bytes native, 44 bytes N64 */
+struct hint_texts_t {
     void *strs[11];  /* N64 +0x0 */
 };
 
@@ -2672,23 +2658,23 @@ struct map_pos_t {
     u8 _pad_0x4[0x4];  /* N64 +0x4 */
 };
 
-/* arr_80116148_t: 8 bytes native, 8 bytes N64 */
-struct arr_80116148_t {
-    f32 unk_0;  /* N64 +0x0 */
-    s32 unk_4;  /* N64 +0x4 */
+/* finish_panel_colors_t: 8 bytes native, 8 bytes N64 */
+struct finish_panel_colors_t {
+    f32 color_a;  /* N64 +0x0 */
+    s32 color_b;  /* N64 +0x4 */
 };
 
-/* arr_80116168_t: 3 bytes native, 4 bytes N64 */
-struct arr_80116168_t {
-    u8 unk_0;  /* N64 +0x0 */
-    u8 unk_1;  /* N64 +0x1 */
-    u8 unk_2;  /* N64 +0x2 */
+/* place_counter_color_t: 3 bytes native, 4 bytes N64 */
+struct place_counter_color_t {
+    u8 r;  /* N64 +0x0 */
+    u8 g;  /* N64 +0x1 */
+    u8 b;  /* N64 +0x2 */
 };
 
-/* arr_80116198_t: 8 bytes native, 8 bytes N64 */
-struct arr_80116198_t {
-    s32 unk_0;  /* N64 +0x0 */
-    s32 unk_4;  /* N64 +0x4 */
+/* hud_word_table_t: 8 bytes native, 8 bytes N64 */
+struct hud_word_table_t {
+    s32 first_word;  /* N64 +0x0 */
+    s32 second;  /* N64 +0x4 */
 };
 
 /* model_tabs_t: 16 bytes native, 8 bytes N64 */
@@ -2719,25 +2705,25 @@ struct cheats_t {
     s16 fog_color_value;  /* N64 +0x28 */
 };
 
-/* cheats_8013FECC_t: 3 bytes native, 1285 bytes N64 */
-struct cheats_8013FECC_t {
+/* cheat_mines_abort_t: 3 bytes native, 1285 bytes N64 */
+struct cheat_mines_abort_t {
     s8 cone_mines;  /* N64 +0x0 */
     s8 car_mines;  /* N64 +0x1 */
     s8 auto_abort;  /* N64 +0x504 */
 };
 
-/* cheats_801427A1_t: 1 bytes native, 1 bytes N64 */
-struct cheats_801427A1_t {
+/* cheat_super_speed_t: 1 bytes native, 1 bytes N64 */
+struct cheat_super_speed_t {
     s8 super_speed;  /* N64 +0x0 */
 };
 
-/* cheats_80143F1C_t: 1 bytes native, 1 bytes N64 */
-struct cheats_80143F1C_t {
+/* cheat_mass_t: 1 bytes native, 1 bytes N64 */
+struct cheat_mass_t {
     s8 mass;  /* N64 +0x0 */
 };
 
-/* arr_8011650C_t: 64 bytes native, 64 bytes N64 */
-struct arr_8011650C_t {
+/* OptionsNode: 64 bytes native, 64 bytes N64 */
+struct OptionsNode {
     s32 kind;  /* N64 +0x0 */
     s32 handle;  /* N64 +0x4 */
     f32 ang;  /* N64 +0x8 */
@@ -2752,19 +2738,19 @@ struct options_menu_t {
     s32 snap;  /* N64 +0x4 */
     s8 built;  /* N64 +0x88 */
     Blit *blit;  /* N64 +0x8C */
-    arr_80116DE4_t *title_box;  /* N64 +0x98 */
+    UiBox *title_box;  /* N64 +0x98 */
     s8 controller_removed;  /* N64 +0x9C */
 };
 
-/* options_menu_80149B84_t: 6 bytes native, 544 bytes N64 */
-struct options_menu_80149B84_t {
+/* options_list_t: 6 bytes native, 544 bytes N64 */
+struct options_list_t {
     s16 visible_rows;  /* N64 +0x0 */
     s16 row_count;  /* N64 +0x218 */
     s16 scroll;  /* N64 +0x21E */
 };
 
-/* options_menu_8015273C_t: 4 bytes native, 4 bytes N64 */
-struct options_menu_8015273C_t {
+/* options_row_motion_t: 4 bytes native, 4 bytes N64 */
+struct options_row_motion_t {
     f32 row_speed;  /* N64 +0x0 */
 };
 
@@ -2773,8 +2759,8 @@ struct options_menu_rows_t {
     s32 enabled;  /* N64 +0x0 */
 };
 
-/* arr_80116DE4_t: 56 bytes native, 32 bytes N64 */
-struct arr_80116DE4_t {
+/* UiBox: 56 bytes native, 32 bytes N64 */
+struct UiBox {
     s8 active;  /* N64 +0x0 */
     u8 own;  /* N64 +0x1 */
     u8 text_a[4];  /* N64 +0x2 */
@@ -2801,8 +2787,8 @@ struct code_bits_t {
     s32 inverse_pending;  /* N64 +0x10 */
 };
 
-/* code_bits_8012E618_t: 32 bytes native, 32 bytes N64 */
-struct code_bits_8012E618_t {
+/* code_bit_buffer_t: 32 bytes native, 32 bytes N64 */
+struct code_bit_buffer_t {
     u8 data[32];  /* N64 +0x0 */
 };
 
@@ -2815,21 +2801,21 @@ struct pause_panel_t {
     Blit *blit_kind_6;  /* N64 +0xC0 */
     Blit *blit_kind_8;  /* N64 +0xC4 */
     Blit *blit_kind_7;  /* N64 +0xC8 */
-    arr_80116DE4_t *box;  /* N64 +0xCC */
+    UiBox *box;  /* N64 +0xCC */
 };
 
 /* seed_t: 4 bytes native, 8 bytes N64 */
 struct seed_t {
-    s32 unk_0_0;  /* N64 +0x0 */
+    s32 state;  /* N64 +0x0 */
 };
 
-/* name_entry_80117420_t: 8 bytes native, 4 bytes N64 */
-struct name_entry_80117420_t {
+/* name_entry_charset_t: 8 bytes native, 4 bytes N64 */
+struct name_entry_charset_t {
     u8 *charset;  /* N64 +0x0 */
 };
 
-/* options_80117428_t: 1 bytes native, 1 bytes N64 */
-struct options_80117428_t {
+/* options_sync_t: 1 bytes native, 1 bytes N64 */
+struct options_sync_t {
     s8 synced;  /* N64 +0x0 */
 };
 
@@ -2859,22 +2845,22 @@ struct options_t {
     s8 extra_cars;  /* N64 +0x16 */
     s8 ai_difficulty;  /* N64 +0x17 */
     s8 diff;  /* N64 +0x18 */
-    s8 unk_19;  /* N64 +0x19 */
-    s8 unk_1A;  /* N64 +0x1A */
+    s8 old_track_flag;  /* N64 +0x19 */
+    s8 catchup;  /* N64 +0x1A */
     s8 track_variant;  /* N64 +0x1B */
     s8 mirror_mode;  /* N64 +0x1C */
-    s8 unk_1D;  /* N64 +0x1D */
-    s8 unk_1E;  /* N64 +0x1E */
+    s8 fog_level;  /* N64 +0x1D */
+    s8 wind_level;  /* N64 +0x1E */
     s8 elimination_rule;  /* N64 +0x1F */
     s8 stunt_win_type;  /* N64 +0x20 */
-    s8 unk_21;  /* N64 +0x21 */
+    s8 stunt_toggle;  /* N64 +0x21 */
     s8 stunt_score_limit;  /* N64 +0x22 */
     s8 stunt_time_limit_minutes;  /* N64 +0x23 */
-    s8 unk_24;  /* N64 +0x24 */
+    s8 stunt_count_limit;  /* N64 +0x24 */
     s8 battle_win_type;  /* N64 +0x25 */
     s8 battle_kill_limit;  /* N64 +0x26 */
     s8 battle_time_limit_minutes;  /* N64 +0x27 */
-    s8 unk_28;  /* N64 +0x28 */
+    s8 battle_penalty_option;  /* N64 +0x28 */
 };
 
 /* pak_scan_t: 2 bytes native, 5 bytes N64 */
@@ -2890,7 +2876,7 @@ struct display_t {
 
 /* fc_edges_t: 1 bytes native, 1 bytes N64 */
 struct fc_edges_t {
-    s8 unk_0;  /* N64 +0x0 */
+    s8 corner;  /* N64 +0x0 */
 };
 
 /* ObjectModel: 56 bytes native, 48 bytes N64 */
@@ -2912,9 +2898,9 @@ struct ObjectModel {
     f32 voice_volume;  /* N64 +0x2C */
 };
 
-/* arr_80118E34_t: 4 bytes native, 8 bytes N64 */
-struct arr_80118E34_t {
-    u8 color_0[4];  /* N64 +0x0 */
+/* text_colors_t: 4 bytes native, 8 bytes N64 */
+struct text_colors_t {
+    u8 rgba[4];  /* N64 +0x0 */
 };
 
 /* tex_flipbook_table_t: 4 bytes native, 4 bytes N64 */
@@ -2947,10 +2933,10 @@ struct video_options_t {
     s32 selected_row;  /* N64 +0x1A8 */
     s32 y_offset;  /* N64 +0x1B0 */
     s32 x_offset;  /* N64 +0x1B4 */
-    s8 adjust_on_1B8;  /* N64 +0x1B8 */
-    s8 adjust_on_1BB[2];  /* N64 +0x1BB */
+    s8 countdown_box_on;  /* N64 +0x1B8 */
+    s8 confirm_box_on_flags[2];  /* N64 +0x1BB */
     s8 swap_rows;  /* N64 +0x1C0 */
-    arr_80116DE4_t *title_box;  /* N64 +0x1CC */
+    UiBox *title_box;  /* N64 +0x1CC */
     s8 controller_flag;  /* N64 +0x1D0 */
     s32 name_box_x;  /* N64 +0x1D4 */
     u32 name_box_width;  /* N64 +0x1D8 */
@@ -2958,8 +2944,8 @@ struct video_options_t {
     u32 name_box_label_x;  /* N64 +0x1E0 */
 };
 
-/* video_options_80152678_t: 4 bytes native, 4 bytes N64 */
-struct video_options_80152678_t {
+/* video_selector_t: 4 bytes native, 4 bytes N64 */
+struct video_selector_t {
     f32 selector_step;  /* N64 +0x0 */
 };
 
@@ -2973,33 +2959,33 @@ struct corner_t {
     u8 _pad_0x0[0x8];  /* N64 +0x0 */
 };
 
-/* arr_8011ADC0_t: 8 bytes native, 8 bytes N64 */
-struct arr_8011ADC0_t {
+/* track_car_body_colors_t: 8 bytes native, 8 bytes N64 */
+struct track_car_body_colors_t {
     u32 first;  /* N64 +0x0 */
     u32 second;  /* N64 +0x4 */
 };
 
-/* unk_8011AE58_t: 4 bytes native, 4 bytes N64 */
-struct unk_8011AE58_t {
-    u32 unk_0;  /* N64 +0x0 */
+/* car_default_color_t: 4 bytes native, 4 bytes N64 */
+struct car_default_color_t {
+    u32 rgba;  /* N64 +0x0 */
 };
 
-/* arr_8011B4B4_t: 8 bytes native, 12 bytes N64 */
-struct arr_8011B4B4_t {
-    f32 unk_0;  /* N64 +0x0 */
-    f32 unk_4;  /* N64 +0x4 */
+/* car_trail_offset_t: 8 bytes native, 12 bytes N64 */
+struct car_trail_offset_t {
+    f32 offset_x;  /* N64 +0x0 */
+    f32 offset_y;  /* N64 +0x4 */
 };
 
-/* arr_8011B558_t: 4 bytes native, 4 bytes N64 */
-struct arr_8011B558_t {
+/* SlotQuadColor: 4 bytes native, 4 bytes N64 */
+struct SlotQuadColor {
     u8 r;  /* N64 +0x0 */
     u8 g;  /* N64 +0x1 */
-    u8 unk_2;  /* N64 +0x2 */
-    u8 unk_3;  /* N64 +0x3 */
+    u8 b;  /* N64 +0x2 */
+    u8 a;  /* N64 +0x3 */
 };
 
-/* arr_8011E838_t: 8 bytes native, 8 bytes N64 */
-struct arr_8011E838_t {
+/* configuration_table_t: 8 bytes native, 8 bytes N64 */
+struct configuration_table_t {
     u16 good_length;  /* N64 +0x0 */
     u16 max_lazy;  /* N64 +0x2 */
     u16 nice_length;  /* N64 +0x4 */
@@ -3026,8 +3012,8 @@ struct audio_t {
     s8 initialized;  /* N64 +0x0 */
 };
 
-/* ui_8011EACF_t: 1 bytes native, 1 bytes N64 */
-struct ui_8011EACF_t {
+/* ui_fill_alpha_t: 1 bytes native, 1 bytes N64 */
+struct ui_fill_alpha_t {
     u8 fill_alpha;  /* N64 +0x0 */
 };
 
@@ -3036,8 +3022,8 @@ struct ui_t {
     s32 draw_mode;  /* N64 +0x0 */
 };
 
-/* ui_801613AC_t: 4 bytes native, 4 bytes N64 */
-struct ui_801613AC_t {
+/* ui_sprite_list_t: 4 bytes native, 4 bytes N64 */
+struct ui_sprite_list_t {
     s32 sprite_count;  /* N64 +0x0 */
 };
 
@@ -3048,13 +3034,13 @@ struct pak_t {
     u16 char_table[256];  /* N64 +0xC */
 };
 
-/* pak_80144008_t: 4 bytes native, 4 bytes N64 */
-struct pak_80144008_t {
+/* pak_error_hook_t: 4 bytes native, 4 bytes N64 */
+struct pak_error_hook_t {
     u32 error_callback;  /* N64 +0x0 */
 };
 
-/* pak_801460E0_t: 24 bytes native, 16 bytes N64 */
-struct pak_801460E0_t {
+/* pak_note_free_list_t: 24 bytes native, 16 bytes N64 */
+struct pak_note_free_list_t {
     u8 indirect;  /* N64 +0x0 */
     u8 doubly;  /* N64 +0x1 */
     s32 count;  /* N64 +0x4 */
@@ -3080,17 +3066,17 @@ struct bounds_t {
     f32 height;  /* N64 +0xC */
 };
 
-/* arr_8011F914_t: 16 bytes native, 16 bytes N64 */
-struct arr_8011F914_t {
-    f32 unk_0;  /* N64 +0x0 */
-    f32 unk_4;  /* N64 +0x4 */
-    f32 unk_8;  /* N64 +0x8 */
-    f32 unk_C;  /* N64 +0xC */
+/* car_shadow_stretch_t: 16 bytes native, 16 bytes N64 */
+struct car_shadow_stretch_t {
+    f32 front_width_scale;  /* N64 +0x0 */
+    f32 rear_width_scale;  /* N64 +0x4 */
+    f32 front_length_scale;  /* N64 +0x8 */
+    f32 rear_length_scale;  /* N64 +0xC */
 };
 
 /* remap_t: 4 bytes native, 4 bytes N64 */
 struct remap_t {
-    u32 raw_bit;  /* N64 +0x0 */
+    u32 hw_button_mask;  /* N64 +0x0 */
 };
 
 /* sched_tab_t: 4 bytes native, 8 bytes N64 */
@@ -3100,15 +3086,15 @@ struct sched_tab_t {
 
 /* grid_ofs_t: 12 bytes native, 12 bytes N64 */
 struct grid_ofs_t {
-    f32 unk_0;  /* N64 +0x0 */
+    f32 x;  /* N64 +0x0 */
     u8 _pad_0x4[0x8];  /* N64 +0x4 */
 };
 
-/* arr_80121D54_t: 3 bytes native, 3 bytes N64 */
-struct arr_80121D54_t {
-    u8 unk_0;  /* N64 +0x0 */
-    u8 unk_1;  /* N64 +0x1 */
-    u8 unk_2;  /* N64 +0x2 */
+/* team_light_color_t: 3 bytes native, 3 bytes N64 */
+struct team_light_color_t {
+    u8 r;  /* N64 +0x0 */
+    u8 g;  /* N64 +0x1 */
+    u8 b;  /* N64 +0x2 */
 };
 
 /* battle_pickup_t: 32 bytes native, 32 bytes N64 */
@@ -3116,11 +3102,11 @@ struct battle_pickup_t {
     s32 ammo[8];  /* N64 +0x0 */
 };
 
-/* arr_801226C0_t: 3 bytes native, 4 bytes N64 */
-struct arr_801226C0_t {
+/* paint_colors_t: 3 bytes native, 4 bytes N64 */
+struct paint_colors_t {
     u8 r;  /* N64 +0x0 */
     u8 g;  /* N64 +0x1 */
-    u8 unk_2;  /* N64 +0x2 */
+    u8 b;  /* N64 +0x2 */
 };
 
 /* vec3_inv_len_t: 4 bytes native, 4 bytes N64 */
@@ -3248,29 +3234,29 @@ struct k_car_mass_t {
     f32 damping_per_mass_delta;  /* N64 +0xC */
 };
 
-/* unk_80124184_t: 4 bytes native, 4 bytes N64 */
-struct unk_80124184_t {
-    f32 unk_0_0_;  /* N64 +0x0 */
+/* attract_start_speed_scale_t: 4 bytes native, 4 bytes N64 */
+struct attract_start_speed_scale_t {
+    f32 value;  /* N64 +0x0 */
 };
 
-/* unk_80124188_t: 4 bytes native, 4 bytes N64 */
-struct unk_80124188_t {
-    f32 unk_0_0_;  /* N64 +0x0 */
+/* respawn_dist_scale_collidable_t: 4 bytes native, 4 bytes N64 */
+struct respawn_dist_scale_collidable_t {
+    f32 value;  /* N64 +0x0 */
 };
 
-/* unk_80124194_t: 4 bytes native, 4 bytes N64 */
-struct unk_80124194_t {
-    f32 unk_0_0_;  /* N64 +0x0 */
+/* respawn_settle_time_race_t: 4 bytes native, 4 bytes N64 */
+struct respawn_settle_time_race_t {
+    f32 value;  /* N64 +0x0 */
 };
 
-/* unk_80124198_t: 4 bytes native, 4 bytes N64 */
-struct unk_80124198_t {
-    f32 unk_0_0_;  /* N64 +0x0 */
+/* arena_start_speed_scale_t: 4 bytes native, 4 bytes N64 */
+struct arena_start_speed_scale_t {
+    f32 value;  /* N64 +0x0 */
 };
 
-/* unk_8012419C_t: 4 bytes native, 4 bytes N64 */
-struct unk_8012419C_t {
-    f32 unk_0_0_;  /* N64 +0x0 */
+/* route_start_speed_scale_t: 4 bytes native, 4 bytes N64 */
+struct route_start_speed_scale_t {
+    f32 value;  /* N64 +0x0 */
 };
 
 /* k_impact_t: 20 bytes native, 80 bytes N64 */
@@ -3303,7 +3289,7 @@ struct k_auto_clutch_t {
 
 /* steer_k_t: 20 bytes native, 20 bytes N64 */
 struct steer_k_t {
-    f32 unk_0;  /* N64 +0x0 */
+    f32 deadzone_low;  /* N64 +0x0 */
     f32 deadzone_low_shift;  /* N64 +0x4 */
     f32 deadzone_high;  /* N64 +0x8 */
     f32 change_up;  /* N64 +0xC */
@@ -3336,8 +3322,8 @@ struct track_render_t {
     s8 lookat_count;  /* N64 +0x9C */
 };
 
-/* track_render_8017A4B0_t: 4 bytes native, 4 bytes N64 */
-struct track_render_8017A4B0_t {
+/* palette_cache_t: 4 bytes native, 4 bytes N64 */
+struct palette_cache_t {
     s32 last_palette_table;  /* N64 +0x0 */
 };
 
@@ -3362,15 +3348,15 @@ struct fixed_camera_pos_t {
     f32 z;  /* N64 +0x8 */
 };
 
-/* arr_8012E690_t: 12 bytes native, 12 bytes N64 */
-struct arr_8012E690_t {
+/* steady_cam_pos_t: 12 bytes native, 12 bytes N64 */
+struct steady_cam_pos_t {
     f32 x;  /* N64 +0x0 */
     f32 y;  /* N64 +0x4 */
     f32 z;  /* N64 +0x8 */
 };
 
-/* ghost_8012E6F8_t: 8 bytes native, 55860 bytes N64 */
-struct ghost_8012E6F8_t {
+/* ghost_slots_t: 8 bytes native, 55860 bytes N64 */
+struct ghost_slots_t {
     GhostSlotTable *slot_table;  /* N64 +0x0 */
 };
 
@@ -3396,12 +3382,12 @@ struct ModelRec {
     DlRect *rect;  /* N64 +0x30 */
     DlRect *clip;  /* N64 +0x34 */
     NlPalette *pal;  /* N64 +0x38 */
-    union { u32 v3C; struct { u8 alpha; u8 unk_3E; u8 unk_3D; u8 raw_3C; }; };  /* N64 +0x3C */
+    union { u32 v3C; struct { u8 alpha; u8 blue; u8 green; u8 red; }; };  /* N64 +0x3C */
     u32 texture1;  /* N64 +0x40 */
 };
 
-/* arr_80138670_t: 16 bytes native, 8 bytes N64 */
-struct arr_80138670_t {
+/* palette_tab_t: 16 bytes native, 8 bytes N64 */
+struct palette_tab_t {
     NlPalette *pal;  /* N64 +0x0 */
     s32 count;  /* N64 +0x4 */
 };
@@ -3411,9 +3397,9 @@ struct effect_nodes_t {
     u32 free_list;  /* N64 +0x0 */
 };
 
-/* unk_801392D4_t: 4 bytes native, 8 bytes N64 */
-struct unk_801392D4_t {
-    s32 unk_0;  /* N64 +0x0 */
+/* venue_scene_count_t: 4 bytes native, 8 bytes N64 */
+struct venue_scene_count_t {
+    s32 count;  /* N64 +0x0 */
 };
 
 /* carflags_t: 4 bytes native, 4 bytes N64 */
@@ -3431,20 +3417,20 @@ struct blast_effects_t {
     s16 next_slot;  /* N64 +0x0 */
 };
 
-/* arr_8013C098_t: 24 bytes native, 24 bytes N64 */
-struct arr_8013C098_t {
-    f32 unk_0_vj_unk_0;  /* N64 +0x0 */
+/* crash_trail_points_t: 24 bytes native, 24 bytes N64 */
+struct crash_trail_points_t {
+    f32 trail_a;  /* N64 +0x0 */
     u8 _pad_0x4[0x8];  /* N64 +0x4 */
     f32 trail_b[3];  /* N64 +0xC */
 };
 
-/* blast_effects_8013C238_t: 8 bytes native, 4 bytes N64 */
-struct blast_effects_8013C238_t {
+/* blast_effect_nodes_t: 8 bytes native, 4 bytes N64 */
+struct blast_effect_nodes_t {
     Xform *node;  /* N64 +0x0 */
 };
 
-/* camera_list_8013C300_t: 8 bytes native, 4 bytes N64 */
-struct camera_list_8013C300_t {
+/* camera_list_ptrs_t: 8 bytes native, 4 bytes N64 */
+struct camera_list_ptrs_t {
     AnimObj *camera;  /* N64 +0x0 */
 };
 
@@ -3467,7 +3453,7 @@ struct language_t {
 
 /* race_over_t: 1 bytes native, 9 bytes N64 */
 struct race_over_t {
-    s8 unk_0_0;  /* N64 +0x0 */
+    s8 flag;  /* N64 +0x0 */
 };
 
 /* cur_t: 4 bytes native, 4 bytes N64 */
@@ -3475,8 +3461,8 @@ struct cur_t {
     u32 buttons;  /* N64 +0x0 */
 };
 
-/* arr_80140420_t: 72 bytes native, 84 bytes N64 */
-struct arr_80140420_t {
+/* CarSoundSet: 72 bytes native, 84 bytes N64 */
+struct CarSoundSet {
     CarSndDef *definition;  /* N64 +0x0 */
     s32 handle[2];  /* N64 +0x4 */
     f32 level[2];  /* N64 +0x8 */
@@ -3499,8 +3485,8 @@ struct fstick_t {
     u8 _pad_0x4[0x4];  /* N64 +0x4 */
 };
 
-/* arr_80140640_t: 20 bytes native, 20 bytes N64 */
-struct arr_80140640_t {
+/* CarWheelLayer: 20 bytes native, 20 bytes N64 */
+struct CarWheelLayer {
     s32 handle;  /* N64 +0x0 */
     f32 level;  /* N64 +0x4 */
     f32 style;  /* N64 +0x8 */
@@ -3523,8 +3509,8 @@ struct track_bounds_t {
     s16 min_y;  /* N64 +0x20 */
 };
 
-/* hud_801407B8_t: 2 bytes native, 8076 bytes N64 */
-struct hud_801407B8_t {
+/* map_z_bounds_t: 2 bytes native, 8076 bytes N64 */
+struct map_z_bounds_t {
     s16 map_max_z;  /* N64 +0x0 */
 };
 
@@ -3533,18 +3519,18 @@ struct hud_t {
     s32 blit_active_count;  /* N64 +0x0 */
 };
 
-/* hud_8015B25C_t: 1 bytes native, 1 bytes N64 */
-struct hud_8015B25C_t {
+/* hud_tach_t: 1 bytes native, 1 bytes N64 */
+struct hud_tach_t {
     s8 tach_on;  /* N64 +0x0 */
 };
 
-/* hud_8015F734_t: 1 bytes native, 1 bytes N64 */
-struct hud_8015F734_t {
+/* hud_odometer_t: 1 bytes native, 1 bytes N64 */
+struct hud_odometer_t {
     s8 odometer_on;  /* N64 +0x0 */
 };
 
-/* hud_80161394_t: 2 bytes native, 13 bytes N64 */
-struct hud_80161394_t {
+/* hud_shifter_wrong_way_t: 2 bytes native, 13 bytes N64 */
+struct hud_shifter_wrong_way_t {
     s8 shifter_on;  /* N64 +0x0 */
     s8 wrong_way_on;  /* N64 +0xC */
 };
@@ -3564,7 +3550,7 @@ struct road_graph_t {
 
 /* mirror_b_t: 1 bytes native, 6 bytes N64 */
 struct mirror_b_t {
-    s8 unk_0_0;  /* N64 +0x0 */
+    s8 mirrored;  /* N64 +0x0 */
 };
 
 /* impact_state_t: 2 bytes native, 2 bytes N64 */
@@ -3578,19 +3564,19 @@ struct battle_rules_t {
     s32 time_limit_minutes;  /* N64 +0xD0 */
 };
 
-/* battle_rules_80142510_t: 4 bytes native, 4 bytes N64 */
-struct battle_rules_80142510_t {
+/* battle_kill_rules_t: 4 bytes native, 4 bytes N64 */
+struct battle_kill_rules_t {
     s32 kill_limit;  /* N64 +0x0 */
 };
 
-/* impact_state_80140B10_t: 4 bytes native, 4 bytes N64 */
-struct impact_state_80140B10_t {
+/* impact_scrape_timers_t: 4 bytes native, 4 bytes N64 */
+struct impact_scrape_timers_t {
     f32 scrape_time;  /* N64 +0x0 */
 };
 
 /* lang_t: 1 bytes native, 8 bytes N64 */
 struct lang_t {
-    u8 unk_0_0;  /* N64 +0x0 */
+    u8 language;  /* N64 +0x0 */
 };
 
 /* input_buffer_t: 40 bytes native, 32 bytes N64 */
@@ -3605,9 +3591,9 @@ struct input_buffer_t {
     s16 h;  /* N64 +0x12 */
     u8 color;  /* N64 +0x14 */
     s16 t0;  /* N64 +0x18 */
-    s16 unk_1A;  /* N64 +0x1A */
+    s16 s0;  /* N64 +0x1A */
     s16 t1;  /* N64 +0x1C */
-    s16 unk_1E;  /* N64 +0x1E */
+    s16 s1;  /* N64 +0x1E */
 };
 
 /* ui_sprites_t: 2 bytes native, 32 bytes N64 */
@@ -3638,7 +3624,7 @@ struct old_trans_t {
 
 /* texframes_t: 2 bytes native, 2 bytes N64 */
 struct texframes_t {
-    u16 tex_id_0;  /* N64 +0x0 */
+    u16 res_id;  /* N64 +0x0 */
 };
 
 /* car_models_t: 4 bytes native, 78 bytes N64 */
@@ -3685,9 +3671,9 @@ struct venue_load_t {
 
 /* track_res_slots_t: 12 bytes native, 20 bytes N64 */
 struct track_res_slots_t {
-    s32 id_0;  /* N64 +0x0 */
-    s32 id_8;  /* N64 +0x8 */
-    s32 id_10;  /* N64 +0x10 */
+    s32 world_hdr_slot;  /* N64 +0x0 */
+    s32 chunk_file_slot;  /* N64 +0x8 */
+    s32 gdat_slot;  /* N64 +0x10 */
 };
 
 /* race_state_t: 4 bytes native, 204 bytes N64 */
@@ -3700,8 +3686,8 @@ struct new_aux_t {
     s8 flag;  /* N64 +0x0 */
 };
 
-/* slots_80143F54_s1_t: 1 bytes native, 1 bytes N64 */
-struct slots_80143F54_s1_t {
+/* finish_order_t: 1 bytes native, 1 bytes N64 */
+struct finish_order_t {
     s8 player;  /* N64 +0x0 */
 };
 
@@ -3757,15 +3743,15 @@ struct PakState {
     s8 inserted;  /* N64 +0x2 */
     s8 changed;  /* N64 +0x3 */
     s8 poll_pending;  /* N64 +0x4 */
-    s8 retained_5;  /* N64 +0x5 */
+    s8 faulted;  /* N64 +0x5 */
     s8 rumble_pak;  /* N64 +0x6 */
     s8 busy;  /* N64 +0x7 */
     s8 result;  /* N64 +0x8 */
-    s8 retained_9;  /* N64 +0x9 */
+    s8 file_table_valid;  /* N64 +0x9 */
     s8 files_active;  /* N64 +0xA */
     s8 active;  /* N64 +0xB */
     s32 pfs_status;  /* N64 +0xC */
-    OSMesgQueue *unk_4;  /* N64 +0x10 */
+    OSMesgQueue *pfs_queue;  /* N64 +0x10 */
     s32 channel;  /* N64 +0x14 */
     u8 pfs_id[32];  /* N64 +0x18 */
     u8 pfs_label[32];  /* N64 +0x38 */
@@ -3799,7 +3785,7 @@ struct snd_wait_list_t {
     u8 doubly;  /* N64 +0x1 */
     u32 count;  /* N64 +0x4 */
     u32 tail;  /* N64 +0xC */
-    heap_800A4CB8_1536 *next;  /* N64 +0x10 */
+    VoiceReq *next;  /* N64 +0x10 */
 };
 
 /* pak_note_lists_t: 24 bytes native, 16 bytes N64 */
@@ -3821,7 +3807,7 @@ struct ghost_save_t {
 
 /* voice_req_t: 8 bytes native, 4 bytes N64 */
 struct voice_req_t {
-    heap_800A4CB8_1536 *pool;  /* N64 +0x0 */
+    VoiceReq *pool;  /* N64 +0x0 */
 };
 
 /* opt_t: 2 bytes native, 41 bytes N64 */
@@ -3846,8 +3832,8 @@ struct voice_req_active_list_t {
     u8 indirect;  /* N64 +0x0 */
     u8 doubly;  /* N64 +0x1 */
     u32 count;  /* N64 +0x4 */
-    heap_800A4CB8_1536 *head;  /* N64 +0x8 */
-    heap_800A4CB8_1536 *tail;  /* N64 +0xC */
+    VoiceReq *head;  /* N64 +0x8 */
+    VoiceReq *tail;  /* N64 +0xC */
 };
 
 /* snd_listener_free_list_t: 24 bytes native, 16 bytes N64 */
@@ -3855,8 +3841,8 @@ struct snd_listener_free_list_t {
     u8 indirect;  /* N64 +0x0 */
     u8 doubly;  /* N64 +0x1 */
     u32 count;  /* N64 +0x4 */
-    heap_800C84FC_320 *head;  /* N64 +0x8 */
-    heap_800C84FC_320 *tail;  /* N64 +0xC */
+    ListenerNode *head;  /* N64 +0x8 */
+    ListenerNode *tail;  /* N64 +0xC */
 };
 
 /* snd_listener_list_t: 24 bytes native, 16 bytes N64 */
@@ -3864,8 +3850,8 @@ struct snd_listener_list_t {
     u8 indirect;  /* N64 +0x0 */
     u8 doubly;  /* N64 +0x1 */
     s32 count;  /* N64 +0x4 */
-    heap_800C84FC_320 *head;  /* N64 +0x8 */
-    heap_800C84FC_320 *tail;  /* N64 +0xC */
+    ListenerNode *head;  /* N64 +0x8 */
+    ListenerNode *tail;  /* N64 +0xC */
 };
 
 /* voice_entity_free_list_t: 24 bytes native, 16 bytes N64 */
@@ -3873,8 +3859,8 @@ struct voice_entity_free_list_t {
     u8 indirect;  /* N64 +0x0 */
     u8 doubly;  /* N64 +0x1 */
     u32 count;  /* N64 +0x4 */
-    heap_800C84FC_2816 *head;  /* N64 +0x8 */
-    heap_800C84FC_2816 *tail;  /* N64 +0xC */
+    VoiceEntity *head;  /* N64 +0x8 */
+    VoiceEntity *tail;  /* N64 +0xC */
 };
 
 /* voice_entity_active_list_t: 24 bytes native, 16 bytes N64 */
@@ -3882,8 +3868,8 @@ struct voice_entity_active_list_t {
     u8 indirect;  /* N64 +0x0 */
     u8 doubly;  /* N64 +0x1 */
     u32 count;  /* N64 +0x4 */
-    heap_800C84FC_2816 *head;  /* N64 +0x8 */
-    heap_800C84FC_2816 *tail;  /* N64 +0xC */
+    VoiceEntity *head;  /* N64 +0x8 */
+    VoiceEntity *tail;  /* N64 +0xC */
 };
 
 /* screen_t: 1 bytes native, 8 bytes N64 */
@@ -3893,7 +3879,7 @@ struct screen_t {
 
 /* results_boxes_t: 8 bytes native, 4 bytes N64 */
 struct results_boxes_t {
-    arr_80116DE4_t *handle;  /* N64 +0x0 */
+    UiBox *handle;  /* N64 +0x0 */
 };
 
 /* cont_status_t: 4 bytes native, 4 bytes N64 */
@@ -3911,22 +3897,22 @@ struct blit_pool_t {
 /* level_t: 16 bytes native, 84 bytes N64 */
 struct level_t {
     ObjTreeNode *object_tree;  /* N64 +0x0 */
-    heap_80097798_17056 *placement_keys;  /* N64 +0x50 */
+    PlacementKeyBlock *placement_keys;  /* N64 +0x50 */
 };
 
-/* unk_80149774_t: 1 bytes native, 12 bytes N64 */
-struct unk_80149774_t {
-    u8 unk_0;  /* N64 +0x0 */
+/* after_title_visits_t: 1 bytes native, 12 bytes N64 */
+struct after_title_visits_t {
+    u8 count;  /* N64 +0x0 */
 };
 
 /* results_title_boxes_t: 8 bytes native, 4 bytes N64 */
 struct results_title_boxes_t {
-    arr_80116DE4_t *handle;  /* N64 +0x0 */
+    UiBox *handle;  /* N64 +0x0 */
 };
 
 /* results_menu_boxes_t: 8 bytes native, 4 bytes N64 */
 struct results_menu_boxes_t {
-    arr_80116DE4_t *handle;  /* N64 +0x0 */
+    UiBox *handle;  /* N64 +0x0 */
 };
 
 /* event_free_list_t: 4 bytes native, 4 bytes N64 */
@@ -3993,8 +3979,8 @@ struct prev_t {
 
 /* stickb_t: 2 bytes native, 2 bytes N64 */
 struct stickb_t {
-    s8 raw_x_0;  /* N64 +0x0 */
-    s8 raw_y;  /* N64 +0x1 */
+    s8 x;  /* N64 +0x0 */
+    s8 y;  /* N64 +0x1 */
 };
 
 /* or_enable_t: 1 bytes native, 1 bytes N64 */
@@ -4012,8 +3998,8 @@ struct repeat_ts_t {
     u8 _pad_0x0[0x4];  /* N64 +0x0 */
 };
 
-/* arr_80149DA8_t: 10 bytes native, 10 bytes N64 */
-struct arr_80149DA8_t {
+/* player_board_marks_t: 10 bytes native, 10 bytes N64 */
+struct player_board_marks_t {
     s8 on[10];  /* N64 +0x0 */
 };
 
@@ -4029,7 +4015,7 @@ struct results_scroll_t {
 
 /* PlayerRec: 88 bytes native, 76 bytes N64 */
 struct PlayerRec {
-    union { s32 car; struct { u8 _pad_car_0_0[2]; u8 port; u8 raw_0; }; };  /* N64 +0x0 */
+    union { s32 car; struct { u8 _pad_car_0_0[2]; u8 port; u8 car_slot; }; };  /* N64 +0x0 */
     u32 edge;  /* N64 +0x4 */
     u32 cur;  /* N64 +0x8 */
     u32 repeat;  /* N64 +0xC */
@@ -4043,12 +4029,12 @@ struct PlayerRec {
     u32 reverse;  /* N64 +0x2C */
     u32 btn732;  /* N64 +0x30 */
     u32 pressed;  /* N64 +0x34 */
-    s32 unk_38;  /* N64 +0x38 */
+    s32 horn;  /* N64 +0x38 */
     u32 btn731;  /* N64 +0x3C */
     u16 count;  /* N64 +0x40 */
     u8 active;  /* N64 +0x42 */
-    heap_800C84FC_320 *handle_44;  /* N64 +0x44 */
-    default_car_t *handle_48;  /* N64 +0x48 */
+    ListenerNode *listener;  /* N64 +0x44 */
+    default_car_t *profile;  /* N64 +0x48 */
 };
 
 /* Car: 2072 bytes native, 2056 bytes N64 */
@@ -4058,50 +4044,50 @@ struct Car {
     u8 car_type;  /* N64 +0x8 */
     s8 transmission_type;  /* N64 +0x9 */
     s8 autotrans;  /* N64 +0xA */
-    s8 tune_type_B;  /* N64 +0xB */
+    s8 tune_type;  /* N64 +0xB */
     s8 category;  /* N64 +0xC */
     s8 traction_type;  /* N64 +0xD */
     s8 mass_type;  /* N64 +0xE */
     s8 body_type;  /* N64 +0xF */
-    f32 F_x_10;  /* N64 +0x10 */
+    f32 F_x;  /* N64 +0x10 */
     f32 F_y;  /* N64 +0x14 */
     f32 F_z;  /* N64 +0x18 */
     f32 M_x;  /* N64 +0x1C */
-    f32 M_y_20;  /* N64 +0x20 */
+    f32 M_y;  /* N64 +0x20 */
     f32 M_z;  /* N64 +0x24 */
-    f32 A_x_28;  /* N64 +0x28 */
+    f32 A_x;  /* N64 +0x28 */
     f32 A_y;  /* N64 +0x2C */
-    f32 A_z_30;  /* N64 +0x30 */
+    f32 A_z;  /* N64 +0x30 */
     f32 AA_x;  /* N64 +0x34 */
-    f32 AA_y_38;  /* N64 +0x38 */
+    f32 AA_y;  /* N64 +0x38 */
     f32 AA_z;  /* N64 +0x3C */
-    f32 V_x_40;  /* N64 +0x40 */
+    f32 V_x;  /* N64 +0x40 */
     f32 V_y;  /* N64 +0x44 */
-    f32 V_z_48;  /* N64 +0x48 */
+    f32 V_z;  /* N64 +0x48 */
     f32 W_x;  /* N64 +0x4C */
-    f32 W_y_50;  /* N64 +0x50 */
+    f32 W_y;  /* N64 +0x50 */
     f32 W_z;  /* N64 +0x54 */
-    f32 D_x_58;  /* N64 +0x58 */
+    f32 D_x;  /* N64 +0x58 */
     f32 D_y;  /* N64 +0x5C */
-    f32 D_z_60;  /* N64 +0x60 */
+    f32 D_z;  /* N64 +0x60 */
     f32 TIREFORCE_0_x;  /* N64 +0x64 */
-    f32 TIREFORCE_0_y_68;  /* N64 +0x68 */
+    f32 TIREFORCE_0_y;  /* N64 +0x68 */
     f32 TIREFORCE_0_z;  /* N64 +0x6C */
-    f32 TIREFORCE_1_x_70;  /* N64 +0x70 */
+    f32 TIREFORCE_1_x;  /* N64 +0x70 */
     f32 TIREFORCE_1_y;  /* N64 +0x74 */
-    f32 TIREFORCE_1_z_78;  /* N64 +0x78 */
+    f32 TIREFORCE_1_z;  /* N64 +0x78 */
     f32 TIREFORCE_2_x;  /* N64 +0x7C */
-    f32 TIREFORCE_2_y_80;  /* N64 +0x80 */
-    f32 TIREFORCE_2_z_84;  /* N64 +0x84 */
-    f32 TIREFORCE_3_x_88;  /* N64 +0x88 */
+    f32 TIREFORCE_2_y;  /* N64 +0x80 */
+    f32 TIREFORCE_2_z;  /* N64 +0x84 */
+    f32 TIREFORCE_3_x;  /* N64 +0x88 */
     f32 TIREFORCE_3_y;  /* N64 +0x8C */
-    f32 TIREFORCE_3_z_90;  /* N64 +0x90 */
+    f32 TIREFORCE_3_z;  /* N64 +0x90 */
     f32 TIREV_0_x;  /* N64 +0x94 */
-    f32 TIREV_0_y_98;  /* N64 +0x98 */
+    f32 TIREV_0_y;  /* N64 +0x98 */
     f32 TIREV_0_z;  /* N64 +0x9C */
-    f32 TIREV_1_x_A0;  /* N64 +0xA0 */
+    f32 TIREV_1_x;  /* N64 +0xA0 */
     f32 TIREV_1_y;  /* N64 +0xA4 */
-    f32 TIREV_1_z_A8;  /* N64 +0xA8 */
+    f32 TIREV_1_z;  /* N64 +0xA8 */
     f32 TIREV_2_x;  /* N64 +0xAC */
     f32 TIREV_2_y;  /* N64 +0xB0 */
     f32 TIREV_2_z;  /* N64 +0xB4 */
@@ -4109,29 +4095,29 @@ struct Car {
     f32 TIREV_3_y;  /* N64 +0xBC */
     f32 TIREV_3_z;  /* N64 +0xC0 */
     f32 BODYFORCE_0_x;  /* N64 +0xC4 */
-    f32 BODYFORCE_0_y_C8;  /* N64 +0xC8 */
+    f32 BODYFORCE_0_y;  /* N64 +0xC8 */
     f32 BODYFORCE_0_z;  /* N64 +0xCC */
-    f32 BODYFORCE_1_x_D0;  /* N64 +0xD0 */
+    f32 BODYFORCE_1_x;  /* N64 +0xD0 */
     f32 BODYFORCE_1_y;  /* N64 +0xD4 */
-    f32 BODYFORCE_1_z_D8;  /* N64 +0xD8 */
+    f32 BODYFORCE_1_z;  /* N64 +0xD8 */
     f32 BODYFORCE_2_x;  /* N64 +0xDC */
-    f32 BODYFORCE_2_y_E0;  /* N64 +0xE0 */
+    f32 BODYFORCE_2_y;  /* N64 +0xE0 */
     f32 BODYFORCE_2_z;  /* N64 +0xE4 */
-    f32 BODYFORCE_3_x_E8;  /* N64 +0xE8 */
+    f32 BODYFORCE_3_x;  /* N64 +0xE8 */
     f32 BODYFORCE_3_y;  /* N64 +0xEC */
-    f32 BODYFORCE_3_z_F0;  /* N64 +0xF0 */
+    f32 BODYFORCE_3_z;  /* N64 +0xF0 */
     f32 BODYR_0_x;  /* N64 +0xF4 */
-    f32 BODYR_0_y_F8;  /* N64 +0xF8 */
+    f32 BODYR_0_y;  /* N64 +0xF8 */
     f32 BODYR_0_z;  /* N64 +0xFC */
-    f32 BODYR_1_x_100;  /* N64 +0x100 */
+    f32 BODYR_1_x;  /* N64 +0x100 */
     f32 BODYR_1_y;  /* N64 +0x104 */
-    f32 BODYR_1_z_108;  /* N64 +0x108 */
+    f32 BODYR_1_z;  /* N64 +0x108 */
     f32 BODYR_2_x;  /* N64 +0x10C */
-    f32 BODYR_2_y_110;  /* N64 +0x110 */
+    f32 BODYR_2_y;  /* N64 +0x110 */
     f32 BODYR_2_z;  /* N64 +0x114 */
-    f32 BODYR_3_x_118;  /* N64 +0x118 */
+    f32 BODYR_3_x;  /* N64 +0x118 */
     f32 BODYR_3_y;  /* N64 +0x11C */
-    f32 BODYR_3_z_120;  /* N64 +0x120 */
+    f32 BODYR_3_z;  /* N64 +0x120 */
     f32 CENTERFORCE_x;  /* N64 +0x124 */
     f32 CENTERFORCE_y;  /* N64 +0x128 */
     f32 CENTERFORCE_z;  /* N64 +0x12C */
@@ -4189,19 +4175,19 @@ struct Car {
     f32 tire_uv_33;  /* N64 +0x1FC */
     f32 tire_uv_34;  /* N64 +0x200 */
     f32 tire_uv_35;  /* N64 +0x204 */
-    f32 G_x_208;  /* N64 +0x208 */
+    f32 G_x;  /* N64 +0x208 */
     f32 G_y;  /* N64 +0x20C */
-    f32 G_z_210;  /* N64 +0x210 */
+    f32 G_z;  /* N64 +0x210 */
     f32 RWA_x;  /* N64 +0x214 */
-    f32 RWA_y_218;  /* N64 +0x218 */
+    f32 RWA_y;  /* N64 +0x218 */
     f32 RWA_z;  /* N64 +0x21C */
-    f32 RWV_x_220;  /* N64 +0x220 */
+    f32 RWV_x;  /* N64 +0x220 */
     f32 RWV_y;  /* N64 +0x224 */
-    f32 RWV_z_228;  /* N64 +0x228 */
+    f32 RWV_z;  /* N64 +0x228 */
     f32 RWR[3];  /* N64 +0x22C */
-    f32 lastRWR_x_238;  /* N64 +0x238 */
+    f32 lastRWR_x;  /* N64 +0x238 */
     f32 lastRWR_y;  /* N64 +0x23C */
-    f32 lastRWR_z_240;  /* N64 +0x240 */
+    f32 lastRWR_z;  /* N64 +0x240 */
     f32 TIRERWR_0_x;  /* N64 +0x244 */
     u8 _pad_0x248[0x4];  /* N64 +0x248 */
     f32 TIRERWR_0_z;  /* N64 +0x24C */
@@ -4213,7 +4199,7 @@ struct Car {
     f32 TIRERWR_2_z;  /* N64 +0x264 */
     u8 _pad_0x268[0x4];  /* N64 +0x268 */
     f32 TIRERWR_3_y;  /* N64 +0x26C */
-    f32 TIRERWR_3_z_270;  /* N64 +0x270 */
+    f32 TIRERWR_3_z;  /* N64 +0x270 */
     f32 BODYRWR_0_x;  /* N64 +0x274 */
     u8 _pad_0x278[0x4];  /* N64 +0x278 */
     f32 BODYRWR_0_z;  /* N64 +0x27C */
@@ -4242,40 +4228,40 @@ struct Car {
     f32 GRW_y;  /* N64 +0x2D8 */
     f32 GRW_z;  /* N64 +0x2DC */
     f32 euler_sum[3];  /* N64 +0x2E0 */
-    f32 UV_00_2EC;  /* N64 +0x2EC */
+    f32 UV_00;  /* N64 +0x2EC */
     f32 UV_01;  /* N64 +0x2F0 */
-    f32 UV_02_2F4;  /* N64 +0x2F4 */
+    f32 UV_02;  /* N64 +0x2F4 */
     f32 UV_10;  /* N64 +0x2F8 */
-    f32 UV_11_2FC;  /* N64 +0x2FC */
+    f32 UV_11;  /* N64 +0x2FC */
     f32 UV_12;  /* N64 +0x300 */
-    f32 UV_20_304;  /* N64 +0x304 */
+    f32 UV_20;  /* N64 +0x304 */
     f32 UV_21;  /* N64 +0x308 */
-    f32 UV_22_30C;  /* N64 +0x30C */
+    f32 UV_22;  /* N64 +0x30C */
     f32 wheel_basis[36];  /* N64 +0x310 */
-    u32 unk_3A0;  /* N64 +0x3A0 */
-    u32 unk_3A4;  /* N64 +0x3A4 */
-    u32 unk_3A8;  /* N64 +0x3A8 */
-    u32 unk_3AC;  /* N64 +0x3AC */
+    u32 wheel_cell_0;  /* N64 +0x3A0 */
+    u32 wheel_cell_1;  /* N64 +0x3A4 */
+    u32 wheel_cell_2;  /* N64 +0x3A8 */
+    u32 wheel_cell_3;  /* N64 +0x3AC */
     f32 steerangle;  /* N64 +0x3B0 */
     f32 torque_0;  /* N64 +0x3B4 */
     f32 torque_1;  /* N64 +0x3B8 */
     f32 torque_2;  /* N64 +0x3BC */
     f32 torque_3;  /* N64 +0x3C0 */
     f32 steergain;  /* N64 +0x3C4 */
-    f32 unk_3C8;  /* N64 +0x3C8 */
+    f32 trail;  /* N64 +0x3C8 */
     f32 clutch;  /* N64 +0x3CC */
     f32 throttle;  /* N64 +0x3D0 */
-    f32 brake_3D4;  /* N64 +0x3D4 */
+    f32 brake;  /* N64 +0x3D4 */
     f32 brakeroll;  /* N64 +0x3D8 */
     f32 brakegain_0;  /* N64 +0x3DC */
     f32 brakegain_1;  /* N64 +0x3E0 */
     f32 brakegain_2;  /* N64 +0x3E4 */
     f32 brakegain_3;  /* N64 +0x3E8 */
     f32 pitchangle;  /* N64 +0x3EC */
-    f32 magvel_3F0;  /* N64 +0x3F0 */
-    s16 gear_3F4;  /* N64 +0x3F4 */
+    f32 magvel;  /* N64 +0x3F0 */
+    s16 gear;  /* N64 +0x3F4 */
     s16 commandgear;  /* N64 +0x3F6 */
-    s16 state_3F8;  /* N64 +0x3F8 */
+    s16 wing_deployed;  /* N64 +0x3F8 */
     s32 sound;  /* N64 +0x3FC */
     f32 scale;  /* N64 +0x400 */
     f32 engtorque;  /* N64 +0x404 */
@@ -4381,19 +4367,19 @@ struct Car {
     f32 tire3_sideforce;  /* N64 +0x594 */
     f32 tire3_traction;  /* N64 +0x598 */
     s8 tire3_slipflag;  /* N64 +0x59C */
-    u16 wheelPoly_5A0[4];  /* N64 +0x5A0 */
+    u16 wheelPoly[4];  /* N64 +0x5A0 */
     s8 magicdif;  /* N64 +0x5A8 */
     s8 nothrusttorque;  /* N64 +0x5A9 */
     f32 drag;  /* N64 +0x5AC */
     f32 rolling_resistance;  /* N64 +0x5B0 */
     f32 torque_scale;  /* N64 +0x5B4 */
-    f32 unk_5b8;  /* N64 +0x5B8 */
+    f32 wing_torque_gain;  /* N64 +0x5B8 */
     f32 mass;  /* N64 +0x5BC */
     f32 mass_scale;  /* N64 +0x5C0 */
     f32 spring;  /* N64 +0x5C4 */
-    f32 wheelbase_5C8;  /* N64 +0x5C8 */
+    f32 wheelbase;  /* N64 +0x5C8 */
     f32 suscomp_0;  /* N64 +0x5CC */
-    f32 suscomp_1_5D0;  /* N64 +0x5D0 */
+    f32 suscomp_1;  /* N64 +0x5D0 */
     f32 suscomp_2;  /* N64 +0x5D4 */
     f32 suscomp_3;  /* N64 +0x5D8 */
     f32 tpcomp_0;  /* N64 +0x5DC */
@@ -4404,11 +4390,11 @@ struct Car {
     f32 airvel_0;  /* N64 +0x5FC */
     f32 airvel_1;  /* N64 +0x600 */
     f32 airvel_2;  /* N64 +0x604 */
-    f32 airvel_3_608;  /* N64 +0x608 */
-    s32 roadcode_0_60C;  /* N64 +0x60C */
-    s32 roadcode_1_610;  /* N64 +0x610 */
-    s32 roadcode_2_614;  /* N64 +0x614 */
-    s32 roadcode_3_618;  /* N64 +0x618 */
+    f32 airvel_3;  /* N64 +0x608 */
+    s32 roadcode_0;  /* N64 +0x60C */
+    s32 roadcode_1;  /* N64 +0x610 */
+    s32 roadcode_2;  /* N64 +0x614 */
+    s32 roadcode_3;  /* N64 +0x618 */
     u16 sviscode[3];  /* N64 +0x61C */
     u16 sviscode_3;  /* N64 +0x622 */
     s16 roadboost;  /* N64 +0x624 */
@@ -4423,22 +4409,22 @@ struct Car {
     f32 idt_638_;  /* N64 +0x638 */
     f32 crashthreshold;  /* N64 +0x63C */
     s8 enabled;  /* N64 +0x640 */
-    union { s8 topscrape_641_; u8 topscrape_641; };  /* N64 +0x641 */
+    union { s8 topscrape_641_; u8 topscrape; };  /* N64 +0x641 */
     s8 thumpflag_642_;  /* N64 +0x642 */
     s8 last_collision_kind;  /* N64 +0x643 */
     s16 collision_mask;  /* N64 +0x644 */
-    CollPoly *unk_648;  /* N64 +0x648 */
-    f32 unk_64c;  /* N64 +0x64C */
+    CollPoly *push_poly;  /* N64 +0x648 */
+    f32 thumpthreshold;  /* N64 +0x64C */
     f32 forceavg;  /* N64 +0x650 */
     f32 colrad;  /* N64 +0x654 */
     f32 shifttime;  /* N64 +0x658 */
     s16 bog_state;  /* N64 +0x65C */
-    f32 raw_660;  /* N64 +0x660 */
-    f32 unk_664;  /* N64 +0x664 */
-    f32 raw_668;  /* N64 +0x668 */
-    f32 resurrect_pos_x_66C;  /* N64 +0x66C */
-    f32 resurrect_pos_y_670;  /* N64 +0x670 */
-    f32 resurrect_pos_z_674;  /* N64 +0x674 */
+    f32 respawn_pos_x;  /* N64 +0x660 */
+    f32 respawn_pos_y;  /* N64 +0x664 */
+    f32 respawn_pos_z;  /* N64 +0x668 */
+    f32 resurrect_pos_x;  /* N64 +0x66C */
+    f32 resurrect_pos_y;  /* N64 +0x670 */
+    f32 resurrect_pos_z;  /* N64 +0x674 */
     f32 resurrect_uvs_00;  /* N64 +0x678 */
     f32 resurrect_uvs_01;  /* N64 +0x67C */
     f32 resurrect_uvs_02;  /* N64 +0x680 */
@@ -4454,7 +4440,7 @@ struct Car {
     f32 resurrect_velocity;  /* N64 +0x6C0 */
     s16 respawn;  /* N64 +0x6C4 */
     f32 resurrect_time;  /* N64 +0x6C8 */
-    s8 state_6CC;  /* N64 +0x6CC */
+    s8 reset_requested;  /* N64 +0x6CC */
     s8 index;  /* N64 +0x6CD */
     s16 camera;  /* N64 +0x6D0 */
     f32 init_pos[3];  /* N64 +0x6D4 */
@@ -4476,26 +4462,26 @@ struct Car {
     s16 selected;  /* N64 +0x71C */
     f32 steer;  /* N64 +0x720 */
     f32 mainin_clutch;  /* N64 +0x724 */
-    f32 brake_728;  /* N64 +0x728 */
+    f32 mainin_brake;  /* N64 +0x728 */
     f32 gas;  /* N64 +0x72C */
-    s8 gear_730;  /* N64 +0x730 */
+    s8 mainin_gear;  /* N64 +0x730 */
     s8 flagB;  /* N64 +0x731 */
     s8 flagA;  /* N64 +0x732 */
-    f32 unk_734;  /* N64 +0x734 */
-    f32 unk_738;  /* N64 +0x738 */
-    f32 unk_73C;  /* N64 +0x73C */
-    f32 unk_740;  /* N64 +0x740 */
-    f32 unk_744;  /* N64 +0x744 */
-    f32 unk_748;  /* N64 +0x748 */
-    f32 unk_74C;  /* N64 +0x74C */
-    f32 unk_750;  /* N64 +0x750 */
-    f32 unk_754;  /* N64 +0x754 */
+    f32 base_RWA_x;  /* N64 +0x734 */
+    f32 base_RWA_y;  /* N64 +0x738 */
+    f32 base_RWA_z;  /* N64 +0x73C */
+    f32 base_RWV_x;  /* N64 +0x740 */
+    f32 base_RWV_y;  /* N64 +0x744 */
+    f32 base_RWV_z;  /* N64 +0x748 */
+    f32 base_RWR_x;  /* N64 +0x74C */
+    f32 base_RWR_y;  /* N64 +0x750 */
+    f32 base_RWR_z;  /* N64 +0x754 */
     s16 mph_758_;  /* N64 +0x758 */
     f32 wheelHeight_vj_wheelHeight;  /* N64 +0x75C */
-    f32 unk_760;  /* N64 +0x760 */
-    f32 unk_764;  /* N64 +0x764 */
-    f32 unk_768;  /* N64 +0x768 */
-    f32 airdist_76C[4];  /* N64 +0x76C */
+    f32 wheelHeight_1;  /* N64 +0x760 */
+    f32 wheelHeight_2;  /* N64 +0x764 */
+    f32 wheelHeight_3;  /* N64 +0x768 */
+    f32 airdist[4];  /* N64 +0x76C */
     f32 reckon_RWV_x;  /* N64 +0x77C */
     f32 reckon_RWV_y;  /* N64 +0x780 */
     f32 reckon_RWV_z;  /* N64 +0x784 */
@@ -4509,12 +4495,12 @@ struct Car {
     f32 reckon_UV_10;  /* N64 +0x7AC */
     f32 reckon_UV_11;  /* N64 +0x7B0 */
     f32 reckon_UV_12;  /* N64 +0x7B4 */
-    f32 reckon_UV_20_7B8;  /* N64 +0x7B8 */
+    f32 reckon_UV_20;  /* N64 +0x7B8 */
     f32 reckon_UV_21;  /* N64 +0x7BC */
     f32 reckon_UV_22;  /* N64 +0x7C0 */
     s16 path_node;  /* N64 +0x7C4 */
-    s16 slot_7C6;  /* N64 +0x7C6 */
-    s16 in_game_7C8;  /* N64 +0x7C8 */
+    s16 slot;  /* N64 +0x7C6 */
+    s16 in_game;  /* N64 +0x7C8 */
     s16 s7CA;  /* N64 +0x7CA */
     s8 kind;  /* N64 +0x7CC */
     s8 tune;  /* N64 +0x7CD */
@@ -4531,11 +4517,11 @@ struct Car {
     s16 last_cp;  /* N64 +0x7E2 */
     s16 next_cp;  /* N64 +0x7E4 */
     s16 drone_target;  /* N64 +0x7E6 */
-    s8 laps_7E8;  /* N64 +0x7E8 */
+    s8 laps;  /* N64 +0x7E8 */
     s8 cp_side;  /* N64 +0x7E9 */
     s8 done_a;  /* N64 +0x7EA */
     s8 done_b;  /* N64 +0x7EB */
-    f32 drone_scale_7EC;  /* N64 +0x7EC */
+    f32 drone_scale;  /* N64 +0x7EC */
     f32 time_boost;  /* N64 +0x7F0 */
     f32 time_fudge_7F4_;  /* N64 +0x7F4 */
     f32 level_vj_level;  /* N64 +0x7F8 */
@@ -4556,16 +4542,16 @@ struct cameras_t {
 
 /* View: 152 bytes native, 152 bytes N64 */
 struct View {
-    f32 rot_0[9];  /* N64 +0x0 */
-    f32 pos_24[3];  /* N64 +0x24 */
-    f32 rot_30[9];  /* N64 +0x30 */
+    f32 orientation[9];  /* N64 +0x0 */
+    f32 eye[3];  /* N64 +0x24 */
+    f32 mirror_rot[9];  /* N64 +0x30 */
     f32 mirror_x;  /* N64 +0x54 */
     f32 mirror_y;  /* N64 +0x58 */
     f32 mirror_z;  /* N64 +0x5C */
     f32 right[3];  /* N64 +0x60 */
     f32 up[3];  /* N64 +0x6C */
     f32 forward[3];  /* N64 +0x78 */
-    f32 v84_84[3];  /* N64 +0x84 */
+    f32 eye_smoothed[3];  /* N64 +0x84 */
     f32 spring_save;  /* N64 +0x90 */
     s8 player;  /* N64 +0x94 */
 };
@@ -4657,16 +4643,6 @@ struct unlock_frames_t {
     u8 item5;  /* N64 +0x5 */
 };
 
-/* arr_80150F88_t: 2 bytes native, 96 bytes N64 */
-struct arr_80150F88_t {
-    u16 unk_5C;  /* N64 +0x5C */
-};
-
-/* arr_80151410_t: 2 bytes native, 64 bytes N64 */
-struct arr_80151410_t {
-    u16 unk_3C;  /* N64 +0x3C */
-};
-
 /* coins_t: 8 bytes native, 857 bytes N64 */
 struct coins_t {
     s32 next_number_special;  /* N64 +0x0 */
@@ -4688,15 +4664,15 @@ struct places_t {
     s8 player;  /* N64 +0x0 */
 };
 
-/* arr_80151AE8_t: 16 bytes native, 8 bytes N64 */
-struct arr_80151AE8_t {
+/* TextureBank: 16 bytes native, 8 bytes N64 */
+struct TextureBank {
     NlTexture *first;  /* N64 +0x0 */
     s32 count;  /* N64 +0x4 */
 };
 
 /* cp_hdr_t: 10 bytes native, 10 bytes N64 */
 struct cp_hdr_t {
-    s16 unk_0;  /* N64 +0x0 */
+    s16 start_time;  /* N64 +0x0 */
     s16 loop_checkpoint;  /* N64 +0x2 */
     s16 finish_checkpoint;  /* N64 +0x4 */
     s16 arming_checkpoint;  /* N64 +0x6 */
@@ -4705,17 +4681,17 @@ struct cp_hdr_t {
 
 /* Checkpoint: 64 bytes native, 80 bytes N64 */
 struct Checkpoint {
-    f32 pos_0[3];  /* N64 +0x0 */
-    f32 normal_C[3];  /* N64 +0xC */
+    f32 pos[3];  /* N64 +0x0 */
+    f32 normal[3];  /* N64 +0xC */
     s32 radius2;  /* N64 +0x18 */
     s16 flags;  /* N64 +0x1C */
     s16 timer_a;  /* N64 +0x1E */
     s16 timer_b;  /* N64 +0x20 */
     s16 node;  /* N64 +0x22 */
     s16 first_point_24_;  /* N64 +0x24 */
-    s16 raw_26[3];  /* N64 +0x26 */
+    s16 first_point_alt[3];  /* N64 +0x26 */
     s16 second_point;  /* N64 +0x2C */
-    s16 raw_2E[4];  /* N64 +0x2E */
+    s16 second_point_rest[4];  /* N64 +0x2E */
     s16 index;  /* N64 +0x36 */
     u8 tail_bytes[2];  /* N64 +0x4A */
     f32 seglen;  /* N64 +0x4C */
@@ -4723,7 +4699,7 @@ struct Checkpoint {
 
 /* g_segs_t: 4 bytes native, 124 bytes N64 */
 struct g_segs_t {
-    u32 unk_0;  /* N64 +0x0 */
+    u32 table_addr;  /* N64 +0x0 */
 };
 
 /* StuntScore: 116 bytes native, 120 bytes N64 */
@@ -4737,7 +4713,7 @@ struct StuntScore {
     s32 key;  /* N64 +0x14 */
     s32 count;  /* N64 +0x18 */
     s32 lastcode;  /* N64 +0x1C */
-    s16 cnt_20[10];  /* N64 +0x20 */
+    s16 cnt[10];  /* N64 +0x20 */
     s16 prevcnt[10];  /* N64 +0x34 */
     s16 hist[10];  /* N64 +0x48 */
     f32 wing;  /* N64 +0x60 */
@@ -4753,9 +4729,9 @@ struct StuntScore {
 
 /* prev_pos_t: 12 bytes native, 12 bytes N64 */
 struct prev_pos_t {
-    f32 unk_0;  /* N64 +0x0 */
-    f32 unk_4;  /* N64 +0x4 */
-    f32 unk_8;  /* N64 +0x8 */
+    f32 x;  /* N64 +0x0 */
+    f32 y;  /* N64 +0x4 */
+    f32 z;  /* N64 +0x8 */
 };
 
 /* zlib_dist_code_t: 1 bytes native, 1 bytes N64 */
@@ -4775,12 +4751,12 @@ struct team_kills_t {
 
 /* elimination_timer_t: 4 bytes native, 5 bytes N64 */
 struct elimination_timer_t {
-    f32 unk_0;  /* N64 +0x0 */
+    f32 elapsed;  /* N64 +0x0 */
 };
 
 /* movcoll_item_count_t: 2 bytes native, 8 bytes N64 */
 struct movcoll_item_count_t {
-    u16 unk_0_0;  /* N64 +0x0 */
+    u16 count;  /* N64 +0x0 */
 };
 
 /* slot_table_t: 8 bytes native, 4 bytes N64 */
@@ -4801,8 +4777,8 @@ struct chase_cam_t {
     f32 offset_dir_scale;  /* N64 +0x0 */
 };
 
-/* chase_cam_801526F8_t: 4 bytes native, 4 bytes N64 */
-struct chase_cam_801526F8_t {
+/* chase_cam_axis_t: 4 bytes native, 4 bytes N64 */
+struct chase_cam_axis_t {
     f32 offset_axis_scale;  /* N64 +0x0 */
 };
 
@@ -4811,8 +4787,8 @@ struct rear_view_blend_t {
     f32 blend;  /* N64 +0x0 */
 };
 
-/* track_801527A4_t: 48 bytes native, 17819 bytes N64 */
-struct track_801527A4_t {
+/* track_state_block_t: 48 bytes native, 17819 bytes N64 */
+struct track_state_block_t {
     u16 vertex_count;  /* N64 +0x0 */
     s16 sched_row;  /* N64 +0x1764 */
     s16 ai_cursor;  /* N64 +0x179C */
@@ -4825,7 +4801,7 @@ struct track_801527A4_t {
     s8 variant;  /* N64 +0x19F8 */
     f32 wrong_way_time[4];  /* N64 +0x1C14 */
     s16 nslots;  /* N64 +0x1C26 */
-    s32 unk_0_2A44;  /* N64 +0x2A44 */
+    s32 frame_callback_0;  /* N64 +0x2A44 */
 };
 
 /* heap_t: 4 bytes native, 4 bytes N64 */
@@ -4835,15 +4811,15 @@ struct heap_t {
 
 /* ai_list_t: 2 bytes native, 2 bytes N64 */
 struct ai_list_t {
-    s16 car_index_0;  /* N64 +0x0 */
+    s16 car_index;  /* N64 +0x0 */
 };
 
 /* CarData: 472 bytes native, 952 bytes N64 */
 struct CarData {
-    u32 unk_0;  /* N64 +0x0 */
-    f32 time_4;  /* N64 +0x4 */
+    u32 lasttime;  /* N64 +0x0 */
+    f32 time;  /* N64 +0x4 */
     f32 pos[3];  /* N64 +0x8 */
-    f32 dir_14[3];  /* N64 +0x14 */
+    f32 vel[3];  /* N64 +0x14 */
     f32 dr_vel_x;  /* N64 +0x20 */
     f32 dr_vel_y;  /* N64 +0x24 */
     f32 dr_vel_z;  /* N64 +0x28 */
@@ -4861,13 +4837,13 @@ struct CarData {
     f32 dr_tirepos_1_x;  /* N64 +0x80 */
     f32 dr_tirepos_1_y;  /* N64 +0x84 */
     f32 dr_tirepos_1_z;  /* N64 +0x88 */
-    f32 dr_tirepos_2_x_8C;  /* N64 +0x8C */
-    f32 dr_tirepos_2_y_90;  /* N64 +0x90 */
-    f32 dr_tirepos_2_z_94;  /* N64 +0x94 */
+    f32 dr_tirepos_2_x;  /* N64 +0x8C */
+    f32 dr_tirepos_2_y;  /* N64 +0x90 */
+    f32 dr_tirepos_2_z;  /* N64 +0x94 */
     f32 dr_tirepos_3_x;  /* N64 +0x98 */
     f32 dr_tirepos_3_y;  /* N64 +0x9C */
     f32 dr_tirepos_3_z;  /* N64 +0xA0 */
-    f32 V_A4[3];  /* N64 +0xA4 */
+    f32 V[3];  /* N64 +0xA4 */
     f32 TIRER_0_TIRER[3];  /* N64 +0xB0 */
     f32 TIRER_1_x;  /* N64 +0xBC */
     f32 TIRER_1_y;  /* N64 +0xC0 */
@@ -4878,17 +4854,17 @@ struct CarData {
     f32 TIRER_3_TIRER[3];  /* N64 +0xD4 */
     f32 roll_E0_;  /* N64 +0xE0 */
     f32 pitch_E4_;  /* N64 +0xE4 */
-    union { u32 flags_E8; s32 appearance_E8_; };  /* N64 +0xE8 */
+    union { u32 flags; s32 appearance_E8_; };  /* N64 +0xE8 */
     s8 data_valid_EC_;  /* N64 +0xEC */
     s8 respawn_event;  /* N64 +0xED */
-    s8 place_EE;  /* N64 +0xEE */
-    s8 place_locked_EF;  /* N64 +0xEF */
+    s8 place;  /* N64 +0xEE */
+    s8 place_locked;  /* N64 +0xEF */
     f32 fintime;  /* N64 +0xF0 */
-    union { s32 model_F4; struct { s16 pose_node; }; };  /* N64 +0xF4 */
-    union { s32 mph_F8; struct { s16 branch; s16 mph_F8_; }; };  /* N64 +0xF8 */
+    union { s32 objnum; struct { s16 pose_node; }; };  /* N64 +0xF4 */
+    union { s32 mph_branch; struct { s16 branch; s16 mph_F8_; }; };  /* N64 +0xF8 */
     s16 node;  /* N64 +0xFC */
     s16 mainnode;  /* N64 +0xFE */
-    f32 distance_100;  /* N64 +0x100 */
+    f32 distance;  /* N64 +0x100 */
     f32 last_distance;  /* N64 +0x104 */
     f32 odo;  /* N64 +0x108 */
     f32 wreck_time;  /* N64 +0x10C */
@@ -4898,7 +4874,7 @@ struct CarData {
     u8 _pad_0x1AA[0x2];  /* N64 +0x1AA */
     u8 _pad_0x231[0x3];  /* N64 +0x231 */
     s8 pl_active;  /* N64 +0x308 */
-    s8 collidable_309;  /* N64 +0x309 */
+    s8 collidable;  /* N64 +0x309 */
     f32 collide_time_30C_;  /* N64 +0x30C */
     s8 collide_state_310_;  /* N64 +0x310 */
     s8 collide_count_311_;  /* N64 +0x311 */
@@ -4907,9 +4883,9 @@ struct CarData {
     f32 cross;  /* N64 +0x31C */
     f32 nav_seg_len;  /* N64 +0x320 */
     f32 nav_target_speed;  /* N64 +0x324 */
-    f32 nav_target_328;  /* N64 +0x328 */
-    f32 unk_32C;  /* N64 +0x32C */
-    f32 unk_330;  /* N64 +0x330 */
+    f32 nav_target_x;  /* N64 +0x328 */
+    f32 nav_target_y;  /* N64 +0x32C */
+    f32 nav_target_z;  /* N64 +0x330 */
     f32 nav_switch_time;  /* N64 +0x334 */
     union { s32 nav_point; struct { s16 nav_switch_flag; }; };  /* N64 +0x338 */
     s32 route;  /* N64 +0x33C */
@@ -4925,7 +4901,7 @@ struct CarData {
     s8 pl_excluded;  /* N64 +0x359 */
     s8 in_tunnel;  /* N64 +0x35A */
     s8 pl_car;  /* N64 +0x35B */
-    s8 slot_35C;  /* N64 +0x35C */
+    s8 view_slot;  /* N64 +0x35C */
     s8 render_state;  /* N64 +0x35D */
     s8 saved_render_state;  /* N64 +0x35E */
     s8 hidden;  /* N64 +0x35F */
@@ -4934,7 +4910,7 @@ struct CarData {
     f32 vx;  /* N64 +0x368 */
     f32 vy;  /* N64 +0x36C */
     f32 vz;  /* N64 +0x370 */
-    f32 scale_374[3];  /* N64 +0x374 */
+    f32 flame_scale[3];  /* N64 +0x374 */
     PlayerRec *pl_input;  /* N64 +0x380 */
     s8 pl_weapon;  /* N64 +0x384 */
     s8 pl_ammo;  /* N64 +0x385 */
@@ -4963,9 +4939,9 @@ struct SlotStatus {
     u8 car_type;  /* N64 +0x2 */
     u8 tune_3_;  /* N64 +0x3 */
     u8 variant_4_;  /* N64 +0x4 */
-    u8 selection_5;  /* N64 +0x5 */
+    u8 start_place;  /* N64 +0x5 */
     u8 flags_6_;  /* N64 +0x6 */
-    u8 kind_7;  /* N64 +0x7 */
+    u8 kind;  /* N64 +0x7 */
 };
 
 /* ai_prev_t: 12 bytes native, 12 bytes N64 */
@@ -4978,17 +4954,13 @@ struct ai_base_t {
     u8 _pad_0x0[0xC];  /* N64 +0x0 */
 };
 
-/* circuit_schedule_t: 3 bytes native, 5 bytes N64 */
+/* circuit_schedule_t: 5 bytes native, 5 bytes N64 */
 struct circuit_schedule_t {
     u8 track;  /* N64 +0x0 */
     u8 direction;  /* N64 +0x1 */
     u8 mirror;  /* N64 +0x2 */
-};
-
-/* arr_801543D8_t: 2 bytes native, 5 bytes N64 */
-struct arr_801543D8_t {
-    u8 unk_3;  /* N64 +0x3 */
-    u8 unk_4;  /* N64 +0x4 */
+    u8 fog_level;  /* N64 +0x3 */
+    u8 wind_level;  /* N64 +0x4 */
 };
 
 /* gShadowTextureId_t: 76 bytes native, 76 bytes N64 */
@@ -5007,18 +4979,18 @@ struct circuit_t {
     u32 seed;  /* N64 +0x30 */
 };
 
-/* arr_80155178_t: 12 bytes native, 12 bytes N64 */
-struct arr_80155178_t {
-    f32 unk_0;  /* N64 +0x0 */
-    f32 unk_4;  /* N64 +0x4 */
-    f32 unk_8;  /* N64 +0x8 */
+/* ChaseOffsetDir: 12 bytes native, 12 bytes N64 */
+struct ChaseOffsetDir {
+    f32 x;  /* N64 +0x0 */
+    f32 y;  /* N64 +0x4 */
+    f32 z;  /* N64 +0x8 */
 };
 
-/* arr_801551A8_t: 12 bytes native, 12 bytes N64 */
-struct arr_801551A8_t {
-    f32 unk_0;  /* N64 +0x0 */
-    f32 unk_4;  /* N64 +0x4 */
-    f32 unk_8;  /* N64 +0x8 */
+/* ChaseLiftDir: 12 bytes native, 12 bytes N64 */
+struct ChaseLiftDir {
+    f32 x;  /* N64 +0x0 */
+    f32 y;  /* N64 +0x4 */
+    f32 z;  /* N64 +0x8 */
 };
 
 /* chase_follow_timer_t: 4 bytes native, 4 bytes N64 */
@@ -5054,16 +5026,16 @@ struct edge_t {
 
 /* StuntTrick: 120 bytes native, 124 bytes N64 */
 struct StuntTrick {
-    union { s32 flags_0; u32 flags_0_; };  /* N64 +0x0 */
-    f32 unk_4;  /* N64 +0x4 */
-    f32 unk_8;  /* N64 +0x8 */
-    f32 unk_C;  /* N64 +0xC */
-    f32 unk_10;  /* N64 +0x10 */
+    union { s32 flags; u32 flags_0_; };  /* N64 +0x0 */
+    f32 roll_acc_x;  /* N64 +0x4 */
+    f32 roll_acc_y;  /* N64 +0x8 */
+    f32 roll_acc_z;  /* N64 +0xC */
+    f32 flip_acc_x;  /* N64 +0x10 */
     f32 flip_acc_y;  /* N64 +0x14 */
     f32 flip_acc_z;  /* N64 +0x18 */
     f32 spin_acc_x;  /* N64 +0x1C */
     f32 spin_acc_y;  /* N64 +0x20 */
-    f32 unk_24;  /* N64 +0x24 */
+    f32 spin_acc_z;  /* N64 +0x24 */
     f32 spin_acc[3];  /* N64 +0x28 */
     f32 air_start;  /* N64 +0x34 */
     f32 air_end;  /* N64 +0x38 */
@@ -5104,19 +5076,19 @@ struct PadState {
     u32 buttons;  /* N64 +0x4 */
     u8 sx;  /* N64 +0x8 */
     s8 sy;  /* N64 +0x9 */
-    u8 unk_a;  /* N64 +0xA */
-    u8 unk_b;  /* N64 +0xB */
+    u8 unused_a;  /* N64 +0xA */
+    u8 unused_b;  /* N64 +0xB */
     u8 throttle;  /* N64 +0xC */
     u8 brake;  /* N64 +0xD */
 };
 
-/* arr_80157248_t: 6 bytes native, 16 bytes N64 */
-struct arr_80157248_t {
-    s16 v_0[3];  /* N64 +0x0 */
+/* BboxVertex: 6 bytes native, 16 bytes N64 */
+struct BboxVertex {
+    s16 pos16[3];  /* N64 +0x0 */
 };
 
-/* hud_options_8015B24C_t: 1 bytes native, 20856 bytes N64 */
-struct hud_options_8015B24C_t {
+/* hud_clock_t: 1 bytes native, 20856 bytes N64 */
+struct hud_clock_t {
     s8 clock_enabled;  /* N64 +0x0 */
 };
 
@@ -5136,14 +5108,14 @@ struct scene_t {
     s16 root;  /* N64 +0x0 */
 };
 
-/* scene_801613B8_t: 4 bytes native, 4 bytes N64 */
-struct scene_801613B8_t {
+/* scene_scale_t: 4 bytes native, 4 bytes N64 */
+struct scene_scale_t {
     f32 view_scale;  /* N64 +0x0 */
 };
 
 /* rates_t: 12 bytes native, 12 bytes N64 */
 struct rates_t {
-    f32 unk_0;  /* N64 +0x0 */
+    f32 x_rate;  /* N64 +0x0 */
     f32 y_rate;  /* N64 +0x4 */
     f32 z_rate;  /* N64 +0x8 */
 };
@@ -5175,8 +5147,8 @@ struct gfx_state_t {
     NlTexture *last_texture;  /* N64 +0x0 */
 };
 
-/* arr_8017A510_t: 80 bytes native, 72 bytes N64 */
-struct arr_8017A510_t {
+/* ViewDesc: 80 bytes native, 72 bytes N64 */
+struct ViewDesc {
     Vp16 *first;  /* N64 +0x0 */
     Rect16 *bounds;  /* N64 +0x4 */
     s32 ortho;  /* N64 +0x8 */
@@ -5321,8 +5293,8 @@ struct fe_ovl_cir_models_t {
     u8 alpha;  /* N64 +0x3C */
 };
 
-/* fe_ovl_803B4638_t: 24 bytes native, 24 bytes N64 */
-struct fe_ovl_803B4638_t {
+/* mode_select_anim_t: 24 bytes native, 24 bytes N64 */
+struct mode_select_anim_t {
     u32 mode_select_snap;  /* N64 +0x0 */
     f32 mode_select_scale;  /* N64 +0x4 */
     f32 mode_select_spacing;  /* N64 +0x8 */
@@ -5356,8 +5328,8 @@ struct fe_ovl_t {
     f32 track_select_spin;  /* N64 +0x2640 */
 };
 
-/* fe_ovl_803B9A84_t: 24 bytes native, 4624 bytes N64 */
-struct fe_ovl_803B9A84_t {
+/* fe_menu_state_t: 24 bytes native, 4624 bytes N64 */
+struct fe_menu_state_t {
     f32 track_select_list_speed;  /* N64 +0xDD8 */
     f32 track_select_row_speed;  /* N64 +0xDF8 */
     f32 mode_select_marker_speed;  /* N64 +0x1194 */
@@ -5470,8 +5442,8 @@ struct fe_ovl_pak_screen_t {
     u32 port_status;  /* N64 +0x0 */
 };
 
-/* fe_ovl_pak_screen_803BA830_t: 4 bytes native, 4 bytes N64 */
-struct fe_ovl_pak_screen_803BA830_t {
+/* pak_port_notes_t: 4 bytes native, 4 bytes N64 */
+struct pak_port_notes_t {
     u32 port_note_count;  /* N64 +0x0 */
 };
 
@@ -5506,14 +5478,14 @@ struct tlut_scratch_t {
     u8 _pad_0x308[0x404];  /* N64 +0x308 */
 };
 
-/* rec57_t: 16 bytes native, 24 bytes N64 */
-struct rec57_t {
-    s8 unk_0;  /* N64 +0x0 */
-    s8 unk_1;  /* N64 +0x1 */
-    u8 unk_4;  /* N64 +0x4 */
-    s32 unk_8;  /* N64 +0x8 */
-    u16 unk_E;  /* N64 +0xE */
-    s32 unk_10;  /* N64 +0x10 */
+/* VoiceSlotView: 16 bytes native, 24 bytes N64 */
+struct VoiceSlotView {
+    s8 in_use;  /* N64 +0x0 */
+    s8 hold;  /* N64 +0x1 */
+    u8 stop_marked;  /* N64 +0x4 */
+    s32 handle;  /* N64 +0x8 */
+    u16 effect_id;  /* N64 +0xE */
+    s32 fx_handle;  /* N64 +0x10 */
 };
 
 /* unk_8038A3E0_t: 4 bytes native, 4 bytes N64 */
@@ -5708,18 +5680,18 @@ struct gc_aud_sched_t {
     u8 _pad_0x0[0x1];  /* N64 +0x0 */
 };
 
-/* unk_80042638_t: 2 bytes native, 2 bytes N64 */
-struct unk_80042638_t {
+/* macro_search_key_t: 2 bytes native, 2 bytes N64 */
+struct macro_search_key_t {
     u16 key;  /* N64 +0x0 */
 };
 
-/* unk_80042670_t: 2 bytes native, 2 bytes N64 */
-struct unk_80042670_t {
+/* curve_search_key_t: 2 bytes native, 2 bytes N64 */
+struct curve_search_key_t {
     u16 key;  /* N64 +0x0 */
 };
 
-/* unk_801141A4_t: 12 bytes native, 12 bytes N64 */
-struct unk_801141A4_t {
+/* default_view_target_t: 12 bytes native, 12 bytes N64 */
+struct default_view_target_t {
     f32 x;  /* N64 +0x0 */
     f32 y;  /* N64 +0x4 */
     f32 z;  /* N64 +0x8 */
@@ -5754,12 +5726,12 @@ struct heap_80097798_1088 {
     u8 table_count;  /* N64 +0xC */
 };
 
-/* heap_80097798_1194272: 56 bytes native, 1194272 bytes N64, heap allocation of 1194272 bytes */
-struct heap_80097798_1194272 {
+/* VenueSceneBlock: 56 bytes native, 1194272 bytes N64, heap allocation of 1194272 bytes */
+struct VenueSceneBlock {
     u8 _pad_0x0[0x10];  /* N64 +0x0 */
     union { s32 flags_s32; u32 flags_u32; };  /* N64 +0x10 */
     union { f32 _pad_0x14; struct { s16 id; s16 count; }; };  /* N64 +0x14 */
-    heap_80097798_1194272 *keys;  /* N64 +0x1C */
+    VenueSceneBlock *keys;  /* N64 +0x1C */
     u32 current_ctl;  /* N64 +0x20 */
     u8 _pad_0x34[0x4];  /* N64 +0x34 */
     f32 duration;  /* N64 +0x38 */
@@ -5829,17 +5801,17 @@ struct heap_80097798_160512 {
     u16 frac;  /* N64 +0x1E */
 };
 
-/* heap_80097798_16416: 24 bytes native, 16416 bytes N64, heap allocation of 16416 bytes */
-struct heap_80097798_16416 {
+/* BlitTexture: 24 bytes native, 16416 bytes N64, heap allocation of 16416 bytes */
+struct BlitTexture {
     u8 _pad_0x0[0x1];  /* N64 +0x0 */
     u16 width;  /* N64 +0x10 */
     u16 height;  /* N64 +0x12 */
     union { s32 table; struct { s16 palette; u8 fmt; u8 siz; }; };  /* N64 +0x14 */
-    heap_80097798_16416 *image;  /* N64 +0x18 */
+    BlitTexture *image;  /* N64 +0x18 */
 };
 
-/* heap_80097798_17056: 40 bytes native, 17056 bytes N64, heap allocation of 17056 bytes */
-struct heap_80097798_17056 {
+/* PlacementKeyBlock: 40 bytes native, 17056 bytes N64, heap allocation of 17056 bytes */
+struct PlacementKeyBlock {
     union { u32 _pad_0x0; struct { u8 flags; }; };  /* N64 +0x0 */
     f32 minx;  /* N64 +0x4 */
     f32 maxx;  /* N64 +0x8 */
@@ -5909,8 +5881,8 @@ struct heap_80097798_30656 {
     u32 points;  /* N64 +0xC */
 };
 
-/* heap_80097798_351456: 56 bytes native, 351456 bytes N64, heap allocation of 351456 bytes */
-struct heap_80097798_351456 {
+/* RoadResource: 56 bytes native, 351456 bytes N64, heap allocation of 351456 bytes */
+struct RoadResource {
     union { s16 vtx_x; u16 poly_type; };  /* N64 +0x0 */
     union { s16 vtx_y; u16 poly_cnt; struct { u8 cell_mask; }; };  /* N64 +0x2 */
     s16 vtx_z;  /* N64 +0x4 */
@@ -5975,10 +5947,10 @@ struct heap_80097798_93312 {
     u32 flags;  /* N64 +0x1C */
 };
 
-/* heap_800992AC_384: 72 bytes native, 384 bytes N64, heap allocation of 384 bytes */
-struct heap_800992AC_384 {
-    heap_800992AC_384 *link_next;  /* N64 +0x0 */
-    heap_800992AC_384 *link_prev;  /* N64 +0x4 */
+/* EventNode: 72 bytes native, 384 bytes N64, heap allocation of 384 bytes */
+struct EventNode {
+    EventNode *link_next;  /* N64 +0x0 */
+    EventNode *link_prev;  /* N64 +0x4 */
     u32 handle;  /* N64 +0x8 */
     u8 busy;  /* N64 +0xC */
     u8 active;  /* N64 +0xD */
@@ -5996,52 +5968,52 @@ struct heap_800992AC_384 {
     s32 link;  /* N64 +0x38 */
 };
 
-/* heap_800992AC_5440: 88 bytes native, 5440 bytes N64, heap allocation of 5440 bytes */
-struct heap_800992AC_5440 {
-    heap_800992AC_5440 *next_node;  /* N64 +0x0 */
-    heap_800992AC_5440 *prev_node;  /* N64 +0x4 */
+/* SndNode: 88 bytes native, 5440 bytes N64, heap allocation of 5440 bytes */
+struct SndNode {
+    SndNode *next_node;  /* N64 +0x0 */
+    SndNode *prev_node;  /* N64 +0x4 */
     SndNodeList *owner_list;  /* N64 +0x8 */
     u32 tag;  /* N64 +0xC */
     union { s32 state_s32; u32 state_u32; };  /* N64 +0x10 */
-    union { s32 mode; u32 unk_14; };  /* N64 +0x14 */
-    union { s8 unk_18_s8; u8 unk_18_u8; };  /* N64 +0x18 */
+    union { s32 mode; u32 mode_u32; };  /* N64 +0x14 */
+    union { s8 paused_s8; u8 paused_u8; };  /* N64 +0x18 */
     s8 looped;  /* N64 +0x19 */
     u8 msg_count;  /* N64 +0x1A */
-    u8 unk_1b;  /* N64 +0x1B */
+    u8 base_priority;  /* N64 +0x1B */
     s32 priority;  /* N64 +0x1C */
     f32 start;  /* N64 +0x20 */
     f32 pos_x;  /* N64 +0x24 */
     f32 pos_y;  /* N64 +0x28 */
     f32 pos_z;  /* N64 +0x2C */
     f32 pos_w;  /* N64 +0x30 */
-    u32 unk_34;  /* N64 +0x34 */
-    u32 unk_38;  /* N64 +0x38 */
+    u32 sound_index;  /* N64 +0x34 */
+    u32 owner_slot;  /* N64 +0x38 */
     union { s32 voice_link; u32 voice_handle; };  /* N64 +0x3C */
-    heap_800C84FC_2816 *camera;  /* N64 +0x40 */
+    VoiceEntity *camera;  /* N64 +0x40 */
 };
 
-/* heap_800992AC_960: 24 bytes native, 960 bytes N64, heap allocation of 960 bytes */
-struct heap_800992AC_960 {
-    heap_800992AC_960 *child;  /* N64 +0x0 */
-    heap_800992AC_960 *next;  /* N64 +0x4 */
-    heap_800992AC_5440 *sound;  /* N64 +0x8 */
+/* SndPriorityNode: 24 bytes native, 960 bytes N64, heap allocation of 960 bytes */
+struct SndPriorityNode {
+    SndPriorityNode *child;  /* N64 +0x0 */
+    SndPriorityNode *next;  /* N64 +0x4 */
+    SndNode *sound;  /* N64 +0x8 */
 };
 
-/* heap_800A4CB8_1536: 48 bytes native, 1536 bytes N64, heap allocation of 1536 bytes */
-struct heap_800A4CB8_1536 {
-    heap_800A4CB8_1536 *next_link;  /* N64 +0x0 */
-    heap_800A4CB8_1536 *prev_link;  /* N64 +0x4 */
+/* VoiceReq: 48 bytes native, 1536 bytes N64, heap allocation of 1536 bytes */
+struct VoiceReq {
+    VoiceReq *next_link;  /* N64 +0x0 */
+    VoiceReq *prev_link;  /* N64 +0x4 */
     u8 kind;  /* N64 +0x8 */
     u8 busy;  /* N64 +0x9 */
-    heap_800A4CB8_384 *key_s32;  /* N64 +0xC */
+    VoiceSlot *key_s32;  /* N64 +0xC */
     union { f32 value; u32 value_bits; };  /* N64 +0x10 */
     union { f32 stream; u32 stream_bits; };  /* N64 +0x14 */
     f32 priority;  /* N64 +0x18 */
     union { f32 route; u32 route_bits; };  /* N64 +0x1C */
 };
 
-/* heap_800A4CB8_384: 20 bytes native, 384 bytes N64, heap allocation of 384 bytes */
-struct heap_800A4CB8_384 {
+/* VoiceSlot: 20 bytes native, 384 bytes N64, heap allocation of 384 bytes */
+struct VoiceSlot {
     u8 in_use;  /* N64 +0x0 */
     s8 hold;  /* N64 +0x1 */
     s8 stopping;  /* N64 +0x2 */
@@ -6062,7 +6034,7 @@ struct heap_800B2DF8_1216 {
 
 /* heap_800B2DF8_1536: 40 bytes native, 1536 bytes N64, heap allocation of 1536 bytes */
 struct heap_800B2DF8_1536 {
-    heap_80097798_1194272 *scene;  /* N64 +0x0 */
+    VenueSceneBlock *scene;  /* N64 +0x0 */
     f32 t;  /* N64 +0x4 */
     s16 idx;  /* N64 +0xC */
     u16 mode;  /* N64 +0xE */
@@ -6077,26 +6049,26 @@ struct heap_800B2DF8_832 {
     MovcollRec *record;  /* N64 +0x0 */
 };
 
-/* heap_800C84FC_2816: 56 bytes native, 2816 bytes N64, heap allocation of 2816 bytes */
-struct heap_800C84FC_2816 {
-    heap_800C84FC_2816 *next;  /* N64 +0x0 */
-    heap_800C84FC_2816 *prev;  /* N64 +0x4 */
+/* VoiceEntity: 56 bytes native, 2816 bytes N64, heap allocation of 2816 bytes */
+struct VoiceEntity {
+    VoiceEntity *next;  /* N64 +0x0 */
+    VoiceEntity *prev;  /* N64 +0x4 */
     s8 active;  /* N64 +0x8 */
     s8 queued;  /* N64 +0x9 */
-    f32 x_c;  /* N64 +0xC */
-    f32 y_10;  /* N64 +0x10 */
+    f32 x;  /* N64 +0xC */
+    f32 y;  /* N64 +0x10 */
     f32 z;  /* N64 +0x14 */
     f32 volume;  /* N64 +0x18 */
-    f32 x_1c;  /* N64 +0x1C */
-    f32 y_20;  /* N64 +0x20 */
+    f32 gain_near;  /* N64 +0x1C */
+    f32 gain_far;  /* N64 +0x20 */
     f32 f36;  /* N64 +0x24 */
     u32 tag;  /* N64 +0x28 */
 };
 
-/* heap_800C84FC_320: 72 bytes native, 320 bytes N64, heap allocation of 320 bytes */
-struct heap_800C84FC_320 {
-    heap_800C84FC_320 *next;  /* N64 +0x0 */
-    heap_800C84FC_320 *prev;  /* N64 +0x4 */
+/* ListenerNode: 72 bytes native, 320 bytes N64, heap allocation of 320 bytes */
+struct ListenerNode {
+    ListenerNode *next;  /* N64 +0x0 */
+    ListenerNode *prev;  /* N64 +0x4 */
     u8 type;  /* N64 +0x8 */
     u8 ready;  /* N64 +0x9 */
     f32 a_x;  /* N64 +0xC */
@@ -6239,10 +6211,10 @@ struct heap_800CDEEC_1600 {
     u8 _pad_0x28[0x4];  /* N64 +0x28 */
 };
 
-/* heap_8010FC80_1920: 32 bytes native, 1920 bytes N64, heap allocation of 1920 bytes */
-struct heap_8010FC80_1920 {
-    heap_8010FC80_1920 *next;  /* N64 +0x0 */
-    heap_8010FC80_1920 *previous;  /* N64 +0x4 */
+/* CodebookNode: 32 bytes native, 1920 bytes N64, heap allocation of 1920 bytes */
+struct CodebookNode {
+    CodebookNode *next;  /* N64 +0x0 */
+    CodebookNode *previous;  /* N64 +0x4 */
     u32 buffer;  /* N64 +0x8 */
     u32 id;  /* N64 +0xC */
     u16 countdown;  /* N64 +0x10 */
@@ -6273,10 +6245,10 @@ struct heap_8010FC80_3328 {
     u8 _pad_0x60[0x1];  /* N64 +0x60 */
 };
 
-/* heap_8010FC80_6144: 32 bytes native, 6144 bytes N64, heap allocation of 6144 bytes */
-struct heap_8010FC80_6144 {
-    heap_8010FC80_6144 *next_node;  /* N64 +0x0 */
-    heap_8010FC80_6144 *prev_node;  /* N64 +0x4 */
+/* SampleCacheLine: 32 bytes native, 6144 bytes N64, heap allocation of 6144 bytes */
+struct SampleCacheLine {
+    SampleCacheLine *next_node;  /* N64 +0x0 */
+    SampleCacheLine *prev_node;  /* N64 +0x4 */
     u32 sample_start;  /* N64 +0x8 */
     u32 tag;  /* N64 +0xC */
     u32 sample_end;  /* N64 +0x10 */
@@ -6339,7 +6311,7 @@ struct EffectNode {
     s16 state;  /* N64 +0x8 */
     void *link;  /* N64 +0xC */
     f32 value;  /* N64 +0x10 */
-    u32 unk_14;  /* N64 +0x14 */
+    u32 callback;  /* N64 +0x14 */
 };
 
 /* SndCmdSlot: 32 bytes native, 24 bytes N64 */
@@ -6351,14 +6323,14 @@ struct SndCmdSlot {
     union { f32 f8; u32 arg08; };  /* N64 +0x8 */
     union { f32 f12; struct { u8 _pad_f12_0_0[2]; s8 byte0D; s8 byte0C; }; };  /* N64 +0xC */
     f32 f16;  /* N64 +0x10 */
-    heap_800992AC_5440 *node;  /* N64 +0x14 */
+    SndNode *node;  /* N64 +0x14 */
 };
 
 /* Blit: 88 bytes native, 64 bytes N64 */
 struct Blit {
     u8 *name;  /* N64 +0x0 */
     void *image;  /* N64 +0x4 */
-    union { heap_80097798_16416 *info; BlitFn draw; };  /* N64 +0x8 */
+    union { BlitTexture *info; BlitFn draw; };  /* N64 +0x8 */
     u16 tex_index;  /* N64 +0xC */
     s16 x;  /* N64 +0xE */
     s16 y;  /* N64 +0x10 */
@@ -6376,9 +6348,9 @@ struct Blit {
     s16 color;  /* N64 +0x24 */
     BlitFn anim_func;  /* N64 +0x28 */
     u32 anim_id;  /* N64 +0x2C */
-    s32 unk_30;  /* N64 +0x30 */
+    s32 user_word;  /* N64 +0x30 */
     u16 render_slot;  /* N64 +0x34 */
-    s32 unk_38;  /* N64 +0x38 */
+    s32 spare;  /* N64 +0x38 */
     Blit *child;  /* N64 +0x3C */
 };
 
@@ -6454,7 +6426,7 @@ struct AudioState {
     u16 decay_count;  /* N64 +0x22 */
     f32 sustain;  /* N64 +0x24 */
     u16 release_count;  /* N64 +0x28 */
-    u32 unk_2c;  /* N64 +0x2C */
+    u32 sample_data;  /* N64 +0x2C */
     u32 length;  /* N64 +0x30 */
     u32 loop_start;  /* N64 +0x34 */
     u32 loop_length;  /* N64 +0x38 */
@@ -6489,8 +6461,8 @@ struct SampleRecord {
 /* FxDescriptor: 12 bytes native, 12 bytes N64 */
 struct FxDescriptor {
     u16 key;  /* N64 +0x0 */
-    u16 unk_2;  /* N64 +0x2 */
-    u32 unk_4;  /* N64 +0x4 */
+    u16 macro_id_high;  /* N64 +0x2 */
+    u32 macro_id_low_defaults;  /* N64 +0x4 */
     u8 flags;  /* N64 +0x8 */
     u8 parameter;  /* N64 +0x9 */
     u8 _pad_0xA[0x2];  /* N64 +0xA */
@@ -6660,8 +6632,8 @@ struct VoiceState {
     u8 output_level;  /* N64 +0xC2 */
     u8 output_level_lo;  /* N64 +0xC3 */
     ControlInput input[9];  /* N64 +0xC4 */
-    u32 lfo_vj_phase;  /* N64 +0x168 */
-    u32 lfo_vj_period_16C;  /* N64 +0x16C */
+    u32 lfo_0_phase;  /* N64 +0x168 */
+    u32 lfo_0_period;  /* N64 +0x16C */
     s16 lfo170;  /* N64 +0x170 */
     u32 lfo_1_phase;  /* N64 +0x174 */
     u32 lfo_1_period;  /* N64 +0x178 */
@@ -6709,7 +6681,7 @@ struct RankIds {
     void *id[15];  /* N64 +0x0 */
 };
 
-/* RankWeights: 92 bytes native, 96 bytes N64 */
+/* RankWeights: 96 bytes native, 96 bytes N64 */
 struct RankWeights {
     u32 checksum;  /* N64 +0x0 */
     f32 weight[15];  /* N64 +0x4 */
@@ -6724,6 +6696,7 @@ struct RankWeights {
     u16 flag_all_samples_count;  /* N64 +0x52 */
     u16 updates;  /* N64 +0x54 */
     u32 distance;  /* N64 +0x58 */
+    u16 flags;  /* N64 +0x5C */
 };
 
 /* CheckpointCellsTail: 18 bytes native, 80 bytes N64 */
@@ -6743,10 +6716,10 @@ struct SkidPool {
 
 /* CarPartSlot: 64 bytes native, 64 bytes N64 */
 struct CarPartSlot {
-    s32 id_0[4];  /* N64 +0x0 */
-    s32 body_10;  /* N64 +0x10 */
+    s32 model_nodes[4];  /* N64 +0x0 */
+    s32 companion_node_a;  /* N64 +0x10 */
     s32 node;  /* N64 +0x14 */
-    u32 unk_18;  /* N64 +0x18 */
+    u32 hud_node;  /* N64 +0x18 */
     s32 details_1C_[9];  /* N64 +0x1C */
 };
 
@@ -6829,7 +6802,7 @@ struct CarSlot {
 struct PromptBox {
     s8 busy;  /* N64 +0x0 */
     s8 enabled;  /* N64 +0x1 */
-    s8 unk_2;  /* N64 +0x2 */
+    s8 option_b_selected;  /* N64 +0x2 */
     s8 player;  /* N64 +0x3 */
     u8 primary[4];  /* N64 +0x4 */
     u8 secondary[4];  /* N64 +0x8 */
@@ -6837,7 +6810,7 @@ struct PromptBox {
     s8 present;  /* N64 +0x10 */
     s32 mode;  /* N64 +0x14 */
     s16 arg[4];  /* N64 +0x18 */
-    s32 unk_20;  /* N64 +0x20 */
+    s32 edge;  /* N64 +0x20 */
     s32 held;  /* N64 +0x24 */
     u32 deadline;  /* N64 +0x28 */
 };
@@ -6872,15 +6845,15 @@ struct Mtx4F {
 
 /* CarSpec: 184 bytes native, 180 bytes N64 */
 struct CarSpec {
-    f32 unk_C;  /* N64 +0xC */
-    f32 unk_10;  /* N64 +0x10 */
-    f32 unk_14;  /* N64 +0x14 */
+    f32 INVI_x;  /* N64 +0xC */
+    f32 INVI_y;  /* N64 +0x10 */
+    f32 INVI_z;  /* N64 +0x14 */
     f32 springrate[4];  /* N64 +0x18 */
     f32 arspringrate;  /* N64 +0x28 */
     f32 cdamping[4];  /* N64 +0x30 */
     f32 rdamping[4];  /* N64 +0x40 */
-    f32 unk_50;  /* N64 +0x50 */
-    f32 unk_54;  /* N64 +0x54 */
+    f32 steerratio;  /* N64 +0x50 */
+    f32 swtpg;  /* N64 +0x54 */
     f32 drag_quad;  /* N64 +0x58 */
     f32 drag_const;  /* N64 +0x5C */
     TireDesc *tire_info_0;  /* N64 +0x60 */
@@ -6891,10 +6864,10 @@ struct CarSpec {
     f32 tire_pos_y[4];  /* N64 +0x74 */
     f32 tire_positions[4];  /* N64 +0x78 */
     f32 enginvmi;  /* N64 +0xA0 */
-    f32 unk_A4;  /* N64 +0xA4 */
+    f32 dwratio;  /* N64 +0xA4 */
     f32 clutchmaxt;  /* N64 +0xA8 */
-    f32 unk_AC;  /* N64 +0xAC */
-    f32 unk_B0;  /* N64 +0xB0 */
+    f32 upshiftangvel;  /* N64 +0xAC */
+    f32 downshiftangvel;  /* N64 +0xB0 */
 };
 
 /* TireDesc: 24 bytes native, 24 bytes N64 */
@@ -6905,12 +6878,12 @@ struct TireDesc {
 /* CarTuning: 36 bytes native, 44 bytes N64 */
 struct CarTuning {
     f32 rear_blend;  /* N64 +0x0 */
-    f32 unk_8;  /* N64 +0x8 */
-    f32 unk_C;  /* N64 +0xC */
+    f32 torque_gain;  /* N64 +0x8 */
+    f32 trans_ratio_gain;  /* N64 +0xC */
     f32 clutch_gain;  /* N64 +0x10 */
-    f32 unk_14;  /* N64 +0x14 */
-    f32 unk_18;  /* N64 +0x18 */
-    f32 unk_1C;  /* N64 +0x1C */
+    f32 shift_angvel_gain;  /* N64 +0x14 */
+    f32 rear_traction_mul;  /* N64 +0x18 */
+    f32 rear_sideforce_cut;  /* N64 +0x1C */
     f32 scale;  /* N64 +0x20 */
     f32 drift_gain;  /* N64 +0x24 */
 };
@@ -6979,7 +6952,7 @@ struct CarEffectRec {
 
 /* CarParticlePool: 80 bytes native, 400 bytes N64 */
 struct CarParticlePool {
-    s32 handle_0;  /* N64 +0x0 */
+    s32 explosion_node_0;  /* N64 +0x0 */
     s32 handle_1;  /* N64 +0x54 */
     s32 handle_2;  /* N64 +0xA8 */
     s32 handle_3;  /* N64 +0xFC */
@@ -7185,11 +7158,11 @@ struct ResSlot {
     s8 f0;  /* N64 +0x0 */
     s8 loaded;  /* N64 +0x1 */
     u8 active;  /* N64 +0x2 */
-    s8 loaded_3;  /* N64 +0x3 */
+    s8 has_object_tables;  /* N64 +0x3 */
     u8 mode;  /* N64 +0x4 */
     s8 sub;  /* N64 +0x5 */
     u8 type;  /* N64 +0x6 */
-    u32 unk_8;  /* N64 +0x8 */
+    u32 block_size;  /* N64 +0x8 */
     u32 p0C;  /* N64 +0xC */
     u32 w10;  /* N64 +0x10 */
 };
@@ -7500,9 +7473,9 @@ struct GhostHeader {
     s8 wheel_front;  /* N64 +0x14 */
     s8 wheel_rear;  /* N64 +0x15 */
     u8 name[13];  /* N64 +0x16 */
-    u8 raw_35;  /* N64 +0x23 */
+    u8 name_pad;  /* N64 +0x23 */
     s16 cleared_36;  /* N64 +0x24 */
-    u8 raw_38[2];  /* N64 +0x26 */
+    u8 cleared_pad[2];  /* N64 +0x26 */
     s32 ident_a;  /* N64 +0x28 */
     s32 ident_b;  /* N64 +0x2C */
     u32 best_time;  /* N64 +0x30 */
@@ -7879,7 +7852,7 @@ struct CarSndDef {
     f32 pitch2[2];  /* N64 +0x18 */
 };
 
-/* StuntStat: 60 bytes native, 64 bytes N64 */
+/* StuntStat: 64 bytes native, 64 bytes N64 */
 struct StuntStat {
     u32 checksum;  /* N64 +0x0 */
     u32 maximum;  /* N64 +0x4 */
@@ -7888,6 +7861,7 @@ struct StuntStat {
     u16 frames;  /* N64 +0x10 */
     u16 extra;  /* N64 +0x12 */
     u32 counters[10];  /* N64 +0x14 */
+    u16 flags;  /* N64 +0x3C */
 };
 
 /* BattleStat: 12 bytes native, 12 bytes N64 */
@@ -8309,7 +8283,7 @@ struct WheelLimitsRear {
 
 /* CarBox: 8 bytes native, 4 bytes N64 */
 struct CarBox {
-    arr_80116DE4_t *box;  /* N64 +0x0 */
+    UiBox *box;  /* N64 +0x0 */
 };
 
 /* CarRows: 76 bytes native, 76 bytes N64 */
@@ -8329,7 +8303,7 @@ struct CirModel {
 
 /* CarSelectBox: 8 bytes native, 4 bytes N64 */
 struct CarSelectBox {
-    arr_80116DE4_t *box;  /* N64 +0x0 */
+    UiBox *box;  /* N64 +0x0 */
 };
 
 /* CarSelectEntry: 12 bytes native, 12 bytes N64 */
@@ -8654,7 +8628,7 @@ struct PlayersLayout {
 
 /* UiBoxRef: 8 bytes native, 4 bytes N64 */
 struct UiBoxRef {
-    arr_80116DE4_t *box;  /* N64 +0x0 */
+    UiBox *box;  /* N64 +0x0 */
 };
 
 /* ProfileCursor: 8 bytes native, 4 bytes N64 */
@@ -8700,7 +8674,7 @@ struct NameBuffer {
 
 /* BoxSlot: 8 bytes native, 4 bytes N64 */
 struct BoxSlot {
-    arr_80116DE4_t *box;  /* N64 +0x0 */
+    UiBox *box;  /* N64 +0x0 */
 };
 
 /* VoiceReqFreeList: 24 bytes native, 16 bytes N64 */
@@ -8708,8 +8682,8 @@ struct VoiceReqFreeList {
     u8 indirect;  /* N64 +0x0 */
     u8 doubly;  /* N64 +0x1 */
     u32 count;  /* N64 +0x4 */
-    heap_800A4CB8_1536 *head;  /* N64 +0x8 */
-    heap_800A4CB8_1536 *tail;  /* N64 +0xC */
+    VoiceReq *head;  /* N64 +0x8 */
+    VoiceReq *tail;  /* N64 +0xC */
 };
 
 /* LanguageName: 8 bytes native, 4 bytes N64 */
@@ -8896,7 +8870,7 @@ struct BombState {
     u8 ring_alpha[2];  /* N64 +0x7A */
     f32 ring_scale[2];  /* N64 +0x7C */
     s16 frame;  /* N64 +0x84 */
-    u16 unk_86;  /* N64 +0x86 */
+    u16 unused;  /* N64 +0x86 */
 };
 
 /* BombSlots: 40 bytes native, 20 bytes N64 */
@@ -8967,8 +8941,8 @@ struct SndNodeList {
     u8 indirect;  /* N64 +0x0 */
     u8 doubly;  /* N64 +0x1 */
     u32 count;  /* N64 +0x4 */
-    heap_800992AC_5440 *head;  /* N64 +0x8 */
-    heap_800992AC_5440 *tail;  /* N64 +0xC */
+    SndNode *head;  /* N64 +0x8 */
+    SndNode *tail;  /* N64 +0xC */
 };
 
 /* SndCmdQueue: 1024 bytes native, 512 bytes N64 */
@@ -8978,7 +8952,7 @@ struct SndCmdQueue {
 
 /* RumbleBoxSlot: 8 bytes native, 4 bytes N64 */
 struct RumbleBoxSlot {
-    arr_80116DE4_t *box;  /* N64 +0x0 */
+    UiBox *box;  /* N64 +0x0 */
 };
 
 /* CoinIconName: 8 bytes native, 4 bytes N64 */
@@ -9001,8 +8975,8 @@ struct EventList {
     u8 indirect;  /* N64 +0x0 */
     u8 doubly;  /* N64 +0x1 */
     u32 count;  /* N64 +0x4 */
-    heap_800992AC_384 *head;  /* N64 +0x8 */
-    heap_800992AC_384 *tail;  /* N64 +0xC */
+    EventNode *head;  /* N64 +0x8 */
+    EventNode *tail;  /* N64 +0xC */
 };
 
 /* PiList: 16 bytes native, 16 bytes N64 */
@@ -9037,7 +9011,7 @@ struct VoiceHandleState {
 struct SndPriorityTree {
     u32 cmp;  /* N64 +0x0 */
     s32 count;  /* N64 +0x4 */
-    heap_800992AC_960 *root;  /* N64 +0x8 */
+    SndPriorityNode *root;  /* N64 +0x8 */
 };
 
 /* VoicePriorityLink: 4 bytes native, 4 bytes N64 */
@@ -9047,148 +9021,148 @@ struct VoicePriorityLink {
     u16 active;  /* N64 +0x2 */
 };
 
-/* unk_801104B8_t: 120 bytes native, 236 bytes N64 */
-struct unk_801104B8_t {
-    u16 unk_0;  /* N64 +0x0 */
-    u16 unk_40;  /* N64 +0x40 */
-    f32 unk_48_;  /* N64 +0x48 */
+/* audio_options_hi_t: 120 bytes native, 236 bytes N64 */
+struct audio_options_hi_t {
+    u16 rows_8_node_hi;  /* N64 +0x0 */
+    u16 rows_9_node_hi;  /* N64 +0x40 */
+    f32 rows_9_mat;  /* N64 +0x48 */
     u8 _pad_0x4C[0x20];  /* N64 +0x4C */
-    s32 unk_80;  /* N64 +0x80 */
-    f32 unk_88_;  /* N64 +0x88 */
+    s32 rows_10_node;  /* N64 +0x80 */
+    f32 rows_10_mat;  /* N64 +0x88 */
     u8 _pad_0x8C[0x20];  /* N64 +0x8C */
-    u16 unk_C0;  /* N64 +0xC0 */
-    f32 unk_C8_;  /* N64 +0xC8 */
+    u16 rows_11_node_hi;  /* N64 +0xC0 */
+    f32 rows_11_mat;  /* N64 +0xC8 */
     u8 _pad_0xCC[0x20];  /* N64 +0xCC */
 };
 
-/* unk_801140F4_t: 36 bytes native, 89 bytes N64 */
-struct unk_801140F4_t {
-    u32 unk_0;  /* N64 +0x0 */
+/* attract_run_state_t: 36 bytes native, 89 bytes N64 */
+struct attract_run_state_t {
+    u32 countdown_color;  /* N64 +0x0 */
     u8 _pad_0x5[0x7];  /* N64 +0x5 */
     u8 _pad_0x11[0x7];  /* N64 +0x11 */
     u8 _pad_0x1D[0x7];  /* N64 +0x1D */
     u8 _pad_0x29[0x7];  /* N64 +0x29 */
-    s8 unk_58;  /* N64 +0x58 */
+    s8 started;  /* N64 +0x58 */
 };
 
-/* unk_801141A0_t: 4 bytes native, 4 bytes N64 */
-struct unk_801141A0_t {
-    f32 unk_0_;  /* N64 +0x0 */
+/* default_view_up_z_t: 4 bytes native, 4 bytes N64 */
+struct default_view_up_z_t {
+    f32 value;  /* N64 +0x0 */
 };
 
-/* unk_801146EC_t: 5 bytes native, 20 bytes N64 */
-struct unk_801146EC_t {
-    s8 unk_0;  /* N64 +0x0 */
+/* frame_loop_state_t: 5 bytes native, 20 bytes N64 */
+struct frame_loop_state_t {
+    s8 frames_reset_done;  /* N64 +0x0 */
     u8 blit_color[4];  /* N64 +0x10 */
 };
 
-/* unk_801161B8_t: 20 bytes native, 28 bytes N64 */
-struct unk_801161B8_t {
+/* drone_route_cursor_t: 20 bytes native, 28 bytes N64 */
+struct drone_route_cursor_t {
     u8 _pad_0x0[0x4];  /* N64 +0x0 */
     u8 _pad_0xC[0xC];  /* N64 +0xC */
-    s32 unk_18;  /* N64 +0x18 */
+    s32 next_drone_route;  /* N64 +0x18 */
 };
 
-/* unk_8011AD60_t: 24 bytes native, 47 bytes N64 */
-struct unk_8011AD60_t {
-    arr_80116DE4_t *unk_0;  /* N64 +0x0 */
-    arr_80116DE4_t *unk_4;  /* N64 +0x4 */
-    union { u16 unk_2C_; struct { u8 unk_2D; u8 unk_2C; }; };  /* N64 +0x2C */
-    u8 unk_2E_;  /* N64 +0x2E */
+/* shadow_color_and_boxes_t: 24 bytes native, 47 bytes N64 */
+struct shadow_color_and_boxes_t {
+    UiBox *adjust_box_a;  /* N64 +0x0 */
+    UiBox *adjust_box_b;  /* N64 +0x4 */
+    union { u16 shadow_color_rg; struct { u8 shadow_color_g; u8 shadow_color_r; }; };  /* N64 +0x2C */
+    u8 shadow_color_b;  /* N64 +0x2E */
 };
 
-/* unk_8011F6E4_t: 56 bytes native, 63 bytes N64 */
-struct unk_8011F6E4_t {
+/* audio_options_strings_t: 56 bytes native, 63 bytes N64 */
+struct audio_options_strings_t {
     u8 _pad_0x0[0x1];  /* N64 +0x0 */
-    u8 unk_4[3];  /* N64 +0x4 */
-    u8 unk_8;  /* N64 +0x8 */
+    u8 value_str_a[3];  /* N64 +0x4 */
+    u8 value_str_b;  /* N64 +0x8 */
     u8 _pad_0xC[0x33];  /* N64 +0xC */
 };
 
-/* unk_80120288_t: 96 bytes native, 111 bytes N64 */
-struct unk_80120288_t {
-    u8 unk_0[17];  /* N64 +0x0 */
+/* countdown_texture_names_t: 96 bytes native, 111 bytes N64 */
+struct countdown_texture_names_t {
+    u8 names[17];  /* N64 +0x0 */
     u8 _pad_0x20[0x4F];  /* N64 +0x20 */
 };
 
-/* unk_80121DB0_t: 43 bytes native, 44 bytes N64 */
-struct unk_80121DB0_t {
-    u8 unk_0[27];  /* N64 +0x0 */
-    u8 unk_1C[16];  /* N64 +0x1C */
+/* coin_record_names_t: 43 bytes native, 44 bytes N64 */
+struct coin_record_names_t {
+    u8 names[27];  /* N64 +0x0 */
+    u8 normal_coin_name[16];  /* N64 +0x1C */
 };
 
-/* unk_801407F2_t: 6 bytes native, 10 bytes N64 */
-struct unk_801407F2_t {
-    u16 unk_0_;  /* N64 +0x0 */
-    u8 unk_7[3];  /* N64 +0x7 */
+/* road_header_extra_t: 6 bytes native, 10 bytes N64 */
+struct road_header_extra_t {
+    u16 halfword_after_node_count;  /* N64 +0x0 */
+    u8 bytes_after_branch_count[3];  /* N64 +0x7 */
 };
 
-/* unk_80149790_t: 52 bytes native, 88 bytes N64 */
-struct unk_80149790_t {
-    s32 unk_0;  /* N64 +0x0 */
+/* object_tree_chunk_word_t: 52 bytes native, 88 bytes N64 */
+struct object_tree_chunk_word_t {
+    s32 value;  /* N64 +0x0 */
     u8 _pad_0x18[0x18];  /* N64 +0x18 */
     u8 _pad_0x40[0x18];  /* N64 +0x40 */
 };
 
-/* unk_80150EFC_t: 33 bytes native, 60 bytes N64 */
-struct unk_80150EFC_t {
-    s8 unk_0;  /* N64 +0x0 */
+/* catchup_setting_t: 33 bytes native, 60 bytes N64 */
+struct catchup_setting_t {
+    s8 catchup_mode;  /* N64 +0x0 */
     u8 _pad_0x1C[0x20];  /* N64 +0x1C */
 };
 
-/* unk_80151CF2_t: 2 bytes native, 2 bytes N64 */
-struct unk_80151CF2_t {
-    u8 unk_0;  /* N64 +0x0 */
-    u8 unk_1;  /* N64 +0x1 */
+/* checkpoint_header_bytes_t: 2 bytes native, 2 bytes N64 */
+struct checkpoint_header_bytes_t {
+    u8 first_byte;  /* N64 +0x0 */
+    u8 second_byte;  /* N64 +0x1 */
 };
 
-/* unk_801526D8_t: 16 bytes native, 8 bytes N64 */
-struct unk_801526D8_t {
-    u32 unk_0;  /* N64 +0x0 */
-    RoadHeader *unk_4;  /* N64 +0x4 */
+/* audio_and_road_data_t: 16 bytes native, 8 bytes N64 */
+struct audio_and_road_data_t {
+    u32 audio_resources;  /* N64 +0x0 */
+    RoadHeader *road_header;  /* N64 +0x4 */
 };
 
-/* unk_80154188_t: 8 bytes native, 12 bytes N64 */
-struct unk_80154188_t {
-    union { u32 unk_0; f32 unk_0_f32; };  /* N64 +0x0 */
-    f32 unk_8;  /* N64 +0x8 */
+/* fov_and_search_clock_t: 8 bytes native, 12 bytes N64 */
+struct fov_and_search_clock_t {
+    union { u32 fov_bits; f32 fov; };  /* N64 +0x0 */
+    f32 last_search_time;  /* N64 +0x8 */
 };
 
-/* unk_8015439C_t: 5 bytes native, 45 bytes N64 */
-struct unk_8015439C_t {
+/* ai_settings_t: 5 bytes native, 45 bytes N64 */
+struct ai_settings_t {
     u8 _pad_0x0[0x4];  /* N64 +0x0 */
-    s8 unk_2C;  /* N64 +0x2C */
+    s8 difficulty;  /* N64 +0x2C */
 };
 
-/* unk_801551EC_t: 100 bytes native, 156 bytes N64 */
-struct unk_801551EC_t {
-    u32 unk_0[9];  /* N64 +0x0 */
+/* frame_callbacks_1_9_t: 100 bytes native, 156 bytes N64 */
+struct frame_callbacks_1_9_t {
+    u32 slots[9];  /* N64 +0x0 */
     u8 _pad_0x5C[0x40];  /* N64 +0x5C */
 };
 
-/* unk_80156B88_t: 52 bytes native, 85 bytes N64 */
-struct unk_80156B88_t {
+/* gfx_stunt_map_misc_t: 52 bytes native, 85 bytes N64 */
+struct gfx_stunt_map_misc_t {
     u8 _pad_0x0[0x4];  /* N64 +0x0 */
-    u32 unk_20;  /* N64 +0x20 */
+    u32 gfxp_at_submit;  /* N64 +0x20 */
     u8 _pad_0x28[0x18];  /* N64 +0x28 */
-    s32 unk_40;  /* N64 +0x40 */
-    u32 unk_44;  /* N64 +0x44 */
+    s32 x_rate_reversed;  /* N64 +0x40 */
+    u32 gfx2p_at_submit;  /* N64 +0x44 */
     u8 _pad_0x4C[0x4];  /* N64 +0x4C */
-    s32 unk_50;  /* N64 +0x50 */
-    s8 unk_54;  /* N64 +0x54 */
+    s32 y_rate_reversed;  /* N64 +0x50 */
+    s8 map_on;  /* N64 +0x54 */
 };
 
-/* unk_80156CE0_t: 20 bytes native, 84 bytes N64 */
-struct unk_80156CE0_t {
-    s32 unk_0;  /* N64 +0x0 */
-    s32 unk_4;  /* N64 +0x4 */
-    s8 unk_8;  /* N64 +0x8 */
-    u32 unk_C;  /* N64 +0xC */
-    s32 unk_50;  /* N64 +0x50 */
+/* scene_misc_state_t: 20 bytes native, 84 bytes N64 */
+struct scene_misc_state_t {
+    s32 bbox_slot_count;  /* N64 +0x0 */
+    s32 z_rate_reversed;  /* N64 +0x4 */
+    s8 radar_on;  /* N64 +0x8 */
+    u32 frame_buffer_0;  /* N64 +0xC */
+    s32 bbox_slot_high_water;  /* N64 +0x50 */
 };
 
 extern rdram_base_t rdram_base[4];
-extern u16 unk_80000140[8];
+extern u16 car_light_null_vals[8];
 extern u32 osTvType;
 extern u32 osRomBase;
 extern u32 osResetType;
@@ -9229,10 +9203,10 @@ extern u32 __osSiInitialized;
 extern s32 __osContLastChannel;
 extern OSViMode vi_default_modes[3];
 extern u16 sample_cache_lines_per_voice[6];
-extern hw_8002C5DC_t hw_8002C5DC;
+extern hw_engine_lock_t hw_engine_lock;
 extern snd_engine_t snd_engine;
 extern f32 snd_pitch_ratio[385];
-extern f32 unk_8002CC44[3];
+extern f32 pan_gain_curve[3];
 extern snd_rand_t snd_rand;
 extern s16 snd_sin_table[1024];
 extern u16 synth_pitch_ratio[13];
@@ -9251,17 +9225,17 @@ extern f32 sfd_scale_25hz;
 extern f32 dma_scale_50hz;
 extern f32 dma_scale_25hz;
 extern f32 dma_size_scale;
-extern f32 unk_8002D910;
-extern f32 unk_8002D914;
-extern f32 unk_8002D918;
-extern f32 unk_8002D91C;
-extern f32 unk_8002D920;
-extern f32 unk_8002D924;
+extern f32 mix_output_scale;
+extern f32 mix_span_scale;
+extern f32 mix_center_left;
+extern f32 mix_center_right;
+extern f32 mix_aux_scale;
+extern f32 semitone_ratio;
 extern u32 build_date;
 extern u32 build_time;
-extern arr_8002E580_t arr_8002E580[184];
-extern u8 unk_8002E860;
-extern f32 arr_8002E870[28];
+extern res_size_table_t res_size_table[184];
+extern u8 default_language;
+extern f32 record_base_times[28];
 extern u64 gfxtime;
 extern OSSched sched;
 extern gc_aud_sched_t gc_aud_sched;
@@ -9303,8 +9277,8 @@ extern os_thread_80035260_t os_thread_80035260;
 extern msg_queue_80035410_t msg_queue_80035410;
 extern msg_queue_80035428_t msg_queue_80035428;
 extern msg_queue_80035440_t msg_queue_80035440;
-extern unk_80035470_t unk_80035470;
-extern unk_80035471_t unk_80035471;
+extern frame_begun_t frame_begun;
+extern game_update_active_t game_update_active;
 extern u8 gGameStateFlag;
 extern s32 gLzssToggle;
 extern u32 gLzssSrc;
@@ -9356,123 +9330,123 @@ extern u16 pi_request_count;
 extern PiRequest *pi_requests;
 extern u32 dcache_hint_counter;
 extern u32 handle;
-extern u32 unk_800381F0;
-extern u8 unk_80038220;
+extern u32 hw_ai_thread_stack;
+extern u8 hw_ai_event_message;
 extern ai_buffers_t ai_buffers[24];
 extern u32 dma_work_size;
-extern u32 unk_800382F4;
-extern heap_8010FC80_1920 *codebook_nodes;
+extern u32 hw_delay_frames;
+extern CodebookNode *codebook_nodes;
 extern u32 codebook_buffers;
 extern u32 codebook_cache_handle;
-extern heap_8010FC80_1920 *codebook_active;
-extern heap_8010FC80_1920 *codebook_free;
+extern CodebookNode *codebook_active;
+extern CodebookNode *codebook_free;
 extern u32 sample_cache_buffers;
-extern heap_8010FC80_6144 *sample_cache_lines;
-extern heap_8010FC80_6144 *sample_cache_oldest;
-extern heap_8010FC80_6144 *sample_cache_newest;
-extern heap_8010FC80_6144 *sample_cache_free;
+extern SampleCacheLine *sample_cache_lines;
+extern SampleCacheLine *sample_cache_oldest;
+extern SampleCacheLine *sample_cache_newest;
+extern SampleCacheLine *sample_cache_free;
 extern snd_group_stack_t snd_group_stack;
 extern SndGroupSlot snd_group_slots[130];
-extern data_registry_800385A0_t data_registry_800385A0;
-extern arr_800385A8_t arr_800385A8[8];
+extern data_sample_registry_t data_sample_registry;
+extern sample_dir_table_t sample_dir_table[8];
 extern CurveEntry curve_table[2048];
 extern data_registry_t data_registry;
-extern arr_8003C618_t arr_8003C618[256];
-extern arr_8003CE20_t arr_8003CE20[256];
+extern KeymapEntry keymap_table[256];
+extern LayerEntry layer_table[256];
 extern ResourceRange macro_ranges[512];
-extern arr_8003E228_t arr_8003E228[2048];
-extern data_registry_80042228_t data_registry_80042228;
-extern arr_80042230_t arr_80042230[128];
-extern s32 unk_80042630;
-extern s32 unk_80042634;
-extern unk_80042638_t unk_80042638;
+extern MacroEntry macro_table[2048];
+extern data_fx_registry_t data_fx_registry;
+extern fx_group_table_t fx_group_table[128];
+extern s32 macro_search_first;
+extern s32 macro_search_group;
+extern macro_search_key_t macro_search_key;
 extern data_lookup_t data_lookup;
-extern unk_80042648_t unk_80042648;
-extern u32 unk_80042664;
-extern u32 unk_80042668;
-extern unk_80042670_t unk_80042670;
-extern u16 unk_80042684;
-extern u16 unk_80042694;
-extern u32 unk_8004269C;
-extern unk_800426A0_t unk_800426A0;
+extern sample_search_key_t sample_search_key;
+extern u32 sample_search_result;
+extern u32 sample_frequency_addr;
+extern curve_search_key_t curve_search_key;
+extern u16 keymap_search_key;
+extern u16 layer_search_key;
+extern u32 layer_found_entry;
+extern fx_search_key_t fx_search_key;
 extern SequenceNode seq_nodes[256];
-extern seq_80043EB0_t seq_80043EB0;
+extern seq_free_notes_t seq_free_notes;
 extern SequenceContext seq_contexts[8];
 extern seq_t seq;
 extern u32 ticks_04BE90;
-extern voice_pool_8004BE94_t voice_pool_8004BE94;
+extern voice_alloc_lock_t voice_alloc_lock;
 extern s16 synth_global_variables[16];
 extern VoiceState synth_voice_table[32];
 extern u8 track_volume_scale[64];
 extern synth_t synth;
 extern ChannelState synth_channels[32];
-extern u32 unk_8004F804;
+extern u32 synth_init_word;
 extern AudioConfiguration audio_configuration;
-extern snd_engine_8004FA18_t snd_engine_8004FA18;
+extern snd_voice_config_t snd_voice_config;
 extern voice_pool_t voice_pool;
 extern synth_tick_rate_t synth_tick_rate[9];
-extern arr_8004FA50_t arr_8004FA50[32];
+extern stream_slots_t stream_slots[32];
 extern s3d_t s3d;
-extern arr_8004FDA0_t arr_8004FDA0[32];
-extern arr_8004FF28_t arr_8004FF28[32];
-extern arr_800502B0_t arr_800502B0[32];
-extern u8 arr_8005043D[1];
+extern S3dGroup s3d_groups[32];
+extern S3dWaitingNode s3d_waiting_nodes[32];
+extern S3dRunningNode s3d_running_nodes[32];
+extern u8 voice_free_links_prev_next[1];
 extern ChannelLink voice_free_links[32];
 extern VoicePriorityLink voice_priority_links[32];
 extern voice_channel_head_t voice_channel_head[256];
-extern arr_80050648_t arr_80050648[256];
+extern VoiceLevelLink voice_level_links[256];
 extern voice_group_list_t voice_group_list;
 extern vid_list_t vid_list;
 extern VidNode vid_nodes[32];
 extern u8 midi_last_note[160];
 extern MidiChannelControls midi_ctrl_channels[160];
 extern u8 porta_active[128];
-extern u8 arr_80056140[32];
+extern u8 synth_porta_flags[32];
 extern u8 last_started_sets[128];
 extern last_started_t last_started[32];
 extern u8 count;
-extern unk_80056208_t unk_80056208;
-extern cmd_t cmd;
+extern SampleInfo sample_info;
+extern MacroCommand cmd;
 extern arr_80056230_t arr_80056230[2];
 extern CarSndDef car_snd_defs[9];
 extern sfx_enable_t sfx_enable;
 extern s8 sfx_ready[8];
-extern s8 arr_8010FFCC[8];
-extern s32 arr_8010FFD4[19];
-extern f32 arr_80110020[4];
+extern s8 car_sound_skip_next[8];
+extern s32 track_song_table[19];
+extern f32 horn_last_time[4];
 extern u8 *song_name_strings[131];
 extern snd_manager_t snd_manager;
 extern u32 cur_song;
 extern snd_sources_t snd_sources;
 extern snd_priority_tree_t snd_priority_tree;
 extern snd_cmds_t snd_cmds;
-extern snd_handle_80110254_t snd_handle_80110254;
+extern snd_serials_t snd_serials;
 extern snd_buffers_t snd_buffers;
 extern events_t events;
-extern s8 unk_80110274;
+extern s8 snd_lock_created;
 extern snd_stats_t snd_stats;
 extern VoiceHandleState voice_handle_state;
 extern audio_options_res_names_t audio_options_res_names[9];
-extern arr_801102B4_t arr_801102B4[8];
+extern AudioOptionsRowData audio_options_row_data[8];
 extern audio_options_rows_t audio_options_rows[12];
-extern unk_801104B8_t unk_801104B8;
+extern audio_options_hi_t audio_options_hi;
 extern audio_options_t audio_options;
 extern BlitDescriptor audio_options_blits[3];
-extern u32 unk_80110660;
+extern u32 audio_options_row_color;
 extern u32 blit_empty_image;
 extern finish_cam_t finish_cam[6];
 extern finished_t finished[6];
-extern f32 unk_80110688;
-extern f32 unk_8011068C;
-extern f32 unk_80110690;
-extern f32 unk_80110694;
-extern f32 unk_80110698;
-extern f32 unk_8011069C;
-extern unk_801106A0_t unk_801106A0;
+extern f32 wormoff_y;
+extern f32 wormoff_z;
+extern f32 driveroff_x;
+extern f32 driveroff_y;
+extern f32 driveroff_z;
+extern f32 acc_elasticity;
+extern cam_y_damp_misc_t cam_y_damp_misc;
 extern CamHold cam_hold[3];
-extern f32 arr_801106C0[124];
-extern u32 arr_801108B0[6];
-extern f32 arr_801108C8[5];
+extern f32 cheat_frame_scale_table[124];
+extern u32 track_fixed_cam_table[6];
+extern f32 steady_cam_leg_length[5];
 extern CarSpec car_specs[6];
 extern CarSpecPtr car_spec_table[13];
 extern u8 *car_name_strings[13];
@@ -9489,7 +9463,7 @@ extern TorqueFactorRow torque_factors[9];
 extern TireScaleRow tire_scale[6];
 extern car_tire_t car_tire;
 extern AntispinRow antispin_gain[5];
-extern f32 arr_8011121C[5];
+extern f32 traction_rolling_resistance[5];
 extern car_frame_t car_frame;
 extern mass_part_value_t mass_part_value[6];
 extern CarParamIdx car_param_idx;
@@ -9501,18 +9475,18 @@ extern BodyCurve body_curves[3];
 extern body_force_curve_t body_force_curve[3];
 extern car_type_body_class_t car_type_body_class[16];
 extern s8 car_tex_index[201];
-extern s8 arr_80111648[13];
+extern s8 car_tune_idx[13];
 extern u8 car_paint_green[52];
-extern s8 arr_8011168C[13];
+extern s8 car_variant_idx[13];
 extern s8 car_paint_blue[52];
 extern CarTuning car_tunes[3];
 extern tune_table_t tune_table[2];
-extern f32 arr_80111754[6];
-extern s32 arr_8011176C[6];
+extern f32 track_time_limit[6];
+extern s32 place_points[6];
 extern circuit_mode_t circuit_mode[4];
-extern arr_80111794_t arr_80111794[4];
-extern arr_801117A4_t arr_801117A4[4];
-extern s32 arr_801117B4[4];
+extern circuit_fog_roll_max_t circuit_fog_roll_max[4];
+extern circuit_wind_roll_max_t circuit_wind_roll_max[4];
+extern s32 circuit_difficulty[4];
 extern SkillRow skill_rows[5];
 extern ctrl_button_table_t ctrl_button_table[26];
 extern s8 siq_created;
@@ -9532,31 +9506,31 @@ extern u8 mainui_ready;
 extern Blit *mainui_blit;
 extern u32 mainui_done;
 extern ResultsLayout results_layout[16];
-extern s8 arr_80114060[28];
-extern s32 arr_8011407C[27];
-extern s32 unk_801140E8;
-extern unk_801140F4_t unk_801140F4;
-extern arr_801140F8_t arr_801140F8[4];
+extern s8 ctrl_kind_bindable[28];
+extern s32 results_stat_ids[27];
+extern s32 results_stat_id_extra;
+extern attract_run_state_t attract_run_state;
+extern countdown_corners_t countdown_corners[4];
 extern BlitDescriptor attract_blit_desc;
 extern Blit *attract_blit;
-extern s8 unk_80114154;
+extern s8 attract_race_running;
 extern s16 attract_step;
-extern s8 unk_8011415C;
-extern f32 unk_80114160;
-extern f32 unk_80114164;
-extern f32 unk_80114168;
-extern f32 arr_8011416C[3];
+extern s8 attract_started;
+extern f32 dirt_drag_coef;
+extern f32 water_drag_coef;
+extern f32 pavement_drag_coef;
+extern f32 wing_drag_scale[3];
 extern f32 gravity_gear_scale[3];
 extern f32 phys_angdrag_airborne;
 extern f32 phys_angdrag_enabled;
 extern c_identity_t c_identity[1];
 extern arr_80114190_t arr_80114190[1];
 extern arr_80114194_t arr_80114194[1];
-extern arr_80114198_t arr_80114198[1];
-extern arr_8011419C_t arr_8011419C[1];
-extern unk_801141A0_t unk_801141A0;
-extern unk_801141A4_t unk_801141A4;
-extern unk_801141B0_t unk_801141B0;
+extern default_view_up_x_t default_view_up_x[1];
+extern default_view_up_y_t default_view_up_y[1];
+extern default_view_up_z_t default_view_up_z;
+extern default_view_target_t default_view_target;
+extern default_view_pos_t default_view_pos;
 extern math_t math;
 extern BlitDescriptor frame_quad_blits[4];
 extern ScrollPoint scroll_points[16];
@@ -9571,25 +9545,25 @@ extern battle_state_t battle_state;
 extern u8 state_fog_red;
 extern u8 state_fog_green;
 extern u8 state_fog_blue;
-extern u32 arr_801146AC[4];
-extern text_801146BC_t text_801146BC;
+extern u32 player_text_colors[4];
+extern TextDefaults text_defaults;
 extern BlitDescriptor menu_loop_blit;
 extern Blit *game_state_flags;
-extern unk_801146EC_t unk_801146EC;
+extern frame_loop_state_t frame_loop_state;
 extern s8 first;
-extern u8 unk_801146F4;
+extern u8 race_prepare_latch;
 extern s32 controller_missing_x;
 extern BlitDescriptor results_menu_blit;
-extern u8 unk_80114724;
-extern u8 unk_80114725;
-extern results_menu_80114728_t results_menu_80114728;
+extern u8 results_menu_x;
+extern u8 results_menu_y;
+extern results_menu_state_t results_menu_state;
 extern u32 frame_events_pending;
-extern s8 unk_80114734;
+extern s8 ghost_refs_init_done;
 extern s8 disable_flag;
-extern s8 unk_8011473C;
-extern unk_80114744_t unk_80114744;
-extern f32 arr_8011474C[1];
-extern arr_80114750_t arr_80114750[14];
+extern s8 text_replay_mode;
+extern text_depth_t text_depth;
+extern f32 text_queue_on[1];
+extern CurvePoint screen_dim_curve[14];
 extern s8 font_lock_made;
 extern frame_callbacks_t frame_callbacks;
 extern RandomName random_names[55];
@@ -9599,10 +9573,10 @@ extern Blit *snd_1148CC;
 extern s32 port_name_index[4];
 extern unlocks_t unlocks;
 extern ResultsBox results_player_boxes[16];
-extern u8 unk_801149A8[12];
+extern u8 name_entry_key_labels[12];
 extern BadWordTable bad_words;
-extern arr_80114A0C_t arr_80114A0C[13];
-extern u32 arr_80114C48[4];
+extern hint_texts_t hint_texts[13];
+extern u32 player_view_mask[4];
 extern BlitDescriptor race_hud_blits[99];
 extern BlitDescriptor race_hud_debug_blit;
 extern SpeedoSlot speedo_pos[16];
@@ -9620,22 +9594,22 @@ extern HudNameSlot hud_name_pos[16];
 extern HudAnchorRow radar_anchor[4];
 extern HudXY map_origin[4];
 extern SpeedoSlot crossbones_pos[16];
-extern arr_80116148_t arr_80116148[4];
-extern arr_80116168_t arr_80116168[4];
+extern finish_panel_colors_t finish_panel_colors[4];
+extern place_counter_color_t place_counter_color[4];
 extern f32 hud_icon_angle;
 extern s32 radar_w;
 extern s32 radar_h;
-extern u8 unk_80116187;
+extern u8 hud_bg_alpha;
 extern LapColor laptime_color[4];
-extern arr_80116198_t arr_80116198[4];
-extern unk_801161B8_t unk_801161B8;
+extern hud_word_table_t hud_word_table[4];
+extern drone_route_cursor_t drone_route_cursor;
 extern CoinIconName coin_icon_names[2];
 extern f32 spd_mul[4];
 extern f32 spd_floor[4];
 extern model_tabs_t model_tabs[64];
-extern s16 unk_801163F4;
-extern s32 unk_801163F8[36];
-extern s8 unk_80116488;
+extern s16 attract_demo_track;
+extern s32 pak_level_thresholds[36];
+extern s8 heap_lock_created;
 extern s8 cheat_revealed[21];
 extern s8 cheat_menu_on;
 extern cheats_t cheats;
@@ -9644,20 +9618,20 @@ extern s16 cheat_alltracks;
 extern s16 cheat_allparts;
 extern LanguageName language_names[6];
 extern u8 *options_row_names[9];
-extern arr_8011650C_t arr_8011650C[32];
+extern OptionsNode options_nodes[32];
 extern options_menu_t options_menu;
 extern options_menu_rows_t options_menu_rows[14];
 extern BlitDescriptor options_list_blit;
 extern BlitDescriptor options_page_blit;
 extern s16 cursor_116D9C;
-extern s32 unk_80116DA0;
+extern s32 options_exit_request;
 extern s32 options_row_model_word;
 extern u32 options_row_colour;
-extern s8 unk_80116DB4;
-extern s8 unk_80116DB8;
+extern s8 prompt_mode10_opened;
+extern s8 prompt_boxes_inited;
 extern BlitDescriptor pak_box_blit;
 extern u8 blit_color_struct[4];
-extern arr_80116DE4_t arr_80116DE4[16];
+extern UiBox ui_boxes[16];
 extern code_symbols_t code_symbols;
 extern code_symbols_inverse_t code_symbols_inverse[200];
 extern code_bits_t code_bits;
@@ -9670,17 +9644,17 @@ extern s8 pause_menu_flip;
 extern u8 blit_color_shown[4];
 extern seed_t seed;
 extern f32 arena_last_placed[6];
-extern u32 arr_801173D8[12];
-extern s16 arr_80117408[12];
-extern name_entry_80117420_t name_entry_80117420;
-extern u8 unk_80117424;
-extern options_80117428_t options_80117428;
+extern u32 debug_spawn_list_addr[12];
+extern s16 debug_spawn_list_len[12];
+extern name_entry_charset_t name_entry_charset;
+extern u8 profile_slots_inited;
+extern options_sync_t options_sync;
 extern pak_scan_t pak_scan;
 extern s8 pak_ports_scanned[4];
 extern s8 skid_mark_rgba[4];
-extern u32 arr_8011743C[4];
-extern f32 arr_8011744C[13];
-extern u32 arr_8011749C[6];
+extern u32 wheel_skid_flag[4];
+extern f32 car_effect_offset[13];
+extern u32 crash_effect_colors[6];
 extern u32 gstate;
 extern s32 gstate_next;
 extern u32 gstate_latch;
@@ -9691,98 +9665,98 @@ extern u8 venue_stride[8];
 extern ObjectModel object_models[122];
 extern MovcollRec movcoll_recs[11];
 extern StaticPtrs venue_static_state;
-extern u32 unk_80118E14;
-extern u32 unk_80118E18;
-extern s8 unk_80118E1C;
+extern u32 coin_color_special;
+extern u32 coin_color_normal;
+extern s8 text_pulse_started;
 extern u32 justify;
 extern u32 justify_v;
-extern text_80118E28_t text_80118E28;
-extern f32 unk_80118E30;
-extern arr_80118E34_t arr_80118E34[22];
-extern s8 unk_80118EE4;
-extern u32 unk_8011905C[30];
+extern text_shadow_t text_shadow;
+extern f32 text_pulse_phase;
+extern text_colors_t text_colors[22];
+extern s8 lang_inited;
+extern u32 static_flipbook_frames[30];
 extern tex_flipbook_table_t tex_flipbook_table[315];
 extern tex_anim_table_t tex_anim_table[38];
 extern u8 *track_name_strings[19];
-extern u32 arr_8011A924[19];
+extern u32 venue_name_addr[19];
 extern VideoNode video_nodes[12];
 extern video_options_t video_options;
 extern BlitDescriptor video_options_blits[4];
-extern s8 unk_8011AD38;
+extern s8 notice_box_created;
 extern video_options_slot_active_t video_options_slot_active[4];
-extern s32 unk_8011AD48;
-extern unk_8011AD60_t unk_8011AD60;
+extern s32 video_options_reset_word;
+extern shadow_color_and_boxes_t shadow_color_and_boxes;
 extern s16 video_adjust_box_height[2];
-extern u32 unk_8011AD88;
+extern u32 video_node_color;
 extern u8 car_shadow_alpha;
 extern QuadCorner corner[4];
-extern arr_8011ADC0_t arr_8011ADC0[19];
-extern unk_8011AE58_t unk_8011AE58;
-extern u32 arr_8011AF90[248];
-extern u32 arr_8011B438[12];
-extern s32 arr_8011B468[19];
-extern arr_8011B4B4_t arr_8011B4B4[13];
-extern u32 unk_8011B554;
-extern arr_8011B558_t arr_8011B558[4];
+extern track_car_body_colors_t track_car_body_colors[19];
+extern car_default_color_t car_default_color;
+extern u32 venue_ptr_table[248];
+extern u32 car_part_color_words[12];
+extern s32 track_blend_palette_index[19];
+extern car_trail_offset_t car_trail_offset[13];
+extern u32 blast_follow_color;
+extern SlotQuadColor slot_quad_colors[4];
 extern u8 quad_neutral_rgb[3];
 extern u8 quad_battle_alpha[12];
 extern u32 quad_base_colour;
-extern u16 unk_8011B57C[8];
-extern u16 unk_8011B58C[8];
-extern u16 unk_8011B59C[8];
-extern u16 unk_8011B5AC[8];
-extern s32 arr_8011B5BC[183];
+extern u16 car_light_vals_unlit_std[8];
+extern u16 car_light_tex_mid[8];
+extern u16 car_light_vals_lit_track35[8];
+extern u16 car_light_palette_night[8];
+extern s32 res_rom_addr[183];
 extern u32 scenery_masks[2988];
 extern u8 scenery_node_count[19];
 extern u32 scenery_mask_none[4];
 extern FogRegionTab fog_region_tab;
 extern ViewFogTab view_fog_tab;
 extern ViewClipTab view_clip_tab;
-extern arr_8011E838_t arr_8011E838[10];
-extern s32 arr_8011E888[29];
-extern s32 arr_8011E8FC[49];
+extern configuration_table_t configuration_table[10];
+extern s32 extra_lbits[29];
+extern s32 extra_dbits[49];
 extern zlib_bl_order_t zlib_bl_order[20];
 extern static_tree_desc_s static_desc[3];
-extern s32 unk_8011EA10;
+extern s32 static_init_done;
 extern ViewRecord default_view;
 extern Vp16 viewports[7];
 extern music_t music;
 extern audio_t audio;
 extern u32 cb_frame;
-extern u8 unk_8011EACC[3];
-extern ui_8011EACF_t ui_8011EACF;
-extern u32 arr_8011EAD0[4];
+extern u8 ui_fill_rgb[3];
+extern ui_fill_alpha_t ui_fill_alpha;
+extern u32 ui_word_table[4];
 extern pak_t pak;
 extern rumble_t rumble;
 extern u16 rumble_patterns[10];
 extern s8 pp_ovl_flag_a;
 extern s8 pp_ovl_flag_b;
 extern u8 ui_ia_color[4];
-extern u16 arr_8011ED0C[258];
+extern u16 tile_lines_by_width[258];
 extern VtxRec cull_box_flag16[8];
 extern VtxRec cull_box_flag32[8];
 extern asin_acos_coef_t asin_acos_coef[4];
-extern s16 arr_8011F020[16];
-extern s16 arr_8011F040[16];
-extern f32 arr_8011F060[4];
+extern s16 snd_dir_pan_y[16];
+extern s16 snd_dir_pan_z[16];
+extern f32 wheel_sound_weights[4];
 extern SongRow song_table[41];
-extern u8 arr_8011F5CC[228];
+extern u8 sound_looped_flags[228];
 extern u8 fmt_audio_box[20];
 extern u8 fmt_audio_title[20];
 extern u8 fmt_audio_sfx[4];
 extern u8 fmt_audio_music[4];
 extern u8 fmt_slide_sfx[4];
-extern unk_8011F6E4_t unk_8011F6E4;
+extern audio_options_strings_t audio_options_strings;
 extern TorqueCurve torque_curve;
 extern TireDesc tire_descs[2];
 extern bounds_t bounds[13];
-extern arr_8011F914_t arr_8011F914[28];
+extern car_shadow_stretch_t car_shadow_stretch[28];
 extern remap_t remap[315];
-extern s8 unk_8011FFC0;
+extern s8 clock_beep_sound_on;
 extern u8 fmt_results_pad[20];
-extern unk_80120288_t unk_80120288;
+extern countdown_texture_names_t countdown_texture_names;
 extern u8 title_text[12];
-extern f32 arr_801202F8[19];
+extern f32 force_scale_by_difficulty[19];
 extern u8 stunt_drone_name[8];
 extern u8 fmt_stunt_score[4];
 extern u8 fmt_stunt_best[4];
@@ -9793,9 +9767,9 @@ extern u8 fmt_place[4];
 extern u8 bad_word_text[164];
 extern u8 hud_text[204];
 extern s16 ai_schedule[36];
-extern u32 arr_80120EBC[4];
-extern u32 arr_80120ECC[4];
-extern u32 arr_80120EDC[4];
+extern u32 effect_flag_second[4];
+extern u32 wheel_surface1_flag[4];
+extern u32 effect_flag_first[4];
 extern SurfaceCurve surface_curves[10];
 extern u8 fmt_options_box[20];
 extern u8 fmt_options_title[20];
@@ -9820,19 +9794,19 @@ extern u8 ghost_note_format[8];
 extern u8 ghost_note_suffix_mode_set[4];
 extern u8 ghost_note_suffix_mode_clear[4];
 extern u8 ghost_note_ext[4];
-extern u8 arr_801211F8[2897];
-extern arr_80121D54_t arr_80121D54[4];
+extern u8 res_name_strings[2897];
+extern team_light_color_t team_light_color[4];
 extern battle_pickup_t battle_pickup;
-extern unk_80121DB0_t unk_80121DB0;
-extern f32 arr_80121DDC[277];
+extern coin_record_names_t coin_record_names;
+extern f32 debris_accel[277];
 extern u8 venue_name_text[124];
 extern u8 video_title_format[16];
 extern u8 button_names[24];
-extern arr_801226C0_t arr_801226C0[256];
-extern u8 arr_80123264[256];
-extern u32 arr_80123418[37];
-extern s8 arr_801234AC[184];
-extern s32 arr_80123564[183];
+extern paint_colors_t paint_colors[256];
+extern u8 tire_blur_texdef_by_body[256];
+extern u32 car_texture_name_words[37];
+extern s8 res_type_has_object_tables[184];
+extern s32 res_type_load_method[183];
 extern u8 pad_name_text[16];
 extern vec3_inv_len_t vec3_inv_len;
 extern k_spark_t k_spark;
@@ -9851,80 +9825,80 @@ extern f32 marker_centre_width;
 extern f32 marker_right_far;
 extern f32 marker_right_width;
 extern f32 marker_edge_ref;
-extern f32 unk_8012393C;
-extern f32 unk_80123940;
-extern f32 unk_80123944;
-extern f32 unk_80123948;
-extern f32 unk_8012394C;
-extern f32 unk_80123960;
-extern f32 unk_80123964;
-extern f32 unk_80123968;
-extern f32 unk_8012396C;
-extern f32 unk_80123990;
-extern f32 unk_80123994;
-extern f32 unk_80123998;
-extern f32 unk_8012399C;
-extern f32 unk_801239A0;
-extern f32 unk_801239A4;
-extern f32 unk_801239A8;
+extern f32 wheel_jitter_max;
+extern f32 wheel_jitter_per_speed;
+extern f32 wheel_shake_per_speed;
+extern f32 wheel_spin_step_fast;
+extern f32 vec3_normalize_min_length;
+extern f32 crash_particle_timer_init;
+extern f32 crash_explosion_scale_b;
+extern f32 crash_trail_life_range;
+extern f32 crash_trail_life_min;
+extern f32 crash_explosion_scale_a;
+extern f32 crash_trail_offset_axis2;
+extern f32 crash_trail6_offset_axis0;
+extern f32 crash_trail7_offset_axis0;
+extern f32 crash_trail_scale_range;
+extern f32 crash_trail_scale_min;
+extern f32 explosion_particle_scale;
 extern f32 explosion_extra_scale;
 extern f32 explosion_spin_base;
-extern f32 unk_801239B4;
-extern f32 unk_801239B8;
-extern f32 unk_801239BC;
-extern f32 unk_801239C0;
-extern f32 unk_801239C4;
-extern f32 unk_801239C8;
+extern f32 explosion_growth_range;
+extern f32 explosion_growth_min;
+extern f32 explosion_glow_scale_b;
+extern f32 explosion_particles_life;
+extern f32 explosion_glow_timer;
+extern f32 explosion_frame_time;
 extern k_rot_t k_rot;
-extern f32 unk_801239F0;
-extern f32 unk_801239F4;
-extern f32 unk_801239F8;
-extern f32 unk_801239FC;
-extern f32 unk_80123A60;
-extern f32 unk_80123A6C;
-extern f32 unk_80123B00;
-extern f32 unk_80123B98;
-extern f32 unk_80123B9C;
-extern f32 unk_80123BA0;
-extern f32 unk_80123BA4;
-extern f32 unk_80123BA8;
-extern f32 unk_80123BAC;
-extern f32 unk_80123BB0;
-extern f32 unk_80123BB4;
-extern f32 unk_80123BB8;
-extern f32 unk_80123BBC;
-extern f32 unk_80123BC0;
-extern f32 unk_80123BC4;
+extern f32 trail_start_delay;
+extern f32 trail_grow_interval;
+extern f32 trail_shrink_interval;
+extern f32 trail_pitch_gain;
+extern f32 wheel_gap_blend_scale;
+extern f32 music_volume_scale;
+extern f32 billboard_yaw_min_len;
+extern f32 tanf_range_limit;
+extern f32 tanf_two_over_pi;
+extern f32 tanf_pio2_hi;
+extern f32 tanf_pio2_lo;
+extern f32 tanf_small_arg;
+extern f32 tanf_num_g3;
+extern f32 tanf_num_g2;
+extern f32 tanf_num_g1;
+extern f32 tanf_den_g4;
+extern f32 tanf_den_g3;
+extern f32 tanf_den_g2;
+extern f32 tanf_den_g1;
 extern f32 screen_x_limit;
 extern f32 screen_y_limit;
-extern f32 unk_80123BDC;
-extern f32 unk_80123BE0;
-extern f32 unk_80123BE4;
-extern f32 unk_80123BE8;
+extern f32 quad_fov_scale_tl;
+extern f32 quad_fov_scale_tr;
+extern f32 quad_fov_scale_bl;
+extern f32 quad_fov_scale_br;
 extern k_split_views_t k_split_views;
-extern f32 unk_80123C00;
-extern f32 unk_80123C04;
+extern f32 blast_follow_delay_init;
+extern f32 blast_effect_value_init;
 extern k_skid_t k_skid;
-extern f32 unk_80123C10;
-extern f32 unk_80123C14;
-extern f32 unk_80123C18;
-extern f32 unk_80123C1C;
+extern f32 crash_effect_early_limit_50hz;
+extern f32 crash_effect_early_limit_multi;
+extern f32 crash_effect_early_limit_single;
+extern f32 car_anim_node_height;
 extern hud_icons_t hud_icons;
-extern f32 unk_80123DE4;
-extern f32 unk_80123DE8;
-extern f32 unk_80123DEC;
-extern f32 unk_80123DF0;
-extern f32 unk_80123DF4;
-extern f32 unk_80123DF8;
-extern f32 unk_80123E04;
-extern f32 unk_80123E08;
-extern f32 unk_80123E0C;
-extern f32 unk_80123E10;
-extern f32 unk_80123E14;
-extern f32 unk_80123E18;
-extern f32 unk_80123E1C;
-extern f32 unk_80123E20;
-extern f32 unk_80123E24;
+extern f32 video_panel_tilt;
+extern f32 video_pair_pos_y;
+extern f32 video_node9_pos_x;
+extern f32 video_node10_pos_x;
+extern f32 route_speed_scale;
+extern f32 road_search_max_dist;
+extern f32 tire_alpha_inv_dampspeed_pos;
+extern f32 tire_alpha_inv_dampspeed_neg;
+extern f32 brake_lock_threshold;
+extern f32 tire_normal_dt_scale_a;
+extern f32 tire_normal_dt_scale_b;
+extern f32 rear_sideforce_cut_scale;
+extern f32 poortract_sideforce_super_tires;
+extern f32 poortract_sideforce_torque_gain;
+extern f32 poortract_sideforce_base;
 extern f32 sfxdist2_a;
 extern f32 sfxdist2_b;
 extern f32 textimer_b;
@@ -9932,67 +9906,67 @@ extern stunt_flip_t stunt_flip;
 extern stunt_spin_t stunt_spin;
 extern stunt_roll_t stunt_roll;
 extern k_contact_t k_contact;
-extern f32 unk_80123F60;
-extern f32 unk_80123F64;
-extern f32 unk_80123F68;
-extern f32 unk_80123F6C;
-extern f32 unk_80123F70;
-extern f32 unk_80123F74;
-extern f32 unk_80123F78;
-extern f32 unk_80123F7C;
-extern f32 unk_80123F80;
-extern f32 unk_80123F84;
-extern f32 unk_80123F88;
+extern f32 contact_vertical_slope_drone;
+extern f32 contact_vertical_base_drone;
+extern f32 contact_vertical_slope_non_drone;
+extern f32 contact_vertical_base_non_drone;
+extern f32 poly_edge_tol_last;
+extern f32 poly_edge_tol_first;
+extern f32 poly_edge_tol_rest;
+extern f32 poly_probe_min_height;
+extern f32 matrix_heading_degenerate_limit;
+extern f32 heading_mirror_angle;
+extern f32 nearest_dist_init;
 extern f32 fc_up_dot_min;
 extern f32 repeat_sec;
 extern f32 state2_sfx_amount;
 extern f32 state4_sfx_amount;
 extern f32 state4_music_amount;
 extern k_force_apart_t k_force_apart;
-extern f32 unk_80124124;
+extern f32 stuck_check_min_drone_scale;
 extern k_steer_t k_steer;
 extern k_antispin_t k_antispin;
 extern k_car_mass_t k_car_mass;
-extern f32 unk_80124160;
-extern f32 unk_80124164;
-extern f32 unk_80124168;
-extern f32 unk_8012416C;
-extern f32 unk_80124170;
+extern f32 car_init_dt;
+extern f32 car_init_thumpthreshold;
+extern f32 super_speed_uv_diag;
+extern f32 rdpstorpm;
+extern f32 rpm_display_scale;
 extern f32 far_124174;
 extern f32 finish_base;
-extern f32 unk_80124180;
-extern unk_80124184_t unk_80124184;
-extern unk_80124188_t unk_80124188;
-extern f32 unk_8012418C;
+extern f32 respawn_search_init_dist;
+extern attract_start_speed_scale_t attract_start_speed_scale;
+extern respawn_dist_scale_collidable_t respawn_dist_scale_collidable;
+extern f32 respawn_dist_scale_plain;
 extern f32 far_124190;
-extern unk_80124194_t unk_80124194;
-extern unk_80124198_t unk_80124198;
-extern unk_8012419C_t unk_8012419C;
+extern respawn_settle_time_race_t respawn_settle_time_race;
+extern arena_start_speed_scale_t arena_start_speed_scale;
+extern route_start_speed_scale_t route_start_speed_scale;
 extern f32 maxspd;
-extern f32 unk_801241A8;
-extern f32 unk_801241AC;
-extern f32 unk_801241C0;
-extern f32 unk_801241C4;
-extern f32 unk_801241C8;
-extern f32 unk_801241CC;
-extern f32 unk_801241D0;
-extern f32 unk_801241D4;
-extern f32 unk_801241D8;
-extern f32 unk_801241DC;
-extern f32 unk_801241E0;
-extern f32 unk_801241E4;
+extern f32 music_start_amount;
+extern f32 listener_sfx_amount;
+extern f32 audio_options_row_tilt;
+extern f32 audio_options_row_y;
+extern f32 audio_options_row_9_x;
+extern f32 audio_options_row_10_x;
+extern f32 audio_options_music_amount;
+extern f32 options_back_amount;
+extern f32 options_row_amount;
+extern f32 options_sfx_amount;
+extern f32 options_music_amount;
+extern f32 options_song_amount;
 extern f32 options_arrow_tilt;
 extern f32 options_arrow_y;
 extern f32 options_arrow_left_x;
 extern f32 options_arrow_right_x;
-extern f32 unk_801242A8;
-extern f32 unk_80124308;
-extern f32 unk_8012430C;
+extern f32 pause_music_volume_amount;
+extern f32 sfx_volume_fade;
+extern f32 music_volume_fade;
 extern k_impact_t k_impact;
-extern f32 unk_80124324;
-extern f32 unk_8012432C;
-extern f32 unk_80124370;
-extern f32 unk_80124374;
+extern f32 k_impact_min_force;
+extern f32 k_impact_hit_volume_scale;
+extern f32 layer0_level_scale;
+extern f32 layer1_start_threshold;
 extern f32 crash_load_floor_1;
 extern f32 crash_load_floor_2;
 extern f32 crash_load_floor_3;
@@ -10005,34 +9979,34 @@ extern f32 phys_vel_zero_throttle;
 extern f32 phys_vel_zero_eps;
 extern f32 phys_angvel_damping;
 extern f32 phys_yaw_gain_fast;
-extern f32 unk_801243CC;
-extern f32 unk_801243D0;
-extern f32 unk_801243D4;
+extern f32 drag_base_flagged;
+extern f32 dirt_drag_coef_super_tires;
+extern f32 water_drag_coef_super_tires;
 extern k_engine_t k_engine;
 extern f32 ai_path_consts[19];
-extern f32 unk_80124454;
-extern f32 unk_80124458;
-extern f32 unk_8012445C;
-extern f32 unk_80124460;
-extern f32 unk_80124464;
+extern f32 ai_speed_flag_scale;
+extern f32 ai_across_free_dist;
+extern f32 ai_across_far_factor;
+extern f32 ai_across_penalty;
+extern f32 ai_short_segment_len;
 extern f32 ai_speed_scale;
 extern f32 ai_throttle_int_gain;
-extern f32 unk_80124470;
-extern f32 unk_80124474;
-extern f32 unk_80124478;
+extern f32 ai_steer_dt_gain;
+extern f32 ai_steer_angle_max;
+extern f32 ai_steer_angle_gain;
 extern k_car_t k_car;
 extern k_auto_clutch_t k_auto_clutch;
 extern f32 dt_pal_addr;
 extern f32 dt_ntsc_addr;
 extern steer_k_t steer_k;
 extern f32 brake_min;
-extern f32 unk_801244D4;
-extern f32 unk_80124518;
-extern f32 unk_80124548;
-extern f32 unk_8012454C;
-extern f32 unk_80124550;
-extern f32 unk_80124554;
-extern f32 unk_80124558;
+extern f32 fixed_cam_distance_gain;
+extern f32 view1_suscomp_rest;
+extern f32 drivers_eye_force_scale;
+extern f32 drivers_eye_force_min;
+extern f32 drivers_eye_force_max;
+extern f32 drivers_eye_flip_factor;
+extern f32 fixed_cam_table_end_y;
 extern f32 near2;
 extern f32 branch2;
 extern f32 huge;
@@ -10040,12 +10014,12 @@ extern f32 far2;
 extern f32 lost2;
 extern f32 speed_k;
 extern f32 speed_kph;
-extern f32 unk_801245B4;
+extern f32 record_seed_scale;
 extern f32 music_volume_fade_time;
 extern f32 effects_volume_amount;
-extern f32 unk_801247F0;
-extern f32 unk_801247F4;
-extern f32 unk_801247F8;
+extern f32 force_scale_restart;
+extern f32 force_scale_difficulty_unit;
+extern f32 countdown_ceil_bias;
 extern k_car_push_t k_car_push;
 extern f32 slide_dim_hi;
 extern f32 slide_dim_lo;
@@ -10053,9 +10027,9 @@ extern f32 slide_hidden_hi;
 extern f32 slide_hidden_lo;
 extern f32 slide_select_angle;
 extern wrong_way_t wrong_way;
-extern f32 unk_801248D4;
-extern f32 unk_801249BC;
-extern f32 unk_801249C0;
+extern f32 options_select_angle;
+extern f32 target_knockdown_time;
+extern f32 target_hit_stationary_time;
 extern ct_data_s static_ltree[288];
 extern ct_data_s static_dtree[30];
 extern track_render_t track_render;
@@ -10063,109 +10037,109 @@ extern u32 g_grid_base;
 extern Mtx4F view_mtx;
 extern Mtx4F billboard_mtx;
 extern u32 rdptime;
-extern s32 unk_80124F74;
+extern s32 clock_seconds_left;
 extern s32 visited[15];
 extern scene_extra_t scene_extra;
-extern gfx_80124FC8_t gfx_80124FC8;
+extern clear_fill_t clear_fill;
 extern XformSlot player_xform[4];
 extern GfxCmd dl_buffers[4800];
 extern Route routes[4];
 extern u32 ui_draw_flags;
 extern s32 ui_clip_x0;
 extern s32 ui_clip_x1;
-extern code_bits_8012E618_t code_bits_8012E618;
+extern code_bit_buffer_t code_bit_buffer;
 extern fixed_camera_pos_t fixed_camera_pos[4];
 extern s32 ui_clip_y0;
 extern s16 effect_node_count;
-extern s8 arr_8012E670[4];
+extern s8 fixed_cam_distance_rule[4];
 extern s32 ui_clip_y1;
 extern s16 effect_node_peak;
 extern s16 ui_prim_depth;
 extern s8 team_table[4];
-extern s32 unk_8012E680;
-extern u32 unk_8012E684;
-extern s64 unk_8012E688;
-extern arr_8012E690_t arr_8012E690[4];
+extern s32 ui_textlut_state;
+extern u32 ui_loaded_image;
+extern s64 ui_loaded_tile;
+extern steady_cam_pos_t steady_cam_pos[4];
 extern s32 ui_dl_index;
-extern s16 arr_8012E6C8[4];
+extern s16 steady_cam_leg[4];
 extern void *ui_palette_img;
 extern GhostRefHeadA ghost_refs_a;
-extern f32 arr_8012E6E8[4];
-extern ghost_8012E6F8_t ghost_8012E6F8;
+extern f32 steady_cam_leg_time[4];
+extern ghost_slots_t ghost_slots;
 extern ModelRec models[600];
-extern s32 unk_80138660;
+extern s32 hints_enabled;
 extern u8 rgb_four[4];
-extern s16 arr_80138668[4];
-extern arr_80138670_t arr_80138670[64];
+extern s16 path_follow_start_point[4];
+extern palette_tab_t palette_tabs[64];
 extern results_menu_t results_menu;
-extern s16 arr_80138878[4];
+extern s16 path_follow_route[4];
 extern EffectNode effect_node_pool[100];
-extern s32 unk_801391E4;
-extern s16 arr_801391E8[4];
+extern s32 frame_quad_scale;
+extern s16 path_follow_point[4];
 extern EffectNode *freelist;
 extern ProfileSlot profile_slots[4];
-extern f32 arr_801392B8[4];
+extern f32 path_follow_start_clock[4];
 extern void *effect_free_list;
-extern heap_80097798_1194272 *venue_scene_records;
-extern unk_801392D4_t unk_801392D4;
+extern VenueSceneBlock *venue_scene_records;
+extern venue_scene_count_t venue_scene_count;
 extern carflags_t carflags[6];
 extern ProfileData profile_data_refs[4];
 extern s8 controls_changed[8];
-extern f32 arr_80139308[4];
-extern f32 unk_80139318;
+extern f32 path_follow_covered[4];
+extern f32 snd_pool_param_a;
 extern CarPartSlot car_part_slots[52];
 extern u8 crash_fx_alpha[6];
 extern ProfileBlock profile_bodies[4];
 extern ctrl_config_t ctrl_config[4];
-extern f32 unk_8013C090;
+extern f32 snd_pool_param_b;
 extern blast_effects_t blast_effects;
-extern arr_8013C098_t arr_8013C098[6];
+extern crash_trail_points_t crash_trail_points[6];
 extern ProfileRef ghost_profile_refs[64];
-extern u8 unk_8013C228[10];
-extern s32 unk_8013C234;
-extern blast_effects_8013C238_t blast_effects_8013C238[50];
-extern camera_list_8013C300_t camera_list_8013C300[30];
+extern u8 default_controls[10];
+extern s32 ui_sprite_peak;
+extern blast_effect_nodes_t blast_effect_nodes[50];
+extern camera_list_ptrs_t camera_list_ptrs[30];
 extern EffectEntity effect_entities[100];
 extern ProfileSlot ghost_profile_slots[64];
-extern s8 unk_8013F1D8;
+extern s8 fog_level;
 extern s8 mirror_c;
 extern camera_list_t camera_list;
 extern EntityPool entity_pool;
 extern PakEntrySlot pak_entry_slots[64];
-extern s8 arr_8013F2F8[4];
+extern s8 wrong_way_active[4];
 extern s8 no_brake;
-extern u32 arr_8013F300[32];
-extern u16 arr_8013F380[8];
+extern u32 paint_colors_5551[32];
+extern u16 crash_explosion_textures[8];
 extern PakEntry pak_entries[64];
-extern u8 arr_8013FE90[8];
+extern u8 car_model_slot_ready[8];
 extern CarModelSlot car_model_slots[32];
-extern s8 unk_8013FECA;
+extern s8 ghost_group_size;
 extern race_over_t race_over;
-extern cheats_8013FECC_t cheats_8013FECC;
+extern cheat_mines_abort_t cheat_mines_abort;
 extern PadWord pad_cur[2];
-extern u32 edge_801403C0[4];
+extern u32 pad_edge_now[4];
 extern Mtx4F scaled_view_mtx;
-extern s8 unk_80140418;
-extern arr_80140420_t arr_80140420[6];
-extern s16 unk_80140618;
+extern s8 cheat_invisible_car;
+extern CarSoundSet car_sound_sets[6];
+extern s16 viewport_lights_layout;
 extern scenery_off_t scenery_off;
 extern PadStick pad_sticks[4];
-extern arr_80140640_t arr_80140640[6];
+extern CarWheelLayer car_wheel_layers[6];
 extern ViewRecord *viewport_ptr;
 extern layers_t layers[4];
-extern s8 unk_801407B0;
+extern s8 cheat_resurrect_in_place;
 extern s16 map_max;
 extern track_bounds_t track_bounds;
-extern hud_801407B8_t hud_801407B8;
+extern map_z_bounds_t map_z_bounds;
 extern stunt_rules_t stunt_rules;
-extern s32 arr_801407C0[4];
-extern s8 unk_801407D0;
+extern s32 bog_sound_handle[4];
+extern s8 cheat_tire_scaling;
 extern s16 map_min;
-extern s16 unk_801407D8;
-extern s32 unk_801407DC;
-extern s32 arr_801407E0[4];
+extern s16 map_min_z;
+extern s32 stunt_toggle;
+extern s32 horn_handle[4];
 extern u16 map_net;
-extern unk_801407F2_t unk_801407F2;
+extern road_header_extra_t road_header_extra;
 extern RoutePtsBlock *route_pts;
 extern road_graph_t road_graph;
 extern GhostHeader *ghost_save_header;
@@ -10174,15 +10148,15 @@ extern s16 *track_vertex_table;
 extern ProfileRef ghost_race_profile_refs[4];
 extern mirror_b_t mirror_b;
 extern s16 impact_scrape_state[4];
-extern u8 unk_80140A10;
+extern u8 loaded_language;
 extern ProfileSlot ghost_race_profile_slots[4];
-extern s32 unk_80140AD8;
+extern s32 stunt_count_limit;
 extern s32 impact_snd_handle[4];
-extern s32 unk_80140AF0;
+extern s32 lang_res_slot;
 extern PakEntrySlot ghost_race_entry_slots[4];
 extern battle_rules_t battle_rules;
-extern impact_state_80140B10_t impact_state_80140B10[4];
-extern s32 cur_80140B20;
+extern impact_scrape_timers_t impact_scrape_timers[4];
+extern s32 results_screen_mode;
 extern PakEntry ghost_race_entries[4];
 extern lang_t lang;
 extern f32 impact_hit_time[4];
@@ -10190,19 +10164,19 @@ extern input_buffer_t input_buffer[200];
 extern ui_sprites_t ui_sprites[200];
 extern NameEntrySource name_entry_source[4];
 extern GhostHandle ghost_race_header_cells[4];
-extern battle_rules_80142510_t battle_rules_80142510;
+extern battle_kill_rules_t battle_kill_rules;
 extern f32 impact_kind_time[4];
-extern results_80142528_t results_80142528;
+extern results_records_t results_records;
 extern GhostHeader ghost_race_headers[4];
 extern s8 over2;
 extern new_flag_t new_flag[5];
 extern u8 gRaceControlByte;
-extern s32 unk_8014269C;
+extern s32 prim_pool_high_water;
 extern UnlockTrackRow old_unlock_tracks[4];
 extern s8 old_track_flag;
 extern UnlockCarRow old_unlock_cars[4];
-extern s16 unk_80142724;
-extern s8 unk_80142726;
+extern s16 extra_cars;
+extern s8 wind_level;
 extern f32 laptime_timer[4];
 extern UnlockCircuitRow old_unlock_circuits[4];
 extern s8 elimination_rule;
@@ -10210,47 +10184,47 @@ extern f32 force_scale;
 extern f32 split_time[4];
 extern UnlockTransRow old_unlock_trans[4];
 extern s8 old_trans_flag;
-extern cheats_801427A1_t cheats_801427A1;
+extern cheat_super_speed_t cheat_super_speed;
 extern texframes_t texframes[386];
 extern f32 split_last[4];
 extern UnlockEngineRow old_unlock_engines[4];
 extern u32 game_frames;
 extern s8 human_nocrash;
 extern s16 car_model_slot[52];
-extern s16 unk_80142D70;
+extern s16 results_order_built;
 extern UnlockTireRow old_unlock_tires[4];
 extern u16 gSyncMagic;
-extern s8 unk_80142DB0;
-extern s8 arr_80142DB4[12];
+extern s8 cheat_super_tires;
+extern s8 results_order_slots[12];
 extern UnlockFrameRow old_unlock_frames[4];
-extern SndCmdSlot arr_80142DD8[128];
+extern SndCmdSlot snd_cmd_pool[128];
 extern TimeDigitRow time_digits[4];
-extern s8 arr_801439F8[8];
+extern s8 car_appearance_applied[8];
 extern repeat_t repeat[5];
 extern venue_load_t venue_load;
 extern track_res_slots_t track_res_slots;
-extern u32 unk_80143A38;
-extern s16 arr_80143A40[7];
+extern u32 track_res_tail_word;
+extern s16 local_player_list[7];
 extern u8 entry_names_guard;
 extern HighName entry_names[4];
-extern s32 arr_80143A88[24];
+extern s32 road_walk_nodes[24];
 extern SndCmdQueue snd_start_queue;
-extern results_80143CE8_t results_80143CE8;
+extern circuit_code_t circuit_code;
 extern SndCmdQueue snd_stop_queue;
 extern u8 entry_name[24];
 extern race_state_t race_state;
 extern s8 crash_effect_early;
 extern new_aux_t new_aux[4];
-extern cheats_80143F1C_t cheats_80143F1C;
+extern cheat_mass_t cheat_mass;
 extern StandingsText standings_text[5];
-extern slots_80143F54_s1_t slots_80143F54_s1[4];
+extern finish_order_t finish_order[4];
 extern SndPriorityTree priority_tree;
 extern TexDefRef texdef_ref[24];
 extern LevelObjPool level_obj_pool;
 extern StandingsName standings_names[5];
 extern s32 framecount;
 extern SndNodeList snd_free_list;
-extern pak_80144008_t pak_80144008;
+extern pak_error_hook_t pak_error_hook;
 extern name_entry_t name_entry[4];
 extern u8 lap_index[4];
 extern f32 lastping;
@@ -10267,33 +10241,33 @@ extern s32 snd_voices_total;
 extern PakNote pak_notes[64];
 extern ghost_t ghost;
 extern s32 voice_release_history[5];
-extern pak_801460E0_t pak_801460E0;
+extern pak_note_free_list_t pak_note_free_list;
 extern ghost_save_t ghost_save;
-extern snd_voices_801460F4_t snd_voices_801460F4;
+extern snd_voice_slot_count_t snd_voice_slot_count;
 extern snd_handle_t snd_handle;
 extern voice_req_t voice_req;
 extern options_t options;
-extern u8 unk_80146119;
+extern u8 language_chosen;
 extern VoiceReqFreeList voice_req_free_list;
 extern default_car_t default_car[4];
 extern voice_req_active_list_t voice_req_active_list;
 extern snd_listener_free_list_t snd_listener_free_list;
 extern s8 padkind[1];
-extern u8 unk_80146181;
-extern u8 unk_80146182;
-extern u8 unk_80146183;
+extern u8 padkind_1;
+extern u8 padkind_2;
+extern u8 padkind_3;
 extern snd_listener_list_t snd_listener_list;
 extern PakPortSlot pak_port_slots[4];
 extern voice_entity_free_list_t voice_entity_free_list;
-extern s32 arr_801461C0[10];
+extern s32 ghost_port_status[10];
 extern voice_entity_active_list_t voice_entity_active_list;
-extern u8 unk_801461F8;
-extern snd_manager_80146200_t snd_manager_80146200;
+extern u8 main_menu_entered;
+extern snd_manager_request_t snd_manager_request;
 extern u8 nviews;
-extern u8 unk_80146205;
-extern results_80146208_t results_80146208;
+extern u8 state1_cleared_flag;
+extern results_sound_box_t results_sound_box;
 extern Blit blits[200];
-extern u32 unk_80149410;
+extern u32 snd_manager_request_sequenced;
 extern screen_t screen;
 extern results_boxes_t results_boxes[4];
 extern s8 score_grid[16];
@@ -10301,19 +10275,19 @@ extern GfxCmd *gfx2p;
 extern cont_status_t cont_status[4];
 extern blit_pool_t blit_pool[200];
 extern level_t level;
-extern unk_80149774_t unk_80149774;
+extern after_title_visits_t after_title_visits;
 extern results_title_boxes_t results_title_boxes[2];
 extern text_t text;
 extern u32 any_repeat;
 extern hud_t hud;
 extern s8 track_index;
-extern unk_80149790_t unk_80149790;
-extern u8 unk_80149794;
+extern object_tree_chunk_word_t object_tree_chunk_word;
+extern u8 startup_first_pass_done;
 extern results_menu_boxes_t results_menu_boxes[3];
-extern u8 unk_801497C4;
+extern u8 pak_system_started;
 extern GfxCmd *gfxp;
-extern u8 unk_801497E8;
-extern s32 unk_801497EC;
+extern u8 snd_pool_param_c;
+extern s32 placement_key_count;
 extern GfxCmd *frame_dl_start;
 extern CollPoly *g_polys;
 extern WorldHdr *venue_whdr;
@@ -10335,16 +10309,16 @@ extern Rect16 view_rect_quad_bl;
 extern stick_dpad_t stick_dpad[4];
 extern Rect16 view_rect_quad_br;
 extern u32 scene_boxes;
-extern options_menu_80149B84_t options_menu_80149B84;
+extern options_list_t options_list;
 extern PadRepeatTs pad_repeat_ts[4];
 extern s16 scenery_first;
 extern ModelNode *model_node_current;
 extern u32 menurow;
-extern arr_80149DA8_t arr_80149DA8[4];
+extern player_board_marks_t player_board_marks[4];
 extern s32 text_cmd_count;
 extern u8 has_duplicates[4];
 extern text_cmd_buf_t text_cmd_buf[800];
-extern s16 arr_8014A0F8[4];
+extern s16 player_board_cursor[4];
 extern results_scroll_t results_scroll[4];
 extern s16 num_humans;
 extern s16 ncols;
@@ -10354,9 +10328,9 @@ extern PlayerRec players[4];
 extern ui_t ui;
 extern Car cars[6];
 extern LevelObject level_objects[130];
-extern s32 unk_80150B60;
-extern s32 unk_80150B64;
-extern s8 arr_80150B68[8];
+extern s32 winner_tie_count;
+extern s32 level_state_word_a;
+extern s8 tied_with_winner[8];
 extern View views[4];
 extern s8 level_objects_no_hud;
 extern UnlockRec unlock_tracks[4];
@@ -10367,44 +10341,42 @@ extern UnlockCircuitRow unlock_circuits[4];
 extern PoolPtrs venue_pool_next;
 extern UnlockTransRow unlock_trans[4];
 extern UnlockEngineRow unlock_engines[4];
-extern unk_80150EFC_t unk_80150EFC;
+extern catchup_setting_t catchup_setting;
 extern UnlockTireRow unlock_tires[4];
-extern s8 unk_80150F14;
+extern s8 catchup_mode;
 extern MovcollBody *movcoll_bodies;
 extern UnlockFrameRow unlock_frames[5];
 extern s32 movcoll_body_slots;
 extern circuit_placed_t circuit_placed;
 extern s32 movcoll_body_count;
-extern arr_80150F88_t arr_80150F88[12];
 extern RankWeights rank_weights[12];
-extern s32 unk_80151408;
-extern arr_80151410_t arr_80151410[4];
+extern s32 level_state_word_b;
 extern StuntStat stunt_stats[4];
-extern f32 arr_80151510[6];
+extern f32 view_float_table_a[6];
 extern BombSlots bomb_slots[4];
 extern BattleStat battle_stats[8];
-extern f32 arr_801515D8[6];
-extern s32 unk_801515F0;
+extern f32 view_float_table_b[6];
+extern s32 gold_coin_count;
 extern ObstacleStat obstacle_stats;
 extern coins_t coins;
 extern CircuitStat circuit_stats[4];
-extern s32 unk_80151688;
+extern s32 plain_coin_count;
 extern RankIds rank_ids[12];
 extern u8 music_disabled;
 extern HighName name_table[20];
 extern MusicState music_state;
-extern ObjNode *unk_80151A70;
-extern u16 arr_80151A78[20];
+extern ObjNode *obj_pool_nodes;
+extern u16 name_table_ages[20];
 extern fog_t fog;
 extern ObjPool obj_pool;
 extern PlaceRow places[3];
 extern s16 nplayers;
 extern s8 mirror_a;
 extern u32 music_song_data;
-extern s32 unk_80151AE0;
-extern arr_80151AE8_t arr_80151AE8[64];
+extern s32 frame_begin_retraces;
+extern TextureBank texture_tabs[64];
 extern cp_hdr_t cp_hdr;
-extern unk_80151CF2_t unk_80151CF2;
+extern checkpoint_header_bytes_t checkpoint_header_bytes;
 extern CheckpointCellsTail checkpoint_cells_tail[10];
 extern Checkpoint checkpoints[10];
 extern s8 laps_left;
@@ -10414,7 +10386,7 @@ extern CollVert *g_verts;
 extern GhostRefHeadB ghost_refs_b;
 extern s8 diff;
 extern s8 lead_flag;
-extern s16 unk_80152032;
+extern s16 countdown_value;
 extern g_segs_t g_segs;
 extern StuntScore stunt_scores[4];
 extern prev_pos_t prev_pos[6];
@@ -10425,38 +10397,38 @@ extern zlib_length_code_t zlib_length_code[256];
 extern u32 g_vidx;
 extern team_kills_t team_kills[4];
 extern s8 hhigh;
-extern s8 arr_80152574[4];
-extern s32 arr_80152578[29];
+extern s8 view3_blend_skip[4];
+extern s32 base_length[29];
 extern void *movcoll_items;
 extern s16 running;
 extern elimination_timer_t elimination_timer;
 extern s8 wheel_contact_count[4];
 extern u32 sample_bank_rom_offset;
-extern s32 arr_80152600[30];
-extern video_options_80152678_t video_options_80152678;
+extern s32 base_dist[30];
+extern video_selector_t video_selector;
 extern movcoll_item_count_t movcoll_item_count;
 extern f32 wheel_contact_avg[4];
 extern u32 audio_records_data;
 extern GhostBind ghost_binds[4];
 extern vec_t vec[4];
-extern unk_801526D8_t unk_801526D8;
+extern audio_and_road_data_t audio_and_road_data;
 extern chase_cam_t chase_cam[4];
-extern heap_80097798_351456 *chase_cam_target;
-extern chase_cam_801526F8_t chase_cam_801526F8[4];
-extern f32 arr_80152708[4];
+extern RoadResource *chase_cam_target;
+extern chase_cam_axis_t chase_cam_axis[4];
+extern f32 view_follow_lag[4];
 extern s8 race_over_b;
 extern rear_view_blend_t rear_view_blend[5];
 extern s16 total_laps;
 extern s32 roundover;
-extern options_menu_8015273C_t options_menu_8015273C;
+extern options_row_motion_t options_row_motion;
 extern f32 options_row_scroll_speed;
 extern s8 num_cars;
 extern f32 clock;
 extern s16 ai_count;
 extern s32 rr_count;
-extern track_801527A4_t track_801527A4;
+extern track_state_block_t track_state_block;
 extern heap_t heap;
-extern s16 arr_801527D0[4];
+extern s16 route_point_counts[4];
 extern s16 rr_list[8];
 extern f32 prev_dot[6];
 extern f32 lap1_length;
@@ -10468,10 +10440,10 @@ extern CarSlot car_slots_2[21];
 extern CarSlot car_slots_3[21];
 extern CarSlot car_slots_4[21];
 extern CarSlot car_slots_5[21];
-extern u32 unk_80153E80;
+extern u32 road_branch_table_pos;
 extern s16 ai_sched_row;
 extern SlotStatus slots[14];
-extern u32 arr_80153EF8[4];
+extern u32 route_data_pos[4];
 extern PiList pi_list;
 extern u32 track_blob;
 extern s16 ai_sched_col;
@@ -10482,9 +10454,9 @@ extern AiVec3 ai_prev[6];
 extern s16 local_player_count;
 extern PromptBox prompt_boxes[8];
 extern AiVec3 ai_base[6];
-extern s16 unk_80154182;
-extern unk_80154188_t unk_80154188;
-extern s8 unk_8015418C[4];
+extern s16 rr_idx;
+extern fov_and_search_clock_t fov_and_search_clock;
+extern s8 player_board_active[4];
 extern race_hud_t race_hud;
 extern Blit *players_hud_blit;
 extern CoinIcon hud_coin_icon[8];
@@ -10492,26 +10464,25 @@ extern s16 debug_spawn_section;
 extern RumbleBoxSlot rumble_box[5];
 extern PolyRecord *countdown_polys[10];
 extern f32 respawn_settle_time;
-extern s32 unk_80154394;
-extern u16 unk_80154398;
-extern unk_8015439C_t unk_8015439C;
-extern s32 unk_801543A0;
-extern u16 unk_801543A4;
-extern u32 unk_801543A8;
+extern s32 hint_index;
+extern u16 countdown_texture;
+extern ai_settings_t ai_settings;
+extern s32 hint_corner;
+extern u16 countdown_shown_number;
+extern u32 hint_width;
 extern f32 lap_length;
-extern u32 unk_801543B0;
+extern u32 hint_line_count;
 extern f32 race_clock;
-extern f32 unk_801543D0;
-extern u8 unk_801543D4;
-extern arr_801543D8_t arr_801543D8[24];
+extern f32 audio_options_selector_speed;
+extern u8 current_player;
 extern circuit_schedule_t circuit_schedule[24];
 extern gShadowTextureId_t gShadowTextureId[6];
-extern u32 arr_80154618[4];
+extern u32 player_board_built[4];
 extern circuit_t circuit;
-extern f32 unk_8015462C;
+extern f32 hint_period;
 extern u32 board_snap[4];
-extern s8 unk_80154640;
-extern f32 unk_80154644;
+extern s8 circuit_race_count;
+extern f32 hint_next_time;
 extern f32 board_slide_speed[4];
 extern CarParticlePool car_particle_pools[6];
 extern CarParticle car_particles_0[4];
@@ -10521,15 +10492,15 @@ extern CarParticle car_particles_3[4];
 extern CarParticle car_particles_4[4];
 extern CarParticle car_particles_5[4];
 extern f32 board_row_slide_speed[4];
-extern u8 arr_80154FD0[8];
+extern u8 track_use_count[8];
 extern CarEffectRec car_effect_recs[6];
-extern u8 arr_80155140[8];
+extern u8 code_race_count[8];
 extern CircuitScoreRow circuit_score_rows[4];
-extern arr_80155178_t arr_80155178[4];
-extern arr_801551A8_t arr_801551A8[4];
+extern ChaseOffsetDir view3_last_offset_dir[4];
+extern ChaseLiftDir view3_last_lift_dir[4];
 extern chase_follow_timer_t chase_follow_timer[4];
-extern unk_801551EC_t unk_801551EC;
-extern f32 arr_80155210[4];
+extern frame_callbacks_1_9_t frame_callbacks_1_9;
+extern f32 view3_lift_timer[4];
 extern SkidPool skid_pool;
 extern gc_aud_sctask_t gc_aud_sctask;
 extern SkidMark skid_marks[24];
@@ -10542,31 +10513,31 @@ extern s16 checkword_skip;
 extern PadAxis pad_axes[4];
 extern u32 p1_cur_words[4];
 extern s16 video_adjust_box_width[2];
-extern s32 unk_8015698C;
+extern s32 menu_player;
 extern s32 scene_node_count;
-extern s8 unk_80156994;
-extern u32 unk_80156998[4];
+extern s8 expansion_pak;
+extern u32 pad_edge_latched[4];
 extern s32 gObjectMaxCount;
 extern s32 loader_slot;
 extern StuntTrick stunt_tricks[4];
-extern unk_80156B88_t unk_80156B88;
+extern gfx_stunt_map_misc_t gfx_stunt_map_misc;
 extern s32 xform_count;
 extern s32 xform_peak;
 extern OSScTask taskrec[2];
-extern unk_80156CE0_t unk_80156CE0;
+extern scene_misc_state_t scene_misc_state;
 extern PadState pads[4];
-extern ResSlot arr_80156D38[64];
+extern ResSlot res_slots[64];
 extern s32 g_mode_addr;
 extern s8 clock_on;
 extern u32 frame_buffer_1;
 extern s8 abort_flag;
-extern arr_80157248_t arr_80157248[1024];
+extern BboxVertex bbox_vertices[1024];
 extern s32 wl;
-extern hud_options_8015B24C_t hud_options_8015B24C;
+extern hud_clock_t hud_clock;
 extern gfx_frame_t gfx_frame;
 extern scene_t scene;
 extern s32 wr;
-extern hud_8015B25C_t hud_8015B25C;
+extern hud_tach_t hud_tach;
 extern PolyRecord poly_records[200];
 extern PolyVertex poly_vertices_0[200];
 extern PolyVertex poly_vertices_1[200];
@@ -10576,41 +10547,41 @@ extern s32 g_f728_addr;
 extern s8 speedo_on;
 extern s8 frameidx;
 extern s32 g_f730_addr;
-extern hud_8015F734_t hud_8015F734;
+extern hud_odometer_t hud_odometer;
 extern s32 video_tex_filter;
 extern Xform xform_pool[131];
 extern s32 airborne;
-extern u16 arr_80161368[10];
+extern u16 effect_texture_ids[10];
 extern hud_options_t hud_options;
 extern s32 video_rgb_dither;
 extern rates_t rates;
-extern hud_80161394_t hud_80161394;
+extern hud_shifter_wrong_way_t hud_shifter_wrong_way;
 extern s32 video_dither_filter;
 extern f32 ltimer;
 extern s32 video_divot;
-extern s8 unk_801613A8;
-extern s8 unk_801613A9;
+extern s8 player_arrows;
+extern s8 coin_display;
 extern s8 metric;
-extern s8 unk_801613AB;
-extern ui_801613AC_t ui_801613AC;
-extern s32 unk_801613B0;
+extern s8 cheat_frame_scale;
+extern ui_sprite_list_t ui_sprite_list;
+extern s32 first_missing_pad;
 extern prim_pool_t prim_pool;
-extern scene_801613B8_t scene_801613B8;
+extern scene_scale_t scene_scale;
 extern u8 los[16];
-extern s16 arr_801613D0[12];
-extern s8 unk_801613E8;
+extern s16 debug_spawn_list_cursor[12];
+extern s8 title_notice_layout_flag;
 extern Mtx4F look_mtx;
 extern GfxCmd *dl_patch;
 extern VtxRec *vtx_cursor;
 extern unk_80161438_t unk_80161438;
 extern resurrect_nodes_t resurrect_nodes[34];
-extern track_render_8017A4B0_t track_render_8017A4B0;
+extern palette_cache_t palette_cache;
 extern s8 tail_lock;
 extern LangText lang_text;
 extern gfx_state_t gfx_state;
-extern arr_8017A510_t arr_8017A510[4];
-extern f32 unk_8017A630;
-extern s8 unk_8017A634;
+extern ViewDesc view_projections[4];
+extern f32 text_pulse;
+extern s8 cheat_suicide_mode;
 extern s32 scene_ortho_state;
 extern s8 split_layout;
 extern u8 lang_data[12896];
@@ -10619,9 +10590,9 @@ extern FxDescriptor fx_descriptors_801A1F18[13];
 extern FxDescriptor fx_descriptors_801A2014[17];
 extern SampleRecord sample_records[196];
 extern AudioState audio_voices[32];
-extern heap_8010FC80_1920 audio_buffer_nodes[96];
-extern heap_8010FC80_6144 audio_cache_nodes[257];
-extern rec57_t rec57[17];
+extern CodebookNode audio_buffer_nodes[96];
+extern SampleCacheLine audio_cache_nodes[257];
+extern VoiceSlotView voice_slots_view[17];
 extern unk_8038A3E0_t unk_8038A3E0[9688];
 extern u32 view_mask[4];
 extern BlitDescriptor stunt_hud_blits[17];
@@ -10748,7 +10719,7 @@ extern u8 startup_jingle_started;
 extern u8 *mode_names[8];
 extern ModeRecord mode_records[13];
 extern u32 mode_active;
-extern fe_ovl_803B4638_t fe_ovl_803B4638;
+extern mode_select_anim_t mode_select_anim;
 extern f32 mode_select_depth;
 extern BlitDescriptor mode_select_blit;
 extern u8 mode_setup;
@@ -10782,7 +10753,7 @@ extern f32 records_title_depth;
 extern BlitDescriptor records_blit_desc;
 extern u8 done_3B6528;
 extern Blit *records_blit;
-extern arr_80116DE4_t *records_box;
+extern UiBox *records_box;
 extern s8 records_track_enabled[32];
 extern s8 records_stat_enabled[78];
 extern s8 ctl;
@@ -10957,7 +10928,7 @@ extern f32 cir_trophy_xform[12];
 extern s16 cir_code_cursor;
 extern s16 cir_code_length;
 extern s16 cir_race_pick;
-extern fe_ovl_803B9A84_t fe_ovl_803B9A84;
+extern fe_menu_state_t fe_menu_state;
 extern s16 cir_box_width;
 extern s16 cir_box_height;
 extern s16 cir_box_y;
@@ -11013,7 +10984,7 @@ extern s32 curr;
 extern u8 conf_3BA80C;
 extern u32 curt;
 extern fe_ovl_pak_screen_t fe_ovl_pak_screen[6];
-extern fe_ovl_pak_screen_803BA830_t fe_ovl_pak_screen_803BA830[4];
+extern pak_port_notes_t pak_port_notes[4];
 extern u8 records_dialog_text[13];
 extern s8 dlg_a;
 extern s16 track_list_venue;
@@ -11054,7 +11025,7 @@ extern f32 track_venue_blend;
 extern s16 name_key[4];
 extern s16 name_length[4];
 extern u32 player_substate[4];
-extern arr_80116DE4_t *cir_box;
+extern UiBox *cir_box;
 extern u8 rows_fit;
 extern s32 cir_row;
 extern s8 players_row_enabled[56];

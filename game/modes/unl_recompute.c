@@ -10,7 +10,7 @@
  * loaded is skipped. The same function exists in game/unlocks as unl_recompute.
  *
  * ROM: 0x800F2A28 (2728 bytes)
- * Native: the profiles are the ProfileOwner chains of native/profile_types.h (one per player, built by nat_profile_owner_of from players[i].handle_48), ending in the loader's NlProfile:
+ * Native: the profiles are the ProfileOwner chains of native/profile_types.h (one per player, built by nat_profile_owner_of from players[i].profile), ending in the loader's NlProfile:
  * track[k].coins (+92) and .mileage (+88), stunt[k].coins (+60) and .points (+12) (the cup records at +1292), battle[k].points (+8) (the records at +1548), and
  * circuit[k].first / second / third (+6 / +8 / +10 of the records at +1668, the "modes" of the original at +1644 + 28 * (k + 1)); the unlock tables are the unlock_* rows,
  * the 19 track flags unlock_tracks[i] reached by index through unlock_track(); bit counts are the callee unl_bitcount.
@@ -231,7 +231,7 @@ void pp_unl_recompute(const ProfileOwner *const owners[4])
             for (j = 0; j < 4; j++)
                 NAT_AT(NAT_AT(unlock_circuits, i).circuit, j) = 1;
         }
-        if (unk_80156994 == 0)
+        if (expansion_pak == 0)
             NAT_AT(unlock_circuits, i).circuit[2] = 0;      /* once, after the loop, with i == num_humans (the original's brace): a fifth player's row is past the table */
     } else {
         i = 0;
@@ -247,7 +247,7 @@ void pp_unl_recompute(const ProfileOwner *const owners[4])
                     NAT_AT(unlock_circuits, i).circuit[1] = 1;
                     *unlock_track(i, 4) = 1;
                 }
-                if (unk_80156994 == 0) {
+                if (expansion_pak == 0) {
                     if (profile->circuit[1].first != 0 || profile->circuit[1].second != 0 || profile->circuit[1].third != 0 || circuit_placed.item3 != 0)
                         NAT_AT(unlock_circuits, i).circuit[3] = 1;
                 } else {
@@ -270,7 +270,7 @@ void unl_recompute(void)
     s32 i;
 
     for (i = 0; i < 4; i++)
-        owners[i] = nat_profile_owner_of(players[i].handle_48);
+        owners[i] = nat_profile_owner_of(players[i].profile);
     pp_unl_recompute(owners);
     for (i = 0; i < 4; i++)
         nat_profile_owner_release(owners[i]);

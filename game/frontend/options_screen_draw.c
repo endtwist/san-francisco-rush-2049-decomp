@@ -6,7 +6,7 @@
  *
  * ROM: 0x8010AEAC (1652 bytes)
  * Native: the 128-byte frame buffer is a local array (nat_frame_local); the option values are the members of options (value_text: the language table entry the value selects), the row flags are
- * options_menu_rows[].enabled, the scroll window is options_menu_80149B84, the language is nat_language_get(). The format string 0x80121018 is the ROM string "CONTROLLER %d %s", handed
+ * options_menu_rows[].enabled, the scroll window is options_list, the language is nat_language_get(). The format string 0x80121018 is the ROM string "CONTROLLER %d %s", handed
  * to the text sprintf callee as its address.
  */
 #include "pp_rt.h"
@@ -60,7 +60,7 @@ s32 pp_options_screen_draw(u32 state)
     nat_text_lock_give();
     pp_text_color_set(1);
     if ((gstate & 8126464) && options_menu.controller_removed) {
-        const RdlArg args[] = { { 'i', { .i = (s32)(unk_8015698C + 1) } }, { 'p', { .p = nat_str_entry(lang_text.strs, 233 * 4u) } }, { 0, { 0 } } };
+        const RdlArg args[] = { { 'i', { .i = (s32)(menu_player + 1) } }, { 'p', { .p = nat_str_entry(lang_text.strs, 233 * 4u) } }, { 0, { 0 } } };
 
         pp_text_sprintf(buf, fmt_options_title, args);
         pp_text_draw((s16)(160 - ((u32)pp_text_width(buf, (s16)-1) >> 1)), 10, buf);
@@ -74,7 +74,7 @@ s32 pp_options_screen_draw(u32 state)
     nat_text_lock_give();
     visible = 0;
     for (index = 0; index < 14; index++) {
-        if (!NAT_AT(options_menu_rows, index).enabled || index < options_menu_80149B84.scroll || visible >= options_menu_80149B84.visible_rows)
+        if (!NAT_AT(options_menu_rows, index).enabled || index < options_list.scroll || visible >= options_list.visible_rows)
             continue;
         switch (index) {
         case 1:
@@ -124,7 +124,7 @@ s32 pp_options_screen_draw(u32 state)
         visible++;
     }
     (screen_fade_set)(-1.0f);
-    pp_text_shadow_set(text_801146BC.menu_shadow_a, text_801146BC.menu_shadow_b);
+    pp_text_shadow_set(text_defaults.menu_shadow_a, text_defaults.menu_shadow_b);
     pp_text_depth_set(-1.0f);
     return 1;
 }

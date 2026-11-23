@@ -11,9 +11,9 @@
  * (SampleSource kind other than SRC_RESIDENT: a bank sample or a stream)
  * sets the voice's flag bit 0 (the voice is fed from the cache).
  *
- * Native: the sample is the SampleInfo record the lookup filled (unk_80056208), the voice is a voice of audio_voices; whether the data
+ * Native: the sample is the SampleInfo record the lookup filled (sample_info), the voice is a voice of audio_voices; whether the data
  * is resident is the kind of the SampleSource its word names (nl_samplebank.h), not a test of the word's top nibble. The voice keeps the data word
- * (AudioState.unk_2c): the serializer maps it byte for byte and the command builder (hw_voice_build_sfd) reads it.
+ * (AudioState.sample_data): the serializer maps it byte for byte and the command builder (hw_voice_build_sfd) reads it.
  *
  * ROM: 0x800146B4 (488 bytes)
  */
@@ -23,9 +23,9 @@
 #include "musyx_native.h"
 void pp_hw_voice_reset(u16 index, u16 flags);
 
-void pp_hwInitSamplePlayback(u32 index, const unk_80056208_t *sample, u8 reset);
+void pp_hwInitSamplePlayback(u32 index, const SampleInfo *sample, u8 reset);
 
-void pp_hwInitSamplePlayback(u32 index, const unk_80056208_t *sample, u8 reset)
+void pp_hwInitSamplePlayback(u32 index, const SampleInfo *sample, u8 reset)
 {
     AudioState *voice;
     pp_hw_voice_reset((u16)index, 0);
@@ -36,7 +36,7 @@ void pp_hwInitSamplePlayback(u32 index, const unk_80056208_t *sample, u8 reset)
         voice->sustain = 1.0f;
         voice->release_count = 20;
     }
-    voice->unk_2c = sample->data;
+    voice->sample_data = sample->data;
     voice->position = (f64)sample->offset;
     voice->current = voice->position14 = sample->offset;
     voice->length = sample->length;

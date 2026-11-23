@@ -2,7 +2,7 @@
  * view_record_pos_to_player_node — copies a view's x and z position to its linked object.
  *
  * If the node pointer of player `player` is non-null, the x and z floats of the player's view
- * (views[player].pos_24[0] and [2]) are copied into that node at +0x24 and +0x2C.
+ * (views[player].eye[0] and [2]) are copied into that node at +0x24 and +0x2C.
  *
  * ROM: 0x800B80C8 (84 bytes)
  */
@@ -25,8 +25,8 @@ void view_record_pos_to_player_node(s32 player)
     Xform *node = player_node(nat_idx(player, 4));
 
     if (node != NULL) {
-        node->pos_x = views[player].pos_24[0];
-        node->pos_z = views[player].pos_24[2];
+        node->pos_x = views[player].eye[0];
+        node->pos_z = views[player].eye[2];
     }
 }
 

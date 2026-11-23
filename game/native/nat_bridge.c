@@ -26,7 +26,7 @@ int nat_bridge_num_cars(void)
 
 int nat_bridge_player_car(void)
 {
-    return players[0].raw_0;
+    return players[0].car_slot;
 }
 
 void nat_bridge_car(int i, NatBridgeCar *o)
@@ -41,35 +41,35 @@ void nat_bridge_car(int i, NatBridgeCar *o)
     o->pos[0] = car->RWR[0];
     o->pos[1] = car->RWR[1];
     o->pos[2] = car->RWR[2];
-    o->vel[0] = car->RWV_x_220;
+    o->vel[0] = car->RWV_x;
     o->vel[1] = car->RWV_y;
-    o->vel[2] = car->RWV_z_228;
-    o->M[0] = car->UV_00_2EC;
+    o->vel[2] = car->RWV_z;
+    o->M[0] = car->UV_00;
     o->M[1] = car->UV_01;
-    o->M[2] = car->UV_02_2F4;
+    o->M[2] = car->UV_02;
     o->M[3] = car->UV_10;
-    o->M[4] = car->UV_11_2FC;
+    o->M[4] = car->UV_11;
     o->M[5] = car->UV_12;
-    o->M[6] = car->UV_20_304;
+    o->M[6] = car->UV_20;
     o->M[7] = car->UV_21;
-    o->M[8] = car->UV_22_30C;
+    o->M[8] = car->UV_22;
     o->speed = sqrtf(o->vel[0] * o->vel[0] + o->vel[1] * o->vel[1] + o->vel[2] * o->vel[2]);
     o->rpm = car->rpm;
-    o->gear = car->gear_730;
+    o->gear = car->mainin_gear;
     o->steer = car->steer;
     o->gas = car->gas;
-    o->brake = car->brake_728;
-    o->lap = car->laps_7E8;
+    o->brake = car->mainin_brake;
+    o->lap = car->laps;
     o->next_cp = car->next_cp;
     o->kind = car->kind;
-    slot = car->slot_7C6;
+    slot = car->slot;
     if (slot >= 0 && slot < GAME_CAR_COUNT) {
         const CarData *record = &game_car[slot];
 
-        o->place = record->place_EE;
-        o->finished = record->place_locked_EF;
+        o->place = record->place;
+        o->finished = record->place_locked;
         o->finish_time = record->fintime;
-        o->race_dist = record->distance_100;
+        o->race_dist = record->distance;
     }
 }
 
@@ -83,27 +83,27 @@ void nat_bridge_place_car(int i, const float pos[3], const float M[9])
     car->RWR[0] = pos[0];
     car->RWR[1] = pos[1];
     car->RWR[2] = pos[2];
-    car->lastRWR_x_238 = pos[0];
+    car->lastRWR_x = pos[0];
     car->lastRWR_y = pos[1];
-    car->lastRWR_z_240 = pos[2];
-    car->RWV_x_220 = 0.0f;
+    car->lastRWR_z = pos[2];
+    car->RWV_x = 0.0f;
     car->RWV_y = 0.0f;
-    car->RWV_z_228 = 0.0f;
-    car->V_x_40 = 0.0f;
+    car->RWV_z = 0.0f;
+    car->V_x = 0.0f;
     car->V_y = 0.0f;
-    car->V_z_48 = 0.0f;
+    car->V_z = 0.0f;
     car->W_x = 0.0f;
-    car->W_y_50 = 0.0f;
+    car->W_y = 0.0f;
     car->W_z = 0.0f;
-    car->UV_00_2EC = M[0];
+    car->UV_00 = M[0];
     car->UV_01 = M[1];
-    car->UV_02_2F4 = M[2];
+    car->UV_02 = M[2];
     car->UV_10 = M[3];
-    car->UV_11_2FC = M[4];
+    car->UV_11 = M[4];
     car->UV_12 = M[5];
-    car->UV_20_304 = M[6];
+    car->UV_20 = M[6];
     car->UV_21 = M[7];
-    car->UV_22_30C = M[8];
+    car->UV_22 = M[8];
 }
 
 float nat_bridge_race_time(void) { return race_clock; }
@@ -123,9 +123,9 @@ void nat_bridge_checkpoint(int i, float p[3])
         return;
     }
     cp = &checkpoints[i];
-    p[0] = cp->pos_0[0];
-    p[1] = cp->pos_0[1];
-    p[2] = cp->pos_0[2];
+    p[0] = cp->pos[0];
+    p[1] = cp->pos[1];
+    p[2] = cp->pos[2];
 }
 
 void nat_bridge_wreck(int i, NatBridgeWreck *o)
@@ -141,7 +141,7 @@ void nat_bridge_wreck(int i, NatBridgeWreck *o)
     o->respawn = car->respawn;
     o->selected = car->selected;
     o->clock = car->clock;
-    slot = car->slot_7C6;
+    slot = car->slot;
     if (slot >= 0 && slot < GAME_CAR_COUNT) {
         o->wreck = game_car[slot].clear;
         o->respawn_event = game_car[slot].respawn_event;
@@ -169,10 +169,10 @@ void nat_bridge_road_clear_caches(void)
     for (i = 0; i < CAR_COUNT; i++) {
         Car *car = &cars[i];
 
-        car->unk_3A0 = 0; car->unk_3A4 = 0; car->unk_3A8 = 0; car->unk_3AC = 0;
+        car->wheel_cell_0 = 0; car->wheel_cell_1 = 0; car->wheel_cell_2 = 0; car->wheel_cell_3 = 0;
         for (w = 0; w < 4; w++)
-            car->wheelPoly_5A0[w] = 0;
-        car->unk_648 = NULL;
+            car->wheelPoly[w] = 0;
+        car->push_poly = NULL;
     }
 }
 
@@ -202,7 +202,7 @@ int nat_bridge_car_body(int slot)
     return slot >= 0 && slot < SLOT_COUNT ? slots[slot].model : 0;
 }
 
-int nat_bridge_track_id(void) { return cp_hdr.unk_0; }
+int nat_bridge_track_id(void) { return cp_hdr.start_time; }
 
 uint32_t nat_bridge_game_state(void) { return gstate; }
 
@@ -299,7 +299,7 @@ int nat_bridge_unlock_players_ready(void)
     if (n < 1 || n > 4)
         return 0;
     for (p = 0; p < n; p++) {
-        u32 slot = players[p].handle_48 != NULL ? nat_map_n64(players[p].handle_48) : 0;
+        u32 slot = players[p].profile != NULL ? nat_map_n64(players[p].profile) : 0;
         u32 object, handle;
 
         if (!unlock_ptr_ok(slot, 4))

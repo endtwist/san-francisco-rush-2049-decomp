@@ -30,7 +30,7 @@ s32 pp_voiceAllocate(u32 a0, u32 a1, u32 a2, u32 a3);
 
 /* voiceAllocate @ 0x8001F13C: see the header. The voice lists are the model's: the free list (voice_free_links, voice_pool.free_head),
  * the per-priority-level lists (voice_channel_head, voice_priority_links links) and the ascending list of used levels (voice_group_list,
- * arr_80050648). */
+ * voice_level_links). */
 s32 pp_voiceAllocate(u32 a0, u32 a1, u32 a2, u32 a3)
 {
     const s32 prio = (s32)(a0 & 0xFF), maxinst = (s32)(a1 & 0xFF);
@@ -38,10 +38,10 @@ s32 pp_voiceAllocate(u32 a0, u32 a1, u32 a2, u32 a3)
     s32 best = -1, cnt = 0, full = 0, lim;
     int take = 0;                       /* 1: the instance limit decided, `best` (maybe none) is the voice */
     u32 lv, v;
-    if (voice_pool_8004BE94.alloc_locked)
+    if (voice_alloc_lock.alloc_locked)
         return -1;
     lim = music ? voice_pool.external_limit : voice_pool.sequenced_limit;
-    if (!((music ? voice_pool.external_in_use : voice_pool.sequenced_in_use) < lim) && lim < snd_engine_8004FA18.voice_count)
+    if (!((music ? voice_pool.external_in_use : voice_pool.sequenced_in_use) < lim) && lim < snd_voice_config.voice_count)
         full = 1;
     if (maxinst < lim) {
         /* instances of this id on the levels up to prio: the count, and the oldest one that may be taken */
@@ -60,7 +60,7 @@ s32 pp_voiceAllocate(u32 a0, u32 a1, u32 a2, u32 a3)
                     if (best == -1 || voice->age28 < VOICE(best)->age28)
                         best = (s32)v;
                 }
-                lv = NAT_AT(arr_80050648, lv).next;
+                lv = NAT_AT(voice_level_links, lv).next;
                 if (lv == 0xFFFF || prio < (s32)lv || best != -1)
                     break;
             }
@@ -76,7 +76,7 @@ s32 pp_voiceAllocate(u32 a0, u32 a1, u32 a2, u32 a3)
                         if (voice->activeBD == 0 && voice->allocationBA == id)
                             cnt++;
                     }
-                    lv = NAT_AT(arr_80050648, lv).next;
+                    lv = NAT_AT(voice_level_links, lv).next;
                 } while (lv != 0xFFFF && cnt < maxinst);
             }
             if (!(cnt < maxinst))
@@ -106,7 +106,7 @@ s32 pp_voiceAllocate(u32 a0, u32 a1, u32 a2, u32 a3)
                         if (best == -1 || voice->age28 < VOICE(best)->age28)
                             best = (s32)v;
                     }
-                    lv = NAT_AT(arr_80050648, lv).next;
+                    lv = NAT_AT(voice_level_links, lv).next;
                     if (lv == 0xFFFF || prio < (s32)lv || best != -1)
                         break;
                 }

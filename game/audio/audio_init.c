@@ -9,7 +9,7 @@
  * four sample groups of the song table (rows 12..15), sets the volumes and initialises the voices.
  *
  * Native: the flag and slot words are the model's (audio.initialized, music.song_handle, music_disabled, audio_groups_data / 80152690 / 801526D8, the
- * resource slots arr_80156D38, song_table, sample_bank_rom_offset). The platform objects it creates are model roots: the audio queue
+ * resource slots res_slots, song_table, sample_bank_rom_offset). The platform objects it creates are model roots: the audio queue
  * (unk_80152750), the DMA thread record (unk_80035260) and the audio thread record (unk_800350B0); the platform layer's osCreateMesgQueue /
  * osCreateThread / osStartThread take them by address (the kernel's objects) and the resource request is bsp_resource_request of the boot spine (direct call). The
  * sound API (pp_snd*), race_load_slots_reset, the slot and voice callees are direct calls (the resource words are mapped by mxr_ptr). The sample bank offset
@@ -60,7 +60,7 @@ void pp_audio_init(u32 a0, u32 a1, u32 a2)
     if (v == 0) {
         u32 *destination[3];
         destination[0] = &audio_groups_data;
-        destination[1] = &unk_801526D8.unk_0;
+        destination[1] = &audio_and_road_data.audio_resources;
         destination[2] = &audio_records_data;
         nat_queue_create(NAT_Q_AUDIO_REPLY);
         osCreateThread(nat_thread(NAT_T_DMA), 3, pp_dma_thread_main, NULL, NULL, 10);
@@ -72,7 +72,7 @@ void pp_audio_init(u32 a0, u32 a1, u32 a2)
             s32 slot = bsp_resource_request(6 + k, 0, 0, 0, NULL);
             pp_res_slot_activate(slot);
             pp_res_debug_hook(slot, 0, 0);
-            *destination[k] = NAT_AT(arr_80156D38, slot).p0C;
+            *destination[k] = NAT_AT(res_slots, slot).p0C;
         }
         sample_bank_rom_offset = SAMPLE_BANK_ROM_OFFSET;
         pp_snd_set_hooks(mxr_ptr(SOUND_HOOKS));
@@ -91,7 +91,7 @@ void pp_audio_init(u32 a0, u32 a1, u32 a2)
         audio.initialized = 1;
     }
     for (k = 0; k < GROUP_ROWS; k++)
-        (void)pp_sndPushGroup(mxr_ptr(audio_groups_data), song_table[FIRST_GROUP_ROW + k].group_id, sample_bank_rom_offset, mxr_ptr(audio_records_data), mxr_ptr(unk_801526D8.unk_0));
+        (void)pp_sndPushGroup(mxr_ptr(audio_groups_data), song_table[FIRST_GROUP_ROW + k].group_id, sample_bank_rom_offset, mxr_ptr(audio_records_data), mxr_ptr(audio_and_road_data.audio_resources));
     pp_sndVolume(0x7F, 0, 0xFF);
     pp_sndMasterVolume(0x7F, 0, 1, 1);
     pp_voices_init(a1);

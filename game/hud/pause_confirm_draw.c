@@ -7,7 +7,7 @@
  *
  * ROM: 0x8010B9C8 (700 bytes)
  * Native: the blit is a `Blit *` (the original's record type rec9_24 is its layout: hide at +0x1A); the heading is the language string at +0x360 of lang_text.strs and the
- * two choices are the entries at the offset the header halfword +0x30 names in lang_text.strings (native/nat_str.h); the selection is pause_menu_flip; the lock is arr_801461C0[4].
+ * two choices are the entries at the offset the header halfword +0x30 names in lang_text.strings (native/nat_str.h); the selection is pause_menu_flip; the lock is ghost_port_status[4].
  */
 #include "pp_rt.h"
 #include "native/types.h"

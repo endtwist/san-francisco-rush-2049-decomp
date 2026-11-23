@@ -29,9 +29,9 @@ void DeathCam(const CarData *car, const f32 *pos, const f32 *uvs);
  * `car` is the view's car record (CarData): slot at +0x35C, camera mode at +0x35D, velocity at +0x14, orientation at +0x2C. */
 void DeathCam(const CarData *car, const f32 *pos, const f32 *uvs)
 {
-    s32 slot = car->slot_35C;
+    s32 slot = car->view_slot;
     View *view = &NAT_AT(views, slot);
-    f32 *lag = &NAT_AT(arr_80152708, slot);
+    f32 *lag = &NAT_AT(view_follow_lag, slot);
     f32 camoff[3];
     f32 dir[3];
     f32 ab = (f32)30;       /* the offset behind the car */
@@ -42,7 +42,7 @@ void DeathCam(const CarData *car, const f32 *pos, const f32 *uvs)
     f32 a, A, b, B, fact, magvel;
     s32 i;
 
-    scene_node_pose_set((s16)car->model_F4, pos, uvs);
+    scene_node_pose_set((s16)car->objnum, pos, uvs);
     *lag = 0.13f;
     /* update_rear_camera (ROM 0x800E92C8, a private copy in each caller): the camera offset behind the car from its velocity and orientation: at rest
      * (speed below 100) the fixed offset (0, AB, -ab) in the car's frame, above it the velocity mirrored and rescaled, blended between the two for
@@ -50,7 +50,7 @@ void DeathCam(const CarData *car, const f32 *pos, const f32 *uvs)
     if (car->render_state == 8)
         magvel = (f32)0;
     else
-        magvel = sqrtf(car->dir_14[0] * car->dir_14[0] + car->dir_14[2] * car->dir_14[2]);
+        magvel = sqrtf(car->vel[0] * car->vel[0] + car->vel[2] * car->vel[2]);
     if (magvel <= 1.0e2f) {
         tmp[0] = 0.0f;
         tmp[1] = AB;
@@ -66,16 +66,16 @@ void DeathCam(const CarData *car, const f32 *pos, const f32 *uvs)
     }
     if (magvel > (f32)1) {
         if (car->render_state == 4) {
-            tmp[0] = car->V_A4[2];
-            tmp[1] = car->V_A4[1];
+            tmp[0] = car->V[2];
+            tmp[1] = car->V[1];
             tmp[2] = 0.0f;
             vec3_mul_mat3(tmp, moving, car->matrix);
             moving[0] = -moving[0];
             moving[2] = -moving[2];
         } else {
-            moving[0] = car->dir_14[0];
-            moving[1] = car->dir_14[1];
-            moving[2] = car->dir_14[2];
+            moving[0] = car->vel[0];
+            moving[1] = car->vel[1];
+            moving[2] = car->vel[2];
             mat3_mul_vec3(moving, tmp, car->matrix);
             tmp[2] = fabsf(tmp[2]);
             vec3_mul_mat3(tmp, moving, car->matrix);
@@ -115,9 +115,9 @@ void DeathCam(const CarData *car, const f32 *pos, const f32 *uvs)
     camoff[1] = moving[1];
     camoff[2] = moving[2];
     for (i = 0; i < 3; i++)
-        view->v84_84[i] = view->v84_84[i] * (1.0f - *lag) + (pos[i] + camoff[i]) * *lag;
+        view->eye_smoothed[i] = view->eye_smoothed[i] * (1.0f - *lag) + (pos[i] + camoff[i]) * *lag;
     for (i = 0; i < 3; i++)
-        dir[i] = pos[i] - view->v84_84[i];
+        dir[i] = pos[i] - view->eye_smoothed[i];
     LookInDir(dir, (f32 (*)[3])view->right);
 }
 

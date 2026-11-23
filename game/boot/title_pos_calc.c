@@ -22,7 +22,7 @@ void title_pos_calc(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *xy)
 void title_pos_calc(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *xy)
 {
     f32 d[3], p[3], inv, x, y;
-    const arr_8017A510_t *rec;
+    const ViewDesc *rec;
 
     d[0] = node[0] - gfx[9];
     d[1] = node[1] - gfx[10];
@@ -32,7 +32,7 @@ void title_pos_calc(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *xy)
         p[2] = 2.5f;
     inv = 1.0f / p[2];
     NAT_IDX(idx, 4);
-    rec = &arr_8017A510[idx];
+    rec = &view_projections[idx];
     x = p[0] * inv * rec->invx * rec->w + rec->nearz;
     y = rec->farz - p[1] * inv * rec->invy * rec->h;
     if (x < -32768.0f)

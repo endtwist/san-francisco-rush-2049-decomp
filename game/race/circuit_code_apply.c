@@ -13,8 +13,8 @@
  * of 0x80155148, calls circuit_session_rebuild and returns 1.
  *
  * Native: the fields are a local array of words that pp_code_bits_read fills, the ranking is a local array of indices. The limit table is circuit_mode[].track_count (an index of four or
- * more is a fault: the original read the words behind the table), the weight table arr_8011176C[], the player's session record the bytes at +1780
- * of the profile block (nat_profile_blk.h), the per-port values arr_80155140[] and circuit_score_rows[port].score[] (the 12-byte rows of 0x80155148,
+ * more is a fault: the original read the words behind the table), the weight table place_points[], the player's session record the bytes at +1780
+ * of the profile block (nat_profile_blk.h), the per-port values code_race_count[] and circuit_score_rows[port].score[] (the 12-byte rows of 0x80155148,
  * heap_types.spec). The code string is a byte run the caller owns (the thunk opens a window on it for the call to code_string_decode). A field
  * that code_bits_read could not read keeps 0 (the original used whatever its frame held). race_record_begin, circuit_session_rebuild (through the profile
  * owner view) and the bit-stream routines are called directly. No session calls it: verified on seeds that the reference port records.
@@ -87,12 +87,12 @@ s32 pp_circuit_code_apply(const u8 *code)
             }
         }
     }
-    if ((u32)arr_8011176C[0] * f[F_MULT] < f[F_VALUES + (u32)order[0]]) {
+    if ((u32)place_points[0] * f[F_MULT] < f[F_VALUES + (u32)order[0]]) {
         return 0;
     }
     wsum = 0;
     for (i = 0; i < 6; i++) {
-        wsum = wsum + (u32)arr_8011176C[i];
+        wsum = wsum + (u32)place_points[i];
     }
     vsum = 0;
     for (i = 0; i < 6; i++) {
@@ -101,19 +101,19 @@ s32 pp_circuit_code_apply(const u8 *code)
     if (vsum != wsum * f[F_MULT]) {
         return 0;
     }
-    data = pb_data(NAT_AT(players, unk_801543D4).handle_48->object);
+    data = pb_data(NAT_AT(players, current_player).profile->object);
     pp_race_record_begin((s32)f[F_INDEX]);
     *pb_at(data, 1786, 1) = 1;
     *pb_at(data, 1785, 1) = (u8)f[F_FLAG];
     *pb_at(data, 1789, 1) = (u8)f[F_MULT];
-    player = &NAT_AT(players, unk_801543D4);
-    NAT_AT(arr_80155140, player->port) = (u8)f[F_MULT];
+    player = &NAT_AT(players, current_player);
+    NAT_AT(code_race_count, player->port) = (u8)f[F_MULT];
     pb_put32(pb_at(data, 1792, 4), f[F_WORD]);
     *pb_at(data, 1787, 1) = (u8)f[F_BYTE];
     for (i = 0; i < 6; i++) {
         NAT_AT(circuit_score_rows, player->port).score[i] = (u16)(s16)f[F_VALUES + (u32)i];
     }
-    pp_circuit_session_rebuild(unk_801543D4 < 4 ? nat_profile_view_of(&view, players[unk_801543D4].handle_48) : NULL);
+    pp_circuit_session_rebuild(current_player < 4 ? nat_profile_view_of(&view, players[current_player].profile) : NULL);
     return 1;
 }
 

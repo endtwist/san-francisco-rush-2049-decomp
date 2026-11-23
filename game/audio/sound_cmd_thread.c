@@ -33,9 +33,9 @@
  * ROM: 0x800992AC (2180 bytes)
  * dc-park: yes   (a thread main that never returns: a case ends at the first blocking osRecvMesg the recorded call log has no answer for)
  * Native: a command block is a SndCmdSlot of the command pool (the thread's message is a pointer to it; the scheduler's retrace message is a
- * NatSchedMsg whose first s16 is the kind, as the command's id is -1), a sound is a heap record (heap_800992AC_5440, SndNode) reached through the
+ * NatSchedMsg whose first s16 is the kind, as the command's id is -1), a sound is a heap record (SndNode, SndNode) reached through the
  * command's node member or through the node address in its +4 word, the sound lists are the typed lists of the model (snd_playing_list, snd_wait_list),
- * the event list a chain of heap_800992AC_384 records. The voice, music and sound-node callees are direct calls in the original's order; the lists are moved with the
+ * the event list a chain of EventNode records. The voice, music and sound-node callees are direct calls in the original's order; the lists are moved with the
  * game's list_remove / list_insert_before (native, game/memory) on the list records. The scheduler client record is a static of the thread function (it lives as long as the thread; the queue and the thread
  * are platform handles, nat_queues.h); the function never returns. Opcode 4 carries four floats in the words at +4, +8, +0xC and +0x10
  * (value, f8, f12, f16); the s8 operands of opcodes 0 and 11 are the top byte of the u32 at +8 / +4 (the game reads the big-endian word).
@@ -121,7 +121,7 @@ static SndNode *find_match(SndNode *node, const SndNode *obj, int want1)
         if (node != obj) {
             u32 st = node->state_u32;
 
-            if ((want1 ? st == 1 : st != 0) && obj->unk_34 == node->unk_34 && obj->unk_38 == node->unk_38 && obj->unk_14 == node->unk_14)
+            if ((want1 ? st == 1 : st != 0) && obj->sound_index == node->sound_index && obj->owner_slot == node->owner_slot && obj->mode_u32 == node->mode_u32)
                 return node;
         }
     }
@@ -189,7 +189,7 @@ static void op_voice_start(const SndCmdSlot *cmd)
         effect_setup(node);
         return;
     }
-    node->voice_handle = pp_voice_request_start(node->unk_34, node->pos_x, node->pos_y);
+    node->voice_handle = pp_voice_request_start(node->sound_index, node->pos_x, node->pos_y);
     if (node->voice_handle == 0xFFFFFFFFu)
         return;
     pp_list_remove((NatList *)node->owner_list, node);
@@ -239,7 +239,7 @@ static void op_update_sound(const SndCmdSlot *cmd)
     f0 = cmd->f16;
     if (UNCHANGED == f0)
         return;
-    if (node->state_u32 == 2 && node->unk_18_s8 == 0)
+    if (node->state_u32 == 2 && node->paused_s8 == 0)
         pp_voice_request_doppler_set(node->voice_handle, f0);
     node->pos_w = f0;
 }
@@ -291,7 +291,7 @@ static void free_list(SndNode *node)
 /* opcode 7: flags every event, stops all voices and releases both sound lists */
 static void op_stop_all(void)
 {
-    heap_800992AC_384 *event;
+    EventNode *event;
 
     for (event = event_list.head; event != NULL; event = event->link_next)
         event->flag14 = 1;
@@ -312,11 +312,11 @@ static void op_pause_all(void)
         next = node->next_node;
         if (state == 2)
             pp_voice_request_doppler_set(node->voice_handle, 0.0f);
-        node->unk_18_u8 = 1;
+        node->paused_u8 = 1;
     }
     for (node = snd_wait_list.head; node != NULL; node = next) {
         next = node->next_node;
-        node->unk_18_u8 = 1;
+        node->paused_u8 = 1;
     }
 }
 
@@ -327,17 +327,17 @@ static void op_resume_all(void)
     SndNode *next;
 
     for (node = snd_playing_list.head; node != NULL; node = next) {
-        s8 paused = node->unk_18_s8;
+        s8 paused = node->paused_s8;
 
         next = node->next_node;
         if (paused != 0 && node->state_u32 == 2) {
-            node->unk_18_u8 = 0;
+            node->paused_u8 = 0;
             pp_voice_request_doppler_set(node->voice_handle, node->pos_w);
         }
     }
     for (node = snd_wait_list.head; node != NULL; node = next) {
         next = node->next_node;
-        node->unk_18_u8 = 0;
+        node->paused_u8 = 0;
     }
 }
 
@@ -400,10 +400,10 @@ PPRet pp_thunk_sound_cmd_thread(const PPArg *a)
     PPRet r; memset(&r, 0, sizeof r);
     /* thunk-side glue (it goes with the switch to native state): the sound a command slot names is a heap record the image import does not make */
     for (u32 i = 0; i < 128; i++) {
-        SndCmdSlot *slot = &arr_80142DD8[i];
+        SndCmdSlot *slot = &snd_cmd_pool[i];
 
         if (slot->node != NULL && nat_obj_n64(slot->node) == 0)
-            slot->node = (SndNode *)nat_obj_at(NAT_SID_heap_800992AC_5440, nat_map_n64(slot->node));
+            slot->node = (SndNode *)nat_obj_at(NAT_SID_SndNode, nat_map_n64(slot->node));
     }
     pp_sound_cmd_thread(NULL);
     return r;

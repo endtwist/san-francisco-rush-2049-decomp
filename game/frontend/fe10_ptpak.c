@@ -649,7 +649,7 @@ void ghost_race_setup_port(void)
         header = slot->entry->image->header;
         if (header->loaded < 0) {
             header->loaded = 0;
-            if (player->place_locked_EF != 0) {
+            if (player->place_locked != 0) {
                 header->score = player->fintime;
                 header->tail = header->head;
                 ghost_save_header = header;
@@ -780,13 +780,13 @@ void mines_object_hit(Target *object)
     f32 *dir;
     s32 kind;
 
-    if (cheats_8013FECC.car_mines != 0 && model->shape == 0xEC) {
+    if (cheat_mines_abort.car_mines != 0 && model->shape == 0xEC) {
         player->hidden = 1;
         scene_node_hide(object->node, 0, 0xF);
         object->flags = (u8)(object->flags & 0xF9);
         return;
     }
-    if (cheats_8013FECC.cone_mines != 0 && model->shape == 0xEC) {
+    if (cheat_mines_abort.cone_mines != 0 && model->shape == 0xEC) {
         Car *car = &NAT_AT(cars, object->slot);
 
         scene_node_hide(object->node, 0, 0xF);
@@ -801,14 +801,14 @@ void mines_object_hit(Target *object)
         return;
     effect->count = 0;
     effect->link = object;
-    effect->unk_14 = model->animation;
+    effect->callback = model->animation;
     effect->value = 5.0f;
     data = object->data;
     object->flags = (u8)(object->flags & 0xF9);
     dir = &data->matrix[2];
-    dir[0] = player->dir_14[0] * 0.125f;
-    dir[1] = player->dir_14[1] * 0.125f;
-    dir[2] = player->dir_14[2] * 0.125f;
+    dir[0] = player->vel[0] * 0.125f;
+    dir[1] = player->vel[1] * 0.125f;
+    dir[2] = player->vel[2] * 0.125f;
     LookInDir(dir, m);
     kind = object->base_texture;
     dir[1] = dir[1] + (kind == 0x153 || kind == 0xED ? 1.0f : 2.0f);
@@ -882,7 +882,7 @@ s32 fe_pak_box_cb(void)
 }
 
 /* ---- 0x800A2D4C pak_note_open = the pak note open / create  ---------------------
- * (port, note name, extension, size in bytes, company, game code) -> the note handle (a node of the free list pak_801460E0) or NULL.
+ * (port, note name, extension, size in bytes, company, game code) -> the note handle (a node of the free list pak_note_free_list) or NULL.
  * Under the pak lock: the name and the extension to pak font codes; osPfsAllocateFile (pfs, company, game, name, ext, size rounded up to 256, &file) until it
  * succeeds: an error e -> status = pak_err_map (e), unlock, the error callback (port, status, pages, 0, &retry, &abort, status == 3 ? 0 : pak_is_disabled) with pak.error_port = port around it (-1
  * after); status neither 3 nor the port's `enabled` set -> return NULL unlocked; else re-lock; status == 8 (note exists) and retry -> find the slot (k < 16)
@@ -909,7 +909,7 @@ static s32 pak_file_allocate(PakState *p, u16 company, u32 game, u8 *name, u8 *e
     return result;
 }
 
-/* the pak error callback (the one target of pak_80144008.error_callback) around pak.error_port; *retry / *abort are the bytes it fills in */
+/* the pak error callback (the one target of pak_error_hook.error_callback) around pak.error_port; *retry / *abort are the bytes it fills in */
 static void pak_report(s32 port, PakState *r, u32 pages, int disabled_poll, s8 *retry, s8 *abort_flag)
 {
     (void)pages;
@@ -1004,8 +1004,8 @@ PakNoteHandle *track_process_main_port(s32 port, const u8 *name, const u8 *ext, 
         NAT_AT(r->file_size, file) = 0;
         return NULL;
     }
-    h = pak_801460E0.head;
-    pp_list_remove((ListHead *)&pak_801460E0, h);
+    h = pak_note_free_list.head;
+    pp_list_remove((ListHead *)&pak_note_free_list, h);
     note = h->note;
     note->func = 0;
     note->func_arg = 0;

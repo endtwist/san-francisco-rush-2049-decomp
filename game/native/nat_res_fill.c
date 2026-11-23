@@ -22,16 +22,16 @@ void nat_res_store_set(int res_id, const unsigned char *bytes, size_t size)
 }
 
 /* The resources folder is the store of the running game (the web build ships the same files): resource `res_id` sits at the cartridge offset the game's
- * table names (arr_8011B5BC); a raw resource (method 0) is its bytes (the table at arr_8002E580 gives the length), an LZSS or DEFLATE one is the decoded file
+ * table names (res_rom_addr); a raw resource (method 0) is its bytes (the table at res_size_table gives the length), an LZSS or DEFLATE one is the decoded file
  * the extractor wrote (gc_res: kinds lzss / deflate hold the decoded bytes, so the decoders of the game are not run). */
 static int fill_from_folder(int res_id, int method, unsigned char *dst, size_t cap)
 {
     u32 rom;
     const GcResEntry *e;
-    if (!gc_res_is_open() || res_id >= (int)(sizeof arr_8011B5BC / sizeof arr_8011B5BC[0])) return -1;
-    rom = (u32)arr_8011B5BC[res_id];
+    if (!gc_res_is_open() || res_id >= (int)(sizeof res_rom_addr / sizeof res_rom_addr[0])) return -1;
+    rom = (u32)res_rom_addr[res_id];
     if (method == 0) {
-        u32 n = (u32)arr_8002E580[res_id].unk_0;
+        u32 n = (u32)res_size_table[res_id].size;
         if (n > cap || gc_res_cart_read(rom, dst, n) != 0) return -1;
         return (int)n;
     }

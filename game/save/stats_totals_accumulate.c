@@ -17,7 +17,7 @@
  * ROM: 0x800F769C (1020 bytes)
  *
  * Native: the handle is a ProfileRef (profile slot -> data cell -> the note block, whose prog_a .. prog_e are the five tables, big-endian); the
- * totals are the model's rank_weights (a, with the flag halfwords of arr_80150F88), stunt_stats (b, flags in arr_80151410), battle_stats (c),
+ * totals are the model's rank_weights (a, with the flag halfwords of rank_weights), stunt_stats (b, flags in stunt_stats), battle_stats (c),
  * obstacle_stats (d) and circuit_stats (e).
  */
 #include "pp_rt.h"
@@ -53,7 +53,7 @@ void stats_totals_accumulate(const ProfileRef *handle)
         t->flag_all_samples_count = (u16)(t->flag_all_samples_count + nl_be16(row + 82));
         t->updates = (u16)(t->updates + nl_be16(row + 84));
         t->distance = t->distance + nl_be32(row + 88);
-        arr_80150F88[i].unk_5C = (u16)(arr_80150F88[i].unk_5C | nl_be16(row + 92));
+        rank_weights[i].flags = (u16)(rank_weights[i].flags | nl_be16(row + 92));
     }
     for (i = 0; i < 4; i++) {                                    /* b: 64-byte rows */
         StuntStat *t = &stunt_stats[NAT_IDX(i, 4)];
@@ -67,7 +67,7 @@ void stats_totals_accumulate(const ProfileRef *handle)
         t->extra = (u16)(t->extra + nl_be16(row + 18));
         for (j = 0; j < 10; j++)
             t->counters[NAT_IDX(j, 10)] = t->counters[j] + nl_be32(row + 20 + 4 * j);
-        arr_80151410[i].unk_3C = (u16)(arr_80151410[i].unk_3C | nl_be16(row + 60));
+        stunt_stats[i].flags = (u16)(stunt_stats[i].flags | nl_be16(row + 60));
     }
     for (i = 0; i < 8; i++) {                                    /* c: 12-byte rows */
         BattleStat *t = &battle_stats[NAT_IDX(i, 8)];

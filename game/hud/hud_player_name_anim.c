@@ -8,7 +8,7 @@
  * ROM: 0x80106B3C (600 bytes)
  * Native: the blit is a `Blit *`; the anchors are hud_name_pos (flat entry n * 4 + i - 4: the table starts at n = 1), the string is the language string at +0x388 of lang_text.strs (native/nat_str.h)
  * passed to the callees as its address; the pak slot of a player is the second byte of players[i].car as the original reads it (PlayerRec.car is the word whose
- * bytes the state map names car and port); the lock is arr_801461C0[4].
+ * bytes the state map names car and port); the lock is ghost_port_status[4].
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -59,7 +59,7 @@ s32 pp_hud_player_name_anim(Blit *blt)
         port = (s32)(((u32)NAT_AT(players, i).car >> 16) & 0xFF);
         if (NAT_AT(paks, port).rumble_pak != 0) continue;
         at = &NAT_AT(hud_name_pos, n * 4 + i - 4);
-        pp_text_color_set(NAT_AT(arr_801146AC, i));
+        pp_text_color_set(NAT_AT(player_text_colors, i));
         pp_text_draw((s16)at->x, (s16)at->y, name);
         n = nplayers;
     }

@@ -21,7 +21,7 @@ void car_auto_clutch(Car *car)
 
     if (magnitude < 1000 && car->gas < k_auto_clutch.gas_limit) {
         car->mainin_clutch = 1.0f;
-    } else if (car->brake_728 > k_auto_clutch.brake_threshold) {
+    } else if (car->mainin_brake > k_auto_clutch.brake_threshold) {
         if (magnitude < 4000)
             car->mainin_clutch = 1.0f;
         else if (magnitude >= 5000)

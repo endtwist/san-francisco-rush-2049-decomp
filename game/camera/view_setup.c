@@ -4,7 +4,7 @@
  * Sets descriptor 0x8017A510[index] (bounds, zoom, fog), the viewport scale and
  * translation, then the projection (view_projection_set).
  *
- * Native: the descriptor is arr_8017A510[index] with its viewport and clip-rectangle pointers typed (Vp16, Rect16: spec); the
+ * Native: the descriptor is view_projections[index] with its viewport and clip-rectangle pointers typed (Vp16, Rect16: spec); the
  * viewport words the original writes at 0x8011EA30 are viewports[0] (scale s16 x2, translate s16 x2). The projection routine and the fill
  * colour are still ports reached through the registry.
  *
@@ -15,14 +15,14 @@
 #include "native/types.h"
 #include "native/nat.h"
 void pp_fill_color_set(u16 color);
-arr_8017A510_t *view_projection_set(s32 idx, f32 fovx, f32 fovy, f32 width, f32 height, f32 nearz, f32 farz);
+ViewDesc *view_projection_set(s32 idx, f32 fovx, f32 fovy, f32 width, f32 height, f32 nearz, f32 farz);
 
 void view_setup(s32 index, Vp16 *first, Rect16 *bounds, f32 horizontal, f32 vertical, f32 width, f32 height, f32 near_plane, f32 far_plane);
 
 /* view_setup @ 0x800A5908 */
 void view_setup(s32 index, Vp16 *first, Rect16 *bounds, f32 horizontal, f32 vertical, f32 width, f32 height, f32 near_plane, f32 far_plane)
 {
-    arr_8017A510_t *d = &arr_8017A510[NAT_IDX(index, 4)];
+    ViewDesc *d = &view_projections[NAT_IDX(index, 4)];
 
     d->first = first;
     d->bounds = bounds;

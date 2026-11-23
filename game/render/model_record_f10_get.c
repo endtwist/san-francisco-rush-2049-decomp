@@ -25,7 +25,7 @@ f32 model_record_f10_get(s32 arg0)
     s32 sub;
     const model_tabs_t *e;
 
-    if (idx >= lang.unk_0_0)
+    if (idx >= lang.language)
         return 0.0f;
     e = &NAT_AT(model_tabs, idx);
     sub = arg0 & 1023;

@@ -107,7 +107,7 @@ typedef f32 (*Mat3)[3];
 static Mat3 mat_of(OnlineRec *r) { return (Mat3)r->xf.m; }
 
 /* ---- small helpers --------------------------------------------------------- */
-static s8 last_bank(void) { return (s8)(lang.unk_0_0 - 1); }
+static s8 last_bank(void) { return (s8)(lang.language - 1); }
 
 /* a host string for the text routines (per-frame pool) */
 static u8 g_pool_bytes[0x2000];
@@ -150,7 +150,7 @@ static void fade(f32 a) { screen_fade_set(a); }
 static void depth(f32 z) { pp_text_depth_set(z); }
 static void shadow_default(void)
 {
-    pp_text_shadow_set(text_801146BC.menu_shadow_a, text_801146BC.menu_shadow_b);
+    pp_text_shadow_set(text_defaults.menu_shadow_a, text_defaults.menu_shadow_b);
 }
 /* a results-screen cell box (x, w, colour bytes, y, h) */
 static void cell(s32 x, s32 y, s32 w, s32 h, u32 r, u32 g, u32 b, u32 a)
@@ -687,8 +687,8 @@ static void draw_rows(void)
         if (ang > 0.698f && ang < 2.444f) continue;            /* mid-flip: no text (0x8010A8D0) */
         fade((f32)g_rowa[i]);
         depth(32384.0f);
-        text_80118E28.shadow_color_a = text_801146BC.menu_shadow_a;
-        text_80118E28.shadow_color_b = text_801146BC.menu_shadow_b;
+        text_shadow.shadow_color_a = text_defaults.menu_shadow_a;
+        text_shadow.shadow_color_b = text_defaults.menu_shadow_b;
         colour(ang < HALF_PI ? 1 : 0x16);
         s32 x, y;
         proj(&r->xf.pos_x, &x, &y);

@@ -24,7 +24,7 @@
 #include "rom_calls.h"
 #undef PointInBody          /* the converted functions, called directly */
 
-_Static_assert(offsetof(Car, BODYR_3_z_120) == offsetof(Car, BODYR_0_x) + 11 * sizeof(f32), "the body corners are not twelve consecutive floats");
+_Static_assert(offsetof(Car, BODYR_3_z) == offsetof(Car, BODYR_0_x) + 11 * sizeof(f32), "the body corners are not twelve consecutive floats");
 _Static_assert(offsetof(Car, reckon_UV_22) == offsetof(Car, reckon_UV_00) + 8 * sizeof(f32), "reckon_UV is not nine consecutive floats");
 _Static_assert(offsetof(Car, reckonRWR) + 3 * sizeof(f32) == offsetof(Car, reckon_UV_00), "reckonRWR is not followed by the matrix");
 
@@ -76,7 +76,7 @@ void phys_phase_a_tail(Car *car)
         s32 k;
         s32 corner;
 
-        if (!other->in_game_7C8 || !other->done_a)
+        if (!other->in_game || !other->done_a)
             continue;
         for (k = 0; k < 3; k++)
             d[k] = car->reckonRWR[k] - other->reckonRWR[k];

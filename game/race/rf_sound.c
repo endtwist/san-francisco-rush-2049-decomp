@@ -82,7 +82,7 @@ void rf_car_surface_layers(Car *car);
 
 void rf_car_surface_layers(Car *car)
 {
-    s32 slot = car->slot_7C6;
+    s32 slot = car->slot;
     layers_t *l;
     int na = 0, nb = 0, nc = 0;
     f32 A = 0.0f, B = 0.0f, C = 0.0f;
@@ -122,10 +122,10 @@ void rf_car_surface_layers(Car *car)
         if (l->handle[0] == -1) {
             layer_stop(l, 1);
             layer_stop(l, 2);
-            l->handle[0] = (s32)pp_snd_play(0xB, (u32)(s32)car->slot_7C6, 1, 2);
+            l->handle[0] = (s32)pp_snd_play(0xB, (u32)(s32)car->slot, 1, 2);
         }
         st = 0.5f < B ? B : 0.5f;
-        lv = B * unk_80124370;
+        lv = B * layer0_level_scale;
         layer_update(l, 0, lv, st - 0.25f);
         return;
     }
@@ -133,9 +133,9 @@ void rf_car_surface_layers(Car *car)
         if (l->handle[1] == -1) {
             layer_stop(l, 0);
             layer_stop(l, 2);
-            if (unk_80124374 < C)
-                pp_snd_play(0x15, (u32)(s32)car->slot_7C6, 2, 1);
-            l->handle[1] = (s32)pp_snd_play(0x14, (u32)(s32)car->slot_7C6, 1, 2);
+            if (layer1_start_threshold < C)
+                pp_snd_play(0x15, (u32)(s32)car->slot, 2, 1);
+            l->handle[1] = (s32)pp_snd_play(0x14, (u32)(s32)car->slot, 1, 2);
         }
         layer_update(l, 1, C, 1.0f);
         return;

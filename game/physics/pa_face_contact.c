@@ -39,7 +39,7 @@
 
 _Static_assert(offsetof(Car, BODYRWR_3_z) - offsetof(Car, BODYRWR_0_x) == 11 * sizeof(f32), "Car.BODYRWR is not 12 consecutive floats");
 _Static_assert(offsetof(Car, lastBODYRWR_11) - offsetof(Car, lastBODYRWR_0) == 11 * sizeof(f32), "Car.lastBODYRWR is not 12 consecutive floats");
-_Static_assert(offsetof(Car, unk_768) - offsetof(Car, unk_760) == 2 * sizeof(f32), "the three wheel heights from unk_760 are not consecutive");
+_Static_assert(offsetof(Car, wheelHeight_3) - offsetof(Car, wheelHeight_1) == 2 * sizeof(f32), "the three wheel heights from unk_760 are not consecutive");
 
 void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);
 void mat3_copy(const f32 *src, f32 *dst);
@@ -63,7 +63,7 @@ static f32 vertex_y(const CollVert *v) { return (f32)((v->pos[1] * 32) + ((v->fr
 static f32 vertex_z(const CollVert *v) { return (f32)((v->pos[2] * 32) + (v->frac & 0x1F)) * 0.03125f; }
 
 /* corner k of the box edge table: the byte at fc_edges[k] */
-static s32 edge_corner(s32 k) { return NAT_AT(fc_edges, k).unk_0; }
+static s32 edge_corner(s32 k) { return NAT_AT(fc_edges, k).corner; }
 
 /* trigger gate of types 3/4/7: the race record's pl_excluded and clear bytes and the car's respawn */
 static s32 trigger_armed(const Car *car, s32 slot)
@@ -120,11 +120,11 @@ void phys_face_contact(Car *car, const CollPoly *face, ContactRecord *hit)
     if (type == 5 || type == 6) {
         scale = -3.0f;
     } else {
-        f32 dot = car->unk_768 * mtx[5] + (mtx[3] * car->unk_760 + mtx[4] * car->unk_764);
+        f32 dot = car->wheelHeight_3 * mtx[5] + (mtx[3] * car->wheelHeight_1 + mtx[4] * car->wheelHeight_2);
 
         scale = dot < fc_up_dot_min ? -4.5f : -0.5f;
     }
-    mat3_mul_vec3(&car->unk_760, d, mtx);
+    mat3_mul_vec3(&car->wheelHeight_1, d, mtx);
     {
         f32 sx = d[0] * scale;
         f32 sy = d[1] * scale;
@@ -251,7 +251,7 @@ void phys_face_contact(Car *car, const CollPoly *face, ContactRecord *hit)
             }
         }
         if (type == FACE_KIND_BATTLE_SPLASH) {
-            s32 slot = car->slot_7C6;
+            s32 slot = car->slot;
 
             if (trigger_armed(car, slot)) {
                 s32 mode = game_mode;
@@ -261,22 +261,22 @@ void phys_face_contact(Car *car, const CollPoly *face, ContactRecord *hit)
                 car->enabled = 1;
             }
         } else if (type == FACE_KIND_RESPAWN) {
-            s32 slot = car->slot_7C6;
+            s32 slot = car->slot;
 
             if (trigger_armed(car, slot)) {
                 car->index = 1;
                 car_respawn_start((s16)slot, 1);
             }
         } else if (type == FACE_KIND_RESPAWN_SOUND) {
-            s32 slot = car->slot_7C6;
+            s32 slot = car->slot;
 
             if (!trigger_armed(car, slot))
                 return;
             car->index = 1;
             car_respawn_start((s16)slot, 1);
-            if (NAT_AT(slots, car->slot_7C6).kind_7 != SLOT_KIND_LOCAL)
+            if (NAT_AT(slots, car->slot).kind != SLOT_KIND_LOCAL)
                 return;
-            if (sfx_enable.unk_0 == 0)
+            if (sfx_enable.enabled == 0)
                 return;
             pp_snd_play(SOUND_RESPAWN, 0, 1, 2);
             return;

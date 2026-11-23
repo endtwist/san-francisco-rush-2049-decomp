@@ -12,7 +12,7 @@
  *
  * ROM: 0x800E1F80 (1060 bytes)
  *
- * Native: m is the Car (the mass the code scales by is the word at +0x5C0, Car.mass_scale: the old name `Car_x.mass`), its push record the CollPoly it stands on (the address word Car.unk_648, made with nat_obj_at: flags +2, direction = the first three body words), the
+ * Native: m is the Car (the mass the code scales by is the word at +0x5C0, Car.mass_scale: the old name `Car_x.mass`), its push record the CollPoly it stands on (the address word Car.push_poly, made with nat_obj_at: flags +2, direction = the first three body words), the
  * wheel loads Car.wheel_gap[], the wheel surfaces the polygon numbers wheelPoly_5A0[] (CollPoly records of the road table). The vectors
  * the original keeps in its frame are locals; the three vector callees are called directly.
  *
@@ -26,9 +26,9 @@
 #include "camera/camera_native.h"
 
 /* the twelve force words at +100 are four wheel vectors, the nine words at +748 a 3x3 matrix: contiguous members */
-_Static_assert(offsetof(Car, TIREFORCE_3_z_90) == offsetof(Car, TIREFORCE_0_x) + 11 * sizeof(f32), "Car wheel force words are not contiguous");
-_Static_assert(offsetof(Car, UV_22_30C) == offsetof(Car, UV_00_2EC) + 8 * sizeof(f32), "Car body matrix words are not contiguous");
-_Static_assert(offsetof(Car, RWV_z_228) == offsetof(Car, RWV_x_220) + 2 * sizeof(f32), "Car RWV words are not contiguous");
+_Static_assert(offsetof(Car, TIREFORCE_3_z) == offsetof(Car, TIREFORCE_0_x) + 11 * sizeof(f32), "Car wheel force words are not contiguous");
+_Static_assert(offsetof(Car, UV_22) == offsetof(Car, UV_00) + 8 * sizeof(f32), "Car body matrix words are not contiguous");
+_Static_assert(offsetof(Car, RWV_z) == offsetof(Car, RWV_x) + 2 * sizeof(f32), "Car RWV words are not contiguous");
 _Static_assert(offsetof(Car, CENTERFORCE_z) == offsetof(Car, CENTERFORCE_x) + 2 * sizeof(f32), "Car CENTERFORCE words are not contiguous");
 
 void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);
@@ -41,15 +41,15 @@ void surface_push_apply(Car *m)
 {
     f32 a[3];      /* the frame's +0 vector */
     f32 b[3];      /* +12 */
-    const CollPoly *p = m->unk_648;
+    const CollPoly *p = m->push_poly;
     s32 i;
     s32 count = 0;
     s32 mag;
     u32 mask = 0;
     f32 d;
-    const f32 *uv = &m->RWV_x_220;
+    const f32 *uv = &m->RWV_x;
     f32 *force = &m->CENTERFORCE_x;
-    const f32 *body_uv = &m->UV_00_2EC;
+    const f32 *body_uv = &m->UV_00;
     f32 *wheel_force = &m->TIREFORCE_0_x;
 
     mag = (p->cnt & 63488) >> 11;
@@ -74,7 +74,7 @@ void surface_push_apply(Car *m)
     }
     for (i = 0; i < 4; i++) {
         if (m->wheel_gap[i] <= 0.0f) {
-            if (coll_poly_at(m->wheelPoly_5A0[i])->cnt & 48) {
+            if (coll_poly_at(m->wheelPoly[i])->cnt & 48) {
                 count++;
                 mask = mask | (u32)(1 << (i & 31));
             }

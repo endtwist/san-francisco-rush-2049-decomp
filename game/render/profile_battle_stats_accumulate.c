@@ -11,7 +11,7 @@
  * profile_stats_commit for the player. Stops at once if a profile has no
  * resource.
  *
- * Native: the player's profile is players[i].handle_48 -> default_car entry -> ProfileSlot -> ProfileData -> ProfileBlock (the note image,
+ * Native: the player's profile is players[i].profile -> default_car entry -> ProfileSlot -> ProfileData -> ProfileBlock (the note image,
  * native/nat_profile_blk.h: the record is the 12 big-endian bytes at +1548 + 12 * (track_index - 6), read into a BattleStat, updated and
  * written back); the session copy is battle_stats[] (eight records). One update routine serves both; the score matrix is score_grid[row * 4 +
  * column]. A record outside the profile's eight or the session's eight is a fault. pp_profile_stats_commit is called directly with the handle.
@@ -59,8 +59,8 @@ static void stat_add(BattleStat *stats, s32 player)
         stats->absolute = (u16)(stats->absolute + (value >= 0 ? value : -value));
     }
     stats->count = (u16)(stats->count + 1);
-    if (player == slots_80143F54_s1[0].player || NAT_AT(team_table, player) == NAT_AT(team_table, slots_80143F54_s1[0].player) ||
-        NAT_AT(arr_80150B68, player) == 1) {
+    if (player == finish_order[0].player || NAT_AT(team_table, player) == NAT_AT(team_table, finish_order[0].player) ||
+        NAT_AT(tied_with_winner, player) == 1) {
         stats->wins = (u16)(stats->wins + 1);
     }
 }
@@ -76,10 +76,10 @@ void pp_profile_battle_stats_accumulate(void)
         BattleStat stats;
         u8 *bytes;
 
-        if (record->handle_48 == NULL) {
-            record->handle_48 = &NAT_AT(default_car, record->port);
+        if (record->profile == NULL) {
+            record->profile = &NAT_AT(default_car, record->port);
         }
-        slot = record->handle_48->object;
+        slot = record->profile->object;
         if (slot->next == NULL) {
             return;
         }
@@ -88,7 +88,7 @@ void pp_profile_battle_stats_accumulate(void)
         stat_add(&stats, player);
         stat_store(&stats, bytes);
         stat_add(&NAT_AT(battle_stats, table), player);
-        pp_profile_stats_commit((ProfileRef *)record->handle_48, (u8)track_index);   /* default_car_t and ProfileRef are the same one-pointer record */
+        pp_profile_stats_commit((ProfileRef *)record->profile, (u8)track_index);   /* default_car_t and ProfileRef are the same one-pointer record */
     }
 }
 

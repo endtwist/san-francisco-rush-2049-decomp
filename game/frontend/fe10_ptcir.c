@@ -64,8 +64,8 @@ void pp_profile_mode_set(ProfileRef *arg0, s32 arg1);
 void pp_view_records_reset_all(void);
 void pp_view_frame_quads_create(void);
 void pp_view_frame_quads_free(void);
-arr_80116DE4_t *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
-void pp_ui_box_release(arr_80116DE4_t *box);
+UiBox *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
+void pp_ui_box_release(UiBox *box);
 void RemoveBlit(Blit *blit);
 Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits);
 s32 pp_unl_any_circuit(s32 field);
@@ -110,12 +110,12 @@ static const f32 identity_matrix[3][3] = { { 1.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0
 
 static s8 lang_bank(void)
 {
-    return (s8)(lang.unk_0_0 - 1);
+    return (s8)(lang.language - 1);
 }
 
 static ProfileRef *profile_ref(s32 k)
 {
-    return (ProfileRef *)NAT_AT(players, k).handle_48;
+    return (ProfileRef *)NAT_AT(players, k).profile;
 }
 
 static const u8 *lang_str(u32 off)
@@ -135,7 +135,7 @@ enum { PROGRESS_STARTED = 4, PROGRESS_WON = 8, PROGRESS_RACE = 9 };
 u32 fe_cir_row_ok(s32 a0)
 {
     if (a0 == 3) {
-        PakNoteHandle *note = NAT_AT(players, unk_801543D4).handle_48->object->note;
+        PakNoteHandle *note = NAT_AT(players, current_player).profile->object->note;
 
         if (note != NULL)
             return 0;
@@ -281,12 +281,12 @@ void fe_cir_build(void)
 
 /* ---- 0x8039B120 (leaf) ----------------------------------------------------------------------- */
 /* the circuit kinds offered from the progress record (+4 started, +8 circuits won, +9 race): kind 0 while
- * the race < the limit s8 unk_80154640 and started; kind 1 = started; circuits won > 0 / >= 2 (attract only) /
+ * the race < the limit s8 circuit_race_count and started; kind 1 = started; circuits won > 0 / >= 2 (attract only) /
  * == 3 unlock bytes of the tables unlock_circuits / unlock_tracks / circuit_placed; won == 2 outside attract hides kind 0 */
 void fe_cir_unl_progress(void)   /* 0x8039B120 unl_circuit_progress (renamed: game/unlocks/cheats.c keeps an older, unshipped copy under the ROM name) */
 {
     const u8 *rec = circuit_progress;
-    s32 offered = (s8)rec[PROGRESS_RACE] < unk_80154640;
+    s32 offered = (s8)rec[PROGRESS_RACE] < circuit_race_count;
     s32 won;
     s32 attract_flag;
 
@@ -301,13 +301,13 @@ void fe_cir_unl_progress(void)   /* 0x8039B120 unl_circuit_progress (renamed: ga
         circuit_placed.item1 = 1;
         won = (s8)rec[PROGRESS_WON];
     }
-    if (!(won < 2) && unk_80156994 != 0) {
+    if (!(won < 2) && expansion_pak != 0) {
         unlock_circuits[0].circuit[2] = 1;
         unlock_tracks[0].track6 = 1;
         circuit_placed.item2 = 1;
         won = (s8)rec[PROGRESS_WON];
     }
-    attract_flag = unk_80156994;
+    attract_flag = expansion_pak;
     if (won == 3) {
         unlock_circuits[0].circuit[3] = 1;
         circuit_placed.item3 = 1;
@@ -353,17 +353,17 @@ void fe_cir_str_988(u8 *buf, s32 p)
     pp_text_strcat(buf, lang_str(0x204));
 }
 
-/* 0x8039BA28 (buffer): string +0x120, races left (unk_80154640 - record race) through the races-left format, then "race" when exactly 1 left else "races", string +0x124 */
+/* 0x8039BA28 (buffer): string +0x120, races left (circuit_race_count - record race) through the races-left format, then "race" when exactly 1 left else "races", string +0x124 */
 void fe_cir_str_a28(u8 *buf)
 {
     u8 tmp[TMP_LEN];
-    s32 left = unk_80154640 - (s8)circuit_progress[PROGRESS_RACE];
+    s32 left = circuit_race_count - (s8)circuit_progress[PROGRESS_RACE];
 
     memset(tmp, 0, sizeof tmp);
     pp_text_strcpy(buf, lang_str(0x120));
     sprintf_int(tmp, TEXT_FMT_RACES_LEFT, left);
     pp_text_strcat(buf, tmp);
-    if (unk_80154640 - (s8)circuit_progress[PROGRESS_RACE] == 1)
+    if (circuit_race_count - (s8)circuit_progress[PROGRESS_RACE] == 1)
         pp_text_strcat(buf, lang_str(LANG_RACES_WORD));
     else
         pp_text_strcat(buf, lang_str(LANG_RACES_WORDS));
@@ -424,12 +424,12 @@ void fe_cir_layout(void)
             maxw((u32)pp_text_width(lang_str(0x130), -1));
         }
         cir_box_height = (s16)(cir_box_height + (s32)pp_text_glyph_height() + 0x1E);
-        s5 = unk_801543D4;
+        s5 = current_player;
         for (;;) {
             s32 w;
             u32 t8;
 
-            pp_text_strcpy(text, NAT_AT(players, s5).handle_48->object->name);
+            pp_text_strcpy(text, NAT_AT(players, s5).profile->object->name);
             w = pp_text_width(text, -1);
             if (!(w < s4))
                 s4 = w;
@@ -489,7 +489,7 @@ void fe_cir_setup(void)
     if (rec[PROGRESS_STARTED] != 0) {
         circuit_session_rebuild();
         rec = circuit_progress;
-        if (!((s8)rec[PROGRESS_RACE] < unk_80154640)) {
+        if (!((s8)rec[PROGRESS_RACE] < circuit_race_count)) {
             s32 k = (s8)NAT_AT(gShadowTextureId, 0).place;
 
             cir_spin = 1;
@@ -557,7 +557,7 @@ void fe_cir_screen(void)
     u32 latch;
     s32 i;
 
-    circuit_progress = NAT_AT(players, unk_801543D4).handle_48->object->next->data->rec;
+    circuit_progress = NAT_AT(players, current_player).profile->object->next->data->rec;
     latch = gstate_latch;
     if (latch != 1) {
         if (gstate != latch) {
@@ -706,7 +706,7 @@ void fe_cir_screen(void)
         }
     }
     for (i = 0; i < num_humans; i++) {
-        PakNoteHandle *note = NAT_AT(players, i).handle_48->object->note;
+        PakNoteHandle *note = NAT_AT(players, i).profile->object->note;
 
         if (note != NULL && pp_pak_present_get(note->note->port) != 0) {
             fe_cir_leave();

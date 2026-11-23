@@ -25,18 +25,18 @@
 void phys_phase_g(Car *car);
 
 #define RUN(first, last, n) (offsetof(Car, last) == offsetof(Car, first) + sizeof(f32) * ((n) - 1))
-_Static_assert(RUN(A_x_28, A_z_30, 3), "A is not three consecutive floats");
+_Static_assert(RUN(A_x, A_z, 3), "A is not three consecutive floats");
 _Static_assert(RUN(AA_x, AA_z, 3), "AA is not three consecutive floats");
-_Static_assert(RUN(V_x_40, V_z_48, 3), "V is not three consecutive floats");
+_Static_assert(RUN(V_x, V_z, 3), "V is not three consecutive floats");
 _Static_assert(RUN(W_x, W_z, 3), "W is not three consecutive floats");
 
 /* phys_phase_g @ 0x800E114C */
 void phys_phase_g(Car *car)
 {
     f32 d[3];
-    f32 *const v = &car->V_x_40;
+    f32 *const v = &car->V_x;
     f32 *const w = &car->W_x;
-    const f32 *const accel = &car->A_x_28;
+    const f32 *const accel = &car->A_x;
     const f32 *const angaccel = &car->AA_x;
     const f32 *const gap = car->wheel_gap;
     f32 speed;
@@ -54,9 +54,9 @@ void phys_phase_g(Car *car)
         if (fabsf(v[2]) < eps)
             v[2] = 0.0f;
     }
-    if (game_car[NAT_IDX(car->slot_7C6, 6)].pl_excluded != 2)
-        car->magvel_3F0 = phys_ground_speed(v);
-    speed = car->magvel_3F0;
+    if (game_car[NAT_IDX(car->slot, 6)].pl_excluded != 2)
+        car->magvel = phys_ground_speed(v);
+    speed = car->magvel;
     if (speed > 300.0f) {
         f32 k = 300.0f / speed;
 
@@ -84,11 +84,11 @@ void phys_phase_g(Car *car)
             w[i] = x - x * k;
         }
     }
-    if (car->magvel_3F0 < 3.0f && (car->brake_3D4 > 0.5f || car->UV_11_2FC < 0.0f)) {
+    if (car->magvel < 3.0f && (car->brake > 0.5f || car->UV_11 < 0.0f)) {
         v[0] = 0.0f;
         v[2] = 0.0f;
     }
-    if (car->magvel_3F0 < 3.0f && car->UV_11_2FC < -0.75f && phys_ground_speed(w) < 0.5f) {
+    if (car->magvel < 3.0f && car->UV_11 < -0.75f && phys_ground_speed(w) < 0.5f) {
         w[0] = 0.0f;
         w[1] = 0.0f;
         w[2] = 0.0f;

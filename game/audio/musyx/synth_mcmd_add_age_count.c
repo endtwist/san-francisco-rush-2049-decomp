@@ -12,14 +12,14 @@
 #include "rom_calls.h"
 #include "musyx_native.h"
 
-u8 pp_synth_mcmd_add_age_count(VoiceState *state, cmd_t *command);
+u8 pp_synth_mcmd_add_age_count(VoiceState *state, MacroCommand *command);
 
-u8 pp_synth_mcmd_add_age_count(VoiceState *state, cmd_t *command)
+u8 pp_synth_mcmd_add_age_count(VoiceState *state, MacroCommand *command)
 {
     s32 delta;
     u32 parameter;
     s32 value;
-    parameter = command->unk_0;
+    parameter = command->word0;
     delta = (s16)(parameter >> 16);
     value = (s32)((state->age28 >> 15) + (u32)delta);
     if (value < 0) {

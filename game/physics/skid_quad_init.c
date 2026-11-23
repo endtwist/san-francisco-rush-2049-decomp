@@ -27,7 +27,7 @@
 /* the twelve wheel-position floats of a car (CarData.wheelPos, N64 +0x74) are consecutive members */
 #define WHEELPOS_AT(k, m) (offsetof(CarData, m) == offsetof(CarData, dr_tirepos_0_dr_tirepos) + 4 * (k))
 _Static_assert(WHEELPOS_AT(3, dr_tirepos_1_x) && WHEELPOS_AT(4, dr_tirepos_1_y) && WHEELPOS_AT(5, dr_tirepos_1_z) &&
-               WHEELPOS_AT(6, dr_tirepos_2_x_8C) && WHEELPOS_AT(7, dr_tirepos_2_y_90) && WHEELPOS_AT(8, dr_tirepos_2_z_94) &&
+               WHEELPOS_AT(6, dr_tirepos_2_x) && WHEELPOS_AT(7, dr_tirepos_2_y) && WHEELPOS_AT(8, dr_tirepos_2_z) &&
                WHEELPOS_AT(9, dr_tirepos_3_x) && WHEELPOS_AT(10, dr_tirepos_3_y) && WHEELPOS_AT(11, dr_tirepos_3_z),
                "CarData wheel positions are not twelve consecutive floats");
 
@@ -42,7 +42,7 @@ void skid_quad_init(SkidMark *slot, s16 player, u32 wheel, const u8 *color)
 {
     const Car *m = &cars[NAT_IDX(player, 6)];
     const f32 *wheel_pos = game_car[NAT_IDX(player, 6)].dr_tirepos_0_dr_tirepos;
-    const f32 wheel_height[4] = { m->wheelHeight_vj_wheelHeight, m->unk_760, m->unk_764, m->unk_768 };
+    const f32 wheel_height[4] = { m->wheelHeight_vj_wheelHeight, m->wheelHeight_1, m->wheelHeight_2, m->wheelHeight_3 };
     EffectObj *obj = slot->obj;
     f32 axle[3];
     f32 unit[3];

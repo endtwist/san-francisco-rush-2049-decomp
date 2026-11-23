@@ -4,8 +4,8 @@
  * Sends sound command 1 and, when the page is open (byte 0x8011062C), frees the scene node of each of its records (0x801102B4..0x801105B4, 64 bytes each), clears the sound handles and the box (0x80110648) outside the
  * front-end states, clears the open flag and removes the page's blit (RemoveBlit) and ambient sounds.
  *
- * Native: the command is a SndCmdSlot taken from the sound command pool; the page's twelve records are arr_801102B4[0..7] and, where the model keeps
- * audio_options and unk_801104B8, rows 8 to 11 (row_handle below); the page's blit is the typed pointer audio_options.blit. The queue operations
+ * Native: the command is a SndCmdSlot taken from the sound command pool; the page's twelve records are audio_options_row_data[0..7] and, where the model keeps
+ * audio_options and audio_options_hi, rows 8 to 11 (row_handle below); the page's blit is the typed pointer audio_options.blit. The queue operations
  * (the command lock 0x80142728 and the sound thread's queue 0x801427A8) are platform calls and keep their queue addresses; every other callee is
  * the native function, called directly; scene_node_free makes registry calls of its own (the node searches) and the page's blit is a record the harness holds as a token, so both are replayed under the harness too
  * (a callee called directly cannot make registry calls: its calls are not in the log of the caller) and is the direct call in the end state.
@@ -32,22 +32,22 @@ void pp_audio_options_exit(void);
 #define PAGE_ROWS 12
 #define HANDLE_NONE (-1)
 
-/* The scene-node handle word of row k of the page (+4 of the row's 64 bytes). Rows 0 to 7 are arr_801102B4[k].handle. Rows 8 to 11 start where the
- * model's audio_options (0x801104BA) begins, so the model holds their word in two places: the high half in unk_801104B8 and the low half in
- * audio_options (row 10's whole word is unk_801104B8.unk_80). */
+/* The scene-node handle word of row k of the page (+4 of the row's 64 bytes). Rows 0 to 7 are audio_options_row_data[k].handle. Rows 8 to 11 start where the
+ * model's audio_options (0x801104BA) begins, so the model holds their word in two places: the high half in audio_options_hi and the low half in
+ * audio_options (row 10's whole word is audio_options_hi.rows_10_node). */
 static s32 row_handle(s32 k)
 {
     switch (k) {
     case 8:
-        return (s32)(((u32)unk_801104B8.unk_0 << 16) | (u16)audio_options.rows_8_node);
+        return (s32)(((u32)audio_options_hi.rows_8_node_hi << 16) | (u16)audio_options.rows_8_node);
     case 9:
-        return (s32)(((u32)unk_801104B8.unk_40 << 16) | (u16)audio_options.rows_9_node);
+        return (s32)(((u32)audio_options_hi.rows_9_node_hi << 16) | (u16)audio_options.rows_9_node);
     case 10:
-        return unk_801104B8.unk_80;
+        return audio_options_hi.rows_10_node;
     case 11:
-        return (s32)(((u32)unk_801104B8.unk_C0 << 16) | (u16)audio_options.rows_11_node);
+        return (s32)(((u32)audio_options_hi.rows_11_node_hi << 16) | (u16)audio_options.rows_11_node);
     default:
-        return NAT_AT(arr_801102B4, k).handle;
+        return NAT_AT(audio_options_row_data, k).handle;
     }
 }
 
@@ -55,22 +55,22 @@ static void row_handle_clear(s32 k)
 {
     switch (k) {
     case 8:
-        unk_801104B8.unk_0 = 0xFFFF;
+        audio_options_hi.rows_8_node_hi = 0xFFFF;
         audio_options.rows_8_node = -1;
         break;
     case 9:
-        unk_801104B8.unk_40 = 0xFFFF;
+        audio_options_hi.rows_9_node_hi = 0xFFFF;
         audio_options.rows_9_node = -1;
         break;
     case 10:
-        unk_801104B8.unk_80 = HANDLE_NONE;
+        audio_options_hi.rows_10_node = HANDLE_NONE;
         break;
     case 11:
-        unk_801104B8.unk_C0 = 0xFFFF;
+        audio_options_hi.rows_11_node_hi = 0xFFFF;
         audio_options.rows_11_node = -1;
         break;
     default:
-        NAT_AT(arr_801102B4, k).handle = HANDLE_NONE;
+        NAT_AT(audio_options_row_data, k).handle = HANDLE_NONE;
         break;
     }
 }

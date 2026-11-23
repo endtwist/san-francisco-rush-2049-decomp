@@ -120,8 +120,8 @@ void car_object_collide(s32 unused, Car *car, const MovcollBody *body, const f32
     car->CENTERFORCE_x = car->CENTERFORCE_x - local_pos[0];
     car->CENTERFORCE_y = car->CENTERFORCE_y - local_pos[1];
     car->CENTERFORCE_z = car->CENTERFORCE_z - local_pos[2];
-    if (unk_8017A634 == 1 || (unk_8017A634 == 2 && car->kind == 2) || pp_vec3_length(local_pos) > car->crashthreshold * 0.8f) {
-        if (game_mode != 6 && car->enabled == 0 && NAT_AT(game_car, car->slot_7C6).pl_excluded != 2)
+    if (cheat_suicide_mode == 1 || (cheat_suicide_mode == 2 && car->kind == 2) || pp_vec3_length(local_pos) > car->crashthreshold * 0.8f) {
+        if (game_mode != 6 && car->enabled == 0 && NAT_AT(game_car, car->slot).pl_excluded != 2)
             car->enabled = 1;
     }
 }

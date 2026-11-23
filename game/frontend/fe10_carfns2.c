@@ -215,7 +215,7 @@ void fe_car_model(s16 car, s16 slot_arg, u8 red, u8 green, u8 blue, s16 part_tex
     if (alpha == 0) {
         if (cm->hide_pending == 0) {
             cm->hide_pending = 1;
-            scene_node_hide(parts->id_0[0], 0, mask);
+            scene_node_hide(parts->model_nodes[0], 0, mask);
             return;
         }
         if (cm->sound == 0xFFFFFFFFu)
@@ -235,12 +235,12 @@ void fe_car_model(s16 car, s16 slot_arg, u8 red, u8 green, u8 blue, s16 part_tex
         cm->tyre = -1;
         cm->wheel_rear = -1.0f;
         cm->wheel_front = -1.0f;
-        scene_node_release((s16)parts->id_0[0], 1);
-        parts->id_0[0] = 0;
-        parts->id_0[1] = 0;
-        parts->id_0[2] = 0;
-        parts->id_0[3] = 0;
-        parts->body_10 = 0;
+        scene_node_release((s16)parts->model_nodes[0], 1);
+        parts->model_nodes[0] = 0;
+        parts->model_nodes[1] = 0;
+        parts->model_nodes[2] = 0;
+        parts->model_nodes[3] = 0;
+        parts->companion_node_a = 0;
         parts->node = 0;
         parts->details_1C_[0] = 0;
         parts->details_1C_[1] = 0;
@@ -263,13 +263,13 @@ void fe_car_model(s16 car, s16 slot_arg, u8 red, u8 green, u8 blue, s16 part_tex
         cm->shown = 1;
         cm->hide_pending = 0;
         pp_car_model_build(car, (s16)mask, 0);
-        scene_node_show(parts->id_0[0], 1, mask);
-        scene_node_hide(parts->body_10, 1, mask);
+        scene_node_show(parts->model_nodes[0], 1, mask);
+        scene_node_hide(parts->companion_node_a, 1, mask);
         fe_car_wheels(car, slot);
         pp_car_part_texture_set((s16)model, (s16)slot, part_texture);
     }
     if (cm->hide_pending != 0) {
-        scene_node_show(parts->id_0[0], 0, mask);
+        scene_node_show(parts->model_nodes[0], 0, mask);
         cm->hide_pending = 0;
     }
     if (!((s32)red == (s8)cm->paint_r && (s32)green == (s8)cm->paint_g && (s32)blue == (s8)cm->paint_b)) {
@@ -281,23 +281,23 @@ void fe_car_model(s16 car, s16 slot_arg, u8 red, u8 green, u8 blue, s16 part_tex
     parts_colour = (parts_colour & 0xFFFFFF00u) | alpha;   /* the last byte of the colour word is the alpha */
     car_parts_color_set(car, &parts_colour);
     memcpy(pose, mat, sizeof pose);
-    if (unk_801613AB != 0) {
-        f32 scale = NAT_AT(arr_801106C0, unk_801613AB);
+    if (cheat_frame_scale != 0) {
+        f32 scale = NAT_AT(cheat_frame_scale_table, cheat_frame_scale);
 
         pose[1] = pose[1] * scale;
         pose[4] = pose[4] * scale;
         pose[7] = pose[7] * scale;
     }
-    scene_node_pose_set((s16)parts->id_0[0], pos, pose);
+    scene_node_pose_set((s16)parts->model_nodes[0], pos, pose);
     tyre = NAT_AT(car_tex_index, CARS_PER_PLAYER * (1 + slot) + model);
     if (cm->tyre != tyre) {
         cm->tyre = tyre;
-        if (unk_80156994 == 0 && track_index >= 0 && track_index < 6)
+        if (expansion_pak == 0 && track_index >= 0 && track_index < 6)
             pp_scene_node_tex_set((s16)parts->details_1C_[0], (NlTexture *)NAT_AT(texdef_ref, 16).def, -1);
         else
             pp_scene_node_tex_set((s16)parts->details_1C_[0], (NlTexture *)NAT_AT(texdef_ref, tyre + 3).def, -1);
     }
-    if (unk_80156994 == 0) {
+    if (expansion_pak == 0) {
         if (track_index >= 0 && track_index < 6)
             pp_scene_node_tex_set((s16)parts->details_1C_[0], (NlTexture *)NAT_AT(texdef_ref, 16).def, -1);
     }
@@ -312,7 +312,7 @@ void fe_car_model(s16 car, s16 slot_arg, u8 red, u8 green, u8 blue, s16 part_tex
         }
     }
     {
-        ModelRec *node = &NAT_AT(models, (s32)parts->id_0[0]);
+        ModelRec *node = &NAT_AT(models, (s32)parts->model_nodes[0]);
         u32 flags = node->flags;
 
         node->lights = 0;
@@ -327,13 +327,13 @@ void fe_car_tint(s32 flag)
 {
     u32 colour = car_tint_colours[flag == 1 ? 0 : 1];
     const CarPartSlot *parts = &NAT_AT(car_part_slots, car_choice[0]);
-    s32 node_word = parts->id_0[0];
+    s32 node_word = parts->model_nodes[0];
     s32 i;
 
     if (node_word == 0)
         return;
     scene_node_color_set((s16)node_word, &colour);
-    scene_node_color_set((s16)parts->body_10, &colour);
+    scene_node_color_set((s16)parts->companion_node_a, &colour);
     scene_node_color_set((s16)parts->node, &colour);
     for (i = 0; i < 4; i++)
         scene_node_color_set((s16)parts->details_1C_[i], &colour);
@@ -406,17 +406,17 @@ void fe_car_stats(s32 player)
     car = NAT_AT(car_choice, player);
     parts = &NAT_AT(car_part_slots, car + CARS_PER_PLAYER * player);
     if (car_select_title_node == -1) {
-        s32 language = (s8)(lang.unk_0_0 - 1);
+        s32 language = (s8)(lang.language - 1);
         s32 title = pp_res_record_find_by_name(&car_select_text[0x200], 0, (s8)language, 1);
-        u32 header = scene_node_create_for_views(title, NAT_AT(models, (s16)parts->id_0[0]).obj, ALL_VIEWS, (s32)0xFFFFFFFFu, 0);
+        u32 header = scene_node_create_for_views(title, NAT_AT(models, (s16)parts->model_nodes[0]).obj, ALL_VIEWS, (s32)0xFFFFFFFFu, 0);
 
         car_select_title_node = (s32)header;
         scene_node_hide((s32)header, 1, ALL_VIEWS);
     } else {
-        NAT_AT(models, car_select_title_node).obj = NAT_AT(models, (s16)parts->id_0[0]).obj;
+        NAT_AT(models, car_select_title_node).obj = NAT_AT(models, (s16)parts->model_nodes[0]).obj;
     }
     car_stat_lights[1].ambient[0] = (u8)pp_f2i_u32(pp_text_scale_get() * 255.0f);
-    mat3_mul_vec3(axis, probe, scene_node_obj_f32((s16)parts->id_0[0], 0));
+    mat3_mul_vec3(axis, probe, scene_node_obj_f32((s16)parts->model_nodes[0], 0));
     {
         u8 dir_x = (u8)pp_f2i_s32(axis[0] * 10.0f);
         u8 dir_y = (u8)pp_f2i_s32(axis[1] * 10.0f);
@@ -461,7 +461,7 @@ void fe_car_stats(s32 player)
                     bar->node = (s16)0xFFFF;
                     bar->value = (s16)0xFFFF;
                 }
-                language = (s8)(lang.unk_0_0 - 1);
+                language = (s8)(lang.language - 1);
                 title = pp_res_record_find_by_name(text, 0, (s8)language, 1);
                 /* sign_extend_call returns scene_node_create's v0 (registry sig says 'v') */
                 node = pp_sign_extend_call(title, &bar->xf, (s32)0xFFFFFFFFu, 0);

@@ -7,7 +7,7 @@
  * bound. For each polygon edge (last to first, first to second, then the rest)
  * the cross product sign says which side the point is on; a point outside an
  * edge is accepted only if trk_edge_near finds it within the edge tolerance
- * (unk_80123F70, unk_80123F74, unk_80123F78). Returns 0 when outside, -1 when it is
+ * (poly_edge_tol_last, poly_edge_tol_first, poly_edge_tol_rest). Returns 0 when outside, -1 when it is
  * inside only by tolerance and 1 when inside. outIdx receives the vertex count
  * from trk_vidx_decode.
  *
@@ -63,14 +63,14 @@ s16 trk_poly_test(const CollPoly *poly, const VertV *verts, s32 vert_count, cons
     poly_vert(verts, vert_count, decoded, nat_idx((s32)n - 1, 15), v);
     c = (v[2] - pt[2]) * v[0] - (v[0] - pt[0]) * v[2];
     if (c < (f32)0) {
-        if (trk_edge_near(v, pt, tmp, unk_80123F70) == 0)
+        if (trk_edge_near(v, pt, tmp, poly_edge_tol_last) == 0)
             return 0;
         res = -1;
     } else {
         poly_vert(verts, vert_count, decoded, 1, v);
         c = pt[2] * v[0] - pt[0] * v[2];
         if (c < (f32)0) {
-            if (trk_edge_near(v, pt, tmp, unk_80123F74) == 0)
+            if (trk_edge_near(v, pt, tmp, poly_edge_tol_first) == 0)
                 return 0;
             res = -1;
         } else {
@@ -86,7 +86,7 @@ s16 trk_poly_test(const CollPoly *poly, const VertV *verts, s32 vert_count, cons
                 w[2] = pt[2] - prev[2];
                 c = w[2] * d[0] - w[0] * d[2];
                 if (c < (f32)0) {
-                    if (trk_edge_near(d, w, tmp, unk_80123F78) == 0)
+                    if (trk_edge_near(d, w, tmp, poly_edge_tol_rest) == 0)
                         return 0;
                     res = -1;
                     break;
@@ -101,7 +101,7 @@ s16 trk_poly_test(const CollPoly *poly, const VertV *verts, s32 vert_count, cons
         d[1] = q[1] - v[1];
         d[2] = q[2] - v[2];
         mat3_mul_vec3(d, v, mat);
-        if (v[1] <= *bound || v[1] < unk_80123F7C)
+        if (v[1] <= *bound || v[1] < poly_probe_min_height)
             return 0;
     }
     return (s16)res;

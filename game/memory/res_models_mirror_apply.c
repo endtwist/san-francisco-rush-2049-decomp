@@ -9,7 +9,7 @@
  * then stores the flag as the slot's mode byte.
  *
  * ROM: 0x800965BC (284 bytes)
- * Native: the slot is arr_80156D38[index] (checked), the models are the loader's NlModel records (88-byte OBHD records, four levels each) found through model_tabs[index], whose address word stays an address value (nat_map_host); the display lists are walked by the native display_list_traverse with dl_tri_winding_flip as the command handler (a level the loader left without a list but with a word in its slot passes that word's host mapping); the debug hook (res_debug_hook @ 0x80096288) is called first, as in the original.
+ * Native: the slot is res_slots[index] (checked), the models are the loader's NlModel records (88-byte OBHD records, four levels each) found through model_tabs[index], whose address word stays an address value (nat_map_host); the display lists are walked by the native display_list_traverse with dl_tri_winding_flip as the command handler (a level the loader left without a list but with a word in its slot passes that word's host mapping); the debug hook (res_debug_hook @ 0x80096288) is called first, as in the original.
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -36,14 +36,14 @@ static u8 *level_list(const NlModel *m, int k)
 /* When slot `index` is loaded and its mode byte differs from the mirror flag, runs the winding flip over the display list of every level of every model of the slot and stores the flag as the slot's mode. */
 void pp_res_models_mirror_apply(s32 index)
 {
-    ResSlot *slot = &NAT_AT(arr_80156D38, index);
+    ResSlot *slot = &NAT_AT(res_slots, index);
     model_tabs_t *tab = &NAT_AT(model_tabs, index);
     const NlModel *m;
     s32 i;
     s32 j;
     pp_res_debug_hook(index, 1, 1);
-    if (slot->loaded_3 != 0) {
-        if (slot->mode != (mirror_b.unk_0_0 != 0)) {
+    if (slot->has_object_tables != 0) {
+        if (slot->mode != (mirror_b.mirrored != 0)) {
             m = tab->ptr;
             for (i = 0; i < tab->count; i++) {
                 for (j = 0; j < 4; j++) {
@@ -52,7 +52,7 @@ void pp_res_models_mirror_apply(s32 index)
                         display_list_traverse(list, 0, 0, 2, dl_tri_winding_flip);
                 }
             }
-            slot->mode = (u8)(mirror_b.unk_0_0 != 0);
+            slot->mode = (u8)(mirror_b.mirrored != 0);
         }
     }
 }

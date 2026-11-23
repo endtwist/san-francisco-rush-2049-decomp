@@ -31,7 +31,7 @@
 
 _Static_assert(offsetof(Car, BODYRWR_3_z) - offsetof(Car, BODYRWR_0_x) == 11 * sizeof(f32), "Car.BODYRWR is not 12 consecutive floats");
 _Static_assert(offsetof(Car, lastBODYRWR_11) - offsetof(Car, lastBODYRWR_0) == 11 * sizeof(f32), "Car.lastBODYRWR is not 12 consecutive floats");
-_Static_assert(offsetof(Car, unk_3AC) - offsetof(Car, unk_3A0) == 3 * sizeof(u32), "the four grid cells of the car are not consecutive");
+_Static_assert(offsetof(Car, wheel_cell_3) - offsetof(Car, wheel_cell_0) == 3 * sizeof(u32), "the four grid cells of the car are not consecutive");
 
 void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);
 void phys_wheel_pre_pass(Car *car);
@@ -59,7 +59,7 @@ void phys_wheel_pre_pass(Car *car)
     s16 vertex;                       /* the edge of the face under test (+388) */
     f32 *const body_world = &car->BODYRWR_0_x;
     f32 *const body_last = &car->lastBODYRWR_0;
-    u32 *const wheel_cell = &car->unk_3A0;
+    u32 *const wheel_cell = &car->wheel_cell_0;
     s32 n = 0;
     s32 cnt = 0;
     s32 i;

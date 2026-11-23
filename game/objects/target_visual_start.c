@@ -33,13 +33,13 @@ void pp_target_visual_start(Target *t)
     if (v == NULL)
         return;
     v->count = 0;
-    v->unk_14 = info->animation;
+    v->callback = info->animation;
     v->link = t;
     v->value = 0.0333333f;
     t->state = 4;
     t->flags = (u8)(t->flags & ~6);
     car = &game_car[nat_idx(t->slot, 6)];
-    LookInDir(car->dir_14, (f32 (*)[3])uvs);
+    LookInDir(car->vel, (f32 (*)[3])uvs);
     mat3_copy(uvs, t->uv);
     v->next = freelist;
     freelist = v;

@@ -28,7 +28,7 @@ void battle_hit_event(s32 a, s32 b, s32 c);   /* battle overlay (battle/src/batt
 /* the crash statement block of the ROM: the caller has checked car->enabled == 0 */
 static void crash_set(Car *car)
 {
-    s32 slot = car->slot_7C6;
+    s32 slot = car->slot;
     s32 slot8 = (s8)slot;
 
     if (game_mode == 6 || game_mode == 4)
@@ -50,7 +50,7 @@ void crash_detect(Car *car)
     int hit = 0;
     f32 roof = 0.0f;
 
-    rec = &game_car[NAT_IDX(car->slot_7C6, 6)];
+    rec = &game_car[NAT_IDX(car->slot, 6)];
     if (rec->pl_excluded != 0)
         return;
 
@@ -80,7 +80,7 @@ void crash_detect(Car *car)
     car->thumpflag_642_ = (s8)level;
 
     /* 2. body impact */
-    speed = pp_vec3_length(&car->F_x_10);
+    speed = pp_vec3_length(&car->F_x);
     limit = car->crashthreshold;
     if (limit < speed) {
         f32 long_limit = limit * crash_corner_ratio;
@@ -89,9 +89,9 @@ void crash_detect(Car *car)
         s32 k;
 
         corner_len[0] = pp_vec3_length(&car->TIREFORCE_0_x);
-        corner_len[1] = pp_vec3_length(&car->TIREFORCE_1_x_70);
+        corner_len[1] = pp_vec3_length(&car->TIREFORCE_1_x);
         corner_len[2] = pp_vec3_length(&car->TIREFORCE_2_x);
-        corner_len[3] = pp_vec3_length(&car->TIREFORCE_3_x_88);
+        corner_len[3] = pp_vec3_length(&car->TIREFORCE_3_x);
         for (k = 0; k < 4; k++) {
             if (long_limit < corner_len[k]) {
                 sum = sum + corner_len[k];
@@ -108,10 +108,10 @@ void crash_detect(Car *car)
     if (game_mode != 6) {
         if (car->crashthreshold < speed)
             hit = 1;
-        else if (400.0f < car->magvel_3F0)
+        else if (400.0f < car->magvel)
             hit = 1;
         else {
-            f32 spin = car->W_y_50;
+            f32 spin = car->W_y;
 
             if (10.0f < spin || spin < -10.0f)
                 hit = 1;
@@ -122,7 +122,7 @@ void crash_detect(Car *car)
 
     /* 4. roof */
     car->topscrape_641_ = 0;
-    if (car->BODYFORCE_2_y_E0 < -700.0f || car->BODYFORCE_3_y < -700.0f || car->BODYFORCE_0_y_C8 < -700.0f
+    if (car->BODYFORCE_2_y < -700.0f || car->BODYFORCE_3_y < -700.0f || car->BODYFORCE_0_y < -700.0f
         || car->BODYFORCE_1_y < -700.0f) {
         f32 c;
 
@@ -140,13 +140,13 @@ void crash_detect(Car *car)
                 roof = roof + 1.0f;
         }
     }
-    if (0.0f < roof && car->UV_11_2FC < crash_roof_up_slow && car->magvel_3F0 < 5.0f) {
+    if (0.0f < roof && car->UV_11 < crash_roof_up_slow && car->magvel < 5.0f) {
         if (car->enabled != 0)
             return;
         crash_set(car);
         return;
     }
-    if (2.0f <= roof && car->magvel_3F0 < 40.0f) {
+    if (2.0f <= roof && car->magvel < 40.0f) {
         if (car->enabled != 0)
             return;
         crash_set(car);
@@ -154,9 +154,9 @@ void crash_detect(Car *car)
     }
     if (!(2.0f <= roof))
         return;
-    if (!(car->UV_11_2FC < crash_roof_up_fast))
+    if (!(car->UV_11 < crash_roof_up_fast))
         return;
-    if (car->magvel_3F0 < 100.0f && car->enabled == 0)
+    if (car->magvel < 100.0f && car->enabled == 0)
         crash_set(car);
     car->topscrape_641_ = 1;
 }

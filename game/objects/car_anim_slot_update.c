@@ -68,10 +68,10 @@ void car_anim_slot_update(CarSlot *record, s16 mode)
     } else {
         scene_node_hide(record->handle, 1, 15);
     }
-    view = unk_80140418 != 0 || (player->flags_E8 & 8) != 0;
-    enabled = (player->flags_E8 & 16) == 0 && player->hidden == 0;
+    view = cheat_invisible_car != 0 || (player->flags & 8) != 0;
+    enabled = (player->flags & 16) == 0 && player->hidden == 0;
     if (visual_part_show_set(&record->handle, enabled, -1)) {   /* part < 0: the whole visual */
-        visual_part_show_set(&record->handle, player->render_state >= 2, (s32)player->slot_35C);
+        visual_part_show_set(&record->handle, player->render_state >= 2, (s32)player->view_slot);
         if (view)
             models[nat_idx(record->handle, 600)].flags ^= 2147483648u;
         else

@@ -35,7 +35,7 @@ void pp_records_merge_player(const ProfileRef *handle);
 s32 pp_profile_load(ProfileRef *h);
 s32 pp_profile_progress_erase(ProfileRef *arg0);
 void stats_totals_accumulate(const ProfileRef *handle);
-void pp_ui_box_release(arr_80116DE4_t *box);   /* audio/ui_box_release.c */
+void pp_ui_box_release(UiBox *box);   /* audio/ui_box_release.c */
 
 /* the callees: the native functions of their files */
 void scene_node_show(s32 node, s32 mode, u32 views);
@@ -48,7 +48,7 @@ void mat3_turn_z(f32 angle, f32 (*uv)[3]);
 void RemoveBlit(Blit *blit);
 void records_tables_clear(void);
 void pp_scene_node_tex_set(s16 node_index, NlTexture *tex, s32 word);
-arr_80116DE4_t *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
+UiBox *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
 Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits);
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
 s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);
@@ -110,7 +110,7 @@ static void identity_set(f32 *mat) { memcpy(mat, identity, sizeof identity); }
 static f32 (*mat_rows(f32 *mat))[3] { return (f32 (*)[3])mat; }
 static const f32 (*identity_rows(void))[3] { return identity; }
 
-static s32 lang_index(void) { return (s8)(lang.unk_0_0 - 1); }
+static s32 lang_index(void) { return (s8)(lang.language - 1); }
 
 /* a texture of the loaded banks by its name; the id goes to a local */
 static void *texture_find(const u8 *name)
@@ -371,7 +371,7 @@ void fe_rec_rows(void)
     records_row_enabled[1] = 1;
     records_row_visible[1] = 1;
     records_row_enabled[2] = 0;
-    v0 = (s32)NAT_AT(fe_ovl_pak_screen_803BA830, ctl).port_note_count;
+    v0 = (s32)NAT_AT(pak_port_notes, ctl).port_note_count;
     records_row_visible[2] = v0 < 1;
     a3 = (s32)((u32)v0 - 1);
     t1 = (s32)((u32)v0 - 2);
@@ -394,7 +394,7 @@ void fe_rec_pak_counts(void)
     s32 port;
 
     for (port = 0; port != 4; port++) {
-        u32 *count = &NAT_AT(fe_ovl_pak_screen_803BA830, port).port_note_count;
+        u32 *count = &NAT_AT(pak_port_notes, port).port_note_count;
         const PakNoteHandle *n;
 
         if (NAT_AT(pads, port).connected == 0) {
@@ -800,7 +800,7 @@ void fe_rec_screen(void)
         fe_rec_setup();
     fe_rec_pak_counts();
     fe_rec_rows();
-    if (!((s32)NAT_AT(fe_ovl_pak_screen_803BA830, ctl).port_note_count > 0)) {
+    if (!((s32)NAT_AT(pak_port_notes, ctl).port_note_count > 0)) {
         if (note != NULL)
             fe_rec_page(0);
         note_select(NULL);

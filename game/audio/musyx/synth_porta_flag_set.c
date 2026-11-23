@@ -19,7 +19,7 @@ void pp_synth_porta_flag_set(u8 channel, u8 set, u8 value)
         MX_CHECK(set * 16 + channel, porta_active);
         porta_active[set * 16 + channel] = value;
     } else {
-        MX_CHECK(channel, arr_80056140);
-        arr_80056140[channel] = value;
+        MX_CHECK(channel, synth_porta_flags);
+        synth_porta_flags[channel] = value;
     }
 }

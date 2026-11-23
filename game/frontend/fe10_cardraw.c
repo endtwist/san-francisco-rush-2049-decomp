@@ -52,9 +52,7 @@ extern void pp_text_draw_fitted(s16 x, s16 y, s16 max_width, const u8 *src);    
 extern s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);              /* render/rdl_text_sprintf.c */
 
 #define MAX_PLAYERS 4
-#define paint_colours arr_801226C0           /* the paint table (RGB entries; the blue byte is the model's third member) */
-#define PAINT_BLUE(c) (NAT_AT(paint_colours, (c)).unk_2)
-#define player_text_colours arr_801146AC   /* the text colour of each player */
+#define PAINT_BLUE(c) (NAT_AT(paint_colors, (c)).b)
 #define ELEMENT_ECHO_OFFSET 19     /* the echo of option row k is element k + 19 of the player's screen */
 #define ROW_COLOUR_BASE 7          /* the colour tags: 7, 8, 9 are the paint slots 0, 1, 2 */
 
@@ -132,7 +130,7 @@ static void commit(Blit *e)
 /* screen position of a point (the player's view) in a local pair */
 static void project(s32 player, const f32 *node, s16 xy[2])
 {
-    title_pos_calc(player, node, NAT_AT(views, player).rot_0, NULL, xy);
+    title_pos_calc(player, node, NAT_AT(views, player).orientation, NULL, xy);
 }
 
 static s32 half(s32 v)
@@ -259,8 +257,8 @@ s32 fe_cd_colour(Blit *e)
         c = choice_at(car_paint_blue, p, car);
     }
     swatch = &NAT_AT(NAT_AT(car_select_swatches, p).slot, slot);
-    swatch->r = NAT_AT(paint_colours, c).r;
-    swatch->g = NAT_AT(paint_colours, c).g;
+    swatch->r = NAT_AT(paint_colors, c).r;
+    swatch->g = NAT_AT(paint_colors, c).g;
     swatch->b = PAINT_BLUE(c);
     swatch->a = e->alpha;
     e->image = swatch;
@@ -417,7 +415,7 @@ s32 fe_cd_labels(Blit *e)
                 continue;
             if (game_mode == 2)
                 continue;
-            bank = (s8)(lang.unk_0_0 - 1);
+            bank = (s8)(lang.language - 1);
             entry = (const NlTexture *)pp_MBOX_FindTexture_Err((const char *)&car_select_text[TEXT_BARS_LARGE], &id, 0, bank, 1);
             y = (s32)(row * 2u) * (texture_rows(entry) / 8) + 0x30;
             d = line_height();
@@ -539,7 +537,7 @@ s32 fe_cd_names(Blit *e)
         s1 = xy[0];
         s2 = xy[1];
         {
-            Text name = text_state(player->handle_48->object->name);
+            Text name = text_state(player->profile->object->name);
 
             set_colour(1);
             pp_text_draw_fitted((s16)s1, (s16)s2, (s16)name_width, name);
@@ -583,7 +581,7 @@ s32 fe_cd_names(Blit *e)
                     f32 seconds_f;
                     s32 sec, ms, x;
 
-                    set_colour((s32)NAT_AT(player_text_colours, g));
+                    set_colour((s32)NAT_AT(player_text_colors, g));
                     x = (s16)s1;
                     put_text(name, x, s2);
                     s2 += line_height();
@@ -641,8 +639,8 @@ s32 fe_cd_names(Blit *e)
                 put_text(line, x, s2);
                 s2 += line_height();
                 if (others == 1) {
-                    set_colour((s32)NAT_AT(player_text_colours, other));
-                    line = text_state(NAT_AT(players, other).handle_48->object->name);
+                    set_colour((s32)NAT_AT(player_text_colors, other));
+                    line = text_state(NAT_AT(players, other).profile->object->name);
                 } else {
                     line = text_lang(lang_text.strs, 0x7C);
                 }
@@ -673,7 +671,7 @@ s32 fe_cd_names(Blit *e)
                     {
                         f32 f20 = 45.0f * scale * 300.0f;
                         f32 shift;
-                        u32 shadow_a = text_801146BC.menu_shadow_a, shadow_b = text_801146BC.menu_shadow_b;
+                        u32 shadow_a = text_defaults.menu_shadow_a, shadow_b = text_defaults.menu_shadow_b;
                         Text label, value;
                         u32 header;
 

@@ -424,7 +424,7 @@ static inline void nat_scene_open(NatScene *s)
         memset(need_model, 0, sizeof need_model);
         memset(need_tex, 0, sizeof need_tex);
         memset(need_pal, 0, sizeof need_pal);
-        for (i = 0; i < ui_801613AC.sprite_count && i < 200; i++) {    /* the textured sprite slots (ui_frame_draw): the palette of the texture's list */
+        for (i = 0; i < ui_sprite_list.sprite_count && i < 200; i++) {    /* the textured sprite slots (ui_frame_draw): the palette of the texture's list */
             s32 ml = input_buffer[i].model >> 10 & 63;
             u32 w;
             u32 hdr;
@@ -452,7 +452,7 @@ static inline void nat_scene_open(NatScene *s)
                 continue;
             if (ti + 1 > need_tex[tl])
                 need_tex[tl] = ti + 1;
-            tbase = arr_80151AE8[tl].first != NULL ? nat_map_n64(arr_80151AE8[tl].first) : 0;
+            tbase = texture_tabs[tl].first != NULL ? nat_map_n64(texture_tabs[tl].first) : 0;
             if (tbase != 0) {
                 s32 pi = (s16)nat_word_get(tbase + 36u * (u32)ti + 0x14);
 
@@ -487,7 +487,7 @@ static inline void nat_scene_open(NatScene *s)
                     s32 own = (s32)(tf >> 16);
                     s32 tl = own >> 10 & 63;
                     s32 ti = own & 1023;
-                    u32 tbase = arr_80151AE8[tl].first != NULL ? nat_map_n64(arr_80151AE8[tl].first) : 0;
+                    u32 tbase = texture_tabs[tl].first != NULL ? nat_map_n64(texture_tabs[tl].first) : 0;
 
                     if (ti + 1 > need_tex[tl])
                         need_tex[tl] = ti + 1;
@@ -505,18 +505,18 @@ static inline void nat_scene_open(NatScene *s)
                 nat_scene_count(s, &model_tabs[i].count, need_model[i]);
                 nat_scene_array(s, (void **)&model_tabs[i].ptr, need_model[i], 88, (u32)sizeof(NlModel), nat_fill_model);
             }
-            if (need_pal[i] > 0 && arr_80138670[i].pal != NULL) {
-                nat_scene_count(s, &arr_80138670[i].count, need_pal[i]);
-                nat_scene_array(s, (void **)&arr_80138670[i].pal, need_pal[i], 24, (u32)sizeof(NlPalette), nat_fill_palette);
+            if (need_pal[i] > 0 && palette_tabs[i].pal != NULL) {
+                nat_scene_count(s, &palette_tabs[i].count, need_pal[i]);
+                nat_scene_array(s, (void **)&palette_tabs[i].pal, need_pal[i], 24, (u32)sizeof(NlPalette), nat_fill_palette);
             }
-            if (need_tex[i] > 0 && arr_80151AE8[i].first != NULL) {
-                nat_scene_count(s, &arr_80151AE8[i].count, need_tex[i]);
-                nat_scene_array(s, (void **)&arr_80151AE8[i].first, need_tex[i], 36, (u32)sizeof(NlTexture), nat_fill_tex);
+            if (need_tex[i] > 0 && texture_tabs[i].first != NULL) {
+                nat_scene_count(s, &texture_tabs[i].count, need_tex[i]);
+                nat_scene_array(s, (void **)&texture_tabs[i].first, need_tex[i], 36, (u32)sizeof(NlTexture), nat_fill_tex);
             }
         }
     }
     for (i = 0; i < 4; i++) {           /* the cameras' viewport and scissor records (render_view) */
-        arr_8017A510_t *c = &arr_8017A510[i];
+        ViewDesc *c = &view_projections[i];
 
         if (c->first != NULL)
             c->first = (Vp16 *)nat_scene_obj(s, (void **)&c->first, 16, (u32)sizeof(Vp16), nat_fill_vp16);
@@ -605,7 +605,7 @@ static inline void nat_scene_sprites(NatScene *s)
 {
     s32 i;
 
-    for (i = 0; i < ui_801613AC.sprite_count && i < 200; i++) {
+    for (i = 0; i < ui_sprite_list.sprite_count && i < 200; i++) {
         const input_buffer_t *e = &input_buffer[i];
 
         if ((ui_sprites[i].flags & 0x80u) || ui_sprites[i].hidden)

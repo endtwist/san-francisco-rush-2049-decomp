@@ -61,8 +61,8 @@ s32 pp_text_width(const u8 *str, s16 maxlen);                                   
 s16 pp_text_line_height(void);                                                       /* frontend/text_line_height.c */
 s16 pp_text_center_x(const u8 *str, s16 x);                                          /* audio/text_center_x.c: the x a string starts at to be centred on x */
 s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);                     /* render/rdl_text_sprintf.c */
-arr_80116DE4_t *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);   /* frontend/ui_box_create.c */
-void pp_ui_box_text_pair_set(arr_80116DE4_t *box, const u8 *first, const u8 *second);   /* modes/ui_box_text_pair_set.c */
+UiBox *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);   /* frontend/ui_box_create.c */
+void pp_ui_box_text_pair_set(UiBox *box, const u8 *first, const u8 *second);   /* modes/ui_box_text_pair_set.c */
 Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits);   /* hud/NewMultiBlit.c */
 void pp_UpdateBlit(Blit *spr);                                                       /* hud/UpdateBlit.c */
 s8 pp_blit_hide_set(Blit *blit, s32 value);                                          /* input/blit_hide_set.c */
@@ -86,7 +86,7 @@ static inline s32 battle_scene_create(u32 res, Xform *xf, s32 parent, s32 flags)
 /* the texture record `id` names: the frame table's bank id >> 10, entry id & 0x3FF */
 static inline const NlTexture *battle_texture(u32 id)
 {
-    return &arr_80151AE8[id >> 10].first[id & 0x3FFu];
+    return &texture_tabs[id >> 10].first[id & 0x3FFu];
 }
 
 /* the node takes the texture record as its frame (the ROM's 0x8008D870 with the word -1) */
@@ -98,7 +98,7 @@ static inline void battle_node_texture_set(s32 node, const NlTexture *tex)
 /* the name text of a player's profile: the name of the slot (ProfileSlot) the player's profile handle holds; a player without a profile has no name to draw */
 static inline const u8 *battle_player_name(s32 player)
 {
-    const default_car_t *handle = NAT_AT(players, player).handle_48;
+    const default_car_t *handle = NAT_AT(players, player).profile;
 
     if (handle == NULL || handle->object == NULL)
         pp_fault("battle_player_name: player without a profile", (u32)player);

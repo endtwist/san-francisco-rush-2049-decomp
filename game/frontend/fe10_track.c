@@ -9,7 +9,7 @@
  *
  * Native: the rows and models are the model's own (fe_ovl_track_rows, fe_ovl_track_venues, track_level_saves, the model banks' NlModel records), the race options are the
  * members of `options` (the 20 bytes from track_value to unk_28 are consecutive: race_option), the screen's cursor words are named model globals, the players' profiles are
- * players[i].handle_48 (the profile callees take the handle), and the screen's other functions (fe_track_setup, fe_track_frame,
+ * players[i].profile (the profile callees take the handle), and the screen's other functions (fe_track_setup, fe_track_frame,
  * fe_track_snd_stop, fe_track_snd_release, fe_track_venue_load, fe_track_venue_anim, fe_track_venue_draw, fe_track_light, fe_track_venue_ok) are called directly.
  */
 #include "runtime/pp_rt.h"
@@ -76,7 +76,7 @@ static void gfx_wait(void)
 #define NO_NODE (-1)
 
 /* the profile of player p: the handle the profile callees take */
-static ProfileRef *profile_of(s32 p) { return (ProfileRef *)NAT_AT(players, p).handle_48; }
+static ProfileRef *profile_of(s32 p) { return (ProfileRef *)NAT_AT(players, p).profile; }
 
 /* ---- ROM: 0x8038B940 ---------------------------------------------------------------------------------- */
 /* Leave SELECT TRACK (the original saves none of s0..s7 / fp: every caller reloads them after the call): the 48 screen rows' scene nodes are released (while the game state has
@@ -123,7 +123,7 @@ void fe_track_leave(void)
         gfx_wait();
         for (k = 0; k != 7; k++) {
             s32 idx = k < 6 ? k : NAME_TABLE_HEADING;
-            s32 lang_id = (s8)(lang.unk_0_0 - 1);
+            s32 lang_id = (s8)(lang.language - 1);
             s32 id = pp_res_record_find_by_name(NAT_AT(track_venue_name, idx), 0, (s8)lang_id, 1);
             NlModelLevel *level = &NAT_AT(model_tabs, id >> 10).ptr[id & 0x3FF].level[0];
             const ModelLevelSave *save = &NAT_AT(track_level_saves, k);
@@ -153,7 +153,7 @@ void fe_track_leave(void)
 /* the 20 option bytes track_value .. unk_28 (the race options, N64 offsets 0x15..0x28 of `options`) as the profile stores them */
 #define RACE_OPTION_FIRST 0x15
 #define RACE_OPTION_COUNT 0x14
-_Static_assert(offsetof(options_t, unk_28) - offsetof(options_t, track_value) == RACE_OPTION_COUNT - 1, "the race options are consecutive bytes");
+_Static_assert(offsetof(options_t, battle_penalty_option) - offsetof(options_t, track_value) == RACE_OPTION_COUNT - 1, "the race options are consecutive bytes");
 static s8 *race_option(u32 n64_offset)
 {
     if (n64_offset < RACE_OPTION_FIRST || n64_offset >= RACE_OPTION_FIRST + RACE_OPTION_COUNT)
@@ -244,7 +244,7 @@ void fe_track_screen(void)
         fe_track_setup();
     fe_track_frame();
     for (p = 0; p < num_humans; p++) {
-        const PakNoteHandle *note_handle = NAT_AT(players, p).handle_48->object->note;
+        const PakNoteHandle *note_handle = NAT_AT(players, p).profile->object->note;
 
         if (note_handle == NULL)
             continue;
@@ -260,7 +260,7 @@ void fe_track_screen(void)
         return;
     }
     edge = any_edge;
-    if ((edge & 3) && (unk_80156994 != 0 || track_index != 5)) {
+    if ((edge & 3) && (expansion_pak != 0 || track_index != 5)) {
         pp_menu_input_sound_play((s32)edge);
         pp_set_next_game_state(0x100);
         fe_track_leave();
@@ -316,7 +316,7 @@ void fe_track_screen(void)
                     for (k = 0x15; k != 0x29; k++)
                         *race_option(k) = (s8)(u8)pp_profile_option_get(profile_of(0), (u8)(k & 0xFF));
                 }
-                if (unk_80156994 == 0)
+                if (expansion_pak == 0)
                     fe_ovl.track_select_snap_rows = 1;
                 break;
             case 1:  if (d) step_lohi(0x19, d, 1, 2, 0); else *race_option(0x19) = 0; break;
@@ -386,7 +386,7 @@ void fe_track_screen(void)
                 else
                     *race_option(0x1F) = 0;
                 if (game_mode == 3) {
-                    ProfileBlock *data = pb_data(NAT_AT(players, unk_801543D4).handle_48->object);
+                    ProfileBlock *data = pb_data(NAT_AT(players, current_player).profile->object);
 
                     *pb_at(data, 0x6F9, 1) = (u8)*race_option(0x1F);
                 }
@@ -401,14 +401,14 @@ void fe_track_screen(void)
         u32 rep = any_repeat;
 
         if (rep & 0x400) {
-            if (unk_80156994 != 0 || track_index != 5) {
+            if (expansion_pak != 0 || track_index != 5) {
                 pp_snd_play(0x28, 0, 1, 0);
                 track_row_cursor = (s16)(track_row_cursor - 1);
                 if (track_row_cursor < 0)
                     track_row_cursor = (s16)(track_row_count - 1);
             }
         } else if (rep & 0x800) {
-            if (unk_80156994 != 0 || track_index != 5) {
+            if (expansion_pak != 0 || track_index != 5) {
                 pp_snd_play(0x27, 0, 1, 0);
                 track_row_cursor = (s16)(track_row_cursor + 1);
                 if (track_row_cursor >= track_row_count)

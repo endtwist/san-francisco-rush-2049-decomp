@@ -7,7 +7,7 @@
  * (and to the per-port save slot default_car when there is no handle or mode is set). Finally each of the ten bindings of the
  * record (+0x18) is looked up from its configuration byte in the button table ctrl_button_table.
  *
- * Native: the rows are ctrl_config[port].values (the default row unk_8013C228) of the model, the changed flags controls_changed, the player records
+ * Native: the rows are ctrl_config[port].values (the default row default_controls) of the model, the changed flags controls_changed, the player records
  * players[]; the ten bindings of a record are the ten consecutive words gas .. btn731 (+0x18..+0x3C, asserted below). profile_ctrl_config_set is a direct call
  * with the typed handle; its row argument is still the address of the row until that callee takes it typed (the save lane owns it).
  *
@@ -41,13 +41,13 @@ void pp_controls_map_apply(s32 mode)
     for (p = 0; p < n; p++) {
         PlayerRec *player = &players[NAT_IDX(p, 4)];
         u32 port = player_port(player);
-        const s8 *config = mode ? (const s8 *)unk_8013C228 : ctrl_config[NAT_IDX(port, 4)].values;
+        const s8 *config = mode ? (const s8 *)default_controls : ctrl_config[NAT_IDX(port, 4)].values;
         u32 *bindings = &player->gas;
         if (port != 5 && controls_changed[NAT_IDX(port, 8)] != 0) {
             controls_changed[port] = 0;
-            if (player->handle_48 != NULL)
-                pp_profile_ctrl_config_set((ProfileRef *)player->handle_48, (const u8 *)config);
-            if (player->handle_48 == NULL || mode)
+            if (player->profile != NULL)
+                pp_profile_ctrl_config_set((ProfileRef *)player->profile, (const u8 *)config);
+            if (player->profile == NULL || mode)
                 pp_profile_ctrl_config_set((ProfileRef *)&default_car[NAT_IDX(port, 4)], (const u8 *)config);
         }
         for (i = 0; i < 10; i++)

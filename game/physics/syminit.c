@@ -27,12 +27,12 @@ void pp_syminit(Car *car)
     initialize(car);
     car->steer = 0.0f;
     car->mainin_clutch = 0.0f;
-    car->brake_728 = 0.0f;
+    car->mainin_brake = 0.0f;
     car->gas = 1.0f;
-    car->gear_730 = 1;
+    car->mainin_gear = 1;
     (road)(car);
     positions(car);
-    car->rpm = (s16)pp_f2i_s32((car->engangvel * unk_8012416C) * unk_80124170);
+    car->rpm = (s16)pp_f2i_s32((car->engangvel * rdpstorpm) * rpm_display_scale);
 }
 
 PPRet pp_thunk_syminit(const PPArg *a)

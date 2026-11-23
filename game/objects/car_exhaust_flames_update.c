@@ -36,8 +36,8 @@ void pp_car_exhaust_flames_update(s16 idx, s32 hidden);
 static /* et_rand @ 0x00000000 */
 s32 pp_et_rand(void)
 {
-    seed.unk_0_0 = (s32)((u32)seed.unk_0_0 * 1103515245u + 12345u);
-    return (seed.unk_0_0 >> 16) & 32767;
+    seed.state = (s32)((u32)seed.state * 1103515245u + 12345u);
+    return (seed.state >> 16) & 32767;
 }
 
 static Xform *scene_obj_of(s32 handle)
@@ -76,32 +76,32 @@ void pp_car_exhaust_flames_update(s16 idx, s32 hidden)
     f32 pos[3];
     f32 f;
 
-    colour = arr_8011B438[11];
+    colour = car_part_color_words[11];
     if (hidden) {
-        scene_node_hide(mdl->id_0[1], 1, 15);
-        scene_node_hide(mdl->id_0[2], 1, 15);
-        scene_node_hide(mdl->id_0[3], 1, 15);
+        scene_node_hide(mdl->model_nodes[1], 1, 15);
+        scene_node_hide(mdl->model_nodes[2], 1, 15);
+        scene_node_hide(mdl->model_nodes[3], 1, 15);
         return;
     }
-    scene_node_show(mdl->id_0[1], 0, 15);
-    scene_node_show(mdl->id_0[2], 0, 15);
-    scene_node_show(mdl->id_0[3], 0, 15);
+    scene_node_show(mdl->model_nodes[1], 0, 15);
+    scene_node_show(mdl->model_nodes[2], 0, 15);
+    scene_node_show(mdl->model_nodes[3], 0, 15);
     if (game_mode == 2 && idx > 0) {
         colour = (colour & ~0xFFu) | 128u;
     } else if (game_mode == 6 && (NAT_AT(game_car, idx).pl_flags & 1)) {
         colour = (colour & ~0xFFu) | (u32)NAT_AT(game_car, idx).pl_armour_alpha;
     }
-    NAT_AT(models, (s16)mdl->id_0[1]).v3C = colour;
-    NAT_AT(models, (s16)mdl->id_0[2]).v3C = colour;
-    NAT_AT(models, (s16)mdl->id_0[3]).v3C = colour;
+    NAT_AT(models, (s16)mdl->model_nodes[1]).v3C = colour;
+    NAT_AT(models, (s16)mdl->model_nodes[2]).v3C = colour;
+    NAT_AT(models, (s16)mdl->model_nodes[3]).v3C = colour;
     car = &NAT_AT(game_car, idx);
-    src = scene_obj_of(mdl->id_0[0]);
+    src = scene_obj_of(mdl->model_nodes[0]);
     for (j = 0; j < 3; j++)
         pos[j] = (src->m[3 + j] + src->m[3 + j]) + xform_pos_get(src, j);
     for (j = 0; j < 3; j++)
         pos[j] = src->m[6 + j] * -5.6f + pos[j];
     for (j = 0; j < 3; j++) {
-        flame[j] = scene_obj_of(mdl->id_0[j + 1]);
+        flame[j] = scene_obj_of(mdl->model_nodes[j + 1]);
         mat3_copy(src->m, flame[j]->m);
         flame[j]->pos_x = pos[0];
         flame[j]->pos_y = pos[1];
@@ -110,55 +110,55 @@ void pp_car_exhaust_flames_update(s16 idx, s32 hidden)
     big = 0;
     if (game_mode == 6 && car->pl_weapon == 3) {
         big = 1;
-        car->scale_374[0] = 0.1f;
-        car->scale_374[1] = 0.1f;
-        car->scale_374[2] = 0.2f;
+        car->flame_scale[0] = 0.1f;
+        car->flame_scale[1] = 0.1f;
+        car->flame_scale[2] = 0.2f;
     } else if ((car->mph_F8_ >> 2) < 0) {
-        car->scale_374[0] = 0.25f - ((f32)pp_et_rand() * 0.15f) / 32768.0f;
-        car->scale_374[1] = 0.25f - ((f32)pp_et_rand() * 0.15f) / 32768.0f;
-        car->scale_374[2] = 0.55f - ((f32)pp_et_rand() * 0.1f) / 32768.0f;
+        car->flame_scale[0] = 0.25f - ((f32)pp_et_rand() * 0.15f) / 32768.0f;
+        car->flame_scale[1] = 0.25f - ((f32)pp_et_rand() * 0.15f) / 32768.0f;
+        car->flame_scale[2] = 0.55f - ((f32)pp_et_rand() * 0.1f) / 32768.0f;
     } else {
         st = &NAT_AT(cars, idx);
         if (st->throttle < 0.1f) {
-            settle_scale(&car->scale_374[0], 0.25f, 0.15f, 0.28f, 0.2f);
-            settle_scale(&car->scale_374[1], 0.25f, 0.15f, 0.28f, 0.2f);
-            settle_scale(&car->scale_374[2], 0.55f, 0.1f, 0.58f, 0.5f);
+            settle_scale(&car->flame_scale[0], 0.25f, 0.15f, 0.28f, 0.2f);
+            settle_scale(&car->flame_scale[1], 0.25f, 0.15f, 0.28f, 0.2f);
+            settle_scale(&car->flame_scale[2], 0.55f, 0.1f, 0.58f, 0.5f);
         } else {
             f = ((f32)st->rpm * 1.35f) / 1.0e4f + 0.2f;
             if (f > 1.0f)
                 f = 1.0f;
-            car->scale_374[0] = f - ((f32)pp_et_rand() * 0.15f) / 32768.0f;
-            car->scale_374[1] = f - ((f32)pp_et_rand() * 0.15f) / 32768.0f;
+            car->flame_scale[0] = f - ((f32)pp_et_rand() * 0.15f) / 32768.0f;
+            car->flame_scale[1] = f - ((f32)pp_et_rand() * 0.15f) / 32768.0f;
             f = (f32)st->rpm / 1.0e4f + 0.5f;
             if (f > 1.0f)
                 f = 1.0f;
-            car->scale_374[2] = f - ((f32)pp_et_rand() * 0.1f) / 32768.0f;
+            car->flame_scale[2] = f - ((f32)pp_et_rand() * 0.1f) / 32768.0f;
         }
     }
-    flame[0]->m[6] = flame[0]->m[6] * car->scale_374[0];
-    flame[0]->m[7] = flame[0]->m[7] * car->scale_374[0];
-    flame[0]->m[8] = flame[0]->m[8] * car->scale_374[0];
-    flame[1]->m[6] = flame[1]->m[6] * car->scale_374[1];
-    flame[1]->m[7] = flame[1]->m[7] * car->scale_374[1];
-    flame[1]->m[8] = flame[1]->m[8] * car->scale_374[1];
+    flame[0]->m[6] = flame[0]->m[6] * car->flame_scale[0];
+    flame[0]->m[7] = flame[0]->m[7] * car->flame_scale[0];
+    flame[0]->m[8] = flame[0]->m[8] * car->flame_scale[0];
+    flame[1]->m[6] = flame[1]->m[6] * car->flame_scale[1];
+    flame[1]->m[7] = flame[1]->m[7] * car->flame_scale[1];
+    flame[1]->m[8] = flame[1]->m[8] * car->flame_scale[1];
     if (big) {
-        mat3_scale((const f32 (*)[3])flame[2]->m, (f32 (*)[3])flame[2]->m, car->scale_374[2]);
+        mat3_scale((const f32 (*)[3])flame[2]->m, (f32 (*)[3])flame[2]->m, car->flame_scale[2]);
     } else {
         for (j = 0; j < 6; j++)
-            flame[2]->m[j] = flame[2]->m[j] * car->scale_374[2];
+            flame[2]->m[j] = flame[2]->m[j] * car->flame_scale[2];
     }
     if (game_mode == 6 && NAT_AT(cars, idx).respawn >= 0) {
-        NAT_AT(models, (s16)mdl->id_0[1]).flags |= 2147483648u;
-        NAT_AT(models, (s16)mdl->id_0[2]).flags |= 2147483648u;
-        NAT_AT(models, (s16)mdl->id_0[3]).flags |= 2147483648u;
-    } else if (unk_80140418 != 0 || (car->flags_E8 & 8)) {
-        NAT_AT(models, (s16)mdl->id_0[1]).flags ^= 2147483648u;
-        NAT_AT(models, (s16)mdl->id_0[2]).flags ^= 2147483648u;
-        NAT_AT(models, (s16)mdl->id_0[3]).flags ^= 2147483648u;
+        NAT_AT(models, (s16)mdl->model_nodes[1]).flags |= 2147483648u;
+        NAT_AT(models, (s16)mdl->model_nodes[2]).flags |= 2147483648u;
+        NAT_AT(models, (s16)mdl->model_nodes[3]).flags |= 2147483648u;
+    } else if (cheat_invisible_car != 0 || (car->flags & 8)) {
+        NAT_AT(models, (s16)mdl->model_nodes[1]).flags ^= 2147483648u;
+        NAT_AT(models, (s16)mdl->model_nodes[2]).flags ^= 2147483648u;
+        NAT_AT(models, (s16)mdl->model_nodes[3]).flags ^= 2147483648u;
     } else {
-        NAT_AT(models, (s16)mdl->id_0[1]).flags &= 2147483647u;
-        NAT_AT(models, (s16)mdl->id_0[2]).flags &= 2147483647u;
-        NAT_AT(models, (s16)mdl->id_0[3]).flags &= 2147483647u;
+        NAT_AT(models, (s16)mdl->model_nodes[1]).flags &= 2147483647u;
+        NAT_AT(models, (s16)mdl->model_nodes[2]).flags &= 2147483647u;
+        NAT_AT(models, (s16)mdl->model_nodes[3]).flags &= 2147483647u;
     }
 }
 

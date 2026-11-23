@@ -31,36 +31,36 @@ void pp_munge_gLink_data(void)
     s32 index;
     s32 j;
     num_cars = 0;
-    for (i = 0; i < track_801527A4.nslots; i++) {
+    for (i = 0; i < track_state_block.nslots; i++) {
         Car *m = &cars[nb_idx(i, 6)];
         CarData *gc = &game_car[i];
-        m->s7CA = (s16)(slots[nb_idx(i, 14)].kind_7 == 0);
+        m->s7CA = (s16)(slots[nb_idx(i, 14)].kind == 0);
         m->kind = 0;
-        m->in_game_7C8 = (s16)((slots[i].flags_6_ & 128) != 0);
-        if (m->in_game_7C8) {
+        m->in_game = (s16)((slots[i].flags_6_ & 128) != 0);
+        if (m->in_game) {
             s8 old = num_cars;
             num_cars = (s8)(old + 1);
-            cars[nb_idx(old, 6)].slot_7C6 = (s16)i;
+            cars[nb_idx(old, 6)].slot = (s16)i;
             gc->pl_car = (s8)i;
-            gc->place_EE = slots[i].selection_5;
-            m->kind = (s8)(slots[i].kind_7 < 6 ? 1 : 2);
+            gc->place = slots[i].start_place;
+            m->kind = (s8)(slots[i].kind < 6 ? 1 : 2);
         }
     }
-    for (i = track_801527A4.nslots; i < 6; i++) {
+    for (i = track_state_block.nslots; i < 6; i++) {
         Car *m = &cars[nb_idx(i, 6)];
-        m->s7CA = (s16)(slots[nb_idx(i, 14)].kind_7 == 0);
+        m->s7CA = (s16)(slots[nb_idx(i, 14)].kind == 0);
         m->kind = 0;
-        m->in_game_7C8 = 0;
+        m->in_game = 0;
     }
     ai_count = 0;
     j = ai_count;
     hi16_set(&rr_count, (s16)j);
     local_player_count = (s16)j;
     for (i = 0; i < num_cars; i++) {
-        index = cars[nb_idx(i, 6)].slot_7C6;
+        index = cars[nb_idx(i, 6)].slot;
         if (cars[nb_idx(index, 6)].kind == 2) {
             j = local_player_count;
-            arr_80143A40[nb_idx(j, 7)] = (s16)index;
+            local_player_list[nb_idx(j, 7)] = (s16)index;
             local_player_count = (s16)(j + 1);
         } else {
             j = hi16_get(rr_count);
@@ -69,7 +69,7 @@ void pp_munge_gLink_data(void)
             if (cars[index].s7CA) {
                 s16 old = ai_count;
                 ai_count = (s16)(old + 1);
-                ai_list[nb_idx(old, 8)].car_index_0 = (s16)index;
+                ai_list[nb_idx(old, 8)].car_index = (s16)index;
             }
         }
     }

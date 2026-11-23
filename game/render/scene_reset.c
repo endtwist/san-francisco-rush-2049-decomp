@@ -21,14 +21,14 @@ void pp_scene_reset(void);
 void pp_scene_reset(void)
 {
     scene_node_count = 0;
-    unk_80156CE0.unk_0 = 0;
-    ui_801613AC.sprite_count = 0;
+    scene_misc_state.bbox_slot_count = 0;
+    ui_sprite_list.sprite_count = 0;
     xform_count = 0;
     prim_pool.count = 0;
     scene.root = -1;
     viewport_fullscreen_set();
-    scene_801613B8.view_scale = 1.0f;
-    unk_80140618 = 0;
+    scene_scale.view_scale = 1.0f;
+    viewport_lights_layout = 0;
     viewport_ptr = &default_view;
 }
 

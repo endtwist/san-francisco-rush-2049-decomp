@@ -12,7 +12,7 @@
  *
  * Native: the pad records are pads[4] (PadState: connected, buttons, the two stick bytes), the raw sticks stickb[4], the calibration
  * pad_calib[4], the held words pad_cur[] (pads 2 and 3 live in car_model_slots[2], see pad_homes.h; here they are written), the
- * press words edge_801403C0[4], latch[4], prev[4] and the stick floats pad_sticks[4]. The file's copies of input_init,
+ * press words pad_edge_now[4], latch[4], prev[4] and the stick floats pad_sticks[4]. The file's copies of input_init,
  * controller_poll and pad_stick_scale are the converted functions pp_input_init (input_init.c) and pp_controller_poll
  * (controller_poll.c), called directly; the mutex is a queue object whose OS calls keep their ROM addresses.
  */
@@ -80,40 +80,40 @@ void pp_pad_process(void)
         f32 y;
 
         if (state->connected == 0) {
-            raw->raw_x_0 = 0;
-            raw->raw_y = 0;
+            raw->x = 0;
+            raw->y = 0;
             calib->x = 70;
             calib->y = 70;
         } else {
             buttons = (s32)state->buttons;
-            raw->raw_x_0 = (s8)state->sx;
-            raw->raw_y = state->sy;
+            raw->x = (s8)state->sx;
+            raw->y = state->sy;
             if (stick_dpad[pad].enabled != 0) {
-                if (raw->raw_x_0 < -56)
+                if (raw->x < -56)
                     buttons = buttons | 4096;
-                if (raw->raw_x_0 >= 57)
+                if (raw->x >= 57)
                     buttons = buttons | 8192;
-                if (raw->raw_y < -56)
+                if (raw->y < -56)
                     buttons = buttons | 2048;
-                if (raw->raw_y >= 57)
+                if (raw->y >= 57)
                     buttons = buttons | 1024;
             }
             if (buttons & 262144) {
                 calib->x = 70;
                 calib->y = 70;
             }
-            if ((calib->x < raw->raw_x_0 || raw->raw_x_0 < -calib->x) && calib->x < 127)
+            if ((calib->x < raw->x || raw->x < -calib->x) && calib->x < 127)
                 calib->x = (s8)(calib->x + 1);
-            if ((calib->y < raw->raw_y || raw->raw_y < -calib->y) && calib->y < 127)   /* b15g fix: y range byte +1 (ROM 0x800E72D8..0x800E731C) */
+            if ((calib->y < raw->y || raw->y < -calib->y) && calib->y < 127)   /* b15g fix: y range byte +1 (ROM 0x800E72D8..0x800E731C) */
                 calib->y = (s8)(calib->y + 1);
         }
         pad_buttons_set(pad, (u32)buttons);
         pressed = ((s32)prev[pad].buttons ^ buttons) & buttons;
         latch[pad].buttons = latch[pad].buttons | (u32)pressed;
         prev[pad].buttons = (u32)buttons;
-        edge_801403C0[pad] = (u32)pressed;
-        pad_sticks[pad].x = pad_stick_scale(1.0f, (f32)calib->x, raw->raw_x_0);
-        y = pad_stick_scale(1.0f, (f32)calib->y, raw->raw_y);
+        pad_edge_now[pad] = (u32)pressed;
+        pad_sticks[pad].x = pad_stick_scale(1.0f, (f32)calib->x, raw->x);
+        y = pad_stick_scale(1.0f, (f32)calib->y, raw->y);
         pad_sticks[pad].y = y;
     }
     nat_lock_give(NAT_LOCK_INPUT);

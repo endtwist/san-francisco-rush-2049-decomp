@@ -16,9 +16,9 @@ void pp_hwEnableIrq(void);
 void pp_hwEnableIrq(void)
 {
     {
-        if (hw_8002C5DC.engine_lock_depth > 0)
+        if (hw_engine_lock.engine_lock_depth > 0)
             {
-                if (--hw_8002C5DC.engine_lock_depth == 0)
+                if (--hw_engine_lock.engine_lock_depth == 0)
                     {
                         osSendMesg(&hw_lock_queue, NULL, OS_MESG_NOBLOCK);
                     }

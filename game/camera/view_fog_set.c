@@ -17,7 +17,7 @@ void view_fog_set(s16 near_clip, s16 far_clip, s8 red, s8 green, u8 blue, u8 alp
 void view_fog_set(s16 near_clip, s16 far_clip, s8 red, s8 green, u8 blue, u8 alpha, s32 view)
 {
     s32 color;
-    arr_8017A510_t *v = &arr_8017A510[NAT_IDX(view, 4)];
+    ViewDesc *v = &view_projections[NAT_IDX(view, 4)];
     v->near_clip = (u16)near_clip;
     v->far_clip = (u16)far_clip;
     v->red = (u8)red;
@@ -25,7 +25,7 @@ void view_fog_set(s16 near_clip, s16 far_clip, s8 red, s8 green, u8 blue, u8 alp
     v->blue = blue;
     v->alpha = alpha;
     color = (((red << 8) & 63488) | ((green * 8) & 1984) | ((blue >> 2) & 62) | 1) & 65535;
-    gfx_80124FC8.fill_color_word = (u32)((color << 16) | color);
+    clear_fill.fill_color_word = (u32)((color << 16) | color);
 }
 
 PPRet pp_thunk_view_fog_set(const PPArg *a)

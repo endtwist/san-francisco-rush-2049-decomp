@@ -22,9 +22,9 @@ void car_pedal_input(Car *st, const PlayerRec *in)
 {
     f32 q;
     s32 pad = in->port;
-    if (race_over.unk_0_0 != 0) {
+    if (race_over.flag != 0) {
         st->gas = 0.0f;
-        st->brake_728 = 0.0f;
+        st->mainin_brake = 0.0f;
         return;
     }
     if (in->gas == 19 || in->gas == 25) {
@@ -45,20 +45,20 @@ void car_pedal_input(Car *st, const PlayerRec *in)
         st->gas = 1.0f;
     }
     if (no_brake != 0) {
-        st->brake_728 = 0.0f;
+        st->mainin_brake = 0.0f;
     } else if (in->brake == 19 || in->brake == 25) {
-        st->brake_728 = -pad_sticks[NAT_IDX(pad, 4)].y;
-        if (st->brake_728 < brake_min) {
-            st->brake_728 = 0.0f;
+        st->mainin_brake = -pad_sticks[NAT_IDX(pad, 4)].y;
+        if (st->mainin_brake < brake_min) {
+            st->mainin_brake = 0.0f;
         }
     } else if (in->brake == 21) {
-        st->brake_728 = (f32)(u32)pads[NAT_IDX(pad, 4)].throttle / 255.0f;
+        st->mainin_brake = (f32)(u32)pads[NAT_IDX(pad, 4)].throttle / 255.0f;
     } else if (in->brake == 22) {
-        st->brake_728 = (f32)(u32)pads[NAT_IDX(pad, 4)].brake / 255.0f;
+        st->mainin_brake = (f32)(u32)pads[NAT_IDX(pad, 4)].brake / 255.0f;
     } else if (pad_buttons_cur(pad) & in->brake) {
-        st->brake_728 = 1.0f;
+        st->mainin_brake = 1.0f;
     } else {
-        st->brake_728 = 0.0f;
+        st->mainin_brake = 0.0f;
     }
     if (st->gas * 15.0f < 0.0f) {
         q = st->gas * 15.0f - 0.5f;
@@ -66,10 +66,10 @@ void car_pedal_input(Car *st, const PlayerRec *in)
         q = st->gas * 15.0f + 0.5f;
     }
     st->gas = (f32)pp_f2i_s32(q) / (f32)15;
-    if (st->brake_728 * 15.0f < 0.0f) {
-        q = st->brake_728 * 15.0f - 0.5f;
+    if (st->mainin_brake * 15.0f < 0.0f) {
+        q = st->mainin_brake * 15.0f - 0.5f;
     } else {
-        q = st->brake_728 * 15.0f + 0.5f;
+        q = st->mainin_brake * 15.0f + 0.5f;
     }
-    st->brake_728 = (f32)pp_f2i_s32(q) / (f32)15;
+    st->mainin_brake = (f32)pp_f2i_s32(q) / (f32)15;
 }

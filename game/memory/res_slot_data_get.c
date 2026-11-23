@@ -20,13 +20,13 @@ u32 pp_res_slot_data_get(s32 index);
 /* The data block of resource slot `index` (the table has 64 slots); NULL when the slot holds no data. */
 void *res_slot_data(s32 index)
 {
-    return nat_map_host(NAT_AT(arr_80156D38, index).p0C);
+    return nat_map_host(NAT_AT(res_slots, index).p0C);
 }
 
 /* The data address word of resource slot `index`, for the callers that keep one. */
 u32 pp_res_slot_data_get(s32 index)
 {
-    return NAT_AT(arr_80156D38, index).p0C;
+    return NAT_AT(res_slots, index).p0C;
 }
 
 PPRet pp_thunk_res_slot_data_get(const PPArg *a)

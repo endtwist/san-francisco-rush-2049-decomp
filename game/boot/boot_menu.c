@@ -77,7 +77,7 @@ static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
 typedef f32 (*Mat3)[3];
 
 /* the last bank of the resource tables: (s8)(language byte - 1), the column every text lookup uses */
-static s8 last_bank(void) { return (s8)(lang.unk_0_0 - 1); }
+static s8 last_bank(void) { return (s8)(lang.language - 1); }
 
 /* the identity matrix, scaled / tilted into a row's own matrix */
 static Mat3 mat_of(MenuRow *row) { return (Mat3)row->xf.m; }
@@ -86,9 +86,9 @@ static Mat3 mat_of(MenuRow *row) { return (Mat3)row->xf.m; }
 static void xform_identity(Xform *xf)
 {
     memcpy(xf->m, identity, sizeof identity);
-    xf->pos_x = unk_801141B0.x;
-    xf->pos_y = unk_801141B0.y;
-    xf->pos_z = unk_801141B0.z;
+    xf->pos_x = default_view_pos.x;
+    xf->pos_y = default_view_pos.y;
+    xf->pos_z = default_view_pos.z;
 }
 
 /* binds the texture named `name` (looked up in the loaded banks) to the scene object of `row` */
@@ -329,7 +329,7 @@ void fe_menu_update(void)
         bar->xf.pos_z = d;
         bar->xf.pos_x = (fe_ovl.main_menu_x0 * d) / z + -60.0f * f2;
         bar->xf.pos_y = (bar_y * d) / z;
-        if (fe_ovl.main_menu_snap == 0) fe_marker_follow(&fe_ovl_803B9A84.main_menu_marker_speed_a, &bar->xf.pos_y, prev_bar[1], f2);
+        if (fe_ovl.main_menu_snap == 0) fe_marker_follow(&fe_menu_state.main_menu_marker_speed_a, &bar->xf.pos_y, prev_bar[1], f2);
         mat3_scale((const f32 (*)[3])identity, mat_of(bar), menu_consts.bar_scale * f2);
         mat3_turn_z(bar->highlight, mat_of(bar));
         mat3_tilt_x(menu_consts.angle_offset, mat_of(bar));
@@ -353,7 +353,7 @@ void fe_menu_update(void)
         digits->xf.pos_x = (fe_ovl.main_menu_x0 * d) / z + off;
         digits->xf.pos_z = d;
         digits->xf.pos_y = (fe_ovl.main_menu_y0 * d) / z;
-        if (fe_ovl.main_menu_snap == 0) fe_marker_follow(&fe_ovl_803B9A84.main_menu_marker_speed_b, &digits->xf.pos_x, prev_marker[0], f2);
+        if (fe_ovl.main_menu_snap == 0) fe_marker_follow(&fe_menu_state.main_menu_marker_speed_b, &digits->xf.pos_x, prev_marker[0], f2);
         bind_text(digits, menu_consts.angle_offset < menu_rows[0].highlight ? menu_names.title_lit : menu_names.title_dim);
         {   /* the ROM's f26 is the bar's scale constant by now */
             f32 kk = menu_consts.bar_scale;
@@ -372,7 +372,7 @@ void fe_menu_update(void)
 /* the text-shadow pair of the menu text, as a struct of two words */
 static void shadow_set(void)
 {
-    pp_text_shadow_set(text_801146BC.menu_shadow_a, text_801146BC.menu_shadow_b);
+    pp_text_shadow_set(text_defaults.menu_shadow_a, text_defaults.menu_shadow_b);
 }
 
 /* title_pos_calc (idx 0, the point `node`, the first view's camera, no camera output): the screen position of the point */

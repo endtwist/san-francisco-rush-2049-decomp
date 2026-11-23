@@ -45,7 +45,7 @@ static s8 *option_cell(s32 i)
     s8 *const cells[21] = {
         &options.value, &options.radar_on, &options.clock_on, &options.countdown_clock_on, &options.tach_on, &options.speedo_on,
         &options.odometer_on, &options.counters_on, &options.shifter_on, &options.metric, &options.player_arrows, &options.coin_display,
-        &options.music_volume, &options.sfx_volume, &options.song, &options.music_mode, &options.language, (s8 *)&unk_80146119,
+        &options.music_volume, &options.sfx_volume, &options.song, &options.music_mode, &options.language, (s8 *)&language_chosen,
         &options.wrong_way_on, &options.screen_x_offset, &options.screen_y_offset,
     };
 
@@ -86,12 +86,12 @@ ProfileRef *pp_pak_ghost_entry_add(PakNoteHandle *entry)
     memcpy(record->name, &block->head[13], 13);
     record->w12 = (s32)nat_be32(block->head, 4); record->w16 = (s32)nat_be32(block->head, 8);
     memcpy(record->ctrl, block->ctrl, 11);
-    if (options_80117428.synced == 0 && ghost_refs_a.first == NULL) {
+    if (options_sync.synced == 0 && ghost_refs_a.first == NULL) {
         s32 language;
 
         for (i = 0; i != 0x15; i++)
             *option_cell(i) = (s8)pp_profile_option_get(cell, (u8)(i & 0xFF));
-        unk_80146119 = 1;
+        language_chosen = 1;
         language = pp_profile_option_get(cell, 0x10);
         options.language = (s8)language;
         nat_language_set((s16)(u16)language);

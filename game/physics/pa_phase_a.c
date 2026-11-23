@@ -19,12 +19,12 @@
 #include "rom_calls.h"
 
 #define RUN(first, last, n) (offsetof(Car, last) == offsetof(Car, first) + sizeof(f32) * ((n) - 1))
-_Static_assert(RUN(BODYFORCE_0_x, BODYFORCE_3_z_F0, 12), "the body forces are not twelve consecutive floats");
-_Static_assert(RUN(TIRERWR_0_x, TIRERWR_3_z_270, 12), "the tire world positions are not twelve consecutive floats");
+_Static_assert(RUN(BODYFORCE_0_x, BODYFORCE_3_z, 12), "the body forces are not twelve consecutive floats");
+_Static_assert(RUN(TIRERWR_0_x, TIRERWR_3_z, 12), "the tire world positions are not twelve consecutive floats");
 _Static_assert(RUN(suscomp_0, suscomp_3, 4), "suscomp");
 _Static_assert(RUN(tpcomp_0, tpcomp_3, 4), "tpcomp");
-_Static_assert(RUN(airvel_0, airvel_3_608, 4), "airvel");
-_Static_assert(offsetof(Car, roadcode_3_618) == offsetof(Car, roadcode_0_60C) + 3 * sizeof(s32), "roadcode");
+_Static_assert(RUN(airvel_0, airvel_3, 4), "airvel");
+_Static_assert(offsetof(Car, roadcode_3) == offsetof(Car, roadcode_0) + 3 * sizeof(s32), "roadcode");
 _Static_assert(offsetof(Car, sviscode_3) == offsetof(Car, sviscode) + 3 * sizeof(u16), "sviscode");
 
 void road(Car *car);
@@ -39,14 +39,14 @@ void road(Car *car)
     f32 *susp = &car->suscomp_0;
     f32 *tp = &car->tpcomp_0;
     f32 *air = &car->airvel_0;
-    s32 *code = &car->roadcode_0_60C;
+    s32 *code = &car->roadcode_0;
     u16 *vis = &car->sviscode[0];
     s32 i;
 
     for (i = 0; i < 12; i++)
         force[i] = 0.0f;
     phys_wheel_pre_pass(car);
-    car->unk_648 = NULL;
+    car->push_poly = NULL;
     for (i = 0; i < 4; i++) {
         f32 last;
         f32 point[3] = { 0.0f, 0.0f, 0.0f };   /* the road point under the wheel */

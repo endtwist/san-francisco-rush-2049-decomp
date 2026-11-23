@@ -21,16 +21,16 @@ s32 pp_dataRemoveCurve(u16 id)
 {
     s32 i;
     s32 j;
-    MX_CHECK_COUNT(data_registry_800385A0.curve_count, curve_table);
+    MX_CHECK_COUNT(data_sample_registry.curve_count, curve_table);
     pp_hwDisableIrq();
-    for (i = 0; i < data_registry_800385A0.curve_count && id != curve_table[i].id; i++) {}
-    if (i != data_registry_800385A0.curve_count) {
+    for (i = 0; i < data_sample_registry.curve_count && id != curve_table[i].id; i++) {}
+    if (i != data_sample_registry.curve_count) {
         curve_table[i].references = (u16)(curve_table[i].references - 1);
         if (curve_table[i].references == 0) {
-            for (j = i + 1; j < data_registry_800385A0.curve_count; j++) {
+            for (j = i + 1; j < data_sample_registry.curve_count; j++) {
                 curve_table[j - 1] = curve_table[j];
             }
-            data_registry_800385A0.curve_count = data_registry_800385A0.curve_count - 1;
+            data_sample_registry.curve_count = data_sample_registry.curve_count - 1;
             pp_hwEnableIrq();
             return 1;
         }

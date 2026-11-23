@@ -24,11 +24,11 @@ s32 pp_dataRemoveSampleReference(u16 id)
     s32 used;
     s32 found;
     u32 i;
-    MX_CHECK_COUNT(data_registry_800385A0.sample_dir_count, arr_800385A8);
+    MX_CHECK_COUNT(data_sample_registry.sample_dir_count, sample_dir_table);
     found = 0;
-    for (i = 0; i < (u32)data_registry_800385A0.sample_dir_count; i++) {
+    for (i = 0; i < (u32)data_sample_registry.sample_dir_count; i++) {
         used = 0;
-        for (resource = arr_800385A8[i].records; resource->identifier != 65535; resource++) {
+        for (resource = sample_dir_table[i].records; resource->identifier != 65535; resource++) {
             if (resource->identifier == id) {
                 found = 1;
                 resource->references = (u16)(resource->references - 1);
@@ -42,7 +42,7 @@ s32 pp_dataRemoveSampleReference(u16 id)
         }
         if (found) {
             if (!used) {
-                pp_dataRemoveSDir(arr_800385A8[i].records);
+                pp_dataRemoveSDir(sample_dir_table[i].records);
             }
             return 1;
         }

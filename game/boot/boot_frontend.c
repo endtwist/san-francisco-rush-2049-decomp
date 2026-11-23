@@ -102,7 +102,7 @@ void fe_startup_screen(void)
 {
     u32 req;
 
-    if (unk_80149794 == 0) {
+    if (startup_first_pass_done == 0) {
         u32 held = (p1_cur_words[0] & 1) != 0;
         s8 h;
 
@@ -111,9 +111,9 @@ void fe_startup_screen(void)
         held |= (p1_cur_words[3] & 1) != 0;
         pp_pak_system_init((s32)pak_error_roms[NAT_PE_PAK_ERROR_BOX]);
         pp_pak_poll(1, 0);
-        if (unk_801497C4 == 0) unk_801497C4 = 1;
+        if (pak_system_started == 0) pak_system_started = 1;
         h = (s8)held;
-        unk_80149794 = 1;
+        startup_first_pass_done = 1;
         if (h != 0) {
             ghost_entry_pages = (u8)pp_pak_bytes_to_pages(0x810);
             pp_set_next_game_state(0x04000000);
@@ -168,7 +168,7 @@ s32 fe_startup_text(Blit *blit)
         args[2].v.i = 0;
         pp_text_printf(0xD2, 0x1E, version_format, args);
     }
-    if (unk_80156994 != 0) {
+    if (expansion_pak != 0) {
         pp_text_color_set(0xE);
         pp_text_draw(0xA0, 0xA, lang_str(0x398));
     }
@@ -208,7 +208,7 @@ void fe_pak_check_screen(void)
 
     if (title_music == NULL) {
         title_choice = 0;
-        unk_80116DB4 = 0;
+        prompt_mode10_opened = 0;
     }
     if (ghost_refs_a.first != NULL) {
         title_leave();
@@ -242,7 +242,7 @@ void fe_pak_check_screen(void)
     }
     title_pak_count = (u8)n;
     cnt = n & 0xFF;
-    if ((s32)cnt <= 0 && unk_80116DB4 != 0) {
+    if ((s32)cnt <= 0 && prompt_mode10_opened != 0) {
         title_leave();
         return;
     }
@@ -353,19 +353,19 @@ void fe_after_title_screen(void)
     }
     if (after_title_flag != -1) after_title_flag = -1;
     {
-        s8 c = (s8)unk_80149774.unk_0;
+        s8 c = (s8)after_title_visits.count;
 
         if (c < 2) {
             after_title_flag = -1;
-            unk_80149774.unk_0 = (u8)(c + 1);
+            after_title_visits.count = (u8)(c + 1);
         }
     }
     if (after_title_started == 0) {
         after_title_music = pp_NewMultiBlit(0, 0, after_title_blits, 3);
         bv_deadline_set(5.0f);
         after_title_started = 1;
-        if (unk_801461F8 != 0 && abort_flag != 0) {
-            unk_801461F8 = 0;
+        if (main_menu_entered != 0 && abort_flag != 0) {
+            main_menu_entered = 0;
             abort_flag = 0;
         }
         controller_and_player_input_clear();
@@ -404,7 +404,7 @@ s32 fe_after_title_text(Blit *blit)
     (void)blit;
     pp_text_depth_set(0.0f);
     pp_text_mode_set(1, 1);
-    if (unk_801613E8 == 1) {
+    if (title_notice_layout_flag == 1) {
         (void)pp_font_size_set(0xD);
         pp_text_color_set(0x16);
         pp_text_draw_wrapped(0xA0, 0xBE, 0x140, 0x6E, -1, 0, after_title_text);
@@ -523,7 +523,7 @@ void fe_menu_screen(void)
     u32 b;
     s32 pad;
 
-    if (abort_flag == 0) unk_801461F8 = 1;
+    if (abort_flag == 0) main_menu_entered = 1;
     v0 = gstate_latch;
     if (v0 != 1) {
         if (gstate != v0) {

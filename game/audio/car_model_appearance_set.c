@@ -9,7 +9,7 @@
  * and so are the wheels when mode is 13 or the render state is below 2; mode 13 also hides the body and sets bit 16 on the car and model flags.
  *
  * ROM: 0x800B200C (980 bytes)
- * Native: the pad kinds of the four players are four scalars in the model (padkind[0], unk_80146181 .. unk_80146183); the detail model id is
+ * Native: the pad kinds of the four players are four scalars in the model (padkind[0], padkind_1 .. padkind_3); the detail model id is
  * the word the model carries as the last (156th) entry of texframes; the game thread is named by its thread record (the platform calls
  * osStopThread / osStartThread are registry calls on the emulated kernel and take its address until the kernel is native).
  */
@@ -31,15 +31,15 @@ void pp_scene_node_tex_set(s16 node_index, NlTexture *tex, s32 word);
 void pp_car_model_appearance_set(s16 player, u8 mode, s32 apply);
 
 #define GAME_THREAD boot_game_thread()   /* the OSThread of the game loop, which reads these flag words */
-#define CAR_DETAIL_MODEL_ID texframes[156].tex_id_0   /* car_models.detail_model_id */
+#define CAR_DETAIL_MODEL_ID texframes[156].res_id   /* car_models.detail_model_id */
 
 static s8 pad_kind(s32 player)
 {
     switch (nat_index(player, 4, __LINE__)) {
     case 0: return padkind[0];
-    case 1: return (s8)unk_80146181;
-    case 2: return (s8)unk_80146182;
-    default: return (s8)unk_80146183;
+    case 1: return (s8)padkind_1;
+    case 2: return (s8)padkind_2;
+    default: return (s8)padkind_3;
     }
 }
 
@@ -58,32 +58,32 @@ void pp_car_model_appearance_set(s16 player, u8 mode, s32 apply)
     s16 i;
 
     if (apply && mode != 13) {
-        if (model->flags_E8 & 16) {
+        if (model->flags & 16) {
             osStopThread(GAME_THREAD);
-            if (NAT_AT(slots, player).kind_7 != 6 || pad_kind(player) == 0)
+            if (NAT_AT(slots, player).kind != 6 || pad_kind(player) == 0)
                 mask = ~16;
             else if (pad_kind(player) == 2)
                 mask = ~96;
             else
                 mask = -1;
             car->flags &= (u32)mask;
-            model->flags_E8 &= (u32)mask;
+            model->flags &= (u32)mask;
             osStartThread(GAME_THREAD);
         }
     }
     color = (u16)car_model_texture_get(player, mode);
-    resource_set_object((s16)slot->id_0[0], color);
-    model->model_F4 = slot->id_0[0];
-    resource_set_object((s16)slot->body_10, NAT_AT(texframes, (s16)(player * 3) + 1).tex_id_0);
+    resource_set_object((s16)slot->model_nodes[0], color);
+    model->objnum = slot->model_nodes[0];
+    resource_set_object((s16)slot->companion_node_a, NAT_AT(texframes, (s16)(player * 3) + 1).res_id);
     for (i = 0; i < 4; i++)
         resource_set_object((s16)slot->details_1C_[i], CAR_DETAIL_MODEL_ID);
-    if (unk_80156994 || track_index >= 6)
+    if (expansion_pak || track_index >= 6)
         pp_scene_node_tex_set((s16)slot->details_1C_[0], NAT_AT(texdef_ref, 3 + car->body_type).def, -1);
     else
         pp_scene_node_tex_set((s16)slot->details_1C_[0], texdef_ref[16].def, -1);
-    scene_node_show(slot->id_0[0], 1, 15);
+    scene_node_show(slot->model_nodes[0], 1, 15);
     if (model->render_state != 1)
-        scene_node_hide(slot->body_10, 1, 15);
+        scene_node_hide(slot->companion_node_a, 1, 15);
     if (apply) {
         for (i = 0; i < 5; i++)
             scene_node_hide(slot->details_1C_[4 + i], 1, 15);
@@ -91,10 +91,10 @@ void pp_car_model_appearance_set(s16 player, u8 mode, s32 apply)
             for (i = 0; i < 4; i++)
                 scene_node_hide(slot->details_1C_[i], 1, 15);
             if (mode == 13) {
-                scene_node_hide(slot->body_10, 1, 15);
+                scene_node_hide(slot->companion_node_a, 1, 15);
                 osStopThread(GAME_THREAD);
                 car->flags |= 16;
-                model->flags_E8 |= 16;
+                model->flags |= 16;
                 osStartThread(GAME_THREAD);
             }
         }

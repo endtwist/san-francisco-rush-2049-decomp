@@ -19,7 +19,7 @@ void pp_snd_master_volume_set(f32 value, u16 channel, s32 first, s32 second);
 void pp_snd_master_volume_set(f32 value, u16 channel, s32 first, s32 second)
 {
     if (first)
-        pp_sndMasterVolume((u8)pp_f2i_u32((value * 127.0f) * unk_80123A6C), channel, 1, 0);
+        pp_sndMasterVolume((u8)pp_f2i_u32((value * 127.0f) * music_volume_scale), channel, 1, 0);
     if (second)
         pp_sndMasterVolume((u8)pp_f2i_u32(value * 127.0f), channel, 0, 1);
 }

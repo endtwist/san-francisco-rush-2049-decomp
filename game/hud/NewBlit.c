@@ -32,8 +32,8 @@ Blit *pp_NewBlit(const u8 *name, s32 x, s32 y)
     object->child = NULL;
     object->anim_func = NULL;
     object->anim_id = (u32)-1;
-    object->unk_30 = -1;
-    object->unk_38 = 0;
+    object->user_word = -1;
+    object->spare = 0;
     InitBlit(object);
     object->render_slot = (u16)(s16)ZOID_AddBlit(object->tex_index, NULL, NULL, x, y, -1, -1);
     pp_UpdateBlit(object);

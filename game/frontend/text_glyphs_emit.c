@@ -59,7 +59,7 @@ void pp_text_glyphs_emit(const u8 *str, u32 length)
     pp_ui_draw_flags_clear(~text.flags);
     ui_palette_img = NULL;
     if (text.flags & 0x20)
-        text.color = (text.color & 0xFFFFFF00u) | (u8)f2u_rz(text_801146BC.fade_amount);      /* byte 3 of the big-endian colour word (0x80149B4B) */
+        text.color = (text.color & 0xFFFFFF00u) | (u8)f2u_rz(text_defaults.fade_amount);      /* byte 3 of the big-endian colour word (0x80149B4B) */
     pp_ui_palette_set(&text.color, (u32)text.tex_fmt, (u32)text.tex_siz, 0);
     page_setup(text.page_tex[0]);
     cur_page = 0;

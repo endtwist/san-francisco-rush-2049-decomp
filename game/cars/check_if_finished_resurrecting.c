@@ -40,21 +40,21 @@ void pp_check_if_finished_resurrecting(Car *car)
         return;
     car->selected = 0;
     car->respawn = -1;
-    car->init_pos[0] = car->raw_660;
-    car->init_pos[1] = car->unk_664;
-    car->init_pos[2] = car->raw_668;
+    car->init_pos[0] = car->respawn_pos_x;
+    car->init_pos[1] = car->respawn_pos_y;
+    car->init_pos[2] = car->respawn_pos_z;
     (mat3_copy)(&car->resurrect_uvs_00, &car->inituv_0);
     pp_syminit(car);
     if ((f32)car->speed >= 44.0f) {
-        car->gear_730 = 2;
+        car->mainin_gear = 2;
         car->commandgear = 2;
-        car->gear_3F4 = 2;
+        car->gear = 2;
     } else {
-        car->gear_730 = 1;
+        car->mainin_gear = 1;
         car->commandgear = 1;
-        car->gear_3F4 = 1;
+        car->gear = 1;
     }
-    car->V_z_48 = (f32)car->speed;
+    car->V_z = (f32)car->speed;
     for (i = 0; i < 4; i++) {
         CarTireRef tire = car_tire_ref(car, i);
         f32 *vz = &car->TIREV_0_z + 3 * i;
@@ -62,7 +62,7 @@ void pp_check_if_finished_resurrecting(Car *car)
         *vz = (f32)car->speed;
         *tire.angvel = *vz / *tire.tradius;
     }
-    NAT_AT(cars, car->slot_7C6).selected = 1;
+    NAT_AT(cars, car->slot).selected = 1;
 }
 
 PPRet pp_thunk_check_if_finished_resurrecting(const PPArg *a)

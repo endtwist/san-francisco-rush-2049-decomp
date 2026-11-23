@@ -1,7 +1,7 @@
 /*
  * results_sort — orders the players for the results screen.
  *
- * Starts the order table slots_80143F54_s1 as 0, 1, 2 and so on for the nplayers players. For game mode 4 it bubble-sorts the human players by the key at +20 of the 120-byte records at stunt_scores, largest first, and counts
+ * Starts the order table finish_order as 0, 1, 2 and so on for the nplayers players. For game mode 4 it bubble-sorts the human players by the key at +20 of the 120-byte records at stunt_scores, largest first, and counts
  * ties with the leader (ROM: 0x80150B60 and the byte flags 0x80150B68 + i); mode 6 does the same with its own key; the other modes sort by race result.
  *
  * ROM: 0x800F7F3C (1396 bytes)
@@ -18,12 +18,12 @@ typedef s32 (*SortKey)(s16 slot);
 static s32 key_stunt_score(s16 slot) { return stunt_scores[nat_idx(slot, 4)].key; }
 static s32 key_pl_3a3(s16 slot) { return game_car[nat_idx(slot, 6)].pl_3a3; }
 static s32 key_team_kills(s16 slot) { return team_kills[nat_idx(team_table[nat_idx(slot, 20)], 4)].kills; }
-static s32 key_place(s16 slot) { return game_car[nat_idx(slot, 6)].place_EE; }
+static s32 key_place(s16 slot) { return game_car[nat_idx(slot, 6)].place; }
 
 /* the car slot of the player in position pos of the order table */
 static s16 slot_at(s32 pos)
 {
-    return cars[nat_idx(slots_80143F54_s1[nat_idx(pos, 4)].player, 6)].slot_7C6;
+    return cars[nat_idx(finish_order[nat_idx(pos, 4)].player, 6)].slot;
 }
 
 /* bubble sort of the human players: a pair is swapped when the key says so (descending: the later one is larger) */
@@ -34,15 +34,15 @@ static void sort_humans(SortKey key, s32 descending)
 
     for (i = 0; i < num_humans - 1; i++) {
         for (j = 0; j < num_humans - 1; j++) {
-            s8 a = slots_80143F54_s1[nat_idx(j, 4)].player;
-            s8 b = slots_80143F54_s1[nat_idx(j + 1, 4)].player;
-            s16 ia = cars[nat_idx(a, 6)].slot_7C6;
-            s16 ib = cars[nat_idx(b, 6)].slot_7C6;
+            s8 a = finish_order[nat_idx(j, 4)].player;
+            s8 b = finish_order[nat_idx(j + 1, 4)].player;
+            s16 ia = cars[nat_idx(a, 6)].slot;
+            s16 ib = cars[nat_idx(b, 6)].slot;
             s32 swap = descending ? key(ia) < key(ib) : key(ib) < key(ia);
 
             if (swap) {
-                slots_80143F54_s1[nat_idx(j + 1, 4)].player = a;
-                slots_80143F54_s1[nat_idx(j, 4)].player = b;
+                finish_order[nat_idx(j + 1, 4)].player = a;
+                finish_order[nat_idx(j, 4)].player = b;
             }
         }
     }
@@ -58,8 +58,8 @@ static void mark_ties(SortKey key)
         s16 c = slot_at(i);
 
         if (key(f) == key(c)) {
-            unk_80150B60 = unk_80150B60 + 1;
-            arr_80150B68[nat_idx(i, 8)] = 1;
+            winner_tie_count = winner_tie_count + 1;
+            tied_with_winner[nat_idx(i, 8)] = 1;
         }
     }
 }
@@ -69,7 +69,7 @@ void pp_results_sort(void)
     s32 i;
 
     for (i = 0; i < nplayers; i++) {
-        slots_80143F54_s1[nat_idx(i, 4)].player = (s8)i;
+        finish_order[nat_idx(i, 4)].player = (s8)i;
     }
     if (game_mode == 4) {
         sort_humans(key_stunt_score, 1);

@@ -25,12 +25,12 @@ f32 pp_tire_slip_alpha_calc(const f32 *vector)
         if (z < 4.0e2f)
             result = value / z;
         else
-            result = value * unk_80123E04;
+            result = value * tire_alpha_inv_dampspeed_pos;
     } else if (z < 0.0f) {
         if (z > -4.0e2f)
             result = -value / z;
         else
-            result = value * unk_80123E08;
+            result = value * tire_alpha_inv_dampspeed_neg;
     }
     return result;
 }

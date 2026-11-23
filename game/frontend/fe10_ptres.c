@@ -7,8 +7,8 @@
  * ROM: 0x80100E58 (2732 bytes)  results_standings_race_draw
  * ROM: 0x80102F30 (3560 bytes)  results_laptimes_draw
  *
- * Native: the player of a row is slots_80143F54_s1[row - 1].player, the laps a car has done lap_index[], its times game_car[].fintime / best_lap[] / lap_times[].t[], the
- * names the strings inside the note object a player's handle names (players[i].handle_48->object->name), the colours the table arr_801146AC; the cell colour (4 bytes), the
+ * Native: the player of a row is finish_order[row - 1].player, the laps a car has done lap_index[], its times game_car[].fintime / best_lap[] / lap_times[].t[], the
+ * names the strings inside the note object a player's handle names (players[i].profile->object->name), the colours the table player_text_colors; the cell colour (4 bytes), the
  * name and the number text are local arrays. The lap page picks its table by the game mode as results_menu_draw does (modes 0, 2, 3 and 5 the lap times, 4 the stunt table,
  * 6 the kills table, the others draw nothing). The stunt table is a function of fe10_ptend (still a registry call).
  */
@@ -27,10 +27,10 @@ void pp_results_standings_race_draw(void);
 #define NUM_LEN 40
 
 /* the character slot of the local human: the player whose car decides whether the place column shows */
-static u8 local_player_car(void) { return unk_801543D4; }
+static u8 local_player_car(void) { return current_player; }
 
 /* the number of car slots of the race */
-static s16 slot_count(void) { return track_801527A4.nslots; }
+static s16 slot_count(void) { return track_state_block.nslots; }
 
 /* the colour bytes of a standings cell: {0,0,0,0xC0}, tinted by the player's team for row, col > 0 */
 static void cell_colour(u8 c[4], s32 tint, s32 team)
@@ -55,7 +55,7 @@ static void cell_colour(u8 c[4], s32 tint, s32 team)
 /* the name a player's handle holds */
 static const u8 *player_name(s32 player)
 {
-    return NAT_AT(players, player).handle_48->object->name;
+    return NAT_AT(players, player).profile->object->name;
 }
 
 /* results_standings_race_draw @ 0x80100E58 */
@@ -78,7 +78,7 @@ void pp_results_standings_race_draw(void)
     else if (game_mode != 3)
         cols = 4;
     else
-        cols = NAT_AT(game_car, local_player_car()).place_locked_EF != 0 ? 4 : 3;
+        cols = NAT_AT(game_car, local_player_car()).place_locked != 0 ? 4 : 3;
     /* pass 1: the background boxes */
     for (r = 0; r < rows; r++)
         for (c = 0; c < cols; c++) {
@@ -89,7 +89,7 @@ void pp_results_standings_race_draw(void)
                 continue;
             x = 0xA0 - cols * CELL_W / 2;
             y = r * 14 + 0x24;
-            cell_colour(colour, c > 0 && r > 0, c > 0 && r > 0 ? NAT_AT(slots_80143F54_s1, r - 1).player : 0);
+            cell_colour(colour, c > 0 && r > 0, c > 0 && r > 0 ? NAT_AT(finish_order, r - 1).player : 0);
             pp_results_cell_box_draw(x + c * CELL_W, CELL_W, colour, y, 0xE);
         }
     pp_text_depth_set(0.0f);
@@ -106,10 +106,10 @@ void pp_results_standings_race_draw(void)
                 s32 player;
 
                 font_locked(0xB);
-                player = NAT_AT(slots_80143F54_s1, r - 1).player;
+                player = NAT_AT(finish_order, r - 1).player;
                 if (player < num_humans) {
-                    pp_text_color_set((s32)NAT_AT(arr_801146AC, player));
-                    text = player_name(NAT_AT(slots_80143F54_s1, r - 1).player);
+                    pp_text_color_set((s32)NAT_AT(player_text_colors, player));
+                    text = player_name(NAT_AT(finish_order, r - 1).player);
                 } else {
                     text = rom_text(0x8012031Cu);      /* the name of a computer player */
                     pp_text_color_set(4);
@@ -128,7 +128,7 @@ void pp_results_standings_race_draw(void)
                 else if (c == 3)
                     text = lang_string(0x58);
             } else if (c == 1) {
-                s32 p = NAT_AT(slots_80143F54_s1, r - 1).player;
+                s32 p = NAT_AT(finish_order, r - 1).player;
 
                 if (total_laps == NAT_AT(lap_index, p)) {
                     text = number;
@@ -141,7 +141,7 @@ void pp_results_standings_race_draw(void)
                     text = lang_string(0x35C);
                 }
             } else if (c == 2) {
-                s32 p = NAT_AT(slots_80143F54_s1, r - 1).player;
+                s32 p = NAT_AT(finish_order, r - 1).player;
 
                 if (NAT_AT(lap_index, p) != 0) {
                     text = number;
@@ -154,9 +154,9 @@ void pp_results_standings_race_draw(void)
                     text = lang_string(0x35C);
                 }
             } else if (c == 3) {
-                s32 p = NAT_AT(slots_80143F54_s1, r - 1).player;
-                s32 car = NAT_AT(cars, p).slot_7C6;
-                s32 place = NAT_AT(game_car, car).place_EE;
+                s32 p = NAT_AT(finish_order, r - 1).player;
+                s32 car = NAT_AT(cars, p).slot;
+                s32 place = NAT_AT(game_car, car).place;
 
                 font_locked(0xB);
                 pp_text_color_set(1);
@@ -254,7 +254,7 @@ static void lap_table(void)
                     s32 left = 0xA0 - cols * CELL_W / 2;
 
                     font_locked(0xB);
-                    pp_text_color_set((s32)NAT_AT(arr_801146AC, col - 1));
+                    pp_text_color_set((s32)NAT_AT(player_text_colors, col - 1));
                     text = player_name(col - 1);
                     pp_text_ellipsize_to_width(name, text, 0x3C);
                     pp_text_draw((s16)(left + col * CELL_W + 0x1E), (s16)(y + 8), name);

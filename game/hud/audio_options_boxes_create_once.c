@@ -21,7 +21,7 @@ s32 pp_audio_options_boxes_create_once(s32 arg0)
     if (!audio_options.boxes_created) {
         if (!(gstate & 2080636926u)) {
             pp_text_font_set_locked(13);
-            audio_options.controller_flag = (s8)!NAT_AT(pads, unk_8015698C).connected;
+            audio_options.controller_flag = (s8)!NAT_AT(pads, menu_player).connected;
             pp_audio_options_title_box_set();
             h = (s16)((s16)pp_text_line_height() * 2 + 10);
             pp_text_font_set_locked(10);

@@ -14,14 +14,14 @@
 
 void pp_voices_stop_all(void);
 
-/* Flags every active voice slot (rec57) to stop and raises the stop-pending flag. The flag is the byte at N64 +0 of the word
+/* Flags every active voice slot (voice_slots_view) to stop and raises the stop-pending flag. The flag is the byte at N64 +0 of the word
  * voice_handle_state.stop_pending (big-endian: its top byte). */
 void pp_voices_stop_all(void)
 {
     s32 i;
-    for (i = 0; i < snd_voices_801460F4.count && i < (s32)(sizeof rec57 / sizeof rec57[0]); i++) {
-        if (rec57[i].unk_0)
-            rec57[i].unk_4 = 1;
+    for (i = 0; i < snd_voice_slot_count.count && i < (s32)(sizeof voice_slots_view / sizeof voice_slots_view[0]); i++) {
+        if (voice_slots_view[i].in_use)
+            voice_slots_view[i].stop_marked = 1;
     }
     voice_handle_state.stop_pending = (s32)(((u32)voice_handle_state.stop_pending & 0x00FFFFFFu) | (1u << 24));
 }

@@ -14,7 +14,7 @@
  *
  * ROM: 0x800FBC30 (496 bytes)
  * Native: the pads are pads[] (PadState.connected), the language strings are entries of lang_text.strs (native/nat_str.h, byte offsets 496 .. 512), the scroll
- * position is controller_missing_x and the first pad without a controller unk_801613B0. The two buffers the original kept in its 264-byte frame (the number at
+ * position is controller_missing_x and the first pad without a controller first_missing_pad. The two buffers the original kept in its 264-byte frame (the number at
  * +0, 8 bytes; the line at +8, 256 bytes) are local arrays; the two format strings ("%d" and "%s%s%s%s%s%d%s") are string literals; the text functions are the
  * typed pp_text_* ones. The font lock is NAT_LOCK_FONT (platform state).
  *
@@ -49,7 +49,7 @@ void pp_controller_missing_ticker(void)
             break;
         }
     }
-    unk_801613B0 = i;
+    first_missing_pad = i;
     if (!(i < n)) {
         controller_missing_x = 320;
         return;

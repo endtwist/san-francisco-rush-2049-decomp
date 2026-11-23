@@ -170,16 +170,16 @@ s32 scene_walk(GfxCmd **gp, const ModelRec *parent, ModelRec *node, s32 view, s3
                     gfx_emit(&gfx, G_CULLDL << 24, 7 * 2);
                 } else if (node->lights & 7) {
                     s32 n = (s32)(node->lights & 7);
-                    const arr_80157248_t *corners = &NAT_AT(arr_80157248, (node->lights & 8184) >> 3);
+                    const BboxVertex *corners = &NAT_AT(bbox_vertices, (node->lights & 8184) >> 3);
 
                     if (!(node->flags & NODE_FAR) && fog.value < 2.0e3f) {
                         const View *camera = &NAT_AT(views, view);
-                        f32 x = (f32)(corners[0].v_0[0] < corners[7].v_0[0] ? (s32)corners[7].v_0[0] : (s32)corners[0].v_0[0]);
-                        f32 z = (f32)(corners[0].v_0[2] < corners[7].v_0[2] ? (s32)corners[7].v_0[2] : (s32)corners[0].v_0[2]);
+                        f32 x = (f32)(corners[0].pos16[0] < corners[7].pos16[0] ? (s32)corners[7].pos16[0] : (s32)corners[0].pos16[0]);
+                        f32 z = (f32)(corners[0].pos16[2] < corners[7].pos16[2] ? (s32)corners[7].pos16[2] : (s32)corners[0].pos16[2]);
                         f32 radius = sqrtf(x * x + z * z) * 0.0625f;
 
-                        x = xform_pos(node->obj, 0) - camera->pos_24[0];
-                        z = xform_pos(node->obj, 2) - camera->pos_24[2];
+                        x = xform_pos(node->obj, 0) - camera->eye[0];
+                        z = xform_pos(node->obj, 2) - camera->eye[2];
                         if (fog.value < sqrtf(x * x + z * z) - radius)
                             fog_culled = 1;
                     }
@@ -187,7 +187,7 @@ s32 scene_walk(GfxCmd **gp, const ModelRec *parent, ModelRec *node, s32 view, s3
                         dl_patch = gfx + 2;
                         gfx_emit_ptr(&gfx, G_DL << 24, dl_patch);
                         gfx_emit(&gfx, G_DL << 24 | 0x10000u, 0);
-                        track_render_8017A4B0.last_palette_table = 0;
+                        palette_cache.last_palette_table = 0;
                         pushed = 1;
                         gfx_state.last_texture = 0;
                         saved = total;

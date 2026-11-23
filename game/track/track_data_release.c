@@ -23,13 +23,13 @@ void track_data_release(s32 arg0)
     venue_whdr_entries = 0;
     scene_boxes = 0;
     player_xform_table_clear();
-    res_slot_release(track_res_slots.id_0);
-    res_slot_release(track_res_slots.id_8);
-    res_slot_release(track_res_slots.id_10);
+    res_slot_release(track_res_slots.world_hdr_slot);
+    res_slot_release(track_res_slots.chunk_file_slot);
+    res_slot_release(track_res_slots.gdat_slot);
     repeat[4].buttons = 0;
     memset(&venue_load, 0, sizeof venue_load);
     memset(&track_res_slots, 0, sizeof track_res_slots);
-    unk_80143A38 = 0;
+    track_res_tail_word = 0;
 }
 
 PPRet pp_thunk_track_data_release(const PPArg *a)

@@ -16,10 +16,10 @@
 #include "native/nat_thunk.h"
 #include "hud/blit_native.h"
 
-void pp_ui_box_text_pair_set(arr_80116DE4_t *box, const u8 *first, const u8 *second);
+void pp_ui_box_text_pair_set(UiBox *box, const u8 *first, const u8 *second);
 
 /* ui_box_text_pair_set @ 0x800DC794 */
-void pp_ui_box_text_pair_set(arr_80116DE4_t *box, const u8 *first, const u8 *second)
+void pp_ui_box_text_pair_set(UiBox *box, const u8 *first, const u8 *second)
 {
     s32 i;
 

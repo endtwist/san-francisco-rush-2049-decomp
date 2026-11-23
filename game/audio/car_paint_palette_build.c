@@ -70,12 +70,12 @@ static u16 grey_of(u16 color)
     return (u16)(((value << 8) & 63488) | ((value << 3) & 1984) | ((value >> 2) & 62) | 1);
 }
 
-/* The ready byte of slot `index` in the original: the model holds eight of them (arr_8013FE90); the slots above run into the first slot record
+/* The ready byte of slot `index` in the original: the model holds eight of them (car_model_slot_ready); the slots above run into the first slot record
  * of car_model_slots, whose first two bytes are its members flag and flag1. A byte further on has no member (nothing reads it). */
 static void ready_flag_set(s32 index)
 {
     if (index >= 0 && index < 8)
-        arr_8013FE90[index] = 1;
+        car_model_slot_ready[index] = 1;
     else if (index == 8)
         car_model_slots[0].flag = 1;
     else if (index == 9)
@@ -105,7 +105,7 @@ void pp_car_paint_palette_build(s16 index, s16 palette, u8 first, u8 second, u8 
     buffer = pp_heap_alloc(NULL, 512);
     memset(name, 0, sizeof name);
     nat_sprintf(name, palette_name_format, palette + 1);
-    entry = (const NlPalette *)pp_res_palette_find(name, &id, 0, (s8)(lang.unk_0_0 - 1));
+    entry = (const NlPalette *)pp_res_palette_find(name, &id, 0, (s8)(lang.language - 1));
     if (entry == NULL)
         pp_fault("car_paint_palette_build: palette not found", (u32)palette);
     for (i = 0; i < 256; i++)
@@ -117,9 +117,9 @@ void pp_car_paint_palette_build(s16 index, s16 palette, u8 first, u8 second, u8 
         for (i = 33; i < 64; i++)
             colors[i] = grey_of(colors[i]);
     }
-    first_color = NAT_AT(arr_8013F300, first);
-    second_color = NAT_AT(arr_8013F300, second);
-    third_color = NAT_AT(arr_8013F300, third);
+    first_color = NAT_AT(paint_colors_5551, first);
+    second_color = NAT_AT(paint_colors_5551, second);
+    third_color = NAT_AT(paint_colors_5551, third);
     colors[32] = (u16)first_color;
     for (ratio = 0, cursor = 33; ratio < 248; ratio = ratio + 8)
         colors[cursor++] = (u16)pp_rgba5551_lerp(ratio, first_color, 1);
@@ -132,8 +132,8 @@ void pp_car_paint_palette_build(s16 index, s16 palette, u8 first, u8 second, u8 
     slot = &NAT_AT(car_model_slots, index + 3);          /* the table starts at slot -3 */
     memcpy(colors_of(slot->data), colors, 512);
     pp_heap_free_locked(nat_map_host(buffer));
-    NAT_AT(models, (s16)NAT_AT(car_part_slots, index).id_0[0]).pal = (NlPalette *)slot;
-    NAT_AT(models, (s16)NAT_AT(car_part_slots, index).body_10).pal = (NlPalette *)slot;
+    NAT_AT(models, (s16)NAT_AT(car_part_slots, index).model_nodes[0]).pal = (NlPalette *)slot;
+    NAT_AT(models, (s16)NAT_AT(car_part_slots, index).companion_node_a).pal = (NlPalette *)slot;
 }
 
 PPRet pp_thunk_car_paint_palette_build(const PPArg *a)

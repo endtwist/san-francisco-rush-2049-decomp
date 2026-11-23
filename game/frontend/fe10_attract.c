@@ -151,7 +151,7 @@ static int body_near(const AnimObj *e, f32 limit)
 /* the object's model takes the frame texture `frame` as its colour */
 static void colour(const AnimObj *e, s32 frame)
 {
-    u16 v = NAT_AT(texframes, frame).tex_id_0;
+    u16 v = NAT_AT(texframes, frame).res_id;
     s32 slot = e->slot;
 
     NAT_AT(models, slot).id = v;
@@ -514,7 +514,7 @@ void anim_object_update(EffectNode *task, s32 flag)
         }
         fr = (s16)(e->frame_first + c);
         if (fr != e->frame) {
-            u16 cw = NAT_AT(texframes, fr).tex_id_0;
+            u16 cw = NAT_AT(texframes, fr).res_id;
 
             if (!((u32)d->flags & SCENE_KEEP_COLOUR))
                 NAT_AT(models, e->slot).id = cw;

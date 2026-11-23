@@ -16,8 +16,8 @@ u16 car_model_texture_get(s16 car, u8 part);
 u16 car_model_texture_get(s16 car, u8 part)
 {
     if (part == 13)
-        return texframes[157].tex_id_0;
-    return NAT_AT(texframes, car * 3).tex_id_0;
+        return texframes[157].res_id;
+    return NAT_AT(texframes, car * 3).res_id;
 }
 
 PPRet pp_thunk_car_model_texture_get(const PPArg *a)

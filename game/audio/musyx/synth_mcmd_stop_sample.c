@@ -10,9 +10,9 @@
 #include "rom_calls.h"
 void pp_hw_voice_quick_release(s32 index, u8 release);
 
-u8 pp_synth_mcmd_stop_sample(VoiceState *state, cmd_t *command);
+u8 pp_synth_mcmd_stop_sample(VoiceState *state, MacroCommand *command);
 
-u8 pp_synth_mcmd_stop_sample(VoiceState *state, cmd_t *command)
+u8 pp_synth_mcmd_stop_sample(VoiceState *state, MacroCommand *command)
 {
     (void)command;
     pp_hw_voice_quick_release(state->identifier & 255, 1);

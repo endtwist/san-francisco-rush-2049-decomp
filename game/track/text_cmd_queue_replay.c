@@ -44,8 +44,8 @@ void pp_text_cmd_queue_replay(s32 arg)
     if (nat_text_q_on_get() == 0)
         return;
     nat_lock_take(NAT_LOCK_FONT);
-    unk_8011473C = (s8)arg;
-    pp_text_style_defaults(&text.color, &text_801146BC.fade_amount, &text.x, &text.y, &text.font, &text.line_gap, (s8 *)&text.char_gap);
+    text_replay_mode = (s8)arg;
+    pp_text_style_defaults(&text.color, &text_defaults.fade_amount, &text.x, &text.y, &text.font, &text.line_gap, (s8 *)&text.char_gap);
     pp_text_font_set((s32)text.font);
     text.flags = text.flags & 32768;
     n = text_cmd_count;

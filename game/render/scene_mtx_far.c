@@ -38,9 +38,9 @@ void scene_mtx_far(s32 view, const f32 (*obj)[3], u32 *m, f32 scale, s32 absolut
     } else {
         const View *v = &NAT_AT(views, view);
 
-        x = pos[0] - v->pos_24[0];
-        y = pos[1] - v->pos_24[1];
-        z = pos[2] - v->pos_24[2];
+        x = pos[0] - v->eye[0];
+        y = pos[1] - v->eye[1];
+        z = pos[2] - v->eye[2];
     }
     s = sqrtf((x * x + y * y) + z * z);
     if (s > 1.6e3f) {

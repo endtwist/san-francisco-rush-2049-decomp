@@ -11,15 +11,15 @@
 #include "native/nat.h"
 
 /* the command names the sound node `node` (opcodes 3, 5, 6) */
-static inline void snd_cmd_set_node(SndCmdSlot *cmd, const heap_800992AC_5440 *node)
+static inline void snd_cmd_set_node(SndCmdSlot *cmd, const SndNode *node)
 {
     cmd->value = nat_map_n64(node);
 }
 
 /* the sound node the command names (opcodes 3, 5, 6) */
-static inline heap_800992AC_5440 *snd_cmd_node(const SndCmdSlot *cmd)
+static inline SndNode *snd_cmd_node(const SndCmdSlot *cmd)
 {
-    return cmd->value != 0 ? (heap_800992AC_5440 *)nat_obj_at(NAT_SID_heap_800992AC_5440, cmd->value) : NULL;
+    return cmd->value != 0 ? (SndNode *)nat_obj_at(NAT_SID_SndNode, cmd->value) : NULL;
 }
 
 #endif

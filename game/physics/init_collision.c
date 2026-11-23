@@ -26,10 +26,10 @@ VEC3_AT(peak_body_force_0);
 VEC3_AT(peak_body_force_1);
 VEC3_AT(peak_center_force_0);
 VEC3_AT(peak_center_force_1);
-_Static_assert(offsetof(Car, BODYFORCE_0_y_C8) == offsetof(Car, BODYFORCE_0_x) + 4 && offsetof(Car, BODYFORCE_0_z) == offsetof(Car, BODYFORCE_0_x) + 8, "BODYFORCE_0");
-_Static_assert(offsetof(Car, BODYFORCE_1_y) == offsetof(Car, BODYFORCE_1_x_D0) + 4 && offsetof(Car, BODYFORCE_1_z_D8) == offsetof(Car, BODYFORCE_1_x_D0) + 8, "BODYFORCE_1");
-_Static_assert(offsetof(Car, BODYFORCE_2_y_E0) == offsetof(Car, BODYFORCE_2_x) + 4 && offsetof(Car, BODYFORCE_2_z) == offsetof(Car, BODYFORCE_2_x) + 8, "BODYFORCE_2");
-_Static_assert(offsetof(Car, BODYFORCE_3_y) == offsetof(Car, BODYFORCE_3_x_E8) + 4 && offsetof(Car, BODYFORCE_3_z_F0) == offsetof(Car, BODYFORCE_3_x_E8) + 8, "BODYFORCE_3");
+_Static_assert(offsetof(Car, BODYFORCE_0_y) == offsetof(Car, BODYFORCE_0_x) + 4 && offsetof(Car, BODYFORCE_0_z) == offsetof(Car, BODYFORCE_0_x) + 8, "BODYFORCE_0");
+_Static_assert(offsetof(Car, BODYFORCE_1_y) == offsetof(Car, BODYFORCE_1_x) + 4 && offsetof(Car, BODYFORCE_1_z) == offsetof(Car, BODYFORCE_1_x) + 8, "BODYFORCE_1");
+_Static_assert(offsetof(Car, BODYFORCE_2_y) == offsetof(Car, BODYFORCE_2_x) + 4 && offsetof(Car, BODYFORCE_2_z) == offsetof(Car, BODYFORCE_2_x) + 8, "BODYFORCE_2");
+_Static_assert(offsetof(Car, BODYFORCE_3_y) == offsetof(Car, BODYFORCE_3_x) + 4 && offsetof(Car, BODYFORCE_3_z) == offsetof(Car, BODYFORCE_3_x) + 8, "BODYFORCE_3");
 
 void init_collision(Car *p);
 
@@ -38,8 +38,8 @@ void init_collision(Car *p)
 {
     f32 *const vec[5] = { &p->CENTERFORCE_x, &p->peak_body_force_0_x, &p->peak_body_force_1_x, &p->peak_center_force_0_x,
                           &p->peak_center_force_1_x };
-    f32 *const body[4] = { &p->BODYFORCE_0_x, &p->BODYFORCE_1_x_D0, &p->BODYFORCE_2_x, &p->BODYFORCE_3_x_E8 };
-    u32 *const cell[4] = { &p->unk_3A0, &p->unk_3A4, &p->unk_3A8, &p->unk_3AC };
+    f32 *const body[4] = { &p->BODYFORCE_0_x, &p->BODYFORCE_1_x, &p->BODYFORCE_2_x, &p->BODYFORCE_3_x };
+    u32 *const cell[4] = { &p->wheel_cell_0, &p->wheel_cell_1, &p->wheel_cell_2, &p->wheel_cell_3 };
     s32 i;
     s32 j;
 

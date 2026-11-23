@@ -20,7 +20,7 @@
  * back when the function is done with it; the header checksum runs over the header bytes (ghost_header_encode). The result is the PakEntrySlot pak_entry_alloc hands
  * out, with its PakEntry filled in: `image` the GhostHandle of the new block (the handle slot heap_handle_alloc answers, made an object
  * where the entry takes it), then track / hhigh / name / ident_a / ident_b / score copied from the block's player / mode / name / ident_a /
- * ident_b / score. `track_index` indexes the six-entry table arr_80111754 (a track beyond it, which read the next words in the original,
+ * ident_b / score. `track_index` indexes the six-entry table track_time_limit (a track beyond it, which read the next words in the original,
  * is a fault). arg1 is the byte that receives the block's size in 256-byte pages.
  */
 #include "pp_rt.h"
@@ -52,7 +52,7 @@ static void free_locked(void *payload)
 
 PakEntrySlot *pp_pak_ghost_compress(GhostHeader *arg0, s8 *arg1)
 {
-    s32 stride = pp_f2i_s32((f32)(NAT_AT(arr_80111754, track_index) + 1.0e1) * ticks_per_sec);
+    s32 stride = pp_f2i_s32((f32)(NAT_AT(track_time_limit, track_index) + 1.0e1) * ticks_per_sec);
     u32 count = arg0->tail;                         /* n: the entries of each of the three arrays */
     s32 total = (s32)count * 3;
     u32 span = count * 3u;                          /* the bytes of the sample buffer the two moves reach */

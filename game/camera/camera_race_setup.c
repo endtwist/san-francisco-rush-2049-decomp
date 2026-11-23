@@ -7,7 +7,7 @@
  * calls car_effects_update for the slot.
  *
  * Native: the player count is num_cars, the player records cars[] (slot_7C6 the slot index, data_valid_7DD_ the state byte, car_type) and
- * the marks arr_801439F8[] (8 bytes); the two callees are ports reached through the registry. Indices are asserted (cars 9, marks 8).
+ * the marks car_appearance_applied[] (8 bytes); the two callees are ports reached through the registry. Indices are asserted (cars 9, marks 8).
  *
  * ROM: 0x800F8D9C (244 bytes)
  */
@@ -27,13 +27,13 @@ void camera_race_setup(void)
 
     if (num_cars > 0) {
         do {
-            s16 slot = cars[NAT_IDX(i, 9)].slot_7C6;
+            s16 slot = cars[NAT_IDX(i, 9)].slot;
             Car *car = &cars[NAT_IDX(slot, 9)];
 
             if (car->data_valid_7DD_ != 0) {
-                if (arr_801439F8[NAT_IDX(slot, 8)] == 0)
+                if (car_appearance_applied[NAT_IDX(slot, 8)] == 0)
                     pp_car_model_appearance_set(slot, car->car_type, 1);
-                arr_801439F8[NAT_IDX(slot, 8)] = 1;
+                car_appearance_applied[NAT_IDX(slot, 8)] = 1;
                 pp_car_effects_update(slot);
             }
             i = (s16)(i + 1);

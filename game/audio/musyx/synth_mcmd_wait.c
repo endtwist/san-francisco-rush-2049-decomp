@@ -21,35 +21,35 @@ void pp_sndConvertTicks(u32 *value, VoiceState *state);
 void pp_sndConvertMs(u32 *time);
 u8 pp_hwIsActive(s32 index);
 
-u8 pp_synth_mcmd_wait(VoiceState *state, cmd_t *command);
+u8 pp_synth_mcmd_wait(VoiceState *state, MacroCommand *command);
 
 /* The wait time (milliseconds or ticks) is converted in place by sndConvertMs / sndConvertTicks. */
-u8 pp_synth_mcmd_wait(VoiceState *state, cmd_t *command)
+u8 pp_synth_mcmd_wait(VoiceState *state, MacroCommand *command)
 {
     u8 milliseconds;
     u8 result;
     u32 time;
     result = 0;
-    time = (u16)(command->unk_4 >> 16);
+    time = (u16)(command->word1 >> 16);
     if (time != 0) {
-        if ((u8)(command->unk_0 >> 8) & 1) {
+        if ((u8)(command->word0 >> 8) & 1) {
             if (state->flags & 8)
                 return 0;
             state->flags |= 4;
         } else {
             state->flags &= ~4u;
         }
-        if ((u8)(command->unk_0 >> 24) & 1) {
+        if ((u8)(command->word0 >> 24) & 1) {
             if (!(state->flags & 32) && !(u8)pp_hwIsActive(state->identifier & 255))
                 return 0;
             state->flags |= 1048576;
         } else {
             state->flags &= ~1048576u;
         }
-        if ((u8)(command->unk_0 >> 16) & 1)
+        if ((u8)(command->word0 >> 16) & 1)
             time = pp_rem_u32((u16)pp_sndRand(), time);
         if (time != 65535) {
-            milliseconds = (u8)((u8)(command->unk_4 >> 8) & 1);
+            milliseconds = (u8)((u8)(command->word1 >> 8) & 1);
             if (milliseconds)
                 pp_sndConvertMs(&time);
             else

@@ -18,12 +18,12 @@ void pp_lang_init(void);
 
 void pp_lang_init(void)
 {
-    if (unk_80118EE4 == 0) {
-        unk_80118EE4 = 1;
+    if (lang_inited == 0) {
+        lang_inited = 1;
         nat_language_set(0);
-        unk_80140A10 = unk_8002E860;
-        unk_80140AF0 = bsp_resource_request((u32)unk_8002E860, 0, 0, 0, NULL);
-        pp_res_slot_activate(unk_80140AF0);
+        loaded_language = default_language;
+        lang_res_slot = bsp_resource_request((u32)default_language, 0, 0, 0, NULL);
+        pp_res_slot_activate(lang_res_slot);
         pp_lang_text_parse();
         pp_lang_update();
     }

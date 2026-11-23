@@ -12,7 +12,7 @@
  * dc-direct: impact_point_record=physics/impact_point_record.c, impact_state_reset=physics/impact_state_reset.c
  *
  * Native: the player's impact and scrape state is the model's own tables, indexed by player: impact_points (five points a player),
- * impact_scrape_state, impact_snd_handle, impact_state_80140B10 (the scrape timer), impact_hit_time and impact_kind_time; the car's body
+ * impact_scrape_state, impact_snd_handle, impact_scrape_timers (the scrape timer), impact_hit_time and impact_kind_time; the car's body
  * forces are members of the car. impact_point_record, pp_impact_state_reset, pp_snd_start_cmd and pp_snd_free are direct calls of the
  * converted functions. The random pitch advances the shared seed once per sound, as the original does.
  */
@@ -42,8 +42,8 @@ static s32 snd_start(s32 id, s32 player, u32 a, u32 b, f32 volume, f32 pan, f32 
 static s32 rand_pitch(void)
 {
     s32 r;
-    seed.unk_0_0 = (s32)((u32)seed.unk_0_0 * 1103515245u + 12345u);
-    r = (seed.unk_0_0 >> 16) & 32767;
+    seed.state = (s32)((u32)seed.state * 1103515245u + 12345u);
+    r = (seed.state >> 16) & 32767;
     return pp_f2i_s32(((f32)r * 13.0f) / 32768.0f + 48.0f);
 }
 
@@ -52,9 +52,9 @@ static const f32 *body_force(const Car *m, s32 k)
 {
     switch (k) {
     case 0: return &m->BODYFORCE_0_x;
-    case 1: return &m->BODYFORCE_1_x_D0;
+    case 1: return &m->BODYFORCE_1_x;
     case 2: return &m->BODYFORCE_2_x;
-    default: return &m->BODYFORCE_3_x_E8;
+    default: return &m->BODYFORCE_3_x;
     }
 }
 
@@ -66,14 +66,14 @@ static f32 absf(f32 v)
 /* car_impact_feedback @ 0x800DEF68 */
 void car_impact_feedback(Car *m)
 {
-    s32 player = m->slot_7C6;
+    s32 player = m->slot;
     ImpactPoint *pt = &NAT_AT(impact_points, player * 5);
     s16 *scrape_state = &NAT_AT(impact_scrape_state, player);
     s32 *snd_handle = &NAT_AT(impact_snd_handle, player);
-    f32 *scrape_time = &NAT_AT(impact_state_80140B10, player).scrape_time;
+    f32 *scrape_time = &NAT_AT(impact_scrape_timers, player).scrape_time;
     f32 *hit_time = &NAT_AT(impact_hit_time, player);
     f32 *kind_time = &NAT_AT(impact_kind_time, player);
-    f32 scale = unk_80124324;
+    f32 scale = k_impact_min_force;
     f32 pan_scale;
     f32 strongest = 0.0f;
     f32 volume;
@@ -105,7 +105,7 @@ void car_impact_feedback(Car *m)
     } else {
         clamped = forced;
     }
-    pan_scale = unk_8012432C;
+    pan_scale = k_impact_hit_volume_scale;
     volume = (clamped * 0.00390625f) * pan_scale;
     for (k = 0; k < 4; k++) {
         if (pt[NAT_IDX(k, 4)].flag != 0) {
@@ -118,7 +118,7 @@ void car_impact_feedback(Car *m)
     }
     if (dir != 0) {
         s32 pitch = rand_pitch();
-        snd_start(pitch, m->slot_7C6, 1u, 1u, volume, (f32)arr_8011F020[NAT_IDX(dir, 16)], (f32)arr_8011F040[NAT_IDX(dir, 16)]);
+        snd_start(pitch, m->slot, 1u, 1u, volume, (f32)snd_dir_pan_y[NAT_IDX(dir, 16)], (f32)snd_dir_pan_z[NAT_IDX(dir, 16)]);
         if (*hit_time == 0.0f) {
             *hit_time = timer_sec;
         } else {
@@ -164,16 +164,16 @@ void car_impact_feedback(Car *m)
         }
         if (dir != 0) {
             s32 pitch = rand_pitch();
-            snd_start(pitch, m->slot_7C6, 1u, 1u, volume, (f32)arr_8011F020[NAT_IDX(dir, 16)], (f32)arr_8011F040[NAT_IDX(dir, 16)]);
+            snd_start(pitch, m->slot, 1u, 1u, volume, (f32)snd_dir_pan_y[NAT_IDX(dir, 16)], (f32)snd_dir_pan_z[NAT_IDX(dir, 16)]);
         }
     }
-    if (dir == 0 && m->magvel_3F0 > 20.0f) {
+    if (dir == 0 && m->magvel > 20.0f) {
         s16 touching = 0;       /* bit 0: a front corner has body force, bit 1: a rear corner */
         s16 begin = 0;
         if (m->BODYFORCE_0_x != 0.0f || m->BODYFORCE_2_x != 0.0f) {
             touching = 1;
         }
-        if (m->BODYFORCE_1_x_D0 != 0.0f || m->BODYFORCE_3_x_E8 != 0.0f) {
+        if (m->BODYFORCE_1_x != 0.0f || m->BODYFORCE_3_x != 0.0f) {
             touching = (s16)(touching | 2);
         }
         switch ((s32)*scrape_state) {
@@ -208,22 +208,22 @@ void car_impact_feedback(Car *m)
         }
         switch ((s32)begin) {
         case 1:
-            snd_start(rand_pitch(), m->slot_7C6, 1u, 1u, pan_scale, 1.0f, 0.0f);
+            snd_start(rand_pitch(), m->slot, 1u, 1u, pan_scale, 1.0f, 0.0f);
             break;
         case 2:
-            snd_start(rand_pitch(), m->slot_7C6, 1u, 1u, pan_scale, -1.0f, 0.0f);
+            snd_start(rand_pitch(), m->slot, 1u, 1u, pan_scale, -1.0f, 0.0f);
             break;
         case 3:
-            snd_start(rand_pitch(), m->slot_7C6, 1u, 1u, pan_scale, 0.0f, 0.0f);
+            snd_start(rand_pitch(), m->slot, 1u, 1u, pan_scale, 0.0f, 0.0f);
             break;
         case 4:
-            *snd_handle = snd_start(19, m->slot_7C6, 1u, 2u, pan_scale, 1.0f, 0.0f);
+            *snd_handle = snd_start(19, m->slot, 1u, 2u, pan_scale, 1.0f, 0.0f);
             break;
         case 5:
-            *snd_handle = snd_start(19, m->slot_7C6, 1u, 2u, pan_scale, -1.0f, 0.0f);
+            *snd_handle = snd_start(19, m->slot, 1u, 2u, pan_scale, -1.0f, 0.0f);
             break;
         case 6:
-            *snd_handle = snd_start(19, m->slot_7C6, 1u, 2u, pan_scale, 0.0f, 0.0f);
+            *snd_handle = snd_start(19, m->slot, 1u, 2u, pan_scale, 0.0f, 0.0f);
             break;
         }
     } else {
@@ -248,13 +248,13 @@ void car_impact_feedback(Car *m)
                     s16 mask = m->collision_mask;
                     switch ((s32)m->last_collision_kind) {
                     case 1:
-                        snd_start(9, m->slot_7C6, 1u, 2u, 1.0f, (f32)arr_8011F020[NAT_IDX(mask, 16)], (f32)arr_8011F040[NAT_IDX(mask, 16)]);
+                        snd_start(9, m->slot, 1u, 2u, 1.0f, (f32)snd_dir_pan_y[NAT_IDX(mask, 16)], (f32)snd_dir_pan_z[NAT_IDX(mask, 16)]);
                         return;
                     case 2:
-                        snd_start(5, m->slot_7C6, 1u, 2u, 1.0f, (f32)arr_8011F020[NAT_IDX(mask, 16)], (f32)arr_8011F040[NAT_IDX(mask, 16)]);
+                        snd_start(5, m->slot, 1u, 2u, 1.0f, (f32)snd_dir_pan_y[NAT_IDX(mask, 16)], (f32)snd_dir_pan_z[NAT_IDX(mask, 16)]);
                         return;
                     case 3:
-                        snd_start(3, m->slot_7C6, 1u, 2u, 1.0f, (f32)arr_8011F020[NAT_IDX(mask, 16)], (f32)arr_8011F040[NAT_IDX(mask, 16)]);
+                        snd_start(3, m->slot, 1u, 2u, 1.0f, (f32)snd_dir_pan_y[NAT_IDX(mask, 16)], (f32)snd_dir_pan_z[NAT_IDX(mask, 16)]);
                         break;
                     }
                 }

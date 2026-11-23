@@ -4,7 +4,7 @@
  * Switches on the panel kind (0x801170FC). Kind 0 removes the panel blit (0x80117338) and runs profile_options_sync for each player with a profile; other kinds remove their blits (0x8011733C..0x80117348) and clear sounds
  * (ui_boxes_release_all).
  *
- * Native: the player's profile is players[i].handle_48 -> default_car entry -> ProfileSlot (link +44: the loaded profile); a player without a
+ * Native: the player's profile is players[i].profile -> default_car entry -> ProfileSlot (link +44: the loaded profile); a player without a
  * handle has none loaded. The blits are the Blit pointers of pause_panel; the panel kind is the global word
  * walk_disable (the model's name for 0x801170FC). profile_options_sync, RemoveBlit and ui_boxes_release_all are direct calls.
  *
@@ -31,7 +31,7 @@ void pp_pause_panel_clear(void)
             pause_panel.blit_kind_1 = NULL;
         }
         for (i = 0; i < num_humans; i++) {
-            default_car_t *handle = NAT_AT(players, i).handle_48;
+            default_car_t *handle = NAT_AT(players, i).profile;
 
             if (handle != NULL && handle->object->next != NULL) {
                 pp_profile_options_sync((ProfileRef *)handle);

@@ -90,7 +90,7 @@ void battle_bomb(EffectNode *entity, s32 event)
         {
             s32 team = NAT_AT(team_table, s3->owner);
 
-            color = battle_color_word(NAT_AT(arr_80121D54, team).unk_0, NAT_AT(arr_80121D54, team).unk_1, NAT_AT(arr_80121D54, team).unk_2, 0xFF);
+            color = battle_color_word(NAT_AT(team_light_color, team).r, NAT_AT(team_light_color, team).g, NAT_AT(team_light_color, team).b, 0xFF);
         }
         (mat3_copy)(s3->uv, s4->ring_xf[0].m);
         (mat3_copy)(s3->uv, s4->ring_xf[1].m);
@@ -221,7 +221,7 @@ void battle_bomb(EffectNode *entity, s32 event)
                 *handles[i] = -1;
             }
         }
-        s4->unk_86 = 0;
+        s4->unused = 0;
         scene_node_free((s16)s3->node, 0, 0);
         s3->flags = 0;
         nat_pool_node_remove((NatPool *)&level_obj_pool, s3);

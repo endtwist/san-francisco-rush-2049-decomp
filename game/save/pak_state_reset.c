@@ -18,10 +18,10 @@ void pp_pak_state_reset(u8 port);
 void pp_pak_state_reset(u8 port)
 {
     PakState *controller = &NAT_AT(paks, port);
-    s8 saved = controller->retained_5;
+    s8 saved = controller->faulted;
 
     memset(controller, 0, sizeof *controller);
-    controller->retained_5 = saved;
+    controller->faulted = saved;
 }
 
 PPRet pp_thunk_pak_state_reset(const PPArg *a)

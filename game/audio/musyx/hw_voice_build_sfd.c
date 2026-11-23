@@ -81,7 +81,7 @@ void pp_hw_voice_build_sfd(AudioState *voice, u32 unused, u32 bit_index)
 {
     AudioBlock *block = audio_block(USED);
     AudioCmd *cmd = &NAT_AT(block->cmd, block->count);
-    const u32 base = voice->unk_2c;
+    const u32 base = voice->sample_data;
     u32 length_pos;                  /* n: samples of this read (the sub-frame's pitch step and 6 more) */
     u32 pos;                         /* the integer play position */
     u32 a3;                          /* the loop end */

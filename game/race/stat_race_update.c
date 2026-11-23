@@ -58,7 +58,7 @@ PPRet pp_thunk_stat_race_update(const PPArg *a)
         u32 info = blt ? nat_peek_u32(a[0].v.i + 8) : 0;     /* the texture record is a heap object: made from the image (the pointer word of the import is a token until then) */
 
         if (info != 0)
-            blt->info = (heap_80097798_16416 *)nat_obj_at(NAT_SID_heap_80097798_16416, info);
+            blt->info = (BlitTexture *)nat_obj_at(NAT_SID_BlitTexture, info);
         stat_race_update(blt, (s32)a[1].v.i, (s32)a[2].v.i, (s32)a[3].v.i);
     }
     return r;

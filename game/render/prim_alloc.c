@@ -35,8 +35,8 @@ s32 prim_alloc(s32 active, const Vec3 *vertices, u16 parameter, const u32 *color
         return -1;
     if (i >= prim_pool.count)
         prim_pool.count = i + 1;
-    if (unk_8014269C < prim_pool.count)
-        unk_8014269C = prim_pool.count;
+    if (prim_pool_high_water < prim_pool.count)
+        prim_pool_high_water = prim_pool.count;
     POLY_RECORD(i).flags = flags;
     if (indexed) {
         POLY_RECORD(i).flags |= 1024;

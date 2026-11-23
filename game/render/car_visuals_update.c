@@ -59,7 +59,7 @@ typedef struct Frame {
 /* Starts the car's sound 61 and sets its parameters under the sound command lock. */
 static void sound_start(Car *model)
 {
-    s32 handle = pp_snd_play(61, model->slot_7C6, 2, 2);
+    s32 handle = pp_snd_play(61, model->slot, 2, 2);
 
     model->sound = handle;
     nat_lock_take(NAT_LOCK_SOUND);
@@ -108,10 +108,10 @@ void pp_car_visuals_update(CarSlot *v, s16 op)
     reverse = (v->flags & FLAG_REVERSE) != 0;
     sign = reverse ? 1.0f : -1.0f;
     model = &NAT_AT(cars, slot);
-    frame.pos[0] = sign * NAT_AT(arr_8011B4B4, model->car_type).unk_0;
-    frame.pos[1] = NAT_AT(arr_8011B4B4, model->car_type).unk_4;
+    frame.pos[0] = sign * NAT_AT(car_trail_offset, model->car_type).offset_x;
+    frame.pos[1] = NAT_AT(car_trail_offset, model->car_type).offset_y;
     frame.pos[2] = 0.0f;
-    if (model->state_3F8 == 0 || race_over.unk_0_0 != 0) {
+    if (model->wing_deployed == 0 || race_over.flag != 0) {
         if (v->flags & FLAG_ANIM_ON) {
             v->flags = v->flags & (u32)~FLAG_GROW;
             v->flags = v->flags | 4608;
@@ -123,25 +123,25 @@ void pp_car_visuals_update(CarSlot *v, s16 op)
             return;
         }
     }
-    if (model->state_3F8 != 0 && !(v->flags & FLAG_ANIM_ON)) {
+    if (model->wing_deployed != 0 && !(v->flags & FLAG_ANIM_ON)) {
         scene_node_show(v->handle, 0, 15);
         v->flags = v->flags | 4368;
         v->state = 0;
-        v->time = race_clock + unk_801239F0;
+        v->time = race_clock + trail_start_delay;
         if (model->sound == -1)
             sound_start(model);
     }
     if (v->flags & FLAG_ACTIVE) {
         s32 growing = (v->flags & FLAG_GROW) != 0;
 
-        if (!growing && (v->flags & FLAG_SHRINK) && model->state_3F8 != 0 && race_over.unk_0_0 == 0) {
+        if (!growing && (v->flags & FLAG_SHRINK) && model->wing_deployed != 0 && race_over.flag == 0) {
             v->flags = v->flags & (u32)~FLAG_SHRINK;
             v->flags = v->flags | FLAG_GROW;
             growing = 1;
         }
         if (growing) {
             if (v->time < race_clock) {
-                scale_step(v, &frame, 1, unk_801239F4);
+                scale_step(v, &frame, 1, trail_grow_interval);
                 if (v->state == STEPS) {
                     v->flags = v->flags & (u32)~4352;
                     sound_release(model);
@@ -149,7 +149,7 @@ void pp_car_visuals_update(CarSlot *v, s16 op)
             }
         } else if (v->flags & FLAG_SHRINK) {
             if (v->time < race_clock) {
-                scale_step(v, &frame, -1, unk_801239F8);
+                scale_step(v, &frame, -1, trail_shrink_interval);
                 if (v->state == -1) {
                     v->flags = v->flags & (u32)~4624;
                     sound_release(model);
@@ -159,17 +159,17 @@ void pp_car_visuals_update(CarSlot *v, s16 op)
     }
     if (v->flags & FLAG_ANIM_ON) {
         mat3_copy(identity, frame.mat);
-        mat3_rotate_x(NAT_AT(game_car, slot).pl_input->sy * unk_801239FC, (f32 (*)[3])frame.mat);
+        mat3_rotate_x(NAT_AT(game_car, slot).pl_input->sy * trail_pitch_gain, (f32 (*)[3])frame.mat);
         scene_node_pose_set(v->handle, NULL, frame.mat);
         if (num_humans == 1) {
             crash_effect_spawn(slot, reverse ? 7 : 6, 0, frame.pos);
         }
     }
     car = &NAT_AT(game_car, slot);
-    hulk = (car->flags_E8 & 16) != 0;
-    lucent = unk_80140418 != 0 || (car->flags_E8 & 8) != 0;
+    hulk = (car->flags & 16) != 0;
+    lucent = cheat_invisible_car != 0 || (car->flags & 8) != 0;
     if (pp_visual_show_set(!hulk && !car->hidden, &v->handle)) {
-        visual_part_show_set(&v->handle, car->render_state >= 2, (s32)car->slot_35C);
+        visual_part_show_set(&v->handle, car->render_state >= 2, (s32)car->view_slot);
         if (lucent)
             NAT_AT(models, v->handle).flags ^= 2147483648u;
         else

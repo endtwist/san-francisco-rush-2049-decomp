@@ -30,7 +30,7 @@ void pp_s3d_emitters_start(void);
 void pp_s3d_emitters_start(void)
 {
     s32 i;
-    arr_8004FF28_t *entry;
+    S3dWaitingNode *entry;
     Emitter *state;
     f32 difference;
     f32 upper;
@@ -39,7 +39,7 @@ void pp_s3d_emitters_start(void)
         lower = 0.08f;
         upper = 0.15f;
         for (i = 0; i < s3d.group_count; i++) {
-            arr_8004FDA0_t *group = &NAT_AT(arr_8004FDA0, i);
+            S3dGroup *group = &NAT_AT(s3d_groups, i);
             for (entry = group->large; entry != NULL; entry = entry->next) {
                 state = nat_emitter(entry->object);
                 if (group->active != NULL) {

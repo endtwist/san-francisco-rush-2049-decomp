@@ -37,8 +37,8 @@ static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
 /* the game's linear congruential generator, 15 bits */
 static u32 rng(void)
 {
-    seed.unk_0_0 = (s32)((u32)seed.unk_0_0 * 1103515245u + 12345u);
-    return ((u32)seed.unk_0_0 >> 16) & 32767u;
+    seed.state = (s32)((u32)seed.state * 1103515245u + 12345u);
+    return ((u32)seed.state >> 16) & 32767u;
 }
 
 /* car_explosion_spawn @ 0x80090308 */
@@ -53,7 +53,7 @@ void pp_car_explosion_spawn(s16 car_w)
         const CarData *vehicle = &game_car[car];
         s32 j;
 
-        node->unk_14 = EFFECT_CB_CAR_EXPLOSION_PARTICLES;
+        node->callback = EFFECT_CB_CAR_EXPLOSION_PARTICLES;
         node->value = race_clock;
         node->state = car_w;
         for (j = 0; j < 4; j++) {
@@ -67,13 +67,13 @@ void pp_car_explosion_spawn(s16 car_w)
             p->pos[0] = vehicle->pos[0];
             p->pos[1] = vehicle->pos[1] - 3.0f;
             p->pos[2] = vehicle->pos[2];
-            *handle = scene_node_create(NAT_AT(texframes, 158 + j).tex_id_0, &p->mat[0], (s16)-1, 270336);
-            p->scale = unk_801239A8;
+            *handle = scene_node_create(NAT_AT(texframes, 158 + j).res_id, &p->mat[0], (s16)-1, 270336);
+            p->scale = explosion_particle_scale;
             p->mat[8] = p->scale;
             p->mat[4] = p->mat[8];
             p->mat[0] = p->mat[4];
             r = rng();
-            p->dscale = ((f32)r * unk_801239B4) / 32768.0f + unk_801239B8;
+            p->dscale = ((f32)r * explosion_growth_range) / 32768.0f + explosion_growth_min;
             p->yaw = 0.0f;
             r = rng();
             p->dyaw = explosion_spin_base - ((f32)r * explosion_extra_scale) / 32768.0f;
@@ -86,26 +86,26 @@ void pp_car_explosion_spawn(s16 car_w)
             p->height = 0.0f;
             NAT_AT(models, (s16)*handle).v3C = 0xF4CD1400u | 128u;
         }
-        if (num_humans < 4 && (unk_80156994 != 0 || track_index >= 6)) {
+        if (num_humans < 4 && (expansion_pak != 0 || track_index >= 6)) {
             mat3_copy(identity, pool->glow_mat);
             pool->pos[0] = vehicle->pos[0];
             pool->pos[1] = vehicle->pos[1];
             pool->pos[2] = vehicle->pos[2];
             if (pool->handle_4 != -1)
                 scene_node_free((s16)pool->handle_4, 0, 0);
-            pool->handle_4 = scene_node_create(NAT_AT(texframes, 162).tex_id_0, &pool->glow_mat[0], (s16)-1, 335872);
+            pool->handle_4 = scene_node_create(NAT_AT(texframes, 162).res_id, &pool->glow_mat[0], (s16)-1, 335872);
             pool->alpha = 95;
             pool->phase = 0;
             NAT_AT(models, pool->handle_4).scaleA = explosion_extra_scale;
-            NAT_AT(models, pool->handle_4).scaleB = unk_801239BC;
+            NAT_AT(models, pool->handle_4).scaleB = explosion_glow_scale_b;
             NAT_AT(models, pool->handle_4).v3C = 0xFFFFFF00u | 95u;
         }
-        pool->life = unk_801239C0;
-        pool->timer = unk_801239C4;
+        pool->life = explosion_particles_life;
+        pool->timer = explosion_glow_timer;
         node->next = freelist;
         freelist = node;
     }
-    if (num_humans < 4 && (unk_80156994 != 0 || track_index >= 6))
+    if (num_humans < 4 && (expansion_pak != 0 || track_index >= 6))
         crash_effect_spawn(car, 5, 0, NULL);
 }
 

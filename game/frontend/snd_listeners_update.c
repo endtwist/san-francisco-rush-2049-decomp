@@ -25,12 +25,12 @@ void pp_snd_listeners_update(void)
     s32 i;
     for (i = 0; i < num_humans; i++) {
         assert(i < (s32)(sizeof players / sizeof players[0]) && i < (s32)(sizeof views / sizeof views[0]));
-        if (!snd_listener_is_none(players[i].handle_44)) {
-            ListenerNode *node = snd_listener_node(players[i].handle_44);
-            u8 model = players[i].raw_0;
+        if (!snd_listener_is_none(players[i].listener)) {
+            ListenerNode *node = snd_listener_node(players[i].listener);
+            u8 model = players[i].car_slot;
             assert(model < sizeof cars / sizeof cars[0]);
-            pp_snd_listener_vectors_set((f32 (*)[3])&node->a_x, cars[model].RWR, &unk_801141B0.x, &views[i].rot_0[6],
-                                        &views[i].rot_0[3]);
+            pp_snd_listener_vectors_set((f32 (*)[3])&node->a_x, cars[model].RWR, &default_view_pos.x, &views[i].orientation[6],
+                                        &views[i].orientation[3]);
         }
     }
 }

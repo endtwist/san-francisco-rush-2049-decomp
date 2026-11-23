@@ -54,10 +54,10 @@ void update_game_data(void)
         f32 sum[3];
         f32 *tilt;
 
-        if (!m->in_game_7C8 || gc->pl_excluded >= 2)
+        if (!m->in_game || gc->pl_excluded >= 2)
             continue;
-        gc->unk_0 = (u32)m->fastin_lasttime;
-        gc->time_4 = m->clock;
+        gc->lasttime = (u32)m->fastin_lasttime;
+        gc->time = m->clock;
         gc->pos[0] = m->reckonRWR[0];
         gc->pos[1] = m->reckonRWR[1];
         gc->pos[2] = m->reckonRWR[2];
@@ -146,13 +146,13 @@ void update_game_data(void)
                 *tp[2] = world[2] + gc->pos[2];
             }
         }
-        gc->dir_14[0] = m->reckon_RWA_x;
-        gc->dir_14[1] = m->reckon_RWA_y;
-        gc->dir_14[2] = m->reckon_RWA_z;
+        gc->vel[0] = m->reckon_RWA_x;
+        gc->vel[1] = m->reckon_RWA_y;
+        gc->vel[2] = m->reckon_RWA_z;
         gc->dr_vel_x = m->reckon_RWV_x;
         gc->dr_vel_y = m->reckon_RWV_y;
         gc->dr_vel_z = m->reckon_RWV_z;
-        if (slots[nat_idx(i, 14)].kind_7 == 0 || slots[i].kind_7 == 6) {
+        if (slots[nat_idx(i, 14)].kind == 0 || slots[i].kind == 6) {
             u16 sf[4];
             u16 sv[4];
             s16 cnt[4];
@@ -184,23 +184,23 @@ void update_game_data(void)
             gc->sound_flags_2 = (s16)sf[2];
             gc->sound_flags_3 = (s16)sf[3];
             gc->in_tunnel = (s8)(u8)((snd_flags & 256) >> 8);
-            if (m->brake_3D4 != 0.0f)                       /* the crash flag */
+            if (m->brake != 0.0f)                       /* the crash flag */
                 m->flags = m->flags | 4096;
             else
                 m->flags = m->flags & (u32)~4096;
-            if (m->magvel_3F0 > 2.0e1f && m->BODYFORCE_0_x != 0.0f)
+            if (m->magvel > 2.0e1f && m->BODYFORCE_0_x != 0.0f)
                 m->flags = m->flags | 128;
             else
                 m->flags = m->flags & (u32)~128;
-            if (m->magvel_3F0 > 2.0e1f && m->BODYFORCE_2_x != 0.0f)
+            if (m->magvel > 2.0e1f && m->BODYFORCE_2_x != 0.0f)
                 m->flags = m->flags | 16384;
             else
                 m->flags = m->flags & (u32)~16384;
-            if (m->magvel_3F0 > 2.0e1f && m->BODYFORCE_1_x_D0 != 0.0f)
+            if (m->magvel > 2.0e1f && m->BODYFORCE_1_x != 0.0f)
                 m->flags = m->flags | 256;
             else
                 m->flags = m->flags & (u32)~256;
-            if (m->magvel_3F0 > 2.0e1f && m->BODYFORCE_3_x_E8 != 0.0f)
+            if (m->magvel > 2.0e1f && m->BODYFORCE_3_x != 0.0f)
                 m->flags = m->flags | 8192;
             else
                 m->flags = m->flags & (u32)~8192;
@@ -208,26 +208,26 @@ void update_game_data(void)
                 m->flags = m->flags | 2048;
             else if (m->thumpflag_642_ == 0)
                 m->flags = m->flags & (u32)~2048;
-            if (gc->collidable_309 && !m->done_b)
+            if (gc->collidable && !m->done_b)
                 m->flags = m->flags & (u32)~8;
-            else if (!gc->collidable_309 && m->done_b)
+            else if (!gc->collidable && m->done_b)
                 m->flags = m->flags | 8;
             wheel_surface_flags_update(i);
-            gc->V_A4[0] = m->V_x_40;
-            gc->V_A4[1] = m->V_y;
-            gc->V_A4[2] = m->V_z_48;
+            gc->V[0] = m->V_x;
+            gc->V[1] = m->V_y;
+            gc->V[2] = m->V_z;
             gc->mph_F8_ = m->mph_758_;
         }
-        gc->flags_E8 = m->flags;
+        gc->flags = m->flags;
         m->flags = m->flags & (u32)~1048576;
         gc->pl_active = m->done_a;
-        gc->collidable_309 = m->done_b;
-        if (gc->collidable_309 == 0 && gc->collide_time_30C_ == 0.0f) {
+        gc->collidable = m->done_b;
+        if (gc->collidable == 0 && gc->collide_time_30C_ == 0.0f) {
             gc->collide_count_311_ = -1;
             gc->collide_state_310_ = -1;
             gc->collide_time_30C_ = m->clock;
         }
-        if (gc->collidable_309 == 1)
+        if (gc->collidable == 1)
             gc->collide_time_30C_ = 0.0f;
         gc->data_valid_EC_ = m->data_valid_7DD_;
     }

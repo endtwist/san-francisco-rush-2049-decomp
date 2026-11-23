@@ -17,8 +17,8 @@
 #include "rom_calls.h"
 #undef calcaa        /* the converted function, called directly */
 
-_Static_assert(offsetof(Car, M_y_20) == offsetof(Car, M_x) + 4 && offsetof(Car, M_z) == offsetof(Car, M_x) + 8, "M is not three consecutive floats");
-_Static_assert(offsetof(Car, AA_y_38) == offsetof(Car, AA_x) + 4 && offsetof(Car, AA_z) == offsetof(Car, AA_x) + 8, "AA is not three consecutive floats");
+_Static_assert(offsetof(Car, M_y) == offsetof(Car, M_x) + 4 && offsetof(Car, M_z) == offsetof(Car, M_x) + 8, "M is not three consecutive floats");
+_Static_assert(offsetof(Car, AA_y) == offsetof(Car, AA_x) + 4 && offsetof(Car, AA_z) == offsetof(Car, AA_x) + 8, "AA is not three consecutive floats");
 
 void calcaa(const Car *model, const f32 *moment, f32 *out);
 void phys_phase_f(Car *car);
@@ -28,9 +28,9 @@ void phys_phase_f(Car *car)
 {
     f32 scale = force_scale / car->mass;
 
-    car->A_x_28 = car->F_x_10 * scale;
+    car->A_x = car->F_x * scale;
     car->A_y = car->F_y * scale;
-    car->A_z_30 = car->F_z * scale;
+    car->A_z = car->F_z * scale;
     calcaa(car, &car->M_x, &car->AA_x);
 }
 

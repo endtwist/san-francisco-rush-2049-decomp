@@ -41,15 +41,15 @@ u8 player_coin_count(s32 index, s32 lane, const ProfileOwner *owner)
     if (mode >= 0 && mode < 6) {
         const ProfileResource *resource;
 
-        if (player->handle_48 == NULL)
-            player->handle_48 = &default_car[NAT_IDX(player_selector(player), 4)];
+        if (player->profile == NULL)
+            player->profile = &default_car[NAT_IDX(player_selector(player), 4)];
         resource = owner->object->resource;
         if (resource == NULL)
             return 16;
         bits = resource->fields->track[mode].coins;
     } else if (mode >= 14 && mode < 18) {
-        if (player->handle_48 == NULL)
-            player->handle_48 = &default_car[NAT_IDX(player_selector(player), 4)];
+        if (player->profile == NULL)
+            player->profile = &default_car[NAT_IDX(player_selector(player), 4)];
         bits = owner->object->resource->fields->stunt[mode - 14].coins;
     } else {
         bits = 0;
@@ -71,7 +71,7 @@ PPRet pp_thunk_player_coin_count(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
     PlayerRec *player = &players[NAT_IDX(a[0].v.i, 4)];
-    u32 handle = nat_map_n64(player->handle_48 ? player->handle_48 : &default_car[NAT_IDX(player_selector(player), 4)]);
+    u32 handle = nat_map_n64(player->profile ? player->profile : &default_car[NAT_IDX(player_selector(player), 4)]);
 
     r.i = player_coin_count((s32)a[0].v.i, (s32)a[1].v.i, nat_profile_owner_view(handle));
     return r;

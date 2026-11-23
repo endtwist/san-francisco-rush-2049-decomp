@@ -88,7 +88,7 @@ static RoadSegV *ray_get_segs(s32 *count)
     u32 hdr = chase_cam_target ? nat_map_n64(chase_cam_target) : 0;
 
     *count = (s32)nt_get_u16(hdr);
-    return nt_get_segs(g_segs.unk_0, *count);
+    return nt_get_segs(g_segs.table_addr, *count);
 }
 
 u32 world_raycast(const QNode *grid, s32 grid_count, const CollPoly *polys, s32 poly_count, u32 polys_base, const u8 *lists,

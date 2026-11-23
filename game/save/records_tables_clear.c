@@ -7,8 +7,8 @@
  *
  * ROM: 0x800C9404 (124 bytes)
  *
- * Native: each table is cleared as a whole from the model's blocks: the best-time rows (rank_weights and the halfwords arr_80150F88 holds
- * of the same rows), stunt_stats (and the halfwords of arr_80151410), battle_stats, obstacle_stats and circuit_stats.
+ * Native: each table is cleared as a whole from the model's blocks: the best-time rows (rank_weights and the halfwords rank_weights holds
+ * of the same rows), stunt_stats (and the halfwords of stunt_stats), battle_stats, obstacle_stats and circuit_stats.
  */
 #include "pp_rt.h"
 #include <string.h>
@@ -21,9 +21,9 @@ void records_tables_clear(void);
 void records_tables_clear(void)
 {
     memset(rank_weights, 0, sizeof rank_weights);
-    memset(arr_80150F88, 0, sizeof arr_80150F88);
+    memset(rank_weights, 0, sizeof rank_weights);
     memset(stunt_stats, 0, sizeof stunt_stats);
-    memset(arr_80151410, 0, sizeof arr_80151410);
+    memset(stunt_stats, 0, sizeof stunt_stats);
     memset(battle_stats, 0, sizeof battle_stats);
     memset(&obstacle_stats, 0, sizeof obstacle_stats);
     memset(circuit_stats, 0, sizeof circuit_stats);

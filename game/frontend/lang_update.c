@@ -17,9 +17,9 @@ void pp_lang_update(void);
 
 void pp_lang_update(void)
 {
-    if (nat_language_get() != unk_80140A10) {
-        pp_lang_res_swap((s32)unk_80140A10, (s32)nat_language_get());
-        unk_80140A10 = (u8)nat_language_get();
+    if (nat_language_get() != loaded_language) {
+        pp_lang_res_swap((s32)loaded_language, (s32)nat_language_get());
+        loaded_language = (u8)nat_language_get();
         pp_lang_text_parse();
     }
 }

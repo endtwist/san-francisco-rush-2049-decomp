@@ -29,7 +29,7 @@ s32 pp_AnimateRadar(Blit *node)
     const HudAnchorRow *anchor;
 
     index = (s32)node->anim_id;
-    if (index >= nplayers || (gstate & 8) || track_801527A4.nslots < 2) {
+    if (index >= nplayers || (gstate & 8) || track_state_block.nslots < 2) {
         node->anim_func = NULL;
         if (node->hide != 1) {
             node->hide = 1;
@@ -37,9 +37,9 @@ s32 pp_AnimateRadar(Blit *node)
         }
         return node->hide;
     }
-    hidden = unk_80156CE0.unk_8 == 0;
+    hidden = scene_misc_state.radar_on == 0;
     if (hidden == 0)
-        hidden = NAT_AT(game_car, index).place_locked_EF == 1;
+        hidden = NAT_AT(game_car, index).place_locked == 1;
     if (hidden != node->hide) {
         node->hide = (s8)hidden;
         pp_UpdateBlit(node);

@@ -20,14 +20,14 @@ s32 pp_dataRemoveSDir(SampleRecord *records)
 {
     s32 index;
     s32 following;
-    assert(data_registry_800385A0.sample_dir_count <= MX_COUNT(arr_800385A8));
-    for (index = 0; index < data_registry_800385A0.sample_dir_count && arr_800385A8[index].records != records; ++index) {}
-    if (index != data_registry_800385A0.sample_dir_count) {
+    assert(data_sample_registry.sample_dir_count <= MX_COUNT(sample_dir_table));
+    for (index = 0; index < data_sample_registry.sample_dir_count && sample_dir_table[index].records != records; ++index) {}
+    if (index != data_sample_registry.sample_dir_count) {
         pp_hwDisableIrq();
-        for (following = index + 1; following < data_registry_800385A0.sample_dir_count; ++following) {
-            arr_800385A8[following - 1] = arr_800385A8[following];
+        for (following = index + 1; following < data_sample_registry.sample_dir_count; ++following) {
+            sample_dir_table[following - 1] = sample_dir_table[following];
         }
-        data_registry_800385A0.sample_dir_count = data_registry_800385A0.sample_dir_count - 1;
+        data_sample_registry.sample_dir_count = data_sample_registry.sample_dir_count - 1;
         pp_hwEnableIrq();
         return 1;
     }

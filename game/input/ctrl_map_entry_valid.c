@@ -30,9 +30,9 @@ s32 ctrl_map_entry_valid(s8 car, const ControlRows *rows);
 s32 ctrl_map_entry_valid(s8 car, const ControlRows *rows)
 {
     s32 base = players[NAT_IDX(car, 4)].port * 10;
-    s16 idx = arr_8014A0F8[NAT_IDX(car, 4)];
+    s16 idx = player_board_cursor[NAT_IDX(car, 4)];
     const s8 *row = &rows->b[NAT_IDX(base, 50)];
     s32 kind = rows->b[NAT_IDX(base + idx, 50)];
-    return kind != 23 && arr_80114060[NAT_IDX(kind, 28)] == 1 && (idx != 2 || row[2] == 25 || row[2] == 19) &&
+    return kind != 23 && ctrl_kind_bindable[NAT_IDX(kind, 28)] == 1 && (idx != 2 || row[2] == 25 || row[2] == 19) &&
            (idx < 3 || (kind != 19 && kind != 25));
 }

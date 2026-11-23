@@ -124,12 +124,12 @@ def system_idents():
                             gsyms.add(m.group(1))
                 except OSError:
                     pass
-    return macros | ids | gsyms | KEYWORDS, gm
+    return macros | ids | gsyms | KEYWORDS, gm, macros | gm
 
 
 class Names:
     def __init__(self):
-        self.sys, self.game = system_idents()
+        self.sys, self.game, self.macros = system_idents()
         self.used = set()
         self.renamed = []
 
@@ -2413,6 +2413,268 @@ def emit_report(M):
 
 
 # ---------------------------------------------------------------------------------------------------- the prune pass
+# ---------------------------------------------------------------------------------------------------- names (the rename table)
+RENAME = os.path.join(HERE, 'names', 'rename.tsv')       # tools/native/names_merge.py: the names of the naming lanes, merged
+APPLIED = os.path.join(HERE, 'names', 'applied.tsv')     # what apply_names did: every old name, the name it has in types.h now (merges and derived names included)
+
+
+def load_renames():
+    """{kind: {old: new}} of names/rename.tsv; kind root | type | field (old = OldStruct.member)"""
+    ren = {'root': {}, 'type': {}, 'field': {}}
+    if os.path.exists(RENAME):
+        for r in tsv(RENAME):
+            if r[0] in ren:
+                ren[r[0]][r[1]] = r[2]
+    return ren
+
+
+def struct_names(st):
+    """every member name of a struct (members, union alternatives, narrower views, function alternatives)"""
+    out = []
+    for m in st.members:
+        out.append(m.name)
+        out.extend(n for n, c in m.alts)
+        for ly in m.altst:
+            for (nm, ct, noff, w, n64, al) in ly:
+                out.append(nm)
+                out.extend(n for n, c in al)
+        if m.fnalt:
+            out.append(m.fnalt)
+    return out
+
+
+def rename_member(st, old, new):
+    """rename the member / alternative called `old` of a struct; True when there was one"""
+    hit = False
+    for m in st.members:
+        if m.name == old:
+            m.name, hit = new, True
+        if m.fnalt == old:
+            m.fnalt, hit = new, True
+        if any(n == old for n, c in m.alts):
+            m.alts = [(new if n == old else n, c) for n, c in m.alts]
+            hit = True
+        nl = []
+        for ly in m.altst:
+            ent = []
+            for (nm, ct, noff, w, n64, al) in ly:
+                if nm == old:
+                    nm, hit = new, True
+                if any(n == old for n, c in al):
+                    al = [(new if n == old else n, c) for n, c in al]
+                    hit = True
+                ent.append((nm, ct, noff, w, n64, al))
+            nl.append(ent)
+        m.altst = nl
+    return hit
+
+
+def same_layout(a, b):
+    """two structs that have the same members (name, kind, N64 offset, width, count, stride, target) at the same native offsets"""
+    if a.n64_size != b.n64_size or a.native_size != b.native_size or len(a.members) != len(b.members):
+        return False
+    for x, y in zip(a.members, b.members):
+        if (x.name, x.ctype, x.off, x.w, x.count, x.es, x.native_off, x.alts, x.altst, x.fnalt) != (y.name, y.ctype, y.off, y.w, y.count, y.es, y.native_off, y.alts, y.altst, y.fnalt):
+            return False
+        if (x.target.name if x.target is not None else x.ptype) != (y.target.name if y.target is not None else y.ptype):
+            return False
+        if x.ctype == 'nested' and x.innerst is not y.innerst:
+            return False
+    return True
+
+
+def drop_struct(M, st, into):
+    """remove `st` from the model; whatever pointed at it points at `into`"""
+    for r in M.roots:
+        if r.struct is st:
+            r.struct = into
+    for r in M.live_roots:
+        if r.struct is st:
+            r.struct = into
+        if r.target is st:
+            r.target = into
+    for o in M.structs:
+        for m in o.members:
+            if m.target is st:
+                m.target = into
+            if m.innerst is st:
+                m.innerst = into
+                m.inner = into.name
+    for k, v in list(SPEC_STRUCTS.items()):
+        if v is st:
+            SPEC_STRUCTS[k] = into
+    M.structs = [o for o in M.structs if o is not st]
+    for i, o in enumerate(M.structs):
+        o.sid = i
+
+
+def apply_names(M):
+    """The naming lanes' names (names/rename.tsv, made by names_merge.py), applied to the finished model before the prune pass: members (old
+    name `OldStruct.member`), struct types (and NAT_SID_<type> with them), globals. A global that gets a name another global has is a second
+    block over the same record (same address, count and stride, other members): its members move into the first one's struct. A type that gets the name
+    of another type must have the same layout and is merged into it. Every other collision is an error (names/decisions.tsv). A global renamed
+    from `<old>` whose struct is `<old>_t` renames the struct `<new>_t` unless the table renames it. The result (what every old name is now) is
+    names/applied.tsv, which the rewrite of the sources (tools/native/names_rewrite.py) reads."""
+    ren = load_renames()
+    M.report['names'] = None
+    for st in M.structs:
+        st.orig = st.name
+        st.mold = {}
+    if not any(ren.values()):
+        return
+    names = M.names
+    problems = []
+    by_struct = {st.name: st for st in M.structs}
+    by_root = {r.cname: r for r in M.live_roots if not getattr(r, 'raw', False)}
+    applied = []
+    # members
+    for key, new in sorted(ren['field'].items()):
+        sname, old = key.split('.', 1)
+        st = by_struct.get(sname)
+        if st is None:
+            problems.append('field %s: no struct %s' % (key, sname))
+            continue
+        if not rename_member(st, old, new):
+            problems.append('field %s: no member %s in %s' % (key, old, sname))
+            continue
+        st.mold[new] = old
+        applied.append(('field', key, new))
+    # struct types: the table's, then <new>_t for the struct of a renamed global
+    trn = {}
+    for old, new in ren['type'].items():
+        if old not in by_struct:
+            problems.append('type %s: no such struct' % old)
+        else:
+            trn[old] = new
+    # a global named like another global: the second block over the same record
+    merges = []
+    for old, new in sorted(ren['root'].items()):
+        r = by_root.get(old)
+        if r is not None and new in by_root and new != old and new not in ren['root']:
+            merges.append((r, by_root[new]))
+    merged_roots = {id(r) for r, _ in merges}
+    for old, new in sorted(ren['root'].items()):
+        r = by_root.get(old)
+        if r is None:
+            problems.append('root %s: no such global' % old)
+            continue
+        if id(r) not in merged_roots and r.struct is not None and r.struct.name == old + '_t' and r.struct.name not in trn and (new + '_t') != r.struct.name:
+            trn[r.struct.name] = new + '_t'
+    # the new names, checked
+    seen = {}
+    for st in M.structs:
+        seen[trn.get(st.name, st.name)] = ('type', st.name)
+    for r in M.live_roots:
+        if getattr(r, 'raw', False):
+            continue
+        n = ren['root'].get(r.cname, r.cname)
+        if id(r) in merged_roots:
+            continue
+        if n in seen and seen[n][1] != r.cname:
+            problems.append('root %s -> %s: the name is also %s %s' % (r.cname, n, seen[n][0], seen[n][1]))
+        seen[n] = ('root', r.cname)
+    tmerge = []
+    for st in M.structs:
+        n = trn.get(st.name, st.name)
+        if n in names.sys and n != st.name:
+            problems.append('type %s -> %s: a system or game identifier' % (st.name, n))
+    for old, new in sorted(trn.items()):
+        other = next((o for o in M.structs if o.name == new and o is not by_struct[old]), None)
+        if other is not None:
+            tmerge.append((by_struct[old], other))
+            continue
+        for o in M.structs:
+            if o is not by_struct[old] and trn.get(o.name, o.name) == new:
+                problems.append('type %s -> %s: another type is renamed to the same name (%s)' % (old, new, o.name))
+    for r in M.live_roots:
+        n = ren['root'].get(r.cname)
+        if n is not None and id(r) not in merged_roots and n in names.sys and n != r.cname:
+            problems.append('root %s -> %s: a system or game identifier' % (r.cname, n))
+    for st in M.structs:
+        ns = struct_names(st)
+        dup = [n for n, c in collections.Counter(ns).items() if c > 1]
+        for n in dup:
+            problems.append('struct %s: member name %s twice after the rename' % (st.name, n))
+        for n in ns:
+            if n in names.macros and st.mold.get(n):
+                problems.append('struct %s: member %s is a macro name' % (st.name, n))
+    if problems:
+        raise SystemExit('apply_names:\n  ' + '\n  '.join(problems))
+    # types: merge the identical ones, rename the others
+    for frm, into in tmerge:
+        if frm.heap_size != into.heap_size and frm.heap_size:
+            raise SystemExit('apply_names: type %s -> %s: a heap record type cannot merge into %s' % (frm.name, into.name, into.name))
+        if not same_layout(frm, into):
+            raise SystemExit('apply_names: type %s -> %s: the structs differ, they cannot merge (names/decisions.tsv: give it another name)' % (frm.name, into.name))
+        applied.append(('type', frm.name, into.name))
+        applied.append(('sid', 'NAT_SID_' + frm.name, 'NAT_SID_' + into.name))
+        drop_struct(M, frm, into)
+    done_t = {frm.name for frm, _ in tmerge}
+    for old, new in sorted(trn.items()):
+        if old in done_t:
+            continue
+        st = by_struct[old]
+        names.used.discard(old)
+        names.used.add(new)
+        st.name = new
+        applied.append(('type', old, new))
+        applied.append(('sid', 'NAT_SID_' + old, 'NAT_SID_' + new))
+    # globals
+    for r, into in merges:
+        if r.struct is None or into.struct is None:
+            raise SystemExit('apply_names: root %s -> %s: only struct globals merge' % (r.cname, into.cname))
+        if (r.base, r.array, r.count, r.stride) != (into.base, into.array, into.count, into.stride):
+            raise SystemExit('apply_names: root %s -> %s: not the same array (0x%08X x%d stride %d / 0x%08X x%d stride %d)' % (
+                r.cname, into.cname, r.base, r.count, r.stride, into.base, into.count, into.stride))
+        have = bytearray(max(into.struct.n64_size, r.struct.n64_size) + 0x100)
+        for m in into.struct.members:
+            for a, b in member_intervals(m):
+                have[a:b] = b'\x01' * (b - a)
+        for m in r.struct.members:
+            for a, b in member_intervals(m):
+                if any(have[a:b]):
+                    raise SystemExit('apply_names: root %s -> %s: member %s overlaps a member of %s' % (r.cname, into.cname, m.name, into.struct.name))
+        for m in r.struct.members:
+            if m.name in struct_names(into.struct):
+                raise SystemExit('apply_names: root %s -> %s: member name %s is in both structs' % (r.cname, into.cname, m.name))
+        old_struct = r.struct
+        into.struct.members = into.struct.members + list(r.struct.members)
+        into.struct.n64_size = max(into.struct.n64_size, r.struct.n64_size)
+        into.struct.native_size = 0
+        layout_struct(into.struct, names)
+        M.live_roots = [x for x in M.live_roots if x is not r]
+        M.roots = [x for x in M.roots if x is not r]
+        applied.append(('root', r.cname, into.cname))
+        if not any(x.struct is old_struct for x in M.live_roots) and not any(m.target is old_struct or m.innerst is old_struct for o in M.structs for m in o.members):
+            applied.append(('type', old_struct.name, into.struct.name))
+            applied.append(('sid', 'NAT_SID_' + old_struct.name, 'NAT_SID_' + into.struct.name))
+            drop_struct(M, old_struct, into.struct)
+    for old, new in sorted(ren['root'].items()):
+        r = by_root.get(old)
+        if r is None or id(r) in merged_roots:
+            continue
+        names.used.discard(old)
+        names.used.add(new)
+        r.cname = new
+        applied.append(('root', old, new))
+    for st in M.structs:
+        st.native_size = 0
+    for st in struct_order(M.structs):
+        if not st.native_size:
+            layout_struct(st, names)
+    M.report['names'] = dict(collections.Counter(k for k, o, n in applied if k != 'sid'))
+    M.report['applied'] = applied
+
+
+def emit_applied(M):
+    L = ['# GENERATED by tools/native/gen_native.py (apply_names): every name the rename table (names/rename.tsv) changed, and the name it has in types.h now.',
+         '# kind: root | type | field (old = OldStruct.member: the member keeps its owner name only here; sid = NAT_SID_<type>). A merged global or type has the name of the one it merged into.',
+         'kind\told\tnew']
+    for k, o, n in sorted(M.report.get('applied') or [], key=lambda x: ({'type': 0, 'sid': 1, 'root': 2, 'field': 3}[x[0]], x[1])):
+        L.append('%s\t%s\t%s' % (k, o, n))
+    return '\n'.join(L) + '\n'
+
+
 def load_prune_used():
     """{kind: set} of the names code uses (prune_used.tsv + prune_keep.tsv): field -> {(struct, member)}, root / type / sid -> {name};
     None when the table does not exist (no pruning)"""
@@ -2446,12 +2708,29 @@ def member_intervals(m):
     return m.ranges()
 
 
+def used_field(st, n):
+    """does code use member n of struct st by name: in the table under the name it has now, or under the one it had before apply_names"""
+    return (st.name, n) in used_names_field(st) or (getattr(st, 'orig', st.name), getattr(st, 'mold', {}).get(n, n)) in used_names_field(st)
+
+
+_USED = {}
+
+
+def used_names_field(st):
+    return _USED['field']
+
+
+def type_used(st, used):
+    o = getattr(st, 'orig', st.name)
+    return st.name in used['type'] or o in used['type'] or ('NAT_SID_' + st.name) in used['sid'] or ('NAT_SID_' + o) in used['sid']
+
+
 def prune_member(st, m, used, stat):
     """what a member becomes when it is judged by the names code uses. Returns True when it stays (possibly with fewer alternative
     names or another name), False when it collapses into padding. A name is kept when code uses it or when it is a real name
     (placeholder_names.py): only placeholders are collapsed."""
     def keep_name(n):
-        return (st.name, n) in used['field'] or not placeholder_class(n, m.off)
+        return used_field(st, n) or not placeholder_class(n, m.off)
     if m.ctype == 'nested':
         if keep_name(m.name):
             return True
@@ -2476,7 +2755,7 @@ def prune_member(st, m, used, stat):
         return True
     if alts:
         # the primary name is a placeholder nobody uses, a same-shape view is used (or real): it becomes the member
-        pick = next((a for a in alts if (st.name, a[0]) in used['field']), alts[0])
+        pick = next((a for a in alts if used_field(st, a[0])), alts[0])
         alts.remove(pick)
         stat['promoted'] += 1
         m.name, m.ctype = pick
@@ -2504,7 +2783,7 @@ def collapse_roots(M, used, stat):
             continue
         if r.struct is not None:
             st = r.struct
-            if st.name in used['type'] or ('NAT_SID_' + st.name) in used['sid'] or any(not (m.ctype == 'bytes' and m.name.startswith('_pad_0x')) for m in st.members):
+            if type_used(st, used) or any(not (m.ctype == 'bytes' and m.name.startswith('_pad_0x')) for m in st.members):
                 keep.append(r)
                 continue
         gone.append(r)
@@ -2557,7 +2836,7 @@ def collapse_roots(M, used, stat):
                 if m.target is not None and not isinstance(m.target, str):
                     refd.add(id(m.target))
         dead = [st for st in M.structs if id(st) not in refd and placeholder_class(st.name) and not st.heap_size and not getattr(st, 'rec_type', None)
-                and id(st) not in spec and st.name not in used['type'] and ('NAT_SID_' + st.name) not in used['sid']]
+                and id(st) not in spec and not type_used(st, used)]
         if not dead:
             break
         gone_ids = set(id(x) for x in dead)
@@ -2578,6 +2857,7 @@ def prune_placeholders(M):
     M.report['prune'] = None
     if used is None:
         return
+    _USED['field'] = used['field']
     stat = collections.Counter()
     # placements of every struct (roots only: records and heap types are placed at run time and claim what they cover)
     place = collections.defaultdict(list)
@@ -2695,9 +2975,10 @@ def main():
     M.kind = coverage(M)
     apply_fnalts(M)
     finalize_names(M)
+    apply_names(M)
     prune_placeholders(M)
     ok = True
-    for path, text in ((OUT_H, emit_header(M)), (OUT_C, emit_layout_c(M)), (OUT_T, emit_tsv(M)), (OUT_R, emit_raw(M)), (OUT_M, emit_report(M)), (OUT_CB, emit_callbacks_c()), (OUT_CBH, emit_callbacks_c(True))):
+    for path, text in ((OUT_H, emit_header(M)), (OUT_C, emit_layout_c(M)), (OUT_T, emit_tsv(M)), (OUT_R, emit_raw(M)), (OUT_M, emit_report(M)), (OUT_CB, emit_callbacks_c()), (OUT_CBH, emit_callbacks_c(True)), (APPLIED, emit_applied(M))):
         ok = write_if_changed(path, text, args.check) and ok
     print('gen_native: %d roots, %d structs, %d members' % (len(M.live_roots), len(M.structs), sum(len(s.members) for s in M.structs)))
     return 0 if ok else 1

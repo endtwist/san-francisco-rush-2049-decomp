@@ -8,7 +8,7 @@
  * ROM: 0x80106874 (712 bytes)
  * Native: the blit is a `Blit *`; the anchors are hud_name_pos (flat entry n * 4 + i - 4: the table starts at n = 1), the box handles rumble_box, the message the language string at +904 of lang_text.strs
  * (native/nat_str.h); the pak slot of a player is the second byte of players[i].car as the original reads it (the word the state map names car and port);
- * the lock is arr_801461C0[4].
+ * the lock is ghost_port_status[4].
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -51,9 +51,9 @@ s32 pp_hud_rumble_insert_prompt(Blit *blt)
                 const HudNameSlot *at = &NAT_AT(hud_name_pos, count * 4 + i - 4);
                 s32 half_w = width / 2;
                 s32 half_h = line / 2;
-                arr_80116DE4_t *box = pp_ui_box_create(at->x - half_w - 8, at->y - half_h - 4, half_w + at->x + 8, half_h + at->y + 4, 255, 0, i, 1);
-                u32 color_a = NAT_AT(arr_80116198, i).unk_0;
-                u32 color_b = NAT_AT(arr_80116198, i).unk_4;
+                UiBox *box = pp_ui_box_create(at->x - half_w - 8, at->y - half_h - 4, half_w + at->x + 8, half_h + at->y + 4, 255, 0, i, 1);
+                u32 color_a = NAT_AT(hud_word_table, i).first_word;
+                u32 color_b = NAT_AT(hud_word_table, i).second;
                 u8 first[4] = { (u8)(color_a >> 24), (u8)(color_a >> 16), (u8)(color_a >> 8), (u8)color_a };      /* the colours as the big-endian bytes of their words */
                 u8 second[4] = { (u8)(color_b >> 24), (u8)(color_b >> 16), (u8)(color_b >> 8), (u8)color_b };
 

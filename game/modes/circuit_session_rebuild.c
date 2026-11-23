@@ -14,10 +14,10 @@
  * bounded random helper.
  *
  * ROM: 0x800F34D8 (3568 bytes)
- * Native: no callee and no emulated frame. The session record is the loader's NlProfSession of the player's profile (the chain players[current].handle_48 ->
+ * Native: no callee and no emulated frame. The session record is the loader's NlProfSession of the player's profile (the chain players[current].profile ->
  * ProfileOwner, made by nat_profile_view_of from the typed chain: profile +1780 is `session`, its bytes +6 / +8 / +9 / +12 / +20 are f6 / b8 / b9 / w12 / bits); the generator is circuit.seed
- * (0x80154658); the schedule rows are circuit_schedule (track, direction, mirror) and arr_801543D8 (the two choices at +3 / +4); the standings rows are
- * gShadowTextureId (races, points, skill, h2, place, id); the skill rows are skill_rows; the result scale is arr_8011176C, which the ROM lays out in front of
+ * (0x80154658); the schedule rows are circuit_schedule (track, direction, mirror) and circuit_schedule (the two choices at +3 / +4); the standings rows are
+ * gShadowTextureId (races, points, skill, h2, place, id); the skill rows are skill_rows; the result scale is place_points, which the ROM lays out in front of
  * circuit_mode (a result value of 6 or 7 reads the first two track counts, as the original did); the order tables of the original's frame are two local arrays.
  * The exchanges the original did with three exclusive-ors are swaps (the two elements are never the same one).
  */
@@ -48,7 +48,7 @@ static u16 irand(u16 max)
 static s32 position_points(u32 position)
 {
     if (position < 6)
-        return arr_8011176C[position];
+        return place_points[position];
     return NAT_AT(circuit_mode, position - 6).track_count;
 }
 
@@ -66,7 +66,7 @@ static void schedule_random_row(s32 i, s32 n)
     if (i == 0)
         return;
     k = 0;
-    while ((row->track == circuit_schedule[i - 1].track && k < n) || NAT_AT(arr_80154FD0, row->track) == 4) {
+    while ((row->track == circuit_schedule[i - 1].track && k < n) || NAT_AT(track_use_count, row->track) == 4) {
         row->track = (u8)(row->track + 1);
         if (row->track >= n)
             row->track = 0;
@@ -104,15 +104,15 @@ void pp_circuit_session_rebuild(const ProfileOwner *owner)
 
     circuit.seed = info->w12;
     n = NAT_AT(circuit_mode, mode).track_count;
-    if (unk_80156994 == 0 && n >= 5)
+    if (expansion_pak == 0 && n >= 5)
         n = 5;
     if (mode == 3)
-        unk_80154640 = (s8)(n * 4);
+        circuit_race_count = (s8)(n * 4);
     else
-        unk_80154640 = (s8)(n * 2);
-    circuit.race_index = (s8)(info->b9 < unk_80154640 - 1 ? (s32)info->b9 : unk_80154640 - 1);
+        circuit_race_count = (s8)(n * 2);
+    circuit.race_index = (s8)(info->b9 < circuit_race_count - 1 ? (s32)info->b9 : circuit_race_count - 1);
     for (i = 0; i < n; i++)
-        NAT_AT(arr_80154FD0, i) = 0;
+        NAT_AT(track_use_count, i) = 0;
     cnt = 6 - num_humans;
     for (i = 0; i < cnt; i++) {
         s32 duplicate;
@@ -156,23 +156,23 @@ void pp_circuit_session_rebuild(const ProfileOwner *owner)
     for (i = 0; i <= circuit.race_index; i++) {
         if (mode == 3) {
             schedule_random_row(i, n);
-            NAT_AT(arr_80154FD0, circuit_schedule[i].track)++;
+            NAT_AT(track_use_count, circuit_schedule[i].track)++;
         } else {
             NAT_AT(circuit_schedule, i).track = (u8)pp_rem_s32(i, n);
             NAT_AT(circuit_schedule, i).direction = (u8)(i >= n);
         }
-        r = irand(NAT_AT(arr_80111794, mode).lo);
-        NAT_AT(arr_801543D8, i).unk_3 = (u8)(r < 4 ? 0 : (r < 7 ? 1 : (r < 9 ? 2 : 3)));
-        NAT_AT(arr_801543D8, i).unk_4 = (u8)irand(NAT_AT(arr_801117A4, mode).lo);
+        r = irand(NAT_AT(circuit_fog_roll_max, mode).lo);
+        NAT_AT(circuit_schedule, i).fog_level = (u8)(r < 4 ? 0 : (r < 7 ? 1 : (r < 9 ? 2 : 3)));
+        NAT_AT(circuit_schedule, i).wind_level = (u8)irand(NAT_AT(circuit_wind_roll_max, mode).lo);
     }
     m = 6 - (num_humans == 1 ? 0 : 2);
     for (i = 0; i < m; i++) {
         gShadowTextureId_t *racer = &NAT_AT(gShadowTextureId, i);
-        s32 port = NAT_AT(players, unk_801543D4).port;
+        s32 port = NAT_AT(players, current_player).port;
 
         racer->h2 = (u16)(info->f6 ? (s32)NAT_AT(circuit_score_rows, port).score[i] : 0);
         for (j = 0; j < info->b9; j++) {
-            if (info->f6 && j < NAT_AT(arr_80155140, port)) {
+            if (info->f6 && j < NAT_AT(code_race_count, port)) {
                 NAT_AT(racer->races, j) = 6;
                 NAT_AT(racer->points, j) = 0;
             } else {
@@ -183,7 +183,7 @@ void pp_circuit_session_rebuild(const ProfileOwner *owner)
                 racer->h2 = (u16)(racer->h2 + NAT_AT(racer->points, j));
             }
         }
-        for (; j < unk_80154640; j++) {
+        for (; j < circuit_race_count; j++) {
             NAT_AT(racer->races, j) = 6;
             NAT_AT(racer->points, j) = 0;
         }
@@ -192,7 +192,7 @@ void pp_circuit_session_rebuild(const ProfileOwner *owner)
         gShadowTextureId_t *racer = &NAT_AT(gShadowTextureId, i);
 
         racer->h2 = 0;
-        for (j = 0; j < unk_80154640; j++) {
+        for (j = 0; j < circuit_race_count; j++) {
             NAT_AT(racer->races, j) = 6;
             NAT_AT(racer->points, j) = 0;
         }
@@ -217,5 +217,5 @@ void circuit_session_rebuild(void)
 {
     ProfileView view;
 
-    pp_circuit_session_rebuild(unk_801543D4 < 4 ? nat_profile_view_of(&view, players[unk_801543D4].handle_48) : NULL);
+    pp_circuit_session_rebuild(current_player < 4 ? nat_profile_view_of(&view, players[current_player].profile) : NULL);
 }

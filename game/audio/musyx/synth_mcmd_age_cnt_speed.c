@@ -9,12 +9,12 @@
 #include "native/types.h"
 #include "native/nat.h"
 
-u8 pp_synth_mcmd_age_cnt_speed(VoiceState *state, cmd_t *command);
+u8 pp_synth_mcmd_age_cnt_speed(VoiceState *state, MacroCommand *command);
 
 /* The age counter is 24.8 fixed point; the speed is its whole part divided by the command's time. */
-u8 pp_synth_mcmd_age_cnt_speed(VoiceState *state, cmd_t *command)
+u8 pp_synth_mcmd_age_cnt_speed(VoiceState *state, MacroCommand *command)
 {
-    u32 divisor = command->unk_4;
+    u32 divisor = command->word1;
     if (divisor != 0)
         state->ageSpeed2C = (u16)pp_div_u32(state->age28 >> 8, divisor);
     else

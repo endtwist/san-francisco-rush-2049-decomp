@@ -97,11 +97,11 @@ s32 race_replay_step(s32 player, f32 *dt_out)
             car->flagB = 0;
             car->steer = 0.0f;
             car->gas = 0.0f;
-            car->brake_728 = 0.0f;
+            car->mainin_brake = 0.0f;
         } else {
             u32 n;
 
-            car->gear_730 = (s8)((stream_get(rec, pos) & 7) - 1);
+            car->mainin_gear = (s8)((stream_get(rec, pos) & 7) - 1);
             car->flagA = (s8)((stream_get(rec, rec->head) & 8) >> 3);
             car->flagB = (s8)((stream_get(rec, rec->head) & 0x10) >> 4);
             n = rec->tail;
@@ -109,7 +109,7 @@ s32 race_replay_step(s32 player, f32 *dt_out)
             n = rec->tail;
             car->gas = (f32)(stream_get(rec, rec->head + n + n) >> 4) / 15.0f;
             n = rec->tail;
-            car->brake_728 = (f32)(stream_get(rec, rec->head + n + n) & 15) / 15.0f;
+            car->mainin_brake = (f32)(stream_get(rec, rec->head + n + n) & 15) / 15.0f;
             rec->head = rec->head + 1;
         }
         rate = rec->tick_len;
@@ -124,18 +124,18 @@ s32 race_replay_step(s32 player, f32 *dt_out)
         u32 brake;
         u32 gas;
 
-        if (NAT_AT(game_car, player).place_locked_EF != 0)
+        if (NAT_AT(game_car, player).place_locked != 0)
             return 0;
         pos = rec->head;
         if (!(pos < rec->tail))
             return 0;
-        stream_put(rec, pos, (u8)(((u32)car->flagB << 4) | (u32)(car->gear_730 + 1) | ((u32)car->flagA << 3)));
+        stream_put(rec, pos, (u8)(((u32)car->flagB << 4) | (u32)(car->mainin_gear + 1) | ((u32)car->flagA << 3)));
         st = car->steer * 127.0f;
         r = st < 0.0f ? car->steer * 127.0f - 0.5f : car->steer * 127.0f + 0.5f;
         n = rec->tail;
         stream_put(rec, rec->head + n, (u8)pp_f2i_s32(r));
         n = rec->tail;
-        brake = pp_f2i_u32(car->brake_728 * 15.0f + 0.5f) & 0xFFu;
+        brake = pp_f2i_u32(car->mainin_brake * 15.0f + 0.5f) & 0xFFu;
         gas = pp_f2i_u32(car->gas * 15.0f + 0.5f);
         stream_put(rec, rec->head + n + n, (u8)(brake | (gas << 4)));
         rec->head = rec->head + 1;

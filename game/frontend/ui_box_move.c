@@ -13,9 +13,9 @@
 #include "hud/blit_native.h"
 
 /* Moves a UI box record (as ui_box_create makes it): the five blits that draw it are the four edges and the fill, parts[0] .. parts[4]. */
-void pp_ui_box_move_record(const arr_80116DE4_t *box, s32 x1, s32 y1, s32 x2, s32 y2);
+void pp_ui_box_move_record(const UiBox *box, s32 x1, s32 y1, s32 x2, s32 y2);
 
-void pp_ui_box_move_record(const arr_80116DE4_t *box, s32 x1, s32 y1, s32 x2, s32 y2)
+void pp_ui_box_move_record(const UiBox *box, s32 x1, s32 y1, s32 x2, s32 y2)
 {
     Blit *const *part = box->parts;
     s32 i;
@@ -57,7 +57,7 @@ void pp_ui_box_move_record(const arr_80116DE4_t *box, s32 x1, s32 y1, s32 x2, s3
 PPRet pp_thunk_ui_box_move(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_ui_box_move_record((const arr_80116DE4_t *)nat_ptr(a[0].v.i), (s32)a[1].v.i, (s32)a[2].v.i, (s32)a[3].v.i, (s32)a[4].v.i);
+    pp_ui_box_move_record((const UiBox *)nat_ptr(a[0].v.i), (s32)a[1].v.i, (s32)a[2].v.i, (s32)a[3].v.i, (s32)a[4].v.i);
     return r;
 }
 const PPPortInfo pp_info_ui_box_move = { "ui_box_move", 0x800B39BCu, "iiiii", 'v', 32, pp_thunk_ui_box_move, 'g' };

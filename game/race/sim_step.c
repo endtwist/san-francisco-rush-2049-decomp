@@ -111,7 +111,7 @@ void race_sim_step(void)
         z = car->reckon_RWA_z;
         xy = x * x + y * y;
         zz = z * z;
-        car->magvel_3F0 = sqrtf(zz + xy);
+        car->magvel = sqrtf(zz + xy);
     }
 
     car_controls();
@@ -122,7 +122,7 @@ void race_sim_step(void)
     n = 0;
     for (p = 0; p < local_player_count; p++) {
         const PlayerRec *player = &NAT_AT(players, p);
-        Car *car = &NAT_AT(cars, player->raw_0);
+        Car *car = &NAT_AT(cars, player->car_slot);
         s32 again = 0;
 
         for (;;) {
@@ -149,24 +149,24 @@ void race_sim_step(void)
                 if ((mode != GAME_MODE_BATTLE || car->enabled != 0)
                     && (gstate & GSTATE_RACING)
                     && car->respawn == -1) {
-                    const CarData *rec = &NAT_AT(game_car, player->raw_0);
+                    const CarData *rec = &NAT_AT(game_car, player->car_slot);
 
-                    if (rec->place_locked_EF == 0 && rec->pl_excluded == 0 && race_over.unk_0_0 == 0) {
+                    if (rec->place_locked == 0 && rec->pl_excluded == 0 && race_over.flag == 0) {
                         s32 go = 1;
 
                         if (elimination_rule != 0)
-                            go = car->magvel_3F0 < RESET_SPEED_LIMIT && rec->clear == 0;
+                            go = car->magvel < RESET_SPEED_LIMIT && rec->clear == 0;
                         if (go) {
                             if (mode == GAME_MODE_STUNT)
                                 pp_stunt_abort(p);
-                            car->state_6CC = 1;
-                            car_respawn_start(player->raw_0, 0);
+                            car->reset_requested = 1;
+                            car_respawn_start(player->car_slot, 0);
                         }
                     }
                 }
             }
 
-            ci = player->raw_0;
+            ci = player->car_slot;
             if (NAT_AT(game_car, ci).pl_excluded < 2)
                 car_update(ci);
             else
@@ -186,7 +186,7 @@ void race_sim_step(void)
     row = ai_sched_row;
     if (NAT_AT(ai_schedule, row * 3 + col) == -1) {
         ai_sched_col = 0;
-        ai_sched_row = track_801527A4.sched_row;
+        ai_sched_row = track_state_block.sched_row;
         row = ai_sched_row;
     }
     per_tick = NAT_AT(ai_schedule, row * 3 + ai_sched_col);
@@ -194,16 +194,16 @@ void race_sim_step(void)
         s16 k;
 
         for (k = 0; k < per_tick; k = (s16)(k + 1)) {
-            Car *car = &NAT_AT(cars, NAT_AT(ai_list, track_801527A4.ai_cursor).car_index_0);
+            Car *car = &NAT_AT(cars, NAT_AT(ai_list, track_state_block.ai_cursor).car_index);
 
             car_timebase(car, tick_length);
-            car_update(car->slot_7C6);
-            track_801527A4.ai_cursor = (s16)(track_801527A4.ai_cursor + 1);
-            if (!(track_801527A4.ai_cursor < ai_count))
-                track_801527A4.ai_cursor = 0;
+            car_update(car->slot);
+            track_state_block.ai_cursor = (s16)(track_state_block.ai_cursor + 1);
+            if (!(track_state_block.ai_cursor < ai_count))
+                track_state_block.ai_cursor = 0;
         }
     }
-    if (track_801527A4.ai_cursor == 0)
+    if (track_state_block.ai_cursor == 0)
         pp_players_race_update();
     pp_snd_listeners_update();
 }

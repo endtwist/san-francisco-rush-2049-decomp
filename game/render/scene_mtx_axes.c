@@ -36,9 +36,9 @@ s32 scene_mtx_axes(s32 view, const f32 (*axes)[4], const f32 *pos, u32 *out, f32
     } else {
         const View *v = &NAT_AT(views, view);
 
-        x = pos[0] - v->pos_24[0];
-        y = pos[1] - v->pos_24[1];
-        z = pos[2] - v->pos_24[2];
+        x = pos[0] - v->eye[0];
+        y = pos[1] - v->eye[1];
+        z = pos[2] - v->eye[2];
     }
     if (x <= -2048.0f || x >= 2048.0f)
         return 0;

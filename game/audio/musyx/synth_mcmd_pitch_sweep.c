@@ -14,7 +14,7 @@
 #include "native/nat_idx.h"
 #include "rom_calls.h"
 u32 pp_hwFrq2Pitch(u32 rate);
-u8 pp_synth_mcmd_wait(VoiceState *state, cmd_t *command);
+u8 pp_synth_mcmd_wait(VoiceState *state, MacroCommand *command);
 
 u8 pp_synth_mcmd_pitch_sweep(VoiceState *state, MacroCommand *command, s32 index);
 

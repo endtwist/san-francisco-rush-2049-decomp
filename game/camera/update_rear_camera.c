@@ -24,7 +24,7 @@
 #include "native/nat.h"
 
 /* V_A4[1] and V_A4[2] are the words at +168 and +172 of the car record */
-_Static_assert(offsetof(CarData, V_A4) + sizeof(f32) == 168, "CarData.V_A4 is not at +164");
+_Static_assert(offsetof(CarData, V) + sizeof(f32) == 168, "CarData.V_A4 is not at +164");
 
 void update_rear_camera(const CarData *car, f32 ab, f32 AB, f32 *camoff);
 void (vec3_mul_mat3)(const f32 *vec, f32 *out, const f32 *mat);
@@ -45,11 +45,11 @@ void update_rear_camera(const CarData *car, f32 ab, f32 AB, f32 *camoff)
     f32 magvel;
     s32 pl;
 
-    pl = car->slot_35C;
+    pl = car->view_slot;
     if (car->render_state == 8)
         magvel = (f32)0;
     else
-        magvel = sqrtf(car->dir_14[0] * car->dir_14[0] + car->dir_14[2] * car->dir_14[2]);
+        magvel = sqrtf(car->vel[0] * car->vel[0] + car->vel[2] * car->vel[2]);
     if (magvel <= 1.0e2f) {
         u[0] = 0.0f;
         u[1] = AB;
@@ -65,16 +65,16 @@ void update_rear_camera(const CarData *car, f32 ab, f32 AB, f32 *camoff)
     }
     if (magvel > (f32)1) {
         if (car->render_state == 4) {
-            u[0] = car->V_A4[2];
-            u[1] = car->V_A4[1];
+            u[0] = car->V[2];
+            u[1] = car->V[1];
             u[2] = 0.0f;
             (vec3_mul_mat3)(u, v, car->matrix);
             v[0] = -v[0];
             v[2] = -v[2];
         } else {
-            v[0] = car->dir_14[0];
-            v[1] = car->dir_14[1];
-            v[2] = car->dir_14[2];
+            v[0] = car->vel[0];
+            v[1] = car->vel[1];
+            v[2] = car->vel[2];
             if (ab < (f32)0)
                 v[1] = -v[1];
             (mat3_mul_vec3)(v, u, car->matrix);

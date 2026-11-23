@@ -4,7 +4,7 @@
  * Sets each view's fog and clip range from per-player-count tables (0x8011E810
  * and 0x8011E7F0) and adjusts them.
  *
- * Native: the view is arr_8017A510[index], the three tables are the roots view_clip_tab (s16: fog distance, then near clip 16 words on) and
+ * Native: the view is view_projections[index], the three tables are the roots view_clip_tab (s16: fog distance, then near clip 16 words on) and
  * view_fog_tab (f32), indexed by num_humans * 4 + sel as the original's byte offsets num_humans * 8 + sel * 2 and num_humans * 16 + sel * 4
  * come to; every index is bounded by its table. The per-track region list is fog_region_tab.list[track] (a FogRegionList: regions ended by a zero
  * radius, at most 32; the retail data holds null pointers there, so the lists are not exercised by any recorded call). pos is the three floats of a
@@ -23,7 +23,7 @@ void view_fog_update(s32 index, const f32 *pos);
 /* view_fog_update @ 0x800AB18C */
 void view_fog_update(s32 index, const f32 *pos)
 {
-    arr_8017A510_t *view;
+    ViewDesc *view;
     const FogRegionList *region;
     s32 i;
     s32 nearest;
@@ -34,9 +34,9 @@ void view_fog_update(s32 index, const f32 *pos)
     f32 ratio;
     s32 row;
 
-    if (unk_8013F1D8) {
-        view = &arr_8017A510[NAT_IDX(index, 4)];
-        row = num_humans * 4 + unk_8013F1D8;     /* the word of the first table; the near clip table starts 16 words on */
+    if (fog_level) {
+        view = &view_projections[NAT_IDX(index, 4)];
+        row = num_humans * 4 + fog_level;     /* the word of the first table; the near clip table starts 16 words on */
         view->near_clip = (u16)view_clip_tab.w[NAT_IDX(16 + row, 36)];
         view->far_clip = 1000;
         view->fog = (f32)view_clip_tab.w[NAT_IDX(row, 36)];

@@ -31,11 +31,11 @@ static void pp_seq_notes_release(SequenceContext *state)
         while (node->next != NULL) {
             node = node->next;
         }
-        if (seq_80043EB0.note_free_list != NULL) {
-            node->next = seq_80043EB0.note_free_list;
-            seq_80043EB0.note_free_list->previous = node;
+        if (seq_free_notes.note_free_list != NULL) {
+            node->next = seq_free_notes.note_free_list;
+            seq_free_notes.note_free_list->previous = node;
         }
-        seq_80043EB0.note_free_list = state->note_head;
+        seq_free_notes.note_free_list = state->note_head;
         state->note_head = NULL;
     }
     node = state->note_tail;
@@ -43,11 +43,11 @@ static void pp_seq_notes_release(SequenceContext *state)
         while (node->next != NULL) {
             node = node->next;
         }
-        if (seq_80043EB0.note_free_list != NULL) {
-            node->next = seq_80043EB0.note_free_list;
-            seq_80043EB0.note_free_list->previous = node;
+        if (seq_free_notes.note_free_list != NULL) {
+            node->next = seq_free_notes.note_free_list;
+            seq_free_notes.note_free_list->previous = node;
         }
-        seq_80043EB0.note_free_list = state->note_tail;
+        seq_free_notes.note_free_list = state->note_tail;
         state->note_tail = NULL;
     }
 }

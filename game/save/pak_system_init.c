@@ -24,7 +24,7 @@ void pp_pak_insert_poll(void);        /* save/pak_insert_poll.c */
 
 void pp_pak_system_init(s32 mode);
 
-NAT_LIST_CHECK(pak_801460E0_t, head, tail);
+NAT_LIST_CHECK(pak_note_free_list_t, head, tail);
 
 /* The pak system: the error callback (a ROM code address, a callback id until the callee is converted), the free list of 64 note handles
  * (pak_note_handles bound to pak_notes, heap_types.spec) built with pp_list_insert_before, the four port lists, the port records, the
@@ -34,15 +34,15 @@ void pp_pak_system_init(s32 mode)
     s32 i;
     s32 port;
 
-    pak_80144008.error_callback = (u32)mode;
-    pak_801460E0.indirect = 1;
-    pak_801460E0.doubly = 1;
-    pak_801460E0.count = 0;
-    pak_801460E0.tail = NULL;
-    pak_801460E0.head = NULL;
+    pak_error_hook.error_callback = (u32)mode;
+    pak_note_free_list.indirect = 1;
+    pak_note_free_list.doubly = 1;
+    pak_note_free_list.count = 0;
+    pak_note_free_list.tail = NULL;
+    pak_note_free_list.head = NULL;
     for (i = 0; i < 64; i++) {
         pak_note_handles[i].note = &pak_notes[i];
-        pp_list_insert_before((NatList *)&pak_801460E0, &pak_note_handles[i], pak_801460E0.head);
+        pp_list_insert_before((NatList *)&pak_note_free_list, &pak_note_handles[i], pak_note_free_list.head);
     }
     for (port = 0; port < 4; port++) {
         pak_note_lists[port].indirect = 1;
@@ -50,7 +50,7 @@ void pp_pak_system_init(s32 mode)
         pak_note_lists[port].head = NULL;
         pak_note_lists[port].tail = NULL;
         pak_note_lists[port].count = 0;
-        paks[port].retained_5 = 0;
+        paks[port].faulted = 0;
         pp_pak_state_reset((u8)port);
     }
     osCreateThread(nat_thread(NAT_T_PAK), 2, rumble_thread_main, NULL, NULL, 6);

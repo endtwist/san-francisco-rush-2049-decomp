@@ -24,17 +24,17 @@ s32 pp_dataInsertCurve(u16 id, const u8 *payload)
     s32 i;
     s32 j;
     CurveEntry *entry;
-    MX_CHECK_COUNT(data_registry_800385A0.curve_count, curve_table);
+    MX_CHECK_COUNT(data_sample_registry.curve_count, curve_table);
     pp_hwDisableIrq();
-    for (i = 0; i < data_registry_800385A0.curve_count && curve_table[i].id < id; ++i) {}
-    if (i < data_registry_800385A0.curve_count) {
+    for (i = 0; i < data_sample_registry.curve_count && curve_table[i].id < id; ++i) {}
+    if (i < data_sample_registry.curve_count) {
         entry = &curve_table[i];
         if (entry->id != id) {
-            if (data_registry_800385A0.curve_count < 2048) {
-                for (j = data_registry_800385A0.curve_count - 1; j >= i; --j) {
+            if (data_sample_registry.curve_count < 2048) {
+                for (j = data_sample_registry.curve_count - 1; j >= i; --j) {
                     curve_table[j + 1] = curve_table[j];
                 }
-                data_registry_800385A0.curve_count = data_registry_800385A0.curve_count + 1;
+                data_sample_registry.curve_count = data_sample_registry.curve_count + 1;
             } else {
                 pp_hwEnableIrq();
                 return 0;
@@ -44,10 +44,10 @@ s32 pp_dataInsertCurve(u16 id, const u8 *payload)
             entry->references = (u16)(entry->references + 1);
             return 0;
         }
-    } else if (data_registry_800385A0.curve_count < 2048) {
+    } else if (data_sample_registry.curve_count < 2048) {
         MX_CHECK(i, curve_table);
         entry = &curve_table[i];
-        data_registry_800385A0.curve_count = data_registry_800385A0.curve_count + 1;
+        data_sample_registry.curve_count = data_sample_registry.curve_count + 1;
     } else {
         pp_hwEnableIrq();
         return 0;

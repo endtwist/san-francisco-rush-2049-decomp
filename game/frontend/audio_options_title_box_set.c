@@ -6,7 +6,7 @@
  *
  * ROM: 0x800D67C0 (332 bytes)
  * Native: the frame buffer (80 bytes) is a local array (nat_frame_local); the strings are `const u8 *` of the language table (native/nat_str.h) passed on as addresses to the callees that still take them;
- * the box handle is audio_options.title_box; the lock word is arr_801461C0[4].
+ * the box handle is audio_options.title_box; the lock word is ghost_port_status[4].
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -15,13 +15,13 @@
 #include "native/nat_buf.h"
 #include "native/nat_str.h"
 #include "render/rdl_text.h"
-arr_80116DE4_t * pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
+UiBox * pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
 s32 pp_text_width(const u8 *str, s16 maxlen);
 
 s32 pp_text_font_set(s32 selection);
 s16 pp_text_line_height(void);
 
-void pp_ui_box_move_record(const arr_80116DE4_t *box, s32 x1, s32 y1, s32 x2, s32 y2);   /* frontend/ui_box_move.c */
+void pp_ui_box_move_record(const UiBox *box, s32 x1, s32 y1, s32 x2, s32 y2);   /* frontend/ui_box_move.c */
 
 void pp_audio_options_title_box_set(void);
 s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
@@ -36,7 +36,7 @@ void pp_audio_options_title_box_set(void)
     pp_text_font_set(13);
     nat_text_lock_give();
     if (audio_options.controller_flag) {
-        const RdlArg args[] = { { 'i', { .i = (s32)(unk_8015698C + 1) } }, { 'p', { .p = nat_str_entry(lang_text.strs, 233 * 4u) } }, { 0, { 0 } } };
+        const RdlArg args[] = { { 'i', { .i = (s32)(menu_player + 1) } }, { 'p', { .p = nat_str_entry(lang_text.strs, 233 * 4u) } }, { 0, { 0 } } };
 
         pp_text_sprintf(buf, fmt_audio_box, args);
         w = pp_text_width(buf, -1);

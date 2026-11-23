@@ -59,7 +59,7 @@ void movcoll_rotate(s32 tag, const f32 *origin, const f32 (*m1)[3], const f32 (*
     memset(mat2, 0, sizeof mat2);
     memset(va, 0, sizeof va);
     memset(vb, 0, sizeof vb);
-    for (i = 0; i < movcoll_item_count.unk_0_0; i++) {
+    for (i = 0; i < movcoll_item_count.count; i++) {
         const MovcollItem *item = movcoll_item(i);
 
         if (tag == item->id) {

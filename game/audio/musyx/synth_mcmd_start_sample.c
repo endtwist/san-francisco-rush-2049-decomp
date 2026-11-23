@@ -10,7 +10,7 @@
  * flag 0x200), the sample info and address are stored in the voice (offsets
  * 0x5C and 0x58) and flag 0x20 (start pending) is set.
  *
- * Native: the sample is the SampleInfo record unk_80056208 (the lookup's out parameter, handed on to hwInitSamplePlayback), the voice
+ * Native: the sample is the SampleInfo record sample_info (the lookup's out parameter, handed on to hwInitSamplePlayback), the voice
  * state and the command are typed records; the two words stored into the voice are the SampleInfo's rate word and its data word
  * (the data word is the sample's SampleSource word, nl_samplebank.h).
  *
@@ -20,32 +20,32 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
-void pp_hwInitSamplePlayback(u32 index, const unk_80056208_t *sample, u8 reset);
-s32 pp_dataGetSample(u16 identifier, unk_80056208_t *sample);
+void pp_hwInitSamplePlayback(u32 index, const SampleInfo *sample, u8 reset);
+s32 pp_dataGetSample(u16 identifier, SampleInfo *sample);
 
-u8 pp_synth_mcmd_start_sample(VoiceState *state, cmd_t *command);
+u8 pp_synth_mcmd_start_sample(VoiceState *state, MacroCommand *command);
 
-u8 pp_synth_mcmd_start_sample(VoiceState *state, cmd_t *command)
+u8 pp_synth_mcmd_start_sample(VoiceState *state, MacroCommand *command)
 {
-    if (pp_dataGetSample((u16)(command->unk_0 >> 8), &unk_80056208) == 0) {
-        switch ((s32)(u8)(command->unk_0 >> 24)) {
+    if (pp_dataGetSample((u16)(command->word0 >> 8), &sample_info) == 0) {
+        switch ((s32)(u8)(command->word0 >> 24)) {
         case 0:
-            unk_80056208.offset = command->unk_4;
+            sample_info.offset = command->word1;
             break;
         case 1:
-            unk_80056208.offset = pp_div_u32(command->unk_4 * (127u - (state->volume30 >> 16)), 127u);
+            sample_info.offset = pp_div_u32(command->word1 * (127u - (state->volume30 >> 16)), 127u);
             break;
         case 2:
-            unk_80056208.offset = pp_div_u32(command->unk_4 * (state->volume30 >> 16), 127u);
+            sample_info.offset = pp_div_u32(command->word1 * (state->volume30 >> 16), 127u);
             break;
         default:
-            unk_80056208.offset = 0;
+            sample_info.offset = 0;
         }
-        if (unk_80056208.offset >= unk_80056208.length)
-            unk_80056208.offset = unk_80056208.length - 1;
-        pp_hwInitSamplePlayback(state->identifier & 255, &unk_80056208, (u8)((state->flags & 512) == 0));
-        state->pitch5C = unk_80056208.frequency;
-        state->sample_data58 = unk_80056208.data;
+        if (sample_info.offset >= sample_info.length)
+            sample_info.offset = sample_info.length - 1;
+        pp_hwInitSamplePlayback(state->identifier & 255, &sample_info, (u8)((state->flags & 512) == 0));
+        state->pitch5C = sample_info.frequency;
+        state->sample_data58 = sample_info.data;
         state->flags |= 32;
     }
     return 0;

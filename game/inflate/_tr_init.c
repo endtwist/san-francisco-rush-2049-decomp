@@ -24,7 +24,7 @@ void _tr_init(internal_state *s);
 void init_block(internal_state *s);
 void gen_codes(ct_data_s *tree, s32 max_code, const u16 *bl_count);
 
-/* zlib tr_static_init: builds the static length, distance and Huffman tables once (the flag unk_8011EA10 is zlib's static_init_done) */
+/* zlib tr_static_init: builds the static length, distance and Huffman tables once (the flag static_init_done is zlib's static_init_done) */
 static void tr_static_init(void)
 {
     u16 bl_count[16];
@@ -34,25 +34,25 @@ static void tr_static_init(void)
     s32 code;
     s32 dist;
 
-    if (unk_8011EA10)
+    if (static_init_done)
         return;
     length = 0;
     for (code = 0; code < LENGTH_CODES - 1; code++) {
-        arr_80152578[code] = length;
-        for (n = 0; n < (1 << (arr_8011E888[code] & 31)); n++)
+        base_length[code] = length;
+        for (n = 0; n < (1 << (extra_lbits[code] & 31)); n++)
             zlib_length_code[length++].code = (u8)code;
     }
     zlib_length_code[length - 1].code = (u8)code;
     dist = 0;
     for (code = 0; code < 16; code++) {
-        arr_80152600[code] = dist;
-        for (n = 0; n < (1 << (arr_8011E8FC[code] & 31)); n++)
+        base_dist[code] = dist;
+        for (n = 0; n < (1 << (extra_dbits[code] & 31)); n++)
             zlib_dist_code[dist++].code = (u8)code;
     }
     dist = dist >> 7;
     for (; code < D_CODES; code++) {
-        arr_80152600[code] = dist << 7;
-        for (n = 0; n < (1 << ((arr_8011E8FC[code] - 7) & 31)); n++)
+        base_dist[code] = dist << 7;
+        for (n = 0; n < (1 << ((extra_dbits[code] - 7) & 31)); n++)
             zlib_dist_code[256 + dist++].code = (u8)code;
     }
     for (bits = 0; bits <= 15; bits++)
@@ -71,7 +71,7 @@ static void tr_static_init(void)
         ct_len(static_dtree[n]) = 5;
         ct_code(static_dtree[n]) = (u16)bi_reverse((u32)n, 5);
     }
-    unk_8011EA10 = 1;
+    static_init_done = 1;
 }
 
 /* _tr_init @ 0x800AAB3C */

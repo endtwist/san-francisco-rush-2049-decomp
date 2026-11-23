@@ -33,7 +33,7 @@ void pp_impact_state_reset(s16 slot)
     pp_snd_free(NAT_AT(impact_snd_handle, slot));
     NAT_AT(impact_snd_handle, slot) = -1;
     NAT_AT(impact_scrape_state, slot) = 0;
-    NAT_AT(impact_state_80140B10, slot).scrape_time = 0.0f;
+    NAT_AT(impact_scrape_timers, slot).scrape_time = 0.0f;
     NAT_AT(impact_hit_time, slot) = 0.0f;
     NAT_AT(impact_kind_time, slot) = 0.0f;
 }

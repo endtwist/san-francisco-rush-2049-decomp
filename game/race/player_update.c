@@ -12,7 +12,7 @@
  *
  * ROM: 0x800EB90C (2000 bytes)
  * Native: the viewports are views[] (the car of a viewport is View.player), the car records game_car[] (CarData: render_state is the camera view
- * mode, slot_35C the viewport of the car) and cars[] (Car), the pad words p1_cur_words / edge words, the per-viewport tables cam_hold (the fourth viewport's word is arr_801106C0[0]), vec,
+ * mode, slot_35C the viewport of the car) and cars[] (Car), the pad words p1_cur_words / edge words, the per-viewport tables cam_hold (the fourth viewport's word is cheat_frame_scale_table[0]), vec,
  * wheel_contact_count and wheel_contact_avg, the car models models[].obj (Xform). The camera functions init_view3, profile_view_set, blink_resurrecting_cars,
  * mat3_copy are called directly; init_camera_on_track_for and setcamview_for gather the road and the profile and call the typed functions.
  *
@@ -34,17 +34,17 @@ f32 pp_shim_viGetTimeToDeadline(void);                   /* runtime/shims/shims.
 
 static u32 lcg(void)
 {
-    u32 x = (u32)seed.unk_0_0 * 0x41C64E6Du + 0x3039u;
+    u32 x = (u32)seed.state * 0x41C64E6Du + 0x3039u;
 
-    seed.unk_0_0 = (s32)x;
+    seed.state = (s32)x;
     return x;
 }
 
-/* the hold time of viewport s: cam_hold has three words, the fourth viewport's word is the first entry of arr_801106C0 */
+/* the hold time of viewport s: cam_hold has three words, the fourth viewport's word is the first entry of cheat_frame_scale_table */
 static f32 *hold_time(s32 s)
 {
     if (s == 3)
-        return &arr_801106C0[0];
+        return &cheat_frame_scale_table[0];
     return &NAT_AT(cam_hold, s).time;
 }
 
@@ -69,26 +69,26 @@ static void viewed_car_cycle(void)
     s32 v = (u8)NAT_AT(views, 0).player;
     CarData *rec = &NAT_AT(game_car, v);
 
-    rec->slot_35C = -1;
+    rec->view_slot = -1;
     for (;;) {
         v++;
-        if (!(v < track_801527A4.nslots)) {
+        if (!(v < track_state_block.nslots)) {
             v = 0;
         }
         rec = &NAT_AT(game_car, v);
-        if (NAT_AT(cars, v).in_game_7C8 != 0)
+        if (NAT_AT(cars, v).in_game != 0)
             break;
-        if (rec->slot_35C >= 0)
+        if (rec->view_slot >= 0)
             break;
     }
-    rec->slot_35C = 0;
+    rec->view_slot = 0;
     NAT_AT(views, 0).player = (u8)v;
 }
 
 static s32 attract_camera(CarData *rec, s32 s, s32 m)
 {
     f32 clock = race_clock;
-    f32 t0 = NAT_AT(unk_801106A0.last_clock, s);
+    f32 t0 = NAT_AT(cam_y_damp_misc.last_clock, s);
     u32 r1;
     u32 r2;
     f32 a;
@@ -99,7 +99,7 @@ static s32 attract_camera(CarData *rec, s32 s, s32 m)
         return m;
     if (!(pp_shim_viGetTimeToDeadline() > 3.0f))
         return m;
-    NAT_AT(unk_801106A0.last_clock, s) = race_clock;
+    NAT_AT(cam_y_damp_misc.last_clock, s) = race_clock;
     r1 = lcg();
     r2 = lcg();
     a = (f32)(s32)((r1 >> 16) & 0x7FFF) * 1.0f / 32768.0f;
@@ -131,19 +131,19 @@ static s32 pad_camera(PlayerRec *in, CarData *rec, s32 m)
     m++;
     if (!(m < 4))
         m = 0;
-    handle = in->handle_48 != NULL ? in->handle_48->object : NULL;
+    handle = in->profile != NULL ? in->profile->object : NULL;
     if (handle != NULL && handle->next != NULL)
-        pp_profile_view_set((ProfileRef *)in->handle_48, (u8)m);
+        pp_profile_view_set((ProfileRef *)in->profile, (u8)m);
     if (m == 1) {
-        zero_vec(&NAT_AT(vec, rec->slot_35C));
+        zero_vec(&NAT_AT(vec, rec->view_slot));
     } else if (m == 2) {
         View *cam;
 
         init_view3(rec);
-        cam = &NAT_AT(views, rec->slot_35C);
-        cam->v84_84[0] = rec->pos[0];
-        cam->v84_84[1] = rec->pos[1] + 1.0f;
-        cam->v84_84[2] = rec->pos[2];
+        cam = &NAT_AT(views, rec->view_slot);
+        cam->eye_smoothed[0] = rec->pos[0];
+        cam->eye_smoothed[1] = rec->pos[1] + 1.0f;
+        cam->eye_smoothed[2] = rec->pos[2];
     } else if (m == 3) {
         init_view3(rec);
     }
@@ -152,7 +152,7 @@ static s32 pad_camera(PlayerRec *in, CarData *rec, s32 m)
 
 static void wheel_contacts(const Car *car, s32 s)
 {
-    const f32 suscomp[4] = { car->suscomp_0, car->suscomp_1_5D0, car->suscomp_2, car->suscomp_3 };
+    const f32 suscomp[4] = { car->suscomp_0, car->suscomp_1, car->suscomp_2, car->suscomp_3 };
     s32 w;
     s32 n;
 
@@ -177,7 +177,7 @@ void race_player_update(void)
     s32 v;
     s32 i;
 
-    if (game_mode == 2 && (p1_cur_words[1] & 2u) && (unk_80156998[1] & 4u))
+    if (game_mode == 2 && (p1_cur_words[1] & 2u) && (pad_edge_latched[1] & 4u))
         viewed_car_cycle();
 
     for (v = 0; v < nplayers; v++) {
@@ -187,7 +187,7 @@ void race_player_update(void)
         CarData *rec = &NAT_AT(game_car, c);
         Car *car = &NAT_AT(cars, c);
         s32 m = rec->render_state;
-        s32 s = rec->slot_35C;
+        s32 s = rec->view_slot;
 
         if (gstate & 8u)
             m = attract_camera(rec, s, m);
@@ -209,9 +209,9 @@ void race_player_update(void)
         Xform *obj;
         f32 y;
 
-        if (car->in_game_7C8 == 0)
+        if (car->in_game == 0)
             continue;
-        model = rec->model_F4;
+        model = rec->objnum;
         if (model < 0 || car->kind == 2 || car->hide_car_7DF_ != 0)
             continue;
         obj = NAT_AT(models, (s16)model).obj;

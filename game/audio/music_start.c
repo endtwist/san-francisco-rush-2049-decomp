@@ -39,7 +39,7 @@ void pp_music_start(s32 arg0, s32 arg1)
             pp_res_slot_activate(music_state.resource_slot);
             music_song_data = pp_res_slot_data_get(music_state.resource_slot);
             group = song_table[NAT_IDX(arg0, 16)].group_id;
-            (void)pp_sndPushGroup(mxr_ptr(audio_groups_data), group, sample_bank_rom_offset, mxr_ptr(audio_records_data), mxr_ptr(unk_801526D8.unk_0));
+            (void)pp_sndPushGroup(mxr_ptr(audio_groups_data), group, sample_bank_rom_offset, mxr_ptr(audio_records_data), mxr_ptr(audio_and_road_data.audio_resources));
             music.song_handle = pp_sndSeqPlayEx(group, (u16)arg0, mxr_ptr(music_song_data), NULL);
             music_state.current_song = arg0;
         }

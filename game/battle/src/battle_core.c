@@ -70,7 +70,7 @@ static const char *const icon_sprite_names[5] = { "WFX_SHLDRIP01", "WFX_SHLDRIP0
 /* the bank the resources are looked up in */
 static s8 resource_bank(void)
 {
-    return (s8)(lang.unk_0_0 - 1);
+    return (s8)(lang.language - 1);
 }
 
 /* Initialise the particle pool (50 nodes of 0x40 bytes) and the trail pool (150 nodes of 0x1C bytes). */
@@ -203,7 +203,7 @@ void battle_hit_event(s32 a0, s32 a1, s32 a2)
 
     if (c < 0) {
         battle_score_add(a, b, c);
-        if (options.unk_28 == 0)
+        if (options.battle_penalty_option == 0)
             return;
         if (BATTLE_PLAYER(a)->pl_3a3 <= 0) {
             BATTLE_PLAYER(a)->pl_3a3 = 0;

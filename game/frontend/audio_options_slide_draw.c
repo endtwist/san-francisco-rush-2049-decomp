@@ -5,7 +5,7 @@
  * printed with sprintf or text_strcpy into a stack buffer and upper-cased. Text positions come from title_pos_calc (fifth argument is the output x, y).
  *
  * ROM: 0x800FEE04 (1172 bytes)
- * Native: the rows are arr_801102B4[] (the angle at +8 and the anchor vector at +0x30; the value anchors are the rows four on), the title anchor is audio_options.rows_11_pos_pos, the strings are the
+ * Native: the rows are audio_options_row_data[] (the angle at +8 and the anchor vector at +0x30; the value anchors are the rows four on), the title anchor is audio_options.rows_11_pos_pos, the strings are the
  * language tables (nat_be32 of the entries, handed on as addresses to the callees that still take them), the 52-byte value buffer is a local array (nat_frame_local) and the screen position of
  * title_pos_calc is a local s16 pair (NAT_CALL). The limits at slide_dim_hi ... slide_select_angle are slide_dim_hi ... .
  *
@@ -34,7 +34,7 @@ u8 *pp_text_strcpy(u8 *destination, const u8 *source);
 s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
 void title_pos_calc(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *xy);
 
-_Static_assert(offsetof(View, pos_24) == offsetof(View, rot_0) + 9 * sizeof(f32), "View.rot_0 and View.pos_24 are twelve consecutive floats");
+_Static_assert(offsetof(View, eye) == offsetof(View, orientation) + 9 * sizeof(f32), "View.rot_0 and View.pos_24 are twelve consecutive floats");
 
 static void w2_lock_setup(s32 v)
 {
@@ -44,7 +44,7 @@ static void w2_lock_setup(s32 v)
 }
 static void w2_pos(const f32 *node, s16 xy[2])
 {
-    title_pos_calc(0, node, views[0].rot_0, NULL, xy);
+    title_pos_calc(0, node, views[0].orientation, NULL, xy);
 }
 static void w2_text(s32 x, s32 y, const u8 *s)
 {
@@ -52,9 +52,9 @@ static void w2_text(s32 x, s32 y, const u8 *s)
 }
 static void w2_copy_tint(void)
 {
-    u32 a = text_801146BC.menu_shadow_a, b = text_801146BC.menu_shadow_b;
-    text_80118E28.shadow_color_a = a;
-    text_80118E28.shadow_color_b = b;
+    u32 a = text_defaults.menu_shadow_a, b = text_defaults.menu_shadow_b;
+    text_shadow.shadow_color_a = a;
+    text_shadow.shadow_color_b = b;
 }
 
 /* audio_options_slide_draw @ 0x800FEE04: hand decompiled (wave2/loop) */
@@ -84,7 +84,7 @@ void pp_audio_options_slide_draw(void)
     l24 = slide_hidden_hi;
     l22 = slide_hidden_lo;
     for (i = 0; i < 4; i++) {
-        const arr_801102B4_t *row = &arr_801102B4[i];
+        const AudioOptionsRowData *row = &audio_options_row_data[i];
         f32 v = row->ang;
         const u8 *lab;
 
@@ -101,7 +101,7 @@ void pp_audio_options_slide_draw(void)
             w2_copy_tint();
             pp_text_color_set(0x16);
         }
-        w2_pos(row->pos_30, out);
+        w2_pos(row->anchor_pos, out);
         x = out[0] - 0x37;
         y = out[1];
         lab = nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 0x4E) * 4u + (u32)i * 4u);
@@ -143,7 +143,7 @@ void pp_audio_options_slide_draw(void)
             u8 c = *p;
             *p = c >= 0x61 && c < 0x7B ? (u8)(c ^ 0x20) : c;
         }
-        w2_pos(arr_801102B4[i + 4].pos_30, out);
+        w2_pos(audio_options_row_data[i + 4].anchor_pos, out);
         x = out[0] - 0x23;
         y = out[1];
         w2_text(x, y, buf);

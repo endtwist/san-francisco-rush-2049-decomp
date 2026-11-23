@@ -1,5 +1,5 @@
 /*
- * pak_error_box — the modal Controller Pak message box (the error callback stored in pak_80144008.error_callback).
+ * pak_error_box — the modal Controller Pak message box (the error callback stored in pak_error_hook.error_callback).
  *
  * pak_error_box(box, mode, a2, a3, a4, a5, a6): a2 / a3 are not used; a4 and a5 are the addresses of the two flag bytes the box fills in (the caller's retry
  * and abort bytes), a6 the address of the poll routine handed to prompt_box_update. Opens a multi-blit (the descriptor pak_box_blit) and the box

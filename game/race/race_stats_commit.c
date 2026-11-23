@@ -4,7 +4,7 @@
  * Updates the per-track records and stats in each player's file and in the
  * globals, writes the team results, and marks the file as changed.
  *
- * Native: the player's profile is players[i].handle_48 -> default_car entry -> ProfileSlot -> ProfileData -> ProfileBlock (the note image,
+ * Native: the player's profile is players[i].profile -> default_car entry -> ProfileSlot -> ProfileData -> ProfileBlock (the note image,
  * native/nat_profile_blk.h): the track's statistics record is the 96 big-endian bytes at +140 + 96 * table, read into a RankWeights (the
  * session table rank_weights[] has the same layout: the five best lap times weight[0 .. 4], the five best mean times weight[5 .. 9]), updated
  * and written back. One update routine serves both sets; the second set also shifts the rank holders: the player bytes k
@@ -87,8 +87,8 @@ static void list_insert(RankWeights *stats, s32 which, s32 base, f32 value, s32 
             stats->weight[base + rank] = value;
             if (which == 1) {
                 *holder_byte(base + rank) = (s8)player;
-                if (record->handle_48->object->note != NULL) {
-                    NAT_AT(rank_ids, table).id[base + rank] = record->handle_48;
+                if (record->profile->object->note != NULL) {
+                    NAT_AT(rank_ids, table).id[base + rank] = record->profile;
                 }
             }
             break;
@@ -114,13 +114,13 @@ static void stat_add(RankWeights *stats, s32 which, s32 table, s32 player, const
         mean = mean / (f32)(u32)laps;
         list_insert(stats, which, 5, mean, table, player, record);
     }
-    if (model->place_locked_EF) {
+    if (model->place_locked) {
         stats->count = (u16)(stats->count + 1);
-        if (model->place_EE == 0 && num_cars >= 2) {
+        if (model->place == 0 && num_cars >= 2) {
             stats->first_count = (u16)(stats->first_count + 1);
-        } else if (model->place_EE == 1 && num_cars >= 3) {
+        } else if (model->place == 1 && num_cars >= 3) {
             stats->second_count = (u16)(stats->second_count + 1);
-        } else if (model->place_EE == 2 && num_cars >= 4) {
+        } else if (model->place == 2 && num_cars >= 4) {
             stats->third_count = (u16)(stats->third_count + 1);
         }
         if (elimination_rule) {
@@ -154,10 +154,10 @@ void pp_race_stats_commit(void)
         RankWeights stats;
         u8 *bytes;
 
-        if (record->handle_48 == NULL) {
-            record->handle_48 = &NAT_AT(default_car, record->port);
+        if (record->profile == NULL) {
+            record->profile = &NAT_AT(default_car, record->port);
         }
-        slot = record->handle_48->object;
+        slot = record->profile->object;
         if (slot->next == NULL) {
             return;
         }
@@ -166,7 +166,7 @@ void pp_race_stats_commit(void)
         stat_add(&stats, 0, course, player, record);
         stat_store(&stats, bytes);
         stat_add(&NAT_AT(rank_weights, course), 1, course, player, record);
-        pp_profile_stats_commit(record->handle_48, (u8)resource_course);
+        pp_profile_stats_commit(record->profile, (u8)resource_course);
     }
 }
 

@@ -76,7 +76,7 @@ void pp_game_late_init(void)
     video_dither_filter = 0;
     video_divot = 0;
     /* the split-screen field of view word (what the decompiler spelled game_car[6].nav_seg_len); the u32 member is the one the serializer writes */
-    unk_80154188.unk_0 = nat_f32_bits(DEFAULT_FOV);
+    fov_and_search_clock.fov_bits = nat_f32_bits(DEFAULT_FOV);
     while (!boot_info_word())
         {
         }
@@ -85,20 +85,20 @@ void pp_game_late_init(void)
     gfx.dl_buffer = buffer_a;
     pp_heap_block_use_count_adjust(nat_map_host(buffer_a), 0);
     buffer_b = (u32)pp_heap_alloc_top(NULL, FRAME_BUFFER_BYTES);
-    unk_80156CE0.unk_C = buffer_b;
+    scene_misc_state.frame_buffer_0 = buffer_b;
     pp_heap_block_use_count_adjust(nat_map_host(buffer_b), 0);
     buffer_c = (u32)pp_heap_alloc_top(NULL, FRAME_BUFFER_BYTES);
     frame_buffer_1 = buffer_c;
     pp_heap_block_use_count_adjust(nat_map_host(buffer_c), 0);
     gfx.dl_buffer = (gfx.dl_buffer + 32) & ~63u;
-    unk_80156CE0.unk_C = (unk_80156CE0.unk_C + 32) & ~63u;
+    scene_misc_state.frame_buffer_0 = (scene_misc_state.frame_buffer_0 + 32) & ~63u;
     frame_buffer_1 = (frame_buffer_1 + 32) & ~63u;
     taskrec[1].next_framebuffer = frame_buffer_1;
     taskrec[0].commands = FRAME_LIST_A;
     taskrec[1].commands = FRAME_LIST_B;
     taskrec[0].reply_kind = TASK_KIND_VIEW;                  /* the kind of the message a finished frame task posts */
     taskrec[1].reply_kind = TASK_KIND_VIEW;
-    taskrec[0].next_framebuffer = unk_80156CE0.unk_C;
+    taskrec[0].next_framebuffer = scene_misc_state.frame_buffer_0;
     gfx_frame.block = nat_map_host(FRAME_LIST_A);
     gfx_frame.mtx_cursor = FRAME_LIST_A + FRAME_MTX_OFFSET;
     gfxp = nat_map_host(FRAME_LIST_A + FRAME_DL_OFFSET);
@@ -107,7 +107,7 @@ void pp_game_late_init(void)
     hud_obj_pool_init();
     pp_view_records_reset_all();
     bg_gfx_init(32, 16, 16, 5, 64, 1.0f, 2.0e2f, 0);
-    if (!unk_80156994)
+    if (!expansion_pak)
         {
             if (snd_buffers.listener != NULL)
                 {

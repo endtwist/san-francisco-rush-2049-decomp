@@ -27,7 +27,7 @@
  * directly, as are trk_surface_probe_poly (on local copies of the position and matrix), car_orient_on_path, path_nearest_point, path_dist_to_section,
  * path_pos_advance, the ROM sin and cos and race_passed_checkpoint; the road and route views they take are gathered at the call.
  * The unsigned-byte -> float conversions of the route speed keep no +2^32 fix (a byte is never negative). The constants are the ROM's rodata floats
- * (unk_80124184 .. unk_8012419C, far_124190, maxspd) under the names of their use, the lui immediates (2.0, 3.0, 10.0, 20.0, 1.5) are literals.
+ * (attract_start_speed_scale .. route_start_speed_scale, far_124190, maxspd) under the names of their use, the lui immediates (2.0, 3.0, 10.0, 20.0, 1.5) are literals.
  *
  * dc-direct: 0x800C4200=game/camera/trk_surface_probe.c
  */
@@ -137,13 +137,13 @@ static void pos_advance(s32 mode, s32 segment, s32 distance, s32 increment, s32 
 }
 
 /* the rodata floats of the placement, by use */
-#define ATTRACT_START_SPEED_SCALE  unk_80124184.unk_0_0_   /* attract: route speed * this / 2 */
-#define DIST_SCALE_COLLIDABLE      unk_80124188.unk_0_0_   /* travel distance scale of a car that had collisions on */
-#define DIST_SCALE_PLAIN           unk_8012418C            /* ... of a car that had none */
-#define SETTLE_TIME_RACE           unk_80124194.unk_0_0_   /* settle time of the race modes (5, 0, 1, 3, 2) */
-#define ARENA_START_SPEED_SCALE    unk_80124198.unk_0_0_   /* arena: route speed * this */
-#define ROUTE_START_SPEED_SCALE    unk_8012419C.unk_0_0_   /* route: route speed * this */
-#define ARENA_RELOCATE_MODE        unk_801407B0            /* nonzero: a battle car is dropped where it is */
+#define ATTRACT_START_SPEED_SCALE  attract_start_speed_scale.value   /* attract: route speed * this / 2 */
+#define DIST_SCALE_COLLIDABLE      respawn_dist_scale_collidable.value   /* travel distance scale of a car that had collisions on */
+#define DIST_SCALE_PLAIN           respawn_dist_scale_plain            /* ... of a car that had none */
+#define SETTLE_TIME_RACE           respawn_settle_time_race.value   /* settle time of the race modes (5, 0, 1, 3, 2) */
+#define ARENA_START_SPEED_SCALE    arena_start_speed_scale.value   /* arena: route speed * this */
+#define ROUTE_START_SPEED_SCALE    route_start_speed_scale.value   /* route: route speed * this */
+#define ARENA_RELOCATE_MODE        cheat_resurrect_in_place            /* nonzero: a battle car is dropped where it is */
 #define MAX_START_SPEED            maxspd
 #define FAR_DISTANCE               far_124190
 
@@ -160,7 +160,7 @@ static void zero_grid(Car *car)
 /* the grid offset of row `row` of the table at 0x801210E8 (three floats a row) */
 static const f32 *grid_row(s32 row)
 {
-    return &NAT_AT(grid_ofs, row).unk_0;
+    return &NAT_AT(grid_ofs, row).x;
 }
 
 static void set_grid(Car *car, s32 row)
@@ -175,9 +175,9 @@ static void set_grid(Car *car, s32 row)
 /* the placement position: x, y + 3.0, z */
 static void place_at(Car *car, s32 x, s32 y, s32 z)
 {
-    car->raw_660 = (f32)x;
-    car->unk_664 = (f32)y + 3.0f;
-    car->raw_668 = (f32)z;
+    car->respawn_pos_x = (f32)x;
+    car->respawn_pos_y = (f32)y + 3.0f;
+    car->respawn_pos_z = (f32)z;
 }
 
 /* point idx of the list of an arena node: the lists are heap payloads without a native object */
@@ -223,28 +223,28 @@ void race_respawn_place(Car *car)
     s32 idx2;
     f32 vec[3];
     f32 save[3];
-    s32 slot = car->slot_7C6;
+    s32 slot = car->slot;
     s32 arena;
     s32 relocate;
     f32 placed;
     CarData *rec;
     s32 settled = 0;   /* the car was placed by the arena relocation: only the tail runs */
 
-    if (elimination_rule != 0 && car->resurrect_velocity != 0.0f && car->state_6CC == 0)
+    if (elimination_rule != 0 && car->resurrect_velocity != 0.0f && car->reset_requested == 0)
         return;
-    car->state_6CC = 0;
-    arena = NAT_AT(slots, slot).kind_7 == 6;
+    car->reset_requested = 0;
+    arena = NAT_AT(slots, slot).kind == 6;
     if (arena) {
-        if (car->clock < NAT_AT(arena_last_placed, car->slot_7C6))
-            NAT_AT(arena_last_placed, car->slot_7C6) = 0.0f;
+        if (car->clock < NAT_AT(arena_last_placed, car->slot))
+            NAT_AT(arena_last_placed, car->slot) = 0.0f;
     }
     relocate = 0;
     if (arena && car->index == 0 && ARENA_RELOCATE_MODE != 0) {
         f32 now = car->clock;
 
-        if (NAT_AT(arena_last_placed, car->slot_7C6) + 2.0f < now && elimination_rule == 0) {
+        if (NAT_AT(arena_last_placed, car->slot) + 2.0f < now && elimination_rule == 0) {
             relocate = 1;
-            NAT_AT(arena_last_placed, car->slot_7C6) = now;
+            NAT_AT(arena_last_placed, car->slot) = now;
         }
     }
     placed = car->resurrect_velocity;
@@ -254,9 +254,9 @@ void race_respawn_place(Car *car)
         /* first placement of the race: keep the grid position */
         s32 mode;
 
-        car->init_pos[0] = car->resurrect_pos_x_66C;
-        car->init_pos[1] = car->resurrect_pos_y_670;
-        car->init_pos[2] = car->resurrect_pos_z_674;
+        car->init_pos[0] = car->resurrect_pos_x;
+        car->init_pos[1] = car->resurrect_pos_y;
+        car->init_pos[2] = car->resurrect_pos_z;
         (mat3_copy)(&car->resurrect_uvs_00, &car->inituv_0);
         mode = game_mode;
         if (mode == 6 || mode == 4 || mode == 5 || (!arena && car->camera >= 6))
@@ -275,11 +275,11 @@ void race_respawn_place(Car *car)
             car->speed = v;
             fv = (f32)v;
             car->TIREV_0_z = fv;
-            car->V_z_48 = fv;
-            car->TIREV_1_z_A8 = (f32)v;
+            car->V_z = fv;
+            car->TIREV_1_z = (f32)v;
             car->tire0_angvel = car->TIREV_0_z / car->tire0_tradius;
             car->TIREV_2_z = (f32)v;
-            car->tire1_angvel = car->TIREV_1_z_A8 / car->tire1_tradius;
+            car->tire1_angvel = car->TIREV_1_z / car->tire1_tradius;
             car->TIREV_3_z = (f32)v;
             car->tire2_angvel = car->TIREV_2_z / car->tire2_tradius;
             car->tire3_angvel = car->TIREV_3_z / car->tire3_tradius;
@@ -298,16 +298,16 @@ void race_respawn_place(Car *car)
         f32 probe_mat[9];
 
         car->speed = 0;
-        car->raw_660 = car->RWR[0];
-        car->unk_664 = car->RWR[1];
-        car->raw_668 = car->RWR[2];
+        car->respawn_pos_x = car->RWR[0];
+        car->respawn_pos_y = car->RWR[1];
+        car->respawn_pos_z = car->RWR[2];
         pp_matrix_heading(&car->reckon_UV_00, &head);
         head = -head;
         /* the probe moves its position through four tries and writes the road matrix: both go in and come back */
-        memcpy(probe_pos, &car->raw_660, sizeof probe_pos);
+        memcpy(probe_pos, &car->respawn_pos_x, sizeof probe_pos);
         memcpy(probe_mat, &car->resurrect_uvs_00, sizeof probe_mat);
         hit = trk_surface_probe_poly(probe_pos, probe, probe_mat);
-        memcpy(&car->raw_660, probe_pos, sizeof probe_pos);
+        memcpy(&car->respawn_pos_x, probe_pos, sizeof probe_pos);
         memcpy(&car->resurrect_uvs_00, probe_mat, sizeof probe_mat);
         if (hit != NULL) {
             if (hit->type & 0x2000) {
@@ -332,7 +332,7 @@ void race_respawn_place(Car *car)
         if (!blocked) {
             car->flags = car->flags & ~0x10u;
             car->enabled = 0;
-            car->unk_664 = car->unk_664 + 10.0f;
+            car->respawn_pos_y = car->respawn_pos_y + 10.0f;
             car->grid_pos_z = 0.0f;
             car->grid_pos_y = 0.0f;
             car->grid_pos_x = 0.0f;
@@ -341,7 +341,7 @@ void race_respawn_place(Car *car)
     }
 
     if (!settled) {
-        f32 scale = rec->collidable_309 ? DIST_SCALE_COLLIDABLE : DIST_SCALE_PLAIN;
+        f32 scale = rec->collidable ? DIST_SCALE_COLLIDABLE : DIST_SCALE_PLAIN;
         s32 mode;
         f32 gap;
         f32 spd;
@@ -352,7 +352,7 @@ void race_respawn_place(Car *car)
         car->done_a = 0;
         rec->pl_active = car->done_a;
         car->done_b = 0;
-        rec->collidable_309 = car->done_b;
+        rec->collidable = car->done_b;
         rec->collide_count_311_ = -1;
         rec->collide_state_310_ = -1;
         rec->collide_time_30C_ = car->clock;
@@ -376,8 +376,8 @@ void race_respawn_place(Car *car)
             }
         } else {
             /* nearest point of the car's AI route inside the current section */
-            s32 route = (s16)((u32)NAT_AT(game_car, car->slot_7C6).route >> 16);
-            f32 x = car->resurrect_pos_x_66C, y = car->resurrect_pos_y_670, z = car->resurrect_pos_z_674;
+            s32 route = (s16)((u32)NAT_AT(game_car, car->slot).route >> 16);
+            f32 x = car->resurrect_pos_x, y = car->resurrect_pos_y, z = car->resurrect_pos_z;
             f32 best = FAR_DISTANCE;
             s32 bi = 0;
             s32 cp = car->last_cp, nx = car->next_cp;
@@ -437,7 +437,7 @@ void race_respawn_place(Car *car)
             }
             dist = pp_f2i_s32(spd * scale * gap / 20.0f);
             nxc = car->next_cp;
-            if (cp_hdr.finish_checkpoint == nxc && total_laps == car->laps_7E8 + 1 && !mode_is(game_mode, 1, 4, 6, 5)) {
+            if (cp_hdr.finish_checkpoint == nxc && total_laps == car->laps + 1 && !mode_is(game_mode, 1, 4, 6, 5)) {
                 s32 left = dist_to_section(arena, node, idx, nxc) / 2;
 
                 if (left < dist) dist = left;        /* never past the finish line */
@@ -484,13 +484,13 @@ void race_respawn_place(Car *car)
                 s32 m;
 
                 if (game_mode == 2) set_grid(car, 6);
-                else set_grid(car, car->slot_7C6 + 6);
+                else set_grid(car, car->slot + 6);
                 m = game_mode;
                 if (m != 6 && m != 4 && m != 5 && ARENA_RELOCATE_MODE == 0) {
                     vec3_mul_mat3(&car->grid_pos_x, vec, &car->resurrect_uvs_00);
-                    car->raw_660 = vec[0] + car->raw_660;
-                    car->unk_664 = vec[1] + car->unk_664;
-                    car->raw_668 = vec[2] + car->raw_668;
+                    car->respawn_pos_x = vec[0] + car->respawn_pos_x;
+                    car->respawn_pos_y = vec[1] + car->respawn_pos_y;
+                    car->respawn_pos_z = vec[2] + car->respawn_pos_z;
                 } else {
                     zero_grid(car);
                 }
@@ -499,7 +499,7 @@ void race_respawn_place(Car *car)
         }
     }
 
-    make_quat_from_uvs((const f32 (*)[3])&car->UV_00_2EC, car->quat_start);
+    make_quat_from_uvs((const f32 (*)[3])&car->UV_00, car->quat_start);
     make_quat_from_uvs((const f32 (*)[3])&car->resurrect_uvs_00, car->quat_end);
     {
         /* keep the new quaternion in the same hemisphere as the old one */
@@ -520,20 +520,20 @@ void race_respawn_place(Car *car)
     car->init_pos[0] = car->reckonRWR[0];
     car->init_pos[1] = car->reckonRWR[1];
     car->init_pos[2] = car->reckonRWR[2];
-    save[0] = car->RWV_x_220;
+    save[0] = car->RWV_x;
     save[1] = car->RWV_y;
-    save[2] = car->RWV_z_228;
+    save[2] = car->RWV_z;
     pp_syminit(car);
     car->suscomp_0 = 0.0f; car->BODYFORCE_0_x = 0.0f; car->sound_flags_0 = 0; rec->sound_flags_0 = 0;
-    car->sound_flags_1 = 0; car->BODYFORCE_1_x_D0 = 0.0f; car->suscomp_1_5D0 = 0.0f; rec->sound_flags_1 = 0;
+    car->sound_flags_1 = 0; car->BODYFORCE_1_x = 0.0f; car->suscomp_1 = 0.0f; rec->sound_flags_1 = 0;
     car->sound_flags_2 = 0; car->BODYFORCE_2_x = 0.0f; car->suscomp_2 = 0.0f; rec->sound_flags_2 = 0;
-    car->sound_flags_3 = 0; car->BODYFORCE_3_x_E8 = 0.0f; car->suscomp_3 = 0.0f; rec->sound_flags_3 = 0;
+    car->sound_flags_3 = 0; car->BODYFORCE_3_x = 0.0f; car->suscomp_3 = 0.0f; rec->sound_flags_3 = 0;
     car->thumpflag_642_ = 0;
-    car->topscrape_641 = 0;
+    car->topscrape = 0;
     car->last_collision_kind = car->thumpflag_642_;
-    car->RWV_x_220 = save[0];
+    car->RWV_x = save[0];
     car->RWV_y = save[1];
-    car->RWV_z_228 = save[2];
+    car->RWV_z = save[2];
     rec->respawn_event = 1;
 }
 

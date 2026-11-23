@@ -20,17 +20,17 @@ s32 pp_dataInsertFX(u16 id, FxDescriptor *descriptors, u16 count);
 s32 pp_dataInsertFX(u16 id, FxDescriptor *descriptors, u16 count)
 {
     s32 i;
-    MX_CHECK_COUNT(data_registry_80042228.fx_count, arr_80042230);
-    for (i = 0; i < data_registry_80042228.fx_count && arr_80042230[i].id != id; i++) {}
-    if (i == data_registry_80042228.fx_count && data_registry_80042228.fx_count < 128) {
+    MX_CHECK_COUNT(data_fx_registry.fx_count, fx_group_table);
+    for (i = 0; i < data_fx_registry.fx_count && fx_group_table[i].id != id; i++) {}
+    if (i == data_fx_registry.fx_count && data_fx_registry.fx_count < 128) {
         pp_hwDisableIrq();
-        arr_80042230[data_registry_80042228.fx_count].id = id;
-        arr_80042230[data_registry_80042228.fx_count].count = count;
-        arr_80042230[data_registry_80042228.fx_count].descriptors = descriptors;
+        fx_group_table[data_fx_registry.fx_count].id = id;
+        fx_group_table[data_fx_registry.fx_count].count = count;
+        fx_group_table[data_fx_registry.fx_count].descriptors = descriptors;
         for (i = 0; i < count; i++) {
             descriptors[i].parameter = 31;
         }
-        data_registry_80042228.fx_count = data_registry_80042228.fx_count + 1;
+        data_fx_registry.fx_count = data_fx_registry.fx_count + 1;
         pp_hwEnableIrq();
         return 1;
     }

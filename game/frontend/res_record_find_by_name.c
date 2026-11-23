@@ -6,7 +6,7 @@
  * when not found (complain only selects an error report that does nothing here).
  *
  * ROM: 0x80092E2C (436 bytes)
- * Native: the bank table is model_tabs[i] (record table address and count) and lang.unk_0_0 the bank count; the name arrives as `u8 *` into a window of its bytes (native/nat_buf.h), the search key is a local array; strncpy is the native libc function; the bank's records are the loader's NlModel array and the search is nat_table_search (the bsearch callee's steps on record indexes, the 15-character name compare on NlModel.name and the word after it). A bank outside the 64 is a fault (NAT_AT).
+ * Native: the bank table is model_tabs[i] (record table address and count) and lang.language the bank count; the name arrives as `u8 *` into a window of its bytes (native/nat_buf.h), the search key is a local array; strncpy is the native libc function; the bank's records are the loader's NlModel array and the search is nat_table_search (the bsearch callee's steps on record indexes, the 15-character name compare on NlModel.name and the word after it). A bank outside the 64 is a fault (NAT_AT).
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -42,7 +42,7 @@ static s32 model_compare(const void *key, const void *element)
 
 /* The name (up to 16 characters; a null or empty name becomes "AAANULLOBJ", the string the original read from 0x80120E68) is copied into the
  * 88-byte search key with the strncpy callee, and every loaded bank (model_tabs[i]: its table of records and the record count;
- * lang.unk_0_0 is the bank count) is searched for it. The result is the record index or'ed with the bank << 10, or
+ * lang.language is the bank count) is searched for it. The result is the record index or'ed with the bank << 10, or
  * -1. A bank outside the 64 is a fault (NAT_AT). */
 s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain)
 {
@@ -60,8 +60,8 @@ s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain)
     if (first < 0) {
         first = 0;
     }
-    if (last < 0 || last >= lang.unk_0_0) {
-        last = (s8)(lang.unk_0_0 - 1);
+    if (last < 0 || last >= lang.language) {
+        last = (s8)(lang.language - 1);
     }
     for (i = first; i <= last; i++) {
         const model_tabs_t *bank;

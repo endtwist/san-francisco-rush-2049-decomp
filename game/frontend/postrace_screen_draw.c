@@ -6,8 +6,8 @@
  * time via text_ellipsize_to_width, score right-aligned at x 0x130).
  *
  * ROM: 0x80105480 (1780 bytes)
- * Native: the screen state is cur_80140B20, the entered name entry_name, the entry flags new_aux[i].flag, the record kind results.record_kind, the team slots places[kind].slot[row],
- * the colours arr_801146AC, the table names standings_names (string pointers) and standings_text[r].text; the strings are entries of the language table (native/nat_str.h) and
+ * Native: the screen state is results_screen_mode, the entered name entry_name, the entry flags new_aux[i].flag, the record kind results.record_kind, the team slots places[kind].slot[row],
+ * the colours player_text_colors, the table names standings_names (string pointers) and standings_text[r].text; the strings are entries of the language table (native/nat_str.h) and
  * of the menu-asset table (lang_text.strings with the header halfwords +0x36 and +0x6E); the rank format is the static string fmt_place. The three buffers
  * (one glyph with its terminator, the rank text, the ellipsized name) are local arrays.
  */
@@ -41,7 +41,7 @@ static void team_color(s32 row)
 {
     s32 v = NAT_AT(places, results.record_kind).slot[nat_index(row, 5, __LINE__)];
 
-    COLOR(v == -1 ? 1u : NAT_AT(arr_801146AC, v));
+    COLOR(v == -1 ? 1u : NAT_AT(player_text_colors, v));
 }
 
 s32 pp_postrace_screen_draw(s32 arg0)
@@ -52,7 +52,7 @@ s32 pp_postrace_screen_draw(s32 arg0)
 
     (void)arg0;
     pp_text_depth_set(0.0f);
-    switch ((u32)cur_80140B20) {
+    switch ((u32)results_screen_mode) {
     case 1:
         pp_unlocks_msg_draw();
         break;
