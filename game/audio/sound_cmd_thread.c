@@ -36,7 +36,7 @@
  * NatSchedMsg whose first s16 is the kind, as the command's id is -1), a sound is a heap record (heap_800992AC_5440, SndNode) reached through the
  * command's node member or through the node address in its +4 word, the sound lists are the head words of the model (snd_playing_list.head, list2),
  * the event list a chain of heap_800992AC_384 records. The voice, music and sound-node callees are direct calls in the original's order; the lists are the
- * game's list_remove / list_insert_before, still registry calls addressed by their header address (their link words are u32 members of the model). The scheduler client record is a static of the thread function (it lives as long as the thread; the queue and the thread
+ * game's list_remove / list_insert_before as the direct-list helpers of nat_sndnode.h on the head and tail words of the model (the node's owner word names its list). The scheduler client record is a static of the thread function (it lives as long as the thread; the queue and the thread
  * are platform handles, nat_queues.h); the function never returns. Opcode 4 carries four floats in the words at +4, +8, +0xC and +0x10
  * (value, f8, f12, f16); the s8 operands of opcodes 0 and 11 are the top byte of the u32 at +8 / +4 (the game reads the big-endian word).
  */
@@ -47,7 +47,7 @@
 #include "native/nat_buf.h"
 #include "native/nat_locks.h"
 #include "native/nat_queues.h"
-#include "rom_calls.h"
+#include "native/nat_sndnode.h"
 void pp_voice_request_stop(s32 handle);
 s32 pp_voice_request_start(s32 resource, f32 value, f32 stream);
 void pp_voice_request_doppler_set(s32 handle, f32 value);
@@ -62,9 +62,10 @@ void pp_snd_master_volume_set(f32 value, u16 channel, s32 first, s32 second);
 void pp_music_start(s32 arg0, s32 arg1);
 
 #define LISTBLK    0x80144020u          /* the playing list's header (in the ROM the thread's frame pointer; head at +8) */
+#define SND_WAIT_LIST_ADDRESS 0x80144C50u   /* the waiting list's header: a node's owner word names the list it is on */
+#define SND_FREE_LIST_ADDRESS 0x80143FF8u   /* the free list's header */
 #define UNCHANGED  (-2.0f)
 
-typedef heap_800992AC_5440 SndNode;
 void pp_snd_node_free(SndNode *effect);
 void pp_snd_node_requeue_state3(SndNode *n);   /* audio/snd_node_requeue_state3.c */
 
@@ -74,7 +75,25 @@ void pp_sound_cmd_thread(void *arg);
 
 static SndNode *node_at(u32 address)
 {
-    return address ? (SndNode *)nat_obj_at(NAT_SID_heap_800992AC_5440, address) : NULL;
+    return snd_node_at(address);
+}
+
+/* unlinks the node from the sound list its owner word names (the playing, waiting or free list: all direct and doubly linked) */
+static void owner_list_remove(SndNode *node)
+{
+    switch (node->owner_list) {
+    case LISTBLK:
+        snd_list_remove(listblk, snd_playing_list.doubly, &snd_playing_list.count, &snd_playing_list.head, &snd_playing_list.tail, node);
+        break;
+    case SND_WAIT_LIST_ADDRESS:
+        snd_list_remove(snd_wait_list.indirect, snd_wait_list.doubly, &snd_wait_list.count, &list2, &snd_wait_list.tail, node);
+        break;
+    case SND_FREE_LIST_ADDRESS:
+        snd_list_remove(snd_free_list.indirect, snd_free_list.doubly, &snd_free_list.count, &snd_free_list.head, &snd_free_list.tail, node);
+        break;
+    default:
+        pp_fault("sound command: node owner is no sound list", node->owner_list);
+    }
 }
 
 /* Receives the messages of the sound command queue for ever: a scheduler retrace message runs the frame update, a command block its handler. */
@@ -197,8 +216,9 @@ static void op_voice_start(const SndCmdSlot *cmd)
     node->voice_handle = pp_voice_request_start(node->unk_34, node->pos_x, node->pos_y);
     if (node->voice_handle == 0xFFFFFFFFu)
         return;
-    list_remove(node->owner_list, nat_map_n64(node));
-    list_insert_before(LISTBLK, nat_map_n64(node), snd_playing_list.head);
+    owner_list_remove(node);
+    snd_list_insert_before(listblk, snd_playing_list.doubly, &snd_playing_list.count, &snd_playing_list.head, &snd_playing_list.tail, node,
+                           node_at(snd_playing_list.head));
     node->owner_list = LISTBLK;
     f0 = node->pos_z;
     if (!(0.0f == f0))

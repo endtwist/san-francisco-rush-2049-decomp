@@ -59,10 +59,10 @@ static u32 boot_info_word(void)
 }
 
 /* free a sound buffer block under the sound lock */
-static void sound_buffer_release(u32 block)
+static void sound_buffer_release(void *block)
 {
     nat_heap_lock_take();
-    heap_free(nat_map_host(block), 0);
+    heap_free(block, 0);
     nat_heap_lock_give();
 }
 
@@ -115,12 +115,12 @@ void pp_game_late_init(void)
         {
             if (snd_buffers.listener != NULL)
                 {
-                    sound_buffer_release(nat_map_n64(snd_buffers.listener));
+                    sound_buffer_release(snd_buffers.listener);
                     snd_buffers.listener = NULL;
                 }
             if (snd_buffers.voice_manager != NULL)
                 {
-                    sound_buffer_release(nat_map_n64(snd_buffers.voice_manager));
+                    sound_buffer_release(snd_buffers.voice_manager);
                     snd_buffers.voice_manager = NULL;
                 }
         }
