@@ -1,9 +1,9 @@
 /*
  * car_matrix_frame_scale — poses a car's scene node from a matrix, with a y squash.
  *
- * Converts mat to a 3x3 (mat3_copy 0x8008D6B0). If the byte at 0x801613AB is
+ * Converts mat to a 3x3 (mat3_copy). If the byte unk_801613AB is
  * nonzero, the y components (elements 1, 4, 7) are multiplied by the entry of
- * the table at 0x801106C0 for that value. When the car has a scene node
+ * the table arr_801106C0 for that value. When the car has a scene node
  * (word at car+244 not negative) it sets the node's pose from position vel and
  * the matrix.
  *
@@ -21,7 +21,6 @@ void mat3_copy(const f32 *src, f32 *dst);
 void scene_node_pose_set(s16 node, const f32 *pos, const f32 *mat);
 void car_matrix_frame_scale(const CarData *car, const f32 *vel, const f32 *mat);
 
-/* car_matrix_frame_scale @ 0x800E8CB8 */
 void car_matrix_frame_scale(const CarData *car, const f32 *vel, const f32 *mat)
 {
     f32 m[9];

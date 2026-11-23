@@ -2,10 +2,10 @@
  * sound_emitters_spatialize — updates gain and pans of the positioned sound emitters
  * against every listener.
  *
- * Under the audio lock (0x80142728) it walks the emitter list at *0x801461F0.
+ * Under the sound command lock it walks the emitter list voice_entity_active_list.
  * An emitter whose sound entity is kind 2 and no longer has an active voice is
  * released with snd_node_free. Emitters whose sound entity has its
- * +0x18 flag clear are updated: for each listener (list *0x80146190, position at
+ * +0x18 flag clear are updated: for each listener (list snd_listener_list, position at
  * +0xC, two basis vectors at +0x24 and +0x30) the direction to the emitter is
  * normalised and projected on the listener's right (cross of the two basis
  * vectors) and forward axes. The listener's gain is the emitter's near gain
@@ -31,12 +31,7 @@ void pp_snd_params_set(s32 h, f32 x, f32 y, f32 z, f32 w);
 f32 race_vec_normalize(f32 v[3]);
 void pp_sound_emitters_spatialize(void);
 
-static heap_800C84FC_2816 *entity_obj(u32 n64)
-{
-    return n64 ? (heap_800C84FC_2816 *)nat_obj_at(NAT_SID_heap_800C84FC_2816, n64) : NULL;
-}
-
-/* sound_emitters_spatialize @ 0x80098AE4. The emitter list is voice_entity_active_list (records heap_800C84FC_2816: position x_c / y_10 / z, range
+/* sound_emitters_spatialize. The emitter list is voice_entity_active_list (records heap_800C84FC_2816: position x_c / y_10 / z, range
  * `volume`, near and far gain x_1c / y_20, the sound handle `tag`), the listener list snd_listener_list (heap_800C84FC_320: position a_*, the two
  * basis vectors c_* and d_*); per listener the original kept three float arrays in its frame (gain at +0xC0, side pan at +0xE8, front pan at
  * +0xD4), here three local arrays. */
@@ -45,7 +40,7 @@ void pp_sound_emitters_spatialize(void)
     const f32 zero = 0.0f, one = 1.0f;
     heap_800C84FC_2816 *emitter;
     nat_snd_lock_take();
-    emitter = entity_obj(voice_entity_active_list.head);
+    emitter = voice_entity_active_list.head;
     while (emitter != NULL) {
         heap_800C84FC_2816 *next = emitter->next;
         heap_800992AC_5440 *node = pp_snd_handle_lookup(emitter->tag);

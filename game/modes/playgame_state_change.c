@@ -130,7 +130,7 @@ static void pp_text_font_tables_refresh(s32 force)
 
     if (force) {
         for (i = 0; i < bank->hdr.b11; i++)
-            NAT_AT(text.page_tex, i) = (s32)(nat_map_n64(NAT_AT(arr_80151AE8, text.tex_slot).first) + (u32)i * 36u);
+            NAT_AT(text.page_tex, i) = NAT_AT(arr_80151AE8, text.tex_slot).first + i;
         text.line_gap = (s8)bank->hdr.b4;
         text.char_gap = bank->hdr.char_gap;
     }

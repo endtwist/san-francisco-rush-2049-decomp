@@ -13,6 +13,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_sndnode.h"
 #include "rom_calls.h"
 u32 pp_heap_alloc(Heap *heap, u32 size);
 void pp_heap_block_use_count_adjust(void *payload, s32 decrement);
@@ -51,7 +52,7 @@ void pp_snd_listener_voice_pools_init(s32 numA, s32 numB, f32 arg2, f32 arg3, s3
 
             rec->active = 1;
             rec->queued = 0;
-            list_insert_before(nat_map_n64(&voice_entity_free_list), nat_map_n64(rec), voice_entity_free_list.head);
+            pp_list_insert_before((NatList *)&voice_entity_free_list, rec, voice_entity_free_list.head);
         }
         unk_80139318 = 1.1e3f * arg2;
         unk_8013C090 = arg3;

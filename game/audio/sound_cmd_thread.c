@@ -34,9 +34,9 @@
  * dc-park: yes   (a thread main that never returns: a case ends at the first blocking osRecvMesg the recorded call log has no answer for)
  * Native: a command block is a SndCmdSlot of the command pool (the thread's message is a pointer to it; the scheduler's retrace message is a
  * NatSchedMsg whose first s16 is the kind, as the command's id is -1), a sound is a heap record (heap_800992AC_5440, SndNode) reached through the
- * command's node member or through the node address in its +4 word, the sound lists are the head words of the model (snd_playing_list.head, list2),
- * the event list a chain of heap_800992AC_384 records. The voice, music and sound-node callees are direct calls in the original's order; the lists are the
- * game's list_remove / list_insert_before, still registry calls addressed by their header address (their link words are u32 members of the model). The scheduler client record is a static of the thread function (it lives as long as the thread; the queue and the thread
+ * command's node member or through the node address in its +4 word, the sound lists are the typed lists of the model (snd_playing_list, snd_wait_list),
+ * the event list a chain of heap_800992AC_384 records. The voice, music and sound-node callees are direct calls in the original's order; the lists are moved with the
+ * game's list_remove / list_insert_before (native, game/memory) on the list records. The scheduler client record is a static of the thread function (it lives as long as the thread; the queue and the thread
  * are platform handles, nat_queues.h); the function never returns. Opcode 4 carries four floats in the words at +4, +8, +0xC and +0x10
  * (value, f8, f12, f16); the s8 operands of opcodes 0 and 11 are the top byte of the u32 at +8 / +4 (the game reads the big-endian word).
  */
@@ -47,6 +47,8 @@
 #include "native/nat_buf.h"
 #include "native/nat_locks.h"
 #include "native/nat_queues.h"
+#include "native/nat_sndcmd.h"
+#include "native/nat_sndnode.h"
 #include "rom_calls.h"
 void pp_voice_request_stop(s32 handle);
 s32 pp_voice_request_start(s32 resource, f32 value, f32 stream);
@@ -61,21 +63,14 @@ void pp_voice_request_pan_set(s32 handle, f32 pan);
 void pp_snd_master_volume_set(f32 value, u16 channel, s32 first, s32 second);
 void pp_music_start(s32 arg0, s32 arg1);
 
-#define LISTBLK    0x80144020u          /* the playing list's header (in the ROM the thread's frame pointer; head at +8) */
 #define UNCHANGED  (-2.0f)
 
-typedef heap_800992AC_5440 SndNode;
 void pp_snd_node_free(SndNode *effect);
 void pp_snd_node_requeue_state3(SndNode *n);   /* audio/snd_node_requeue_state3.c */
 
 static void dispatch(const SndCmdSlot *cmd);
 void musyx_sound_cmd_handle(OSMesg msg);
 void pp_sound_cmd_thread(void *arg);
-
-static SndNode *node_at(u32 address)
-{
-    return address ? (SndNode *)nat_obj_at(NAT_SID_heap_800992AC_5440, address) : NULL;
-}
 
 /* Receives the messages of the sound command queue for ever: a scheduler retrace message runs the frame update, a command block its handler. */
 void pp_sound_cmd_thread(void *arg)
@@ -151,11 +146,11 @@ static void op_start_sound(const SndCmdSlot *cmd)
     node->pos_z = 0.0f;
     node->pos_w = 1.0f;
     if (mode != 0) {
-        match = node_at(snd_playing_list.head);
+        match = snd_playing_list.head;
         if (match != NULL)
             match = find_match(match, node, 0);
         if (match == NULL) {
-            match = node_at(list2);
+            match = snd_wait_list.head;
             if (match != NULL)
                 match = find_match(match, node, 1);
         }
@@ -186,7 +181,7 @@ static void op_start_sound(const SndCmdSlot *cmd)
 /* opcode 3: starts the voice of the sound the command names and moves the sound to the playing list */
 static void op_voice_start(const SndCmdSlot *cmd)
 {
-    SndNode *node = node_at(cmd->value);
+    SndNode *node = snd_cmd_node(cmd);
     f32 f0;
 
     node->msg_count = (u8)(node->msg_count - 1);
@@ -197,9 +192,9 @@ static void op_voice_start(const SndCmdSlot *cmd)
     node->voice_handle = pp_voice_request_start(node->unk_34, node->pos_x, node->pos_y);
     if (node->voice_handle == 0xFFFFFFFFu)
         return;
-    list_remove(node->owner_list, nat_map_n64(node));
-    list_insert_before(LISTBLK, nat_map_n64(node), snd_playing_list.head);
-    node->owner_list = LISTBLK;
+    pp_list_remove((NatList *)node->owner_list, node);
+    pp_list_insert_before((NatList *)&snd_playing_list, node, snd_playing_list.head);
+    node->owner_list = &snd_playing_list;
     f0 = node->pos_z;
     if (!(0.0f == f0))
         pp_voice_request_surround_pan_set(node->voice_handle, f0);
@@ -252,7 +247,7 @@ static void op_update_sound(const SndCmdSlot *cmd)
 /* opcode 5: stops a sound (a looping one waits again, the others are released) */
 static void op_stop_sound(const SndCmdSlot *cmd)
 {
-    SndNode *node = node_at(cmd->value);
+    SndNode *node = snd_cmd_node(cmd);
 
     node->msg_count = (u8)(node->msg_count - 1);
     if (node->state_u32 == 0) {
@@ -269,7 +264,7 @@ static void op_stop_sound(const SndCmdSlot *cmd)
 /* opcode 6: releases a sound, stopping its voice first when it plays */
 static void op_free_sound(const SndCmdSlot *cmd)
 {
-    SndNode *node = node_at(cmd->value);
+    SndNode *node = snd_cmd_node(cmd);
     u32 state;
 
     node->msg_count = (u8)(node->msg_count - 1);
@@ -301,8 +296,8 @@ static void op_stop_all(void)
     for (event = event_list.head ? (heap_800992AC_384 *)nat_obj_at(NAT_SID_heap_800992AC_384, event_list.head) : NULL; event != NULL; event = event->link_next)
         event->flag14 = 1;
     pp_voices_stop_all();
-    free_list(node_at(snd_playing_list.head));
-    free_list(node_at(list2));
+    free_list(snd_playing_list.head);
+    free_list(snd_wait_list.head);
 }
 
 /* opcode 8: pauses every sound (a playing one silences its doppler request) */
@@ -311,7 +306,7 @@ static void op_pause_all(void)
     SndNode *node;
     SndNode *next;
 
-    for (node = node_at(snd_playing_list.head); node != NULL; node = next) {
+    for (node = snd_playing_list.head; node != NULL; node = next) {
         u32 state = node->state_u32;
 
         next = node->next_node;
@@ -319,7 +314,7 @@ static void op_pause_all(void)
             pp_voice_request_doppler_set(node->voice_handle, 0.0f);
         node->unk_18_u8 = 1;
     }
-    for (node = node_at(list2); node != NULL; node = next) {
+    for (node = snd_wait_list.head; node != NULL; node = next) {
         next = node->next_node;
         node->unk_18_u8 = 1;
     }
@@ -331,7 +326,7 @@ static void op_resume_all(void)
     SndNode *node;
     SndNode *next;
 
-    for (node = node_at(snd_playing_list.head); node != NULL; node = next) {
+    for (node = snd_playing_list.head; node != NULL; node = next) {
         s8 paused = node->unk_18_s8;
 
         next = node->next_node;
@@ -340,7 +335,7 @@ static void op_resume_all(void)
             pp_voice_request_doppler_set(node->voice_handle, node->pos_w);
         }
     }
-    for (node = node_at(list2); node != NULL; node = next) {
+    for (node = snd_wait_list.head; node != NULL; node = next) {
         next = node->next_node;
         node->unk_18_u8 = 0;
     }

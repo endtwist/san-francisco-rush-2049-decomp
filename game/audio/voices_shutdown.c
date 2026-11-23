@@ -6,6 +6,8 @@
  * under the heap lock (take the lock, heap_free, release it).
  *
  * ROM: 0x800A4B6C (232 bytes)
+ * Native: the voice table is a typed pointer; the request pool is the heap block whose payload address the model keeps in voice_req.pool
+ * (the allocator's word, mapped back with nat_map_host).
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -16,11 +18,11 @@ void heap_free(void *payload, s32 tag);
 
 void pp_voices_shutdown(void);
 
-/* frees a heap block (by its N64 address) with the heap lock held */
-static void heap_free_with_lock(u32 block)
+/* frees a heap block (its payload) with the heap lock held */
+static void heap_free_with_lock(void *payload)
 {
     nat_heap_lock_take();
-    heap_free(nat_map_host(block), 0);
+    heap_free(payload, 0);
     nat_heap_lock_give();
 }
 
@@ -33,8 +35,8 @@ void pp_voices_shutdown(void)
     while (voice_req_active_list.head != NULL)
         pp_spin();
     snd_manager.voices_running = 0;
-    heap_free_with_lock(nat_map_n64(snd_voices.table));
-    heap_free_with_lock(voice_req.pool);
+    heap_free_with_lock(snd_voices.table);
+    heap_free_with_lock(nat_map_host(voice_req.pool));
 }
 
 PPRet pp_thunk_voices_shutdown(const PPArg *a)

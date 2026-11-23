@@ -8,8 +8,8 @@
  *
  * ROM: 0x800D5374 (328 bytes)
  * Native: the player records are players[] (the loop bound is checked against its length) and the listener nodes are heap_800C84FC_320
- * objects. The model keeps a player's node handle as an s32 address word, so a handle is turned into its object with nat_obj_at; the two
- * list headers are typed (their head and tail are listener nodes) and the list routines are called directly on them.
+ * objects. The model keeps a player's node handle as an s32 word (the node's address, or -1 for none), so a handle is turned into its object
+ * with nat_obj_at; the two list headers are typed (their head and tail are listener nodes) and the list routines are called directly on them.
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -17,7 +17,7 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_list.h"
-void pp_node_hook_noop(u32 node);
+void pp_node_hook_noop(const void *node);
 
 void pp_snd_listeners_free(void);
 
@@ -35,7 +35,7 @@ static void listener_release(s32 handle)
         return;
     node = (ListenerNode *)nat_obj_at(NAT_SID_heap_800C84FC_320, (u32)handle);
     nat_lock_take(NAT_LOCK_SOUND);
-    pp_node_hook_noop(nat_map_n64(node));
+    pp_node_hook_noop(node);
     if (node->ready != 0) {
         pp_list_remove((NatList *)&snd_listener_list, node);
         node->ready = 0;

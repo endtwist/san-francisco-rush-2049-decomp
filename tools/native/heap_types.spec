@@ -4314,3 +4314,31 @@ global cur_aud 0x8002AFA0 ptr
 ptrglobal cur_aud OSScTask
 # ---- rest4 integration: the SI event queue word of a port record's OSPfs (pak_pfs_load / pak_pfs_store copy it to and from an OSPfs)
 ptrfield PakState 16 ext:OSMesgQueue
+# ---- rest5 lane L13 (audio part, game/audio/snd_*.c, voice_*.c, sound_*.c): the sound node lists, the entity lists and the queued command arrays are typed
+#   SndNodeList: the header of a sound node list (the game's list record: indirect +0, doubly +1, count +4, head +8, tail +12) whose elements are the sound nodes
+#   (heap_800992AC_5440, linked through their first two words). The three lists are the free list (0x80143FF8), the playing list (0x80144020: the model's
+#   generated block started at its doubly byte, one byte too late for the address a node's owner word holds) and the waiting list (0x80144C50, whose head
+#   was the separate word `list2`). A node's owner word names the list it is on: a SndNodeList pointer.
+struct SndNodeList 16
+  indirect 0  u8
+  doubly   1  u8
+  count    4  u32
+  head     8  ptr heap_800992AC_5440
+  tail     12 ptr heap_800992AC_5440
+global snd_free_list 0x80143FF8 SndNodeList
+global snd_playing_list 0x80144020 SndNodeList
+global snd_wait_list 0x80144C50 SndNodeList
+ptrfield heap_800992AC_5440 8 SndNodeList
+#   the voice entity lists (voice_entity_free_list, voice_entity_active_list): head and tail are voice entities, whose prev link is a pointer too
+ptrfield voice_entity_free_list_t 8 heap_800C84FC_2816
+ptrfield voice_entity_free_list_t 12 heap_800C84FC_2816
+ptrfield voice_entity_active_list_t 8 heap_800C84FC_2816
+ptrfield voice_entity_active_list_t 12 heap_800C84FC_2816
+ptrfield heap_800C84FC_2816 4 heap_800C84FC_2816
+#   the two arrays of queued commands of one frame (snd_voice_rank_apply fills them, sound_frame_update sends them): command blocks of the pool arr_80142DD8
+struct SndCmdQueue 512
+  slots 0 ptr[128] SndCmdSlot
+global snd_stop_queue 0x80143CF0 SndCmdQueue
+global snd_start_queue 0x80143AE8 SndCmdQueue
+#   text.page_tex: the four glyph page textures of the current font (text_font_tables_refresh sets them to the elements of the font's texture slot, arr_80151AE8[tex_slot].first)
+ptrfield text_t 160 ext:NlTexture

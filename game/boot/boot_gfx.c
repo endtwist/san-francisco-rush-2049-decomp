@@ -18,6 +18,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_queues.h"
+#include "native/nat_sndnode.h"
 #include "boot.h"
 #include "rom_calls.h"
 #undef osStartThread
@@ -62,7 +63,7 @@ static void free_list_init(void)
 static void playing_list_init(void)
 {
     snd_playing_list.doubly = 1;
-    listblk = 0;
+    snd_playing_list.indirect = 0;
     snd_playing_list.head = 0;
     snd_playing_list.tail = 0;
     snd_playing_list.count = 0;
@@ -72,7 +73,7 @@ static void wait_list_init(void)
 {
     snd_wait_list.doubly = 1;
     snd_wait_list.indirect = 0;
-    list2 = 0;
+    snd_wait_list.head = NULL;
     snd_wait_list.tail = 0;
     snd_wait_list.count = 0;
 }
@@ -145,9 +146,9 @@ void bg_gfx_init(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6, u32 s7)
         do {
             SndSource *source = source_slot(snd_sources.table, i);
             source->tag = (u32)i;
-            list_insert_before(nat_map_n64(&snd_free_list), nat_map_n64(source), snd_free_list.head);
+            pp_list_insert_before((NatList *)&snd_free_list, source, snd_free_list.head);
             i++;
-            source->owner_list = nat_map_n64(&snd_free_list);
+            source->owner_list = &snd_free_list;
             vcount = snd_sources.capacity;
         } while (i < vcount);
         i = 0;
