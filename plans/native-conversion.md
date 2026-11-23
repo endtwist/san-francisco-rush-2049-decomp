@@ -3500,3 +3500,9 @@ Outside the test class: addr 487, cpu 0, dispatch 78, image 130 in 53 files (`hi
 | L24 | gates | gates: regcheck, run_all build and link failures, oracle program wiring, gram.py message, design_decisions rows | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
 The integrator (not a lane) runs last: it deletes the address view, the registry, the thunks and `core/os_shim.c` (`integrator.job`; `integrator.files` has its files with their hits: addr 353, dispatch 73, image 121).
+
+## Rest round 5, lane L05 (branch `native/rest5-L05-resources`, from `0ee8b820`; resources; code only, build only)
+
+Done: `boot_res_load_by_rom_n64` and `boot_res_pi_read_n64` take a block pointer (callers pass `nat_map_host(...)`; the cartridge log gets the address through `nat_res_log_addr`, the write goes through `nat_res_write` in `nat_res_fill.c`); `pp_game_load_overlay` takes the area and the bss as blocks with lengths (the unused name and ROM-start words are gone); `pp_res_chunks_init` takes the header block. Build (`-j2`, `/tmp/native-rest5-L05`): production library and runner link, no error.
+Audit patterns over the 25 lane files (addr + cpu + dispatch + image): 18 -> 13 (addr 14 -> 9, image 4 -> 4).
+Left: `res_word` / `res_word_add` / `section_points_set` / `track_blob_set_word` (the words of the chunk table, PTHD / OBHD records and the road blob are N64 addresses in the file format that `venue_native.h`, the placement and route readers of other lanes read; typed records need those readers and the serialized state to change together); `boot_res.c` power-on image (`load_sections`, `boot_res_power_on`, `boot_res_load_code`) is what `nat_boot_import` reads; the 8 early-test rows were not changed (reading `res_record_find_by_name` against the ROM found the same search, comparator and result as the code; the cause needs a run, which the Test phase does).

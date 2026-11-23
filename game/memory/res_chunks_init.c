@@ -9,7 +9,7 @@
  * header address. A null table is ignored.
  *
  * ROM: 0x80096C28 (128 bytes)
- * Native: the table is a ResTab; the header words {entries, count} and the entries' offset words are words of the resource block, read and written
+ * Native: the header is passed as the block that holds it; the table is a ResTab; the header words {entries, count} and the entries' offset words are words of the resource block, read and written
  * through the memory view at once (nb_get_u32 / nb_put_u32), so the address-based callees (res_chunk_find) see the relocation as soon as it is made.
  */
 #include "pp_rt.h"
@@ -17,14 +17,16 @@
 #include "native/nat.h"
 #include "native/nat_reschunks.h"
 
-void pp_res_chunks_init(ResTab *table, u32 header);
+void pp_res_chunks_init(ResTab *table, void *header_block);
 
 /* res_chunks_init @ 0x80096C28 */
-void pp_res_chunks_init(ResTab *table, u32 header)
+void pp_res_chunks_init(ResTab *table, void *header_block)
 {
     s32 i;
+    u32 header;
     if (table == NULL)
         return;
+    header = nat_map_n64(header_block);      /* the table's words are N64 addresses (the file format) */
     table->header = header;
     table->entries = nb_get_u32(header);
     table->count = (s32)nb_get_u32(header + 4u);

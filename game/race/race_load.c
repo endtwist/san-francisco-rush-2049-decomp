@@ -30,7 +30,7 @@
 #undef venue_ids_init_and_spawn   /* the converted functions, called directly */
 
 s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, Heap *arena);   /* boot/boot_spine.c */
-void pp_res_chunks_init(ResTab *table, u32 header);
+void pp_res_chunks_init(ResTab *table, void *header_block);
 s32 pp_strcmp(const u8 *s1, const u8 *s2);   /* game/libc/strcmp.c */
 s32 pp_lookup_with_output(ResTab *table, s32 key, s32 *out);
 void pp_level_object_pools_init(s32 arg0);
@@ -157,7 +157,7 @@ s32 race_load_venue(s32 idx, s32 async, s32 quiet)
     venue_load.chunk_file_seen = 1;
     if (venue_load.chunks_looked_up == 0) {
         base = res_slot(track_res_slots.id_8)->p0C;
-        pp_res_chunks_init(&chunks, base);
+        pp_res_chunks_init(&chunks, nat_map_host(base));
         wh = (u32)pp_lookup_with_output(&chunks, KEY_WHDR, NULL);
         if (wh == 0)
             pp_fault("race_load_venue: the world resource has no WHDR chunk", (u32)idx);
