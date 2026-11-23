@@ -62,10 +62,11 @@ static inline s32 route_count(s32 set)
 }
 
 /* ---- thunk gathers */
-/* the N64 address of a route's point list (routes[k].points points into the loader's list; 0: none) */
-static inline u32 nt_points_addr(const void *p) { return p ? nat_map_n64(p) : 0; }
+/* a route's point list as the typed pointer the loader hands out (routes[k].points; NULL: none) */
+static inline const void *nt_points_addr(const void *points) { return points; }
 
-static inline RoadPointV *nt_get_points_stride(u32 addr, s32 n, u32 stride)
+/* gather `n` points of the list at the N64 address `addr`, `stride` bytes apart */
+static inline RoadPointV *nt_get_points_stride_n64(u32 addr, s32 n, u32 stride)
 {
     RoadPointV *p = (RoadPointV *)calloc((size_t)(n > 0 ? n : 1), sizeof *p);
     s32 i;
@@ -77,7 +78,13 @@ static inline RoadPointV *nt_get_points_stride(u32 addr, s32 n, u32 stride)
     return p;
 }
 
-static inline RoadPointV *nt_get_points(u32 addr, s32 n) { return nt_get_points_stride(addr, n, 6); }
+/* gather `n` points of a typed list (NULL: the gather of address 0) */
+static inline RoadPointV *nt_get_points_stride(const void *points, s32 n, u32 stride)
+{
+    return nt_get_points_stride_n64(points ? nat_map_n64(points) : 0, n, stride);
+}
+
+static inline RoadPointV *nt_get_points(u32 addr, s32 n) { return nt_get_points_stride_n64(addr, n, 6); }
 
 /* the road descriptors of road_graph (the address word of the state); count is road_graph.branch_count for a caller that reads it,
  * else 256 (branch_count is a u8: the most a descriptor index can name); with_points also gathers every point list */

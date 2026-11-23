@@ -95,13 +95,14 @@ static inline void battle_node_texture_set(s32 node, const NlTexture *tex)
     pp_scene_node_tex_set((s16)node, (NlTexture *)tex, -1);
 }
 
-/* the name text of a player's profile: the string 0x14 bytes into the note the profile handle's first word names (the profile records are opaque to the model) */
+/* the name text of a player's profile: the name of the slot (ProfileSlot) the player's profile handle holds; a player without a profile has no name to draw */
 static inline const u8 *battle_player_name(s32 player)
 {
     const default_car_t *handle = NAT_AT(players, player).handle_48;
-    u32 record = handle != NULL ? nat_map_n64(handle) : 0u;
 
-    return (const u8 *)nat_map_host(nat_peek_u32(record) + 0x14u);
+    if (handle == NULL || handle->object == NULL)
+        pp_fault("battle_player_name: player without a profile", (u32)player);
+    return handle->object->name;
 }
 
 static inline u32 battle_color_word(u8 r, u8 g, u8 b, u8 a)

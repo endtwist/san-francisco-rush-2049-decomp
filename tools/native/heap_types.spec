@@ -4417,3 +4417,13 @@ ptrfield video_options_t 408 Blit
 # ---- rest5 lane L19 (physics and cars): the two blit chains of the race HUD (race_hud_and_hint_update creates them, race_hud_release removes them) are the Blit records themselves
 ptrfield race_hud_t 0 Blit
 ptrfield race_hud_t 8 Blit
+
+# ---- rest5 lane L22 (save/race_hud_release.c, physics/race_hud_and_hint_update.c, save/scene_node_create_owned.c, frontend/fe10_carsetup.c)
+#   race_hud.blit_main / blit_standard (0x80154198 / 0x801541A0): the first blit of the main HUD list and of the standard list, the blits race_hud_release removes
+ptrfield race_hud_t 0 Blit
+ptrfield race_hud_t 8 Blit
+#   the table of transforms the scene nodes of the front end's car models are made with (scene_node_create_owned reads entry (row / 13) * 12 + column, fe_car_setup fills it):
+#   4 rows of 12 pointers from 0x803B9AA0 (the state map holds column 0 of each row as arr_803B9AA0 and columns 1 to 11 inside unk_803B9A8E)
+struct XformOwnerRow 48
+  xf 0 ptr[12] Xform
+root xform_owner 0x803B9AA0 XformOwnerRow 4 fixed
