@@ -3590,3 +3590,75 @@ Outside the test class the address view is still there, so the result is not 0. 
 - dispatch (13 prod, 21 header): `ui_frame_draw.c` (`pp_call_v(e->tex, ...)`: the HUD callback slot holds a ROM function address of the front end overlay: `Blit.info` / `anim_func` / `BlitDescriptor.animfunc` and the overlay data tables hold u32 words), `hud/NewMultiBlit.c` (`blit_anim_run` fallback for the callbacks that are static thunks in the front end and battle files), `boot/boot_overlay.c` (the overlay wrapper), `runtime/pp_registry.c`, `runtime/pp_fallback_stub.c`, `runtime/shims/pp_shim_fallback.c`, and in `runtime/rom_calls.h` / `pp_rt.h` the declarations of the call functions and the six wrappers that only test programs use (`rom_memset`, `rom_sprintf`, `rom_sinf`, `rom_sqrtf`, `vec3_length`, `mat3_copy`) plus three that `road_data_load.c` and `race_load.c` still reach through arguments the thunk gathers from the native state (`road_graph_link_build`, `track_bounds_compute`, `track_point_list_advance`: their typed functions take the road tables and point lists that those loaders do not hold as typed members yet).
 - cpu 0.
 - The thunks (`pp_thunk_*` / `pp_info_*`, bridge 8630) are what the diffcheck harness links by symbol and what the registry serves; removing them removes the harness' entry points, so they go after the Test phase.
+
+## Rest round 6, plan (branch `native/rest6-plan`, from `native/rest5` daae55d8; code only, nothing run)
+
+`python3 tools/native/rest6_plan.py --doc` (from `rest5_plan.py`, `rest4_plan.py`, `rest3_plan.py`; writes `tools/native/rest6_plan.json`) measured the tree exactly as `native/rest5` leaves it. The generated files and `heap_types.spec` are unchanged by it.
+
+**Audit** (`end_state_audit.py`):
+
+```
+class               addr       cpu  dispatch    bridge       lit      name      goto     image macrocall
+prod                 173         0        13      8630      4189      4976         8        82        81   files: addr=9 dispatch=6 bridge=919 lit=1016 name=639 goto=5 image=22 macrocall=33
+header               191         0        19       322      1013      1994         0        48        10   files: addr=6 dispatch=3 bridge=47 lit=58 name=26 image=11 macrocall=2
+generated              0         0         0         1     12872   1698860         0         0         0   files: bridge=1 lit=1 name=2
+runtime-other          0         0         0        44        15         0         0         0         2   files: bridge=1 lit=1 macrocall=1
+other                  0         0         0         5        32        21        22         0        12   files: bridge=3 lit=6 name=7 goto=1 macrocall=4
+test               10118     72220      2698      1493     10703      8486      4626       266         6   files: addr=57 cpu=44 dispatch=14 bridge=34 lit=59 name=14 goto=6 image=58 macrocall=2
+```
+
+Outside the test class: addr 364, cpu 0, dispatch 32, image 130 in 44 files (`hits.by_file` has each by file and function). Files that lanes own (function addr/dispatch/image):
+
+- `game/audio/musyx/musyx_native.h` (L10): mxr_ptr 0/0/1
+- `game/boot/boot_os.c` (L02): #define STACK_REGION_BASE 0/0/1; boot_os_stack_high_water 0/0/1
+- `game/boot/boot_overlay.c` (L01): ovl_thunk 0/1/0
+- `game/boot/boot_res.c` (L07): (file scope) 0/0/2; put_res_boot 3/0/0; load_sections 1/0/0; boot_res_power_on 1/0/2; boot_res_load_code 2/0/0
+- `game/frontend/fe10_carfns1.c` (L05): t_ff04 1/0/0
+- `game/frontend/fe10_menudraw.c` (L03): t_name 1/0/0
+- `game/frontend/ui_frame_draw.c` (L01): sprites_draw 0/1/0
+- `game/hud/NewMultiBlit.c` (L01): blit_anim_run 0/1/0
+- `game/native/nat_res_fill.c` (L08): nat_res_fill 1/0/0; nat_res_write 1/0/0
+- `game/objects/anim_path_reset.c` (L11): (file scope) 0/0/1
+
+The other 34 files (addr 353, dispatch 29, image 122) are the address view, the registry and the thunk machinery themselves and belong to the integrator, which deletes them after the lanes and the Test phase: `core/core.c`, `core/core.h`, `core/pi_map.c`, `native/nat.h`, `native/nat_bridge.c`, `native/nat_buf.h`, `native/nat_links.h`, `native/nat_stage.h`, `native/nat_thunk.h`, `native/nat_thunk_b6.h`, `native/native_ser.c`, `runtime/hand_adapters.c`, `runtime/pp_fallback_stub.c`, `runtime/pp_registry.c`, `runtime/pp_rt.h`, `runtime/records.h`, `runtime/rom_calls.h`, `runtime/shims/pp_shim_fallback.c`, `runtime/shims/pp_shims.h`, `runtime/shims/shims.c`, `runtime/state.h`, `runtime/shims/gen/*.c` (13 files).
+
+**ROM / overlay functions with no C definition anywhere in game/** (`rom.no_c_definition`): 0 that game code reaches. The wider inventory of live functions with no function of their name has 49 entries (c-operator 4, native-platform 44, tail-inside-parent 1), 0 of them reached by anything; none needs C: No function that game code reaches lacks C (count 0), so the split rule of at most 10 functions per lane has nothing to split. Of the 49 live ROM functions with no function of their name, none is reached by any call, address, registry entry or observed session edge. 4 are libgcc routines (__floatundisf, __udivdi3, __ashldi3, __muldi3): the C operator is the native form (design_decisions.tsv rows). 44 are libultra internals that the native platform replaces as a whole (design_decisions.tsv rows with decision `platform`, owner decision: hardware-only libultra pieces become platform equivalents): thread queues and dispatch (nat_platform.c), TLB, CP0 and interrupt-mask registers (nat_hw.c osSetIntMask, no CPU registers), the PI / SP / DP / AI / SI device routines (nat_hw.c, nat_platform.c, boot_os.c: DMA served at once, no device registers), the VI contexts (nat_hw.c); rest5 deleted their typed C of game/libultra on KThread / KCpu / NatHwReg because nothing called it, and no second implementation of a ROM routine is kept. 1 (highscore_entry_anim 0x80104A58) is the tail of highscore_name_entry_draw (0x80104704) whose instructions are inside that function in fe10_ptend.c. The wheel special-surface block of entity_update (0x800C6AA0, a loud STUB in the host mirror tools/track/mirror/track_collision.c) is written in C in game/physics/pa_wheel_force.c; the Test phase verifies it against 0x800C6F20..0x800C7018. The functions whose only C is registry glue (`only_c_in_removed_glue`, 68) and the reached addresses whose C has another name (`reached_unserved_addresses.renamed`, 29) are not missing: they are tasks of the lane of their file (`glue_functions`).
+
+Of the 334 addresses that game code reaches and no registration serves, 305 have a function of the ROM name, 29 have their C under another name (boot spine, VI manager, SI / timer routines), 0 have none. 68 functions have only registry glue as C (`rom.only_c_in_removed_glue`): the lane of their file writes the end-state definition under the ROM name (`lanes[].glue_functions`).
+
+**Callees with an N64-address interface** (`iface`): 38 callees outside the address view (0 are contracts), 94 primitives inside it. **Address words in real code** (`address_view_users`): 557 uses in 199 files outside a registry thunk (`nat_map_n64` 229, `nat_map_host` 141, `nat_obj_at` 80, `nat_ptr*` 36); 566 more inside the registry thunks of 852 files. **Registry call sites**: 9 macros defined, 96 sites, 0 literal sites, 4 callees.
+
+**Member families** (`member_families`: u32 address-word members that become typed pointers or function pointers, edited by one lane across files): sound (owner L09, 13 files); rank_ids (owner L12, 8 files); blit (owner L01, 18 files).
+
+**Early test pass** (`tools/native/early_test.json`, branch `native/early-test`, pass on `fb8e0cac`): failing functions mapped to files by ROM address: callee-replay 254, callseq 75, fault 37, link 45, music 3, nocases 272, nosource 11, overrun 4, perturbed 128, value 14. Files of the categories fault, value, overrun, music and perturbed (190 fix rows) are lane files and each lane lists its rows (`lanes[].early_test_fixes`); the callee-replay, link, no-source and call-sequence failures were the harness work of rest5 and are the Test phase's to re-triage (`early_test.recheck_after_harness`).
+
+**Lanes** (24 of at most 24; no lane over 25 files or 150 audit hits (addr + cpu + dispatch + image)):
+
+| lane | key | content | files | hits | macrocall | iface | address words | early fixes | glue functions |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| L01 | fnptr | function-pointer members: the callbacks held as ROM address words (Blit.anim_func and the procedural-blit function of Blit.info, the sprite callback o | 24 | 3 | 2 | 2 | 35 | 2 | 3 |
+| L02 | kernel | kernel: threads, message queues, timers, scheduler and the PI / SP / VI devices as native platform code (nat_platform, typed handles) and the converte | 17 | 2 | 0 | 2 | 10 | 1 | 8 |
+| L03 | feports | front-end ports of game/boot (boot_frontend, boot_menu, boot_mode, boot_players: fe_menu_*, fe_players_*, fe_mode_*, fe_startup_*, fe_after_title_*, f | 5 | 1 | 2 | 0 | 6 | 0 | 28 |
+| L04 | spine | boot spine: main, idle / game / render / loader thread entries, game_init, the ROM-address callbacks and frame callbacks, and the converted units that | 16 | 0 | 3 | 5 | 31 | 1 | 25 |
+| L05 | paka | Controller Pak / SI / PIF path as native platform code (boot_libultra, boot_pfs_rom, boot_pfs, boot_pak), the pak callers, the rumble and pak system t | 23 | 1 | 2 | 3 | 64 | 2 | 0 |
+| L06 | pakb | Controller Pak / SI / PIF path as native platform code (boot_libultra, boot_pfs_rom, boot_pfs, boot_pak), the pak callers, the rumble and pak system t | 22 | 0 | 0 | 0 | 37 | 10 | 0 |
+| L07 | resourcesa | resource parsing (race_load, boot_res, res_slot_fixup, res_chunks_init) onto game/native/loaders with typed records (part 1 of 2) | 13 | 11 | 4 | 3 | 29 | 4 | 0 |
+| L08 | resourcesb | resource parsing (race_load, boot_res, res_slot_fixup, res_chunks_init) onto game/native/loaders with typed records (part 2 of 2) | 12 | 2 | 1 | 3 | 37 | 4 | 0 |
+| L09 | music302 | the field-302 audio chain: music_start / pp_sndSeqPlayEx N64-address-vs-host-pointer bug, hw_sample_cache_resolve 4-entry overrun, the PI DMA of the s | 25 | 0 | 0 | 0 | 6 | 21 | 0 |
+| L10 | image | memory-image readers: display-list reader, mixer, Mac bridge (gcb.c and the Swift files) | 25 | 1 | 0 | 0 | 9 | 1 | 0 |
+| L11 | crash | first-race crash: the NaN in the AnimObj matrix that scene_mtx_instance reads (find the writer, fix the cause); the unsafe LevelObject cast of the bat | 23 | 1 | 8 | 4 | 50 | 4 | 0 |
+| L12 | ss01 | subsystem lane: registry call sites, address words and early-test failures of frontend (25) | 25 | 0 | 10 | 0 | 24 | 10 | 0 |
+| L13 | ss02 | subsystem lane: registry call sites, address words and early-test failures of frontend (1), audio (24) | 25 | 0 | 0 | 1 | 16 | 11 | 0 |
+| L14 | ss03 | subsystem lane: registry call sites, address words and early-test failures of audio (25) | 25 | 0 | 0 | 0 | 7 | 20 | 0 |
+| L15 | ss04 | subsystem lane: registry call sites, address words and early-test failures of audio (10), render (15) | 25 | 0 | 6 | 0 | 22 | 13 | 0 |
+| L16 | ss05 | subsystem lane: registry call sites, address words and early-test failures of render (11), camera (13), hud (1) | 25 | 0 | 0 | 3 | 21 | 21 | 0 |
+| L17 | ss06 | subsystem lane: registry call sites, address words and early-test failures of hud (11), track (13), race (1) | 25 | 0 | 10 | 0 | 15 | 12 | 0 |
+| L18 | ss07 | subsystem lane: registry call sites, address words and early-test failures of race (12), objects (13) | 25 | 0 | 11 | 0 | 19 | 13 | 0 |
+| L19 | ss08 | subsystem lane: registry call sites, address words and early-test failures of objects (5), physics (20) | 25 | 0 | 18 | 0 | 20 | 11 | 0 |
+| L20 | ss09 | subsystem lane: registry call sites, address words and early-test failures of cars (7), ai (3), input (5), modes (9), unlocks (1) | 25 | 0 | 4 | 0 | 9 | 17 | 0 |
+| L21 | ss10 | subsystem lane: registry call sites, address words and early-test failures of memory (13), native (12) | 25 | 0 | 0 | 10 | 69 | 8 | 0 |
+| L22 | ss11 | subsystem lane: registry call sites, address words and early-test failures of native (4), inflate (2), save (1), math (3), libc (1), boot (1), battle  | 16 | 0 | 13 | 2 | 21 | 4 | 0 |
+| L23 | harness | diffcheck harness: the rest5 harness (callees run for real through trampolines, link needs from the undefined symbols, reference tree) and the native/ | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| L24 | gates | gates: build-only mode for the 19 run_all suites and their build / link failures, the tools that call the removed gcb bridge API, oracle program wirin | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+The integrator (not a lane) runs last: it deletes the address view, the registry, the thunks and `core/os_shim.c` after the Test phase (`integrator.job`; `integrator.files` has its files with their hits: addr 353, dispatch 29, image 122).
