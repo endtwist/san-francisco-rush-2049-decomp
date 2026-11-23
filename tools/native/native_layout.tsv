@@ -12955,17 +12955,17 @@ member	arr_8002D476_t	unk_2	0x2	2	2	1	2	be	u16				2
 member	arr_8002E580_t	unk_0	0x0	0	4	1	4	be	s32				4
 member	gfx_t	dl_buffer	0x0	0	4	1	4	be	u32			N3.tsv	10
 member	gfx_80124FC8_t	fill_color_word	0x0	0	4	1	4	be	u32			N2.tsv	3
-member	gViewportStruct_t	unk_0	0x0	0	4	1	4	be	u32			decomp symbol_addrs.us.txt	13
-member	gViewportStruct_t	flags	0x8	4	4	1	4	be	u32			rec H4	13
-member	gViewportStruct_t	unk_8	0xC	8	4	1	4	be	u32			rec H4	3
-member	gViewportStruct_t	unk_1C	0x20	12	4	1	4	be	u32			rec H4+review-ok	3
-member	gViewportStruct_t	unk_20	0x24	16	4	1	4	be	u32			rec H4	3
-member	gViewportStruct_t	unk_28	0x2C	20	4	1	4	be	u32			rec H4	3
-member	gViewportStruct_t	unk_2C	0x30	24	4	1	4	be	u32			rec H4	3
-member	gViewportStruct_t	unk_30	0x34	28	4	1	4	be	u32			rec H4	3
-member	gViewportStruct_t	unk_3C	0x40	32	4	1	4	be	u32			rec H4	3
-member	gViewportStruct_t	unk_40	0x44	36	4	1	4	be	u32			rec H4	3
-member	gViewportStruct_t	unk_44	0x48	40	4	1	4	be	u32			rec H4	3
+member	gViewportStruct_t	mode	0x0	0	4	1	4	be	ptr	OSViMode		heap_types.spec	20
+member	gViewportStruct_t	flags	0x8	8	4	1	4	be	u32			rec H4	13
+member	gViewportStruct_t	unk_8	0xC	12	4	1	4	be	u32			rec H4	3
+member	gViewportStruct_t	unk_1C	0x20	16	4	1	4	be	u32			rec H4+review-ok	3
+member	gViewportStruct_t	unk_20	0x24	20	4	1	4	be	u32			rec H4	3
+member	gViewportStruct_t	unk_28	0x2C	24	4	1	4	be	u32			rec H4	3
+member	gViewportStruct_t	unk_2C	0x30	28	4	1	4	be	u32			rec H4	3
+member	gViewportStruct_t	unk_30	0x34	32	4	1	4	be	u32			rec H4	3
+member	gViewportStruct_t	unk_3C	0x40	36	4	1	4	be	u32			rec H4	3
+member	gViewportStruct_t	unk_40	0x44	40	4	1	4	be	u32			rec H4	3
+member	gViewportStruct_t	unk_44	0x48	44	4	1	4	be	u32			rec H4	3
 member	unk_80035470_t	unk_0_0	0x0	0	1	1	1	be	s8				3
 member	unk_80035471_t	unk_0_0	0x0	0	1	1	1	be	u8		unk_0_0_:s8		3
 member	os_thread_800354F0_t	priority	0x0	0	4	1	4	be	s32			N4.tsv	1

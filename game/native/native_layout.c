@@ -12978,18 +12978,18 @@ _Static_assert(sizeof(gfx_t) == 4, "gfx_t size");
 _Static_assert(offsetof(gfx_t, dl_buffer) == 0, "gfx_t.dl_buffer");
 _Static_assert(sizeof(gfx_80124FC8_t) == 4, "gfx_80124FC8_t size");
 _Static_assert(offsetof(gfx_80124FC8_t, fill_color_word) == 0, "gfx_80124FC8_t.fill_color_word");
-_Static_assert(sizeof(gViewportStruct_t) == 44, "gViewportStruct_t size");
-_Static_assert(offsetof(gViewportStruct_t, unk_0) == 0, "gViewportStruct_t.unk_0");
-_Static_assert(offsetof(gViewportStruct_t, flags) == 4, "gViewportStruct_t.flags");
-_Static_assert(offsetof(gViewportStruct_t, unk_8) == 8, "gViewportStruct_t.unk_8");
-_Static_assert(offsetof(gViewportStruct_t, unk_1C) == 12, "gViewportStruct_t.unk_1C");
-_Static_assert(offsetof(gViewportStruct_t, unk_20) == 16, "gViewportStruct_t.unk_20");
-_Static_assert(offsetof(gViewportStruct_t, unk_28) == 20, "gViewportStruct_t.unk_28");
-_Static_assert(offsetof(gViewportStruct_t, unk_2C) == 24, "gViewportStruct_t.unk_2C");
-_Static_assert(offsetof(gViewportStruct_t, unk_30) == 28, "gViewportStruct_t.unk_30");
-_Static_assert(offsetof(gViewportStruct_t, unk_3C) == 32, "gViewportStruct_t.unk_3C");
-_Static_assert(offsetof(gViewportStruct_t, unk_40) == 36, "gViewportStruct_t.unk_40");
-_Static_assert(offsetof(gViewportStruct_t, unk_44) == 40, "gViewportStruct_t.unk_44");
+_Static_assert(sizeof(gViewportStruct_t) == 48, "gViewportStruct_t size");
+_Static_assert(offsetof(gViewportStruct_t, mode) == 0, "gViewportStruct_t.mode");
+_Static_assert(offsetof(gViewportStruct_t, flags) == 8, "gViewportStruct_t.flags");
+_Static_assert(offsetof(gViewportStruct_t, unk_8) == 12, "gViewportStruct_t.unk_8");
+_Static_assert(offsetof(gViewportStruct_t, unk_1C) == 16, "gViewportStruct_t.unk_1C");
+_Static_assert(offsetof(gViewportStruct_t, unk_20) == 20, "gViewportStruct_t.unk_20");
+_Static_assert(offsetof(gViewportStruct_t, unk_28) == 24, "gViewportStruct_t.unk_28");
+_Static_assert(offsetof(gViewportStruct_t, unk_2C) == 28, "gViewportStruct_t.unk_2C");
+_Static_assert(offsetof(gViewportStruct_t, unk_30) == 32, "gViewportStruct_t.unk_30");
+_Static_assert(offsetof(gViewportStruct_t, unk_3C) == 36, "gViewportStruct_t.unk_3C");
+_Static_assert(offsetof(gViewportStruct_t, unk_40) == 40, "gViewportStruct_t.unk_40");
+_Static_assert(offsetof(gViewportStruct_t, unk_44) == 44, "gViewportStruct_t.unk_44");
 _Static_assert(sizeof(unk_80035470_t) == 1, "unk_80035470_t size");
 _Static_assert(offsetof(unk_80035470_t, unk_0_0) == 0, "unk_80035470_t.unk_0_0");
 _Static_assert(sizeof(unk_80035471_t) == 1, "unk_80035471_t size");
@@ -230062,7 +230062,7 @@ const NatMember nat_members[] = {
     { 0, offsetof(arr_8002E580_t, unk_0), 1, 4, 4, 4, -1, "unk_0" },
     { 0, offsetof(gfx_t, dl_buffer), 1, 4, 5, 4, -1, "dl_buffer" },
     { 0, offsetof(gfx_80124FC8_t, fill_color_word), 1, 4, 5, 4, -1, "fill_color_word" },
-    { 0, offsetof(gViewportStruct_t, unk_0), 1, 4, 5, 4, -1, "unk_0" },
+    { 0, offsetof(gViewportStruct_t, mode), 1, 4, 10, 4, 2625, "mode" },
     { 8, offsetof(gViewportStruct_t, flags), 1, 4, 5, 4, -1, "flags" },
     { 12, offsetof(gViewportStruct_t, unk_8), 1, 4, 5, 4, -1, "unk_8" },
     { 32, offsetof(gViewportStruct_t, unk_1C), 1, 4, 5, 4, -1, "unk_1C" },

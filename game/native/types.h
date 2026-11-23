@@ -6631,9 +6631,9 @@ struct gfx_80124FC8_t {
     u32 fill_color_word;  /* N64 +0x0 */
 };
 
-/* gViewportStruct_t: 44 bytes native, 76 bytes N64 */
+/* gViewportStruct_t: 48 bytes native, 76 bytes N64 */
 struct gViewportStruct_t {
-    u32 unk_0;  /* N64 +0x0 */
+    OSViMode *mode;  /* N64 +0x0 */
     u32 flags;  /* N64 +0x8 */
     u32 unk_8;  /* N64 +0xC */
     u32 unk_1C;  /* N64 +0x20 */

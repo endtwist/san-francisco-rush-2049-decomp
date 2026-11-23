@@ -4,24 +4,21 @@
  * When the current game state (gstate) differs from the requested one (gstate_next) it
  * runs state_change_preprocess, copies the request into gstate and sets up the
  * new state by its bit: state bit 1 resets the load slots, restarts the voice manager
- * (unless 0x80156994), enables the display, sets one human player, runs init_state_begin,
+ * (unless the expansion-memory flag is set), enables the display, sets one human player, runs init_state_begin,
  * settles the frame timing with three frame_submit_and_poll_inputs calls, resets the records and
  * requests state 2. The other states (2, 4, 8, 0x10, 0x20, 0x40, 0x80, 0x100,
  * 0x4000, 0x40000, 0x800000, 0x1000000, 0x20000000, 0x40000000 and the 0x1E00-range
  * screens) clean up the scene and player slots, restart the voice manager, set the
  * player states and modes, set the speed blend, mark pak files active for the
  * player slots in state 4, and load the image-B overlay for the race states.
- * The file keeps private copies of the helpers it calls: game_load_overlay (0x800A11E4),
- * overlay_b_load (0x800A1244), display_enable (0x800C8FA4), a font reload used by
- * text_font_set (0x800B4200) and snd_master_volume_queue (0x800C9210); the resource request is bsp_resource_request of the boot spine and the voice
- * manager start is bg_gfx_init of boot_gfx.c (direct calls). display_enable frees the overlay region by calling the
- * heap free at 0x80095FD8 with the address 0x8038A400.
+ * The file keeps private copies of the helpers it calls: game_load_overlay, overlay_b_load and display_enable (the overlay
+ * region is claimed and released as one heap block); the resource request is bsp_resource_request of the boot spine and the voice
+ * manager start is bg_gfx_init of boot_gfx.c (direct calls).
  *
  * ROM: 0x800CA3B4 (2544 bytes)
- * Native: the state words are gstate (0x801174B4), gstate_next, gstate_latch, num_humans, nplayers, the load-slot and screen flag bytes and the model's names
- * for the rest; the private copies of the helpers are static native functions over the same members (the overlay flags are pp_ovl_flag_a / pp_ovl_flag_b; the font metrics are the loader's, reached through
- * nat_font.h as text_font_tables_refresh does). The ghost list is ghost_refs_a (its head word is the first element of the list the original reads as
- * arr_8012E690[6].z); a node holds the link to its object, whose own first word is the next node. The pak note of a player is
+ * Native: the state words are gstate, gstate_next, gstate_latch, num_humans, nplayers, the load-slot and screen flag bytes and the model's names
+ * for the rest; the private copies of the helpers are static native functions over the same members (the overlay flags are pp_ovl_flag_a / pp_ovl_flag_b). The ghost list is ghost_refs_a (its head word is the first element of the list the original reads as
+ * the sixth element of the old record table); a node holds the link to its object, whose own first word is the next node. The pak note of a player is
  * players[i].handle_48 -> ProfileSlot (note, +8), handed to the callee as the typed record (NULL when the player has none). */
 #include "pp_rt.h"
 #include "modes/modes.h"
@@ -69,38 +66,51 @@ void pp_pak_file_active_set(PakNoteHandle *handle, s32 active);
 void pp_snd_listener_voice_pools_init(s32 numA, s32 numB, f32 arg2, f32 arg3, s32 arg4);
 void pp_pak_note_scan(u32 a0, u32 a1);
 
-#define OVERLAY_BASE 0x8038A400u    /* the overlay region: loaded and released as one heap block */
-#define OVERLAY_END 0x803BB380u
+#define OVERLAY_BASE 0x8038A400u    /* origin: the overlay region of the game's memory: loaded and released as one heap block */
+#define OVERLAY_END 0x803BB380u     /* origin: the end of the overlay region */
+#define OVERLAY_BYTES (OVERLAY_END - OVERLAY_BASE)
+/* the bss of each overlay image, cleared after it is inflated */
+#define OVERLAY_A_BSS 0x803B9A50u   /* origin: the front end overlay's bss */
+#define OVERLAY_A_BSS_END 0x803BAE20u   /* origin: the end of that bss */
+#define OVERLAY_B_BSS 0x80394F70u   /* origin: the battle overlay's bss */
+#define OVERLAY_B_BSS_END 0x8039B440u   /* origin: the end of that bss */
 
-/* game_load_overlay @ 0x800A11E4 (private copy): once per overlay, claims [dst, dst_end) in the heap, locks the block, inflates the image from `rom`,
- * clears [clear_start, clear_end) and sets the flag. */
-static void load_overlay(u32 dst, u32 dst_end, u32 clear_start, u32 clear_end, s8 *loaded, u32 rom)
+/* the overlay region as the heap block it is claimed as */
+static void *overlay_region(void)
 {
+    return nat_map_host(OVERLAY_BASE);
+}
+
+/* ROM: 0x800A11E4 game_load_overlay (private copy): once per overlay, claims the overlay region in the heap, locks the block, inflates the image from
+ * `rom`, clears [clear_start, clear_end) and sets the flag. */
+static void load_overlay(u32 clear_start, u32 clear_end, s8 *loaded, u32 rom)
+{
+    void *region = overlay_region();
     void *reserved;
 
     if (*loaded != 0)
         return;
-    reserved = heap_alloc_at(nat_map_host(dst), (s32)(dst_end - dst));
+    reserved = heap_alloc_at(region, (s32)OVERLAY_BYTES);
     pp_heap_block_use_count_adjust(reserved, 0);
-    bsp_inflate(rom, nat_map_host(dst), 1);
+    bsp_inflate(rom, region, 1);
     pp_shim_bzero(clear_start, (s32)(clear_end - clear_start));
     *loaded = 1;
 }
 
-/* overlay_b_load @ 0x800A1244 (private copy): the ROM pointer of overlay B is the word at 0x8002B024 */
+/* ROM: 0x800A1244 overlay_b_load (private copy): the ROM pointer of overlay B is the word at the second slot of the VI offset table */
 static void pp_overlay_b_load(void)
 {
-    load_overlay(OVERLAY_BASE, OVERLAY_END, 0x80394F70u, 0x8039B440u, &pp_ovl_flag_b, gViewportOffsetXExtra[5].unk_4);
+    load_overlay(OVERLAY_B_BSS, OVERLAY_B_BSS_END, &pp_ovl_flag_b, gViewportOffsetXExtra[5].unk_4);
 }
 
 static void overlay_release(void)
 {
     nat_heap_lock_take();
-    heap_free(nat_map_host(OVERLAY_BASE), 0);
+    heap_free(overlay_region(), 0);
     nat_heap_lock_give();
 }
 
-/* display_enable @ 0x800C8FA4 (private copy) */
+/* ROM: 0x800C8FA4 display_enable (private copy) */
 static void pp_display_enable(s32 on)
 {
     if (on) {
@@ -109,7 +119,7 @@ static void pp_display_enable(s32 on)
                 overlay_release();
                 pp_ovl_flag_b = 0;
             }
-            load_overlay(OVERLAY_BASE, OVERLAY_END, 0x803B9A50u, 0x803BAE20u, &pp_ovl_flag_a, gViewportOffsetXExtra[5].unk_0);
+            load_overlay(OVERLAY_A_BSS, OVERLAY_A_BSS_END, &pp_ovl_flag_a, gViewportOffsetXExtra[5].unk_0);
             display.enabled = 1;
         }
     } else if (display.enabled) {
@@ -119,22 +129,6 @@ static void pp_display_enable(s32 on)
         }
         display.enabled = 0;
     }
-}
-
-/* text_font_tables_refresh @ 0x800B3D18 (private copy): reloads the current text font */
-static void pp_text_font_tables_refresh(s32 force)
-{
-    NlFontMetrics *bank = nat_font_install(nat_font_slot_addr(), force);
-    s32 i;
-
-    if (force) {
-        for (i = 0; i < bank->hdr.b11; i++)
-            NAT_AT(text.page_tex, i) = NAT_AT(arr_80151AE8, text.tex_slot).first + i;
-        text.line_gap = (s8)bank->hdr.b4;
-        text.char_gap = bank->hdr.char_gap;
-    }
-    text.tex_fmt = bank->hdr.mode == 1 ? 4 : 3;
-    text.tex_siz = bank->hdr.mode == 1 ? 0 : 1;
 }
 
 void pp_snd_master_volume_queue(f32 blend, f32 amount, s32 first, s32 second);
@@ -168,7 +162,7 @@ static void players_state_set_all(void)
     }
 }
 
-/* playgame_state_change @ 0x800CA3B4 */
+/* ROM: 0x800CA3B4 playgame_state_change */
 void pp_playgame_state_change(void)
 {
     s32 state;
@@ -227,9 +221,7 @@ void pp_playgame_state_change(void)
                     const PlayerRec *player = &NAT_AT(players, i);
 
                     if (player->handle_48 != NULL) {
-                        PakNoteHandle *note = player->handle_48->object->note;
-
-                        pp_pak_file_active_set(note != NULL ? (PakNoteHandle *)nat_obj_at(NAT_SID_PakNoteHandle, nat_map_n64(note)) : NULL, 0);
+                        pp_pak_file_active_set(player->handle_48->object->note, 0);
                     }
                 }
             }

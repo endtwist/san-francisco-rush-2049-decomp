@@ -4444,3 +4444,6 @@ global video_tex_filter 0x8015F738 s32
 global video_rgb_dither 0x80161380 s32
 global video_dither_filter 0x80161398 s32
 global video_divot 0x801613A4 s32
+# the VI mode record the viewport picked (viewport_setup: its entry of vi_mode_table; boot_vi.c builds the custom mode from it)
+extend gViewportStruct
+  mode 0 ptr OSViMode

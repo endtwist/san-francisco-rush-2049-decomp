@@ -10,7 +10,7 @@
  * Native: the VI modes are OSViMode records of the model (native/types.h, the libultra layout): the two buffers a viewport mode is
  * built in are `nat_vi.custom[2]` (boot/boot_vi.h, shared with update_viewport), the mode in force `nat_vi.current`. The base mode
  * the game selected is the entry of the mode table (vi_mode_table) that the mode index of viewport_setup picks
- * (gViewportStruct.unk_0 names it); the pending-change counter (the high halfword of gViewportOffsetXExtra[3].unk_0) and the mode in force
+ * (gViewportStruct.mode names it); the pending-change counter (the high halfword of gViewportOffsetXExtra[3].unk_0) and the mode in force
  * (gViewportOffsetXExtra[3].unk_4, nonzero once a mode was built) are the words viewport_setup and vi_mode_tick read. The screen edges, offsets,
  * scales and the two float factors are the native globals gViewportLeftEdge ... gViewportFloatB. The 80-byte copy of the base mode is a struct
  * copy and the cache write-back of the record is dropped (the native record has no cache). The interrupt-mask pair around the build is gone: no
@@ -28,18 +28,10 @@ void pp_viewport_setup(u32 tv, u32 mode, s32 w, s32 h);
 
 ViModeState nat_vi;
 
-#define VI_MODE_TABLE_WORD 0x8002B1B0u      /* the address word of vi_mode_table[0] that viewport_setup stores in gViewportStruct.unk_0 */
-
-/* the OSViMode record of the table the game picked its mode from (gViewportStruct.unk_0 holds the table entry's address word: the table
- * base plus 80 bytes per mode index); NULL before viewport_setup ran */
+/* the OSViMode record of the table the game picked its mode from (gViewportStruct.mode, set by viewport_setup); NULL before viewport_setup ran */
 const OSViMode *bv_base_mode(void)
 {
-    u32 index;
-
-    if (gViewportStruct.unk_0 == 0) return NULL;
-    index = (gViewportStruct.unk_0 - VI_MODE_TABLE_WORD) / 0x50u;
-    if (index >= sizeof vi_mode_table / sizeof vi_mode_table[0]) gc_fatal("viewport: VI mode word 0x%08X is not an entry of the mode table", gViewportStruct.unk_0);
-    return &vi_mode_table[index];
+    return gViewportStruct.mode;
 }
 
 /* 0x800015F0: the viewport's VI mode (a copy of the selected mode with the horizontal start / end, the x and y scales, the field origins and the

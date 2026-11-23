@@ -840,7 +840,7 @@ void mines_object_hit(Target *object)
 /* ---- 0x80001E58 --------------------------------------------------------------------------------- */
 void apply_display_mode_port(void)
 {
-    osViSetMode((const OSViMode *)nat_map_host(gViewportStruct.unk_0));
+    osViSetMode(gViewportStruct.mode);
 }
 
 /* ---- 0x803A6F2C: page 2 of fe_pak_draw, the delete-confirm panel.
