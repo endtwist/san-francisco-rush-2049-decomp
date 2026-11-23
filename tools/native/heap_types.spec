@@ -3955,3 +3955,8 @@ ptrglobal frame_dl_start GfxCmd
 # ---- rest3 lane L06 (camera): the camera list (anim_object_start, camera_list_clear, camera_scene_dir_get) holds the camera objects
 #   (AnimObj records of the level object pool) themselves
 ptrfield camera_list_8013C300_t 0 AnimObj
+# ---- rest4 lane L02 (boot spine): game_loop's menu loop sound blit: the descriptor NewMultiBlit reads (ROM data of the boot data segment, 36 bytes
+#   after the text block's first words) and the blit it made (game_state_flags holds it while the sound plays)
+root menu_loop_blit 0x801146C4 BlitDescriptor 1 fixed
+global game_state_flags 0x801146E8 ptr
+ptrglobal game_state_flags Blit

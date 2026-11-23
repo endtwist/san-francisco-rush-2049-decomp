@@ -384,8 +384,8 @@ def selftest(a):
 # the deliberate behaviour change of the selftest: the game-loop frame counter 0x80142AFC (boot/boot_spine.c)
 # skips one value when it reaches 500, so one RDRAM byte differs from the first field after game frame 500 on;
 # the report must name that field and that address
-MUTATION = ('boot/boot_spine.c', 'pp_st_u32(0x80142AFCu, pp_ld_u32(0x80142AFCu) + 1);',
-            'pp_st_u32(0x80142AFCu, pp_ld_u32(0x80142AFCu) + 1 + (pp_ld_u32(0x80142AFCu) == 500u));')
+MUTATION = ('boot/boot_spine.c', 'unk_80142AFC = unk_80142AFC + 1;',
+            'unk_80142AFC = unk_80142AFC + 1 + (unk_80142AFC == 500u);')
 MUTATION_EXPECT = re.compile(r'(?s)first mismatch at field \d+ \(rdram\).*rdram: 1 differing bytes in 1 range.*0x80142AF[C-F]\b')
 
 
