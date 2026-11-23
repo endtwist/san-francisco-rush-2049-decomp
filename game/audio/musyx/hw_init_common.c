@@ -7,7 +7,7 @@
  * buffer, and installs the frame callback. The number of 192-frame subframes
  * per video frame (rate / 60 / 192, rounded) goes to hw.subframes_per_frame (and its
  * countdown copy hw.subframes_left); synth.frame_samples gets that times 192. The
- * configuration block at 0x8004F810 is filled with the rate, 16 bits per
+ * configuration block (audio_configuration) is filled with the rate, 16 bits per
  * sample, mode 1 and a copied text string.
  *
  * ROM: 0x80014198 (476 bytes)

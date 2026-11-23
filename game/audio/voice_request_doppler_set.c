@@ -2,7 +2,7 @@
  * voice_request_doppler_set — sets the route field of a voice's request node.
  *
  * The handle (-1 means none) selects a 24-byte entry of the voice table at
- * *0x80144C48 by its low byte; nothing happens unless that entry still holds
+ * snd_voices.table by its low byte; nothing happens unless that entry still holds
  * the handle. If the active request list already has a kind-3 node for the
  * entry, only its route (+28) is overwritten. Otherwise a node is taken from
  * the back of the free list (the node at +12), made a kind-3 request for the
@@ -13,9 +13,9 @@
  *
  * voice_request_post files a request node. A kind-2 node whose
  * entry has flag byte 1 clear first moves every active node for the same entry
- * to the free list 0x80146138, clears the entry's flag byte 0 and handle, and
+ * to the free list (voice_req_free_list), clears the entry's flag byte 0 and handle, and
  * puts itself on the front of the free list. Any other node, and any kind-4
- * node, is put on the front of the active list 0x80146160.
+ * node, is put on the front of the active list (voice_req_active_list).
  *
  * voice_req_find returns an active node of kind 3 for the entry, or 0.
  *

@@ -2,7 +2,7 @@
  * voiceInit — MusyX synth: initialises the voice manager.
  *
  * Builds the voice free list and the priority tables and clears the two
- * class counts (0x800504C2, 0x800504C3).
+ * class counts (voice_pool.external_in_use, voice_pool.sequenced_in_use).
  *
  * Also holds local copies of the helper functions listed below.
  *

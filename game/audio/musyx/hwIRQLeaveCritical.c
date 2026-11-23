@@ -2,7 +2,7 @@
  * hwIRQLeaveCritical — MusyX hardware layer: leaves the audio frame critical
  * section.
  *
- * Sends the engine lock token back to the message queue at 0x80038368.
+ * Sends the engine lock token back to the engine lock queue (hw_lock_queue).
  *
  * ROM: 0x80014650 (44 bytes)
  */

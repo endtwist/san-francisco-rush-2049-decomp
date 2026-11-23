@@ -1,12 +1,11 @@
 /*
  * synthInit — MusyX: initialises the synth.
  *
- * Stores the mixer rate (0x8004F800), sets 120 bpm for the default set and
- * the mono flag to 0, and resets the 32 voice states (416 bytes each from
- * 0x8004BEB8) and the 32 fader groups (40 bytes each from 0x8004F300; group
+ * Stores the mixer rate (synth.mixer_rate), sets 120 bpm for the default set and
+ * the mono flag to 0, and resets the 32 voice states (synth_voice_table) and the 32 fader groups (synth_channels; group
  * 31 gets type 1, groups 23 to 30 type 0, the others type 4, and groups 21
  * and 22 start at full volume). Then runs pp_vidInit(), pp_voiceInit() and
- * pp_voiceInitLastStarted() and clears the 16 halfwords at 0x8004BE98.
+ * pp_voiceInitLastStarted() and clears the 16 halfwords of the last-started table.
  *
  * ROM: 0x8001C1D8 (440 bytes)
  */

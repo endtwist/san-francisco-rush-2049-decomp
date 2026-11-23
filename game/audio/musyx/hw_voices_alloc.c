@@ -10,7 +10,7 @@
  * (hw.work_buffer) that is zeroed and written back.
  *
  * ROM: 0x80011104 (840 bytes)
- * dc-direct: 0x8010FC80=memory/resource_alloc_init.c   (the service hook: musyx_hooks.h)
+ * The allocation is resource_alloc_init (the service hook: musyx_hooks.h).
  */
 #include "pp_rt.h"
 #include "musyx_hooks.h"

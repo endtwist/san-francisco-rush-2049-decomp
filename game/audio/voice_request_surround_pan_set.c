@@ -3,10 +3,10 @@
  * is not confirmed).
  *
  * `handle` selects a 24-byte entry (index handle & 255) of the voice table
- * whose address is at 0x80144C48; it is used only if the entry's handle (+8)
+ * whose address is snd_voices.table; it is used only if the entry's handle (+8)
  * matches. If a pending request of kind 3 already exists for the entry (the
- * pending list is at 0x80146160) only its priority word (+24) is overwritten
- * with `value`. Otherwise a request node is taken from the free list 0x80146138,
+ * pending list is voice_req_active_list) only its priority word (+24) is overwritten
+ * with `value`. Otherwise a request node is taken from the free list (voice_req_free_list),
  * set to kind 3 with the other three words (+16, +20, +28) at -2.0 ("unchanged")
  * and the value in +24, and queued by voice_request_post. Callers pass the
  * sound's third float parameter (default 0.0, clamped to -1..1 in
@@ -26,7 +26,7 @@
 
 void pp_voice_request_surround_pan_set(s32 handle, f32 value);
 
-/* The newest active request (the list is walked from its tail) of kind 3 that belongs to the voice `key` (ROM 0x800956BC, a copy of
+/* The newest active request (the list is walked from its tail) of kind 3 that belongs to the voice `key` (ROM: 0x800956BC, a copy of
  * voice_req_find held in this file), or NULL. */
 static heap_800A4CB8_1536 *find_request(const heap_800A4CB8_384 *key)
 {

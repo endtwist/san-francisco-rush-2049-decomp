@@ -5,7 +5,7 @@
  * `out` receives {ram1, ram2, len1, len2} (two u32 addresses and two u16
  * lengths) describing where the range [offset, offset + length) of the
  * sample whose ROM address is `tag` can be read. The cache is a list of
- * 0x600-byte lines (most recently used at 0x80038358); each node holds the
+ * 0x600-byte lines (most recently used at sample_cache_newest); each node holds the
  * ROM base, the sample tag, the bytes filled and the RAM buffer. Lines of
  * this sample that overlap the range are topped up (to 0x600, or to the end
  * of the request rounded up to 0x100), moved to the front, and the part they

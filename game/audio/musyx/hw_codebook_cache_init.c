@@ -4,11 +4,11 @@
  *
  * Allocates `count` 20-byte nodes and `count` 256-byte buffers (the buffer
  * area is not invalidated: native memory has no data cache, the original's osInvalDCache has no effect), links the nodes into a doubly
- * linked free list (head 0x80038348, each node pointing at its own buffer)
- * and empties the active list (0x80038344).
+ * linked free list (codebook_free, each node pointing at its own buffer)
+ * and empties the active list (codebook_active).
  *
  * ROM: 0x80011F60 (604 bytes)
- * dc-direct: 0x8010FC80=memory/resource_alloc_init.c   (the service hook: musyx_hooks.h)
+ * The allocation is resource_alloc_init (the service hook: musyx_hooks.h).
  */
 #include <stdlib.h>
 #include "pp_rt.h"

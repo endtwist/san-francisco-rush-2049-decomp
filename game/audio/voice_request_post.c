@@ -2,8 +2,8 @@
  * voice_request_post — files a voice request node (kind 2 retires the entry).
  *
  * A node of kind 2 whose entry has flag byte 1 clear first moves every active
- * node for the same entry from the active list 0x80146160 to the free list
- * 0x80146138, clears the entry's flag byte 0 and handle, and puts itself on the
+ * node for the same entry from the active list (voice_req_active_list) to the free list
+ * voice_req_free_list, clears the entry's flag byte 0 and handle, and puts itself on the
  * front of the free list. Any other node, and any kind-4 node, is put on the
  * front of the active list. The ROM takes the node in register s4 instead of
  * a0; list_remove and list_insert_before do the list work.

@@ -3,7 +3,7 @@
  * section.
  *
  * Blocks until it receives the engine lock token from the message queue at
- * 0x80038368. Unlike pp_hwDisableIrq() it does not nest and does not use the
+ * hw_lock_queue. Unlike pp_hwDisableIrq() it does not nest and does not use the
  * counter.
  *
  * ROM: 0x80014624 (44 bytes)

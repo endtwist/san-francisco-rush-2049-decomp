@@ -2,9 +2,9 @@
  * hw_sample_cache_take_line — MusyX hardware layer: gets a sample cache
  * line.
  *
- * Takes a node from the free list (0x8003835C) or, when it is empty,
- * recycles the least recently used one (list end at 0x80038354), and appends
- * it at the most recently used end (0x80038358). Returns the node; `tag` is
+ * Takes a node from the free list (sample_cache_free) or, when it is empty,
+ * recycles the least recently used one (list end at sample_cache_oldest), and appends
+ * it at the most recently used end (sample_cache_newest). Returns the node; `tag` is
  * not used here.
  *
  * ROM: 0x80012660 (208 bytes)

@@ -2,11 +2,11 @@
  * voice_request_pan_set — sets the stream field of a voice's request node.
  *
  * Arguments: a handle (-1 means none) and the new value as raw float bits. The
- * handle's low byte selects a 24-byte entry of the voice table at *0x80144C48;
+ * handle's low byte selects a 24-byte entry of the voice table (snd_voices.table);
  * nothing happens unless the entry still holds the handle. If a live kind-3
  * request node exists for the entry (voice_req_find) its stream field (+0x14)
  * is overwritten; otherwise a node is taken from the back of the free list
- * 0x80146138, made a kind-3 request with the stream field set to the value and
+ * voice_req_free_list, made a kind-3 request with the stream field set to the value and
  * the other three float fields (+0x10, +0x18, +0x1C) set to -2.0f, and filed
  * with voice_request_post. voice_request_volume_set, voice_request_doppler_set and
  * voice_request_surround_pan_set do the same for the other fields.

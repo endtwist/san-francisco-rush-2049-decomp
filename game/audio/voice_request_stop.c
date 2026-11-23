@@ -2,16 +2,16 @@
  * voice_request_stop — queues a stop request for a voice from the voice table.
  *
  * Takes a voice handle (-1 is ignored). Its 24-byte entry sits in the table at
- * *0x80144C48, indexed by handle & 255; if the entry still holds that handle,
- * the function takes the head node of the node list 0x80146138, marks it
+ * snd_voices.table, indexed by handle & 255; if the entry still holds that handle,
+ * the function takes the head node of the free list (voice_req_free_list), marks it
  * kind 2 pointing at the entry, sets the entry's third flag byte, zeroes the
  * entry's handle and hands the node to voice_request_post.
  *
- * voice_request_post (static, ROM 0x800953CC) either queues the node at the
- * tail of list 0x80146160, or, for a kind-2 node whose entry's second flag byte
- * is clear, recycles instead: every node already on 0x80146160 for the same
- * entry returns to 0x80146138, the entry's first flag byte and handle are
- * cleared, and the node itself returns to 0x80146138.
+ * voice_request_post (static) either queues the node at the
+ * tail of the active list (voice_req_active_list), or, for a kind-2 node whose entry's second flag byte
+ * is clear, recycles instead: every node already on voice_req_active_list for the same
+ * entry returns to voice_req_free_list, the entry's first flag byte and handle are
+ * cleared, and the node itself returns to voice_req_free_list.
  *
  * ROM: 0x80095924 (184 bytes)  voice_request_stop
  * ROM: 0x800953CC  voice_request_post
