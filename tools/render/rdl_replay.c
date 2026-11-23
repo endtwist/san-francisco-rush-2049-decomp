@@ -40,7 +40,7 @@
 #include <setjmp.h>
 #include <zlib.h>
 
-void pp_func_8009F058(s32 view, u32 eye);   /* game/render/render_view.c */
+PPRet pp_thunk_render_view(const PPArg *a);   /* game/render/render_view.c: render_view(view, eye) with the eye (a View) given as its N64 address */
 extern jmp_buf *pp_fault_jmp;
 extern char pp_fault_msg[200];
 extern long pp_shim_unported_calls;          /* game/runtime/shims: loud-stub fall-throughs */
@@ -191,7 +191,9 @@ int main(int argc, char **argv)
     if (setjmp(jb) == 0) {
         for (int v = 0; v < nviews && v < 8; v++) {
             vstart[v] = pp_ld_u32(GFXP);
-            pp_func_8009F058(v, CAMS + (u32)v * 152u);
+            PPArg rv_args[2];
+            rv_args[0] = pp_ai((u32)v); rv_args[1] = pp_ai(CAMS + (u32)v * 152u);
+            pp_thunk_render_view(rv_args);
             vend[v] = pp_ld_u32(GFXP);
         }
     } else fault = 1;
