@@ -5,7 +5,7 @@
  * the way into the race. Slot i of the 64 resource slots: with no data word nothing happens. Otherwise it waits for the gfx
  * task count to reach 0 (on the host the wait hands time on through race_load_spin_hook, which the threaded boot sets),
  * takes the heap lock (osRecvMesg on the queue 0x80152770, blocking), frees the data block (heap_free, tag 0), gives the lock
- * back (osSendMesg, not blocking), clears the data word and zeroes the slot's three 8-byte directory entries (objects,
+ * back (osSendMesg, not blocking), clears the data word and zeroes the slot's three directory entries (a pointer and a count each) (objects,
  * textures, palettes).
  *
  * ROM: 0x80096130 (264 bytes)
@@ -38,9 +38,12 @@ void res_slot_release(s32 i)
     heap_free(slot->p0C, 0);
     nat_heap_lock_give();
     slot->p0C = 0;
-    rom_memset(nat_map_n64(&model_tabs[i]), 0, 8);
-    rom_memset(nat_map_n64(&arr_80151AE8[i]), 0, 8);
-    rom_memset(nat_map_n64(&arr_80138670[i]), 0, 8);
+    model_tabs[i].ptr = NULL;
+    model_tabs[i].count = 0;
+    arr_80151AE8[i].first = NULL;
+    arr_80151AE8[i].count = 0;
+    arr_80138670[i].pal = NULL;
+    arr_80138670[i].count = 0;
 }
 
 PPRet pp_thunk_res_slot_release(const PPArg *a)
