@@ -23,12 +23,9 @@
  *
  * dc-direct: 0x800A61B0=math/mat3_mul_vec3.c, 0x8008B3C8=math/vec3_length.c, 0x800BEE2C=camera/ai_moving_body_slow_factor.c
  */
-#include <math.h>
-#include "ai/ai.h"
 #include "ai/ai_route.h"
 #include "native/nat_bounds.h"
 
-#undef vec3_length
 
 void (mat3_mul_vec3)(const f32 *vec, f32 *out, const f32 *mat);
 f32 pp_vec3_length(const f32 *v);

@@ -12,10 +12,7 @@
  *
  * ROM: 0x800D08E4 (260 bytes)
  */
-#include "pp_rt.h"
 #include "native/car_tire.h"
-#include "native/types.h"
-#include "native/nat.h"
 
 void tire_constants(Car *m, s32 tire, f32 otw);
 
@@ -37,14 +34,3 @@ void tire_constants(Car *m, s32 tire, f32 otw)
     *t.m4 = (f32)(1.0 / 5.5e-5);
     *t.patchy = (f32)0;
 }
-
-PPRet pp_thunk_tire_constants(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    s32 tire;
-    Car *m = car_tire_at(a[1].v.i, &tire);
-
-    tire_constants(m, tire, a[2].v.f);
-    return r;
-}
-const PPPortInfo pp_info_tire_constants = { "tire_constants", 0x800D08E4u, "iif", 'v', 32, pp_thunk_tire_constants, 'g' };

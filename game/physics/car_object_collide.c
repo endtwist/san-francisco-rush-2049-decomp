@@ -19,10 +19,7 @@
  *
  * dc-direct: 0x800FD8DC=physics/car_push_apply.c, 0x800A61B0=math/mat3_mul_vec3.c, 0x8009E820=math/vec3_mul_mat3.c, 0x8008B3C8=math/vec3_length.c
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_thunk.h"
 #include "native/nat_bounds.h"
 
 void car_push_apply(Car *car, const f32 *dir);
@@ -125,18 +122,3 @@ void car_object_collide(s32 unused, Car *car, const MovcollBody *body, const f32
             car->enabled = 1;
     }
 }
-
-PPRet pp_thunk_car_object_collide(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    f32 dir[3], pos[3];
-    u32 i;
-
-    for (i = 0; i < 3; i++) {
-        dir[i] = nt_rdf(a[3].v.i + 4 * i);
-        pos[i] = nt_rdf(a[4].v.i + 4 * i);
-    }
-    car_object_collide((s32)a[0].v.i, (Car *)nat_ptr(a[1].v.i), (const MovcollBody *)nat_obj_at(NAT_SID_MovcollBody, a[2].v.i), dir, pos);
-    return r;
-}
-const PPPortInfo pp_info_car_object_collide = { "car_object_collide", 0x800FD9F8u, "iiiii", 'v', 32, pp_thunk_car_object_collide, 'g' };

@@ -20,16 +20,7 @@
  *
  * ROM: 0x800C36A0 (1072 bytes)
  */
-#include <math.h>
-#include <stddef.h>
-#include "pp_rt.h"
-#include "rom_calls.h"
-#undef phys_contact_apply   /* rom_calls.h names the callers' macro; this file defines the function */
 #include "native/nat_idx.h"
-#include "native/nat_stage.h"
-#include "native/nat_thunk.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "physics/contact_native.h"   /* ContactRecord */
 
 #define RUN(last, first, n) _Static_assert(offsetof(Car, last) - offsetof(Car, first) == ((n) - 1) * sizeof(f32), "Car." #first " is not " #n " consecutive floats")
@@ -118,20 +109,3 @@ void phys_contact_apply(Car *car, const ContactRecord *col)
         force[idx * 3 + 2] = force[idx * 3 + 2] + b[2];
     }
 }
-
-PPRet pp_thunk_phys_contact_apply(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    ContactRecord col;
-    u32 c = a[1].v.i;
-
-    harness_col = c;
-    col.poly = (const CollPoly *)nat_obj_at(NAT_SID_CollPoly, (u32)nt_rd32(c));
-    for (int j = 0; j < 9; j++)
-        col.m[j] = nt_rdf(c + 4u + 4u * (u32)j);
-    col.idx = (s16)nt_rd16(c + 40u);
-    col.k = nt_rdf(c + 44u);
-    phys_contact_apply((Car *)nat_ptr(a[0].v.i), &col);
-    return r;
-}
-const PPPortInfo pp_info_phys_contact_apply = { "phys_contact_apply", 0x800C36A0u, "ii", 'v', 32, pp_thunk_phys_contact_apply, 'g' };

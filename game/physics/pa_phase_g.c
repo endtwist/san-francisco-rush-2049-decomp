@@ -14,11 +14,7 @@
  *
  * ROM: 0x800E114C (948 bytes)
  */
-#include <math.h>
-#include <stddef.h>
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_idx.h"
 #include "physics/physai.h"
 
@@ -94,11 +90,3 @@ void phys_phase_g(Car *car)
         w[2] = 0.0f;
     }
 }
-
-PPRet pp_thunk_phys_phase_g(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    phys_phase_g((Car *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_phys_phase_g = { "velocities", 0x800E114Cu, "i", 'v', 32, pp_thunk_phys_phase_g, 'h' };

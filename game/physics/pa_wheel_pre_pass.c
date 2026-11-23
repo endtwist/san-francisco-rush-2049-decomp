@@ -20,13 +20,6 @@
  *
  * dc-direct: 0x800C5644=physics/pa_face_contact.c, 0x800C36A0=physics/phys_contact_apply.c, 0x800A61B0=math/mat3_mul_vec3.c
  */
-#include <stddef.h>
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_args.h"
-#include "native/nat_bounds.h"
-#include "native/nat_idx.h"
 #include "physics/contact_native.h"
 
 _Static_assert(offsetof(Car, BODYRWR_3_z) - offsetof(Car, BODYRWR_0_x) == 11 * sizeof(f32), "Car.BODYRWR is not 12 consecutive floats");
@@ -154,11 +147,3 @@ void phys_wheel_pre_pass(Car *car)
     for (i = 0; i < 12; i++)
         body_last[i] = body_world[i];
 }
-
-PPRet pp_thunk_phys_wheel_pre_pass(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    phys_wheel_pre_pass((Car *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_phys_wheel_pre_pass = { "wheel_pre_pass", 0x800C6404u, "i", 'v', 32, pp_thunk_phys_wheel_pre_pass, 'h' };

@@ -27,12 +27,6 @@
  *
  * dc-direct: 0x800A61B0=math/mat3_mul_vec3.c, 0x8008D6B0=math/mat3_copy.c, 0x800AD650=track/trk_poly_mat.c, 0x800C36A0=physics/phys_contact_apply.c, 0x800C5644=physics/pa_face_contact.c, 0x800C54F0=cars/car_respawn_start.c, 0x80092360=audio/snd_play.c
  */
-#include <math.h>
-#include <stddef.h>
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_args.h"
 #include "native/nat_bounds.h"
 #include "native/nat_idx.h"
 #include "physics/contact_native.h"
@@ -331,27 +325,3 @@ void phys_face_contact(Car *car, const CollPoly *face, ContactRecord *hit)
         phys_face_contact(car, older, hit);
     }
 }
-
-PPRet pp_thunk_phys_face_contact(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    ContactRecord hit;
-    u32 c = a[2].v.i;
-    int j;
-
-    /* the contact record is the caller's frame word by word */
-    hit.poly = nat_ld_u32(c) != 0 ? (const CollPoly *)nat_obj_at(NAT_SID_CollPoly, nat_ld_u32(c)) : NULL;
-    for (j = 0; j < 9; j++)
-        hit.m[j] = nat_ld_f32(c + 4u + 4u * (u32)j);
-    hit.idx = (s16)(nat_ld_u32(c + 40u) >> 16);
-    hit.edge = (s16)(nat_ld_u32(c + 40u));
-    hit.k = nat_ld_f32(c + 44u);
-    phys_face_contact((Car *)nat_ptr(a[0].v.i), (const CollPoly *)nat_obj_at(NAT_SID_CollPoly, a[1].v.i), &hit);
-    nat_st_u32(c, hit.poly ? nat_map_n64(hit.poly) : 0);
-    for (j = 0; j < 9; j++)
-        nat_st_f32(c + 4u + 4u * (u32)j, hit.m[j]);
-    nat_st_u32(c + 40u, ((u32)(u16)hit.idx << 16) | (u16)hit.edge);
-    nat_st_f32(c + 44u, hit.k);
-    return r;
-}
-const PPPortInfo pp_info_phys_face_contact = { "phys_face_contact", 0x800C5644u, "iii", 'v', 32, pp_thunk_phys_face_contact, 'h' };

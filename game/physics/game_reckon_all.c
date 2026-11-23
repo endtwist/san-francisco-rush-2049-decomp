@@ -11,13 +11,7 @@
  *
  * ROM: 0x800D4EF4 (216 bytes)
  */
-#include <stddef.h>
-#include "pp_rt.h"
-#include "rom_calls.h"
-#undef game_reckon_all   /* rom_calls.h names the callers' macro; this file defines the function */
-#include "native/nat_stage.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 _Static_assert(offsetof(Car, UV_22) - offsetof(Car, UV_00) == 8 * sizeof(f32), "Car.UV is one 3x3 matrix");
 _Static_assert(offsetof(Car, reckon_UV_22) - offsetof(Car, reckon_UV_00) == 8 * sizeof(f32), "Car.reckon_UV is one 3x3 matrix");
@@ -55,11 +49,3 @@ void game_reckon_all(f32 time)
         }
     }
 }
-
-PPRet pp_thunk_game_reckon_all(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    game_reckon_all(a[0].v.f);
-    return r;
-}
-const PPPortInfo pp_info_game_reckon_all = { "game_reckon_all", 0x800D4EF4u, "f", 'v', 32, pp_thunk_game_reckon_all, 'g' };

@@ -27,13 +27,7 @@
  *
  * dc-direct: 0x800C1604=game/camera/anim_object_start.c, 0x8010DF90=game/objects/target_pickup_collect.c, 0x8010E72C=game/objects/target_visual_start.c, 0x8010D9CC=game/objects/target_knockdown_start.c, 0x8010DCFC=frontend/fe10_ptpak.c, 0x8010DAF8=game/objects/target_hit_stationary_start.c, 0x8010DBB8=game/objects/target_hit_turn_start.c, 0x8010D3C0=battle/battle_adapters.c, 0x8010C7F4=battle/battle_adapters.c
  */
-#include "pp_rt.h"
-#include "rom_calls.h"
-#include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_idx.h"
 #include "native/nat_bounds.h"
-#include "native/nat_stage.h"
 #include "movcoll_native.h"
 #include "venue_native.h"
 #include "race/object_hit.h"
@@ -138,11 +132,3 @@ void pp_venue_object_node_activate(Target *node)
         }
     }
 }
-
-PPRet pp_thunk_venue_object_node_activate(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pp_venue_object_node_activate(venue_object_at(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_venue_object_node_activate = { "venue_object_node_activate", 0x800AB7D8u, "i", 'v', 32, pp_thunk_venue_object_node_activate, 'g' };

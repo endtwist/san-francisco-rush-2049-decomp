@@ -12,15 +12,10 @@
  *
  * ROM: 0x800E1C30 (848 bytes)
  */
-#include <stddef.h>
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_args.h"
 #include "native/nat_bounds.h"
 #include "native/nat_idx.h"
 #include "physics/physai.h"
-#include "rom_calls.h"
 
 void phys_phase_c(Car *car);
 #define RUN(first, last, n) (offsetof(Car, last) == offsetof(Car, first) + sizeof(f32) * ((n) - 1))
@@ -94,11 +89,3 @@ void phys_phase_c(Car *car)
     vadd_to(f, fp);
     vadd_to(f, &car->CENTERFORCE_x);
 }
-
-PPRet pp_thunk_phys_phase_c(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    phys_phase_c((Car *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_phys_phase_c = { "forces2", 0x800E1C30u, "i", 'v', 32, pp_thunk_phys_phase_c, 'h' };

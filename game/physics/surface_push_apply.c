@@ -18,11 +18,6 @@
  *
  * dc-direct: 0x800A61B0=math/mat3_mul_vec3.c, 0x8008E0B8=math/vec3_normalize.c, 0x800C1A00=camera/camera_scene_dir_get.c
  */
-#include <stddef.h>
-#include "pp_rt.h"
-#include "native/nat_idx.h"
-#include "native/types.h"
-#include "native/nat_thunk.h"
 #include "camera/camera_native.h"
 
 /* the twelve force words at +100 are four wheel vectors, the nine words at +748 a 3x3 matrix: contiguous members */
@@ -114,11 +109,3 @@ void surface_push_apply(Car *m)
         }
     }
 }
-
-PPRet pp_thunk_surface_push_apply(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    surface_push_apply((Car *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_surface_push_apply = { "surface_push_apply", 0x800E1F80u, "i", 'v', 32, pp_thunk_surface_push_apply, 'g' };

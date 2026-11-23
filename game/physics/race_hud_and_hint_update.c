@@ -21,10 +21,6 @@
  * hint_texts[hint].strs[line] (string pointers of the data segment, measured through a byte window), the hint title an entry of the menu
  * strings (lang_text.strings with the header halfword 0, nat_be16 / nat_be32).
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
 #include "native/nat_str.h"
 #include "native/nat_font.h"
 #include "native/nat_buf.h"
@@ -178,11 +174,3 @@ void pp_race_hud_and_hint_update(void)
         (void)pp_ui_box_create(x, y, (s32)((u32)x + hint_width + 0x14), (s32)(hint_line_count * 10u + (u32)y + 0x20), 0xC0, 0, 0, 0);
     }
 }
-
-PPRet pp_thunk_race_hud_and_hint_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_race_hud_and_hint_update();
-    return r;
-}
-const PPPortInfo pp_info_race_hud_and_hint_update = { "race_hud_and_hint_update", 0x800F0100u, "", 'v', 32, pp_thunk_race_hud_and_hint_update, 'o' };

@@ -26,12 +26,8 @@
  * names are the string literals below. A scene node that scene_node_create could not make (-1) takes no node tag: the original stored through
  * models[-1], the word before the table (audit rule: bound first).
  */
-#include "pp_rt.h"
-#include "native/types.h"
 #include "native/nat_locks.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "native/loaders/nl_objs.h"
 void pp_view_records_reset_all(void);
 void pp_audio_options_layout_measure(void);
 SndCmdSlot *pp_snd_cmd_alloc(void);   /* audio/snd_cmd_alloc.c */
@@ -212,11 +208,3 @@ void pp_audio_options_setup(void)
     }
     audio_options.open = 1;
 }
-
-PPRet pp_thunk_audio_options_setup(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_audio_options_setup();
-    return r;
-}
-const PPPortInfo pp_info_audio_options_setup = { "audio_options_setup", 0x800D71D0u, "", 'v', 32, pp_thunk_audio_options_setup, 'g' };

@@ -9,13 +9,8 @@
  * Native: takes the car (cars[]). road is converted (pa_phase_a.c): the end state calls it directly, the harness replays the registry call;
  * initialize and positions are called directly with the car.
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_stage.h"
-#include "rom_calls.h"
 
-#undef initialize
 void initialize(Car *car);
 void positions(Car *m);
 void pp_syminit(Car *car);
@@ -34,11 +29,3 @@ void pp_syminit(Car *car)
     positions(car);
     car->rpm = (s16)pp_f2i_s32((car->engangvel * rdpstorpm) * rpm_display_scale);
 }
-
-PPRet pp_thunk_syminit(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pp_syminit((Car *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_syminit = { "syminit", 0x800D11BCu, "i", 'v', 32, pp_thunk_syminit, 'g' };

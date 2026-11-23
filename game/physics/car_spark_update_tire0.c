@@ -14,10 +14,7 @@
  * returns from the update with the node shown and the frame set, or hides the node and sets state -1 (the label `reload`): the structured
  * form carries that as the fall-through after the if.
  */
-#include "pp_rt.h"
 #include "native/nat_idx.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "render/car_native.h"
 
 void scene_node_show(s32 node, s32 mode, u32 views);
@@ -150,11 +147,3 @@ void pp_car_spark_update_tire0(CarSlot *slot, s16 enable)
     flag = lvl >= 21 && (car->flags & 128) != 0;
     pp_car_spark_update(slot, flag, 194, car->TIRER_0_TIRER[0] + k_spark.tire0_x_offset, car->TIRER_0_TIRER[1] + rec->tire0_tradius * two, car->TIRER_0_TIRER[2], enable);
 }
-
-PPRet pp_thunk_car_spark_update_tire0(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_car_spark_update_tire0(car_slot_at(a[0].v.i), (s16)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_car_spark_update_tire0 = { "car_spark_update_tire0", 0x8008BB8Cu, "ii", 'v', 32, pp_thunk_car_spark_update_tire0, 'g' };

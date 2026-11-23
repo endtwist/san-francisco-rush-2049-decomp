@@ -21,11 +21,8 @@
  *
  * ROM: 0x800BB140 (1372 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "native/nat_stage.h"
 s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, void *arena);   /* boot/boot_spine.c: res_request */
 void car_model_slot_init(s32 index, s32 kind, CarModelBuf *data);
 s32 pp_res_slot_find(s32 arg0, s8 arg1);
@@ -152,11 +149,3 @@ void pp_car_slots_shuffle_load(s32 force)
         }
     }
 }
-
-PPRet pp_thunk_car_slots_shuffle_load(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_car_slots_shuffle_load((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_car_slots_shuffle_load = { "car_slots_shuffle_load", 0x800BB140u, "i", 'v', 32, pp_thunk_car_slots_shuffle_load, 'g' };

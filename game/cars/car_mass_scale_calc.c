@@ -9,10 +9,8 @@
  *
  * ROM: 0x800D0B14 (140 bytes)
  */
-#include "pp_rt.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 f32 car_mass_scale_calc(const Car *car);
 
@@ -22,11 +20,3 @@ f32 car_mass_scale_calc(const Car *car)
     return ((car_type_base_mass[NAT_IDX(car->car_type, 13)].mass + d * k_car_mass.scale_per_unit) + (f32)cheat_mass.mass * k_car_mass.scale_per_unit) *
            tune_table[NAT_IDX(car->tune_type, 2)].mass_factor;
 }
-
-PPRet pp_thunk_car_mass_scale_calc(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.f = car_mass_scale_calc((const Car *)nat_map_host(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_car_mass_scale_calc = { "car_mass_scale_calc", 0x800D0B14u, "i", 'f', 32, pp_thunk_car_mass_scale_calc, 'g' };

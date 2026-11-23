@@ -15,10 +15,7 @@
  * Native: the 48-byte frame buffer is a local array (nat_frame_local); the strings are `const u8 *` taken from the string tables (native/nat_str.h) and passed to the callees
  * that still take N64 addresses; the layout is audio_options.layout_*. The lock word is ghost_port_status[4].
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_buf.h"
 #include "native/nat_str.h"
 #include "native/nat_lock_ids.h"
 s32 pp_text_width(const u8 *str, s16 maxlen);
@@ -105,11 +102,3 @@ void pp_audio_options_layout_measure(void)
     audio_options.layout_x = 160 - audio_options.layout_width / 2;
     audio_options.layout_value_x = (s32)((u32)audio_options.layout_x + w0 + 5);
 }
-
-PPRet pp_thunk_audio_options_layout_measure(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_audio_options_layout_measure();
-    return r;
-}
-const PPPortInfo pp_info_audio_options_layout_measure = { "audio_options_layout_measure", 0x800D6E7Cu, "", 'v', 32, pp_thunk_audio_options_layout_measure, 'g' };

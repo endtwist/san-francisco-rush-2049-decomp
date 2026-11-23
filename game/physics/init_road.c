@@ -20,13 +20,8 @@
  *
  * ROM: 0x800CF374 (656 bytes)
  */
-#include <stddef.h>
-#include "pp_rt.h"
-#include "rom_calls.h"
 #include "native/nat_idx.h"
-#include "native/nat_stage.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 #define RUN(last, first, n) _Static_assert(offsetof(Car, last) - offsetof(Car, first) == ((n) - 1) * sizeof(f32), "Car." #first " is not " #n " consecutive floats")
 RUN(UV_22, UV_00, 9);
@@ -106,11 +101,3 @@ void init_road(Car *m)
         lastbodyrwr[i * 3 + 2] = bodyrwr[i * 3 + 2];
     }
 }
-
-PPRet pp_thunk_init_road(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    init_road((Car *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_init_road = { "init_road", 0x800CF374u, "i", 'v', 32, pp_thunk_init_road, 'g' };

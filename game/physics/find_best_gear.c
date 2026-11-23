@@ -14,10 +14,8 @@
  *
  * ROM: 0x800E313C (152 bytes)
  */
-#include "pp_rt.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 void find_best_gear(Car *m, f32 limit, f32 unused);
 
@@ -35,11 +33,3 @@ void find_best_gear(Car *m, f32 limit, f32 unused)
         m->gear = (s16)(m->gear + 1);
     }
 }
-
-PPRet pp_thunk_find_best_gear(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    find_best_gear((Car *)nat_map_host(a[0].v.i), a[1].v.f, a[2].v.f);
-    return r;
-}
-const PPPortInfo pp_info_find_best_gear = { "find_best_gear", 0x800E313Cu, "iff", 'v', 32, pp_thunk_find_best_gear, 'g' };

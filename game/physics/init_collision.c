@@ -13,11 +13,8 @@
  *
  * ROM: 0x800D0810 (132 bytes)
  */
-#include <stddef.h>
-#include "pp_rt.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 /* each vector is three consecutive floats of the car */
 #define VEC3_AT(n) _Static_assert(offsetof(Car, n##_y) == offsetof(Car, n##_x) + 4 && offsetof(Car, n##_z) == offsetof(Car, n##_x) + 8, #n " is not three consecutive floats")
@@ -53,11 +50,3 @@ void init_collision(Car *p)
             body[i][NAT_IDX(j, 3)] = 0.0f;
     }
 }
-
-PPRet pp_thunk_init_collision(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    init_collision((Car *)nat_map_host(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_init_collision = { "init_collision", 0x800D0810u, "i", 'v', 32, pp_thunk_init_collision, 'g' };

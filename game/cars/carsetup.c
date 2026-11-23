@@ -22,14 +22,7 @@
  *
  * ROM: 0x800D0BA0 (1124 bytes)
  */
-#include <math.h>
-#include <stddef.h>
-#include "pp_rt.h"
-#include "rom_calls.h"
 #include "native/car_tire.h"
-#include "native/nat_idx.h"
-#include "native/types.h"
-#include "native/nat.h"
 f32 car_mass_scale_calc(const Car *car);
 f32 tire_slip_factor_get(const Car *car);
 f32 antispin_gain_get(const Car *car);
@@ -151,11 +144,3 @@ void carsetup(Car *m)
     m->efdwinvmi = 0.0f;
     m->dwangvel = 0.0f;
 }
-
-PPRet pp_thunk_carsetup(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    carsetup((Car *)nat_map_host(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_carsetup = { "carsetup", 0x800D0BA0u, "i", 'v', 32, pp_thunk_carsetup, 'g' };

@@ -10,9 +10,6 @@
  *
  * ROM: 0x800B2CB4 (108 bytes)
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "movcoll_native.h"
 #include "contact_native.h"
 
@@ -30,11 +27,3 @@ void movcoll_disable_tag(u32 id)
             coll_face(item->poly)->type = 15;
     }
 }
-
-PPRet pp_thunk_movcoll_disable_tag(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    movcoll_disable_tag(a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_movcoll_disable_tag = { "movcoll_disable_tag", 0x800B2CB4u, "i", 'v', 32, pp_thunk_movcoll_disable_tag, 'g' };

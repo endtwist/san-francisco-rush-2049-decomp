@@ -25,11 +25,6 @@
  *
  * dc-direct: 0x8008D6B0=math/mat3_copy.c, 0x800C54F0=cars/car_respawn_start.c, 0x80092360=audio/snd_play.c
  */
-#include <stddef.h>
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_args.h"
 #include "native/nat_bounds.h"
 #include "native/nat_idx.h"
 #include "physics/contact_native.h"
@@ -204,16 +199,3 @@ void phys_wheel_force(Car *car, const f32 *pos, f32 *out, s32 *code, f32 *basis,
         }
     }
 }
-
-PPRet pp_thunk_phys_wheel_force(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    f32 out[3];
-
-    /* the point is three words of the caller's frame (or of a record); the position, the road code and the basis are words of the car */
-    nat_ld_f32v(a[2].v.i, out, 3);
-    phys_wheel_force((Car *)nat_ptr(a[0].v.i), (const f32 *)nat_ptr(a[1].v.i), out, (s32 *)nat_ptr(a[3].v.i), (f32 *)nat_ptr(a[4].v.i), (s32)a[5].v.i);
-    nat_st_f32v(a[2].v.i, out, 3);
-    return r;
-}
-const PPPortInfo pp_info_phys_wheel_force = { "phys_wheel_force", 0x800C6AA0u, "iiiiii", 'v', 32, pp_thunk_phys_wheel_force, 'h' };

@@ -16,11 +16,8 @@
  *
  * ROM: 0x800DED78 (488 bytes)
  */
-#include <math.h>
-#include "pp_rt.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 void impact_point_record(s32 player, s16 index, const f32 *vec, f32 threshold);
 
@@ -58,11 +55,3 @@ void impact_point_record(s32 player, s16 index, const f32 *vec, f32 threshold)
         }
     }
 }
-
-PPRet pp_thunk_impact_point_record(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    impact_point_record((s32)a[0].v.i, (s16)a[1].v.i, (const f32 *)nat_map_host(a[2].v.i), a[3].v.f);
-    return r;
-}
-const PPPortInfo pp_info_impact_point_record = { "impact_point_record", 0x800DED78u, "iiif", 'v', 32, pp_thunk_impact_point_record, 'o' };

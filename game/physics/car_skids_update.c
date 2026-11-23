@@ -23,11 +23,7 @@
  *
  * dc-direct: 0x800AFB38=physics/skid_segment_update.c, 0x800AF8C0=physics/skid_quad_init.c, 0x800AF844=physics/segment_midpoint_store.c, 0x8008B474=math/vector_copy_scale.c
  */
-#include <stddef.h>
-#include "pp_rt.h"
 #include "native/nat_idx.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "camera/camera_native.h"
 
 /* the four terrain halfwords are sviscode[0..2] and sviscode_3 */
@@ -118,11 +114,3 @@ void car_skids_update(s32 slot)
         }
     }
 }
-
-PPRet pp_thunk_car_skids_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    car_skids_update((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_car_skids_update = { "car_skids_update", 0x800AFD5Cu, "i", 'v', 32, pp_thunk_car_skids_update, 'g' };

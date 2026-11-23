@@ -13,9 +13,7 @@
  * of untyped nodes). The six cleared words are carflags[].flags and the six texture ids crash_explosion_textures[] (MBOX_FindTexture_Err, called directly,
  * returns the id); the six texture names are the static table fire_texture_names (the strings the ROM keeps behind the word table at 0x80117480).
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);   /* hud/MBOX_FindTexture_Err.c */
@@ -55,11 +53,3 @@ void pp_effect_entity_pool_init(void)
         }
     }
 }
-
-PPRet pp_thunk_effect_entity_pool_init(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_effect_entity_pool_init();
-    return r;
-}
-const PPPortInfo pp_info_effect_entity_pool_init = { "effect_entity_pool_init", 0x800B9194u, "", 'v', 32, pp_thunk_effect_entity_pool_init, 'g' };

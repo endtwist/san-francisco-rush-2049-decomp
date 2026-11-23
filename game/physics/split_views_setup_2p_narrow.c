@@ -16,14 +16,8 @@
  *
  * ROM: 0x800A6BE4 (2072 bytes)
  */
-#include "pp_rt.h"
-#include "rom_calls.h"
-#undef split_views_setup_2p_narrow   /* rom_calls.h names the callers' macro; this file defines the function */
 #include "native/nat_bits.h"
-#include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
-
 
 s32 split_views_setup_2p_narrow(s32 players);
 void view_setup(s32 index, Vp16 *first, Rect16 *bounds, f32 horizontal, f32 vertical, f32 width, f32 height, f32 near_plane, f32 far_plane);
@@ -122,11 +116,3 @@ s32 split_views_setup_2p_narrow(s32 players)
     }
     return split_layout;
 }
-
-PPRet pp_thunk_split_views_setup_2p_narrow(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)split_views_setup_2p_narrow((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_split_views_setup_2p_narrow = { "split_views_setup_2p_narrow", 0x800A6BE4u, "i", 'i', 32, pp_thunk_split_views_setup_2p_narrow, 'g' };

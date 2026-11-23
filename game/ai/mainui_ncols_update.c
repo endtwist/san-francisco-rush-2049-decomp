@@ -10,10 +10,8 @@
  *
  * ROM: 0x800D9058 (328 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
 #include "native/nat_lock_ids.h"
 s32 pp_text_font_set(s32 selection);
 
@@ -36,11 +34,3 @@ void pp_mainui_ncols_update(void)
     if (count < ncols || (gstate & 0x7C03FFFEu))
         ncols = (s16)count;
 }
-
-PPRet pp_thunk_mainui_ncols_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_mainui_ncols_update();
-    return r;
-}
-const PPPortInfo pp_info_mainui_ncols_update = { "mainui_ncols_update", 0x800D9058u, "", 'v', 32, pp_thunk_mainui_ncols_update, 'g' };

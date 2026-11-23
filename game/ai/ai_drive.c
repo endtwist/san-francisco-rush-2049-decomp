@@ -25,25 +25,10 @@
  * (8 bytes each: x, y, z, speed, type). The path search, the steering target, the path point walkers, atan2f and the debug text are direct calls
  * on the car and the navigation record.
  */
-#include <stddef.h>
-#include <math.h>
-#include <stdlib.h>
-#include <string.h>
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_idx.h"
 #include "native/nat_bounds.h"
-#include "native/nat_track_b6.h"
-#include "native/loaders/nl_gen.h"
-#include "rom_calls.h"
-#include "ai/ai.h"
 #include "ai/ai_route.h"
 f32 pp_atan2f(f32 y, f32 x);
 
-#undef ai_drive
-#undef path_point_next
-#undef path_point_prev
 
 s16 path_point_next(s16 point, s16 path);
 s16 path_point_prev(s16 point, s16 path);
@@ -245,11 +230,3 @@ void ai_drive(Car *car)
     if (100.0f < fabsf(nav->nav_along) || 100.0f < fabsf(nav->nav_across))
         car->force = 1;
 }
-
-PPRet pp_thunk_ai_drive(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    ai_drive((Car *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_ai_drive = { "ai_drive", 0x800E4B58u, "i", 'v', 32, pp_thunk_ai_drive, 'h' };

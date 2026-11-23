@@ -12,10 +12,7 @@
  *
  * dc-direct: 0x800A61B0=math/mat3_mul_vec3.c
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_thunk.h"
 
 void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);
 void ForceApart(Car *car, Car *a, Car *b, const f32 *dir);
@@ -47,12 +44,3 @@ void ForceApart(Car *car, Car *a, Car *b, const f32 *dir)
     other->CENTERFORCE_y = other->CENTERFORCE_y - frame_push[1];
     other->CENTERFORCE_z = other->CENTERFORCE_z - frame_push[2];
 }
-
-PPRet pp_thunk_ForceApart(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    f32 dir[3] = { nt_rdf(a[3].v.i), nt_rdf(a[3].v.i + 4), nt_rdf(a[3].v.i + 8) };
-    ForceApart((Car *)nat_ptr(a[0].v.i), (Car *)nat_ptr(a[1].v.i), (Car *)nat_ptr(a[2].v.i), dir);
-    return r;
-}
-const PPPortInfo pp_info_ForceApart = { "ForceApart", 0x800CE1ECu, "iiii", 'v', 32, pp_thunk_ForceApart, 'g' };

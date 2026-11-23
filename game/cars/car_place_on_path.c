@@ -20,10 +20,6 @@
  * (resurrect_uvs_00, 9 floats), speed +0x6C0 (resurrect_velocity), saved speed +0x714 (clock), saved position +0x794 (reckonRWR),
  * player +0x7C6 (slot_7C6), current section +0x7E2 (last_cp), next section +0x7E4 (next_cp).
  */
-#include "pp_rt.h"
-#include "native/nat_idx.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_track_b6.h"
 void mat3_copy(const f32 *src, f32 *dst);
 f32 pp_vec3_normalize(f32 *v);
@@ -124,11 +120,3 @@ void car_place_on_path_model(s16 mode, Car *state, s32 callbackFlag)
     car_place_on_path(mode, state, callbackFlag, rpts, set);
     free(set);
 }
-
-PPRet pp_thunk_car_place_on_path(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    car_place_on_path_model((s16)a[0].v.i, (Car *)nat_ptr(a[1].v.i), (s32)a[2].v.i);
-    return r;
-}
-const PPPortInfo pp_info_car_place_on_path = { "car_place_on_path", 0x800C4F68u, "iii", 'v', 32, pp_thunk_car_place_on_path, 'g' };

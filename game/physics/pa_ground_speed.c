@@ -8,7 +8,6 @@
  *
  * ROM: 0x8008B3C8 (44 bytes)
  */
-#include <math.h>
 #include "physics/physai.h"
 
 f32 phys_ground_speed(const f32 *v)

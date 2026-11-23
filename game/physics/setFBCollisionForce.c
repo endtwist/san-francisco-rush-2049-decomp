@@ -20,15 +20,8 @@
  *
  * dc-direct: 0x800A61B0=math/mat3_mul_vec3.c, 0x8009E820=math/vec3_mul_mat3.c, 0x8008B3C8=math/vec3_length.c, 0x800CE1EC=physics/ForceApart.c, 0x8038D3A4=battle/battle_apply_damage.c
  */
-#include <math.h>
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "native/nat_thunk.h"
-#include "rom_calls.h"
-#undef vec3_length
-#undef battle_apply_damage
 
 void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);
 void vec3_mul_mat3(const f32 *vec, f32 *out, const f32 *mat);
@@ -191,14 +184,3 @@ void pp_setFBCollisionForce(Car *m, Car *m1, Car *m2, const f32 *dir, const f32 
             m2->enabled = 1;
     }
 }
-
-PPRet pp_thunk_setFBCollisionForce(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    f32 dir[3] = { nt_rdf(a[3].v.i), nt_rdf(a[3].v.i + 4), nt_rdf(a[3].v.i + 8) };
-    f32 pos[3] = { nt_rdf(a[4].v.i), nt_rdf(a[4].v.i + 4), nt_rdf(a[4].v.i + 8) };
-
-    pp_setFBCollisionForce((Car *)nat_ptr(a[0].v.i), (Car *)nat_ptr(a[1].v.i), (Car *)nat_ptr(a[2].v.i), dir, pos);
-    return r;
-}
-const PPPortInfo pp_info_setFBCollisionForce = { "setFBCollisionForce", 0x800CE358u, "iiiii", 'v', 32, pp_thunk_setFBCollisionForce, 'g' };

@@ -11,10 +11,7 @@
  * Native: the slot is a CarSlot, the car record a CarData (flags, tire-3 position), the car state a Car (speed, scrape byte, wheel-3 radius);
  * the file-local copy of car_spark_update is the one of car_spark_update.c.
  */
-#include "pp_rt.h"
 #include "native/nat_idx.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "render/car_native.h"
 
 void scene_node_show(s32 node, s32 mode, u32 views);
@@ -22,7 +19,6 @@ void scene_node_hide(s32 node, s32 mode, u32 views);
 void LookInDir(const f32 *dir, f32 (*m)[3]);
 void mat3_scale(const f32 (*src)[3], f32 (*dst)[3], f32 scale);
 s32 model_part_set(u16 id, s16 part, u16 value);   /* render/model_part_set.c */
-
 
 static void pp_car_spark_update(CarSlot *slot, s32 on, s32 id, f32 dx, f32 dy, f32 dz, s16 update);
 void pp_car_spark_bottom_update(CarSlot *slot, s16 enable);
@@ -116,7 +112,6 @@ static void pp_car_spark_update(CarSlot *slot, s32 on, s32 id, f32 dx, f32 dy, f
     slot->state = -1;
 }
 
-
 void pp_car_spark_bottom_update(CarSlot *slot, s16 enable)
 {
     s32 car = (s32)nat_idx(slot->index, 6);
@@ -128,11 +123,3 @@ void pp_car_spark_bottom_update(CarSlot *slot, s16 enable)
     pp_car_spark_update(slot, lvl >= 13 && (t != 0 || (game_car[car].flags & 2048) != 0), 194, 0.0f,
                         game_car[car].TIRER_3_TIRER[1] + (t != 0 ? 2.0f : cars[car].tire3_tradius), game_car[car].TIRER_3_TIRER[2] - 2.0f, enable);
 }
-
-PPRet pp_thunk_car_spark_bottom_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_car_spark_bottom_update(car_slot_at(a[0].v.i), (s16)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_car_spark_bottom_update = { "car_spark_bottom_update", 0x8008B964u, "ii", 'v', 32, pp_thunk_car_spark_bottom_update, 'g' };

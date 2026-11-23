@@ -21,11 +21,7 @@
  *
  * dc-direct: 0x800AF8C0=physics/skid_quad_init.c, 0x8008B474=math/vector_copy_scale.c
  */
-#include "pp_rt.h"
-#include "native/nat_idx.h"
 #include "native/nat_thunk.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/ptr_placeholders.h"
 #include "native/nat_host.h"
 #include "render/poly_native.h"
@@ -120,11 +116,3 @@ void skid_segment_update(SkidMark *ns, s16 slot, u32 tire, u32 color)
     rgba[3] = nt_rd8(color + 3);
     skid_segment_start(ns, slot, tire, rgba);
 }
-
-PPRet pp_thunk_skid_segment_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    skid_segment_update((SkidMark *)nat_map_host(a[0].v.i), (s16)a[1].v.i, a[2].v.i, a[3].v.i);
-    return r;
-}
-const PPPortInfo pp_info_skid_segment_update = { "skid_segment_update", 0x800AFB38u, "iiii", 'v', 32, pp_thunk_skid_segment_update, 'g' };

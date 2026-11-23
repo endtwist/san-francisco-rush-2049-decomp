@@ -12,12 +12,7 @@
  *
  * ROM: 0x800E2F00 (428 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "rom_calls.h"
-#undef engine   /* rom_calls.h: the registry call macro of this function */
-#undef enginetorque
 
 void engine(Car *car);
 s16 enginetorque(const Car *m, s16 rpm, s16 throttle, const TorqueCurve *torquecurve);
@@ -46,11 +41,3 @@ void engine(Car *car)
     if (car->autotrans != 0 && car->gear != 4)
         car->engtorque = car->engtorque * K_TORQUE_AUTO;
 }
-
-PPRet pp_thunk_engine(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    engine((Car *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_engine = { "engine", 0x800E2F00u, "i", 'v', 32, pp_thunk_engine, 'h' };

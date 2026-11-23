@@ -10,18 +10,12 @@
  *
  * ROM: 0x800C54F0 (244 bytes)
  */
-#include "pp_rt.h"
-#include "native/nat_idx.h"
 #include "native/nat_stage.h"
-#include "rom_calls.h"
 
 extern void battle_player_reset(s32 player);   /* battle/battle_player_reset.c */
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_track_b6.h"
 void car_place_on_path(s16 mode, Car *state, s32 callbackFlag, const RoadPointV *route_pts, const RoadPointV *route_set);
 void pp_stunt_abort(s32 idx);
-
 
 void car_respawn_start(s16 slot, s32 arg1);
 
@@ -41,11 +35,3 @@ void car_respawn_start(s16 slot, s32 arg1)
     else
         game_car[slot].pl_excluded = -1;
 }
-
-PPRet pp_thunk_car_respawn_start(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    car_respawn_start((s16)a[0].v.i, (s32)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_car_respawn_start = { "car_respawn_start", 0x800C54F0u, "ii", 'v', 32, pp_thunk_car_respawn_start, 'g' };

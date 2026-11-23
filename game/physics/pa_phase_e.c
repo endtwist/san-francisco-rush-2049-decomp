@@ -12,12 +12,8 @@
  *
  * ROM: 0x800E15A0 (1280 bytes)
  */
-#include <stddef.h>
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_idx.h"
-#include "physics/physai.h"
 
 void phys_phase_e(Car *car);
 
@@ -92,11 +88,3 @@ void phys_phase_e(Car *car)
     for (k = 0; k < 3; k++)
         (&car->M_x)[k] = (&car->M_x)[k] + moment[k];
 }
-
-PPRet pp_thunk_phys_phase_e(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    phys_phase_e((Car *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_phys_phase_e = { "torques", 0x800E15A0u, "i", 'v', 32, pp_thunk_phys_phase_e, 'h' };

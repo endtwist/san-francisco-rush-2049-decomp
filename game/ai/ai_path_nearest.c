@@ -15,7 +15,6 @@
  * caller's argument area: the emulated stack is no state and the spill is not kept. ai_path_nearest (the registry entry the ROM callers use) takes the position as the address of
  * the caller's s16 triple.
  */
-#include "ai/ai.h"
 #include "ai/ai_route.h"
 #include "native/nat_bounds.h"
 

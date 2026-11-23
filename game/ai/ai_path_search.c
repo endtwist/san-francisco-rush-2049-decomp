@@ -17,12 +17,9 @@
  *
  * dc-direct: 0x800E4300=ai/ai_path_nearest.c, 0x800B9338=track/path_point_next.c, 0x800BDD90=math/vec2_normalize.c
  */
-#include <math.h>
-#include "ai/ai.h"
 #include "ai/ai_route.h"
 #include "native/nat_bounds.h"
 
-#undef path_point_next
 
 s16 path_point_next(s16 point, s16 path);
 f32 pp_vec2_normalize(f32 *v);

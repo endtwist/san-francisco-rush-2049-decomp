@@ -26,14 +26,7 @@
  *
  * dc-direct: 0x800AB7D8=physics/venue_object_node_activate.c
  */
-#include "pp_rt.h"
-#include <string.h>
-#include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_idx.h"
 #include "native/nat_bounds.h"
-#include "native/nat_stage.h"
-#include "native/nat_thunk.h"
 #include "native/nat_track_u6.h"
 #include "native/nat_host.h"
 #include "venue_native.h"
@@ -250,30 +243,3 @@ s32 pp_venue_object_spawn_node(AnimScene *scene, ModelNode *model, s16 parent, c
     }
     return 0;
 }
-
-PPRet pp_thunk_venue_object_spawn_node(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    {
-        u32 rec = a[0].v.i;
-        f32 pos[3] = { 0.0f, 0.0f, 0.0f };
-        s8 index = (s8)a[4].v.i;
-
-        if (a[3].v.i != 0) {
-            ModelNode *model = (ModelNode *)nat_obj_at(NAT_SID_ModelNode, rec);
-
-            r.i = (u32)pp_venue_object_spawn_node(NULL, model, (s16)a[1].v.i, pos, index, (s32)a[5].v.i, (s32)a[6].v.i);
-        } else {
-            AnimScene *scene = (AnimScene *)nat_obj_at(NAT_SID_AnimScene, rec);
-
-            if (a[2].v.i != 0) {
-                pos[0] = nt_rdf(a[2].v.i);
-                pos[1] = nt_rdf(a[2].v.i + 4);
-                pos[2] = nt_rdf(a[2].v.i + 8);
-            }
-            r.i = (u32)pp_venue_object_spawn_node(scene, NULL, (s16)a[1].v.i, pos, index, (s32)a[5].v.i, (s32)a[6].v.i);
-        }
-    }
-    return r;
-}
-const PPPortInfo pp_info_venue_object_spawn_node = { "venue_object_spawn_node", 0x800ABCC8u, "iiiiiii", 'i', 32, pp_thunk_venue_object_spawn_node, 'g' };

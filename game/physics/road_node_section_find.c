@@ -16,10 +16,7 @@
  * ROM: 0x800B9A0C (344 bytes)  road_node_section_find
  * ROM: 0x800B98D8 (308 bytes)  road_node_walk_check
  */
-#include "pp_rt.h"
 #include "native/nat_idx.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_road_table.h"
 
 static s32 road_node_walk_check(s32 node, s32 depth);
@@ -80,12 +77,3 @@ s32 road_node_section_find(s32 node, s32 pos, s32 *out, s32 depth)
         return 1;
     return road_node_section_find(branch(node)->next, branch(node)->next_pos, out, depth + 1);
 }
-
-PPRet pp_thunk_road_node_section_find(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    nat_road_table();
-    r.i = (u32)road_node_section_find((s32)a[0].v.i, (s32)a[1].v.i, (s32 *)nat_ptr(a[2].v.i), (s32)a[3].v.i);
-    return r;
-}
-const PPPortInfo pp_info_road_node_section_find = { "road_node_section_find", 0x800B9A0Cu, "iiii", 'i', 32, pp_thunk_road_node_section_find, 'g' };

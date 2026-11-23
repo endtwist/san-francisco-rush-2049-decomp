@@ -25,9 +25,6 @@
  *
  * ROM: 0x800F4FEC (1236 bytes)
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_profile_blk.h"
 
@@ -143,11 +140,3 @@ void pp_race_stats_commit_mode2(void)
         pp_profile_stats_commit((ProfileRef *)record->profile, (u8)refresh);  /* the handle record: a default_car entry, whose one word is the slot */
     }
 }
-
-PPRet pp_thunk_race_stats_commit_mode2(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_race_stats_commit_mode2();
-    return r;
-}
-const PPPortInfo pp_info_race_stats_commit_mode2 = { "race_stats_commit_mode2", 0x800F4FECu, "", 'v', 32, pp_thunk_race_stats_commit_mode2, 'g' };

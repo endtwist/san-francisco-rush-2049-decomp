@@ -10,10 +10,8 @@
  *
  * ROM: 0x800E2C70 (80 bytes)
  */
-#include "pp_rt.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 void transmission(Car *m);
 
@@ -23,11 +21,3 @@ void transmission(Car *m)
     m->transratio = m->params->trans_ratio_gain * gear_ratios.v[NAT_IDX(m->transmission_type * 6 + m->gear, 48)];
     m->totalratio = m->tires->dwratio * m->transratio;
 }
-
-PPRet pp_thunk_transmission(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    transmission((Car *)nat_map_host(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_transmission = { "transmission", 0x800E2C70u, "i", 'v', 32, pp_thunk_transmission, 'g' };

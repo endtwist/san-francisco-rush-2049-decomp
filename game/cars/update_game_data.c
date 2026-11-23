@@ -16,10 +16,6 @@
  *
  * ROM: 0x800E847C (2100 bytes)
  */
-#include "pp_rt.h"
-#include "native/nat_idx.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_track_b5.h"
 #include "native/nat_platform.h"
 
@@ -233,11 +229,3 @@ void update_game_data(void)
     }
     osStartThread(boot_game_thread());
 }
-
-PPRet pp_thunk_update_game_data(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    update_game_data();
-    return r;
-}
-const PPPortInfo pp_info_update_game_data = { "update_game_data", 0x800E847Cu, "", 'v', 32, pp_thunk_update_game_data, 'g' };

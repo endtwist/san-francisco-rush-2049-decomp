@@ -11,9 +11,7 @@
  *
  * ROM: 0x800D0894 (80 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 void steer_constants(Car *m);
 
@@ -25,11 +23,3 @@ void steer_constants(Car *m)
     m->steergain = (5.4e2f / spec->steerratio) * k_steer.gain_scale;
     m->trail = (spec->swtpg * spec->steerratio) / (m->mass * (spec->tire_positions[2] / m->wheelbase));
 }
-
-PPRet pp_thunk_steer_constants(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    steer_constants((Car *)nat_map_host(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_steer_constants = { "steer_constants", 0x800D0894u, "i", 'v', 32, pp_thunk_steer_constants, 'g' };

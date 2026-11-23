@@ -11,10 +11,7 @@
  *
  * dc-direct: 0x800A61B0=math/mat3_mul_vec3.c
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_thunk.h"
 
 void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);
 void car_push_apply(Car *car, const f32 *dir);
@@ -42,12 +39,3 @@ void car_push_apply(Car *car, const f32 *dir)
     car->CENTERFORCE_y = car->CENTERFORCE_y + frame_push[1];
     car->CENTERFORCE_z = car->CENTERFORCE_z + frame_push[2];
 }
-
-PPRet pp_thunk_car_push_apply(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    f32 dir[3] = { nt_rdf(a[1].v.i), nt_rdf(a[1].v.i + 4), nt_rdf(a[1].v.i + 8) };
-    car_push_apply((Car *)nat_ptr(a[0].v.i), dir);
-    return r;
-}
-const PPPortInfo pp_info_car_push_apply = { "car_push_apply", 0x800FD8DCu, "ii", 'v', 32, pp_thunk_car_push_apply, 'g' };

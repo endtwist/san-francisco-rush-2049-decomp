@@ -11,12 +11,7 @@
  *
  * dc-direct: 
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "rom_calls.h"
-#undef sym   /* rom_calls.h names the callers' macro; this file defines the function */
-#undef drivetrain
 #include <assert.h>
 
 void controls(Car *car);
@@ -82,11 +77,3 @@ void sym(Car *car)
     for (i = 0; i < 3; i++)
         *moment[i] = 0.0f;
 }
-
-PPRet pp_thunk_sym(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    sym((Car *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_sym = { "sym", 0x800E3724u, "i", 'v', 32, pp_thunk_sym, 'g' };

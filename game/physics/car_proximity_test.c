@@ -10,10 +10,8 @@
  *
  * ROM: 0x8010C6C8 (260 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_bounds.h"
-#include "native/nat_thunk.h"
 
 s32 pp_car_proximity_test(const s16 *player_index, const f32 *point, const f32 *radius_in, f32 *radial_error);
 
@@ -40,17 +38,3 @@ s32 pp_car_proximity_test(const s16 *player_index, const f32 *point, const f32 *
         *radial_error = gap;
     return gap <= 0.0f;
 }
-
-PPRet pp_thunk_car_proximity_test(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    s16 index = (s16)nt_rd16(a[0].v.i);
-    f32 point[3] = { nt_rdf(a[1].v.i), nt_rdf(a[1].v.i + 4), nt_rdf(a[1].v.i + 8) };
-    f32 radius = nt_rdf(a[2].v.i);
-    f32 gap = 0.0f;
-    r.i = (u32)pp_car_proximity_test(&index, point, &radius, a[3].v.i ? &gap : NULL);
-    if (a[3].v.i)
-        nt_wrf(a[3].v.i, gap);
-    return r;
-}
-const PPPortInfo pp_info_car_proximity_test = { "car_proximity_test", 0x8010C6C8u, "iiii", 'i', 32, pp_thunk_car_proximity_test, 'g' };

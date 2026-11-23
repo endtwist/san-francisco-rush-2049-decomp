@@ -10,14 +10,7 @@
  *
  * ROM: 0x800E31D4 (248 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "rom_calls.h"
-#undef autoshift   /* rom_calls.h: the registry call macro of this function */
-#undef find_best_gear
-#undef upshift
-#undef downshift
 
 void autoshift(Car *car);
 void find_best_gear(Car *m, f32 limit, f32 unused);
@@ -44,11 +37,3 @@ void autoshift(Car *car)
     if (car->engangvel < down)
         downshift(car);
 }
-
-PPRet pp_thunk_autoshift(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    autoshift((Car *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_autoshift = { "autoshift", 0x800E31D4u, "i", 'v', 32, pp_thunk_autoshift, 'h' };

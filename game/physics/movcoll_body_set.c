@@ -9,10 +9,6 @@
  *
  * dc-direct: 0x8008D6B0=math/mat3_copy.c
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_thunk.h"
 #include "movcoll_native.h"
 
 void mat3_copy(const f32 *src, f32 *dst);
@@ -27,20 +23,3 @@ void movcoll_body_set(s32 index, const f32 *vel, const f32 *pos, const f32 *mat)
     memcpy(body->pos, pos, sizeof body->pos);
     memcpy(body->vel, vel, sizeof body->vel);
 }
-
-PPRet pp_thunk_movcoll_body_set(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    f32 vel[3], pos[3], mat[9];
-    u32 i;
-
-    for (i = 0; i < 3; i++) {
-        vel[i] = nt_rdf(a[1].v.i + 4 * i);
-        pos[i] = nt_rdf(a[2].v.i + 4 * i);
-    }
-    for (i = 0; i < 9; i++)
-        mat[i] = nt_rdf(a[3].v.i + 4 * i);
-    movcoll_body_set((s32)a[0].v.i, vel, pos, mat);
-    return r;
-}
-const PPPortInfo pp_info_movcoll_body_set = { "movcoll_body_set", 0x800AB750u, "iiii", 'v', 32, pp_thunk_movcoll_body_set, 'g' };

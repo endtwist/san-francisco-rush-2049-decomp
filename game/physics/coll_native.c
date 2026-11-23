@@ -11,11 +11,6 @@
  * A grid cell is named by the address of its node (the word the car keeps for each wheel); coll_cell_find turns it into the node of a gathered grid
  * and back.
  */
-#include <stdlib.h>
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_idx.h"
 #include "native/nat_track_b5.h"
 #include "physics/contact_native.h"
 

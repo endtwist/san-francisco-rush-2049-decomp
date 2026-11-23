@@ -18,12 +18,8 @@
  *
  * ROM: 0x800E7FA0 (1244 bytes)
  */
-#include <math.h>
-#include <stddef.h>
-#include "pp_rt.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 /* the four wheel codes (u16 at +0x61C) and the four level floats (+0x7F8) of a car are consecutive members */
 _Static_assert(offsetof(Car, sviscode_3) == offsetof(Car, sviscode) + 6, "the wheel codes are not four consecutive u16");
@@ -119,11 +115,3 @@ void wheel_surface_flags_update(s16 index)
         }
     }
 }
-
-PPRet pp_thunk_wheel_surface_flags_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    wheel_surface_flags_update((s16)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_wheel_surface_flags_update = { "wheel_surface_flags_update", 0x800E7FA0u, "i", 'v', 32, pp_thunk_wheel_surface_flags_update, 'g' };

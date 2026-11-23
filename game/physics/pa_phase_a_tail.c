@@ -17,12 +17,7 @@
  *
  * dc-direct: 0x800A61B0=math/mat3_mul_vec3.c, 0x8009E820=math/vec3_mul_mat3.c, 0x800CEC8C=physics/PointInBody.c, 0x800CE358=physics/setFBCollisionForce.c
  */
-#include <stddef.h>
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "rom_calls.h"
-#undef PointInBody          /* the converted functions, called directly */
 
 _Static_assert(offsetof(Car, BODYR_3_z) == offsetof(Car, BODYR_0_x) + 11 * sizeof(f32), "the body corners are not twelve consecutive floats");
 _Static_assert(offsetof(Car, reckon_UV_22) == offsetof(Car, reckon_UV_00) + 8 * sizeof(f32), "reckon_UV is not nine consecutive floats");
@@ -100,11 +95,3 @@ void phys_phase_a_tail(Car *car)
         }
     }
 }
-
-PPRet pp_thunk_phys_phase_a_tail(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    phys_phase_a_tail((Car *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_phys_phase_a_tail = { "phys_phase_a_tail", 0x800CED3Cu, "i", 'v', 32, pp_thunk_phys_phase_a_tail, 'h' };

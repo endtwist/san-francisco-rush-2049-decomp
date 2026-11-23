@@ -9,9 +9,7 @@
  *
  * ROM: 0x800E5C9C (200 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 void car_auto_clutch(Car *car);
 
@@ -32,11 +30,3 @@ void car_auto_clutch(Car *car)
         car->mainin_clutch = 0.0f;
     }
 }
-
-PPRet pp_thunk_car_auto_clutch(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    car_auto_clutch((Car *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_car_auto_clutch = { "car_auto_clutch", 0x800E5C9Cu, "i", 'v', 32, pp_thunk_car_auto_clutch, 'g' };

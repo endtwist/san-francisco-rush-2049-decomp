@@ -11,10 +11,7 @@
  *
  * ROM: 0x800E1AA0 (400 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "physics/physai.h"
 
 void phys_phase_d(Car *car);
 
@@ -45,11 +42,3 @@ void phys_phase_d(Car *car)
         car->CENTERMOMENT_y = car->CENTERMOMENT_y - car->V_x * 100.0f * car->params->drift_gain;
     }
 }
-
-PPRet pp_thunk_phys_phase_d(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    phys_phase_d((Car *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_phys_phase_d = { "antispin", 0x800E1AA0u, "i", 'v', 32, pp_thunk_phys_phase_d, 'h' };

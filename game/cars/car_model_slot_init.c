@@ -18,7 +18,6 @@
  *
  * ROM: 0x800BB02C (276 bytes)
  */
-#include "pp_rt.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat.h"
@@ -54,11 +53,3 @@ void car_model_slot_init(s32 index, s32 kind, CarModelBuf *data)
         slot->data = (CarModelBuf *)nat_map_host(pp_heap_alloc(NULL, 512));
     }
 }
-
-PPRet pp_thunk_car_model_slot_init(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    car_model_slot_init((s32)a[0].v.i, (s32)a[1].v.i, a[2].v.i ? (CarModelBuf *)nat_map_host(a[2].v.i) : NULL);
-    return r;
-}
-const PPPortInfo pp_info_car_model_slot_init = { "car_model_slot_init", 0x800BB02Cu, "iii", 'v', 32, pp_thunk_car_model_slot_init, 'g' };

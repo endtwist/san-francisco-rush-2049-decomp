@@ -19,18 +19,10 @@
  * paths road_graph.branches->b[k].pts (RoadPoint: x, y, z). The section windows of a checkpoint row are the halfwords from second_point
  * (cp_window below: the row's words at +0x2C + 2 * k). race_branch_remap is converted: it is called directly on the two result words.
  */
-#include <stddef.h>
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_idx.h"
 #include "native/nat_bounds.h"
 #include "native/nat_track_b6.h"
-#include "native/nat_thunk_b6.h"
-#include "native/nat_road_table.h"
 
 extern void battle_player_reset(s32 player);   /* battle/battle_player_reset.c */
-
 
 void pp_respawn_node_select(Car *car, s32 *out_path, s32 *out_node);
 s32 (race_branch_remap)(s32 node, s32 pos, s32 *out_node, s32 *out_pos, s32 stop_typed);
@@ -281,12 +273,3 @@ void pp_respawn_node_select(Car *car, s32 *out_path, s32 *out_node)
     *out_path = path;
     *out_node = node;
 }
-
-PPRet pp_thunk_respawn_node_select(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    nat_road_table();
-    pp_respawn_node_select((Car *)nat_ptr(a[0].v.i), (s32 *)nat_ptr(a[1].v.i), (s32 *)nat_ptr(a[2].v.i));
-    return r;
-}
-const PPPortInfo pp_info_respawn_node_select = { "respawn_node_select", 0x800D348Cu, "iii", 'v', 32, pp_thunk_respawn_node_select, 'o' };

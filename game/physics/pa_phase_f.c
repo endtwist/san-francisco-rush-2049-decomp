@@ -10,12 +10,7 @@
  *
  * dc-direct: 0x800E1500=physics/calcaa.c
  */
-#include <stddef.h>
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "rom_calls.h"
-#undef calcaa        /* the converted function, called directly */
 
 _Static_assert(offsetof(Car, M_y) == offsetof(Car, M_x) + 4 && offsetof(Car, M_z) == offsetof(Car, M_x) + 8, "M is not three consecutive floats");
 _Static_assert(offsetof(Car, AA_y) == offsetof(Car, AA_x) + 4 && offsetof(Car, AA_z) == offsetof(Car, AA_x) + 8, "AA is not three consecutive floats");
@@ -33,11 +28,3 @@ void phys_phase_f(Car *car)
     car->A_z = car->F_z * scale;
     calcaa(car, &car->M_x, &car->AA_x);
 }
-
-PPRet pp_thunk_phys_phase_f(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    phys_phase_f((Car *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_phys_phase_f = { "accelerations", 0x800E1540u, "i", 'v', 32, pp_thunk_phys_phase_f, 'h' };

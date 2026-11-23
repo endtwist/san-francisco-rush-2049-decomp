@@ -9,10 +9,6 @@
  *
  * ROM: 0x800C0294 (568 bytes)
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_thunk.h"
 #include "movcoll_native.h"
 #include "contact_native.h"
 
@@ -55,16 +51,3 @@ void movcoll_translate(s32 id, const f32 *off)
         }
     }
 }
-
-PPRet pp_thunk_movcoll_translate(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    f32 off[3];
-    u32 k;
-
-    for (k = 0; k < 3; k++)
-        off[k] = nt_rdf(a[1].v.i + 4 * k);
-    movcoll_translate((s32)a[0].v.i, off);
-    return r;
-}
-const PPPortInfo pp_info_movcoll_translate = { "movcoll_translate", 0x800C0294u, "ii", 'v', 32, pp_thunk_movcoll_translate, 'g' };

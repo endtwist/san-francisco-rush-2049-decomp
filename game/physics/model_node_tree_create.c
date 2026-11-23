@@ -17,10 +17,6 @@
  * scenery_first. The filter call venue_object_spawn_node is a direct call; the
  * scene node call takes the node's matrix as the transform the scene node follows.
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_stage.h"
 #include "venue_native.h"
 s32 scene_node_create(s32 id, Xform *object, s16 parent, s32 flags);   /* render/scene_node_create.c (the hub contract: the transform the node follows) */
 
@@ -75,11 +71,3 @@ void pp_model_node_tree_create(ModelNode *node, s16 parent)
         first++;
     }
 }
-
-PPRet pp_thunk_model_node_tree_create(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pp_model_node_tree_create(a[0].v.i != 0 ? (ModelNode *)nat_obj_at(NAT_SID_ModelNode, a[0].v.i) : NULL, (s16)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_model_node_tree_create = { "model_node_tree_create", 0x800AC3D8u, "ii", 'v', 32, pp_thunk_model_node_tree_create, 'g' };

@@ -15,9 +15,7 @@
  *
  * ROM: 0x800E3430 (756 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include <assert.h>
 
 void controls(Car *car);
@@ -82,11 +80,3 @@ void controls(Car *car)
         *torque[i] = (-*brakegain[i] * car->brake) * rolloff;
     }
 }
-
-PPRet pp_thunk_controls(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    controls((Car *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_controls = { "controls", 0x800E3430u, "i", 'v', 32, pp_thunk_controls, 'g' };

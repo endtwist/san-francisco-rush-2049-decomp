@@ -17,9 +17,7 @@
  * ROM: 0x800B0868 (116 bytes)
  * dc-direct: 0x800B066C=audio/skid_marks_fade.c
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 void pp_skid_marks_fade(void);
 void car_explosion_particles_update(EffectNode *node, s16 mode);
@@ -88,11 +86,3 @@ void PhysicsObjectList_Update(void)
     }
     pp_skid_marks_fade();
 }
-
-PPRet pp_thunk_PhysicsObjectList_Update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    PhysicsObjectList_Update();
-    return r;
-}
-const PPPortInfo pp_info_PhysicsObjectList_Update = { "PhysicsObjectList_Update", 0x800B0868u, "", 'v', 32, pp_thunk_PhysicsObjectList_Update, 'g' };

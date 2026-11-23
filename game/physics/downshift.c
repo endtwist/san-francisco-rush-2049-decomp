@@ -6,9 +6,7 @@
  *
  * ROM: 0x800E30AC (72 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 void downshift(Car *car);
 
@@ -22,11 +20,3 @@ void downshift(Car *car)
         }
     }
 }
-
-PPRet pp_thunk_downshift(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    downshift((Car *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_downshift = { "downshift", 0x800E30ACu, "i", 'v', 32, pp_thunk_downshift, 'g' };

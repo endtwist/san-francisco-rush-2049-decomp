@@ -1174,5 +1174,23 @@ PP_PROD_SRCS := \
   objects/video_options_names_layout.c \
   hud/hud_coin_icons_draw.c \
   physics/race_hud_and_hint_update.c \
-  frontend/options_title_box_place.c
+  frontend/options_title_box_place.c \
+  physics/pa_contact_impulse.c \
+  physics/pa_face_contact.c \
+  physics/pa_ground_speed.c \
+  physics/pa_phase_a.c \
+  physics/pa_phase_a_tail.c \
+  physics/pa_phase_b.c \
+  physics/pa_phase_c.c \
+  physics/pa_phase_d.c \
+  physics/pa_phase_e.c \
+  physics/pa_phase_f.c \
+  physics/pa_phase_g.c \
+  physics/pa_wheel_force.c \
+  physics/pa_wheel_pre_pass.c \
+  physics/coll_native.c \
+  ai/ai_drive.c \
+  ai/ai_path_nearest.c \
+  ai/ai_path_search.c \
+  ai/ai_steer_target.c
 

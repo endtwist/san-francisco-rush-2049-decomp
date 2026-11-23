@@ -14,9 +14,7 @@
  *
  * ROM: 0x800CFCA8 (324 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 void blink_resurrecting_cars(void);
 
@@ -62,11 +60,3 @@ void blink_resurrecting_cars(void)
         }
     }
 }
-
-PPRet pp_thunk_blink_resurrecting_cars(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    blink_resurrecting_cars();
-    return r;
-}
-const PPPortInfo pp_info_blink_resurrecting_cars = { "blink_resurrecting_cars", 0x800CFCA8u, "", 'v', 32, pp_thunk_blink_resurrecting_cars, 'g' };

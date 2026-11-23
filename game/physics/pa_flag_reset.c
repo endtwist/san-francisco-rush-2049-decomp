@@ -8,10 +8,7 @@
  *
  * ROM: 0x800CF290 (228 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "rom_calls.h"
 
 void car_orientation_renormalize(Car *car);
 f32 pp_vec3_inv_len(const f32 *v);
@@ -34,11 +31,3 @@ void car_orientation_renormalize(Car *car)
         *rows[i][2] = *rows[i][2] * k;
     }
 }
-
-PPRet pp_thunk_car_orientation_renormalize(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    car_orientation_renormalize((Car *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_car_orientation_renormalize = { "car_orientation_renormalize", 0x800CF290u, "i", 'v', 32, pp_thunk_car_orientation_renormalize, 'h' };

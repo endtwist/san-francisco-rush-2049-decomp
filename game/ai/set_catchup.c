@@ -13,9 +13,7 @@
  *
  * ROM: 0x800DE860 (844 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 void set_catchup(void);
 
@@ -70,11 +68,3 @@ void set_catchup(void)
         }
     }
 }
-
-PPRet pp_thunk_set_catchup(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    set_catchup();
-    return r;
-}
-const PPPortInfo pp_info_set_catchup = { "set_catchup", 0x800DE860u, "", 'v', 32, pp_thunk_set_catchup, 'g' };

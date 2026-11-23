@@ -21,20 +21,10 @@
  * the end state and replayed as registry calls under the harness. In game mode 2 a net player's slot (ghost_binds[slot]) leads through its
  * entry and the entry's image to the ghost header, whose `loaded` byte decides whether the player's level is derived.
  */
-#include <math.h>
-#include <string.h>
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_idx.h"
 #include "native/nat_bounds.h"
-#include "native/nat_stage.h"
-#include "rom_calls.h"
 
-#undef crash_wreck_timer
-#undef race_car_snapshot
-#undef race_car_reset
-#undef ai_drive
 
 void pp_update_model(s32 index);
 void (crash_wreck_timer)(s32 index);
@@ -188,11 +178,3 @@ void pp_update_model(s32 index)
         }
     }
 }
-
-PPRet pp_thunk_update_model(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pp_update_model((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_update_model = { "update_model", 0x800E56F8u, "i", 'v', 32, pp_thunk_update_model, 'g' };

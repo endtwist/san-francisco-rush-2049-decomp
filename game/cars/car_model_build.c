@@ -19,7 +19,6 @@
  * halfword is the scene node id the texture calls take. The per-track texture word table (venue_ptr_table) names a word of the rodata by address
  * (read with nat_peek_u32, as car_draw_cb.c reads the palette table).
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
@@ -94,11 +93,3 @@ void pp_car_model_build(s16 index, s16 palette, s32 mode)
     }
     car_parts_color_set(index, &car_default_color);
 }
-
-PPRet pp_thunk_car_model_build(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_car_model_build((s16)a[0].v.i, (s16)a[1].v.i, (s32)a[2].v.i);
-    return r;
-}
-const PPPortInfo pp_info_car_model_build = { "car_model_build", 0x800B15B4u, "iii", 'v', 32, pp_thunk_car_model_build, 'g' };

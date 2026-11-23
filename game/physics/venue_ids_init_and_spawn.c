@@ -14,14 +14,10 @@
  *
  * dc-direct: 0x80092E2C=game/frontend/res_record_find_by_name.c, 0x800B2DF8=game/audio/venue_placements_spawn.c
  */
-#include "pp_rt.h"
 #include "native/nat_idx.h"
-#include "native/nat_stage.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "rom_calls.h"
 void pp_venue_placements_spawn(void);   /* audio/venue_placements_spawn.c */
-#undef venue_ids_init_and_spawn   /* rom_calls.h names the callers' macro; this file defines the function */
 
 void venue_ids_init_and_spawn(void);
 s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);
@@ -59,11 +55,3 @@ void venue_ids_init_and_spawn(void)
         texframes[i].res_id = (u16)pp_res_record_find_by_name(name_string(NAMES_TRACK, i - 236), 0, (s8)(lang.language - 1), 0);
     pp_venue_placements_spawn();
 }
-
-PPRet pp_thunk_venue_ids_init_and_spawn(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    venue_ids_init_and_spawn();
-    return r;
-}
-const PPPortInfo pp_info_venue_ids_init_and_spawn = { "venue_ids_init_and_spawn", 0x800B338Cu, "", 'v', 32, pp_thunk_venue_ids_init_and_spawn, 'g' };

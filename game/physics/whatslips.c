@@ -18,9 +18,7 @@
  *
  * ROM: 0x800E2AC4 (428 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 void whatslips(Car *m);
 
@@ -67,11 +65,3 @@ void whatslips(Car *m)
     m->efdwinvmi = (f32)1.0 / ((f32)1.0 / m->dwinvmi + totratsq / spec->enginvmi);
     m->dwtorque = m->clutchtorque * m->totalratio;
 }
-
-PPRet pp_thunk_whatslips(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    whatslips((Car *)nat_map_host(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_whatslips = { "whatslips", 0x800E2AC4u, "i", 'v', 32, pp_thunk_whatslips, 'g' };

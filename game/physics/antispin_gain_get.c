@@ -9,10 +9,8 @@
  *
  * ROM: 0x800D0A34 (140 bytes)
  */
-#include "pp_rt.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 f32 antispin_gain_get(const Car *car);
 
@@ -27,11 +25,3 @@ f32 antispin_gain_get(const Car *car)
         gain = gain - k_antispin.gain_minus;
     return gain;
 }
-
-PPRet pp_thunk_antispin_gain_get(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.f = antispin_gain_get((const Car *)nat_map_host(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_antispin_gain_get = { "antispin_gain_get", 0x800D0A34u, "i", 'f', 32, pp_thunk_antispin_gain_get, 'g' };

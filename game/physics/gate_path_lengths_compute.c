@@ -17,13 +17,7 @@
  *
  * ROM: 0x800B93A8 (920 bytes)
  */
-#include "pp_rt.h"
-#include "native/nat_idx.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_track_b6.h"
-#include "rom_calls.h"
-#undef path_point_next   /* the converted function, called directly */
 
 /* a route point with its speed byte */
 typedef struct RoutePtW { s16 x, y, z; u8 speed; } RoutePtW;
@@ -112,35 +106,3 @@ void gate_path_lengths_compute(const RoutePtW *pts)
     cp_hdr.start_time = (s16)pp_f2i_s32((f32)cp_hdr.start_time + third);
     checkpoints[nat_idx(finish, 10)].timer_b = (s16)pp_f2i_s32((f32)checkpoints[nat_idx(finish, 10)].timer_b + third);
 }
-
-PPRet pp_thunk_gate_path_lengths_compute(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    {
-        u32 base = routes[0].points ? nat_map_n64(routes[0].points) : 0;
-        RoutePtW *pts = (RoutePtW *)calloc(ROUTE_PTS_MAX, sizeof *pts);
-        s32 i;
-
-        for (i = 0; i < ROUTE_PTS_MAX; i++) {
-            u32 a = base + 8u * (u32)i;
-
-            if ((base & 3u) == 0) {
-                u32 w0 = nt_word(a), w1 = nt_word(a + 4);
-
-                pts[i].x = (s16)(w0 >> 16);
-                pts[i].y = (s16)w0;
-                pts[i].z = (s16)(w1 >> 16);
-                pts[i].speed = (u8)(w1 >> 8);
-            } else {
-                pts[i].x = nt_get_s16(a);
-                pts[i].y = nt_get_s16(a + 2);
-                pts[i].z = nt_get_s16(a + 4);
-                pts[i].speed = nt_get_u8(a + 6);
-            }
-        }
-        gate_path_lengths_compute(pts);
-        free(pts);
-    }
-    return r;
-}
-const PPPortInfo pp_info_gate_path_lengths_compute = { "gate_path_lengths_compute", 0x800B93A8u, "", 'v', 32, pp_thunk_gate_path_lengths_compute, 'g' };

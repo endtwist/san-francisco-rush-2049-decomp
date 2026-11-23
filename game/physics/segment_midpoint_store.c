@@ -10,9 +10,7 @@
  *
  * ROM: 0x800AF844 (124 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 void segment_midpoint_store(SkidMark *p);
 
@@ -27,11 +25,3 @@ void segment_midpoint_store(SkidMark *p)
     d->enabled = 1;
     p->obj = NULL;
 }
-
-PPRet pp_thunk_segment_midpoint_store(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    segment_midpoint_store((SkidMark *)nat_map_host(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_segment_midpoint_store = { "segment_midpoint_store", 0x800AF844u, "i", 'v', 32, pp_thunk_segment_midpoint_store, 'g' };

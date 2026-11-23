@@ -8,10 +8,7 @@
  *
  * ROM: 0x800D09E8 (52 bytes)
  */
-#include "pp_rt.h"
 #include "native/car_tire.h"
-#include "native/types.h"
-#include "native/nat.h"
 
 void tire_desc_copy(const TireDesc *src, Car *m, s32 tire);
 
@@ -27,14 +24,3 @@ void tire_desc_copy(const TireDesc *src, Car *m, s32 tire)
     *t.cfmax = src->v[4];
     *t.invmi = src->v[5];
 }
-
-PPRet pp_thunk_tire_desc_copy(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    s32 tire;
-    Car *m = car_tire_at(a[1].v.i, &tire);
-
-    tire_desc_copy((const TireDesc *)nat_map_host(a[0].v.i), m, tire);
-    return r;
-}
-const PPPortInfo pp_info_tire_desc_copy = { "tire_desc_copy", 0x800D09E8u, "ii", 'v', 32, pp_thunk_tire_desc_copy, 'g' };

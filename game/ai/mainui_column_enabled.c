@@ -9,7 +9,6 @@
 
 s32 pp_mainui_column_enabled(s32 arg0);
 
-
 s32 pp_mainui_column_enabled(s32 arg0)
 {
     {
@@ -22,11 +21,3 @@ s32 pp_mainui_column_enabled(s32 arg0)
         return var_v1;
     }
 }
-
-PPRet pp_thunk_mainui_column_enabled(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_mainui_column_enabled((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_mainui_column_enabled = { "mainui_column_enabled", 0x800D8154u, "i", 'i', 32, pp_thunk_mainui_column_enabled, 'g' };

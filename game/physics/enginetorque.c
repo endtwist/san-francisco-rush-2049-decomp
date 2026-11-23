@@ -14,10 +14,8 @@
  *
  * ROM: 0x800E2D18 (488 bytes)
  */
-#include "pp_rt.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 static s16 interp(s32 a, s32 b, s32 rem, s32 total);
 s16 enginetorque(const Car *m, s16 rpm, s16 throttle, const TorqueCurve *torquecurve);
@@ -57,11 +55,3 @@ s16 enginetorque(const Car *m, s16 rpm, s16 throttle, const TorqueCurve *torquec
     right = (s16)((f32)right * (m->params->torque_gain * torque_factors[NAT_IDX(m->category, 9)].factor[NAT_IDX(m->tune_type, 3)]));
     return right;
 }
-
-PPRet pp_thunk_enginetorque(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)(s32)enginetorque((const Car *)nat_map_host(a[0].v.i), (s16)a[1].v.i, (s16)a[2].v.i, (const TorqueCurve *)nat_map_host(a[3].v.i));
-    return r;
-}
-const PPPortInfo pp_info_enginetorque = { "enginetorque", 0x800E2D18u, "iiii", 'i', 16, pp_thunk_enginetorque, 'g' };

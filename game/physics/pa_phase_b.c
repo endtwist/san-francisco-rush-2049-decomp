@@ -22,16 +22,9 @@
  *
  * dc-direct: 0x800E1F80=physics/surface_push_apply.c
  */
-#include <stddef.h>
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_idx.h"
 #include "native/nat_bounds.h"
-#include "native/nat_stage.h"
-#include "rom_calls.h"
-#undef surface_push_apply     /* the converted function, called directly */
-#undef wheel_contact_frame_build
 
 _Static_assert(offsetof(Car, TIREV_3_z) - offsetof(Car, TIREV_0_x) == 11 * sizeof(f32), "Car.TIREV is not 12 consecutive floats");
 _Static_assert(offsetof(Car, TIREFORCE_3_z) - offsetof(Car, TIREFORCE_0_x) == 11 * sizeof(f32), "Car.TIREFORCE is not 12 consecutive floats");
@@ -147,11 +140,3 @@ void phys_phase_b(Car *car)
     else
         car->D_z = car->D_z + pavement_drag_coef * (cheat_super_tires == 2 ? 0.0f : car->torque_scale) * speed;
 }
-
-PPRet pp_thunk_phys_phase_b(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    phys_phase_b((Car *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_phys_phase_b = { "forces1", 0x800E23A4u, "i", 'v', 32, pp_thunk_phys_phase_b, 'h' };

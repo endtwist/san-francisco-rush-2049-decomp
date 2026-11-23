@@ -20,13 +20,7 @@
  *
  * ROM: 0x800D0424 (996 bytes)
  */
-#include <stddef.h>
-#include "pp_rt.h"
-#include "rom_calls.h"
-#include "native/nat_idx.h"
-#include "native/nat_stage.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 #define RUN(last, first, n) _Static_assert(offsetof(Car, last) - offsetof(Car, first) == ((n) - 1) * sizeof(f32), "Car." #first " is not " #n " consecutive floats")
 RUN(UV_22, UV_00, 9);
@@ -130,11 +124,3 @@ void positions(Car *m)
         rwp[2] = rwp[2] + rwr[2];
     }
 }
-
-PPRet pp_thunk_positions(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    positions((Car *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_positions = { "positions", 0x800D0424u, "i", 'v', 32, pp_thunk_positions, 'g' };

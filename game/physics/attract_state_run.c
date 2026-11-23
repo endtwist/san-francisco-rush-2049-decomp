@@ -17,10 +17,7 @@
  *
  * ROM: 0x800FD024 (532 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_idx.h"
 void RemoveBlit(Blit *blit);
 Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits);   /* hud/NewMultiBlit.c */
 void bv_deadline_set(f32 secs);   /* boot/boot_vi.c: viScheduleTick */
@@ -77,11 +74,3 @@ void attract_state_run(void)
         }
     }
 }
-
-PPRet pp_thunk_attract_state_run(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    attract_state_run();
-    return r;
-}
-const PPPortInfo pp_info_attract_state_run = { "attract_state_run", 0x800FD024u, "", 'v', 32, pp_thunk_attract_state_run, 'g' };

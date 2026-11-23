@@ -16,13 +16,8 @@
  *
  * ROM: 0x800D000C (884 bytes)
  */
-#include <stddef.h>
-#include <math.h>
-#include "pp_rt.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
-
 
 void update_resurrecting_car(Car *m);
 void interpolate(const f32 *a, const f32 *b, s16 n, f32 lo, f32 hi, f32 t, f32 *out);
@@ -101,11 +96,3 @@ void update_resurrecting_car(Car *m)
         m->RWR[2] = pos[2];
     }
 }
-
-PPRet pp_thunk_update_resurrecting_car(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    update_resurrecting_car((Car *)nat_map_host(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_update_resurrecting_car = { "update_resurrecting_car", 0x800D000Cu, "i", 'v', 32, pp_thunk_update_resurrecting_car, 'g' };

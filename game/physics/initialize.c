@@ -14,14 +14,8 @@
  *
  * ROM: 0x800D1004 (440 bytes)
  */
-#include <stddef.h>
-#include "pp_rt.h"
-#include "rom_calls.h"
-#undef initialize   /* rom_calls.h names the callers' macro; this file defines the function */
 #include "native/nat_idx.h"
-#include "native/nat_stage.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 _Static_assert(offsetof(Car, W_z) - offsetof(Car, F_x) == 17 * sizeof(f32), "Car.F .. W is not 18 consecutive floats");
 _Static_assert(offsetof(Car, UV_22) - offsetof(Car, UV_00) == 8 * sizeof(f32), "Car.UV is one 3x3 matrix");
@@ -78,11 +72,3 @@ void initialize(Car *car)
     car->forceavg = 0.0f;
     car->bog_state = 3;
 }
-
-PPRet pp_thunk_initialize(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    initialize((Car *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_initialize = { "initialize", 0x800D1004u, "i", 'v', 32, pp_thunk_initialize, 'g' };

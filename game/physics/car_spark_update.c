@@ -22,10 +22,7 @@
  * the same two conditions guard the body, and a state below 0 after the body falls through to the hide (which ran twice there too:
  * once in visual_show_set, once at the end).
  */
-#include "pp_rt.h"
 #include "native/nat_idx.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "render/car_native.h"
 
 void scene_node_show(s32 node, s32 mode, u32 views);
@@ -33,7 +30,6 @@ void scene_node_hide(s32 node, s32 mode, u32 views);
 void LookInDir(const f32 *dir, f32 (*m)[3]);
 void mat3_scale(const f32 (*src)[3], f32 (*dst)[3], f32 scale);
 s32 model_part_set(u16 id, s16 part, u16 value);   /* render/model_part_set.c */
-
 
 void pp_car_spark_update(CarSlot *slot, s32 on, s32 id, f32 dx, f32 dy, f32 dz, s16 update);
 
@@ -125,11 +121,3 @@ void pp_car_spark_update(CarSlot *slot, s32 on, s32 id, f32 dx, f32 dy, f32 dz, 
     scene_node_hide(slot->handle, 1, 15);
     slot->state = -1;
 }
-
-PPRet pp_thunk_car_spark_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_car_spark_update(car_slot_at(a[0].v.i), (s32)a[1].v.i, (s32)a[2].v.i, a[3].v.f, a[4].v.f, a[5].v.f, (s16)a[6].v.i);
-    return r;
-}
-const PPPortInfo pp_info_car_spark_update = { "car_spark_update", 0x8008B69Cu, "iiifffi", 'v', 32, pp_thunk_car_spark_update, 'g' };

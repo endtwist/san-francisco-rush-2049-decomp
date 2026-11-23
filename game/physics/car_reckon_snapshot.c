@@ -13,14 +13,7 @@
  *
  * ROM: 0x800D4DFC (248 bytes)
  */
-#include <stddef.h>
-#include "pp_rt.h"
-#include "rom_calls.h"
-#undef car_reckon_snapshot   /* rom_calls.h names the callers' macro; this file defines the function */
-#include "native/nat_stage.h"
-#include "native/nat_thunk.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 /* the orientation and its reckoned copy are nine consecutive floats each */
 _Static_assert(offsetof(Car, UV_22) - offsetof(Car, UV_00) == 8 * sizeof(f32), "Car.UV is one 3x3 matrix");
@@ -50,11 +43,3 @@ void car_reckon_snapshot(Car *object)
     object->reckonRWR[1] = object->base_RWR_y;
     object->reckonRWR[2] = object->base_RWR_z;
 }
-
-PPRet pp_thunk_car_reckon_snapshot(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    car_reckon_snapshot((Car *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_car_reckon_snapshot = { "car_reckon_snapshot", 0x800D4DFCu, "i", 'v', 32, pp_thunk_car_reckon_snapshot, 'g' };

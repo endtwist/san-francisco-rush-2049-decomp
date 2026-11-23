@@ -22,12 +22,7 @@
  *
  * dc-direct: 0x8008E0B8=math/vec3_normalize.c, 0x8008B4C4=math/LookInDir.c, 0x8008D6B0=math/mat3_copy.c, 0x8008B474=math/vector_copy_scale.c, 0x8008B3C8=math/vec3_length.c, 0x8008B424=math/vec3_inv_len.c
  */
-#include <math.h>
-#include <stddef.h>
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_args.h"
 #include "native/nat_bounds.h"
 #include "native/nat_idx.h"
 s32 scene_node_create(s32 id, Xform *object, s16 parent, s32 flags);   /* render/scene_node_create.c (the hub contract: the transform the node follows) */
@@ -163,11 +158,3 @@ void pp_car_wheel_fx_spawn(s16 idx, u32 type)
     fx_motion(o, car, type, 4);
     fx_node(o, (s32)NAT_AT(texframes, 205 + 4).res_id);
 }
-
-PPRet pp_thunk_car_wheel_fx_spawn(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_car_wheel_fx_spawn((s16)a[0].v.i, a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_car_wheel_fx_spawn = { "car_wheel_fx_spawn", 0x8008E408u, "ii", 'v', 32, pp_thunk_car_wheel_fx_spawn, 'g' };

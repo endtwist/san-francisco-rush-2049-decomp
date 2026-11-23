@@ -8,10 +8,8 @@
  *
  * ROM: 0x800B90F8 (52 bytes)
  */
-#include "pp_rt.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 void player_xform_table_clear(void);
 
@@ -23,11 +21,3 @@ void player_xform_table_clear(void)
     for (i = 0; i < nplayers; i++)
         player_xform[NAT_IDX(i, 4)].xform = NULL;
 }
-
-PPRet pp_thunk_player_xform_table_clear(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    player_xform_table_clear();
-    return r;
-}
-const PPPortInfo pp_info_player_xform_table_clear = { "player_xform_table_clear", 0x800B90F8u, "", 'v', 32, pp_thunk_player_xform_table_clear, 'g' };

@@ -16,11 +16,7 @@
  *
  * ROM: 0x800AF8C0 (452 bytes)
  */
-#include <stddef.h>
-#include "pp_rt.h"
 #include "native/nat_idx.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/ptr_placeholders.h"
 #include "render/poly_native.h"
 
@@ -72,11 +68,3 @@ void skid_quad_init(SkidMark *slot, s16 player, u32 wheel, const u8 *color)
     colour = ((u32)obj->bytes[0] << 24) | ((u32)obj->bytes[1] << 16) | ((u32)obj->bytes[2] << 8) | obj->bytes[3];
     poly_record_set(poly_record_of((u32)obj->handle), 4, (const Vec3 *)slot->quad, 0, &colour, 0, 0);
 }
-
-PPRet pp_thunk_skid_quad_init(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    skid_quad_init((SkidMark *)nat_map_host(a[0].v.i), (s16)a[1].v.i, a[2].v.i, (const u8 *)nat_map_host(a[3].v.i));
-    return r;
-}
-const PPPortInfo pp_info_skid_quad_init = { "skid_quad_init", 0x800AF8C0u, "iiii", 'v', 32, pp_thunk_skid_quad_init, 'g' };

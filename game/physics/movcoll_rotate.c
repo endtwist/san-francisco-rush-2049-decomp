@@ -16,12 +16,6 @@
  * ROM: 0x800BF838 (944 bytes)  movcoll_rotate
  * ROM: 0x800AD650 (228 bytes)  trk_poly_mat
  */
-#include "pp_rt.h"
-#include "native/nat_stage.h"
-#include "native/nat_thunk.h"
-#include "native/nat_idx.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "movcoll_native.h"
 #include "contact_native.h"
 
@@ -95,21 +89,3 @@ void movcoll_rotate(s32 tag, const f32 *origin, const f32 (*m1)[3], const f32 (*
         }
     }
 }
-
-PPRet pp_thunk_movcoll_rotate(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    f32 origin[3];
-    f32 m1[3][3];
-    f32 m2[3][3];
-
-    for (int j = 0; j < 3; j++)
-        origin[j] = nt_rdf(a[1].v.i + 4u * (u32)j);
-    for (int j = 0; j < 9; j++) {
-        m1[j / 3][j % 3] = nt_rdf(a[2].v.i + 4u * (u32)j);
-        m2[j / 3][j % 3] = nt_rdf(a[3].v.i + 4u * (u32)j);
-    }
-    movcoll_rotate((s32)a[0].v.i, origin, (const f32 (*)[3])m1, (const f32 (*)[3])m2);
-    return r;
-}
-const PPPortInfo pp_info_movcoll_rotate = { "movcoll_rotate", 0x800BF838u, "iiii", 'v', 32, pp_thunk_movcoll_rotate, 'g' };

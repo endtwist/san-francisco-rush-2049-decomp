@@ -17,14 +17,8 @@
  * Native: takes the car (cars[]). mat3_copy and syminit are converted: the end state calls them directly, the harness replays the
  * registry calls.
  */
-#include <stddef.h>
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "native/nat_stage.h"
 #include "native/car_tire.h"
-#include "rom_calls.h"
 
 void pp_check_if_finished_resurrecting(Car *car);
 void (mat3_copy)(const f32 *src, f32 *dst);
@@ -64,11 +58,3 @@ void pp_check_if_finished_resurrecting(Car *car)
     }
     NAT_AT(cars, car->slot).selected = 1;
 }
-
-PPRet pp_thunk_check_if_finished_resurrecting(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pp_check_if_finished_resurrecting((Car *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_check_if_finished_resurrecting = { "check_if_finished_resurrecting", 0x800D1248u, "i", 'v', 32, pp_thunk_check_if_finished_resurrecting, 'g' };
