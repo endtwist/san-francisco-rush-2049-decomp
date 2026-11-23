@@ -18,11 +18,10 @@
  * ROM: 0x800C6AA0 (1564 bytes)
  * Native: takes the car, the position (three floats of the car), the point and the basis as float arrays, the road code as a word of the car and the
  * wheel number; the wheel's cell, face hint and attributes are the wheel-th element of the car's runs of consecutive words (checked below).
- * The faces are CollPoly records. The collision data callees (coll_quad_find, trk_polylist_decode, trk_poly_test, trk_road_tube, fPathInterp)
- * take untyped road data and stay registry calls: what they hand back lives in the words of the original's 0x148-byte frame (the cell slot at +0x116,
- * the face list from +0xB4, the hit point at +0xFC, the depth at +0x10C, the vertex index at +0x11A, the face basis at +0x124) and is read from there;
- * the road point is staged through the frame word run at +0xFC for the two refining calls. mat3_copy, car_respawn_start and snd_play are native, called
- * directly. The battle splash event (0x803914B4) is not native.
+ * The faces are CollPoly records. The collision data callees are the typed queries of coll_native.c (the cell search, the polygon list decode, the polygon
+ * test, the tube and path refinements), called with locals: the face list, the hit point, the depth, the vertex index and the face basis are
+ * locals of the function. mat3_copy, car_respawn_start and snd_play are native, called directly; the battle hit event b_803914B4_hit_event is the
+ * battle overlay function, called directly.
  *
  * dc-direct: 0x8008D6B0=math/mat3_copy.c, 0x800C54F0=cars/car_respawn_start.c, 0x80092360=audio/snd_play.c
  */
@@ -33,12 +32,7 @@
 #include "native/nat_args.h"
 #include "native/nat_bounds.h"
 #include "native/nat_idx.h"
-#include "native/nat_stage.h"
 #include "physics/contact_native.h"
-#include "rom_calls.h"
-#undef mat3_copy              /* the converted functions, called directly */
-#undef car_respawn_start
-#undef snd_play
 
 _Static_assert(offsetof(Car, unk_3AC) - offsetof(Car, unk_3A0) == 3 * sizeof(u32), "the four grid cells of the car are not consecutive");
 _Static_assert(offsetof(Car, sviscode_3) == offsetof(Car, sviscode) + 3 * sizeof(u16), "sviscode");
@@ -50,16 +44,9 @@ void mat3_copy(const f32 *src, f32 *dst);
 void car_respawn_start(s16 slot, s32 arg1);
 u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);
 void phys_wheel_force(Car *car, const f32 *pos, f32 *out, s32 *code, f32 *basis, s32 wheel);
+void b_803914B4_hit_event(s32 a, s32 b, s32 c);   /* battle/src/battle_rules.c: the battle hit event, 0x803914B4 */
 
-#define FRAME_SIZE 0x148
-#define FRAME_LIST 0xB4             /* the decoded face indices (u16), up to 36 */
-#define FRAME_LIST_ENTRIES 36
-#define FRAME_POINT 0xFC            /* the road point trk_poly_test writes */
-#define FRAME_DEPTH 0x10C
-#define FRAME_CELL_SLOT 0x116       /* the slot (s16) coll_quad_find reports */
-#define FRAME_VERTEX 0x11A          /* the vertex index (u16) of the face edge */
-#define FRAME_BASIS 0x124           /* the face basis trk_poly_test writes */
-#define FRAME(off) NAT_FRAME_ADDR(FRAME_SIZE, (off))
+#define FRAME_LIST_ENTRIES 36       /* the face indices of one cell the original had room for */
 
 #define WHEELS 4
 #define START_DEPTH 250.0f
@@ -72,16 +59,6 @@ void phys_wheel_force(Car *car, const f32 *pos, f32 *out, s32 *code, f32 *basis,
 
 /* the 3x3 identity (the basis of a wheel over no road) */
 static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };
-
-/* the s16 / u16 a registry callee left in the frame at `addr` (the even halfword is the high half of its word) */
-static s32 frame_s16(u32 addr)
-{
-    return (s16)(nat_ld_u32(addr & ~3u) >> ((addr & 2u) ? 0 : 16));
-}
-static u32 frame_u16(u32 addr)
-{
-    return (u16)(nat_ld_u32(addr & ~3u) >> ((addr & 2u) ? 0 : 16));
-}
 
 /* the wheel found no road: zero code and attributes, the point 200 units below the position, the identity basis */
 static void no_road(const f32 *pos, f32 *out, s32 *code, f32 *basis, u16 *visual, s16 *boost, s16 *attributes, s32 wheel)
@@ -103,8 +80,10 @@ void phys_wheel_force(Car *car, const f32 *pos, f32 *out, s32 *code, f32 *basis,
     f32 point[3];                     /* the hit point of the face under test */
     f32 candidate[9];                 /* its basis */
     f32 depth;
-    s32 slot;
+    s16 slot = 0;                     /* the slot of the cell that holds the wheel */
+    s16 edge;                         /* the edge of the face under test */
     s32 vertex = 0;                   /* the edge of the best face */
+    f32 tube[3];
     const u32 w = nat_idx(wheel, WHEELS);
     u32 *const cell_of = &car->unk_3A0;
     u16 *const hint = &car->wheelPoly_5A0[0];
@@ -121,13 +100,12 @@ void phys_wheel_force(Car *car, const f32 *pos, f32 *out, s32 *code, f32 *basis,
     f32 x = coll_floor(pos[0]);
     f32 z = coll_floor(pos[2]);
 
-    cell = coll_quad_find(cell_of[w], (s32)(s16)pp_f2i_s32(x), (s32)(s16)pp_f2i_s32(z), FRAME(FRAME_CELL_SLOT));
+    cell = coll_cell_find(cell_of[w], (s16)pp_f2i_s32(x), (s16)pp_f2i_s32(z), &slot);
     if (cell == 0) {
         no_road(pos, out, code, basis, visual, boost, attributes, (s32)w);
         return;
     }
     cell_of[w] = cell;
-    slot = frame_s16(FRAME(FRAME_CELL_SLOT));
     t = coll_u16(cell + 12 + 2 * (u32)slot);
     if (coll_u8(cell + 3) & (16u << (slot & 31)))
         t |= 0x10000u;
@@ -137,32 +115,29 @@ void phys_wheel_force(Car *car, const f32 *pos, f32 *out, s32 *code, f32 *basis,
     }
     src = g_polylists + t;
     n = coll_u8(src);
-    trk_polylist_decode(src + 1, n, FRAME(FRAME_LIST), hint[w]);
+    if (n > FRAME_LIST_ENTRIES)
+        pp_fault("phys_wheel_force: a cell's face list is longer than the frame's list", n);
+    coll_list_decode(src + 1, (s32)n, list, hint[w]);
     for (i = 0; i < n; i++) {
         CollPoly *face;
         u32 kind;
         s32 hit;
 
-        list[nat_idx((s32)i, FRAME_LIST_ENTRIES)] = (u16)frame_u16(FRAME(FRAME_LIST) + 2u * i);
         face = coll_face(list[i]);
         kind = face->type & 15;
         if (kind == 5 || kind == 6 || kind == 15)
             continue;
-        nat_st_f32(FRAME(FRAME_DEPTH), deepest);
-        hit = (s16)trk_poly_test(nat_map_n64(face), nat_map_n64(pos), 0, FRAME(FRAME_POINT), FRAME(FRAME_DEPTH), FRAME(FRAME_VERTEX), FRAME(FRAME_BASIS),
-                                 DEPTH_LIMIT);
+        depth = deepest;
+        hit = coll_poly_test(face, pos, NULL, point, &depth, &edge, candidate, DEPTH_LIMIT);
         if (hit == 0)
             continue;
-        depth = nat_local_f32(FRAME(FRAME_DEPTH));
         if (DEPTH_LIMIT < depth && depth < deepest) {
             best = face;
-            vertex = (s16)frame_u16(FRAME(FRAME_VERTEX));
-            nat_local_f32v(FRAME(FRAME_POINT), point, 3);
+            vertex = edge;
             out[0] = point[0];
             deepest = depth;
             out[1] = point[1];
             out[2] = point[2];
-            nat_local_f32v(FRAME(FRAME_BASIS), candidate, 9);
             mat3_copy(candidate, basis);
             hint[w] = list[i];
         }
@@ -174,17 +149,25 @@ void phys_wheel_force(Car *car, const f32 *pos, f32 *out, s32 *code, f32 *basis,
     if (out[1] < 1.0f && (best->cnt & 0x30))
         car->unk_648 = best;
     if (best->type & FACE_SOLID_WALL) {
-        nat_stage_f32v(FRAME(FRAME_POINT), out, 3);
-        trk_road_tube(nat_map_n64(best), (u32)(u16)vertex, nat_map_n64(pos), FRAME(FRAME_POINT), nat_map_n64(basis), START_DEPTH);
-        nat_local_f32v(FRAME(FRAME_POINT), out, 3);
+        tube[0] = out[0];
+        tube[1] = out[1];
+        tube[2] = out[2];
+        coll_road_tube((u16)vertex, pos, tube, basis, START_DEPTH);
+        out[0] = tube[0];
+        out[1] = tube[1];
+        out[2] = tube[2];
         if (out[1] < DEPTH_LIMIT) {
             no_road(pos, out, code, basis, visual, boost, attributes, (s32)w);
             return;
         }
     } else if (best->type & FACE_PATH) {
-        nat_stage_f32v(FRAME(FRAME_POINT), out, 3);
-        fPathInterp(nat_map_n64(best), (u32)(u16)vertex, nat_map_n64(pos), FRAME(FRAME_POINT), nat_map_n64(basis));
-        nat_local_f32v(FRAME(FRAME_POINT), out, 3);
+        tube[0] = out[0];
+        tube[1] = out[1];
+        tube[2] = out[2];
+        coll_path_interp((u16)vertex, pos, tube, basis);
+        out[0] = tube[0];
+        out[1] = tube[1];
+        out[2] = tube[2];
     }
     *code = best->type & 15;
     visual[w] = (u16)((best->type & 0xF0) >> 4);
@@ -207,7 +190,7 @@ void phys_wheel_force(Car *car, const f32 *pos, f32 *out, s32 *code, f32 *basis,
                 s32 mode = game_mode;
 
                 if (mode == 6 || mode == 4)
-                    pp_call_v(0x803914B4u, "iii", "battle_splash", 3, pp_ai((u32)(s32)(s8)player), pp_ai((u32)(s32)(s8)player), pp_ai((u32)-1));
+                    b_803914B4_hit_event((s32)(s8)player, (s32)(s8)player, -1);
                 car->enabled = 1;
             } else if (kind == 7) {
                 car->index = 1;

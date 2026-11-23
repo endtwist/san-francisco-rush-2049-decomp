@@ -80,6 +80,7 @@ LIB_SRCS := \
   physics/pa_pre_sub.c \
   physics/pa_wheel_force.c \
   physics/pa_wheel_pre_pass.c \
+  physics/coll_native.c \
   race/branch.c \
   race/drone_catchup.c \
   race/load_frame.c \

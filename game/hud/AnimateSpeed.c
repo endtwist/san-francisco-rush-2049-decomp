@@ -6,7 +6,7 @@
  * (string table +0x32C or +0x328) below.
  *
  * ROM: 0x800EF8F4 (1460 bytes)
- * Native: the players are cars[i] / game_car[i], the anchors speedo_pos (flat entry n * 4 + i), the units label the language string at +0x32C (km/h) or
+ * Native: the players are cars[i] / game_car[i], the anchors speedo_pos (flat entry (n - 1) * 4 + i), the units label the language string at +0x32C (km/h) or
  * +0x328 of lang_text.strs (native/nat_str.h); the two text buffers are locals that get their frame addresses for text_draw (nat_frame_local); the font
  * header bytes are the loader's NlFontMetrics (native/nat_font.h).
  */
@@ -58,7 +58,7 @@ s32 pp_AnimateSpeed(s32 arg0)
         if (f0 < 0.0f)
             f0 = -f0;
         f6 = f0 / 100.0f;
-        at = &NAT_AT(speedo_pos, np * 4 + i);
+        at = &NAT_AT(speedo_pos, (np - 1) * 4 + i);
         y = at->y;
         x = at->x - step;
         digits[0] = (u8)(pp_rem_s32(pp_f2i_s32(f6), 10) + 0x30);
@@ -83,7 +83,7 @@ s32 pp_AnimateSpeed(s32 arg0)
             pp_text_draw((s16)x, y16, buf);
         }
 
-        x = NAT_AT(speedo_pos, nplayers * 4 + i).x;
+        x = NAT_AT(speedo_pos, (nplayers - 1) * 4 + i).x;
         /* inlined object_bytes_sum_global(): the font metrics after two pp_text_font_tables_refresh(0) calls */
         pp_text_font_tables_refresh(0);
         bank = nat_font_current();

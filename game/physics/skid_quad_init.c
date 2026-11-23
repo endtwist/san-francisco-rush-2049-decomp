@@ -12,16 +12,17 @@
  * Native: the slot is a SkidMark and its effect object an EffectObj (spec structs); the car is cars[player] (wheel heights
  * wheelHeight_vj_wheelHeight, unk_760, unk_764, unk_768) and game_car[player] (the twelve wheel-position floats); the colour is the
  * three RGB bytes of the table the caller picks. The unit-vector helper (math/vector_copy_scale.c, converted with pointer arguments) is
- * called directly; the poly record routine is a port reached by address (pp_call). No session draws a skid mark: never called.
+ * called directly, and so is poly_record_set (the record is the pool entry the handle names, the colour word the effect object's four bytes). No session draws a skid mark: never called.
  *
  * ROM: 0x800AF8C0 (452 bytes)
  */
 #include <stddef.h>
 #include "pp_rt.h"
-#include "rom_calls.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/ptr_placeholders.h"
+#include "render/poly_native.h"
 
 /* the twelve wheel-position floats of a car (CarData.wheelPos, N64 +0x74) are consecutive members */
 #define WHEELPOS_AT(k, m) (offsetof(CarData, m) == offsetof(CarData, dr_tirepos_0_dr_tirepos) + 4 * (k))
@@ -32,6 +33,9 @@ _Static_assert(WHEELPOS_AT(3, dr_tirepos_1_x) && WHEELPOS_AT(4, dr_tirepos_1_y) 
 
 void pp_vector_copy_scale(const f32 *src, f32 *dst);   /* converted with pointer arguments (math/vector_copy_scale.c) */
 void skid_quad_init(SkidMark *slot, s16 player, u32 wheel, const u8 *color);
+void poly_record_set(s32 record, s32 count, const Vec3 *positions, u16 parameter, const u32 *color, u16 flags, s32 indexed);   /* render/poly_record_set.c */
+_Static_assert(offsetof(SkidMark, left) == offsetof(SkidMark, quad) + 6 * sizeof(f32) && offsetof(SkidMark, right) == offsetof(SkidMark, left) + 3 * sizeof(f32),
+               "the four vertices of a mark (quad, left, right) are not twelve consecutive floats");
 
 /* skid_quad_init @ 0x800AF8C0 */
 void skid_quad_init(SkidMark *slot, s16 player, u32 wheel, const u8 *color)
@@ -45,6 +49,7 @@ void skid_quad_init(SkidMark *slot, s16 player, u32 wheel, const u8 *color)
     s16 i;
     f32 up;
     f32 wid;
+    u32 colour;      /* the colour word the record takes: the effect object's four bytes */
 
     for (i = 0; i < 3; i++)
         axle[i] = wheel_pos[NAT_IDX((wheel | 1) * 3 + i, 12)] - wheel_pos[NAT_IDX((wheel & 2) * 3 + i, 12)];
@@ -64,8 +69,8 @@ void skid_quad_init(SkidMark *slot, s16 player, u32 wheel, const u8 *color)
     obj->bytes[1] = color[1];
     obj->bytes[2] = color[2];
     obj->bytes[3] = 192;
-    /* the poly record routine is still a port reached by address */
-    poly_record_set(obj->handle, 4, nat_map_n64(slot->quad), 0, nat_map_n64(obj->bytes), 0, 0);
+    colour = ((u32)obj->bytes[0] << 24) | ((u32)obj->bytes[1] << 16) | ((u32)obj->bytes[2] << 8) | obj->bytes[3];
+    poly_record_set(poly_record_of((u32)obj->handle), 4, (const Vec3 *)slot->quad, 0, &colour, 0, 0);
 }
 
 PPRet pp_thunk_skid_quad_init(const PPArg *a)

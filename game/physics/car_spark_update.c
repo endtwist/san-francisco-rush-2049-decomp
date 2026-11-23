@@ -18,8 +18,7 @@
  * ROM: 0x8008B69C (712 bytes)
  *
  * Native: the slot is a CarSlot (state, handle = scene node, index = car), the car record a CarData, the node's transform an Xform;
- * the node calls, the orientation (LookInDir), the scaling (mat3_scale) and the texture set stay registry calls on the transform's
- * address. The random generator is the shared seed word. The original reaches the hide at its end by a jump from two places; here
+ * the node calls, the orientation (LookInDir), the scaling (mat3_scale) and the texture set (model_part_set) are called directly on the transform. The random generator is the shared seed word. The original reaches the hide at its end by a jump from two places; here
  * the same two conditions guard the body, and a state below 0 after the body falls through to the hide (which ran twice there too:
  * once in visual_show_set, once at the end).
  */
@@ -28,18 +27,13 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "render/car_native.h"
-#include "rom_calls.h"
-#undef scene_node_show   /* the converted functions, called directly */
-#undef scene_node_hide
-#undef LookInDir
-#undef mat3_scale
 
 void scene_node_show(s32 node, s32 mode, u32 views);
 void scene_node_hide(s32 node, s32 mode, u32 views);
 void LookInDir(const f32 *dir, f32 (*m)[3]);
 void mat3_scale(const f32 (*src)[3], f32 (*dst)[3], f32 scale);
+s32 model_part_set(u16 id, s16 part, u16 value);   /* render/model_part_set.c */
 
-#undef car_spark_update /* rom_calls.h: the registry call macro of this function */
 
 void pp_car_spark_update(CarSlot *slot, s32 on, s32 id, f32 dx, f32 dy, f32 dz, s16 update);
 

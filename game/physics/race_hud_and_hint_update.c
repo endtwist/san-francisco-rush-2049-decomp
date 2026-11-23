@@ -14,9 +14,12 @@
  * ROM: 0x800F0100 (1396 bytes)
  * dc-direct: 0x800B4200=frontend/text_font_set.c, 0x800B45BC=audio/ui_boxes_release_all.c, 0x800B3B4C=frontend/ui_box_create.c
  * Native: the four players' icon slots are laptime_timer[i], split_time[i] and split_last[i] (the three floats) and hud_coin_icon[i * 2 + j].handle (the two
- * model ids); text_font_set, ui_boxes_release_all and ui_box_create are the native functions, called directly (the scalar callees); the blit lists (NewMultiBlit) and the hint lines (text_width) are ROM data
- * with no typed home; the title is measured by pp_text_width on its native bytes, viScheduleTick (a boot adapter) and the battle HUD setup (0x803925D0, a hand port on the mirror) stay registry calls; the time to the deadline is pp_shim_viGetTimeToDeadline, called directly. The hint lines are arr_80114A0C[hint].strs[line] (string addresses of the ROM, measured by address), the hint title an entry of the menu
- * strings (lang_text.strings with the header halfword 0, nat_be16 / nat_be32). The blit lists handed to NewMultiBlit are ROM data.
+ * model ids); text_font_set, ui_boxes_release_all and ui_box_create are the native functions, called directly (the scalar callees). The blit lists are the roots
+ * race_hud_blits (the standard list from entry 0, the main list from entry 89, the two- and three-player entries 97 and 98) and race_hud_debug_blit, handed to
+ * pp_NewMultiBlit as descriptor tables; the blit handles the HUD keeps are the model's address words (race_hud) or the typed players_hud_blit. bv_deadline_set (the
+ * tick start) and the battle HUD setup b_803925D0_hud_setup are called directly; the time to the deadline is pp_shim_viGetTimeToDeadline. The hint lines are
+ * arr_80114A0C[hint].strs[line] (string pointers of the data segment, measured through a byte window), the hint title an entry of the menu
+ * strings (lang_text.strings with the header halfword 0, nat_be16 / nat_be32).
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -24,10 +27,12 @@
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"
 #include "native/nat_font.h"
-#include "rom_calls.h"
+#include "native/nat_buf.h"
 #include "native/nat_lock_ids.h"
-#undef ui_box_create
 
+Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits);   /* hud/NewMultiBlit.c */
+void bv_deadline_set(f32 secs);   /* boot/boot_vi.c: viScheduleTick */
+void b_803925D0_hud_setup(void);   /* battle/src/battle_hud.c: the battle HUD setup, 0x803925D0 */
 s32 pp_text_font_set(s32 selection);
 void pp_ui_boxes_release_all(s32 all);
 arr_80116DE4_t *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
@@ -37,24 +42,35 @@ s32 pp_text_width(const u8 *str, s16 maxlen);   /* frontend/text_width.c */
 
 void pp_race_hud_and_hint_update(void);
 
-/* the blit lists of the HUD (ROM data) and the sound cue each start-up variant takes */
-#define BLIT_HUD_DEBUG 0x80115A44u
-#define BLIT_HUD_TWO_PLAYERS 0x801159FCu
-#define BLIT_HUD_THREE_PLAYERS 0x80115A20u
-#define BLIT_HUD_STANDARD 0x80114C58u
-#define BLIT_HUD_MAIN 0x801158DCu
+/* the blit lists of the HUD, back to back in race_hud_blits: the standard list (89 entries), the main list (8), then one entry each for two and three players */
+#define HUD_LIST_STANDARD 0
+#define HUD_LIST_MAIN 89
+#define HUD_LIST_TWO_PLAYERS 97
+#define HUD_LIST_THREE_PLAYERS 98
 
-/* the width of a hint line (a ROM string, measured by its address) */
-static u32 width(const void *s) { return (u32)text_width(nat_map_n64(s), -1); }
+/* the width of a hint line (a ROM string of the data segment: the bytes are read through a window) */
+static u32 width(const void *s)
+{
+    NatWin w;
+    const u8 *str;
+    u32 result;
+
+    nat_font_attach();
+    str = nat_win_open(&w, nat_map_n64(s), NAT_WIN);
+    result = (u32)pp_text_width(str, -1);
+    nat_win_close(&w);
+    return result;
+}
 /* the width of the hint title (a string of the language resource: native bytes) */
 static u32 title_width(const u8 *s)
 {
     nat_font_attach();
     return (u32)pp_text_width(s, -1);
 }
-static u32 snd(u32 cue, u32 k)
+/* the blit group of `count` descriptors from `list` */
+static Blit *blit_group(const BlitDescriptor *list, s32 count)
 {
-    return (u32)NewMultiBlit(0, 0, cue, k);
+    return pp_NewMultiBlit(0, 0, list, (s16)count);
 }
 /* line `line` of hint `hint` (NULL past the last line) */
 static const void *hint_line(s32 hint, s32 line)
@@ -79,21 +95,21 @@ void pp_race_hud_and_hint_update(void)
         }
         fl = gstate;
         if ((s32)(fl << 6) < 0 || (fl & 8)) {
-            race_hud.blit_main = snd(BLIT_HUD_DEBUG, 1);
+            race_hud.blit_main = nat_map_n64(blit_group(&race_hud_debug_blit, 1));
         } else {
             if (unk_80156994 != 0 || track_index >= 6) {
                 s32 n = nplayers;
 
                 if (n == 2)
-                    players_hud_blit = (Blit *)nat_map_host(snd(BLIT_HUD_TWO_PLAYERS, 1));
+                    players_hud_blit = blit_group(&race_hud_blits[HUD_LIST_TWO_PLAYERS], 1);
                 else if (n == 3)
-                    players_hud_blit = (Blit *)nat_map_host(snd(BLIT_HUD_THREE_PLAYERS, 1));
+                    players_hud_blit = blit_group(&race_hud_blits[HUD_LIST_THREE_PLAYERS], 1);
             }
             if (game_mode == 6 || game_mode == 4)
-                pp_call_v(0x803925D0u, "i", "func_803925D0", 1, pp_ai(0));
+                b_803925D0_hud_setup();
             else
-                race_hud.blit_standard = snd(BLIT_HUD_STANDARD, 0x59);
-            race_hud.blit_main = snd(BLIT_HUD_MAIN, 8);
+                race_hud.blit_standard = nat_map_n64(blit_group(&race_hud_blits[HUD_LIST_STANDARD], 0x59));
+            race_hud.blit_main = nat_map_n64(blit_group(&race_hud_blits[HUD_LIST_MAIN], 8));
         }
         unk_80142D70 = 0;
         init = 1;
@@ -106,7 +122,7 @@ void pp_race_hud_and_hint_update(void)
         f32 t;
 
         unk_80154394 = -1;
-        viScheduleTick(90.0f);
+        bv_deadline_set(90.0f);
         t = pp_shim_viGetTimeToDeadline();
         unk_8015462C = t / 13.0f;
         unk_80154644 = timer_sec;

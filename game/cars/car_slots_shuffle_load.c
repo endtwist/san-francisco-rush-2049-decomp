@@ -26,7 +26,7 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_stage.h"
-#include "rom_calls.h"
+s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, u32 arena);   /* boot/boot_spine.c: res_request */
 void car_model_slot_init(s32 index, s32 kind, CarModelBuf *data);
 s32 pp_res_slot_find(s32 arg0, s8 arg1);
 u32 pp_heap_free_bytes(u32 heap);
@@ -52,7 +52,7 @@ static u32 model_need(u32 model)
 
 static void load_model(s32 slot, SlotStatus *sel, s32 *loaded)
 {
-    car_model_slot[slot] = (s16)res_request(sel->model + 88, 1, 0, 0, 0);
+    car_model_slot[slot] = (s16)bsp_resource_request((u32)(sel->model + 88), 1, 0, 0, 0);
     (*loaded)++;
 }
 

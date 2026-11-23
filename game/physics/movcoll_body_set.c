@@ -14,8 +14,6 @@
 #include "native/nat.h"
 #include "native/nat_thunk.h"
 #include "movcoll_native.h"
-#include "rom_calls.h"
-#undef mat3_copy          /* the converted function, called directly */
 
 void mat3_copy(const f32 *src, f32 *dst);
 void movcoll_body_set(s32 index, const f32 *vel, const f32 *pos, const f32 *mat);

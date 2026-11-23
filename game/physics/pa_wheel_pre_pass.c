@@ -14,10 +14,9 @@
  * ROM: 0x800C6404 (1468 bytes)
  * Native: takes the car; the contact record is a local ContactRecord, the faces are CollPoly records (g_polys), the car's world and previous
  * positions are runs of consecutive floats of it, the four grid cells it remembers (unk_3A0..) are words. phys_face_contact and phys_contact_apply
- * are the native functions, called directly; mat3_mul_vec3 too. The collision data callees (coll_quad_find, trk_polylist_decode, trk_poly_test,
- * trk_road_tube) take untyped road data and stay registry calls: what they hand back lives in the words of the original's 392-byte frame
- * (the cell's slot at +48, the face list from +52, the hit offset vector at +360, the depth at +384, the vertex index at +388, the
- * face basis at +4), and is read from there after the call.
+ * are the native functions, called directly; mat3_mul_vec3 too. The collision data callees are the typed queries of coll_native.c (the cell search, the
+ * polygon list decode, the polygon test, the tube refinement); what they hand back (the cell's slot, the face list, the hit offset vector, the depth, the
+ * vertex index, the face basis) are locals of the function.
  *
  * dc-direct: 0x800C5644=physics/pa_face_contact.c, 0x800C36A0=physics/phys_contact_apply.c, 0x800A61B0=math/mat3_mul_vec3.c
  */
@@ -28,10 +27,7 @@
 #include "native/nat_args.h"
 #include "native/nat_bounds.h"
 #include "native/nat_idx.h"
-#include "native/nat_stage.h"
 #include "physics/contact_native.h"
-#include "rom_calls.h"
-#undef phys_contact_apply
 
 _Static_assert(offsetof(Car, BODYRWR_3_z) - offsetof(Car, BODYRWR_0_x) == 11 * sizeof(f32), "Car.BODYRWR is not 12 consecutive floats");
 _Static_assert(offsetof(Car, lastBODYRWR_11) - offsetof(Car, lastBODYRWR_0) == 11 * sizeof(f32), "Car.lastBODYRWR is not 12 consecutive floats");
@@ -40,15 +36,7 @@ _Static_assert(offsetof(Car, unk_3AC) - offsetof(Car, unk_3A0) == 3 * sizeof(u32
 void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);
 void phys_wheel_pre_pass(Car *car);
 
-#define FRAME_SIZE 392
-#define FRAME_CELL_SLOT 48          /* the slot (s16) coll_quad_find reports */
-#define FRAME_LIST 52               /* the decoded face indices (u16), up to 142 */
-#define FRAME_LIST_ENTRIES 142
-#define FRAME_BASIS 4               /* the face basis trk_poly_test writes (the contact record's +4) */
-#define FRAME_OFFSET 360            /* the offset vector of trk_poly_test / trk_road_tube */
-#define FRAME_DEPTH 384
-#define FRAME_VERTEX 388            /* the vertex index (u16) of the face edge */
-#define FRAME(off) NAT_FRAME_ADDR(FRAME_SIZE, (off))
+#define FRAME_LIST_ENTRIES 142      /* the face indices of the four cells the original had room for */
 
 #define WHEELS 4
 #define FACE_SOLID_WALL 0x2000
@@ -56,16 +44,6 @@ void phys_wheel_pre_pass(Car *car);
 #define FACE_KIND_NONE 15
 #define START_DEPTH 250.0f
 #define WALL_DEPTH_LIMIT -5.0f
-
-/* the s16 / u16 a registry callee left in the frame at `addr` (the even halfword is the high half of its word) */
-static s32 frame_s16(u32 addr)
-{
-    return (s16)(nat_ld_u32(addr & ~3u) >> ((addr & 2u) ? 0 : 16));
-}
-static u32 frame_u16(u32 addr)
-{
-    return (u16)(nat_ld_u32(addr & ~3u) >> ((addr & 2u) ? 0 : 16));
-}
 
 /* phys_wheel_pre_pass @ 0x800C6404 */
 void phys_wheel_pre_pass(Car *car)
@@ -77,6 +55,8 @@ void phys_wheel_pre_pass(Car *car)
     f32 offset[3];                    /* the frame's +360 vector */
     f32 depth;                        /* +384 */
     f32 move[3];                      /* +372: the wheel's movement in face space */
+    f32 basis[9];                     /* the face basis the polygon test and the tube refinement write (+4) */
+    s16 vertex;                       /* the edge of the face under test (+388) */
     f32 *const body_world = &car->BODYRWR_0_x;
     f32 *const body_last = &car->lastBODYRWR_0;
     u32 *const wheel_cell = &car->unk_3A0;
@@ -90,13 +70,12 @@ void phys_wheel_pre_pass(Car *car)
     for (i = 0; i < WHEELS; i++) {
         f32 x = coll_floor(body_world[3 * i + 0]);
         f32 z = coll_floor(body_world[3 * i + 2]);
-        u32 cell = coll_quad_find(wheel_cell[i], (s32)(s16)pp_f2i_s32(x), (s32)(s16)pp_f2i_s32(z), FRAME(FRAME_CELL_SLOT));
-        s32 slot;
+        s16 slot = 0;
+        u32 cell = coll_cell_find(wheel_cell[i], (s16)pp_f2i_s32(x), (s16)pp_f2i_s32(z), &slot);
         s32 fresh = 1;
 
         if (cell == 0)
             continue;
-        slot = frame_s16(FRAME(FRAME_CELL_SLOT));
         for (j = n - 1; j >= 0; j--) {
             if (cell == cells[j] && slot == slots[j]) {
                 fresh = 0;
@@ -122,9 +101,9 @@ void phys_wheel_pre_pass(Car *car)
             continue;
         src = g_polylists + (u32)t;
         end = (s32)coll_u8(src);
-        trk_polylist_decode(src + 1, end, FRAME(FRAME_LIST + 2 * cnt), 0);
-        for (j = 0; j < end; j++)
-            list[nat_idx(cnt + j, FRAME_LIST_ENTRIES)] = (u16)frame_u16(FRAME(FRAME_LIST + 2 * (cnt + j)));
+        if (cnt + end > FRAME_LIST_ENTRIES)
+            pp_fault("phys_wheel_pre_pass: the face lists of the cells are longer than the frame's list", (u32)(cnt + end));
+        coll_list_decode(src + 1, end, &list[cnt], 0);
         end = end + cnt;
         for (j = cnt; j < end; j++) {
             CollPoly *face = coll_face(list[j]);
@@ -152,18 +131,16 @@ void phys_wheel_pre_pass(Car *car)
             const f32 *last = &body_last[3 * corner];
             s32 c;
 
-            nat_st_f32(FRAME(FRAME_DEPTH), START_DEPTH);
-            if ((s16)trk_poly_test(nat_map_n64(face), nat_map_n64(world), nat_map_n64(last), FRAME(FRAME_OFFSET), FRAME(FRAME_DEPTH), FRAME(FRAME_VERTEX),
-                                   FRAME(FRAME_BASIS), WALL_DEPTH_LIMIT) == 0)
+            depth = START_DEPTH;
+            if (coll_poly_test(face, world, last, offset, &depth, &vertex, basis, WALL_DEPTH_LIMIT) == 0)
                 continue;
-            trk_road_tube(nat_map_n64(face), frame_u16(FRAME(FRAME_VERTEX)), nat_map_n64(&body_world[3 * j]), FRAME(FRAME_OFFSET), FRAME(FRAME_BASIS), 0.0f);
-            nat_local_f32v(FRAME(FRAME_OFFSET), offset, 3);
+            coll_road_tube((u16)vertex, &body_world[3 * j], offset, basis, 0.0f);
             depth = offset[1];
             if (depth < WALL_DEPTH_LIMIT || 0.0f <= depth)
                 continue;
             for (c = 0; c < 3; c++)
                 offset[c] = world[c] - last[c];
-            nat_local_f32v(FRAME(FRAME_BASIS), hit.m, 9);
+            memcpy(hit.m, basis, sizeof hit.m);
             mat3_mul_vec3(offset, move, hit.m);
             if (0.0f <= move[1])
                 continue;

@@ -1442,12 +1442,13 @@ global unk_8012E688 0x8012E688 s64
 global ui_dl_index 0x8012E6C0 s32
 
 # The speedometer position table (game/hud/hud_speed_bg_anim.c): x and y of the speed background of player `idx` when `n` players race, at
-# 0x80115A48 + n * 32 + idx * 8 (flat entry n * 4 + idx: four players per group, group n = 1 .. 4 for the player count; the entries of
-# group 0 are at the start of the table). The state map has one 8-byte entry, the only one the access trace saw.
+# 0x80115A48 + n * 32 + idx * 8 (four players per group, group n = 1 .. 4 for the player count). Group 0 of that formula (0x80115A48 .. 0x80115A68)
+# is not a group: it is the last 32 bytes of the debug HUD blit descriptor at 0x80115A44 (race_hud_debug_blit, lane L21), so the table is the 16 entries
+# from 0x80115A68 and the flat entry is (n - 1) * 4 + idx.
 struct SpeedoSlot 8
   x 0 s32
   y 4 s32
-root speedo_pos 0x80115A48 SpeedoSlot 20
+root speedo_pos 0x80115A68 SpeedoSlot 16
 
 # ---- round 2, batch B1 (game/audio/audio_options_anim.c, game/audio/musyx/hw_ai_thread.c)
 #   The 64-byte records of the audio options screen (rows 0..7, the selector as row 8 inside audio_options): the 3x3 matrix at +12 is handled by
@@ -4283,3 +4284,10 @@ ptrfield video_options_t 460 arr_80116DE4_t
 #   the two bytes after the last cell of a checkpoint section (gate_table_load copies the whole 80-byte section from the track blob)
 extend checkpoints
   tail_bytes 74 u8[2]
+# ---- rest4 lane L21 (attract_state_run.c, race_hud_and_hint_update.c): the blit lists of the attract screen and the race HUD are BlitDesc tables of the data segment
+#   (NewMultiBlit takes BlitDescriptor tables); no access table has them as records.
+#   attract_blit_desc: the one descriptor of the attract element (0x80114128, scheduled with the 30 tick start)
+#   race_hud_blits: the race HUD lists back to back from 0x80114C58: the standard list (89 entries), the main list at 0x801158DC (8), the two-player (1) and the three-player (1); race_hud_debug_blit is the debug list at 0x80115A44 (its 36 bytes run over the first four slots of speedo_pos, which no code reads: the speedo anchors start at entry 4)
+root attract_blit_desc 0x80114128 BlitDescriptor 1 fixed
+root race_hud_blits 0x80114C58 BlitDescriptor 99 fixed
+root race_hud_debug_blit 0x80115A44 BlitDescriptor 1 fixed

@@ -21,9 +21,6 @@
  * player +0x7C6 (slot_7C6), current section +0x7E2 (last_cp), next section +0x7E4 (next_cp).
  */
 #include "pp_rt.h"
-#include "rom_calls.h"
-#undef mat3_copy
-#undef car_place_on_path      /* rom_calls.h: the registry call of this function */
 #include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat.h"

@@ -14,10 +14,9 @@
  * ROM: 0x8008E408 (1544 bytes)
  *
  * Native: the pool is entity_pool over the EffectEntity records effect_entities[] (the records car_effect_entities_update walks); the
- * allocation is the registry call obj_pool_alloc on the pool's address and its result names a record. The car is game_car[idx] (heading
+ * allocation is nat_pool_alloc on the pool header (an EntityPool has a NatPool's layout) and its result is the record. The car is game_car[idx] (heading
  * dir_14, the three words at +0x2C that the original takes for the velocity (matrix[0..2]), the speed halfword at +0xF8, the wheel positions as the twelve consecutive floats from dr_tirepos_0_dr_tirepos), the
- * fired-wheel flags are carflags[idx].flags, the model ids texframes[205 + frame]. The scene node and the pool are still registry calls on
- * addresses. vec3_normalize, LookInDir and mat3_copy are the converted functions, called directly on the local direction and matrix. The random
+ * fired-wheel flags are carflags[idx].flags, the model ids texframes[205 + frame]. The scene node (scene_node_create) takes the record's matrix as the transform it follows. vec3_normalize, LookInDir and mat3_copy are the converted functions, called directly on the local direction and matrix. The random
  * factor is the LCG of seed as rand_float_max computes it. A wheel type above 3 or a car outside the six is a
  * fault.
  *
@@ -31,11 +30,8 @@
 #include "native/nat_args.h"
 #include "native/nat_bounds.h"
 #include "native/nat_idx.h"
-#include "rom_calls.h"
-s32 scene_node_create(s32 id, u32 object, s16 parent, s32 flags);
-#undef vec3_normalize /* the converted functions, called directly */
-#undef LookInDir
-#undef mat3_copy
+s32 scene_node_create(s32 id, Xform *object, s16 parent, s32 flags);   /* render/scene_node_create.c (the hub contract: the transform the node follows) */
+#include "native/nat_host.h"
 
 f32 pp_vec3_normalize(f32 *v);
 void LookInDir(const f32 *dir, f32 (*m)[3]);
@@ -56,13 +52,12 @@ static f32 pp_rand_float_max(f32 max)
 }
 
 /* takes a record of the pool; NULL when it is empty */
+_Static_assert(sizeof(EntityPool) == sizeof(NatPool) && offsetof(EntityPool, active) == offsetof(NatPool, active) && offsetof(EntityPool, free) == offsetof(NatPool, free) &&
+               offsetof(EntityPool, doubly) == offsetof(NatPool, doubly), "EntityPool is not a NatPool");
+
 static EffectEntity *fx_alloc(void)
 {
-    u32 n = obj_pool_alloc(nat_map_n64(&entity_pool));
-
-    if (n == 0)
-        return NULL;
-    return &effect_entities[nat_idx((s32)((n - nat_map_n64(&effect_entities[0])) / 88u), 100)];
+    return (EffectEntity *)nat_pool_alloc((NatPool *)&entity_pool);
 }
 
 /* the position, velocity and lift both objects get; the frame word the object is created with is `frame` */
@@ -90,7 +85,7 @@ static void fx_motion(EffectEntity *o, const CarData *car, u32 type, s16 frame)
 
 static void fx_node(EffectEntity *o, s32 model)
 {
-    s32 h = scene_node_create(model, nat_map_n64(&o->matrix[0]), (s16)-1, 262144);
+    s32 h = scene_node_create(model, (Xform *)o->matrix, (s16)-1, 262144);
 
     o->handle_hi = (s16)((u32)h >> 16);
     o->index = (s16)h;

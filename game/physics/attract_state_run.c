@@ -12,9 +12,8 @@
  * otherwise state 4, and with bit 0 pressed 0x801174BC is set to 16.
  * The name is the original's; nothing here is collision related.
  *
- * Native: the flags and counters are the roots of the model (unk_801140F4.unk_58 is the byte at 0x8011414C), attract_blit a Blit pointer; the
- * NewMultiBlit and viScheduleTick stay registry calls with N64 operands (the frame deadline test is pp_viDeadlinePassed, called directly; the descriptor at 0x80114128 is arr_801140F8[4], the blit handle goes through
- * nat_map_n64 / nat_map_host).
+ * Native: the flags and counters are the roots of the model (unk_801140F4.unk_58 is the byte at 0x8011414C), attract_blit a Blit pointer, the element's
+ * descriptor the root attract_blit_desc (0x80114128). pp_NewMultiBlit, RemoveBlit, bv_deadline_set (the tick start) and pp_viDeadlinePassed are called directly.
  *
  * ROM: 0x800FD024 (532 bytes)
  */
@@ -22,13 +21,12 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_idx.h"
-#include "rom_calls.h"
-#undef RemoveBlit
 void RemoveBlit(Blit *blit);
+Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits);   /* hud/NewMultiBlit.c */
+void bv_deadline_set(f32 secs);   /* boot/boot_vi.c: viScheduleTick */
 void pp_attract_demo_race(s32 start);
 void controller_and_player_input_clear(void);
 s32 pp_viDeadlinePassed(void);   /* runtime/shims/gen/viDeadlinePassed.c */
-#undef attract_state_run   /* rom_calls.h names the callers' macro; this file defines the function */
 
 void attract_state_run(void);
 
@@ -38,8 +36,8 @@ void attract_state_run(void)
     s32 selected;
 
     if (!unk_801140F4.unk_58) {
-        attract_blit = (Blit *)nat_map_host(NewMultiBlit(0, 0, nat_map_n64(&arr_801140F8[4]), 1));
-        viScheduleTick(3.0e1f);
+        attract_blit = pp_NewMultiBlit(0, 0, &attract_blit_desc, 1);
+        bv_deadline_set(3.0e1f);
         attract_step = (s16)(attract_step + 1);
         unk_80138660 = 0;
         if (attract_step >= 6) {
