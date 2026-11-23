@@ -7,13 +7,10 @@
  *
  * ROM: 0x80091E5C (216 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_locks.h"
-#include "native/nat.h"
 #include "native/nat_host.h"
 #include "native/nat_snd.h"
-#include "rom_calls.h"
 
 #define NAT_COUNT(a) ((s32)(sizeof(a) / sizeof((a)[0])))
 

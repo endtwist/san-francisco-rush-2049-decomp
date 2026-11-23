@@ -8,12 +8,8 @@
  *
  * ROM: 0x800BF0A4 (164 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_host.h"
-#include "native/nat_snd.h"
-#include "rom_calls.h"
 SndNode *pp_snd_handle_lookup(s32 h);
 s32 pp_voice_is_active(s32 id);
 

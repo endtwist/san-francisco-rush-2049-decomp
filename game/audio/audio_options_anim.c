@@ -18,11 +18,7 @@
  *
  * ROM: 0x800D6914 (1260 bytes)
  */
-#include <math.h>
-#include <string.h>
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
 void scene_node_show(s32 node, s32 mode, u32 views);

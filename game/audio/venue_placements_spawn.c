@@ -33,18 +33,13 @@
  *
  * dc-direct: 0x800ABCC8=physics/venue_object_spawn_node.c, 0x800AB7D8=physics/venue_object_node_activate.c
  */
-#include "pp_rt.h"
+#include "native/types.h"
 #include "rom_calls.h"
 #undef movcoll_disable_tag   /* the converted function, called directly */
 void movcoll_disable_tag(u32 id);
-#include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_idx.h"
-#include "native/nat_bounds.h"
 #include "native/nat_stage.h"
 #include <stdlib.h>
 #include "camera/camera_native.h"
-#include "physics/movcoll_native.h"
 #include "physics/venue_native.h"
 void pp_movcoll_restore_tag(s32 arg0);
 

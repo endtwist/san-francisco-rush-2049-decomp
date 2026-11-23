@@ -8,9 +8,6 @@
  *
  * ROM: 0x800B45BC (176 bytes)
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
 /* length of a native array (declared in game/native/types.h) */
 #define MX_COUNT(a) ((s32)(sizeof(a) / sizeof((a)[0])))
 #include "hud/blit_native.h"

@@ -9,9 +9,7 @@
  * Native: the free list's head is the voice entity (a heap object), its neighbours are typed links, and the unlinking is the game's list
  * routine (list_remove) on the list record.
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_sndnode.h"
 
 VoiceEntity *pp_voice_entity_alloc(void);

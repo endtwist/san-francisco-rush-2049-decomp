@@ -1,19 +1,16 @@
 /*
  * audio_init — starts (or restarts) the audio system.
  *
- * Takes the voice count, the number of voices handed to the voice manager and a mode (a2 < 1: 0x80000 flags, else 0x10000). On the first call it makes
- * the audio message queue and starts two threads, the DMA thread (priority 10, ROM 0x8008AC74) and the audio thread (priority 9, ROM 0x8008AA40), resets
- * the race resource slots, loads and activates the three audio resources 6..8 (their data words go to 0x80152464, 0x801526D8 and 0x80152690), stores the
- * sample bank's cartridge offset (0x39B40) and installs the callback table. Then it either shuts down a running sound system (silence, wait until
- * idle, pop the four groups, quit) and re-initialises it with snd_reinit, or initialises it with sndInit and marks it initialised. Finally it pushes the
- * four sample groups of the song table (rows 12..15), sets the volumes and initialises the voices.
+ * Takes the voice count, the number of voices handed to the voice manager and a mode; a mode below 1 sets music_disabled and selects the
+ * music-off engine flags. On the first call it creates the audio reply queue, starts the DMA thread (priority 10) and the audio thread
+ * (priority 9), resets the race resource slots, loads and activates the three audio resources 6..8 into audio_groups_data,
+ * audio_and_road_data.audio_resources and audio_records_data, stores the sample bank's cartridge offset (sample_bank_rom_offset) and installs
+ * the sound system's callback table. Then it either shuts down a running sound system (silence, wait until idle, pop the four groups, quit)
+ * and restarts it with snd_reinit, or initialises it with sndInit and sets audio.initialized. Finally it pushes the four sample groups named
+ * by rows 12..15 of song_table, sets the volumes and initialises the voices.
  *
- * Native: the flag and slot words are the model's (audio.initialized, music.song_handle, music_disabled, audio_groups_data / 80152690 / 801526D8, the
- * resource slots res_slots, song_table, sample_bank_rom_offset). The platform objects it creates are model roots: the audio queue
- * (unk_80152750), the DMA thread record (unk_80035260) and the audio thread record (unk_800350B0); the platform layer's osCreateMesgQueue /
- * osCreateThread / osStartThread take them by address (the kernel's objects) and the resource request is bsp_resource_request of the boot spine (direct call). The
- * sound API (pp_snd*), race_load_slots_reset, the slot and voice callees are direct calls (the resource words are mapped by mxr_ptr). The sample bank offset
- * is the SampleBank's rom_base (nl_samplebank.h); the group words are SampleSource words kept as the API takes them.
+ * The threads and the queue are platform objects (NAT_T_DMA, NAT_T_AUDIO, NAT_Q_AUDIO_REPLY); the resource request is bsp_resource_request of
+ * the boot spine. The resource data words are the SampleSource words the sound API takes, handed over through mxr_ptr.
  *
  * ROM: 0x800A5D34 (352 bytes)
  */
@@ -42,7 +39,7 @@ s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, Heap *arena); 
 void pp_dma_thread_main(void *arg);     /* memory/dma_thread_main.c */
 void pp_audio_thread_main(void *arg);   /* audio_thread_main.c */
 
-#define SOUND_HOOKS 0x8011EAACu              /* the callback table of the sound system (data segment) */
+#define SOUND_HOOKS 0x8011EAACu              /* the sound system's callback table: a word block of the data segment that mxr_ptr maps to bytes */
 #define SAMPLE_BANK_ROM_OFFSET 0x39B40u
 #define GROUP_ROWS 4
 #define FIRST_GROUP_ROW 12                   /* the song table rows 12..15 name the sample groups */

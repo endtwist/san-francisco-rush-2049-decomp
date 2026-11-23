@@ -16,9 +16,7 @@
  * (native/nat_str.h); the text routines (font, sprintf, width, line height) and the box routines are called directly with typed arguments;
  * video_options.title_box is the box record (a typed pointer member).
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_host.h"
 #include "native/nat_str.h"
 #include "render/rdl_text.h"

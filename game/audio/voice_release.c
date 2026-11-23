@@ -12,9 +12,7 @@
  * ROM: 0x800BF024 (128 bytes)
  * Native: snd_handle_lookup and snd_free are called directly.
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_host.h"
 
 void pp_snd_free(s32 h);                           /* audio/snd_free.c */

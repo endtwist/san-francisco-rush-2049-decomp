@@ -1,18 +1,17 @@
 /*
  * car_models_quads_create — creates the per-car overlay primitives for the six car slots.
  *
- * For every active car (in_game_7C8 of the cars table) it calls pp_car_model_build(i, 15, 1) and pp_car_scene_slots_init(i). Then, for each
- * active car, it fills the car's main 24-byte record (the shadow quad callback, owner i, scale from race_clock) and allocates a primitive for
- * it with prim_alloc (alpha 192, group flags 1 or 15 depending on bit 256 of gstate), storing the primitive's index in the record. With two or
- * more humans and a slot config byte of 6, it then takes a colour (from slot_quad_colors by slot or, when game_mode is 6, by the team table) and
- * gives the car one peer record per other slot j (the quad callback, target j) with its own primitive; leftover peer records are cleared.
+ * For every active car (cars[i].in_game) it calls car_model_build(i, 15, 1) and car_scene_slots_init(i). Then, for each active car, it fills the
+ * car's main slot record (the shadow quad callback, owner i, scale from race_clock) and allocates a primitive for it with prim_alloc (alpha 192,
+ * group flags 1 or 15 depending on bit 256 of gstate), storing the primitive's index in the record. With two or more humans and a slot kind
+ * of 6, it then takes a colour (from slot_quad_colors by slot or, when game_mode is 6, by team_table) and gives the car one peer record per
+ * other slot j (the quad callback, target j) with its own primitive; leftover peer records are cleared.
+ *
+ * The three records of a car are entries 10 to 12 of the car's CarSlot table (callback cb, owner index, target state, scale time, primitive
+ * handle). prim_alloc takes the corner table (`corner`, four QuadCorners) and the colour word as pointers and returns the index of the polygon
+ * record (-1: all in use).
  *
  * ROM: 0x800B1B48 (992 bytes)
- * Native: the three 24-byte records of a car (+512 main, +536 and +560 peers) are slots 10 to 12 of the car's CarSlot table (callback cb, owner index, target
- * state, scale time, primitive handle); the corner table is `corner` (four QuadCorners: the positions prim_alloc takes), the main colour is the word of
- * shadow_color_and_boxes (the bytes unk_2C_ / unk_2E_ and car_shadow_alpha, assembled into a local word) and the peer colour a local word of the table row.
- * prim_alloc takes the positions and the colour word as native pointers and returns the index of the polygon record (-1: all in use, where the
- * original's address difference of 0 gave the handle FAILED_PRIMITIVE_HANDLE). car_model_build and car_scene_slots_init are direct calls.
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -21,7 +20,7 @@
 #include "native/ptr_placeholders.h"
 #include "render/car_native.h"
 
-/* the handle a failed allocation left in the record: the original stored (0 - pool base) / 88 of the 88-byte polygon records, as an s16 */
+/* the handle a failed allocation leaves in the record (the original stored the wrapped index of a null polygon record) */
 #define FAILED_PRIMITIVE_HANDLE 7673
 
 void pp_car_models_quads_create(void);
@@ -29,7 +28,7 @@ void pp_car_model_build(s16 index, s16 palette, s32 mode);
 void pp_car_scene_slots_init(s16 slot);
 s32 prim_alloc(s32 active, const Vec3 *vertices, u16 parameter, const u32 *color, u16 flags, s32 indexed);
 
-/* the polygon record's index as the record stores it (a failed allocation stores the handle the original's wrapped address difference gave) */
+/* the polygon record's index as the record stores it */
 static s16 record_handle(s32 index)
 {
     if (index < 0)

@@ -1,19 +1,14 @@
 /*
  * snd_free — posts sound command 6 (free sound) for a sound handle.
  *
- * Under the sound command lock it looks the handle up (snd_handle_lookup);
- * if it is live it allocates a command block with opcode 6 and the node at +4,
- * and increments the node's pending-command count (+26). After releasing the
- * lock the block is sent to the sound thread's command queue. A stale or -1
- * handle posts nothing.
+ * Under the sound command lock it looks the handle up (snd_handle_lookup); if it is live it allocates a command block with opcode 6 naming the
+ * node, and increments the node's pending-command count. After releasing the lock the block is sent to the sound thread's command queue. A
+ * stale or -1 handle posts nothing.
  *
  * ROM: 0x80091C04 (160 bytes)
- * Native: snd_handle_lookup and snd_cmd_alloc are called directly; the command names its node in its payload word (nat_sndcmd.h).
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_locks.h"
-#include "native/nat.h"
 #include "native/nat_sndcmd.h"
 
 SndNode *pp_snd_handle_lookup(s32 h);   /* audio/snd_handle_lookup.c */

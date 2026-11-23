@@ -40,16 +40,11 @@
  * are platform handles, nat_queues.h); the function never returns. Opcode 4 carries four floats in the words at +4, +8, +0xC and +0x10
  * (value, f8, f12, f16); the s8 operands of opcodes 0 and 11 are the top byte of the u32 at +8 / +4 (the game reads the big-endian word).
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bits.h"
-#include "native/nat_buf.h"
 #include "native/nat_locks.h"
-#include "native/nat_queues.h"
 #include "native/nat_sndcmd.h"
 #include "native/nat_sndnode.h"
-#include "rom_calls.h"
 void pp_voice_request_stop(s32 handle);
 s32 pp_voice_request_start(s32 resource, f32 value, f32 stream);
 void pp_voice_request_doppler_set(s32 handle, f32 value);

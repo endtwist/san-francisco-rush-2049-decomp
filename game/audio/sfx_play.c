@@ -1,16 +1,12 @@
 /*
  * sfx_play — plays a sound effect if sound effects are enabled.
  *
- * Returns -1 without doing anything when sfx_enable (s8 0x8010FFC0) is zero or
- * the sound id (arg0) is -1. Otherwise forwards its four arguments unchanged to
+ * Returns -1 without doing anything when sfx_enable is zero or the sound id (arg0) is -1. Otherwise forwards its four arguments unchanged to
  * snd_play and returns the sound handle it returns.
  *
  * ROM: 0x800B61A8 (84 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "rom_calls.h"
 u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);
 
 s32 pp_sfx_play(s32 arg0, s32 arg1, s32 arg2, u8 arg3);

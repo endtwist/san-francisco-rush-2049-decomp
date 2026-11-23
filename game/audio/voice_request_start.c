@@ -26,11 +26,8 @@
  * dc-vary: 80110288=00FFFFFF; 80110288=00FFFFFE; 80110288=01000000   (the handle counter at its wrap point)
  * dc-keep: 801460F4-801460F7   (the voice count, 16 in every session: a perturbed count would read past the table)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_voice.h"
-#include "rom_calls.h"
 
 s32 pp_voice_request_start(s32 resource, f32 value, f32 stream);
 

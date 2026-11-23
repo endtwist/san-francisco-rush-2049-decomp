@@ -18,11 +18,7 @@
  *
  * ROM: 0x800988D8 (380 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
-#include "rom_calls.h"
 u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);
 s32 pp_voice_is_active(s32 id);
 void pp_snd_free(s32 h);

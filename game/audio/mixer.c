@@ -31,8 +31,6 @@
 #include "../native/types.h"
 #include "mixer.h"
 #include "musyx_adpcm.h"
-#include <math.h>
-#include <string.h>
 
 #define MAXFR   255
 #define BUFS    (MAXFR * 32 + 64)

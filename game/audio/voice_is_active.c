@@ -9,10 +9,7 @@
  *
  * ROM: 0x800987E8 (120 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "rom_calls.h"
 u32 pp_sndFXCheck(u32 value);
 
 s32 pp_voice_is_active(s32 id);

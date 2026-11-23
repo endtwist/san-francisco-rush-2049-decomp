@@ -1,26 +1,26 @@
 /*
  * road_data_load — parses the road-graph data of a loaded track.
  *
- * With no_hud clear it reads the track blob at track_blob + 812: a 16-byte header (map_net, the branch count and the bytes after it), the section records (position
- * saved in road_branch_table_pos), a u16 count (the vertex count) followed by the 6-byte point array (track_vertex_table, also route_pts), the
- * per-section point runs (the blob's own section records get the position of their point run at +12), and four lists with an 8-byte header
- * each (copied to routes[], counts to route_point_counts, data positions to route_data_pos). Either way it ends by calling pp_gate_cross_indices_update(-1),
+ * With no_hud clear it reads the road section of the track blob: a header (map_net, the branch count and the bytes after it), the branch
+ * records (their position is saved in road_branch_table_pos), a vertex count followed by the point array (track_vertex_table, also route_pts),
+ * the per-branch point runs (each branch record gets the position of its point run), and four route lists with a short header each (copied to
+ * routes[], counts to route_point_counts, data positions to route_data_pos). Either way it ends by calling gate_cross_indices_update(-1),
  * road_graph_link_build, track_bounds_compute and gate_path_lengths_compute.
  *
- * gate_path_lengths_compute (static) walks the checkpoint sections in loop order and sums segment lengths along the route-0 point list (sqrt of the
- * squared s16 deltas divided by a per-segment weight byte times the constant route_speed_scale), storing the sums as s16 in timer_a and timer_b of each
- * section; it then sets the header's first field to the first section's timer_a plus 10 and adds a share (the timer_b values summed, divided by
- * 30) to it and to the finish section's timer_b. point_next returns the point after one, or the first point of the loop section at the end.
+ * gate_path_lengths_compute (static) walks the checkpoint sections in loop order and sums segment lengths along the route-0 point list (sqrt of
+ * the squared s16 deltas divided by a per-segment weight byte times the constant route_speed_scale), storing the sums as s16 in timer_a and
+ * timer_b of each section; it then sets cp_hdr.start_time to the first section's timer_a plus 10 and adds a share (the timer_b values summed,
+ * divided by 30) to it and to the finish section's timer_b. point_next returns the point after one, or the first point of the loop section at the end.
+ *
+ * The track blob is a loader-owned byte run (plans/native-loaders.md) that keeps its own position words: reads of it go through the
+ * track_blob_* readers (track_blob.h), the one write per branch record through section_points_set. A position in the blob is a u32 only
+ * inside this file, where the format stores it; every pointer member of the state gets a typed pointer. road_graph_link_build and
+ * track_bounds_compute take typed arguments (the road branches with their point lists, the route points, the vertex array and its ranges), which
+ * are read from the blob here; the links, sections and bounds they return are stored back into the blob's branch records and the state's members.
  *
  * ROM: 0x800BAAA0 (696 bytes)
  * ROM: 0x800B93A8 (920 bytes)  gate_path_lengths_compute
  * ROM: 0x800B9338 (112 bytes)  path_point_next
- * Native: the track blob is a loader-owned byte run (plans/native-loaders.md) that keeps its own address words: reads of it go through the
- * track_blob_* readers (track_blob.h), the one write per section record through section_points_set. A position in the blob is a u32 only
- * inside this file, where the format stores it; every pointer member of the state gets a typed pointer (a token for a position inside the blob).
- * road_graph_link_build and track_bounds_compute are called directly: road_links_build and track_bounds_update read their typed arguments (the road
- * descriptors with their point lists, the route points, the vertex array and its ranges) from the blob through the track_blob_* readers and store the
- * links, sections and bounds the functions return into the blob's descriptor records and the state's members.
  */
 #include <math.h>
 #include <stdlib.h>
@@ -36,9 +36,11 @@ void road_graph_link_build(RoadView *road, const RoadPointV *route);   /* physic
 void track_bounds_compute(const RoadPointV *vertices, s32 vertex_count, const VertexRangeV *ranges, s32 range_count, s16 bounds_min[3],
                           s16 bounds_max[3]);                          /* track/track_bounds_compute.c */
 
+#define ROAD_SECTION_OFFSET 812   /* the road section follows the checkpoint section of the track blob */
+
 void pp_road_data_load(void);
 
-/* a section record of the blob keeps the position of its point run at +12 */
+/* a branch record of the blob keeps the position of its point run */
 static void section_points_set(u32 section, u32 points)
 {
     track_blob_set_word(section + 12, points);
@@ -60,8 +62,8 @@ static RoadPointV *points_read(u32 at, s32 count)
     return points;
 }
 
-/* the 16-byte road descriptors at blob position `at` (type +0, next +1, next position +2, previous +4, previous position +6, section +8, point count +10,
- * the position of the point run +12) and every point run, as the road view of road_graph_link_build; road_view_free releases it */
+/* the road branch records at blob position `at` (type, next, next position, previous, previous position, section, point count and the position
+ * of the point run) and every point run, as the road view of road_graph_link_build; road_view_free releases it */
 static void road_view_read(RoadView *view, u32 at, s32 count)
 {
     s32 i;
@@ -92,7 +94,7 @@ static void road_view_free(RoadView *view)
     free(view->branch);
 }
 
-/* the links and the section that road_graph_link_build found, back into the descriptor records */
+/* the links and the section that road_graph_link_build found, back into the branch records */
 static void road_links_store(u32 at, const RoadView *view)
 {
     s32 i;
@@ -109,7 +111,7 @@ static void road_links_store(u32 at, const RoadView *view)
     }
 }
 
-/* links the road graph of the state: the descriptors of road_graph with their point runs, the route points of route_pts (map_net of them) */
+/* links the road graph of the state: the branches of road_graph with their point runs, the route points of route_pts (map_net of them) */
 static void road_links_build(void)
 {
     RoadPointV *route = points_read(route_pts != NULL ? nat_map_n64(route_pts) : 0, map_net);
@@ -131,7 +133,7 @@ static s64 ceil_div(s64 a, s64 b)
     return (a % b != 0 && a > 0) ? q + 1 : q;
 }
 
-/* the bounds of the track vertices (track_vertex_table, vertex_count of them): the eligible ones are the first map_net and those of the descriptors of kind
+/* the bounds of the track vertices (track_vertex_table, vertex_count of them): the eligible ones are the first map_net and those of the branches of kind
  * 1, whose point run is a range of the vertex array */
 static void track_bounds_update(void)
 {
@@ -173,7 +175,7 @@ static s16 point_next(s16 point)
     return (s16)(point + 1);
 }
 
-/* the segment from point p to q of route 0 (8-byte records: s16 x, y, z and a weight byte), as the delta vector and the weight byte */
+/* the length of the segment from point p to q of route 0 (route points are s16 x, y, z and a weight byte); the weight byte comes back in *weight */
 static f32 segment_length(u32 points, s32 p, s32 q, f32 *weight)
 {
     f32 dx = (f32)(track_blob_s16(points + (u32)q * 8u + 0) - track_blob_s16(points + (u32)p * 8u + 0));
@@ -193,11 +195,12 @@ static void gate_path_lengths_compute(void)
     f32 total;
 
     for (pass = 0; pass < 2; pass++) {
-        /* a pass with the arming section 0, or the second pass, goes round the loop once; the first one twice */
-        s32 wrapped = cp_hdr.arming_checkpoint == 0 || pass != 0;
+        /* how often the walk reaches the finish section before it ends: a pass with the arming section 0, or the second pass, goes round the
+         * loop once; the first one twice */
+        s32 visits_left = cp_hdr.arming_checkpoint == 0 || pass != 0 ? 1 : 2;
 
         section = pass == 0 ? cp_hdr.arming_checkpoint : cp_hdr.finish_checkpoint;
-        for (;;) {
+        do {
             s32 next = section + 1;
             Checkpoint *cp;
             s32 end_point, p;
@@ -227,14 +230,9 @@ static void gate_path_lengths_compute(void)
                     cp->timer_b = (s16)pp_f2i_s32(length + tail / (w * k));
             }
             section = next;
-            if (next != cp_hdr.finish_checkpoint)
-                continue;
-            if (!wrapped) {
-                wrapped = 1;
-                continue;
-            }
-            break;
-        }
+            if (section == cp_hdr.finish_checkpoint)
+                visits_left--;
+        } while (visits_left > 0);
     }
     section = cp_hdr.finish_checkpoint;
     cp_hdr.start_time = (s16)(checkpoints[0].timer_a + 10);
@@ -272,9 +270,9 @@ void pp_road_data_load(void)
         gate_path_lengths_compute();
         return;
     }
-    blob = track_blob + 812;
-    /* the 16-byte header: the node count, a halfword and the three bytes after the branch count that the model keeps (road_header_extra), the branch
-     * count; the two words at +4 and +12 are not read (the branches pointer is set below) */
+    blob = track_blob + ROAD_SECTION_OFFSET;
+    /* the header: the node count, a halfword and the three bytes after the branch count that the model keeps (road_header_extra), the branch
+     * count; its two pointer words are not read (the branches pointer is set below) */
     map_net = track_blob_u16(blob);
     road_header_extra.halfword_after_node_count = track_blob_u16(blob + 2);
     road_graph.branch_count = track_blob_u8(blob + 8);
@@ -302,7 +300,7 @@ void pp_road_data_load(void)
     for (k = 0; k < 4; k++) {
         u32 count;
 
-        routes[k].numPoints = track_blob_u32(run);   /* the record's other word (+4) is replaced by the points pointer below */
+        routes[k].numPoints = track_blob_u32(run);   /* the record's other word is replaced by the points pointer below */
         count = routes[k].numPoints >> 16;
         route_point_counts[k] = (s16)count;
         route_data_pos[k] = run + 8;

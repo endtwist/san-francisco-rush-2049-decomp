@@ -1,15 +1,12 @@
 /*
  * music_stop — stops the current song and releases its resources.
  *
- * If a song is playing (handle 0x8011EAA0 is not -1), stops its sequence with
- * sndSeqStop, pops its sound group with sndPopGroup, releases the resource slot
- * held in 0x80151AD4 and sets the handle to -1.
+ * If a song is playing (music.song_handle is not -1), stops its sequence with sndSeqStop, pops its sound group with sndPopGroup, releases the
+ * resource slot held in music_state.resource_slot and sets the handle to -1.
  *
  * ROM: 0x80096238 (80 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 void pp_sndSeqStop(u32 identifier);
 s32 pp_sndPopGroup(void);

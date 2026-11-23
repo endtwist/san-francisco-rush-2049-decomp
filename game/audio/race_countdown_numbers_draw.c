@@ -4,15 +4,15 @@
  * With show set, for each player (nplayers): a quad of four corner points is built in front of the player's view. Its depth is the fractional
  * part of the time to the frame deadline - 0.001 times 12, but at least 5; the corners (+-1, +-1 and that depth) are rotated by the view matrix
  * with vec3_mul_mat3_signed and offset by the view position. The first time, the texture "CNTDWN3" is looked up (language index from lang - 1)
- * and a polygon record is allocated into the player's countdown polygon word. Afterwards, when the countdown value has dropped below the last
- * drawn value, the last player's pass loads the texture "CNTDWN%d" for the new number and plays sfx 75 (3), 76 (2) or 77 (otherwise); every
- * pass updates the polygon with poly_record_set. With show clear the polygons are freed and the countdown value is reset to -1.
+ * and a polygon record is allocated into the player's countdown polygon (countdown_polys). Afterwards, when the countdown value has dropped
+ * below the last drawn value, the last player's pass loads the texture "CNTDWN%d" for the new number and plays sfx 75 (3), 76 (2) or 77
+ * (otherwise); every pass updates the polygon with poly_record_set. With show clear the polygons are freed and the countdown value is reset
+ * to -1.
+ *
+ * The quad and the texture-name buffer are one local frame. A polygon is a record of poly_records; a player's countdown polygon is a pointer
+ * to its record (NULL: none).
  *
  * ROM: 0x800B61FC (952 bytes)
- * Native: the quad and the texture-name buffer are one local frame; every callee takes typed pointers (vec3_mul_mat3_signed, prim_alloc,
- * poly_record_set, nat_sprintf, pp_MBOX_FindTexture_Err). A polygon is a record of poly_records named by its index; a player's countdown polygon
- * is a pointer to its record (countdown_polys, none: NULL). The matrix of a view is its rot_30 member; the name strings are
- * the bytes of countdown_texture_names.
  */
 #include "pp_rt.h"
 #include "native/types.h"

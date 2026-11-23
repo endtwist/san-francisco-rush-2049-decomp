@@ -1,22 +1,17 @@
 /*
- * car_paint_palette_build — builds the 256-colour palette of a car part (the name does
- * not match).
+ * car_paint_palette_build — builds the 256-colour palette of a car part.
  *
- * Despite the name nothing is unloaded. For car slot `index` it sets the slot's
- * ready flag, fetches the 256-colour palette named with `palette + 1` (the format
- * string of the palette names) and copies it into a temporary buffer. If `first`
- * is 0 colours 1..31 are replaced by grey ramps from the red channel brightened
- * by 25%; likewise colours 33..63 when `second` is 0. Colours 32, 64 and 96 are
- * set to the entries `first`, `second` and `third` of the car colour table, and
- * the 31, 31 and 30 colours after them to ramps from that colour toward black
- * (rgba5551_lerp, steps of 8 out of 255). The result is copied over the palette
- * data of the slot's record in car_model_slots and the record is stored in the
- * palette word of the slot's two scene nodes. The heap block of the buffer is
- * freed under the heap lock.
+ * For car slot `index` it sets the slot's ready flag, fetches the 256-colour palette named "C<palette + 1>PALETTE" and copies it into a
+ * temporary buffer. If `first` is 0 colours 1..31 are replaced by grey ramps from the red channel brightened by 25%; likewise colours 33..63
+ * when `second` is 0. Colours 32, 64 and 96 are set to the entries `first`, `second` and `third` of paint_colors_5551, and the 31, 31 and 30
+ * colours after them to ramps from that colour toward black (rgba5551_lerp, steps of 8 out of 255). The result is copied over the palette data
+ * of the slot's record in car_model_slots and the record is stored in the palette member of the slot's two scene nodes. The heap block of the
+ * buffer is freed under the heap lock.
+ *
+ * The palette is edited in a local array; the heap block the original allocates for it is still taken and freed, because the allocator's state
+ * decides the addresses of later blocks.
  *
  * ROM: 0x800B10D4 (1248 bytes)
- * Native: the temporary palette is a local array. The heap block the original allocates for it is still taken and freed (the allocator's
- * state decides the addresses of later blocks); nothing reads it.
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -69,8 +64,8 @@ static u16 grey_of(u16 color)
     return (u16)(((value << 8) & 63488) | ((value << 3) & 1984) | ((value >> 2) & 62) | 1);
 }
 
-/* The ready byte of slot `index` in the original: the model holds eight of them (car_model_slot_ready); the slots above run into the first slot record
- * of car_model_slots, whose first two bytes are its members flag and flag1. A byte further on has no member (nothing reads it). */
+/* Sets the ready flag of slot `index`: car_model_slot_ready holds eight of them; slots 8 and 9 are the flag members of the first record of
+ * car_model_slots (the flags are one run of bytes). */
 static void ready_flag_set(s32 index)
 {
     if (index >= 0 && index < 8)
@@ -83,9 +78,8 @@ static void ready_flag_set(s32 index)
         pp_fault("car_paint_palette_build: slot index below the table", (u32)index);
 }
 
-/* car_paint_palette_build @ 0x800B10D4. The palette the file holds (NlPalette.colors, big-endian halfwords) is read into a local array, the
- * colours are changed there, and the result is copied into the slot's palette record. The heap block taken for the buffer is freed under the
- * heap lock. */
+/* The palette the file holds (NlPalette.colors, big-endian halfwords) is read into a local array, the colours are changed there, and the
+ * result is copied into the slot's palette record. */
 void pp_car_paint_palette_build(s16 index, s16 palette, u8 first, u8 second, u8 third)
 {
     u32 buffer;
@@ -128,7 +122,7 @@ void pp_car_paint_palette_build(s16 index, s16 palette, u8 first, u8 second, u8 
     colors[96] = (u16)third_color;
     for (ratio = 0, cursor = 97; ratio < 240; ratio = ratio + 8)
         colors[cursor++] = (u16)pp_rgba5551_lerp(ratio, third_color, 1);
-    slot = &NAT_AT(car_model_slots, index + 3);          /* the table starts at slot -3 */
+    slot = &NAT_AT(car_model_slots, index + 3);          /* the table is indexed from slot -3 */
     memcpy(colors_of(slot->data), colors, 512);
     pp_heap_free_locked(nat_map_host(buffer));
     NAT_AT(models, (s16)NAT_AT(car_part_slots, index).model_nodes[0]).pal = (NlPalette *)slot;

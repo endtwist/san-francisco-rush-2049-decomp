@@ -2,17 +2,14 @@
  * audio_sfd -- the SFD blocks of the emulated memory as native AudioBlocks.
  *
  * The MusyX engine writes the blocks of an audio task natively (hw_task_submit hands AudioBlocks to nat_audio_task_submit). The scheduler
- * scaffolding of audio_thread.c still passes a task whose blocks the emulated engine wrote as 0xA10-byte big-endian SFD blocks: this
+ * scaffolding of audio_thread.c still passes a task whose blocks the emulated engine wrote as big-endian SFD blocks: this
  * file reads them into AudioBlocks for the mixer: the bytes of a block are copied from the address view once and decoded as bytes.
  *
  * ROM: none (C helper)
  */
-#include "../runtime/pp_rt.h"
 #include "../native/types.h"
-#include "../native/nat.h"
 #include "../native/nat_view.h"
 #include "audio_out.h"
-#include <string.h>
 
 /* big-endian fields of a block's bytes */
 static u16 be16(const u8 *p) { return (u16)(((u32)p[0] << 8) | p[1]); }

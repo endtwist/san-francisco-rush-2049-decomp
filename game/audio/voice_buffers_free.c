@@ -9,9 +9,7 @@
  * Native: the pointers are typed members of snd_buffers; the free is heap_free_locked (memory/heap_free_locked.c, native
  * Heap / Block objects), called directly with the block's payload pointer.
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 void pp_heap_free_locked(void *payload);
 void pp_voice_buffers_free(void);

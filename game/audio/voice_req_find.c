@@ -8,9 +8,7 @@
  *
  * ROM: 0x800956BC (80 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 VoiceReq *pp_voice_req_find(const VoiceSlot *key);
 

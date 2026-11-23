@@ -11,12 +11,9 @@
  *
  * ROM: 0x80091CA4 (440 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_snd.h"
 #include "native/nat_locks.h"
-#include "rom_calls.h"
 
 #define NAT_COUNT(a) ((s32)(sizeof(a) / sizeof((a)[0])))
 

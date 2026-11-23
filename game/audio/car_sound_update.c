@@ -1,26 +1,16 @@
 /*
  * car_sound_update — per-car sound update called once per car per frame.
  *
- * Runs only while the sound flag 0x8010FFC0 is set and the car's slot is marked
- * ready (0x8010FFC4, set by car_sounds_start), and only on every second call
- * per slot (the byte at 0x8010FFCC toggles). It always calls
- * car_engine_sound_update; the rest is for sound mode 2 cars (+1996).
+ * Runs only while sfx_enable is set and the car's slot is marked ready (sfx_ready, set by car_sounds_start), and only on every second call per
+ * slot (car_sound_skip_next toggles). It always calls car_engine_sound_update; the rest is for kind 2 cars.
  *
- * Wheel layer: the four wheels whose halfword at +1564 + 2*i is 0 contribute
- * their power value (+2040) weighted by the table at 0x8011F060, giving a level
- * (0.6 x the largest weighted value) and a style (at least 0.5). Sound 36 starts
- * when the level rises above 0 and stops when it falls back to 0; level and
- * style are posted to the handle only when they change. Then it runs
- * rf_car_surface_layers and car_impact_feedback, and starts a one-shot (a sound
- * from the table at 0x801115CD, id 26 and up) at most every 0.1 s while the
- * player's words at +4 and +56 overlap and bit 16 of the car word at +2004 is
- * clear. The halfword at +1628 drives looped sound 25: 1 starts it (becomes 2),
- * 3 frees it (becomes 0).
+ * Wheel layer: the four wheels whose contact value (sviscode) is 0 contribute their power value weighted by wheel_sound_weights, giving a
+ * level (0.6 x the largest weighted value) and a style (at least 0.5). Sound 36 starts when the level rises above 0 and stops when it falls
+ * back to 0; level and style are posted to the handle only when they change. Then it runs rf_car_surface_layers and car_impact_feedback, and
+ * starts the horn one-shot (a sound from car_tex_index, id 26 and up) at most every 0.1 s while the player's edge and horn buttons overlap and
+ * flag 16 of the car is clear. Car.bog_state drives looped sound 25: 1 starts it (becomes 2), 3 frees it (becomes 0).
  *
  * ROM: 0x800E05F0 (1328 bytes)
- *
- * Native: the car is a Car record (contact halfwords sviscode[0..2] and sviscode_3, the four wheel power values level_vj_level and
- * wheel_b..wheel_d), the wheel layer an element of car_wheel_layers. The layer helpers keep the original's mode tests.
  */
 #include "pp_rt.h"
 #include "native/types.h"

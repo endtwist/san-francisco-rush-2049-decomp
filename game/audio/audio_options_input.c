@@ -1,30 +1,19 @@
 /*
  * audio_options_input — per-frame input handler of the audio options screen.
  *
- * Reads the pad's new-press word (the combined any_edge word when debug_flags &
- * 0x7C03FFFE is non-zero, otherwise the current player's). If audio_options.open
- * is 0 it first builds the screen with audio_options_setup. Button 0x1 or 0x4
- * plays the confirm sound (menu_input_sound_play) and sets audio_options.leave_state
- * to 2 (leave). Button 0x2 on row 2 posts a sound command and starts the chosen
- * song. 0x400 / 0x800 move the selected row (audio_options.selected_row, 0..3,
- * wrapping) and play the menu_input_sound_updown sound. 0x1000 / 0x2000 change
- * the selected row's setting: row 0 option byte 13 and row 1 option byte 12 (both
- * 0..10, wrapping), row 2 the song number (audio_options.song, 0..13, also stored
- * in audio_options.current_song and option byte 14, and the song is started), row 3
- * toggles option byte 15 and posts snd_cmd_music_fade_post. Volume changes go
- * through snd_master_volume_queue. The settings are the options record.
+ * Reads the new-press word of the pad (any_edge when the debug flags select the combined word, otherwise pad_edge_latched of menu_player). If
+ * audio_options.open is 0 it first builds the screen with audio_options_setup. Confirm / back (buttons 1 and 4) plays the confirm sound and
+ * sets audio_options.leave_state to 2. Button 2 on row 2 posts a sound command and starts the chosen song. Up and down move
+ * audio_options.selected_row (0..3, wrapping) and play the up/down sound. Left and right change the selected row's setting: row 0 options.sfx_volume
+ * and row 1 options.music_volume (both 0..10, wrapping), row 2 the song (audio_options.song, 0..13, also stored in audio_options.current_song and
+ * options.song, and the song is started), row 3 toggles options.music_mode and posts snd_cmd_music_fade_post. Volume changes go through
+ * snd_master_volume_queue.
  *
- * Every frame it then runs audio_options_anim and, in the modes selected by
- * debug_flags & 0x7C0000, flips audio_options.controller_flag and calls audio_options_title_box_set when
- * the player's flag changes. When abort_flag is set or the leave value is
- * non-zero it calls audio_options_exit and either sets gstate_next to 4 / 16 (in
- * the any_edge modes) or calls pp_pause_panel_setup(1).
+ * Every frame it then runs audio_options_anim and, in the modes selected by AUDIO_TITLE_MASK, tracks the pad's connected flag in
+ * audio_options.controller_flag and calls audio_options_title_box_set when it changes. When abort_flag is set or leave_state is non-zero it calls
+ * audio_options_exit and either sets gstate_next (4 for abort, 16 for leave, in the any_edge modes) or calls pp_pause_panel_setup(1).
  *
  * ROM: 0x800D7634 (1804 bytes)
- * Native: the screen state is audio_options, the settings are options, the pad words any_edge / pad_edge_latched[] (indexed by the current player,
- * menu_player, checked against the table length) and pads[]. The original also read the two stick floats of pad_axes and the address of the
- * pad record into locals nothing used afterwards; they are not reproduced. The sound command block is the SndCmdSlot snd_cmd_alloc returns
- * (its address goes to the queue as the message); the callees are registry calls.
  */
 #include "pp_rt.h"
 #include "native/types.h"

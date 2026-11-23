@@ -1,22 +1,13 @@
 /*
  * car_sounds_stop — stops every sound layer of a car and clears its handles.
  *
- * Only acts if the slot's ready byte (0x8010FFC4) is set; it clears that byte
- * and sets the slot's update toggle (0x8010FFCC) to 1 for even slots. The two
- * engine layers, the fourth record of the sound set (0x80140420 + slot*84) and
- * the wheel layer (0x80140640) are stopped if they hold a handle, with
- * voice_release for positioned voices or snd_free for sound mode 2 (+1996), and
- * reset by snd_layer_state_init. For mode 2 cars it also frees the three
- * layers at 0x801406C0 and the handles at 0x80140AE0, 0x801407E0 and 0x801407C0
- * (each set to -1), and clears the halfword 0x80140A08 and the float 0x80140B10
- * of that slot.
+ * Only acts if the slot's sfx_ready flag is set; it clears that flag and sets the slot's car_sound_skip_next toggle to 1 for even slots. The two
+ * engine layers, the extra layer of the sound set and the wheel layer are stopped if they hold a handle, with voice_release for positioned voices or
+ * snd_free for kind 2 cars, and reset by snd_layer_reset. For kind 2 cars it also frees the three impact layers and the impact, horn and bog handles
+ * (each set to -1), and clears the scrape state and scrape time of that slot.
  *
- * The static helper (ROM 0x800D54E0) does the stop and reset of one layer.
- *
- * Native: the car is a Car, the sound set an element of car_sound_sets (its layer states are two `handle` / `level` / .. pairs and the fourth
- * record `extra_*`), the wheel layer an element of car_wheel_layers, the three impact layers one element of `layers`. The tables are indexed through
- * NAT_AT: a slot outside a table is a fault (the original ran into the next global; the mode 2 tables hold the four local players). The
- * callees are native functions called directly; a layer state is handed over as the references to its five members (audio/snd_layer.h).
+ * A slot outside a table is a fault (NAT_AT); the kind 2 tables hold the four local players. A layer state is handed over as the references
+ * to its members (audio/snd_layer.h).
  *
  * ROM: 0x800D5524 (628 bytes)  car_sounds_stop
  */

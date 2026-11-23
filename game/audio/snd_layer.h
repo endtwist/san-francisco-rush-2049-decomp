@@ -15,7 +15,7 @@ typedef struct SndLayerRef {
     f32 *value[4];
 } SndLayerRef;
 
-/* snd_layer_state_init (0x800D54BC): no layer yet, every value unset */
+/* no layer yet, every value unset (snd_layer_state_init) */
 static inline void snd_layer_reset(SndLayerRef layer)
 {
     int i;

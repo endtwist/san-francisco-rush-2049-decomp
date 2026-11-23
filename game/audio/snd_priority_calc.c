@@ -10,9 +10,7 @@
  *
  * ROM: 0x80098710 (216 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 s32 pp_snd_priority_calc(SndNode *record);
 

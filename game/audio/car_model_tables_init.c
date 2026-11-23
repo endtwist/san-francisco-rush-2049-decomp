@@ -1,26 +1,18 @@
 /*
- * car_model_tables_init — initialises the car model tables (the name does not match).
+ * car_model_tables_init — initialises the car model tables.
  *
- * Despite the name nothing here positions a sound. The function:
- *   - builds the 32-entry RGBA5551 colour table at 0x8013F300 from the RGB bytes
- *     at 0x801226C0 (alpha bit set) and stores the four bytes 11, 5, 26, 16 at
- *     0x80138664;
- *   - with for_game == 0 stops there; otherwise clears the 3328-byte car model
- *     table at 0x80139320 (4 cars x 13 parts x 64 bytes);
- *   - if debug_flags (0x801174B4) has bit 0x100 set, calls
- *     fe_car_models_reset and zeroes the 156 s16 texture ids at 0x801427C0;
- *     otherwise calls car_model_ids_lookup for each of the 13 slots (car taken from
- *     the slot table at 0x80153E88) and clears the 13 bytes at 0x8013FE90;
- *   - looks up 24 texture names (table 0x8011B3A0) in the resource banks and
- *     stores the texture definition pointers at 0x80143F68 (0 if not found), and
- *     resolves the names of tables 0x8011B400 and 0x8011B404 into the s16 ids at
- *     0x801427C0 + 156 * 2 and 0x80161368.
+ * The function:
+ *   - builds the 32-entry RGBA5551 colour table paint_colors_5551 from the RGB bytes of paint_colors (alpha bit set) and stores 11, 5, 26, 16
+ *     in rgb_four;
+ *   - with for_game == 0 stops there; otherwise clears car_part_slots (4 cars x 13 parts);
+ *   - if gstate has bit 0x100 set, calls fe_car_models_reset and zeroes the 156 texframes ids; otherwise calls car_model_ids_lookup for each of
+ *     the 13 slots (car taken from slots[i].model) and clears car_model_slot_ready;
+ *   - looks up the 24 texture definitions named by texdef_names in the resource banks and stores them in texdef_ref (NULL if not found), and
+ *     resolves the wheel record name into texframes[156] and the ten effect texture names into effect_texture_ids.
  *
  * ROM: 0x800B2928 (692 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include <assert.h>
 
 void pp_car_model_ids_lookup(s16 slot, s16 car, s8 model);
@@ -37,8 +29,7 @@ static const char *const effect_texture_names[10] = {
     "SPARK01", "SPARK02", "SPARK03", "SPARK04", "SPARK05", "SPARK06", "SHADBLUR", "ARROW", "SKID04", "SHEEN0",
 };
 
-/* The texture lookups take the name as a pointer to the string (the table entries name them) and answer the entry they found as a pointer
- * (the 36-byte texture definition of the bank table) and its id through an out parameter. */
+/* The texture lookups take the name as a string and answer the texture definition they found, and its id through an out parameter. */
 void pp_car_model_tables_init(s32 for_game)
 {
     s32 i;

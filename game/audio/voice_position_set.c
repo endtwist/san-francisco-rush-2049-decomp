@@ -10,13 +10,9 @@
  *
  * ROM: 0x800BF2B8 (220 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_host.h"
 #include "native/nat_snd.h"
-#include "native/nat_thunk.h"
-#include "rom_calls.h"
 
 /* The live node of a handle, or NULL (the same lookup as snd_handle_lookup.c). */
 static SndNode *snd_node_find(s32 h)

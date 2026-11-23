@@ -8,9 +8,7 @@
  *
  * ROM: 0x800958B8 (100 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 void pp_voices_stop_all(void);
 

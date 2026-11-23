@@ -20,10 +20,7 @@
  * ROM: 0x8000BE70 (144 bytes)  osAiSetNextBuffer
  * ROM: 0x80010110 (80 bytes)  osYieldThread
  */
-#include "pp_rt.h"
 #include "state.h"
-#include <string.h>
-#include "rom_calls.h"
 
 #define RET0 PPRet r; memset(&r, 0, sizeof r)
 

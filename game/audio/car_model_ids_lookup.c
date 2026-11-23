@@ -1,12 +1,8 @@
 /*
- * car_model_ids_lookup — looks up the three texture ids of a car slot (the name does
- * not match).
+ * car_model_ids_lookup — looks up the three texture ids of a car slot.
  *
- * Despite the name nothing here sets a volume. For j = 0..2 it formats
- * "<car name><suffix j>" with sprintf (format string at 0x801233B8, car name
- * from the table at 0x80110D3C[car], suffix from 0x8011B42C[j]) and looks the
- * result up in resource bank `model` with res_record_find_by_name. The resulting s16
- * is stored at 0x801427C0 + (slot * 3 + j) * 2.
+ * For j = 0..2 it formats "<car name><suffix j>" with sprintf (car name from car_names[car], suffix from model_suffixes[j]) and looks the
+ * result up in resource bank `model` with res_record_find_by_name. The resulting id is stored in texframes[slot * 3 + j].
  *
  * ROM: 0x800B2828 (256 bytes)
  */

@@ -12,12 +12,9 @@
  *
  * ROM: 0x800BF148 (128 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_host.h"
 #include "native/nat_snd.h"
-#include "rom_calls.h"
 s32 pp_voice_is_active(s32 id);
 
 static s32 pp_voice_playing_check(s32 h);

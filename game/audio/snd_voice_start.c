@@ -9,10 +9,7 @@
  *
  * ROM: 0x80097AFC (412 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "rom_calls.h"
 s32 pp_snd_fx_volume(u32 identifier, u8 value);
 s32 pp_snd_fx_panning(u32 identifier, u8 value);
 s32 pp_sndFXStartEx(u16 item, u8 channel, u8 value);

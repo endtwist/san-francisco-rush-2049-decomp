@@ -20,11 +20,8 @@
  *
  * dc-const: 801460F4=00000010   (the voice count, 16 in every session: the bound of the table index reads it; no session word held it for this call)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_voice.h"
-#include "rom_calls.h"
 
 void pp_voice_request_stop(s32 handle);
 

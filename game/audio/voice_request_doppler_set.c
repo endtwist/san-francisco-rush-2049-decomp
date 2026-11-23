@@ -26,9 +26,7 @@
  * does for the sound nodes); the request nodes are heap records linked through typed pointers, the tail of the free list is a request node. An exhausted request pool drops the request: the original then stored through address 0
  * (a store no native member holds) and the list calls ignored the null node, so no word of the model differs.
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_voice.h"
 
 

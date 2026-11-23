@@ -1,20 +1,14 @@
 /*
  * skid_marks_fade — fades out and retires the marks of the skid mark pool.
  *
- * Counts the nodes on the pool's free list, then walks its active list.
- * Each enabled node ages as (timer_sec - start) / (count * 2 / 100 + 2),
- * so the fewer nodes are free the faster the marks fade. With
- * amount = age * 255 + 63, while amount < 255 the mark's alpha byte is set
- * to 255 - amount (capped at 192) and its poly record is rewritten through
- * poly_record_set. Once amount reaches 255 the poly record is freed with
- * poly_record_free and the node is unlinked with pool_node_remove. Nodes with
- * enabled == 0 are skipped.
+ * Counts the nodes on the pool's free list, then walks its active list. Each enabled node ages as (timer_sec - start) / (count * 2 / 100 + 2),
+ * so the fewer nodes are free the faster the marks fade. With amount = age * 255 + 63, while amount < 255 the mark's alpha byte is set to
+ * 255 - amount (capped at 192) and its poly record is rewritten through poly_record_set. Once amount reaches 255 the poly record is freed with
+ * poly_record_free and the node is unlinked with pool_node_remove. Nodes with enabled == 0 are skipped.
  *
  * ROM: 0x800B066C (508 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_pool.h"
 #include "native/ptr_placeholders.h"
 #include "render/poly_native.h"

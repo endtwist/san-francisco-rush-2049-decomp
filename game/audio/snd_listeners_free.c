@@ -1,14 +1,10 @@
 /*
  * snd_listeners_free — releases the 3D-sound listener of every player.
  *
- * For each of the num_humans player records it returns the listener node the
- * player holds (handle_44) to the free list and sets the handle to -1. The
- * helper object_activate does the release under the sound
- * command lock.
+ * For each of the num_humans player records it returns the listener node the player holds to the free list and sets the handle to "none". The
+ * release (object_activate) is done under the sound command lock.
  *
  * ROM: 0x800D5374 (328 bytes)
- * Native: the player records are players[] (the loop bound is checked against its length) and the listener nodes are ListenerNode
- * objects. A player's node handle is the node as a typed pointer (snd_listener.h; "none" is the pointer-only value of -1); the two list headers are typed (their head and tail are listener nodes) and the list routines are called directly on them.
  */
 #include "pp_rt.h"
 #include "native/types.h"

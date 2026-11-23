@@ -9,9 +9,7 @@
  * ROM: 0x800BE9A0 (72 bytes)
  * Native: the 128-byte buffer is a local array; text_ellipsize_to_width and text_draw take it and the source string as typed pointers.
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "rom_calls.h"
 
 void pp_text_draw_fitted(s16 x, s16 y, s16 max_width, const u8 *src);

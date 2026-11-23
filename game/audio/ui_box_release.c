@@ -10,10 +10,7 @@
  *
  * ROM: 0x800DC720 (116 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
 #include "hud/blit_native.h"
 
 void pp_ui_box_release(UiBox *box);

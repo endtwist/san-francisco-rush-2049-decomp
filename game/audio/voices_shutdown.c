@@ -9,9 +9,7 @@
  * Native: the voice table is a typed pointer; the request pool is the heap block whose payload address the model keeps in voice_req.pool
  * (the allocator's word, mapped back with nat_map_host).
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_host.h"
 void pp_voices_stop_all(void);
 void heap_free(void *payload, s32 tag);

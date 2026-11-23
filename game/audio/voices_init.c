@@ -11,12 +11,8 @@
  *
  * ROM: 0x800A4CB8 (408 bytes)
  */
-#include <string.h>
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_voice.h"
-#include "native/nat_bounds.h"
 u32 pp_heap_alloc(Heap *heap, u32 size);
 void pp_heap_block_use_count_adjust(void *payload, s32 decrement);
 
