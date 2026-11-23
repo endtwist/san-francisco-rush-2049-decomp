@@ -1,61 +1,35 @@
 /*
  * snd_free — posts sound command 6 (free sound) for a sound handle.
  *
- * Under the command lock 0x80142728 it looks the handle up (snd_handle_lookup);
+ * Under the sound command lock it looks the handle up (snd_handle_lookup);
  * if it is live it allocates a command block with opcode 6 and the node at +4,
  * and increments the node's pending-command count (+26). After releasing the
- * lock the block is sent to the sound thread's queue 0x801427A8. A stale or -1
+ * lock the block is sent to the sound thread's command queue. A stale or -1
  * handle posts nothing.
  *
  * ROM: 0x80091C04 (160 bytes)
+ * Native: snd_handle_lookup and snd_cmd_alloc are called directly; the command names its node in its payload word (nat_sndcmd.h).
  */
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_locks.h"
 #include "native/nat.h"
-#include "native/nat_snd.h"
-#include "rom_calls.h"
-
-#define NAT_COUNT(a) ((s32)(sizeof(a) / sizeof((a)[0])))
+#include "native/nat_sndcmd.h"
 
 void pp_snd_free(s32 h);
-
-/* The live node of a handle, or NULL (the same lookup as snd_handle_lookup.c). */
-static heap_800992AC_5440 *snd_node_find(s32 h)
-{
-    heap_800992AC_5440 *node;
-    if (h == -1)
-        return NULL;
-    node = snd_node_slot((u32)(h & snd_handle.index_mask));
-    if ((s32)node->tag != h)
-        return NULL;
-    return node;
-}
-
-/* First free block of the command pool, marked busy; NULL when all 128 are busy (the same as snd_cmd_alloc.c). */
-static SndCmdSlot *snd_cmd_take(void)
-{
-    s32 i;
-    for (i = 0; i < NAT_COUNT(arr_80142DD8); i++) {
-        if (arr_80142DD8[i].used == 0) {
-            arr_80142DD8[i].used = 1;
-            arr_80142DD8[i].id = -1;
-            return &arr_80142DD8[i];
-        }
-    }
-    return NULL;
-}
+heap_800992AC_5440 *pp_snd_handle_lookup(s32 h);   /* audio/snd_handle_lookup.c */
+SndCmdSlot *pp_snd_cmd_alloc(void);                /* audio/snd_cmd_alloc.c */
 
 void pp_snd_free(s32 h)
 {
     SndCmdSlot *m = NULL;
     heap_800992AC_5440 *node;
     nat_lock_take(NAT_LOCK_SOUND);
-    node = snd_node_find(h);
+    node = pp_snd_handle_lookup(h);
     if (node != NULL) {
-        m = snd_cmd_take();
+        m = pp_snd_cmd_alloc();
         m->kind = 6;
-        m->value = nat_map_n64(node);
+        snd_cmd_set_node(m, node);
         node->msg_count = (u8)(node->msg_count + 1);
     }
     nat_lock_give(NAT_LOCK_SOUND);

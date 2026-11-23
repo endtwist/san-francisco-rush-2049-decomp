@@ -6,14 +6,14 @@
  * every sound in the playing list whose voice is no longer active is released (snd_node_requeue_state3 if it is looped, snd_node_free
  * otherwise), and the rest are inserted with their snd_priority_calc result stored in the sound. The sounds of the waiting list are inserted
  * likewise, except that those that are not looped lose 1.0 from their start time each frame and are released once it is below -10.0. The
- * tree is then walked in order with snd_voice_rank_apply, and the stop and start commands it queued (arr_80143CF0 and arr_80143AE8) are
+ * tree is then walked in order with snd_voice_rank_apply, and the stop and start commands it queued (snd_stop_queue and snd_start_queue) are
  * sent to the sound command queue. snd_stats holds the playing-list count and the counts of the waiting sounds in state 1 and in other
  * states. In every case it finally calls voices_update under the lock.
  *
  * ROM: 0x80098FB8 (756 bytes)
- * Native: the sounds are heap records (heap_800992AC_5440) reached through the list head words of the model (nat_obj_at); the tree entries are
- * 12-byte records of the array behind snd_priority_tree.nodes (heap_800992AC_960) and the tree root is a typed link. The queued commands are
- * address words of the two arrays; cmd_post takes the command block itself. tree_insert and tree_walk are called directly.
+ * Native: the sounds are heap records (heap_800992AC_5440) reached through the typed heads of the playing and waiting lists; the tree entries are
+ * 12-byte records of the array behind snd_priority_tree.nodes (heap_800992AC_960, made at their address in the array) and the tree root is a typed
+ * link. The queued commands are command block pointers of the two queue arrays. tree_insert and tree_walk are called directly.
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -36,23 +36,6 @@ void pp_tree_insert(unk_80143F58_t *t, heap_800992AC_960 **pp, heap_800992AC_960
 typedef heap_800992AC_5440 SndNode;
 
 void pp_sound_frame_update(void);
-
-static SndNode *node_at(u32 address)
-{
-    return address ? (SndNode *)nat_obj_at(NAT_SID_heap_800992AC_5440, address) : NULL;
-}
-
-/* posts the queued command block (NULL: no block) to the sound thread */
-static void cmd_post(const SndCmdSlot *command)
-{
-    nat_snd_cmd_send(command);
-}
-
-/* the command block a queued address word names (0: none) */
-static const SndCmdSlot *queued_command(u32 address)
-{
-    return address ? (const SndCmdSlot *)nat_map_host(address) : NULL;
-}
 
 /* Gives the sound its priority and files it in the priority tree: the next free 12-byte entry of the tree's array takes the sound. */
 static void sound_tree_insert(SndNode *effect)
@@ -82,7 +65,7 @@ void pp_sound_frame_update(void)
         unk_80143F58.count = 0;
         snd_cmds.stop_count = 0;
         snd_cmds.start_count = 0;
-        for (effect = node_at(snd_playing_list.head); effect != NULL; effect = next) {
+        for (effect = snd_playing_list.head; effect != NULL; effect = next) {
             next = effect->next_node;
             if (!pp_voice_is_active(effect->voice_link)) {
                 if (effect->looped)
@@ -96,7 +79,7 @@ void pp_sound_frame_update(void)
         snd_stats.playing_count = (s32)snd_playing_list.count;
         snd_stats.waiting_other_count = 0;
         snd_stats.waiting_state1_count = 0;
-        for (effect = node_at(list2); effect != NULL; effect = next) {
+        for (effect = snd_wait_list.head; effect != NULL; effect = next) {
             next = effect->next_node;
             if (!effect->looped) {
                 effect->start = effect->start - 1.0f;
@@ -115,9 +98,9 @@ void pp_sound_frame_update(void)
         pp_tree_walk(0, snd_priority_tree_80143F60.root, &rank, pp_snd_voice_rank_apply);
         nat_snd_lock_give();
         for (i = 0; i < snd_cmds.stop_count; i++)
-            cmd_post(queued_command(NAT_AT(arr_80143CF0, i)));
+            nat_snd_cmd_send(NAT_AT(snd_stop_queue.slots, i));
         for (i = 0; i < snd_cmds.start_count; i++)
-            cmd_post(queued_command(NAT_AT(arr_80143AE8, i)));
+            nat_snd_cmd_send(NAT_AT(snd_start_queue.slots, i));
     }
     nat_snd_lock_take();
     pp_voices_update();

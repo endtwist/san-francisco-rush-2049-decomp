@@ -1,8 +1,8 @@
 /*
  * car_model_texture_get — returns the texture id of a car's model.
  *
- * For kind 13 it returns the fixed entry at 0x801428FA, otherwise the u16
- * entry of the table at 0x801427C0 for player * 3.
+ * For kind 13 it returns the fixed entry texframes[157], otherwise the u16
+ * entry of the table texframes for player * 3.
  *
  * ROM: 0x80092B80 (72 bytes)
  */
@@ -13,7 +13,6 @@
 
 u16 car_model_texture_get(s16 car, u8 part);
 
-/* car_model_texture_get @ 0x80092B80 */
 u16 car_model_texture_get(s16 car, u8 part)
 {
     if (part == 13)

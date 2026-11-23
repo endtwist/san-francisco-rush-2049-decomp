@@ -1,7 +1,7 @@
 /*
  * sound_emitter_schedule — steps every sound emitter (a short chain of sounds).
  *
- * Walks the emitter list whose head is at 0x80149868 (next pointer at +0).
+ * Walks the emitter list whose head is event_list.head (next pointer at +0).
  * An emitter holds up to four sound ids (words at +28, -1 = unused), played one
  * after the other; the byte at +24 is the index of the next one, the handle of
  * the current sound is at +56, and +44, +48 and +52 are passed to snd_play as
@@ -10,7 +10,7 @@
  * An emitter is released (its sound freed with snd_free, then event_free
  * called on the emitter) when its stop byte (+14) is set or, before its first
  * sound has started, when its time window (start +16, length +20, on the
- * 14400.0 sound clock 0x80152748) has passed. Otherwise, when its current sound
+ * 14400.0 sound clock `clock`) has passed. Otherwise, when its current sound
  * is gone or has ended (state 2, no pending commands, voice no longer active, in
  * which case snd_node_free frees the sound node), the next id that is not
  * -1 is started with snd_play and the emitter is stored in the new node's +64.
@@ -32,8 +32,8 @@ heap_800992AC_5440 *pp_snd_handle_lookup(s32 h);
 
 void pp_sound_emitter_schedule(void);
 
-/* the record at an N64 address word (the list head and the sound node address the registry hands back are words, not pointers, until the
- * switch) */
+/* the event record at an N64 address word: the head of the event list is an address word of the model (the list is shared with event_alloc,
+ * event_post and event_free, which keep it as words) */
 static heap_800992AC_384 *event_obj(u32 n64)
 {
     return n64 ? (heap_800992AC_384 *)nat_obj_at(NAT_SID_heap_800992AC_384, n64) : NULL;

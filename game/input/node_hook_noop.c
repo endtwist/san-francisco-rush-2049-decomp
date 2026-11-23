@@ -8,9 +8,9 @@
  */
 #include "pp_rt.h"
 
-void pp_node_hook_noop(u32 node);
+void pp_node_hook_noop(const void *node);
 
-void pp_node_hook_noop(u32 node)
+void pp_node_hook_noop(const void *node)
 {
     (void)node;   /* ROM node_hook_noop: jr ra; nop -- no load, no store, v0 untouched */
 }
