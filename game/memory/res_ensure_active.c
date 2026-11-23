@@ -12,7 +12,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 void pp_res_slot_activate(s32 index);
-s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, u32 arena);
+s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, Heap *arena);
 s32 pp_res_slot_find(s32 arg0, s8 arg1);
 
 void pp_res_ensure_active(s32 id);

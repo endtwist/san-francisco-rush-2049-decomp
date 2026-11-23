@@ -41,7 +41,7 @@ s32 pp_res_slot_find(s32 arg0, s8 arg1)
     }
 }
 
-s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, u32 arena);   /* boot/boot_spine.c */
+s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, void *arena);   /* boot/boot_spine.c */
 
 static /* res_ensure_active @ 0x800C9334 */
 void pp_res_ensure_active(s32 id)

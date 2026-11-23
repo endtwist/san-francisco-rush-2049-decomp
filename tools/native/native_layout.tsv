@@ -1644,7 +1644,8 @@ root	unk_80114693		0x80114693	0	1	1	1	be	u8				2
 root	arr_801146A8		0x801146A8	0	4	1	4	be	u32				2
 root	arr_801146AC		0x801146AC	0	4	4	4	be	u32				16
 root	text_801146BC		0x801146BC	0	144	1	144	be	struct	text_801146BC_t			
-root	game_state_flags		0x801146E8	0	4	1	4	be	u32				6
+root	menu_loop_blit		0x801146C4	0	36	1	36	be	struct	BlitDescriptor			
+root	game_state_flags		0x801146E8	0	4	1	4	be	ptr				1000000
 root	unk_801146EC		0x801146EC	0	56	1	56	be	struct	unk_801146EC_t			
 root	first		0x801146F0	0	1	1	1	be	s8				6
 root	unk_801146F4		0x801146F4	0	1	1	1	be	u8				5

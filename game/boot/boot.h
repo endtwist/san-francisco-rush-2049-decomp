@@ -53,6 +53,28 @@ extern int boot_online_on;
 void boot_online_set(int on);
 void boot_online_install(void);
 
+/* ---- the boot spine (boot_spine.c: native C on the typed platform objects of game/native/nat_platform.h) ---------------------------
+ * The machine's first code (ROM 0x80000400) starts the idle thread; every thread is started by a function pointer on a static OSThread,
+ * every queue is a static OSMesgQueue with its own message slots. The queues other units wait on are reached through the accessors below
+ * (one object each; the ROM kept them at fixed addresses of its .bss). */
+void bsp_entry(void);                           /* ROM 0x80000400: start the machine; the idle thread never returns */
+u32  bsp_vi_mode_index(void);                   /* ROM 0x80001DFC: VI mode index of osTvType (NTSC 0, PAL 14, MPAL 28) */
+s32  bsp_game_loop(void);                       /* ROM 0x800FD464: one pass of the game thread */
+s32  bsp_pad_read(void);                        /* ROM 0x800E73D8: read the controllers once per retrace; 1 when read */
+void bsp_vi_tick_start(void);                   /* ROM 0x80001350 viTickStart: restart the frame time measure */
+s32  bsp_inflate(u32 rom, void *dst, u32 alloc);   /* ROM 0x800026C0: DEFLATE stream at cartridge address rom into dst, under the decompressor lock; bytes written (0: lock busy) */
+s32  bsp_lzss(u32 rom, void *dst);                 /* ROM 0x80002660: the game's LZSS stream at cartridge address rom into dst, under the lock */
+OSMesgQueue *boot_frame_queue(void);           /* the main thread's queue: the scheduler's retrace messages and the frame events (60 slots; ROM 0x8002ECF8) */
+OSMesgQueue *boot_event_queue(void);           /* the second event queue of frame_event_dispatch (8 slots; ROM 0x8002ECC0) */
+OSMesgQueue *boot_dma_queue(void);             /* resource DMA completion (8 slots; ROM 0x80035410) */
+OSMesgQueue *boot_pi_queue(void);              /* the inflate input window DMA completion (8 slots; ROM 0x80035428) */
+OSMesgQueue *boot_loader_ready_queue(void);    /* one token while the loader thread is idle (ROM 0x80035440) */
+OSMesgQueue *boot_loader_request_queue(void);  /* a load request for the loader thread: the slot index is in unk_801569AC (ROM 0x80156BB0) */
+OSMesgQueue *boot_sim_queue(void);             /* the simulation thread's scheduler client queue (8 slots; ROM 0x8017A498) */
+OSMesgQueue *boot_si_message_queue(void);      /* the controller (SI) message queue pad_init creates and pad_read, the pak and rumble code wait on (ROM 0x80035458) */
+/* libultra's osTvType (0x80000300): 0 PAL, 1 NTSC, 2 MPAL; the boot info word the power-on sets */
+#define osTvType unk_80000300
+
 /* ---- kernel API used by the hand ports ------------------------------------ */
 /* busy-wait in game code (e.g. game_loop's spin on __osScTaskCount): on the
  * N64 the spinning thread keeps the CPU and hardware time passes; here the

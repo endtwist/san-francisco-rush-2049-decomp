@@ -23,7 +23,6 @@
 #include "native/nat.h"
 #include "native/nat_host.h"
 #include "native/nat_bits.h"
-#include "rom_calls.h"
 u32 pp_heap_alloc(Heap *heap, u32 size);
 u32 pp_heap_alloc_top(Heap *heap, u32 size);
 void pp_scene_reset(void);
@@ -37,6 +36,9 @@ void hud_obj_pool_init(void);
 void pp_player_state_set(s32 player, s32 value);
 void pp_viewport_setup(u32 tv, u32 mode, s32 w, s32 h);
 void pp_heap_system_init(u16 count, u16 a);
+u32 bsp_vi_mode_index(void);   /* boot_spine.c */
+void bsp_vi_tick_start(void);  /* boot_spine.c */
+void bg_gfx_init(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6, u32 s7);   /* boot_gfx.c: the graphics start-up (ROM voice_manager_start) */
 
 #define HEAP_COUNT 50
 #define HEAP_ALIGN 10
@@ -82,7 +84,7 @@ void pp_game_late_init(void)
     while (!boot_info_word())
         {
         }
-    pp_viewport_setup(boot_info_word(), vi_mode_index(), video.width, video.height);
+    pp_viewport_setup(boot_info_word(), bsp_vi_mode_index(), video.width, video.height);
     buffer_a = (u32)pp_heap_alloc(NULL, FRAME_BUFFER_BYTES);
     gfx.dl_buffer = buffer_a;
     pp_heap_block_use_count_adjust(buffer_a, 0);
@@ -108,7 +110,7 @@ void pp_game_late_init(void)
     pp_scene_reset();
     hud_obj_pool_init();
     pp_view_records_reset_all();
-    voice_manager_start(32, 16, 16, 5, 64, 1.0f, 2.0e2f, 0);
+    bg_gfx_init(32, 16, 16, 5, 64, 1.0f, 2.0e2f, 0);
     if (!unk_80156994)
         {
             if (snd_buffers.listener != NULL)
@@ -125,7 +127,7 @@ void pp_game_late_init(void)
     pp_input_and_ctrl_configs_reset();
     pp_player_state_set(-1, 0);
     pp_options_defaults_init();
-    viTickStart();
+    bsp_vi_tick_start();
     if (!unk_801147C0)
         {
             unk_801147C0 = 1;

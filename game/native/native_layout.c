@@ -1646,7 +1646,8 @@ u8 unk_80114693;
 u32 arr_801146A8[1];
 u32 arr_801146AC[4];
 text_801146BC_t text_801146BC;
-u32 game_state_flags;
+BlitDescriptor menu_loop_blit;
+Blit *game_state_flags;
 unk_801146EC_t unk_801146EC;
 s8 first;
 u8 unk_801146F4;
@@ -450033,7 +450034,8 @@ const NatRoot nat_roots[] = {
     { "arr_801146A8", (void *)arr_801146A8, 0x801146A8u, 1, 4, 4, -1, 5, 4 },
     { "arr_801146AC", (void *)arr_801146AC, 0x801146ACu, 4, 4, 4, -1, 5, 4 },
     { "text_801146BC", (void *)&text_801146BC, 0x801146BCu, 1, 144, sizeof(text_801146BC_t), 156, 0, 0 },
-    { "game_state_flags", (void *)&game_state_flags, 0x801146E8u, 1, 4, 4, -1, 5, 4 },
+    { "menu_loop_blit", (void *)&menu_loop_blit, 0x801146C4u, 1, 36, sizeof(BlitDescriptor), 2607, 0, 0 },
+    { "game_state_flags", (void *)&game_state_flags, 0x801146E8u, 1, 4, sizeof(void *), -1, 10, 4 },
     { "unk_801146EC", (void *)&unk_801146EC, 0x801146ECu, 1, 56, sizeof(unk_801146EC_t), 2761, 0, 0 },
     { "first", (void *)&first, 0x801146F0u, 1, 1, 1, -1, 0, 1 },
     { "unk_801146F4", (void *)&unk_801146F4, 0x801146F4u, 1, 1, 1, -1, 1, 1 },
@@ -461349,7 +461351,7 @@ const NatRoot nat_roots[] = {
     { "unk_807E0248", (void *)&unk_807E0248, 0x807E0248u, 1, 4, 4, -1, 8, 4 },
     { "unk_807E0274", (void *)&unk_807E0274, 0x807E0274u, 1, 4, 4, -1, 8, 4 },
 };
-const unsigned nat_nroots = 12959;
+const unsigned nat_nroots = 12960;
 const NatHeapType nat_heap_types[] = {
     { 28, 2554 },
     { 88, 2620 },

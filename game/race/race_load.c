@@ -29,7 +29,7 @@
 #include "rom_calls.h"
 #undef venue_ids_init_and_spawn   /* the converted functions, called directly */
 
-s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, u32 arena);   /* boot/boot_spine.c */
+s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, Heap *arena);   /* boot/boot_spine.c */
 void pp_res_chunks_init(ResTab *table, u32 header);
 s32 pp_strcmp(const u8 *s1, const u8 *s2);   /* game/libc/strcmp.c */
 s32 pp_lookup_with_output(ResTab *table, s32 key, s32 *out);
