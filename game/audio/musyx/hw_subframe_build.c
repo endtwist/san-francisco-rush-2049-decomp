@@ -33,7 +33,7 @@ static AudioBlock *audio_block(u32 k)
 /* the number of blocks built so far in the buffer: the halfword the word hw.sfd_used_ptr points at (hw.sfd_used0 or sfd_used1) */
 #define USED (*hw.sfd_used_ptr)
 
-/* hw_subframe_build @ 0x800139D4 */
+/* hw_subframe_build: closes the current command block and starts the next */
 void pp_hw_subframe_build(u32 output, u16 samples)
 {
     u16 i;
