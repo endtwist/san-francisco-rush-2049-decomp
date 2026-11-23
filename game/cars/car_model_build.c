@@ -23,10 +23,10 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
+#include "native/loaders/nl_objs.h"
 void car_parts_color_set(s16 idx, const u32 *color);
 s32 scene_node_create_owned(s32 id, s16 layer, s16 parent, s32 flags, s16 row, s16 col, s32 dynamic);
-void pp_scene_node_tex_set(s16 node_index, s32 value, s32 word);
+void pp_scene_node_tex_set(s16 node_index, NlTexture *tex, s32 word);   /* render/scene_node_tex_set.c */
 void pp_car_paint_palette_build(s16 index, s16 palette, u8 first, u8 second, u8 third);
 
 void pp_car_model_build(s16 index, s16 palette, s32 mode);
@@ -51,7 +51,7 @@ void pp_car_model_build(s16 index, s16 palette, s32 mode)
     slot->body_10 = scene_node_create_owned(NAT_AT(texframes, resource_index + 1).tex_id_0, palette, (s16)slot->id_0[0], base | 128, index, (s16)-1, mode);
     slot->node = scene_node_create_owned(NAT_AT(texframes, resource_index + 2).tex_id_0, palette, (s16)slot->id_0[0], base | 2637952, index, (s16)-1, mode);
     texture = NAT_AT(arr_80161368, 9);   /* the texture index word of the model file, the tenth halfword of the table */
-    pp_scene_node_tex_set((s16)slot->node, (s32)(nat_map_n64(NAT_AT(arr_80151AE8, texture >> 10).first) + (u32)((texture & 1023) * 36)), -1);
+    pp_scene_node_tex_set((s16)slot->node, &NAT_AT(arr_80151AE8, texture >> 10).first[texture & 1023], -1);
     model = &NAT_AT(models, (s16)slot->node);
     if (!mode) {
         model->v3C = unk_8011AE58.unk_0;
@@ -71,9 +71,9 @@ void pp_car_model_build(s16 index, s16 palette, s32 mode)
     if (unk_80156994 || track_index >= 6) {
         car = index % 13;
         variant = NAT_AT(slots, car).kind_7 == 6 ? car + 1 : 0;
-        pp_scene_node_tex_set((s16)slot->details_1C_[0], nat_map_n64(NAT_AT(texdef_ref, 3 + NAT_AT(car_tex_index, variant * 13 + car)).def), -1);
+        pp_scene_node_tex_set((s16)slot->details_1C_[0], (NlTexture *)NAT_AT(texdef_ref, 3 + NAT_AT(car_tex_index, variant * 13 + car)).def, -1);
     } else {
-        pp_scene_node_tex_set((s16)slot->details_1C_[0], nat_map_n64(NAT_AT(texdef_ref, 16).def), -1);
+        pp_scene_node_tex_set((s16)slot->details_1C_[0], (NlTexture *)NAT_AT(texdef_ref, 16).def, -1);
     }
     if (mode) {
         for (k = 4; k < 9; k++)

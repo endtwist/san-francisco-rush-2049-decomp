@@ -19,16 +19,12 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "render/car_native.h"
-#include "rom_calls.h"
-#undef scene_node_show   /* the converted functions, called directly */
-#undef scene_node_hide
-#undef LookInDir
-#undef mat3_scale
 
 void scene_node_show(s32 node, s32 mode, u32 views);
 void scene_node_hide(s32 node, s32 mode, u32 views);
 void LookInDir(const f32 *dir, f32 (*m)[3]);
 void mat3_scale(const f32 (*src)[3], f32 (*dst)[3], f32 scale);
+s32 model_part_set(u16 id, s16 part, u16 value);   /* render/model_part_set.c */
 
 static s32 pp_visual_show_set(s32 flag, const CarSlot *slot);
 static s32 pp_rand(void);

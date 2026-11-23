@@ -30,8 +30,6 @@
 #include "native/nat_idx.h"
 #include "native/nat_stage.h"
 #include "physics/contact_native.h"
-#include "rom_calls.h"
-#undef phys_contact_apply
 
 _Static_assert(offsetof(Car, BODYRWR_3_z) - offsetof(Car, BODYRWR_0_x) == 11 * sizeof(f32), "Car.BODYRWR is not 12 consecutive floats");
 _Static_assert(offsetof(Car, lastBODYRWR_11) - offsetof(Car, lastBODYRWR_0) == 11 * sizeof(f32), "Car.lastBODYRWR is not 12 consecutive floats");

@@ -47,10 +47,10 @@ s32 pp_hud_speed_bg_anim(Blit *obj)
     pp_text_font_set_locked(nplayers == 1 ? 4 : 1);
     sh = pp_font_char_width(0x38);
     n = nplayers;
-    /* the entry of player idx among n players: 4 entries per player count (flat index n * 4 + idx) */
-    obj->x = (s16)(u16)((u32)NAT_AT(speedo_pos, n * 4 + idx).x - (u32)sh * 2u - 2u);
+    /* the entry of player idx among n players: 4 entries per player count (flat index (n - 1) * 4 + idx) */
+    obj->x = (s16)(u16)((u32)NAT_AT(speedo_pos, (n - 1) * 4 + idx).x - (u32)sh * 2u - 2u);
     n = nplayers;
-    obj->y = (s16)(u16)((u32)(n == 1) + (u32)NAT_AT(speedo_pos, n * 4 + idx).y);
+    obj->y = (s16)(u16)((u32)(n == 1) + (u32)NAT_AT(speedo_pos, (n - 1) * 4 + idx).y);
     obj->state = 100;
     obj->alpha = unk_80116187;
     APPLY(obj);

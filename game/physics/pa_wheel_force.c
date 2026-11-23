@@ -35,10 +35,6 @@
 #include "native/nat_idx.h"
 #include "native/nat_stage.h"
 #include "physics/contact_native.h"
-#include "rom_calls.h"
-#undef mat3_copy              /* the converted functions, called directly */
-#undef car_respawn_start
-#undef snd_play
 
 _Static_assert(offsetof(Car, unk_3AC) - offsetof(Car, unk_3A0) == 3 * sizeof(u32), "the four grid cells of the car are not consecutive");
 _Static_assert(offsetof(Car, sviscode_3) == offsetof(Car, sviscode) + 3 * sizeof(u16), "sviscode");

@@ -31,11 +31,8 @@
 #include "native/nat_args.h"
 #include "native/nat_bounds.h"
 #include "native/nat_idx.h"
-#include "rom_calls.h"
-s32 scene_node_create(s32 id, u32 object, s16 parent, s32 flags);
-#undef vec3_normalize /* the converted functions, called directly */
-#undef LookInDir
-#undef mat3_copy
+s32 scene_node_create(s32 id, Xform *object, s16 parent, s32 flags);   /* render/scene_node_create.c (the hub contract: the transform the node follows) */
+#include "native/nat_host.h"
 
 f32 pp_vec3_normalize(f32 *v);
 void LookInDir(const f32 *dir, f32 (*m)[3]);
@@ -56,13 +53,12 @@ static f32 pp_rand_float_max(f32 max)
 }
 
 /* takes a record of the pool; NULL when it is empty */
+_Static_assert(sizeof(EntityPool) == sizeof(NatPool) && offsetof(EntityPool, active) == offsetof(NatPool, active) && offsetof(EntityPool, free) == offsetof(NatPool, free) &&
+               offsetof(EntityPool, doubly) == offsetof(NatPool, doubly), "EntityPool is not a NatPool");
+
 static EffectEntity *fx_alloc(void)
 {
-    u32 n = obj_pool_alloc(nat_map_n64(&entity_pool));
-
-    if (n == 0)
-        return NULL;
-    return &effect_entities[nat_idx((s32)((n - nat_map_n64(&effect_entities[0])) / 88u), 100)];
+    return (EffectEntity *)nat_pool_alloc((NatPool *)&entity_pool);
 }
 
 /* the position, velocity and lift both objects get; the frame word the object is created with is `frame` */
@@ -90,7 +86,7 @@ static void fx_motion(EffectEntity *o, const CarData *car, u32 type, s16 frame)
 
 static void fx_node(EffectEntity *o, s32 model)
 {
-    s32 h = scene_node_create(model, nat_map_n64(&o->matrix[0]), (s16)-1, 262144);
+    s32 h = scene_node_create(model, (Xform *)o->matrix, (s16)-1, 262144);
 
     o->handle_hi = (s16)((u32)h >> 16);
     o->index = (s16)h;
