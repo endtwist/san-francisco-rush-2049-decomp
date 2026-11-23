@@ -3199,5 +3199,5 @@ Files: the 17 of `rest4_plan.json` lane L03, the new `game/native/nat_queues.h` 
 - `audio_init.c`: `res_request` has no C definition (registry macro), `pp_snd_set_hooks(mxr_ptr(SOUND_HOOKS))` reads the hook table of the image.
 - `playgame_state_change.c`: the private copies of the overlay loader and resource slot code (macrocall 8, `heap_alloc` / `heap_handle_alloc` registry macros, `nat_map_n64` of text page words) are not queue code; their callees (`heap_alloc_at`, `pp_heap_block_size`, hub L07) have no typed interface yet.
 - `hw_ai_thread.c`: `osAiSetNextBuffer` takes the ring buffer's N64 address (heap block of `mx_alloc`); the platform has no AI buffer call.
-- `pak_system_init.c`: `pp_pak_state_reset` and the error callback id take model addresses (L04).
+- `pak_system_init.c`: `pak_insert_poll()` is a registry macro (its C is in the pak lane, L04); `frame_submit_and_poll_inputs.c`: `viUpdateTime()` is the registry glue function of L01. Of the 47 remaining `macrocall` hits, 15 are the typed platform calls whose names equal a registry macro (`osCreateThread`, `osStartThread`, `osMotorInit`, `__osMotorAccess`): the audit pattern counts a name, not an expansion.
 - Placeholder names (`unk_*`, `arr_*`, hex suffixes) stay: a rename is the naming pass over all lanes.
