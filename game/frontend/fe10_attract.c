@@ -20,6 +20,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
+#include "native/nat_level_obj.h"
 #include "native/nat_stage.h"
 #include "camera/camera_native.h"
 #include "rom_calls.h"
@@ -80,14 +81,14 @@ void anim_object_update(EffectNode *task, s32 flag);
 /* the sound routines work on the same pool record as a LevelObject */
 static LevelObject *sound_object(AnimObj *e)
 {
-    return (LevelObject *)nat_ptr(nat_map_n64(e));
+    return level_object_of(e);
 }
 
 /* returns the object to the level-object pool: unlinks it from the active chain (linked backwards from level_obj_pool.active) and pushes it on the free chain */
 static void level_object_release(AnimObj *e)
 {
     LevelObject *node = sound_object(e);
-    LevelObject *cur = level_obj_pool.active;
+    LevelObject *cur = level_object_of(level_obj_pool.active);
     LevelObject *prev = NULL;
 
     while (cur != NULL) {
@@ -99,7 +100,7 @@ static void level_object_release(AnimObj *e)
             break;
         }
         prev = cur;
-        cur = cur->next;
+        cur = level_object_of(cur->next);
     }
     node->next = level_obj_pool.free;
     level_obj_pool.free = node;

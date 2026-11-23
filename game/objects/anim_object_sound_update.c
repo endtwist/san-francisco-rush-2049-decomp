@@ -17,6 +17,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
+#include "native/nat_level_obj.h"
 s32 pp_voice_is_playing(s32 h);
 s32 pp_voice_play_3d(const f32 *pos, u32 a1, f32 volume, f32 a3, f32 x, f32 y, u32 index, u32 other, u32 value, u8 mode);
 void pp_voice_position_set(s32 h, const f32 *p, s32 unused, f32 a, f32 b);
@@ -100,7 +101,7 @@ void pp_anim_object_sound_update(LevelObject *o)
 PPRet pp_thunk_anim_object_sound_update(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
-    pp_anim_object_sound_update((LevelObject *)nat_ptr(a[0].v.i));
+    pp_anim_object_sound_update(level_object_at(a[0].v.i));
     return r;
 }
 const PPPortInfo pp_info_anim_object_sound_update = { "anim_object_sound_update", 0x800BF45Cu, "i", 'v', 32, pp_thunk_anim_object_sound_update, 'o' };
