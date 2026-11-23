@@ -11,19 +11,20 @@
 
 s32 pp_unl_any_track(s32 idx);
 
+/* unl_any_track @ 0x800F7644. The ROM adds idx to the player's 19-byte record without a range check, so an idx outside 0..18 reads the flag
+ * bytes of the neighbouring record; the four records are one run of 76 flag bytes (one byte each, no padding), and a byte past that run is not
+ * state of the model (read as clear). */
 s32 pp_unl_any_track(s32 idx)
 {
+    const u8 *flags = (const u8 *)unlock_tracks;
     s32 found = 0;
     s32 i;
 
-    /* UnlockRec is 19 flags, one byte each (track1..track6, dm1..dm8, stunt1..stunt4, obstacle): the flag is picked by number */
-    if ((u32)idx >= 19)
-        return 0;
     for (i = 0; i < num_humans; i++)
         {
-            const u8 (*flags)[19] = (const u8 (*)[19])&unlock_tracks[i];
+            s32 offset = i * (s32)sizeof(UnlockRec) + idx;
 
-            if ((*flags)[idx])
+            if (offset >= 0 && offset < (s32)sizeof unlock_tracks && flags[offset])
                 found = 1;
         }
     return found;

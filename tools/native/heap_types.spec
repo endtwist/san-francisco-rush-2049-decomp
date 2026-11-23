@@ -1798,6 +1798,8 @@ field heap_800992AC_384 0x28 s32 arg3
 #   the list link words of an event node (+0 next, +4 prev: the free list, then the event list; written by event_alloc / list_insert_before, which are still registry calls and hold N64 addresses)
 field heap_800992AC_384 0x0 u32 link_next
 field heap_800992AC_384 0x4 u32 link_prev
+#   the prev link of an event node is a typed pointer to the previous node (the free list and the event list are doubly linked: game/native/nat_event.h)
+ptrfield heap_800992AC_384 4 heap_800992AC_384
 # ---- round 2 U1-platform-handports
 #   the screen record of the projection helper (title_pos_calc): the second inverse scale at +0x20 is a float (the generated member is a u32)
 extend arr_8017A510

@@ -24,9 +24,10 @@
 #include "native/nat_bounds.h"
 #include <stdarg.h>
 #include "native/nat_lock_ids.h"
+#include "native/nat_event.h"
 #include "rom_calls.h"
 #undef event_post   /* rom_calls.h names every ROM function as a call macro; this file defines it */
-u32 pp_event_alloc(void);
+EventNode *pp_event_alloc(void);
 
 u32 pp_event_post(s32 type, f32 delay, s32 func, s32 data, s32 _a_nargs, ...);
 static u32 cs_body(s32 type, f32 delay, s32 func, s32 data, s32 nargs, const u32 *va);
@@ -48,15 +49,13 @@ u32 pp_event_post(s32 type, f32 delay, s32 func, s32 data, s32 _a_nargs, ...)
  * word at entry sp+0x14+4i). Unfilled argument words are -1; the node is put at the head of the event list and marked active. */
 static u32 cs_body(s32 type, f32 delay, s32 func, s32 data, s32 nargs, const u32 *va)
 {
-    heap_800992AC_384 *ev;
+    EventNode *ev;
     s32 *arg[4];
-    u32 n64;
     s32 i;
     u32 handle;
 
     nat_lock_take(NAT_LOCK_SOUND);
-    n64 = pp_event_alloc();
-    ev = (heap_800992AC_384 *)nat_obj_at(NAT_SID_heap_800992AC_384, n64);
+    ev = pp_event_alloc();
     arg[0] = &ev->arg0;
     arg[1] = &ev->arg1;
     arg[2] = &ev->arg2;
@@ -74,7 +73,7 @@ static u32 cs_body(s32 type, f32 delay, s32 func, s32 data, s32 nargs, const u32
     for (; i < 4; i++)
         *arg[i] = -1;
     ev->link = -1;
-    list_insert_before(0x80149860u, n64, event_list.head);
+    event_list_insert_before(unk_80149860, unk_80149861, &unk_80149864, &event_list.head, &unk_8014986C, ev, event_node_at(event_list.head));
     ev->active = 1;
     handle = ev->handle;
     nat_lock_give(NAT_LOCK_SOUND);
