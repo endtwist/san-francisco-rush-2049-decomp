@@ -27,7 +27,7 @@ void battle_hud_teardown(void);   /* battle overlay (battle/src/battle_core.c) *
 void race_hud_release(void);
 
 /* entry i of the table at 0x80154350 (the INSERT RUMBLE PAK prompt box of player i; the word after the four entries, 0x80154360, is cleared too) */
-static s32 *hud_slot(s32 i)
+static RumbleBoxSlot *hud_slot(s32 i)
 {
     return (i >= 0 && i < 4) ? &rumble_box[i] : NULL;
 }
@@ -44,9 +44,9 @@ void race_hud_release(void)
         if (nplayers > 0) {
             do {
                 s16 node = hud_coin_icon[0].handle;
-                s32 *slot = hud_slot(i);
+                RumbleBoxSlot *slot = hud_slot(i);
                 if (slot != NULL) {
-                    *slot = 0;
+                    slot->box = NULL;
                 }
                 if (node != -1) {
                     scene_node_free(node, 0, 0);
@@ -60,7 +60,7 @@ void race_hud_release(void)
                 i = i + 1;
             } while (i < nplayers);
         }
-        rumble_box[4] = 0;
+        rumble_box[4].box = NULL;
     }
     if (race_hud.blit_standard != 0) {
         RemoveBlit((Blit *)nat_map_host(race_hud.blit_standard));

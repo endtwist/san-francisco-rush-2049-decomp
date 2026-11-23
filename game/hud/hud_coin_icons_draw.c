@@ -9,8 +9,8 @@
  * ROM: 0x800B7A40 (1464 bytes)
  * Native: the icons are hud_coin_icon[player * 2 + k] (the scene-node handle and the Xform the node is drawn with); the anchor of an icon is the entry
  * (players - 1) * 4 + player of coin_pos (battle_coin_pos in the battle mode, game mode 4); the camera record of a player is views[player]; the two
- * resource names are coin_icon_names (addresses of ROM strings, handed on to res_record_find_by_name); the screen point the original kept in
- * its frame (two halfwords at +0xFC) and the count text (+0xF4) are locals at their frame addresses (nat_frame_local).
+ * resource names are coin_icon_names[k].name (pointers to ROM strings, handed on to res_record_find_by_name); the screen point the original kept in
+ * its frame (two halfwords at +0xFC) and the count text (+0xF4) are locals; the profile of a player's coin count is the chain nat_profile_view_of makes from the player's handle.
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -20,7 +20,7 @@
 #include "native/nat_bounds.h"
 #include "native/nat_idx.h"
 #include "native/profile_types.h"
-#include "native/nat_thunk.h"
+#include "native/nat_profile_view.h"
 #include "render/rdl_text.h"
 void pp_text_draw(s16 x, s16 y, const u8 *object);
 void pp_text_color_set(s32 mode);
@@ -41,12 +41,12 @@ s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
 #define TEXT_FMT_COIN_COUNT 0x90        /* offset in hud_text of the coin count format */
 
 /* the profile chain of a player's coin count: the player's profile handle, or the default car of its selector (byte 1 of the first word of the record) */
-static const ProfileOwner *coin_owner(s32 p)
+static const ProfileOwner *coin_owner(ProfileView *view, s32 p)
 {
     const PlayerRec *player = &NAT_AT(players, p);
     const default_car_t *handle = player->handle_48 ? player->handle_48 : &default_car[NAT_IDX(((u32)player->car >> 16) & 0xFFu, 4)];
 
-    return nat_profile_owner_view(nat_map_n64(handle));
+    return nat_profile_view_of(view, handle);
 }
 
 static const SpeedoSlot *anchor_of(s32 players, s32 p)
@@ -84,13 +84,10 @@ s32 pp_hud_coin_icons_draw(s32 arg0)
                 const SpeedoSlot *slot;
 
                 if (icon->handle == -1) {
-                    NatWin name;
                     s32 node;
 
-                    /* the resource name: 32 bytes at the address the table holds (a string of the program data) */
-                    nat_win_open(&name, NAT_AT(coin_icon_names, k), 32);
-                    node = pp_res_record_find_by_name(name.p, 0, (s8)(lang.unk_0_0 - 1), 1);
-                    nat_win_close(&name);
+                    /* the resource name: the string of the program data the table holds */
+                    node = pp_res_record_find_by_name((const u8 *)NAT_AT(coin_icon_names, k).name, 0, (s8)(lang.unk_0_0 - 1), 1);
                     node = scene_node_create(node, &icon->xf, -1, 0);
                     icon->handle = (s16)node;
                     scene_node_hide((u32)(s32)icon->handle, 1, 15);
@@ -110,7 +107,8 @@ s32 pp_hud_coin_icons_draw(s32 arg0)
                     slot = anchor_of(nplayers, p);
                     x = (s16)((nplayers == 1 ? 12 : 8) + slot->x);
                     y = (s16)((u32)step_y(nplayers) * (u32)k + (u32)slot->y);
-                    const RdlArg count_args[] = { { 'i', { .i = (s32)player_coin_count(p, k + 1, coin_owner(p)) } }, { 0, { .i = 0 } } };
+                    ProfileView profile;
+                    const RdlArg count_args[] = { { 'i', { .i = (s32)player_coin_count(p, k + 1, coin_owner(&profile, p)) } }, { 0, { .i = 0 } } };
 
                     pp_text_sprintf(text, &hud_text[TEXT_FMT_COIN_COUNT], count_args);
                     pp_text_color_set(0);

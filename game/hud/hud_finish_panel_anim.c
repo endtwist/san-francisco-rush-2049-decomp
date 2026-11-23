@@ -8,7 +8,7 @@
  *
  * ROM: 0x80105EA8 (2508 bytes)
  * Native: the player records are cars[i] (laps_7E8, slot_7C6, kind), the race records game_car[i], the panel anchors wrong_way_anchor[players - 1].x[i] / .y[i] (the same 32-byte rows), the box handles
- * rumble_box[i] (rumble_box[4] is the cached banner box), the player's race record index is the first byte of players[i].car, the name the string inside the note object the player's handle names,
+ * rumble_box[i].box (rumble_box[4] is the cached banner box; a box pointer one past the table means that no group was free), the player's race record index is the first byte of players[i].car, the name the string inside the note object the player's handle names,
  * the strings the language string tables' entries (native/nat_str.h). The three text buffers (140, 32 and 32 bytes) are plain locals; the format strings are entries of the pool hud_text and the language strings entries of the language string table, handed to the text sprintf callee as typed arguments. The unsigned float conversion
  * is kept as in the original (w2_f2u).
  */
@@ -69,12 +69,6 @@ static const u8 *player_name(s32 player)
     return NAT_AT(players, player).handle_48->object->name;
 }
 
-/* the handle word of a box group the game stores in rumble_box (the position after the table when no group was free) */
-static s32 box_handle(const arr_80116DE4_t *box)
-{
-    return (s32)(box == arr_80116DE4 + 16 ? nat_map_n64(arr_80116DE4) + 16u * 32u : nat_map_n64(box));
-}
-
 /* the m:ss.mmm arguments of a finish time */
 static void time_parts(f32 t, u32 *min, u32 *sec, u32 *ms)
 {
@@ -118,10 +112,10 @@ s32 pp_hud_finish_panel_anim(s32 arg0)
     if (n >= 2 && finished == n && (elimination_rule == 0 || team != 0)) {
         s32 me;
 
-        if (rumble_box[4] == 0) {
+        if (rumble_box[4].box == NULL) {
             s32 half = pp_text_line_height() / 2;
 
-            rumble_box[4] = box_handle(pp_ui_box_create(0x5B, 0x6A - half, 0xE5, half + 0x72, 0xC0, 0, 0, 1));
+            rumble_box[4].box = pp_ui_box_create(0x5B, 0x6A - half, 0xE5, half + 0x72, 0xC0, 0, 0, 1);
         }
         pp_text_color_set(0x16);
         me = slots_80143F54_s1[0].player;
@@ -157,7 +151,7 @@ s32 pp_hud_finish_panel_anim(s32 arg0)
         y = anchor->y[i];
         if (n == 4 && i >= 2)
             y += 12;
-        if (NAT_AT(rumble_box, i) == 0) {
+        if (NAT_AT(rumble_box, i).box == NULL) {
             s32 h = pp_text_line_height() * 3 / 2;
             arr_80116DE4_t *box = pp_ui_box_create(x - 0x45, y - h - 4, x + 0x45, h + y + 4, 0xC0, 0, i * 16, 1);
             u32 color_a = nat_f32_bits(NAT_AT(arr_80116148, i).unk_0);
@@ -165,7 +159,7 @@ s32 pp_hud_finish_panel_anim(s32 arg0)
             u8 first[4] = { (u8)(color_a >> 24), (u8)(color_a >> 16), (u8)(color_a >> 8), (u8)color_a };      /* the colours as the big-endian bytes of their words */
             u8 second[4] = { (u8)(color_b >> 24), (u8)(color_b >> 16), (u8)(color_b >> 8), (u8)color_b };
 
-            NAT_AT(rumble_box, i) = box_handle(box);
+            NAT_AT(rumble_box, i).box = box;
             pp_ui_box_text_pair_set(box, first, second);
         }
         mode = game_mode;

@@ -7,9 +7,8 @@
  * ROM: 0x800CADA4 (2420 bytes)
  * Native: a puff is an EffectEntity of the pool at 0x8013F1E0 (entity_pool, 100 records from 0x8013C378: spec); the cars are cars[] / game_car[]; the
  * resource records of the scene nodes are models[]. The wheel codes the dust puffs follow are the four halfwords cars[].sviscode[]; the wheel
- * positions are the twelve consecutive floats from game_car[].dr_tirepos_0_dr_tirepos (the same idiom as skid_quad_init). vec3_normalize and LookInDir
- * are still registry calls on addresses: the direction and the matrix go through the frame slots of the unconverted port (88-byte frame, direction at
- * offset 12, matrix at 52; audio/nat_frame.h), which disappear when they take the locals.
+ * positions are the twelve consecutive floats from game_car[].dr_tirepos_0_dr_tirepos (the same idiom as skid_quad_init). vec3_normalize, LookInDir and
+ * mat3_copy are direct calls on the locals dir[3] and mat[3][3].
  */
 #include <math.h>
 #include "pp_rt.h"
