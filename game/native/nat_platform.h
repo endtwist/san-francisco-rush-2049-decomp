@@ -8,13 +8,20 @@
  *
  *   threads        osCreateThread / osStartThread / osStopThread / osDestroyThread / osYieldThread / osGetThreadId / osGetThreadPri /
  *                  osSetThreadPri: a deterministic scheduler with libultra's rules (highest priority runs, FIFO among equals, a
- *                  started thread of higher priority preempts the caller, blocking calls switch). One host thread per OSThread but
- *                  exactly one runs at a time (a baton under one mutex): the hand-off order never depends on the host. The host
- *                  program's own thread is the implicit thread of priority 0 (libultra's idle thread): it drives retraces.
+ *                  started or re-prioritised thread of higher priority preempts the caller, a message that wakes a thread of higher
+ *                  priority hands it the processor, blocking calls switch). One host thread per OSThread but exactly one runs at a
+ *                  time (a baton under one mutex): the hand-off order never depends on the host. The host program's own thread is the
+ *                  implicit thread of priority 0 until nat_kernel_run, which takes it out of the scheduling. A thread starts from a
+ *                  function pointer, never from an address.
  *   message queues osCreateMesgQueue / osSendMesg / osJamMesg / osRecvMesg / osSetEventMesg / osViSetEvent: the semantics of
  *                  game/core/os_shim.c (the reference of platform_test) plus real blocking: a blocking call that would block
  *                  parks the thread when another thread can run, and returns -1 (the os_shim answer) when none can.
- *   controllers    osContInit (host controller table: nat_cont_attach), osMotorInit / __osMotorAccess (a host rumble sink with the
+ *   hardware time  nat_hw_step / nat_hw_idle: the processor is infinitely fast, time passes only when every thread waits or one
+ *                  busy-waits. The next event is delivered in this order: an RSP task's completion (a graphics task's RDP part right
+ *                  after), the SI read, then the earliest of the end of the AI buffer (osAiSetNextBuffer's two-entry FIFO), the
+ *                  COUNT == COMPARE timer and the VI retrace; COUNT is the origin plus the fields * 781250. The devices that act on
+ *                  these events (video manager, RSP task interface, PI) are game/native/nat_hw.h.
+ *   controllers    (nat_cont.c, which the production library does not link: the Controller Pak lane defines these names itself) osContInit (host controller table: nat_cont_attach), osMotorInit / __osMotorAccess (a host rumble sink with the
  *                  exact call sequence: nat_rumble_set_sink / nat_rumble_log)
  *   Controller Pak osPfsInitPak / osPfsFileState / osPfsFreeBlocks / osPfsDeleteFile / osPfsReadWriteFile / osPfsAllocateFile /
  *                  osPfsRepairId on a host pak image (32 KB, the libultra page layout: ID page, inode table + backup, directory,
@@ -26,7 +33,7 @@
  *
  * game/core/core.h declares the same names with the same OSMesgQueue / OSIoMesg layout (the host layer of the emulated runtime,
  * which nat.h pulls in through pp_rt.h): either header may come first, the types are defined once (NAT_PLATFORM_TYPES). A program
- * links nat_platform.c or game/core/os_shim.c, never both: the switch removes the second.
+ * links nat_platform.c or game/core/os_shim.c, never both: the runner (tools/playable/run) links the first, the oracle tests the second.
  */
 #ifndef NAT_PLATFORM_H
 #define NAT_PLATFORM_H

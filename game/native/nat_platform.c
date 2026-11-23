@@ -407,18 +407,23 @@ static int32_t send_common(OSMesgQueue *mq, OSMesg msg, int32_t flag, int jam)
     int32_t rc = 0;
     pthread_mutex_lock(&g_mu);
     ensure_init();
-    while (mq->validCount >= mq->msgCount) {
+    for (;;) {
+        if (mq->validCount < mq->msgCount) {
+            put_message(mq, msg, jam);
+            if (wake_one(&mq->mtqueue)) preempt_check();
+            break;
+        }
         if (flag == OS_MESG_BLOCK && other_runnable(g_cur)) {
-            if (park(mq, &mq->fullqueue) < 0) { rc = -1; goto out; }
+            if (park(mq, &mq->fullqueue) < 0) {
+                rc = -1;
+                break;
+            }
             continue;
         }
         if (flag == OS_MESG_BLOCK) warn_block("send");
         rc = -1;
-        goto out;
+        break;
     }
-    put_message(mq, msg, jam);
-    if (wake_one(&mq->mtqueue)) preempt_check();
-out:
     pthread_mutex_unlock(&g_mu);
     return rc;
 }
@@ -431,20 +436,25 @@ int32_t osRecvMesg(OSMesgQueue *mq, OSMesg *msg, int32_t flag)
     int32_t rc = 0;
     pthread_mutex_lock(&g_mu);
     ensure_init();
-    while (mq->validCount == 0) {
+    for (;;) {
+        if (mq->validCount != 0) {
+            if (msg) *msg = mq->msg[mq->first];
+            mq->first = (mq->first + 1) % mq->msgCount;
+            mq->validCount--;
+            if (wake_one(&mq->fullqueue)) preempt_check();
+            break;
+        }
         if (flag == OS_MESG_BLOCK && other_runnable(g_cur)) {
-            if (park(mq, &mq->mtqueue) < 0) { rc = -1; goto out; }
+            if (park(mq, &mq->mtqueue) < 0) {
+                rc = -1;
+                break;
+            }
             continue;
         }
         if (flag == OS_MESG_BLOCK) warn_block("recv");
         rc = -1;
-        goto out;
+        break;
     }
-    if (msg) *msg = mq->msg[mq->first];
-    mq->first = (mq->first + 1) % mq->msgCount;
-    mq->validCount--;
-    if (wake_one(&mq->fullqueue)) preempt_check();
-out:
     pthread_mutex_unlock(&g_mu);
     return rc;
 }
