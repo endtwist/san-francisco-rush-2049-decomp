@@ -11,7 +11,7 @@
  * Native: ordinary C over the native state. The test pattern goes through gfx2d_emit; the strings are entries of the language tables (lang_text.strs, and lang_text.strings with the
  * halfword index of lang_text.header), the format strings are C literals, the text buffers are local arrays, the screen position of title_pos_calc a local s16 pair, and every callee that
  * is native is called directly with native pointers. The anchors the names are projected from are video_nodes[k].pos (player k, and k + 4 for the value column) and video_nodes[11].pos (the
- * title); the two message boxes of the adjust view have their record words in unk_8011AD60.unk_0 / unk_4 (the address of the box record ui_box_create made, 0 while closed), their text heights in video_adjust_box_height
+ * title); the two message boxes of the adjust view have their record words in unk_8011AD60.unk_0 / unk_4 (the box record ui_box_create made, NULL while closed), their text heights in video_adjust_box_height
  * and their text widths in video_adjust_box_width; their on-flags are video_options.adjust_on_1B8 and adjust_on_1BB[1]. The angle limits
  * of the name rows (hidden from 40 to 140 degrees, faded from 20 to 160, highlighted below 90) are the ROM's float constants.
  */
@@ -63,8 +63,8 @@ static s8 *adjust_box_on(int k)
     return k ? &video_options.adjust_on_1BB[1] : &video_options.adjust_on_1B8;
 }
 
-/* the record word of message box k: the address of the box record ui_box_create made, 0 while the box is closed */
-static u32 *adjust_box_word(int k)
+/* the record of message box k: the box ui_box_create made, NULL while the box is closed */
+static arr_80116DE4_t **adjust_box_word(int k)
 {
     return k ? &unk_8011AD60.unk_4 : &unk_8011AD60.unk_0;
 }
@@ -138,14 +138,14 @@ static void adjust_box(int k)
     u32 off = k ? 0x368u : 0x364u;
 
     if (*adjust_box_on(k) != 1) {
-        if (*adjust_box_word(k) != 0) {
-            pp_ui_box_release((arr_80116DE4_t *)nat_map_host(*adjust_box_word(k)));
-            *adjust_box_word(k) = 0;
+        if (*adjust_box_word(k) != NULL) {
+            pp_ui_box_release(*adjust_box_word(k));
+            *adjust_box_word(k) = NULL;
         }
         return;
     }
     font_select(ADJUST_BOX_FONT);
-    if (*adjust_box_word(k) == 0) {
+    if (*adjust_box_word(k) == NULL) {
         s32 lines = (s16)text_wrap_line_count(video_adjust_box_width[k], lang_str(off));
         s32 rows = (s16)(k ? lines + 1 : lines);
         u32 n = (u32)pp_text_line_height();
@@ -154,7 +154,7 @@ static void adjust_box(int k)
         s32 half = w / 2;
 
         video_adjust_box_height[k] = (s16)height;
-        *adjust_box_word(k) = nat_map_n64(pp_ui_box_create(0x98 - half, 0x33, half + 0xA8, height + 0x3B, 0xB0, 0, 0, 0));
+        *adjust_box_word(k) = pp_ui_box_create(0x98 - half, 0x33, half + 0xA8, height + 0x3B, 0xB0, 0, 0, 0);
     }
     pp_text_draw_wrapped(0xA0, 0x37, video_adjust_box_width[k], video_adjust_box_height[k], -1, 0, (u8 *)lang_str(off));
     if (!k)

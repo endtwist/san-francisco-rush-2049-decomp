@@ -27,10 +27,11 @@
 #include "native/nat_buf.h"
 #include "native/nat_host.h"
 #include "native/nat_thunk.h"
+#include "native/loaders/nl_objs.h"
 #include "render/scene_native.h"
 #include "rom_calls.h"
-s32 scene_node_create_for_views(s32 parent, s32 model, s16 view, s32 mask, s32 flags);
-s32 pp_sign_extend_call(u32 value, u32 data, s32 index, u32 flags);
+s32 scene_node_create_for_views(s32 parent, Xform *model, s16 view, s32 mask, s32 flags);
+s32 pp_sign_extend_call(s32 id, Xform *object, s32 index, u32 flags);
 /* rom_calls.h: the registry calls of the callees that are converted; they are called directly here */
 #undef scene_node_hide
 #undef scene_node_show
@@ -46,10 +47,10 @@ void scene_node_show(s32 node, s32 mode, u32 views);
 void scene_node_release(s16 node, s32 free_children);
 void scene_node_release_one(s16 index);
 void scene_node_pose_set(s16 node, const f32 *pos, const f32 *mat);
-void pp_scene_node_tex_set(s16 node_index, s32 value, s32 word);
+void pp_scene_node_tex_set(s16 node_index, NlTexture *tex, s32 word);
 void scene_node_color_set(s16 index, const u32 *color);
 void scene_node_reparent(s16 node, s16 parent);
-void scene_node_fields_1a_1c_set(s32 index, s32 halfword, u32 word);
+void scene_node_fields_1a_1c_set(s32 index, s32 halfword, NodeLights *light);
 void car_parts_color_set(s16 idx, const u32 *color);
 s8 player_state_get(s32 index);
 void pp_car_model_ids_lookup(s16 slot, s16 car, s8 model);
@@ -61,6 +62,7 @@ s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);
 f32 pp_text_scale_get(void);
 void mat3_scale(const f32 (*src)[3], f32 (*dst)[3], f32 scale);
 void mat3_copy(const f32 *src, f32 *dst);
+s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, void *arena);   /* boot/boot_spine.c */
 void mat3_rotate_x(f32 angle, f32 (*uv)[3]);
 void mat3_rotate_y(f32 angle, f32 (*uv)[3]);
 void mat3_rotate_z(f32 angle, f32 (*uv)[3]);
@@ -84,9 +86,6 @@ static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
 #define MATRIX(m) ((f32 (*)[3])(m))
 /* the layer mask value 15 selects every view */
 #define ALL_VIEWS 0xFu
-
-/* the N64 address word of a native object for a callee that still takes one (0: none) */
-static s32 addr_of(const void *p) { return p != NULL ? (s32)nat_map_n64(p) : 0; }
 
 /* the header of the ghost bound to an extra slot, NULL when the slot has none */
 static const GhostHeader *slot_ghost(s32 k)
@@ -152,7 +151,7 @@ s32 fe_car_snd_alloc(s16 car, s16 model, u32 *sound_out)
         car_sound_records[i].car = (s8)car;
     }
     rec = &car_sound_records[i];
-    handle = res_request((u32)model + 0x58, 1, 1, 0, 0);
+    handle = bsp_resource_request((u32)model + 0x58, 1, 1, 0, NULL);
     rec->handle = (u32)handle;
     *sound_out = (u32)handle;
     rec->in_use = 1;
@@ -300,13 +299,13 @@ void fe_car_model(s16 car, s16 slot_arg, u8 red, u8 green, u8 blue, s16 part_tex
     if (cm->tyre != tyre) {
         cm->tyre = tyre;
         if (unk_80156994 == 0 && track_index >= 0 && track_index < 6)
-            pp_scene_node_tex_set((s16)parts->details_1C_[0], addr_of(NAT_AT(texdef_ref, 16).def), -1);
+            pp_scene_node_tex_set((s16)parts->details_1C_[0], (NlTexture *)NAT_AT(texdef_ref, 16).def, -1);
         else
-            pp_scene_node_tex_set((s16)parts->details_1C_[0], addr_of(NAT_AT(texdef_ref, tyre + 3).def), -1);
+            pp_scene_node_tex_set((s16)parts->details_1C_[0], (NlTexture *)NAT_AT(texdef_ref, tyre + 3).def, -1);
     }
     if (unk_80156994 == 0) {
         if (track_index >= 0 && track_index < 6)
-            pp_scene_node_tex_set((s16)parts->details_1C_[0], addr_of(NAT_AT(texdef_ref, 16).def), -1);
+            pp_scene_node_tex_set((s16)parts->details_1C_[0], (NlTexture *)NAT_AT(texdef_ref, 16).def, -1);
     }
     {
         s32 row = CARS_PER_PLAYER * (1 + slot) + model;
@@ -415,7 +414,7 @@ void fe_car_stats(s32 player)
     if (car_select_title_node == -1) {
         s32 language = (s8)(lang.unk_0_0 - 1);
         s32 title = pp_res_record_find_by_name(&car_select_text[0x200], 0, (s8)language, 1);
-        u32 header = scene_node_create_for_views((u32)title, (u32)addr_of(NAT_AT(models, (s16)parts->id_0[0]).obj), ALL_VIEWS, 0xFFFFFFFFu, 0);
+        u32 header = scene_node_create_for_views(title, NAT_AT(models, (s16)parts->id_0[0]).obj, ALL_VIEWS, (s32)0xFFFFFFFFu, 0);
 
         car_select_title_node = (s32)header;
         scene_node_hide((s32)header, 1, ALL_VIEWS);
@@ -461,7 +460,6 @@ void fe_car_stats(s32 player)
                 s32 language;
                 s32 title;
                 u32 node;
-                u32 text_addr;
 
                 nat_sprintf((char *)text, (const char *)nat_ptr(NAT_AT(car_stat_format, (s16)kind)), value + 1);
                 if (bar->node != -1) {
@@ -470,12 +468,9 @@ void fe_car_stats(s32 player)
                     bar->value = (s16)0xFFFF;
                 }
                 language = (s8)(lang.unk_0_0 - 1);
-                text_addr = nat_local_addr(text, sizeof text);
-                (void)text_addr;
                 title = pp_res_record_find_by_name(text, 0, (s8)language, 1);
-                nat_local_release(text);
                 /* 0x8008E398 returns 0x8008E26C's v0 (registry sig says 'v') */
-                node = pp_sign_extend_call((u32)title, (u32)addr_of(&bar->xf), 0xFFFFFFFFu, 0);
+                node = pp_sign_extend_call(title, &bar->xf, (s32)0xFFFFFFFFu, 0);
                 bar->node = (s16)node;
                 scene_node_hide(bar->node, 1, ALL_VIEWS);
                 if (nplayers == 1) {
@@ -504,7 +499,7 @@ void fe_car_stats(s32 player)
             }
             scene_node_reparent(bar->node, (s16)car_select_title_node);
             scene_node_show(bar->node, 0, view_mask);
-            scene_node_fields_1a_1c_set(bar->node, 1, (u32)addr_of(&car_stat_lights[selected]));
+            scene_node_fields_1a_1c_set(bar->node, 1, &car_stat_lights[selected]);
         }
     }
 }

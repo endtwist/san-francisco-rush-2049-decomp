@@ -10831,7 +10831,7 @@ struct fe_ovl_803B4638_t {
     f32 mode_select_z;  /* N64 +0x14 */
 };
 
-/* fe_ovl_t: 84 bytes native, 9796 bytes N64 */
+/* fe_ovl_t: 96 bytes native, 9796 bytes N64 */
 struct fe_ovl_t {
     u32 main_menu_snap;  /* N64 +0xD3C */
     f32 main_menu_scale;  /* N64 +0xD40 */
@@ -10845,13 +10845,13 @@ struct fe_ovl_t {
     u32 track_select_snap_rows;  /* N64 +0x1A08 */
     f32 track_select_row_scale;  /* N64 +0x1A0C */
     f32 track_select_row_pitch;  /* N64 +0x1A10 */
-    u32 track_select_blit;  /* N64 +0x1FC0 */
+    Blit *track_select_blit;  /* N64 +0x1FC0 */
     u8 track_select_set_up;  /* N64 +0x1FC4 */
     s32 track_select_vertex_rows;  /* N64 +0x1FC8 */
     f32 track_select_phase;  /* N64 +0x1FD0 */
     s32 track_select_name_object;  /* N64 +0x2574 */
-    u32 track_select_venue_sound;  /* N64 +0x2578 */
-    u32 track_select_venue_sound_2;  /* N64 +0x257C */
+    Blit *track_select_venue_sound;  /* N64 +0x2578 */
+    Blit *track_select_venue_sound_2;  /* N64 +0x257C */
     f32 track_select_sky_angle;  /* N64 +0x2580 */
     f32 track_select_spin;  /* N64 +0x2640 */
 };
@@ -26729,10 +26729,10 @@ struct unk_8011ACA0_t {
     u32 unk_38[4];  /* N64 +0x38 */
 };
 
-/* unk_8011AD60_t: 12 bytes native, 47 bytes N64 */
+/* unk_8011AD60_t: 24 bytes native, 47 bytes N64 */
 struct unk_8011AD60_t {
-    u32 unk_0;  /* N64 +0x0 */
-    u32 unk_4;  /* N64 +0x4 */
+    arr_80116DE4_t *unk_0;  /* N64 +0x0 */
+    arr_80116DE4_t *unk_4;  /* N64 +0x4 */
     union { u16 unk_2C_; struct { u8 unk_2D; u8 unk_2C; }; };  /* N64 +0x2C */
     u8 unk_2E_;  /* N64 +0x2E */
 };

@@ -3930,3 +3930,10 @@ ptrglobal frame_dl_start GfxCmd
 # ---- rest3 lane L06 (camera): the camera list (anim_object_start, camera_list_clear, camera_scene_dir_get) holds the camera objects
 #   (AnimObj records of the level object pool) themselves
 ptrfield camera_list_8013C300_t 0 AnimObj
+# ---- rest4 lane L13 (frontend, part 1): words that hold the address of an object the code in game/frontend makes and frees itself
+#   the SELECT TRACK screen's blit and the two venue sound blits; the adjust view's two message boxes
+ptrfield fe_ovl_t 0x1FC0 Blit
+ptrfield fe_ovl_t 0x2578 Blit
+ptrfield fe_ovl_t 0x257C Blit
+ptrfield unk_8011AD60_t 0 arr_80116DE4_t
+ptrfield unk_8011AD60_t 4 arr_80116DE4_t

@@ -9,7 +9,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_language.h"
-#include "rom_calls.h"
+s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, void *arena);
 void pp_lang_text_parse(void);
 void pp_lang_update(void);
 void pp_res_slot_activate(s32 index);
@@ -22,7 +22,7 @@ void pp_lang_init(void)
         unk_80118EE4 = 1;
         nat_language_set(0);
         unk_80140A10 = unk_8002E860;
-        unk_80140AF0 = res_request((s32)unk_8002E860, 0, 0, 0, 0);
+        unk_80140AF0 = bsp_resource_request((u32)unk_8002E860, 0, 0, 0, NULL);
         pp_res_slot_activate(unk_80140AF0);
         pp_lang_text_parse();
         pp_lang_update();

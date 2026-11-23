@@ -15930,7 +15930,7 @@ _Static_assert(offsetof(fe_ovl_803B4638_t, mode_select_spacing) == 8, "fe_ovl_80
 _Static_assert(offsetof(fe_ovl_803B4638_t, mode_select_x0) == 12, "fe_ovl_803B4638_t.mode_select_x0");
 _Static_assert(offsetof(fe_ovl_803B4638_t, mode_select_y0) == 16, "fe_ovl_803B4638_t.mode_select_y0");
 _Static_assert(offsetof(fe_ovl_803B4638_t, mode_select_z) == 20, "fe_ovl_803B4638_t.mode_select_z");
-_Static_assert(sizeof(fe_ovl_t) == 84, "fe_ovl_t size");
+_Static_assert(sizeof(fe_ovl_t) == 96, "fe_ovl_t size");
 _Static_assert(offsetof(fe_ovl_t, main_menu_snap) == 0, "fe_ovl_t.main_menu_snap");
 _Static_assert(offsetof(fe_ovl_t, main_menu_scale) == 4, "fe_ovl_t.main_menu_scale");
 _Static_assert(offsetof(fe_ovl_t, main_menu_spacing) == 8, "fe_ovl_t.main_menu_spacing");
@@ -15944,14 +15944,14 @@ _Static_assert(offsetof(fe_ovl_t, track_select_snap_rows) == 36, "fe_ovl_t.track
 _Static_assert(offsetof(fe_ovl_t, track_select_row_scale) == 40, "fe_ovl_t.track_select_row_scale");
 _Static_assert(offsetof(fe_ovl_t, track_select_row_pitch) == 44, "fe_ovl_t.track_select_row_pitch");
 _Static_assert(offsetof(fe_ovl_t, track_select_blit) == 48, "fe_ovl_t.track_select_blit");
-_Static_assert(offsetof(fe_ovl_t, track_select_set_up) == 52, "fe_ovl_t.track_select_set_up");
-_Static_assert(offsetof(fe_ovl_t, track_select_vertex_rows) == 56, "fe_ovl_t.track_select_vertex_rows");
-_Static_assert(offsetof(fe_ovl_t, track_select_phase) == 60, "fe_ovl_t.track_select_phase");
-_Static_assert(offsetof(fe_ovl_t, track_select_name_object) == 64, "fe_ovl_t.track_select_name_object");
-_Static_assert(offsetof(fe_ovl_t, track_select_venue_sound) == 68, "fe_ovl_t.track_select_venue_sound");
-_Static_assert(offsetof(fe_ovl_t, track_select_venue_sound_2) == 72, "fe_ovl_t.track_select_venue_sound_2");
-_Static_assert(offsetof(fe_ovl_t, track_select_sky_angle) == 76, "fe_ovl_t.track_select_sky_angle");
-_Static_assert(offsetof(fe_ovl_t, track_select_spin) == 80, "fe_ovl_t.track_select_spin");
+_Static_assert(offsetof(fe_ovl_t, track_select_set_up) == 56, "fe_ovl_t.track_select_set_up");
+_Static_assert(offsetof(fe_ovl_t, track_select_vertex_rows) == 60, "fe_ovl_t.track_select_vertex_rows");
+_Static_assert(offsetof(fe_ovl_t, track_select_phase) == 64, "fe_ovl_t.track_select_phase");
+_Static_assert(offsetof(fe_ovl_t, track_select_name_object) == 68, "fe_ovl_t.track_select_name_object");
+_Static_assert(offsetof(fe_ovl_t, track_select_venue_sound) == 72, "fe_ovl_t.track_select_venue_sound");
+_Static_assert(offsetof(fe_ovl_t, track_select_venue_sound_2) == 80, "fe_ovl_t.track_select_venue_sound_2");
+_Static_assert(offsetof(fe_ovl_t, track_select_sky_angle) == 88, "fe_ovl_t.track_select_sky_angle");
+_Static_assert(offsetof(fe_ovl_t, track_select_spin) == 92, "fe_ovl_t.track_select_spin");
 _Static_assert(sizeof(fe_ovl_803B9A84_t) == 24, "fe_ovl_803B9A84_t size");
 _Static_assert(offsetof(fe_ovl_803B9A84_t, track_select_list_speed) == 0, "fe_ovl_803B9A84_t.track_select_list_speed");
 _Static_assert(offsetof(fe_ovl_803B9A84_t, track_select_row_speed) == 4, "fe_ovl_803B9A84_t.track_select_row_speed");
@@ -45427,11 +45427,11 @@ _Static_assert(offsetof(unk_8011ACA0_t, unk_4) == 4, "unk_8011ACA0_t.unk_4");
 _Static_assert(offsetof(unk_8011ACA0_t, unk_14) == 20, "unk_8011ACA0_t.unk_14");
 _Static_assert(offsetof(unk_8011ACA0_t, unk_28) == 40, "unk_8011ACA0_t.unk_28");
 _Static_assert(offsetof(unk_8011ACA0_t, unk_38) == 56, "unk_8011ACA0_t.unk_38");
-_Static_assert(sizeof(unk_8011AD60_t) == 12, "unk_8011AD60_t size");
+_Static_assert(sizeof(unk_8011AD60_t) == 24, "unk_8011AD60_t size");
 _Static_assert(offsetof(unk_8011AD60_t, unk_0) == 0, "unk_8011AD60_t.unk_0");
-_Static_assert(offsetof(unk_8011AD60_t, unk_4) == 4, "unk_8011AD60_t.unk_4");
-_Static_assert(offsetof(unk_8011AD60_t, unk_2C_) == 8, "unk_8011AD60_t.unk_2C_");
-_Static_assert(offsetof(unk_8011AD60_t, unk_2E_) == 10, "unk_8011AD60_t.unk_2E_");
+_Static_assert(offsetof(unk_8011AD60_t, unk_4) == 8, "unk_8011AD60_t.unk_4");
+_Static_assert(offsetof(unk_8011AD60_t, unk_2C_) == 16, "unk_8011AD60_t.unk_2C_");
+_Static_assert(offsetof(unk_8011AD60_t, unk_2E_) == 18, "unk_8011AD60_t.unk_2E_");
 _Static_assert(sizeof(unk_8011AE5C_t) == 36, "unk_8011AE5C_t size");
 _Static_assert(offsetof(unk_8011AE5C_t, unk_0) == 0, "unk_8011AE5C_t.unk_0");
 _Static_assert(offsetof(unk_8011AE5C_t, unk_4) == 3, "unk_8011AE5C_t.unk_4");
@@ -233134,13 +233134,13 @@ const NatMember nat_members[] = {
     { 6664, offsetof(fe_ovl_t, track_select_snap_rows), 1, 4, 5, 4, -1, "track_select_snap_rows" },
     { 6668, offsetof(fe_ovl_t, track_select_row_scale), 1, 4, 8, 4, -1, "track_select_row_scale" },
     { 6672, offsetof(fe_ovl_t, track_select_row_pitch), 1, 4, 8, 4, -1, "track_select_row_pitch" },
-    { 8128, offsetof(fe_ovl_t, track_select_blit), 1, 4, 5, 4, -1, "track_select_blit" },
+    { 8128, offsetof(fe_ovl_t, track_select_blit), 1, 4, 10, 4, 2396, "track_select_blit" },
     { 8132, offsetof(fe_ovl_t, track_select_set_up), 1, 1, 1, 1, -1, "track_select_set_up" },
     { 8136, offsetof(fe_ovl_t, track_select_vertex_rows), 1, 4, 4, 4, -1, "track_select_vertex_rows" },
     { 8144, offsetof(fe_ovl_t, track_select_phase), 1, 4, 8, 4, -1, "track_select_phase" },
     { 9588, offsetof(fe_ovl_t, track_select_name_object), 1, 4, 4, 4, -1, "track_select_name_object" },
-    { 9592, offsetof(fe_ovl_t, track_select_venue_sound), 1, 4, 5, 4, -1, "track_select_venue_sound" },
-    { 9596, offsetof(fe_ovl_t, track_select_venue_sound_2), 1, 4, 5, 4, -1, "track_select_venue_sound_2" },
+    { 9592, offsetof(fe_ovl_t, track_select_venue_sound), 1, 4, 10, 4, 2396, "track_select_venue_sound" },
+    { 9596, offsetof(fe_ovl_t, track_select_venue_sound_2), 1, 4, 10, 4, 2396, "track_select_venue_sound_2" },
     { 9600, offsetof(fe_ovl_t, track_select_sky_angle), 1, 4, 8, 4, -1, "track_select_sky_angle" },
     { 9792, offsetof(fe_ovl_t, track_select_spin), 1, 4, 8, 4, -1, "track_select_spin" },
     { 3544, offsetof(fe_ovl_803B9A84_t, track_select_list_speed), 1, 4, 8, 4, -1, "track_select_list_speed" },
@@ -260351,8 +260351,8 @@ const NatMember nat_members[] = {
     { 20, offsetof(unk_8011ACA0_t, unk_14), 5, 4, 5, 4, -1, "unk_14" },
     { 40, offsetof(unk_8011ACA0_t, unk_28), 8, 2, 2, 2, -1, "unk_28" },
     { 56, offsetof(unk_8011ACA0_t, unk_38), 4, 4, 5, 4, -1, "unk_38" },
-    { 0, offsetof(unk_8011AD60_t, unk_0), 1, 4, 5, 4, -1, "unk_0" },
-    { 4, offsetof(unk_8011AD60_t, unk_4), 1, 4, 5, 4, -1, "unk_4" },
+    { 0, offsetof(unk_8011AD60_t, unk_0), 1, 4, 10, 4, 194, "unk_0" },
+    { 4, offsetof(unk_8011AD60_t, unk_4), 1, 4, 10, 4, 194, "unk_4" },
     { 44, offsetof(unk_8011AD60_t, unk_2C_), 1, 2, 3, 2, -1, "unk_2C_" },
     { 46, offsetof(unk_8011AD60_t, unk_2E_), 1, 1, 1, 1, -1, "unk_2E_" },
     { 0, offsetof(unk_8011AE5C_t, unk_0), 3, 1, 1, 1, -1, "unk_0" },

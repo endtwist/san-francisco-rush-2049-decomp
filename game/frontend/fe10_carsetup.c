@@ -43,6 +43,7 @@ void pp_car_model_tables_init(s32 for_game);
 void pp_view_frame_quads_create(void);
 arr_80116DE4_t *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
 void mat3_copy(const f32 *src, f32 *dst);
+s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, void *arena);   /* boot/boot_spine.c */
 s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);
 s32 pp_sign_extend_call(u32 value, u32 data, s32 index, u32 flags);
 void scene_node_hide(s32 node, s32 mode, u32 views);
@@ -136,7 +137,7 @@ static void owner_table_set(s32 index, u32 handle)
 
 static u32 req(u32 id)
 {
-    return res_request(id, 0, 0, 0, 0);
+    return (u32)bsp_resource_request(id, 0, 0, 0, NULL);
 }
 
 void fe_car_setup(void)
