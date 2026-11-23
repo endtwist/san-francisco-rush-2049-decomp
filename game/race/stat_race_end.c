@@ -41,8 +41,9 @@ static void poison_bytes(u32 address, u32 size)
 void stat_race_end(s32 index);
 
 /* heap_find @ 0x80095F8C: the last heap on the chain whose [first block, end) holds addr */
-static Heap *heap_find_in(u32 addr)
+static Heap *heap_find_in(const void *payload)
 {
+    u32 addr = nat_map_n64(payload);
     Heap *found = NULL;
     Heap *h;
 
@@ -53,9 +54,10 @@ static Heap *heap_find_in(u32 addr)
 }
 
 /* heap_block_find @ 0x80095EF4: the block of `heap` with the given tag whose payload holds addr (an address inside a handle
- * table's slot array is a handle: the payload address is the word in the slot) */
-static Block *block_find(Heap *heap, u32 addr, s32 tag)
+ * table's slot array is a handle: the payload address is the word in the slot); `payload` is the pointer the caller holds */
+static Block *block_find(Heap *heap, const void *payload, s32 tag)
 {
+    u32 addr = nat_map_n64(payload);
     u32 count = (u32)heap->tbl_count;
     u32 slots = heap->tbl_slots ? nat_map_n64(heap->tbl_slots) : 0;
     u32 next = heap->tbl_next ? nat_map_n64(heap->tbl_next) : 0;
@@ -84,9 +86,8 @@ static Block *block_find(Heap *heap, u32 addr, s32 tag)
 /* heap_free @ 0x80095FD8 (the private copy of this file): free the block of the tag that holds `payload`, merging free neighbours */
 static void heap_free_block(const void *payload, s32 tag)
 {
-    u32 address = nat_map_n64(payload);
-    Heap *heap = heap_find_in(address);
-    Block *block = block_find(heap, address, tag);
+    Heap *heap = heap_find_in(payload);
+    Block *block = block_find(heap, payload, tag);
     Block *next;
     Block *prev;
 
