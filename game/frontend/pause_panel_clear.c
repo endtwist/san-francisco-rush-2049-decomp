@@ -14,8 +14,6 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
-#undef RemoveBlit
 void RemoveBlit(Blit *blit);
 void pp_profile_options_sync(ProfileRef *handle);
 void pp_ui_boxes_release_all(s32 arg0);

@@ -7,8 +7,8 @@
  * ROM: 0x800F0914 (1584 bytes)
  *
  * Native: the five text rows are StandingsText (10 bytes each, heap_types.spec; the original's sprintf wrote them through the table's own address), the ids and
- * times of the records are rank_ids[group].id[] / rank_weights[group].weight[], a name is the N64 address the text callees take (a row of name_table, an entry of
- * the table of random names, or the name inside the note object a player handle names), sprintf is still the host callee (registry call on the row's N64 address and the ROM format string, "%01d:%02d.%03d" in both cases); nat_sprintf replaces it at the switch.
+ * times of the records are rank_ids[group].id[] / rank_weights[group].weight[], a name is a string pointer (a row of name_table, an entry of
+ * the table of random names, or the name inside the profile slot a player handle names; the id of such a record is the handle's address), the time is formatted by the text sprintf into the row ("%01d:%02d.%03d" in both cases).
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -18,13 +18,13 @@
 #include "native/nat_idx.h"
 #include "native/nat_str.h"
 #include "render/rdl_text.h"
-#include "rom_calls.h"
 void pp_ui_box_move_record(const arr_80116DE4_t *box, s32 x1, s32 y1, s32 x2, s32 y2);    /* frontend/ui_box_move.c */
 
 s32 pp_text_font_set(s32 selection);
 s16 pp_text_line_height(void);
 
 s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
+s32 pp_text_width(const u8 *str, s16 maxlen);   /* frontend/text_width.c */
 
 /* IDO cvt.w.s-based float -> u32 (see header) */
 static u32 w2_f2u(f32 x)
@@ -83,7 +83,7 @@ void pp_results_standings_text(void)
             if ((u32)e < 0x15u)
                 standings_names[i].name = NAT_AT(name_table, e).chars;
             else
-                standings_names[i].name = (u8 *)nat_map_host(nat_peek_u32((u32)e) + 0x14u);      /* the slot a player handle names: the name inside its note object */
+                standings_names[i].name = ((const ProfileRef *)nat_map_host((u32)e))->slot->name;      /* the slot a player handle names: the name inside its profile slot */
             t = NAT_AT(rank_weights[NAT_IDX(row, 12)].weight, kind * 5 + i);
             secs = w2_f2u(t);
             seed = secs;
@@ -102,8 +102,8 @@ void pp_results_standings_text(void)
     pp_text_font_set(0xDu);
     nat_text_lock_give();
     {
-        u32 obj = nat_be32(lang_text.strings, (u32)nat_be16(lang_text.header, 0x36) * 4u + (u32)(results.record_kind * 4));
-        s32 width = text_width(obj, -1);
+        const u8 *obj = nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 0x36) * 4u + (u32)(results.record_kind * 4));
+        s32 width = pp_text_width(obj, -1);
         s32 sum = pp_text_line_height();
         s32 half = width / 2;
 

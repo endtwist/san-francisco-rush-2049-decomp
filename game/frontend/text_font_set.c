@@ -5,15 +5,15 @@
  * 22 + font), requesting and activating them when absent.
  *
  * ROM: 0x800B4200 (232 bytes)
- * Native: the font number, the two resource slots and the load flags word are text.font, text.font_slot, text.tex_slot and unk_80114740 of native/types.h.
+ * Native: the font number and the two resource slots are text.font, text.font_slot and text.tex_slot of native/types.h; the resources are requested from the loader directly (bsp_resource_request).
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "rom_calls.h"
 #include "frontend/text_native.h"
 
 void pp_res_slot_activate(s32 index);   /* memory/res_slot_activate.c */
 s32 pp_res_slot_find(s32 arg0, s8 arg1);   /* memory/res_slot_find.c */
+s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, u32 arena);   /* boot/boot_spine.c: the resource loader's front end */
 
 s32 pp_text_font_set(s32 selection)
 {
@@ -22,12 +22,12 @@ s32 pp_text_font_set(s32 selection)
     if (selection != -1) {
         text.font_slot = pp_res_slot_find(text.font + 38, -1);
         if (text.font_slot < 0) {
-            text.font_slot = res_request(text.font + 38, 0, 0, 1, 0);
+            text.font_slot = bsp_resource_request((u32)(text.font + 38), 0, 0, 1, 0);
             pp_res_slot_activate(text.font_slot);
         }
         text.tex_slot = pp_res_slot_find(text.font + 22, -1);
         if (text.tex_slot < 0) {
-            text.tex_slot = res_request(text.font + 22, 0, 0, 0, unk_80114740);
+            text.tex_slot = bsp_resource_request((u32)(text.font + 22), 0, 0, 0, 0);   /* the arena word of the ROM (0x80114740) is a constant 0: the default heap */
             pp_res_slot_activate(text.tex_slot);
         }
         pp_text_font_tables_refresh(old != selection);

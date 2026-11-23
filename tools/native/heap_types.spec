@@ -2717,7 +2717,8 @@ extend fe_ovl
   main_menu_style   3428 u32
 #   the table of the main menu's row names (eight addresses of the resource names a row's string id indexes; 0x803B65F0), the button sequence of the
 #   cheat code the menu arms (0x803B41D4, 41 words: the count in the first, then the press and hold masks of each step).
-array menu_row_names 0x803B65F0 u32 8 fixed
+global menu_row_names 0x803B65F0 ptr 8
+ptrglobal menu_row_names u8
 #   the constants of the main menu layout (frontend overlay rodata, 0x803B93C4..0x803B93FC: f32)
 struct MenuConsts 60
   ease_rate        0  f32
@@ -2769,7 +2770,8 @@ struct ModeRecord 64
   highlight 8  f32
   xf        12 Xform
 root mode_records 0x803B42F4 ModeRecord 13 fixed
-array mode_names 0x803B42D4 u32 8 fixed
+global mode_names 0x803B42D4 ptr 8
+ptrglobal mode_names u8
 #   which mode is enabled for a player count: one byte per [(players - 1) * 7 + mode], players 1 to 4 (the ROM indexes from 0x803B4679 with players * 7 + mode)
 array mode_enabled 0x803B4680 s8 28 fixed
 extend fe_ovl_803B4638
@@ -2779,6 +2781,11 @@ global mode_select_depth 0x803B4650 f32
 global mode_select_style 0x803B46A4 u32
 #   the blit descriptor of the screen's sound (0x803B4654: one 36-byte descriptor NewMultiBlit reads)
 global mode_select_blit 0x803B4654 BlitDescriptor
+#   (rest4 L14) the sound blit chain of the SELECT MODE screen and the main menu: NewMultiBlit answers a Blit
+global mode_screenobj 0x803B467C ptr
+ptrglobal mode_screenobj Blit
+global menu_obj 0x803B65E0 ptr
+ptrglobal menu_obj Blit
 #   the constants of the screen's layout (frontend overlay rodata from 0x803B951C: f32)
 struct ModeConsts 44
   angle_offset 0  f32
@@ -2805,15 +2812,18 @@ root mode_names_text 0x803B8864 ModeNames 1 fixed
 #   the front-end overlay's start-up, title and after-title screens (boot/boot_frontend.c): flags, handles, blit descriptors (36-byte records NewMultiBlit
 #   reads: two for the start-up jingle screen, one for the title, three for the after-title screen) and texts (ROM data read as strings)
 global startup_blits 0x803B4284 BlitDescriptor 2
-global startup_jingle 0x803B42CC u32
+global startup_jingle 0x803B42CC ptr
+ptrglobal startup_jingle Blit
 global startup_jingle_started 0x803B42D0 u8
 global title_choice 0x803B839C s8
 global title_pak_count 0x803B83A0 u8
 global title_blit 0x803B83A4 BlitDescriptor
-global title_music 0x803B83C8 u32
+global title_music 0x803B83C8 ptr
+ptrglobal title_music Blit
 global after_title_blits 0x803B6A78 BlitDescriptor 3
 global after_title_started 0x803B6AE4 u32
-global after_title_music 0x803B6AE8 u32
+global after_title_music 0x803B6AE8 ptr
+ptrglobal after_title_music Blit
 global after_title_flag 0x803B6AEC s32
 global main_menu_exit_blend 0x803B9400 f32
 array menu_row_enabled 0x803B65E4 s8 10 fixed
@@ -3825,7 +3835,8 @@ root ai_base 0x80154138 AiVec3 6 fixed
 #   the screen's blit descriptor (0x803B5D2C), the panel height for n players (the word 96 * (n - 1) after 0x803B5D5C), the table of the 12 texture-name pointers the rows are
 #   made from (0x803B46DC) and the texture names of the panel's four fixed texts
 root players_blit 0x803B5D2C BlitDesc 1 fixed
-array row_names 0x803B46DC u32 12 fixed
+global row_names 0x803B46DC ptr 12
+ptrglobal row_names u8
 #   (the panel's title text, 16 bytes, is players_text[0x38])
 struct PlayersNames 16
   cursor  0 u8[8]
@@ -3911,6 +3922,7 @@ ptrfield pause_panel_t 0xC0 Blit
 ptrfield pause_panel_t 0xC4 Blit
 ptrfield pause_panel_t 0xC8 Blit
 ptrfield options_menu_t 0x8C Blit
+ptrfield options_menu_t 0x98 arr_80116DE4_t
 global players_hud_blit 0x801541A4 ptr
 ptrglobal players_hud_blit Blit
 global snd_1148CC 0x801148CC ptr
@@ -4232,3 +4244,19 @@ ptrfield fe_ovl_t 0x257C Blit
 ptrfield unk_8011AD60_t 0 arr_80116DE4_t
 ptrfield unk_8011AD60_t 4 arr_80116DE4_t
 ptrfield audio_options_t 0x18E arr_80116DE4_t
+
+# ---- rest4 lane L14 (frontend, part 2)
+#   the options screen's row texture names (the nine strings the table at 0x801164E8 points to are looked up as resource names by options_menu_setup), and the three texture
+#   names of its cursor and button badges (ROM data of the game segment, upper-case names padded with zero bytes to a word)
+global options_row_names 0x801164E8 ptr 9
+ptrglobal options_row_names u8
+array options_tex_cursor 0x8012102C u8 8 fixed
+array options_tex_b1 0x80121034 u8 4 fixed
+array options_tex_button_title 0x80121038 u8 16 fixed
+#   the two blit descriptors the options screen builds its blit chain from (36 bytes each at 0x80116D4C and 0x80116D70: the slide-list screen's and the page's), which follow
+#   the 14 row-enable words of options_menu_rows (the table ends at the first descriptor)
+count options_menu_rows 14
+root options_list_blit 0x80116D4C BlitDescriptor 1 fixed
+root options_page_blit 0x80116D70 BlitDescriptor 1 fixed
+#   the format of a profile slot's default name (ROM data of the game segment, padded to three words), read by profile_slots_init
+array fmt_player_slot 0x801211B0 u8 12 fixed

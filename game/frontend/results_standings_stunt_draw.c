@@ -6,20 +6,17 @@
  *
  * ROM: 0x80101D84 (1176 bytes)
  * Native: the player slot of each row is slots_80143F54_s1[row - 1].player, the scores are stunt_scores[slot].key / .best (the words at 0x8015204C and 0x80152040), the name is the string inside the note
- * object the player's handle names (nat_peek_u32 of the handle's first word, as results_standings_text); the colour word of a cell box (4 bytes), the name buffer (204 bytes) and the number buffer (40 bytes)
- * are locals that get the frame addresses of the original (nat_frame_local); the colour is staged for the box callee, which reads it. The string 0x80120344 and the formats 0x8012034C / 0x80120350 are ROM
- * strings handed to the callees as their addresses.
+ * object the player's handle names (ProfileRef.slot->name, as results_standings_text); the colour of a cell box (4 bytes), the name buffer (204 bytes) and the number buffer (40 bytes)
+ * are locals. The string stunt_drone_name and the formats fmt_stunt_score / fmt_stunt_best are ROM strings of the model; the header texts are entries of the language table.
  */
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_host.h"
-#include "native/nat_buf.h"
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"
 #include "native/nat_stage.h"
 #include "render/rdl_text.h"
-#include "rom_calls.h"
 
 s32 pp_text_font_set(s32 selection);
 void pp_text_color_set(s32 mode);
@@ -27,8 +24,9 @@ void pp_text_depth_set(f32 value);
 
 void pp_results_standings_stunt_draw(void);
 s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
-
-#define FRAME 0x188u
+void pp_results_cell_box_draw(s32 x, s32 width, const u8 *color, s32 y, s32 height);   /* frontend/results_cell_box_draw.c */
+void pp_text_ellipsize_to_width(u8 *dst, const u8 *src, s16 maxWidth);                  /* race/text_ellipsize_to_width.c */
+void pp_text_draw(s16 x, s16 y, const u8 *object);                                     /* frontend/text_draw.c */
 
 static void slot_locked(s32 sel)
 {
@@ -42,16 +40,12 @@ void pp_results_standings_stunt_draw(void)
     u8 col[4];
     u8 name[0xCC];
     u8 num[0x28];
-    u32 col_addr, name_addr, num_addr;
     s32 nrows = num_cars + 1, ncols = 3, r, c;
-    u32 s6 = 0;
+    const u8 *text = NULL;
 
     memset(col, 0, sizeof col);
     memset(name, 0, sizeof name);
     memset(num, 0, sizeof num);
-    col_addr = nat_frame_local(col, sizeof col, FRAME, 0x134);
-    name_addr = nat_frame_local(name, sizeof name, FRAME, 0x68);
-    num_addr = nat_frame_local(num, sizeof num, FRAME, 0x150);
     for (r = 0; r < nrows; r++)
         for (c = 0; c < ncols; c++) {
             if (r == 0 && c == 0)
@@ -69,7 +63,7 @@ void pp_results_standings_stunt_draw(void)
                 default: break;
                 }
             }
-            results_cell_box_draw(c * 60 + 70, 60, col_addr, r * 14 + 36, 14);
+            pp_results_cell_box_draw(c * 60 + 70, 60, col, r * 14 + 36, 14);
         }
     pp_text_depth_set(0.0f);
     justify = 1;
@@ -91,13 +85,13 @@ void pp_results_standings_stunt_draw(void)
                     pp_text_color_set(NAT_AT(arr_801146AC, slot));
                     slot = NAT_AT(slots_80143F54_s1, r - 1).player;
                     handle = NAT_AT(players, slot).handle_48;
-                    s6 = nat_map_n64(((const ProfileRef *)handle)->slot->name);
+                    text = ((const ProfileRef *)handle)->slot->name;
                 } else {
-                    s6 = nat_map_n64(stunt_drone_name);
+                    text = stunt_drone_name;
                     pp_text_color_set(4);
                 }
-                text_ellipsize_to_width(name_addr, s6, 60);
-                text_draw(x, y, name_addr);
+                pp_text_ellipsize_to_width(name, text, 60);
+                pp_text_draw((s16)x, (s16)y, name);
                 slot_locked(11);
                 continue;
             }
@@ -105,14 +99,14 @@ void pp_results_standings_stunt_draw(void)
                 slot_locked(12);
                 if (c == 1) {
                     pp_text_color_set(1);
-                    s6 = nat_be32(lang_text.strs, 0x208);
+                    text = nat_str_entry(lang_text.strs, 0x208);
                 } else if (c == 2) {
                     pp_text_color_set(1);
-                    s6 = nat_be32(lang_text.strs, 0x354);
+                    text = nat_str_entry(lang_text.strs, 0x354);
                 }
             } else if (c == 1) {
                 pp_text_color_set(1);
-                s6 = num_addr;
+                text = num;
                 {
                     const RdlArg args[] = { { 'i', { .i = (s32)NAT_AT(stunt_scores, NAT_AT(slots_80143F54_s1, r - 1).player).key } }, { 0, { 0 } } };
 
@@ -120,7 +114,7 @@ void pp_results_standings_stunt_draw(void)
                 }
             } else if (c == 2) {
                 pp_text_color_set(1);
-                s6 = num_addr;
+                text = num;
                 {
                     const RdlArg args[] = { { 'i', { .i = (s32)NAT_AT(stunt_scores, NAT_AT(slots_80143F54_s1, r - 1).player).best } }, { 0, { 0 } } };
 
@@ -128,16 +122,13 @@ void pp_results_standings_stunt_draw(void)
                 }
             }
             if (c != 0)
-                text_draw((s32)(s16)(c * 60 + 100), (s32)(s16)(r * 14 + 43), s6);
+                pp_text_draw((s16)(c * 60 + 100), (s16)(r * 14 + 43), text);
             slot_locked(11);
         }
     }
     pp_text_depth_set(-1.0f);
     justify_v = 3;
     justify = 0;
-    nat_local_release(num);
-    nat_local_release(name);
-    nat_local_release(col);
 }
 
 PPRet pp_thunk_results_standings_stunt_draw(const PPArg *a)

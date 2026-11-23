@@ -1,6 +1,6 @@
 /*
  * text_native.h -- the native text and UI-draw functions of game/frontend, with the typed interfaces the HUD, front-end and camera
- * code call directly (the registry names of these functions, text_draw() and so on, are not used).
+ * code call directly (by their pp_ names).
  *
  * ROM: none (declarations)
  */

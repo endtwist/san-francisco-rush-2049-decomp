@@ -7,9 +7,6 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "rom_calls.h"
-#undef RemoveBlit
-#undef scene_node_free
 void RemoveBlit(Blit *blit);
 void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
 void pp_view_frame_quads_free(void);
@@ -23,7 +20,7 @@ void pp_options_menu_leave(void)
 
     if (!(gstate & 2080636926)) {
         pp_ui_boxes_release_all(0);
-        options_menu.title_box = 0;
+        options_menu.title_box = NULL;
     }
     if (options_menu.blit != NULL) {
         RemoveBlit(options_menu.blit);

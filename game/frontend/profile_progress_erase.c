@@ -6,7 +6,7 @@
  *
  * Native: the handle is a ProfileRef -> ProfileSlot (note handle +8, link +44) -> ProfileSlot (data) -> ProfileBlock; the six cleared regions are
  * byte ranges of the block (pb_at: the block is the note image byte for byte) that no member covers, cleared with memset; the dirty ranges go to
- * the native pak_note_mark_dirty with the cleared bytes. profile_load and pak_note_flush_locked are direct calls; pak_note_image_release (it takes a view of the profile slot) stays a registry call with the N64 address.
+ * the native pak_note_mark_dirty with the cleared bytes. profile_load, pak_note_flush_locked and pak_note_image_release (it takes the PakImageObj view of the profile slot) are direct calls; the owner id handed to records_remove_owner is the handle word of the record lists (rank_ids), the address of the profile.
  *
  * dc-inline: 0x800A2504, 0x800A1DD4
  *
@@ -16,7 +16,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_profile_blk.h"
-#include "rom_calls.h"
+void pp_pak_note_image_release(PakImageObj *obj);   /* objects/pak_note_image_release.c */
 void pp_records_remove_owner(s32 handle);
 s32 pp_pak_port_flush(s32 index, s32 mode);
 s32 pp_profile_load(ProfileRef *h);
@@ -46,7 +46,7 @@ s32 pp_profile_progress_erase(ProfileRef *arg0)
         pp_pak_note_mark_dirty(obj->note, bytes, region[i].len);
     }
     if ((s8)pak_note_flush_locked(obj->note, 0) == 0) {
-        pak_note_image_release(nat_map_n64(arg0));
+        pp_pak_note_image_release((PakImageObj *)arg0->slot);
         return 0;
     }
     pp_records_remove_owner((s32)nat_map_n64(arg0));

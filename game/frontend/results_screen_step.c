@@ -11,8 +11,8 @@
 #include "native/nat.h"
 #include "native/nat_idx.h"
 #include "native/nat_stage.h"
-#include "rom_calls.h"
 void pp_ui_box_release(arr_80116DE4_t *box);
+void bv_deadline_set(f32 secs);   /* boot/boot_vi.c: the frame deadline */
 s32 pp_viDeadlinePassed(void);
 PakEntrySlot *pp_pak_ghost_compress(GhostHeader *arg0, s8 *arg1);
 void pp_results_standings_text(void);
@@ -28,7 +28,7 @@ void pp_menu_input_sound_play(s32 arg0);
 void pp_pak_note_scan(u32 a0, u32 a1);
 
 void pp_results_screen_step(void);
-s32 (pak_ghost_save)(s32 port, default_car_t *profile, PakEntrySlot *slot, s32 discard);   /* the native function; the name in parentheses bypasses the registry macro of rom_calls.h */
+s32 pak_ghost_save(s32 port, default_car_t *profile, PakEntrySlot *slot, s32 discard);   /* save/pak_ghost_save.c */
 
 void pp_results_screen_step(void)
 {
@@ -75,7 +75,7 @@ void pp_results_screen_step(void)
                 if (unlocks.all_unlocked != 0) {
                     pp_results_screen_mode_set(4);
                 } else {
-                    (pak_ghost_save)((s32)ghost.save_port, players[0].handle_48, ghost.compressed, 1);
+                    pak_ghost_save((s32)ghost.save_port, players[0].handle_48, ghost.compressed, 1);
                     ghost.compressed = NULL;
                     pp_results_screen_mode_set(5);
                 }
@@ -97,12 +97,12 @@ void pp_results_screen_step(void)
                 results.record_kind = 0;
             }
             pp_results_standings_text();
-            viScheduleTick(15.0f);
+            bv_deadline_set(15.0f);
         } else if ((any_edge & 3) != 0 || pp_viDeadlinePassed() != 0) {
             if (game_mode != 2 && pp_viDeadlinePassed() != 0 && results.record_kind == 0) {
                 results.record_kind = 1;
                 pp_results_standings_text();
-                viScheduleTick(15.0f);
+                bv_deadline_set(15.0f);
             } else {
                 pp_menu_input_sound_play(any_edge);
                 pp_results_screen_mode_set(0);

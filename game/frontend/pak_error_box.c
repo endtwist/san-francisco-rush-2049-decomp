@@ -18,11 +18,6 @@
 #include "native/nat.h"
 #include "native/nat_idx.h"
 #include "native/nat_thunk.h"
-#include "rom_calls.h"
-#undef NewMultiBlit
-#undef RemoveBlit
-#undef prompt_box_open
-#undef prompt_box_update
 void pp_frame_submit_and_poll_inputs(void);
 void pp_pak_note_scan(u32 a0, u32 a1);
 Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits);
