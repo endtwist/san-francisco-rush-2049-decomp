@@ -12,7 +12,7 @@
  *
  * Native: the state word is walk_disable (the model names it by its other reader), the pad words players[], the controller records pads[], the level
  * objects the active list of level_obj_pool; the original's three exits (start the race, leave through the teardown, leave through the control
- * byte) are the exit kinds below. Every screen update, sound and menu call is a registry call.
+ * byte) are the exit kinds below. Every screen update, sound and menu call is a direct call.
  *
  * ROM: 0x800DB81C (2148 bytes)
  */
@@ -37,6 +37,8 @@ u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);
 void pp_visual_objects_update(s32 action);
 
 void race_teardown(void);
+void fe_mainui_frame(void);   /* frontend/fe10_mainui.c: the players screen and race-state board update */
+void msg_box_draw(void);      /* frontend/fe10_ptend.c: the pause message box */
 
 #define MENU_STATE walk_disable        /* 0x801170FC */
 #define CONTROLLER_PRESENT pause_pad_present      /* 0x80117350 */
@@ -197,7 +199,7 @@ void pp_RaceStateMachine_Update(void)
     }
     case 2: pp_audio_options_input(); break;
     case 3: pp_video_options_screen(); break;
-    case 4: pp_call_v(0x800D91A0u, "", "func_800D91A0", 0); break;
+    case 4: fe_mainui_frame(); break;
     case 5: pp_options_menu_input(); break;
     case 6: {
         u32 f = menu_flags();
@@ -252,7 +254,7 @@ void pp_RaceStateMachine_Update(void)
         if ((u32)(pad->connected == 0) != (u32)(s32)CONTROLLER_PRESENT) {
             CONTROLLER_PRESENT = (u8)(pad->connected == 0);
             if (state != 5 && state != 4 && state != 2 && state != 3)
-                pp_call_v(0x800B438Cu, "", "pause_msg_box_update", 0);
+                msg_box_draw();
         }
     }
     if (abort_flag != 0) {

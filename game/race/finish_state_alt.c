@@ -40,6 +40,7 @@ void pp_results_menu_input(void);
 void pp_menu_input_sound_play(s32 arg0);
 s32 pp_results_menu_row_enabled(s32 row);
 
+Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits);   /* hud/NewMultiBlit.c */
 void pp_finish_state_alt(void);
 
 void pp_finish_state_alt(void)
@@ -60,7 +61,26 @@ void pp_finish_state_alt(void)
                     break;
             }
         }
-        results_menu_80114728.handle = (Blit *)nat_map_host((u32)NewMultiBlit(0, 0, 0x80114700u, 1));
+        {
+            /* the results menu's blit descriptor: the model holds its 36 bytes as members of unk_801146EC (texture word, eight halfwords,
+             * four words) */
+            BlitDescriptor menu_blit;
+
+            menu_blit.texname = unk_801146EC.unk_14;
+            menu_blit.dulx = unk_801146EC.unk_18[0];
+            menu_blit.duly = unk_801146EC.unk_18[1];
+            menu_blit.width = unk_801146EC.unk_18[2];
+            menu_blit.height = unk_801146EC.unk_18[3];
+            menu_blit.top = unk_801146EC.unk_18[4];
+            menu_blit.bot = unk_801146EC.unk_18[5];
+            menu_blit.left = unk_801146EC.unk_18[6];
+            menu_blit.right = unk_801146EC.unk_18[7];
+            menu_blit.zdepth = unk_801146EC.unk_28[0];
+            menu_blit.alpha = unk_801146EC.unk_28[1];
+            menu_blit.animfunc = unk_801146EC.unk_28[2];
+            menu_blit.animid = unk_801146EC.unk_28[3];
+            results_menu_80114728.handle = pp_NewMultiBlit(0, 0, &menu_blit, 1);
+        }
         results_menu_80114728.shown = 1;
     }
     blink_resurrecting_cars();

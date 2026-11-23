@@ -54,12 +54,13 @@ void pp_gfx_lookat_build(GuLookAt *l, f32 xEye, f32 yEye, f32 zEye, f32 xAt, f32
 #define LEVEL_GEOMETRY 16u              /* level flag: geometry mode bit 0x20000 around the draw */
 #define LEVEL_OWN_TEXTURE 32768u        /* level flag: the level names its own texture (tex) */
 
-/* the N64 address word of the display list of level `k` of a model: the list's own address, or the verbatim word of an unused level */
-static u32 level_list(const NlModel *model, s32 k)
+/* the display list of a level: the list object, or (no object) the verbatim address word the model holds for an unused level */
+static void emit_level_list(GfxCmd **gp, const NlModelLevel *level)
 {
-    const NlModelLevel *level = &NAT_AT(model->level, k);
-
-    return level->dl != NULL ? nat_map_n64(level->dl) : level->raw_dl;
+    if (level->dl != NULL)
+        gfx_emit_ptr(gp, G_DL << 24, level->dl);
+    else
+        gfx_emit(gp, G_DL << 24, level->raw_dl);
 }
 
 s32 scene_node_model_draw(GfxCmd **gp, const ModelRec *parent, s32 count, s32 flag, ModelRec *node, s32 view, const NlPalette *pal)
@@ -69,7 +70,6 @@ s32 scene_node_model_draw(GfxCmd **gp, const ModelRec *parent, s32 count, s32 fl
     const NlModel *set;
     const View *camera;
     s32 lod;
-    u32 dl;
     s32 drawn = 0;
     const NlPalette *pals;
     u8 alpha;
@@ -119,8 +119,7 @@ s32 scene_node_model_draw(GfxCmd **gp, const ModelRec *parent, s32 count, s32 fl
         while (lod != 0 && track_render.last_distance < NAT_AT(set->level, lod - 1).dist * node->scaleA)
             lod--;
     }
-    dl = level_list(set, lod);
-    if (dl == 0)
+    if (NAT_AT(set->level, lod).dl == NULL && NAT_AT(set->level, lod).raw_dl == 0)
         return 0;
     camera = &NAT_AT(views, view);
     if (node->flags & NODE_FACE_CAMERA) {
@@ -186,7 +185,7 @@ s32 scene_node_model_draw(GfxCmd **gp, const ModelRec *parent, s32 count, s32 fl
     }
     if (node->flags & NODE_ENV_COLOR)
         gfx_emit(&gfx, G_SETENVCOLOR << 24, node->texture1);
-    gfx_emit(&gfx, G_DL << 24, dl);
+    emit_level_list(&gfx, &NAT_AT(set->level, lod));
     if (scene_ortho_state == 0) {
         gfx_emit(&gfx, G_SETOTHERMODE_H << 24 | 0x1001u, 0x8000u);
         scene_ortho_state = 1;
