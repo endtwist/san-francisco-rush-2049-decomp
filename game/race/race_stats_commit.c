@@ -18,7 +18,6 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_profile_blk.h"
-#include "rom_calls.h"
 void pp_profile_stats_commit(ProfileRef *handle, u8 mode);
 
 void pp_race_stats_commit(void);

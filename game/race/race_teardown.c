@@ -14,11 +14,7 @@
 #include "native/nat_locks.h"
 #include "native/nat.h"
 #include "native/nat_idx.h"
-#include "rom_calls.h"
-#undef split_views_setup_2p_narrow   /* the converted function, called directly */
 s32 split_views_setup_2p_narrow(s32 players);
-#undef RemoveBlit
-#undef split_views_setup_2p_narrow
 SndCmdSlot * pp_snd_cmd_alloc(void);
 void pp_race_countdown_numbers_draw(s32 show);
 void race_hud_release(void);
@@ -32,10 +28,10 @@ s32 split_views_setup_2p_narrow(s32 players);
 void pp_playgame_state_change(void);
 void controller_and_player_input_clear(void);
 void pp_car_sound_reset(s16 arg0);
-#undef RemoveBlit
 void RemoveBlit(Blit *blit);
 
 void race_teardown(void);
+void ghost_race_setup_port(void);   /* frontend/fe10_ptpak.c: ghost_race_setup */
 void fe_after_title(void);   /* boot/boot_frontend.c: the screen after the title (front-end state 4) */
 
 /* the sound command of the end of a race: kind 7 (as post_sound_command of results_menu_input) */
@@ -72,7 +68,7 @@ void race_teardown(void)
     if (no_hud) {
         gstate_next = 262144;
     } else {
-        ghost_race_setup();
+        ghost_race_setup_port();
         track_data_release((s32)track_index);
         nplayers = 1;
         split_views_setup_2p_narrow(1);

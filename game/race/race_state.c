@@ -27,18 +27,7 @@
 #include "native/nat_ghost.h"
 #include "native/profile_types.h"
 #include "native/nat_thunk.h"
-#include "rom_calls.h"
 #include "modes/modes.h"
-#undef race_state_update
-#undef tex_anim_update
-#undef race_car_object_hit_test
-#undef race_clock_preset
-#undef race_car_tracked
-#undef race_slot_configs_assign
-#undef race_prepare_step
-#undef finish_state_alt
-#undef results_screen_step
-#undef race_frame_players
 
 void race_state_update(void);
 void race_frame_update(void);

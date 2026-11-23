@@ -255201,7 +255201,7 @@ const NatMember nat_members[] = {
     { 100, offsetof(LevelObject, state), 1, 1, 0, 1, -1, "state" },
     { 101, offsetof(LevelObject, owner), 1, 1, 0, 1, -1, "owner" },
     { 104, offsetof(LevelObject, age), 1, 4, 8, 4, -1, "age" },
-    { 108, offsetof(LevelObject, ctrl), 1, 4, 10, 4, 2375, "ctrl" },
+    { 108, offsetof(LevelObject, ctrl), 1, 4, 10, 4, 2536, "ctrl" },
     { 0, offsetof(StandingsText, text), 10, 1, 1, 1, -1, "text" },
     { 0, offsetof(AnimKey, pos), 3, 4, 8, 4, -1, "pos" },
     { 12, offsetof(AnimKey, dir), 3, 4, 8, 4, -1, "dir" },

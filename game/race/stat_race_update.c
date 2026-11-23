@@ -13,11 +13,9 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "rom_calls.h"
 void pp_UpdateBlit(Blit *spr);
 void pp_RenameBlit(Blit *blit, u32 name, s32 preserve);   /* hud/RenameBlit.c */
 
-#undef stat_race_update /* rom_calls.h: the registry call macro of this function */
 
 void stat_race_update(Blit *blt, s32 index, s32 hSize, s32 vSize);
 

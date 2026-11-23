@@ -51,10 +51,9 @@ void pp_anim_object_sound_update(LevelObject *o)
             return;
         mode = (s32)NAT_AT(object_models, o->model).loop_track;
         if (mode == 1) {
-            /* the control record is a heap record: the pointer of the pool entry is a token until the object is made */
-            heap_800B2DF8_1536 *c = (heap_800B2DF8_1536 *)nat_obj_at(NAT_SID_heap_800B2DF8_1536, nat_map_n64(o->ctrl));
-            s32 den = pp_cv_s32(c->unk_14);
-            s32 num = pp_cv_s32(c->unk_10);
+            const AnimCtl *c = o->ctrl;
+            s32 den = pp_cv_s32(c->f14);
+            s32 num = pp_cv_s32(c->f10);
             s32 aden, anum;
             f32 r;
 
@@ -101,7 +100,12 @@ void pp_anim_object_sound_update(LevelObject *o)
 PPRet pp_thunk_anim_object_sound_update(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
-    pp_anim_object_sound_update(level_object_at(a[0].v.i));
+    LevelObject *o = level_object_at(a[0].v.i);
+
+    /* the control record is a heap record the import has not made (the pointer word of the pool entry is a token): make it where the function reads it */
+    if (o != NULL && o->state == 1 && o->handle != -1 && o->ctrl != NULL && NAT_AT(object_models, o->model).loop_track == 1)
+        o->ctrl = (AnimCtl *)nat_obj_at(NAT_SID_AnimCtl, nat_map_n64(o->ctrl));
+    pp_anim_object_sound_update(o);
     return r;
 }
 const PPPortInfo pp_info_anim_object_sound_update = { "anim_object_sound_update", 0x800BF45Cu, "i", 'v', 32, pp_thunk_anim_object_sound_update, 'o' };

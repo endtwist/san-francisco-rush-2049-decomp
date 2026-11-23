@@ -38104,7 +38104,7 @@ member	LevelObject	handle	0x60	84	4	1	4	be	s32			heap_types.spec	20
 member	LevelObject	state	0x64	88	1	1	1	be	s8			heap_types.spec	20
 member	LevelObject	owner	0x65	89	1	1	1	be	s8			heap_types.spec	20
 member	LevelObject	age	0x68	92	4	1	4	be	f32			heap_types.spec	20
-member	LevelObject	ctrl	0x6C	96	4	1	4	be	ptr	heap_800B2DF8_1536		heap_types.spec	20
+member	LevelObject	ctrl	0x6C	96	4	1	4	be	ptr	AnimCtl		heap_types.spec	20
 member	StandingsText	text	0x0	0	1	10	1	be	u8			heap_types.spec	20
 member	AnimKey	pos	0x0	0	4	3	4	be	f32			heap_types.spec	20
 member	AnimKey	dir	0xC	12	4	3	4	be	f32			heap_types.spec	20

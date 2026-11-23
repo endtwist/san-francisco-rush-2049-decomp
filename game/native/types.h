@@ -23839,7 +23839,7 @@ struct LevelObject {
     s8 state;  /* N64 +0x64 */
     s8 owner;  /* N64 +0x65 */
     f32 age;  /* N64 +0x68 */
-    heap_800B2DF8_1536 *ctrl;  /* N64 +0x6C */
+    AnimCtl *ctrl;  /* N64 +0x6C */
 };
 
 /* StandingsText: 10 bytes native, 10 bytes N64 */

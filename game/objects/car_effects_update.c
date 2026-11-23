@@ -14,7 +14,9 @@
  * ROM: 0x800B0180 (848 bytes)
  * Native: the car is player, its model cars[player] (the four effect states are the halfwords from sviscode, checked by crash_effect.c)
  * and its game record game_car[player], whose 21 scene-node slots are the CarSlot table of the car (car_native.h). crash_effect_spawn
- * (converted) is called directly in the end state; the slot callbacks and car_skids_update are registry calls.
+ * (converted) and car_skids_update are direct calls. The slot callback word is a game function address set by the slot initialisers (car_scene_slots_init,
+ * car_trail_slot_init, car_anim_slot_init, car_part_slots_init, car_models_quads_create, car_slot_nodes_init, battle_hud_attach); the set is closed, so the
+ * word is looked up in a table of the thirteen native callbacks (all take the slot and the operation 1) and called through the typed pointer.
  */
 #include <stddef.h>
 #include "pp_rt.h"
@@ -25,9 +27,55 @@
 #include "native/nat_stage.h"
 #include "render/car_native.h"
 #include "crash/crash.h"
-#include "rom_calls.h"
-#undef car_skids_update   /* the converted function, called directly */
 void car_skids_update(s32 slot);
+
+/* the slot callbacks: void fn(CarSlot *slot, s16 op) */
+typedef void (*CarSlotFn)(CarSlot *slot, s16 op);
+void pp_car_spark_bottom_update(CarSlot *slot, s16 enable);
+void pp_car_spark_update_tire0(CarSlot *slot, s16 enable);
+void pp_car_spark_update_tire1(CarSlot *slot, s16 enable);
+void pp_car_spark_update_tire2(CarSlot *slot, s16 enable);
+void pp_car_spark_update_tire3(CarSlot *slot, s16 enable);
+void car_light_tex_select(const CarSlot *slot, s16 flag);
+void rf_car_quad(CarSlot *task, s32 a1);
+void car_shadow_quad_update(CarSlot *v, s16 op);
+void pp_anim_state_update(CarSlot *v, s16 op);
+void car_anim_slot_update(CarSlot *record, s16 mode);
+void pp_car_visuals_update(CarSlot *v, s16 op);
+void pp_car_draw_cb(CarSlot *ent, s16 alive);
+void battle_player_hud(CarSlot *rec, s32 alive);
+
+static void light_tex_select_cb(CarSlot *slot, s16 op) { car_light_tex_select(slot, op); }
+static void car_quad_cb(CarSlot *slot, s16 op) { rf_car_quad(slot, op); }
+static void battle_hud_cb(CarSlot *slot, s16 op) { battle_player_hud(slot, op); }
+
+static const struct { u32 rom; CarSlotFn fn; } slot_callbacks[] = {
+    { 0x8008B964u, pp_car_spark_bottom_update },
+    { 0x8008BA84u, pp_car_spark_update_tire2 },
+    { 0x8008BB8Cu, pp_car_spark_update_tire0 },
+    { 0x8008BC94u, pp_car_spark_update_tire3 },
+    { 0x8008BD9Cu, pp_car_spark_update_tire1 },
+    { 0x8008BEA4u, light_tex_select_cb },
+    { 0x8008C884u, car_quad_cb },
+    { 0x8008D120u, car_shadow_quad_update },
+    { 0x8008D93Cu, pp_anim_state_update },
+    { 0x80091874u, car_anim_slot_update },
+    { 0x800924F4u, pp_car_visuals_update },
+    { 0x80093B20u, pp_car_draw_cb },
+    { 0x8038AA8Cu, battle_hud_cb },
+};
+
+/* the native function of a slot callback word */
+static CarSlotFn slot_callback_fn(u32 rom)
+{
+    u32 i;
+
+    for (i = 0; i < sizeof slot_callbacks / sizeof slot_callbacks[0]; i++)
+        if (slot_callbacks[i].rom == rom)
+            return slot_callbacks[i].fn;
+    pp_fault("car_effects_update: slot callback is not a game function of the slot set", rom);
+    return NULL;
+}
 
 void pp_car_effects_update(s16 player);
 
@@ -74,7 +122,7 @@ void pp_car_effects_update(s16 player_w)
         SPAWN(player_w, 3, 0);
     for (i = 0; i < CAR_SLOT_COUNT; i++, callback++) {
         if (callback->cb != 0)
-            pp_call_v(callback->cb, "ii", "indirect", 2, pp_ai(nat_map_n64(callback)), pp_ai(1));
+            slot_callback_fn(callback->cb)(callback, 1);
     }
     car_skids_update((s32)player_w);
 }
