@@ -26,7 +26,7 @@ s32 pp_dataInsertFX(u16 id, FxDescriptor *descriptors, u16 count)
         pp_hwDisableIrq();
         arr_80042230[data_registry_80042228.fx_count].id = id;
         arr_80042230[data_registry_80042228.fx_count].count = count;
-        arr_80042230[data_registry_80042228.fx_count].descriptors = MX_ADDR(descriptors);
+        arr_80042230[data_registry_80042228.fx_count].descriptors = descriptors;
         for (i = 0; i < count; i++) {
             descriptors[i].parameter = 31;
         }

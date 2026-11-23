@@ -14,7 +14,7 @@
 #include "musyx_native.h"
 
 void pp_hwRemoveSample(const void *descriptor, const void *data);
-s32 pp_dataRemoveSDir(u32 records);
+s32 pp_dataRemoveSDir(SampleRecord *records);
 
 s32 pp_dataRemoveSampleReference(u16 id);
 
@@ -28,7 +28,7 @@ s32 pp_dataRemoveSampleReference(u16 id)
     found = 0;
     for (i = 0; i < (u32)data_registry_800385A0.sample_dir_count; i++) {
         used = 0;
-        for (resource = MX_PTR(SampleRecord, arr_800385A8[i].records); resource->identifier != 65535; resource++) {
+        for (resource = arr_800385A8[i].records; resource->identifier != 65535; resource++) {
             if (resource->identifier == id) {
                 found = 1;
                 resource->references = (u16)(resource->references - 1);

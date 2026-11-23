@@ -1,23 +1,21 @@
 /*
  * voice_manager_shutdown — shuts down the voice-entity manager.
  *
- * Runs only while the manager's running flag (0x8011023C) is set. Frees
- * the buffers at 0x8011025C and 0x80110260, posts two shutdown objects
- * (ROM 0x800C87F4 and 0x800C878C), then waits until no slot of the sound
- * command pool (0x80142DD8, 128 slots of 24 bytes) is in use (byte +3).
- * Only the audio thread ends that wait by freeing the two messages posted
- * here: the ROM busy-waits, restarting its pool scan at 0x800C8AA4, and
- * the port calls pp_spin() once per restart so the threaded game does not
- * spin forever. Afterwards clears the running flag, calls audio_shutdown
- * (ROM 0x800A4C54) and frees the tables at 0x80110244, 0x80110248 and
- * 0x80110270.
+ * Runs only while the manager's running flag (snd_manager.running) is set. Frees
+ * the listener and voice manager buffers (snd_buffers), posts the two shutdown
+ * commands (music stop and stop all), then waits until no slot of the sound
+ * command pool (arr_80142DD8, 128 slots) is in use. Only the audio thread ends
+ * that wait by freeing the two messages posted here: the ROM busy-waits,
+ * restarting its pool scan from the first slot, and the port calls pp_spin() once
+ * per restart so the threaded game does not spin forever. Afterwards clears the
+ * running flag, calls audio_shutdown and frees the source table
+ * (snd_sources.table), the priority tree nodes and the event pool.
  *
  * ROM: 0x800C8918 (628 bytes)
  */
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "rom_calls.h"
 void pp_audio_shutdown(void);
 void pp_snd_cmd_post_stop_all(void);
 void pp_snd_cmd_post_music_stop(void);

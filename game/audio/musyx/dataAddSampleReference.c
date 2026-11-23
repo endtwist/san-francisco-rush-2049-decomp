@@ -22,7 +22,7 @@ s32 pp_dataAddSampleReference(u16 id, SampleRecord *records)
 {
     u32 index;
     MX_CHECK_COUNT(data_registry_800385A0.sample_dir_count, arr_800385A8);
-    for (index = 0; index < (u32)data_registry_800385A0.sample_dir_count && arr_800385A8[index].records != MX_ADDR(records); ++index) {}
+    for (index = 0; index < (u32)data_registry_800385A0.sample_dir_count && arr_800385A8[index].records != records; ++index) {}
     while (records->identifier != 65535) {
         if (records->identifier == id) {
             if (records->references == 0) {

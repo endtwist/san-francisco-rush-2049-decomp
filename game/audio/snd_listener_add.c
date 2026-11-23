@@ -34,7 +34,7 @@ ListenerNode *pp_snd_listener_add(const f32 a[3], const f32 b[3], const f32 c[3]
         nat_lock_give(NAT_LOCK_SOUND);
         return NULL;
     }
-    node = (ListenerNode *)nat_obj_at(NAT_SID_heap_800C84FC_320, snd_listener_free_list.head);
+    node = snd_listener_free_list.head;
     list_remove(nat_map_n64(&snd_listener_free_list), nat_map_n64(node));
     node->type = 0;
     node->a_x = a[0];
@@ -49,7 +49,7 @@ ListenerNode *pp_snd_listener_add(const f32 a[3], const f32 b[3], const f32 c[3]
     node->d_x = d[0];
     node->d_y = d[1];
     node->d_z = d[2];
-    list_insert_before(nat_map_n64(&snd_listener_list), nat_map_n64(node), snd_listener_list.head);
+    list_insert_before(nat_map_n64(&snd_listener_list), nat_map_n64(node), snd_listener_list.head != NULL ? nat_map_n64(snd_listener_list.head) : 0);
     node->ready = 1;
     nat_lock_give(NAT_LOCK_SOUND);
     return node;

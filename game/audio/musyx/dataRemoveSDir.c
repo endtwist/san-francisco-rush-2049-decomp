@@ -14,9 +14,9 @@
 void pp_hwEnableIrq(void);
 void pp_hwDisableIrq(void);
 
-s32 pp_dataRemoveSDir(u32 records);
+s32 pp_dataRemoveSDir(SampleRecord *records);
 
-s32 pp_dataRemoveSDir(u32 records)
+s32 pp_dataRemoveSDir(SampleRecord *records)
 {
     s32 index;
     s32 following;
@@ -37,7 +37,7 @@ s32 pp_dataRemoveSDir(u32 records)
 PPRet pp_thunk_dataRemoveSDir(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_dataRemoveSDir(a[0].v.i);
+    r.i = (u32)pp_dataRemoveSDir((SampleRecord *)nat_map_host(a[0].v.i));
     return r;
 }
 const PPPortInfo pp_info_dataRemoveSDir = { "dataRemoveSDir", 0x800161A0u, "i", 'i', 32, pp_thunk_dataRemoveSDir, 'g' };

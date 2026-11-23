@@ -9,7 +9,7 @@
  * count. Equal nodes go to the right.
  *
  * ROM: 0x80098620 (144 bytes)
- * Native: the nodes are heap_800992AC_960 objects with typed child and next pointers and the link `pp` is a pointer to a typed link; the tree root word (snd_priority_tree_80143F60.root) is still a u32 in the model, so the thunk presents it as a typed link and writes it back. The one tree that is built (the sound priority tree) orders its nodes with snd_priority_cmp, which is called directly; the thunk refuses a tree with another comparator. Under the harness the comparison is replayed from the recording (NAT_CALL).
+ * Native: the nodes are heap_800992AC_960 objects with typed child and next pointers and the link `pp` is a pointer to a typed link; the tree root (snd_priority_tree_80143F60.root) is a typed link of the model. The one tree that is built (the sound priority tree) orders its nodes with snd_priority_cmp, which is called directly; the thunk refuses a tree with another comparator. Under the harness the comparison is replayed from the recording (NAT_CALL).
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -47,20 +47,10 @@ static const u32 SND_PRIORITY_CMP_ROM = 0x8009539Cu;
 PPRet pp_thunk_tree_insert(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
-    heap_800992AC_960 *root = NULL, **slot;
-    int root_slot = a[1].v.i == 0x80143F60u;   /* the root word is a u32 in the model: marshal it as a typed link */
     unk_80143F58_t *t = (unk_80143F58_t *)nat_ptr(a[0].v.i);
     if (t->cmp != SND_PRIORITY_CMP_ROM)
         pp_fault("tree_insert: the comparator is not snd_priority_cmp", t->cmp);
-    if (root_slot) {
-        if (snd_priority_tree_80143F60.root != 0)
-            root = (heap_800992AC_960 *)nat_obj_at(NAT_SID_heap_800992AC_960, snd_priority_tree_80143F60.root);
-        slot = &root;
-    } else
-        slot = (heap_800992AC_960 **)nat_ptr(a[1].v.i);
-    pp_tree_insert(t, slot, (heap_800992AC_960 *)nat_obj_at(NAT_SID_heap_800992AC_960, a[2].v.i));
-    if (root_slot)
-        snd_priority_tree_80143F60.root = root != NULL ? nat_map_n64(root) : 0;
+    pp_tree_insert(t, (heap_800992AC_960 **)nat_ptr(a[1].v.i), (heap_800992AC_960 *)nat_obj_at(NAT_SID_heap_800992AC_960, a[2].v.i));
     return r;
 }
 const PPPortInfo pp_info_tree_insert = { "tree_insert", 0x80098620u, "iii", 'v', 32, pp_thunk_tree_insert, 'g' };

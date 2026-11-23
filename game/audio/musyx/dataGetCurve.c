@@ -1,27 +1,24 @@
 /*
  * dataGetCurve — MusyX: looks up a curve by id.
  *
- * Binary-searches the sorted curve table (count 0x80038608, 8-byte entries
- * at 0x80038610) with sndBSearch() and returns the entry's data pointer, or
- * 0 if the id is not registered. The search key is kept in a static scratch
- * slot.
+ * Binary-searches the sorted curve table (curve_table, curve_count entries)
+ * with sndBSearch() and returns the entry's data pointer, or 0 if the id is
+ * not registered. The search key is kept in a static scratch slot.
  *
  * ROM: 0x80016E68 (120 bytes)
  */
 #include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
-#include "rom_calls.h"
-u32 pp_sndBSearch(u32 key, u32 base, s32 count, s32 size, u32 compare);
+#include "musyx_search.h"
 
 u32 pp_dataGetCurve(u16 key);
 
 u32 pp_dataGetCurve(u16 key)
 {
     unk_80042670.key = key;
-    /* the key record starts 4 bytes before its only member */
-    data_lookup.curve_result = MX_PTR(CurveEntry, pp_sndBSearch(MX_ADDR(&unk_80042670) - 4u, MX_ADDR(curve_table), data_registry_800385A0.curve_count, 8, 0x80016E40u));
-    if (data_lookup.curve_result != 0) {
+    data_lookup.curve_result = (CurveEntry *)pp_sndBSearch(&unk_80042670.key, curve_table, data_registry_800385A0.curve_count, sizeof curve_table[0], snd_entry_id_compare);
+    if (data_lookup.curve_result != NULL) {
         return data_lookup.curve_result->payload;
     }
     return 0;

@@ -1,8 +1,8 @@
 /*
  * dataGetSample — MusyX: finds a sample and fills in a SampleInfo record.
  *
- * Searches every registered sample directory (count 0x800385A0, table
- * 0x800385A8) for `identifier` by binary search over its 28-byte records. On
+ * Searches every registered sample directory (sample_dir_count entries of
+ * arr_800385A8) for `identifier` by binary search over its 28-byte records. On
  * a hit the SampleInfo gets the sample rate, data address, offset 0, length
  * (low 24 bits of the length/format word), loop start and length, and the
  * format (the word's top byte); returns 0. Returns -1 if no directory has
@@ -13,8 +13,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
-#include "rom_calls.h"
-u32 pp_sndBSearch(u32 key, u32 base, s32 count, s32 size, u32 compare);
+#include "musyx_search.h"
 
 s32 pp_dataGetSample(u16 identifier, unk_80056208_t *sample);
 
@@ -25,7 +24,7 @@ s32 pp_dataGetSample(u16 identifier, unk_80056208_t *sample)
     MX_CHECK_COUNT(data_registry_800385A0.sample_dir_count, arr_800385A8);
     unk_80042648.key = identifier;
     for (i = 0; i < data_registry_800385A0.sample_dir_count; i++) {
-        record = MX_PTR(SampleRecord, pp_sndBSearch(MX_ADDR(&unk_80042648), arr_800385A8[i].records, (s32)arr_800385A8[i].count, 28u, 0x80016CE0u));
+        record = (SampleRecord *)pp_sndBSearch(&unk_80042648.key, arr_800385A8[i].records, (s32)arr_800385A8[i].count, sizeof(SampleRecord), snd_sdir_compare);
         if (record != NULL) {
             sample->frequency = record->frequency;
             sample->data = record->data;

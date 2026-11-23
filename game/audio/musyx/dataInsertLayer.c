@@ -2,10 +2,10 @@
  * dataInsertLayer — MusyX: registers a layer table, or takes another
  * reference on one.
  *
- * Keeps the layer table (count 0x8003CE18, 12-byte {payload, id, parameter,
- * references} entries at 0x8003CE20, at most 256) sorted by id under the
+ * Keeps the layer table (layer_count entries of arr_8003CE20, 12-byte
+ * {payload, id, parameter, references} entries, at most 256) sorted by id under the
  * engine lock. `parameter` is the layer's entry count, returned by
- * dataGetLayer(). A new id is inserted with one reference and the call
+ * the layer lookup. A new id is inserted with one reference and the call
  * returns 1; an id already present has its reference count incremented and
  * returns 0, as does a full table.
  *
@@ -14,7 +14,6 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
-#include "rom_calls.h"
 void pp_hwEnableIrq(void);
 void pp_hwDisableIrq(void);
 

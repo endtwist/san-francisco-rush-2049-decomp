@@ -16,7 +16,8 @@
 #include "musyx_hooks.h"
 #include "native/types.h"
 #include "musyx_native.h"
-#include "rom_calls.h"
+
+void pp_shim_bzero(u32 p, s32 n);   /* runtime/shims/shims.c */
 
 void pp_hw_voices_alloc(u16 count, u32 frequency);
 
@@ -44,5 +45,5 @@ void pp_hw_voices_alloc(u16 count, u32 frequency)
     hw.sfd_used1 = 0;
     hw.sfd_used0 = 0;
     hw.work_buffer = mx_alloc(664, 0);
-    rom_bzero(hw.work_buffer, 664);   /* the work area is mixer scratch read from the image: zeroed there until the mixer takes AudioBlock.work as a native buffer */
+    pp_shim_bzero(hw.work_buffer, 664);   /* the work area is mixer scratch read from the image: zeroed there until the mixer takes AudioBlock.work as a native buffer */
 }

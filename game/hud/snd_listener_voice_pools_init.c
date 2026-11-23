@@ -40,7 +40,7 @@ void pp_snd_listener_voice_pools_init(s32 numA, s32 numB, f32 arg2, f32 arg3, s3
 
             rec->type = 1;
             rec->ready = 0;
-            list_insert_before(nat_map_n64(&snd_listener_free_list), nat_map_n64(rec), snd_listener_free_list.head);
+            list_insert_before(nat_map_n64(&snd_listener_free_list), nat_map_n64(rec), snd_listener_free_list.head != NULL ? nat_map_n64(snd_listener_free_list.head) : 0);
         }
         snd_buffers.voice_manager_count = numB;
         block = (u32)pp_heap_alloc(NULL, (s32)((u32)snd_buffers.voice_manager_count * 44u));

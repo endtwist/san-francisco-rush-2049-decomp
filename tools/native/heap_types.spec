@@ -3937,3 +3937,11 @@ ptrfield camera_list_8013C300_t 0 AnimObj
 ptrfield results_menu_80114728_t 4 Blit
 ptrfield arr_80042230_t 4 FxDescriptor
 ptrfield arr_800385A8_t 0 SampleRecord
+#   snd_priority_tree_80143F60.root: the root node of the sound priority tree (audio/sound_frame_update.c builds it with tree_insert and walks it)
+ptrfield snd_priority_tree_80143F60_t 0 heap_800992AC_960
+#   the head and tail of the 3D-sound listener lists (snd_listener_list: the live listeners, snd_listener_free_list: the free ones): the listener nodes
+#   themselves (audio/snd_listener_add.c, audio/snd_listeners_free.c, audio/sound_emitters_spatialize.c, hud/snd_listener_voice_pools_init.c)
+ptrfield snd_listener_list_t 8 heap_800C84FC_320
+ptrfield snd_listener_list_t 12 heap_800C84FC_320
+ptrfield snd_listener_free_list_t 8 heap_800C84FC_320
+ptrfield snd_listener_free_list_t 12 heap_800C84FC_320

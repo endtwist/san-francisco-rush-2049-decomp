@@ -13331,7 +13331,7 @@ member	snd_manager_80146200_t	voice_limit	0x0	0	4	1	4	be	s32			N4b.tsv	4
 member	snd_sources_t	table	0x0	0	4	1	4	be	u32			N4b.tsv	25
 member	snd_sources_t	capacity	0x20	4	4	1	4	be	s32			N4b.tsv	8
 member	snd_priority_tree_t	nodes	0x0	0	4	1	4	be	u32			N4b.tsv	4
-member	snd_priority_tree_80143F60_t	root	0x0	0	4	1	4	be	u32			N4b.tsv	3
+member	snd_priority_tree_80143F60_t	root	0x0	0	4	1	4	be	ptr	heap_800992AC_960		N4b.tsv	3
 member	snd_cmds_t	start_count	0x0	0	4	1	4	be	s32			N4b.tsv	5
 member	snd_cmds_t	stop_count	0x4	4	4	1	4	be	s32			N4b.tsv	5
 member	snd_handle_80110254_t	source_serial	0x0	0	4	1	4	be	u32			N4b.tsv	20
@@ -14183,13 +14183,13 @@ member	voice_req_active_list_t	tail	0xC	16	4	1	4	be	ptr	heap_800A4CB8_1536		N4b.
 member	snd_listener_free_list_t	indirect	0x0	0	1	1	1	be	u8			N4b.tsv	1
 member	snd_listener_free_list_t	doubly	0x1	1	1	1	1	be	u8			N4b.tsv	1
 member	snd_listener_free_list_t	count	0x4	4	4	1	4	be	u32			N4b.tsv	1
-member	snd_listener_free_list_t	head	0x8	8	4	1	4	be	u32			N4b.tsv	6
-member	snd_listener_free_list_t	tail	0xC	12	4	1	4	be	u32			N4b.tsv	1
+member	snd_listener_free_list_t	head	0x8	8	4	1	4	be	ptr	heap_800C84FC_320		N4b.tsv	6
+member	snd_listener_free_list_t	tail	0xC	16	4	1	4	be	ptr	heap_800C84FC_320		N4b.tsv	1
 member	snd_listener_list_t	indirect	0x0	0	1	1	1	be	u8			N4b.tsv	1
 member	snd_listener_list_t	doubly	0x1	1	1	1	1	be	u8			N4b.tsv	1
 member	snd_listener_list_t	count	0x4	4	4	1	4	be	s32			N4b.tsv	2
-member	snd_listener_list_t	head	0x8	8	4	1	4	be	u32			N4b.tsv	3
-member	snd_listener_list_t	tail	0xC	12	4	1	4	be	u32			N4b.tsv	1
+member	snd_listener_list_t	head	0x8	8	4	1	4	be	ptr	heap_800C84FC_320		N4b.tsv	3
+member	snd_listener_list_t	tail	0xC	16	4	1	4	be	ptr	heap_800C84FC_320		N4b.tsv	1
 member	voice_entity_free_list_t	indirect	0x0	0	1	1	1	be	u8			N4b.tsv	5
 member	voice_entity_free_list_t	doubly	0x1	1	1	1	1	be	u8			N4b.tsv	3
 member	voice_entity_free_list_t	count	0x4	4	4	1	4	be	u32			N4b.tsv	3

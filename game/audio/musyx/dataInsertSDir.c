@@ -25,7 +25,7 @@ s32 pp_dataInsertSDir(SampleRecord *records, u32 base)
     u16 i;
     SampleRecord *entry;
     MX_CHECK_COUNT(data_registry_800385A0.sample_dir_count, arr_800385A8);
-    for (index = 0; index < data_registry_800385A0.sample_dir_count && arr_800385A8[index].records != MX_ADDR(records); ++index) {}
+    for (index = 0; index < data_registry_800385A0.sample_dir_count && arr_800385A8[index].records != records; ++index) {}
     if (index == data_registry_800385A0.sample_dir_count) {
         if (data_registry_800385A0.sample_dir_count < 8) {
             count = 0;
@@ -36,7 +36,7 @@ s32 pp_dataInsertSDir(SampleRecord *records, u32 base)
             }
             entry = records;
             pp_hwDisableIrq();
-            arr_800385A8[data_registry_800385A0.sample_dir_count].records = MX_ADDR(records);
+            arr_800385A8[data_registry_800385A0.sample_dir_count].records = records;
             arr_800385A8[data_registry_800385A0.sample_dir_count].base = base;
             arr_800385A8[data_registry_800385A0.sample_dir_count].count = count;
             for (i = 0; i < count; ++i) {

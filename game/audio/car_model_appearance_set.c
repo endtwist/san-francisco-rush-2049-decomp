@@ -3,15 +3,15 @@
  *
  * Takes a player, a mode (13 means hidden car) and an apply flag. When apply is set, mode is not 13 and the car model has bit 16 set in its flags,
  * the car's flags and the model's flags are masked with ~16, or with ~96 (or unchanged) when the player's slot kind is 6 and the pad kind of the
- * player is 2 (or 1), with the thread 0x80034840 stopped meanwhile. It then sets texture ids on the scene nodes of the player's part-slot record: the
+ * player is 2 (or 1), with the game thread stopped meanwhile. It then sets texture ids on the scene nodes of the player's part-slot record: the
  * root gets the id from car_model_texture_get, the body the player's texture entry, the four wheels the detail model, and the first wheel a texture
  * from the variant table. The root is shown; the body is hidden unless the model's render state is 1. With apply set, the five extras are hidden,
  * and so are the wheels when mode is 13 or the render state is below 2; mode 13 also hides the body and sets bit 16 on the car and model flags.
  *
  * ROM: 0x800B200C (980 bytes)
  * Native: the pad kinds of the four players are four scalars in the model (padkind[0], unk_80146181 .. unk_80146183); the detail model id is
- * the word the model carries as the last (156th) entry of texframes; the thread is named by the address of its OSThread (the platform call
- * still takes it) until the scheduler is native.
+ * the word the model carries as the last (156th) entry of texframes; the game thread is named by its thread record (the platform calls
+ * osStopThread / osStartThread are registry calls on the emulated kernel and take its address until the kernel is native).
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -27,8 +27,8 @@ void pp_scene_node_tex_set(s16 node_index, s32 value, s32 word);
 
 void pp_car_model_appearance_set(s16 player, u8 mode, s32 apply);
 
-#define GAME_THREAD 0x80034840u          /* the OSThread that reads these flag words */
-#define CAR_DETAIL_MODEL_ID texframes[156].tex_id_0   /* car_models.detail_model_id (0x801428F8) */
+#define GAME_THREAD nat_map_n64(&unk_80034840)   /* the OSThread of the game loop, which reads these flag words */
+#define CAR_DETAIL_MODEL_ID texframes[156].tex_id_0   /* car_models.detail_model_id */
 
 static s8 pad_kind(s32 player)
 {
