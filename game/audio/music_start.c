@@ -21,8 +21,6 @@ void pp_res_slot_activate(s32 index);
 s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, void *arena);   /* boot/boot_res: the resource request */
 s32 pp_sndSeqPlayEx(u16 group, u16 item, const u8 *stream, const SequenceOptions *options);
 
-void pp_music_start(s32 arg0, s32 arg1);
-
 void pp_music_start(s32 arg0, s32 arg1)
 {
     (void)arg1;

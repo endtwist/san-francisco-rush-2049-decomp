@@ -10,7 +10,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
+#include <string.h>
 void pp_UpdateBlit(Blit *spr);
 
 s32 pp_blit_controllers_present_update(Blit *spr)

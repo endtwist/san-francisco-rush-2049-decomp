@@ -14,9 +14,6 @@
 #include "native/types.h"
 #include "native/nat_locks.h"
 
-
-ListenerNode *pp_snd_listener_add(const f32 a[3], const f32 b[3], const f32 c[3], const f32 d[3]);
-
 /* list_remove on the free list: unlinks `node` and counts it out */
 static void free_list_unlink(ListenerNode *node)
 {

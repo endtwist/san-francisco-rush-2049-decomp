@@ -9,8 +9,6 @@
 #include "native/types.h"
 #include "native/rank_id.h"
 
-void pp_records_remove_owner(const void *owner);
-
 /* Removes the owner (a player profile handle or a ghost node, as rank_ids holds it) from every ranked list: later entries move up one place,
  * the last takes value 0.0 and no owner, and the same slot is looked at again. */
 void pp_records_remove_owner(const void *owner)

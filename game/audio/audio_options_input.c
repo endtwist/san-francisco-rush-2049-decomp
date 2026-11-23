@@ -20,7 +20,7 @@
 #include "native/nat_locks.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
+#include <string.h>
 void pp_audio_options_exit(void);
 void pp_audio_options_title_box_set(void);
 void pp_audio_options_anim(void);

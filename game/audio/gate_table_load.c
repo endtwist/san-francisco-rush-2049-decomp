@@ -16,8 +16,6 @@
 #include "native/nat_bounds.h"
 #include "track_blob.h"
 
-void pp_gate_table_load(void);
-
 #define CHECKPOINT_HEADER_SIZE 12
 #define CHECKPOINT_SIZE 80
 #define CHECKPOINT_COUNT 10

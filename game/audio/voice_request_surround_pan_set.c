@@ -16,8 +16,6 @@
 #include "native/types.h"
 #include "native/nat_voice.h"
 
-void pp_voice_request_surround_pan_set(s32 handle, f32 value);
-
 /* Sets the third parameter (priority) of the request for the voice `handle` names: the pending kind-3 request when there is one, else a
  * new kind-3 request whose other three parameters are -2.0 (unchanged). */
 void pp_voice_request_surround_pan_set(s32 handle, f32 value)

@@ -12,8 +12,6 @@
 /* length of a native array (declared in game/native/types.h) */
 #define MX_COUNT(a) ((s32)(sizeof(a) / sizeof((a)[0])))
 
-SndCmdSlot *pp_snd_cmd_alloc(void);
-
 /* First free block of the command pool, marked busy; NULL when all 128 are busy. */
 SndCmdSlot *pp_snd_cmd_alloc(void)
 {

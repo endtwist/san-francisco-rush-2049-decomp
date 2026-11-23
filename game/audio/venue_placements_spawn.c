@@ -22,8 +22,6 @@
  * dc-direct: 0x800ABCC8=physics/venue_object_spawn_node.c, 0x800AB7D8=physics/venue_object_node_activate.c
  */
 #include "native/types.h"
-#include "rom_calls.h"
-#undef movcoll_disable_tag   /* the converted function, called directly */
 void movcoll_disable_tag(u32 id);
 #include "native/nat_stage.h"
 #include <stdlib.h>
@@ -33,7 +31,6 @@ void pp_movcoll_restore_tag(s32 arg0);
 
 s32 pp_venue_object_spawn_node(AnimScene *scene, ModelNode *model, s16 parent, const f32 *pos, s8 index, s32 place, s32 other);
 void pp_venue_object_node_activate(Target *node);
-void pp_venue_placements_spawn(void);
 u32 pp_heap_alloc(Heap *heap, u32 size);   /* memory/heap_alloc.c */
 void battle_pickup_setup(s32 keep_array);   /* battle/src/battle_main.c */
 

@@ -38,8 +38,6 @@ void track_bounds_compute(const RoadPointV *vertices, s32 vertex_count, const Ve
 
 #define ROAD_SECTION_OFFSET 812   /* the road section follows the checkpoint section of the track blob */
 
-void pp_road_data_load(void);
-
 /* a branch record of the blob keeps the position of its point run */
 static void section_points_set(u32 section, u32 points)
 {

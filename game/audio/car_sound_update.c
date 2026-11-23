@@ -17,7 +17,7 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "audio/snd_layer.h"
-#include "rom_calls.h"
+#include <string.h>
 #include "input/input.h"
 void pp_snd_free(s32 h);
 void pp_voice_release(s32 h);

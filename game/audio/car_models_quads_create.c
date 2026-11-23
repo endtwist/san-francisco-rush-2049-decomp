@@ -23,7 +23,6 @@
 /* the handle a failed allocation leaves in the record (the original stored the wrapped index of a null polygon record) */
 #define FAILED_PRIMITIVE_HANDLE 7673
 
-void pp_car_models_quads_create(void);
 void pp_car_model_build(s16 index, s16 palette, s32 mode);
 void pp_car_scene_slots_init(s16 slot);
 s32 prim_alloc(s32 active, const Vec3 *vertices, u16 parameter, const u32 *color, u16 flags, s32 indexed);

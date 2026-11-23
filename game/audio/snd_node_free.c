@@ -14,8 +14,6 @@
 #include "native/types.h"
 #include "native/nat_sndnode.h"
 
-void pp_snd_node_free(SndNode *effect);
-
 /* Releases a sound node: clears its state, gives its voice entity back to the entity free list (when the node is a started voice)
  * and, when no command for it is pending, moves it from its list to the node free list. */
 void pp_snd_node_free(SndNode *effect)

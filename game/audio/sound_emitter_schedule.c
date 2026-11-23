@@ -21,8 +21,6 @@ void pp_snd_node_free(SndNode *effect);
 void pp_event_free(EventNode *ev);
 SndNode *pp_snd_handle_lookup(s32 h);
 
-void pp_sound_emitter_schedule(void);
-
 /* the sound id `k` of an emitter: the four ids, and the words behind them (data, func) that the original read for an index of 4 or 5 */
 static s32 emitter_id(const EventNode *ev, u32 k)
 {

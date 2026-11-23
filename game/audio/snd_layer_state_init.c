@@ -9,8 +9,6 @@
 #include "native/types.h"
 #include "audio/snd_layer.h"
 
-void pp_snd_layer_state_init(SndLayerRef layer);
-
 /* no layer yet (-1), every value unset (-2.0); the layer is the members of one record of the model */
 void pp_snd_layer_state_init(SndLayerRef layer)
 {

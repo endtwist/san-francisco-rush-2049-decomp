@@ -19,8 +19,6 @@
 ListenerNode *pp_snd_listener_add(const f32 a[3], const f32 b[3], const f32 c[3], const f32 d[3]);
 void pp_snd_master_volume_queue(f32 blend, f32 amount, s32 first, s32 second);
 
-void pp_snd_listeners_init(void);
-
 void pp_snd_listeners_init(void)
 {
     s32 i;

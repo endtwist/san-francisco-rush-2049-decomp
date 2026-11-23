@@ -11,6 +11,7 @@
 void pp_sndSeqStop(u32 identifier);
 s32 pp_sndPopGroup(void);
 void res_slot_release(s32 i);   /* race/res_slot_release.c */
+
 void pp_music_stop(void)
 {
     if (music.song_handle != -1) {

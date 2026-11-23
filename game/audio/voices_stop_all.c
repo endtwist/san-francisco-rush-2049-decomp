@@ -8,8 +8,6 @@
  */
 #include "native/types.h"
 
-void pp_voices_stop_all(void);
-
 /* Flags every active voice slot (voice_slots_view) to stop and raises the stop-pending flag, which is the top byte of the word
  * voice_handle_state.stop_pending. */
 void pp_voices_stop_all(void)

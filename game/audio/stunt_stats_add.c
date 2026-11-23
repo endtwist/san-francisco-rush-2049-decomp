@@ -18,14 +18,12 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_profile_blk.h"
-#include "rom_calls.h"
+#include <string.h>
 
 #define STUNT_BLOCKS_OFFSET 1292u   /* the stunt-arena statistics blocks in the profile data */
 #define STUNT_BLOCK_SIZE 64
 
 void pp_profile_stats_commit(ProfileRef *handle, u8 mode);   /* save/profile_stats_commit.c */
-
-void pp_stunt_stats_add(void);
 
 static void stat_load(StuntStat *s, const u8 *b)
 {

@@ -22,10 +22,7 @@
 #include "native/types.h"
 #include "native/nat_voice.h"
 
-
 #define VOICE_SLOTS 256u            /* the handle's low byte selects the slot */
-
-void pp_voice_request_doppler_set(s32 handle, f32 value);
 
 /* Sets the doppler (route) field of the kind-3 request of the voice that `handle` names, queueing a new request when it has none. */
 void pp_voice_request_doppler_set(s32 handle, f32 value)

@@ -21,7 +21,7 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "audio/snd_layer.h"
-#include "rom_calls.h"
+#include <string.h>
 void pp_snd_params_set(s32 h, f32 x, f32 y, f32 z, f32 w);
 void pp_snd_volume_set(s32 h, f32 opacity);
 void pp_player_conditional_check(SndLayerRef layer, s32 arg1);
@@ -32,7 +32,6 @@ s32 pp_voice_is_playing(s32 h);
 
 #define GSTATE_RACE_RUNNING 0x400000u
 
-static void pp_eng_volume(s32 handle, f32 value);
 /* Sets the volume of a sound handle under the sound command lock. */
 static void pp_eng_volume(s32 handle, f32 value)
 {

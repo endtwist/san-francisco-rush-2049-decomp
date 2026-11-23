@@ -18,8 +18,6 @@
 #include "native/loaders/nl_objs.h"
 s8 pp_res_slot_loaded_get(s32 arg0);
 
-void *pp_res_palette_find(const char *name, u16 *out, s8 lo, s8 hi);
-
 /* the record of `table[0..count)` named `key`, or NULL: the search of bsearch, which compares the middle record of each halving and the one
  * left over at the end */
 static NlPalette *palette_search(const char *key, NlPalette *table, u32 count)

@@ -7,10 +7,7 @@
  * ROM: 0x800B71A0 (52 bytes)
  */
 #include "native/types.h"
-#include "rom_calls.h"
 s32 pp_text_width(const u8 *str, s16 maxlen);
-
-s16 pp_text_center_x(const u8 *str, s16 x);
 
 s16 pp_text_center_x(const u8 *str, s16 x)
 {

@@ -58,6 +58,7 @@ static double bessel_i0(double x)
     for (k = 1; k < 40; k++) { t *= (x / (2 * k)) * (x / (2 * k)); s += t; }
     return s;
 }
+
 static void sinc_init(void)
 {
     const double beta = 8.0, ib = 1.0 / bessel_i0(beta);
@@ -72,6 +73,7 @@ static void sinc_init(void)
     }
     g_sinc_ready = 1;
 }
+
 static float sinc_at(double x)
 {
     double ax = fabs(x) * TRES;

@@ -9,8 +9,6 @@
  */
 #include "native/types.h"
 
-s32 pp_snd_priority_calc(SndNode *record);
-
 /* Time since `start` on the sound clock (wraps at 14400.0), divided by `divisor`. */
 static f32 clock_elapsed_scaled(f32 start, f32 divisor)
 {

@@ -9,6 +9,7 @@
 #include "native/types.h"
 
 void pp_car_sounds_stop(Car *car);
+
 void pp_car_sound_reset(s16 arg0)
 {
     Car *car = &cars[arg0];

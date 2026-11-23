@@ -9,8 +9,6 @@
 #include "native/types.h"
 #include "native/nat_snd.h"
 
-SndNode *pp_snd_handle_lookup(s32 h);
-
 /* The live node of a handle, or NULL for -1 and for a handle whose slot has been reused. */
 SndNode *pp_snd_handle_lookup(s32 h)
 {

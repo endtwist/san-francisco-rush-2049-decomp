@@ -29,8 +29,6 @@ void pp_scene_node_tex_set(s16 node_index, NlTexture *tex, s32 word);
 
 static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };
 
-void pp_audio_options_anim(void);
-
 /* The records the function animates are audio_options_row_data[0..7] (rows i and their right-hand twins i + 4) and the selector, which the model
  * holds as audio_options.selector_*: angle, position (x, y, z in a row) and its matrix. A row's previous height is read before the
  * row is placed; the selector's the same. */

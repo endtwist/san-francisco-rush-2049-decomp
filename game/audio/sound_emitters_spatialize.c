@@ -17,7 +17,7 @@
 #include "native/nat.h"
 #include "native/nat_host.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
+#include <string.h>
 s32 pp_voice_is_active(s32 id);
 
 SndNode *pp_snd_handle_lookup(s32 h);

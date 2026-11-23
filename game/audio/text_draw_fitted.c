@@ -7,9 +7,7 @@
  * ROM: 0x800BE9A0 (72 bytes)
  */
 #include "native/types.h"
-#include "rom_calls.h"
 
-void pp_text_draw_fitted(s16 x, s16 y, s16 max_width, const u8 *src);
 void pp_text_draw(s16 x, s16 y, const u8 *object);
 void pp_text_ellipsize_to_width(u8 *dst, const u8 *src, s16 maxWidth);
 

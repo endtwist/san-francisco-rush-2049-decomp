@@ -9,8 +9,6 @@
 #include "native/types.h"
 #include "native/nat_sndnode.h"
 
-VoiceEntity *pp_voice_entity_alloc(void);
-
 /* The first entity of the free list, unlinked and marked not active; NULL when the list is empty. */
 VoiceEntity *pp_voice_entity_alloc(void)
 {

@@ -18,9 +18,6 @@
 #include "native/nat_sndcmd.h"
 SndCmdSlot * pp_snd_cmd_alloc(void);
 
-static s32 pp_clock_deadline_passed(f32 x, f32 delta);
-void pp_snd_voice_rank_apply(SndPriorityNode *v, s32 dist);
-
 static s32 pp_clock_deadline_passed(f32 x, f32 delta)
 {
     f32 sum = x + delta;

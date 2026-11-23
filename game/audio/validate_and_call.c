@@ -6,9 +6,6 @@
  * ROM: 0x80095120 (52 bytes)
  */
 #include "native/types.h"
-#include "rom_calls.h"
-
-s32 pp_validate_and_call(const char *a, const char *b);
 
 /* strncmp over at most 15 characters; -1 when either string is missing. */
 s32 pp_validate_and_call(const char *a, const char *b)

@@ -29,8 +29,6 @@ void poly_record_free(s32 record);   /* render/poly_record_free.c */
 s32 pp_sfx_play(s32 arg0, s32 arg1, s32 arg2, u8 arg3);
 void * pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
 
-void pp_race_countdown_numbers_draw(s32 show);
-
 /* the number of a polygon record of the pool (the polygons are named by it) */
 static s32 poly_record_index(const PolyRecord *record)
 {

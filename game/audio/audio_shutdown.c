@@ -12,6 +12,7 @@ void pp_voices_shutdown(void);
 void pp_music_stop(void);
 void pp_sndSilence(void);
 u8 pp_sndIsIdle(void);
+
 void pp_audio_shutdown(void)
 {
     pp_voices_shutdown();

@@ -15,7 +15,7 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_view.h"
-#include "rom_calls.h"
+#include <string.h>
 u32 pp_snd_start_cmd(u32 index, u32 other, u32 value, u8 mode, f32 x, f32 y, f32 z);
 
 void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);

@@ -13,8 +13,6 @@
 #include "render/poly_native.h"
 void poly_record_free(s32 record);   /* render/poly_record_free.c */
 
-void pp_view_frame_quads_free(void);
-
 /* Releases the frame blit (frame_quad_blit) and the four polygon records of the view frame. */
 void pp_view_frame_quads_free(void)
 {

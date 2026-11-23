@@ -12,7 +12,6 @@
 #include "native/nat_snd.h"
 #include "native/nat_locks.h"
 
-void pp_snd_params_set(s32 h, f32 x, f32 y, f32 z, f32 w);
 SndNode *pp_snd_handle_lookup(s32 h);   /* audio/snd_handle_lookup.c */
 SndCmdSlot *pp_snd_cmd_alloc(void);     /* audio/snd_cmd_alloc.c */
 

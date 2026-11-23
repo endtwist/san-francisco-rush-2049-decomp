@@ -9,8 +9,6 @@
 #include "native/types.h"
 #include "native/nat_sndnode.h"
 
-void pp_snd_node_requeue_state3(SndNode *n);
-
 /* Moves node n from the list it is on to the front of the waiting list: state 3, owner = the waiting list. */
 void pp_snd_node_requeue_state3(SndNode *n)
 {

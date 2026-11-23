@@ -17,7 +17,7 @@
 #include "native/nat_bounds.h"
 #include "native/nat_thunk.h"
 #include "native/nat_sndnode.h"
-#include "rom_calls.h"
+#include <string.h>
 
 VoiceEntity *pp_voice_entity_alloc(void);   /* audio/voice_entity_alloc.c */
 SndCmdSlot *pp_snd_cmd_alloc(void);         /* audio/snd_cmd_alloc.c */

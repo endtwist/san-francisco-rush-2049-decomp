@@ -9,7 +9,6 @@
 #include "native/types.h"
 
 void pp_heap_free_locked(void *payload);
-void pp_voice_buffers_free(void);
 
 void pp_voice_buffers_free(void)
 {

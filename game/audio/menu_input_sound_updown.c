@@ -7,7 +7,6 @@
  * ROM: 0x800B5F4C (60 bytes)
  */
 #include "native/types.h"
-#include "rom_calls.h"
 u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);
 
 void pp_menu_input_sound_updown(s32 arg0)

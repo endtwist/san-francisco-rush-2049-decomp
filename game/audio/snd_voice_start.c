@@ -12,8 +12,6 @@ s32 pp_snd_fx_volume(u32 identifier, u8 value);
 s32 pp_snd_fx_panning(u32 identifier, u8 value);
 s32 pp_sndFXStartEx(u16 item, u8 channel, u8 value);
 
-s32 pp_snd_voice_start(VoiceSlotView *voice, f32 volume, f32 pan);
-
 /* Starts the effect of a voice slot (an element of the voice table, voice_slots_view) at the given volume and pan (-1.0 .. 1.0). */
 s32 pp_snd_voice_start(VoiceSlotView *voice, f32 volume, f32 pan)
 {

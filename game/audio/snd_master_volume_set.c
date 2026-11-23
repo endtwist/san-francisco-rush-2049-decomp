@@ -9,8 +9,6 @@
 #include "native/types.h"
 void pp_sndMasterVolume(u8 channel, u16 duration, u8 first, u8 second);
 
-void pp_snd_master_volume_set(f32 value, u16 channel, s32 first, s32 second);
-
 void pp_snd_master_volume_set(f32 value, u16 channel, s32 first, s32 second)
 {
     if (first)

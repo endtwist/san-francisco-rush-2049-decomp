@@ -16,8 +16,6 @@
 void poly_record_set(s32 record, s32 count, const Vec3 *positions, u16 parameter, const u32 *color, u16 flags, s32 indexed);   /* render/poly_record_set.c */
 void poly_record_free(s32 record);   /* render/poly_record_free.c */
 
-void pp_skid_marks_fade(void);
-
 /* Fades the marks of the skid pool: the fewer free nodes, the faster they age; a mark that has faded out frees its polygon record
  * and goes back to the pool. */
 void pp_skid_marks_fade(void)

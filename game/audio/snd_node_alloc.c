@@ -11,8 +11,6 @@
 #include "native/types.h"
 #include "native/nat_sndnode.h"
 
-SndNode *pp_snd_node_alloc(void);
-
 SndNode *pp_snd_node_alloc(void)
 {
     SndNode *node = snd_free_list.head;

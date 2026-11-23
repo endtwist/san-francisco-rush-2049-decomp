@@ -10,8 +10,6 @@
 #include "native/types.h"
 u32 pp_sndFXCheck(u32 value);
 
-s32 pp_voice_is_active(s32 id);
-
 /* True while the voice with this id is playing: it holds a slot of the voice table (voice_slots_view) and, once started, its effect is live. */
 s32 pp_voice_is_active(s32 id)
 {

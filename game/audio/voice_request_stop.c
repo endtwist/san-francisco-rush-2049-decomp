@@ -15,8 +15,6 @@
 #include "native/types.h"
 #include "native/nat_voice.h"
 
-void pp_voice_request_stop(s32 handle);
-
 /* Queues a stop request for the voice `handle` names (-1 and a stale handle are ignored): the entry is flagged (its third flag byte set,
  * its handle cleared) and a kind-2 request for it is posted. */
 void pp_voice_request_stop(s32 handle)

@@ -16,7 +16,7 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_sndnode.h"
-#include "rom_calls.h"
+#include <string.h>
 SndCmdSlot * pp_snd_cmd_alloc(void);
 
 u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode)

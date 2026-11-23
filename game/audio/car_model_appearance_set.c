@@ -14,13 +14,11 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
+#include <string.h>
 #include "native/nat_platform.h"
 
 OSThread *boot_game_thread(void);   /* boot/boot_spine.c: the game thread */
-#undef scene_node_hide
 void scene_node_hide(s32 node, s32 mode, u32 views);
-#undef scene_node_show
 void scene_node_show(s32 node, s32 mode, u32 views);
 u16 car_model_texture_get(s16 car, u8 part);
 void pp_scene_node_tex_set(s16 node_index, NlTexture *tex, s32 word);

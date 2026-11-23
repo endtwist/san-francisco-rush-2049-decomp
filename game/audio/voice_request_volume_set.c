@@ -18,8 +18,6 @@
 #include "native/types.h"
 #include "native/nat_voice.h"
 
-void pp_voice_request_volume_set(s32 handle, f32 value);
-
 /* Sets the volume (value) of the request for the voice `handle` names: the pending kind-3 request when there is one, else a new kind-3
  * request whose other three parameters are -2.0 (unchanged). */
 void pp_voice_request_volume_set(s32 handle, f32 value)

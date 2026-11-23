@@ -12,8 +12,6 @@
 #define MX_COUNT(a) ((s32)(sizeof(a) / sizeof((a)[0])))
 void pp_road_data_load(void);
 
-void pp_road_data_load_and_ai_reset(void);
-
 void pp_road_data_load_and_ai_reset(void)
 {
     s16 i;

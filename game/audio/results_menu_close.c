@@ -11,8 +11,6 @@
 void pp_ui_boxes_release_all(s32 arg0);
 void pp_results_menu_boxes_set(s32 mode);
 
-void pp_results_menu_close(void);
-
 void pp_results_menu_close(void)
 {
     pp_results_menu_boxes_set(0);

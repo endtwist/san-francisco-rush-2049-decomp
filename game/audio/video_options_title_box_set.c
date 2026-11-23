@@ -21,7 +21,6 @@ void pp_ui_box_move_record(const UiBox *box, s32 x1, s32 y1, s32 x2, s32 y2);   
 #define TITLE_PAD_Y 8
 #define TITLE_BOX_STYLE 176
 
-void pp_video_options_title_box_set(void);
 s32 pp_text_font_set(s32 selection);                                    /* frontend/text_font_set.c */
 s32 pp_text_width(const u8 *str, s16 maxlen);                           /* frontend/text_width.c */
 s16 pp_text_line_height(void);                                          /* frontend/text_line_height.c */

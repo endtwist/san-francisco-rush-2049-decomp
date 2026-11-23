@@ -15,8 +15,6 @@
 #include "native/nat_bounds.h"
 #include "native/nat_font.h"
 
-void pp_text_font_tables_refresh(s32 force);
-
 /* The font file is the loader's NlFontMetrics (header and glyph records) made from the bytes of the font block (nat_font.h). The page textures
  * are the elements of the font's texture array (NlTexture pointers). Header members: mode, b4 (line gap), char_gap, b11 (texture count). */
 void pp_text_font_tables_refresh(s32 force)
