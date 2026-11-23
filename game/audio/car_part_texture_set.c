@@ -24,6 +24,11 @@ void pp_scene_node_tex_set(s16 node_index, NlTexture *tex, s32 word);
 
 void pp_car_part_texture_set(s16 part, s16 car, s16 tex);
 
+/* the names of the eleven part textures, indexed by tex */
+static const char *const sheen_texture_names[11] = {
+    "SHEEN0", "SHEEN1", "SHEEN2", "SHEEN3", "SHEEN4", "SHEEN5", "SHEEN6", "SHEEN7", "SHEEN8", "SHEEN9", "SHEEN10",
+};
+
 /* Hides (tex == -1) or retextures one part of a car model for the car's player mask. A car outside 0..3 left the mask unset in
  * the original (a stale local); here it is 0. */
 void pp_car_part_texture_set(s16 part, s16 car, s16 tex)
@@ -51,7 +56,7 @@ void pp_car_part_texture_set(s16 part, s16 car, s16 tex)
     if (tex == -1) {
         scene_node_hide(slot->node, 0, (s32)mask);
     } else {
-        texture = (NlTexture *)pp_MBOX_FindTexture_Err((const char *)nat_ptr(arr_8011B438[tex]), &(s16){0}, 0, (s8)(lang.unk_0_0 - 1), 1);
+        texture = (NlTexture *)pp_MBOX_FindTexture_Err(NAT_AT(sheen_texture_names, tex), &(s16){0}, 0, (s8)(lang.unk_0_0 - 1), 1);
         pp_scene_node_tex_set((s16)slot->node, texture, -1);
         scene_node_show(slot->node, 0, (s32)mask);
     }

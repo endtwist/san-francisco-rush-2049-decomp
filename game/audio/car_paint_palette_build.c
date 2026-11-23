@@ -34,17 +34,8 @@ u32 pp_heap_alloc(Heap *heap, u32 size);                               /* memory
 void pp_heap_free_locked(void *payload);                                 /* memory/heap_free_locked.c */
 void *pp_res_palette_find(const char *name, u16 *out, s8 lo, s8 hi);   /* audio/res_palette_find.c */
 
-/* The format of the palette name: the game keeps it as big-endian words of arr_80123418 from word 32 on; here its bytes in order. */
-static void palette_format(char *dst, u32 size)
-{
-    u32 i;
-    for (i = 0; i + 1 < size && i / 4 + 32 < sizeof arr_80123418 / sizeof arr_80123418[0]; i++) {
-        dst[i] = (char)(arr_80123418[32 + i / 4] >> (24 - 8 * (i % 4)));
-        if (dst[i] == 0)
-            return;
-    }
-    dst[i] = 0;
-}
+/* the name of a car palette: "C<n>PALETTE" */
+static const char palette_name_format[] = "C%dPALETTE";
 
 /* a palette as the 256 u16 colours of its record, in the order of the file (the record's members follow each other without padding) */
 static u16 *colors_of(CarModelBuf *b)
@@ -102,7 +93,6 @@ void pp_car_paint_palette_build(s16 index, s16 palette, u8 first, u8 second, u8 
     u16 colors[256];
     CarModelSlot *slot;
     const NlPalette *entry;
-    char format[32];
     char name[32];
     u16 id;
     u32 cursor;
@@ -114,11 +104,8 @@ void pp_car_paint_palette_build(s16 index, s16 palette, u8 first, u8 second, u8 
     ready_flag_set(index);
     buffer = pp_heap_alloc(NULL, 512);
     memset(name, 0, sizeof name);
-    palette_format(format, sizeof format);
-    nat_sprintf(name, format, palette + 1);
-    nat_local_addr(name, sizeof name);
+    nat_sprintf(name, palette_name_format, palette + 1);
     entry = (const NlPalette *)pp_res_palette_find(name, &id, 0, (s8)(lang.unk_0_0 - 1));
-    nat_local_release(name);
     if (entry == NULL)
         pp_fault("car_paint_palette_build: palette not found", (u32)palette);
     for (i = 0; i < 256; i++)

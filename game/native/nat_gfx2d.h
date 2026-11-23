@@ -29,6 +29,15 @@ static inline void gfx2d_emit(u32 w0, u32 w1)
     gfx2p = g + 1;
 }
 
+/* append one command whose second word is the address of an object (an image or palette the RDP loads from) */
+static inline void gfx2d_emit_ptr(u32 w0, const void *target)
+{
+    GfxCmd *g = gfx2d_cursor();
+    g->w0 = w0;
+    g->w1 = nat_map_n64(target);
+    gfx2p = g + 1;
+}
+
 /* the start of command buffer `index` */
 static inline GfxCmd *gfx2d_buffer(s32 index)
 {

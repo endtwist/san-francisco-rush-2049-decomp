@@ -41,8 +41,8 @@ void pp_audio_options_anim(void);
 void pp_audio_options_anim(void)
 {
     arr_801102B4_t *const option_rows = arr_801102B4;   /* rows 0..3, their twins 4..7 */
-    const char *const texture_open = (const char *)unk_8011F6E4.unk_28;
-    const char *const texture_closed = (const char *)unk_8011F6E4.unk_38;
+    const char *const texture_open = "BUTTON_SELECT";   /* the row's texture past the half turn */
+    const char *const texture_closed = "BUTTON";
     s32 i;
     NlTexture *tex;
     f32 sel_y = 0.0f;

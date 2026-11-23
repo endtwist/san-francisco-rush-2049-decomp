@@ -60,6 +60,13 @@ static inline void gfx_emit_ptr(GfxCmd **cursor, u32 w0, const void *target)
     gfx_emit(cursor, w0, target != NULL ? nat_map_n64(target) : 0);
 }
 
+/* append one command whose second word is the address of a byte `offset` into an object (the lights of a viewport record: the record is
+ * the base, the light blocks follow it in the data segment) */
+static inline void gfx_emit_ptr_at(GfxCmd **cursor, u32 w0, const void *base, u32 offset)
+{
+    gfx_emit(cursor, w0, nat_map_n64(base) + offset);
+}
+
 /* gDPPipeSync */
 static inline void gfx_pipesync(GfxCmd **cursor)
 {
