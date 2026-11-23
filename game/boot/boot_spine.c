@@ -196,7 +196,7 @@ static s32 inflate_rom_to(u32 rom, u32 dst, u32 alloc)
         work = pp_heap_alloc_top(NULL, INFLATE_WORK_BYTES);
     n = boot_res_load_code(rom, dst);
     if (n < 0)
-        n = boot_res_load_by_rom_n64(rom, dst, 0);
+        n = boot_res_load_by_rom_n64(rom, nat_map_host(dst), 0);
     if (n < 0)
         gc_fatal("boot: inflate_rom 0x%06X -> 0x%08X: no data/code_%06X.bin and no resource with that ROM offset in the resources folder",
                  rom, dst, rom);
@@ -217,7 +217,7 @@ static s32 lzss_decode_to(u32 rom, u32 dst)
     u32 refills;
 
     gLzssToggle = 1;
-    n = boot_res_load_by_rom_n64(rom, dst, 0);
+    n = boot_res_load_by_rom_n64(rom, nat_map_host(dst), 0);
     if (n < 0)
         gc_fatal("boot: LZSS 0x%06X -> 0x%08X: no resource with that ROM offset in the resources folder", rom, dst);
     consumed = boot_res_consumed(rom);

@@ -83,3 +83,19 @@ int nat_res_fill(int res_id, int method, unsigned char *dst, size_t cap)
     }
     return nat_res_decode(res_id, method, dst, cap);
 }
+
+/* Cartridge bytes into the game's block that `dst` names (the PI read of the loaders, boot_res_pi_read_n64 / boot_res_load_by_rom_n64): the block's bytes are the
+ * memory view's once the native state is attached (a member or object that stands on part of the block takes its words), else the pointer is the mirror's. */
+void nat_res_write(void *dst, const void *src, u32 n)
+{
+    if (!nat_is_attached())
+        memcpy(dst, src, n);
+    else
+        nat_mem_write(nat_map_n64(dst), src, n);
+}
+
+/* the N64 address of the block `p` names, for the cartridge access log only (0 before the native state is attached: the log names no destination then) */
+u32 nat_res_log_addr(const void *p)
+{
+    return p != NULL && nat_is_attached() ? nat_map_n64(p) : 0;
+}

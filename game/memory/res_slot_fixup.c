@@ -37,7 +37,7 @@
 #include "rom_calls.h"
 
 void pp_res_slot_fixup(s32 slot, s32 first);
-void pp_res_chunks_init(ResTab *table, u32 header);
+void pp_res_chunks_init(ResTab *table, void *header_block);
 void pp_res_chunks_rebase(ResTab *table, u32 base, u32 delta);
 s32 pp_lookup_with_output(ResTab *table, s32 key, s32 *out);
 void pp_res_models_mirror_apply(s32 index);
@@ -116,7 +116,7 @@ void pp_res_slot_fixup(s32 slot, s32 first)
             src = r->p0C;
         nat_res_typed_forget(src, nat_heap_block_size(nat_map_host(src)));     /* objects of an earlier resource that stood on this block are gone: the words below are the block's own */
         if (first != 0) {
-            pp_res_chunks_init(&ctx, src);
+            pp_res_chunks_init(&ctx, nat_map_host(src));
         } else {
             base = res_word(r->p0C) - r->w10;
             pp_res_chunks_rebase(&ctx, src, base);
