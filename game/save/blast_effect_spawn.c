@@ -41,6 +41,12 @@ void pp_car_explosion_spawn(s16 car);
 static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };   /* the 3x3 identity the ROM keeps at 0x8011418C */
 void pp_blast_effect_spawn(const void *src, s32 attach, f32 level, s32 cue);
 
+/* the early exit of the original: with the flag byte clear and a track index of 0-5 only the car explosion is spawned, and then only the first halfword of the source is read */
+static s32 blast_explosion_only(void)
+{
+    return unk_80156994 == 0 && track_index >= 0 && track_index < 6;
+}
+
 void pp_blast_effect_spawn(const void *src, s32 attach, f32 level, s32 cue)
 {
     s16 car;
@@ -52,12 +58,9 @@ void pp_blast_effect_spawn(const void *src, s32 attach, f32 level, s32 cue)
         car = *(const s16 *)src;
     else
         car = (s16)(nat_f32_bits(((const f32 *)src)[0]) >> 16);
-    if (unk_80156994 == 0) {
-        s32 m = track_index;
-        if (m >= 0 && m < 6) {
-            pp_car_explosion_spawn((s32)car);
-            return;
-        }
+    if (blast_explosion_only()) {
+        pp_car_explosion_spawn((s32)car);
+        return;
     }
     if (attach != 0 && num_humans < 4) {
         u32 saved = unk_8011B554;
@@ -145,9 +148,13 @@ PPRet pp_thunk_blast_effect_spawn(const PPArg *a)
     } else {
         f32 pos[3];
 
+        /* the original reads the y and z words only after the explosion-only exit: a recorded case of that exit holds the first word alone */
         pos[0] = nt_rdf(a[0].v.i);
-        pos[1] = nt_rdf(a[0].v.i + 4);
-        pos[2] = nt_rdf(a[0].v.i + 8);
+        pos[1] = pos[2] = 0.0f;
+        if (!blast_explosion_only()) {
+            pos[1] = nt_rdf(a[0].v.i + 4);
+            pos[2] = nt_rdf(a[0].v.i + 8);
+        }
         pp_blast_effect_spawn(pos, (s32)a[1].v.i, a[2].v.f, (s32)a[3].v.i);
     }
     return r;
