@@ -2,7 +2,7 @@
  * player_state_get — returns one player's resource slot state.
  *
  * Reads the state byte (slot +1) of player index's resource slot; the 20-byte
- * slot entries start at 0x80156D38. It calls res_debug_hook first, which has no
+ * slot entries are the table arr_80156D38. It calls res_debug_hook first, which has no
  * effect in this build.
  *
  * Native: the slots are arr_80156D38[] (ResSlot, 20 bytes each, 64 of them); the call to res_debug_hook, an empty function in this

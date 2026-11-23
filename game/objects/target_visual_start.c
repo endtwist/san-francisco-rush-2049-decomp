@@ -4,7 +4,7 @@
  * Allocates an effect node running the type's callback (frame time 1/30), sets
  * the target state (+90) to 4 and clears flag bits 2 and 4. The car's velocity
  * is normalised into a matrix (PointInDir) which is copied into the target's
- * matrix at +20. The node is linked into 0x801391F0 and the hit sound plays.
+ * matrix at +20. The node is linked into the effect list (freelist) and the hit sound plays.
  *
  * ROM: 0x8010E72C (252 bytes)  target_visual_start
  * ROM: none (C helper)  PointInDir

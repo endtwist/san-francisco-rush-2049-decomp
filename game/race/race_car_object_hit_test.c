@@ -3,13 +3,13 @@
  *
  * Despite its name it sets nothing up; it is the per-car object hit test. The argument
  * is the player slot. It returns at once in attract mode (game state bit 8) unless the
- * byte at 0x80156994 is set. In battle mode (game_mode 6) it first walks the active
- * object pool at 0x80151AA8: each object whose type's shape test (function table at
- * 0x80117518) accepts the car gets flag bit 4 and the player recorded, its onHit is
+ * debug flag is set. In battle mode (game_mode 6) it first walks the active
+ * object pool (obj_pool): each object whose type's shape test (the function table indexed by
+ * ObjectModel.kind) accepts the car gets flag bit 4 and the player recorded, its onHit is
  * called, and it is removed from the pool. Then it finds the leaf of the track's
- * spatial tree (28-byte nodes at the pointer 0x80149770, bounds in x and z) that holds
+ * spatial tree (28-byte nodes behind level.object_tree, bounds in x and z) that holds
  * the car's position, and returns if the car is outside the tree. For every object in
- * that leaf's list (indices at the pointer 0x801497C0) with flag bits 2 and 8 set it
+ * that leaf's list (object entries behind the leaf's first index) with flag bits 2 and 8 set it
  * runs the shape test for the object's shape (0..5; shapes 0 to 2 and 3 to 5 take
  * their arguments in a different order) and, on a hit, sets flag bit 4, records
  * the player and calls onHit.
@@ -41,6 +41,7 @@
 void pp_race_car_object_hit_test(s16 player);
 
 #define TREE_NODE_SIZE 28u
+#define OBJ_POOL_ACTIVE_ADDR 0x80151AB8u   /* ROM: the word obj_pool.active occupies in the recorded image */
 #define SHAPE_COUNT 6
 
 /* One node of the object tree (28 bytes in the loaded data: flags +3, bounds +4 .. +16, count +20, first +22, child2 +24, child3 +26), read
@@ -68,7 +69,7 @@ struct PoolNode { PoolNode *prev; PoolNode *next; };
 typedef struct Pool { u8 doubly; PoolNode *active; PoolNode *free; } Pool;
 void pp_pool_node_remove(Pool *pool, PoolNode *node);
 
-/* the typed shape tests, the positions of the table at 0x80117518 (ObjectModel.kind) */
+/* the typed shape tests, the positions of the shape test table (ObjectModel.kind) */
 s32 pp_car_proximity_test(const s16 *player_index, const f32 *point, const f32 *radius_in, f32 *radial_error);
 s32 pp_OverlapTarget(const s16 *slotp, const f32 *pos, const f32 *radiusp, f32 *dist);
 s32 pp_target_overlap_low(const s16 *slotp, const f32 *pos, const f32 *radiusp, f32 *dist);
@@ -218,7 +219,7 @@ void pp_race_car_object_hit_test(s16 player)
 PPRet pp_thunk_race_car_object_hit_test(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    u32 head = nat_peek_u32(0x80151AB8u);
+    u32 head = nat_peek_u32(OBJ_POOL_ACTIVE_ADDR);
 
     if (NAT_HARNESS())
         placement_objects_import();   /* the recorded image holds the object addresses in the key words */

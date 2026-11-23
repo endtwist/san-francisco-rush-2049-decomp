@@ -4,8 +4,7 @@
  * Run every frame from race_frame_update. A car that falls below y = -190, or
  * that is stuck or going the wrong way for long enough (a timer), is re-placed on
  * the road by car_place_on_path or car_respawn_start. The loop count is num_cars
- * (0x80152744); reading 0x80152544 instead is zero in every race state and would
- * skip the loop. On a child route the heading target is read from the child
+ * (the field after the car table is zero in every race state and would skip the loop). On a child route the heading target is read from the child
  * record's point array (+0xC), not +4.
  *
  * Native: the cars are Car and CarData records (cars[], game_car[]), the player inputs players[]; the road descriptors and the route points are the

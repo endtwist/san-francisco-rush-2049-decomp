@@ -7,7 +7,7 @@
  * Native: the player's profile is players[i].handle_48 -> default_car entry -> ProfileSlot -> ProfileData -> ProfileBlock (the note image,
  * native/nat_profile_blk.h): the track's statistics record is the 96 big-endian bytes at +140 + 96 * table, read into a RankWeights (the
  * session table rank_weights[] has the same layout: the five best lap times weight[0 .. 4], the five best mean times weight[5 .. 9]), updated
- * and written back. One update routine serves both sets; the second set also shifts the rank holders: the player bytes at 0x80151AC0 + k
+ * and written back. One update routine serves both sets; the second set also shifts the rank holders: the player bytes k
  * (places[k / 5].slot[k % 5]) and the handle words rank_ids[table].id[k] (the N64 address of the player's handle). A table outside the
  * profile's twelve records or the session's is a fault. profile_stats_commit stays a registry call with the N64 address of the handle.
  *
@@ -62,7 +62,7 @@ static void stat_store(const RankWeights *s, u8 *b)
     pb_put32(b + 88, s->distance);
 }
 
-/* the rank-holder byte at 0x80151AC0 + f: five bytes a row of `places` */
+/* the rank-holder byte f: five bytes a row of `places` */
 static s8 *holder_byte(s32 f)
 {
     return &NAT_AT(places, f / 5).slot[f % 5];

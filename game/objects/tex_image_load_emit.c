@@ -5,8 +5,8 @@
  * source rectangle (uls, ult, lrs, lrt), the palette and a tile selector. For
  * tile 0 the image pointer is moved down to row ult (by texel size) and the
  * height becomes lrt - ult + 1. Depending on the type and the renderer mode bits
- * at 0x8012E608 it writes a sequence of 8-byte display list commands at the
- * list pointer 0x80149438: G_SETTIMG (0xFD), G_SETTILE (0xF5), G_LOADSYNC
+ * of the render state it writes a sequence of 8-byte display list commands at the
+ * display list write pointer: G_SETTIMG (0xFD), G_SETTILE (0xF5), G_LOADSYNC
  * (0xE6), G_LOADTILE (0xF4) or G_LOADBLOCK variants and G_SETTILE for the
  * render tile, with mask and shift values from tex_dim_log2. The first mode
  * decision is kept in a stack slot of the ROM's 632-byte frame, which the

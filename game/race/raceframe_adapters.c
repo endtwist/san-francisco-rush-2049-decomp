@@ -29,8 +29,8 @@ static PPRet hr_quad(const PPArg *a)   { RET0; rf_car_quad(car_slot_at(a[0].v.i)
 
 /* rf_car_surface_layers is native: its registry entry (pp_info, thunk) is in rf_sound.c */
 extern const PPPortInfo pp_info_rf_car_surface_layers;
-static const PPPortInfo hri_DFB08 = { "rf_layer_update",       0x800DFB08u, "iff", 'v', 32, hr_layer,  'h' };
-static const PPPortInfo hri_8C884 = { "rf_car_quad",           0x8008C884u, "ii",  'v', 32, hr_quad,   'h' };
+static const PPPortInfo hri_layer_update = { "rf_layer_update",       0x800DFB08u, "iff", 'v', 32, hr_layer,  'h' };
+static const PPPortInfo hri_car_quad = { "rf_car_quad",           0x8008C884u, "ii",  'v', 32, hr_quad,   'h' };
 
-static const PPPortInfo *const g_tab[] = { &pp_info_rf_car_surface_layers, &hri_DFB08, &hri_8C884, 0 };
+static const PPPortInfo *const g_tab[] = { &pp_info_rf_car_surface_layers, &hri_layer_update, &hri_car_quad, 0 };
 const PPPortInfo *const *hand_raceframe_register(void) { return g_tab; }

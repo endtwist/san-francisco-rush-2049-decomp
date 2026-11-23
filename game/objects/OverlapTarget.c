@@ -2,8 +2,8 @@
  * OverlapTarget — tests whether a car is inside a circular target.
  *
  * Takes a car slot (s16 at slotp), a position, a radius and an optional
- * distance output. Returns 0 at once if the slot's collidable flag (+2026 of
- * the 2056-byte record at 0x8014A250) is clear. Otherwise it measures the
+ * distance output. Returns 0 at once if the slot's collidable flag (done_a of
+ * the cars[] record) is clear. Otherwise it measures the
  * horizontal (x, z) distance from the car's position to the target, adds 3.5
  * to the radius and stores distance squared minus radius squared into *dist
  * when dist is non-null. Returns 1 only when that gap is <= 0 and the car's
