@@ -26,7 +26,7 @@ void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err)
 s32 prim_alloc(s32 active, const Vec3 *vertices, u16 parameter, const u32 *color, u16 flags, s32 indexed);   /* render/prim_alloc.c */
 
 #define QUAD_TEXTURE_NAME "BACKGROUND_SFX" /* ROM string at 0x801202E8: the texture of the frame quads */
-#define QUAD_LIST_FLAG_128 2 /* frame_quad_blits: the two lists of the data segment (0x801141D4, 0x8011421C) back to back; the second is the multi-blit of the frame quads when HUD flag 128 is set */
+#define QUAD_LIST_HUD_FLAG 2 /* frame_quad_blits: the two lists of the data segment (0x801141D4, 0x8011421C) back to back; the second is the multi-blit of the frame quads when HUD flag 128 is set */
 #define QUAD_LIST_DEFAULT 0
 
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);   /* hud/MBOX_FindTexture_Err.c */
@@ -75,7 +75,7 @@ void pp_view_frame_quads_create(void)
         }
     }
     if (gstate & 128)
-        frame_quad_blit = pp_NewMultiBlit(0, 0, &frame_quad_blits[QUAD_LIST_FLAG_128], 2);
+        frame_quad_blit = pp_NewMultiBlit(0, 0, &frame_quad_blits[QUAD_LIST_HUD_FLAG], 2);
     else
         frame_quad_blit = pp_NewMultiBlit(0, 0, &frame_quad_blits[QUAD_LIST_DEFAULT], 2);
 }

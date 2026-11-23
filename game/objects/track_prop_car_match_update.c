@@ -44,7 +44,7 @@ void pp_track_prop_car_match_update(EffectNode *node, s16 on)
         return;
     t = (Target *)node->link;
     if (t->flags & 2) {
-        const AngleVec *vel = (const AngleVec *)nat_obj_at(NAT_SID_AngleVec, nat_map_n64(t->data));
+        const AngleVec *vel = (const AngleVec *)t->data;   /* the first three words of the data record are the velocity */
         f32 angles[3];
 
         angles[0] = vel->v[0] * tick_dt;

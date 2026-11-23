@@ -11,7 +11,7 @@
  * Native: the pool is entity_pool (EntityPool) over the 100 EffectEntity records effect_entities[]: the free list is the records chained through their
  * link member, the active list empty (the function pool_linked_list_init does this on a pool header, which the model holds only for the pools
  * of untyped nodes). The six cleared words are carflags[].flags and the six texture ids arr_8013F380[] (MBOX_FindTexture_Err, called directly,
- * returns the id); the six name words are ROM string addresses (arr_80117480[]), turned into the string by the address map.
+ * returns the id); the six texture names are the static table fire_texture_names (the strings the ROM keeps behind the word table at 0x80117480).
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -24,6 +24,11 @@ void pp_effect_entity_pool_init(void);
 
 #define EFFECT_ENTITY_COUNT 100
 #define TEXTURE_NAME_COUNT 6
+
+/* the resource names looked up for the fire effect (the last two are the same texture) */
+static const char *const fire_texture_names[TEXTURE_NAME_COUNT] = {
+    "FIREGEN05", "FIREGEN03", "FIREGEN01", "FIREGEN07", "FIREGEN10", "FIREGEN10"
+};
 
 void pp_effect_entity_pool_init(void)
 {
@@ -45,7 +50,7 @@ void pp_effect_entity_pool_init(void)
         for (i = 0; i < TEXTURE_NAME_COUNT; i++) {
             s16 id;
 
-            (void)pp_MBOX_FindTexture_Err((const char *)nat_ptr((u32)NAT_AT(arr_80117480, i)), &id, 0, (s8)(lang.unk_0_0 - 1), 1);
+            (void)pp_MBOX_FindTexture_Err(fire_texture_names[i], &id, 0, (s8)(lang.unk_0_0 - 1), 1);
             NAT_AT(arr_8013F380, i) = (u16)id;
         }
     }
