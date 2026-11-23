@@ -3552,3 +3552,41 @@ Left, with the reason.
 - Early-test rows: `car_model_build` and `model_node_tree_create` were compared instruction by instruction with the ROM and match; the signal 11 is not found by reading (rerun in the Test phase). `surface_push_apply` likewise matches the ROM (constants checked in the dump). `car_mass_scale_calc`, `movcoll_body_set`, `impact_point_record`, `player_xform_table_clear` are perturbed inputs outside the tables (the ROM reads or writes the neighbours of the table, the native code faults by design, `nat_idx.h`).
 
 **Measured** (`tools/native/end_state_audit.py` patterns over the 25 files of the lane): addr 0 / cpu 0 / dispatch 0 / image 0 before and after; bridge 219 -> 201; macrocall 30 -> 30; name 131 -> 130; lit 116 -> 116.
+
+## Rest round 5, integration (branch `native/rest5`, from `0ee8b820`; the 24 lanes merged; code only, build only)
+
+Merged in lane order L01 to L24 (branch names as pushed: `native/rest5-L02-spine-25`, `native/rest5-L16-ss08-hud-and-track`, ...). Conflicts:
+- `plans/native-conversion.md`, `tools/native/heap_types.spec`: both sides kept (each lane appended its own block).
+- Generated files (`game/native/types.h`, `native_layout.c`, `tools/native/native_layout.tsv`, `native_model.md`): taken from one side and regenerated from the merged spec (`gen_native.py`: 12874 roots, 3223 structs, 193233 members).
+- `game/memory/dma_list_next.c`: L06's rule for a source word that names no cartridge address, with L05's `boot_res_pi_read_n64(rom, void *dst, len)`.
+- `game/audio/sound_cmd_thread.c`, `game/boot/boot_gfx.c`, `game/hud/snd_listener_voice_pools_init.c`, `game/modes/playgame_state_change.c`, `game/audio/text_font_tables_refresh.c`: L13's typed sound lists (`NatList`, `owner_list` as a list pointer) replace the address-word list helpers of L02 / L01 / L16. `boot_gfx.c` links the event slots with `event_list_insert_before` of `nat_event.h`.
+- `game/native/nat_profile_view.h`: L16 (`ProfileView`, `nat_profile_view_of`) and L20 (`nat_profile_owner_of`, checksum words written big-endian into the image) both added the header; one header holds both.
+- `Rush2049-Mac/Sources/GameCoreBridge/gcb.c`: L01's typed `bh_sp(const struct OSScTask *)`; the task address word comes from `nat_bridge_sched_task_address` (gcb.c cannot include `native/types.h`: its global `clock` clashes with `<time.h>`).
+- `game/runtime/Makefile`, `game/boot/test/oracle_stubs.c`, `tools/audio/boot/bootaudio.c`: L24's regcheck link; typed task and block pointers of L01 / L05.
+
+Fixes the merge needed: `heap_types.spec` names the tire mark colour bytes `skid_mark_rgba` (0x80117438; L04 had renamed the 8-byte table `arr_80117434` to `pak_ports_scanned` for its first four bytes); `gen_native.py` no longer takes an `extern` declaration for a global the game defines (L24's `lzss_check.c` made `gLzssToggle` / `gLzssSrc` come out as `_n`); the os shims use the unrenamed `__osShutdown` / `__osRunningThread` (L01 deleted the libultra files that defined them).
+
+`UpdateActiveObjects` runs a blit's callback through `blit_anim_run` (no registry call left there).
+
+Removed because nothing calls it: 41 registry call macros of `rom_calls.h` (34 by `drop_dead_macros.py`, seven more after `event_free` took the `nat_event.h` helpers, the race hooks of `hand_adapters.c` called `pp_snd_play`, `pp_event_post`, `pp_time_to_digits` directly and `blit_native.h` dropped its `#undef` lines), 12 static helpers of headers in game/native, game/race, game/save, 14 frame-sync accessors of `nat_bridge`, `bv_empty`, `fe10_carfns2_pending`, `regcheck_boot_stub.c`, two stale `regcheck_allow.txt` lines.
+
+Builds (`-j2`, `/tmp/native-rest5`): `make -C game/runtime lib` (1173 port objects, 97 hand objects, 19 shim objects), `make -C game lib`, `tools/playable/run --build-only`, `make -C game/runtime regcheck` (0 errors), `BUILD_ONLY=1 tools/native/core_tests.sh` (8 programs), `Rush2049-Mac/build.sh` (Swift app, `Build complete`), `tools/native/syncheck.sh` on all 1275 `.c` files that include `native/types.h` (0 errors). Boot: `tools/playable/run --fields 900`: state 0x40000000 (the title) at field 206, `stubs=0`, 440 frames, exit 0.
+
+Audit (`python3 tools/native/end_state_audit.py .`, after this integration):
+
+```
+class               addr       cpu  dispatch    bridge       lit      name      goto     image macrocall
+prod                 173         0        13      8630      4189      4976         8        82        81   files: addr=9 dispatch=6 bridge=919 lit=1016 name=639 goto=5 image=22 macrocall=33
+header               191         0        21       329      1017      1994         0        48        12   files: addr=6 dispatch=3 bridge=47 lit=58 name=26 image=11 macrocall=2
+generated              0         0         0         1     12872   1698860         0         0         0   files: bridge=1 lit=1 name=2
+runtime-other          0         0         0        44        15         0         0         0         2   files: bridge=1 lit=1 macrocall=1
+other                  0         0         0         5        32        21        22         0        12   files: bridge=3 lit=6 name=7 goto=1 macrocall=4
+test               10118     72220      2698      1493     10703      8486      4626       266         6   files: addr=57 cpu=44 dispatch=14 bridge=34 lit=59 name=14 goto=6 image=58 macrocall=2
+```
+
+Outside the test class the address view is still there, so the result is not 0. Per file (addr / dispatch / image hits of prod and headers; each is the thing itself, not a caller of it):
+- `core/core.c`, `core/core.h`, `core/pi_map.c` (addr 60, image 39): the emulated RDRAM, `gc_mem_ops` and the cartridge map. `pp_ld_*` / `pp_st_*` in `runtime/pp_rt.h` (addr 92) route to them, and `runtime/state.h`, `runtime/records.h` (addr 72) are the typed address macros built on them. Callers left: `runtime/shims/shims.c` (71: the pp_shim_* entries of libc / libultra functions served through the registry), `runtime/pp_registry.c` (addr 8, image 16, dispatch 8: the registry itself), `boot/boot_res.c` (addr 7, image 4: `load_sections` / `boot_res_power_on` / `boot_res_load_code` fill the memory image that `nat_boot_import` reads), `native/nat_res_fill.c` (2: `nat_mem_write` of a resource into a block that is still addressed by its N64 word), `frontend/fe10_menudraw.c` and `frontend/fe10_carfns1.c` (1 each: `NAT_FRAME_ADDR` of a registry thunk reads its argument from the caller's emulated frame).
+- `native/native_ser.c`, `native/nat.h` (addr 48, image 30): the composer of the N64 image from the native state (`nat_compose`, `nat_mem_*`, `nat_residue`) that the diffcheck harness and the G-ram adapter read, and the `gc_mem_ops` view that the callers above need. They go when the last of those callers does.
+- dispatch (13 prod, 21 header): `ui_frame_draw.c` (`pp_call_v(e->tex, ...)`: the HUD callback slot holds a ROM function address of the front end overlay: `Blit.info` / `anim_func` / `BlitDescriptor.animfunc` and the overlay data tables hold u32 words), `hud/NewMultiBlit.c` (`blit_anim_run` fallback for the callbacks that are static thunks in the front end and battle files), `boot/boot_overlay.c` (the overlay wrapper), `runtime/pp_registry.c`, `runtime/pp_fallback_stub.c`, `runtime/shims/pp_shim_fallback.c`, and in `runtime/rom_calls.h` / `pp_rt.h` the declarations of the call functions and the six wrappers that only test programs use (`rom_memset`, `rom_sprintf`, `rom_sinf`, `rom_sqrtf`, `vec3_length`, `mat3_copy`) plus three that `road_data_load.c` and `race_load.c` still reach through arguments the thunk gathers from the native state (`road_graph_link_build`, `track_bounds_compute`, `track_point_list_advance`: their typed functions take the road tables and point lists that those loaders do not hold as typed members yet).
+- cpu 0.
+- The thunks (`pp_thunk_*` / `pp_info_*`, bridge 8630) are what the diffcheck harness links by symbol and what the registry serves; removing them removes the harness' entry points, so they go after the Test phase.

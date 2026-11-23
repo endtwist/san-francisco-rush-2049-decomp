@@ -35,11 +35,9 @@
 #define rom_sqrtf(a0) pp_call_f(0x8000E3C0u, "f", "sqrtf", 1, pp_af(a0)) /* 0x8000E3C0 f32(f32) */
 #define vec3_length(a0) pp_call_f(0x8008B3C8u, "i", "vec3_length", 1, pp_ai(a0)) /* 0x8008B3C8 f32(u32) */
 #define mat3_copy(a0, a1) pp_call_v(0x8008D6B0u, "ii", "mat3_copy", 2, pp_ai(a0), pp_ai(a1)) /* 0x8008D6B0 void(u32, u32) */
-#define snd_play(a0, a1, a2, a3) ((s32)pp_call_i(0x80092360u, "iiii", "snd_play", 4, pp_ai(a0), pp_ai(a1), pp_ai(a2), pp_ai(a3))) /* 0x80092360 s32(u32, s32, s32, u32) */
 #define track_point_list_advance() pp_call_v(0x800B9284u, "", "track_point_list_advance", 0) /* 0x800B9284 void() */
 #define track_bounds_compute() ((s32)pp_call_i(0x800B9740u, "", "track_bounds_compute", 0)) /* 0x800B9740 s32() */
 #define road_graph_link_build() ((s32)pp_call_i(0x800B9D68u, "", "road_graph_link_build", 0)) /* 0x800B9D68 s32() */
-#define time_to_digits(a0, a1, a2) ((s32)pp_call_i(0x800D2128u, "fii", "time_to_digits", 3, pp_af(a0), pp_ai(a1), pp_ai(a2))) /* 0x800D2128 s32(f32, u32, s32) */
 
 /* wrappers named rom_<name> because the plain name clashes (87):
  *   rom_ai_drive                       clash: function

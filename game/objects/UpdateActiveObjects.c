@@ -11,7 +11,7 @@
 #include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat.h"
-void RemoveBlit(Blit *blit);
+#include "hud/blit_native.h"
 
 
 void UpdateActiveObjects(void);
@@ -23,9 +23,8 @@ void UpdateActiveObjects(void)
     for (i = 0; i < hud.blit_active_count; i++) {
         Blit *blit = blit_pool[nat_idx(i, 200)].blit;
 
-        /* the callback is a game function address held in the blit (a computed call) */
-        if (blit->anim_func != 0 && blit->name != 0xFFFFFFFFu &&
-            (s32)pp_call_i(blit->anim_func, "i", "indirect", 1, pp_ai(nat_map_n64(blit))) == 0) {
+        /* the callback word of the blit names a game function: blit_anim_run runs it */
+        if (blit->anim_func != 0 && blit->name != 0xFFFFFFFFu && blit_anim_run(blit) == 0) {
             RemoveBlit(blit);
             i--;   /* the slot now holds another blit: examine the same index again */
         }
