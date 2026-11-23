@@ -16,6 +16,13 @@ cp "$G/race/race.h" "$T/race/"
 cp "$G/race/test_race.c" "$T/race/"
 cp "$G/race/test/oracle_race.c" "$G/race/test/mipsi.c" "$G/race/test/mipsi.h" "$T/race/test/"
 CC=${CC:-cc}
+# the production libraries (native state, platform kernel, registry, the boot layer the ports name): linked as game/race/test.sh links them
+LB=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/game-build}
+make -s -C "$G/runtime" lib GC_BUILD_DIR="$LB" >/dev/null
+make -s -C "$G" lib BUILD="$LB/lib" >/dev/null
+PPRT="$G/runtime/pp_registry.c $G/runtime/pp_fallback_stub.c $G/race/test/pp_empty_registry.c"
+PPINC="-I$G/core -I$G -I$G/runtime"
+PROD_LIBS="$LB/ported/libgamecore_ported.a $LB/lib/libgamecore.a $G/core/pi_map.c"
 TRACE=${RACE_TRACE:-/tmp/m64-race/trace_race1.bin}
 ATRACE=${RACE_ATTRACT_TRACE:-/tmp/m64-race/trace_attract.bin}
 
@@ -30,8 +37,8 @@ if s.count(old) != 1: sys.exit(1)
 open(dst, 'w').write(s.replace(old, new))
 EOF
   local f="-std=c11 -O2 -ffp-contract=off -w"
-  $CC $f -o "$T/tr" "$T/race/test_race.c" "$T/race/race.c" "$G/core/core.c" "$G/core/os_shim.c" "$G/core/pi_map.c" -lm || return 2
-  $CC $f -o "$T/or" "$T/race/test/oracle_race.c" "$T/race/test/mipsi.c" "$T/race/race.c" "$G/core/core.c" "$G/core/os_shim.c" "$G/core/pi_map.c" -lm || return 2
+  $CC $f $PPINC -o "$T/tr" "$T/race/test_race.c" "$T/race/race.c" $PPRT "$G/core/core.c" $PROD_LIBS -lz -lm -lpthread || return 2
+  $CC $f $PPINC -o "$T/or" "$T/race/test/oracle_race.c" "$T/race/test/mipsi.c" "$T/race/race.c" $PPRT "$G/core/core.c" $PROD_LIBS -lz -lm -lpthread || return 2
   "$T/tr" "$G/race/fixtures/race1_events.fix" "$TRACE" "$G/race/fixtures/attract_events.fix" "$ATRACE" >/dev/null 2>&1; local a=$?
   "$T/or" "$G/race/fixtures/oracle_base.fix" >/dev/null 2>&1; local b=$?
   local caught=no
