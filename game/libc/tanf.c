@@ -13,9 +13,9 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_lib.h"
 
 f32 pp_tanf(f32 x);
-f32 pp_modff(f32 input, f32 *ip);   /* libm modff (game/runtime/shims/gen/modff.c) */
 
 /* tan(x) by the rational approximation: reduces x by multiples of pi/2 (constants unk_80123B98 .. unk_80123BC4), returns 0 beyond the range limit, and the quotient is inverted and negated for odd multiples. */
 f32 pp_tanf(f32 x)
@@ -29,10 +29,10 @@ f32 pp_tanf(f32 x)
     f32 g;
     if (fabsf(x) > unk_80123B98)
         return 0.0f;
-    y = pp_modff(x * unk_80123B9C, &quadrant);
+    y = nat_modff(x * unk_80123B9C, &quadrant);
     if (fabsf(y) >= 0.5f)
         quadrant = quadrant + (x < 0.0f ? -1.0f : 1.0f);
-    f = pp_modff(x, &whole);
+    f = nat_modff(x, &whole);
     xnum = ((whole - quadrant * unk_80123BA0) + f) - quadrant * unk_80123BA4;
     f = xnum;
     if (fabsf(xnum) < unk_80123BA8) {

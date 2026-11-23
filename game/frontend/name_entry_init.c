@@ -14,11 +14,11 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
+#include "native/nat_lib.h"
 #include "rom_calls.h"
 
 void pp_name_entry_init(void);
 u8 *pp_strcpy(u8 *dest, const u8 *src);
-u32 pp_strlen(const u8 *str);
 
 void pp_name_entry_init(void)
 {
@@ -59,7 +59,7 @@ void pp_name_entry_init(void)
             } else {
                 pp_strcpy(entry, NAT_AT(name_table, NAT_AT(arr_801424F0, i)).chars);
             }
-            NAT_AT(arr_80144C40, i) = (s16)pp_strlen(entry);
+            NAT_AT(arr_80144C40, i) = (s16)nat_strlen((const char *)entry);
         } else {
             NAT_AT(new_aux, i).flag = 0;
             pp_strcpy(entry, profile->object->name);

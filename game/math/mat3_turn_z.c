@@ -10,12 +10,7 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat_idx.h"
-#include "native/nat.h"
-#include "native/nat_thunk_buf.h"
-
-float nat_rom_sinf(float x);
-float nat_rom_cosf(float x);
+#include "native/nat_lib.h"
 
 void mat3_turn_z(f32 angle, f32 (*uv)[3]);
 
@@ -27,25 +22,12 @@ void mat3_turn_z(f32 angle, f32 (*uv)[3])
     f32 cost;
     s32 i;
     if (angle < -0.001f || angle > 0.001f) {
-        sint = nat_rom_sinf(angle);
-        cost = nat_rom_cosf(angle);
+        sint = nat_sinf(angle);
+        cost = nat_cosf(angle);
         for (i = 0; i < 3; i++) {
-            (void)NAT_IDX(i, 3);
             ut = uv[i][0] * cost - uv[i][1] * sint;
             uv[i][1] = uv[i][1] * cost + uv[i][0] * sint;
             uv[i][0] = ut;
         }
     }
 }
-
-PPRet pp_thunk_mat3_turn_z(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    f32 m[3][3], m0[3][3];
-    nat_words_get(a[1].v.i, m, 9);
-    memcpy(m0, m, sizeof m0);
-    mat3_turn_z(a[0].v.f, m);
-    nat_words_put(a[1].v.i, m, m0, 9);
-    return r;
-}
-const PPPortInfo pp_info_mat3_turn_z = { "mat3_turn_z", 0x800B5940u, "fi", 'v', 32, pp_thunk_mat3_turn_z, 'g' };

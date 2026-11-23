@@ -31,6 +31,7 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_idx.h"
+#include "native/nat_lib.h"
 #include "native/nat_gbi.h"
 #include "native/nat_gfx3d.h"
 #include "native/nat_render_glue.h"
@@ -43,10 +44,6 @@ void render_view(s32 view, const View *eye);
 s32 trk_scenery_cull(s32 vp, const f32 *pos, s32 force_all);
 s32 scene_walk(GfxCmd **gp, const ModelRec *parent, ModelRec *node, s32 view, s32 count, s32 more_in, s32 flags6, const NlPalette *pal);
 void render_display_list(GfxCmd **gp, const NlTexture *tex, const DlRect *rect, const DlRect *clip, const NlPalette *palettes);
-void pp_guOrtho(u32 m[16], f32 l, f32 r, f32 b, f32 t, f32 n, f32 f, f32 scale);
-void pp_guPerspective(u32 m[16], u16 *perspNorm, f32 fovy, f32 aspect, f32 near, f32 far, f32 scale);
-void pp_guLookAtF(f32 mf[4][4], f32 xEye, f32 yEye, f32 zEye, f32 xAt, f32 yAt, f32 zAt, f32 xUp, f32 yUp, f32 zUp);
-void pp_guMtxIdent(u32 m[16]);
 void mat3_copy(const f32 *src, f32 *dst);
 void mat3_rotate_z(f32 angle, f32 (*uv)[3]);
 void vec3_mul_mat3(const f32 *vec, f32 *out, const f32 *mat);
@@ -317,9 +314,9 @@ void render_view(s32 view, const View *eye)
         scene_ortho_state = 1;
     }
     if (cam->ortho) {
-        pp_guOrtho(head->proj[view].w, -cam->w * 0.5f, cam->w * 0.5f, -cam->h * 0.5f, cam->h * 0.5f, cam->near * 16.0f, cam->fog * 16.0f, 1.0f);
+        nat_guOrtho((GuMtx *)head->proj[view].w, -cam->w * 0.5f, cam->w * 0.5f, -cam->h * 0.5f, cam->h * 0.5f, cam->near * 16.0f, cam->fog * 16.0f, 1.0f);
     } else {
-        pp_guPerspective(head->proj[view].w, &persp_norm, cam->fovy * 57.295776f, cam->aspect, cam->near * 16.0f, cam->fog * 16.0f, 1.0f);
+        nat_guPerspective((GuMtx *)head->proj[view].w, &persp_norm, cam->fovy * 57.295776f, cam->aspect, cam->near * 16.0f, cam->fog * 16.0f, 1.0f);
         gfx_emit(&gfxp, G_MOVEWORD << 24 | 14u << 16, persp_norm);
     }
     gfx_emit_ptr(&gfxp, G_MTX << 24 | (u32)((64u - 1) / 8) << 19 | (u32)((4 | 2 | 0) ^ 1), &head->proj[view]);
@@ -330,13 +327,13 @@ void render_view(s32 view, const View *eye)
             m3[2][0] = m3[2][0] * -1.0f;
             m3[1][0] = m3[1][0] * -1.0f;
         }
-        pp_guLookAtF((f32 (*)[4])look_mtx.f, 0.0f, 0.0f, 0.0f, -m3[2][0], m3[2][1], m3[2][2], -m3[1][0], m3[1][1], m3[1][2]);
+        nat_guLookAtF((f32 (*)[4])look_mtx.f, 0.0f, 0.0f, 0.0f, -m3[2][0], m3[2][1], m3[2][2], -m3[1][0], m3[1][1], m3[1][2]);
     } else if (mirror_b.unk_0_0) {
-        pp_guLookAtF((f32 (*)[4])look_mtx.f, 0.0f, 0.0f, 0.0f, camera->rot_0[6], camera->rot_0[7], camera->rot_0[8], camera->rot_0[3], camera->rot_0[4], camera->rot_0[5]);
+        nat_guLookAtF((f32 (*)[4])look_mtx.f, 0.0f, 0.0f, 0.0f, camera->rot_0[6], camera->rot_0[7], camera->rot_0[8], camera->rot_0[3], camera->rot_0[4], camera->rot_0[5]);
     } else {
-        pp_guLookAtF((f32 (*)[4])look_mtx.f, 0.0f, 0.0f, 0.0f, -camera->rot_0[6], camera->rot_0[7], camera->rot_0[8], -camera->rot_0[3], camera->rot_0[4], camera->rot_0[5]);
+        nat_guLookAtF((f32 (*)[4])look_mtx.f, 0.0f, 0.0f, 0.0f, -camera->rot_0[6], camera->rot_0[7], camera->rot_0[8], -camera->rot_0[3], camera->rot_0[4], camera->rot_0[5]);
     }
-    pp_guLookAtF((f32 (*)[4])view_mtx.f, camera->rot_0[6], camera->rot_0[7], camera->rot_0[8], 0.0f, 0.0f, 0.0f, camera->rot_0[3], camera->rot_0[4], camera->rot_0[5]);
+    nat_guLookAtF((f32 (*)[4])view_mtx.f, camera->rot_0[6], camera->rot_0[7], camera->rot_0[8], 0.0f, 0.0f, 0.0f, camera->rot_0[3], camera->rot_0[4], camera->rot_0[5]);
     if (scene_801613B8.view_scale != (f32)1) {
         s32 j;
 
@@ -356,7 +353,7 @@ void render_view(s32 view, const View *eye)
     }
     mtx_rot_to_fixed(look_mtx.f, head->look[view].w);
     gfx_emit_ptr(&gfxp, G_MTX << 24 | (u32)((64u - 1) / 8) << 19 | (u32)((4 | 0 | 0) ^ 1), &head->look[view]);
-    pp_guMtxIdent(head->ident.w);
+    nat_guMtxIdent((GuMtx *)head->ident.w);
     if (!mirror_b.unk_0_0)
         head->ident.w[0] = (u32)4294901760u;
     gfx_emit_ptr(&gfxp, G_MTX << 24 | (u32)((64u - 1) / 8) << 19 | (u32)((0 | 2 | 0) ^ 1), &head->ident);
