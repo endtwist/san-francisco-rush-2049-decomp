@@ -2,19 +2,21 @@
  * car_paint_palette_build — builds the 256-colour palette of a car part (the name does
  * not match).
  *
- * Despite the name nothing is unloaded. For car slot `index` it sets the byte
- * 0x8013FE90[index], fetches the 256-colour palette named with `palette + 1`
- * (format string 0x80123498) and copies it into a temporary buffer. If `first`
+ * Despite the name nothing is unloaded. For car slot `index` it sets the slot's
+ * ready flag, fetches the 256-colour palette named with `palette + 1` (the format
+ * string of the palette names) and copies it into a temporary buffer. If `first`
  * is 0 colours 1..31 are replaced by grey ramps from the red channel brightened
  * by 25%; likewise colours 33..63 when `second` is 0. Colours 32, 64 and 96 are
- * set to the entries `first`, `second` and `third` of the colour table at
- * 0x8013F300, and the 31, 31 and 30 colours after them to ramps from that colour
- * toward black (rgba5551_lerp, steps of 8 out of 255). The result is copied over
- * the slot's palette data (descriptor 0x8013FEE0 + index * 24, data at +20) and
- * the descriptor is stored in the palette word of the slot's two scene nodes.
- * The buffer is freed under the lock 0x80152770.
+ * set to the entries `first`, `second` and `third` of the car colour table, and
+ * the 31, 31 and 30 colours after them to ramps from that colour toward black
+ * (rgba5551_lerp, steps of 8 out of 255). The result is copied over the palette
+ * data of the slot's record in car_model_slots and the record is stored in the
+ * palette word of the slot's two scene nodes. The heap block of the buffer is
+ * freed under the heap lock.
  *
  * ROM: 0x800B10D4 (1248 bytes)
+ * Native: the temporary palette is a local array. The heap block the original allocates for it is still taken and freed (the allocator's
+ * state decides the addresses of later blocks); nothing reads it.
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -44,13 +46,13 @@ static void palette_format(char *dst, u32 size)
     dst[i] = 0;
 }
 
-/* a palette as the 256 u16 colours of its buffer, in the order of the file (the record's members follow each other without padding) */
+/* a palette as the 256 u16 colours of its record, in the order of the file (the record's members follow each other without padding) */
 static u16 *colors_of(CarModelBuf *b)
 {
     return (u16 *)b;
 }
 
-/* Blends two RGBA5551 colours by ratio / 255 per channel; the result has the alpha bit set. Ratio 0 returns left and 255 or more returns right (ROM 0x800B0EA0). */
+/* Blends two RGBA5551 colours by ratio / 255 per channel; the result has the alpha bit set. Ratio 0 returns left and 255 or more returns right. */
 static u32 pp_rgba5551_lerp(s32 ratio, u32 left, u32 right)
 {
     u32 inverse;
@@ -77,8 +79,8 @@ static u16 grey_of(u16 color)
     return (u16)(((value << 8) & 63488) | ((value << 3) & 1984) | ((value >> 2) & 62) | 1);
 }
 
-/* The byte 0x8013FE90[index] of the original: the model holds eight of them (arr_8013FE90); the slots above run into the first slot record of
- * car_model_slots (0x8013FE98), whose first two bytes are its members flag and flag1. A byte further on has no member (nothing reads it). */
+/* The ready byte of slot `index` in the original: the model holds eight of them (arr_8013FE90); the slots above run into the first slot record
+ * of car_model_slots, whose first two bytes are its members flag and flag1. A byte further on has no member (nothing reads it). */
 static void ready_flag_set(s32 index)
 {
     if (index >= 0 && index < 8)
@@ -91,14 +93,13 @@ static void ready_flag_set(s32 index)
         pp_fault("car_paint_palette_build: slot index below the table", (u32)index);
 }
 
-/* car_paint_palette_build @ 0x800B10D4. The temporary buffer is a heap block (the allocator's answer) that the model holds as a CarModelBuf
- * record; the palette the file holds (NlPalette.colors, big-endian halfwords) is read into it, the colours are changed here, and the result is
- * copied into the slot's palette record. The block is freed under the heap lock. */
+/* car_paint_palette_build @ 0x800B10D4. The palette the file holds (NlPalette.colors, big-endian halfwords) is read into a local array, the
+ * colours are changed there, and the result is copied into the slot's palette record. The heap block taken for the buffer is freed under the
+ * heap lock. */
 void pp_car_paint_palette_build(s16 index, s16 palette, u8 first, u8 second, u8 third)
 {
     u32 buffer;
-    CarModelBuf *colors_buf;
-    u16 *colors;
+    u16 colors[256];
     CarModelSlot *slot;
     const NlPalette *entry;
     char format[32];
@@ -112,8 +113,6 @@ void pp_car_paint_palette_build(s16 index, s16 palette, u8 first, u8 second, u8 
     u32 third_color;
     ready_flag_set(index);
     buffer = pp_heap_alloc(NULL, 512);
-    colors_buf = (CarModelBuf *)nat_obj_at(NAT_SID_CarModelBuf, buffer);
-    colors = colors_of(colors_buf);
     memset(name, 0, sizeof name);
     palette_format(format, sizeof format);
     nat_sprintf(name, format, palette + 1);

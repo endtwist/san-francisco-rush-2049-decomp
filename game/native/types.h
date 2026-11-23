@@ -6619,9 +6619,9 @@ struct data_registry_80042228_t {
     s32 fx_count;  /* N64 +0x0 */
 };
 
-/* arr_800385A8_t: 12 bytes native, 12 bytes N64 */
+/* arr_800385A8_t: 16 bytes native, 12 bytes N64 */
 struct arr_800385A8_t {
-    u32 records;  /* N64 +0x0 */
+    SampleRecord *records;  /* N64 +0x0 */
     u32 base;  /* N64 +0x4 */
     u16 count;  /* N64 +0x8 */
 };
@@ -6661,11 +6661,11 @@ struct arr_8003E228_t {
     u16 references;  /* N64 +0x6 */
 };
 
-/* arr_80042230_t: 8 bytes native, 8 bytes N64 */
+/* arr_80042230_t: 16 bytes native, 8 bytes N64 */
 struct arr_80042230_t {
     u16 id;  /* N64 +0x0 */
     u16 count;  /* N64 +0x2 */
-    u32 descriptors;  /* N64 +0x4 */
+    FxDescriptor *descriptors;  /* N64 +0x4 */
 };
 
 /* data_lookup_t: 24 bytes native, 76 bytes N64 */
@@ -7049,9 +7049,9 @@ struct snd_priority_tree_t {
     u32 nodes;  /* N64 +0x0 */
 };
 
-/* snd_priority_tree_80143F60_t: 4 bytes native, 4 bytes N64 */
+/* snd_priority_tree_80143F60_t: 8 bytes native, 4 bytes N64 */
 struct snd_priority_tree_80143F60_t {
-    u32 root;  /* N64 +0x0 */
+    heap_800992AC_960 *root;  /* N64 +0x0 */
 };
 
 /* snd_cmds_t: 8 bytes native, 8 bytes N64 */
@@ -7502,10 +7502,10 @@ struct text_t {
     s8 font;  /* N64 +0x620 */
 };
 
-/* results_menu_80114728_t: 8 bytes native, 6280 bytes N64 */
+/* results_menu_80114728_t: 16 bytes native, 6280 bytes N64 */
 struct results_menu_80114728_t {
     s8 shown;  /* N64 +0x0 */
-    u32 handle;  /* N64 +0x4 */
+    Blit *handle;  /* N64 +0x4 */
 };
 
 /* results_menu_t: 8 bytes native, 2420 bytes N64 */
@@ -8997,22 +8997,22 @@ struct voice_req_active_list_t {
     heap_800A4CB8_1536 *tail;  /* N64 +0xC */
 };
 
-/* snd_listener_free_list_t: 16 bytes native, 16 bytes N64 */
+/* snd_listener_free_list_t: 24 bytes native, 16 bytes N64 */
 struct snd_listener_free_list_t {
     u8 indirect;  /* N64 +0x0 */
     u8 doubly;  /* N64 +0x1 */
     u32 count;  /* N64 +0x4 */
-    u32 head;  /* N64 +0x8 */
-    u32 tail;  /* N64 +0xC */
+    heap_800C84FC_320 *head;  /* N64 +0x8 */
+    heap_800C84FC_320 *tail;  /* N64 +0xC */
 };
 
-/* snd_listener_list_t: 16 bytes native, 16 bytes N64 */
+/* snd_listener_list_t: 24 bytes native, 16 bytes N64 */
 struct snd_listener_list_t {
     u8 indirect;  /* N64 +0x0 */
     u8 doubly;  /* N64 +0x1 */
     s32 count;  /* N64 +0x4 */
-    u32 head;  /* N64 +0x8 */
-    u32 tail;  /* N64 +0xC */
+    heap_800C84FC_320 *head;  /* N64 +0x8 */
+    heap_800C84FC_320 *tail;  /* N64 +0xC */
 };
 
 /* voice_entity_free_list_t: 16 bytes native, 16 bytes N64 */

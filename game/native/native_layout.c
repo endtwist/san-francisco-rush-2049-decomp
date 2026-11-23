@@ -13141,10 +13141,10 @@ _Static_assert(offsetof(data_registry_t, layer_count) == 4, "data_registry_t.lay
 _Static_assert(offsetof(data_registry_t, macro_count) == 8, "data_registry_t.macro_count");
 _Static_assert(sizeof(data_registry_80042228_t) == 4, "data_registry_80042228_t size");
 _Static_assert(offsetof(data_registry_80042228_t, fx_count) == 0, "data_registry_80042228_t.fx_count");
-_Static_assert(sizeof(arr_800385A8_t) == 12, "arr_800385A8_t size");
+_Static_assert(sizeof(arr_800385A8_t) == 16, "arr_800385A8_t size");
 _Static_assert(offsetof(arr_800385A8_t, records) == 0, "arr_800385A8_t.records");
-_Static_assert(offsetof(arr_800385A8_t, base) == 4, "arr_800385A8_t.base");
-_Static_assert(offsetof(arr_800385A8_t, count) == 8, "arr_800385A8_t.count");
+_Static_assert(offsetof(arr_800385A8_t, base) == 8, "arr_800385A8_t.base");
+_Static_assert(offsetof(arr_800385A8_t, count) == 12, "arr_800385A8_t.count");
 _Static_assert(sizeof(arr_80038610_t) == 8, "arr_80038610_t size");
 _Static_assert(offsetof(arr_80038610_t, payload) == 0, "arr_80038610_t.payload");
 _Static_assert(offsetof(arr_80038610_t, id) == 4, "arr_80038610_t.id");
@@ -13165,10 +13165,10 @@ _Static_assert(sizeof(arr_8003E228_t) == 8, "arr_8003E228_t size");
 _Static_assert(offsetof(arr_8003E228_t, payload) == 0, "arr_8003E228_t.payload");
 _Static_assert(offsetof(arr_8003E228_t, id) == 4, "arr_8003E228_t.id");
 _Static_assert(offsetof(arr_8003E228_t, references) == 6, "arr_8003E228_t.references");
-_Static_assert(sizeof(arr_80042230_t) == 8, "arr_80042230_t size");
+_Static_assert(sizeof(arr_80042230_t) == 16, "arr_80042230_t size");
 _Static_assert(offsetof(arr_80042230_t, id) == 0, "arr_80042230_t.id");
 _Static_assert(offsetof(arr_80042230_t, count) == 2, "arr_80042230_t.count");
-_Static_assert(offsetof(arr_80042230_t, descriptors) == 4, "arr_80042230_t.descriptors");
+_Static_assert(offsetof(arr_80042230_t, descriptors) == 8, "arr_80042230_t.descriptors");
 _Static_assert(sizeof(data_lookup_t) == 24, "data_lookup_t size");
 _Static_assert(offsetof(data_lookup_t, macro_result) == 0, "data_lookup_t.macro_result");
 _Static_assert(offsetof(data_lookup_t, curve_result) == 8, "data_lookup_t.curve_result");
@@ -13421,7 +13421,7 @@ _Static_assert(offsetof(snd_sources_t, table) == 0, "snd_sources_t.table");
 _Static_assert(offsetof(snd_sources_t, capacity) == 4, "snd_sources_t.capacity");
 _Static_assert(sizeof(snd_priority_tree_t) == 4, "snd_priority_tree_t size");
 _Static_assert(offsetof(snd_priority_tree_t, nodes) == 0, "snd_priority_tree_t.nodes");
-_Static_assert(sizeof(snd_priority_tree_80143F60_t) == 4, "snd_priority_tree_80143F60_t size");
+_Static_assert(sizeof(snd_priority_tree_80143F60_t) == 8, "snd_priority_tree_80143F60_t size");
 _Static_assert(offsetof(snd_priority_tree_80143F60_t, root) == 0, "snd_priority_tree_80143F60_t.root");
 _Static_assert(sizeof(snd_cmds_t) == 8, "snd_cmds_t size");
 _Static_assert(offsetof(snd_cmds_t, start_count) == 0, "snd_cmds_t.start_count");
@@ -13711,9 +13711,9 @@ _Static_assert(offsetof(text_t, flags) == 568, "text_t.flags");
 _Static_assert(offsetof(text_t, x) == 572, "text_t.x");
 _Static_assert(offsetof(text_t, y) == 574, "text_t.y");
 _Static_assert(offsetof(text_t, font) == 576, "text_t.font");
-_Static_assert(sizeof(results_menu_80114728_t) == 8, "results_menu_80114728_t size");
+_Static_assert(sizeof(results_menu_80114728_t) == 16, "results_menu_80114728_t size");
 _Static_assert(offsetof(results_menu_80114728_t, shown) == 0, "results_menu_80114728_t.shown");
-_Static_assert(offsetof(results_menu_80114728_t, handle) == 4, "results_menu_80114728_t.handle");
+_Static_assert(offsetof(results_menu_80114728_t, handle) == 8, "results_menu_80114728_t.handle");
 _Static_assert(sizeof(results_menu_t) == 8, "results_menu_t size");
 _Static_assert(offsetof(results_menu_t, mode) == 0, "results_menu_t.mode");
 _Static_assert(offsetof(results_menu_t, selected) == 4, "results_menu_t.selected");
@@ -14558,18 +14558,18 @@ _Static_assert(offsetof(voice_req_active_list_t, doubly) == 1, "voice_req_active
 _Static_assert(offsetof(voice_req_active_list_t, count) == 4, "voice_req_active_list_t.count");
 _Static_assert(offsetof(voice_req_active_list_t, head) == 8, "voice_req_active_list_t.head");
 _Static_assert(offsetof(voice_req_active_list_t, tail) == 16, "voice_req_active_list_t.tail");
-_Static_assert(sizeof(snd_listener_free_list_t) == 16, "snd_listener_free_list_t size");
+_Static_assert(sizeof(snd_listener_free_list_t) == 24, "snd_listener_free_list_t size");
 _Static_assert(offsetof(snd_listener_free_list_t, indirect) == 0, "snd_listener_free_list_t.indirect");
 _Static_assert(offsetof(snd_listener_free_list_t, doubly) == 1, "snd_listener_free_list_t.doubly");
 _Static_assert(offsetof(snd_listener_free_list_t, count) == 4, "snd_listener_free_list_t.count");
 _Static_assert(offsetof(snd_listener_free_list_t, head) == 8, "snd_listener_free_list_t.head");
-_Static_assert(offsetof(snd_listener_free_list_t, tail) == 12, "snd_listener_free_list_t.tail");
-_Static_assert(sizeof(snd_listener_list_t) == 16, "snd_listener_list_t size");
+_Static_assert(offsetof(snd_listener_free_list_t, tail) == 16, "snd_listener_free_list_t.tail");
+_Static_assert(sizeof(snd_listener_list_t) == 24, "snd_listener_list_t size");
 _Static_assert(offsetof(snd_listener_list_t, indirect) == 0, "snd_listener_list_t.indirect");
 _Static_assert(offsetof(snd_listener_list_t, doubly) == 1, "snd_listener_list_t.doubly");
 _Static_assert(offsetof(snd_listener_list_t, count) == 4, "snd_listener_list_t.count");
 _Static_assert(offsetof(snd_listener_list_t, head) == 8, "snd_listener_list_t.head");
-_Static_assert(offsetof(snd_listener_list_t, tail) == 12, "snd_listener_list_t.tail");
+_Static_assert(offsetof(snd_listener_list_t, tail) == 16, "snd_listener_list_t.tail");
 _Static_assert(sizeof(voice_entity_free_list_t) == 16, "voice_entity_free_list_t size");
 _Static_assert(offsetof(voice_entity_free_list_t, indirect) == 0, "voice_entity_free_list_t.indirect");
 _Static_assert(offsetof(voice_entity_free_list_t, doubly) == 1, "voice_entity_free_list_t.doubly");
@@ -230867,7 +230867,7 @@ const NatMember nat_members[] = {
     { 2056, offsetof(data_registry_t, layer_count), 1, 4, 4, 4, -1, "layer_count" },
     { 5136, offsetof(data_registry_t, macro_count), 1, 4, 4, 4, -1, "macro_count" },
     { 0, offsetof(data_registry_80042228_t, fx_count), 1, 4, 4, 4, -1, "fx_count" },
-    { 0, offsetof(arr_800385A8_t, records), 1, 4, 5, 4, -1, "records" },
+    { 0, offsetof(arr_800385A8_t, records), 1, 4, 10, 4, 2409, "records" },
     { 4, offsetof(arr_800385A8_t, base), 1, 4, 5, 4, -1, "base" },
     { 8, offsetof(arr_800385A8_t, count), 1, 2, 3, 2, -1, "count" },
     { 0, offsetof(arr_80038610_t, payload), 1, 4, 5, 4, -1, "payload" },
@@ -230887,7 +230887,7 @@ const NatMember nat_members[] = {
     { 6, offsetof(arr_8003E228_t, references), 1, 2, 3, 2, -1, "references" },
     { 0, offsetof(arr_80042230_t, id), 1, 2, 3, 2, -1, "id" },
     { 2, offsetof(arr_80042230_t, count), 1, 2, 3, 2, -1, "count" },
-    { 4, offsetof(arr_80042230_t, descriptors), 1, 4, 5, 4, -1, "descriptors" },
+    { 4, offsetof(arr_80042230_t, descriptors), 1, 4, 10, 4, 2410, "descriptors" },
     { 0, offsetof(data_lookup_t, macro_result), 1, 4, 10, 4, 43, "macro_result" },
     { 56, offsetof(data_lookup_t, curve_result), 1, 4, 10, 4, 2405, "curve_result" },
     { 72, offsetof(data_lookup_t, keymap_result), 1, 4, 10, 4, 40, "keymap_result" },
@@ -231097,7 +231097,7 @@ const NatMember nat_members[] = {
     { 0, offsetof(snd_sources_t, table), 1, 4, 5, 4, -1, "table" },
     { 32, offsetof(snd_sources_t, capacity), 1, 4, 4, 4, -1, "capacity" },
     { 0, offsetof(snd_priority_tree_t, nodes), 1, 4, 5, 4, -1, "nodes" },
-    { 0, offsetof(snd_priority_tree_80143F60_t, root), 1, 4, 5, 4, -1, "root" },
+    { 0, offsetof(snd_priority_tree_80143F60_t, root), 1, 4, 10, 4, 2371, "root" },
     { 0, offsetof(snd_cmds_t, start_count), 1, 4, 4, 4, -1, "start_count" },
     { 4, offsetof(snd_cmds_t, stop_count), 1, 4, 4, 4, -1, "stop_count" },
     { 0, offsetof(snd_handle_80110254_t, source_serial), 1, 4, 5, 4, -1, "source_serial" },
@@ -231316,7 +231316,7 @@ const NatMember nat_members[] = {
     { 1566, offsetof(text_t, y), 1, 2, 2, 2, -1, "y" },
     { 1568, offsetof(text_t, font), 1, 1, 0, 1, -1, "font" },
     { 0, offsetof(results_menu_80114728_t, shown), 1, 1, 0, 1, -1, "shown" },
-    { 4, offsetof(results_menu_80114728_t, handle), 1, 4, 5, 4, -1, "handle" },
+    { 4, offsetof(results_menu_80114728_t, handle), 1, 4, 10, 4, 2396, "handle" },
     { 0, offsetof(results_menu_t, mode), 1, 4, 4, 4, -1, "mode" },
     { 2416, offsetof(results_menu_t, selected), 1, 4, 4, 4, -1, "selected" },
     { 0, offsetof(unk_80114744_t, unk_0), 1, 4, 8, 4, -1, "unk_0" },
@@ -231949,13 +231949,13 @@ const NatMember nat_members[] = {
     { 0, offsetof(snd_listener_free_list_t, indirect), 1, 1, 1, 1, -1, "indirect" },
     { 1, offsetof(snd_listener_free_list_t, doubly), 1, 1, 1, 1, -1, "doubly" },
     { 4, offsetof(snd_listener_free_list_t, count), 1, 4, 5, 4, -1, "count" },
-    { 8, offsetof(snd_listener_free_list_t, head), 1, 4, 5, 4, -1, "head" },
-    { 12, offsetof(snd_listener_free_list_t, tail), 1, 4, 5, 4, -1, "tail" },
+    { 8, offsetof(snd_listener_free_list_t, head), 1, 4, 10, 4, 2378, "head" },
+    { 12, offsetof(snd_listener_free_list_t, tail), 1, 4, 10, 4, 2378, "tail" },
     { 0, offsetof(snd_listener_list_t, indirect), 1, 1, 1, 1, -1, "indirect" },
     { 1, offsetof(snd_listener_list_t, doubly), 1, 1, 1, 1, -1, "doubly" },
     { 4, offsetof(snd_listener_list_t, count), 1, 4, 4, 4, -1, "count" },
-    { 8, offsetof(snd_listener_list_t, head), 1, 4, 5, 4, -1, "head" },
-    { 12, offsetof(snd_listener_list_t, tail), 1, 4, 5, 4, -1, "tail" },
+    { 8, offsetof(snd_listener_list_t, head), 1, 4, 10, 4, 2378, "head" },
+    { 12, offsetof(snd_listener_list_t, tail), 1, 4, 10, 4, 2378, "tail" },
     { 0, offsetof(voice_entity_free_list_t, indirect), 1, 1, 1, 1, -1, "indirect" },
     { 1, offsetof(voice_entity_free_list_t, doubly), 1, 1, 1, 1, -1, "doubly" },
     { 4, offsetof(voice_entity_free_list_t, count), 1, 4, 5, 4, -1, "count" },

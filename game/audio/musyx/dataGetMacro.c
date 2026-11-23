@@ -2,8 +2,8 @@
  * dataGetMacro — MusyX: looks up a SoundMacro by id.
  *
  * The id's top bits (id >> 6) select a {count, first} range in the 512-entry
- * range index at 0x8003DA28. If the range is non-empty its slice of the
- * sorted macro table (8-byte entries at 0x8003E228) is binary-searched.
+ * range index (macro_ranges). If the range is non-empty its slice of the
+ * sorted macro table (arr_8003E228) is binary-searched.
  * Returns the macro data pointer, or 0 if the id is not registered.
  *
  * ROM: 0x80016C20 (192 bytes)
@@ -11,8 +11,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
-#include "rom_calls.h"
-u32 pp_sndBSearch(u32 key, u32 base, s32 count, s32 size, u32 compare);
+#include "musyx_search.h"
 
 u32 pp_dataGetMacro(u16 key);
 
@@ -30,9 +29,8 @@ u32 pp_dataGetMacro(u16 key)
         unk_80042638.key = key;
         unk_80042630 = first;
         MX_CHECK(first, arr_8003E228);
-        /* the key record starts 4 bytes before its only member */
-        data_lookup.macro_result = MX_PTR(arr_8003E228_t, pp_sndBSearch(MX_ADDR(&unk_80042638) - 4u, MX_ADDR(&arr_8003E228[first]), count, 8, 0x80016BF8u));
-        if (data_lookup.macro_result != 0) {
+        data_lookup.macro_result = (arr_8003E228_t *)pp_sndBSearch(&unk_80042638.key, &arr_8003E228[first], count, sizeof arr_8003E228[0], snd_entry_id_compare);
+        if (data_lookup.macro_result != NULL) {
             return data_lookup.macro_result->payload;
         }
     }

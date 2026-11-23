@@ -2,10 +2,9 @@
  * ui_boxes_release_all — releases the blits of all UI box records (the name does
  * not match).
  *
- * Walks the 16 records of 32 bytes at 0x80116DE4 (the table ends at
- * 0x80116FE4). A record whose flag byte (+0) is set is released when `arg0` is
- * nonzero or its byte +1 is zero: its five blit handles (words at +12 to +28)
- * are removed with RemoveBlit and zeroed, and the flag byte is cleared.
+ * Walks the 16 box records. A record whose active flag is set is released when
+ * `all` is nonzero or its own flag is zero: its five blits are removed with
+ * RemoveBlit and cleared, and the active flag is cleared.
  *
  * ROM: 0x800B45BC (176 bytes)
  */
@@ -14,7 +13,6 @@
 #include "native/nat.h"
 /* length of a native array (declared in game/native/types.h) */
 #define MX_COUNT(a) ((s32)(sizeof(a) / sizeof((a)[0])))
-#include "rom_calls.h"
 #include "hud/blit_native.h"
 
 void pp_ui_boxes_release_all(s32 arg0);

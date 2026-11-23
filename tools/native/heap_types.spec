@@ -4260,3 +4260,18 @@ root options_list_blit 0x80116D4C BlitDescriptor 1 fixed
 root options_page_blit 0x80116D70 BlitDescriptor 1 fixed
 #   the format of a profile slot's default name (ROM data of the game segment, padded to three words), read by profile_slots_init
 array fmt_player_slot 0x801211B0 u8 12 fixed
+# ---- rest4 lane L15 (audio and MusyX, part 1): address words that hold the address of a record the converted code reads as a typed pointer.
+#   results_menu_80114728.handle: the blit chain of the results menu (race/finish_state_alt.c stores it, audio/results_menu_close.c releases it)
+#   arr_80042230[i].descriptors: the FX descriptor array of a sound group (dataInsertFX stores it, dataGetFX searches it)
+#   arr_800385A8[i].records: the sample directory records of a sound group (dataInsertSDir stores it, dataGetSample searches it)
+ptrfield results_menu_80114728_t 4 Blit
+ptrfield arr_80042230_t 4 FxDescriptor
+ptrfield arr_800385A8_t 0 SampleRecord
+#   snd_priority_tree_80143F60.root: the root node of the sound priority tree (audio/sound_frame_update.c builds it with tree_insert and walks it)
+ptrfield snd_priority_tree_80143F60_t 0 heap_800992AC_960
+#   the head and tail of the 3D-sound listener lists (snd_listener_list: the live listeners, snd_listener_free_list: the free ones): the listener nodes
+#   themselves (audio/snd_listener_add.c, audio/snd_listeners_free.c, audio/sound_emitters_spatialize.c, hud/snd_listener_voice_pools_init.c)
+ptrfield snd_listener_list_t 8 heap_800C84FC_320
+ptrfield snd_listener_list_t 12 heap_800C84FC_320
+ptrfield snd_listener_free_list_t 8 heap_800C84FC_320
+ptrfield snd_listener_free_list_t 12 heap_800C84FC_320

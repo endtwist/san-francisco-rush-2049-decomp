@@ -9,8 +9,8 @@
  *
  * It then stores in +88 of each section the road length to the next section
  * (race_road_length of their slot-0 indices; the last section wraps to the
- * first). f32 0x80152800 becomes the sum of those lengths for the sections
- * before the header's last section (+4); f32 0x801543AC the sum from the first
+ * first). lap1_length becomes the sum of those lengths for the sections
+ * before the header's finish section (+4); lap_length the sum from the loop
  * section (+2) on. Nothing here concerns audio mixing.
  *
  * gate_node_cross_find (static copy) is described in its own file.
@@ -18,7 +18,7 @@
  * ROM: 0x800BA7C4 (732 bytes)
  * ROM: 0x800BA46C (432 bytes)  gate_node_cross_find
  * Native: the checkpoints are the typed records (the crossing slots through cp_slot); the road descriptors and their point lists are a
- * typed parameter (the registry thunk gathers them from the loaded road). The three finders are registry callees.
+ * typed parameter (the registry thunk gathers them from the loaded road). The three finders and race_road_length are called directly.
  */
 #include <stdlib.h>
 #include "pp_rt.h"
@@ -27,11 +27,6 @@
 #include "native/nat.h"
 #include "native/nat_track_b6.h"
 #include "native/nat_track_u6.h"
-#include "rom_calls.h"
-
-#undef gate_road_cross_find
-#undef gate_route_cross_find
-#undef race_road_length
 
 s16 gate_road_cross_find(const RoadPointV *points, s32 count, s16 gate_index);
 s16 gate_route_cross_find(const Checkpoint *gate, const RoadPointV *points, s32 count);

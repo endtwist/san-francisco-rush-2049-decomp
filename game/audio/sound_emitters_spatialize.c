@@ -36,11 +36,6 @@ static heap_800C84FC_2816 *entity_obj(u32 n64)
     return n64 ? (heap_800C84FC_2816 *)nat_obj_at(NAT_SID_heap_800C84FC_2816, n64) : NULL;
 }
 
-static heap_800C84FC_320 *listener_obj(u32 n64)
-{
-    return n64 ? (heap_800C84FC_320 *)nat_obj_at(NAT_SID_heap_800C84FC_320, n64) : NULL;
-}
-
 /* sound_emitters_spatialize @ 0x80098AE4. The emitter list is voice_entity_active_list (records heap_800C84FC_2816: position x_c / y_10 / z, range
  * `volume`, near and far gain x_1c / y_20, the sound handle `tag`), the listener list snd_listener_list (heap_800C84FC_320: position a_*, the two
  * basis vectors c_* and d_*); per listener the original kept three float arrays in its frame (gain at +0xC0, side pan at +0xE8, front pan at
@@ -73,7 +68,7 @@ void pp_sound_emitters_spatialize(void)
             memset(gains, 0, sizeof gains);
             memset(side, 0, sizeof side);
             memset(front, 0, sizeof front);
-            for (l = listener_obj(snd_listener_list.head); l != NULL; l = l->next, k++) {
+            for (l = snd_listener_list.head; l != NULL; l = l->next, k++) {
                 f32 dist, m0x, m0y, m0z, m1x, m1y, m1z, cx, cy, cz, dx, dy, dz, P, R, f14, f2, f0;
                 d[0] = emitter->x_c - l->a_x;
                 d[1] = emitter->y_10 - l->a_y;
