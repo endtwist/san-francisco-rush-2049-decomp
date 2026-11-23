@@ -37,8 +37,8 @@ extern void pp_res_models_mirror_apply(s32 index); /* memory/res_models_mirror_a
 extern s32 pp_res_slot_find(s32 arg0, s8 arg1);    /* memory/res_slot_find.c */
 extern void fe_startup_screen(void);               /* boot/boot_frontend.c */
 extern void fe_pak_check_screen(void);             /* boot/boot_frontend.c */
-extern void fe_after_title(void);                  /* boot/boot_frontend.c */
-extern void fe_main_menu(void);                    /* boot/boot_frontend.c */
+extern void fe_after_title_screen(void);           /* boot/boot_frontend.c */
+extern void fe_menu_screen(void);                  /* boot/boot_frontend.c */
 extern void fe_players_screen(void);               /* boot/boot_players.c */
 extern void fe_mode_screen(void);                  /* boot/boot_mode.c */
 extern void fe_rec_screen(void);                   /* frontend/fe10_ptrec.c */
@@ -62,14 +62,14 @@ void fe_screen_dispatch(void)
     } else if (state & 1073741824) {
         fe_pak_check_screen();
     } else if (state & 4) {
-        fe_after_title();
+        fe_after_title_screen();
     } else if (state & 8) {
         (attract_state_run)();
     } else if (state & 16) {
         mirror_b.unk_0_0 = 0;
         slot = pp_res_slot_find(54, -1);
         pp_res_models_mirror_apply(slot);
-        fe_main_menu();
+        fe_menu_screen();
     } else if (state & 8192) {
         fe_rec_screen();
     } else if (state & 32) {

@@ -35,7 +35,7 @@ extern const PPPortInfo *const fe10_tracksetup_entries[], *const fe10_trackframe
     *const fe10_carfns1_entries[], *const fe10_carfns2_entries[], *const fe10_cheats_entries[];
 /* the UI draw callbacks and the remaining menu functions */
 extern const PPPortInfo *const fe10_trackdraw_entries[], *const fe10_cardraw_entries[], *const fe10_plydraw_entries[],
-    *const fe10_menudraw_entries[], *const fe10_mainui_entries[], *const fe10_video_entries[], *const fe10_attract_entries[];
+    *const fe10_mainui_entries[], *const fe10_video_entries[], *const fe10_attract_entries[];
 const PPPortInfo *const *hand_fe10_register(void)
 {
     static const PPPortInfo *tab[256];
@@ -43,9 +43,9 @@ const PPPortInfo *const *hand_fe10_register(void)
         const PPPortInfo *const *lists[] = { g_core, fe10_tracksetup_entries, fe10_trackframe_entries,
                                              fe10_carfns1_entries, fe10_carfns2_entries, fe10_cheats_entries,
                                              fe10_trackdraw_entries, fe10_cardraw_entries, fe10_plydraw_entries,
-                                             fe10_menudraw_entries, fe10_mainui_entries, fe10_video_entries, fe10_attract_entries };
+                                             fe10_mainui_entries, fe10_video_entries, fe10_attract_entries };
         static const char *const names[] = { "core", "tracksetup", "trackframe", "carfns1", "carfns2", "cheats",
-                                             "trackdraw", "cardraw", "plydraw", "menudraw", "mainui", "video", "attract" };
+                                             "trackdraw", "cardraw", "plydraw", "mainui", "video", "attract" };
         /* development only: FE10_SKIP=group[,group] leaves a group's addresses unregistered (with
          * tools/playable/run --discover they then run as ROM code: bisecting a run difference) */
         const char *skip = getenv("FE10_SKIP");

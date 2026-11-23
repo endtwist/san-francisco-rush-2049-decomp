@@ -1,13 +1,12 @@
 /*
  * boot_players — the players screen (front-end state 0x20).
  *
- * Overlay (image A) functions, hand-ported from the ROM in boot reach order and registered
- * with boot_overlay_add(.., 1): pad status per frame (fe_players_pads), the rows
- * (fe_players_rows), the sub-state switch (fe_players_enter), a player's 3D entry
- * (fe_players_entry), car-taken tests, the choose handler for sub-state 0
- * (fe_players_choose), slot release, leaving the screen (fe_players_leave), set-up
+ * Overlay (image A) functions, hand-ported from the ROM in boot reach order: pad status per frame (fe_players_pad_status), the rows
+ * (fe_players_row_flags), the sub-state switch (fe_players_set_substate), a player's 3D entry
+ * (fe_players_entry_init), car-taken tests, the choose handler for sub-state 0
+ * (fe_players_choose), leaving the screen (fe_players_leave), set-up
  * (fe_players_setup), the state handler (fe_players_screen), the name entry
- * (fe_players_name, sub-state 3) and the car choice (fe_players_car, sub-state 4).
+ * (fe_players_name_entry, sub-state 3) and the car choice (fe_players_car_select, sub-state 4).
  *
  * Native: the screen's data is the model's. players[] holds the pad edge words (edge: A 1, B 2, start 4; repeat: left 0x1000,
  * right 0x2000, up 0x400, down 0x800), the player's profile (handle_48) and the pad (port); players_panels[p] the 22 rows of
@@ -29,21 +28,19 @@
  * The text, scene node, matrix, texture and blit callees are called directly with typed pointers (the row's Xform, the NlTexture
  * of a name, the row-name strings, the profile note with the name).
  *
- * ROM: 0x80394834  fe_players_pads
- * ROM: 0x80394564  fe_players_rows
- * ROM: 0x80394B00  fe_players_enter
- * ROM: 0x80397AD8  fe_players_entry
+ * ROM: 0x80394834  fe_players_pad_status
+ * ROM: 0x80394564  fe_players_row_flags
+ * ROM: 0x80394B00  fe_players_set_substate
+ * ROM: 0x80397AD8  fe_players_entry_init
  * ROM: 0x80396FA0  fe_players_choose
  * ROM: 0x803949CC  fe_players_leave
  * ROM: 0x80397FFC  fe_players_setup
  * ROM: 0x8039842C  fe_players_screen
- * ROM: 0x803968C0  fe_players_name
- * ROM: 0x80395E8C  fe_players_car
+ * ROM: 0x803968C0  func_803968C0 (fe_players_name_entry)
+ * ROM: 0x80395E8C  func_80395E8C (fe_players_car_select)
  * ROM: 0x80395E24  fe_players_car_taken
- * ROM: 0x80396F44  fe_players_other3
- * ROM: 0x80396EE8  fe_players_other4
- * ROM: 0x800D7D40  fe_slot_release
- * ROM: 0x800D7DC4  fe_slots_release
+ * ROM: 0x80396F44  fe_players_other_in_name
+ * ROM: 0x80396EE8  fe_players_other_in_car
  */
 #include <string.h>
 #include "boot.h"
@@ -168,26 +165,25 @@ static void unlocks_recompute(void)
     unl_recompute();
 }
 
-void fe_players_rows(s32 p);
-void fe_players_enter(s32 p, s32 k);
-void fe_players_pads(void);
-void fe_players_entry(s32 p);
+void fe_players_row_flags(s32 p);
+void fe_players_set_substate(s32 p, s32 k);
+void fe_players_pad_status(void);
+void fe_players_entry_init(s32 p);
 s32 fe_players_car_taken(const ProfileRef *obj, s32 p);
-s32 fe_players_other3(s32 p);
-s32 fe_players_other4(s32 p);
+s32 fe_players_other_in_name(s32 p);
+s32 fe_players_other_in_car(s32 p);
 void fe_players_choose(s32 p);
 void fe_players_leave(void);
 void fe_players_setup(void);
-void fe_players_name(s32 p);
-void fe_players_car(s32 p);
-void fe_slot_release(s32 q);
-void fe_slots_release(void);
+void fe_players_name_entry(s32 p);
+void fe_players_car_select(s32 p);
+void fe_mainui_close(void);   /* frontend/fe10_mainui.c: 0x800D7DC4, the boards and their sound closed */
 
 /* 0x80394834 (per-pad status, every frame): for pad k = 0..3 the pad status: -4 no pad, -1 no pak (pak_enabled_get),
  * -2 / -3 pak error; else the number of listed profiles whose pad is k (coming from an error status, every player on
  * pad k gets its snap flag). The pad's "busy" word: 0 without a pad / with an error, else 1 when the pak has less room
  * than a note takes (0x810 bytes) or no free note. */
-void fe_players_pads(void)
+void fe_players_pad_status(void)
 {
     s32 k;
 
@@ -220,7 +216,7 @@ void fe_players_pads(void)
  * pad_profiles[p] (s). players_row_enabled A: 1, 1, 0, eight "row j < s", s >= 0 && pad not busy, s > 0, 0; sub-state 4 clears
  * A[0], A[1], A[11], A[12]. rows_enabled B: A[0], sub-state 4 ? 1 : A[1] != 0, s < 1 || (busy && sub-state != 4),
  * A[3..13]. rows_visible[p] = the number of nonzero B bytes. */
-void fe_players_rows(s32 p)
+void fe_players_row_flags(s32 p)
 {
     s32 lo = p, hi = p;
     s32 i;
@@ -269,7 +265,7 @@ void fe_players_rows(s32 p)
  * cursor rows 3..10 -> 0; listed: selection = the profile, pad = its pad, cursor rows 3..10 -> 3 + the number of earlier
  * listed profiles on the same pad (at most 10); the "confirmed" byte = 0. k 3: the name buffer, key and length cleared,
  * profile 0. k 4: car row 1, name pending / answer / dialog 0, profile 0. Then sub-state = k, snap flag 1, the row flags. */
-void fe_players_enter(s32 p, s32 k)
+void fe_players_set_substate(s32 p, s32 k)
 {
     if (k == 0) {
         ProfileRef *head = list_first(), *o = head;
@@ -322,7 +318,7 @@ void fe_players_enter(s32 p, s32 k)
     }
     NAT_AT(player_substate, p) = (u32)k;
     NAT_AT(panel_snap, p) = 1;
-    fe_players_rows(p);
+    fe_players_row_flags(p);
 }
 
 /* binds the texture named `name` (looked up in the loaded banks) to the scene object of `row` */
@@ -340,7 +336,7 @@ static void bind_text(const ResultsRow *row, const u8 *name)
  * 20, matrices tilted by players_consts.tilt (a turn on row 19, scale 0.5 on rows 18 and 20) and the positions (row 16: 0,
  * 105 or 115, 200; rows 18..21: the x of the constants, y y_one for one player else y_many, z 100); the update flags of
  * p = 1; the view records reset. */
-void fe_players_entry(s32 p)
+void fe_players_entry_init(s32 p)
 {
     u32 style = players_style;
     PlayersPanel *panel;
@@ -435,8 +431,8 @@ static s32 other_in(s32 p, u32 st)
         if (q != p && NAT_AT(player_substate, q) == st) v = 1;
     return v;
 }
-s32 fe_players_other3(s32 p) { return other_in(p, SUB_NAME); }
-s32 fe_players_other4(s32 p) { return other_in(p, SUB_CAR); }
+s32 fe_players_other_in_name(s32 p) { return other_in(p, SUB_NAME); }
+s32 fe_players_other_in_car(s32 p) { return other_in(p, SUB_CAR); }
 
 /* the profile-list walks of the cursor: from the selection *sel along the links (back: previous, else next) to the next
  * profile whose pad is `pad`; the selection follows every step (NULL at the end). Returns the profile or NULL. */
@@ -476,9 +472,9 @@ static void walk_list(ProfileRef **sel, ProfileRef *v, int back, s32 pad)
 static int row_accept(s32 p)
 {
     if (fe_players_car_taken(NAT_AT(players_profile, p).slot, p) == 1) return 0;
-    if (NAT_AT(cursor_row, p) == ROW_NAME && fe_players_other3(p) == 1) return 0;
+    if (NAT_AT(cursor_row, p) == ROW_NAME && fe_players_other_in_name(p) == 1) return 0;
     if (NAT_AT(cursor_row, p) != ROW_CAR_CHOICE) return 1;
-    return fe_players_other4(p) != 1;
+    return fe_players_other_in_car(p) != 1;
 }
 
 /* one cursor step (dir -1 up, +1 down): rows 0..13 wrap; a car row (3..10) takes the next profile of the player's pad
@@ -535,8 +531,8 @@ void fe_players_choose(s32 p)
         pp_menu_input_sound_play((s32)in);
         r = NAT_AT(cursor_row, p);
         car_set(p, r >= ROW_CARS_FIRST && r < ROW_CARS_END ? *sel : default_profile(p));
-        fe_players_rows(-1);
-        fe_players_enter(p, SUB_CHOSEN);
+        fe_players_row_flags(-1);
+        fe_players_set_substate(p, SUB_CHOSEN);
     } else if (in & 2) {
         s32 r;
 
@@ -544,28 +540,28 @@ void fe_players_choose(s32 p)
         r = NAT_AT(cursor_row, p);
         if (r >= ROW_CARS_FIRST && r < ROW_CARS_END) {
             car_set(p, *sel);
-            fe_players_rows(-1);
-            if (NAT_AT(confirmed, p) != 1) fe_players_enter(p, SUB_CHOSEN);
+            fe_players_row_flags(-1);
+            if (NAT_AT(confirmed, p) != 1) fe_players_set_substate(p, SUB_CHOSEN);
             else if (pp_profile_load(car_of(p)) != 0) {
                 NAT_AT(unk_8015418C, p) = 1;
                 pp_pak_file_active_set(car_of(p)->slot->note, 1);
-                fe_players_enter(p, SUB_RELEASE);
+                fe_players_set_substate(p, SUB_RELEASE);
             }
         } else if ((u32)r < ROWS) {
             switch (r) {
             case 0:
                 car_set(p, default_profile(p));
-                fe_players_rows(-1);
-                if (NAT_AT(confirmed, p) != 1) fe_players_enter(p, SUB_CHOSEN);
+                fe_players_row_flags(-1);
+                if (NAT_AT(confirmed, p) != 1) fe_players_set_substate(p, SUB_CHOSEN);
                 else {
                     NAT_AT(unk_8015418C, p) = 1;
                     pp_pak_file_active_set(car_of(p)->slot->note, 1);
-                    fe_players_enter(p, SUB_RELEASE);
+                    fe_players_set_substate(p, SUB_RELEASE);
                 }
                 break;
-            case ROW_NAME: fe_players_enter(p, SUB_NAME); break;
-            case ROW_CAR_CHOICE: NAT_AT(car_row, p) = 0; fe_players_enter(p, SUB_CAR); break;
-            case ROW_OPTIONS: fe_players_enter(p, 6); break;
+            case ROW_NAME: fe_players_set_substate(p, SUB_NAME); break;
+            case ROW_CAR_CHOICE: NAT_AT(car_row, p) = 0; fe_players_set_substate(p, SUB_CAR); break;
+            case ROW_OPTIONS: fe_players_set_substate(p, 6); break;
             default: break;
             }
         }
@@ -588,7 +584,7 @@ void fe_players_choose(s32 p)
                 NAT_AT(player_pad, p) = (s8)(NAT_AT(player_pad, p) - 1);
                 if (NAT_AT(player_pad, p) < 0) NAT_AT(player_pad, p) = 3;
             }
-            fe_players_rows(p);
+            fe_players_row_flags(p);
             NAT_AT(panel_snap, p) = 1;
         }
         pp_menu_input_sound_leftright((s32)pl->edge);
@@ -614,44 +610,9 @@ void fe_players_choose(s32 p)
     }
 }
 
-/* 0x800D7D40 (main image; the registry's unvalidated copy "render_replay_ui" is not registered): the 17 rows of player
- * q's results list release their handle (scene_node_free ((s16) h, 0, 0), then -1); the player's results state = 0. */
-void fe_slot_release(s32 q)
-{
-    s32 j;
-
-    q = (s8)q;
-    for (j = 0; j != 17; j++) {
-        ResultsRow *row = &NAT_AT(results_rows, q * 17 + j);
-
-        if (row->handle == -1) continue;
-        scene_node_free((s16)row->handle, 0, 0);
-        row->handle = -1;
-    }
-    NAT_AT(arr_80154618, q) = 0;
-}
-
-/* 0x800D7DC4 (main image): for k = 0..3: lock flag = shown = 0, fe_slot_release (k); stop the board's sound if any, the
- * board's ready flag = 0. */
-void fe_slots_release(void)
-{
-    s32 k;
-
-    for (k = 0; k != PLAYERS_MAX; k++) {
-        unk_8015418C[k] = 0;
-        shown[k] = 0;
-        fe_slot_release(k);
-    }
-    if (mainui_blit != NULL) {
-        RemoveBlit(mainui_blit);
-        mainui_blit = NULL;
-    }
-    mainui_ready = 0;
-}
-
 /* 0x803949CC (leaving the players screen): per player the 22 rows of its panel release their scene object
  * (scene_node_release_one ((s16) h), then -1), the panel is not built, the profile box is released (then 0); the board
- * and slots are released (fe_slots_release); the screen's sound is stopped; the frame quads freed; the field of view 90.0,
+ * and slots are released (fe_mainui_close); the screen's sound is stopped; the frame quads freed; the field of view 90.0,
  * layout count 1; fullscreen viewport, scene reset; not set up. */
 void fe_players_leave(void)
 {
@@ -676,7 +637,7 @@ void fe_players_leave(void)
             NAT_AT(players_boxes, i).box = NULL;
         }
     }
-    fe_slots_release();
+    fe_mainui_close();
     if (players_sound != NULL) {
         RemoveBlit(players_sound);
         players_sound = NULL;
@@ -690,9 +651,9 @@ void fe_players_leave(void)
 }
 
 /* 0x80397FFC (players screen set-up, while players_setup == 0): every player's profile deactivated (pak file active 0);
- * the pad status; per player: team slot = i, port = i, cursor row 3, its entry (fe_players_enter (i, 0)), the rows that
+ * the pad status; per player: team slot = i, port = i, cursor row 3, its entry (fe_players_set_substate (i, 0)), the rows that
  * fit: (players_row_layouts[(n - 1) * 4].height for n players - line height in font 0xB (n >= 2) / 0xD) / line height in font 0xC / 0xA -> rows_fit,
- * then fe_players_entry (i); the row flags; the list layout for n players (nplayers = n, 3 counts as 4: unit 1, scale 1
+ * then fe_players_entry_init (i); the row flags; the list layout for n players (nplayers = n, 3 counts as 4: unit 1, scale 1
  * for one player, players_consts.pitch_2 / pitch_n else, pitch 40, x 0, top 100 / 69, bottom -120, depth 300, distance
  * 225); the split views; the frame quads; a profile box per player (ui_box_create (-20, 0, -10, 10, 0xC0, 0, 0, 0)); the
  * screen's sound; confirm request 0; input cleared; set up. */
@@ -706,14 +667,14 @@ void fe_players_setup(void)
 
         if (obj != NULL) pp_pak_file_active_set(obj->slot->note, 0);
     }
-    fe_players_pads();
+    fe_players_pad_status();
     for (i = 0; i < num_humans; i++) {
         s32 n, h, lh;
 
         NAT_AT(team_table, i) = (s8)i;
         NAT_AT(players, i).port = (u8)i;
         NAT_AT(cursor_row, i) = 3;
-        fe_players_enter(i, 0);
+        fe_players_set_substate(i, 0);
         n = num_humans;
         h = NAT_AT(players_row_layouts, (n - 1) * 4).height;
         pp_font_size_set(n < 2 ? 0xD : 0xB);
@@ -721,9 +682,9 @@ void fe_players_setup(void)
         pp_font_size_set(num_humans < 2 ? 0xA : 0xC);
         lh = pp_text_line_height();
         rows_fit = (u8)pp_div_s32(h, lh);
-        fe_players_entry(i);
+        fe_players_entry_init(i);
     }
-    fe_players_rows(-1);
+    fe_players_row_flags(-1);
     nplayers = num_humans;
     c = nplayers;
     if (c == 3) { nplayers = 4; c = nplayers; }
@@ -833,8 +794,8 @@ void fe_players_screen(void)
                     u32 a0 = pl->edge;
 
                     if (a0 & 4) pp_menu_input_sound_play((s32)a0);
-                    fe_players_rows(-1);
-                    fe_players_enter(i, 0);
+                    fe_players_row_flags(-1);
+                    fe_players_set_substate(i, 0);
                 }
                 break;
             }
@@ -843,15 +804,15 @@ void fe_players_screen(void)
                 pp_visual_objects_update(1);
                 pp_pak_file_active_set(car_of(i)->slot->note, 0);
                 pp_pak_note_image_release((PakImageObj *)car_of(i)->slot);
-                fe_players_rows(-1);
-                fe_players_enter(i, 0);
+                fe_players_row_flags(-1);
+                fe_players_set_substate(i, 0);
                 fe_players_draw((u32)i);
                 break;
             case SUB_NAME:
-                fe_players_name(i);
+                fe_players_name_entry(i);
                 break;
             case SUB_CAR:
-                fe_players_car(i);
+                fe_players_car_select(i);
                 break;
             case 5:
             case 6: {
@@ -859,7 +820,7 @@ void fe_players_screen(void)
 
                 if (a0 & 7) {
                     pp_menu_input_sound_play((s32)a0);
-                    fe_players_enter(i, 0);
+                    fe_players_set_substate(i, 0);
                 }
                 break;
             }
@@ -916,7 +877,7 @@ void fe_players_screen(void)
                 /* a car could not be activated: every player's cursor row = 3 */
                 for (i = 0; i < num_humans; i++) {
                     NAT_AT(cursor_row, i) = 3;
-                    fe_players_enter(i, 0);
+                    fe_players_set_substate(i, 0);
                 }
             } else {
                 for (; k < PLAYERS_MAX; k++) player_modes(k, 0);
@@ -932,15 +893,15 @@ void fe_players_screen(void)
         }
         players_confirm = 0;
     }
-    fe_players_pads();
-    fe_players_rows(-1);
+    fe_players_pad_status();
+    fe_players_row_flags(-1);
 }
 
 /* a name character, the byte before the buffer (an empty name) reading as no space */
 static u8 name_char(s32 p, s32 index) { return index >= 0 ? NAT_AT(players_name_text, p * 13 + index) : 0; }
 
 /* 0x803968C0 (sub-state 3, the name entry). Pad c = player_pad[p]: status < 0 or the pad busy: back to the entry
- * (fe_players_enter (p, 0)), and the input below still runs. The cursor name_key[p] on a 6 x 9 key grid (0..53) or the keys
+ * (fe_players_set_substate (p, 0)), and the input below still runs. The cursor name_key[p] on a 6 x 9 key grid (0..53) or the keys
  * -1 (END), -2 (DEL), -3 (SPACE); the player's repeat word, first match only: 0x400 up (sound) -1 -> 52, -2 -> 49, -3 -> 46,
  * < 3 -> -3, < 6 -> -2, < 9 -> -1, else -9; 0x800 down -1 -> 7, -2 -> 4, -3 -> 1, < 45 -> +9, < 48 -> -3, < 51 -> -2, else -1;
  * 0x1000 left -1 -> -2, -2 -> -3, -3 -> -1, % 9 == 0 -> +8, else -1; 0x2000 right -1 -> -3, -2 -> -1, -3 -> -2, % 9 == 8 ->
@@ -951,7 +912,7 @@ static u8 name_char(s32 p, s32 index) { return index >= 0 ? NAT_AT(players_name_
  * back to row 1 with no selection; then the same three calls. A key (fewer than 12 characters): SPACE (not at the start)
  * or the key's glyph appended, the name terminated; at 12 the cursor goes to END. Else & 4 (sound): DEL, or the entry when
  * the name is empty. */
-void fe_players_name(s32 p)
+void fe_players_name_entry(s32 p)
 {
     PlayerRec *pl = &NAT_AT(players, p);
     s32 c = NAT_AT(player_pad, p);
@@ -961,7 +922,7 @@ void fe_players_name(s32 p)
     u32 e, b;
     s32 v, n;
 
-    if (NAT_AT(pad_status, c) < 0 || NAT_AT(pad_busy, c) != 0) fe_players_enter(p, 0);
+    if (NAT_AT(pad_status, c) < 0 || NAT_AT(pad_busy, c) != 0) fe_players_set_substate(p, 0);
     e = pl->repeat;
     if (e & 0x400) {
         pp_menu_input_sound_updown((s32)e);
@@ -1012,7 +973,7 @@ void fe_players_name(s32 p)
                     s32 q;
 
                     car_set(p, obj);
-                    fe_players_rows(-1);
+                    fe_players_row_flags(-1);
                     NAT_AT(cursor_row, p) = 3;
                     NAT_AT(players_profile, p).slot = obj;
                     for (q = 0; q < num_humans; q++) {
@@ -1026,10 +987,10 @@ void fe_players_name(s32 p)
                         NAT_AT(players_profile, q).slot = NULL;
                     }
                 }
-                fe_players_pads();
-                fe_players_rows(-1);
+                fe_players_pad_status();
+                fe_players_row_flags(-1);
             }
-            fe_players_enter(p, 0);
+            fe_players_set_substate(p, 0);
             return;
         }
         n = *len;
@@ -1054,7 +1015,7 @@ void fe_players_name(s32 p)
             name[*len] = 0;
             return;
         }
-        fe_players_enter(p, 0);
+        fe_players_set_substate(p, 0);
     }
 }
 
@@ -1123,7 +1084,7 @@ static void pad_mates_reset(s32 p)
  * pad +1 / -1 (wrapping 0..3), the row flags, sound. 0x400 / 0x800 (neither flag): sound, then the row steps back / forward
  * to the next enabled free row: on row 3 (up) / 10 (down) the pad's previous / next profile is tried first (found: stay);
  * car rows take the pad's previous / next profile or the list's last / first one of the pad. */
-void fe_players_car(s32 p)
+void fe_players_car_select(s32 p)
 {
     PlayerRec *pl = &NAT_AT(players, p);
     s8 *avail = avail_of(p);
@@ -1133,14 +1094,14 @@ void fe_players_car(s32 p)
     s32 r0 = *row;
     u32 b, e;
 
-    if (!(NAT_AT(pad_status, *pad) > 0)) { fe_players_enter(p, 0); return; }
+    if (!(NAT_AT(pad_status, *pad) > 0)) { fe_players_set_substate(p, 0); return; }
     if (avail[r0] == 0 || fe_players_car_taken(*sel, p) == 1) {
         for (;;) {
             s32 r, a1;
 
             *row = (s8)(*row + 1);
             if (!(*row < 0xE)) *row = 0;
-            if (r0 == *row) { fe_players_enter(p, 0); return; }
+            if (r0 == *row) { fe_players_set_substate(p, 0); return; }
             r = *row;
             if (r < 3 || !(r < 0xB) || avail[r] == 0) {
                 a1 = avail[r];
@@ -1164,18 +1125,18 @@ void fe_players_car(s32 p)
         pp_menu_input_sound_play((s32)b);
         if (NAT_AT(dialog_open, p) == 1) {
             NAT_AT(dialog_open, p) = 0;
-            fe_players_enter(p, 0);
+            fe_players_set_substate(p, 0);
         } else if (NAT_AT(name_pending, p) == 1) {
             NAT_AT(name_pending, p) = 0;
             NAT_AT(name_answer, p) = 0;
         } else {
-            fe_players_enter(p, 0);
+            fe_players_set_substate(p, 0);
         }
     } else if (b & 2) {
         if (NAT_AT(dialog_open, p) == 1) {
             pp_menu_input_sound_play((s32)b);
             NAT_AT(dialog_open, p) = 0;
-            fe_players_enter(p, 0);
+            fe_players_set_substate(p, 0);
         } else if (NAT_AT(name_pending, p) == 1) {
             if (NAT_AT(name_answer, p) == 1) {
                 ProfileRef *v;
@@ -1187,8 +1148,8 @@ void fe_players_car(s32 p)
                 if (v == NULL) {
                     pad_mates_reset(p);
                     *sel = NULL;
-                    fe_players_pads();
-                    fe_players_rows(-1);
+                    fe_players_pad_status();
+                    fe_players_row_flags(-1);
                     *row = 0;
                     NAT_AT(dialog_open, p) = 1;
                 }
@@ -1224,7 +1185,7 @@ void fe_players_car(s32 p)
             *pad = (s8)(*pad - 1);
             if (*pad < 0) *pad = 3;
         }
-        fe_players_rows(p);
+        fe_players_row_flags(p);
         pp_menu_input_sound_leftright((s32)pl->edge);
         return;
     }
@@ -1255,38 +1216,3 @@ void fe_players_car(s32 p)
         }
     }
 }
-
-#define RET0 PPRet r; memset(&r, 0, sizeof r)
-static PPRet t_car(const PPArg *a) { RET0; fe_players_car((s32)a[0].v.i); return r; }   /* s0 */
-const PPPortInfo fe_80395E8C = { "fe_players_car", 0x80395E8Cu, "i", 'v', 32, t_car, 'h' };
-static PPRet t_name(const PPArg *a) { RET0; fe_players_name((s32)a[0].v.i); return r; }   /* s3 */
-const PPPortInfo fe_803968C0 = { "fe_players_name", 0x803968C0u, "i", 'v', 32, t_name, 'h' };
-static PPRet t_screen(const PPArg *a) { RET0; (void)a; fe_players_screen(); return r; }
-const PPPortInfo fe_8039842C = { "fe_players_screen", 0x8039842Cu, "", 'v', 32, t_screen, 'h' };
-static PPRet t_setup(const PPArg *a) { RET0; (void)a; fe_players_setup(); return r; }
-const PPPortInfo fe_80397FFC = { "fe_players_setup", 0x80397FFCu, "", 'v', 32, t_setup, 'h' };
-static PPRet t_pads(const PPArg *a) { RET0; (void)a; fe_players_pads(); return r; }
-const PPPortInfo fe_80394834 = { "fe_players_pads", 0x80394834u, "", 'v', 32, t_pads, 'h' };
-/* implicit interfaces as arguments: 0x80394564 (a0 unread, a1), 0x80394B00 (s0, s1) */
-static PPRet t_rows(const PPArg *a) { RET0; fe_players_rows((s32)a[1].v.i); return r; }
-const PPPortInfo fe_80394564 = { "fe_players_rows", 0x80394564u, "ii", 'v', 32, t_rows, 'h' };
-static PPRet t_enter(const PPArg *a) { RET0; fe_players_enter((s32)a[0].v.i, (s32)a[1].v.i); return r; }
-const PPPortInfo fe_80394B00 = { "fe_players_enter", 0x80394B00u, "ii", 'v', 32, t_enter, 'h' };
-/* 0x80397AD8: the player index is the low byte of the caller's word sp+0 */
-static PPRet t_entry(const PPArg *a) { RET0; fe_players_entry((s32)a[0].v.i); return r; }
-const PPPortInfo fe_80397AD8 = { "fe_players_entry", 0x80397AD8u, "i", 'v', 32, t_entry, 'h' };
-static PPRet t_choose(const PPArg *a) { RET0; fe_players_choose((s32)a[0].v.i); return r; }   /* s0 */
-const PPPortInfo fe_80396FA0 = { "fe_players_choose", 0x80396FA0u, "i", 'v', 32, t_choose, 'h' };
-static PPRet t_taken(const PPArg *a) { RET0; r.i = (u32)fe_players_car_taken(a[0].v.i != 0 ? (ProfileRef *)nat_map_host(a[0].v.i) : NULL, (s32)a[2].v.i); return r; }   /* a0, a2 */
-const PPPortInfo fe_80395E24 = { "fe_players_car_taken", 0x80395E24u, "iii", 'i', 32, t_taken, 'h' };
-static PPRet t_oth3(const PPArg *a) { RET0; r.i = (u32)fe_players_other3((s32)a[1].v.i); return r; }   /* a1 */
-const PPPortInfo fe_80396F44 = { "fe_players_other3", 0x80396F44u, "ii", 'i', 32, t_oth3, 'h' };
-static PPRet t_oth4(const PPArg *a) { RET0; r.i = (u32)fe_players_other4((s32)a[1].v.i); return r; }   /* a1 */
-const PPPortInfo fe_80396EE8 = { "fe_players_other4", 0x80396EE8u, "ii", 'i', 32, t_oth4, 'h' };
-static PPRet t_leave(const PPArg *a) { RET0; (void)a; fe_players_leave(); return r; }
-const PPPortInfo fe_803949CC = { "fe_players_leave", 0x803949CCu, "", 'v', 32, t_leave, 'h' };
-/* main image (boot table, not overlay-dispatched) */
-static PPRet t_slots(const PPArg *a) { RET0; (void)a; fe_slots_release(); return r; }
-const PPPortInfo fe_800D7DC4 = { "slots_release", 0x800D7DC4u, "", 'v', 32, t_slots, 'h' };
-static PPRet t_slot(const PPArg *a) { RET0; fe_slot_release((s32)a[0].v.i); return r; }   /* s4 */
-const PPPortInfo fe_800D7D40 = { "slot_release", 0x800D7D40u, "i", 'v', 32, t_slot, 'h' };

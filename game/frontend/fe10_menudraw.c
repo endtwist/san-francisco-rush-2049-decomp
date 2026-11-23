@@ -1,7 +1,7 @@
 /*
  * fe10_menudraw — draw callbacks of the CHEATS, SELECT MODE and players screens.
  *
- * fe_md_cheats_draw draws the cheat list, fe_md_mode_draw the SELECT MODE screen, fe_md_players_draw the players screen; fe_md_panel, fe_md_wait, fe_md_name and fe_md_9088 are the players screen's
+ * fe_md_cheats_draw draws the cheat list, fe_md_mode_draw the SELECT MODE screen, fe_md_players_draw the players screen; fe_md_panel, fe_md_wait, fe_md_name and fe_md_car_panel are the players screen's
  * panel pieces. The drawing uses the text primitives of the main image (text layer begin and end, colour, style, mode, aligned print, sprintf, line height) with strings, tables and float constants read from the overlay data.
  *
  * ROM: 0x803A5358 (768 bytes)  fe_md_cheats_draw
@@ -10,7 +10,7 @@
  * ROM: 0x803A7B58 (3196 bytes)  fe_md_panel
  * ROM: 0x803A87D4 (920 bytes)  fe_md_wait
  * ROM: 0x803A8B74 (1300 bytes)  fe_md_name
- * ROM: 0x803A9088 (3668 bytes)  fe_md_9088
+ * ROM: 0x803A9088 (3668 bytes)  fe_md_9088 (fe_md_car_panel)
  *
  * Native: the UI walker's element is a Blit (unused by these callbacks). The cheat list is the cheats screen's value members (cheat_value), cheat_revealed and the cursor cs_sel, its strings entries
  * of the language tables; the SELECT MODE rows are mode_records and the cursor mode_sel; a player's SELECT PLAYERS screen is 22 rows of players_panels (kind, tilt angle, position, fade), the layout of
@@ -57,8 +57,8 @@ s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
 /* the screens' other functions (boot_mode.c, boot_players.c) */
 s32 fe_mode_enabled(s32 item);
 s32 fe_players_car_taken(const ProfileRef *obj, s32 p);
-s32 fe_players_other3(s32 p);
-s32 fe_players_other4(s32 p);
+s32 fe_players_other_in_name(s32 p);
+s32 fe_players_other_in_car(s32 p);
 
 #define ARG_INT(v) { 'i', { .i = (s32)(v) } }
 #define ARG_STR(s) { 'p', { .p = (s) } }
@@ -415,7 +415,7 @@ static s32 name_fit_width(s32 players)
 }
 
 /* ---- 0x803A7B58 the player panel (frame 0xB0) ---------------------- */
-void fe_md_panel(s32 p)
+static void fe_md_panel(s32 p)
 {
     f32 f22 = players_layout.scale;
     ResultsRow *rows = NAT_AT(players_panels, p).rows;
@@ -586,10 +586,10 @@ void fe_md_panel(s32 p)
         } else {
             style(row == *cursor ? 0x16 : 1);
             if (row == 0xB) {
-                if (fe_players_other3(p) != 0)
+                if (fe_players_other_in_name(p) != 0)
                     style(0);
             } else if (row == 0xC) {
-                if (fe_players_other4(p) != 0)
+                if (fe_players_other_in_car(p) != 0)
                     style(0);
             }
             put(xac, ya8, s3);
@@ -638,7 +638,7 @@ void fe_md_panel(s32 p)
 }
 
 /* ---- 0x803A87D4 the wait panel (frame 0x58) ------------------------ */
-void fe_md_wait(s32 p)
+static void fe_md_wait(s32 p)
 {
     const PlayersLayout *layout;
     const f32 *view = NAT_AT(views, p).rot_0;
@@ -699,7 +699,7 @@ void fe_md_wait(s32 p)
 }
 
 /* ---- 0x803A8B74 the name entry (frame 0x58) ---- */
-void fe_md_name(s32 p)
+static void fe_md_name(s32 p)
 {
     const f32 *view = NAT_AT(views, p).rot_0;
     const ResultsRow *title_row = &NAT_AT(players_panels, p).rows[ROW_TITLE];
@@ -786,7 +786,7 @@ void fe_md_name(s32 p)
 }
 
 /* ---- 0x803A9088 the car / ghost panel (frame 0x110) ---------------- */
-void fe_md_9088(s32 p)
+static void fe_md_car_panel(s32 p)
 {
     s32 n = num_humans;
     f32 f22 = players_layout.scale;
@@ -1013,7 +1013,7 @@ s32 fe_md_players_draw(Blit *element)
                 fe_md_name(p);
                 break;
             case 4:
-                fe_md_9088(p);
+                fe_md_car_panel(p);
                 break;
             case 5:
             case 6: {
@@ -1059,21 +1059,3 @@ s32 fe_md_players_draw(Blit *element)
     pp_text_depth_set(-1.0f);
     return 1;
 }
-
-#define RET0 PPRet r; memset(&r, 0, sizeof r)
-static PPRet t_cheats(const PPArg *a) { RET0; r.i = (u32)fe_md_cheats_draw((Blit *)nat_ptr(a[0].v.i)); return r; }
-static PPRet t_mode(const PPArg *a) { RET0; r.i = (u32)fe_md_mode_draw((Blit *)nat_ptr(a[0].v.i)); return r; }
-static PPRet t_players(const PPArg *a) { RET0; r.i = (u32)fe_md_players_draw((Blit *)nat_ptr(a[0].v.i)); return r; }
-static PPRet t_panel(const PPArg *a) { RET0; fe_md_panel((s32)a[0].v.i); return r; }
-static PPRet t_wait(const PPArg *a) { RET0; fe_md_wait((s32)a[0].v.i); return r; }
-/* the player is the word at the caller's stack pointer: the word at the top of the callee's own 0x58-byte frame */
-static PPRet t_name(const PPArg *a) { RET0; (void)a; fe_md_name((s32)nat_peek_u32(NAT_FRAME_ADDR(0x58, 0x58))); return r; }
-static PPRet t_9088(const PPArg *a) { RET0; fe_md_9088((s32)a[0].v.i); return r; }
-static const PPPortInfo e_cheats = { "fe_md_cheats_draw", 0x803A5358u, "i", 'i', 32, t_cheats, 'A' };
-static const PPPortInfo e_mode = { "fe_md_mode_draw", 0x803A6B50u, "i", 'i', 32, t_mode, 'A' };
-static const PPPortInfo e_players = { "fe_md_players_draw", 0x803A9EECu, "i", 'i', 32, t_players, 'A' };
-static const PPPortInfo e_panel = { "fe_md_panel", 0x803A7B58u, "i", 'v', 32, t_panel, 'A' };
-static const PPPortInfo e_wait = { "fe_md_wait", 0x803A87D4u, "i", 'v', 32, t_wait, 'A' };
-static const PPPortInfo e_name = { "fe_md_name", 0x803A8B74u, "", 'v', 32, t_name, 'A' };
-static const PPPortInfo fe_md_9088_port = { "fe_md_9088", 0x803A9088u, "i", 'v', 32, t_9088, 'A' };
-const PPPortInfo *const fe10_menudraw_entries[] = { &e_cheats, &e_mode, &e_players, &e_panel, &e_wait, &e_name, &fe_md_9088_port, NULL };
