@@ -1,31 +1,22 @@
 # San Francisco Rush 2049 — Mac app (gamecore)
 
-The app runs **gamecore**: the decompiled ROM code (hand ports + wave-1/wave-2
-ports) on an 8 MB RDRAM mirror, linked as `.gamecore/libgamecore_app.a`, which
-`scripts/build_gamecore.sh` builds in place from `../gamecore`. Swift feeds pad
-bytes, reads state and draws. What is ROM logic and what is a stand-in is listed
-in `` sec. P5 (current), P4, P3 and sec. 0.
+The app runs **gamecore**: the game's own code on its native state, linked as `.gamecore/libgamecore_app.a`, which
+`scripts/build_gamecore.sh` builds in place from `../game`. Swift feeds pad bytes (read by the game at its own pad read),
+reads state and draws.
 
-- Per tick: ROM sim step `race_sim_step` 0x800E6AF8; every 2nd tick the ROM race
-  frame update 0x800FA9B4 (checkpoints, laps, places). GO flip = bridge rule.
-- Audio: the decompiled MusyX engine is driven once per tick (gc_audio_vi_tick
-  sequence in gcb) and synthesised by the high-level mixer -> CoreAudio. The
-  booted game posts its own audio tasks; quick-start races play from their start.
+- The game boots from its own code on a host thread and runs its own frame loop; the host grants one VI field per 1/60 s
+  (`gcb_boot_tick`). Its audio tasks go to the high-level mixer -> CoreAudio; its gfx tasks are the frames the HLE renderer shows.
 - **Default (batch 12): the game boots from its own decompiled spine** (game/boot
   `boot_run` on a host thread: power-on, start-up screens, controller-pak notice,
   title, the game's own menus, SELECT TRACK / car select, race load), shown through
   the live renderer. There is no host-drawn front end any more (the old Swift title /
   MAIN MENU / START GAME / debug selector was removed).
-  The app sets `RUSH_BOOT=1` itself for this run (before `gcb_init`: the validated boot
-  configuration, no snapshot-path hooks; an explicit `RUSH_BOOT` is left alone).
-- Developer quick start: `RUSH_VENUE=<key|index> [RUSH_CAR=n]` goes straight into a
-  race started by the game's own code. Host keys there: **R** restart,
-  **H** AI on/off, **P** pause, **F5** live / captured frame, **F6** draw-time
-  interpolation.
-- Rendering: one view, the game's own display lists (live frame build) through
-  game/render + `Sources/RenderHLE`, with per-object model / texture
-  replacement and draw-time interpolation (`RUSH_HLE_INTERP=0` off; F6 toggles in a
-  quick-start race; F5 live / captured frame). The extracted-mesh stand-in view was
+- Developer quick start: `RUSH_VENUE=<key|index> [RUSH_CAR=n]` is the same boot; the game's
+  own menus are driven by pad presses (`gcb_boot_quickstart`) up to the race load of that
+  venue, then the host pads play it. Host keys there: **H** AI on/off, **P** pause.
+- Rendering: one view, the game's own display lists (the gfx task the booted game's scheduler
+  starts) through game/render + `Sources/RenderHLE`, with per-object model / texture
+  replacement. The extracted-mesh stand-in view was
   removed (owner decision, ; ).
 - Debug labels (renderer stats, audio path, boot debug line at the bottom): off by default;
   `RUSH_DEBUG_OVERLAY=1` starts with them on, F3 toggles them.
@@ -43,19 +34,14 @@ in `` sec. P5 (current), P4, P3 and sec. 0.
 - One resources folder: `Resources/` (README there). No ROM step at run time;
   `Resources/data` (cartridge data + code images, never committed) is written
   once by `tools/playable/make_resources.py Rush2049-Mac/Resources`.
-- Venue starts: the game's own boot, menus and race load; no RAM
-  snapshots.
+- Venue starts: the game's own boot, menus and race load; no RAM snapshots, no start images.
 
 ```
 ./build.sh                           # gamecore lib (GC_BUILD_DIR, default /tmp/app-build) + swift build
 swift run                            # power-on boot: the game's own screens and menus (default)
 RUSH_VENUE=track2 swift run          # straight into a venue (track1..6, battle1..8, stunt1..4, obstacle1, or index 0..18)
 RUSH_VENUE=track1 RUSH_CAR=5 RUSH_AUTOPILOT=1 swift run   # test driver
-RUSH_VENUE=track1 RUSH_XTRACK=sf swift run   # DEV-ONLY xtrack prototype (not original; references/arcade-and-dreamcast-editions.md)
-swift test                           # 12 XCTests
-RUSH_SELFTEST=physics|interp|audio|walls|framesync|hleinterp|crash .build/debug/Rush2049   # numeric checks, exit 0 = pass
-RUSH_GUARD_CODE=1 RUSH_SELFTEST=physics .build/debug/Rush2049   # the same with the code guard on
-RUSH_VENUE=track2 RUSH_HLE_TRACE=interp swift run   # draw-time interpolation log (F6 toggles, RUSH_HLE_INTERP=0 off)
+swift test                           # the booted game: quick start to the race, audio and gfx tasks, no faults
 RUSH_BOOT_SCRIPT=../tools/playable/scripts/race.txt swift run   # boot with a scripted pad (tools/playable format)
 scripts/check_audio.sh               # menu music: app == native proof (step 3, the live app, now records the
                                      # booted game: start-up screens + title until START)

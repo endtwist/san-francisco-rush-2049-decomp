@@ -29,16 +29,4 @@ enum AppSettings {
     /// Controller Pak. Boot path only. RUSH_UNLOCK_ALL=1, or the user default UnlockAll.
     static var unlockAll: Bool { flag(env: "RUSH_UNLOCK_ALL", key: "UnlockAll") }
 
-    /// DEV-ONLY PROTOTYPE, NOT ORIGINAL (references/arcade-and-dreamcast-editions.md xtrack): RUSH_XTRACK=sf. When TRACK 1
-    /// is loaded, its road (collision) resource is swapped for the converted arcade
-    /// TRACK8 road (gcb_xtrack_apply), AI is off, and the renderer hides track1's world
-    /// and draws the arcade TRACK8 glTF (tools/xtrack/proto_glb.py) at the game's camera.
-    /// Env only (no user default); unset = the ROM-faithful game, nothing changes.
-    static let xtrack: String? = {   // read once (checked every boot tick)
-        let e = ProcessInfo.processInfo.environment["RUSH_XTRACK"]
-        return (e == nil || e!.isEmpty || e == "0") ? nil : e
-    }()
-    /// converted road (tools/xtrack/road_convert.py) and course GLB (tools/xtrack/proto_glb.py)
-    static var xtrackRoad: String { ProcessInfo.processInfo.environment["RUSH_XTRACK_ROAD"] ?? "/tmp/xtrack-out/track8_sf_road.bin" }
-    static var xtrackGLB: String { ProcessInfo.processInfo.environment["RUSH_XTRACK_GLB"] ?? "/tmp/xtrack-proto/track8_sf.glb" }
 }

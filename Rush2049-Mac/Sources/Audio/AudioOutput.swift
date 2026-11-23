@@ -66,7 +66,7 @@ final class AudioOutput {
         for i in 0..<(2 * n) { let x = rec[i] * 32768; pcm[i] = Int16(max(-32768, min(32767, x < 0 ? x - 0.5 : x + 0.5))) }
         pcm.withUnsafeBytes { d.append(contentsOf: $0) }
         try? d.write(to: URL(fileURLWithPath: path))
-        NSLog("AudioOutput: recorded %d frames -> %@ (underrun fill %u frames, dropped %u frames; audio tasks %ld, VI ticks %ld, sim ticks %ld, buffered %d)", n, path, gcb_audio_underruns(), gcb_audio_dropped(), gcb_audio_tasks(), gcb_audio_vi_ticks(), gcb_ticks(), gcb_audio_buffered())
+        NSLog("AudioOutput: recorded %d frames -> %@ (underrun fill %u frames, dropped %u frames; audio tasks %ld, buffered %d)", n, path, gcb_audio_underruns(), gcb_audio_dropped(), gcb_audio_tasks(), gcb_audio_buffered())
     }
 
     /// Start output at the device's rate. Returns false when disabled (RUSH_AUDIO=0)

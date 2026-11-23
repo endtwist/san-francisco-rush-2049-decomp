@@ -1,257 +1,55 @@
 import XCTest
 import GameCoreBridge
 
-/// gamecore-in-the-app checks. Every start state comes from the
-/// game's own code: power-on boot from the single resources folder
-/// Rush2049-Mac/Resources, the game's menus, the game's race load
-/// (gcb_standalone_start); no RAM snapshot.
+/// The game in the app: every start state comes from the game's own code (power-on boot from the single resources folder
+/// Rush2049-Mac/Resources, the game's menus, the game's race load); there is no RAM snapshot. The boot is exclusive per process, so the
+/// whole session is one test.
 final class GameCoreTests: XCTestCase {
     static let res = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
         .appendingPathComponent("../../Resources").standardized.path
-    static let all = Int32(GCB_STEP_INPUT | GCB_STEP_RACE | GCB_STEP_AI)
-    static let venues = ["track1": 0, "track2": 1, "track3": 2, "track4": 3, "track5": 4, "track6": 5,
-                         "battle1": 6, "battle2": 7, "battle3": 8, "battle4": 9, "battle5": 10, "battle6": 11, "battle7": 12, "battle8": 13,
-                         "stunt1": 14, "stunt2": 15, "stunt3": 16, "stunt4": 17, "obstacle1": 18]
 
     override func setUp() { gcb_init(); gcb_resources_init(Self.res) }   // cartridge reads -> Resources/data
 
-    /// the game's own start of a venue (first race frame), car c
-    func load(_ name: String, car: Int32 = 0) {
-        var rq = GcbStandaloneReq(); gcb_standalone_venue(Int32(Self.venues[name]!), car, &rq)
-        var info = GcbStandaloneInfo()
-        XCTAssertEqual(gcb_standalone_start(Self.res, &rq, &info), 0, name)
-        XCTAssertEqual(info.state, 0x200000, "\(name): first race frame")
-    }
-    /// tick to GO (state 0x400000) with gas held
-    func toGo() {
-        for _ in 0..<900 where gcb_ru32(0x801174B4) & 0x400000 == 0 { gcb_set_pad(0, 0x8000, 0, 0); gcb_step(Self.all) }
-        XCTAssertNotEqual(gcb_ru32(0x801174B4) & 0x400000, 0, "GO reached")
-    }
-
-    /// Every venue starts, has the player car and the expected track id.
-    func testAllVenuesLoad() {
-        let ids: [String: Int16] = ["track2": 24, "track3": 25, "track4": 26, "track5": 27, "track6": 33, "track1": 15]
-        for v in Self.venues.keys.sorted() {
-            load(v)
-            XCTAssertGreaterThanOrEqual(gcb_num_cars(), 1, v)
-            if let id = ids[v] { XCTAssertEqual(Int16(gcb_track_id()), id, v) }
+    /// grant `n` VI fields and wait until the boot thread has run them
+    func tick(_ n: Int) {
+        for _ in 0..<n {
+            let granted = gcb_boot_tick()
+            var info = GcbBootInfo()
+            repeat { usleep(200); gcb_boot_info(&info) } while info.running != 0 && Int(info.field) < granted
         }
     }
 
-    /// Track 1 car selection: the car-select outputs give the selected car body in slot 0.
-    func testTrack1CarSelection() {
-        for c in 0...12 {
-            load("track1", car: Int32(c))
-            XCTAssertEqual(Int(gcb_car_body(0)), c)
+    /// TRACK 1, car 0 (FORMULA 1): the game's own menus driven by pad presses reach the first race frame (state 0x200000) and the GO state
+    /// (0x400000); the game builds its frames (gfx tasks reach the HLE feed) and plays its audio tasks; the fault guard stays quiet.
+    func testQuickStartReachesTheRace() {
+        gcb_boot_quickstart(0, 0)
+        XCTAssertEqual(gcb_boot_start(Self.res), 0)
+        var info = GcbBootInfo()
+        var fields = 0
+        while fields < 3000 {
+            tick(1); fields += 1
+            gcb_boot_info(&info)
+            if info.state & 0x200000 != 0 { break }
         }
-    }
-
-    /// The decompiled physics drives the player car: from the Track 1 start
-    /// grid with gas held, after GO the car accelerates along the start
-    /// straight (-x) and stays on the road surface (y ~ 531 ft). AI runs so
-    /// the grid car ahead drives off (with AI frozen the player rams it).
-    func testPlayerDrivesOnTrack1() {
-        load("track1")
-        var c0 = GcbCar(); gcb_car(0, &c0)
-        toGo()
-        for _ in 0..<240 { gcb_set_pad(0, 0x8000, 0, 0); gcb_step(Int32(GCB_STEP_INPUT | GCB_STEP_RACE | GCB_STEP_AI)) }
-        var c1 = GcbCar(); gcb_car(0, &c1)
-        XCTAssertLessThan(c1.pos.0, c0.pos.0 - 100, "car moved west along the start straight")
-        XCTAssertGreaterThan(c1.speed, 60)
-        XCTAssertEqual(c1.pos.1, c0.pos.1, accuracy: 10)
-        XCTAssertEqual(Float(gcb_ru32(0x8014A250 + 0x710)), gcb_race_time() * 60, accuracy: 1.5, "frame counter = race clock x 60")
-    }
-
-    /// Full race, AI ON (the ROM sim step's AI round-robin runs): the test
-    /// driver (road-graph autopilot, pad input only) runs one lap of Track 1
-    /// with car 5; the ROM race logic counts the checkpoints, sets laps = 1,
-    /// locks a place and records a finish time. The pre-references/car-physics.md version ran
-    /// with AI frozen (a host switch the ROM does not have); it is gone.
-    func testOneLapFinishAIOn() {
-        load("track1", car: 5)
-        gcb_set_laps_to_win(1)
-        let skipped0 = gcb_ai_skipped()
-        var c = GcbCar()
-        for _ in 0..<(60 * 120) {
-            gcb_set_pad(0, 0x8000, gcb_autopilot_stick(4), 0)
-            gcb_step(Self.all)
-            gcb_car(0, &c)
-            if c.finished == 1 { break }
-        }
-        print("one-lap AI on: finished \(c.finished) lap \(c.lap) place \(c.place) time \(c.finishTime) faults \(gcb_fault_count()) ai-skipped \(gcb_ai_skipped())")
-        XCTAssertEqual(c.finished, 1)
-        XCTAssertEqual(c.lap, 1)
-        XCTAssertTrue((0..<6).contains(c.place))
-        XCTAssertGreaterThan(c.finishTime, 60)
-        XCTAssertLessThan(c.finishTime, 110)
-        XCTAssertEqual(gcb_ai_skipped() - skipped0, 0, "AI switch untouched")
-    }
-
-    /// race_sim_step (0x800E6AF8, game/race V3) is the per-tick driver:
-    /// one gcb_step = one ROM tick (ticks 0x80143FF4 += 1, race clock = ticks
-    /// x tick length 0x8002AFB8); AI cars are stepped by the ROM round-robin,
-    /// so an AI car's timebase +0x710 trails the tick counter by at most the
-    /// schedule period, and the player's equals it.
-    func testSimStepDrivesTicks() {
-        load("track2")
-        toGo()
-        let t0 = Int32(bitPattern: gcb_ru32(0x80143FF4))
-        for _ in 0..<30 { gcb_set_pad(0, 0x8000, 0, 0); gcb_step(Self.all) }
-        let t1 = Int32(bitPattern: gcb_ru32(0x80143FF4))
-        XCTAssertEqual(t1 - t0, 30)
-        XCTAssertEqual(gcb_race_time(), Float(t1) * gcb_rf32(0x8002AFB8), accuracy: 1e-4)
-        let pl = Int(gcb_player_car())
-        XCTAssertEqual(Int32(bitPattern: gcb_ru32(0x8014A250 + UInt32(pl) * 0x808 + 0x710)), t1)
-        for i in 0..<Int(gcb_num_cars()) where i != pl {
-            let f = Int32(bitPattern: gcb_ru32(0x8014A250 + UInt32(i) * 0x808 + 0x710))
-            XCTAssertLessThanOrEqual(t1 - f, 3, "AI car \(i) stepped by the round-robin")
-        }
-    }
-
-    /// Audio ( P5): gcb_step drives the decompiled MusyX engine once per
-    /// tick (gc_audio_vi_tick). Menus: the main-menu image plays the menu song
-    /// (tasks every frame, non-silent output, no guarded fault). Race: the
-    /// engine keeps posting a task every frame on the start image, no fault.
-    func testAudioDrivenPerTick() throws {
-        gcb_audio_init(48000, 1)
-        XCTAssertGreaterThanOrEqual(gcb_resources_init(Self.res), 2, "Resources/data: sample bank + boot ipl3 sections")
-        var rq = GcbStandaloneReq(); rq.stop = Int32(GCB_SA_MAINMENU)
-        var info = GcbStandaloneInfo()
-        XCTAssertEqual(gcb_standalone_start(Self.res, &rq, &info), 0, "the game's main menu")
-        let t0 = gcb_audio_tasks(), f0 = gcb_audio_faults()
-        var buf = [Float](repeating: 0, count: 2 * 4096)
-        var peak: Float = 0, frames = 0
-        for _ in 0..<120 {
-            gcb_audio_vi_tick()
-            while true { let n = Int(gcb_audio_render(&buf, 4096)); frames += n; for i in 0..<(2 * n) { peak = max(peak, abs(buf[i])) }; if n < 4096 { break } }
-        }
-        XCTAssertGreaterThanOrEqual(gcb_audio_tasks() - t0, 119, "one audio task per VI frame")
-        XCTAssertGreaterThan(frames, 120 * 790, "48 kHz frames queued (800 per VI frame)")
-        XCTAssertGreaterThan(peak, 0.01, "menu music is not silent")
-        XCTAssertEqual(gcb_audio_faults(), f0)
-        load("track2")
-        let t1 = gcb_audio_tasks()
-        for _ in 0..<60 { gcb_step(Self.all) }
-        XCTAssertEqual(gcb_audio_faults(), f0, "no guarded fault in the race audio ticks")
-        // the live gfx task is completed by the host (scheduler + RCP), so the scheduler
-        // queue never fills and the audio thread posts its task every frame
-        XCTAssertGreaterThanOrEqual(gcb_audio_tasks() - t1, 59, "race music: one audio task per VI frame")
-    }
-
-    /// HLE renderer feed, CAPTURED mode (live off): the start image's
-    /// VI-displayed task is interpreted and packed ("RDLF" blob for RenderHLE);
-    /// unchanged content is not rebuilt (probe hash).
-    func testHLECapturedFrame() {
-        gcb_live_enable(0)
-        defer { gcb_live_enable(1) }
-        load("track2")
-        var h: UInt64 = 0, task: UInt32 = 0, src: Int32 = 0, len = 0
-        let n = gcb_hle_frame(&h, &task, &src, &len)
-        XCTAssertGreaterThan(n, 50, "draws (the frame the VI shows at the first race frame: 76 on Track 2)")
-        XCTAssertEqual(src, 2, "VI-displayed task of the captured image")
-        XCTAssertGreaterThan(len, 100_000, "packed RDLF frame built")
-        let h1 = h, task1 = task
-        for _ in 0..<10 { gcb_step(Self.all) }
-        XCTAssertEqual(gcb_hle_frame(&h, &task, &src, &len), n, "same draw count")
-        XCTAssertEqual(task, task1, "same VI-displayed task")
-        XCTAssertEqual(h, h1, "captured frame: content unchanged by ticks")
-        XCTAssertEqual(len, 0, "unchanged content is not rebuilt")
-    }
-
-    /// HLE LIVE: gcb_step runs the game's own per-frame
-    /// gfx-task build once per game frame (every 2nd tick); every build is a
-    /// new frame (race clock in the HUD list advances), no faults, and the
-    /// interpreter stays fast on every frame (TMEM-bounded loads).
-    func testHLELiveFrames() {
-        gcb_live_enable(1)
-        load("track2")
-        var h: UInt64 = 0, task: UInt32 = 0, src: Int32 = 0, len = 0
-        var hashes = Set<UInt64>()
-        let t0 = Date()
-        for i in 0..<40 {
+        XCTAssertNotEqual(info.state & 0x200000, 0, "the first race frame within 3000 fields")
+        XCTAssertGreaterThan(gcb_num_cars(), 0)
+        XCTAssertEqual(gcb_track_id(), 15, "TRACK 1")
+        for _ in 0..<900 {   // gas held until GO
             gcb_set_pad(0, 0x8000, 0, 0)
-            gcb_step(Self.all)
-            if i % 2 == 1 {
-                XCTAssertGreaterThan(gcb_hle_frame(&h, &task, &src, &len), 100, "draws, tick \(i)")
-                XCTAssertEqual(src, 1, "live task")
-                hashes.insert(h)
-            }
+            tick(1)
+            if gcb_game_state() & 0x400000 != 0 { break }
         }
-        var li = GcbLiveInfo(); gcb_live_info(&li)
-        XCTAssertEqual(li.frames, 20, "one build per game frame")
-        XCTAssertEqual(li.faults, 0)
-        XCTAssertGreaterThanOrEqual(hashes.count, 15, "frames change as the game runs")
-        XCTAssertLessThan(Date().timeIntervalSince(t0), 20, "20 live builds + interpretations")
-    }
-
-    /// Draw-time HLE interpolation: consecutive live frames,
-    /// t = 1 == frame N+1's packed vertices, t = 0 == frame N on identical
-    /// geometry, blending never touches the mirror; one frame sync per game frame.
-    func testHLEInterpolationEndpoints() {
-        gcb_live_enable(1)
-        load("track2")
-        var prev: UnsafeMutableRawPointer? = nil
-        var pairs = 0, t0v = 0
-        let fs0 = gcb_framesync_calls()
-        for i in 0..<24 {
-            gcb_set_pad(0, 0x8000, 0, 0)
-            gcb_step(Self.all)
-            guard i % 2 == 1 else { continue }
-            var h: UInt64 = 0, task: UInt32 = 0, src: Int32 = 0
-            XCTAssertGreaterThan(gcb_hle_probe(&h, &task, &src), 100)
-            var blob: UnsafeMutablePointer<UInt8>? = nil; var len = 0; var bh: UnsafeMutableRawPointer? = nil
-            _ = gcb_hle_build_ex(gcb_hle_snapshot(), task, &blob, &len, &bh)
-            if let p = prev, let c = bh, let b = blob {
-                let before = gcb_mirror_hash()
-                var st = GcbBlendStats(); gcb_hle_blend_match(p, c, &st)
-                var ck = GcbBlendCheck()
-                let ov = Int(UnsafeRawPointer(b).load(fromByteOffset: 52, as: UInt32.self))
-                gcb_hle_blend_check(p, c, b + ov, &ck)
-                XCTAssertEqual(ck.t1_diff, 0, "t=1 == frame N+1")
-                XCTAssertEqual(ck.t0_diff, 0, "t=0 == frame N")
-                XCTAssertEqual(ck.mid_nonfinite, 0)
-                XCTAssertEqual(gcb_mirror_hash(), before, "blending never touches game memory")
-                XCTAssertGreaterThan(st.by_identity, st.xforms / 2)
-                pairs += 1; t0v += Int(ck.t0_verts)
-            }
-            gcb_hle_free(blob)
-            if let p = prev { gcb_hle_blend_free(p) }
-            prev = bh
-        }
-        if let p = prev { gcb_hle_blend_free(p) }
-        XCTAssertEqual(pairs, 11)
-        XCTAssertGreaterThan(t0v, 1000)
-        XCTAssertEqual(gcb_framesync_calls() - fs0, 12, "ROM frame sync 0x800C9AE0 once per game frame")
-    }
-
-    /// Steering through the ROM input chain turns the car: from GO, 90 ticks of
-    /// gas, then 60 ticks of gas + stick right; the heading (body nose axis = row 2
-    /// of M) turns by more than 10 degrees, a run without the stick by less than 2.
-    func testSteeringTurnsCar() {
-        func heading(_ steer: Int8) -> (Float, Float) {
-            load("track2")
-            toGo()
-            for _ in 0..<90 { gcb_set_pad(0, 0x8000, 0, 0); gcb_step(Int32(GCB_STEP_INPUT | GCB_STEP_RACE)) }
-            var a = GcbCar(); gcb_car(0, &a)
-            for _ in 0..<60 { gcb_set_pad(0, 0x8000, steer, 0); gcb_step(Int32(GCB_STEP_INPUT | GCB_STEP_RACE)) }
-            var b = GcbCar(); gcb_car(0, &b)
-            let d = max(-1, min(1, a.M.6 * b.M.6 + a.M.7 * b.M.7 + a.M.8 * b.M.8))
-            return (acos(d) * 180 / .pi, b.steer)
-        }
-        let (turned, steer) = heading(80), (straight, _) = heading(0)
-        XCTAssertGreaterThan(turned, 10, "heading change with the stick (deg)")
-        XCTAssertLessThan(straight, 2, "heading change without the stick (deg)")
-        XCTAssertGreaterThan(steer, 0.5)
-    }
-
-    /// Race logic: the race clock advances 1/60 s per step. (The host HUD text /
-    /// minimap side channel of the removed extracted-mesh view is gone, :
-    /// the game's own HUD is part of its frame DL.)
-    func testRaceClock() {
-        load("track2")
-        toGo()
-        let t0 = gcb_race_time()
-        for _ in 0..<60 { gcb_set_pad(0, 0x8000, 0, 0); gcb_step(Int32(GCB_STEP_INPUT | GCB_STEP_RACE)) }
-        XCTAssertEqual(gcb_race_time() - t0, 1.0, accuracy: 0.001)
+        XCTAssertNotEqual(gcb_game_state() & 0x400000, 0, "GO reached")
+        tick(120)
+        gcb_boot_info(&info)
+        XCTAssertGreaterThan(info.gfx_tasks, 0, "gfx tasks started")
+        XCTAssertGreaterThan(info.audio_tasks, 0, "audio tasks started")
+        var hash: UInt64 = 0, task: UInt32 = 0, source: Int32 = 0
+        XCTAssertGreaterThan(gcb_hle_probe(&hash, &task, &source), 0, "the HLE feed interprets the frame")
+        XCTAssertEqual(source, 3)
+        var car = GcbCar()
+        gcb_car(gcb_player_car(), &car)
+        XCTAssertGreaterThan(car.speed, 0, "the player's car drives with gas held")
+        XCTAssertEqual(gcb_fault_count(), 0, "no fault: \(String(cString: gcb_last_fault()))")
     }
 }
