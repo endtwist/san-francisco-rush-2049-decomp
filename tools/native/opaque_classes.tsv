@@ -1,1 +1,105 @@
 key	unit	file	line	function	class	rule	base	expression
+frontend/fe10_ptu.c:157:13:ld:s8:%nw+i	unlocks_msg_draw	frontend/fe10_ptu.c	157:13	unlocks_count	hand	no_accessor		l_release(name);
+frontend/fe10_ptu.c:157:43:ld:s8:%old+i	unlocks_msg_draw	frontend/fe10_ptu.c	157:43	unlocks_count	hand	no_accessor		
+frontend/fe10_ptu.c:164:13:ld:s8:%nw+i	unlocks_msg_draw	frontend/fe10_ptu.c	164:13	unlocks_draw	hand	no_accessor		
+frontend/fe10_ptu.c:164:43:ld:s8:%old+i	unlocks_msg_draw	frontend/fe10_ptu.c	164:43	unlocks_draw	hand	no_accessor		
+frontend/fe10_ptu.c:166:21:ld:u32:?call:+?call:pp_ld_u16*4+i*4	unlocks_msg_draw	frontend/fe10_ptu.c	166:21	unlocks_draw	hand	no_accessor		count; i++)
+frontend/fe10_ptu.c:166:40:ld:u16:%ti+?call:	unlocks_msg_draw	frontend/fe10_ptu.c	166:40	unlocks_draw	hand	no_accessor		
+frontend/fe10_ptu.c:167:28:ld:u32:?call:	unlocks_msg_draw	frontend/fe10_ptu.c	167:28	unlocks_draw	hand	no_accessor		before[i] == 0)
+frontend/fe10_ptu.c:168:20:ld:u32:%si+?call:+?call:pp_ld_u16*4	unlocks_msg_draw	frontend/fe10_ptu.c	168:20	unlocks_draw	hand	no_accessor		+;
+frontend/fe10_ptu.c:168:39:ld:u16:?call:	unlocks_msg_draw	frontend/fe10_ptu.c	168:39	unlocks_draw	hand	no_accessor		
+frontend/fe10_ptu.c:223:24:ld:u32:?call:	unlocks_msg_draw	frontend/fe10_ptu.c	223:24	unlocks_msg_draw	hand	no_accessor		_humans; p++) { const u8 *tracks_now; const u8 *tracks_before; const ResultsBox 
+frontend/fe10_ptu.c:224:45:ld:u32:?call:	unlocks_msg_draw	frontend/fe10_ptu.c	224:45	unlocks_msg_draw	hand	no_accessor		
+frontend/fe10_ptu.c:226:20:ld:u32:?call:	unlocks_msg_draw	frontend/fe10_ptu.c	226:20	unlocks_msg_draw	hand	no_accessor		tsBox *box;
+frontend/fe10_ptu.c:227:45:ld:u32:?call:	unlocks_msg_draw	frontend/fe10_ptu.c	227:45	unlocks_msg_draw	hand	no_accessor		
+frontend/fe10_ptu.c:285:14:ld:u32:?call:	ghost_save_draw	frontend/fe10_ptu.c	285:14	ghost_save_draw	hand	no_accessor		ds = pp_f2i_s32(t);
+frontend/fe10_ptu.c:288:10:ld:u32:?call:	ghost_save_draw	frontend/fe10_ptu.c	288:10	ghost_save_draw	hand	no_accessor		 = pp_f2i_s32(minutes);
+frontend/fe10_ptu.c:292:10:ld:u32:?call:	ghost_save_draw	frontend/fe10_ptu.c	292:10	ghost_save_draw	hand	no_accessor		xt_sprintf(buf, fmt, args);
+frontend/fe10_ptu.c:297:40:ld:u32:?call:	ghost_save_draw	frontend/fe10_ptu.c	297:40	ghost_save_draw	hand	no_accessor		
+frontend/fe10_ptu.c:303:9:ld:u32:?call:	ghost_save_draw	frontend/fe10_ptu.c	303:9	ghost_save_draw	hand	no_accessor		justify_v = 3;
+frontend/fe10_ptu.c:309:19:ld:u32:?call:	ghost_save_draw	frontend/fe10_ptu.c	309:19	ghost_save_draw	hand	no_accessor		rapped(0xA0, 0x6E, 0x82, (s16)(h * lines), -1, 0, (u8 *)str);
+frontend/fe10_ptu.c:314:14:ld:u32:?call:+?call:pp_ld_u16*4	ghost_save_draw	frontend/fe10_ptu.c	314:14	ghost_save_draw	hand	no_accessor		a save port holds */
+frontend/fe10_ptu.c:314:33:ld:u16:?call:	ghost_save_draw	frontend/fe10_ptu.c	314:33	ghost_save_draw	hand	no_accessor		/
+frontend/fe10_ptu.c:319:14:ld:u32:?call:+?call:pp_ld_u16*4	ghost_save_draw	frontend/fe10_ptu.c	319:14	ghost_save_draw	hand	no_accessor		ot->entry;
+frontend/fe10_ptu.c:319:33:ld:u16:?call:	ghost_save_draw	frontend/fe10_ptu.c	319:33	ghost_save_draw	hand	no_accessor		
+frontend/fe10_ptu.c:326:9:ld:u32:?call:	ghost_save_draw	frontend/fe10_ptu.c	326:9	ghost_save_draw	hand	no_accessor		
+frontend/fe10_ptu.c:341:27:ld:u32:?call:	ghost_save_draw	frontend/fe10_ptu.c	341:27	ghost_save_draw	hand	no_accessor		, sizeof message);
+frontend/fe10_ptu.c:342:27:ld:u32:?call:	ghost_save_draw	frontend/fe10_ptu.c	342:27	ghost_save_draw	hand	no_accessor		
+frontend/fe10_ptu.c:343:27:ld:u32:?call:	ghost_save_draw	frontend/fe10_ptu.c	343:27	ghost_save_draw	hand	no_accessor		
+frontend/fe10_ptu.c:344:27:ld:u32:?call:	ghost_save_draw	frontend/fe10_ptu.c	344:27	ghost_save_draw	hand	no_accessor		6C);
+frontend/fe10_ptu.c:345:27:ld:u32:?call:	ghost_save_draw	frontend/fe10_ptu.c	345:27	ghost_save_draw	hand	no_accessor		, text);
+frontend/fe10_ptu.c:348:22:ld:u32:?call:+?call:pp_ld_u16*4+i*4	ghost_save_draw	frontend/fe10_ptu.c	348:22	ghost_save_draw	hand	no_accessor		, 0x37, text);
+frontend/fe10_ptu.c:348:41:ld:u16:?call:	ghost_save_draw	frontend/fe10_ptu.c	348:41	ghost_save_draw	hand	no_accessor		
+frontend/fe10_ptu.c:363:18:ld:u32:?call:+?call:pp_ld_u16*4+i*4	ghost_save_draw	frontend/fe10_ptu.c	363:18	ghost_save_draw	hand	no_accessor		;
+frontend/fe10_ptu.c:363:37:ld:u16:?call:	ghost_save_draw	frontend/fe10_ptu.c	363:37	ghost_save_draw	hand	no_accessor		
+frontend/fe10_ptpg.c:535:22:ld:u32:?call:	fe_records_page	frontend/fe10_ptpg.c	535:22	fe_records_page	hand	no_accessor		== NULL)
+frontend/fe10_ptpg.c:536:15:ld:u32:?call:	fe_records_page	frontend/fe10_ptpg.c	536:15	fe_records_page	hand	no_accessor		  break;
+frontend/fe10_ptpg.c:558:19:ld:u32:*[0x7C+sp]+?call:+?call:pp_ld_u16*4	fe_records_page	frontend/fe10_ptpg.c	558:19	fe_records_page	hand	no_accessor		
+frontend/fe10_ptpg.c:558:60:ld:u16:?call:	fe_records_page	frontend/fe10_ptpg.c	558:60	fe_records_page	hand	no_accessor		
+frontend/fe10_ptpg.c:564:26:ld:u32:?call:+?call:pp_ld_u16*4+?unop*4	fe_records_page	frontend/fe10_ptpg.c	564:26	fe_records_page	hand	no_accessor		)(depth - 10.0f);
+frontend/fe10_ptpg.c:564:67:ld:u16:?call:	fe_records_page	frontend/fe10_ptpg.c	564:67	fe_records_page	hand	no_accessor		
+frontend/fe10_ptpg.c:565:17:ld:u32:?call:	fe_records_page	frontend/fe10_ptpg.c	565:17	fe_records_page	hand	no_accessor		
+frontend/fe10_ptpg.c:568:23:ld:u32:?call:	fe_records_page	frontend/fe10_ptpg.c	568:23	fe_records_page	hand	no_accessor		xBC);
+frontend/fe10_ptpg.c:574:21:ld:u32:?call:	fe_records_page	frontend/fe10_ptpg.c	574:21	fe_records_page	hand	no_accessor		
+frontend/fe10_ptpg.c:583:23:ld:u32:*[0x803BA818+?call:*4]*4+?call:+?call:pp_ld_u16*4	fe_records_page	frontend/fe10_ptpg.c	583:23	fe_records_page	hand	no_accessor		
+frontend/fe10_ptpg.c:583:74:ld:u16:?call:	fe_records_page	frontend/fe10_ptpg.c	583:74	fe_records_page	hand	no_accessor		
+frontend/fe10_ptpg.c:492:18:ld:u32:?call:+?call:pp_ld_u16*4+s0	fe_records_page	frontend/fe10_ptpg.c	492:18	page6	hand	no_accessor		list_note(u32 row, const u8 *fallback)
+frontend/fe10_ptpg.c:492:59:ld:u16:?call:	fe_records_page	frontend/fe10_ptpg.c	492:59	page6	hand	no_accessor		
+frontend/fe10_ptpg.c:84:44:ld:u32:?call:	fe_records_page	frontend/fe10_ptpg.c	84:44	rec_block	hand	no_accessor		trix, 0, out): the position of a node projected on the screen */
+frontend/fe10_ptpg.c:393:14:ld:u32:?call:	fe_records_list	frontend/fe10_ptpg.c	393:14	fe_records_list	hand	no_accessor		lx, ys, name);
+frontend/fe10_ptpg.c:463:22:ld:u32:?call:+?host	fe_records_list	frontend/fe10_ptpg.c	463:22	fe_records_list	hand	no_accessor		lf) - 4, *py - 4, (half + x) + 4, below);
+frontend/fe10_ptpg.c:40:12:ld:u32:%k*4+?call:+?call:pp_ld_u16*4	fe_records_list	frontend/fe10_ptpg.c	40:12	label	hand	no_accessor		records_p7(void);
+frontend/fe10_ptpg.c:40:33:ld:u16:%off+?call:	fe_records_list	frontend/fe10_ptpg.c	40:33	label	hand	no_accessor		
+frontend/fe10_ptpg.c:306:9:ld:u32:%fmt+?call:	fe_records_list	frontend/fe10_ptpg.c	306:9	list_box	hand	no_accessor		s32 lx;
+frontend/fe10_ptpg.c:308:17:ld:u32:%alt+?call:	fe_records_list	frontend/fe10_ptpg.c	308:17	list_box	hand	no_accessor		rgs[2];
+frontend/fe10_ptpg.c:40:12:ld:u32:%k*4+?call:+?call:pp_ld_u16*4	fe_records_laps	frontend/fe10_ptpg.c	40:12	label	hand	no_accessor		records_p7(void);
+frontend/fe10_ptpg.c:40:33:ld:u16:%off+?call:	fe_records_laps	frontend/fe10_ptpg.c	40:33	label	hand	no_accessor		
+frontend/fe10_ptpg.c:75:44:ld:u32:?call:	fe_records_laps	frontend/fe10_ptpg.c	75:44	track_rec	hand	no_accessor		de_set(a, b); }
+frontend/fe10_ptpg.c:156:42:ld:u32:?call:	fe_records_counts	frontend/fe10_ptpg.c	156:42	fe_records_counts	hand	no_accessor		
+frontend/fe10_ptpg.c:165:18:ld:u32:?call:+?call:pp_ld_u16*4+s5	fe_records_counts	frontend/fe10_ptpg.c	165:18	fe_records_counts	hand	no_accessor		
+frontend/fe10_ptpg.c:165:59:ld:u16:?call:	fe_records_counts	frontend/fe10_ptpg.c	165:59	fe_records_counts	hand	no_accessor		
+frontend/fe10_ptpg.c:196:18:ld:u32:?call:+?call:pp_ld_u16*4+s1*4	fe_records_stats	frontend/fe10_ptpg.c	196:18	fe_records_stats	hand	no_accessor		i';
+frontend/fe10_ptpg.c:196:59:ld:u16:?call:	fe_records_stats	frontend/fe10_ptpg.c	196:59	fe_records_stats	hand	no_accessor		
+frontend/fe10_ptpg.c:206:17:ld:u16:?call:rec_block	fe_records_stats	frontend/fe10_ptpg.c	206:17	fe_records_stats	hand	no_accessor		
+frontend/fe10_ptpg.c:209:21:ld:u16:?call:rec_block	fe_records_stats	frontend/fe10_ptpg.c	209:21	fe_records_stats	hand	no_accessor		aps(u32 group)
+frontend/fe10_ptpg.c:214:21:ld:u16:?call:rec_block	fe_records_stats	frontend/fe10_ptpg.c	214:21	fe_records_stats	hand	no_accessor		
+frontend/fe10_ptpg.c:84:44:ld:u32:?call:	fe_records_stats	frontend/fe10_ptpg.c	84:44	rec_block	hand	no_accessor		trix, 0, out): the position of a node projected on the screen */
+frontend/fe10_ptpg.c:235:15:ld:u32:?call:track_rec	fe_records_totals	frontend/fe10_ptpg.c	235:15	fe_records_totals	hand	no_accessor		ords_counts(void)
+frontend/fe10_ptpg.c:251:18:ld:u16:?call:	fe_records_totals	frontend/fe10_ptpg.c	251:18	fe_records_totals	hand	no_accessor		hers = pb_get16(b + 8);
+frontend/fe10_ptpg.c:253:18:ld:u32:?call:+?call:pp_ld_u16*4+s1*4	fe_records_totals	frontend/fe10_ptpg.c	253:18	fe_records_totals	hand	no_accessor		
+frontend/fe10_ptpg.c:254:58:ld:u32:?call:+?call:pp_ld_u16*4	fe_records_totals	frontend/fe10_ptpg.c	254:58	fe_records_totals	hand	no_accessor		
+frontend/fe10_ptpg.c:259:35:ld:f32:?call:track_rec	fe_records_totals	frontend/fe10_ptpg.c	259:35	fe_records_totals	hand	no_accessor		
+frontend/fe10_ptpg.c:260:17:ld:u16:?call:track_rec	fe_records_totals	frontend/fe10_ptpg.c	260:17	fe_records_totals	hand	no_accessor		
+frontend/fe10_ptpg.c:262:21:ld:u16:?call:track_rec	fe_records_totals	frontend/fe10_ptpg.c	262:21	fe_records_totals	hand	no_accessor		
+frontend/fe10_ptpg.c:264:35:ld:f32:?call:track_rec	fe_records_totals	frontend/fe10_ptpg.c	264:35	fe_records_totals	hand	no_accessor		
+frontend/fe10_ptpg.c:268:17:ld:u16:?call:track_rec	fe_records_totals	frontend/fe10_ptpg.c	268:17	fe_records_totals	hand	no_accessor		
+frontend/fe10_ptpg.c:269:17:ld:u16:?call:track_rec	fe_records_totals	frontend/fe10_ptpg.c	269:17	fe_records_totals	hand	no_accessor		abel(0x3A, row);
+frontend/fe10_ptpg.c:270:17:ld:u16:?call:track_rec	fe_records_totals	frontend/fe10_ptpg.c	270:17	fe_records_totals	hand	no_accessor		6)(x + 4);
+frontend/fe10_ptpg.c:271:17:ld:u16:?call:track_rec	fe_records_totals	frontend/fe10_ptpg.c	271:17	fe_records_totals	hand	no_accessor		text_right_align_x(name, (s16)(x - 4));
+frontend/fe10_ptpg.c:272:17:ld:u16:?call:track_rec	fe_records_totals	frontend/fe10_ptpg.c	272:17	fe_records_totals	hand	no_accessor		6)y;
+frontend/fe10_ptpg.c:273:17:ld:u16:?call:track_rec	fe_records_totals	frontend/fe10_ptpg.c	273:17	fe_records_totals	hand	no_accessor		 ys, name);
+frontend/fe10_ptpg.c:274:17:ld:u16:?call:track_rec	fe_records_totals	frontend/fe10_ptpg.c	274:17	fe_records_totals	hand	no_accessor		k = 'i';
+frontend/fe10_ptpg.c:275:18:ld:u16:?call:track_rec	fe_records_totals	frontend/fe10_ptpg.c	275:18	fe_records_totals	hand	no_accessor		.i = row == 0 ? record.count : row == 1 ? record.wins : record.others;
+frontend/fe10_ptpg.c:278:21:ld:u16:?call:track_rec	fe_records_totals	frontend/fe10_ptpg.c	278:21	fe_records_totals	hand	no_accessor		ntf(text, rom_text(0x803B8B28u + 4u * row), args);
+frontend/fe10_ptpg.c:283:21:ld:u16:?call:track_rec	fe_records_totals	frontend/fe10_ptpg.c	283:21	fe_records_totals	hand	no_accessor		
+frontend/fe10_ptpg.c:75:44:ld:u32:?call:	fe_records_totals	frontend/fe10_ptpg.c	75:44	track_rec	hand	no_accessor		de_set(a, b); }
+frontend/fe10_ptpg.c:628:42:ld:u32:?call:	fe_records_p7	frontend/fe10_ptpg.c	628:42	fe_records_p7	hand	no_accessor		
+frontend/fe10_ptpg.c:40:12:ld:u32:%k*4+?call:+?call:pp_ld_u16*4	fe_records_p7	frontend/fe10_ptpg.c	40:12	label	hand	no_accessor		records_p7(void);
+frontend/fe10_ptpg.c:40:33:ld:u16:%off+?call:	fe_records_p7	frontend/fe10_ptpg.c	40:33	label	hand	no_accessor		
+frontend/fe10_ptpg.c:669:42:ld:u32:?call:	fe_records_p8	frontend/fe10_ptpg.c	669:42	fe_records_p8	hand	no_accessor		
+frontend/fe10_ptpg.c:40:12:ld:u32:%k*4+?call:+?call:pp_ld_u16*4	fe_records_p8	frontend/fe10_ptpg.c	40:12	label	hand	no_accessor		records_p7(void);
+frontend/fe10_ptpg.c:40:33:ld:u16:%off+?call:	fe_records_p8	frontend/fe10_ptpg.c	40:33	label	hand	no_accessor		
+frontend/fe10_ptpg.c:733:33:ld:u32:?call:	fe_records_p11	frontend/fe10_ptpg.c	733:33	fe_records_p11	hand	no_accessor		
+frontend/fe10_ptpg.c:763:38:ld:u32:?call:	fe_records_p9	frontend/fe10_ptpg.c	763:38	fe_records_p9	hand	no_accessor		
+frontend/fe10_ptpg.c:772:38:ld:u32:?call:	fe_records_p9	frontend/fe10_ptpg.c	772:38	fe_records_p9	hand	no_accessor		
+frontend/fe10_ptpg.c:779:38:ld:u32:?call:	fe_records_p9	frontend/fe10_ptpg.c	779:38	fe_records_p9	hand	no_accessor		
+frontend/fe10_ptpg.c:40:12:ld:u32:%k*4+?call:+?call:pp_ld_u16*4	fe_records_p9	frontend/fe10_ptpg.c	40:12	label	hand	no_accessor		records_p7(void);
+frontend/fe10_ptpg.c:40:33:ld:u16:%off+?call:	fe_records_p9	frontend/fe10_ptpg.c	40:33	label	hand	no_accessor		
+frontend/fe10_ptpg.c:880:9:ld:u32:?call:	fe_records_p10	frontend/fe10_ptpg.c	880:9	fe_records_p10	hand	no_accessor		xr = (s16)(x + 4);
+frontend/fe10_ptpg.c:884:57:ld:u32:?call:+o	fe_records_p10	frontend/fe10_ptpg.c	884:57	fe_records_p10	hand	no_accessor		
+frontend/fe10_ptpg.c:40:12:ld:u32:%k*4+?call:+?call:pp_ld_u16*4	fe_records_p10	frontend/fe10_ptpg.c	40:12	label	hand	no_accessor		records_p7(void);
+frontend/fe10_ptpg.c:40:33:ld:u16:%off+?call:	fe_records_p10	frontend/fe10_ptpg.c	40:33	label	hand	no_accessor		
+frontend/fe10_ptpg.c:970:15:ld:u32:?call:	fe_records_p12	frontend/fe10_ptpg.c	970:15	fe_records_p12	hand	no_accessor		
+frontend/fe10_ptpg.c:40:12:ld:u32:%k*4+?call:+?call:pp_ld_u16*4	fe_records_p12	frontend/fe10_ptpg.c	40:12	label	hand	no_accessor		records_p7(void);
+frontend/fe10_ptpg.c:40:33:ld:u16:%off+?call:	fe_records_p12	frontend/fe10_ptpg.c	40:33	label	hand	no_accessor		
+frontend/fe10_ptpg.c:915:13:ld:s8:%tab+k	fe_records_p12	frontend/fe10_ptpg.c	915:13	p12_list	hand	no_accessor		t u8 *b = pak_range((u32)v * 28u + 0x684u, 28);

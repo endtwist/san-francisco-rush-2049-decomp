@@ -1,29 +1,29 @@
 {
  "prod": {
-  "bridge": 8928,
-  "lit": 4504,
-  "macrocall": 854,
-  "name": 5204,
-  "addr": 315,
+  "bridge": 8938,
+  "lit": 4479,
+  "name": 5201,
+  "addr": 295,
+  "macrocall": 528,
   "image": 82,
   "dispatch": 16,
   "goto": 9
  },
  "other": {
-  "name": 25,
+  "name": 21,
   "bridge": 5,
-  "macrocall": 71,
+  "macrocall": 22,
   "lit": 32,
   "goto": 22
  },
  "header": {
   "name": 1992,
-  "macrocall": 253,
-  "lit": 1365,
-  "bridge": 738,
+  "macrocall": 60,
+  "lit": 1096,
+  "bridge": 460,
   "image": 48,
   "addr": 192,
-  "dispatch": 198
+  "dispatch": 62
  },
  "test": {
   "lit": 10672,
@@ -34,16 +34,16 @@
   "name": 8486,
   "dispatch": 2690,
   "bridge": 1443,
-  "macrocall": 19
+  "macrocall": 6
  },
  "generated": {
-  "name": 1699189,
-  "lit": 12872,
+  "name": 1699140,
+  "lit": 12871,
   "bridge": 1
  },
  "runtime-other": {
   "lit": 15,
-  "macrocall": 12,
+  "macrocall": 8,
   "bridge": 44
  }
 }
