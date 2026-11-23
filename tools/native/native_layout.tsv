@@ -15252,7 +15252,7 @@ member	texttab_t	unk_20	0x20	8	4	1	4	be	u32			rec H5+low-demoted	3
 member	texttab_t	strings	0x24	12	4	1	4	be	u32			rec H5+review-ok	13
 member	menu_assets_t	header	0x0	0	4	1	4	be	u32			N3.tsv	117
 member	menu_assets_t	strings	0x4	4	4	1	4	be	u32			N3.tsv	119
-member	gfx_state_t	last_texture	0x0	0	4	1	4	be	u32			N4b.tsv	7
+member	gfx_state_t	last_texture	0x0	0	4	1	4	be	ptr			N4b.tsv	7
 member	arr_8017A510_t	first	0x0	0	4	1	4	be	ptr	Vp16		decomp struct field Descriptor72.first (port generator comment)	35
 member	arr_8017A510_t	bounds	0x4	8	4	1	4	be	ptr	Rect16		decomp struct field Record.bounds (port generator comment)	52
 member	arr_8017A510_t	ortho	0x8	16	4	1	4	be	s32			decomp struct field View.ortho (port generator comment)	39

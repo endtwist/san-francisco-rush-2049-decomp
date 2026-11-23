@@ -13,7 +13,6 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_host.h"
-#include "rom_calls.h"
 void heap_free(u32 address, s32 tag);
 void sync_maxpath_to_checkpoint(void);
 

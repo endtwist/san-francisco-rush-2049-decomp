@@ -25,8 +25,9 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "thunk_words.h"
-#include "rom_calls.h"
-#undef tex_anim_update   /* rom_calls.h names the registry call; this file defines the function */
+
+void tex_dl_scroll_at(u32 commands, s32 x, s32 y, s32 right, s32 bottom);   /* render/tex_dl_scroll.c */
+void tex_dl_set_image_at(u32 addr, u32 value);                                /* render/tex_dl_set_image.c */
 
 /* The animation tables belong to the resource loaders in the end state (they own the arrays and register them with nat_foreign_add); these are
  * the records as native structs, fields in host order, N64 layout sizes in the comments. The u32 words are handles to other loader objects
@@ -175,7 +176,7 @@ void tex_anim_update(void)
                         pa->first = (s16)(pa->first + pa->last);
                     else if (pa->first >= pa->last)
                         pa->first = (s16)(pa->first - pa->last);
-                    tex_dl_scroll(pa->data, pa->first >> 2, -1, -1, -1);
+                    tex_dl_scroll_at(pa->data, pa->first >> 2, -1, -1, -1);
                     break;
                 case 10:
                     pa->first = (s16)(pa->first + pa->step * ticks_02EB98);
@@ -183,7 +184,7 @@ void tex_anim_update(void)
                         pa->first = (s16)(pa->first + pa->last);
                     else if (pa->first >= pa->last)
                         pa->first = (s16)(pa->first - pa->last);
-                    tex_dl_scroll(pa->data, -1, pa->first >> 2, -1, -1);
+                    tex_dl_scroll_at(pa->data, -1, pa->first >> 2, -1, -1);
                     break;
                 }
             }
@@ -215,7 +216,7 @@ void tex_anim_update(void)
                     if (object->flags & 134217728)
                         object->commands = frames[nat_index(oa->index, oa->count, __LINE__)].commands;
                     else
-                        tex_dl_set_image(object->commands, frames[nat_index(oa->index, oa->count, __LINE__)].commands);
+                        tex_dl_set_image_at(object->commands, frames[nat_index(oa->index, oa->count, __LINE__)].commands);
                 }
             }
             oa++;

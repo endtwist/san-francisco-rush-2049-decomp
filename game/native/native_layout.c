@@ -15756,7 +15756,7 @@ _Static_assert(offsetof(texttab_t, strings) == 12, "texttab_t.strings");
 _Static_assert(sizeof(menu_assets_t) == 8, "menu_assets_t size");
 _Static_assert(offsetof(menu_assets_t, header) == 0, "menu_assets_t.header");
 _Static_assert(offsetof(menu_assets_t, strings) == 4, "menu_assets_t.strings");
-_Static_assert(sizeof(gfx_state_t) == 4, "gfx_state_t size");
+_Static_assert(sizeof(gfx_state_t) == 8, "gfx_state_t size");
 _Static_assert(offsetof(gfx_state_t, last_texture) == 0, "gfx_state_t.last_texture");
 _Static_assert(sizeof(arr_8017A510_t) == 80, "arr_8017A510_t size");
 _Static_assert(offsetof(arr_8017A510_t, first) == 0, "arr_8017A510_t.first");
@@ -233026,7 +233026,7 @@ const NatMember nat_members[] = {
     { 36, offsetof(texttab_t, strings), 1, 4, 5, 4, -1, "strings" },
     { 0, offsetof(menu_assets_t, header), 1, 4, 5, 4, -1, "header" },
     { 4, offsetof(menu_assets_t, strings), 1, 4, 5, 4, -1, "strings" },
-    { 0, offsetof(gfx_state_t, last_texture), 1, 4, 5, 4, -1, "last_texture" },
+    { 0, offsetof(gfx_state_t, last_texture), 1, 4, 10, 4, -1, "last_texture" },
     { 0, offsetof(arr_8017A510_t, first), 1, 4, 10, 4, 2448, "first" },
     { 4, offsetof(arr_8017A510_t, bounds), 1, 4, 10, 4, 2449, "bounds" },
     { 8, offsetof(arr_8017A510_t, ortho), 1, 4, 4, 4, -1, "ortho" },

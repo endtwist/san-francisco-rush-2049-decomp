@@ -17,6 +17,7 @@
 #include "thunk_words.h"
 
 void tex_dl_scroll(u8 *commands, s32 x, s32 y, s32 right, s32 bottom);
+void tex_dl_scroll_at(u32 commands, s32 x, s32 y, s32 right, s32 bottom);
 
 /* Sets the scroll position of a texture display list: every 0xF2 (set tile size) command up to the end of the list (0xDF) gets x and y as its
  * upper-left corner (12-bit fields of the first word) and right and bottom as its lower-right (second word); a negative value leaves that field.
@@ -66,13 +67,20 @@ void tex_dl_scroll(u8 *commands, s32 x, s32 y, s32 right, s32 bottom)
     }
 }
 
+/* tex_dl_scroll on the display list at the N64 address `commands` (a list that lives in the loaded image: its commands are copied out up to the
+ * end command, scrolled, and the changed words written back); the animation records name their lists by address. */
+void tex_dl_scroll_at(u32 commands, s32 x, s32 y, s32 right, s32 bottom)
+{
+    ThunkBytes list;
+
+    tex_dl_scroll(thunk_dl_load(&list, commands, 8192, 0, 0), x, y, right, bottom);
+    thunk_bytes_store(&list);
+}
+
 PPRet pp_thunk_tex_dl_scroll(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    ThunkBytes list;
-
-    tex_dl_scroll(thunk_dl_load(&list, a[0].v.i, 8192, 0, 0), (s32)a[1].v.i, (s32)a[2].v.i, (s32)a[3].v.i, (s32)a[4].v.i);
-    thunk_bytes_store(&list);
+    tex_dl_scroll_at(a[0].v.i, (s32)a[1].v.i, (s32)a[2].v.i, (s32)a[3].v.i, (s32)a[4].v.i);
     return r;
 }
 const PPPortInfo pp_info_tex_dl_scroll = { "tex_dl_scroll", 0x800BD104u, "iiiii", 'v', 32, pp_thunk_tex_dl_scroll, 'g' };

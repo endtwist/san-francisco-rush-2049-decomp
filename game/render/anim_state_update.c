@@ -10,7 +10,7 @@
  * node pose; translucency toggles node flag bit 31.
  *
  * ROM: 0x8008D93C (1840 bytes)
- * Native: the pose, matrix and euler angles are one local (nat_local_addr for the callees that still take N64 addresses). The per-tire members
+ * Native: the pose, matrix and euler angles are locals the typed callees (euler_to_matrix, mat3_scale, scene_node_pose_set) take by pointer. The per-tire members
  * of the car record (suspension, angular velocity, surface code, tire description) are named per tire in the model, hence the switches; the byte
  * 0x8015978C is the high byte of arr_80157248[596].v_0[2] (the model has no member of its own for it).
  */
@@ -20,11 +20,14 @@
 #include "native/nat_bounds.h"
 #include "native/nat_buf.h"
 #include "car_native.h"
-#include "rom_calls.h"
-#undef scene_node_hide
 void scene_node_hide(s32 node, s32 mode, u32 views);
-s32 pp_visual_show_set(s32 flag, u32 obj);
-void pp_scene_node_tex_set(s16 node_index, s32 value, s32 word);
+void scene_node_pose_set(s16 node, const f32 *pos, const f32 *mat);
+s32 pp_visual_show_set(s32 flag, const s16 *object);
+s32 visual_part_show_set(const s16 *object, s32 show, s32 part);
+void pp_scene_node_tex_set(s16 node_index, NlTexture *value, s32 word);   /* the typed form of the contract (render/scene_node_tex_set.c) */
+void euler_to_matrix(f32 (*matrix)[3], const f32 *angle);
+void mat3_scale(const f32 (*src)[3], f32 (*dst)[3], f32 scale);
+s32 pp_rand(void);
 
 void pp_anim_state_update(CarSlot *v, s16 op);
 
@@ -75,12 +78,9 @@ static s8 unk_8015978C(void)
 /* anim_state_update @ 0x8008D93C */
 void pp_anim_state_update(CarSlot *v, s16 op)
 {
-    struct {
-        f32 pos[3];
-        f32 mat[9];
-        f32 euler[3];
-    } frame;
-    u32 fa;
+    f32 pos[3];
+    f32 mat[3][3];
+    f32 euler[3];
     f32 spring, spring2, t, vel, lastpos, scale;
     const Car *m;
     const CarData *car;
@@ -88,7 +88,6 @@ void pp_anim_state_update(CarSlot *v, s16 op)
     s16 tire, slot, mph, row, index;
     s8 controller;
     s32 lucent, show, appearance;
-    u32 v_addr;
 
     if (op == 0) {
         scene_node_hide(v->handle, 1, 15);
@@ -115,34 +114,35 @@ void pp_anim_state_update(CarSlot *v, s16 op)
     show = (appearance & 16) == 0;
     if (show)
         show = car->hidden == 0;
-    v_addr = nat_map_n64(v);
-    if (!pp_visual_show_set(show, v_addr))
+    if (!pp_visual_show_set(show, &v->handle))
         return;
-    visual_part_show_set(v_addr, car->render_state >= 2, (s32)controller);
+    visual_part_show_set(&v->handle, car->render_state >= 2, (s32)controller);
     if (tire_surface_code(m, tire) == 1) {
         t = (f32)(mph >> 2) * unk_80123940;
         if (t > unk_8012393C)
             t = unk_8012393C;
-        spring = spring + ((f32)rom_rand() * t) / 32768.0f;
+        spring = spring + ((f32)pp_rand() * t) / 32768.0f;
     }
     if (spring < (f32)0)
         spring = (f32)0;
     else if (spring > 0.5f)
         spring = 0.5f;
-    memset(&frame, 0, sizeof frame);
-    frame.pos[0] = NAT_AT(config->tire_pos_x, tire);
-    frame.pos[1] = (tire_radius(config, tire) + NAT_AT(config->tire_pos_y, tire)) + spring;
-    frame.pos[2] = NAT_AT(config->tire_positions, tire);
+    memset(pos, 0, sizeof pos);
+    memset(mat, 0, sizeof mat);
+    memset(euler, 0, sizeof euler);
+    pos[0] = NAT_AT(config->tire_pos_x, tire);
+    pos[1] = (tire_radius(config, tire) + NAT_AT(config->tire_pos_y, tire)) + spring;
+    pos[2] = NAT_AT(config->tire_positions, tire);
     if (controller >= 0 && car->render_state == 1 && tire == 0) {
         View *view = &NAT_AT(views, controller);
 
         t = (f32)(mph >> 2) * unk_80123944;
         if (tire_surface_code(m, tire) == 1)
-            spring2 = (((f32)rom_rand() * 2.0f) / 32768.0f - 1.0f) * t;
+            spring2 = (((f32)pp_rand() * 2.0f) / 32768.0f - 1.0f) * t;
         else if (tire_surface_code(m, tire) == 8)
             spring2 = (f32)0;
         else
-            spring2 = ((((f32)rom_rand() * 2.0f) / 32768.0f - 1.0f) * t) * 0.25f;
+            spring2 = ((((f32)pp_rand() * 2.0f) / 32768.0f - 1.0f) * t) * 0.25f;
         view->spring_save = view->spring_save * 0.75f + spring2;
     }
     vel = tire_angvel(m, tire);
@@ -153,9 +153,9 @@ void pp_anim_state_update(CarSlot *v, s16 op)
         lastpos = lastpos + vel * (race_clock - v->time);
     v->angle = lastpos;
     v->time = race_clock;
-    frame.euler[0] = -lastpos;
-    frame.euler[1] = tire < 2 ? -m->steerangle : (f32)0;
-    frame.euler[2] = (f32)0;
+    euler[0] = -lastpos;
+    euler[1] = tire < 2 ? -m->steerangle : (f32)0;
+    euler[2] = (f32)0;
     if (tire == 0) {
         index = m->body_type;
         if (vel > 64.0f) {
@@ -168,18 +168,16 @@ void pp_anim_state_update(CarSlot *v, s16 op)
             if (!unk_80156994 && unk_8015978C() >= 0 && unk_8015978C() < 6)
                 index = 16;
         }
-        pp_scene_node_tex_set(v->handle, nat_map_n64(NAT_AT(texdef_ref, index).def), -1);
+        pp_scene_node_tex_set(v->handle, (NlTexture *)NAT_AT(texdef_ref, index).def, -1);
     }
-    fa = nat_local_addr(&frame, sizeof frame);
-    euler_to_matrix(fa + (u32)offsetof(__typeof__(frame), mat), fa + (u32)offsetof(__typeof__(frame), euler));
+    euler_to_matrix(mat, euler);
     if (tire >= 2)
         scale = NAT_AT(wheel_scale_rear, row * 13 + m->car_type);
     else
         scale = NAT_AT(wheel_scale_front, row * 13 + m->car_type);
     if (scale != 1.0f)
-        mat3_scale(fa + (u32)offsetof(__typeof__(frame), mat), fa + (u32)offsetof(__typeof__(frame), mat), scale);
-    scene_node_pose_set(v->handle, fa, fa + (u32)offsetof(__typeof__(frame), mat));
-    nat_local_release(&frame);
+        mat3_scale((const f32 (*)[3])mat, mat, scale);
+    scene_node_pose_set(v->handle, pos, &mat[0][0]);
     if (lucent)
         NAT_AT(models, v->handle).flags ^= 2147483648u;
     else

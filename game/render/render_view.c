@@ -249,9 +249,9 @@ static void poly_list_draw(const View *camera, s32 view, s32 *depth)
             s32 list = poly->parameter >> 10;
             NlTexture *tex = &NAT_AT(arr_80151AE8, list).first[poly->parameter & 1023];
 
-            if (nat_map_n64(tex) != gfx_state.last_texture) {
+            if (tex != gfx_state.last_texture) {
                 render_display_list(&gfxp, tex, NULL, NULL, NAT_AT(arr_80138670, list).pal);
-                gfx_state.last_texture = nat_map_n64(tex);
+                gfx_state.last_texture = tex;
             }
             if (poly->flags & POLY_TEX_MODE2) {
                 if (mode != POLY_MODE_TEX2) {
