@@ -505,7 +505,7 @@ long gcb_resource_ram_read(const char *resources, uint32_t addr, void *out, long
  * "RDLF" blob (rdl_pack_frame).
  * The frame the renderer reads is a store of pages (game/render/rdl_mem.c): the pass that records a frame runs on the boot thread when the
  * task starts and takes the pages the frame reads (the display lists, matrices, vertices, texel sources, the object records) from the live
- * state (nat_mem_read: every member and object of the native state, the residue under them); the frozen store is what the build on the
+ * state (every member and object of the native state, the residue under them); the frozen store is what the build on the
  * worker thread reads. */
 #define GCB_OBJMAP_MAX 8192   /* entries of the object identity map of a frame */
 typedef struct HleSnap {
