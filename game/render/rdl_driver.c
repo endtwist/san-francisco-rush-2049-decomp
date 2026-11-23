@@ -9,7 +9,7 @@
  *    and emits the level display list at record +0x20 + 16*level. So the
  *    driver knows, for every stream it can call, which record and level it
  *    is. rdl_driver_track_objmap() walks exactly that data (same constants,
- *    from game/track/track_render.h) and returns stream -> (record, level).
+ *    as game/track/scene_node_model_draw.c) and returns stream -> (record, level).
  *    No RDRAM pattern scan is involved. The record name at +0x00 is the OBJS
  *    object name.
  *
@@ -21,7 +21,11 @@
  * ROM: none (C helper)
  */
 #include "rdl.h"
-#include "../track/track_render.h"
+
+/* the scene node table and model tables of the track scene (the constants the node walk of scene_node_model_draw uses) */
+#define TRK_NODES        0x8012E700u
+#define TRK_NODE_STRIDE  0x44u
+#define TRK_MODEL_TABS   0x801161F4u
 
 #include <string.h>
 

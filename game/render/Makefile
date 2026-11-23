@@ -7,10 +7,10 @@ GC_BUILD_DIR ?= /tmp/render-build
 BUILD ?= $(GC_BUILD_DIR)/render
 CC    ?= cc
 CFLAGS ?= -std=c11 -O2 -g -Wall -Wextra -Werror -Wno-unused-parameter -ffp-contract=off
-SRCS  := $(HERE)/rdl_interp.c $(HERE)/rdl_tmem.c $(HERE)/rdl_obj.c $(HERE)/rdl_util.c $(HERE)/rdl_driver.c $(HERE)/rdl_pack.c $(HERE)/rdl_hostcull.c $(HERE)/rdl_blend.c
+SRCS  := $(HERE)/rdl_interp.c $(HERE)/rdl_tmem.c $(HERE)/rdl_obj.c $(HERE)/rdl_util.c $(HERE)/rdl_driver.c $(HERE)/rdl_pack.c $(HERE)/rdl_blend.c
 # game/track (read-only, another lane): the decompiled LOD select, linked
 # into the CLI only for --driver-check
-TRK   := $(ROOT)/game/track/track_render.c $(ROOT)/game/track/track_mem.c
+TRK   := $(ROOT)/tools/track/mirror/track_render.c $(ROOT)/tools/track/mirror/track_mem.c
 OBJS  := $(patsubst $(HERE)/%.c,$(BUILD)/%.o,$(SRCS))
 TOOLS := $(ROOT)/tools/render
 
@@ -50,9 +50,9 @@ $(PLIB) $(PHOST): FORCE
 $(BUILD)/w2_func_8009F058.o: $(W2_F058) $(PORTED)/pp_rt.h
 	@mkdir -p $(BUILD)
 	$(CC) $(PP_CFLAGS) -c -o $@ $<
-$(BUILD)/rdl_replay: $(TOOLS)/rdl_replay.c $(BUILD)/w2_func_8009F058.o $(BUILD)/librender.a $(HERE)/rdl.h $(TRK) $(PLIB) $(PHOST)
+$(BUILD)/rdl_replay: $(TOOLS)/rdl_replay.c $(BUILD)/w2_func_8009F058.o $(BUILD)/librender.a $(HERE)/rdl.h $(PLIB) $(PHOST)
 	$(CC) -O2 -g -std=gnu11 -ffp-contract=off -Wall -Wextra -Werror -Wno-unused-parameter -I$(HERE) -I$(PORTED) -I$(ROOT)/game/core -I$(ROOT)/game \
-	    -o $@ $(TOOLS)/rdl_replay.c $(BUILD)/w2_func_8009F058.o $(TRK) $(BUILD)/librender.a $(PLIB) $(PHOST) -lz -lm
+	    -o $@ $(TOOLS)/rdl_replay.c $(BUILD)/w2_func_8009F058.o $(BUILD)/librender.a $(PLIB) $(PHOST) -lz -lm
 # rdl_frame_oracle: ROM (mipsi, validation only) vs the
 # production C chain for the whole frame build. mipsi is a validation tool and
 # never part of the app.

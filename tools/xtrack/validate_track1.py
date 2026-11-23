@@ -32,9 +32,9 @@ NAMES = ['origin.x', 'origin.y', 'origin.z'] + ['frame%d' % i for i in range(9)]
 
 def build_ground_cmp(bdir):
     exe = os.path.join(bdir, 'ground_cmp')
-    subprocess.run(['cc', '-std=c11', '-O2', '-ffp-contract=off', '-I' + os.path.join(ROOT, 'game/track'), '-o', exe,
-                    os.path.join(HERE, 'ground_cmp.c'), os.path.join(ROOT, 'game/track/track_collision.c'),
-                    os.path.join(ROOT, 'game/track/track_mem.c'), '-lm'], check=True, timeout=300)
+    subprocess.run(['cc', '-std=c11', '-O2', '-ffp-contract=off', '-I' + os.path.join(ROOT, 'tools/track/mirror'), '-o', exe,
+                    os.path.join(HERE, 'ground_cmp.c'), os.path.join(ROOT, 'tools/track/mirror/track_collision.c'),
+                    os.path.join(ROOT, 'tools/track/mirror/track_mem.c'), '-lm'], check=True, timeout=300)
     return exe
 
 
