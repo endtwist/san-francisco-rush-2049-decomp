@@ -26,14 +26,14 @@
   "dispatch": 62
  },
  "test": {
-  "lit": 10672,
+  "lit": 10688,
   "image": 266,
   "addr": 10118,
   "cpu": 72221,
   "goto": 4626,
   "name": 8486,
-  "dispatch": 2690,
-  "bridge": 1443,
+  "dispatch": 2698,
+  "bridge": 1465,
   "macrocall": 6
  },
  "generated": {

@@ -17,6 +17,15 @@
 #include <stdlib.h>
 #include <zlib.h>
 #include "rom_calls.h"
+/* the registry call macros of the libultra functions (rom_calls.h no longer has them: the kernel is native); this test drives the registry entries by address */
+#define rom_osCreateMesgQueue(a0, a1, a2) pp_call_v(0x80006A00u, "iii", "osCreateMesgQueue", 3, pp_ai(a0), pp_ai(a1), pp_ai(a2)) /* 0x80006A00 void(u32, u32, u32) */
+#define rom_osSetEventMesg(a0, a1, a2) pp_call_v(0x80006E10u, "iii", "osSetEventMesg", 3, pp_ai(a0), pp_ai(a1), pp_ai(a2)) /* 0x80006E10 void(u32, u32, u32) */
+#define rom_osRecvMesg(a0, a1, a2) ((s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(a0), pp_ai(a1), pp_ai(a2))) /* 0x80007270 s32(u32, u32, u32) */
+#define rom_osGetTime() pp_call_l(0x800073B0u, "", "osGetTime", 0) /* 0x800073B0 u64() */
+#define rom_osJamMesg(a0, a1, a2) pp_call_i(0x80007440u, "iii", "osJamMesg", 3, pp_ai(a0), pp_ai(a1), pp_ai(a2)) /* 0x80007440 u32(u32, u32, u32) */
+#define rom_osSendMesg(a0, a1, a2) ((s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(a0), pp_ai(a1), pp_ai(a2))) /* 0x800075E0 s32(u32, u32, u32) */
+#define rom_osPiStartDma(a0, a1, a2, a3, a4, a5, a6) ((s32)pp_call_i(0x80008630u, "iiiiiii", "osPiStartDma", 7, pp_ai(a0), pp_ai(a1), pp_ai(a2), pp_ai(a3), pp_ai(a4), pp_ai(a5), pp_ai(a6))) /* 0x80008630 s32(u32, u32, u32, u32, u32, u32, u32) */
+#define rom_osGetCount() pp_call_i(0x8000C970u, "", "osGetCount", 0) /* 0x8000C970 u32() */
 #include "state.h"
 
 extern jmp_buf *pp_fault_jmp;

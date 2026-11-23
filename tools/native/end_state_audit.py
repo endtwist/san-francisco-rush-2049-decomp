@@ -68,7 +68,7 @@ def lib_sources():
         s.add('game/runtime/' + rel)
     for f in os.listdir(os.path.join(G, 'runtime', 'shims', 'gen')):
         if f.endswith('.c'): s.add('game/runtime/shims/gen/' + f)
-    for rel in ('core/core.c', 'core/os_shim.c', 'physics/physics_host.c', 'physics/helpers.c', 'physics/pa_flag_reset.c', 'physics/pa_input_smooth.c', 'physics/pa_pre_sub.c'):
+    for rel in ('core/core.c', 'core/pi_map.c', 'native/nat_platform.c', 'native/nat_hw.c', 'physics/pa_flag_reset.c', 'physics/pa_input_smooth.c', 'physics/pa_pre_sub.c'):
         s.add('game/' + rel)
     return s
 
