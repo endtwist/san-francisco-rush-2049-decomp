@@ -1,0 +1,126 @@
+# tools/native/names/lane2.tsv -- naming lane 2 (frontend and hud): the names proposed for the placeholder names of tools/native/naming_worklist.tsv whose main user is frontend or hud.
+# old_name: the root, type or sid name as in the worklist; for kind field, Owner.member. kind: root, type, field, sid (as in the worklist). A new name of kind type is also the name of the type
+# whose root or sid carries the old address name. source: rushtherock (the name is a rushtherock name, names only) or code (named from what the N64 code does). evidence starting
+# "left neutral:" is a descriptive name chosen because the code does not show one role. Nothing in the spec or the code is edited by this file.
+old_name	new_name	kind	evidence	source
+PlayerRec.handle_48	profile	field	players[i].handle_48->object is the player's profile slot (name, pak note, ctrl); the profile callees (stats commit, init_state_begin) take the handle as a ProfileRef/ProfileOwner	code
+track_801527A4	track_state_block	root	left neutral: one block that mixes unrelated members (road vertex_count, sched_row, ai_cursor, wrong_way_time, text-queue cache bank/mode/variant/x/y/amount/shadow_color, nslots); no single role, so named by its content and not by an address; frontend uses nslots and the text-queue members	code
+lang_t.unk_0_0	language	field	the byte is 1..n and every user subtracts 1 to index the language resources (pp_MBOX_FindTexture_Err, res_record_find_by_name); fe10_carfns1 calls it LANGUAGE; rushtherock globals.h has S8 language	rushtherock
+arr_80116DE4_t	UiBox	type	record made by ui_box_create and ui_box_release (active, own, two 4-byte texts, 5 blit parts): the title boxes and message boxes of the menus	code
+arr_80116DE4	ui_boxes	root	the 16 UiBox records scanned by ui_box_create for the first inactive one	code
+unk_80156994	expansion_pak	root	set to 1 by heap_region_init when the RAM end is above 4 MB; read as EXPANSION_PAK (fe10_carfns1), selects 12 vs 1 profile groups in profile_slots_init, tested in game_late_init and playgame_state_change	code
+View.rot_0	orientation	field	setcamview comment: the eye is pos_24, the orientation rot_0; filled from the camera right/up/forward or an effect matrix and used to rotate points into the view (title_pos_calc, mat3_scale)	code
+arr_8011650C	options_nodes	root	32 records of the options screen (kind, scene node handle, angle, matrix, position, alpha): the 14 option rows plus cursor, arrows and title nodes; options_menu_setup creates the nodes, options_menu_anim moves them	code
+arr_8011650C_t	OptionsNode	type	element of options_nodes: one scene node of the options screen with its transform and alpha	code
+unk_8015698C	menu_player	root	the player (index of players and pads) who opened the menu; RaceStateMachine_Update names it SELECTED_PLAYER; the options, audio and video screens index pads[] and players[] with it and print it plus 1	code
+text_801146BC	text_defaults	root	holds the menu shadow colour pair and the default text fade (pp_text_style_defaults writes the text colour, fade_amount, position and font defaults); the screens copy the pair into text_shadow	code
+text_801146BC_t	TextDefaults	type	type of text_defaults: menu_shadow_a/b and fade_amount	code
+unk_801543D4	current_player	root	the player whose profile and car the results and race set-up use (4 and above: none); race_prepare_step already names it current_player; used as players[x] and game_car[x]	code
+slots_80143F54_s1	finish_order	root	fe10_ptend header: the finish order of the cars (slots_80143F54_s1); entry r-1 is the player in place r	code
+PlayerRec.raw_0	car_slot	field	low byte of the car word of the player record: the car slot index of the player (game_car[players[v].raw_0], the results_order_build comment 'the slot byte of the player record', snd_listeners_update model)	code
+fe_ovl_803B9A84	fe_menu_state	root	left neutral: members are the frontend menu motion speeds (track list, track row, mode marker, main menu markers) and the shown venue of the track select; no one role beyond frontend menu state	code
+arr_801146AC	player_text_colors	root	fe10_cardraw names it player_text_colours: the text colour word of each of the four players	code
+options_menu_80149B84	options_list	root	members visible_rows, row_count, scroll: the scroll state of the options list	code
+text_80118E28	text_shadow	root	shadow_color_a/b are set by pp_text_shadow_set (its header: sets the text shadow colours) and read by text_color_set	code
+cheats_8013FECC	cheat_mines_abort	root	members cone_mines, car_mines and auto_abort: the cheat bytes of cheats screen items 1, 2 and 4 (three cheat flags in one block, so named by content)	code
+cheats_801427A1	cheat_super_speed	root	single member super_speed: cheats screen item 5	code
+cheats_80143F1C	cheat_mass	root	single member mass: cheats screen item 11 (0..3)	code
+cur_80140B20	results_screen_mode	root	results_screen_mode_set compares the new mode with it, tears down the old mode's boxes and stores the new; postrace_screen_draw switches on it	code
+unk_80154640	circuit_race_count	root	races in the circuit: circuit_session_rebuild sets n*4 or n*2; compared with the per-player race progress (rec[PROGRESS_RACE] < it) for offered and left races	code
+arr_801102B4	audio_options_nodes	root	records (handle, angle, matrix, position) of the audio options screen rows; audio_options_slide_draw reads angle and pos, audio_options_exit releases the handles	code
+unk_80142DB0	cheat_super_tires	root	fe10_cheats CHEAT_SUPER_TIRES (item 10: 2 is on); tire_force_calc and pa_phase_b branch on == 2	code
+unk_801613AB	cheat_frame_scale	root	fe10_cheats CHEAT_FRAME_SCALE (item 18: 0..3); indexes arr_801106C0 for a scale in fe10_carfns2 and is printed in the cheats menu	code
+unk_801407D0	cheat_tire_scaling	root	fe10_cheats and fe10_carfns1 CHEAT_TIRE_SCALING (cheats screen item 19)	code
+unk_8017A634	cheat_suicide_mode	root	fe10_cheats CHEAT_SUICIDE_MODE (item 12: 0..2)	code
+unk_801407B0	cheat_resurrect_in_place	root	fe10_cheats CHEAT_RESURRECT_IN_PLACE (item 17); respawn.c: nonzero drops a battle car where it is	code
+arr_80151A78	name_table_ages	root	name_table_find_or_add: the age of each of the 20 high-score name table entries (all incremented per call, zeroed for the matched or added entry, the oldest is replaced)	code
+unk_8015418C	player_board_active	root	per-player flag: fe10_mainui board_active() (set when the player joins, cleared when the pak is lost), set after the profile load in boot_players, tested by game_results_exit and results_menu_row_blit_update	code
+hud_80161394	hud_shifter_wrong_way	root	left neutral: members shifter_on and wrong_way_on, copies of options.shifter_on and wrong_way_on read by AnimateShifter and AnimateWrongWay (two HUD switches in one block)	code
+unk_80114154	attract_race_running	root	attract_demo_race sets it after the demo race is prepared and clears it when the demo ends; attract_state_run only aborts the demo when it is set	code
+unk_8011415C	attract_started	root	attract_demo_race: set once on the first call (before attract_slots_setup), cleared at the end of the demo	code
+arr_80111648	car_tune_idx	root	per-car option table (13 defaults then 13 per player, like car_param_idx and car_tex_index): option 8 of the car select, stored into the car selection's tune and profile part 6	code
+arr_8011168C	car_variant_idx	root	same layout as car_tune_idx: option 9 of the car select, stored into the selection's variant and profile part 7	code
+unk_8011EACC	ui_fill_rgb	root	the red, green and blue bytes of the ui fill colour: ui_palette_fade_set emits them with ui_8011EACF.fill_alpha as the primitive colour	code
+ui_8011EACF	ui_fill_alpha	root	single member fill_alpha, the fourth byte of the ui fill colour (ui_dl_begin sets 255, ui_fade_apply, ui_fill_rect color[3])	code
+arr_8011EAD0	ui_word_table	root	left neutral: ui_palette_fade_set reads word [0] as the environment colour that follows the fill colour, while fe10_ptu, fe10_menudraw and fe10_ptpg read [port] as a pointer to a save-port name string; the two uses disagree, so no role is named	code
+arr_801226C0	paint_colors	root	fe10_cardraw names it paint_colours: the paint table, 256 entries of r, g, b used for the car paint swatches and the car model palette	code
+fe_ovl_pak_screen_803BA830	pak_port_notes	root	array of four with member port_note_count: the note count of each controller pak port, read by the pak screens (fe10_ptpg and fe10_ptrec index it by port)	code
+ghost_8012E6F8	ghost_slots	root	single member slot_table: the GhostSlotTable of the ghost records (set by profile_slots_init and ghost_record_insert, read for car_slot_base)	code
+results_80146208	results_sound_box	root	single member sound_handles: the UiBox made for results mode 2 (box_create 0x53, 0x46, 0xED, 0x88) and cleared in results_boxes_free	code
+results_80142528	results_records	root	single member records_group: the high-score group (mirror ? 6 : 0 plus the track) of the results standings	code
+results_80143CE8	circuit_code	root	single member circuit_code_ready: the circuit code is available (results_flow_update sets it, unlocks_msg_update tests it)	code
+name_entry_80117420	name_entry_charset	root	single member charset: the characters of the high-score name entry grid (GetHighScoreName, fe10_ptend, boot_players)	code
+options_menu_8015273C	options_row_motion	root	single member row_speed: the speed of the options rows' motion in options_menu_anim	code
+arr_80142DB4	results_order_slots	root	results_order_build: the order table filled with -1, then with the car slot of each place from the end; AnimateDot reads the slot of a map dot from it	code
+arr_80154618	player_board_built	root	fe10_mainui board_built(): per-player 'board built' word; results_menu_row_blit_update and results_player_panel_anim test it	code
+unk_80140A10	loaded_language	root	lang_update: the language the resources are loaded for; swapped (lang_res_swap) when it differs from the wanted language	code
+unk_8017A630	text_pulse	root	text_pulse_update computes a 0..1 triangle wave from the pulse phase; text_color_set blends the two shadow colours by it and AnimateWrongWay fades by it	code
+unk_80118E30	text_pulse_phase	root	text_pulse_update adds tick_dt to it each frame and folds it into the pulse	code
+unk_80118E1C	text_pulse_started	root	text_color_set sets it the first time and registers the text_pulse_update frame callback	code
+arr_80149DA8	player_board_marks	root	fe10_mainui mark_set(): four rows of ten on/off marks per player (on[10]) read by results_menu_row_blit_update	code
+arr_8014A0F8	player_board_cursor	root	fe10_mainui cursor(p): the cursor of each player; ctrl_map_entry_valid reads it as the binding entry under the player's cursor	code
+hud_8015B25C	hud_tach	root	single member tach_on, copy of options.tach_on read by AnimateTach	code
+hud_options_8015B24C	hud_clock	root	single member clock_enabled, copy of options.countdown_clock_on read by hud_time_remaining_clock	code
+unk_8011AD38	notice_box_created	root	notice_box_create_once sets it when the box is made, video_options_exit clears it	code
+unk_8013FECA	ghost_group_size	root	profile_slots_init sets 1 (no expansion pak) or 3; ghost_record_insert scans that many records of a (mode, player) group	code
+unk_80116DA0	options_exit_request	root	options_menu_input sets 2 on a direction press, options_menu_setup clears it; the menu is left on a later frame when it is nonzero	code
+unk_80114744	text_depth	root	text_depth_set and screen_dim_curve_set store the text depth; text_draw_string tests it >= 0	code
+unk_80114744_t.unk_0	depth	field	the float written by text_depth_set (value) and read as the depth in text_draw_string	code
+unk_801149A8	name_entry_key_labels	root	three 4-byte labels passed to key_draw for the keys -3, -2 and -1 of the high-score name entry (offsets 8, 0, 4)	code
+unk_80146181	padkind_1	root	car_model_appearance_set pad_kind(): case 1 returns it and case 0 returns padkind[0]; the pad kind of player 1	code
+unk_80146182	padkind_2	root	pad_kind(): the pad kind of player 2	code
+unk_80146183	padkind_3	root	pad_kind(): the pad kind of players 3 and above	code
+arr_80114A0C	hint_texts	root	13 records of 11 string pointers: the hint and attract text lines indexed by hint number (race_hud_and_hint_update) and by attract page (attract_text_draw)	code
+arr_80150B68	tied_with_winner	root	results_sort sets 1 for each human whose key equals the winner's; profile_battle_stats_accumulate counts those players as winners	code
+unk_80150B60	winner_tie_count	root	results_sort adds one per human tied with the winner; hud_finish_panel_anim prints it plus 1	code
+unk_8002E860	default_language	root	byte of ROM data read by lang_init: the initial loaded language and the language resource requested	code
+unk_80114724	results_menu_x	root	x of the results menu, read by results_menu_boxes_set and results_menu_draw	code
+unk_80114725	results_menu_y	root	y of the results menu, read by results_menu_boxes_set and results_menu_draw	code
+unk_801163F4	attract_demo_track	root	attract_slots_setup advances it by one, wrapping at 6, and stores it as the demo track in players[0] and views[0].player	code
+unk_80118EE4	lang_inited	root	lang_init sets it on the first call (guards the one-time language set-up)	code
+unk_80142D70	results_order_built	root	set by results_order_build, cleared when the race HUD is set up	code
+arr_80118E34	text_colors	root	text_color_set: the RGBA of each of the 22 text colour modes (assert mode < 22)	code
+arr_80118E34_t.color_0	rgba	field	the four bytes handed to pp_set_text_rgba	code
+arr_8002E870	record_base_times	root	results_standings_text: ROM table of f32 base times per track (mirror: +0x13) that seeds the default high-score records	code
+unk_801245B4	record_seed_scale	root	results_standings_text multiplies the base time by it to form the random seed of the default records	code
+arr_8011407C	results_stat_ids	root	results_menu_row_blit_update passes arr[kind] to stat_race_update for the row's stat	code
+unk_801140E8	results_stat_id_extra	root	the word right after results_stat_ids (index 27 of the table); passed to stat_race_update for a stat row	code
+arr_8011ED0C	tile_lines_by_width	root	ui_frame_draw: number of texture rows that fit one TMEM load, indexed by the texture width shifted by siz (halved for fmt 2 and 5)	code
+unk_80117424	profile_slots_inited	root	left neutral: set to 1 by profile_slots_init and never read in the model; named by its only set site	code
+unk_80124308	sfx_volume_fade	root	options_defaults_init passes it as the amount of pp_snd_master_volume_queue for the sfx volume	code
+unk_8012430C	music_volume_fade	root	options_defaults_init passes it as the amount of pp_snd_master_volume_queue for the music volume	code
+unk_801248D4	options_select_angle	root	options_row_draw: a row whose angle is below it is drawn in the selected colour (1), else 0x16; audio_options_slide_draw makes the same test	code
+unk_8011AD60_t.unk_0	adjust_box_a	field	fe10_video adjust_box_word(0): the UiBox of the first message box of the screen adjust	code
+unk_8011AD60_t.unk_4	adjust_box_b	field	adjust_box_word(1): the UiBox of the second message box	code
+input_buffer_t.unk_1A	s0	field	ui_frame_draw: source width = unk_1E - unk_1A + 1 and height = t1 - t0 + 1; the left edge of the texture window (pairs with t0 and t1; unk_1E is the right edge, s1)	code
+options_t.unk_19	old_track_flag	field	copied to old_track_flag, which selects the old track version in fe10_carfns1 and prints as track options row 1	code
+options_t.unk_1A	catchup	field	copied to unk_80150EFC then unk_80150F14, which set_catchup reads as the catch-up mode; track options row 0x13 draws it as a 0..2 bar; rushtherock attract.h has S8 catchup	rushtherock
+options_t.unk_21	stunt_toggle	field	left neutral: on/off row of the stunt rules between win type and score limit (fe10_trackdraw case 4); copied to unk_801407DC which nothing reads; no label identifies it, named by position	code
+unk_801407DC	stunt_toggle	root	left neutral: copy of options.unk_21 made by init_state_begin and options_defaults_init; nothing reads it	code
+options_t.unk_24	stunt_count_limit	field	stunt rules integer row after the time limit (fe10_trackdraw case 7); copied to unk_80140AD8, which stunt win type 2 in race_state compares with each human's pl_input count	code
+unk_80140AD8	stunt_count_limit	root	copy of options.unk_24; race_state stunt win type 2 ends when a human's count reaches it	code
+options_t.unk_28	battle_penalty_option	field	left neutral: battle_hit_event drops a negative value event when it is 0, otherwise it also clamps the score at 0; the last of the consecutive race option bytes; no menu label found, named by effect	code
+unk_80140AF0	lang_res_slot	root	lang_init stores the resource slot returned by bsp_resource_request for the language and activates it; lang_text_parse reads its data	code
+hud_801407B8	map_z_bounds	root	single member map_max_z, the maximum z of the world bounds set by road_data_load (MAP_MAX_Z in AnimateDot and AnimateFlag)	code
+unk_801407D8	map_min_z	root	road_data_load stores the minimum z of the bounds in it (MAP_MIN_Z)	code
+CarData.place_locked_EF	place_locked	field	rushtherock MODELDAT place_locked (has the end-of-race place been locked); the HUD hides the items of a car when it is 1 and the race code sets it at the finish	rushtherock
+arr_80116198	hud_word_table	root	left neutral: a table of unrelated HUD words: rows 0-3 are the two box text colour words per player (rumble prompt), [4].unk_0 the clock beep counter, [5].unk_4 the map texture size, [6].unk_4 a frame-event toggle	code
+arr_80116198_t.unk_4	second	field	second word of a row: the second text colour of the player's box text pair (hud_rumble_insert_prompt); other rows use it for other HUD words	code
+arr_80116148	finish_panel_colors	root	hud_finish_panel_anim: per player pair of text colour words handed to ui_box_text_pair_set	code
+arr_80116148_t.unk_0	color_a	field	first text colour word of the pair (read as float bits)	code
+arr_80116148_t.unk_4	color_b	field	second text colour word of the pair	code
+ui_801613AC	ui_sprite_list	root	single member sprite_count: the number of used ui_sprites slots (ZOID_AddBlit adds, ui_frame_draw loops to it)	code
+Blit.unk_30	user_word	field	general per-blit word: -1 from NewBlit, a countdown in milliseconds in AnimateFlag, the box handle in ui_box_create	code
+Blit.unk_38	spare	field	left neutral: only cleared to 0 by NewBlit, no other use as a Blit member	code
+arr_8011744C	car_effect_offset	root	per car type offset along the car matrix's second row where effects (crash puffs, effect entities) are placed	code
+unk_80156CE0_t.unk_8	radar_on	field	copy of options.radar_on set by options_defaults_init and init_state_begin, read by AnimateRadar and AnimateTraffic	code
+heap_80097798_16416	BlitTexture	type	the texture directory record a Blit points to (width, height, fmt, siz, image); InitBlit and RenameBlit cast the NlTexture entry to it	code
+NAT_SID_heap_800C84FC_320	NAT_SID_SndListener	sid	record made by snd_listener_voice_pools_init and chained in snd_listener_free_list and snd_listener_list: the sound listener record (PlayerRec.handle_44 points at one); the type is renamed with it	code
+NAT_SID_heap_800C84FC_2816	NAT_SID_VoiceEntity	sid	record chained in voice_entity_free_list and voice_entity_active_list: the voice entity (active, queued, position, volume, tag); the type is renamed with it	code
+arr_8013F2F8	wrong_way_active	root	AnimateWrongWay: per player 1 while the wrong-way warning timer runs, 0 when quiet	code
+unk_80116187	hud_bg_alpha	root	alpha assigned to the elapsed and speed HUD background blits	code
+unk_8013C234	ui_sprite_peak	root	ZOID_AddBlit keeps the largest sprite count seen in it	code
+arr_80114C48	player_view_mask	root	hud_coin_icons_draw passes arr[p] as the views mask of scene_node_show for player p	code
+unk_80139318	snd_pool_param_a	root	left neutral: snd_listener_voice_pools_init stores 1100 * arg2 in it and nothing reads it	code
+unk_8013C090	snd_pool_param_b	root	left neutral: stores arg3 of snd_listener_voice_pools_init, never read	code
+unk_801497E8	snd_pool_param_c	root	left neutral: stores byte arg4 of snd_listener_voice_pools_init, never read	code

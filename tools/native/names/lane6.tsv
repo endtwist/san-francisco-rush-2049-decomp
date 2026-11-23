@@ -1,0 +1,127 @@
+# names/lane6.tsv -- naming lane 6 (save, input, boot, memory, math, libc, inflate, crash, native and the rest of game/): proposed names for the placeholder names of tools/native/naming_worklist.tsv. Proposals only: the spec and the code are not edited here.
+# old_name: a root, type or id as listed; a member as Owner.member. kind: root | field | type | sid. source: rushtherock <file> (name taken, N64 code does the same, names only) | ours <file> (named from what that code does) | zlib (the zlib name of the algorithm) | neutral (a descriptive name; the code does not show a role) . A row whose new_name equals old_name keeps the name.
+old_name	new_name	kind	evidence	source
+fe_ovl_803B4638	mode_select_anim	root	six words (snap, scale, spacing, x0, y0, z) that fe_mode_animate and the SELECT MODE setup read to place and ease the mode rows; the fields are already named mode_select_*	ours game/boot/boot_mode.c
+gViewportOffsetXExtra_t.unk_0	word0	field	first word of an 8-byte slot of the VI/viewport table: TV rows hold two packed s16 (x and y overflow), slot 3 holds the pending-swap counter in its high half, slot 5 an overlay ROM address; one meaning does not cover all slots, so a neutral word name	neutral
+gViewportOffsetXExtra_t.unk_4	word1	field	second word of the slot: TV rows hold two packed s16 (x and y scale), slot 3 the VI mode buffer in force, slot 5 an overlay ROM address; neutral word name	neutral
+gViewportOffsetXExtra_t.unk_6	word1_low	field	low halfword view of word1 (the y scale of a TV row), read by update_viewport as gViewportScaleY base	neutral
+snd_manager_80146200	snd_manager_request	root	bg_gfx_init stores the voice limit it was asked for here and returns early when the sound manager already runs with the same request; voice_limit also scales the voice-rank cut in snd_voice_rank_apply	ours game/boot/boot_gfx.c
+unk_80149410	snd_manager_request_sequenced	root	second value bg_gfx_init remembers (n2, handed to sndInit as setting1 = voice_pool.sequenced_limit); compared with the new request to skip a restart	ours game/boot/boot_gfx.c
+unk_80110274	snd_lock_created	root	zero until bg_gfx_init sets it to 1 and creates the sound lock once	ours game/boot/boot_gfx.c
+unk_801461F8	main_menu_entered	root	set to 1 by fe_menu_screen when abort_flag is 0, cleared with abort_flag on first entry of the after-title screen and on every odd game state change	ours game/boot/boot_frontend.c
+arr_8002E580	res_size_table	root	indexed by resource id: byte size of the resource, rounded up and used as the heap allocation size of its slot; car_slots_shuffle_load adds 512 to the model archive entry (id 88 + model); nat_res_fill reads n bytes from the ROM	ours game/boot/boot_spine.c
+arr_8002E580_t.unk_0	size	field	the byte count of the resource (see res_size_table)	ours game/boot/boot_spine.c
+track_801527A4_t.unk_0_2A44	frame_callback_0	field	slot 0 of the ten-slot per-frame callback table (slots 1..9 are in the block unk_801551EC); holds a callback address, 0 when free	ours game/boot/frame_callback_add.c
+unk_801551EC	frame_callbacks_1_9	root	slots 1..9 of the ten-slot per-frame callback table (slot 0 is track_801527A4.unk_0_2A44)	ours game/boot/frame_callback_add.c
+unk_801551EC_t.unk_0	slots	field	the nine callback words (frame_callback_slot indexes unk_0[i - 1])	ours game/boot/frame_callback_add.c
+unk_80149774	after_title_visits	root	fe_after_title_screen counts its visits in the byte, capped at 2; playgame_state_change clears it when the state changes	ours game/boot/boot_frontend.c
+unk_80149774_t.unk_0	count	field	the visit counter of the after-title screen, 0..2	ours game/boot/boot_frontend.c
+unk_80149794	startup_first_pass_done	root	fe_startup_screen runs its first-pass block (pad held check, pak system init, pak poll) only while it is 0, then sets it; cleared on state change	ours game/boot/boot_frontend.c
+unk_801497C4	pak_system_started	root	set to 1 in the same block that calls pak_system_init and pak_poll (the start-up screen marks the pak system started); cleared on state change	ours game/boot/boot_frontend.c
+unk_80156CE0_t.unk_C	frame_buffer_0	field	second heap buffer of FRAME_BUFFER_BYTES, aligned to 64 and stored as taskrec[0].next_framebuffer (frame_buffer_1 is the buffer of task 1)	ours game/boot/game_late_init.c
+unk_801146EC	frame_loop_state	root	block whose first byte is the first-frame flag of the game frame loop (the other member is blit_color)	ours game/boot/boot_spine.c
+unk_801146EC_t.unk_0	frames_reset_done	field	the frame loop zeroes game_frames once, then sets this to 1	ours game/boot/boot_spine.c
+unk_80116DB4	prompt_mode10_opened	root	set when a prompt box of mode 10 opens; cleared when the title music is absent; fe_pak_check_screen leaves the screen when no controller pak is usable and it is set	ours game/render/prompt_box_open.c
+unk_801613E8	title_notice_layout_flag	root	when 1, title_text_draw and fe_after_title_text draw the long notice layout (font 13, wrapped box at y 10/190 or 190), otherwise the short layout; nothing in the converted code sets it	ours game/frontend/title_text_draw.c
+unk_80154188_t.unk_0	fov	field	the split-screen horizontal field of view word (initialised to DEFAULT_FOV, read as the fov of split_views_setup_2p_narrow); the float view unk_0_f32 pairs as fov_f32	ours game/boot/game_late_init.c
+PadState.unk_a	unused_a	field	byte +0xA of the pad record: only ever stored as 0 (boot_spine pad read, pad_host_read); nothing reads it, so no role can be named	neutral
+PadState.unk_b	unused_b	field	byte +0xB of the pad record: only ever stored as 0; nothing reads it	neutral
+remap_t.raw_bit	hw_button_mask	field	per logical button bit, the mask of the controller hardware button tested against the raw button word	ours game/input/pad_host_read.c
+ResSlot.unk_8	block_size	field	assigned heap_block_size of the block allocated for the slot (p0C)	ours game/boot/boot_spine.c
+NAT_SID_heap_800992AC_384	NAT_SID_SndEventSlot	sid	objects of this id are the sound event slots (typedef SndEventSlot, EVENT_SIZE 0x3C, pool events.pool); follows the type rename heap_800992AC_384 -> SndEventSlot	ours game/boot/boot_gfx.c
+ModelRec.raw_3C	red	field	byte of the colour word v3C (big-endian RGBA on the N64: +0x3C red, +0x3D green, +0x3E blue, +0x3F alpha): crash_effect writes the grey level b to +0x3C..+0x3E and alpha 0xFF	ours game/crash/crash_effect.c
+ModelRec.unk_3D	green	field	see red	ours game/crash/crash_effect.c
+ModelRec.unk_3E	blue	field	see red	ours game/crash/crash_effect.c
+arr_8011749C	crash_effect_colors	root	six colour words: [0] explosion particles, [1..3] trail particles by the car colour choice, [4]/[5] wheel particles (sub == 1 takes [5]); written to the node colour v3C	ours game/crash/crash_effect.c
+arr_8013C098	crash_trail_points	root	per car (6): the previous trail point of the type 6 trail (first member) and of the type 7 trail (trail_b)	ours game/crash/crash_effect.c
+arr_8013C098_t	crash_trail_points_t	type	the per-car record of the two trail points	ours game/crash/crash_effect.c
+arr_8013C098_t.unk_0_vj_unk_0	trail_a	field	the type 6 trail point; crash_effect indexes it as three floats (pt[0..2]) like trail_b, so the member is f32[3] (spec width to widen)	ours game/crash/crash_effect.c
+arr_8013F380	crash_explosion_textures	root	eight texture references (list << 10 | index into texture_tabs) taken per explosion particle i and set on its scene node	ours game/crash/crash_effect.c
+unk_80123960	crash_particle_timer_init	root	value stored in ent->timer of every spawned particle	ours game/crash/crash_effect.c
+unk_80123964	crash_explosion_scale_b	root	scaleB of the explosion (type 5) particle node	ours game/crash/crash_effect.c
+unk_80123968	crash_trail_life_range	root	trail particle (type >= 6) life = rand * this / 32768 + crash_trail_life_min	ours game/crash/crash_effect.c
+unk_8012396C	crash_trail_life_min	root	the constant added in the trail particle life (see crash_trail_life_range)	ours game/crash/crash_effect.c
+unk_80123990	crash_explosion_scale_a	root	scaleA of the explosion (type 5) particle node, set in the velocity switch case 5	ours game/crash/crash_effect.c
+unk_80123994	crash_trail_offset_axis2	root	trail position offset along the third body axis (matrix[6..8]) for both trail types	ours game/crash/crash_effect.c
+unk_80123998	crash_trail6_offset_axis0	root	trail position offset along the first body axis (matrix[0..2]) for type 6	ours game/crash/crash_effect.c
+unk_8012399C	crash_trail7_offset_axis0	root	the same offset for type 7 (c1 = type == 6 ? 80123998 : 8012399C)	ours game/crash/crash_effect.c
+unk_801239A0	crash_trail_scale_range	root	trail particle scaleA = rand * this / 32768 + crash_trail_scale_min	ours game/crash/crash_effect.c
+unk_801239A4	crash_trail_scale_min	root	the constant added in the trail particle scale (see crash_trail_scale_range)	ours game/crash/crash_effect.c
+internal_state.heap_len	heap_len	field	keep: the zlib deflate_state member (number of elements in the Huffman heap); flagged only because the placeholder detector treats a heap_ prefix as a placeholder (placeholder_names.PREFIX_RX): exempt internal_state members	zlib
+internal_state.heap_max	heap_max	field	keep: the zlib member (element of largest frequency in the heap); same detector false positive	zlib
+arr_8011E838	configuration_table	root	rows of good_length, max_lazy, nice_length, max_chain by level (deflate_mem reads them for the level): zlib configuration_table	zlib deflate.c
+arr_8011E888	extra_lbits	root	extra bits per length code (29), indexed by length code in compress_block and tr_static_init	zlib trees.c
+arr_8011E8FC	extra_dbits	root	extra bits per distance code, indexed by dcode (30 used); the 49-element array continues with extra_blbits (19) so the spec should split it	zlib trees.c
+arr_80152578	base_length	root	first match length of each length code, filled by tr_static_init and subtracted in compress_block	zlib trees.c
+arr_80152600	base_dist	root	first distance of each distance code (30), filled by tr_static_init and subtracted in compress_block	zlib trees.c
+unk_8011EA10	static_init_done	root	tr_static_init returns at once when set and sets it after building the static tables (the code comment already calls it static_init_done)	zlib trees.c
+Car.gear_730	mainin_gear	field	gear input: car_controls steps it with the gear up/down buttons; MODELDAT.mainin.gear; sits next to mainin_clutch (+0x724) in the same block; tools/refactor/names/rec_fields.tsv names Car 1840 mainin_gear	rushtherock game/modeldat.h
+Car.brake_728	mainin_brake	field	brake pedal input (car_pedal_input); MODELDAT.mainin.brake; rec_fields.tsv names Car 1832 mainin_brake; the _728 suffix only avoids the brake member at +0x3D4	rushtherock game/modeldat.h
+PromptBox.unk_20	edge	field	assigned any_edge (the pressed buttons of this frame) every update; the sibling held is any_cur	ours game/input/prompt_box_update.c
+PromptBox.unk_2	option_b_selected	field	second selection flag of the three-option prompt (mode 10): (enabled, this) = (1,0), (0,1), (0,0) cycle with up/down; handed to the draw call and returned through flag_b	ours game/input/prompt_box_update.c
+unk_80156998	pad_edge_latched	root	per pad, the buttons newly pressed since the previous poll (copy of latch[i].buttons); OR-ed into any_edge and copied to the player record edge	ours game/input/controller_poll.c
+stickb_t.raw_x_0	x	field	raw stick x byte of the pad (state->sx), compared with the d-pad thresholds -56/57 and the calibration	ours game/input/pad_process.c
+stickb_t.raw_y	y	field	raw stick y byte of the pad (state->sy)	ours game/input/pad_process.c
+arr_8011F020	snd_dir_pan_y	root	s16 table indexed by direction/collision mask (0..15); passed as the y argument of snd_start_cmd (y is the pan, -1..1)	ours game/audio/car_sfx_play_at.c
+arr_8011F040	snd_dir_pan_z	root	companion table indexed the same way; passed as the z argument of snd_start_cmd	ours game/audio/car_sfx_play_at.c
+input_buffer_t.unk_1E	s1	field	right end of the horizontal crop (set to w - 1 by default, source width = unk_1E - unk_1A + 1 in ui_frame_draw); pairs with t0/t1 vertically, so unk_1A pairs as s0	ours game/input/blit_slot_crop_set.c
+edge_801403C0	pad_edge_now	root	per pad, the buttons pressed since the previous frame (pressed = (prev ^ buttons) & buttons), read by car_controls for the gear buttons	ours game/input/pad_process.c
+steer_k_t.unk_0	deadzone_low	field	lower stick limit of the dead zone: x below it is shifted by deadzone_low_shift, above deadzone_high shifted down, between is 0	ours game/input/car_steer_input.c
+arr_80114060	ctrl_kind_bindable	root	indexed by binding kind (0..27): 1 when the kind is a valid control binding in ctrl_map_entry_valid	ours game/input/ctrl_map_entry_valid.c
+unk_80124324	k_impact_min_force	root	threshold handed to impact_point_record for each corner/centre force (a force must exceed it to be recorded); sits at k_impact + 4	ours game/input/car_impact_feedback.c
+unk_8012432C	k_impact_hit_volume_scale	root	multiplier of the clamped force / 256 that gives the hit sound volume; sits at k_impact + 0xC	ours game/input/car_impact_feedback.c
+unk_80123B98	tanf_range_limit	root	|x| above it returns 0	ours game/libc/tanf.c
+unk_80123B9C	tanf_two_over_pi	root	x * this is split with modff to get the multiple of pi/2	ours game/libc/tanf.c
+unk_80123BA0	tanf_pio2_hi	root	first part of pi/2 subtracted n times in the reduction	ours game/libc/tanf.c
+unk_80123BA4	tanf_pio2_lo	root	second part of pi/2 subtracted n times	ours game/libc/tanf.c
+unk_80123BA8	tanf_small_arg	root	a reduced |x| below it uses xden = 1	ours game/libc/tanf.c
+unk_80123BAC	tanf_num_g3	root	numerator coefficient of g^3 (xnum = f + f*g*(c1 + g*(c2 + g*c3)), g = f*f)	ours game/libc/tanf.c
+unk_80123BB0	tanf_num_g2	root	numerator coefficient of g^2	ours game/libc/tanf.c
+unk_80123BB4	tanf_num_g1	root	numerator coefficient of g	ours game/libc/tanf.c
+unk_80123BB8	tanf_den_g4	root	denominator coefficient of g^4 (xden = 1 + d1*g + .. + d4*g^4)	ours game/libc/tanf.c
+unk_80123BBC	tanf_den_g3	root	denominator coefficient of g^3	ours game/libc/tanf.c
+unk_80123BC0	tanf_den_g2	root	denominator coefficient of g^2	ours game/libc/tanf.c
+unk_80123BC4	tanf_den_g1	root	denominator coefficient of g	ours game/libc/tanf.c
+unk_8012394C	vec3_normalize_min_length	root	a vector no longer than this is left unchanged and the function returns 0	ours game/math/vec3_normalize.c
+unk_80123E04	tire_alpha_inv_dampspeed_pos	root	calcalpha: for tirev[XCOMP] >= DAMPSPEED (400) alpha = tirev[YCOMP] * (1.0/DAMPSPEED); the N64 multiplies x by this constant for z >= 400 (positive side)	rushtherock game/tires.c
+unk_80123E08	tire_alpha_inv_dampspeed_neg	root	the same constant for z <= -400 (calcalpha negative branch)	rushtherock game/tires.c
+unk_80123F80	matrix_heading_degenerate_limit	root	when |m[6]| and |m[8]| are both below it the heading comes from (m[2], m[0]) instead of (-m[6], m[8])	ours game/math/matrix_heading.c
+arr_80156D38	res_slots	root	the 64 resource slots (ResSlot: loaded, active, type, heap pointer); indexed by slot in res_load, res_slot_activate, res_release_by_id	ours game/memory/res_load.c
+ResSlot.loaded_3	has_object_tables	field	copied from the per-type table at slot init; when set res_slot_fixup builds the model/texture/palette tables and res_models_mirror_apply runs, when clear fixup marks the slot loaded and returns	ours game/memory/res_slot_type_init.c
+arr_80123564	res_type_load_method	root	by resource type: load method (0 raw bytes, otherwise a decoded file) passed to res_fill and to the typed attach in res_slot_fixup	ours game/memory/res_load.c
+unk_80116488	heap_lock_created	root	zero until heap_system_init creates the heap lock once and sets it	ours game/memory/heap_system_init.c
+arr_801234AC	res_type_has_object_tables	root	by resource type: the value stored into ResSlot.has_object_tables	ours game/memory/res_slot_type_init.c
+arr_80138670_t	palette_tab_t	type	one slot entry of the palette tables: pointer to the palettes and their count (the KEY_PLHD chunk), next to model_tabs and the texture tables	ours game/memory/res_slot_fixup.c
+heap_80097798_1194272	AnimScene	type	venue_scene_records points at the AnimScene array of the venue (venue_scene reads it with SCENE_N64_SIZE 36); the members at +0x10..+0x20 equal AnimScene (flags, count, id, keys, cur); the further members belong to other records of the same heap block; merge into AnimScene	ours game/physics/venue_native.h
+heap_800A4CB8_1536	VoiceReq	type	the voice request node (typedef VoiceReq, VOICE_REQ_N64_SIZE 32); replace the local typedef	ours game/native/nat_voice.h
+heap_800A4CB8_384	VoiceSlot	type	a slot of the voice table (typedef VoiceSlot, VOICE_SLOT_N64_SIZE 24)	ours game/native/nat_voice.h
+NAT_SID_heap_800A4CB8_1536	NAT_SID_VoiceReq	sid	follows VoiceReq	ours game/native/nat_voice.h
+NAT_SID_heap_800A4CB8_384	NAT_SID_VoiceSlot	sid	follows VoiceSlot	ours game/native/nat_voice.h
+NAT_SID_heap_800992AC_5440	NAT_SID_SndNode	sid	objects of this id are the sound nodes (typedef SndNode, SND_NODE_N64_SIZE 68); follows heap_800992AC_5440 -> SndNode	ours game/native/nat_sndnode.h
+arr_80151AE8	texture_tabs	root	per resource slot: first NlTexture and count (KEY_TXLD tables); a texture reference is slot << 10 | index (battle_calls, render_view, poly_record_set)	ours game/memory/res_slot_fixup.c
+arr_80138670	palette_tabs	root	per resource slot: first palette and count; a palette reference is slot << 10 | index (res_palette_find returns it)	ours game/memory/res_slot_fixup.c
+StuntScore.cnt_20	cnt	field	count of each trick code (10) in the current run; prevcnt and hist are the previous and the accumulated counts; the _20 suffix only disambiguates	ours game/native/nat_stunt.h
+Car.UV_20_304	UV_20	field	orientation matrix element 20 (MODELDAT.UV); tools/refactor/names/rec_fields.tsv names Car 772 UV_20; the suffix only disambiguates from the interior record Car+748	rushtherock game/modeldat.h
+Car.UV_02_2F4	UV_02	field	orientation matrix element 02; rec_fields.tsv names Car 756 UV_02; suffix only disambiguates	rushtherock game/modeldat.h
+arr_8011474C	text_queue_on	root	the top byte of the word is the text command queue active flag (cleared by text_style_reset, set on first use); the spec should make it a byte	ours game/native/nat_text.h
+arr_8011B5BC	res_rom_addr	root	by resource id: the ROM address of the resource, read by nat_res_fill and gc_res_cart_read	ours game/native/nat_res_fill.c
+Car.unk_3A4	wheel_cell_1	field	collision grid cell of wheel 1 (cell_of[w] of coll_cell_find, reset to g_grid_base by init_collision); unk_3A0 pairs as wheel_cell_0, unk_3A8 as wheel_cell_2, unk_3AC as wheel_cell_3	ours game/physics/pa_wheel_force.c
+Car.unk_3A8	wheel_cell_2	field	collision grid cell of wheel 2	ours game/physics/pa_wheel_force.c
+GhostHeader.raw_35	name_pad	field	byte +0x23 after the 13-byte name: copied through ghost_header_encode/decode only, no game code reads it	neutral
+GhostHeader.raw_38	cleared_pad	field	two bytes +0x26 after cleared_36: copied through encode/decode only, no game code reads them	neutral
+arr_801461C0	ghost_port_status	root	per pad, the ghost save state: -4 no controller, -1 pak disabled, -2 pak faulted, -3 rumble pak, 0 usable, 1 the pak holds this ghost, 2 it holds another; read by ghost_save_update and the ghost menu	ours game/save/ghost_record_match.c
+pak_801460E0	pak_note_free_list	root	list of unused PakNoteHandle records: handles leave a port list to its front (pak_note_delete, pak_notes_close_all) and are taken from its head when a file is read	ours game/save/pak_notes_close_all.c
+pak_801460E0_t	pak_note_free_list_t	type	the list header (indirect, doubly, count, head, tail) of pak_note_free_list	ours game/save/pak_system_init.c
+PakState.retained_5	faulted	field	set when the pak reports an error result or the player ignores the error box, cleared on removal; survives pak_state_reset; a pak with it set is not usable (fe pak check, ghost status -2)	ours game/save/pak_poll.c
+PakState.retained_9	file_table_valid	field	set after a pak is read (pfs stored, 16 file entries made); cleared on removal or error; pak_file_active_set disables the pak when it is clear	ours game/save/pak_poll.c
+PakState.unk_4	pfs_queue	field	pak_pfs_store/load copy OSPfs.queue through it (next to pfs_status, pfs_id, pfs_label)	ours game/save/pak_pfs.h
+options_80117428	options_sync	root	one flag: the options were taken from the profile (profile_options_sync sets it, profile_slots_init clears it)	ours game/save/profile_options_sync.c
+unk_80146119	language_chosen	root	option cell 17 of the 21 saved options (after language): set to 1 when the language is changed in the menu or loaded from a profile	ours game/frontend/options_menu_input.c
+arr_80150F88	rank_weights	root	the same table as rank_weights (same address, 96-byte rows, 12); only the row tail at +0x5C is named here, so merge the tail into RankWeights	ours game/save/stats_totals_accumulate.c
+arr_80150F88_t.unk_5C	flags	field	halfword at row +0x5C: OR-accumulated from the save row at +92, cleared by records_tables_clear; RankWeights.flags	ours game/save/stats_totals_accumulate.c
+arr_80151410	stunt_stats	root	the same table as stunt_stats (same address, 64-byte rows, 4); only the tail at +0x3C is named here, so merge it into StuntStat	ours game/save/stats_totals_accumulate.c
+arr_80151410_t.unk_3C	flags	field	halfword at row +0x3C: OR-accumulated from the save row at +60; StuntStat.flags	ours game/save/stats_totals_accumulate.c
+pak_80144008	pak_error_hook	root	pak_system_init stores its argument (the pak error box callback id) in error_callback	ours game/save/pak_system_init.c
+unk_8011B554	blast_follow_color	root	colour word applied to the follow node model (models[handle].v3C) of blast_effect_spawn	ours game/save/blast_effect_spawn.c
+unk_80123C00	blast_follow_delay_init	root	initial ring->delay of the car follow node	ours game/save/blast_effect_spawn.c
+unk_80123C04	blast_effect_value_init	root	initial EffectNode.value of the blast effect record	ours game/save/blast_effect_spawn.c

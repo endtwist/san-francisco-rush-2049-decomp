@@ -1,0 +1,157 @@
+# tools/native/names/lane5.tsv: proposed real names for the placeholder names of naming lane 5 (main user race, modes, battle, objects).
+# Source: tools/native/naming_worklist.tsv at native/clean-prune f3252168f073042a95968197530ee58837c01eca. Nothing in the spec or the code is edited by this file.
+# old_name: Struct.member for members, the plain name for roots, types and sids. kind: field, root, type or sid.
+# source: rushtherock = name of the same thing in rushtherock (name only, no code); code = named from what the N64 code does (the evidence column names the files);
+#         neutral = no single role is visible, a neutral descriptive name is proposed and the evidence says why.
+# A root rename also renames its struct type (<root>_t); a member listed under a wrapper type is renamed in that type.
+# Roots extra_cars, coin_display and player_arrows share their name with a member of options_t / g_options_t (like the existing root diff and options_t.diff): different namespaces, no clash.
+# arr_801543D8 is the same array as circuit_schedule (same address, 24 records, 5-byte stride): its two members fog_level / wind_level belong in circuit_schedule_t.
+old_name	new_name	kind	evidence	source
+Car.BODYR_1_z_108	BODYR_1_z	field	MODELDAT.BODYR[1][2] (modeldat.h, body corner radius vector); carsetup sets BODYR_0_z = BODYR_1_z = size->front; battle_main/battle_update/race_init write the same field; offset suffix dropped, no other BODYR_1_z in Car	rushtherock
+CarPartSlot.unk_18	hud_node	field	battle_hud_attach stores the handle of the scene node it creates for the player HUD object (scene_node_create_owned, parent = id_0[0]); battle_hud3 recolours, retextures and poses that node through this field	code
+BombState.unk_86	unused	field	only use is battle_main2.c:224 s4->unk_86 = 0 when the bomb is freed; never read or written elsewhere, so no role beyond padding after frame (u16 at +0x86)	neutral
+arr_80121D54_t.unk_0	r	field	battle_main2.c:93 passes the three bytes to battle_color_word(r, g, b, 0xFF); the word is the v3C colour of the ring light nodes of the bomb of that team	code
+arr_80121D54_t.unk_1	g	field	battle_main2.c:93 passes the three bytes to battle_color_word(r, g, b, 0xFF); the word is the v3C colour of the ring light nodes of the bomb of that team	code
+arr_80121D54_t.unk_2	b	field	battle_main2.c:93 passes the three bytes to battle_color_word(r, g, b, 0xFF); the word is the v3C colour of the ring light nodes of the bomb of that team	code
+arr_80121D54	team_light_color	root	table indexed by team_table[owner]; element = colour bytes (r, g, b) of the ring light nodes of that team bomb (battle_main2.c:93-111); type arr_80121D54_t follows as team_light_color_t	code
+StuntTrick.flags_0	flags	field	trick state bit word read and written by every stunt detector (TRICK_ACTIVE, detector bits 16/32/64/128); established name Ply.flags of the decomp port, offset suffix dropped; unique in StuntTrick (the u32 union alias flags_0_ needs its own name from whoever renames the union)	code
+mirror_b_t.unk_0_0	mirrored	field	set from options.mirror_mode > 0 (init_state_begin, options_defaults_init) or the circuit schedule mirror flag; when set render_view, steering, minimap, flag/traffic HUD and pa_phase_e flip left and right	code
+unk_80156B88	gfx_stunt_map_misc	root	mixed block of unrelated words: gfx list pointers (+0x20/+0x44, frame_task_submit), stunt rate-reversal flags (+0x40/+0x50, stunt_frame) and the map option (+0x54); no single role, the name lists the members; members are named individually	neutral
+unk_8013F1D8	fog_level	root	loaded from options.unk_1D, the circuit schedule roll (0..3) or 0; view_fog_update picks the near clip / far clip / fog rows num_humans*4+level and does nothing at 0; fe10_trackframe scales a light alpha by level/3; fe10_trackdraw draws a 0..3 slider	code
+unk_80142726	wind_level	root	loaded from options.unk_1E, the circuit schedule roll or 0; pa_phase_b uses it as wind speed: airborne drag D = UV * level^2 * 80 and the car speed is reduced by UV_20 * level * 20; fe10_trackdraw draws a 0..4 slider	code
+code_bits_8012E618	code_bit_buffer	root	32-byte bit buffer of the race-code string codec (code_string_encode/decode, code_bits_begin/read/write/checksum); the stream cursor lives in the separate root code_bits, so the buffer gets its own name; address dropped	code
+unk_80142724	extra_cars	root	assigned options.extra_cars (options_defaults_init, init_state_begin); race_slot_configs_assign clamps it to 6 - num_humans and uses it as the number of computer cars; fe10_trackdraw prints it for row 17	code
+unk_80150EFC_t.unk_0	catchup_mode	field	options.unk_1A / 2 / 0 per game mode (init_state_begin); race_state_update copies it to unk_80150F14, which set_catchup reads: 0 resets every car scale to 1 (no catch-up); fe10_trackdraw draws a 0..2 slider; options_t.unk_1A is the same setting	code
+unk_8015439C_t.unk_2C	difficulty	field	options.ai_difficulty (options_defaults_init) or 1 (init_state_begin); ai_drive indexes the 4-entry speed multiplier and floor tables with it and branches on dif < 2	code
+unk_80150EFC	catchup_setting	root	block whose only used member is unk_0: the catch-up (rubber-band) mode loaded from options.unk_1A and copied by race_state_update to the byte set_catchup reads; the other bytes of the block are unused pads	code
+unk_8015439C	ai_settings	root	block whose only used member is the AI difficulty (+0x2C) read by ai_drive and written from options.ai_difficulty; the rest of the block is unused pads	code
+hud_8015F734	hud_odometer	root	struct holding odometer_on, copied from options.odometer_on; hud_odometer_anim hides the odometer when it is 0; address dropped, the sibling roots hud_8015B25C (tach_on) and hud_80161394 (shifter_on, wrong_way_on) follow the same pattern	code
+unk_80156B88_t.unk_54	map_on	field	options.value (first option byte) copy; AnimateTrackMap, AnimateDot and AnimateFlag hide the track map, the car dots and the finish flag when it is 0 (their headers call it the map option); init_state_begin clears it for modes without a map; same pattern as clock_on / tach_on / odometer_on	code
+unk_801613A9	coin_display	root	only written: options.coin_display copied at options_defaults_init / init_state_begin (0 in battle-type modes); no reader in the code, so only the source option gives the meaning	code
+options_t.unk_1E	wind_level	field	default byte d[30] of the option record; copied to the wind_level global at race start (see unk_80142726: wind drag in pa_phase_b); slider 0..4	code
+StuntTrick.unk_10	flip_acc_x	field	stunt_detect_flip: accumulated x angular rate of the flip detector (flip_acc_y / flip_acc_z are its siblings); the x total decides the flip award (types 0/1)	code
+StuntTrick.unk_C	roll_acc_z	field	stunt_detect_roll: accumulated z angular rate; the z total is tested against the roll window and its sign picks right roll (type 3) or left roll (type 2)	code
+options_t.unk_1D	fog_level	field	default byte d[29] of the option record; copied to the fog_level global at race start (see unk_8013F1D8: fog rows in view_fog_update); slider 0..3	code
+StuntTrick.unk_24	spin_acc_z	field	stunt_detect_spin: accumulated z angular rate, off-axis check against stunt_spin.off_axis_limit; spin_acc_x and spin_acc_y are the siblings	code
+StuntTrick.unk_4	roll_acc_x	field	stunt_detect_roll: accumulated x angular rate, off-axis limit check (stunt_roll.off_axis_limit_x)	code
+StuntTrick.unk_8	roll_acc_y	field	stunt_detect_roll: accumulated y angular rate, off-axis limit check (stunt_roll.off_axis_limit_y)	code
+rates_t.unk_0	x_rate	field	stunt_frame stores fabsf(c->vx) in it; y_rate = fabsf(vy) and z_rate = fabsf(vz) are the siblings; a detector starts when its rate is the largest while airborne	code
+unk_80156B88_t.unk_40	x_rate_reversed	field	stunt_frame: flip(p, vx, 0x01000000, 0x02000000, &it) sets it to 1 when the x rate changes sign between the two phase flags; stunt_detect_flip aborts when it is set	code
+unk_80156B88_t.unk_50	y_rate_reversed	field	stunt_frame: flip(p, vy, 0x04000000, 0x08000000, &it) sets it to 1 when the y rate changes sign; stunt_detect_spin aborts when it is set	code
+unk_80156CE0_t.unk_4	z_rate_reversed	field	stunt_frame: flip(p, vz, 0x10000000, 0x20000000, &it) sets it to 1 when the z rate changes sign; stunt_detect_roll aborts when it is set (the ROM source reads it as stunt_tricks[6].endo_start)	code
+arr_801543D8	circuit_schedule	root	same address (0x801543D8), 24 records and 5-byte stride as the root circuit_schedule (track, direction, mirror at +0..+2); this alias holds the two extra bytes of the same record, so it is one array: merge the two members into circuit_schedule_t	code
+unk_80035471_t.unk_0_0	flag	field	the byte of the flag above; single member of the wrapper struct (type unk_80035471_t follows the root name as game_update_active_t)	code
+arr_80154FD0	track_use_count	root	byte per track: circuit_session_rebuild zeroes it, increments it for each scheduled race on that track and, in mode 3, skips tracks already used 4 times	code
+unk_80035471	game_update_active	root	set to 1 by frame_submit_and_poll_inputs after the frame reply is received, cleared before the next request is posted; frame_event_dispatch starts a new frame only while it is 0	code
+arr_801543D8_t.unk_3	fog_level	field	circuit_session_rebuild rolls it per race (r < 4 ? 0 : r < 7 ? 1 : r < 9 ? 2 : 3); init_state_begin loads it into the fog_level global for circuit races	code
+arr_801543D8_t.unk_4	wind_level	field	circuit_session_rebuild: irand(wind roll max of the circuit mode); init_state_begin loads it into the wind_level global for circuit races	code
+arr_80155140	code_race_count	root	byte per port, set from the multiplier field (F_MULT, 5 bits) of an entered race code; the scores of the code sum to multiplier x the weights sum (circuit_code_apply), and circuit_session_rebuild treats that many races as restored from the code	code
+arr_80111794	circuit_fog_roll_max	root	s32 per circuit mode (only the low halfword is read): circuit_session_rebuild irand() upper bound of the fog roll of each race of the mode	code
+arr_801117A4	circuit_wind_roll_max	root	s32 per circuit mode (only the low halfword is read): circuit_session_rebuild irand() upper bound of the wind roll of each race of the mode	code
+unk_80146205	state1_cleared_flag	root	byte only ever written: playgame_state_change clears it with other per-game variables on entering game state 1; nothing reads it, so its role is not visible in the code	neutral
+CarPartSlot.id_0	model_nodes	field	s32[4] of scene node handles: [0] the car model (hidden, posed, recoloured by fe10_carfns2, car_visuals_hide, car_parts_color_set), [1..3] the three exhaust flame nodes (car_exhaust_flames_update); heap_types.spec called it id	code
+CarData.flags_E8	flags	field	car state bit word (16 hide quad, 8 no shadow, 96 crash effect, 262144..65536 wheel effects, 1048576 stunt assist ...) used by 24 files; established name .flags from the decomp port, offset suffix dropped, unique in CarData	code
+CarData.scale_374	flame_scale	field	f32[3] written only by car_exhaust_flames_update (rpm and throttle driven flame size around 0.1 / 0.25 / 0.55) and initialised by car_slot_nodes_init: the exhaust flame scale vector, not a general model scale (decomp port called it scale)	code
+EffectNode.unk_14	callback	field	ROM entry word of the unit run for the node every frame: PhysicsObjectList_Update reads it, calls effect_node_run, 0 = none; the writers store the entry of the explosion, flipbook, coin, debris, rotation or animation units (EFFECT_CB_*, info->animation)	code
+unk_8012E680	ui_textlut_state	root	tex_image_load_emit: -1 at list start (ui_dl_begin); when nonzero a type-0 load first emits G_SETOTHERMODE_H 0xE3001001 (texture lookup off) and sets it to 0; so -1 = lookup mode unknown, 0 = off	code
+View.rot_30	mirror_rot	field	view_records_update copies rot_0 and negates elements 1, 2, 3, 6, next to mirror_x/y/z (copy of pos_24); countdown numbers and rf_quad transform quad corners with it; the suffix-free base rot would clash with rot_0 in View	code
+arr_80121DDC	debris_accel	root	277-float constant region: elements 0..2 are the acceleration vector added to debris velocity each frame (x 0.15, debris_object_update, 6 of 7 uses), element 3 on holds an unrelated string (the ellipsis of text_ellipsize_to_width); named for the dominant use, the region should be split	neutral
+Car.airdist_76C	airdist	field	MODELDAT.airdist[4]: vertical distance to the road for each tire (modeldat.h, added for shadow placement); car_reckon_snapshot copies wheel_gap into it, car_shadow_quad_update lowers the quad corners by it and hides the shadow when pairs differ by more than 20	rushtherock
+arr_80116198_t.unk_0	first_word	field	first 32-bit word of the 8-byte records of one HUD table whose elements have different roles: elements 0..3 are colour words of the rumble prompt text (hud_rumble_insert_prompt), element 4 the countdown clock beep counter (hud_time_remaining_clock); no single role	neutral
+unk_80121DB0	coin_record_names	root	byte block of resource record names looked up by coin_object_update (resource_set_object and scene_node_create of the coin and special coin); type unk_80121DB0_t follows as coin_record_names_t	code
+unk_8012E684	ui_loaded_image	root	tex_image_load_emit returns early when img equals it and the tile matches the last load, stores img at the end; cleared by ui_dl_begin: the image last loaded into texture memory	code
+unk_8012E688	ui_loaded_tile	root	tile selector of the last texture load (see ui_loaded_image); cleared by ui_dl_begin	code
+unk_8013C228	default_controls	root	10-byte controller binding set built by profile_controls_default (input_and_ctrl_configs_reset) and copied into the four ctrl_config rows; controls_map_apply(mode != 0) applies it instead of the port row	code
+unk_80121DB0_t.unk_0	names	field	u8[27] holding two record names back to back: +0 the object record of the coin node, +12 the special coin record (coin_object_update); one field covers both strings	neutral
+unk_80123DE8	video_pair_pos_y	root	video_options_screen_setup: y position of panel nodes 9 and 10 (z fixed at 100); constant, the role of the two nodes is not named in the code	neutral
+unk_80124F74	clock_seconds_left	root	hud_time_remaining_clock stores the whole seconds left (viGetTimeToDeadline, clamped at 0); the clock blinks while it is below 6	code
+unk_801391E4	frame_quad_scale	root	view_frame_quads_create sets it to 1025 and uses it as the z and the scale of the four view frame quad corners	code
+arr_8011F914_t.unk_0	front_width_scale	field	car_shadow_quad_update: first pass stretches the corner pair 0-1 (front axle, wheels 0 and 1) along the edge between them by this factor on both sides	code
+arr_8011F914_t.unk_4	rear_width_scale	field	car_shadow_quad_update: first pass stretches the corner pair 2-3 (rear axle) along their edge by this factor	code
+arr_8011F914_t.unk_8	front_length_scale	field	car_shadow_quad_update: second pass stretches the front corners (0, 1) along the car length (edges 0-3 and 1-2) by this factor	code
+arr_8011F914_t.unk_C	rear_length_scale	field	car_shadow_quad_update: second pass stretches the rear corners (3, 2) along the car length by this factor	code
+unk_80121DB0_t.unk_1C	normal_coin_name	field	u8[16] record name used by coin_object_update for the scene node of a normal coin (the special coin uses the string at +12 of the first field)	code
+arr_8011B438	car_part_color_words	root	u32[12]; only element 11 is read (car_exhaust_flames_update: the colour word of the exhaust flame nodes, alpha replaced in battle / non-leading time trial cars); elements 0..10 have no reader here	neutral
+arr_8011F914	car_shadow_stretch	root	car_shadow_quad_update: record per body type holding the four stretch factors applied to the ground quad corners	code
+unk_80118E14	coin_color_special	root	coin_object_update: colour set on the node of a special coin (flags & 64)	code
+unk_80118E18	coin_color_normal	root	coin_object_update: colour set on the node of a normal coin	code
+unk_8011AD88	video_node_color	root	video_options_screen_setup: the colour word (v3C) written to every panel scene node it creates	code
+unk_8011FFC0	clock_beep_sound_on	root	read-only byte: hud_time_remaining_clock plays the countdown beep sound (pp_snd_play(2, 0, 2, 0)) only when it is nonzero	code
+unk_801239A8	explosion_particle_scale	root	car_explosion_spawn: initial scale of each of the four explosion particles (p->scale, matrix diagonal)	code
+unk_801239B4	explosion_growth_range	root	car_explosion_spawn: p->dscale = rand * it / 32768 + explosion_growth_min, the random span of the particle growth rate	code
+unk_801239B8	explosion_growth_min	root	car_explosion_spawn: constant added to the random growth rate of each particle (minimum growth)	code
+unk_801239BC	explosion_glow_scale_b	root	car_explosion_spawn: scaleB of the glow node (scaleA is explosion_extra_scale)	code
+unk_801239C0	explosion_particles_life	root	car_explosion_spawn: initial pool->life of the car particle pool	code
+unk_801239C4	explosion_glow_timer	root	car_explosion_spawn: initial pool->timer of the car particle pool	code
+unk_801239C8	explosion_frame_time	root	explosion_flipbook_update: node->value counts down by tick_dt and is reloaded with it at each flipbook frame step (texframes 164 + count)	code
+unk_80123C10	crash_effect_early_limit_50hz	root	car_effects_update: crash_effect_early = elapsed < it when ticks_per_sec == 50	code
+unk_80123C14	crash_effect_early_limit_multi	root	car_effects_update: crash_effect_early = elapsed < it when ticks_per_sec != 50 and num_humans >= 2	code
+unk_80123C18	crash_effect_early_limit_single	root	car_effects_update: crash_effect_early = elapsed < it for a single player at the other tick rate	code
+unk_80123DE4	video_panel_tilt	root	video_options_screen_setup: angle given to mat3_tilt_x for panel nodes 9, 10 and 11	code
+unk_80123DEC	video_node9_pos_x	root	video_options_screen_setup: x position of panel node 9 (the B1 texture node); constant	neutral
+unk_80123DF0	video_node10_pos_x	root	video_options_screen_setup: x position of panel node 10; constant	neutral
+unk_801249BC	target_knockdown_time	root	target_knockdown_start: initial node->value (the countdown the effect callback runs on) of the knock-down effect node	code
+unk_801249C0	target_hit_stationary_time	root	target_hit_stationary_start: initial node->value of the stationary-hit effect node	code
+arr_8011F914_t	car_shadow_stretch_t	type	type of the table car_shadow_stretch: 16-byte record per body type (28 entries, car flag 16 uses type 13)	code
+Car.slot_7C6	slot	field	MODELDAT.slot: index into the link table (modeldat.h); every race file uses it as the car slot index into cars[] / game_car[] / slots[]; offset suffix dropped	rushtherock
+SlotStatus.kind_7	kind	field	slot kind: 6 = battle arena slot (respawn, car_models_quads_create), 0 = no car (set_catchup); decomp port Config.kind, offset suffix dropped, unique in SlotStatus	code
+race_over_t.unk_0_0	flag	field	set to 1 by the race-over handler (race_state.c:212) after all humans locked their place; update_model, car_controls and respawn tests read it; single member of the wrapper struct	code
+Car.laps_7E8	laps	field	MODELDAT.laps: real laps before link stuff (modeldat.h); compared with total_laps by the HUD, the finish checks and the elimination logic	rushtherock
+CarData.place_EE	place	field	CAR_DATA.place: place/position in race (modeldat.h); results flow and the HUD place counter read it	rushtherock
+Car.in_game_7C8	in_game	field	MODELDAT.in_game: drone/player is in the current game (modeldat.h); set_catchup, car_models_quads_create and munge_gLink_data test and clear it	rushtherock
+CarData.distance_100	distance	field	CAR_DATA.distance: distance from start of race (modeldat.h); set_catchup ranks cars by it, nat_bridge exports it as race_dist	rushtherock
+Car.unk_664	placement_pos_y	field	y of the 3-float placement position at +0x660 (siblings raw_660 = x, raw_668 = z): respawn place_at writes (x, y + 3, z), check_if_finished_resurrecting copies it to init_pos, update_resurrecting_car interpolates towards it	code
+Car.drone_scale_7EC	drone_scale	field	MODELDAT.drone_scale: scale drone velocity by this factor (modeldat.h); ai_drive multiplies the target speed by it, drone_catchup approaches the catch-up scale	rushtherock
+Car.state_6CC	reset_requested	field	set to 1 when the car falls below y = -190 or is forced to reset (race_car_reset_check, sim_step); respawn in elimination mode runs only when it is set and clears it; the base name state would clash with Car.state_3F8	code
+elimination_timer_t.unk_0	elapsed	field	race_all_finished_check: starts at tick_dt when a human finished the last lap in elimination mode, then accumulates tick_dt; the race ends when it passes 4.0 seconds; cleared when the race over flag is set	code
+Car.TIREV_1_z_A8	TIREV_1_z	field	MODELDAT.TIREV[1].z: per-wheel contact velocity (modeldat.h); carsetup zeroes the block, respawn writes it (wheel 1 angular velocity = TIREV_1_z / tire1_tradius); offset suffix dropped, unique	rushtherock
+ai_list_t.car_index_0	car_index	field	entries are car slot indexes in AI order (munge_gLink_data appends the AI cars, update_model shifts the list, sim_step reads cars[ai_list[cursor].car_index]); N1.tsv name, offset suffix dropped	code
+track_res_slots_t.id_10	gdat_slot	field	race_load_venue: resource slot id from vt_req(venue + 0x8B) guarded by venue_load.gdat_requested; its p0C becomes the road header (unk_801526D8.unk_4)	code
+track_res_slots_t.id_8	chunk_file_slot	field	race_load_venue: resource slot id from vt_req(venue + 0x78) guarded by venue_load.chunk_file_requested; its p0C is the chunk table searched for WHDR / GDAT / GTLD	code
+battle_rules_80142510	battle_kill_rules	root	struct holding kill_limit, a separate global after the battle_rules block (0x80140B08); written from options.battle_kill_limit and read by race_state for the match point; address dropped	code
+unk_801613A8	player_arrows	root	options.player_arrows copy; rf_car_quad hides the player arrow quad when it is 0 (its header: player-arrows flag) and race_frame_human_visibility skips its line-of-sight pass	code
+Car.resurrect_pos_y_670	resurrect_pos_y	field	MODELDAT.resurrect.pos: respawn target position written by car_place_on_path (modeldat.h resurrecttyp); respawn reads x, y, z for the first placement and the route search; offset suffix dropped	rushtherock
+Car.resurrect_pos_z_674	resurrect_pos_z	field	MODELDAT.resurrect.pos z component; same use as resurrect_pos_y	rushtherock
+CarData.time_4	time	field	update_game_data stores the car clock in it; race.c interpolates the finish time from it and race_car_reset passes it to race_finish_place; ours race/race.h REC_TIME, offset suffix dropped	code
+prev_pos_t.unk_0	x	field	race.c: the car world position of the previous frame (d = pos - prev, then prev = pos); race_go_reset seeds it with the start position; one element per car	code
+prev_pos_t.unk_4	y	field	race.c: the car world position of the previous frame (d = pos - prev, then prev = pos); race_go_reset seeds it with the start position; one element per car	code
+prev_pos_t.unk_8	z	field	race.c: the car world position of the previous frame (d = pos - prev, then prev = pos); race_go_reset seeds it with the start position; one element per car	code
+track_res_slots_t.id_0	world_hdr_slot	field	race_load_venue: resource slot id from vt_req(venue + 0x65) guarded by venue_load.world_hdr_requested; released by track_data_release	code
+arr_80111754	track_time_limit	root	f32[6] per track: race_time_limit returns it in game mode 2 (else 600.0); race_load and pak_ghost_compress size the ghost record as (it + 10) seconds of ticks	code
+arr_8011176C	place_points	root	s32[6]: points of finishing place 0..5 (circuit_session_rebuild position_points); circuit_code_apply checks the entered scores against the sum of the six times the multiplier	code
+unk_801106A0	cam_y_damp_misc	root	mixed block: +0 the vertical velocity damping of setcamview, +4 f32[4] last attract camera change clock per player (player_update); no single role, the members are named individually	neutral
+unk_801161B8_t.unk_18	next_drone_route	field	race_record_init: for a drone (kind 1) the route word of the car gets this value in both halves, then it is incremented and wrapped at 4: round-robin route of the computer cars	code
+unk_801526D8_t.unk_4	road_header	field	race_load_venue stores the RoadHeader of the road resource slot in it and passes it to road_tables_init	code
+unk_80114734	ghost_refs_init_done	root	race_load: once-flag, set after the ghost profile refs / header cells of the first 2 or 4 slots are pointed at their records	code
+unk_801161B8	drone_route_cursor	root	block whose only used member is unk_18 (round-robin route counter of the computer cars); other bytes unused	code
+Car.RWA_y_218	RWA_y	field	MODELDAT.RWA[1]: real world acceleration y (modeldat.h); race_car_snapshot copies RWA x, y, z into the dead reckoning base; offset suffix dropped	rushtherock
+Car.topscrape_641	topscrape	field	MODELDAT.topscrape: set when top scraping across ground (modeldat.h); respawn clears it; the union companion topscrape_641_ (s8) needs its own name from whoever renames the union	rushtherock
+arr_80116168_t.unk_0	r	field	hud_place_counter_draw: three bytes passed to pp_set_text_rgba(r, g, b, 255) as the colour of the place digit of player slot col	code
+arr_80116168_t.unk_1	g	field	hud_place_counter_draw: three bytes passed to pp_set_text_rgba(r, g, b, 255) as the colour of the place digit of player slot col	code
+arr_80116168_t.unk_2	b	field	hud_place_counter_draw: three bytes passed to pp_set_text_rgba(r, g, b, 255) as the colour of the place digit of player slot col	code
+grid_ofs_t.unk_0	x	field	respawn.c grid_row returns a pointer to it as the 3-float grid offset row (x, y, z copied to grid_pos_x/y/z); the element is 12 bytes, only the first float is a named member	code
+unk_80124184_t.unk_0_0_	value	field	single f32 of the wrapper struct of attract_start_speed_scale	code
+unk_80124188_t.unk_0_0_	value	field	single f32 of the wrapper struct of respawn_dist_scale_collidable	code
+unk_80124194_t.unk_0_0_	value	field	single f32 of the wrapper struct of respawn_settle_time_race	code
+unk_80124198_t.unk_0_0_	value	field	single f32 of the wrapper struct of arena_start_speed_scale	code
+unk_8012419C_t.unk_0_0_	value	field	single f32 of the wrapper struct of route_start_speed_scale	code
+unk_80149790_t.unk_0	value	field	the output word lookup_with_output stores for the GDAT chunk (the entry third word: a count or a byte size); never read	neutral
+arr_801117B4	circuit_difficulty	root	s32 per circuit mode: race_record_begin stores it in byte 7 of the session record, which init_state_begin loads into diff (diff = session->b7)	code
+arr_80116168	place_counter_color	root	record per player slot (7 entries): colour bytes of the HUD place digit (hud_place_counter_draw); type arr_80116168_t follows as place_counter_color_t	code
+arr_8011A924	venue_name_addr	root	u32[19] N64 addresses of the venue name strings; race_load_venue turns idx into an offset into venue_name_text (arr[idx] - arr[0]) to find the WHDR entry by name	code
+arr_80143A40	local_player_list	root	s16[7]: munge_gLink_data appends the slot of every human car (kind 2) at local_player_count; counterpart of rr_list and ai_list for the computer cars	code
+unk_80124124	stuck_check_min_drone_scale	root	race_car_reset_check: the stuck / wrong-way timer only runs for cars whose drone_scale is above it	code
+unk_80124184	attract_start_speed_scale	root	respawn.c macro ATTRACT_START_SPEED_SCALE: attract mode start speed = route speed * it / 2	code
+unk_80124188	respawn_dist_scale_collidable	root	respawn.c macro DIST_SCALE_COLLIDABLE: travel distance scale of a car whose collisions are on	code
+unk_8012418C	respawn_dist_scale_plain	root	respawn.c macro DIST_SCALE_PLAIN: travel distance scale of a car without collisions	code
+unk_80124194	respawn_settle_time_race	root	respawn.c macro SETTLE_TIME_RACE: respawn settle time in game modes 0, 1, 2, 3, 5 (1.5 in the others)	code
+unk_80124198	arena_start_speed_scale	root	respawn.c macro ARENA_START_SPEED_SCALE: start speed of a respawned arena car = route speed * it	code
+unk_8012419C	route_start_speed_scale	root	respawn.c macro ROUTE_START_SPEED_SCALE: start speed of a respawned race car = route speed * it	code
+unk_801242A8	pause_music_volume_amount	root	RaceStateMachine_Update: second argument (amount, floored at 0) of the master volume command that sets the music (1, 0) channel to 0 when the pause panel opens	code
+unk_80124370	layer0_level_scale	root	rf_car_surface_layers: layer 0 level = B * it, with B the surface term that selects layer 0; the surface kinds are not named in the code	neutral
+unk_80124374	layer1_start_threshold	root	rf_car_surface_layers: the start sound (0x15) of layer 1 plays only when it is below the layer 1 term C	neutral
+unk_801247F8	countdown_ceil_bias	root	race_countdown: seconds = (s16)(time to deadline + it); the race starts when that is 0; the bias rounds the displayed second up	code
+unk_80149790	object_tree_chunk_word	root	lookup_with_output output of the GDAT chunk lookup in race_load_venue (level.object_tree); the word is never read	neutral
+unk_801613B0	first_missing_pad	root	controller_missing_ticker: index of the first pad without a controller among the first n pads (n when none); written, never read	code
+NAT_SID_heap_80097798_16416	NAT_SID_TexEntry	sid	the type is the TXHD texture directory record: width +0x10, height +0x12, siz/fmt/palette, image +0x18, equal to NlTexture (nl_objs.h); InitBlit, RenameBlit and stat_race_update store it in Blit.info; the sid follows the type name TexEntry	code
+heap_80097798_17056	PlacementKeyBlock	type	the only code use is the type of level.placement_keys (GTLD chunk), whose pointee venue_placements_spawn reads as 32-bit key words; the bbox / child members come from the heap trace and no code reads them, so the name only states the proven role	neutral
