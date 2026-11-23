@@ -1,12 +1,10 @@
 /*
  * car_pedal_input — turns the player's controls into throttle and brake amounts.
  *
- * st is the car state, in is the player's input record. Both amounts are 0 while controls are frozen.
- * Each of throttle (st+0x72C) and brake (st+0x728) comes from its binding (map slot 0 and 1): a stick kind (19 or 25)
- * reads the stick Y axis (brake is the negated Y with a dead zone), kinds 21 and 22 read the analog trigger bytes of the
- * pad record (+12, +13), anything else is a button mask tested against the held buttons, giving 0 or 1.
- * Map slot 5 is the reverse button and forces the throttle to 1. The no_brake flag forces the brake to 0.
- * Both values are rounded to steps of 1/15.
+ * `st` is the car, `in` the player's input record. Both amounts are 0 once the race is over. Throttle (gas) and brake each come from
+ * their binding: a stick kind (19 or 25) reads the stick Y axis (brake is the negated Y with a dead zone), kinds 21 and 22 read the
+ * analog trigger bytes of the pad, anything else is a button mask tested against the held buttons, giving 0 or 1. The reverse
+ * button forces the throttle to 1. The no_brake flag forces the brake to 0. Both values are rounded to steps of 1/15.
  *
  * ROM: 0x800E6460 (956 bytes)
  */

@@ -1,20 +1,13 @@
 /*
  * pad_process — per-frame processing of the four pads' raw state.
  *
- * For each port: a disconnected pad zeroes its raw sticks and resets its calibration range to 70; a connected pad copies its
- * stick bytes, optionally turns the stick into d-pad bits (beyond -56 / +57, when stick_dpad[port] is set), resets the range
- * on the reset bit (0x40000), and widens each axis range by 1 (up to 127) while the stick exceeds it. It stores the held word
- * (pad_cur), the newly pressed word, adds those presses to the latch, keeps the previous word
- * (prev) and writes the normalised stick floats (pad_sticks, x then y per port). The file carries static copies of
- * input_init, controller_poll and pad_stick_scale.
+ * For each port: a disconnected pad zeroes its raw sticks and resets its calibration range to 70; a connected pad copies its stick
+ * bytes, optionally turns the stick into d-pad bits (beyond -56 / +57, when stick_dpad[port] is set), resets the range on the reset
+ * bit (0x40000), and widens each axis range by 1 (up to 127) while the stick exceeds it. It stores the held word (pad_cur), the
+ * newly pressed word, adds those presses to the latch, keeps the previous word (prev) and writes the normalised stick floats
+ * (pad_sticks). The first call runs input_init.
  *
  * ROM: 0x800E7134 (676 bytes)
- *
- * Native: the pad records are pads[4] (PadState: connected, buttons, the two stick bytes), the raw sticks stickb[4], the calibration
- * pad_calib[4], the held words pad_cur[] (pads 2 and 3 live in car_model_slots[2], see pad_homes.h; here they are written), the
- * press words pad_edge_now[4], latch[4], prev[4] and the stick floats pad_sticks[4]. The file's copies of input_init,
- * controller_poll and pad_stick_scale are the converted functions pp_input_init (input_init.c) and pp_controller_poll
- * (controller_poll.c), called directly; the mutex is a queue object whose OS calls keep their ROM addresses.
  */
 #include <stdint.h>
 #include "native/nat_idx.h"
@@ -24,20 +17,10 @@
 
 void pp_input_init(void);
 void pp_pad_process(void);
+f32 pp_pad_stick_scale(f32 range, f32 calib, s32 raw);   /* input/pad_stick_scale.c */
 
-static f32 pad_stick_scale(f32 range, f32 calib, s32 raw)
-{
-    f32 v = ((f32)raw * range) / calib;
-
-    if (v < -range)
-        v = -range;
-    else if (range < v)
-        v = range;
-    return v;
-}
-
-/* the held word of a pad, pad_cur + 4 * pad (the reader is pad_buttons_cur in pad_homes.h): pad 2's word is the bytes of
- * car_model_slots[2] (active, marker, value), pad 3's the slot's data word (a pointer member in the model: the value is a token) */
+/* stores the held word of a pad (the reader is pad_buttons_cur in pad_homes.h): pad 2's word is the bytes of car_model_slots[2]
+ * (active, marker, value), pad 3's the slot's data word */
 static void pad_buttons_set(s32 pad, u32 value)
 {
     switch (NAT_IDX(pad, 4)) {
@@ -53,12 +36,11 @@ static void pad_buttons_set(s32 pad, u32 value)
         car_model_slots[2].value = (u16)value;
         break;
     default:
-        car_model_slots[2].data = (CarModelBuf *)(uintptr_t)value;   /* pad 3's word, kept in the pointer member that overlaps it (see pad_homes.h) */
+        car_model_slots[2].data = (CarModelBuf *)(uintptr_t)value;   /* pad 3's word, kept in the pointer member that overlaps it */
         break;
     }
 }
 
-/* pad_process @ 0x800E7134: per pad, the raw state into the game's words; calibration, d-pad bits from the stick, presses */
 void pp_pad_process(void)
 {
     s32 pad;
@@ -99,7 +81,7 @@ void pp_pad_process(void)
             }
             if ((calib->x < raw->x || raw->x < -calib->x) && calib->x < 127)
                 calib->x = (s8)(calib->x + 1);
-            if ((calib->y < raw->y || raw->y < -calib->y) && calib->y < 127)   /* b15g fix: y range byte +1 (ROM 0x800E72D8..0x800E731C) */
+            if ((calib->y < raw->y || raw->y < -calib->y) && calib->y < 127)
                 calib->y = (s8)(calib->y + 1);
         }
         pad_buttons_set(pad, (u32)buttons);
@@ -107,8 +89,8 @@ void pp_pad_process(void)
         latch[pad].buttons = latch[pad].buttons | (u32)pressed;
         prev[pad].buttons = (u32)buttons;
         pad_edge_now[pad] = (u32)pressed;
-        pad_sticks[pad].x = pad_stick_scale(1.0f, (f32)calib->x, raw->x);
-        y = pad_stick_scale(1.0f, (f32)calib->y, raw->y);
+        pad_sticks[pad].x = pp_pad_stick_scale(1.0f, (f32)calib->x, raw->x);
+        y = pp_pad_stick_scale(1.0f, (f32)calib->y, raw->y);
         pad_sticks[pad].y = y;
     }
     nat_lock_give(NAT_LOCK_INPUT);

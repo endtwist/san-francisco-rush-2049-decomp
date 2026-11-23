@@ -1,18 +1,11 @@
 /*
  * input_init — first-call initialisation of the controller path, then the first poll.
  *
- * On the first call (init_done is 0) it sets the player state and mode of all players to 1, sets the stick calibration
- * ranges (pad_calib, 8 bytes) to 70, and creates the input mutex (queue 0x801497A8). It waits while the osContInit bit
- * pattern byte is 0x80 (a byte compare), then runs controller_poll. The file carries static copies of
- * controller_poll and pad_stick_scale.
+ * On the first call (init_done is 0) it sets the "contributes to the ANY words" and "stick drives the d-pad" flags of all players to
+ * 1; every call sets the stick calibration ranges (pad_calib) to 70 and, the first time, creates the input mutex. It waits while
+ * the osContInit bit pattern is 0x80, then runs controller_poll.
  *
  * ROM: 0x800E7038 (252 bytes)
- *
- * Native: the player state / mode flags are or_enable[] and stick_dpad[], the stick ranges pad_calib[] (two bytes a pad; the byte
- * at 0x80149AF9 is the first pad's Y range, written only when the mutex is made); the input mutex is a queue object (platform
- * state outside the model: its OS calls keep their ROM addresses). The file's copies of controller_poll and pad_stick_scale are
- * the converted function pp_controller_poll (controller_poll.c), called directly. The wait for the controller scan is the
- * original's polling loop, one pp_spin() per pass.
  */
 #include "native/types.h"
 #include "native/nat_lock_ids.h"
@@ -23,7 +16,7 @@ void pp_player_state_set(s32 player, s32 value);
 void pp_controller_poll(void);
 void pp_input_init(void);
 
-/* pp_player_state_set(-1, v) and pp_player_mode_set(-1, v) of the original's private copies: every player's flag */
+/* sets the "contributes to the ANY words" flag of every player */
 static void players_state_set(s32 value)
 {
     s32 i;
@@ -32,6 +25,7 @@ static void players_state_set(s32 value)
         or_enable[i].enabled = (s8)value;
 }
 
+/* sets the "stick drives the d-pad" flag of every player */
 static void players_mode_set(s32 value)
 {
     s32 i;
@@ -40,7 +34,6 @@ static void players_mode_set(s32 value)
         stick_dpad[i].enabled = (s8)value;
 }
 
-/* input_init @ 0x800E7038 */
 void pp_input_init(void)
 {
     s32 pad;
@@ -50,7 +43,7 @@ void pp_input_init(void)
         players_mode_set(1);
     }
     init_done = 1;
-    for (pad = 3; pad >= 1; pad--) {          /* pads 3, 2, 1 (the ROM's order), then pad 0's X range */
+    for (pad = 3; pad >= 1; pad--) {          /* pads 3, 2, 1, then pad 0's X range */
         pad_calib[pad].x = 70;
         pad_calib[pad].y = 70;
     }
@@ -61,6 +54,6 @@ void pp_input_init(void)
         nat_lock_create(NAT_LOCK_INPUT);
     }
     while (bitpattern == 128)
-        pp_spin();   /* ROM: lbu t9 / beql t9,v0,self, ended by another thread (pp_spin_hook) */
+        pp_spin();   /* another thread ends the wait */
     pp_controller_poll();
 }

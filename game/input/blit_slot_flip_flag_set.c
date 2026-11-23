@@ -1,8 +1,7 @@
 /*
- * blit_slot_flip_flag_set — sets or clears bit 4 of a sprite slot's flags.
+ * blit_slot_flip_flag_set — sets or clears the flip bit of a sprite slot.
  *
- * Slot arg0 of the sprite slot table (input_buffer, 32 bytes each): when arg1 is nonzero bit 0x04 of its flags
- * byte (+0x15) is set, otherwise cleared.
+ * Slot `slot` of the sprite table: when `flip` is nonzero bit 0x04 of its flags is set, otherwise cleared.
  *
  * ROM: 0x80094D68 (72 bytes)
  */

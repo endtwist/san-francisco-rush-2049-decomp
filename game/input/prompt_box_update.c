@@ -1,19 +1,14 @@
 /*
  * prompt_box_update — per-frame update of one player's prompt box.
  *
- * arg0 is the player; the boxes live at prompt_boxes + 88 * player, two 44-byte slots each. It finds the slot in use (claiming a
- * free one and setting the caller's flags when none is) and draws it according to its mode: a title with the player number,
- * the plain prompt text, controller-pak related messages and several timed messages (modes 10..14 wait on a deadline against
- * the retrace tick). Modes 5, 7 and 8 draw through prompt_box_title_two_options_draw, the text modes through prompt_box_title_draw. The
- * helpers toggle a slot's enable and mark it done.
+ * `player` is the player; each player has two prompt boxes. It finds the box in use (claiming a free one and setting the caller's
+ * flags when none is) and draws it according to its mode: a title with the player number, the plain prompt text, Controller Pak
+ * related messages and several timed messages (modes 11..13 wait on a deadline against the retrace tick). Modes 3, 5, 7 and 8 draw
+ * through prompt_box_title_two_options_draw, mode 10 through the three-option draw, the text modes through prompt_box_title_draw.
+ * The player-mode helpers toggle a box's enable and mark it done. `poll` (may be NULL) is asked first and clears the box's mode when it
+ * answers nonzero. A player outside the four is a fault.
  *
  * ROM: 0x800DD4AC (2552 bytes)
- * Native: the slots are prompt_boxes[player * 2 + slot] (PromptBox: the pressed word at +32 and the held word at +36 are the two pad words the function
- * copies in); the three flag arguments are `s8 *` to the caller's bytes and the poll argument is a function pointer (NULL: none); the 1,768-byte frame is a
- * local byte array whose string buffers the text callees fill; the language strings are entries
- * of the language tables (lang_text.strs / .strings / .header, nat_str.h), the joiners and the title format arrays of the main segment's data; the text, sound,
- * input and prompt-box callees and sprintf (nat_sprintf) are direct calls. The queue lock is the font lock (nat_lock_take). A player outside the four is a
- * fault (NAT_AT).
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"
@@ -22,7 +17,7 @@
 
 typedef s32 (*NatPromptPollFn)(void);
 
-int nat_sprintf(char *dst, const char *fmt, ...);   /* native/nat_host.c (its header cannot be included together with rom_calls.h) */
+int nat_sprintf(char *dst, const char *fmt, ...);   /* native/nat_host.c */
 void pp_prompt_box_update(s32 player, s8 *flag_a, s8 *flag_b, s8 *done, NatPromptPollFn poll);
 extern void pp_prompt_box_toggle_enable(s32 arg0, s32 arg1);
 extern void pp_prompt_box_mark_done(s32 arg1, s32 arg2);
@@ -34,7 +29,6 @@ extern void pp_prompt_box_title_two_options_draw(s32 flag, s32 row, s32 col, con
 #define MENU(idx) nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, (idx)) * 4u)
 #define MENU_NEXT(idx) nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, (idx)) * 4u + 4u)
 
-/* the callees that now take pointers (the text and prompt-box files of frontend, the sound and input callees) */
 extern u8 *pp_text_strcpy(u8 *destination, const u8 *source);
 extern u8 *pp_text_strcat(u8 *destination, const u8 *source);
 extern void pp_text_draw(s16 x, s16 y, const u8 *object);
@@ -52,16 +46,6 @@ extern void pp_player_state_set(s32 player, s32 value);
 extern void pp_player_mode_set(s32 player, s32 value);
 extern void (process_inputs)(void);
 
-static void text_color(s32 mode)
-{
-    pp_text_color_set(mode);
-}
-
-static void text_font(s32 sel)
-{
-    (void)pp_text_font_set(sel);
-}
-
 static void text_at(s32 x, s32 y, const u8 *str)
 {
     pp_text_draw((s16)x, (s16)y, str);
@@ -75,19 +59,7 @@ static s32 text_extent(const u8 *str)
     return w;
 }
 
-static void title_draw(s32 player, s32 idx, const u8 *buf)
-{
-    pp_prompt_box_title_draw(player, idx, buf);
-}
-
-/* the text of the slot's box drawn from its stored text */
-static void box_text_draw(s32 player, s32 idx)
-{
-    pp_prompt_box_text_draw(player, idx);
-}
-
-/* The two-option box. The callee takes the title and finds the two option lines itself (the two further words of the original's call are never read by it); the replay of
- * the recorded call under the harness hands all six words. */
+/* The two-option box: the callee takes the title and finds the two option lines itself. */
 static void two_options_draw(const PromptBox *slot, s32 player, s32 idx, const u8 *title, const u8 *opt_a, const u8 *opt_b)
 {
     pp_prompt_box_title_two_options_draw(slot->enabled, player, idx, title);
@@ -96,7 +68,7 @@ static void two_options_draw(const PromptBox *slot, s32 player, s32 idx, const u
 static void font_locked(s32 sel)
 {
     nat_lock_take(NAT_LOCK_FONT);
-    text_font(sel);
+    (void)pp_text_font_set(sel);
     nat_lock_give(NAT_LOCK_FONT);
 }
 
@@ -153,9 +125,9 @@ void pp_prompt_box_update(s32 player, s8 *flag_a, s8 *flag_b, s8 *done, NatPromp
     slot->edge = (s32)any_edge;
     slot->held = (s32)any_cur;
     font_locked(11);
-    text_color(1);
+    pp_text_color_set(1);
     font_locked(11);
-    text_color(1);
+    pp_text_color_set(1);
     nat_sprintf((char *)frame, (const char *)prompt_player_fmt, player + 1);
     w = text_extent(frame);
     text_at((s32)(s16)((u32)(s32)(s16)(slot->arg[2] / 2 + slot->arg[0]) - ((u32)w >> 1)), (s32)slot->arg[1], frame);
@@ -166,7 +138,7 @@ void pp_prompt_box_update(s32 player, s8 *flag_a, s8 *flag_b, s8 *done, NatPromp
 
         pp_prompt_box_toggle_enable(player, idx);
         font_locked(11);
-        text_color(1);
+        pp_text_color_set(1);
         compose(frame + 76, STRS(404), prompt_join_mode_1, STRS(408));
         justify = 1;
         justify_v = 1;
@@ -182,7 +154,7 @@ void pp_prompt_box_update(s32 player, s8 *flag_a, s8 *flag_b, s8 *done, NatPromp
         } else {
             pp_prompt_box_mark_done(player, idx);
         }
-        box_text_draw(player, idx);
+        pp_prompt_box_text_draw(player, idx);
         break;
     case 3:
         pp_prompt_box_toggle_enable(player, idx);
@@ -192,12 +164,12 @@ void pp_prompt_box_update(s32 player, s8 *flag_a, s8 *flag_b, s8 *done, NatPromp
     case 4:
         pp_prompt_box_mark_done(player, idx);
         compose(frame + 700, STRS(436), prompt_join_mode_4, STRS(440));
-        title_draw(player, idx, frame + 700);
+        pp_prompt_box_title_draw(player, idx, frame + 700);
         break;
     case 15:
         pp_prompt_box_mark_done(player, idx);
         compose(frame + 972, STRS(444), prompt_join_mode_15, STRS(408));
-        title_draw(player, idx, frame + 972);
+        pp_prompt_box_title_draw(player, idx, frame + 972);
         break;
     case 5:
     case 7:
@@ -211,12 +183,12 @@ void pp_prompt_box_update(s32 player, s8 *flag_a, s8 *flag_b, s8 *done, NatPromp
     case 6:
         pp_prompt_box_toggle_enable(player, idx);
         compose(frame + 1236, STRS(452), prompt_join_mode_6, STRS(456));
-        title_draw(player, idx, frame + 1236);
+        pp_prompt_box_title_draw(player, idx, frame + 1236);
         break;
     case 9:
         pp_prompt_box_mark_done(player, idx);
         compose(frame + 1500, STRS(460), prompt_join_mode_9, STRS(440));
-        title_draw(player, idx, frame + 1500);
+        pp_prompt_box_title_draw(player, idx, frame + 1500);
         break;
     case 10:
         if (slot->edge & 2048) {
@@ -251,19 +223,19 @@ void pp_prompt_box_update(s32 player, s8 *flag_a, s8 *flag_b, s8 *done, NatPromp
         if ((u32)slot->deadline < (u32)sched.retrace_count) {
             slot->busy = 1;
         }
-        title_draw(player, idx, STRS(476));
+        pp_prompt_box_title_draw(player, idx, STRS(476));
         break;
     case 12:
         if ((u32)slot->deadline < (u32)sched.retrace_count) {
             slot->busy = 1;
         }
-        title_draw(player, idx, STRS(480));
+        pp_prompt_box_title_draw(player, idx, STRS(480));
         break;
     case 13:
         if ((u32)slot->deadline < (u32)sched.retrace_count) {
             slot->busy = 1;
         }
-        title_draw(player, idx, STRS(484));
+        pp_prompt_box_title_draw(player, idx, STRS(484));
         break;
     case 14:
         slot->busy = 1;

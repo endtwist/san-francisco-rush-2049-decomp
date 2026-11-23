@@ -1,24 +1,19 @@
 /*
  * controller_poll — takes the game-side snapshot of the pad state and generates button auto-repeat.
  *
- * Takes the input mutex (queue 0x801497A8). Refreshes the last-input tick when requested. Clears the ANY words
- * (any_cur held, any_edge pressed, any_repeat repeat). While the suppress counter (u8 suppress) is nonzero it counts
- * down and zeroes all game-side pad words and sticks. Otherwise, per port: scales the raw stick bytes by the
- * calibration range into pad_axes, copies the held word to p1_cur_words and the press latch
- * (latch) to 0x80156998 and clears the latch, then for each button bit but START sets a repeat pulse when the
- * bit is first held or has been held for 0.2 s since its last pulse. Ports enabled by or_enable are ORed into
- * the ANY words.
+ * Takes the input mutex. Refreshes the last-input tick when requested. Clears the ANY words (any_cur held, any_edge pressed,
+ * any_repeat repeat). While the suppress counter is nonzero it counts down and zeroes all game-side pad words and sticks.
+ * Otherwise, per port: scales the raw stick bytes by the calibration range into pad_axes, copies the held word and the press latch
+ * to the pad words (clearing the latch), then for each button bit but START sets a repeat pulse when the bit is first held or has
+ * been held for repeat_sec since its last pulse. Ports enabled by or_enable are ORed into the ANY words.
  *
  * ROM: 0x800C95DC (928 bytes)
- *
- * Native: the per-pad words are the arrays of the model (pad_calib, stickb, prev, latch, repeat, p1_cur_words, pad_axes, pad_repeat_ts, or_enable); the mutex is
- * the queue word of object_tree_chunk_word. A pad index is bounded by the four pads of the loop.
  */
 #include "native/types.h"
 #include "native/nat_lock_ids.h"
 
 void pp_controller_poll(void);
-static f32 pp_pad_stick_scale(f32 range, f32 calib, s32 raw);
+f32 pp_pad_stick_scale(f32 range, f32 calib, s32 raw);   /* input/pad_stick_scale.c */
 
 void pp_controller_poll(void)
 {
@@ -86,13 +81,3 @@ void pp_controller_poll(void)
     nat_lock_give(NAT_LOCK_INPUT);
 }
 
-static f32 pp_pad_stick_scale(f32 range, f32 calib, s32 raw)
-{
-    f32 v = ((f32)raw * range) / calib;
-
-    if (v < -range)
-        v = -range;
-    else if (range < v)
-        v = range;
-    return v;
-}

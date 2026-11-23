@@ -1,23 +1,17 @@
 /*
  * rumble_init_all — initialises the rumble motors of all four controller paks.
  *
- * Clears rumble, takes the pak lock, then for each of the four pak records (paks, 772 bytes each) that has a
- * pak present: clears its motor-on flag, calls osMotorInit and, when the motor accepts the stop command, clears
- * its motor-stopped flag. Releases the lock. Also holds the pak-queue helpers: the message queue at 0x801497D0 is
- * created on first use and works as the lock.
+ * Clears rumble.enabled, takes the pak lock, then for each of the four pak records that has a Rumble Pak: clears its request level,
+ * calls osMotorInit and, when the motor accepts the stop command, clears its motor-on flag. Releases the lock. The pak lock is
+ * created on first use.
  *
  * ROM: 0x800A13E8 (276 bytes)
- *
- * Native: the port records are paks[4] (PakState); the byte at +124 is the model's motorOn and the one at +125 its request level
- * (the original's names for the two are the other way round). The pak file system record (the record's bytes from +12) is copied
- * into an OSPfs object for the typed osMotorInit and __osMotorAccess and back (save/pak_pfs.h); the queue is the SI event queue.
  */
 #include "native/nat_idx.h"
 #include "native/nat_locks.h"
 #include "save/pak_pfs.h"
 
 
-static void rumble_pak_lock(void);
 void pp_rumble_init_all(void);
 
 static void rumble_pak_lock(void)
@@ -25,7 +19,6 @@ static void rumble_pak_lock(void)
     nat_pak_lock_take(0);   /* makes the Controller Pak lock on its first use */
 }
 
-/* rumble_init_all @ 0x800A13E8: motors of the ports that have a Rumble Pak are initialised (the stop command clears the motor-on flag) */
 void pp_rumble_init_all(void)
 {
     s32 i;

@@ -1,20 +1,14 @@
 /*
  * car_impact_feedback — starts and stops a car's impact and scrape sounds from its body forces.
  *
- * m is the car's audio model. For a crashed car it only resets the player's impact state (impact_state_reset). Otherwise it
- * records the four corner forces and the centre force of the model into the player's impact table (impact_points + 120 * player,
- * via impact_point_record), takes the strongest flagged force and scales it (0x80124328, clamped to about 150..235), ages out
- * the stored points, and starts sound commands (snd_start_cmd) for the hit, with a random pitch in 48..61. While the car is
- * faster than 20 and a corner has body force, a looping scrape sound is started and later freed (snd_free) after a delay;
- * a change of collision kind (1 to 4) plays one of three further sounds.
+ * `m` is the car. For a crashed car it only resets the player's impact state (impact_state_reset). Otherwise it records the four
+ * corner forces and the centre force into the player's impact points (impact_point_record), takes the strongest flagged force and
+ * scales it (clamped to about 150..235), ages out the stored points, and starts sound commands (snd_start_cmd) for the hit, with a
+ * random pitch in 48..61. While the car is faster than 20 and a corner has body force, a looping scrape sound is started and later
+ * freed (snd_free) after a delay; a change of collision kind (1 to 4) plays one of three further sounds.
  *
  * ROM: 0x800DEF68 (2976 bytes)
  * dc-direct: impact_point_record=physics/impact_point_record.c, impact_state_reset=physics/impact_state_reset.c
- *
- * Native: the player's impact and scrape state is the model's own tables, indexed by player: impact_points (five points a player),
- * impact_scrape_state, impact_snd_handle, impact_scrape_timers (the scrape timer), impact_hit_time and impact_kind_time; the car's body
- * forces are members of the car. impact_point_record, pp_impact_state_reset, pp_snd_start_cmd and pp_snd_free are direct calls of the
- * converted functions. The random pitch advances the shared seed once per sound, as the original does.
  */
 #include "native/nat_idx.h"
 #include "native/types.h"
@@ -42,7 +36,7 @@ static s32 rand_pitch(void)
     return pp_f2i_s32(((f32)r * 13.0f) / 32768.0f + 48.0f);
 }
 
-/* body force corner k of the car (a vector of three floats; the first member is what the callee is given the address of) */
+/* the body force of corner k of the car (a vector of three floats) */
 static const f32 *body_force(const Car *m, s32 k)
 {
     switch (k) {
@@ -58,7 +52,6 @@ static f32 absf(f32 v)
     return v < 0.0f ? -v : v;
 }
 
-/* car_impact_feedback @ 0x800DEF68 */
 void car_impact_feedback(Car *m)
 {
     s32 player = m->slot;
@@ -94,11 +87,8 @@ void car_impact_feedback(Car *m)
     }
     clamped = 150.0f;
     forced = strongest * k_impact.hit_force_scale;
-    if (forced < 150.0f) {
-    } else if (forced > 235.0f) {
-        clamped = 235.0f;
-    } else {
-        clamped = forced;
+    if (!(forced < 150.0f)) {
+        clamped = forced > 235.0f ? 235.0f : forced;
     }
     pan_scale = k_impact_hit_volume_scale;
     volume = (clamped * 0.00390625f) * pan_scale;
@@ -130,11 +120,8 @@ void car_impact_feedback(Car *m)
             }
             clamped = 180.0f;
             forced = biggest * k_impact.scrape_force_scale;
-            if (forced < 180.0f) {
-            } else if (forced > 235.0f) {
-                clamped = 235.0f;
-            } else {
-                clamped = forced;
+            if (!(forced < 180.0f)) {
+                clamped = forced > 235.0f ? 235.0f : forced;
             }
             volume = clamped * 0.00390625f;
             half = biggest * 0.5f;

@@ -1,15 +1,11 @@
 /*
  * controls_map_apply — loads each local player's control bindings from their saved configuration.
  *
- * For each of the num_humans player records (players, 76 bytes) it picks a ten-byte configuration row: the default row
- * (0x8013C228) when mode is nonzero, else the player's row at ctrl_config + 10 * port. If the port's changed flag
- * (controls_changed[port]) is set it is cleared and the row is saved with profile_ctrl_config_set to the player's profile handle
- * (and to the per-port save slot default_car when there is no handle or mode is set). Finally each of the ten bindings of the
- * record (+0x18) is looked up from its configuration byte in the button table ctrl_button_table.
- *
- * Native: the rows are ctrl_config[port].values (the default row default_controls) of the model, the changed flags controls_changed, the player records
- * players[]; the ten bindings of a record are the ten consecutive words gas .. btn731 (+0x18..+0x3C, asserted below). profile_ctrl_config_set is a direct call
- * with the typed handle; its row argument is still the address of the row until that callee takes it typed (the save lane owns it).
+ * For each of the num_humans players it picks a ten-byte configuration row: the default row (default_controls) when `mode` is
+ * nonzero, else the row of the player's port in ctrl_config. If the port's changed flag (controls_changed[port]) is set it is
+ * cleared and the row is saved with profile_ctrl_config_set to the player's profile (and to the port's default_car entry when there
+ * is no profile or `mode` is set). Finally each of the ten bindings of the player record (gas .. btn731) is looked up from its
+ * configuration byte in the button table ctrl_button_table.
  *
  * ROM: 0x800D7E88 (496 bytes)
  * dc-direct: profile_ctrl_config_set=save/profile_ctrl_config_set.c
@@ -24,7 +20,7 @@ void pp_controls_map_apply(s32 mode);
 
 _Static_assert(offsetof(PlayerRec, btn731) - offsetof(PlayerRec, gas) == 9 * sizeof(u32), "the ten bindings of a player record are consecutive words");
 
-/* the player's port: byte 1 of the first word of the record (big-endian), the selector of its configuration row */
+/* the player's port, the selector of its configuration row */
 static u32 player_port(const PlayerRec *player)
 {
     return ((u32)player->car >> 16) & 0xFFu;

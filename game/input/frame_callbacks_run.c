@@ -1,8 +1,8 @@
 /*
  * frame_callbacks_run — runs the registered per-frame callbacks.
  *
- * If the callback table has not been initialised (s8 frame_callbacks is 0) it calls frame_callbacks_init, then calls
- * every nonzero entry of the callback pointer table 0x801551E8..0x80155210 (ten entries) in order.
+ * If the callback table has not been initialised (frame_callbacks.initialized is 0) it calls frame_callbacks_init, then calls every
+ * nonzero entry of the ten-entry callback table in order. The only callback ever registered is the pulsing text colour update.
  *
  * ROM: 0x800C9528 (104 bytes)
  */
@@ -16,8 +16,7 @@ void frame_callbacks_run(void);
 extern void pp_frame_callbacks_init(void);   /* boot/frame_callbacks_init.c */
 extern void pp_text_pulse_update(void);      /* frontend/text_pulse_update.c */
 
-/* The callback a table entry registers. The entries still hold the ROM address the registering code passes (frame_callback_add; the model keeps them as s32); the only one
- * ever registered is the pulsing text colour update (text_color_set), the one callee of the recorded sessions. */
+/* The function a table entry names. The entries hold the code id the registering code passes (frame_callback_add); the only one ever registered is the pulsing text colour update. */
 static FrameCallbackFn frame_callback_fn(u32 callback)
 {
     if (callback != 0x800947F0u)
@@ -25,8 +24,7 @@ static FrameCallbackFn frame_callback_fn(u32 callback)
     return pp_text_pulse_update;
 }
 
-/* Entry i of the callback table. The entries are the ROM addresses of the callbacks (frame_callback_fn turns one into the function); the model cuts the ten-word table where bigger blocks overlap it: entry 0 is a member of track_state_block, entries
- * 1..9 of frame_callbacks_1_9. */
+/* Entry i of the callback table: entry 0 is a member of track_state_block, entries 1..9 are frame_callbacks_1_9. */
 static u32 frame_callback(s32 i)
 {
     switch (NAT_IDX(i, 10)) {
@@ -35,7 +33,6 @@ static u32 frame_callback(s32 i)
     }
 }
 
-/* frame_callbacks_run @ 0x800C9528 */
 void frame_callbacks_run(void)
 {
     s32 i;

@@ -1,19 +1,14 @@
 /*
  * trk_poly_segment_test — tests a segment against one track polygon and returns the crossing point.
  *
- * p1 and p2 are the segment ends in world space, poly is a track polygon record (up to 15 vertex indices, run-length coded,
- * into the vertex table at g_verts; the polygon's nine frame values are scaled by 2^-14 into a 3x3 matrix, mat). Both
- * points are moved into the polygon's frame; if p1 is below the polygon plane or p2 above it the result is 0. Otherwise the segment
- * is cut at the plane, and the crossing is tested against every polygon edge. Returns 1 with the crossing point in out (world
- * space), -1 with the nearest edge point in vcOut when the crossing lies outside an edge by less than rad2 (and flag is not
- * positive), else 0. outIdx receives the polygon's last vertex index. The helpers are lsq, trk_edge_near (nearest point
- * on an edge), trk_vidx_decode (run-length vertex index list) and trk_poly_mat.
- *
- * Native: poly is a CollPoly record, the vertices and the index stream are typed views of the loaded collision data (g_verts, g_vidx:
- * loader-owned, the registry thunk gathers the entries the polygon names), the points and the results are float arrays. The helpers that
- * were private copies are the converted functions trk_vidx_decode (track), trk_poly_mat (track), trk_edge_near (race) and the math
- * functions mat3_mul_vec3 / vec3_mul_mat3, called directly. The index list holds up to 15 entries plus a run of 32 (idx[48]); an
- * index past it, or a vertex count below 2, is a fault (the original read its own frame there).
+ * p1 and p2 are the segment ends in world space, poly is a track polygon record (up to 15 vertex indices, run-length coded, into
+ * the vertex table `verts`; the polygon's nine frame values are scaled by 2^-14 into a 3x3 matrix, mat). Both points are moved into
+ * the polygon's frame; if p1 is below the polygon plane or p2 above it the result is 0. Otherwise the segment is cut at the plane,
+ * and the crossing is tested against every polygon edge. Returns 1 with the crossing point in out (world space), -1 with the nearest
+ * edge point in vc_out when the crossing lies outside an edge by less than rad2 (and flag is not positive), else 0. out_idx receives
+ * the polygon's last vertex index. The helpers are trk_edge_near (nearest point on an edge), trk_vidx_decode (run-length vertex
+ * index list) and trk_poly_mat. The index list holds up to 15 entries plus a run of 32 (idx[48]); an index past it, or a vertex
+ * count below 2, is a fault.
  *
  * ROM: 0x800AD734 (1452 bytes)  trk_poly_segment_test
  * ROM: 0x800AD4C8 (264 bytes)  trk_edge_near
@@ -45,8 +40,6 @@ static void vert_pos(const TrkVert *v, f32 *out)
     out[2] = (f32)((v->z << 5) + (v->w & 31)) * 0.03125f;
 }
 
-/* trk_poly_segment_test @ 0x800AD734: the segment p1..p2 against the polygon; 1 with the crossing in `out`, -1 with the nearest edge
- * point in `vc_out` (crossing outside an edge by less than rad2, flag not positive), else 0. */
 s16 pp_trk_poly_segment_test(const f32 *p1, const f32 *p2, f32 *out, const CollPoly *poly, s16 *out_idx, s32 flag, f32 *vc_out,
                              f32 *mat, f32 rad2, const TrkVert *verts, const u8 *vidx)
 {
@@ -138,6 +131,3 @@ s16 pp_trk_poly_segment_test(const f32 *p1, const f32 *p2, f32 *out, const CollP
     out[2] = out[2] + origin[2];
     return (s16)res;
 }
-
-/* The thunk gathers what the function reads from the state: the points and the polygon record, the index stream of the polygon, and
- * the vertices its indices name (the table itself is loader data of unknown length); results are written back by word. */

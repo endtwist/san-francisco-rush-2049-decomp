@@ -1,16 +1,14 @@
 /*
  * fe_screen_dispatch — runs the screen handler for the current front-end game state.
  *
- * Tests the game-state bits in gstate in order and calls one handler: 0x2 start-up screen, 0x40000000 title screen,
- * 0x4 after-title screen, 0x8 debug collision, 0x10 menu screen (first clears the mirror flag mirror_b and applies model
- * mirroring to resource slot 54), 0x2000, 0x20 player select, 0x40 mode select, 0x4000, 0x80 track select, 0x100,
- * 0x200 options menu input, 0x400, 0x800 audio options, 0x1000 video options, 0x4000000 (Controller Pak manager),
- * 0x8000000 (cheats). It then scrolls the screen point lists and runs pp_pak_note_scan(0, 0).
+ * Tests the game-state bits in gstate in order and calls one handler: 0x2 start-up screen, 0x40000000 Controller Pak check, 0x4
+ * after-title screen, 0x8 attract mode, 0x10 menu screen (first clears the mirror flag mirror_b and applies model mirroring to the
+ * resource slot of resource 54), 0x2000 records screen, 0x20 player select, 0x40 mode select, 0x4000 circuit screen, 0x80 track
+ * select, 0x100 car select, 0x200 options menu input, 0x400 main UI, 0x800 audio options, 0x1000 video options, 0x4000000 Controller
+ * Pak manager, 0x8000000 cheats. It then scrolls the screen point lists and runs pak_note_scan(0, 0). The online screens (opt-in)
+ * can run the frame instead through the two hooks below.
  *
  * ROM: 0x800FD238 (484 bytes)
- *
- * Native: every handler is a C function called directly (the front-end screens of the overlay, fe10_*.c and boot_*.c). The resource slot handle is returned
- * by one callee and handed to the next without being looked into.
  */
 #include "native/types.h"
 
@@ -43,7 +41,6 @@ extern void fe_car_screen(void);                   /* frontend/fe10_car.c */
 extern void fe_pak_screen(void);                   /* frontend/fe10_ptpak.c */
 extern void fe_cheats_screen(void);                /* frontend/fe10_cheats.c */
 
-/* fe_screen_dispatch @ 0x800FD238 */
 void fe_screen_dispatch(void)
 {
     s32 state;

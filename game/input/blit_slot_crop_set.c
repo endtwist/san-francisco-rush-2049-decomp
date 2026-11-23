@@ -1,8 +1,8 @@
 /*
  * blit_slot_crop_set — sets the four rectangle bounds of a sprite slot.
  *
- * Slot arg0 of the sprite slot table: +0x18 = arg1, +0x1A = arg3, +0x1C = arg2, +0x1E = arg4. A negative
- * argument selects a default: 0 for arg1 and arg3, the slot width (+0x12 or +0x10) minus 1 for arg2 and arg4.
+ * Slot `slot` of the sprite table gets t0 = arg1, s0 = arg3, t1 = arg2 and s1 = arg4. A negative argument selects a default: 0 for
+ * arg1 and arg3, the slot's height minus 1 for arg2 and its width minus 1 for arg4.
  *
  * ROM: 0x80094E00 (136 bytes)
  */
