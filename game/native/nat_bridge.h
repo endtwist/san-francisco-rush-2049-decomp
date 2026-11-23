@@ -54,23 +54,7 @@ void nat_bridge_car_state_save(int i, void *dst);
 void nat_bridge_car_state_restore(int i, const void *src);
 int nat_bridge_car_kind(int i);                         /* 2: human */
 
-/* the frame sync state the frame events of the display thread and the game thread's frame sync keep (frame_event_dispatch, frame_submit_and_poll_inputs) */
-int nat_bridge_fs_render(void);                         /* the render flag (gGameStateFlag) */
-void nat_bridge_fs_render_set(int v);
-int nat_bridge_fs_pending(void);                        /* the game thread is past the frame sync */
-int nat_bridge_fs_current(void);                        /* a frame was begun and not yet taken */
-void nat_bridge_fs_current_set(int v);
-void nat_bridge_frame_index_toggle(void);
-uint32_t nat_bridge_rsp_depth(void);                    /* frames the RSP queue holds */
-void nat_bridge_rsp_depth_add(int d);
-void nat_bridge_done_toggle(void);                      /* the gfx task done message's toggle */
-void nat_bridge_retraces_clear(void);                   /* fields since the last frame begin */
-void nat_bridge_retraces_inc(void);
-uint32_t nat_bridge_sc_fields(void);                    /* the scheduler's retrace count */
-void nat_bridge_sc_fields_inc(void);
-uint32_t nat_bridge_end_field(void);                    /* the retrace count the last frame end copied */
 uint32_t nat_bridge_game_frames(void);                  /* game_loop passes */
-void nat_bridge_go_flip(void);                          /* the race clock reached 0: GO (state 0x200000 -> 0x400000) */
 
 /* the main menu and the CHEATS screen the standalone start and the options of the app drive */
 int nat_bridge_cheat_code(int k, int *n, uint32_t held[20], uint32_t pressed[20]);   /* code record k: step count and the held / pressed controller bits of each step (game button bits); 0 when k is not a record */

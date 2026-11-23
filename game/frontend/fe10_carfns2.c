@@ -772,4 +772,3 @@ static const PPPortInfo e_stats = { "fe_car_stats", 0x8039E444u, "i", 'v', 32, t
 static const PPPortInfo e_sndrel = { "fe_car_snd_release", 0x80390D2Cu, "i", 'v', 32, t_sndrel, 'A' };
 static const PPPortInfo e_wheels = { "fe_car_wheels", 0x80390A28u, "ii", 'v', 32, t_wheels, 'A' };
 const PPPortInfo *const fe10_carfns2_entries[] = { &e_frame, &e_model, &e_snd, &e_tint, &e_stats, &e_wheels, &e_sndrel, NULL };
-const PPPortInfo *const fe10_carfns2_pending[] = { NULL };

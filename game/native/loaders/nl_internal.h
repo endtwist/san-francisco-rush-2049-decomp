@@ -55,9 +55,6 @@ struct NlRes {
 /* typed arrays: register an array of `n` records of `stride` file bytes at file offset `off` */
 void *nl_alloc(size_t n);       /* zeroed, aborts on failure */
 
-/* a file offset to a pointer into the blob (NULL when beyond the file) */
-static inline u8 *nl_blob_at(const NlRes *r, u32 off) { return off <= r->size ? r->blob + off : NULL; }
-
 /* the N64 address of a native pointer, or the fallback when it is not registered */
 u32 nl_n64_of(const NlRes *r, const void *p);
 

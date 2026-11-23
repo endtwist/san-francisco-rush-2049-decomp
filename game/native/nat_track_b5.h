@@ -88,14 +88,6 @@ static inline RoadSegV *nt_get_segs(u32 base, s32 n)
     return g;
 }
 
-/* The emulated frame of a converted function that still calls a registered callee with its own locals as arguments (the callee takes N64
- * addresses): the words the callee wrote are replayed at the addresses of the original's frame, size bytes below the stack pointer the call
- * started with, and read back from there into the native local. Registry thunks only; vanishes with the callee's native signature. */
-static inline u32 nt_frame_base(u32 size)
-{
-    return (pp_sp - size) & ~7u;
-}
-
 /* a vertex of the collision vertex table (8 bytes): three s16 with the fractional bits of the three coordinates packed in the w word
  * (x bits 10..14, y bits 5..9, z bits 0..4) */
 typedef struct VertV {
@@ -109,17 +101,6 @@ static inline void vert_pos(const VertV *v, f32 out[3])
     out[0] = (f32)((v->x << 5) + ((v->w & 31744) >> 10)) * 0.03125f;
     out[1] = (f32)((v->y << 5) + ((v->w & 992) >> 5)) * 0.03125f;
     out[2] = (f32)((v->z << 5) + (v->w & 31)) * 0.03125f;
-}
-
-/* a u16 of the emulated frame or of the state, and a window of floats that the callee replay may have changed */
-static inline u16 nt_ld_u16(u32 n64)
-{
-    return (u16)(nat_ld_u32(n64 & ~3u) >> (16 - 8 * (n64 & 2u)));
-}
-
-static inline void nt_reload_f32(f32 *p, s32 n)
-{
-    nat_ld_f32v(nat_map_n64(p), p, n);
 }
 
 /* The particles of a car's explosion pool (car_particle_pools[car]): four CarParticle records (the arrays car_particles_<car>, 84 bytes

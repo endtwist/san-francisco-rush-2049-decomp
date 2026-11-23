@@ -153,8 +153,6 @@ static inline void stats_tables_encode(const StatsTables *t, u8 *raw)
 
 /* the bases of the five tables of one container (N64 addresses) */
 typedef struct StatsBases { u32 a, b, c, d, e; } StatsBases;
-static inline StatsBases stats_bases_record(u32 rec) { StatsBases s = { rec + 140u, rec + 1292u, rec + 1548u, rec + 1644u, rec + 1668u }; return s; }
-static inline StatsBases stats_bases_global(void) { StatsBases s = { 0x80150F88u, 0x80151410u, 0x80151578u, 0x801515F8u, 0x80151618u }; return s; }
 
 static inline void stats_tables_get(const StatsBases *s, StatsTables *t, u8 *raw)
 {
@@ -179,22 +177,4 @@ static inline void stats_tables_put(const StatsBases *s, const StatsTables *t, c
     nat_bytes_put(s->e, raw + RR_A_BYTES + RR_B_BYTES + RR_C_BYTES + RR_D_BYTES, raw0 + RR_A_BYTES + RR_B_BYTES + RR_C_BYTES + RR_D_BYTES, RR_E_BYTES);
 }
 
-/* the owner table from / to the image (180 words at 0x80151690) */
-static inline void record_owners_get(RecordOwners *o, u8 *raw)
-{
-    unsigned i;
-    nat_bytes_get(0x80151690u, raw, 720);
-    for (i = 0; i < 180; i++)
-        ((u32 *)o->entry)[i] = rr_u32(raw, 4 * i);
-}
-
-static inline void record_owners_put(const RecordOwners *o, const u8 *raw0)
-{
-    u8 raw[720];
-    unsigned i;
-    memcpy(raw, raw0, 720);
-    for (i = 0; i < 180; i++)
-        rw_u32(raw, 4 * i, ((const u32 *)o->entry)[i]);
-    nat_bytes_put(0x80151690u, raw, raw0, 720);
-}
 #endif

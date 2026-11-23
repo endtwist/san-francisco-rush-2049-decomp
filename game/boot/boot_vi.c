@@ -94,9 +94,6 @@ void bv_mode_build(void)
 /* 0x800013C0: gScTimeEnabled = 1;  0x800013DC: = 0 */
 void bv_time_enable(void)  { gScTimeEnabled = 1; }
 void bv_time_disable(void) { gScTimeEnabled = 0; }
-/* 0x800013D4, 0x800013EC, 0x800014E8, 0x80001534, 0x80001570, 0x800015AC,
- * 0x800015B4, 0x800015E4: `jr ra` (empty in the ROM; 0x800015DC, also empty, is dead and has no port) */
-void bv_empty(void) { }
 /* 0x800014F0 (f32 seconds): deadline = now + trunc(seconds * fields/s);
  * gViAccumTotal = now */
 void bv_deadline_set(f32 secs)

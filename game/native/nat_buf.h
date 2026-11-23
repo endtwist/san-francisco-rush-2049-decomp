@@ -140,16 +140,6 @@ static inline u32 nat_local_addr(void *p, u32 size)
     return n64;
 }
 
-/* A local byte array (a name key, a string buffer) handed to a callee that takes an N64 address: the run holds the bytes in N64 order, so a callee that copies it
- * a word at a time (strncpy) and one that reads it a byte at a time agree. (nat_local_addr is for structs and arrays of words: their aligned words are host values.) */
-static inline u32 nat_local_bytes(void *p, u32 size)
-{
-    u32 n64 = nat_local_slot(size);
-
-    nat_foreign_add(n64, size, p, size, 0, 0, "local bytes");
-    return n64;
-}
-
 /* A local array of a converted function that the original kept in its emulated frame (PP_FRAME(_fp, frame_size); the array at _fp + off) and
  * passes to a callee that still takes an N64 address. The local gets the address the original's frame slot had (the harness's stack pointer
  * at entry, so the arguments of the replayed callee calls are the recorded ones), and the callee's recorded writes into that frame land in it

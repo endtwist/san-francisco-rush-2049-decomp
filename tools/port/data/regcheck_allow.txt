@@ -12,13 +12,11 @@
 # validated on the oracle against the ROM's live-in registers / v0) and delete
 # the line. The check fails on any disagreement not listed here.
 # ---- baseline (regcheck.py --baseline): open disagreements, each a worklist item
-CALLSIG 0x800D197C hand_adapters.c # call "ifiiiii" vs registry port "ifiii" (more args)
 # ---- INLSIG: reviewed, not the dangerous class
 # The ROM routine at these addresses is `jr ra; nop` (reads no argument register:
 # tools/port2/ui/mipsdis.py --args ADDR), registered as a no-argument port; the decomp
 # source's helper of that name (a body the ROM inlined into the caller) takes a
 # parameter the caller supplies. The caller's validation covers the inlined body.
-INLSIG 0x800F7A98 track_coin_collected.c # native signature (player, default owner, reference car, bit: the thunk gathers the four typed objects from the two image words); not an inlined copy of the ROM routine
 INLSIG 0x800AD734 trk_poly_segment_test.c # native signature (11 typed parameters: the thunk reads the polygon, vertices and index runs from the image); not an inlined copy of the ROM routine
 INLSIG 0x800F42C8 circuit_code_build.c # native signature (the output word and the owner chain built by the thunk from players[current].handle); not an inlined copy of the ROM routine
 

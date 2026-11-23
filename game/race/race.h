@@ -107,7 +107,6 @@ extern "C" {
 
 static inline u32 race_car(int i)  { return RACE_CAR_BASE + (u32)i * RACE_CAR_STRIDE; }
 static inline u32 race_rec(int s)  { return RACE_REC_BASE + (u32)s * RACE_REC_STRIDE; }
-static inline u32 race_cp(int c)   { return RACE_CP_TABLE + (u32)c * RACE_CP_STRIDE; }
 
 /* ---- hooks for callees owned by other subsystems ------------------------
  * Every hook defaults to a loud stub (GC_STUB, prints once). */

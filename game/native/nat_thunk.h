@@ -83,55 +83,5 @@ static inline const ProfileOwner *nat_profile_owner_view(u32 slot)
     return ow;
 }
 
-/* Writes the profile of a view back to the state: the words of the image that differ from the serialized profile are stored (a writer of the profile calls this
- * after the function; the reader views never need it). */
-static inline void nat_profile_store(const ProfileOwner *owner)
-{
-    const ProfileResource *rs;
-    u8 bytes[NL_PROFILE_SIZE];
-    u32 i;
-
-    if (owner == NULL || owner->object == NULL || owner->object->resource == NULL || owner->object->resource->fields == NULL)
-        return;
-    rs = owner->object->resource;
-    nl_profile_serialize(rs->fields, bytes, sizeof bytes);
-    for (i = 0; i < NL_PROFILE_SIZE; i += 4) {
-        u32 w = (u32)bytes[i] << 24 | (u32)bytes[i + 1] << 16 | (u32)bytes[i + 2] << 8 | bytes[i + 3];
-
-        if (w != nat_peek_u32(rs->fields_n64 + i))
-            nat_poke_u32(rs->fields_n64 + i, w);
-    }
-}
-
-/* The same chain from the object (the word the slot holds): ProfileObject -> resource -> NlProfile. NULL for object 0. A handle of 0
- * gives an object with no resource. */
-static inline const ProfileObject *nat_profile_object_view(u32 obj)
-{
-    ProfileObject *ob;
-    ProfileResource *rs;
-    NlProfile *pf;
-    u32 handle, fields, i;
-    u8 bytes[NL_PROFILE_SIZE];
-
-    if (obj == 0)
-        return NULL;
-    ob = (ProfileObject *)calloc(1, sizeof *ob);
-    handle = nat_peek_u32(obj + 44);
-    if (handle == 0)
-        return ob;
-    rs = (ProfileResource *)calloc(1, sizeof *rs);
-    pf = (NlProfile *)calloc(1, sizeof *pf);
-    fields = nat_peek_u32(handle);
-    for (i = 0; i < NL_PROFILE_SIZE; i += 4) {
-        u32 w = fields ? nat_peek_u32(fields + i) : 0;
-        bytes[i] = (u8)(w >> 24); bytes[i + 1] = (u8)(w >> 16); bytes[i + 2] = (u8)(w >> 8); bytes[i + 3] = (u8)w;
-    }
-    nl_profile_parse(pf, bytes, sizeof bytes);
-    rs->fields = fields ? pf : NULL;
-    rs->fields_n64 = fields;
-    ob->note_n64 = nat_peek_u32(obj + 8);
-    ob->resource = rs;
-    return ob;
-}
 #endif
 #endif

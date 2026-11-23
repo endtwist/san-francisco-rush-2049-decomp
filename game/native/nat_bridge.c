@@ -171,29 +171,7 @@ void nat_bridge_car_state_restore(int i, const void *src)
 
 int nat_bridge_car_kind(int i) { return cars[NAT_IDX(i, CAR_COUNT)].kind; }
 
-int nat_bridge_fs_render(void) { return gGameStateFlag; }
-void nat_bridge_fs_render_set(int v) { gGameStateFlag = (u8)v; }
-int nat_bridge_fs_pending(void) { return unk_80035471.unk_0_0_; }
-int nat_bridge_fs_current(void) { return unk_80035470.unk_0_0; }
-void nat_bridge_fs_current_set(int v) { unk_80035470.unk_0_0 = (s8)v; }
-void nat_bridge_frame_index_toggle(void) { frameidx = (s8)(frameidx ^ 1); }
-uint32_t nat_bridge_rsp_depth(void) { return frame_events_pending; }
-void nat_bridge_rsp_depth_add(int d) { frame_events_pending = frame_events_pending + (u32)d; }
-void nat_bridge_done_toggle(void) { arr_80116198[6].unk_4 = arr_80116198[6].unk_4 ^ 1; }
-void nat_bridge_retraces_clear(void) { unk_80151AE0 = 0; }
-void nat_bridge_retraces_inc(void) { unk_80151AE0 = unk_80151AE0 + 1; }
-uint32_t nat_bridge_sc_fields(void) { return sched.retrace_count; }
-void nat_bridge_sc_fields_inc(void) { sched.retrace_count = sched.retrace_count + 1u; }
-uint32_t nat_bridge_end_field(void) { return (uint32_t)ticks_02EB98; }
 uint32_t nat_bridge_game_frames(void) { return unk_80142AFC; }
-
-void nat_bridge_go_flip(void)
-{
-    u32 gs = gstate;
-
-    if ((gs & 0x200000u) && race_clock >= 0.0f)
-        gstate = (gs & ~0x200000u) | 0x400000u;
-}
 
 int nat_bridge_cheat_code(int k, int *n, uint32_t held[20], uint32_t pressed[20])
 {
