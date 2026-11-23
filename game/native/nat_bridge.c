@@ -271,3 +271,8 @@ void nat_bridge_unlock_recompute(void)
 {
     unl_recompute();
 }
+
+uint32_t nat_bridge_sched_task_address(const void *sched_task)
+{
+    return nat_map_n64(&((const OSScTask *)sched_task)->task_type);
+}

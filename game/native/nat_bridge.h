@@ -27,6 +27,8 @@ typedef struct NatBridgeCar {
     float race_dist;
 } NatBridgeCar;
 
+/* the address word of the OSTask inside a scheduler task record (the frame the renderer reads through the model's address view) */
+uint32_t nat_bridge_sched_task_address(const void *sched_task);
 int nat_bridge_num_cars(void);                          /* cars in the race, 0..8 */
 int nat_bridge_player_car(void);                        /* car index of the first local player */
 void nat_bridge_car(int i, NatBridgeCar *o);

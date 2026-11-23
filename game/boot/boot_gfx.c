@@ -19,6 +19,7 @@
 #include "native/nat.h"
 #include "native/nat_queues.h"
 #include "native/nat_sndnode.h"
+#include "native/nat_event.h"
 #include "boot.h"
 void pp_heap_block_use_count_adjust(void *payload, s32 decrement);
 u32 pp_heap_alloc(Heap *heap, u32 size);
@@ -36,36 +37,6 @@ void nat_snd_lock_create(void);   /* game/native/nat_host.c: the sound command l
 
 typedef SndNode SndSource;
 typedef heap_800992AC_384 SndEventSlot;
-
-/* the free list of event slots (header: indirect byte, doubly byte, count, head, tail words; the slots link through link_next / link_prev) is
- * direct and doubly linked (event_free_list_init): the slot goes in front of `before`, or at the tail when `before` is NULL */
-static SndEventSlot *event_slot_at(u32 address)
-{
-    return address != 0 ? (SndEventSlot *)nat_obj_at(NAT_SID_heap_800992AC_384, address) : NULL;
-}
-
-static void event_free_insert_before(SndEventSlot *slot, SndEventSlot *before)
-{
-    if (before != NULL) {
-        SndEventSlot *prev = event_slot_at(before->link_prev);
-        if (prev != NULL)
-            prev->link_next = slot;
-        else
-            event_free_list.head = nat_map_n64(slot);
-        slot->link_prev = before->link_prev;
-        before->link_prev = nat_map_n64(slot);
-    } else {
-        SndEventSlot *tail = event_slot_at(unk_80149814);
-        slot->link_prev = unk_80149814;
-        if (tail != NULL)
-            tail->link_next = slot;
-        else
-            event_free_list.head = nat_map_n64(slot);
-        unk_80149814 = nat_map_n64(slot);
-    }
-    slot->link_next = before;
-    unk_8014980C = unk_8014980C + 1;
-}
 
 static SndSource *source_slot(u32 table, s32 index)
 {
@@ -200,7 +171,7 @@ void bg_gfx_init(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6, u32 s7)
         slot->handle = (u32)i;
         slot->busy = 1;
         slot->active = 0;
-        event_free_insert_before(slot, event_slot_at(event_free_list.head));
+        event_list_insert_before(unk_80149808, unk_80149809, &unk_8014980C, &event_free_list.head, &unk_80149814, slot, event_node_at(event_free_list.head));
     }
     pp_snd_listener_voice_pools_init(a3, s4, f5, f6, s7);
     snd_manager.running = 1;
