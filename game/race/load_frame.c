@@ -15,11 +15,8 @@
  *
  * dc-direct: 0x800ADD58=game/track/world_raycast.c
  */
-#include "runtime/pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "native/nat_buf.h"
 
 u32 world_raycast_at(const f32 start[3], f32 end[3], f32 mat[9], f32 radius, s32 snap, s32 skipType);   /* track/world_raycast.c */
 

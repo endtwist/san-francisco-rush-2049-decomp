@@ -15,12 +15,9 @@
  * data word = the velocity vector, AngleVec); the scene-node record is models[]. rotateuv is still a registry call that takes
  * the address of the scaled angles: they go through the frame slot of the unconverted port (16-byte frame, offset 0; audio/nat_frame.h).
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_args.h"
 #include "native/nat_bounds.h"
-#include "audio/nat_frame.h"
 void pp_rotateuv(const f32 *angles, f32 *mat);
 void effect_node_free(EffectNode *node, s32 unlink);
 void scene_node_hide(s32 node, s32 mode, u32 views);
@@ -99,11 +96,3 @@ void pp_track_prop_car_match_update(EffectNode *node, s16 on)
         scene_node_hide(handle, 0, 15);
     }
 }
-
-PPRet pp_thunk_track_prop_car_match_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_track_prop_car_match_update((EffectNode *)nat_obj_at(NAT_SID_EffectNode, a[0].v.i), (s16)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_track_prop_car_match_update = { "track_prop_car_match_update", 0x8010D680u, "ii", 'v', 32, pp_thunk_track_prop_car_match_update, 'g' };

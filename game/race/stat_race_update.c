@@ -10,12 +10,9 @@
  *
  * dc-direct: 0x800EF5B0=game/hud/RenameBlit.c
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 void pp_UpdateBlit(Blit *spr);
 void pp_RenameBlit(Blit *blit, const u8 *name, s32 preserve);   /* hud/RenameBlit.c */
-
 
 void stat_race_update(Blit *blt, s32 index, s32 hSize, s32 vSize);
 
@@ -49,18 +46,3 @@ void stat_race_update(Blit *blt, s32 index, s32 hSize, s32 vSize)
     }
     pp_UpdateBlit(blt);
 }
-
-PPRet pp_thunk_stat_race_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    {
-        Blit *blt = a[0].v.i ? (Blit *)nat_ptr(a[0].v.i) : NULL;
-        u32 info = blt ? nat_peek_u32(a[0].v.i + 8) : 0;     /* the texture record is a heap object: made from the image (the pointer word of the import is a token until then) */
-
-        if (info != 0)
-            blt->info = (BlitTexture *)nat_obj_at(NAT_SID_BlitTexture, info);
-        stat_race_update(blt, (s32)a[1].v.i, (s32)a[2].v.i, (s32)a[3].v.i);
-    }
-    return r;
-}
-const PPPortInfo pp_info_stat_race_update = { "stat_race_update", 0x800FE5B0u, "iiii", 'v', 32, pp_thunk_stat_race_update, 'g' };

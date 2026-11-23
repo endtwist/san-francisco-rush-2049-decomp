@@ -15,10 +15,7 @@
  * ROM: 0x800F8B70 (556 bytes)
  * Native: the results menu, the blit handles and the queue are the native globals; the effect nodes are the typed freelist.
  */
-#include "pp_rt.h"
-#include "native/types.h"
 #include "native/nat_locks.h"
-#include "native/nat.h"
 void RemoveBlit(Blit *blit);
 s32 split_views_setup_2p_narrow(s32 players);
 void pp_results_menu_boxes_set(s32 mode);
@@ -91,11 +88,3 @@ void pp_finish_state_alt(void)
         }
     }
 }
-
-PPRet pp_thunk_finish_state_alt(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_finish_state_alt();
-    return r;
-}
-const PPPortInfo pp_info_finish_state_alt = { "finish_state_alt", 0x800F8B70u, "", 'v', 32, pp_thunk_finish_state_alt, 'g' };

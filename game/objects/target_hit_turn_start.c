@@ -11,10 +11,8 @@
  * ROM: 0x8010DBB8 (324 bytes)
  * Native: Target and EffectNode records; the car is game_car[slot] (a slot outside the six cars is a fault).
  */
-#include "pp_rt.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
 EffectNode *effect_node_alloc(void);
 void mat3_rotate_y(f32 angle, f32 (*uv)[3]);
 s32 pp_car_sfx_play_at(s32 sound, s32 slot, const f32 *position, u8 mode);
@@ -45,11 +43,3 @@ void pp_target_hit_turn_start(Target *t)
     freelist = v;
     pp_car_sfx_play_at((u32)object_models[nat_idx(t->type, 131)].trackA, (s32)t->slot, t->soundPos, 2);
 }
-
-PPRet pp_thunk_target_hit_turn_start(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_target_hit_turn_start((Target *)nat_obj_at(NAT_SID_Target, a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_target_hit_turn_start = { "target_hit_turn_start", 0x8010DBB8u, "i", 'v', 32, pp_thunk_target_hit_turn_start, 'g' };

@@ -15,10 +15,6 @@
  *
  * dc-direct: 0x800B3FA4=game/frontend/text_width.c, 0x800BE6A4=game/frontend/text_strcpy.c, 0x800BE4F0=game/frontend/text_strcat.c, 0x800BE744=game/frontend/text_char_count.c
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_buf.h"
 #include "frontend/text_native.h"
 
 u8 *pp_text_strcpy(u8 *destination, const u8 *source);
@@ -84,24 +80,3 @@ void pp_text_ellipsize_to_width(u8 *dst, const u8 *src, s16 maxWidth)
     }
     pp_text_strcat(dst, buf);
 }
-
-PPRet pp_thunk_text_ellipsize_to_width(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    NatWin2 x;
-    u8 *d, *s;
-
-    nat_win2_open(&x, a[0].v.i, NAT_WIN, a[1].v.i, NAT_WIN, &d, &s);
-    nat_win_map(&x.w[0]);
-    if (!x.shared) {
-        nat_win_map(&x.w[1]);
-    }
-    pp_text_ellipsize_to_width(d, s, (s16)a[2].v.i);
-    if (!x.shared) {
-        nat_win_unmap(&x.w[1]);
-    }
-    nat_win_unmap(&x.w[0]);
-    nat_win2_close(&x);
-    return r;
-}
-const PPPortInfo pp_info_text_ellipsize_to_width = { "text_ellipsize_to_width", 0x800BE7BCu, "iii", 'v', 32, pp_thunk_text_ellipsize_to_width, 'g' };

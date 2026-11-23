@@ -10,10 +10,6 @@
  * ROM: 0x800DC794 (248 bytes)
  * dc-direct: UpdateBlit=hud/UpdateBlit.c
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_thunk.h"
 #include "hud/blit_native.h"
 
 void pp_ui_box_text_pair_set(UiBox *box, const u8 *first, const u8 *second);

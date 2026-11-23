@@ -10,10 +10,8 @@
  *
  * ROM: 0x800AC898 (60 bytes)
  */
-#include "pp_rt.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 s8 player_state_get(s32 index);
 
@@ -22,11 +20,3 @@ s8 player_state_get(s32 index)
 {
     return res_slots[NAT_IDX(index, 64)].loaded;
 }
-
-PPRet pp_thunk_player_state_get(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)(s32)player_state_get((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_player_state_get = { "player_state_get", 0x800AC898u, "i", 'i', 8, pp_thunk_player_state_get, 'g' };

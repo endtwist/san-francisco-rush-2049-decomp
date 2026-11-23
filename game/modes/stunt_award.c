@@ -16,9 +16,6 @@
  * score record, stunt_tricks[idx] the detector record that type 11 clears. The third argument is not used. A player outside the four records, or
  * a type outside 0..9 and 11 (the original read an uninitialised slot for 10 and indexed past its tables for the rest), is a fault (NAT_AT).
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat_bounds.h"
 #include "native/nat_stunt.h"
 
 void pp_stunt_award(s32 idx, s32 code, s32 hits);

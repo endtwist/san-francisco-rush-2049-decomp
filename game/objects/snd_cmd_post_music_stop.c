@@ -7,13 +7,8 @@
  *
  * ROM: 0x800C87F4 (104 bytes)
  */
-#include "pp_rt.h"
-#include "native/types.h"
 #include "native/nat_locks.h"
-#include "native/nat.h"
-#include "rom_calls.h"
 SndCmdSlot *pp_snd_cmd_alloc(void);
-
 
 void pp_snd_cmd_post_music_stop(void);
 
@@ -29,11 +24,3 @@ void pp_snd_cmd_post_music_stop(void)
     nat_lock_give(NAT_LOCK_SOUND);
     nat_snd_cmd_send(cmd);
 }
-
-PPRet pp_thunk_snd_cmd_post_music_stop(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_snd_cmd_post_music_stop();
-    return r;
-}
-const PPPortInfo pp_info_snd_cmd_post_music_stop = { "snd_cmd_post_music_stop", 0x800C87F4u, "", 'v', 32, pp_thunk_snd_cmd_post_music_stop, 'g' };

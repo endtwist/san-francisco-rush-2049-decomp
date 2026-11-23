@@ -25,16 +25,8 @@
  *
  * dc-direct: 0x800DC628=game/save/code_bits_begin.c, 0x800DC57C=game/save/code_bits_read.c, 0x800FDF88=game/race/race_record_begin.c, 0x800F34D8=game/modes/circuit_session_rebuild.c
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "native/nat_buf.h"
 #include "native/nat_profile_blk.h"
-#include "rom_calls.h"
-#include "modes/modes.h"
-#include "native/profile_types.h"
-#include "native/nat_thunk.h"
 #include "native/nat_profile_view.h"
 s32 pp_code_string_decode(const u8 *str);
 s32 pp_code_bits_begin(u32 a, u32 b);                         /* save/code_bits_begin.c */
@@ -116,17 +108,3 @@ s32 pp_circuit_code_apply(const u8 *code)
     pp_circuit_session_rebuild(current_player < 4 ? nat_profile_view_of(&view, players[current_player].profile) : NULL);
     return 1;
 }
-
-PPRet pp_thunk_circuit_code_apply(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    NatWin w;
-    const u8 *code = nat_win_open(&w, a[0].v.i, NAT_WIN);
-
-    nat_win_map(&w);
-    r.i = (u32)pp_circuit_code_apply(code);
-    nat_win_unmap(&w);
-    nat_win_close(&w);
-    return r;
-}
-const PPPortInfo pp_info_circuit_code_apply = { "circuit_code_apply", 0x800FE080u, "i", 'i', 32, pp_thunk_circuit_code_apply, 'g' };

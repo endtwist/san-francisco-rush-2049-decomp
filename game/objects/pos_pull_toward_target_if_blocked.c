@@ -12,10 +12,6 @@
  * vector is a local and vec3_normalize is called directly; the scratch result is a local matrix for world_raycast_at (the native entry
  * of world_raycast that takes native vectors).
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_buf.h"
 #include "rom_calls.h"
 u32 world_raycast_at(const f32 start[3], f32 end[3], f32 mat[9], f32 radius, s32 snap, s32 skipType);   /* track/world_raycast.c */
 f32 pp_vec3_normalize(f32 *v);   /* math/vec3_normalize.c */
@@ -39,11 +35,3 @@ s32 pp_pos_pull_toward_target_if_blocked(f32 *pos, const f32 *target)
     }
     return 0;
 }
-
-PPRet pp_thunk_pos_pull_toward_target_if_blocked(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_pos_pull_toward_target_if_blocked((f32 *)nat_ptr(a[0].v.i), (const f32 *)nat_ptr(a[1].v.i));
-    return r;
-}
-const PPPortInfo pp_info_pos_pull_toward_target_if_blocked = { "pos_pull_toward_target_if_blocked", 0x800C69C0u, "ii", 'i', 32, pp_thunk_pos_pull_toward_target_if_blocked, 'g' };

@@ -13,12 +13,8 @@
  * points at (the thunk makes it a view of the table's 32 bytes). `out` is a `u8 *` into a window of the caller's buffer (native/nat_buf.h, built by the
  * thunk). A bit index past the 32 bytes of the buffer, or a symbol index past the 32 bytes of the table, is a fault (nat_index).
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "native/nat_buf.h"
-#include "native/nat_thunk.h"
 
 void pp_code_string_encode(u8 *out);
 static s32 pp_code_bits_checksum(void);
@@ -86,32 +82,3 @@ void pp_code_string_encode(u8 *out)
     }
     out[n] = 0;
 }
-
-PPRet pp_thunk_code_string_encode(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    {
-        NatWin w;
-        u8 *out = nat_win_open(&w, a[0].v.i, 128);
-        u8 *tbl_token = code_symbols.chars;
-        u8 table[32];
-
-        /* the symbol table is data the model does not hold: a view of its 32 bytes for the call */
-        {
-            const u8 *view = nat_bytes_view(nat_map_n64(tbl_token), 32);
-
-            memset(table, 0, sizeof table);
-            if (view) {
-                memcpy(table, view, 32);
-                nat_foreign_remove(view);
-                free((void *)view);
-            }
-        }
-        code_symbols.chars = table;
-        pp_code_string_encode(out);
-        code_symbols.chars = tbl_token;
-        nat_win_close(&w);
-    }
-    return r;
-}
-const PPPortInfo pp_info_code_string_encode = { "code_string_encode", 0x800DC3F8u, "i", 'v', 32, pp_thunk_code_string_encode, 'g' };

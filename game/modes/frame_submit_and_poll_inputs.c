@@ -14,13 +14,8 @@
  * original copies into the pointer frame_dl_start. The queues are platform handles (nat_queues.h); the request is a NatFrameMsg local that
  * lives until the reply arrives (the display thread reads it while this thread waits), the reply message is not used.
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_queues.h"
-#include "rom_calls.h"
 #include "boot/boot_vi.h"
-#include "modes/modes.h"
 
 #undef process_inputs
 #undef frame_callbacks_run
@@ -50,11 +45,3 @@ void pp_frame_submit_and_poll_inputs(void)
     process_inputs();
     frame_callbacks_run();
 }
-
-PPRet pp_thunk_frame_submit_and_poll_inputs(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_frame_submit_and_poll_inputs();
-    return r;
-}
-const PPPortInfo pp_info_frame_submit_and_poll_inputs = { "frame_submit_and_poll_inputs", 0x800C9AE0u, "", 'v', 32, pp_thunk_frame_submit_and_poll_inputs, 'g' };

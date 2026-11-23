@@ -14,10 +14,7 @@
  *
  * dc-direct: 0x80095FD8=game/memory/heap_free.c, 0x80095EC0=game/memory/heap_poison.c
  */
-#include "pp_rt.h"
 #include "native/nat_idx.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_host.h"
 
 void stat_race_end(s32 index);
@@ -29,11 +26,3 @@ void stat_race_end(s32 index)
     heap_free(car_model_slots[nat_idx(index + 3, 32)].data, 0);
     nat_heap_lock_give();
 }
-
-PPRet pp_thunk_stat_race_end(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    stat_race_end((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_stat_race_end = { "stat_race_end", 0x800FE4ACu, "i", 'v', 32, pp_thunk_stat_race_end, 'g' };

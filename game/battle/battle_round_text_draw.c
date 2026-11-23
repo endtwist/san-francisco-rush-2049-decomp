@@ -15,12 +15,8 @@
  * strings handed to the text sprintf callee as their addresses. The text, font, colour and blit callees are called directly (under the harness NAT_CALL replays the
  * recorded registry call); text_sprintf has no native function (a ROM-only variadic) and stays a registry call.
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_host.h"
 #include "native/nat_bounds.h"
-#include "native/nat_str.h"
 #include "battle/src/battle_calls.h"
 
 extern s32 pp_text_font_set(s32 selection);                /* frontend/text_font_set.c */
@@ -77,11 +73,3 @@ s32 pp_battle_round_text_draw(Blit *rec)
     pp_text_depth_set(-1.0f);
     return 1;
 }
-
-PPRet pp_thunk_battle_round_text_draw(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)pp_battle_round_text_draw((Blit *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_battle_round_text_draw = { "battle_round_text_draw", 0x8010B5D0u, "i", 'i', 32, pp_thunk_battle_round_text_draw, 'o' };

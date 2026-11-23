@@ -15,12 +15,8 @@
  *
  * ROM: 0x800FDF88 (248 bytes)
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_bits.h"
-#include "native/nat_stage.h"
 #include "native/nat_profile_blk.h"
 
 void pp_pak_note_mark_dirty(PakNoteHandle *h, const void *range, u32 size);
@@ -44,11 +40,3 @@ void pp_race_record_begin(s32 arg0)
         rec[5] = 1;
     rec[7] = (u8)NAT_AT(circuit_difficulty, arg0);
 }
-
-PPRet pp_thunk_race_record_begin(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_race_record_begin((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_race_record_begin = { "race_record_begin", 0x800FDF88u, "i", 'v', 32, pp_thunk_race_record_begin, 'g' };

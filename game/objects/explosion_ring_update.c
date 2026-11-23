@@ -13,10 +13,8 @@
  *
  * ROM: 0x80090B68 (820 bytes)
  */
-#include "pp_rt.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
 void effect_node_free(EffectNode *node, s32 unlink);
 void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
 
@@ -74,11 +72,3 @@ void explosion_ring_update(EffectNode *node, s16 update)
         rec->delay = 0.0333333f;
     }
 }
-
-PPRet pp_thunk_explosion_ring_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    explosion_ring_update((EffectNode *)nat_ptr(a[0].v.i), (s16)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_explosion_ring_update = { "explosion_ring_update", 0x80090B68u, "ii", 'v', 32, pp_thunk_explosion_ring_update, 'g' };

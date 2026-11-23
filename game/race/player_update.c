@@ -18,9 +18,7 @@
  *
  * dc-direct: 0x800EB690=game/camera/init_camera_on_track.c, 0x800EB028=game/camera/setcamview.c, 0x80001578=runtime/shims/shims.c
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 
 void race_player_update(void);
@@ -223,11 +221,3 @@ void race_player_update(void)
         mat3_copy(&rec->dr_uvs_tilt_00, obj->m);
     }
 }
-
-PPRet pp_thunk_race_player_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    race_player_update();
-    return r;
-}
-const PPPortInfo pp_info_race_player_update = { "CheckCameraView", 0x800EB90Cu, "", 'v', 32, pp_thunk_race_player_update, 'h' };

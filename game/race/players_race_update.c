@@ -6,10 +6,7 @@
  *
  * ROM: 0x800D5050 (148 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "rom_calls.h"
 #undef car_reckon_snapshot   /* the converted function, called directly */
 void car_reckon_snapshot(Car *object);
 #include "race/native_bound.h"
@@ -25,11 +22,3 @@ void pp_players_race_update(void)
             car_reckon_snapshot(&cars[i]);
     }
 }
-
-PPRet pp_thunk_players_race_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_players_race_update();
-    return r;
-}
-const PPPortInfo pp_info_players_race_update = { "players_race_update", 0x800D5050u, "", 'v', 32, pp_thunk_players_race_update, 'g' };

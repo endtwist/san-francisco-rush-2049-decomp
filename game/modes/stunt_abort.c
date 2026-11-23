@@ -11,10 +11,6 @@
  * Native: the private copy of stunt_award is nat_stunt_award (native/nat_stunt.h); stunt_scores[idx] / stunt_tricks[idx] are the score and
  * detector records. The memset clears the whole native detector record. A player outside the four records is a fault (NAT_AT).
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
 #include "native/nat_stunt.h"
 
 void pp_stunt_abort(s32 idx);

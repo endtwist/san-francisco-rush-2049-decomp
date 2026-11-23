@@ -8,10 +8,8 @@
  *
  * ROM: 0x800F2718 (368 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_bounds.h"
-#include "native/nat.h"
 void pp_menu_input_sound_play(s32 arg0);
 void pp_ui_box_release(UiBox *box);
 void pp_results_screen_mode_set(s32 mode);
@@ -49,11 +47,3 @@ void pp_unlocks_msg_update(void)
             pp_results_screen_mode_set(0);
     }
 }
-
-PPRet pp_thunk_unlocks_msg_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_unlocks_msg_update();
-    return r;
-}
-const PPPortInfo pp_info_unlocks_msg_update = { "unlocks_msg_update", 0x800F2718u, "", 'v', 32, pp_thunk_unlocks_msg_update, 'g' };

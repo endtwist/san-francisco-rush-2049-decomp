@@ -13,9 +13,6 @@
  * pp_text_width and pp_text_sprintf (direct calls); the slot flags are video_options_slot_active[], the layout is video_options.name_box_*. The fixed labels
  * at 0x80122684 / 0x80122688 and the format at 0x8012267C are C string constants.
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_host.h"
 #include "native/nat_str.h"
 #include "render/rdl_text.h"
@@ -82,11 +79,3 @@ void pp_video_options_names_layout(void)
         video_options.name_box_label_x = (u32)x + wname + 5;
     }
 }
-
-PPRet pp_thunk_video_options_names_layout(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_video_options_names_layout();
-    return r;
-}
-const PPPortInfo pp_info_video_options_names_layout = { "video_options_names_layout", 0x800B8650u, "", 'v', 32, pp_thunk_video_options_names_layout, 'o' };

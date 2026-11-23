@@ -13,10 +13,6 @@
  * ROM: 0x80096288  res_debug_hook
  * Native: the font metrics are the loader's NlFontMetrics reached through text.bank, a pointer of the model (native/nat_font.h); the refresh helper of the original is nat_text_font_tables_refresh without its force branch (every caller passes 0).
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
 #include "native/nat_font.h"
 void pp_text_font_tables_refresh(s32 force);
 
@@ -28,12 +24,3 @@ u8 pp_object_type_byte3_get(void)
     nat_text_font_tables_refresh();
     return text.bank->hdr.b3;
 }
-
-PPRet pp_thunk_object_type_byte3_get(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    nat_font_attach();
-    r.i = pp_object_type_byte3_get();
-    return r;
-}
-const PPPortInfo pp_info_object_type_byte3_get = { "object_type_byte3_get", 0x800B3F28u, "", 'i', 8, pp_thunk_object_type_byte3_get, 'g' };

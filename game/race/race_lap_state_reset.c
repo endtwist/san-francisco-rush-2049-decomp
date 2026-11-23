@@ -9,10 +9,8 @@
  *
  * ROM: 0x800F7EB0 (140 bytes)
  */
-#include "pp_rt.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 void race_lap_state_reset(void);
 
@@ -31,11 +29,3 @@ void race_lap_state_reset(void)
             places[NAT_IDX(i, 3)].slot[NAT_IDX(j, 5)] = -1;
     }
 }
-
-PPRet pp_thunk_race_lap_state_reset(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    race_lap_state_reset();
-    return r;
-}
-const PPPortInfo pp_info_race_lap_state_reset = { "race_lap_state_reset", 0x800F7EB0u, "", 'v', 32, pp_thunk_race_lap_state_reset, 'g' };

@@ -18,13 +18,9 @@
  *
  * ROM: 0x80107AF4 (1000 bytes)
  */
-#include "pp_rt.h"
-#include "rom_calls.h"
 #undef hud_place_counter_draw   /* rom_calls.h names the callers' macro; this file defines the function */
 #include "native/nat_idx.h"
-#include "native/nat_stage.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_lock_ids.h"
 s32 pp_text_font_set(s32 selection);
 void pp_text_depth_set(f32 value);
@@ -99,11 +95,3 @@ s32 hud_place_counter_draw(void)
     pp_text_depth_set(-1.0f);
     return 1;
 }
-
-PPRet pp_thunk_hud_place_counter_draw(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)hud_place_counter_draw();
-    return r;
-}
-const PPPortInfo pp_info_hud_place_counter_draw = { "hud_place_counter_draw", 0x80107AF4u, "", 'i', 32, pp_thunk_hud_place_counter_draw, 'g' };

@@ -6,7 +6,6 @@
  *
  * ROM: 0x800F7644 (88 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 
 s32 pp_unl_any_track(s32 idx);
@@ -29,11 +28,3 @@ s32 pp_unl_any_track(s32 idx)
         }
     return found;
 }
-
-PPRet pp_thunk_unl_any_track(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_unl_any_track((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_unl_any_track = { "unl_any_track", 0x800F7644u, "i", 'i', 32, pp_thunk_unl_any_track, 'g' };

@@ -14,10 +14,6 @@
  *
  * ROM: 0x800AD4C8 (264 bytes)
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_args.h"
 #include "rom_calls.h"
 
 s32 trk_edge_near(const f32 *e, const f32 *p, f32 *out, f32 tol);
@@ -47,19 +43,3 @@ s32 trk_edge_near(const f32 *e, const f32 *p, f32 *out, f32 tol)
     ox = out[0];
     return tol <= oz * oz + ox * ox ? 0 : 1;
 }
-
-PPRet pp_thunk_trk_edge_near(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    f32 e[3], p[3], o[3], *out = o;
-    u32 ae = a[0].v.i, ap = a[1].v.i, ao = a[2].v.i;
-    nat_ld_f32v(ae, e, 3);
-    nat_ld_f32v(ap, p, 3);
-    nat_ld_f32v(ao, o, 3);
-    if (ao == ae) out = e;           /* out is e or p: one object */
-    else if (ao == ap) out = p;
-    r.i = (u32)trk_edge_near(e, p, out, a[3].v.f);
-    nat_st_f32v(ao, out, 3);
-    return r;
-}
-const PPPortInfo pp_info_trk_edge_near = { "trk_edge_near", 0x800AD4C8u, "iiif", 'i', 32, pp_thunk_trk_edge_near, 'h' };

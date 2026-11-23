@@ -15,13 +15,8 @@
  *
  * dc-direct: 0x8008C074=render/poly_record_set.c, 0x8008C768=math/atan2f.c, 0x8008B3C8=math/vec3_length.c, 0x8008C544=math/vec3_mul_mat3_signed.c
  */
-#include "race/raceframe.h"
-#include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
 #include "native/ptr_placeholders.h"
 #include "render/car_native.h"
-#include "rom_calls.h"
 
 
 void poly_record_set(s32 record, s32 count, const Vec3 *positions, u16 parameter, const u32 *color, u16 flags, s32 indexed);

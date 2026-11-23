@@ -13,10 +13,6 @@
  * ROM: 0x80096288  res_debug_hook
  * Native: the font metrics are the loader's NlFontMetrics reached through text.bank, a pointer of the model (native/nat_font.h); the refresh helper of the original is nat_text_font_tables_refresh without its force branch (every caller passes 0).
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
 #include "native/nat_font.h"
 void pp_text_font_tables_refresh(s32 force);
 
@@ -28,12 +24,3 @@ u8 pp_text_glyph_height(void)
     nat_text_font_tables_refresh();
     return text.bank->hdr.b2;
 }
-
-PPRet pp_thunk_text_glyph_height(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    nat_font_attach();
-    r.i = pp_text_glyph_height();
-    return r;
-}
-const PPPortInfo pp_info_text_glyph_height = { "text_glyph_height", 0x800B3F00u, "", 'i', 8, pp_thunk_text_glyph_height, 'g' };

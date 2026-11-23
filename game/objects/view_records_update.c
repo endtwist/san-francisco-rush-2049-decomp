@@ -11,9 +11,7 @@
  *
  * ROM: 0x800B811C (256 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 void pp_hud_icons_task(void);
 void mat3_copy(const f32 *src, f32 *dst);
@@ -43,11 +41,3 @@ void pp_view_records_update(void)
     pp_hud_icons_task();
     pp_race_countdown_numbers_draw(countdown_value > 0);
 }
-
-PPRet pp_thunk_view_records_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_view_records_update();
-    return r;
-}
-const PPPortInfo pp_info_view_records_update = { "view_records_update", 0x800B811Cu, "", 'v', 32, pp_thunk_view_records_update, 'g' };

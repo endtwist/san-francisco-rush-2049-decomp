@@ -21,11 +21,3 @@ s16 pp_object_bytes23_sum(void)
         return (s16)(first + pp_object_type_byte3_get());
     }
 }
-
-PPRet pp_thunk_object_bytes23_sum(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)(s32)pp_object_bytes23_sum();
-    return r;
-}
-const PPPortInfo pp_info_object_bytes23_sum = { "object_bytes23_sum", 0x800B7128u, "", 'i', 16, pp_thunk_object_bytes23_sum, 'g' };

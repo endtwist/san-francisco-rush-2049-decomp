@@ -9,12 +9,8 @@
  *
  * dc-direct: 0x800A13E8=game/input/rumble_init_all.c
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "rom_calls.h"
 #include "race/native_bound.h"
-#include "input/input.h"
 void pp_car_sounds_stop(Car *car);
 
 void pp_players_frame_update(void);
@@ -29,11 +25,3 @@ void pp_players_frame_update(void)
     if (!(gstate & 8))
         pp_rumble_init_all();
 }
-
-PPRet pp_thunk_players_frame_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_players_frame_update();
-    return r;
-}
-const PPPortInfo pp_info_players_frame_update = { "players_frame_update", 0x800D5798u, "", 'v', 32, pp_thunk_players_frame_update, 'g' };

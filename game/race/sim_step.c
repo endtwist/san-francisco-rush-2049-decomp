@@ -16,13 +16,8 @@
  * dc-direct: 0x800E5D64=race/replay.c, 0x800CED3C=physics/pa_phase_a_tail.c, 0x800E681C=input/car_controls.c, 0x800E5C9C=physics/car_auto_clutch.c, 0x800C3578=modes/stunt_abort.c, 0x800C54F0=cars/car_respawn_start.c,
  * 0x800E56F8=cars/update_model.c, 0x800D5050=race/players_race_update.c, 0x800DEC8C=frontend/snd_listeners_update.c
  */
-#include <math.h>
-#include "runtime/pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "native/nat_idx.h"
-#include "rom_calls.h"
 
 #undef car_controls
 #undef car_auto_clutch

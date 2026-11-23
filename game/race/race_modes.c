@@ -12,13 +12,10 @@
  * Native: the points are route_pts->pts[] (RoadPoint) and the count map_net; the position is game_car[0].pos. The unset best index is the word of the original's
  * frame (a cell of the shadow stack), read and written back as the original does.
  */
-#include "runtime/pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "native/nat_idx.h"
 #include "audio/nat_frame.h"
-#include "race/race.h"
 
 void race_route_progress(void);
 

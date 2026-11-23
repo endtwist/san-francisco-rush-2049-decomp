@@ -14,9 +14,6 @@
  *
  * ROM: 0x80087A08 (10048 bytes)
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_gfx2d.h"
 void pp_ui_draw_flags_set(u32 mask);
 void pp_ui_draw_mode_set(s32 mode);
@@ -413,11 +410,3 @@ void pp_tex_image_load_emit(const u8 *image, u16 type, u16 siz, u16 width, u16 h
     ui_loaded_image = img;
     ui_loaded_tile = tile;
 }
-
-PPRet pp_thunk_tex_image_load_emit(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_tex_image_load_emit((const u8 *)nat_ptr(a[0].v.i), (u16)a[1].v.i, (u16)a[2].v.i, (u16)a[3].v.i, (u16)a[4].v.i, (u16)a[5].v.i, (u16)a[6].v.i, (u16)a[7].v.i, (u16)a[8].v.i, (u16)a[9].v.i, (s32)a[10].v.i);
-    return r;
-}
-const PPPortInfo pp_info_tex_image_load_emit = { "tex_image_load_emit", 0x80087A08u, "iiiiiiiiiii", 'v', 32, pp_thunk_tex_image_load_emit, 'g' };

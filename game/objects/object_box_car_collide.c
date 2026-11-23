@@ -18,14 +18,8 @@
  *
  * ROM: 0x8010C02C (696 bytes)
  */
-#include <stddef.h>
-#include "pp_rt.h"
 #undef object_box_car_collide   /* rom_calls.h names the callers' macro; this file defines the function */
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "native/nat_stage.h"
-#include "native/nat_thunk.h"
 #include "physics/movcoll_native.h"
 
 /* the four corner points of a car are twelve consecutive floats (Car.BODYR_0_x .. BODYR_3_z_120), the orientation nine (reckon_UV_00 .. _22) */
@@ -94,12 +88,3 @@ s32 pp_object_box_car_collide(const Target *object, const s16 *index, const void
     }
     return 0;
 }
-
-PPRet pp_thunk_object_box_car_collide(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    s16 slot = (s16)nt_rd16(a[1].v.i);
-    r.i = (u32)pp_object_box_car_collide((const Target *)nat_obj_at(NAT_SID_Target, a[0].v.i), &slot, NULL, NULL);
-    return r;
-}
-const PPPortInfo pp_info_object_box_car_collide = { "object_box_car_collide", 0x8010C02Cu, "iiii", 'i', 32, pp_thunk_object_box_car_collide, 'g' };

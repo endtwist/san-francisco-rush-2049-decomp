@@ -7,9 +7,7 @@
  * ROM: 0x800B2BDC (216 bytes)
  */
 #include <assert.h>
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 void effect_node_pool_init(void);
 
@@ -29,11 +27,3 @@ void effect_node_pool_init(void)
     freelist = NULL;
     effect_node_count = 0;
 }
-
-PPRet pp_thunk_effect_node_pool_init(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    effect_node_pool_init();
-    return r;
-}
-const PPPortInfo pp_info_effect_node_pool_init = { "effect_node_pool_init", 0x800B2BDCu, "", 'v', 32, pp_thunk_effect_node_pool_init, 'g' };

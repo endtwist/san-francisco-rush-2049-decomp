@@ -7,9 +7,7 @@
  *
  * ROM: 0x8038CA24 (236 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 
 void battle_player_reset(s32 player);
@@ -36,11 +34,3 @@ void battle_player_reset(s32 player)
     for (k = 0; k < 5; k++)
         lock->handle[k] = -1;
 }
-
-PPRet pp_thunk_battle_player_reset(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    battle_player_reset((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_battle_player_reset = { "battle_player_reset", 0x8038CA24u, "i", 'v', 32, pp_thunk_battle_player_reset, 'h' };

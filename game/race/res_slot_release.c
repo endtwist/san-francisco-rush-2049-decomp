@@ -10,12 +10,8 @@
  *
  * ROM: 0x80096130 (264 bytes)
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_host.h"
 #include "native/nat_idx.h"
-#include "rom_calls.h"
 void heap_free(void *payload, s32 tag);
 
 extern void (*race_load_spin_hook)(void);
@@ -45,11 +41,3 @@ void res_slot_release(s32 i)
     palette_tabs[i].pal = NULL;
     palette_tabs[i].count = 0;
 }
-
-PPRet pp_thunk_res_slot_release(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    res_slot_release((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_res_slot_release = { "res_slot_release", 0x80096130u, "i", 'v', 32, pp_thunk_res_slot_release, 'h' };

@@ -21,9 +21,7 @@
  * matrix and a translation), the source the object of id 0; the car is a CarData (scale_374, mph_F8_, the flags), its state a Car (throttle, rpm, respawn). The colour
  * word is a local and is stored into the three models (v3C). mat3_copy and mat3_scale are direct calls on the objects' matrices.
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 void mat3_copy(const f32 *src, f32 *dst);
 void mat3_scale(const f32 (*src)[3], f32 (*dst)[3], f32 scale);
@@ -161,11 +159,3 @@ void pp_car_exhaust_flames_update(s16 idx, s32 hidden)
         NAT_AT(models, (s16)mdl->model_nodes[3]).flags &= 2147483647u;
     }
 }
-
-PPRet pp_thunk_car_exhaust_flames_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_car_exhaust_flames_update((s16)a[0].v.i, (s32)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_car_exhaust_flames_update = { "car_exhaust_flames_update", 0x800930A4u, "ii", 'v', 32, pp_thunk_car_exhaust_flames_update, 'g' };

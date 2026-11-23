@@ -6,9 +6,7 @@
  *
  * ROM: 0x800E7DD0 (464 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "race/native_bound.h"
 
 s32 pp_race_all_finished_check(void);
@@ -52,11 +50,3 @@ s32 pp_race_all_finished_check(void)
         return (s16)roundover;
     return result;
 }
-
-PPRet pp_thunk_race_all_finished_check(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_race_all_finished_check();
-    return r;
-}
-const PPPortInfo pp_info_race_all_finished_check = { "race_all_finished_check", 0x800E7DD0u, "", 'i', 32, pp_thunk_race_all_finished_check, 'g' };

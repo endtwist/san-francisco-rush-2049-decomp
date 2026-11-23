@@ -16,12 +16,8 @@
  *
  * ROM: 0x800F54C0 (544 bytes)
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_profile_blk.h"
-#include "rom_calls.h"
 void pp_profile_stats_commit(ProfileRef *handle, u8 mode);
 
 void pp_race_distance_stats_commit(void);
@@ -56,11 +52,3 @@ void pp_race_distance_stats_commit(void)
         pp_profile_stats_commit(record->profile, (u8)refresh);
     }
 }
-
-PPRet pp_thunk_race_distance_stats_commit(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_race_distance_stats_commit();
-    return r;
-}
-const PPPortInfo pp_info_race_distance_stats_commit = { "race_distance_stats_commit", 0x800F54C0u, "", 'v', 32, pp_thunk_race_distance_stats_commit, 'g' };

@@ -18,7 +18,6 @@
  *
  * dc-direct: 0x8008D6B0=math/mat3_copy.c
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
 void (mat3_copy)(const f32 *src, f32 *dst);
@@ -74,11 +73,3 @@ void pp_anim_path_reset(s32 idx, AnimObj *cam)
         cam->m[2 * 3 + i] = key->scale[2] * cam->m[2 * 3 + i];
     }
 }
-
-PPRet pp_thunk_anim_path_reset(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_anim_path_reset((s32)a[0].v.i, (AnimObj *)nat_obj_at(NAT_SID_AnimObj, a[1].v.i));
-    return r;
-}
-const PPPortInfo pp_info_anim_path_reset = { "anim_path_reset", 0x800C085Cu, "ii", 'v', 32, pp_thunk_anim_path_reset, 'g' };

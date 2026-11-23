@@ -17,10 +17,8 @@
  * by the thunk). A byte of the buffer past its 32 bytes, or a character at or above the 200 table entries, is a fault (NAT_AT): the original read
  * the words behind them.
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_bounds.h"
-#include "native/nat_buf.h"
 
 s32 pp_code_string_decode(const u8 *str);
 static s32 pp_code_bits_checksum(void);

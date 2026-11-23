@@ -20,11 +20,6 @@
  * (TargetData: scene node of the coin model, matrix, position, spin, missing mask, number); the two helpers are the object and colour members of
  * the scene node (ModelRec.id, .v3C), the two colour words the rodata constants. The spin step is a local handed to rotateuv.
  */
-#include "pp_rt.h"
-#include "native/nat_idx.h"
-#include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_stage.h"
 #include "native/nat_host.h"
 #include "native/nat_level_obj.h"
 void scene_node_hide(s32 node, s32 mode, u32 views);
@@ -137,11 +132,3 @@ void pp_coin_object_update(EffectNode *node, s16 update)
     rate[2] = coin->spin[2] * tick_dt;
     (pp_rotateuv)(rate, coin->matrix);
 }
-
-PPRet pp_thunk_coin_object_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_coin_object_update((EffectNode *)nat_ptr(a[0].v.i), (s16)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_coin_object_update = { "coin_object_update", 0x8010E0FCu, "ii", 'v', 32, pp_thunk_coin_object_update, 'g' };

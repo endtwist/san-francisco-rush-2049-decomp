@@ -5,15 +5,12 @@ extern const PPPortInfo pp_info_pak_poll;
 extern const PPPortInfo pp_info_trk_poly_segment_test;
 extern const PPPortInfo pp_info_world_raycast;
 extern const PPPortInfo pp_info_blast_effect_spawn;
-extern const PPPortInfo pp_info_car_effects_update;
 extern const PPPortInfo pp_info_text_line_height;
 extern const PPPortInfo pp_info_text_font_set;
 extern const PPPortInfo pp_info_font_size_set;
 extern const PPPortInfo pp_info_text_draw_string;
-extern const PPPortInfo pp_info_playgame_state_change;
 extern const PPPortInfo pp_info_ghost_load_inflate;
 extern const PPPortInfo pp_info_profile_ctrl_config_set;
-extern const PPPortInfo pp_info_race_car_reset_check;
 extern const PPPortInfo pp_info_audio_options_exit;
 extern const PPPortInfo pp_info_mainui_ncols_update;
 extern const PPPortInfo pp_info_options_menu_setup;
@@ -35,15 +32,12 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_trk_poly_segment_test,
     &pp_info_world_raycast,
     &pp_info_blast_effect_spawn,
-    &pp_info_car_effects_update,
     &pp_info_text_line_height,
     &pp_info_text_font_set,
     &pp_info_font_size_set,
     &pp_info_text_draw_string,
-    &pp_info_playgame_state_change,
     &pp_info_ghost_load_inflate,
     &pp_info_profile_ctrl_config_set,
-    &pp_info_race_car_reset_check,
     &pp_info_audio_options_exit,
     &pp_info_mainui_ncols_update,
     &pp_info_options_menu_setup,

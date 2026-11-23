@@ -11,10 +11,6 @@
  * ROM: 0x800C1B60 (1188 bytes)  stunt_award
  * Native: the stunt award of the private copy is nat_stunt_award (native/nat_stunt.h, shared by the converted detector files); cars[idx].wheel_gap[] are the wheel load measures.
  */
-#include <math.h>
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat_bounds.h"
 #include "native/nat_stunt.h"
 
 void pp_stunt_detect_wheelie(s32 idx);

@@ -7,9 +7,7 @@
  *
  * ROM: 0x800E762C (228 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "race/native_bound.h"
 
 void pp_race_clock_preset(s32 t);
@@ -36,11 +34,3 @@ void pp_race_clock_preset(s32 t)
         car->clock = clock;
     }
 }
-
-PPRet pp_thunk_race_clock_preset(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pp_race_clock_preset((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_race_clock_preset = { "race_clock_preset", 0x800E762Cu, "i", 'v', 32, pp_thunk_race_clock_preset, 'o' };

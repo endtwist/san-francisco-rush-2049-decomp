@@ -16,13 +16,9 @@
  *
  * ROM: 0x800DB81C (2148 bytes)
  */
-#include "pp_rt.h"
-#include "native/types.h"
 #include "native/nat_locks.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_level_obj.h"
-#include "rom_calls.h"
 void pp_menu_input_sound_play(s32 arg0);
 void pp_pak_note_scan(u32 a0, u32 a1);
 
@@ -263,11 +259,3 @@ void pp_RaceStateMachine_Update(void)
         race_teardown();
     }
 }
-
-PPRet pp_thunk_RaceStateMachine_Update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_RaceStateMachine_Update();
-    return r;
-}
-const PPPortInfo pp_info_RaceStateMachine_Update = { "RaceStateMachine_Update", 0x800DB81Cu, "", 'v', 32, pp_thunk_RaceStateMachine_Update, 'o' };

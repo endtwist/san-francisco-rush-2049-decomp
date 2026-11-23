@@ -7,11 +7,8 @@
  *
  * ROM: 0x800D4D84 (120 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_idx.h"
-#include "rom_calls.h"
 #undef race_car_snapshot   /* rom_calls.h: the registry call macro of this function */
 
 void race_car_snapshot(s32 car_index, s32 unused);
@@ -35,11 +32,3 @@ void race_car_snapshot(s32 car_index, s32 unused)
     car->base_RWR_y = car->RWR[1];
     car->base_RWR_z = car->RWR[2];
 }
-
-PPRet pp_thunk_race_car_snapshot(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    race_car_snapshot((s32)a[0].v.i, (s32)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_race_car_snapshot = { "race_car_snapshot", 0x800D4D84u, "ii", 'v', 32, pp_thunk_race_car_snapshot, 'h' };

@@ -16,16 +16,10 @@
  *
  * dc-direct: 0x80091C04=audio/snd_free.c, 0x80091CA4=audio/snd_params_set.c, 0x80091E5C=audio/snd_volume_set.c, 0x80092360=audio/snd_play.c
  */
-#include <stddef.h>
-#include "pp_rt.h"
-#include "native/types.h"
 #include "native/nat_locks.h"
-#include "native/nat.h"
 #include "native/nat_idx.h"
 #include "native/nat_bounds.h"
-#include "race/raceframe.h"
 #include "audio/snd_layer.h"
-#include "rom_calls.h"
 
 #undef rf_car_surface_layers
 
@@ -144,14 +138,6 @@ void rf_car_surface_layers(Car *car)
     layer_stop(l, 0);
     layer_stop(l, 1);
 }
-
-PPRet pp_thunk_rf_car_surface_layers(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    rf_car_surface_layers((Car *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_rf_car_surface_layers = { "rf_car_surface_layers", 0x800DFBA0u, "i", 'v', 32, pp_thunk_rf_car_surface_layers, 'h' };
 
 /* the typed entry of rf_layer_update: layer k of the sound state takes the level and the style */
 void rf_layer_update(layers_t *layers, s32 k, f32 level, f32 style)

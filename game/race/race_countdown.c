@@ -16,9 +16,7 @@
  *
  * dc-direct: 0x80001578=runtime/shims/shims.c
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "race/native_bound.h"
 
 f32 pp_shim_viGetTimeToDeadline(void);   /* runtime/shims/shims.c: the time left to the frame deadline */

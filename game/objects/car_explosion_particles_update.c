@@ -14,10 +14,6 @@
  *
  * ROM: 0x80090FEC (2184 bytes)
  */
-#include "pp_rt.h"
-#include "native/nat_idx.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_track_b5.h"
 void effect_node_free(EffectNode *node, s32 unlink);
 void mat3_rotate_x(f32 angle, f32 (*uv)[3]);
@@ -142,11 +138,3 @@ void car_explosion_particles_update(EffectNode *obj, s16 mode)
         pool->timer = 0.0333333f;
     }
 }
-
-PPRet pp_thunk_car_explosion_particles_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    car_explosion_particles_update((EffectNode *)nat_ptr(a[0].v.i), (s16)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_car_explosion_particles_update = { "car_explosion_particles_update", 0x80090FECu, "ii", 'v', 32, pp_thunk_car_explosion_particles_update, 'g' };

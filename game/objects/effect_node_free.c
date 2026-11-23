@@ -8,9 +8,7 @@
  *
  * ROM: 0x8009079C (260 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 void scene_node_hide(s32 node, s32 mode, u32 views);
 
 void effect_node_free(EffectNode *node, s32 unlink);
@@ -39,11 +37,3 @@ void effect_node_free(EffectNode *node, s32 unlink)
     if (effect_node_peak < effect_node_count)
         effect_node_peak = effect_node_count;
 }
-
-PPRet pp_thunk_effect_node_free(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    effect_node_free((EffectNode *)nat_ptr(a[0].v.i), (s32)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_effect_node_free = { "effect_node_free", 0x8009079Cu, "ii", 'v', 32, pp_thunk_effect_node_free, 'g' };

@@ -16,12 +16,9 @@
  *
  * dc-direct: 0x800B0F68=audio/res_palette_find.c
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_thunk.h"
-#include "audio/nat_frame.h"
 void effect_node_free(EffectNode *node, s32 unlink);
 
 /* the strings the model name is searched for (ROM data at 0x80121DA0 / DA4 / DA8) */
@@ -73,11 +70,3 @@ void pp_track_prop_sound_init(EffectNode *obj, s16 mode)
     obj->callback = CB_TEXTURE_ANIM_STEP;
     obj->value = 0.0f;
 }
-
-PPRet pp_thunk_track_prop_sound_init(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_track_prop_sound_init((EffectNode *)nat_obj_at(NAT_SID_EffectNode, a[0].v.i), (s16)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_track_prop_sound_init = { "track_prop_sound_init", 0x8010D85Cu, "ii", 'v', 32, pp_thunk_track_prop_sound_init, 'g' };

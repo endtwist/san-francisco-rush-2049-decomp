@@ -15,10 +15,7 @@
  *
  * dc-direct: 0x8008D6B0=math/mat3_copy.c
  */
-#include "pp_rt.h"
 #include "native/nat_idx.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "render/car_native.h"
 s32 visual_part_show_set(const s16 *object, s32 show, s32 part);
 void (mat3_copy)(const f32 *src, f32 *dst);
@@ -78,11 +75,3 @@ void car_anim_slot_update(CarSlot *record, s16 mode)
             models[nat_idx(record->handle, 600)].flags &= 2147483647u;
     }
 }
-
-PPRet pp_thunk_car_anim_slot_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    car_anim_slot_update(car_slot_at(a[0].v.i), (s16)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_car_anim_slot_update = { "car_anim_slot_update", 0x80091874u, "ii", 'v', 32, pp_thunk_car_anim_slot_update, 'g' };

@@ -12,9 +12,6 @@
  * Native: the entry is an event node (EventNode: handle at +8, busy +12, active +13); the two list operations are the
  * event list helpers of nat_event.h on the list headers of the model (as in event_post).
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_event.h"
 
 void pp_event_free(EventNode *ev);
@@ -30,11 +27,3 @@ void pp_event_free(EventNode *ev)
     pp_list_insert_before((NatList *)&event_free_list, ev, event_free_list.head);
     ev->busy = 1;
 }
-
-PPRet pp_thunk_event_free(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_event_free((EventNode *)nat_obj_at(NAT_SID_EventNode, a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_event_free = { "event_free", 0x80098874u, "i", 'v', 32, pp_thunk_event_free, 'g' };

@@ -10,11 +10,8 @@
  * ROM: none (C helper)  PointInDir
  * Native: Target and EffectNode records; PointInDir was LookInDir on the matrix local (its callee fills the local, which then goes to the target by mat3_copy).
  */
-#include "pp_rt.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_buf.h"
 EffectNode *effect_node_alloc(void);
 void LookInDir(const f32 *dir, f32 (*m)[3]);
 void mat3_copy(const f32 *src, f32 *dst);
@@ -45,11 +42,3 @@ void pp_target_visual_start(Target *t)
     freelist = v;
     pp_car_sfx_play_at((u32)info->trackA, (s32)t->slot, t->soundPos, 2);
 }
-
-PPRet pp_thunk_target_visual_start(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_target_visual_start((Target *)nat_obj_at(NAT_SID_Target, a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_target_visual_start = { "target_visual_start", 0x8010E72Cu, "i", 'v', 32, pp_thunk_target_visual_start, 'g' };

@@ -13,10 +13,7 @@
  *
  * ROM: 0x8038A408 (1220 bytes)
  */
-#include <math.h>
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/ptr_placeholders.h"
 
@@ -130,11 +127,3 @@ void battle_scorch_place(const f32 *pos, s32 car)
     }
     poly_record_set(record_index(NAT_AT(ring->mark, idx)), 0, (const Vec3 *)corner, 0, scorch_fade, 0x60F, 0);
 }
-
-PPRet pp_thunk_battle_scorch_place(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    battle_scorch_place((const f32 *)nat_ptr(a[0].v.i), (s32)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_battle_scorch_place = { "battle_scorch_place", 0x8038A408u, "ii", 'v', 32, pp_thunk_battle_scorch_place, 'h' };

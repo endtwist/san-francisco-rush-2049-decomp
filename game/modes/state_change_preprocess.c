@@ -11,10 +11,7 @@
  * ROM: 0x800CA300 (180 bytes)
  * dc-direct: res_release_by_id=memory/res_release_by_id.c, 0x800A5BB8=race/race_load_slots_reset.c, player_cleanup_slots=race/player_cleanup_slots.c
  */
-#include "pp_rt.h"
 #include "state.h"
-#include "rom_calls.h"
-#include "modes/modes.h"
 #undef player_cleanup_slots
 void pp_res_slot_activate(s32 index);
 void pp_res_release_by_id(s32 id);

@@ -8,11 +8,7 @@
  *
  * ROM: 0x800C9210 (204 bytes)
  */
-#include "pp_rt.h"
-#include "native/types.h"
 #include "native/nat_locks.h"
-#include "native/nat.h"
-#include "rom_calls.h"
 SndCmdSlot * pp_snd_cmd_alloc(void);
 
 void pp_snd_master_volume_queue(f32 blend, f32 amount, s32 first, s32 second);
@@ -41,11 +37,3 @@ void pp_snd_master_volume_queue(f32 blend, f32 amount, s32 first, s32 second)
     nat_lock_give(NAT_LOCK_SOUND);
     nat_snd_cmd_send(cmd);
 }
-
-PPRet pp_thunk_snd_master_volume_queue(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_snd_master_volume_queue(a[0].v.f, a[1].v.f, (s32)a[2].v.i, (s32)a[3].v.i);
-    return r;
-}
-const PPPortInfo pp_info_snd_master_volume_queue = { "snd_master_volume_queue", 0x800C9210u, "ffii", 'v', 32, pp_thunk_snd_master_volume_queue, 'g' };

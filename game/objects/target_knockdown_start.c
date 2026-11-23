@@ -9,11 +9,8 @@
  * ROM: 0x8010D9CC (300 bytes)
  * Native: Target and EffectNode records; the direction handed to LookInDir is a local with a pseudo address.
  */
-#include "pp_rt.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_buf.h"
 EffectNode *effect_node_alloc(void);
 void LookInDir(const f32 *dir, f32 (*m)[3]);
 s32 pp_car_sfx_play_at(s32 sound, s32 slot, const f32 *position, u8 mode);
@@ -46,11 +43,3 @@ void pp_target_knockdown_start(Target *t)
         pp_car_sfx_play_at((u32)info->trackA, (s32)t->slot, t->soundPos, 2);
     }
 }
-
-PPRet pp_thunk_target_knockdown_start(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_target_knockdown_start((Target *)nat_obj_at(NAT_SID_Target, a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_target_knockdown_start = { "target_knockdown_start", 0x8010D9CCu, "i", 'v', 32, pp_thunk_target_knockdown_start, 'g' };

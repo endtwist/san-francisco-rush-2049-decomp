@@ -17,9 +17,6 @@
  * a record of zero bytes: mode 0, nothing to do. The stream buffer is the samples block of the ghost (a heap payload without a native object): its
  * bytes are read and written through the state word that holds them.
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_ghost.h"
 
@@ -142,11 +139,3 @@ s32 race_replay_step(s32 player, f32 *dt_out)
         return 0;
     }
 }
-
-PPRet pp_thunk_race_replay_step(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)race_replay_step((s32)a[0].v.i, (f32 *)nat_ptr(a[1].v.i));
-    return r;
-}
-const PPPortInfo pp_info_race_replay_step = { "ghost_frame", 0x800E5D64u, "ii", 'i', 32, pp_thunk_race_replay_step, 'h' };

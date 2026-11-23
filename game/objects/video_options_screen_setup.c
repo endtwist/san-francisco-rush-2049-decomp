@@ -19,9 +19,6 @@
  *
  * dc-direct: 0x800B8374=objects/view_frame_quads_create.c
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "hud/blit_native.h"
 void pp_view_records_reset_all(void);
@@ -128,11 +125,3 @@ void pp_video_options_screen_setup(void)
     video_options.leave_code = 0;
     video_options.open = 1;
 }
-
-PPRet pp_thunk_video_options_screen_setup(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_video_options_screen_setup();
-    return r;
-}
-const PPPortInfo pp_info_video_options_screen_setup = { "video_options_screen_setup", 0x800B8820u, "", 'v', 32, pp_thunk_video_options_screen_setup, 'g' };

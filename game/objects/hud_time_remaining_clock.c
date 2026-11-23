@@ -17,14 +17,9 @@
  * goes through the string slot of the unconverted port (216-byte frame, offset 0xC8: character and terminator; audio/nat_frame.h), which disappears
  * when text_draw takes the string.
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "native/nat_idx.h"
 #include "native/nat_nb.h"
-#include "audio/nat_frame.h"
-#include "rom_calls.h"
 #include "native/nat_lock_ids.h"
 void pp_text_draw(s16 x, s16 y, const u8 *object);
 #undef viGetTimeToDeadline
@@ -135,11 +130,3 @@ s32 pp_hud_time_remaining_clock(s32 arg0)
     pp_text_depth_set(-1.0f);
     return 1;
 }
-
-PPRet pp_thunk_hud_time_remaining_clock(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)pp_hud_time_remaining_clock((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_hud_time_remaining_clock = { "hud_time_remaining_clock", 0x800EEDB0u, "i", 'i', 32, pp_thunk_hud_time_remaining_clock, 'o' };

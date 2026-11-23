@@ -15,9 +15,7 @@
  *
  * dc-direct: 0x800D1CE0=race/race.c, 0x800D3B28=race/respawn.c
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_idx.h"
 void car_place_on_path_model(s16 mode, Car *state, s32 callbackFlag);   /* cars/car_place_on_path.c */
 void pp_car_sounds_start(Car *vehicle);
@@ -78,11 +76,3 @@ void race_car_reset(s32 action_w, s32 index_w)
     }
     running = 1;
 }
-
-PPRet pp_thunk_race_car_reset(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    race_car_reset((s32)a[0].v.i, (s32)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_race_car_reset = { "race_car_reset", 0x800E543Cu, "ii", 'v', 32, pp_thunk_race_car_reset, 'h' };

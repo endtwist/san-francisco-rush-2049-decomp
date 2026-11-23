@@ -20,13 +20,8 @@
  *
  * dc-vary: 80146124=02000000; 80146124=01000000; 80146124=03000000
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "native/profile_types.h"
 #include "native/nat_profile_view.h"
-#include "modes/modes.h"
 
 void pp_init_state_begin(const ProfileOwner *owner);
 void pp_profile_option_set(ProfileRef *handle, u8 selector, s8 value);

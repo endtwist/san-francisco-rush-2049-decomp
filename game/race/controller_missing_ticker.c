@@ -20,12 +20,6 @@
  *
  * dc-direct: 0x800B4360=render/rdl_text_sprintf.c, 0x800A4770=game/libc/strcat.c, 0x800B71D4=game/frontend/text_draw.c, 0x800B3FA4=game/frontend/text_width.c
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
-#include "native/nat_buf.h"
-#include "native/nat_str.h"
 #include "native/nat_lock_ids.h"
 #include "frontend/fe10_pt_text.h"
 
@@ -84,11 +78,3 @@ void pp_controller_missing_ticker(void)
         controller_missing_x = 320;
     }
 }
-
-PPRet pp_thunk_controller_missing_ticker(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_controller_missing_ticker();
-    return r;
-}
-const PPPortInfo pp_info_controller_missing_ticker = { "controller_missing_ticker", 0x800FBC30u, "", 'v', 32, pp_thunk_controller_missing_ticker, 'g' };

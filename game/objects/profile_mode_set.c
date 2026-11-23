@@ -12,9 +12,7 @@
  *
  * ROM: 0x800CDA90 (80 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 void pp_profile_mode_set(ProfileRef *arg0, s32 arg1);
 void pp_pak_note_mark_dirty(PakNoteHandle *h, const void *range, u32 size);
@@ -28,11 +26,3 @@ void pp_profile_mode_set(ProfileRef *arg0, s32 arg1)
         pp_pak_note_mark_dirty(arg0->slot->note, &p->mode, 1);
     }
 }
-
-PPRet pp_thunk_profile_mode_set(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pp_profile_mode_set((ProfileRef *)nat_obj_at(NAT_SID_ProfileRef, a[0].v.i), (s32)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_profile_mode_set = { "profile_mode_set", 0x800CDA90u, "ii", 'v', 32, pp_thunk_profile_mode_set, 'g' };

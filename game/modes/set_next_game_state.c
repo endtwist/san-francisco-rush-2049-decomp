@@ -6,10 +6,7 @@
  *
  * ROM: 0x800B5570 (12 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "modes/modes.h"
 
 void pp_set_next_game_state(s32 arg0);
 

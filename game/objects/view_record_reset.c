@@ -8,9 +8,7 @@
  *
  * ROM: 0x800B821C (172 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 void mat3_copy(const f32 *src, f32 *dst);
 
 /* the identity matrix (constant data of the ROM) */
@@ -41,11 +39,3 @@ void pp_view_record_reset(s16 arg0)
     mat3_copy(identity, &v->orientation[0]);
     v->spring_save = 0.0f;
 }
-
-PPRet pp_thunk_view_record_reset(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_view_record_reset((s16)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_view_record_reset = { "view_record_reset", 0x800B821Cu, "i", 'v', 32, pp_thunk_view_record_reset, 'g' };

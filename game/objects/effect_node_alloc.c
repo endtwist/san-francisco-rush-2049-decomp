@@ -8,9 +8,7 @@
  *
  * ROM: 0x80090284 (132 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 EffectNode *effect_node_alloc(void);
 
@@ -32,14 +30,3 @@ EffectNode *effect_node_alloc(void)
     node->value = 0.0f;
     return node;
 }
-
-PPRet pp_thunk_effect_node_alloc(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    {
-        EffectNode *n = effect_node_alloc();
-        r.i = n ? nat_map_n64(n) : 0;
-    }
-    return r;
-}
-const PPPortInfo pp_info_effect_node_alloc = { "effect_node_alloc", 0x80090284u, "", 'i', 32, pp_thunk_effect_node_alloc, 'g' };

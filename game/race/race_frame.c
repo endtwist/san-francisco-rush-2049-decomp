@@ -171,19 +171,3 @@ void race_frame_update(void)
     if (no_hud == 0)
         pp_race_hud_and_hint_update();
 }
-
-PPRet pp_thunk_race_frame_players(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    race_frame_players();
-    return r;
-}
-const PPPortInfo pp_info_race_frame_players = { "race_frame_players", 0x800EC0DCu, "", 'v', 32, pp_thunk_race_frame_players, 'h' };
-
-PPRet pp_thunk_race_frame_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    race_frame_update();
-    return r;
-}
-const PPPortInfo pp_info_race_frame_update = { "race_frame_update", 0x800FA9B4u, "", 'v', 32, pp_thunk_race_frame_update, 'h' };

@@ -22,13 +22,8 @@
  * dc-direct: 0x800C1B60=modes/stunt_award.c, 0x800C2944=modes/stunt_detect_roll.c, 0x800C26C4=modes/stunt_detect_spin.c, 0x800C2430=modes/stunt_detect_flip.c,
  * 0x800C220C=modes/stunt_detect_endo.c, 0x800C2004=modes/stunt_detect_wheelie.c
  */
-#include <stddef.h>
-#include <math.h>
-#include "runtime/pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
 
 void pp_stunt_award(s32 idx, s32 code, s32 hits);
 void pp_stunt_detect_roll(s32 idx);
@@ -265,11 +260,3 @@ void race_stunt_frame(void)
         c->flags &= 0xFFEFFFFFu;
     }
 }
-
-PPRet pp_thunk_race_stunt_frame(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    race_stunt_frame();
-    return r;
-}
-const PPPortInfo pp_info_race_stunt_frame = { "race_stunt_frame", 0x800C2BE0u, "", 'v', 32, pp_thunk_race_stunt_frame, 'h' };

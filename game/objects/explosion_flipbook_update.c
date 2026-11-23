@@ -18,11 +18,8 @@
  *
  * ROM: 0x800908A0 (712 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "native/nat_thunk.h"
 void pp_car_explosion_spawn(s16 car);
 void effect_node_free(EffectNode *node, s32 unlink);
 void battle_scorch_place(const f32 *pos, s32 car);   /* battle/battle_scorch_place.c */
@@ -70,11 +67,3 @@ void pp_explosion_flipbook_update(EffectNode *node, s16 update)
         }
     }
 }
-
-PPRet pp_thunk_explosion_flipbook_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pp_explosion_flipbook_update((EffectNode *)nat_ptr(a[0].v.i), (s16)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_explosion_flipbook_update = { "explosion_flipbook_update", 0x800908A0u, "ii", 'v', 32, pp_thunk_explosion_flipbook_update, 'o' };

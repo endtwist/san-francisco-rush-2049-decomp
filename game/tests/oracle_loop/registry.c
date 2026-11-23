@@ -3,8 +3,6 @@
 #include "pp_rt.h"
 
 extern const PPPortInfo pp_info_dl_tri_winding_flip;
-extern const PPPortInfo pp_info_car_shadow_quad_update;
-extern const PPPortInfo pp_info_car_explosion_spawn;
 extern const PPPortInfo pp_info_sound_frame_update;
 extern const PPPortInfo pp_info_render_view;
 extern const PPPortInfo pp_info_pak_note_mark_dirty;
@@ -16,17 +14,14 @@ extern const PPPortInfo pp_info_pause_panel_setup;
 extern const PPPortInfo pp_info_video_options_exit;
 extern const PPPortInfo pp_info_text_draw;
 extern const PPPortInfo pp_info_track_bounds_compute;
-extern const PPPortInfo pp_info_pos_pull_toward_target_if_blocked;
 extern const PPPortInfo pp_info_pak_note_scan;
 extern const PPPortInfo pp_info_voice_manager_shutdown;
 extern const PPPortInfo pp_info_pak_ghost_compress;
 extern const PPPortInfo pp_info_syminit;
-extern const PPPortInfo pp_info_race_teardown;
 extern const PPPortInfo pp_info_music_start_selected;
 extern const PPPortInfo pp_info_audio_options_input;
 extern const PPPortInfo pp_info_options_menu_leave;
 extern const PPPortInfo pp_info_options_menu_input;
-extern const PPPortInfo pp_info_RaceStateMachine_Update;
 extern const PPPortInfo pp_info_options_defaults_init;
 extern const PPPortInfo pp_info_wheel_surface_flags_update;
 extern const PPPortInfo pp_info_update_game_data;
@@ -56,8 +51,6 @@ extern const PPPortInfo pp_info_pause_confirm_draw;
 
 const PPPortInfo *const pp_registry[] = {
     &pp_info_dl_tri_winding_flip,
-    &pp_info_car_shadow_quad_update,
-    &pp_info_car_explosion_spawn,
     &pp_info_sound_frame_update,   /* override */
     &pp_info_render_view,
     &pp_info_pak_note_mark_dirty,   /* override */
@@ -69,17 +62,14 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_video_options_exit,
     &pp_info_text_draw,
     &pp_info_track_bounds_compute,
-    &pp_info_pos_pull_toward_target_if_blocked,   /* override */
     &pp_info_pak_note_scan,   /* override */
     &pp_info_voice_manager_shutdown,
     &pp_info_pak_ghost_compress,
     &pp_info_syminit,
-    &pp_info_race_teardown,
     &pp_info_music_start_selected,
     &pp_info_audio_options_input,   /* override */
     &pp_info_options_menu_leave,
     &pp_info_options_menu_input,   /* override */
-    &pp_info_RaceStateMachine_Update,   /* override */
     &pp_info_options_defaults_init,
     &pp_info_wheel_surface_flags_update,
     &pp_info_update_game_data,

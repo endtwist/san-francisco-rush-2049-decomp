@@ -13,12 +13,8 @@
  * MBOX_FindTexture_Err and prim_alloc are called directly: the four corners are a local Vec3 array, the texture id the first one writes and the colour word
  * (frame_quad_param, from 0x8011464C) are locals. The multi-blit lists are frame_quad_blits (the default list, and the one HUD flag 128 chooses); the handle frame_quad_blit is a Blit pointer.
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_args.h"
 #include "native/nat_bounds.h"
-#include "native/nat_idx.h"
 #include "native/ptr_placeholders.h"
 #include "hud/blit_native.h"
 
@@ -79,11 +75,3 @@ void pp_view_frame_quads_create(void)
     else
         frame_quad_blit = pp_NewMultiBlit(0, 0, &frame_quad_blits[QUAD_LIST_DEFAULT], 2);
 }
-
-PPRet pp_thunk_view_frame_quads_create(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_view_frame_quads_create();
-    return r;
-}
-const PPPortInfo pp_info_view_frame_quads_create = { "view_frame_quads_create", 0x800B8374u, "", 'v', 32, pp_thunk_view_frame_quads_create, 'g' };

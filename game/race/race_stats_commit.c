@@ -169,11 +169,3 @@ void pp_race_stats_commit(void)
         pp_profile_stats_commit(record->profile, (u8)resource_course);
     }
 }
-
-PPRet pp_thunk_race_stats_commit(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_race_stats_commit();
-    return r;
-}
-const PPPortInfo pp_info_race_stats_commit = { "race_stats_commit", 0x800F56E0u, "", 'v', 32, pp_thunk_race_stats_commit, 'g' };

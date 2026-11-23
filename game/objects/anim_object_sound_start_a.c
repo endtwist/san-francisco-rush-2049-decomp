@@ -11,9 +11,6 @@
  * ROM: 0x800BF394 (200 bytes)  anim_object_sound_start_a
  * ROM: none (C helper)  camera_track_entry
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_level_obj.h"
 
@@ -45,11 +42,3 @@ void pp_anim_object_sound_start_a(LevelObject *o)
         o->handle = -1;
     o->state = 0;
 }
-
-PPRet pp_thunk_anim_object_sound_start_a(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_anim_object_sound_start_a(level_object_at(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_anim_object_sound_start_a = { "anim_object_sound_start_a", 0x800BF394u, "i", 'v', 32, pp_thunk_anim_object_sound_start_a, 'g' };

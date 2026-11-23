@@ -7,9 +7,7 @@
  *
  * ROM: 0x800EC914 (596 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "race/native_bound.h"
 
 void pp_munge_gLink_data(void);
@@ -75,11 +73,3 @@ void pp_munge_gLink_data(void)
     }
     framecount = 0;
 }
-
-PPRet pp_thunk_munge_gLink_data(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_munge_gLink_data();
-    return r;
-}
-const PPPortInfo pp_info_munge_gLink_data = { "munge_gLink_data", 0x800EC914u, "", 'v', 32, pp_thunk_munge_gLink_data, 'g' };

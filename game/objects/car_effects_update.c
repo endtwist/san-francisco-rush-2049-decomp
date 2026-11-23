@@ -18,13 +18,7 @@
  * car_trail_slot_init, car_anim_slot_init, car_part_slots_init, car_models_quads_create, car_slot_nodes_init, battle_hud_attach); it is called with the
  * slot and the operation 1.
  */
-#include <stddef.h>
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_idx.h"
-#include "native/nat_bounds.h"
-#include "native/nat_stage.h"
 #include "render/car_native.h"
 #include "crash/crash.h"
 void car_skids_update(s32 slot);
@@ -78,11 +72,3 @@ void pp_car_effects_update(s16 player_w)
     }
     car_skids_update((s32)player_w);
 }
-
-PPRet pp_thunk_car_effects_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pp_car_effects_update((s16)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_car_effects_update = { "car_effects_update", 0x800B0180u, "i", 'v', 32, pp_thunk_car_effects_update, 'g' };

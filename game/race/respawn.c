@@ -536,13 +536,3 @@ void race_respawn_place(Car *car)
     car->RWV_z = save[2];
     rec->respawn_event = 1;
 }
-
-PPRet pp_thunk_race_respawn_place(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    nat_road_table();
-    nat_route_pts();
-    race_respawn_place((Car *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_race_respawn_place = { "race_respawn_place", 0x800D3B28u, "i", 'v', 32, pp_thunk_race_respawn_place, 'h' };

@@ -11,11 +11,6 @@
  * The registry thunk opens a window over the five words at the address the caller names (native/nat_buf.h), releases or frees its handle and writes the reset
  * words into it; closing the window writes the effect back.
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_buf.h"
-#include "native/nat_str.h"
 #include "audio/snd_layer.h"
 
 void pp_snd_free(s32 h);
@@ -44,27 +39,3 @@ static void window_put_be32(u8 *table, u32 off, u32 v)
 }
 
 /* the harness entry: a layer given as the address of its five words; its handle is released or freed and the words are reset as the native layer is */
-PPRet pp_thunk_player_conditional_check(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    {
-        NatWin w;
-        u8 *layer = nat_win_open(&w, a[0].v.i, 20);
-        s32 handle;
-        int i;
-
-        nat_win_map(&w);
-        handle = (s32)nat_be32(layer, 0);
-        if ((s32)a[1].v.i != 0)
-            pp_voice_release(handle);
-        else
-            pp_snd_free(handle);
-        window_put_be32(layer, 0, 0xFFFFFFFFu);
-        for (i = 0; i < 4; i++)
-            window_put_be32(layer, 4u + (u32)i * 4u, 0xC0000000u);
-        nat_win_unmap(&w);
-        nat_win_close(&w);
-    }
-    return r;
-}
-const PPPortInfo pp_info_player_conditional_check = { "player_conditional_check", 0x800D54E0u, "ii", 'v', 32, pp_thunk_player_conditional_check, 'g' };

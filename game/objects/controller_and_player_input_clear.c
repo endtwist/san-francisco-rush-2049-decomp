@@ -6,12 +6,9 @@
  *
  * ROM: 0x800B6138 (112 bytes)
  */
-#include "pp_rt.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
 void pp_controller_input_state_clear(void);
-
 
 void controller_and_player_input_clear(void);
 
@@ -30,11 +27,3 @@ void controller_and_player_input_clear(void)
         p->sy = 0.0f;
     }
 }
-
-PPRet pp_thunk_controller_and_player_input_clear(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    controller_and_player_input_clear();
-    return r;
-}
-const PPPortInfo pp_info_controller_and_player_input_clear = { "controller_and_player_input_clear", 0x800B6138u, "", 'v', 32, pp_thunk_controller_and_player_input_clear, 'g' };

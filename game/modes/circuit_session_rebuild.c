@@ -21,13 +21,8 @@
  * circuit_mode (a result value of 6 or 7 reads the first two track counts, as the original did); the order tables of the original's frame are two local arrays.
  * The exchanges the original did with three exclusive-ors are swaps (the two elements are never the same one).
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "native/profile_types.h"
 #include "native/nat_profile_view.h"
-#include "modes/modes.h"
 
 void pp_circuit_session_rebuild(const ProfileOwner *owner);
 

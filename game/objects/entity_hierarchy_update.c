@@ -17,12 +17,8 @@
  * Native: the three helpers are the file-local copies of the original (the handle's node is the heap record of the sound table, the
  * message a SndCmdSlot of the command pool); the lock and the queue post stay registry calls.
  */
-#include "pp_rt.h"
-#include "native/types.h"
 #include "native/nat_locks.h"
-#include "native/nat.h"
 #include "native/nat_snd.h"
-#include "rom_calls.h"
 
 #define NAT_COUNT(a) ((s32)(sizeof(a) / sizeof((a)[0])))
 
@@ -82,11 +78,3 @@ void pp_entity_hierarchy_update(s32 h, f32 value)
     pp_snd_params_set(h, -2.0f, -2.0f, -2.0f, value);
     nat_lock_give(NAT_LOCK_SOUND);
 }
-
-PPRet pp_thunk_entity_hierarchy_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_entity_hierarchy_update((s32)a[0].v.i, a[1].v.f);
-    return r;
-}
-const PPPortInfo pp_info_entity_hierarchy_update = { "entity_hierarchy_update", 0x80091F34u, "if", 'v', 32, pp_thunk_entity_hierarchy_update, 'g' };
