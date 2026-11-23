@@ -23,7 +23,7 @@
 #include "crash/crash.h"
 
 f32 pp_vec3_length(const f32 *v);
-void b_803914B4_hit_event(s32 a, s32 b, s32 c);   /* battle overlay (battle/src/battle_rules.c) */
+void battle_hit_event(s32 a, s32 b, s32 c);   /* battle overlay (battle/src/battle_core.c) */
 
 /* the crash statement block of the ROM: the caller has checked car->enabled == 0 */
 static void crash_set(Car *car)
@@ -32,7 +32,7 @@ static void crash_set(Car *car)
     s32 slot8 = (s8)slot;
 
     if (game_mode == 6 || game_mode == 4)
-        b_803914B4_hit_event(slot8, slot8, -1);   /* battle overlay: hit event */
+        battle_hit_event(slot8, slot8, -1);   /* battle overlay: hit event */
     car->enabled = 1;
 }
 

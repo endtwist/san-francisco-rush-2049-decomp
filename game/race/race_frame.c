@@ -44,8 +44,8 @@ void race_route_progress(void);                 /* race/race_modes.c */
 void race_check_checkpoints(void);              /* race/race.c */
 void race_frame_human_visibility(void);         /* race/load_frame.c */
 void race_car_reset_check(void);                /* race/race_car_reset_check.c */
-void b_8038FCE0_battle_frame(void);             /* battle/src/battle_update.c */
-void b_80390F60_pickups_frame(void);            /* battle/src/battle_main.c */
+void battle_frame(void);                        /* battle/src/battle_update.c */
+void battle_pickups_frame(void);                /* battle/src/battle_main.c */
 void race_drone_catchup(void);
 void update_game_data(void);
 void scene_node_pose_set(s16 node, const f32 *pos, const f32 *mat);
@@ -96,8 +96,8 @@ void race_frame_update(void)
     if (mode == 4) {
         race_stunt_frame();
     } else if (mode == 6) {
-        b_8038FCE0_battle_frame();
-        b_80390F60_pickups_frame();
+        battle_frame();
+        battle_pickups_frame();
     } else {
         if (mode == 5)
             race_route_progress();

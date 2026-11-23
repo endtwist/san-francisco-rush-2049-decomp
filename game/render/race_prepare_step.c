@@ -50,7 +50,7 @@ void race_load_slots_reset(void);
 void race_load_ghosts(void);
 void race_init(void);
 void battle_player_reset(s32 player);
-void b_803908D0_battle_init(void);
+void battle_init(void);   /* battle/src/battle_core.c */
 void race_car_reset(s32 action, s32 index);
 s32 race_load_venue(s32 idx, s32 async, s32 quiet);
 void pp_sfx_flag_set_effects_volume(s32 flag);
@@ -265,7 +265,7 @@ s32 pp_race_prepare_step(s32 arg0, s32 arg1)
     if (game_mode == 6) {
         memset(score_grid, 0, sizeof score_grid);
         memset(team_kills, 0, sizeof team_kills);
-        b_803908D0_battle_init();
+        battle_init();
     }
     if (game_mode == 4) {
         memset(stunt_scores, 0, sizeof stunt_scores);

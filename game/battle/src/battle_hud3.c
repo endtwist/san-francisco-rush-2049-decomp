@@ -1,302 +1,269 @@
 /*
  * battle_hud3 — per-player weapon HUD callback.
  *
- * b_8038AA8C_player_hud is installed by hud_attach in each player's HUD record. Per frame
- * it keeps the player's lock-on markers and weapon icon in step with the weapon the player
- * holds: it releases them when the weapon changes or the car is dead, builds them for the
- * weapon's kind, pulses the icon scale with a random component, places the lock-on
- * markers in each viewport and offsets the icon to the car model's mount point (table at
- * 0x803943A4). `sp` is the N64 address of the ROM frame (0x88 bytes): the words the ROM
- * passes by address or reads without writing live there. Float constants come from image-B
- * data; only the lui immediates of the code appear as literals.
+ * battle_player_hud is installed by battle_hud_attach in each player's HUD record. Per frame it keeps the player's lock-on markers and weapon icon in step with the
+ * weapon the player holds: it releases them when the weapon changes or the car is dead, builds them for the weapon's kind, pulses the icon scale with a random
+ * component, places the lock-on markers in each viewport and offsets the icon to the car model's mount point (battle_mount).
  *
- * ROM: 0x8038AA8C (7812 bytes)  b_8038AA8C_player_hud
+ * ROM: 0x8038AA8C (7812 bytes)  battle_player_hud
+ *
+ * Native: the kind-0 markers (a ring of five and a centre marker) are the player's BattleHud record, the kind-1 markers (five) its BattleLock record, the weapon kind
+ * they were built for battle_ovl_hud_marker_state[player]; the car's transform is the transform of its scene node. The offsets and timings the ROM loads from image-B
+ * data are the floats written out.
  */
 #include "battle.h"
-#include "bx_ext.h"
 
-/* lock-on marker records (image-B BSS) */
-#define LOCK0      0x80399550u   /* kind-0 weapon: 0x148 B per player */
-#define LOCK0_SZ   0x148u
-#define LOCK1      0x80399120u   /* kind-1 weapon: 0x10C B per player (0x8038AA14 releases it) */
-#define LOCK1_SZ   0x10Cu
-#define HUD_STATE  0x80399118u   /* s8 per player: weapon kind the markers were built for */
-#define MOUNT_TAB  0x803943A4u   /* f32[3] per (weapon * 0x9C + car model * 12) */
-#define FRAME_DT   0x8002EB94u   /* f32 frame time */
+#define ROWS(m) ((f32 (*)[3])(m))
 
-static u32 frame_addr3(u32 id) { return BU32(0x80151AE8u + (id >> 10) * 8u) + (id & 0x3FFu) * 36u; }
-static u32 ext_8008B3A0(s32 h) { return ext_call4(0x8008B3A0u, (u32)h, 0, 0, 0); }
-
-/* marker matrix := car matrix m (0x8008D6B0), position := m.T + o.x*row0 +
- * o.y*row1 + o.z*row2, accumulated in the ROM's order through memory. */
-static void place_marker(u32 m, u32 mtx, u32 pos, f32 ox, f32 oy, f32 oz)
+/* marker transform := the car's matrix; position := the car's position + ox * row 0 + oy * row 1 + oz * row 2, accumulated in the ROM's order */
+static void place_marker(const Xform *car, Xform *marker, f32 ox, f32 oy, f32 oz)
 {
-    ext_8008D6B0_mtx_copy(m, mtx);
-    WF32(pos + 0, ox * BF32(m + 0x00) + BF32(m + 0x24));
-    WF32(pos + 4, ox * BF32(m + 0x04) + BF32(m + 0x28));
-    WF32(pos + 8, ox * BF32(m + 0x08) + BF32(m + 0x2C));
-    WF32(pos + 0, oy * BF32(m + 0x0C) + BF32(pos + 0));
-    WF32(pos + 4, oy * BF32(m + 0x10) + BF32(pos + 4));
-    WF32(pos + 8, oy * BF32(m + 0x14) + BF32(pos + 8));
-    WF32(pos + 0, oz * BF32(m + 0x18) + BF32(pos + 0));
-    WF32(pos + 4, oz * BF32(m + 0x1C) + BF32(pos + 4));
-    WF32(pos + 8, oz * BF32(m + 0x20) + BF32(pos + 8));
+    mat3_copy(car->m, marker->m);
+    marker->pos_x = ox * car->m[0] + car->pos_x;
+    marker->pos_y = ox * car->m[1] + car->pos_y;
+    marker->pos_z = ox * car->m[2] + car->pos_z;
+    marker->pos_x = oy * car->m[3] + marker->pos_x;
+    marker->pos_y = oy * car->m[4] + marker->pos_y;
+    marker->pos_z = oy * car->m[5] + marker->pos_z;
+    marker->pos_x = oz * car->m[6] + marker->pos_x;
+    marker->pos_y = oz * car->m[7] + marker->pos_y;
+    marker->pos_z = oz * car->m[8] + marker->pos_z;
 }
 
-/* show handle h in the player's viewport mask (pl+0x35C viewport, +0x35D) */
-static void show_in_view(u32 pl, u32 h)
+/* show a marker node to the viewports and, for a player with a viewport of its own (a split screen), hide it from that one */
+static void show_in_view(const CarData *pl, s32 node)
 {
     s32 v;
-    ext_8008B0D8(h, 0, 0xF);
-    v = BS8(pl + 0x35C);
-    if (v >= 0 && BS8(pl + 0x35D) < 2) ext_8008AE8C(h, 1, 1u << (v & 31));
+
+    scene_node_show(node, 0, 0xF);
+    v = pl->slot_35C;
+    if (v >= 0 && pl->render_state < 2)
+        scene_node_hide(node, 1, 1u << (v & 31));
 }
 
-/* ------------------------------------------------------------------------
- * 0x8038AA8C, 7,812 B, hand. Per-player weapon HUD callback, installed by
- * 0x8038C910 in the player's HUD record (a0 = player + 0x2F0; +6 s16 HUD
- * object, +8 s16 player). Dispatchers 0x800B047C / 0x800B08A4 pass a1 = 1,
- * 0x800B1FB0 passes 0; all three ignore v0 (void here).
- * a1 == 0, or the car dead (car +0x640): markers released (state 1 ->
- * 0x8038AA14, state 0 -> 0x8038A95C), weapon 8 / ammo -1, object hidden
- * (0x8008AE8C(h, 0, 15)).
- * Otherwise: object colour = pl +0x34C (alpha raised to >= 0x30 when
- * pl +0x38C bit 0), car matrix = 0x8008B3A0(object 0x80139322[p*64]);
- * weapon 8 hides the object, else it is shown in the player's viewport.
- * Weapon changed (vs 0x80399118[p]): old markers released, state = weapon;
- * weapon 0 builds the 5 + 1 kind-0 markers (res 0x80399B40[0..4] /
- * 0x80399B58, colour 0x80394884, 1.5 + rand(1.5) pulse scale), weapon 1 the
- * 5 kind-1 markers (colour FF FF 2B), weapons 0..7 pick HUD icon
- * 0xD8 + kind (weapon >= 9: the ROM's uninitialised sp+0x80), set by
- * 0x80090770(0x8013933A[p*64], 0x801427C0[icon]) and offset to the mount
- * 0x803943A4 + 0x9C*w + 12*model (0x8008D6FC); weapon 8 returns.
- * Every frame: markers follow the car (mount + per-kind offset, 0x80394D5C..
- * / 0x80394D74..). State 1: flash timer (+0x104/+0x108, 1/30 s), from
- * pl +0x3A0 >= 5 two random markers (rand 4 + 1 and the next, wrapping to
- * 1) are rotated (0x8009EA68) and scaled (0x8008B32C, 0.85 + rand .75) and
- * shown. State 0: ring animation (+0x138 step, +0x139 frame 0x80399B08[],
- * +0x140 timer 1/30 s; +0x13A/+0x144 1/15 s flash), from pl +0x3A0 >= 5 a
- * restart with four rotated / scaled markers; last, the ring scale +0x13C.
- * Validation: cases AA8C_*.
- * ------------------------------------------------------------------------ */
-void b_8038AA8C_player_hud(u32 rec, s32 alive, u32 sp)
+/* the mount point of the car's model for weapon w */
+static const MountVec *mount_of(const Car *car, s32 w)
 {
-#define P() ((s32)BS16(rec + 8))
-    u32 pl = player_addr(BS16(rec + 8));
-    u32 m;
-    s32 w, st, i;
+    return &NAT_AT(NAT_AT(battle_mount, w).pos, car->car_type);
+}
+
+/* Per-player weapon HUD callback, installed in the player's HUD record (record.index the player, record.handle the HUD object). alive == 0, or the car dead: the markers
+ * are released (state 1: the lock markers, state 0: the ring), weapon 8 / ammo -1, the object hidden. Otherwise: the object's colour = the player's colour (alpha raised
+ * to >= 0x30 while armoured) on its car part node, the car's transform from the node; weapon 8 hides the object, else it is shown in the player's viewport.
+ * Weapon changed (against the marker state): the old markers are released, the state is the weapon; weapon 0 builds the 5 + 1 ring markers (resources hud_res[0..4] and
+ * [6], colour 0x00FF00FF, a 1.5 + rand(1.5) pulse scale), weapon 1 the 5 lock markers (colour 0xFFFF2BFF), weapons 0..7 pick HUD icon 0xD8 + kind and offset the icon to the
+ * mount point; weapon 8 returns. Every frame: the markers follow the car (mount + the per-kind offset). State 1: the flash timer (1/30 s); from the player's countdown
+ * >= 5 two random markers (rand 4 + 1 and the next, wrapping to 1) are turned and scaled and shown. State 0: the ring animation (step, frame of icon_frame, 1/30 s) and the
+ * flash (1/15 s); from the countdown >= 5 a restart with four turned and scaled markers; last, the ring scale. */
+void battle_player_hud(CarSlot *rec, s32 alive)
+{
+    s32 p = rec->index;
+    CarData *pl = BATTLE_PLAYER(p);
+    Car *car = BATTLE_CAR(p);
+    BattleHud *hud = &NAT_AT(battle_hud, p);
+    BattleLock *lock = &NAT_AT(battle_lock, p);
+    s8 *state = &NAT_AT(battle_ovl_hud_marker_state, p).weapon_kind;
+    CarPartSlot *part = &NAT_AT(car_part_slots, p);
+    u32 marker_color = 0x00FF00FFu;
+    u32 color;
+    Xform *m;
+    s32 w;
+    s32 i;
     f32 ox, oy, oz;
-    WU32(sp + 0x6C, BU32(0x80394884u));
-    if ((s16)alive == 0 || BS8(car_addr(P()) + CAR_DEAD) != 0) {
-        s32 p = P();
-        st = BS8(HUD_STATE + (u32)p);
-        if (st == 1) b_8038AA14_lock_release(p);
-        else if (st == 0) b_8038A95C_hud_release(p);
-        WU8(pl + PL_WEAPON, 8);
-        WU8(pl + PL_AMMO, 0xFF);
-        ext_8008AE8C((u32)(s32)BS16(rec + 6), 0, 0xF);
+
+    if ((s16)alive == 0 || car->enabled != 0) {
+        s32 st = *state;
+
+        if (st == 1)
+            battle_lock_release(p);
+        else if (st == 0)
+            battle_hud_release(p);
+        pl->pl_weapon = 8;
+        pl->pl_ammo = -1;
+        scene_node_hide(rec->handle, 0, 0xF);
         return;
     }
-    WU32(sp + 0x70, BU32(pl + 0x34C));
-    if (BU32(pl + 0x38C) & 1u) {
-        u32 a = BU8(pl + 0x3A1);
-        WU8(sp + 0x73, a);
-        if (a < 0x30) WU8(sp + 0x73, 0x30);
+    color = battle_owner_color(pl);
+    scene_node_color_set((s16)part->unk_18, &color);
+    m = scene_node_matrix_get((s16)part->id_0[0]);
+    if (pl->pl_weapon == 8) {
+        scene_node_hide(rec->handle, 1, 0xF);
+    } else if (pl->slot_35C >= 0 && pl->render_state < 2) {
+        scene_node_show(rec->handle, 0, 0xF);
+        scene_node_hide(rec->handle, 1, 1u << (pl->slot_35C & 31));
+    } else {
+        scene_node_show(rec->handle, 0, 0xF);
     }
-    ext_8008E06C_obj_color(BS16(0x8013933Au + (u32)(P() * 64)), sp + 0x70);
-    m = ext_8008B3A0(BS16(0x80139322u + (u32)(P() * 64)));
-    if (BS8(pl + PL_WEAPON) == 8)
-        ext_8008AE8C((u32)(s32)BS16(rec + 6), 1, 0xF);
-    else if (BS8(pl + 0x35C) >= 0 && BS8(pl + 0x35D) < 2) {
-        ext_8008B0D8((u32)(s32)BS16(rec + 6), 0, 0xF);
-        ext_8008AE8C((u32)(s32)BS16(rec + 6), 1, 1u << (BS8(pl + 0x35C) & 31));
-    } else
-        ext_8008B0D8((u32)(s32)BS16(rec + 6), 0, 0xF);
 
-    w = BS8(pl + PL_WEAPON);
-    if (w != BS8(HUD_STATE + (u32)P())) {
-        u32 mt = MOUNT_TAB + (u32)(w * 0x9C) + BU8(car_addr(P()) + 8) * 12u;
-        s32 p;
-        ox = BF32(mt); oy = BF32(mt + 4); oz = BF32(mt + 8);
-        p = P();
-        st = BS8(HUD_STATE + (u32)p);
-        if (st == 1) b_8038AA14_lock_release(p);
-        else if (st == 0) b_8038A95C_hud_release(p);
-        WU8(HUD_STATE + (u32)P(), BU8(pl + PL_WEAPON));
-        switch (BU8(pl + PL_WEAPON)) {
-        case 0:
-            ox += BF32(0x80394D44u); oy += BF32(0x80394D48u); oz += BF32(0x80394D4Cu);
-            WU32(sp + 0x80, 0xD8);
+    w = pl->pl_weapon;
+    if (w != *state) {
+        s32 st = *state;
+        s32 icon;
+
+        if (st == 1)
+            battle_lock_release(p);
+        else if (st == 0)
+            battle_hud_release(p);
+        *state = (s8)pl->pl_weapon;
+        switch ((u8)pl->pl_weapon) {
+        case 0: {
+            const MountVec *mount = mount_of(car, w);
+
+            ox = mount->v[0] + 0.16f;
+            oy = mount->v[1] + 0.48f;
+            oz = mount->v[2] + 2.57f;
+            icon = 0xD8;
             for (i = 0; i < 5; i++) {
-                u32 r = LOCK0 + (u32)P() * LOCK0_SZ, h;
-                place_marker(m, r + 0x14 + 0x30u * (u32)i, r + 0x38 + 0x30u * (u32)i, ox, oy, oz);
-                r = LOCK0 + (u32)P() * LOCK0_SZ;
-                h = ext_8008E398(BU32(0x80399B40u + 4u * (u32)i), r + 0x14 + 0x30u * (u32)i, 0xFFFFFFFFu, 0x42000u);
-                WU32(LOCK0 + (u32)P() * LOCK0_SZ + 4u * (u32)i, h);
-                ext_8008E06C_obj_color(BS16(LOCK0 + (u32)P() * LOCK0_SZ + 4u * (u32)i + 2), sp + 0x6C);
-                ext_8008AE8C(BU32(LOCK0 + (u32)P() * LOCK0_SZ + 4u * (u32)i), 1, 0xF);
+                place_marker(m, &hud->xf[i], ox, oy, oz);
+                hud->handle[i] = battle_scene_create(hud_res[i], &hud->xf[i], -1, 0x42000);
+                scene_node_color_set((s16)hud->handle[i], &marker_color);
+                scene_node_hide(hud->handle[i], 1, 0xF);
             }
-            {
-                u32 r = LOCK0 + (u32)P() * LOCK0_SZ, h;
-                place_marker(m, r + 0x108, r + 0x12C, ox, oy, oz);
-                h = ext_8008E398(BU32(0x80399B58u), LOCK0 + (u32)P() * LOCK0_SZ + 0x108, 0xFFFFFFFFu, 0x42000u);
-                WU32(LOCK0 + (u32)P() * LOCK0_SZ + 0x104, h);
-                ext_8008E06C_obj_color(BS16(LOCK0 + (u32)P() * LOCK0_SZ + 0x106), sp + 0x6C);
-                ext_8008AE8C(BU32(LOCK0 + (u32)P() * LOCK0_SZ + 0x104), 1, 0xF);
-                WU8(LOCK0 + (u32)P() * LOCK0_SZ + 0x138, 0xFF);
-                WF32(LOCK0 + (u32)P() * LOCK0_SZ + 0x140, 0.0f);
-                {
-                    f32 rr = ext_8008B2E4(1.5f);
-                    WF32(LOCK0 + (u32)P() * LOCK0_SZ + 0x13C, rr + 1.5f);
-                }
-            }
+            place_marker(m, &hud->centre_xf, ox, oy, oz);
+            hud->centre = battle_scene_create(hud_res[6], &hud->centre_xf, -1, 0x42000);
+            scene_node_color_set((s16)hud->centre, &marker_color);
+            scene_node_hide(hud->centre, 1, 0xF);
+            hud->step = -1;
+            hud->ring_timer = 0.0f;
+            hud->scale = pp_rand_float_max(1.5f) + 1.5f;
             break;
-        case 1:
-            ox += BF32(0x80394D50u); oy += BF32(0x80394D54u); oz += BF32(0x80394D58u);
-            WU32(sp + 0x80, 0xD9);
-            for (i = 0; i < 5; i++) {
-                u32 r = LOCK1 + (u32)P() * LOCK1_SZ, h;
-                place_marker(m, r + 0x14 + 0x30u * (u32)i, r + 0x38 + 0x30u * (u32)i, ox, oy, oz);
-                WU8(sp + 0x6C, 0xFF); WU8(sp + 0x6D, 0xFF); WU8(sp + 0x6E, 0x2B);
-                h = ext_8008E398(BU32(0x80399B40u + 4u * (u32)i),
-                                 LOCK1 + (u32)P() * LOCK1_SZ + 0x14 + 0x30u * (u32)i, 0xFFFFFFFFu, 0x42000u);
-                WU32(LOCK1 + (u32)P() * LOCK1_SZ + 4u * (u32)i, h);
-                ext_8008E06C_obj_color(BS16(LOCK1 + (u32)P() * LOCK1_SZ + 4u * (u32)i + 2), sp + 0x6C);
-                ext_8008AE8C(BU32(LOCK1 + (u32)P() * LOCK1_SZ + 4u * (u32)i), 1, 0xF);
-            }
-            break;
-        case 2: WU32(sp + 0x80, 0xDA); break;
-        case 3: WU32(sp + 0x80, 0xDB); break;
-        case 4: WU32(sp + 0x80, 0xDC); break;
-        case 5: WU32(sp + 0x80, 0xDD); break;
-        case 6: WU32(sp + 0x80, 0xDE); break;
-        case 7: WU32(sp + 0x80, 0xDF); break;
-        case 8: return;
-        default: break;   /* >= 9: icon id = whatever sp+0x80 holds */
         }
-        ext_80090770(BS16(0x8013933Au + (u32)(P() * 64)), BU16(0x801427C0u + BU32(sp + 0x80) * 2u));
-        ext_8008D6FC(BS16(0x8013933Au + (u32)(P() * 64)),
-                     MOUNT_TAB + (u32)(BS8(pl + PL_WEAPON) * 0x9C) + BU8(car_addr(P()) + 8) * 12u, 0);
+        case 1: {
+            const MountVec *mount = mount_of(car, w);
+            u32 lock_color = 0xFFFF2BFFu;
+
+            ox = mount->v[0] + 0.01f;
+            oy = mount->v[1] + 0.65f;
+            oz = mount->v[2] + 3.59f;
+            icon = 0xD9;
+            for (i = 0; i < 5; i++) {
+                place_marker(m, &lock->xf[i], ox, oy, oz);
+                lock->handle[i] = battle_scene_create(hud_res[i], &lock->xf[i], -1, 0x42000);
+                scene_node_color_set((s16)lock->handle[i], &lock_color);
+                scene_node_hide(lock->handle[i], 1, 0xF);
+            }
+            break;
+        }
+        case 2: icon = 0xDA; break;
+        case 3: icon = 0xDB; break;
+        case 4: icon = 0xDC; break;
+        case 5: icon = 0xDD; break;
+        case 6: icon = 0xDE; break;
+        case 7: icon = 0xDF; break;
+        case 8: return;
+        default:
+            pp_fault("battle_player_hud: a weapon kind above 8 reads an uninitialised stack word", 0);
+            return;
+        }
+        scene_node_id_set((s16)part->unk_18, NAT_AT(texframes, icon).tex_id_0);
+        scene_node_pose_set((s16)part->unk_18, mount_of(car, pl->pl_weapon)->v, NULL);
     }
 
     /* ---- every frame: markers follow the car ---- */
-    w = BS8(pl + PL_WEAPON);
-    {
-        u32 mt = MOUNT_TAB + (u32)(w * 0x9C) + BU8(car_addr(P()) + 8) * 12u;
-        ox = BF32(mt); oy = BF32(mt + 4); oz = BF32(mt + 8);
-    }
-    if (BS8(HUD_STATE + (u32)P()) == 1) {
-        u32 r;
-        ox += BF32(0x80394D5Cu); oy += BF32(0x80394D60u); oz += BF32(0x80394D64u);
-        for (i = 0; i < 5; i++) {
-            r = LOCK1 + (u32)P() * LOCK1_SZ;
-            place_marker(m, r + 0x14 + 0x30u * (u32)i, r + 0x38 + 0x30u * (u32)i, ox, oy, oz);
-        }
-        r = LOCK1 + (u32)P() * LOCK1_SZ;
-        if (BU32(r + 0x104) != 0) {
-            WF32(r + 0x108, BF32(r + 0x108) + BF32(FRAME_DT));
-            r = LOCK1 + (u32)P() * LOCK1_SZ;
-            if (BF32(0x80394D68u) <= BF32(r + 0x108)) {
-                WU32(r + 0x104, 0);
+    if (*state == 1) {
+        const MountVec *mount = mount_of(car, pl->pl_weapon);
+
+        ox = mount->v[0] + 0.01f;
+        oy = mount->v[1] + 0.65f;
+        oz = mount->v[2] + 3.59f;
+        for (i = 0; i < 5; i++)
+            place_marker(m, &lock->xf[i], ox, oy, oz);
+        if (lock->active != 0) {
+            lock->flash = lock->flash + tick_dt;
+            if (0.0333333f <= lock->flash) {
+                lock->active = 0;
                 for (i = 0; i < 5; i++)
-                    ext_8008AE8C(BU32(LOCK1 + (u32)P() * LOCK1_SZ + 4u * (u32)i), 1, 0xF);
+                    scene_node_hide(lock->handle[i], 1, 0xF);
             }
         }
-        if (BS8(pl + PL_3A0) >= 5) {
-            s32 idx, s0, s1;
-            f32 ang, sc;
-            WU32(LOCK1 + (u32)P() * LOCK1_SZ + 0x104, 1);
-            WF32(LOCK1 + (u32)P() * LOCK1_SZ + 0x108, 0.0f);
-            show_in_view(pl, BU32(LOCK1 + (u32)P() * LOCK1_SZ));
-            idx = trunc_w(ext_8008B2E4(4.0f)) + 1;
-            ang = ext_8008B2E4(0.5f);
-            s0 = idx * 0x30; s1 = idx * 4;
-            ext_8009EA68_rot(ang, LOCK1 + (u32)P() * LOCK1_SZ + (u32)s0 + 0x14);
-            sc = ext_8008B2E4(0.75f) + BF32(0x80394D6Cu);
-            r = LOCK1 + (u32)P() * LOCK1_SZ + (u32)s0 + 0x14;
-            ext_8008B32C(r, r, sc);
-            show_in_view(pl, BU32(LOCK1 + (u32)P() * LOCK1_SZ + (u32)s1));
-            s1 += 4; s0 += 0x30;
-            if (!(s1 < 0x14)) { s0 = 0x30; s1 = 4; }
-            ext_8009EA68_rot(ang, LOCK1 + (u32)P() * LOCK1_SZ + (u32)s0 + 0x14);
-            sc = ext_8008B2E4(0.75f) + BF32(0x80394D70u);
-            r = LOCK1 + (u32)P() * LOCK1_SZ + (u32)s0 + 0x14;
-            ext_8008B32C(r, r, sc);
-            show_in_view(pl, BU32(LOCK1 + (u32)P() * LOCK1_SZ + (u32)s1));
+        if ((s8)pl->pl_3a0 >= 5) {
+            s32 idx;
+            f32 ang;
+            f32 sc;
+
+            lock->active = 1;
+            lock->flash = 0.0f;
+            show_in_view(pl, lock->handle[0]);
+            idx = (s32)pp_rand_float_max(4.0f) + 1;
+            ang = pp_rand_float_max(0.5f);
+            mat3_rotate_z(ang, ROWS(NAT_AT(lock->xf, idx).m));
+            sc = pp_rand_float_max(0.75f) + 0.85f;
+            mat3_scale((const f32 (*)[3])NAT_AT(lock->xf, idx).m, ROWS(NAT_AT(lock->xf, idx).m), sc);
+            show_in_view(pl, NAT_AT(lock->handle, idx));
+            idx = idx + 1;
+            if (!(idx < 5))
+                idx = 1;
+            mat3_rotate_z(ang, ROWS(NAT_AT(lock->xf, idx).m));
+            sc = pp_rand_float_max(0.75f) + 0.85f;
+            mat3_scale((const f32 (*)[3])NAT_AT(lock->xf, idx).m, ROWS(NAT_AT(lock->xf, idx).m), sc);
+            show_in_view(pl, NAT_AT(lock->handle, idx));
         }
     }
-    if (BS8(HUD_STATE + (u32)P()) != 0) return;
+    if (*state != 0)
+        return;
 
     /* ---- state 0: ring markers ---- */
     {
-        u32 r;
-        ox += BF32(0x80394D74u); oy += BF32(0x80394D78u); oz += BF32(0x80394D7Cu);
-        for (i = 0; i < 5; i++) {
-            r = LOCK0 + (u32)P() * LOCK0_SZ;
-            place_marker(m, r + 0x14 + 0x30u * (u32)i, r + 0x38 + 0x30u * (u32)i, ox, oy, oz);
-        }
-        r = LOCK0 + (u32)P() * LOCK0_SZ;
-        place_marker(m, r + 0x108, r + 0x12C, ox, oy, oz);
-        r = LOCK0 + (u32)P() * LOCK0_SZ;
-        if (BS8(r + 0x138) != -1) {
-            WF32(r + 0x140, BF32(r + 0x140) - BF32(FRAME_DT));
-            r = LOCK0 + (u32)P() * LOCK0_SZ;
-            if (BF32(r + 0x140) <= 0.0f) {
-                WF32(r + 0x140, BF32(0x80394D80u));
-                r = LOCK0 + (u32)P() * LOCK0_SZ;
-                WU8(r + 0x138, (u32)(BS8(r + 0x138) + 1));
-                r = LOCK0 + (u32)P() * LOCK0_SZ;
-                if (BS8(r + 0x138) >= 5) {
-                    ext_8008AE8C(BU32(r + 0x104), 1, 0xF);
-                    WU8(LOCK0 + (u32)P() * LOCK0_SZ + 0x138, 0xFF);
-                } else {
-                    s32 f;
-                    WU8(r + 0x139, (u32)(BS8(r + 0x139) + 1));
-                    r = LOCK0 + (u32)P() * LOCK0_SZ;
-                    f = BS8(r + 0x139);
-                    if (f >= 5) {
-                        WU8(r + 0x139, 0);
-                        r = LOCK0 + (u32)P() * LOCK0_SZ;
-                        f = BS8(r + 0x139);
-                    }
-                    ext_8008D870(BS16(r + 0x106), frame_addr3(BU16(0x80399B08u + (u32)(f * 2))), -1);
-                }
-            }
-        }
-        r = LOCK0 + (u32)P() * LOCK0_SZ;
-        if (BS16(r + 0x13A) != 0) {
-            WF32(r + 0x144, BF32(r + 0x144) + BF32(FRAME_DT));
-            r = LOCK0 + (u32)P() * LOCK0_SZ;
-            if (BF32(0x80394D84u) <= BF32(r + 0x144)) {
-                WU16(r + 0x13A, 0);
-                for (i = 0; i < 5; i++)
-                    ext_8008AE8C(BU32(LOCK0 + (u32)P() * LOCK0_SZ + 4u * (u32)i), 1, 0xF);
-            }
-        }
-        if (BS8(pl + PL_3A0) >= 5) {
-            f32 rr;
-            rr = ext_8008B2E4(1.5f);
-            WF32(LOCK0 + (u32)P() * LOCK0_SZ + 0x13C, rr + 1.5f);
-            WF32(LOCK0 + (u32)P() * LOCK0_SZ + 0x140, BF32(0x80394D88u));
-            WU8(LOCK0 + (u32)P() * LOCK0_SZ + 0x138, 0);
-            rr = ext_8008B2E4(5.0f);
-            WU8(LOCK0 + (u32)P() * LOCK0_SZ + 0x139, (u32)trunc_w(rr));
-            ext_8008D870(BS16(LOCK0 + (u32)P() * LOCK0_SZ + 0x106), frame_addr3(BU16(0x80399B08u)), -1);
-            show_in_view(pl, BU32(LOCK0 + (u32)P() * LOCK0_SZ + 0x104));
-            WU16(LOCK0 + (u32)P() * LOCK0_SZ + 0x13A, 1);
-            WF32(LOCK0 + (u32)P() * LOCK0_SZ + 0x144, 0.0f);
-            show_in_view(pl, BU32(LOCK0 + (u32)P() * LOCK0_SZ));
-            for (i = 1; i < 5; i++) {
-                f32 a = ext_8008B2E4(1.25f), sc;
-                ext_8009EA68_rot(a - 0.5f, LOCK0 + (u32)P() * LOCK0_SZ + 0x30u * (u32)i + 0x14);
-                sc = ext_8008B2E4(0.25f) + BF32(0x80394D8Cu);
-                r = LOCK0 + (u32)P() * LOCK0_SZ + 0x30u * (u32)i + 0x14;
-                ext_8008B32C(r, r, sc);
-                show_in_view(pl, BU32(LOCK0 + (u32)P() * LOCK0_SZ + 4u * (u32)i));
-            }
-        }
-        r = LOCK0 + (u32)P() * LOCK0_SZ + 0x108;
-        ext_call4(0x8008B32Cu, r, r, BU32(LOCK0 + (u32)P() * LOCK0_SZ + 0x13C), 0);
+        const MountVec *mount = mount_of(car, pl->pl_weapon);
+
+        ox = mount->v[0] + 0.16f;
+        oy = mount->v[1] + 0.48f;
+        oz = mount->v[2] + 2.57f;
     }
-#undef P
+    for (i = 0; i < 5; i++)
+        place_marker(m, &hud->xf[i], ox, oy, oz);
+    place_marker(m, &hud->centre_xf, ox, oy, oz);
+    if (hud->step != -1) {
+        hud->ring_timer = hud->ring_timer - tick_dt;
+        if (hud->ring_timer <= 0.0f) {
+            hud->ring_timer = 0.0333333f;
+            hud->step = (s8)(hud->step + 1);
+            if (hud->step >= 5) {
+                scene_node_hide(hud->centre, 1, 0xF);
+                hud->step = -1;
+            } else {
+                s32 f;
+
+                hud->frame = (s8)(hud->frame + 1);
+                f = hud->frame;
+                if (f >= 5) {
+                    hud->frame = 0;
+                    f = hud->frame;
+                }
+                battle_node_texture_set(hud->centre, battle_texture((u16)NAT_AT(icon_frame, f)));
+            }
+        }
+    }
+    if (hud->flash != 0) {
+        hud->timer = hud->timer + tick_dt;
+        if (0.0666667f <= hud->timer) {
+            hud->flash = 0;
+            for (i = 0; i < 5; i++)
+                scene_node_hide(hud->handle[i], 1, 0xF);
+        }
+    }
+    if ((s8)pl->pl_3a0 >= 5) {
+        f32 rr;
+
+        hud->scale = pp_rand_float_max(1.5f) + 1.5f;
+        hud->ring_timer = 0.0333333f;
+        hud->step = 0;
+        rr = pp_rand_float_max(5.0f);
+        hud->frame = (s8)(s32)rr;
+        battle_node_texture_set(hud->centre, battle_texture((u16)icon_frame[0]));
+        show_in_view(pl, hud->centre);
+        hud->flash = 1;
+        hud->timer = 0.0f;
+        show_in_view(pl, hud->handle[0]);
+        for (i = 1; i < 5; i++) {
+            f32 a = pp_rand_float_max(1.25f);
+            f32 sc;
+
+            mat3_rotate_z(a - 0.5f, ROWS(hud->xf[i].m));
+            sc = pp_rand_float_max(0.25f) + 0.4f;
+            mat3_scale((const f32 (*)[3])hud->xf[i].m, ROWS(hud->xf[i].m), sc);
+            show_in_view(pl, hud->handle[i]);
+        }
+    }
+    mat3_scale((const f32 (*)[3])hud->centre_xf.m, ROWS(hud->centre_xf.m), hud->scale);
 }
