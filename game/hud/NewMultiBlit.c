@@ -55,6 +55,8 @@ Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits)
             curblit->height = d->height;
         pp_UpdateBlit(curblit);
         if (d->animfunc) {
+            if (nat_is_token((const void *)d->animfunc))
+                pp_fault("NewMultiBlit: the callback word is no function of nat_callbacks", nat_map_n64((const void *)d->animfunc));
             curblit->anim_id = d->animid & 2147483647u;
             if (d->texname == NAT_PTR_NONE) {
                 curblit->draw = d->animfunc;       /* a procedurally drawn blit: the function is its image */

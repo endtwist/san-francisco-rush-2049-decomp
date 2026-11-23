@@ -188,6 +188,17 @@ value, calls made) under `<cases>/targeted/`. Nothing in a seed is an expectatio
 A seed at an address no member of the model covers cannot show a write (the export leaves such bytes as they were): seed addresses
 inside a mapped block when the function writes.
 
+## Function pointers in the state
+
+A callback that a record of the model holds (`Blit.anim_func`, `BlitDescriptor.animfunc`, the draw function in the word of `Blit.info` and of the sprite slot's
+`tex`, `CarSlot.cb`) is a typed function pointer of the native structs, stored and called by its C name. The spec says so with `fntype NAME RETURN (PARAMS)`, a member
+of kind `fn NAME`, `fnalt RECORD OFFSET ALT NAME` (a pointer member that holds a function in some states: a union) and `callback NAME ADDRESS FUNCTION [PROTOTYPE]`
+(the ROM code address the function has in the N64 image word). gen_native.py writes `game/native/nat_callbacks.c` from the `callback` lines: the table that
+`nat_import` / `nat_export` and the thunks that decode a record from the image use (`nat_callback_of`, `nat_callback_addr`); no game code reads it. A function whose
+own signature is not the type's (a file whose conversion is another lane's still takes the N64 address of the blit, or no argument) gets the adapter `NAME_cb`
+(declared in `nat_callbacks.h`). A word the table does not list becomes a token that is never called (`NewMultiBlit` faults on it). The standalone tests that link
+`native_ser.c` without the game's functions link `tools/native/callbacks_stub.c` (an empty table). Adding a callback: one `callback` line, regenerate.
+
 `game/native/nat_thunk.h` holds what a thunk needs for pointer arguments that the function only reads or writes through: `nt_rd32 /
 nt_rd16 / nt_rd8 / nt_rdf` and `nt_wr32 / nt_wr16 / nt_wr8 / nt_wrf` (a word of the caller's frame is a cell, anything else the native
 state; sub-word values as the game reads them), `nat_bytes_view` (a read-only foreign byte run, for a byte string the function reads
