@@ -14,12 +14,14 @@
  *
  * Native: the object is an AnimObj (matrix, position, control record), the control record an AnimCtl, the path header an AnimScene and
  * the keys AnimKey records of the scene's key array (anim_key: the keys of one array are made at their addresses, 68 bytes apart, the way the
- * sound nodes of snd_node_slot are). The three matrix operations stay registry calls on the addresses of the members.
+ * sound nodes of snd_node_slot are). The three matrix operations are direct calls on the members.
+ *
+ * dc-direct: 0x8008D6B0=math/mat3_copy.c
  */
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
-void mat3_copy(const f32 *src, f32 *dst);
+void (mat3_copy)(const f32 *src, f32 *dst);
 void mat3_transpose(f32 (*a)[3]);
 void pp_quat_to_mat3(f32 *mat, const f32 *q, s32 normal);
 
@@ -64,7 +66,7 @@ void pp_anim_path_reset(s32 idx, AnimObj *cam)
     if (scene->flags & 20480)
         scene->flags = scene->flags | 1024;
     pp_quat_to_mat3(cam->m, key->rot, 1);
-    mat3_copy(cam->m, ctl->mat);
+    (mat3_copy)(cam->m, ctl->mat);
     mat3_transpose((f32 (*)[3])ctl->mat);
     for (i = 0; i < 3; i++) {
         cam->m[0 * 3 + i] = key->scale[0] * cam->m[0 * 3 + i];

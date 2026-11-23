@@ -13,6 +13,8 @@
  * Native: the pose, matrix and euler angles are locals the typed callees (euler_to_matrix, mat3_scale, scene_node_pose_set) take by pointer. The per-tire members
  * of the car record (suspension, angular velocity, surface code, tire description) are named per tire in the model, hence the switches; the byte
  * 0x8015978C is the high byte of arr_80157248[596].v_0[2] (the model has no member of its own for it).
+ *
+ * dc-direct: 0x8008B32C=math/mat3_scale.c
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -26,7 +28,7 @@ s32 pp_visual_show_set(s32 flag, const s16 *object);
 s32 visual_part_show_set(const s16 *object, s32 show, s32 part);
 void pp_scene_node_tex_set(s16 node_index, NlTexture *value, s32 word);   /* the typed form of the contract (render/scene_node_tex_set.c) */
 void euler_to_matrix(f32 (*matrix)[3], const f32 *angle);
-void mat3_scale(const f32 (*src)[3], f32 (*dst)[3], f32 scale);
+void (mat3_scale)(const f32 (*src)[3], f32 (*dst)[3], f32 scale);
 s32 pp_rand(void);
 
 void pp_anim_state_update(CarSlot *v, s16 op);
@@ -176,7 +178,7 @@ void pp_anim_state_update(CarSlot *v, s16 op)
     else
         scale = NAT_AT(wheel_scale_front, row * 13 + m->car_type);
     if (scale != 1.0f)
-        mat3_scale((const f32 (*)[3])mat, mat, scale);
+        (mat3_scale)((const f32 (*)[3])mat, mat, scale);
     scene_node_pose_set(v->handle, pos, &mat[0][0]);
     if (lucent)
         NAT_AT(models, v->handle).flags ^= 2147483648u;

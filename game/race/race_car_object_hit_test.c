@@ -16,10 +16,10 @@
  *
  * ROM: 0x800BEAA0 (908 bytes)
  * Native: the car is game_car[player], the pool is obj_pool (typed active list of ObjNode, each holding its level object as a Target record),
- * the object types are object_models[] (shape = kind, onHit = callback), the objects of a leaf are Target records. The tree nodes and the key
- * array are loader-owned arrays that the model keeps as scattered words, so the leaf search reads them through a typed view of one node
- * (tree_node, an explicit big-endian gather) and the keys through nat_obj_at; a loader that hands the arrays out typed replaces both at the
- * switch. The shape tests are the typed functions in the positions of the table at 0x80117518 (the table is ROM data) and the hit handlers
+ * the object types are object_models[] (shape = kind, onHit = callback), the objects of a leaf are Target records. The tree nodes are a
+ * loader-owned array that the model keeps as scattered words, so the leaf search reads them through a typed view of one node
+ * (tree_node, an explicit big-endian gather); the objects of a leaf are the entries of placement_object (venue_placements_spawn.c), a table of
+ * Target pointers. The battle handlers take the pool record as its LevelObject element (level_object_of). The shape tests are the typed functions in the positions of the table at 0x80117518 (the table is ROM data) and the hit handlers
  * those of the static set of nat_dispatch.h, found by the ROM address word of ObjectModel.callback. An object type or shape index outside its
  * table is a fault (the original read whatever lay beyond).
  *
@@ -35,6 +35,8 @@
 #include "native/nat_thunk_b6.h"
 #include "native/nat_dispatch.h"
 #include "race/object_hit.h"
+#include "native/nat_level_obj.h"
+#include "physics/venue_native.h"
 
 void pp_race_car_object_hit_test(s16 player);
 
@@ -58,14 +60,6 @@ static ObjTreeNode tree_node(u32 base, u32 idx)
     n.child2 = nt_get_u16(a + 24);
     n.child3 = nt_get_u16(a + 26);
     return n;
-}
-
-/* The level object that the key array entry `i` (at the address the key pointer holds) names, or NULL. */
-static Target *object_key(u32 keys, u32 i)
-{
-    u32 key = nt_word(keys + i * 4u);
-
-    return key != 0 ? (Target *)nat_obj_at(NAT_SID_Target, key) : NULL;
 }
 
 /* the pool header and nodes as pp_pool_node_remove (memory/pool_node_remove.c) takes them */
@@ -117,7 +111,7 @@ static s32 shape_test_obj(s32 shape, Target *obj, s16 player)
     switch (nat_idx(shape, SHAPE_COUNT)) {
     case 3: return pp_target_overlap_none(0, 0, 0, 0);
     case 4: return pp_object_box_car_collide(obj, &slot, NULL, NULL);
-    case 5: return camera_scene_trigger_update((AnimObj *)nat_obj_at(NAT_SID_AnimObj, nat_map_n64(obj)), slot, 0, 0);
+    case 5: return camera_scene_trigger_update(anim_object_of(obj), slot, 0, 0);
     default: pp_fault("race_car_object_hit_test: a shape test that takes the position form, called with the object first", (u32)shape); return 0;
     }
 }
@@ -126,15 +120,15 @@ static s32 shape_test_obj(s32 shape, Target *obj, s16 player)
 void object_hit_handler(u32 callback, Target *obj)
 {
     switch (nat_dispatch_id(hit_handler_roms, NAT_OH_COUNT_, callback)) {
-    case NAT_OH_ANIM_OBJECT_START: anim_object_start((AnimObj *)nat_obj_at(NAT_SID_AnimObj, nat_map_n64(obj))); break;
+    case NAT_OH_ANIM_OBJECT_START: anim_object_start(anim_object_of(obj)); break;
     case NAT_OH_TARGET_PICKUP_COLLECT: pp_target_pickup_collect(obj); break;
     case NAT_OH_TARGET_VISUAL_START: pp_target_visual_start(obj); break;
     case NAT_OH_TARGET_KNOCKDOWN_START: pp_target_knockdown_start(obj); break;
     case NAT_OH_MINES_OBJECT_HIT: mines_object_hit(obj); break;
     case NAT_OH_TARGET_HIT_STATIONARY_START: pp_target_hit_stationary_start(obj); break;
     case NAT_OH_TARGET_HIT_TURN_START: pp_target_hit_turn_start(obj); break;
-    case NAT_OH_ROM_8010D3C0: battle_pickup_handler((LevelObject *)nat_ptr(nat_map_n64(obj))); break;
-    case NAT_OH_ROM_8010C7F4: battle_mine_trigger((LevelObject *)nat_ptr(nat_map_n64(obj))); break;
+    case NAT_OH_ROM_8010D3C0: battle_pickup_handler(level_object_of(obj)); break;
+    case NAT_OH_ROM_8010C7F4: battle_mine_trigger(level_object_of(obj)); break;
     default: pp_fault("race_car_object_hit_test: object hit handler outside the static set", callback); break;
     }
 }
@@ -155,7 +149,6 @@ void pp_race_car_object_hit_test(s16 player)
     ObjNode *node;
     ObjNode *next;
     u32 tree_base;
-    u32 keys_base;
     ObjTreeNode tree;
     f32 pos[3];
     u32 idx;
@@ -186,7 +179,6 @@ void pp_race_car_object_hit_test(s16 player)
     pos[1] = car->pos[1];
     pos[2] = car->pos[2];
     tree_base = nat_map_n64(level.object_tree);
-    keys_base = nat_map_n64(level.placement_keys);
     idx = 0;
     for (;;) {
         tree = tree_node(tree_base, idx);
@@ -207,7 +199,7 @@ void pp_race_car_object_hit_test(s16 player)
         }
     }
     for (i = 0; i < tree.count; i++) {
-        Target *obj = object_key(keys_base, (u32)tree.first + i);
+        Target *obj = placement_object((u32)tree.first + i);
 
         if (obj != NULL && (obj->flags & 2) && (obj->flags & 8)) {
             const ObjectModel *type = &object_models[nat_idx(obj->type, 131)];
@@ -228,6 +220,8 @@ PPRet pp_thunk_race_car_object_hit_test(const PPArg *a)
     PPRet r; memset(&r, 0, sizeof r); (void)a;
     u32 head = nat_peek_u32(0x80151AB8u);
 
+    if (NAT_HARNESS())
+        placement_objects_import();   /* the recorded image holds the object addresses in the key words */
     if (head != 0)
         obj_pool.active = (ObjNode *)nat_obj_at(NAT_SID_ObjNode, head);
     pp_race_car_object_hit_test((s16)a[0].v.i);

@@ -9,9 +9,11 @@
  *
  * Native: the record is a CarSlot of the car (handle = scene node, index = car, cb = the callback word, flags), the side records are
  * slots 16 and 17 of the car's slot table, the pose a PlayerRec and the matrix an Xform. The nodes are shown and hidden through the
- * registry calls; the identity is copied by mat3_copy from c_identity.
+ * registry calls; the identity is copied by mat3_copy (a direct call) from the constant identity.
  *
  * ROM: 0x80091874 (636 bytes)
+ *
+ * dc-direct: 0x8008D6B0=math/mat3_copy.c
  */
 #include "pp_rt.h"
 #include "native/nat_idx.h"
@@ -19,7 +21,7 @@
 #include "native/nat.h"
 #include "render/car_native.h"
 s32 visual_part_show_set(const s16 *object, s32 show, s32 part);
-void mat3_copy(const f32 *src, f32 *dst);
+void (mat3_copy)(const f32 *src, f32 *dst);
 void scene_node_hide(s32 node, s32 mode, u32 views);
 void scene_node_show(s32 node, s32 mode, u32 views);
 
@@ -55,7 +57,7 @@ void car_anim_slot_update(CarSlot *record, s16 mode)
     if (side_slot->flags & 16) {
         scene_node_show(record->handle, 0, 15);
         pose = models[nat_idx(record->handle, 600)].obj;      /* the node's transform: an Xform of the pool */
-        mat3_copy(identity, pose->m);
+        (mat3_copy)(identity, pose->m);
         if (side)
             scale = player->pl_input->sx * 8.0f;
         else

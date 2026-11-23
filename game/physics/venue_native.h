@@ -41,6 +41,11 @@ static inline s32 venue_scene_key(const AnimScene *scene)
     return (s32)nat_map_n64(scene->cur);
 }
 
+/* The object made for placement key `i` of the level (audio/venue_placements_spawn.c), NULL when none was; and, under the harness, the table made from the key
+ * words of a recorded image. */
+Target *placement_object(u32 i);
+void placement_objects_import(void);
+
 /* The pickup slot `index` of the pool of category 5 (16 slots of 136 bytes): made at its N64 address. */
 #define VENUE_SLOT_N64_SIZE 136u
 static inline VenueSlot *venue_pickup_slot(s32 index)

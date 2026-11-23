@@ -27,8 +27,8 @@
  *
  * Native: the placement records are AnimScene records and their resources AnimKey records (made at their N64 addresses, camera/camera_native.h and
  * venue_native.h), the pools venue_pool_base / venue_pool_next / venue_pool_count, the moving-body table movcoll_bodies, the level objects Target records.
- * The placement keys (level.placement_keys) are words that start as model keys and are overwritten with the object made for the key (or 0), read and
- * written as words. The spawn and the activation are called directly, as the original ran its own copies. The overlay call at game mode 6 stays a
+ * The placement keys (level.placement_keys) are loader words, read only; the object made for each key is an entry of the table behind
+ * placement_object (the original overwrote the key word with the object's address, or 0). The spawn and the activation are called directly, as the original ran its own copies. The overlay call at game mode 6 stays a
  * registry call until the overlay is a function of its own.
  *
  * dc-direct: 0x800ABCC8=physics/venue_object_spawn_node.c, 0x800AB7D8=physics/venue_object_node_activate.c
@@ -41,6 +41,8 @@ void movcoll_disable_tag(u32 id);
 #include "native/nat.h"
 #include "native/nat_idx.h"
 #include "native/nat_bounds.h"
+#include "native/nat_stage.h"
+#include <stdlib.h>
 #include "camera/camera_native.h"
 #include "physics/movcoll_native.h"
 #include "physics/venue_native.h"
@@ -66,15 +68,38 @@ void battle_pickup_setup(s32 keep_array);   /* battle/src/battle_main.c */
 #define SLOT_COUNT 16
 #define BODY_N64_SIZE 64
 
-/* the word of the placement key array at index i (a key, or the N64 address of the object made for it) */
+/* The objects made for the placement keys: element i is the object whose model key is the key word i of the level's key array (level.placement_keys,
+ * loader data), or NULL. The original overwrote the key word with the object's address (or 0); the key array is read only here and the
+ * object is kept as a pointer in this table (race_car_object_hit_test reads it through placement_object). */
+static Target **placement_objects;
+static s32 placement_object_count;
+
+/* The object of placement key i, NULL when no object was made for it; an index outside the key array is a fault (the original read past it). */
+Target *placement_object(u32 i)
+{
+    if (i >= (u32)placement_object_count) {
+        pp_fault("placement_object: key index outside the key array", i);
+        return NULL;
+    }
+    return placement_objects[i];
+}
+
+/* The harness image holds the key words after the original's pass (an address or 0): the table made from them. */
+void placement_objects_import(void)
+{
+    s32 i;
+
+    free(placement_objects);
+    placement_object_count = unk_801497EC;
+    placement_objects = (Target **)calloc((size_t)(placement_object_count > 0 ? placement_object_count : 1), sizeof(Target *));
+    for (i = 0; i < placement_object_count; i++)
+        placement_objects[i] = venue_object_at(nat_peek_u32(nat_map_n64(level.placement_keys) + (u32)i * 4u));
+}
+
+/* the key word i of the level's key array (loader data) */
 static u32 key_word(s32 i)
 {
     return nat_peek_u32(nat_map_n64(level.placement_keys) + (u32)i * 4u);
-}
-
-static void key_word_set(s32 i, u32 value)
-{
-    nat_poke_u32(nat_map_n64(level.placement_keys) + (u32)i * 4u, value);
 }
 
 /* Does the placement have a resource that is forced into the race? */
@@ -136,18 +161,21 @@ static void pools_allocate(void)
     }
     if (movcoll_body_slots)
         movcoll_bodies = (MovcollBody *)nat_obj_at(NAT_SID_MovcollBody, (u32)pp_heap_alloc(NULL, (u32)(movcoll_body_slots * BODY_N64_SIZE)));
-    for (i = 0; i < unk_801497EC; i++) {
+    free(placement_objects);
+    placement_object_count = unk_801497EC;
+    placement_objects = (Target **)calloc((size_t)(placement_object_count > 0 ? placement_object_count : 1), sizeof(Target *));
+    for (i = 0; i < placement_object_count; i++) {
         u32 key = key_word(i);
         Target *node;
 
         for (node = venue_first_object(); node != NULL; node = venue_next_object(node)) {
             if ((node->flags & 8) && (u32)node->key == key) {
-                key_word_set(i, nat_map_n64(node));
+                placement_objects[i] = node;
                 break;
             }
         }
-        if (key == key_word(i))
-            key_word_set(i, 0);
+        if (NAT_HARNESS())   /* the recorded image holds the address of the object, or 0, in the key word */
+            nat_poke_u32(nat_map_n64(level.placement_keys) + (u32)i * 4u, placement_objects[i] != NULL ? nat_map_n64(placement_objects[i]) : 0u);
     }
 }
 
