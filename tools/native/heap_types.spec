@@ -686,7 +686,8 @@ global unk_80156994 0x80156994 s8
 global scene_node_count 0x80156990 s32
 #   the frame blit handle of the view frame (view_frame_quads_free): the s32 at 0x80114624, which was element 5 of the 16-byte records at 0x801145D4
 #   before the point list slots (0x80114628) took the neighbouring bytes
-global unk_80114624 0x80114624 s32
+global frame_quad_blit 0x80114624 ptr
+ptrglobal frame_quad_blit Blit
 # ---- lane r1-B5: bytes of the car record that the access tables left to placeholder blocks over the same bytes (the record has no member
 # there, so a Car * cannot reach them). `field TYPE OFFSET KIND NAME`: one more member of an existing record type (gen_native.py load_spec_fields).
 #   second front wheel-height word, read by view1_suscomp_offset (camera/view1_suscomp_offset.c)
@@ -4314,3 +4315,10 @@ global cur_aud 0x8002AFA0 ptr
 ptrglobal cur_aud OSScTask
 # ---- rest4 integration: the SI event queue word of a port record's OSPfs (pak_pfs_load / pak_pfs_store copy it to and from an OSPfs)
 ptrfield PakState 16 ext:OSMesgQueue
+# ---- rest5 lane L18 (objects, physics): the blit lists the frame quads and the video options screen make their multi-blits from (NewMultiBlit takes BlitDescriptor
+#   tables: two descriptors per list) are ROM data tables of the data segment; frame_quad_blits is the list 0x801141D4 (the default frame) and the list 0x8011421C
+#   (the frame of HUD flag 128) back to back, video_options_blits the full panel list 0x8011ACA0 and the small one 0x8011ACE8. The multi-blit handles the two
+#   screens keep are Blit pointers (frame_quad_blit, video_options.multiblit).
+root frame_quad_blits 0x801141D4 BlitDescriptor 4 fixed
+root video_options_blits 0x8011ACA0 BlitDescriptor 4 fixed
+ptrfield video_options_t 408 Blit

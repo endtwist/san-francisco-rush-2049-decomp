@@ -20,13 +20,13 @@ void poly_record_free(s32 record);   /* render/poly_record_free.c */
 
 void pp_view_frame_quads_free(void);
 
-/* Releases the frame blit (unk_80114624) and the four polygon records of the view frame. */
+/* Releases the frame blit (frame_quad_blit) and the four polygon records of the view frame. */
 void pp_view_frame_quads_free(void)
 {
     s32 i;
-    if (unk_80114624 != 0) {
-        RemoveBlit((Blit *)nat_map_host((u32)unk_80114624));
-        unk_80114624 = 0;
+    if (frame_quad_blit != NULL) {
+        RemoveBlit(frame_quad_blit);
+        frame_quad_blit = NULL;
     }
     for (i = 0; i < MX_COUNT(point_lists); i++) {
         PointListSlot *slot = &NAT_AT(point_lists, i);

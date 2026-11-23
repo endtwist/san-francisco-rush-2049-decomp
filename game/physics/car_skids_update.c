@@ -18,17 +18,14 @@
  * and game_car[slot] (wheel flags flags_E8, the twelve wheel-position floats); the four marks are skid_marks[4 * slot + i]. The original's
  * private copies of skid_quad_init, skid_mark_alloc and skid_segment_update are the converted functions (physics/skid_quad_init.c,
  * skid_segment_update.c), and segment_midpoint_store too, all called directly; only skid_tire_update, which the original keeps in
- * this file, is here. The colour is the address of a three-byte table colour (see skid_segment_update.c).
+ * this file, is here. The mark colour is a local rgba array: the bytes of the shadow colour word at 0x8011AD8C (unk_8011AD60.unk_2C / unk_2D / unk_2E_ and
+ * car_shadow_alpha) for terrain 0, the four bytes of the table at 0x80117438 (arr_80117434[4 .. 7]) otherwise.
  *
  * dc-direct: 0x800AFB38=physics/skid_segment_update.c, 0x800AF8C0=physics/skid_quad_init.c, 0x800AF844=physics/segment_midpoint_store.c, 0x8008B474=math/vector_copy_scale.c
  */
 #include <stddef.h>
 #include "pp_rt.h"
-#include "rom_calls.h"
-#undef car_skids_update       /* rom_calls.h: the registry call of this function */
-#undef segment_midpoint_store
 #include "native/nat_idx.h"
-#include "native/nat_thunk.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "camera/camera_native.h"
@@ -43,12 +40,12 @@ _Static_assert(WHEELPOS_AT(3, dr_tirepos_1_x) && WHEELPOS_AT(4, dr_tirepos_1_y) 
                "CarData wheel positions are not twelve consecutive floats");
 
 void skid_quad_init(SkidMark *slot, s16 player, u32 wheel, const u8 *color);
-void skid_segment_update(SkidMark *ns, s16 slot, u32 tire, u32 color);
-void (segment_midpoint_store)(SkidMark *p);
+void skid_segment_start(SkidMark *ns, s16 slot, u32 tire, const u8 rgba[4]);
+void segment_midpoint_store(SkidMark *p);
 void car_skids_update(s32 slot);
 
 /* skid_tire_update: extends the mark of one tyre, starting a new segment once the tyre has moved a unit past the last one */
-static void skid_tire_update(SkidMark *ns, s16 slot, u32 tire, u32 color)
+static void skid_tire_update(SkidMark *ns, s16 slot, u32 tire, const u8 rgba[4])
 {
     const f32 *wheel_pos = game_car[NAT_IDX(slot, 6)].dr_tirepos_0_dr_tirepos;
     f32 a[3];       /* the frame's +0 vector */
@@ -57,13 +54,9 @@ static void skid_tire_update(SkidMark *ns, s16 slot, u32 tire, u32 color)
     f32 len;
     f32 ds;
     f32 invlen;
-    u8 rgb[3];
     s32 i;
 
-    rgb[0] = nt_rd8(color + 0);
-    rgb[1] = nt_rd8(color + 1);
-    rgb[2] = nt_rd8(color + 2);
-    skid_quad_init(ns, slot, tire, rgb);
+    skid_quad_init(ns, slot, tire, rgba);
     for (i = 0; i < 3; i++)
         a[i] = wheel_pos[NAT_IDX(tire * 3 + i, 12)] - ns->start[i];
     lensq = (a[0] * a[0] + a[1] * a[1]) + a[2] * a[2];
@@ -75,8 +68,8 @@ static void skid_tire_update(SkidMark *ns, s16 slot, u32 tire, u32 color)
             a[i] = ns->pos[i] - b[i];
         ds = (a[0] * a[0] + a[1] * a[1]) + a[2] * a[2];
         if (ds > 1.0f || lensq < ns->len_sq) {
-            (segment_midpoint_store)(ns);
-            skid_segment_update(ns, slot, tire, color);
+            segment_midpoint_store(ns);
+            skid_segment_start(ns, slot, tire, rgba);
         }
     } else if (lensq > 0.1f) {
         invlen = 1.0f / sqrtf(lensq);
@@ -95,7 +88,7 @@ void car_skids_update(s32 slot)
     s32 i;
     s32 on;
     s32 laston;
-    u32 color;
+    u8 rgba[4];
 
     if (num_humans >= 3)
         return;
@@ -105,13 +98,23 @@ void car_skids_update(s32 slot)
         ns = &skid_marks[nat_idx(slot * 4 + i, 24)];
         on = (game_car[NAT_IDX(slot, 6)].flags_E8 & arr_8011743C[i]) != 0 && m->respawn == -1 && terrain[i] != 8 && (coll_poly_at(m->wheelPoly_5A0[i])->cnt & 48) == 0;
         laston = ns->obj != NULL;
-        color = terrain[i] == 0 ? 0x8011AD8Cu : 0x80117438u;
+        if (terrain[i] == 0) {
+            rgba[0] = unk_8011AD60.unk_2C;
+            rgba[1] = unk_8011AD60.unk_2D;
+            rgba[2] = unk_8011AD60.unk_2E_;
+            rgba[3] = car_shadow_alpha;
+        } else {
+            rgba[0] = (u8)arr_80117434[4];
+            rgba[1] = (u8)arr_80117434[5];
+            rgba[2] = (u8)arr_80117434[6];
+            rgba[3] = (u8)arr_80117434[7];
+        }
         if (!laston && on) {
-            skid_segment_update(ns, (s16)slot, (u32)i, color);
+            skid_segment_start(ns, (s16)slot, (u32)i, rgba);
         } else if (laston && on) {
-            skid_tire_update(ns, (s16)slot, (u32)i, color);
+            skid_tire_update(ns, (s16)slot, (u32)i, rgba);
         } else if (laston && !on) {
-            (segment_midpoint_store)(ns);
+            segment_midpoint_store(ns);
         }
     }
 }

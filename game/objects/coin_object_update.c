@@ -17,7 +17,7 @@
  * ROM: none (C helper)  resource_set_object
  * ROM: none (C helper)  resource_set_color
  *
- * Native: the node is an EffectNode whose link is the coin's entity (a Target: flags, scene node, position) and whose data is the coin record
+ * Native: the node is an EffectNode whose link is the coin's entity (a Target: flags, scene node, position; its pool node is the LevelObject element, nat_pool_node_remove) and whose data is the coin record
  * (TargetData: scene node of the coin model, matrix, position, spin, missing mask, number); the two helpers are the object and colour members of
  * the scene node (ModelRec.id, .v3C), the two colour words the rodata words at 0x80118E14 / 0x80118E18. The spin step is a local (the original's
  * frame at +0): under the harness the rotation is the registry call on the frame words, in the end state the direct call (nat_stage.h).
@@ -27,20 +27,17 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_stage.h"
-#include "rom_calls.h"
-#undef scene_node_hide
+#include "native/nat_host.h"
+#include "native/nat_level_obj.h"
 void scene_node_hide(s32 node, s32 mode, u32 views);
 s32 scene_node_create(s32 id, Xform *object, s16 parent, s32 flags);
-#undef scene_node_free
 void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
 void effect_node_free(EffectNode *node, s32 unlink);
 s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);
 u32 track_coin_collected_of_player(s32 index, s32 bit);
-#undef mat3_copy
 void mat3_copy(const f32 *src, f32 *dst);
 
 static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };   /* the 3x3 identity the ROM keeps at 0x8011418C */
-#undef coin_object_update /* rom_calls.h: the registry call macro of this function */
 
 void pp_coin_object_update(EffectNode *node, s16 update);
 void pp_rotateuv(const f32 *angles, f32 *mat);
@@ -62,7 +59,7 @@ static void coin_free(EffectNode *node, Target *entity, TargetData *coin)
 {
     scene_node_free((s16)coin->handle, 0, 0);
     scene_node_free((s16)entity->node, 0, 0);
-    pool_node_remove(nat_map_n64(&level_obj_pool), nat_map_n64(entity));
+    nat_pool_node_remove((NatPool *)&level_obj_pool, level_object_of(entity));
     effect_node_free(node, 1);
 }
 
@@ -84,7 +81,7 @@ void pp_coin_object_update(EffectNode *node, s16 update)
     }
     if (walk_disable)
         return;
-    entity = (Target *)nat_obj_at(NAT_SID_Target, nat_map_n64(node->link));
+    entity = (Target *)node->link;
     coin = entity->data;
     if (entity->flags & 128) {
         coin_free(node, entity, coin);

@@ -11,8 +11,8 @@
  *
  * ROM: 0x80090308 (1128 bytes)
  * Native: the car's pool is car_particle_pools[car], its four particles the CarParticle records of car_particles_<car> and their scene
- * nodes the pool's handle_0..3 (handle_4 is the glow node, its matrix glow_mat); the colour words are the scene nodes' v3C. mat3_copy
- * (converted) is called directly in the end state; the effect node, the scene nodes and crash_effect_spawn (converted) are registry calls.
+ * nodes the pool's handle_0..3 (handle_4 is the glow node, its matrix glow_mat); the colour words are the scene nodes' v3C. mat3_copy,
+ * the effect node, the scene nodes and crash_effect_spawn are direct calls.
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -22,14 +22,13 @@
 #include "native/nat_stage.h"
 #include "native/nat_track_b5.h"
 #include "crash/crash.h"
-#include "rom_calls.h"
 s32 scene_node_create(s32 id, Xform *object, s16 parent, s32 flags);
 #undef scene_node_free
 void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
 EffectNode * effect_node_alloc(void);
 
 void pp_car_explosion_spawn(s16 car);
-void (mat3_copy)(const f32 *src, f32 *dst);
+void mat3_copy(const f32 *src, f32 *dst);
 
 static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };   /* the ROM's 3x3 identity at 0x8011418C */
 
@@ -62,7 +61,7 @@ void pp_car_explosion_spawn(s16 car_w)
 
             if (*handle != -1)
                 scene_node_free((s16)*handle, 0, 0);
-            (mat3_copy)(identity, p->mat);
+            mat3_copy(identity, p->mat);
             p->pos[0] = vehicle->pos[0];
             p->pos[1] = vehicle->pos[1] - 3.0f;
             p->pos[2] = vehicle->pos[2];
@@ -86,7 +85,7 @@ void pp_car_explosion_spawn(s16 car_w)
             NAT_AT(models, (s16)*handle).v3C = 0xF4CD1400u | 128u;
         }
         if (num_humans < 4 && (unk_80156994 != 0 || track_index >= 6)) {
-            (mat3_copy)(identity, pool->glow_mat);
+            mat3_copy(identity, pool->glow_mat);
             pool->pos[0] = vehicle->pos[0];
             pool->pos[1] = vehicle->pos[1];
             pool->pos[2] = vehicle->pos[2];
@@ -105,7 +104,7 @@ void pp_car_explosion_spawn(s16 car_w)
         freelist = node;
     }
     if (num_humans < 4 && (unk_80156994 != 0 || track_index >= 6))
-        (crash_effect_spawn)(car, 5, 0, NULL);
+        crash_effect_spawn(car, 5, 0, NULL);
 }
 
 PPRet pp_thunk_car_explosion_spawn(const PPArg *a)

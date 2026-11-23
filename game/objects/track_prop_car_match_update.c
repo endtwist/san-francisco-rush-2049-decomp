@@ -11,8 +11,8 @@
  * bit are hidden.
  *
  * ROM: 0x8010D680 (476 bytes)
- * Native: the node's link is the model record (TexAnimModel, made at its address: flag byte +4, scene-node handle, type halfword +80, UV matrix +20,
- * data word +108 = address of the velocity vector, AngleVec); the scene-node record is models[]. rotateuv is still a registry call that takes
+ * Native: the node's link is the level object (Target: flags, scene node, prop type in base_texture, matrix uv,
+ * data word = the velocity vector, AngleVec); the scene-node record is models[]. rotateuv is still a registry call that takes
  * the address of the scaled angles: they go through the frame slot of the unconverted port (16-byte frame, offset 0; audio/nat_frame.h).
  */
 #include "pp_rt.h"
@@ -30,7 +30,7 @@ void pp_track_prop_car_match_update(EffectNode *node, s16 on);
 
 void pp_track_prop_car_match_update(EffectNode *node, s16 on)
 {
-    TexAnimModel *t;
+    Target *t;
     s32 handle;
     s32 index;
     u32 flags;
@@ -42,7 +42,7 @@ void pp_track_prop_car_match_update(EffectNode *node, s16 on)
     }
     if (walk_disable != 0)
         return;
-    t = (TexAnimModel *)nat_obj_at(NAT_SID_TexAnimModel, nat_map_n64(node->link));
+    t = (Target *)node->link;
     if (t->flags & 2) {
         const AngleVec *vel = (const AngleVec *)nat_obj_at(NAT_SID_AngleVec, nat_map_n64(t->data));
         f32 angles[3];
@@ -50,13 +50,13 @@ void pp_track_prop_car_match_update(EffectNode *node, s16 on)
         angles[0] = vel->v[0] * tick_dt;
         angles[1] = vel->v[1] * tick_dt;
         angles[2] = vel->v[2] * tick_dt;
-        pp_rotateuv(angles, &t->mat[0]);
+        pp_rotateuv(angles, &t->uv[0]);
         return;
     }
-    handle = (s32)(((u32)(u16)t->handle_hi << 16) | (u16)t->id);
+    handle = t->node;
     flags = NAT_AT(models, (s16)handle).flags;
     if (flags & 2147483648u) {
-        switch ((s32)t->cur) {
+        switch ((s32)t->base_texture) {
         case 350:
             index = 0;
             break;

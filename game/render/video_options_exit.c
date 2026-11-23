@@ -9,7 +9,7 @@
  * unk_8011AD38 and video_options.open.
  *
  * ROM: 0x800B5688 (196 bytes)
- * Native: the twelve records are video_nodes[] (VideoNode), the screen's flags are members of video_options; the callees are direct calls; the blit is the address word video_options.multiblit holds (NewMultiBlit stores it from the registry).
+ * Native: the twelve records are video_nodes[] (VideoNode), the screen's flags are members of video_options; the callees are direct calls; the blit is the Blit pointer video_options.multiblit holds.
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -38,9 +38,9 @@ void pp_video_options_exit(void)
     video_options.rows_built = 0;
     pp_ui_boxes_release_all(0);
     video_options.title_box = 0;
-    if (video_options.multiblit != 0) {
-        RemoveBlit((Blit *)nat_map_host((u32)video_options.multiblit));
-        video_options.multiblit = 0;
+    if (video_options.multiblit != NULL) {
+        RemoveBlit(video_options.multiblit);
+        video_options.multiblit = NULL;
     }
     pp_view_frame_quads_free();
     unk_8011AD38 = 0;
