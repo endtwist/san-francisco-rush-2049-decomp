@@ -9,11 +9,8 @@
  * Native: the blit is a Blit record, the cars are cars[] / game_car[], the map origin is map_origin[players - 1] (spec) and the texture size
  * hud_word_table[5].second; the draw slot of the blit is ui_sprites[render_slot].
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
 #include "hud/blit_native.h"
 
 #define MAP_MAX_Z (map_z_bounds.map_max_z) /* the z of the world bounds, next to x (map_max / map_min) */
@@ -91,11 +88,3 @@ s32 pp_AnimateDot(Blit *blt)
     pp_UpdateBlit(blt);
     return 1;
 }
-
-PPRet pp_thunk_AnimateDot(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_AnimateDot((Blit *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_AnimateDot = { "AnimateDot", 0x80109A60u, "i", 'i', 32, pp_thunk_AnimateDot, 'g' };

@@ -11,9 +11,7 @@
  *
  * ROM: 0x800A5B3C (116 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 void viewport_fullscreen_set(void);
 
 void pp_scene_reset(void);
@@ -31,11 +29,3 @@ void pp_scene_reset(void)
     viewport_lights_layout = 0;
     viewport_ptr = &default_view;
 }
-
-PPRet pp_thunk_scene_reset(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_scene_reset();
-    return r;
-}
-const PPPortInfo pp_info_scene_reset = { "scene_reset", 0x800A5B3Cu, "", 'v', 32, pp_thunk_scene_reset, 'g' };

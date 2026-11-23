@@ -9,13 +9,10 @@
  *
  * ROM: 0x800A78BC (252 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/ptr_placeholders.h"
 #include "poly_native.h"
 #include "thunk_words.h"
-#include "native/nat_stage.h"
 
 s32 prim_alloc(s32 active, const Vec3 *vertices, u16 parameter, const u32 *color, u16 flags, s32 indexed);
 void poly_record_set(s32 record, s32 count, const Vec3 *positions, u16 parameter, const u32 *color, u16 flags, s32 indexed);
@@ -45,22 +42,3 @@ s32 prim_alloc(s32 active, const Vec3 *vertices, u16 parameter, const u32 *color
     poly_record_set(i, active, vertices, parameter, color, 0, indexed);
     return i;
 }
-
-PPRet pp_thunk_prim_alloc(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    ThunkWords positions, color;
-    const Vec3 *positions_in = NULL;
-    const u32 *color_in = NULL;
-    s32 record;
-
-    if (a[1].v.i != 0)
-        positions_in = (const Vec3 *)thunk_words_load(&positions, a[1].v.i, 12);   /* a record holds at most four vertices */
-    if (a[3].v.i != 0)
-        color_in = (const u32 *)thunk_words_load(&color, a[3].v.i, 1);
-    record = prim_alloc((s32)a[0].v.i, positions_in, (u16)a[2].v.i, color_in, (u16)a[4].v.i, (s32)a[5].v.i);
-
-    r.i = record < 0 ? 0 : nat_map_n64(&POLY_RECORD(record));
-    return r;
-}
-const PPPortInfo pp_info_prim_alloc = { "prim_alloc", 0x800A78BCu, "iiiiii", 'i', 32, pp_thunk_prim_alloc, 'g' };

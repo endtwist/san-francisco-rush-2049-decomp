@@ -12,9 +12,7 @@
  * resource names are coin_icon_names[k].name (pointers to ROM strings, handed on to res_record_find_by_name); the screen point the original kept in
  * its frame (two halfwords at +0xFC) and the count text (+0xF4) are locals; the profile of a player's coin count is the chain nat_profile_view_of makes from the player's handle.
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_host.h"
 #include "native/nat_buf.h"
 #include "native/nat_bounds.h"
@@ -126,11 +124,3 @@ s32 pp_hud_coin_icons_draw(s32 arg0)
     pp_text_depth_set(-1.0f);
     return 1;
 }
-
-PPRet pp_thunk_hud_coin_icons_draw(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)pp_hud_coin_icons_draw((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_hud_coin_icons_draw = { "hud_coin_icons_draw", 0x800B7A40u, "i", 'i', 32, pp_thunk_hud_coin_icons_draw, 'o' };

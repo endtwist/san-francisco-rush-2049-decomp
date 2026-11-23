@@ -10,13 +10,10 @@
  * +0x328 of lang_text.strs (native/nat_str.h); the two text buffers are locals that get their frame addresses for text_draw (nat_frame_local); the font
  * header bytes are the loader's NlFontMetrics (native/nat_font.h).
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"
 #include "native/nat_font.h"
-#include "rom_calls.h"
 #include "frontend/text_native.h"
 s32 pp_font_char_width(u16 id);
 
@@ -105,12 +102,3 @@ s32 pp_AnimateSpeed(s32 arg0)
     pp_text_depth_set(-1.0f);
     return 1;
 }
-
-PPRet pp_thunk_AnimateSpeed(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    nat_font_attach();
-    r.i = (u32)pp_AnimateSpeed((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_AnimateSpeed = { "AnimateSpeed", 0x800EF8F4u, "i", 'i', 32, pp_thunk_AnimateSpeed, 'o' };

@@ -7,11 +7,8 @@
  *
  * ROM: 0x800B3704 (228 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
 #include "hud/blit_native.h"
 
 Blit *pp_NewBlit(const u8 *name, s32 x, s32 y);
@@ -39,11 +36,3 @@ Blit *pp_NewBlit(const u8 *name, s32 x, s32 y)
     pp_UpdateBlit(object);
     return object;
 }
-
-PPRet pp_thunk_NewBlit(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = nat_map_n64(pp_NewBlit((const u8 *)nat_map_host(a[0].v.i), (s32)a[1].v.i, (s32)a[2].v.i));
-    return r;
-}
-const PPPortInfo pp_info_NewBlit = { "NewBlit", 0x800B3704u, "iii", 'i', 32, pp_thunk_NewBlit, 'g' };

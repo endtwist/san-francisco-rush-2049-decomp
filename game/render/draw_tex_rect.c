@@ -14,7 +14,6 @@
  *
  * ROM: 0x80087110 (1780 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_gfx2d.h"
 
@@ -112,11 +111,3 @@ void pp_draw_tex_rect(s32 x, s32 y, s32 right, s32 bottom, s32 s, s32 t)
         }
     }
 }
-
-PPRet pp_thunk_draw_tex_rect(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_draw_tex_rect((s32)a[0].v.i, (s32)a[1].v.i, (s32)a[2].v.i, (s32)a[3].v.i, (s32)a[4].v.i, (s32)a[5].v.i);
-    return r;
-}
-const PPPortInfo pp_info_draw_tex_rect = { "draw_tex_rect", 0x80087110u, "iiiiii", 'v', 32, pp_thunk_draw_tex_rect, 'g' };

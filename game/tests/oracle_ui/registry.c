@@ -23,7 +23,6 @@ extern const PPPortInfo pp_info_prompt_box_title_two_options_draw;
 extern const PPPortInfo pp_info_prompt_box_text_draw;
 extern const PPPortInfo pp_info_impact_point_record;
 extern const PPPortInfo pp_info_gfx_frame_begin;
-extern const PPPortInfo pp_info_AnimateSpeed;
 extern const PPPortInfo pp_info_attract_state_run;
 extern const PPPortInfo pp_info_results_menu_row_blit_update;
 extern const PPPortInfo pp_info_results_standings_stunt_draw;
@@ -53,7 +52,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_prompt_box_text_draw,
     &pp_info_impact_point_record,
     &pp_info_gfx_frame_begin,
-    &pp_info_AnimateSpeed,
     &pp_info_attract_state_run,
     &pp_info_results_menu_row_blit_update,
     &pp_info_results_standings_stunt_draw,

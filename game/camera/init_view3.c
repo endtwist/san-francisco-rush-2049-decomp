@@ -7,14 +7,9 @@
  *
  * ROM: 0x800E9234 (148 bytes)
  */
-#include "pp_rt.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
 
-void init_view3(CarData *gc);
-
-/* init_view3 @ 0x800E9234 */
 void init_view3(CarData *gc)
 {
     s8 view;
@@ -31,11 +26,3 @@ void init_view3(CarData *gc)
     }
     view3_blend_skip[view] = 1;
 }
-
-PPRet pp_thunk_init_view3(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    init_view3((CarData *)nat_map_host(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_init_view3 = { "init_view3", 0x800E9234u, "i", 'v', 32, pp_thunk_init_view3, 'g' };

@@ -13,9 +13,7 @@
  * Native: the palette of the track is a table of 32 colour words that venue_ptr_table names by address (a word table of the rodata: read with
  * nat_peek_u32); the colour words are locals; the scene-node, part and colour callees are direct calls (the visual record the part call takes is the slot, its scene-node handle member); the car-mines texture name is built as bytes from the words of the name table and passed to the typed pp_res_record_find_by_name.
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_buf.h"
 #include "car_native.h"
@@ -241,11 +239,3 @@ void pp_car_draw_cb(CarSlot *ent, s16 alive)
             node->flags &= 2147483647u;
     }
 }
-
-PPRet pp_thunk_car_draw_cb(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_car_draw_cb(car_slot_at(a[0].v.i), (s16)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_car_draw_cb = { "car_draw_cb", 0x80093B20u, "ii", 'v', 32, pp_thunk_car_draw_cb, 'g' };

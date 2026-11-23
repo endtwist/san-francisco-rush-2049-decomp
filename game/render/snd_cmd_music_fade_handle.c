@@ -8,9 +8,7 @@
  * ROM: 0x800954A8 (128 bytes)
  * Native: the node is a VoiceReq request record (voice_req_free_back makes it from the list's tail word); the list work is voice_req_free_detach and pp_voice_request_post on the node. An empty list is a fault (the original wrote through address 0).
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_voice.h"
 
 void pp_snd_cmd_music_fade_handle(s32 value);
@@ -30,11 +28,3 @@ void pp_snd_cmd_music_fade_handle(s32 value)
     node->value = (f32)value;
     pp_voice_request_post(node);
 }
-
-PPRet pp_thunk_snd_cmd_music_fade_handle(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pp_snd_cmd_music_fade_handle((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_snd_cmd_music_fade_handle = { "snd_cmd_music_fade_handle", 0x800954A8u, "i", 'v', 32, pp_thunk_snd_cmd_music_fade_handle, 'g' };

@@ -20,9 +20,7 @@
  *
  * ROM: 0x800BD2C8 (1884 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "thunk_words.h"
 
@@ -371,61 +369,3 @@ static void need_add(Needs *ns, u32 addr, u32 entries, int kind)
 }
 
 enum { NEED_PA, NEED_OA, NEED_FRAMES, NEED_OBJECT, NEED_PALETTE };
-
-PPRet pp_thunk_tex_anim_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    Needs needs;
-    ThunkArray loaded[MAX_NEEDS];
-    u32 k, n, m;
-
-    needs.n = 0;
-    if (!((gstate & 8) && !expansion_pak) && track_index >= 0 && track_index < 38) {
-        u32 row = NAT_AT(tex_anim_table, track_index).row;
-        u32 seq = NAT_AT(tex_flipbook_table, track_index).sequence;
-
-        if (row != 0) {
-            for (n = 0; n < 64 && nat_peek_u32(row + 20 * n) != 0; n++)
-                ;
-            need_add(&needs, row, n + 1, NEED_PA);
-            for (k = 0; k < n; k++) {
-                u32 action = (nat_peek_u32(row + 20 * k + 8) >> 16) & 0xFF;
-
-                if (action <= 8)
-                    need_add(&needs, nat_peek_u32(row + 20 * k + 16), 1024, NEED_PALETTE);
-            }
-        }
-        if (seq != 0) {
-            for (n = 0; n < 64 && (s16)(nat_peek_u32(seq + 20 * n) >> 16) != 0; n++)
-                ;
-            need_add(&needs, seq, n + 1, NEED_OA);
-            for (k = 0; k < n; k++) {
-                u32 count = (u32)(s16)(nat_peek_u32(seq + 20 * k) >> 16);
-                u32 object_index = nat_peek_u32(seq + 20 * k) & 0xFFFF;
-                u32 frames = nat_peek_u32(seq + 20 * k + 16);
-                u32 entries = count > object_index + 1 ? count : object_index + 1;
-
-                if (frames != 0 && entries <= 1024) {
-                    need_add(&needs, frames, entries, NEED_FRAMES);
-                    need_add(&needs, nat_peek_u32(frames + 12 * object_index + 4), 1, NEED_OBJECT);
-                }
-            }
-        }
-    }
-    for (m = 0; m < needs.n; m++) {
-        const Need *nd = &needs.list[m];
-
-        switch (nd->kind) {
-        case NEED_PA: thunk_array_load(&loaded[m], nd->addr, nd->entries, 20, sizeof(PaletteAnimation), pa_fill, pa_spill); break;
-        case NEED_OA: thunk_array_load(&loaded[m], nd->addr, nd->entries, 20, sizeof(ObjectAnimation), oa_fill, oa_spill); break;
-        case NEED_FRAMES: thunk_array_load(&loaded[m], nd->addr, nd->entries, 12, sizeof(AnimationFrame), frame_fill, frame_spill); break;
-        case NEED_OBJECT: thunk_array_load(&loaded[m], nd->addr, 1, 36, sizeof(ObjectView), object_fill, object_spill); break;
-        default: thunk_array_load(&loaded[m], nd->addr, nd->entries, 2, sizeof(u16), palette_fill, palette_spill); break;
-        }
-    }
-    tex_anim_update();
-    for (m = 0; m < needs.n; m++)
-        thunk_array_store(&loaded[m]);
-    return r;
-}
-const PPPortInfo pp_info_tex_anim_update = { "tex_anim_update", 0x800BD2C8u, "", 'v', 32, pp_thunk_tex_anim_update, 'g' };

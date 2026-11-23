@@ -19,9 +19,7 @@
  *
  * ROM: 0x800F4B8C (520 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_profile_blk.h"
 
@@ -103,11 +101,3 @@ void pp_profile_obstacle_stats_accumulate(void)
         pp_profile_stats_commit((ProfileRef *)record->profile, (u8)track_index);   /* default_car_t and ProfileRef are the same one-pointer record */
     }
 }
-
-PPRet pp_thunk_profile_obstacle_stats_accumulate(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_profile_obstacle_stats_accumulate();
-    return r;
-}
-const PPPortInfo pp_info_profile_obstacle_stats_accumulate = { "profile_obstacle_stats_accumulate", 0x800F4B8Cu, "", 'v', 32, pp_thunk_profile_obstacle_stats_accumulate, 'g' };

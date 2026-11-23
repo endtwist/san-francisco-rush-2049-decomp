@@ -7,9 +7,7 @@
  *
  * ROM: 0x800AC8D4 (232 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "car_native.h"
 
 void car_part_slots_init(s16 idx);
@@ -34,11 +32,3 @@ void car_part_slots_init(s16 idx)
         slots[1 + k].handle = (s16)rec->details_1C_[4 + k];
     }
 }
-
-PPRet pp_thunk_car_part_slots_init(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    car_part_slots_init((s16)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_car_part_slots_init = { "car_part_slots_init", 0x800AC8D4u, "i", 'v', 32, pp_thunk_car_part_slots_init, 'g' };

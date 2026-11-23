@@ -1,0 +1,165 @@
+# lane 6 (native/clean-6): registry thunks and PPPortInfo rows removed from game/render, game/hud, game/camera.
+# columns: function, ROM address, argument signature, return kind, file. The removed text is in the parent of the commit that deleted it.
+DeathCam	0x800EA108	iii	v	camera/DeathCam.c
+UpdateCarObj	0x800EA2DC	iiii	v	camera/UpdateCarObj.c
+View3Cam	0x800EA3F4	ii	v	camera/View3Cam.c
+ai_moving_body_slow_factor	0x800BEE2C	ii	v	camera/ai_moving_body_slow_factor.c
+anim_object_start	0x800C1604	i	v	camera/anim_object_start.c
+billboard_yaw_mtx	0x8009E9D8	i	v	camera/billboard_yaw_mtx.c
+cam_path_follow	0x800E8F10	iiii	v	camera/cam_path_follow.c
+cam_view_follow	0x800E8D50	iiii	v	camera/cam_view_follow.c
+camera_list_clear	0x800BB7F4		v	camera/camera_list_clear.c
+camera_race_setup	0x800F8D9C		v	camera/camera_race_setup.c
+camera_scene_dir_get	0x800C1A00	ii	v	camera/camera_scene_dir_get.c
+camera_scene_trigger_update	0x8010C2E4	iiii	i	camera/camera_scene_trigger_update.c
+car_effect_pools_init	0x800AF51C		v	camera/car_effect_pools_init.c
+car_orient_on_path	0x800C46D0	iiii	v	camera/car_orient_on_path.c
+circle_camera_around_car	0x800E9E2C	iii	v	camera/circle_camera_around_car.c
+fix_camera_in_space	0x800E9C70	iiii	v	camera/fix_camera_in_space.c
+gfx_lookat_build	0x8009C5E0	ifffffffff	v	camera/gfx_lookat_build.c
+init_camera_on_track	0x800EB690	i	v	camera/init_camera_on_track.c
+init_steady_move_cam	0x800FAD50	i	v	camera/init_steady_move_cam.c
+init_view	0x800FADE0		v	camera/init_view.c
+init_view3	0x800E9234	i	v	camera/init_view3.c
+level_object_pools_init	0x800BB834	i	v	camera/level_object_pools_init.c
+race_slot_configs_assign	0x800FAF6C		v	camera/race_slot_configs_assign.c
+setcamview	0x800EB028	i	v	camera/setcamview.c
+steady_move_cam	0x800E95DC	iiii	v	camera/steady_move_cam.c
+tex_anim_init	0x800BDAA8		v	camera/tex_anim_init.c
+text_draw_wrapped	0x800BE078	iiiiiii	v	camera/text_draw_wrapped.c
+text_wrap_line_count	0x800BDEBC	ii	i	camera/text_wrap_line_count.c
+tire_force_calc	0x800BCBB8	iiiififfffffi	v	camera/tire_force_calc.c
+tire_friction_circle	0x800BC2BC	iiffiii	v	camera/tire_friction_circle.c
+trk_surface_probe	0x800C4200	iii	i	camera/trk_surface_probe.c
+update_rear_camera	0x800E92C8	iffi	v	camera/update_rear_camera.c
+view1_suscomp_offset	0x800EAFDC	i	f	camera/view1_suscomp_offset.c
+view_float_tables_reset	0x800FAEE4		v	camera/view_float_tables_reset.c
+view_fog_get	0x800A7428	iiiiiii	v	camera/view_fog_get.c
+view_fog_set	0x800A7480	iiiiiii	v	camera/view_fog_set.c
+view_fog_update	0x800AB18C	ii	v	camera/view_fog_update.c
+view_projection_set	0x800A5744	iffffff	i	camera/view_projection_set.c
+view_scene_nodes_create	0x800BB69C		v	camera/view_scene_nodes_create.c
+view_setup	0x800A5908	iiiffffff	v	camera/view_setup.c
+view_vec_clear	0x800F8E90	i	v	camera/view_vec_clear.c
+viewport_fullscreen_set	0x800A5A40		v	camera/viewport_fullscreen_set.c
+viewport_scale	0x800A7508	ff	v	camera/viewport_scale.c
+voice_play_3d_checked	0x800AEFE0	iiffffiiii	i	camera/voice_play_3d_checked.c
+voices_update	0x80097CA0		v	camera/voices_update.c
+AnimateDot	0x80109A60	i	i	hud/AnimateDot.c
+AnimateFlag	0x80109F54	i	i	hud/AnimateFlag.c
+AnimateRadar	0x80108DA8	i	i	hud/AnimateRadar.c
+AnimateShifter	0x800EF288	i	i	hud/AnimateShifter.c
+AnimateSpeed	0x800EF8F4	i	i	hud/AnimateSpeed.c
+AnimateTach	0x800EF62C	i	i	hud/AnimateTach.c
+AnimateTrackMap	0x80109468	i	i	hud/AnimateTrackMap.c
+AnimateTraffic	0x80108F40	i	i	hud/AnimateTraffic.c
+AnimateWrongWay	0x80108AB0	i	i	hud/AnimateWrongWay.c
+InitBlit	0x800B362C	i	v	hud/InitBlit.c
+MBOX_FindTexture_Err	0x800B24EC	iiiii	i	hud/MBOX_FindTexture_Err.c
+NewBlit	0x800B3704	iii	i	hud/NewBlit.c
+NewMultiBlit	0x800B37E8	iiii	i	hud/NewMultiBlit.c
+RemoveBlit	0x800B358C	i	v	hud/RemoveBlit.c
+RenameBlit	0x800EF5B0	iii	v	hud/RenameBlit.c
+UpdateBlit	0x80094EC8	i	v	hud/UpdateBlit.c
+ZOID_AddBlit	0x800A79F4	iiiiiii	i	hud/ZOID_AddBlit.c
+audio_options_boxes_create_once	0x800FECA4	i	i	hud/audio_options_boxes_create_once.c
+car_effect_entities_update	0x800CADA4		v	hud/car_effect_entities_update.c
+hud_coin_icons_draw	0x800B7A40	i	i	hud/hud_coin_icons_draw.c
+hud_crossbones_anim	0x80105DA8	i	i	hud/hud_crossbones_anim.c
+hud_elapsed_bg_anim	0x801073D8	i	i	hud/hud_elapsed_bg_anim.c
+hud_finish_panel_anim	0x80105EA8	i	i	hud/hud_finish_panel_anim.c
+hud_icons_task	0x800B7FF8		v	hud/hud_icons_task.c
+hud_lap_counter_anim	0x80107EDC	i	i	hud/hud_lap_counter_anim.c
+hud_laptime_box_anim	0x80108154	i	i	hud/hud_laptime_box_anim.c
+hud_laptime_popup_anim	0x801084D4	i	i	hud/hud_laptime_popup_anim.c
+hud_obj_pool_init	0x800A5488		v	hud/hud_obj_pool_init.c
+hud_odometer_anim	0x80106D94	i	i	hud/hud_odometer_anim.c
+hud_player_name_anim	0x80106B3C	i	i	hud/hud_player_name_anim.c
+hud_rumble_insert_prompt	0x80106874	i	i	hud/hud_rumble_insert_prompt.c
+hud_speed_bg_anim	0x800EFEA8	i	i	hud/hud_speed_bg_anim.c
+pause_confirm_draw	0x8010B9C8	i	i	hud/pause_confirm_draw.c
+snd_listener_voice_pools_init	0x800C84FC	iiffi	v	hud/snd_listener_voice_pools_init.c
+time_to_digits	0x800D2128	fii	i	hud/time_to_digits.c
+anim_state_update	0x8008D93C	ii	v	render/anim_state_update.c
+car_anim_slot_init	0x800B08FC	ii	v	render/car_anim_slot_init.c
+car_draw_cb	0x80093B20	ii	v	render/car_draw_cb.c
+car_light_tex_select	0x8008BEA4	ii	v	render/car_light_tex_select.c
+car_matrix_frame_scale	0x800E8CB8	iii	v	render/car_matrix_frame_scale.c
+car_model_texture_get	0x80092B80	ii	i	render/car_model_texture_get.c
+car_part_slots_init	0x800AC8D4	i	v	render/car_part_slots_init.c
+car_parts_color_set	0x80092FE0	ii	v	render/car_parts_color_set.c
+car_slots_clear	0x800B27E4	i	v	render/car_slots_clear.c
+car_trail_slot_init	0x800B0A88	ii	v	render/car_trail_slot_init.c
+car_vis_flag_clear	0x80092484	ii	v	render/car_vis_flag_clear.c
+car_visuals_hide	0x800B1F30	i	v	render/car_visuals_hide.c
+car_visuals_update	0x800924F4	ii	v	render/car_visuals_update.c
+display_enable	0x800C8FA4	i	v	render/display_enable.c
+display_list_traverse	0x800963E8	iiiii	v	render/display_list_traverse.c
+dl_relocate	0x80096734	iiiii	v	render/dl_relocate.c
+dl_tri_winding_flip	0x8008AD6C	i	i	render/dl_tri_winding_flip.c
+dl_vtx_records_mark	0x800966D8	ii	v	render/dl_vtx_records_mark.c
+draw_tex_rect	0x80087110	iiiiii	v	render/draw_tex_rect.c
+gfx_fill_screen	0x800F7448	i	v	render/gfx_fill_screen.c
+heap_free_locked_tail	0x8010FCC0	i	v	render/heap_free_locked_tail.c
+mat3_rows_rotate_y	0x8009EB10	fi	v	render/mat3_rows_rotate_y.c
+model_bbox_vertices	0x800A7E10	iii	v	render/model_bbox_vertices.c
+model_part_set	0x8008B000	iii	i	render/model_part_set.c
+model_record_f10_get	0x800ABB58	i	f	render/model_record_f10_get.c
+poly_record_free	0x8008D0C0	i	v	render/poly_record_free.c
+poly_record_set	0x8008C074	iiiiiii	v	render/poly_record_set.c
+prim_alloc	0x800A78BC	iiiiii	i	render/prim_alloc.c
+profile_battle_stats_accumulate	0x800F497C		v	render/profile_battle_stats_accumulate.c
+profile_obstacle_stats_accumulate	0x800F4B8C		v	render/profile_obstacle_stats_accumulate.c
+prompt_box_open	0x800DDFAC	iiiiii	v	render/prompt_box_open.c
+race_prepare_step	0x800FB2C8	ii	i	render/race_prepare_step.c
+record_set_flag_8000	0x8008C874	i	v	render/record_set_flag_8000.c
+render_display_list	0x80099BFC	iiiii	v	render/render_display_list.c
+rgba5551_lerp	0x800B0EA0	iii	i	render/rgba5551_lerp.c
+scene_chain_visible	0x8009DC50	ii	i	render/scene_chain_visible.c
+scene_cleanup_slots	0x800C70BC		v	render/scene_cleanup_slots.c
+scene_find_by_name	0x800A7C9C	i	i	render/scene_find_by_name.c
+scene_mtx_axes	0x8009D99C	iiiifi	i	render/scene_mtx_axes.c
+scene_mtx_far	0x8009D708	iiifi	v	render/scene_mtx_far.c
+scene_mtx_instance	0x8009D45C	iiifi	i	render/scene_mtx_instance.c
+scene_node_color2_set	0x80092BC8	ii	v	render/scene_node_color2_set.c
+scene_node_color_set	0x8008E06C	ii	v	render/scene_node_color_set.c
+scene_node_create	0x8008E26C	iiii	i	render/scene_node_create.c
+scene_node_fields_1a_1c_set	0x800A79B8	iii	v	render/scene_node_fields_1a_1c_set.c
+scene_node_find_parent	0x8009002C	i	i	render/scene_node_find_parent.c
+scene_node_find_prev	0x8008FFD0	i	i	render/scene_node_find_prev.c
+scene_node_free	0x80090088	iii	v	render/scene_node_free.c
+scene_node_hide	0x8008AE8C	iii	v	render/scene_node_hide.c
+scene_node_id_set	0x80090770	ii	v	render/scene_node_id_set.c
+scene_node_last_sibling	0x8008E144	i	i	render/scene_node_last_sibling.c
+scene_node_link	0x8008E19C	ii	v	render/scene_node_link.c
+scene_node_matrix_get	0x8008B3A0	i	i	render/scene_node_matrix_get.c
+scene_node_orient_place	0x8008B640	iffffff	v	render/scene_node_orient_place.c
+scene_node_pose_set	0x8008D6FC	iii	v	render/scene_node_pose_set.c
+scene_node_release	0x80090228	ii	v	render/scene_node_release.c
+scene_node_release_one	0x80090254	i	v	render/scene_node_release_one.c
+scene_node_reparent	0x800A7AE4	ii	v	render/scene_node_reparent.c
+scene_node_show	0x8008B0D8	iii	v	render/scene_node_show.c
+scene_node_tex_set	0x8008D870	iii	v	render/scene_node_tex_set.c
+scene_node_visible	0x8009DD18	ii	i	render/scene_node_visible.c
+scene_node_world_pos	0x800ABBD0	ii	v	render/scene_node_world_pos.c
+scene_parent_find	0x800A7BF8	i	i	render/scene_parent_find.c
+scene_reset	0x800A5B3C		v	render/scene_reset.c
+scene_walk	0x8009DD88	iiiiiiii	i	render/scene_walk.c
+screen_dim_curve_set	0x800F6928	f	v	render/screen_dim_curve_set.c
+screen_fade_set	0x800ED66C	f	v	render/screen_fade_set.c
+snd_cmd_music_fade_handle	0x800954A8	i	v	render/snd_cmd_music_fade_handle.c
+split_views_setup_2p_full_width	0x800A6404	i	i	render/split_views_setup_2p_full_width.c
+tex_anim_update	0x800BD2C8		v	render/tex_anim_update.c
+tex_dim_log2	0x80087804	i	i	render/tex_dim_log2.c
+tex_dl_image_get	0x800BDA24	i	i	render/tex_dl_image_get.c
+tex_dl_scroll	0x800BD104	iiiii	v	render/tex_dl_scroll.c
+tex_dl_set_image	0x800BD080	ii	v	render/tex_dl_set_image.c
+tex_tlut_load	0x80099B30	ii	v	render/tex_tlut_load.c
+video_options_draw	0x800B59F0		v	render/video_options_draw.c
+video_options_exit	0x800B5688		v	render/video_options_exit.c
+video_options_screen	0x800B8C14		v	render/video_options_screen.c
+view_screen_point_unproject	0x800A6094	iiifi	v	render/view_screen_point_unproject.c
+visual_objects_update	0x800B55FC	i	v	render/visual_objects_update.c
+visual_part_show_set	0x8008D8D8	iii	i	render/visual_part_show_set.c
+visual_show_set	0x8008B26C	ii	i	render/visual_show_set.c
+xform_alloc	0x800A7D6C		i	render/xform_alloc.c

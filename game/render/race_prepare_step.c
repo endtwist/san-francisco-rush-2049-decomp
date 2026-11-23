@@ -26,10 +26,8 @@
  *
  * dc-direct: 0x80091B00=audio/snd_cmd_alloc.c, 0x800A5488=hud/hud_obj_pool_init.c, 0x800A5A40=camera/viewport_fullscreen_set.c, 0x800A6BE4=physics/split_views_setup_2p_narrow.c, 0x800A7480=camera/view_fog_set.c, 0x800AB18C=camera/view_fog_update.c, 0x800B1B48=audio/car_models_quads_create.c, 0x800B200C=audio/car_model_appearance_set.c, 0x800B6138=objects/controller_and_player_input_clear.c, 0x800BDAA8=camera/tex_anim_init.c, 0x800C9BE0=modes/init_state_begin.c, 0x800D6530=audio/snd_listeners_init.c, 0x800E543C=race/race_car_reset.c, 0x800EC914=race/munge_gLink_data.c, 0x800F0100=physics/race_hud_and_hint_update.c, 0x800F7EB0=race/race_lap_state_reset.c, 0x800FADE0=camera/init_view.c, 0x800FAEE4=camera/view_float_tables_reset.c, 0x800FAF6C=camera/race_slot_configs_assign.c, 0x800FB234=boot/sfx_flag_set_effects_volume.c, 0x8038CA24=battle/battle_player_reset.c
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_locks.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "race/native_bound.h"
 #include "native/profile_types.h"
@@ -272,11 +270,3 @@ s32 pp_race_prepare_step(s32 arg0, s32 arg1)
     LATCH = 0;
     return 1;
 }
-
-PPRet pp_thunk_race_prepare_step(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)pp_race_prepare_step((s32)a[0].v.i, (s32)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_race_prepare_step = { "race_prepare_step", 0x800FB2C8u, "ii", 'i', 32, pp_thunk_race_prepare_step, 'o' };

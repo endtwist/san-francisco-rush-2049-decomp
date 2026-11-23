@@ -16,9 +16,7 @@
  * probe. The polygon found is a CollPoly (trk_surface_probe_poly); the registry thunk returns its handle (the table address plus 24 times the
  * index) for the callers that still keep one. The four position tries are a loop; the position is moved by the same adds and subtracts in the same order.
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "physics/contact_native.h"
 
 #define SURFACE_RANGE 2.5e2f          /* the search depth: a face deeper than this (in abs) is not a hit */
@@ -132,23 +130,3 @@ const CollPoly *trk_surface_probe_poly(f32 pos[3], f32 out[3], f32 mat[9])
     }
     return NULL;
 }
-
-PPRet pp_thunk_trk_surface_probe(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    {
-        u32 pos_n = a[0].v.i, out_n = a[1].v.i, mat_n = a[2].v.i;
-        f32 pos[3], out[3], mat[9];
-        nat_ld_f32v(pos_n, pos, 3);
-        nat_ld_f32v(out_n, out, 3);
-        nat_ld_f32v(mat_n, mat, 9);
-        const CollPoly *poly = trk_surface_probe_poly(pos, out, mat);   /* the registry callers keep the polygon's handle (its table address) */
-
-        r.i = poly != NULL ? nat_map_n64(poly) : 0u;
-        nat_st_f32v(pos_n, pos, 3);
-        nat_st_f32v(out_n, out, 3);
-        nat_st_f32v(mat_n, mat, 9);
-    }
-    return r;
-}
-const PPPortInfo pp_info_trk_surface_probe = { "trk_surface_probe", 0x800C4200u, "iii", 'i', 32, pp_thunk_trk_surface_probe, 'g' };

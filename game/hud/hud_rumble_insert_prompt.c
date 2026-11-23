@@ -10,9 +10,7 @@
  * (native/nat_str.h); the pak slot of a player is the second byte of players[i].car as the original reads it (the word the state map names car and port);
  * the lock is ghost_port_status[4].
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"
 #include "frontend/text_native.h"
@@ -78,11 +76,3 @@ s32 pp_hud_rumble_insert_prompt(Blit *blt)
     }
     return result;
 }
-
-PPRet pp_thunk_hud_rumble_insert_prompt(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)pp_hud_rumble_insert_prompt((Blit *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_hud_rumble_insert_prompt = { "hud_rumble_insert_prompt", 0x80106874u, "i", 'i', 32, pp_thunk_hud_rumble_insert_prompt, 'g' };

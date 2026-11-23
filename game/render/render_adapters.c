@@ -17,7 +17,6 @@
  *
  * ROM: none (C helper)
  */
-#include "pp_rt.h"
 #include "rdl_hud.c"
 
 static PPRet hr_race_clock(const PPArg *a)

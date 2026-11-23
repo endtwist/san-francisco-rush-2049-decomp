@@ -17,16 +17,13 @@
  *
  * ROM: 0x800FAF6C (712 bytes)
  */
-#include "pp_rt.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 static s32 rand_next(void);
 static f32 frand(f32 range);
 void race_slot_configs_assign(void);
 
-/* rand @ 0x8008B2B4 */
 static s32 rand_next(void)
 {
     seed.state = (s32)((u32)seed.state * 1103515245u + 12345u);
@@ -38,7 +35,6 @@ static f32 frand(f32 range)
     return ((f32)rand_next() * range) / 32768.0f;
 }
 
-/* race_slot_configs_assign @ 0x800FAF6C */
 void race_slot_configs_assign(void)
 {
     s32 extra;
@@ -93,11 +89,3 @@ void race_slot_configs_assign(void)
         config->track = track_index;
     }
 }
-
-PPRet pp_thunk_race_slot_configs_assign(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    race_slot_configs_assign();
-    return r;
-}
-const PPPortInfo pp_info_race_slot_configs_assign = { "race_slot_configs_assign", 0x800FAF6Cu, "", 'v', 32, pp_thunk_race_slot_configs_assign, 'g' };

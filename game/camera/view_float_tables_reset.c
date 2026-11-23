@@ -5,13 +5,8 @@
  *
  * ROM: 0x800FAEE4 (108 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 
-void view_float_tables_reset(void);
-
-/* view_float_tables_reset @ 0x800FAEE4 */
 void view_float_tables_reset(void)
 {
     s32 i;
@@ -20,11 +15,3 @@ void view_float_tables_reset(void)
         view_float_table_b[i] = 1.0f;
     }
 }
-
-PPRet pp_thunk_view_float_tables_reset(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    view_float_tables_reset();
-    return r;
-}
-const PPPortInfo pp_info_view_float_tables_reset = { "view_float_tables_reset", 0x800FAEE4u, "", 'v', 32, pp_thunk_view_float_tables_reset, 'g' };

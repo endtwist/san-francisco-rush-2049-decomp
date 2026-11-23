@@ -10,15 +10,10 @@
  * AnimScene and the keys AnimKey records (camera_native.h). `out` is three floats the caller owns: a pointer to a local in the end state,
  * the address of the caller's frame vector under the harness (the thunk writes the result back).
  */
-#include "pp_rt.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat_thunk.h"
 #include "camera_native.h"
 
-void camera_scene_dir_get(s32 id, f32 *out);
-
-/* camera_scene_dir_get @ 0x800C1A00 */
 void camera_scene_dir_get(s32 id, f32 *out)
 {
     s32 i;
@@ -47,25 +42,3 @@ void camera_scene_dir_get(s32 id, f32 *out)
         }
     }
 }
-
-PPRet pp_thunk_camera_scene_dir_get(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    f32 v[3];
-    u32 out = a[1].v.i;
-    s32 i;
-
-    /* the camera objects are heap objects: an imported state leaves a pointer to each as a token, the harness makes the object */
-    for (i = 0; i < camera_list.count; i++) {
-        AnimObj **slot = &camera_list_ptrs[nat_idx(i, 30)].camera;
-
-        if (*slot && nat_is_token(*slot))
-            *slot = (AnimObj *)nat_obj_at(NAT_SID_AnimObj, nat_map_n64(*slot));
-    }
-    camera_scene_dir_get((s32)a[0].v.i, v);
-    nt_wrf(out + 0, v[0]);
-    nt_wrf(out + 4, v[1]);
-    nt_wrf(out + 8, v[2]);
-    return r;
-}
-const PPPortInfo pp_info_camera_scene_dir_get = { "camera_scene_dir_get", 0x800C1A00u, "ii", 'v', 32, pp_thunk_camera_scene_dir_get, 'g' };

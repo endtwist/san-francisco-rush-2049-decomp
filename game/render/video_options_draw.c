@@ -15,10 +15,7 @@
  *
  * ROM: 0x800B59F0 (1372 bytes)
  */
-#include <math.h>
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
 void scene_node_show(s32 node, s32 mode, u32 views);
@@ -133,11 +130,3 @@ void video_options_draw(void)
     mat3_scale((const f32 (*)[3])(&NAT_AT(video_nodes, 8).mat[0]), (f32 (*)[3])(&NAT_AT(video_nodes, 8).mat[0]), 0.4f);
     video_options.snap_rows = 0;
 }
-
-PPRet pp_thunk_video_options_draw(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    video_options_draw();
-    return r;
-}
-const PPPortInfo pp_info_video_options_draw = { "video_options_draw", 0x800B59F0u, "", 'v', 32, pp_thunk_video_options_draw, 'g' };

@@ -9,9 +9,7 @@
  *
  * ROM: 0x800BB69C (344 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 
 s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);
@@ -19,9 +17,6 @@ s32 scene_node_create(s32 id, Xform *object, s16 parent, s32 flags);   /* render
 Xform *pp_xform_alloc(void);                                           /* render/xform_alloc.c */
 void player_xform_table_clear(void);                                   /* physics/player_xform_table_clear.c */
 
-void pp_view_scene_nodes_create(void);
-
-/* view_scene_nodes_create @ 0x800BB69C */
 void pp_view_scene_nodes_create(void)
 {
     s32 i;
@@ -46,11 +41,3 @@ void pp_view_scene_nodes_create(void)
         scene_node_create(handle, xform, -1, ((s16)(1 << (i & 31)) << 8) ^ 3840);
     }
 }
-
-PPRet pp_thunk_view_scene_nodes_create(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_view_scene_nodes_create();
-    return r;
-}
-const PPPortInfo pp_info_view_scene_nodes_create = { "view_scene_nodes_create", 0x800BB69Cu, "", 'v', 32, pp_thunk_view_scene_nodes_create, 'g' };

@@ -10,9 +10,7 @@
  * it is read after it, since the early exit does not use it (the slot of a hidden blit may be past the six car records). A slot or player count outside
  * the tables is a fault (NAT_AT).
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "hud/blit_native.h"
 
@@ -101,11 +99,3 @@ s32 pp_hud_odometer_anim(Blit *blt)
     pp_UpdateBlit(blt);
     return 1;
 }
-
-PPRet pp_thunk_hud_odometer_anim(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)pp_hud_odometer_anim((Blit *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_hud_odometer_anim = { "hud_odometer_anim", 0x80106D94u, "i", 'i', 32, pp_thunk_hud_odometer_anim, 'g' };

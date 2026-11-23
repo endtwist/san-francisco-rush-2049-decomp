@@ -12,14 +12,11 @@
  * the strings the language string tables' entries (native/nat_str.h). The three text buffers (140, 32 and 32 bytes) are plain locals; the format strings are entries of the pool hud_text and the language strings entries of the language string table, handed to the text sprintf callee as typed arguments. The unsigned float conversion
  * is kept as in the original (w2_f2u).
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_host.h"
 #include "native/nat_bounds.h"
 #include "native/nat_idx.h"
 #include "native/nat_str.h"
-#include "native/nat_stage.h"
 #include "render/rdl_text.h"
 #include "frontend/text_native.h"
 #include "native/nat_bits.h"
@@ -221,11 +218,3 @@ s32 pp_hud_finish_panel_anim(s32 arg0)
     justify = 0;
     return 1;
 }
-
-PPRet pp_thunk_hud_finish_panel_anim(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)pp_hud_finish_panel_anim((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_hud_finish_panel_anim = { "hud_finish_panel_anim", 0x80105EA8u, "i", 'i', 32, pp_thunk_hud_finish_panel_anim, 'o' };

@@ -16,9 +16,7 @@
  *
  * dc-direct: 0x8008B32C=math/mat3_scale.c
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_buf.h"
 #include "car_native.h"
@@ -77,7 +75,6 @@ static s8 bbox_vertex_596_high_byte(void)
     return (s8)((u16)bbox_vertices[596].pos16[2] >> 8);
 }
 
-/* anim_state_update @ 0x8008D93C */
 void pp_anim_state_update(CarSlot *v, s16 op)
 {
     f32 pos[3];
@@ -185,11 +182,3 @@ void pp_anim_state_update(CarSlot *v, s16 op)
     else
         NAT_AT(models, v->handle).flags &= 2147483647u;
 }
-
-PPRet pp_thunk_anim_state_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_anim_state_update(car_slot_at(a[0].v.i), (s16)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_anim_state_update = { "anim_state_update", 0x8008D93Cu, "ii", 'v', 32, pp_thunk_anim_state_update, 'g' };

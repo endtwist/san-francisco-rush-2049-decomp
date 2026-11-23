@@ -12,17 +12,12 @@
  *
  * ROM: 0x800A7AE4 (276 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 s16 scene_node_find_parent(s16 node);
 s16 scene_node_find_prev(s16 node);
 void scene_node_link(s16 node, s16 parent);
 
-void scene_node_reparent(s16 node, s16 parent);
-
-/* scene_node_reparent @ 0x800A7AE4 */
 void scene_node_reparent(s16 node, s16 parent)
 {
     s16 old_parent = scene_node_find_parent(node);
@@ -43,11 +38,3 @@ void scene_node_reparent(s16 node, s16 parent)
     NAT_AT(models, node).sibling = -1;
     scene_node_link(node, parent);
 }
-
-PPRet pp_thunk_scene_node_reparent(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    scene_node_reparent((s16)a[0].v.i, (s16)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_scene_node_reparent = { "scene_node_reparent", 0x800A7AE4u, "ii", 'v', 32, pp_thunk_scene_node_reparent, 'g' };

@@ -19,10 +19,7 @@
  *
  * dc-direct: 0x800E8CB8=render/car_matrix_frame_scale.c, 0x8008D6B0=math/mat3_copy.c, 0x8009E820=math/vec3_mul_mat3.c, 0x800EAFDC=camera/view1_suscomp_offset.c, 0x800EA108=camera/DeathCam.c, 0x800EA2DC=camera/UpdateCarObj.c, 0x800E9C70=camera/fix_camera_in_space.c, 0x800E95DC=camera/steady_move_cam.c, 0x800E8F10=camera/cam_path_follow.c, 0x800E8D50=camera/cam_view_follow.c, 0x8008D6FC=render/scene_node_pose_set.c, 0x8008B4C4=math/LookInDir.c, 0x8008B474=math/vector_copy_scale.c, 0x8008B3C8=math/vec3_length.c, 0x8008B424=math/vec3_inv_len.c, 0x800A61B0=math/mat3_mul_vec3.c, 0x800CFDEC=math/interpolate.c, 0x800E9234=camera/init_view3.c, 0x800CDE38=save/profile_view_get.c, 0x800B9338=track/path_point_next.c
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_stage.h"
 #include "native/nat_bounds.h"
 #include "native/profile_types.h"
 #include "native/nat_profile_view.h"
@@ -79,7 +76,6 @@ static void pull_eye_if_blocked(View *cam, const f32 *target)
     (void)pp_pos_pull_toward_target_if_blocked(cam->eye, target);
 }
 
-/* setcamview @ 0x800EB028 */
 void setcamview(CarData *e, const ProfileOwner *owner)
 {
     Car *pl = &NAT_AT(cars, e->pl_car);
@@ -230,11 +226,3 @@ void setcamview_for(CarData *e)
     if (owner != NULL)
         nat_profile_owner_release(owner);
 }
-
-PPRet pp_thunk_setcamview(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    setcamview_for((CarData *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_setcamview = { "setcamview", 0x800EB028u, "i", 'v', 32, pp_thunk_setcamview, 'o' };

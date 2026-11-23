@@ -12,9 +12,7 @@
  *
  * ROM: 0x80090088 (416 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "scene_native.h"
 
 void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
@@ -61,11 +59,3 @@ void scene_node_free(s16 index, s32 free_children, s32 free_siblings)
         } while (SCENE_NODE_COUNT > 0 && SCENE_NODE(SCENE_NODE_COUNT - 1).id == 0xFFFF);
     }
 }
-
-PPRet pp_thunk_scene_node_free(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    scene_node_free((s16)a[0].v.i, (s32)a[1].v.i, (s32)a[2].v.i);
-    return r;
-}
-const PPPortInfo pp_info_scene_node_free = { "scene_node_free", 0x80090088u, "iii", 'v', 32, pp_thunk_scene_node_free, 'g' };

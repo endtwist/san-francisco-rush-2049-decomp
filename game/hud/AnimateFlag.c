@@ -15,12 +15,9 @@
  *
  * ROM: 0x80109F54 (1504 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_idx.h"
-#include "rom_calls.h"
 #include "frontend/text_native.h"
 #include "hud/blit_native.h"
 #include "render/rdl_text.h"
@@ -119,11 +116,3 @@ s32 pp_AnimateFlag(Blit *blt)
     }
     return 1;
 }
-
-PPRet pp_thunk_AnimateFlag(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)pp_AnimateFlag((Blit *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_AnimateFlag = { "AnimateFlag", 0x80109F54u, "i", 'i', 32, pp_thunk_AnimateFlag, 'g' };

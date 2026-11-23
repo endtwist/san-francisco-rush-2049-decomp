@@ -21,10 +21,7 @@
  * Native: the cursor is a GfxCmd pointer (nat_gfx.h), the texture an NlTexture of the loader (nl_objs.h) and the palettes the loader's
  * NlPalette records (24 bytes each in the N64 image); a texel address in a command is the image's address (gfx_emit_ptr).
  */
-#include <stdlib.h>
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_gbi.h"
 #include "native/nat_render_glue.h"
 #include "native/loaders/nl_objs.h"
@@ -284,35 +281,3 @@ void render_display_list(GfxCmd **gp, const NlTexture *tex, const DlRect *rect, 
         tex_tlut_load(&gfx, &palettes[tex->palette]);
     *gp = gfx;
 }
-
-PPRet pp_thunk_render_display_list(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    NatGlueList list;
-    NlTexture tex;
-    DlRect rect;
-    DlRect clip;
-    NlPalette *palettes = NULL;
-    s32 palette_count = 0;
-
-    nat_glue_list_open(&list, a[0].v.i);
-    if (a[1].v.i == 0) {
-        render_display_list(&list.cursor, NULL, NULL, NULL, NULL);
-        return r;
-    }
-    nat_glue_tex(&tex, a[1].v.i);
-    if (a[2].v.i != 0)
-        nat_glue_rect(&rect, a[2].v.i);
-    if (a[3].v.i != 0)
-        nat_glue_rect(&clip, a[3].v.i);
-    if (a[4].v.i != 0 && tex.palette >= 0) {
-        palette_count = tex.palette + 1;
-        palettes = (NlPalette *)calloc((size_t)palette_count, sizeof *palettes);
-        nat_glue_palette(&palettes[tex.palette], a[4].v.i + 24u * (u32)tex.palette);
-    }
-    render_display_list(&list.cursor, &tex, a[2].v.i != 0 ? &rect : NULL, a[3].v.i != 0 ? &clip : NULL, a[4].v.i != 0 ? palettes : NULL);
-    free(palettes);
-    nat_glue_list_close(&list);
-    return r;
-}
-const PPPortInfo pp_info_render_display_list = { "render_display_list", 0x80099BFCu, "iiiii", 'v', 32, pp_thunk_render_display_list, 'g' };

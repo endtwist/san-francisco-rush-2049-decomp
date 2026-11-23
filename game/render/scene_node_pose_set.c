@@ -9,16 +9,10 @@
  *
  * dc-direct: 0x8008D6B0=math/mat3_copy.c
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_thunk.h"
 #include "scene_native.h"
 
 void (mat3_copy)(const f32 *src, f32 *dst);
-void scene_node_pose_set(s16 node, const f32 *pos, const f32 *mat);
-
-/* scene_node_pose_set @ 0x8008D6FC */
 void scene_node_pose_set(s16 node, const f32 *pos, const f32 *mat)
 {
     if (pos != NULL) {
@@ -29,18 +23,3 @@ void scene_node_pose_set(s16 node, const f32 *pos, const f32 *mat)
     if (mat != NULL)
         (mat3_copy)(mat, scene_node_obj_f32(node, 0));
 }
-
-PPRet pp_thunk_scene_node_pose_set(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    f32 pos[3], mat[9];
-    u32 i;
-
-    for (i = 0; a[1].v.i != 0 && i < 3; i++)
-        pos[i] = nt_rdf(a[1].v.i + 4 * i);
-    for (i = 0; a[2].v.i != 0 && i < 9; i++)
-        mat[i] = nt_rdf(a[2].v.i + 4 * i);
-    scene_node_pose_set((s16)a[0].v.i, a[1].v.i != 0 ? pos : NULL, a[2].v.i != 0 ? mat : NULL);
-    return r;
-}
-const PPPortInfo pp_info_scene_node_pose_set = { "scene_node_pose_set", 0x8008D6FCu, "iii", 'v', 32, pp_thunk_scene_node_pose_set, 'g' };

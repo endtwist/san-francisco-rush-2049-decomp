@@ -6,9 +6,7 @@
  *
  * ROM: 0x800B27E4 (52 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "car_native.h"
 
 void car_slots_clear(s32 car);
@@ -24,11 +22,3 @@ void car_slots_clear(s32 car)
         slots[i].handle = -1;
     }
 }
-
-PPRet pp_thunk_car_slots_clear(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    car_slots_clear(car_index_of(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_car_slots_clear = { "car_slots_clear", 0x800B27E4u, "i", 'v', 32, pp_thunk_car_slots_clear, 'g' };

@@ -6,7 +6,6 @@
  *
  * ROM: 0x800FECA4 (352 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_bounds.h"
 #include "frontend/text_native.h"
@@ -32,11 +31,3 @@ s32 pp_audio_options_boxes_create_once(s32 arg0)
     }
     return 1;
 }
-
-PPRet pp_thunk_audio_options_boxes_create_once(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_audio_options_boxes_create_once((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_audio_options_boxes_create_once = { "audio_options_boxes_create_once", 0x800FECA4u, "i", 'i', 32, pp_thunk_audio_options_boxes_create_once, 'g' };

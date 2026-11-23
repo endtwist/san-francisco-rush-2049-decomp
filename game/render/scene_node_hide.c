@@ -13,9 +13,7 @@
  *
  * ROM: 0x8008AE8C (372 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "scene_native.h"
 
 void scene_node_hide(s32 node, s32 mode, u32 views);
@@ -53,11 +51,3 @@ void scene_node_hide(s32 node, s32 mode, u32 views)
         break;
     }
 }
-
-PPRet pp_thunk_scene_node_hide(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    scene_node_hide((s32)a[0].v.i, (s32)a[1].v.i, a[2].v.i);
-    return r;
-}
-const PPPortInfo pp_info_scene_node_hide = { "scene_node_hide", 0x8008AE8Cu, "iii", 'v', 32, pp_thunk_scene_node_hide, 'g' };

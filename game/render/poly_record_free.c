@@ -7,9 +7,7 @@
  *
  * ROM: 0x8008D0C0 (96 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "poly_native.h"
 
 void poly_record_free(s32 record);
@@ -30,11 +28,3 @@ void poly_record_free(s32 record)
         } while (prim_pool.count > 0);
     }
 }
-
-PPRet pp_thunk_poly_record_free(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    poly_record_free(poly_record_of(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_poly_record_free = { "poly_record_free", 0x8008D0C0u, "i", 'v', 32, pp_thunk_poly_record_free, 'g' };

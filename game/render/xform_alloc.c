@@ -12,9 +12,7 @@
  *
  * ROM: 0x800A7D6C (132 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_idx.h"
 
 Xform *pp_xform_alloc(void);
@@ -37,11 +35,3 @@ Xform *pp_xform_alloc(void)
     memcpy(e->m, identity_matrix, sizeof identity_matrix);
     return e;
 }
-
-PPRet pp_thunk_xform_alloc(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = nat_map_n64(pp_xform_alloc());
-    return r;
-}
-const PPPortInfo pp_info_xform_alloc = { "xform_alloc", 0x800A7D6Cu, "", 'i', 32, pp_thunk_xform_alloc, 'g' };

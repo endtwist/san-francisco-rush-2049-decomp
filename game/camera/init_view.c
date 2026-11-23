@@ -12,16 +12,11 @@
  *
  * dc-direct: 0x800E9234=camera/init_view3.c, 0x800FAD50=camera/init_steady_move_cam.c, 0x800E95DC=camera/steady_move_cam.c, 0x800E8D50=camera/cam_view_follow.c, 0x800E8CB8=render/car_matrix_frame_scale.c, 0x8008D6B0=math/mat3_copy.c, 0x8008D6FC=render/scene_node_pose_set.c, 0x8008B4C4=math/LookInDir.c, 0x8008B474=math/vector_copy_scale.c, 0x8008B3C8=math/vec3_length.c, 0x8008B424=math/vec3_inv_len.c, 0x800A61B0=math/mat3_mul_vec3.c, 0x8009E820=math/vec3_mul_mat3.c, 0x800CFDEC=math/interpolate.c, 0x800CDE38=save/profile_view_get.c
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 
 void init_view3(CarData *gc);
 void init_steady_move_cam(CarData *car);
-void init_view(void);
-
-/* init_view @ 0x800FADE0 */
 void init_view(void)
 {
     s32 i;
@@ -41,11 +36,3 @@ void init_view(void)
     for (i = 0; i < 6; i++)
         NAT_AT(finished, i).controller = 0;
 }
-
-PPRet pp_thunk_init_view(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    init_view();
-    return r;
-}
-const PPPortInfo pp_info_init_view = { "init_view", 0x800FADE0u, "", 'v', 32, pp_thunk_init_view, 'g' };

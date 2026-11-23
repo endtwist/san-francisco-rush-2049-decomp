@@ -9,9 +9,7 @@
  * one-glyph string are locals; the glyph string is given a stack address for the text_draw calls (nat_local_addr). A player count outside 1..4 is a
  * fault (NAT_AT).
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_buf.h"
 #include "frontend/text_native.h"
@@ -99,11 +97,3 @@ s32 pp_hud_laptime_popup_anim(Blit *blit)
     pp_text_depth_set(-1.0f);
     return 1;
 }
-
-PPRet pp_thunk_hud_laptime_popup_anim(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)pp_hud_laptime_popup_anim((Blit *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_hud_laptime_popup_anim = { "hud_laptime_popup_anim", 0x801084D4u, "i", 'i', 32, pp_thunk_hud_laptime_popup_anim, 'g' };

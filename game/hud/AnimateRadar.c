@@ -9,12 +9,9 @@
  * Native: the blit is a Blit record; the anchor table is radar_anchor[players - 1] (spec: 4 rows of 4 x / y pairs); the texture name is the ROM string
  * address RenameBlit takes.
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_idx.h"
-#include "rom_calls.h"
 #include "hud/blit_native.h"
 void pp_RenameBlit(Blit *blit, const u8 *name, s32 preserve);
 
@@ -58,11 +55,3 @@ s32 pp_AnimateRadar(Blit *node)
     radar_h = node->height;
     return 1;
 }
-
-PPRet pp_thunk_AnimateRadar(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_AnimateRadar((Blit *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_AnimateRadar = { "AnimateRadar", 0x80108DA8u, "i", 'i', 32, pp_thunk_AnimateRadar, 'g' };

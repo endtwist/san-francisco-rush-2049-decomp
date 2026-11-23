@@ -61,11 +61,3 @@ s32 pp_tex_dim_log2(s32 arg0)
         return 0;
     }
 }
-
-PPRet pp_thunk_tex_dim_log2(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_tex_dim_log2((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_tex_dim_log2 = { "tex_dim_log2", 0x80087804u, "i", 'i', 32, pp_thunk_tex_dim_log2, 'g' };

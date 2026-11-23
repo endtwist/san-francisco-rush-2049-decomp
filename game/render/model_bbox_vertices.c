@@ -9,9 +9,7 @@
  *
  * ROM: 0x800A7E10 (704 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "scene_native.h"
 #include "thunk_words.h"
 
@@ -37,13 +35,3 @@ void model_bbox_vertices(const f32 *min, const f32 *max, s16 node)
         corner[2] = pp_f2i_s16(((k & 1) ? max[2] : min[2]) * 16.0f);
     }
 }
-
-PPRet pp_thunk_model_bbox_vertices(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    ThunkWords lo, hi;
-
-    model_bbox_vertices((const f32 *)thunk_words_load(&lo, a[0].v.i, 3), (const f32 *)thunk_words_load(&hi, a[1].v.i, 3), (s16)a[2].v.i);
-    return r;
-}
-const PPPortInfo pp_info_model_bbox_vertices = { "model_bbox_vertices", 0x800A7E10u, "iii", 'v', 32, pp_thunk_model_bbox_vertices, 'g' };

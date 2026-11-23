@@ -12,15 +12,9 @@
  *
  * ROM: 0x800AB18C (924 bytes)
  */
-#include <math.h>
-#include "pp_rt.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
 
-void view_fog_update(s32 index, const f32 *pos);
-
-/* view_fog_update @ 0x800AB18C */
 void view_fog_update(s32 index, const f32 *pos)
 {
     ViewDesc *view;
@@ -75,18 +69,3 @@ void view_fog_update(s32 index, const f32 *pos)
         }
     }
 }
-
-PPRet pp_thunk_view_fog_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    /* the region lists are data the model does not own: the import leaves a pointer to one as a token, the harness makes the list object */
-    for (int t = 0; t < 15; t++) {
-        FogRegionList *l = fog_region_tab.list[t];
-
-        if (l && nat_is_token(l))
-            fog_region_tab.list[t] = (FogRegionList *)nat_obj_at(NAT_SID_FogRegionList, nat_map_n64(l));
-    }
-    view_fog_update((s32)a[0].v.i, (const f32 *)nat_ptr(a[1].v.i));
-    return r;
-}
-const PPPortInfo pp_info_view_fog_update = { "view_fog_update", 0x800AB18Cu, "ii", 'v', 32, pp_thunk_view_fog_update, 'g' };

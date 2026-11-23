@@ -6,9 +6,7 @@
  *
  * ROM: 0x800EFEA8 (600 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "frontend/text_native.h"
 #include "hud/blit_native.h"
@@ -56,11 +54,3 @@ s32 pp_hud_speed_bg_anim(Blit *obj)
     APPLY(obj);
     return 1;
 }
-
-PPRet pp_thunk_hud_speed_bg_anim(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)pp_hud_speed_bg_anim((Blit *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_hud_speed_bg_anim = { "hud_speed_bg_anim", 0x800EFEA8u, "i", 'i', 32, pp_thunk_hud_speed_bg_anim, 'o' };

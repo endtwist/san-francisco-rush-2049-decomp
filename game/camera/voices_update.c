@@ -19,9 +19,7 @@
  *
  * dc-keep: 801460F4-801460F7   (the voice count)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_voice.h"
 void pp_snd_set_mono(u8 value);
 s32 pp_snd_voice_start(VoiceSlotView *voice, f32 volume, f32 pan);
@@ -153,7 +151,6 @@ static void request_run(VoiceReq *req)
     }
 }
 
-/* voices_update @ 0x80097CA0 */
 void pp_voices_update(void)
 {
     VoiceReq *req;
@@ -213,12 +210,3 @@ void pp_voices_update(void)
             req->key_s32->deferred = 0;
     }
 }
-
-PPRet pp_thunk_voices_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    voice_req_active_prepare();
-    pp_voices_update();
-    return r;
-}
-const PPPortInfo pp_info_voices_update = { "voices_update", 0x80097CA0u, "", 'v', 32, pp_thunk_voices_update, 'g' };

@@ -2,18 +2,13 @@
  * wave2/loop dispatch table (override if present, else gen/), sorted by ROM address. */
 #include "pp_rt.h"
 
-extern const PPPortInfo pp_info_dl_tri_winding_flip;
 extern const PPPortInfo pp_info_car_shadow_quad_update;
 extern const PPPortInfo pp_info_car_explosion_spawn;
 extern const PPPortInfo pp_info_sound_frame_update;
 extern const PPPortInfo pp_info_render_view;
 extern const PPPortInfo pp_info_pak_note_mark_dirty;
 extern const PPPortInfo pp_info_pak_notes_close_all;
-extern const PPPortInfo pp_info_view_setup;
-extern const PPPortInfo pp_info_viewport_fullscreen_set;
-extern const PPPortInfo pp_info_ZOID_AddBlit;
 extern const PPPortInfo pp_info_pause_panel_setup;
-extern const PPPortInfo pp_info_video_options_exit;
 extern const PPPortInfo pp_info_text_draw;
 extern const PPPortInfo pp_info_track_bounds_compute;
 extern const PPPortInfo pp_info_pos_pull_toward_target_if_blocked;
@@ -30,11 +25,9 @@ extern const PPPortInfo pp_info_RaceStateMachine_Update;
 extern const PPPortInfo pp_info_options_defaults_init;
 extern const PPPortInfo pp_info_wheel_surface_flags_update;
 extern const PPPortInfo pp_info_update_game_data;
-extern const PPPortInfo pp_info_setcamview;
 extern const PPPortInfo pp_info_text_style_reset;
 extern const PPPortInfo pp_info_frame_event_dispatch;
 extern const PPPortInfo pp_info_game_late_init;
-extern const PPPortInfo pp_info_AnimateShifter;
 extern const PPPortInfo pp_info_results_standings_text;
 extern const PPPortInfo pp_info_ghost_record_match;
 extern const PPPortInfo pp_info_results_screen_mode_set;
@@ -42,31 +35,21 @@ extern const PPPortInfo pp_info_ghost_save_update;
 extern const PPPortInfo pp_info_GetHighScoreName;
 extern const PPPortInfo pp_info_circuit_code_pack;
 extern const PPPortInfo pp_info_results_menu_input;
-extern const PPPortInfo pp_info_race_slot_configs_assign;
 extern const PPPortInfo pp_info_attract_demo_race;
 extern const PPPortInfo pp_info_audio_options_slide_draw;
 extern const PPPortInfo pp_info_game_results_exit;
 extern const PPPortInfo pp_info_results_player_panel_anim;
-extern const PPPortInfo pp_info_hud_rumble_insert_prompt;
-extern const PPPortInfo pp_info_hud_player_name_anim;
-extern const PPPortInfo pp_info_AnimateTraffic;
 extern const PPPortInfo pp_info_attract_text_draw;
 extern const PPPortInfo pp_info_options_row_draw;
-extern const PPPortInfo pp_info_pause_confirm_draw;
 
 const PPPortInfo *const pp_registry[] = {
-    &pp_info_dl_tri_winding_flip,
     &pp_info_car_shadow_quad_update,
     &pp_info_car_explosion_spawn,
     &pp_info_sound_frame_update,   /* override */
     &pp_info_render_view,
     &pp_info_pak_note_mark_dirty,   /* override */
     &pp_info_pak_notes_close_all,
-    &pp_info_view_setup,
-    &pp_info_viewport_fullscreen_set,
-    &pp_info_ZOID_AddBlit,
     &pp_info_pause_panel_setup,   /* override */
-    &pp_info_video_options_exit,
     &pp_info_text_draw,
     &pp_info_track_bounds_compute,
     &pp_info_pos_pull_toward_target_if_blocked,   /* override */
@@ -83,11 +66,9 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_options_defaults_init,
     &pp_info_wheel_surface_flags_update,
     &pp_info_update_game_data,
-    &pp_info_setcamview,   /* override */
     &pp_info_text_style_reset,
     &pp_info_frame_event_dispatch,   /* override */
     &pp_info_game_late_init,
-    &pp_info_AnimateShifter,   /* override */
     &pp_info_results_standings_text,   /* override */
     &pp_info_ghost_record_match,   /* override */
     &pp_info_results_screen_mode_set,   /* override */
@@ -95,16 +76,11 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_GetHighScoreName,
     &pp_info_circuit_code_pack,
     &pp_info_results_menu_input,   /* override */
-    &pp_info_race_slot_configs_assign,
     &pp_info_attract_demo_race,
     &pp_info_audio_options_slide_draw,   /* override */
     &pp_info_game_results_exit,   /* override */
     &pp_info_results_player_panel_anim,   /* override */
-    &pp_info_hud_rumble_insert_prompt,
-    &pp_info_hud_player_name_anim,   /* override */
-    &pp_info_AnimateTraffic,
     &pp_info_attract_text_draw,   /* override */
     &pp_info_options_row_draw,   /* override */
-    &pp_info_pause_confirm_draw,   /* override */
     0 };
 const int pp_registry_count = (int)(sizeof pp_registry / sizeof pp_registry[0]);

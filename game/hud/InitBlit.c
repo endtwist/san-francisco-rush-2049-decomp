@@ -7,12 +7,9 @@
  *
  * ROM: 0x800B362C (216 bytes)
  */
-#include "pp_rt.h"
-#include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/loaders/nl_objs.h"
-#include "rom_calls.h"
 #include "hud/blit_native.h"
 
 
@@ -52,11 +49,3 @@ void InitBlit(Blit *blit)
     blit->right = -1;
     blit->color = -1;
 }
-
-PPRet pp_thunk_InitBlit(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    InitBlit((Blit *)nat_map_host(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_InitBlit = { "InitBlit", 0x800B362Cu, "i", 'v', 32, pp_thunk_InitBlit, 'g' };

@@ -9,9 +9,7 @@
  * N64 address of the blit (nat_map_n64) until it is called natively. A player index at or above the car table, or a player count outside 1..4,
  * is a fault (NAT_AT): the original read the words behind the tables.
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "hud/blit_native.h"
 
@@ -35,11 +33,3 @@ s32 pp_hud_crossbones_anim(Blit *blit)
     pp_UpdateBlit(blit);
     return 1;
 }
-
-PPRet pp_thunk_hud_crossbones_anim(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)pp_hud_crossbones_anim((Blit *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_hud_crossbones_anim = { "hud_crossbones_anim", 0x80105DA8u, "i", 'i', 32, pp_thunk_hud_crossbones_anim, 'g' };

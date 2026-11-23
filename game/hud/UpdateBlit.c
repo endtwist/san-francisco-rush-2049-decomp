@@ -7,7 +7,6 @@
  *
  * ROM: 0x80094EC8 (192 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
@@ -41,11 +40,3 @@ void pp_UpdateBlit(Blit *spr)
     blit_slot_flip_flag_set((s32)spr->render_slot, (s32)spr->flip);
     blit_slot_callback_flag_set((s32)spr->render_slot, spr->name == NAT_PTR_NONE);
 }
-
-PPRet pp_thunk_UpdateBlit(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_UpdateBlit((Blit *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_UpdateBlit = { "UpdateBlit", 0x80094EC8u, "i", 'v', 32, pp_thunk_UpdateBlit, 'g' };

@@ -13,9 +13,7 @@
  *
  * ROM: 0x8008C074 (1232 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/ptr_placeholders.h"
 #include "native/loaders/nl_objs.h"
 #include "poly_native.h"
@@ -112,46 +110,3 @@ static void texture_spill(u8 *be, const void *host)
     (void)be;
     (void)host;   /* the function does not change a texture record */
 }
-
-PPRet pp_thunk_poly_record_set(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    s32 record = poly_record_of(a[0].v.i);
-    s32 count = (s32)a[1].v.i != 0 ? (s32)a[1].v.i : POLY_RECORD(record).count;
-    u16 flags_after = a[5].v.i != 0 ? (u16)a[5].v.i : POLY_RECORD(record).flags;
-    u16 parameter_after = (s32)a[6].v.i != 0 ? (u16)a[3].v.i : POLY_RECORD(record).parameter;
-    ThunkWords positions, color;
-    ThunkArray textures;
-    TextureBank *first_list = NULL;
-    NlTexture *first_saved = NULL;
-    int have_textures = 0;
-    const Vec3 *positions_in = NULL;
-    const u32 *color_in = NULL;
-
-    if ((s32)a[6].v.i != 0)
-        flags_after |= 1024;
-    if (flags_after & 1024) {
-        TextureBank *list = &NAT_AT(texture_tabs, parameter_after >> 10);
-        u32 entries = (u32)(parameter_after & 1023) + 1;
-
-        if (list->count > 0 && (u32)list->count > entries)
-            entries = (u32)list->count;
-        if (list->first != NULL) {
-            first_saved = list->first;
-            list->first = (NlTexture *)thunk_array_load(&textures, nat_map_n64(list->first), entries, 36, sizeof(NlTexture), texture_fill, texture_spill);
-            first_list = list;
-            have_textures = 1;
-        }
-    }
-    if (a[2].v.i != 0 && count > 0 && count <= 16)
-        positions_in = (const Vec3 *)thunk_words_load(&positions, a[2].v.i, (u32)(3 * count));
-    if (a[4].v.i != 0)
-        color_in = (const u32 *)thunk_words_load(&color, a[4].v.i, 1);
-    poly_record_set(record, (s32)a[1].v.i, positions_in, (u16)a[3].v.i, color_in, (u16)a[5].v.i, (s32)a[6].v.i);
-    if (have_textures) {
-        thunk_array_store(&textures);
-        first_list->first = first_saved;
-    }
-    return r;
-}
-const PPPortInfo pp_info_poly_record_set = { "poly_record_set", 0x8008C074u, "iiiiiii", 'v', 32, pp_thunk_poly_record_set, 'g' };

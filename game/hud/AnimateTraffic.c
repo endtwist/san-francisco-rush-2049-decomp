@@ -9,13 +9,10 @@
  * Native: the blit is a Blit record, the cars are cars[] / game_car[], the viewer anchor is radar_anchor[players - 1] (spec) and the radar size radar_w /
  * radar_h; the relative position and its image in the viewer's frame are locals.
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_args.h"
 #include "native/nat_bounds.h"
 #include "native/nat_idx.h"
-#include "rom_calls.h"
 #include "hud/blit_native.h"
 
 void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);   /* math/mat3_mul_vec3.c */
@@ -109,11 +106,3 @@ s32 pp_AnimateTraffic(Blit *blt)
     pp_UpdateBlit(blt);
     return 1;
 }
-
-PPRet pp_thunk_AnimateTraffic(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_AnimateTraffic((Blit *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_AnimateTraffic = { "AnimateTraffic", 0x80108F40u, "i", 'i', 32, pp_thunk_AnimateTraffic, 'g' };

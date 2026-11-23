@@ -8,9 +8,7 @@
  *
  * ROM: 0x800BDA24 (132 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "dl_bytes.h"
 #include "thunk_words.h"
 
@@ -29,14 +27,3 @@ u32 tex_dl_image_get(const u8 *dl)
             return op;
     }
 }
-
-PPRet pp_thunk_tex_dl_image_get(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    ThunkBytes list;
-
-    r.i = tex_dl_image_get(thunk_dl_load(&list, a[0].v.i, 8192, 1, 0));
-    thunk_bytes_store(&list);
-    return r;
-}
-const PPPortInfo pp_info_tex_dl_image_get = { "tex_dl_image_get", 0x800BDA24u, "i", 'i', 32, pp_thunk_tex_dl_image_get, 'o' };

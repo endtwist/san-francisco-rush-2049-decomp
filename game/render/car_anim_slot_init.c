@@ -16,9 +16,7 @@
  * the height is the f32 at +40 of that record, reached through the address map (scene_native.h). A slot above the six cars or a slot index
  * past the 21 slots is a fault (the original wrote into whatever followed the table).
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "car_native.h"
 #include "scene_native.h"
@@ -31,7 +29,6 @@ void pp_car_anim_slot_init(s16 slot, s16 idx);
 #define ANIM_FIRST 18    /* the animation slots follow the two trail slots (16, 17) */
 #define TRAIL_FIRST 16
 
-/* car_anim_slot_init @ 0x800B08FC */
 void pp_car_anim_slot_init(s16 slot, s16 idx)
 {
     CarSlot *table = car_slot_table(slot);
@@ -53,11 +50,3 @@ void pp_car_anim_slot_init(s16 slot, s16 idx)
     *scene_node_obj_f32(hd, 40) = car_anim_node_height;
     scene_node_hide(entry->handle, 1, 15);
 }
-
-PPRet pp_thunk_car_anim_slot_init(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_car_anim_slot_init((s16)a[0].v.i, (s16)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_car_anim_slot_init = { "car_anim_slot_init", 0x800B08FCu, "ii", 'v', 32, pp_thunk_car_anim_slot_init, 'g' };

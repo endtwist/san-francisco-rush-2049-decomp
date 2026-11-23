@@ -9,9 +9,7 @@
  *
  * ROM: 0x8008BEA4 (464 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "car_native.h"
 
@@ -35,18 +33,3 @@ void car_light_tex_select(const CarSlot *slot, s16 flag)
     for (k = 0; k < 8; k++)
         v[k] = table[k];
 }
-
-PPRet pp_thunk_car_light_tex_select(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    const CarSlot *slot = car_slot_at(a[0].v.i);
-    CarModelSlot *entry = &NAT_AT(car_model_slots, slot->index + 3);
-
-    /* the light object is a heap object the state import has not made (a pointer member of a global block does not get
-     * one): make it, as the allocator that built it would have */
-    if (entry->data != NULL && nat_obj_n64(entry->data) == 0)
-        entry->data = (CarModelBuf *)nat_obj_at(NAT_SID_CarModelBuf, nat_map_n64(entry->data));
-    car_light_tex_select(slot, (s16)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_car_light_tex_select = { "car_light_tex_select", 0x8008BEA4u, "ii", 'v', 32, pp_thunk_car_light_tex_select, 'g' };

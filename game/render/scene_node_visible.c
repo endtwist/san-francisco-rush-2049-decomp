@@ -8,9 +8,7 @@
  *
  * ROM: 0x8009DD18 (112 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "scene_native.h"
 s32 scene_chain_visible(const ModelRec *node, s32 view);
 
@@ -25,11 +23,3 @@ s32 scene_node_visible(const ModelRec *node, s32 view)
         return 1;
     return 0;
 }
-
-PPRet pp_thunk_scene_node_visible(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)scene_node_visible((const ModelRec *)nat_ptr(a[0].v.i), (s32)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_scene_node_visible = { "scene_node_visible", 0x8009DD18u, "ii", 'i', 32, pp_thunk_scene_node_visible, 'g' };

@@ -10,7 +10,6 @@
 #include "rdl_internal.h"
 
 #include <stdio.h>
-#include <string.h>
 
 const char *rdl_op_name(uint8_t op)
 {

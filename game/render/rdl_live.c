@@ -9,12 +9,9 @@
  * ROM: none (C helper)
  */
 #include "rdl_live.h"
-#include "../runtime/pp_rt.h"   /* the runtime (also builds under game/Makefile: -I gamecore -I core) */
 
 #include <setjmp.h>
 #include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_idx.h"

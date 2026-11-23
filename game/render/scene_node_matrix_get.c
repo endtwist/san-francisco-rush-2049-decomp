@@ -6,9 +6,7 @@
  *
  * ROM: 0x8008B3A0 (40 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 
 Xform *scene_node_matrix_get(s16 index);
@@ -18,11 +16,3 @@ Xform *scene_node_matrix_get(s16 index)
 {
     return NAT_AT(models, index).obj;
 }
-
-PPRet pp_thunk_scene_node_matrix_get(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = nat_map_n64(scene_node_matrix_get((s16)a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_scene_node_matrix_get = { "scene_node_matrix_get", 0x8008B3A0u, "i", 'i', 32, pp_thunk_scene_node_matrix_get, 'g' };

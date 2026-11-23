@@ -12,9 +12,7 @@
  *
  * ROM: 0x800A6404 (2016 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 
 s32 split_views_setup_2p_full_width(s32 count);
@@ -109,11 +107,3 @@ s32 split_views_setup_2p_full_width(s32 count)
     }
     return split_layout;
 }
-
-PPRet pp_thunk_split_views_setup_2p_full_width(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)split_views_setup_2p_full_width((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_split_views_setup_2p_full_width = { "split_views_setup_2p_full_width", 0x800A6404u, "i", 'i', 32, pp_thunk_split_views_setup_2p_full_width, 'g' };

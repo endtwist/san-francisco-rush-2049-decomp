@@ -10,9 +10,7 @@
  *
  * ROM: 0x800A6094 (284 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bits.h"
 #include "native/nat_bounds.h"
 #include "native/nat_view.h"
@@ -45,19 +43,3 @@ void view_screen_point_unproject(s32 view, const s16 *screen, const View *cam, f
     out[1] = world[1] + cam->eye[1];
     out[2] = world[2] + cam->eye[2];
 }
-
-PPRet pp_thunk_view_screen_point_unproject(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    s16 screen[2];
-    f32 out[3];
-    u32 w = nat_word_get(a[1].v.i);
-
-    screen[0] = (s16)(w >> 16);
-    screen[1] = (s16)w;
-    nat_f32_in(out, a[4].v.i, 3);
-    view_screen_point_unproject((s32)a[0].v.i, screen, (const View *)nat_ptr(a[2].v.i), a[3].v.f, out);
-    nat_f32_out(out, a[4].v.i, 3);
-    return r;
-}
-const PPPortInfo pp_info_view_screen_point_unproject = { "view_screen_point_unproject", 0x800A6094u, "iiifi", 'v', 32, pp_thunk_view_screen_point_unproject, 'g' };

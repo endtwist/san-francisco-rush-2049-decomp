@@ -12,14 +12,11 @@
  *
  * ROM: 0x800AF51C (196 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 void car_effect_pools_init(void);
 Xform *pp_xform_alloc(void);   /* render/xform_alloc.c */
 
-/* car_effect_pools_init @ 0x800AF51C */
 void car_effect_pools_init(void)
 {
     s16 i;
@@ -36,11 +33,3 @@ void car_effect_pools_init(void)
     }
     blast_effects.next_slot = 0;
 }
-
-PPRet pp_thunk_car_effect_pools_init(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    car_effect_pools_init();
-    return r;
-}
-const PPPortInfo pp_info_car_effect_pools_init = { "car_effect_pools_init", 0x800AF51Cu, "", 'v', 32, pp_thunk_car_effect_pools_init, 'g' };

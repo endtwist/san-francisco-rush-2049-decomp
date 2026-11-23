@@ -6,9 +6,7 @@
  *
  * ROM: 0x80090228 (44 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
 
 void scene_node_release(s16 node, s32 free_children);
@@ -18,11 +16,3 @@ void scene_node_release(s16 node, s32 free_children)
 {
     scene_node_free(node, free_children, 0);
 }
-
-PPRet pp_thunk_scene_node_release(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    scene_node_release((s16)a[0].v.i, (s32)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_scene_node_release = { "scene_node_release", 0x80090228u, "ii", 'v', 32, pp_thunk_scene_node_release, 'g' };

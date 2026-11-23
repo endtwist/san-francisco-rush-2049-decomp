@@ -18,14 +18,9 @@
  *
  * ROM: 0x800BCBB8 (812 bytes)
  */
-#include <math.h>
 #include <stddef.h>
-#include "pp_rt.h"
 #include "native/car_tire.h"
-#include "native/nat_idx.h"
-#include "native/nat_stage.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 /* the four tire basis matrices are 36 consecutive floats, the four force vectors twelve */
 _Static_assert(offsetof(Car, tire_uv_35) - offsetof(Car, tire_uv_0) == 35 * sizeof(f32), "Car.tire_uv is not 36 consecutive floats");
@@ -45,7 +40,6 @@ static f32 *tire_result(Car *m, s32 t, s32 n)
     return all[NAT_IDX(t, 4)][n];
 }
 
-/* tire_force_calc @ 0x800BCBB8 */
 void tire_force_calc(Car *m, const f32 *tirev, const f32 *tireuvs, s32 tire_index, f32 torque, f32 *forcevec, f32 suscomp, f32 otsuscomp,
                      f32 springrate, f32 arspringrate, f32 cdamping, f32 rdamping, s32 poortract)
 {
@@ -97,17 +91,3 @@ void tire_force_calc(Car *m, const f32 *tirev, const f32 *tireuvs, s32 tire_inde
     *tire_result(m, tire_index, 0) = sideforce;
     *tire_result(m, tire_index, 1) = traction;
 }
-
-PPRet pp_thunk_tire_force_calc(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    s32 tire;
-    Car *m = (Car *)nat_map_host(a[0].v.i);
-    Car *tire_car = car_tire_at(a[3].v.i, &tire);
-
-    (void)tire_car;
-    tire_force_calc(m, (const f32 *)nat_map_host(a[1].v.i), (const f32 *)nat_map_host(a[2].v.i), tire, a[4].v.f, (f32 *)nat_map_host(a[5].v.i), a[6].v.f,
-                    a[7].v.f, a[8].v.f, a[9].v.f, a[10].v.f, a[11].v.f, (s32)a[12].v.i);
-    return r;
-}
-const PPPortInfo pp_info_tire_force_calc = { "tire_force_calc", 0x800BCBB8u, "iiiififfffffi", 'v', 32, pp_thunk_tire_force_calc, 'g' };

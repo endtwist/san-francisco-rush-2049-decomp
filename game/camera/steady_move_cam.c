@@ -15,13 +15,9 @@
  *
  * dc-direct: 0x800E8D50=camera/cam_view_follow.c, 0x800E8CB8=render/car_matrix_frame_scale.c, 0x8008D6B0=math/mat3_copy.c, 0x8008D6FC=render/scene_node_pose_set.c, 0x8008B4C4=math/LookInDir.c, 0x8008B474=math/vector_copy_scale.c, 0x8008B3C8=math/vec3_length.c, 0x8008B424=math/vec3_inv_len.c, 0x800A61B0=math/mat3_mul_vec3.c, 0x8009E820=math/vec3_mul_mat3.c, 0x800CFDEC=math/interpolate.c, 0x800E9234=camera/init_view3.c, 0x800CDE38=save/profile_view_get.c
  */
-#include <math.h>
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/profile_types.h"
 #include "native/nat_profile_view.h"
-#include "native/nat_thunk.h"
 #include "native/nat_bounds.h"
 
 void cam_view_follow(const CarData *object, const f32 *carpos, const f32 *matrix, const f32 *res);
@@ -212,26 +208,3 @@ void steady_move_cam(s16 mode, CarData *car, f32 *pos, const f32 *uvs, const Pro
         }
     }
 }
-
-PPRet pp_thunk_steady_move_cam(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    CarData *car = (CarData *)nat_ptr(a[1].v.i);
-    f32 pos[3], uvs[9];
-    const ProfileOwner *owner = NULL;
-    u32 i;
-
-    for (i = 0; i < 3; i++)
-        pos[i] = nt_rdf(a[2].v.i + 4 * i);
-    for (i = 0; a[3].v.i != 0 && i < 9; i++)
-        uvs[i] = nt_rdf(a[3].v.i + 4 * i);
-    if (car->pl_input != NULL && car->pl_input->profile != NULL)
-        owner = nat_profile_owner_of(car->pl_input->profile);
-    steady_move_cam((s16)a[0].v.i, car, pos, a[3].v.i != 0 ? uvs : NULL, owner);
-    if (owner != NULL)
-        nat_profile_owner_release(owner);
-    for (i = 0; i < 3; i++)
-        nt_wrf(a[2].v.i + 4 * i, pos[i]);
-    return r;
-}
-const PPPortInfo pp_info_steady_move_cam = { "steady_move_cam", 0x800E95DCu, "iiii", 'v', 32, pp_thunk_steady_move_cam, 'g' };

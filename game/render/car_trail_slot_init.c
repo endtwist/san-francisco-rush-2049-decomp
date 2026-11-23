@@ -10,9 +10,7 @@
  * Native: the pose vector is a local passed to scene_node_pose_set. A slot above the
  * six cars, or a trail slot index past the 21 slots of the table, is a fault (the original wrote into whatever followed the table).
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "car_native.h"
 
@@ -28,7 +26,6 @@ void pp_car_trail_slot_init(s16 slot, s16 idx);
  * (0x80142980 ...) as texframes[218 ...]; the first trail entry is 224 */
 #define TRAIL_TEX_FIRST 6
 
-/* car_trail_slot_init @ 0x800B0A88 */
 void pp_car_trail_slot_init(s16 slot, s16 idx)
 {
     CarSlot *entry = &car_slot_table(slot)[nat_index(TRAIL_FIRST + idx, CAR_SLOT_COUNT, __LINE__)];
@@ -54,11 +51,3 @@ void pp_car_trail_slot_init(s16 slot, s16 idx)
     scene_node_hide(entry->handle, 1, 15);
     car_vis_flag_clear(slot, idx);
 }
-
-PPRet pp_thunk_car_trail_slot_init(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_car_trail_slot_init((s16)a[0].v.i, (s16)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_car_trail_slot_init = { "car_trail_slot_init", 0x800B0A88u, "ii", 'v', 32, pp_thunk_car_trail_slot_init, 'g' };

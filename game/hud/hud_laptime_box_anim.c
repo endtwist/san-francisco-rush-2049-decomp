@@ -12,9 +12,7 @@
  * (laptime_color[player], nat_map_n64) and the record's alpha is what the blit takes. The anchor is laptime_pos[(players - 1) * 4 + player].
  * A player index outside the tables (negative, or four and above in the tables of four) is a fault (NAT_AT).
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bits.h"
 #include "native/nat_bounds.h"
 #include "frontend/text_native.h"
@@ -91,11 +89,3 @@ s32 pp_hud_laptime_box_anim(Blit *blit)
     pp_UpdateBlit(blit);
     return 1;
 }
-
-PPRet pp_thunk_hud_laptime_box_anim(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)pp_hud_laptime_box_anim((Blit *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_hud_laptime_box_anim = { "hud_laptime_box_anim", 0x80108154u, "i", 'i', 32, pp_thunk_hud_laptime_box_anim, 'g' };

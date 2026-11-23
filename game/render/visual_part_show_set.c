@@ -11,9 +11,7 @@
  *
  * ROM: 0x8008D8D8 (100 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 void scene_node_show(s32 node, s32 mode, u32 views);
 void scene_node_hide(s32 node, s32 mode, u32 views);
 
@@ -30,7 +28,6 @@ static s32 visual_whole_show_set(s32 show, const s16 *object)
     return show;
 }
 
-/* visual_part_show_set @ 0x8008D8D8 */
 s32 visual_part_show_set(const s16 *object, s32 show, s32 part)
 {
     if (part < 0)
@@ -41,12 +38,3 @@ s32 visual_part_show_set(const s16 *object, s32 show, s32 part)
         scene_node_hide(*object, 1, 1 << (part & 31));
     return show;
 }
-
-PPRet pp_thunk_visual_part_show_set(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    /* the visual record is a sub-record of a CarData (game_car); the function reads only its scene-node handle, the s16 at +6 */
-    r.i = (u32)visual_part_show_set((const s16 *)nat_map_host(a[0].v.i + 6), (s32)a[1].v.i, (s32)a[2].v.i);
-    return r;
-}
-const PPPortInfo pp_info_visual_part_show_set = { "visual_part_show_set", 0x8008D8D8u, "iii", 'i', 32, pp_thunk_visual_part_show_set, 'g' };

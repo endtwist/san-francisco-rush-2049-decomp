@@ -22,9 +22,7 @@
  *
  * dc-direct: 0x800BB7F4=camera/camera_list_clear.c, 0x800B04D0=memory/pool_linked_list_init.c
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_idx.h"
 #include "native/nat_bounds.h"
 #include "native/nat_heap.h"
@@ -80,7 +78,6 @@ static void node_pool_init(ObjPool *p, ObjNode *mem, s32 count, s32 size)
     node[count - 1]->link = NULL;
 }
 
-/* level_object_pools_init @ 0x800BB834 */
 void pp_level_object_pools_init(s32 arg0)
 {
     s32 i;
@@ -117,11 +114,3 @@ void pp_level_object_pools_init(s32 arg0)
     coins.next_number = 0;
     coins.next_number_special = 0;
 }
-
-PPRet pp_thunk_level_object_pools_init(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_level_object_pools_init((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_level_object_pools_init = { "level_object_pools_init", 0x800BB834u, "i", 'v', 32, pp_thunk_level_object_pools_init, 'g' };

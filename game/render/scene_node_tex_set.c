@@ -7,9 +7,7 @@
  *
  * ROM: 0x8008D870 (104 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 
 void pp_scene_node_tex_set(s16 node_index, NlTexture *tex, s32 word);
@@ -26,11 +24,3 @@ void pp_scene_node_tex_set(s16 node_index, NlTexture *tex, s32 word)
     }
     NAT_AT(node->tex, word) = tex;
 }
-
-PPRet pp_thunk_scene_node_tex_set(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_scene_node_tex_set((s16)a[0].v.i, a[1].v.i != 0 ? (NlTexture *)nat_map_host(a[1].v.i) : NULL, (s32)a[2].v.i);
-    return r;
-}
-const PPPortInfo pp_info_scene_node_tex_set = { "scene_node_tex_set", 0x8008D870u, "iii", 'v', 32, pp_thunk_scene_node_tex_set, 'g' };

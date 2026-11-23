@@ -9,9 +9,7 @@
  * Native: the blit is a `Blit *` (the original's record type rec9_24 is its layout: hide at +0x1A); the heading is the language string at +0x360 of lang_text.strs and the
  * two choices are the entries at the offset the header halfword +0x30 names in lang_text.strings (native/nat_str.h); the selection is pause_menu_flip; the lock is ghost_port_status[4].
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_str.h"
 #include "frontend/text_native.h"
 #include "hud/blit_native.h"
@@ -62,11 +60,3 @@ s32 pp_pause_confirm_draw(Blit *blt)
     pp_text_depth_set(-1.0f);
     return 1;
 }
-
-PPRet pp_thunk_pause_confirm_draw(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)pp_pause_confirm_draw((Blit *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_pause_confirm_draw = { "pause_confirm_draw", 0x8010B9C8u, "i", 'i', 32, pp_thunk_pause_confirm_draw, 'o' };

@@ -16,12 +16,9 @@
  *
  * ROM: 0x800BC2BC (2300 bytes)
  */
-#include <math.h>
 #include <stddef.h>
-#include "pp_rt.h"
 #include "native/car_tire.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 f32 pp_tire_slip_alpha_calc(const f32 *vector);
 
@@ -31,9 +28,6 @@ _Static_assert(TIREV_AT(1, TIREV_0_y) && TIREV_AT(2, TIREV_0_z) && TIREV_AT(3, T
                TIREV_AT(6, TIREV_2_x) && TIREV_AT(7, TIREV_2_y) && TIREV_AT(8, TIREV_2_z) && TIREV_AT(9, TIREV_3_x) && TIREV_AT(10, TIREV_3_y) &&
                TIREV_AT(11, TIREV_3_z), "the tire velocities are not twelve consecutive floats");
 
-void tire_friction_circle(Car *m, const f32 *tirev, f32 normalforce, f32 torque, s32 tire_index, f32 *sfp, f32 *trp);
-
-/* tire_friction_circle @ 0x800BC2BC */
 void tire_friction_circle(Car *m, const f32 *tirev, f32 normalforce, f32 torque, s32 tire_index, f32 *sfp, f32 *trp)
 {
     CarTireRef t = car_tire_ref(m, tire_index);
@@ -214,21 +208,3 @@ void tire_friction_circle(Car *m, const f32 *tirev, f32 normalforce, f32 torque,
         }
     }
 }
-
-PPRet pp_thunk_tire_friction_circle(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    s32 tire;
-    Car *m = (Car *)nat_map_host(a[0].v.i);
-    Car *tire_car = car_tire_at(a[4].v.i, &tire);
-    /* the two result words are the caller's frame (or model) words: work on copies and write them back */
-    f32 sf = *(f32 *)nat_ptr(a[5].v.i);
-    f32 tr = *(f32 *)nat_ptr(a[6].v.i);
-
-    (void)tire_car;
-    tire_friction_circle(m, (const f32 *)nat_map_host(a[1].v.i), a[2].v.f, a[3].v.f, tire, &sf, &tr);
-    *(f32 *)nat_ptr(a[5].v.i) = sf;
-    *(f32 *)nat_ptr(a[6].v.i) = tr;
-    return r;
-}
-const PPPortInfo pp_info_tire_friction_circle = { "tire_friction_circle", 0x800BC2BCu, "iiffiii", 'v', 32, pp_thunk_tire_friction_circle, 'g' };

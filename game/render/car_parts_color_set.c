@@ -7,9 +7,7 @@
  *
  * ROM: 0x80092FE0 (188 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "scene_native.h"
 #include "thunk_words.h"
 
@@ -30,13 +28,3 @@ void car_parts_color_set(s16 idx, const u32 *color)
     for (k = 0; k < 6; k++)
         SCENE_NODE(ids[k]).v3C = *color;
 }
-
-PPRet pp_thunk_car_parts_color_set(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    ThunkWords value;
-
-    car_parts_color_set((s16)a[0].v.i, (const u32 *)thunk_words_load(&value, a[1].v.i, 1));
-    return r;
-}
-const PPPortInfo pp_info_car_parts_color_set = { "car_parts_color_set", 0x80092FE0u, "ii", 'v', 32, pp_thunk_car_parts_color_set, 'g' };

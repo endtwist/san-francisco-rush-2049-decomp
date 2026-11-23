@@ -11,16 +11,11 @@
  *
  * ROM: 0x800F8D9C (244 bytes)
  */
-#include "pp_rt.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
 void pp_car_model_appearance_set(s16 player, u8 mode, s32 apply);
 void pp_car_effects_update(s16 player);   /* objects/car_effects_update.c */
 
-void camera_race_setup(void);
-
-/* camera_race_setup @ 0x800F8D9C */
 void camera_race_setup(void)
 {
     s16 i = 0;
@@ -40,11 +35,3 @@ void camera_race_setup(void)
         } while (i < num_cars);
     }
 }
-
-PPRet pp_thunk_camera_race_setup(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    camera_race_setup();
-    return r;
-}
-const PPPortInfo pp_info_camera_race_setup = { "camera_race_setup", 0x800F8D9Cu, "", 'v', 32, pp_thunk_camera_race_setup, 'g' };

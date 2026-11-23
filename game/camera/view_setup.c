@@ -10,16 +10,11 @@
  *
  * ROM: 0x800A5908 (312 bytes)
  */
-#include "pp_rt.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
 void pp_fill_color_set(u16 color);
 ViewDesc *view_projection_set(s32 idx, f32 fovx, f32 fovy, f32 width, f32 height, f32 nearz, f32 farz);
 
-void view_setup(s32 index, Vp16 *first, Rect16 *bounds, f32 horizontal, f32 vertical, f32 width, f32 height, f32 near_plane, f32 far_plane);
-
-/* view_setup @ 0x800A5908 */
 void view_setup(s32 index, Vp16 *first, Rect16 *bounds, f32 horizontal, f32 vertical, f32 width, f32 height, f32 near_plane, f32 far_plane)
 {
     ViewDesc *d = &view_projections[NAT_IDX(index, 4)];
@@ -43,11 +38,3 @@ void view_setup(s32 index, Vp16 *first, Rect16 *bounds, f32 horizontal, f32 vert
     d->alpha = 255;
     pp_fill_color_set((u16)(((d->red << 8) & 63488) | ((d->green << 3) & 1984) | ((d->blue >> 2) & 62) | (1 & 1)));
 }
-
-PPRet pp_thunk_view_setup(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    view_setup((s32)a[0].v.i, (Vp16 *)nat_map_host(a[1].v.i), (Rect16 *)nat_map_host(a[2].v.i), a[3].v.f, a[4].v.f, a[5].v.f, a[6].v.f, a[7].v.f, a[8].v.f);
-    return r;
-}
-const PPPortInfo pp_info_view_setup = { "view_setup", 0x800A5908u, "iiiffffff", 'v', 32, pp_thunk_view_setup, 'g' };

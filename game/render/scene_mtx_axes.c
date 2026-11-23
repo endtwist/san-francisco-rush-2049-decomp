@@ -12,9 +12,7 @@
  *
  * ROM: 0x8009D99C (692 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "scene_native.h"
 #include "thunk_words.h"
 
@@ -65,16 +63,3 @@ s32 scene_mtx_axes(s32 view, const f32 (*axes)[4], const f32 *pos, u32 *out, f32
     }
     return 1;
 }
-
-PPRet pp_thunk_scene_mtx_axes(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    ThunkWords axes, pos, out;
-
-    r.i = (u32)scene_mtx_axes((s32)a[0].v.i, (const f32 (*)[4])thunk_words_load(&axes, a[1].v.i, 12),
-                              (const f32 *)thunk_words_load(&pos, a[2].v.i, 3), (u32 *)thunk_words_load(&out, a[3].v.i, 16),
-                              a[4].v.f, (s32)a[5].v.i);
-    thunk_words_store(&out);
-    return r;
-}
-const PPPortInfo pp_info_scene_mtx_axes = { "scene_mtx_axes", 0x8009D99Cu, "iiiifi", 'i', 32, pp_thunk_scene_mtx_axes, 'g' };

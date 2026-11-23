@@ -11,9 +11,7 @@
  *
  * ROM: 0x8008E26C (300 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "scene_native.h"
 void scene_node_link(s16 node, s16 parent);   /* scene_node_link.c */
 
@@ -54,11 +52,3 @@ s32 scene_node_create(s32 id, Xform *object, s16 parent, s32 flags)
     scene_node_link((s16)i, parent);
     return (s16)i;
 }
-
-PPRet pp_thunk_scene_node_create(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)scene_node_create((s32)a[0].v.i, (Xform *)nat_map_host(a[1].v.i), (s16)a[2].v.i, (s32)a[3].v.i);
-    return r;
-}
-const PPPortInfo pp_info_scene_node_create = { "scene_node_create", 0x8008E26Cu, "iiii", 'i', 32, pp_thunk_scene_node_create, 'g' };

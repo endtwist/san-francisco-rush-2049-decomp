@@ -9,9 +9,7 @@
  *
  * ROM: 0x800A7C9C (208 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/loaders/nl_objs.h"
 #include "scene_native.h"
 
@@ -54,11 +52,3 @@ s16 scene_find_by_name(const char *name)
     }
     return -1;
 }
-
-PPRet pp_thunk_scene_find_by_name(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)(s32)scene_find_by_name((const char *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_scene_find_by_name = { "scene_find_by_name", 0x800A7C9Cu, "i", 'i', 16, pp_thunk_scene_find_by_name, 'g' };

@@ -10,9 +10,7 @@
  *
  * ROM: 0x800F6928 (400 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 void pp_ui_prim_depth_set(u16 depth);
 
@@ -44,11 +42,3 @@ void screen_dim_curve_set(f32 value)
         text.flags &= ~16u;
     }
 }
-
-PPRet pp_thunk_screen_dim_curve_set(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    screen_dim_curve_set(a[0].v.f);
-    return r;
-}
-const PPPortInfo pp_info_screen_dim_curve_set = { "screen_dim_curve_set", 0x800F6928u, "f", 'v', 32, pp_thunk_screen_dim_curve_set, 'g' };

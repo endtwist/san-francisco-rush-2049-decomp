@@ -9,9 +9,7 @@
  *
  * dc-direct: 0x80391B00=battle/battle_adapters.c
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 void battle_icons(void);   /* battle/src/battle_hud2.c: the battle icon drawing of the battle overlay */
 s32 pp_hud_coin_icons_draw(s32 arg0);
@@ -32,11 +30,3 @@ void pp_hud_icons_task(void)
         battle_icons();
     }
 }
-
-PPRet pp_thunk_hud_icons_task(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_hud_icons_task();
-    return r;
-}
-const PPPortInfo pp_info_hud_icons_task = { "hud_icons_task", 0x800B7FF8u, "", 'v', 32, pp_thunk_hud_icons_task, 'g' };

@@ -10,10 +10,7 @@
  * positions are the twelve consecutive floats from game_car[].dr_tirepos_0_dr_tirepos (the same idiom as skid_quad_init). vec3_normalize, LookInDir and
  * mat3_copy are direct calls on the locals dir[3] and mat[3][3].
  */
-#include <math.h>
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_args.h"
 #include "native/nat_bounds.h"
 #include "native/nat_idx.h"
@@ -252,11 +249,3 @@ void pp_car_effect_entities_update(void)
         }
     }
 }
-
-PPRet pp_thunk_car_effect_entities_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_car_effect_entities_update();
-    return r;
-}
-const PPPortInfo pp_info_car_effect_entities_update = { "car_effect_entities_update", 0x800CADA4u, "", 'v', 32, pp_thunk_car_effect_entities_update, 'g' };

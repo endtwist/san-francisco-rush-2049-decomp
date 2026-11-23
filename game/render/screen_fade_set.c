@@ -7,9 +7,7 @@
  *
  * ROM: 0x800ED66C (248 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 void pp_ui_fade_apply(u16 arg0);
 
 void screen_fade_set(f32 amount);
@@ -25,11 +23,3 @@ void screen_fade_set(f32 amount)
         pp_ui_fade_apply((u16)pp_f2i_u32(amount));
     }
 }
-
-PPRet pp_thunk_screen_fade_set(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    screen_fade_set(a[0].v.f);
-    return r;
-}
-const PPPortInfo pp_info_screen_fade_set = { "screen_fade_set", 0x800ED66Cu, "f", 'v', 32, pp_thunk_screen_fade_set, 'g' };

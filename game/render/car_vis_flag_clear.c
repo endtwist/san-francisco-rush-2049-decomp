@@ -6,14 +6,9 @@
  *
  * ROM: 0x80092484 (112 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 
-void car_vis_flag_clear(s16 car, s16 which);
-
-/* car_vis_flag_clear @ 0x80092484 */
 void car_vis_flag_clear(s16 car, s16 which)
 {
     u32 *flags = &NAT_AT(carflags, car).flags;
@@ -23,11 +18,3 @@ void car_vis_flag_clear(s16 car, s16 which)
     else
         *flags &= ~0x4000u;
 }
-
-PPRet pp_thunk_car_vis_flag_clear(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    car_vis_flag_clear((s16)a[0].v.i, (s16)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_car_vis_flag_clear = { "car_vis_flag_clear", 0x80092484u, "ii", 'v', 32, pp_thunk_car_vis_flag_clear, 'g' };

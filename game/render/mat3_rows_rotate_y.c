@@ -7,9 +7,7 @@
  *
  * ROM: 0x8009EB10 (168 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_host.h"
 
 void mat3_rows_rotate_y(f32 angle, f32 (*rows)[3]);
@@ -32,11 +30,3 @@ void mat3_rows_rotate_y(f32 angle, f32 (*rows)[3])
         }
     }
 }
-
-PPRet pp_thunk_mat3_rows_rotate_y(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    mat3_rows_rotate_y(a[0].v.f, (f32 (*)[3])nat_ptr(a[1].v.i));
-    return r;
-}
-const PPPortInfo pp_info_mat3_rows_rotate_y = { "mat3_rows_rotate_y", 0x8009EB10u, "fi", 'v', 32, pp_thunk_mat3_rows_rotate_y, 'g' };

@@ -9,10 +9,7 @@
  * Native: the route points of the car's track and the fixed-camera table of the current track are typed views the thunk gathers (RoadPointV
  * list, Position16V list: native/nat_track_b6.h style); fix_camera_in_space and path_point_next are direct calls on native vectors.
  */
-#include "pp_rt.h"
-#include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_buf.h"
 #include "native/nat_track_b6.h"
 
@@ -91,11 +88,3 @@ void init_camera_on_track_for(const CarData *object)
     free(table);
     free(points);
 }
-
-PPRet pp_thunk_init_camera_on_track(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    init_camera_on_track_for((const CarData *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_init_camera_on_track = { "init_camera_on_track", 0x800EB690u, "i", 'v', 32, pp_thunk_init_camera_on_track, 'g' };

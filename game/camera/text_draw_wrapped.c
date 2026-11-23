@@ -15,11 +15,8 @@
  * the bytes at its N64 address (native/nat_buf.h): the byte before a 16-bit line is set to 0xFF for the width and draw calls and restored, so the window is writable and
  * mapped back to addresses for the callees.
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_buf.h"
-#include "rom_calls.h"
 s16 text_wrap_line_count(s16 width, const u8 *string);
 s16 pp_text_line_height(void);
 s32 pp_font_char_width(u16 id);
@@ -157,18 +154,3 @@ void pp_text_draw_wrapped(s16 x, s16 y, s16 width, s16 height, s16 page, s16 ski
         last_space = NULL;
     }
 }
-
-PPRet pp_thunk_text_draw_wrapped(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    NatWin w;
-    u8 *str;
-
-    str = nat_win_open(&w, a[6].v.i, NAT_WIN);
-    nat_win_map(&w);
-    pp_text_draw_wrapped((s16)a[0].v.i, (s16)a[1].v.i, (s16)a[2].v.i, (s16)a[3].v.i, (s16)a[4].v.i, (s16)a[5].v.i, str);
-    nat_win_unmap(&w);
-    nat_win_close(&w);
-    return r;
-}
-const PPPortInfo pp_info_text_draw_wrapped = { "text_draw_wrapped", 0x800BE078u, "iiiiiii", 'v', 32, pp_thunk_text_draw_wrapped, 'g' };

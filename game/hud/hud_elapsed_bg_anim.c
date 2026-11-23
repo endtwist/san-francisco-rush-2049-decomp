@@ -9,9 +9,7 @@
  * Native: the blit is a Blit record; the anchor of a player count is elapsed_bg_pos[players - 1] (a count outside 1..4 is a fault: NAT_AT).
  * The font calls and UpdateBlit are callees that still take N64 addresses and values (the lock queue 0x801461D0 is a platform object).
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "frontend/text_native.h"
 #include "hud/blit_native.h"
@@ -57,11 +55,3 @@ s32 pp_hud_elapsed_bg_anim(Blit *blit)
     pp_UpdateBlit(blit);
     return 1;
 }
-
-PPRet pp_thunk_hud_elapsed_bg_anim(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)pp_hud_elapsed_bg_anim((Blit *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_hud_elapsed_bg_anim = { "hud_elapsed_bg_anim", 0x801073D8u, "i", 'i', 32, pp_thunk_hud_elapsed_bg_anim, 'g' };

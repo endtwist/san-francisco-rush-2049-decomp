@@ -14,9 +14,7 @@
  * are chained here with the same steps the list routine takes on an empty doubly-linked list when each record goes before the head: the first becomes head
  * and tail, every later one becomes the head with the previous head as its next and the head's prev word naming it.
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_sndnode.h"
 #include "native/nat_list.h"
 u32 pp_heap_alloc(Heap *heap, u32 size);
@@ -73,11 +71,3 @@ void pp_snd_listener_voice_pools_init(s32 numA, s32 numB, f32 arg2, f32 arg3, s3
         snd_pool_param_c = (u8)arg4;
     }
 }
-
-PPRet pp_thunk_snd_listener_voice_pools_init(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_snd_listener_voice_pools_init((s32)a[0].v.i, (s32)a[1].v.i, a[2].v.f, a[3].v.f, (s32)a[4].v.i);
-    return r;
-}
-const PPPortInfo pp_info_snd_listener_voice_pools_init = { "snd_listener_voice_pools_init", 0x800C84FCu, "iiffi", 'v', 32, pp_thunk_snd_listener_voice_pools_init, 'g' };

@@ -6,10 +6,8 @@
  *
  * ROM: 0x800B358C (160 bytes)
  */
-#include "pp_rt.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 void RemoveBlit(Blit *blit);
 
@@ -29,11 +27,3 @@ void RemoveBlit(Blit *blit)
         blit = blit->child;
     }
 }
-
-PPRet pp_thunk_RemoveBlit(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    RemoveBlit((Blit *)nat_map_host(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_RemoveBlit = { "RemoveBlit", 0x800B358Cu, "i", 'v', 32, pp_thunk_RemoveBlit, 'g' };

@@ -14,9 +14,7 @@
  *
  * dc-direct: 0x800A2378=save/pak_note_flush_locked.c
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 
 void pp_visual_objects_update(s32 action);
@@ -35,11 +33,3 @@ void pp_visual_objects_update(s32 action)
         }
     }
 }
-
-PPRet pp_thunk_visual_objects_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_visual_objects_update((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_visual_objects_update = { "visual_objects_update", 0x800B55FCu, "i", 'v', 32, pp_thunk_visual_objects_update, 'g' };

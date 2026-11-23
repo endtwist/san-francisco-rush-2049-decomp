@@ -25,12 +25,8 @@
  * poly_records / poly_vertices_k (poly_native.h), the vertices of the poly list go into the vertex buffer vtx_buffer through vtx_cursor, and a
  * command's address word is the N64 address of the object it names (nat_map_n64). A poly record's texture is a record of the texture table of its list.
  */
-#include <string.h>
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "native/nat_idx.h"
 #include "native/nat_lib.h"
 #include "native/nat_gbi.h"
 #include "native/nat_gfx3d.h"

@@ -7,9 +7,7 @@
  *
  * ROM: 0x800ABBD0 (248 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "scene_native.h"
 #include "thunk_words.h"
 s16 scene_parent_find(s16 child);
@@ -39,14 +37,3 @@ void scene_node_world_pos(f32 *out, s32 node)
         ancestor = scene_parent_find((s16)ancestor);
     }
 }
-
-PPRet pp_thunk_scene_node_world_pos(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    ThunkWords out;
-
-    scene_node_world_pos((f32 *)thunk_words_load(&out, a[0].v.i, 3), (s32)a[1].v.i);
-    thunk_words_store(&out);
-    return r;
-}
-const PPPortInfo pp_info_scene_node_world_pos = { "scene_node_world_pos", 0x800ABBD0u, "ii", 'v', 32, pp_thunk_scene_node_world_pos, 'g' };

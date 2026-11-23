@@ -9,9 +9,7 @@
  * Native: the overlay block is the fixed overlay region of the platform (OVERLAY_BASE, where the overlay loader puts a code overlay); heap_free
  * still takes its N64 address until the heap is converted.
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_host.h"
 void heap_free(void *payload, s32 tag);
 void sync_maxpath_to_checkpoint(void);
@@ -27,7 +25,6 @@ static void overlay_release(void)
     nat_heap_lock_give();
 }
 
-/* display_enable @ 0x800C8FA4 */
 void pp_display_enable(s32 on)
 {
     if (on) {
@@ -47,11 +44,3 @@ void pp_display_enable(s32 on)
         display.enabled = 0;
     }
 }
-
-PPRet pp_thunk_display_enable(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_display_enable((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_display_enable = { "display_enable", 0x800C8FA4u, "i", 'v', 32, pp_thunk_display_enable, 'g' };

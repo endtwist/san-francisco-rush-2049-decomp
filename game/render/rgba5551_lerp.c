@@ -31,11 +31,3 @@ u32 pp_rgba5551_lerp(s32 ratio, u32 left, u32 right)
         return red | green | blue | 1;
     }
 }
-
-PPRet pp_thunk_rgba5551_lerp(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_rgba5551_lerp((s32)a[0].v.i, a[1].v.i, a[2].v.i);
-    return r;
-}
-const PPPortInfo pp_info_rgba5551_lerp = { "rgba5551_lerp", 0x800B0EA0u, "iii", 'i', 32, pp_thunk_rgba5551_lerp, 'g' };

@@ -11,9 +11,7 @@
  *
  * ROM: 0x8008B0D8 (404 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "scene_native.h"
 
 void scene_node_show(s32 node, s32 mode, u32 views);
@@ -51,11 +49,3 @@ void scene_node_show(s32 node, s32 mode, u32 views)
         break;
     }
 }
-
-PPRet pp_thunk_scene_node_show(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    scene_node_show((s32)a[0].v.i, (s32)a[1].v.i, a[2].v.i);
-    return r;
-}
-const PPPortInfo pp_info_scene_node_show = { "scene_node_show", 0x8008B0D8u, "iii", 'v', 32, pp_thunk_scene_node_show, 'g' };

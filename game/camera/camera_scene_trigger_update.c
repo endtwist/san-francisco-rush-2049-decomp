@@ -10,15 +10,10 @@
  * index (the caller's frame slot: the thunk reads it), the car cars[idx], its wheel polygons CollPoly records of the road's table. The
  * callback arguments arg2 and arg3 are unused.
  */
-#include "pp_rt.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat_thunk.h"
 #include "camera_native.h"
 
-s32 camera_scene_trigger_update(AnimObj *cam, s16 player, s32 arg2, s32 arg3);
-
-/* camera_scene_trigger_update @ 0x8010C2E4 */
 s32 camera_scene_trigger_update(AnimObj *cam, s16 player, s32 arg2, s32 arg3)
 {
     s32 idx = player;
@@ -46,11 +41,3 @@ s32 camera_scene_trigger_update(AnimObj *cam, s16 player, s32 arg2, s32 arg3)
     }
     return 0;
 }
-
-PPRet pp_thunk_camera_scene_trigger_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)camera_scene_trigger_update((AnimObj *)nat_obj_at(NAT_SID_AnimObj, a[0].v.i), (s16)nt_rd16(a[1].v.i), (s32)a[2].v.i, (s32)a[3].v.i);
-    return r;
-}
-const PPPortInfo pp_info_camera_scene_trigger_update = { "camera_scene_trigger_update", 0x8010C2E4u, "iiii", 'i', 32, pp_thunk_camera_scene_trigger_update, 'g' };

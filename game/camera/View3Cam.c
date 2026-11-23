@@ -24,10 +24,7 @@
  * dc-vary: 8015282C=42C80000,80152830=00000000,80152834=00000000; 8015282C=41F00000,80152830=00000000,80152834=00000000; 80152680=3F000000,801525F8=03000000; 80152680=3F800000,801525F8=03000000; 80152680=3FC00000,801525F8=03000000   (car 0 with a velocity of exactly 100 and exactly 30, and wheel averages at the 0.5 / 1.0 / 1.5 thresholds with three wheels down)
  * dc-direct: 0x800E8CB8=render/car_matrix_frame_scale.c, 0x8008D6B0=math/mat3_copy.c, 0x8008D6FC=render/scene_node_pose_set.c, 0x8008B474=math/vector_copy_scale.c, 0x8008B3C8=math/vec3_length.c, 0x8008B424=math/vec3_inv_len.c, 0x800CFDEC=math/interpolate.c
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_thunk.h"
 #include "native/nat_bounds.h"
 
 void car_matrix_frame_scale(const CarData *car, const f32 *vel, const f32 *mat);
@@ -261,16 +258,3 @@ void View3Cam(const CarData *car, const f32 *vel)
     view->up[1] = view->forward[2] * view->right[0] - view->forward[0] * view->right[2];
     view->up[2] = view->forward[0] * view->right[1] - view->forward[1] * view->right[0];
 }
-
-PPRet pp_thunk_View3Cam(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    f32 vel[3];
-    u32 i;
-
-    for (i = 0; i < 3; i++)
-        vel[i] = nt_rdf(a[1].v.i + 4 * i);
-    View3Cam((const CarData *)nat_ptr(a[0].v.i), vel);
-    return r;
-}
-const PPPortInfo pp_info_View3Cam = { "View3Cam", 0x800EA3F4u, "ii", 'v', 32, pp_thunk_View3Cam, 'g' };

@@ -10,14 +10,12 @@
  * the loader's NlTexture array (texture_tabs[i].first) searched with nat_table_search. The id goes out through `out`, which the thunk stores into the
  * halfword the caller named; the entry is returned as a pointer into that array (callers outside this file take it as `void *`).
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/loaders/nl_objs.h"
 #include "native/nat_search.h"
 #include "audio/nat_frame.h"
-#include "rom_calls.h"
 s8 pp_res_slot_loaded_get(s32 arg0);
 
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
@@ -70,14 +68,3 @@ void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err)
     *out = (s16)(found | (i << 10));
     return &texture_tabs[i].first[found];
 }
-
-PPRet pp_thunk_MBOX_FindTexture_Err(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    s16 id = 0;
-    void *entry = pp_MBOX_FindTexture_Err((const char *)nat_ptr(a[0].v.i), &id, (s8)a[2].v.i, (s8)a[3].v.i, (s32)a[4].v.i);
-    nat_store_u16(a[1].v.i, (u16)id);
-    r.i = nat_map_n64(entry);
-    return r;
-}
-const PPPortInfo pp_info_MBOX_FindTexture_Err = { "MBOX_FindTexture_Err", 0x800B24ECu, "iiiii", 'i', 32, pp_thunk_MBOX_FindTexture_Err, 'g' };

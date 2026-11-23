@@ -19,9 +19,7 @@
  * pad globals indexed by the current player (a player outside the table is a fault, NAT_AT), the options are `options`; the callees are direct calls
  * (the retrace deadline check is the C shim pp_viDeadlinePassed).
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 
 #define BTN_SHARED_PADS 0x7C03FFFEu   /* gstate bits: the screen reads the shared pad words */
@@ -157,11 +155,3 @@ void pp_video_options_screen(void)
     else if (video_options.leave_code)
         pp_menu_exit(16);
 }
-
-PPRet pp_thunk_video_options_screen(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_video_options_screen();
-    return r;
-}
-const PPPortInfo pp_info_video_options_screen = { "video_options_screen", 0x800B8C14u, "", 'v', 32, pp_thunk_video_options_screen, 'g' };

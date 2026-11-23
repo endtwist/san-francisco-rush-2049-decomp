@@ -18,11 +18,9 @@
  *
  * dc-direct: 0x800C085C=objects/anim_path_reset.c
  */
-#include "pp_rt.h"
 #undef anim_object_start     /* rom_calls.h: the registry call of this function */
 #include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat_stage.h"
 #include "camera_native.h"
 
 void pp_quat_to_mat3(f32 *mat, const f32 *q, s32 normal);
@@ -38,7 +36,6 @@ void anim_object_start(AnimObj *cam);
 #define F_V 60     /* +60 */
 #define F_M 72     /* the matrix at +72 */
 
-/* anim_object_start @ 0x800C1604 */
 void anim_object_start(AnimObj *cam)
 {
     const ObjectModel *tbl;
@@ -136,11 +133,3 @@ void anim_object_start(AnimObj *cam)
         cam->flags = (u8)(cam->flags | 1);
     }
 }
-
-PPRet pp_thunk_anim_object_start(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    anim_object_start((AnimObj *)nat_obj_at(NAT_SID_AnimObj, a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_anim_object_start = { "anim_object_start", 0x800C1604u, "i", 'v', 32, pp_thunk_anim_object_start, 'g' };

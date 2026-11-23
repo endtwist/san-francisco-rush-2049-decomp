@@ -11,16 +11,13 @@
  *
  * ROM: 0x800BD080 (132 bytes)
  */
-#include "pp_rt.h"
 #include "native/nat_gfx.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_thunk.h"
 
 void tex_dl_set_image(GfxCmd *dl, u32 value);
 void tex_dl_set_image_at(u32 addr, u32 value);
 
-/* tex_dl_set_image @ 0x800BD080 */
 void tex_dl_set_image(GfxCmd *dl, u32 value)
 {
     /* every other opcode is skipped (the original lists the classes it skips, none of which contains 0xFD or 0xDF) */
@@ -58,11 +55,3 @@ void tex_dl_set_image_at(u32 addr, u32 value)
     if (n < NAT_GFX_SPAN && (buf[n].w0 >> 24) == 253)
         nt_wr32(addr + 8 * n + 4, buf[n].w1);
 }
-
-PPRet pp_thunk_tex_dl_set_image(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    tex_dl_set_image_at(a[0].v.i, a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_tex_dl_set_image = { "tex_dl_set_image", 0x800BD080u, "ii", 'v', 32, pp_thunk_tex_dl_set_image, 'g' };

@@ -11,13 +11,10 @@
  * string table: lang_text.strs points into the language data (big-endian words), whose word is read through the address map until the text
  * callees take pointers. The queue at 0x801461D0 is ghost_port_status[4].
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_idx.h"
 #include "native/nat_str.h"
-#include "rom_calls.h"
 #include "frontend/text_native.h"
 
 s32 pp_AnimateWrongWay(s32 arg0);
@@ -89,11 +86,3 @@ s32 pp_AnimateWrongWay(s32 arg0)
     pp_text_depth_set(-1.0f);
     return 1;
 }
-
-PPRet pp_thunk_AnimateWrongWay(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)pp_AnimateWrongWay((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_AnimateWrongWay = { "AnimateWrongWay", 0x80108AB0u, "i", 'i', 32, pp_thunk_AnimateWrongWay, 'o' };

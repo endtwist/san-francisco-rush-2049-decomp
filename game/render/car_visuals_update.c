@@ -17,12 +17,9 @@
  * +0, the matrix at +12); the callees that take them are the native functions, called directly. The growth and shrink steps of the original share one body that the shrink branch enters with
  * a goto; here the branch decides first (`growing`). The sound start of the two show paths is one helper.
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_locks.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "native/nat_stage.h"
 #include "car_native.h"
 s32 pp_visual_show_set(s32 flag, const s16 *object);
 void scene_node_hide(s32 node, s32 mode, u32 views);
@@ -85,7 +82,6 @@ static void scale_step(CarSlot *v, Frame *frame, s32 delta, f32 interval)
     v->time = race_clock + interval;
 }
 
-/* car_visuals_update @ 0x800924F4 */
 void pp_car_visuals_update(CarSlot *v, s16 op)
 {
     Frame frame;
@@ -176,11 +172,3 @@ void pp_car_visuals_update(CarSlot *v, s16 op)
             NAT_AT(models, v->handle).flags &= 2147483647u;
     }
 }
-
-PPRet pp_thunk_car_visuals_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_car_visuals_update(car_slot_at(a[0].v.i), (s16)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_car_visuals_update = { "car_visuals_update", 0x800924F4u, "ii", 'v', 32, pp_thunk_car_visuals_update, 'g' };

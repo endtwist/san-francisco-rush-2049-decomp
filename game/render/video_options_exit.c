@@ -11,9 +11,7 @@
  * ROM: 0x800B5688 (196 bytes)
  * Native: the twelve records are video_nodes[] (VideoNode), the screen's flags are members of video_options; the callees are direct calls; the blit is the Blit pointer video_options.multiblit holds.
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 void pp_video_options_exit(void);
 void pp_visual_objects_update(s32 action);
@@ -46,11 +44,3 @@ void pp_video_options_exit(void)
     notice_box_created = 0;
     video_options.open = 0;
 }
-
-PPRet pp_thunk_video_options_exit(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_video_options_exit();
-    return r;
-}
-const PPPortInfo pp_info_video_options_exit = { "video_options_exit", 0x800B5688u, "", 'v', 32, pp_thunk_video_options_exit, 'g' };

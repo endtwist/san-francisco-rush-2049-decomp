@@ -18,9 +18,7 @@
  * the N64 address of the object it names (gfx_emit_ptr, gfx_patch_ptr). The matrices go to the frame block's matrix area, which gfx_frame.mtx_cursor addresses.
  * The branch of a pushed sub-list is patched through dl_patch, the command after the two it emitted.
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_gbi.h"
 #include "native/nat_gfx3d.h"
@@ -227,24 +225,3 @@ s32 scene_walk(GfxCmd **gp, const ModelRec *parent, ModelRec *node, s32 view, s3
     *gp = gfx;
     return total;
 }
-
-PPRet pp_thunk_scene_walk(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    NatScene scene;
-    GfxCmd *local = NULL;
-    GfxCmd **gp;
-    NlPalette pal;
-    ModelRec *parent = a[1].v.i != 0 ? (ModelRec *)nat_map_host(a[1].v.i) : NULL;
-    ModelRec *node = (ModelRec *)nat_map_host(a[2].v.i);
-
-    nat_scene_open(&scene);
-    gp = nat_scene_cursor(a[0].v.i, &local);
-    if (a[7].v.i != 0)
-        nat_glue_palette(&pal, a[7].v.i);
-    r.i = (u32)scene_walk(gp, parent, node, (s32)a[3].v.i, (s32)a[4].v.i, (s32)a[5].v.i, (s32)a[6].v.i, a[7].v.i != 0 ? &pal : NULL);
-    nat_scene_cursor_close(a[0].v.i, &local);
-    nat_scene_close(&scene);
-    return r;
-}
-const PPPortInfo pp_info_scene_walk = { "scene_walk", 0x8009DD88u, "iiiiiiii", 'i', 32, pp_thunk_scene_walk, 'g' };

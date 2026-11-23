@@ -6,9 +6,7 @@
  *
  * ROM: 0x800D2128 (816 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 s32 pp_time_to_digits(f32 value, u8 *out, u8 format);
 
@@ -47,11 +45,3 @@ s32 pp_time_to_digits(f32 value, u8 *out, u8 format)
     }
     return 0;
 }
-
-PPRet pp_thunk_time_to_digits(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_time_to_digits(a[0].v.f, (u8 *)nat_ptr(a[1].v.i), (u8)a[2].v.i);
-    return r;
-}
-const PPPortInfo pp_info_time_to_digits = { "time_to_digits", 0x800D2128u, "fii", 'i', 32, pp_thunk_time_to_digits, 'g' };

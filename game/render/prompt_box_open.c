@@ -13,9 +13,7 @@
  *
  * ROM: 0x800DDFAC (608 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 
 void prompt_box_open(s32 player, s32 mode, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
@@ -81,11 +79,3 @@ void prompt_box_open(s32 player, s32 mode, s32 arg2, s32 arg3, s32 arg4, s32 arg
     box->arg[2] = (s16)arg4;
     box->arg[3] = (s16)arg5;
 }
-
-PPRet pp_thunk_prompt_box_open(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    prompt_box_open((s32)a[0].v.i, (s32)a[1].v.i, (s32)a[2].v.i, (s32)a[3].v.i, (s32)a[4].v.i, (s32)a[5].v.i);
-    return r;
-}
-const PPPortInfo pp_info_prompt_box_open = { "prompt_box_open", 0x800DDFACu, "iiiiii", 'v', 32, pp_thunk_prompt_box_open, 'g' };

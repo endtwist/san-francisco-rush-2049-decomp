@@ -10,11 +10,9 @@
  *
  * ROM: 0x8009D45C (684 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/gu_types.h"
 #include "native/nat_bounds.h"
-#include "native/nat_thunk.h"
 
 /* the first 48 bytes of an instance record: its 3x3 rotation (N64 +0) and its position (+36) */
 typedef struct SceneInstance {
@@ -83,24 +81,3 @@ s32 pp_scene_mtx_instance(s32 idx, const SceneInstance *src, GuMtx *out, f32 w, 
     mtx_put(out, 5, a, 0);
     return 1;
 }
-
-PPRet pp_thunk_scene_mtx_instance(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    SceneInstance src;
-    GuMtx out;
-    s32 i, ok;
-
-    for (i = 0; i < 9; i++)
-        src.m[i] = nt_rdf(a[1].v.i + 4 * i);
-    for (i = 0; i < 3; i++)
-        src.pos[i] = nt_rdf(a[1].v.i + 36 + 4 * i);
-    for (i = 0; i < 16; i++)
-        out.w[i] = nt_rd32(a[2].v.i + 4 * i);
-    ok = pp_scene_mtx_instance((s32)a[0].v.i, &src, &out, a[3].v.f, (s32)a[4].v.i);
-    for (i = 0; i < 16; i++)
-        nt_wr32(a[2].v.i + 4 * i, out.w[i]);
-    r.i = (u32)ok;
-    return r;
-}
-const PPPortInfo pp_info_scene_mtx_instance = { "scene_mtx_instance", 0x8009D45Cu, "iiifi", 'i', 32, pp_thunk_scene_mtx_instance, 'g' };

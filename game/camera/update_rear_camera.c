@@ -14,14 +14,9 @@
  *
  * ROM: 0x800E92C8 (788 bytes)
  */
-#include <math.h>
 #include <stddef.h>
-#include "pp_rt.h"
 #include "native/nat_idx.h"
-#include "native/nat_stage.h"
-#include "native/nat_thunk.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 /* V_A4[1] and V_A4[2] are the words at +168 and +172 of the car record */
 _Static_assert(offsetof(CarData, V) + sizeof(f32) == 168, "CarData.V_A4 is not at +164");
@@ -31,7 +26,6 @@ void (vec3_mul_mat3)(const f32 *vec, f32 *out, const f32 *mat);
 void (mat3_mul_vec3)(const f32 *vec, f32 *out, const f32 *mat);
 void (interpolate)(const f32 *a, const f32 *b, s16 n, f32 lo, f32 hi, f32 t, f32 *out);
 
-/* update_rear_camera @ 0x800E92C8 */
 void update_rear_camera(const CarData *car, f32 ab, f32 AB, f32 *camoff)
 {
     f32 u[3];             /* the frame's +0 vector */
@@ -117,17 +111,3 @@ void update_rear_camera(const CarData *car, f32 ab, f32 AB, f32 *camoff)
     camoff[1] = v[1];
     camoff[2] = v[2];
 }
-
-PPRet pp_thunk_update_rear_camera(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    f32 camoff[3];
-
-    for (int i = 0; i < 3; i++)
-        camoff[i] = nt_rdf(a[3].v.i + 4u * (u32)i);
-    update_rear_camera((const CarData *)nat_ptr(a[0].v.i), a[1].v.f, a[2].v.f, camoff);
-    for (int i = 0; i < 3; i++)
-        nt_wrf(a[3].v.i + 4u * (u32)i, camoff[i]);
-    return r;
-}
-const PPPortInfo pp_info_update_rear_camera = { "update_rear_camera", 0x800E92C8u, "iffi", 'v', 32, pp_thunk_update_rear_camera, 'g' };

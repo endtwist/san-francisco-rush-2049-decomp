@@ -12,10 +12,7 @@
  *
  * ROM: 0x8009D708 (660 bytes)
  */
-#include <math.h>
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "scene_native.h"
 #include "thunk_words.h"
 
@@ -71,15 +68,3 @@ void scene_mtx_far(s32 view, const f32 (*obj)[3], u32 *m, f32 scale, s32 absolut
         m[2 * row + 9] = (u32)c << 16;
     }
 }
-
-PPRet pp_thunk_scene_mtx_far(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    ThunkWords obj, m;
-
-    scene_mtx_far((s32)a[0].v.i, (const f32 (*)[3])thunk_words_load(&obj, a[1].v.i, 12), (u32 *)thunk_words_load(&m, a[2].v.i, 16),
-                  a[3].v.f, (s32)a[4].v.i);
-    thunk_words_store(&m);
-    return r;
-}
-const PPPortInfo pp_info_scene_mtx_far = { "scene_mtx_far", 0x8009D708u, "iiifi", 'v', 32, pp_thunk_scene_mtx_far, 'g' };

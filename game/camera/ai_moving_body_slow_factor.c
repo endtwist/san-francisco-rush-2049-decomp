@@ -12,12 +12,8 @@
  *
  * ROM: 0x800BEE2C (496 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "physics/movcoll_native.h"
-#include "native/nat_stage.h"
-#include "native/nat_thunk.h"
 
 void ai_moving_body_slow_factor(const Car *car, f32 *out);
 void (mat3_mul_vec3)(const f32 *vec, f32 *out, const f32 *mat);
@@ -25,7 +21,6 @@ void (mat3_mul_vec3)(const f32 *vec, f32 *out, const f32 *mat);
 /* the reckoned orientation of a car is nine consecutive floats (Car.reckon_UV_00 .. reckon_UV_22) */
 _Static_assert(offsetof(Car, reckon_UV_22) - offsetof(Car, reckon_UV_00) == 8 * sizeof(f32), "Car.reckon_UV is one 3x3 matrix");
 
-/* ai_moving_body_slow_factor @ 0x800BEE2C */
 void ai_moving_body_slow_factor(const Car *car, f32 *out)
 {
     s32 i;
@@ -58,13 +53,3 @@ void ai_moving_body_slow_factor(const Car *car, f32 *out)
             *out = val;
     }
 }
-
-PPRet pp_thunk_ai_moving_body_slow_factor(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    f32 out = nt_rdf(a[1].v.i);
-    ai_moving_body_slow_factor((const Car *)nat_ptr(a[0].v.i), &out);
-    nt_wrf(a[1].v.i, out);
-    return r;
-}
-const PPPortInfo pp_info_ai_moving_body_slow_factor = { "ai_moving_body_slow_factor", 0x800BEE2Cu, "ii", 'v', 32, pp_thunk_ai_moving_body_slow_factor, 'g' };

@@ -12,9 +12,7 @@
  *
  * ROM: 0x80096734 (716 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "dl_bytes.h"
 #include "thunk_words.h"
 
@@ -86,14 +84,3 @@ void dl_relocate(u8 *dl, s32 base, s32 seg, s32 flag, u32 mask)
         cmd += 8;
     }
 }
-
-PPRet pp_thunk_dl_relocate(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    ThunkBytes list;
-
-    dl_relocate(thunk_dl_load(&list, a[0].v.i, 8192, 0, 2), (s32)a[1].v.i, (s32)a[2].v.i, (s32)a[3].v.i, a[4].v.i);
-    thunk_bytes_store(&list);
-    return r;
-}
-const PPPortInfo pp_info_dl_relocate = { "dl_relocate", 0x80096734u, "iiiii", 'v', 32, pp_thunk_dl_relocate, 'g' };

@@ -15,16 +15,11 @@
  *
  * ROM: 0x80099B30 (204 bytes)
  */
-#include "pp_rt.h"
 #include "native/nat_gfx.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_thunk.h"
 #include "native/loaders/nl_objs.h"
 
-void tex_tlut_load(GfxCmd **gfxp, const NlPalette *palette);
-
-/* tex_tlut_load @ 0x80099B30 */
 void tex_tlut_load(GfxCmd **gfxp, const NlPalette *palette)
 {
     GfxCmd *gfx = *gfxp;
@@ -59,30 +54,3 @@ void tex_tlut_load(GfxCmd **gfxp, const NlPalette *palette)
         *gfxp = gfx;
     }
 }
-
-PPRet pp_thunk_tex_tlut_load(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    /* the display-list write pointer is a word of the image (the renderer's, or the caller's frame): the six commands the function appends
-     * are made in a scratch buffer and written to the image at that pointer, and the pointer is advanced by what was written */
-    GfxCmd buf[6];
-    GfxCmd *write = buf;
-    u32 gfx_addr = nt_rd32(a[0].v.i);
-    u32 head = nt_rd32(a[1].v.i + 0x10);
-    NlPalette palette;
-    u32 k;
-
-    memset(&palette, 0, sizeof palette);
-    palette.first = (u8)(head >> 24);
-    palette.last = (u8)(head >> 16);
-    palette.colors = (u8 *)nat_map_host(nt_rd32(a[1].v.i + 0x14));
-    tex_tlut_load(&write, &palette);
-    for (k = 0; k < (u32)(write - buf); k++) {
-        nt_wr32(gfx_addr + 8 * k, buf[k].w0);
-        nt_wr32(gfx_addr + 8 * k + 4, buf[k].w1);
-    }
-    if (write != buf)
-        nt_wr32(a[0].v.i, gfx_addr + 8 * (u32)(write - buf));
-    return r;
-}
-const PPPortInfo pp_info_tex_tlut_load = { "tex_tlut_load", 0x80099B30u, "ii", 'v', 32, pp_thunk_tex_tlut_load, 'g' };

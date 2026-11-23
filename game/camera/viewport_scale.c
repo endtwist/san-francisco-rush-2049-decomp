@@ -10,14 +10,9 @@
  *
  * ROM: 0x800A7508 (808 bytes)
  */
-#include "pp_rt.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
 
-void viewport_scale(f32 x, f32 y);
-
-/* viewport_scale @ 0x800A7508 */
 void viewport_scale(f32 x, f32 y)
 {
     s32 i;
@@ -36,11 +31,3 @@ void viewport_scale(f32 x, f32 y)
         record->farz = record->farz * y;
     }
 }
-
-PPRet pp_thunk_viewport_scale(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    viewport_scale(a[0].v.f, a[1].v.f);
-    return r;
-}
-const PPPortInfo pp_info_viewport_scale = { "viewport_scale", 0x800A7508u, "ff", 'v', 32, pp_thunk_viewport_scale, 'g' };

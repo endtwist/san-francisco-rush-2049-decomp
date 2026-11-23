@@ -15,11 +15,8 @@
  * no frames; every element is made at its address with nat_obj_at), the items TexItem records. The resource lookups (pp_MBOX_FindTexture_Err, res_palette_find) are direct calls (the id goes to a local); the resource entries they return are
  * bank data outside the model, whose words (bank +20, data +24, flags +28) are read through nat_peek_u32. tex_dl_image_get is a direct call on the commands of the entry's display list.
  */
-#include "pp_rt.h"
 #include "native/nat_idx.h"
-#include "native/nat_stage.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/loaders/nl_objs.h"
 #include "render/thunk_words.h"
 
@@ -68,7 +65,6 @@ static u32 entry_word(const void *entry, u32 offset)
     return nat_peek_u32((entry != NULL ? nat_map_n64(entry) : 0u) + offset);
 }
 
-/* tex_anim_init @ 0x800BDAA8 */
 void pp_tex_anim_init(void)
 {
     u32 first_row;
@@ -127,11 +123,3 @@ void pp_tex_anim_init(void)
         }
     }
 }
-
-PPRet pp_thunk_tex_anim_init(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_tex_anim_init();
-    return r;
-}
-const PPPortInfo pp_info_tex_anim_init = { "tex_anim_init", 0x800BDAA8u, "", 'v', 32, pp_thunk_tex_anim_init, 'g' };
