@@ -18,19 +18,21 @@
 #include "native/nat_host.h"
 #include "native/nat_buf.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
+#include "native/nat_idx.h"
+#include "native/profile_types.h"
+#include "native/nat_thunk.h"
 #include "render/rdl_text.h"
 void pp_text_draw(s16 x, s16 y, const u8 *object);
 void pp_text_color_set(s32 mode);
-#undef scene_node_show
 void scene_node_show(s32 node, s32 mode, u32 views);
-#undef scene_node_hide
 void scene_node_hide(s32 node, s32 mode, u32 views);
-s32 scene_node_create(s32 id, u32 object, s16 parent, s32 flags);
+s32 scene_node_create(s32 id, Xform *object, s16 parent, s32 flags);                  /* render/scene_node_create.c (typed interface of the hub contract) */
+s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);        /* frontend/res_record_find_by_name.c */
+void view_screen_point_unproject(s32 view, const s16 *screen, const View *cam, f32 depth, f32 *out);   /* render/view_screen_point_unproject.c */
+u8 player_coin_count(s32 index, s32 lane, const ProfileOwner *owner);                  /* race/player_coin_count.c */
 s32 pp_text_font_set(s32 selection);
 void pp_text_depth_set(f32 value);
 void mat3_rotate_y(f32 angle, f32 (*uv)[3]);
-#undef mat3_scale
 void mat3_scale(const f32 (*src)[3], f32 (*dst)[3], f32 scale);
 
 s32 pp_hud_coin_icons_draw(s32 arg0);
@@ -38,10 +40,14 @@ s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
 
 #define TEXT_FMT_COIN_COUNT 0x90        /* offset in hud_text of the coin count format */
 
-/* the original's frame is 0x100 bytes: the screen point at +0xFC, the count text at +0xF4 */
-#define FRAME_SIZE 0x100u
-#define XY_OFF 0xFCu
-#define TEXT_OFF 0xF4u
+/* the profile chain of a player's coin count: the player's profile handle, or the default car of its selector (byte 1 of the first word of the record) */
+static const ProfileOwner *coin_owner(s32 p)
+{
+    const PlayerRec *player = &NAT_AT(players, p);
+    const default_car_t *handle = player->handle_48 ? player->handle_48 : &default_car[NAT_IDX(((u32)player->car >> 16) & 0xFFu, 4)];
+
+    return nat_profile_owner_view(nat_map_n64(handle));
+}
 
 static const SpeedoSlot *anchor_of(s32 players, s32 p)
 {
@@ -55,13 +61,11 @@ s32 pp_hud_coin_icons_draw(s32 arg0)
 {
     s16 xy[2];
     u8 text[8];
-    u32 xy_addr;
     s32 p, k;
 
     (void)arg0;
     memset(xy, 0, sizeof xy);
     memset(text, 0, sizeof text);
-    xy_addr = nat_frame_local(xy, sizeof xy, FRAME_SIZE, XY_OFF);
     pp_text_depth_set(0.0f);
     nat_text_lock_take();
     pp_text_font_set(nplayers == 1 ? 10 : 12);
@@ -80,9 +84,14 @@ s32 pp_hud_coin_icons_draw(s32 arg0)
                 const SpeedoSlot *slot;
 
                 if (icon->handle == -1) {
-                    s32 node = res_record_find_by_name(NAT_AT(coin_icon_names, k), 0, (s8)(lang.unk_0_0 - 1), 1);
+                    NatWin name;
+                    s32 node;
 
-                    node = scene_node_create((u32)node, nat_map_n64(&icon->xf), (u32)-1, 0);
+                    /* the resource name: 32 bytes at the address the table holds (a string of the program data) */
+                    nat_win_open(&name, NAT_AT(coin_icon_names, k), 32);
+                    node = pp_res_record_find_by_name(name.p, 0, (s8)(lang.unk_0_0 - 1), 1);
+                    nat_win_close(&name);
+                    node = scene_node_create(node, &icon->xf, -1, 0);
                     icon->handle = (s16)node;
                     scene_node_hide((u32)(s32)icon->handle, 1, 15);
                     NAT_AT(models, icon->handle).scaleB = 10.0f;
@@ -93,7 +102,7 @@ s32 pp_hud_coin_icons_draw(s32 arg0)
                 slot = anchor_of(nplayers, p);
                 xy[0] = (s16)(u16)slot->x;
                 xy[1] = (s16)(u16)((u32)step_y(nplayers) * (u32)k + (u32)slot->y);
-                view_screen_point_unproject(p, xy_addr, nat_map_n64(view), 2.0f, nat_map_n64(&icon->xf.pos_x));
+                view_screen_point_unproject(p, xy, view, 2.0f, &icon->xf.pos_x);
                 if (options.coin_display != 0 && game_car[p].place_locked_EF != 1) {
                     s32 x, y;
 
@@ -101,7 +110,7 @@ s32 pp_hud_coin_icons_draw(s32 arg0)
                     slot = anchor_of(nplayers, p);
                     x = (s16)((nplayers == 1 ? 12 : 8) + slot->x);
                     y = (s16)((u32)step_y(nplayers) * (u32)k + (u32)slot->y);
-                    const RdlArg count_args[] = { { 'i', { .i = (s32)player_coin_count(p, k + 1) } }, { 0, { .i = 0 } } };
+                    const RdlArg count_args[] = { { 'i', { .i = (s32)player_coin_count(p, k + 1, coin_owner(p)) } }, { 0, { .i = 0 } } };
 
                     pp_text_sprintf(text, &hud_text[TEXT_FMT_COIN_COUNT], count_args);
                     pp_text_color_set(0);
@@ -117,7 +126,6 @@ s32 pp_hud_coin_icons_draw(s32 arg0)
     }
     justify_v = 3;
     pp_text_depth_set(-1.0f);
-    nat_local_release(xy);
     return 1;
 }
 
