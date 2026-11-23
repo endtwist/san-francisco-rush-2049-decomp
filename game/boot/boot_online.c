@@ -24,202 +24,218 @@
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
-#include "rom_calls.h"
-#include "state.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_bounds.h"
+#include "native/nat_str.h"
 #include "native/nat_lock_ids.h"
+#include "runtime/pp_rt.h"
+
 void pp_view_frame_quads_free(void);
 void pp_view_records_reset_all(void);
 void pp_view_frame_quads_create(void);
 void pp_screen_point_lists_scroll(void);
-void pp_view_frame_quads_free(void);   /* audio/view_frame_quads_free.c */
 void pp_pak_note_scan(u32 a0, u32 a1);
 void pp_set_next_game_state(s32 arg0);
-#undef scene_node_free
+void RemoveBlit(Blit *blit);
 void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
-#undef scene_node_hide
 void scene_node_hide(s32 node, s32 mode, u32 views);
-#undef scene_node_show
 void scene_node_show(s32 node, s32 mode, u32 views);
-void *nat_map_host(u32 n64);   /* native/nat.h */
-s32 scene_node_create(s32 id, void *object, s16 parent, s32 flags);
+s32 scene_node_create(s32 id, Xform *object, s16 parent, s32 flags);
+Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits);   /* hud/NewMultiBlit.c */
+void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
+s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);
+void pp_scene_node_tex_set(s16 node_index, NlTexture *tex, s32 word);
+void title_pos_calc(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *xy);
+void pp_results_cell_box_draw(s32 x, s32 width, const u8 *color, s32 y, s32 height);   /* frontend/results_cell_box_draw.c */
+void mat3_scale(const f32 (*src)[3], f32 (*dst)[3], f32 scale);
+void mat3_tilt_x(f32 angle, f32 (*uv)[3]);
+void mat3_turn_z(f32 angle, f32 (*uv)[3]);
 void pp_menu_input_sound_updown(s32 arg0);
 void pp_menu_input_sound_play(s32 arg0);
 void pp_menu_input_sound_leftright(s32 arg0);
-#undef controller_and_player_input_clear
 void controller_and_player_input_clear(void);   /* objects/controller_and_player_input_clear.c */
 void pp_text_depth_set(f32 value);
-#undef screen_fade_set
 void screen_fade_set(f32 amount);
 void pp_set_text_rgba(u8 a, u8 b, u8 c, u8 d);
 void pp_text_color_set(s32 mode);
 s32 pp_text_font_set(s32 selection);
-void pp_scene_node_tex_set(s16 node_index, void *tex, s32 word);
 void pp_text_shadow_set(u32 first, u32 second);
+void pp_text_draw(s16 x, s16 y, const u8 *object);   /* frontend/text_draw.c */
+s32 pp_text_width(const u8 *str, s16 maxlen);        /* frontend/text_width.c */
 
 int boot_online_on;
 extern int (*fe_online_frame_pre)(int *menu);      /* game/input/fe_screen_dispatch.c */
 extern void (*fe_online_frame_post)(int menu);
 void boot_online_set(int on) { boot_online_on = on != 0; }
 
-/* ---- host page ----------------------------------------------------------- */
-#define HR         0x807E0000u
-#define H_DESC     (HR + 0x000)            /* UI element descriptor (0x24 bytes) */
-#define H_CB       (HR + 0x0F00)           /* pseudo address of the draw callback (hand entry) */
-#define H_VEC      (HR + 0x0080)           /* scratch vec3 */
-#define H_COL      (HR + 0x0090)           /* cell colour bytes */
-#define H_XY       (HR + 0x00A0)           /* projection output s16[2] */
-#define H_REC      (HR + 0x0100)           /* records, 0x40 each (the OPTIONS layout) */
+/* ---- host objects ---------------------------------------------------------- */
+/* The draw callback of the text layer is a host function the blit walker calls by this identity (a host address no ROM function has). */
+#define DRAW_CALLBACK 0x807E0F00u
 #define NREC       40
-#define H_STR      (HR + 0x1000)           /* string pool (per frame) */
-#define H_STR_END  (HR + 0x3000)
-#define H_FIX      (HR + 0x3000)           /* fixed strings (written once) */
 
-/* record layout (OPTIONS 0x8011650C): +0 model id, +4 handle (-1 none), +8 f32 angle,
- * +0xC 0x24 matrix, +0x30 f32 pos[3] (the object's 0x30-byte transform at +0xC), +0x3C colour */
-#define REC(i)     (H_REC + (u32)(i) * 0x40u)
+/* One pill record (the layout of the OPTIONS screen's records): the model id, the scene node handle (-1: none), the flip angle,
+ * the object's transform (matrix and position) and the colour word the scene node shows. */
+typedef struct OnlineRec {
+    s32 model;
+    s32 handle;
+    f32 angle;
+    Xform xf;
+    u32 color;
+} OnlineRec;
+static OnlineRec g_rec[NREC];
+#define REC(i)     (&g_rec[nat_index((i), NREC, __LINE__)])
 enum { R_TITLE, R_BBADGE, R_BARROW, R_ABADGE, R_AARROW, R_CURSOR, R_ROW = 8, R_VAL = 24 };
 #define MAXROWS 16
 
-/* model ids (the OPTIONS model-name table 0x801164E8) */
+/* model ids (the OPTIONS row-name table options_row_names) */
 enum { M_S3 = 0, M_S1 = 1, M_S2 = 2, M_CURSOR = 3, M_AB = 4, M_ARROW = 6 };
-/* the game's texture / string names (main image) */
-#define S_CURSOR        0x8012102Cu
-#define S_B1            0x80121034u
-#define S_BUTTON_TITLE  0x80121038u
-#define S_BUTTON_SELECT 0x80121048u
-#define S_BUTTON        0x80121058u
+/* the game's texture names (the options screen's own) */
+static const char S_CURSOR[] = "CURSOR";
+static const char S_B1[] = "B1";
+static const char S_A1[] = "A1";
+static const char S_BUTTON_TITLE[] = "BUTTON_TITLE";
+static const char S_BUTTON_SELECT[] = "BUTTON_SELECT";
+static const char S_BUTTON[] = "BUTTON";
+static const char S_ONLINE_LABEL[] = "ONLINE";
 static f32 g_spd[2];                      /* row follow speed, cursor follow speed (host scratch: nothing else reads them) */
-static u32 g_s_a1, g_s_online;            /* host copies: "A1" (texture name), "ONLINE" */
 
 static const f32 PI = 3.14159274f, HALF_PI = 1.57079637f;
+static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };
+
+typedef f32 (*Mat3)[3];
+static Mat3 mat_of(OnlineRec *r) { return (Mat3)r->xf.m; }
 
 /* ---- small helpers --------------------------------------------------------- */
-static u32 lang(void) { return (u32)(s32)(s8)(LD(g_lang) - 1); }
-static u32 g_pool = H_STR;
-static u32 hstr(const char *s)            /* a host string on the mirror (per-frame pool) */
+static s8 last_bank(void) { return (s8)(lang.unk_0_0 - 1); }
+
+/* a host string for the text routines (per-frame pool) */
+static u8 g_pool_bytes[0x2000];
+static u32 g_pool;
+static const u8 *hstr(const char *s)
 {
     u32 n = (u32)strlen(s) + 1;
-    if (g_pool + n > H_STR_END) g_pool = H_STR;
-    u32 a = g_pool;
-    for (u32 i = 0; i < n; i++) pp_st_u8(a + i, (u8)s[i]);
-    g_pool = (a + n + 3u) & ~3u;
-    return a;
+    u8 *at;
+
+    if (g_pool + n > sizeof g_pool_bytes) g_pool = 0;
+    at = &g_pool_bytes[g_pool];
+    memcpy(at, s, n);
+    g_pool = (g_pool + n + 3u) & ~3u;
+    return at;
 }
-static u32 hfix(u32 *at, const char *s)    /* a fixed host string */
-{
-    u32 a = *at, n = (u32)strlen(s) + 1;
-    for (u32 i = 0; i < n; i++) pp_st_u8(a + i, (u8)s[i]);
-    *at = (a + n + 3u) & ~3u;
-    return a;
-}
-/* string i of the game's text table *(0x8017A4F0) (the table the menus label rows from) */
-static u32 gstr(u32 i) { return pp_ld_u32(LD(menu_assets.strings) + i * 4u); }
-static void gcopy(char *out, size_t n, u32 a)
+/* string i of the game's text table (the table the menus label rows from) */
+static const u8 *gstr(u32 i) { return nat_str_entry(lang_text.strings, i * 4u); }
+static void gcopy(char *out, size_t n, const u8 *a)
 {
     size_t i = 0;
-    for (; i + 1 < n; i++) { u8 c = pp_ld_u8(a + (u32)i); if (!c) break; out[i] = (char)c; }
+    for (; i + 1 < n; i++) { u8 c = a[i]; if (!c) break; out[i] = (char)c; }
     out[i] = 0;
 }
 
-static void font(u32 f)                    /* 0x800B4200 under the font mutex, as the game does */
+static void font(u32 f)                    /* under the font mutex, as the game does */
 {
     nat_lock_take(NAT_LOCK_FONT);
     pp_text_font_set(f);
     nat_lock_give(NAT_LOCK_FONT);
 }
 static void colour(u32 c) { pp_text_color_set(c); }
-/* text colour indices of the game's palette (0x800B74A0): 1 white, 3 grey, 5 red, 11 green,
+/* text colour indices of the game's palette: 1 white, 3 grey, 5 red, 11 green,
  * 14 yellow; 0x16 the animated highlight the menus use for the selected item */
 enum { C_WHITE = 1, C_GREY = 3, C_RED = 5, C_GREEN = 11, C_YELLOW = 14, C_LIT = 0x16 };
-static void rgba(u32 r, u32 g, u32 b, u32 a) { pp_set_text_rgba(r, g, b, a); }
-static void text_at(s32 x, s32 y, u32 s) { text_draw((s32)(s16)x, (s32)(s16)y, s); }
-static s32 text_w(u32 s) { return text_width(s, (s32)(s16)-1); }
-static void text_c(s32 x, s32 y, u32 s) { text_at(x - (text_w(s) >> 1), y, s); }
-static void text_r(s32 x, s32 y, u32 s) { text_at(x - text_w(s), y, s); }
+static void text_at(s32 x, s32 y, const u8 *s) { pp_text_draw((s16)x, (s16)y, s); }
+static s32 text_w(const u8 *s) { return pp_text_width(s, (s16)-1); }
+static void text_c(s32 x, s32 y, const u8 *s) { text_at(x - (text_w(s) >> 1), y, s); }
+static void text_r(s32 x, s32 y, const u8 *s) { text_at(x - text_w(s), y, s); }
 static void fade(f32 a) { screen_fade_set(a); }
 static void depth(f32 z) { pp_text_depth_set(z); }
 static void shadow_default(void)
 {
-    pp_text_shadow_set(LD(g_text.menu_shadow_a), LD(g_text.menu_shadow_b));
+    pp_text_shadow_set(text_801146BC.menu_shadow_a, text_801146BC.menu_shadow_b);
 }
-/* a results-screen cell box (0x80100D5C: x, w, colour bytes, y, h) */
+/* a results-screen cell box (x, w, colour bytes, y, h) */
 static void cell(s32 x, s32 y, s32 w, s32 h, u32 r, u32 g, u32 b, u32 a)
 {
-    pp_st_u8(H_COL + 0, (u8)r); pp_st_u8(H_COL + 1, (u8)g); pp_st_u8(H_COL + 2, (u8)b); pp_st_u8(H_COL + 3, (u8)a);
-    results_cell_box_draw(x, w, H_COL, y, h);
+    u8 col[4];
+
+    col[0] = (u8)r; col[1] = (u8)g; col[2] = (u8)b; col[3] = (u8)a;
+    pp_results_cell_box_draw(x, w, col, y, h);
 }
-/* screen position of a 3D point (title_pos_calc 0x800A6244, gfx state 0x80150B70) */
-static void proj(u32 pos, s32 *x, s32 *y)
+/* screen position of a 3D point (title_pos_calc, the first view's camera) */
+static void proj(const f32 *pos, s32 *x, s32 *y)
 {
-    PP_FRAME_ROM(fp, 0x20);
-    pp_st_u32(fp + 0x10, H_XY);
-    title_pos_calc(0, pos, 0x80150B70u, 0, H_XY);
-    *x = pp_ld_s16(H_XY); *y = pp_ld_s16(H_XY + 2);
+    s16 xy[2];
+
+    title_pos_calc(0, pos, (const f32 *)&views[0], NULL, xy);
+    *x = xy[0]; *y = xy[1];
 }
 static void snd_ok(u32 b) { pp_menu_input_sound_play(b); }
 static void snd_move(u32 b) { pp_menu_input_sound_updown(b); }
 static void snd_side(u32 b) { pp_menu_input_sound_leftright((s32)b); }
 
 /* ---- objects ---------------------------------------------------------------- */
-static void ident(u32 r) { rom_memcpy(r + 0xC, 0x8011418Cu, 0x24); }
-static void texture(u32 r, u32 name)
+static void ident(OnlineRec *r) { memcpy(r->xf.m, identity, sizeof identity); }
+static void texture(const OnlineRec *r, const char *name)
 {
-    PP_FRAME_ROM(fp, 0x28);
-    pp_st_u32(fp + 0x10, 1);
-    u32 t = MBOX_FindTexture_Err(name, fp + 0x20, 0, lang(), 1);
-    pp_scene_node_tex_set((s32)(s16)pp_ld_s32(r + 4), nat_map_host(t), 0xFFFFFFFFu);
+    s16 id;
+    void *t = pp_MBOX_FindTexture_Err(name, &id, 0, last_bank(), 1);
+
+    pp_scene_node_tex_set((s16)r->handle, (NlTexture *)t, -1);
 }
 static void obj_new(int i, u32 model)
 {
-    u32 r = REC(i);
-    pp_st_u32(r + 0, model);
-    pp_st_f32(r + 8, 0.0f);
+    OnlineRec *r = REC(i);
+    s32 s, h;
+    u32 fl;
+
+    r->model = (s32)model;
+    r->angle = 0.0f;
     ident(r);
-    u32 s = res_record_find_by_name(pp_ld_u32(0x801164E8u + model * 4u), 0, lang(), 1);
-    u32 fl = model <= M_S2 ? 0x42000u : 0u;
-    s32 h = scene_node_create(s, nat_map_host(r + 0xC), 0xFFFFFFFFu, fl);
-    pp_st_s32(r + 4, h);
-    ST(models, (s16)h, v3C, 0xFFFFFFFFu);
-    pp_st_u32(r + 0x3C, 0xFFFFFFFFu);
+    s = pp_res_record_find_by_name(NAT_AT(options_row_names, model), 0, last_bank(), 1);
+    fl = model <= M_S2 ? 0x42000u : 0u;
+    h = scene_node_create(s, &r->xf, -1, fl);
+    r->handle = h;
+    NAT_AT(models, (s16)h).v3C = 0xFFFFFFFFu;
+    r->color = 0xFFFFFFFFu;
 }
 static void obj_show(int i, int on)
 {
-    s32 h = pp_ld_s32(REC(i) + 4);
+    s32 h = REC(i)->handle;
     if (h == -1) return;
     if (on) scene_node_show(h, 0, 0xF);
     else scene_node_hide(h, 0, 0xF);
 }
 static void obj_alpha(int i, u32 a)
 {
-    u32 r = REC(i);
-    s32 h = pp_ld_s32(r + 4);
-    pp_st_u8(r + 0x3C + 3, (u8)a);
-    if (h != -1) pp_copy(0x8012E700u + (u32)(s32)(s16)h * 68u + 60u, r + 0x3C, 4);
+    OnlineRec *r = REC(i);
+    s32 h = r->handle;
+    r->color = (r->color & ~0xFFu) | (a & 0xFFu);
+    if (h != -1) NAT_AT(models, (s16)h).v3C = r->color;
 }
 static void obj_pos(int i, f32 x, f32 y, f32 z)
 {
-    u32 r = REC(i);
-    pp_st_f32(r + 0x30, x); pp_st_f32(r + 0x34, y); pp_st_f32(r + 0x38, z);
+    OnlineRec *r = REC(i);
+    r->xf.pos_x = x; r->xf.pos_y = y; r->xf.pos_z = z;
 }
-/* identity, then the X tilt (0x800B5898) and Z turn (0x800B5940) in the order the game uses
- * for that object (turn_first: the OPTIONS cursor; else the MAIN MENU A arrow), then scale (0x8008B32C) */
+/* identity, then the X tilt and Z turn in the order the game uses
+ * for that object (turn_first: the OPTIONS cursor; else the MAIN MENU A arrow), then scale */
 static void obj_orient2(int i, f32 tilt, f32 turn, f32 scale, int turn_first)
 {
-    u32 r = REC(i), m = r + 0xC;
+    OnlineRec *r = REC(i);
+    Mat3 m = mat_of(r);
     ident(r);
     if (turn_first && turn != 0.0f) mat3_turn_z(turn, m);
     mat3_tilt_x(tilt, m);
     if (!turn_first && turn != 0.0f) mat3_turn_z(turn, m);
-    if (scale != 1.0f) mat3_scale(m, m, scale);
+    if (scale != 1.0f) mat3_scale((const f32 (*)[3])m, m, scale);
 }
 static void obj_orient(int i, f32 tilt, f32 turn, f32 scale) { obj_orient2(i, tilt, turn, scale, 0); }
 static void obj_free_all(void)
 {
     for (int i = 0; i < NREC; i++) {
-        u32 r = REC(i);
-        s32 h = pp_ld_s32(r + 4);
-        if (h != -1) scene_node_free((s32)(s16)h, 0, 0);
-        pp_st_s32(r + 4, -1);
+        OnlineRec *r = REC(i);
+        s32 h = r->handle;
+        if (h != -1) scene_node_free((s16)h, 0, 0);
+        r->handle = -1;
     }
 }
 
@@ -246,7 +262,8 @@ static const char *const k_roomnames[] = { "RACER ROOM", "FRIDAY NIGHT", "SPEED 
 
 /* ---- screen state ---------------------------------------------------------- */
 enum { SC_ONLINE, SC_CREATE, SC_BROWSE, SC_LOBBY, SC_RESULTS };
-static int g_sc = SC_ONLINE, g_built = -1, g_snap, g_elem, g_lobby_from;
+static int g_sc = SC_ONLINE, g_built = -1, g_snap, g_lobby_from;
+static Blit *g_elem;                       /* the text layer: the blit whose draw callback is online_draw */
 static int g_sel[5];                       /* selected row per screen */
 static int g_name;                         /* NAME choice */
 /* create-room settings */
@@ -265,7 +282,7 @@ static char g_titlebuf[32];
 
 static const char *track_name(int mode, int t, char *buf, size_t n)
 {
-    if (mode == MD_CIRCUIT) { u32 s = gstr(304u + (u32)(t & 3)); gcopy(buf, n, s); return buf; }   /* BEGINNER .. EXTREME */
+    if (mode == MD_CIRCUIT) { const u8 *s = gstr(304u + (u32)(t & 3)); gcopy(buf, n, s); return buf; }   /* BEGINNER .. EXTREME */
     if (mode == MD_BATTLE) snprintf(buf, n, "ARENA %d", t + 1);
     else if (mode == MD_STUNT) snprintf(buf, n, "STUNT %d", t + 1);
     else snprintf(buf, n, "TRACK %d", t + 1);
@@ -345,11 +362,12 @@ static void build_rows(void)
 /* ---- screen build / tear-down ---------------------------------------------- */
 static void screen_free(void)
 {
-    if (g_elem) { RemoveBlit(g_elem); g_elem = 0; }
+    if (g_elem != NULL) { RemoveBlit(g_elem); g_elem = NULL; }
     pp_view_frame_quads_free();
     obj_free_all();
     g_built = -1;
 }
+static BlitDescriptor g_desc;               /* the text layer's descriptor: the options screen's with this file's callback */
 static void screen_build(void)
 {
     build_rows();
@@ -362,7 +380,7 @@ static void screen_build(void)
     texture(REC(R_BBADGE), S_B1);
     obj_new(R_BARROW, M_ARROW); obj_orient(R_BARROW, -HALF_PI, 0, 1.0f); obj_pos(R_BARROW, -87.1f, 55.2f, 100.0f);
     obj_new(R_ABADGE, M_AB); obj_orient(R_ABADGE, -HALF_PI, 0, 0.5f); obj_pos(R_ABADGE, 75.1f, 55.2f, 100.0f);
-    texture(REC(R_ABADGE), g_s_a1);
+    texture(REC(R_ABADGE), S_A1);
     obj_new(R_AARROW, M_ARROW); obj_orient(R_AARROW, -HALF_PI, PI, 1.0f); obj_pos(R_AARROW, 87.1f, 55.2f, 100.0f);
     /* cursor (OPTIONS record 28) */
     obj_new(R_CURSOR, M_CURSOR); obj_pos(R_CURSOR, -160.0f, 75.0f, 225.0f);
@@ -374,9 +392,9 @@ static void screen_build(void)
     }
     pp_view_records_reset_all();
     /* the text layer: a UI element like the OPTIONS screen's (descriptor 0x80116D4C), callback = host */
-    pp_copy(H_DESC, 0x80116D4Cu, 0x24);
-    pp_st_u32(H_DESC + 0x1C, H_CB);
-    g_elem = NewMultiBlit(0, 0, H_DESC, 1);
+    g_desc = options_list_blit;
+    g_desc.animfunc = DRAW_CALLBACK;
+    g_elem = pp_NewMultiBlit(0, 0, &g_desc, 1);
     controller_and_player_input_clear();
     g_spd[0] = 0.0f; g_spd[1] = 180.0f;
     g_snap = 1;
@@ -393,7 +411,7 @@ static void go(int sc)
 /* ---- per-frame pill update (the OPTIONS screen's 0x800DA2C0 behaviour) ----------- */
 static f32 follow(f32 *spd, f32 cur, f32 tgt, f32 lo, f32 hi, int *moving)
 {
-    f32 dt = LD(tick_dt);
+    f32 dt = tick_dt;
     f32 s = *spd;
     f32 want = fabsf(tgt - cur) * 60.0f / 10.0f;
     if (s < want) { s = want; if (s > hi) s = hi; if (s < lo) s = lo; }
@@ -404,16 +422,16 @@ static f32 follow(f32 *spd, f32 cur, f32 tgt, f32 lo, f32 hi, int *moving)
 }
 static void ease_flip(int i, int lit)
 {
-    u32 r = REC(i);
-    f32 a = pp_ld_f32(r + 8), dt = LD(tick_dt), rate = 4.0f * PI;
+    OnlineRec *r = REC(i);
+    f32 a = r->angle, dt = tick_dt, rate = 4.0f * PI;
     if (lit) { if (a < PI) a += rate * dt; if (a > PI || g_snap) a = PI; }
     else { if (a > 0.0f) a -= rate * dt; if (a < 0.0f || g_snap) a = 0.0f; }
-    pp_st_f32(r + 8, a);
+    r->angle = a;
 }
 static void row_pill(int i, f32 x, f32 y, f32 z, f32 scale, f32 ang, u32 alpha)
 {
-    if (pp_ld_s32(REC(i) + 4) == -1) return;
-    pp_st_f32(REC(i) + 8, ang);
+    if (REC(i)->handle == -1) return;
+    REC(i)->angle = ang;
     obj_orient(i, ang - HALF_PI, 0, scale);
     obj_pos(i, x, y, z);
     texture(REC(i), ang > HALF_PI ? S_BUTTON_SELECT : S_BUTTON);
@@ -432,23 +450,23 @@ static u32 g_rowa[MAXROWS];
 static void update_pills(void)
 {
     int sel = g_sel[g_sc];
-    f32 dt = LD(tick_dt);
+    f32 dt = tick_dt;
     /* cursor spin (OPTIONS record 28: += 2 pi dt, rotZ, rotX pi / 2, scale 0.4) */
     {
-        u32 r = REC(R_CURSOR);
-        f32 a = pp_ld_f32(r + 8) + 2.0f * PI * dt;
+        OnlineRec *r = REC(R_CURSOR);
+        f32 a = r->angle + 2.0f * PI * dt;
         if (a > 2.0f * PI) a -= 2.0f * PI;
-        pp_st_f32(r + 8, a);
+        r->angle = a;
         obj_orient2(R_CURSOR, HALF_PI, a, 0.4f, 1);
     }
     if (g_hrow) {                                              /* lobby / results: compact rows under the table */
         for (int i = 0; i < g_nrows; i++) {
             ease_flip(R_ROW + i, i == sel);
             g_rowx[i] = 0.0f; g_rowy[i] = -71.0f - 32.0f * (f32)i; g_rowa[i] = 255;
-            row_pill(R_ROW + i, g_rowx[i], g_rowy[i], 300.0f, 0.78f, pp_ld_f32(REC(R_ROW + i) + 8), 255);
+            row_pill(R_ROW + i, g_rowx[i], g_rowy[i], 300.0f, 0.78f, REC(R_ROW + i)->angle, 255);
         }
-        u32 r = REC(R_CURSOR);
-        f32 ty = g_rowy[sel] * 0.75f, cy = pp_ld_f32(r + 0x34);
+        OnlineRec *r = REC(R_CURSOR);
+        f32 ty = g_rowy[sel] * 0.75f, cy = r->xf.pos_y;
         f32 ny = g_snap ? ty : follow(&g_spd[1], cy, ty, 180.0f, 540.0f, 0);
         /* inside the left end of the compact pill (300 x 0.78 wide at depth 300), at the cursor's depth 225 */
         obj_pos(R_CURSOR, (g_rowx[sel] - 150.0f * 0.78f + 52.0f) * 0.75f, ny, 225.0f);
@@ -472,13 +490,13 @@ static void update_pills(void)
         int lab = R_ROW + i, val = R_VAL + i;
         ease_flip(lab, i == sel);
         if (!g_rowon[i]) { obj_show(lab, 0); obj_show(val, 0); g_rowa[i] = 0; continue; }
-        f32 cy = pp_ld_f32(REC(lab) + 0x34);
+        f32 cy = REC(lab)->xf.pos_y;
         f32 ny = g_snap ? y : follow(&g_spd[0], cy, y, 0.0f, 540.0f, &moving);
         u32 al = edge_alpha(ny);
-        f32 ang = pp_ld_f32(REC(lab) + 8);
+        f32 ang = REC(lab)->angle;
         if (g_rows[i].kind == 1) {
             row_pill(lab, -90.0f, ny, 300.0f, 1.0f, ang, al);
-            pp_st_f32(REC(val) + 8, ang);
+            REC(val)->angle = ang;
             row_pill(val, 150.0f, ny * 31.0f / 30.0f, 310.0f, 1.0f, ang, al);
             g_rowx[i] = -90.0f;
         } else {
@@ -491,11 +509,11 @@ static void update_pills(void)
     if (!moving) g_spd[0] = 0.0f;
     /* cursor follows the selected row, at depth 225 (y scaled 225 / 300), left of the pill */
     {
-        u32 r = REC(R_CURSOR);
+        OnlineRec *r = REC(R_CURSOR);
         /* inside the left end of the selected pill, as on OPTIONS (pill 300 wide at depth 300 -> depth 225 is x 0.75;
          * OPTIONS: label pill at x -90 -> -160). Centred single pills (x 0) put it at -99, not OPTIONS' -160. */
         f32 cx = (g_rowx[sel] - 150.0f + 18.0f) * 0.75f - (g_rows[sel].kind == 1 ? 1.0f : 0.0f);
-        f32 ty = sely * 0.75f, cy = pp_ld_f32(r + 0x34);
+        f32 ty = sely * 0.75f, cy = r->xf.pos_y;
         f32 ny = g_snap ? ty : follow(&g_spd[1], cy, ty, 180.0f, 540.0f, 0);
         obj_pos(R_CURSOR, cx, ny, 225.0f);
         obj_show(R_CURSOR, 1);
@@ -560,7 +578,7 @@ static void enter_lobby(int room, int from)
 
 static void input(void)
 {
-    u32 b = LD(g_any_edge), rp = LD(g_any_repeat) | (b & (B_UP | B_DOWN | B_LEFT | B_RIGHT));
+    u32 b = any_edge, rp = any_repeat | (b & (B_UP | B_DOWN | B_LEFT | B_RIGHT));
     int sel = g_sel[g_sc];
     if (g_sc == SC_BROWSE) {
         int list[NROOMS], n = browse_list(list);
@@ -634,15 +652,15 @@ static void input(void)
 /* the online screens' per-frame handler (state 0x10000000) */
 static void online_frame(void)
 {
-    if (LD(g_gstate_latch) != 1) ST(g_gstate_latch, 1);
+    if (gstate_latch != 1) gstate_latch = 1;
     if (g_built != g_sc) screen_build();
     input();
     if (g_built != g_sc) {                     /* left the online screens, or changed screen */
-        if (pp_ld_u32(0x801174B8u) != 0x10000000u) return;
+        if ((u32)gstate_next != 0x10000000u) return;
         screen_build();
     }
     build_rows();
-    if (g_sc == SC_LOBBY && g_ready && (g_count += LD(tick_dt)) >= 3.0f) { g_ready = 0; g_count = 0; g_sel[SC_RESULTS] = 0; go(SC_RESULTS); screen_build(); }
+    if (g_sc == SC_LOBBY && g_ready && (g_count += tick_dt) >= 3.0f) { g_ready = 0; g_count = 0; g_sel[SC_RESULTS] = 0; go(SC_RESULTS); screen_build(); }
     update_fixed();
     update_pills();
     g_snap = 0;
@@ -653,7 +671,7 @@ static void draw_title(void)
 {
     s32 x, y;
     depth(32320.0f);
-    proj(REC(R_TITLE) + 0x30, &x, &y);
+    proj(&REC(R_TITLE)->xf.pos_x, &x, &y);
     font(13);
     colour(1);
     text_c(x, y, hstr(g_title));
@@ -662,17 +680,17 @@ static void draw_rows(void)
 {
     font(11);
     for (int i = 0; i < g_nrows; i++) {
-        u32 r = REC(R_ROW + i);
-        f32 ang = pp_ld_f32(r + 8);
+        OnlineRec *r = REC(R_ROW + i);
+        f32 ang = r->angle;
         if (!g_rowon[i] || g_rowa[i] == 0) continue;
         if (ang > 0.698f && ang < 2.444f) continue;            /* mid-flip: no text (0x8010A8D0) */
         fade((f32)g_rowa[i]);
         depth(32384.0f);
-        ST(g_text.shadow_color_a, LD(g_text.menu_shadow_a));
-        ST(g_text.shadow_color_b, LD(g_text.menu_shadow_b));
+        text_80118E28.shadow_color_a = text_801146BC.menu_shadow_a;
+        text_80118E28.shadow_color_b = text_801146BC.menu_shadow_b;
         colour(ang < HALF_PI ? 1 : 0x16);
         s32 x, y;
-        proj(r + 0x30, &x, &y);
+        proj(&r->xf.pos_x, &x, &y);
         if (g_hrow || g_rows[i].kind == 0) text_c(x, y, hstr(g_rows[i].label));
         else {
             text_at(x - 55, y, hstr(g_rows[i].label));
@@ -813,7 +831,7 @@ static void draw_results(void)
     char b[48], t[24];
     static const int order[16] = { 2, 0, 1, 5, 3, 7, 4, 6, 8, 9, 10, 11, 12, 13, 14, 15 };
     const s32 ty = 40, rh = 10;
-    u32 place = pp_ld_u32(LD(g_lang_strs) + 0x58), time = pp_ld_u32(LD(g_lang_strs) + 0x340);
+    const u8 *place = nat_str_entry(lang_text.strs, 0x58), *time = nat_str_entry(lang_text.strs, 0x340);
     for (int c = 0; c < 2; c++) {
         s32 x = c == 0 ? 6 : 162;
         cell(x, ty, 152, rh - 1, 0, 0, 0x60, 0xC0);
@@ -860,18 +878,18 @@ static void draw_hint(void)
 static s32 online_draw(u32 elem)
 {
     (void)elem;
-    g_pool = H_STR;
+    g_pool = 0;
     depth(0.0f);
-    ST(justify_v, 1);
-    ST(g_justify, 0);
+    justify_v = 1;
+    justify = 0;
     draw_title();
     if (g_sc == SC_BROWSE) draw_browse();
     else if (g_sc == SC_LOBBY) draw_lobby();
     else if (g_sc == SC_RESULTS) draw_results();
     draw_rows();
     if (g_sc == SC_ONLINE) draw_hint();
-    ST(justify_v, 3);
-    ST(g_justify, 0);
+    justify_v = 3;
+    justify = 0;
     fade(-1.0f);
     shadow_default();
     depth(-1.0f);
@@ -881,25 +899,25 @@ static s32 online_draw(u32 elem)
 /* ---- dispatcher with the one extra branch ------------------------------------ */
 static void main_menu_row5(void)
 {
-    /* row 5 enabled (as if the image's table byte were 1) and labelled ONLINE */
-    pp_st_u8(0x803B65E4u + 5u, 1);
-    u32 def = LD(menu_assets.header), tab = LD(menu_assets.strings);
-    pp_st_u32(tab + pp_ld_u16(def + 0x28) * 4u + 5u * 4u, g_s_online);
+    /* row 5 enabled (as if the image's table byte were 1); its label is boot_online_row_label's */
+    menu_row_enabled[5] = 1;
+}
+/* the label of main-menu row 5 while the online option is on (boot_menu.c row_label), else NULL */
+const u8 *boot_online_row_label(s32 row)
+{
+    return boot_online_on && row == 5 ? (const u8 *)S_ONLINE_LABEL : NULL;
 }
 static int g_init;
-static void host_init(void)                 /* the host page, once the machine is powered on */
+static void host_init(void)                 /* once the machine is powered on */
 {
-    u32 at = H_FIX;
-    g_s_a1 = hfix(&at, "A1");
-    g_s_online = hfix(&at, "ONLINE");
-    for (int i = 0; i < NREC; i++) pp_st_s32(REC(i) + 4, -1);
+    for (int i = 0; i < NREC; i++) g_rec[i].handle = -1;
     g_init = 1;
 }
 /* the front-end dispatcher's pre hook (game/input/fe_screen_dispatch.c): the online screens' frame, or the main menu's row 5 */
 static int online_frame_pre(int *menu)
 {
     if (!g_init) host_init();
-    u32 s = LD(g_gstate);
+    u32 s = gstate;
     if (s & 0x10000000u) {                     /* the online screens (NEW) */
         online_frame();
         pp_screen_point_lists_scroll();
@@ -914,14 +932,14 @@ static int online_frame_pre(int *menu)
  * (0x803B65DC = 0) and stays in state 0x10: go to the online screens */
 static void online_frame_post(int menu)
 {
-    if (menu && LD(menu_ready) == 0 && LD(menu_sel) == 5u &&
-        LD(g_gstate) == 0x10u && pp_ld_u32(0x801174B8u) == 0x10u) {
+    if (menu && menu_ready == 0 && menu_sel == 5u &&
+        gstate == 0x10u && (u32)gstate_next == 0x10u) {
         g_sc = SC_ONLINE; g_built = -1; g_sel[SC_ONLINE] = 0;
         pp_set_next_game_state(0x10000000u);
     }
 }
 static PPRet t_draw(const PPArg *a) { PPRet r; memset(&r, 0, sizeof r); r.i = (u32)online_draw(a[0].v.i); return r; }
-static const PPPortInfo on_draw = { "online_draw", H_CB, "i", 'i', 32, t_draw, 'h' };
+static const PPPortInfo on_draw = { "online_draw", DRAW_CALLBACK, "i", 'i', 32, t_draw, 'h' };
 
 void boot_online_install(void)
 {
