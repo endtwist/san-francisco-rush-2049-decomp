@@ -21,6 +21,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_track_b6.h"
+#include "native/nat_road_table.h"
 void car_respawn_start(s16 slot, s32 arg1);
 s32 race_car_tracked(s32 slot);
 void car_place_on_path(s16 mode, Car *state, s32 callbackFlag, const RoadPointV *route_pts, const RoadPointV *route_set);
@@ -158,6 +159,8 @@ void race_car_reset_check(void)
 PPRet pp_thunk_race_car_reset_check(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
+    /* race_road_next reads the branch table through the typed pointer: the import holds a token until the object is made */
+    nat_road_table();
     race_car_reset_check();
     return r;
 }
