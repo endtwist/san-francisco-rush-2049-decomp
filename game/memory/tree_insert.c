@@ -9,17 +9,18 @@
  * count. Equal nodes go to the right.
  *
  * ROM: 0x80098620 (144 bytes)
- * Native: the nodes are heap_800992AC_960 objects with typed child and next pointers and the link `pp` is a pointer to a typed link; the tree root (snd_priority_tree_80143F60.root) is a typed link of the model. The one tree that is built (the sound priority tree) orders its nodes with snd_priority_cmp, which is called directly (the tree header's comparator word is not read: no other comparator exists).
+ * Native: the nodes are SndPriorityNode objects with typed child and next pointers and the link `pp` is a pointer to a typed link; the tree root (priority_tree.root) is a typed link of the model. The one tree that is built (the sound priority tree) orders its nodes with snd_priority_cmp, which is called directly (the tree header's comparator word is not read: no other comparator exists).
  */
 #include "pp_rt.h"
 #include "native/types.h"
+#include "native/nat_snd.h"
 
-void pp_tree_insert(unk_80143F58_t *t, heap_800992AC_960 **pp, heap_800992AC_960 *n);
-extern s32 pp_snd_priority_cmp(heap_800992AC_960 *arg0, heap_800992AC_960 *arg1);
+void pp_tree_insert(SndPriorityTree *t, SndPriorityNode **pp, SndPriorityNode *n);
+extern s32 pp_snd_priority_cmp(SndPriorityNode *arg0, SndPriorityNode *arg1);
 
 /* Inserts node n below the link `*pp` of the tree t: descends to the first empty link by the order of snd_priority_cmp (called with n and the node met; negative = first child, else second child),
  * stores n there as a leaf (both links cleared) and counts it in t->count. */
-void pp_tree_insert(unk_80143F58_t *t, heap_800992AC_960 **pp, heap_800992AC_960 *n)
+void pp_tree_insert(SndPriorityTree *t, SndPriorityNode **pp, SndPriorityNode *n)
 {
     while (1) {
         s32 order;

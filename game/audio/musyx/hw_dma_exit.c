@@ -24,6 +24,6 @@ void pp_hw_dma_exit(void)
         pp_spin();   /* the audio thread clears the flag on its exit */
     }
     mx_free_word(hw_dma_block);
-    free(recs);
-    recs = NULL;
+    free(pi_requests);
+    pi_requests = NULL;
 }

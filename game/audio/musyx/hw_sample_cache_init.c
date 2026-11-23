@@ -26,19 +26,19 @@ void pp_hw_sample_cache_init(u16 count)
     s32 i;
     heap_8010FC80_6144 *nodes;
     MX_CHECK_COUNT(count, audio_cache_nodes);
-    unk_8003834C = mx_alloc((u32)(count * 1536), 0);
+    sample_cache_buffers = mx_alloc((u32)(count * 1536), 0);
     hw_sample_nodes_block = mx_alloc(count * 24u, 0);                 /* the heap block the original takes (its place in the heap stays); the nodes are a host array */
-    unk_80038350 = (heap_8010FC80_6144 *)calloc((size_t)count, sizeof(heap_8010FC80_6144));
-    tail = NULL;
-    head_038358 = NULL;
-    unk_8003835C = unk_80038350;
-    nodes = (heap_8010FC80_6144 *)unk_80038350;
+    sample_cache_lines = (heap_8010FC80_6144 *)calloc((size_t)count, sizeof(heap_8010FC80_6144));
+    sample_cache_oldest = NULL;
+    sample_cache_newest = NULL;
+    sample_cache_free = sample_cache_lines;
+    nodes = (heap_8010FC80_6144 *)sample_cache_lines;
     nodes[0].prev_node = NULL;
-    nodes[0].unk_14 = unk_8003834C;
+    nodes[0].buffer = sample_cache_buffers;
     for (i = 1; i < count; i++) {
         nodes[i - 1].next_node = &nodes[i];
         nodes[i].prev_node = &nodes[i - 1];
-        nodes[i].unk_14 = unk_8003834C + (u32)(i * 1536) * 1u;
+        nodes[i].buffer = sample_cache_buffers + (u32)(i * 1536) * 1u;
     }
     nodes[i - 1].next_node = NULL;
 }

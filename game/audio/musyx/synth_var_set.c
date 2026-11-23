@@ -25,6 +25,6 @@ void pp_synth_var_set(VoiceState *voice, u8 isController, u8 index, s16 value)
         if (index < 16)
             voice->variables[index] = value;
         else
-            arr_8004BE98[index - 16].word = value;
+            synth_global_variables[index - 16] = value;
     }
 }

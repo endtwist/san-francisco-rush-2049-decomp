@@ -99,7 +99,7 @@ u32 pp_seqStartPlay(const u8 *bank_a, const u8 *bank_b, const u8 *program, const
     context->state = 0;
     offsets = data + mxr_be32(data + 0);
     for (i = 0; i < 64; i++) {
-        NAT_AT(arr_8004F2B8, i) = 127;
+        NAT_AT(track_volume_scale, i) = 127;
         context->list_fraction[i] = context->list_time[i] = 0;
         context->track_events[i] = context->track_pitch_stream[i] = context->track_mod_stream[i] = NULL;
         offset = mxr_be32(offsets + i * 4u);

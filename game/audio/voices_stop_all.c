@@ -15,7 +15,7 @@
 void pp_voices_stop_all(void);
 
 /* Flags every active voice slot (rec57) to stop and raises the stop-pending flag. The flag is the byte at N64 +0 of the word
- * snd_voices_80110288.stop_pending (big-endian: its top byte). */
+ * voice_handle_state.stop_pending (big-endian: its top byte). */
 void pp_voices_stop_all(void)
 {
     s32 i;
@@ -23,5 +23,5 @@ void pp_voices_stop_all(void)
         if (rec57[i].unk_0)
             rec57[i].unk_4 = 1;
     }
-    snd_voices_80110288.stop_pending = (s32)(((u32)snd_voices_80110288.stop_pending & 0x00FFFFFFu) | (1u << 24));
+    voice_handle_state.stop_pending = (s32)(((u32)voice_handle_state.stop_pending & 0x00FFFFFFu) | (1u << 24));
 }

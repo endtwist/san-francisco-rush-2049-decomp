@@ -173,7 +173,7 @@ void pp_voices_update(void)
     voice_release_history[0] = 0;
 
     /* a staged stop is pending: stop the marked voices that are still running, up to a quarter of the voices */
-    if (snd_voices_80110288.stop_pending != 0) {
+    if (voice_handle_state.stop_pending != 0) {
         count = snd_voices_801460F4.count;
         marked = 0;
         for (i = 0; i < count; i++) {
@@ -186,7 +186,7 @@ void pp_voices_update(void)
             }
         }
         if (i == count)
-            snd_voices_80110288.stop_pending = 0;
+            voice_handle_state.stop_pending = 0;
     }
 
     /* voices the synth has finished: forget the requests that name them and free the slot */

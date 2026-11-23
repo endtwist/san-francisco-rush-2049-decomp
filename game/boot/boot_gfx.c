@@ -54,8 +54,8 @@ static void free_list_init(void)
 {
     snd_free_list.doubly = 1;
     snd_free_list.indirect = 0;
-    snd_free_list.head = 0;
-    snd_free_list.tail = 0;
+    snd_free_list.head = NULL;
+    snd_free_list.tail = NULL;
     snd_free_list.count = 0;
 }
 
@@ -63,8 +63,8 @@ static void playing_list_init(void)
 {
     snd_playing_list.doubly = 1;
     snd_playing_list.indirect = 0;
-    snd_playing_list.head = 0;
-    snd_playing_list.tail = 0;
+    snd_playing_list.head = NULL;
+    snd_playing_list.tail = NULL;
     snd_playing_list.count = 0;
 }
 
@@ -73,26 +73,26 @@ static void wait_list_init(void)
     snd_wait_list.doubly = 1;
     snd_wait_list.indirect = 0;
     snd_wait_list.head = NULL;
-    snd_wait_list.tail = 0;
+    snd_wait_list.tail = NULL;
     snd_wait_list.count = 0;
 }
 
 static void event_free_list_init(void)
 {
-    unk_80149809 = 1;
-    unk_80149808 = 0;
-    event_free_list.head = 0;
-    unk_80149814 = 0;
-    unk_8014980C = 0;
+    event_free_list.doubly = 1;
+    event_free_list.indirect = 0;
+    event_free_list.head = NULL;
+    event_free_list.tail = NULL;
+    event_free_list.count = 0;
 }
 
 static void event_list_init(void)
 {
-    unk_80149861 = 1;
-    unk_80149860 = 0;
-    event_list.head = 0;
-    unk_8014986C = 0;
-    unk_80149864 = 0;
+    event_list.doubly = 1;
+    event_list.indirect = 0;
+    event_list.head = NULL;
+    event_list.tail = NULL;
+    event_list.count = 0;
 }
 
 void bg_gfx_init(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6, u32 s7)
@@ -125,25 +125,25 @@ void bg_gfx_init(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6, u32 s7)
         snd_sources.capacity = s < c ? c : s;
     }
     u32 pool = pp_heap_alloc(NULL, (u32)snd_sources.capacity * SOURCE_SIZE);
-    snd_sources.table = pool;
-    pp_heap_block_use_count_adjust(nat_map_host(pool), 0);
+    snd_sources.table = source_slot(pool, 0);
+    pp_heap_block_use_count_adjust(snd_sources.table, 0);
     s32 n = snd_sources.capacity;
     free_list_init();
     playing_list_init();
     wait_list_init();
     u32 pool2 = pp_heap_alloc(NULL, (u32)n * 3 * 4);
-    snd_priority_tree.nodes = pool2;
-    pp_heap_block_use_count_adjust(nat_map_host(pool2), 0);
-    unk_80143F58.cmp = SOURCE_PRIORITY_COMPARE;
-    snd_priority_tree_80143F60.root = 0;
-    unk_80143F58.count = 0;
+    snd_priority_tree.nodes = (heap_800992AC_960 *)nat_obj_at(NAT_SID_heap_800992AC_960, pool2);
+    pp_heap_block_use_count_adjust(snd_priority_tree.nodes, 0);
+    priority_tree.cmp = SOURCE_PRIORITY_COMPARE;
+    priority_tree.root = NULL;
+    priority_tree.count = 0;
     snd_cmds.stop_count = 0;
     snd_cmds.start_count = 0;
     s32 i = 0;
     s32 vcount = snd_sources.capacity;
     if (vcount > 0) {
         do {
-            SndSource *source = source_slot(snd_sources.table, i);
+            SndSource *source = source_slot(pool, i);
             source->tag = (u32)i;
             pp_list_insert_before((NatList *)&snd_free_list, source, snd_free_list.head);
             i++;
@@ -162,16 +162,16 @@ void bg_gfx_init(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6, u32 s7)
     }
     snd_handle.index_mask = lim - 1;
     u32 pool3 = pp_heap_alloc(NULL, EVENT_COUNT * EVENT_SIZE);
-    events.pool = pool3;
-    pp_heap_block_use_count_adjust(nat_map_host(pool3), 0);
+    events.pool = event_slot(pool3, 0);
+    pp_heap_block_use_count_adjust(events.pool, 0);
     event_free_list_init();
     event_list_init();
     for (; i != EVENT_COUNT; i++) {
-        SndEventSlot *slot = event_slot(events.pool, i);
+        SndEventSlot *slot = event_slot(pool3, i);
         slot->handle = (u32)i;
         slot->busy = 1;
         slot->active = 0;
-        event_list_insert_before(unk_80149808, unk_80149809, &unk_8014980C, &event_free_list.head, &unk_80149814, slot, event_node_at(event_free_list.head));
+        pp_list_insert_before((NatList *)&event_free_list, slot, event_free_list.head);
     }
     pp_snd_listener_voice_pools_init(a3, s4, f5, f6, s7);
     snd_manager.running = 1;

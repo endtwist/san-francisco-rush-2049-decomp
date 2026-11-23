@@ -10,7 +10,7 @@
  * (hw.work_buffer) that is zeroed and written back.
  *
  * ROM: 0x80011104 (840 bytes)
- * dc-direct: 0x8010FC80=memory/resource_alloc_init.c   (the service hook: musyx_hooks.h)
+ * The allocation is resource_alloc_init (the service hook: musyx_hooks.h).
  */
 #include "pp_rt.h"
 #include "musyx_hooks.h"
@@ -39,9 +39,9 @@ void pp_hw_voices_alloc(u16 count, u32 frequency)
         voice->bit_index = 255;
     }
     if (hw.ai_ring_24 == 0) {
-        hw.sfd_block_count = (u16)(pp_f2i_u32((((f32)frequency / 5.0e1f) / 192.0f) * unk_8002D8B8) + 1);
+        hw.sfd_block_count = (u16)(pp_f2i_u32((((f32)frequency / 5.0e1f) / 192.0f) * sfd_scale_50hz) + 1);
     } else {
-        hw.sfd_block_count = (u16)(pp_f2i_u32((((f32)frequency / 25.0f) / 192.0f) * unk_8002D8BC) + 1);
+        hw.sfd_block_count = (u16)(pp_f2i_u32((((f32)frequency / 25.0f) / 192.0f) * sfd_scale_25hz) + 1);
     }
     hw.sfd_buffer0 = mx_alloc(hw.sfd_block_count * 2576u, 0);
     hw.sfd_buffer1 = mx_alloc(hw.sfd_block_count * 2576u, 0);

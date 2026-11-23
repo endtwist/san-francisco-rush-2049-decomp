@@ -29,14 +29,14 @@ static void heap_free_with_lock(void *payload)
 void pp_voices_shutdown(void)
 {
     pp_voices_stop_all();
-    /* the stop-pending flag is the byte at N64 +0 of the word snd_voices_80110288.stop_pending (its top byte) */
-    while ((s8)((u32)snd_voices_80110288.stop_pending >> 24) != 0)
+    /* the stop-pending flag is the byte at N64 +0 of the word voice_handle_state.stop_pending (its top byte) */
+    while ((s8)((u32)voice_handle_state.stop_pending >> 24) != 0)
         pp_spin();
     while (voice_req_active_list.head != NULL)
         pp_spin();
     snd_manager.voices_running = 0;
     heap_free_with_lock(snd_voices.table);
-    heap_free_with_lock(nat_map_host(voice_req.pool));
+    heap_free_with_lock(voice_req.pool);
 }
 
 PPRet pp_thunk_voices_shutdown(const PPArg *a)

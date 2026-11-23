@@ -22,7 +22,7 @@ void pp_music_stop(void)
         s32 handle = music.song_handle;
         pp_sndSeqStop((u32)handle);
         (void)pp_sndPopGroup();
-        res_slot_release(music_80151A6C.resource_slot);
+        res_slot_release(music_state.resource_slot);
         music.song_handle = -1;
     }
 }

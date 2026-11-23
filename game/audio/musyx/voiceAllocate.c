@@ -29,7 +29,7 @@ s32 pp_voiceAllocate(u32 a0, u32 a1, u32 a2, u32 a3);
 #define VOICE(v) (&NAT_AT(synth_voice_table, (v)))
 
 /* voiceAllocate @ 0x8001F13C: see the header. The voice lists are the model's: the free list (voice_free_links, voice_pool.free_head),
- * the per-priority-level lists (voice_channel_head, arr_800504C8 links) and the ascending list of used levels (voice_group_list,
+ * the per-priority-level lists (voice_channel_head, voice_priority_links links) and the ascending list of used levels (voice_group_list,
  * arr_80050648). */
 s32 pp_voiceAllocate(u32 a0, u32 a1, u32 a2, u32 a3)
 {
@@ -48,7 +48,7 @@ s32 pp_voiceAllocate(u32 a0, u32 a1, u32 a2, u32 a3)
         lv = voice_group_list.head;
         if (lv != 0xFFFF && !(prio < (s32)lv)) {
             for (;;) {
-                for (v = NAT_AT(voice_channel_head, lv).voice_index; v != 0xFF; v = NAT_AT(arr_800504C8, v).next) {
+                for (v = NAT_AT(voice_channel_head, lv).voice_index; v != 0xFF; v = NAT_AT(voice_priority_links, v).next) {
                     VoiceState *voice = VOICE(v);
                     if (voice->activeBD || voice->allocationBA != id)
                         continue;
@@ -71,7 +71,7 @@ s32 pp_voiceAllocate(u32 a0, u32 a1, u32 a2, u32 a3)
             /* the remaining levels (no priority bound) only add to the count */
             if (lv != 0xFFFF) {
                 do {
-                    for (v = NAT_AT(voice_channel_head, lv).voice_index; v != 0xFF; v = NAT_AT(arr_800504C8, v).next) {
+                    for (v = NAT_AT(voice_channel_head, lv).voice_index; v != 0xFF; v = NAT_AT(voice_priority_links, v).next) {
                         VoiceState *voice = VOICE(v);
                         if (voice->activeBD == 0 && voice->allocationBA == id)
                             cnt++;
@@ -95,7 +95,7 @@ s32 pp_voiceAllocate(u32 a0, u32 a1, u32 a2, u32 a3)
                 return -1;
             if (lv != 0xFFFF && !(prio < (s32)lv)) {
                 for (;;) {
-                    for (v = NAT_AT(voice_channel_head, lv).voice_index; v != 0xFF; v = NAT_AT(arr_800504C8, v).next) {
+                    for (v = NAT_AT(voice_channel_head, lv).voice_index; v != 0xFF; v = NAT_AT(voice_priority_links, v).next) {
                         VoiceState *voice = VOICE(v);
                         if (voice->activeBD)
                             continue;

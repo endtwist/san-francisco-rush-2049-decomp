@@ -17,8 +17,8 @@ void pp_hw_codebook_cache_free(void);
 
 void pp_hw_codebook_cache_free(void)
 {
-    mx_free_word(unk_8003833C);
+    mx_free_word(codebook_buffers);
     mx_free_word(hw_codebook_nodes_block);
-    free(unk_80038338);
-    unk_80038338 = NULL;
+    free(codebook_nodes);
+    codebook_nodes = NULL;
 }

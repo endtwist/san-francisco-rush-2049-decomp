@@ -18,7 +18,7 @@ void pp_hw_sample_cache_free(void);
 void pp_hw_sample_cache_free(void)
 {
     mx_free_word(hw_sample_nodes_block);
-    free(unk_80038350);
-    unk_80038350 = NULL;
-    mx_free_word(unk_8003834C);
+    free(sample_cache_lines);
+    sample_cache_lines = NULL;
+    mx_free_word(sample_cache_buffers);
 }

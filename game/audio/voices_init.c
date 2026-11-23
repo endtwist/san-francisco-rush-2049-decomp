@@ -41,8 +41,8 @@ void pp_voices_init(s32 count)
     /* list_init(free list, indirect 0, doubly 1) */
     voice_req_free_list.indirect = 0;
     voice_req_free_list.doubly = 1;
-    voice_req_free_list.head = 0;
-    voice_req_free_list.tail = 0;
+    voice_req_free_list.head = NULL;
+    voice_req_free_list.tail = NULL;
     voice_req_free_list.count = 0;
     snd_voices.table = (heap_800A4CB8_384 *)nat_map_host(pp_heap_alloc(NULL, (u32)snd_voices_801460F4.count * VOICE_SLOT_N64_SIZE));
     pp_heap_block_use_count_adjust(snd_voices.table, 0);
@@ -51,10 +51,10 @@ void pp_voices_init(s32 count)
     for (i = 0; i < count; i++)
         memset(voice_slot((u32)i), 0, sizeof *voice_slot((u32)i));
     n = count * 3;
-    voice_req.pool = pp_heap_alloc(NULL, (u32)n * 32u);
-    pp_heap_block_use_count_adjust(nat_map_host(voice_req.pool), 0);
+    voice_req.pool = (heap_800A4CB8_1536 *)nat_obj_at(NAT_SID_heap_800A4CB8_1536, pp_heap_alloc(NULL, (u32)n * VOICE_REQ_N64_SIZE));
+    pp_heap_block_use_count_adjust(voice_req.pool, 0);
     for (i = 0; i < n; i++) {
-        heap_800A4CB8_1536 *node = voice_req_node_at(voice_req.pool + (u32)i * 32u);
+        heap_800A4CB8_1536 *node = voice_req_pool_node((u32)i);
 
         memset(node, 0, sizeof *node);
         voice_req_free_insert(node);
@@ -64,6 +64,6 @@ void pp_voices_init(s32 count)
     for (i = 0; i < 5; i++)
         voice_release_history[i] = 0;
     /* a byte store at the top of the word: the other three bytes stay */
-    snd_voices_80110288.stop_pending = (s32)((u32)snd_voices_80110288.stop_pending & 0x00FFFFFFu);
+    voice_handle_state.stop_pending = (s32)((u32)voice_handle_state.stop_pending & 0x00FFFFFFu);
     snd_manager.voices_running = 1;
 }

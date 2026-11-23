@@ -7,7 +7,7 @@
  * dma_list_next to start the first request. Always returns 1.
  *
  * ROM: 0x8010FD1C (68 bytes)
- * Native: the state is the unk_80153F10 block (active, count) and the three words around it (id, source, aux).
+ * Native: the state is the pi_list block (active flag, count, next index, request array).
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -18,15 +18,15 @@ s32 pp_dma_list_next(void);
 s32 pp_dma_list_start(const PiRequest *arg0, s32 arg1, OSMesgQueue *done);
 extern OSMesgQueue *dma_list_done;   /* dma_list_next.c */
 
-/* Starts a DMA list when `arg1` (the list id) is nonzero: records source `arg0`, id, the completion queue `done` (a platform queue: the model word unk_80153F1C that held its address is no longer written), count 0, active = 1 and runs the first step. Always returns 1. */
+/* Starts a DMA list when `arg1` (the list id) is nonzero: records source `arg0`, id, the completion queue `done` (a platform queue: the model word at pi_list +12 that held its address is no longer written), count 0, active = 1 and runs the first step. Always returns 1. */
 s32 pp_dma_list_start(const PiRequest *arg0, s32 arg1, OSMesgQueue *done)
 {
     if (arg1 != 0) {
-        unk_80153F18 = (PiRequest *)arg0;
-        unk_80153F12 = (u16)arg1;
+        pi_list.requests = (PiRequest *)arg0;
+        pi_list.count = (u16)arg1;
         dma_list_done = done;
-        unk_80153F10.unk_4 = 0;
-        unk_80153F10.unk_0 = 1;
+        pi_list.next = 0;
+        pi_list.active = 1;
         pp_dma_list_next();
     }
     return 1;

@@ -31,7 +31,7 @@ void pp_voices_update(void);
 typedef void (*TreeWalkFn)(heap_800992AC_960 *node, s32 index);
 void pp_tree_walk(s32 arg0, heap_800992AC_960 *n, s32 *count, TreeWalkFn fn);
 void pp_snd_voice_rank_apply(heap_800992AC_960 *v, s32 dist);
-void pp_tree_insert(unk_80143F58_t *t, heap_800992AC_960 **pp, heap_800992AC_960 *n);   /* memory/tree_insert.c */
+void pp_tree_insert(SndPriorityTree *t, heap_800992AC_960 **pp, heap_800992AC_960 *n);   /* memory/tree_insert.c */
 
 typedef heap_800992AC_5440 SndNode;
 
@@ -43,9 +43,9 @@ static void sound_tree_insert(SndNode *effect)
     heap_800992AC_960 *entry;
 
     effect->priority = pp_snd_priority_calc(effect);
-    entry = (heap_800992AC_960 *)nat_obj_at(NAT_SID_heap_800992AC_960, snd_priority_tree.nodes + (u32)unk_80143F58.count * 12u);
+    entry = (heap_800992AC_960 *)nat_obj_at(NAT_SID_heap_800992AC_960, nat_map_n64(snd_priority_tree.nodes) + (u32)priority_tree.count * 12u);
     entry->sound = effect;
-    pp_tree_insert(&unk_80143F58, &snd_priority_tree_80143F60.root, entry);
+    pp_tree_insert(&priority_tree, &priority_tree.root, entry);
 }
 
 /* One frame of the sound manager: rebuilds the priority tree from the playing and waiting sounds, ranks it (snd_voice_rank_apply queues the
@@ -61,8 +61,8 @@ void pp_sound_frame_update(void)
         pp_sound_emitters_spatialize();
         pp_sound_emitter_schedule();
         nat_snd_lock_take();
-        snd_priority_tree_80143F60.root = NULL;
-        unk_80143F58.count = 0;
+        priority_tree.root = NULL;
+        priority_tree.count = 0;
         snd_cmds.stop_count = 0;
         snd_cmds.start_count = 0;
         for (effect = snd_playing_list.head; effect != NULL; effect = next) {
@@ -95,7 +95,7 @@ void pp_sound_frame_update(void)
             sound_tree_insert(effect);
         }
         rank = 0;
-        pp_tree_walk(0, snd_priority_tree_80143F60.root, &rank, pp_snd_voice_rank_apply);
+        pp_tree_walk(0, priority_tree.root, &rank, pp_snd_voice_rank_apply);
         nat_snd_lock_give();
         for (i = 0; i < snd_cmds.stop_count; i++)
             nat_snd_cmd_send(NAT_AT(snd_stop_queue.slots, i));
