@@ -1,185 +1,246 @@
 /*
- * boot_inflate — the ROM's DEFLATE decoder.
+ * boot_inflate — the ROM's DEFLATE decoder on a native decoder state.
  *
- * Hand port of the classic gzip 1.2.4 inflate.c (Mark Adler) as built for the N64, with
- * three changes: the bit buffer is filled 16 bits at a time (two input bytes, low byte
- * first), the Huffman tables come from a bump allocator over one caller-supplied block
- * (no free: the pool is reset), and the output is written straight to memory (no sliding
- * window: back references read the output itself). Entry points: huft_pool_init,
- * huft_alloc, huft_build, inflate_codes, inflate_stored, inflate_fixed, inflate_dynamic,
- * inflate_block, inflate_loop (returns 1 on a bad block), inflate_refill (input exhausted:
- * wait for the pending cartridge DMA, swap the two 4 KB buffers, start the next, return the
- * first 16-bit word) and inflate_ram (RAM source: the saved-ghost / text loader). The
- * cartridge entry 0x80006814 is a host endpoint in boot_spine.c.
- * Globals: input pointer / end 0x800354B0 / B4, output pointer 0x800354B8, bit buffer
- * 0x800354BC, bit count 0x800354C0, pool base / used / size 0x800354C4 / C8 / CC, cartridge
- * address 0x800354D0, buffer toggle 0x800354D4, PI message block 0x800354D8, DMA queue
- * 0x80035428, input buffers 0x80084A50 / 0x80085A50. The DEFLATE tables are game data read
- * from the mirror (border 0x8002B040, cplens / cplext / cpdist / cpdext 0x8002B08C..0x8002B148,
- * mask_bits 0x8002B184, lbits / dbits 0x8002B1A8 / 0x8002B1AC). Memory-resident locals live
- * in a ROM-exact frame; huft_build copies its struct huft whole, so its padding bytes carry
- * whatever the frame slot held, as on the console. Register shifts use the low 5 bits.
+ * Port of the classic gzip 1.2.4 inflate.c (Mark Adler) as built for the N64, with the three changes the ROM made: the bit
+ * buffer is filled 16 bits at a time (two input bytes, low byte first), the Huffman tables come from a bump allocator over one
+ * block (no free: the pool is reset), and the output is written straight to the destination (no sliding window: back references
+ * read the output itself). Native form: the input and the output are byte buffers, the Huffman tables are native HuftEntry
+ * arrays in the pool of one Inflater, the DEFLATE tables are const arrays, and every function is a typed C function over the
+ * Inflater (the decoder state the ROM kept in globals 0x800354B0..0x800354D8).
  *
- * ROM: 0x80004D50 (28 bytes)  huft_pool_init
- * ROM: 0x80004D6C (44 bytes)  huft_alloc
- * ROM: 0x80004D98 (1740 bytes)  huft_build
- * ROM: 0x80005464 (1272 bytes)  inflate_codes
- * ROM: 0x8000595C (544 bytes)  inflate_stored
- * ROM: 0x80005B7C (456 bytes)  inflate_fixed
- * ROM: 0x80005D44 (1936 bytes)  inflate_dynamic
- * ROM: 0x800064D4 (420 bytes)  inflate_block
- * ROM: 0x80006678 (92 bytes)  inflate_loop
- * ROM: 0x800066D4 (680 bytes)  inflate_refill
- * ROM: 0x8000697C (128 bytes)  inflate_ram
+ * ROM: 0x80004D50 (28 bytes)  huft_pool_init          -> inflater_init
+ * ROM: 0x80004D6C (44 bytes)  huft_alloc              -> pool_alloc
+ * ROM: 0x80004D98 (1740 bytes)  huft_build            -> huft_build
+ * ROM: 0x80005464 (1272 bytes)  inflate_codes         -> inflate_codes
+ * ROM: 0x8000595C (544 bytes)  inflate_stored         -> inflate_stored
+ * ROM: 0x80005B7C (456 bytes)  inflate_fixed          -> inflate_fixed
+ * ROM: 0x80005D44 (1936 bytes)  inflate_dynamic       -> inflate_dynamic
+ * ROM: 0x800064D4 (420 bytes)  inflate_block          -> inflate_block
+ * ROM: 0x80006678 (92 bytes)  inflate_loop            -> inflate_loop
+ * ROM: 0x800066D4 (680 bytes)  inflate_refill         -> next_word (see below)
+ * ROM: 0x8000697C (128 bytes)  inflate_ram            -> boot_inflate_ram
+ *
+ * Where the native decoder differs from the ROM, all of it in cases the ROM could not finish or left undefined:
+ *   - the ROM's inflate_refill (input window exhausted) waits for a cartridge DMA that a RAM source never started, so a stream
+ *     that needs more input than its length waits for ever; here the missing words read as zero, and a stream that needs more
+ *     than two such words is a bad stream (the block returns 1, the bytes written so far are the result, as for a bad block);
+ *   - the ROM's Huffman table pool was one 0x2EE0-byte heap block that also held the code-length arrays (it overflowed into the
+ *     next heap block on a malformed stream); the arrays are locals here and the pool holds the 1500 table entries of that block,
+ *     a stream that needs more is a bad stream (huft_build returns 3, as for an allocation that fails);
+ *   - the symbol list of huft_build is tested against the original n like the ROM (not gzip's n = x[g]): the slots of an
+ *     incomplete code past its last symbol read the pool memory the ROM never initialised, here zero;
+ *   - a back reference that reaches before the start of the output, and an output that would pass its capacity, are a bad
+ *     stream (the ROM read or wrote the memory around the destination).
+ * The heap block of inflate_ram is still taken and released (heap state is game state), and the cartridge entry 0x80006814
+ * (inflate_rom) is the host endpoint of boot_spine.c.
  */
+#include <stdlib.h>
+#include <string.h>
+#include "pp_rt.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_buf.h"
 #include "boot.h"
-#include "rom_calls.h"
-#include "state.h"
+
+u32 pp_heap_alloc_top(Heap *heap, u32 size);
 void pp_heap_free_locked(u32 address);
 
-#define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
-#define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
-#define A pp_ai
+/* the pool of the ROM was this heap block, in 8-byte table entries */
+#define INFLATE_WORK_BYTES    0x2EE0u
+#define INFLATE_POOL_ENTRIES  (INFLATE_WORK_BYTES / 8u)
+#define INFLATE_MAX_CODES     288u      /* N_MAX of gzip: the longest code-length list */
+#define INFLATE_MAX_LENGTHS   316u      /* 286 literal/length + 30 distance lengths */
+#define INFLATE_OVERRUN_WORDS 2u        /* zero words a valid stream's last lookahead can take past its end */
 
-#define G_INPTR   0x800354B0u
-#define G_INEND   0x800354B4u
-#define G_OUTPTR  0x800354B8u
-#define G_BITBUF  0x800354BCu
-#define G_BITCNT  0x800354C0u
-#define G_POOL    0x800354C4u
-#define G_USED    0x800354C8u
-#define G_PSIZE   0x800354CCu
-#define G_SRC     0x800354D0u
-#define G_TOGGLE  0x800354D4u
-#define G_PIMB    0x800354D8u
-#define G_MQ      0x80035428u
-#define BUF_A     0x80084A50u
-#define BUF_B     0x80085A50u
-#define T_BORDER  0x8002B040u
-#define T_CPLENS  0x8002B08Cu
-#define T_CPLEXT  0x8002B0CCu
-#define T_CPDIST  0x8002B10Cu
-#define T_CPDEXT  0x8002B148u
-#define T_MASK    0x8002B184u
-#define T_LBITS   0x8002B1A8u
-#define T_DBITS   0x8002B1ACu
+/* huft_build return codes (gzip) */
+#define HUFT_OK          0
+#define HUFT_INCOMPLETE  1
+#define HUFT_BAD         2
+#define HUFT_NO_MEMORY   3
 
-/* the inlined NEXTBYTE pair of every NEEDBITS: two input bytes while the input lasts, else the refill */
-static u32 bi_word(void)
-{
-    u32 p = LD(inptr);
-    if (p < LD(inend)) {
-        ST(inptr, p + 2);
-        p = LD(inptr);
-        return (u32)pp_ld_u8(p - 1) << 8 | pp_ld_u8(p - 2);
-    }
-    return inflate_refill();
-}
+/* struct huft of gzip: extra bits (16 + n: a link to a sub-table of n bits; 16: a literal byte; 15: end of block; 99: invalid),
+ * the bits of the code, and the value (literal / base length or distance) or the sub-table */
+typedef struct HuftEntry HuftEntry;
+struct HuftEntry {
+    u8 extra;
+    u8 bits;
+    union {
+        u16 value;
+        HuftEntry *table;
+    } v;
+};
 
+typedef struct Inflater {
+    const u8 *in;               /* next input byte (0x800354B0) */
+    const u8 *in_end;           /* end of the input (0x800354B4) */
+    u32 overrun_words;          /* zero words read past the end of the input */
+    u8 *out_start;
+    u8 *out;                    /* next output byte (0x800354B8) */
+    u8 *out_end;
+    u32 bit_buffer;             /* 0x800354BC */
+    u32 bit_count;              /* 0x800354C0 */
+    u32 pool_used;              /* entries of the pool in use (0x800354C8) */
+    HuftEntry pool[INFLATE_POOL_ENTRIES];
+} Inflater;
+
+/* the DEFLATE tables (RFC 1951): the code length order of a dynamic block, the base and extra bits of the length and distance
+ * codes (the two 99s of the length extras: codes 286 and 287 are invalid), the masks of the low n bits, and the bits the
+ * literal/length and distance tables of a dynamic block look up at once */
+static const u32 code_length_order[19] = {16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15};
+static const u16 length_base[31] = {3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258, 0, 0};
+static const u16 length_extra[31] = {0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0, 99, 99};
+static const u16 distance_base[30] = {1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577};
+static const u16 distance_extra[30] = {0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13};
+static const u16 low_bits_mask[17] = {0x0000, 0x0001, 0x0003, 0x0007, 0x000F, 0x001F, 0x003F, 0x007F, 0x00FF, 0x01FF, 0x03FF, 0x07FF, 0x0FFF, 0x1FFF, 0x3FFF, 0x7FFF, 0xFFFF};
+#define LITERAL_TABLE_BITS  9
+#define DISTANCE_TABLE_BITS 6
+
+/* register shifts of the ROM use the low 5 bits of the count */
 #define SH(v, n) ((u32)(v) << ((n) & 31))
 #define SR(v, n) ((u32)(v) >> ((n) & 31))
 
-/* NEEDBITS(n): the ROM inlines it at every site (sltu k < n; or with the 16-bit word shifted by k; k += 16) */
-static void bi_need(u32 *b, u32 *k, u32 n)
+/* 0x80004D50 huft_pool_init */
+static void inflater_init(Inflater *s, const u8 *src, u32 len, u8 *dst, u32 dst_cap)
+{
+    s->in = src;
+    s->in_end = src + len;
+    s->overrun_words = 0;
+    s->out_start = dst;
+    s->out = dst;
+    s->out_end = dst + dst_cap;
+    s->bit_buffer = 0;
+    s->bit_count = 0;
+    s->pool_used = 0;
+}
+
+/* 0x80004D6C huft_alloc: n entries from the pool (NULL when the pool is exhausted) */
+static HuftEntry *pool_alloc(Inflater *s, u32 n)
+{
+    HuftEntry *entries;
+
+    if (n > INFLATE_POOL_ENTRIES - s->pool_used) {
+        return NULL;
+    }
+    entries = s->pool + s->pool_used;
+    s->pool_used += n;
+    return entries;
+}
+
+/* the 16 input bits of one NEEDBITS step: two input bytes (low byte first) while the input lasts, else the refill of the
+ * ROM (0x800066D4: the next input window): here zero */
+static u32 next_word(Inflater *s)
+{
+    u32 word;
+
+    if (s->in < s->in_end) {
+        word = (u32)s->in[0];
+        if (s->in + 1 < s->in_end) {
+            word |= (u32)s->in[1] << 8;
+        }
+        s->in += 2;
+        return word;
+    }
+    s->overrun_words++;
+    return 0;
+}
+
+/* NEEDBITS(n): the ROM inlines it at every site (k < n: or the 16-bit word shifted by k into the buffer, k += 16).
+ * False when the stream is past what a valid stream can read. */
+static int need_bits(Inflater *s, u32 *b, u32 *k, u32 n)
 {
     while (*k < n) {
-        *b |= SH(bi_word(), *k);
+        *b |= SH(next_word(s), *k);
         *k += 16;
     }
+    return s->overrun_words <= INFLATE_OVERRUN_WORDS;
 }
-#define NEEDBITS(n) bi_need(&b, &k, (u32)(n));
+#define NEEDBITS(n) do { if (!need_bits(s, &b, &k, (u32)(n))) return 1; } while (0)
 
-/* 0x80004D50 */
-void bi_huft_pool_init(u32 base, u32 size)
+/* 0x80004D98 huft_build: the decoding table of the n code lengths in lengths[]. Codes with a value below `simple` are
+ * literals / end of block (simple is 257 for the length table, 0 for the distance table, 19 for the code-length table), the
+ * others index base[] and extra[] (NULL for the code-length table). *table gets the first table (NULL for an empty set),
+ * *table_bits the bits it looks up at once (at most the value it came in with). Returns HUFT_OK, HUFT_INCOMPLETE (an
+ * incomplete set, usable when it has a single code), HUFT_BAD (over-subscribed) or HUFT_NO_MEMORY. */
+static s32 huft_build(Inflater *s, const u32 *lengths, u32 n, u32 simple, const u16 *base, const u16 *extra,
+                      HuftEntry **table, s32 *table_bits)
 {
-    ST(pool_0354C4, base);
-    ST(psize, size);
-    ST(g_used, 0);
-}
-
-/* 0x80004D6C */
-u32 bi_huft_alloc(u32 n)
-{
-    ST(g_used, LD(g_used) + n);
-    return LD(g_used) - n + LD(pool_0354C4);
-}
-
-/* 0x80004D98 huft_build(b, n, s, d, e, t, m): frame 0x170; c[17] sp+0x128, x[17] sp+0x70, u[16] sp+0xBC,
- * r sp+0xFC (e, b, 2 pad, v), spills: &c[k] 0x50, y 0x68, v 0xB8, p 0x108, g 0x120, a 0x16C; the caller's
- * home slots n 0x174, s 0x178, d 0x17C, t 0x184 */
-s32 bi_huft_build(u32 bp, u32 n, u32 s, u32 d, u32 e, u32 t, u32 m)
-{
-    PP_FRAME_ROM(fp, 0x170);
-    u32 c = fp + 0x128, x = fp + 0x70, u = fp + 0xBC, r = fp + 0xFC;
-    u32 i, j, f, a, z, p, q, v, xp, mask, jb;
+    u32 count[17];                  /* c: the number of codes of each length */
+    u32 offset[17];                 /* x: the next value slot of each length */
+    u32 values[INFLATE_MAX_CODES];  /* v: the symbols in order of code length */
+    HuftEntry *level_table[16];     /* u: the table of each level */
+    u32 level_code[16];             /* x[0..]: the code prefix of each level */
+    HuftEntry entry;                /* r: the entry being filled in */
+    HuftEntry **link = table;       /* t: where the next table pointer goes */
+    HuftEntry *q;
+    const u32 *cp;
+    const u32 *vp;
+    u32 i, j, f, a, z, mask, xp;
     s32 k, g, h, l, w, y;
-    pp_st_u32(fp + 0x178, s);
-    pp_st_u32(fp + 0x17C, d);
-    rom_memset(c, 0, 0x44);
-    p = bp;
+
+    memset(count, 0, sizeof count);
+    memset(values, 0, sizeof values);
+    cp = lengths;
     i = n;
     do {
-        pp_st_u32(c + 4 * pp_ld_u32(p), pp_ld_u32(c + 4 * pp_ld_u32(p)) + 1);
-        p += 4;
+        count[*cp]++;
+        cp++;
     } while (--i);
-    if (pp_ld_u32(c) == n) {
-        pp_st_u32(t, 0);
-        pp_st_u32(m, 0);
-        return 0;
+    if (count[0] == n) {
+        *table = NULL;
+        *table_bits = 0;
+        return HUFT_OK;
     }
-    l = (s32)pp_ld_u32(m);
-    for (j = 1; j != 17; j++)
-        if (pp_ld_u32(c + 4 * j) != 0) break;
+    l = *table_bits;
+    for (j = 1; j != 17; j++) {
+        if (count[j] != 0) break;
+    }
     k = (s32)j;
     if ((u32)l < j) l = (s32)j;
-    for (i = 16; i != 0; i--)
-        if (pp_ld_u32(c + 4 * i) != 0) break;
+    for (i = 16; i != 0; i--) {
+        if (count[i] != 0) break;
+    }
     g = (s32)i;
     if (i < (u32)l) l = (s32)i;
-    pp_st_u32(m, (u32)l);
+    *table_bits = l;
     for (y = (s32)SH(1, j); j < i; j++, y = (s32)((u32)y << 1)) {
-        y -= (s32)pp_ld_u32(c + 4 * j);
-        if (y < 0) return 2;
+        y -= (s32)count[j];
+        if (y < 0) return HUFT_BAD;
     }
-    y -= (s32)pp_ld_u32(c + 4 * i);
-    if (y < 0) return 2;
-    pp_st_u32(c + 4 * i, pp_ld_u32(c + 4 * i) + (u32)y);
-    pp_st_u32(fp + 0x174, n);
-    pp_st_u32(x + 4, 0);
+    y -= (s32)count[i];
+    if (y < 0) return HUFT_BAD;
+    count[i] += (u32)y;
+    offset[1] = 0;
     j = 0;
-    p = c + 4;
-    xp = x + 8;
+    cp = count + 1;
+    xp = 2;
     while (--i) {
-        j += pp_ld_u32(p);
-        p += 4;
-        pp_st_u32(xp, j);
-        xp += 4;
+        j += *cp;
+        cp++;
+        offset[xp] = j;
+        xp++;
     }
-    pp_st_u32(fp + 0x120, (u32)g);
-    v = huft_alloc(0x480);
-    pp_st_u32(fp + 0xB8, v);
-    p = bp;
+    cp = lengths;
     i = 0;
     do {
-        pp_st_u32(fp + 0x68, (u32)y);
-        j = pp_ld_u32(p);
-        p += 4;
+        j = *cp;
+        cp++;
         if (j != 0) {
-            pp_st_u32(v + 4 * pp_ld_u32(x + 4 * j), i);
-            pp_st_u32(x + 4 * j, pp_ld_u32(x + 4 * j) + 1);
+            values[offset[j]] = i;
+            offset[j]++;
         }
     } while (++i < n);
     i = 0;
-    pp_st_u32(x, 0);
-    p = v;
+    offset[0] = 0;
+    vp = values;
     h = -1;
     w = -l;
-    pp_st_u32(u, 0);
-    q = 0;
+    level_table[0] = NULL;
+    level_code[0] = 0;
+    q = NULL;
     z = 0;
+    memset(&entry, 0, sizeof entry);
     for (; k <= g; k++) {
-        pp_st_u32(fp + 0x50, c + 4 * (u32)k);
-        a = pp_ld_u32(c + 4 * (u32)k);
+        a = count[k];
         while (a--) {
             while (k > w + l) {
                 h++;
@@ -190,428 +251,370 @@ s32 bi_huft_build(u32 bp, u32 n, u32 s, u32 d, u32 e, u32 t, u32 m)
                 f = SH(1, j);
                 if (a + 1 < f) {
                     f -= a + 1;
-                    xp = c + 4 * (u32)k;
+                    xp = (u32)k;
                     while (++j < z) {
-                        xp += 4;
+                        xp++;
                         f <<= 1;
-                        if (!(pp_ld_u32(xp) < f)) break;
-                        f -= pp_ld_u32(xp);
+                        if (!(count[xp] < f)) break;
+                        f -= count[xp];
                     }
                 }
                 z = SH(1, j);
-                pp_st_u32(fp + 0x16C, a);
-                pp_st_u32(fp + 0x108, p);
-                q = huft_alloc(z * 8 + 8);
-                if (q == 0) return 3;
-                pp_st_u32(t, q + 8);
-                t = q + 4;
-                pp_st_u32(t, 0);
-                q += 8;
-                pp_st_u32(u + 4 * (u32)h, q);
+                q = pool_alloc(s, z + 1);
+                if (q == NULL) return HUFT_NO_MEMORY;
+                *link = q + 1;
+                link = &q->v.table;
+                *link = NULL;
+                q++;
+                level_table[h] = q;
                 if (h != 0) {
-                    pp_st_u32(x + 4 * (u32)h, i);
-                    pp_st_u8(r, (u8)(j + 16));
-                    pp_st_u32(r + 4, q);
-                    pp_st_u8(r + 1, (u8)l);
-                    jb = pp_ld_u32(u + 4 * (u32)h - 4) + 8 * SR(i, w - l);
-                    pp_st_u32(jb, pp_ld_u32(r));
-                    pp_st_u32(jb + 4, pp_ld_u32(r + 4));
+                    level_code[h] = i;
+                    entry.bits = (u8)l;
+                    entry.extra = (u8)(j + 16);
+                    entry.v.table = q;
+                    level_table[h - 1][SR(i, w - l)] = entry;
                 }
             }
             mask = SH(1, w) - 1;
-            pp_st_u8(r + 1, (u8)(k - w));
-            if (!(p < pp_ld_u32(fp + 0x174) * 4 + pp_ld_u32(fp + 0xB8))) {
-                pp_st_u8(r, 99);
-            } else if (pp_ld_u32(p) < s) {
-                if (pp_ld_u32(p) < 256) pp_st_u8(r, 16);
-                else pp_st_u8(r, 15);
-                pp_st_u16(r + 4, (u16)pp_ld_u32(p));
-                p += 4;
+            entry.bits = (u8)(k - w);
+            if (!(vp < values + n)) {
+                entry.extra = 99;
+            } else if (*vp < simple) {
+                entry.extra = (u8)(*vp < 256 ? 16 : 15);
+                entry.v.value = (u16)*vp;
+                vp++;
             } else {
-                pp_st_u8(r, (u8)pp_ld_u16(e + pp_ld_u32(p) * 2 - s * 2));
-                pp_st_u16(r + 4, pp_ld_u16(d + pp_ld_u32(p) * 2 - s * 2));
-                p += 4;
+                entry.extra = (u8)extra[*vp - simple];
+                entry.v.value = base[*vp - simple];
+                vp++;
             }
             f = SH(1, k - w);
             for (j = SR(i, w); j < z; j += f) {
-                pp_st_u32(q + 8 * j, pp_ld_u32(r));
-                pp_st_u32(q + 8 * j + 4, pp_ld_u32(r + 4));
+                q[j] = entry;
             }
             for (j = SH(1, k + 31); i & j; j >>= 1) i ^= j;
             i ^= j;
-            while ((i & mask) != pp_ld_u32(x + 4 * (u32)h)) {
+            while ((i & mask) != level_code[h]) {
                 w -= l;
                 mask = SH(1, w) - 1;
                 h--;
             }
         }
     }
-    pp_st_u32(fp + 0x184, t);
-    y = (s32)pp_ld_u32(fp + 0x68);
     return y != 0 && g != 1;
 }
 
-/* 0x80005464 inflate_codes(tl, td, bl, bd): frame 0x60; ml sp+0x48, md sp+0x44 */
-s32 bi_inflate_codes(u32 tl, u32 td, u32 bl, u32 bd)
+/* 0x80005464 inflate_codes: the literal / length and distance codes of one block with the tables tl and td (bl and bd bits
+ * looked up first). Returns 0 at the end of the block, 1 for a bad code or a stream that cannot go on. */
+static s32 inflate_codes(Inflater *s, const HuftEntry *tl, const HuftEntry *td, s32 bl, s32 bd)
 {
-    PP_FRAME_ROM(fp, 0x60);
-    u32 b, k, e, n, tp;
-    s32 dd;
-    pp_st_u32(fp + 0x60, tl);
-    pp_st_u32(fp + 0x64, td);
-    pp_st_u32(fp + 0x68, bl);
-    pp_st_u32(fp + 0x6C, bd);
-    pp_st_u32(fp + 0x44, LD(t_mask, bd, mask));
-    pp_st_u32(fp + 0x48, LD(t_mask, bl, mask));
-    b = LD(bitbuf);
-    k = LD(bitcnt);
+    u32 b, k, e, n, dist;
+    u32 mask_literal = low_bits_mask[bl];
+    u32 mask_distance = low_bits_mask[bd];
+    const HuftEntry *t;
+
+    b = s->bit_buffer;
+    k = s->bit_count;
     for (;;) {
-        NEEDBITS(bl)
-        tp = (b & pp_ld_u32(fp + 0x48)) * 8 + tl;
-        e = pp_ld_u8(tp);
+        NEEDBITS(bl);
+        t = tl + (b & mask_literal);
+        e = t->extra;
         while (e > 16) {
             if (e == 99) return 1;
-            b = SR(b, pp_ld_u8(tp + 1));
-            k -= pp_ld_u8(tp + 1);
+            b = SR(b, t->bits);
+            k -= t->bits;
             e -= 16;
-            NEEDBITS(e)
-            tp = (LD(t_mask, e, mask) & b) * 8 + pp_ld_u32(tp + 4);
-            e = pp_ld_u8(tp);
+            NEEDBITS(e);
+            t = t->v.table + (low_bits_mask[e] & b);
+            e = t->extra;
         }
-        b = SR(b, pp_ld_u8(tp + 1));
-        k -= pp_ld_u8(tp + 1);
+        b = SR(b, t->bits);
+        k -= t->bits;
         if (e == 16) {
-            pp_st_u8(LD(outptr), (u8)pp_ld_u16(tp + 4));
-            ST(outptr, LD(outptr) + 1);
+            if (s->out >= s->out_end) return 1;
+            *s->out++ = (u8)t->v.value;
             continue;
         }
         if (e == 15) {
-            ST(bitbuf, b);
-            ST(bitcnt, k);
+            s->bit_buffer = b;
+            s->bit_count = k;
             return 0;
         }
-        NEEDBITS(e)
-        n = (LD(t_mask, e, mask) & b) + pp_ld_u16(tp + 4);
+        NEEDBITS(e);
+        n = (low_bits_mask[e] & b) + t->v.value;
         k -= e;
         b = SR(b, e);
-        NEEDBITS(bd)
-        tp = (b & pp_ld_u32(fp + 0x44)) * 8 + td;
-        e = pp_ld_u8(tp);
+        NEEDBITS(bd);
+        t = td + (b & mask_distance);
+        e = t->extra;
         while (e > 16) {
             if (e == 99) return 1;
-            b = SR(b, pp_ld_u8(tp + 1));
-            k -= pp_ld_u8(tp + 1);
+            b = SR(b, t->bits);
+            k -= t->bits;
             e -= 16;
-            NEEDBITS(e)
-            tp = (LD(t_mask, e, mask) & b) * 8 + pp_ld_u32(tp + 4);
-            e = pp_ld_u8(tp);
+            NEEDBITS(e);
+            t = t->v.table + (low_bits_mask[e] & b);
+            e = t->extra;
         }
-        b = SR(b, pp_ld_u8(tp + 1));
-        k -= pp_ld_u8(tp + 1);
-        NEEDBITS(e)
-        dd = -pp_ld_u16(tp + 4) - (s32)(LD(t_mask, e, mask) & b);
+        b = SR(b, t->bits);
+        k -= t->bits;
+        NEEDBITS(e);
+        dist = t->v.value + (low_bits_mask[e] & b);
         k -= e;
         b = SR(b, e);
-        if (dd < -8) {
-            rom_memcpy(LD(outptr), LD(outptr) + (u32)dd, n);
-            ST(outptr, LD(outptr) + n);
-        } else {
-            while (n--) {
-                u32 o = LD(outptr);
-                pp_st_u8(o, pp_ld_u8(o + (u32)dd));
-                ST(outptr, LD(outptr) + 1);
-            }
+        if (dist > (u32)(s->out - s->out_start) || n > (u32)(s->out_end - s->out)) return 1;
+        while (n--) {
+            *s->out = s->out[-(s32)dist];
+            s->out++;
         }
     }
 }
 
-/* 0x8000595C */
-s32 bi_inflate_stored(void)
+/* 0x8000595C inflate_stored: a stored block (length, its complement, the bytes) */
+static s32 inflate_stored(Inflater *s)
 {
-    PP_FRAME_ROM(fp, 0x30);
-    u32 k = LD(bitcnt), b = LD(bitbuf), n;
-    (void)fp;
+    u32 k = s->bit_count, b = s->bit_buffer, n;
+
     n = k & 7;
     k -= n;
     b = SR(b, n);
-    NEEDBITS(16)
+    NEEDBITS(16);
     k -= 16;
     n = b & 0xFFFF;
     b >>= 16;
-    NEEDBITS(16)
+    NEEDBITS(16);
     if (n != (~b & 0xFFFF)) return 1;
     b >>= 16;
     k -= 16;
     while (n--) {
-        NEEDBITS(8)
-        pp_st_u8(LD(outptr), (u8)b);
+        NEEDBITS(8);
+        if (s->out >= s->out_end) return 1;
+        *s->out++ = (u8)b;
         b >>= 8;
-        ST(outptr, LD(outptr) + 1);
         k -= 8;
     }
-    ST(bitbuf, b);
-    ST(bitcnt, k);
+    s->bit_buffer = b;
+    s->bit_count = k;
     return 0;
 }
 
-/* 0x80005B7C inflate_fixed: frame 0x48; l sp+0x30, bd 0x34, bl 0x38, td 0x3C, tl 0x40 */
-s32 bi_inflate_fixed(void)
+/* 0x80005B7C inflate_fixed: a block with the fixed codes */
+static s32 inflate_fixed(Inflater *s)
 {
-    PP_FRAME_ROM(fp, 0x48);
-    u32 l, i;
-    s32 r;
-    l = huft_alloc(0x480);
-    pp_st_u32(fp + 0x30, l);
-    for (i = 0; i < 144; i++) pp_st_u32(l + 4 * i, 8);
-    for (; i < 256; i++) pp_st_u32(l + 4 * i, 9);
-    for (; i < 280; i++) pp_st_u32(l + 4 * i, 7);
-    for (; i < 288; i++) pp_st_u32(l + 4 * i, 8);
-    pp_st_u32(fp + 0x38, 7);
-    r = huft_build(pp_ld_u32(fp + 0x30), 288, 257, T_CPLENS, T_CPLEXT, fp + 0x40, fp + 0x38);
-    if (r != 0) {
-        ST(g_used, 0);
+    u32 lengths[INFLATE_MAX_CODES];
+    HuftEntry *tl, *td;
+    s32 bl, bd, r;
+    u32 i;
+
+    for (i = 0; i < 144; i++) lengths[i] = 8;
+    for (; i < 256; i++) lengths[i] = 9;
+    for (; i < 280; i++) lengths[i] = 7;
+    for (; i < 288; i++) lengths[i] = 8;
+    bl = 7;
+    r = huft_build(s, lengths, 288, 257, length_base, length_extra, &tl, &bl);
+    if (r != HUFT_OK) {
+        s->pool_used = 0;
         return r;
     }
-    l = pp_ld_u32(fp + 0x30);
-    for (i = 0; i < 30; i++) pp_st_u32(l + 4 * i, 5);
-    pp_st_u32(fp + 0x34, 5);
-    r = huft_build(pp_ld_u32(fp + 0x30), 30, 0, T_CPDIST, T_CPDEXT, fp + 0x3C, fp + 0x34);
-    if (r > 1) {
-        ST(g_used, 0);
+    for (i = 0; i < 30; i++) lengths[i] = 5;
+    bd = 5;
+    r = huft_build(s, lengths, 30, 0, distance_base, distance_extra, &td, &bd);
+    if (r > HUFT_INCOMPLETE) {
+        s->pool_used = 0;
         return r;
     }
-    r = inflate_codes(pp_ld_u32(fp + 0x40), pp_ld_u32(fp + 0x3C), pp_ld_u32(fp + 0x38), pp_ld_u32(fp + 0x34));
+    r = inflate_codes(s, tl, td, bl, bd);
     if (r != 0) return r < 0 ? r : 1;
-    ST(g_used, 0);
+    s->pool_used = 0;
     return 0;
 }
 
-/* 0x80005D44 inflate_dynamic: frame 0x98; nd sp+0x68, nl 0x6C, bd 0x74, bl 0x78, td 0x7C, tl 0x80, n 0x84,
- * m 0x88; ll[316] from the pool (at pool offset 0: the bit-length tables are freed by used = 0x4F0) */
-s32 bi_inflate_dynamic(void)
+/* 0x80005D44 inflate_dynamic: a block with its own codes (the code lengths come first, coded with a 19-symbol code) */
+static s32 inflate_dynamic(Inflater *s)
 {
-    PP_FRAME_ROM(fp, 0x98);
-    u32 ll, b, k, nb, j, i, l, n, td, bt;
-    s32 r;
-    ll = huft_alloc(0x4F0);
-    k = LD(bitcnt);
-    b = LD(bitbuf);
-    NEEDBITS(5)
+    u32 lengths[INFLATE_MAX_LENGTHS];
+    u32 b, k, num_code_lengths, j, i, last_length, total, nl, nd, mask;
+    const HuftEntry *t;
+    HuftEntry *tl, *td;
+    s32 bl, bd, r;
+
+    k = s->bit_count;
+    b = s->bit_buffer;
+    NEEDBITS(5);
     k -= 5;
-    pp_st_u32(fp + 0x6C, (b & 0x1F) + 257);
+    nl = (b & 0x1F) + 257;
     b >>= 5;
-    NEEDBITS(5)
+    NEEDBITS(5);
     k -= 5;
-    pp_st_u32(fp + 0x68, (b & 0x1F) + 1);
+    nd = (b & 0x1F) + 1;
     b >>= 5;
-    NEEDBITS(4)
-    nb = (b & 0xF) + 4;
+    NEEDBITS(4);
+    num_code_lengths = (b & 0xF) + 4;
     b >>= 4;
     k -= 4;
-    if (!(pp_ld_u32(fp + 0x6C) < 287) || !(pp_ld_u32(fp + 0x68) < 31)) return 1;
+    if (!(nl < 287) || !(nd < 31)) return 1;
     j = 0;
-    if (nb != 0) {
-        bt = T_BORDER;
+    if (num_code_lengths != 0) {
         do {
-            NEEDBITS(3)
-            pp_st_u32(ll + 4 * pp_ld_u32(bt), b & 7);
+            NEEDBITS(3);
+            lengths[code_length_order[j]] = b & 7;
             j++;
             b >>= 3;
             k -= 3;
-            bt += 4;
-        } while (j != nb);
+        } while (j != num_code_lengths);
     }
-    if (j < 19) {
-        bt = T_BORDER + 4 * j;
-        do {
-            pp_st_u32(ll + 4 * pp_ld_u32(bt), 0);
-            bt += 4;
-        } while (bt < T_CPLENS);
+    for (; j < 19; j++) {
+        lengths[code_length_order[j]] = 0;
     }
-    pp_st_u32(fp + 0x78, 7);
-    r = huft_build(ll, 19, 19, 0, 0, fp + 0x80, fp + 0x78);
-    if (r != 0) {
-        ST(g_used, 0);
+    bl = 7;
+    r = huft_build(s, lengths, 19, 19, NULL, NULL, &tl, &bl);
+    if (r != HUFT_OK) {
+        s->pool_used = 0;
         return r;
     }
-    n = pp_ld_u32(fp + 0x6C) + pp_ld_u32(fp + 0x68);
-    pp_st_u32(fp + 0x84, n);
-    pp_st_u32(fp + 0x88, LD(t_mask, pp_ld_u32(fp + 0x78), mask));
-    l = 0;
+    total = nl + nd;
+    mask = low_bits_mask[bl];
+    last_length = 0;
     i = 0;
-    if (n != 0) {
+    if (total != 0) {
         do {
-            NEEDBITS(pp_ld_u32(fp + 0x78))
-            td = (b & pp_ld_u32(fp + 0x88)) * 8 + pp_ld_u32(fp + 0x80);
-            pp_st_u32(fp + 0x7C, td);
-            j = pp_ld_u8(td + 1);
+            NEEDBITS(bl);
+            t = tl + (b & mask);
+            j = t->bits;
             b = SR(b, j);
             k -= j;
-            j = pp_ld_u16(td + 4);
+            j = t->v.value;
             if (j < 16) {
-                pp_st_u32(ll + 4 * i, j);
+                lengths[i] = j;
                 i++;
-                l = j;
+                last_length = j;
             } else if (j == 16) {
-                NEEDBITS(2)
+                NEEDBITS(2);
                 j = (b & 3) + 3;
                 b >>= 2;
                 k -= 2;
-                if (n < i + j) return 1;
+                if (total < i + j) return 1;
                 while (j--) {
-                    pp_st_u32(ll + 4 * i, l);
+                    lengths[i] = last_length;
                     i++;
                 }
             } else if (j == 17) {
-                NEEDBITS(3)
+                NEEDBITS(3);
                 j = (b & 7) + 3;
                 b >>= 3;
                 k -= 3;
-                if (n < i + j) return 1;
-                l = 0;
+                if (total < i + j) return 1;
+                last_length = 0;
                 while (j--) {
-                    pp_st_u32(ll + 4 * i, 0);
+                    lengths[i] = 0;
                     i++;
                 }
             } else {
-                NEEDBITS(7)
+                NEEDBITS(7);
                 j = (b & 0x7F) + 11;
                 b >>= 7;
                 k -= 7;
-                if (n < i + j) return 1;
-                l = 0;
+                if (total < i + j) return 1;
+                last_length = 0;
                 while (j--) {
-                    pp_st_u32(ll + 4 * i, 0);
+                    lengths[i] = 0;
                     i++;
                 }
             }
-        } while (i < pp_ld_u32(fp + 0x84));
+        } while (i < total);
     }
-    ST(g_used, 0x4F0);
-    ST(bitbuf, b);
-    ST(bitcnt, k);
-    pp_st_u32(fp + 0x78, LD(t_lbits));
-    r = huft_build(ll, pp_ld_u32(fp + 0x6C), 257, T_CPLENS, T_CPLEXT, fp + 0x80, fp + 0x78);
-    if (r != 0) {
-        ST(g_used, 0);
+    s->pool_used = 0;       /* the code-length table is dropped, the lengths stay */
+    s->bit_buffer = b;
+    s->bit_count = k;
+    bl = LITERAL_TABLE_BITS;
+    r = huft_build(s, lengths, nl, 257, length_base, length_extra, &tl, &bl);
+    if (r != HUFT_OK) {
+        s->pool_used = 0;
         return r;
     }
-    pp_st_u32(fp + 0x74, LD(t_dbits));
-    r = huft_build(pp_ld_u32(fp + 0x6C) * 4 + ll, pp_ld_u32(fp + 0x68), 0, T_CPDIST, T_CPDEXT, fp + 0x7C, fp + 0x74);
-    if (r != 0) {
-        ST(g_used, 0);
+    bd = DISTANCE_TABLE_BITS;
+    r = huft_build(s, lengths + nl, nd, 0, distance_base, distance_extra, &td, &bd);
+    if (r != HUFT_OK) {
+        s->pool_used = 0;
         return r;
     }
-    r = inflate_codes(pp_ld_u32(fp + 0x80), pp_ld_u32(fp + 0x7C), pp_ld_u32(fp + 0x78), pp_ld_u32(fp + 0x74));
+    r = inflate_codes(s, tl, td, bl, bd);
     if (r != 0) return r < 0 ? r : 1;
-    ST(g_used, 0);
+    s->pool_used = 0;
     return 0;
 }
 
-/* 0x800064D4 inflate_block(int *e) */
-s32 bi_inflate_block(u32 ep)
+/* 0x800064D4 inflate_block: one block; *last is set to its last-block flag */
+static s32 inflate_block(Inflater *s, u32 *last)
 {
-    PP_FRAME_ROM(fp, 0x28);
-    u32 k = LD(bitcnt), b = LD(bitbuf), t;
-    pp_st_u32(fp + 0x28, ep);
-    NEEDBITS(1)
+    u32 k = s->bit_count, b = s->bit_buffer, type;
+
+    NEEDBITS(1);
     k -= 1;
-    pp_st_u32(ep, b & 1);
+    *last = b & 1;
     b >>= 1;
-    NEEDBITS(2)
-    t = b & 3;
+    NEEDBITS(2);
+    type = b & 3;
     b >>= 2;
-    ST(bitbuf, b);
-    ST(bitcnt, k - 2);
-    if (t == 2) return inflate_dynamic();
-    if (t == 0) return inflate_stored();
-    if (t == 1) return inflate_fixed();
+    s->bit_buffer = b;
+    s->bit_count = k - 2;
+    if (type == 2) return inflate_dynamic(s);
+    if (type == 0) return inflate_stored(s);
+    if (type == 1) return inflate_fixed(s);
     return 1;
 }
 
-/* 0x80006678 inflate_loop: e at sp+0x24 */
-s32 bi_inflate_loop(void)
+/* 0x80006678 inflate_loop: every block of the stream; 1 on a bad block */
+static s32 inflate_loop(Inflater *s)
 {
-    PP_FRAME_ROM(fp, 0x28);
-    ST(bitcnt, 0);
-    ST(bitbuf, 0);
+    u32 last;
+
+    s->bit_count = 0;
+    s->bit_buffer = 0;
     do {
-        if (inflate_block(fp + 0x24) != 0) return 1;
-    } while (pp_ld_u32(fp + 0x24) == 0);
+        if (inflate_block(s, &last) != 0) return 1;
+    } while (last == 0);
     return 0;
 }
 
-/* 0x800066D4 inflate_refill: message at sp+0x3C */
-u32 bi_inflate_refill(void)
+/* 0x8000697C inflate_ram (src, len, dst): the DEFLATE stream of len bytes at src into dst (capacity dst_cap); returns the
+ * number of bytes written. The ROM's Huffman pool was a 0x2EE0-byte block from the top of the default heap; the block is
+ * still taken and returned, so the heap is left as the ROM left it. */
+u32 boot_inflate_ram(const u8 *src, u32 len, u8 *dst, u32 dst_cap)
 {
-    PP_FRAME_ROM(fp, 0x40);
-    u32 fill, p;
-    while (rom_osRecvMesg(G_MQ, fp + 0x3C, 0) == -1) {
-    }
-    if (LD(g_toggle) != 0) {
-        pp_st_u32(G_INPTR, BUF_A);
-        fill = BUF_B;
-        ST(g_toggle, 0);
-    } else {
-        ST(g_toggle, 1);
-        pp_st_u32(G_INPTR, BUF_B);
-        fill = BUF_A;
-    }
-    p = LD(inptr);
-    ST(inend, p + 0x1000);
-    ST(st_src, LD(st_src) + 0x1000);
-    rom_osPiStartDma(G_PIMB, 0, 0, LD(st_src), fill, 0x1000, G_MQ);
-    ST(inptr, LD(inptr) + 2);
-    p = LD(inptr);
-    return (u32)pp_ld_u8(p - 1) << 8 | pp_ld_u8(p - 2);
+    Inflater state;
+    u32 work;
+
+    inflater_init(&state, src, len, dst, dst_cap);
+    work = pp_heap_alloc_top(NULL, INFLATE_WORK_BYTES);
+    inflate_loop(&state);
+    pp_heap_free_locked(work);
+    return (u32)(state.out - state.out_start);
 }
 
-/* 0x8000697C inflate_ram(src, len, dst): the pool is a 0x2EE0-byte heap block (0x800CC3C0 / 0x800960D4);
- * returns the number of bytes written */
-u32 bi_inflate_ram(u32 src, u32 len, u32 dst)
+/* ---- the registry entry of inflate_ram (its caller is ghost_load_inflate.c, still a registry call on N64 addresses): the
+ * stream and the destination are windows over the state's bytes (nat_buf.h); the destination is as long as what is written ---- */
+#define INFLATE_RAM_CAPACITY 0x400000u   /* no ghost or text block inflates to more */
+
+static PPRet port_inflate_ram(const PPArg *a)
 {
-    PP_FRAME_ROM(fp, 0x20);
-    u32 h;
-    pp_st_u32(fp + 0x28, dst);
-    ST(outptr, dst);
-    ST(inptr, src);
-    ST(inend, LD(inptr) + len);
-    h = heap_alloc_top(0, 0x2EE0);
-    pp_st_u32(fp + 0x1C, h);
-    huft_pool_init(h, 0x2EE0);
-    inflate_loop();
-    pp_heap_free_locked(pp_ld_u32(fp + 0x1C));
-    return LD(outptr) - pp_ld_u32(fp + 0x28);
+    PPRet r;
+    NatWin in, out;
+    u8 *input, *scratch, *dst_bytes;
+    u32 src = a[0].v.i, len = a[1].v.i, dst = a[2].v.i, written;
+
+    memset(&r, 0, sizeof r);
+    scratch = (u8 *)malloc(INFLATE_RAM_CAPACITY);
+    input = nat_win_open(&in, src, len);
+    written = boot_inflate_ram(input, len, scratch, INFLATE_RAM_CAPACITY);
+    nat_win_close(&in);
+    dst_bytes = nat_win_open(&out, dst, written);
+    memcpy(dst_bytes, scratch, written);
+    nat_win_close(&out);
+    free(scratch);
+    r.i = written;
+    return r;
 }
 
-/* ---- dispatch entries (installed by boot_install() through boot_adapters.c, and by hand_boot_register()) ---- */
-#define RET0 PPRet r; memset(&r, 0, sizeof r)
-#define I(k) (a[k].v.i)
-static PPRet t_pool(const PPArg *a)   { RET0; bi_huft_pool_init(I(0), I(1)); return r; }
-static PPRet t_alloc(const PPArg *a)  { RET0; r.i = bi_huft_alloc(I(0)); return r; }
-static PPRet t_build(const PPArg *a)  { RET0; r.i = (u32)bi_huft_build(I(0), I(1), I(2), I(3), I(4), I(5), I(6)); return r; }
-static PPRet t_codes(const PPArg *a)  { RET0; r.i = (u32)bi_inflate_codes(I(0), I(1), I(2), I(3)); return r; }
-static PPRet t_stored(const PPArg *a) { RET0; (void)a; r.i = (u32)bi_inflate_stored(); return r; }
-static PPRet t_fixed(const PPArg *a)  { RET0; (void)a; r.i = (u32)bi_inflate_fixed(); return r; }
-static PPRet t_dyn(const PPArg *a)    { RET0; (void)a; r.i = (u32)bi_inflate_dynamic(); return r; }
-static PPRet t_block(const PPArg *a)  { RET0; r.i = (u32)bi_inflate_block(I(0)); return r; }
-static PPRet t_loop(const PPArg *a)   { RET0; (void)a; r.i = (u32)bi_inflate_loop(); return r; }
-static PPRet t_refill(const PPArg *a) { RET0; (void)a; r.i = bi_inflate_refill(); return r; }
-static PPRet t_ram(const PPArg *a)    { RET0; r.i = bi_inflate_ram(I(0), I(1), I(2)); return r; }
-#define E(nm, ad, sg, rt, fn) static const PPPortInfo hi_##nm = { #nm, ad, sg, rt, 32, fn, 'h' };
-E(huft_pool_init,  0x80004D50u, "ii",      'v', t_pool)
-E(huft_alloc,      0x80004D6Cu, "i",       'i', t_alloc)
-E(huft_build,      0x80004D98u, "iiiiiii", 'i', t_build)
-E(inflate_codes,   0x80005464u, "iiii",    'i', t_codes)
-E(inflate_stored,  0x8000595Cu, "",        'i', t_stored)
-E(inflate_fixed,   0x80005B7Cu, "",        'i', t_fixed)
-E(inflate_dynamic, 0x80005D44u, "",        'i', t_dyn)
-E(inflate_block,   0x800064D4u, "i",       'i', t_block)
-E(inflate_loop,    0x80006678u, "",        'i', t_loop)
-E(inflate_refill,  0x800066D4u, "",        'i', t_refill)
-E(inflate_ram,     0x8000697Cu, "iii",     'i', t_ram)
-#undef E
-const PPPortInfo *const boot_inflate_entries[] = {
-    &hi_huft_pool_init, &hi_huft_alloc, &hi_huft_build, &hi_inflate_codes, &hi_inflate_stored, &hi_inflate_fixed,
-    &hi_inflate_dynamic, &hi_inflate_block, &hi_inflate_loop, &hi_inflate_refill, &hi_inflate_ram, NULL
-};
+static const PPPortInfo port_info_inflate_ram = { "inflate_ram", 0x8000697Cu, "iii", 'i', 32, port_inflate_ram, 'h' };
+const PPPortInfo *const boot_inflate_entries[] = { &port_info_inflate_ram, NULL };
