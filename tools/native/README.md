@@ -302,6 +302,19 @@ and `nocases` (272: no recorded calls). After step 5, for each function:
   the tables it reads (plans/native-conversion.md, "Unblock tables"); `unblock.sh` regenerates them in order.
 - `shape_check.py` (+ `shape_check.tsv`, `game/native/shape_check.c`) -- every interior-base shape struct checked against the native storage; `pointer_decided.tsv` -- pointer
   types decided by hand from the code; `sample_test.c` -- SampleSource / SampleBank (game/native/loaders/nl_samplebank.h).
+- `placeholder_refs.py`, `naming_worklist.py`, `placeholder_names.py`, `prune_used.tsv`, `prune_keep.tsv`, `naming_worklist.tsv` -- the prune pass of the generator
+  (Cleanup step 0). `placeholder_refs.py` reads the AST (libclang of Xcode, nothing downloaded) of every source file that can see `native/types.h` and records, for
+  every member, global, type and `NAT_SID_*` of types.h, each file:line that uses it (a use inside a macro body is at the line of the macro definition).
+  `naming_worklist.py` turns that into `prune_used.tsv` (every used name: the input of the generator) and `naming_worklist.tsv` (every placeholder name still
+  used: `unk_*`, `arr_*`, `heap_*`, `rec*`, `raw_*`, address-named types and globals, offset-suffixed names, with all its file:line, grouped by the subsystem that uses
+  it most; the naming lane works it from the top). `gen_native.py` collapses every placeholder member that is not in `prune_used.tsv` (or in `prune_keep.tsv`,
+  the same format, by hand) into `u8 _pad_0x<offset>[n]` members, one per run of the bytes they covered; layout, serializer byte coverage and one-home-per-byte are
+  unchanged. Refresh after code changes: `python3 tools/native/placeholder_refs.py --out R.json -j 2 && python3 tools/native/naming_worklist.py R.json &&
+  python3 tools/native/gen_native.py`. A build error "no member named X" after new code means X was padded: add `field<TAB>STRUCT<TAB>X` to `prune_keep.tsv` and
+  regenerate. The same pass collapses a placeholder global (`unk_80...`, `arr_80...`, address-named) that no code names, and whose struct type nobody uses, into raw runs of
+  `nat_raw_store` (contiguous bytes, `native_raw.tsv`), and drops the placeholder struct types nothing needs. `prune_check.py` proves the pass layout-neutral (no byte
+  loses its home, none gets two). Limit of "no code names it": a pointer the address map resolves into a collapsed global or a pad is a token or a byte home, not a typed
+  object; code that dereferences such a pointer without ever naming the storage is found by the Test phase (add the name to `prune_keep.tsv`).
 - `harness/dc_main.c` -- the replay engine; `harness/dc_iface.h` -- the state module contract;
   `harness/state_identity.c` -- the identity module.
 - `game/runtime/pp_registry.c`, `pp_rt.h` -- the `PP_CALLREC` recorder (off unless built with `PP_CALLREC=1`).
