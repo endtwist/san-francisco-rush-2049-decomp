@@ -12,7 +12,15 @@
  * Message queues keep the semantics of game/core/os_shim.c: send appends, jam prepends, receive pops the oldest, the queue is a
  * ring over the caller's buffer. They add the blocked-thread lists (mtqueue: receivers, fullqueue: senders) and a blocking call
  * parks the thread when another thread can run. When none can (os_shim's single-threaded case, or every other thread is parked),
- * the call returns -1 and warns once, exactly as os_shim does: nothing could ever satisfy it.
+ * the call returns -1 and warns once, exactly as os_shim does: nothing could ever satisfy it. A message that wakes a thread of
+ * higher priority than the sender hands the processor to it at once (libultra's osSendMesg / osRecvMesg dispatch it), and so does
+ * starting or re-prioritising a thread.
+ *
+ * Hardware time. The processor is infinitely fast: time passes only when every thread waits or one busy-waits (nat_hw_step). The
+ * next hardware event is then delivered in this order: the completion of a started RSP task (a graphics task's RDP part completes
+ * right after), the SI controller read, then the earliest of the end of the AI buffer, the COUNT == COMPARE timer and the VI
+ * retrace (1/60 s: COUNT += 781250). The events go through the table of osSetEventMesg like the exception handler's send_mesg.
+ * COUNT of field k is the origin plus k * 781250 (nat_clock_set_origin): the PIF boot and the IPL3 have run before the game starts.
  */
 #include "native/nat_platform.h"
 
@@ -37,6 +45,17 @@ static OSThread g_main;
 static HostT g_main_host;
 static uint64_t g_seq;
 static int g_inited;
+static pthread_cond_t g_done_cv = PTHREAD_COND_INITIALIZER;
+static int g_halted;
+static int32_t g_slots;
+static NatKernelHooks g_hooks;
+
+void nat_kernel_set_hooks(const NatKernelHooks *h)
+{
+    pthread_mutex_lock(&g_mu);
+    if (h) g_hooks = *h; else memset(&g_hooks, 0, sizeof g_hooks);
+    pthread_mutex_unlock(&g_mu);
+}
 
 static HostT *host_of(OSThread *t)
 {
@@ -68,6 +87,7 @@ static void ensure_init(void)       /* called with g_mu held */
     g_inited = 1;
     memset(&g_main, 0, sizeof g_main);
     g_main.state = OS_STATE_RUNNING;
+    g_main.slot = -1;
     g_main.id = 0;
     g_main.priority = 0;
     g_main.seq = ++g_seq;
@@ -168,10 +188,27 @@ static void resched(OSThread *me, int exited)
     if (!n) { g_cur = NULL; return; }
     if (n == me) { me->state = OS_STATE_RUNNING; g_cur = me; return; }
     if (me->state == OS_STATE_RUNNING) { me->state = OS_STATE_RUNNABLE; me->seq = ++g_seq; }
+    if (g_hooks.thread_save && !exited) g_hooks.thread_save(me);
     dispatch(n);
     if (exited) return;
     HostT *mh = host_of(me);
     while (g_cur != me) pthread_cond_wait(&mh->cv, &g_mu);
+    if (g_hooks.thread_load) g_hooks.thread_load(me);
+}
+
+/* the caller (running) yields to a runnable thread of higher priority, if any (libultra: osStartThread, osSetThreadPri, a message
+ * that wakes a waiter). g_mu held. */
+static void preempt_check(void)
+{
+    OSThread *me = g_cur;
+    OSThread *h = NULL;
+    if (!me) return;
+    for (int i = 0; i < g_nall; i++) {
+        OSThread *t = g_all[i];
+        if (t->state != OS_STATE_RUNNABLE) continue;
+        if (!h || t->priority > h->priority || (t->priority == h->priority && t->seq < h->seq)) h = t;
+    }
+    if (h && h->priority > me->priority) resched(me, 0);
 }
 
 static void *thread_main(void *p)
@@ -180,6 +217,7 @@ static void *thread_main(void *p)
     HostT *h = host_of(t);
     pthread_mutex_lock(&g_mu);
     while (g_cur != t) pthread_cond_wait(&h->cv, &g_mu);
+    if (g_hooks.thread_start) g_hooks.thread_start(t);
     pthread_mutex_unlock(&g_mu);
     t->entry(t->arg);
     pthread_mutex_lock(&g_mu);
@@ -206,8 +244,10 @@ void osCreateThread(OSThread *t, int32_t id, void (*entry)(void *), void *arg, v
     pthread_mutex_lock(&g_mu);
     ensure_init();
     void *host = t->host;                           /* the scheduler's record survives a re-create */
+    int32_t slot = host ? t->slot : g_slots++;      /* so does the slot: the order the threads were first created in */
     memset(t, 0, sizeof *t);
     t->host = host;
+    t->slot = slot;
     t->id = id;
     t->priority = pri;
     t->entry = entry;
@@ -221,14 +261,13 @@ void osStartThread(OSThread *t)
 {
     pthread_mutex_lock(&g_mu);
     ensure_init();
-    OSThread *me = g_cur;
     if (t->state == OS_STATE_STOPPED) {
         if (t->queue) {
             t->state = OS_STATE_WAITING;            /* it was parked on a queue when stopped */
         } else {
             t->state = OS_STATE_RUNNABLE;
             t->seq = ++g_seq;
-            if (t->priority > me->priority) resched(me, 0);
+            preempt_check();
         }
     }
     pthread_mutex_unlock(&g_mu);
@@ -296,6 +335,7 @@ void osSetThreadPri(OSThread *t, int32_t pri)
     ensure_init();
     OSThread *me = g_cur;
     if (!t) t = me;
+    if (t->priority == pri) { pthread_mutex_unlock(&g_mu); return; }
     t->priority = pri;
     if (t->queue) {                                 /* a wait queue is ordered by priority: re-insert */
         OSMesgQueue *mq = t->queue;
@@ -303,7 +343,7 @@ void osSetThreadPri(OSThread *t, int32_t pri)
         q_remove(list, t);
         q_push(list, t);
     }
-    resched(me, 0);
+    preempt_check();
     pthread_mutex_unlock(&g_mu);
 }
 
@@ -340,14 +380,26 @@ static int park(OSMesgQueue *mq, OSThread **list)
     return me->wake;
 }
 
-static void wake_one(OSMesgQueue *mq, OSThread **list)
+/* makes the first thread of a wait list runnable; 1 when there was one */
+static int wake_one(OSThread **list)
 {
-    (void)mq;
     OSThread *t = q_pop(list);
-    if (!t) return;
+    if (!t) return 0;
     t->queue = NULL;
     if (t->state == OS_STATE_WAITING) { t->state = OS_STATE_RUNNABLE; t->seq = ++g_seq; }
     /* a stopped thread (stopped while parked) stays stopped: the message it was woken for is its to take when it runs again */
+    return 1;
+}
+
+static void put_message(OSMesgQueue *mq, OSMesg msg, int jam)
+{
+    if (jam) {
+        mq->first = (mq->first + mq->msgCount - 1) % mq->msgCount;
+        mq->msg[mq->first] = msg;
+    } else {
+        mq->msg[(mq->first + mq->validCount) % mq->msgCount] = msg;
+    }
+    mq->validCount++;
 }
 
 static int32_t send_common(OSMesgQueue *mq, OSMesg msg, int32_t flag, int jam)
@@ -364,15 +416,8 @@ static int32_t send_common(OSMesgQueue *mq, OSMesg msg, int32_t flag, int jam)
         rc = -1;
         goto out;
     }
-    if (jam) {
-        mq->first = (mq->first + mq->msgCount - 1) % mq->msgCount;
-        mq->msg[mq->first] = msg;
-    } else {
-        int32_t last = (mq->first + mq->validCount) % mq->msgCount;
-        mq->msg[last] = msg;
-    }
-    mq->validCount++;
-    wake_one(mq, &mq->mtqueue);
+    put_message(mq, msg, jam);
+    if (wake_one(&mq->mtqueue)) preempt_check();
 out:
     pthread_mutex_unlock(&g_mu);
     return rc;
@@ -398,7 +443,7 @@ int32_t osRecvMesg(OSMesgQueue *mq, OSMesg *msg, int32_t flag)
     if (msg) *msg = mq->msg[mq->first];
     mq->first = (mq->first + 1) % mq->msgCount;
     mq->validCount--;
-    wake_one(mq, &mq->fullqueue);
+    if (wake_one(&mq->fullqueue)) preempt_check();
 out:
     pthread_mutex_unlock(&g_mu);
     return rc;
@@ -414,406 +459,278 @@ void osSetEventMesg(OSEvent e, OSMesgQueue *mq, OSMesg m)
     s_events[e].msg = m;
 }
 
+/* the exception handler's send_mesg: the event's queue gets the event's message when it has room, and a thread waiting for it
+ * becomes runnable. No thread switch: the caller of the hardware time (nat_hw_step) decides when the processor changes hands. g_mu
+ * held. */
+static void post_event_locked(OSEvent e)
+{
+    OSMesgQueue *mq = s_events[e].mq;
+    if (!mq || mq->validCount >= mq->msgCount) return;
+    put_message(mq, s_events[e].msg, 0);
+    wake_one(&mq->mtqueue);
+}
+
 void nat_post_event(OSEvent e)
 {
     if (e >= OS_NUM_EVENTS) { fprintf(stderr, "nat_platform: nat_post_event: bad event %u\n", e); abort(); }
-    if (s_events[e].mq) osSendMesg(s_events[e].mq, s_events[e].msg, OS_MESG_NOBLOCK);
+    pthread_mutex_lock(&g_mu);
+    ensure_init();
+    post_event_locked(e);
+    pthread_mutex_unlock(&g_mu);
 }
 
+void nat_kernel_preempt(void)
+{
+    pthread_mutex_lock(&g_mu);
+    ensure_init();
+    preempt_check();
+    pthread_mutex_unlock(&g_mu);
+}
+
+/* ---- the clock: COUNT is a 64-bit value here, the VI field counter drives it */
+static uint64_t s_count;                    /* COUNT, 46.875 MHz */
+static uint64_t s_count_origin;             /* COUNT at the start of field 0 */
+static uint32_t s_field;                    /* VI retraces since power-on */
+
+#define FIELD_COUNTS (NAT_COUNT_HZ / NAT_VI_HZ)
+
+void nat_clock_set_origin(uint64_t origin)
+{
+    s_count_origin = origin;
+    s_count = origin + (uint64_t)s_field * FIELD_COUNTS;
+}
+
+uint32_t nat_vi_count(void) { return s_field; }
+uint32_t osGetCount(void) { return (uint32_t)s_count; }
+OSTime osGetTime(void) { return s_count; }
+
+/* the VI context's retrace message (osViSetEvent): sent every retraceCount fields by the platform's own retrace (nat_vi_retrace)
+ * when no video manager is installed; the manager (nat_hw.c) reads it through nat_vi_event instead. */
 static OSMesgQueue *s_vi_mq;
 static OSMesg s_vi_msg;
-static uint32_t s_vi_every = 1, s_vi_phase, s_vi_count;
+static uint32_t s_vi_every = 1, s_vi_phase;
+
+void (*nat_vi_set_event_hook)(OSMesgQueue *mq, OSMesg m, uint32_t retraceCount);
 
 void osViSetEvent(OSMesgQueue *mq, OSMesg m, uint32_t retraceCount)
 {
+    if (nat_vi_set_event_hook) {
+        nat_vi_set_event_hook(mq, m, retraceCount);
+        return;
+    }
     s_vi_mq = mq;
     s_vi_msg = m;
     s_vi_every = retraceCount ? retraceCount : 1;
     s_vi_phase = 0;
 }
 
+void nat_vi_event(OSMesgQueue **mq, OSMesg *msg, uint32_t *retrace_count)
+{
+    *mq = s_vi_mq;
+    *msg = s_vi_msg;
+    *retrace_count = s_vi_every;
+}
+
 void nat_vi_retrace(void)
 {
-    s_vi_count++;
+    s_field++;
+    s_count = s_count_origin + (uint64_t)s_field * FIELD_COUNTS;
     nat_post_event(OS_EVENT_VI);
     if (s_vi_mq && ++s_vi_phase >= s_vi_every) {
         s_vi_phase = 0;
-        osSendMesg(s_vi_mq, s_vi_msg, OS_MESG_NOBLOCK);
+        pthread_mutex_lock(&g_mu);
+        if (s_vi_mq->validCount < s_vi_mq->msgCount) {
+            put_message(s_vi_mq, s_vi_msg, 0);
+            wake_one(&s_vi_mq->mtqueue);
+        }
+        pthread_mutex_unlock(&g_mu);
     }
 }
 
-uint32_t nat_vi_count(void) { return s_vi_count; }
-uint32_t osGetCount(void) { return s_vi_count * (NAT_COUNT_HZ / NAT_VI_HZ); }
-OSTime osGetTime(void) { return (OSTime)s_vi_count * (NAT_COUNT_HZ / NAT_VI_HZ); }
-
-/* ======================================================================== audio interface */
+/* ---- the audio interface: AI_DACRATE / AI_BITRATE and the buffer FIFO */
 int32_t nat_vi_clock = 48681812;
 uint32_t nat_ai_dacrate, nat_ai_bitrate;
 
-/* osAiSetFrequency of the ROM (game/libultra/osAiSetFrequency.c): dacRate = round(clock / frequency) in single precision, the
- * unsigned frequency converted through float; below 0x84 nothing is written and the answer is -1. */
-int32_t osAiSetFrequency(uint32_t frequency)
+/* The AI's two-entry DMA FIFO. A queued buffer plays len / 4 stereo frames at osViClock / (AI_DACRATE + 1) frames per second; when
+ * the playing buffer ends the next queued one starts and the AI interrupt is raised (OS_EVENT_AI). The FIFO full flag is what
+ * __osAiDeviceBusy reads: osAiSetNextBuffer returns -1 then and writes nothing. */
+static uint32_t s_ai_len[2];
+static int s_ai_n;                          /* buffers in the FIFO (0 idle, 2 full) */
+static uint64_t s_ai_end;                   /* COUNT at which the playing buffer ends */
+static uint8_t s_ai_needs_align;            /* hdwrBugFlag: the previous buffer ended on an 8 KB boundary */
+static NatHwHost s_host;
+uint64_t (*nat_ai_len_hook)(uint32_t len, uint64_t now, uint64_t dflt);
+
+void nat_hw_host_set(const NatHwHost *h)
 {
-    float ff = (float)(int32_t)frequency, q, f;
-    uint32_t dac, bit;
-    if ((int32_t)frequency < 0) ff = ff + 4294967296.0f;
-    q = (float)nat_vi_clock / ff;
-    f = q + 0.5f;
-    /* the ROM converts with cvt.w under round-to-zero and faults outside the range */
-    if (!(f > -2147483649.0f && f < 2147483648.0f)) { fprintf(stderr, "nat_platform: osAiSetFrequency: float->int out of range\n"); abort(); }
-    { int32_t w = (int32_t)f; dac = w < 0 ? 0xFFFFFFFFu : (uint32_t)w; }
-    if (dac < 0x84) return -1;
-    bit = (dac / 66) & 0xFF;
-    if ((int32_t)bit > 16) bit = 16;
-    nat_ai_dacrate = dac - 1;
-    nat_ai_bitrate = bit - 1;
-    return nat_vi_clock / (int32_t)dac;
+    if (h) s_host = *h; else memset(&s_host, 0, sizeof s_host);
 }
 
-/* ======================================================================== controllers and rumble */
-static struct { int present, pak, rumble; } s_cont[MAXCONTROLLERS];
-
-void nat_cont_attach(int channel, int present, int pak, int rumble)
+static uint64_t ai_count_len(uint32_t len)
 {
-    if (channel < 0 || channel >= MAXCONTROLLERS) return;
-    s_cont[channel].present = present;
-    s_cont[channel].pak = pak && !rumble;       /* one device in the slot: a rumble pak or a memory pak */
-    s_cont[channel].rumble = rumble;
-    if (!present) { s_cont[channel].pak = s_cont[channel].rumble = 0; }
+    uint64_t clock = (uint32_t)nat_vi_clock;
+    uint64_t d = !clock || !nat_ai_dacrate ? FIELD_COUNTS      /* no rate programmed yet: one field */
+               : len / 4u * (uint64_t)NAT_COUNT_HZ * ((uint64_t)nat_ai_dacrate + 1u) / clock;
+    return nat_ai_len_hook ? nat_ai_len_hook(len, s_count, d) : d;
 }
 
-int32_t osContInit(OSMesgQueue *mq, uint8_t *bitpattern, OSContStatus *status)
+/* osAiSetNextBuffer(buf, size): the DMA address register gets buf - 0x2000 when the hdwrBugFlag is set (the hardware adds the 0x2000
+ * back, so the samples start at buf: the host gets buf), then the flag becomes ((buf + size) & 0x1FFF) == 0. A full FIFO answers -1. */
+int32_t osAiSetNextBuffer(void *buf, uint32_t size)
 {
-    (void)mq;
-    uint8_t bits = 0;
-    for (int i = 0; i < MAXCONTROLLERS; i++) {
-        if (s_cont[i].present) bits |= (uint8_t)(1u << i);
-        if (status) {
-            status[i].type = s_cont[i].present ? CONT_TYPE_NORMAL : 0;
-            status[i].status = (uint8_t)((s_cont[i].pak || s_cont[i].rumble) ? CONT_CARD_ON : 0);
-            status[i].errnum = s_cont[i].present ? 0 : CONT_NO_RESPONSE_ERROR;
+    if (s_ai_n == 2) return -1;
+    s_ai_needs_align = ((((uintptr_t)buf + size) & 0x1FFFu) == 0) ? 1 : 0;
+    s_ai_len[s_ai_n++] = size;
+    if (s_ai_n == 1) s_ai_end = s_count + ai_count_len(size);
+    if (s_host.audio) s_host.audio(s_host.user, buf, size);
+    return 0;
+}
+
+int32_t nat_ai_device_busy(void) { return s_ai_n == 2; }
+int32_t nat_ai_needs_align(void) { return s_ai_needs_align; }
+
+/* ---- the hardware step */
+static int s_sp_pending, s_dp_pending, s_si_pending, s_stop;
+static uint32_t s_sp_type;
+static uint32_t s_compare;                  /* COP0 Compare (__osSetCompare) */
+static int s_compare_armed;
+static uint32_t s_ai_events;
+
+void nat_hw_sp_started(uint32_t task_type) { s_sp_type = task_type; s_sp_pending = 1; }
+void nat_hw_si_started(void) { s_si_pending = 1; }
+void nat_hw_set_compare(uint32_t value) { s_compare = value; s_compare_armed = 1; }
+uint32_t nat_hw_ai_events(void) { return s_ai_events; }
+
+static void post_event_quiet(OSEvent e)
+{
+    pthread_mutex_lock(&g_mu);
+    post_event_locked(e);
+    pthread_mutex_unlock(&g_mu);
+}
+
+/* the VI retrace: the field counter and COUNT, the VI event, then the host's retrace hook (nonzero stops the machine) */
+static void hw_retrace(void)
+{
+    s_field++;
+    s_count = s_count_origin + (uint64_t)s_field * FIELD_COUNTS;
+    post_event_quiet(OS_EVENT_VI);
+    if (s_host.retrace && s_host.retrace(s_host.user, s_field)) s_stop = 1;
+}
+
+static uint64_t next_retrace_count(void) { return s_count_origin + (uint64_t)(s_field + 1) * FIELD_COUNTS; }
+
+/* parks the calling thread, which keeps the processor for good, and wakes the host thread waiting in nat_kernel_run */
+void nat_kernel_halt(void)
+{
+    pthread_mutex_lock(&g_mu);
+    g_halted = 1;
+    pthread_cond_broadcast(&g_done_cv);
+    for (;;) pthread_cond_wait(&host_of(g_cur)->cv, &g_mu);
+}
+
+/* Delivers the next hardware event; called with the processor by the idle thread or a spinning thread. Afterwards a woken
+ * higher-priority thread runs. */
+void nat_hw_step(void)
+{
+    if (s_sp_pending) {
+        s_sp_pending = 0;
+        if (s_sp_type == 1) s_dp_pending = 1;
+        post_event_quiet(OS_EVENT_SP);
+    } else if (s_dp_pending) {
+        s_dp_pending = 0;
+        post_event_quiet(OS_EVENT_DP);
+    } else if (s_si_pending) {
+        s_si_pending = 0;
+        post_event_quiet(OS_EVENT_SI);
+    } else {
+        /* the next of: the end of the AI buffer, COUNT reaches COMPARE (timer interrupt), the VI retrace */
+        uint64_t next_vi = next_retrace_count();
+        uint32_t to_cmp = s_compare - (uint32_t)s_count;
+        if (s_ai_n && s_ai_end <= next_vi && (!s_compare_armed || to_cmp == 0 || s_ai_end <= s_count + to_cmp)) {
+            if (s_ai_end > s_count) s_count = s_ai_end;
+            s_ai_len[0] = s_ai_len[1];
+            s_ai_n--;
+            s_ai_end = s_ai_n ? s_count + ai_count_len(s_ai_len[0]) : 0;
+            s_ai_events++;
+            post_event_quiet(OS_EVENT_AI);
+        } else if (s_compare_armed && to_cmp != 0 && s_count + to_cmp <= next_vi) {
+            s_count += to_cmp;
+            s_compare_armed = 0;
+            post_event_quiet(OS_EVENT_COUNTER);
+        } else {
+            hw_retrace();
         }
     }
-    if (bitpattern) *bitpattern = bits;
+    if (s_stop) nat_kernel_halt();
+    nat_kernel_preempt();
+}
+
+/* the next hardware event, unless it is the VI retrace (0 then, nothing done): RSP / RDP / SI completions, an AI buffer end or the
+ * timer inside the current field */
+int nat_hw_step_in_field(void)
+{
+    if (!s_sp_pending && !s_dp_pending && !s_si_pending) {
+        uint64_t next_vi = next_retrace_count();
+        uint32_t to_cmp = s_compare - (uint32_t)s_count;
+        int ai = s_ai_n && s_ai_end <= next_vi;
+        int cmp = s_compare_armed && to_cmp != 0 && s_count + to_cmp <= next_vi;
+        if (!ai && !cmp) return 0;
+    }
+    nat_hw_step();
+    return 1;
+}
+
+void nat_hw_idle(void)
+{
+    for (;;) nat_hw_step();
+}
+
+/* ======================================================================== running the machine */
+/* The host program's thread waits until the machine halts (the retrace hook asked for it): it leaves the scheduling and the best
+ * runnable thread gets the processor. */
+int nat_kernel_run(void)
+{
+    pthread_mutex_lock(&g_mu);
+    ensure_init();
+    g_main.state = OS_STATE_STOPPED;
+    OSThread *n = pick();
+    if (!n) { g_main.state = OS_STATE_RUNNING; pthread_mutex_unlock(&g_mu); return -1; }
+    dispatch(n);
+    while (!g_halted) pthread_cond_wait(&g_done_cv, &g_mu);
+    pthread_mutex_unlock(&g_mu);
     return 0;
 }
 
-static NatRumbleSink s_sink;
-static void *s_sink_ud;
-static NatRumbleEvent s_rlog[NAT_RUMBLE_LOG];
-static int s_rlog_n;
-static unsigned s_rlog_total;
-
-void nat_rumble_set_sink(NatRumbleSink fn, void *ud) { s_sink = fn; s_sink_ud = ud; }
-void nat_rumble_clear(void) { s_rlog_n = 0; s_rlog_total = 0; }
-int nat_rumble_log(NatRumbleEvent *out, int max)
+int nat_thread_count(void)
 {
-    int n = s_rlog_n < max ? s_rlog_n : max;
-    for (int i = 0; i < n; i++) out[i] = s_rlog[i];
+    int n = 0;
+    pthread_mutex_lock(&g_mu);
+    for (int i = 0; i < g_nall; i++) if (g_all[i]->slot >= 0) n++;
+    pthread_mutex_unlock(&g_mu);
     return n;
 }
 
-int32_t osMotorInit(OSMesgQueue *mq, OSPfs *pfs, int32_t channel)
+void nat_kernel_dump(FILE *f)
 {
-    if (channel < 0 || channel >= MAXCONTROLLERS || !s_cont[channel].present) return PFS_ERR_NOPACK;
-    if (s_cont[channel].pak) return PFS_ERR_DEVICE;
-    if (!s_cont[channel].rumble) return PFS_ERR_NOPACK;
-    pfs->queue = mq;
-    pfs->channel = channel;
-    pfs->status |= PFS_MOTOR_INITIALIZED;
-    return 0;
-}
-
-int32_t __osMotorAccess(OSPfs *pfs, int32_t flag)
-{
-    if (!(pfs->status & PFS_MOTOR_INITIALIZED)) return PFS_ERR_INVALID;
-    if (pfs->channel < 0 || pfs->channel >= MAXCONTROLLERS || !s_cont[pfs->channel].rumble) return PFS_ERR_NOPACK;
-    NatRumbleEvent ev = { pfs->channel, flag };
-    if (s_rlog_n < NAT_RUMBLE_LOG) s_rlog[s_rlog_n++] = ev;
-    s_rlog_total++;
-    if (s_sink) s_sink(pfs->channel, flag != 0, s_sink_ud);
-    return 0;
-}
-
-/* ======================================================================== Controller Pak
- * 32 KB, 128 pages of 256 bytes:  page 0 id block, page 1 inode table (128 big-endian u16: next page, 1 = last page of the file,
- * 3 = free), page 2 its backup, pages 3-4 the directory (16 entries of 32 bytes: game code, company code, start page, status,
- * data sum, ext name, game name), pages 5.. the file data (123 pages). */
-#define PAK_BYTES (PFS_PAGES * PFS_PAGE_SIZE)
-#define PAK_FREE 3u
-#define PAK_EOF 1u
-#define DIR_ENTRY 32
-static uint8_t *s_pak[MAXCONTROLLERS];
-
-static uint16_t rd16(const uint8_t *p) { return (uint16_t)(p[0] << 8 | p[1]); }
-static uint32_t rd32(const uint8_t *p) { return (uint32_t)p[0] << 24 | (uint32_t)p[1] << 16 | (uint32_t)p[2] << 8 | p[3]; }
-static void wr16(uint8_t *p, uint16_t v) { p[0] = (uint8_t)(v >> 8); p[1] = (uint8_t)v; }
-static void wr32(uint8_t *p, uint32_t v) { p[0] = (uint8_t)(v >> 24); p[1] = (uint8_t)(v >> 16); p[2] = (uint8_t)(v >> 8); p[3] = (uint8_t)v; }
-
-static uint8_t *inode(uint8_t *img) { return img + 1 * PFS_PAGE_SIZE; }
-static uint8_t *inode_bak(uint8_t *img) { return img + 2 * PFS_PAGE_SIZE; }
-static uint8_t *dir(uint8_t *img, int i) { return img + 3 * PFS_PAGE_SIZE + i * DIR_ENTRY; }
-static uint16_t inode_get(uint8_t *img, int page) { return rd16(inode(img) + 2 * page); }
-static void inode_set(uint8_t *img, int page, uint16_t v) { wr16(inode(img) + 2 * page, v); wr16(inode_bak(img) + 2 * page, v); }
-static int dir_used(uint8_t *img, int i) { return dir(img, i)[8] != 0; }
-
-int nat_pak_attach(int channel, int present)
-{
-    if (channel < 0 || channel >= MAXCONTROLLERS) return -1;
-    free(s_pak[channel]);
-    s_pak[channel] = NULL;
-    if (present) {
-        s_pak[channel] = (uint8_t *)calloc(1, PAK_BYTES);
-        if (!s_pak[channel]) return -1;
-        s_cont[channel].present = 1;
-        s_cont[channel].pak = 1;
-        s_cont[channel].rumble = 0;
-    } else {
-        s_cont[channel].pak = 0;
+    static const char *sn[] = { "?", "stopped", "runnable", "?", "running", "?", "?", "?", "waiting" };
+    pthread_mutex_lock(&g_mu);
+    for (int i = 0; i < g_nall; i++) {
+        OSThread *t = g_all[i];
+        if (t->slot < 0) continue;
+        fprintf(f, "THREAD T%d(pri %d) state=%s", t->id, t->priority, t->state <= 8 ? sn[t->state] : "?");
+        if (t->state == OS_STATE_WAITING && t->queue)
+            fprintf(f, " on queue %p (%s)", (void *)t->queue, q_has(t->queue->fullqueue, t) ? "send, full" : "recv, empty");
+        fprintf(f, "\n");
     }
-    return 0;
+    pthread_mutex_unlock(&g_mu);
 }
 
-const uint8_t *nat_pak_image(int channel) { return channel >= 0 && channel < MAXCONTROLLERS ? s_pak[channel] : NULL; }
-
-int nat_pak_save(int channel, const char *path)
+const char *nat_thread_name(const OSThread *t)
 {
-    if (!nat_pak_image(channel)) return -1;
-    FILE *f = fopen(path, "wb");
-    if (!f) return -1;
-    size_t n = fwrite(s_pak[channel], 1, PAK_BYTES, f);
-    int rc = fclose(f);
-    return n == PAK_BYTES && rc == 0 ? 0 : -1;
-}
-
-int nat_pak_load(int channel, const char *path)
-{
-    if (channel < 0 || channel >= MAXCONTROLLERS) return -1;
-    FILE *f = fopen(path, "rb");
-    if (!f) return -1;
-    uint8_t *img = (uint8_t *)malloc(PAK_BYTES);
-    if (!img || fread(img, 1, PAK_BYTES, f) != PAK_BYTES) { free(img); fclose(f); return -1; }
-    fclose(f);
-    free(s_pak[channel]);
-    s_pak[channel] = img;
-    s_cont[channel].present = 1;
-    s_cont[channel].pak = 1;
-    s_cont[channel].rumble = 0;
-    return 0;
-}
-
-static const uint8_t ID_MAGIC[4] = { 'R', 'S', 'H', 'P' };
-static int id_valid(const uint8_t *img)
-{
-    if (memcmp(img, ID_MAGIC, 4) != 0) return 0;
-    uint16_t sum = 0;
-    for (int i = 0; i < 6; i++) sum = (uint16_t)(sum + img[i]);
-    return rd16(img + 6) == sum && rd16(img + 8) == (uint16_t)~sum;
-}
-static void format_pak(uint8_t *img)
-{
-    memset(img, 0, PAK_BYTES);
-    memcpy(img, ID_MAGIC, 4);
-    img[4] = 1;                                     /* version */
-    img[5] = 1;                                     /* banks */
-    uint16_t sum = 0;
-    for (int i = 0; i < 6; i++) sum = (uint16_t)(sum + img[i]);
-    wr16(img + 6, sum);
-    wr16(img + 8, (uint16_t)~sum);
-    for (int p = PFS_FIRST_DATA_PAGE; p < PFS_PAGES; p++) inode_set(img, p, PAK_FREE);
-}
-
-static uint8_t *pak_of(OSPfs *pfs)
-{
-    if (!pfs || pfs->channel < 0 || pfs->channel >= MAXCONTROLLERS) return NULL;
-    return s_pak[pfs->channel];
-}
-
-int32_t osPfsInitPak(OSMesgQueue *mq, OSPfs *pfs, int32_t channel)
-{
-    if (channel < 0 || channel >= MAXCONTROLLERS || !s_cont[channel].present || !s_pak[channel]) return PFS_ERR_NOPACK;
-    uint8_t *img = s_pak[channel];
-    int fresh = 1;
-    for (int i = 0; i < PAK_BYTES; i++) if (img[i]) { fresh = 0; break; }
-    pfs->queue = mq;
-    pfs->channel = channel;
-    pfs->status = 0;
-    if (fresh) format_pak(img);                     /* a new pak is formatted on first use */
-    if (!id_valid(img)) { pfs->status |= PFS_ID_BROKEN; return PFS_ERR_INCONSISTENT; }
-    memcpy(pfs->id, img, 32);
-    memset(pfs->label, 0, sizeof pfs->label);
-    pfs->version = img[4];
-    pfs->banks = img[5];
-    pfs->activebank = 0;
-    pfs->inode_table = 1;
-    pfs->minode_table = 2;
-    pfs->dir_table = 3;
-    pfs->dir_size = 2;
-    pfs->inode_start_page = PFS_FIRST_DATA_PAGE;
-    pfs->status |= PFS_INITIALIZED;
-    return 0;
-}
-
-int32_t osPfsRepairId(OSPfs *pfs)
-{
-    uint8_t *img = pak_of(pfs);
-    if (!img) return PFS_ERR_NOPACK;
-    if (!id_valid(img)) {
-        uint8_t keep[PAK_BYTES - PFS_PAGE_SIZE];
-        memcpy(keep, img + PFS_PAGE_SIZE, sizeof keep);
-        format_pak(img);
-        memcpy(img + PFS_PAGE_SIZE, keep, sizeof keep);
-    }
-    pfs->status &= ~PFS_ID_BROKEN;
-    memcpy(pfs->id, img, 32);
-    pfs->status |= PFS_INITIALIZED;
-    return 0;
-}
-
-static int32_t check(OSPfs *pfs, uint8_t **img)
-{
-    *img = pak_of(pfs);
-    if (!*img) return PFS_ERR_NOPACK;
-    if (!(pfs->status & PFS_INITIALIZED)) return PFS_ERR_INVALID;
-    return 0;
-}
-
-static int chain_pages(uint8_t *img, int start)
-{
-    int n = 0;
-    for (int p = start; p >= PFS_FIRST_DATA_PAGE && p < PFS_PAGES && n <= PFS_PAGES; ) {
-        n++;
-        uint16_t nx = inode_get(img, p);
-        if (nx == PAK_EOF) return n;
-        p = nx;
-    }
-    return -1;                                      /* broken chain */
-}
-
-static int free_pages(uint8_t *img)
-{
-    int n = 0;
-    for (int p = PFS_FIRST_DATA_PAGE; p < PFS_PAGES; p++) if (inode_get(img, p) == PAK_FREE) n++;
-    return n;
-}
-
-int32_t osPfsFreeBlocks(OSPfs *pfs, int32_t *bytes_not_used)
-{
-    uint8_t *img;
-    int32_t rc = check(pfs, &img);
-    if (rc) return rc;
-    *bytes_not_used = free_pages(img) * PFS_PAGE_SIZE;
-    return 0;
-}
-
-int32_t osPfsFileState(OSPfs *pfs, int32_t file_no, OSPfsState *state)
-{
-    uint8_t *img;
-    int32_t rc = check(pfs, &img);
-    if (rc) return rc;
-    if (file_no < 0 || file_no >= PFS_MAX_FILES || !dir_used(img, file_no)) return PFS_ERR_INVALID;
-    const uint8_t *d = dir(img, file_no);
-    int pages = chain_pages(img, rd16(d + 6));
-    if (pages < 0) return PFS_ERR_INCONSISTENT;
-    state->file_size = (uint32_t)pages * PFS_PAGE_SIZE;
-    state->game_code = rd32(d);
-    state->company_code = rd16(d + 4);
-    memcpy(state->ext_name, d + 12, 4);
-    memcpy(state->game_name, d + 16, 16);
-    return 0;
-}
-
-static int find_file(uint8_t *img, uint16_t company, uint32_t game, const uint8_t *game_name, const uint8_t *ext_name)
-{
-    for (int i = 0; i < PFS_MAX_FILES; i++) {
-        const uint8_t *d = dir(img, i);
-        if (!d[8]) continue;
-        if (rd32(d) != game || rd16(d + 4) != company) continue;
-        if (game_name && memcmp(d + 16, game_name, 16) != 0) continue;
-        if (ext_name && memcmp(d + 12, ext_name, 4) != 0) continue;
-        return i;
-    }
-    return -1;
-}
-
-int32_t osPfsDeleteFile(OSPfs *pfs, uint16_t company_code, uint32_t game_code, uint8_t *game_name, uint8_t *ext_name)
-{
-    uint8_t *img;
-    int32_t rc = check(pfs, &img);
-    if (rc) return rc;
-    if (company_code == 0 || game_code == 0) return PFS_ERR_INVALID;
-    int i = find_file(img, company_code, game_code, game_name, ext_name);
-    if (i < 0) return PFS_ERR_INVALID;
-    uint8_t *d = dir(img, i);
-    for (int p = rd16(d + 6), n = 0; p >= PFS_FIRST_DATA_PAGE && p < PFS_PAGES && n < PFS_PAGES; n++) {
-        uint16_t nx = inode_get(img, p);
-        inode_set(img, p, PAK_FREE);
-        if (nx == PAK_EOF) break;
-        p = nx;
-    }
-    memset(d, 0, DIR_ENTRY);
-    return 0;
-}
-
-int32_t osPfsAllocateFile(OSPfs *pfs, uint16_t company_code, uint32_t game_code, uint8_t *game_name, uint8_t *ext_name,
-                          int32_t nbytes, int32_t *file_no)
-{
-    uint8_t *img;
-    int32_t rc = check(pfs, &img);
-    if (rc) return rc;
-    if (company_code == 0 || game_code == 0 || nbytes <= 0) return PFS_ERR_INVALID;
-    int existing = find_file(img, company_code, game_code, game_name, ext_name);
-    if (existing >= 0) { *file_no = existing; return PFS_ERR_EXIST; }
-    int64_t need64 = ((int64_t)nbytes + PFS_PAGE_SIZE - 1) / PFS_PAGE_SIZE;       /* 64 bits: a size near INT_MAX must not overflow */
-    int need = need64 > PFS_PAGES ? PFS_PAGES : (int)need64;                      /* more than the pak holds is DATA_FULL below */
-    if (need > free_pages(img)) return PFS_DATA_FULL;
-    int slot = -1;
-    for (int i = 0; i < PFS_MAX_FILES; i++) if (!dir_used(img, i)) { slot = i; break; }
-    if (slot < 0) return PFS_DIR_FULL;
-    int first = -1, prev = -1;
-    for (int p = PFS_FIRST_DATA_PAGE, left = need; p < PFS_PAGES && left; p++) {
-        if (inode_get(img, p) != PAK_FREE) continue;
-        if (prev >= 0) inode_set(img, prev, (uint16_t)p); else first = p;
-        inode_set(img, p, PAK_EOF);                 /* the last page so far; the next allocated page relinks it */
-        memset(img + p * PFS_PAGE_SIZE, 0, PFS_PAGE_SIZE);
-        prev = p;
-        left--;
-    }
-    uint8_t *d = dir(img, slot);
-    memset(d, 0, DIR_ENTRY);
-    wr32(d, game_code);
-    wr16(d + 4, company_code);
-    wr16(d + 6, (uint16_t)first);
-    d[8] = 1;
-    if (ext_name) memcpy(d + 12, ext_name, 4);
-    if (game_name) memcpy(d + 16, game_name, 16);
-    *file_no = slot;
-    return 0;
-}
-
-int32_t osPfsReadWriteFile(OSPfs *pfs, int32_t file_no, uint8_t flag, int32_t offset, int32_t nbytes, uint8_t *buffer)
-{
-    uint8_t *img;
-    int32_t rc = check(pfs, &img);
-    if (rc) return rc;
-    if (file_no < 0 || file_no >= PFS_MAX_FILES || !dir_used(img, file_no)) return PFS_ERR_INVALID;
-    if (flag != PFS_READ && flag != PFS_WRITE) return PFS_ERR_INVALID;
-    if (offset < 0 || nbytes <= 0 || (offset & 31) || (nbytes & 31) || !buffer) return PFS_ERR_INVALID;
-    int pages = chain_pages(img, rd16(dir(img, file_no) + 6));
-    if (pages < 0) return PFS_ERR_INCONSISTENT;
-    if ((int64_t)offset + nbytes > (int64_t)pages * PFS_PAGE_SIZE) return PFS_ERR_INVALID;
-    int page = rd16(dir(img, file_no) + 6);
-    for (int skip = offset / PFS_PAGE_SIZE; skip > 0; skip--) page = inode_get(img, page);
-    int in_page = offset % PFS_PAGE_SIZE;
-    while (nbytes > 0) {
-        int n = PFS_PAGE_SIZE - in_page;
-        if (n > nbytes) n = nbytes;
-        if (flag == PFS_WRITE) memcpy(img + page * PFS_PAGE_SIZE + in_page, buffer, (size_t)n);
-        else memcpy(buffer, img + page * PFS_PAGE_SIZE + in_page, (size_t)n);
-        buffer += n;
-        nbytes -= n;
-        in_page = 0;
-        if (nbytes > 0) page = inode_get(img, page);
-    }
-    return 0;
+    static char b[8][32];
+    static int k;
+    char *s = b[k++ & 7];
+    if (!t) return "boot";
+    snprintf(s, 32, "T%d(pri %d)", t->id, t->priority);
+    return s;
 }

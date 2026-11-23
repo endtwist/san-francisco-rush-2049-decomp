@@ -26,7 +26,7 @@ root	gViewportOffsetXExtra		0x8002AFF8	0	8	49	8	be	struct	gViewportOffsetXExtra_
 root	t_mask		0x8002B184	0	2	18	2	be	struct	t_mask_t			
 root	t_lbits		0x8002B1A8	0	4	1	4	be	u32				1
 root	t_dbits		0x8002B1AC	0	68	1	68	be	struct	t_dbits_t			
-root	unk_8002B1B0		0x8002B1B0	0	80	1	80	be	struct	unk_8002B1B0_t			
+root	vi_mode_table		0x8002B1B0	0	80	20	80	be	struct	OSViMode			
 root	gViMgrState		0x8002C330	0	4	1	4	be	u32				2
 root	vi_mgr		0x8002C334	0	24	1	24	be	struct	vi_mgr_t			
 root	gViMgrEventCount		0x8002C34C	0	4	1	4	be	u32				1
@@ -49,7 +49,7 @@ root	vinext		0x8002C464	0	4	1	4	be	ptr				18
 root	__osPiInitialized_n		0x8002C4A0	0	4	1	4	be	u32				2
 root	__osSiInitialized		0x8002C4B0	0	4	1	4	be	u32				2
 root	__osContLastChannel		0x8002C4C0	0	4	1	4	be	s32				2
-root	unk_8002C584		0x8002C584	0	4	1	4	be	u32				1
+root	vi_default_modes		0x8002C4E0	0	80	3	80	be	struct	OSViMode			
 root	arr_8002C5D0		0x8002C5D0	0	2	6	2	be	u16				1
 root	hw_8002C5DC		0x8002C5DC	0	4	1	4	be	struct	hw_8002C5DC_t			
 root	snd_engine		0x8002C630	0	1	1	1	be	struct	snd_engine_t			
@@ -92,6 +92,10 @@ root	arr_8002E870		0x8002E870	0	4	28	4	be	f32				1
 root	gfxtime		0x8002E8E0	0	8	1	8	be	u64				2
 root	sched		0x8002E8E8	0	644	1	644	be	struct	OSSched			
 root	gc_aud_sched		0x8002E8EB	0	641	1	641	be	struct	gc_aud_sched_t			
+root	unk_8002E92C		0x8002E92C	0	172	1	172	be	struct	unk_8002E92C_t			
+root	unk_8002E930		0x8002E930	0	4	1	4	be	u32				1
+root	unk_8002E968		0x8002E968	0	4	1	4	be	u32				1
+root	unk_8002EA88		0x8002EA88	0	64	1	64	be	struct	unk_8002EA88_t			
 root	taskcount		0x8002EB70	0	2	1	2	be	s16				13
 root	audiotime		0x8002EB78	0	8	1	8	be	u64				1
 root	retracetime		0x8002EB80	0	8	1	8	be	u64				2
@@ -12974,12 +12978,6 @@ member	gViewportOffsetXExtra_t	unk_0	0x0	0	4	1	4	be	u32		unk_2:u16@0,raw_1:u8@2,
 member	gViewportOffsetXExtra_t	unk_4	0x4	4	4	1	4	be	u32		unk_6:u16@0,raw_5:u8@2,raw_4:u8@3		46
 member	t_mask_t	mask	0x0	0	2	1	2	be	u16			N4b.tsv	7
 member	t_dbits_t	unk_0	0x0	0	4	1	4	be	u32			ours boot/boot_inflate.c:61 (T_DBITS)	1
-member	t_dbits_t	unk_1C	0x20	4	4	1	4	be	u32			rec H4	3
-member	t_dbits_t	comregs_xscale	0x24	8	4	1	4	be	u32			rec H4	13
-member	t_dbits_t	unk_28	0x2C	12	4	1	4	be	u32			rec H4	3
-member	t_dbits_t	unk_2C	0x30	16	4	1	4	be	u32			rec H4	3
-member	t_dbits_t	unk_30	0x34	20	4	1	4	be	u32			rec H4	3
-member	t_dbits_t	unk_3C	0x40	24	4	1	4	be	u32			rec H4	3
 member	vi_mgr_t	thread	0x0	0	4	1	4	be	u32			N4.tsv	1
 member	vi_mgr_t	cmd_queue	0x4	4	4	1	4	be	u32			N4.tsv	1
 member	vi_mgr_t	evt_queue	0x8	8	4	1	4	be	u32			N4.tsv	1
@@ -40714,22 +40712,47 @@ member	OSScTask	rdp_buffer	0x38	24	4	1	4	be	u32			heap_types.spec	20
 member	OSScTask	rdp_size	0x3C	32	4	1	4	be	ptr	OSScSize		heap_types.spec	20
 member	OSScTask	reply_queue	0x50	40	4	1	4	be	u32			heap_types.spec	20
 member	OSScTask	reply_msg	0x54	44	4	1	4	be	u32			heap_types.spec	20
+member	OSScClient	next	0x0	0	4	1	4	be	ptr	OSScClient		heap_types.spec	20
+member	OSScClient	queue	0x4	8	4	1	4	be	ptr			heap_types.spec	20
 member	OSSched	retrace_msg	0x0	0	2	1	2	be	u16			heap_types.spec	20
 member	OSSched	prenmi_msg	0x20	2	2	1	2	be	u16			heap_types.spec	20
-member	OSSched	interrupt_queue	0x40	4	4	6	4	be	u32			heap_types.spec	20
-member	OSSched	interrupt_slots	0x58	28	4	8	4	be	u32			heap_types.spec	20
-member	OSSched	command_queue	0x78	60	4	6	4	be	u32			heap_types.spec	20
-member	OSSched	command_slots	0x90	84	4	8	4	be	u32			heap_types.spec	20
-member	OSSched	thread	0xB0	116	4	108	4	be	u32			heap_types.spec	20
-member	OSSched	client_list	0x260	548	4	1	4	be	u32			heap_types.spec	20
-member	OSSched	audio_head	0x264	552	4	1	4	be	ptr	OSScTask		heap_types.spec	20
-member	OSSched	gfx_head	0x268	560	4	1	4	be	ptr	OSScTask		heap_types.spec	20
-member	OSSched	audio_tail	0x26C	568	4	1	4	be	ptr	OSScTask		heap_types.spec	20
-member	OSSched	gfx_tail	0x270	576	4	1	4	be	ptr	OSScTask		heap_types.spec	20
-member	OSSched	rsp_task	0x274	584	4	1	4	be	ptr	OSScTask		heap_types.spec	20
-member	OSSched	rdp_task	0x278	592	4	1	4	be	ptr	OSScTask		heap_types.spec	20
-member	OSSched	retrace_count	0x27C	600	4	1	4	be	u32			heap_types.spec	20
-member	OSSched	audio_pending	0x280	604	4	1	4	be	u32			heap_types.spec	20
+member	OSSched	interrupt_queue	0x40	8	4	1	4	be	ptr			heap_types.spec	20
+member	OSSched	command_queue	0x78	16	4	1	4	be	ptr			heap_types.spec	20
+member	OSSched	thread	0xB0	24	4	1	4	be	ptr			heap_types.spec	20
+member	OSSched	client_list	0x260	32	4	1	4	be	ptr	OSScClient		heap_types.spec	20
+member	OSSched	audio_head	0x264	40	4	1	4	be	ptr	OSScTask		heap_types.spec	20
+member	OSSched	gfx_head	0x268	48	4	1	4	be	ptr	OSScTask		heap_types.spec	20
+member	OSSched	audio_tail	0x26C	56	4	1	4	be	ptr	OSScTask		heap_types.spec	20
+member	OSSched	gfx_tail	0x270	64	4	1	4	be	ptr	OSScTask		heap_types.spec	20
+member	OSSched	rsp_task	0x274	72	4	1	4	be	ptr	OSScTask		heap_types.spec	20
+member	OSSched	rdp_task	0x278	80	4	1	4	be	ptr	OSScTask		heap_types.spec	20
+member	OSSched	retrace_count	0x27C	88	4	1	4	be	u32			heap_types.spec	20
+member	OSSched	audio_pending	0x280	92	4	1	4	be	u32			heap_types.spec	20
+member	OSViFieldRegs	origin	0x0	0	4	1	4	be	u32			heap_types.spec	20
+member	OSViFieldRegs	y_scale	0x4	4	4	1	4	be	u32			heap_types.spec	20
+member	OSViFieldRegs	v_start	0x8	8	4	1	4	be	u32			heap_types.spec	20
+member	OSViFieldRegs	v_burst	0xC	12	4	1	4	be	u32			heap_types.spec	20
+member	OSViFieldRegs	v_intr	0x10	16	4	1	4	be	u32			heap_types.spec	20
+member	OSViMode	type	0x0	0	4	1	4	be	u32			heap_types.spec	20
+member	OSViMode	ctrl	0x4	4	4	1	4	be	u32			heap_types.spec	20
+member	OSViMode	width	0x8	8	4	1	4	be	u32			heap_types.spec	20
+member	OSViMode	burst	0xC	12	4	1	4	be	u32			heap_types.spec	20
+member	OSViMode	v_sync	0x10	16	4	1	4	be	u32			heap_types.spec	20
+member	OSViMode	h_sync	0x14	20	4	1	4	be	u32			heap_types.spec	20
+member	OSViMode	leap	0x18	24	4	1	4	be	u32			heap_types.spec	20
+member	OSViMode	h_start	0x1C	28	4	1	4	be	u32			heap_types.spec	20
+member	OSViMode	x_scale	0x20	32	4	1	4	be	u32			heap_types.spec	20
+member	OSViMode	v_current	0x24	36	4	1	4	be	u32			heap_types.spec	20
+member	OSViMode	field[0].origin	0x28	40	4	1	4	be	u32			heap_types.spec	20
+member	OSViMode	field[0].y_scale	0x2C	44	4	1	4	be	u32			heap_types.spec	20
+member	OSViMode	field[0].v_start	0x30	48	4	1	4	be	u32			heap_types.spec	20
+member	OSViMode	field[0].v_burst	0x34	52	4	1	4	be	u32			heap_types.spec	20
+member	OSViMode	field[0].v_intr	0x38	56	4	1	4	be	u32			heap_types.spec	20
+member	OSViMode	field[1].origin	0x3C	60	4	1	4	be	u32			heap_types.spec	20
+member	OSViMode	field[1].y_scale	0x40	64	4	1	4	be	u32			heap_types.spec	20
+member	OSViMode	field[1].v_start	0x44	68	4	1	4	be	u32			heap_types.spec	20
+member	OSViMode	field[1].v_burst	0x48	72	4	1	4	be	u32			heap_types.spec	20
+member	OSViMode	field[1].v_intr	0x4C	76	4	1	4	be	u32			heap_types.spec	20
 member	CarSelectElement	kind	0x0	0	4	1	4	be	u32			heap_types.spec	20
 member	CarSelectElement	node	0x4	4	4	1	4	be	s32			heap_types.spec	20
 member	CarSelectElement	level	0x8	8	4	1	4	be	f32			heap_types.spec	20
@@ -41078,15 +41101,31 @@ member	RandomName	name	0x0	0	4	1	4	be	ptr			heap_types.spec	20
 member	WorldHdrEntry	first	0x0	0	4	1	4	be	u32			heap_types.spec	20
 member	WorldHdrEntry	name	0x4	4	1	16	1	be	u8			heap_types.spec	20
 member	WorldHdr	count	0x0	0	4	1	4	be	s32			heap_types.spec	20
-member	unk_8002B1B0_t	unk_0	0x0	0	1	1	1	be	u8			access trace	35
-member	unk_8002B1B0_t	unk_1	0x1	1	1	1	1	be	u8			access trace	35
-member	unk_8002B1B0_t	unk_2	0x2	2	1	1	1	be	u8			access trace	35
-member	unk_8002B1B0_t	unk_3	0x3	3	1	1	1	be	u8			access trace	35
-member	unk_8002B1B0_t	unk_4_	0x4	4	4	1	4	be	u32		unk_7:u8@0,unk_6:u8@1,unk_5:u8@2,unk_4:u8@3	access trace	133
-member	unk_8002B1B0_t	unk_8	0x8	8	1	20	1	be	u8			access trace	700
-member	unk_8002B1B0_t	unk_24	0x24	28	1	4	1	be	u8			access trace	140
-member	unk_8002B1B0_t	unk_34	0x34	32	1	8	1	be	u8			access trace	280
-member	unk_8002B1B0_t	unk_40	0x40	40	1	16	1	be	u8			access trace	560
+member	unk_8002E92C_t	unk_0	0x0	0	4	1	4	be	u32			access trace	562886
+member	unk_8002E92C_t	unk_8	0x8	4	4	1	4	be	s32			access trace	2251478
+member	unk_8002E92C_t	unk_C	0xC	8	4	1	4	be	s32			access trace	2251478
+member	unk_8002E92C_t	unk_10	0x10	12	4	9	4	be	u32			access trace	2251478
+member	unk_8002E92C_t	unk_38	0x38	48	4	1	4	be	u32			access trace	211029
+member	unk_8002E92C_t	unk_40	0x40	52	4	1	4	be	s32			access trace	844070
+member	unk_8002E92C_t	unk_44	0x44	56	4	1	4	be	s32			access trace	844110
+member	unk_8002E92C_t	unk_48	0x48	60	4	9	4	be	u32			access trace	844090
+member	unk_8002E92C_t	unk_70	0x70	96	4	1	4	be	s32			access trace	22
+member	unk_8002E92C_t	unk_74	0x74	100	4	1	4	be	u32			access trace	22
+member	unk_8002E92C_t	unk_78	0x78	104	4	1	4	be	u32			access trace	22
+member	unk_8002E92C_t	unk_7C	0x7C	108	2	1	2	be	u16			access trace	1969548
+member	unk_8002E92C_t	unk_7E	0x7E	110	2	1	2	be	u16			access trace	22
+member	unk_8002E92C_t	unk_80	0x80	112	4	1	4	be	s32			access trace	22
+member	unk_8002E92C_t	unk_84	0x84	116	4	1	4	be	u32			access trace	22
+member	unk_8002E92C_t	unk_A4	0xA4	120	4	1	4	be	s32			access trace	22
+member	unk_8002E92C_t	unk_A8	0xA8	124	4	1	4	be	u32			access trace	22
+member	unk_8002EA88_t	unk_0	0x0	0	4	1	4	be	s32			access trace	22
+member	unk_8002EA88_t	unk_4	0x4	4	4	1	4	be	u32			access trace	22
+member	unk_8002EA88_t	unk_10	0x10	8	4	1	4	be	s32			access trace	22
+member	unk_8002EA88_t	unk_14	0x14	12	4	1	4	be	u32			access trace	22
+member	unk_8002EA88_t	unk_28	0x28	16	4	1	4	be	u32			access trace	22
+member	unk_8002EA88_t	unk_2C	0x2C	20	4	1	4	be	u32			access trace	22
+member	unk_8002EA88_t	unk_38	0x38	24	4	1	4	be	u32			access trace	22
+member	unk_8002EA88_t	unk_3C	0x3C	28	4	1	4	be	u32			access trace	22
 member	unk_8002EC00_t	unk_0	0x0	0	1	4	1	be	u8			access trace	88
 member	unk_8002EC00_t	unk_C	0xC	4	1	16	1	be	u8			access trace	352
 member	unk_8002EC00_t	unk_24	0x24	20	1	4	1	be	u8			access trace	88

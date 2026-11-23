@@ -33,6 +33,7 @@
 
 #include <stddef.h>
 #include <stdint.h>
+#include <stdio.h>
 
 typedef void *OSMesg;
 typedef int32_t OSPri;
@@ -61,6 +62,7 @@ typedef struct OSThread {
     void *host;                         /* the scheduler's record of the thread (platform-private) */
     uint64_t seq;                       /* order of becoming runnable: FIFO among equal priorities */
     int32_t wake;                       /* result of a blocking call that was woken without its message (-1: deadlock break) */
+    int32_t slot;                       /* the order the threads were first created in (the host program's own thread: -1) */
 } OSThread;
 
 void osCreateThread(OSThread *t, int32_t id, void (*entry)(void *), void *arg, void *stack_top, int32_t pri);
@@ -72,6 +74,21 @@ int32_t osGetThreadId(OSThread *t);             /* NULL: the calling thread */
 int32_t osGetThreadPri(OSThread *t);
 void osSetThreadPri(OSThread *t, int32_t pri);
 OSThread *nat_thread_current(void);             /* the running thread (the implicit host thread before any start) */
+
+/* the host's view of the switches: a program that keeps per-thread state outside the OSThread (the emulated runtime's frame
+ * pointers) saves and restores it here. All three run with the scheduler locked: they must not call the os* functions. */
+typedef struct NatKernelHooks {
+    void (*thread_start)(OSThread *t);  /* on the new host thread, before the entry function */
+    void (*thread_save)(OSThread *t);   /* the processor leaves t */
+    void (*thread_load)(OSThread *t);   /* the processor is back at t */
+} NatKernelHooks;
+void nat_kernel_set_hooks(const NatKernelHooks *h);
+void nat_kernel_preempt(void);                  /* the running thread yields to a runnable thread of higher priority, if any */
+int nat_kernel_run(void);                       /* the host thread leaves the scheduling and waits until nat_kernel_halt; -1: no thread to run */
+void nat_kernel_halt(void) __attribute__((noreturn));   /* the calling thread keeps the processor for good; nat_kernel_run returns */
+int nat_thread_count(void);                     /* the threads created so far */
+void nat_kernel_dump(FILE *f);                  /* every thread: state, the queue it waits on */
+const char *nat_thread_name(const OSThread *t); /* "T<id>(pri <priority>)", "boot" for NULL */
 
 /* ---- message queues */
 #define OS_MESG_NOBLOCK 0
@@ -128,11 +145,33 @@ int32_t osRecvMesg(OSMesgQueue *mq, OSMesg *msg, int32_t flag);
 
 void osSetEventMesg(OSEvent e, OSMesgQueue *mq, OSMesg m);
 void osViSetEvent(OSMesgQueue *mq, OSMesg m, uint32_t retraceCount);
-void nat_post_event(OSEvent e);                 /* deliver event e to the queue registered with osSetEventMesg */
+extern void (*nat_vi_set_event_hook)(OSMesgQueue *mq, OSMesg m, uint32_t retraceCount);   /* the video manager (nat_hw.c) takes the retrace message of its context instead */
+void nat_post_event(OSEvent e);                 /* deliver event e to the queue registered with osSetEventMesg (a waiting thread becomes runnable, none runs) */
 void nat_vi_retrace(void);                      /* the host shell calls this once per 60 Hz field */
+void nat_vi_event(OSMesgQueue **mq, OSMesg *msg, uint32_t *retrace_count);   /* what osViSetEvent stored */
 uint32_t nat_vi_count(void);
-uint32_t osGetCount(void);                      /* retraces * 781250: deterministic */
-OSTime osGetTime(void);
+uint32_t osGetCount(void);                      /* COUNT: the origin plus retraces * 781250, deterministic */
+OSTime osGetTime(void);                         /* the same as 64 bits */
+void nat_clock_set_origin(uint64_t origin);     /* COUNT at the start of field 0 (default 0) */
+
+/* ---- the hardware time of a machine that runs game threads: the processor is infinitely fast, time passes in nat_hw_step */
+typedef struct NatHwHost {
+    int (*retrace)(void *user, uint32_t field);                 /* after every VI retrace event; nonzero stops the machine */
+    void (*audio)(void *user, const void *buf, uint32_t len);   /* osAiSetNextBuffer */
+    void *user;
+} NatHwHost;
+void nat_hw_host_set(const NatHwHost *h);
+extern uint64_t (*nat_ai_len_hook)(uint32_t len, uint64_t now, uint64_t dflt);   /* tools/sbs: the COUNT ticks a buffer plays (dflt: the model); NULL otherwise */
+void nat_hw_step(void);                         /* deliver the next hardware event; afterwards a woken higher-priority thread runs */
+int nat_hw_step_in_field(void);                 /* the same, unless the next event is the VI retrace (0: nothing done) */
+void nat_hw_idle(void) __attribute__((noreturn));   /* the idle thread's loop */
+void nat_hw_sp_started(uint32_t task_type);     /* an RSP task started: its completion is the next event (a graphics task's RDP part follows) */
+void nat_hw_si_started(void);                   /* an SI transfer started */
+void nat_hw_set_compare(uint32_t value);        /* COP0 Compare */
+uint32_t nat_hw_ai_events(void);                /* AI buffer ends delivered so far */
+int32_t osAiSetNextBuffer(void *buf, uint32_t size);   /* -1 when the two-entry FIFO is full */
+int32_t nat_ai_device_busy(void);               /* __osAiDeviceBusy */
+int32_t nat_ai_needs_align(void);               /* the flag the last osAiSetNextBuffer left (hdwrBugFlag) */
 
 /* ---- audio interface */
 extern int32_t nat_vi_clock;                    /* osViClock (default NTSC 48681812) */

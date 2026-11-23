@@ -3357,15 +3357,18 @@ struct OSScTask 88 heap
 #   The scheduler (OSSched, 0x284 bytes at 0x8002E8E8): the retrace message (type 1) and the pre-NMI message (type 4) it hands to its clients, the interrupt
 #   queue (OSMesgQueue, 24 bytes) with its 8 slots, the command queue with its 8 slots, the scheduler thread (OSThread, 432 bytes), the client list head,
 #   the audio and graphics task lists (head and tail), the tasks the RSP and RDP are running, the retrace count and the audio flag (1: an audio task is queued).
+#   rest lane L01: the scheduler's two queues and its thread are platform objects (nat_platform.h: OSMesgQueue with its slot buffer, OSThread) that bs_create_scheduler makes and the
+#   members point at; a client of the scheduler (OSScClient: the next client, the queue its retrace message goes to) is the caller's own record.
+struct OSScClient 8
+  next   0x00 ptr OSScClient
+  queue  0x04 ptr ext:OSMesgQueue
 struct OSSched 644
   retrace_msg      0x000 u16
   prenmi_msg       0x020 u16
-  interrupt_queue  0x040 u32[6]
-  interrupt_slots  0x058 u32[8]
-  command_queue    0x078 u32[6]
-  command_slots    0x090 u32[8]
-  thread           0x0B0 u32[108]
-  client_list      0x260 u32
+  interrupt_queue  0x040 ptr ext:OSMesgQueue
+  command_queue    0x078 ptr ext:OSMesgQueue
+  thread           0x0B0 ptr ext:OSThread
+  client_list      0x260 ptr OSScClient
   audio_head       0x264 ptr OSScTask
   gfx_head         0x268 ptr OSScTask
   audio_tail       0x26C ptr OSScTask
@@ -3375,6 +3378,28 @@ struct OSSched 644
   retrace_count    0x27C u32
   audio_pending    0x280 u32
 root sched 0x8002E8E8 OSSched 1
+#   rest lane L01 (kernel): the video mode records of libultra (OSViMode, 80 bytes: the type, the nine common registers, the two field register sets). The table the game
+#   selects from by index (osViModeTable, 0x8002B1B0, 20 records) and the three default modes of osViInit (PAL, MPAL, NTSC LAN1, 0x8002C4E0). The field names are libultra's.
+struct OSViFieldRegs 20
+  origin     0x00 u32
+  y_scale    0x04 u32
+  v_start    0x08 u32
+  v_burst    0x0C u32
+  v_intr     0x10 u32
+struct OSViMode 80
+  type       0x00 u32
+  ctrl       0x04 u32
+  width      0x08 u32
+  burst      0x0C u32
+  v_sync     0x10 u32
+  h_sync     0x14 u32
+  leap       0x18 u32
+  h_start    0x1C u32
+  x_scale    0x20 u32
+  v_current  0x24 u32
+  field      0x28 OSViFieldRegs[2:20]
+root vi_mode_table 0x8002B1B0 OSViMode 20 fixed
+root vi_default_modes 0x8002C4E0 OSViMode 3 fixed
 #   the pending video mode change (vi_mode_tick, boot/boot_sched.c): the swaps left before it takes effect, and the address of the OSViMode record to set (a row of the ROM's mode table)
 #   (the pending video mode change is element 3 of gViewportOffsetXExtra: the swaps left are the halfword at its +0, the OSViMode address is unk_4)
 count gViewportOffsetXExtra 8

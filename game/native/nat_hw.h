@@ -1,0 +1,71 @@
+/*
+ * nat_hw.h -- the devices of the machine the game runs on, as native platform code: the video interface and its manager thread, the
+ * RSP / RDP task interface, the PI manager and its DMA, the interrupt and COMPARE registers and osInitialize.
+ *
+ * The kernel they run on (threads, message queues, events, the clock and the hardware time) is nat_platform.h. Every object is typed:
+ * a queue is an OSMesgQueue with its slot buffer, a thread an OSThread, a message a pointer, a mode an OSViMode of the model
+ * (native/types.h), a task the scheduler's OSScTask, a DMA request an OSIoMesg. No device has an N64 address. The only addresses
+ * left are the display addresses of the frame buffers (osViSwapBuffer, osViGetNextFramebuffer), which the model holds as words
+ * (OSScTask.framebuffer, pending_fb) until the render lane makes the buffers objects.
+ *
+ * What the host provides (NatHwDevices): the presentation of a frame, the RSP task endpoint, the cartridge, the timer list of
+ * libultra's timer code, and the statistics. Devices never get busy on their own: an RSP task completes at the next hardware step.
+ */
+#ifndef NAT_HW_H
+#define NAT_HW_H
+
+#include <stdint.h>
+#include "native/nat_platform.h"
+
+typedef struct OSViMode OSViMode;
+typedef struct OSScTask OSScTask;
+
+typedef enum NatHwStat { NAT_STAT_GFX_TASK, NAT_STAT_AUDIO_TASK, NAT_STAT_SWAP, NAT_STAT_PI_DMA } NatHwStat;
+
+typedef struct NatHwDevices {
+    /* the VI shows a new frame buffer (the swap took effect at this retrace) */
+    void (*present)(void *user, uint32_t framebuffer, const OSViMode *mode);
+    /* an RSP task started: type 1 graphics, 2 audio */
+    void (*sp_task)(void *user, const OSScTask *task, uint32_t type);
+    /* raw cartridge bytes [rom, rom + len) into dst: 0 ok, -3 the range is code, else not served */
+    int (*cart_read)(uint32_t rom, void *dst, uint32_t len);
+    /* the COUNTER message of the video manager: the timer list's interrupt (__osTimerInterrupt) */
+    void (*timer_interrupt)(void);
+    /* osCreateViManager: the timer list is made (__osTimerServicesInit) */
+    void (*timers_init)(void);
+    void (*stat)(NatHwStat what);
+    void *user;
+} NatHwDevices;
+void nat_hw_devices_set(const NatHwDevices *d);
+
+/* ---- the video interface */
+void osCreateViManager(OSPri pri);
+void osViSetMode(const OSViMode *mode);
+void osViBlack(uint8_t active);
+void osViSwapBuffer(uint32_t framebuffer);
+uint32_t osViGetCurrentFramebuffer(void);
+uint32_t osViGetNextFramebuffer(void);
+void osViSetSpecialFeatures(uint32_t func);
+
+/* ---- the RSP and the RDP */
+void osSpTaskLoad(OSScTask *task);
+void osSpTaskStartGo(OSScTask *task);
+int32_t osSpTaskYielded(OSScTask *task);
+void osSpTaskYield(void);
+int32_t osDpSetNextBuffer(uint32_t buffer, uint64_t size);
+
+/* ---- the PI */
+void osCreatePiManager(OSPri pri, OSMesgQueue *cmd_queue, OSMesg *cmd_buffer, int32_t cmd_count);
+int32_t osPiStartDma(OSIoMesg *mb, int32_t pri, int32_t direction, uint32_t dev_addr, void *dram, uint32_t nbytes, OSMesgQueue *mq);
+int32_t osPiReadIo(uint32_t dev_addr, uint32_t *data);
+
+/* ---- the processor */
+void osInitialize(void);
+uint32_t __osDisableInt(void);
+void __osRestoreInt(uint32_t mask);
+uint32_t osSetIntMask(uint32_t mask);
+void __osSetCompare(uint32_t value);
+void osWritebackDCacheAll(void);
+extern uint64_t nat_os_clock_rate;          /* osClockRate: 46.875 MHz after osInitialize */
+
+#endif
