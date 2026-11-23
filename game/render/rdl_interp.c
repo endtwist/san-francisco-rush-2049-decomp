@@ -533,6 +533,8 @@ static int dl_return(RdlCtx *c, uint32_t *pc)
     return 0;
 }
 
+uint32_t (*rdl_image_objmap)(RdlMemory *mem, RdlObjMapEntry *out, uint32_t cap);
+
 int rdl_run_frame(const RdlParams *p, RdlFrame *f)
 {
     RdlCtx *c = calloc(1, sizeof *c);
@@ -554,13 +556,13 @@ int rdl_run_frame(const RdlParams *p, RdlFrame *f)
     c->vp_scale[0] = 160 * 4; c->vp_scale[1] = 120 * 4; c->vp_trans[0] = 160 * 4; c->vp_trans[1] = 120 * 4;
     c->state_dirty = 1;
     /* object identity: caller map, else the track-scene draw
-     * driver tables; the OBHD scan only on request (build_objects & 2) */
+     * driver tables of the tool's image (rdl_image_objmap); the OBHD scan only on request (build_objects & 2) */
     if ((p->build_objects & 2) && !(p->objmap && p->no_scan)) rdl_scan_objects(p->mem, f);
     if (p->objmap && p->nobjmap) rdl_object_apply_map(c, p->objmap, p->nobjmap);
-    else if (p->build_objects & 1) {
+    else if ((p->build_objects & 1) && rdl_image_objmap) {   /* tools: the map of a recorded image */
         RdlObjMapEntry *m = malloc(8192 * sizeof *m);
         if (m) {
-            uint32_t n = rdl_driver_track_objmap(p->mem, m, 8192);
+            uint32_t n = rdl_image_objmap(p->mem, m, 8192);
             rdl_object_apply_map(c, m, n);
             free(m);
         }

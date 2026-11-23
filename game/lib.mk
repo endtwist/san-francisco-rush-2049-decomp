@@ -106,6 +106,7 @@ LIB_SRCS := \
   race/stunt_frame.c \
   render/rdl_blend.c \
   render/rdl_driver.c \
+  render/rdl_driver_native.c \
   render/rdl_hostcull.c \
   render/rdl_hud.c \
   render/rdl_interp.c \

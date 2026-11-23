@@ -9,8 +9,7 @@
  * in colour 1, while ':' and '.' are drawn once. The string is centred on the
  * per-screen position elapsed_bg_pos[screens - 1] and uses font 1 for one
  * player, font 2 otherwise. The hundredths digit is written to the buffer but
- * not drawn. It runs under the gfx lock queue (arr_801461C0[4]) only for the
- * font select.
+ * not drawn. It takes the font lock (NAT_LOCK_FONT) only for the font select.
  *
  * Native: the string and the digit buffer are local arrays; the callees are
  * the native text functions, called directly.
@@ -28,7 +27,6 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
 #include "native/nat_lock_ids.h"
 
 #define GSTATE_DEMO 8u               /* gstate bit 3: the clock is not drawn */
@@ -61,7 +59,6 @@ s32 rdl_hud_race_clock(u32 obj)
     s32 x;
     s16 y;
     s8 spacing;
-    u32 lock;
     u32 k;
 
     (void)obj;

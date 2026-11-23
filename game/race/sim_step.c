@@ -35,6 +35,18 @@ s32 race_replay_step(s32 player, f32 *dt_out);
 void phys_phase_a_tail(Car *car);
 void pp_stunt_abort(s32 idx);
 void pp_update_model(s32 index);
+
+/* The host's guard around a car update (the app's fault guard and its "AI off" switch, Rush2049-Mac gcb.c): when set it runs or skips the update
+ * of a slot through `update`; NULL (the default) runs it. */
+void (*race_car_update_guard)(s32 slot, void (*update)(s32 slot));
+
+static void car_update(s32 slot)
+{
+    if (race_car_update_guard != NULL)
+        race_car_update_guard(slot, pp_update_model);
+    else
+        pp_update_model(slot);
+}
 void pp_players_race_update(void);
 void pp_snd_listeners_update(void);
 
@@ -156,7 +168,7 @@ void race_sim_step(void)
 
             ci = player->raw_0;
             if (NAT_AT(game_car, ci).pl_excluded < 2)
-                pp_update_model(ci);
+                car_update(ci);
             else
                 phys_phase_a_tail(car);
 
@@ -185,7 +197,7 @@ void race_sim_step(void)
             Car *car = &NAT_AT(cars, NAT_AT(ai_list, track_801527A4.ai_cursor).car_index_0);
 
             car_timebase(car, tick_length);
-            pp_update_model(car->slot_7C6);
+            car_update(car->slot_7C6);
             track_801527A4.ai_cursor = (s16)(track_801527A4.ai_cursor + 1);
             if (!(track_801527A4.ai_cursor < ai_count))
                 track_801527A4.ai_cursor = 0;
