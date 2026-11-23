@@ -78,7 +78,11 @@ static inline const ProfileOwner *nat_profile_owner_view(u32 slot)
     rs->fields = fields ? pf : NULL;
     rs->fields_n64 = fields;
     ob->resource = handle ? rs : NULL;
-    ob->note_n64 = obj ? nat_peek_u32(obj + 8) : 0;
+    {
+        u32 note = obj ? nat_peek_u32(obj + 8) : 0;
+
+        ob->note = note != 0 ? (struct PakNoteHandle *)nat_obj_at(NAT_SID_PakNoteHandle, note) : NULL;
+    }
     ow->object = obj ? ob : NULL;
     return ow;
 }

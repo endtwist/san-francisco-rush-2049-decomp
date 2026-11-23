@@ -2551,7 +2551,7 @@ root	unk_80146181		0x80146181	0	1	1	1	be	u8				2
 root	unk_80146182		0x80146182	0	1	1	1	be	u8				2
 root	unk_80146183		0x80146183	0	1	1	1	be	u8				2
 root	snd_listener_list		0x80146188	0	16	1	16	be	struct	snd_listener_list_t			
-root	arr_80146198		0x80146198	0	4	4	4	be	u32				4
+root	pak_port_slots		0x80146198	0	4	4	4	be	struct	PakPortSlot			
 root	voice_entity_free_list		0x801461B0	0	16	1	16	be	struct	voice_entity_free_list_t			
 root	arr_801461C0		0x801461C0	0	4	10	4	be	s32				19
 root	voice_entity_active_list		0x801461E8	0	16	1	16	be	struct	voice_entity_active_list_t			
@@ -41444,6 +41444,7 @@ member	SndCmdQueue	slots	0x0	0	4	128	4	be	ptr	SndCmdSlot		heap_types.spec	20
 member	RumbleBoxSlot	box	0x0	0	4	1	4	be	ptr	arr_80116DE4_t		heap_types.spec	20
 member	CoinIconName	name	0x0	0	4	1	4	be	ptr			heap_types.spec	20
 member	XformOwnerRow	xf	0x0	0	4	12	4	be	ptr	Xform		heap_types.spec	20
+member	PakPortSlot	slot	0x0	0	4	1	4	be	ptr	PakEntrySlot		heap_types.spec	20
 member	unk_8002E92C_t	unk_0	0x0	0	4	1	4	be	u32			access trace	562886
 member	unk_8002E92C_t	unk_8	0x8	4	4	1	4	be	s32			access trace	2251478
 member	unk_8002E92C_t	unk_C	0xC	8	4	1	4	be	s32			access trace	2251478

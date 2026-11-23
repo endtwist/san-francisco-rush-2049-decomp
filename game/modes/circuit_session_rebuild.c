@@ -15,7 +15,7 @@
  *
  * ROM: 0x800F34D8 (3568 bytes)
  * Native: no callee and no emulated frame. The session record is the loader's NlProfSession of the player's profile (the chain players[current].handle_48 ->
- * ProfileOwner, built by the thunk: profile +1780 is `session`, its bytes +6 / +8 / +9 / +12 / +20 are f6 / b8 / b9 / w12 / bits); the generator is circuit.seed
+ * ProfileOwner, made by nat_profile_view_of from the typed chain: profile +1780 is `session`, its bytes +6 / +8 / +9 / +12 / +20 are f6 / b8 / b9 / w12 / bits); the generator is circuit.seed
  * (0x80154658); the schedule rows are circuit_schedule (track, direction, mirror) and arr_801543D8 (the two choices at +3 / +4); the standings rows are
  * gShadowTextureId (races, points, skill, h2, place, id); the skill rows are skill_rows; the result scale is arr_8011176C, which the ROM lays out in front of
  * circuit_mode (a result value of 6 or 7 reads the first two track counts, as the original did); the order tables of the original's frame are two local arrays.
@@ -26,7 +26,7 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/profile_types.h"
-#include "native/nat_thunk.h"
+#include "native/nat_profile_view.h"
 #include "modes/modes.h"
 
 void pp_circuit_session_rebuild(const ProfileOwner *owner);
@@ -215,5 +215,7 @@ void pp_circuit_session_rebuild(const ProfileOwner *owner)
 /* circuit_session_rebuild @ 0x800F34D8: the profile of the current player slot */
 void circuit_session_rebuild(void)
 {
-    pp_circuit_session_rebuild(unk_801543D4 < 4 ? nat_profile_owner_view(nat_map_n64(players[unk_801543D4].handle_48)) : NULL);
+    ProfileView view;
+
+    pp_circuit_session_rebuild(unk_801543D4 < 4 ? nat_profile_view_of(&view, players[unk_801543D4].handle_48) : NULL);
 }

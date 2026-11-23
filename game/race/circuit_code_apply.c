@@ -35,6 +35,7 @@
 #include "modes/modes.h"
 #include "native/profile_types.h"
 #include "native/nat_thunk.h"
+#include "native/nat_profile_view.h"
 s32 pp_code_string_decode(const u8 *str);
 s32 pp_code_bits_begin(u32 a, u32 b);                         /* save/code_bits_begin.c */
 s32 pp_code_bits_read(u32 *dest, u32 count);                  /* save/code_bits_read.c */
@@ -57,6 +58,7 @@ s32 pp_circuit_code_apply(const u8 *code)
     u32 vsum;
     ProfileBlock *data;
     PlayerRec *player;
+    ProfileView view;
 
     pp_code_bits_begin(86, 14);
     if (pp_code_string_decode(code) == 0) {
@@ -111,7 +113,7 @@ s32 pp_circuit_code_apply(const u8 *code)
     for (i = 0; i < 6; i++) {
         NAT_AT(circuit_score_rows, player->port).score[i] = (u16)(s16)f[F_VALUES + (u32)i];
     }
-    pp_circuit_session_rebuild(unk_801543D4 < 4 ? nat_profile_owner_view(nat_map_n64(players[unk_801543D4].handle_48)) : NULL);
+    pp_circuit_session_rebuild(unk_801543D4 < 4 ? nat_profile_view_of(&view, players[unk_801543D4].handle_48) : NULL);
     return 1;
 }
 

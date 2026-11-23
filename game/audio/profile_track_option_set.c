@@ -18,7 +18,7 @@
  *
  * Native: the cell is the ProfileOwner of native/profile_types.h (slot -> object -> resource -> NlProfile); the ten bytes at +80 are
  * m_race.opts[0..9] and the checksum word at +72 is m_race.cs. The checksum is the loader's nl_pak_block_checksum over the serialized profile
- * bytes (+0x4C, 16 bytes); the dirty range goes to the native pak_note_mark_dirty with the note handle object and the profile address of
+ * bytes (+0x4C, 16 bytes); the dirty range goes to the native pak_note_mark_dirty with the object's note handle and the profile address of
  * the chain record (fields_n64 + 0x48), the thunk writes the changed profile bytes back.
  */
 #include "pp_rt.h"
@@ -60,6 +60,5 @@ void pp_profile_track_option_set(const ProfileOwner *owner, u32 a0, u32 a2)
     *p = (u8)val;                                               /* delay slot: before the call */
     nl_profile_serialize(profile, image, sizeof image);
     profile->m_race.cs = nl_pak_block_checksum(image + 0x4C, 0x10);
-    pak_note_mark_dirty_at(object->note_n64 != 0 ? (PakNoteHandle *)nat_obj_at(NAT_SID_PakNoteHandle, object->note_n64) : NULL,
-                           resource->fields_n64 + 0x48, 0x14);
+    pak_note_mark_dirty_at(object->note, resource->fields_n64 + 0x48, 0x14);
 }

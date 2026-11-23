@@ -4553,3 +4553,8 @@ global video_divot 0x801613A4 s32
 # the VI mode record the viewport picked (viewport_setup: its entry of vi_mode_table; boot_vi.c builds the custom mode from it)
 extend gViewportStruct
   mode 0 ptr OSViMode
+# ---- rest6 L05: the per-port word of the ghost save screen (0x80146198, four words): the entry slot (PakEntrySlot) the port ghost record bound
+#   (ghost_record_match sets it to the link record, ghost_save_draw reads the entry through it); 0 while the port has none
+struct PakPortSlot 4
+  slot 0 ptr PakEntrySlot
+root pak_port_slots 0x80146198 PakPortSlot 4 fixed
