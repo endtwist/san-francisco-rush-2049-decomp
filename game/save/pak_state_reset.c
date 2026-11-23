@@ -1,11 +1,9 @@
 /*
  * pak_state_reset — clears a port's pak record.
  *
- * Zeroes the 772-byte record for `port` at 0x80144030 but keeps its
- * byte 5.
+ * Zeroes every member of the record for `port` but keeps the faulted flag. A port outside the four is a fault.
  *
  * ROM: 0x800A3724 (88 bytes)
- * Native: the port record is paks[port] (a port outside the four is a fault); every member of it (the 772 bytes) is cleared with memset, byte 5 (retained_5) is kept.
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"

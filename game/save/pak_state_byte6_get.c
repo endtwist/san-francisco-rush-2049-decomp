@@ -1,12 +1,10 @@
 /*
- * pak_state_byte6_get — returns byte 6 of a port's pak record.
+ * pak_state_byte6_get — returns the rumble_pak flag of a port's pak record.
  *
- * Byte 6 is set by pak_poll when osMotorInit succeeds on the port, that
- * is when a Rumble Pak is present; rumble_thread_main tests it to drive the
- * motor.
+ * pak_poll sets it when osMotorInit succeeds on the port, that is when a Rumble Pak is present; rumble_thread_main tests it to drive
+ * the motor. A port outside 0 to 3 returns 0.
  *
  * ROM: 0x80094FC4 (36 bytes)
- * Native: paks[port].rumble_pak; a port outside 0 to 3 returns 0 (the original read whatever lay after the table).
  */
 #include "native/types.h"
 

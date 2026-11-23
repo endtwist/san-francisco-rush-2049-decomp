@@ -22,6 +22,7 @@
  */
 #include "native/types.h"
 #include "native/nat_str.h"
+#include "save/profile_options.h"
 void pak_note_delete(PakNoteHandle *node);
 void pp_pak_note_mark_dirty(PakNoteHandle *h, const void *range, u32 size);
 void pp_profile_option_set(ProfileRef *handle, u8 selector, s8 value);
@@ -30,32 +31,6 @@ void pp_profile_car_parts_default_set(ProfileRef *p, s32 idx);
 
 s32 pak_note_check_repair(ProfileRef *handle, s32 repair);
 u32 pp_pak_block_checksum(const u8 *data, u32 size);
-
-/* the i-th of the 21 general options */
-static s8 *option_cell(s32 i)
-{
-    s8 *const cells[21] = {
-        &options.value, &options.radar_on, &options.clock_on, &options.countdown_clock_on, &options.tach_on, &options.speedo_on,
-        &options.odometer_on, &options.counters_on, &options.shifter_on, &options.metric, &options.player_arrows, &options.coin_display,
-        &options.music_volume, &options.sfx_volume, &options.song, &options.music_mode, &options.language, (s8 *)&language_chosen,
-        &options.wrong_way_on, &options.screen_x_offset, &options.screen_y_offset,
-    };
-
-    return cells[i];
-}
-
-/* the j-th of the 20 per-track options */
-static s8 *option_cell2(s32 j)
-{
-    s8 *const cells[20] = {
-        &options.track_value, &options.extra_cars, &options.ai_difficulty, &options.diff, &options.old_track_flag, &options.catchup, &options.track_variant,
-        &options.mirror_mode, &options.fog_level, &options.wind_level, &options.elimination_rule, &options.stunt_win_type, &options.stunt_toggle,
-        &options.stunt_score_limit, &options.stunt_time_limit_minutes, &options.stunt_count_limit, &options.battle_win_type, &options.battle_kill_limit,
-        &options.battle_time_limit_minutes, &options.battle_penalty_option,
-    };
-
-    return cells[j];
-}
 
 static u32 be32(const u8 *p) { return nat_be32(p, 0); }
 

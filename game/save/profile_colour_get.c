@@ -1,9 +1,8 @@
 /*
  * profile_colour_get — returns the car colour of the current mode block.
  *
- * Takes a profile handle. The mode byte at +71 picks the block: the colour byte
- * is +98 for mode 6, +114 for mode 4, +134 for mode 5 and +78 for any other
- * mode.
+ * Takes a profile handle. The profile's mode picks the block: the battle block for mode 6, the stunt block for mode 4, the other
+ * block for mode 5 and the race block for any other mode.
  *
  * ROM: 0x800CDDE8 (80 bytes)
  */
@@ -13,16 +12,16 @@ u8 pp_profile_colour_get(const ProfileOwner *owner);
 
 u8 pp_profile_colour_get(const ProfileOwner *owner)
 {
-    const NlProfile *p = owner->object->resource->fields;       /* slot +0, object +44, handle +0 */
+    const NlProfile *p = owner->object->resource->fields;
 
-    switch (p->head.mode) {                                      /* N64 +71 */
+    switch (p->head.mode) {
     case 6:
-        return p->m_battle.colour;                               /* +98 */
+        return p->m_battle.colour;
     case 4:
-        return p->m_stunt.colour;                                /* +114 */
+        return p->m_stunt.colour;
     case 5:
-        return p->m_other.colour;                                /* +134 */
+        return p->m_other.colour;
     default:
-        return p->m_race.colour;                                 /* +78 */
+        return p->m_race.colour;
     }
 }

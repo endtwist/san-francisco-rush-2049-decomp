@@ -1,13 +1,10 @@
 /*
  * records_reset — clears the global records.
  *
- * Calls records_tables_clear, fills the record owner table at 0x80151690 (12
- * tracks x 3 classes x 5 entries) with -1, then clears the 260-byte name table
- * at 0x80151968 and the 40 bytes at 0x80151A78.
+ * Calls records_tables_clear, fills the record owner table rank_ids (12 tracks x 15 entries) with the none value, then clears
+ * name_table and name_table_ages.
  *
  * ROM: 0x800C9480 (168 bytes)
- *
- * Native: the owner table is rank_ids (12 tracks x 15 entries), the two name tables are name_table and name_table_ages.
  */
 #include <string.h>
 #include "native/types.h"
@@ -16,7 +13,6 @@
 void records_tables_clear(void);
 void records_reset(void);
 
-/* records_reset @ 0x800C9480 */
 void records_reset(void)
 {
     s32 i;

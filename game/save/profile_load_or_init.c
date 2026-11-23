@@ -1,20 +1,10 @@
 /*
  * profile_load_or_init — loads a profile from its pak note or makes a new one.
  *
- * Takes a profile handle. When the handle's object has a pak note (+8) the
- * profile is loaded from it, and on success the note is released with
- * pak_note_delete. When there is no note a fresh profile is built with
- * profile_init.
- * The ROM carries private copies of profile_load (ROM 0x800CCEFC), profile_init
- * (ROM 0x800CCCCC) and profile_car_parts_default_set (ROM 0x800C760C); the native
- * code calls the converted functions of those files, whose registry calls are
- * the ones the private copies made.
- *
- * Native: the handle is a ProfileRef -> ProfileSlot (note handle +8). pak_note_delete is a registry call with the N64 address of the note
- * handle (it makes registry calls of its own); the checksum inside profile_init is the native pak_block_checksum (dc-inline).
+ * Takes a profile handle. When the handle's slot has a pak note the profile is loaded from it, and on success the note is released
+ * with pak_note_delete. When there is no note a fresh profile is built with profile_init.
  *
  * dc-inline: 0x800B466C
- *
  * ROM: 0x800CD058 (156 bytes)
  */
 #include "native/types.h"

@@ -1,24 +1,15 @@
 /*
  * stats_totals_accumulate — adds one player's statistics into the running totals.
  *
- * Takes an object whose model holder points at a statistics record (returns at
- * once if there is none) and merges that record's five tables into the totals
- * session tables:
- *   a: 12 rows of 96 bytes at 0x80150F88 (float total, nine u16 counts,
- *      u32 sum added; flag bits OR-ed)
- *   b: 4 rows of 64 bytes at 0x80151410 (two u32 maxima kept; total, counts
- *      and ten sums added; flags OR-ed)
- *   c: 8 rows of 12 bytes at 0x80151578 (four u16 counts added)
- *   d: 1 row of 24 bytes at 0x801515F8 (smallest non-zero float minimum kept;
- *      total and five counts added)
- *   e: 4 rows of 28 bytes at 0x80151618 (six u16 counts added, u16 maximum
- *      kept, u32 total added)
+ * Takes a profile handle (returns at once if it has no profile data) and merges the profile's five statistics tables into the
+ * totals tables:
+ *   a: 12 track rows (rank_weights: float total, nine u16 counts, u32 sum added; flag bits OR-ed)
+ *   b: 4 rows (stunt_stats: two u32 maxima kept; total, counts and ten sums added; flags OR-ed)
+ *   c: 8 rows (battle_stats: four u16 counts added)
+ *   d: 1 row (obstacle_stats: smallest non-zero float minimum kept; total and five counts added)
+ *   e: 4 rows (circuit_stats: six u16 counts added, u16 maximum kept, u32 total added)
  *
  * ROM: 0x800F769C (1020 bytes)
- *
- * Native: the handle is a ProfileRef (profile slot -> data cell -> the note block, whose prog_a .. prog_e are the five tables, big-endian); the
- * totals are the model's rank_weights (a, with the flag halfwords of rank_weights), stunt_stats (b, flags in stunt_stats), battle_stats (c),
- * obstacle_stats (d) and circuit_stats (e).
  */
 #include "native/types.h"
 #include "native/nat_idx.h"
@@ -33,6 +24,7 @@ void stats_totals_accumulate(const ProfileRef *handle)
     s32 i;
     s32 j;
     s32 k;
+
     if (!handle->slot->next)
         return;
     data = handle->slot->next->data;

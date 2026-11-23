@@ -1,18 +1,12 @@
 /*
  * profile_stats_commit — refreshes the checksum of one profile stats block.
  *
- * Arguments are a profile handle and a mode number. The block touched depends on
- * the mode: 0-5 and 19-24 a 96-byte track block (checksum word, then 92 bytes; the
- * 19-24 blocks lie in the second group at +716), 6-13 a 12-byte block at
- * +1476 + mode * 12 (checksum over 8 bytes), 14-17 a 64-byte block at
- * +396 + mode * 64 (checksum over 60 bytes) and anything else a 24-byte block at
- * +1212 + mode * 24 (checksum over 20 bytes). The checksum is recomputed and the
- * whole block marked dirty in the pak note.
- *
- * Native: the handle is a ProfileRef -> ProfileSlot (note handle +8, link +44) -> ProfileSlot (data) -> ProfileBlock (the note image, native/nat_profile_blk.h); the checksum is the native pp_pak_block_checksum over the block bytes and the dirty range is the N64 address of the block member, passed with the note handle to pak_note_mark_dirty (a registry call: the harness checks its arguments; a null link or a range outside the note image is a fault).
+ * Arguments are a profile handle and a mode number. The block touched depends on the mode: modes 0-5 and 19-24 a 96-byte track block
+ * (checksum word, then 92 bytes; the blocks of 19-24 lie in the second group), 6-13 a 12-byte block (checksum over 8 bytes), 14-17 a
+ * 64-byte block (checksum over 60 bytes) and anything else a 24-byte block (checksum over 20 bytes). The checksum is recomputed
+ * and the whole block marked dirty in the pak note. A null link or a range outside the note image is a fault.
  *
  * dc-inline: 0x800B466C
- *
  * ROM: 0x800CD8EC (372 bytes)
  */
 

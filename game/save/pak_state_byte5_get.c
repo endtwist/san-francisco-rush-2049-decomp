@@ -1,12 +1,10 @@
 /*
- * pak_state_byte5_get — returns byte 5 of a port's pak record.
+ * pak_state_byte5_get — returns the faulted flag of a port's pak record.
  *
- * pak_poll sets that byte when the error callback answers with its first
- * result flag and clears it when the pak is removed; pak_state_reset
- * keeps it across a reset.
+ * pak_poll sets it when the error box answers with "leave the pak unused" and clears it when the pak is removed; pak_state_reset
+ * keeps it across a reset. A port outside 0 to 3 returns 0.
  *
  * ROM: 0x800A35F8 (36 bytes)
- * Native: paks[port].faulted; a port outside 0 to 3 returns 0 (the original read whatever lay after the table).
  */
 #include "native/types.h"
 

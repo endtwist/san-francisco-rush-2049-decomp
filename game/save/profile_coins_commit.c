@@ -1,18 +1,13 @@
 /*
  * profile_coins_commit — refreshes a track block checksum, marks coin flags dirty.
  *
- * Arguments are a profile handle and a mode (track) number. Modes 0-5 and 19-24
- * address a 96-byte race track block (19-24 are folded onto 0-5); modes 14-17
- * address a 64-byte stunt block; other modes do nothing. The block's checksum
- * word is recomputed over its data (92 or 60 bytes) and the checksum byte and the
- * 2-byte flag word 92 (or 60) bytes after it are marked dirty in the pak note.
- * For race blocks the same two ranges are also marked in the block 576 bytes
- * further on.
- *
- * Native: the handle is a ProfileRef -> ProfileSlot (note handle +8, link +44) -> ProfileSlot (data) -> ProfileBlock (the note image, native/nat_profile_blk.h); the checksum is the native pp_pak_block_checksum over the block bytes and the dirty range is the N64 address of the block member, passed with the note handle to pak_note_mark_dirty (a registry call: the harness checks its arguments; a null link or a range outside the note image is a fault).
+ * Arguments are a profile handle and a mode (track) number. Modes 0-5 and 19-24 address a 96-byte race track block (19-24 are folded
+ * onto 0-5); modes 14-17 address a 64-byte stunt block; other modes do nothing. The block's checksum word is recomputed over its
+ * data (92 or 60 bytes) and the checksum byte and the 2-byte flag word at the end of the block are marked dirty in the pak note. For
+ * race blocks the same two ranges are also marked in the block's mirror copy. A null link or a range outside the note image is a
+ * fault.
  *
  * dc-inline: 0x800B466C
- *
  * ROM: 0x800CD798 (340 bytes)
  */
 

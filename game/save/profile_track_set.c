@@ -1,24 +1,13 @@
 /*
  * profile_track_set — stores the track for a game mode and makes it the current mode.
  *
- * Arguments are a profile handle, a mode selector and a track value. The track
- * byte is +76 for selectors 0-2, +96 for 6, +112 for 4 and +132 for 5; other
- * selectors return at once. If the byte differs it is written, the block's
- * checksum word is recomputed (over 16, 12, 16 or 8 bytes) and the block marked
- * dirty in the pak note (20, 16, 20 or 12 bytes). In every handled case the
- * selector is then stored as the profile's mode byte at +71 through
- * profile_mode_set.
- * Includes a private copy of pak_block_checksum (ROM 0x800B466C): a running
- * value updated per byte, the byte's low three bits choosing subtract, or,
- * and, xor, multiply, divide or add.
- *
- *
- * Native: the handle is a ProfileRef -> ProfileSlot (note handle +8, link +44) -> ProfileSlot (data) -> ProfileBlock (mode +71, the mode groups
- * a / b6 / b4 / b5 with their checksum words sum_a / sum_6 / sum_4 / sum_5); the checksum is the native pp_pak_block_checksum over the group's
- * bytes (game/save/pak_block_checksum.c) and the dirty range is the N64 address of the checksum member. A null link is a fault.
+ * Arguments are a profile handle, a mode selector and a track value. The mode group is the race group for selectors 0-2, the battle
+ * group for 6, the stunt group for 4 and the other group for 5; other selectors return at once. If the group's track byte differs it
+ * is written, the group's checksum word is recomputed (over 16, 12, 16 or 8 bytes) and the group marked dirty in the pak note (20,
+ * 16, 20 or 12 bytes, from the checksum word). In every handled case the selector is then stored as the profile's mode with
+ * profile_mode_set. A null link is a fault.
  *
  * dc-inline: 0x800A2504, 0x800A1DD4, 0x800CDA90
- *
  * ROM: 0x800CDAE0 (348 bytes)
  */
 #include "native/types.h"

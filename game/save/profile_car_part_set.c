@@ -1,17 +1,12 @@
 /*
  * profile_car_part_set — stores one saved part option of a car.
  *
- * Arguments are a profile handle, a car index, an option number and a signed
- * value. If the stored byte at +1860 + car * 16 + option already equals the value
- * nothing happens. Otherwise the byte is written, the car's checksum word at
- * +1856 + car * 16 is recomputed over the 12 option bytes after it
- * (pak_block_checksum) and those 16 bytes are marked dirty in the profile's pak
- * note (pak_note_mark_dirty).
- *
- * Native: the handle is a ProfileRef -> ProfileSlot (note handle +8, link +44) -> ProfileSlot (data) -> ProfileBlock (the note image, native/nat_profile_blk.h); the checksum is the native pp_pak_block_checksum over the block bytes and the dirty range is the N64 address of the block member, passed with the note handle to pak_note_mark_dirty (a registry call: the harness checks its arguments; a null link or a range outside the note image is a fault).
+ * Arguments are a profile handle, a car index, an option number and a signed value. If the stored option byte already equals the
+ * value nothing happens. Otherwise the byte is written, the car's checksum word is recomputed over the 12 option bytes after it
+ * (pak_block_checksum) and the car's 16 bytes are marked dirty in the profile's pak note (pak_note_mark_dirty). A null link or a
+ * range outside the note image is a fault.
  *
  * dc-inline: 0x800B466C
- *
  * ROM: 0x800C7578 (148 bytes)
  */
 

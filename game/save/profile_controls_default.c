@@ -1,12 +1,10 @@
 /*
  * profile_controls_default — writes the default 10-entry control config.
  *
- * Stores the ten bytes 1, 2, 19, 9, 15, 16, 14, 8, 13, 7 at the given address.
- * These are button codes; the profile initialiser points it at the profile's
- * control-config area (+60).
+ * Stores the ten button codes 1, 2, 19, 9, 15, 16, 14, 8, 13, 7 through `controls`; the profile initialiser points it at the
+ * profile's control-config area.
  *
  * ROM: 0x800C77C4 (84 bytes)
- * Native: the ten control codes are written through a `s8 *` into a window of the profile's control-config bytes (native/nat_buf.h, built by the thunk and written back).
  */
 #include "native/nat_buf.h"
 

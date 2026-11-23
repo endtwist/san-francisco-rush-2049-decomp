@@ -1,15 +1,11 @@
 /*
  * pak_notes_close_all — closes every open note of a port.
  *
- * For each handle on the port's list (0x80144D60 + index * 16, head at
- * +8): calls the object's callback (+8) with the handle if set, frees the
- * image (+72) under the 0x80152770 lock, removes the handle from the
- * list and puts it on the free list at 0x801460E0.
+ * For each handle on the port's note list: runs the note's completion callback (ghost_entries_drop) with the handle when one is set,
+ * frees the image under the heap lock, removes the handle from the list and puts it on the free list. The next handle is read before
+ * the callback runs. A port outside the four lists is a fault.
  *
  * ROM: 0x800A3640 (204 bytes)
- * Native: the port lists are pak_note_lists[] and the free list pak_note_free_list, a handle is a PakNoteHandle and its object a PakNote (the callback is its code
- * address `func`, called through the registry: ghost_entries_drop; the image is the member `enabled`, the N64 address of a heap payload). The callees take
- * N64 addresses (nat_map_n64). A port outside the four lists is a fault (NAT_AT); the next handle is read before the callback runs, as the original did.
  */
 #include "native/nat_list.h"
 #include "native/nat_bounds.h"

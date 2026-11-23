@@ -1,18 +1,13 @@
 /*
  * pak_str_decode — converts Controller Pak font codes to a string.
  *
- * Takes `len` pak codes from `in`, drops trailing codes 0 and 15, and
- * maps the rest through the table of 256 halfwords at 0x8011EAEC. If any
- * code is above 65 the output is the 0xFF marker followed by two bytes
- * (high, low) per character and two zero bytes; otherwise it is one byte
- * per character and a zero. Embedded 0 codes become 15 first.
+ * Takes `len` pak codes from `in`, drops trailing codes 0 and 15, and maps the rest through the 256-entry character table
+ * (pak.char_table). If any code is above 65 the output is the 0xFF marker followed by two bytes (high, low) per character and two
+ * zero bytes; otherwise it is one byte per character and a zero. Embedded 0 codes become 15 first. Returns the number of bytes
+ * written (the original returned nothing; its callers ignore the value). The ROM routine staged the codes in a 72-byte frame and
+ * wrote past it for a longer string; the codes are mapped straight from `in` here, which gives the same result for every length.
  *
  * ROM: 0x800A1644 (716 bytes)
- *
- * Native: `in` and `out` are byte runs the caller owns. The ROM routine staged the codes in the free part of its 104-byte frame (72 bytes) and
- * wrote past it for a longer string; the staging only renames the codes, so the native function maps each code straight from `in` (the
- * result is the same for every length, 0 to 255). The table is pak.char_table. The function returns the number of bytes it wrote (the ROM
- * routine returns nothing; its callers ignore the register), which the thunk writes back.
  */
 #include "native/types.h"
 

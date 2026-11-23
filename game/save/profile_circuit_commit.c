@@ -1,12 +1,9 @@
 /*
  * profile_circuit_commit — refreshes the checksum of one circuit record.
  *
- * Arguments are a profile handle and a record kind. The 28-byte record at
- * +1668 + kind * 28 gets its leading checksum word recomputed over the 24 bytes
- * that follow, and the whole record is marked dirty in the pak note.
- *
- * Native: the handle is a ProfileRef -> ProfileSlot (note handle +8, link +44) -> ProfileSlot (data) -> ProfileBlock (the note image, native/nat_profile_blk.h); the checksum is the native pp_pak_block_checksum over the block bytes and the dirty range is the N64 address of the block member, passed with the note handle to pak_note_mark_dirty (a registry call: the harness checks its arguments; a null link or a range outside the note image is a fault).
- *
+ * Arguments are a profile handle and a record kind. The 28-byte circuit record of that kind gets its leading checksum word
+ * recomputed over the 24 bytes that follow, and the whole record is marked dirty in the pak note. A null link or a range outside the
+ * note image is a fault.
  *
  * ROM: 0x800CD6E0 (104 bytes)
  */

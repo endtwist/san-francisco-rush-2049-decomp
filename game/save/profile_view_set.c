@@ -1,22 +1,12 @@
 /*
  * profile_view_set — stores the camera view in the profile's current mode block.
  *
- * Takes a profile handle and a view value. The mode byte at +71 picks the block:
- * the view byte is +79 for modes 0-3, +99 for mode 6, +115 for mode 4 and +135 for
- * mode 5; other modes do nothing. If the byte already holds the value the
- * function returns. Otherwise it writes it, recomputes the block's checksum word
- * (over 16, 12, 16 or 8 bytes) and marks the block dirty in the pak note
- * (20, 16, 20 or 12 bytes).
- * Includes a private copy of pak_block_checksum (ROM 0x800B466C): a running
- * value updated per byte, the byte's low three bits choosing subtract, or,
- * and, xor, multiply, divide or add.
- *
- * Native: the handle is a ProfileRef -> ProfileSlot (note handle +8, link +44) -> ProfileSlot (data) -> ProfileBlock (mode +71, the mode groups
- * a / b6 / b4 / b5 with their checksum words sum_a / sum_6 / sum_4 / sum_5); the checksum is the native pp_pak_block_checksum over the group's
- * bytes (game/save/pak_block_checksum.c) and the dirty range is the N64 address of the checksum member. A null link is a fault.
+ * Takes a profile handle and a view value. The profile's mode picks the group: the race group for modes 0-3, the battle group for
+ * mode 6, the stunt group for mode 4 and the other group for mode 5; other modes do nothing. If the group's view byte already holds
+ * the value the function returns. Otherwise it writes it, recomputes the group's checksum word (over 16, 12, 16 or 8 bytes) and
+ * marks the group dirty in the pak note (20, 16, 20 or 12 bytes, from the checksum word). A null link is a fault.
  *
  * dc-inline: 0x800A2504, 0x800A1DD4
- *
  * ROM: 0x800CC8C8 (316 bytes)
  */
 #include "native/types.h"

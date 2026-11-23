@@ -1,13 +1,10 @@
 /*
  * profile_track_get — returns the track saved for a game mode.
  *
- * Arguments are a profile handle and a mode. The track byte is read from
- * +96 for mode 6, +112 for mode 4, +132 for mode 5 and +76 for any other mode.
+ * Arguments are a profile handle and a mode. The track is read from the battle block for mode 6, the stunt block for mode 4, the
+ * other block for mode 5 and the race block for any other mode.
  *
  * ROM: 0x800CDC3C (112 bytes)
- *
- * Native: the handle chain is the ProfileOwner / ProfileObject / ProfileResource of native/profile_types.h and ends in the loader's typed
- * profile (NlProfile): the track byte of each mode block is its `track` member (m_battle +96, m_stunt +112, m_other +132, m_race +76).
  */
 #include "native/profile_types.h"
 
@@ -15,16 +12,16 @@ u8 profile_track_get(const ProfileOwner *a0, s32 mode);
 
 u8 profile_track_get(const ProfileOwner *a0, s32 mode)
 {
-    const NlProfile *p = a0->object->resource->fields;          /* slot +0, object +44, handle +0 */
+    const NlProfile *p = a0->object->resource->fields;
 
     switch (mode) {
     case 6:
-        return p->m_battle.track;                               /* +96 */
+        return p->m_battle.track;
     case 4:
-        return p->m_stunt.track;                                /* +112 */
+        return p->m_stunt.track;
     case 5:
-        return p->m_other.track;                                /* +132 */
+        return p->m_other.track;
     default:
-        return p->m_race.track;                                 /* +76 */
+        return p->m_race.track;
     }
 }

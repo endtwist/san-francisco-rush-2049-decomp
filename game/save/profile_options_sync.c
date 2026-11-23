@@ -1,37 +1,19 @@
 /*
  * profile_options_sync — copies the 21 general options between profile and RAM.
  *
- * Takes a profile handle. The first call after boot (flag byte 0x80117428 is 0)
- * sets the flag, loads the 21 general options from the profile into the live array
- * at 0x80146108 with profile_option_get, then calls update_viewport with options
- * 19 and 20 and returns. Every later call writes the live array back into the
- * profile with profile_option_set.
- *
- * Native: the live array is the members of `options` in N64 order (option_cell: the 21 bytes at 0x80146108 .. 0x8014611C are the
- * members value .. screen_y_offset; byte 17 is the global language_chosen); profile_option_get / profile_option_set stay
- * registry calls with the N64 address of the profile handle.
+ * Takes a profile handle. The first call after boot (options_sync.synced is 0) sets the flag, loads the 21 general options from the
+ * profile into the live options with profile_option_get, then calls update_viewport with the screen offsets and returns. Every later
+ * call writes the live options back into the profile with profile_option_set.
  *
  * ROM: 0x800B4DA4 (196 bytes)
  */
 #include "native/types.h"
+#include "save/profile_options.h"
 s32 pp_profile_option_get(ProfileRef *owner, u8 selector);
 void pp_update_viewport(s32 x, s32 y);
 void pp_profile_option_set(ProfileRef *handle, u8 selector, s8 value);
 
 void pp_profile_options_sync(ProfileRef *handle);
-
-/* option i of the 21 general options (the byte 0x80146108 + i) */
-static s8 *option_cell(s32 i)
-{
-    s8 *const cells[21] = {
-        &options.value, &options.radar_on, &options.clock_on, &options.countdown_clock_on, &options.tach_on, &options.speedo_on,
-        &options.odometer_on, &options.counters_on, &options.shifter_on, &options.metric, &options.player_arrows, &options.coin_display,
-        &options.music_volume, &options.sfx_volume, &options.song, &options.music_mode, &options.language, (s8 *)&language_chosen,
-        &options.wrong_way_on, &options.screen_x_offset, &options.screen_y_offset,
-    };
-
-    return cells[i];
-}
 
 void pp_profile_options_sync(ProfileRef *handle)
 {

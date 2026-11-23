@@ -1,14 +1,11 @@
 /*
  * pak_str_encode — converts a string to Controller Pak font codes.
  *
- * Reads either 0xFF-prefixed big-endian halfword characters (ended by a
- * zero halfword) or single bytes (ended by 0). Each is looked up in the
- * 256-entry halfword table at 0x8011EAEC and the matching index written
- * to `output`; a character with no match is skipped. Stops after `limit`
- * codes and zero-pads the output up to `limit`.
+ * Reads either 0xFF-prefixed big-endian halfword characters (ended by a zero halfword) or single bytes (ended by 0). Each is looked
+ * up in the 256-entry character table (pak.char_table) and the matching index written to `output`; a character with no match is
+ * skipped. Stops after `limit` codes and zero-pads the output up to `limit`.
  *
  * ROM: 0x800A150C (312 bytes)
- * Native: both strings are `u8 *` into contiguous windows of the bytes at their N64 addresses (native/nat_buf.h; the thunk writes the changed bytes back); the 256-entry code table is pak.char_table (heap_types.spec).
  */
 #include "native/types.h"
 

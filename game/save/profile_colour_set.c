@@ -1,15 +1,10 @@
 /*
  * profile_colour_set — stores the car colour in the profile's current mode block.
  *
- * Takes a profile handle and a colour value. The mode byte at +71 picks the
- * block: the colour byte is +78 for modes 0-3, +98 for mode 6, +114 for mode 4
- * and +134 for mode 5; other modes do nothing. If the byte already holds the
- * value the function returns. Otherwise it writes it, recomputes the block's
- * checksum word (over 16, 12, 16 or 8 bytes) and marks the block dirty in the
- * pak note (20, 16, 20 or 12 bytes).
- *
- * Native: the handle is a ProfileRef -> ProfileSlot (note handle +8, link +44) -> ProfileSlot (data) -> ProfileBlock (the note image, native/nat_profile_blk.h); the checksum is the native pp_pak_block_checksum over the block bytes and the dirty range is the N64 address of the block member, passed with the note handle to pak_note_mark_dirty (a registry call: the harness checks its arguments; a null link or a range outside the note image is a fault).
- *
+ * Takes a profile handle and a colour value. The profile's mode picks the group: the race group for modes 0-3, the battle group for
+ * mode 6, the stunt group for mode 4 and the other group for mode 5; other modes do nothing. If the group's colour byte already
+ * holds the value the function returns. Otherwise it writes it, recomputes the group's checksum word (over 16, 12, 16 or 8 bytes)
+ * and marks the group dirty in the pak note (20, 16, 20 or 12 bytes, from the checksum word). A null link is a fault.
  *
  * ROM: 0x800CDCAC (316 bytes)
  */

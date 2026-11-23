@@ -1,11 +1,8 @@
 /*
  * profile_view_get — returns the camera view of the current mode block.
  *
- * Takes a profile handle. The mode byte at +71 picks the block: the view byte is
- * +99 for mode 6, +115 for mode 4, +135 for mode 5 and +79 for any other mode.
- *
- * Native: the handle is the ProfileOwner of native/profile_types.h (slot -> object -> resource -> NlProfile), the type its callers (steady_move_cam) hold;
- * the view byte is `view` of the mode group (m_race, m_battle, m_stunt, m_other).
+ * Takes a profile handle. The profile's mode picks the block: the battle block for mode 6, the stunt block for mode 4, the other
+ * block for mode 5 and the race block for any other mode.
  *
  * ROM: 0x800CDE38 (80 bytes)
  */
@@ -15,7 +12,7 @@ u8 pp_profile_view_get(const ProfileOwner *owner);
 
 u8 pp_profile_view_get(const ProfileOwner *owner)
 {
-    const NlProfile *p = owner->object->resource->fields;       /* slot +0, object +44, handle +0 */
+    const NlProfile *p = owner->object->resource->fields;
 
     switch (p->head.mode) {
     case 6:

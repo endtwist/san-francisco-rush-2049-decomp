@@ -1,11 +1,9 @@
 /*
- * pak_present_get — returns byte 0 of a port's pak record.
+ * pak_present_get — returns whether a port has a pak (the has_pak flag pak_poll stores at the end of each poll).
  *
- * Reads the first byte of the 772-byte record for port arg0 at
- * 0x80144030, the flag pak_poll writes there at the end of each poll.
+ * A port outside 0 to 3 returns 0.
  *
  * ROM: 0x800A361C (36 bytes)
- * Native: paks[port].has_pak; a port outside 0 to 3 returns 0 (the original read whatever lay after the table).
  */
 #include "native/types.h"
 

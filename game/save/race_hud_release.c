@@ -1,20 +1,14 @@
 /*
  * race_hud_release — releases the records screen's blits and scene nodes.
  *
- * Takes no arguments. If the blit handle at 0x80154198 is set, it calls
- * pp_ui_boxes_release_all(1), removes that blit (RemoveBlit) and clears the handle.
- * For each player (count at 0x80151AD0) it clears the next entry of the table at
- * 0x80154350 and frees the scene node whose id is stored at 0x801541A8, and the
- * node at 0x801541DC, marking each id -1; then it clears 0x80154360. The blit at
- * 0x801541A0 is removed the same way. When the game mode (0x8014A110) is 4 or 6
- * it finally calls the overlay routine at 0x8039244C.
+ * Takes no arguments. If the main HUD blit (race_hud.blit_main) is set, it releases all UI boxes, removes that blit (RemoveBlit) and
+ * clears the handle. For each player it clears the next rumble prompt box slot and frees the scene node of the first coin icon and
+ * then that of the second, marking each id -1; the first coin icon's node is read again at every pass without moving on, so the
+ * first pass frees it and the others find -1. Then it clears the fifth rumble box slot. The standard blit is removed the same way.
+ * When the game mode is 4 or 6 it finally tears down the battle HUD overlay. The model has the first four rumble box slots only;
+ * the table's players beyond them have nothing to clear.
  *
  * ROM: 0x800D58CC (312 bytes)
- *
- * Native: the blit handles and the scene node ids are handles handed to the callees. The node id at 0x801541A8 is read again
- * at every pass without moving on (the port keeps its pointer still, as the ROM does), so the first pass frees it and the
- * others find -1. The model has members for the first two entries of the table at 0x80154350 only (the sessions never
- * ran with more players); entries 2 and 3 have no member and nothing to clear.
  */
 #include "native/types.h"
 void pp_ui_boxes_release_all(s32 arg0);
@@ -24,39 +18,36 @@ void battle_hud_teardown(void);   /* battle overlay (battle/src/battle_core.c) *
 
 void race_hud_release(void);
 
-/* entry i of the table at 0x80154350 (the INSERT RUMBLE PAK prompt box of player i; the word after the four entries, 0x80154360, is cleared too) */
+/* the INSERT RUMBLE PAK prompt box of player i */
 static RumbleBoxSlot *hud_slot(s32 i)
 {
     return (i >= 0 && i < 4) ? &rumble_box[i] : NULL;
 }
 
-/* race_hud_release @ 0x800D58CC */
 void race_hud_release(void)
 {
     s32 i;
+
     if (race_hud.blit_main != NULL) {
         pp_ui_boxes_release_all(1);
         RemoveBlit(race_hud.blit_main);
         race_hud.blit_main = NULL;
-        i = 0;
-        if (nplayers > 0) {
-            do {
-                s16 node = hud_coin_icon[0].handle;
-                RumbleBoxSlot *slot = hud_slot(i);
-                if (slot != NULL) {
-                    slot->box = NULL;
-                }
-                if (node != -1) {
-                    scene_node_free(node, 0, 0);
-                    hud_coin_icon[0].handle = -1;
-                }
-                if (hud_coin_icon[1].handle != -1) {
-                    node = hud_coin_icon[1].handle;
-                    scene_node_free(node, 0, 0);
-                    hud_coin_icon[1].handle = -1;
-                }
-                i = i + 1;
-            } while (i < nplayers);
+        for (i = 0; i < nplayers; i++) {
+            s16 node = hud_coin_icon[0].handle;
+            RumbleBoxSlot *slot = hud_slot(i);
+
+            if (slot != NULL) {
+                slot->box = NULL;
+            }
+            if (node != -1) {
+                scene_node_free(node, 0, 0);
+                hud_coin_icon[0].handle = -1;
+            }
+            if (hud_coin_icon[1].handle != -1) {
+                node = hud_coin_icon[1].handle;
+                scene_node_free(node, 0, 0);
+                hud_coin_icon[1].handle = -1;
+            }
         }
         rumble_box[4].box = NULL;
     }

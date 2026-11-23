@@ -17,6 +17,7 @@
 #include "native/nat_language.h"
 #include "native/nat_str.h"
 #include "native/nat_list.h"
+#include "save/profile_options.h"
 s32 pp_profile_option_get(ProfileRef *owner, u8 selector);
 void pp_lang_update(void);
 void pp_update_viewport(s32 x, s32 y);
@@ -27,19 +28,6 @@ void pp_pak_note_image_release(PakImageObj *obj);   /* objects/pak_note_image_re
 ProfileRef *pp_pak_ghost_entry_add(PakNoteHandle *entry);
 NAT_LIST_CHECK(GhostRefHeadA, first, last);
 s32 pak_note_check_repair(ProfileRef *handle, s32 repair);
-
-/* the i-th of the 21 general options */
-static s8 *option_cell(s32 i)
-{
-    s8 *const cells[21] = {
-        &options.value, &options.radar_on, &options.clock_on, &options.countdown_clock_on, &options.tach_on, &options.speedo_on,
-        &options.odometer_on, &options.counters_on, &options.shifter_on, &options.metric, &options.player_arrows, &options.coin_display,
-        &options.music_volume, &options.sfx_volume, &options.song, &options.music_mode, &options.language, (s8 *)&language_chosen,
-        &options.wrong_way_on, &options.screen_x_offset, &options.screen_y_offset,
-    };
-
-    return cells[i];
-}
 
 ProfileRef *pp_pak_ghost_entry_add(PakNoteHandle *entry)
 {

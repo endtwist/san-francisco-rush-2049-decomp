@@ -1,9 +1,8 @@
 /*
  * profile_car_get — returns the car saved in the profile's current mode block.
  *
- * Takes a profile handle and reads the profile data through the handle's object
- * and resource. The mode byte at +71 picks the block: the car byte is +97 for
- * mode 6, +113 for mode 4, +133 for mode 5 and +77 for any other mode.
+ * Takes a profile handle and reads the profile data through the handle's object and resource. The profile's mode picks the block:
+ * the battle block for mode 6, the stunt block for mode 4, the other block for mode 5 and the race block for any other mode.
  *
  * ROM: 0x800CDE88 (80 bytes)
  */
@@ -13,16 +12,16 @@ u8 pp_profile_car_get(const ProfileOwner *owner);
 
 u8 pp_profile_car_get(const ProfileOwner *owner)
 {
-    const NlProfile *p = owner->object->resource->fields;       /* slot +0, object +44, handle +0 */
+    const NlProfile *p = owner->object->resource->fields;
 
-    switch (p->head.mode) {                                      /* N64 +71 */
+    switch (p->head.mode) {
     case 6:
-        return p->m_battle.car;                               /* +97 */
+        return p->m_battle.car;
     case 4:
-        return p->m_stunt.car;                                /* +113 */
+        return p->m_stunt.car;
     case 5:
-        return p->m_other.car;                                /* +133 */
+        return p->m_other.car;
     default:
-        return p->m_race.car;                                 /* +77 */
+        return p->m_race.car;
     }
 }
