@@ -42,7 +42,7 @@
 #include "native/nat_str.h"
 #include "native/nat_profile_blk.h"
 #include "render/rdl_text.h"
-#include "native/nat_locks.h"
+#include "native/nat_lock_ids.h"
 #include "save/pak_pfs.h"
 #include "frontend_platform.h"
 
@@ -910,7 +910,7 @@ s32 fe_pak_box_cb(void)
  * their N64 addresses. */
 static void pak_unlock(void)
 {
-    nat_pak_lock_release();
+    nat_lock_give(NAT_LOCK_PAK);
 }
 
 /* osPfsAllocateFile on the record's own OSPfs: the library's changes land in the record */

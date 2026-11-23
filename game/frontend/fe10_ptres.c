@@ -14,8 +14,9 @@
  */
 #include "fe10_pt_text.h"
 
-/* the stunt-mode table of fe10_ptend (lane L04) */
-#define stunt_table_draw() results_stunts_table_draw()
+/* the stunt-mode table of fe10_ptend.c (results_stunts_table_draw) */
+void stunt_results_draw(void);
+#define stunt_table_draw() stunt_results_draw()
 void pp_results_kills_table_draw(void);
 
 s32 pp_results_laptimes_draw(const Blit *task);
