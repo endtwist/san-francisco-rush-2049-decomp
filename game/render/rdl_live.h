@@ -23,6 +23,7 @@
 #ifndef RDL_LIVE_H
 #define RDL_LIVE_H
 #include <stdint.h>
+#include "rdl.h"
 
 #define RDL_LIVE_BEGIN 1u
 #define RDL_LIVE_DRAW  2u   /* prep view_records_update + draw ui_frame_draw(0) */
@@ -49,5 +50,11 @@ typedef struct {
  * render_view (ui_frame_draw records the span, nat_scene_emit.h) so emit_a/emit_b give
  * the emission-identity range (rdl_emit_objmap). Returns 0 on success, -1 on fault. */
 int rdl_live_build(unsigned steps, RdlLiveFrame *out);
+
+/* The draw-driver object identity of the track scene, made from the typed native state: every model of the scene nodes (models[]) with the
+ * display list of each of its levels (model_tabs[].ptr[i].level[k].dl). Entry k names "a G_DL into `stream` draws level `lod` of the model at
+ * `record`" (the N64 address words the display lists carry). First record wins for a stream. Writes up to `cap` entries, returns the count;
+ * the frame recording passes it as RdlParams.objmap. */
+uint32_t rdl_live_track_objmap(RdlObjMapEntry *out, uint32_t cap);
 
 #endif

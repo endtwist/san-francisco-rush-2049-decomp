@@ -7,6 +7,7 @@
 #include "native/nat.h"
 #include "native/nat_bridge.h"  /* the race and car state as plain values */
 #include "render/rdl.h"
+#include "render/rdl_live.h"   /* rdl_live_track_objmap */
 #include "audio/audio_thread.h"   /* gc_audio_task_hook, gc_audio_sp_task_start */
 #include "audio/audio_out.h"
 /* game/render/render_adapters.c: host decision for the scenery-mask
@@ -26,37 +27,11 @@ const PPPortInfo *const *rdl_hud_vararg_ports(void);
 #include <stddef.h>
 #include <setjmp.h>
 
-/* ---- dispatch table -------------------------------------------------------
- * Since the merge pass libgamecore_ported.a carries the ONE merged
- * registry (wave 1 + wave 2 PASS sets; KFAIL/FAIL/UNTESTED rows left out by
- * tools/port/merge.py) and every hand adapter lane (pp_hand_install). This
- * file only adds its own adapters below on top (hand table, searched first). */
-
-float nat_rom_sinf(float x);   /* game/native/nat_host.c */
-float nat_rom_cosf(float x);
-/* libultra __sinf/__cosf: game/native/nat_host.c nat_rom_sinf/nat_rom_cosf,
- * ROM-oracle bit-exact on 75,023 inputs. */
-static PPRet h_sinf(const PPArg *a) { PPRet r; memset(&r, 0, sizeof r); r.f = nat_rom_sinf(a[0].v.f); return r; }
-static PPRet h_cosf(const PPArg *a) { PPRet r; memset(&r, 0, sizeof r); r.f = nat_rom_cosf(a[0].v.f); return r; }
-static const PPPortInfo hi_sinf = { "sinf", 0x80008730u, "f", 'f', 32, h_sinf, 'h' };
-static const PPPortInfo hi_cosf = { "cosf", 0x800088F0u, "f", 'f', 32, h_cosf, 'h' };
-
-/* HOST watchdog: 0x800B9338 (route next-point, wave-1 PASS) is the step of
- * the AI look-ahead loop in 0x800E4B58; on a route state the oracle never
- * saw, a zero-length segment makes that loop spin forever. Count calls per
- * car update and fault out (-> fault guard) past a budget no real frame
- * needs (the ROM walks < 100 points per call). */
-static long g_route_calls;
-static PPRet h_route_next(const PPArg *a)
-{
-    if (++g_route_calls > 20000) pp_fault("watchdog: route look-ahead loop (0x800B9338) > 20000 steps", 0x800B9338u);
-    const PPPortInfo *p = pp_lookup_generated(0x800B9338u);
-    return p->fn(a);
-}
-static const PPPortInfo hi_route = { "route_next(watchdog)", 0x800B9338u, "ii", 'i', 16, h_route_next, 'h' };
-
-static const PPPortInfo hi_car_update;
-static const PPPortInfo *g_car_update_port;
+/* ---- start-up ------------------------------------------------------------
+ * The game runs from its native code; the registry tables still carry the callees that are reached by address (the hand adapter lanes and
+ * the production ports, installed by pp_hand_install). This file adds the HUD text routines that take a variable argument list. */
+extern void (*race_car_update_guard)(s32 slot, void (*update)(s32 slot));   /* game/race/sim_step.c */
+static void car_update_guard(s32 slot, void (*update)(s32 slot));
 static int g_table_n, g_hand_lanes;
 
 int gcb_init(void)
@@ -68,12 +43,9 @@ int gcb_init(void)
     /* 1. the hand adapters (game/race built-ins + every discovered lane <key>_adapters.c) */
     pp_hand_install();
     g_hand_lanes = pp_hand_count();
-    g_car_update_port = pp_lookup(0x800E56F8u);   /* the port the car-update guard wraps (before mine go in) */
-    /* 2. this file's adapters (the HOST guard / watchdog wrappers); they replace an entry with the same address */
-    static const PPPortInfo *const mine[] = { &hi_sinf, &hi_cosf, &hi_route, &hi_car_update, 0 };
-    pp_hand_add_list(mine);
     pp_hand_add_list(rdl_hud_vararg_ports());   /* HUD numbers: "%d" etc. (generated ports drop varargs) */
     g_table_n = pp_hand_count();
+    race_car_update_guard = car_update_guard;   /* the fault guard and the "AI off" switch around each car update */
     rdl_scenery_cull_hook = rdl_host_scenery_cull_rom;   /* 4:3 host view = the ROM call exactly */
     pp_use_hand = 1;
     pp_prefer_ports = 1;
@@ -103,7 +75,7 @@ int gcb_player_car(void) { return nat_bridge_player_car(); }
 
 /* HOST fault guard (dev safety net, not game logic: it must never fire on states the original reaches). A function that dereferences a bad
  * address calls pp_fault(); in the validation build that is a test failure, in the app it would abort the process. The guard sits at the car
- * update 0x800E56F8 (the call the sim step makes per car): on a fault the car's state is restored to its pre-call bytes (the car skips this
+ * update (the call the sim step makes per car, race_car_update_guard): on a fault the car's state is restored to its pre-call bytes (the car skips this
  * update), the shadow stack is reset, and the fault is counted and logged (first 20). */
 extern jmp_buf *pp_fault_jmp;
 extern char pp_fault_msg[200];
@@ -117,20 +89,14 @@ static long g_ai_skipped;
 void gcb_set_ai_enabled(int on) { g_ai_enabled = on != 0; }
 long gcb_ai_skipped(void) { return g_ai_skipped; }
 
-/* 0x800E56F8 car update, called by race_sim_step (game/race, V3) with the
- * car index (local players) or car+0x7C6 (AI). Wrapper = fault guard + the
- * HOST dev switch "AI off" (H key / RUSH_AI=0): when off, updates of cars
- * whose kind (car+0x7CC) is not 2 (human) are skipped. The ROM has no such
- * switch; with AI on (default) every call goes to the port unchanged. */
-static PPRet h_car_update(const PPArg *a)
+/* The car update of race_sim_step (game/race, the car index of a local player or the slot of an AI car), wrapped by the HOST: the fault
+ * guard above plus the dev switch "AI off" (H key / RUSH_AI=0): when off, updates of cars whose kind is not 2 (human) are skipped. The
+ * original has no such switch; with AI on (default) every call runs `update` unchanged. */
+static void car_update_guard(s32 slot, void (*update)(s32 slot))
 {
-    PPRet r; memset(&r, 0, sizeof r);
-    int i = (int)(s32)a[0].v.i;
-    if (i < 0 || i >= 8 || !g_car_update_port) {
-        if (g_car_update_port) return g_car_update_port->fn(a);
-        pp_fault("car update 0x800E56F8: no port linked", 0x800E56F8u);
-    }
-    if (!g_ai_enabled && nat_bridge_car_kind(i) != 2) { g_ai_skipped++; return r; }
+    int i = (int)slot;
+    if (i < 0 || i >= 8) { update(slot); return; }
+    if (!g_ai_enabled && nat_bridge_car_kind(i) != 2) { g_ai_skipped++; return; }
     static u8 save[NAT_BRIDGE_CAR_STATE_MAX];
     nat_bridge_car_state_save(i, save);
     u32 sp = pp_sp;
@@ -141,17 +107,14 @@ static PPRet h_car_update(const PPArg *a)
         g_faults++;
         snprintf(g_last_fault, sizeof g_last_fault, "car %d: %s", i, pp_fault_msg);
         if (g_faults <= 20) fprintf(stderr, "GCB FAULT #%ld (car update skipped, state restored): %s\n", g_faults, g_last_fault);
-        return r;
+        return;
     }
     static int noguard = -1;
     if (noguard < 0) noguard = getenv("GCB_NOGUARD") != NULL;   /* debug: let faults abort with a stack */
     pp_fault_jmp = noguard ? prev : &jb;
-    g_route_calls = 0;
-    r = g_car_update_port->fn(a);
+    update(slot);
     pp_fault_jmp = prev;
-    return r;
 }
-static const PPPortInfo hi_car_update = { "car_update(guard)", 0x800E56F8u, "i", 'v', 32, h_car_update, 'h' };
 
 /* ---- audio ---------------------------------------------
  * game/audio: high-level MusyX mixer + SPSC ring. The producer side is the RSP hook of the boot path (bh_sp below): an audio task (type 2)
@@ -517,7 +480,7 @@ int gcb_list_ports(const char *path)
     return n;
 }
 
-/* initial RDRAM bytes from the resources folder: the code-image data sections
+/* the initial bytes of the code image's data sections, from the resources folder: the sections
  * (manifest kinds data / ipl3) at their vram */
 long gcb_resource_ram_read(const char *resources, uint32_t addr, void *out, long len)
 {
@@ -544,10 +507,13 @@ long gcb_resource_ram_read(const char *resources, uint32_t addr, void *out, long
  * task starts and takes the pages the frame reads (the display lists, matrices, vertices, texel sources, the object records) from the live
  * state (nat_mem_read: every member and object of the native state, the residue under them); the frozen store is what the build on the
  * worker thread reads. */
+#define GCB_OBJMAP_MAX 8192   /* entries of the object identity map of a frame */
 typedef struct HleSnap {
     RdlMemory *mem;                 /* frozen */
     uint32_t task;
     float clip_x;                   /* the x clip scale the frame was recorded and is built with */
+    RdlObjMapEntry *objmap;         /* the track scene's object identity, made from the native state when the frame was recorded */
+    uint32_t nobjmap;
     int refs;
 } HleSnap;
 static void fill_live(void *user, uint32_t phys, uint8_t *dst)
@@ -564,10 +530,13 @@ static HleSnap *hle_record(RdlMemory *mem, uint32_t task)
     if (!s) { rdl_mem_free(mem); return NULL; }
     s->mem = mem; s->task = task; s->refs = 1;
     s->clip_x = rdl_host_clip_x_scale();
+    s->objmap = (RdlObjMapEntry *)malloc(GCB_OBJMAP_MAX * sizeof *s->objmap);
+    s->nobjmap = s->objmap ? rdl_live_track_objmap(s->objmap, GCB_OBJMAP_MAX) : 0;
     uint32_t dl, ds;
     rdl_task_dl(mem, task, &dl, &ds, NULL, NULL);
     RdlParams p; memset(&p, 0, sizeof p);
     p.mem = mem; p.dl_start = dl; p.build_objects = 1; p.touch_sources = 1; p.no_culldl = 1;
+    p.objmap = s->objmap; p.nobjmap = s->nobjmap;
     p.clip_x_scale = s->clip_x;   /* widescreen: wider G_CULLDL / clip */
     RdlFrame fr;
     memset(&fr, 0, sizeof fr);
@@ -581,6 +550,7 @@ static void hle_snap_release(HleSnap *s)
     if (!s) return;
     if (__atomic_sub_fetch(&s->refs, 1, __ATOMIC_ACQ_REL) > 0) return;
     rdl_mem_free(s->mem);
+    free(s->objmap);
     free(s);
 }
 
@@ -657,6 +627,7 @@ int gcb_hle_build_ex(void *snap, uint32_t task, uint8_t **out, size_t *len, void
     rdl_task_dl(s->mem, task, &dl, &ds, NULL, NULL);
     RdlParams p; memset(&p, 0, sizeof p);
     p.mem = s->mem; p.dl_start = dl; p.build_objects = 1; p.decode_textures = 1;
+    p.objmap = s->objmap; p.nobjmap = s->nobjmap;
     p.clip_x_scale = s->clip_x;
     RdlFrame fr;
     memset(&fr, 0, sizeof fr);

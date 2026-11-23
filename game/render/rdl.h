@@ -232,7 +232,7 @@ typedef struct {
     RdlMemory     *mem;       /* the frame's memory                            */
     uint32_t       dl_start;  /* frame DL (virtual 0x80xxxxxx or physical)     */
     int            build_objects; /* object identity: bit0 = draw-driver tables
-                                     (track scene nodes + model tables, default),
+                                     (the caller's objmap; a tool's image map through rdl_image_objmap),
                                      bit1 = OBHD memory scan (scaffolding) */
     int            decode_textures;
     uint32_t       max_cmds;  /* 0 -> 2,000,000                                */
@@ -276,6 +276,10 @@ void rdl_task_dl(RdlMemory *mem, uint32_t task, uint32_t *data_ptr, uint32_t *da
  * Uses the decompiled LOD select's data layout (game/track/track_render.h).
  * Writes up to `cap` entries, returns the count. */
 uint32_t rdl_driver_track_objmap(RdlMemory *mem, RdlObjMapEntry *out, uint32_t cap);
+/* The app passes the map made from its typed native state (rdl_live_track_objmap, rdl_live.h) as RdlParams.objmap. A tool that reads a
+ * memory image gets the map of rdl_driver_track_objmap through this hook when it links rdl_driver_image.c and asks for build_objects bit 0
+ * without an objmap; NULL otherwise (no driver map). */
+extern uint32_t (*rdl_image_objmap)(RdlMemory *mem, RdlObjMapEntry *out, uint32_t cap);
 
 /* Emission-time object identity. `dl` is the display list
  * the scene draw driver just emitted (big-endian Gfx words, `dl_bytes` long:
