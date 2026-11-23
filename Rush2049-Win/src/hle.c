@@ -2,7 +2,7 @@
  * Rush2049-Mac/Sources/Rendering/Renderer.swift).
  *
  * Probe (fast, main thread, every `every` frames) -> on a new content hash,
- * build (texture decode + references/display-lists-and-textures.md keys, on a copy of the mirror) and parse
+ * build (texture decode + references/display-lists-and-textures.md keys, on the pages the snapshot recorded) and parse
  * the packed "RDLF" blob on a worker thread -> hle_renderer_encode() into the
  * caller's framebuffer every frame (references/display-lists-and-textures.md app API).
  *
@@ -100,7 +100,7 @@ static int worker_main(void *arg)
         uint8_t *blob = NULL;
         size_t len = 0;
         void *bh = NULL;
-        (void)gcb_hle_build_ex(snap, t, &blob, &len, &bh);   /* frees snap */
+        (void)gcb_hle_build_ex(snap, t, &blob, &len, &bh);   /* releases snap */
         HleFrame *f = blob ? hle_frame_parse(blob, len) : NULL;   /* takes blob */
         double ms = (now_s() - t0) * 1000;
 
@@ -200,7 +200,7 @@ void hle_destroy(HleView *h)
     SDL_CondSignal(h->cv);
     SDL_UnlockMutex(h->mx);
     SDL_WaitThread(h->thread, NULL);   /* a running build finishes first */
-    if (h->job_snap) free(h->job_snap);   /* gcb_hle_snapshot's malloc (never handed to a build) */
+    if (h->job_snap) gcb_hle_snapshot_free(h->job_snap);   /* a snapshot that was never handed to a build */
     if (h->res_ready) {
         hle_frame_release(h->res_frame);
         if (h->res_blend) gcb_hle_blend_free(h->res_blend);

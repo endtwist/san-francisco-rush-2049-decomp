@@ -115,15 +115,16 @@ long     gcb_audio_tasks(void);                     /* audio OSTasks submitted *
 int      gcb_audio_submit_task(uint32_t data_ptr, uint32_t nsfd);
 
 /* ---- HLE renderer feed (references/display-lists-and-textures.md phase 2) ----
- * The game's frame DL on the mirror -> game/render rdl_run_frame ->
+ * The game's frame DL in the native state -> game/render rdl_run_frame ->
  * "RDLF" packed blob (rdl_pack_frame) -> RenderHLE RHLEFrame(packed:).
  * Fast probe on the main thread (no texture decode; hash of geometry + draw
  * state; returns draws, 0 = no gfx task; source 1 = task captured at the RSP
- * hook, 2 = VI-displayed task in RDRAM), then the slow build (texture decode
- * + references/display-lists-and-textures.md keys) on a private copy of the mirror, off the main thread. */
+ * hook, 2 = VI-displayed task of the start image), then the slow build (texture decode
+ * + references/display-lists-and-textures.md keys) on the pages the snapshot recorded, off the main thread. */
 int   gcb_hle_probe(uint64_t *hash, uint32_t *task, int *source);
-void *gcb_hle_snapshot(void);
-int   gcb_hle_build(void *rdram_copy, uint32_t task, uint8_t **packed, size_t *len);
+void *gcb_hle_snapshot(void);              /* the pages the frame reads, recorded now (NULL: no frame); released by a build or gcb_hle_snapshot_free */
+void  gcb_hle_snapshot_free(void *snap);
+int   gcb_hle_build(void *snap, uint32_t task, uint8_t **packed, size_t *len);
 void  gcb_hle_free(void *p);
 void  gcb_hle_set_aspect(float aspect);   /* references/display-lists-and-textures.md host view (4/3 = ROM) */
 /* tests: probe + build when *hash changed; *packed_len = blob size built (0 = none) */
@@ -181,7 +182,7 @@ typedef struct {
     uint32_t verts, verts_blended;
     uint32_t by_nearest, verts_rect, verts_unmatched, verts_snapped;
 } GcbBlendStats;
-int      gcb_hle_build_ex(void *rdram_copy, uint32_t task, uint8_t **packed, size_t *len, void **blend);
+int      gcb_hle_build_ex(void *snap, uint32_t task, uint8_t **packed, size_t *len, void **blend);
 void     gcb_hle_blend_free(void *blend);
 uint32_t gcb_hle_blend_nverts(void *blend);
 void     gcb_hle_blend_match(void *prev, void *cur, GcbBlendStats *st);
@@ -193,7 +194,7 @@ typedef struct {
     uint32_t t1_bytes, t1_diff, t0_pairs, t0_verts, t0_diff, mid_verts, mid_nonfinite;
 } GcbBlendCheck;
 void     gcb_hle_blend_check(void *prev, void *cur, const uint8_t *packed_cur_verts, GcbBlendCheck *out);
-int      gcb_hle_save_snapshot(void *rdram_copy, const char *path_gz);   /* does not free */
+int      gcb_hle_save_snapshot(void *snap, const char *path_gz);   /* the frame's pages as an 8 MB image + trailer; does not release */
 
 /* ---- threaded boot path (references/boot-and-threads.md,  P5): the app's default run ----
  * gcb_init must see RUSH_BOOT=1 for this path (GameCore.swift sets it unless

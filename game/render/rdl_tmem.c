@@ -12,7 +12,7 @@
  *    ((j*dxt) >> 11) & 1, and odd-line words are stored with their 32-bit
  *    halves swapped. LOADTILE swaps odd rows the same way. Sampling odd rows
  *    reads byte address ^ 4, which undoes the swap (dxt == 0 data is stored
- *    pre-interleaved in RDRAM).
+ *    pre-interleaved in memory).
  *  - 32-bit texels are split: RG in the low 2 KB, BA at +0x800.
  *  - LOADTLUT writes each 16-bit entry quadricated (4 copies per word) at the
  *    tile's tmem; entry i of the palette lives at byte 0x800 + 8*i.
@@ -61,6 +61,9 @@ void rdl_tmem_loadblock(RdlCtx *c, uint32_t w0, uint32_t w1)
     uint32_t src = c->timg + (((ult * c->timg_w + uls) << siz) >> 1);
     uint32_t dst = (uint32_t)t->tmem * 8;
     uint32_t words = (bytes + 7) / 8;
+    /* recording pass: the texture CRC of a tile read out of this block reads up to two TMEM images of source rows (32-bit texels at a doubled
+     * stride), the build of the frame finds those pages */
+    if (c->touch) rdl_mem_touch(c->mem, src, 0x4800u);
     if (siz == 3) {
         /* 32-bit: texel i -> RG at low half, BA at high half */
         for (uint32_t i = 0; i < texels; i++) {
@@ -108,6 +111,10 @@ void rdl_tmem_loadtile(RdlCtx *c, uint32_t w0, uint32_t w1)
     uint32_t M = siz == 3 ? 0x800u : 0x1000u;
     uint32_t period2 = 2u * (M / gcd_u32(pitch % M, M));
     uint32_t r0 = h > period2 ? h - period2 : 0;
+    if (c->touch) {   /* the texture CRC reads rows of the tile at the source image's pitch */
+        uint32_t span = h * (((uint32_t)c->timg_w << siz) >> 1);
+        rdl_mem_touch(c->mem, c->timg + ((((ult * c->timg_w + uls)) << siz) >> 1), span > 0x100000u ? 0x100000u : span);
+    }
     uint32_t k0 = row_bytes > 4096 ? row_bytes - 4096 : 0;
     for (uint32_t r = r0; r < h; r++) {
         uint32_t src = c->timg + ((((ult + r) * c->timg_w + uls) << siz) >> 1);
@@ -169,7 +176,7 @@ static const RdlLoad *covering_load(const RdlCtx *c, uint32_t byte, int tlut)
 }
 
 /* Rice CalculateRDRAMCRC (C path) over the big-endian image, reproducing its
- * host-endian u32 reads from mupen's word-swapped RDRAM. */
+ * host-endian u32 reads from mupen's word-swapped memory. */
 static uint32_t rice_crc(const RdlCtx *c, uint32_t addr, uint32_t w, uint32_t h, uint32_t size, uint32_t pitch)
 {
     int32_t bpl = (int32_t)(((w << size) + 1) / 2);

@@ -61,9 +61,9 @@ typedef struct {
 typedef struct RdlObjIndex RdlObjIndex;
 
 typedef struct RdlCtx {
-    const uint8_t *ram; uint32_t size;
+    RdlMemory *mem;
     RdlFrame *f;
-    int decode, no_culldl;
+    int decode, no_culldl, touch;   /* touch: a TMEM load takes the pages of its source (RdlParams.touch_sources) */
     uint32_t seg[16];
     /* RSP */
     float mv[4][4], proj[4][4], mvp[4][4];
@@ -113,7 +113,7 @@ typedef struct RdlCtx {
     uint32_t occ_key[RDL_INST_HASH], occ_cnt[RDL_INST_HASH];
 } RdlCtx;
 
-uint8_t  rdl_r8 (const RdlCtx *c, uint32_t a);
+uint8_t  rdl_r8 (const RdlCtx *c, uint32_t a);   /* game memory through c->mem, big-endian */
 uint16_t rdl_r16(const RdlCtx *c, uint32_t a);
 uint32_t rdl_r32(const RdlCtx *c, uint32_t a);
 uint32_t rdl_seg(const RdlCtx *c, uint32_t a);

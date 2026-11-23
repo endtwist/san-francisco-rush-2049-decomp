@@ -129,6 +129,7 @@ long gcb_unported_calls(void) { return pp_unported_calls; }
 
 static void capture_keep(void);
 static uint32_t g_cap_task, g_last_gfx_task;
+static u8 *g_capture;   /* the start image as loaded (big-endian): the frame source before the first live frame */
 
 /* ---- code guard and whole-mirror copies (RUSH_GUARD_CODE=1, references/rom-and-resources.md/084)
  * HOST. With the guard on, every whole page of a loaded code range (text / ucode,
@@ -942,7 +943,9 @@ static pthread_cond_t g_bc = PTHREAD_COND_INITIALIZER;
 static long g_boot_granted;
 static int g_boot_stop, g_boot_rc = 1, g_boot_alive;
 static u32 g_boot_field_now;
-static u8 *g_boot_img;
+typedef struct HleSnap HleSnap;
+static HleSnap *g_boot_snap;   /* the newest frame the boot thread recorded (under g_bm) */
+static void hle_boot_record(uint32_t task);
 static uint32_t g_boot_task;
 static long g_boot_gfx, g_boot_audio;
 static char g_boot_dir[1024];
@@ -969,7 +972,8 @@ static void bh_sp(void *u, u32 task, u32 type)
     if (type == 2) { gc_audio_task_hook = count_task; gc_audio_sp_task_start(task); g_boot_audio++; return; }
     if (type != 1) return;
     pthread_mutex_lock(&g_bm);
-    if (g_boot_img) { mirror_copy(g_boot_img); g_boot_task = task; g_boot_gfx++; }
+    hle_boot_record(task);   /* on this thread: the state is the boot thread's */
+    g_boot_task = task; g_boot_gfx++;
     pthread_mutex_unlock(&g_bm);
 }
 static void *boot_thread(void *arg)
@@ -1040,8 +1044,6 @@ int gcb_boot_start(const char *resources)
      * as the standalone child does (gcb_standalone_run) */
     race_load_spin_hook = boot_os_spin;
     snprintf(g_boot_dir, sizeof g_boot_dir, "%s", resources);
-    g_boot_img = (u8 *)calloc(1, GC_RDRAM_SIZE);
-    if (!g_boot_img) return -1;
     g_boot = 1; g_boot_alive = 1;
     pthread_attr_t at; pthread_attr_init(&at); pthread_attr_setstacksize(&at, 16u << 20);
     pthread_t t;
@@ -1648,7 +1650,6 @@ long gcb_resource_ram_read(const char *resources, uint32_t addr, void *out, long
  * probe). The captured image is a frame the ROM did build. Labelled on screen.
  * The frame goes to Swift as one "RDLF" blob (rdl_pack_frame). */
 #include "render/rdl.h"
-static u8 *g_capture;   /* RDRAM image as loaded (big-endian) */
 static void capture_keep(void)
 {
     g_cap_task = 0; g_last_gfx_task = 0;   /* new session: VI task found again */
@@ -1660,14 +1661,46 @@ static void capture_keep(void)
     if (g_capture) mirror_copy(g_capture);
     audio_resume();
 }
-static const u8 *hle_src(int src) { if (g_boot) return g_boot_img; return src == 1 || !g_capture ? gc_rdram : g_capture; }
-
-static uint32_t task_cimg(const u8 *rd, uint32_t task)
+/* The frame the renderer reads is a store of pages (game/render/rdl_mem.c), not a copy of the mirror: the pass that records a frame runs on the
+ * game thread and takes the pages the frame reads (the display lists, matrices, vertices, texel sources, the object records) from the source;
+ * the frozen store is what the build on the worker thread reads. Sources: 1 the live state (nat_mem_read: every member and object of the
+ * native state, the residue under them), 2 the start image as loaded (g_capture), 3 the frame the boot thread's scheduler started
+ * (recorded by the boot thread at the RSP hook). */
+typedef struct HleSnap {
+    RdlMemory *mem;                 /* frozen */
+    uint32_t task;
+    uint32_t tr[8];                 /* the live task, the per-view emission range, magic, the 2D / HUD list range (snapshot files) */
+    RdlObjMapEntry *om; uint32_t nom;   /* object identity at emission time (rdl_emit_objmap), nom 0: the track tables */
+    float clip_x;                   /* the x clip scale the frame was recorded and is built with */
+    int refs;
+} HleSnap;
+#define HLE_TRAILER_MAGIC 0x4C495645u
+static GuardSpan g_fill_span[GCB_GUARD_SPANS];
+static int g_fill_nspan;
+static void guard_spans_for_fill(void)
+{
+    g_fill_nspan = guard_spans(g_fill_span, GCB_GUARD_SPANS);
+    if (g_fill_nspan < 0) { fprintf(stderr, "gcb: code guard: cannot query the mirror's page protection\n"); abort(); }
+}
+static void fill_live(void *user, uint32_t phys, uint8_t *dst)
+{
+    (void)user;
+    for (int i = 0; i < g_fill_nspan; i++)
+        if (phys >= g_fill_span[i].lo && phys + RDL_MEM_PAGE <= g_fill_span[i].hi) { memset(dst, 0, RDL_MEM_PAGE); return; }   /* guarded pages hold 0 (see guard_spans) */
+    if (gc_mem_ops) nat_mem_read(0x80000000u | phys, dst, RDL_MEM_PAGE);   /* the native state is the game's memory */
+    else memcpy(dst, gc_rdram + phys, RDL_MEM_PAGE);
+}
+static RdlMemory *hle_memory(int src)
+{
+    if (src == 1) { guard_spans_for_fill(); return rdl_mem_new(fill_live, NULL); }
+    return rdl_mem_from_image(g_capture ? g_capture : gc_rdram, GC_RDRAM_SIZE);
+}
+static uint32_t task_cimg(RdlMemory *mem, uint32_t task)
 {
     uint32_t dp, ds;
-    rdl_task_dl(rd, task, &dp, &ds, NULL, NULL);
+    rdl_task_dl(mem, task, &dp, &ds, NULL, NULL);
     RdlParams p; memset(&p, 0, sizeof p);
-    p.rdram = rd; p.rdram_size = GC_RDRAM_SIZE; p.dl_start = dp;
+    p.mem = mem; p.dl_start = dp;
     RdlFrame fr;
     memset(&fr, 0, sizeof fr);
     rdl_run_frame(&p, &fr);
@@ -1682,14 +1715,71 @@ static uint32_t pick_task(int *src)
     if (g_last_gfx_task) { *src = 1; return g_last_gfx_task; }
     *src = 2;
     if (g_cap_task) return g_cap_task;
-    const u8 *rd = hle_src(2);
+    const u8 *rd = g_capture ? g_capture : gc_rdram;
+    RdlMemory *mem = rdl_mem_from_image(rd, GC_RDRAM_SIZE);
     uint32_t tasks[4] = { 0 };
-    int nt = rdl_find_gfx_tasks(rd, GC_RDRAM_SIZE, tasks);
-    if (nt <= 0) { *src = 0; return 0; }
+    int nt = rdl_find_gfx_tasks(mem, tasks);
+    if (nt <= 0) { rdl_mem_free(mem); *src = 0; return 0; }
     uint32_t vi = (((uint32_t)rd[0x30A44] << 24 | (uint32_t)rd[0x30A45] << 16 | (uint32_t)rd[0x30A46] << 8 | rd[0x30A47])) | 0x80000000u;
     g_cap_task = tasks[0];
-    for (int i = 0; i < nt; i++) if (task_cimg(rd, tasks[i]) == vi) { g_cap_task = tasks[i]; break; }
+    for (int i = 0; i < nt; i++) if (task_cimg(mem, tasks[i]) == vi) { g_cap_task = tasks[i]; break; }
+    rdl_mem_free(mem);
     return g_cap_task;
+}
+
+/* Record one frame into `mem` (the pass of gcb_hle_build_ex on a store that takes the pages it reads), freeze the store and keep what the build
+ * needs besides the pages. `live`: the task came from the live build (trailer with the emission and HUD ranges). `all`: read every object
+ * (no G_CULLDL), for a store that other passes with other clip scales read later (the boot frame). */
+static HleSnap *hle_record(RdlMemory *mem, uint32_t task, int live, int all)
+{
+    HleSnap *s = (HleSnap *)calloc(1, sizeof *s);
+    if (!s) { rdl_mem_free(mem); return NULL; }
+    s->mem = mem; s->task = task; s->refs = 1;
+    s->clip_x = rdl_host_clip_x_scale();
+    uint32_t tr[8] = { live ? g_live_task : 0, live ? g_live_emit_a : 0, live ? g_live_emit_b : 0, live ? HLE_TRAILER_MAGIC : 0,
+                       live ? g_live.dl2 : 0, live ? g_live.dl2_buf_end : 0, 0, 0 };
+    memcpy(s->tr, tr, sizeof tr);
+    uint32_t dl, ds;
+    rdl_task_dl(mem, task, &dl, &ds, NULL, NULL);
+    RdlParams p; memset(&p, 0, sizeof p);
+    p.mem = mem; p.dl_start = dl; p.build_objects = 1; p.touch_sources = 1; p.no_culldl = all;
+    p.clip_x_scale = s->clip_x;   /* widescreen: wider G_CULLDL / clip */
+    /* live frame: object identity at emission time (rdl_emit_objmap over the per-view emission range the build just wrote) */
+    if (tr[3] == HLE_TRAILER_MAGIC && tr[0] == task && tr[5] > tr[4] && tr[4] >= 0x80000000u) { p.hud_lo = tr[4]; p.hud_hi = tr[5]; }
+    if (tr[3] == HLE_TRAILER_MAGIC && tr[0] == task && tr[2] > tr[1] && tr[1] >= 0x80000000u && (tr[2] & 0x7FFFFFu) <= GC_RDRAM_SIZE) {
+        uint32_t nbytes = tr[2] - tr[1];
+        uint8_t *emitted = (uint8_t *)malloc(nbytes);
+        s->om = (RdlObjMapEntry *)malloc(2048 * sizeof *s->om);
+        if (emitted && s->om) {
+            uint32_t amb = 0;
+            rdl_mem_read(mem, tr[1], emitted, nbytes);
+            s->nom = rdl_emit_objmap(mem, emitted, nbytes, s->om, 2048, &amb);
+        }
+        free(emitted);
+        if (s->nom) { p.objmap = s->om; p.nobjmap = s->nom; }
+    }
+    RdlFrame fr;
+    memset(&fr, 0, sizeof fr);
+    rdl_run_frame(&p, &fr);
+    rdl_frame_free(&fr);
+    rdl_mem_freeze(mem);
+    return s;
+}
+static void hle_snap_release(HleSnap *s)
+{
+    if (!s) return;
+    if (__atomic_sub_fetch(&s->refs, 1, __ATOMIC_ACQ_REL) > 0) return;
+    rdl_mem_free(s->mem);
+    free(s->om);
+    free(s);
+}
+
+static void hle_boot_record(uint32_t task)
+{
+    HleSnap *s = hle_record(hle_memory(1), task, 0, 1);
+    HleSnap *old = g_boot_snap;
+    g_boot_snap = s;
+    hle_snap_release(old);
 }
 
 /* Fast probe (no texture decode): which task, how many draws, and a content
@@ -1698,7 +1788,7 @@ static int hle_probe(uint64_t *hash, uint32_t *task_out, int *source);
 int gcb_hle_probe(uint64_t *hash, uint32_t *task_out, int *source)
 {
     if (!g_boot) return hle_probe(hash, task_out, source);
-    pthread_mutex_lock(&g_bm);   /* the boot thread copies new frames into g_boot_img */
+    pthread_mutex_lock(&g_bm);   /* the boot thread records new frames into g_boot_snap */
     int n = hle_probe(hash, task_out, source);
     pthread_mutex_unlock(&g_bm);
     return n;
@@ -1708,14 +1798,16 @@ static int hle_probe(uint64_t *hash, uint32_t *task_out, int *source)
     int src = 0;
     uint32_t task = pick_task(&src);
     if (!task) return 0;
-    const u8 *rd = hle_src(src);
+    RdlMemory *own = src == 3 ? NULL : hle_memory(src);   /* the probe's pages are dropped with it: the state moves on */
+    RdlMemory *mem = src == 3 ? (g_boot_snap ? g_boot_snap->mem : NULL) : own;
+    if (!mem) return 0;
     uint32_t dl, ds;
-    rdl_task_dl(rd, task, &dl, &ds, NULL, NULL);
+    rdl_task_dl(mem, task, &dl, &ds, NULL, NULL);
     RdlParams p; memset(&p, 0, sizeof p);
-    p.rdram = rd; p.rdram_size = GC_RDRAM_SIZE; p.dl_start = dl;
+    p.mem = mem; p.dl_start = dl;
     RdlFrame fr;
     memset(&fr, 0, sizeof fr);
-    if (rdl_run_frame(&p, &fr) < 0) { rdl_frame_free(&fr); return 0; }
+    if (rdl_run_frame(&p, &fr) < 0) { rdl_frame_free(&fr); rdl_mem_free(own); return 0; }
     uint64_t h = 1469598103934665603ull;
 #define FNV(ptr, n) do { const uint8_t *q_ = (const uint8_t *)(ptr); for (size_t k_ = 0; k_ < (size_t)(n); k_++) { h ^= q_[k_]; h *= 1099511628211ull; } } while (0)
     FNV(fr.verts, (size_t)fr.nverts * sizeof *fr.verts);
@@ -1723,76 +1815,63 @@ static int hle_probe(uint64_t *hash, uint32_t *task_out, int *source)
 #undef FNV
     int n = (int)fr.ndraws;
     rdl_frame_free(&fr);
+    rdl_mem_free(own);
     *hash = h;
     if (task_out) *task_out = task;
     if (source) *source = src;
     return n;
 }
 
-/* Copy of the mirror for an off-thread build (free with gcb_hle_build). */
+/* The frame for an off-thread build (free with gcb_hle_build or gcb_hle_snapshot_free): the pages the frame reads, recorded now. NULL: no frame. */
 void *gcb_hle_snapshot(void)
 {
-    u8 *c = (u8 *)malloc(GC_RDRAM_SIZE + 32);
-    if (!c) return NULL;
     if (g_boot) {
         pthread_mutex_lock(&g_bm);
-        memcpy(c, g_boot_img, GC_RDRAM_SIZE);
+        HleSnap *s = g_boot_snap;
+        if (s) __atomic_add_fetch(&s->refs, 1, __ATOMIC_ACQ_REL);
         pthread_mutex_unlock(&g_bm);
-        memset(c + GC_RDRAM_SIZE, 0, 32);   /* no emission range (identity by scan) */
-        return c;
+        return s;
     }
-    int live = g_last_gfx_task != 0;
-    const u8 *src = hle_src(live ? 1 : 2);
-    if (src == gc_rdram) mirror_copy(c); else memcpy(c, src, GC_RDRAM_SIZE);
-    /* trailer: the live build's task + per-view emission range (object identity, references/display-lists-and-textures.md)
-     * + its 2D / HUD list range (never blended, references/display-lists-and-textures.md) */
-    uint32_t tr[8] = { live ? g_live_task : 0, live ? g_live_emit_a : 0, live ? g_live_emit_b : 0, 0x4C495645u,
-                       live ? g_live.dl2 : 0, live ? g_live.dl2_buf_end : 0, 0, 0 };
-    memcpy(c + GC_RDRAM_SIZE, tr, sizeof tr);
-    return c;
+    int src = 0;
+    uint32_t task = pick_task(&src);
+    if (!task) return NULL;
+    return hle_record(hle_memory(src), task, src == 1, 0);
 }
+void gcb_hle_snapshot_free(void *snap) { hle_snap_release((HleSnap *)snap); }
 
-/* Full interpretation with texture decode + references/display-lists-and-textures.md keys on a mirror copy,
+/* Full interpretation with texture decode + references/display-lists-and-textures.md keys on the frame's pages,
  * serialised with rdl_pack_frame ("RDLF" v1, game/render/rdl_pack.c) —
  * the blob RenderHLE's RHLEFrame(packed:) reads. Slow (texture decode): call
- * off the main thread. Frees the copy; *out is malloc'd (free with
+ * off the main thread. Releases the snapshot; *out is malloc'd (free with
  * gcb_hle_free). Returns draws, or 0 on failure. */
-int gcb_hle_build(void *rdram_copy, uint32_t task, uint8_t **out, size_t *len)
+int gcb_hle_build(void *snap, uint32_t task, uint8_t **out, size_t *len)
 {
-    return gcb_hle_build_ex(rdram_copy, task, out, len, NULL);
+    return gcb_hle_build_ex(snap, task, out, len, NULL);
 }
 /* Same, and (blend != NULL) the frame's interpolation copy (rdl_blend_keep:
  * vertices + transform provenance; references/display-lists-and-textures.md) for gcb_hle_blend_*. */
-int gcb_hle_build_ex(void *rdram_copy, uint32_t task, uint8_t **out, size_t *len, void **blend)
+int gcb_hle_build_ex(void *snap, uint32_t task, uint8_t **out, size_t *len, void **blend)
 {
+    HleSnap *s = (HleSnap *)snap;
     if (blend) *blend = NULL;
-    const uint8_t *r = (const uint8_t *)rdram_copy;
+    *out = NULL; *len = 0;
+    if (!s) return 0;
     uint32_t dl, ds;
-    rdl_task_dl(r, task, &dl, &ds, NULL, NULL);
+    rdl_task_dl(s->mem, task, &dl, &ds, NULL, NULL);
     RdlParams p; memset(&p, 0, sizeof p);
-    p.rdram = r; p.rdram_size = GC_RDRAM_SIZE; p.dl_start = dl; p.build_objects = 1; p.decode_textures = 1;
-    p.clip_x_scale = rdl_host_clip_x_scale();   /* widescreen: wider G_CULLDL / clip */
-    /* live frame: object identity at emission time (rdl_emit_objmap over the
-     * per-view emission range the build just wrote, references/display-lists-and-textures.md) */
-    static RdlObjMapEntry om[2048];
-    uint32_t tr[8];
-    memcpy(tr, r + GC_RDRAM_SIZE, sizeof tr);
-    if (tr[3] == 0x4C495645u && tr[0] == task && tr[5] > tr[4] && tr[4] >= 0x80000000u) { p.hud_lo = tr[4]; p.hud_hi = tr[5]; }
-    if (tr[3] == 0x4C495645u && tr[0] == task && tr[2] > tr[1] && tr[1] >= 0x80000000u && (tr[2] & 0x7FFFFFu) <= GC_RDRAM_SIZE) {
-        uint32_t amb = 0;
-        uint32_t n = rdl_emit_objmap(r, GC_RDRAM_SIZE, r + (tr[1] & 0x7FFFFFu), tr[2] - tr[1], om, 2048, &amb);
-        if (n) { p.objmap = om; p.nobjmap = n; }
-    }
+    p.mem = s->mem; p.dl_start = dl; p.build_objects = 1; p.decode_textures = 1;
+    p.clip_x_scale = s->clip_x;
+    if (s->tr[3] == HLE_TRAILER_MAGIC && s->tr[0] == task && s->tr[5] > s->tr[4] && s->tr[4] >= 0x80000000u) { p.hud_lo = s->tr[4]; p.hud_hi = s->tr[5]; }
+    if (s->nom) { p.objmap = s->om; p.nobjmap = s->nom; }
     RdlFrame fr;
     memset(&fr, 0, sizeof fr);
     int n = 0;
-    *out = NULL; *len = 0;
     if (rdl_run_frame(&p, &fr) >= 0 && rdl_pack_frame(&fr, out, len) == 0) {
         n = (int)fr.ndraws;
         if (blend) *blend = rdl_blend_keep(&fr);
     }
     rdl_frame_free(&fr);
-    free(rdram_copy);
+    hle_snap_release(s);
     return n;
 }
 void gcb_hle_free(void *p) { free(p); }
@@ -1822,13 +1901,20 @@ void gcb_hle_blend_check(void *prev, void *cur, const uint8_t *packed_cur_verts,
     o->t1_bytes = c.t1_bytes; o->t1_diff = c.t1_diff; o->t0_pairs = c.t0_pairs; o->t0_verts = c.t0_verts;
     o->t0_diff = c.t0_diff; o->mid_verts = c.mid_verts; o->mid_nonfinite = c.mid_nonfinite;
 }
-/* the mirror + trailer gcb_hle_snapshot returns, gzip'd (tests archive live pairs) */
-int gcb_hle_save_snapshot(void *rdram_copy, const char *path)
+/* the frame's pages as an 8 MB image (untaken pages 0) + trailer, gzip'd (the tests archive live pairs; tools/render reads them as an image) */
+int gcb_hle_save_snapshot(void *snap, const char *path)
 {
+    const HleSnap *s = (const HleSnap *)snap;
+    if (!s) return -1;
+    u8 *img = (u8 *)malloc(GC_RDRAM_SIZE + 32);
+    if (!img) return -1;
+    rdl_mem_to_image(s->mem, img);
+    memcpy(img + GC_RDRAM_SIZE, s->tr, 32);
     gzFile g = gzopen(path, "wb6");
-    if (!g) return -1;
-    int ok = gzwrite(g, rdram_copy, GC_RDRAM_SIZE + 32) == GC_RDRAM_SIZE + 32;
+    if (!g) { free(img); return -1; }
+    int ok = gzwrite(g, img, GC_RDRAM_SIZE + 32) == GC_RDRAM_SIZE + 32;
     gzclose(g);
+    free(img);
     return ok ? 0 : -1;
 }
 int gcb_hle_blend_verts(void *prev, void *cur, float t, uint8_t *out, size_t cap, GcbBlendStats *st)

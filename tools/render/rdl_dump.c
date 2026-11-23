@@ -61,12 +61,14 @@ static uint32_t rd32(const uint8_t *r, uint32_t a)
 static uint32_t task_cimg(const uint8_t *r, uint32_t size, uint32_t task)
 {
     uint32_t dp, ds;
-    rdl_task_dl(r, task, &dp, &ds, NULL, NULL);
-    RdlParams p = { r, size, dp, 0, 0, 0, NULL, 0, 0, NULL, 0, 0, 0, 0 };
+    RdlMemory *mem = rdl_mem_from_image(r, size);
+    rdl_task_dl(mem, task, &dp, &ds, NULL, NULL);
+    RdlParams p = { mem, dp, 0, 0, 0, NULL, 0, 0, NULL, 0, 0, 0, 0, 0 };
     RdlFrame fr;
     rdl_run_frame(&p, &fr);
     uint32_t c = fr.ndraws ? fr.draws[fr.ndraws - 1].cimg : 0;
     rdl_frame_free(&fr);
+    rdl_mem_free(mem);
     return c;
 }
 static int pick_task(const uint8_t *r, uint32_t size, const uint32_t *tasks, int nt)
@@ -601,12 +603,13 @@ static int census(const char *out, int nfiles, char **files)
         uint8_t *r = load_dump(files[fi], &size);
         if (!r) continue;
         uint32_t tasks[4];
-        int nt = rdl_find_gfx_tasks(r, size, tasks);
+        RdlMemory *mem = rdl_mem_from_image(r, size);
+        int nt = rdl_find_gfx_tasks(mem, tasks);
         uint8_t seen[256] = { 0 };
         for (int ti = 0; ti < nt; ti++) {
             uint32_t dp, ds;
-            rdl_task_dl(r, tasks[ti], &dp, &ds, NULL, NULL);
-            RdlParams p = { r, size, dp, 1, 1, 0, NULL, 0, 0, NULL, 0, 0, 0, 0 };
+            rdl_task_dl(mem, tasks[ti], &dp, &ds, NULL, NULL);
+            RdlParams p = { mem, dp, 1, 1, 0, NULL, 0, 0, NULL, 0, 0, 0, 0, 0 };
             RdlFrame fr;
             rdl_run_frame(&p, &fr);
             frames++;
@@ -637,6 +640,7 @@ static int census(const char *out, int nfiles, char **files)
             rdl_frame_free(&fr);
         }
         for (int op = 0; op < 256; op++) op_files[op] += seen[op];
+        rdl_mem_free(mem);
         free(r);
     }
     fprintf(f, "\n%d frames, %llu draws, %llu tris, %llu texrects, %llu fillrects, %llu errors, %llu unknown opcodes.\n\n",
@@ -740,7 +744,8 @@ int main(int argc, char **argv)
     uint8_t *r = load_dump(dump, &size);
     if (!r) return 1;
     uint32_t tasks[4] = { 0 };
-    int nt = rdl_find_gfx_tasks(r, size, tasks);
+    RdlMemory *mem = rdl_mem_from_image(r, size);
+    int nt = rdl_find_gfx_tasks(mem, tasks);
     uint32_t task = 0;
     if (!dl) {
         if (!nt) { fprintf(stderr, "%s: no gfx OSTask found\n", dump); return 1; }
@@ -748,16 +753,16 @@ int main(int argc, char **argv)
         if (ti < 0 || ti >= nt) ti = 0;
         task = tasks[ti];
         uint32_t ds, uc, ud;
-        rdl_task_dl(r, task, &dl, &ds, &uc, &ud);
+        rdl_task_dl(mem, task, &dl, &ds, &uc, &ud);
         if (!quiet)
             printf("gfx tasks: %d (%08X %08X); using %08X: ucode %08X data %08X dl %08X size 0x%X\n", nt, tasks[0],
                    nt > 1 ? tasks[1] : 0, task, uc, ud, dl, ds);
     }
-    RdlParams p = { r, size, dl, 3, 1, 0, trace, nocull, 0, NULL, 0, 0, 0, 0 };   /* identity: driver tables + labelled OBHD-scan fallback */
+    RdlParams p = { mem, dl, 3, 1, 0, trace, nocull, 0, NULL, 0, 0, 0, 0, 0 };   /* identity: driver tables + labelled OBHD-scan fallback */
     p.clip_x_scale = clipx;
     if (use_scan) p.build_objects = 2;          /* phase-1 OBHD scan only (comparison) */
     static RdlObjMapEntry map[8192];
-    if (use_driver) { p.nobjmap = rdl_driver_track_objmap(r, size, map, 8192); p.objmap = map; }
+    if (use_driver) { p.nobjmap = rdl_driver_track_objmap(mem, map, 8192); p.objmap = map; }
     RdlFrame fr;
     if (rdl_run_frame(&p, &fr) < 0) { fprintf(stderr, "interpreter failed\n"); return 1; }
     summary(dump, task, &fr);
@@ -798,6 +803,7 @@ int main(int argc, char **argv)
     if (trace) fclose(trace);
     int err = fr.stats.unknown_ops ? 1 : 0;
     rdl_frame_free(&fr);
+    rdl_mem_free(mem);
     free(r);
     return err;
 }

@@ -1,8 +1,9 @@
 /*
  * rdl — high-level F3DEX2 display-list interpreter ("RDL" = render draw list).
  *
- * Input: a big-endian 8 MB RDRAM image plus the address of a frame display list
- * (OSTask.data_ptr of the game's gfx task). Output: a normalized draw list:
+ * Input: the memory of the frame (RdlMemory: big-endian pages of game memory,
+ * rdl_mem.c) plus the address of a frame display list (OSTask.data_ptr of the
+ * game's gfx task). Output: a normalized draw list:
  * triangles with clip-space and world-space positions, texel-space ST, shade
  * colour and fog; per draw the full RDP state (combiner, othermode, colours,
  * tiles), texture references (decoded from an emulated 4 KB TMEM, keyed), and
@@ -12,7 +13,7 @@
  * 0x4C12DAE0534D7135, data = 0x3BE3FAD9073FEB78; both match RT64's GBI database
  * entry F3DEX2_NON_FIFO_2_08), so the command semantics are standard GBI
  * (F3DEX_GBI_2). Nothing here is ROM-derived data: every table the interpreter
- * uses (OBHD catalog, matrices, vertices, textures) is read from the RDRAM image.
+ * uses (OBHD catalog, matrices, vertices, textures) is read from the frame's pages.
  *
  * ROM: none (C helper)
  */
@@ -49,9 +50,9 @@ typedef struct {
 typedef struct {
     uint64_t key;        /* texture key (first 8 bytes of SHA-256 of the
                             canonical tile image)                               */
-    uint32_t src;        /* RDRAM address the covering TMEM load read from     */
-    uint32_t tlut_src;   /* RDRAM address of the TLUT load (CI), else 0        */
-    uint32_t rice_crc;   /* Rice CalculateRDRAMCRC over the source rows (cross-
+    uint32_t src;        /* game address the covering TMEM load read from     */
+    uint32_t tlut_src;   /* game address of the TLUT load (CI), else 0        */
+    uint32_t rice_crc;   /* Rice texture CRC over the source rows (cross-
                             reference with Rice texture dumps)                   */
     uint16_t w, h;       /* effective dims (2^mask on wrapped axes, else tile) */
     uint8_t fmt, siz;    /* tile G_IM_FMT / G_IM_SIZ                           */
@@ -104,7 +105,7 @@ typedef struct {
 
 /* Object identity provenance. */
 enum {
-    RDL_OBJSRC_SCAN   = 1,   /* OBHD-shaped record found by the RDRAM scan
+    RDL_OBJSRC_SCAN   = 1,   /* OBHD-shaped record found by the memory scan
                                 (labelled scaffolding: draw drivers whose DL
                                 emission is not decompiled yet)              */
     RDL_OBJSRC_DRIVER = 2,   /* supplied by a decompiled draw driver via
@@ -205,15 +206,34 @@ typedef struct {
     uint32_t    cap_vaux;
 } RdlFrame;
 
+/* ---- the memory a frame is read from (rdl_mem.c) ---------------------
+ * A set of 4 KB pages of big-endian game memory. A page is taken the first time it is read (from the fill function, or from an
+ * image for the tools); a frozen store takes no more pages, so a build on another thread reads only what the recording pass copied.
+ * Addresses are the game's (KSEG0 or physical); the store covers the 8 MB range, anything else reads 0. */
+#define RDL_MEM_PAGE 4096u
+#define RDL_MEM_SIZE 0x800000u
+typedef struct RdlMemory RdlMemory;
+typedef void (*RdlPageFill)(void *user, uint32_t phys, uint8_t page[RDL_MEM_PAGE]);
+RdlMemory *rdl_mem_new(RdlPageFill fill, void *user);
+RdlMemory *rdl_mem_from_image(const uint8_t *image, uint32_t size);   /* tools: pages are copied from the image on first read */
+void     rdl_mem_free(RdlMemory *m);
+void     rdl_mem_freeze(RdlMemory *m);
+uint32_t rdl_mem_pages(const RdlMemory *m);
+void     rdl_mem_touch(RdlMemory *m, uint32_t addr, uint32_t len);    /* take every page of [addr, addr + len) */
+uint8_t  rdl_mem_r8 (RdlMemory *m, uint32_t addr);
+uint16_t rdl_mem_r16(RdlMemory *m, uint32_t addr);
+uint32_t rdl_mem_r32(RdlMemory *m, uint32_t addr);
+void     rdl_mem_read(RdlMemory *m, uint32_t addr, void *dst, uint32_t n);
+void     rdl_mem_to_image(const RdlMemory *m, uint8_t *image);        /* RDL_MEM_SIZE bytes, untaken pages 0 (snapshot files of the tests) */
+
 /* ---- API ------------------------------------------------------------ */
 
 typedef struct {
-    const uint8_t *rdram;     /* big-endian RDRAM image                        */
-    uint32_t       rdram_size;/* bytes (<= 8 MB)                               */
+    RdlMemory     *mem;       /* the frame's memory                            */
     uint32_t       dl_start;  /* frame DL (virtual 0x80xxxxxx or physical)     */
     int            build_objects; /* object identity: bit0 = draw-driver tables
                                      (track scene nodes + model tables, default),
-                                     bit1 = OBHD RDRAM scan (scaffolding) */
+                                     bit1 = OBHD memory scan (scaffolding) */
     int            decode_textures;
     uint32_t       max_cmds;  /* 0 -> 2,000,000                                */
     void          *trace;     /* FILE*: one line per executed command, or NULL */
@@ -227,6 +247,8 @@ typedef struct {
     uint32_t       nobjmap;
     int            no_scan;       /* with objmap: do not run the OBHD scan at all */
     /* --- append-only --- */
+    int            touch_sources; /* recording pass: every TMEM load takes the pages of its source (and of the rows a texture
+                                     CRC reads) into `mem`, so a build of the same frame on frozen pages finds them */
     uint32_t       hud_lo, hud_hi;/* the game's 2D / HUD list [lo, hi) (live build: 0x80124FE8
                                      buffer the frame end called); transform states created
                                      inside a call into it are marked hud (never blended) */
@@ -241,19 +263,19 @@ void rdl_frame_free(RdlFrame *frame);
  * the shape (NUL-terminated [A-Z0-9_]{2,15} name,
  * +0x20 LOD0 stream whose first opcode is a known F3DEX2 command, LOD records
  * of 16 B from +0x1C). Returns the number of records found. */
-uint32_t rdl_scan_objects(const uint8_t *rdram, uint32_t size, RdlFrame *frame);
+uint32_t rdl_scan_objects(RdlMemory *mem, RdlFrame *frame);
 
-/* Locate the game's gfx OSTask pair (type 1, F3DEX2 ucode) in RDRAM.
+/* Locate the game's gfx OSTask pair (type 1, F3DEX2 ucode) in the memory.
  * out[i] = task address; data_ptr/data_size via rdl_task_dl(). Returns count. */
-int  rdl_find_gfx_tasks(const uint8_t *rdram, uint32_t size, uint32_t out[4]);
-void rdl_task_dl(const uint8_t *rdram, uint32_t task, uint32_t *data_ptr, uint32_t *data_size,
+int  rdl_find_gfx_tasks(RdlMemory *mem, uint32_t out[4]);
+void rdl_task_dl(RdlMemory *mem, uint32_t task, uint32_t *data_ptr, uint32_t *data_size,
                  uint32_t *ucode, uint32_t *ucode_data);
 
 /* Draw-driver object map for the track scene (scene nodes + model
  * tables): every model record reachable from the scene nodes, all levels.
  * Uses the decompiled LOD select's data layout (game/track/track_render.h).
- * Writes up to `cap` entries, returns the count. rdram is big-endian. */
-uint32_t rdl_driver_track_objmap(const uint8_t *rdram, uint32_t size, RdlObjMapEntry *out, uint32_t cap);
+ * Writes up to `cap` entries, returns the count. */
+uint32_t rdl_driver_track_objmap(RdlMemory *mem, RdlObjMapEntry *out, uint32_t cap);
 
 /* Emission-time object identity. `dl` is the display list
  * the scene draw driver just emitted (big-endian Gfx words, `dl_bytes` long:
@@ -264,7 +286,7 @@ uint32_t rdl_driver_track_objmap(const uint8_t *rdram, uint32_t size, RdlObjMapE
  * RDL_OBJSRC_EMIT). Streams held by two different records are counted in
  * *ambiguous (0 on every capture so far) and attributed to the first. Pass
  * the result as RdlParams.objmap. Returns the entry count. */
-uint32_t rdl_emit_objmap(const uint8_t *rdram, uint32_t size, const uint8_t *dl, uint32_t dl_bytes,
+uint32_t rdl_emit_objmap(RdlMemory *mem, const uint8_t *dl, uint32_t dl_bytes,
                          RdlObjMapEntry *out, uint32_t cap, uint32_t *ambiguous);
 
 /* Host view parameters for game-side culling (widescreen).

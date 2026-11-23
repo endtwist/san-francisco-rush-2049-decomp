@@ -190,8 +190,11 @@ static int run_node(uint8_t *r, const Node *n, int lod, int decode, RdlFrame *fr
     wr32(r, sc + 0x08, 0xDA380007); wr32(r, sc + 0x0C, va + 0x180);   /* G_MTX projection LOAD */
     wr32(r, sc + 0x10, 0xDE000000); wr32(r, sc + 0x14, stream);       /* G_DL model */
     wr32(r, sc + 0x18, 0xDF000000); wr32(r, sc + 0x1C, 0);
-    RdlParams p = { r, 0x800000, va, 0, decode, 0, NULL, 1, 0, NULL, 0, 0, 0, 0 };
-    return rdl_run_frame(&p, fr);
+    RdlMemory *mem = rdl_mem_from_image(r, 0x800000);
+    RdlParams p = { mem, va, 0, decode, 0, NULL, 1, 0, NULL, 0, 0, 0, 0, 0 };
+    int rc = rdl_run_frame(&p, fr);
+    rdl_mem_free(mem);
+    return rc;
 }
 
 static int main_list(uint8_t *orig)

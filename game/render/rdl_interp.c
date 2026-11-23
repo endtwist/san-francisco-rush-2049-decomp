@@ -2,7 +2,7 @@
  * rdl_interp — F3DEX2 (NoN.fifo 2.08) display-list interpreter producing a
  * normalized draw list; see rdl.h.
  *
- * Reads the display list from a big-endian RDRAM image, executes the RSP
+ * Reads the display list from big-endian game memory (RdlMemory), executes the RSP
  * commands (matrices, vertex loads with lighting and fog, triangles, texture
  * and combiner state, rectangles) and records each draw with its transformed
  * vertices, RDP state, texture references and the object it came from.
@@ -22,28 +22,13 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* ---- big-endian RDRAM access ------------------------------------------ */
+/* ---- big-endian game memory access (rdl_mem.c) ------------------------- */
 
 static inline uint32_t phys(uint32_t a) { return a & 0x00FFFFFFu; }
 
-uint8_t rdl_r8(const RdlCtx *c, uint32_t a)
-{
-    a = phys(a);
-    return a < c->size ? c->ram[a] : 0;
-}
-uint16_t rdl_r16(const RdlCtx *c, uint32_t a)
-{
-    a = phys(a);
-    if (a + 2 > c->size) return 0;
-    return (uint16_t)((c->ram[a] << 8) | c->ram[a + 1]);
-}
-uint32_t rdl_r32(const RdlCtx *c, uint32_t a)
-{
-    a = phys(a);
-    if (a + 4 > c->size) return 0;
-    return ((uint32_t)c->ram[a] << 24) | ((uint32_t)c->ram[a + 1] << 16) |
-           ((uint32_t)c->ram[a + 2] << 8) | c->ram[a + 3];
-}
+uint8_t rdl_r8(const RdlCtx *c, uint32_t a) { return rdl_mem_r8(c->mem, phys(a)); }
+uint16_t rdl_r16(const RdlCtx *c, uint32_t a) { return rdl_mem_r16(c->mem, phys(a)); }
+uint32_t rdl_r32(const RdlCtx *c, uint32_t a) { return rdl_mem_r32(c->mem, phys(a)); }
 
 void rdl_error(RdlCtx *c, const char *fmt, uint32_t a, uint32_t b)
 {
@@ -553,8 +538,9 @@ int rdl_run_frame(const RdlParams *p, RdlFrame *f)
     RdlCtx *c = calloc(1, sizeof *c);
     if (!c) return -1;
     memset(f, 0, sizeof *f);
-    c->ram = p->rdram; c->size = p->rdram_size; c->f = f;
+    c->mem = p->mem; c->f = f;
     c->decode = p->decode_textures;
+    c->touch = p->touch_sources;
     c->no_culldl = p->no_culldl;
     c->clip_x = p->clip_x_scale > 1.0f ? p->clip_x_scale : 1.0f;
     for (int i = 0; i < RDL_CALLSTACK; i++) c->call_idx[i] = -1;
@@ -569,12 +555,12 @@ int rdl_run_frame(const RdlParams *p, RdlFrame *f)
     c->state_dirty = 1;
     /* object identity: caller map, else the track-scene draw
      * driver tables; the OBHD scan only on request (build_objects & 2) */
-    if ((p->build_objects & 2) && !(p->objmap && p->no_scan)) rdl_scan_objects(p->rdram, p->rdram_size, f);
+    if ((p->build_objects & 2) && !(p->objmap && p->no_scan)) rdl_scan_objects(p->mem, f);
     if (p->objmap && p->nobjmap) rdl_object_apply_map(c, p->objmap, p->nobjmap);
     else if (p->build_objects & 1) {
         RdlObjMapEntry *m = malloc(8192 * sizeof *m);
         if (m) {
-            uint32_t n = rdl_driver_track_objmap(p->rdram, p->rdram_size, m, 8192);
+            uint32_t n = rdl_driver_track_objmap(p->mem, m, 8192);
             rdl_object_apply_map(c, m, n);
             free(m);
         }
@@ -862,12 +848,12 @@ void rdl_frame_free(RdlFrame *f)
 
 /* ---- gfx task discovery ---------------------------------------------------- */
 
-int rdl_find_gfx_tasks(const uint8_t *ram, uint32_t size, uint32_t out[4])
+int rdl_find_gfx_tasks(RdlMemory *mem, uint32_t out[4])
 {
     RdlCtx c = { 0 };
-    c.ram = ram; c.size = size;
+    c.mem = mem;
     int n = 0;
-    for (uint32_t o = 0; o + 64 <= size && n < 4; o += 4) {
+    for (uint32_t o = 0; o + 64 <= RDL_MEM_SIZE && n < 4; o += 4) {
         if (rdl_r32(&c, o) != 1) continue;                       /* M_GFXTASK */
         uint32_t boot = rdl_r32(&c, o + 8), bsz = rdl_r32(&c, o + 12);
         uint32_t uc = rdl_r32(&c, o + 16), ud = rdl_r32(&c, o + 24), uds = rdl_r32(&c, o + 28);
@@ -881,10 +867,10 @@ int rdl_find_gfx_tasks(const uint8_t *ram, uint32_t size, uint32_t out[4])
     return n;
 }
 
-void rdl_task_dl(const uint8_t *ram, uint32_t task, uint32_t *dp, uint32_t *ds, uint32_t *uc, uint32_t *ud)
+void rdl_task_dl(RdlMemory *mem, uint32_t task, uint32_t *dp, uint32_t *ds, uint32_t *uc, uint32_t *ud)
 {
     RdlCtx c = { 0 };
-    c.ram = ram; c.size = 0x800000;
+    c.mem = mem;
     if (dp) *dp = rdl_r32(&c, task + 48);
     if (ds) *ds = rdl_r32(&c, task + 52);
     if (uc) *uc = rdl_r32(&c, task + 16);

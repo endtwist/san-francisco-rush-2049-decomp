@@ -110,6 +110,7 @@ LIB_SRCS := \
   render/rdl_hud.c \
   render/rdl_interp.c \
   render/rdl_live.c \
+  render/rdl_mem.c \
   render/rdl_obj.c \
   render/rdl_pack.c \
   render/rdl_tmem.c \

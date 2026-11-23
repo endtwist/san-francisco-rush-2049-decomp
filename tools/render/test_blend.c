@@ -56,16 +56,19 @@ static void interpret(const uint8_t *m, const uint32_t tr[8], RdlFrame *f)
 {
     static RdlObjMapEntry om[2048];
     uint32_t dl, ds;
-    rdl_task_dl(m, tr[0], &dl, &ds, NULL, NULL);
+    RdlMemory *mem = rdl_mem_from_image(m, RAM);
+    rdl_task_dl(mem, tr[0], &dl, &ds, NULL, NULL);
     RdlParams p; memset(&p, 0, sizeof p);
-    p.rdram = m; p.rdram_size = RAM; p.dl_start = dl; p.build_objects = 1;
+    p.mem = mem; p.dl_start = dl; p.build_objects = 1;
     if (tr[5] > tr[4] && tr[4] >= 0x80000000u) { p.hud_lo = tr[4]; p.hud_hi = tr[5]; }   /* HUD list (sec. 17) */
     if (tr[2] > tr[1] && tr[1] >= 0x80000000u) {
-        uint32_t amb = 0, n = rdl_emit_objmap(m, RAM, m + (tr[1] & 0x7FFFFFu), tr[2] - tr[1], om, 2048, &amb);
+        uint32_t amb = 0, n = rdl_emit_objmap(mem, m + (tr[1] & 0x7FFFFFu), tr[2] - tr[1], om, 2048, &amb);
         if (n) { p.objmap = om; p.nobjmap = n; }
     }
     memset(f, 0, sizeof *f);
-    if (rdl_run_frame(&p, f) < 0) { fprintf(stderr, "interpretation failed\n"); exit(2); }
+    int rc = rdl_run_frame(&p, f);
+    rdl_mem_free(mem);
+    if (rc < 0) { fprintf(stderr, "interpretation failed\n"); exit(2); }
 }
 
 static uint64_t fnv(const uint8_t *p, size_t n)
