@@ -24,14 +24,13 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
+#include "save/pak_note_cb.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_stage.h"
 #include "native/nat_str.h"
 #include "native/nat_list.h"
-#include "rom_calls.h"
 void pp_pak_note_load(PakNoteHandle *node, s32 offset, s32 size);
-#undef pak_entry_alloc
 PakEntrySlot *pp_pak_entry_alloc(void);
 s32 pp_pak_block_verify(PakEntrySlot *handle, s32 del, s32 both);
 void pp_pak_note_image_free(PakNoteHandle *h);
@@ -73,8 +72,8 @@ static void entry_add(PakNoteHandle *handle, PakNote *note)
         pp_fault("pak_note_scan: entry slot without an entry", 0);
     memset(entry, 0, sizeof *entry);
     entry->note = handle;
-    note->func = 0x80094C28u;                   /* ghost_entries_drop */
-    note_of(entry->note)->func_arg = 0x800949D4u;  /* ghost_ref_replace */
+    note->func = PAK_NOTE_FUNC_GHOST_ENTRIES_DROP;
+    note_of(entry->note)->func_arg = PAK_NOTE_FUNC_ARG_GHOST_REF_REPLACE;
     entry->samples = NULL;
     entry->image = (GhostHandle *)nat_obj_at(NAT_SID_GhostHandle, (u32)note->enabled);
     header = entry->image->header;

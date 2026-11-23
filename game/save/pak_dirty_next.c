@@ -17,7 +17,6 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
 
 s32 pak_dirty_next(PakNoteHandle *h, u32 *len, u32 *off, u32 *ptr);
 

@@ -21,21 +21,23 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
+#include "save/pak_note_cb.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_language.h"
 #include "native/nat_stage.h"
 #include "native/nat_str.h"
 #include "native/nat_list.h"
-#include "rom_calls.h"
 s32 pp_profile_option_get(ProfileRef *owner, u8 selector);
 void pp_lang_update(void);
 void pp_update_viewport(s32 x, s32 y);
 void pp_pak_note_load(PakNoteHandle *node, s32 offset, s32 size);
+void records_merge_player(const ProfileRef *handle);   /* save/records_merge_player.c */
+void pp_pak_note_image_release(PakImageObj *obj);   /* objects/pak_note_image_release.c: the callers hand it the profile slot */
 
 ProfileRef *pak_ghost_entry_add(PakNoteHandle *entry);
 NAT_LIST_CHECK(GhostRefHeadA, first, last);
-s32 (pak_note_check_repair)(ProfileRef *handle, s32 repair);   /* the native function; the name in parentheses bypasses the registry macro of rom_calls.h */
+s32 pak_note_check_repair(ProfileRef *handle, s32 repair);
 
 /* option i of the 21 general options (the byte 0x80146108 + i) */
 static s8 *option_cell(s32 i)
@@ -50,15 +52,6 @@ static s8 *option_cell(s32 i)
     return cells[i];
 }
 
-/* the check of the note's data: the registry call in the harness, the direct call in the end state */
-static s32 check(ProfileRef *cell, s32 repair)
-{
-    s32 result = 0;
-
-    result = (pak_note_check_repair)(cell, repair);
-    return result;
-}
-
 ProfileRef *pak_ghost_entry_add(PakNoteHandle *entry)
 {
     ProfileRef *node;
@@ -70,7 +63,7 @@ ProfileRef *pak_ghost_entry_add(PakNoteHandle *entry)
     s32 i;
 
     for (node = (ProfileRef *)ghost_refs_a.first; node != NULL; node = node->slot->link) {
-        if (nat_map_n64(node->slot->note) == nat_map_n64(entry))
+        if (node->slot->note == entry)
             return NULL;
     }
     pp_pak_note_load(entry, 0, (u32)entry->note->length);
@@ -82,11 +75,11 @@ ProfileRef *pak_ghost_entry_add(PakNoteHandle *entry)
     record = &NAT_AT(ghost_profile_slots, index);
     cell->slot = record;
     record->note = entry;
-    note->func = 0x80094C28u;                  /* ghost_entries_drop */
-    note->func_arg = 0x800949D4u;                 /* ghost_ref_replace */
+    note->func = PAK_NOTE_FUNC_GHOST_ENTRIES_DROP;
+    note->func_arg = PAK_NOTE_FUNC_ARG_GHOST_REF_REPLACE;
     record->next = (ProfileData *)nat_obj_at(NAT_SID_ProfileData, (u32)note->enabled);
-    if (check(cell, 0) != 0) {
-        if (check(cell, 1) == 0)
+    if (pak_note_check_repair(cell, 0) != 0) {
+        if (pak_note_check_repair(cell, 1) == 0)
             return NULL;
     }
     block = record->next->data;
@@ -110,8 +103,8 @@ ProfileRef *pak_ghost_entry_add(PakNoteHandle *entry)
             break;
     }
     pp_list_insert_before((NatList *)&ghost_refs_a, cell, node);
-    records_merge_player(nat_map_n64(cell));
-    pak_note_image_release(nat_map_n64(cell));
+    records_merge_player(cell);
+    pp_pak_note_image_release((PakImageObj *)cell->slot);
     return cell;
 }
 

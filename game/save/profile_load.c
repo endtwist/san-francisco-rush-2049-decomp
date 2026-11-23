@@ -23,21 +23,11 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_stage.h"
-#include "rom_calls.h"
 void pp_profile_ctrl_config_set(ProfileRef *arg0, const u8 *controls);
 void pp_pak_note_load(PakNoteHandle *node, s32 offset, s32 size);
 
 s32 pp_profile_load(ProfileRef *h);
-s32 (pak_note_check_repair)(ProfileRef *handle, s32 repair);   /* the native function; the name in parentheses bypasses the registry macro of rom_calls.h */
-
-/* the check of the note's data: the registry call in the harness, the direct call in the end state */
-static s32 check(ProfileRef *h, s32 repair)
-{
-    s32 result = 0;
-
-    result = (pak_note_check_repair)(h, repair);
-    return result;
-}
+s32 pak_note_check_repair(ProfileRef *handle, s32 repair);
 
 s32 pp_profile_load(ProfileRef *h)
 {
@@ -55,7 +45,7 @@ s32 pp_profile_load(ProfileRef *h)
         return 0;
     }
     obj->next = (ProfileData *)nat_obj_at(NAT_SID_ProfileData, data);
-    if (check(h, 0) && !check(h, 1)) {
+    if (pak_note_check_repair(h, 0) && !pak_note_check_repair(h, 1)) {
         return 0;
     }
     pp_profile_ctrl_config_set(h, &obj->ctrl[0]);

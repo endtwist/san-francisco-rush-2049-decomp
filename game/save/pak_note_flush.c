@@ -30,7 +30,6 @@
 #include "audio/nat_frame.h"
 #include "native/nat_stage.h"
 #include "native/nat_buf.h"
-#include "rom_calls.h"
 #include "save/pak_pfs.h"
 s32 pp_pak_err_map(s32 error);
 

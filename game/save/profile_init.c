@@ -25,9 +25,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_profile_blk.h"
-#include "rom_calls.h"
 s8 pp_option_default_get(s32 selector);
-#undef pak_block_checksum    /* the native functions are called directly */
 void pp_profile_option_set(ProfileRef *handle, u8 selector, s8 value);
 void pp_profile_car_set(ProfileRef *handle, u8 value);
 void pp_profile_view_set(ProfileRef *handle, u8 value);

@@ -25,6 +25,7 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
+#include "save/pak_note_cb.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_stage.h"
@@ -143,8 +144,8 @@ s32 pak_ghost_save(s32 port, default_car_t *profile, PakEntrySlot *slot, s32 dis
     note_handle = (PakNoteHandle *)nat_ptr(opened);
     entry->note = note_handle;
     note = note_handle->note;
-    note->func = 0x80094C28u;                   /* ghost_entries_drop */
-    note->func_arg = 0x800949D4u;                  /* ghost_ref_replace */
+    note->func = PAK_NOTE_FUNC_GHOST_ENTRIES_DROP;
+    note->func_arg = PAK_NOTE_FUNC_ARG_GHOST_REF_REPLACE;
     image = (GhostHandle *)nat_obj_at(NAT_SID_GhostHandle, (u32)note->enabled);
     rom_memcpy(nat_map_n64(image->header), nat_map_n64(ghost_of(entry)), (u32)size);
     free_locked(nat_map_n64(entry->image));

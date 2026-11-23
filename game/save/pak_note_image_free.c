@@ -16,7 +16,6 @@
 #include "native/nat.h"
 #include "native/nat_host.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
 
 void pp_pak_note_image_free(PakNoteHandle *h);
 void heap_free(void *payload, s32 tag);   /* memory/heap_free.c */

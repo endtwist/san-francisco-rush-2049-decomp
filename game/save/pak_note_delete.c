@@ -21,6 +21,7 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
+#include "save/pak_note_cb.h"
 #include "native/nat.h"
 #include "native/nat_host.h"
 #include "native/nat_bounds.h"
@@ -28,7 +29,6 @@
 #include "native/nat_stage.h"
 #include "native/nat_locks.h"
 #include "native/nat_list.h"
-#include "rom_calls.h"
 #include "save/pak_pfs.h"
 void heap_free(void *payload, s32 tag);
 s32 pp_pak_err_map(s32 error);
@@ -66,7 +66,7 @@ void pak_note_delete(PakNoteHandle *node)
         ctl->status = (u32)pp_pak_err_map(result);
         nat_pak_lock_release();
         pak.error_port = (s8)port;
-        pak_error_box_show(port, (s32)ctl->status, &retry, &quit, 0x8008A6A4u);
+        pak_error_box_show(port, (s32)ctl->status, &retry, &quit, PAK_ERROR_POLL_IS_DISABLED);
         pak.error_port = -1;
         for (cur = NAT_AT(pak_note_lists, port).head; cur != NULL; cur = cur->note->next) {
             if (node == cur) {

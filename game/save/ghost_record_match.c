@@ -28,7 +28,6 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
 
 void pp_ghost_record_match(s32 idx);
 
