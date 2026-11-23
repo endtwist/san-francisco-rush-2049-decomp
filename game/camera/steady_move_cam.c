@@ -20,6 +20,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/profile_types.h"
+#include "native/nat_profile_view.h"
 #include "native/nat_thunk.h"
 #include "native/nat_bounds.h"
 
@@ -224,9 +225,11 @@ PPRet pp_thunk_steady_move_cam(const PPArg *a)
         pos[i] = nt_rdf(a[2].v.i + 4 * i);
     for (i = 0; a[3].v.i != 0 && i < 9; i++)
         uvs[i] = nt_rdf(a[3].v.i + 4 * i);
-    if (car->pl_input != NULL && car->pl_input->handle_48 != 0)
-        owner = nat_profile_owner_view(nat_map_n64(car->pl_input->handle_48));
+    if (car->pl_input != NULL && car->pl_input->handle_48 != NULL)
+        owner = nat_profile_owner_of(car->pl_input->handle_48);
     steady_move_cam((s16)a[0].v.i, car, pos, a[3].v.i != 0 ? uvs : NULL, owner);
+    if (owner != NULL)
+        nat_profile_owner_release(owner);
     for (i = 0; i < 3; i++)
         nt_wrf(a[2].v.i + 4 * i, pos[i]);
     return r;

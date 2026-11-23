@@ -24215,17 +24215,17 @@ struct PausePos {
     s32 y;  /* N64 +0x4 */
 };
 
-/* TexAnimRow: 16 bytes native, 20 bytes N64 */
+/* TexAnimRow: 24 bytes native, 20 bytes N64 */
 struct TexAnimRow {
-    u32 name;  /* N64 +0x0 */
+    u8 *name;  /* N64 +0x0 */
     s8 kind;  /* N64 +0x9 */
     f32 time;  /* N64 +0xC */
     u32 data;  /* N64 +0x10 */
 };
 
-/* TexItem: 12 bytes native, 12 bytes N64 */
+/* TexItem: 16 bytes native, 12 bytes N64 */
 struct TexItem {
-    u32 name;  /* N64 +0x0 */
+    u8 *name;  /* N64 +0x0 */
     u32 resource;  /* N64 +0x4 */
     u32 output;  /* N64 +0x8 */
 };

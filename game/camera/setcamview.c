@@ -25,7 +25,7 @@
 #include "native/nat_stage.h"
 #include "native/nat_bounds.h"
 #include "native/profile_types.h"
-#include "native/nat_thunk.h"
+#include "native/nat_profile_view.h"
 
 void car_matrix_frame_scale(const CarData *car, const f32 *vel, const f32 *mat);
 void vec3_mul_mat3(const f32 *vec, f32 *out, const f32 *mat);
@@ -224,9 +224,11 @@ void setcamview_for(CarData *e)
 {
     const ProfileOwner *owner = NULL;
 
-    if (e->pl_input != NULL && e->pl_input->handle_48 != 0)
-        owner = nat_profile_owner_view(nat_map_n64(e->pl_input->handle_48));
+    if (e->pl_input != NULL && e->pl_input->handle_48 != NULL)
+        owner = nat_profile_owner_of(e->pl_input->handle_48);
     setcamview(e, owner);
+    if (owner != NULL)
+        nat_profile_owner_release(owner);
 }
 
 PPRet pp_thunk_setcamview(const PPArg *a)

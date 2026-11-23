@@ -67,6 +67,12 @@ static inline void gfx_emit_ptr_at(GfxCmd **cursor, u32 w0, const void *base, u3
     gfx_emit(cursor, w0, nat_map_n64(base) + offset);
 }
 
+/* set the address word of an already emitted command (the branch of a pushed sub-list, known once the list is complete) to the object `target` */
+static inline void gfx_patch_ptr(GfxCmd *command, const void *target)
+{
+    command->w1 = target != NULL ? nat_map_n64(target) : 0;
+}
+
 /* gDPPipeSync */
 static inline void gfx_pipesync(GfxCmd **cursor)
 {

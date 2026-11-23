@@ -2594,13 +2594,14 @@ array entry_name 0x80143EF0 u8 24 fixed
 # (20 bytes, the list of a track ends at the row whose name is 0): the resource name +0 (a string address), kind +9, timer +12, the resolved
 # resource data +16. A flipbook sequence (20 bytes, the list ends at count 0): frame count +0, last frame +2, current frame +6, timer +8,
 # the timer's reload value +12, the items +16 (12 bytes: resource name +0, resolved resource +4, output image or display list +8).
+# (rest6 L16: the name words are pointers to the name string bytes of the track data: `ptr u8`; the resolved resource words stay u32, they hold bank addresses)
 struct TexAnimRow 20
-  name  0 u32
+  name  0 ptr u8
   kind  9 s8
   time 12 f32
   data 16 u32
 struct TexItem 12
-  name     0 u32
+  name     0 ptr u8
   resource 4 u32
   output   8 u32
 struct TexSequence 20
