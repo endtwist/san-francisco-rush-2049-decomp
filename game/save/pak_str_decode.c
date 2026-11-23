@@ -5,62 +5,59 @@
  * maps the rest through the table of 256 halfwords at 0x8011EAEC. If any
  * code is above 65 the output is the 0xFF marker followed by two bytes
  * (high, low) per character and two zero bytes; otherwise it is one byte
- * per character and a zero. Embedded 0 codes become 15 first. The codes
- * are staged in the free part of the ROM's 104-byte stack frame (+0x20 .. +0x68: 72 bytes).
- *
- * Native: `in` and `out` are byte runs the caller owns; the function gets them as pointers (the thunk reads the codes into a buffer and
- * writes the output bytes back), the staging area is a 72-byte local (the frame's free part) and the table is pak.char_table. More than 72 codes is a fault (the
- * original wrote past its frame into its caller's). The function returns the number of bytes it wrote (the ROM routine returns nothing; its callers ignore the register), which the thunk writes back.
+ * per character and a zero. Embedded 0 codes become 15 first.
  *
  * ROM: 0x800A1644 (716 bytes)
+ *
+ * Native: `in` and `out` are byte runs the caller owns. The ROM routine staged the codes in the free part of its 104-byte frame (72 bytes) and
+ * wrote past it for a longer string; the staging only renames the codes, so the native function maps each code straight from `in` (the
+ * result is the same for every length, 0 to 255). The table is pak.char_table. The function returns the number of bytes it wrote (the ROM
+ * routine returns nothing; its callers ignore the register), which the thunk writes back.
  */
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_thunk.h"
 
-#define PAK_STAGE_CODES 72   /* the free bytes of the ROM routine's stack frame (+0x20 .. +0x68) */
-#define PAK_DECODED_BYTES (1 + 2 * PAK_STAGE_CODES + 2)   /* the widest output */
+#define PAK_MAX_CODES 255   /* the length is a byte */
+#define PAK_DECODED_BYTES (1 + 2 * PAK_MAX_CODES + 2)   /* the widest output */
+#define PAK_CODE_SPACE 15   /* the code a 0 code stands for, and the code trailing padding is dropped by */
+#define PAK_CODE_WIDE_ABOVE 65
 
 u32 pp_pak_str_decode(u8 *out, const u8 *in, u8 len);
 
+/* the code the table is indexed by: an embedded 0 is the space code */
+static u8 code_of(u8 raw)
+{
+    return raw == 0 ? PAK_CODE_SPACE : raw;
+}
+
 u32 pp_pak_str_decode(u8 *out, const u8 *in, u8 len)
 {
-    u8 buf[PAK_STAGE_CODES];
+    s32 count = len;
     s32 i;
     s32 wide = 0;
     u8 *dst = out;
 
-    if (len > sizeof buf) {
-        pp_fault("pak_str_decode: more than 72 codes", len);
+    while (count > 0 && (in[count - 1] == 0 || in[count - 1] == PAK_CODE_SPACE)) {
+        count--;
     }
-    for (i = len - 1; i >= 0; i--) {
-        if (in[i] != 0 && in[i] != 15) {
-            break;
-        }
-    }
-    len = (u8)(i + 1);
-    for (; i >= 0; i--) {
-        if (in[i] == 0) {
-            buf[i] = 15;
-        } else {
-            buf[i] = in[i];
-            if (buf[i] > 65) {
-                wide = 1;
-            }
+    for (i = count - 1; i >= 0; i--) {
+        if (code_of(in[i]) > PAK_CODE_WIDE_ABOVE) {
+            wide = 1;
         }
     }
     if (wide) {
         *dst++ = 255;
-        for (i = 0; i < len; i++) {
-            *dst++ = (u8)(pak.char_table[buf[i]] >> 8);
-            *dst++ = (u8)(pak.char_table[buf[i]] & 255);
+        for (i = 0; i < count; i++) {
+            *dst++ = (u8)(pak.char_table[code_of(in[i])] >> 8);
+            *dst++ = (u8)(pak.char_table[code_of(in[i])] & 255);
         }
         *dst++ = 0;
         *dst++ = 0;
     } else {
-        for (i = 0; i < len; i++) {
-            dst[i] = (u8)pak.char_table[buf[i]];
+        for (i = 0; i < count; i++) {
+            dst[i] = (u8)pak.char_table[code_of(in[i])];
         }
         dst[i] = 0;
         dst += i + 1;
@@ -71,14 +68,11 @@ u32 pp_pak_str_decode(u8 *out, const u8 *in, u8 len)
 PPRet pp_thunk_pak_str_decode(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
-    u8 in[PAK_STAGE_CODES];
+    u8 in[PAK_MAX_CODES];
     u8 out[PAK_DECODED_BYTES];
     u8 len = (u8)a[2].v.i;
     u32 i, n;
 
-    if (len > sizeof in) {
-        pp_fault("pak_str_decode: more than 72 codes", len);
-    }
     for (i = 0; i < len; i++) {
         in[i] = nt_rd8(a[1].v.i + i);
     }

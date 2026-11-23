@@ -29,7 +29,7 @@ void pp_update_viewport(s32 x, s32 y)
     s32 bottom;
     const gViewportBoundsTable_t *lim;
     const gViewportOffsetXExtra_t *off;
-    if (nat_vi.current == NULL)
+    if (bv_mode_in_force() == NULL)
         return;
     lim = &NAT_AT(gViewportBoundsTable, gViewportX);
     off = &NAT_AT(gViewportOffsetXExtra, gViewportX);

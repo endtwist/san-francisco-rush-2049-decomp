@@ -21,10 +21,31 @@
 void pak_dirty_mark(PakNoteHandle *h, u32 addr, u32 len, s32 set);
 void pp_pak_note_mark_dirty(PakNoteHandle *h, const void *range, u32 size);
 void pak_note_mark_dirty_at(PakNoteHandle *h, u32 addr, u32 size);
+void pak_note_mark_dirty_member(PakNoteHandle *h, const ProfileBlock *block, const void *member, u32 size);
+
+/* Marks `size` bytes of the profile note image from the member of the data block `block` that `member` points at: the block is the note
+ * image from +0 to +0x810 (nat_profile_blk.h), so the range starts at the member's byte offset in the block. A note without a handle has
+ * nothing to mark. No address of the member is built. */
+void pak_note_mark_dirty_member(PakNoteHandle *h, const ProfileBlock *block, const void *member, u32 size)
+{
+    u32 offset;
+
+    if (h == NULL) {
+        return;
+    }
+    offset = (u32)((const u8 *)member - (const u8 *)block);
+    if (offset > sizeof(ProfileBlock) || size > sizeof(ProfileBlock) - offset) {
+        pp_fault("pak_note_mark_dirty_member: range outside the profile block", offset);
+    }
+    pak_note_mark_dirty_at(h, nat_peek_u32((u32)h->note->enabled) + offset, size);
+}
 
 /* Marks `size` bytes of the note image from the typed member `range` points at (a member of the data block the image holds). */
 void pp_pak_note_mark_dirty(PakNoteHandle *h, const void *range, u32 size)
 {
+    if (h == NULL) {
+        return;   /* no note handle: nothing to mark, and the range is not looked at */
+    }
     pak_note_mark_dirty_at(h, nat_map_n64(range), size);
 }
 

@@ -14,7 +14,7 @@
  *
  * Native: the handle is a ProfileRef -> ProfileSlot (note handle +8, link +44) -> ProfileSlot (data) -> ProfileBlock (mode +71, the mode groups
  * a / b6 / b4 / b5 with their checksum words sum_a / sum_6 / sum_4 / sum_5); the checksum is the native pp_pak_block_checksum over the group's
- * bytes (game/save/pak_block_checksum.c) and the dirty range is the N64 address of the checksum member. A null link is a fault.
+ * bytes (game/save/pak_block_checksum.c) and the dirty range is the checksum member and the bytes behind it (a byte offset in the block, no address). A null link is a fault.
  *
  * dc-inline: 0x800A2504, 0x800A1DD4
  *
@@ -25,7 +25,7 @@
 #include "native/nat.h"
 
 void pp_profile_car_set(ProfileRef *handle, u8 value);
-void pp_pak_note_mark_dirty(PakNoteHandle *h, const void *range, u32 size);
+void pak_note_mark_dirty_member(PakNoteHandle *h, const ProfileBlock *block, const void *member, u32 size);   /* save/pak_note_mark_dirty.c */
 u32 pp_pak_block_checksum(const u8 *data, u32 size);
 
 void pp_profile_car_set(ProfileRef *handle, u8 value)
@@ -43,7 +43,7 @@ void pp_profile_car_set(ProfileRef *handle, u8 value)
             }
             data->a[1] = value;
             data->sum_a = pp_pak_block_checksum(data->a, 16);
-            pp_pak_note_mark_dirty(slot->note, &data->sum_a, 20);
+            pak_note_mark_dirty_member(slot->note, data, &data->sum_a, 20);
             break;
         case 6:
             if (value == data->b6[1]) {
@@ -51,7 +51,7 @@ void pp_profile_car_set(ProfileRef *handle, u8 value)
             }
             data->b6[1] = value;
             data->sum_6 = pp_pak_block_checksum(data->b6, 12);
-            pp_pak_note_mark_dirty(slot->note, &data->sum_6, 16);
+            pak_note_mark_dirty_member(slot->note, data, &data->sum_6, 16);
             break;
         case 4:
             if (value == data->b4[1]) {
@@ -59,7 +59,7 @@ void pp_profile_car_set(ProfileRef *handle, u8 value)
             }
             data->b4[1] = value;
             data->sum_4 = pp_pak_block_checksum(data->b4, 16);
-            pp_pak_note_mark_dirty(slot->note, &data->sum_4, 20);
+            pak_note_mark_dirty_member(slot->note, data, &data->sum_4, 20);
             break;
         case 5:
             if (value == data->b5[1]) {
@@ -67,7 +67,7 @@ void pp_profile_car_set(ProfileRef *handle, u8 value)
             }
             data->b5[1] = value;
             data->sum_5 = pp_pak_block_checksum(data->b5, 8);
-            pp_pak_note_mark_dirty(slot->note, &data->sum_5, 12);
+            pak_note_mark_dirty_member(slot->note, data, &data->sum_5, 12);
             break;
     }
 }

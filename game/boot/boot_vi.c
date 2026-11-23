@@ -42,6 +42,23 @@ const OSViMode *bv_base_mode(void)
     return &vi_mode_table[index];
 }
 
+#define VI_CUSTOM_WORD 0x8002EC00u          /* the address word of the first of the two buffers: the model word of the mode in force (gViewportOffsetXExtra[3].unk_4) is this or this + 0x50 */
+#define VI_MODE_STRIDE 0x50u                /* the bytes of one OSViMode record in the model */
+
+/* the mode in force: the buffer the last build left in force. The model word names it, so a state that was loaded (the host pointer is still
+ * NULL) has its mode in force as well; no word means the video is not set up. */
+OSViMode *bv_mode_in_force(void)
+{
+    u32 word;
+
+    if (nat_vi.current != NULL) return nat_vi.current;
+    word = gViewportOffsetXExtra[3].unk_4;
+    if (word == 0) return NULL;
+    if (word != VI_CUSTOM_WORD && word != VI_CUSTOM_WORD + VI_MODE_STRIDE) gc_fatal("viewport: mode in force 0x%08X is no VI mode buffer", word);
+    nat_vi.current = &nat_vi.custom[(word - VI_CUSTOM_WORD) / VI_MODE_STRIDE];
+    return nat_vi.current;
+}
+
 /* 0x800015F0: the viewport's VI mode (a copy of the selected mode with the horizontal start / end, the x and y scales, the field origins and the
  * vertical windows of the current screen rectangle) in the buffer that is not in force */
 void bv_mode_build(void)
@@ -59,7 +76,7 @@ void bv_mode_build(void)
     bottom = gViewportBottomEdge + gViewportScaleY + gViewportYOverflow;
     x_ratio = (f32)(gViewportRightEdge - gViewportLeftEdge) / (f32)(right - left);
     y_ratio = (f32)(gViewportBottomEdge - gViewportTopEdge) / (f32)(bottom - top);
-    nat_vi.current = nat_vi.current == &nat_vi.custom[0] ? &nat_vi.custom[1] : &nat_vi.custom[0];
+    nat_vi.current = bv_mode_in_force() == &nat_vi.custom[0] ? &nat_vi.custom[1] : &nat_vi.custom[0];
     mode = nat_vi.current;
     *mode = *source;
     left = pp_f2i_s32((f32)left - (1.0f - (f32)mode->x_scale / (f32)source->x_scale) * 5.0f);
@@ -85,7 +102,7 @@ void bv_mode_build(void)
     mode->field[1].y_scale = (mode->field[1].y_scale & 0xFFFF0000u) | vertical_scale;
     /* the pending change: two swaps until it is applied (vi_mode_tick), and the mode in force is no longer none */
     gViewportOffsetXExtra[3].unk_0 = (gViewportOffsetXExtra[3].unk_0 & 0xFFFFu) | (2u << 16);
-    gViewportOffsetXExtra[3].unk_4 = nat_map_n64(nat_vi.current);
+    gViewportOffsetXExtra[3].unk_4 = VI_CUSTOM_WORD + VI_MODE_STRIDE * (u32)(nat_vi.current - &nat_vi.custom[0]);
 }
 
 /* 0x80001B44 pp_viewport_setup(tvType, modeIndex, width, height): native, game/boot/viewport_setup.c */

@@ -13,7 +13,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/profile_types.h"
-#include "native/nat_thunk.h"
+#include "native/nat_profile_view.h"
 
 u8 pp_profile_view_get(const ProfileOwner *owner);
 
@@ -35,8 +35,12 @@ u8 pp_profile_view_get(const ProfileOwner *owner)
 
 PPRet pp_thunk_profile_view_get(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_profile_view_get(nat_profile_owner_view(a[0].v.i));
+    PPRet r; memset(&r, 0, sizeof r);
+    /* the chain is made from the typed model objects (the handle, its slot and the data block), not read back from the image */
+    const ProfileOwner *owner = nat_profile_owner_of((const default_car_t *)nat_obj_at(NAT_SID_default_car_t, a[0].v.i));
+
+    r.i = pp_profile_view_get(owner);
+    nat_profile_owner_release(owner);
     return r;
 }
 const PPPortInfo pp_info_profile_view_get = { "profile_view_get", 0x800CDE38u, "i", 'i', 8, pp_thunk_profile_view_get, 'g' };
