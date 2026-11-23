@@ -43,7 +43,24 @@ static inline void pb32(u8 *p, u32 v) { p[0] = (u8)(v >> 24); p[1] = (u8)(v >> 1
 static inline void pb64(u8 *p, u64 v) { pb32(p, (u32)(v >> 32)); pb32(p + 4, (u32)v); }
 /* the N64 bytes of a member (all its elements) from its first byte to the end of its last */
 static inline u32 member_span(const NatMember *m) { return m->kind == NAT_BYTES ? m->count : (m->count - 1) * m->es + m->width; }
-static inline size_t host_size_of(const NatMember *m) { return m->kind == NAT_PTR ? sizeof(void *) : (m->kind == NAT_BYTES ? 1 : m->width); }
+static inline int ptrlike(u8 kind) { return kind == NAT_PTR || kind == NAT_FN; }
+static inline size_t host_size_of(const NatMember *m) { return ptrlike(m->kind) ? sizeof(void *) : (m->kind == NAT_BYTES ? 1 : m->width); }
+
+/* ------------------------------------------------------------------------------------------------- function pointers (nat_callbacks.c) */
+NatAnyFn nat_callback_of(u32 rom_addr)
+{
+    for (unsigned i = 0; i < nat_ncallbacks; i++)
+        if (nat_callbacks[i].addr == rom_addr) return nat_callbacks[i].fn;
+    return NULL;
+}
+
+u32 nat_callback_addr(NatAnyFn fn)
+{
+    if (!fn) return 0;
+    for (unsigned i = 0; i < nat_ncallbacks; i++)
+        if (nat_callbacks[i].fn == fn) return nat_callbacks[i].addr;
+    return 0;
+}
 
 /* ------------------------------------------------------------------------------------------------- tables */
 static int g_init;
@@ -392,6 +409,27 @@ static void *import_ptr(u32 v)
     if (!p) nat_stats.ptr_null++; else if (nat_is_token(p)) nat_stats.ptr_token++; else nat_stats.ptr_member++;
     return p;
 }
+static void *import_ptr_typed(u32 v, s32 target);
+/* the host pointer the N64 word of a pointer-like member stands for: a listed callback for a member that holds functions, else an object or a token */
+static void *import_word(const NatMember *m, u32 v, int typed)
+{
+    if (m && m->fn && v) {
+        NatAnyFn f = nat_callback_of(v);
+        if (f) { void *p; memcpy(&p, &f, sizeof p); return p; }
+    }
+    return typed && m && m->kind == NAT_PTR ? import_ptr_typed(v, m->target) : import_ptr(v);
+}
+/* the N64 word of the host pointer a pointer-like member holds */
+static u32 export_word(const NatMember *m, const void *p)
+{
+    if (m && m->fn && p) {
+        NatAnyFn f;
+        memcpy(&f, &p, sizeof f);
+        u32 a = nat_callback_addr(f);
+        if (a) return a;
+    }
+    return nat_map_n64(p);
+}
 static inline void imp_scalar(u8 width, const u8 *s, u8 *d)
 {
     switch (width) {
@@ -458,9 +496,9 @@ static void imp_struct(s32 sid, const u8 *img_elem, u8 *host_elem, u32 elem_phys
         u8 *d = host_elem + m->native_off;
         if (m->kind == NAT_BYTES) { memcpy(d, img_elem + m->n64_off, m->count); continue; }
         const u8 *s = img_elem + m->n64_off;
-        if (m->kind == NAT_PTR) {
+        if (ptrlike(m->kind)) {
             for (u32 k = 0; k < m->count; k++, s += m->es) {
-                void *p = is_obj ? import_ptr_typed(be32(s), m->target) : import_ptr(be32(s));
+                void *p = import_word(m, be32(s), is_obj);
                 memcpy(d + (size_t)k * sizeof(void *), &p, sizeof p);
             }
         } else {
@@ -478,11 +516,11 @@ static void exp_struct(s32 sid, u8 *img_elem, const u8 *host_elem, u32 elem_phys
         const u8 *s = host_elem + m->native_off;
         u8 *d = img_elem + m->n64_off;
         if (m->kind == NAT_BYTES) { memcpy(d, s, m->count); continue; }
-        if (m->kind == NAT_PTR) {
+        if (ptrlike(m->kind)) {
             for (u32 k = 0; k < m->count; k++, d += m->es) {
                 void *p;
                 memcpy(&p, s + (size_t)k * sizeof(void *), sizeof p);
-                pb32(d, nat_map_n64(p));
+                pb32(d, export_word(m, p));
             }
         } else {
             for (u32 k = 0; k < m->count; k++, d += m->es) exp_scalar(m->width, s + (size_t)k * m->width, d);
@@ -939,12 +977,12 @@ static void patch_byte(u32 pa, u8 val)
     u32 j = pa - h.start;
     if (h.kind == NAT_BYTES) { h.host[j] = val; return; }
     u8 tmp[8];
-    if (h.kind == NAT_PTR) {
+    if (ptrlike(h.kind)) {
         void *p;
         memcpy(&p, h.host, sizeof p);
-        pb32(tmp, nat_map_n64(p));
+        pb32(tmp, export_word(h.m, p));
         tmp[j] = val;
-        void *q = nat_map_host(be32(tmp));
+        void *q = h.m && h.m->fn ? import_word(h.m, be32(tmp), 0) : nat_map_host(be32(tmp));
         memcpy(h.host, &q, sizeof q);
         return;
     }
@@ -968,10 +1006,10 @@ static u8 peek_byte(u32 pa)
     u32 j = pa - h.start;
     if (h.kind == NAT_BYTES) return h.host[j];
     u8 tmp[8];
-    if (h.kind == NAT_PTR) {
+    if (ptrlike(h.kind)) {
         void *p;
         memcpy(&p, h.host, sizeof p);
-        pb32(tmp, nat_map_n64(p));
+        pb32(tmp, export_word(h.m, p));
     } else exp_scalar(h.width, h.host, tmp);
     return tmp[j];
 }
@@ -1432,7 +1470,7 @@ static u32 raw_r32(u32 a)
         if (!own_word(pa)) return be32(g_snap + pa);
         Home h;
         if (find_home(pa, &h) && h.start == pa && h.kind != NAT_BYTES && h.width == 4 && h.count == 1) {
-            if (h.kind == NAT_PTR) { void *p; memcpy(&p, h.host, sizeof p); return nat_map_n64(p); }
+            if (ptrlike(h.kind)) { void *p; memcpy(&p, h.host, sizeof p); return export_word(h.m, p); }
             u32 v; memcpy(&v, h.host, 4); return v;
         }
     }
@@ -1459,8 +1497,8 @@ static void raw_w32(u32 a, u32 v)
         Home h;
         if (find_home(pa, &h) && h.start == pa && h.kind != NAT_BYTES && h.width == 4 && h.count == 1) {
             pb32(g_snap + pa, v);
-            if (h.kind == NAT_PTR) {
-                void *q = (h.m && h.m->target >= 0) ? import_ptr_typed(v, h.m->target) : nat_map_host(v);
+            if (ptrlike(h.kind)) {
+                void *q = (h.m && h.m->fn) ? import_word(h.m, v, 0) : (h.m && h.m->target >= 0) ? import_ptr_typed(v, h.m->target) : nat_map_host(v);
                 memcpy(h.host, &q, sizeof q);
             } else memcpy(h.host, &v, 4);
             return;

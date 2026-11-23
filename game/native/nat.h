@@ -17,7 +17,7 @@
 #define NAT_H
 #include "pp_rt.h"
 
-enum { NAT_S8, NAT_U8, NAT_S16, NAT_U16, NAT_S32, NAT_U32, NAT_S64, NAT_U64, NAT_F32, NAT_F64, NAT_PTR, NAT_BYTES };
+enum { NAT_S8, NAT_U8, NAT_S16, NAT_U16, NAT_S32, NAT_U32, NAT_S64, NAT_U64, NAT_F32, NAT_F64, NAT_PTR, NAT_BYTES, NAT_FN };
 
 typedef struct NatMember {
     u32 n64_off;          /* byte offset of element 0 in the N64 record */
@@ -27,6 +27,7 @@ typedef struct NatMember {
     u8 kind, width;       /* kind (NAT_*), N64 width in bytes */
     s32 target;           /* NAT_PTR: struct id of the pointee, -1 = untyped */
     const char *name;
+    u8 fn;                /* NAT_FN, or a NAT_PTR member that holds a function in some states (a union with a function pointer): the word is a ROM code address of nat_callbacks */
 } NatMember;
 
 typedef struct NatStruct {
@@ -56,6 +57,18 @@ extern const NatStruct nat_structs[];
 extern const NatRoot nat_roots[];
 extern const NatHeapType nat_heap_types[];
 extern const unsigned nat_nmembers, nat_nstructs, nat_nroots, nat_nheap_types;
+
+/* ---- function pointers
+ * A member of a function-pointer type (NAT_FN, tools/native/heap_types.spec `fn`) holds a native function; its N64 word is the ROM code address of that
+ * function. nat_callbacks.c (generated from the spec) lists the pairs; only the serializer and the thunks that decode a record from the image use them. Game
+ * code stores and calls the function pointer by its C name. A word the table does not list is kept as a token (the word comes back on export) that is
+ * never called. */
+typedef void (*NatAnyFn)(void);
+typedef struct NatCallback { u32 addr; NatAnyFn fn; } NatCallback;
+extern const NatCallback nat_callbacks[];
+extern const unsigned nat_ncallbacks;
+NatAnyFn nat_callback_of(u32 rom_addr);          /* the native function of a ROM code address (0: none listed) */
+u32 nat_callback_addr(NatAnyFn fn);              /* the ROM code address of a listed native function (0: not listed) */
 
 /* ---- serializer */
 void nat_reset(void);                         /* drop the heap objects and tokens of the last import; zero nothing else */

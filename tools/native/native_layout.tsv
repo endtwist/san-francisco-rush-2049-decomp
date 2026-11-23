@@ -13947,19 +13947,19 @@ member	battle_rules_80142510_t	kill_limit	0x0	0	4	1	4	be	s32			N2.tsv	6
 member	impact_state_80140B10_t	scrape_time	0x0	0	4	1	4	be	f32			N1.tsv	6
 member	lang_t	unk_0_0	0x0	0	1	1	1	be	u8			ours frontend/fe10_carfns1.c:123 (LANG)	87
 member	impact_state_80140BE0_t	hit_sound_time	0x0	0	4	1	4	be	f32			N1.tsv	6
-member	input_buffer_t	pal	0x0	0	4	1	4	be	u32			decomp struct field .pal (port generator comment)	7
-member	input_buffer_t	tex	0x4	4	4	1	4	be	u32			decomp struct field .tex (port generator comment)	6
-member	input_buffer_t	model	0x8	8	2	1	2	be	u16			decomp struct field .model (port generator comment)	7
-member	input_buffer_t	x	0xA	10	2	1	2	be	s16			decomp struct field .x (port generator comment)	6
-member	input_buffer_t	y	0xC	12	2	1	2	be	s16			decomp struct field .y (port generator comment)	6
-member	input_buffer_t	mode	0xE	14	2	1	2	be	s16			decomp struct field .mode (port generator comment)	4
-member	input_buffer_t	w	0x10	16	2	1	2	be	s16			decomp struct field .w (port generator comment)	7
-member	input_buffer_t	h	0x12	18	2	1	2	be	s16			decomp struct field .h (port generator comment)	7
-member	input_buffer_t	color	0x14	20	1	1	1	be	u8			decomp struct field .color (port generator comment)	7
-member	input_buffer_t	t0	0x18	22	2	1	2	be	s16			decomp struct field .t0 (port generator comment)	6
-member	input_buffer_t	unk_1A	0x1A	24	2	1	2	be	s16				6
-member	input_buffer_t	t1	0x1C	26	2	1	2	be	s16			decomp struct field .t1 (port generator comment)	12
-member	input_buffer_t	unk_1E	0x1E	28	2	1	2	be	s16				4
+member	input_buffer_t	pal	0x0	0	4	1	4	be	ptr			decomp struct field .pal (port generator comment)	7
+member	input_buffer_t	tex	0x4	8	4	1	4	be	ptr		draw:fn BlitFn	decomp struct field .tex (port generator comment)	6
+member	input_buffer_t	model	0x8	16	2	1	2	be	u16			decomp struct field .model (port generator comment)	7
+member	input_buffer_t	x	0xA	18	2	1	2	be	s16			decomp struct field .x (port generator comment)	6
+member	input_buffer_t	y	0xC	20	2	1	2	be	s16			decomp struct field .y (port generator comment)	6
+member	input_buffer_t	mode	0xE	22	2	1	2	be	s16			decomp struct field .mode (port generator comment)	4
+member	input_buffer_t	w	0x10	24	2	1	2	be	s16			decomp struct field .w (port generator comment)	7
+member	input_buffer_t	h	0x12	26	2	1	2	be	s16			decomp struct field .h (port generator comment)	7
+member	input_buffer_t	color	0x14	28	1	1	1	be	u8			decomp struct field .color (port generator comment)	7
+member	input_buffer_t	t0	0x18	30	2	1	2	be	s16			decomp struct field .t0 (port generator comment)	6
+member	input_buffer_t	unk_1A	0x1A	32	2	1	2	be	s16				6
+member	input_buffer_t	t1	0x1C	34	2	1	2	be	s16			decomp struct field .t1 (port generator comment)	12
+member	input_buffer_t	unk_1E	0x1E	36	2	1	2	be	s16				4
 member	ui_sprites_t	flags	0x15	0	1	1	1	be	u8			N3.tsv	22
 member	ui_sprites_t	hidden	0x16	1	1	1	1	be	s8			N3.tsv	5
 member	impact_state_80142518_t	kind_sound_time	0x0	0	4	1	4	be	f32			N1.tsv	5
@@ -19440,7 +19440,7 @@ member	SndCmdSlot	f16	0x10	16	4	1	4	be	f32			heap_types.spec	20
 member	SndCmdSlot	node	0x14	24	4	1	4	be	ptr	heap_800992AC_5440		heap_types.spec	20
 member	Blit	name	0x0	0	4	1	4	be	u32			heap_types.spec	20
 member	Blit	image	0x4	4	4	1	4	be	u32			heap_types.spec	20
-member	Blit	info	0x8	8	4	1	4	be	ptr	heap_80097798_16416		heap_types.spec	20
+member	Blit	info	0x8	8	4	1	4	be	ptr	heap_80097798_16416	draw:fn BlitFn	heap_types.spec	20
 member	Blit	tex_index	0xC	16	2	1	2	be	u16			heap_types.spec	20
 member	Blit	x	0xE	18	2	1	2	be	s16			heap_types.spec	20
 member	Blit	y	0x10	20	2	1	2	be	s16			heap_types.spec	20
@@ -19456,12 +19456,12 @@ member	Blit	bot	0x1E	34	2	1	2	be	s16			heap_types.spec	20
 member	Blit	left	0x20	36	2	1	2	be	s16			heap_types.spec	20
 member	Blit	right	0x22	38	2	1	2	be	s16			heap_types.spec	20
 member	Blit	color	0x24	40	2	1	2	be	s16			heap_types.spec	20
-member	Blit	anim_func	0x28	44	4	1	4	be	u32			heap_types.spec	20
-member	Blit	anim_id	0x2C	48	4	1	4	be	u32			heap_types.spec	20
-member	Blit	unk_30	0x30	52	4	1	4	be	s32			heap_types.spec	20
-member	Blit	render_slot	0x34	56	2	1	2	be	u16			heap_types.spec	20
-member	Blit	unk_38	0x38	60	4	1	4	be	s32			heap_types.spec	20
-member	Blit	child	0x3C	64	4	1	4	be	ptr	Blit		heap_types.spec	20
+member	Blit	anim_func	0x28	48	4	1	4	be	fn			heap_types.spec	20
+member	Blit	anim_id	0x2C	56	4	1	4	be	u32			heap_types.spec	20
+member	Blit	unk_30	0x30	60	4	1	4	be	s32			heap_types.spec	20
+member	Blit	render_slot	0x34	64	2	1	2	be	u16			heap_types.spec	20
+member	Blit	unk_38	0x38	68	4	1	4	be	s32			heap_types.spec	20
+member	Blit	child	0x3C	72	4	1	4	be	ptr	Blit		heap_types.spec	20
 member	UnlockCarRow	car	0x0	0	1	13	1	be	s8			heap_types.spec	20
 member	UnlockCircuitRow	circuit	0x0	0	1	4	1	be	s8			heap_types.spec	20
 member	UnlockTransRow	trans	0x0	0	1	8	1	be	s8			heap_types.spec	20
@@ -19898,7 +19898,7 @@ member	CarSlot	handle	0x6	2	2	1	2	be	s16			heap_types.spec	20
 member	CarSlot	index	0x8	4	2	1	2	be	s16			heap_types.spec	20
 member	CarSlot	idx	0xC	8	4	1	4	be	s32		angle:f32,flags:u32	heap_types.spec	20
 member	CarSlot	time	0x10	12	4	1	4	be	f32			heap_types.spec	20
-member	CarSlot	cb	0x14	16	4	1	4	be	u32			heap_types.spec	20
+member	CarSlot	cb	0x14	16	4	1	4	be	fn			heap_types.spec	20
 member	PromptBox	busy	0x0	0	1	1	1	be	s8			heap_types.spec	20
 member	PromptBox	enabled	0x1	1	1	1	1	be	s8			heap_types.spec	20
 member	PromptBox	unk_2	0x2	2	1	1	1	be	s8			heap_types.spec	20
@@ -40599,8 +40599,8 @@ member	BlitDesc	left	0x10	16	2	1	2	be	s16			heap_types.spec	20
 member	BlitDesc	right	0x12	18	2	1	2	be	s16			heap_types.spec	20
 member	BlitDesc	zdepth	0x14	20	4	1	4	be	u32			heap_types.spec	20
 member	BlitDesc	alpha	0x18	24	4	1	4	be	u32			heap_types.spec	20
-member	BlitDesc	animfunc	0x1C	28	4	1	4	be	u32			heap_types.spec	20
-member	BlitDesc	animid	0x20	32	4	1	4	be	u32			heap_types.spec	20
+member	BlitDesc	animfunc	0x1C	32	4	1	4	be	fn			heap_types.spec	20
+member	BlitDesc	animid	0x20	40	4	1	4	be	u32			heap_types.spec	20
 member	ScreenObject	kind	0x0	0	4	1	4	be	u32			heap_types.spec	20
 member	ScreenObject	phase	0x8	4	4	1	4	be	f32			heap_types.spec	20
 member	ScreenObject	pos	0x30	8	4	3	4	be	f32			heap_types.spec	20
@@ -40654,8 +40654,8 @@ member	BlitDescriptor	left	0x10	16	2	1	2	be	s16			heap_types.spec	20
 member	BlitDescriptor	right	0x12	18	2	1	2	be	s16			heap_types.spec	20
 member	BlitDescriptor	zdepth	0x14	20	4	1	4	be	u32			heap_types.spec	20
 member	BlitDescriptor	alpha	0x18	24	4	1	4	be	u32			heap_types.spec	20
-member	BlitDescriptor	animfunc	0x1C	28	4	1	4	be	u32			heap_types.spec	20
-member	BlitDescriptor	animid	0x20	32	4	1	4	be	u32			heap_types.spec	20
+member	BlitDescriptor	animfunc	0x1C	32	4	1	4	be	fn			heap_types.spec	20
+member	BlitDescriptor	animid	0x20	40	4	1	4	be	u32			heap_types.spec	20
 member	CirConsts	pivot	0x0	0	4	1	4	be	f32			heap_types.spec	20
 member	CirConsts	highlight	0x4	4	4	1	4	be	f32			heap_types.spec	20
 member	CirConsts	rise	0x8	8	4	1	4	be	f32			heap_types.spec	20

@@ -91,6 +91,94 @@ struct SndCmdSlot 24
 global arr_80142DD8 0x80142DD8 SndCmdSlot 128
 global unk_80156998 0x80156998 u32 4
 global unk_80146119 0x80146119 u8
+# ---- Function pointers (rest6 L01). A member of kind `fn FNTYPE` holds a native function; its N64 word is the ROM code address of that function.
+#   fntype NAME RETURN (PARAMETERS)            the function-pointer type (typedef in types.h)
+#   callback FNTYPE ADDRESS NAME [RET (PARAMS)]  the native function a ROM code address stands for: the table of game/native/nat_callbacks.c, which only
+#                                              nat_import / nat_export (the N64 word of the member) and the thunks that decode a record from the image read.
+#                                              With a trailing prototype the function has that signature (a file whose conversion is another lane's still
+#                                              takes the N64 address of the blit, or no argument): the generated adapter passes nat_map_n64 / drops the argument.
+#   fnalt RECORD OFFSET NAME FNTYPE            a pointer member of RECORD that holds a function in some states: a union member NAME of that type
+# A blit callback (Blit.anim_func, BlitDescriptor.animfunc, the procedural draw function of Blit.info) is called with the blit; it returns 0 when the blit is
+# to be removed. A car slot callback (CarSlot.cb) is called with the slot and the operation (0: hide what the slot shows, 1: update).
+fntype BlitFn s32 (Blit *blit)
+fntype CarSlotFn void (CarSlot *slot, s16 op)
+callback BlitFn 0x800EF62C pp_AnimateTach
+callback BlitFn 0x800EFEA8 pp_hud_speed_bg_anim
+callback BlitFn 0x800FF298 pp_audio_options_draw
+callback BlitFn 0x800FF724 pp_results_menu_row_blit_update
+callback BlitFn 0x80100564 pp_results_player_panel_anim
+callback BlitFn 0x80100D30 pp_callback_init
+callback BlitFn 0x80105DA8 pp_hud_crossbones_anim
+callback BlitFn 0x80106874 pp_hud_rumble_insert_prompt
+callback BlitFn 0x80106B3C pp_hud_player_name_anim
+callback BlitFn 0x80106D94 pp_hud_odometer_anim
+callback BlitFn 0x801073D8 pp_hud_elapsed_bg_anim
+callback BlitFn 0x80108154 pp_hud_laptime_box_anim
+callback BlitFn 0x801084D4 pp_hud_laptime_popup_anim
+callback BlitFn 0x80108DA8 pp_AnimateRadar
+callback BlitFn 0x80108F40 pp_AnimateTraffic
+callback BlitFn 0x80109468 pp_AnimateTrackMap
+callback BlitFn 0x80109A60 pp_AnimateDot
+callback BlitFn 0x80109F54 pp_AnimateFlag
+callback BlitFn 0x8010A53C pp_attract_text_draw
+callback BlitFn 0x8010B528 pp_struct_callback_init
+callback BlitFn 0x8010B560 pp_blit_hide_callback
+callback BlitFn 0x8010B5D0 pp_battle_round_text_draw
+callback BlitFn 0x8010B7FC pp_pause_menu_draw
+callback BlitFn 0x8010B9C8 pp_pause_confirm_draw
+callback BlitFn 0x8010BC84 pp_pause_rumble_draw
+callback BlitFn 0x8010F218 fe_video_draw
+callback BlitFn 0x80392FE4 battle_healthbar
+callback BlitFn 0x803A5358 fe_md_cheats_draw
+callback BlitFn 0x803A6B50 fe_md_mode_draw
+callback BlitFn 0x803A9EEC fe_md_players_draw
+callback BlitFn 0x803A7918 fe_pak_draw
+callback BlitFn 0x803A3A6C fe_cd_colour u32 (Blit *e)
+callback BlitFn 0x803A3DA4 fe_cd_bars u32 (Blit *e)
+callback BlitFn 0x803A4134 fe_cd_cells u32 (Blit *e)
+callback BlitFn 0x803A4340 fe_cd_labels u32 (Blit *e)
+callback BlitFn 0x803A44FC fe_cd_names u32 (Blit *e)
+callback BlitFn 0x803AE63C fe_td_venue_box u32 (Blit *e)
+callback BlitFn 0x803AE940 fe_td_arrow u32 (Blit *e)
+callback BlitFn 0x803AECE4 fe_td_text u32 (Blit *e)
+callback BlitFn 0x803AD57C pp_fe_records_page s32 (const Blit *task)
+callback BlitFn 0x800EEDB0 pp_hud_time_remaining_clock s32 (s32 arg0)
+callback BlitFn 0x800EF288 pp_AnimateShifter s32 (s32 arg0)
+callback BlitFn 0x800EF8F4 pp_AnimateSpeed s32 (s32 arg0)
+callback BlitFn 0x800FECA4 pp_audio_options_boxes_create_once s32 (s32 arg0)
+callback BlitFn 0x80100B8C pp_title_text_draw s32 (s32 arg0)
+callback BlitFn 0x80100D24 pp_callback_return_true s32 (s32 arg0)
+callback BlitFn 0x80105480 pp_postrace_screen_draw s32 (s32 arg0)
+callback BlitFn 0x80105B74 pp_results_order_build s32 (s32 arg0)
+callback BlitFn 0x80105EA8 pp_hud_finish_panel_anim s32 (s32 arg0)
+callback BlitFn 0x80107EDC pp_hud_lap_counter_anim s32 (s32 arg0)
+callback BlitFn 0x80108AB0 pp_AnimateWrongWay s32 (s32 arg0)
+callback BlitFn 0x8010E8B4 pp_notice_box_create_once s32 (s32 arg0)
+callback BlitFn 0x8010AEAC pp_options_screen_draw s32 (u32 state)
+callback BlitFn 0x8010761C rdl_hud_race_clock s32 (u32 obj)
+callback BlitFn 0x803A5948 fe_cir_draw s32 (u32 blit)
+callback BlitFn 0x803A6A28 fe_startup_text s32 (u32 obj)
+callback BlitFn 0x803AE1C0 fe_menu_screen s32 (u32 elem)
+callback BlitFn 0x803AE51C fe_after_title_text s32 (u32 obj)
+callback BlitFn 0x803AF744 fe_pak_check_text s32 (u32 obj)
+callback BlitFn 0x80107AF4 hud_place_counter_draw s32 (void)
+callback BlitFn 0x80392894 battle_stunt_hud s32 (void)
+callback BlitFn 0x80393518 battle_ammo_hud s32 (void)
+callback BlitFn 0x803936A8 battle_scoreboard_hud s32 (void)
+callback CarSlotFn 0x8008B964 pp_car_spark_bottom_update
+callback CarSlotFn 0x8008BA84 pp_car_spark_update_tire2
+callback CarSlotFn 0x8008BB8C pp_car_spark_update_tire0
+callback CarSlotFn 0x8008BC94 pp_car_spark_update_tire3
+callback CarSlotFn 0x8008BD9C pp_car_spark_update_tire1
+callback CarSlotFn 0x8008BEA4 car_light_tex_select void (const CarSlot *slot, s16 flag)
+callback CarSlotFn 0x8008C884 rf_car_quad void (CarSlot *task, s32 a1)
+callback CarSlotFn 0x8008D120 car_shadow_quad_update
+callback CarSlotFn 0x8008D93C pp_anim_state_update
+callback CarSlotFn 0x80091874 car_anim_slot_update
+callback CarSlotFn 0x800924F4 pp_car_visuals_update
+callback CarSlotFn 0x80093B20 pp_car_draw_cb
+callback CarSlotFn 0x8038AA8C battle_player_hud void (CarSlot *rec, s32 alive)
+
 # ---- lane c2-hud: blocks the state map fragments (only the bytes some port touched have members, so a block indexed at run time
 # or passed around by address has no struct). Roots below take their bytes before every other block (gen_native.py: root, array).
 #   Blit: one HUD element object of the pool at 0x80146210, 64 bytes each, 200 of them (hud_obj_pool_init; blit_pool at 0x80149450
@@ -114,13 +202,20 @@ struct Blit 64
   left        32  s16
   right       34  s16
   color       36  s16
-  anim_func   40  u32
+  anim_func   40  fn BlitFn
   anim_id     44  u32
   unk_30      48  s32
   render_slot 52  u16
   unk_38      56  s32
   child       60  ptr Blit
 root blits 0x80146210 Blit 200
+#   the procedural blit (name -1) holds its draw function in the word of `info`
+fnalt Blit 8 draw BlitFn
+#   the draw slot of a blit (input_buffer, UpdateBlit): the word of `pal` is a palette or colour record, for a draw-function slot the blit; the word of `tex` is
+#   a texture record or, for a slot with ui_sprites flag 0x80, the draw function of the blit
+ptrfield input_buffer_t 0 u8
+ptrfield input_buffer_t 4 ext:NlTexture
+fnalt input_buffer_t 4 draw BlitFn
 ptrfield blit_pool_t 0 Blit
 
 #   Unlock tables of the profile, one row of flags per player (unlocks.h: u8[player][n]; the code indexes both at run time).
@@ -641,7 +736,7 @@ struct CarSlot 24
 #   car_anim_slot_update (objects/car_anim_slot_update.c): the part slots 18 and 19 keep the side the part belongs to as bit 0 of the word at +12;
 #   the side records at slots 16 and 17 keep their flags (bit 4: shown) there
   flags  12  u32
-  cb     20  u32
+  cb     20  fn CarSlotFn
 root car_slots_0 0x80152928 CarSlot 21
 root car_slots_1 0x80152CE0 CarSlot 21
 root car_slots_2 0x80153098 CarSlot 21
@@ -2924,7 +3019,7 @@ struct BlitDesc 36
   right  18 s16
   zdepth 20 u32
   alpha  24 u32
-  animfunc 28 u32
+  animfunc 28 fn BlitFn
   animid 32 u32
 root board_blits_race 0x80112AB8 BlitDesc 81 fixed
 root board_blits_solo 0x8011361C BlitDesc 21 fixed
@@ -3171,7 +3266,7 @@ struct BlitDescriptor 36
   right    18 s16
   zdepth   20 u32
   alpha    24 u32
-  animfunc 28 u32
+  animfunc 28 fn BlitFn
   animid   32 u32
 global cir_blit_desc 0x803B33E4 BlitDescriptor
 global cir_blit 0x803B3408 ptr

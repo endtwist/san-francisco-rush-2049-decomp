@@ -24,7 +24,7 @@ Model.  A *root* is one global state block: a scalar (`u32 unk_8010FDA0;`), an a
 structs (`Car cars[6];`).  A *struct* has *members*; a member is a scalar or an array of `count` elements of one type, element k
 at N64 offset `off + k * es` (es = N64 element stride, defaults to the width).  Native structs hold the members packed in
 N64 offset order with natural alignment, no padding members: bytes that no code reads or writes are not state.  Every member
-has one of the kinds s8 u8 s16 u16 s32 u32 s64 u64 f32 f64 ptr bytes; the N64 side is always big-endian.
+has one of the kinds s8 u8 s16 u16 s32 u32 s64 u64 f32 f64 ptr bytes fn; the N64 side is always big-endian.
 Overlapping fields (the same bytes seen as different types) are resolved by the number of access sites: the best-used field
 is the member, a field of the same offset, width and shape becomes an alternative of a union with it (same-width views are
 value-exact), anything else is a view that stays out of the struct and is listed in native_model.md; bytes of a view that no
@@ -41,10 +41,11 @@ OUT_C = os.path.join(ROOT, 'game', 'native', 'native_layout.c')
 OUT_T = os.path.join(HERE, 'native_layout.tsv')
 OUT_M = os.path.join(HERE, 'native_model.md')
 OUT_R = os.path.join(HERE, 'native_raw.tsv')
+OUT_CB = os.path.join(ROOT, 'game', 'native', 'nat_callbacks.c')
 
 SIZE = {'u8': 1, 's8': 1, 'u16': 2, 's16': 2, 'u32': 4, 's32': 4, 'u64': 8, 's64': 8, 'f32': 4, 'f64': 8}
 BYSIZE = {1: 'u8', 2: 'u16', 4: 'u32', 8: 'u64'}
-KINDS = ['s8', 'u8', 's16', 'u16', 's32', 'u32', 's64', 'u64', 'f32', 'f64', 'ptr', 'bytes']
+KINDS = ['s8', 'u8', 's16', 'u16', 's32', 'u32', 's64', 'u64', 'f32', 'f64', 'ptr', 'bytes', 'fn']
 KIND_ID = {k: i for i, k in enumerate(KINDS)}
 KEYWORDS = set('auto break case char const continue default do double else enum extern float for goto if inline int long '
                'register restrict return short signed sizeof static struct switch typedef union unsigned void volatile while '
@@ -142,7 +143,7 @@ class Names:
 
 # ---------------------------------------------------------------------------------------------------- data classes
 class Member:
-    __slots__ = ('name', 'ctype', 'off', 'w', 'count', 'es', 'weight', 'named', 'alts', 'target', 'src', 'native_off', 'lit', 'altst', 'ptype', 'inner', 'innerst')
+    __slots__ = ('name', 'ctype', 'off', 'w', 'count', 'es', 'weight', 'named', 'alts', 'target', 'src', 'native_off', 'lit', 'altst', 'ptype', 'inner', 'innerst', 'fnty', 'fnalt')
 
     def __init__(self, name, ctype, off, w, count=1, es=None, weight=1, named=False, src='', target=None):
         self.name, self.ctype, self.off, self.w, self.count = name, ctype, off, w, count
@@ -155,6 +156,8 @@ class Member:
         self.ptype = None       # a pointer to a scalar (`ptrfield TYPE OFF u16`): the C type pointed to; no object is made for it
         self.inner = None       # ctype 'nested': the name of the spec struct each element is (spec_member), innerst: the Struct once resolved
         self.innerst = None
+        self.fnty = None        # ctype 'fn': the name of the function-pointer type (a `fntype` line of the spec); a ptr member with a fnalt: the type its alternative has
+        self.fnalt = None       # a ptr member that holds a function of type fnty in some states (`fnalt` line): the name of the alternative member of the union
 
     def ranges(self):
         return [(self.off + k * self.es, self.off + k * self.es + self.w) for k in range(self.count)]
@@ -175,12 +178,12 @@ class Member:
     def align(self):
         if self.ctype == 'nested':
             return self.innerst.align
-        return 8 if self.ctype == 'ptr' else (1 if self.ctype == 'bytes' else self.w)
+        return 8 if self.ctype in ('ptr', 'fn') else (1 if self.ctype == 'bytes' else self.w)
 
     def csize(self):
         if self.ctype == 'nested':
             return self.innerst.native_size * self.count
-        return 8 * self.count if self.ctype == 'ptr' else self.w * self.count
+        return 8 * self.count if self.ctype in ('ptr', 'fn') else self.w * self.count
 
 
 def overlaps(a, b):
@@ -600,8 +603,8 @@ def cluster_unions(kept, views):
     order (a member of width w at N64 offset o inside the window [lo, lo + L) is at native offset L - (o - lo) - w: the N64
     side is big-endian, the host little-endian, so reversing the window makes every nested access value-exact).
     Clusters wider than 8 bytes, or with a pointer, an array or a `bytes` member in them, stay views."""
-    sc = [m for m in kept if m.count == 1 and m.ctype not in ('bytes', 'ptr')]
-    sv = [v for v in views if v.count == 1 and v.ctype not in ('bytes', 'ptr')]
+    sc = [m for m in kept if m.count == 1 and m.ctype not in ('bytes', 'ptr', 'fn')]
+    sv = [v for v in views if v.count == 1 and v.ctype not in ('bytes', 'ptr', 'fn')]
     if not sv:
         return kept, views
     items = sorted(sc + sv, key=lambda m: (m.off, -m.w))
@@ -728,7 +731,7 @@ def settle_struct(members, report_views):
         # a same-shape view of one kept member becomes an alternative of its union
         for k in clash:
             if len(clash) == 1 and k.off == m.off and k.w == m.w and k.count == m.count and k.es == m.es and k.ctype != 'bytes' \
-               and m.ctype != 'bytes' and 'ptr' not in (k.ctype, m.ctype):
+               and m.ctype != 'bytes' and 'ptr' not in (k.ctype, m.ctype) and 'fn' not in (k.ctype, m.ctype):
                 if (m.name, m.ctype) not in k.alts and m.ctype != k.ctype:
                     k.alts.append((m.name, m.ctype))
                 if not k.named and m.named:
@@ -786,7 +789,7 @@ def settle_struct(members, report_views):
         # a piece that is a whole number of elements of one view (a scalar or an array) keeps that view's scalar type
         done = False
         for v in views:
-            if v.ctype == 'bytes' or v.ctype == 'ptr' or v.w < 1:
+            if v.ctype in ('bytes', 'ptr', 'fn') or v.w < 1:
                 continue
             for k in range(v.count):
                 lo_ = v.off + k * v.es
@@ -912,6 +915,9 @@ def ptype_of(target, tgt):
     return None
 
 
+FN_TYPES = {}       # `fntype` lines of the spec: name -> (return type, parameter list in parentheses)
+CALLBACKS = []      # `callback` lines of the spec: (fn type, ROM address, C name)
+FNALTS = []         # `fnalt` lines of the spec: (record, N64 offset, alternative name, fn type)
 LATE_PTRF = []      # `ptrfield` lines whose record type is made by the placeholder pass (a struct of access-trace members): applied there
 CNT_OVERRIDE = {}   # `count BLOCK N` lines of the spec: the real element count of an array block whose trace-based count is too small
 
@@ -942,6 +948,9 @@ def load_spec(names):
             continue
         if f[0] == 'ptrfield':
             ptrf.append((f[1], int(f[2], 0), f[3]))
+            continue
+        if f[0] in ('fntype', 'callback', 'fnalt'):     # read by parse_fn_decls
+            st = None
             continue
         if f[0] == 'field':             # read by load_spec_fields: a member of an existing record type
             continue
@@ -1009,6 +1018,12 @@ def spec_member(nm, off, kind, target=''):
     if kind == 'ptr':
         m = Member(nm, 'ptr', off, 4, cnt, es, 20, True, 'heap_types.spec')
         m.target = target
+    elif kind == 'fn':
+        # a function pointer: `NAME OFF fn FNTYPE`; the N64 word is the ROM address of the function (nat_callbacks.c maps it)
+        if target not in FN_TYPES:
+            raise SystemExit('heap_types.spec: member %s: fn type %s is not declared by a fntype line' % (nm, target))
+        m = Member(nm, 'fn', off, 4, cnt, es, 20, True, 'heap_types.spec')
+        m.fnty = target
     elif kind not in SIZE:
         # a nested struct array: `STRUCT[N:ES]` (N elements of the spec struct STRUCT, ES bytes apart; ES defaults to the struct's N64 size).
         # The width is the struct's N64 size, resolved in finalize (resolve_nested); the serializer tables list the leaf members of every element.
@@ -1019,6 +1034,44 @@ def spec_member(nm, off, kind, target=''):
     else:
         m = Member(nm, kind, off, SIZE[kind], cnt, es, 20, True, 'heap_types.spec')
     return m
+
+
+def parse_fn_decls():
+    """the function-pointer lines of the spec, read before any member is made: `fntype NAME RETURN (PARAMETERS)` (a function-pointer type:
+    the typedef NAME is `RETURN (*)(PARAMETERS)`), `callback FNTYPE ROM_ADDRESS C_NAME` (the native function a ROM code address stands for: the table
+    of game/native/nat_callbacks.c, read only by the serializer and the harness to compose the N64 word of a function pointer) and
+    `fnalt RECORD OFFSET NAME FNTYPE` (the pointer member of RECORD at OFFSET holds a function of FNTYPE in some states: a union member NAME)"""
+    FN_TYPES.clear()
+    del CALLBACKS[:]
+    del FNALTS[:]
+    for l in open(SPEC):
+        l = l.split('#')[0].rstrip()
+        if not l.strip() or l[0] in ' \t':
+            continue
+        f = l.split()
+        if f[0] == 'fntype':
+            m_ = re.match(r'fntype\s+(\w+)\s+(.+?)\s*(\(.*\))\s*$', l.strip())
+            if not m_:
+                raise SystemExit('heap_types.spec: bad fntype line: %s' % l.strip())
+            FN_TYPES[m_.group(1)] = (m_.group(2), m_.group(3))
+        elif f[0] == 'callback':
+            # `callback FNTYPE ROM_ADDRESS NAME [RETURN (PARAMETERS)]`: with the trailing prototype NAME has that signature, not the one of FNTYPE
+            # (a function of a file whose conversion is another lane's: nat_callbacks.c makes the adapter, which passes the N64 address of a pointer
+            # the function still takes as an integer)
+            m_ = re.match(r'callback\s+(\w+)\s+(\w+)\s+(\w+)\s*(?:(.+?)\s*(\(.*\)))?\s*$', l.strip())
+            if not m_:
+                raise SystemExit('heap_types.spec: bad callback line: %s' % l.strip())
+            CALLBACKS.append((m_.group(1), int(m_.group(2), 0), m_.group(3), (m_.group(4), m_.group(5)) if m_.group(4) else None))
+        elif f[0] == 'fnalt':
+            FNALTS.append((f[1], int(f[2], 0), f[3], f[4]))
+    for (ty, addr, cn, proto) in CALLBACKS:
+        if ty not in FN_TYPES:
+            raise SystemExit('heap_types.spec: callback %s: no fntype %s' % (cn, ty))
+    seen = {}
+    for (ty, addr, cn, proto) in CALLBACKS:
+        if addr in seen:
+            raise SystemExit('heap_types.spec: callback address 0x%08X is listed twice (%s, %s)' % (addr, seen[addr], cn))
+        seen[addr] = cn
 
 
 def parse_extends():
@@ -1046,6 +1099,7 @@ def parse_extends():
 def build_model():
     import bisect
     global extends, extends_used
+    parse_fn_decls()
     extends, extends_used = parse_extends(), set()
     names = Names()
     report = {}
@@ -1924,6 +1978,12 @@ def cdecl(m):
         return '%s%s%s;' % (t, name, arr)
     if m.ctype == 'bytes':
         return 'u8 %s[%d];' % (m.name, m.count)
+    if m.ctype == 'fn':
+        return '%s %s%s;' % (m.fnty, m.name, '[%d]' % m.count if m.count > 1 else '')
+    if m.ctype == 'ptr' and m.fnalt and not (m.alts or m.altst):
+        # a pointer word that holds a function of a callback type in some states: the pointer and the function are the two members of one union
+        pt = (m.target.name + ' *') if m.target is not None else ((m.ptype + ' *') if m.ptype else 'void *')
+        return 'union { %s%s%s; %s %s; };' % (pt, m.name, '[%d]' % m.count if m.count > 1 else '', m.fnty, m.fnalt)
     if m.ctype == 'nested':
         return '%s %s%s;' % (m.innerst.name, m.name, '[%d]' % m.count if m.count > 1 else '')
     if m.alts or m.altst:
@@ -2003,6 +2063,11 @@ def emit_header(M):
     A('')
     for st in M.structs:
         A('typedef struct %s %s;' % (st.name, st.name))
+    if FN_TYPES:
+        A('')
+        A('/* function-pointer types of members (heap_types.spec fntype): the N64 word of such a member is the ROM address of the function, which only the serializer reads (nat_callbacks.c) */')
+        for n in sorted(FN_TYPES):
+            A('typedef %s (*%s)%s;' % (FN_TYPES[n][0], n, FN_TYPES[n][1]))
     if EXT_TYPES:
         A('/* loader types the model points at (game/native/loaders): declared here, defined by the loader headers */')
         for n in sorted(EXT_TYPES):
@@ -2068,9 +2133,9 @@ def emit_layout_c(M):
         first[st.sid] = n
         for (nm, path, n64, noff, cnt, es, ct, w, tgs, lm) in flat_rows(st):
             tg = tgs.sid if tgs is not None else -1
-            A('    { %d, offsetof(%s, %s), %d, %d, %d, %d, %d, "%s" },' % (n64, st.name, path, cnt, es, KIND_ID[ct], w, tg, nm))
+            A('    { %d, offsetof(%s, %s), %d, %d, %d, %d, %d, "%s", %d },' % (n64, st.name, path, cnt, es, KIND_ID[ct], w, tg, nm, 1 if (ct == 'fn' or lm.fnalt) else 0))
             n += 1
-    A('    { 0, 0, 0, 0, 0, 0, 0, 0 }')
+    A('    { 0, 0, 0, 0, 0, 0, 0, 0, 0 }')
     A('};')
     A('const unsigned nat_nmembers = %d;' % n)
     A('const NatStruct nat_structs[] = {')
@@ -2117,6 +2182,95 @@ def emit_layout_c(M):
     return '\n'.join(L) + '\n'
 
 
+def apply_fnalts(M):
+    """`fnalt` lines: mark the pointer member of a record at an N64 offset as one that holds a function of a callback type in some states"""
+    by_name = {}
+    for st in M.structs:
+        by_name[st.name] = st
+        if getattr(st, 'rec_type', None):
+            by_name.setdefault(st.rec_type, st)
+    for (rec, off, altname, fnty) in FNALTS:
+        st = by_name.get(rec)
+        if st is None:
+            raise SystemExit('heap_types.spec: fnalt %s +%d: no struct of that name' % (rec, off))
+        if fnty not in FN_TYPES:
+            raise SystemExit('heap_types.spec: fnalt %s +%d: no fntype %s' % (rec, off, fnty))
+        for m in st.members:
+            if m.off == off and m.ctype == 'ptr' and m.count == 1:
+                m.fnalt, m.fnty = altname, fnty
+                break
+        else:
+            raise SystemExit('heap_types.spec: fnalt %s +%d: no pointer member there' % (rec, off))
+
+
+def emit_callbacks_c():
+    L = []
+    A = L.append
+    A('/* GENERATED by tools/native/gen_native.py from the `fntype` and `callback` lines of tools/native/heap_types.spec -- do not edit.')
+    A(' *')
+    A(' * The callbacks that members of the native state hold as function pointers (Blit.anim_func, BlitDescriptor.animfunc, CarSlot.cb ...) and the')
+    A(' * ROM code address each one has in the N64 image word of such a member. Game code never reads an address from this table: only the serializer')
+    A(' * (nat_import / nat_export) and the thunks that read a record out of the image compose and decode the word. */')
+    A('#include "native/types.h"')
+    A('#include "native/nat.h"')
+    A('')
+    A('/* the callbacks, by the type of the pointer that holds them; a function whose own signature differs from the type gets an adapter */')
+    for (ty, addr, cn, proto) in CALLBACKS:
+        ret, par = FN_TYPES[ty]
+        if proto is None:
+            A('%s %s%s;' % (ret, cn, par))
+        else:
+            A('%s %s%s;' % (proto[0], cn, proto[1]))
+    A('')
+    entry = {}
+    for (ty, addr, cn, proto) in CALLBACKS:
+        if proto is None:
+            entry[addr] = cn
+            continue
+        ret, par = FN_TYPES[ty]
+        ftypes = split_params(par)
+        ctypes = split_params(proto[1])
+        args = []
+        formal = []
+        for i, ft in enumerate(ftypes):
+            formal.append('%s a%d' % (ft, i) if ft != 'void' else 'void')
+        for i, ct in enumerate(ctypes):
+            if ct == 'void':
+                continue
+            ft = ftypes[i] if i < len(ftypes) else ct
+            if '*' in ft and '*' not in ct:
+                args.append('nat_map_n64(a%d)' % i)       # the function still takes the N64 address of the object
+            else:
+                args.append('a%d' % i)
+        A('static %s nat_cb_%s(%s)' % (ret, cn, ', '.join(formal) if formal else 'void'))
+        A('{')
+        call = '%s(%s)' % (cn, ', '.join(args))
+        A('    %s;' % (('return (%s)%s' % (ret, call)) if ret != 'void' else call))
+        A('}')
+        entry[addr] = 'nat_cb_' + cn
+    A('')
+    A('const NatCallback nat_callbacks[] = {')
+    for (ty, addr, cn, proto) in sorted(CALLBACKS, key=lambda c: c[1]):
+        A('    { 0x%08Xu, (NatAnyFn)%s },' % (addr, entry[addr]))
+    A('    { 0, 0 }')
+    A('};')
+    A('const unsigned nat_ncallbacks = %d;' % len(CALLBACKS))
+    return '\n'.join(L) + '\n'
+
+
+def split_params(par):
+    """the parameter types of a C parameter list in parentheses: ['Blit *', 's16'] (names dropped)"""
+    inner = par.strip()[1:-1].strip()
+    if inner in ('', 'void'):
+        return ['void']
+    out = []
+    for p_ in inner.split(','):
+        p_ = p_.strip()
+        mm = re.match(r'(.*?[\s\*])(\w+)$', p_)
+        out.append(mm.group(1).strip() if mm else p_)
+    return out
+
+
 def emit_tsv(M):
     L = ['# GENERATED by tools/native/gen_native.py: the native layout table. native_off = offsetof in the native struct; n64_off = byte offset in the N64 record / block; es = N64 element stride; endian is big on the N64 side, host on the native side.',
          'scope\tblock\tmember\tn64_off\tnative_off\twidth\tcount\tes\tendian\tkind\ttarget\talt\tsource\tweight']
@@ -2134,7 +2288,7 @@ def emit_tsv(M):
         for (nm, path, n64, noff, cnt, es, ct, w, tgs, m) in flat_rows(st):
             L.append('\t'.join(map(str, ['member', st.name, nm, '0x%X' % n64, noff, w, cnt, es, 'be', ct,
                                          tgs.name if tgs is not None else '',
-                                         ','.join(['%s:%s' % a for a in m.alts] + ['%s:%s@%d' % (e[0], e[1], e[2]) for ly in m.altst for e in ly]), m.src, m.weight])))
+                                         ','.join(['%s:%s' % a for a in m.alts] + (['%s:fn %s' % (m.fnalt, m.fnty)] if m.fnalt else []) + ['%s:%s@%d' % (e[0], e[1], e[2]) for ly in m.altst for e in ly]), m.src, m.weight])))
     return '\n'.join(L) + '\n'
 
 
@@ -2160,6 +2314,9 @@ def emit_report(M):
     ptrs = sum(1 for s in M.structs for m in s.members if m.ctype == 'ptr') + sum(1 for r in M.live_roots if r.ctype == 'ptr')
     typed = sum(1 for s in M.structs for m in s.members if m.ctype == 'ptr' and m.target is not None)
     L.append('- pointer members: %d, with a typed target: %d' % (ptrs, typed))
+    L.append('- function-pointer members: %d (types: %s), pointer members that may hold a function: %d, callbacks in the table of nat_callbacks.c: %d' %
+             (sum(1 for s in M.structs for m in s.members if m.ctype == 'fn'), ', '.join(sorted(FN_TYPES)),
+              sum(1 for s in M.structs for m in s.members if m.fnalt), len(CALLBACKS)))
     L.append('- union alternatives: %d, views kept out of the structs: %d, bytes members covering view-only bytes: %d' %
              (sum(len(m.alts) for s in M.structs for m in s.members), sum(len(s.views) for s in M.structs),
               sum(1 for s in M.structs for m in s.members if m.ctype == 'bytes')))
@@ -2252,9 +2409,10 @@ def main():
         if not lp[3]:
             raise SystemExit('heap_types.spec: ptrfield %s +%d: no struct of that name with a 4-byte member there' % (lp[0], lp[1]))
     M.kind = coverage(M)
+    apply_fnalts(M)
     finalize_names(M)
     ok = True
-    for path, text in ((OUT_H, emit_header(M)), (OUT_C, emit_layout_c(M)), (OUT_T, emit_tsv(M)), (OUT_R, emit_raw(M)), (OUT_M, emit_report(M))):
+    for path, text in ((OUT_H, emit_header(M)), (OUT_C, emit_layout_c(M)), (OUT_T, emit_tsv(M)), (OUT_R, emit_raw(M)), (OUT_M, emit_report(M)), (OUT_CB, emit_callbacks_c())):
         ok = write_if_changed(path, text, args.check) and ok
     print('gen_native: %d roots, %d structs, %d members' % (len(M.live_roots), len(M.structs), sum(len(s.members) for s in M.structs)))
     return 0 if ok else 1

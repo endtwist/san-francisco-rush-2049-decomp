@@ -2,7 +2,8 @@
 
 - global blocks (roots): 12874  (10739 scalars or arrays of scalars, 2135 structs or arrays of structs) and 0 untyped byte runs
 - struct types: 3223  (50 of them heap record types), members: 193233
-- pointer members: 429, with a typed target: 266
+- pointer members: 431, with a typed target: 266
+- function-pointer members: 4 (types: BlitFn, CarSlotFn), pointer members that may hold a function: 2, callbacks in the table of nat_callbacks.c: 76
 - union alternatives: 15835, views kept out of the structs: 3009, bytes members covering view-only bytes: 482
 
 ## Coverage of the access trace (tools/refactor/data/access_trace.tsv.gz: every address a port touched in the 22 sessions)

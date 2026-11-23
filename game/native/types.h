@@ -3235,6 +3235,10 @@ typedef struct unk_804CA54C_t unk_804CA54C_t;
 typedef struct unk_804CB9D8_t unk_804CB9D8_t;
 typedef struct unk_804D2014_t unk_804D2014_t;
 typedef struct unk_804DAABC_t unk_804DAABC_t;
+
+/* function-pointer types of members (heap_types.spec fntype): the N64 word of such a member is the ROM address of the function, which only the serializer reads (nat_callbacks.c) */
+typedef s32 (*BlitFn)(Blit *blit);
+typedef void (*CarSlotFn)(CarSlot *slot, s16 op);
 /* loader types the model points at (game/native/loaders): declared here, defined by the loader headers */
 typedef struct NlFontGlyph NlFontGlyph;
 typedef struct NlFontMetrics NlFontMetrics;
@@ -8837,10 +8841,10 @@ struct impact_state_80140BE0_t {
     f32 hit_sound_time;  /* N64 +0x0 */
 };
 
-/* input_buffer_t: 32 bytes native, 32 bytes N64 */
+/* input_buffer_t: 40 bytes native, 32 bytes N64 */
 struct input_buffer_t {
-    u32 pal;  /* N64 +0x0 */
-    u32 tex;  /* N64 +0x4 */
+    u8 *pal;  /* N64 +0x0 */
+    union { NlTexture *tex; BlitFn draw; };  /* N64 +0x4 */
     u16 model;  /* N64 +0x8 */
     s16 x;  /* N64 +0xA */
     s16 y;  /* N64 +0xC */
@@ -22547,11 +22551,11 @@ struct SndCmdSlot {
     heap_800992AC_5440 *node;  /* N64 +0x14 */
 };
 
-/* Blit: 72 bytes native, 64 bytes N64 */
+/* Blit: 80 bytes native, 64 bytes N64 */
 struct Blit {
     u32 name;  /* N64 +0x0 */
     u32 image;  /* N64 +0x4 */
-    heap_80097798_16416 *info;  /* N64 +0x8 */
+    union { heap_80097798_16416 *info; BlitFn draw; };  /* N64 +0x8 */
     u16 tex_index;  /* N64 +0xC */
     s16 x;  /* N64 +0xE */
     s16 y;  /* N64 +0x10 */
@@ -22567,7 +22571,7 @@ struct Blit {
     s16 left;  /* N64 +0x20 */
     s16 right;  /* N64 +0x22 */
     s16 color;  /* N64 +0x24 */
-    u32 anim_func;  /* N64 +0x28 */
+    BlitFn anim_func;  /* N64 +0x28 */
     u32 anim_id;  /* N64 +0x2C */
     s32 unk_30;  /* N64 +0x30 */
     u16 render_slot;  /* N64 +0x34 */
@@ -23008,14 +23012,14 @@ struct PolyVertex {
     u32 color;  /* N64 +0x10 */
 };
 
-/* CarSlot: 20 bytes native, 24 bytes N64 */
+/* CarSlot: 24 bytes native, 24 bytes N64 */
 struct CarSlot {
     s16 state;  /* N64 +0x4 */
     s16 handle;  /* N64 +0x6 */
     s16 index;  /* N64 +0x8 */
     union { s32 idx; f32 angle; u32 flags; };  /* N64 +0xC */
     f32 time;  /* N64 +0x10 */
-    u32 cb;  /* N64 +0x14 */
+    CarSlotFn cb;  /* N64 +0x14 */
 };
 
 /* PromptBox: 44 bytes native, 44 bytes N64 */
@@ -24443,7 +24447,7 @@ struct PlayersPanel {
     ResultsRow rows[22];  /* N64 +0x0 */
 };
 
-/* BlitDesc: 36 bytes native, 36 bytes N64 */
+/* BlitDesc: 48 bytes native, 36 bytes N64 */
 struct BlitDesc {
     u32 texname;  /* N64 +0x0 */
     s16 dulx;  /* N64 +0x4 */
@@ -24456,7 +24460,7 @@ struct BlitDesc {
     s16 right;  /* N64 +0x12 */
     u32 zdepth;  /* N64 +0x14 */
     u32 alpha;  /* N64 +0x18 */
-    u32 animfunc;  /* N64 +0x1C */
+    BlitFn animfunc;  /* N64 +0x1C */
     u32 animid;  /* N64 +0x20 */
 };
 
@@ -24543,7 +24547,7 @@ struct CarSelectArrowNodes {
     s32 node[2];  /* N64 +0x0 */
 };
 
-/* BlitDescriptor: 36 bytes native, 36 bytes N64 */
+/* BlitDescriptor: 48 bytes native, 36 bytes N64 */
 struct BlitDescriptor {
     u32 texname;  /* N64 +0x0 */
     s16 dulx;  /* N64 +0x4 */
@@ -24556,7 +24560,7 @@ struct BlitDescriptor {
     s16 right;  /* N64 +0x12 */
     u32 zdepth;  /* N64 +0x14 */
     u32 alpha;  /* N64 +0x18 */
-    u32 animfunc;  /* N64 +0x1C */
+    BlitFn animfunc;  /* N64 +0x1C */
     u32 animid;  /* N64 +0x20 */
 };
 
