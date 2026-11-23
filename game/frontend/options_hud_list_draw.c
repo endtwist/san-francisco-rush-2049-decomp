@@ -16,8 +16,6 @@
 #include "native/nat_str.h"
 #include "native/nat_stage.h"
 #include "native/nat_locks.h"
-#undef text_draw
-#undef text_width
 #undef screen_fade_set
 void pp_text_draw(s16 x, s16 y, const u8 *object);
 s32 pp_text_width(const u8 *str, s16 maxlen);

@@ -6,9 +6,8 @@
  * entry point: arguments arrive as N64 values (pointers are N64 addresses into gc_rdram) and
  * results go back as N64 values. The hand ports call other subsystems through hook tables
  * (race_hooks) that default to a loud GC_STUB; pp_hand_install_hooks() points them at
- * pp_call, so in the validation build a hook runs what the generated code's callee runs (the
- * ROM in mipsi, or the C port when pp_prefer_ports) and in production the ported C or a loud
- * stub. Covered: the game/race hand ports (13 of its 14 ROM functions; 0x800D1CE0 has no
+ * the ported C functions directly (sfx_play, hud_message, format_time, music_get, music_set); the others stay loud
+ * stubs. Covered: the game/race hand ports (13 of its 14 ROM functions; 0x800D1CE0 has no
  * generated twin) and the race/battle sim step 0x800E6AF8. To add one: write
  * PPRet hand_NAME(const PPArg *a), add a PPPortInfo with the same address, signature and return
  * as the generated pp_info_<name> and origin 'h', list it in pp_hand_registry[], and add the .c
@@ -23,27 +22,28 @@
 #include "race/race.h"
 void race_passed_checkpoint(Car *car, f32 t);
 void pp_race_record_init(Car *car, CarData *rec);
+u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);                       /* memory/snd_play.c */
+u32 pp_event_post(s32 type, f32 delay, s32 func, s32 data, s32 _a_nargs, ...);  /* memory/event_post.c */
+s32 pp_time_to_digits(f32 value, u8 *out, u8 format);                            /* hud/time_to_digits.c */
 /* racebattle hand ports without a generated twin: compiled into this
  * translation unit because ported/Makefile's HAND_SRCS lists only race.c
  * (ported/ outside hand/ is not ours); libgamecore.a builds them as their
  * own objects for production. */
 #include "../race/sim_step.c"
-#include "rom_calls.h"
 #include "boot/boot_vi.h"
 
 /* ---- hook forwarders (race_hooks -> pp_call) ---------------------------- */
 static void fwd_sfx_play(s32 id, s32 slot, s32 a2, s32 a3)
 {
-    snd_play(id, slot, a2, a3);
+    (void)pp_snd_play((u32)id, (u32)slot, (u32)a2, (u8)a3);
 }
 static void fwd_hud_message(s32 a0, f32 a1, s32 a2, s32 a3, s32 s10, s32 s14, s32 s18)
 {
-    pp_call_i(0x800D197Cu, "ifiiiii", "event_post", 7, pp_ai((u32)a0), pp_af(a1), pp_ai((u32)a2),
-              pp_ai((u32)a3), pp_ai((u32)s10), pp_ai((u32)s14), pp_ai((u32)s18));
+    (void)pp_event_post(a0, a1, a2, a3, s10, s14, s18);
 }
 static void fwd_format_time(f32 t, u32 dst, s32 mode)
 {
-    time_to_digits(t, dst, mode);
+    (void)pp_time_to_digits(t, (u8 *)nat_map_host(dst), (u8)mode);
 }
 static f32 fwd_music_get(void) { return viGetTimeToDeadline(); }
 static void fwd_music_set(f32 v) { bv_deadline_add(v); }

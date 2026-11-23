@@ -9,13 +9,13 @@
  *
  * ROM: 0x80098874 (100 bytes)
  *
- * Native: the entry is an event node (heap_800992AC_384: handle at +8, busy +12, active +13); the two list operations stay registry
- * calls on the list headers and the node's address, as in event_post. The free list's head word is the model's event_free_list.head.
+ * Native: the entry is an event node (heap_800992AC_384: handle at +8, busy +12, active +13); the two list operations are the
+ * event list helpers of nat_event.h on the list headers of the model (as in event_post).
  */
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "rom_calls.h"
+#include "native/nat_event.h"
 
 void pp_event_free(heap_800992AC_384 *ev);
 
@@ -24,10 +24,10 @@ void pp_event_free(heap_800992AC_384 *ev)
 {
     ev->handle = (u32)((s32)ev->handle & snd_handle.index_mask);
     if (ev->active != 0) {
-        list_remove(0x80149860u, nat_map_n64(ev));
+        event_list_remove(unk_80149860, unk_80149861, &unk_80149864, &event_list.head, &unk_8014986C, ev);
         ev->active = 0;
     }
-    list_insert_before(0x80149808u, nat_map_n64(ev), event_free_list.head);
+    event_list_insert_before(unk_80149808, unk_80149809, &unk_8014980C, &event_free_list.head, &unk_80149814, ev, event_node_at(event_free_list.head));
     ev->busy = 1;
 }
 

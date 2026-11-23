@@ -15,7 +15,6 @@
 #include "rom_calls.h"
 #include "hud/blit_native.h"
 
-#undef InitBlit /* rom_calls.h: the registry call macro of this function */
 
 void InitBlit(Blit *blit);
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);   /* MBOX_FindTexture_Err.c */

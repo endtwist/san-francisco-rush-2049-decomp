@@ -32,7 +32,6 @@ f32 pp_atan2f(f32 y, f32 x);
 
 #undef scene_node_model_draw   /* rom_calls.h names the registry call; this file defines the function */
 #undef tex_tlut_load
-#undef vec3_normalize
 
 s32 scene_node_model_draw(GfxCmd **gp, const ModelRec *parent, s32 count, s32 flag, ModelRec *node, s32 view, const NlPalette *pal);
 void render_display_list(GfxCmd **gp, const NlTexture *tex, const DlRect *rect, const DlRect *clip, const NlPalette *palettes);

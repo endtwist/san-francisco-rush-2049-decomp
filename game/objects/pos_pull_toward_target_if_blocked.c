@@ -17,7 +17,6 @@
 #include "native/nat.h"
 #include "native/nat_buf.h"
 #include "rom_calls.h"
-#undef vec3_normalize
 u32 world_raycast_at(const f32 start[3], f32 end[3], f32 mat[9], f32 radius, s32 snap, s32 skipType);   /* track/world_raycast.c */
 f32 pp_vec3_normalize(f32 *v);   /* math/vec3_normalize.c */
 

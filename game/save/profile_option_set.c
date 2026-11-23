@@ -33,7 +33,6 @@
 #include "native/nat_profile_blk.h"
 #include "rom_calls.h"
 void pp_pak_note_mark_dirty(PakNoteHandle *h, const void *range, u32 size);
-#undef pak_block_checksum    /* the native function (game/save/pak_block_checksum.c) is called directly */
 
 u32 pp_pak_block_checksum(const u8 *data, u32 size);
 

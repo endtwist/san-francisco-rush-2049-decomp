@@ -19,7 +19,6 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
-#undef pak_block_checksum   /* the native functions are called directly */
 
 void pp_profile_ctrl_config_set(ProfileRef *arg0, const u8 *controls);
 void pp_pak_note_mark_dirty(PakNoteHandle *h, const void *range, u32 size);

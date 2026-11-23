@@ -9,9 +9,6 @@
 #include "native/types.h"
 
 /* the registry macros of rom_calls.h share these names: the declarations below are the native functions */
-#undef InitBlit
-#undef RemoveBlit
-#undef ZOID_AddBlit
 #undef stat_race_update
 
 Blit *pp_NewBlit(u32 owner, s32 x, s32 y);                                          /* hud/NewBlit.c */

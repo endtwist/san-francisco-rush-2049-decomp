@@ -35,13 +35,9 @@
 #include "native/nat_stage.h"
 #include "native/nat_ghost.h"
 #include "rom_calls.h"
-#undef RemoveBlit
 #undef viewport_fullscreen_set
 #undef scene_node_hide
 #undef scene_node_show
-#undef mat3_tilt_x
-#undef mat3_scale
-#undef mat3_turn_z
 
 void pp_res_release_by_id(s32 a);
 void pp_ui_box_release(arr_80116DE4_t *box);

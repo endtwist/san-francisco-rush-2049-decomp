@@ -28,7 +28,6 @@
 #include "fe10_pt_text.h"
 #include "native/nat_profile_blk.h"
 #include "native/profile_types.h"
-#undef title_pos_calc   /* rom_calls.h (through fe10_pt_text.h) wraps it in a registry call: the native function is called directly */
 
 void pp_ui_box_move_record(const arr_80116DE4_t *box, s32 x1, s32 y1, s32 x2, s32 y2);   /* frontend/ui_box_move.c */
 s32 pp_fe_records_page(const Blit *task);
