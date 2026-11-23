@@ -13,7 +13,6 @@
  * mapped back to addresses for the callees.
  */
 #include "native/types.h"
-#include "native/nat_buf.h"
 s16 text_wrap_line_count(s16 width, const u8 *string);
 s16 pp_text_line_height(void);
 s32 pp_font_char_width(u16 id);

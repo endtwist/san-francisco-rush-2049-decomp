@@ -1,14 +1,13 @@
 /*
  * hud_odometer_anim — blit callback of one odometer digit.
  *
- * AnimID gives the player slot (bits 4..7) and the digit (bits 0..3). The distance of the player's race record (game_car[].odo) is divided by 0.6 when the
- * units flag options.metric is set. The blit hides when the slot is beyond the player count or the game mode is 5, otherwise it is placed from the table
- * odometer_pos and shows its digit.
+ * AnimID gives the player slot (bits 4..7) and the digit (bits 0..3). The distance of the player's race record (game_car[].odo) is divided by 0.6 when
+ * the units flag options.metric is set. The blit hides when the slot is beyond the player count or the game mode is 5, otherwise it is placed from
+ * the table odometer_pos[(players - 1) * 4 + slot] and shows its digit. The original read the distance before the hide test; here it is read after
+ * it, since the early exit does not use it (the slot of a hidden blit may be past the six car records). A slot or player count outside the tables is
+ * a fault (NAT_AT).
  *
  * ROM: 0x80106D94 (1604 bytes)
- * Native: the blit is a Blit record; the anchor is odometer_pos[(players - 1) * 4 + slot]. The original read the distance before the hide test; here
- * it is read after it, since the early exit does not use it (the slot of a hidden blit may be past the six car records). A slot or player count outside
- * the tables is a fault (NAT_AT).
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"

@@ -1,9 +1,8 @@
 /*
  * UpdateBlit — copies a blit record into its draw slot.
  *
- * Applies the blit's fields to the slot at 0x80140BF0 + 32 * index: image, position and size (via the slot setter), crop bounds, state,
- * colour and mode, the secondary flag (byte +25), and the enabled bit, which is set when the blit's name is -1. Called after every change
- * to a HUD blit.
+ * Applies the blit's fields to the slot ui_sprites[index]: image, position and size (via the slot setter), crop bounds, state, colour and mode, the
+ * secondary flag, and the enabled bit, which is set when the blit's name is -1. Called after every change to a HUD blit.
  *
  * ROM: 0x80094EC8 (192 bytes)
  */
@@ -15,11 +14,10 @@ void blit_slot_crop_set(s32 slot, s32 arg1, s32 arg2, s32 arg3, s32 arg4);    /*
 void blit_slot_data_set(s32 slot, s32 state, s32 color, u16 mode);            /* input/blit_slot_data_set.c */
 void blit_slot_flip_flag_set(s32 slot, s32 flip);                             /* input/blit_slot_flip_flag_set.c */
 void blit_slot_callback_flag_set(s32 slot, s32 enable);                       /* input/blit_slot_callback_flag_set.c */
-#include "hud/blit_native.h"
 
 void pp_UpdateBlit(Blit *spr);
 
-/* Sets the model, texture (or draw function), image and the four halfwords of the draw slot of a blit (32-byte records at 0x80140BF0), then its crop,
+/* Sets the model, texture (or draw function), image and the four halfwords of the draw slot of a blit, then its crop,
  * state, colour and mode, the flip flag and the callback flag (set when the name is NAT_PTR_NONE: the slot calls the blit's draw function). */
 void pp_UpdateBlit(Blit *spr)
 {

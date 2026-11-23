@@ -10,7 +10,6 @@
  * ROM: 0x800BDEB0  text_gap_get
  */
 #include "native/types.h"
-#include "native/nat_buf.h"
 s32 pp_font_char_width(u16 id);
 
 static s8 text_gap_get(void);

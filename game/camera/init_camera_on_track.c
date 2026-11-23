@@ -8,7 +8,6 @@
  * ROM: 0x800EB690 (636 bytes)
  */
 #include "native/types.h"
-#include "native/nat_buf.h"
 #include "native/nat_track_b6.h"
 
 /* one record of a fixed-camera table: a flag byte and the camera position; the table ends at the record whose y equals fixed_cam_table_end_y */

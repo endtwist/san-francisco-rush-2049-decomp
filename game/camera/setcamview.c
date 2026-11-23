@@ -14,7 +14,6 @@
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"
-#include "native/profile_types.h"
 #include "native/nat_profile_view.h"
 
 void car_matrix_frame_scale(const CarData *car, const f32 *vel, const f32 *mat);

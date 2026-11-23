@@ -17,7 +17,6 @@
  * past the 21 slots is a fault (the original wrote into whatever followed the table).
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
 #include "car_native.h"
 #include "scene_native.h"
 

@@ -17,8 +17,6 @@
  * dc-direct: 0x8008B32C=math/mat3_scale.c
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
-#include "native/nat_buf.h"
 #include "car_native.h"
 void scene_node_hide(s32 node, s32 mode, u32 views);
 void scene_node_pose_set(s16 node, const f32 *pos, const f32 *mat);

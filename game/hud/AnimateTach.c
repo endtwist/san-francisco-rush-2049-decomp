@@ -1,13 +1,12 @@
 /*
  * AnimateTach — blit callback of the rev meter.
  *
- * AnimID gives the player slot (bits 4..7) and the part (bits 0..3). Hidden when the slot is beyond the player count, the option 0x8015B25C is off, or
- * the car is flagged or finished. It picks the texture for two players (0x80120D9C) or three or more (0x80120DAC), places the blit at the player's
- * anchor (0x80115B68), and for part 1 crops its right edge to |engine value| * 1.35e-4 (at most 1) of its width, so the bar follows the revs.
+ * AnimID gives the player slot (bits 4..7) and the part (bits 0..3). Hidden when the slot is beyond the player count, the option hud_tach is off, or
+ * the car is flagged or finished. It picks the texture for two players or for three or more (entries of the pool hud_text), places the blit at the
+ * player's anchor tach_anchor[players - 1] (four rows of four x / y pairs), and for part 1 crops its right edge to |engine value| * 1.35e-4 (at most
+ * 1) of its width, so the bar follows the revs (the revs member of the car record).
  *
  * ROM: 0x800EF62C (712 bytes)
- * Native: the blit is a Blit record; the anchor table is tach_anchor[players - 1] (spec: 4 rows of 4 x / y pairs); the texture names are entries of the pool hud_text
- * (their addresses go to RenameBlit); the engine value is the revs member of the car record.
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"

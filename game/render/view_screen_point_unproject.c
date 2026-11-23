@@ -13,7 +13,6 @@
 #include "native/types.h"
 #include "native/nat_bounds.h"
 #include "native/nat_view.h"
-#include "../audio/nat_frame.h"
 void vec3_mul_mat3(const f32 *vec, f32 *out, const f32 *mat);
 
 void view_screen_point_unproject(s32 view, const s16 *screen, const View *cam, f32 depth, f32 *out);

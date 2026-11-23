@@ -26,14 +26,10 @@
  * command's address word is the N64 address of the object it names (nat_map_n64). A poly record's texture is a record of the texture table of its list.
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
 #include "native/nat_lib.h"
 #include "native/nat_gbi.h"
-#include "native/nat_gfx3d.h"
 #include "native/nat_render_glue.h"
-#include "native/loaders/nl_objs.h"
 #include "poly_native.h"
-#include "scene_native.h"
 
 
 void render_view(s32 view, const View *eye);

@@ -11,7 +11,6 @@
  * six cars, or a trail slot index past the 21 slots of the table, is a fault (the original wrote into whatever followed the table).
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
 #include "car_native.h"
 
 s32 scene_node_create_owned(s32 id, s16 layer, s16 parent, s32 flags, s16 row, s16 col, s32 dynamic);

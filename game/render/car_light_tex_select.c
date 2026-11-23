@@ -10,7 +10,6 @@
  * ROM: 0x8008BEA4 (464 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
 #include "car_native.h"
 
 void car_light_tex_select(const CarSlot *slot, s16 flag);

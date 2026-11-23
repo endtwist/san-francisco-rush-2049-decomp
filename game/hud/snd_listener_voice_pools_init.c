@@ -1,21 +1,21 @@
 /*
  * snd_listener_voice_pools_init — sets up the two record pools behind the HUD lists.
  *
- * Initialises four list heads (0x80146170, 0x80146188, 0x801461B0, 0x801461E8). With numA and numB both positive it allocates numA records of 60
- * bytes and numB of 44 bytes from the heap, marks each as free, links them into the lists at 0x80146170 and 0x801461B0, and stores the counts,
- * 1100 * arg2 (0x80139318), arg3 (0x8013C090) and the byte arg4 (0x801497E8).
+ * Initialises four list heads (snd_listener_free_list, snd_listener_list, voice_entity_free_list, voice_entity_active_list). With numA and numB both
+ * positive it allocates numA listener records (ListenerNode) and numB voice records (VoiceEntity) from the heap, marks each as free, links them
+ * into snd_listener_free_list and voice_entity_free_list, and stores the counts, 1100 * arg2 (snd_pool_param_a), arg3 (snd_pool_param_b) and the byte
+ * arg4 (snd_pool_param_c).
+ *
+ * The records are heap objects made (nat_obj_new) over the block heap_alloc returns. The use-count lock (heap_block_use_count_adjust) names the heap
+ * block by its payload pointer, not the record object made over it. The listener records are chained with the native list routine
+ * (pp_list_insert_before: each goes before the current head). The voice list keeps its head, tail and the records' prev link as u32 address words in
+ * the model (audio/voice_entity_alloc.c, voice_play_3d.c, snd_node_free.c read them), so its records are chained here with the same steps the list
+ * routine takes on an empty doubly-linked list when each record goes before the head: the first becomes head and tail, every later one becomes the
+ * head with the previous head as its next and the head's prev word naming it.
  *
  * ROM: 0x800C84FC (572 bytes)
- * Native: the four list heads are the model's snd_listener_free_list, snd_listener_list, voice_entity_free_list and voice_entity_active_list; the listener records
- * (60 bytes, ListenerNode) and the voice records (44 bytes, VoiceEntity) are heap objects made (nat_obj_new) over the block heap_alloc returns.
- * The use-count lock (heap_block_use_count_adjust) names the heap block by its payload pointer (nat_map_host of the block address), not the record object made over it.
- * The listener records are chained with the native list routine (pp_list_insert_before: each goes before the current head). The voice list keeps its head,
- * tail and the records' prev link as u32 address words in the model (audio/voice_entity_alloc.c, voice_play_3d.c, snd_node_free.c read them), so its records
- * are chained here with the same steps the list routine takes on an empty doubly-linked list when each record goes before the head: the first becomes head
- * and tail, every later one becomes the head with the previous head as its next and the head's prev word naming it.
  */
 #include "native/types.h"
-#include "native/nat_sndnode.h"
 #include "native/nat_list.h"
 u32 pp_heap_alloc(Heap *heap, u32 size);
 void pp_heap_block_use_count_adjust(void *payload, s32 decrement);

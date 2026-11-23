@@ -12,7 +12,6 @@
  *
  * ROM: 0x800BC2BC (2300 bytes)
  */
-#include <stddef.h>
 #include "native/car_tire.h"
 #include "native/types.h"
 

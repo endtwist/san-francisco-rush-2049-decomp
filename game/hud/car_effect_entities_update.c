@@ -1,17 +1,18 @@
 /*
  * car_effect_entities_update — updates the puffs of the HUD list each frame.
  *
- * Walks the puff list from 0x8013F1F0. For puffs with flag 0x10 it takes the car's speed (s16 +0xF8 >> 2, absolute) and, according to the owning player's view
- * byte (+0x35D), hides or shows the puff's scene node for the player views and scales it by speed; other puffs are handled by type. Uses the frame time 0x8002EB94.
+ * Walks the puff list from entity_pool.active. For puffs with flag 0x10 it takes the car's speed (the speed halfword >> 2, absolute) and, according
+ * to the owning player's view mode, hides or shows the puff's scene node for the player views and scales it by speed; other puffs are handled by
+ * type. Uses the frame time tick_dt.
+ *
+ * A puff is an EffectEntity of entity_pool (100 records, effect_entities); the cars are cars[] / game_car[]; the resource records of the scene nodes
+ * are models[]. The wheel codes the dust puffs follow are the four halfwords cars[].sviscode[]; the wheel positions are the twelve consecutive floats
+ * from game_car[].dr_tirepos_0_dr_tirepos (the same idiom as skid_quad_init). vec3_normalize, LookInDir and mat3_copy are called on the locals
+ * dir[3] and mat[3][3].
  *
  * ROM: 0x800CADA4 (2420 bytes)
- * Native: a puff is an EffectEntity of the pool at 0x8013F1E0 (entity_pool, 100 records from 0x8013C378: spec); the cars are cars[] / game_car[]; the
- * resource records of the scene nodes are models[]. The wheel codes the dust puffs follow are the four halfwords cars[].sviscode[]; the wheel
- * positions are the twelve consecutive floats from game_car[].dr_tirepos_0_dr_tirepos (the same idiom as skid_quad_init). vec3_normalize, LookInDir and
- * mat3_copy are direct calls on the locals dir[3] and mat[3][3].
  */
 #include "native/types.h"
-#include "native/nat_args.h"
 #include "native/nat_bounds.h"
 #include "native/nat_idx.h"
 
@@ -102,7 +103,7 @@ void pp_car_effect_entities_update(void)
             u32 *flags;
 
             player = &NAT_AT(game_car, car);
-            /* the speed is the halfword at +0xF8: the upper half of the word the model holds as mph_F8 */
+            /* the speed is the upper half of the word the model holds as mph_F8 */
             speed = (s16)((s16)((u32)player->mph_branch >> 16) >> 2);
             aspeed = pp_f2i_s16(fabsf((f32)speed));
             if (player->render_state < 2)

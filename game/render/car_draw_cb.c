@@ -14,9 +14,6 @@
  * nat_peek_u32); the colour words are locals; the scene-node, part and colour callees are direct calls (the visual record the part call takes is the slot, its scene-node handle member); the car-mines texture name is built as bytes from the words of the name table and passed to the typed pp_res_record_find_by_name.
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
-#include "native/nat_buf.h"
-#include "car_native.h"
 #include "scene_native.h"
 
 void pp_car_draw_cb(CarSlot *ent, s16 alive);

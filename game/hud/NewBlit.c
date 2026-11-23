@@ -1,9 +1,9 @@
 /*
  * NewBlit — takes a blit from the pool and sets it up.
  *
- * Returns 0 when 200 blits are in use (count 0x80149788). Otherwise it takes the next pointer from the pool 0x80149450, sets its
- * texture name and x, y, clears its animation fields, runs InitBlit, registers a draw slot with ZOID_AddBlit (the slot index goes in
- * the record at +52), runs UpdateBlit and returns the blit.
+ * Returns 0 when 200 blits are in use (hud.blit_count). Otherwise it takes the next pointer from the pool blit_pool, sets its texture name and x, y,
+ * clears its animation fields, runs InitBlit, registers a draw slot with ZOID_AddBlit (the slot index goes in the blit's render_slot), runs
+ * UpdateBlit and returns the blit.
  *
  * ROM: 0x800B3704 (228 bytes)
  */

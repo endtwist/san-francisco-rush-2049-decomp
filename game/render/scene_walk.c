@@ -19,11 +19,8 @@
  * The branch of a pushed sub-list is patched through dl_patch, the command after the two it emitted.
  */
 #include "native/types.h"
-#include "native/nat_bounds.h"
 #include "native/nat_gbi.h"
-#include "native/nat_gfx3d.h"
 #include "native/nat_render_glue.h"
-#include "native/loaders/nl_objs.h"
 #include "scene_native.h"
 
 

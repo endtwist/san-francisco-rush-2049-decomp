@@ -1,8 +1,8 @@
 /*
  * hud_obj_pool_init — resets the HUD object pool.
  *
- * Fills the pointer pool blit_pool with the 200 HUD element objects (blits[0..199]) and zeroes the active count of the pool and the
- * flag word game_state_flags.
+ * Fills the pointer pool blit_pool with the 200 HUD element objects (blits[0..199]) and zeroes the active count of the pool and the flag word
+ * game_state_flags.
  *
  * ROM: 0x800A5488 (116 bytes)
  */

@@ -1,15 +1,14 @@
 /*
  * hud_speed_bg_anim — visibility and layout of the speed background blit.
  *
- * obj+0x2C holds the player slot in its low nibble and a mode in its high nibble: mode 1 shows the blit only with two or more players, mode 2
- * only with fewer than two. Sets its hide byte and position accordingly, calling UpdateBlit on a change, and returns 1.
+ * The blit's anim_id holds the player slot in its low nibble and a mode in its high nibble: mode 1 shows the blit only with two or more players,
+ * mode 2 only with fewer than two. Sets its hide byte and position accordingly, calling UpdateBlit on a change, and returns 1.
  *
  * ROM: 0x800EFEA8 (600 bytes)
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"
 #include "frontend/text_native.h"
-#include "hud/blit_native.h"
 void pp_UpdateBlit(Blit *spr);
 s32 pp_font_char_width(u16 id);
 
@@ -21,7 +20,7 @@ s32 pp_hud_speed_bg_anim(Blit *obj);
 
 s32 pp_hud_speed_bg_anim(Blit *obj)
 {
-    u32 w = obj->anim_id;                      /* +0x2C: the player slot in the low nibble, the mode in the high nibble */
+    u32 w = obj->anim_id;                      /* the player slot in the low nibble, the mode in the high nibble */
     u32 kind = (w & 0xF0) >> 4;
     s32 idx = (s32)(w & 0xF);
     s32 n = nplayers;

@@ -7,11 +7,10 @@
  * mode 1, not with gstate bit 8) the lap count is drawn as text at the marker's position, in a shadow and a face colour; otherwise the blit is shown
  * (alpha 128, mirrored in a mirrored race) and its flag animation steps through five frames every 100 ticks.
  *
- * Native: the blit is a Blit record (anim_id the frame, unk_30 the frame timer), the checkpoint a Checkpoint of checkpoints[], the map origin
- * map_origin[players - 1] and the texture size hud_word_table[5].second as in AnimateDot. The two lap count formats are entries of the pool hud_text, handed to the text
- * printer as typed arguments. The text branch is carried over from the ROM
- * but cannot run: the first test hides the blit and returns whenever laps_left >= 2, which is the only way the second test can hide it without
- * game mode 1 or gstate bit 8 (the seeded and perturbed cases, whose callee logs the unconverted port confirmed, never take it).
+ * The blit is a Blit record (anim_id the frame, unk_30 the frame timer), the checkpoint a Checkpoint of checkpoints[], the map origin
+ * map_origin[players - 1] and the texture size hud_word_table[5].second as in AnimateDot. The two lap count formats are entries of the pool hud_text.
+ * The text branch is carried over from the original but cannot run: the first test hides the blit and returns whenever laps_left >= 2, which is the
+ * only way the second test can hide it without game mode 1 or gstate bit 8.
  *
  * ROM: 0x80109F54 (1504 bytes)
  */

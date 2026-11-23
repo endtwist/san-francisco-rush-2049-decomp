@@ -1,13 +1,13 @@
 /*
  * AnimateTraffic — blit callback of the other-car markers.
  *
- * AnimID gives the viewing player (bits 8..11) and the tracked slot (bits 0..3). Hidden when the viewer is beyond the player count, in the debug state, with fewer
- * than two players, with the option 0x80156CE8 off, when the viewer's car is finished, when the slot has no car in the game, or when a non-viewer car is not
- * tracked (race_car_tracked). Otherwise it scales the marker from the blit width and places it for that viewer.
+ * AnimID gives the viewing player (bits 8..11) and the tracked slot (bits 0..3). Hidden when the viewer is beyond the player count, in the debug
+ * state, with fewer than two players, with the option scene_misc_state.radar_on off, when the viewer's car is finished, when the slot has no car in
+ * the game, or when a non-viewer car is not tracked (race_car_tracked). Otherwise it scales the marker from the blit width and places it for that
+ * viewer. The blit is a Blit record, the cars are cars[] / game_car[], the viewer anchor is radar_anchor[players - 1] and the radar size radar_w /
+ * radar_h; the relative position and its image in the viewer's frame are locals.
  *
  * ROM: 0x80108F40 (1320 bytes)
- * Native: the blit is a Blit record, the cars are cars[] / game_car[], the viewer anchor is radar_anchor[players - 1] (spec) and the radar size radar_w /
- * radar_h; the relative position and its image in the viewer's frame are locals.
  */
 #include "native/types.h"
 #include "native/nat_args.h"

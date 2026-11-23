@@ -1,10 +1,9 @@
 /*
  * ZOID_AddBlit — finds a free draw slot and fills it.
  *
- * Searches the slot table (input_buffer / ui_sprites, 32 bytes each, count ui_sprite_list.sprite_count) for the first slot whose state is 2
- * (free); returns -1 when the index reaches 200. Otherwise it writes the arguments (image, texture, resource ids, width and height) into
- * the slot, sets colour 255, the bounds to the full size, clears state and flags, raises the count and the high-water mark
- * (ui_sprite_peak) when needed, and returns the slot index.
+ * Searches the slot table (ui_sprites, count ui_sprite_list.sprite_count) for the first slot whose state is 2 (free); returns -1 when the index
+ * reaches 200. Otherwise it writes the arguments (image, texture, resource ids, width and height) into the slot, sets colour 255, the bounds to the
+ * full size, clears state and flags, raises the count and the high-water mark (ui_sprite_peak) when needed, and returns the slot index.
  *
  * ROM: 0x800A79F4 (240 bytes)
  */

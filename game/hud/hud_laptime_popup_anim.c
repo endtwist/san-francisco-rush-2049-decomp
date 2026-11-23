@@ -2,16 +2,14 @@
  * hud_laptime_popup_anim — draws the lap-time popup of each player.
  *
  * Draws a nine-glyph time for each player who has just finished a lap, fading it over the last 3 seconds with screen_fade_set(t * 255 / 3), and ends
- * each player's glyph loop with screen_fade_set(-1.0), which clears the fade again.
+ * each player's glyph loop with screen_fade_set(-1.0), which clears the fade again. The blit argument is not used. The timers are laptime_timer[],
+ * the lap times split_time[], the anchors laptime_pos[]. The digits and the one-glyph string are locals. A player count outside 1..4 is a fault
+ * (NAT_AT).
  *
  * ROM: 0x801084D4 (1500 bytes)
- * Native: the blit argument is not used. The timers are laptime_timer[], the lap times split_time[], the anchors laptime_pos[]. The digits and the
- * one-glyph string are locals; the glyph string is given a stack address for the text_draw calls (nat_local_addr). A player count outside 1..4 is a
- * fault (NAT_AT).
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"
-#include "native/nat_buf.h"
 #include "frontend/text_native.h"
 s32 pp_font_char_width(u16 id);
 
@@ -89,7 +87,7 @@ s32 pp_hud_laptime_popup_anim(Blit *blit)
                 px = px + width1;
             }
         }
-        /* ROM 0x80108A18..0x80108A20: after the 9 glyphs, screen_fade_set(-1.0f) */
+        /* after the 9 glyphs, screen_fade_set(-1.0f) */
         screen_fade_set(-1.0f);
     }
     justify_v = 3;

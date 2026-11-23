@@ -10,7 +10,6 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/loaders/nl_objs.h"
-#include "hud/blit_native.h"
 
 
 void InitBlit(Blit *blit);

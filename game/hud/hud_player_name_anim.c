@@ -1,14 +1,13 @@
 /*
  * hud_player_name_anim — blit callback that draws each player's name.
  *
- * For each player record (0x8014A118) whose pak slot (0x80144030 + 772 * port) is not flagged, draws one name string at the split-screen anchor
- * table 0x80115FA8. It hides itself (UpdateBlit) while game state bit 0x400000 does not match its hide byte, re-reads the player count after each
- * text draw, and ends with the text justify words set to 0 and 3.
+ * For each player record (players) whose pak slot (paks[port]) is not flagged, draws one name string at the split-screen anchor table hud_name_pos
+ * (flat entry n * 4 + i - 4: the table starts at n = 1). It hides itself (UpdateBlit) while game state bit 0x400000 does not match its hide byte,
+ * re-reads the player count after each text draw, and ends with the text justify words set to 0 and 3. The name is a language string of
+ * lang_text.strs (native/nat_str.h); the pak slot of a player is the second byte of players[i].car as the original reads it (PlayerRec.car is the
+ * word whose bytes the state map names car and port); the lock is ghost_port_status[4].
  *
  * ROM: 0x80106B3C (600 bytes)
- * Native: the blit is a `Blit *`; the anchors are hud_name_pos (flat entry n * 4 + i - 4: the table starts at n = 1), the string is the language string at +0x388 of lang_text.strs (native/nat_str.h)
- * passed to the callees as its address; the pak slot of a player is the second byte of players[i].car as the original reads it (PlayerRec.car is the word whose
- * bytes the state map names car and port); the lock is ghost_port_status[4].
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"

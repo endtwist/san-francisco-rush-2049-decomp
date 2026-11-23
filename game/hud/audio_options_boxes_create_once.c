@@ -1,8 +1,9 @@
 /*
  * audio_options_boxes_create_once — builds a text box once.
  *
- * Returns 1. On the first call (flag 0x80110634) outside the front-end states it sets font 13, records whether the current pad is disconnected
- * (0x8011064C), runs audio_options_title_box_set, and creates a box with ui_box_create sized from the text line height and the rectangle at 0x80110650.
+ * Returns 1. On the first call (audio_options.boxes_created) outside the front-end states it sets font 13, records whether the current pad is
+ * disconnected (audio_options.controller_flag), runs audio_options_title_box_set, and creates a box with ui_box_create sized from the text line
+ * height and the rectangle audio_options.layout_x.
  *
  * ROM: 0x800FECA4 (352 bytes)
  */

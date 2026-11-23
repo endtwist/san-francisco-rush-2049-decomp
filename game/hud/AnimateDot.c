@@ -1,13 +1,12 @@
 /*
  * AnimateDot — blit callback of a player's dot on the track map.
  *
- * AnimID selects the player slot through 0x80142DB4. Hidden with five or more players, an unused slot or the map option (0x80156BDCu) off. Otherwise
- * it scales the world bounds (0x801407B4 maximum, 0x801407D4 minimum, x and z) into the map texture (size 0x801161C4 minus 8, keeping the aspect
- * ratio), puts the dot at the car's position, and flashes it.
+ * AnimID selects the player slot through results_order_slots. Hidden with five or more players, an unused slot or the map option
+ * (gfx_stunt_map_misc.map_on) off. Otherwise it scales the world bounds (map_max, map_min; x and z) into the map texture (size
+ * hud_word_table[5].second minus 8, keeping the aspect ratio), puts the dot at the car's position, and flashes it. The blit is a Blit record, the
+ * cars are cars[] / game_car[], the map origin is map_origin[players - 1], and the blit's draw slot is ui_sprites[render_slot].
  *
  * ROM: 0x80109A60 (1268 bytes)
- * Native: the blit is a Blit record, the cars are cars[] / game_car[], the map origin is map_origin[players - 1] (spec) and the texture size
- * hud_word_table[5].second; the draw slot of the blit is ui_sprites[render_slot].
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"

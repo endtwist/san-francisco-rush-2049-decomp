@@ -23,7 +23,6 @@
  */
 #include "native/types.h"
 #include "native/nat_gbi.h"
-#include "native/nat_render_glue.h"
 #include "native/loaders/nl_objs.h"
 
 

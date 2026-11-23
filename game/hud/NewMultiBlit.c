@@ -1,16 +1,15 @@
 /*
  * NewMultiBlit — creates a chain of blits from a table of descriptors.
  *
- * mblit points at nblits 36-byte descriptors (texture name, offset, width, height, crop, alpha, depth, animation function and id). For each
- * one it makes a blit with NewBlit at (ulx + offset), copies the alpha, depth, crop and size fields, and, when an animation function is
- * given, stores it and its id; a procedurally drawn blit (name -1) uses the function as its image, otherwise the function is called once
- * and the whole chain is removed if it returns 0. The blits are linked through +60; the first is returned.
+ * mblit points at nblits descriptors (texture name, offset, width, height, crop, alpha, depth, animation function and id). For each one it makes a
+ * blit with NewBlit at (ulx + offset), copies the alpha, depth, crop and size fields, and, when an animation function is given, stores it and its
+ * id; a procedurally drawn blit (name -1) uses the function as its image, otherwise the function is called once and the whole chain is removed if
+ * it returns 0. The blits are linked through their child link; the first is returned.
  *
  * ROM: 0x800B37E8 (468 bytes)
  */
 #include "native/types.h"
 #include "native/nat_thunk.h"
-#include "hud/blit_native.h"
 
 
 Blit *pp_NewBlit(const u8 *name, s32 x, s32 y);

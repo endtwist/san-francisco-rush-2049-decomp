@@ -14,7 +14,6 @@
  *
  * ROM: none (C helper)
  */
-#include "rdl.h"
 #include "rdl_internal.h"
 
 #include <stdlib.h>

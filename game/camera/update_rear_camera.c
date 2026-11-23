@@ -8,7 +8,6 @@
  *
  * ROM: 0x800E92C8 (788 bytes)
  */
-#include <stddef.h>
 #include "native/nat_idx.h"
 #include "native/types.h"
 

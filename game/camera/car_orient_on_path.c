@@ -9,7 +9,6 @@
  * ROM: 0x800C46D0 (1484 bytes)
  */
 #include "native/types.h"
-#include "native/nat_buf.h"
 #include "native/nat_host.h"
 #include "native/nat_track_b6.h"
 

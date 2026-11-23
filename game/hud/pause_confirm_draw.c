@@ -1,13 +1,12 @@
 /*
  * pause_confirm_draw — blit callback of the pause confirm panel.
  *
- * Visible only while the pause kind 0x801170FC is 7 or more (updating the blit's hide byte and UpdateBlit when that changes). Draws the heading
- * (string table +0x360) centred at (0x80117280, 0x80117282 + two lines), and below it two choices, one a quarter width left of centre and one a
- * quarter right, the selected one (0x80117354) in colour 1 and the other in colour 0x16.
+ * Visible only while the pause kind walk_disable is 7 or more (updating the blit's hide byte and UpdateBlit when that changes). Draws the heading (a
+ * language string of lang_text.strs) centred at (pause_panel, pause_panel.anchor_y + two lines), and below it two choices (entries of the language
+ * string table), one a quarter width left of centre and one a quarter right, the selected one (pause_menu_flip) in colour 1 and the other in colour
+ * 0x16. The blit is a `Blit *`; the lock is ghost_port_status[4].
  *
  * ROM: 0x8010B9C8 (700 bytes)
- * Native: the blit is a `Blit *` (the original's record type rec9_24 is its layout: hide at +0x1A); the heading is the language string at +0x360 of lang_text.strs and the
- * two choices are the entries at the offset the header halfword +0x30 names in lang_text.strings (native/nat_str.h); the selection is pause_menu_flip; the lock is ghost_port_status[4].
  */
 #include "native/types.h"
 #include "native/nat_str.h"

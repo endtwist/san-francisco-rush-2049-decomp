@@ -1,21 +1,20 @@
 /*
  * MBOX_FindTexture_Err — looks a texture name up in the loaded resource banks.
  *
- * Copies name to the stack and, for each loaded resource slot from lo to hi (clamped to the slot count byte 0x80140BDC), binary-searches that
- * slot's name table (0x80151AE8, 8 bytes per slot) with bsearch. On a hit it stores (entry index | slot << 10) in the s16 at out and returns the
- * entry (36 bytes each); on a miss it stores 0 and returns 0. err only selects an error report that does nothing here.
+ * For each loaded resource slot from lo to hi (clamped to the slot count lang) it binary-searches that slot's name table (texture_tabs) with
+ * bsearch. On a hit it stores (entry index | slot << 10) in the s16 at out and returns the entry; on a miss it stores 0 and returns 0. err only
+ * selects an error report that does nothing here.
+ *
+ * The name is a string compared directly; the bank's entries are the loader's NlTexture array (texture_tabs[i].first) searched with
+ * nat_table_search. The entry is returned as a pointer into that array (callers outside this file take it as `void *`).
  *
  * ROM: 0x800B24EC (364 bytes)
- * Native: the name is a string (ROM data), compared directly (the original's copy of it on its stack frame is not needed); the bank's entries are
- * the loader's NlTexture array (texture_tabs[i].first) searched with nat_table_search. The id goes out through `out`, which the thunk stores into the
- * halfword the caller named; the entry is returned as a pointer into that array (callers outside this file take it as `void *`).
  */
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/loaders/nl_objs.h"
 #include "native/nat_search.h"
-#include "audio/nat_frame.h"
 s8 pp_res_slot_loaded_get(s32 arg0);
 
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);

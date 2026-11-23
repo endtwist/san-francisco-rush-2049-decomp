@@ -15,7 +15,6 @@
  */
 #include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/loaders/nl_objs.h"
 #include "render/thunk_words.h"
 
 void pp_tex_anim_init(void);

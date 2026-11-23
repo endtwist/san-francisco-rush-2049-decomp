@@ -19,7 +19,6 @@
  */
 #include "native/types.h"
 #include "native/nat_locks.h"
-#include "native/nat_bounds.h"
 #include "car_native.h"
 s32 pp_visual_show_set(s32 flag, const s16 *object);
 void scene_node_hide(s32 node, s32 mode, u32 views);
