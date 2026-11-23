@@ -817,7 +817,7 @@ static PPRet t_pi_start_dma(const PPArg *a)
          * cartridge offset is devAddr & 0x0FFFFFFF for a plain offset and for
          * the KSEG1 address MusyX's sample streaming builds;
          * the message keeps the caller's devAddr (mb + 0xC above) */
-        int rc = boot_res_pi_read(dev & 0x0FFFFFFFu, v, n);
+        int rc = boot_res_pi_read_n64(dev & 0x0FFFFFFFu, v, n);
         if (rc != 0)
             gc_fatal("boot: PI DMA cartridge 0x%06X..0x%06X (devAddr 0x%08X -> 0x%08X, %u bytes): %s",
                      dev & 0x0FFFFFFFu, (dev & 0x0FFFFFFFu) + n, dev, v, n,
@@ -841,7 +841,7 @@ static PPRet t_pi_read_io(const PPArg *a)
     u32 rom = phys - 0x10000000u;
     if (phys >= 0x10000000u && phys < 0x10C00000u) {
         PP_FRAME(fp, 8);
-        if (boot_res_pi_read(rom, fp, 4) != 0)
+        if (boot_res_pi_read_n64(rom, fp, 4) != 0)
             gc_fatal("boot: osPiReadIo cartridge 0x%06X..0x%06X: no resources-manifest entry serves it", rom, rom + 4);
         w = pp_ld_u32(fp);
     } else {

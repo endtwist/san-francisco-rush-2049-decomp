@@ -141,7 +141,7 @@ int main(int argc, char **argv)
         /* the shipped decoded resource (boot_res.c: the bytes the host loader serves for this ROM offset) */
         u8 *got = malloc((size_t)cv + 1);
         memcpy(got, mipsi_mem + (DST & 0x1FFFFFFFu), (size_t)cv);
-        long wl = boot_res_load_by_rom(rom, DST, SRC - DST);
+        long wl = boot_res_load_by_rom_n64(rom, DST, SRC - DST);
         int ok = wl == cv && !memcmp(got, mipsi_mem + (DST & 0x1FFFFFFFu), (size_t)cv);
         if (!ok) { bad++; printf("FAIL %s: C output 0x%lX bytes, resources folder 0x%lX bytes%s\n", what, cv, wl, wl == cv ? " (content differs)" : ""); }
         else total += cv;

@@ -164,18 +164,13 @@ extern const PPPortInfo pp_info_music_stop;
 extern const PPPortInfo pp_info_res_debug_hook;
 extern const PPPortInfo pp_info_res_slot_data_get;
 extern const PPPortInfo pp_info_heap_block_use_count_adjust;
-extern const PPPortInfo pp_info_res_slot_activate;
 extern const PPPortInfo pp_info_display_list_traverse;
-extern const PPPortInfo pp_info_res_models_mirror_apply;
 extern const PPPortInfo pp_info_dl_vtx_records_mark;
 extern const PPPortInfo pp_info_dl_relocate;
 extern const PPPortInfo pp_info_dl_image_addrs_rebase;
 extern const PPPortInfo pp_info_res_chunk_find;
 extern const PPPortInfo pp_info_lookup_with_output;
 extern const PPPortInfo pp_info_res_chunks_rebase;
-extern const PPPortInfo pp_info_res_chunks_init;
-extern const PPPortInfo pp_info_res_slot_fixup;
-extern const PPPortInfo pp_info_res_load;
 extern const PPPortInfo pp_info_res_slot_type_init;
 extern const PPPortInfo pp_info_heap_block_size;
 extern const PPPortInfo pp_info_heap_block_alloc;
@@ -209,7 +204,6 @@ extern const PPPortInfo pp_info_mat3_rows_rotate_y;
 extern const PPPortInfo pp_info_render_view;
 extern const PPPortInfo pp_info_ui_frame_draw;
 extern const PPPortInfo pp_info_heap_alloc_at;
-extern const PPPortInfo pp_info_game_load_overlay;
 extern const PPPortInfo pp_info_overlay_b_load;
 extern const PPPortInfo pp_info_sync_maxpath_to_checkpoint;
 extern const PPPortInfo pp_info_pak_str_encode;
@@ -501,7 +495,6 @@ extern const PPPortInfo pp_info_player_state_set;
 extern const PPPortInfo pp_info_sync_entry_register;
 extern const PPPortInfo pp_info_snd_master_volume_queue;
 extern const PPPortInfo pp_info_speed_mode0_wrapper;
-extern const PPPortInfo pp_info_res_ensure_active;
 extern const PPPortInfo pp_info_frontend_res_ensure_active;
 extern const PPPortInfo pp_info_records_tables_clear;
 extern const PPPortInfo pp_info_records_reset;
@@ -803,7 +796,6 @@ extern const PPPortInfo pp_info_sync_acquire_menu;
 extern const PPPortInfo pp_info_audio_task_submit;
 extern const PPPortInfo pp_info_audio_frame_callback_set;
 extern const PPPortInfo pp_info_audio_frame_callback_clear;
-extern const PPPortInfo pp_info_resource_alloc_init;
 extern const PPPortInfo pp_info_heap_free_locked_tail;
 extern const PPPortInfo pp_info_dma_list_start;
 extern const PPPortInfo pp_info_rom_addr_to_pi;
@@ -963,18 +955,13 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_res_debug_hook,   /* wave1 */
     &pp_info_res_slot_data_get,   /* wave1 */
     &pp_info_heap_block_use_count_adjust,   /* wave1 */
-    &pp_info_res_slot_activate,   /* wave1 */
     &pp_info_display_list_traverse,   /* wave1 */
-    &pp_info_res_models_mirror_apply,   /* wave1 */
     &pp_info_dl_vtx_records_mark,   /* wave1 */
     &pp_info_dl_relocate,   /* wave2/vehicle */
     &pp_info_dl_image_addrs_rebase,   /* wave1 */
     &pp_info_res_chunk_find,   /* wave1 */
     &pp_info_lookup_with_output,   /* wave1 */
     &pp_info_res_chunks_rebase,   /* wave1 */
-    &pp_info_res_chunks_init,   /* wave1 */
-    &pp_info_res_slot_fixup,   /* wave2/loop */
-    &pp_info_res_load,   /* wave2/loop */
     &pp_info_res_slot_type_init,   /* wave1 */
     &pp_info_heap_block_size,   /* wave1 */
     &pp_info_heap_block_alloc,   /* wave1 */
@@ -1008,7 +995,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_render_view,   /* wave2/loop */
     &pp_info_ui_frame_draw,   /* wave1 */
     &pp_info_heap_alloc_at,   /* wave1 */
-    &pp_info_game_load_overlay,   /* wave1 */
     &pp_info_overlay_b_load,   /* wave1 */
     &pp_info_sync_maxpath_to_checkpoint,   /* wave1 */
     &pp_info_pak_str_encode,   /* wave1 */
@@ -1300,7 +1286,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_sync_entry_register,   /* wave1 */
     &pp_info_snd_master_volume_queue,   /* wave1 */
     &pp_info_speed_mode0_wrapper,   /* wave1 */
-    &pp_info_res_ensure_active,   /* wave1 */
     &pp_info_frontend_res_ensure_active,   /* wave1 */
     &pp_info_records_tables_clear,   /* wave1 */
     &pp_info_records_reset,   /* wave1 */
@@ -1602,7 +1587,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_audio_task_submit,   /* wave2/world */
     &pp_info_audio_frame_callback_set,   /* wave1 */
     &pp_info_audio_frame_callback_clear,   /* wave1 */
-    &pp_info_resource_alloc_init,   /* wave1 */
     &pp_info_heap_free_locked_tail,   /* wave1 */
     &pp_info_dma_list_start,   /* wave1 */
     &pp_info_rom_addr_to_pi,   /* wave1 */

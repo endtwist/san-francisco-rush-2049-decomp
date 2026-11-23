@@ -5,7 +5,6 @@
 extern const PPPortInfo pp_info_dl_tri_winding_flip;
 extern const PPPortInfo pp_info_car_shadow_quad_update;
 extern const PPPortInfo pp_info_car_explosion_spawn;
-extern const PPPortInfo pp_info_res_slot_fixup;
 extern const PPPortInfo pp_info_music_start;
 extern const PPPortInfo pp_info_sound_frame_update;
 extern const PPPortInfo pp_info_render_view;
@@ -62,7 +61,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_dl_tri_winding_flip,
     &pp_info_car_shadow_quad_update,
     &pp_info_car_explosion_spawn,
-    &pp_info_res_slot_fixup,
     &pp_info_music_start,
     &pp_info_sound_frame_update,   /* override */
     &pp_info_render_view,

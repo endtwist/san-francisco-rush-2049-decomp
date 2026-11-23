@@ -56,34 +56,3 @@ void pp_res_models_mirror_apply(s32 index)
         }
     }
 }
-
-PPRet pp_thunk_res_models_mirror_apply(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    s32 index = (s32)a[0].v.i;
-    NlModel *models = NULL;
-    u32 base = 0;
-    s32 count = 0;
-    /* The models of a slot are loader objects at their N64 addresses. A state imported from an image has them as plain words: when the flip will run, the thunk makes the records the loader would have (display list address, or the verbatim word of an unused level) and lets the address map resolve the slot's model table to them. */
-    if (index >= 0 && index < 64 && arr_80156D38[index].loaded_3 != 0 && arr_80156D38[index].mode != (mirror_b.unk_0_0 != 0) && model_tabs[index].count > 0) {
-        base = model_tabs[index].ptr ? nat_map_n64(model_tabs[index].ptr) : 0;
-        count = model_tabs[index].count > 8192 ? 8192 : model_tabs[index].count;
-        models = (NlModel *)calloc((size_t)count, sizeof *models);
-        for (s32 i = 0; i < count; i++)
-            for (int k = 0; k < 4; k++) {
-                u32 w = nat_peek_u32(base + 88u * (u32)i + 32u + 16u * (u32)k);
-                models[i].level[k].dl = w != 0 ? (u8 *)nat_map_host(w) : NULL;
-                models[i].level[k].raw_dl = w;
-            }
-        nat_foreign_add(base, 88u * (u32)count, models, (u32)count * (u32)sizeof *models, 88u, (u32)sizeof *models, "models");
-        model_tabs[index].ptr = models;      /* the table word points at the records the loader would have made */
-    }
-    pp_res_models_mirror_apply(index);
-    if (models != NULL) {
-        nat_foreign_remove(models);
-        model_tabs[index].ptr = (NlModel *)nat_map_host(base);   /* back to the word the image holds */
-        free(models);
-    }
-    return r;
-}
-const PPPortInfo pp_info_res_models_mirror_apply = { "res_models_mirror_apply", 0x800965BCu, "i", 'v', 32, pp_thunk_res_models_mirror_apply, 'g' };

@@ -25,11 +25,3 @@ void pp_res_slot_activate(s32 index)
     pp_heap_block_use_count_adjust(slot->p0C, 0);
     slot->active = 1;
 }
-
-PPRet pp_thunk_res_slot_activate(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_res_slot_activate((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_res_slot_activate = { "res_slot_activate", 0x8009638Cu, "i", 'v', 32, pp_thunk_res_slot_activate, 'g' };

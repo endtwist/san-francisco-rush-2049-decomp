@@ -233,7 +233,7 @@ s32 bsp_inflate_rom(u32 rom, u32 dst, u32 alloc)
     u32 work = 0;
     if (alloc) work = heap_alloc_top(0, 0x2EE0);
     long n = boot_res_load_code(rom, dst);
-    if (n < 0) n = boot_res_load_by_rom(rom, dst, 0);
+    if (n < 0) n = boot_res_load_by_rom_n64(rom, dst, 0);
     if (n < 0) gc_fatal("boot: inflate_rom 0x%06X -> 0x%08X: no data/code_%06X.bin and no resource with that ROM offset in the resources folder",
                         rom, dst, rom);
     ST(outptr, dst + (u32)n);
@@ -255,7 +255,7 @@ s32 bsp_lzss_decode(u32 rom, u32 dst)
 {
     PP_FRAME_ROM(fp, 0x88); (void)fp;
     pp_st_u32(0x80035480u, 1);
-    long n = boot_res_load_by_rom(rom, dst, 0);
+    long n = boot_res_load_by_rom_n64(rom, dst, 0);
     if (n < 0) gc_fatal("boot: LZSS 0x%06X -> 0x%08X: no resource with that ROM offset in the resources folder", rom, dst);
     long c = boot_res_consumed(rom);
     if (c <= 0) gc_fatal("boot: LZSS 0x%06X: the resources folder has no compressed size for it (MANIFEST.txt from an older "

@@ -72,11 +72,9 @@ extern const PPPortInfo pp_info_heap_free;
 extern const PPPortInfo pp_info_heap_free_locked;
 extern const PPPortInfo pp_info_music_stop;
 extern const PPPortInfo pp_info_heap_block_use_count_adjust;
-extern const PPPortInfo pp_info_res_slot_activate;
 extern const PPPortInfo pp_info_display_list_traverse;
 extern const PPPortInfo pp_info_dl_vtx_records_mark;
 extern const PPPortInfo pp_info_dl_image_addrs_rebase;
-extern const PPPortInfo pp_info_res_chunks_init;
 extern const PPPortInfo pp_info_heap_block_size;
 extern const PPPortInfo pp_info_event_free;
 extern const PPPortInfo pp_info_tex_tlut_load;
@@ -92,7 +90,6 @@ extern const PPPortInfo pp_info_billboard_yaw_mtx;
 extern const PPPortInfo pp_info_mat3_rows_rotate_y;
 extern const PPPortInfo pp_info_ui_frame_draw;
 extern const PPPortInfo pp_info_heap_alloc_at;
-extern const PPPortInfo pp_info_game_load_overlay;
 extern const PPPortInfo pp_info_sync_maxpath_to_checkpoint;
 extern const PPPortInfo pp_info_pak_str_encode;
 extern const PPPortInfo pp_info_pak_str_decode;
@@ -435,7 +432,6 @@ extern const PPPortInfo pp_info_object_rotate_by_velocity_update;
 extern const PPPortInfo pp_info_target_visual_start;
 extern const PPPortInfo pp_info_object_rotate_countdown_update;
 extern const PPPortInfo pp_info_sync_acquire_menu;
-extern const PPPortInfo pp_info_resource_alloc_init;
 extern const PPPortInfo pp_info_heap_free_locked_tail;
 extern const PPPortInfo pp_info_dma_list_start;
 
@@ -509,11 +505,9 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_heap_free_locked,
     &pp_info_music_stop,
     &pp_info_heap_block_use_count_adjust,
-    &pp_info_res_slot_activate,
     &pp_info_display_list_traverse,
     &pp_info_dl_vtx_records_mark,
     &pp_info_dl_image_addrs_rebase,
-    &pp_info_res_chunks_init,
     &pp_info_heap_block_size,
     &pp_info_event_free,
     &pp_info_tex_tlut_load,
@@ -529,7 +523,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_mat3_rows_rotate_y,
     &pp_info_ui_frame_draw,
     &pp_info_heap_alloc_at,
-    &pp_info_game_load_overlay,
     &pp_info_sync_maxpath_to_checkpoint,
     &pp_info_pak_str_encode,
     &pp_info_pak_str_decode,
@@ -872,7 +865,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_target_visual_start,
     &pp_info_object_rotate_countdown_update,
     &pp_info_sync_acquire_menu,
-    &pp_info_resource_alloc_init,
     &pp_info_heap_free_locked_tail,
     &pp_info_dma_list_start,
     0 };

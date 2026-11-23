@@ -27,11 +27,3 @@ u32 pp_resource_alloc_init(s32 size, s32 unused)
     pp_heap_block_use_count_adjust(payload, 0);
     return payload;
 }
-
-PPRet pp_thunk_resource_alloc_init(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_resource_alloc_init((s32)a[0].v.i, (s32)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_resource_alloc_init = { "resource_alloc_init", 0x8010FC80u, "ii", 'i', 32, pp_thunk_resource_alloc_init, 'g' };
