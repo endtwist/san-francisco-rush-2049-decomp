@@ -4133,6 +4133,11 @@ struct WorldHdrEntry 20
   name  4 u8[16]
 struct WorldHdr 4
   count 0 s32
+# rest6 L08: the loader record's world header chunk and the table of its entries (venue_whdr / venue_whdr_entries held the chunk's address as a word); the entries run on from the
+#   first one (the count word is followed by `count` 20-byte entries), each made at its address when the venue loader reaches it
+ptrglobal venue_whdr WorldHdr
+global venue_whdr_entries 0x80149818 ptr
+ptrglobal venue_whdr_entries WorldHdrEntry
 #   the ghost race (mode 2) tables: four ghost players. Each has a profile record (48 bytes; the handle cell at 0x801409F0 is what the player's handle word names), a ghost header
 #   (88 bytes) behind a handle cell (0x80142500) and a list entry (44 bytes) behind a list cell (0x80140AF8; ghost_binds names the cells).
 #   the venue names (ROM text: TRACK1 .. OBSTACLE1, 19 NUL-terminated strings back to back; the table arr_8011A924 names each by its address, the first is the start of the text)

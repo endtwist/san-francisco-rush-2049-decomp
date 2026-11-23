@@ -28,6 +28,7 @@
 #include "physics/venue_native.h"
 #include "rom_calls.h"
 #undef venue_ids_init_and_spawn   /* the converted functions, called directly */
+#undef track_point_list_advance
 
 s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, Heap *arena);   /* boot/boot_spine.c */
 void pp_res_chunks_init(ResTab *table, void *header_block);
@@ -48,6 +49,7 @@ void car_effect_pools_init(void);
 void effect_node_pool_init(void);
 void venue_ids_init_and_spawn(void);
 void road_tables_init(const u8 *road);   /* track/road_tables_init.c: the road resource of the venue (set above from the road slot) */
+void track_point_list_advance_current(void);   /* track/track_point_list_advance.c: the step for the current track, on the lists the program data holds */
 void battle_scorch_reset(void);   /* battle/src/battle_core.c: clears the scorch-mark ring (image B) */
 
 void (*race_load_spin_hook)(void);
@@ -100,19 +102,21 @@ static s32 vt_req(s32 id, s32 async)
 static void vt_req0(s32 id) { vt_req(id, 0); }
 static ResSlot *res_slot(s32 slot) { return &NAT_AT(arr_80156D38, slot); }
 
-/* the entry `i` of the WHDR chunk whose entries start at `first` */
-static WorldHdrEntry *world_entry(u32 first, s32 i)
+/* the entry `i` of the WHDR chunk whose entries start at `first` (the records lie back to back in the resource, each made at its address) */
+static WorldHdrEntry *world_entry(WorldHdrEntry *first, s32 i)
 {
-    return (WorldHdrEntry *)nat_obj_at(NAT_SID_WorldHdrEntry, first + WORLD_ENTRY_BYTES * (u32)i);
+    if (i == 0)
+        return first;
+    return (WorldHdrEntry *)nat_obj_at(NAT_SID_WorldHdrEntry, nat_map_n64(first) + WORLD_ENTRY_BYTES * (u32)i);
 }
 
 /* bsearch (0x80092C58) over the `n` entries from `first` for the venue name: the library routine's halving, the order is strcmp of the names */
-static WorldHdrEntry *world_entry_find(u32 first, u32 n, const char *name)
+static WorldHdrEntry *world_entry_find(WorldHdrEntry *first, u32 n, const char *name)
 {
     u32 lo = 0, count = n;
     s32 order;
 
-    if (n == 0)
+    if (n == 0 || first == NULL)
         return NULL;
     while (count != 0) {
         u32 mid = lo + count / 2;
@@ -161,18 +165,16 @@ s32 race_load_venue(s32 idx, s32 async, s32 quiet)
         wh = (u32)pp_lookup_with_output(&chunks, KEY_WHDR, NULL);
         if (wh == 0)
             pp_fault("race_load_venue: the world resource has no WHDR chunk", (u32)idx);
-        venue_whdr = nat_map_host(wh);
-        venue_whdr_entries = wh + 4u;
+        venue_whdr = (WorldHdr *)nat_obj_at(NAT_SID_WorldHdr, wh);
+        venue_whdr_entries = venue_whdr->count > 0 ? (WorldHdrEntry *)nat_obj_at(NAT_SID_WorldHdrEntry, wh + 4u) : NULL;
         if (venue_load.whdr_relocated == 0) {
-            WorldHdr *hdr = (WorldHdr *)nat_obj_at(NAT_SID_WorldHdr, wh);
-
-            if (hdr->count > 0) {
+            if (venue_whdr->count > 0) {
                 s32 i = 0;
 
                 do {
-                    world_entry(wh + 4u, i)->first += base;
+                    world_entry(venue_whdr_entries, i)->first += base;
                     i++;
-                } while (i < hdr->count);
+                } while (i < venue_whdr->count);
             }
             venue_load.whdr_relocated = 1;
         }
@@ -263,8 +265,7 @@ s32 race_load_venue(s32 idx, s32 async, s32 quiet)
     {
         /* the venue's WHDR entry: the table arr_8011A924 names the venue's name text by address, the names lie back to back from the first */
         const char *name = (const char *)&NAT_AT(venue_name_text, NAT_AT(arr_8011A924, idx) - arr_8011A924[0]);
-        WorldHdr *hdr = (WorldHdr *)nat_obj_at(NAT_SID_WorldHdr, venue_whdr_entries - 4u);
-        WorldHdrEntry *entry = world_entry_find(venue_whdr_entries, (u32)hdr->count, name);
+        WorldHdrEntry *entry = world_entry_find(venue_whdr_entries, (u32)venue_whdr->count, name);
 
         if (entry == NULL)
             pp_fault("race_load_venue: no WHDR entry for the venue", (u32)idx);
@@ -282,7 +283,7 @@ s32 race_load_venue(s32 idx, s32 async, s32 quiet)
     pp_gate_table_load();
     pp_road_data_load_and_ai_reset();
     if (track_index >= 0 && track_index < 6)
-        track_point_list_advance();
+        track_point_list_advance_current();
     pp_poly_pool_reset();
     pp_effect_entity_pool_init();
     car_effect_pools_init();
@@ -334,7 +335,7 @@ static ProfileBlock *player_profile_block(s32 p)
 void race_load_ghosts(void)
 {
     s32 n = unk_80156994 ? 4 : 2;
-    s32 s5 = 0;
+    s32 player_index = 0;
     s32 count;
     s32 humans;
 
@@ -357,17 +358,17 @@ void race_load_ghosts(void)
     count = humans;
     if (humans > 0) {
         do {
-            PlayerRec *player = &NAT_AT(players, s5);
+            PlayerRec *player = &NAT_AT(players, player_index);
             ProfileSlot *profile = player->handle_48->object;
-            ProfileBlock *block = player_profile_block(s5);
+            ProfileBlock *block = player_profile_block(player_index);
             GhostHeader *header;
             const u8 *setup;
             s32 car;
 
-            ghost_race_entry_slots[s5].entry = &ghost_race_entries[s5];
-            NAT_AT(ghost_binds, s5).slot = &ghost_race_entry_slots[s5];
-            header = ghost_race_header_cells[s5].header;
-            ghost_race_entries[s5].image = &ghost_race_header_cells[s5];
+            ghost_race_entry_slots[player_index].entry = &ghost_race_entries[player_index];
+            NAT_AT(ghost_binds, player_index).slot = &ghost_race_entry_slots[player_index];
+            header = ghost_race_header_cells[player_index].header;
+            ghost_race_entries[player_index].image = &ghost_race_header_cells[player_index];
             header->loaded = -1;
             header->best_time = profile_block_best_time(block, (hhigh ? 6 : 0) + track_index);
             header->player = (s8)track_index;
@@ -376,7 +377,7 @@ void race_load_ghosts(void)
             header->ident_a = profile->w12;
             header->ident_b = profile->w16;
             header->setup_front[0] = profile_block_colour(block);
-            car = NAT_AT(slots, s5).model;
+            car = NAT_AT(slots, player_index).model;
             (void)NAT_AT(block->cars, car * 16 + 4 + 11);   /* the 12 bytes of the setup lie inside the car table */
             setup = &NAT_AT(block->cars, car * 16 + 4);
             header->setup_front[1] = setup[0];
@@ -402,38 +403,38 @@ void race_load_ghosts(void)
                 header->offset = nat_map_host(pp_heap_alloc(NULL, (u32)(samples * 3)));
             }
             header->head = 0;
-            s5++;
-        } while (s5 < num_humans);
+            player_index++;
+        } while (player_index < num_humans);
     }
-    if (s5 < n) {
+    if (player_index < n) {
         for (;;) {
-            PakEntrySlot *bound = NAT_AT(ghost_binds, s5).slot;
+            PakEntrySlot *bound = NAT_AT(ghost_binds, player_index).slot;
 
             if (bound == NULL)
                 break;
             if (pp_ghost_slot_bind(bound, 1, 1) == 0) {
                 s32 v;
 
-                for (v = s5; v < 3; v++)
+                for (v = player_index; v < 3; v++)
                     ghost_binds[v].slot = ghost_binds[v + 1].slot;
             } else {
-                PakEntry *entry = ghost_entry(ghost_binds[s5].slot);
+                PakEntry *entry = ghost_entry(ghost_binds[player_index].slot);
                 GhostHeader *header = ghost_header(entry);
                 GhostDataHandle *samples = ghost_samples(entry);
-                PlayerRec *player = &NAT_AT(players, s5);
+                PlayerRec *player = &NAT_AT(players, player_index);
                 SlotStatus *slot = &NAT_AT(slots, count);
                 Car *car = &NAT_AT(cars, count);
-                s32 o13 = CARS_PER_PLAYER * s5;
+                s32 o13 = CARS_PER_PLAYER * player_index;
                 s32 model = header->car;
 
                 header->offset = samples != NULL ? samples->samples : NULL;
                 header->head = 0;
                 memset(player, 0, sizeof *player);
-                player->handle_48 = (default_car_t *)&ghost_race_profile_refs[s5];
-                memset(ghost_race_profile_refs[s5].slot, 0, sizeof *ghost_race_profile_refs[s5].slot);
-                memcpy(ghost_race_profile_refs[s5].slot->name, header->name, sizeof header->name);
-                player->raw_0 = (u8)s5;
-                player->port = (u8)s5;
+                player->handle_48 = (default_car_t *)&ghost_race_profile_refs[player_index];
+                memset(ghost_race_profile_refs[player_index].slot, 0, sizeof *ghost_race_profile_refs[player_index].slot);
+                memcpy(ghost_race_profile_refs[player_index].slot->name, header->name, sizeof header->name);
+                player->raw_0 = (u8)player_index;
+                player->port = (u8)player_index;
                 player->active = header->setup_front[0];
                 NAT_AT(car_trans.current, o13 + model) = (s8)header->setup_front[1];
                 NAT_AT(car_engine.current, o13 + model) = (s8)header->setup_front[2];
@@ -457,8 +458,8 @@ void race_load_ghosts(void)
                 count++;
                 track_801527A4.nslots = (s16)count;
             }
-            s5++;
-            if (!(s5 < n))
+            player_index++;
+            if (!(player_index < n))
                 break;
         }
     }
