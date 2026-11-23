@@ -9,10 +9,7 @@
  *
  * ROM: 0x80021F84 (476 bytes)
  */
-#include "pp_rt.h"
-#include "rom_calls.h"
 #include "native/types.h"
-#include "native/nat.h"
 u16 pp_sndRand(void);
 u8 pp_hwIsActive(s32 index);
 

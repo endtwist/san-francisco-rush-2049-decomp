@@ -4,12 +4,8 @@
  *
  * ROM: 0x8001C19C (60 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
-#include "musyx_native.h"
 
 void pp_synthSetMusicVolumeType(u8 channel, u8 value);
 

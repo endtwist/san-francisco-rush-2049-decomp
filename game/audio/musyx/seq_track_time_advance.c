@@ -5,9 +5,7 @@
  *
  * ROM: 0x800180A0 (228 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "musyx_native.h"
 
 void pp_seq_track_time_advance(void);
 

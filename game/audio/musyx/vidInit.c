@@ -7,9 +7,7 @@
  *
  * ROM: 0x8001E9B0 (240 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "musyx_native.h"
 
 void pp_vidInit(void);

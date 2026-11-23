@@ -9,11 +9,8 @@
  *
  * ROM: 0x8001F6EC (256 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "musyx_native.h"
-#include "rom_calls.h"
 void pp_voiceRemovePriority(VoiceState *state);
 
 void pp_voiceFree(VoiceState *state);

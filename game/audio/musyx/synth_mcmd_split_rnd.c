@@ -5,10 +5,7 @@
  *
  * ROM: 0x80021DF8 (124 bytes)
  */
-#include "pp_rt.h"
-#include "rom_calls.h"
 #include "native/types.h"
-#include "native/nat.h"
 u16 pp_sndRand(void);
 u8 *pp_dataGetMacro(u16 key);
 

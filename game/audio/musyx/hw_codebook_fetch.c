@@ -13,10 +13,7 @@
  *
  * ROM: 0x80012234 (372 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat_audio_types.h"
-#include "native/nat_stage.h"
 
 u32 pp_hw_codebook_fetch(u32 id);
 

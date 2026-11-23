@@ -5,10 +5,7 @@
  *
  * ROM: 0x80021D5C (156 bytes)
  */
-#include "pp_rt.h"
-#include "rom_calls.h"
 #include "native/types.h"
-#include "native/nat.h"
 u8 *pp_dataGetMacro(u16 key);
 u16 pp_inpGetModulation(VoiceState *voice);
 

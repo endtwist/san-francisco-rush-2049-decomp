@@ -6,7 +6,6 @@
  *
  * ROM: 0x80010D3C (56 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 s32 pp_osAiSetFrequency(u32 frequency);
 

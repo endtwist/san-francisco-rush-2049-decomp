@@ -4,7 +4,6 @@
  *
  * ROM: 0x8001734C (104 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 s32 pp_voiceKillSound(u32 key);
 

@@ -9,9 +9,7 @@
  *
  * ROM: 0x80019AD4 (272 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 u32 pp_synth_portamento_apply(VoiceState *state, u32 target);
 

@@ -4,7 +4,6 @@
  *
  * ROM: 0x8001E440 (204 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 
 u16 pp_sndPitchUpOne(u16 value);

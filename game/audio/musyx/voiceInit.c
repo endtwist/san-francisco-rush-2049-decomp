@@ -10,9 +10,7 @@
  * ROM: 0x8001F7EC (120 bytes)  voice_free_list_init
  * ROM: 0x8001F864 (52 bytes)  voiceInit
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "musyx_native.h"
 
 static void pp_voiceInitPrioSort(void);

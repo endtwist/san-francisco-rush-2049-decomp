@@ -8,10 +8,7 @@
  *
  * ROM: 0x80022324 (172 bytes)
  */
-#include "pp_rt.h"
-#include "rom_calls.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_idx.h"
 s32 pp_macSetExternalKeyoff(u32 id);
 

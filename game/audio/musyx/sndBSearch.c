@@ -10,9 +10,7 @@
  *
  * ROM: 0x8001E864 (204 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "musyx_search.h"
 
 /* the id of an entry of the curve, keymap, macro and layer tables (each starts with a payload word and the id halfword after it) against the key */

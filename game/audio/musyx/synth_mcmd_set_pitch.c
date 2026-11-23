@@ -9,9 +9,7 @@
  *
  * ROM: 0x80022CD4 (592 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_idx.h"
 
 u8 pp_synth_mcmd_set_pitch(VoiceState *state, MacroCommand *command);

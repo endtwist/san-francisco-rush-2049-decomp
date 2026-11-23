@@ -7,7 +7,6 @@
  *
  * ROM: 0x80011A10 (44 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 
 void pp_hw_env_attack(AudioState *audio);

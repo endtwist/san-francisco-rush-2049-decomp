@@ -8,10 +8,7 @@
  *
  * ROM: 0x80023B50 (140 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "rom_calls.h"
 void pp_inpSetExCtrl(const VoiceState *voice, u8 controller, s16 value);
 
 void pp_synth_var_set(VoiceState *voice, u8 isController, u8 index, s16 value);

@@ -4,9 +4,7 @@
  *
  * ROM: 0x8001EAA0 (76 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 VidNode *pp_vid_list_find(u32 key);
 

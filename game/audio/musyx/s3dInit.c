@@ -4,7 +4,6 @@
  *
  * ROM: 0x8001E0C0 (20 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 
 void pp_s3dInit(void);

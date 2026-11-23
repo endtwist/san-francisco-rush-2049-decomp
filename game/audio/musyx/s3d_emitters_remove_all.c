@@ -12,9 +12,7 @@
  * ROM: 0x8001D4CC (76 bytes)  sndRemoveEmitter
  * ROM: 0x8001D578 (72 bytes)  s3d_emitters_remove_all
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat_buf.h"
 #include "native/nat_s3d.h"
 void pp_hwDisableIrq(void);
 void pp_hwEnableIrq(void);

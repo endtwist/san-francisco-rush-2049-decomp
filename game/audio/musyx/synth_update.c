@@ -7,9 +7,7 @@
  *
  * ROM: 0x8001B154 (124 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "rom_calls.h"
 void pp_synth_voices_update(void);
 
 void pp_synth_update(void);

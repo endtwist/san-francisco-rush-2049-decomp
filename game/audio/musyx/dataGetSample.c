@@ -10,7 +10,6 @@
  *
  * ROM: 0x80016CF0 (336 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
 #include "musyx_search.h"

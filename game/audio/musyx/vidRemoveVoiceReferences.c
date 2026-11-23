@@ -9,11 +9,8 @@
  *
  * ROM: 0x8001EB10 (464 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "musyx_native.h"
-#include "rom_calls.h"
 #include "musyx_voice.h"
 
 void pp_vidRemoveVoiceReferences(VoiceState *state);

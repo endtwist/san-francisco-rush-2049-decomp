@@ -5,11 +5,7 @@
  *
  * ROM: 0x80024C9C (104 bytes)
  */
-#include <math.h>
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat_view.h"
-#include "native/nat_idx.h"
 
 f32 pp_salNormalizeVector(f32 *vec);
 

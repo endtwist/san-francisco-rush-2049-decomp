@@ -11,10 +11,7 @@
  *
  * ROM: 0x80022160 (452 bytes)
  */
-#include "pp_rt.h"
-#include "rom_calls.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_idx.h"
 void pp_synth_fx_ctrls_copy(VoiceState *destination, VoiceState *source);
 u32 pp_macStart(u32 packed, u16 allocation, u8 key, u8 volume, u8 panning, u8 channel, u8 set, u16 offset, u16 section, u8 start, u8 group);

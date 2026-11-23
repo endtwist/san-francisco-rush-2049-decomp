@@ -8,9 +8,7 @@
  * ROM: 0x800190AC (152 bytes)  seqMute
  * ROM: 0x80019144 (80 bytes)  sndSeqMute
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "musyx_native.h"
 void pp_hwEnableIrq(void);
 void pp_hwDisableIrq(void);
 

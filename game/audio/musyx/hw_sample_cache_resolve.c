@@ -22,11 +22,8 @@
  *
  * ROM: 0x80012730 (1512 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_bounds.h"
-#include "native/nat_stage.h"
-#include "native/nat_audio_types.h"
 
 
 void pp_hw_sample_cache_resolve(AudioPieces *out, u32 a1, u32 a2, u32 tag);

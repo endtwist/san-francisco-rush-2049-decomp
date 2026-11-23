@@ -17,7 +17,6 @@
  *
  * ROM: 0x800146B4 (488 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/loaders/nl_samplebank.h"
 #include "musyx_native.h"

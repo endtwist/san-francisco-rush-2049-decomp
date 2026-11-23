@@ -8,7 +8,6 @@
  *
  * ROM: 0x80018A30 (188 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
 void pp_synthSetBpm(u32 value, u8 index);

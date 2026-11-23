@@ -7,9 +7,7 @@
  *
  * ROM: 0x80016EE0 (120 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "musyx_native.h"
 #include "musyx_search.h"
 
 const u8 *pp_dataGetKeymap(u16 key);

@@ -10,9 +10,7 @@
  *
  * ROM: 0x80018184 (200 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "musyx_native.h"
 void pp_seq_note_to_keyoff(SequenceNode *node);
 s32 pp_synthSendKeyOff(u32 key);
 

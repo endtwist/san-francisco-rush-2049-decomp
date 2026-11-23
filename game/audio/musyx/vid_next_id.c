@@ -4,7 +4,6 @@
  *
  * ROM: 0x8001EAEC (36 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 
 u32 pp_vid_next_id(void);

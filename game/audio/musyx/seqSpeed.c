@@ -10,9 +10,7 @@
  * ROM: 0x80017644 (220 bytes)  seqGetPrivateId
  * ROM: 0x80018F20 (132 bytes)  seqSpeed
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "musyx_native.h"
 
 /* the context of the running sequence instance with this public id (bit 31 of the id: the instance is still queued), or -1 */
 static s32 seq_find(u32 identifier)

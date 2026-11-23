@@ -6,7 +6,6 @@
  *
  * ROM: 0x80014F14 (108 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
 const u8 *pp_snd_pool_find_macro(u16 id, const u8 *resource);

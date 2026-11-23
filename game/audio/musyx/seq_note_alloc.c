@@ -5,7 +5,6 @@
  *
  * ROM: 0x800173B4 (92 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 
 SequenceNode *pp_seq_note_alloc(void);

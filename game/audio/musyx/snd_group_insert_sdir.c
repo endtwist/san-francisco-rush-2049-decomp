@@ -7,7 +7,6 @@
  *
  * ROM: 0x80015228 (128 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
 u32 pp_hwTransAddr(u32 address);

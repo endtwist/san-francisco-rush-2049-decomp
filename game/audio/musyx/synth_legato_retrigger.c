@@ -12,10 +12,7 @@
  *
  * ROM: 0x80019C8C (580 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "rom_calls.h"
 #include "musyx_native.h"
 void pp_vidRemoveVoiceReferences(VoiceState *state);
 u32 pp_vidMakeNew(VoiceState *state);

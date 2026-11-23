@@ -9,10 +9,7 @@
  *
  * ROM: 0x80023BDC (404 bytes)
  */
-#include "pp_rt.h"
-#include "rom_calls.h"
 #include "native/types.h"
-#include "native/nat.h"
 s16 pp_synth_var_get(VoiceState *voice, u8 isController, u8 index);
 void pp_synth_var_set(VoiceState *voice, u8 isController, u8 index, s16 value);
 

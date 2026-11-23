@@ -3,7 +3,6 @@
  *
  * ROM: 0x8001E0D4 (12 bytes)
  */
-#include "pp_rt.h"
 
 void pp_s3dExit(void)
 {

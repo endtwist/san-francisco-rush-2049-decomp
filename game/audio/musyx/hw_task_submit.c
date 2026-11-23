@@ -10,7 +10,6 @@
  *
  * ROM: 0x80011910 (208 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_platform.h"
 

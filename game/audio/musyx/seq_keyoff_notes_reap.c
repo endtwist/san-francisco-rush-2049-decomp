@@ -9,7 +9,6 @@
  * ROM: 0x80017470 (96 bytes)  seq_keyoff_note_free
  * ROM: 0x80017540 (104 bytes)  seq_keyoff_notes_reap
  */
-#include "pp_rt.h"
 #include "native/types.h"
 u32 pp_sndFXCheck(u32 value);
 

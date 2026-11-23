@@ -14,9 +14,7 @@
  *
  * ROM: 0x80011A64 (440 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "musyx_native.h"
 
 void pp_hw_env_update(AudioState *audio, u16 samples, u8 *active);
 

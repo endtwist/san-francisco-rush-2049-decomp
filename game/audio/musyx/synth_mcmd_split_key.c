@@ -4,10 +4,7 @@
  *
  * ROM: 0x80021C58 (132 bytes)
  */
-#include "pp_rt.h"
-#include "rom_calls.h"
 #include "native/types.h"
-#include "native/nat.h"
 u8 *pp_dataGetMacro(u16 key);
 
 u8 pp_synth_mcmd_split_key(VoiceState *state, MacroCommand *command);

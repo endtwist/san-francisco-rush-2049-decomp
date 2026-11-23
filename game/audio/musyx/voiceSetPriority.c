@@ -7,11 +7,8 @@
  *
  * ROM: 0x8001EF8C (432 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "musyx_native.h"
-#include "rom_calls.h"
 void pp_voiceRemovePriority(VoiceState *state);
 
 void pp_voiceSetPriority(VoiceState *state, u8 channel);

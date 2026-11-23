@@ -5,7 +5,6 @@
  *
  * ROM: 0x8001D928 (28 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 
 void pp_s3d_start_lists_clear(void);

@@ -6,10 +6,7 @@
  *
  * ROM: 0x800232A4 (268 bytes)
  */
-#include "pp_rt.h"
-#include "rom_calls.h"
 #include "native/types.h"
-#include "native/nat.h"
 u32 pp_synth_volume_curve(u32 volume, u16 curve);
 
 u8 pp_synth_mcmd_scale_volume(VoiceState *state, MacroCommand *command);

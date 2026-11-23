@@ -4,7 +4,6 @@
  *
  * ROM: 0x8001729C (176 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 
 void pp_seq_notes_release(SequenceContext *state);

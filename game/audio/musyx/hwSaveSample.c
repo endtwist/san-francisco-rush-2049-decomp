@@ -5,7 +5,6 @@
  *
  * ROM: 0x80014CFC (12 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 
 void pp_hwSaveSample(const void *descriptor, const void *data);

@@ -13,10 +13,8 @@
  * (the word of the event byte: its other three bytes have no member, and the queue callee of the seeds overwrites the whole word)
  * dc-direct: 0x8010FC80=memory/resource_alloc_init.c   (the service hook: musyx_hooks.h)
  */
-#include "pp_rt.h"
 #include "musyx_hooks.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_queues.h"
 #include "musyx_native.h"
 

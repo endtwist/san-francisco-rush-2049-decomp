@@ -17,7 +17,6 @@
  * ROM: 0x80018A30 (188 bytes)  seq_tempo_track_handle
  * ROM: 0x800198C8 (300 bytes)  seqHandle
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
 u8 pp_seq_track_events_handle(void);

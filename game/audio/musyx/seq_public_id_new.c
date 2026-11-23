@@ -8,10 +8,8 @@
  *
  * ROM: 0x800175B4 (144 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_bounds.h"
-#include "musyx_native.h"
 
 u32 pp_seq_public_id_new(u32 slot);
 

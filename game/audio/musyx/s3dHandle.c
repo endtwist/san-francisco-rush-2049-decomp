@@ -20,9 +20,7 @@
  *
  * dc-const: 8002D90C=3E99999A   (the fade-in step, a rodata word compiled in)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat_stage.h"
 #include "native/nat_s3d.h"
 s32 pp_s3d_starting_emitter_add(Emitter *object, f32 distance, f32 first, f32 second, f32 third, f32 fourth);
 void pp_s3d_running_emitter_add(Emitter *object, f32 distance);

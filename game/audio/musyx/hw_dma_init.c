@@ -12,8 +12,6 @@
  * ROM: 0x800114C0 (904 bytes)
  * The allocation is resource_alloc_init (the service hook: musyx_hooks.h).
  */
-#include <stdlib.h>
-#include "pp_rt.h"
 #include "musyx_hooks.h"
 #include "native/types.h"
 #include "musyx_native.h"

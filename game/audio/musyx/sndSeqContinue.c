@@ -8,9 +8,7 @@
  * ROM: 0x80018FEC (128 bytes)  seqContinue
  * ROM: 0x8001906C (64 bytes)  sndSeqContinue
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "musyx_native.h"
 void pp_hwEnableIrq(void);
 void pp_hwDisableIrq(void);
 

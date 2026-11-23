@@ -5,7 +5,6 @@
  *
  * ROM: 0x8001FFF4 (84 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 void pp_hwDisableIrq(void);
 void pp_hwEnableIrq(void);

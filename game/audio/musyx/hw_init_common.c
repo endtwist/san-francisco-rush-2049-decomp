@@ -12,7 +12,6 @@
  *
  * ROM: 0x80014198 (476 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
 void pp_hw_frame_callback_install(void);

@@ -9,12 +9,8 @@
  *
  * ROM: 0x8001B9F8 (960 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
-#include "musyx_native.h"
 void pp_sndConvertMs(u32 *time);
 
 void pp_synthVolume(u8 volume, u16 time, u8 vGroup, u8 seqMode, u32 seqId);

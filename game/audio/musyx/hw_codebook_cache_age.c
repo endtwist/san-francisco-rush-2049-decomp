@@ -8,7 +8,6 @@
  *
  * ROM: 0x80012200 (52 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 u32 pp_hw_codebook_fetch(u32 id);
 

@@ -8,10 +8,7 @@
  *
  * ROM: 0x800230B0 (224 bytes)
  */
-#include "pp_rt.h"
-#include "rom_calls.h"
 #include "native/types.h"
-#include "native/nat.h"
 void pp_sndConvertMs(u32 *time);
 
 u8 pp_synth_mcmd_panning(VoiceState *voice, MacroCommand *command);

@@ -10,11 +10,8 @@
  * ROM: 0x80011F60 (604 bytes)
  * The allocation is resource_alloc_init (the service hook: musyx_hooks.h).
  */
-#include <stdlib.h>
-#include "pp_rt.h"
 #include "musyx_hooks.h"
 #include "native/types.h"
-#include "native/nat_audio_types.h"
 #include "musyx_native.h"
 
 u32 hw_codebook_nodes_block;                 /* the heap block of the node array (hw_codebook_cache_free frees it) */

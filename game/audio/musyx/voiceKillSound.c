@@ -13,11 +13,8 @@
  * ROM: 0x8001F9D0 (72 bytes)  voiceKill
  * ROM: 0x8001FA18 (204 bytes)  voiceKillSound
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "musyx_native.h"
-#include "rom_calls.h"
 #include "musyx_voice.h"
 void pp_voiceFree(VoiceState *state);
 void pp_hwKeyOff(s32 index);

@@ -9,7 +9,6 @@
  *
  * ROM: 0x800163A8 (296 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
 

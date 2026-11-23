@@ -7,7 +7,6 @@
  * ROM: 0x80014CAC (72 bytes)
  * dc-direct: 0x8010FD60=memory/rom_addr_to_pi.c   (the service hook: musyx_hooks.h)
  */
-#include "pp_rt.h"
 #include "musyx_hooks.h"
 #include "native/types.h"
 

@@ -6,11 +6,7 @@
  *
  * ROM: 0x80024BF0 (172 bytes)
  */
-#include <math.h>
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat_view.h"
-#include "native/nat_idx.h"
 
 void pp_salApplyMatrix(const f32 *mat, const f32 *in, f32 *out);
 

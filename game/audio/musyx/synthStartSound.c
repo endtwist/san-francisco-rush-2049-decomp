@@ -12,11 +12,8 @@
  *
  * ROM: 0x8001A270 (872 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "musyx_native.h"
-#include "rom_calls.h"
 const u8 *pp_dataGetKeymap(u16 key);
 u32 pp_synth_legato_try(u8 key, u8 channel, u8 set);
 u32 pp_synth_layer_start(u32 packed, u16 allocation, u8 key, u8 volume, u8 panning, u8 channel, u8 set, u16 offset, u16 section, u8 group);

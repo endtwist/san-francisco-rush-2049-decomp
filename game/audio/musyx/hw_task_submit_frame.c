@@ -4,9 +4,7 @@
  *
  * ROM: 0x800119E0 (48 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "musyx_native.h"
 void pp_hw_task_submit(const AudioBlock *commands, u16 count);
 
 void pp_hw_task_submit_frame(void);

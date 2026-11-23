@@ -6,7 +6,6 @@
  *
  * ROM: 0x800109C0 (64 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 void pp_hwExit(void);
 void pp_s3dExit(void);

@@ -12,9 +12,7 @@
  * ROM: 0x80017644 (220 bytes)  seqGetPrivateId
  * ROM: 0x80019194 (476 bytes)  seqVolume
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "musyx_native.h"
 void pp_synthVolume(u8 volume, u16 time, u8 vGroup, u8 seqMode, u32 seqId);
 
 /* the context of the running sequence instance with this public id (bit 31 of the id: the instance is still queued), or -1 */

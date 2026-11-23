@@ -8,9 +8,7 @@
  *
  * ROM: 0x8002106C (228 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "musyx_native.h"
 
 void pp_inpInit(VoiceState *voice);
 

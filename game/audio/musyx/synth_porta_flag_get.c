@@ -5,9 +5,7 @@
  *
  * ROM: 0x80021028 (68 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "musyx_native.h"
 
 u8 pp_synth_porta_flag_get(u8 channel, u8 set);

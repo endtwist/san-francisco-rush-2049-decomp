@@ -4,9 +4,7 @@
  *
  * ROM: 0x80021844 (136 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "musyx_native.h"
 
 void pp_voiceResetLastStarted(VoiceState *voice);

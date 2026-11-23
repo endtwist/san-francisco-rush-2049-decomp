@@ -6,7 +6,6 @@
  *
  * ROM: 0x800108E0 (160 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 s32 pp_snd_init_engine(u32 frequency);
 s32 pp_hw_reinit(u32 *frequency, u16 count, u16 size, u32 flags);

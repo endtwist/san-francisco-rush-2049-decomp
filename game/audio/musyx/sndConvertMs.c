@@ -4,7 +4,6 @@
  *
  * ROM: 0x8001E930 (16 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 
 void pp_sndConvertMs(u32 *time);

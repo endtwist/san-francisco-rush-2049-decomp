@@ -5,9 +5,7 @@
  *
  * ROM: 0x800224B0 (100 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 u8 pp_synth_mcmd_age_cnt_vel(VoiceState *state, MacroCommand *command);
 

@@ -8,10 +8,7 @@
  *
  * ROM: 0x80023AD4 (124 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "rom_calls.h"
 u16 pp_inpGetExCtrl(const VoiceState *voice, u8 controller);
 
 s16 pp_synth_var_get(VoiceState *voice, u8 isController, u8 index);

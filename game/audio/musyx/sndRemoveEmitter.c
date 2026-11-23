@@ -9,9 +9,7 @@
  * ROM: 0x8001D084 (108 bytes)  s3d_emitter_shutdown
  * ROM: 0x8001D4CC (76 bytes)  sndRemoveEmitter
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat_buf.h"
 void pp_hwDisableIrq(void);
 void pp_hwEnableIrq(void);
 s32 pp_synthSendKeyOff(u32 key);

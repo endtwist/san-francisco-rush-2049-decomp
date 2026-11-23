@@ -5,10 +5,7 @@
  *
  * ROM: 0x80021F08 (96 bytes)
  */
-#include "pp_rt.h"
-#include "rom_calls.h"
 #include "native/types.h"
-#include "native/nat.h"
 u8 *pp_dataGetMacro(u16 key);
 
 u8 pp_synth_mcmd_trap_event(VoiceState *state, MacroCommand *command);

@@ -10,13 +10,8 @@
  *
  * ROM: 0x80023754 (196 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_view.h"
-#include "native/nat_audio_types.h"
 #include "native/nat_idx.h"
-#include "rom_calls.h"
 u8 pp_inpTranslateExCtrl(u8 controller);
 
 void pp_synth_input_select(VoiceState *state, ControlInput *control, MacroCommand *command, u32 flag);

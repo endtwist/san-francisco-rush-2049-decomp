@@ -4,9 +4,7 @@
  *
  * ROM: 0x800171C0 (220 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "musyx_native.h"
 
 void pp_seq_note_pool_init(void);
 

@@ -24,11 +24,8 @@
  *
  * ROM: 0x8001A658 (2812 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
 void pp_hwStart(u32 index);
 void pp_hw_voice_hold_clear(s32 index);
 void pp_hwSetPitch(s32 index, u16 rate);

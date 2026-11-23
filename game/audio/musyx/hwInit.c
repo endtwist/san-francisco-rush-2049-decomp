@@ -10,7 +10,6 @@
  *
  * ROM: 0x800143C0 (116 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 void pp_hw_lock_init(void);
 void pp_hw_ai_init(u32 *frequency);

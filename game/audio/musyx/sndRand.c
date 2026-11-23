@@ -6,7 +6,6 @@
  *
  * ROM: 0x8001E790 (44 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 
 u16 pp_sndRand(void);

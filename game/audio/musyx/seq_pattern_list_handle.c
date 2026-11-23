@@ -15,7 +15,6 @@
  *
  * ROM: 0x80018634 (840 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
 void pp_seq_program_change(SequenceContext *context, u8 program, u8 channel);

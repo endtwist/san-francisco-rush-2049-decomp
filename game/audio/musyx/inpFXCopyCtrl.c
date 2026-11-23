@@ -10,10 +10,7 @@
  *
  * ROM: 0x80020DA8 (420 bytes)
  */
-#include <math.h>
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat_view.h"
 #include "native/nat_idx.h"
 
 void pp_inpFXCopyCtrl(u8 controller, VoiceState *destination, VoiceState *source);

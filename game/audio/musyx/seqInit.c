@@ -11,7 +11,6 @@
  * ROM: 0x800175A8 (12 bytes)  seq_id_counter_reset
  * ROM: 0x800199F4 (108 bytes)  seqInit
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
 

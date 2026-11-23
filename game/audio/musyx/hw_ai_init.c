@@ -11,7 +11,6 @@
  * ROM: 0x80010C68 (212 bytes)
  * dc-direct: 0x8010FC80=memory/resource_alloc_init.c   (the service hook: musyx_hooks.h)
  */
-#include "pp_rt.h"
 #include "musyx_hooks.h"
 #include "native/types.h"
 #include "native/nat_queues.h"

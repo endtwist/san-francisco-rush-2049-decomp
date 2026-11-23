@@ -10,7 +10,6 @@
  *
  * ROM: 0x8001558C (260 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_bounds.h"
 #include "musyx_native.h"

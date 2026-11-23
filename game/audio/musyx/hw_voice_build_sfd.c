@@ -28,10 +28,8 @@
  * halves of the command it would have used are 0 here. f64_trunc_u32 is the truncation of the double (pp_f64_trunc_u32), the data-cache hint the end of the
  * command's cursor pair (pp_dcache_create_dirty_range).
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_bounds.h"
-#include "native/nat_stage.h"
 #include "musyx_native.h"
 
 void pp_hw_voice_build_sfd(AudioState *voice, u32 unused, u32 bit_index);

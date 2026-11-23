@@ -7,11 +7,7 @@
  *
  * ROM: 0x8002321C (136 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "musyx_native.h"
-#include "rom_calls.h"
 const u8 *pp_dataGetCurve(u16 key);
 
 u32 pp_synth_volume_curve(u32 volume, u16 curve);

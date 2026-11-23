@@ -9,10 +9,7 @@
  *
  * ROM: 0x80023564 (428 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "rom_calls.h"
 u16 pp_sndRand(void);
 u8 pp_synth_mcmd_set_note(VoiceState *state, MacroCommand *command);
 

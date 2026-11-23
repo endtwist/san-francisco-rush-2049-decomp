@@ -7,7 +7,6 @@
  *
  * ROM: 0x800144F0 (96 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 void pp_hw_voices_free(void);
 void pp_hw_sample_cache_free(void);

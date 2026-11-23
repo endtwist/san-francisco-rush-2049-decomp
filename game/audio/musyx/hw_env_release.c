@@ -7,7 +7,6 @@
  *
  * ROM: 0x80011A3C (40 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 
 void pp_hw_env_release(AudioState *audio);

@@ -7,9 +7,7 @@
  * ROM: 0x8001EAA0 (76 bytes)  vid_list_find
  * ROM: 0x8001EDF4 (64 bytes)  vidGetInternalId
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 static VidNode *pp_vid_list_find(u32 key);
 s32 pp_vidGetInternalId(u32 key);

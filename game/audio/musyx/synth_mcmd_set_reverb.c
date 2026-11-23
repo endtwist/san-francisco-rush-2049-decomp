@@ -4,9 +4,7 @@
  *
  * ROM: 0x80023734 (32 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 u8 pp_synth_mcmd_set_reverb(VoiceState *state, MacroCommand *command);
 

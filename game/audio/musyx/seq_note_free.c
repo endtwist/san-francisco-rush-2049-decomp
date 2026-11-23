@@ -4,7 +4,6 @@
  *
  * ROM: 0x80017410 (96 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 
 void pp_seq_note_free(SequenceNode *node);

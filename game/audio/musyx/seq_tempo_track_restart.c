@@ -10,7 +10,6 @@
  * ROM: 0x80018A30 (188 bytes)  seq_tempo_track_handle
  * ROM: 0x80018B3C (80 bytes)  seq_tempo_track_restart
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
 void pp_seq_tick_rate_update(void);

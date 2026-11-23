@@ -11,7 +11,6 @@
  * ROM: 0x80017644 (220 bytes)  seqGetPrivateId
  * ROM: 0x80018D40 (236 bytes)  seqStop
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
 s32 pp_voiceKillSound(u32 key);

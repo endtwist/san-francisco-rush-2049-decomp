@@ -5,9 +5,7 @@
  *
  * ROM: 0x80020FDC (76 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "musyx_native.h"
 
 void pp_synth_porta_flag_set(u8 channel, u8 set, u8 value);

@@ -7,7 +7,6 @@
  *
  * ROM: 0x80015058 (112 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
 const u8 *pp_snd_pool_find_layer(u16 id, const u8 *resource);

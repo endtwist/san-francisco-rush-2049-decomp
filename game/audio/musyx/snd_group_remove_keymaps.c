@@ -4,7 +4,6 @@
  *
  * ROM: 0x80015178 (88 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
 s32 pp_dataRemoveKeymap(u16 id);

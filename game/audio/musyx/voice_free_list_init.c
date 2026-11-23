@@ -5,9 +5,7 @@
  *
  * ROM: 0x8001F7EC (120 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "musyx_native.h"
 
 void pp_voice_free_list_init(void);

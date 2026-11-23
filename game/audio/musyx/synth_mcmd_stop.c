@@ -8,11 +8,7 @@
  * ROM: 0x80021BC0 (48 bytes)  synth_mcmd_end
  * ROM: 0x80021BF0 (104 bytes)  synth_mcmd_stop
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_idx.h"
-#include "rom_calls.h"
 void pp_vidRemoveVoiceReferences(VoiceState *state);
 void pp_voiceFree(VoiceState *state);
 

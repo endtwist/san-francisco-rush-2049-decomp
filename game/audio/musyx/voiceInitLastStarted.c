@@ -5,9 +5,7 @@
  *
  * ROM: 0x800218CC (112 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "musyx_native.h"
 
 void pp_voiceInitLastStarted(void);

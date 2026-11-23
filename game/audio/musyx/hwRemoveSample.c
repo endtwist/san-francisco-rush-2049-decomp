@@ -5,7 +5,6 @@
  *
  * ROM: 0x80014D08 (12 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 
 void pp_hwRemoveSample(const void *descriptor, const void *data);

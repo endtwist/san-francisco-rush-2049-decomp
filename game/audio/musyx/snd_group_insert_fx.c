@@ -6,7 +6,6 @@
  *
  * ROM: 0x80015318 (48 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
 s32 pp_dataInsertFX(u16 id, FxDescriptor *descriptors, u16 count);

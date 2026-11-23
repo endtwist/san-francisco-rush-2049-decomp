@@ -8,9 +8,7 @@
  * ROM: 0x80019194 (476 bytes)  seqVolume
  * ROM: 0x80019370 (88 bytes)  sndSeqVolume
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "musyx_native.h"
 void pp_hwEnableIrq(void);
 void pp_hwDisableIrq(void);
 void pp_synthVolume(u8 volume, u16 time, u8 vGroup, u8 seqMode, u32 seqId);

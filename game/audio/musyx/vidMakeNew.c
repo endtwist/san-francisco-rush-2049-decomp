@@ -11,9 +11,7 @@
  * ROM: 0x8001EAEC (36 bytes)  vid_next_id
  * ROM: 0x8001ECE0 (276 bytes)  vidMakeNew
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 static u32 pp_vid_next_id(void);
 u32 pp_vidMakeNew(VoiceState *state);

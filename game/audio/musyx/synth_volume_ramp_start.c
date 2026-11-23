@@ -10,10 +10,7 @@
  *
  * ROM: 0x800233B0 (368 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "rom_calls.h"
 void pp_sndConvertTicks(u32 *value, VoiceState *state);
 u32 pp_sndConvert2Ms(u32 time);
 u32 pp_synth_volume_curve(u32 volume, u16 curve);

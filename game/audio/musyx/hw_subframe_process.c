@@ -9,7 +9,6 @@
  *
  * ROM: 0x80013D70 (124 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_bounds.h"
 void pp_seqHandle(void);

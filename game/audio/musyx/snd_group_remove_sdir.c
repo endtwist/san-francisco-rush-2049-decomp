@@ -6,7 +6,6 @@
  *
  * ROM: 0x800152A8 (112 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
 s32 pp_dataRemoveSampleReference(u16 id);

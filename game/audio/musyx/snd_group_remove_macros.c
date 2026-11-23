@@ -4,7 +4,6 @@
  *
  * ROM: 0x800150C8 (88 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
 s32 pp_dataRemoveMacro(u16 id);

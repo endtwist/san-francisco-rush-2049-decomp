@@ -9,10 +9,8 @@
  * Native: the free hook is heap_free_locked_tail (musyx_hooks.h).
  */
 #include <stdlib.h>
-#include "pp_rt.h"
 #include "musyx_hooks.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 extern u32 hw_dma_block;                    /* hw_dma_init.c */
 

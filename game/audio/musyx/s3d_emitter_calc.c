@@ -19,8 +19,6 @@
  * dc-const: 8002D900=3C888889   (the 1/60 s step, a rodata word compiled in)
  * dc-direct: 0x80024BF0=audio/musyx/salApplyMatrix.c, 0x80024C9C=audio/musyx/salNormalizeVector.c
  */
-#include <math.h>
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_s3d.h"
 

@@ -16,10 +16,7 @@
  *
  * ROM: 0x80022874 (460 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "rom_calls.h"
 void pp_hwInitSamplePlayback(u32 index, const SampleInfo *sample, u8 reset);
 s32 pp_dataGetSample(u16 identifier, SampleInfo *sample);
 

@@ -11,7 +11,6 @@
  * copied one at a time through nat_bytes_in / nat_bytes_out, in the order of the original loop (the ranges overlap for a buffer shorter than 4
  * samples). Design decision "dcache: drop": the 8 bytes written past the end need no data cache write back in native memory.
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_view.h"
 

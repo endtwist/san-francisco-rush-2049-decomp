@@ -4,7 +4,6 @@
  *
  * ROM: 0x800205E4 (44 bytes)
  */
-#include "pp_rt.h"
 void pp_hw_ai_halt(void);
 
 void pp_snd_pre_nmi(void)

@@ -9,7 +9,6 @@
  *
  * ROM: 0x80020A04 (932 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
 

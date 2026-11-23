@@ -8,9 +8,7 @@
  * ROM: 0x80018F20 (132 bytes)  seqSpeed
  * ROM: 0x80018FA4 (72 bytes)  sndSeqSpeed
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "musyx_native.h"
 void pp_hwEnableIrq(void);
 void pp_hwDisableIrq(void);
 

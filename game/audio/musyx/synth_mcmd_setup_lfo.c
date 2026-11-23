@@ -5,11 +5,8 @@
  *
  * ROM: 0x80022C58 (124 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_idx.h"
-#include "rom_calls.h"
 void pp_sndConvertMs(u32 *time);
 
 u8 pp_synth_mcmd_setup_lfo(VoiceState *state, MacroCommand *command);

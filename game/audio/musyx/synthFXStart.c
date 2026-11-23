@@ -8,9 +8,7 @@
  *
  * ROM: 0x8001B1D0 (204 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 FxDescriptor *pp_dataGetFX(u16 key);
 u32 pp_synthStartSound(u32 packed, u8 key, u8 volume, u8 panning, u8 channel, u8 set, u16 offset, u16 section, u8 group, s16 priorityOffset);
 

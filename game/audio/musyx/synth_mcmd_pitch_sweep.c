@@ -8,11 +8,8 @@
  *
  * ROM: 0x8002300C (164 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_idx.h"
-#include "rom_calls.h"
 u32 pp_hwFrq2Pitch(u32 rate);
 u8 pp_synth_mcmd_wait(VoiceState *state, MacroCommand *command);
 

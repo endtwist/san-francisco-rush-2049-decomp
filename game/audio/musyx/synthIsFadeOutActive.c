@@ -5,12 +5,8 @@
  *
  * ROM: 0x8001BDB8 (92 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
-#include "musyx_native.h"
 
 s32 pp_synthIsFadeOutActive(u8 index);
 

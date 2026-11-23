@@ -7,7 +7,6 @@
  *
  * ROM: 0x80011CD8 (76 bytes)
  */
-#include "pp_rt.h"
 #include "musyx_os.h"
 #include "native/types.h"
 

@@ -11,10 +11,7 @@
  *
  * ROM: 0x80022A98 (448 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "rom_calls.h"
 void pp_sndConvertTicks(u32 *value, VoiceState *state);
 void pp_sndConvertMs(u32 *time);
 

@@ -6,7 +6,6 @@
  *
  * ROM: 0x8001D084 (108 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 s32 pp_synthSendKeyOff(u32 key);
 

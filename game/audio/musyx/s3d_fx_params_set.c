@@ -8,7 +8,6 @@
  *
  * ROM: 0x8001CCDC (936 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 u8 pp_s3d_clamp_7bit(u8 value);
 u16 pp_s3d_clamp_14bit(u32 value);

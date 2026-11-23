@@ -8,7 +8,6 @@
  *
  * ROM: 0x80014D30 (208 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 
 u32 pp_hwFrq2Pitch(u32 rate);

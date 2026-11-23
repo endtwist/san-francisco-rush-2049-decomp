@@ -7,10 +7,8 @@
  *
  * ROM: 0x8001785C (84 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_bounds.h"
-#include "musyx_native.h"
 
 void pp_seq_program_map_build(u8 *map, const u8 *record);
 

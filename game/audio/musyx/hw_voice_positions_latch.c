@@ -8,7 +8,6 @@
  *
  * ROM: 0x80013C84 (236 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
 u32 pp_hwGetPos(s32 index);

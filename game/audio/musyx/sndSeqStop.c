@@ -10,7 +10,6 @@
  * ROM: 0x80018D40 (236 bytes)  seqStop
  * ROM: 0x80018E2C (64 bytes)  sndSeqStop
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
 void pp_hwDisableIrq(void);

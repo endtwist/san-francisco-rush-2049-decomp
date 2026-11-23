@@ -18,7 +18,6 @@
  *
  * ROM: 0x80013DEC (780 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
 void pp_hw_codebook_cache_age(void);

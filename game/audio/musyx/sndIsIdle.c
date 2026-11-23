@@ -7,7 +7,6 @@
  *
  * ROM: 0x800202C4 (172 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 s32 pp_hwGlobalActivity(void);
 u8 pp_hwIsActive(s32 index);

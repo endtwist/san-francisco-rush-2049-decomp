@@ -18,12 +18,9 @@
  *
  * ROM: 0x80019490 (960 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_bounds.h"
-#include "musyx_native.h"
 #include "native/nat_seq.h"
-#include "native/nat_buf.h"
 s32 pp_seqPlaySong(u16 id, u16 program_id, const u8 *stream, const SequenceOptions *options, u8 unlocked);
 s32 pp_sndSeqPlayEx(u16 group, u16 item, const u8 *stream, const SequenceOptions *options);
 void pp_seqSpeed(u32 identifier, u16 value);

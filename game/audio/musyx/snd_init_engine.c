@@ -9,7 +9,6 @@
  *
  * ROM: 0x800107E0 (96 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 void pp_dataInitStack(void);
 void pp_dataInit(void);

@@ -9,9 +9,7 @@
  *
  * ROM: 0x80012660 (208 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat_audio_types.h"
 
 
 SampleCacheLine *pp_hw_sample_cache_take_line(u32 tag);

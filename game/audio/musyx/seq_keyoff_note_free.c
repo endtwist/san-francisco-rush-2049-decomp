@@ -8,7 +8,6 @@
  *
  * ROM: 0x80017470 (96 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 
 void pp_seq_keyoff_note_free(SequenceNode *node);

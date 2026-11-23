@@ -9,12 +9,8 @@
  *
  * ROM: 0x8001C1D8 (440 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
-#include "musyx_native.h"
 void pp_synthSetBpm(u32 value, u8 index);
 void pp_vidInit(void);
 void pp_voiceInit(void);

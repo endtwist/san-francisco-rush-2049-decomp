@@ -10,11 +10,7 @@
  *
  * ROM: 0x800239A4 (304 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_idx.h"
-#include "rom_calls.h"
 void pp_synthInitPortamento(VoiceState *state);
 void pp_sndConvertTicks(u32 *value, VoiceState *state);
 void pp_synth_porta_flag_set(u8 channel, u8 set, u8 value);

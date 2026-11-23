@@ -5,12 +5,7 @@
  *
  * ROM: 0x800223D0 (108 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
-#include "rom_calls.h"
-#include "musyx_native.h"
 
 u8 pp_synth_mcmd_add_age_count(VoiceState *state, MacroCommand *command);
 

@@ -4,9 +4,7 @@
  *
  * ROM: 0x800225AC (48 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_idx.h"
 
 u8 pp_synth_mcmd_send_flag(VoiceState *state, MacroCommand *command);

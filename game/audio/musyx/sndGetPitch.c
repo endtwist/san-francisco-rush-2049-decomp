@@ -9,7 +9,6 @@
  *
  * ROM: 0x8001E50C (380 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_bounds.h"
 u32 pp_hwFrq2Pitch(u32 rate);

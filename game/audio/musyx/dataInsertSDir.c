@@ -9,10 +9,8 @@
  *
  * ROM: 0x8001605C (324 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
-#include "rom_calls.h"
 void pp_hwEnableIrq(void);
 void pp_hwDisableIrq(void);
 

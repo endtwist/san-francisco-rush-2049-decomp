@@ -5,9 +5,7 @@
  *
  * ROM: 0x80023190 (140 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 u8 pp_synth_mcmd_piano_pan(VoiceState *state, MacroCommand *command);
 

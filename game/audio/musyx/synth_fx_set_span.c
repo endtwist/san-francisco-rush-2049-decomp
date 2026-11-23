@@ -5,12 +5,8 @@
  *
  * ROM: 0x8001B3A0 (260 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
-#include "musyx_native.h"
 s32 pp_vidGetInternalId(u32 key);
 void pp_inpSetMidiCtrl(u8 controller, u8 channel, u8 set, u8 value);
 

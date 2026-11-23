@@ -9,7 +9,6 @@
  *
  * ROM: 0x80011D74 (492 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 f64 pp_f64_trunc_u32(f64 value);
 

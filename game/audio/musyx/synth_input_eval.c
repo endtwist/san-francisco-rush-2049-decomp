@@ -12,13 +12,8 @@
  *
  * ROM: 0x80021150 (728 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_view.h"
-#include "native/nat_audio_types.h"
 #include "native/nat_idx.h"
-#include "rom_calls.h"
 u16 pp_inpGetMidiCtrl(u8 controller, u8 channel, u8 set);
 
 u16 pp_synth_input_eval(VoiceState *voice, const ControlInput *input);

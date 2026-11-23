@@ -11,7 +11,6 @@
  * ROM: 0x80017644 (220 bytes)  seqGetPrivateId
  * ROM: 0x80018FEC (128 bytes)  seqContinue
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
 

@@ -3,7 +3,6 @@
  *
  * ROM: 0x800149BC (32 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 void pp_hw_voice_activate(u16 index);
 

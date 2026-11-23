@@ -5,10 +5,7 @@
  *
  * ROM: 0x80022514 (108 bytes)
  */
-#include "pp_rt.h"
-#include "rom_calls.h"
 #include "native/types.h"
-#include "native/nat.h"
 void pp_voiceSetPriority(VoiceState *state, u8 channel);
 
 u8 pp_synth_mcmd_add_priority(VoiceState *state, MacroCommand *command);

@@ -8,7 +8,6 @@
  *
  * ROM: 0x8001824C (508 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
 void pp_seq_modwheel_stream_handle(void);

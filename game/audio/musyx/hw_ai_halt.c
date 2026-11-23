@@ -4,7 +4,6 @@
  *
  * ROM: 0x80014D1C (20 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 
 void pp_hw_ai_halt(void);

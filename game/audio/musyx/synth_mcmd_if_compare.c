@@ -6,10 +6,7 @@
  *
  * ROM: 0x80023DB8 (228 bytes)
  */
-#include "pp_rt.h"
-#include "rom_calls.h"
 #include "native/types.h"
-#include "native/nat.h"
 s16 pp_synth_var_get(VoiceState *voice, u8 isController, u8 index);
 
 u8 pp_synth_mcmd_if_compare(VoiceState *voice, MacroCommand *command, u8 comparison);
