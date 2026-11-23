@@ -399,7 +399,7 @@ osGetThreadId	runtime/shims/gen/osGetThreadId.c	0x8000BE50	B9	types.h	NOCASES	no
 osScAddClient	runtime/shims/gen/osScAddClient.c	0x800005D4	B9	types.h	NOCASES	no call in the 22 sessions
 osSetEventMesg	runtime/shims/gen/osSetEventMesg.c	0x80006E10	B9	types.h	NOCASES	no call in the 22 sessions
 strlen	runtime/shims/gen/strlen.c	0x80007C40	B9	types.h	NOCASES	no call in the 22 sessions
-update_viewport	runtime/shims/gen/update_viewport.c	0x80001F2C	B9	types.h	NOCASES	no call in the 22 sessions
+update_viewport	runtime/shims/gen/update_viewport.c	0x80001F2C	B9	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
 music_start	audio/music_start.c	0x800979A0	U2-types-model	types.h	PASS	21 cases
 lang_text_parse	frontend/lang_text_parse.c	0x800A4E58	U2-types-model	types.h	PASS	2 cases
 scene_reset	render/scene_reset.c	0x800A5B3C	U2-types-model	types.h	PASS	6 cases
@@ -499,9 +499,9 @@ scene_mtx_instance	render/scene_mtx_instance.c	0x8009D45C	U6-pointers-game-opaqu
 scene_node_color2_set	render/scene_node_color2_set.c	0x80092BC8	U6-pointers-game-opaque	types.h	PASS	21 cases
 scene_node_tex_set	render/scene_node_tex_set.c	0x8008D870	U6-pointers-game-opaque	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
 profile_car_get	save/profile_car_get.c	0x800CDE88	U6-pointers-game-opaque	types.h	PASS	7 cases
-profile_car_part_get	save/profile_car_part_get.c	0x800CDA60	U6-pointers-game-opaque	types.h	PASS	10 cases
+profile_car_part_get	save/profile_car_part_get.c	0x800CDA60	U6-pointers-game-opaque	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
 profile_colour_get	save/profile_colour_get.c	0x800CDDE8	U6-pointers-game-opaque	types.h	PASS	5 cases
-profile_view_get	save/profile_view_get.c	0x800CDE38	U6-pointers-game-opaque	types.h	PASS	7 cases
+profile_view_get	save/profile_view_get.c	0x800CDE38	U6-pointers-game-opaque	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
 trk_poly_mat	track/trk_poly_mat.c	0x800AD650	U6-pointers-game-opaque	types.h	PASS	78 cases
 audio_shutdown	audio/audio_shutdown.c	0x800A4C54	audio-1	types.h	NOCASES	no call in the 22 sessions
 car_sound_reset	audio/car_sound_reset.c	0x800D5828	audio-1	types.h	PASS	9 cases
@@ -946,9 +946,9 @@ pak_note_delete	save/pak_note_delete.c	0x800A2680	r3-U1-platform-handports	types
 pak_note_flush	save/pak_note_flush.c	0x800A1F18	r3-U1-platform-handports	types.h	PASS	132 cases
 pak_note_flush_locked	save/pak_note_flush_locked.c	0x800A2378	r3-U1-platform-handports	types.h	PASS	17 cases
 pak_note_load	save/pak_note_load.c	0x800A2990	r3-U1-platform-handports	types.h	PASS	67 cases
-pak_note_mark_dirty	save/pak_note_mark_dirty.c	0x800A2504	r3-U1-platform-handports	types.h	PASS	24 cases
+pak_note_mark_dirty	save/pak_note_mark_dirty.c	0x800A2504	r3-U1-platform-handports	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
 pak_port_flush	save/pak_port_flush.c	0x800A21A4	r3-U1-platform-handports	types.h	PASS	34 cases
-profile_car_set	save/profile_car_set.c	0x800CCA04	r3-U1-platform-handports	types.h	PASS	31 cases
+profile_car_set	save/profile_car_set.c	0x800CCA04	r3-U1-platform-handports	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
 profile_ctrl_config_set	save/profile_ctrl_config_set.c	0x800CCE5C	r3-U1-platform-handports	types.h	PASS	6 cases
 profile_load	save/profile_load.c	0x800CCEFC	r3-U1-platform-handports	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
 profile_track_set	save/profile_track_set.c	0x800CDAE0	r3-U1-platform-handports	types.h	PASS	60 cases
@@ -1016,16 +1016,16 @@ code_bits_begin	save/code_bits_begin.c	0x800DC628	r3-U4-pointers-frontend-save	t
 code_bits_read	save/code_bits_read.c	0x800DC57C	r3-U4-pointers-frontend-save	types.h	PASS	513 cases
 pak_block_verify	save/pak_block_verify.c	0x800C7110	r3-U4-pointers-frontend-save	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
 pak_file_active_set	save/pak_file_active_set.c	0x800A3424	r3-U4-pointers-frontend-save	types.h	PASS	15 cases
-pak_str_decode	save/pak_str_decode.c	0x800A1644	r3-U4-pointers-frontend-save	types.h	PASS	406 cases
+pak_str_decode	save/pak_str_decode.c	0x800A1644	r3-U4-pointers-frontend-save	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
 profile_car_part_set	save/profile_car_part_set.c	0x800C7578	r3-U4-pointers-frontend-save	types.h	PASS	148 cases
 profile_car_parts_default_set	save/profile_car_parts_default_set.c	0x800C760C	r3-U4-pointers-frontend-save	types.h	PASS	17 cases
 profile_circuit_commit	save/profile_circuit_commit.c	0x800CD6E0	r3-U4-pointers-frontend-save	types.h	PASS	61 cases
 profile_coins_commit	save/profile_coins_commit.c	0x800CD798	r3-U4-pointers-frontend-save	types.h	PASS	94 cases
 profile_colour_set	save/profile_colour_set.c	0x800CDCAC	r3-U4-pointers-frontend-save	types.h	PASS	186 cases
-profile_init	save/profile_init.c	0x800CCCCC	r3-U4-pointers-frontend-save	types.h	PASS	5 cases
+profile_init	save/profile_init.c	0x800CCCCC	r3-U4-pointers-frontend-save	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
 profile_option_get	save/profile_option_get.c	0x800B4B94	r3-U4-pointers-frontend-save	types.h	PASS	1452 cases
 profile_option_set	save/profile_option_set.c	0x800B4818	r3-U4-pointers-frontend-save	types.h	PASS	2530 cases
-profile_options_sync	save/profile_options_sync.c	0x800B4DA4	r3-U4-pointers-frontend-save	types.h	PASS	12 cases
+profile_options_sync	save/profile_options_sync.c	0x800B4DA4	r3-U4-pointers-frontend-save	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
 profile_stats_commit	save/profile_stats_commit.c	0x800CD8EC	r3-U4-pointers-frontend-save	types.h	PASS	251 cases
 car_orient_on_path	camera/car_orient_on_path.c	0x800C46D0	r3-U5-pointers-physics-render-inflate	types.h	PASS	297 cases
 init_camera_on_track	camera/init_camera_on_track.c	0x800EB690	r3-U5-pointers-physics-render-inflate	types.h	PASS	876 cases

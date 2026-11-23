@@ -40,7 +40,7 @@ Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits)
 void pp_view_records_reset_all(void);
 void pp_view_records_update(void);
 void controller_and_player_input_clear(void);
-s8 pp_profile_car_part_get(const ProfileOwner *owner, u8 car, u8 option);
+s8 pp_profile_car_part_get(const default_car_t *handle, u8 car, u8 option);
 void pp_profile_car_part_set(ProfileRef *obj, u8 index, u8 field, s8 value);
 u8 pp_profile_car_get(const ProfileOwner *owner);
 void pp_profile_car_set(ProfileRef *handle, u8 value);
@@ -82,7 +82,7 @@ static ProfileRef *profile_ref(const PlayerRec *rec)
 /* the saved option `option` of car c in the profile of the player */
 static s8 profile_option(const PlayerRec *rec, s32 c, s32 option)
 {
-    return pp_profile_car_part_get(profile_owner(rec), (u8)(c & 0xFF), (u8)option);
+    return pp_profile_car_part_get(rec->handle_48, (u8)(c & 0xFF), (u8)option);
 }
 
 /* the option byte at *slot, while the unlock test (player, value) says 0: value - 1, at -1 -> 0 and stop */

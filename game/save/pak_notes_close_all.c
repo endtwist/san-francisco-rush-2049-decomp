@@ -18,7 +18,7 @@
 #include "native/nat_list.h"
 #include "native/nat_bounds.h"
 #include "native/nat_stage.h"
-void heap_free(void *payload, s32 tag);
+void pak_note_image_drop(PakNote *note);   /* save/pak_note_image_free.c */
 
 extern void pp_ghost_entries_drop(u32 identifier);   /* save/ghost_entries_drop.c: the only target of PakNote.func (nat_dispatch.h NAT_PAK_NOTE_TARGETS) */
 
@@ -38,12 +38,7 @@ void pp_pak_notes_close_all(s32 index)
         if (object->func != 0) {
             pp_ghost_entries_drop(nat_map_n64(handle));
         }
-        if (object->enabled != 0) {
-            nat_heap_lock_take();
-            heap_free(nat_map_host((u32)object->enabled), 0);
-            nat_heap_lock_give();
-            object->enabled = 0;
-        }
+        pak_note_image_drop(object);
         pp_list_remove((NatList *)&NAT_AT(pak_note_lists, handle->note->port), handle);
         pp_list_insert_before((NatList *)&pak_801460E0, handle, pak_801460E0.head);
         handle = next;

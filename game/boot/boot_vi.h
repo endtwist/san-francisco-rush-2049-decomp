@@ -13,6 +13,7 @@ extern ViModeState nat_vi;
 
 const OSViMode *bv_base_mode(void);   /* the table entry the game picked its mode from (NULL before viewport_setup) */
 void bv_mode_build(void);
+OSViMode *bv_mode_in_force(void);   /* the buffer the last build left in force (from the model word when the host pointer is not set yet); NULL before the video is set up */
 void bv_deadline_set(f32 secs);   /* ROM 0x800014F0 (viScheduleTick): the deadline of the VI timer is now + secs */
 void bv_deadline_add(f32 secs);   /* ROM 0x8000153C (viAddTicks) */
 void viUpdateTime(void);          /* ROM 0x800013F4 */
