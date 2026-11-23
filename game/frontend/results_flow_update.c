@@ -1,7 +1,7 @@
 /*
  * results_flow_update — runs the post-race flow.
  *
- * Sends sound command 1, then, depending on the game mode (0x8014A110), snapshots the unlock arrays (memcpy), recomputes them and compares with the snapshot (memcmp) to find new unlocks, picks the results screen mode with
+ * Sends sound command 1, then, depending on the game mode (game_mode), snapshots the unlock arrays (memcpy), recomputes them and compares with the snapshot (memcmp) to find new unlocks, picks the results screen mode with
  * results_screen_mode_set, starts the name entry (name_entry_init), packs or builds the circuit code (circuit_code_pack, circuit_code_build), validates the network state and sets the race state. The mode-specific
  * branches differ per game mode.
  *
@@ -14,8 +14,8 @@
  *
  * ROM: 0x800F5F90 (1348 bytes)
  *
- * dc-direct: 0x80091B00=audio/snd_cmd_alloc.c
- * dc-inline: 0x80007C68, 0x800A1910
+ * dc-direct: snd_cmd_alloc=audio/snd_cmd_alloc.c
+ * dc-inline: ROM: 0x80007C68, memcmp
  */
 #include "pp_rt.h"
 #include "native/nat_idx.h"

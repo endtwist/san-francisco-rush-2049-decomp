@@ -1,8 +1,8 @@
 /*
  * results_standings_text — fills the standings table text of the results screen.
  *
- * For the 5 rows at 0x80143F20 (10 bytes each) it picks the name pointer (0x80143FE0[i]) and formats a m:ss.mmm time with sprintf (formats at 0x8012060C and 0x8012061C). Rows without an entry (-1) get a random
- * name (table 0x801147C8, 55 entries) and a random time. It then refreshes the title box 0x80149778.
+ * For the 5 rows at standings_text (10 bytes each) it picks the name pointer (standings_names[i]) and formats a m:ss.mmm time with sprintf (formats at fmt_time_race and fmt_time_best). Rows without an entry (-1) get a random
+ * name (table random_names, 55 entries) and a random time. It then refreshes the title box results_title_boxes.
  *
  * ROM: 0x800F0914 (1584 bytes)
  *

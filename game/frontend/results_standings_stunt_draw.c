@@ -2,10 +2,10 @@
  * results_standings_stunt_draw — draws the stunt-mode results table.
  *
  * One row per player plus a header row, three columns: the player's name, their best stunt score and their total. Cells are boxed in the player's colour (blue, red, yellow, green) and the numbers printed with "%d".
- * Each print holds the 0x801461D0 display lock. Dispatched for game mode 4 by results_menu_draw.
+ * Each print holds the ROM: 0x801461D0 display lock. Dispatched for game mode 4 by results_menu_draw.
  *
  * ROM: 0x80101D84 (1176 bytes)
- * Native: the player slot of each row is slots_80143F54_s1[row - 1].player, the scores are stunt_scores[slot].key / .best (the words at 0x8015204C and 0x80152040), the name is the string inside the note
+ * Native: the player slot of each row is slots_80143F54_s1[row - 1].player, the scores are stunt_scores[slot].key / .best (the words at ROM: 0x8015204C and 0x80152040), the name is the string inside the note
  * object the player's handle names (ProfileRef.slot->name, as results_standings_text); the colour of a cell box (4 bytes), the name buffer (204 bytes) and the number buffer (40 bytes)
  * are locals. The string stunt_drone_name and the formats fmt_stunt_score / fmt_stunt_best are ROM strings of the model; the header texts are entries of the language table.
  */

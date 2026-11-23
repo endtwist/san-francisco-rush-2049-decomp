@@ -1,9 +1,9 @@
 /*
  * name_entry_init — prepares the high-score name entry.
  *
- * For each human player (0x8014A108) clears the entry buffers (0x801424F0, 0x80143A50, 0x80144010, 0x80151AC0), copies the player's saved name (strcpy) into the entry and sets the entry flag array 0x80143F18; also sets 0x801148D4.
+ * For each human player (num_humans) clears the entry buffers (name_entry_source, entry_names, name_entry, places), copies the player's saved name (strcpy) into the entry and sets the entry flag array new_aux; also sets port_name_index.
  *
- * Native: the player's profile is players[i].handle_48 -> default_car entry -> ProfileSlot (note handle +8, name +20); entry slot 0x801424F0[i] holds the
+ * Native: the player's profile is players[i].handle_48 -> default_car entry -> ProfileSlot (note handle +8, name +20); entry slot name_entry_source[i] holds the
  * N64 address of that profile handle (a name-source word, read by the name entry screen) or the name-table index of the player's port
  * (port_name_index[port]); the entered names are entry_names[i] (13 bytes) and the table of preset names name_table[]. strcpy, memset and
  * strlen are hosted routines: registry calls with the N64 addresses of the typed buffers. A preset index outside the 20 names is a fault.

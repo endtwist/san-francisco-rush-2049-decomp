@@ -1,8 +1,8 @@
 /*
  * snd_listeners_update — places the node of each player with one.
  *
- * For each of the num_humans (0x8014A108) player records (0x8014A118, 76 bytes) whose node (+0x44) is not -1, calls snd_listener_vectors_set with the node and the vectors of the player's car model
- * (0x8014A250 + 0x808 * model).
+ * For each of the num_humans (num_humans) player records (players, 76 bytes) whose node (+0x44) is not -1, calls snd_listener_vectors_set with the node and the vectors of the player's car model
+ * (cars + 0x808 * model).
  *
  * ROM: 0x800DEC8C (236 bytes)
  * Native: the player records, the car records and the view records are players[], cars[] and views[] of native/types.h; the vectors go to the callee

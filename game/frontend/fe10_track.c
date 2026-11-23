@@ -1,7 +1,7 @@
 /*
  * fe10_track — the SELECT TRACK screen handler (front-end state 0x80).
  *
- * fe_track_screen (0x8038E5DC) runs once per frame. It reads the pad (edge word, held word, repeat word), moves the track and venue cursors over the offered rows, applies the choice to the race
+ * fe_track_screen (ROM: 0x8038E5DC) runs once per frame. It reads the pad (edge word, held word, repeat word), moves the track and venue cursors over the offered rows, applies the choice to the race
  * options and the game mode, confirms or backs out by setting the next game state, and honours the abort flag.
  *
  * ROM: 0x8038E5DC (3704 bytes)  fe_track_screen
@@ -78,7 +78,7 @@ static void gfx_wait(void)
 /* the profile of player p: the handle the profile callees take */
 static ProfileRef *profile_of(s32 p) { return (ProfileRef *)NAT_AT(players, p).handle_48; }
 
-/* ---- 0x8038B940 ---------------------------------------------------------------------------------- */
+/* ---- ROM: 0x8038B940 ---------------------------------------------------------------------------------- */
 /* Leave SELECT TRACK (the original saves none of s0..s7 / fp: every caller reloads them after the call): the 48 screen rows' scene nodes are released (while the game state has
  * a bit of GSTATE_RELEASE_MASK) and cleared, the shown venue is cleared, the screen blit and the frame quads go, the venue sound stops, the name object is released, the gfx tasks are
  * waited for; if the venue models are loaded: the 20 venue records' nodes are released, the gfx wait again, and for each of the six rows and the heading the saved first level of
@@ -213,7 +213,7 @@ static void option_flip(u32 off)
 /* the row kind of the cursor row */
 static s16 cursor_row_kind(void) { return NAT_AT(fe_ovl_track_select, track_row_cursor).row_kind; }
 
-/* 0x8038E5DC (SELECT TRACK, state 0x80).
+/* ROM: 0x8038E5DC (SELECT TRACK, state 0x80).
  * Entry: a state change while the screen runs (the latch != 1 and != the current state) requests 0x100 and returns; else the latch = 1. Set-up fe_track_setup while the screen is
  * not set up; per-frame fe_track_frame. A player whose profile's car record is gone (pak_present_get) -> leave, state 0x20. Link flag (abort) -> leave, state 4.
  * Edge word & 3 (A / B; not on OBSTACLE 1 (venue 5) unless attract): the edge sound, request 0x100 (car select), leave, every player's 20 option bytes into the profile. & 4 (START):
