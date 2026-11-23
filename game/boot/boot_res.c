@@ -132,7 +132,7 @@ int boot_res_power_on(void)
     nat_attach(gc_rdram, pp_scratch);
     nat_boot_import();
     /* the boot information words the IPL3 leaves: osTvType 1 (NTSC), osRomBase 0xB0000000, osMemSize 8 MB */
-    unk_80000300 = 1;
+    osTvType = 1;
     osRomBase = 0xB0000000u;
     osMemSize = 0x00800000u;
     nat_attach_enable();
