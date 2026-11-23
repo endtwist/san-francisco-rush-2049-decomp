@@ -29,10 +29,10 @@ void pp_ui_box_text_pair_set(arr_80116DE4_t *box, const u8 *first, const u8 *sec
         Blit *part = box->parts[i];
 
         if (i == 2) {
-            part->image = nat_map_n64(box->text_a);
+            part->image = box->text_a;
             part->alpha = first[3];
         } else {
-            part->image = nat_map_n64(box->text_b);
+            part->image = box->text_b;
             part->alpha = second[3];
         }
         pp_UpdateBlit(part);

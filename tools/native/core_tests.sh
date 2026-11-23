@@ -30,7 +30,7 @@ run() { if [ -n "$BUILD_ONLY" ]; then echo "   built (BUILD_ONLY): $1"; else "$@
 G=$ROOT/game
 CF="-std=gnu11 -O1 -g -fsanitize=address,undefined -fwrapv -I$G/runtime -I$G/core -I$G"
 NAT="$G/native/native_layout.c $G/native/native_ser.c"
-NOCORE="$HERE/mem_ops_stub.c"   # native_ser.c needs gc_mem_ops, which only core/core.c defines: the tests that do not link core.c take the stub
+NOCORE="$HERE/mem_ops_stub.c $HERE/callbacks_stub.c"   # native_ser.c needs gc_mem_ops, which only core/core.c defines: the tests that do not link core.c take the stub
 M=$G/memory
 echo "== ser_test (random images)"
 cc_q $CF $NAT $NOCORE "$HERE/ser_test.c" -lm -o "$B/ser_test"

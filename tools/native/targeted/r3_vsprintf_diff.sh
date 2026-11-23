@@ -31,5 +31,5 @@ printf '#include "pp_rt.h"\nconst PPPortInfo *const pp_registry[] = { 0 };\ncons
 $CC $FL $INC -c "$B/glue.c" -o "$B/glue.o"
 $CC $FL $INC -c "$ROOT/game/runtime/pp_registry.c" -o "$B/pp_registry.o"
 $CC $FL $INC -c "$ROOT/game/core/core.c" -o "$B/core.o"
-$CC -o "$B/r3_vsprintf_diff" "$B/test.o" "$B/ref_vsprintf.o" "$B/nat_vsprintf.o" "$B/memcpy.o" "$B/strlen.o" "$B/memchr.o" "$B/native_layout.o" "$B/native_ser.o" "$B/glue.o" "$B/pp_registry.o" "$B/core.o" -lz -lm -lpthread
+$CC -o "$B/r3_vsprintf_diff" "$B/test.o" "$B/ref_vsprintf.o" "$B/nat_vsprintf.o" "$B/memcpy.o" "$B/strlen.o" "$B/memchr.o" "$B/native_layout.o" "$B/native_ser.o" "$ROOT/tools/native/callbacks_stub.c" -I "$ROOT/game" -I "$ROOT/game/runtime" -I "$ROOT/game/core" "$B/glue.o" "$B/pp_registry.o" "$B/core.o" -lz -lm -lpthread
 "$B/r3_vsprintf_diff"

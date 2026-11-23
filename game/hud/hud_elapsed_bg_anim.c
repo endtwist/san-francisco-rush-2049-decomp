@@ -33,7 +33,7 @@ s32 pp_hud_elapsed_bg_anim(Blit *blit)
         pp_UpdateBlit(blit);
     }
     if (blit->hide) {
-        blit->anim_func = 0;
+        blit->anim_func = NULL;
         return 1;
     }
     disabled = (gstate & 8) != 0 || (gstate & 0x400000) == 0 || clock_on == 0;

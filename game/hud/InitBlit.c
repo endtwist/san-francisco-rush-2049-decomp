@@ -19,30 +19,30 @@
 void InitBlit(Blit *blit);
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);   /* MBOX_FindTexture_Err.c */
 
-/* the placeholder image of an empty blit: the address of the record blit_empty_image is kept as the image handle value */
-#define BLIT_EMPTY_IMAGE nat_map_n64(&blit_empty_image)
+/* the placeholder image of an empty blit: the record blit_empty_image */
+#define BLIT_EMPTY_IMAGE ((void *)&blit_empty_image)
 
 void InitBlit(Blit *blit)
 {
-    if (blit->name == 0) {
+    if (blit->name == NULL) {
         blit->tex_index = 0;
         blit->info = NULL;
         blit->width = 0;
         blit->height = 0;
         blit->image = BLIT_EMPTY_IMAGE;
-    } else if (blit->name == 0xFFFFFFFFu) {
+    } else if (blit->name == NAT_PTR_NONE) {
         blit->tex_index = 0;
         blit->info = NULL;
         blit->width = 0;
         blit->height = 0;
-        blit->image = 0;
+        blit->image = NULL;
     } else {
-        const NlTexture *entry = (const NlTexture *)pp_MBOX_FindTexture_Err((const char *)nat_ptr(blit->name), (s16 *)&blit->tex_index, 0, (s8)(lang.unk_0_0 - 1), 1);   /* the texture directory entry, NULL when there is none */
+        const NlTexture *entry = (const NlTexture *)pp_MBOX_FindTexture_Err((const char *)blit->name, (s16 *)&blit->tex_index, 0, (s8)(lang.unk_0_0 - 1), 1);   /* the texture directory entry, NULL when there is none */
 
         blit->info = (heap_80097798_16416 *)entry;
         blit->width = (s16)(entry != NULL ? entry->width : 0);
         blit->height = (s16)(entry != NULL ? entry->height : 0);
-        blit->image = 0;
+        blit->image = NULL;
     }
     blit->state = 0;
     blit->alpha = 255;

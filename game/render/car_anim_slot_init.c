@@ -44,7 +44,7 @@ void pp_car_anim_slot_init(s16 slot, s16 idx)
         entry->cb = 0;
         return;
     }
-    entry->cb = 0x80091874u;
+    entry->cb = car_anim_slot_update;
     entry->index = slot;
     entry->idx = idx;
     tex = NAT_AT(car_param_idx.v, 13 + slot * 13 + car->car_type) * 4 + idx + 226;

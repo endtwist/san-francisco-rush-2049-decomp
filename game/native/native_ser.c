@@ -269,6 +269,7 @@ void *nat_map_host(u32 n64)
 {
     init_tables();
     if (n64 == 0) return NULL;
+    if (n64 == 0xFFFFFFFFu) return NAT_PTR_NONE;
     if (n64 >= 0x80000000u && n64 < 0x80000000u + RDRAM_MAX) {
         u32 phys = PHYS(n64);
         const NatObj *o = obj_find(phys);
@@ -328,6 +329,7 @@ u32 nat_map_n64(const void *p)
 {
     init_tables();
     if (!p) return 0;
+    if (p == NAT_PTR_NONE) return 0xFFFFFFFFu;
     if (nat_is_token(p)) return *(const u32 *)p;
     { u32 c; if (cell_n64(p, &c)) return c; }
     if (g_live && (const u8 *)p >= g_snap && (const u8 *)p < g_snap + RDRAM_MAX) return 0x80000000u | (u32)((const u8 *)p - g_snap);

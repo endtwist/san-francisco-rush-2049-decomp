@@ -12,28 +12,23 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
+#include "native/nat_callbacks.h"
 
 #define CAR_SLOT_COUNT 21
 #define CAR_COUNT 6
 
-/* The callback word of a car slot (CarSlot.cb, 0: none) holds the ROM code address of the slot function, because the state image
- * keeps it that way; these are the values the game writes and the function each one runs (car_slot_callback_run). */
-#define CAR_CB_SPARK_BOTTOM   0x8008B964u   /* car_spark_bottom_update */
-#define CAR_CB_SPARK_TIRE2    0x8008BA84u   /* car_spark_update_tire2 */
-#define CAR_CB_SPARK_TIRE0    0x8008BB8Cu   /* car_spark_update_tire0 */
-#define CAR_CB_SPARK_TIRE3    0x8008BC94u   /* car_spark_update_tire3 */
-#define CAR_CB_SPARK_TIRE1    0x8008BD9Cu   /* car_spark_update_tire1 */
-#define CAR_CB_LIGHT_TEX      0x8008BEA4u   /* car_light_tex_select */
-#define CAR_CB_ANIM_STATE     0x8008D93Cu   /* anim_state_update */
-#define CAR_CB_SHADOW_QUAD    0x8008D120u   /* car_shadow_quad_update */
-#define CAR_CB_PEER_QUAD      0x8008C884u   /* rf_car_quad */
-#define CAR_CB_DRAW           0x80093B20u   /* car_draw_cb */
-#define CAR_CB_ANIM_SLOT      0x80091874u   /* car_anim_slot_update */
-#define CAR_CB_VISUALS_UPDATE 0x800924F4u   /* car_visuals_update */
-#define CAR_CB_BATTLE_HUD     0x8038AA8Cu   /* battle_player_hud (battle overlay) */
-
-/* Runs the callback of `slot` with `op` (0 hides what the slot shows); the slot has one (cb != 0). */
-void car_slot_callback_run(CarSlot *slot, s16 op);
+/* The callback of a car slot (CarSlot.cb, NULL: none) is a CarSlotFn called with the slot and the operation (0 hides what the slot shows, 1 updates it).
+ * The functions the slot initialisers store (a callback whose own signature differs from CarSlotFn is stored as its NAME_cb of nat_callbacks.h): */
+void pp_car_spark_bottom_update(CarSlot *slot, s16 enable);
+void pp_car_spark_update_tire0(CarSlot *slot, s16 enable);
+void pp_car_spark_update_tire1(CarSlot *slot, s16 enable);
+void pp_car_spark_update_tire2(CarSlot *slot, s16 enable);
+void pp_car_spark_update_tire3(CarSlot *slot, s16 enable);
+void pp_anim_state_update(CarSlot *v, s16 op);
+void car_shadow_quad_update(CarSlot *v, s16 op);
+void car_anim_slot_update(CarSlot *record, s16 mode);
+void pp_car_visuals_update(CarSlot *v, s16 op);
+void pp_car_draw_cb(CarSlot *ent, s16 alive);
 
 static inline CarSlot *car_slot_table(s32 car)
 {

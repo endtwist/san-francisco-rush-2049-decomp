@@ -8843,7 +8843,7 @@ struct impact_state_80140BE0_t {
 
 /* input_buffer_t: 40 bytes native, 32 bytes N64 */
 struct input_buffer_t {
-    u8 *pal;  /* N64 +0x0 */
+    void *pal;  /* N64 +0x0 */
     union { NlTexture *tex; BlitFn draw; };  /* N64 +0x4 */
     u16 model;  /* N64 +0x8 */
     s16 x;  /* N64 +0xA */
@@ -22551,10 +22551,10 @@ struct SndCmdSlot {
     heap_800992AC_5440 *node;  /* N64 +0x14 */
 };
 
-/* Blit: 80 bytes native, 64 bytes N64 */
+/* Blit: 88 bytes native, 64 bytes N64 */
 struct Blit {
-    u32 name;  /* N64 +0x0 */
-    u32 image;  /* N64 +0x4 */
+    u8 *name;  /* N64 +0x0 */
+    void *image;  /* N64 +0x4 */
     union { heap_80097798_16416 *info; BlitFn draw; };  /* N64 +0x8 */
     u16 tex_index;  /* N64 +0xC */
     s16 x;  /* N64 +0xE */
@@ -24449,7 +24449,7 @@ struct PlayersPanel {
 
 /* BlitDesc: 48 bytes native, 36 bytes N64 */
 struct BlitDesc {
-    u32 texname;  /* N64 +0x0 */
+    u8 *texname;  /* N64 +0x0 */
     s16 dulx;  /* N64 +0x4 */
     s16 duly;  /* N64 +0x6 */
     s16 width;  /* N64 +0x8 */
@@ -24549,7 +24549,7 @@ struct CarSelectArrowNodes {
 
 /* BlitDescriptor: 48 bytes native, 36 bytes N64 */
 struct BlitDescriptor {
-    u32 texname;  /* N64 +0x0 */
+    u8 *texname;  /* N64 +0x0 */
     s16 dulx;  /* N64 +0x4 */
     s16 duly;  /* N64 +0x6 */
     s16 width;  /* N64 +0x8 */
@@ -26813,12 +26813,10 @@ struct unk_801141A0_t {
     union { f32 unk_0_; struct { u8 unk_3; u8 unk_2; u8 unk_1; u8 unk_0; }; };  /* N64 +0x0 */
 };
 
-/* unk_801146EC_t: 40 bytes native, 56 bytes N64 */
+/* unk_801146EC_t: 5 bytes native, 20 bytes N64 */
 struct unk_801146EC_t {
     union { s8 unk_0; u8 unk_0_u8; };  /* N64 +0x0 */
-    u32 unk_14;  /* N64 +0x14 */
-    s16 unk_18[8];  /* N64 +0x18 */
-    u32 unk_28[4];  /* N64 +0x28 */
+    u8 blit_color[4];  /* N64 +0x10 */
 };
 
 /* unk_801161B8_t: 16 bytes native, 28 bytes N64 */
@@ -214258,6 +214256,7 @@ extern unk_801146EC_t unk_801146EC;
 extern s8 first;
 extern u8 unk_801146F4;
 extern s32 controller_missing_x;
+extern BlitDescriptor results_menu_blit;
 extern u8 unk_80114724;
 extern u8 unk_80114725;
 extern results_menu_80114728_t results_menu_80114728;
@@ -214337,6 +214336,7 @@ extern u32 options_row_colour;
 extern s8 unk_80116DB4;
 extern s8 unk_80116DB8;
 extern BlitDescriptor pak_box_blit;
+extern u8 blit_color_struct[4];
 extern arr_80116DE4_t arr_80116DE4[16];
 extern code_symbols_t code_symbols;
 extern code_symbols_inverse_t code_symbols_inverse[200];
@@ -214349,8 +214349,7 @@ extern pause_panel_t pause_panel;
 extern BlitDescriptor pause_blits[5];
 extern s8 pause_pad_present;
 extern s8 pause_menu_flip;
-extern u8 unk_80117358;
-extern u8 unk_80117359[3];
+extern u8 blit_color_shown[4];
 extern seed_t seed;
 extern f32 arena_last_placed[6];
 extern u32 arr_801173D8[12];

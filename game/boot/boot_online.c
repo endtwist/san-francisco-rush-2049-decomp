@@ -367,6 +367,7 @@ static void screen_free(void)
     obj_free_all();
     g_built = -1;
 }
+s32 online_draw(Blit *elem);
 static BlitDescriptor g_desc;               /* the text layer's descriptor: the options screen's with this file's callback */
 static void screen_build(void)
 {
@@ -393,7 +394,7 @@ static void screen_build(void)
     pp_view_records_reset_all();
     /* the text layer: a UI element like the OPTIONS screen's (descriptor 0x80116D4C), callback = host */
     g_desc = options_list_blit;
-    g_desc.animfunc = DRAW_CALLBACK;
+    g_desc.animfunc = online_draw;
     g_elem = pp_NewMultiBlit(0, 0, &g_desc, 1);
     controller_and_player_input_clear();
     g_spd[0] = 0.0f; g_spd[1] = 180.0f;
@@ -875,7 +876,8 @@ static void draw_hint(void)
     depth(0.0f);
     line_c(208, b, 3);
 }
-static s32 online_draw(u32 elem)
+/* the draw function of the text layer's blit (the callback 0x807E0F00 of nat_callbacks: this screen is not in the original) */
+s32 online_draw(Blit *elem)
 {
     (void)elem;
     g_pool = 0;
@@ -938,7 +940,7 @@ static void online_frame_post(int menu)
         pp_set_next_game_state(0x10000000u);
     }
 }
-static PPRet t_draw(const PPArg *a) { PPRet r; memset(&r, 0, sizeof r); r.i = (u32)online_draw(a[0].v.i); return r; }
+static PPRet t_draw(const PPArg *a) { PPRet r; memset(&r, 0, sizeof r); r.i = (u32)online_draw((Blit *)nat_ptr(a[0].v.i)); return r; }
 static const PPPortInfo on_draw = { "online_draw", DRAW_CALLBACK, "i", 'i', 32, t_draw, 'h' };
 
 void boot_online_install(void)

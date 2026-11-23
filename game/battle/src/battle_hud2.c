@@ -58,7 +58,7 @@ s32 battle_healthbar(Blit *obj)
     f32 frac;
 
     if (!(p < num_humans)) {
-        obj->anim_func = 0;
+        obj->anim_func = NULL;
         return pp_blit_hide_set(obj, 1);
     }
     x = NAT_AT(NAT_AT(battle_health_pos, nplayers - 1).x, p);
@@ -106,7 +106,7 @@ s32 battle_healthbar(Blit *obj)
             HealthBar *bar = &NAT_AT(health_bar, p);
 
             bar->color = col;
-            obj->image = nat_map_n64(bar);    /* the blit's image word: the address of the bar record (the blit is drawn from it) */
+            obj->image = bar;    /* the blit's image pointer: the bar record (the blit is drawn from it) */
         }
     }
     pp_UpdateBlit(obj);

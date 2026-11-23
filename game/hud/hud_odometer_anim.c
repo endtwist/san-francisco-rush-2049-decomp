@@ -34,7 +34,7 @@ s32 pp_hud_odometer_anim(Blit *blt)
     digit = (s32)(blt->anim_id & 15);
     frac = 0.0f;
     if (!(slot < nplayers) || game_mode == 5) {
-        blt->anim_func = 0;
+        blt->anim_func = NULL;
         if (blt->hide != 1) {
             blt->hide = 1;
             pp_UpdateBlit(blt);

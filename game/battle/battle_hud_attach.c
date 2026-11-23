@@ -30,7 +30,7 @@ void battle_hud_attach(s32 player)
     if (hud->handle >= 0)
         return;
     hud->state = 0;
-    hud->cb = 0x8038AA8Cu;
+    hud->cb = battle_player_hud_cb;
     hud->index = (s16)p;
     hud->time = timer_sec;
     handle = scene_node_create_owned(NAT_AT(texframes, 217).tex_id_0, 15, slot->id_0[0], 0x2000, p, -1, 1);

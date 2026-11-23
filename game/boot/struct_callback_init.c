@@ -1,7 +1,7 @@
 /*
  * struct_callback_init — blit callback that points a blit at a boot-data image.
  *
- * Stores the image record's address as the blit's image pointer, calls UpdateBlit, clears the animation
+ * Stores the image record as the blit's image pointer, calls UpdateBlit, clears the animation
  * function and returns 1.
  *
  * ROM: 0x8010B528 (56 bytes)
@@ -10,16 +10,14 @@
 #include "native/types.h"
 #include "native/nat.h"
 
-#define BLIT_IMAGE_STRUCT 0x80116DE0u  /* origin: the image record of the boot data the blit shows */
-
 void pp_UpdateBlit(Blit *spr);
 s32 pp_struct_callback_init(Blit *blit);
 
 s32 pp_struct_callback_init(Blit *blit)
 {
-    blit->image = BLIT_IMAGE_STRUCT;
+    blit->image = blit_color_struct;   /* the image record of the boot data the blit shows */
     pp_UpdateBlit(blit);
-    blit->anim_func = 0;
+    blit->anim_func = NULL;
     return 1;
 }
 

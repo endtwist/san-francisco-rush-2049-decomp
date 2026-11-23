@@ -61,7 +61,7 @@ s32 pp_AnimateTrackMap(Blit *blt, u8 *texels, const RoadPointV *route_pts)
     if (!(blt->anim_id & 16))
         return 1;
     if (nplayers == 4)
-        pp_RenameBlit(blt, nat_map_n64(&hud_text[TEXT_TRACKMAP_FOUR]), 0);
+        pp_RenameBlit(blt, &hud_text[TEXT_TRACKMAP_FOUR], 0);
     size = blt->width;
     arr_80116198[5].unk_4 = size;
     if (blt->anim_id & 16) {

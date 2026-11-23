@@ -37,7 +37,7 @@ s32 pp_hud_laptime_box_anim(Blit *blit)
     LapColor *color;
 
     if (player >= nplayers) {
-        blit->anim_func = 0;
+        blit->anim_func = NULL;
         if (blit->hide != 1) {
             blit->hide = 1;
             pp_UpdateBlit(blit);
@@ -86,7 +86,7 @@ s32 pp_hud_laptime_box_anim(Blit *blit)
     blit->y = (s16)anchor->y;
     blit->height = (s16)pp_text_line_height();
     blit->state = 100;
-    blit->image = nat_map_n64(color);
+    blit->image = color;
     blit->alpha = color->alpha;
     pp_UpdateBlit(blit);
     return 1;

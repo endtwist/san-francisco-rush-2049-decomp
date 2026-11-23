@@ -36,7 +36,7 @@ s32 pp_hud_speed_bg_anim(Blit *obj)
     else hide = !(idx < n);
     cur = obj->hide;
     if (hide != cur) { obj->hide = (s8)hide; APPLY(obj); cur = obj->hide; }
-    if (cur != 0) { obj->anim_func = 0; return 1; }
+    if (cur != 0) { obj->anim_func = NULL; return 1; }
     if (speedo_on == 0) hide = 1;
     else {
         s32 pl = NAT_AT(cars, idx).slot_7C6;

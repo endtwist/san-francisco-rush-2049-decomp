@@ -24,11 +24,6 @@
 /* the handle a failed allocation left in the record: the original stored (0 - pool base) / 88 of the 88-byte polygon records, as an s16 */
 #define FAILED_PRIMITIVE_HANDLE 7673
 
-/* the callbacks of the main record (the car's shadow quad update) and of the peer records (the car quad update), as the ROM addresses the
- * CarSlot callback word holds (car_visuals_hide reads them) */
-#define CAR_SLOT_CB_SHADOW_QUAD 0x8008D120u
-#define CAR_SLOT_CB_PEER_QUAD 0x8008C884u
-
 void pp_car_models_quads_create(void);
 void pp_car_model_build(s16 index, s16 palette, s32 mode);
 void pp_car_scene_slots_init(s16 slot);
@@ -72,7 +67,7 @@ void pp_car_models_quads_create(void)
             continue;
         car_slots = car_slot_table(i);
         main_slot = &car_slots[10];
-        main_slot->cb = CAR_SLOT_CB_SHADOW_QUAD;
+        main_slot->cb = car_shadow_quad_update;   /* the car's shadow quad update */
         main_slot->index = i;
         main_slot->time = race_clock;
         car_shadow_alpha = 192;
@@ -102,7 +97,7 @@ void pp_car_models_quads_create(void)
             if (i == j)
                 continue;
             slot = &car_slots[11 + peer];
-            slot->cb = CAR_SLOT_CB_PEER_QUAD;
+            slot->cb = rf_car_quad_cb;                /* the car quad update of a peer record */
             slot->index = i;
             slot->state = (s16)j;
             if (game_mode == 6)
@@ -114,7 +109,7 @@ void pp_car_models_quads_create(void)
             peer++;
         }
         while (peer < 2) {
-            car_slots[11 + peer].cb = 0;
+            car_slots[11 + peer].cb = NULL;
             car_slots[11 + peer].handle = -1;
             peer++;
         }

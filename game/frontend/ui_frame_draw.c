@@ -7,11 +7,10 @@
  * ROM: 0x800A04C4 (2720 bytes)
  * dc-direct: 0x8009F058=render/render_view.c, 0x800878E0=frontend/ui_draw_flags_set.c, 0x8008705C=frontend/ui_draw_flags_clear.c, 0x8008A644=frontend/ui_prim_depth_set.c, 0x8008A38C=frontend/ui_fade_apply.c, 0x8008A3E4=frontend/ui_clip_rect_set.c, 0x8008A46C=frontend/ui_fill_rect.c, 0x8008A148=frontend/ui_palette_set.c, 0x80087A08=objects/tex_image_load_emit.c, 0x80087110=render/draw_tex_rect.c
  *
- * Native: the sprite slots are the records of input_buffer (image, palette, position, size, crop; the image and palette words are the N64 addresses
- * of the loader's texture and palette records or colour, which the slot setters store) and ui_sprites (flags, hidden), the textures NlTexture and the
+ * Native: the sprite slots are the records of input_buffer (image, palette, position, size, crop; the texture and palette pointers are the loader's
+ * texture and palette records or the colour, which the slot setters store) and ui_sprites (flags, hidden), the textures NlTexture and the
  * palettes NlPalette of the loader (nl_objs.h), the draw state is the 3D list cursor gfxp and the vertex buffer vtx_buffer of the frame. A slot whose
- * flag 0x80 is set holds a function address and an argument instead of an image: that is a computed call through the registry (its targets are the HUD
- * callbacks of the slot setters, outside this unit).
+ * flag 0x80 is set holds a draw function (BlitFn, the member `draw` of the texture pointer) and its blit (the palette pointer) instead of an image.
  */
 #include <string.h>
 #include "pp_rt.h"
@@ -42,7 +41,7 @@ void pp_ui_palette_set(const u8 *img, s32 mode, s32 pal, s32 bank);
 void pp_tex_image_load_emit(const u8 *image, u16 type, u16 siz, u16 width, u16 height, u16 uls, u16 ult, u16 lrs, u16 lrt, u16 pal, s32 tile);
 void pp_draw_tex_rect(s32 x, s32 y, s32 right, s32 bottom, s32 s, s32 t);
 
-#define SPRITE_CALLBACK 0x80u       /* flags: the slot is a call (the image word is the function, the palette word its argument) */
+#define SPRITE_CALLBACK 0x80u       /* flags: the slot is a call (`draw` is the function, `pal` the blit it is called with) */
 #define SPRITE_SIMPLE_PALETTE 0x04u /* flags: draw with the second flag of the 2D state */
 #define SPRITE_FLIP_OFF 0x08u       /* flags: the flip state of the 2D draw is off */
 #define SPRITE_FLAG_ONE 0x01u       /* flags: bit 0 of the 2D draw state during the slot */
@@ -74,8 +73,8 @@ static void sprite_palette_set(const input_buffer_t *e, const NlTexture *tex)
 {
     const NlPalette *pal;
 
-    if (e->pal != 0) {
-        pal = (const NlPalette *)nat_map_host(e->pal);
+    if (e->pal != NULL) {
+        pal = (const NlPalette *)e->pal;
         pp_ui_palette_set(pal->colors, (s32)tex->fmt, (s32)tex->siz, 0);
     } else if (tex->palette >= 0) {
         pal = &NAT_AT(arr_80138670, e->model >> 10).pal[tex->palette];
@@ -173,8 +172,8 @@ static void sprites_draw(void)
         if (sprite->hidden)
             continue;
         if (sprite->flags & SPRITE_CALLBACK) {
-            if (e->tex != 0)
-                pp_call_v(e->tex, "i", "indirect", 1, pp_ai(e->pal));
+            if (e->draw != NULL)
+                e->draw((Blit *)e->pal);
             continue;
         }
         if (e->mode != 0)
@@ -187,7 +186,7 @@ static void sprites_draw(void)
             pp_ui_draw_flags_clear(4);
         if (e->w == 0 || e->h == 0)
             continue;
-        if (e->tex == 0) {
+        if (e->tex == NULL) {
             s32 x1 = e->x + e->w;
             s32 y1 = e->y + e->h;
 
@@ -196,10 +195,10 @@ static void sprites_draw(void)
             else
                 pp_ui_fade_apply(e->color);
             pp_ui_clip_rect_set(e->x, e->y, x1 - 1, y1 - 1);
-            pp_ui_fill_rect(e->x, e->y, x1, y1, (const u8 *)nat_map_host(e->pal));
+            pp_ui_fill_rect(e->x, e->y, x1, y1, (const u8 *)e->pal);
             continue;
         }
-        sprite_textured_draw(e, sprite, (const NlTexture *)nat_map_host(e->tex));
+        sprite_textured_draw(e, sprite, e->tex);
     }
 }
 

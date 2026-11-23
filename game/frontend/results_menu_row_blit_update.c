@@ -17,7 +17,7 @@
 #include "native/nat_bounds.h"
 #include "native/nat_stage.h"
 void pp_UpdateBlit(Blit *spr);
-void pp_RenameBlit(Blit *blit, u32 name, s32 preserve);
+void pp_RenameBlit(Blit *blit, const u8 *name, s32 preserve);
 void stat_race_update(Blit *blt, s32 index, s32 hSize, s32 vSize);
 
 s32 pp_results_menu_row_blit_update(Blit *blit);
@@ -112,7 +112,7 @@ s32 pp_results_menu_row_blit_update(Blit *blit)
         return 1;
     if (shown != 0) {
         if (nplayers >= 2)
-            pp_RenameBlit(blit, 0x80120234u, 0);       /* the ROM string of the second-player label */
+            pp_RenameBlit(blit, (const u8 *)nat_map_host(0x80120234u), 0);       /* the ROM string of the second-player label */
         if (NAT_AT(arr_80154618, player) != 0) {
             const ResultsRow *rec = result_row(player, row);
 

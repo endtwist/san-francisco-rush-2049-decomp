@@ -16,7 +16,7 @@
 #include "native/nat_idx.h"
 #include "rom_calls.h"
 #include "hud/blit_native.h"
-void pp_RenameBlit(Blit *blit, u32 name, s32 preserve);
+void pp_RenameBlit(Blit *blit, const u8 *name, s32 preserve);
 
 #define TEXT_TACH_2P 0x00 /* offsets in hud_text of the rev meter texture names for two players and for three or more */
 #define TEXT_TACH_3P 0x10
@@ -35,7 +35,7 @@ s32 pp_AnimateTach(Blit *blt)
     kind = (s32)(blt->anim_id & 15);
     if (slot >= nplayers) {
         if (slot >= num_humans)
-            blt->anim_func = 0;
+            blt->anim_func = NULL;
         if (blt->hide != 1) {
             blt->hide = 1;
             pp_UpdateBlit(blt);
@@ -50,9 +50,9 @@ s32 pp_AnimateTach(Blit *blt)
     if (blt->hide)
         return 1;
     if (nplayers == 2)
-        pp_RenameBlit(blt, nat_map_n64(&hud_text[TEXT_TACH_2P]), 0);
+        pp_RenameBlit(blt, &hud_text[TEXT_TACH_2P], 0);
     else if (nplayers >= 3)
-        pp_RenameBlit(blt, nat_map_n64(&hud_text[TEXT_TACH_3P]), 0);
+        pp_RenameBlit(blt, &hud_text[TEXT_TACH_3P], 0);
     anchor = &NAT_AT(tach_anchor, nplayers - 1);
     blt->x = (s16)(anchor->x[nat_idx(slot, 4)] - pp_div_s32(blt->width, 2));
     blt->y = (s16)anchor->y[slot];

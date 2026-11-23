@@ -35,7 +35,7 @@ void pp_car_slot_nodes_init(s16 arg0)
     CarData *car = &NAT_AT(game_car, arg0);
     CarSlot *node = &car_slot_table(arg0)[14];     /* slot 14 of the car's 24-byte slot table at +272: callback +628, handle +614, index +616 */
 
-    node->cb = 0x80093B20u;
+    node->cb = pp_car_draw_cb;
     node->handle = (s16)slot->id_0[0];
     node->index = arg0;
     scene_node_show((s32)node->handle, 0, 15);

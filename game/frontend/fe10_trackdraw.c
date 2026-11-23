@@ -27,7 +27,7 @@
 void title_pos_calc(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *xy);
 void screen_fade_set(f32 amount);
 s8 pp_blit_hide_set(Blit *blit, s32 value);
-void pp_RenameBlit(Blit *blit, u32 name, s32 preserve);
+void pp_RenameBlit(Blit *blit, const u8 *name, s32 preserve);
 void pp_UpdateBlit(Blit *spr);
 f32 pp_text_scale_get(void);
 void pp_text_draw(s16 x, s16 y, const u8 *object);
@@ -157,7 +157,7 @@ u32 fe_td_arrow(Blit *e)
     selected = track_arrow_selected != 0;
     if (selected == 0)
         selected = !(arrow < 2);
-    pp_RenameBlit(e, NAT_AT(track_arrow_blit_name, kind * 2 + (s32)(s16)selected), 1);
+    pp_RenameBlit(e, (const u8 *)nat_map_host(NAT_AT(track_arrow_blit_name, kind * 2 + (s32)(s16)selected)), 1);
     if (part != 0) {
         f32 scale = pp_text_scale_get();
 

@@ -7,8 +7,7 @@
  * ROM: 0x800B4FB0 (1472 bytes)
  * Native: the kind is walk_disable, the panel anchor and the blit handles are pause_panel, the player anchors are pause_pos[(humans - 1) * 4 + player] (x, y), the strings are entries
  * of the language table (native/nat_str.h) and of the menu-asset table (lang_text.strings with the header halfword +0x70); the blit descriptors handed to NewMultiBlit are the
- * five records of pause_blits (shared, kind 6, 8, 7 follow the first); the box callback of kind 6 is the ROM code address of
- * blit_controllers_present_update, passed as the address until ui_box_create is converted.
+ * five records of pause_blits (shared, kind 6, 8, 7 follow the first); the box callback of kind 6 is blit_controllers_present_update.
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -18,7 +17,8 @@
 #include "native/nat_locks.h"
 #include "rom_calls.h"
 void pp_pause_panel_clear(void);
-arr_80116DE4_t * pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
+arr_80116DE4_t * ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, BlitFn anim, s32 word44, s32 own);
+s32 pp_blit_controllers_present_update(Blit *spr);   /* audio/blit_controllers_present_update.c */
 s32 pp_text_width(const u8 *str, s16 maxlen);
 
 s32 pp_text_font_set(s32 selection);
@@ -36,9 +36,9 @@ static s32 str_width(const u8 *str)
     return pp_text_width(str, -1);
 }
 
-static void panel_box(s32 x0, s32 y0, s32 x1, s32 y1, u32 cb)
+static void panel_box(s32 x0, s32 y0, s32 x1, s32 y1, BlitFn cb)
 {
-    pp_ui_box_create(x0, y0, x1, y1, 0xB0u, cb, 0, 0);
+    ui_box_create(x0, y0, x1, y1, 0xB0u, cb, 0, 0);
 }
 
 /* the blit of descriptor `index` of the pause panel's table */
@@ -79,7 +79,7 @@ void pp_pause_panel_setup(s32 kind)
         }
         lh = pp_text_line_height();
         half = wmax / 2;
-        panel_box(cx - half - 8, y - 4, half + cx + 8, lh * 8 + y + 4, 0);
+        panel_box(cx - half - 8, y - 4, half + cx + 8, lh * 8 + y + 4, NULL);
         pause_panel.blit_shared = sound(1);
         pause_panel.blit_kind_6 = sound(2);
     } else if (v == 6) {
@@ -94,7 +94,7 @@ void pp_pause_panel_setup(s32 kind)
         w = str_width(lang_str(0x388));
         lh = pp_text_line_height();
         half = w / 2;
-        panel_box(cx - half - 8, y - 4, half + cx + 8, lh + y + 4, 0x80094FE8u);
+        panel_box(cx - half - 8, y - 4, half + cx + 8, lh + y + 4, pp_blit_controllers_present_update);
         nat_font_set_locked(0xB);
         wa = str_width(lang_str(0x2AC));
         wb = str_width(lang_str(0x2A8));
@@ -110,7 +110,7 @@ void pp_pause_panel_setup(s32 kind)
                 s32 py = NAT_AT(pause_pos, (num_humans - 1) * 4 + i).y - h1;
                 s32 h2 = pp_text_line_height();
 
-                panel_box(px - half - 8, py - 4, half + px + 8, h2 * 2 + py + 4, 0);
+                panel_box(px - half - 8, py - 4, half + px + 8, h2 * 2 + py + 4, NULL);
                 n = num_humans;
             }
         }
@@ -129,7 +129,7 @@ void pp_pause_panel_setup(s32 kind)
         w = str_width(lang_str(0x360));
         lh = pp_text_line_height();
         half = w / 2;
-        panel_box(cx - half - 8, y - 4, half + cx + 8, lh * 2 + y + 4, 0);
+        panel_box(cx - half - 8, y - 4, half + cx + 8, lh * 2 + y + 4, NULL);
         pause_panel.blit_shared = sound(1);
         pause_panel.blit_kind_8 = sound(3);
     }

@@ -33,7 +33,7 @@
 extern void (*race_load_spin_hook)(void);
 
 extern void (RemoveBlit)(Blit *blit);                                   /* hud/RemoveBlit.c */
-extern Blit *pp_NewBlit(u32 owner, s32 x, s32 y);                       /* hud/NewBlit.c */
+extern Blit *pp_NewBlit(const u8 *name, s32 x, s32 y);                       /* hud/NewBlit.c */
 extern void pp_UpdateBlit(Blit *spr);                                   /* hud/UpdateBlit.c */
 extern void (scene_node_release_one)(s16 index);                        /* render/scene_node_release_one.c */
 extern void (scene_node_color_set)(s16 index, const u32 *color);        /* render/scene_node_color_set.c */
@@ -124,7 +124,7 @@ static Blit *new_blit(u32 owner, s32 x, s32 y)
 {
     Blit *b;
 
-    b = pp_NewBlit(owner, x, y);
+    b = pp_NewBlit((const u8 *)nat_map_host(owner), x, y);
     return b;
 }
 
@@ -229,7 +229,7 @@ void fe_track_light(s32 snap)
         light->clear[3] = 0;
         sound->state = 0x7E00;
         sound->alpha = light->alpha;
-        sound->image = nat_map_n64(&light->image);
+        sound->image = &light->image;
         update_blit(sound);
     }
 }

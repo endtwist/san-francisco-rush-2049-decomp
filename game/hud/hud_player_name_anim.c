@@ -36,7 +36,7 @@ s32 pp_hud_player_name_anim(Blit *blt)
         hide = blt->hide;
     }
     if (hide != 0) {
-        blt->anim_func = 0;
+        blt->anim_func = NULL;
         return 0;
     }
     justify = 1;

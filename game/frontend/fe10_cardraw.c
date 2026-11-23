@@ -34,7 +34,7 @@ u32 fe_cd_names(Blit *e);
 
 extern s8 pp_blit_hide_set(Blit *blit, s32 value);                                   /* input/blit_hide_set.c */
 extern void pp_UpdateBlit(Blit *spr);                                                /* hud/UpdateBlit.c */
-extern void pp_RenameBlit(Blit *blit, u32 name, s32 preserve);                       /* hud/RenameBlit.c */
+extern void pp_RenameBlit(Blit *blit, const u8 *name, s32 preserve);                       /* hud/RenameBlit.c */
 extern void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);   /* hud/MBOX_FindTexture_Err.c */
 extern void title_pos_calc(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *xy);   /* boot/title_pos_calc.c */
 extern u8 *pp_text_strcpy(u8 *destination, const u8 *source);                        /* frontend/text_strcpy.c */
@@ -229,7 +229,7 @@ u32 fe_cd_colour(Blit *e)
 
     if (!(p < num_humans)) {
         hide_set(e, 1);
-        e->anim_func = 0;
+        e->anim_func = NULL;
         return 1;
     }
     if (NAT_AT(car_confirmed, p) != 0) {
@@ -263,7 +263,7 @@ u32 fe_cd_colour(Blit *e)
     swatch->g = NAT_AT(paint_colours, c).g;
     swatch->b = PAINT_BLUE(c);
     swatch->a = e->alpha;
-    e->image = nat_map_n64(swatch);
+    e->image = swatch;
     e->anim_id = (e->anim_id & 0x0FFFFFFFu) | ((u32)c << 28);
     commit(e);
     return 1;
@@ -290,7 +290,7 @@ u32 fe_cd_bars(Blit *e)
 
     if (!(p < num_humans)) {
         hide_set(e, 1);
-        e->anim_func = 0;
+        e->anim_func = NULL;
         return 1;
     }
     if (NAT_AT(car_confirmed, p) != 0) {
@@ -347,9 +347,7 @@ u32 fe_cd_cells(Blit *e)
         s32 n;
 
         if (!(num_humans < 3) && p < 2) {
-            u32 name = nat_map_n64(&car_select_text[TEXT_BARS_SMALL]);
-
-            pp_RenameBlit(e, name, 0);
+            pp_RenameBlit(e, &car_select_text[TEXT_BARS_SMALL], 0);
             tag = e->anim_id;
         }
         e->anim_id = tag | 0x80000000u;
@@ -364,7 +362,7 @@ u32 fe_cd_cells(Blit *e)
             e->bot = (s16)(e->top + h8 - 1);
         } else {
             hide_set(e, 1);
-            e->anim_func = 0;
+            e->anim_func = NULL;
             return 1;
         }
     }

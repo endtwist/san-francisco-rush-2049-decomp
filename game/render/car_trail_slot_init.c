@@ -41,7 +41,7 @@ void pp_car_trail_slot_init(s16 slot, s16 idx)
         entry->cb = 0;
         return;
     }
-    entry->cb = 0x800924F4u;
+    entry->cb = pp_car_visuals_update;
     entry->index = slot;
     entry->idx = idx;
     type = car->car_type;

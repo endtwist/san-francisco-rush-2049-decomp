@@ -18,31 +18,28 @@ void blit_slot_flip_flag_set(s32 slot, s32 flip);                             /*
 void blit_slot_callback_flag_set(s32 slot, s32 enable);                       /* input/blit_slot_callback_flag_set.c */
 #include "hud/blit_native.h"
 
-static void pp_Input_InitPadHandlers(u32 index, u32 h8, u32 w4, u32 w0, u32 hA, u32 hC, u32 h10, u32 h12);
 void pp_UpdateBlit(Blit *spr);
 
-/* sets the texture, palette, model and the four halfwords of draw slot `index` (32-byte records at 0x80140BF0) */
-static void pp_Input_InitPadHandlers(u32 index, u32 h8, u32 w4, u32 w0, u32 hA, u32 hC, u32 h10, u32 h12)
-{
-    input_buffer_t *r = &NAT_AT(input_buffer, index);
-
-    r->tex = w4;
-    r->pal = w0;
-    r->model = (u16)h8;
-    r->x = (s16)hA;
-    r->y = (s16)hC;
-    r->w = (s16)h10;
-    r->h = (s16)h12;
-}
-
+/* Sets the model, texture (or draw function), image and the four halfwords of the draw slot of a blit (32-byte records at 0x80140BF0), then its crop,
+ * state, colour and mode, the flip flag and the callback flag (set when the name is NAT_PTR_NONE: the slot calls the blit's draw function). */
 void pp_UpdateBlit(Blit *spr)
 {
-    pp_Input_InitPadHandlers(spr->render_slot, spr->tex_index, nat_map_n64(spr->info), spr->image, (u32)spr->x, (u32)spr->y,
-                             (u32)spr->width, (u32)spr->height);
+    input_buffer_t *r = &NAT_AT(input_buffer, spr->render_slot);
+
+    r->model = (u16)spr->tex_index;
+    if (spr->name == NAT_PTR_NONE)
+        r->draw = spr->draw;
+    else
+        r->tex = (NlTexture *)spr->info;
+    r->pal = spr->image;
+    r->x = spr->x;
+    r->y = spr->y;
+    r->w = spr->width;
+    r->h = spr->height;
     blit_slot_crop_set((s32)spr->render_slot, (s32)spr->top, (s32)spr->bot, (s32)spr->left, (s32)spr->right);
     blit_slot_data_set((s32)spr->render_slot, (s32)spr->hide, (s32)spr->alpha, spr->state);
     blit_slot_flip_flag_set((s32)spr->render_slot, (s32)spr->flip);
-    blit_slot_callback_flag_set((s32)spr->render_slot, spr->name == (u32)-1);
+    blit_slot_callback_flag_set((s32)spr->render_slot, spr->name == NAT_PTR_NONE);
 }
 
 PPRet pp_thunk_UpdateBlit(const PPArg *a)

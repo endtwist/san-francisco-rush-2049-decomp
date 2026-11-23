@@ -5,8 +5,11 @@
  * (nat_import / nat_export) and the thunks that read a record out of the image compose and decode the word. */
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_callbacks.h"
 
 /* the callbacks, by the type of the pointer that holds them; a function whose own signature differs from the type gets an adapter */
+s32 pp_blit_controllers_present_update(Blit *blit);
+s32 online_draw(Blit *blit);
 s32 pp_AnimateTach(Blit *blit);
 s32 pp_hud_speed_bg_anim(Blit *blit);
 s32 pp_audio_options_draw(Blit *blit);
@@ -84,143 +87,143 @@ void pp_car_visuals_update(CarSlot *slot, s16 op);
 void pp_car_draw_cb(CarSlot *slot, s16 op);
 void battle_player_hud(CarSlot *rec, s32 alive);
 
-static s32 nat_cb_fe_cd_colour(Blit * a0)
+s32 fe_cd_colour_cb(Blit * a0)
 {
     return (s32)fe_cd_colour(a0);
 }
-static s32 nat_cb_fe_cd_bars(Blit * a0)
+s32 fe_cd_bars_cb(Blit * a0)
 {
     return (s32)fe_cd_bars(a0);
 }
-static s32 nat_cb_fe_cd_cells(Blit * a0)
+s32 fe_cd_cells_cb(Blit * a0)
 {
     return (s32)fe_cd_cells(a0);
 }
-static s32 nat_cb_fe_cd_labels(Blit * a0)
+s32 fe_cd_labels_cb(Blit * a0)
 {
     return (s32)fe_cd_labels(a0);
 }
-static s32 nat_cb_fe_cd_names(Blit * a0)
+s32 fe_cd_names_cb(Blit * a0)
 {
     return (s32)fe_cd_names(a0);
 }
-static s32 nat_cb_fe_td_venue_box(Blit * a0)
+s32 fe_td_venue_box_cb(Blit * a0)
 {
     return (s32)fe_td_venue_box(a0);
 }
-static s32 nat_cb_fe_td_arrow(Blit * a0)
+s32 fe_td_arrow_cb(Blit * a0)
 {
     return (s32)fe_td_arrow(a0);
 }
-static s32 nat_cb_fe_td_text(Blit * a0)
+s32 fe_td_text_cb(Blit * a0)
 {
     return (s32)fe_td_text(a0);
 }
-static s32 nat_cb_pp_fe_records_page(Blit * a0)
+s32 pp_fe_records_page_cb(Blit * a0)
 {
     return (s32)pp_fe_records_page(a0);
 }
-static s32 nat_cb_pp_hud_time_remaining_clock(Blit * a0)
+s32 pp_hud_time_remaining_clock_cb(Blit * a0)
 {
     return (s32)pp_hud_time_remaining_clock(nat_map_n64(a0));
 }
-static s32 nat_cb_pp_AnimateShifter(Blit * a0)
+s32 pp_AnimateShifter_cb(Blit * a0)
 {
     return (s32)pp_AnimateShifter(nat_map_n64(a0));
 }
-static s32 nat_cb_pp_AnimateSpeed(Blit * a0)
+s32 pp_AnimateSpeed_cb(Blit * a0)
 {
     return (s32)pp_AnimateSpeed(nat_map_n64(a0));
 }
-static s32 nat_cb_pp_audio_options_boxes_create_once(Blit * a0)
+s32 pp_audio_options_boxes_create_once_cb(Blit * a0)
 {
     return (s32)pp_audio_options_boxes_create_once(nat_map_n64(a0));
 }
-static s32 nat_cb_pp_title_text_draw(Blit * a0)
+s32 pp_title_text_draw_cb(Blit * a0)
 {
     return (s32)pp_title_text_draw(nat_map_n64(a0));
 }
-static s32 nat_cb_pp_callback_return_true(Blit * a0)
+s32 pp_callback_return_true_cb(Blit * a0)
 {
     return (s32)pp_callback_return_true(nat_map_n64(a0));
 }
-static s32 nat_cb_pp_postrace_screen_draw(Blit * a0)
+s32 pp_postrace_screen_draw_cb(Blit * a0)
 {
     return (s32)pp_postrace_screen_draw(nat_map_n64(a0));
 }
-static s32 nat_cb_pp_results_order_build(Blit * a0)
+s32 pp_results_order_build_cb(Blit * a0)
 {
     return (s32)pp_results_order_build(nat_map_n64(a0));
 }
-static s32 nat_cb_pp_hud_finish_panel_anim(Blit * a0)
+s32 pp_hud_finish_panel_anim_cb(Blit * a0)
 {
     return (s32)pp_hud_finish_panel_anim(nat_map_n64(a0));
 }
-static s32 nat_cb_pp_hud_lap_counter_anim(Blit * a0)
+s32 pp_hud_lap_counter_anim_cb(Blit * a0)
 {
     return (s32)pp_hud_lap_counter_anim(nat_map_n64(a0));
 }
-static s32 nat_cb_pp_AnimateWrongWay(Blit * a0)
+s32 pp_AnimateWrongWay_cb(Blit * a0)
 {
     return (s32)pp_AnimateWrongWay(nat_map_n64(a0));
 }
-static s32 nat_cb_pp_notice_box_create_once(Blit * a0)
+s32 pp_notice_box_create_once_cb(Blit * a0)
 {
     return (s32)pp_notice_box_create_once(nat_map_n64(a0));
 }
-static s32 nat_cb_pp_options_screen_draw(Blit * a0)
+s32 pp_options_screen_draw_cb(Blit * a0)
 {
     return (s32)pp_options_screen_draw(nat_map_n64(a0));
 }
-static s32 nat_cb_rdl_hud_race_clock(Blit * a0)
+s32 rdl_hud_race_clock_cb(Blit * a0)
 {
     return (s32)rdl_hud_race_clock(nat_map_n64(a0));
 }
-static s32 nat_cb_fe_cir_draw(Blit * a0)
+s32 fe_cir_draw_cb(Blit * a0)
 {
     return (s32)fe_cir_draw(nat_map_n64(a0));
 }
-static s32 nat_cb_fe_startup_text(Blit * a0)
+s32 fe_startup_text_cb(Blit * a0)
 {
     return (s32)fe_startup_text(nat_map_n64(a0));
 }
-static s32 nat_cb_fe_menu_screen(Blit * a0)
+s32 fe_menu_screen_cb(Blit * a0)
 {
     return (s32)fe_menu_screen(nat_map_n64(a0));
 }
-static s32 nat_cb_fe_after_title_text(Blit * a0)
+s32 fe_after_title_text_cb(Blit * a0)
 {
     return (s32)fe_after_title_text(nat_map_n64(a0));
 }
-static s32 nat_cb_fe_pak_check_text(Blit * a0)
+s32 fe_pak_check_text_cb(Blit * a0)
 {
     return (s32)fe_pak_check_text(nat_map_n64(a0));
 }
-static s32 nat_cb_hud_place_counter_draw(Blit * a0)
+s32 hud_place_counter_draw_cb(Blit * a0)
 {
     return (s32)hud_place_counter_draw();
 }
-static s32 nat_cb_battle_stunt_hud(Blit * a0)
+s32 battle_stunt_hud_cb(Blit * a0)
 {
     return (s32)battle_stunt_hud();
 }
-static s32 nat_cb_battle_ammo_hud(Blit * a0)
+s32 battle_ammo_hud_cb(Blit * a0)
 {
     return (s32)battle_ammo_hud();
 }
-static s32 nat_cb_battle_scoreboard_hud(Blit * a0)
+s32 battle_scoreboard_hud_cb(Blit * a0)
 {
     return (s32)battle_scoreboard_hud();
 }
-static void nat_cb_car_light_tex_select(CarSlot * a0, s16 a1)
+void car_light_tex_select_cb(CarSlot * a0, s16 a1)
 {
     car_light_tex_select(a0, a1);
 }
-static void nat_cb_rf_car_quad(CarSlot * a0, s16 a1)
+void rf_car_quad_cb(CarSlot * a0, s16 a1)
 {
     rf_car_quad(a0, a1);
 }
-static void nat_cb_battle_player_hud(CarSlot * a0, s16 a1)
+void battle_player_hud_cb(CarSlot * a0, s16 a1)
 {
     battle_player_hud(a0, a1);
 }
@@ -231,77 +234,79 @@ const NatCallback nat_callbacks[] = {
     { 0x8008BB8Cu, (NatAnyFn)pp_car_spark_update_tire0 },
     { 0x8008BC94u, (NatAnyFn)pp_car_spark_update_tire3 },
     { 0x8008BD9Cu, (NatAnyFn)pp_car_spark_update_tire1 },
-    { 0x8008BEA4u, (NatAnyFn)nat_cb_car_light_tex_select },
-    { 0x8008C884u, (NatAnyFn)nat_cb_rf_car_quad },
+    { 0x8008BEA4u, (NatAnyFn)car_light_tex_select_cb },
+    { 0x8008C884u, (NatAnyFn)rf_car_quad_cb },
     { 0x8008D120u, (NatAnyFn)car_shadow_quad_update },
     { 0x8008D93Cu, (NatAnyFn)pp_anim_state_update },
     { 0x80091874u, (NatAnyFn)car_anim_slot_update },
     { 0x800924F4u, (NatAnyFn)pp_car_visuals_update },
     { 0x80093B20u, (NatAnyFn)pp_car_draw_cb },
-    { 0x800EEDB0u, (NatAnyFn)nat_cb_pp_hud_time_remaining_clock },
-    { 0x800EF288u, (NatAnyFn)nat_cb_pp_AnimateShifter },
+    { 0x80094FE8u, (NatAnyFn)pp_blit_controllers_present_update },
+    { 0x800EEDB0u, (NatAnyFn)pp_hud_time_remaining_clock_cb },
+    { 0x800EF288u, (NatAnyFn)pp_AnimateShifter_cb },
     { 0x800EF62Cu, (NatAnyFn)pp_AnimateTach },
-    { 0x800EF8F4u, (NatAnyFn)nat_cb_pp_AnimateSpeed },
+    { 0x800EF8F4u, (NatAnyFn)pp_AnimateSpeed_cb },
     { 0x800EFEA8u, (NatAnyFn)pp_hud_speed_bg_anim },
-    { 0x800FECA4u, (NatAnyFn)nat_cb_pp_audio_options_boxes_create_once },
+    { 0x800FECA4u, (NatAnyFn)pp_audio_options_boxes_create_once_cb },
     { 0x800FF298u, (NatAnyFn)pp_audio_options_draw },
     { 0x800FF724u, (NatAnyFn)pp_results_menu_row_blit_update },
     { 0x80100564u, (NatAnyFn)pp_results_player_panel_anim },
-    { 0x80100B8Cu, (NatAnyFn)nat_cb_pp_title_text_draw },
-    { 0x80100D24u, (NatAnyFn)nat_cb_pp_callback_return_true },
+    { 0x80100B8Cu, (NatAnyFn)pp_title_text_draw_cb },
+    { 0x80100D24u, (NatAnyFn)pp_callback_return_true_cb },
     { 0x80100D30u, (NatAnyFn)pp_callback_init },
-    { 0x80105480u, (NatAnyFn)nat_cb_pp_postrace_screen_draw },
-    { 0x80105B74u, (NatAnyFn)nat_cb_pp_results_order_build },
+    { 0x80105480u, (NatAnyFn)pp_postrace_screen_draw_cb },
+    { 0x80105B74u, (NatAnyFn)pp_results_order_build_cb },
     { 0x80105DA8u, (NatAnyFn)pp_hud_crossbones_anim },
-    { 0x80105EA8u, (NatAnyFn)nat_cb_pp_hud_finish_panel_anim },
+    { 0x80105EA8u, (NatAnyFn)pp_hud_finish_panel_anim_cb },
     { 0x80106874u, (NatAnyFn)pp_hud_rumble_insert_prompt },
     { 0x80106B3Cu, (NatAnyFn)pp_hud_player_name_anim },
     { 0x80106D94u, (NatAnyFn)pp_hud_odometer_anim },
     { 0x801073D8u, (NatAnyFn)pp_hud_elapsed_bg_anim },
-    { 0x8010761Cu, (NatAnyFn)nat_cb_rdl_hud_race_clock },
-    { 0x80107AF4u, (NatAnyFn)nat_cb_hud_place_counter_draw },
-    { 0x80107EDCu, (NatAnyFn)nat_cb_pp_hud_lap_counter_anim },
+    { 0x8010761Cu, (NatAnyFn)rdl_hud_race_clock_cb },
+    { 0x80107AF4u, (NatAnyFn)hud_place_counter_draw_cb },
+    { 0x80107EDCu, (NatAnyFn)pp_hud_lap_counter_anim_cb },
     { 0x80108154u, (NatAnyFn)pp_hud_laptime_box_anim },
     { 0x801084D4u, (NatAnyFn)pp_hud_laptime_popup_anim },
-    { 0x80108AB0u, (NatAnyFn)nat_cb_pp_AnimateWrongWay },
+    { 0x80108AB0u, (NatAnyFn)pp_AnimateWrongWay_cb },
     { 0x80108DA8u, (NatAnyFn)pp_AnimateRadar },
     { 0x80108F40u, (NatAnyFn)pp_AnimateTraffic },
     { 0x80109468u, (NatAnyFn)pp_AnimateTrackMap },
     { 0x80109A60u, (NatAnyFn)pp_AnimateDot },
     { 0x80109F54u, (NatAnyFn)pp_AnimateFlag },
     { 0x8010A53Cu, (NatAnyFn)pp_attract_text_draw },
-    { 0x8010AEACu, (NatAnyFn)nat_cb_pp_options_screen_draw },
+    { 0x8010AEACu, (NatAnyFn)pp_options_screen_draw_cb },
     { 0x8010B528u, (NatAnyFn)pp_struct_callback_init },
     { 0x8010B560u, (NatAnyFn)pp_blit_hide_callback },
     { 0x8010B5D0u, (NatAnyFn)pp_battle_round_text_draw },
     { 0x8010B7FCu, (NatAnyFn)pp_pause_menu_draw },
     { 0x8010B9C8u, (NatAnyFn)pp_pause_confirm_draw },
     { 0x8010BC84u, (NatAnyFn)pp_pause_rumble_draw },
-    { 0x8010E8B4u, (NatAnyFn)nat_cb_pp_notice_box_create_once },
+    { 0x8010E8B4u, (NatAnyFn)pp_notice_box_create_once_cb },
     { 0x8010F218u, (NatAnyFn)fe_video_draw },
-    { 0x8038AA8Cu, (NatAnyFn)nat_cb_battle_player_hud },
-    { 0x80392894u, (NatAnyFn)nat_cb_battle_stunt_hud },
+    { 0x8038AA8Cu, (NatAnyFn)battle_player_hud_cb },
+    { 0x80392894u, (NatAnyFn)battle_stunt_hud_cb },
     { 0x80392FE4u, (NatAnyFn)battle_healthbar },
-    { 0x80393518u, (NatAnyFn)nat_cb_battle_ammo_hud },
-    { 0x803936A8u, (NatAnyFn)nat_cb_battle_scoreboard_hud },
-    { 0x803A3A6Cu, (NatAnyFn)nat_cb_fe_cd_colour },
-    { 0x803A3DA4u, (NatAnyFn)nat_cb_fe_cd_bars },
-    { 0x803A4134u, (NatAnyFn)nat_cb_fe_cd_cells },
-    { 0x803A4340u, (NatAnyFn)nat_cb_fe_cd_labels },
-    { 0x803A44FCu, (NatAnyFn)nat_cb_fe_cd_names },
+    { 0x80393518u, (NatAnyFn)battle_ammo_hud_cb },
+    { 0x803936A8u, (NatAnyFn)battle_scoreboard_hud_cb },
+    { 0x803A3A6Cu, (NatAnyFn)fe_cd_colour_cb },
+    { 0x803A3DA4u, (NatAnyFn)fe_cd_bars_cb },
+    { 0x803A4134u, (NatAnyFn)fe_cd_cells_cb },
+    { 0x803A4340u, (NatAnyFn)fe_cd_labels_cb },
+    { 0x803A44FCu, (NatAnyFn)fe_cd_names_cb },
     { 0x803A5358u, (NatAnyFn)fe_md_cheats_draw },
-    { 0x803A5948u, (NatAnyFn)nat_cb_fe_cir_draw },
-    { 0x803A6A28u, (NatAnyFn)nat_cb_fe_startup_text },
+    { 0x803A5948u, (NatAnyFn)fe_cir_draw_cb },
+    { 0x803A6A28u, (NatAnyFn)fe_startup_text_cb },
     { 0x803A6B50u, (NatAnyFn)fe_md_mode_draw },
     { 0x803A7918u, (NatAnyFn)fe_pak_draw },
     { 0x803A9EECu, (NatAnyFn)fe_md_players_draw },
-    { 0x803AD57Cu, (NatAnyFn)nat_cb_pp_fe_records_page },
-    { 0x803AE1C0u, (NatAnyFn)nat_cb_fe_menu_screen },
-    { 0x803AE51Cu, (NatAnyFn)nat_cb_fe_after_title_text },
-    { 0x803AE63Cu, (NatAnyFn)nat_cb_fe_td_venue_box },
-    { 0x803AE940u, (NatAnyFn)nat_cb_fe_td_arrow },
-    { 0x803AECE4u, (NatAnyFn)nat_cb_fe_td_text },
-    { 0x803AF744u, (NatAnyFn)nat_cb_fe_pak_check_text },
+    { 0x803AD57Cu, (NatAnyFn)pp_fe_records_page_cb },
+    { 0x803AE1C0u, (NatAnyFn)fe_menu_screen_cb },
+    { 0x803AE51Cu, (NatAnyFn)fe_after_title_text_cb },
+    { 0x803AE63Cu, (NatAnyFn)fe_td_venue_box_cb },
+    { 0x803AE940u, (NatAnyFn)fe_td_arrow_cb },
+    { 0x803AECE4u, (NatAnyFn)fe_td_text_cb },
+    { 0x803AF744u, (NatAnyFn)fe_pak_check_text_cb },
+    { 0x807E0F00u, (NatAnyFn)online_draw },
     { 0, 0 }
 };
-const unsigned nat_ncallbacks = 76;
+const unsigned nat_ncallbacks = 78;

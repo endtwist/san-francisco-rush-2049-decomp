@@ -70,12 +70,12 @@ void pp_car_scene_slots_init(s16 slot)
             dst->palette_hi[i] = unk_8011B5AC[i];
         }
     }
-    table[0].cb = 0x8008BEA4u;
+    table[0].cb = car_light_tex_select_cb;
     table[0].index = slot;
     i = 0;
     do {
         table[6 + i].state = i;
-        table[6 + i].cb = 0x8008D93Cu;
+        table[6 + i].cb = pp_anim_state_update;
         table[6 + i].index = slot;
         table[6 + i].idx = 0;
         table[6 + i].time = race_clock;

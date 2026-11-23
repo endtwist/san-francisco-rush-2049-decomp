@@ -73,7 +73,7 @@ def lib_sources():
     return s
 
 PROD = set()
-GENERATED = {'game/native/types.h', 'game/native/native_layout.c'}
+GENERATED = {'game/native/nat_callbacks.c', 'game/native/nat_callbacks.h', 'game/native/types.h', 'game/native/native_layout.c'}
 def init(root):
     """set ROOT / G, build the macrocall pattern from rom_calls.h and the production source set; every function below needs it"""
     global ROOT, G, PROD

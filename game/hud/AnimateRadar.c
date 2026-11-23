@@ -16,7 +16,7 @@
 #include "native/nat_idx.h"
 #include "rom_calls.h"
 #include "hud/blit_native.h"
-void pp_RenameBlit(Blit *blit, u32 name, s32 preserve);
+void pp_RenameBlit(Blit *blit, const u8 *name, s32 preserve);
 
 #define TEXT_RADAR_TEXTURE 0x98 /* offset in hud_text of the radar texture name for two or more players */
 
@@ -30,7 +30,7 @@ s32 pp_AnimateRadar(Blit *node)
 
     index = (s32)node->anim_id;
     if (index >= nplayers || (gstate & 8) || track_801527A4.nslots < 2) {
-        node->anim_func = 0;
+        node->anim_func = NULL;
         if (node->hide != 1) {
             node->hide = 1;
             pp_UpdateBlit(node);
@@ -50,7 +50,7 @@ s32 pp_AnimateRadar(Blit *node)
     node->x = (s16)anchor->x[nat_idx(index, 4)];
     node->y = (s16)anchor->y[index];
     if (nplayers >= 2) {
-        pp_RenameBlit(node, nat_map_n64(&hud_text[TEXT_RADAR_TEXTURE]), 0);
+        pp_RenameBlit(node, &hud_text[TEXT_RADAR_TEXTURE], 0);
         node->alpha = 96;
     }
     pp_UpdateBlit(node);

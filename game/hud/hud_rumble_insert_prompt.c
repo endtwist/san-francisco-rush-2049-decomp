@@ -69,7 +69,7 @@ s32 pp_hud_rumble_insert_prompt(Blit *blt)
     }
     result = 1;
     if (gstate & 4194304) {
-        blt->anim_func = 0;
+        blt->anim_func = NULL;
         if (blt->hide != 1) {
             blt->hide = 1;
             pp_UpdateBlit(blt);

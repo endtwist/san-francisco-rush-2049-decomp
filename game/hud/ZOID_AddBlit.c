@@ -13,9 +13,9 @@
 #include "native/types.h"
 #include "native/nat.h"
 
-s32 ZOID_AddBlit(s16 model, u32 tex, u32 pal, s16 x, s32 y, s32 w, s32 h);
+s32 ZOID_AddBlit(s16 model, NlTexture *tex, void *pal, s16 x, s32 y, s32 w, s32 h);
 
-s32 ZOID_AddBlit(s16 model, u32 tex, u32 pal, s16 x, s32 y, s32 w, s32 h)
+s32 ZOID_AddBlit(s16 model, NlTexture *tex, void *pal, s16 x, s32 y, s32 w, s32 h)
 {
     s32 count = ui_801613AC.sprite_count;
     s32 slot;
@@ -53,7 +53,7 @@ s32 ZOID_AddBlit(s16 model, u32 tex, u32 pal, s16 x, s32 y, s32 w, s32 h)
 PPRet pp_thunk_ZOID_AddBlit(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)ZOID_AddBlit((s16)a[0].v.i, a[1].v.i, a[2].v.i, (s16)a[3].v.i, (s32)a[4].v.i, (s32)a[5].v.i, (s32)a[6].v.i);
+    r.i = (u32)ZOID_AddBlit((s16)a[0].v.i, (NlTexture *)nat_ptr(a[1].v.i), nat_ptr(a[2].v.i), (s16)a[3].v.i, (s32)a[4].v.i, (s32)a[5].v.i, (s32)a[6].v.i);
     return r;
 }
 const PPPortInfo pp_info_ZOID_AddBlit = { "ZOID_AddBlit", 0x800A79F4u, "iiiiiii", 'i', 32, pp_thunk_ZOID_AddBlit, 'g' };

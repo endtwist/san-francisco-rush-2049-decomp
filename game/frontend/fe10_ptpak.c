@@ -27,7 +27,7 @@
  *
  * Native: ordinary C over the native state. The screen's state is fe_pak_overlay / fe_pak_page / fe_pak_list (heap_types.spec), the notes are PakNoteHandle -> PakNote (name, ext_name + 1 the extension
  * string), the controller state paks[port], the language strings entries of the language tables, the text buffers local arrays, and every native callee is called directly. The text formats are C literals, the blit
- * descriptor of the screen a local MultiBlit whose callback word is the registry address of fe_pak_draw. What stays in terms of N64 addresses: the libultra pak calls of pak_note_open
+ * descriptor of the screen a local BlitDescriptor whose callback is fe_pak_draw. What stays in terms of N64 addresses: the libultra pak calls of pak_note_open
  * (the pfs object is embedded in paks[port]: its address and the file-state slots are given to the calls that still take addresses), the heap image of a note
  * (the handle slot and payload words of the native heap), the file name and extension of the file-state slots (bytes with no native member, read and written in windows), and the ghost save header word
  * (ghost_save_header, the header the results screen reads).
@@ -48,22 +48,6 @@
 
 typedef s32 (*NatPromptPollFn)(void);
 typedef struct ListHead { u8 indirect; u8 doubly; u32 count; void *head; void *tail; } ListHead;
-/* one descriptor of the table NewMultiBlit reads (36 bytes in the resource) */
-typedef struct MultiBlit {
-    u32 texname;
-    s16 dulx;
-    s16 duly;
-    s16 width;
-    s16 height;
-    s16 top;
-    s16 bot;
-    s16 left;
-    s16 right;
-    u32 zdepth;
-    u32 alpha;
-    u32 animfunc;
-    u32 animid;
-} MultiBlit;
 
 void pp_text_draw(s16 x, s16 y, const u8 *object);
 void pp_text_draw_wrapped(s16 x, s16 y, s16 width, s16 height, s16 page, s16 skip_lines, u8 *str);
@@ -85,7 +69,7 @@ void pp_set_next_game_state(s32 arg0);
 void pp_view_frame_quads_create(void);
 void pp_view_frame_quads_free(void);
 void pp_player_state_set(s32 player, s32 value);
-Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const MultiBlit *mblit, s16 nblits);
+Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits);
 void RemoveBlit(Blit *blit);
 void pp_prompt_box_update(s32 player, s8 *flag_a, s8 *flag_b, s8 *done, NatPromptPollFn poll);
 void prompt_box_open(s32 player, s32 mode, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
@@ -356,12 +340,12 @@ void fe_pak_ctrl_input(void)
 void fe_pak_screen(void)
 {
     if (fe_pak_overlay.set_up == 0) {
-        MultiBlit desc;
+        BlitDescriptor desc;
 
         memset(&desc, 0, sizeof desc);
-        desc.texname = 0xFFFFFFFFu;
+        desc.texname = NAT_PTR_NONE;
         desc.top = desc.bot = desc.left = desc.right = -1;
-        desc.animfunc = e_draw.addr;
+        desc.animfunc = fe_pak_draw;
         fe_pak_set_page(PAGE_CONTROLLERS);
         if (gstate & 0x7C03FFFEu)
             pp_view_frame_quads_create();

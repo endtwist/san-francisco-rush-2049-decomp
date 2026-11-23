@@ -425,15 +425,16 @@ static inline void nat_scene_open(NatScene *s)
         memset(need_tex, 0, sizeof need_tex);
         memset(need_pal, 0, sizeof need_pal);
         for (i = 0; i < ui_801613AC.sprite_count && i < 200; i++) {    /* the textured sprite slots (ui_frame_draw): the palette of the texture's list */
-            u32 w = input_buffer[i].tex;
             s32 ml = input_buffer[i].model >> 10 & 63;
+            u32 w;
             u32 hdr;
             s32 pi;
 
-            if (w == 0 || (ui_sprites[i].flags & 0x80u) || ui_sprites[i].hidden)
+            if (input_buffer[i].tex == NULL || (ui_sprites[i].flags & 0x80u) || ui_sprites[i].hidden)
                 continue;
-            if (input_buffer[i].pal != 0)
+            if (input_buffer[i].pal != NULL)
                 continue;
+            w = nat_map_n64(input_buffer[i].tex);
             hdr = nat_word_get(w + 0x14);
             pi = (s16)hdr;
             if (pi >= 0 && pi + 1 > need_pal[ml])
@@ -609,12 +610,12 @@ static inline void nat_scene_sprites(NatScene *s)
 
         if ((ui_sprites[i].flags & 0x80u) || ui_sprites[i].hidden)
             continue;
-        if (e->tex != 0) {
-            nat_scene_at(s, e->tex, 36, (u32)sizeof(NlTexture), nat_fill_tex);
-            if (e->pal != 0)
-                nat_scene_at(s, e->pal, 24, (u32)sizeof(NlPalette), nat_fill_palette);
-        } else if (e->pal != 0) {
-            nat_scene_at(s, e->pal, 8, 8, nat_fill_bytes8);
+        if (e->tex != NULL) {
+            nat_scene_at(s, nat_map_n64(e->tex), 36, (u32)sizeof(NlTexture), nat_fill_tex);
+            if (e->pal != NULL)
+                nat_scene_at(s, nat_map_n64(e->pal), 24, (u32)sizeof(NlPalette), nat_fill_palette);
+        } else if (e->pal != NULL) {
+            nat_scene_at(s, nat_map_n64(e->pal), 8, 8, nat_fill_bytes8);
         }
     }
 }

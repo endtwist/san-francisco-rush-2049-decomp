@@ -102,6 +102,8 @@ global unk_80146119 0x80146119 u8
 # to be removed. A car slot callback (CarSlot.cb) is called with the slot and the operation (0: hide what the slot shows, 1: update).
 fntype BlitFn s32 (Blit *blit)
 fntype CarSlotFn void (CarSlot *slot, s16 op)
+callback BlitFn 0x80094FE8 pp_blit_controllers_present_update
+callback BlitFn 0x807E0F00 online_draw
 callback BlitFn 0x800EF62C pp_AnimateTach
 callback BlitFn 0x800EFEA8 pp_hud_speed_bg_anim
 callback BlitFn 0x800FF298 pp_audio_options_draw
@@ -184,8 +186,8 @@ callback CarSlotFn 0x8038AA8C battle_player_hud void (CarSlot *rec, s32 alive)
 #   Blit: one HUD element object of the pool at 0x80146210, 64 bytes each, 200 of them (hud_obj_pool_init; blit_pool at 0x80149450
 #   lists them). Field names: names/rec_fields.tsv (rec13) and the Blit.* names of the ported code; unk_NN where there is none.
 struct Blit 64
-  name         0  u32
-  image        4  u32
+  name         0  ptr u8
+  image        4  ptr
   info         8  ptr heap_80097798_16416
   tex_index   12  u16
   x           14  s16
@@ -211,9 +213,18 @@ struct Blit 64
 root blits 0x80146210 Blit 200
 #   the procedural blit (name -1) holds its draw function in the word of `info`
 fnalt Blit 8 draw BlitFn
+#   Blit.name: the texture name (a string; 0: an empty blit; NAT_PTR_NONE (-1): a procedural blit that draws itself). Blit.image: the record the blit is drawn
+#   from, by kind: the colour (4 bytes RGBA) of an empty or filled blit, the blit itself or the record of a procedural blit
+#   the colours of the boot data that the blit callbacks callback_init, struct_callback_init and blit_hide_callback give a blit as its image
+extend unk_801146EC
+  blit_color 16 u8[4]
+#   the descriptor of the results menu's blit (finish_state_alt.c): the model held its 36 bytes as members of unk_801146EC
+global results_menu_blit 0x80114700 BlitDescriptor
+array blit_color_struct 0x80116DE0 u8 4 fixed
+array blit_color_shown 0x80117358 u8 4 fixed
 #   the draw slot of a blit (input_buffer, UpdateBlit): the word of `pal` is a palette or colour record, for a draw-function slot the blit; the word of `tex` is
 #   a texture record or, for a slot with ui_sprites flag 0x80, the draw function of the blit
-ptrfield input_buffer_t 0 u8
+ptrfield input_buffer_t 0 void
 ptrfield input_buffer_t 4 ext:NlTexture
 fnalt input_buffer_t 4 draw BlitFn
 ptrfield blit_pool_t 0 Blit
@@ -3008,7 +3019,7 @@ global mainui_blit 0x80113ED8 ptr
 ptrglobal mainui_blit Blit
 #   the descriptor NewMultiBlit reads (ROM data): 36 bytes
 struct BlitDesc 36
-  texname 0 u32
+  texname 0 ptr u8
   dulx    4 s16
   duly    6 s16
   width   8 s16
@@ -3255,7 +3266,7 @@ count arr_80111648 65
 count arr_8011168C 65
 #   (also L05) one 36-byte descriptor of a blit group (NewMultiBlit); the car-select screen's group is 38 of them
 struct BlitDescriptor 36
-  texname  0  u32
+  texname  0  ptr u8
   dulx     4  s16
   duly     6  s16
   width    8  s16

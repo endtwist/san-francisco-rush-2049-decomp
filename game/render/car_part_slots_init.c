@@ -18,7 +18,7 @@ void car_part_slots_init(s16 idx);
  * and the scene-node id of the part from the car's player record. */
 void car_part_slots_init(s16 idx)
 {
-    static const u32 callbacks[5] = { CAR_CB_SPARK_TIRE1, CAR_CB_SPARK_TIRE3, CAR_CB_SPARK_TIRE0, CAR_CB_SPARK_TIRE2, CAR_CB_SPARK_BOTTOM };
+    static const CarSlotFn callbacks[5] = { pp_car_spark_update_tire1, pp_car_spark_update_tire3, pp_car_spark_update_tire0, pp_car_spark_update_tire2, pp_car_spark_bottom_update };
     CarSlot *slots;
     const CarPartSlot *rec;
     s32 k;

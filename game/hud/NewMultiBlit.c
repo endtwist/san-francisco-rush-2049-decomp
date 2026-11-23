@@ -12,69 +12,20 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_thunk.h"
-#include "rom_calls.h"
 #include "hud/blit_native.h"
 
 
-Blit *pp_NewBlit(u32 owner, s32 x, s32 y);
+Blit *pp_NewBlit(const u8 *name, s32 x, s32 y);
 void pp_UpdateBlit(Blit *spr);
 void RemoveBlit(Blit *blit);
 
 
 Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits);
 
-/* the blit callbacks of the HUD: native functions of a blit that return 0 when the blit is to be removed */
-s32 pp_AnimateTach(Blit *blt);                      /* hud/AnimateTach.c */
-s32 pp_AnimateRadar(Blit *node);                    /* hud/AnimateRadar.c */
-s32 pp_AnimateTraffic(Blit *blt);                   /* hud/AnimateTraffic.c */
-s32 pp_AnimateTrackMap(Blit *blt);                  /* hud/AnimateTrackMap.c */
-s32 pp_AnimateDot(Blit *blt);                       /* hud/AnimateDot.c */
-s32 pp_AnimateFlag(Blit *blt);                      /* hud/AnimateFlag.c */
-s32 pp_hud_speed_bg_anim(Blit *obj);                /* hud/hud_speed_bg_anim.c */
-s32 pp_hud_crossbones_anim(Blit *blit);             /* hud/hud_crossbones_anim.c */
-s32 pp_hud_odometer_anim(Blit *blt);                /* hud/hud_odometer_anim.c */
-s32 pp_hud_elapsed_bg_anim(Blit *blit);             /* hud/hud_elapsed_bg_anim.c */
-s32 pp_hud_laptime_box_anim(Blit *blit);            /* hud/hud_laptime_box_anim.c */
-s32 pp_blit_controllers_present_update(Blit *spr);  /* audio/blit_controllers_present_update.c */
-s32 pp_blit_hide_callback(Blit *blt);               /* boot/blit_hide_callback.c */
-s32 blit_anim_run(Blit *blit);
-
-/* The callback word of a blit holds the game address of its function (the word is part of the state image and of the descriptor tables of the
- * game data); this table maps the words to the native functions of the HUD. */
-typedef struct BlitAnimEntry {
-    u32 word;
-    s32 (*run)(Blit *blit);
-} BlitAnimEntry;
-
-static const BlitAnimEntry blit_anims[] = {
-    { 0x80094FE8u, pp_blit_controllers_present_update },
-    { 0x800EF62Cu, pp_AnimateTach },
-    { 0x800EFEA8u, pp_hud_speed_bg_anim },
-    { 0x80105DA8u, pp_hud_crossbones_anim },
-    { 0x80106D94u, pp_hud_odometer_anim },
-    { 0x801073D8u, pp_hud_elapsed_bg_anim },
-    { 0x80108154u, pp_hud_laptime_box_anim },
-    { 0x80108DA8u, pp_AnimateRadar },
-    { 0x80108F40u, pp_AnimateTraffic },
-    { 0x80109468u, pp_AnimateTrackMap },
-    { 0x80109A60u, pp_AnimateDot },
-    { 0x80109F54u, pp_AnimateFlag },
-    { 0x8010B560u, pp_blit_hide_callback },
-};
-
-/* runs the callback of a blit once: its result is 0 when the blit is to be removed. The callbacks of the front end and the battle overlay are
- * functions of those modules and are called through the registry. */
-s32 blit_anim_run(Blit *blit)
+/* runs the callback of a blit once: its result is 0 when the blit is to be removed */
+int blit_anim_run(Blit *blit)
 {
-    u32 i;
-
-    if (blit->anim_func == 0x80100D24u)
-        return 1;                 /* callback_return_true: the blit stays */
-    for (i = 0; i < sizeof blit_anims / sizeof blit_anims[0]; i++) {
-        if (blit_anims[i].word == blit->anim_func)
-            return blit_anims[i].run(blit);
-    }
-    return (s32)pp_call_i(blit->anim_func, "i", "indirect", 1, pp_ai(nat_map_n64(blit)));
+    return blit->anim_func(blit) != 0;
 }
 
 Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits)
@@ -105,9 +56,9 @@ Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits)
         pp_UpdateBlit(curblit);
         if (d->animfunc) {
             curblit->anim_id = d->animid & 2147483647u;
-            if (d->texname == (u32)-1) {
-                curblit->info = (heap_80097798_16416 *)nat_ptr(d->animfunc);       /* a procedurally drawn blit: the function is its image */
-                curblit->image = nat_map_n64(curblit);
+            if (d->texname == NAT_PTR_NONE) {
+                curblit->draw = d->animfunc;       /* a procedurally drawn blit: the function is its image */
+                curblit->image = curblit;
                 pp_UpdateBlit(curblit);
             } else {
                 curblit->anim_func = d->animfunc;
@@ -136,7 +87,7 @@ PPRet pp_thunk_NewMultiBlit(const PPArg *a)
     for (i = 0; i < nblits; i++) {
         u32 p = a[2].v.i + 36u * (u32)i;
 
-        table[i].texname = nt_rd32(p + 0);
+        table[i].texname = (u8 *)nat_map_host(nt_rd32(p + 0));
         table[i].dulx = (s16)nt_rd16(p + 4);
         table[i].duly = (s16)nt_rd16(p + 6);
         table[i].width = (s16)nt_rd16(p + 8);
@@ -147,7 +98,9 @@ PPRet pp_thunk_NewMultiBlit(const PPArg *a)
         table[i].right = (s16)nt_rd16(p + 18);
         table[i].zdepth = nt_rd32(p + 20);
         table[i].alpha = nt_rd32(p + 24);
-        table[i].animfunc = nt_rd32(p + 28);
+        table[i].animfunc = (BlitFn)nat_callback_of(nt_rd32(p + 28));
+        if (table[i].animfunc == NULL && nt_rd32(p + 28) != 0)
+            pp_fault("NewMultiBlit: the callback word is no function of nat_callbacks", nt_rd32(p + 28));
         table[i].animid = nt_rd32(p + 32);
     }
     r.i = nat_map_n64(pp_NewMultiBlit((s16)a[0].v.i, (s16)a[1].v.i, table, nblits));
