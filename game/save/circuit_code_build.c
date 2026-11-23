@@ -13,7 +13,7 @@
  * ROM: 0x800F42C8 (240 bytes)
  * Native: the player's profile is the ProfileOwner chain of native/profile_types.h that the thunk builds from players[current].handle_48 (the original
  * indexed the table of four with the current-player byte unchecked: a byte past 3 is a fault); the session block is NlProfile.session (b8, b5, b9, w12, b7), the six
- * ranking entries are gShadowTextureId[k].h2; the bit writers and the string encoder are callees that still take their arguments as N64 addresses and words.
+ * ranking entries are gShadowTextureId[k].h2; the bit writers and the string encoder (pp_code_string_encode, which gets the output buffer) are called directly.
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -26,9 +26,11 @@
 s32 pp_code_bits_write(u32 value, u32 nbits);
 s32 pp_code_bits_begin(u32 a, u32 b);
 
-void pp_circuit_code_build(s32 arg0, const ProfileOwner *owner);
+void pp_code_string_encode(u8 *out);
 
-void pp_circuit_code_build(s32 arg0, const ProfileOwner *owner)
+void pp_circuit_code_build(u8 *out, const ProfileOwner *owner);
+
+void pp_circuit_code_build(u8 *out, const ProfileOwner *owner)
 {
     const NlProfSession *session = &owner->object->resource->fields->session;
     s32 i;
@@ -43,13 +45,13 @@ void pp_circuit_code_build(s32 arg0, const ProfileOwner *owner)
     pp_code_bits_write(session->b7, 3u);
     for (i = 0; i < 6; i++)
         pp_code_bits_write(gShadowTextureId[i].h2, 9u);
-    code_string_encode(arg0);
+    pp_code_string_encode(out);
 }
 
 PPRet pp_thunk_circuit_code_build(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_circuit_code_build((s32)a[0].v.i, nat_profile_owner_view(nat_map_n64(NAT_AT(players, unk_801543D4).handle_48)));
+    pp_circuit_code_build((u8 *)nat_ptr(a[0].v.i), nat_profile_owner_view(nat_map_n64(NAT_AT(players, unk_801543D4).handle_48)));
     return r;
 }
 const PPPortInfo pp_info_circuit_code_build = { "circuit_code_build", 0x800F42C8u, "i", 'v', 32, pp_thunk_circuit_code_build, 'g' };

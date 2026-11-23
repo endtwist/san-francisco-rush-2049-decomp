@@ -16,9 +16,11 @@
 #include "native/nat.h"
 #include "native/nat_host.h"
 #include "native/nat_ghost.h"
+#include "native/nat_bounds.h"
 #include "rom_calls.h"
 
 void pp_ghost_entry_images_release(PakEntrySlot *h);
+void pp_heap_poison(u32 address, u32 size);
 
 /* heap_find @ 0x80095F8C (this file's private copy): the last heap on the chain whose [first block, end) holds addr */
 static Heap *heap_find_in(u32 addr)
@@ -70,7 +72,7 @@ static void heap_free_here(u32 address, s32 tag)
     Block *next;
     Block *prev;
 
-    heap_poison(nat_obj_n64(block) + 32, block->size);
+    pp_heap_poison(nat_obj_n64(block) + 32, block->size);
     if (block->owner != NULL)
         nat_poke_u32(nat_map_n64(block->owner), 0);
     next = block->next;
@@ -85,7 +87,7 @@ static void heap_free_here(u32 address, s32 tag)
             u32 header = nat_obj_n64(next);
 
             nat_obj_free(next);
-            heap_poison(header, 32);
+            pp_heap_poison(header, 32);
         }
     }
     prev = block->prev;
@@ -104,20 +106,15 @@ static void heap_free_here(u32 address, s32 tag)
             u32 header = nat_obj_n64(block);
 
             nat_obj_free(block);
-            heap_poison(header, 32);
+            pp_heap_poison(header, 32);
         }
     }
 }
 
-/* The seat records of a pak's state (PakState +100, 40 bytes each, busy flag at +34 of a record) have no members in the model: the flag is the byte
- * at 0x80144030 + 772 * port + 100 + 40 * file + 34, cleared through the word accessors of the state. */
+/* the busy flag of a file entry of the pak's state */
 static void pak_seat_busy_clear(u32 port, u32 file)
 {
-    u32 addr = 0x80144030u + port * 772u + 100u + file * 40u + 34u;
-    u32 shift = 24u - 8u * (addr & 3u);
-    u32 word = nat_peek_u32(addr & ~3u);
-
-    nat_poke_u32(addr & ~3u, word & ~(0xFFu << shift));
+    NAT_AT(NAT_AT(paks, port).file_busy, file) = 0;
 }
 
 /* pak_note_image_free @ 0x800A25C0 (private copy): frees the image block held in word +72 of the note `h` names and clears the pak seat's busy flag */
