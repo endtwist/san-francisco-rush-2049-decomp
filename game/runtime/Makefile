@@ -39,7 +39,7 @@ AR      ?= ar
 # -fwrapv: N64 integer overflow wraps. -ffp-contract=off: R4300 has no FMA.
 # -fno-strict-aliasing: memcpy-punned float/int in the mirror accessors.
 PP_CFLAGS ?= -O2 -std=gnu11 -fwrapv -ffp-contract=off -fno-strict-aliasing -w
-PP_CFLAGS += -I$(ROOT) -I$(GC)/core -I$(GC)
+PP_CFLAGS += -I$(ROOT) -I$(ROOT)/test -I$(GC)/core -I$(GC)
 HOST_CFLAGS ?= -O2 -std=c11 -ffp-contract=off -Wall -Wextra -Wno-unused-parameter -I$(ROOT) -I$(GC)/core -I$(GC)
 # hand adapters: gnu11 (lanes may #include hand ports that use statement expressions)
 HAND_CFLAGS ?= -O2 -std=gnu11 -fwrapv -ffp-contract=off -fno-strict-aliasing -Wall -Wextra -Wno-unused-parameter -I$(ROOT) -I$(GC)/core -I$(GC)
@@ -126,7 +126,7 @@ GCLIB := $(GCB)/lib/libgamecore.a
 # the boot spine (hand-written, libgamecore.a), the host core without the reference kernel (os_shim.c), and the platform kernel
 # (nat_platform.c, nat_hw.c: also in the library; the object named on the command line wins)
 BOOT_NAMES := boot_os boot_pak boot_pfs boot_pfs_rom boot_res boot_spine boot_inflate boot_sched boot_libultra boot_vi boot_gfx boot_overlay boot_frontend boot_menu boot_players boot_mode boot_adapters boot_online
-PROD_LINK_DEPS := $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(addprefix $(GC)/boot/,$(addsuffix .c,$(BOOT_NAMES))) $(GC)/core/core.c $(GC)/native/nat_platform.c $(GC)/native/nat_hw.c)
+PROD_LINK_DEPS := $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(addprefix $(GC)/boot/,$(addsuffix .c,$(BOOT_NAMES))) $(GC)/core/core.c $(GC)/core/pi_map.c $(GC)/native/nat_platform.c $(GC)/native/nat_hw.c)
 $(BUILD)/host/boot/%.o: HOST_CFLAGS += -std=gnu11 -fwrapv -fno-strict-aliasing -I$(GC)/boot
 $(BUILD)/host/native/%.o: HOST_CFLAGS += -std=gnu11 -fwrapv
 
@@ -245,8 +245,8 @@ $(BUILD)/shimcheck: $(ROOT)/shims/test_shims_prod.c $(ROOT)/shims/pp_shims.h $(L
 SHIM_ORACLE_OBJS := $(BUILD)/obj/shims/shim_oracle.o $(SHIM_OBJS) $(PORT_OBJS) \
 	$(BUILD)/obj/rt/mipsi.o $(BUILD)/obj/rt/pp_fallback_rom_shimoracle.o
 shimoracle: $(BUILD)/shim_oracle
-$(BUILD)/shim_oracle: $(SHIM_ORACLE_OBJS) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS)
-	@$(CC) -o $@ $^ -lz -lm && echo "linked $@"
+$(BUILD)/shim_oracle: $(SHIM_ORACLE_OBJS) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(GC)/core/core.c $(GC)/core/pi_map.c) $(SHIM_DEPS) $(LIB) $(GCLIB)
+	@$(CC) -o $@ $(SHIM_ORACLE_OBJS) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(GC)/core/core.c $(GC)/core/pi_map.c) $(SHIM_DEPS) $(LIB) $(GCLIB) -lz -lm -lpthread && echo "linked $@"
 
 # the oracle's port units, named as their objects are (obj/<name>.o; tools/port/mutgate.py)
 list:
