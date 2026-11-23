@@ -3,10 +3,10 @@
  *
  * Stores `count` (kept if zero), `flags` (kept if zero) and, when `indexed`, the
  * texture index `parameter` with flag 0x400. For a textured record it looks the
- * texture up (list 0x80151AE8, parameter >> 10 and & 1023, 36-byte entries) and
+ * texture up (the texture lists, parameter >> 10 and & 1023, 36-byte entries) and
  * sets each vertex's s, t to the corners of the texture, honouring the texture's
  * flip flags; vertices 4-7 of the corner table (the mirrored order) are used when
- * 0x80140A04 is nonzero and the record has flag 0x80. `positions` copies
+ * the mirror flag is nonzero and the record has flag 0x80. `positions` copies
  * x, y, z from a float triple array, times 16 (flag 0x4000: x and y copied as
  * they are, z untouched), and `color` copies one colour word into every vertex.
  * A record holds up to four 20-byte vertices from +8.

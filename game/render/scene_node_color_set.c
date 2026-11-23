@@ -2,7 +2,7 @@
  * scene_node_color_set — stores a colour word in a scene node.
  *
  * Copies the 32-bit value at *src into offset 0x3C of scene node idx
- * (68-byte records at 0x8012E700). scene_node_color2_set writes offset 0x40.
+ * (the scene-node pool). scene_node_color2_set writes offset 0x40.
  *
  * ROM: 0x8008E06C (44 bytes)
  */

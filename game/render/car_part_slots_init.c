@@ -1,10 +1,9 @@
 /*
  * car_part_slots_init — sets up the five part slots of a car.
  *
- * Does nothing when debug_flags bit 3 is set. Otherwise fills the five
- * 24-byte slots at car+300: callback (0x8008BD9C, 0x8008BC94, 0x8008BB8C,
- * 0x8008BA84, 0x8008B964), state -1, owner idx and id taken from the
- * player's record at 0x80139320 + idx * 64 (+44, one word per slot).
+ * Does nothing when game-state bit 3 is set. Otherwise fills slots 1 to 5 of the car's slot table: the spark callback of each (the four tires
+ * and the underside), state -1, the car, and the scene-node id of the part, taken from the car's player record (words 4 to 8 of its tail, one
+ * per slot).
  *
  * ROM: 0x800AC8D4 (232 bytes)
  */
@@ -15,11 +14,11 @@
 
 void car_part_slots_init(s16 idx);
 
-/* Sets up the five part slots (slots 1 to 5 of the car's table) unless bit 3 of the game state is set: the callback of each (a code address),
- * state -1, the car, and the scene-node id of the part from the car's player record (arr_80139320, words 4 to 8 of its tail). */
+/* Sets up the five part slots (slots 1 to 5 of the car's table) unless bit 3 of the game state is set: the callback of each, state -1, the car,
+ * and the scene-node id of the part from the car's player record. */
 void car_part_slots_init(s16 idx)
 {
-    static const u32 callbacks[5] = { 0x8008BD9Cu, 0x8008BC94u, 0x8008BB8Cu, 0x8008BA84u, 0x8008B964u };
+    static const u32 callbacks[5] = { CAR_CB_SPARK_TIRE1, CAR_CB_SPARK_TIRE3, CAR_CB_SPARK_TIRE0, CAR_CB_SPARK_TIRE2, CAR_CB_SPARK_BOTTOM };
     CarSlot *slots;
     const CarPartSlot *rec;
     s32 k;

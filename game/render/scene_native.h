@@ -1,9 +1,8 @@
 /*
  * scene_native.h -- the scene-node pool as the native conversion of game/render sees it.
  *
- * The scene nodes are the ModelRec records of native/types.h (`models`, the 68-byte records at 0x8012E700, 61 of them: the
- * array ends where the next global starts). The count of nodes in use (one more than the highest used index) is the s32 at
- * 0x80156990 (`scene_node_count`); `scene.root` is the first node of the root chain. An index into the pool is tested
+ * The scene nodes are the ModelRec records of native/types.h (`models`, the 68-byte records, 61 of them: the
+ * array ends where the next global starts). The count of nodes in use (one more than the highest used index) is `scene_node_count`; `scene.root` is the first node of the root chain. An index into the pool is tested
  * against the real length (nat_bounds.h): a node index outside the pool is a fault, not an access to the neighbouring global.
  */
 #ifndef SCENE_NATIVE_H
@@ -13,7 +12,8 @@
 #include "native/nat_bounds.h"
 
 #define SCENE_NODE(i) NAT_AT(models, i)
-#define SCENE_NODE_COUNT (scene_node_count)   /* 0x80156990 */
+#define SCENE_NODE_COUNT (scene_node_count)
+#define SCENE_NODE_HIDDEN (1u << 31)   /* flags bit: the node is hidden in every view (the per-view bits are 8 to 11, mask << 8) */
 
 /* The object record behind a node's object pointer (`obj`, an Xform) is a transform: a 3x3 matrix at +0 and the position at +36. Its owner
  * differs (the transform pool, an effect object, a car part, a row of a menu list), and so does the native layout around it: the models.obj

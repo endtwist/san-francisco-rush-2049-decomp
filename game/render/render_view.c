@@ -2,7 +2,7 @@
  * render_view — draws one camera view into the display list.
  *
  * Arguments: view index and the eye record. Sets up the view and then
- * emits it in this order: the scenery cull for the view (0x8009EBC0); the
+ * emits it in this order: the scenery cull for the view; the
  * viewport (the camera's scale and translation, doubled and quadrupled for
  * the RSP) and the scissor from the camera record; fog colour and the
  * fog multiplier/offset from the camera's min and max; the projection
@@ -10,7 +10,7 @@
  * fov in degrees); the look-at matrix (flipped when mirror_b is set, and
  * rebuilt from the camera when mirror_a is set), whose rotation is
  * also scaled by the view scale when that is not 1 and converted to a fixed-point
- * Mtx; and an identity matrix. The scene walk (0x8009DD88) then draws
+ * Mtx; and an identity matrix. The scene walk then draws
  * the main scene root, followed by the list of 88-byte
  * poly records that are flagged for this view (flag bit 1<<view),
  * each emitted as a filled rectangle, a textured quad or a vertex list

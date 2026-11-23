@@ -1,7 +1,7 @@
 /*
  * snd_cmd_music_fade_handle — handles the music-fade command on the sound thread.
  *
- * Takes the tail node of the free request list at 0x80146138 (voice_req_free_list), clears its busy byte,
+ * Takes the tail node of the free request list (voice_req_free_list), clears its busy byte,
  * unlinks it (voice_req_free_detach), sets its kind to 4, clears its key and sets its value to `value` as a
  * float, then hands it to pp_voice_request_post (a direct call). Sent by sound-thread command 11.
  *

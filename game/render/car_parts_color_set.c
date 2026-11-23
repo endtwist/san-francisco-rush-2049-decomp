@@ -1,9 +1,9 @@
 /*
  * car_parts_color_set — gives six scene entries of a car the same colour word.
  *
- * The player's record at 0x80139320 + idx * 64 holds six scene object ids (at
+ * The car's player record (car_part_slots[idx]) holds six scene object ids (at
  * +2, +18, +30, +34, +38, +42); the u32 read from val is stored in field +0x3C
- * of each object's entry in the scene table at 0x8012E700.
+ * of each object's entry in the scene-node pool.
  *
  * ROM: 0x80092FE0 (188 bytes)
  */

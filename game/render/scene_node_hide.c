@@ -26,7 +26,7 @@ void scene_node_hide(s32 node, s32 mode, u32 views)
 {
     switch (mode) {
     case 0:
-        SCENE_NODE(node).flags |= 0x80000000u;
+        SCENE_NODE(node).flags |= SCENE_NODE_HIDDEN;
         break;
     case 1:
         SCENE_NODE(node).flags |= views << 8;

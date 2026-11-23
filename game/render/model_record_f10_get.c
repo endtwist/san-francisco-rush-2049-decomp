@@ -2,7 +2,7 @@
  * model_record_f10_get — reads the float at offset 16 of a model record.
  *
  * `arg0` selects the record as in model_part_set (list = arg0 >> 10, below the
- * list count byte 0x80140BDC; index = arg0 & 1023 below that list's count).
+ * list count; index = arg0 & 1023 below that list's count).
  * Returns 0.0 for an out-of-range id.
  *
  * ROM: 0x800ABB58 (120 bytes)
