@@ -14,8 +14,8 @@
  *
  * Native: the mark is a SkidMark (skid_marks[]), its effect object an EffectObj of the pool skid_pool (typed active list, nodes
  * effect_objs[]; the pool is handled as a NatPool), the camera position views[0].pos_24. skid_segment_start takes the colour as its four bytes (the
- * word of the game's colour tables, 0x8011AD8C or 0x80117438, which car_skids_update names by address: skid_segment_update reads the four bytes there and
- * calls it). The original's private copy of skid_quad_init is the converted function (physics/skid_quad_init.c); the pool functions (nat_pool_alloc,
+ * word of the game's colour tables, 0x8011AD8C or 0x80117438, which car_skids_update passes as a local rgba array: it calls it directly; skid_segment_update, the registry entry that
+ * takes the table's address, reads the four bytes there and calls it). The original's private copy of skid_quad_init is the converted function (physics/skid_quad_init.c); the pool functions (nat_pool_alloc,
  * nat_pool_node_remove), prim_alloc, poly_record_set and poly_record_free are called directly: the four vertices are the twelve consecutive floats from quad,
  * the colour word a local, the handle the N64 address of the pool record the other skid code (audio/skid_marks_fade.c) still names it by.
  *
@@ -109,7 +109,7 @@ void skid_segment_start(SkidMark *ns, s16 slot, u32 tire, const u8 rgba[4])
     poly_record_set(poly_record_of((u32)s->handle), 4, (const Vec3 *)ns->quad, 0, NULL, 0, 0);
 }
 
-/* the entry of car_skids_update: the colour is the address of the table colour (0x8011AD8C or 0x80117438), whose four bytes are read here */
+/* the registry entry of skid_segment_start (the thunk's address word): the colour is the address of the table colour (0x8011AD8C or 0x80117438), whose four bytes are read here */
 void skid_segment_update(SkidMark *ns, s16 slot, u32 tire, u32 color)
 {
     u8 rgba[4];

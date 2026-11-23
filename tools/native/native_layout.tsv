@@ -1627,16 +1627,17 @@ root	arr_80114190		0x80114190	0	224	1	224	be	struct	arr_80114190_t
 root	arr_80114194		0x80114194	0	224	1	224	be	struct	arr_80114194_t			
 root	arr_80114198		0x80114198	0	224	1	224	be	struct	arr_80114198_t			
 root	arr_8011419C		0x8011419C	0	224	1	224	be	struct	arr_8011419C_t			
-root	unk_801141A0		0x801141A0	0	196	1	196	be	struct	unk_801141A0_t			
+root	unk_801141A0		0x801141A0	0	4	1	4	be	struct	unk_801141A0_t			
 root	unk_801141A4		0x801141A4	0	12	1	12	be	struct	unk_801141A4_t			
 root	unk_801141B0		0x801141B0	0	12	1	12	be	struct	unk_801141B0_t			
 root	unk_801141BC		0x801141BC	0	4	1	4	be	f32				1
 root	unk_801141C0		0x801141C0	0	4	1	4	be	f32				1
 root	unk_801141C4		0x801141C4	0	4	1	4	be	f32				1
 root	math		0x801141C8	0	12	1	12	be	struct	math_t			
+root	frame_quad_blits		0x801141D4	0	36	4	36	be	struct	BlitDescriptor			
 root	scroll_points		0x80114264	0	56	16	56	be	struct	ScrollPoint			
 root	frame_quad_flags		0x801145E4	0	4	16	4	be	u32				1000000
-root	unk_80114624		0x80114624	0	4	1	4	be	s32				1000000
+root	frame_quad_blit		0x80114624	0	4	1	4	be	ptr				1000000
 root	point_lists		0x80114628	0	4	4	4	be	struct	PointListSlot			
 root	point_scroll_dims		0x80114638	0	4	1	4	be	struct	ScreenDimsRef			
 root	scroll_done		0x8011463C	0	4	4	4	be	s32				1000000
@@ -1807,7 +1808,7 @@ root	arr_8011A924		0x8011A924	0	4	19	4	be	u32				1
 root	arr_8011A970		0x8011A970	0	4	9	4	be	u32				1
 root	video_nodes		0x8011A994	0	64	12	64	be	struct	VideoNode			
 root	video_options		0x8011AB9C	0	484	1	484	be	struct	video_options_t			
-root	unk_8011ACA0		0x8011ACA0	0	72	1	72	be	struct	unk_8011ACA0_t			
+root	video_options_blits		0x8011ACA0	0	36	4	36	be	struct	BlitDescriptor			
 root	unk_8011AD38		0x8011AD38	0	1	1	1	be	s8				3
 root	video_options_slot_active		0x8011AD40	0	1	4	1	be	struct	video_options_slot_active_t			
 root	unk_8011AD48		0x8011AD48	0	4	1	4	be	s32				1
@@ -13636,20 +13637,20 @@ member	video_options_t	rows_built	0xF8	0	4	1	4	be	s32			N3a.tsv	4
 member	video_options_t	snap_rows	0xFC	4	4	1	4	be	s32			N3a.tsv	6
 member	video_options_t	speed_scale	0x100	8	4	1	4	be	f32			N3a.tsv	5
 member	video_options_t	open	0x194	12	1	1	1	be	s8			N3a.tsv	4
-member	video_options_t	multiblit	0x198	16	4	1	4	be	s32			N2.tsv	5
-member	video_options_t	leave_code	0x1A0	20	4	1	4	be	s32			N3a.tsv	3
-member	video_options_t	selected_row	0x1A8	24	4	1	4	be	s32			N3a.tsv	14
-member	video_options_t	y_offset	0x1B0	28	4	1	4	be	s32			N3a.tsv	12
-member	video_options_t	x_offset	0x1B4	32	4	1	4	be	s32			N3a.tsv	12
-member	video_options_t	adjust_on_1B8	0x1B8	36	1	1	1	be	s8			N2.tsv	3
-member	video_options_t	adjust_on_1BB	0x1BB	37	1	2	1	be	s8			N2.tsv	4
-member	video_options_t	swap_rows	0x1C0	39	1	1	1	be	s8			N2.tsv	7
-member	video_options_t	title_box	0x1CC	40	4	1	4	be	ptr	arr_80116DE4_t		N3a.tsv	4
-member	video_options_t	controller_flag	0x1D0	48	1	1	1	be	s8			N3.tsv	5
-member	video_options_t	name_box_x	0x1D4	52	4	1	4	be	s32			N2.tsv	3
-member	video_options_t	name_box_width	0x1D8	56	4	1	4	be	u32			N2.tsv	3
-member	video_options_t	name_box_height	0x1DC	60	4	1	4	be	u32			N2.tsv	2
-member	video_options_t	name_box_label_x	0x1E0	64	4	1	4	be	u32			N2.tsv	3
+member	video_options_t	multiblit	0x198	16	4	1	4	be	ptr	Blit		N2.tsv	5
+member	video_options_t	leave_code	0x1A0	24	4	1	4	be	s32			N3a.tsv	3
+member	video_options_t	selected_row	0x1A8	28	4	1	4	be	s32			N3a.tsv	14
+member	video_options_t	y_offset	0x1B0	32	4	1	4	be	s32			N3a.tsv	12
+member	video_options_t	x_offset	0x1B4	36	4	1	4	be	s32			N3a.tsv	12
+member	video_options_t	adjust_on_1B8	0x1B8	40	1	1	1	be	s8			N2.tsv	3
+member	video_options_t	adjust_on_1BB	0x1BB	41	1	2	1	be	s8			N2.tsv	4
+member	video_options_t	swap_rows	0x1C0	43	1	1	1	be	s8			N2.tsv	7
+member	video_options_t	title_box	0x1CC	48	4	1	4	be	ptr	arr_80116DE4_t		N3a.tsv	4
+member	video_options_t	controller_flag	0x1D0	56	1	1	1	be	s8			N3.tsv	5
+member	video_options_t	name_box_x	0x1D4	60	4	1	4	be	s32			N2.tsv	3
+member	video_options_t	name_box_width	0x1D8	64	4	1	4	be	u32			N2.tsv	3
+member	video_options_t	name_box_height	0x1DC	68	4	1	4	be	u32			N2.tsv	2
+member	video_options_t	name_box_label_x	0x1E0	72	4	1	4	be	u32			N2.tsv	3
 member	video_options_80152678_t	selector_step	0x0	0	4	1	4	be	f32			N3a.tsv	13
 member	video_options_slot_active_t	active	0x0	0	1	1	1	be	s8			N2.tsv	7
 member	corner_t	unk_0	0x0	0	4	1	4	be	f32				1
@@ -42624,15 +42625,6 @@ member	unk_801140F4_t	unk_2A	0x2A	30	2	1	2	be	u16			access trace	1
 member	unk_801140F4_t	unk_2C	0x2C	32	4	1	4	be	f32			access trace	4725
 member	unk_801140F4_t	unk_58	0x58	36	1	1	1	be	s8			access trace	771
 member	unk_801141A0_t	unk_0_	0x0	0	4	1	4	be	f32		unk_3:u8@0,unk_2:u8@1,unk_1:u8@2,unk_0:u8@3	access trace	124992
-member	unk_801141A0_t	unk_34	0x34	4	4	1	4	be	u32			access trace	134
-member	unk_801141A0_t	unk_38	0x38	8	2	8	2	be	s16			access trace	536
-member	unk_801141A0_t	unk_48	0x48	24	4	5	4	be	u32			access trace	536
-member	unk_801141A0_t	unk_5C	0x5C	44	2	8	2	be	s16			access trace	536
-member	unk_801141A0_t	unk_6C	0x6C	60	4	5	4	be	u32			access trace	428
-member	unk_801141A0_t	unk_80	0x80	80	2	8	2	be	s16			access trace	104
-member	unk_801141A0_t	unk_90	0x90	96	4	5	4	be	u32			access trace	104
-member	unk_801141A0_t	unk_A4	0xA4	116	2	8	2	be	s16			access trace	104
-member	unk_801141A0_t	unk_B4	0xB4	132	4	4	4	be	u32			access trace	78
 member	unk_801146EC_t	unk_0	0x0	0	1	1	1	be	s8		unk_0_u8:u8	access trace	70458
 member	unk_801146EC_t	unk_14	0x14	4	4	1	4	be	u32			access trace	14
 member	unk_801146EC_t	unk_18	0x18	8	2	8	2	be	s16			access trace	70
@@ -42776,11 +42768,6 @@ member	unk_8011A808_t	unk_6	0x6	4	2	1	2	be	s16			access trace	423
 member	unk_8011A808_t	unk_8	0x8	8	4	1	4	be	f32			access trace	2116
 member	unk_8011A808_t	unk_C	0xC	12	4	1	4	be	u32			access trace	424
 member	unk_8011A808_t	unk_10	0x10	16	4	1	4	be	u32			access trace	425
-member	unk_8011ACA0_t	unk_0	0x0	0	4	1	4	be	u32			access trace	2
-member	unk_8011ACA0_t	unk_4	0x4	4	2	8	2	be	s16			access trace	10
-member	unk_8011ACA0_t	unk_14	0x14	20	4	5	4	be	u32			access trace	8
-member	unk_8011ACA0_t	unk_28	0x28	40	2	8	2	be	s16			access trace	10
-member	unk_8011ACA0_t	unk_38	0x38	56	4	4	4	be	u32			access trace	6
 member	unk_8011AD60_t	unk_0	0x0	0	4	1	4	be	ptr	arr_80116DE4_t		access trace	650
 member	unk_8011AD60_t	unk_4	0x4	8	4	1	4	be	ptr	arr_80116DE4_t		access trace	650
 member	unk_8011AD60_t	unk_2C_	0x2C	16	2	1	2	be	u16		unk_2D:u8@0,unk_2C:u8@1	access trace	1

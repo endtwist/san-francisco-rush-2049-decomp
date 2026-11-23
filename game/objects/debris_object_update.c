@@ -11,7 +11,7 @@
  * ROM: 0x8010E4E4 (432 bytes)  debris_object_update
  * ROM: none (C helper)  debris_remove
  *
- * Native: the node's link is the model record (TexAnimModel, made at its address: scene node id, kind, matrix, position, the data word); the data word points
+ * Native: the node's link is the level object (Target: scene node, kind, matrix uv, position soundPos, the data word); the data word points
  * at the physics record, two AngleVec (the angular velocity, and the velocity 12 bytes on). rotateuv is a registry call that takes the address of the scaled
  * angles: they go through the frame slot of the unconverted port (40-byte frame, offset 24; audio/nat_frame.h), which disappears when rotateuv takes the local.
  */
@@ -21,27 +21,27 @@
 #include "native/nat_bounds.h"
 #include "native/nat_args.h"
 #include "audio/nat_frame.h"
-#include "rom_calls.h"
+#include "native/nat_host.h"
+#include "native/nat_level_obj.h"
 void pp_rotateuv(const f32 *angles, f32 *mat);
-#undef scene_node_free
 void effect_node_free(EffectNode *node, s32 unlink);
 void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
 
-static void pp_debris_remove(EffectNode *obj, TexAnimModel *m, const ObjectModel *k);
+static void pp_debris_remove(EffectNode *obj, Target *m, const ObjectModel *k);
 void pp_debris_object_update(EffectNode *obj, s16 mode);
 
-static void pp_debris_remove(EffectNode *obj, TexAnimModel *m, const ObjectModel *k)
+static void pp_debris_remove(EffectNode *obj, Target *m, const ObjectModel *k)
 {
     if (k->flags & 8192)
-        scene_node_free(m->id, 0, 0);
-    pool_node_remove(0x80143FC8u, nat_map_n64(m));
+        scene_node_free((s16)m->node, 0, 0);
+    nat_pool_node_remove((NatPool *)&level_obj_pool, level_object_of(m));
     effect_node_free(obj, 1);
 }
 
 /* debris_object_update @ 0x8010E4E4 */
 void pp_debris_object_update(EffectNode *obj, s16 mode)
 {
-    TexAnimModel *m;
+    Target *m;
     AngleVec *w;
     AngleVec *v;
     f32 angles[3];
@@ -53,20 +53,20 @@ void pp_debris_object_update(EffectNode *obj, s16 mode)
     }
     if (walk_disable != 0)
         return;
-    m = (TexAnimModel *)nat_obj_at(NAT_SID_TexAnimModel, nat_map_n64(obj->link));
+    m = (Target *)obj->link;
     phys = nat_map_n64(m->data);
     w = (AngleVec *)nat_obj_at(NAT_SID_AngleVec, phys);
     v = (AngleVec *)nat_obj_at(NAT_SID_AngleVec, phys + 12);
     v->v[0] = v->v[0] + arr_80121DDC[0] * 0.15f;
-    m->pos[0] = m->pos[0] + (v->v[0] + arr_80121DDC[0] * 0.15f);
+    m->soundPos[0] = m->soundPos[0] + (v->v[0] + arr_80121DDC[0] * 0.15f);
     v->v[1] = v->v[1] + arr_80121DDC[1] * 0.15f;
-    m->pos[1] = m->pos[1] + (v->v[1] + arr_80121DDC[1] * 0.15f);
+    m->soundPos[1] = m->soundPos[1] + (v->v[1] + arr_80121DDC[1] * 0.15f);
     v->v[2] = v->v[2] + arr_80121DDC[2] * 0.15f;
-    m->pos[2] = m->pos[2] + (v->v[2] + arr_80121DDC[2] * 0.15f);
+    m->soundPos[2] = m->soundPos[2] + (v->v[2] + arr_80121DDC[2] * 0.15f);
     angles[0] = w->v[0] * tick_dt;
     angles[1] = w->v[1] * tick_dt;
     angles[2] = w->v[2] * tick_dt;
-    pp_rotateuv(angles, &m->mat[0]);
+    pp_rotateuv(angles, &m->uv[0]);
     obj->value = obj->value - tick_dt;
     if (obj->value <= 0.0f)
         pp_debris_remove(obj, m, &NAT_AT(object_models, m->type));

@@ -14,7 +14,7 @@
  * ROM: 0x800B8820 (1012 bytes)
  * Native: the 12 records are video_nodes[] (spec: kind, scene node, matrix, position), the panel state is video_options. The matrix copies, the
  * tilt and scale and the scene-node calls take the members' addresses (nat_map_n64); the out slot of MBOX_FindTexture_Err is a local that is not
- * read back. The ROM lists the multi-blits are made from (0x8011ACA0, 0x8011ACE8) are passed by address; the texture names are strings.
+ * read back. The two ROM lists the multi-blits are made from (0x8011ACA0, 0x8011ACE8) are video_options_blits (BlitDescriptor x 2 each); video_options.multiblit is the Blit pointer pp_NewMultiBlit returns; the texture names are strings.
  * view_frame_quads_create is a direct call.
  *
  * dc-direct: 0x800B8374=objects/view_frame_quads_create.c
@@ -23,23 +23,21 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
+#include "hud/blit_native.h"
 void pp_view_records_reset_all(void);
 void pp_video_options_names_layout(void);
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
 s32 scene_node_create(s32 id, Xform *object, s16 parent, s32 flags);
 s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);
 void controller_and_player_input_clear(void);
-#undef mat3_scale
 void mat3_scale(const f32 (*src)[3], f32 (*dst)[3], f32 scale);
-#undef mat3_tilt_x
 void mat3_tilt_x(f32 angle, f32 (*uv)[3]);
 void pp_scene_node_tex_set(s16 node_index, NlTexture *tex, s32 word);
 
 static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };   /* the 3x3 identity the ROM keeps at 0x8011418C */
 #define VIDEO_HUD_MASK 0x7BFFFFFEu    /* the HUD flag bits that select the full panel */
-#define VIDEO_LIST_FULL 0x8011ACA0u   /* ROM blit lists of the multi-blit */
-#define VIDEO_LIST_SMALL 0x8011ACE8u
+#define VIDEO_LIST_FULL 0   /* video_options_blits: the two ROM blit lists of the multi-blit (0x8011ACA0 the full panel, 0x8011ACE8 the small one), back to back */
+#define VIDEO_LIST_SMALL 2
 /* the record names of the nine panel kinds (the string table the ROM keeps at 0x8011A970: pointers to the strings at 0x801225A8 ..) */
 static const u8 *const panel_record_names[9] = {
     (const u8 *)"BUTTON_S3G1", (const u8 *)"BUTTON_S1G1", (const u8 *)"BUTTON_S2G1", (const u8 *)"CURSORG1", (const u8 *)"AB_BUTTONG1",
@@ -104,9 +102,9 @@ void pp_video_options_screen_setup(void)
         video_options.rows_built = 1;
         video_options.snap_rows = 1;
         pp_view_records_reset_all();
-        video_options.multiblit = NewMultiBlit(0, 0, VIDEO_LIST_FULL, 2);
+        video_options.multiblit = pp_NewMultiBlit(0, 0, &video_options_blits[VIDEO_LIST_FULL], 2);
     } else {
-        video_options.multiblit = NewMultiBlit(0, 0, VIDEO_LIST_SMALL, 2);
+        video_options.multiblit = pp_NewMultiBlit(0, 0, &video_options_blits[VIDEO_LIST_SMALL], 2);
     }
     video_options.y_offset = options.screen_y_offset;
     video_options.x_offset = options.screen_x_offset;
