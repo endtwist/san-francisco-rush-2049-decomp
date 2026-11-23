@@ -106,7 +106,7 @@ static void vi_init(void)
     s_vi_curr->retrace_count = 1;
     s_vi_next->framep = VI_NO_FRAMEBUFFER;
     s_vi_curr->framep = VI_NO_FRAMEBUFFER;
-    mode = unk_80000300 == 0 ? &vi_default_modes[0] : unk_80000300 == 2 ? &vi_default_modes[1] : &vi_default_modes[2];
+    mode = osTvType == 0 ? &vi_default_modes[0] : osTvType == 2 ? &vi_default_modes[1] : &vi_default_modes[2];
     s_vi_next->modep = mode;
     s_vi_next->state = VI_STATE_BLACK;
     s_vi_next->control = mode->ctrl;
@@ -353,7 +353,7 @@ uint64_t nat_os_clock_rate = 62500000ull;
 void osInitialize(void)
 {
     nat_os_clock_rate = nat_os_clock_rate * 3u / 4u;
-    nat_vi_clock = (int32_t)(unk_80000300 == 0 ? 0x02F5B2D2u : unk_80000300 == 2 ? 0x02E6025Cu : 0x02E6D354u);
+    nat_vi_clock = (int32_t)(osTvType == 0 ? 0x02F5B2D2u : osTvType == 2 ? 0x02E6025Cu : 0x02E6D354u);
 }
 
 /* __osDisableInt / __osRestoreInt / osSetIntMask: Status.IE and the interrupt mask. Hardware events are only delivered when a

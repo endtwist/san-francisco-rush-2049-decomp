@@ -1,20 +1,16 @@
 /*
  * game_late_init — late game initialisation, run by the main thread after the scheduler is up.
  *
- * Sets up the heaps (pp_heap_system_init(50, 10)), saves the options, waits for the boot info word
- * at 0x80000300 and runs viewport_setup with the TV type and the screen size. It allocates the
- * three 140832-byte buffers (one from the bottom of the heap, two from the top) and aligns
- * them to 64 bytes, fills the two task views at 0x80156BE0 (command lists 0x800586D0 and
- * 0x8006A090, kind 2, the buffers) and the display-list pointers at 0x8015B250, 0x8015B260 and
- * 0x801497C8, resets the scene, the HUD object pool and the particle velocities, starts the voice
- * manager (the graphics start-up), frees two held blocks outside the 0x80156994 case, spawns
- * the effects, resets the player state, sets the option defaults, starts the VI tick and creates
- * the font mutex 0x801461D0 once (byte 0x801147C0).
+ * Sets up the heaps (pp_heap_system_init(50, 10)), saves the options, waits for the boot info word osTvType and runs viewport_setup with the TV
+ * type and the screen size. It allocates the three 140832-byte buffers (one from the bottom of the heap, two from the top) and aligns them to
+ * 64 bytes, fills the two task records in taskrec (command lists, kind 2, the buffers) and the display-list pointers (gfx_frame, gfxp), resets the
+ * scene, the HUD object pool and the particle velocities, starts the voice manager (the graphics start-up), frees two held blocks outside the
+ * expansion-memory case, spawns the effects, resets the player state, sets the option defaults, starts the VI tick and creates the font mutex
+ * once (font_lock_made).
  *
- * Native: the buffers and display-list blocks are RSP / hardware addresses (the heap hands out N64
- * addresses, the task records carry them as 32-bit words), so they stay u32 constants and values;
- * the pointers of the model (gfx_frame.block, gfxp, snd_buffers) are set through the address map.
- * The wait for the boot info word reads it through a volatile access (another thread writes it).
+ * Native: the buffers and display-list blocks are RSP / hardware addresses (the heap hands out N64 addresses, the task records carry them as
+ * 32-bit words), so they stay u32 constants and values; the pointers of the model (gfx_frame.block, gfxp, snd_buffers) are set through the
+ * address map. The wait for the boot info word reads it through a volatile access (another thread writes it).
  *
  * ROM: 0x800EEA7C (820 bytes)
  */
@@ -43,8 +39,8 @@ void bg_gfx_init(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6, u32 s7)
 #define HEAP_COUNT 50
 #define HEAP_ALIGN 10
 #define FRAME_BUFFER_BYTES 140832
-#define FRAME_LIST_A 0x800586D0u   /* command list of task 0, also the frame block at start */
-#define FRAME_LIST_B 0x8006A090u   /* command list of task 1 */
+#define FRAME_LIST_A 0x800586D0u   /* origin: command list of task 0, also the frame block at start (a fixed area of the boot segment's .bss) */
+#define FRAME_LIST_B 0x8006A090u   /* origin: command list of task 1 */
 #define FRAME_MTX_OFFSET 1728u
 #define FRAME_DL_OFFSET 40128u     /* the frame's display list starts this far into the block */
 #define TASK_KIND_VIEW 2
@@ -55,7 +51,7 @@ void pp_game_late_init(void);
 /* the boot info word is written by another thread: read it afresh every time */
 static u32 boot_info_word(void)
 {
-    return *(volatile u32 *)&unk_80000300;
+    return *(volatile u32 *)&osTvType;
 }
 
 /* free a sound buffer block under the sound lock */
@@ -66,7 +62,7 @@ static void sound_buffer_release(void *block)
     nat_heap_lock_give();
 }
 
-/* game_late_init @ 0x800EEA7C */
+/* ROM: 0x800EEA7C game_late_init */
 void pp_game_late_init(void)
 {
     u32 buffer_a;
@@ -75,10 +71,10 @@ void pp_game_late_init(void)
 
     pp_heap_system_init(HEAP_COUNT, HEAP_ALIGN);
     pp_profile_slots_init();
-    unk_8015F738 = 0;
-    unk_80161380 = 0;
-    unk_80161398 = 0;
-    unk_801613A4 = 0;
+    video_tex_filter = 0;
+    video_rgb_dither = 0;
+    video_dither_filter = 0;
+    video_divot = 0;
     /* the split-screen field of view word (what the decompiler spelled game_car[6].nav_seg_len); the u32 member is the one the serializer writes */
     unk_80154188.unk_0 = nat_f32_bits(DEFAULT_FOV);
     while (!boot_info_word())
@@ -89,15 +85,15 @@ void pp_game_late_init(void)
     gfx.dl_buffer = buffer_a;
     pp_heap_block_use_count_adjust(nat_map_host(buffer_a), 0);
     buffer_b = (u32)pp_heap_alloc_top(NULL, FRAME_BUFFER_BYTES);
-    unk_80156CE0.unk_C = buffer_b;                          /* unk_80156CE0.unk_C */
+    unk_80156CE0.unk_C = buffer_b;
     pp_heap_block_use_count_adjust(nat_map_host(buffer_b), 0);
     buffer_c = (u32)pp_heap_alloc_top(NULL, FRAME_BUFFER_BYTES);
-    unk_80157240 = buffer_c;
+    frame_buffer_1 = buffer_c;
     pp_heap_block_use_count_adjust(nat_map_host(buffer_c), 0);
     gfx.dl_buffer = (gfx.dl_buffer + 32) & ~63u;
     unk_80156CE0.unk_C = (unk_80156CE0.unk_C + 32) & ~63u;
-    unk_80157240 = (unk_80157240 + 32) & ~63u;
-    taskrec[1].next_framebuffer = unk_80157240;
+    frame_buffer_1 = (frame_buffer_1 + 32) & ~63u;
+    taskrec[1].next_framebuffer = frame_buffer_1;
     taskrec[0].commands = FRAME_LIST_A;
     taskrec[1].commands = FRAME_LIST_B;
     taskrec[0].reply_kind = TASK_KIND_VIEW;                  /* the kind of the message a finished frame task posts */
@@ -128,9 +124,9 @@ void pp_game_late_init(void)
     pp_player_state_set(-1, 0);
     pp_options_defaults_init();
     bsp_vi_tick_start();
-    if (!unk_801147C0)
+    if (!font_lock_made)
         {
-            unk_801147C0 = 1;
+            font_lock_made = 1;
             (void)nat_text_lock();      /* the font lock exists, its token in it */
         }
     text.font = -1;

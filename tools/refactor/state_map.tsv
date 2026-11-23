@@ -127,7 +127,7 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x8002EB84	4	u32	u32:1	R	__osScFrameTimeLo	__osScFrameTimeLo	decomp symbol_addrs.us.txt	low	bs_exec@boot/boot_sched.c | decomp: size:4 frame time accumulator low 32 bits	
 0x8002EB90	4	f32	f32:40/s32:1	RW	timer_sec	timer_sec	ours unlocks/unlocks.h:68 (UNL_TIMER_SEC)	high	skid_marks_fade@0x800B066C;b_8038C910_hud_attach@battle/src/battle_core.c;bsp_vi_tick_start@0x80001350;dm_cheat_seq_step@debugmenu/debugmenu.c;fe_menu_sequence@0x8038F648 (+12 more) | "f32 game clock (seconds)" | also named DM_TIME_NOW,PPS_osScElapsedTime,RACE_G_CLOCK | decomp name __osScElapsedTime	union? f32/s32
 0x8002EB94	4	f32	f32:206	RW	tick_dt	tick_dt	ours race/race.h:56 (RACE_G_TICK_DT)	high	anim_object_update@objects/anim_path.c;anim_path_position@objects/anim_path.c;att_keys@frontend/fe10_attract.c;att_pos@0x800C04CC;effect_node_texture_anim_step@0x80094888 (+54 more) | "f32 tick length (1/30 s)" | also named DT,FRAME_DT,FT,FTIME,G_DT,OBJ_G_DT | decomp name __osScDeltaTime	
-0x8002EB98	4	s32	s32:11/u32:2	RW	ticks_02EB98	ticks_02EB98	ours objects/objects.h:196 (OBJ_G_TICKS)	medium	cam_view_follow@0x800E8D50;tex_anim_update@0x800BD2C8;shim_viUpdateTime@ported/shims/shims.c;frame_task_submit@0x800EDACC;frame_event_dispatch@0x800EE5DC | "u32: 2 at tex_anim_update call time" | also named PPS_gViFrameDelta | decomp name gViFrameDelta	name shared with another address
+0x8002EB98	4	s32	s32:11/u32:2	RW	frame_ticks	frame_ticks	ours objects/objects.h:196 (OBJ_G_TICKS)	medium	cam_view_follow@0x800E8D50;tex_anim_update@0x800BD2C8;shim_viUpdateTime@ported/shims/shims.c;frame_task_submit@0x800EDACC;frame_event_dispatch@0x800EE5DC | "u32: 2 at tex_anim_update call time" | also named PPS_gViFrameDelta | decomp name gViFrameDelta	name shared with another address
 0x8002EB9C	4	s32	s32:7	RW	gViAccumTime	gViAccumTime	decomp symbol_addrs.us.txt	low	bv_deadline_add@0x8000153C;bv_deadline_set@0x800014F0;shim_viGetTimeToDeadline@ported/shims/shims.c;shim_viUpdateTime@ported/shims/shims.c;viDeadlinePassed@0x800015BC | ours: PPS_gViAccumTime (ported/shims/pp_shims.h:78) | decomp: VI accumulated time (secondary)	
 0x8002EBA0	4	s32	s32:4	RW	gViAccumTotal	gViAccumTotal	decomp symbol_addrs.us.txt	low	bv_deadline_set@0x800014F0;shim_viUpdateTime@ported/shims/shims.c | ours: PPS_gViAccumTotal (ported/shims/pp_shims.h:77) | decomp: VI accumulated total time	
 0x8002EBA4	4	s32	s32:2/u32:1	RW	gViLastTick	gViLastTick	decomp symbol_addrs.us.txt	low	bsp_vi_tick_start@0x80001350;shim_viUpdateTime@ported/shims/shims.c | ours: PPS_gViLastTick (ported/shims/pp_shims.h:74) | decomp: VI last tick snapshot	
@@ -919,9 +919,9 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x80114658+0x0	1	u8	u8:2	R	arr_80114658[i].unk_0	unk_0			race_prepare_step@0x800FB2C8;fe_track_light@0x8038A634 | array 0x80114658 stride 0x3	
 0x80114658+0x1	1	u8	u8:2	R	arr_80114658[i].unk_1	unk_1			race_prepare_step@0x800FB2C8;fe_track_light@0x8038A634 | array 0x80114658 stride 0x3	
 0x80114658+0x2	1	u8	u8:2	R	arr_80114658[i].unk_2	unk_2			race_prepare_step@0x800FB2C8;fe_track_light@0x8038A634 | array 0x80114658 stride 0x3	
-0x80114691	1	u8	u8:2	R	unk_80114691	unk_80114691			playgame_state_change@0x800CA3B4	
-0x80114692	1	u8	u8:2	R	unk_80114692	unk_80114692			playgame_state_change@0x800CA3B4	
-0x80114693	1	u8	u8:2	R	unk_80114693	unk_80114693			playgame_state_change@0x800CA3B4	
+0x80114691	1	u8	u8:2	R	state_fog_red	state_fog_red			playgame_state_change@0x800CA3B4	
+0x80114692	1	u8	u8:2	R	state_fog_green	state_fog_green			playgame_state_change@0x800CA3B4	
+0x80114693	1	u8	u8:2	R	state_fog_blue	state_fog_blue			playgame_state_change@0x800CA3B4	
 0x801146A8+0x0	4	u32	u32:2	R	arr_801146A8[i].unk_0	unk_0			lap_table@0x80102F30;stunt_results_draw@frontend/fe10_ptend.c | array 0x801146A8 stride 0x4	
 0x801146AC+0x0	4	u32	u32:2	R	arr_801146AC[i].unk_0	unk_0			fe_cd_names@0x803A44FC;fe_md_players_draw@0x803A9EEC | array 0x801146AC stride 0x1	
 0x801146AC+0x0	4	u32	u32:16	R	arr_801146AC[i].unk_0	unk_0			b_803936A8_scoreboard_hud@battle/src/battle_hud.c;battle_results_draw@frontend/fe10_ptend.c;fe_cd_names@0x803A44FC;fe_md_9088@0x803A9088;fe_md_panel@0x803A7B58 (+9 more) | array 0x801146AC stride 0x4	
@@ -946,7 +946,7 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x8011474C+0x0	4	s8	f32:2/s8:4	RW	arr_8011474C[i].unk_0	unk_0			screen_dim_curve_set@0x800F6928;text_draw_string@0x800B6BEC;text_style_reset@0x800EDCE8;text_cmd_queue_replay@0x800ED804 | array 0x8011474C stride 0x8 | absolute accesses to element(s) 0	union? f32/s8
 0x80114750+0x0	4	f32	f32:3	R	arr_80114750[i].x	x	decomp struct field .x (port generator comment)	low	screen_dim_curve_set@0x800F6928 | array 0x80114750 stride 0x8	
 0x80114750+0x4	4	f32	f32:1	R	arr_80114750[i].y	y	decomp struct field .y (port generator comment)	low	screen_dim_curve_set@0x800F6928 | array 0x80114750 stride 0x8	
-0x801147C0	1	s8	s8:4	RW	unk_801147C0	unk_801147C0			game_late_init@0x800EEA7C;sync_init_conditional@0x800EE7BC	
+0x801147C0	1	s8	s8:4	RW	font_lock_made	font_lock_made			game_late_init@0x800EEA7C;sync_init_conditional@0x800EE7BC	
 0x801147C4	1	s8	s8:6	RW	frame_callbacks	initialized	N4b.tsv	high	lane: frame_callbacks_init/frame_callback_add clear the table once when it is 0, then set it to 1 | frame_callbacks_init@0x800B73E4;frame_callback_add@0x800B7438;frame_callbacks_run@0x800C9528	
 0x801147C8+0x0	4	u32	u32:2	R	gPlayerInputEnabled[i].unk_0	unk_0			fe_cir_standings@0x803A5658;results_standings_text@0x800F0914 | array 0x801147C8 stride 0x4 (decomp symbol_addrs.us.txt) | decomp array name gPlayerInputEnabled	
 0x801148A4	1	u8	s8:1/u8:2	RW	results	started	N3.tsv	medium	lane: 0 until results_screen_step runs results_flow_update on its first frame; results_flow_update sets it to 1; results_boxes_free clears it | results_screen_step@0x800F64D4;results_boxes_free@0x800F1114;results_flow_update@0x800F5F90	
@@ -1625,8 +1625,8 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x80123BBC	4	f32	f32:1	R	unk_80123BBC	unk_80123BBC			tanf@0x800A557C	
 0x80123BC0	4	f32	f32:1	R	unk_80123BC0	unk_80123BC0			tanf@0x800A557C	
 0x80123BC4	4	f32	f32:1	R	unk_80123BC4	unk_80123BC4			tanf@0x800A557C	
-0x80123BD4	4	f32	f32:1	R	unk_80123BD4	unk_80123BD4			fe_title_pos_calc@boot/boot_menu.c;fe_title_pos_calc_800A6244@frontend/fe_ui_core.c	
-0x80123BD8	4	f32	f32:1	R	unk_80123BD8	unk_80123BD8			fe_title_pos_calc@boot/boot_menu.c;fe_title_pos_calc_800A6244@frontend/fe_ui_core.c	
+0x80123BD4	4	f32	f32:1	R	screen_x_limit	screen_x_limit			fe_title_pos_calc@boot/boot_menu.c;fe_title_pos_calc_800A6244@frontend/fe_ui_core.c	
+0x80123BD8	4	f32	f32:1	R	screen_y_limit	screen_y_limit			fe_title_pos_calc@boot/boot_menu.c;fe_title_pos_calc_800A6244@frontend/fe_ui_core.c	
 0x80123BDC	4	f32	f32:1	R	unk_80123BDC	unk_80123BDC			split_views_setup_2p_full_width@0x800A6404	
 0x80123BE0	4	f32	f32:1	R	unk_80123BE0	unk_80123BE0			split_views_setup_2p_full_width@0x800A6404	
 0x80123BE4	4	f32	f32:1	R	unk_80123BE4	unk_80123BE4			split_views_setup_2p_full_width@0x800A6404	
@@ -1700,9 +1700,9 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x80123F88	4	f32	f32:1	R	unk_80123F88	unk_80123F88			path_nearest_point_set@0x800C4CF8	
 0x80123F8C	4	f32	f32:1	R	fc_up_dot_min	fc_up_dot_min	ours physics/pa_face_contact.c:65 (FC_UP_DOT_MIN)	high	phys_face_contact@0x800C5644 | "f32 .rodata"	
 0x80123F94	4	f32	f32:4/u32:1	RW	repeat_sec	repeat_sec	ours input/input.h:38 (IN_A_REPEAT_SEC)	high	controller_poll@0x800C95DC;in_controller_poll@input/input.c;in_seed_rdram@input/input.c | "f32 0.2 auto-repeat delay (seconds)"	union? f32/u32
-0x80123FB4	4	f32	f32:1	R	unk_80123FB4	unk_80123FB4			playgame_state_change@0x800CA3B4	
-0x80123FB8	4	f32	f32:1	R	unk_80123FB8	unk_80123FB8			playgame_state_change@0x800CA3B4	
-0x80123FBC	4	f32	f32:1	R	unk_80123FBC	unk_80123FBC			playgame_state_change@0x800CA3B4	
+0x80123FB4	4	f32	f32:1	R	state2_sfx_amount	state2_sfx_amount			playgame_state_change@0x800CA3B4	
+0x80123FB8	4	f32	f32:1	R	state4_sfx_amount	state4_sfx_amount			playgame_state_change@0x800CA3B4	
+0x80123FBC	4	f32	f32:1	R	state4_music_amount	state4_music_amount			playgame_state_change@0x800CA3B4	
 0x801240FC	4	f32	f32:1	R	k_force_apart	min_len2	N1.tsv	medium	lane: ForceApart: below this squared length the push is a fixed vector along x | ForceApart@0x800CE1EC	
 0x80124100	4	f32	f32:1	R	k_force_apart	fixed_x_push	N1.tsv	medium	lane: ForceApart: x value of the fixed push vector | ForceApart@0x800CE1EC	
 0x80124104	4	f32	f32:1	R	k_force_apart	scale	N1.tsv	medium	lane: ForceApart: direction scaled by this / length | ForceApart@0x800CE1EC	
@@ -1871,7 +1871,7 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x801245B0	4	f32	f32:2	R	speed_kph	speed_kph	ours hud/hud.h:34 (HUD_A_SPEED_KPH)	high	AnimateSpeed@0x800EF8F4;hud_speedo_digits@hud/hud.c | "f32 MPH -> KPH"	
 0x801245B4	4	f32	f32:1	R	unk_801245B4	unk_801245B4			results_standings_text@0x800F0914	
 0x80124600	4	f32	f32:1	R	unk_80124600	unk_80124600			results_flow_update@0x800F5F90	
-0x801247EC	4	f32	f32:1	R	unk_801247EC	unk_801247EC			sfx_flag_set_effects_volume@0x800FB234	
+0x801247EC	4	f32	f32:1	R	effects_volume_amount	effects_volume_amount			sfx_flag_set_effects_volume@0x800FB234	
 0x801247F0	4	f32	f32:1	R	unk_801247F0	unk_801247F0			race_prepare_step@0x800FB2C8	
 0x801247F4	4	f32	f32:1	R	unk_801247F4	unk_801247F4			race_prepare_step@0x800FB2C8	
 0x801247F8	4	f32	f32:2	R	unk_801247F8	unk_801247F8			race_countdown@0x800FBF2C;race_countdown@0x800FBF2C	
@@ -2481,7 +2481,7 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x80149438	4	u32	s32:16/u32:445	RW	gfx2p	gfx2p	ours render/rdl_live.c:17 (A_GFX2P)	high	ui_dl_end@0x800A48C8;bsp_game_loop@boot/boot_spine.c;dl@frontend/fe10_video.c;ui_draw_mode_set@0x80086A50;ui_draw_flags_clear@0x8008705C (+11 more) | "Gfx *: 2D/HUD list cursor (0 = closed)" | also named DLP | decomp name gDisplayListPtr	
 0x80149440	0	(address passed)			cont_status	cont_status	ours input/input.h:45 (IN_A_CONT_STATUS)	high	bsp_pad_read@boot/boot_spine.c;pad_init@0x800E7710 | "OSContStatus[4] {u16 type,u8 status,u8 errno}"	
 0x80149440+0x2	1	u8	u8:2	R	cont_status[i].status	status	decomp struct field OSContStatus.status (port generator comment)	low	pak_insert_poll@0x800A43FC | array 0x80149440 stride 0x4 (ours input/input.h:45 (IN_A_CONT_STATUS))	
-0x80149440+0x3	1	u8	u8:3	RW	cont_status[i].unk_3	unk_3			bsp_pad_read@boot/boot_spine.c;in_pad_read@input/input.c | array 0x80149440 stride 0x4 (ours input/input.h:45 (IN_A_CONT_STATUS))	
+0x80149440+0x3	1	u8	u8:3	RW	cont_status[i].errnum	errnum			bsp_pad_read@boot/boot_spine.c;in_pad_read@input/input.c | array 0x80149440 stride 0x4 (ours input/input.h:45 (IN_A_CONT_STATUS))	
 0x80149450+0x0	4	u32	s32:1/u32:5	RW	blit_pool[i]	blit	N3.tsv	high	lane: pointer pool of the 200 HUD element objects (hud_obj_pool_init, NewBlit, RemoveBlit swaps with the last active) | hud_obj_pool_init@0x800A5488;NewBlit@0x800B3704;RemoveBlit@0x800B358C | array 0x80149450 stride 0x4	
 0x80149770	4	u32	u32:4	RW	level	object_tree	N2.tsv	high	lane: race_car_object_hit_test: pointer to 28-byte spatial tree nodes with x/z bounds (+8 maxx, +16 maxz, +24 child2) | race_load_venue@0x800BB9B0;race_car_object_hit_test@0x800BEAA0	
 0x80149774	1	u8	s8:1/u8:2	RW	unk_80149774	unk_80149774			fe_after_title@boot/boot_frontend.c;playgame_state_change@0x800CA3B4	
@@ -3522,7 +3522,7 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x80156998+0x0	4	u32	s32:14/u32:6	RW	edge[i]	buttons	N3.tsv	high	lane: IN_A_G_EDGE: newly pressed game bits per pad | controller_input_state_clear@0x800B6024;controller_poll@0x800C95DC;audio_options_input@0x800D7634;options_menu_input@0x800DB1E0;in_controller_poll@input/input.c (+4 more) | array 0x80156998 stride 0x4 (ours input/input.h:60 (IN_A_G_EDGE))	
 0x8015699C	4	u32	u32:2	R	flags_b	flags_b	ours race/player_update.c:48 (G_FLAGS_B)	medium	CheckCameraView@0x800EB90C;CheckCameraView@0x800EB90C	
 0x801569A8	4	s32	s32:2	RW	gObjectMaxCount	gObjectMaxCount	decomp symbol_addrs.us.txt	low	scene_node_create@0x8008E26C | decomp: maximum active object count	
-0x801569AC	4	s32	s32:2/u32:1	RW	unk_801569AC	unk_801569AC			res_request@0x80097798;bsp_loader_thread@boot/boot_spine.c;bsp_resource_request@boot/boot_spine.c	
+0x801569AC	4	s32	s32:2/u32:1	RW	loader_slot	loader_slot			res_request@0x80097798;bsp_loader_thread@boot/boot_spine.c;bsp_resource_request@boot/boot_spine.c	
 0x801569B0	2	s16	s16:3	RW	unk_801569B0	unk_801569B0			box@frontend/fe10_video.c;fe_video_adjust@0x8010EA08	
 0x801569B8+0x0	4	s32	s32:140/u32:11	RW	stunt_tricks[i].flags	flags	decomp struct field Ply.flags (port generator comment)	low	air_time@race/stunt_frame.c;race_prepare_step@0x800FB2C8;effect_system_init@0x800C3614;flags_and@race/stunt_frame.c;flags_or@race/stunt_frame.c (+18 more) | decomp global gObjectSlotTable at 0x801569B8 is element 0 of this array | absolute accesses to element(s) 4 | via param p,param-extra p	
 0x801569B8+0x0	1	u8	u8:1	W	stunt_tricks[i].unk_0[j]	unk_0			stunt_award@modes/stunt.c | decomp global gObjectSlotTable at 0x801569B8 is element 0 of this array	overlaps previous field
@@ -3590,7 +3590,7 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x80156D38+0x10	4	u32	u32:2	RW	arr_80156D38[i].w10	w10	decomp struct field ResSlot.w10 (port generator comment)	low	res_slot_fixup@0x80096CA8 | array 0x80156D38 stride 0x14	
 0x80157238	4	s32	s32:56	RW	g_mode_addr	g_mode_addr	ours modes/stunt.h:57 (STUNT_G_MODE_ADDR)	high	air_time@race/stunt_frame.c;stunt_detect_wheelie@0x800C2004;stunt_detect_endo@0x800C220C;func_800C2418@0x800C2418;func_800C2420@0x800C2420 (+11 more) | "s32: >=3 ends wheelie/endo; ==2 enables forced start" | also named G_WHEELS | via param a	
 0x8015723C	1	s8	s8:7	RW	clock_on	clock_on	ours hud/hud.h:40 (HUD_A_CLOCK_ON)	high	hud_elapsed_bg_anim@0x801073D8;options_defaults_init@0x800DE45C;hud_laptime_box_anim@0x80108154;hud_laptime_popup_anim@0x801084D4;hud_elapsed_time@hud/hud.c (+2 more) | "s8" | also named A_CLOCK_ON	
-0x80157240	4	u32	u32:9	RW	unk_80157240	unk_80157240			game_late_init@0x800EEA7C;world_effect_update@0x800EE8B4	
+0x80157240	4	u32	u32:9	RW	frame_buffer_1	frame_buffer_1			game_late_init@0x800EEA7C;world_effect_update@0x800EE8B4	
 0x80157244	1	s8	s8:20/u8:2	RW	abort_flag	abort_flag	ours unlocks/unlocks.h:77 (UNL_ABORT_FLAG)	high	RaceStateMachine_Update@0x800DB81C;results_screen_step@0x800F64D4;attract_state_run@0x800FD024;dm_main_menu_handler@debugmenu/debugmenu.c;fe_after_title@boot/boot_frontend.c (+15 more) | "s8: leave to state 4" | decomp name gRaceResetFlag	
 0x80157248+0x0	2	s16	s16:2	R	arr_80157248[i].v	v	decomp struct field .v (port generator comment)	low	scene_walk@0x8009DD88 | array 0x80157248 stride 0x10 | other decomp names .ob	
 0x80157248+0x4	2	s16	s16:2	R	arr_80157248[i].v[2]	v[2]	decomp struct field .v[2] (port generator comment)	low	scene_walk@0x8009DD88 | array 0x80157248 stride 0x10 | other decomp names .ob[2]	

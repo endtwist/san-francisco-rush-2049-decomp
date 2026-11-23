@@ -88,7 +88,7 @@ void pp_gfx_frame_begin(void)
                     gfx3d_emit(4127195136u | (u32)(((video.width - 1) & 1023) << 14) | (u32)((pp_div_s32(video.height, 2) & 1023) << 2), (u32)(((0 & 1023) << 14) | (((pp_div_s32(video.height, 2) - 1) & 1023) << 2)));
                 }
         gfx3d_emit(3875536896u, 0);
-        switch (unk_8015F738)
+        switch (video_tex_filter)
             {
                 case 0:
                     gfx3d_emit(3808432641u, 8192);
@@ -100,7 +100,7 @@ void pp_gfx_frame_begin(void)
                     gfx3d_emit(3808432641u, 0);
                 break;
             }
-        switch (unk_80161380)
+        switch (video_rgb_dither)
             {
                 case 0:
                     gfx3d_emit(3808434177u, 192);
@@ -115,7 +115,7 @@ void pp_gfx_frame_begin(void)
                     gfx3d_emit(3808434177u, 128);
                 break;
             }
-        switch (unk_80161398)
+        switch (video_dither_filter)
             {
                 case 0:
                     osViSetSpecialFeatures(128);
@@ -124,7 +124,7 @@ void pp_gfx_frame_begin(void)
                     osViSetSpecialFeatures(64);
                 break;
             }
-        if (unk_801613A4)
+        if (video_divot)
             osViSetSpecialFeatures(16);
         else
             osViSetSpecialFeatures(32);

@@ -37,13 +37,13 @@ void title_pos_calc(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *xy)
     y = rec->farz - p[1] * inv * rec->invy * rec->h;
     if (x < -32768.0f)
         xy[0] = (s16)0x8000;
-    else if (unk_80123BD4 < x)
+    else if (screen_x_limit < x)
         xy[0] = 0x7FFF;
     else
         xy[0] = (s16)pp_f2i_s32(x);
     if (y < -32768.0f)
         xy[1] = (s16)0x8000;
-    else if (unk_80123BD8 < y)
+    else if (screen_y_limit < y)
         xy[1] = 0x7FFF;
     else
         xy[1] = (s16)pp_f2i_s32(y);

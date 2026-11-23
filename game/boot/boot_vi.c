@@ -118,18 +118,18 @@ void bv_deadline_add(f32 secs)
  * seconds with at most five ticks counted */
 void viUpdateTime(void)
 {
-    ticks_02EB98 = (s32)sched.retrace_count - gViLastTick;
+    frame_ticks = (s32)sched.retrace_count - gViLastTick;
     gViLastTick = (s32)sched.retrace_count;
     if (gScTimeEnabled != 0) {
-        gViAccumTotal = gViAccumTotal + ticks_02EB98;
-        gViAccumTime = gViAccumTime + ticks_02EB98;
+        gViAccumTotal = gViAccumTotal + frame_ticks;
+        gViAccumTime = gViAccumTime + frame_ticks;
     } else {
         s32 elapsed = (s32)sched.retrace_count - gViAccumTotal;
 
         timer_sec = (f32)elapsed * tick_len;
     }
-    if (!(ticks_02EB98 < 6)) ticks_02EB98 = 5;
-    tick_dt = (f32)ticks_02EB98 * tick_len;
+    if (!(frame_ticks < 6)) frame_ticks = 5;
+    tick_dt = (f32)frame_ticks * tick_len;
 }
 
 /* viGetTimeToDeadline 0x80001578: the seconds until the deadline of bv_deadline_set */

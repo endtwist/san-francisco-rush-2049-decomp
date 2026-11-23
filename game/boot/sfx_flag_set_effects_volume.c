@@ -22,7 +22,7 @@ void pp_sfx_flag_set_effects_volume(s32 flag)
 
     sfx_enable.unk_0 = (s8)flag;
     blend = flag ? 0.0f : (f32)options.sfx_volume / 1.0e1f;
-    pp_snd_master_volume_queue(blend, unk_801247EC, 0, 1);
+    pp_snd_master_volume_queue(blend, effects_volume_amount, 0, 1);
 }
 
 PPRet pp_thunk_sfx_flag_set_effects_volume(const PPArg *a)

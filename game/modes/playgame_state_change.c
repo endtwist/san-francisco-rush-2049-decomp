@@ -204,7 +204,7 @@ void pp_playgame_state_change(void)
         race_load_slots_reset();
         if (unk_80156994 == 0)
             voice_manager_restart_full();
-        pp_snd_master_volume_queue((f32)options.sfx_volume / 1.0e1f, unk_80123FB4, 0, 1);
+        pp_snd_master_volume_queue((f32)options.sfx_volume / 1.0e1f, state2_sfx_amount, 0, 1);
         pp_display_enable(1);
         pp_frontend_res_ensure_active();
         pp_player_state_set(-1, 0);
@@ -217,7 +217,7 @@ void pp_playgame_state_change(void)
             race_load_slots_reset();
             if (unk_80156994 == 0)
                 voice_manager_restart_full();
-            pp_snd_master_volume_queue((f32)options.sfx_volume / 1.0e1f, unk_80123FB8, 0, 1);
+            pp_snd_master_volume_queue((f32)options.sfx_volume / 1.0e1f, state4_sfx_amount, 0, 1);
             pp_display_enable(1);
             pp_frontend_res_ensure_active();
             if (!(gstate_latch & 8183744)) {
@@ -237,7 +237,7 @@ void pp_playgame_state_change(void)
             pp_player_state_set(0, 1);
             pp_player_mode_set(-1, 1);
             if (unk_80156994 != 0 && !(gstate_latch & 8126464) && options.song < 13) {
-                pp_snd_master_volume_queue((f32)options.music_volume / 1.0e1f, unk_80123FBC, 1, 0);
+                pp_snd_master_volume_queue((f32)options.music_volume / 1.0e1f, state4_music_amount, 1, 0);
                 pp_sync_entry_register(6, 1);
             }
             state = (s32)gstate;
@@ -338,8 +338,8 @@ void pp_playgame_state_change(void)
         }
     }
     if (state & 2080636926) {
-        view_fog_set(1000, 999, unk_80114691, unk_80114692, unk_80114693, 255, 0);
-        view_fog_set(1000, 999, unk_80114691, unk_80114692, unk_80114693, 255, 1);
+        view_fog_set(1000, 999, state_fog_red, state_fog_green, state_fog_blue, 255, 0);
+        view_fog_set(1000, 999, state_fog_red, state_fog_green, state_fog_blue, 255, 1);
     }
 }
 

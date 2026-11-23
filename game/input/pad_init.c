@@ -52,7 +52,7 @@ void pad_init(void)
     osContInit(nat_queue(NAT_Q_SI_EVENT), &bitpattern, status);
     for (i = 0; i < MAXCONTROLLERS; i++) {   /* the model keeps the two bytes of each status record the game reads (pak_insert_poll) */
         cont_status[i].status = status[i].status;
-        cont_status[i].unk_3 = status[i].errnum;
+        cont_status[i].errnum = status[i].errnum;
     }
     pad_pak_unlock();
     for (i = 0; i < 4; i++) {

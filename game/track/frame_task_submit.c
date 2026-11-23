@@ -5,7 +5,7 @@
  * task record taskrec[frameidx] with the graphics task: display list range from the frame's block + 40128, ucode and data pointers, stack,
  * output buffer and yield buffer, the flags (0 or 2 depending on frame_events_pending), the reply queue (the frame request queue) and the next frame
  * buffer. It then stops and restarts the scheduler thread, increments taskcount, posts the record to the scheduler's command queue and
- * saves the tick counter in ticks_02EB98.
+ * saves the tick counter in frame_ticks.
  *
  * Native: the record is a taskrec_t (the OSTask words of the RSP interface are 32-bit N64 addresses of the boot code, the microcode and its
  * buffers: they are hardware words, so they stay u32 constants). The display list is the renderer's byte command buffer (output to the RSP,
@@ -26,13 +26,14 @@ GfxCmd *pp_ui_dl_end(void);
 
 
 #define DL_BLOCK_OFFSET 40128u          /* the frame's display list starts this far into the block */
-#define UCODE_BOOT 0x80027DD0u
-#define UCODE_BOOT_END 0x80027EA0u
-#define UCODE 0x80028CC0u
-#define UCODE_DATA 0x8002DDF0u
-#define DRAM_STACK 0x8007BA50u
-#define OUTPUT_BUFF 0x8007CA50u
-#define YIELD_DATA 0x8007BE50u
+/* the RSP's own addresses: the microcode and its data in the boot segment, the RSP stack and yield buffers (the task record carries them as words) */
+#define UCODE_BOOT 0x80027DD0u          /* origin: the boot microcode (its first instruction) */
+#define UCODE_BOOT_END 0x80027EA0u      /* origin: the end of the boot microcode */
+#define UCODE 0x80028CC0u               /* origin: the graphics microcode text */
+#define UCODE_DATA 0x8002DDF0u          /* origin: the graphics microcode data */
+#define DRAM_STACK 0x8007BA50u          /* origin: the RSP's DRAM stack */
+#define OUTPUT_BUFF 0x8007CA50u         /* origin: the RDP output buffer */
+#define YIELD_DATA 0x8007BE50u          /* origin: the yield buffer */
 
 void frame_task_submit(void);
 
@@ -81,7 +82,7 @@ void frame_task_submit(void)
     taskcount = (s16)(taskcount + 1);
     osStartThread(sched.thread);
     osSendMesg(sched.command_queue, record, OS_MESG_BLOCK);
-    ticks_02EB98 = sched.retrace_count;
+    frame_ticks = sched.retrace_count;
 }
 
 PPRet pp_thunk_frame_task_submit(const PPArg *a)
