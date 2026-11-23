@@ -148,9 +148,9 @@ int  boot_res_power_on(void);                /* IPL3: boot-segment data sections
 long boot_res_load_code(u32 rom, u32 dst);   /* code image <rom>: data sections -> dst, code zeroed; image size or -1 */
 long boot_res_load_by_rom(u32 rom, void *dst, u32 maxlen); /* resource whose table rom == rom, decoded into the host buffer dst (NULL: its size only) */
 int  boot_res_pi_read(u32 rom, void *dst, u32 len);        /* raw cartridge bytes (raw resources) into the host buffer dst */
-/* the same two into the game's memory at an N64 address (the integer entries: until the callers hold typed buffers) */
-long boot_res_load_by_rom_n64(u32 rom, u32 dst, u32 maxlen);
-int  boot_res_pi_read_n64(u32 rom, u32 dst, u32 len);
+/* the same two into the game's memory block that a typed pointer names */
+long boot_res_load_by_rom_n64(u32 rom, void *dst, u32 maxlen);
+int  boot_res_pi_read_n64(u32 rom, void *dst, u32 len);
 /* which overlay image is resident at 0x8038A400: 0 none, 1 ovl_a (front end), 2 ovl_b (battle HUD) */
 extern int boot_res_overlay;
 long boot_res_consumed(u32 rom);   /* LZSS: compressed bytes the ROM decoder reads (MANIFEST) */

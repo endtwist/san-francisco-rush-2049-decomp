@@ -26,6 +26,8 @@
 __attribute__((weak)) void nat_attach(u8 *rdram, u8 *scratch);
 __attribute__((weak)) void nat_boot_import(void);
 __attribute__((weak)) void nat_attach_enable(void);
+__attribute__((weak)) void nat_res_write(void *dst, const void *src, u32 n);   /* game/native/nat_res_fill.c */
+__attribute__((weak)) u32 nat_res_log_addr(const void *p);
 
 int boot_res_overlay;
 u32 boot_res_overlay_rom;
@@ -63,9 +65,22 @@ int boot_res_open(const char *dir)
     return 0;
 }
 
-/* bytes into the game's memory: the mirror before the native state is attached (power-on builds the image the state is imported from), the
- * native state's address view after (gc_write goes through gc_mem_ops) */
-static int put_res(const GcResEntry *e, u32 off, u32 at, u32 n)
+/* Cartridge bytes [off, off+n) of the entry into the game's block `at` names: the mirror before the native state is attached (power-on builds the
+ * image the state is imported from; the boot code addresses it by N64 address, `put_res_boot`), the native state's view after. */
+static int put_res(const GcResEntry *e, u32 off, void *at, u32 n)
+{
+    u8 *tmp = malloc(n ? n : 1);
+    long got = gc_res_read(e, off, tmp, n);
+    if (got == (long)n) {
+        if (nat_res_write) nat_res_write(at, tmp, n);
+        else memcpy(at, tmp, n);
+    }
+    free(tmp);
+    return got == (long)n ? 0 : -1;
+}
+
+/* the boot sections at their N64 address `at`, before and after the switch (the image is the mirror until nat_boot_import) */
+static int put_res_boot(const GcResEntry *e, u32 off, u32 at, u32 n)
 {
     if (!gc_mem_ops) return (long)gc_res_read(e, off, pp_p(at, n), n) == (long)n ? 0 : -1;
     u8 *tmp = malloc(n ? n : 1);
@@ -85,7 +100,7 @@ static long load_sections(const char *image, u32 vram, u32 dst, const char *logk
         if (!strcmp(s->kind, "text") || !strcmp(s->kind, "ucode")) {
             pp_zero(at, s->size);                       /* code is not shipped */
         } else if (!strcmp(s->kind, "data") || !strcmp(s->kind, "ipl3")) {
-            if (put_res(s, 0, at, s->size) != 0)
+            if (put_res_boot(s, 0, at, s->size) != 0)
                 gc_fatal("boot: resources file data/%s (%s data section at 0x%08X, 0x%X bytes) missing or short",
                          s->file, image, s->vram, s->size);
             ctx();
@@ -199,14 +214,14 @@ long boot_res_load_by_rom(u32 rom, void *dst, u32 maxlen)
 /* the core's name for the cartridge read (game/core/os_shim.c defines it for the programs that link the host core's kernel) */
 __attribute__((weak)) int gc_pi_read(u32 romOff, void *dst, u32 size) { return boot_res_pi_read(romOff, dst, size); }
 
-/* The same into the game's memory at N64 address `dst` (0: only the size). The integer entry stays until the callers of the boot code hold typed buffers. */
-long boot_res_load_by_rom_n64(u32 rom, u32 dst, u32 maxlen)
+/* The same into the game's memory block that `dst` names (NULL: only the size). */
+long boot_res_load_by_rom_n64(u32 rom, void *dst, u32 maxlen)
 {
     const GcResEntry *e;
     long sz = res_entry_size(rom, maxlen, &e);
     if (sz < 0) return -1;
     if (dst && put_res(e, 0, dst, (u32)sz) != 0) return -1;
-    res_loaded(e, rom, sz, dst);
+    res_loaded(e, rom, sz, dst && nat_res_log_addr ? nat_res_log_addr(dst) : 0);
     return sz;
 }
 
@@ -233,12 +248,16 @@ int boot_res_pi_read(u32 rom, void *dst, u32 len)
     return pi_read_logged(rom, dst, len, 0);
 }
 
-/* The same into the game's memory at N64 address `dst`: the native state's address view has no host pointer to hand the reader, so the bytes are
- * read into a buffer and written through gc_write (before the state is attached: into the mirror). */
-int boot_res_pi_read_n64(u32 rom, u32 dst, u32 len)
+/* The same into the game's memory block that `dst` names: the bytes are read into a buffer and written through the game's memory view
+ * (before the state is attached: into the mirror). */
+int boot_res_pi_read_n64(u32 rom, void *dst, u32 len)
 {
-    u8 *bounce = gc_mem_ops ? malloc(len ? len : 1) : NULL;
-    int rc = pi_read_logged(rom, bounce ? (void *)bounce : (void *)pp_p(dst, len), len, dst);
-    if (bounce) { if (rc == 0) gc_write(dst, bounce, len); free(bounce); }
+    u8 *bounce = malloc(len ? len : 1);
+    int rc = pi_read_logged(rom, bounce, len, nat_res_log_addr ? nat_res_log_addr(dst) : 0);
+    if (rc == 0) {
+        if (nat_res_write) nat_res_write(dst, bounce, len);
+        else memcpy(dst, bounce, len);
+    }
+    free(bounce);
     return rc;
 }

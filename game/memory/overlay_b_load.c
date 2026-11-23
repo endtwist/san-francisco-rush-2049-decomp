@@ -8,21 +8,19 @@
  *
  * ROM: 0x800A1244 (136 bytes)
  * Native: the call goes straight to game_load_overlay (game_load_overlay.c, linked with this file); the flag byte is the model's
- * pp_ovl_flag_b. The string "Extra" is passed as the address the ROM code uses. Never called in the 22 sessions.
+ * pp_ovl_flag_b. The area and the bss are passed as blocks with their lengths; the name string and the unused ROM start word of the ROM call are dropped. Never called in the 22 sessions.
  */
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
 
-void pp_game_load_overlay(u32 dst, u32 name, u32 end, u32 bss_end, u32 rom_start, u32 bss_start, s8 *loaded, u32 rom);
+void pp_game_load_overlay(void *area, u32 area_size, void *bss, u32 bss_size, s8 *loaded, u32 rom);
 void pp_overlay_b_load(void);
-
-/* NOTE: the string "Extra" has two copies in the image; the ROM code uses the one at 0x80123860 */
 
 /* overlay_b_load @ 0x800A1244: loads overlay B (area 0x8038A400..0x803BB380) once; its ROM pointer is the word at 0x8002B024. */
 void pp_overlay_b_load(void)
 {
-    pp_game_load_overlay(0x8038A400u, 0x80123860u, 0x803BB380u, 0x8039B440u, 0x00BE4C70u, 0x80394F70u, &pp_ovl_flag_b,
+    pp_game_load_overlay(nat_map_host(0x8038A400u), 0x803BB380u - 0x8038A400u, nat_map_host(0x80394F70u), 0x8039B440u - 0x80394F70u, &pp_ovl_flag_b,
                          gViewportOffsetXExtra[5].unk_4);
 }
 

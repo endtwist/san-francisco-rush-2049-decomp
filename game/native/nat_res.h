@@ -28,4 +28,6 @@ void nat_res_release(NatRes *r);
 void nat_res_store_set(int res_id, const unsigned char *bytes, size_t size);
 int nat_res_decode(int res_id, int method, unsigned char *dst, size_t cap);   /* the decoded file only (no write into the game's memory) */
 int nat_res_fill(int res_id, int method, unsigned char *dst, size_t cap);
+u32 nat_res_log_addr(const void *p);                     /* the N64 address of a block, for the cartridge access log only */
+void nat_res_write(void *dst, const void *src, u32 n);   /* cartridge bytes into the game's block that dst names */
 #endif
