@@ -12,10 +12,10 @@
  * Native: the pools are the header records level_obj_pool (memory: the 130 records level_objects) and obj_pool (memory: the heap block
  * unk_80151A70, 15 nodes of 8 bytes, each an ObjNode); pool_init is the helper below, one per header type, with
  * the game's own slot size as the value it stores (the size word of the header is game data, not sizeof). The counter group cleared at
- * the end is the words the race code keeps for the level (unk_80150B64, unk_80151408, arr_80151528, movcoll_body_slots, unk_80151688,
+ * the end is the words the race code keeps for the level (unk_80150B64, unk_80151408, bomb_slots, movcoll_body_slots, unk_80151688,
  * unk_801515F0, coins). The heap block of the small pool is pp_heap_alloc on the default heap (its
  * result is an address word until the heap is typed); the battle counter reset (func_803914A8, a ROM-only overlay function that clears one
- * byte) is that byte, picktab_80399AE0; camera_list_clear is the native function, called directly.
+ * byte) is the pickup count, pick_tab.count; camera_list_clear is the native function, called directly.
  *
  * ROM: 0x800BB834 (380 bytes)  level_object_pools_init
  * ROM: none (C helper)  pool_init
@@ -94,11 +94,11 @@ void pp_level_object_pools_init(s32 arg0)
         NAT_AT(venue_pool_count, i) = 0;
     unk_80151408 = 0;
     for (i = 0; i < 4; i++) {
-        NAT_AT(arr_80151528, i).w_0[0] = 0;
-        NAT_AT(arr_80151528, i).w_0[1] = 0;
-        NAT_AT(arr_80151528, i).w_0[2] = 0;
-        NAT_AT(arr_80151528, i).w_0[3] = 0;
-        NAT_AT(arr_80151528, i).raw_10 = 0;
+        NAT_AT(bomb_slots, i).bomb[0] = NULL;
+        NAT_AT(bomb_slots, i).bomb[1] = NULL;
+        NAT_AT(bomb_slots, i).bomb[2] = NULL;
+        NAT_AT(bomb_slots, i).bomb[3] = NULL;
+        NAT_AT(bomb_slots, i).count = 0;
     }
     if (game_mode == 6) {
         if (level_objects_no_hud == 0) {
@@ -108,7 +108,7 @@ void pp_level_object_pools_init(s32 arg0)
             unk_80151A70 = (ObjNode *)nat_obj_new(NAT_SID_ObjNode, block);
         }
         venue_pool_count[5] = 16;
-        picktab_80399AE0 = 0;   /* the battle overlay's counter clear (0x803914A8) clears this byte */
+        pick_tab.count = 0;   /* the battle overlay's counter clear (0x803914A8) clears the pickup count */
         node_pool_init(&obj_pool, unk_80151A70, SMALL_POOL_NODES, SMALL_POOL_NODE_SIZE);
     }
     movcoll_body_slots = 0;

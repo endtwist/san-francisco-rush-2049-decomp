@@ -1910,6 +1910,9 @@ ptrglobal unk_80151A70 ObjNode
 # word at +4 whole (the access trace showed only its low halfword)
 extend rec572
   unk_4 4 u32
+#   (rest4 L08) the pickup and mine objects are entries of the same pool: flags +4 (2 = live, 4 = touched this frame, 0x20 = a battle pickup), the scene node at +12, the
+#   frame at +20 (bomb: 3x3 orientation), the blast point at +68, the pickup type at +80 (350 .. 360), the touching player at +92, the owner player at +101, the age at +104 and,
+#   for a dropped bomb, its state record at +108 (replaces `ctrl`, the animation control record of the animated objects: no code read it through this root)
 # ---- lane r3-B5 (objects/anim_object_sound_*.c): the level-object pool, 130 entries of 112 bytes from 0x8014D280 (level_object_pools_init
 # pool_init). The pool memory is the bytes the generated `cars` block would have as cars 6..8 (the real car count is six, rule R6), so cars
 # stays at 6. An entry is one scene object of the race or the attract demo; members are the ones the sound routines use.
@@ -1921,7 +1924,15 @@ struct LevelObject 112
   pos     56  f32[3]
   handle  96  s32
   state  100  s8
-  ctrl   108  ptr heap_800B2DF8_1536
+  flags    4  u8
+  node    12  s32
+  uv      20  f32[9]
+  blast   68  f32[3]
+  kind    80  s16
+  victim  92  s8
+  owner  101  s8
+  age    104  f32
+  bomb   108  ptr BombState
 root level_objects 0x8014D280 LevelObject 130 fixed
 count cars 6
 
@@ -2492,7 +2503,7 @@ struct MountVec 12
   v 0 f32[3]
 struct MountRow 156
   pos 0 MountVec[13]
-root battle_mount 0x803943A4 MountRow 4 fixed
+root battle_mount 0x803943A4 MountRow 8 fixed
 #   battle_scorch_place (game/battle/battle_scorch_place.c): the ring of the scorch marks left by exploding cars (image B, 0x80399A70): a full flag, the next slot, the 25 poly
 #   records of the marks (prim_alloc results, NULL: none) and the sprite id battle_scorch_reset registers at +0x68; the generated arr_80399A70 had the 25 words only
 struct ScorchRing 108
@@ -3930,3 +3941,157 @@ ptrglobal frame_dl_start GfxCmd
 # ---- rest3 lane L06 (camera): the camera list (anim_object_start, camera_list_clear, camera_scene_dir_get) holds the camera objects
 #   (AnimObj records of the level object pool) themselves
 ptrfield camera_list_8013C300_t 0 AnimObj
+# ---- rest4 lane L08 (battle overlay, image B): the projectile, effect and pickup state of the battle mode
+#   every pool of the overlay is a 24-byte header (the layout of nat_host.h's NatPool: doubly +0, count +4, size +8, node memory +12, newest active node +16,
+#   free head +20) and an array of nodes whose first word is the link (the free nodes are chained through it, the active ones run newest to oldest).
+#   WeaponRec (0x68, pool 0x8039A520 over 24 records from 0x80399B60): the projectile a player fires. owner = the car index, hit_mask = the bit of every car the kind-7
+#   ring has hit, kind = the weapon (0 to 8), flags = bit 0 shield hit / bit 1 mine landed / bits 4..6 the three frames after a hit / bit 7 car hit; life counts down,
+#   age up; radius = the sweep radius; the matrix rows are the shot frame (row 2 = its direction); particle = the spark of kinds 2 / 4 / 6; fx_a / fx_b = the scene objects
+struct WeaponRec 104
+  link     0 ptr WeaponRec
+  owner    4 s8
+  hit_mask 5 s8
+  kind     6 s8
+  flags    7 s8
+  life     8 f32
+  age      12 f32
+  radius   16 f32
+  vel      20 f32[3]
+  pos      32 f32[3]
+  prev     44 f32[3]
+  mat      56 f32[9]
+  particle 92 ptr Particle
+  fx_a     96 ptr FxNode
+  fx_b     100 ptr FxNode
+struct WeaponPool 24
+  doubly  0  u8
+  count   4  s32
+  size    8  s32
+  mem    12  ptr WeaponRec
+  active 16  ptr WeaponRec
+  free   20  ptr WeaponRec
+root weapon_pool 0x8039A520 WeaponPool 1 fixed
+root weapon_recs 0x80399B60 WeaponRec 24 fixed
+#   FxNode (60 bytes, pool 0x80394F70 over 24 nodes from 0x8039AE98): a scene object of a weapon effect: its handle and the object's transform
+struct FxNode 60
+  link   0 ptr FxNode
+  handle 4 s32
+  xf     8 Xform
+struct FxPool 24
+  doubly  0  u8
+  count   4  s32
+  size    8  s32
+  mem    12  ptr FxNode
+  active 16  ptr FxNode
+  free   20  ptr FxNode
+root fx_pool 0x80394F70 FxPool 1 fixed
+root fx_nodes 0x8039AE98 FxNode 24 fixed
+#   Particle (64 bytes, pool 0x80395EE8 over 50 nodes from 0x80395F00): the spark a weapon leaves: flags (the type bit 1 / 2 / 4 / 8, 0x10 trail pending, 0x1000 free it,
+#   0x2000 trail emitted), time to the trail, the position, the last trail position and the two end points of the trail quad
+struct Particle 64
+  link  0 ptr Particle
+  flags 8 u32
+  life  12 f32
+  pos   16 f32[3]
+  last  28 f32[3]
+  quad_a 40 f32[3]
+  quad_b 52 f32[3]
+struct ParticlePool 24
+  doubly  0  u8
+  count   4  s32
+  size    8  s32
+  mem    12  ptr Particle
+  active 16  ptr Particle
+  free   20  ptr Particle
+root particle_pool 0x80395EE8 ParticlePool 1 fixed
+root particles 0x80395F00 Particle 50 fixed
+#   TrailSeg (28 bytes, pool 0x80396B80 over 150 segments from 0x80396B98): one quad of a particle's smoke trail: its primitive handle, life, fade timer, colour and owner
+struct TrailSeg 28
+  link   0 ptr TrailSeg
+  prim   8 s32
+  life   12 f32
+  fade   16 f32
+  color  20 u8[4]
+  owner  24 ptr Particle
+struct TrailPool 24
+  doubly  0  u8
+  count   4  s32
+  size    8  s32
+  mem    12  ptr TrailSeg
+  active 16  ptr TrailSeg
+  free   20  ptr TrailSeg
+root trail_pool 0x80396B80 TrailPool 1 fixed
+root trail_segs 0x80396B98 TrailSeg 150 fixed
+#   DecalNode (8 bytes, pool 0x8039A5F8 over 24 nodes from 0x8039A538): the wall decal quad of a hit, its primitive handle
+struct DecalNode 8
+  link 0 ptr DecalNode
+  prim 4 s32
+struct DecalPool 24
+  doubly  0  u8
+  count   4  s32
+  size    8  s32
+  mem    12  ptr DecalNode
+  active 16  ptr DecalNode
+  free   20  ptr DecalNode
+root decal_pool 0x8039A5F8 DecalPool 1 fixed
+root decal_nodes 0x8039A538 DecalNode 24 fixed
+#   Casing (72 bytes, pool 0x8039AE80 over 30 nodes from 0x8039A610): a shell casing the machine gun ejects: scene object handle, its transform, life, velocity
+struct Casing 72
+  link   0 ptr Casing
+  handle 4 s32
+  xf     8 Xform
+  life   56 f32
+  vel    60 f32[3]
+struct CasingPool 24
+  doubly  0  u8
+  count   4  s32
+  size    8  s32
+  mem    12  ptr Casing
+  active 16  ptr Casing
+  free   20  ptr Casing
+root casing_pool 0x8039AE80 CasingPool 1 fixed
+root casings 0x8039A610 Casing 30 fixed
+#   ShieldBubble (52 bytes a car, from 0x80394F90): the shield bubble object of a car (handle, -1 none) and its transform
+struct ShieldBubble 52
+  handle 0 s32
+  xf     4 Xform
+root shield_bubble 0x80394F90 ShieldBubble 4 fixed
+#   the launch offset a weapon starts from, added to the car's mount point (battle_mount[weapon].pos[car type]): one vector a weapon kind from 0x80394B08
+root weapon_offset 0x80394B08 MountVec 9 fixed
+#   PickTab (0x80399AE0): the respawn manager of the battle pickups: the slot count, the current slot of the health / shield / armour pickup, their respawn timers
+#   (-2: waiting for the pickup to be taken) and the slot array (heap block, 8 bytes a pickup object)
+struct PickSlot 8
+  obj      0 ptr LevelObject
+  tag      4 s16
+  eligible 6 s16
+struct PickTab 20
+  count         0  s8
+  slot_health   1  s8
+  slot_shield   2  s8
+  slot_armour   3  s8
+  timer_health  4  f32
+  timer_armour  8  f32
+  timer_shield  12 f32
+  slots         16 ptr PickSlots
+root pick_tab 0x80399AE0 PickTab 1 fixed
+#   BombState (the record behind a dropped bomb's object, +108): the body and the two light handles, the blink timer, the two pulse-ring transforms (each an Xform
+#   whose position is the light's), the ring timers, states (-1: idle), alphas and scales, the blink frame and a flag halfword
+struct BombState 136
+  body    0   s32
+  light   4   s32[2]
+  blink   12  f32
+  ring_xf 16  Xform[2]
+  ring_timer 112 f32[2]
+  ring_state 120 s8[2]
+  ring_alpha 122 u8[2]
+  ring_scale 124 f32[2]
+  frame   132 s16
+  unk_86  134 u16
+#   the bombs a car has dropped (battle mode, 20 bytes a car from 0x80151528): up to three objects and their count at +16
+struct BombSlots 20
+  bomb  0  ptr[4] LevelObject
+  count 16 s32
+root bomb_slots 0x80151528 BombSlots 4 fixed
+#   the pickup slot array (heap block of PickTab.slots): up to 16 slots of 8 bytes
+struct PickSlots 128 heap
+  slot 0 PickSlot[16]
