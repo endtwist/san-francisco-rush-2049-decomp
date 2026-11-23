@@ -41,11 +41,11 @@ void pp_res_load(s32 index)
     u32 destination = slot->sub != 0 ? nat_word_get(slot->p0C) : slot->p0C;
     {
         nat_res_typed_drop((int)index);                                                  /* the slot loads new bytes: its loader objects go, and those of any resource that stood on the block */
-        nat_res_typed_forget(destination, nat_heap_block_size(destination));
+        nat_res_typed_forget(destination, nat_heap_block_size(nat_map_host(destination)));
     }
-    (void)nat_res_fill((int)type, method, (unsigned char *)nat_map_host(destination), nat_heap_block_size(destination));
+    (void)nat_res_fill((int)type, method, (unsigned char *)nat_map_host(destination), nat_heap_block_size(nat_map_host(destination)));
     if (type >= 38 && type < 54)
-        nat_font_forget(destination, nat_heap_block_size(destination));     /* a font block holds new bytes: its metrics objects are made again */
+        nat_font_forget(destination, nat_heap_block_size(nat_map_host(destination)));     /* a font block holds new bytes: its metrics objects are made again */
     slot->f0 = 1;
     pp_res_slot_fixup(index, 1);
 }

@@ -13,12 +13,11 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "rom_calls.h"
-s32 scene_node_create(s32 id, u32 object, s16 parent, s32 flags);
+s32 scene_node_create(s32 id, Xform *object, s16 parent, s32 flags);   /* render/scene_node_create.c */
 
-s32 scene_node_create_for_views(s32 parent, s32 model, s16 view, s32 mask, s32 flags);
+s32 scene_node_create_for_views(s32 parent, Xform *model, s16 view, s32 mask, s32 flags);
 
-s32 scene_node_create_for_views(s32 parent, s32 model, s16 view, s32 mask, s32 flags)
+s32 scene_node_create_for_views(s32 parent, Xform *model, s16 view, s32 mask, s32 flags)
 {
     s16 mask16 = (s16)mask;
 
@@ -28,7 +27,7 @@ s32 scene_node_create_for_views(s32 parent, s32 model, s16 view, s32 mask, s32 f
 PPRet pp_thunk_scene_node_create_for_views(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)scene_node_create_for_views((s32)a[0].v.i, (s32)a[1].v.i, (s16)a[2].v.i, (s32)a[3].v.i, (s32)a[4].v.i);
+    r.i = (u32)scene_node_create_for_views((s32)a[0].v.i, (Xform *)nat_map_host(a[1].v.i), (s16)a[2].v.i, (s32)a[3].v.i, (s32)a[4].v.i);
     return r;
 }
 const PPPortInfo pp_info_scene_node_create_for_views = { "scene_node_create_for_views", 0x800AB70Cu, "iiiii", 'i', 32, pp_thunk_scene_node_create_for_views, 'o' };

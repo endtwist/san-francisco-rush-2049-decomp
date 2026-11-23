@@ -143,7 +143,7 @@ static int run(int ops, unsigned seed)
             u32 off = (room / 32 ? rnd() % (room / 32 + 1) : 0) * 32;
             if (rnd() & 1) off = 0;
             ga = pp_heap_alloc_at(b + 32 + off, size);
-            na = nat_heap_alloc_at(b + 32 + off, size);
+            na = (u32)nat_map_n64(nat_heap_alloc_at(nat_map_host(b + 32 + off), size));
         } else if (kind == 5 || kind == 6) {
             what = "free";
             if (!nlive) continue;
@@ -151,14 +151,14 @@ static int run(int ops, unsigned seed)
             u32 addr = live[i];
             live[i] = live[--nlive];
             pp_heap_free(addr, 0);
-            nat_heap_free(addr, 0);
+            nat_heap_free(nat_map_host(addr), 0);
             ga = na = addr;
         } else {
             what = "block_size";
             if (!nlive) continue;
             u32 addr = live[rnd() % nlive];
             ga = pp_heap_block_size(addr);
-            na = nat_heap_block_size(addr);
+            na = nat_heap_block_size(nat_map_host(addr));
         }
         if (ga != na) { printf("run seed %u op %d %s(%u): game 0x%08X native 0x%08X\n", seed, op, what, size, ga, na); bad = 1; break; }
         if ((kind <= 4) && nlive < 4096) live[nlive++] = ga;

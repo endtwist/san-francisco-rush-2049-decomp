@@ -180,7 +180,7 @@ void nat_mem_free(u32 addr)
 {
     OSMesgQueue *q = nat_heap_lock();
     osRecvMesg(q, NULL, OS_MESG_BLOCK);
-    nat_heap_free(addr, 0);
+    nat_heap_free(nat_map_host(addr), 0);
     osSendMesg(q, NULL, OS_MESG_NOBLOCK);
 }
 

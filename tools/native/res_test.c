@@ -104,7 +104,7 @@ int main(int argc, char **argv)
         if (!r) { printf("%s: load failed (%s)\n", names[i], err ? err : "?"); bad++; continue; }
         u32 base = nat_res_base(r);
         u32 want = (u32)((sizes[i] + 31) & ~(size_t)31);
-        if (nat_heap_block_size(base) != want) { printf("%s: block size %u, want %u\n", names[i], nat_heap_block_size(base), want); bad++; }
+        if (nat_heap_block_size(nat_map_host(base)) != want) { printf("%s: block size %u, want %u\n", names[i], nat_heap_block_size(nat_map_host(base)), want); bad++; }
         bad += check_entries(r, names[i]);
         entries += nl_res_map(nat_res_get(r))->n;
         nat_res_release(r);

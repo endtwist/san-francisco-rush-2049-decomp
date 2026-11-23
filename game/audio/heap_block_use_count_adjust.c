@@ -9,7 +9,8 @@
  * here concerns audio loops.
  *
  * heap_find and heap_block_find are the native heap's (nat_heap.h): a heap is a
- * Heap object and its blocks are Block objects chained by pointers.
+ * Heap object and its blocks are Block objects chained by pointers; the argument
+ * is the payload pointer.
  *
  * ROM: 0x800962D4 (184 bytes)
  * ROM: 0x80095F8C (76 bytes)  heap_find
@@ -19,15 +20,14 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_host.h"
-#include "rom_calls.h"
 
-void pp_heap_block_use_count_adjust(u32 address, s32 decrement);
+void pp_heap_block_use_count_adjust(void *payload, s32 decrement);
 
-void pp_heap_block_use_count_adjust(u32 address, s32 decrement)
+void pp_heap_block_use_count_adjust(void *payload, s32 decrement)
 {
     nat_heap_lock_take();
-    Heap *owner = nat_heap_find(address);
-    Block *block = nat_heap_block_find(owner, address, 0);
+    Heap *owner = nat_heap_find(payload);
+    Block *block = nat_heap_block_find(owner, payload, 0);
     if (block->owner != NULL) {
         nat_heap_lock_give();
         return;
@@ -45,7 +45,7 @@ void pp_heap_block_use_count_adjust(u32 address, s32 decrement)
 PPRet pp_thunk_heap_block_use_count_adjust(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_heap_block_use_count_adjust(a[0].v.i, (s32)a[1].v.i);
+    pp_heap_block_use_count_adjust(nat_map_host(a[0].v.i), (s32)a[1].v.i);
     return r;
 }
 const PPPortInfo pp_info_heap_block_use_count_adjust = { "heap_block_use_count_adjust", 0x800962D4u, "ii", 'v', 32, pp_thunk_heap_block_use_count_adjust, 'g' };

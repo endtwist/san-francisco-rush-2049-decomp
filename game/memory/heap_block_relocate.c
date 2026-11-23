@@ -11,8 +11,8 @@
  *
  * ROM: 0x800CB9D0 (516 bytes)
  *
- * Native: heap and blocks are the Heap / Block objects (the lookups stay the registry calls heap_find / heap_block_find on N64
- * addresses, so are the payload move and the final heap_free). The owner is the handle slot: its word is written as an N64 word
+ * Native: heap and blocks are the Heap / Block objects (pp_heap_find / heap_block_find on the payload pointer, the payload move is a
+ * memmove between the two payloads, the final heap_free takes the payload). The owner is the handle slot: its word is written as an N64 word
  * (a slot array is a heap block without a record type). A block without an owner (the original wrote through address 0) is not
  * movable: that write is left out. The old header of an adjacent block is dropped from the model when the split header overlaps it.
  * Never called in the 22 sessions.
@@ -21,16 +21,15 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_host.h"
-#include "rom_calls.h"
-void heap_free(u32 address, s32 tag);
-Heap *pp_heap_find(u32 address);   /* heap_find.c */
-Block *heap_block_find(Heap *heap, u32 addr, s32 tag);   /* heap_block_find.c */
+void heap_free(void *payload, s32 tag);
+Heap *pp_heap_find(const void *payload);   /* heap_find.c */
+Block *heap_block_find(Heap *heap, const void *payload, s32 tag);   /* heap_block_find.c */
 
-void pp_heap_block_relocate(u32 addr);
+void pp_heap_block_relocate(void *payload);
 
-/* heap_block_relocate @ 0x800CB9D0: the block holding `addr` moves into the first free block that fits (or the free block just in
+/* heap_block_relocate @ 0x800CB9D0: the block holding `payload` moves into the first free block that fits (or the free block just in
  * front of it), its handle slot follows, and the old block is freed. */
-void pp_heap_block_relocate(u32 addr)
+void pp_heap_block_relocate(void *payload)
 {
     Heap *heap;
     Block *old;
@@ -43,8 +42,8 @@ void pp_heap_block_relocate(u32 addr)
     u32 used;
 
     nat_heap_lock_take();
-    heap = pp_heap_find(addr);
-    old = heap_block_find(heap, addr, 0);
+    heap = pp_heap_find(payload);
+    old = heap_block_find(heap, payload, 0);
     after = old->next;
     for (b = heap->first; b != NULL; b = next) {
         if (b == old) {
@@ -69,13 +68,13 @@ void pp_heap_block_relocate(u32 addr)
     }
     b->owner = old->owner;
     if (b->owner != NULL)
-        nat_poke_u32(nat_map_n64(b->owner), nat_obj_n64(b) + 32);
+        nat_poke_u32(nat_map_n64(b->owner), nat_map_n64(nat_heap_block_payload(b)));
     b->used = 1;
     b->tag = old->tag;
     b->lock = old->lock;
     size = old->size;
     old->owner = NULL;
-    rom_memmove(nat_obj_n64(b) + 32, nat_obj_n64(old) + 32, old->size);
+    nat_heap_payload_move(nat_heap_block_payload(b), nat_heap_block_payload(old), old->size);
     if (adjacent || b->size - size >= 64) {
         u32 n_at = nat_obj_n64(b) + size + 32;
         Block *n_next = adjacent ? after : b->next;
@@ -103,14 +102,14 @@ void pp_heap_block_relocate(u32 addr)
         if (adjacent)
             old = n;
     }
-    heap_free(nat_obj_n64(old) + 32, 0);
+    heap_free(nat_heap_block_payload(old), 0);
     nat_heap_lock_give();
 }
 
 PPRet pp_thunk_heap_block_relocate(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_heap_block_relocate(a[0].v.i);
+    pp_heap_block_relocate(nat_map_host(a[0].v.i));
     return r;
 }
 const PPPortInfo pp_info_heap_block_relocate = { "heap_block_relocate", 0x800CB9D0u, "i", 'v', 32, pp_thunk_heap_block_relocate, 'g' };

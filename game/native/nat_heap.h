@@ -24,13 +24,18 @@
 Heap *nat_heap_at(u32 heap_n64);              /* the heap header object at that address; its block chain is made with it */
 Heap *nat_heap_default(void);                 /* the heap the pointer at 0x801527C8 holds */
 u32 nat_heap_n64(const Heap *h);
-Heap *nat_heap_find(u32 addr);                /* heap_find: the last heap whose [first block, end) holds addr, or NULL */
-Block *nat_heap_block_find(Heap *h, u32 addr, s32 tag);   /* heap_block_find (a handle slot address is followed to its payload) */
+/* A payload is the bytes of one allocation: `void *` is the host pointer the address map gives for the payload's N64 address (a
+ * run of the residue, or the object a loader made over those bytes). A handle slot (an address inside a handle table's slot array)
+ * is accepted wherever a payload is: the lookups follow it to the payload it holds. */
+Heap *nat_heap_find(const void *payload);     /* heap_find: the last heap whose [first block, end) holds the payload, or NULL */
+Block *nat_heap_block_find(Heap *h, const void *payload, s32 tag);   /* heap_block_find: the block of that tag that holds the payload (NULL: none) */
+void *nat_heap_block_payload(const Block *b); /* the payload of a block (its address + 32) */
+void nat_heap_payload_move(void *dst, const void *src, u32 size);   /* memmove of one payload over another (compaction) */
 u32 nat_heap_alloc(Heap *h, u32 size);        /* heap_alloc: payload N64 address (h NULL: the default heap) */
 u32 nat_heap_alloc_top(Heap *h, u32 size);    /* heap_alloc_top */
-u32 nat_heap_alloc_at(u32 addr, u32 size);    /* heap_alloc_at */
-void nat_heap_free(u32 addr, s32 tag);        /* heap_free */
-u32 nat_heap_block_size(u32 addr);            /* heap_block_size */
+void *nat_heap_alloc_at(void *at, u32 size);  /* heap_alloc_at: the payload that starts at `at` (the address the block is claimed at) */
+void nat_heap_free(void *payload, s32 tag);   /* heap_free */
+u32 nat_heap_block_size(const void *payload); /* heap_block_size */
 /* heap_init: the header at heap_n64 with its end address at +16 already set by the caller (as the game does) */
 /* called with the payload range of a block that heap_free releases (objects made from the bytes of a block, such as the font metrics, are dropped); NULL: none */
 void nat_heap_free_hook_add(void (*fn)(u32 addr, u32 size));   /* every hook added stays (added once per function) */

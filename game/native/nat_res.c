@@ -18,7 +18,7 @@ NatRes *nat_res_load(Heap *heap, int res_id, const unsigned char *file, size_t s
     NlLoadParams p = { .base = base, .flags = flags, .mirror = mirror, .first = 1 };
     NlRes *res = nl_res_load(res_id, file, size, &p, err);
     if (!res) {
-        nat_heap_free(base, 0);
+        nat_heap_free(nat_map_host(base), 0);
         return NULL;
     }
     NatRes *r = calloc(1, sizeof *r);
@@ -43,7 +43,7 @@ void nat_res_release(NatRes *r)
     if (!r) return;
     for (int i = 0; i < r->nforeign; i++) nat_foreign_remove(r->hosts[i]);
     nl_res_free(r->res);
-    nat_heap_free(r->base, 0);
+    nat_heap_free(nat_map_host(r->base), 0);
     free(r->hosts);
     free(r);
 }
