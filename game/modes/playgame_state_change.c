@@ -13,20 +13,16 @@
  * player slots in state 4, and load the image-B overlay for the race states.
  * The file keeps private copies of the helpers it calls: game_load_overlay (0x800A11E4),
  * overlay_b_load (0x800A1244), display_enable (0x800C8FA4), a font reload used by
- * text_font_set (0x800B4200), res_slot_find (0x80097694), res_request (0x80097798)
- * and snd_master_volume_queue (0x800C9210). display_enable frees the overlay region by calling the
+ * text_font_set (0x800B4200) and snd_master_volume_queue (0x800C9210); the resource request is bsp_resource_request of the boot spine and the voice
+ * manager start is bg_gfx_init of boot_gfx.c (direct calls). display_enable frees the overlay region by calling the
  * heap free at 0x80095FD8 with the address 0x8038A400.
  *
  * ROM: 0x800CA3B4 (2544 bytes)
  * Native: the state words are gstate (0x801174B4), gstate_next, gstate_latch, num_humans, nplayers, the load-slot and screen flag bytes and the model's names
- * for the rest; the private copies of the helpers are static native functions over the same members (the resource slots are arr_80156D38[64] with a bound
- * check, the resource size table arr_8002E580[184]; the overlay flags are pp_ovl_flag_a / pp_ovl_flag_b; the font metrics are the loader's, reached through
+ * for the rest; the private copies of the helpers are static native functions over the same members (the overlay flags are pp_ovl_flag_a / pp_ovl_flag_b; the font metrics are the loader's, reached through
  * nat_font.h as text_font_tables_refresh does). The ghost list is ghost_refs_a (its head word is the first element of the list the original reads as
  * arr_8012E690[6].z); a node holds the link to its object, whose own first word is the next node. The pak note of a player is
- * players[i].handle_48 -> ProfileSlot (note, +8), handed to the callee as an N64 address (0 when the player has none). The receive slot of an async
- * resource request is a local with a stack address (nat_local_addr). A resource request with skip set and every slot taken used an uninitialised register
- * as the slot in the original; the native code uses -1 there (no caller passes skip).
- */
+ * players[i].handle_48 -> ProfileSlot (note, +8), handed to the callee as the typed record (NULL when the player has none). */
 #include "pp_rt.h"
 #include "modes/modes.h"
 #include "native/types.h"
@@ -36,9 +32,12 @@
 #include "native/nat_buf.h"
 #include "native/nat_font.h"
 #include "native/nat_queues.h"
-#include "rom_calls.h"
 #include "boot/boot_vi.h"
 void pp_pak_note_image_release(PakImageObj *obj);
+s32 bsp_inflate(u32 rom, void *dst, u32 alloc);   /* boot/boot_spine.c */
+s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, Heap *arena);   /* boot/boot_spine.c: the resource request, the slot index */
+void pp_shim_bzero(u32 p, s32 n);   /* runtime/shims/shims.c: bzero */
+void bg_gfx_init(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6, u32 s7);   /* boot/boot_gfx.c: the voice manager (sound lists, command thread, source pools) */
 void pp_res_models_mirror_apply(s32 index);
 void race_load_slots_reset(void);
 void pp_scene_cleanup_slots(void);
@@ -83,8 +82,8 @@ static void load_overlay(u32 dst, u32 dst_end, u32 clear_start, u32 clear_end, s
         return;
     reserved = heap_alloc_at(nat_map_host(dst), (s32)(dst_end - dst));
     pp_heap_block_use_count_adjust(reserved, 0);
-    inflate_decompress(rom, dst, 1);
-    rom_bzero(clear_start, (s32)(clear_end - clear_start));
+    bsp_inflate(rom, nat_map_host(dst), 1);
+    pp_shim_bzero(clear_start, (s32)(clear_end - clear_start));
     *loaded = 1;
 }
 
@@ -138,67 +137,6 @@ static void pp_text_font_tables_refresh(s32 force)
     text.tex_siz = bank->hdr.mode == 1 ? 0 : 1;
 }
 
-/* res_slot_find @ 0x80097694 (private copy) */
-static s32 pp_res_slot_find(s32 type, s8 sub)
-{
-    s32 i;
-
-    for (i = 0; i < 64; i++) {
-        const ResSlot *slot = &NAT_AT(arr_80156D38, i);
-        if (slot->p0C != 0 && type == slot->type && (sub < 0 || sub == slot->sub))
-            return i;
-    }
-    return -1;
-}
-
-/* res_request @ 0x80097798 (private copy): the slot of resource `kind` (sub-type `flag`), made when none is held, then loaded (or queued when async) */
-static s32 pp_res_request(s32 kind, s32 skip, s32 async, s32 flag, u32 buf)
-{
-    s32 i;
-    s32 slot;
-    s32 found = -1;
-
-    if (skip == 0 && (found = pp_res_slot_find(kind, (s8)flag)) >= 0) {
-        slot = found;
-        if (NAT_AT(arr_80156D38, slot).loaded_3 != 0)
-            pp_res_models_mirror_apply(slot);
-        return slot;
-    }
-    slot = found;
-    for (i = 0; i < 64; i++) {
-        ResSlot *r = &arr_80156D38[i];
-        s32 size;
-
-        if (r->p0C != 0)
-            continue;
-        r->f0 = 0;
-        r->loaded = 0;
-        r->active = 0;
-        r->mode = 0;
-        r->type = (u8)kind;
-        r->sub = (s8)flag;
-        size = (NAT_AT(arr_8002E580, kind).unk_0 + 31) & ~31;
-        if (flag != 0)
-            r->p0C = (u32)heap_handle_alloc(buf, size);
-        else
-            r->p0C = (u32)heap_alloc((s32)buf, size);
-        r->unk_8 = (u32)pp_heap_block_size(nat_map_host(r->p0C));
-        pp_res_slot_type_init(i);
-        slot = i;
-        break;
-    }
-    if (async != 0) {
-        OSMesg message = NULL;
-
-        osRecvMesg(nat_queue(NAT_Q_LOADER_LOCK), &message, OS_MESG_BLOCK);
-        unk_801569AC = slot;
-        osSendMesg(nat_queue(NAT_Q_LOADER_REQUEST), NULL, OS_MESG_BLOCK);
-    } else {
-        pp_res_load(slot);
-    }
-    return slot;
-}
-
 void pp_snd_master_volume_queue(f32 blend, f32 amount, s32 first, s32 second);
 
 s32 pp_text_font_set(s32 selection);
@@ -206,7 +144,7 @@ s32 pp_text_font_set(s32 selection);
 /* the voice manager of a menu state: restarted in full unless the Expansion Pak flag is set */
 static void voice_manager_restart_full(void)
 {
-    voice_manager_start(32, 16, 16, 5, 64, 1.0f, 2.0e2f, 0);
+    bg_gfx_init(32, 16, 16, 5, 64, 1.0f, 2.0e2f, 0);
     pp_voice_buffers_free();
 }
 
@@ -313,7 +251,7 @@ void pp_playgame_state_change(void)
             player_cleanup_slots();
             race_load_slots_reset();
             if (unk_80156994 == 0)
-                voice_manager_start(8, 8, 0, 0, 0, 1.0f, 2.0e2f, 0);
+                bg_gfx_init(8, 8, 0, 0, 0, 1.0f, 2.0e2f, 0);
             pp_display_enable(0);
             if (unk_80156994 != 0)
                 pp_overlay_b_load();
@@ -332,14 +270,14 @@ void pp_playgame_state_change(void)
             state = (s32)gstate;
         } else if (!(state & (512 | 1024 | 2048 | 4096 | 8192 | 134217728))) {
             if (state & 16384) {
-                pp_res_request(57, 0, 0, 0, 0);
+                bsp_resource_request(57, 0, 0, 0, NULL);
                 state = (s32)gstate;
             } else if (state & 256) {
-                pp_res_request(56, 0, 0, 0, 0);
+                bsp_resource_request(56, 0, 0, 0, NULL);
                 players_state_set_all();
                 state = (s32)gstate;
             } else if (state & 128) {
-                pp_res_request(60, 0, 0, 0, 0);
+                bsp_resource_request(60, 0, 0, 0, NULL);
                 pp_player_state_set(-1, 0);
                 pp_player_state_set(0, 1);
                 state = (s32)gstate;
@@ -354,7 +292,7 @@ void pp_playgame_state_change(void)
                     s8 expansion = unk_80156994;
 
                     if (expansion == 0 && game_mode != 6 && game_mode != 4 && game_mode != 5)
-                        voice_manager_start(8, 8, 0, 0, 0, 1.0f, 2.0e2f, 0);
+                        bg_gfx_init(8, 8, 0, 0, 0, 1.0f, 2.0e2f, 0);
                     if (expansion == 0 && game_mode == 6)
                         pp_snd_listener_voice_pools_init(5, 64, 1.0f, 2.0e2f, 0);
                     pp_visual_objects_update(1);
@@ -394,7 +332,7 @@ void pp_playgame_state_change(void)
             } else if (state & 536870912) {
                 pp_scene_cleanup_slots();
                 race_load_slots_reset();
-                pp_res_request(55, 0, 0, 0, 0);
+                bsp_resource_request(55, 0, 0, 0, NULL);
                 state = (s32)gstate;
             }
         }

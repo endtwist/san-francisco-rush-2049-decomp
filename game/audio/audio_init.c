@@ -11,7 +11,7 @@
  * Native: the flag and slot words are the model's (audio.initialized, music.song_handle, unk_80151960, unk_80152464 / 80152690 / 801526D8, the
  * resource slots arr_80156D38, song_table, audio_801525FC.sample_bank_rom_offset). The platform objects it creates are model roots: the audio queue
  * (unk_80152750), the DMA thread record (unk_80035260) and the audio thread record (unk_800350B0); the platform layer's osCreateMesgQueue /
- * osCreateThread / osStartThread take them by address (the kernel's objects: registry calls) and res_request has no C definition (registry call). The
+ * osCreateThread / osStartThread take them by address (the kernel's objects) and the resource request is bsp_resource_request of the boot spine (direct call). The
  * sound API (pp_snd*), race_load_slots_reset, the slot and voice callees are direct calls (the resource words are mapped by mxr_ptr). The sample bank offset
  * is the SampleBank's rom_base (nl_samplebank.h); the group words are SampleSource words kept as the API takes them.
  *
@@ -22,8 +22,6 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_queues.h"
-#include "rom_calls.h"
-#undef osStartThread
 #include "musyx/musyx_native.h"
 s32 pp_sndInit(u32 frequency, u8 voices, u8 setting1, u8 setting2, u16 count, u32 flags);
 s32 pp_snd_reinit(u32 frequency, u8 voices, u8 setting1, u8 setting2, u16 count, u32 flags);
@@ -39,6 +37,7 @@ void pp_sndQuit(void);
 void pp_snd_set_hooks(const u8 *callbacks);
 s32 pp_sndPushGroup(const u8 *groups, u16 identifier, u32 address, const u8 *records, const u8 *resources);
 void race_load_slots_reset(void);   /* race/race_load_slots_reset.c */
+s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, Heap *arena);   /* boot/boot_spine.c: the resource request, the slot index */
 
 void pp_audio_init(u32 a0, u32 a1, u32 a2);
 
@@ -70,7 +69,7 @@ void pp_audio_init(u32 a0, u32 a1, u32 a2)
         osStartThread(nat_thread(NAT_T_AUDIO));
         race_load_slots_reset();
         for (k = 0; k < 3; k++) {
-            s32 slot = res_request(6 + k, 0, 0, 0, 0);
+            s32 slot = bsp_resource_request(6 + k, 0, 0, 0, NULL);
             pp_res_slot_activate(slot);
             pp_res_debug_hook(slot, 0, 0);
             *destination[k] = NAT_AT(arr_80156D38, slot).p0C;
