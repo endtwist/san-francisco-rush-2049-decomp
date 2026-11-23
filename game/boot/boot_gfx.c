@@ -18,9 +18,8 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_queues.h"
+#include "native/nat_sndnode.h"
 #include "boot.h"
-#include "rom_calls.h"
-#undef osStartThread
 void pp_heap_block_use_count_adjust(void *payload, s32 decrement);
 u32 pp_heap_alloc(Heap *heap, u32 size);
 void pp_audio_init(u32 a0, u32 a1, u32 a2);
@@ -35,8 +34,38 @@ void nat_snd_lock_create(void);   /* game/native/nat_host.c: the sound command l
 #define EVENT_COUNT 6
 #define SOURCE_PRIORITY_COMPARE 0x8009539Cu   /* the code address of the priority tree's comparison, stored as a callback id */
 
-typedef heap_800992AC_5440 SndSource;
+typedef SndNode SndSource;
 typedef heap_800992AC_384 SndEventSlot;
+
+/* the free list of event slots (header: indirect byte, doubly byte, count, head, tail words; the slots link through link_next / link_prev) is
+ * direct and doubly linked (event_free_list_init): the slot goes in front of `before`, or at the tail when `before` is NULL */
+static SndEventSlot *event_slot_at(u32 address)
+{
+    return address != 0 ? (SndEventSlot *)nat_obj_at(NAT_SID_heap_800992AC_384, address) : NULL;
+}
+
+static void event_free_insert_before(SndEventSlot *slot, SndEventSlot *before)
+{
+    if (before != NULL) {
+        SndEventSlot *prev = event_slot_at(before->link_prev);
+        if (prev != NULL)
+            prev->link_next = slot;
+        else
+            event_free_list.head = nat_map_n64(slot);
+        slot->link_prev = before->link_prev;
+        before->link_prev = nat_map_n64(slot);
+    } else {
+        SndEventSlot *tail = event_slot_at(unk_80149814);
+        slot->link_prev = unk_80149814;
+        if (tail != NULL)
+            tail->link_next = slot;
+        else
+            event_free_list.head = nat_map_n64(slot);
+        unk_80149814 = nat_map_n64(slot);
+    }
+    slot->link_next = before;
+    unk_8014980C = unk_8014980C + 1;
+}
 
 static SndSource *source_slot(u32 table, s32 index)
 {
@@ -145,7 +174,8 @@ void bg_gfx_init(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6, u32 s7)
         do {
             SndSource *source = source_slot(snd_sources.table, i);
             source->tag = (u32)i;
-            list_insert_before(nat_map_n64(&snd_free_list), nat_map_n64(source), snd_free_list.head);
+            snd_list_insert_before(snd_free_list.indirect, snd_free_list.doubly, &snd_free_list.count, &snd_free_list.head, &snd_free_list.tail,
+                                   source, snd_node_at(snd_free_list.head));
             i++;
             source->owner_list = nat_map_n64(&snd_free_list);
             vcount = snd_sources.capacity;
@@ -171,7 +201,7 @@ void bg_gfx_init(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6, u32 s7)
         slot->handle = (u32)i;
         slot->busy = 1;
         slot->active = 0;
-        list_insert_before(nat_map_n64(&unk_80149808), nat_map_n64(slot), event_free_list.head);
+        event_free_insert_before(slot, event_slot_at(event_free_list.head));
     }
     pp_snd_listener_voice_pools_init(a3, s4, f5, f6, s7);
     snd_manager.running = 1;

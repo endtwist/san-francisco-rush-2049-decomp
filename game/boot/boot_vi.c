@@ -28,17 +28,25 @@ void pp_viewport_setup(u32 tv, u32 mode, s32 w, s32 h);
 
 ViModeState nat_vi;
 
-/* the OSViMode record of the table the game picked its mode from (gViewportStruct.unk_0 holds the table entry's address word) */
-static const OSViMode *base_mode(void)
+#define VI_MODE_TABLE_WORD 0x8002B1B0u      /* the address word of vi_mode_table[0] that viewport_setup stores in gViewportStruct.unk_0 */
+
+/* the OSViMode record of the table the game picked its mode from (gViewportStruct.unk_0 holds the table entry's address word: the table
+ * base plus 80 bytes per mode index); NULL before viewport_setup ran */
+const OSViMode *bv_base_mode(void)
 {
-    return gViewportStruct.unk_0 != 0 ? (const OSViMode *)nat_map_host(gViewportStruct.unk_0) : NULL;
+    u32 index;
+
+    if (gViewportStruct.unk_0 == 0) return NULL;
+    index = (gViewportStruct.unk_0 - VI_MODE_TABLE_WORD) / 0x50u;
+    if (index >= sizeof vi_mode_table / sizeof vi_mode_table[0]) gc_fatal("viewport: VI mode word 0x%08X is not an entry of the mode table", gViewportStruct.unk_0);
+    return &vi_mode_table[index];
 }
 
 /* 0x800015F0: the viewport's VI mode (a copy of the selected mode with the horizontal start / end, the x and y scales, the field origins and the
  * vertical windows of the current screen rectangle) in the buffer that is not in force */
 void bv_mode_build(void)
 {
-    const OSViMode *source = base_mode();
+    const OSViMode *source = bv_base_mode();
     OSViMode *mode;
     s32 left, top, right, bottom;
     f32 x_ratio, y_ratio;

@@ -442,7 +442,7 @@ void bs_vi_mode_tick(void)
     pending->unk_0 = (pending->unk_0 & 0xFFFFu) | ((u32)(u16)counter << 16);
     if (counter != 0)
         return;
-    selected = (const OSViMode *)nat_map_host(gViewportStruct.unk_0);
+    selected = bv_base_mode();
     if ((selected->field[0].y_scale & 0xFFFF) == (nat_vi.current->field[0].y_scale & 0xFFFF))
         osViBlack(0);
     osViSetMode(nat_vi.current);

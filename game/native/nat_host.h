@@ -4,8 +4,8 @@
  * tools/native/callee_interfaces.tsv lists the callees of the converted units that the emulated runtime provided (pp_* helpers of
  * game/runtime, the boot loaders, the C library). Each takes native pointers here, never an N64 address:
  *
- *   pp_copy, pp_copy_block                      nat_copy, nat_copy_block (memmove / memcpy on typed objects)
- *   pp_strcpy_                                  nat_strcpy
+ *   the runtime's block copies                  nat_copy, nat_copy_block (memmove / memcpy on typed objects)
+ *   the runtime's string copy                   nat_strcpy
  *   pp_rand_r, pp_irand                         nat_rand_r, nat_irand on a uint32_t seed
  *   pp_list_head_clear / _head_init / _list_init  nat_list_head_clear / nat_list_head_init / nat_list_init on a NatList record
  *   pp_pool_init (pool_header_init)             nat_pool_init / nat_pool_header_init, with nat_pool_alloc / nat_pool_node_remove: the

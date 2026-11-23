@@ -11,6 +11,7 @@ typedef struct ViModeState {
 } ViModeState;
 extern ViModeState nat_vi;
 
+const OSViMode *bv_base_mode(void);   /* the table entry the game picked its mode from (NULL before viewport_setup) */
 void bv_mode_build(void);
 void bv_deadline_set(f32 secs);   /* ROM 0x800014F0 (viScheduleTick): the deadline of the VI timer is now + secs */
 void bv_deadline_add(f32 secs);   /* ROM 0x8000153C (viAddTicks) */
