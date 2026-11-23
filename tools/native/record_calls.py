@@ -15,6 +15,10 @@ from running the game on the extracted resources, so they derive from the ROM: t
   --out     default $DC_CASES, else $TMPDIR/native-cases
   --build   default $DC_BUILD/rec, else $TMPDIR/native-diffcheck-build/rec
   --fresh   delete the session directories first (a recording is appended otherwise)
+  --tree    the tree to record from. Default: the REFERENCE tree, the one diffcheck --perturb uses (--ref-rev REV, default the merge base of
+            HEAD and main, exported into <build>/ref-<rev> with the recorder commits applied; tools/native/dc.py ref_tree). The recorded callee
+            log is the registry calls of the original code: the switched tree makes its calls directly and logs none. A tree whose code
+            already carries the recorder can be named (game, a path).
 A function the game never calls in any session has no file: diffcheck says so (NOCASES).
 """
 import argparse, concurrent.futures as cf, os, re, shutil, subprocess, sys, time
@@ -34,15 +38,17 @@ def main():
     ap.add_argument('--words', type=int, default=65536)
     ap.add_argument('--out', default=os.environ.get('DC_CASES') or os.path.join(TMP, 'native-cases'))
     ap.add_argument('--build', default=os.path.join(os.environ.get('DC_BUILD') or os.path.join(TMP, 'native-diffcheck-build'), 'rec'))
-    ap.add_argument('--tree', default='game'); ap.add_argument('--fresh', action='store_true')
+    ap.add_argument('--tree', default=None); ap.add_argument('--ref-rev'); ap.add_argument('--fresh', action='store_true')
     a = ap.parse_args()
-    tree = a.tree if os.path.isabs(a.tree) else os.path.join(ROOT, a.tree)
-    tree = os.path.realpath(tree)
+    sys.path.insert(0, HERE)
+    import dc
+    if a.tree:
+        tree = os.path.realpath(a.tree if os.path.isabs(a.tree) else os.path.join(ROOT, a.tree))
+    else:
+        tree = dc.ref_tree(argparse.Namespace(ref_tree=None, ref_rev=a.ref_rev, build=os.path.dirname(os.path.abspath(a.build))))
     fns = ''
     if a.fn:
-        sys.path.insert(0, HERE)
-        import dc
-        idx = dc.Index(tree)
+        idx = dc.Index(dc.tree_path(None))        # names and addresses: the switched tree's manifest, the level table
         addrs = []
         for s in a.fn.split(','):
             try:
