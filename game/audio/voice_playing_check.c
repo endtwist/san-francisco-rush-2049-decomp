@@ -1,10 +1,8 @@
 /*
  * voice_playing_check — tells whether a voice handle is playing.
  *
- * Under the sound lock (0x80142728), looks the handle up (snd_handle_lookup,
- * ROM 0x80091BA8). Returns 0 for a stale handle. By the node's state (+16):
- * 1 or 3 means playing; 2 means playing only if voice_is_active reports
- * the voice id linked at +60 as live; any other state is not playing.
+ * Under the sound lock, looks the handle up (snd_handle_lookup). Returns 0 for a stale handle. By the node's state: 1 or 3 means playing; 2
+ * means playing only if voice_is_active reports the linked voice id as live; any other state is not playing.
  *
  * ROM: 0x800BF0A4 (164 bytes)
  */

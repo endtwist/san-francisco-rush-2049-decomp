@@ -1,65 +1,25 @@
 /*
  * voice_is_playing — tells whether a voice handle is playing.
  *
- * Takes the sound lock (message queue 0x80142728), looks the handle up in
- * the sound node table and returns 0 if it is stale. Otherwise calls the
- * empty slot hook on the node's slot, releases the lock and returns
+ * Takes the sound lock, looks the handle up in the sound node table and returns 0 if it is stale. Otherwise releases the lock and returns
  * voice_playing_check(handle), which takes the lock again.
- * Static helper copies in this file: snd_handle_lookup (ROM 0x80091BA8:
- * node at *0x80110244 + (handle & 0x80146104) * 68, valid only if its id
- * at +12 equals the handle), voice_slot_hook_noop (ROM 0x800BF01C) and
- * voice_playing_check (ROM 0x800BF0A4).
  *
  * ROM: 0x800BF148 (128 bytes)
  */
 #include "native/types.h"
 #include "native/nat_host.h"
-#include "native/nat_snd.h"
-s32 pp_voice_is_active(s32 id);
 
-static s32 pp_voice_playing_check(s32 h);
-
-/* The live node of a handle, or NULL (the same lookup as snd_handle_lookup.c). */
-static SndNode *snd_node_find(s32 h)
-{
-    SndNode *node;
-    if (h == -1)
-        return NULL;
-    node = snd_node_slot((u32)(h & snd_handle.index_mask));
-    if ((s32)node->tag != h)
-        return NULL;
-    return node;
-}
+SndNode *pp_snd_handle_lookup(s32 h);   /* audio/snd_handle_lookup.c */
+s32 pp_voice_playing_check(s32 h);      /* audio/voice_playing_check.c */
 
 s32 pp_voice_is_playing(s32 h)
 {
     SndNode *node;
-    nat_snd_lock_take();
-    node = snd_node_find(h);
-    if (node == NULL) {
-        nat_snd_lock_give();
-        return 0;
-    }
-    nat_snd_lock_give();
-    return pp_voice_playing_check(h);
-}
 
-static s32 pp_voice_playing_check(s32 h)
-{
-    s32 r;
-    SndNode *node;
     nat_snd_lock_take();
-    node = snd_node_find(h);
-    if (node != NULL) {
-        if (node->state_s32 == 1 || node->state_s32 == 3)
-            r = 1;
-        else if (node->state_s32 != 2)
-            r = 0;
-        else
-            r = pp_voice_is_active(node->voice_link);
-    } else {
-        r = 0;
-    }
+    node = pp_snd_handle_lookup(h);
     nat_snd_lock_give();
-    return r;
+    if (node == NULL)
+        return 0;
+    return pp_voice_playing_check(h);
 }

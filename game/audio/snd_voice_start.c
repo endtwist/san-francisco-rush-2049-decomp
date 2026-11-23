@@ -1,11 +1,9 @@
 /*
  * snd_voice_start — starts the MusyX voice of a sound.
  *
- * `ipa_s0` is a 24-byte voice entry. It starts the sound whose u16 id is at +14
- * with sndFXStartEx (volume and pan arguments 255) and stores the voice handle
- * at +16; if that is -1 it returns 0. Otherwise it sets the voice volume to
- * volume * 127 and the panning to (pan + 1) * 0.5 * 127 (both as bytes), sets
- * the byte at +1 and returns 1.
+ * `voice` is a voice slot. It starts the effect named by the slot's effect_id with sndFXStartEx (volume and pan arguments 255) and stores the
+ * voice handle in fx_handle; if that is -1 it returns 0. Otherwise it sets the voice volume to volume * 127 and the panning to
+ * (pan + 1) * 0.5 * 127 (both as bytes), sets the slot's hold flag and returns 1.
  *
  * ROM: 0x80097AFC (412 bytes)
  */

@@ -1,20 +1,12 @@
 /*
- * video_options_title_box_set — creates or moves the top banner box (the name does not
- * match).
+ * video_options_title_box_set — creates or moves the top banner box of the video options screen.
  *
- * Despite the name nothing loops. Under the text lock it selects font 13
- * (text_font_set). It then measures a string: when video_options.controller_flag is
- * nonzero, the text built by text_sprintf from video_title_format, the
- * number menu_player + 1 and the language string 0x3A4; otherwise the language string 0xD4. The box is
- * video_options.title_box. The box is centred on x = 160, at y = 6, as wide as the text
- * plus 16 and as tall as the font line height plus 8: moved with ui_box_move_record if
- * the box exists, created with ui_box_create otherwise. No text is drawn
- * here.
+ * Under the text lock it selects font 13 (text_font_set). It then measures a string: when video_options.controller_flag is nonzero, the text
+ * built by text_sprintf from video_title_format, the number menu_player + 1 and language string 0x3A4; otherwise language string 0xD4. The box
+ * is video_options.title_box. It is centred on x = 160, at y = 6, as wide as the text plus 16 and as tall as the font line height plus 8: moved
+ * with ui_box_move_record if the box exists, created with ui_box_create otherwise. No text is drawn here.
  *
  * ROM: 0x800B574C (332 bytes)
- * Native: the 76-byte buffer is a local array the text sprintf writes directly; the strings are `const u8 *` of the language table
- * (native/nat_str.h); the text routines (font, sprintf, width, line height) and the box routines are called directly with typed arguments;
- * video_options.title_box is the box record (a typed pointer member).
  */
 #include "native/types.h"
 #include "native/nat_host.h"
@@ -22,6 +14,12 @@
 #include "render/rdl_text.h"
 UiBox * pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
 void pp_ui_box_move_record(const UiBox *box, s32 x1, s32 y1, s32 x2, s32 y2);   /* frontend/ui_box_move.c */
+
+#define TITLE_CENTER_X 160   /* the banner box: centred here, TITLE_TOP from the top, padded around the text */
+#define TITLE_PAD_X 8
+#define TITLE_TOP 6
+#define TITLE_PAD_Y 8
+#define TITLE_BOX_STYLE 176
 
 void pp_video_options_title_box_set(void);
 s32 pp_text_font_set(s32 selection);                                    /* frontend/text_font_set.c */
@@ -56,8 +54,10 @@ void pp_video_options_title_box_set(void)
     line = (u32)(s32)pp_text_line_height();
     half_w = w / 2;
     if (video_options.title_box != NULL) {
-        pp_ui_box_move_record(video_options.title_box, (s32)(0x98 - half_w), 6, (s32)(half_w + 0xA8), (s32)(line + 0xE));
+        pp_ui_box_move_record(video_options.title_box, TITLE_CENTER_X - TITLE_PAD_X - half_w, TITLE_TOP, TITLE_CENTER_X + TITLE_PAD_X + half_w,
+                              (s32)(line + TITLE_TOP + TITLE_PAD_Y));
     } else {
-        video_options.title_box = pp_ui_box_create((u32)(0x98 - half_w), 6, (u32)(half_w + 0xA8), line + 0xE, 0xB0, 0, 0, 0);
+        video_options.title_box = pp_ui_box_create(TITLE_CENTER_X - TITLE_PAD_X - half_w, TITLE_TOP, TITLE_CENTER_X + TITLE_PAD_X + half_w,
+                                                   (s32)(line + TITLE_TOP + TITLE_PAD_Y), TITLE_BOX_STYLE, 0, 0, 0);
     }
 }

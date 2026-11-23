@@ -1,14 +1,10 @@
 /*
- * snd_start_cmd — starts a sound effect with explicit parameters and returns its
- * handle.
+ * snd_start_cmd — starts a sound effect with explicit parameters and returns its handle.
  *
- * Same as snd_play except for the start parameters: x is clamped to 0..1
- * (volume), y and z to -1..1 (y is the pan; the sound thread copies x, y and z
- * to the node as +36, +40, +44). Under the command lock 0x80142728 it allocates
- * a node and a command block with opcode 2, fills them (see snd_play: index and
- * other keys, mode, value, state, byte table 0x8011F5CC), sends the block to the
- * queue 0x801427A8 and returns the node's handle.
- * Static helper copies: snd_node_alloc, list_remove and list_insert_before (native/nat_sndnode.h).
+ * Same as snd_play except for the start parameters: x is clamped to 0..1 (volume), y and z to -1..1 (y is the pan); the sound thread copies x,
+ * y and z to the node's parameters. Under the sound command lock it allocates a node and a command block with opcode 2, fills them (see
+ * snd_play: sound_index and owner_slot keys, base_priority, value, state, looped from sound_looped_flags), sends the block to the sound
+ * thread's queue and returns the node's handle.
  *
  * ROM: 0x800D5C90 (468 bytes)
  */

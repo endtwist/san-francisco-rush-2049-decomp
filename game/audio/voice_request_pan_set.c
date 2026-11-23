@@ -1,20 +1,14 @@
 /*
  * voice_request_pan_set — sets the stream field of a voice's request node.
  *
- * Arguments: a handle (-1 means none) and the new value as raw float bits. The
- * handle's low byte selects a 24-byte entry of the voice table (snd_voices.table);
- * nothing happens unless the entry still holds the handle. If a live kind-3
- * request node exists for the entry (voice_req_find) its stream field (+0x14)
- * is overwritten; otherwise a node is taken from the back of the free list
- * voice_req_free_list, made a kind-3 request with the stream field set to the value and
- * the other three float fields (+0x10, +0x18, +0x1C) set to -2.0f, and filed
- * with voice_request_post. voice_request_volume_set, voice_request_doppler_set and
- * voice_request_surround_pan_set do the same for the other fields.
+ * Arguments: a handle (-1 means none) and the new pan. The handle's low byte selects an entry of the voice table (snd_voices.table); nothing
+ * happens unless the entry still holds the handle. If a live kind-3 request node exists for the entry (voice_req_find) its stream field is
+ * overwritten; otherwise a node is taken from the back of the free list voice_req_free_list, made a kind-3 request with the stream field set to
+ * the value and the other three float fields set to -2.0f, and filed with voice_request_post. voice_request_volume_set,
+ * voice_request_doppler_set and voice_request_surround_pan_set do the same for the other fields.
  *
  * ROM: 0x80095B10 (236 bytes)
- * Native: the voice entry and the request nodes are heap records (nat_voice.h); the value arrives as float bits and is a float here (the
- * thunk turns the word into it); a handle whose index is not below the voice count names no entry and is ignored; an exhausted node pool
- * drops the request. pp_voice_req_find and pp_voice_request_post are called directly with the node.
+ * A handle whose index is not below the voice count names no entry and is ignored; an exhausted node pool drops the request.
  *
  * dc-const: 801460F4=00000010   (the voice count, 16 in every session: the bound of the table index reads it; no session word held it for this call)
  */

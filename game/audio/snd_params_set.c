@@ -1,13 +1,10 @@
 /*
  * snd_params_set — posts sound command 4 (update parameters) for a handle.
  *
- * x, y, z and w are the new values of the node's four float parameters (+36,
- * +40, +44, +48). A value of -2.0 means "leave unchanged", and so does a value
- * equal to the current one. If at least one parameter really changes, a command
- * block with opcode 4 is allocated with the node at +20 and the four values at
- * +4..+16 (-2.0 for the unchanged ones), the node's pending-command count (+26)
- * is incremented, and the block is sent to the sound thread's queue 0x801427A8.
- * The callers take the command lock; a stale handle posts nothing.
+ * x, y, z and w are the new values of the node's four float parameters (pos_x, pos_y, pos_z, pos_w). A value of -2.0 means "leave
+ * unchanged", and so does a value equal to the current one. If at least one parameter really changes, a command block with opcode 4 is
+ * allocated naming the node and carrying the four values (-2.0 for the unchanged ones), the node's pending-command count is incremented, and the
+ * block is sent to the sound thread's queue. The callers take the command lock; a stale handle posts nothing.
  *
  * ROM: 0x80091CA4 (440 bytes)
  */
@@ -15,44 +12,18 @@
 #include "native/nat_snd.h"
 #include "native/nat_locks.h"
 
-#define NAT_COUNT(a) ((s32)(sizeof(a) / sizeof((a)[0])))
-
 void pp_snd_params_set(s32 h, f32 x, f32 y, f32 z, f32 w);
-
-/* The live node of a handle, or NULL (the same lookup as snd_handle_lookup.c). */
-static SndNode *snd_node_find(s32 h)
-{
-    SndNode *node;
-    if (h == -1)
-        return NULL;
-    node = snd_node_slot((u32)(h & snd_handle.index_mask));
-    if ((s32)node->tag != h)
-        return NULL;
-    return node;
-}
-
-/* First free block of the command pool, marked busy; NULL when all 128 are busy (the same as snd_cmd_alloc.c). */
-static SndCmdSlot *snd_cmd_take(void)
-{
-    s32 i;
-    for (i = 0; i < NAT_COUNT(snd_cmd_pool); i++) {
-        if (snd_cmd_pool[i].used == 0) {
-            snd_cmd_pool[i].used = 1;
-            snd_cmd_pool[i].id = -1;
-            return &snd_cmd_pool[i];
-        }
-    }
-    return NULL;
-}
+SndNode *pp_snd_handle_lookup(s32 h);   /* audio/snd_handle_lookup.c */
+SndCmdSlot *pp_snd_cmd_alloc(void);     /* audio/snd_cmd_alloc.c */
 
 void pp_snd_params_set(s32 h, f32 x, f32 y, f32 z, f32 w)
 {
     SndCmdSlot *m = NULL;
-    SndNode *node = snd_node_find(h);
+    SndNode *node = pp_snd_handle_lookup(h);
     if (node != NULL) {
         if ((x != -2.0f && x != node->pos_x) || (y != -2.0f && y != node->pos_y) || (z != -2.0f && z != node->pos_z) ||
             (w != -2.0f && w != node->pos_w)) {
-            m = snd_cmd_take();
+            m = pp_snd_cmd_alloc();
             m->kind = 4;
             m->node = node;
             node->msg_count = (u8)(node->msg_count + 1);

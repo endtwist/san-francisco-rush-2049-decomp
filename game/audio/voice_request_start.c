@@ -1,27 +1,15 @@
 /*
  * voice_request_start — starts a voice request and returns its handle.
  *
- * Arguments: a resource id (-1 returns -1), a value and a stream float. It
- * takes the first unused entry (flag byte 0 clear) among the 24-byte
- * entries of the voice table (snd_voices.table), marks it in use with state -1, and
- * gives it the handle (counter << 8) | index, where the handle counter
- * counts from 1 and wraps at 0xFFFFFF. With no free entry it returns -1.
- * Otherwise it takes a node from the back of the free list
- * (voice_req_free_list), makes it a kind-0 request for the entry with value and stream set
- * from the arguments, files it with voice_request_post and returns the handle.
- * Nothing here saves state.
- *
- * voice_request_post (static copy) files a request node. A kind-2 node whose
- * entry has flag byte 1 clear first moves every active node for the same entry
- * to the free list (voice_req_free_list), clears the entry's flag byte 0 and handle, and
- * puts itself on the front of the free list. Any other node, and any kind-4
- * node, is put on the front of the active list (voice_req_active_list).
+ * Arguments: a resource id (-1 returns -1), a value and a stream float. It takes the first unused entry (in_use clear) of the voice table
+ * (snd_voices.table), marks it in use, and gives it the handle (counter << 8) | index, where the handle counter counts from 1 and wraps at
+ * 0xFFFFFF. With no free entry it returns -1. Otherwise it takes a node from the back of the free list (voice_req_free_list), makes it a kind-0
+ * request for the entry with value and stream set from the arguments, files it with voice_request_post and returns the handle.
  *
  * ROM: 0x80095D04 (436 bytes)
- * ROM: 0x800953CC (212 bytes)  voice_request_post
- * Native: the voice entries and the request nodes are heap records (nat_voice.h). The handle carries the slot index in its low byte, so a
- * table of more than 256 voices is not addressable (voice_slot refuses an index above 255). With the node pool used up the call returns -1 before
- * it takes an entry (the original stores through address 0 + offset there).
+ *
+ * The handle carries the slot index in its low byte, so a table of more than 256 voices is not addressable (voice_slot refuses an index above
+ * 255). With the node pool used up the call returns -1 before it takes an entry.
  *
  * dc-vary: 80110288=00FFFFFF; 80110288=00FFFFFE; 80110288=01000000   (the handle counter at its wrap point)
  * dc-keep: 801460F4-801460F7   (the voice count, 16 in every session: a perturbed count would read past the table)

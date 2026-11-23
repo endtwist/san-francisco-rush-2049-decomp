@@ -1,12 +1,9 @@
 /*
  * snd_priority_calc — computes the sort priority of a sound node.
  *
- * Starts from the node's byte +27 and adds (1.0 - level at +36) * 80, rounded.
- * If the byte at +25 is set it then adds 8. Otherwise, if +27 is nonzero, the
- * start time (+32) is not negative and the state (+16) is 2, it adds the time
- * since the start in quarter units of the sound clock (clock, 0x80152748, which
- * wraps at 14400.0). sound_frame_update stores the result at +28 as the key of
- * the priority tree.
+ * Starts from the node's base_priority and adds (1.0 - pos_x, the level) * 80, rounded. If the node is looped it then adds 8. Otherwise, if
+ * base_priority is nonzero, the start time is not negative and the state is 2, it adds the time since the start in quarter units of the sound
+ * clock (clock, which wraps at 14400.0). sound_frame_update stores the result as the key of the priority tree.
  *
  * ROM: 0x80098710 (216 bytes)
  */
@@ -14,7 +11,7 @@
 
 s32 pp_snd_priority_calc(SndNode *record);
 
-/* Time since `start` on the sound clock (wraps at 14400.0), divided by `divisor` (ROM 0x800986DC). */
+/* Time since `start` on the sound clock (wraps at 14400.0), divided by `divisor`. */
 static f32 clock_elapsed_scaled(f32 start, f32 divisor)
 {
     f32 now = clock;

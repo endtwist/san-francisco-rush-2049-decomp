@@ -1,17 +1,12 @@
 /*
- * sound_emitters_spatialize — updates gain and pans of the positioned sound emitters
- * against every listener.
+ * sound_emitters_spatialize — updates gain and pans of the positioned sound emitters against every listener.
  *
- * Under the sound command lock it walks the emitter list voice_entity_active_list.
- * An emitter whose sound entity is kind 2 and no longer has an active voice is
- * released with snd_node_free. Emitters whose sound entity has its
- * +0x18 flag clear are updated: for each listener (list snd_listener_list, position at
- * +0xC, two basis vectors at +0x24 and +0x30) the direction to the emitter is
- * normalised and projected on the listener's right (cross of the two basis
- * vectors) and forward axes. The listener's gain is the emitter's near gain
- * falling linearly to its far gain over its range (never below 0), and the
- * listener contributions are weighted by gain. The summed gain is clamped to
- * 0..1 and the two pans to -1..1 and sent with snd_params_set.
+ * Under the sound command lock it walks the emitter list voice_entity_active_list. An emitter whose sound is in state 2 with no pending commands,
+ * not looped and no longer has an active voice is released with snd_node_free. Emitters whose sound is not paused are updated: for each
+ * listener (list snd_listener_list: position, two basis vectors) the direction to the emitter is normalised and projected on the listener's
+ * right (cross of the two basis vectors) and forward axes. The listener's gain is the emitter's near gain falling linearly to its far gain over
+ * its range (never below 0), and the listener contributions are weighted by gain. The summed gain is clamped to 0..1 and the two pans to -1..1
+ * and sent with snd_params_set.
  *
  * ROM: 0x80098AE4 (1236 bytes)
  *
@@ -29,10 +24,9 @@ SndNode *pp_snd_handle_lookup(s32 h);
 void pp_snd_node_free(SndNode *effect);
 void pp_snd_params_set(s32 h, f32 x, f32 y, f32 z, f32 w);
 f32 race_vec_normalize(f32 v[3]);
-/* sound_emitters_spatialize. The emitter list is voice_entity_active_list (records VoiceEntity: position x_c / y_10 / z, range
- * `volume`, near and far gain x_1c / y_20, the sound handle `tag`), the listener list snd_listener_list (ListenerNode: position a_*, the two
- * basis vectors c_* and d_*); per listener the original kept three float arrays in its frame (gain at +0xC0, side pan at +0xE8, front pan at
- * +0xD4), here three local arrays. */
+/* The emitter list is voice_entity_active_list (VoiceEntity: position, range `volume`, near and far gain, the sound handle `tag`), the listener
+ * list snd_listener_list (ListenerNode: position a_*, the two basis vectors c_* and d_*); per listener the gain, the side pan and the front pan
+ * are kept in three local arrays. */
 void pp_sound_emitters_spatialize(void)
 {
     const f32 zero = 0.0f, one = 1.0f;

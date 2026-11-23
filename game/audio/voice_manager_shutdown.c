@@ -1,15 +1,11 @@
 /*
  * voice_manager_shutdown — shuts down the voice-entity manager.
  *
- * Runs only while the manager's running flag (snd_manager.running) is set. Frees
- * the listener and voice manager buffers (snd_buffers), posts the two shutdown
- * commands (music stop and stop all), then waits until no slot of the sound
- * command pool (snd_cmd_pool, 128 slots) is in use. Only the audio thread ends
- * that wait by freeing the two messages posted here: the ROM busy-waits,
- * restarting its pool scan from the first slot, and the port calls pp_spin() once
- * per restart so the threaded game does not spin forever. Afterwards clears the
- * running flag, calls audio_shutdown and frees the source table
- * (snd_sources.table), the priority tree nodes and the event pool.
+ * Runs only while the manager's running flag (snd_manager.running) is set. Frees the listener and voice manager buffers (voice_buffers_free),
+ * posts the two shutdown commands (music stop and stop all), then waits until no slot of the sound command pool (snd_cmd_pool) is in use.
+ * Only the audio thread ends that wait by freeing the two messages posted here, so the wait calls pp_spin() on each pass to let it run.
+ * Afterwards clears the running flag, calls audio_shutdown and frees the source table (snd_sources.table), the priority tree nodes and the
+ * event pool.
  *
  * ROM: 0x800C8918 (628 bytes)
  */
@@ -18,31 +14,31 @@ void pp_audio_shutdown(void);
 void pp_snd_cmd_post_stop_all(void);
 void pp_snd_cmd_post_music_stop(void);
 void pp_heap_free_locked(void *payload);
+void pp_voice_buffers_free(void);   /* audio/voice_buffers_free.c */
 
-void voice_manager_shutdown(void)
+#define COMMAND_POOL_SLOTS 128
+
+/* True when no block of the sound command pool is in use. */
+static s32 command_pool_idle(void)
 {
     s32 slot;
 
+    for (slot = 0; slot < COMMAND_POOL_SLOTS; slot++) {
+        if (snd_cmd_pool[slot].used)
+            return 0;
+    }
+    return 1;
+}
+
+void voice_manager_shutdown(void)
+{
     if (!snd_manager.running)
         return;
-    if (snd_buffers.listener) {
-        pp_heap_free_locked(snd_buffers.listener);
-        snd_buffers.listener = 0;
-    }
-    if (snd_buffers.voice_manager) {
-        pp_heap_free_locked(snd_buffers.voice_manager);
-        snd_buffers.voice_manager = 0;
-    }
+    pp_voice_buffers_free();
     pp_snd_cmd_post_music_stop();
     pp_snd_cmd_post_stop_all();
-    /* wait until the audio thread has consumed both messages: no slot of the command pool in use. The ROM restarts its scan from the first slot. */
-    for (;;) {
-        for (slot = 0; slot < 128 && !snd_cmd_pool[slot].used; slot++)
-            ;
-        if (slot >= 128)
-            break;
+    while (!command_pool_idle())
         pp_spin();
-    }
     snd_manager.running = 0;
     pp_audio_shutdown();
     pp_heap_free_locked(snd_sources.table);

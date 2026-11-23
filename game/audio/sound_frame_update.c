@@ -10,10 +10,10 @@
  * sent to the sound command queue. snd_stats holds the playing-list count and the counts of the waiting sounds in state 1 and in other
  * states. In every case it finally calls voices_update under the lock.
  *
+ * The tree entries are the elements of the array behind snd_priority_tree.nodes (SndPriorityNode); the queued commands are command block
+ * pointers of the two queue arrays.
+ *
  * ROM: 0x80098FB8 (756 bytes)
- * Native: the sounds are heap records (SndNode) reached through the typed heads of the playing and waiting lists; the tree entries are
- * 12-byte records of the array behind snd_priority_tree.nodes (SndPriorityNode, made at their address in the array) and the tree root is a typed
- * link. The queued commands are command block pointers of the two queue arrays. tree_insert and tree_walk are called directly.
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -33,7 +33,7 @@ void pp_tree_walk(s32 arg0, SndPriorityNode *n, s32 *count, TreeWalkFn fn);
 void pp_snd_voice_rank_apply(SndPriorityNode *v, s32 dist);
 void pp_tree_insert(SndPriorityTree *t, SndPriorityNode **pp, SndPriorityNode *n);   /* memory/tree_insert.c */
 
-/* Gives the sound its priority and files it in the priority tree: the next free 12-byte entry of the tree's array takes the sound. */
+/* Gives the sound its priority and files it in the priority tree: the next free entry of the tree's array takes the sound. */
 static void sound_tree_insert(SndNode *effect)
 {
     SndPriorityNode *entry;

@@ -1,22 +1,15 @@
 /*
- * snd_voice_rank_apply — starts or stops a sound's voice by its rank (the name
- * does not match).
+ * snd_voice_rank_apply — queues the start or stop of a sound's voice by its rank.
  *
- * Callback of the in-order walk of the priority tree in sound_frame_update;
- * `v` is a tree entry (sound node at +8) and `dist` its rank in the walk. A
- * sound in state 1 is left alone. A sound in state 2 (playing) is stopped, with
- * a stop command (opcode 5), when its rank is at least 0.75 times the voice
- * limit (snd_manager_request.voice_limit), or when it is a looping sound whose level (+36) is 0.0 or
- * less and more than 0.2 of the sound clock has passed since its start; a sound
- * over the limit that is not playing is left waiting. Otherwise a sound that is
- * not yet playing gets a voice start command (opcode 3) if its level is above
- * 0.1 or it is not looped and its mode (+20) is 1. Each command comes from
- * snd_cmd_alloc, is stored in the queue snd_stop_queue (stops, counter snd_cmds.stop_count)
- * or snd_start_queue (starts, counter snd_cmds.start_count) for sound_frame_update to send,
- * and increments the sound's pending-command count (+26).
+ * Callback of the in-order walk of the priority tree in sound_frame_update; `v` is a tree entry (with its sound node) and `dist` its rank in the
+ * walk. A sound in state 1 is left alone. A sound in state 2 (playing) is stopped, with a stop command (opcode 5), when its rank is at least
+ * 0.75 times the voice limit (snd_manager_request.voice_limit), or when it is a looping sound whose level (pos_x) is 0.0 or less and more
+ * than 0.2 of the sound clock has passed since its start; a sound over the limit that is not playing is left waiting. Otherwise a sound that
+ * is not yet playing gets a voice start command (opcode 3) if its level is above 0.1 or it is not looped and its mode is 1. Each command comes from
+ * snd_cmd_alloc, is stored in the queue snd_stop_queue (stops, counter snd_cmds.stop_count) or snd_start_queue (starts, counter
+ * snd_cmds.start_count) for sound_frame_update to send, and increments the sound's pending-command count.
  *
  * ROM: 0x800951E0 (444 bytes)
- * Native: the two queues are arrays of command block pointers (SndCmdQueue); the command names its sound in its payload word (nat_sndcmd.h).
  */
 #include "pp_rt.h"
 #include "native/types.h"

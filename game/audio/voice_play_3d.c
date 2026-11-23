@@ -3,15 +3,11 @@
  *
  * Returns -1 if the voice-manager buffer is not set up or no voice entity is free. Otherwise, under the sound command lock: takes an entity
  * (voice_entity_alloc) and stores the position (3 floats at pos), the volume and two pan values clamped to 0..1; takes a command from the pool
- * (kind 2, carrying value) and a sound node (index, other, mode, the sound code from the table sound_looped_flags); links node and entity; the node's
- * tag is the handle returned and also stored in the entity. After unlocking, posts the command to the sound thread queue, then locks
+ * (kind 2, carrying value) and a sound node (snd_node_alloc; index, other, mode, looped from sound_looped_flags); links node and entity; the
+ * node's tag is the handle returned and also stored in the entity. After unlocking, posts the command to the sound thread queue, then locks
  * again and inserts the entity into the active list if it was not already active. The a1 and a3 arguments are not used.
- * snd_node_alloc (takes a node from the free list, stamps a new generation into its handle, defaults its fields and moves it to
- * the wait list) and voice_entity_alloc are called directly.
  *
  * ROM: 0x800AED64 (636 bytes)
- * Native: the active entity list is the typed list voice_entity_active_list (head and tail are voice entities) and the entity is linked in with the
- * game's list routine (list_insert_before).
  */
 #include "pp_rt.h"
 #include "native/types.h"

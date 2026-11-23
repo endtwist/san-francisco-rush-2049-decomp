@@ -1,9 +1,7 @@
 /*
- * validate_and_call — strncmp of two strings up to 15 characters, with a
- * null check.
+ * validate_and_call — strncmp of two strings up to 15 characters, with a null check.
  *
- * Returns -1 if either pointer is 0; otherwise returns the result of the
- * libc strncmp (ROM 0x800950AC) on the two strings with a length of 15.
+ * Returns -1 if either pointer is NULL; otherwise returns the result of the libc strncmp on the two strings with a length of 15.
  *
  * ROM: 0x80095120 (52 bytes)
  */

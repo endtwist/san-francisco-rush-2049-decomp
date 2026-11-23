@@ -1,13 +1,10 @@
 /*
  * voices_shutdown — stops all voices and frees the voice tables.
  *
- * Calls voices_stop_all, then waits until the audio thread has cleared the stop-pending byte and emptied the request list (the ROM spins on
- * both; pp_spin() lets the other thread run). Then clears the voices-running byte and frees the voice table and the request node pool, each
- * under the heap lock (take the lock, heap_free, release it).
+ * Calls voices_stop_all, then waits until the audio thread has cleared the stop-pending flag and emptied the request list (pp_spin() lets the
+ * other thread run). Then clears the voices-running flag and frees the voice table and the request node pool, each under the heap lock.
  *
  * ROM: 0x800A4B6C (232 bytes)
- * Native: the voice table is a typed pointer; the request pool is the heap block whose payload address the model keeps in voice_req.pool
- * (the allocator's word, mapped back with nat_map_host).
  */
 #include "native/types.h"
 #include "native/nat_host.h"
@@ -25,7 +22,7 @@ static void heap_free_with_lock(void *payload)
 void pp_voices_shutdown(void)
 {
     pp_voices_stop_all();
-    /* the stop-pending flag is the byte at N64 +0 of the word voice_handle_state.stop_pending (its top byte) */
+    /* the stop-pending flag is the top byte of the word voice_handle_state.stop_pending */
     while ((s8)((u32)voice_handle_state.stop_pending >> 24) != 0)
         pp_spin();
     while (voice_req_active_list.head != NULL)

@@ -1,10 +1,8 @@
 /*
  * view_frame_quads_free — releases one blit handle and four polygon records.
  *
- * If the view frame's blit word is non-zero its blit chain is passed to RemoveBlit
- * and the word is cleared. Then each of the four point list slots that holds a
- * list has its polygon record freed with poly_record_free and is cleared.
- * Despite the name nothing here touches sound.
+ * If the view frame's blit (frame_quad_blit) is set its blit chain is passed to RemoveBlit and the pointer is cleared. Then each of the four
+ * point list slots that holds a list has its polygon record freed with poly_record_free and is cleared.
  *
  * ROM: 0x800B557C (120 bytes)
  */

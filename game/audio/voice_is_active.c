@@ -1,11 +1,9 @@
 /*
  * voice_is_active — tells whether a voice id still refers to a live voice.
  *
- * The low byte of the id indexes the voice table at *0x80144C48 (24-byte
- * entries). Returns 0 for id -1 or when the entry's id (+8) differs from
- * the id. A matching entry that has been started (byte +1 non-zero) is
- * live while MusyX sndFXCheck (ROM 0x800201D0) on its handle (+16) does
- * not return -1; a matching entry not yet started counts as live.
+ * The low byte of the id indexes the voice table snd_voices. Returns 0 for id -1 or when the slot's handle differs from the id. A matching slot
+ * that has been started (hold non-zero) is live while MusyX sndFXCheck on its fx_handle does not return -1; a matching slot not yet started
+ * counts as live.
  *
  * ROM: 0x800987E8 (120 bytes)
  */

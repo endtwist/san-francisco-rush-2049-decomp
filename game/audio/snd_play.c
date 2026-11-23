@@ -1,18 +1,12 @@
 /*
  * snd_play — starts a sound effect and returns its handle.
  *
- * Under the command lock 0x80142728 it allocates a sound node (snd_node_alloc)
- * and a command block with opcode 2 (start sound), then fills in the node: index
- * (+52) and other (+56) are the two keys used to find a duplicate, mode is the
- * byte at +27 that snd_priority_calc uses as the base priority, state is 1,
- * and the byte at +25 is copied from the per-sound table at 0x8011F5CC[index].
- * The command carries `value` at +4; the sound thread uses it to decide what
- * happens if a sound with the same index and other is already playing: 0 starts
- * regardless, 1 stops the old one first, 2 drops the new request. Volume is 1.0
- * and the second and third parameters 0.0 and -2.0. The block is sent to the
- * queue 0x801427A8 and the node's handle (its +12 tag) is returned.
- * Static helper copies: snd_node_alloc (ROM 0x80092278), list_remove (ROM 0x8009211C)
- * and list_insert_before (ROM 0x80091FBC), as native/nat_sndnode.h.
+ * Under the sound command lock it allocates a sound node (snd_node_alloc) and a command block with opcode 2 (start sound), then fills in the
+ * node: sound_index and owner_slot are the two keys used to find a duplicate, base_priority (the `mode` argument) is what snd_priority_calc uses
+ * as the base priority, the state is 1, and looped is copied from sound_looped_flags[index]. The command carries `value`; the sound thread uses it
+ * to decide what happens if a sound with the same index and owner is already playing: 0 starts regardless, 1 stops the old one first, 2 drops
+ * the new request. Volume is 1.0 and the second and third parameters 0.0 and -2.0. The block is sent to the sound thread's queue and the
+ * node's handle (its tag) is returned.
  *
  * ROM: 0x80092360 (292 bytes)
  */

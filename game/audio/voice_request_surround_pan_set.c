@@ -1,20 +1,15 @@
 /*
- * voice_request_surround_pan_set — queues an update of a voice's third parameter (the name
- * is not confirmed).
+ * voice_request_surround_pan_set — queues an update of a voice's third parameter (the surround pan).
  *
- * `handle` selects a 24-byte entry (index handle & 255) of the voice table
- * whose address is snd_voices.table; it is used only if the entry's handle (+8)
- * matches. If a pending request of kind 3 already exists for the entry (the
- * pending list is voice_req_active_list) only its priority word (+24) is overwritten
- * with `value`. Otherwise a request node is taken from the free list (voice_req_free_list),
- * set to kind 3 with the other three words (+16, +20, +28) at -2.0 ("unchanged")
- * and the value in +24, and queued by voice_request_post. Callers pass the
- * sound's third float parameter (default 0.0, clamped to -1..1 in
- * snd_start_cmd).
+ * `handle` selects an entry (its low byte) of the voice table snd_voices.table; it is used only if the entry's handle matches. If a pending
+ * request of kind 3 already exists for the entry (the pending list is voice_req_active_list) only its priority field is overwritten with
+ * `value`. Otherwise a request node is taken from the free list (voice_req_free_list), set to kind 3 with the other three fields at -2.0
+ * ("unchanged") and the value in priority, and queued by voice_request_post. Callers pass the sound's third float parameter (default 0.0,
+ * clamped to -1..1 in snd_start_cmd).
  *
  * ROM: 0x80095A24 (236 bytes)
- * Native: the voice entry and the request nodes are heap records (nat_voice.h); a handle whose index is not below the voice count names
- * no entry and is ignored; an exhausted node pool drops the request.
+ *
+ * A handle whose index is not below the voice count names no entry and is ignored; an exhausted node pool drops the request.
  *
  * dc-const: 801460F4=00000010   (the voice count, 16 in every session: the bound of the table index reads it; no session word held it for this call)
  */
@@ -22,18 +17,6 @@
 #include "native/nat_voice.h"
 
 void pp_voice_request_surround_pan_set(s32 handle, f32 value);
-
-/* The newest active request (the list is walked from its tail) of kind 3 that belongs to the voice `key` (ROM: 0x800956BC, a copy of
- * voice_req_find held in this file), or NULL. */
-static VoiceReq *find_request(const VoiceSlot *key)
-{
-    VoiceReq *node;
-    for (node = voice_req_active_list.tail; node != NULL; node = node->prev_link) {
-        if (node->key_s32 == key && node->kind == 3)
-            return node;
-    }
-    return NULL;
-}
 
 /* Sets the third parameter (priority) of the request for the voice `handle` names: the pending kind-3 request when there is one, else a
  * new kind-3 request whose other three parameters are -2.0 (unchanged). */
@@ -47,7 +30,7 @@ void pp_voice_request_surround_pan_set(s32 handle, f32 value)
     entry = voice_slot((u32)(handle & 255));
     if (entry == NULL || entry->handle != handle)
         return;
-    node = find_request(entry);
+    node = pp_voice_req_find(entry);
     if (node != NULL) {
         node->priority = value;
         return;

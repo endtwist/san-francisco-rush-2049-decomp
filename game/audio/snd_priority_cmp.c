@@ -1,8 +1,7 @@
 /*
  * snd_priority_cmp — comparator of the sound priority tree.
  *
- * Each argument is a tree node; its object pointer (+8) points to a sound node
- * whose priority is at +28. Returns the first priority minus the second.
+ * Each argument is a tree node whose sound is a sound node with a priority. Returns the first priority minus the second.
  *
  * ROM: 0x8009539C (24 bytes)
  */

@@ -1,20 +1,15 @@
 /*
  * sound_emitter_schedule — steps every sound emitter (a short chain of sounds).
  *
- * Walks the emitter list whose head is event_list.head (next pointer at +0).
- * An emitter holds up to four sound ids (words at +28, -1 = unused), played one
- * after the other; the byte at +24 is the index of the next one, the handle of
- * the current sound is at +56, and +44, +48 and +52 are passed to snd_play as
- * other, value and mode.
+ * Walks the emitter list starting at event_list.head. An emitter holds up to four sound ids (arg0..arg3, -1 = unused), played one after the
+ * other; flag24 is the index of the next one, link is the handle of the current sound, and data, func and type are passed to snd_play as
+ * owner, value and mode.
  *
- * An emitter is released (its sound freed with snd_free, then event_free
- * called on the emitter) when its stop byte (+14) is set or, before its first
- * sound has started, when its time window (start +16, length +20, on the
- * 14400.0 sound clock `clock`) has passed. Otherwise, when its current sound
- * is gone or has ended (state 2, no pending commands, voice no longer active, in
- * which case snd_node_free frees the sound node), the next id that is not
- * -1 is started with snd_play and the emitter is stored in the new node's +64.
- * If no ids are left the emitter is released through event_free.
+ * An emitter is released (its sound freed with snd_free, then event_free called on the emitter) when its stop flag (flag14) is set or, before its
+ * first sound has started, when its time window (start, delay, on the 14400.0 sound clock `clock`) has passed. Otherwise, when its current
+ * sound is gone or has ended (state 2, no pending commands, voice no longer active, in which case snd_node_free frees the sound node), the next
+ * id that is not -1 is started with snd_play and the emitter is stored as the owner of the new node. If no ids are left the emitter is released
+ * through event_free.
  *
  * ROM: 0x800988D8 (380 bytes)
  */
@@ -28,8 +23,7 @@ SndNode *pp_snd_handle_lookup(s32 h);
 
 void pp_sound_emitter_schedule(void);
 
-/* the sound id word `k` of an emitter: the four ids at +28, and the words behind them (data at +44, func at +48) that the original read for an
- * index of 4 or 5 */
+/* the sound id `k` of an emitter: the four ids, and the words behind them (data, func) that the original read for an index of 4 or 5 */
 static s32 emitter_id(const EventNode *ev, u32 k)
 {
     switch (k) {
@@ -44,7 +38,7 @@ static s32 emitter_id(const EventNode *ev, u32 k)
     return 0;
 }
 
-/* sound_emitter_schedule @ 0x800988D8 (the window of an emitter is on the 14400.0 clock, which wraps) */
+/* the window of an emitter is on the 14400.0 clock, which wraps */
 void pp_sound_emitter_schedule(void)
 {
     EventNode *ev;

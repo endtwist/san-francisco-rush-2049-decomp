@@ -1,13 +1,10 @@
 /*
  * text_draw_fitted — draws a text string shortened to a maximum pixel width.
  *
- * Takes x, y, a maximum width and a source string. The string goes through
- * text_ellipsize_to_width, which copies it into a 128-byte stack buffer and cuts
- * it with an ellipsis if wider than the maximum, and the buffer is drawn at
- * (x, y) with text_draw.
+ * Takes x, y, a maximum width and a source string. The string goes through text_ellipsize_to_width, which copies it into a 128-byte local
+ * buffer and cuts it with an ellipsis if wider than the maximum, and the buffer is drawn at (x, y) with text_draw.
  *
  * ROM: 0x800BE9A0 (72 bytes)
- * Native: the 128-byte buffer is a local array; text_ellipsize_to_width and text_draw take it and the source string as typed pointers.
  */
 #include "native/types.h"
 #include "rom_calls.h"

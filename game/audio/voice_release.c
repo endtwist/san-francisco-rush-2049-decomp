@@ -1,16 +1,10 @@
 /*
  * voice_release — releases (frees) a voice by handle.
  *
- * Under the sound command lock, looks the handle up and does nothing
- * if it is stale. Otherwise calls the empty slot hook, unlocks and runs
- * snd_free: under the lock it takes a command from the
- * pool snd_cmd_pool (snd_cmd_alloc: the first unused of
- * 128 24-byte slots), sets it to type 6 (free sound) for the node, counts
- * it in the node's message count (+26), then posts it to the sound thread
- * queue.
+ * Under the sound command lock, looks the handle up and does nothing if it is stale. Otherwise unlocks and runs snd_free, which posts the free
+ * command for the sound to the sound thread queue.
  *
  * ROM: 0x800BF024 (128 bytes)
- * Native: snd_handle_lookup and snd_free are called directly.
  */
 #include "native/types.h"
 #include "native/nat_host.h"
