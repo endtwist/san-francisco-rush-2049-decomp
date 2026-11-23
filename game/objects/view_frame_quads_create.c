@@ -21,7 +21,6 @@
 #include "native/nat_idx.h"
 #include "native/ptr_placeholders.h"
 #include "rom_calls.h"
-#undef prim_alloc   /* the converted functions, called directly */
 
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);   /* hud/MBOX_FindTexture_Err.c */
 s32 prim_alloc(s32 active, const Vec3 *vertices, u16 parameter, const u32 *color, u16 flags, s32 indexed);   /* render/prim_alloc.c */

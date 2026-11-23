@@ -30,11 +30,7 @@
 
 /* rom_calls.h names the library's functions as registry calls; here the names are the typed functions */
 #undef osPfsInitPak
-#undef osPfsFileState
-#undef osPfsDeleteFile
-#undef osPfsAllocateFile
 #undef osPfsReadWriteFile
-#undef osPfsFreeBlocks
 #undef osPfsRepairId
 #undef osMotorInit
 #undef __osMotorAccess

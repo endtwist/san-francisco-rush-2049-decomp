@@ -23,7 +23,6 @@
 #include "native/nat_bounds.h"
 #include "native/nat_queues.h"
 #include "rom_calls.h"
-#undef osCreateThread   /* rom_calls.h names the libultra thread calls as registry macros; this file calls the platform's */
 #undef osStartThread
 #include "musyx/musyx_native.h"
 s32 pp_sndInit(u32 frequency, u8 voices, u8 setting1, u8 setting2, u16 count, u32 flags);

@@ -29,169 +29,75 @@
 #define ROM_CALLS_H
 #include "pp_rt.h"
 
-#define osCreateScheduler(a0, a1, a2, a3, a4) pp_call_v(0x80000450u, "iiiii", "osCreateScheduler", 5, pp_ai(a0), pp_ai(a1), pp_ai(a2), pp_ai(a3), pp_ai(a4)) /* 0x80000450 void(u32, u32, u32, u32, u32) */
-#define osScAddClient(a0, a1, a2) pp_call_v(0x800005D4u, "iii", "osScAddClient", 3, pp_ai(a0), pp_ai(a1), pp_ai(a2)) /* 0x800005D4 void(u32, u32, u32) */
-#define viTickStart() pp_call_v(0x80001350u, "", "viTickStart", 0) /* 0x80001350 void() */
 #define viUpdateTime() pp_call_v(0x800013F4u, "", "viUpdateTime", 0) /* 0x800013F4 void() */
 #define viScheduleTick(a0) pp_call_v(0x800014F0u, "f", "viScheduleTick", 1, pp_af(a0)) /* 0x800014F0 void(f32) */
 #define viAddTicks(a0) pp_call_v(0x8000153Cu, "f", "viAddTicks", 1, pp_af(a0)) /* 0x8000153C void(f32) */
 #define viGetTimeToDeadline() pp_call_f(0x80001578u, "", "viGetTimeToDeadline", 0) /* 0x80001578 f32() */
-#define vi_mode_index() ((s32)pp_call_i(0x80001DFCu, "", "vi_mode_index", 0)) /* 0x80001DFC s32() */
 #define apply_display_mode() pp_call_v(0x80001E58u, "", "apply_display_mode", 0) /* 0x80001E58 void() */
-#define decomp_lock_init() pp_call_v(0x80002540u, "", "decomp_lock_init", 0) /* 0x80002540 void() */
-#define decomp_lock_take(a0) pp_call_i(0x80002598u, "i", "decomp_lock_take", 1, pp_ai(a0)) /* 0x80002598 u32(u32) */
-#define decomp_lock_give() pp_call_v(0x8000262Cu, "", "decomp_lock_give", 0) /* 0x8000262C void() */
 #define inflate_decompress(a0, a1, a2) pp_call_v(0x800026C0u, "iii", "inflate_decompress", 3, pp_ai(a0), pp_ai(a1), pp_ai(a2)) /* 0x800026C0 void(u32, u32, u32) */
 #define rom_memset(a0, a1, a2) pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai(a0), pp_ai(a1), pp_ai(a2)) /* 0x80002790 u32(u32, u32, u32) */
-#define rom_vsprintf(a0, a1, a2) ((s32)pp_call_i(0x80002CD0u, "iii", "vsprintf", 3, pp_ai(a0), pp_ai(a1), pp_ai(a2))) /* 0x80002CD0 s32(u32, u32, u32) */
 #define rom_sprintf(a0, a1, a2) pp_call_i(0x80004990u, "iii", "sprintf", 3, pp_ai(a0), pp_ai(a1), pp_ai(a2)) /* 0x80004990 u32(u32, u32, s32) */
-#define __setfpcsr(a0) pp_call_v(0x800049F0u, "i", "__setfpcsr", 1, pp_ai(a0)) /* 0x800049F0 void(u32) */
-#define lzss_decode(a0, a1) ((s32)pp_call_i(0x80004AFCu, "ii", "lzss_decode", 2, pp_ai(a0), pp_ai(a1))) /* 0x80004AFC s32(u32, u32) */
-#define huft_pool_init(a0, a1) pp_call_v(0x80004D50u, "ii", "huft_pool_init", 2, pp_ai(a0), pp_ai(a1)) /* 0x80004D50 void(u32, u32) */
-#define huft_alloc(a0) pp_call_i(0x80004D6Cu, "i", "huft_alloc", 1, pp_ai(a0)) /* 0x80004D6C u32(u32) */
-#define huft_build(a0, a1, a2, a3, a4, a5, a6) ((s32)pp_call_i(0x80004D98u, "iiiiiii", "huft_build", 7, pp_ai(a0), pp_ai(a1), pp_ai(a2), pp_ai(a3), pp_ai(a4), pp_ai(a5), pp_ai(a6))) /* 0x80004D98 s32(u32, u32, u32, u32, u32, u32, u32) */
-#define inflate_codes(a0, a1, a2, a3) ((s32)pp_call_i(0x80005464u, "iiii", "inflate_codes", 4, pp_ai(a0), pp_ai(a1), pp_ai(a2), pp_ai(a3))) /* 0x80005464 s32(u32, u32, u32, u32) */
-#define inflate_stored() ((s32)pp_call_i(0x8000595Cu, "", "inflate_stored", 0)) /* 0x8000595C s32() */
-#define inflate_fixed() ((s32)pp_call_i(0x80005B7Cu, "", "inflate_fixed", 0)) /* 0x80005B7C s32() */
-#define inflate_dynamic() ((s32)pp_call_i(0x80005D44u, "", "inflate_dynamic", 0)) /* 0x80005D44 s32() */
-#define inflate_block(a0) pp_call_i(0x800064D4u, "i", "inflate_block", 1, pp_ai(a0)) /* 0x800064D4 u32(u32) */
-#define inflate_loop() pp_call_i(0x80006678u, "", "inflate_loop", 0) /* 0x80006678 u32() */
-#define inflate_refill() pp_call_i(0x800066D4u, "", "inflate_refill", 0) /* 0x800066D4 u32() */
-#define inflate_rom(a0, a1, a2) ((s32)pp_call_i(0x80006814u, "iii", "inflate_rom", 3, pp_ai(a0), pp_ai(a1), pp_ai(a2))) /* 0x80006814 s32(u32, u32, u32) */
-#define inflate_ram(a0, a1, a2) ((s32)pp_call_i(0x8000697Cu, "iii", "inflate_ram", 3, pp_ai(a0), pp_ai(a1), pp_ai(a2))) /* 0x8000697C s32(u32, s32, s32) */
 #define rom_osCreateMesgQueue(a0, a1, a2) pp_call_v(0x80006A00u, "iii", "osCreateMesgQueue", 3, pp_ai(a0), pp_ai(a1), pp_ai(a2)) /* 0x80006A00 void(u32, u32, u32) */
-#define osCreateViManager(a0) pp_call_v(0x80006A30u, "i", "osCreateViManager", 1, pp_ai(a0)) /* 0x80006A30 void(u32) */
-#define osViSetMode(a0) pp_call_v(0x80006D40u, "i", "osViSetMode", 1, pp_ai(a0)) /* 0x80006D40 void(u32) */
 #define osViBlack(a0) pp_call_v(0x80006DA0u, "i", "osViBlack", 1, pp_ai(a0)) /* 0x80006DA0 void(u32) */
 #define rom_osSetEventMesg(a0, a1, a2) pp_call_v(0x80006E10u, "iii", "osSetEventMesg", 3, pp_ai(a0), pp_ai(a1), pp_ai(a2)) /* 0x80006E10 void(u32, u32, u32) */
-#define rom_osViSetEvent(a0, a1, a2) pp_call_v(0x80006ED0u, "iii", "osViSetEvent", 3, pp_ai(a0), pp_ai(a1), pp_ai(a2)) /* 0x80006ED0 void(u32, u32, u32) */
-#define osCreateThread(a0, a1, a2, a3, a4, a5) pp_call_v(0x80006F30u, "iiiiii", "osCreateThread", 6, pp_ai(a0), pp_ai(a1), pp_ai(a2), pp_ai(a3), pp_ai(a4), pp_ai(a5)) /* 0x80006F30 void(u32, u32, u32, u32, u32, s32) */
 #define osStartThread(a0) pp_call_v(0x80007080u, "i", "osStartThread", 1, pp_ai(a0)) /* 0x80007080 void(u32) */
-#define osSetIntMask(a0) pp_call_i(0x800071D0u, "i", "osSetIntMask", 1, pp_ai(a0)) /* 0x800071D0 u32(u32) */
 #define rom_osRecvMesg(a0, a1, a2) ((s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(a0), pp_ai(a1), pp_ai(a2))) /* 0x80007270 s32(u32, u32, u32) */
 #define rom_osGetTime() pp_call_l(0x800073B0u, "", "osGetTime", 0) /* 0x800073B0 u64() */
 #define rom_osJamMesg(a0, a1, a2) pp_call_i(0x80007440u, "iii", "osJamMesg", 3, pp_ai(a0), pp_ai(a1), pp_ai(a2)) /* 0x80007440 u32(u32, u32, u32) */
-#define osViSwapBuffer(a0) pp_call_v(0x80007590u, "i", "osViSwapBuffer", 1, pp_ai(a0)) /* 0x80007590 void(u32) */
 #define rom_osSendMesg(a0, a1, a2) ((s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(a0), pp_ai(a1), pp_ai(a2))) /* 0x800075E0 s32(u32, u32, u32) */
-#define osSpTaskYielded(a0) pp_call_i(0x80007730u, "i", "osSpTaskYielded", 1, pp_ai(a0)) /* 0x80007730 u32(u32) */
 #define osViGetCurrentFramebuffer() pp_call_i(0x80007790u, "", "osViGetCurrentFramebuffer", 0) /* 0x80007790 u32() */
 #define osViGetNextFramebuffer() pp_call_i(0x800077D0u, "", "osViGetNextFramebuffer", 0) /* 0x800077D0 u32() */
-#define osSpTaskLoad(a0) pp_call_v(0x8000794Cu, "i", "osSpTaskLoad", 1, pp_ai(a0)) /* 0x8000794C void(u32) */
-#define osSpTaskStartGo(a0) pp_call_v(0x80007AB4u, "i", "osSpTaskStartGo", 1, pp_ai(a0)) /* 0x80007AB4 void(u32) */
-#define osDpSetNextBuffer(a0, a1, a2, a3) ((s32)pp_call_i(0x80007B00u, "iiii", "osDpSetNextBuffer", 4, pp_ai(a0), pp_ai(a1), pp_ai(a2), pp_ai(a3))) /* 0x80007B00 s32(u32, u32, u32, u32) */
-#define osSpTaskYield() pp_call_v(0x80007B80u, "", "osSpTaskYield", 0) /* 0x80007B80 void() */
 #define rom_memcpy(a0, a1, a2) pp_call_i(0x80007C68u, "iii", "memcpy", 3, pp_ai(a0), pp_ai(a1), pp_ai(a2)) /* 0x80007C68 u32(u32, u32, u32) */
-#define rom_osWritebackDCache(a0, a1) pp_call_v(0x80007CA0u, "ii", "osWritebackDCache", 2, pp_ai(a0), pp_ai(a1)) /* 0x80007CA0 void(u32, u32) */
-#define osViSetSpecialFeatures(a0) pp_call_v(0x80007D20u, "i", "osViSetSpecialFeatures", 1, pp_ai(a0)) /* 0x80007D20 void(u32) */
-#define osInitialize() pp_call_v(0x80007E80u, "", "osInitialize", 0) /* 0x80007E80 void() */
-#define osPiReadIo(a0, a1) pp_call_i(0x800081D0u, "ii", "osPiReadIo", 2, pp_ai(a0), pp_ai(a1)) /* 0x800081D0 u32(u32, u32) */
-#define osCreatePiManager(a0, a1, a2, a3) pp_call_v(0x80008210u, "iiii", "osCreatePiManager", 4, pp_ai(a0), pp_ai(a1), pp_ai(a2), pp_ai(a3)) /* 0x80008210 void(u32, u32, u32, u32) */
-#define osSetThreadPri(a0, a1) pp_call_v(0x80008380u, "ii", "osSetThreadPri", 2, pp_ai(a0), pp_ai(a1)) /* 0x80008380 void(u32, u32) */
 #define rom_bzero(a0, a1) pp_call_v(0x80008590u, "ii", "bzero", 2, pp_ai(a0), pp_ai(a1)) /* 0x80008590 void(u32, u32) */
 #define rom_osPiStartDma(a0, a1, a2, a3, a4, a5, a6) ((s32)pp_call_i(0x80008630u, "iiiiiii", "osPiStartDma", 7, pp_ai(a0), pp_ai(a1), pp_ai(a2), pp_ai(a3), pp_ai(a4), pp_ai(a5), pp_ai(a6))) /* 0x80008630 s32(u32, u32, u32, u32, u32, u32, u32) */
 #define rom_sinf(a0) pp_call_f(0x80008730u, "f", "sinf", 1, pp_af(a0)) /* 0x80008730 f32(f32) */
-#define rom_cosf(a0) pp_call_f(0x800088F0u, "f", "cosf", 1, pp_af(a0)) /* 0x800088F0 f32(f32) */
-#define guMtxIdentF(a0) pp_call_v(0x80009394u, "i", "guMtxIdentF", 1, pp_ai(a0)) /* 0x80009394 void(u32) */
-#define osContInit(a0, a1, a2) ((s32)pp_call_i(0x80009450u, "iii", "osContInit", 3, pp_ai(a0), pp_ai(a1), pp_ai(a2))) /* 0x80009450 s32(u32, u32, u32) */
-#define __osContGetInitData(a0, a1) pp_call_v(0x800095ACu, "ii", "__osContGetInitData", 2, pp_ai(a0), pp_ai(a1)) /* 0x800095AC void(u32, u32) */
-#define __osPackRequestData(a0) pp_call_v(0x80009658u, "i", "__osPackRequestData", 1, pp_ai(a0)) /* 0x80009658 void(u32) */
-#define osContStartQuery(a0) pp_call_i(0x80009730u, "i", "osContStartQuery", 1, pp_ai(a0)) /* 0x80009730 u32(u32) */
-#define osContGetQuery(a0) pp_call_v(0x800097ACu, "i", "osContGetQuery", 1, pp_ai(a0)) /* 0x800097AC void(u32) */
-#define osContStartReadData(a0) pp_call_i(0x800097D0u, "i", "osContStartReadData", 1, pp_ai(a0)) /* 0x800097D0 u32(u32) */
-#define osContGetReadData(a0) pp_call_v(0x80009854u, "i", "osContGetReadData", 1, pp_ai(a0)) /* 0x80009854 void(u32) */
-#define __osPackReadData() pp_call_v(0x800098E0u, "", "__osPackReadData", 0) /* 0x800098E0 void() */
 #define osPfsInitPak(a0, a1, a2) ((s32)pp_call_i(0x80009C10u, "iii", "osPfsInitPak", 3, pp_ai(a0), pp_ai(a1), pp_ai(a2))) /* 0x80009C10 s32(u32, u32, s32) */
 #define __osMotorAccess(a0, a1) ((s32)pp_call_i(0x80009F20u, "ii", "__osMotorAccess", 2, pp_ai(a0), pp_ai(a1))) /* 0x80009F20 s32(u32, u32) */
 #define osMotorInit(a0, a1, a2) ((s32)pp_call_i(0x8000A194u, "iii", "osMotorInit", 3, pp_ai(a0), pp_ai(a1), pp_ai(a2))) /* 0x8000A194 s32(u32, u32, s32) */
 #define osPfsRepairId(a0) ((s32)pp_call_i(0x8000A2F0u, "i", "osPfsRepairId", 1, pp_ai(a0))) /* 0x8000A2F0 s32(u32) */
-#define osPfsFileState(a0, a1, a2) ((s32)pp_call_i(0x8000A520u, "iii", "osPfsFileState", 3, pp_ai(a0), pp_ai(a1), pp_ai(a2))) /* 0x8000A520 s32(u32, u32, u32) */
-#define osPfsDeleteFile(a0, a1, a2, a3, a4) ((s32)pp_call_i(0x8000A700u, "iiiii", "osPfsDeleteFile", 5, pp_ai(a0), pp_ai(a1), pp_ai(a2), pp_ai(a3), pp_ai(a4))) /* 0x8000A700 s32(u32, u32, u32, u32, u32) */
-#define osPfsAllocateFile(a0, a1, a2, a3, a4, a5, a6) ((s32)pp_call_i(0x8000A970u, "iiiiiii", "osPfsAllocateFile", 7, pp_ai(a0), pp_ai(a1), pp_ai(a2), pp_ai(a3), pp_ai(a4), pp_ai(a5), pp_ai(a6))) /* 0x8000A970 s32(u32, u32, u32, u32, u32, u32, u32) */
 #define osPfsReadWriteFile(a0, a1, a2, a3, a4, a5) ((s32)pp_call_i(0x8000AEC4u, "iiiiii", "osPfsReadWriteFile", 6, pp_ai(a0), pp_ai(a1), pp_ai(a2), pp_ai(a3), pp_ai(a4), pp_ai(a5))) /* 0x8000AEC4 s32(u32, u32, u32, u32, u32, u32) */
-#define osPfsFreeBlocks(a0, a1) ((s32)pp_call_i(0x8000B240u, "ii", "osPfsFreeBlocks", 2, pp_ai(a0), pp_ai(a1))) /* 0x8000B240 s32(u32, u32) */
 #define osStopThread(a0) pp_call_v(0x8000BD90u, "i", "osStopThread", 1, pp_ai(a0)) /* 0x8000BD90 void(u32) */
 #define osAiSetNextBuffer(a0, a1) ((s32)pp_call_i(0x8000BE70u, "ii", "osAiSetNextBuffer", 2, pp_ai(a0), pp_ai(a1))) /* 0x8000BE70 s32(u32, u32) */
-#define __osSetTimerIntr(a0, a1) pp_call_v(0x8000C294u, "ii", "__osSetTimerIntr", 2, pp_ai(a0), pp_ai(a1)) /* 0x8000C294 void(u32, u32) */
-#define __osInsertTimer(a0) pp_call_l(0x8000C308u, "i", "__osInsertTimer", 1, pp_ai(a0)) /* 0x8000C308 u64(u32) */
 #define __osDisableInt() pp_call_i(0x8000C4B0u, "", "__osDisableInt", 0) /* 0x8000C4B0 u32() */
 #define __osRestoreInt(a0) pp_call_v(0x8000C520u, "i", "__osRestoreInt", 1, pp_ai(a0)) /* 0x8000C520 void(u32) */
 #define rom_osGetCount() pp_call_i(0x8000C970u, "", "osGetCount", 0) /* 0x8000C970 u32() */
 #define rom_sqrtf(a0) pp_call_f(0x8000E3C0u, "f", "sqrtf", 1, pp_af(a0)) /* 0x8000E3C0 f32(f32) */
-#define osSetTimer(a0, a1, a2, a3, a4, a5, a6, a7) pp_call_i(0x8000E3D0u, "iiiiiiii", "osSetTimer", 8, pp_ai(a0), pp_ai(a1), pp_ai(a2), pp_ai(a3), pp_ai(a4), pp_ai(a5), pp_ai(a6), pp_ai(a7)) /* 0x8000E3D0 u32(u32, u32, u32, u32, u32, u32, u32, u32) */
 #define __osSiRawStartDma(a0, a1) ((s32)pp_call_i(0x8000E4B0u, "ii", "__osSiRawStartDma", 2, pp_ai(a0), pp_ai(a1))) /* 0x8000E4B0 s32(u32, u32) */
-#define __osSiCreateAccessQueue() pp_call_v(0x8000E560u, "", "__osSiCreateAccessQueue", 0) /* 0x8000E560 void() */
-#define __osSiGetAccess() pp_call_v(0x8000E5B0u, "", "__osSiGetAccess", 0) /* 0x8000E5B0 void() */
-#define __osSiRelAccess() pp_call_v(0x8000E5F4u, "", "__osSiRelAccess", 0) /* 0x8000E5F4 void() */
 #define __osSetCompare(a0) pp_call_v(0x8000FB90u, "i", "__osSetCompare", 1, pp_ai(a0)) /* 0x8000FB90 void(u32) */
-#define hw_stream_loop_pad(a0, a1) pp_call_v(0x80014C60u, "ii", "hw_stream_loop_pad", 2, pp_ai(a0), pp_ai(a1)) /* 0x80014C60 void(u32, u32) */
-#define dataGetLayer(a0, a1) pp_call_i(0x80016F80u, "ii", "dataGetLayer", 2, pp_ai(a0), pp_ai(a1)) /* 0x80016F80 u32(u32, u32) */
-#define dma_list_next() ((s32)pp_call_i(0x8008ABE4u, "", "dma_list_next", 0)) /* 0x8008ABE4 s32() */
-#define model_part_set(a0, a1, a2) ((s32)pp_call_i(0x8008B000u, "iii", "model_part_set", 3, pp_ai(a0), pp_ai(a1), pp_ai(a2))) /* 0x8008B000 s32(s32, u32, s32) */
-#define rom_rand() ((s32)pp_call_i(0x8008B2B4u, "", "rand", 0)) /* 0x8008B2B4 s32() */
 #define mat3_scale(a0, a1, a2) pp_call_v(0x8008B32Cu, "iif", "mat3_scale", 3, pp_ai(a0), pp_ai(a1), pp_af(a2)) /* 0x8008B32C void(u32, u32, f32) */
 #define vec3_length(a0) pp_call_f(0x8008B3C8u, "i", "vec3_length", 1, pp_ai(a0)) /* 0x8008B3C8 f32(u32) */
-#define poly_record_set(a0, a1, a2, a3, a4, a5, a6) pp_call_v(0x8008C074u, "iiiiiii", "poly_record_set", 7, pp_ai(a0), pp_ai(a1), pp_ai(a2), pp_ai(a3), pp_ai(a4), pp_ai(a5), pp_ai(a6)) /* 0x8008C074 void(u32, s32, u32, u32, u32, u32, s32) */
-#define vec3_mul_mat3_signed(a0, a1, a2) pp_call_v(0x8008C544u, "iii", "vec3_mul_mat3_signed", 3, pp_ai(a0), pp_ai(a1), pp_ai(a2)) /* 0x8008C544 void(u32, u32, u32) */
-#define poly_record_free(a0) pp_call_v(0x8008D0C0u, "i", "poly_record_free", 1, pp_ai(a0)) /* 0x8008D0C0 void(u32) */
 #define mat3_copy(a0, a1) pp_call_v(0x8008D6B0u, "ii", "mat3_copy", 2, pp_ai(a0), pp_ai(a1)) /* 0x8008D6B0 void(u32, u32) */
-#define scene_node_pose_set(a0, a1, a2) pp_call_v(0x8008D6FCu, "iii", "scene_node_pose_set", 3, pp_ai(a0), pp_ai(a1), pp_ai(a2)) /* 0x8008D6FC void(s32, u32, u32) */
-#define euler_to_matrix(a0, a1) pp_call_v(0x8008D764u, "ii", "euler_to_matrix", 2, pp_ai(a0), pp_ai(a1)) /* 0x8008D764 void(u32, u32) */
-#define visual_part_show_set(a0, a1, a2) ((s32)pp_call_i(0x8008D8D8u, "iii", "visual_part_show_set", 3, pp_ai(a0), pp_ai(a1), pp_ai(a2))) /* 0x8008D8D8 s32(u32, s32, s32) */
 #define vec3_normalize(a0) pp_call_f(0x8008E0B8u, "i", "vec3_normalize", 1, pp_ai(a0)) /* 0x8008E0B8 f32(u32) */
-#define obj_pool_alloc(a0) pp_call_i(0x8008E3C0u, "i", "obj_pool_alloc", 1, pp_ai(a0)) /* 0x8008E3C0 u32(u32) */
 #define list_insert_before(a0, a1, a2) pp_call_v(0x80091FBCu, "iii", "list_insert_before", 3, pp_ai(a0), pp_ai(a1), pp_ai(a2)) /* 0x80091FBC void(u32, u32, u32) */
 #define list_remove(a0, a1) pp_call_v(0x8009211Cu, "ii", "list_remove", 2, pp_ai(a0), pp_ai(a1)) /* 0x8009211C void(u32, u32) */
 #define snd_play(a0, a1, a2, a3) ((s32)pp_call_i(0x80092360u, "iiii", "snd_play", 4, pp_ai(a0), pp_ai(a1), pp_ai(a2), pp_ai(a3))) /* 0x80092360 s32(u32, s32, s32, u32) */
 #define res_record_find_by_name(a0, a1, a2, a3) ((s32)pp_call_i(0x80092E2Cu, "iiii", "res_record_find_by_name", 4, pp_ai(a0), pp_ai(a1), pp_ai(a2), pp_ai(a3))) /* 0x80092E2C s32(u32, s32, u32, u32) */
-#define heap_poison(a0, a1) pp_call_v(0x80095EC0u, "ii", "heap_poison", 2, pp_ai(a0), pp_ai(a1)) /* 0x80095EC0 void(u32, u32) */
 #define heap_alloc(a0, a1) ((s32)pp_call_i(0x80097470u, "ii", "heap_alloc", 2, pp_ai(a0), pp_ai(a1))) /* 0x80097470 s32(u32, u32) */
 #define heap_handle_alloc(a0, a1) ((s32)pp_call_i(0x800974ECu, "ii", "heap_handle_alloc", 2, pp_ai(a0), pp_ai(a1))) /* 0x800974EC s32(u32, u32) */
 #define res_request(a0, a1, a2, a3, a4) ((s32)pp_call_i(0x80097798u, "iiiii", "res_request", 5, pp_ai(a0), pp_ai(a1), pp_ai(a2), pp_ai(a3), pp_ai(a4))) /* 0x80097798 s32(u32, u32, s32, u32, u32) */
-#define tree_insert(a0, a1, a2) pp_call_v(0x80098620u, "iii", "tree_insert", 3, pp_ai(a0), pp_ai(a1), pp_ai(a2)) /* 0x80098620 void(u32, u32, u32) */
-#define pak_str_decode(a0, a1, a2) ((s32)pp_call_i(0x800A1644u, "iii", "pak_str_decode", 3, pp_ai(a0), pp_ai(a1), pp_ai(a2))) /* 0x800A1644 s32(u32, u32, u32) */
-#define rom_memcmp(a0, a1, a2) ((s32)pp_call_i(0x800A1910u, "iii", "memcmp", 3, pp_ai(a0), pp_ai(a1), pp_ai(a2))) /* 0x800A1910 s32(u32, u32, u32) */
 #define pak_note_open(a0, a1, a2, a3, a4, a5) pp_call_i(0x800A2D4Cu, "iiiiii", "pak_note_open", 6, pp_ai(a0), pp_ai(a1), pp_ai(a2), pp_ai(a3), pp_ai(a4), pp_ai(a5)) /* 0x800A2D4C u32(u32, u32, u32, u32, u32, u32) */
 #define pak_insert_poll() pp_call_v(0x800A43FCu, "", "pak_insert_poll", 0) /* 0x800A43FC void() */
-#define rom_strcpy(a0, a1) pp_call_i(0x800A473Cu, "ii", "strcpy", 2, pp_ai(a0), pp_ai(a1)) /* 0x800A473C u32(u32, u32) */
 #define rom_memmove(a0, a1, a2) pp_call_i(0x800A47C0u, "iii", "memmove", 3, pp_ai(a0), pp_ai(a1), pp_ai(a2)) /* 0x800A47C0 u32(u32, u32, u32) */
-#define ui_dl_end() pp_call_i(0x800A48C8u, "", "ui_dl_end", 0) /* 0x800A48C8 u32() */
-#define view_screen_point_unproject(a0, a1, a2, a3, a4) pp_call_v(0x800A6094u, "iiifi", "view_screen_point_unproject", 5, pp_ai(a0), pp_ai(a1), pp_ai(a2), pp_af(a3), pp_ai(a4)) /* 0x800A6094 void(s32, u32, u32, f32, u32) */
 #define title_pos_calc(a0, a1, a2, a3, a4) pp_call_v(0x800A6244u, "iiiii", "title_pos_calc", 5, pp_ai(a0), pp_ai(a1), pp_ai(a2), pp_ai(a3), pp_ai(a4)) /* 0x800A6244 void(u32, u32, u32, u32, u32) */
-#define prim_alloc(a0, a1, a2, a3, a4, a5) pp_call_i(0x800A78BCu, "iiiiii", "prim_alloc", 6, pp_ai(a0), pp_ai(a1), pp_ai(a2), pp_ai(a3), pp_ai(a4), pp_ai(a5)) /* 0x800A78BC u32(u32, u32, u32, u32, u32, u32) */
 #define ZOID_AddBlit(a0, a1, a2, a3, a4, a5, a6) ((s32)pp_call_i(0x800A79F4u, "iiiiiii", "ZOID_AddBlit", 7, pp_ai(a0), pp_ai(a1), pp_ai(a2), pp_ai(a3), pp_ai(a4), pp_ai(a5), pp_ai(a6))) /* 0x800A79F4 s32(u32, u32, u32, s32, s32, s32, s32) */
-#define xform_alloc() ((s32)pp_call_i(0x800A7D6Cu, "", "xform_alloc", 0)) /* 0x800A7D6C s32() */
 #define deflate_mem(a0, a1, a2, a3, a4, a5, a6) ((s32)pp_call_i(0x800AAE68u, "iiiiiii", "deflate_mem", 7, pp_ai(a0), pp_ai(a1), pp_ai(a2), pp_ai(a3), pp_ai(a4), pp_ai(a5), pp_ai(a6))) /* 0x800AAE68 s32(u32, s32, u32, s32, u32, u32, u32) */
-#define road_box_scene_find(a0) ((s32)pp_call_i(0x800AB53Cu, "i", "road_box_scene_find", 1, pp_ai(a0))) /* 0x800AB53C s32(u32) */
 #define coll_quad_find(a0, a1, a2, a3) pp_call_i(0x800ACA9Cu, "iiii", "coll_quad_find", 4, pp_ai(a0), pp_ai(a1), pp_ai(a2), pp_ai(a3)) /* 0x800ACA9C u32(u32, s32, s32, u32) */
 #define fPathInterp(a0, a1, a2, a3, a4) pp_call_v(0x800ACC18u, "iiiii", "fPathInterp", 5, pp_ai(a0), pp_ai(a1), pp_ai(a2), pp_ai(a3), pp_ai(a4)) /* 0x800ACC18 void(u32, u32, u32, u32, u32) */
 #define trk_road_tube(a0, a1, a2, a3, a4, a5) pp_call_v(0x800AD128u, "iiiiif", "trk_road_tube", 6, pp_ai(a0), pp_ai(a1), pp_ai(a2), pp_ai(a3), pp_ai(a4), pp_af(a5)) /* 0x800AD128 void(u32, u32, u32, u32, u32, f32) */
-#define trk_vidx_decode(a0, a1, a2) ((s32)pp_call_i(0x800AD5D0u, "iii", "trk_vidx_decode", 3, pp_ai(a0), pp_ai(a1), pp_ai(a2))) /* 0x800AD5D0 s32(u32, u32, u32) */
-#define trk_poly_segment_test(a0, a1, a2, a3, a4, a5, a6, a7, a8) pp_call_i(0x800AD734u, "iiiiiiiif", "trk_poly_segment_test", 9, pp_ai(a0), pp_ai(a1), pp_ai(a2), pp_ai(a3), pp_ai(a4), pp_ai(a5), pp_ai(a6), pp_ai(a7), pp_af(a8)) /* 0x800AD734 u32(u32, u32, u32, u32, u32, u32, u32, u32, f32) */
 #define trk_polylist_decode(a0, a1, a2, a3) pp_call_v(0x800ADCE0u, "iiii", "trk_polylist_decode", 4, pp_ai(a0), pp_ai(a1), pp_ai(a2), pp_ai(a3)) /* 0x800ADCE0 void(u32, u32, u32, u32) */
 #define pool_node_remove(a0, a1) pp_call_v(0x800AFA84u, "ii", "pool_node_remove", 2, pp_ai(a0), pp_ai(a1)) /* 0x800AFA84 void(u32, u32) */
 #define MBOX_FindTexture_Err(a0, a1, a2, a3, a4) ((s32)pp_call_i(0x800B24ECu, "iiiii", "MBOX_FindTexture_Err", 5, pp_ai(a0), pp_ai(a1), pp_ai(a2), pp_ai(a3), pp_ai(a4))) /* 0x800B24EC s32(u32, u32, u32, u32, u32) */
 #define RemoveBlit(a0) pp_call_v(0x800B358Cu, "i", "RemoveBlit", 1, pp_ai(a0)) /* 0x800B358C void(u32) */
 #define InitBlit(a0) pp_call_v(0x800B362Cu, "i", "InitBlit", 1, pp_ai(a0)) /* 0x800B362C void(u32) */
 #define NewMultiBlit(a0, a1, a2, a3) ((s32)pp_call_i(0x800B37E8u, "iiii", "NewMultiBlit", 4, pp_ai(a0), pp_ai(a1), pp_ai(a2), pp_ai(a3))) /* 0x800B37E8 s32(u32, u32, u32, u32) */
-#define ui_box_move(a0, a1, a2, a3, a4) pp_call_v(0x800B39BCu, "iiiii", "ui_box_move", 5, pp_ai(a0), pp_ai(a1), pp_ai(a2), pp_ai(a3), pp_ai(a4)) /* 0x800B39BC void(u32, u32, u32, u32, u32) */
-#define ui_box_create(a0, a1, a2, a3, a4, a5, a6, a7) ((s32)pp_call_i(0x800B3B4Cu, "iiiiiiii", "ui_box_create", 8, pp_ai(a0), pp_ai(a1), pp_ai(a2), pp_ai(a3), pp_ai(a4), pp_ai(a5), pp_ai(a6), pp_ai(a7))) /* 0x800B3B4C s32(u32, u32, u32, u32, u32, u32, s32, u32) */
 #define text_width(a0, a1) ((s32)pp_call_i(0x800B3FA4u, "ii", "text_width", 2, pp_ai(a0), pp_ai(a1))) /* 0x800B3FA4 s32(u32, u32) */
 #define pak_block_checksum(a0, a1) ((s32)pp_call_i(0x800B466Cu, "ii", "pak_block_checksum", 2, pp_ai(a0), pp_ai(a1))) /* 0x800B466C s32(u32, u32) */
-#define profile_option_set(a0, a1, a2) pp_call_v(0x800B4818u, "iii", "profile_option_set", 3, pp_ai(a0), pp_ai(a1), pp_ai(a2)) /* 0x800B4818 void(u32, u32, s32) */
-#define profile_option_get(a0, a1) ((s32)pp_call_i(0x800B4B94u, "ii", "profile_option_get", 2, pp_ai(a0), pp_ai(a1))) /* 0x800B4B94 s32(u32, u32) */
 #define mat3_tilt_x(a0, a1) pp_call_v(0x800B5898u, "fi", "mat3_tilt_x", 2, pp_af(a0), pp_ai(a1)) /* 0x800B5898 void(f32, u32) */
 #define mat3_turn_z(a0, a1) pp_call_v(0x800B5940u, "fi", "mat3_turn_z", 2, pp_af(a0), pp_ai(a1)) /* 0x800B5940 void(f32, u32) */
 #define text_draw(a0, a1, a2) pp_call_v(0x800B71D4u, "iii", "text_draw", 3, pp_ai(a0), pp_ai(a1), pp_ai(a2)) /* 0x800B71D4 void(u32, u32, u32) */
-#define player_coin_count(a0, a1) pp_call_i(0x800B78F0u, "ii", "player_coin_count", 2, pp_ai(a0), pp_ai(a1)) /* 0x800B78F0 u32(s32, s32) */
 #define track_point_list_advance() pp_call_v(0x800B9284u, "", "track_point_list_advance", 0) /* 0x800B9284 void() */
 #define track_bounds_compute() ((s32)pp_call_i(0x800B9740u, "", "track_bounds_compute", 0)) /* 0x800B9740 s32() */
 #define road_graph_link_build() ((s32)pp_call_i(0x800B9D68u, "", "road_graph_link_build", 0)) /* 0x800B9D68 s32() */
-#define gate_road_cross_find(a0) ((s32)pp_call_i(0x800BA61Cu, "i", "gate_road_cross_find", 1, pp_ai(a0))) /* 0x800BA61C s32(s32) */
-#define tex_dl_set_image(a0, a1) pp_call_v(0x800BD080u, "ii", "tex_dl_set_image", 2, pp_ai(a0), pp_ai(a1)) /* 0x800BD080 void(u32, u32) */
-#define tex_dl_scroll(a0, a1, a2, a3, a4) pp_call_v(0x800BD104u, "iiiii", "tex_dl_scroll", 5, pp_ai(a0), pp_ai(a1), pp_ai(a2), pp_ai(a3), pp_ai(a4)) /* 0x800BD104 void(u32, s32, s32, s32, s32) */
-#define tex_dl_image_get(a0) pp_call_i(0x800BDA24u, "i", "tex_dl_image_get", 1, pp_ai(a0)) /* 0x800BDA24 u32(u32) */
-#define text_draw_wrapped(a0, a1, a2, a3, a4, a5, a6) pp_call_v(0x800BE078u, "iiiiiii", "text_draw_wrapped", 7, pp_ai(a0), pp_ai(a1), pp_ai(a2), pp_ai(a3), pp_ai(a4), pp_ai(a5), pp_ai(a6)) /* 0x800BE078 void(u32, u32, s32, s32, u32, u32, u32) */
-#define text_ellipsize_to_width(a0, a1, a2) pp_call_v(0x800BE7BCu, "iii", "text_ellipsize_to_width", 3, pp_ai(a0), pp_ai(a1), pp_ai(a2)) /* 0x800BE7BC void(u32, u32, s32) */
 #define trk_poly_test(a0, a1, a2, a3, a4, a5, a6, a7) pp_call_i(0x800C3AD0u, "iiiiiiif", "trk_poly_test", 8, pp_ai(a0), pp_ai(a1), pp_ai(a2), pp_ai(a3), pp_ai(a4), pp_ai(a5), pp_ai(a6), pp_af(a7)) /* 0x800C3AD0 u32(u32, u32, u32, u32, u32, u32, u32, f32) */
 #define pak_entry_alloc() pp_call_i(0x800C7200u, "", "pak_entry_alloc", 0) /* 0x800C7200 u32() */
 #define pak_note_image_release(a0) pp_call_v(0x800C7308u, "i", "pak_note_image_release", 1, pp_ai(a0)) /* 0x800C7308 void(u32) */
@@ -199,24 +105,10 @@
 #define voice_manager_start(a0, a1, a2, a3, a4, a5, a6, a7) pp_call_v(0x800C8B8Cu, "iiiiiffi", "voice_manager_start", 8, pp_ai(a0), pp_ai(a1), pp_ai(a2), pp_ai(a3), pp_ai(a4), pp_af(a5), pp_af(a6), pp_ai(a7)) /* 0x800C8B8C void(u32, u32, u32, u32, u32, f32, f32, u32) */
 #define ghost_record_insert(a0, a1) pp_call_v(0x800CB748u, "ii", "ghost_record_insert", 2, pp_ai(a0), pp_ai(a1)) /* 0x800CB748 void(u32, u32) */
 #define ghost_slot_bind(a0, a1, a2) ((s32)pp_call_i(0x800CBF2Cu, "iii", "ghost_slot_bind", 3, pp_ai(a0), pp_ai(a1), pp_ai(a2))) /* 0x800CBF2C s32(u32, u32, u32) */
-#define heap_alloc_top(a0, a1) ((s32)pp_call_i(0x800CC3C0u, "ii", "heap_alloc_top", 2, pp_ai(a0), pp_ai(a1))) /* 0x800CC3C0 s32(u32, s32) */
-#define profile_circuit_commit(a0, a1) pp_call_v(0x800CD6E0u, "ii", "profile_circuit_commit", 2, pp_ai(a0), pp_ai(a1)) /* 0x800CD6E0 void(u32, u32) */
-#define pak_note_block_checksum_update(a0) pp_call_v(0x800CD748u, "i", "pak_note_block_checksum_update", 1, pp_ai(a0)) /* 0x800CD748 void(u32) */
-#define profile_track_set(a0, a1, a2) pp_call_v(0x800CDAE0u, "iii", "profile_track_set", 3, pp_ai(a0), pp_ai(a1), pp_ai(a2)) /* 0x800CDAE0 void(u32, u32, u32) */
-#define profile_track_get(a0, a1) ((s32)pp_call_i(0x800CDC3Cu, "ii", "profile_track_get", 2, pp_ai(a0), pp_ai(a1))) /* 0x800CDC3C s32(u32, s32) */
 #define time_to_digits(a0, a1, a2) ((s32)pp_call_i(0x800D2128u, "fii", "time_to_digits", 3, pp_af(a0), pp_ai(a1), pp_ai(a2))) /* 0x800D2128 s32(f32, u32, s32) */
 #define ghost_race_setup() pp_call_v(0x800D510Cu, "", "ghost_race_setup", 0) /* 0x800D510C void() */
-#define snd_listener_add(a0, a1, a2, a3) ((s32)pp_call_i(0x800D63ECu, "iiii", "snd_listener_add", 4, pp_ai(a0), pp_ai(a1), pp_ai(a2), pp_ai(a3))) /* 0x800D63EC s32(u32, u32, u32, u32) */
-#define code_string_encode(a0) pp_call_v(0x800DC3F8u, "i", "code_string_encode", 1, pp_ai(a0)) /* 0x800DC3F8 void(s32) */
-#define rom_race_sim_step() pp_call_v(0x800E6AF8u, "", "race_sim_step", 0) /* 0x800E6AF8 void() */
-#define pad_read() pp_call_i(0x800E73D8u, "", "pad_read", 0) /* 0x800E73D8 u32() */
-#define circuit_code_build(a0) pp_call_v(0x800F42C8u, "i", "circuit_code_build", 1, pp_ai(a0)) /* 0x800F42C8 void(u32) */
-#define circuit_stats_add() pp_call_v(0x800F43B8u, "", "circuit_stats_add", 0) /* 0x800F43B8 void() */
-#define track_coin_collected(a0, a1) ((s32)pp_call_i(0x800F7A98u, "ii", "track_coin_collected", 2, pp_ai(a0), pp_ai(a1))) /* 0x800F7A98 s32(s32, s32) */
-#define game_loop() pp_call_i(0x800FD464u, "", "game_loop", 0) /* 0x800FD464 u32() */
 #define stat_race_update(a0, a1, a2, a3) pp_call_v(0x800FE5B0u, "iiii", "stat_race_update", 4, pp_ai(a0), pp_ai(a1), pp_ai(a2), pp_ai(a3)) /* 0x800FE5B0 void(u32, u32, s32, s32) */
 #define results_cell_box_draw(a0, a1, a2, a3, a4) pp_call_v(0x80100D5Cu, "iiiii", "results_cell_box_draw", 5, pp_ai(a0), pp_ai(a1), pp_ai(a2), pp_ai(a3), pp_ai(a4)) /* 0x80100D5C void(u32, u32, u32, u32, u32) */
-#define results_stunts_table_draw() pp_call_v(0x80102448u, "", "results_stunts_table_draw", 0) /* 0x80102448 void() */
 
 /* wrappers named rom_<name> because the plain name clashes (87):
  *   rom_ai_drive                       clash: function

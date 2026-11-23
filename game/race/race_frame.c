@@ -35,7 +35,6 @@ void race_stunt_frame(void);
 #undef stunt_abort
 #undef race_car_object_hit_test
 #undef race_hud_and_hint_update
-#undef scene_node_pose_set
 
 void race_frame_players(void);
 void race_frame_update(void);

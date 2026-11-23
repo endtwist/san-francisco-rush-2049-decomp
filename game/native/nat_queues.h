@@ -18,6 +18,7 @@
 #define NAT_QUEUES_H
 
 #include <stdint.h>
+#include "native/types.h"
 /* rom_calls.h names some libultra functions as registry call macros; nat_platform.h declares them with typed parameters (a file that
  * includes both undefines the macros it replaces by the typed call) */
 #pragma push_macro("osCreateThread")
@@ -27,11 +28,8 @@
 #pragma push_macro("osContInit")
 #pragma push_macro("osMotorInit")
 #pragma push_macro("__osMotorAccess")
-#undef osCreateThread
 #undef osStartThread
 #undef osStopThread
-#undef osSetThreadPri
-#undef osContInit
 #undef osMotorInit
 #undef __osMotorAccess
 #include "native/nat_platform.h"

@@ -1,46 +1,49 @@
 {
  "prod": {
-  "name": 5216,
-  "bridge": 9759,
-  "lit": 5358,
-  "macrocall": 1106,
-  "image": 103,
-  "dispatch": 67,
-  "addr": 839,
-  "goto": 32
+  "bridge": 8928,
+  "lit": 4504,
+  "macrocall": 854,
+  "name": 5204,
+  "addr": 315,
+  "image": 82,
+  "dispatch": 16,
+  "goto": 9
  },
  "other": {
-  "image": 2,
-  "lit": 788,
-  "bridge": 4,
-  "name": 211,
-  "macrocall": 22,
-  "goto": 4
- },
- "test": {
-  "lit": 11773,
-  "name": 9143,
-  "cpu": 72390,
-  "image": 291,
-  "addr": 10155,
-  "bridge": 1490,
-  "goto": 4629,
-  "dispatch": 2690,
-  "macrocall": 19
+  "name": 25,
+  "bridge": 5,
+  "macrocall": 71,
+  "lit": 32,
+  "goto": 22
  },
  "header": {
-  "lit": 1505,
-  "image": 84,
-  "name": 2022,
-  "addr": 196,
-  "bridge": 734,
-  "macrocall": 216,
-  "dispatch": 201
+  "name": 1992,
+  "macrocall": 253,
+  "lit": 1365,
+  "bridge": 738,
+  "image": 48,
+  "addr": 192,
+  "dispatch": 198
+ },
+ "test": {
+  "lit": 10672,
+  "image": 266,
+  "addr": 10118,
+  "cpu": 72221,
+  "goto": 4626,
+  "name": 8486,
+  "dispatch": 2690,
+  "bridge": 1443,
+  "macrocall": 19
  },
  "generated": {
-  "name": 1708303,
-  "lit": 12957,
+  "name": 1699189,
+  "lit": 12872,
   "bridge": 1
  },
- "runtime-other": {}
+ "runtime-other": {
+  "lit": 15,
+  "macrocall": 12,
+  "bridge": 44
+ }
 }

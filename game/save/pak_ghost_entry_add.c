@@ -28,7 +28,6 @@
 #include "native/nat_str.h"
 #include "native/nat_list.h"
 #include "rom_calls.h"
-#undef profile_option_get
 s32 pp_profile_option_get(ProfileRef *owner, u8 selector);
 void pp_lang_update(void);
 void pp_update_viewport(s32 x, s32 y);

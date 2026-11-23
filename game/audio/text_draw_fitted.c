@@ -14,7 +14,6 @@
 #include "native/nat.h"
 #include "rom_calls.h"
 #undef text_draw                   /* the native functions are called directly */
-#undef text_ellipsize_to_width
 
 void pp_text_draw_fitted(s16 x, s16 y, s16 max_width, const u8 *src);
 void pp_text_draw(s16 x, s16 y, const u8 *object);

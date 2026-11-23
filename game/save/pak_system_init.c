@@ -19,7 +19,6 @@
 #include "native/nat_list.h"
 #include "native/nat_queues.h"
 #include "rom_calls.h"
-#undef osCreateThread   /* rom_calls.h names the thread calls as registry macros; this file calls the platform's */
 #undef osStartThread
 void pp_pak_state_reset(u8 port);
 void rumble_thread_main(void *arg);   /* save/rumble_thread_main.c */

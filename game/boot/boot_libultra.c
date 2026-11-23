@@ -277,11 +277,6 @@ void bl_timer_interrupt(void)
 /* ---- the registry entries (the N64 records the emulated callers pass) ---------------- */
 #include "rom_calls.h"
 /* the typed functions above have the names of registry macros: the entries below call them */
-#undef osContInit
-#undef osContStartQuery
-#undef osContGetQuery
-#undef osContStartReadData
-#undef osContGetReadData
 
 #define RET0 PPRet r; memset(&r, 0, sizeof r)
 #define I(k) (a[k].v.i)

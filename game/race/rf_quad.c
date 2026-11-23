@@ -23,8 +23,6 @@
 #include "render/car_native.h"
 #include "rom_calls.h"
 
-#undef poly_record_set
-#undef vec3_mul_mat3_signed
 
 void poly_record_set(s32 record, s32 count, const Vec3 *positions, u16 parameter, const u32 *color, u16 flags, s32 indexed);
 f32 pp_atan2f(f32 y, f32 x);

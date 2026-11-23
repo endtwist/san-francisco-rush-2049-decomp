@@ -24,7 +24,6 @@ s16 text_wrap_line_count(s16 width, const u8 *string);
 s16 pp_text_line_height(void);
 s32 pp_font_char_width(u16 id);
 
-#undef text_draw_wrapped /* rom_calls.h: the registry call macro of this function */
 s32 pp_text_width(const u8 *str, s16 maxlen);        /* frontend/text_width.c */
 void pp_text_draw_string(const u8 *str, s16 len);    /* frontend/text_draw_string.c */
 

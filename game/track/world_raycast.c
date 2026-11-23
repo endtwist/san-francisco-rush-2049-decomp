@@ -25,12 +25,10 @@
 #include "rom_calls.h"
 #undef coll_quad_find
 #undef trk_polylist_decode
-#undef trk_vidx_decode
 #undef mat3_copy
 #undef trk_road_tube
 #undef fPathInterp
 #undef vec3_normalize
-#undef trk_poly_segment_test
 
 
 

@@ -20,7 +20,6 @@
 #include "native/nat_locks.h"
 #include "native/nat_queues.h"
 #include "rom_calls.h"
-#undef osContInit   /* rom_calls.h names osContInit as a registry call; this file calls the platform's */
 #include "input/input.h"
 
 #undef pad_init   /* rom_calls.h names every ROM function as a call macro; this file defines it */

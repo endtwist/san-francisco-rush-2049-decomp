@@ -28,8 +28,6 @@
 #include "native/nat_thunk_b6.h"
 #include "native/nat_thunk_buf.h"
 #include "rom_calls.h"
-#undef trk_vidx_decode
-#undef trk_poly_segment_test
 
 /* one vertex of the collision data: three s16 and the u16 that holds the low five bits of each coordinate */
 typedef struct TrkVert { s16 x, y, z; u16 w; } TrkVert;

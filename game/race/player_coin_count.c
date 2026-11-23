@@ -20,7 +20,6 @@
 #include "native/profile_types.h"
 #include "native/nat_thunk.h"
 #include "rom_calls.h"
-#undef player_coin_count   /* rom_calls.h names the callers' macro; this file defines the function */
 
 u8 player_coin_count(s32 index, s32 lane, const ProfileOwner *owner);
 s32 pp_unl_bitcount(u32 x, u8 n);

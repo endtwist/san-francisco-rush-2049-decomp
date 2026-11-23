@@ -20,7 +20,6 @@
 #include "native/nat_queues.h"
 #include "boot.h"
 #include "rom_calls.h"
-#undef osCreateThread   /* rom_calls.h names the thread calls as registry macros; this file calls the platform's */
 #undef osStartThread
 void pp_heap_block_use_count_adjust(u32 address, s32 decrement);
 u32 pp_heap_alloc(Heap *heap, u32 size);

@@ -15,7 +15,6 @@
 #include "native/nat_bounds.h"
 #include "render/car_native.h"
 #include "rom_calls.h"
-#undef scene_node_pose_set
 s32 scene_node_create_owned(s32 id, s16 layer, s16 parent, s32 flags, s16 row, s16 col, s32 dynamic);
 void scene_node_pose_set(s16 node, const f32 *pos, const f32 *mat);
 
