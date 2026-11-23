@@ -3,14 +3,7 @@
 extern const PPPortInfo pp_info_inflate_io_wait;
 extern const PPPortInfo pp_info_osAiSetFrequency;
 extern const PPPortInfo pp_info_hw_ai_thread;
-extern const PPPortInfo pp_info_hw_delay_release;
-extern const PPPortInfo pp_info_hw_delay_exit;
-extern const PPPortInfo pp_info_hw_voices_free;
-extern const PPPortInfo pp_info_hw_dma_exit;
 extern const PPPortInfo pp_info_hw_dma_list_start;
-extern const PPPortInfo pp_info_hw_codebook_cache_free;
-extern const PPPortInfo pp_info_hw_sample_cache_free;
-extern const PPPortInfo pp_info_hw_stream_loop_pad;
 extern const PPPortInfo pp_info_dataInitStack;
 extern const PPPortInfo pp_info_sndPushGroup;
 extern const PPPortInfo pp_info_dataInsertKeymap;
@@ -50,15 +43,12 @@ extern const PPPortInfo pp_info_car_scene_slots_init;
 extern const PPPortInfo pp_info_rgba5551_lerp;
 extern const PPPortInfo pp_info_car_paint_palette_build;
 extern const PPPortInfo pp_info_car_model_build;
-extern const PPPortInfo pp_info_car_models_quads_create;
 extern const PPPortInfo pp_info_NewBlit;
 extern const PPPortInfo pp_info_profile_option_set;
-extern const PPPortInfo pp_info_video_options_title_box_set;
 extern const PPPortInfo pp_info_video_options_draw;
 extern const PPPortInfo pp_info_text_glyphs_emit;
 extern const PPPortInfo pp_info_gate_node_cross_find;
 extern const PPPortInfo pp_info_gate_cross_indices_update;
-extern const PPPortInfo pp_info_road_data_load;
 extern const PPPortInfo pp_info_car_slots_shuffle_load;
 extern const PPPortInfo pp_info_results_sort;
 extern const PPPortInfo pp_info_results_menu_boxes_set;
@@ -66,14 +56,7 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_inflate_io_wait,
     &pp_info_osAiSetFrequency,
     &pp_info_hw_ai_thread,
-    &pp_info_hw_delay_release,
-    &pp_info_hw_delay_exit,
-    &pp_info_hw_voices_free,
-    &pp_info_hw_dma_exit,
     &pp_info_hw_dma_list_start,
-    &pp_info_hw_codebook_cache_free,
-    &pp_info_hw_sample_cache_free,
-    &pp_info_hw_stream_loop_pad,
     &pp_info_dataInitStack,
     &pp_info_sndPushGroup,
     &pp_info_dataInsertKeymap,
@@ -113,15 +96,12 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_rgba5551_lerp,
     &pp_info_car_paint_palette_build,
     &pp_info_car_model_build,
-    &pp_info_car_models_quads_create,
     &pp_info_NewBlit,
     &pp_info_profile_option_set,
-    &pp_info_video_options_title_box_set,
     &pp_info_video_options_draw,
     &pp_info_text_glyphs_emit,
     &pp_info_gate_node_cross_find,
     &pp_info_gate_cross_indices_update,
-    &pp_info_road_data_load,
     &pp_info_car_slots_shuffle_load,
     &pp_info_results_sort,
     &pp_info_results_menu_boxes_set,

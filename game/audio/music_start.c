@@ -2,9 +2,9 @@
  * music_start — starts song n through the MusyX sequencer.
  *
  * Takes the song number n (the second argument is unused). Does nothing while
- * the byte 0x80151960 is nonzero. Otherwise, when no song is playing (handle
- * 0x8011EAA0 is -1) or n differs from the current song (0x80151A6C), it
- * requests resource n + 10, activates its slot (kept in 0x80151AD4), pushes the
+ * the byte unk_80151960 is nonzero. Otherwise, when no song is playing (music.song_handle
+ * is -1) or n differs from the current song (music_80151A6C), it
+ * requests resource n + 10, activates its slot (kept in music_80151A6C), pushes the
  * song's sound group with sndPushGroup and starts the sequence with
  * sndSeqPlayEx, storing the new handle and n. A song that is already playing
  * is left alone; the previous song is not stopped here.
@@ -19,12 +19,12 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_idx.h"
-#include "rom_calls.h"
 #include "audio/musyx/musyx_native.h"
 #include "native/nat_seq.h"
 s32 pp_sndPushGroup(const u8 *groups, u16 identifier, u32 address, const u8 *records, const u8 *resources);
 u32 pp_res_slot_data_get(s32 index);
 void pp_res_slot_activate(s32 index);
+s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, u32 arena);   /* boot/boot_res: the resource request */
 s32 pp_sndSeqPlayEx(u16 group, u16 item, const u8 *stream, const SequenceOptions *options);
 
 void pp_music_start(s32 arg0, s32 arg1);
@@ -35,7 +35,7 @@ void pp_music_start(s32 arg0, s32 arg1)
     if (unk_80151960 == 0) {
         if (music.song_handle == -1 || arg0 != music_80151A6C.current_song) {
             u16 group;
-            music_80151A6C.resource_slot = res_request(arg0 + 10, 0, 0, 0, 0);
+            music_80151A6C.resource_slot = bsp_resource_request((u32)(arg0 + 10), 0, 0, 0, 0);
             pp_res_slot_activate(music_80151A6C.resource_slot);
             unk_80151ADC = pp_res_slot_data_get(music_80151A6C.resource_slot);
             group = song_table[NAT_IDX(arg0, 16)].group_id;
@@ -45,11 +45,3 @@ void pp_music_start(s32 arg0, s32 arg1)
         }
     }
 }
-
-PPRet pp_thunk_music_start(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_music_start((s32)a[0].v.i, (s32)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_music_start = { "music_start", 0x800979A0u, "ii", 'v', 32, pp_thunk_music_start, 'g' };

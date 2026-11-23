@@ -3930,3 +3930,8 @@ ptrglobal frame_dl_start GfxCmd
 # ---- rest3 lane L06 (camera): the camera list (anim_object_start, camera_list_clear, camera_scene_dir_get) holds the camera objects
 #   (AnimObj records of the level object pool) themselves
 ptrfield camera_list_8013C300_t 0 AnimObj
+# ---- rest4 lane L16 (audio part 2): the video options title box (video_options_title_box_set) is the UI box record itself
+ptrfield video_options_t 460 arr_80116DE4_t
+#   the two bytes after the last cell of a checkpoint section (gate_table_load copies the whole 80-byte section from the track blob)
+extend checkpoints
+  tail_bytes 74 u8[2]

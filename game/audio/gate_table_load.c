@@ -1,22 +1,55 @@
 /*
  * gate_table_load — copies the checkpoint header, resets section state.
  *
- * Copies 812 bytes from *0x80153F20 to cp_hdr (0x80151CE8). The three selected
- * section fields (+2, +4, +6) start at -1 and the limit (+0) is set to 90. Over
- * the sections (80-byte records from +12, count at +8) the first one with flag
- * bit 4 becomes selected_a (+2), bit 1 selected_b (+4) and bit 2 selected_c
- * (+6). Every section's 20 s16 cells (+34) are cleared and both of its timers
- * (+30, +32) are set to 45. A selection still negative afterwards becomes 0.
+ * Copies the 812-byte checkpoint header of the track blob (a 12-byte header and ten 80-byte sections) into cp_hdr and the checkpoints. The
+ * three selected section fields (loop, finish, arming) start at -1 and the limit is set to 90. Over the sections (count in the header) the
+ * first one with flag bit 4 becomes the loop checkpoint, bit 1 the finish and bit 2 the arming one. Every section's 20 s16 cells
+ * are cleared and both of its timers are set to 45. A selection still negative afterwards becomes 0.
  *
  * ROM: 0x800BADE0 (388 bytes)
+ * Native: the copy decodes each member of the header and of the ten sections from the blob (track_blob.h); the first four header
+ * halfwords are overwritten right after the copy, so only the count is read from them.
  */
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
+#include "track_blob.h"
 
 void pp_gate_table_load(void);
+
+#define CHECKPOINT_HEADER_SIZE 12
+#define CHECKPOINT_SIZE 80
+#define CHECKPOINT_COUNT 10
+
+/* one 80-byte section of the blob into checkpoints[i] and its cells */
+static void checkpoint_load(s32 i, u32 at)
+{
+    Checkpoint *c = &checkpoints[i];
+    s32 j;
+
+    for (j = 0; j < 3; j++) {
+        c->pos_0[j] = track_blob_f32(at + 0x00 + (u32)j * 4u);
+        c->normal_C[j] = track_blob_f32(at + 0x0C + (u32)j * 4u);
+    }
+    c->radius2 = (s32)track_blob_u32(at + 0x18);
+    c->flags = track_blob_s16(at + 0x1C);
+    c->timer_a = track_blob_s16(at + 0x1E);
+    c->timer_b = track_blob_s16(at + 0x20);
+    c->node = track_blob_s16(at + 0x22);
+    c->first_point_24_ = track_blob_s16(at + 0x24);
+    for (j = 0; j < 3; j++)
+        c->raw_26[j] = track_blob_s16(at + 0x26 + (u32)j * 2u);
+    c->second_point = track_blob_s16(at + 0x2C);
+    for (j = 0; j < 4; j++)
+        c->raw_2E[j] = track_blob_s16(at + 0x2E + (u32)j * 2u);
+    c->index = track_blob_s16(at + 0x36);
+    for (j = 0; j < 9; j++)
+        checkpoint_cells_tail[i].cell[j] = track_blob_s16(at + 0x38 + (u32)j * 2u);
+    c->tail_bytes[0] = track_blob_u8(at + 0x4A);
+    c->tail_bytes[1] = track_blob_u8(at + 0x4B);
+    c->seglen = track_blob_f32(at + 0x4C);
+}
 
 /* The 20 s16 cells of a section (+34 .. +73): the model has them as Checkpoint members up to +55 and as checkpoint_cells_tail after. */
 static void checkpoint_cells_clear(s32 i)
@@ -38,7 +71,11 @@ static void checkpoint_cells_clear(s32 i)
 void pp_gate_table_load(void)
 {
     s16 i;
-    rom_memcpy(nat_map_n64(&cp_hdr), track_blob, 812);
+    cp_hdr.count = track_blob_s16(track_blob + 8);
+    unk_80151CF2.unk_0 = track_blob_u8(track_blob + 10);
+    unk_80151CF2.unk_1 = track_blob_u8(track_blob + 11);
+    for (i = 0; i < CHECKPOINT_COUNT; i++)
+        checkpoint_load(i, track_blob + CHECKPOINT_HEADER_SIZE + (u32)i * CHECKPOINT_SIZE);
     cp_hdr.arming_checkpoint = -1;
     cp_hdr.loop_checkpoint = cp_hdr.arming_checkpoint;
     cp_hdr.finish_checkpoint = cp_hdr.loop_checkpoint;
@@ -61,11 +98,3 @@ void pp_gate_table_load(void)
     if (cp_hdr.arming_checkpoint < 0)
         cp_hdr.arming_checkpoint = 0;
 }
-
-PPRet pp_thunk_gate_table_load(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_gate_table_load();
-    return r;
-}
-const PPPortInfo pp_info_gate_table_load = { "gate_table_load", 0x800BADE0u, "", 'v', 32, pp_thunk_gate_table_load, 'g' };

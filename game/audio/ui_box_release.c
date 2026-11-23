@@ -6,7 +6,7 @@
  * Otherwise removes the five blits whose handles are the words at +12, +16, +20,
  * +24 and +28 (RemoveBlit; handles that are 0 are skipped, the others are
  * zeroed) and clears the flag byte. The record has the layout of the 32-byte
- * entries of the table at 0x80116DE4.
+ * entries of the table arr_80116DE4.
  *
  * ROM: 0x800DC720 (116 bytes)
  */
@@ -14,7 +14,6 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
 #include "hud/blit_native.h"
 
 void pp_ui_box_release(arr_80116DE4_t *box);
