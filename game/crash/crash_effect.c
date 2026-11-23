@@ -3,7 +3,7 @@
  *
  * Arguments: car slot (s16), effect type, an `alt` flag and an offsets vector. Types: 5 is
  * the wreck explosion (started when the wreck timer has set rec->respawn_event = -1), 0..4 the
- * per-frame wheel and exhaust effects (with alt set they go to 0x8008E408 instead),
+ * per-frame wheel and exhaust effects (with alt set they go to the alternate effect handler instead),
  * 6 and 7 the trail effects (vec = three offsets along the body axes).
  * It first returns early for a quiet car (speed below 10, or humans >= 3 for the
  * non-explosion types). The particle count depends on type and speed: 5 for the
@@ -14,13 +14,10 @@
  * the model record table. Randomness comes from the game's LCG (seed).
  *
  * ROM: 0x8008EA10 (5544 bytes)
- * Native: slot is an index, the car's records are cars[slot] (Car) and game_car[slot] (CarData), an entity is an EffectEntity of the pool
- * (entity_pool) and its scene node a ModelRec of models[]; vec points at three floats of the caller (type 6 and 7) and is NULL for the
- * other types. The first-particle flag, the previous trail point, the direction to it and the running position are locals of the loop (the
- * unconverted port kept them in its 0x2D8-byte frame). obj_pool_alloc (on the pool header cast to PoolHdr: EntityPool has its member order), the
- * scene node functions and car_wheel_fx_spawn are direct calls: a scene node takes the entity's matrix and a texture record by pointer; the
- * direction handed to vec3_normalize is the converted function's local.
- * The per-wheel arrays of the car records are runs of scalar members, checked below.
+ * The car's records are cars[slot] (Car) and game_car[slot] (CarData), an entity is an EffectEntity of the pool (entity_pool) and its
+ * scene node a ModelRec of models[]; vec points at three floats of the caller (type 6 and 7) and is NULL for the other types. The
+ * entities come from obj_pool_alloc (EntityPool has the member order of PoolHdr). The per-wheel arrays of the car records are runs of
+ * scalar members, checked below.
  */
 #include <stddef.h>
 #include "native/nat_bounds.h"

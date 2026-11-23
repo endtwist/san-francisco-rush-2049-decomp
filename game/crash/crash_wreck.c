@@ -4,7 +4,7 @@
  * Called for every car the car update processes; index is the car slot (s16). With rec = the car's CarData record and car
  * the car's Car, the state byte rec->clear works as follows. State 0: once the crash byte car->enabled is set and
  * rec->pl_excluded is not positive, it sets rec->respawn_event = -1 (the race frame update starts the explosion from that),
- * calls the camera helper 0x800C4F68(2, car, 0), moves to state 1 and stamps rec->wreck_time with the car clock. State 1:
+ * places the car on its path (car_place_on_path), moves to state 1 and stamps rec->wreck_time with the car clock. State 1:
  * after the car clock has advanced by more than 2.25 s in game mode 6 (battle), or 3.5 s otherwise, it moves to state 2,
  * which the car update acts on (respawn). Other states do nothing.
  *

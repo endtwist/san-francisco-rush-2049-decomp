@@ -31,9 +31,8 @@
  * (__scSchedule's RSP and RDP task out parameters) are locals of the callers. The scheduler's two message queues and its thread are platform objects
  * (nat_platform.h) that bs_create_scheduler makes and the record points at; a message that carries a task is the task's pointer, the retrace message
  * of a client the scheduler's own pointer. The libultra calls (message queues, threads, the VI manager, the SP / DP task start, the time and the VI
- * framebuffer) are direct calls of the platform (nat_platform.h, nat_hw.h). The scheduler thread starts from a function pointer. What is left of
- * ROM addresses is the registry edge at the end of the file (boot_adapters.c registers the thunks), the reply queue of a task (OSScTask.reply_queue,
- * a word its producers, the frame and audio task submission, write).
+ * framebuffer) are direct calls of the platform (nat_platform.h, nat_hw.h). The scheduler thread starts from a function pointer. The reply queue of a task
+ * (OSScTask.reply_queue) is still a word its producers, the frame and audio task submission, write.
  *
  * dc-direct: 0x80000950=boot/boot_sched.c, 0x80000ACC=boot/boot_sched.c, 0x80000BA4=boot/boot_sched.c, 0x80000C54=boot/boot_sched.c, 0x80000D6C=boot/boot_sched.c, 0x80000E20=boot/boot_sched.c, 0x80000F88=boot/boot_sched.c, 0x80000FE8=boot/boot_sched.c, 0x80000880=boot/boot_sched.c, 0x80000780=boot/boot_sched.c, 0x80001D60=boot/boot_sched.c
  */
@@ -443,39 +442,4 @@ void bs_vi_mode_tick(void)
         osViBlack(0);
     osViSetMode(nat_vi.current);
     osViSetSpecialFeatures(0xAA);
-}
-
-/* ---- registry entries (installed by boot_adapters.c: the PPArg words are the N64 addresses of the records) ------------------------------------ */
-#define RET0 PPRet r; memset(&r, 0, sizeof r)
-#define SCHED(k) ((OSSched *)nat_ptr(a[k].v.i))
-#define TASK(k) task_at(a[k].v.i)
-static OSScTask *task_at(u32 n64) { return n64 != 0 ? (OSScTask *)nat_obj_at(NAT_SID_OSScTask, n64) : NULL; }
-static u32 n64_of(const OSScTask *t) { return t != NULL ? nat_map_n64(t) : 0; }
-PPRet bs_thunk_create(const PPArg *a)  { RET0; bs_create_scheduler(SCHED(0), (void *)(uintptr_t)a[1].v.i, (s32)a[2].v.i, a[3].v.i, a[4].v.i); return r; }
-PPRet bs_thunk_main(const PPArg *a)    { RET0; bs_main(SCHED(0)); return r; }
-PPRet bs_thunk_main_cmd(const PPArg *a){ RET0; bs_main_cmd(SCHED(0)); return r; }
-PPRet bs_thunk_retrace(const PPArg *a) { RET0; bs_on_retrace(SCHED(0)); return r; }
-PPRet bs_thunk_rsp(const PPArg *a)     { RET0; bs_handle_rsp(SCHED(0)); return r; }
-PPRet bs_thunk_rdp(const PPArg *a)     { RET0; bs_handle_rdp(SCHED(0)); return r; }
-PPRet bs_thunk_ready(const PPArg *a)   { RET0; r.i = n64_of(bs_task_ready(SCHED(0), TASK(1))); return r; }
-PPRet bs_thunk_complete(const PPArg *a){ RET0; r.i = (u32)bs_task_complete(SCHED(0), TASK(1)); return r; }
-PPRet bs_thunk_append(const PPArg *a)  { RET0; bs_append_list(SCHED(0), TASK(1)); return r; }
-PPRet bs_thunk_exec(const PPArg *a)    { RET0; bs_exec(SCHED(0), TASK(1), TASK(2)); return r; }
-PPRet bs_thunk_yield(const PPArg *a)   { RET0; bs_yield(SCHED(0)); return r; }
-PPRet bs_thunk_vi_tick(const PPArg *a) { RET0; (void)a; bs_vi_mode_tick(); return r; }
-PPRet bs_thunk_schedule(const PPArg *a)
-{
-    RET0;
-    /* the two task slots are words of the caller's frame: read in, written back when the call picked a task */
-    OSScTask *rsp = task_at(nat_ld_u32(a[1].v.i));
-    OSScTask *rdp = task_at(nat_ld_u32(a[2].v.i));
-    OSScTask *rsp_before = rsp;
-    OSScTask *rdp_before = rdp;
-
-    r.i = (u32)bs_schedule(SCHED(0), &rsp, &rdp, (s32)a[3].v.i);
-    if (rsp != rsp_before)
-        nat_st_u32(a[1].v.i, n64_of(rsp));
-    if (rdp != rdp_before)
-        nat_st_u32(a[2].v.i, n64_of(rdp));
-    return r;
 }

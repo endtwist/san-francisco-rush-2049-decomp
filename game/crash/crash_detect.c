@@ -23,7 +23,7 @@
 f32 pp_vec3_length(const f32 *v);
 void battle_hit_event(s32 a, s32 b, s32 c);   /* battle overlay (battle/src/battle_core.c) */
 
-/* the crash statement block of the ROM: the caller has checked car->enabled == 0 */
+/* marks the car crashed; the caller has checked car->enabled == 0 */
 static void crash_set(Car *car)
 {
     s32 slot = car->slot;
