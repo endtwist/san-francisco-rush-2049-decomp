@@ -22509,7 +22509,7 @@ struct Heap {
     u16 max_handles;  /* N64 +0x14 */
     s32 tbl_count;  /* N64 +0x18 */
     void *tbl_slots;  /* N64 +0x1C */
-    void *tbl_next;  /* N64 +0x20 */
+    HeapHandleTable *tbl_next;  /* N64 +0x20 */
 };
 
 /* Block: 48 bytes native, 32 bytes N64 */

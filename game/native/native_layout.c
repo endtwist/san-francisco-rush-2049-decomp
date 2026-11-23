@@ -236520,7 +236520,7 @@ const NatMember nat_members[] = {
     { 20, offsetof(Heap, max_handles), 1, 2, 3, 2, -1, "max_handles" },
     { 24, offsetof(Heap, tbl_count), 1, 4, 4, 4, -1, "tbl_count" },
     { 28, offsetof(Heap, tbl_slots), 1, 4, 10, 4, -1, "tbl_slots" },
-    { 32, offsetof(Heap, tbl_next), 1, 4, 10, 4, -1, "tbl_next" },
+    { 32, offsetof(Heap, tbl_next), 1, 4, 10, 4, 2563, "tbl_next" },
     { 0, offsetof(Block, magic), 1, 4, 5, 4, -1, "magic" },
     { 4, offsetof(Block, next), 1, 4, 10, 4, 2393, "next" },
     { 8, offsetof(Block, prev), 1, 4, 10, 4, 2393, "prev" },
