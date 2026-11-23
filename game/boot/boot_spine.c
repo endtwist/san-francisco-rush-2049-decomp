@@ -31,6 +31,7 @@
 #include <stdio.h>
 #include "rom_calls.h"
 #include "state.h"
+#include "native/nat_lock_ids.h"
 #undef process_inputs
 #undef pad_init
 void pp_res_models_mirror_apply(s32 index);
@@ -364,7 +365,7 @@ void bsp_loader_thread(u32 arg)
 }
 
 /* ---- pad read 0x800E73D8 (sim thread, once per retrace) --------------------- */
-/* Under the pad lock (queue 0x801497D0, created on first use): every 30th
+/* Under the pad lock (the Controller Pak lock, created on first use): every 30th
  * call re-query the controllers (status -> 0x80149440, then 0x800A43FC);
  * start a read on the SI queue 0x80035458; on success fetch the pads and
  * fill the per-controller records 0x80156CF0 (16 bytes each: +0 s8
@@ -373,13 +374,12 @@ void bsp_loader_thread(u32 arg)
 s32 bsp_pad_read(void)
 {
     PP_FRAME_ROM(fp, 0x78);
+    pp_st_u32(fp + 0x74, 0);
     if (LD(siq_created) == 0) {
         pp_st_u8(0x8011194Cu, 1);
-        rom_osCreateMesgQueue(0x801497D0u, 0x801527E4u, 1);
-        rom_osSendMesg(0x801497D0u, 0, 0);
+        nat_lock_create(NAT_LOCK_PAK);   /* the Controller Pak lock of nat_host.c, made on its first use */
     }
-    pp_st_u32(fp + 0x74, 0);
-    rom_osRecvMesg(0x801497D0u, fp + 0x4C, 1);
+    nat_lock_take(NAT_LOCK_PAK);
     const u32 q = 0x80035458u;
     rom_osRecvMesg(q, fp + 0x74, 0);
     u8 c = (u8)(LD(requery_cnt) + 1);
@@ -394,12 +394,12 @@ s32 bsp_pad_read(void)
         pp_pak_insert_poll();
     }
     if (osContStartReadData(q) != 0) {
-        rom_osSendMesg(0x801497D0u, 0, 0);
+        nat_lock_give(NAT_LOCK_PAK);
         return 0;
     }
     rom_osRecvMesg(q, fp + 0x74, 1);
     osContGetReadData(fp + 0x54);
-    rom_osSendMesg(0x801497D0u, 0, 0);
+    nat_lock_give(NAT_LOCK_PAK);
     u32 st = 0x80149440u, rec = 0x80156CF0u, pad = fp + 0x54;
     for (; rec != 0x80156D30u; rec += 16, pad += 6, st += 4) {
         int connected = !(pp_ld_u8(st + 3) & 8) && !(pp_ld_u8(pad + 4) & 8);

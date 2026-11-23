@@ -175,10 +175,7 @@ int  gc_file_exists(const char* path);
 int  gc_rom_load(const char* path);
 const u8* gc_rom_data(void);          /* NULL if not loaded */
 u32  gc_rom_size(void);
-u8   gc_rom_r8 (u32 off);
-u16  gc_rom_r16(u32 off);
 u32  gc_rom_r32(u32 off);
-f32  gc_rom_rf32(u32 off);
 /* Segment vram bases (rom_symbols.json). NOTE: the "rom" fields in that
  * file (0x1000000 etc.) exceed the 12 MB ROM — main/ovl* are stored
  * compressed (inflate_rom) so there is NO linear vram->rom mapping. Read

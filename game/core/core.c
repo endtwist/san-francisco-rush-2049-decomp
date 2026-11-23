@@ -406,10 +406,7 @@ static const u8* rom_at(u32 off, u32 len)
         gc_fatal("ROM read out of range: 0x%X+0x%X", off, len);
     return s_rom + off;
 }
-u8  gc_rom_r8 (u32 o) { return *rom_at(o, 1); }
-u16 gc_rom_r16(u32 o) { return gc_be16(rom_at(o, 2)); }
 u32 gc_rom_r32(u32 o) { return gc_be32(rom_at(o, 4)); }
-f32 gc_rom_rf32(u32 o) { return gc_bef32(rom_at(o, 4)); }
 
 /* ---- 7. resources folder: manifest, cartridge log, code guard ----------- */
 /* Contract in core.h sec. 7. */
