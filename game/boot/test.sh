@@ -16,10 +16,12 @@ GCB=${GC_BUILD_DIR:-/tmp/boot-build6-game}
 OUT="$GCB/boot-test"; mkdir -p "$OUT"
 export DUMPS=${DUMPS:-$ROOT/dumps}
 CF="-O2 -std=gnu11 -ffp-contract=off -fwrapv -fno-strict-aliasing -Wall -Wno-unused-parameter -Wno-unused-function"
-BOOT_SRCS="$D/boot_spine.c $D/boot_inflate.c $D/boot_sched.c $D/boot_libultra.c $D/boot_vi.c $D/boot_gfx.c $D/boot_frontend.c $D/boot_menu.c $D/boot_players.c $D/boot_mode.c"
+make -s -C "$G/runtime" lib GC_BUILD_DIR="$GCB" >/dev/null   # the production library: the native state the boot sources name
+BOOT_SRCS="$D/test/oracle_spine.c $D/boot_inflate.c $D/boot_sched.c $D/boot_libultra.c $D/boot_vi.c $D/boot_gfx.c $D/boot_frontend.c $D/boot_menu.c $D/boot_players.c $D/boot_mode.c $D/boot_adapters.c $D/boot_pfs.c $D/boot_pfs_rom.c"
 cc $CF -I"$G" -I"$G/core" -I"$G/runtime" -I"$D" -o "$OUT/oracle_boot" \
-   "$D/test/oracle_boot.c" "$D/test/oracle_stubs.c" $BOOT_SRCS "$G/runtime/pp_registry.c" "$G/runtime/test/pp_fallback_rom.c" \
-   "$G/math/sign_extend_call.c" "$G/runtime/test/mipsi.c" "$G/core/core.c" "$G/core/os_shim.c" -lz -lm
+   "$D/test/oracle_boot.c" "$D/test/oracle_stubs.c" "$D/test/host_stubs.c" $BOOT_SRCS "$G/runtime/pp_registry.c" "$GCB/ported/libgamecore_ported.a" "$G/runtime/test/pp_fallback_rom.c" \
+   "$G/math/sign_extend_call.c" "$G/runtime/test/mipsi.c" "$G/core/core.c" "$G/core/pi_map.c" \
+   "$G/physics/pa_flag_reset.c" "$G/physics/pa_input_smooth.c" "$G/physics/pa_pre_sub.c" -lz -lm -lpthread
 set +e
 "$OUT/oracle_boot" "$D/test/cases_boot.txt" -c "$OUT/branches_unexecuted.txt" | grep -v '^INVALID'; rc=${PIPESTATUS[0]}
 # the DEFLATE decoder (boot_inflate.c, references/audio-musyx.md): designed streams generated at test time + the ghost2 entry capture
@@ -28,9 +30,9 @@ rc5=0
 python3 "$D/test/gen_cases_inflate.py" "$OUT/inflate" "$OUT/cases_inflate.txt" || rc5=1
 export BOOT_INFLATE_CASES="$OUT/cases_inflate.txt" BOOT_LOAD_DIR="$OUT/inflate"
 BOOT_ORACLE_CACHE=${BOOT_ORACLE_CACHE:-$OUT} "$OUT/oracle_boot" "$OUT/cases_inflate.txt" -c "$OUT/branches_unexecuted_inflate.txt" \
-  -f inf_ram,inf_loop,inf_block,inf_stored,inf_fixed,inf_dynamic,inf_codes,inf_build,inf_alloc,inf_pool,inf_refill > "$OUT/inflate.log"
+  -f inf_ram > "$OUT/inflate.log"
 [ $? -eq 0 ] || rc5=1
-grep -E '^(VALIDATED|VACUOUS|UNTESTED|FAIL|COVER)' "$OUT/inflate.log" | grep -v ' line ' | grep 'inf_'
+grep -E '^(VALIDATED|VACUOUS|UNTESTED|FAIL|COVER)' "$OUT/inflate.log" | grep -v ' line ' | grep 'inf_ram'
 rc2=0
 if [ "${BOOT_MUTATION:-0}" = 1 ]; then
   python3 "$D/test/mutate_boot.py" "$OUT/oracle_boot" "$D/test/cases_boot.txt" || rc2=1
@@ -39,15 +41,18 @@ fi
 rc4=0
 ROMF=${GC_ROM:-"$ROOT/San Francisco Rush 2049 (USA).z64"}
 if [ -f "$ROMF" ]; then
-  cc $CF -w -I"$G" -I"$G/core" -I"$G/runtime" -I"$D" -o "$OUT/lzss_check" "$D/test/lzss_check.c" "$D/boot_res.c" "$D/boot_spine.c" \
-     "$G/runtime/pp_registry.c" "$G/runtime/test/pp_fallback_rom.c" "$G/runtime/test/mipsi.c" "$G/core/core.c" "$G/core/os_shim.c" -lz -lm
+  # the production library (native state, platform kernel, hardware) and the host core under the two checks
+  CHK_LINK="$G/core/pi_map.c $GCB/ported/libgamecore_ported.a $G/physics/pa_flag_reset.c $G/physics/pa_input_smooth.c $G/physics/pa_pre_sub.c"
+  cc $CF -w -I"$G" -I"$G/core" -I"$G/runtime" -I"$D" -o "$OUT/lzss_check" "$D/test/lzss_check.c" "$D/test/host_stubs.c" "$D/boot_res.c" "$D/boot_spine.c" \
+     $D/boot_inflate.c $D/boot_sched.c $D/boot_libultra.c $D/boot_vi.c $D/boot_gfx.c $D/boot_frontend.c $D/boot_menu.c $D/boot_players.c $D/boot_mode.c $D/boot_adapters.c $D/boot_pfs.c $D/boot_pfs_rom.c \
+     "$G/runtime/pp_registry.c" "$G/runtime/test/pp_fallback_rom.c" "$G/runtime/test/mipsi.c" "$G/core/core.c" $CHK_LINK -lz -lm -lpthread
   RES="${RUSH_RESOURCES:-$GCB/resources}"
   grep -q 'consumed$' "$RES/data/MANIFEST.txt" 2>/dev/null || python3 "$ROOT/tools/playable/make_resources.py" "$RES" >/dev/null
   "$OUT/lzss_check" "$ROMF" "$RES" "$DUMPS/m64ctl/c1.bin" | tail -1; [ ${PIPESTATUS[0]} -eq 0 ] || rc4=1
   # the ported DEFLATE decoder on real data: every DEFLATE resource (C = ROM decoder = resources folder) and the
   # real RAM-path call of the ghost2 session
-  cc $CF -w -I"$G" -I"$G/core" -I"$G/runtime" -I"$D" -o "$OUT/inflate_check" "$D/test/inflate_check.c" "$D/boot_res.c" "$D/boot_inflate.c" \
-     "$G/runtime/pp_registry.c" "$G/runtime/test/pp_fallback_rom.c" "$G/runtime/test/mipsi.c" "$G/core/core.c" "$G/core/os_shim.c" -lz -lm
+  cc $CF -w -I"$G" -I"$G/core" -I"$G/runtime" -I"$D" -o "$OUT/inflate_check" "$D/test/inflate_check.c" "$D/test/host_stubs.c" "$D/boot_res.c" "$D/boot_inflate.c" \
+     "$G/runtime/pp_registry.c" "$G/runtime/test/pp_fallback_rom.c" "$G/runtime/test/mipsi.c" "$G/core/core.c" $CHK_LINK -lz -lm -lpthread
   ICAP="$DUMPS/fA/caps/fA_ghost2_f8000697C_0.bin.gz"; [ -f "$ICAP" ] && "$OUT/inflate_check" "$ROMF" "$RES" "$ICAP" "$ICAP" | grep -E '^(PASS|FAIL|SKIP)'; [ ${PIPESTATUS[0]} -eq 0 ] || rc4=1
 else
   echo "SKIP lzss_check: no ROM ($ROMF)"

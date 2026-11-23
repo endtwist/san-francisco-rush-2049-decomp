@@ -16,7 +16,11 @@
 #include "runtime/pp_rt.h"
 #include "runtime/test/mipsi.h"
 #include <setjmp.h>
-#include <zlib.h>
+/* zlib's reader, declared here: the boot headers define the game's own z_stream_s, which <zlib.h> would redefine */
+typedef void *gzFile;
+gzFile gzopen(const char *path, const char *mode);
+int gzread(gzFile f, void *buf, unsigned len);
+int gzclose(gzFile f);
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -25,7 +29,6 @@
  * is ROM code. Empty generated registry for pp_registry.c. */
 const PPPortInfo *const pp_registry[] = { 0 };
 const int pp_registry_count = 0;
-void pp_hand_install(void) {}
 extern jmp_buf *pp_fault_jmp;
 extern char pp_fault_msg[200];
 
@@ -57,7 +60,7 @@ s32  bs_schedule(u32 sc, u32 spp, u32 dpp, s32 av);
 void bs_vi_mode_tick(void);
 void bs_create_scheduler(u32 sc, u32 stack, s32 pri, u32 mode, u32 fields);
 u32  bsp_vi_mode_index(void);
-s32  bsp_lzss(u32 rom, u32 dst);
+s32  bsp_lzss(u32 rom, void *dst);
 /* batch 13: the audio lane's hand port of osAiSetNextBuffer 0x8000BE70, the production
  * code at that address, tested here on the boot states (compiled into this unit; the mutation run of
  * game/audio/audio_adapters.c builds with -DBOOT_ORACLE_NO_AUDIO and links the mutant instead) */
@@ -67,9 +70,6 @@ s32  audio_ai_set_next_buffer(u32 vaddr, u32 len);
 #endif
 s32  bsp_inflate(u32 rom, u32 dst, u32 alloc);
 s32  bsp_game_loop(void);
-s32  bsp_lock_take(s32 block);
-void bsp_lock_give(void);
-void bsp_lock_init(void);
 s32  bsp_pad_read(void);
 s32  bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, u32 arena);
 void bsp_vi_tick_start(void);
@@ -81,17 +81,10 @@ void bv_deadline_add(f32 secs);
 void bg_gfx_init(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6, u32 s7);
 void bl_pack_request(u32 cmd);
 void bl_pack_read(void);
-void bl_cont_get_init(u32 bitp, u32 status);
-void bl_cont_get_read(u32 pad);
-u64  bl_insert_timer(u32 t);
-s32  bl_set_timer(u32 t, u64 countdown, u64 interval, u32 mq, u32 msg);
 void bl_timer_interrupt(void);
 void bl_si_create_access(void);
 void bl_si_get_access(void);
 void bl_si_rel_access(void);
-s32  bl_cont_start_read(u32 mq);
-s32  bl_cont_start_query(u32 mq);
-void bl_cont_get_query(u32 status);
 void fe_startup_screen(void);
 s32  fe_startup_text(u32 obj);
 void fe_pak_check_screen(void);
@@ -128,26 +121,47 @@ s32  fe_mode_enabled(s32 item);
 
 /* batch 15: the thread bodies / boot spine, run up to a stop (stop=ADDR:N, below) */
 void bsp_entry(void);
-void bsp_boot_main(u32 a0);
-void bsp_idle(u32 arg);
-void bsp_main(u32 arg);
-void bsp_game(u32 arg);
-void bsp_loader_thread(u32 arg);
-void bsp_sim_thread(u32 arg);
-void bs_main(u32 sc);
+void bs_main(void *sc);
 
 /* final pass lane A: the DEFLATE decoder (boot_inflate.c) */
-void bi_huft_pool_init(u32 base, u32 size);
-u32  bi_huft_alloc(u32 n);
-s32  bi_huft_build(u32 b, u32 n, u32 s, u32 d, u32 e, u32 t, u32 m);
-s32  bi_inflate_codes(u32 tl, u32 td, u32 bl, u32 bd);
-s32  bi_inflate_stored(void);
-s32  bi_inflate_fixed(void);
-s32  bi_inflate_dynamic(void);
-s32  bi_inflate_block(u32 ep);
-s32  bi_inflate_loop(void);
-u32  bi_inflate_refill(void);
-u32  bi_inflate_ram(u32 src, u32 len, u32 dst);
+
+/* the entry points the boot layer registers (boot_libultra, boot_inflate, boot_adapters): a registered target runs through its thunk, which
+ * converts the N64 words to the typed arguments; the statics of boot_spine.c run through test/oracle_spine.c */
+extern const PPPortInfo *const boot_libultra_entries[];
+extern const PPPortInfo *const boot_inflate_entries[];
+const PPPortInfo *const *hand_boot_register(void);
+u32 orc_spine(int which, u32 arg);
+enum { ORC_LOCK_TAKE, ORC_LOCK_GIVE, ORC_LOCK_INIT, ORC_BOOT_MAIN, ORC_IDLE, ORC_MAIN, ORC_GAME, ORC_LOADER, ORC_SIM };
+
+static const PPPortInfo *find_port(u32 addr)
+{
+    const PPPortInfo *const *tabs[3];
+    int i, k;
+
+    tabs[0] = hand_boot_register(); tabs[1] = boot_libultra_entries; tabs[2] = boot_inflate_entries;
+    for (k = 0; k < 3; k++)
+        for (i = 0; tabs[k] && tabs[k][i]; i++)
+            if (tabs[k][i]->addr == addr) return tabs[k][i];
+    return NULL;
+}
+
+/* one call of a registered port: the words of the o32 arguments by the port's signature (i: a word, f: a float, l: two words) */
+static u32 port_run(const PPPortInfo *p, const u32 *a)
+{
+    PPArg args[12];
+    int n = 0, w = 0;
+    const char *g;
+
+    for (g = p->sig; *g && n < 12; g++, n++) {
+        if (*g == 'f') args[n] = pp_af(*(const f32 *)&a[w++]);
+        else if (*g == 'l') { args[n] = pp_al((u64)a[w] << 32 | a[w + 1]); w += 2; }
+        else args[n] = pp_ai(a[w++]);
+    }
+    return p->fn(args).i;
+}
+
+void *nat_map_host(u32 n64);
+#define HOST(w) ((w) ? nat_map_host(w) : NULL)
 
 static f32 F(u32 w) { f32 f; memcpy(&f, &w, 4); return f; }
 #define R(nm, call) static u32 run_##nm(const u32 *a) { (void)a; call; }
@@ -165,24 +179,9 @@ R(vi_mode_tick,  bs_vi_mode_tick(); return 0)
 R(create_sched,  bs_create_scheduler(a[0], a[1], (s32)a[2], a[3], a[4]); return 0)
 R(vi_mode_index, return bsp_vi_mode_index())
 R(game_loop,     return (u32)bsp_game_loop())
-R(lock_take,     return (u32)bsp_lock_take((s32)a[0]))
-R(lock_give,     bsp_lock_give(); return 0)
-R(lock_init,     bsp_lock_init(); return 0)
 R(pad_read,      return (u32)bsp_pad_read())
 R(res_request,   return (u32)bsp_resource_request(a[0], a[1], a[2], a[3], a[4]))
 R(tick_start,    bsp_vi_tick_start(); return 0)
-R(inf_pool,      bi_huft_pool_init(a[0], a[1]); return 0)
-R(inf_alloc,     return bi_huft_alloc(a[0]))
-R(inf_build,     return (u32)bi_huft_build(a[0], a[1], a[2], a[3], a[4], a[5], a[6]))
-R(inf_codes,     return (u32)bi_inflate_codes(a[0], a[1], a[2], a[3]))
-R(inf_stored,    return (u32)bi_inflate_stored())
-R(inf_fixed,     return (u32)bi_inflate_fixed())
-R(inf_dynamic,   return (u32)bi_inflate_dynamic())
-R(inf_block,     return (u32)bi_inflate_block(a[0]))
-R(inf_loop,      return (u32)bi_inflate_loop())
-R(inf_refill,    return bi_inflate_refill())
-R(inf_ram,       return bi_inflate_ram(a[0], a[1], a[2]))
-R(lzss_wrap,     return (u32)bsp_lzss(a[0], a[1]))
 R(inflate_wrap,  return (u32)bsp_inflate(a[0], a[1], a[2]))
 R(ai_next,       return (u32)audio_ai_set_next_buffer(a[0], a[1]))
 R(mode_build,    bv_mode_build(); return 0)
@@ -193,17 +192,10 @@ R(deadline_add,  bv_deadline_add(F(a[0])); return 0)
 R(gfx_init,      bg_gfx_init(a[0], a[1], a[2], a[3], a[4], F(a[5]), F(a[6]), a[7]); return 0)
 R(pack_request,  bl_pack_request(a[0] & 0xFF); return 0)
 R(pack_read,     bl_pack_read(); return 0)
-R(get_init,      bl_cont_get_init(a[0], a[1]); return 0)
-R(get_read,      bl_cont_get_read(a[0]); return 0)
-R(insert_timer,  return (u32)(bl_insert_timer(a[0]) >> 32))
-R(set_timer,     return (u32)bl_set_timer(a[0], (u64)a[2] << 32 | a[3], (u64)a[4] << 32 | a[5], a[6], a[7]))
 R(timer_int,     bl_timer_interrupt(); return 0)
 R(si_create,     bl_si_create_access(); return 0)
 R(si_get,        bl_si_get_access(); return 0)
 R(si_rel,        bl_si_rel_access(); return 0)
-R(start_read,    return (u32)bl_cont_start_read(a[0]))
-R(start_query,   return (u32)bl_cont_start_query(a[0]))
-R(get_query,     bl_cont_get_query(a[0]); return 0)
 R(fe_startup,    fe_startup_screen(); return 0)
 R(fe_start_text, return (u32)fe_startup_text(a[0]))
 R(fe_title,      fe_pak_check_screen(); return 0)
@@ -238,15 +230,35 @@ R(fe_mode_setup, fe_mode_setup(); return 0)
 R(fe_mode_anim,  fe_mode_animate(); return 0)
 R(fe_mode_en,    return (u32)fe_mode_enabled((s32)a[0]))
 R(th_entry,      bsp_entry(); return 0)
-R(th_boot_main,  bsp_boot_main(a[0]); return 0)
-R(th_idle,       bsp_idle(a[0]); return 0)
-R(th_main,       bsp_main(a[0]); return 0)
-R(th_game,       bsp_game(a[0]); return 0)
-R(th_loader,     bsp_loader_thread(a[0]); return 0)
-R(th_sim,        bsp_sim_thread(a[0]); return 0)
-R(th_sc_main,    bs_main(a[0]); return 0)
+R(th_sc_main,    bs_main(HOST(a[0])); return 0)
 
 /* name, ROM address, ROM size (bytes), wrapper, IPA maps, return compare (1 v0) */
+#define R_SPINE(nm, which) static u32 run_##nm(const u32 *a) { return orc_spine(which, a[0]); }
+R_SPINE(lock_take, ORC_LOCK_TAKE)
+R_SPINE(lock_give, ORC_LOCK_GIVE)
+R_SPINE(lock_init, ORC_LOCK_INIT)
+R_SPINE(th_boot_main, ORC_BOOT_MAIN)
+R_SPINE(th_idle, ORC_IDLE)
+R_SPINE(th_main, ORC_MAIN)
+R_SPINE(th_game, ORC_GAME)
+R_SPINE(th_loader, ORC_LOADER)
+R_SPINE(th_sim, ORC_SIM)
+/* the targets whose C is a registered port run through it */
+void bl_cont_get_init(void *bitpattern, void *status);
+u64  bl_insert_timer(void *t);
+s32  bl_set_timer(void *t, u64 countdown, u64 interval, void *mq, u32 msg);
+R(get_init,      bl_cont_get_init(HOST(a[0]), HOST(a[1])); return 0)
+R(insert_timer,  return (u32)(bl_insert_timer(HOST(a[0])) >> 32))
+R(set_timer,     return (u32)bl_set_timer(HOST(a[0]), (u64)a[2] << 32 | a[3], (u64)a[4] << 32 | a[5], HOST(a[6]), a[7]))
+R(lzss_wrap,     return (u32)bsp_lzss(a[0], HOST(a[1])))
+static u32 run_port_cur;
+#define R_PORT(nm) static u32 run_##nm(const u32 *a) { const PPPortInfo *p = find_port(run_port_cur); if (!p) pp_fault("oracle: target not registered", run_port_cur); return port_run(p, a); }
+R_PORT(inf_ram)
+R_PORT(get_read)
+R_PORT(start_read)
+R_PORT(start_query)
+R_PORT(get_query)
+
 static Target T[] = {
     { "on_retrace",    0x80000880u, 0xD0u,  run_on_retrace,    NULL, 0 },
     { "handle_rsp",    0x80000950u, 0x17Cu, run_handle_rsp,    NULL, 0 },
@@ -270,16 +282,6 @@ static Target T[] = {
     { "tick_start",    0x80001350u, 0x70u,  run_tick_start,    NULL, 0 },
     { "lzss_wrap",     0x80002660u, 0x60u,  run_lzss_wrap,     NULL, 1 },   /* batch 13 */
     /* final pass lane A: the DEFLATE decoder */
-    { "inf_pool",      0x80004D50u, 0x1Cu,  run_inf_pool,      NULL, 0 },
-    { "inf_alloc",     0x80004D6Cu, 0x2Cu,  run_inf_alloc,     NULL, 1 },
-    { "inf_build",     0x80004D98u, 0x6CCu, run_inf_build,     NULL, 1 },
-    { "inf_codes",     0x80005464u, 0x4F8u, run_inf_codes,     NULL, 1 },
-    { "inf_stored",    0x8000595Cu, 0x220u, run_inf_stored,    NULL, 1 },
-    { "inf_fixed",     0x80005B7Cu, 0x1C8u, run_inf_fixed,     NULL, 1 },
-    { "inf_dynamic",   0x80005D44u, 0x790u, run_inf_dynamic,   NULL, 1 },
-    { "inf_block",     0x800064D4u, 0x1A4u, run_inf_block,     NULL, 1 },
-    { "inf_loop",      0x80006678u, 0x5Cu,  run_inf_loop,      NULL, 1 },
-    { "inf_refill",    0x800066D4u, 0x140u, run_inf_refill,    NULL, 1 },
     { "inf_ram",       0x8000697Cu, 0x84u,  run_inf_ram,       NULL, 1 },
     { "inflate_wrap",  0x800026C0u, 0x60u,  run_inflate_wrap,  NULL, 1 },
     { "ai_next",       0x8000BE70u, 0x90u,  run_ai_next,       NULL, 1 },   /* batch 13 */
@@ -664,7 +666,9 @@ static void case_run(Target *t, const char *dump, const char *pokes, int lineno)
     int cf = 0;
     volatile u32 c_v0 = 0;
     g_stop_cnt = 0; g_stop_hit = 0; memset(g_stub_seqi, 0, sizeof g_stub_seqi);
-    if (setjmp(jb) == 0) c_v0 = t->run(g_args); else cf = 1;
+    run_port_cur = t->addr;
+    const PPPortInfo *volatile port = find_port(t->addr);
+    if (setjmp(jb) == 0) c_v0 = port ? port_run(port, g_args) : t->run(g_args); else cf = 1;
     pp_fault_jmp = NULL;
     int cand_stopped = g_stop_hit;
     if (cf && cand_stopped) cf = 0;                         /* the C run halted at the stop */

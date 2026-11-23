@@ -17,9 +17,12 @@
 
 const PPPortInfo *const pp_registry[] = { 0 };
 const int pp_registry_count = 0;
-void pp_hand_install(void) {}
 
-s32 bsp_lzss_decode(u32 rom, u32 dst);
+/* the port and the native globals of the decoder (native/types.h: gLzssSrc, gLzssToggle; the output goes to the host window of DST) */
+s32 bsp_lzss(u32 rom, void *dst);
+extern u32 gLzssSrc;
+extern s32 gLzssToggle;
+void *nat_map_host(u32 n64);
 BootStats boot_stats;
 void boot_os_spin(void) { pp_fault("lzss_check: not reached", 0); }
 void boot_os_idle(void) { pp_fault("lzss_check: not reached", 0); for (;;) { } }
@@ -81,9 +84,9 @@ int main(int argc, char **argv)
         memcpy(ref, mipsi_mem, PP_MEM_SIZE);
         memcpy(mipsi_mem, snap, PP_MEM_SIZE);
         pp_sp = PP_STACK_TOP - 0x800;
-        u32 cv = (u32)bsp_lzss_decode(rom, DST);
-        u32 b0 = rd32(0x800354A0u), b1 = rd32(0x80035480u);
-        int out_ok = rv == cv && !memcmp(ref + (DST & 0x1FFFFFFFu), mipsi_mem + (DST & 0x1FFFFFFFu), rv);
+        u32 cv = (u32)bsp_lzss(rom, nat_map_host(DST));
+        u32 b0 = gLzssSrc, b1 = (u32)gLzssToggle;
+        int out_ok = rv == cv && !memcmp(ref + (DST & 0x1FFFFFFFu), nat_map_host(DST), rv);
         int ok = out_ok && a0 == b0 && t0 == b1;
         n++;
         if (!ok) bad++;

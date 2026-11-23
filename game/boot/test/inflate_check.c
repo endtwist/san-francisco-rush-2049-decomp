@@ -21,13 +21,19 @@
 
 const PPPortInfo *const pp_registry[] = { 0 };
 const int pp_registry_count = 0;
-void pp_hand_install(void) {}
 BootStats boot_stats;
 void boot_os_spin(void) { pp_fault("inflate_check: not reached", 0); }
 void boot_os_idle(void) { pp_fault("inflate_check: not reached", 0); for (;;) { } }
 
 extern const PPPortInfo *const boot_inflate_entries[];
-u32 bi_inflate_ram(u32 src, u32 len, u32 dst);
+/* the registry entry of inflate_ram (0x8000697C): the N64 words of the caller become the typed arguments of boot_inflate_ram */
+static u32 bi_inflate_ram(u32 src, u32 len, u32 dst)
+{
+    PPArg a[3];
+
+    a[0] = pp_ai(src); a[1] = pp_ai(len); a[2] = pp_ai(dst);
+    return boot_inflate_entries[0]->fn(a).i;
+}
 
 static u8 *g_rom; static long g_romlen;
 static u8 *g_snap, *g_ref;
