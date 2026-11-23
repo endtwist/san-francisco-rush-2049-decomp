@@ -39,11 +39,3 @@ void pp_options_menu_leave(void)
     options_menu.list_mode = 0;
     options_menu.built = 0;
 }
-
-PPRet pp_thunk_options_menu_leave(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_options_menu_leave();
-    return r;
-}
-const PPPortInfo pp_info_options_menu_leave = { "options_menu_leave", 0x800DA0BCu, "", 'v', 32, pp_thunk_options_menu_leave, 'g' };

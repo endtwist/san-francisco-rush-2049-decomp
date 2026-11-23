@@ -122,11 +122,3 @@ void pp_results_menu_input(void)
         }
     }
 }
-
-PPRet pp_thunk_results_menu_input(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_results_menu_input();
-    return r;
-}
-const PPPortInfo pp_info_results_menu_input = { "results_menu_input", 0x800F87A0u, "", 'v', 32, pp_thunk_results_menu_input, 'o' };

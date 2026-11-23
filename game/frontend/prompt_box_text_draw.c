@@ -69,11 +69,3 @@ void pp_prompt_box_text_draw(s32 row, s32 col)
     justify = 0;
     nat_font_set_locked(11);
 }
-
-PPRet pp_thunk_prompt_box_text_draw(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pp_prompt_box_text_draw((s32)a[0].v.i, (s32)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_prompt_box_text_draw = { "prompt_box_text_draw", 0x800DD0C0u, "ii", 'v', 32, pp_thunk_prompt_box_text_draw, 'o' };

@@ -6,29 +6,17 @@ extern const PPPortInfo pp_info_trk_poly_segment_test;
 extern const PPPortInfo pp_info_world_raycast;
 extern const PPPortInfo pp_info_blast_effect_spawn;
 extern const PPPortInfo pp_info_car_effects_update;
-extern const PPPortInfo pp_info_text_line_height;
-extern const PPPortInfo pp_info_text_font_set;
 extern const PPPortInfo pp_info_font_size_set;
-extern const PPPortInfo pp_info_text_draw_string;
 extern const PPPortInfo pp_info_playgame_state_change;
 extern const PPPortInfo pp_info_ghost_load_inflate;
 extern const PPPortInfo pp_info_profile_ctrl_config_set;
 extern const PPPortInfo pp_info_race_car_reset_check;
 extern const PPPortInfo pp_info_audio_options_exit;
 extern const PPPortInfo pp_info_mainui_ncols_update;
-extern const PPPortInfo pp_info_options_menu_setup;
-extern const PPPortInfo pp_info_prompt_box_title_draw;
-extern const PPPortInfo pp_info_prompt_box_title_three_options_draw;
-extern const PPPortInfo pp_info_prompt_box_title_two_options_draw;
-extern const PPPortInfo pp_info_prompt_box_text_draw;
 extern const PPPortInfo pp_info_impact_point_record;
 extern const PPPortInfo pp_info_gfx_frame_begin;
 extern const PPPortInfo pp_info_AnimateSpeed;
 extern const PPPortInfo pp_info_attract_state_run;
-extern const PPPortInfo pp_info_results_menu_row_blit_update;
-extern const PPPortInfo pp_info_results_standings_stunt_draw;
-extern const PPPortInfo pp_info_options_hud_list_draw;
-extern const PPPortInfo pp_info_options_screen_draw;
 const PPPortInfo *const pp_registry[] = {
     &pp_info_pak_port_dirty_refresh,
     &pp_info_pak_poll,
@@ -36,29 +24,17 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_world_raycast,
     &pp_info_blast_effect_spawn,
     &pp_info_car_effects_update,
-    &pp_info_text_line_height,
-    &pp_info_text_font_set,
     &pp_info_font_size_set,
-    &pp_info_text_draw_string,
     &pp_info_playgame_state_change,
     &pp_info_ghost_load_inflate,
     &pp_info_profile_ctrl_config_set,
     &pp_info_race_car_reset_check,
     &pp_info_audio_options_exit,
     &pp_info_mainui_ncols_update,
-    &pp_info_options_menu_setup,
-    &pp_info_prompt_box_title_draw,
-    &pp_info_prompt_box_title_three_options_draw,
-    &pp_info_prompt_box_title_two_options_draw,
-    &pp_info_prompt_box_text_draw,
     &pp_info_impact_point_record,
     &pp_info_gfx_frame_begin,
     &pp_info_AnimateSpeed,
     &pp_info_attract_state_run,
-    &pp_info_results_menu_row_blit_update,
-    &pp_info_results_standings_stunt_draw,
-    &pp_info_options_hud_list_draw,
-    &pp_info_options_screen_draw,
     0
 };
 const int pp_registry_count = (int)(sizeof pp_registry / sizeof pp_registry[0]);

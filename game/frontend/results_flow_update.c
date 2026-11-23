@@ -131,11 +131,3 @@ void pp_results_flow_update(void)
     else
         pp_results_boxes_free();
 }
-
-PPRet pp_thunk_results_flow_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_results_flow_update();
-    return r;
-}
-const PPPortInfo pp_info_results_flow_update = { "results_flow_update", 0x800F5F90u, "", 'v', 32, pp_thunk_results_flow_update, 'g' };

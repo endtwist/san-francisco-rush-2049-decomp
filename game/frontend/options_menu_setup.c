@@ -157,11 +157,3 @@ void pp_options_menu_setup(void)
     controller_and_player_input_clear();
     options_menu.built = 1;
 }
-
-PPRet pp_thunk_options_menu_setup(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_options_menu_setup();
-    return r;
-}
-const PPPortInfo pp_info_options_menu_setup = { "options_menu_setup", 0x800DABDCu, "", 'v', 32, pp_thunk_options_menu_setup, 'g' };

@@ -66,11 +66,3 @@ void pp_name_entry_init(void)
         }
     }
 }
-
-PPRet pp_thunk_name_entry_init(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_name_entry_init();
-    return r;
-}
-const PPPortInfo pp_info_name_entry_init = { "name_entry_init", 0x800F2888u, "", 'v', 32, pp_thunk_name_entry_init, 'g' };

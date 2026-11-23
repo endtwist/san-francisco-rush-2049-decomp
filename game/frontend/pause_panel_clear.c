@@ -67,11 +67,3 @@ void pp_pause_panel_clear(void)
     pp_ui_boxes_release_all(0);
     pause_panel.box = NULL;
 }
-
-PPRet pp_thunk_pause_panel_clear(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_pause_panel_clear();
-    return r;
-}
-const PPPortInfo pp_info_pause_panel_clear = { "pause_panel_clear", 0x800B4E68u, "", 'v', 32, pp_thunk_pause_panel_clear, 'g' };

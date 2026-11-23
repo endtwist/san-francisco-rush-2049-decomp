@@ -47,11 +47,3 @@ void pp_results_boxes_free(void)
     results.started = 0;
     gstate_next = 8388608;
 }
-
-PPRet pp_thunk_results_boxes_free(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_results_boxes_free();
-    return r;
-}
-const PPPortInfo pp_info_results_boxes_free = { "results_boxes_free", 0x800F1114u, "", 'v', 32, pp_thunk_results_boxes_free, 'g' };

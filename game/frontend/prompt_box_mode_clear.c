@@ -24,11 +24,3 @@ void pp_prompt_box_mode_clear(s32 arg0)
         first->mode = 0;
     }
 }
-
-PPRet pp_thunk_prompt_box_mode_clear(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_prompt_box_mode_clear((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_prompt_box_mode_clear = { "prompt_box_mode_clear", 0x800DD45Cu, "i", 'v', 32, pp_thunk_prompt_box_mode_clear, 'g' };

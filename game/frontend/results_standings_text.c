@@ -113,11 +113,3 @@ void pp_results_standings_text(void)
         pp_ui_box_move_record(results_title_boxes[0].handle, 0x98 - half, 6, half + 0xA8, sum + 0xE);
     }
 }
-
-PPRet pp_thunk_results_standings_text(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_results_standings_text();
-    return r;
-}
-const PPPortInfo pp_info_results_standings_text = { "results_standings_text", 0x800F0914u, "", 'v', 32, pp_thunk_results_standings_text, 'o' };

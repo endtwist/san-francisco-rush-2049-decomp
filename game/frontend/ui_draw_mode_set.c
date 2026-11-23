@@ -120,11 +120,3 @@ void pp_ui_draw_mode_set(s32 mode)
     }
     ui.draw_mode = mode;
 }
-
-PPRet pp_thunk_ui_draw_mode_set(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_ui_draw_mode_set((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_ui_draw_mode_set = { "ui_draw_mode_set", 0x80086A50u, "i", 'v', 32, pp_thunk_ui_draw_mode_set, 'g' };

@@ -180,11 +180,3 @@ s32 pp_results_menu_row_blit_update(Blit *blit)
     }
     return 1;
 }
-
-PPRet pp_thunk_results_menu_row_blit_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_results_menu_row_blit_update((Blit *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_results_menu_row_blit_update = { "results_menu_row_blit_update", 0x800FF724u, "i", 'i', 32, pp_thunk_results_menu_row_blit_update, 'g' };

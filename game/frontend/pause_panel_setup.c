@@ -134,11 +134,3 @@ void pp_pause_panel_setup(s32 kind)
         pause_panel.blit_kind_8 = sound(3);
     }
 }
-
-PPRet pp_thunk_pause_panel_setup(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pp_pause_panel_setup((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_pause_panel_setup = { "pause_panel_setup", 0x800B4FB0u, "i", 'v', 32, pp_thunk_pause_panel_setup, 'o' };

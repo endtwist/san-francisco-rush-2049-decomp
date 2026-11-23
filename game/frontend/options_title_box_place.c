@@ -51,11 +51,3 @@ void pp_options_title_box_place(void)
         options_menu.title_box = pp_ui_box_create((u32)(0x98 - half), 6, (u32)(half + 0xA8), v + 14, 0xB0, 0, 0, 0);
     }
 }
-
-PPRet pp_thunk_options_title_box_place(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_options_title_box_place();
-    return r;
-}
-const PPPortInfo pp_info_options_title_box_place = { "options_title_box_place", 0x800DA174u, "", 'v', 32, pp_thunk_options_title_box_place, 'o' };

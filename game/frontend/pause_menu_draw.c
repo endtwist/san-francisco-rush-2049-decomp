@@ -54,11 +54,3 @@ s32 pp_pause_menu_draw(Blit *blt)
     }
     return 1;
 }
-
-PPRet pp_thunk_pause_menu_draw(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)pp_pause_menu_draw((Blit *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_pause_menu_draw = { "pause_menu_draw", 0x8010B7FCu, "i", 'i', 32, pp_thunk_pause_menu_draw, 'g' };

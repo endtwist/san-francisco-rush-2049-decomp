@@ -38,11 +38,3 @@ void pp_ui_fill_rect(s32 x0, s32 y0, s32 x1, s32 y1, const u8 *color)
     gfx2d_emit(0xE7000000u, 0x00000000u);
     pp_ui_draw_flags_clear(16384);
 }
-
-PPRet pp_thunk_ui_fill_rect(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_ui_fill_rect((s32)a[0].v.i, (s32)a[1].v.i, (s32)a[2].v.i, (s32)a[3].v.i, nat_bytes_view(a[4].v.i, 4));
-    return r;
-}
-const PPPortInfo pp_info_ui_fill_rect = { "ui_fill_rect", 0x8008A46Cu, "iiiii", 'v', 32, pp_thunk_ui_fill_rect, 'g' };

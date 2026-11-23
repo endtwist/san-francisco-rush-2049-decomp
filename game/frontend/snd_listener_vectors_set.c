@@ -32,14 +32,3 @@ void pp_snd_listener_vectors_set(f32 (*node_vectors)[3], const f32 *a, const f32
         nat_snd_lock_give();
     }
 }
-
-PPRet pp_thunk_snd_listener_vectors_set(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    f32 (*node_vectors)[3] = a[0].v.i == 0xFFFFFFFFu ? NULL : (f32 (*)[3])nat_ptr(a[0].v.i + 12);
-    assert(node_vectors == NULL || !nat_is_token(node_vectors));   /* the node's vectors must be state the model has */
-    pp_snd_listener_vectors_set(node_vectors, (const f32 *)nat_ptr(a[1].v.i), (const f32 *)nat_ptr(a[2].v.i),
-                                (const f32 *)nat_ptr(a[3].v.i), (const f32 *)nat_ptr(a[4].v.i));
-    return r;
-}
-const PPPortInfo pp_info_snd_listener_vectors_set = { "snd_listener_vectors_set", 0x800DEBACu, "iiiii", 'v', 32, pp_thunk_snd_listener_vectors_set, 'g' };

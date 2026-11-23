@@ -45,11 +45,3 @@ void pp_text_color_set(s32 mode)
         pp_set_text_rgba(text_colors[mode].rgba[0], text_colors[mode].rgba[1], text_colors[mode].rgba[2], text_colors[mode].rgba[3]);
     }
 }
-
-PPRet pp_thunk_text_color_set(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_text_color_set((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_text_color_set = { "text_color_set", 0x800B74A0u, "i", 'v', 32, pp_thunk_text_color_set, 'g' };

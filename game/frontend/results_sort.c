@@ -83,11 +83,3 @@ void pp_results_sort(void)
         mark_ties(key_place);
     }
 }
-
-PPRet pp_thunk_results_sort(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_results_sort();
-    return r;
-}
-const PPPortInfo pp_info_results_sort = { "results_sort", 0x800F7F3Cu, "", 'v', 32, pp_thunk_results_sort, 'g' };

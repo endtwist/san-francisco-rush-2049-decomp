@@ -61,11 +61,3 @@ void pp_results_menu_boxes_set(s32 mode)
         pp_ui_box_create(x - width / 2 - 8, 114, width / 2 + x + 8, h * count + 122, 176, 0, 0, 0);
     }
 }
-
-PPRet pp_thunk_results_menu_boxes_set(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pp_results_menu_boxes_set((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_results_menu_boxes_set = { "results_menu_boxes_set", 0x800F857Cu, "i", 'v', 32, pp_thunk_results_menu_boxes_set, 'g' };

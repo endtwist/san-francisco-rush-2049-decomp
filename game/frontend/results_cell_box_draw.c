@@ -24,11 +24,3 @@ void pp_results_cell_box_draw(s32 x, s32 width, const u8 *color, s32 y, s32 heig
                (((u32)x & 1023u) << 14) | (((u32)y & 1023u) * 4u));         /* gDPFillRectangle */
     ui.draw_mode = -1;
 }
-
-PPRet pp_thunk_results_cell_box_draw(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_results_cell_box_draw((s32)a[0].v.i, (s32)a[1].v.i, nat_bytes_view(a[2].v.i, 4), (s32)a[3].v.i, (s32)a[4].v.i);
-    return r;
-}
-const PPPortInfo pp_info_results_cell_box_draw = { "results_cell_box_draw", 0x80100D5Cu, "iiiii", 'v', 32, pp_thunk_results_cell_box_draw, 'g' };

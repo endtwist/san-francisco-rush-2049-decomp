@@ -22,11 +22,3 @@ void pp_ui_clip_rect_set(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
     ui_clip_x1 = max_x < arg2 ? max_x : arg2;
     ui_clip_y1 = max_y < arg3 ? max_y : arg3;
 }
-
-PPRet pp_thunk_ui_clip_rect_set(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_ui_clip_rect_set((s32)a[0].v.i, (s32)a[1].v.i, (s32)a[2].v.i, (s32)a[3].v.i);
-    return r;
-}
-const PPPortInfo pp_info_ui_clip_rect_set = { "ui_clip_rect_set", 0x8008A3E4u, "iiii", 'v', 32, pp_thunk_ui_clip_rect_set, 'g' };

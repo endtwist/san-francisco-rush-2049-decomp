@@ -55,11 +55,3 @@ void pp_ui_palette_fade_set(void)
     gfx2d_emit(0xFB000000u, ui_word_table[0]);                                                                                                           /* gDPSetEnvColor */
     ui_palette_img = ui_fill_rgb;
 }
-
-PPRet pp_thunk_ui_palette_set(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_ui_palette_set(nat_bytes_view(a[0].v.i, 8), (s32)a[1].v.i, (s32)a[2].v.i, (s32)a[3].v.i);
-    return r;
-}
-const PPPortInfo pp_info_ui_palette_set = { "ui_palette_set", 0x8008A148u, "iiii", 'v', 32, pp_thunk_ui_palette_set, 'g' };

@@ -34,16 +34,3 @@ u8 *pp_text_strcpy(u8 *destination, const u8 *source)
     }
     return destination;
 }
-
-PPRet pp_thunk_text_strcpy(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    NatWin2 w;
-    u8 *dst, *src;
-    nat_win2_open(&w, a[0].v.i, NAT_WIN, a[1].v.i, NAT_WIN, &dst, &src);
-    (void)pp_text_strcpy(dst, src);
-    nat_win2_close(&w);
-    r.i = a[0].v.i;
-    return r;
-}
-const PPPortInfo pp_info_text_strcpy = { "text_strcpy", 0x800BE6A4u, "ii", 'i', 32, pp_thunk_text_strcpy, 'g' };

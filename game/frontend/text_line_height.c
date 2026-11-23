@@ -27,12 +27,3 @@ s16 pp_text_line_height(void)
     bank = text.bank;       /* the original reads the font pointer again after the second refresh */
     return (s16)(text.line_gap + bank->hdr.b2 + first);
 }
-
-PPRet pp_thunk_text_line_height(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    nat_font_attach();
-    r.i = (u32)(s32)pp_text_line_height();
-    return r;
-}
-const PPPortInfo pp_info_text_line_height = { "text_line_height", 0x800B3F50u, "", 'i', 16, pp_thunk_text_line_height, 'g' };

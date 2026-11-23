@@ -73,11 +73,3 @@ void pp_results_menu_draw(void)
         break;
     }
 }
-
-PPRet pp_thunk_results_menu_draw(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_results_menu_draw();
-    return r;
-}
-const PPPortInfo pp_info_results_menu_draw = { "results_menu_draw", 0x8010221Cu, "", 'v', 32, pp_thunk_results_menu_draw, 'o' };

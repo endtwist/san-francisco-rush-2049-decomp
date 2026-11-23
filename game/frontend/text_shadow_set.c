@@ -16,11 +16,3 @@ void pp_text_shadow_set(u32 first, u32 second)
     text_shadow.shadow_color_a = first;
     text_shadow.shadow_color_b = second;
 }
-
-PPRet pp_thunk_text_shadow_set(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_text_shadow_set(a[0].v.i, a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_text_shadow_set = { "text_shadow_set", 0x800BEA3Cu, "ii", 'v', 32, pp_thunk_text_shadow_set, 'g' };

@@ -21,11 +21,3 @@ GfxCmd *pp_ui_dl_end(void)
     gfx2p = NULL;
     return gfx2d_buffer(ui_dl_index);
 }
-
-PPRet pp_thunk_ui_dl_end(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = nat_map_n64(pp_ui_dl_end());
-    return r;
-}
-const PPPortInfo pp_info_ui_dl_end = { "ui_dl_end", 0x800A48C8u, "", 'i', 32, pp_thunk_ui_dl_end, 'g' };

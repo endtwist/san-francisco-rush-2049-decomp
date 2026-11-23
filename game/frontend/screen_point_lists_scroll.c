@@ -79,25 +79,3 @@ void pp_screen_point_lists_scroll(void)
         }
     }
 }
-
-PPRet pp_thunk_screen_point_lists_scroll(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    /* the harness state keeps the list pointers and the size record pointer as plain words of the image: make their targets objects */
-    u32 addr;
-    s32 slot;
-
-    for (slot = 0; slot < 4; slot++) {
-        addr = nat_peek_u32(0x80114628u + 4u * (u32)slot);
-        if (addr) {
-            point_lists[slot].list = (PointList *)nat_obj_at(NAT_SID_PointList, addr);
-        }
-    }
-    addr = nat_peek_u32(0x80114638u);
-    if (addr) {
-        point_scroll_dims.dims = (ScreenDims *)nat_obj_at(NAT_SID_ScreenDims, addr);
-    }
-    pp_screen_point_lists_scroll();
-    return r;
-}
-const PPPortInfo pp_info_screen_point_lists_scroll = { "screen_point_lists_scroll", 0x800FC9F8u, "", 'v', 32, pp_thunk_screen_point_lists_scroll, 'g' };

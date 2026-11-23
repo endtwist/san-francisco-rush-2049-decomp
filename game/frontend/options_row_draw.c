@@ -37,11 +37,3 @@ void pp_options_row_draw(s32 index, s32 x, s32 y, const char *label, const char 
     pp_text_draw((s32)(s16)(x - 0x69), ry, label);
     pp_text_draw((s32)(s16)(x + 0x28), ry, value);
 }
-
-PPRet pp_thunk_options_row_draw(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pp_options_row_draw((s32)a[0].v.i, (s32)a[1].v.i, (s32)a[2].v.i, (const char *)nat_map_host(a[3].v.i), (const char *)nat_map_host(a[4].v.i));
-    return r;
-}
-const PPPortInfo pp_info_options_row_draw = { "options_row_draw", 0x8010A7A4u, "iiiii", 'v', 32, pp_thunk_options_row_draw, 'o' };

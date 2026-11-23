@@ -231,16 +231,3 @@ void ui_frame_draw(s32 arg0)
         pp_ui_draw_flags_set(32768);
     sprites_draw();
 }
-
-PPRet pp_thunk_ui_frame_draw(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    NatScene scene_state;
-
-    nat_scene_open(&scene_state);
-    nat_scene_sprites(&scene_state);
-    ui_frame_draw((s32)a[0].v.i);
-    nat_scene_close(&scene_state);
-    return r;
-}
-const PPPortInfo pp_info_ui_frame_draw = { "ui_frame_draw", 0x800A04C4u, "i", 'v', 32, pp_thunk_ui_frame_draw, 'g' };

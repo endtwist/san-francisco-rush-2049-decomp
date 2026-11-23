@@ -78,17 +78,3 @@ s32 pp_text_width(const u8 *str, s16 maxlen)
     }
     return width - (s8)text.char_gap;
 }
-
-PPRet pp_thunk_text_width(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    NatWin w;
-    const u8 *str;
-
-    nat_font_attach();
-    str = nat_win_open(&w, a[0].v.i, NAT_WIN);
-    r.i = (u32)pp_text_width(str, (s16)a[1].v.i);
-    nat_win_close(&w);
-    return r;
-}
-const PPPortInfo pp_info_text_width = { "text_width", 0x800B3FA4u, "ii", 'i', 32, pp_thunk_text_width, 'g' };

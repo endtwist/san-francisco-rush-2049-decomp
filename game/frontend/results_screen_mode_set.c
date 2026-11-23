@@ -173,11 +173,3 @@ void pp_results_screen_mode_set(s32 mode)
     if (shown != 0)
         snd_1148CC = pp_NewMultiBlit(0, 0, &results_blit, 1);
 }
-
-PPRet pp_thunk_results_screen_mode_set(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pp_results_screen_mode_set((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_results_screen_mode_set = { "results_screen_mode_set", 0x800F1210u, "i", 'v', 32, pp_thunk_results_screen_mode_set, 'o' };

@@ -54,12 +54,3 @@ void pp_prompt_box_title_three_options_draw(s32 f1, s32 row, s32 col, s32 f2, co
     justify_v = 3;
     justify = 0;
 }
-
-PPRet pp_thunk_prompt_box_title_three_options_draw(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pp_prompt_box_title_three_options_draw((s32)a[0].v.i, (s32)a[1].v.i, (s32)a[2].v.i, (s32)a[3].v.i, nat_bytes_view(a[4].v.i, 1),
-                                           nat_bytes_view(a[5].v.i, 1), nat_bytes_view(a[6].v.i, 1), nat_bytes_view(a[7].v.i, 1));
-    return r;
-}
-const PPPortInfo pp_info_prompt_box_title_three_options_draw = { "prompt_box_title_three_options_draw", 0x800DC99Cu, "iiiiiiii", 'v', 32, pp_thunk_prompt_box_title_three_options_draw, 'o' };

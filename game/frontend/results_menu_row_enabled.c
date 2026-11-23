@@ -33,11 +33,3 @@ s32 pp_results_menu_row_enabled(s32 row)
     }
     return result;
 }
-
-PPRet pp_thunk_results_menu_row_enabled(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_results_menu_row_enabled((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_results_menu_row_enabled = { "results_menu_row_enabled", 0x800F84B0u, "i", 'i', 32, pp_thunk_results_menu_row_enabled, 'g' };

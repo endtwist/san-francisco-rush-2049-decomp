@@ -159,18 +159,3 @@ void pp_text_draw_string(const u8 *str, s16 len)
     text_cmd_count = text_cmd_count + n;
     pp_text_lock_release();
 }
-
-PPRet pp_thunk_text_draw_string(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    NatWin w;
-    const u8 *str;
-
-    str = nat_win_open(&w, a[0].v.i, NAT_WIN);
-    nat_win_map(&w);
-    pp_text_draw_string(str, (s16)a[1].v.i);
-    nat_win_unmap(&w);
-    nat_win_close(&w);
-    return r;
-}
-const PPPortInfo pp_info_text_draw_string = { "text_draw_string", 0x800B6BECu, "ii", 'v', 32, pp_thunk_text_draw_string, 'g' };

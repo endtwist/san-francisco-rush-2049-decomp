@@ -41,11 +41,3 @@ s32 pp_title_text_draw(s32 arg0)
     pp_text_depth_set(-1.0f);
     return 1;
 }
-
-PPRet pp_thunk_title_text_draw(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)pp_title_text_draw((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_title_text_draw = { "title_text_draw", 0x80100B8Cu, "i", 'i', 32, pp_thunk_title_text_draw, 'o' };

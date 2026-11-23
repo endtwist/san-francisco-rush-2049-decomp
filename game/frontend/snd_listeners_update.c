@@ -34,11 +34,3 @@ void pp_snd_listeners_update(void)
         }
     }
 }
-
-PPRet pp_thunk_snd_listeners_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_snd_listeners_update();
-    return r;
-}
-const PPPortInfo pp_info_snd_listeners_update = { "snd_listeners_update", 0x800DEC8Cu, "", 'v', 32, pp_thunk_snd_listeners_update, 'g' };

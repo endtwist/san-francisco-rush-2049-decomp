@@ -27,12 +27,3 @@ s8 pp_text_spacing_set(s8 value)
     nat_font_header_store(bank);
     return old;
 }
-
-PPRet pp_thunk_text_spacing_set(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    nat_font_attach();
-    r.i = (u32)(s32)pp_text_spacing_set((s8)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_text_spacing_set = { "text_spacing_set", 0x800B41C0u, "i", 'i', 8, pp_thunk_text_spacing_set, 'g' };

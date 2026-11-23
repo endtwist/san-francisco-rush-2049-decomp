@@ -33,11 +33,3 @@ void pp_ui_draw_flags_clear(u32 mask)
         }
     }
 }
-
-PPRet pp_thunk_ui_draw_flags_clear(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_ui_draw_flags_clear(a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_ui_draw_flags_clear = { "ui_draw_flags_clear", 0x8008705Cu, "i", 'v', 32, pp_thunk_ui_draw_flags_clear, 'g' };

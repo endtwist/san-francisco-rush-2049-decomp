@@ -114,11 +114,3 @@ void pp_options_hud_list_draw(void)
     pp_text_shadow_set(text_defaults.menu_shadow_a, text_defaults.menu_shadow_b);
     pp_text_depth_set(-1.0f);
 }
-
-PPRet pp_thunk_options_hud_list_draw(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_options_hud_list_draw();
-    return r;
-}
-const PPPortInfo pp_info_options_hud_list_draw = { "options_hud_list_draw", 0x8010A8D0u, "", 'v', 32, pp_thunk_options_hud_list_draw, 'g' };

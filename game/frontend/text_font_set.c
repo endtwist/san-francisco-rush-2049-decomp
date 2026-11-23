@@ -47,11 +47,3 @@ s32 pp_text_font_set_locked(s32 selection)
     pp_text_lock_release();
     return old;
 }
-
-PPRet pp_thunk_text_font_set(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_text_font_set((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_text_font_set = { "text_font_set", 0x800B4200u, "i", 'i', 32, pp_thunk_text_font_set, 'g' };

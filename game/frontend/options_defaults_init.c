@@ -147,11 +147,3 @@ void pp_options_defaults_init(void)
     nplayers = 1;
     num_humans = 1;
 }
-
-PPRet pp_thunk_options_defaults_init(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_options_defaults_init();
-    return r;
-}
-const PPPortInfo pp_info_options_defaults_init = { "options_defaults_init", 0x800DE45Cu, "", 'v', 32, pp_thunk_options_defaults_init, 'g' };

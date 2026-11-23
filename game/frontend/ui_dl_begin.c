@@ -43,11 +43,3 @@ void pp_ui_dl_begin(void)
     if (video.height >= 221)
         pp_ui_draw_flags_set(32768);
 }
-
-PPRet pp_thunk_ui_dl_begin(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_ui_dl_begin();
-    return r;
-}
-const PPPortInfo pp_info_ui_dl_begin = { "ui_dl_begin", 0x800A4934u, "", 'v', 32, pp_thunk_ui_dl_begin, 'g' };

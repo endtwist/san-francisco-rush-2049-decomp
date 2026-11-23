@@ -78,19 +78,3 @@ UiBox *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s
         pp_fault("pp_ui_box_create: a box callback is passed to ui_box_create", (u32)word40);
     return ui_box_create(x1, y1, x2, y2, style, NULL, word44, own);
 }
-
-PPRet pp_thunk_ui_box_create(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    BlitFn anim = (BlitFn)nat_callback_of(a[5].v.i);
-    UiBox *group;
-
-    if (anim == NULL && a[5].v.i != 0)
-        pp_fault("ui_box_create: the callback word is no function of nat_callbacks", a[5].v.i);
-    group = ui_box_create((s32)a[0].v.i, (s32)a[1].v.i, (s32)a[2].v.i, (s32)a[3].v.i, (s32)a[4].v.i, anim,
-                          (s32)a[6].v.i, (s32)a[7].v.i);
-    /* the position after the table (no free group) is an address value only the harness compares */
-    r.i = group == ui_boxes + 16 ? nat_map_n64(ui_boxes) + 16u * 32u : nat_map_n64(group);
-    return r;
-}
-const PPPortInfo pp_info_ui_box_create = { "ui_box_create", 0x800B3B4Cu, "iiiiiiii", 'i', 32, pp_thunk_ui_box_create, 'g' };

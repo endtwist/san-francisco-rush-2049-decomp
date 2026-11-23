@@ -39,11 +39,3 @@ void pp_prompt_box_title_draw(s32 row, s32 col, const u8 *buf)
     justify_v = 3;
     justify = 0;
 }
-
-PPRet pp_thunk_prompt_box_title_draw(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pp_prompt_box_title_draw((s32)a[0].v.i, (s32)a[1].v.i, nat_bytes_view(a[2].v.i, 1));
-    return r;
-}
-const PPPortInfo pp_info_prompt_box_title_draw = { "prompt_box_title_draw", 0x800DC88Cu, "iii", 'v', 32, pp_thunk_prompt_box_title_draw, 'o' };

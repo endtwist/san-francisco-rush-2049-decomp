@@ -19,11 +19,3 @@ void pp_set_text_rgba(u8 a, u8 b, u8 c, u8 d)
         ui_palette_img = NULL;
     }
 }
-
-PPRet pp_thunk_set_text_rgba(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_set_text_rgba((u8)a[0].v.i, (u8)a[1].v.i, (u8)a[2].v.i, (u8)a[3].v.i);
-    return r;
-}
-const PPPortInfo pp_info_set_text_rgba = { "set_text_rgba", 0x800B7360u, "iiii", 'v', 32, pp_thunk_set_text_rgba, 'g' };

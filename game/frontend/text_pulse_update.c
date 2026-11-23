@@ -21,11 +21,3 @@ void pp_text_pulse_update(void)
         u = 1.0f - u;
     text_pulse = u + u;
 }
-
-PPRet pp_thunk_text_pulse_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_text_pulse_update();
-    return r;
-}
-const PPPortInfo pp_info_text_pulse_update = { "text_pulse_update", 0x800947F0u, "", 'v', 32, pp_thunk_text_pulse_update, 'g' };

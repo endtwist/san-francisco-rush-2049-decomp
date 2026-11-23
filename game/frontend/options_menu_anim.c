@@ -175,11 +175,3 @@ void pp_options_menu_anim(void)
         options_row_scroll_speed = 0.0f;
     options_menu.snap = 0;
 }
-
-PPRet pp_thunk_options_menu_anim(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_options_menu_anim();
-    return r;
-}
-const PPPortInfo pp_info_options_menu_anim = { "options_menu_anim", 0x800DA2C0u, "", 'v', 32, pp_thunk_options_menu_anim, 'g' };

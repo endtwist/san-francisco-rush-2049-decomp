@@ -16,11 +16,3 @@ void pp_text_mode_set(u32 first, u32 second)
     justify = first;
     justify_v = second;
 }
-
-PPRet pp_thunk_text_mode_set(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_text_mode_set(a[0].v.i, a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_text_mode_set = { "text_mode_set", 0x800B669Cu, "ii", 'v', 32, pp_thunk_text_mode_set, 'g' };

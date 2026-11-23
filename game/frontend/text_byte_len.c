@@ -42,14 +42,3 @@ s32 pp_text_byte_len(const u8 *str, s16 max)
     }
     return (s32)len;
 }
-
-PPRet pp_thunk_text_byte_len(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    NatWin w;
-    const u8 *str = nat_win_open(&w, a[0].v.i, NAT_WIN);
-    r.i = (u32)pp_text_byte_len(str, (s16)a[1].v.i);
-    nat_win_close(&w);
-    return r;
-}
-const PPPortInfo pp_info_text_byte_len = { "text_byte_len", 0x800B66B0u, "ii", 'i', 32, pp_thunk_text_byte_len, 'g' };

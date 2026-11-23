@@ -53,11 +53,3 @@ void pp_ui_box_move_record(const UiBox *box, s32 x1, s32 y1, s32 x2, s32 y2)
     for (i = 0; i < 5; i++)
         pp_UpdateBlit(part[i]);
 }
-
-PPRet pp_thunk_ui_box_move(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_ui_box_move_record((const UiBox *)nat_ptr(a[0].v.i), (s32)a[1].v.i, (s32)a[2].v.i, (s32)a[3].v.i, (s32)a[4].v.i);
-    return r;
-}
-const PPPortInfo pp_info_ui_box_move = { "ui_box_move", 0x800B39BCu, "iiiii", 'v', 32, pp_thunk_ui_box_move, 'g' };

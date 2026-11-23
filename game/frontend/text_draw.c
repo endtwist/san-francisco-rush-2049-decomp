@@ -33,11 +33,3 @@ void pp_text_draw(s16 x, s16 y, const u8 *object)
         text.y = y;
     pp_text_draw_string(object, -1);
 }
-
-PPRet pp_thunk_text_draw(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_text_draw((s16)a[0].v.i, (s16)a[1].v.i, (const u8 *)nat_ptr(a[2].v.i));
-    return r;
-}
-const PPPortInfo pp_info_text_draw = { "text_draw", 0x800B71D4u, "iii", 'v', 32, pp_thunk_text_draw, 'g' };

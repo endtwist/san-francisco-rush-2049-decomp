@@ -84,11 +84,3 @@ s16 pp_name_table_find_or_add(const u8 *name)
     NAT_AT(name_table_ages, best) = 0;
     return best;
 }
-
-PPRet pp_thunk_name_table_find_or_add(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)pp_name_table_find_or_add((const u8 *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_name_table_find_or_add = { "name_table_find_or_add", 0x800F1D04u, "i", 'i', 16, pp_thunk_name_table_find_or_add, 'g' };

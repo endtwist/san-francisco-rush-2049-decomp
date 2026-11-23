@@ -65,16 +65,3 @@ u8 *pp_text_strcat(u8 *destination, const u8 *source)
     }
     return ret;
 }
-
-PPRet pp_thunk_text_strcat(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    NatWin2 w;
-    u8 *dst, *src;
-    nat_win2_open(&w, a[0].v.i, NAT_WIN, a[1].v.i, NAT_WIN, &dst, &src);
-    (void)pp_text_strcat(dst, src);
-    nat_win2_close(&w);
-    r.i = a[0].v.i;
-    return r;
-}
-const PPPortInfo pp_info_text_strcat = { "text_strcat", 0x800BE4F0u, "ii", 'i', 32, pp_thunk_text_strcat, 'g' };

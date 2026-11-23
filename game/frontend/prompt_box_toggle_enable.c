@@ -30,11 +30,3 @@ void pp_prompt_box_toggle_enable(s32 arg0, s32 arg1)
         box->busy = 1;
     }
 }
-
-PPRet pp_thunk_prompt_box_toggle_enable(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_prompt_box_toggle_enable((s32)a[0].v.i, (s32)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_prompt_box_toggle_enable = { "prompt_box_toggle_enable", 0x800DCD58u, "ii", 'v', 32, pp_thunk_prompt_box_toggle_enable, 'g' };

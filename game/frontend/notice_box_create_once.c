@@ -37,11 +37,3 @@ s32 pp_notice_box_create_once(s32 arg0)
     }
     return 1;
 }
-
-PPRet pp_thunk_notice_box_create_once(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_notice_box_create_once((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_notice_box_create_once = { "notice_box_create_once", 0x8010E8B4u, "i", 'i', 32, pp_thunk_notice_box_create_once, 'g' };

@@ -53,11 +53,3 @@ s32 pp_profile_progress_erase(ProfileRef *arg0)
     pp_pak_port_flush((s32)obj->note->note->port, 1);
     return 1;
 }
-
-PPRet pp_thunk_profile_progress_erase(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)pp_profile_progress_erase((ProfileRef *)nat_obj_at(NAT_SID_ProfileRef, a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_profile_progress_erase = { "profile_progress_erase", 0x800CD544u, "i", 'i', 32, pp_thunk_profile_progress_erase, 'g' };

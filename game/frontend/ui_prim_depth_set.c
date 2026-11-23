@@ -22,11 +22,3 @@ void pp_ui_prim_depth_set(u16 depth)
     }
     pp_ui_draw_flags_set(16);
 }
-
-PPRet pp_thunk_ui_prim_depth_set(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_ui_prim_depth_set((u16)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_ui_prim_depth_set = { "ui_prim_depth_set", 0x8008A644u, "i", 'v', 32, pp_thunk_ui_prim_depth_set, 'g' };

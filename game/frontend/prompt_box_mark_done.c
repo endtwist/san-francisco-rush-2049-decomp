@@ -28,11 +28,3 @@ void pp_prompt_box_mark_done(s32 arg1, s32 arg2)
         box->busy = 1;
     }
 }
-
-PPRet pp_thunk_prompt_box_mark_done(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_prompt_box_mark_done((s32)a[0].v.i, (s32)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_prompt_box_mark_done = { "prompt_box_mark_done", 0x800DCCE0u, "ii", 'v', 32, pp_thunk_prompt_box_mark_done, 'g' };

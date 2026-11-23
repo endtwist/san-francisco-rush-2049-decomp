@@ -46,12 +46,9 @@ extern const PPPortInfo pp_info_car_model_build;
 extern const PPPortInfo pp_info_NewBlit;
 extern const PPPortInfo pp_info_profile_option_set;
 extern const PPPortInfo pp_info_video_options_draw;
-extern const PPPortInfo pp_info_text_glyphs_emit;
 extern const PPPortInfo pp_info_gate_node_cross_find;
 extern const PPPortInfo pp_info_gate_cross_indices_update;
 extern const PPPortInfo pp_info_car_slots_shuffle_load;
-extern const PPPortInfo pp_info_results_sort;
-extern const PPPortInfo pp_info_results_menu_boxes_set;
 const PPPortInfo *const pp_registry[] = {
     &pp_info_inflate_io_wait,
     &pp_info_osAiSetFrequency,
@@ -99,12 +96,9 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_NewBlit,
     &pp_info_profile_option_set,
     &pp_info_video_options_draw,
-    &pp_info_text_glyphs_emit,
     &pp_info_gate_node_cross_find,
     &pp_info_gate_cross_indices_update,
     &pp_info_car_slots_shuffle_load,
-    &pp_info_results_sort,
-    &pp_info_results_menu_boxes_set,
     0
 };
 const int pp_registry_count = (int)(sizeof pp_registry / sizeof pp_registry[0]);

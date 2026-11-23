@@ -83,22 +83,3 @@ s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain)
     }
     return found | (i << 10);
 }
-
-PPRet pp_thunk_res_record_find_by_name(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    NatWin w;
-    const u8 *name = NULL;
-
-    if (a[0].v.i) {
-        name = nat_win_open(&w, a[0].v.i, 32);
-        nat_win_map(&w);
-    }
-    r.i = (u32)pp_res_record_find_by_name(name, (s8)a[1].v.i, (s8)a[2].v.i, (s8)a[3].v.i);
-    if (a[0].v.i) {
-        nat_win_unmap(&w);
-        nat_win_close(&w);
-    }
-    return r;
-}
-const PPPortInfo pp_info_res_record_find_by_name = { "res_record_find_by_name", 0x80092E2Cu, "iiii", 'i', 32, pp_thunk_res_record_find_by_name, 'g' };

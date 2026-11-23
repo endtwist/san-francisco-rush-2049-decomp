@@ -75,11 +75,3 @@ void pp_profile_slots_init(void)
     options_sync.synced = 0;
     profile_slots_inited = 1;
 }
-
-PPRet pp_thunk_profile_slots_init(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_profile_slots_init();
-    return r;
-}
-const PPPortInfo pp_info_profile_slots_init = { "profile_slots_init", 0x800CDEECu, "", 'v', 32, pp_thunk_profile_slots_init, 'g' };

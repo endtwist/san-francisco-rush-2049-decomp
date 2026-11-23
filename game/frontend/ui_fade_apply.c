@@ -23,11 +23,3 @@ void pp_ui_fade_apply(u16 arg0)
     pp_ui_palette_fade_set();
     pp_ui_draw_flags_set(32);
 }
-
-PPRet pp_thunk_ui_fade_apply(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_ui_fade_apply((u16)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_ui_fade_apply = { "ui_fade_apply", 0x8008A38Cu, "i", 'v', 32, pp_thunk_ui_fade_apply, 'g' };

@@ -176,11 +176,3 @@ void pp_options_menu_input(void)
         }
     }
 }
-
-PPRet pp_thunk_options_menu_input(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_options_menu_input();
-    return r;
-}
-const PPPortInfo pp_info_options_menu_input = { "options_menu_input", 0x800DB1E0u, "", 'v', 32, pp_thunk_options_menu_input, 'o' };

@@ -130,11 +130,3 @@ void pp_results_standings_stunt_draw(void)
     justify_v = 3;
     justify = 0;
 }
-
-PPRet pp_thunk_results_standings_stunt_draw(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_results_standings_stunt_draw();
-    return r;
-}
-const PPPortInfo pp_info_results_standings_stunt_draw = { "results_standings_stunt_draw", 0x80101D84u, "", 'v', 32, pp_thunk_results_standings_stunt_draw, 'o' };

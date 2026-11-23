@@ -61,11 +61,3 @@ s32 pp_results_order_build(s32 arg0)
     results_order_built = 1;
     return 1;
 }
-
-PPRet pp_thunk_results_order_build(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_results_order_build((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_results_order_build = { "results_order_build", 0x80105B74u, "i", 'i', 32, pp_thunk_results_order_build, 'g' };

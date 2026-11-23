@@ -128,11 +128,3 @@ s32 pp_options_screen_draw(u32 state)
     pp_text_depth_set(-1.0f);
     return 1;
 }
-
-PPRet pp_thunk_options_screen_draw(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_options_screen_draw(a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_options_screen_draw = { "options_screen_draw", 0x8010AEACu, "i", 'i', 32, pp_thunk_options_screen_draw, 'g' };

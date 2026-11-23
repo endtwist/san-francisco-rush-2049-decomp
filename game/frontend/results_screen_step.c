@@ -111,11 +111,3 @@ void pp_results_screen_step(void)
         break;
     }
 }
-
-PPRet pp_thunk_results_screen_step(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_results_screen_step();
-    return r;
-}
-const PPPortInfo pp_info_results_screen_step = { "results_screen_step", 0x800F64D4u, "", 'v', 32, pp_thunk_results_screen_step, 'g' };
