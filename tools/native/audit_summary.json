@@ -18,12 +18,12 @@
  },
  "header": {
   "name": 1994,
-  "macrocall": 12,
-  "lit": 1017,
-  "bridge": 329,
+  "macrocall": 10,
+  "lit": 1013,
+  "bridge": 322,
   "image": 48,
   "addr": 191,
-  "dispatch": 21
+  "dispatch": 19
  },
  "test": {
   "lit": 10703,
