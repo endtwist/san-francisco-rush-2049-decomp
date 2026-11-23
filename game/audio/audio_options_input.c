@@ -2,20 +2,20 @@
  * audio_options_input — per-frame input handler of the audio options screen.
  *
  * Reads the pad's new-press word (the combined any_edge word when debug_flags &
- * 0x7C03FFFE is non-zero, otherwise the current player's). If byte 0x8011062C
+ * 0x7C03FFFE is non-zero, otherwise the current player's). If audio_options.open
  * is 0 it first builds the screen with audio_options_setup. Button 0x1 or 0x4
- * plays the confirm sound (0x800B5FC4) and sets 0x8011063C to 2 (leave). Button
- * 0x2 on row 2 posts a sound command and starts the chosen song. 0x400 / 0x800
- * move the selected row (0x80110638, 0..3, wrapping) and play the
- * menu_input_sound_updown sound. 0x1000 / 0x2000 change the selected row's
- * setting: row 0 option byte 13 and row 1 option byte 12 (both 0..10,
- * wrapping), row 2 the song number (0x80110640, 0..13, also stored in
- * 0x80110644 and option byte 14, and the song is started), row 3 toggles option
- * byte 15 and posts snd_cmd_music_fade_post. Volume changes go through
- * snd_master_volume_queue. The options array is opt (0x80146108).
+ * plays the confirm sound (menu_input_sound_play) and sets audio_options.leave_state
+ * to 2 (leave). Button 0x2 on row 2 posts a sound command and starts the chosen
+ * song. 0x400 / 0x800 move the selected row (audio_options.selected_row, 0..3,
+ * wrapping) and play the menu_input_sound_updown sound. 0x1000 / 0x2000 change
+ * the selected row's setting: row 0 option byte 13 and row 1 option byte 12 (both
+ * 0..10, wrapping), row 2 the song number (audio_options.song, 0..13, also stored
+ * in audio_options.current_song and option byte 14, and the song is started), row 3
+ * toggles option byte 15 and posts snd_cmd_music_fade_post. Volume changes go
+ * through snd_master_volume_queue. The settings are the options record.
  *
  * Every frame it then runs audio_options_anim and, in the modes selected by
- * debug_flags & 0x7C0000, flips byte 0x8011064C and calls audio_options_title_box_set when
+ * debug_flags & 0x7C0000, flips audio_options.controller_flag and calls audio_options_title_box_set when
  * the player's flag changes. When abort_flag is set or the leave value is
  * non-zero it calls audio_options_exit and either sets gstate_next to 4 / 16 (in
  * the any_edge modes) or calls pp_pause_panel_setup(1).

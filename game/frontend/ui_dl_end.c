@@ -1,7 +1,7 @@
 /*
  * ui_dl_end — closes the 2D display list.
  *
- * Appends the end-of-list word, clears the write cursor 0x80149438 and returns the start address of the finished list (0x80124FE8 + 19200 * buffer index).
+ * Appends the end-of-list word, clears the write cursor (gfx2p) and returns the start of the finished list, the buffer of the current list index (gfx2d_buffer(ui_dl_index)).
  * Returns 0 when no list was open.
  *
  * ROM: 0x800A48C8 (108 bytes)
