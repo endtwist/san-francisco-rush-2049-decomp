@@ -76,7 +76,7 @@ PROD_REG_OBJ   := $(BUILD)/obj/merge/registry_prod.o
 # pp_stub_unported_call. __sinf / __cosf are nat_rom_sinf / nat_rom_cosf (game/native/nat_host.c). SHIM_DEPS: the port
 # objects the stand-alone tests link besides libgamecore.a.
 SHIM_GEN_SRCS := $(patsubst $(ROOT)/%,%,$(sort $(wildcard $(ROOT)/shims/gen/*.c)))
-SHIM_SRCS := shims/shims.c $(SHIM_GEN_SRCS)
+SHIM_SRCS := shims/shims.c shims/lib_thunks.c $(SHIM_GEN_SRCS)
 SHIM_OBJS := $(patsubst %.c,$(BUILD)/obj/%.o,$(SHIM_SRCS))
 SHIM_FALLBACK_OBJS := $(BUILD)/obj/shims/pp_shim_fallback.o $(BUILD)/obj/rt/pp_fallback_stub_inner.o
 SHIM_DEPS := $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(GC)/physics/pa_flag_reset.c $(GC)/physics/pa_input_smooth.c $(GC)/physics/pa_pre_sub.c)
@@ -112,6 +112,10 @@ NATIVE_DEPS := $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(wildcard $(GC)/native/na
 # objects; the two boot files are also in libgamecore.a: a duplicate object is dropped by the app's merge). The harness and the production-link programs below still list NATIVE_DEPS: an object named on the
 # command line is taken from there and the archive member of the same file is never pulled.
 NATIVE_LIB_DEPS := $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(wildcard $(GC)/native/native_layout.c $(GC)/native/native_ser.c $(GC)/native/nat_heap.c $(GC)/native/nat_locks.c $(GC)/native/nat_font.c $(GC)/native/nat_res_typed.c $(GC)/native/loaders/nl_map.c $(GC)/native/loaders/nl_arr.c $(GC)/native/loaders/nl_res.c $(GC)/native/loaders/nl_objs.c $(GC)/native/loaders/nl_dl.c $(GC)/native/loaders/nl_formats.c $(GC)/native/nat_res_fill.c $(GC)/native/nat_host.c $(GC)/native/nat_audio_task.c $(GC)/native/loaders/nl_save.c $(GC)/boot/title_pos_calc.c $(GC)/boot/viewport_setup.c $(GC)/input/pad_host_read.c $(GC)/native/nat_bridge.c))
+# the C library, libm, gu and formatter routines as native code (native/nat_lib.h): linked with every native object set
+NATIVE_LIB_SRCS := native/nat_libc.c native/nat_libm.c native/nat_gu.c native/nat_vsprintf.c
+NATIVE_DEPS += $(patsubst %.c,$(BUILD)/host/%.o,$(addprefix $(GC)/,$(NATIVE_LIB_SRCS)))
+NATIVE_LIB_DEPS += $(patsubst %.c,$(BUILD)/host/%.o,$(addprefix $(GC)/,$(NATIVE_LIB_SRCS)))
 HOST_OBJS := $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(HAND_SRCS) $(CORE_SRCS))
 
 .PHONY: all lib oracle survey prodcheck regcheck stubscan shimcheck shimoracle clean list list-oracle-link

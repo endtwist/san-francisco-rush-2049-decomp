@@ -13,12 +13,12 @@
  *                                               alloc takes the head (first free), remove pushes on the head (LIFO)
  *   pp_mem_free                                 nat_mem_free (heap_free_locked: the heap lock queue, then nat_heap_free)
  *   pp_heap_resolve_arg(_compact), pp_heap_or_default   nat_heap_resolve_arg(_compact), nat_heap_or_default (nat_heap_default)
- *   guOrthoF, guPerspectiveF                    guOrthoF / guPerspectiveF on float mf[4][4] (rom sinf / cosf, bit for bit)
+ *   guOrthoF, guPerspectiveF, __sinf, __cosf    nat_guOrthoF / nat_guPerspectiveF, nat_sinf / nat_cosf (native/nat_lib.h)
  *   pp_mmio_note                                removed: game code never touches MMIO
  *   res_request                                 nat_res_request = nat_res_load (game/native/nat_res.h)
  *   inflate_decompress, inflate_ram             nat_inflate_decompress / nat_inflate_ram: a raw DEFLATE stream in a buffer
  *   lzss_decompress                             nat_lzss_decompress: the game's LZSS in a buffer
- *   sprintf, bzero                              nat_sprintf (vsprintf), nat_bzero (memset 0)
+ *   sprintf, bzero                              nat_sprintf (the ROM vsprintf, native/nat_vsprintf.c), nat_bzero (memset 0)
  *
  * The lists and pools are typed records of their own (NatList, NatPool): a caller that owns a model record with the same member
  * order uses the record; a pool's slots are a typed array the caller owns (`size` is sizeof(slot), not the N64 stride).
@@ -87,11 +87,9 @@ OSMesgQueue *nat_text_lock(void);
 static inline void nat_text_lock_take(void) { osRecvMesg(nat_text_lock(), NULL, OS_MESG_BLOCK); }
 static inline void nat_text_lock_give(void) { osSendMesg(nat_text_lock(), NULL, OS_MESG_NOBLOCK); }
 
-/* ---- libultra gu on native float matrices */
-float nat_rom_sinf(float x);                               /* libultra __sinf / __cosf, bit for bit (a private copy until the math unit lands) */
+/* ---- libultra __sinf / __cosf (native/nat_libm.c): the names of earlier callers; the gu routines are nat_gu*, native/nat_lib.h */
+float nat_rom_sinf(float x);
 float nat_rom_cosf(float x);
-void guOrthoF(float mf[4][4], float l, float r, float b, float t, float n, float f, float scale);
-void guPerspectiveF(float mf[4][4], uint16_t *persp_norm, float fovy, float aspect, float near, float far, float scale);
 
 /* ---- loaders */
 #define nat_res_request nat_res_load

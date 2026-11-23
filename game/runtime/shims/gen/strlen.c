@@ -1,7 +1,8 @@
 /*
  * strlen — C library strlen.
  *
- * Host copy of the byte-matched C, running on the RDRAM mirror, for the routine at 0x80007C40.
+ * Registry thunk of the native routine (game/native/nat_lib.h), for the ROM routine at 0x80007C40: the bytes and words the arguments name on the
+ * RDRAM mirror are copied to host buffers, the native routine runs on them and the changed ones are written back. Glue the integrator deletes.
  *
  * ROM: 0x80007C40  strlen (libc)
  * Native: a byte pointer; the thunk copies the string into a buffer (nat_nb.h).
@@ -10,23 +11,13 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_nb.h"
-
-u32 pp_strlen(const u8 *str);
-
-/* Length of the NUL-terminated string `str`, not counting the NUL. */
-u32 pp_strlen(const u8 *str)
-{
-    const u8 *p = str;
-    while (*p != 0)
-        p++;
-    return (u32)(p - str);
-}
+#include "native/nat_lib.h"
 
 PPRet pp_thunk_strlen(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
     u8 *str = nb_load(a[0].v.i, nb_strlen(a[0].v.i) + 1, NULL);
-    r.i = pp_strlen(str);
+    r.i = nat_strlen((const char *)str);
     nb_free(str);
     return r;
 }

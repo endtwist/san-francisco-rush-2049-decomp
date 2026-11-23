@@ -4,7 +4,6 @@
  *           frontend/profile_slots_init.c
  *   pools   game/camera/level_object_pools_init.c (pool_init) -> game/memory/pool_header_init.c, pool_linked_list_init.c,
  *           objects/obj_pool_alloc.c, memory/pool_node_remove.c
- *   gu      game/runtime/shims/gen/guOrtho.c, guPerspective.c; libultra __sinf / __cosf (game/physics/helpers.c)
  *   mem     game/inflate/deflate_mem.c (mem_free -> heap_free_locked)
  *   decompress  boot/boot_spine.c (lzss_decode ROM 0x80004AFC), boot/boot_inflate.c (the gzip inflate)
  */
@@ -17,16 +16,6 @@
 #define z_stream_s sys_z_stream_s
 #include <zlib.h>
 #undef z_stream_s
-
-int nat_sprintf(char *dst, const char *fmt, ...)
-{
-    va_list ap;
-    int n;
-    va_start(ap, fmt);
-    n = vsnprintf(dst, (size_t)INT32_MAX, fmt, ap);      /* sprintf: the caller's buffer is as large as the text */
-    va_end(ap);
-    return n;
-}
 
 /* ---- the generator */
 int32_t nat_rand_r(uint32_t *seed)
@@ -182,122 +171,6 @@ void nat_mem_free(u32 addr)
     osRecvMesg(q, NULL, OS_MESG_BLOCK);
     nat_heap_free(addr, 0);
     osSendMesg(q, NULL, OS_MESG_NOBLOCK);
-}
-
-/* ---- gu */
-/* libultra __sinf / __cosf as the ROM has them (double inside, odd polynomial, range reduction by pi in two parts). The
- * constants are those of the libultra routines. This is a private copy until the math unit of the schedule lands one. */
-static const uint64_t K_P1 = 0xBFC55554BC83656Dull, K_P2 = 0x3F8110ED3804C2A0ull, K_P3 = 0xBF29F6FFEEA56814ull,
-                      K_P4 = 0x3EC5DBDF0E314BFEull, K_RPI = 0x3FD45F306DC9C883ull, K_PIHI = 0x400921FB50000000ull,
-                      K_PILO = 0x3E6110B4611A6263ull;
-static double dbits(uint64_t b) { double d; memcpy(&d, &b, 8); return d; }
-static double poly(double xsq)
-{
-    return dbits(K_P1) + ((dbits(K_P4) * xsq + dbits(K_P3)) * xsq + dbits(K_P2)) * xsq;
-}
-static float nan_or_zero(float x)
-{
-    uint32_t b = 0x7F810000u;
-    float nan;
-    if (x == x) return 0.0f;
-    memcpy(&nan, &b, 4);
-    return nan;
-}
-
-float nat_rom_sinf(float x)
-{
-    uint32_t ix;
-    int xpt;
-    memcpy(&ix, &x, 4);
-    xpt = ((int32_t)ix >> 22) & 0x1FF;
-    if (xpt < 0xFF) {
-        double dx, xsq;
-        if (xpt < 0xE6) return x;
-        dx = x;
-        xsq = dx * dx;
-        return (float)((dx * xsq) * poly(xsq) + dx);
-    }
-    if (xpt >= 0x136) return nan_or_zero(x);
-    {
-        double dx = x, dn = dx * dbits(K_RPI), xsq;
-        int32_t n = 0.0 <= dn ? (int32_t)(dn + 0.5) : (int32_t)(dn - 0.5);
-        float r;
-        dn = (double)n;
-        dx = dx - dn * dbits(K_PIHI);
-        dx = dx - dn * dbits(K_PILO);
-        xsq = dx * dx;
-        r = (float)((dx * xsq) * poly(xsq) + dx);
-        return (n & 1) ? -r : r;
-    }
-}
-
-float nat_rom_cosf(float x)
-{
-    uint32_t ix;
-    int xpt;
-    float xa, r;
-    double dx, dn, xsq;
-    int32_t n;
-    memcpy(&ix, &x, 4);
-    xpt = ((int32_t)ix >> 22) & 0x1FF;
-    if (xpt >= 0x136) return nan_or_zero(x);
-    xa = 0.0f < x ? x : -x;
-    dx = xa;
-    dn = dx * dbits(K_RPI) + 0.5;
-    n = 0.0 <= dn ? (int32_t)(dn + 0.5) : (int32_t)(dn - 0.5);
-    dn = (double)n - 0.5;
-    dx = dx - dn * dbits(K_PIHI);
-    dx = dx - dn * dbits(K_PILO);
-    xsq = dx * dx;
-    r = (float)((dx * xsq) * poly(xsq) + dx);
-    return (n & 1) ? -r : r;
-}
-
-static void mtx_ident(float mf[4][4])
-{
-    for (int i = 0; i < 4; i++)
-        for (int j = 0; j < 4; j++) mf[i][j] = i == j ? 1.0f : 0.0f;
-}
-
-void guOrthoF(float mf[4][4], float l, float r, float b, float t, float n, float f, float scale)
-{
-    mtx_ident(mf);
-    mf[0][0] = (float)2 / (r - l);
-    mf[1][1] = (float)2 / (t - b);
-    mf[2][2] = (float)-2 / (f - n);
-    mf[3][0] = -(r + l) / (r - l);
-    mf[3][1] = -(t + b) / (t - b);
-    mf[3][2] = -(f + n) / (f - n);
-    mf[3][3] = (float)1;
-    for (int i = 0; i < 4; i++)
-        for (int j = 0; j < 4; j++) mf[i][j] = mf[i][j] * scale;
-}
-
-void guPerspectiveF(float mf[4][4], uint16_t *persp_norm, float fovy, float aspect, float near, float far, float scale)
-{
-    float cot;
-    mtx_ident(mf);
-    fovy = (float)(fovy * gOrthoScale);
-    cot = nat_rom_cosf(fovy / (float)2) / nat_rom_sinf(fovy / (float)2);
-    mf[0][0] = cot / aspect;
-    mf[1][1] = cot;
-    mf[2][2] = (near + far) / (near - far);
-    mf[2][3] = (float)-1;
-    mf[3][2] = (((float)2 * near) * far) / (near - far);
-    mf[3][3] = (float)0;
-    for (int i = 0; i < 4; i++)
-        for (int j = 0; j < 4; j++) mf[i][j] = mf[i][j] * scale;
-    if (persp_norm) {
-        if (near + far <= 2.0) {
-            *persp_norm = 65535;
-        } else {
-            double v = (2.0 * 65536.0) / (near + far);
-            /* the ROM converts with cvt.w under round-to-zero and faults outside the range (R4300 Unimplemented Operation) */
-            if (!(v > -2147483649.0 && v < 2147483648.0)) { fprintf(stderr, "guPerspectiveF: float->int out of range\n"); abort(); }
-            { int32_t w = (int32_t)v; *persp_norm = (uint16_t)(w < 0 ? 0xFFFFFFFFu : (uint32_t)w); }
-            if (*persp_norm <= 0) *persp_norm = 1;
-        }
-    }
 }
 
 /* ---- decompressors */

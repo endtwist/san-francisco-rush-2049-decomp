@@ -14,12 +14,11 @@
  * ROM: none (C helper)
  */
 #include "pp_shims.h"
+#include "native/nat_lib.h"
+#include "native/nat_nb.h"
 #include <stdio.h>
+#include <stdlib.h>
 #include <math.h>
-
-/* game/native/nat_host.c: libultra __sinf / __cosf bit for bit */
-float nat_rom_sinf(float x);
-float nat_rom_cosf(float x);
 /* game/core: cache maintenance is a no-op on the host */
 void osWritebackDCache(void *p, s32 len);
 
@@ -55,21 +54,42 @@ void pp_shim_bzero(u32 p, s32 n)
  * same direction leaves. n < 0 makes the ROM's byte loop run until the address wraps (the game would crash): fault. */
 u32 pp_shim_bcopy(u32 src, u32 dst, s32 n)
 {
+    u32 len = (u32)n;
+    u8 *orig;
     if (n == 0 || src == dst) return dst;
     if (n < 0) pp_fault("bcopy: negative length (the ROM's byte loop runs off the end of memory)", 0x8000D2B0u);
-    if ((s32)dst < (s32)src || !((s32)dst < (s32)(src + (u32)n)))
-        for (u32 i = 0; i < (u32)n; i++) pp_st_u8(dst + i, pp_ld_u8(src + i));
-    else
-        for (u32 i = (u32)n; i-- > 0;) pp_st_u8(dst + i, pp_ld_u8(src + i));
+    if (dst - src < len || src - dst < len) {       /* the ranges overlap: one buffer, so the copy sees its own writes */
+        u32 lo = dst < src ? dst : src, hi = (dst < src ? src : dst) + len;
+        u8 *span = nb_load(lo, hi - lo, &orig);
+        nat_bcopy(span + (src - lo), span + (dst - lo), n);
+        nb_store(lo, span, orig, hi - lo);
+        nb_free(span);
+    } else {
+        u8 *dbuf = nb_load(dst, len, &orig);
+        u8 *sbuf = nb_load(src, len, NULL);
+        nat_bcopy(sbuf, dbuf, n);
+        nb_store(dst, dbuf, orig, len);
+        nb_free(dbuf);
+        nb_free(sbuf);
+    }
+    free(orig);
     return dst;
 }
 
-/* bcmp 0x8000F8D0 (a, b, n): 0 when the first n bytes are equal (or n <= 0), else 1. The ROM compares partial words
- * (lwl), words, unaligned words (lwl/lwr) and bytes; each step compares exactly the bytes it covers. */
+/* bcmp 0x8000F8D0 (a, b, n): 0 when the first n bytes are equal (or n <= 0), else 1; the bytes are read a block at a time up to the first block that differs. */
 s32 pp_shim_bcmp(u32 a, u32 b, s32 n)
 {
-    for (s32 i = 0; i < n; i++)
-        if (pp_ld_u8(a + (u32)i) != pp_ld_u8(b + (u32)i)) return 1;
+    u32 done = 0;
+    while (n > 0 && done < (u32)n) {
+        u32 len = (u32)n - done < 4096u ? (u32)n - done : 4096u;
+        u8 *pa = nb_load(a + done, len, NULL);
+        u8 *pb = nb_load(b + done, len, NULL);
+        s32 differ = nat_bcmp(pa, pb, (s32)len);
+        nb_free(pa);
+        nb_free(pb);
+        if (differ) return 1;
+        done += len;
+    }
     return 0;
 }
 
@@ -79,14 +99,8 @@ s32 pp_shim_bcmp(u32 a, u32 b, s32 n)
  *   __isinf(x) = 1 iff exp == 0x7FF and mantissa != 0   (NaN)
  *   __isnan(x) = 1 iff exp == 0x7FF and mantissa == 0   (+-Inf)
  * fcvt (gen/vsprintf.c) calls them exactly like that ("NaN" vs "Inf"). */
-static int dbl_allones(f64 x, u64 *mant)
-{
-    u64 u; memcpy(&u, &x, 8);
-    *mant = u & 0x000FFFFFFFFFFFFFull;
-    return ((u >> 52) & 0x7FF) == 0x7FF;
-}
-s32 pp_shim_isinf(f64 x) { u64 m; return dbl_allones(x, &m) ? m != 0 : 0; }
-s32 pp_shim_isnan(f64 x) { u64 m; return dbl_allones(x, &m) ? m == 0 : 0; }
+s32 pp_shim_isinf(f64 x) { return nat_dbl_is_nan(x); }
+s32 pp_shim_isnan(f64 x) { return nat_dbl_is_inf(x); }
 
 /* sprintf 0x80004990: spills a0..a3 to its arg area and calls
  * fcvt(buf, fmt, &arg2) — the ROM's BSD vsprintf (gen/vsprintf.c). Here the
@@ -123,12 +137,12 @@ s32 pp_shim_sprintf(int n, const char *sig, const PPArg *args)
 }
 
 /* libultra __sinf 0x80008730 / __cosf 0x800088F0 -> game/physics */
-static PPRet t_sinf(const PPArg *a) { PPRet r; memset(&r, 0, sizeof r); r.f = nat_rom_sinf(a[0].v.f); return r; }
-static PPRet t_cosf(const PPArg *a) { PPRet r; memset(&r, 0, sizeof r); r.f = nat_rom_cosf(a[0].v.f); return r; }
+static PPRet t_sinf(const PPArg *a) { PPRet r; memset(&r, 0, sizeof r); r.f = nat_sinf(a[0].v.f); return r; }
+static PPRet t_cosf(const PPArg *a) { PPRet r; memset(&r, 0, sizeof r); r.f = nat_cosf(a[0].v.f); return r; }
 /* libm sqrtf 0x8000E3C0: the ROM body is `jr ra; sqrt.s f0, f12` (16 bytes incl. 2 nops), one
  * IEEE single-precision square root. Callers: s3d_emitter_calc (wave2/musyx override pp_call) and
  * inline jal sites in the game image (core12). */
-static PPRet t_sqrtf(const PPArg *a) { PPRet r; memset(&r, 0, sizeof r); r.f = sqrtf(a[0].v.f); return r; }
+static PPRet t_sqrtf(const PPArg *a) { PPRet r; memset(&r, 0, sizeof r); r.f = nat_sqrtf(a[0].v.f); return r; }
 
 /* ======================================================================
  * class 'a' — scheduler / VI time (asm lib_1050, not byte-matched C)
@@ -367,7 +381,7 @@ static PPRet h_pfsdelete(const PPArg *a) { (void)a; return hw(0x8000A520u,
  * register. It reports SP_STATUS_HALT (1): halted, never YIELDED (0x100) or TASKDONE (0x80), as the host's
  * osSpTaskYielded assumes (tasks complete atomically). Batch 14. */
 static PPRet h_spgetstatus(const PPArg *a) { (void)a; return hw(0x8000D2A0u,
-    "__osSpGetStatus (inventory bzero_alt): SP_STATUS_REG hardware — returns SP_STATUS_HALT=1", 1); }
+    "__osSpGetStatus (inventory bzero_alt): SP_STATUS_REG hardware — returns SP_STATUS_HALT=1", nat_sp_status()); }
 
 #define INFO(var, nm, addr, sig, ret, fn, org) \
     static const PPPortInfo var = { nm, addr, sig, ret, 32, fn, org };
