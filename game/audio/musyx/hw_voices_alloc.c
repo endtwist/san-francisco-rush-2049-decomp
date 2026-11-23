@@ -21,16 +21,19 @@ void pp_shim_bzero(u32 p, s32 n);   /* runtime/shims/shims.c */
 
 void pp_hw_voices_alloc(u16 count, u32 frequency);
 
+u32 hw_voice_heap_block;   /* the heap block of the voice records (hw_voices_free frees it) */
+
 void pp_hw_voices_alloc(u16 count, u32 frequency)
 {
     u16 i;
     hw.voice_count = count;
-    hw.voice_block = MX_PTR(AudioState, mx_alloc(hw.voice_count * 104u, 0));
+    MX_CHECK_COUNT(hw.voice_count, audio_voices);
+    hw_voice_heap_block = mx_alloc(hw.voice_count * 104u, 0);   /* the heap block the original takes (its place in the heap stays); the records are the array audio_voices */
+    hw.voice_block = audio_voices;
     hw.voice_slots = hw.voice_block;
     hw.sfd_buffer_index = 0;
     for (i = 0; i < hw.voice_count; i++) {
         AudioState *voice = hw.voice_block + i;
-        assert(voice == &audio_voices[i]);
         voice->active = 0;
         voice->changed = 0;
         voice->bit_index = 255;

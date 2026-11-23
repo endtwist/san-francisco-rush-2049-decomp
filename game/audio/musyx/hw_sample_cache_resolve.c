@@ -13,9 +13,9 @@
  * pp_hw_sample_cache_take_line(). Every load appends a 12-byte {length, ROM
  * source, RAM destination} request to the PI request list. One piece gives
  * {ram1, len1, 0}; two pieces are ordered by ROM address. A request is
- * assumed to need at most two pieces.
+ * assumed to need at most two pieces; longer ones keep their pieces in the ROM frame's overlapping tables (see PIECE_SRC below).
  *
- * Native: the cache lines are heap_8010FC80_6144 records linked by real pointers (head_038358, tail, unk_8003835C), the request list the PiRequest
+ * Native: the cache lines are CacheLine (heap_8010FC80_6144) records linked by real pointers (head_038358, tail, unk_8003835C), the request list the PiRequest
  * array recs, `out` an AudioPieces, the pieces of the call three local arrays. The tag, the ROM base of a line and the request offset are
  * SampleSource words (nl_samplebank.h), compared and added to, never read as addresses; the buffer of a line (unk_14) is the RAM address the
  * piece reports, which the sound frame command still carries as a word. Each load is one dma_call: the data-cache hint of the original (the
@@ -25,18 +25,20 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
+#include "native/nat_bounds.h"
 #include "native/nat_stage.h"
 #include "native/nat_audio_types.h"
 
+typedef heap_8010FC80_6144 CacheLine;   /* a 0x600-byte line of the sample cache: ROM base, tag, bytes filled, RAM buffer, links */
+
 void pp_hw_sample_cache_resolve(AudioPieces *out, u32 a1, u32 a2, u32 tag);
-heap_8010FC80_6144 *pp_hw_sample_cache_take_line(u32 tag);
+CacheLine *pp_hw_sample_cache_take_line(u32 tag);
 
 /* One PI request: the data-cache hint with the running counter (+0xC), then the request {length, source, destination} at recs[nrec], nrec++. */
 static void dma_request(u32 length, u32 source, u32 destination)
 {
     PiRequest *request;
     counter = counter + 0xC;
-    (void)0;
     request = &recs[nrec];
     request->src = source;
     request->length = length;
@@ -44,9 +46,19 @@ static void dma_request(u32 length, u32 source, u32 destination)
     nrec = (u16)(nrec + 1);
 }
 
-static heap_8010FC80_6144 *take_line(u32 tag)
+/* The pieces found so far. The ROM function keeps them in one stack area of 4-byte entries starting at +0x5C of its frame: the source of piece n at
+ * +0x5C + 4n, its length at +0x64 + 4n, its RAM address at +0x6C + 4n. The three tables therefore overlap from the third piece on (source 2 is
+ * length 0, source 3 is length 1, length 2 and source 4 are RAM 0, ...); a request of at most two pieces never sees it, a longer one reads and writes
+ * the shared words exactly as the ROM does. Entry n of the frame words is addressed through these macros; the area ends where the ROM keeps its
+ * saved result pointer (+0x80), so a sixth piece (RAM 5) would overwrite that pointer in the ROM and is a fault here. */
+#define PIECE_FRAME_WORDS 9
+#define PIECE_SRC(n) NAT_AT(frame, (n))
+#define PIECE_LEN(n) NAT_AT(frame, 2 + (n))
+#define PIECE_RAM(n) NAT_AT(frame, 4 + (n))
+
+static CacheLine *take_line(u32 tag)
 {
-    heap_8010FC80_6144 *line;
+    CacheLine *line;
     line = pp_hw_sample_cache_take_line(tag);
     return line;
 }
@@ -59,11 +71,9 @@ void pp_hw_sample_cache_resolve(AudioPieces *out, u32 a1, u32 a2, u32 tag)
     u32 left = a2;
     u32 skip;
     u32 count = 0;           /* pieces found */
-    u32 piece_ram[4] = { 0 };
-    u32 piece_src[4] = { 0 };
-    u32 piece_len[4] = { 0 };
-    heap_8010FC80_6144 *line;
-    heap_8010FC80_6144 *older;
+    u32 frame[PIECE_FRAME_WORDS] = { 0 };   /* the three piece tables share one stack area, as in the ROM function */
+    CacheLine *line;
+    CacheLine *older;
     for (line = head_038358; line != NULL; line = older) {
         u32 base;
         older = line->prev_node;
@@ -85,8 +95,8 @@ void pp_hw_sample_cache_resolve(AudioPieces *out, u32 a1, u32 a2, u32 tag)
             }
         }
         if (line != head_038358) {                          /* move to the front */
-            heap_8010FC80_6144 *newer = line->next_node;
-            heap_8010FC80_6144 *prev = line->prev_node;
+            CacheLine *newer = line->next_node;
+            CacheLine *prev = line->prev_node;
             if (newer != NULL)
                 newer->prev_node = prev;
             if (prev != NULL)
@@ -101,25 +111,25 @@ void pp_hw_sample_cache_resolve(AudioPieces *out, u32 a1, u32 a2, u32 tag)
         base = line->sample_start;
         if (start < base) {                                 /* line covers the request's tail */
             u32 len;
-            piece_ram[count] = line->unk_14;
-            piece_src[count] = line->sample_start;
+            PIECE_RAM(count) = line->unk_14;
+            PIECE_SRC(count) = line->sample_start;
             len = left - line->sample_start + start;
-            piece_len[count] = len;
+            PIECE_LEN(count) = len;
             count++;
             left -= len;
         } else if (base + line->sample_end < start + left) { /* line covers the request's front */
             u32 len;
-            piece_ram[count] = line->unk_14 + start - base;
-            piece_src[count] = start;
+            PIECE_RAM(count) = line->unk_14 + start - base;
+            PIECE_SRC(count) = start;
             len = line->sample_start + line->sample_end - start;
-            piece_len[count] = len;
+            PIECE_LEN(count) = len;
             count++;
             left -= len;
             start = line->sample_start + line->sample_end;
         } else {                                            /* request inside the line */
-            piece_ram[count] = line->unk_14 + start - base;
-            piece_src[count] = start;
-            piece_len[count] = left;
+            PIECE_RAM(count) = line->unk_14 + start - base;
+            PIECE_SRC(count) = start;
+            PIECE_LEN(count) = left;
             count++;
             left = 0;
             break;
@@ -139,19 +149,19 @@ void pp_hw_sample_cache_resolve(AudioPieces *out, u32 a1, u32 a2, u32 tag)
                 u32 len;
                 line->sample_end = 0x600u;
                 dma_request(0x600u, line->sample_start, line->unk_14);
-                piece_ram[count] = line->unk_14 + skip;
-                piece_src[count] = line->sample_start + skip;
+                PIECE_RAM(count) = line->unk_14 + skip;
+                PIECE_SRC(count) = line->sample_start + skip;
                 len = 0x600u - skip;
-                piece_len[count] = len;
+                PIECE_LEN(count) = len;
                 count++;
                 start = line_start + 0x600u;
                 left -= len;
             } else {
                 line->sample_end = (end_in_line + 0xFFu) & ~0xFFu;
                 dma_request(line->sample_end, line->sample_start, line->unk_14);
-                piece_ram[count] = line->unk_14 + skip;
-                piece_src[count] = line->sample_start + skip;
-                piece_len[count] = left;
+                PIECE_RAM(count) = line->unk_14 + skip;
+                PIECE_SRC(count) = line->sample_start + skip;
+                PIECE_LEN(count) = left;
                 count++;
                 left = 0;
             }
@@ -159,18 +169,18 @@ void pp_hw_sample_cache_resolve(AudioPieces *out, u32 a1, u32 a2, u32 tag)
         } while (left != 0);
     }
     if (count == 1) {
-        out->ram[0] = piece_ram[0];
-        out->len[0] = (u16)piece_len[0];
+        out->ram[0] = PIECE_RAM(0);
+        out->len[0] = (u16)PIECE_LEN(0);
         out->len[1] = 0;
-    } else if (piece_src[0] < piece_src[1]) {
-        out->ram[0] = piece_ram[0];
-        out->ram[1] = piece_ram[1];
-        out->len[0] = (u16)piece_len[0];
-        out->len[1] = (u16)piece_len[1];
+    } else if (PIECE_SRC(0) < PIECE_SRC(1)) {
+        out->ram[0] = PIECE_RAM(0);
+        out->ram[1] = PIECE_RAM(1);
+        out->len[0] = (u16)PIECE_LEN(0);
+        out->len[1] = (u16)PIECE_LEN(1);
     } else {
-        out->ram[0] = piece_ram[1];
-        out->ram[1] = piece_ram[0];
-        out->len[0] = (u16)piece_len[1];
-        out->len[1] = (u16)piece_len[0];
+        out->ram[0] = PIECE_RAM(1);
+        out->ram[1] = PIECE_RAM(0);
+        out->len[0] = (u16)PIECE_LEN(1);
+        out->len[1] = (u16)PIECE_LEN(0);
     }
 }

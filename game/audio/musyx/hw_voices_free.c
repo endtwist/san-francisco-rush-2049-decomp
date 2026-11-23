@@ -11,11 +11,12 @@
 #include "native/nat.h"
 
 void pp_hw_voices_free(void);
+extern u32 hw_voice_heap_block;   /* hw_voices_alloc.c */
 
 void pp_hw_voices_free(void)
 {
     mx_free_word(hw.sfd_buffer0);
     mx_free_word(hw.sfd_buffer1);
-    mx_free(hw.voice_block);
+    mx_free_word(hw_voice_heap_block);
     mx_free_word(hw.work_buffer);
 }

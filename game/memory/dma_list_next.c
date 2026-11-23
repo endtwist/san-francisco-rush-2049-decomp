@@ -9,6 +9,8 @@
  * entry, completing into the DMA thread's queue, and returns 1. When the list
  * is exhausted it returns 0 without starting anything.
  *
+ * A request whose source word is not in the cartridge segment (top nibble not 0xB) reads nothing: its destination is zero-filled.
+ *
  * ROM: 0x8008ABE4 (144 bytes)
  */
 #include "pp_rt.h"
@@ -43,7 +45,11 @@ s32 pp_dma_list_next(void)
         pi_request.hdr.retQueue = nat_queue(NAT_Q_DMA);
         pi_request.devAddr = request->src;
         pi_request.size = request->length;
-        if (boot_res_pi_read_n64(request->src & 0x0FFFFFFFu, nat_map_host(request->dst), request->length) != 0)
+        if ((request->src & 0xF0000000u) != 0xB0000000u) {
+            /* a source word that names no cartridge address (a sample whose directory word never received the bank's base, 0x100 for the
+             * codebook of sample 0): no device answers the read, the destination reads as zeros */
+            memset(nat_map_host(request->dst), 0, request->length);
+        } else if (boot_res_pi_read_n64(request->src & 0x0FFFFFFFu, nat_map_host(request->dst), request->length) != 0)
             gc_fatal("dma_list_next: cartridge range 0x%06X..0x%06X (%u bytes) is not served", request->src & 0x0FFFFFFFu,
                      (request->src & 0x0FFFFFFFu) + request->length, request->length);
         osSendMesg(nat_queue(NAT_Q_DMA), &pi_request, OS_MESG_NOBLOCK);
@@ -51,11 +57,3 @@ s32 pp_dma_list_next(void)
     }
     return 0;
 }
-
-PPRet pp_thunk_dma_list_next(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_dma_list_next();
-    return r;
-}
-const PPPortInfo pp_info_dma_list_next = { "dma_list_next", 0x8008ABE4u, "", 'i', 32, pp_thunk_dma_list_next, 'g' };

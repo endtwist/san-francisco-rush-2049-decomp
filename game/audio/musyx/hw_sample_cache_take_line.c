@@ -12,10 +12,12 @@
 #include "pp_rt.h"
 #include "native/types.h"
 
-heap_8010FC80_6144 *pp_hw_sample_cache_take_line(u32 tag);
+typedef heap_8010FC80_6144 CacheLine;   /* a line of the sample cache (hw_sample_cache_resolve.c) */
+
+CacheLine *pp_hw_sample_cache_take_line(u32 tag);
 
 /* Appends a node at the most recently used end of the line list (head_038358) */
-static void line_append_recent(heap_8010FC80_6144 *node)
+static void line_append_recent(CacheLine *node)
 {
     if (head_038358 == NULL) {
         node->next_node = tail;
@@ -33,10 +35,10 @@ static void line_append_recent(heap_8010FC80_6144 *node)
 
 /* Takes a line: the first node of the free list, or, with the free list empty, the least recently used line (the tail). Either way the node
  * ends up at the recent end of the list. `tag` is not used. */
-heap_8010FC80_6144 *pp_hw_sample_cache_take_line(u32 tag)
+CacheLine *pp_hw_sample_cache_take_line(u32 tag)
 {
     (void)tag;
-    heap_8010FC80_6144 *node;
+    CacheLine *node;
     if (unk_8003835C != NULL) {
         node = unk_8003835C;
         unk_8003835C = node->next_node;
