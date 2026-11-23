@@ -1,16 +1,12 @@
-/* tools/gate/standalone_drive.c — DEVELOPMENT / validation tool:
- * the app's venue start (gcb_standalone_start, same library + GameCoreBridge as the
- * app) then N ticks of gcb_step (input + race + AI, the app's flags) with A held
- * from tick --gas-from, printing every 2nd tick the game state 0x801174B4 and the
- * player car's velocity / position (0x8014A250 + 0x220 / + 0x22C) in the format of
- * the emulator's PEEK lines (tools/gate/emu/capture_venue.py --drive), so that the
- * first seconds after the first race frame can be compared with the ROM.
+/* tools/gate/standalone_drive.c — DEVELOPMENT / validation tool: the app's venue start (gcb_boot_quickstart: the game's menus driven by pad presses
+ * up to the first race frame; same library + GameCoreBridge as the app) then N race ticks (one VI field each) with A held from tick --gas-from,
+ * printing every 2nd tick the game state and the player car's velocity / position (typed accessors: gcb_game_state, gcb_car) in the layout of the
+ * emulator's PEEK lines (tools/gate/emu/capture_venue.py --drive: state, vx vy vz, px py pz), so that the first seconds after the first race frame
+ * can be compared with the ROM.
  * usage: standalone_drive --resources DIR --venue V [--car C] [--ticks N] [--gas-from T] */
-#include "gcb.h"
-#include <stdio.h>
+#include "gcb_drive.h"
 #include <stdlib.h>
 #include <string.h>
-#include <unistd.h>
 
 int main(int argc, char **argv)
 {
@@ -25,20 +21,16 @@ int main(int argc, char **argv)
         else { fprintf(stderr, "standalone_drive: unknown argument %s\n", argv[i]); return 2; }
     }
     if (!res) { fprintf(stderr, "standalone_drive: --resources DIR\n"); return 2; }
-    gcb_init();
-    gcb_resources_init(res);
-    GcbStandaloneReq rq; gcb_standalone_venue(venue, car, &rq);
-    GcbStandaloneInfo in;
-    if (gcb_standalone_start(res, &rq, &in) != 0) { printf("start failed: %s\n", in.error); return 1; }
-    int flags = GCB_STEP_INPUT | GCB_STEP_RACE | GCB_STEP_AI;
+    if (gd_open(res, venue, car) != 0) { printf("start failed\n"); return 1; }
+    if (gd_run_until_state(GD_STATE_RACE_FRAME, 3000) < 0) { printf("no race frame within 3000 fields\n"); return 1; }
+    int pc = gcb_player_car();
     for (int t = 0; t < ticks; t++) {
         if (t % 2 == 0) {
-            printf("TICK %4d state=0x%08X 8014A470:", t, gcb_ru32(0x801174B4u));
-            for (int k = 0; k < 6; k++) printf(" %08X", gcb_ru32(0x8014A470u + 4u * (unsigned)k));
-            printf("\n");
+            GcbCar c; gcb_car(pc, &c);
+            printf("TICK %4d state=0x%08X vel %.4f %.4f %.4f pos %.4f %.4f %.4f\n", t, gcb_game_state(), c.vel[0], c.vel[1], c.vel[2], c.pos[0], c.pos[1], c.pos[2]);
         }
         gcb_set_pad(0, t >= gas ? 0x8000 : 0, 0, 0);
-        gcb_step(flags);
+        gd_tick(1);
     }
     printf("faults %ld\n", gcb_fault_count());
     fflush(stdout);

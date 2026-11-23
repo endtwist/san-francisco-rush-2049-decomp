@@ -39,8 +39,18 @@ long gcb_ai_skipped(void);     /* AI car updates skipped by the dev switch */
 int   gcb_num_cars(void);
 int   gcb_player_car(void);
 void  gcb_car(int i, GcbCar *out);
+/* the wreck chain of car i and its race record (crash byte, wreck state, respawn event / counter, selector, clock): the crash-test tools */
+typedef struct { int crash, wreck, respawnEvent, respawn, selected; float clock; } GcbWreck;
+void  gcb_car_wreck(int i, GcbWreck *out);
 /* teleport/orient a car (pos ft, M row-major), zero velocities */
 void  gcb_place_car(int i, const float pos[3], const float M[9]);
+
+/* the venue's road resource (dev tools, tools/xtrack): header counts (segments, grid, polygons, vertices, movers, vertex indices),
+ * a replacement block (copied; the tables are re-pointed as the game's own road loader does; 0 = swapped, -1 = block shorter than its header
+ * names) and the cars' ground caches cleared */
+int   gcb_road_header(uint16_t counts[6]);
+int   gcb_road_swap(const uint8_t *road, size_t len);
+void  gcb_road_clear_caches(void);
 
 /* race globals */
 float gcb_race_time(void);      /* record[player]+4 or race clock */

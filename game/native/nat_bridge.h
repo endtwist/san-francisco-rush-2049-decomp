@@ -32,8 +32,23 @@ uint32_t nat_bridge_sched_task_address(const void *sched_task);
 int nat_bridge_num_cars(void);                          /* cars in the race, 0..8 */
 int nat_bridge_player_car(void);                        /* car index of the first local player */
 void nat_bridge_car(int i, NatBridgeCar *o);
+/* the wreck chain of a car and its race record (the crash-test tools: crash byte, wreck state, respawn event, respawn counter, selector, clock) */
+typedef struct NatBridgeWreck {
+    int crash;              /* the car's crash byte */
+    int wreck;              /* the race record's wreck state */
+    int respawn_event;      /* the race record's respawn event */
+    int respawn;            /* the car's respawn counter */
+    int selected;
+    float clock;
+} NatBridgeWreck;
+void nat_bridge_wreck(int i, NatBridgeWreck *o);
 /* teleport / orient a car (pos feet, M row major), zero velocities */
 void nat_bridge_place_car(int i, const float pos[3], const float M[9]);
+/* the road resource of the venue: its header counts, a replacement block (tables re-pointed as the loader road_tables_init does; the block is copied
+ * and kept) and the cars' ground caches (grid leaf words, last wheel polygons, surface polygon) cleared */
+int nat_bridge_road_header(uint16_t counts[6]);         /* 0 when there is no road */
+int nat_bridge_road_swap(const uint8_t *road, size_t len);   /* 0 = swapped; -1 = block too small for its header */
+void nat_bridge_road_clear_caches(void);
 float nat_bridge_race_time(void);
 int nat_bridge_laps_to_win(void);
 void nat_bridge_set_laps_to_win(int n);
