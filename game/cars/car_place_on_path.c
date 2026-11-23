@@ -3,10 +3,10 @@
  * respawn point.
  *
  * mode 0 puts the car at a start position and sets its speed to 0.
- * With bit 3 of debug_flags set, it uses the section index at 0x80154348:
+ * With bit 3 of debug_flags set, it uses the section index:
  * takes the car's current and next section and the route point of its
  * player. In game_mode 4 or 6 it takes the position and orientation from
- * the start-slot record (section table 0x80151CE8, 80-byte entries, slots
+ * the start-slot record (the checkpoint table, 80-byte entries, slots
  * in the order 0, 2, 1, 3) and builds a normalised heading matrix.
  * Otherwise it uses the track point of the car's current section. mode 2
  * restores the saved position and saved speed. Other modes do nothing.
@@ -42,7 +42,7 @@ void car_place_on_path(s16 mode, Car *state, s32 callbackFlag, const RoadPointV 
     f32 *position = &state->resurrect_pos_x_66C;
     f32 *matrix = &state->resurrect_uvs_00;
     RoadView no_road = { 0, NULL };   /* car_orient_on_path reads the road descriptors only for a path of the arena (path >= 0) */
-    static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };   /* the data table at 0x8011418C */
+    static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };   /* the data table */
     s32 i;
     s32 index;
 

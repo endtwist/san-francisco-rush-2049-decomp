@@ -2,24 +2,23 @@
  * car_model_slot_init — resets a car slot record and gives it a data
  * buffer.
  *
- * Clears the 24-byte slot at 0x8013FEE0 + 24 * index (flag, active byte
+ * Clears the 24-byte slot of car_model_slots[index] (flag, active byte
  * 0, marker byte 0xFF, value 0x8000) and fills its data pointer (+20).
  * With a non-zero data pointer, that is used. Otherwise, when the
- * free-memory query (ROM 0x800BAF98) reports less than 512, the slot
+ * free-memory query reports less than 512, the slot
  * shares the buffer of the first earlier slot with the same car kind
- * (table 0x80153E88, byte +1) and copies that slot's three payload bytes;
+ * (byte +1 of that table) and copies that slot's three payload bytes;
  * when it reports 512 or more, allocates a new 512-byte block from the
  * heap.
  *
  * Native: the slots are car_model_slots[] (CarModelSlot, spec: flag, active, marker, value, data a CarModelBuf pointer; the table
- * starts at index -3, the sessions call with -3 .. 28, from 0x8013FE98), the car kinds slots[] (SlotStatus:
+ * starts at index -3, the sessions call with -3 .. 28), the car kinds slots[] (SlotStatus:
  * model, car_type, tune_3_, variant_4_); the free-memory query and the allocation are ports reached through the registry, the allocation's
  * address becomes the slot's pointer.
  *
  * ROM: 0x800BB02C (276 bytes)
  */
 #include "pp_rt.h"
-#include "rom_calls.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat.h"

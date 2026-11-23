@@ -46,7 +46,7 @@ static inline s16 ai_checkpoint_reach(const Checkpoint *c, s32 path)
     __builtin_trap();
 }
 
-/* the entries of ai_path_consts (the ROM float constants of the AI from 0x80124408) */
+/* the entries of ai_path_consts (the ROM float constants of the AI) */
 enum {
     AI_STEER_MIN_SPEED,        /* a car slower than this is not steered by the target */
     AI_SPEED_FLAG_UNIT,        /* a route point's speed byte times this is its speed */

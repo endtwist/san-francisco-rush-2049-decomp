@@ -2,13 +2,13 @@
  * audio_options_layout_measure — measures the audio options screen and
  * stores its box layout.
  *
- * Under the graphics lock (0x801461D0) it selects font 10 and measures the
+ * Under the graphics lock it selects font 10 and measures the
  * four option rows: the widest label (w0) from the label string table at
- * 0x8017A4F0, and the widest value text (w1) per row: rows 0-1 the fixed
- * strings at 0x8011F6E8/0x8011F6EC, row 2 fourteen
- * upper-cased strings (the 12 names at 0x80110030 plus two looked up
+ * the language table, and the widest value text (w1) per row: rows 0-1 the fixed
+ * strings of the layout record, row 2 fourteen
+ * upper-cased strings (the 12 names plus two looked up
  * elsewhere), row 3 two strings from the same table. Results go to
- * 0x80110650: [1] width = w0 + w1 + 10, [2] height = line height * rows,
+ * the layout record: [1] width = w0 + w1 + 10, [2] height = line height * rows,
  * [0] x = 160 - width / 2, [3] value column x = x + w0 + 5.
  *
  * ROM: 0x800D6E7C (852 bytes)
@@ -20,7 +20,6 @@
 #include "native/nat.h"
 #include "native/nat_buf.h"
 #include "native/nat_str.h"
-#include "rom_calls.h"
 #include "native/nat_lock_ids.h"
 s32 pp_text_width(const u8 *str, s16 maxlen);
 s32 pp_text_font_set(s32 selection);

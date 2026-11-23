@@ -10,7 +10,7 @@
  * ROM: 0x800DD4AC (2552 bytes)
  * Native: the slots are prompt_boxes[player * 2 + slot] (PromptBox: the pressed word at +32 and the held word at +36 are the two pad words the function
  * copies in); the three flag arguments are `s8 *` to the caller's bytes and the poll argument is a function pointer (NULL: none); the 1,768-byte frame is a
- * local byte array whose string buffers the text callees fill (nat_frame_local gives the harness the address its slot had); the language strings are entries
+ * local byte array whose string buffers the text callees fill; the language strings are entries
  * of the language tables (lang_text.strs / .strings / .header, nat_str.h), the joiners and the title format arrays of the main segment's data; the text, sound,
  * input and prompt-box callees and sprintf (nat_sprintf) are direct calls. The queue lock is the font lock (nat_lock_take). A player outside the four is a
  * fault (NAT_AT).
@@ -23,7 +23,6 @@
 #include "native/nat_str.h"
 #include "native/nat_stage.h"
 #include "native/nat_thunk.h"
-#include "rom_calls.h"
 #include "native/nat_lock_ids.h"
 
 typedef s32 (*NatPromptPollFn)(void);
@@ -156,7 +155,6 @@ void pp_prompt_box_update(s32 player, s8 *flag_a, s8 *flag_b, s8 *done, NatPromp
         }
     }
     memset(frame, 0, sizeof frame);
-    (void)nat_frame_local(frame, sizeof frame, FRAME, 0);
     slot->unk_20 = (s32)any_edge;
     slot->held = (s32)any_cur;
     font_locked(11);
@@ -278,7 +276,6 @@ void pp_prompt_box_update(s32 player, s8 *flag_a, s8 *flag_b, s8 *done, NatPromp
     default:
         break;
     }
-    nat_local_release(frame);
     *done = slot->busy;
     if (slot->busy != 0) {
         slot->mode = 0;

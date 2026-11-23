@@ -16,7 +16,6 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_stunt.h"
-#include "rom_calls.h"
 
 void pp_stunt_abort(s32 idx);
 

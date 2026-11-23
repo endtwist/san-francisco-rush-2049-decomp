@@ -4,16 +4,16 @@
  *
  * Measures the layout (audio_options_layout_measure). When any of the
  * debug_flags bits in the 0x7C03FFFE mask is set it also creates the
- * scene nodes for the twelve 64-byte records at 0x801102B4 that do not
+ * scene nodes for the twelve 64-byte records that do not
  * have one yet, sets their textures, prepares three 3x3 matrices (tilted
  * by a constant angle and scaled) with fixed positions, resets the
- * particle state, and builds the multi-blit descriptor 0x80110630; with no
+ * particle state, and builds the multi-blit descriptor; with no
  * flag set it builds a different two-element blit instead. Then it clears
- * the race state, copies the current selection (0x80146116) to 0x80110640
- * and, when 0x80110638 is 1 or 2, sends a sound command, sets the playback
- * speed from option 0x80146114 / 10 and registers the sync entry for the
+ * the race state, copies the current selection
+ * and, when the selected row is 1 or 2, sends a sound command, sets the playback
+ * speed from the music volume option / 10 and registers the sync entry for the
  * selected value (value 12 registers entry 6 with debug flags, otherwise
- * starts the selected music). Finally sets 0x8011062C = 1.
+ * starts the selected music). Finally marks the screen open.
  *
  * ROM: 0x800D71D0 (1124 bytes)
  * Native: records 0 to 7 are arr_801102B4[] and record 8 is the selector (audio_options), as in audio_options_anim; records 9 to 11 are the
@@ -32,7 +32,6 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/loaders/nl_objs.h"
-#include "rom_calls.h"
 void pp_view_records_reset_all(void);
 void pp_audio_options_layout_measure(void);
 SndCmdSlot *pp_snd_cmd_alloc(void);   /* audio/snd_cmd_alloc.c */
@@ -42,20 +41,17 @@ s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain); 
 void controller_and_player_input_clear(void);
 void pp_sync_entry_register(s32 arg0, s32 arg1);
 void pp_music_start_selected(s32 mode);
-#undef mat3_scale
 void mat3_scale(const f32 (*src)[3], f32 (*dst)[3], f32 scale);
-#undef mat3_tilt_x
 void mat3_tilt_x(f32 angle, f32 (*uv)[3]);
 void pp_snd_master_volume_queue(f32 blend, f32 amount, s32 first, s32 second);
 void pp_scene_node_tex_set(s16 node_index, const NlTexture *texture, s32 word);
 
-static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };   /* the 3x3 identity the ROM keeps at 0x8011418C */
-#undef NewMultiBlit
+static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };   /* the 3x3 identity matrix of the ROM data */
 
 Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits);
 void pp_view_frame_quads_create(void);
 
-/* the resource name of each entry of audio_options_res_names (0x80110290, 9 pointers into the data segment) */
+/* the resource name of each entry of audio_options_res_names */
 static const char *const res_name_text[9] = {
     "BUTTON_S3G1", "BUTTON_S1G1", "BUTTON_S2G1", "CURSORG1", "AB_BUTTONG1", "ARROW_BGG1", "ARROW_FGG1", "BAR_BGG1", "BAR_FGG1",
 };

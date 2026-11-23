@@ -29,11 +29,9 @@
 #include "native/nat_track_b6.h"
 #include "native/nat_thunk_b6.h"
 #include "native/nat_road_table.h"
-#include "rom_calls.h"
 
 extern void battle_player_reset(s32 player);   /* battle/battle_player_reset.c */
 
-#undef race_branch_remap
 
 void pp_respawn_node_select(Car *car, s32 *out_path, s32 *out_node);
 s32 (race_branch_remap)(s32 node, s32 pos, s32 *out_node, s32 *out_pos, s32 stop_typed);

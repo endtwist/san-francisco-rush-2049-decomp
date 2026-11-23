@@ -4,7 +4,7 @@
  * For each of the num_humans player records with a car (cars + 2056 * car), unless the walker is disabled
  * (walk_disable) or game state bit 8 is set, it runs car_pedal_input, car_steer_input and car_manual_gear_update, then sets the
  * car's byte +0x731 (map slot 9 held, off in race kind 2 or when frozen) and +0x732 (map slot 6 pressed this frame, off in race
- * kind 6 or when frozen). car_manual_gear_update (ROM 0x800E6AE8) is the gear step: reverse button forces gear -1, the gear
+ * kind 6 or when frozen). car_manual_gear_update is the gear step: reverse button forces gear -1, the gear
  * down/up buttons (map slots 4, 3) step within 1..4, and leaving reverse or gear 0 picks a gear from the car's speed
  * (thresholds 0x33, 0x51, 0x6F of speed / 4). car_steer_input and car_pedal_input here are static copies of the ports in
  * car_steer_input.c and car_pedal_input.c.
