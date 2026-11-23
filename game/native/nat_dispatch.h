@@ -51,8 +51,8 @@ typedef void (*NatPakNoteFn)(void *handle);                                   /*
     X(NAT_OH_MINES_OBJECT_HIT, 0x8010DCFCu, mines_object_hit) \
     X(NAT_OH_TARGET_HIT_STATIONARY_START, 0x8010DAF8u, target_hit_stationary_start) \
     X(NAT_OH_TARGET_HIT_TURN_START, 0x8010DBB8u, target_hit_turn_start) \
-    X(NAT_OH_ROM_8010D3C0, 0x8010D3C0u, rom_8010D3C0) \
-    X(NAT_OH_ROM_8010C7F4, 0x8010C7F4u, rom_8010C7F4)
+    X(NAT_OH_BATTLE_PICKUP_HANDLER, 0x8010D3C0u, battle_pickup_handler) \
+    X(NAT_OH_BATTLE_MINE_TRIGGER, 0x8010C7F4u, battle_mine_trigger)
 #define NAT_PAK_ERROR_TARGETS(X) \
     X(NAT_PE_PAK_ERROR_BOX, 0x800DE20Cu, pak_error_box)
 #define NAT_PAK_NOTE_TARGETS(X) \

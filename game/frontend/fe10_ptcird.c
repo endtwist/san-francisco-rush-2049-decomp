@@ -41,10 +41,10 @@ void title_pos_calc(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *xy)
 /* the ui_box_move of game/frontend: a box is five blits */
 void pp_ui_box_move_record(const UiBox *box, s32 x1, s32 y1, s32 x2, s32 y2);   /* ui_box_move.c */
 /* the message lines of the circuit screen (fe10_ptcir.c): the buffer is filled with one text line for player p */
-void fe_cir_str_908(u8 *buf, s32 p);
-void fe_cir_str_988(u8 *buf, s32 p);
-void fe_cir_str_a28(u8 *buf);
-void fe_cir_str_ae0(u8 *buf);
+void fe_cir_points_text(u8 *buf, s32 p);
+void fe_cir_standing_text(u8 *buf, s32 p);
+void fe_cir_races_left_text(u8 *buf);
+void fe_cir_race_number_text(u8 *buf);
 s32 fe_cir_draw(u32 blit);
 void fe_cir_standings(void);
 
@@ -290,7 +290,7 @@ s32 fe_cir_draw(u32 blit)
             w = max_w(w, buf);
             s5 = msg_line(buf, s5);
             w = (s16)w;
-            fe_cir_str_908(buf, 0);
+            fe_cir_points_text(buf, 0);
             w = max_w(w, buf);
             s5 = msg_line(buf, s5);
             msg_box(w, 0x95, s5);
@@ -337,11 +337,11 @@ s32 fe_cir_draw(u32 blit)
                     text_at(centre_x(buf, SCREEN_CENTRE), 0x81, buf);
                     s5 = line_h() + 0x81;
                     w = (s16)w;
-                    fe_cir_str_ae0(buf);
+                    fe_cir_race_number_text(buf);
                     w = max_w(w, buf);
                     s5 = msg_line(buf, s5);
                     w = (s16)w;
-                    fe_cir_str_a28(buf);
+                    fe_cir_races_left_text(buf);
                     w = max_w(w, buf);
                     s5 = msg_line(buf, s5);
                 } else {
@@ -351,11 +351,11 @@ s32 fe_cir_draw(u32 blit)
                     s5 = line_h() + 0x81;
                 }
                 s5 += line_h();
-                fe_cir_str_988(buf, 0);
+                fe_cir_standing_text(buf, 0);
                 w = max_w(w, buf);
                 s5 = msg_line(buf, s5);
                 w = (s16)w;
-                fe_cir_str_908(buf, 0);
+                fe_cir_points_text(buf, 0);
                 w = max_w(w, buf);
                 s5 = msg_line(buf, s5);
                 msg_box(w, 0x7D, s5);

@@ -2350,6 +2350,10 @@ def emit_report(M):
                  % (P['before'], P['after'], P['ph_before'], P['ph_after'], P['structs_before'], P['structs_after'], P['roots_before'], P['roots_after'], P['roots_collapsed'], P['raw_runs'], P['root_bytes']))
         L.append('  - member pass: %d placeholder members no code uses collapsed into %d pads `_pad_0x<offset>` (%d holes of %d bytes between them joined); %d of the pads remain after the globals pass; %d union alternatives dropped, %d promoted to the member, %d union carriers renamed to a pad name, %d nested members collapsed'
                  % (P['members_collapsed'], P['pads'], P['holes_joined'], P['hole_bytes_joined'], P['pads_final'], P['alts_dropped'], P['promoted'], P['carriers'], P['nested_collapsed']))
+    N = R.get('names')
+    if N:
+        L.append('- names (tools/native/names/rename.tsv, applied before the prune pass; every old name and what it is now: names/applied.tsv): %d globals, %d struct types, %d members renamed; %d struct types merged into an identical type, %d globals merged into the block over the same record'
+                 % (N.get('root', 0), N.get('type', 0), N.get('field', 0), R.get('names_merged', (0, 0))[0], R.get('names_merged', (0, 0))[1]))
     L.append('')
     L.append('## Coverage of the access trace (tools/refactor/data/access_trace.tsv.gz: every address a port touched in the 22 sessions; measured before the prune pass)')
     t, tt = R.get('touched', 0), R.get('touched_typed', 0)
@@ -2663,6 +2667,7 @@ def apply_names(M):
         if not st.native_size:
             layout_struct(st, names)
     M.report['names'] = dict(collections.Counter(k for k, o, n in applied if k != 'sid'))
+    M.report['names_merged'] = (len(tmerge), len(merges))
     M.report['applied'] = applied
 
 

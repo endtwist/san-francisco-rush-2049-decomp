@@ -192,10 +192,10 @@ addr	name	sig	ret	origin	tier
 0x8039BE48	fe_cir_setup		v	A	hand
 0x8039C140	fe_cir_screen		v	A	hand
 0x8039B120	unl_circuit_progress		v	A	hand
-0x8039B908	fe_cir_str_908	ii	v	A	hand
-0x8039B988	fe_cir_str_988	ii	v	A	hand
-0x8039BA28	fe_cir_str_a28	i	v	A	hand
-0x8039BAE0	fe_cir_str_ae0	i	v	A	hand
+0x8039B908	fe_cir_points_text	ii	v	A	hand
+0x8039B988	fe_cir_standing_text	ii	v	A	hand
+0x8039BA28	fe_cir_races_left_text	i	v	A	hand
+0x8039BAE0	fe_cir_race_number_text	i	v	A	hand
 0x8039B214	fe_cir_code_input		v	A	hand
 0x800B438C	pause_msg_box_update		v	h	hand
 0x80104704	highscore_name_entry_draw	i	v	h	hand

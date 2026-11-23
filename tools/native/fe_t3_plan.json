@@ -1972,7 +1972,7 @@
    "translation_lines": 44,
    "native": {
     "file": "game/frontend/fe10_ptcir.c",
-    "function": "fe_cir_str_908",
+    "function": "fe_cir_points_text",
     "origin": "A",
     "via": "PPPortInfo",
     "emulated_memory_marks": 208
@@ -1994,7 +1994,7 @@
    "translation_lines": 50,
    "native": {
     "file": "game/frontend/fe10_ptcir.c",
-    "function": "fe_cir_str_988",
+    "function": "fe_cir_standing_text",
     "origin": "A",
     "via": "PPPortInfo",
     "emulated_memory_marks": 208
@@ -2016,7 +2016,7 @@
    "translation_lines": 60,
    "native": {
     "file": "game/frontend/fe10_ptcir.c",
-    "function": "fe_cir_str_a28",
+    "function": "fe_cir_races_left_text",
     "origin": "A",
     "via": "PPPortInfo",
     "emulated_memory_marks": 208
@@ -2038,7 +2038,7 @@
    "translation_lines": 54,
    "native": {
     "file": "game/frontend/fe10_ptcir.c",
-    "function": "fe_cir_str_ae0",
+    "function": "fe_cir_race_number_text",
     "origin": "A",
     "via": "PPPortInfo",
     "emulated_memory_marks": 208

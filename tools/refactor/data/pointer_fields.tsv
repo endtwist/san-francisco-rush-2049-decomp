@@ -483,13 +483,13 @@ via	offset	acc	sites	hints	functions
 *[0x8017A4EC]	94	u16	3		fe_pak_draw_notes@0x803A7180
 *[0x8017A4EC]	102	u16	1		fe_records_page@0x803AD57C
 *[0x8017A4EC]	104	u16	1		fe_records_page@0x803AD57C
-*[0x8017A4EC]	108	u16	3		fe_cir_draw@0x803A5948;fe_cir_str_988@0x8039B988;rs_race_draw@0x80100E58
+*[0x8017A4EC]	108	u16	3		fe_cir_draw@0x803A5948;fe_cir_standing_text@0x8039B988;rs_race_draw@0x80100E58
 *[0x8017A4EC]	110	u16	2		postrace_screen_draw@0x80105480;hud_finish_panel_anim@0x80105EA8
 *[0x8017A4EC]	112	u16	6		pause_panel_setup@0x800B4FB0;battle_round_text_draw@0x8010B5D0;pause_menu_draw@0x8010B7FC;msg_box_draw@frontend/fe10_ptend.c
 *[0x8017A4F0]	-28	u32	1		fe_md_panel@0x803A7B58
 *[0x8017A4F0]	-12	u32	3		b_80392894_stunt_hud@battle/src/battle_hud2.c;stunt_results_draw@frontend/fe10_ptend.c
 *[0x8017A4F0]	0	s32	3	16:.unk10,12:.unkC	prompt_box_update@0x800DD4AC
-*[0x8017A4F0]	0	u32	92	16:MenuAssets.values,12:MenuAssets.header,32:ResourceHeader.string_offset	prompt_box_title_two_options_draw@0x800DCDF4;box@frontend/fe10_video.c;audio_options_layout_measure@0x800D6E7C;fe_cd_labels@0x803A4340;fe_cd_names@0x803A44FC;fe_cir_draw@0x803A5948;fe_cir_str_988@0x8039B988;fe_md_9088@0x803A9088 (+41)
+*[0x8017A4F0]	0	u32	92	16:MenuAssets.values,12:MenuAssets.header,32:ResourceHeader.string_offset	prompt_box_title_two_options_draw@0x800DCDF4;box@frontend/fe10_video.c;audio_options_layout_measure@0x800D6E7C;fe_cd_labels@0x803A4340;fe_cd_names@0x803A44FC;fe_cir_draw@0x803A5948;fe_cir_standing_text@0x8039B988;fe_md_9088@0x803A9088 (+41)
 *[0x8017A4F0]	4	s32	3	16:.unk10,12:.unkC	prompt_box_update@0x800DD4AC
 *[0x8017A4F0]	4	u32	11		box@frontend/fe10_video.c;audio_options_layout_measure@0x800D6E7C;fe_md_9088@0x803A9088;fe_pak_draw_delete@0x803A6F2C;fe_pak_draw_notes@0x803A7180;pause_confirm_draw@0x8010B9C8;ghost_save_draw@frontend/fe10_ptu.c;video_options_names_layout@0x800B8650
 *[0x8017A4F0]	8	u32	1		row_value@frontend/fe10_trackdraw.c
@@ -517,7 +517,7 @@ via	offset	acc	sites	hints	functions
 *[0x803BA800]	0	u32	13		fe_rec_records_input@0x8039338C;fe_rec_screen@0x80394058;fe_records_counts@0x803ACD5C;fe_records_p7@0x803AC7F4;fe_records_p8@0x803AC54C;fe_records_p9@0x803ABEC8;fe_records_page@0x803AD57C;rec_block@frontend/fe10_ptpg.c (+2)
 *[0x803BAD90]	4	u8	7		fe_cir_setup@0x8039BE48;fe_cir_unl_progress@0x8039B120;unl_circuit_progress@0x8039B120
 *[0x803BAD90]	8	s8	11		fe_cir_draw@0x803A5948;fe_cir_unl_progress@0x8039B120;unl_circuit_progress@0x8039B120
-*[0x803BAD90]	9	s8	15		fe_cir_code_input@0x8039B214;fe_cir_draw@0x803A5948;fe_cir_screen@0x8039C140;fe_cir_setup@0x8039BE48;fe_cir_standings@0x803A5658;fe_cir_str_a28@0x8039BA28;fe_cir_str_ae0@0x8039BAE0;fe_cir_unl_progress@0x8039B120 (+1)
+*[0x803BAD90]	9	s8	15		fe_cir_code_input@0x8039B214;fe_cir_draw@0x803A5948;fe_cir_screen@0x8039C140;fe_cir_setup@0x8039BE48;fe_cir_standings@0x803A5658;fe_cir_races_left_text@0x8039BA28;fe_cir_race_number_text@0x8039BAE0;fe_cir_unl_progress@0x8039B120 (+1)
 *[computed]	-4294965507	s8	1		circuit_code_build@0x800F42C8
 *[computed]	-2	u16	5	44:internal_state.head,52:internal_state.hash_size,8:PaletteAnimation20.step	deflate_mem@0x800AAE68;tex_anim_update@0x800BD2C8;tex_anim_update@objects/texanim.c
 *[computed]	0	f32	25	0:CamKey.pos,28:CamScene.keys,12:CamCtl.idx	anim_path_position@objects/anim_path.c;anim_path_reset@objects/anim_path.c;anim_state_update@0x8008D93C;att_pos@0x800C04CC;anim_path_reset@0x800C085C;anim_object_start@0x800C1604;car_exhaust_flames_update@0x800930A4;forces2@0x800E1C30 (+9)

@@ -2021,11 +2021,11 @@ fe_cir_setup	frontend/fe10_ptcir.c	SETUP	heap_800CA3B4_200576	1.00	1	1	0	trace
 fe_cir_setup	frontend/fe10_ptcir.c	YESNO	heap_800CA3B4_200576	1.00	1	1	0	trace	
 fe_cir_setup	frontend/fe10_ptcir.c	fp	stack	1.00	0	1	0	trace	
 fe_cir_setup	frontend/fe10_ptcir.c	v0	ghost+49188	1.00	3	1	0	trace	
-fe_cir_str_908	frontend/fe10_ptcir.c	buf	heap_80097798_12864	1.00	0	1	0	propagated	
-fe_cir_str_988	frontend/fe10_ptcir.c	buf	heap_80097798_12864	1.00	0	1	0	propagated	
-fe_cir_str_988	frontend/fe10_ptcir.c	t	heap_80097798_12864	1.00	0	1	0	propagated	
-fe_cir_str_a28	frontend/fe10_ptcir.c	buf	heap_80097798_12864	1.00	0	1	0	propagated	
-fe_cir_str_ae0	frontend/fe10_ptcir.c	buf	heap_80097798_12864	1.00	0	1	0	propagated	
+fe_cir_points_text	frontend/fe10_ptcir.c	buf	heap_80097798_12864	1.00	0	1	0	propagated	
+fe_cir_standing_text	frontend/fe10_ptcir.c	buf	heap_80097798_12864	1.00	0	1	0	propagated	
+fe_cir_standing_text	frontend/fe10_ptcir.c	t	heap_80097798_12864	1.00	0	1	0	propagated	
+fe_cir_races_left_text	frontend/fe10_ptcir.c	buf	heap_80097798_12864	1.00	0	1	0	propagated	
+fe_cir_race_number_text	frontend/fe10_ptcir.c	buf	heap_80097798_12864	1.00	0	1	0	propagated	
 fe_cir_unl_progress	frontend/fe10_ptcir.c	KIND0	heap_800CA3B4_200576	1.00	1	1	0	trace	
 fe_cir_unl_progress	frontend/fe10_ptcir.c	KIND1	heap_800CA3B4_200576	1.00	1	1	0	trace	
 fe_cir_unl_progress	frontend/fe10_ptcir.c	PROG	heap_800CA3B4_200576	1.00	1	1	0	trace	

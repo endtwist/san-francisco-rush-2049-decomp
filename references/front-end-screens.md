@@ -146,7 +146,7 @@ The definition table holds the first string index of each menu as a u16 at a fix
 | +0x58 | 304-308 | difficulty (BEGINNER ...) | `fe_cir_draw`, `fe_records_p10`, `fe_records_page` |
 | +0x64 | 330-333 | totals | `fe_records_list` 0x803AA3D8 |
 | +0x68 | 335-348 | RACE STATS | `fe_records_page` 0x803AD57C |
-| +0x6C | 350-356 | results (1ST ...) | `fe_cir_str_988`, `fe_cir_draw` |
+| +0x6C | 350-356 | results (1ST ...) | `fe_cir_standing_text`, `fe_cir_draw` |
 | +0x70 | 362-371 | PAUSED | |
 
 Car names come from the pointer table 0x80110D70, indexed in car-select order.

@@ -436,8 +436,8 @@ static PPRet t_msg(const PPArg *a) { RET0; (void)a; msg_box_draw(); return r; }
 static PPRet t_hs(const PPArg *a) { RET0; hs_entry_draw((s32)a[0].v.i); return r; }
 static PPRet t_stunt(const PPArg *a) { RET0; (void)a; stunt_results_draw(); return r; }
 static PPRet t_battle(const PPArg *a) { RET0; (void)a; battle_results_draw(); return r; }
-static const PPPortInfo e_800B438C = { "pause_msg_box_update", 0x800B438Cu, "", 'v', 32, t_msg, 'h' };
-static const PPPortInfo e_80104704 = { "highscore_name_entry_draw", 0x80104704u, "i", 'v', 32, t_hs, 'h' };
-static const PPPortInfo e_80102448 = { "results_stunts_table_draw", 0x80102448u, "", 'v', 32, t_stunt, 'h' };
-static const PPPortInfo e_80101904 = { "results_standings_battle_draw", 0x80101904u, "", 'v', 32, t_battle, 'h' };
-const PPPortInfo *const fe10_ptend_entries[] = { &e_800B438C, &e_80104704, &e_80102448, &e_80101904, NULL };
+static const PPPortInfo e_pause_msg_box_update = { "pause_msg_box_update", 0x800B438Cu, "", 'v', 32, t_msg, 'h' };
+static const PPPortInfo e_highscore_name_entry_draw = { "highscore_name_entry_draw", 0x80104704u, "i", 'v', 32, t_hs, 'h' };
+static const PPPortInfo e_results_stunts_table_draw = { "results_stunts_table_draw", 0x80102448u, "", 'v', 32, t_stunt, 'h' };
+static const PPPortInfo e_results_standings_battle_draw = { "results_standings_battle_draw", 0x80101904u, "", 'v', 32, t_battle, 'h' };
+const PPPortInfo *const fe10_ptend_entries[] = { &e_pause_msg_box_update, &e_highscore_name_entry_draw, &e_results_stunts_table_draw, &e_results_standings_battle_draw, NULL };

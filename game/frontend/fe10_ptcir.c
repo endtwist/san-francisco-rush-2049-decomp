@@ -14,10 +14,10 @@
  * ROM: 0x8039C140 (1984 bytes)  fe_cir_screen
  * ROM: 0x8039B120 (244 bytes)  unl_circuit_progress
  * ROM: 0x8039B214 (836 bytes)  fe_cir_code_input
- * ROM: 0x8039B908 (128 bytes)  fe_cir_str_908
- * ROM: 0x8039B988 (152 bytes)  fe_cir_str_988
- * ROM: 0x8039BA28 (184 bytes)  fe_cir_str_a28
- * ROM: 0x8039BAE0 (160 bytes)  fe_cir_str_ae0
+ * ROM: 0x8039B908 (128 bytes)  fe_cir_points_text
+ * ROM: 0x8039B988 (152 bytes)  fe_cir_standing_text
+ * ROM: 0x8039BA28 (184 bytes)  fe_cir_races_left_text
+ * ROM: 0x8039BAE0 (160 bytes)  fe_cir_race_number_text
  * ROM: 0x803A5948 (4320 bytes)  fe_cir_draw
  * Native: the model records are cir_models[12] (id, scene node, highlight tilt, 3x3 transform, position, alpha), the screen's flags and floats are the cir_* globals, the
  * constants of the layout are cir_consts, the text pool is cir_text (offsets named below), the progress record of the local profile is circuit_progress (the race
@@ -329,7 +329,7 @@ static void sprintf_int(u8 *tmp, u32 fmt_off, s32 value)
 }
 
 /* 0x8039B908 (buffer, player): string +0x140, the player's points (gShadowTextureId[p].h2) through the points format, string +0x208 */
-void fe_cir_str_908(u8 *buf, s32 p)
+void fe_cir_points_text(u8 *buf, s32 p)
 {
     u8 tmp[TMP_LEN];
 
@@ -341,7 +341,7 @@ void fe_cir_str_908(u8 *buf, s32 p)
 }
 
 /* 0x8039B988 (buffer, player): string +0x134, the standing's name (the menu asset string of the player's place, offset by the header halfword +0x6C), the separator, string +0x204 */
-void fe_cir_str_988(u8 *buf, s32 p)
+void fe_cir_standing_text(u8 *buf, s32 p)
 {
     u32 k, i;
 
@@ -354,7 +354,7 @@ void fe_cir_str_988(u8 *buf, s32 p)
 }
 
 /* 0x8039BA28 (buffer): string +0x120, races left (circuit_race_count - record race) through the races-left format, then "race" when exactly 1 left else "races", string +0x124 */
-void fe_cir_str_a28(u8 *buf)
+void fe_cir_races_left_text(u8 *buf)
 {
     u8 tmp[TMP_LEN];
     s32 left = circuit_race_count - (s8)circuit_progress[PROGRESS_RACE];
@@ -371,7 +371,7 @@ void fe_cir_str_a28(u8 *buf)
 }
 
 /* 0x8039BAE0 (buffer): string +0x128, the race (record race) through the race format, then "race" when the race is 1 else "races", string +0x12C */
-void fe_cir_str_ae0(u8 *buf)
+void fe_cir_race_number_text(u8 *buf)
 {
     u8 tmp[TMP_LEN];
 
@@ -415,9 +415,9 @@ void fe_cir_layout(void)
         if (cir_continue_offered != 0) {
             cir_box_height = (s16)(cir_box_height + 0x23);
             maxw((u32)pp_text_width(lang_str(0x10C), -1));
-            fe_cir_str_ae0(text);
+            fe_cir_race_number_text(text);
             maxw((u32)pp_text_width(text, -1));
-            fe_cir_str_a28(text);
+            fe_cir_races_left_text(text);
             maxw((u32)pp_text_width(text, -1));
         } else {
             cir_box_height = (s16)(cir_box_height + 0xF);
@@ -433,11 +433,11 @@ void fe_cir_layout(void)
             w = pp_text_width(text, -1);
             if (!(w < s4))
                 s4 = w;
-            fe_cir_str_988(text, (s32)s5);
+            fe_cir_standing_text(text, (s32)s5);
             w = pp_text_width(text, -1);
             if (!(w < s4))
                 s4 = w;
-            fe_cir_str_908(text, (s32)s5);
+            fe_cir_points_text(text, (s32)s5);
             w = pp_text_width(text, -1);
             if (!(w < s4))
                 s4 = w;
@@ -1064,69 +1064,69 @@ static PPRet t_setup(const PPArg *a) { RET0; (void)a; fe_cir_setup(); return r; 
 static PPRet t_screen(const PPArg *a) { RET0; (void)a; fe_cir_screen(); return r; }
 static PPRet t_unl(const PPArg *a) { RET0; (void)a; fe_cir_unl_progress(); return r; }
 static PPRet t_code(const PPArg *a) { RET0; (void)a; fe_cir_code_input(); return r; }
-static PPRet t_s908(const PPArg *a)
+static PPRet t_points_text(const PPArg *a)
 {
     RET0;
     NatWin w;
     u8 *buf = nat_win_open(&w, a[0].v.i, BUF_WINDOW);
 
-    fe_cir_str_908(buf, (s32)a[1].v.i);
+    fe_cir_points_text(buf, (s32)a[1].v.i);
     nat_win_close(&w);
     return r;
 }
-static PPRet t_s988(const PPArg *a)
+static PPRet t_standing_text(const PPArg *a)
 {
     RET0;
     NatWin w;
     u8 *buf = nat_win_open(&w, a[0].v.i, BUF_WINDOW);
 
-    fe_cir_str_988(buf, (s32)a[1].v.i);
+    fe_cir_standing_text(buf, (s32)a[1].v.i);
     nat_win_close(&w);
     return r;
 }
-static PPRet t_sa28(const PPArg *a)
+static PPRet t_races_left_text(const PPArg *a)
 {
     RET0;
     NatWin w;
     u8 *buf = nat_win_open(&w, a[0].v.i, BUF_WINDOW);
 
-    fe_cir_str_a28(buf);
+    fe_cir_races_left_text(buf);
     nat_win_close(&w);
     return r;
 }
-static PPRet t_sae0(const PPArg *a)
+static PPRet t_race_number_text(const PPArg *a)
 {
     RET0;
     NatWin w;
     u8 *buf = nat_win_open(&w, a[0].v.i, BUF_WINDOW);
 
-    fe_cir_str_ae0(buf);
+    fe_cir_race_number_text(buf);
     nat_win_close(&w);
     return r;
 }
 #ifdef FE_CIR_DRAW_PORTED
 static PPRet t_draw(const PPArg *a) { RET0; r.i = (u32)fe_cir_draw(a[0].v.i); return r; }
 #endif
-static const PPPortInfo c_A448 = { "fe_cir_row_ok", 0x8039A448u, "i", 'i', 32, t_row, 'A' };
-static const PPPortInfo c_A4D4 = { "fe_cir_models", 0x8039A4D4u, "", 'v', 32, t_models, 'A' };
-static const PPPortInfo c_B00C = { "fe_cir_leave", 0x8039B00Cu, "", 'v', 32, t_leave, 'A' };
-static const PPPortInfo c_B560 = { "fe_cir_build", 0x8039B560u, "", 'v', 32, t_build, 'A' };
-static const PPPortInfo c_BB80 = { "fe_cir_layout", 0x8039BB80u, "", 'v', 32, t_layout, 'A' };
-static const PPPortInfo c_BE48 = { "fe_cir_setup", 0x8039BE48u, "", 'v', 32, t_setup, 'A' };
-static const PPPortInfo c_C140 = { "fe_cir_screen", 0x8039C140u, "", 'v', 32, t_screen, 'A' };
-static const PPPortInfo c_B120 = { "unl_circuit_progress", 0x8039B120u, "", 'v', 32, t_unl, 'A' };
-static const PPPortInfo c_B214 = { "fe_cir_code_input", 0x8039B214u, "", 'v', 32, t_code, 'A' };
+static const PPPortInfo c_row_ok = { "fe_cir_row_ok", 0x8039A448u, "i", 'i', 32, t_row, 'A' };
+static const PPPortInfo c_models = { "fe_cir_models", 0x8039A4D4u, "", 'v', 32, t_models, 'A' };
+static const PPPortInfo c_leave = { "fe_cir_leave", 0x8039B00Cu, "", 'v', 32, t_leave, 'A' };
+static const PPPortInfo c_build = { "fe_cir_build", 0x8039B560u, "", 'v', 32, t_build, 'A' };
+static const PPPortInfo c_layout = { "fe_cir_layout", 0x8039BB80u, "", 'v', 32, t_layout, 'A' };
+static const PPPortInfo c_setup = { "fe_cir_setup", 0x8039BE48u, "", 'v', 32, t_setup, 'A' };
+static const PPPortInfo c_screen = { "fe_cir_screen", 0x8039C140u, "", 'v', 32, t_screen, 'A' };
+static const PPPortInfo c_unl_circuit_progress = { "unl_circuit_progress", 0x8039B120u, "", 'v', 32, t_unl, 'A' };
+static const PPPortInfo c_code_input = { "fe_cir_code_input", 0x8039B214u, "", 'v', 32, t_code, 'A' };
 /* the text helpers: C (buffer[, player]) = ROM s0 [, s1 / s2] (ipa maps 8039B908 s0,s1; 8039B988 s0,s2;
  * 8039BA28 s0; 8039BAE0 s0) */
-static const PPPortInfo c_B908 = { "fe_cir_str_908", 0x8039B908u, "ii", 'v', 32, t_s908, 'A' };
-static const PPPortInfo c_B988 = { "fe_cir_str_988", 0x8039B988u, "ii", 'v', 32, t_s988, 'A' };
-static const PPPortInfo c_BA28 = { "fe_cir_str_a28", 0x8039BA28u, "i", 'v', 32, t_sa28, 'A' };
-static const PPPortInfo c_BAE0 = { "fe_cir_str_ae0", 0x8039BAE0u, "i", 'v', 32, t_sae0, 'A' };
+static const PPPortInfo c_points_text = { "fe_cir_points_text", 0x8039B908u, "ii", 'v', 32, t_points_text, 'A' };
+static const PPPortInfo c_standing_text = { "fe_cir_standing_text", 0x8039B988u, "ii", 'v', 32, t_standing_text, 'A' };
+static const PPPortInfo c_races_left_text = { "fe_cir_races_left_text", 0x8039BA28u, "i", 'v', 32, t_races_left_text, 'A' };
+static const PPPortInfo c_race_number_text = { "fe_cir_race_number_text", 0x8039BAE0u, "i", 'v', 32, t_race_number_text, 'A' };
 #ifdef FE_CIR_DRAW_PORTED
-static const PPPortInfo c_5948 = { "fe_cir_draw", 0x803A5948u, "i", 'i', 32, t_draw, 'A' };
+static const PPPortInfo c_draw = { "fe_cir_draw", 0x803A5948u, "i", 'i', 32, t_draw, 'A' };
 #endif
-const PPPortInfo *const fe10_ptcir_entries[] = { &c_A448, &c_A4D4, &c_B00C, &c_B560, &c_BB80, &c_BE48, &c_C140, &c_B120, &c_B908, &c_B988, &c_BA28,
-    &c_BAE0, &c_B214, NULL };
+const PPPortInfo *const fe10_ptcir_entries[] = { &c_row_ok, &c_models, &c_leave, &c_build, &c_layout, &c_setup, &c_screen, &c_unl_circuit_progress, &c_points_text, &c_standing_text, &c_races_left_text,
+    &c_race_number_text, &c_code_input, NULL };
 /* the ports registered in production: all twelve, plus 0x8039B214 fe_cir_code_input */
-const PPPortInfo *const fe10_ptcir_validated[] = { &c_A448, &c_A4D4, &c_B00C, &c_B560, &c_BB80, &c_BE48, &c_C140, &c_B120, &c_B908, &c_B988,
-    &c_BA28, &c_BAE0, &c_B214, NULL };
+const PPPortInfo *const fe10_ptcir_validated[] = { &c_row_ok, &c_models, &c_leave, &c_build, &c_layout, &c_setup, &c_screen, &c_unl_circuit_progress, &c_points_text, &c_standing_text,
+    &c_races_left_text, &c_race_number_text, &c_code_input, NULL };

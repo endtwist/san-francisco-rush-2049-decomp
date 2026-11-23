@@ -2044,11 +2044,11 @@ ovl1	0x8039B120	unl_circuit_progress	V3	lane:drafts:23	1	-	counter	-
 ovl1	0x8039B214	fe_cir_code_input	V3	lane:F-final:7	0	-	-	-
 ovl1	0x8039B558	func_8039B558	UNPORTED	-	0	a	-	-
 ovl1	0x8039B560	fe_cir_build	V3	lane:drafts:19	1	-	counter	-
-ovl1	0x8039B908	fe_cir_str_908	V3	lane:drafts:24	0	-	-	-
-ovl1	0x8039B988	fe_cir_str_988	V3	lane:drafts:25	0	-	-	-
+ovl1	0x8039B908	fe_cir_points_text	V3	lane:drafts:24	0	-	-	-
+ovl1	0x8039B988	fe_cir_standing_text	V3	lane:drafts:25	0	-	-	-
 ovl1	0x8039BA20	func_8039BA20	UNPORTED	-	0	a	-	-
-ovl1	0x8039BA28	fe_cir_str_a28	V3	lane:drafts:26	0	-	-	-
-ovl1	0x8039BAE0	fe_cir_str_ae0	V3	lane:drafts:27	0	-	-	-
+ovl1	0x8039BA28	fe_cir_races_left_text	V3	lane:drafts:26	0	-	-	-
+ovl1	0x8039BAE0	fe_cir_race_number_text	V3	lane:drafts:27	0	-	-	-
 ovl1	0x8039BB80	fe_cir_layout	V3	lane:drafts:20	1	-	counter	-
 ovl1	0x8039BE48	fe_cir_setup	V3	lane:drafts:21	1	-	counter	-
 ovl1	0x8039C140	fe_cir_screen	V3	lane:drafts:22	82	-	counter	-

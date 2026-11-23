@@ -128,8 +128,8 @@ void object_hit_handler(u32 callback, Target *obj)
     case NAT_OH_MINES_OBJECT_HIT: mines_object_hit(obj); break;
     case NAT_OH_TARGET_HIT_STATIONARY_START: pp_target_hit_stationary_start(obj); break;
     case NAT_OH_TARGET_HIT_TURN_START: pp_target_hit_turn_start(obj); break;
-    case NAT_OH_ROM_8010D3C0: battle_pickup_handler(level_object_of(obj)); break;
-    case NAT_OH_ROM_8010C7F4: battle_mine_trigger(level_object_of(obj)); break;
+    case NAT_OH_BATTLE_PICKUP_HANDLER: battle_pickup_handler(level_object_of(obj)); break;
+    case NAT_OH_BATTLE_MINE_TRIGGER: battle_mine_trigger(level_object_of(obj)); break;
     default: pp_fault("race_car_object_hit_test: object hit handler outside the static set", callback); break;
     }
 }

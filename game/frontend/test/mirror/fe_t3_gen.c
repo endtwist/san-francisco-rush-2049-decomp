@@ -21581,7 +21581,7 @@ L_8039B644:;
 /*
  * fe_t3_8039B908 — CIRCUIT select: formats one of the screen's text lines
  *
- * Register-level translation of the ROM function fe_cir_str_908
+ * Register-level translation of the ROM function fe_cir_points_text
  *
  * ROM: 0x8039B908 (128 bytes)
  */
@@ -21625,7 +21625,7 @@ void fe_t3_8039B908(FeCpu *c)
 /*
  * fe_t3_8039B988 — CIRCUIT select: formats one of the screen's text lines
  *
- * Register-level translation of the ROM function fe_cir_str_988
+ * Register-level translation of the ROM function fe_cir_standing_text
  *
  * ROM: 0x8039B988 (152 bytes)
  */
@@ -21675,7 +21675,7 @@ void fe_t3_8039B988(FeCpu *c)
 /*
  * fe_t3_8039BA28 — CIRCUIT select: formats one of the screen's text lines
  *
- * Register-level translation of the ROM function fe_cir_str_a28
+ * Register-level translation of the ROM function fe_cir_races_left_text
  *
  * ROM: 0x8039BA28 (184 bytes)
  */
@@ -21735,7 +21735,7 @@ L_8039BAB8:;
 /*
  * fe_t3_8039BAE0 — CIRCUIT select: formats one of the screen's text lines
  *
- * Register-level translation of the ROM function fe_cir_str_ae0
+ * Register-level translation of the ROM function fe_cir_race_number_text
  *
  * ROM: 0x8039BAE0 (160 bytes)
  */

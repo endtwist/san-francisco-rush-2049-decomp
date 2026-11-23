@@ -274,10 +274,10 @@ ovl1	0x8039BB80	V3	fe_cir_layout	drafts:20	0
 ovl1	0x8039BE48	V3	fe_cir_setup	drafts:21	0
 ovl1	0x8039C140	V3	fe_cir_screen	drafts:22	0
 ovl1	0x8039B120	V3	unl_circuit_progress	drafts:23	0
-ovl1	0x8039B908	V3	fe_cir_str_908	drafts:24	0
-ovl1	0x8039B988	V3	fe_cir_str_988	drafts:25	0
-ovl1	0x8039BA28	V3	fe_cir_str_a28	drafts:26	0
-ovl1	0x8039BAE0	V3	fe_cir_str_ae0	drafts:27	0
+ovl1	0x8039B908	V3	fe_cir_points_text	drafts:24	0
+ovl1	0x8039B988	V3	fe_cir_standing_text	drafts:25	0
+ovl1	0x8039BA28	V3	fe_cir_races_left_text	drafts:26	0
+ovl1	0x8039BAE0	V3	fe_cir_race_number_text	drafts:27	0
 ovl1	0x803990D0	V3	fe_pak_screen	drafts:28	0
 ovl1	0x80398C3C	V3	fe_pak_list_input	drafts:29	0
 ovl1	0x80398E70	V3	fe_pak_ctrl_input	drafts:30	0

@@ -3426,8 +3426,8 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x801543D8+0x4	1	u8	u8:2	RW	arr_801543D8[i].unk_4	unk_4			init_state_begin@0x800C9BE0;circuit_session_rebuild@0x800F34D8 | array 0x801543D8 stride 0x5	
 0x80154450+0x0	1	u8	u8:1	R	gShadowTextureId[i].unk_0	unk_0			fe_cir_standings@0x803A5658 | array 0x80154450 stride 0x4C (decomp symbol_addrs.us.txt) | decomp array name gShadowTextureId	
 0x80154450+0x0	1	u8	u8:3	RW	gShadowTextureId[i].id[j]	id	decomp struct field .id (port generator comment)	low	circuit_session_rebuild@0x800F34D8 | array 0x80154450 stride 0x4C (decomp symbol_addrs.us.txt)	overlaps previous field
-0x80154450+0x1	1	u8	u8:6	RW	gShadowTextureId[i].place	place	decomp struct field Ranking76.place (port generator comment)	low	fe_cir_standings@0x803A5658;fe_cir_str_988@0x8039B988;circuit_code_pack@0x800F45F8;race_slot_configs_assign@0x800FAF6C;circuit_session_rebuild@0x800F34D8 | array 0x80154450 stride 0x4C (decomp symbol_addrs.us.txt) | other decomp names Player.id	
-0x80154450+0x2	2	u16	u16:11	RW	gShadowTextureId[i].h2	h2	decomp struct field .h2 (port generator comment)	low	fe_cir_standings@0x803A5658;fe_cir_str_908@0x8039B908;circuit_code_build@0x800F42C8;circuit_code_pack@0x800F45F8;circuit_session_rebuild@0x800F34D8 | array 0x80154450 stride 0x4C (decomp symbol_addrs.us.txt) | other decomp names Ranking76.score	
+0x80154450+0x1	1	u8	u8:6	RW	gShadowTextureId[i].place	place	decomp struct field Ranking76.place (port generator comment)	low	fe_cir_standings@0x803A5658;fe_cir_standing_text@0x8039B988;circuit_code_pack@0x800F45F8;race_slot_configs_assign@0x800FAF6C;circuit_session_rebuild@0x800F34D8 | array 0x80154450 stride 0x4C (decomp symbol_addrs.us.txt) | other decomp names Player.id	
+0x80154450+0x2	2	u16	u16:11	RW	gShadowTextureId[i].h2	h2	decomp struct field .h2 (port generator comment)	low	fe_cir_standings@0x803A5658;fe_cir_points_text@0x8039B908;circuit_code_build@0x800F42C8;circuit_code_pack@0x800F45F8;circuit_session_rebuild@0x800F34D8 | array 0x80154450 stride 0x4C (decomp symbol_addrs.us.txt) | other decomp names Ranking76.score	
 0x80154450+0x4	1	u8	u8:8	RW	gShadowTextureId[i].unk_4[j]	unk_4			fe_cir_standings@0x803A5658;circuit_session_rebuild@0x800F34D8 | array 0x80154450 stride 0x4C (decomp symbol_addrs.us.txt)	
 0x80154450+0x1C	1	u8	u8:6	RW	gShadowTextureId[i].unk_1C[j]	unk_1C			fe_cir_standings@0x803A5658;circuit_session_rebuild@0x800F34D8 | array 0x80154450 stride 0x4C (decomp symbol_addrs.us.txt)	
 0x80154450+0x34	2	s16	s16:2	R	gShadowTextureId[i].unk_34[j]	unk_34			race_drone_catchup@0x800F93A0;steer@race/drone_catchup.c | array 0x80154450 stride 0x4C (decomp symbol_addrs.us.txt)	
@@ -3436,7 +3436,7 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x80154628	1	s8	s8:19	RW	circuit	race_index	N3b.tsv	high	lane: init_state_begin reads schedule row 0x801543D8 + 5*race_index for the current race; circuit_session_rebuild rebuilds rows 0..race_index and sets it to min(record lim, race_count - 1) | fe_track_rows@0x8038BBB4;fe_track_screen@0x8038E5DC;fe_track_setup@0x8038DFEC;fe_track_venue_anim@0x8038B3EC;fe_track_venue_load@0x8038AEB0 (+7 more)	
 0x8015462C	4	f32	f32:2	RW	unk_8015462C	unk_8015462C			race_hud_and_hint_update@0x800F0100	
 0x80154630+0x0	4	u32	s32:1/u32:5	RW	arr_80154630[i].unk_0	unk_0			fe_mainui_board@0x800D816C;fe_mainui_setup@0x800D8C58 | array 0x80154630 stride 0x4	
-0x80154640	1	s8	s8:13	RW	unk_80154640	unk_80154640			fe_cir_setup@0x8039BE48;fe_cir_str_a28@0x8039BA28;fe_cir_unl_progress@0x8039B120;circuit_code_pack@0x800F45F8;circuit_session_rebuild@0x800F34D8 (+2 more)	
+0x80154640	1	s8	s8:13	RW	unk_80154640	unk_80154640			fe_cir_setup@0x8039BE48;fe_cir_races_left_text@0x8039BA28;fe_cir_unl_progress@0x8039B120;circuit_code_pack@0x800F45F8;circuit_session_rebuild@0x800F34D8 (+2 more)	
 0x80154644	4	f32	f32:3	RW	unk_80154644	unk_80154644			race_hud_and_hint_update@0x800F0100	
 0x80154648+0x0	4	f32	f32:11	RW	arr_80154648[i].unk_0	unk_0			fe_mainui_board@0x800D816C | array 0x80154648 stride 0x4	
 0x80154658	4	u32	u32:4	RW	circuit	seed	N3b.tsv	high	lane: circuit_session_rebuild seeds the schedule generator at 0x80154658 from the session record seed (+12) and steps it with rand_r (LCG 1103515245) | rand_r@0x800D50E4;circuit_session_rebuild@0x800F34D8 | via param seed	
@@ -4561,10 +4561,10 @@ addr	size	c_type	types	rw	struct_path	name	name_source	confidence	evidence	flags
 0x803B8784	0	(address passed)			unk_803B8784	unk_803B8784			fe_cir_draw@0x803A5948	overlay range (image A and B share it)
 0x803B878C	0	(address passed)			unk_803B878C	unk_803B878C			fe_cir_standings@0x803A5658	overlay range (image A and B share it)
 0x803B8790	0	(address passed)			unk_803B8790	unk_803B8790			fe_cir_standings@0x803A5658	overlay range (image A and B share it)
-0x803B8794	0	(address passed)			unk_803B8794	unk_803B8794			fe_cir_str_ae0@0x8039BAE0	overlay range (image A and B share it)
-0x803B8798	0	(address passed)			unk_803B8798	unk_803B8798			fe_cir_str_a28@0x8039BA28	overlay range (image A and B share it)
-0x803B879C	0	(address passed)			unk_803B879C	unk_803B879C			fe_cir_str_988@0x8039B988	overlay range (image A and B share it)
-0x803B87A0	0	(address passed)			unk_803B87A0	unk_803B87A0			fe_cir_str_908@0x8039B908	overlay range (image A and B share it)
+0x803B8794	0	(address passed)			unk_803B8794	unk_803B8794			fe_cir_race_number_text@0x8039BAE0	overlay range (image A and B share it)
+0x803B8798	0	(address passed)			unk_803B8798	unk_803B8798			fe_cir_races_left_text@0x8039BA28	overlay range (image A and B share it)
+0x803B879C	0	(address passed)			unk_803B879C	unk_803B879C			fe_cir_standing_text@0x8039B988	overlay range (image A and B share it)
+0x803B87A0	0	(address passed)			unk_803B87A0	unk_803B87A0			fe_cir_points_text@0x8039B908	overlay range (image A and B share it)
 0x803B87A4	0	(address passed)			unk_803B87A4	unk_803B87A4			fe_cir_draw@0x803A5948	overlay range (image A and B share it)
 0x803B87A8	0	(address passed)			unk_803B87A8	unk_803B87A8			fe_cir_build@0x8039B560	overlay range (image A and B share it)
 0x803B87B8	0	(address passed)			unk_803B87B8	unk_803B87B8			fe_cir_build@0x8039B560	overlay range (image A and B share it)

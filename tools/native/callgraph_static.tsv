@@ -1254,9 +1254,9 @@ fe_cir_standings	frontend/fe10_ptcird.c	c	text_at	3
 fe_cir_standings	frontend/fe10_ptcird.c	c	txt	3
 fe_cir_standings	frontend/fe10_ptcird.c	rom	0x800B4360	2
 fe_cir_standings	frontend/fe10_ptcird.c	rom	?	5
-fe_cir_str_908	frontend/fe10_ptcir.c	c	sprintf_	1
-fe_cir_str_a28	frontend/fe10_ptcir.c	c	sprintf_	1
-fe_cir_str_ae0	frontend/fe10_ptcir.c	c	sprintf_	1
+fe_cir_points_text	frontend/fe10_ptcir.c	c	sprintf_	1
+fe_cir_races_left_text	frontend/fe10_ptcir.c	c	sprintf_	1
+fe_cir_race_number_text	frontend/fe10_ptcir.c	c	sprintf_	1
 fe_csf	frontend/fe_cpu.h	c	fe_f2u	1
 fe_csf	frontend/fe_cpu.h	c	fe_f2u	1
 fe_csf	frontend/fe_cpu.h	c	fe_f2u	1
@@ -7269,10 +7269,10 @@ t_rum	frontend/fe10_ptrum.c	c	pause_rumble_draw	1
 t_rw_file	boot/boot_pfs.c	c	pf_read_write_file	1
 t_rw_file	boot/boot_pfs.c	c	tr	1
 t_rw_inode	boot/boot_pfs.c	c	pf_rw_inode	1
-t_s908	frontend/fe10_ptcir.c	c	fe_cir_str_908	1
-t_s988	frontend/fe10_ptcir.c	c	fe_cir_str_988	1
-t_sa28	frontend/fe10_ptcir.c	c	fe_cir_str_a28	1
-t_sae0	frontend/fe10_ptcir.c	c	fe_cir_str_ae0	1
+t_s908	frontend/fe10_ptcir.c	c	fe_cir_points_text	1
+t_s988	frontend/fe10_ptcir.c	c	fe_cir_standing_text	1
+t_sa28	frontend/fe10_ptcir.c	c	fe_cir_races_left_text	1
+t_sae0	frontend/fe10_ptcir.c	c	fe_cir_race_number_text	1
 t_saves	frontend/fe10_ptpak.c	c	save_settings_port	1
 t_sc_append	boot/boot_adapters.c	c	bs_append_list	1
 t_sc_cmd	boot/boot_adapters.c	c	bs_main_cmd	1

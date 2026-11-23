@@ -72,7 +72,7 @@ static f32 tire_radius(const CarSpec *spec, s32 tire)
 }
 
 /* the byte at N64 0x8015978C */
-static s8 unk_8015978C(void)
+static s8 bbox_vertex_596_high_byte(void)
 {
     return (s8)((u16)bbox_vertices[596].pos16[2] >> 8);
 }
@@ -161,13 +161,13 @@ void pp_anim_state_update(CarSlot *v, s16 op)
     if (tire == 0) {
         index = m->body_type;
         if (vel > 64.0f) {
-            if (!expansion_pak && unk_8015978C() >= 0 && unk_8015978C() < 6)
+            if (!expansion_pak && bbox_vertex_596_high_byte() >= 0 && bbox_vertex_596_high_byte() < 6)
                 index = 0;
             else
                 index = NAT_AT(tire_blur_texdef_by_body, index);
         } else {
             index = (s16)(index + 3);
-            if (!expansion_pak && unk_8015978C() >= 0 && unk_8015978C() < 6)
+            if (!expansion_pak && bbox_vertex_596_high_byte() >= 0 && bbox_vertex_596_high_byte() < 6)
                 index = 16;
         }
         pp_scene_node_tex_set(v->handle, (NlTexture *)NAT_AT(texdef_ref, index).def, -1);

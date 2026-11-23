@@ -1560,10 +1560,10 @@ addr	image	run	app	same
 0x8039B120	A	hand unl_circuit_progress (game/frontend/playthru_adapters.c (boot_overlay_install))	hand unl_circuit_progress (game/frontend/playthru_adapters.c (boot_overlay_install))	yes
 0x8039B214	A	hand fe_cir_code_input (game/frontend/playthru_adapters.c (boot_overlay_install))	hand fe_cir_code_input (game/frontend/playthru_adapters.c (boot_overlay_install))	yes
 0x8039B560	A	hand fe_cir_build (game/frontend/playthru_adapters.c (boot_overlay_install))	hand fe_cir_build (game/frontend/playthru_adapters.c (boot_overlay_install))	yes
-0x8039B908	A	hand fe_cir_str_908 (game/frontend/playthru_adapters.c (boot_overlay_install))	hand fe_cir_str_908 (game/frontend/playthru_adapters.c (boot_overlay_install))	yes
-0x8039B988	A	hand fe_cir_str_988 (game/frontend/playthru_adapters.c (boot_overlay_install))	hand fe_cir_str_988 (game/frontend/playthru_adapters.c (boot_overlay_install))	yes
-0x8039BA28	A	hand fe_cir_str_a28 (game/frontend/playthru_adapters.c (boot_overlay_install))	hand fe_cir_str_a28 (game/frontend/playthru_adapters.c (boot_overlay_install))	yes
-0x8039BAE0	A	hand fe_cir_str_ae0 (game/frontend/playthru_adapters.c (boot_overlay_install))	hand fe_cir_str_ae0 (game/frontend/playthru_adapters.c (boot_overlay_install))	yes
+0x8039B908	A	hand fe_cir_points_text (game/frontend/playthru_adapters.c (boot_overlay_install))	hand fe_cir_points_text (game/frontend/playthru_adapters.c (boot_overlay_install))	yes
+0x8039B988	A	hand fe_cir_standing_text (game/frontend/playthru_adapters.c (boot_overlay_install))	hand fe_cir_standing_text (game/frontend/playthru_adapters.c (boot_overlay_install))	yes
+0x8039BA28	A	hand fe_cir_races_left_text (game/frontend/playthru_adapters.c (boot_overlay_install))	hand fe_cir_races_left_text (game/frontend/playthru_adapters.c (boot_overlay_install))	yes
+0x8039BAE0	A	hand fe_cir_race_number_text (game/frontend/playthru_adapters.c (boot_overlay_install))	hand fe_cir_race_number_text (game/frontend/playthru_adapters.c (boot_overlay_install))	yes
 0x8039BB80	A	hand fe_cir_layout (game/frontend/playthru_adapters.c (boot_overlay_install))	hand fe_cir_layout (game/frontend/playthru_adapters.c (boot_overlay_install))	yes
 0x8039BE48	A	hand fe_cir_setup (game/frontend/playthru_adapters.c (boot_overlay_install))	hand fe_cir_setup (game/frontend/playthru_adapters.c (boot_overlay_install))	yes
 0x8039C140	A	hand fe_cir_screen (game/frontend/playthru_adapters.c (boot_overlay_install))	hand fe_cir_screen (game/frontend/playthru_adapters.c (boot_overlay_install))	yes

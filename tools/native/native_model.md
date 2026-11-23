@@ -7,6 +7,7 @@
 - union alternatives: 32, views kept out of the structs: 755, bytes members covering view-only bytes: 139
 - prune pass (tools/native/prune_used.tsv: the names code uses): members 193253 -> 4173, placeholder-named members 188920 -> 0, struct types 3227 -> 826, globals 12857 -> 4775 (10971 collapsed into 2889 raw runs of 2923432 bytes)
   - member pass: 188902 placeholder members no code uses collapsed into 177332 pads `_pad_0x<offset>` (1152 holes of 19285 bytes between them joined); 139 of the pads remain after the globals pass; 161 union alternatives dropped, 6 promoted to the member, 12 union carriers renamed to a pad name, 0 nested members collapsed
+- names (tools/native/names/rename.tsv, applied before the prune pass; every old name and what it is now: names/applied.tsv): 517 globals, 206 struct types, 324 members renamed; 1 struct types merged into an identical type, 3 globals merged into the block over the same record
 
 ## Coverage of the access trace (tools/refactor/data/access_trace.tsv.gz: every address a port touched in the 22 sessions; measured before the prune pass)
 - bytes touched in the sessions: 3229474; in a scalar or pointer member (or a u8 array of view-only bytes): 3229474; in a `bytes` member: 0; with no native member: 0

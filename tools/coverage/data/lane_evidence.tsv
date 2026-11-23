@@ -289,10 +289,10 @@ ovl1	0x8039B00C	V3	fe_cir_leave	drafts:18
 ovl1	0x8039B120	V3	unl_circuit_progress	drafts:23
 ovl1	0x8039B214	V3	fe_cir_code_input	F-final:7
 ovl1	0x8039B560	V3	fe_cir_build	drafts:19
-ovl1	0x8039B908	V3	fe_cir_str_908	drafts:24
-ovl1	0x8039B988	V3	fe_cir_str_988	drafts:25
-ovl1	0x8039BA28	V3	fe_cir_str_a28	drafts:26
-ovl1	0x8039BAE0	V3	fe_cir_str_ae0	drafts:27
+ovl1	0x8039B908	V3	fe_cir_points_text	drafts:24
+ovl1	0x8039B988	V3	fe_cir_standing_text	drafts:25
+ovl1	0x8039BA28	V3	fe_cir_races_left_text	drafts:26
+ovl1	0x8039BAE0	V3	fe_cir_race_number_text	drafts:27
 ovl1	0x8039BB80	V3	fe_cir_layout	drafts:20
 ovl1	0x8039BE48	V3	fe_cir_setup	drafts:21
 ovl1	0x8039C140	V3	fe_cir_screen	drafts:22
