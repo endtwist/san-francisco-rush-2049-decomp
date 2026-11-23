@@ -165,6 +165,19 @@ void battle_wrec_release_fx(WeaponRec *rec)
     fx_release(rec->fx_a);
 }
 
+/* the colour word of a player's mine and shield objects: the player's colour word, the alpha (low byte) at least 0x30 while it is armoured (status bit 0) */
+u32 battle_owner_color(const CarData *pl)
+{
+    u32 col = pl->texture0;
+
+    if (pl->pl_flags & 1u) {
+        u32 a = pl->pl_armour_alpha;
+
+        col = (col & 0xFFFFFF00u) | (a < 0x30 ? 0x30 : a);
+    }
+    return col;
+}
+
 /* the pickup count of the level: one more (a byte) */
 void battle_counter_inc(void)
 {

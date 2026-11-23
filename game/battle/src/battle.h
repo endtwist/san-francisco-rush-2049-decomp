@@ -41,6 +41,7 @@ void battle_scorch_reset(void);
 void battle_hud_release(s32 player);
 void battle_lock_release(s32 player);
 void battle_init(void);
+u32 battle_owner_color(const CarData *pl);
 void battle_hud_teardown(void);
 /* battle_apply_damage.c, battle_player_reset.c, battle_hud_attach.c, battle_scorch_place.c */
 void battle_apply_damage(CarData *source, CarData *target, s32 amount);

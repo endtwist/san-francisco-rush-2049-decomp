@@ -1,582 +1,588 @@
 /*
- * battle_hud2 — battle and stunt HUD: health bar, status and weapon icons, scorch marks, stunt box.
+ * battle_hud2 — battle and stunt HUD: health bar, status and weapon icons, stunt box.
  *
- * b_80392FE4_healthbar is a HUD-object callback that draws a player's health bar in
- * colours by remaining health (above 0.8 green, 0.6 green to yellow, 0.4 yellow, below
- * that red ramp). b_80391650_status_icons and b_80391864_weapon_icons place a 3-D icon
- * per viewport for the player's status and weapon. b_80391B00_battle_icons draws the
- * battle icons per frame. b_8038A408_scorch_place places a scorch mark in the 25-handle
- * ring. b_80392894_stunt_hud draws the stunt-mode box: the combo and bonus text, the
- * score and the wings bonus. Several functions take `sp`, the N64 address their ROM frame
- * would have, because the ROM passes locals by address or reads a stack word it never
- * wrote; the C keeps those locals at the ROM's frame offsets. Float constants the ROM
- * loads from image-B data are read from the mirror.
+ * battle_healthbar is a HUD-object callback that draws a player's health bar in colours by remaining health (above 0.8 green, 0.6 green to yellow, 0.4 yellow, below
+ * that red ramp). battle_status_icons and battle_weapon_icons place a 3-D icon per viewport for the player's status and weapon. battle_icons draws the battle icons
+ * per frame (and the stunt trick icons in stunt mode). battle_stunt_hud draws the stunt-mode box: the combo and bonus text, the score and the wings bonus.
  *
- * ROM: 0x80392FE4 (1332 bytes)  b_80392FE4_healthbar
- * ROM: 0x80391650 (532 bytes)  b_80391650_status_icons
- * ROM: 0x80391864 (668 bytes)  b_80391864_weapon_icons
- * ROM: 0x80391B00 (2380 bytes)  b_80391B00_battle_icons
- * ROM: 0x8038A408 (1220 bytes)  b_8038A408_scorch_place
- * ROM: 0x80392894 (1872 bytes)  b_80392894_stunt_hud
+ * ROM: 0x80392FE4 (1332 bytes)  battle_healthbar
+ * ROM: 0x80391650 (532 bytes)  battle_status_icons
+ * ROM: 0x80391864 (668 bytes)  battle_weapon_icons
+ * ROM: 0x80391B00 (2380 bytes)  battle_icons
+ * ROM: 0x80392894 (1872 bytes)  battle_stunt_hud
+ *
+ * Native: the icon slots are HudIcon / CoinIcon / StuntIcon records (their transforms are the scene nodes' transforms, the position of the transform the point the icon
+ * is drawn at by view_screen_point_unproject); the layouts are the position tables of the model. The two stack words the ROM's status and weapon icon functions
+ * carry from one call to the next (read before they are written, written back at the end) are carried_status_kind and carried_weapon_icon.
  */
 #include "battle.h"
-#include "bx_ext.h"
-#include <math.h>
 
-#define NVIEW()   BS16(0x80151AD0u)      /* viewport count */
-#define NPLAYER() BS16(0x8014A108u)      /* active player count */
+#define ROWS(m) ((f32 (*)[3])(m))
+#define TEXT_SIZE 64
 
-/* scene-object scale table: f32 at 0x8012E710 + handle * 0x44 */
-static void obj_scale_set(s32 h, f32 v) { WF32(0x8012E710u + (u32)(h * 0x44), v); }
+/* the kind of status icon (0 none, 1 armour, 2 shield) the last viewport showed, and the weapon icon id of the last weapon icon built (the ROM keeps both in a stack
+ * word that survives between calls) */
+static s32 carried_status_kind;
+static s32 carried_weapon_icon;
 
-/* 0x800A6094 (decomp "car_lights_render"): draws a 3-D icon object into a
- * viewport: (viewport, s16[2] screen pos, camera 0x80150B70 + v*0x98,
- * f32 scale bits, sp10 -> object record). */
-static void ext_800A6094(s32 v, u32 xy, u32 cam, f32 scale, u32 obj)
+static const char *const status_icon_names[3] = { "", "WEPICON_INVSG1", "WEPICON_SHLDG1" };
+static const char *const team_coin_names[4] = { "BCOIN_BLUEG1", "BCOIN_REDG1", "BCOIN_YELLOWG1", "BCOIN_GREENG1" };
+static const char *const stunt_icon_names[10] = {
+    "STNT_FLIP_B", "STNT_FLIP_F", "STNT_ROLL_L", "STNT_ROLL_R", "STNT_HELI", "STNT_MULTI", "STNT_2WHL_S", "STNT_2WHL_B", "STNT_2WHL_F", "STNT_AIR"
+};
+
+/* the resource id of a named resource in the battle's bank */
+static s32 res_lookup(const char *name)
 {
-    u32 st[1] = { obj };
-    ext_callN(0x800A6094u, (u32)v, xy, cam, f2u(scale), 1, st);
+    return pp_res_record_find_by_name((const u8 *)name, 0, (s8)(lang.unk_0_0 - 1), 1);
 }
-static u32 res_lookup(u32 name)          /* 0x80092E2C(name, 0, (s8)(bank - 1), 1) */
+
+/* a "%i" formatted into buf */
+static void format_int(u8 *buf, s32 value)
 {
-    return ext_80092E2C(name, 0, (s8)(BU8(0x80140BDCu) - 1), 1);
+    const RdlArg args[] = { RDL_I(value), RDL_END };
+
+    pp_text_sprintf(buf, (const u8 *)"%i", args);
 }
 
-/* ------------------------------------------------------------------------
- * 0x80392FE4, 1,332 B, hand. Battle health bar: HUD-object callback (a0 =
- * object; installed in the HUD scripts at 0x80393E04.. and live objects at
- * 0x80146278..). Object +0x2C: bits 4..7 player, bits 0..3 kind.
- * Player beyond the active count: +0x28 = 0, 0x80094F88(obj, 1), and the
- * callee's v0 is returned unchanged. Otherwise the bar is centred on the
- * layout table 0x80394150 (32-B rows by viewport count, 8 B per player);
- * kind 0 sets bit 0 of pad_config[obj+0x34] +0x15; any other kind sizes the
- * bar by health (+0x386) / 800 and picks the colour pair (bright, dark) at
- * 0x80394280 + 8p: > 0.8 green, > 0.6 green->yellow ramp, > 0.4 yellow,
- * > 0.2 yellow->red ramp, else red; 0x80395060 + 24p +0x14 -> that pair,
- * obj+4 -> 0x80395060 + 24p. Then 0x80094EC8(obj); returns 1.
- * Validation: cases 92FE4_*.
- * ------------------------------------------------------------------------ */
-s32 b_80392FE4_healthbar(u32 obj)
+/* Battle health bar: HUD-object callback. The object's animation id: bits 4..7 player, bits 0..3 kind. A player beyond the active count: the callback is cleared and the
+ * object hidden (its result returned). Otherwise the bar is centred on the layout of the player (rows by viewport count); kind 0 sets bit 0 of the flags of the sprite
+ * slot of the object; any other kind sizes the bar by health / 800 and picks the colour pair (bright, dark): > 0.8 green, > 0.6 green->yellow ramp, > 0.4 yellow,
+ * > 0.2 yellow->red ramp, else red; the player's health bar record takes the pair and the object its image. Then the object is refreshed; returns 1. */
+s32 battle_healthbar(Blit *obj)
 {
-    u32 w2c = BU32(obj + 0x2C);
-    s32 p = (s32)((w2c & 0xF0u) >> 4), kind = (s32)(w2c & 0xFu);
-    s32 nv, x, y, w, h;
-    u32 row, col;
+    u32 w2c = obj->anim_id;
+    s32 p = (s32)((w2c & 0xF0u) >> 4);
+    s32 kind = (s32)(w2c & 0xFu);
+    s32 x, y, w, h;
     f32 frac;
-    if (!(p < NPLAYER())) {
-        WU32(obj + 0x28, 0);
-        return (s32)ext_call4(0x80094F88u, obj, 1, 0, 0);
+
+    if (!(p < num_humans)) {
+        obj->anim_func = 0;
+        return pp_blit_hide_set(obj, 1);
     }
-    nv = NVIEW();
-    row = 0x80394150u + (u32)(nv * 32) + (u32)(p * 8);
-    x = BS32(row - 0x20);
-    w = BS16(obj + 0x14);
-    frac = (f32)BS16(player_addr(p) + PL_HEALTH) / 800.0f;
-    h = BS16(obj + 0x16);
-    WU16(obj + 0x0E, (u32)(x - w / 2));
-    nv = NVIEW();
-    y = BS32(0x80394150u + (u32)(nv * 32) + (u32)(p * 8) - 0x1C);
-    WU16(obj + 0x10, (u32)(y - h / 2));
+    x = NAT_AT(NAT_AT(battle_health_pos, nplayers - 1).x, p);
+    w = obj->width;
+    frac = (f32)BATTLE_PLAYER(p)->pl_health / 800.0f;
+    h = obj->height;
+    obj->x = (s16)(x - w / 2);
+    y = NAT_AT(NAT_AT(battle_health_pos, nplayers - 1).y, p);
+    obj->y = (s16)(y - h / 2);
     if (kind == 0) {
-        u32 pc = 0x80140BF0u + BU16(obj + 0x34) * 32u;
-        WU8(pc + 0x15, BU8(pc + 0x15) | 1u);
+        ui_sprites_t *sprite = &NAT_AT(ui_sprites, obj->render_slot);
+
+        sprite->flags = (u8)(sprite->flags | 1u);
     } else {
-        f32 c08 = BF32(0x80394F54u);
-        WU16(obj + 0x0E, (u32)(BS16(obj + 0x0E) + 8));
-        WU16(obj + 0x20, 8);
-        WU16(obj + 0x22, (u32)trunc_w_n64((f32)(w - 0x11) * frac + 8.0f));
-        col = 0x80394280u + (u32)(p * 8);
-        if (c08 < frac) {
-            WU8(col, 0); WU8(col + 1, 0xE0); WU8(col + 2, 0);
-            WU8(col + 4, 0); WU8(col + 5, 0x70); WU8(col + 6, 0);
-        } else if (BF32(0x80394F58u) < frac) {
-            f32 t = (c08 - frac) * 5.0f;
-            WU8(col, cvt_u32_ido(t * 224.0f)); WU8(col + 1, 0xE0); WU8(col + 2, 0);
-            WU8(col + 4, cvt_u32_ido(t * 112.0f)); WU8(col + 5, 0x70); WU8(col + 6, 0);
-        } else if (BF32(0x80394F5Cu) < frac) {
-            WU8(col, 0xE0); WU8(col + 1, 0xE0); WU8(col + 2, 0);
-            WU8(col + 4, 0x70); WU8(col + 5, 0x70); WU8(col + 6, 0);
+        HealthColor *col = &NAT_AT(health_color, p);
+
+        obj->x = (s16)(obj->x + 8);
+        obj->left = 8;
+        obj->right = (s16)pp_f2i_s32((f32)(w - 0x11) * frac + 8.0f);
+        if (0.8f < frac) {
+            col->bright[0] = 0; col->bright[1] = 0xE0; col->bright[2] = 0;
+            col->dark[0] = 0; col->dark[1] = 0x70; col->dark[2] = 0;
+        } else if (0.6f < frac) {
+            f32 t = (0.8f - frac) * 5.0f;
+
+            col->bright[0] = (u8)pp_f2i_u32(t * 224.0f); col->bright[1] = 0xE0; col->bright[2] = 0;
+            col->dark[0] = (u8)pp_f2i_u32(t * 112.0f); col->dark[1] = 0x70; col->dark[2] = 0;
+        } else if (0.4f < frac) {
+            col->bright[0] = 0xE0; col->bright[1] = 0xE0; col->bright[2] = 0;
+            col->dark[0] = 0x70; col->dark[1] = 0x70; col->dark[2] = 0;
         } else {
-            f32 c02 = BF32(0x80394F60u);
+            f32 c02 = 0.2f;
+
             if (c02 < frac) {
                 f32 t = (frac - c02) * 5.0f;
-                WU8(col, 0xE0); WU8(col + 1, cvt_u32_ido(t * 224.0f)); WU8(col + 2, 0);
-                WU8(col + 4, 0x70); WU8(col + 5, cvt_u32_ido(t * 112.0f)); WU8(col + 6, 0);
+
+                col->bright[0] = 0xE0; col->bright[1] = (u8)pp_f2i_u32(t * 224.0f); col->bright[2] = 0;
+                col->dark[0] = 0x70; col->dark[1] = (u8)pp_f2i_u32(t * 112.0f); col->dark[2] = 0;
             } else {
-                WU8(col, 0xE0); WU8(col + 1, 0); WU8(col + 2, 0);
-                WU8(col + 4, 0x70); WU8(col + 5, 0); WU8(col + 6, 0);
+                col->bright[0] = 0xE0; col->bright[1] = 0; col->bright[2] = 0;
+                col->dark[0] = 0x70; col->dark[1] = 0; col->dark[2] = 0;
             }
         }
         {
-            u32 rec = 0x80395060u + (u32)(p * 24);
-            WU32(rec + 0x14, col);
-            WU32(obj + 4, rec);
+            HealthBar *bar = &NAT_AT(health_bar, p);
+
+            bar->color = col;
+            obj->image = nat_map_n64(bar);    /* the blit's image word: the address of the bar record (the blit is drawn from it) */
         }
     }
-    ext_call4(0x80094EC8u, obj, 0, 0, 0);
+    pp_UpdateBlit(obj);
     return 1;
 }
 
-/* ------------------------------------------------------------------------
- * 0x80391650, 532 B, hand (IPA: clobbers s0-s7/fp, frame 0x58). Battle
- * status icon per viewport v: slot 0x80395CD0 + v*0x34 (s16 shown kind,
- * s16 object handle, transform at +4, icon record at +0x28). Kind from the
- * player's status word +0x38C: 0 -> 0, bit 0 -> 1, bit 1 -> 2, any other
- * nonzero value keeps the previous viewport's kind — for viewport 0 that is
- * the word at sp+0x50, which the ROM reads uninitialised and writes back at
- * the end (carried state). On a kind change the old object
- * is released (0x80090254) and the handle cleared; a nonzero kind without an
- * object creates one from the name table 0x80393B68[kind] (0x80092E2C,
- * 0x8008E398, 0x8008AE8C(h,1,15), 0x8008B0D8(h,0,0x80393B74[v]), scale 1.5).
- * Every viewport: 0x8008B32C(cam, xf, 0x80394F08), 0x80090E9C(D_80116178,
- * xf), position from 0x80394210 (16-B rows by viewport count), drawn by
- * 0x800A6094 with scale 2.0. Returns 1. Validation: cases 91650_*.
- * ------------------------------------------------------------------------ */
-s32 b_80391650_status_icons(u32 sp)
+/* the icon slot's node released and cleared */
+static void release_icon(s16 *handle)
 {
-    s32 v, s6;
-    u32 slot, xf, cam;
-    f32 f22;
-    if (NVIEW() <= 0) return 1;
-    f22 = BF32(0x80394F08u);
-    s6 = BS32(sp + 0x50);
-    for (v = 0, slot = 0x80395CD0u, cam = 0x80150B70u; v < NVIEW(); v++, slot += 0x34, cam += 0x98) {
-        u32 st = BU32(player_addr(v) + PL_FLAGS);
+    if (*handle != -1) {
+        scene_node_release_one(*handle);
+        *handle = -1;
+    }
+}
+
+/* the node of an icon shown to viewport v only: hidden from all then shown through the viewport's mask, its scale set */
+static void icon_node_setup(s32 node, s32 v, f32 scale)
+{
+    NAT_AT(models, node).scaleB = scale;
+    scene_node_hide(node, 1, 0xF);
+    scene_node_show(node, 0, NAT_AT(view_mask, v));
+}
+
+/* Battle status icon per viewport v (slot battle_status_icon[v]): the kind from the player's status word: 0 -> 0, bit 0 -> 1, bit 1 -> 2, any other nonzero value keeps the
+ * previous viewport's kind (for viewport 0 the kind the last call ended with). On a kind change the old node is released; a nonzero kind without a node creates one from the
+ * name table. Every viewport: the node's matrix is the view's scaled by 0.025, turned about y by the HUD angle, and its position the unprojected layout point. Returns 1. */
+s32 battle_status_icons(void)
+{
+    s32 v;
+    s32 kind;
+    f32 scale;
+
+    if (nplayers <= 0)
+        return 1;
+    scale = 0.025f;
+    kind = carried_status_kind;
+    for (v = 0; v < nplayers; v++) {
+        HudIcon *slot = &NAT_AT(battle_status_icon, v);
+        View *cam = &NAT_AT(views, v);
+        u32 st = BATTLE_PLAYER(v)->pl_flags;
         s32 shown;
-        xf = slot + 4;
-        if (st == 0) s6 = 0;
-        else if (st & 1) s6 = 1;
-        else if (st & 2) s6 = 2;
-        shown = BS16(slot);
-        if (s6 != shown) {
-            s32 h = BS16(slot + 2);
-            if (h != -1) { ext_80090254(h); WU16(slot + 2, 0xFFFF); }
-            WU16(slot, (u32)s6);
-            shown = BS16(slot);
+        s16 point[2];
+
+        if (st == 0)
+            kind = 0;
+        else if (st & 1)
+            kind = 1;
+        else if (st & 2)
+            kind = 2;
+        shown = slot->kind;
+        if (kind != shown) {
+            release_icon(&slot->handle);
+            slot->kind = (s16)kind;
+            shown = slot->kind;
         }
-        if (shown != 0 && BS16(slot + 2) == -1) {
-            u32 r = res_lookup(BU32(0x80393B68u + (u32)(shown * 4)));
-            WU16(slot + 2, ext_8008E398(r, xf, 0xFFFFFFFFu, 0));
-            ext_8008AE8C((u32)BS16(slot + 2), 1, 0xF);
-            ext_8008B0D8((u32)BS16(slot + 2), 0, BU32(0x80393B74u + (u32)(v * 4)));
-            obj_scale_set(BS16(slot + 2), 1.5f);
+        if (shown != 0 && slot->handle == -1) {
+            s32 res = res_lookup(NAT_AT(status_icon_names, shown));
+
+            slot->handle = (s16)battle_scene_create((u32)res, &slot->xf, -1, 0);
+            icon_node_setup(slot->handle, v, 1.5f);
         }
-        ext_8008B32C(cam, xf, f22);
-        ext_80090E9C_rot(BF32(0x80116178u), xf);
-        {
-            u32 e = 0x80394210u + (u32)(NVIEW() * 16) + (u32)(v * 4);
-            WU16(sp + 0x54, (u32)BS16(e - 0x10));
-            WU16(sp + 0x56, (u32)BS16(e - 0x0E));
-            ext_800A6094(v, sp + 0x54, cam, 2.0f, slot + 0x28);
-        }
+        mat3_scale((const f32 (*)[3])cam->rot_0, ROWS(slot->xf.m), scale);
+        mat3_rotate_y(hud_icon_angle, ROWS(slot->xf.m));
+        point[0] = (s16)NAT_AT(status_icon_pos, nplayers - 1).x[v];
+        point[1] = (s16)NAT_AT(status_icon_pos, nplayers - 1).y[v];
+        view_screen_point_unproject(v, point, cam, 2.0f, &slot->xf.pos_x);
     }
-    WU32(sp + 0x50, (u32)s6);
+    carried_status_kind = kind;
     return 1;
 }
 
-/* ------------------------------------------------------------------------
- * 0x80391864, 668 B, hand (IPA, frame 0x58). Weapon icon per viewport v:
- * slot 0x80395C00 + v*0x34 (s16 shown weapon kind, s16 handle, transform
- * +4, icon record +0x28) follows the player's held kind +0x384. Kind 8
- * (none) shows nothing. Creating: sprite id lhu 0x801427C0[2*s1] with
- * s1 = 0xD8 + kind for kinds 0..7 (ROM jump table 0x80394F14); for a kind
- * >= 9 s1 keeps its previous value — for viewport 0 the word at sp+0x48,
- * read uninitialised and written back at the end (carried state, as
- * 0x80391650). 0x8008E398(id, xf, -1, 0x42000), colour word 0x803942A4 via
- * a stack copy (0x8008E06C), scale 1.5, 0x8008AE8C(h,1,15),
- * 0x8008B0D8(h,0,0x80393B74[v]). Kind 7 uses scale 0x80394F10 / draw 5.75,
- * others 0x80394F0C / 2.0; 0x80090E9C(D_80116178); layout 0x803941D0.
- * Returns 1. Validation: cases 91864_*.
- * ------------------------------------------------------------------------ */
-s32 b_80391864_weapon_icons(u32 sp)
+/* Weapon icon per viewport v (slot battle_weapon_icon[v]) follows the player's held kind. Kind 8 (none) shows nothing. Creating: the sprite id of the weapon icon table
+ * entry 0xD8 + kind for kinds 0..7 (for a kind >= 9 the previous icon id is kept; for viewport 0 the one the last call ended with), white, scale 1.5. Kind 7 uses the scale
+ * 0.175 and the draw depth 5.75, others 0.069 and 2.0. Returns 1. */
+s32 battle_weapon_icons(void)
 {
-    s32 v, s1;
-    u32 slot, xf, cam;
-    f32 f28, f22;
-    if (NVIEW() <= 0) return 1;
-    f28 = BF32(0x80394F0Cu);
-    f22 = BF32(0x80394F10u);
-    s1 = BS32(sp + 0x48);
-    for (v = 0, slot = 0x80395C00u, cam = 0x80150B70u; v < NVIEW(); v++, slot += 0x34, cam += 0x98) {
-        u32 pl = player_addr(v);
-        s32 kind = BS8(pl + PL_WEAPON), shown = BS16(slot);
-        xf = slot + 4;
+    s32 v;
+    s32 icon;
+    f32 small_scale;
+    f32 ring_scale;
+
+    if (nplayers <= 0)
+        return 1;
+    small_scale = 0.069f;
+    ring_scale = 0.175f;
+    icon = carried_weapon_icon;
+    for (v = 0; v < nplayers; v++) {
+        CarData *pl = BATTLE_PLAYER(v);
+        HudIcon *slot = &NAT_AT(battle_weapon_icon, v);
+        View *cam = &NAT_AT(views, v);
+        s32 kind = pl->pl_weapon;
+        s32 shown = slot->kind;
+        s16 point[2];
+
         if (kind != shown) {
-            s32 h = BS16(slot + 2);
-            if (h != -1) {
-                ext_80090254(h);
-                WU16(slot + 2, 0xFFFF);
-                kind = BS8(pl + PL_WEAPON);
+            if (slot->handle != -1) {
+                release_icon(&slot->handle);
+                kind = pl->pl_weapon;
             }
-            WU16(slot, (u32)kind);
-            shown = BS16(slot);
+            slot->kind = (s16)kind;
+            shown = slot->kind;
         }
         if (shown != 8) {
-            if (BS16(slot + 2) == -1) {
-                WU32(sp + 0x44, BU32(0x803942A4u));
-                if ((u32)shown < 8u) s1 = 0xD8 + shown;
-                WU16(slot + 2, ext_8008E398(BU16(0x801427C0u + (u32)(s1 * 2)), xf, 0xFFFFFFFFu, 0x42000u));
-                ext_8008E06C_obj_color(BS16(slot + 2), sp + 0x44);
-                obj_scale_set(BS16(slot + 2), 1.5f);
-                ext_8008AE8C((u32)BS16(slot + 2), 1, 0xF);
-                ext_8008B0D8((u32)BS16(slot + 2), 0, BU32(0x80393B74u + (u32)(v * 4)));
-                shown = BS16(slot);
+            if (slot->handle == -1) {
+                u32 white = 0xFFFFFFFFu;
+
+                if ((u32)shown < 8u)
+                    icon = 0xD8 + shown;
+                slot->handle = (s16)battle_scene_create(NAT_AT(texframes, icon).tex_id_0, &slot->xf, -1, 0x42000);
+                scene_node_color_set(slot->handle, &white);
+                icon_node_setup(slot->handle, v, 1.5f);
+                shown = slot->kind;
             }
         }
-        ext_8008B32C(cam, xf, shown == 7 ? f22 : f28);
-        ext_80090E9C_rot(BF32(0x80116178u), xf);
-        {
-            u32 e = 0x803941D0u + (u32)(NVIEW() * 16) + (u32)(v * 4);
-            s32 k = BS16(slot);
-            WU16(sp + 0x54, (u32)BS16(e - 0x10));
-            WU16(sp + 0x56, (u32)BS16(e - 0x0E));
-            ext_800A6094(v, sp + 0x54, cam, k == 7 ? 5.75f : 2.0f, slot + 0x28);
-        }
+        mat3_scale((const f32 (*)[3])cam->rot_0, ROWS(slot->xf.m), shown == 7 ? ring_scale : small_scale);
+        mat3_rotate_y(hud_icon_angle, ROWS(slot->xf.m));
+        point[0] = (s16)NAT_AT(ammo_pos, nplayers - 1).x[v];
+        point[1] = (s16)NAT_AT(ammo_pos, nplayers - 1).y[v];
+        view_screen_point_unproject(v, point, cam, slot->kind == 7 ? 5.75f : 2.0f, &slot->xf.pos_x);
     }
-    WU32(sp + 0x48, (u32)s1);
+    carried_weapon_icon = icon;
     return 1;
 }
 
-/* ------------------------------------------------------------------------
- * 0x80391B00, 2,380 B, hand (game caller 0x800B80B0; frame 0x150).
- * Gm 6 (battle): weapon icons 0x80391864 and status icons 0x80391650 (both
- * called with sp - 0x58), then a team coin per viewport: slot 0x80395DA0 +
- * v*0x34 (s16 handle, transform +4, record +0x28); created from the name
- * table 0x803942A8 indexed by the car's team s8 0x8012E67C[v] (the ROM copies
- * the 4 names to sp+0x130 and indexes that copy; it also builds an unused
- * RGBA word from 0x80394270 at sp+0x12C), scale 1.5, 0x8008AE8C(h,1,15),
- * 0x8008B0D8(h,0,0x80393B74[v]); scaled 0x80394F34 (< 3 players) or
- * 0x80394F3C, rotated 0x80090F44(0x80394F38), drawn at 0x803940D0.
- * Gm 4 (stunt): unless state 0x801174B4 & 0x7C03FFFE or pause 0x801170FC,
- * per player p (stunt record 0x80152038 + 0x78p): alpha = (1 - (clock -
- * +4) / 0x80394F48) * 255 while +2 is set (else 255), clamped at 0; with a
- * combo running (+0 set) and either < 0x80394F4C s old or +0x18 set, each of
- * the 10 stunt kinds k with a nonzero count (+0x34+2k, refreshed from
- * +0x20+2k while +0x74 == 0) gets an icon "%sG1" of name 0x80393B40[k] in the
- * player's 10-slot ring 0x803950C0 + 0x2D0p (0x48 B per slot, 11 = free):
- * a new icon flies in from 0x80393FD0 to 0x80115F28 (row offset -0x1C /
- * -0x10 / -0xC by viewport count) and pushes the older ones up by 0x12 / 8;
- * each icon interpolates over 0.5 s (0x8002EB94 frame time), is drawn with
- * 0x800A6094 and scaled 0x80394F44 or 0x80394F40 (2 viewports), alpha into
- * the colour word 0x803942A0. Otherwise, with +0x18 clear, the record and
- * ring are reset (handles released). Validation: cases 91B00_*.
- * ------------------------------------------------------------------------ */
-void b_80391B00_battle_icons(u32 sp)
+/* the new stunt icon of trick k in a free slot (index slot) of player p's ring: its node, kind, timer and the screen points it moves between; the older icons below it are
+ * moved up by their current points */
+static void stunt_icon_spawn(StuntIconRing *ring, s32 slot, s32 p, s32 k)
 {
-    s32 gm = BS32(0x8014A110u);
+    StuntIcon *icon = &ring->icon[slot];
+    u8 name[TEXT_SIZE];
+    const RdlArg args[] = { RDL_S(stunt_icon_names[k]), RDL_END };
+    s32 nv;
+    s32 offset;
+    s32 i;
+
+    pp_text_sprintf(name, (const u8 *)"%sG1", args);
+    if (icon->handle != -1) {
+        s32 res = res_lookup((const char *)name);
+
+        scene_node_id_set(icon->handle, (u16)(res & 0xFFFF));
+    } else {
+        s32 res = res_lookup((const char *)name);
+
+        icon->handle = (s16)battle_scene_create((u32)res, &icon->xf, -1, 0x42000);
+    }
+    NAT_AT(models, icon->handle).scaleB = 1.5f;
+    icon->kind = (s16)k;
+    icon->time = 0.5f;
+    nv = nplayers;
+    offset = nv == 1 ? -0x1C : nv == 2 ? -0x10 : -0xC;
+    icon->goal[0] = (s16)NAT_AT(NAT_AT(wrong_way_anchor, nv - 1).x, p);
+    icon->goal[1] = (s16)(NAT_AT(NAT_AT(wrong_way_anchor, nplayers - 1).y, p) + offset);
+    icon->origin[0] = (s16)NAT_AT(NAT_AT(stunt_text_pos, nplayers - 1).x, p);
+    icon->origin[1] = (s16)(NAT_AT(NAT_AT(stunt_text_pos, nplayers - 1).y, p) + offset);
+    for (i = slot - 1; i >= 0; i--) {
+        StuntIcon *older = &ring->icon[i];
+        s32 step = nplayers == 1 ? 0x12 : 8;
+
+        older->time = 0.5f;
+        older->goal[0] = older->pos[0];
+        older->goal[1] = older->pos[1];
+        offset -= step;
+        older->origin[0] = (s16)NAT_AT(NAT_AT(stunt_text_pos, nplayers - 1).x, p);
+        older->origin[1] = (s16)(NAT_AT(NAT_AT(stunt_text_pos, nplayers - 1).y, p) + offset);
+    }
+}
+
+/* the combo record of a stunt player cleared (the state the stunt box starts from) */
+static void stunt_combo_reset(StuntScore *rec)
+{
+    s32 i;
+
+    rec->active = 0;
+    rec->no_bonus = 0;
+    rec->prev = 1;
+    rec->wing_msg_prev = 0;
+    rec->msg_prev = 0;
+    rec->last = 0;
+    for (i = 0; i < 10; i++)
+        rec->prevcnt[i] = 0;
+}
+
+/* The battle icons per frame. Game mode 6 (battle): the weapon and status icons, then a team coin per viewport (made from the name table by the car's team, scale 1.5, scaled
+ * 0.009 with fewer than 3 players else 0.012, turned -pi/2 about x, drawn at the score layout). Mode 4 (stunt): unless the game state & 0x7C03FFFE or paused, per player (stunt
+ * record): alpha = (1 - (clock - time) / 2.69) * 255 while no_bonus is set (else 255), at least 0; with a combo running (active) and either younger than 2.69 s or count
+ * set, each of the 10 stunt kinds with a nonzero count (refreshed from the live counts while flag is clear) gets an icon of the trick's name in the player's 10-slot ring
+ * (kind 11 = free): a new icon flies in from the stunt text layout to the anchor and pushes the older ones up; each icon interpolates over 0.5 s, is drawn at its point
+ * and scaled 0.0035 (2 viewports) or 0.005, alpha into its colour. Otherwise, with count clear, the record and ring are reset (nodes released). */
+void battle_icons(void)
+{
+    s32 gm = game_mode;
+
     if (gm == 6) {
-        s32 v, s6;
-        u32 s1, s2, s5, s7;
-        WU32(sp, 0);
-        b_80391864_weapon_icons(sp - 0x58);
-        WU32(sp, 0);
-        b_80391650_status_icons(sp - 0x58);
-        if (NVIEW() > 0) {
-            f32 f24 = BF32(0x80394F34u), f22 = BF32(0x80394F38u), f20 = BF32(0x80394F3Cu);
-            for (v = 0, s1 = 0x80395DA0u, s2 = 0x80395DA4u, s5 = 0x80150B70u, s6 = 0, s7 = 0x80395DC8u;
-                 v < NVIEW(); v++, s1 += 0x34, s2 += 0x34, s5 += 0x98, s6 += 8, s7 += 0x34) {
-                if (BS16(s1) == -1) {
-                    u32 fp = sp + 0x130, cr;
-                    s32 team;
-                    WU32(fp, BU32(0x803942A8u));
-                    WU32(fp + 4, BU32(0x803942ACu));
-                    WU32(fp + 8, BU32(0x803942B0u));
-                    WU32(fp + 12, BU32(0x803942B4u));
-                    team = BS8(CAR_TEAM_TABLE + (u32)v);
-                    cr = 0x80394270u + (u32)(team * 4);
-                    WU8(sp + 0x12D, BU8(cr + 1));
-                    WU8(sp + 0x12F, 0xFF);
-                    WU8(sp + 0x12C, BU8(cr));
-                    WU8(sp + 0x12E, BU8(cr + 2));
-                    WU16(s1, ext_8008E398(res_lookup(BU32(fp + (u32)(team * 4))), s2, 0xFFFFFFFFu, 0));
-                    obj_scale_set(BS16(s1), 1.5f);
-                    ext_8008AE8C((u32)BS16(s1), 1, 0xF);
-                    ext_8008B0D8((u32)BS16(s1), 0, BU32(0x80393B74u + (u32)(v * 4)));
+        s32 v;
+
+        battle_weapon_icons();
+        battle_status_icons();
+        if (nplayers > 0) {
+            f32 small_scale = 0.009f;
+            f32 turn = -1.5707964f;
+            f32 large_scale = 0.012f;
+
+            for (v = 0; v < nplayers; v++) {
+                CoinIcon *coin = &NAT_AT(battle_team_coin, v);
+                View *cam = &NAT_AT(views, v);
+                s16 point[2];
+
+                if (coin->handle == -1) {
+                    s32 team = NAT_AT(team_table, v);
+                    s32 res = res_lookup(NAT_AT(team_coin_names, team));
+
+                    coin->handle = (s16)battle_scene_create((u32)res, &coin->xf, -1, 0);
+                    NAT_AT(models, coin->handle).scaleB = 1.5f;
+                    scene_node_hide(coin->handle, 1, 0xF);
+                    scene_node_show(coin->handle, 0, NAT_AT(view_mask, v));
                 }
-                ext_8008B32C(s5, s2, NPLAYER() < 3 ? f24 : f20);
-                ext_80090F44_rot(f22, s2);
-                {
-                    u32 row = 0x803940D0u + (u32)(NVIEW() * 32) + (u32)s6;
-                    WU16(sp + 0x144, BU32(row - 0x20));
-                    WU16(sp + 0x146, BU32(row - 0x1C));
-                    WU32(sp + 0x10, s7);
-                    ext_800A6094(v, sp + 0x144, s5, 2.0f, s7);
-                }
+                mat3_scale((const f32 (*)[3])cam->rot_0, ROWS(coin->xf.m), num_humans < 3 ? small_scale : large_scale);
+                mat3_rotate_x(turn, ROWS(coin->xf.m));
+                point[0] = (s16)NAT_AT(NAT_AT(battle_score_pos, nplayers - 1).x, v);
+                point[1] = (s16)NAT_AT(NAT_AT(battle_score_pos, nplayers - 1).y, v);
+                view_screen_point_unproject(v, point, cam, 2.0f, &coin->xf.pos_x);
             }
         }
-        gm = BS32(0x8014A110u);
+        gm = game_mode;
     }
-    if (gm != 4) return;
-    WU32(sp + 0xD0, BU32(0x803942A0u));
-    if ((BU32(0x801174B4u) & 0x7C03FFFEu) != 0) return;
-    if (BU32(0x801170FCu) != 0) return;
+    if (gm != 4)
+        return;
+    if ((gstate & 0x7C03FFFEu) != 0)
+        return;
+    if (walk_disable != 0)
+        return;
     {
-        s32 p, np = NPLAYER();
-        u32 rec;
-        f32 f28, f24;
-        if (np <= 0) return;
-        f28 = BF32(0x80394F40u);
-        f24 = BF32(0x80394F44u);
-        for (p = 0, rec = 0x80152038u; p < np; p++, rec += 0x78) {
-            f32 f26;
-            u32 alpha, ring = 0x803950C0u + (u32)(p * 0x2D0);
+        s32 p;
+        s32 np = num_humans;
+        f32 big_scale;
+        f32 small_scale;
+
+        if (np <= 0)
+            return;
+        big_scale = 0.0035f;
+        small_scale = 0.005f;
+        for (p = 0; p < np; p++) {
+            StuntScore *rec = &NAT_AT(stunt_scores, p);
+            StuntIconRing *ring = &NAT_AT(stunt_icon_ring, p);
+            f32 fade;
+            u32 alpha;
+            u32 color;
             s32 reset = 0;
-            if (BS16(rec + 2) != 0)
-                f26 = (1.0f - (BF32(0x801543CCu) - BF32(rec + 4)) / BF32(0x80394F48u)) * 255.0f;
+
+            if (rec->no_bonus != 0)
+                fade = (1.0f - (race_clock - rec->time) / 2.69f) * 255.0f;
             else
-                f26 = 255.0f;
-            if (f26 < 0.0f) f26 = 0.0f;
-            alpha = cvt_u32_ido(f26);
-            WU32(sp + 0x88, alpha);
-            WU8(sp + 0xD3, alpha);
-            if (BS16(rec) == 0) reset = 1;
-            else if (!(BF32(0x801543CCu) - BF32(rec + 4) < BF32(0x80394F4Cu)) && BU32(rec + 0x18) == 0) reset = 1;
+                fade = 255.0f;
+            if (fade < 0.0f)
+                fade = 0.0f;
+            alpha = pp_f2i_u32(fade);
+            color = 0xFFFFFF00u | (alpha & 0xFFu);
+            if (rec->active == 0)
+                reset = 1;
+            else if (!(race_clock - rec->time < 2.69f) && rec->count == 0)
+                reset = 1;
             if (!reset) {
                 s32 k;
+
                 for (k = 0; k != 10; k++) {
-                    u32 v1 = rec + (u32)(k * 2), s3 = ring;
-                    if (BU32(rec + 0x74) == 0) WU16(v1 + 0x34, (u32)BS16(v1 + 0x20));
-                    if (BS16(v1 + 0x34) == 0) continue;
-                    {
-                        s32 s1o = 0;
-                        u32 s0 = ring;
-                        for (;;) {
-                            s32 sk = BS16(s0);
-                            s3 = s0;
-                            if (k == sk) break;
-                            if (sk == 11) {
-                                /* free slot: create the icon here */
-                                u32 s2 = (u32)(p * 8), buf = sp + 0xAC;
-                                s32 a1, nv;
-                                ext_800B4360_sprintf(buf, 0x80394AA8u, BU32(0x80393B40u + (u32)(k * 4)));
-                                if (BS16(s0 + 2) != -1) {
-                                    u32 r = ext_80092E2C(buf, 0, (s8)(BU8(0x80140BDCu) - 1), 1);
-                                    ext_80090770(BS16(s0 + 2), r & 0xFFFFu);
-                                } else {
-                                    u32 r = ext_80092E2C(buf, 0, (s8)(BU8(0x80140BDCu) - 1), 1);
-                                    WU16(s0 + 2, ext_8008E398(r, s0 + 4, 0xFFFFFFFFu, 0x42000u));
-                                }
-                                obj_scale_set(BS16(s0 + 2), 1.5f);
-                                WU16(s0, (u32)k);
-                                WF32(s0 + 0x44, 0.5f);
-                                nv = NVIEW();
-                                a1 = nv == 1 ? -0x1C : nv == 2 ? -0x10 : -0xC;
-                                WU16(s3 + 0x3C, BU32(0x80115F28u + (u32)(nv * 32) + s2 - 0x20));
-                                s1o -= 0x48; s0 -= 0x48;
-                                WU16(s3 + 0x3E, BU32(0x80115F28u + (u32)(NVIEW() * 32) + s2 - 0x1C) + (u32)a1);
-                                WU16(s3 + 0x40, BU32(0x80393FD0u + (u32)(NVIEW() * 32) + s2 - 0x20));
-                                WU16(s3 + 0x42, BU32(0x80393FD0u + (u32)(NVIEW() * 32) + s2 - 0x1C) + (u32)a1);
-                                while (s1o >= 0) {
-                                    u32 o = s0;
-                                    s32 step = NVIEW() == 1 ? 0x12 : 8;
-                                    WF32(o + 0x44, 0.5f);
-                                    WU16(o + 0x3C, (u32)BS16(o + 0x38));
-                                    WU16(o + 0x3E, (u32)BS16(o + 0x3A));
-                                    a1 -= step;
-                                    s1o -= 0x48;
-                                    WU16(o + 0x40, BU32(0x80393FD0u + (u32)(NVIEW() * 32) + s2 - 0x20));
-                                    s0 -= 0x48;
-                                    WU16(o + 0x42, BU32(0x80393FD0u + (u32)(NVIEW() * 32) + s2 - 0x1C) + (u32)a1);
-                                }
-                                break;
-                            }
-                            s1o += 0x48;
-                            if (!(s1o < 0x2D0)) break;
-                            s0 += 0x48;
+                    s32 slot = 0;
+                    StuntIcon *icon;
+
+                    if (rec->flag == 0)
+                        rec->prevcnt[k] = rec->cnt_20[k];
+                    if (rec->prevcnt[k] == 0)
+                        continue;
+                    for (;;) {
+                        s32 shown = ring->icon[slot].kind;
+
+                        if (k == shown)
+                            break;
+                        if (shown == 11) {
+                            stunt_icon_spawn(ring, slot, p, k);
+                            break;
                         }
+                        if (!(slot + 1 < 10))
+                            break;
+                        slot++;
                     }
-                    if (BS16(s3 + 2) == -1) continue;
+                    icon = &ring->icon[slot];
+                    if (icon->handle == -1)
+                        continue;
                     {
-                        u32 cam = 0x80150B70u + (u32)(p * 0x98);
-                        u32 flag = 0x80393B74u + (u32)(p * 4);
-                        f32 f2, f0;
-                        s32 x0, y0;
-                        WF32(s3 + 0x44, BF32(s3 + 0x44) - BF32(0x8002EB94u));
-                        f2 = BF32(s3 + 0x44);
-                        if (f2 < 0.0f) { WF32(s3 + 0x44, 0.0f); f2 = BF32(s3 + 0x44); }
-                        f0 = f2 / 0.5f;
-                        x0 = BS16(s3 + 0x40);
-                        y0 = BS16(s3 + 0x42);
-                        WU16(s3 + 0x38, (u32)trunc_w_n64((f32)(BS16(s3 + 0x3C) - x0) * f0 + (f32)x0));
-                        WU16(s3 + 0x3A, (u32)trunc_w_n64((f32)(BS16(s3 + 0x3E) - y0) * f0 + (f32)y0));
-                        WU32(sp + 0x10, s3 + 0x28);
-                        ext_800A6094(p, s3 + 0x38, cam, 2.0f, s3 + 0x28);
-                        ext_8008B32C(cam, s3 + 4, NVIEW() == 2 ? f28 : f24);
-                        WF32(s3 + 0x34, f26);
-                        WU8(sp + 0xD3, BU32(sp + 0x88));
-                        ext_8008E06C_obj_color(BS16(s3 + 2), sp + 0xD0);
-                        ext_8008B0D8((u32)BS16(s3 + 2), 0, BU32(flag));
+                        View *cam = &NAT_AT(views, p);
+                        f32 t;
+                        f32 f0;
+                        s32 x0;
+                        s32 y0;
+
+                        icon->time = icon->time - tick_dt;
+                        t = icon->time;
+                        if (t < 0.0f) {
+                            icon->time = 0.0f;
+                            t = icon->time;
+                        }
+                        f0 = t / 0.5f;
+                        x0 = icon->origin[0];
+                        y0 = icon->origin[1];
+                        icon->pos[0] = (s16)pp_f2i_s32((f32)(icon->goal[0] - x0) * f0 + (f32)x0);
+                        icon->pos[1] = (s16)pp_f2i_s32((f32)(icon->goal[1] - y0) * f0 + (f32)y0);
+                        view_screen_point_unproject(p, icon->pos, cam, 2.0f, &icon->xf.pos_x);
+                        mat3_scale((const f32 (*)[3])cam->rot_0, ROWS(icon->xf.m), nplayers == 2 ? big_scale : small_scale);
+                        icon->alpha = fade;
+                        color = 0xFFFFFF00u | (alpha & 0xFFu);
+                        scene_node_color_set(icon->handle, &color);
+                        scene_node_show(icon->handle, 0, NAT_AT(view_mask, p));
                     }
                 }
-                np = NPLAYER();
-            } else if (BU32(rec + 0x18) == 0) {
+                np = num_humans;
+            } else if (rec->count == 0) {
                 s32 i;
-                u32 s0 = ring;
-                WU16(rec, 0); WU16(rec + 2, 0);
-                WU32(rec + 0x6C, 1);
-                WU8(rec + 0x67, 0); WU8(rec + 0x65, 0);
-                WU32(rec + 0x10, 0);
-                for (i = 0; i != 10; i++, s0 += 0x48) {
-                    s32 h;
-                    WU16(rec + (u32)(i * 2) + 0x34, 0);
-                    h = BS16(s0 + 2);
-                    if (h != -1) { ext_80090254(h); WU16(s0 + 2, 0xFFFF); }
-                    WU16(s0, 11);
+
+                stunt_combo_reset(rec);
+                for (i = 0; i != 10; i++) {
+                    release_icon(&ring->icon[i].handle);
+                    ring->icon[i].kind = 11;
                 }
-                np = NPLAYER();
+                np = num_humans;
             } else {
-                np = NPLAYER();
+                np = num_humans;
             }
         }
     }
 }
 
-/* 0x8038A408 b_8038A408_scorch_place: native, game/battle/battle_scorch_place.c */
-
-/* ------------------------------------------------------------------------
- * 0x80392894, 1,872 B, hand (HUD script callback at 0x80393DE0; frame 0xB8).
- * Stunt-mode score text, per player p (record 0x80152038 + 0x78p). Nothing
- * while state 0x801174B4 & 0x7C03FFFE. Font 10 (1 viewport) / 12. With a
- * combo running (+0 set, younger than 0x80394F50 s or +0x18 set): for every
- * ring icon (0x803950C0 + 0x2D0p, kind != 11) whose count +0x34+2k and alpha
- * f32 +0x34 are nonzero, 0x800ED66C((f32)(u8)alpha) then "X %i" (0x80394A88)
- * at the icon (+0x38, +0x3A; x + 12 with 1 viewport, else + 6); then the
- * running points +0x10 ("%i" 0x80394A90) right-aligned (0x800B71A0) at the
- * 0x80393FD0 layout. Without a combo and +0x18 clear the record's combo
- * fields are reset. Always: 0x800ED66C(-1.0); a bonus banner while +0x70 > 0
- * — the per-player word 0x80395ED8 + 4p counts it down (-1 -> -2 consumes one
- * +0x70, -2 -> 10 frames), text = language string +0x2D4 ("BONUS"; the ROM
- * passes a callee-clobbered a2 that this format never reads: 0 here) then
- * "%s X %i" with +0x6C at 0x80115F28; +0x70 <= 0 parks the word at -2. If
- * +0x74 == 0: +0x10 = +0xC; else, with +2 clear: the multiplier banner when
- * +0x6C >= 2, the stunt name (+0x67 -> language table 0x8017A4F0 row
- * 0x8017A4EC+0x4C) and the wings bonus (+0x65: 1 -> +0x2CC, 2 -> +0x2D0),
- * each line advanced by 0x800B3F50. Last: the total +0x14 ("%i" 0x80394AA4)
- * at the 0x80393F50 layout. Returns 1. Validation: cases 92894_*.
- * ------------------------------------------------------------------------ */
-static void ext_800ED66C(f32 v) { BxArgs a = bx_args0(); a.f12 = f2u(v); bx_ext_invoke(0x800ED66Cu, &a); }
-static s32 ext_800B71A0(u32 str, s32 x) { return (s32)ext_call4(0x800B71A0u, str, (u32)(s16)x, 0, 0); }
-
-s32 b_80392894_stunt_hud(u32 a0, u32 sp)
+/* Stunt-mode score text, per player p (stunt record). Nothing while the game state & 0x7C03FFFE. Font 10 (1 viewport) / 12. With a combo running (younger than 2.69 s
+ * or count set): for every ring icon (kind != 11) whose count and alpha are nonzero, the screen fade is set to the alpha byte then "X %i" is drawn at the icon (x + 12 with 1
+ * viewport, else + 6); then the running points ("%i") centred at the stunt text layout. Without a combo and count clear the record's combo fields are reset. Always: the
+ * screen fade back to -1; a bonus banner while new_types > 0 - the per-player countdown (-1 -> -2 consumes one new_types, -2 -> 10 frames), the banner text "<BONUS> X <n>" at the
+ * anchor; new_types <= 0 parks the countdown at -2. If flag is clear: last = cur; else, with no_bonus clear: the multiplier banner when prev >= 2, the stunt name and the wings
+ * bonus (wing_msg_prev: 1 or 2), each line advanced by the line height. Last: the total ("%i") at the stunt box layout. Returns 1. */
+s32 battle_stunt_hud(void)
 {
-    u32 buf = sp + 0x98, rec;
+    u8 buf[TEXT_SIZE];
     s32 p;
-    WU32(sp + 0xB8, a0);
-    if ((BU32(0x801174B4u) & 0x7C03FFFEu) != 0) return 1;
-    ext_800B65B4_text_begin(0.0f);
-    ext_800B669C(0, 1);
-    ext_800B42F0_font_size(NVIEW() == 1 ? 10 : 12);
-    if (NPLAYER() > 0) {
-        WU32(sp + 0x4C, 0x80395ED8u);
-        WU32(sp + 0x50, 0);
-        for (p = 0, rec = 0x80152038u; ; ) {
-            u32 cnt = BU32(sp + 0x4C), lay = BU32(sp + 0x50);
-            s32 s2, s3;
-            WU32(sp + 0x94, (u32)p);
-            ext_800B74A0_text_color(1);
-            if (BS16(rec) != 0 &&
-                (BF32(0x801543CCu) - BF32(rec + 4) < BF32(0x80394F50u) || BU32(rec + 0x18) != 0)) {
-                u32 s0 = 0x803950C0u + (u32)(p * 0x2D0);
-                s32 s1;
-                for (s1 = 0; s1 != 0x2D0; s1 += 0x48, s0 += 0x48) {
-                    s32 k = BS16(s0), x;
-                    f32 a;
-                    if (k == 11) continue;
-                    if (BS16(rec + 0x34 + (u32)(k * 2)) == 0) continue;
-                    a = BF32(s0 + 0x34);
-                    if (0.0f == a) continue;
-                    ext_800ED66C(cvt_s_u32(cvt_u32_ido(a) & 0xFFu));
-                    x = (NVIEW() == 1 ? 12 : 6) + BS16(s0 + 0x38);
-                    s3 = BS16(s0 + 0x3A);
-                    ext_800B4360_sprintf(buf, 0x80394A88u, (u32)BS16(rec + 0x34 + (u32)(BS16(s0) * 2)));
-                    ext_800B71D4_draw_text((s16)x, (s16)s3, buf);
-                }
-                {
-                    s32 nv = NVIEW(), off = nv == 1 ? 12 : 6;
-                    u32 row = 0x80393FD0u + (u32)(nv * 32) + lay;
-                    s32 x = BS32(row - 0x20);
-                    s3 = BS32(row - 0x1C);
-                    ext_800B4360_sprintf(buf, 0x80394A90u, BU32(rec + 0x10));
-                    x = ext_800B71A0(buf, (s16)(off + x));
-                    ext_800B71D4_draw_text((s16)x, (s16)s3, buf);
-                }
-            } else if (BU32(rec + 0x18) == 0) {
+
+    if ((gstate & 0x7C03FFFEu) != 0)
+        return 1;
+    pp_text_depth_set(0.0f);
+    pp_text_mode_set(0, 1);
+    pp_font_size_set(nplayers == 1 ? 10 : 12);
+    if (num_humans > 0) {
+        for (p = 0; ; ) {
+            StuntScore *rec = &NAT_AT(stunt_scores, p);
+            StuntIconRing *ring = &NAT_AT(stunt_icon_ring, p);
+            s32 *counter = &NAT_AT(stunt_bonus_timer, p);
+            s32 s2;
+            s32 s3;
+
+            pp_text_color_set(1);
+            if (rec->active != 0 && (race_clock - rec->time < 2.69f || rec->count != 0)) {
                 s32 i;
-                WU16(rec, 0); WU16(rec + 2, 0);
-                WU32(rec + 0x6C, 1);
-                WU8(rec + 0x65, 0); WU8(rec + 0x67, 0);
-                WU32(rec + 0x10, 0);
-                for (i = 0; i < 10; i++) WU16(rec + 0x34 + (u32)(i * 2), 0);
+                s32 nv;
+                s32 off;
+                s32 x;
+
+                for (i = 0; i != 10; i++) {
+                    StuntIcon *icon = &ring->icon[i];
+                    s32 k = icon->kind;
+                    f32 a;
+
+                    if (k == 11)
+                        continue;
+                    if (NAT_AT(rec->prevcnt, k) == 0)
+                        continue;
+                    a = icon->alpha;
+                    if (0.0f == a)
+                        continue;
+                    screen_fade_set((f32)(s32)(pp_f2i_u32(a) & 0xFFu));
+                    x = (nplayers == 1 ? 12 : 6) + icon->pos[0];
+                    s3 = icon->pos[1];
+                    {
+                        const RdlArg args[] = { RDL_I(NAT_AT(rec->prevcnt, icon->kind)), RDL_END };
+
+                        pp_text_sprintf(buf, (const u8 *)"X %i", args);
+                    }
+                    pp_text_draw((s16)x, (s16)s3, buf);
+                }
+                nv = nplayers;
+                off = nv == 1 ? 12 : 6;
+                x = NAT_AT(NAT_AT(stunt_text_pos, nv - 1).x, p);
+                s3 = NAT_AT(NAT_AT(stunt_text_pos, nv - 1).y, p);
+                format_int(buf, rec->last);
+                x = pp_text_center_x(buf, (s16)(off + x));
+                pp_text_draw((s16)x, (s16)s3, buf);
+            } else if (rec->count == 0) {
+                stunt_combo_reset(rec);
             }
-            ext_800ED66C(-1.0f);
+            screen_fade_set(-1.0f);
             {
-                s32 v1 = BS32(rec + 0x70);
+                s32 v1 = rec->new_types;
+
                 if (v1 <= 0) {
-                    WU32(cnt, 0xFFFFFFFEu);
+                    *counter = -2;
                 } else {
-                    s32 v0 = BS32(cnt);
-                    if (v0 == -1) { v0 = -2; WU32(rec + 0x70, (u32)(v1 - 1)); WU32(cnt, (u32)v0); }
-                    else if (v0 == -2) { WU32(cnt, 10); v0 = 10; }
+                    s32 v0 = *counter;
+
+                    if (v0 == -1) {
+                        v0 = -2;
+                        rec->new_types = v1 - 1;
+                        *counter = v0;
+                    } else if (v0 == -2) {
+                        *counter = 10;
+                        v0 = 10;
+                    }
                     if (v0 >= 0) {
-                        u32 row = 0x80115F28u + (u32)(NVIEW() * 32) + lay;
-                        s32 x = BS32(row - 0x20), y = BS32(row - 0x1C);
-                        ext_800B4360_sprintf(buf, BU32(BU32(0x8017A4E4u) + 0x2D4), 0);
-                        ext_call4(0x800B4360u, buf, 0x80394A94u, buf, BU32(rec + 0x6C));
-                        x = ext_800B71A0(buf, (s16)x);
-                        ext_800B71D4_draw_text((s16)x, (s16)y, buf);
-                        WU32(cnt, BU32(cnt) - 1);
+                        s32 x = NAT_AT(NAT_AT(wrong_way_anchor, nplayers - 1).x, p);
+                        s32 y = NAT_AT(NAT_AT(wrong_way_anchor, nplayers - 1).y, p);
+                        const RdlArg none[] = { RDL_END };
+                        const RdlArg args[] = { RDL_S(buf), RDL_I(rec->prev), RDL_END };
+
+                        pp_text_sprintf(buf, nat_str_entry(lang_text.strs, 0x2D4), none);
+                        pp_text_sprintf(buf, (const u8 *)"%s X %i", args);
+                        x = pp_text_center_x(buf, (s16)x);
+                        pp_text_draw((s16)x, (s16)y, buf);
+                        *counter = *counter - 1;
                     }
                 }
             }
-            if (BU32(rec + 0x74) == 0) {
-                WU32(rec + 0x10, BU32(rec + 0xC));
-            } else if (BS16(rec + 2) == 0) {
-                u32 row = 0x80115F28u + (u32)(NVIEW() * 32) + lay;
-                s32 n6c = BS32(rec + 0x6C), v;
-                s2 = BS32(row - 0x20);
-                s3 = BS32(row - 0x1C);
+            if (rec->flag == 0) {
+                rec->last = rec->cur;
+            } else if (rec->no_bonus == 0) {
+                s32 n6c = rec->prev;
+                s32 v;
+
+                s2 = NAT_AT(NAT_AT(wrong_way_anchor, nplayers - 1).x, p);
+                s3 = NAT_AT(NAT_AT(wrong_way_anchor, nplayers - 1).y, p);
                 if (!(n6c < 2)) {
                     s32 x;
-                    ext_800B4360_sprintf(buf, BU32(BU32(0x8017A4E4u) + 0x2D4), 0);
-                    ext_call4(0x800B4360u, buf, 0x80394A9Cu, buf, BU32(rec + 0x6C));
-                    x = ext_800B71A0(buf, (s16)s2);
-                    ext_800B71D4_draw_text((s16)x, (s16)s3, buf);
-                    s3 += ext_800B3F50_line_height();
+                    const RdlArg none[] = { RDL_END };
+                    const RdlArg args[] = { RDL_S(buf), RDL_I(rec->prev), RDL_END };
+
+                    pp_text_sprintf(buf, nat_str_entry(lang_text.strs, 0x2D4), none);
+                    pp_text_sprintf(buf, (const u8 *)"%s X %i", args);
+                    x = pp_text_center_x(buf, (s16)s2);
+                    pp_text_draw((s16)x, (s16)s3, buf);
+                    s3 += pp_text_line_height();
                 }
-                v = BS8(rec + 0x67);
+                v = rec->msg_prev;
                 if (v != 0) {
-                    u32 t = BU32(0x8017A4F0u) + BU16(BU32(0x8017A4ECu) + 0x4C) * 4u;
-                    s32 x = ext_800B71A0(BU32(t + (u32)(v * 4) - 0xC), (s16)s2);
-                    t = BU32(0x8017A4F0u) + BU16(BU32(0x8017A4ECu) + 0x4C) * 4u;
-                    ext_800B71D4_draw_text((s16)x, (s16)s3, BU32(t + (u32)(BS8(rec + 0x67) * 4) - 0xC));
-                    s3 += ext_800B3F50_line_height();
+                    const u8 *name = nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 0x4C) * 4u + (u32)(v * 4) - 0xCu);
+                    s32 x = pp_text_center_x(name, (s16)s2);
+
+                    pp_text_draw((s16)x, (s16)s3, name);
+                    s3 += pp_text_line_height();
                 }
-                v = BS8(rec + 0x65);
+                v = rec->wing_msg_prev;
                 if (v == 1 || v == 2) {
-                    u32 off = v == 1 ? 0x2CC : 0x2D0;
-                    s32 x = ext_800B71A0(BU32(BU32(0x8017A4E4u) + off), (s16)s2);
-                    ext_800B71D4_draw_text((s16)x, (s16)s3, BU32(BU32(0x8017A4E4u) + off));
+                    const u8 *wings = nat_str_entry(lang_text.strs, v == 1 ? 0x2CCu : 0x2D0u);
+                    s32 x = pp_text_center_x(wings, (s16)s2);
+
+                    pp_text_draw((s16)x, (s16)s3, wings);
                 }
             }
-            ext_800B74A0_text_color(1);
+            pp_text_color_set(1);
             {
-                u32 row = 0x80393F50u + (u32)(NVIEW() * 32) + lay;
                 s32 x;
-                s2 = BS32(row - 0x20);
-                s3 = BS32(row - 0x1C);
-                ext_800B4360_sprintf(buf, 0x80394AA4u, BU32(rec + 0x14));
-                x = ext_800B71A0(buf, (s16)s2);
-                ext_800B71D4_draw_text((s16)x, (s16)s3, buf);
+
+                s2 = NAT_AT(NAT_AT(stunt_box_pos, nplayers - 1).x, p);
+                s3 = NAT_AT(NAT_AT(stunt_box_pos, nplayers - 1).y, p);
+                format_int(buf, rec->key);
+                x = pp_text_center_x(buf, (s16)s2);
+                pp_text_draw((s16)x, (s16)s3, buf);
             }
             p++;
-            WU32(sp + 0x4C, cnt + 4);
-            WU32(sp + 0x50, lay + 8);
-            WU32(sp + 0x94, (u32)p);
-            rec += 0x78;
-            if (!(p < NPLAYER())) break;
+            if (!(p < num_humans))
+                break;
         }
     }
-    ext_800B669C(0, 3);
-    ext_800B65B4_text_begin(-1.0f);
+    pp_text_mode_set(0, 3);
+    pp_text_depth_set(-1.0f);
     return 1;
 }

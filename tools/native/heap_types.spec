@@ -2487,13 +2487,20 @@ array unk_8011B5AC 0x8011B5AC u16 8
 #   -1: none), +0x138 a flag byte, +0x144 a float timer; both replace the s16 views of the state map (the code reads whole words)
 struct BattleLock 268
   handle 0   s32[5]
+  xf     20  Xform[5]
+  active 260 u32
   flash  264 f32
 root battle_lock 0x80399120 BattleLock 4 fixed
 struct BattleHud 328
   handle 0   s32[5]
+  xf     20  Xform[5]
   centre 260 s32
-  unk_138 312 u8
+  centre_xf 264 Xform
+  step   312 s8
   frame  313 s8
+  flash  314 s16
+  scale  316 f32
+  ring_timer 320 f32
   timer  324 f32
 root battle_hud 0x80399550 BattleHud 4 fixed
 #   battle_hud_attach: the HUD draw record of a player is slot 20 of its car_slots_N table (CarSlot: state, handle, index = the player, time, cb = the ROM address of battle_player_hud)
@@ -4156,3 +4163,14 @@ root ammo_pos 0x803941D0 PosRow16 4 fixed
 root status_icon_pos 0x80394210 PosRow16 4 fixed
 #   the bit of each viewport in the view mask of a scene node (scene_node_show / hide)
 array view_mask 0x80393B74 u32 4 fixed
+#   (rest4 L08, HUD) the markers of a weapon HUD: BattleLock (kind 1, 268 bytes a player from 0x80399120): five marker scene nodes with their transforms (a Xform each from +20),
+#   the flash flag at +260 and the flash timer at +264; BattleHud (kind 0, 328 bytes a player from 0x80399550): the same five markers, the centre marker (+260: node, +264: its transform),
+#   the ring step (+312: -1 idle) and frame (+313, into icon_frame), the flash flag (+314), the pulse scale (+316) and the timers at +320 and +324
+#   the scripts of the HUD (NewMultiBlit tables: ten blits of the battle HUD from 0x80393DE8, seventeen of the stunt HUD from 0x80393B84) and the two four-byte words each player's stunt box
+#   is made with (0x80394250, 8 bytes a player)
+root battle_hud_blits 0x80393DE8 BlitDescriptor 10 fixed
+root stunt_hud_blits 0x80393B84 BlitDescriptor 17 fixed
+struct BoxWords 8
+  first  0 u8[4]
+  second 4 u8[4]
+root stunt_box_words 0x80394250 BoxWords 4 fixed

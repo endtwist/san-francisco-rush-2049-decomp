@@ -14,6 +14,9 @@
 #include "native/nat.h"
 #include "native/ptr_placeholders.h"
 #include "native/loaders/nl_objs.h"
+#include "native/nat_thunk.h"
+#include "native/nat_str.h"
+#include "render/rdl_text.h"
 
 void mat3_copy(const f32 *src, f32 *dst);                                            /* math/mat3_copy.c */
 void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);                        /* math/mat3_mul_vec3.c: out = the rows of mat applied to vec */
@@ -47,6 +50,33 @@ u32 pp_heap_alloc(Heap *heap, u32 size);                                        
 void effect_node_free(EffectNode *node, s32 unlink);
 void RemoveBlit(Blit *blit);                                                         /* hud/RemoveBlit.c */                                 /* objects/effect_node_free.c */
 
+/* the text and HUD routines the battle HUD calls */
+void pp_text_depth_set(f32 value);                                                   /* frontend/text_depth_set.c: 0.0 starts a text frame, -1.0 ends it */
+s32 pp_font_size_set(s32 sel);                                                       /* frontend/font_size_set.c */
+void pp_text_mode_set(u32 first, u32 second);                                        /* frontend/text_mode_set.c */
+void pp_text_color_set(s32 mode);                                                    /* frontend/text_color_set.c */
+void pp_text_draw(s16 x, s16 y, const u8 *object);                                   /* frontend/text_draw.c */
+void pp_text_draw_wrapped(s16 x, s16 y, s16 width, s16 height, s16 page, s16 skip_lines, u8 *str);   /* camera/text_draw_wrapped.c */
+s32 pp_text_width(const u8 *str, s16 maxlen);                                        /* frontend/text_width.c */
+s16 pp_text_line_height(void);                                                       /* frontend/text_line_height.c */
+s16 pp_text_center_x(const u8 *str, s16 x);                                          /* audio/text_center_x.c: the x a string starts at to be centred on x */
+s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);                     /* render/rdl_text_sprintf.c */
+arr_80116DE4_t *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);   /* frontend/ui_box_create.c */
+void pp_ui_box_text_pair_set(arr_80116DE4_t *box, const u8 *first, const u8 *second);   /* modes/ui_box_text_pair_set.c */
+Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits);   /* hud/NewMultiBlit.c */
+void pp_UpdateBlit(Blit *spr);                                                       /* hud/UpdateBlit.c */
+s8 pp_blit_hide_set(Blit *blit, s32 value);                                          /* input/blit_hide_set.c */
+void screen_fade_set(f32 amount);                                                    /* render/screen_fade_set.c */
+void view_screen_point_unproject(s32 view, const s16 *screen, const View *cam, f32 depth, f32 *out);   /* render/view_screen_point_unproject.c */
+Xform *scene_node_matrix_get(s16 index);                                             /* render/scene_node_matrix_get.c */
+void scene_node_pose_set(s16 node, const f32 *pos, const f32 *mat);                  /* render/scene_node_pose_set.c */
+
+#ifndef RDL_I
+#define RDL_I(v) { 'i', { .i = (s32)(v) } }
+#define RDL_S(str) { 'p', { .p = (str) } }
+#define RDL_END { 0, { .i = 0 } }
+#endif
+
 /* a scene node for resource `res` with the transform `xf` (NULL: none), under `parent` (the ROM's 0x8008E398: scene_node_create with the parent sign-extended from 16 bits) */
 static inline s32 battle_scene_create(u32 res, Xform *xf, s32 parent, s32 flags)
 {
@@ -63,6 +93,15 @@ static inline const NlTexture *battle_texture(u32 id)
 static inline void battle_node_texture_set(s32 node, const NlTexture *tex)
 {
     pp_scene_node_tex_set((s16)node, (s32)nat_map_n64(tex), -1);
+}
+
+/* the name text of a player's profile: the string 0x14 bytes into the note the profile handle's first word names (the profile records are opaque to the model) */
+static inline const u8 *battle_player_name(s32 player)
+{
+    const default_car_t *handle = NAT_AT(players, player).handle_48;
+    u32 record = handle != NULL ? nat_map_n64(handle) : 0u;
+
+    return (const u8 *)nat_map_host(nat_peek_u32(record) + 0x14u);
 }
 
 static inline u32 battle_color_word(u8 r, u8 g, u8 b, u8 a)

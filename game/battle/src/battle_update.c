@@ -24,19 +24,6 @@ static void free_record(WeaponRec *rec)
     nat_pool_node_remove(NAT_POOL(weapon_pool), rec);
 }
 
-/* colour word of the mine objects: the owner's colour word, the alpha (low byte) at least 0x30 while it is armoured (status bit 0) */
-static u32 owner_colour(const CarData *pl)
-{
-    u32 col = pl->texture0;
-
-    if (pl->pl_flags & 1u) {
-        u32 a = pl->pl_armour_alpha;
-
-        col = (col & 0xFFFFFF00u) | (a < 0x30 ? 0x30 : a);
-    }
-    return col;
-}
-
 static s32 held_mine_ok(const CarData *pl, const Car *car)
 {
     return pl->pl_weapon == 3 && car->enabled == 0 && pl->pl_active != 0 && pl->pl_excluded == 0;
@@ -154,7 +141,7 @@ void battle_weapons_update(void)
                 }
                 pl->pl_3a4 = 2;
                 if (rec->fx_a == NULL) {
-                    u32 col = owner_colour(pl);
+                    u32 col = battle_owner_color(pl);
                     FxNode *b;
 
                     rec->fx_a = battle_fx_create(4, -1, 0x2000, 0);
@@ -181,7 +168,7 @@ void battle_weapons_update(void)
                 rec->fx_a->xf.pos_y = rec->pos[1];
                 rec->fx_a->xf.pos_z = rec->pos[2];
                 mat3_copy(rec->mat, rec->fx_a->xf.m);
-                col = owner_colour(pl);
+                col = battle_owner_color(pl);
                 scene_node_color_set((s16)rec->fx_a->handle, &col);
                 scene_node_color_set((s16)rec->fx_b->handle, &col);
                 input = pl->pl_input;

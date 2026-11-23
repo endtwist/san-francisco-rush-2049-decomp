@@ -30,7 +30,7 @@ void battle_player_reset(s32 player)
     car->pl_ammo = -1;
     NAT_AT(battle_ovl_hud_marker_state, p).weapon_kind = 9;
     hud->centre = -1;
-    hud->unk_138 = 0xFF;
+    hud->step = -1;
     hud->timer = 0.0f;
     lock->flash = 0.0f;
     for (k = 0; k < 5; k++)

@@ -20,25 +20,17 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_host.h"
-#include "native/nat_buf.h"
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"
-#include "native/nat_stage.h"
-#include "rom_calls.h"
+#include "battle/src/battle_calls.h"
 
-extern void pp_UpdateBlit(Blit *spr);                      /* hud/UpdateBlit.c */
-extern void pp_text_depth_set(f32 value);                  /* frontend/text_depth_set.c */
 extern s32 pp_text_font_set(s32 selection);                /* frontend/text_font_set.c */
-extern void pp_text_color_set(s32 mode);                   /* frontend/text_color_set.c */
-extern s32 pp_text_width(const u8 *str, s16 maxlen);       /* frontend/text_width.c */
-extern void pp_text_draw(s16 x, s16 y, const u8 *object);  /* frontend/text_draw.c */
 
 s32 pp_battle_round_text_draw(Blit *rec);
 
 s32 pp_battle_round_text_draw(Blit *rec)
 {
     u8 buf[0x38];
-    u32 buf_addr;
     s32 x, y;
     const u8 *str;
     u32 w;
@@ -50,7 +42,6 @@ s32 pp_battle_round_text_draw(Blit *rec)
             return 1;
     }
     memset(buf, 0, sizeof buf);
-    buf_addr = nat_frame_local(buf, sizeof buf, 0x98, 0x60);
     pp_text_depth_set(0.0f);
     nat_text_lock_take();
     (void)pp_text_font_set(13);
@@ -59,8 +50,9 @@ s32 pp_battle_round_text_draw(Blit *rec)
     y = pause_panel.anchor_y;
     str = buf;
     if (pause_pad_present != 0) {
-        pp_call_v(0x800B4360u, "iiii", "text_sprintf", 4, pp_ai(buf_addr), pp_ai(0x801210CCu),
-                  pp_ai((u32)unk_8015698C + 1u), pp_ai(nat_be32(lang_text.strs, 0x3A4)));
+        const RdlArg args[] = { RDL_I((u32)unk_8015698C + 1u), RDL_S(nat_str_entry(lang_text.strs, 0x3A4)), RDL_END };
+
+        pp_text_sprintf(buf, (const u8 *)"CONTROLLER %d %s", args);
         pp_text_color_set(1);
     } else {
         s32 st = walk_disable;
@@ -74,20 +66,16 @@ s32 pp_battle_round_text_draw(Blit *rec)
             buf[0] = 0;
         } else {
             u32 t = (u32)unk_8015698C;
-            const default_car_t *handle = NAT_AT(players, t).handle_48;
-            u32 rp = handle ? nat_map_n64(handle) : 0;
             u32 idx = nat_be16(lang_text.header, 0x70);
+            const RdlArg args[] = { RDL_S(battle_player_name((s32)t)), RDL_S(nat_str_entry(lang_text.strings, idx * 4u)), RDL_END };
 
-            pp_call_v(0x800B4360u, "iiii", "text_sprintf", 4, pp_ai(buf_addr), pp_ai(0x801210E0u),
-                      pp_ai(nat_peek_u32(rp) + 0x14u), pp_ai(nat_be32(lang_text.strings, idx * 4u)));
+            pp_text_sprintf(buf, (const u8 *)"%s %s", args);
             pp_text_color_set(NAT_AT(arr_801146AC, t));
         }
     }
-    if (str == buf)
     w = (u32)pp_text_width(str, -1);
     pp_text_draw((s16)((u32)x - (w >> 1)), (s16)y, str);
     pp_text_depth_set(-1.0f);
-    nat_local_release(buf);
     return 1;
 }
 
