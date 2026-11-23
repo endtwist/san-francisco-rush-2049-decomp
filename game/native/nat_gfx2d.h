@@ -8,6 +8,7 @@
 #define NAT_GFX2D_H
 #include "pp_rt.h"
 #include "native/types.h"
+#include "native/nat.h"
 
 #define GFX2D_BUFFER_CMDS 2400                  /* 19200 bytes / 8 */
 #define GFX2D_BUFFERS 2

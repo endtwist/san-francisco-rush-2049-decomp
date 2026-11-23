@@ -153,3 +153,20 @@ void nat_font_reset(void)
         font_drop(&font_ent[i]);
     }
 }
+
+/* the header of a font's metrics goes back into the bytes of its block (the block stays the game's memory: a header byte the game changes, the spacing byte,
+ * is a byte of the block the memory view and the state compare read) */
+void nat_font_header_store(const NlFontMetrics *m)
+{
+    u32 addr = nat_font_bank_n64(m);
+    u8 bytes[NL_FONTHDR_SIZE];
+    u32 i;
+
+    if (addr == 0) {
+        return;
+    }
+    nl_FontHdr_write(&m->hdr, bytes);
+    for (i = 0; i < NL_FONTHDR_SIZE; i += 4) {
+        nat_poke_u32(addr + i, (u32)bytes[i] << 24 | (u32)bytes[i + 1] << 16 | (u32)bytes[i + 2] << 8 | bytes[i + 3]);
+    }
+}

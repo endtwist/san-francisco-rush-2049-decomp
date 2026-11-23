@@ -22,6 +22,7 @@ NlFontMetrics *nat_font_bank(u32 n64);                  /* the metrics of the fo
 u32 nat_font_bank_n64(const NlFontMetrics *m);          /* the address a metrics object was made from, 0 when it is none */
 void nat_font_forget(u32 addr, u32 size);               /* the font block [addr, addr + size) is freed or loaded again: its metrics go */
 void nat_font_reset(void);                              /* every metrics object goes (a new test state) */
+void nat_font_header_store(const NlFontMetrics *m);     /* the metrics' header bytes back into the font block (a header byte the game changed) */
 
 /* the row of kerning bytes of a glyph (the glyph record's `image` word is its address: the end state holds it as a pointer) */
 static inline const u8 *nat_font_kern_row(const NlFontMetrics *bank, const NlFontGlyph *g)
