@@ -20,6 +20,12 @@
 
 
 void fe_screen_dispatch(void);
+
+/* The online screens (boot_online.c, opt-in, not original behaviour) install these two hooks when the online option is on; with them NULL
+ * this is the original dispatcher. pre runs first: it returns nonzero when the online screens ran the frame (state bit 0x10000000), and
+ * sets *menu when the main menu is on screen; post runs after the handler with that flag. */
+int (*fe_online_frame_pre)(int *menu);
+void (*fe_online_frame_post)(int menu);
 extern void (attract_state_run)(void);             /* physics/attract_state_run.c */
 extern void pp_options_menu_input(void);           /* frontend/options_menu_input.c */
 extern void (fe_mainui_frame)(void);               /* frontend/fe10_mainui.c */
@@ -45,8 +51,12 @@ extern void fe_cheats_screen(void);                /* frontend/fe10_cheats.c */
 /* fe_screen_dispatch @ 0x800FD238 */
 void fe_screen_dispatch(void)
 {
-    s32 state = (s32)gstate;
+    s32 state;
     s32 slot;
+    int online_menu = 0;
+    if (fe_online_frame_pre != NULL && fe_online_frame_pre(&online_menu))
+        return;
+    state = (s32)gstate;
     if (state & 2) {
         fe_startup_screen();
     } else if (state & 1073741824) {
@@ -87,6 +97,8 @@ void fe_screen_dispatch(void)
     }
     pp_screen_point_lists_scroll();
     pp_pak_note_scan(0, 0);
+    if (fe_online_frame_post != NULL)
+        fe_online_frame_post(online_menu);
 }
 
 PPRet pp_thunk_fe_screen_dispatch(const PPArg *a)

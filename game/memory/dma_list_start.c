@@ -15,15 +15,16 @@
 #include "rom_calls.h"
 s32 pp_dma_list_next(void);
 
-s32 pp_dma_list_start(const PiRequest *arg0, s32 arg1, s32 arg2);
+s32 pp_dma_list_start(const PiRequest *arg0, s32 arg1, OSMesgQueue *done);
+extern OSMesgQueue *dma_list_done;   /* dma_list_next.c */
 
-/* Starts a DMA list when `arg1` (the list id) is nonzero: records source `arg0`, id, aux word `arg2`, count 0, active = 1 and runs the first step. Always returns 1. */
-s32 pp_dma_list_start(const PiRequest *arg0, s32 arg1, s32 arg2)
+/* Starts a DMA list when `arg1` (the list id) is nonzero: records source `arg0`, id, the completion queue `done` (a platform queue: the model word unk_80153F1C that held its address is no longer written), count 0, active = 1 and runs the first step. Always returns 1. */
+s32 pp_dma_list_start(const PiRequest *arg0, s32 arg1, OSMesgQueue *done)
 {
     if (arg1 != 0) {
         unk_80153F18 = (PiRequest *)arg0;
         unk_80153F12 = (u16)arg1;
-        unk_80153F1C = (u32)arg2;
+        dma_list_done = done;
         unk_80153F10.unk_4 = 0;
         unk_80153F10.unk_0 = 1;
         pp_dma_list_next();
@@ -34,7 +35,7 @@ s32 pp_dma_list_start(const PiRequest *arg0, s32 arg1, s32 arg2)
 PPRet pp_thunk_dma_list_start(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_dma_list_start((const PiRequest *)nat_map_host(a[0].v.i), (s32)a[1].v.i, (s32)a[2].v.i);
+    r.i = (u32)pp_dma_list_start((const PiRequest *)nat_map_host(a[0].v.i), (s32)a[1].v.i, (OSMesgQueue *)nat_map_host(a[2].v.i));
     return r;
 }
 const PPPortInfo pp_info_dma_list_start = { "dma_list_start", 0x8010FD1Cu, "iii", 'i', 32, pp_thunk_dma_list_start, 'g' };

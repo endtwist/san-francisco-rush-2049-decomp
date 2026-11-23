@@ -1,35 +1,37 @@
 /*
- * audio_task_submit — queues a 64-byte audio task on the scheduler.
+ * audio_task_submit — hands an audio task to the mixer and reports it done.
  *
- * Fills the scheduler task record at 0x80155238 (gc_aud_sctask): next = 0, type = 2, reply
- * queue = 0x80152750 (unk_80152750) and reply message = 0. The 64-byte OSTask passed in is
- * copied to 0x80155248, then the record is sent to the scheduler task queue
- * 0x8002E960 and the message 670 (0x29E) to queue 0x8002E928, both blocking.
+ * The original fills the scheduler task record (type 2, reply queue = the audio queue, reply message 0), copies the 64-byte OSTask into it and sends
+ * the record to the scheduler's task queue and the message 670 to its command queue, both blocking; the scheduler runs the RSP task and sends the
+ * reply message to the audio queue. There is no RSP and no scheduler task record natively: the task is its command list (an AudioTask, the first
+ * AudioBlock and their number), the platform hands it to the host mixer (nat_audio_task_submit, as hw_task_submit does) and the reply message
+ * (NULL) goes to the audio reply queue (NAT_Q_AUDIO_REPLY).
  *
  * ROM: 0x8010FBE0 (128 bytes)
+ * Native: the task is the typed AudioTask; the thunk reads the OSTask's data pointer (+0x30) and block count (+0x34) from the image words.
  */
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "rom_calls.h"
+#include "native/nat_nb.h"
+#include "native/nat_queues.h"
 
-void pp_audio_task_submit(u32 task);
+void pp_audio_task_submit(const AudioTask *task);
 
-void pp_audio_task_submit(u32 task)
+void pp_audio_task_submit(const AudioTask *task)
 {
-    gc_aud_sctask.unk_0 = 0;                                   /* next */
-    gc_aud_sctask.msgq = nat_map_n64(&unk_80152750);           /* the audio queue (the reply queue) */
-    gc_aud_sctask.msg = 0;                                     /* the reply message */
-    gc_aud_sctask.unk_8 = 2;                                   /* the task type */
-    rom_memcpy(nat_map_n64(&gc_aud_sctask) + 0x10u, task, 64u);   /* the OSTask at +0x10 (no members: the scheduler reads its bytes) */
-    rom_osSendMesg(0x8002E960u, nat_map_n64(&gc_aud_sctask), 1);
-    rom_osSendMesg(0x8002E928u, 670, 1);
+    nat_audio_task_submit(task);
+    osSendMesg(nat_queue(NAT_Q_AUDIO_REPLY), NULL, OS_MESG_BLOCK);
 }
 
 PPRet pp_thunk_audio_task_submit(const PPArg *a)
 {
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_audio_task_submit(a[0].v.i);
+    PPRet r; memset(&r, 0, sizeof r);
+    u32 os_task = a[0].v.i;
+    AudioTask task;
+    task.commands = (const AudioBlock *)nat_map_host(nb_get_u32(os_task + 0x30u));
+    task.blocks = nb_get_u32(os_task + 0x34u);
+    pp_audio_task_submit(&task);
     return r;
 }
 const PPPortInfo pp_info_audio_task_submit = { "audio_task_submit", 0x8010FBE0u, "i", 'v', 32, pp_thunk_audio_task_submit, 'g' };

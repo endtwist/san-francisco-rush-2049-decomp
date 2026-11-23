@@ -383,22 +383,6 @@ OSMesgQueue *nat_snd_lock(void)
     return &s_snd_lock;
 }
 
-/* the sound thread's command queue: the sound functions post a filled command (a SndCmdSlot pointer, NULL when the command pool is exhausted), the
- * sound command thread receives */
-#define SND_CMD_SLOTS 128
-static OSMesgQueue s_snd_cmd_queue;
-static OSMesg s_snd_cmd_slots[SND_CMD_SLOTS];
-static int s_snd_cmd_ready;
-
-OSMesgQueue *nat_snd_cmd_queue(void)
-{
-    if (!s_snd_cmd_ready) {
-        osCreateMesgQueue(&s_snd_cmd_queue, s_snd_cmd_slots, SND_CMD_SLOTS);
-        s_snd_cmd_ready = 1;
-    }
-    return &s_snd_cmd_queue;
-}
-
 /* the controller state lock: one token, made by input_init (the game flag mutex_made) and on first use */
 static OSMesgQueue s_input_lock;
 static OSMesg s_input_lock_msg[1];

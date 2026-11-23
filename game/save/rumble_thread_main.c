@@ -1,14 +1,14 @@
 /*
  * rumble_thread_main — Rumble Pak motor thread.
  *
- * Creates the message queue at 0x80154378 and registers it as a scheduler
+ * Creates its message queue (NAT_Q_RUMBLE) and registers it as a scheduler
  * client; then, once per scheduler message and under the pak lock, it
  * visits the four ports that have a Rumble Pak (record +6). Per port a
  * phase counter (+0x80) cycles 0..9, and the requested level (+125,
  * limited to 40) becomes the current level (+126), falling by at most one
  * per step. Rumble disabled (0x8011EAE4) or level 0 switches the motor
  * off; level 10 and above switches it on; levels 1..9 use the bit
- * pattern at 0x8011ECEC[level] indexed by the phase. Motor commands go
+ * pattern arr_8011ECEC[level] indexed by the phase. Motor commands go
  * through __osMotorAccess, with one osMotorInit retry on failure.
  *
  * File-local helpers: pak_lock_init, pak_lock and pak_lock_release (the
@@ -20,12 +20,10 @@
  * ROM: 0x8008A704  pak_lock
  * ROM: 0x8008A774  pak_lock_release
  *
- * Native: the message queues, the scheduler and the pak file system records are libultra objects (platform state outside the
- * model), so the OS calls keep their ROM addresses and the converted callees take the objects themselves at the switch. The
- * messages the lock and the scheduler hand back are not used: they go to message slots of the file, and the scheduler client
- * record that the original keeps in the thread's frame is a static of the file too (it lives as long as the thread, which never
- * returns); the thunk gives them stack addresses while the callees are still ROM-address calls. The record of a port's pak
- * file system is the 772-byte port record's bytes from +12.
+ * Native: the message queue, the scheduler client and the pak file system records are platform objects (nat_queues.h: the queue handle, OSScClient, the OSPfs
+ * of a port from nat_pfs), outside the model; the OS calls are the typed platform calls. The messages the lock and the scheduler hand back are not used:
+ * they go to a message pointer of the thread, and the scheduler client record that the original keeps in the thread's frame is a static of the file (it
+ * lives as long as the thread, which never returns).
  * Never called in the 22 sessions and a thread that never returns: its cases are the thread's work for a sequence of scheduler messages
  * (tools/native/targeted/r5_u6_rumble_thread_main.py); a case ends at the first blocking osRecvMesg its call log has no answer for.
  * dc-park: yes
@@ -33,28 +31,21 @@
 #include "pp_rt.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat_buf.h"
 #include "native/nat_locks.h"
-#include "rom_calls.h"
+#include "native/nat_queues.h"
 #include "native/nat.h"
-#include "native/nat_thunk_buf.h"
 
 #undef rumble_thread_main   /* rom_calls.h names every ROM function as a call macro; this file defines it */
 
 static void rumble_pak_queue_init(void);
 static void rumble_pak_lock(void);
 static void rumble_pak_unlock(void);
-static u32 pfs_of(s32 port);
+static OSPfs *pfs_of(s32 port);
 static void motor_set(s32 port, s32 on);
 void rumble_thread_main(void *arg);
 
-typedef struct SchedClient {    /* OSScClient: the scheduler's list link and the client's queue */
-    u32 next;
-    u32 queue;
-} SchedClient;
-
-static SchedClient client;      /* the thread's scheduler client record */
-static u32 tick_message;
+static OSScClient client;      /* the thread's scheduler client record */
+static OSMesg tick_message;
 
 static void rumble_pak_queue_init(void)
 {
@@ -75,10 +66,10 @@ static void rumble_pak_unlock(void)
     nat_lock_give(NAT_LOCK_PAK);
 }
 
-/* the pak file system record of a port (an OSPfs, platform state) starts 12 bytes into the port record */
-static u32 pfs_of(s32 port)
+/* the pak file system record of a port (an OSPfs, platform state) */
+static OSPfs *pfs_of(s32 port)
 {
-    return nat_map_n64(&paks[NAT_IDX(port, 4)]) + 12u;
+    return nat_pfs(port);
 }
 
 /* switches the motor of a port on or off through __osMotorAccess; after a failure the motor is initialised once and the access
@@ -94,7 +85,7 @@ static void motor_set(s32 port, s32 on)
         if (retried) {
             break;
         }
-        if (osMotorInit(0x80035458u, pfs_of(port), port) != 0) {
+        if (osMotorInit(nat_queue(NAT_Q_SI_EVENT), pfs_of(port), port) != 0) {
             break;
         }
         retried = 1;
@@ -106,10 +97,10 @@ void rumble_thread_main(void *arg)
 {
     s32 port;
     (void)arg;
-    rom_osCreateMesgQueue(0x80154378u, 0x8015439Cu, 1);
-    osScAddClient(0x8002E8E8u, nat_map_n64(&client), 0x80154378u);
+    nat_queue_create(NAT_Q_RUMBLE);
+    nat_sched_add_client(&client, nat_queue(NAT_Q_RUMBLE));
     for (;;) {
-        rom_osRecvMesg(0x80154378u, nat_map_n64(&tick_message), 1);
+        osRecvMesg(nat_queue(NAT_Q_RUMBLE), &tick_message, OS_MESG_BLOCK);
         rumble_pak_lock();
         for (port = 0; port < 4; port++) {
             PakState *pak = &paks[NAT_IDX(port, 4)];
@@ -143,7 +134,7 @@ void rumble_thread_main(void *arg)
                 }
             } else if (pak->motorOn) {
                 if (!rumble.enabled) {
-                    osMotorInit(0x80035458u, pfs_of(port), port);
+                    osMotorInit(nat_queue(NAT_Q_SI_EVENT), pfs_of(port), port);
                 }
                 motor_set(port, 0);
             }
@@ -155,9 +146,6 @@ void rumble_thread_main(void *arg)
 PPRet pp_thunk_rumble_thread_main(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    /* the three records live as long as the thread (the scheduler keeps the client's address): each gets its own pseudo address, none a word of some thread's stack */
-    (void)nat_local_addr(&client, sizeof client);
-    (void)nat_local_addr(&tick_message, sizeof tick_message);
     rumble_thread_main(NULL);
     return r;
 }

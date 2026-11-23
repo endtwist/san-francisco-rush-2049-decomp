@@ -21,7 +21,10 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
+#include "native/nat_queues.h"
 #include "rom_calls.h"
+#undef osCreateThread   /* rom_calls.h names the libultra thread calls as registry macros; this file calls the platform's */
+#undef osStartThread
 #include "musyx/musyx_native.h"
 s32 pp_sndInit(u32 frequency, u8 voices, u8 setting1, u8 setting2, u16 count, u32 flags);
 s32 pp_snd_reinit(u32 frequency, u8 voices, u8 setting1, u8 setting2, u16 count, u32 flags);
@@ -40,9 +43,9 @@ void race_load_slots_reset(void);   /* race/race_load_slots_reset.c */
 
 void pp_audio_init(u32 a0, u32 a1, u32 a2);
 
-#define AUDIO_QUEUE_BUFFER_OFFSET 0x1Cu      /* the queue's message slot, inside the queue record at 0x80152750 */
-#define DMA_THREAD_STACK 0x80033EA0u
-#define AUDIO_THREAD_STACK 0x8002F660u
+void pp_dma_thread_main(void *arg);     /* memory/dma_thread_main.c */
+void pp_audio_thread_main(void *arg);   /* audio_thread_main.c */
+
 #define SOUND_HOOKS 0x8011EAACu              /* the callback table of the sound system (data segment) */
 #define SAMPLE_BANK_ROM_OFFSET 0x39B40u
 #define GROUP_ROWS 4
@@ -61,11 +64,11 @@ void pp_audio_init(u32 a0, u32 a1, u32 a2)
         destination[0] = &unk_80152464;
         destination[1] = &unk_801526D8.unk_0;
         destination[2] = &unk_80152690;
-        rom_osCreateMesgQueue(nat_map_n64(&unk_80152750), nat_map_n64(&unk_80152750) + AUDIO_QUEUE_BUFFER_OFFSET, 1);
-        osCreateThread(nat_map_n64(&unk_80035260), 3, 0x8008AC74u, 0, DMA_THREAD_STACK, 10);
-        osStartThread(nat_map_n64(&unk_80035260));
-        osCreateThread(nat_map_n64(&unk_800350B0), 9, 0x8008AA40u, 0, AUDIO_THREAD_STACK, 9);
-        osStartThread(nat_map_n64(&unk_800350B0));
+        nat_queue_create(NAT_Q_AUDIO_REPLY);
+        osCreateThread(nat_thread(NAT_T_DMA), 3, pp_dma_thread_main, NULL, NULL, 10);
+        osStartThread(nat_thread(NAT_T_DMA));
+        osCreateThread(nat_thread(NAT_T_AUDIO), 9, pp_audio_thread_main, NULL, NULL, 9);
+        osStartThread(nat_thread(NAT_T_AUDIO));
         race_load_slots_reset();
         for (k = 0; k < 3; k++) {
             s32 slot = res_request(6 + k, 0, 0, 0, 0);

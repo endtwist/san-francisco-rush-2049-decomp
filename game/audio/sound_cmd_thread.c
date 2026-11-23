@@ -1,8 +1,8 @@
 /*
  * sound_cmd_thread — main loop of the game-side sound command thread.
  *
- * Creates the message queue 0x801427A8 (128 slots, storage at 0x80142B70) and
- * registers it as a client of the scheduler (osScAddClient, 0x8002E8E8). It
+ * Creates the message queue of the thread (NAT_Q_SND_CMD, 128 slots) and
+ * registers it as a client of the scheduler (nat_sched_add_client). It
  * then loops forever, receiving one message at a time. A scheduler retrace
  * message (s16 type 1) runs the per-frame sound_frame_update. Anything else is
  * a command block from snd_cmd_alloc: the thread takes the sound command lock
@@ -32,13 +32,12 @@
  *
  * ROM: 0x800992AC (2180 bytes)
  * dc-park: yes   (a thread main that never returns: a case ends at the first blocking osRecvMesg the recorded call log has no answer for)
- * Native: a command block is a SndCmdSlot of the command pool (the thread's message word is its N64 address; the scheduler's retrace message is a
- * record outside the model whose first s16 is read through nat_peek_u32), a sound is a heap record (heap_800992AC_5440, SndNode) reached through the
+ * Native: a command block is a SndCmdSlot of the command pool (the thread's message is a pointer to it; the scheduler's retrace message is a
+ * NatSchedMsg whose first s16 is the kind, as the command's id is -1), a sound is a heap record (heap_800992AC_5440, SndNode) reached through the
  * command's node member or through the node address in its +4 word, the sound lists are the head words of the model (snd_playing_list.head, list2),
  * the event list a chain of heap_800992AC_384 records. The voice, music and sound-node callees are direct calls in the original's order; the lists are the
- * game's list_remove / list_insert_before, still registry calls addressed by their header address (their link words are u32 members of the model). The scheduler client record and the received
- * message word of the thread's frame are one static record that lives as long as the thread (nat_local_addr names it for osScAddClient and
- * osRecvMesg, which still take N64 addresses); the function never returns. Opcode 4 carries four floats in the words at +4, +8, +0xC and +0x10
+ * game's list_remove / list_insert_before, still registry calls addressed by their header address (their link words are u32 members of the model). The scheduler client record is a static of the thread function (it lives as long as the thread; the queue and the thread
+ * are platform handles, nat_queues.h); the function never returns. Opcode 4 carries four floats in the words at +4, +8, +0xC and +0x10
  * (value, f8, f12, f16); the s8 operands of opcodes 0 and 11 are the top byte of the u32 at +8 / +4 (the game reads the big-endian word).
  */
 #include "pp_rt.h"
@@ -47,6 +46,7 @@
 #include "native/nat_bits.h"
 #include "native/nat_buf.h"
 #include "native/nat_locks.h"
+#include "native/nat_queues.h"
 #include "rom_calls.h"
 void pp_voice_request_stop(s32 handle);
 s32 pp_voice_request_start(s32 resource, f32 value, f32 stream);
@@ -62,8 +62,6 @@ void pp_snd_master_volume_set(f32 value, u16 channel, s32 first, s32 second);
 void pp_music_start(s32 arg0, s32 arg1);
 
 #define LISTBLK    0x80144020u          /* the playing list's header (in the ROM the thread's frame pointer; head at +8) */
-#define CMDQ       0x801427A8u
-#define SCHEDULER  0x8002E8E8u          /* the scheduler (client list owner); the platform creates it */
 #define UNCHANGED  (-2.0f)
 
 typedef heap_800992AC_5440 SndNode;
@@ -71,8 +69,8 @@ void pp_snd_node_free(SndNode *effect);
 void pp_snd_node_requeue_state3(SndNode *n);   /* audio/snd_node_requeue_state3.c */
 
 static void dispatch(const SndCmdSlot *cmd);
-void musyx_sound_cmd_handle(u32 msg);
-void pp_sound_cmd_thread(u32 a0);
+void musyx_sound_cmd_handle(OSMesg msg);
+void pp_sound_cmd_thread(void *arg);
 
 static SndNode *node_at(u32 address)
 {
@@ -80,38 +78,35 @@ static SndNode *node_at(u32 address)
 }
 
 /* Receives the messages of the sound command queue for ever: a scheduler retrace message runs the frame update, a command block its handler. */
-void pp_sound_cmd_thread(u32 a0)
+void pp_sound_cmd_thread(void *arg)
 {
-    static struct {
-        u8 client[8];    /* the OSScClient: next client, message queue (bytes in N64 order, as the callees write them) */
-        u32 message;     /* the message word osRecvMesg stores (a host word: the callee's write into the local is applied as a word) */
-    } frame;
-    u32 fa;
+    static OSScClient client;   /* the thread's scheduler client record */
+    OSMesg message = NULL;
 
-    (void)a0;
-    memset(&frame, 0, sizeof frame);
-    fa = nat_local_addr(&frame, sizeof frame);
-    rom_osCreateMesgQueue(CMDQ, 0x80142B70u, 0x80);
-    osScAddClient(SCHEDULER, fa + (u32)offsetof(__typeof__(frame), client), CMDQ);
+    (void)arg;
+    nat_queue_create(NAT_Q_SND_CMD);
+    nat_sched_add_client(&client, nat_queue(NAT_Q_SND_CMD));
     for (;;) {
-        rom_osRecvMesg(CMDQ, fa + (u32)offsetof(__typeof__(frame), message), 1);
-        musyx_sound_cmd_handle(frame.message);
+        osRecvMesg(nat_queue(NAT_Q_SND_CMD), &message, OS_MESG_BLOCK);
+        musyx_sound_cmd_handle(message);
     }
 }
 
 /* The loop body for one received message: a retrace message (s16 type 1) runs the per-frame update, anything else is a command block that
  * runs under the command lock and is then released (busy byte cleared). The host driver in audio_thread.c (gc_sound_cmd_step) runs exactly
- * this per message. */
-void musyx_sound_cmd_handle(u32 msg)
+ * this per message. A NULL message (the command pool was exhausted when it was posted) has no command to run. */
+void musyx_sound_cmd_handle(OSMesg msg)
 {
     SndCmdSlot *cmd;
 
-    if ((s16)(nat_peek_u32(msg) >> 16) == 1) {
+    if (msg == NULL)
+        return;
+    if (((const NatSchedMsg *)msg)->type == NAT_SCHED_MSG_RETRACE) {
         pp_sound_frame_update();
         return;
     }
     nat_lock_take(NAT_LOCK_SOUND);
-    cmd = (SndCmdSlot *)nat_map_host(msg);
+    cmd = (SndCmdSlot *)msg;
     dispatch(cmd);
     cmd->used = 0;
     nat_lock_give(NAT_LOCK_SOUND);
@@ -415,7 +410,7 @@ PPRet pp_thunk_sound_cmd_thread(const PPArg *a)
         if (slot->node != NULL && nat_obj_n64(slot->node) == 0)
             slot->node = (SndNode *)nat_obj_at(NAT_SID_heap_800992AC_5440, nat_map_n64(slot->node));
     }
-    pp_sound_cmd_thread(a[0].v.i);
+    pp_sound_cmd_thread(NULL);
     return r;
 }
 const PPPortInfo pp_info_sound_cmd_thread = { "sound_cmd_thread", 0x800992ACu, "i", 'v', 32, pp_thunk_sound_cmd_thread, 'o' };
