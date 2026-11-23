@@ -50,20 +50,20 @@ Heap *nat_heap_find(const void *payload)
 }
 
 /* heap_block_find @ 0x80095EF4. A handle table is {count, slots, next}: the first is the heap header's own members, a later one is a
- * 12-byte heap block (read as N64 words). A payload inside a table's slot array is a handle: the payload is the word in the slot. */
+ * HeapHandleTable (a 12-byte heap block). A payload inside a table's slot array is a handle: the payload is the word in the slot. */
 Block *nat_heap_block_find(Heap *h, const void *payload, s32 tag)
 {
     u32 addr = payload_n64(payload);
     u32 count = (u32)h->tbl_count;
-    u32 slots = h->tbl_slots ? payload_n64(h->tbl_slots) : 0;
-    u32 next = h->tbl_next ? payload_n64(h->tbl_next) : 0;
-    for (;;) {
-        if (slots == 0) break;
-        if (addr >= slots && addr < slots + count * 4u) { addr = nat_peek_u32(addr); break; }
-        if (next == 0) break;
-        count = nat_peek_u32(next);
-        slots = nat_peek_u32(next + 4);
-        next = nat_peek_u32(next + 8);
+    void *slots = h->tbl_slots;
+    HeapHandleTable *next = h->tbl_next;
+    while (slots != NULL) {
+        u32 first = payload_n64(slots);
+        if (addr >= first && addr < first + count * 4u) { addr = nat_peek_u32(addr); break; }
+        if (next == NULL) break;
+        count = next->count;
+        slots = next->slots;
+        next = next->next;
     }
     Block *b = h->first;
     while (b) {

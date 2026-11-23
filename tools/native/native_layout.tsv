@@ -19415,7 +19415,7 @@ member	Heap	end	0x10	32	4	1	4	be	u32			heap_types.spec	20
 member	Heap	max_handles	0x14	36	2	1	2	be	u16			heap_types.spec	20
 member	Heap	tbl_count	0x18	40	4	1	4	be	s32			heap_types.spec	20
 member	Heap	tbl_slots	0x1C	48	4	1	4	be	ptr			heap_types.spec	20
-member	Heap	tbl_next	0x20	56	4	1	4	be	ptr			heap_types.spec	20
+member	Heap	tbl_next	0x20	56	4	1	4	be	ptr	HeapHandleTable		heap_types.spec	20
 member	Block	magic	0x0	0	4	1	4	be	u32			heap_types.spec	20
 member	Block	next	0x4	8	4	1	4	be	ptr	Block		heap_types.spec	20
 member	Block	prev	0x8	16	4	1	4	be	ptr	Block		heap_types.spec	20

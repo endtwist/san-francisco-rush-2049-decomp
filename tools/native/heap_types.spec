@@ -21,7 +21,7 @@ struct Heap 36
   max_handles 20  u16
   tbl_count   24  s32
   tbl_slots   28  ptr
-  tbl_next    32  ptr
+  tbl_next    32  ptr HeapHandleTable
 
 # Block header, 32 bytes before the payload: magic 0xFEDCBA98, neighbours, payload size (a multiple of 32), owner = the address of
 # the handle slot that holds the payload address (0: none), used flag, tag, lock count.
