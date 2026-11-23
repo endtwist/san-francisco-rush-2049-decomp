@@ -3176,7 +3176,6 @@ Left, with the reason.
 - `macrocall` 99: 78 are names of native functions that have a macro in `rom_calls.h` (prototypes, definitions, comments, direct calls), the rest are the live sites above.
 - Names (`unk_*`, `arr_*`): a rename is a change of the shared name tables and `types.h` of all lanes.
 - Open fault `race.txt` (`road_node`, index out of range): not reproduced, the code phase does not run it. Candidates found by reading: `race_road_length` is called with the slot-0 crossing indices of every section, which are -1 when a finder found no crossing (a road not matched with its checkpoints), and `road_node` bounds by the 816 points of `RoutePtsBlock`. Left for the Test phase to print `map_net` and the node pair.
-<<<<<<< HEAD
 ## Rest round 4, lane L07 (branch `native/rest4-L07`, from `native/rest4-plan` bb3d1bba; heap and scene-node hub callees; code only, build only)
 
 Files: the 19 files of lane L07 of `tools/native/rest4_plan.json`, plus `memory/heap_find.c`, `memory/heap_block_find.c` and `memory/heap_poison.c` (callees of the heap functions). Code phase (owner decision): no diffcheck, mutation, G-ram, run_all.sh or playthrough; the check is that the game library, the native library and the runner link build and that the harness files pass `-fsyntax-only`.
