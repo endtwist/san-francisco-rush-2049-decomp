@@ -15,7 +15,7 @@ void blit_slot_callback_flag_set(s32 slot, s32 enable);
 
 void blit_slot_callback_flag_set(s32 slot, s32 enable)
 {
-    ui_sprites_t *s = &ui_sprites[NAT_IDX(slot, 203)];
+    ui_sprites_t *s = &ui_sprites[NAT_IDX(slot, 200)];
     if (enable != 0) {
         s->flags = (u8)(s->flags | 128);
         return;

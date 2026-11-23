@@ -108,20 +108,21 @@ void car_place_on_path(s16 mode, Car *state, s32 callbackFlag, const RoadPointV 
     }
 }
 
-/* car_place_on_path with the route tables the model holds: the route block and, in mode 0 of an attract race, the route set of the car's path
- * are gathered into typed point lists (the loader owns both arrays as scattered words) and released after the call. */
+_Static_assert(sizeof(RoadPoint) == sizeof(RoadPointV), "RoadPoint and RoadPointV are the same three halfwords");
+
+/* car_place_on_path with the route tables the model holds: the route block (route_pts->pts, read in place) and, in mode 0 of an attract race, the route set
+ * of the car's path (the loader owns that array as a run of 8-byte records behind routes[k].points: gathered into a typed point list and released after the call). */
 void car_place_on_path_model(s16 mode, Car *state, s32 callbackFlag);
 
 void car_place_on_path_model(s16 mode, Car *state, s32 callbackFlag)
 {
-    RoadPointV *rpts = nt_get_points(nat_map_n64(route_pts), ROUTE_PTS_N);
+    const RoadPointV *rpts = (const RoadPointV *)route_pts->pts;
     RoadPointV *set = NULL;
 
     if (mode == 0 && (gstate & 8))
         set = nt_get_points_stride(nt_points_addr(routes[nat_idx((s16)((u32)game_car[nat_idx(state->slot_7C6, 6)].route >> 16), 4)].points), ROUTE_SET_N, 8);
     car_place_on_path(mode, state, callbackFlag, rpts, set);
     free(set);
-    free(rpts);
 }
 
 PPRet pp_thunk_car_place_on_path(const PPArg *a)
