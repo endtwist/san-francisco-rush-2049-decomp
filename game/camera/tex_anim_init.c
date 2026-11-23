@@ -20,6 +20,7 @@
 #include "native/nat_stage.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/loaders/nl_objs.h"
 #include "render/thunk_words.h"
 
 void pp_tex_anim_init(void);
@@ -46,12 +47,25 @@ static TexItem *item_at(const TexSequence *seq, s32 i)
     return (TexItem *)nat_obj_at(NAT_SID_TexItem, nat_map_n64(seq->items) + (u32)i * ITEM_SIZE);
 }
 
-/* the texture entry named by `name`, looked up in banks 0 .. lang - 1 (the id goes to the frame word the original named) */
-static u32 find_texture(u32 name)
+/* the name of a row or an item: the string of the track data its word addresses */
+static const char *name_string(u32 word)
+{
+    return (const char *)nat_ptr(word);
+}
+
+/* the texture entry named by `name`, looked up in banks 0 .. lang - 1 (the id goes to the frame word the original named); NULL when there is none */
+static const NlTexture *find_texture(const char *name)
 {
     s16 id;     /* the id the lookup stores; the original wrote it to its frame and never read it */
 
-    return nat_map_n64(pp_MBOX_FindTexture_Err((const char *)nat_ptr(name), &id, 0, (s8)(lang.unk_0_0 - 1), 1));
+    return (const NlTexture *)pp_MBOX_FindTexture_Err(name, &id, 0, (s8)(lang.unk_0_0 - 1), 1);
+}
+
+/* the 32-bit word at `offset` of a bank entry (texture +24 data, +28 flags; palette +20 data): the bank is data outside the model, an absent
+ * entry reads the words at its offset from the address 0 */
+static u32 entry_word(const void *entry, u32 offset)
+{
+    return nat_peek_u32((entry != NULL ? nat_map_n64(entry) : 0u) + offset);
 }
 
 /* tex_anim_init @ 0x800BDAA8 */
@@ -59,7 +73,6 @@ void pp_tex_anim_init(void)
 {
     u32 first_row;
     u32 first_seq;
-    u32 resource;
     s32 i, k;
 
     if ((gstate & 8) && !unk_80156994)
@@ -71,14 +84,13 @@ void pp_tex_anim_init(void)
 
             row->time = 0.0333333f;
             if (row->kind >= 9) {
-                row->data = nat_peek_u32(find_texture(row->name) + 24);
+                row->data = entry_word(find_texture(name_string(row->name)), 24);
             } else {
                 u16 id;
+                const NlPalette *palette = (const NlPalette *)pp_res_palette_find(name_string(row->name), &id, 0, (s8)(lang.unk_0_0 - 1));
 
-                /* the palette entry is bank data outside the model: its address is what the lookup returns */
-                resource = nat_map_n64(pp_res_palette_find((const char *)nat_ptr(row->name), &id, 0, (s8)(lang.unk_0_0 - 1)));
-                if (resource)
-                    row->data = nat_peek_u32(resource + 20);
+                if (palette != NULL)
+                    row->data = entry_word(palette, 20);
             }
         }
     }
@@ -92,21 +104,22 @@ void pp_tex_anim_init(void)
 
         for (i = 0; i < seq->count; i++) {
             TexItem *item = item_at(seq, i);
+            const NlTexture *entry;
 
             if (unk_80156994 || track_index >= 6) {
-                item->resource = find_texture(item->name);
+                entry = find_texture(name_string(item->name));
             } else if (!unk_80156994 && track_index >= 0 && track_index < 6 && nat_map_n64(seq->items) != 0x8011905Cu) {
-                item->resource = find_texture(item->name);
+                entry = find_texture(name_string(item->name));
             } else {
                 continue;
             }
-            resource = item->resource;
-            if (nat_peek_u32(resource + 28) & 134217728)
-                item->output = nat_peek_u32(resource + 24);
+            item->resource = entry != NULL ? nat_map_n64(entry) : 0u;
+            if (entry_word(entry, 28) & 134217728)
+                item->output = entry_word(entry, 24);
             else {
                 ThunkBytes list;    /* the display list of the bank entry: the commands up to the first image command or the end */
 
-                item->output = tex_dl_image_get(thunk_dl_load(&list, nat_peek_u32(resource + 24), 8192, 1, 0));
+                item->output = tex_dl_image_get(thunk_dl_load(&list, entry_word(entry, 24), 8192, 1, 0));
                 thunk_bytes_store(&list);
             }
             seq->time = seq->default_time;
