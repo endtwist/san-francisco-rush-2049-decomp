@@ -15,7 +15,7 @@ void blit_slot_flip_flag_set(s32 slot, s32 flip);
 
 void blit_slot_flip_flag_set(s32 slot, s32 flip)
 {
-    ui_sprites_t *s = &ui_sprites[NAT_IDX(slot, 203)];
+    ui_sprites_t *s = &ui_sprites[NAT_IDX(slot, 200)];
     if (flip != 0) {
         s->flags = (u8)(s->flags | 4);
         return;
