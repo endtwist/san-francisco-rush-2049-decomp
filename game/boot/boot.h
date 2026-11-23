@@ -19,19 +19,22 @@
 #include "pp_rt.h"
 
 /* ---- host hardware hooks (all optional) ---------------------------------- */
+struct OSScTask;
+struct OSViMode;
+struct OSThread;
 typedef struct {
     /* once per VI retrace (60 Hz field), after the VI manager ran; return
      * nonzero to stop the machine (boot_run returns) */
     int  (*retrace)(void *user, u32 field);
     /* controller state for port `ch` (0..3) at SI read time: buttons, stick */
     void (*pad)(void *user, int ch, u16 *buttons, s8 *x, s8 *y, int *present);
-    /* RSP task started (osSpTaskStartGo): type 1 gfx, 2 audio; task = OSTask
-     * address on the mirror (type, flags, ucode..., data_ptr at +0x30) */
-    void (*sp_task)(void *user, u32 task, u32 type);
-    /* VI shows a new framebuffer (the swap took effect at this retrace) */
-    void (*present)(void *user, u32 framebuffer, u32 vimode);
-    /* AI: osAiSetNextBuffer(addr, len) */
-    void (*audio)(void *user, u32 addr, u32 len);
+    /* RSP task started (osSpTaskStartGo): type 1 gfx, 2 audio; the task is the scheduler's record (its embedded OSTask has the
+     * type, flags, ucode and data pointers) */
+    void (*sp_task)(void *user, const struct OSScTask *task, u32 type);
+    /* VI shows a new framebuffer (the swap took effect at this retrace); mode is the VI mode in force */
+    void (*present)(void *user, u32 framebuffer, const struct OSViMode *mode);
+    /* AI: osAiSetNextBuffer(buffer, length): the buffer is the host memory of the samples */
+    void (*audio)(void *user, const void *buffer, u32 length);
     void *user;
 } BootHooks;
 
@@ -90,8 +93,8 @@ u32  boot_os_field(void);            /* VI retraces since power-on */
  * of the host starts at COUNT = BOOT_COUNT0 + k * 781250. It decides when osContInit's 500 ms power-on
  * wait (osGetTime < 0x0165A0BC) ends: field 22 instead of 30. */
 #define BOOT_COUNT0 6169409ull
-/* thread t's (0: the running one; else the address word the host tool holds, an OSThread of the model) scheduling priority */
-void boot_os_set_host_pri(u32 t, s32 pri);
+/* thread t's (NULL: the running one) scheduling priority */
+void boot_os_set_host_pri(struct OSThread *t, s32 pri);
 /* the next hardware event if it is not the VI retrace (0: nothing done) */
 int  boot_os_spin_in_field(void);
 /* side-by-side only (tools/sbs): COUNT ticks a buffer of len bytes that starts

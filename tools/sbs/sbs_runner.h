@@ -36,6 +36,7 @@
 #ifndef SBS_RUNNER_H
 #define SBS_RUNNER_H
 #include "../sbs/sbs_common.h"
+#include "native/nat_platform.h"   /* the kernel's own thread handles: OSThread, osYieldThread */
 #include <sys/mman.h>
 #include <signal.h>
 #include <dlfcn.h>
@@ -89,7 +90,7 @@ static int sbs_st_on(int q)
 }
 static uint32_t *sbs_stidx[SBS_NSTREAM], sbs_stn[SBS_NSTREAM], sbs_stdone[SBS_NSTREAM];
 static uint32_t sbs_sim_order_waits, sbs_sim_order_gaveup, sbs_kdone;
-static u32 sbs_gate_thr, sbs_gate_need; static s32 sbs_gate_pri;   /* the stream thread waiting at priority 1 */
+static OSThread *sbs_gate_thr; static u32 sbs_gate_need; static s32 sbs_gate_pri;   /* the stream thread waiting at priority 1 */
 static void sbs_sim_index(void)
 {
     for (int q = 0; q < SBS_NSTREAM; q++) {
@@ -164,17 +165,16 @@ static int sbs_waits_on(u32 q)
  * yielding (osYieldThread) to the other waiters at that priority, restore the priority */
 static void sbs_wait_blocked(uint32_t v)
 {
-    u32 t = pp_ld_u32(0x8002C3E0u);
-    s32 pri = pp_ld_s32(t + 4);
-    boot_os_set_host_pri(0, 1);   /* host-side only: RDRAM keeps the game's priority (batch 12) */
-    while (boot_os_field() < v) { boot_os_spin(); pp_call_v(0x80010110u, "", "osYieldThread", 0); }
+    s32 pri = osGetThreadPri(NULL);
+    boot_os_set_host_pri(NULL, 1);   /* host-side only: RDRAM keeps the game's priority (batch 12) */
+    while (boot_os_field() < v) { boot_os_spin(); osYieldThread(); }
     /* the emulator completes an SI read within the same VI (cycles); the host delivers SI done at the
      * next hardware step. If the sim thread still waits on the SI queue 0x80035458, deliver it now, so
      * its pad read and race step finish before this game_loop entry as in the emulator */
     /* off by default since the sim-step ordering (it moved race1p's lockstep end from 529 to 507 and
      * stunt1's from 617 to 739): SBS_SI_DRAIN=1 */
     if (getenv("SBS_SI_DRAIN")) for (int i = 0; i < 4 && sbs_waits_on(0x80035458u) && boot_os_field() == v; i++) boot_os_spin();
-    boot_os_set_host_pri(0, pri);
+    boot_os_set_host_pri(NULL, pri);
 }
 /* the k-th sync call: spin the host clock to the emulator's VI count of the same call */
 static void sbs_sync_point(uint32_t addr)
@@ -218,21 +218,21 @@ static void sbs_sync_point(uint32_t addr)
          * waits disturbed the load-completion timing (stunt1 load finished 2 frames early) */
         if (q == 0 && getenv("SBS_SIM_RACE_ONLY") && !((pp_ld_u32(0x801174B4u) | pp_ld_u32(0x801174B8u)) & 0x700000u)) return;
         sbs_sim_order_waits++;
-        u32 t = pp_ld_u32(0x8002C3E0u); s32 pri = pp_ld_s32(t + 4);
+        OSThread *t = nat_thread_current(); s32 pri = osGetThreadPri(t);
         /* wait at priority 1 until the game thread passes the point; it releases this thread at once there
          * (sbs_gate_*, end of the game-side path): the pad read (q 2) holds the pad lock 0x801497D0 */
         /* recorded BEFORE lowering: lowering switches to the game thread at once when it is runnable */
         if (boot_os_field() >= vi) { sbs_gate_thr = t; sbs_gate_need = need; sbs_gate_pri = pri; }   /* the game side releases the pad read at its point */
-        boot_os_set_host_pri(0, 1);   /* host-side only: RDRAM keeps the game's priority */
-        while (boot_os_field() < vi) { boot_os_spin(); pp_call_v(0x80010110u, "", "osYieldThread", 0); }
+        boot_os_set_host_pri(NULL, 1);   /* host-side only: RDRAM keeps the game's priority */
+        while (boot_os_field() < vi) { boot_os_spin(); osYieldThread(); }
         uint32_t last = sbs_kdone; int still = 0;
         while (sbs_kdone < need && still < 3) {
-            pp_call_v(0x80010110u, "", "osYieldThread", 0);
+            osYieldThread();
             if (sbs_kdone == last) still++; else { still = 0; last = sbs_kdone; }
         }
-        sbs_gate_thr = 0;
+        sbs_gate_thr = NULL;
         if (sbs_kdone < need) sbs_sim_order_gaveup++;
-        boot_os_set_host_pri(0, pri);
+        boot_os_set_host_pri(NULL, pri);
         return;
     }
     if (!sbs_is_sync(addr)) return;
@@ -277,23 +277,23 @@ static void sbs_sync_point(uint32_t addr)
      * batch 12: the sim thread's pad read): yield as a blocked thread, letting in-field
      * hardware events (the SI completion the sim waits for) pass, never a retrace */
     if (sbs_st_behind(k)) {
-        u32 t = pp_ld_u32(0x8002C3E0u); s32 pri = pp_ld_s32(t + 4);
-        boot_os_set_host_pri(0, 1);   /* host-side only: RDRAM keeps the game's priority (batch 12) */
+        OSThread *t = nat_thread_current(); s32 pri = osGetThreadPri(t);
+        boot_os_set_host_pri(NULL, 1);   /* host-side only: RDRAM keeps the game's priority (batch 12) */
         for (int i = 0; i < 8 && sbs_st_behind(k) && boot_os_field() == e->vi; i++) {
-            pp_call_v(0x80010110u, "", "osYieldThread", 0);
+            osYieldThread();
             /* only in-field events: a missing step must not start the next field here (batch 12: with the
              * pad-read stream a read the host cannot make yet, e.g. before its osContInit wait ended,
              * pushed whole frames one field late) */
             if (sbs_st_behind(k) && !boot_os_spin_in_field()) break;
         }
-        boot_os_set_host_pri(0, pri);
+        boot_os_set_host_pri(NULL, pri);
     }
     if (boot_os_field() > e->vi && sbs_frames_f) fprintf(sbs_frames_f, "LATE k=%u %08X host=%u emu=%u n=%u\n", sbs_ksync - 1, addr, boot_os_field(), e->vi, sbs_n);
     sbs_kdone = k + 1;   /* the game thread has passed point k (its waits are over) */
     /* a stream thread waiting (priority 1) for this point resumes at once at its own priority: in the
      * emulator it is higher than the game thread and runs as soon as it may, lower threads (the loader)
      * do not get in between (race1p frame 471: the sim thread held the pad lock meanwhile) */
-    if (sbs_gate_thr && sbs_kdone >= sbs_gate_need) { u32 gt = sbs_gate_thr; sbs_gate_thr = 0; boot_os_set_host_pri(gt, sbs_gate_pri); }
+    if (sbs_gate_thr && sbs_kdone >= sbs_gate_need) { OSThread *gt = sbs_gate_thr; sbs_gate_thr = NULL; boot_os_set_host_pri(gt, sbs_gate_pri); }
 }
 
 static void sbs_protect(int on)

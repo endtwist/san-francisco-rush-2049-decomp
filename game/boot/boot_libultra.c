@@ -239,6 +239,17 @@ int32_t bl_set_timer(OSTimer *t, uint64_t countdown, uint64_t interval, OSMesgQu
     return 0;
 }
 
+/* __osTimerServicesInit: the list is empty (the sentinel points at itself) */
+void bl_timers_reset(void)
+{
+    s_timers.next = &s_timers;
+    s_timers.prev = &s_timers;
+    s_timers.interval = 0;
+    s_timers.value = 0;
+    s_timers.mq = NULL;
+    s_timers.msg = 0;
+}
+
 /* __osTimerInterrupt 0x8000C11C (viMgrMain, COUNTER message): the first timer is due or COMPARE is set for what is left of it */
 void bl_timer_interrupt(void)
 {

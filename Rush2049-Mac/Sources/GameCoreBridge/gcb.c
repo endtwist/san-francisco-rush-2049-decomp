@@ -966,11 +966,12 @@ static void bh_pad(void *u, int ch, u16 *b, s8 *x, s8 *y, int *present)
     if (ch < 0 || ch > 3) return;
     *b = g_pads[ch].button; *x = g_pads[ch].stick_x; *y = g_pads[ch].stick_y;
 }
-static void bh_sp(void *u, u32 task, u32 type)
+static void bh_sp(void *u, const struct OSScTask *sc_task, u32 type)
 {
     (void)u;
-    if (type == 2) { gc_audio_task_hook = count_task; gc_audio_sp_task_start(task); g_boot_audio++; return; }
+    if (type == 2) { gc_audio_task_hook = count_task; gc_audio_sp_task_start(sc_task); g_boot_audio++; return; }
     if (type != 1) return;
+    uint32_t task = nat_map_n64(&sc_task->task_type);   /* the OSTask of the frame's record: the renderer reads it through the model's address view */
     pthread_mutex_lock(&g_bm);
     hle_boot_record(task);   /* on this thread: the state is the boot thread's */
     g_boot_task = task; g_boot_gfx++;

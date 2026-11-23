@@ -110,7 +110,7 @@ static void on_pad(void *user, int ch, u16 *b, s8 *x, s8 *y, int *present)
         *b = up ? 0 : g_steps[i].buttons; *x = g_steps[i].x; *y = g_steps[i].y;
     }
 }
-static void on_sp(void *user, u32 task, u32 type)
+static void on_sp(void *user, const struct OSScTask *task, u32 type)
 {
     (void)user;
     if (type != 2) return;
@@ -118,7 +118,7 @@ static void on_sp(void *user, u32 task, u32 type)
     g_aud_tasks++;
     if (n > 0) g_aud_frames += (u32)n;
 }
-static void on_ai(void *user, u32 addr, u32 len) { (void)user; (void)addr; (void)len; g_ai_bufs++; }
+static void on_ai(void *user, const void *buffer, u32 len) { (void)user; (void)buffer; (void)len; g_ai_bufs++; }
 static int g_nst;
 static void poll_stubs(void)
 {

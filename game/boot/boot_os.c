@@ -36,6 +36,7 @@ BootStats boot_stats;
                                           * boot_os_stack_high_water() reports the
                                           * deepest use (the runner prints it) */
 #define BOOT_STACK_TOP 0x80802000u     /* the power-on context's: the bottom slice of the scratch */
+#define STACK_REGION_BASE 0x80800000u  /* the shadow stacks' region (pp_scratch[0]) */
 
 static OSThread g_boot_thread;         /* the power-on context: priority -1, the code the IPL3 jumps to */
 static OSThread *g_threads[MAXT + 1];  /* by slot, for the high-water mark */
@@ -85,13 +86,15 @@ u32 boot_os_stack_high_water(void)
 {
     u32 worst = 0;
     for (int i = 1; i <= MAXT; i++) {
-        u32 top, lo, a;
+        u32 top, lo, used;
+        const u8 *slice;
         if (!g_threads[i]) continue;
         top = stack_top_of(g_threads[i]);
         lo = top - STACK_SLICE;
-        a = lo + 16;     /* the first words of a slice are the top of the stack of the thread below it (its entry frame), not this thread's use */
-        while (a < top && pp_ld_u8(a) == 0) a++;
-        if (top - a > worst) worst = top - a;
+        slice = pp_scratch + (lo - STACK_REGION_BASE);
+        used = STACK_SLICE - 16;     /* the first words of a slice are the top of the stack of the thread below it (its entry frame), not this thread's use */
+        for (u32 k = 16; k < STACK_SLICE && slice[k] == 0; k++) used--;
+        if (used > worst) worst = used;
     }
     return worst;
 }
@@ -105,9 +108,8 @@ int boot_os_thread_count(void) { return nat_thread_count() - 1; }      /* not th
 void boot_os_spin(void) { nat_hw_step(); }
 int boot_os_spin_in_field(void) { return nat_hw_step_in_field(); }
 void boot_os_idle(void) { nat_hw_idle(); }
-/* tools/sbs: the scheduling priority of thread t (0: the running one; else the address word of an OSThread of the model, which the tool
- * got from its own table) */
-void boot_os_set_host_pri(u32 t, s32 pri) { osSetThreadPri(t != 0 ? (OSThread *)nat_map_host(t) : NULL, pri); }
+/* tools/sbs: the scheduling priority of thread t (NULL: the running one) */
+void boot_os_set_host_pri(OSThread *t, s32 pri) { osSetThreadPri(t, pri); }
 
 /* tools/sbs (side by side with the emulator) replaces the play time of a buffer with the emulator's own AI timing model; NULL in
  * every other run */
@@ -181,30 +183,19 @@ s32 __osSiRawStartDma(s32 direction, void *buffer)
 }
 
 /* ---- the host's hooks, handed to the devices ----------------------------------- */
-/* the timer list of libultra's timer code (boot_libultra.c: __osTimerList, a pointer to the head OSTimer: +0 next, +4 prev, +8 interval,
- * +0x10 value, +0x18 queue, +0x1C message): __osTimerServicesInit makes it an empty circular list */
-#define TIMER_LIST_POINTER 0x8002C3F0u
-static void timers_init(void)
-{
-    u32 head = pp_ld_u32(TIMER_LIST_POINTER);
-    pp_st_u32(head + 4, head);
-    pp_st_u32(head, pp_ld_u32(head + 4));
-    pp_st_u32(head + 0x10, 0); pp_st_u32(head + 0x14, 0);
-    pp_st_u32(head + 8, 0); pp_st_u32(head + 0xC, 0);
-    pp_st_u32(head + 0x18, 0); pp_st_u32(head + 0x1C, 0);
-}
-
+/* the timer list of libultra's timer code (boot_libultra.c): __osTimerServicesInit makes it an empty circular list */
+void bl_timers_reset(void);             /* boot_libultra.c */
 void bl_timer_interrupt(void);          /* boot_libultra.c: __osTimerInterrupt */
 
 static void present_hook(void *user, u32 framebuffer, const OSViMode *mode)
 {
     (void)user;
-    if (g_cfg && g_cfg->hooks.present) g_cfg->hooks.present(g_cfg->hooks.user, framebuffer, nat_map_n64(mode));
+    if (g_cfg && g_cfg->hooks.present) g_cfg->hooks.present(g_cfg->hooks.user, framebuffer, mode);
 }
 static void sp_task_hook(void *user, const OSScTask *task, u32 type)
 {
     (void)user;
-    if (g_cfg && g_cfg->hooks.sp_task) g_cfg->hooks.sp_task(g_cfg->hooks.user, nat_map_n64(&task->task_type), type);
+    if (g_cfg && g_cfg->hooks.sp_task) g_cfg->hooks.sp_task(g_cfg->hooks.user, task, type);
 }
 /* the cartridge: the resources folder (boot_res.c); the destination is a host buffer */
 static int cart_read_hook(u32 rom, void *dst, u32 len) { return boot_res_pi_read(rom, dst, len); }
@@ -233,7 +224,7 @@ static int retrace_hook(void *user, u32 field)
 static void audio_hook(void *user, const void *buffer, u32 length)
 {
     (void)user;
-    if (g_cfg && g_cfg->hooks.audio) g_cfg->hooks.audio(g_cfg->hooks.user, nat_map_n64(buffer), length);
+    if (g_cfg && g_cfg->hooks.audio) g_cfg->hooks.audio(g_cfg->hooks.user, buffer, length);
 }
 
 /* the legacy PI shim of the runtime (runtime/shims/shims.c: pp_shim_osPiStartDma) reads the cartridge through the host core's name for it */
@@ -256,7 +247,7 @@ static void power_on_entry(void *arg)
 int boot_run(const BootConfig *cfg)
 {
     static const NatKernelHooks kernel_hooks = { thread_start, thread_save, thread_load };
-    static const NatHwDevices devices = { present_hook, sp_task_hook, cart_read_hook, cart_read_word_hook, bl_timer_interrupt, timers_init,
+    static const NatHwDevices devices = { present_hook, sp_task_hook, cart_read_hook, cart_read_word_hook, bl_timer_interrupt, bl_timers_reset,
                                           stat_hook, NULL };
     static const NatHwHost host = { retrace_hook, audio_hook, NULL };
 

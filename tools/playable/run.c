@@ -457,7 +457,7 @@ static void on_pad(void *user, int ch, u16 *b, s8 *x, s8 *y, int *present)
     }
 }
 
-static void on_sp(void *user, u32 task, u32 type) { (void)user; (void)task; if (type == 1) g_gfx_seen++; }
+static void on_sp(void *user, const struct OSScTask *task, u32 type) { (void)user; (void)task; if (type == 1) g_gfx_seen++; }
 static unsigned long g_motor_on[4];
 static void on_motor(int port, int on)
 {

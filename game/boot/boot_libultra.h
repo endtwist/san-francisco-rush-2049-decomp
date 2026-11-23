@@ -44,5 +44,6 @@ void bl_set_timer_intr(uint64_t value);
 uint64_t bl_insert_timer(OSTimer *t);
 int32_t bl_set_timer(OSTimer *t, uint64_t countdown, uint64_t interval, OSMesgQueue *mq, uint32_t msg);
 void bl_timer_interrupt(void);
+void bl_timers_reset(void);                      /* __osTimerServicesInit: an empty list */
 
 #endif
