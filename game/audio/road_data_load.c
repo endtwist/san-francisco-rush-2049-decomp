@@ -18,18 +18,23 @@
  * Native: the track blob is a loader-owned byte run (plans/native-loaders.md) that keeps its own address words: reads of it go through the
  * track_blob_* readers (track_blob.h), the one write per section record through section_points_set. A position in the blob is a u32 only
  * inside this file, where the format stores it; every pointer member of the state gets a typed pointer (a token for a position inside the blob).
- * road_graph_link_build and track_bounds_compute take their typed arguments from the state in their own units (the registry entry gathers them),
- * so they are still called by their registry macros.
+ * road_graph_link_build and track_bounds_compute are called directly: road_links_build and track_bounds_update read their typed arguments (the road
+ * descriptors with their point lists, the route points, the vertex array and its ranges) from the blob through the track_blob_* readers and store the
+ * links, sections and bounds the functions return into the blob's descriptor records and the state's members.
  */
 #include <math.h>
+#include <stdlib.h>
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_track_b6.h"
+#include "native/nat_track_u6.h"
 #include "track_blob.h"
-#include "rom_calls.h"
 void pp_gate_cross_indices_update(s16 mode);
+void road_graph_link_build(RoadView *road, const RoadPointV *route);   /* physics/road_graph_link_build.c */
+void track_bounds_compute(const RoadPointV *vertices, s32 vertex_count, const VertexRangeV *ranges, s32 range_count, s16 bounds_min[3],
+                          s16 bounds_max[3]);                          /* track/track_bounds_compute.c */
 
 void pp_road_data_load(void);
 
@@ -37,6 +42,127 @@ void pp_road_data_load(void);
 static void section_points_set(u32 section, u32 points)
 {
     track_blob_set_word(section + 12, points);
+}
+
+/* ---- typed views of the loaded road data, for the two typed callees */
+
+/* `count` points (three s16 each, six bytes apart) at blob position `at`, as a malloc'd array (the caller frees it) */
+static RoadPointV *points_read(u32 at, s32 count)
+{
+    RoadPointV *points = (RoadPointV *)calloc((size_t)(count > 0 ? count : 1), sizeof *points);
+    s32 i;
+
+    for (i = 0; i < count; i++) {
+        points[i].x = track_blob_s16(at + 6u * (u32)i);
+        points[i].y = track_blob_s16(at + 6u * (u32)i + 2u);
+        points[i].z = track_blob_s16(at + 6u * (u32)i + 4u);
+    }
+    return points;
+}
+
+/* the 16-byte road descriptors at blob position `at` (type +0, next +1, next position +2, previous +4, previous position +6, section +8, point count +10,
+ * the position of the point run +12) and every point run, as the road view of road_graph_link_build; road_view_free releases it */
+static void road_view_read(RoadView *view, u32 at, s32 count)
+{
+    s32 i;
+
+    view->count = count;
+    view->branch = (RoadBranchV *)calloc((size_t)(count > 0 ? count : 1), sizeof(RoadBranchV));
+    for (i = 0; i < count; i++) {
+        u32 record = at + 16u * (u32)i;
+        RoadBranchV *branch = &view->branch[i];
+
+        branch->type = track_blob_u8(record);
+        branch->next = (s8)track_blob_u8(record + 1u);
+        branch->next_pos = track_blob_u16(record + 2u);
+        branch->prev = (s8)track_blob_u8(record + 4u);
+        branch->prev_pos = track_blob_u16(record + 6u);
+        branch->section = (s8)track_blob_u8(record + 8u);
+        branch->num_points = track_blob_u16(record + 10u);
+        branch->points = points_read(track_blob_u32(record + 12u), branch->num_points);
+    }
+}
+
+static void road_view_free(RoadView *view)
+{
+    s32 i;
+
+    for (i = 0; i < view->count; i++)
+        free((void *)view->branch[i].points);
+    free(view->branch);
+}
+
+/* the links and the section that road_graph_link_build found, back into the descriptor records */
+static void road_links_store(u32 at, const RoadView *view)
+{
+    s32 i;
+
+    for (i = 0; i < view->count; i++) {
+        const RoadBranchV *branch = &view->branch[i];
+        u32 record = at + 16u * (u32)i;
+
+        track_blob_put_u8(record + 1u, (u8)branch->next);
+        track_blob_put_s16(record + 2u, (s16)branch->next_pos);
+        track_blob_put_u8(record + 4u, (u8)branch->prev);
+        track_blob_put_s16(record + 6u, (s16)branch->prev_pos);
+        track_blob_put_u8(record + 8u, (u8)branch->section);
+    }
+}
+
+/* links the road graph of the state: the descriptors of road_graph with their point runs, the route points of route_pts (map_net of them) */
+static void road_links_build(void)
+{
+    RoadPointV *route = points_read(route_pts != NULL ? nat_map_n64(route_pts) : 0, map_net);
+    u32 branches = nat_map_n64(road_graph.branches);
+    RoadView road;
+
+    road_view_read(&road, branches, road_graph.branch_count);
+    road_graph_link_build(&road, route);
+    road_links_store(branches, &road);
+    road_view_free(&road);
+    free(route);
+}
+
+/* ceil(a / b) for b > 0 */
+static s64 ceil_div(s64 a, s64 b)
+{
+    s64 q = a / b;
+
+    return (a % b != 0 && a > 0) ? q + 1 : q;
+}
+
+/* the bounds of the track vertices (track_vertex_table, vertex_count of them): the eligible ones are the first map_net and those of the descriptors of kind
+ * 1, whose point run is a range of the vertex array */
+static void track_bounds_update(void)
+{
+    s32 vertex_count = (s32)track_801527A4.vertex_count;
+    u32 vertex_base = nat_map_n64(track_vertex_table);
+    RoadPointV *vertices = points_read(vertex_base, vertex_count);
+    s32 range_count = (s32)road_graph.branch_count;
+    u32 branches = nat_map_n64(road_graph.branches);
+    VertexRangeV *ranges = (VertexRangeV *)calloc((size_t)(range_count > 0 ? range_count : 1), sizeof *ranges);
+    s16 bounds_min[3];
+    s16 bounds_max[3];
+    s32 i;
+
+    for (i = 0; i < range_count; i++) {
+        u32 record = branches + 16u * (u32)i;
+        s64 run = track_blob_u32(record + 12u);
+        s64 length = track_blob_u16(record + 10u);
+
+        ranges[i].kind = track_blob_u8(record);
+        ranges[i].first = (s32)ceil_div(run - (s64)vertex_base, 6);
+        ranges[i].count = (s32)(ceil_div(run + 6 * length - (s64)vertex_base, 6) - ranges[i].first);
+    }
+    track_bounds_compute(vertices, vertex_count, ranges, range_count, bounds_min, bounds_max);
+    map_min = bounds_min[0];
+    track_bounds.min_y = bounds_min[1];
+    unk_801407D8 = bounds_min[2];
+    map_max = bounds_max[0];
+    track_bounds.max_y = bounds_max[1];
+    hud_801407B8.map_max_z = bounds_max[2];
+    free(vertices);
+    free(ranges);
 }
 
 /* the point after `point` on route 0: the next one, or at the end of the route the first point of the loop section */
@@ -141,8 +267,8 @@ void pp_road_data_load(void)
     if (no_hud != 0) {
         gate_path_lengths_compute();
         pp_gate_cross_indices_update(-1);
-        road_graph_link_build();
-        track_bounds_compute();
+        road_links_build();
+        track_bounds_update();
         gate_path_lengths_compute();
         return;
     }
@@ -184,7 +310,7 @@ void pp_road_data_load(void)
         run = run + 8 + count * 8u;
     }
     pp_gate_cross_indices_update(-1);
-    road_graph_link_build();
-    track_bounds_compute();
+    road_links_build();
+    track_bounds_update();
     gate_path_lengths_compute();
 }

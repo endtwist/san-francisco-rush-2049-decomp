@@ -1,7 +1,7 @@
 /*
  * lang_text_parse — sets up the language text tables from the loaded language resource.
  *
- * Gets the resource data (slot value of 0x80140AF0) and fills the text context (lang_text, 40 bytes at 0x8017A4E0) with six tables in order:
+ * Gets the resource data (the block of slot unk_80140AF0) and fills the text context (lang_text, 40 bytes at 0x8017A4E0) with six tables in order:
  * counts and pointers for tables 0, 1, 2, 3, 4, 5, each count read from the data and the pointer table following it. The pointers of
  * tables 0, 2 and 5 are relocated by adding the data base address.
  *
@@ -14,8 +14,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "rom_calls.h"
-u32 pp_res_slot_data_get(s32 index);
+void *res_slot_data(s32 index);                /* memory/res_slot_data_get.c */
 
 void pp_lang_text_parse(void);
 
@@ -32,8 +31,9 @@ static const u8 *skip_u16_table(const u8 *p, u16 count) { return p + (size_t)((c
 
 void pp_lang_text_parse(void)
 {
-    u32 base = pp_res_slot_data_get(unk_80140AF0);
-    const u8 *p = (const u8 *)nat_ptr(base);
+    const u8 *data = (const u8 *)res_slot_data(unk_80140AF0);
+    u32 base = nat_map_n64(data);
+    const u8 *p = data;
     s32 i;
 
     lang_text.strs = (void *)take_count(&p, &lang_text.count0);
