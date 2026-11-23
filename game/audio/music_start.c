@@ -2,7 +2,7 @@
  * music_start — starts song n through the MusyX sequencer.
  *
  * Takes the song number n (the second argument is unused). Does nothing while
- * the byte unk_80151960 is nonzero. Otherwise, when no song is playing (music.song_handle
+ * the byte music_disabled is nonzero. Otherwise, when no song is playing (music.song_handle
  * is -1) or n differs from the current song (music_80151A6C), it
  * requests resource n + 10, activates its slot (kept in music_80151A6C), pushes the
  * song's sound group with sndPushGroup and starts the sequence with
@@ -32,15 +32,15 @@ void pp_music_start(s32 arg0, s32 arg1);
 void pp_music_start(s32 arg0, s32 arg1)
 {
     (void)arg1;
-    if (unk_80151960 == 0) {
+    if (music_disabled == 0) {
         if (music.song_handle == -1 || arg0 != music_80151A6C.current_song) {
             u16 group;
             music_80151A6C.resource_slot = bsp_resource_request((u32)(arg0 + 10), 0, 0, 0, 0);
             pp_res_slot_activate(music_80151A6C.resource_slot);
-            unk_80151ADC = pp_res_slot_data_get(music_80151A6C.resource_slot);
+            music_song_data = pp_res_slot_data_get(music_80151A6C.resource_slot);
             group = song_table[NAT_IDX(arg0, 16)].group_id;
             (void)pp_sndPushGroup(mxr_ptr(unk_80152464), group, audio_801525FC.sample_bank_rom_offset, mxr_ptr(unk_80152690), mxr_ptr(unk_801526D8.unk_0));
-            music.song_handle = pp_sndSeqPlayEx(group, (u16)arg0, mxr_ptr(unk_80151ADC), NULL);
+            music.song_handle = pp_sndSeqPlayEx(group, (u16)arg0, mxr_ptr(music_song_data), NULL);
             music_80151A6C.current_song = arg0;
         }
     }

@@ -8,7 +8,7 @@
  * idle, pop the four groups, quit) and re-initialises it with snd_reinit, or initialises it with sndInit and marks it initialised. Finally it pushes the
  * four sample groups of the song table (rows 12..15), sets the volumes and initialises the voices.
  *
- * Native: the flag and slot words are the model's (audio.initialized, music.song_handle, unk_80151960, unk_80152464 / 80152690 / 801526D8, the
+ * Native: the flag and slot words are the model's (audio.initialized, music.song_handle, music_disabled, unk_80152464 / 80152690 / 801526D8, the
  * resource slots arr_80156D38, song_table, audio_801525FC.sample_bank_rom_offset). The platform objects it creates are model roots: the audio queue
  * (unk_80152750), the DMA thread record (unk_80035260) and the audio thread record (unk_800350B0); the platform layer's osCreateMesgQueue /
  * osCreateThread / osStartThread take them by address (the kernel's objects) and the resource request is bsp_resource_request of the boot spine (direct call). The
@@ -54,8 +54,8 @@ void pp_audio_init(u32 a0, u32 a1, u32 a2)
     u32 flags;
     u32 k;
     u32 v;
-    unk_80151960 = (s32)a2 < 1 ? 1 : 0;
-    flags = unk_80151960 ? 0x80000u : 0x10000u;
+    music_disabled = (s32)a2 < 1 ? 1 : 0;
+    flags = music_disabled ? 0x80000u : 0x10000u;
     v = (u32)(s32)audio.initialized;
     if (v == 0) {
         u32 *destination[3];

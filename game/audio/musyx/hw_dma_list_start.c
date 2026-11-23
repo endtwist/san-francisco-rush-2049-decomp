@@ -18,9 +18,9 @@ void pp_hw_dma_list_start(void);
 
 void pp_hw_dma_list_start(void)
 {
-    if (nrec != 0) {
+    if (pi_request_count != 0) {
         hw.dma_busy = 1;
-        pp_dma_list_start(recs, (s32)nrec, &hw_dma_queue);
+        pp_dma_list_start(pi_requests, (s32)pi_request_count, &hw_dma_queue);
     }
 }
 

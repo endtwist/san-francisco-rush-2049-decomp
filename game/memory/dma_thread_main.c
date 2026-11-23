@@ -23,7 +23,7 @@ extern OSMesgQueue *dma_list_done;   /* dma_list_next.c */
 void pp_dma_message_handle(void)
 {
     if (pp_dma_list_next() == 0) {
-        unk_80153F10.unk_0 = 0;
+        pi_list.active = 0;
         osSendMesg(dma_list_done, NULL, OS_MESG_BLOCK);
     }
 }
@@ -33,7 +33,7 @@ void pp_dma_thread_main(void *arg)
 {
     (void)arg;
     nat_queue_create(NAT_Q_DMA);
-    unk_80153F10.unk_0 = 0;
+    pi_list.active = 0;
     for (; ; ) {
         osRecvMesg(nat_queue(NAT_Q_DMA), NULL, OS_MESG_BLOCK);
         pp_dma_message_handle();

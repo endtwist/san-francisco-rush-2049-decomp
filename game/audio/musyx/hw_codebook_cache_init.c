@@ -27,18 +27,18 @@ void pp_hw_codebook_cache_init(s32 count)
     heap_8010FC80_1920 *nodes;
     MX_CHECK_COUNT(count, audio_buffer_nodes);
     hw_codebook_nodes_block = mx_alloc((u32)count * 20u, 0);          /* the heap block the original takes (its place in the heap stays); the nodes are a host array */
-    unk_80038338 = (heap_8010FC80_1920 *)calloc((size_t)count, sizeof(heap_8010FC80_1920));
-    unk_8003833C = mx_alloc((u32)(count * 256), 0);
-    active = NULL;
-    freel = unk_80038338;
-    nodes = (heap_8010FC80_1920 *)unk_80038338;
-    nodes[0].unk_8 = unk_8003833C;
-    nodes[0].unk_4 = NULL;
+    codebook_nodes = (heap_8010FC80_1920 *)calloc((size_t)(count > 0 ? count : 1), sizeof(heap_8010FC80_1920));   /* the original writes node 0 even for no nodes */
+    codebook_buffers = mx_alloc((u32)(count * 256), 0);
+    codebook_active = NULL;
+    codebook_free = codebook_nodes;
+    nodes = (heap_8010FC80_1920 *)codebook_nodes;
+    nodes[0].buffer = codebook_buffers;
+    nodes[0].previous = NULL;
     for (i = 1; i < count; i++) {
-        nodes[i].unk_4 = &nodes[i - 1];
+        nodes[i].previous = &nodes[i - 1];
         nodes[i - 1].next = &nodes[i];
-        nodes[i].unk_8 = unk_8003833C + (u32)(i * 256) * 1u;
+        nodes[i].buffer = codebook_buffers + (u32)(i * 256) * 1u;
     }
     nodes[i - 1].next = NULL;
-    unk_80038340 = 0;
+    codebook_cache_handle = 0;
 }

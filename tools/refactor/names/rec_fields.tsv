@@ -1492,8 +1492,8 @@ heap_800CD104_2336	8	4:u	pak_block	packed_key	u32	medium	H5
 heap_800CDEEC_160	0	4:u	profile_slot	unk_0	u32	low	H5+low-demoted	ghost_ptr
 heap_800CDEEC_1600	40	4:u	profile_ghost	unk_28	u32	low	H5	
 heap_8010FC80_1920	0	4:u	audio_node	next	u32	high	H4	
-heap_8010FC80_1920	4	4:u	audio_node	unk_4	u32	low	H4	
-heap_8010FC80_1920	8	4:u	audio_node	unk_8	u32	low	H4	
+heap_8010FC80_1920	4	4:u	audio_node	previous	u32	high	rr+ours_game/audio/musyx/hw_codebook_fetch.c	
+heap_8010FC80_1920	8	4:u	audio_node	buffer	u32	high	rr+ours_game/audio/musyx/hw_codebook_cache_init.c	
 heap_8010FC80_1920	12	4:u	audio_node	id	u32	medium	H4	
 heap_8010FC80_1920	16	2:u	audio_node	countdown	u16	high	H4	
 heap_8010FC80_3328	0	1:u	audio_state	active	u8	high	H2	
@@ -1524,7 +1524,7 @@ heap_8010FC80_6144	4	4:u	audio_cache_node	prev_node	u32	medium	H3
 heap_8010FC80_6144	8	4:u	audio_cache_node	sample_start	u32	medium	H3	
 heap_8010FC80_6144	12	4:u	audio_cache_node	tag	u32	medium	H3	
 heap_8010FC80_6144	16	4:u	audio_cache_node	sample_end	u32	medium	H3	
-heap_8010FC80_6144	20	4:u	audio_cache_node	unk_14	u32	low	H3+low-demoted	piece_base
+heap_8010FC80_6144	20	4:u	audio_cache_node	buffer	u32	high	rr+ours_game/audio/musyx/hw_sample_cache_resolve.c	
 heap_8010FC80_7744	0	2:u	hw_voice_block	counter	u16	medium	H3	
 heap_8010FC80_7744	0	4:u	hw_voice_block	unk_0	u32	low	H3	
 heap_8010FC80_7744	4	4:u	hw_voice_block	unk_4	u32	low	H3	

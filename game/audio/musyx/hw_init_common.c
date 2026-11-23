@@ -38,13 +38,13 @@ void pp_hw_init_common(const u32 *frequency, u16 count, u16 size, u8 mode)
     hw.subframes_per_frame = pp_f2i_u32(frame_samples / 192.0f + 0.5f);
     hw.subframes_left = hw.subframes_per_frame;
     synth.frame_samples = hw.subframes_per_frame * 192;
-    unk_8004F810 = *frequency;
-    unk_8004F815 = 16;
-    unk_8004F814 = 1;
-    for (i = 0; arr_8002D890[i] != 0; i++) {
-        MX_CHECK(i, unk_8004F916);
-        unk_8004F916[i] = arr_8002D8A4[i];
+    audio_configuration.frequency = *frequency;
+    audio_configuration.sample_bits = 16;
+    audio_configuration.mode = 1;
+    for (i = 0; audio_text_probe[i] != 0; i++) {
+        MX_CHECK(i, audio_configuration.text);
+        audio_configuration.text[i] = audio_text[i];
     }
-    MX_CHECK(i, unk_8004F916);
-    unk_8004F916[i] = 0;
+    MX_CHECK(i, audio_configuration.text);
+    audio_configuration.text[i] = 0;
 }

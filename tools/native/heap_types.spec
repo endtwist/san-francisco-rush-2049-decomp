@@ -1283,13 +1283,6 @@ ptrglobal viewport_ptr ViewRecord
 # Each line is a ptrfield (a member of a state struct that types.h declared u32) or a ptrglobal (a global pointer word, a root of kind ptr). The
 # pointee is the record type that took all the observed bases of the word in the 22 sessions (pointer_types_extra.tsv; the share is in the comment).
 ptrfield hw_t 712 AudioBlock   # hw.sfd_current 0x800382D0: 140832/140832 of the observed bases were the 7744-byte command buffer (trace); round 3 types it AudioBlock (below)
-ptrglobal unk_80038338 heap_8010FC80_1920   # 0x80038338: 1122/1122 of the observed bases in heap_8010FC80_1920 (trace)
-#   active 0x80038344 / freel 0x80038348: the heads of the codebook cache's active list and free list (hw_codebook_cache_init, hw_codebook_fetch: the nodes of unk_80038338)
-ptrglobal active heap_8010FC80_1920
-ptrglobal freel heap_8010FC80_1920
-ptrglobal unk_80038350 heap_8010FC80_6144   # 0x80038350: 1122/1122 of the observed bases in heap_8010FC80_6144 (trace)
-ptrglobal head_038358 heap_8010FC80_6144   # 0x80038358: 932/932 of the observed bases in heap_8010FC80_6144 (trace)
-ptrglobal unk_8003835C heap_8010FC80_6144   # 0x8003835C: 320/320 of the observed bases in heap_8010FC80_6144 (trace)
 ptrglobal unk_80114638 heap_80097798_285280   # 0x80114638: 1206856/1206856 of the observed bases in heap_80097798_285280 (trace)
 ptrfield ghost_8012E6F8_t 0 heap_800CDEEC_160   # ghost_8012E6F8.slot_table 0x8012E6F8: 352/352 of the observed bases in heap_800CDEEC_160 (trace)
 ptrglobal venue_scene_records heap_80097798_1194272   # 0x801392D0: 1738/1738 of the observed bases in heap_80097798_1194272 (trace)
@@ -1308,7 +1301,6 @@ ptrglobal chase_cam_target heap_80097798_351456
 # ---- U2-types-model, part 2, the pointer words with no trace evidence: the pointee decided from the code that uses the word.
 #   tail 0x80038354: the other end of the sample cache's line list whose head (0x80038358) the trace types as heap_8010FC80_6144
 #   (hw_sample_cache_resolve.c moves nodes between the two, node links next_node / prev_node)
-ptrglobal tail heap_8010FC80_6144
 #   heap_8010FC80_6144.next_node (+0): the node's other link, same type (hw_sample_cache_resolve.c, unlink / move to front)
 ptrfield heap_8010FC80_6144 0 heap_8010FC80_6144
 #   heap_800CA3B4_89056.next (+4): this record type is the heap block header at the places heap_compact.c reads it (Block.next at +4,
@@ -1347,7 +1339,6 @@ struct PiRequest 12
   length 0 u32
   src    4 u32
   dst    8 u32
-ptrglobal recs PiRequest
 
 # ---- U2-types-model part 2b: pointee decisions for global pointer words with no trace evidence, read off the code that uses them.
 # A pointer to a scalar is `ptrfield TYPE OFFSET u16` / `ptrglobal NAME u16` (the C type pointed to; the serializer makes no object for it).
@@ -2130,8 +2121,6 @@ ptrfield heap_800B2DF8_832 0 MovcollRec
 #   ghost_44024.base (ghost_8012E6F8 +44024, the word of the profile data block): the profile (the loader's 0x810-byte NlProfile, game/native/loaders/nl_save.h);
 #   no converted code reads the word yet
 ptrfield ghost_8012E6F8_t 44024 ext:NlProfile
-#   0x80153F18: the request array of the DMA list, 12-byte entries (the same record as the request list of the sample cache, 0x8003802C)
-ptrglobal unk_80153F18 PiRequest
 #   model_tabs.ptr 0x801161F4 + 8 * slot (the legacy record results_menu_x): the table of 88-byte object records of the resource in the slot (OBHD, `count`
 #   records, four levels each): the loader's NlModel array (game/native/loaders/nl_objs.h). The loader owns the memory; the model points at it.
 ptrfield model_tabs_t 0 ext:NlModel
@@ -4448,3 +4437,62 @@ struct EventList 16
   tail     12 ptr heap_800992AC_384
 global event_free_list 0x80149808 EventList
 global event_list 0x80149860 EventList
+
+# ---- rest6 lane L09 (hw cache, PI request list, audio start-up, music): the globals of the sample and codebook caches, the PI request list and the audio
+#   configuration under their names (they were the state map's placeholder names)
+#   the PI request list the sound hardware layer fills (12-byte requests, PiRequest) and its running count; dcache_hint_counter is the running 12-byte step
+#   the original's data-cache write-back hints were called with
+global pi_requests 0x8003802C ptr
+ptrglobal pi_requests PiRequest
+global pi_request_count 0x80038028 u16
+global dcache_hint_counter 0x80038038 u32
+#   the ADPCM codebook cache (hw_codebook_cache_init / hw_codebook_fetch / hw_codebook_cache_free): the node array, the 256-byte buffer area (an address word:
+#   the mixer's commands name the buffers by address), the data-cache handle of the original, the active list head and the free list head
+global codebook_nodes 0x80038338 ptr
+ptrglobal codebook_nodes heap_8010FC80_1920
+global codebook_buffers 0x8003833C u32
+global codebook_cache_handle 0x80038340 u32
+global codebook_active 0x80038344 ptr
+ptrglobal codebook_active heap_8010FC80_1920
+global codebook_free 0x80038348 ptr
+ptrglobal codebook_free heap_8010FC80_1920
+#   the sample cache (hw_sample_cache_init / resolve / take_line): the 1536-byte buffer area (an address word), the line array, the line list's least recently used end, the most recently used end and the free lines
+global sample_cache_buffers 0x8003834C u32
+global sample_cache_lines 0x80038350 ptr
+ptrglobal sample_cache_lines heap_8010FC80_6144
+global sample_cache_oldest 0x80038354 ptr
+ptrglobal sample_cache_oldest heap_8010FC80_6144
+global sample_cache_newest 0x80038358 ptr
+ptrglobal sample_cache_newest heap_8010FC80_6144
+global sample_cache_free 0x8003835C ptr
+ptrglobal sample_cache_free heap_8010FC80_6144
+#   the PI list that runs the requests (dma_list_start / dma_list_next / dma_thread_main): the active byte, the request count, the index of the next request
+#   and the request array
+struct PiList 16
+  active   0 s8
+  count    2 u16
+  next     4 u16
+  requests 8 ptr PiRequest
+global pi_list 0x80153F10 PiList
+#   hw_dma_init: bytes of the request work area, the sample cache lines per voice by mode, and the three scale constants it multiplies the slot counts by
+#   (and the two hw_voices_alloc scales the sfd block counts)
+global dma_work_size 0x800382AC u32
+array sample_cache_lines_per_voice 0x8002C5D0 u16 6 fixed
+global dma_scale_50hz 0x8002D8C0 f32
+global dma_scale_25hz 0x8002D8C4 f32
+global dma_size_scale 0x8002D8C8 f32
+global sfd_scale_50hz 0x8002D8B8 f32
+global sfd_scale_25hz 0x8002D8BC f32
+#   AudioConfiguration (0x8004F810, hw_init_common): the mixer's frequency, mode and sample size, and the 19 bytes of the text the engine copies in
+struct AudioConfiguration 284
+  frequency   0   u32
+  mode        4   u8
+  sample_bits 5   u8
+  text        262 s8[19]
+global audio_configuration 0x8004F810 AudioConfiguration
+#   hw_init_common copies audio_text into the configuration while audio_text_probe (the 20 bytes before it) reads nonzero
+array audio_text_probe 0x8002D890 s8 20 fixed
+array audio_text 0x8002D8A4 s8 20 fixed
+#   music_start / audio_init: 1 when the audio was started with mode 0 (no music), and the resource data word of the song that is playing
+global music_disabled 0x80151960 u8
+global music_song_data 0x80151ADC u32

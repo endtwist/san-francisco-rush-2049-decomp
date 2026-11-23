@@ -543,3 +543,6 @@ StuntTrick	80	4:f	stunt_tricks	wheelie_end	f32	high	ours game/modes/stunt_detect
 StuntTrick	84	4:u	stunt_tricks	unk_54	u32	low	ours game/modes/stunt_detect_flip.c	drafted names (a04.., ucode, msgq, ...) are OSTask fields, not the detector; offset left unnamed
 StuntTrick	88	4:u	stunt_tricks	unk_58	u32	low	ours game/modes/stunt_detect_flip.c	drafted names (a04.., ucode, msgq, ...) are OSTask fields, not the detector; offset left unnamed
 StuntTrick	124	4:u	stunt_tricks	unk_7c	u32	low	ours game/modes/stunt_detect_flip.c	drafted names (a04.., ucode, msgq, ...) are OSTask fields, not the detector; offset left unnamed
+heap_8010FC80_6144	20	4:u	audio_cache_node	buffer	u32	high	ours game/audio/musyx/hw_sample_cache_resolve.c	the RAM address of the line's 0x600-byte buffer: the PI request destination and every piece RAM address are offsets into it
+heap_8010FC80_1920	4	4:u	audio_node	previous	u32	high	ours game/audio/musyx/hw_codebook_fetch.c	the previous node of the doubly linked active list (hw_codebook_cache_init / hw_codebook_fetch)
+heap_8010FC80_1920	8	4:u	audio_node	buffer	u32	high	ours game/audio/musyx/hw_codebook_cache_init.c	the RAM address of the node's 256-byte codebook buffer: the PI request destination

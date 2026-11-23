@@ -54,8 +54,8 @@ static void free_list_init(void)
 {
     snd_free_list.doubly = 1;
     snd_free_list.indirect = 0;
-    snd_free_list.head = 0;
-    snd_free_list.tail = 0;
+    snd_free_list.head = NULL;
+    snd_free_list.tail = NULL;
     snd_free_list.count = 0;
 }
 
@@ -63,8 +63,8 @@ static void playing_list_init(void)
 {
     snd_playing_list.doubly = 1;
     snd_playing_list.indirect = 0;
-    snd_playing_list.head = 0;
-    snd_playing_list.tail = 0;
+    snd_playing_list.head = NULL;
+    snd_playing_list.tail = NULL;
     snd_playing_list.count = 0;
 }
 
@@ -73,7 +73,7 @@ static void wait_list_init(void)
     snd_wait_list.doubly = 1;
     snd_wait_list.indirect = 0;
     snd_wait_list.head = NULL;
-    snd_wait_list.tail = 0;
+    snd_wait_list.tail = NULL;
     snd_wait_list.count = 0;
 }
 
@@ -135,7 +135,7 @@ void bg_gfx_init(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6, u32 s7)
     snd_priority_tree.nodes = (heap_800992AC_960 *)nat_obj_at(NAT_SID_heap_800992AC_960, pool2);
     pp_heap_block_use_count_adjust(snd_priority_tree.nodes, 0);
     unk_80143F58.cmp = SOURCE_PRIORITY_COMPARE;
-    snd_priority_tree_80143F60.root = 0;
+    snd_priority_tree_80143F60.root = NULL;
     unk_80143F58.count = 0;
     snd_cmds.stop_count = 0;
     snd_cmds.start_count = 0;
