@@ -24,10 +24,15 @@ if ! (cd "$DUMPS/crash10/states" && shasum -a 256 -c --quiet MANIFEST.sha256); t
   echo "FAIL crash: archived states differ from MANIFEST.sha256"; exit 1
 fi
 CC=${CC:-cc}
+# the production libraries (native state, platform kernel, the boot layer the ports name)
+LB=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/game-build}
+make -s -C "$G/runtime" lib GC_BUILD_DIR="$LB" >/dev/null
+make -s -C "$G" lib BUILD="$LB/lib" >/dev/null
 $CC -O2 -std=gnu11 -ffp-contract=off -fwrapv -fno-strict-aliasing -Wall -Wno-unused-parameter \
     -I"$G" -I"$G/core" -I"$G/runtime" -o "$GCB/oracle_crash" \
     "$D/oracle_crash.c" "$P"/crash_detect.c "$P"/crash_effect.c "$P"/crash_wreck.c "$G/runtime/pp_registry.c" "$G/runtime/test/pp_fallback_rom.c" \
-    "$G/runtime/test/mipsi.c" "$G/core/core.c" "$G/core/os_shim.c" -lz -lm
+    "$G/runtime/test/mipsi.c" "$G/core/core.c" "$LB/ported/libgamecore_ported.a" "$LB/lib/libgamecore.a" "$G/core/pi_map.c" \
+    "$G/physics/pa_flag_reset.c" "$G/physics/pa_input_smooth.c" "$G/physics/pa_pre_sub.c" -lz -lm -lpthread
 cat "$D"/cases_crash_*.txt >"$GCB/cases_crash.txt"
 set +e
 "$GCB/oracle_crash" "$GCB/cases_crash.txt" -m "$G/tests/oracle/test/capture_maps.txt" ${ONLY:+-f $ONLY} -c "$GCB/branches_unexecuted.txt"; rc=$?
