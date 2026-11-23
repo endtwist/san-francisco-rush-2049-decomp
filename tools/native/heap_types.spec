@@ -4411,3 +4411,7 @@ root coin_icon_names 0x801161BC CoinIconName 2 fixed
 root frame_quad_blits 0x801141D4 BlitDescriptor 4 fixed
 root video_options_blits 0x8011ACA0 BlitDescriptor 4 fixed
 ptrfield video_options_t 408 Blit
+
+# ---- rest5 lane L19 (physics and cars): the two blit chains of the race HUD (race_hud_and_hint_update creates them, race_hud_release removes them) are the Blit records themselves
+ptrfield race_hud_t 0 Blit
+ptrfield race_hud_t 8 Blit

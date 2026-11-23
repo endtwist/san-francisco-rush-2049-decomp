@@ -9,28 +9,25 @@
  * matrices and stored back into the vertex table (word at 0x8015201C, 8 bytes per
  * vertex).
  *
- * Native: the items are MovcollItem heap records behind movcoll_items, the output records CollPoly (g_polys) and CollVert (g_verts), each made
- * at its N64 address (nat_obj_at) as movcoll_restore_tag does; the big-endian s16 of an item's rest pose are decoded from its byte members.
- * The origin and matrices are typed parameters (the thunk copies them from the caller's words); the callees (mat3_mul, vec3_mul_mat3) are
- * the native functions, called directly in the end state; under the harness their registry calls are replayed with the operand addresses
- * the thunk got (`harness_*`) and the original's frame (112 bytes: integers +0, vectors +12 and +24, matrices +36 and +72).
+ * Native: the items are MovcollItem records (movcoll_item), the output records CollPoly (coll_face) and CollVert (coll_vert); the big-endian s16 of
+ * an item's rest pose are decoded from its byte members. The origin and matrices are typed parameters (the thunk copies them from the caller's
+ * words); the callees (mat3_mul, vec3_mul_mat3) are the native functions, called directly.
  *
  * ROM: 0x800BF838 (944 bytes)  movcoll_rotate
  * ROM: 0x800AD650 (228 bytes)  trk_poly_mat
  */
 #include "pp_rt.h"
-#include "rom_calls.h"
 #include "native/nat_stage.h"
 #include "native/nat_thunk.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "movcoll_native.h"
+#include "contact_native.h"
 
 void movcoll_rotate(s32 tag, const f32 *origin, const f32 (*m1)[3], const f32 (*m2)[3]);
-void (vec3_mul_mat3)(const f32 *vec, f32 *out, const f32 *mat);
-void (mat3_mul)(const f32 (*m)[3], const f32 (*in)[3], f32 (*out)[3]);
-
-static u32 harness_origin, harness_m1, harness_m2;     /* the N64 addresses of the operands of the call being checked (thunk only) */
+void vec3_mul_mat3(const f32 *vec, f32 *out, const f32 *mat);
+void mat3_mul(const f32 (*m)[3], const f32 (*in)[3], f32 (*out)[3]);
 
 /* a big-endian s16 of the item's byte members */
 static s16 be_s16(const u8 *p)
@@ -52,9 +49,6 @@ void movcoll_rotate(s32 tag, const f32 *origin, const f32 (*m1)[3], const f32 (*
 {
     s32 i;
     s32 k;
-    u32 items = nat_map_n64(movcoll_items);
-    u32 polys = nat_map_n64(g_polys);
-    u32 verts = nat_map_n64(g_verts);
     f32 mat[3][3];     /* +36 */
     f32 mat2[3][3];    /* +72 */
     f32 va[3];         /* +12 */
@@ -66,7 +60,7 @@ void movcoll_rotate(s32 tag, const f32 *origin, const f32 (*m1)[3], const f32 (*
     memset(va, 0, sizeof va);
     memset(vb, 0, sizeof vb);
     for (i = 0; i < movcoll_item_count.unk_0_0; i++) {
-        MovcollItem *item = (MovcollItem *)nat_obj_at(NAT_SID_MovcollItem, items + (u32)i * 32u);
+        const MovcollItem *item = movcoll_item(i);
 
         if (tag == item->id) {
             CollPoly *out;
@@ -74,9 +68,9 @@ void movcoll_rotate(s32 tag, const f32 *origin, const f32 (*m1)[3], const f32 (*
             u16 frac = (u16)((item->vertex_data[6] << 8) | item->vertex_data[7]);
 
             trk_poly_mat(item->poly_data, mat);
-            (mat3_mul)(m1, mat, mat2);
-            (mat3_mul)(m2, mat2, mat);
-            out = (CollPoly *)nat_obj_at(NAT_SID_CollPoly, polys + item->poly * 24u);
+            mat3_mul(m1, mat, mat2);
+            mat3_mul(m2, mat2, mat);
+            out = coll_face(item->poly);
             for (k = 0; k < 9; k++)
                 out->body[k] = pp_f2i_s16(mat[k / 3][k % 3] * 16384.0f);
             va[0] = (f32)((be_s16(&item->vertex_data[0]) << 5) + ((frac & 31744) >> 10)) * 0.03125f;
@@ -85,15 +79,15 @@ void movcoll_rotate(s32 tag, const f32 *origin, const f32 (*m1)[3], const f32 (*
             vb[0] = va[0] - origin[0];
             vb[1] = va[1] - origin[1];
             vb[2] = va[2] - origin[2];
-            (vec3_mul_mat3)(vb, va, &m1[0][0]);
-            (vec3_mul_mat3)(va, vb, &m2[0][0]);
+            vec3_mul_mat3(vb, va, &m1[0][0]);
+            vec3_mul_mat3(va, vb, &m2[0][0]);
             va[0] = vb[0] + origin[0];
             va[1] = vb[1] + origin[1];
             va[2] = vb[2] + origin[2];
             fix[0] = pp_f2i_s32(va[0] * 32.0f);
             fix[1] = pp_f2i_s32(va[1] * 32.0f);
             fix[2] = pp_f2i_s32(va[2] * 32.0f);
-            pt = (CollVert *)nat_obj_at(NAT_SID_CollVert, verts + item->vertex * 8u);
+            pt = coll_vert(item->vertex);
             pt->frac = (u16)(((fix[0] & 31) << 10) + ((fix[1] & 31) << 5) + (fix[2] & 31));
             pt->pos[0] = (s16)(fix[0] >> 5);
             pt->pos[1] = (s16)(fix[1] >> 5);
@@ -109,9 +103,6 @@ PPRet pp_thunk_movcoll_rotate(const PPArg *a)
     f32 m1[3][3];
     f32 m2[3][3];
 
-    harness_origin = a[1].v.i;
-    harness_m1 = a[2].v.i;
-    harness_m2 = a[3].v.i;
     for (int j = 0; j < 3; j++)
         origin[j] = nt_rdf(a[1].v.i + 4u * (u32)j);
     for (int j = 0; j < 9; j++) {

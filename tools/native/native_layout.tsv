@@ -18861,8 +18861,8 @@ member	unk_8015D1DA_t	unk_0_0_	0x0	0	2	1	2	be	s16		raw_1:u8@0,unk_0_0:u8@1	trace
 member	circuit_placed_t	item1	0x0	0	1	1	1	be	s8			N3b.tsv	4
 member	circuit_placed_t	item2	0x1	1	1	1	1	be	s8			N3b.tsv	4
 member	circuit_placed_t	item3	0x2	2	1	1	1	be	s8			N3b.tsv	6
-member	race_hud_t	blit_main	0x0	0	4	1	4	be	u32			N3b.tsv	6
-member	race_hud_t	blit_standard	0x8	4	4	1	4	be	u32			N3b.tsv	4
+member	race_hud_t	blit_main	0x0	0	4	1	4	be	ptr	Blit		N3b.tsv	6
+member	race_hud_t	blit_standard	0x8	8	4	1	4	be	ptr	Blit		N3b.tsv	4
 member	coin_icons_t	icon1_handle	0x0	0	2	1	2	be	s16			N3b.tsv	3
 member	UnlockRec_1	count_8	0x8	0	1	1	1	be	s8			rec H5	13
 member	UnlockRec_1	count_A	0xA	1	1	1	1	be	s8			rec H5	13

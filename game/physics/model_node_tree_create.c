@@ -41,6 +41,7 @@ static ModelNode *next_sibling(const ModelNode *node)
 /* model_node_tree_create @ 0x800AC3D8 */
 void pp_model_node_tree_create(ModelNode *node, s16 parent)
 {
+    static const f32 no_position[3] = { 0.0f, 0.0f, 0.0f };   /* the original passes no position for a model node */
     ModelNode *current;
     s16 first = -1;
 
@@ -48,7 +49,7 @@ void pp_model_node_tree_create(ModelNode *node, s16 parent)
         s32 accepted = 0;
 
         model_node_current = current;
-        accepted = pp_venue_object_spawn_node(NULL, current, parent, NULL, -1, 1, 0);
+        accepted = pp_venue_object_spawn_node(NULL, current, parent, no_position, -1, 1, 0);
         if (!accepted) {
             s32 model = 0;
             s32 result = parent;

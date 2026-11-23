@@ -35,7 +35,7 @@ void wheel_surface_flags_update(s16 index);
 /* wheel_surface_flags_update @ 0x800E7FA0 */
 void wheel_surface_flags_update(s16 index)
 {
-    Car *car = &cars[NAT_IDX(index, 9)];
+    Car *car = &cars[NAT_IDX(index, 6)];
     const u16 *wheel = car->sviscode;       /* four codes, the fourth is sviscode_3 */
     f32 *level = &car->level_vj_level;      /* four levels */
     s32 blocked;
