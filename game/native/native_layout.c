@@ -42850,15 +42850,15 @@ _Static_assert(offsetof(VenueNode, state) == 56, "VenueNode.state");
 _Static_assert(sizeof(PausePos) == 8, "PausePos size");
 _Static_assert(offsetof(PausePos, x) == 0, "PausePos.x");
 _Static_assert(offsetof(PausePos, y) == 4, "PausePos.y");
-_Static_assert(sizeof(TexAnimRow) == 16, "TexAnimRow size");
+_Static_assert(sizeof(TexAnimRow) == 24, "TexAnimRow size");
 _Static_assert(offsetof(TexAnimRow, name) == 0, "TexAnimRow.name");
-_Static_assert(offsetof(TexAnimRow, kind) == 4, "TexAnimRow.kind");
-_Static_assert(offsetof(TexAnimRow, time) == 8, "TexAnimRow.time");
-_Static_assert(offsetof(TexAnimRow, data) == 12, "TexAnimRow.data");
-_Static_assert(sizeof(TexItem) == 12, "TexItem size");
+_Static_assert(offsetof(TexAnimRow, kind) == 8, "TexAnimRow.kind");
+_Static_assert(offsetof(TexAnimRow, time) == 12, "TexAnimRow.time");
+_Static_assert(offsetof(TexAnimRow, data) == 16, "TexAnimRow.data");
+_Static_assert(sizeof(TexItem) == 16, "TexItem size");
 _Static_assert(offsetof(TexItem, name) == 0, "TexItem.name");
-_Static_assert(offsetof(TexItem, resource) == 4, "TexItem.resource");
-_Static_assert(offsetof(TexItem, output) == 8, "TexItem.output");
+_Static_assert(offsetof(TexItem, resource) == 8, "TexItem.resource");
+_Static_assert(offsetof(TexItem, output) == 12, "TexItem.output");
 _Static_assert(sizeof(TexSequence) == 24, "TexSequence size");
 _Static_assert(offsetof(TexSequence, count) == 0, "TexSequence.count");
 _Static_assert(offsetof(TexSequence, maximum) == 2, "TexSequence.maximum");
@@ -257370,11 +257370,11 @@ const NatMember nat_members[] = {
     { 108, offsetof(VenueNode, state), 1, 4, 10, 4, -1, "state" },
     { 0, offsetof(PausePos, x), 1, 4, 4, 4, -1, "x" },
     { 4, offsetof(PausePos, y), 1, 4, 4, 4, -1, "y" },
-    { 0, offsetof(TexAnimRow, name), 1, 4, 5, 4, -1, "name" },
+    { 0, offsetof(TexAnimRow, name), 1, 4, 10, 4, -1, "name" },
     { 9, offsetof(TexAnimRow, kind), 1, 1, 0, 1, -1, "kind" },
     { 12, offsetof(TexAnimRow, time), 1, 4, 8, 4, -1, "time" },
     { 16, offsetof(TexAnimRow, data), 1, 4, 5, 4, -1, "data" },
-    { 0, offsetof(TexItem, name), 1, 4, 5, 4, -1, "name" },
+    { 0, offsetof(TexItem, name), 1, 4, 10, 4, -1, "name" },
     { 4, offsetof(TexItem, resource), 1, 4, 5, 4, -1, "resource" },
     { 8, offsetof(TexItem, output), 1, 4, 5, 4, -1, "output" },
     { 0, offsetof(TexSequence, count), 1, 2, 2, 2, -1, "count" },

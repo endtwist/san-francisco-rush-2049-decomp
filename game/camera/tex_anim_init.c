@@ -47,10 +47,10 @@ static TexItem *item_at(const TexSequence *seq, s32 i)
     return (TexItem *)nat_obj_at(NAT_SID_TexItem, nat_map_n64(seq->items) + (u32)i * ITEM_SIZE);
 }
 
-/* the name of a row or an item: the string of the track data its word addresses */
-static const char *name_string(u32 word)
+/* the name of a row or an item: the string bytes of the track data its pointer names */
+static const char *name_string(const u8 *name)
 {
-    return (const char *)nat_ptr(word);
+    return (const char *)name;
 }
 
 /* the texture entry named by `name`, looked up in banks 0 .. lang - 1 (the id goes to the frame word the original named); NULL when there is none */
