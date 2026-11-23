@@ -103,21 +103,21 @@ s16 gViewportScale;
 s16 gViewportScaleYAlt;
 s16 gViewportScaleX;
 s16 gViewportScaleY;
-msg_queue_8002ECC0_t msg_queue_8002ECC0;
-msg_queue_8002ECF8_t msg_queue_8002ECF8;
-msg_queue_8002F190_t msg_queue_8002F190;
-os_thread_800344E0_t os_thread_800344E0;
-os_thread_80034690_t os_thread_80034690;
-os_thread_80034840_t os_thread_80034840;
-os_thread_800349F0_t os_thread_800349F0;
-os_thread_80034BA0_t os_thread_80034BA0;
-os_thread_80034D50_t os_thread_80034D50;
-os_thread_80034F00_t os_thread_80034F00;
-os_thread_800350B0_t os_thread_800350B0;
-os_thread_80035260_t os_thread_80035260;
-msg_queue_80035410_t msg_queue_80035410;
-msg_queue_80035428_t msg_queue_80035428;
-msg_queue_80035440_t msg_queue_80035440;
+queue_record_0_t queue_record_0;
+queue_record_1_t queue_record_1;
+decompress_lock_queue_t decompress_lock_queue;
+thread_record_0_t thread_record_0;
+thread_record_1_t thread_record_1;
+game_thread_record_t game_thread_record;
+thread_record_3_t thread_record_3;
+thread_record_4_t thread_record_4;
+thread_record_5_t thread_record_5;
+sound_cmd_thread_record_t sound_cmd_thread_record;
+audio_thread_record_t audio_thread_record;
+dma_thread_record_t dma_thread_record;
+queue_record_2_t queue_record_2;
+queue_record_3_t queue_record_3;
+loader_idle_queue_t loader_idle_queue;
 frame_begun_t frame_begun;
 game_update_active_t game_update_active;
 u8 gGameStateFlag;
@@ -134,12 +134,12 @@ u32 psize;
 u32 src;
 u32 toggle;
 u32 gViMgrThreadArg;
-os_thread_800354F0_t os_thread_800354F0;
+thread_record_9_t thread_record_9;
 u16 gCurrentFramebuffer;
 s32 gFramebufferIndex;
 u32 gFrameWidth;
 u32 gViMgrMesgQueue;
-msg_queue_800366A0_t msg_queue_800366A0;
+queue_record_4_t queue_record_4;
 u16 gViMgrEventDP;
 vi_retrace_msg_t vi_retrace_msg;
 u16 gViMgrEventSP;
@@ -152,9 +152,9 @@ u32 gViModePtr1;
 u32 gViModePtr6;
 u32 gSpTaskState;
 u32 __osPiDmaQueue;
-msg_queue_80037A80_t msg_queue_80037A80;
+queue_record_5_t queue_record_5;
 pifram_t pifram[2];
-msg_queue_80037AB0_t msg_queue_80037AB0;
+queue_record_6_t queue_record_6;
 u8 lastcmd;
 u8 maxcont;
 motorbuf_t motorbuf[1];
@@ -163,7 +163,7 @@ u32 basecount;
 u32 viintrcount;
 u32 timercnt;
 pfsbuf_t pfsbuf[60];
-arr_80037FA8_t arr_80037FA8[7];
+copy_table_t copy_table[7];
 u32 snd_hook_0;
 u32 snd_hook_1;
 hw_t hw;
@@ -248,7 +248,7 @@ last_started_t last_started[32];
 u8 count;
 SampleInfo sample_info;
 MacroCommand cmd;
-arr_80056230_t arr_80056230[2];
+audio_stream_slots_t audio_stream_slots[2];
 CarSndDef car_snd_defs[9];
 sfx_enable_t sfx_enable;
 s8 sfx_ready[8];
@@ -365,8 +365,8 @@ f32 gravity_gear_scale[3];
 f32 phys_angdrag_airborne;
 f32 phys_angdrag_enabled;
 c_identity_t c_identity[1];
-arr_80114190_t arr_80114190[1];
-arr_80114194_t arr_80114194[1];
+const_f32_0_t const_f32_0[1];
+const_f32_1_t const_f32_1[1];
 default_view_up_x_t default_view_up_x[1];
 default_view_up_y_t default_view_up_y[1];
 default_view_up_z_t default_view_up_z;
@@ -427,7 +427,7 @@ HudShifterSlot hud_shifter_pos[16];
 HudXY clock_anchor[4];
 SpeedoSlot elapsed_bg_pos[4];
 PlaceLayout place_layout;
-arr_80115D88_t arr_80115D88[2];
+s32_pair_table_t s32_pair_table[2];
 SpeedoSlot coin_pos[16];
 SpeedoSlot laptime_pos[16];
 HudAnchorRow wrong_way_anchor[4];
@@ -1414,7 +1414,7 @@ s8 title_notice_layout_flag;
 Mtx4F look_mtx;
 GfxCmd *dl_patch;
 VtxRec *vtx_cursor;
-unk_80161438_t unk_80161438;
+pi_io_message_t pi_io_message;
 resurrect_nodes_t resurrect_nodes[34];
 palette_cache_t palette_cache;
 s8 tail_lock;
@@ -1426,15 +1426,15 @@ s8 cheat_suicide_mode;
 s32 scene_ortho_state;
 s8 split_layout;
 u8 lang_data[12896];
-FxDescriptor fx_descriptors_801A1B38[74];
-FxDescriptor fx_descriptors_801A1F18[13];
-FxDescriptor fx_descriptors_801A2014[17];
+FxDescriptor fx_descriptors_0[74];
+FxDescriptor fx_descriptors_1[13];
+FxDescriptor fx_descriptors_2[17];
 SampleRecord sample_records[196];
 AudioState audio_voices[32];
 CodebookNode audio_buffer_nodes[96];
 SampleCacheLine audio_cache_nodes[257];
 VoiceSlotView voice_slots_view[17];
-unk_8038A3E0_t unk_8038A3E0[9688];
+overlay_magic_0_t overlay_magic_0[9688];
 u32 view_mask[4];
 BlitDescriptor stunt_hud_blits[17];
 BlitDescriptor battle_hud_blits[10];
@@ -1453,7 +1453,7 @@ MountRow battle_mount[8];
 f32 scorch_vertices[12];
 u32 scorch_fade[5];
 MountVec weapon_offset[9];
-battle_ovl_80394EB8_t battle_ovl_80394EB8;
+battle_default_refire_t battle_default_refire;
 FxPool fx_pool;
 u16 wall_decal_sprite;
 ShieldBubble shield_bubble[4];
@@ -1886,7 +1886,7 @@ s8 name_answer[4];
 s8 dialog_open[4];
 u8 players_dialog_text[52];
 f32 track_list_camera[3];
-unk_807B8480_t unk_807B8480[3014];
+overlay_magic_1_t overlay_magic_1[3014];
 tlut_scratch_t tlut_scratch[1];
 u8 nat_raw_store[2923432];
 
@@ -1996,17 +1996,17 @@ _Static_assert(sizeof(frame_begun_t) == 1, "frame_begun_t size");
 _Static_assert(offsetof(frame_begun_t, flag) == 0, "frame_begun_t.flag");
 _Static_assert(sizeof(game_update_active_t) == 1, "game_update_active_t size");
 _Static_assert(offsetof(game_update_active_t, flag) == 0, "game_update_active_t.flag");
-_Static_assert(sizeof(os_thread_800354F0_t) == 16, "os_thread_800354F0_t size");
-_Static_assert(offsetof(os_thread_800354F0_t, priority) == 0, "os_thread_800354F0_t.priority");
-_Static_assert(offsetof(os_thread_800354F0_t, queue) == 4, "os_thread_800354F0_t.queue");
-_Static_assert(offsetof(os_thread_800354F0_t, tlnext) == 8, "os_thread_800354F0_t.tlnext");
-_Static_assert(offsetof(os_thread_800354F0_t, flags) == 12, "os_thread_800354F0_t.flags");
-_Static_assert(sizeof(msg_queue_800366A0_t) == 20, "msg_queue_800366A0_t size");
-_Static_assert(offsetof(msg_queue_800366A0_t, fullqueue) == 0, "msg_queue_800366A0_t.fullqueue");
-_Static_assert(offsetof(msg_queue_800366A0_t, valid_count) == 4, "msg_queue_800366A0_t.valid_count");
-_Static_assert(offsetof(msg_queue_800366A0_t, first) == 8, "msg_queue_800366A0_t.first");
-_Static_assert(offsetof(msg_queue_800366A0_t, msg_count) == 12, "msg_queue_800366A0_t.msg_count");
-_Static_assert(offsetof(msg_queue_800366A0_t, msg) == 16, "msg_queue_800366A0_t.msg");
+_Static_assert(sizeof(thread_record_9_t) == 16, "thread_record_9_t size");
+_Static_assert(offsetof(thread_record_9_t, priority) == 0, "thread_record_9_t.priority");
+_Static_assert(offsetof(thread_record_9_t, queue) == 4, "thread_record_9_t.queue");
+_Static_assert(offsetof(thread_record_9_t, tlnext) == 8, "thread_record_9_t.tlnext");
+_Static_assert(offsetof(thread_record_9_t, flags) == 12, "thread_record_9_t.flags");
+_Static_assert(sizeof(queue_record_4_t) == 20, "queue_record_4_t size");
+_Static_assert(offsetof(queue_record_4_t, fullqueue) == 0, "queue_record_4_t.fullqueue");
+_Static_assert(offsetof(queue_record_4_t, valid_count) == 4, "queue_record_4_t.valid_count");
+_Static_assert(offsetof(queue_record_4_t, first) == 8, "queue_record_4_t.first");
+_Static_assert(offsetof(queue_record_4_t, msg_count) == 12, "queue_record_4_t.msg_count");
+_Static_assert(offsetof(queue_record_4_t, msg) == 16, "queue_record_4_t.msg");
 _Static_assert(sizeof(vi_retrace_msg_t) == 8, "vi_retrace_msg_t size");
 _Static_assert(offsetof(vi_retrace_msg_t, pri) == 0, "vi_retrace_msg_t.pri");
 _Static_assert(offsetof(vi_retrace_msg_t, ret_queue) == 4, "vi_retrace_msg_t.ret_queue");
@@ -2016,30 +2016,30 @@ _Static_assert(offsetof(vi_counter_msg_t, ret_queue) == 4, "vi_counter_msg_t.ret
 _Static_assert(sizeof(osEventStateTab_t) == 8, "osEventStateTab_t size");
 _Static_assert(offsetof(osEventStateTab_t, messageQueue) == 0, "osEventStateTab_t.messageQueue");
 _Static_assert(offsetof(osEventStateTab_t, message) == 4, "osEventStateTab_t.message");
-_Static_assert(sizeof(msg_queue_80037A80_t) == 20, "msg_queue_80037A80_t size");
-_Static_assert(offsetof(msg_queue_80037A80_t, fullqueue) == 0, "msg_queue_80037A80_t.fullqueue");
-_Static_assert(offsetof(msg_queue_80037A80_t, valid_count) == 4, "msg_queue_80037A80_t.valid_count");
-_Static_assert(offsetof(msg_queue_80037A80_t, first) == 8, "msg_queue_80037A80_t.first");
-_Static_assert(offsetof(msg_queue_80037A80_t, msg_count) == 12, "msg_queue_80037A80_t.msg_count");
-_Static_assert(offsetof(msg_queue_80037A80_t, msg) == 16, "msg_queue_80037A80_t.msg");
+_Static_assert(sizeof(queue_record_5_t) == 20, "queue_record_5_t size");
+_Static_assert(offsetof(queue_record_5_t, fullqueue) == 0, "queue_record_5_t.fullqueue");
+_Static_assert(offsetof(queue_record_5_t, valid_count) == 4, "queue_record_5_t.valid_count");
+_Static_assert(offsetof(queue_record_5_t, first) == 8, "queue_record_5_t.first");
+_Static_assert(offsetof(queue_record_5_t, msg_count) == 12, "queue_record_5_t.msg_count");
+_Static_assert(offsetof(queue_record_5_t, msg) == 16, "queue_record_5_t.msg");
 _Static_assert(sizeof(pifram_t) == 8, "pifram_t size");
 _Static_assert(offsetof(pifram_t, rxsize) == 0, "pifram_t.rxsize");
 _Static_assert(offsetof(pifram_t, mq_fullq) == 4, "pifram_t.mq_fullq");
-_Static_assert(sizeof(msg_queue_80037AB0_t) == 16, "msg_queue_80037AB0_t size");
-_Static_assert(offsetof(msg_queue_80037AB0_t, mtqueue) == 0, "msg_queue_80037AB0_t.mtqueue");
-_Static_assert(offsetof(msg_queue_80037AB0_t, _pad_0x4) == 4, "msg_queue_80037AB0_t._pad_0x4");
-_Static_assert(offsetof(msg_queue_80037AB0_t, stick_x) == 6, "msg_queue_80037AB0_t.stick_x");
-_Static_assert(offsetof(msg_queue_80037AB0_t, stick_y) == 7, "msg_queue_80037AB0_t.stick_y");
-_Static_assert(offsetof(msg_queue_80037AB0_t, valid_count) == 8, "msg_queue_80037AB0_t.valid_count");
-_Static_assert(offsetof(msg_queue_80037AB0_t, msg_count) == 12, "msg_queue_80037AB0_t.msg_count");
+_Static_assert(sizeof(queue_record_6_t) == 16, "queue_record_6_t size");
+_Static_assert(offsetof(queue_record_6_t, mtqueue) == 0, "queue_record_6_t.mtqueue");
+_Static_assert(offsetof(queue_record_6_t, _pad_0x4) == 4, "queue_record_6_t._pad_0x4");
+_Static_assert(offsetof(queue_record_6_t, stick_x) == 6, "queue_record_6_t.stick_x");
+_Static_assert(offsetof(queue_record_6_t, stick_y) == 7, "queue_record_6_t.stick_y");
+_Static_assert(offsetof(queue_record_6_t, valid_count) == 8, "queue_record_6_t.valid_count");
+_Static_assert(offsetof(queue_record_6_t, msg_count) == 12, "queue_record_6_t.msg_count");
 _Static_assert(sizeof(motorbuf_t) == 4, "motorbuf_t size");
 _Static_assert(offsetof(motorbuf_t, pifstatus) == 0, "motorbuf_t.pifstatus");
 _Static_assert(sizeof(pfsbuf_t) == 1, "pfsbuf_t size");
 _Static_assert(offsetof(pfsbuf_t, _pad_0x0) == 0, "pfsbuf_t._pad_0x0");
-_Static_assert(sizeof(arr_80037FA8_t) == 12, "arr_80037FA8_t size");
-_Static_assert(offsetof(arr_80037FA8_t, destination) == 0, "arr_80037FA8_t.destination");
-_Static_assert(offsetof(arr_80037FA8_t, source) == 4, "arr_80037FA8_t.source");
-_Static_assert(offsetof(arr_80037FA8_t, size) == 8, "arr_80037FA8_t.size");
+_Static_assert(sizeof(copy_table_t) == 12, "copy_table_t size");
+_Static_assert(offsetof(copy_table_t, destination) == 0, "copy_table_t.destination");
+_Static_assert(offsetof(copy_table_t, source) == 4, "copy_table_t.source");
+_Static_assert(offsetof(copy_table_t, size) == 8, "copy_table_t.size");
 _Static_assert(sizeof(ai_buffers_t) == 4, "ai_buffers_t size");
 _Static_assert(offsetof(ai_buffers_t, ptr) == 0, "ai_buffers_t.ptr");
 _Static_assert(sizeof(snd_group_stack_t) == 2, "snd_group_stack_t size");
@@ -2181,20 +2181,20 @@ _Static_assert(offsetof(SampleInfo, length) == 12, "SampleInfo.length");
 _Static_assert(offsetof(SampleInfo, loopstart) == 16, "SampleInfo.loopstart");
 _Static_assert(offsetof(SampleInfo, looplength) == 20, "SampleInfo.looplength");
 _Static_assert(offsetof(SampleInfo, format) == 24, "SampleInfo.format");
-_Static_assert(sizeof(arr_80056230_t) == 36, "arr_80056230_t size");
-_Static_assert(offsetof(arr_80056230_t, read_count) == 0, "arr_80056230_t.read_count");
-_Static_assert(offsetof(arr_80056230_t, state) == 2, "arr_80056230_t.state");
-_Static_assert(offsetof(arr_80056230_t, busy) == 3, "arr_80056230_t.busy");
-_Static_assert(offsetof(arr_80056230_t, _pad_0x1201) == 4, "arr_80056230_t._pad_0x1201");
-_Static_assert(offsetof(arr_80056230_t, option) == 7, "arr_80056230_t.option");
-_Static_assert(offsetof(arr_80056230_t, rate) == 8, "arr_80056230_t.rate");
-_Static_assert(offsetof(arr_80056230_t, handle) == 12, "arr_80056230_t.handle");
-_Static_assert(offsetof(arr_80056230_t, buffer) == 16, "arr_80056230_t.buffer");
-_Static_assert(offsetof(arr_80056230_t, buffer_count) == 20, "arr_80056230_t.buffer_count");
-_Static_assert(offsetof(arr_80056230_t, request_state) == 24, "arr_80056230_t.request_state");
-_Static_assert(offsetof(arr_80056230_t, mode) == 25, "arr_80056230_t.mode");
-_Static_assert(offsetof(arr_80056230_t, processed) == 28, "arr_80056230_t.processed");
-_Static_assert(offsetof(arr_80056230_t, _pad_0x1220) == 32, "arr_80056230_t._pad_0x1220");
+_Static_assert(sizeof(audio_stream_slots_t) == 36, "audio_stream_slots_t size");
+_Static_assert(offsetof(audio_stream_slots_t, read_count) == 0, "audio_stream_slots_t.read_count");
+_Static_assert(offsetof(audio_stream_slots_t, state) == 2, "audio_stream_slots_t.state");
+_Static_assert(offsetof(audio_stream_slots_t, busy) == 3, "audio_stream_slots_t.busy");
+_Static_assert(offsetof(audio_stream_slots_t, _pad_0x1201) == 4, "audio_stream_slots_t._pad_0x1201");
+_Static_assert(offsetof(audio_stream_slots_t, option) == 7, "audio_stream_slots_t.option");
+_Static_assert(offsetof(audio_stream_slots_t, rate) == 8, "audio_stream_slots_t.rate");
+_Static_assert(offsetof(audio_stream_slots_t, handle) == 12, "audio_stream_slots_t.handle");
+_Static_assert(offsetof(audio_stream_slots_t, buffer) == 16, "audio_stream_slots_t.buffer");
+_Static_assert(offsetof(audio_stream_slots_t, buffer_count) == 20, "audio_stream_slots_t.buffer_count");
+_Static_assert(offsetof(audio_stream_slots_t, request_state) == 24, "audio_stream_slots_t.request_state");
+_Static_assert(offsetof(audio_stream_slots_t, mode) == 25, "audio_stream_slots_t.mode");
+_Static_assert(offsetof(audio_stream_slots_t, processed) == 28, "audio_stream_slots_t.processed");
+_Static_assert(offsetof(audio_stream_slots_t, _pad_0x1220) == 32, "audio_stream_slots_t._pad_0x1220");
 _Static_assert(sizeof(sfx_enable_t) == 1, "sfx_enable_t size");
 _Static_assert(offsetof(sfx_enable_t, enabled) == 0, "sfx_enable_t.enabled");
 _Static_assert(sizeof(snd_manager_t) == 2, "snd_manager_t size");
@@ -2355,10 +2355,10 @@ _Static_assert(offsetof(countdown_corners_t, _pad_0x0) == 0, "countdown_corners_
 _Static_assert(offsetof(countdown_corners_t, z) == 4, "countdown_corners_t.z");
 _Static_assert(sizeof(c_identity_t) == 4, "c_identity_t size");
 _Static_assert(offsetof(c_identity_t, slot_vj_slot) == 0, "c_identity_t.slot_vj_slot");
-_Static_assert(sizeof(arr_80114190_t) == 4, "arr_80114190_t size");
-_Static_assert(offsetof(arr_80114190_t, slot_vj_slot) == 0, "arr_80114190_t.slot_vj_slot");
-_Static_assert(sizeof(arr_80114194_t) == 4, "arr_80114194_t size");
-_Static_assert(offsetof(arr_80114194_t, slot_vj_slot) == 0, "arr_80114194_t.slot_vj_slot");
+_Static_assert(sizeof(const_f32_0_t) == 4, "const_f32_0_t size");
+_Static_assert(offsetof(const_f32_0_t, slot_vj_slot) == 0, "const_f32_0_t.slot_vj_slot");
+_Static_assert(sizeof(const_f32_1_t) == 4, "const_f32_1_t size");
+_Static_assert(offsetof(const_f32_1_t, slot_vj_slot) == 0, "const_f32_1_t.slot_vj_slot");
 _Static_assert(sizeof(default_view_up_x_t) == 4, "default_view_up_x_t size");
 _Static_assert(offsetof(default_view_up_x_t, slot_vj_slot) == 0, "default_view_up_x_t.slot_vj_slot");
 _Static_assert(sizeof(default_view_up_y_t) == 4, "default_view_up_y_t size");
@@ -2483,8 +2483,8 @@ _Static_assert(offsetof(speedo_pos_t, _pad_0x0) == 0, "speedo_pos_t._pad_0x0");
 _Static_assert(sizeof(clock_pos_t) == 8, "clock_pos_t size");
 _Static_assert(offsetof(clock_pos_t, x) == 0, "clock_pos_t.x");
 _Static_assert(offsetof(clock_pos_t, _pad_0x4) == 4, "clock_pos_t._pad_0x4");
-_Static_assert(sizeof(arr_80115D88_t) == 4, "arr_80115D88_t size");
-_Static_assert(offsetof(arr_80115D88_t, x_vj_x) == 0, "arr_80115D88_t.x_vj_x");
+_Static_assert(sizeof(s32_pair_table_t) == 4, "s32_pair_table_t size");
+_Static_assert(offsetof(s32_pair_table_t, x_vj_x) == 0, "s32_pair_table_t.x_vj_x");
 _Static_assert(sizeof(map_pos_t) == 8, "map_pos_t size");
 _Static_assert(offsetof(map_pos_t, x) == 0, "map_pos_t.x");
 _Static_assert(offsetof(map_pos_t, _pad_0x4) == 4, "map_pos_t._pad_0x4");
@@ -4290,8 +4290,8 @@ _Static_assert(offsetof(battle_ovl_trail_colour_t, b) == 2, "battle_ovl_trail_co
 _Static_assert(offsetof(battle_ovl_trail_colour_t, a) == 3, "battle_ovl_trail_colour_t.a");
 _Static_assert(sizeof(mount_tab_t) == 12, "mount_tab_t size");
 _Static_assert(offsetof(mount_tab_t, _pad_0x0) == 0, "mount_tab_t._pad_0x0");
-_Static_assert(sizeof(battle_ovl_80394EB8_t) == 4, "battle_ovl_80394EB8_t size");
-_Static_assert(offsetof(battle_ovl_80394EB8_t, default_refire_time) == 0, "battle_ovl_80394EB8_t.default_refire_time");
+_Static_assert(sizeof(battle_default_refire_t) == 4, "battle_default_refire_t size");
+_Static_assert(offsetof(battle_default_refire_t, default_refire_time) == 0, "battle_default_refire_t.default_refire_time");
 _Static_assert(sizeof(battle_ovl_t) == 32, "battle_ovl_t size");
 _Static_assert(offsetof(battle_ovl_t, picktab_armour_timer) == 0, "battle_ovl_t.picktab_armour_timer");
 _Static_assert(offsetof(battle_ovl_t, picktab_shield_timer) == 4, "battle_ovl_t.picktab_shield_timer");
@@ -4471,10 +4471,10 @@ _Static_assert(offsetof(VoiceSlotView, stop_marked) == 2, "VoiceSlotView.stop_ma
 _Static_assert(offsetof(VoiceSlotView, handle) == 4, "VoiceSlotView.handle");
 _Static_assert(offsetof(VoiceSlotView, effect_id) == 8, "VoiceSlotView.effect_id");
 _Static_assert(offsetof(VoiceSlotView, fx_handle) == 12, "VoiceSlotView.fx_handle");
-_Static_assert(sizeof(unk_8038A3E0_t) == 4, "unk_8038A3E0_t size");
-_Static_assert(offsetof(unk_8038A3E0_t, magic) == 0, "unk_8038A3E0_t.magic");
-_Static_assert(sizeof(unk_807B8480_t) == 4, "unk_807B8480_t size");
-_Static_assert(offsetof(unk_807B8480_t, magic) == 0, "unk_807B8480_t.magic");
+_Static_assert(sizeof(overlay_magic_0_t) == 4, "overlay_magic_0_t size");
+_Static_assert(offsetof(overlay_magic_0_t, magic) == 0, "overlay_magic_0_t.magic");
+_Static_assert(sizeof(overlay_magic_1_t) == 4, "overlay_magic_1_t size");
+_Static_assert(offsetof(overlay_magic_1_t, magic) == 0, "overlay_magic_1_t.magic");
 _Static_assert(sizeof(os_vi_context_curr_t) == 24, "os_vi_context_curr_t size");
 _Static_assert(offsetof(os_vi_context_curr_t, state) == 0, "os_vi_context_curr_t.state");
 _Static_assert(offsetof(os_vi_context_curr_t, retrace_count) == 2, "os_vi_context_curr_t.retrace_count");
@@ -4483,104 +4483,104 @@ _Static_assert(offsetof(os_vi_context_curr_t, modep) == 8, "os_vi_context_curr_t
 _Static_assert(offsetof(os_vi_context_curr_t, control) == 12, "os_vi_context_curr_t.control");
 _Static_assert(offsetof(os_vi_context_curr_t, msgq) == 16, "os_vi_context_curr_t.msgq");
 _Static_assert(offsetof(os_vi_context_curr_t, msg) == 20, "os_vi_context_curr_t.msg");
-_Static_assert(sizeof(msg_queue_8002ECC0_t) == 16, "msg_queue_8002ECC0_t size");
-_Static_assert(offsetof(msg_queue_8002ECC0_t, fullqueue) == 0, "msg_queue_8002ECC0_t.fullqueue");
-_Static_assert(offsetof(msg_queue_8002ECC0_t, valid_count) == 4, "msg_queue_8002ECC0_t.valid_count");
-_Static_assert(offsetof(msg_queue_8002ECC0_t, first) == 8, "msg_queue_8002ECC0_t.first");
-_Static_assert(offsetof(msg_queue_8002ECC0_t, msg) == 12, "msg_queue_8002ECC0_t.msg");
-_Static_assert(sizeof(msg_queue_8002ECF8_t) == 16, "msg_queue_8002ECF8_t size");
-_Static_assert(offsetof(msg_queue_8002ECF8_t, fullqueue) == 0, "msg_queue_8002ECF8_t.fullqueue");
-_Static_assert(offsetof(msg_queue_8002ECF8_t, valid_count) == 4, "msg_queue_8002ECF8_t.valid_count");
-_Static_assert(offsetof(msg_queue_8002ECF8_t, first) == 8, "msg_queue_8002ECF8_t.first");
-_Static_assert(offsetof(msg_queue_8002ECF8_t, msg) == 12, "msg_queue_8002ECF8_t.msg");
-_Static_assert(sizeof(msg_queue_8002F190_t) == 16, "msg_queue_8002F190_t size");
-_Static_assert(offsetof(msg_queue_8002F190_t, fullqueue) == 0, "msg_queue_8002F190_t.fullqueue");
-_Static_assert(offsetof(msg_queue_8002F190_t, valid_count) == 4, "msg_queue_8002F190_t.valid_count");
-_Static_assert(offsetof(msg_queue_8002F190_t, first) == 8, "msg_queue_8002F190_t.first");
-_Static_assert(offsetof(msg_queue_8002F190_t, msg) == 12, "msg_queue_8002F190_t.msg");
-_Static_assert(sizeof(os_thread_800344E0_t) == 24, "os_thread_800344E0_t size");
-_Static_assert(offsetof(os_thread_800344E0_t, priority) == 0, "os_thread_800344E0_t.priority");
-_Static_assert(offsetof(os_thread_800344E0_t, queue) == 4, "os_thread_800344E0_t.queue");
-_Static_assert(offsetof(os_thread_800344E0_t, tlnext) == 8, "os_thread_800344E0_t.tlnext");
-_Static_assert(offsetof(os_thread_800344E0_t, state) == 12, "os_thread_800344E0_t.state");
-_Static_assert(offsetof(os_thread_800344E0_t, flags) == 14, "os_thread_800344E0_t.flags");
-_Static_assert(offsetof(os_thread_800344E0_t, id) == 16, "os_thread_800344E0_t.id");
-_Static_assert(offsetof(os_thread_800344E0_t, fp) == 20, "os_thread_800344E0_t.fp");
-_Static_assert(sizeof(os_thread_80034690_t) == 24, "os_thread_80034690_t size");
-_Static_assert(offsetof(os_thread_80034690_t, priority) == 0, "os_thread_80034690_t.priority");
-_Static_assert(offsetof(os_thread_80034690_t, queue) == 4, "os_thread_80034690_t.queue");
-_Static_assert(offsetof(os_thread_80034690_t, tlnext) == 8, "os_thread_80034690_t.tlnext");
-_Static_assert(offsetof(os_thread_80034690_t, state) == 12, "os_thread_80034690_t.state");
-_Static_assert(offsetof(os_thread_80034690_t, flags) == 14, "os_thread_80034690_t.flags");
-_Static_assert(offsetof(os_thread_80034690_t, id) == 16, "os_thread_80034690_t.id");
-_Static_assert(offsetof(os_thread_80034690_t, fp) == 20, "os_thread_80034690_t.fp");
-_Static_assert(sizeof(os_thread_80034840_t) == 24, "os_thread_80034840_t size");
-_Static_assert(offsetof(os_thread_80034840_t, priority) == 0, "os_thread_80034840_t.priority");
-_Static_assert(offsetof(os_thread_80034840_t, queue) == 4, "os_thread_80034840_t.queue");
-_Static_assert(offsetof(os_thread_80034840_t, tlnext) == 8, "os_thread_80034840_t.tlnext");
-_Static_assert(offsetof(os_thread_80034840_t, state) == 12, "os_thread_80034840_t.state");
-_Static_assert(offsetof(os_thread_80034840_t, flags) == 14, "os_thread_80034840_t.flags");
-_Static_assert(offsetof(os_thread_80034840_t, id) == 16, "os_thread_80034840_t.id");
-_Static_assert(offsetof(os_thread_80034840_t, fp) == 20, "os_thread_80034840_t.fp");
-_Static_assert(sizeof(os_thread_800349F0_t) == 24, "os_thread_800349F0_t size");
-_Static_assert(offsetof(os_thread_800349F0_t, priority) == 0, "os_thread_800349F0_t.priority");
-_Static_assert(offsetof(os_thread_800349F0_t, queue) == 4, "os_thread_800349F0_t.queue");
-_Static_assert(offsetof(os_thread_800349F0_t, tlnext) == 8, "os_thread_800349F0_t.tlnext");
-_Static_assert(offsetof(os_thread_800349F0_t, state) == 12, "os_thread_800349F0_t.state");
-_Static_assert(offsetof(os_thread_800349F0_t, flags) == 14, "os_thread_800349F0_t.flags");
-_Static_assert(offsetof(os_thread_800349F0_t, id) == 16, "os_thread_800349F0_t.id");
-_Static_assert(offsetof(os_thread_800349F0_t, fp) == 20, "os_thread_800349F0_t.fp");
-_Static_assert(sizeof(os_thread_80034BA0_t) == 24, "os_thread_80034BA0_t size");
-_Static_assert(offsetof(os_thread_80034BA0_t, priority) == 0, "os_thread_80034BA0_t.priority");
-_Static_assert(offsetof(os_thread_80034BA0_t, queue) == 4, "os_thread_80034BA0_t.queue");
-_Static_assert(offsetof(os_thread_80034BA0_t, tlnext) == 8, "os_thread_80034BA0_t.tlnext");
-_Static_assert(offsetof(os_thread_80034BA0_t, state) == 12, "os_thread_80034BA0_t.state");
-_Static_assert(offsetof(os_thread_80034BA0_t, flags) == 14, "os_thread_80034BA0_t.flags");
-_Static_assert(offsetof(os_thread_80034BA0_t, id) == 16, "os_thread_80034BA0_t.id");
-_Static_assert(offsetof(os_thread_80034BA0_t, fp) == 20, "os_thread_80034BA0_t.fp");
-_Static_assert(sizeof(os_thread_80034D50_t) == 24, "os_thread_80034D50_t size");
-_Static_assert(offsetof(os_thread_80034D50_t, priority) == 0, "os_thread_80034D50_t.priority");
-_Static_assert(offsetof(os_thread_80034D50_t, queue) == 4, "os_thread_80034D50_t.queue");
-_Static_assert(offsetof(os_thread_80034D50_t, tlnext) == 8, "os_thread_80034D50_t.tlnext");
-_Static_assert(offsetof(os_thread_80034D50_t, state) == 12, "os_thread_80034D50_t.state");
-_Static_assert(offsetof(os_thread_80034D50_t, flags) == 14, "os_thread_80034D50_t.flags");
-_Static_assert(offsetof(os_thread_80034D50_t, id) == 16, "os_thread_80034D50_t.id");
-_Static_assert(offsetof(os_thread_80034D50_t, fp) == 20, "os_thread_80034D50_t.fp");
-_Static_assert(sizeof(os_thread_80034F00_t) == 24, "os_thread_80034F00_t size");
-_Static_assert(offsetof(os_thread_80034F00_t, priority) == 0, "os_thread_80034F00_t.priority");
-_Static_assert(offsetof(os_thread_80034F00_t, queue) == 4, "os_thread_80034F00_t.queue");
-_Static_assert(offsetof(os_thread_80034F00_t, tlnext) == 8, "os_thread_80034F00_t.tlnext");
-_Static_assert(offsetof(os_thread_80034F00_t, state) == 12, "os_thread_80034F00_t.state");
-_Static_assert(offsetof(os_thread_80034F00_t, flags) == 14, "os_thread_80034F00_t.flags");
-_Static_assert(offsetof(os_thread_80034F00_t, id) == 16, "os_thread_80034F00_t.id");
-_Static_assert(offsetof(os_thread_80034F00_t, fp) == 20, "os_thread_80034F00_t.fp");
-_Static_assert(sizeof(os_thread_800350B0_t) == 24, "os_thread_800350B0_t size");
-_Static_assert(offsetof(os_thread_800350B0_t, priority) == 0, "os_thread_800350B0_t.priority");
-_Static_assert(offsetof(os_thread_800350B0_t, queue) == 4, "os_thread_800350B0_t.queue");
-_Static_assert(offsetof(os_thread_800350B0_t, tlnext) == 8, "os_thread_800350B0_t.tlnext");
-_Static_assert(offsetof(os_thread_800350B0_t, state) == 12, "os_thread_800350B0_t.state");
-_Static_assert(offsetof(os_thread_800350B0_t, flags) == 14, "os_thread_800350B0_t.flags");
-_Static_assert(offsetof(os_thread_800350B0_t, id) == 16, "os_thread_800350B0_t.id");
-_Static_assert(offsetof(os_thread_800350B0_t, fp) == 20, "os_thread_800350B0_t.fp");
-_Static_assert(sizeof(os_thread_80035260_t) == 24, "os_thread_80035260_t size");
-_Static_assert(offsetof(os_thread_80035260_t, priority) == 0, "os_thread_80035260_t.priority");
-_Static_assert(offsetof(os_thread_80035260_t, queue) == 4, "os_thread_80035260_t.queue");
-_Static_assert(offsetof(os_thread_80035260_t, tlnext) == 8, "os_thread_80035260_t.tlnext");
-_Static_assert(offsetof(os_thread_80035260_t, state) == 12, "os_thread_80035260_t.state");
-_Static_assert(offsetof(os_thread_80035260_t, flags) == 14, "os_thread_80035260_t.flags");
-_Static_assert(offsetof(os_thread_80035260_t, id) == 16, "os_thread_80035260_t.id");
-_Static_assert(offsetof(os_thread_80035260_t, fp) == 20, "os_thread_80035260_t.fp");
-_Static_assert(sizeof(msg_queue_80035410_t) == 8, "msg_queue_80035410_t size");
-_Static_assert(offsetof(msg_queue_80035410_t, fullqueue) == 0, "msg_queue_80035410_t.fullqueue");
-_Static_assert(offsetof(msg_queue_80035410_t, msg) == 4, "msg_queue_80035410_t.msg");
-_Static_assert(sizeof(msg_queue_80035428_t) == 8, "msg_queue_80035428_t size");
-_Static_assert(offsetof(msg_queue_80035428_t, fullqueue) == 0, "msg_queue_80035428_t.fullqueue");
-_Static_assert(offsetof(msg_queue_80035428_t, msg) == 4, "msg_queue_80035428_t.msg");
-_Static_assert(sizeof(msg_queue_80035440_t) == 16, "msg_queue_80035440_t size");
-_Static_assert(offsetof(msg_queue_80035440_t, fullqueue) == 0, "msg_queue_80035440_t.fullqueue");
-_Static_assert(offsetof(msg_queue_80035440_t, valid_count) == 4, "msg_queue_80035440_t.valid_count");
-_Static_assert(offsetof(msg_queue_80035440_t, first) == 8, "msg_queue_80035440_t.first");
-_Static_assert(offsetof(msg_queue_80035440_t, msg) == 12, "msg_queue_80035440_t.msg");
+_Static_assert(sizeof(queue_record_0_t) == 16, "queue_record_0_t size");
+_Static_assert(offsetof(queue_record_0_t, fullqueue) == 0, "queue_record_0_t.fullqueue");
+_Static_assert(offsetof(queue_record_0_t, valid_count) == 4, "queue_record_0_t.valid_count");
+_Static_assert(offsetof(queue_record_0_t, first) == 8, "queue_record_0_t.first");
+_Static_assert(offsetof(queue_record_0_t, msg) == 12, "queue_record_0_t.msg");
+_Static_assert(sizeof(queue_record_1_t) == 16, "queue_record_1_t size");
+_Static_assert(offsetof(queue_record_1_t, fullqueue) == 0, "queue_record_1_t.fullqueue");
+_Static_assert(offsetof(queue_record_1_t, valid_count) == 4, "queue_record_1_t.valid_count");
+_Static_assert(offsetof(queue_record_1_t, first) == 8, "queue_record_1_t.first");
+_Static_assert(offsetof(queue_record_1_t, msg) == 12, "queue_record_1_t.msg");
+_Static_assert(sizeof(decompress_lock_queue_t) == 16, "decompress_lock_queue_t size");
+_Static_assert(offsetof(decompress_lock_queue_t, fullqueue) == 0, "decompress_lock_queue_t.fullqueue");
+_Static_assert(offsetof(decompress_lock_queue_t, valid_count) == 4, "decompress_lock_queue_t.valid_count");
+_Static_assert(offsetof(decompress_lock_queue_t, first) == 8, "decompress_lock_queue_t.first");
+_Static_assert(offsetof(decompress_lock_queue_t, msg) == 12, "decompress_lock_queue_t.msg");
+_Static_assert(sizeof(thread_record_0_t) == 24, "thread_record_0_t size");
+_Static_assert(offsetof(thread_record_0_t, priority) == 0, "thread_record_0_t.priority");
+_Static_assert(offsetof(thread_record_0_t, queue) == 4, "thread_record_0_t.queue");
+_Static_assert(offsetof(thread_record_0_t, tlnext) == 8, "thread_record_0_t.tlnext");
+_Static_assert(offsetof(thread_record_0_t, state) == 12, "thread_record_0_t.state");
+_Static_assert(offsetof(thread_record_0_t, flags) == 14, "thread_record_0_t.flags");
+_Static_assert(offsetof(thread_record_0_t, id) == 16, "thread_record_0_t.id");
+_Static_assert(offsetof(thread_record_0_t, fp) == 20, "thread_record_0_t.fp");
+_Static_assert(sizeof(thread_record_1_t) == 24, "thread_record_1_t size");
+_Static_assert(offsetof(thread_record_1_t, priority) == 0, "thread_record_1_t.priority");
+_Static_assert(offsetof(thread_record_1_t, queue) == 4, "thread_record_1_t.queue");
+_Static_assert(offsetof(thread_record_1_t, tlnext) == 8, "thread_record_1_t.tlnext");
+_Static_assert(offsetof(thread_record_1_t, state) == 12, "thread_record_1_t.state");
+_Static_assert(offsetof(thread_record_1_t, flags) == 14, "thread_record_1_t.flags");
+_Static_assert(offsetof(thread_record_1_t, id) == 16, "thread_record_1_t.id");
+_Static_assert(offsetof(thread_record_1_t, fp) == 20, "thread_record_1_t.fp");
+_Static_assert(sizeof(game_thread_record_t) == 24, "game_thread_record_t size");
+_Static_assert(offsetof(game_thread_record_t, priority) == 0, "game_thread_record_t.priority");
+_Static_assert(offsetof(game_thread_record_t, queue) == 4, "game_thread_record_t.queue");
+_Static_assert(offsetof(game_thread_record_t, tlnext) == 8, "game_thread_record_t.tlnext");
+_Static_assert(offsetof(game_thread_record_t, state) == 12, "game_thread_record_t.state");
+_Static_assert(offsetof(game_thread_record_t, flags) == 14, "game_thread_record_t.flags");
+_Static_assert(offsetof(game_thread_record_t, id) == 16, "game_thread_record_t.id");
+_Static_assert(offsetof(game_thread_record_t, fp) == 20, "game_thread_record_t.fp");
+_Static_assert(sizeof(thread_record_3_t) == 24, "thread_record_3_t size");
+_Static_assert(offsetof(thread_record_3_t, priority) == 0, "thread_record_3_t.priority");
+_Static_assert(offsetof(thread_record_3_t, queue) == 4, "thread_record_3_t.queue");
+_Static_assert(offsetof(thread_record_3_t, tlnext) == 8, "thread_record_3_t.tlnext");
+_Static_assert(offsetof(thread_record_3_t, state) == 12, "thread_record_3_t.state");
+_Static_assert(offsetof(thread_record_3_t, flags) == 14, "thread_record_3_t.flags");
+_Static_assert(offsetof(thread_record_3_t, id) == 16, "thread_record_3_t.id");
+_Static_assert(offsetof(thread_record_3_t, fp) == 20, "thread_record_3_t.fp");
+_Static_assert(sizeof(thread_record_4_t) == 24, "thread_record_4_t size");
+_Static_assert(offsetof(thread_record_4_t, priority) == 0, "thread_record_4_t.priority");
+_Static_assert(offsetof(thread_record_4_t, queue) == 4, "thread_record_4_t.queue");
+_Static_assert(offsetof(thread_record_4_t, tlnext) == 8, "thread_record_4_t.tlnext");
+_Static_assert(offsetof(thread_record_4_t, state) == 12, "thread_record_4_t.state");
+_Static_assert(offsetof(thread_record_4_t, flags) == 14, "thread_record_4_t.flags");
+_Static_assert(offsetof(thread_record_4_t, id) == 16, "thread_record_4_t.id");
+_Static_assert(offsetof(thread_record_4_t, fp) == 20, "thread_record_4_t.fp");
+_Static_assert(sizeof(thread_record_5_t) == 24, "thread_record_5_t size");
+_Static_assert(offsetof(thread_record_5_t, priority) == 0, "thread_record_5_t.priority");
+_Static_assert(offsetof(thread_record_5_t, queue) == 4, "thread_record_5_t.queue");
+_Static_assert(offsetof(thread_record_5_t, tlnext) == 8, "thread_record_5_t.tlnext");
+_Static_assert(offsetof(thread_record_5_t, state) == 12, "thread_record_5_t.state");
+_Static_assert(offsetof(thread_record_5_t, flags) == 14, "thread_record_5_t.flags");
+_Static_assert(offsetof(thread_record_5_t, id) == 16, "thread_record_5_t.id");
+_Static_assert(offsetof(thread_record_5_t, fp) == 20, "thread_record_5_t.fp");
+_Static_assert(sizeof(sound_cmd_thread_record_t) == 24, "sound_cmd_thread_record_t size");
+_Static_assert(offsetof(sound_cmd_thread_record_t, priority) == 0, "sound_cmd_thread_record_t.priority");
+_Static_assert(offsetof(sound_cmd_thread_record_t, queue) == 4, "sound_cmd_thread_record_t.queue");
+_Static_assert(offsetof(sound_cmd_thread_record_t, tlnext) == 8, "sound_cmd_thread_record_t.tlnext");
+_Static_assert(offsetof(sound_cmd_thread_record_t, state) == 12, "sound_cmd_thread_record_t.state");
+_Static_assert(offsetof(sound_cmd_thread_record_t, flags) == 14, "sound_cmd_thread_record_t.flags");
+_Static_assert(offsetof(sound_cmd_thread_record_t, id) == 16, "sound_cmd_thread_record_t.id");
+_Static_assert(offsetof(sound_cmd_thread_record_t, fp) == 20, "sound_cmd_thread_record_t.fp");
+_Static_assert(sizeof(audio_thread_record_t) == 24, "audio_thread_record_t size");
+_Static_assert(offsetof(audio_thread_record_t, priority) == 0, "audio_thread_record_t.priority");
+_Static_assert(offsetof(audio_thread_record_t, queue) == 4, "audio_thread_record_t.queue");
+_Static_assert(offsetof(audio_thread_record_t, tlnext) == 8, "audio_thread_record_t.tlnext");
+_Static_assert(offsetof(audio_thread_record_t, state) == 12, "audio_thread_record_t.state");
+_Static_assert(offsetof(audio_thread_record_t, flags) == 14, "audio_thread_record_t.flags");
+_Static_assert(offsetof(audio_thread_record_t, id) == 16, "audio_thread_record_t.id");
+_Static_assert(offsetof(audio_thread_record_t, fp) == 20, "audio_thread_record_t.fp");
+_Static_assert(sizeof(dma_thread_record_t) == 24, "dma_thread_record_t size");
+_Static_assert(offsetof(dma_thread_record_t, priority) == 0, "dma_thread_record_t.priority");
+_Static_assert(offsetof(dma_thread_record_t, queue) == 4, "dma_thread_record_t.queue");
+_Static_assert(offsetof(dma_thread_record_t, tlnext) == 8, "dma_thread_record_t.tlnext");
+_Static_assert(offsetof(dma_thread_record_t, state) == 12, "dma_thread_record_t.state");
+_Static_assert(offsetof(dma_thread_record_t, flags) == 14, "dma_thread_record_t.flags");
+_Static_assert(offsetof(dma_thread_record_t, id) == 16, "dma_thread_record_t.id");
+_Static_assert(offsetof(dma_thread_record_t, fp) == 20, "dma_thread_record_t.fp");
+_Static_assert(sizeof(queue_record_2_t) == 8, "queue_record_2_t size");
+_Static_assert(offsetof(queue_record_2_t, fullqueue) == 0, "queue_record_2_t.fullqueue");
+_Static_assert(offsetof(queue_record_2_t, msg) == 4, "queue_record_2_t.msg");
+_Static_assert(sizeof(queue_record_3_t) == 8, "queue_record_3_t size");
+_Static_assert(offsetof(queue_record_3_t, fullqueue) == 0, "queue_record_3_t.fullqueue");
+_Static_assert(offsetof(queue_record_3_t, msg) == 4, "queue_record_3_t.msg");
+_Static_assert(sizeof(loader_idle_queue_t) == 16, "loader_idle_queue_t size");
+_Static_assert(offsetof(loader_idle_queue_t, fullqueue) == 0, "loader_idle_queue_t.fullqueue");
+_Static_assert(offsetof(loader_idle_queue_t, valid_count) == 4, "loader_idle_queue_t.valid_count");
+_Static_assert(offsetof(loader_idle_queue_t, first) == 8, "loader_idle_queue_t.first");
+_Static_assert(offsetof(loader_idle_queue_t, msg) == 12, "loader_idle_queue_t.msg");
 _Static_assert(sizeof(circuit_placed_t) == 3, "circuit_placed_t size");
 _Static_assert(offsetof(circuit_placed_t, item1) == 0, "circuit_placed_t.item1");
 _Static_assert(offsetof(circuit_placed_t, item2) == 1, "circuit_placed_t.item2");
@@ -4602,26 +4602,26 @@ _Static_assert(sizeof(default_view_target_t) == 12, "default_view_target_t size"
 _Static_assert(offsetof(default_view_target_t, x) == 0, "default_view_target_t.x");
 _Static_assert(offsetof(default_view_target_t, y) == 4, "default_view_target_t.y");
 _Static_assert(offsetof(default_view_target_t, z) == 8, "default_view_target_t.z");
-_Static_assert(sizeof(unk_80161438_t) == 24, "unk_80161438_t size");
-_Static_assert(offsetof(unk_80161438_t, type) == 0, "unk_80161438_t.type");
-_Static_assert(offsetof(unk_80161438_t, pri) == 2, "unk_80161438_t.pri");
-_Static_assert(offsetof(unk_80161438_t, mq) == 4, "unk_80161438_t.mq");
-_Static_assert(offsetof(unk_80161438_t, dram_addr) == 8, "unk_80161438_t.dram_addr");
-_Static_assert(offsetof(unk_80161438_t, dev_addr) == 12, "unk_80161438_t.dev_addr");
-_Static_assert(offsetof(unk_80161438_t, size) == 16, "unk_80161438_t.size");
-_Static_assert(offsetof(unk_80161438_t, _pad_0x14) == 20, "unk_80161438_t._pad_0x14");
-_Static_assert(sizeof(heap_80006814_12000) == 4, "heap_80006814_12000 size");
-_Static_assert(offsetof(heap_80006814_12000, _pad_0x0) == 0, "heap_80006814_12000._pad_0x0");
-_Static_assert(sizeof(heap_80097798_1088) == 12, "heap_80097798_1088 size");
-_Static_assert(offsetof(heap_80097798_1088, _pad_0x0) == 0, "heap_80097798_1088._pad_0x0");
-_Static_assert(offsetof(heap_80097798_1088, _pad_0x4) == 4, "heap_80097798_1088._pad_0x4");
-_Static_assert(offsetof(heap_80097798_1088, fixed_width) == 5, "heap_80097798_1088.fixed_width");
-_Static_assert(offsetof(heap_80097798_1088, space_width) == 6, "heap_80097798_1088.space_width");
-_Static_assert(offsetof(heap_80097798_1088, char_gap) == 7, "heap_80097798_1088.char_gap");
-_Static_assert(offsetof(heap_80097798_1088, monospace) == 8, "heap_80097798_1088.monospace");
-_Static_assert(offsetof(heap_80097798_1088, kerning) == 9, "heap_80097798_1088.kerning");
-_Static_assert(offsetof(heap_80097798_1088, _pad_0xB) == 10, "heap_80097798_1088._pad_0xB");
-_Static_assert(offsetof(heap_80097798_1088, table_count) == 11, "heap_80097798_1088.table_count");
+_Static_assert(sizeof(pi_io_message_t) == 24, "pi_io_message_t size");
+_Static_assert(offsetof(pi_io_message_t, type) == 0, "pi_io_message_t.type");
+_Static_assert(offsetof(pi_io_message_t, pri) == 2, "pi_io_message_t.pri");
+_Static_assert(offsetof(pi_io_message_t, mq) == 4, "pi_io_message_t.mq");
+_Static_assert(offsetof(pi_io_message_t, dram_addr) == 8, "pi_io_message_t.dram_addr");
+_Static_assert(offsetof(pi_io_message_t, dev_addr) == 12, "pi_io_message_t.dev_addr");
+_Static_assert(offsetof(pi_io_message_t, size) == 16, "pi_io_message_t.size");
+_Static_assert(offsetof(pi_io_message_t, _pad_0x14) == 20, "pi_io_message_t._pad_0x14");
+_Static_assert(sizeof(HeapRecord12000) == 4, "HeapRecord12000 size");
+_Static_assert(offsetof(HeapRecord12000, _pad_0x0) == 0, "HeapRecord12000._pad_0x0");
+_Static_assert(sizeof(FontRecord) == 12, "FontRecord size");
+_Static_assert(offsetof(FontRecord, _pad_0x0) == 0, "FontRecord._pad_0x0");
+_Static_assert(offsetof(FontRecord, _pad_0x4) == 4, "FontRecord._pad_0x4");
+_Static_assert(offsetof(FontRecord, fixed_width) == 5, "FontRecord.fixed_width");
+_Static_assert(offsetof(FontRecord, space_width) == 6, "FontRecord.space_width");
+_Static_assert(offsetof(FontRecord, char_gap) == 7, "FontRecord.char_gap");
+_Static_assert(offsetof(FontRecord, monospace) == 8, "FontRecord.monospace");
+_Static_assert(offsetof(FontRecord, kerning) == 9, "FontRecord.kerning");
+_Static_assert(offsetof(FontRecord, _pad_0xB) == 10, "FontRecord._pad_0xB");
+_Static_assert(offsetof(FontRecord, table_count) == 11, "FontRecord.table_count");
 _Static_assert(sizeof(VenueSceneBlock) == 56, "VenueSceneBlock size");
 _Static_assert(offsetof(VenueSceneBlock, _pad_0x0) == 0, "VenueSceneBlock._pad_0x0");
 _Static_assert(offsetof(VenueSceneBlock, flags_s32) == 16, "VenueSceneBlock.flags_s32");
@@ -4632,53 +4632,53 @@ _Static_assert(offsetof(VenueSceneBlock, _pad_0x34) == 36, "VenueSceneBlock._pad
 _Static_assert(offsetof(VenueSceneBlock, duration) == 40, "VenueSceneBlock.duration");
 _Static_assert(offsetof(VenueSceneBlock, start_value) == 44, "VenueSceneBlock.start_value");
 _Static_assert(offsetof(VenueSceneBlock, key_flags) == 48, "VenueSceneBlock.key_flags");
-_Static_assert(sizeof(heap_80097798_1248) == 12, "heap_80097798_1248 size");
-_Static_assert(offsetof(heap_80097798_1248, pos_x) == 0, "heap_80097798_1248.pos_x");
-_Static_assert(offsetof(heap_80097798_1248, pos_y) == 2, "heap_80097798_1248.pos_y");
-_Static_assert(offsetof(heap_80097798_1248, pos_z) == 4, "heap_80097798_1248.pos_z");
-_Static_assert(offsetof(heap_80097798_1248, _pad_0x6) == 6, "heap_80097798_1248._pad_0x6");
-_Static_assert(sizeof(heap_80097798_12544) == 8, "heap_80097798_12544 size");
-_Static_assert(offsetof(heap_80097798_12544, next_offset) == 0, "heap_80097798_12544.next_offset");
-_Static_assert(offsetof(heap_80097798_12544, id) == 4, "heap_80097798_12544.id");
-_Static_assert(offsetof(heap_80097798_12544, release) == 6, "heap_80097798_12544.release");
-_Static_assert(sizeof(heap_80097798_12864) == 548, "heap_80097798_12864 size");
-_Static_assert(offsetof(heap_80097798_12864, _pad_0x0) == 0, "heap_80097798_12864._pad_0x0");
-_Static_assert(offsetof(heap_80097798_12864, _pad_0x28) == 4, "heap_80097798_12864._pad_0x28");
-_Static_assert(offsetof(heap_80097798_12864, str_idx_2a) == 6, "heap_80097798_12864.str_idx_2a");
-_Static_assert(offsetof(heap_80097798_12864, str_idx_2c) == 8, "heap_80097798_12864.str_idx_2c");
-_Static_assert(offsetof(heap_80097798_12864, _pad_0x30) == 10, "heap_80097798_12864._pad_0x30");
-_Static_assert(offsetof(heap_80097798_12864, str_idx_4a) == 18, "heap_80097798_12864.str_idx_4a");
-_Static_assert(offsetof(heap_80097798_12864, str_idx_4e) == 20, "heap_80097798_12864.str_idx_4e");
-_Static_assert(offsetof(heap_80097798_12864, _pad_0x50) == 22, "heap_80097798_12864._pad_0x50");
-_Static_assert(offsetof(heap_80097798_12864, _pad_0x58) == 24, "heap_80097798_12864._pad_0x58");
-_Static_assert(offsetof(heap_80097798_12864, str_idx_6c) == 28, "heap_80097798_12864.str_idx_6c");
-_Static_assert(offsetof(heap_80097798_12864, str_idx_6e) == 30, "heap_80097798_12864.str_idx_6e");
-_Static_assert(offsetof(heap_80097798_12864, _pad_0x70) == 32, "heap_80097798_12864._pad_0x70");
-_Static_assert(offsetof(heap_80097798_12864, str_cc) == 80, "heap_80097798_12864.str_cc");
-_Static_assert(offsetof(heap_80097798_12864, str_d0) == 84, "heap_80097798_12864.str_d0");
-_Static_assert(offsetof(heap_80097798_12864, _pad_0xD4) == 88, "heap_80097798_12864._pad_0xD4");
-_Static_assert(offsetof(heap_80097798_12864, str_d8) == 92, "heap_80097798_12864.str_d8");
-_Static_assert(offsetof(heap_80097798_12864, str_fc) == 96, "heap_80097798_12864.str_fc");
-_Static_assert(offsetof(heap_80097798_12864, _pad_0x158) == 100, "heap_80097798_12864._pad_0x158");
-_Static_assert(offsetof(heap_80097798_12864, str_25c) == 360, "heap_80097798_12864.str_25c");
-_Static_assert(offsetof(heap_80097798_12864, _pad_0x260) == 364, "heap_80097798_12864._pad_0x260");
-_Static_assert(offsetof(heap_80097798_12864, str_2ac) == 436, "heap_80097798_12864.str_2ac");
-_Static_assert(offsetof(heap_80097798_12864, _pad_0x334) == 440, "heap_80097798_12864._pad_0x334");
-_Static_assert(offsetof(heap_80097798_12864, tempo) == 444, "heap_80097798_12864.tempo");
-_Static_assert(offsetof(heap_80097798_12864, _pad_0x340) == 448, "heap_80097798_12864._pad_0x340");
-_Static_assert(offsetof(heap_80097798_12864, str_35c) == 472, "heap_80097798_12864.str_35c");
-_Static_assert(offsetof(heap_80097798_12864, _pad_0x360) == 476, "heap_80097798_12864._pad_0x360");
-_Static_assert(offsetof(heap_80097798_12864, str_3a8) == 536, "heap_80097798_12864.str_3a8");
-_Static_assert(offsetof(heap_80097798_12864, str_3ac) == 540, "heap_80097798_12864.str_3ac");
-_Static_assert(offsetof(heap_80097798_12864, str_3b0) == 544, "heap_80097798_12864.str_3b0");
-_Static_assert(sizeof(heap_80097798_157728) == 2, "heap_80097798_157728 size");
-_Static_assert(offsetof(heap_80097798_157728, flags) == 0, "heap_80097798_157728.flags");
-_Static_assert(sizeof(heap_80097798_160512) == 10, "heap_80097798_160512 size");
-_Static_assert(offsetof(heap_80097798_160512, tag) == 0, "heap_80097798_160512.tag");
-_Static_assert(offsetof(heap_80097798_160512, matrix) == 2, "heap_80097798_160512.matrix");
-_Static_assert(offsetof(heap_80097798_160512, _pad_0x6) == 4, "heap_80097798_160512._pad_0x6");
-_Static_assert(offsetof(heap_80097798_160512, point) == 6, "heap_80097798_160512.point");
-_Static_assert(offsetof(heap_80097798_160512, frac) == 8, "heap_80097798_160512.frac");
+_Static_assert(sizeof(HeapRecord1248) == 12, "HeapRecord1248 size");
+_Static_assert(offsetof(HeapRecord1248, pos_x) == 0, "HeapRecord1248.pos_x");
+_Static_assert(offsetof(HeapRecord1248, pos_y) == 2, "HeapRecord1248.pos_y");
+_Static_assert(offsetof(HeapRecord1248, pos_z) == 4, "HeapRecord1248.pos_z");
+_Static_assert(offsetof(HeapRecord1248, _pad_0x6) == 6, "HeapRecord1248._pad_0x6");
+_Static_assert(sizeof(HeapRecord12544) == 8, "HeapRecord12544 size");
+_Static_assert(offsetof(HeapRecord12544, next_offset) == 0, "HeapRecord12544.next_offset");
+_Static_assert(offsetof(HeapRecord12544, id) == 4, "HeapRecord12544.id");
+_Static_assert(offsetof(HeapRecord12544, release) == 6, "HeapRecord12544.release");
+_Static_assert(sizeof(HeapRecord12864) == 548, "HeapRecord12864 size");
+_Static_assert(offsetof(HeapRecord12864, _pad_0x0) == 0, "HeapRecord12864._pad_0x0");
+_Static_assert(offsetof(HeapRecord12864, _pad_0x28) == 4, "HeapRecord12864._pad_0x28");
+_Static_assert(offsetof(HeapRecord12864, str_idx_2a) == 6, "HeapRecord12864.str_idx_2a");
+_Static_assert(offsetof(HeapRecord12864, str_idx_2c) == 8, "HeapRecord12864.str_idx_2c");
+_Static_assert(offsetof(HeapRecord12864, _pad_0x30) == 10, "HeapRecord12864._pad_0x30");
+_Static_assert(offsetof(HeapRecord12864, str_idx_4a) == 18, "HeapRecord12864.str_idx_4a");
+_Static_assert(offsetof(HeapRecord12864, str_idx_4e) == 20, "HeapRecord12864.str_idx_4e");
+_Static_assert(offsetof(HeapRecord12864, _pad_0x50) == 22, "HeapRecord12864._pad_0x50");
+_Static_assert(offsetof(HeapRecord12864, _pad_0x58) == 24, "HeapRecord12864._pad_0x58");
+_Static_assert(offsetof(HeapRecord12864, str_idx_6c) == 28, "HeapRecord12864.str_idx_6c");
+_Static_assert(offsetof(HeapRecord12864, str_idx_6e) == 30, "HeapRecord12864.str_idx_6e");
+_Static_assert(offsetof(HeapRecord12864, _pad_0x70) == 32, "HeapRecord12864._pad_0x70");
+_Static_assert(offsetof(HeapRecord12864, str_cc) == 80, "HeapRecord12864.str_cc");
+_Static_assert(offsetof(HeapRecord12864, str_d0) == 84, "HeapRecord12864.str_d0");
+_Static_assert(offsetof(HeapRecord12864, _pad_0xD4) == 88, "HeapRecord12864._pad_0xD4");
+_Static_assert(offsetof(HeapRecord12864, str_d8) == 92, "HeapRecord12864.str_d8");
+_Static_assert(offsetof(HeapRecord12864, str_fc) == 96, "HeapRecord12864.str_fc");
+_Static_assert(offsetof(HeapRecord12864, _pad_0x158) == 100, "HeapRecord12864._pad_0x158");
+_Static_assert(offsetof(HeapRecord12864, str_25c) == 360, "HeapRecord12864.str_25c");
+_Static_assert(offsetof(HeapRecord12864, _pad_0x260) == 364, "HeapRecord12864._pad_0x260");
+_Static_assert(offsetof(HeapRecord12864, str_2ac) == 436, "HeapRecord12864.str_2ac");
+_Static_assert(offsetof(HeapRecord12864, _pad_0x334) == 440, "HeapRecord12864._pad_0x334");
+_Static_assert(offsetof(HeapRecord12864, tempo) == 444, "HeapRecord12864.tempo");
+_Static_assert(offsetof(HeapRecord12864, _pad_0x340) == 448, "HeapRecord12864._pad_0x340");
+_Static_assert(offsetof(HeapRecord12864, str_35c) == 472, "HeapRecord12864.str_35c");
+_Static_assert(offsetof(HeapRecord12864, _pad_0x360) == 476, "HeapRecord12864._pad_0x360");
+_Static_assert(offsetof(HeapRecord12864, str_3a8) == 536, "HeapRecord12864.str_3a8");
+_Static_assert(offsetof(HeapRecord12864, str_3ac) == 540, "HeapRecord12864.str_3ac");
+_Static_assert(offsetof(HeapRecord12864, str_3b0) == 544, "HeapRecord12864.str_3b0");
+_Static_assert(sizeof(HeapRecord157728) == 2, "HeapRecord157728 size");
+_Static_assert(offsetof(HeapRecord157728, flags) == 0, "HeapRecord157728.flags");
+_Static_assert(sizeof(HeapRecord160512) == 10, "HeapRecord160512 size");
+_Static_assert(offsetof(HeapRecord160512, tag) == 0, "HeapRecord160512.tag");
+_Static_assert(offsetof(HeapRecord160512, matrix) == 2, "HeapRecord160512.matrix");
+_Static_assert(offsetof(HeapRecord160512, _pad_0x6) == 4, "HeapRecord160512._pad_0x6");
+_Static_assert(offsetof(HeapRecord160512, point) == 6, "HeapRecord160512.point");
+_Static_assert(offsetof(HeapRecord160512, frac) == 8, "HeapRecord160512.frac");
 _Static_assert(sizeof(BlitTexture) == 24, "BlitTexture size");
 _Static_assert(offsetof(BlitTexture, _pad_0x0) == 0, "BlitTexture._pad_0x0");
 _Static_assert(offsetof(BlitTexture, width) == 2, "BlitTexture.width");
@@ -4699,42 +4699,42 @@ _Static_assert(offsetof(PlacementKeyBlock, node_flags) == 28, "PlacementKeyBlock
 _Static_assert(offsetof(PlacementKeyBlock, sibling) == 32, "PlacementKeyBlock.sibling");
 _Static_assert(offsetof(PlacementKeyBlock, child) == 34, "PlacementKeyBlock.child");
 _Static_assert(offsetof(PlacementKeyBlock, key) == 36, "PlacementKeyBlock.key");
-_Static_assert(sizeof(heap_80097798_17952) == 6, "heap_80097798_17952 size");
-_Static_assert(offsetof(heap_80097798_17952, mode) == 0, "heap_80097798_17952.mode");
-_Static_assert(offsetof(heap_80097798_17952, _pad_0x5) == 1, "heap_80097798_17952._pad_0x5");
-_Static_assert(offsetof(heap_80097798_17952, f6) == 2, "heap_80097798_17952.f6");
-_Static_assert(offsetof(heap_80097798_17952, f7) == 3, "heap_80097798_17952.f7");
-_Static_assert(offsetof(heap_80097798_17952, f8) == 4, "heap_80097798_17952.f8");
-_Static_assert(offsetof(heap_80097798_17952, f9) == 5, "heap_80097798_17952.f9");
-_Static_assert(sizeof(heap_80097798_19072) == 14, "heap_80097798_19072 size");
-_Static_assert(offsetof(heap_80097798_19072, vtx_x) == 0, "heap_80097798_19072.vtx_x");
-_Static_assert(offsetof(heap_80097798_19072, vtx_y) == 2, "heap_80097798_19072.vtx_y");
-_Static_assert(offsetof(heap_80097798_19072, vtx_z) == 4, "heap_80097798_19072.vtx_z");
-_Static_assert(offsetof(heap_80097798_19072, quad_x1) == 6, "heap_80097798_19072.quad_x1");
-_Static_assert(offsetof(heap_80097798_19072, quad_y0) == 8, "heap_80097798_19072.quad_y0");
-_Static_assert(offsetof(heap_80097798_19072, quad_y1) == 10, "heap_80097798_19072.quad_y1");
-_Static_assert(offsetof(heap_80097798_19072, poly_off) == 12, "heap_80097798_19072.poly_off");
-_Static_assert(sizeof(heap_80097798_192) == 4, "heap_80097798_192 size");
-_Static_assert(offsetof(heap_80097798_192, mode) == 0, "heap_80097798_192.mode");
-_Static_assert(offsetof(heap_80097798_192, _pad_0x2) == 1, "heap_80097798_192._pad_0x2");
-_Static_assert(offsetof(heap_80097798_192, spacing_prev) == 3, "heap_80097798_192.spacing_prev");
-_Static_assert(sizeof(heap_80097798_219296) == 8, "heap_80097798_219296 size");
-_Static_assert(offsetof(heap_80097798_219296, data) == 0, "heap_80097798_219296.data");
-_Static_assert(offsetof(heap_80097798_219296, flags) == 4, "heap_80097798_219296.flags");
-_Static_assert(sizeof(heap_80097798_285280) == 24, "heap_80097798_285280 size");
-_Static_assert(offsetof(heap_80097798_285280, w0) == 0, "heap_80097798_285280.w0");
-_Static_assert(offsetof(heap_80097798_285280, w1) == 4, "heap_80097798_285280.w1");
-_Static_assert(offsetof(heap_80097798_285280, width) == 8, "heap_80097798_285280.width");
-_Static_assert(offsetof(heap_80097798_285280, height) == 10, "heap_80097798_285280.height");
-_Static_assert(offsetof(heap_80097798_285280, table) == 12, "heap_80097798_285280.table");
-_Static_assert(offsetof(heap_80097798_285280, image) == 16, "heap_80097798_285280.image");
-_Static_assert(offsetof(heap_80097798_285280, flags) == 20, "heap_80097798_285280.flags");
-_Static_assert(sizeof(heap_80097798_30656) == 24, "heap_80097798_30656 size");
-_Static_assert(offsetof(heap_80097798_30656, magic) == 0, "heap_80097798_30656.magic");
-_Static_assert(offsetof(heap_80097798_30656, pos_z) == 8, "heap_80097798_30656.pos_z");
-_Static_assert(offsetof(heap_80097798_30656, branch_b) == 16, "heap_80097798_30656.branch_b");
-_Static_assert(offsetof(heap_80097798_30656, count) == 18, "heap_80097798_30656.count");
-_Static_assert(offsetof(heap_80097798_30656, points) == 20, "heap_80097798_30656.points");
+_Static_assert(sizeof(HeapRecord17952) == 6, "HeapRecord17952 size");
+_Static_assert(offsetof(HeapRecord17952, mode) == 0, "HeapRecord17952.mode");
+_Static_assert(offsetof(HeapRecord17952, _pad_0x5) == 1, "HeapRecord17952._pad_0x5");
+_Static_assert(offsetof(HeapRecord17952, f6) == 2, "HeapRecord17952.f6");
+_Static_assert(offsetof(HeapRecord17952, f7) == 3, "HeapRecord17952.f7");
+_Static_assert(offsetof(HeapRecord17952, f8) == 4, "HeapRecord17952.f8");
+_Static_assert(offsetof(HeapRecord17952, f9) == 5, "HeapRecord17952.f9");
+_Static_assert(sizeof(HeapRecord19072) == 14, "HeapRecord19072 size");
+_Static_assert(offsetof(HeapRecord19072, vtx_x) == 0, "HeapRecord19072.vtx_x");
+_Static_assert(offsetof(HeapRecord19072, vtx_y) == 2, "HeapRecord19072.vtx_y");
+_Static_assert(offsetof(HeapRecord19072, vtx_z) == 4, "HeapRecord19072.vtx_z");
+_Static_assert(offsetof(HeapRecord19072, quad_x1) == 6, "HeapRecord19072.quad_x1");
+_Static_assert(offsetof(HeapRecord19072, quad_y0) == 8, "HeapRecord19072.quad_y0");
+_Static_assert(offsetof(HeapRecord19072, quad_y1) == 10, "HeapRecord19072.quad_y1");
+_Static_assert(offsetof(HeapRecord19072, poly_off) == 12, "HeapRecord19072.poly_off");
+_Static_assert(sizeof(HeapRecord192) == 4, "HeapRecord192 size");
+_Static_assert(offsetof(HeapRecord192, mode) == 0, "HeapRecord192.mode");
+_Static_assert(offsetof(HeapRecord192, _pad_0x2) == 1, "HeapRecord192._pad_0x2");
+_Static_assert(offsetof(HeapRecord192, spacing_prev) == 3, "HeapRecord192.spacing_prev");
+_Static_assert(sizeof(HeapRecord219296) == 8, "HeapRecord219296 size");
+_Static_assert(offsetof(HeapRecord219296, data) == 0, "HeapRecord219296.data");
+_Static_assert(offsetof(HeapRecord219296, flags) == 4, "HeapRecord219296.flags");
+_Static_assert(sizeof(HeapRecord285280) == 24, "HeapRecord285280 size");
+_Static_assert(offsetof(HeapRecord285280, w0) == 0, "HeapRecord285280.w0");
+_Static_assert(offsetof(HeapRecord285280, w1) == 4, "HeapRecord285280.w1");
+_Static_assert(offsetof(HeapRecord285280, width) == 8, "HeapRecord285280.width");
+_Static_assert(offsetof(HeapRecord285280, height) == 10, "HeapRecord285280.height");
+_Static_assert(offsetof(HeapRecord285280, table) == 12, "HeapRecord285280.table");
+_Static_assert(offsetof(HeapRecord285280, image) == 16, "HeapRecord285280.image");
+_Static_assert(offsetof(HeapRecord285280, flags) == 20, "HeapRecord285280.flags");
+_Static_assert(sizeof(HeapRecord30656) == 24, "HeapRecord30656 size");
+_Static_assert(offsetof(HeapRecord30656, magic) == 0, "HeapRecord30656.magic");
+_Static_assert(offsetof(HeapRecord30656, pos_z) == 8, "HeapRecord30656.pos_z");
+_Static_assert(offsetof(HeapRecord30656, branch_b) == 16, "HeapRecord30656.branch_b");
+_Static_assert(offsetof(HeapRecord30656, count) == 18, "HeapRecord30656.count");
+_Static_assert(offsetof(HeapRecord30656, points) == 20, "HeapRecord30656.points");
 _Static_assert(sizeof(RoadResource) == 56, "RoadResource size");
 _Static_assert(offsetof(RoadResource, vtx_x) == 0, "RoadResource.vtx_x");
 _Static_assert(offsetof(RoadResource, vtx_y) == 2, "RoadResource.vtx_y");
@@ -4753,36 +4753,36 @@ _Static_assert(offsetof(RoadResource, w_r0) == 40, "RoadResource.w_r0");
 _Static_assert(offsetof(RoadResource, w_r1) == 44, "RoadResource.w_r1");
 _Static_assert(offsetof(RoadResource, h_l) == 48, "RoadResource.h_l");
 _Static_assert(offsetof(RoadResource, h_r) == 52, "RoadResource.h_r");
-_Static_assert(sizeof(heap_80097798_40128) == 8, "heap_80097798_40128 size");
-_Static_assert(offsetof(heap_80097798_40128, type) == 0, "heap_80097798_40128.type");
-_Static_assert(offsetof(heap_80097798_40128, num) == 2, "heap_80097798_40128.num");
-_Static_assert(offsetof(heap_80097798_40128, pts) == 4, "heap_80097798_40128.pts");
-_Static_assert(sizeof(heap_80097798_45696) == 20, "heap_80097798_45696 size");
-_Static_assert(offsetof(heap_80097798_45696, track_offsets) == 0, "heap_80097798_45696.track_offsets");
-_Static_assert(offsetof(heap_80097798_45696, patterns) == 4, "heap_80097798_45696.patterns");
-_Static_assert(offsetof(heap_80097798_45696, optional08) == 8, "heap_80097798_45696.optional08");
-_Static_assert(offsetof(heap_80097798_45696, master_offset) == 12, "heap_80097798_45696.master_offset");
-_Static_assert(offsetof(heap_80097798_45696, tempo) == 16, "heap_80097798_45696.tempo");
-_Static_assert(sizeof(heap_80097798_5472) == 16, "heap_80097798_5472 size");
-_Static_assert(offsetof(heap_80097798_5472, frequency) == 0, "heap_80097798_5472.frequency");
-_Static_assert(offsetof(heap_80097798_5472, offset) == 4, "heap_80097798_5472.offset");
-_Static_assert(offsetof(heap_80097798_5472, data) == 8, "heap_80097798_5472.data");
-_Static_assert(offsetof(heap_80097798_5472, looplength) == 12, "heap_80097798_5472.looplength");
-_Static_assert(sizeof(heap_80097798_6880) == 24, "heap_80097798_6880 size");
-_Static_assert(offsetof(heap_80097798_6880, next_offset) == 0, "heap_80097798_6880.next_offset");
-_Static_assert(offsetof(heap_80097798_6880, identifier) == 4, "heap_80097798_6880.identifier");
-_Static_assert(offsetof(heap_80097798_6880, group_type) == 6, "heap_80097798_6880.group_type");
-_Static_assert(offsetof(heap_80097798_6880, flags) == 8, "heap_80097798_6880.flags");
-_Static_assert(offsetof(heap_80097798_6880, parameter) == 9, "heap_80097798_6880.parameter");
-_Static_assert(offsetof(heap_80097798_6880, bank_a_offset) == 12, "heap_80097798_6880.bank_a_offset");
-_Static_assert(offsetof(heap_80097798_6880, bank_b_offset) == 16, "heap_80097798_6880.bank_b_offset");
-_Static_assert(offsetof(heap_80097798_6880, programs_offset) == 20, "heap_80097798_6880.programs_offset");
-_Static_assert(sizeof(heap_80097798_93312) == 16, "heap_80097798_93312 size");
-_Static_assert(offsetof(heap_80097798_93312, width) == 0, "heap_80097798_93312.width");
-_Static_assert(offsetof(heap_80097798_93312, height) == 2, "heap_80097798_93312.height");
-_Static_assert(offsetof(heap_80097798_93312, table) == 4, "heap_80097798_93312.table");
-_Static_assert(offsetof(heap_80097798_93312, image) == 8, "heap_80097798_93312.image");
-_Static_assert(offsetof(heap_80097798_93312, flags) == 12, "heap_80097798_93312.flags");
+_Static_assert(sizeof(HeapRecord40128) == 8, "HeapRecord40128 size");
+_Static_assert(offsetof(HeapRecord40128, type) == 0, "HeapRecord40128.type");
+_Static_assert(offsetof(HeapRecord40128, num) == 2, "HeapRecord40128.num");
+_Static_assert(offsetof(HeapRecord40128, pts) == 4, "HeapRecord40128.pts");
+_Static_assert(sizeof(HeapRecord45696) == 20, "HeapRecord45696 size");
+_Static_assert(offsetof(HeapRecord45696, track_offsets) == 0, "HeapRecord45696.track_offsets");
+_Static_assert(offsetof(HeapRecord45696, patterns) == 4, "HeapRecord45696.patterns");
+_Static_assert(offsetof(HeapRecord45696, optional08) == 8, "HeapRecord45696.optional08");
+_Static_assert(offsetof(HeapRecord45696, master_offset) == 12, "HeapRecord45696.master_offset");
+_Static_assert(offsetof(HeapRecord45696, tempo) == 16, "HeapRecord45696.tempo");
+_Static_assert(sizeof(HeapRecord5472) == 16, "HeapRecord5472 size");
+_Static_assert(offsetof(HeapRecord5472, frequency) == 0, "HeapRecord5472.frequency");
+_Static_assert(offsetof(HeapRecord5472, offset) == 4, "HeapRecord5472.offset");
+_Static_assert(offsetof(HeapRecord5472, data) == 8, "HeapRecord5472.data");
+_Static_assert(offsetof(HeapRecord5472, looplength) == 12, "HeapRecord5472.looplength");
+_Static_assert(sizeof(HeapRecord6880) == 24, "HeapRecord6880 size");
+_Static_assert(offsetof(HeapRecord6880, next_offset) == 0, "HeapRecord6880.next_offset");
+_Static_assert(offsetof(HeapRecord6880, identifier) == 4, "HeapRecord6880.identifier");
+_Static_assert(offsetof(HeapRecord6880, group_type) == 6, "HeapRecord6880.group_type");
+_Static_assert(offsetof(HeapRecord6880, flags) == 8, "HeapRecord6880.flags");
+_Static_assert(offsetof(HeapRecord6880, parameter) == 9, "HeapRecord6880.parameter");
+_Static_assert(offsetof(HeapRecord6880, bank_a_offset) == 12, "HeapRecord6880.bank_a_offset");
+_Static_assert(offsetof(HeapRecord6880, bank_b_offset) == 16, "HeapRecord6880.bank_b_offset");
+_Static_assert(offsetof(HeapRecord6880, programs_offset) == 20, "HeapRecord6880.programs_offset");
+_Static_assert(sizeof(HeapRecord93312) == 16, "HeapRecord93312 size");
+_Static_assert(offsetof(HeapRecord93312, width) == 0, "HeapRecord93312.width");
+_Static_assert(offsetof(HeapRecord93312, height) == 2, "HeapRecord93312.height");
+_Static_assert(offsetof(HeapRecord93312, table) == 4, "HeapRecord93312.table");
+_Static_assert(offsetof(HeapRecord93312, image) == 8, "HeapRecord93312.image");
+_Static_assert(offsetof(HeapRecord93312, flags) == 12, "HeapRecord93312.flags");
 _Static_assert(sizeof(EventNode) == 72, "EventNode size");
 _Static_assert(offsetof(EventNode, link_next) == 0, "EventNode.link_next");
 _Static_assert(offsetof(EventNode, link_prev) == 8, "EventNode.link_prev");
@@ -4846,21 +4846,21 @@ _Static_assert(offsetof(VoiceSlot, deferred) == 5, "VoiceSlot.deferred");
 _Static_assert(offsetof(VoiceSlot, handle) == 8, "VoiceSlot.handle");
 _Static_assert(offsetof(VoiceSlot, resource) == 12, "VoiceSlot.resource");
 _Static_assert(offsetof(VoiceSlot, fx_handle) == 16, "VoiceSlot.fx_handle");
-_Static_assert(sizeof(heap_800B2DF8_1216) == 8, "heap_800B2DF8_1216 size");
-_Static_assert(offsetof(heap_800B2DF8_1216, model) == 0, "heap_800B2DF8_1216.model");
-_Static_assert(offsetof(heap_800B2DF8_1216, missing) == 4, "heap_800B2DF8_1216.missing");
-_Static_assert(offsetof(heap_800B2DF8_1216, number) == 6, "heap_800B2DF8_1216.number");
-_Static_assert(sizeof(heap_800B2DF8_1536) == 40, "heap_800B2DF8_1536 size");
-_Static_assert(offsetof(heap_800B2DF8_1536, scene) == 0, "heap_800B2DF8_1536.scene");
-_Static_assert(offsetof(heap_800B2DF8_1536, t) == 8, "heap_800B2DF8_1536.t");
-_Static_assert(offsetof(heap_800B2DF8_1536, idx) == 12, "heap_800B2DF8_1536.idx");
-_Static_assert(offsetof(heap_800B2DF8_1536, mode) == 14, "heap_800B2DF8_1536.mode");
-_Static_assert(offsetof(heap_800B2DF8_1536, _pad_0x10) == 16, "heap_800B2DF8_1536._pad_0x10");
-_Static_assert(offsetof(heap_800B2DF8_1536, pos_x) == 24, "heap_800B2DF8_1536.pos_x");
-_Static_assert(offsetof(heap_800B2DF8_1536, pos_y) == 28, "heap_800B2DF8_1536.pos_y");
-_Static_assert(offsetof(heap_800B2DF8_1536, pos_z) == 32, "heap_800B2DF8_1536.pos_z");
-_Static_assert(sizeof(heap_800B2DF8_832) == 8, "heap_800B2DF8_832 size");
-_Static_assert(offsetof(heap_800B2DF8_832, record) == 0, "heap_800B2DF8_832.record");
+_Static_assert(sizeof(HeapRecord1216) == 8, "HeapRecord1216 size");
+_Static_assert(offsetof(HeapRecord1216, model) == 0, "HeapRecord1216.model");
+_Static_assert(offsetof(HeapRecord1216, missing) == 4, "HeapRecord1216.missing");
+_Static_assert(offsetof(HeapRecord1216, number) == 6, "HeapRecord1216.number");
+_Static_assert(sizeof(HeapRecord1536) == 40, "HeapRecord1536 size");
+_Static_assert(offsetof(HeapRecord1536, scene) == 0, "HeapRecord1536.scene");
+_Static_assert(offsetof(HeapRecord1536, t) == 8, "HeapRecord1536.t");
+_Static_assert(offsetof(HeapRecord1536, idx) == 12, "HeapRecord1536.idx");
+_Static_assert(offsetof(HeapRecord1536, mode) == 14, "HeapRecord1536.mode");
+_Static_assert(offsetof(HeapRecord1536, _pad_0x10) == 16, "HeapRecord1536._pad_0x10");
+_Static_assert(offsetof(HeapRecord1536, pos_x) == 24, "HeapRecord1536.pos_x");
+_Static_assert(offsetof(HeapRecord1536, pos_y) == 28, "HeapRecord1536.pos_y");
+_Static_assert(offsetof(HeapRecord1536, pos_z) == 32, "HeapRecord1536.pos_z");
+_Static_assert(sizeof(HeapRecord832) == 8, "HeapRecord832 size");
+_Static_assert(offsetof(HeapRecord832, record) == 0, "HeapRecord832.record");
 _Static_assert(sizeof(VoiceEntity) == 56, "VoiceEntity size");
 _Static_assert(offsetof(VoiceEntity, next) == 0, "VoiceEntity.next");
 _Static_assert(offsetof(VoiceEntity, prev) == 8, "VoiceEntity.prev");
@@ -4891,139 +4891,139 @@ _Static_assert(offsetof(ListenerNode, c_z) == 52, "ListenerNode.c_z");
 _Static_assert(offsetof(ListenerNode, d_x) == 56, "ListenerNode.d_x");
 _Static_assert(offsetof(ListenerNode, d_y) == 60, "ListenerNode.d_y");
 _Static_assert(offsetof(ListenerNode, d_z) == 64, "ListenerNode.d_z");
-_Static_assert(sizeof(heap_800CA3B4_200576) == 1280, "heap_800CA3B4_200576 size");
-_Static_assert(offsetof(heap_800CA3B4_200576, pos_x) == 0, "heap_800CA3B4_200576.pos_x");
-_Static_assert(offsetof(heap_800CA3B4_200576, pos_y) == 8, "heap_800CA3B4_200576.pos_y");
-_Static_assert(offsetof(heap_800CA3B4_200576, pos_z) == 12, "heap_800CA3B4_200576.pos_z");
-_Static_assert(offsetof(heap_800CA3B4_200576, turn_angle_c) == 16, "heap_800CA3B4_200576.turn_angle_c");
-_Static_assert(offsetof(heap_800CA3B4_200576, _pad_0x10) == 20, "heap_800CA3B4_200576._pad_0x10");
-_Static_assert(offsetof(heap_800CA3B4_200576, venue_pos_x) == 64, "heap_800CA3B4_200576.venue_pos_x");
-_Static_assert(offsetof(heap_800CA3B4_200576, venue_pos_y) == 68, "heap_800CA3B4_200576.venue_pos_y");
-_Static_assert(offsetof(heap_800CA3B4_200576, venue_pos_z) == 72, "heap_800CA3B4_200576.venue_pos_z");
-_Static_assert(offsetof(heap_800CA3B4_200576, track_id) == 76, "heap_800CA3B4_200576.track_id");
-_Static_assert(offsetof(heap_800CA3B4_200576, _pad_0x54) == 80, "heap_800CA3B4_200576._pad_0x54");
-_Static_assert(offsetof(heap_800CA3B4_200576, scene_handle_1c4) == 440, "heap_800CA3B4_200576.scene_handle_1c4");
-_Static_assert(offsetof(heap_800CA3B4_200576, anim_time) == 444, "heap_800CA3B4_200576.anim_time");
-_Static_assert(offsetof(heap_800CA3B4_200576, _pad_0x1F0) == 448, "heap_800CA3B4_200576._pad_0x1F0");
-_Static_assert(offsetof(heap_800CA3B4_200576, cir_e0_pos_x_f32) == 472, "heap_800CA3B4_200576.cir_e0_pos_x_f32");
-_Static_assert(offsetof(heap_800CA3B4_200576, cir_e0_pos_y) == 476, "heap_800CA3B4_200576.cir_e0_pos_y");
-_Static_assert(offsetof(heap_800CA3B4_200576, cir_e0_pos_z) == 480, "heap_800CA3B4_200576.cir_e0_pos_z");
-_Static_assert(offsetof(heap_800CA3B4_200576, _pad_0x244) == 484, "heap_800CA3B4_200576._pad_0x244");
-_Static_assert(offsetof(heap_800CA3B4_200576, cir_e1_pos_x_f32) == 516, "heap_800CA3B4_200576.cir_e1_pos_x_f32");
-_Static_assert(offsetof(heap_800CA3B4_200576, cir_e1_pos_y) == 520, "heap_800CA3B4_200576.cir_e1_pos_y");
-_Static_assert(offsetof(heap_800CA3B4_200576, cir_e1_pos_z) == 524, "heap_800CA3B4_200576.cir_e1_pos_z");
-_Static_assert(offsetof(heap_800CA3B4_200576, _pad_0x286) == 528, "heap_800CA3B4_200576._pad_0x286");
-_Static_assert(offsetof(heap_800CA3B4_200576, menu_pos_x) == 532, "heap_800CA3B4_200576.menu_pos_x");
-_Static_assert(offsetof(heap_800CA3B4_200576, menu_pos_y) == 536, "heap_800CA3B4_200576.menu_pos_y");
-_Static_assert(offsetof(heap_800CA3B4_200576, menu_pos_z) == 540, "heap_800CA3B4_200576.menu_pos_z");
-_Static_assert(offsetof(heap_800CA3B4_200576, cir_e2_pos_x_f32) == 544, "heap_800CA3B4_200576.cir_e2_pos_x_f32");
-_Static_assert(offsetof(heap_800CA3B4_200576, cir_e2_pos_y) == 548, "heap_800CA3B4_200576.cir_e2_pos_y");
-_Static_assert(offsetof(heap_800CA3B4_200576, cir_e2_pos_z) == 552, "heap_800CA3B4_200576.cir_e2_pos_z");
-_Static_assert(offsetof(heap_800CA3B4_200576, _pad_0x2C4) == 556, "heap_800CA3B4_200576._pad_0x2C4");
-_Static_assert(offsetof(heap_800CA3B4_200576, cir_e3_pos_x_f32) == 568, "heap_800CA3B4_200576.cir_e3_pos_x_f32");
-_Static_assert(offsetof(heap_800CA3B4_200576, cir_e3_pos_y) == 572, "heap_800CA3B4_200576.cir_e3_pos_y");
-_Static_assert(offsetof(heap_800CA3B4_200576, cir_e3_pos_z) == 576, "heap_800CA3B4_200576.cir_e3_pos_z");
-_Static_assert(offsetof(heap_800CA3B4_200576, _pad_0x2FC) == 580, "heap_800CA3B4_200576._pad_0x2FC");
-_Static_assert(offsetof(heap_800CA3B4_200576, _pad_0x384) == 716, "heap_800CA3B4_200576._pad_0x384");
-_Static_assert(offsetof(heap_800CA3B4_200576, _pad_0x388) == 720, "heap_800CA3B4_200576._pad_0x388");
-_Static_assert(offsetof(heap_800CA3B4_200576, ply_pos_x) == 724, "heap_800CA3B4_200576.ply_pos_x");
-_Static_assert(offsetof(heap_800CA3B4_200576, ply_pos_y) == 728, "heap_800CA3B4_200576.ply_pos_y");
-_Static_assert(offsetof(heap_800CA3B4_200576, ply_pos_z) == 732, "heap_800CA3B4_200576.ply_pos_z");
-_Static_assert(offsetof(heap_800CA3B4_200576, _pad_0x3BC) == 736, "heap_800CA3B4_200576._pad_0x3BC");
-_Static_assert(offsetof(heap_800CA3B4_200576, scene_handle_3c4) == 740, "heap_800CA3B4_200576.scene_handle_3c4");
-_Static_assert(offsetof(heap_800CA3B4_200576, _pad_0x3C8) == 744, "heap_800CA3B4_200576._pad_0x3C8");
-_Static_assert(offsetof(heap_800CA3B4_200576, ply_alpha) == 796, "heap_800CA3B4_200576.ply_alpha");
-_Static_assert(offsetof(heap_800CA3B4_200576, _pad_0x42C) == 797, "heap_800CA3B4_200576._pad_0x42C");
-_Static_assert(offsetof(heap_800CA3B4_200576, depth) == 812, "heap_800CA3B4_200576.depth");
-_Static_assert(offsetof(heap_800CA3B4_200576, _pad_0x446) == 816, "heap_800CA3B4_200576._pad_0x446");
-_Static_assert(offsetof(heap_800CA3B4_200576, title_angle) == 884, "heap_800CA3B4_200576.title_angle");
-_Static_assert(offsetof(heap_800CA3B4_200576, title_pos_x) == 888, "heap_800CA3B4_200576.title_pos_x");
-_Static_assert(offsetof(heap_800CA3B4_200576, title_pos_y) == 892, "heap_800CA3B4_200576.title_pos_y");
-_Static_assert(offsetof(heap_800CA3B4_200576, _pad_0x4B8) == 896, "heap_800CA3B4_200576._pad_0x4B8");
-_Static_assert(offsetof(heap_800CA3B4_200576, scene_handle_4c4) == 900, "heap_800CA3B4_200576.scene_handle_4c4");
-_Static_assert(offsetof(heap_800CA3B4_200576, _pad_0x4C8) == 904, "heap_800CA3B4_200576._pad_0x4C8");
-_Static_assert(offsetof(heap_800CA3B4_200576, car_pos_x) == 908, "heap_800CA3B4_200576.car_pos_x");
-_Static_assert(offsetof(heap_800CA3B4_200576, car_pos_y) == 912, "heap_800CA3B4_200576.car_pos_y");
-_Static_assert(offsetof(heap_800CA3B4_200576, car_pos_z) == 916, "heap_800CA3B4_200576.car_pos_z");
-_Static_assert(offsetof(heap_800CA3B4_200576, car_alpha) == 920, "heap_800CA3B4_200576.car_alpha");
-_Static_assert(offsetof(heap_800CA3B4_200576, _pad_0x530) == 921, "heap_800CA3B4_200576._pad_0x530");
-_Static_assert(offsetof(heap_800CA3B4_200576, _pad_0x544) == 936, "heap_800CA3B4_200576._pad_0x544");
-_Static_assert(offsetof(heap_800CA3B4_200576, _pad_0x548) == 940, "heap_800CA3B4_200576._pad_0x548");
-_Static_assert(offsetof(heap_800CA3B4_200576, venue_id) == 944, "heap_800CA3B4_200576.venue_id");
-_Static_assert(offsetof(heap_800CA3B4_200576, _pad_0x570) == 948, "heap_800CA3B4_200576._pad_0x570");
-_Static_assert(offsetof(heap_800CA3B4_200576, venue_anim_x_f32) == 964, "heap_800CA3B4_200576.venue_anim_x_f32");
-_Static_assert(offsetof(heap_800CA3B4_200576, venue_anim_y_f32) == 968, "heap_800CA3B4_200576.venue_anim_y_f32");
-_Static_assert(offsetof(heap_800CA3B4_200576, venue_anim_z_f32) == 972, "heap_800CA3B4_200576.venue_anim_z_f32");
-_Static_assert(offsetof(heap_800CA3B4_200576, _pad_0x984) == 976, "heap_800CA3B4_200576._pad_0x984");
-_Static_assert(offsetof(heap_800CA3B4_200576, _pad_0x9B0) == 980, "heap_800CA3B4_200576._pad_0x9B0");
-_Static_assert(offsetof(heap_800CA3B4_200576, scene_node_id_9c6) == 992, "heap_800CA3B4_200576.scene_node_id_9c6");
-_Static_assert(offsetof(heap_800CA3B4_200576, car_anim_time) == 996, "heap_800CA3B4_200576.car_anim_time");
-_Static_assert(offsetof(heap_800CA3B4_200576, _pad_0x9F0) == 1000, "heap_800CA3B4_200576._pad_0x9F0");
-_Static_assert(offsetof(heap_800CA3B4_200576, scene_node_id_a06) == 1012, "heap_800CA3B4_200576.scene_node_id_a06");
-_Static_assert(offsetof(heap_800CA3B4_200576, _pad_0xA30) == 1014, "heap_800CA3B4_200576._pad_0xA30");
-_Static_assert(offsetof(heap_800CA3B4_200576, scene_node_id_a86) == 1090, "heap_800CA3B4_200576.scene_node_id_a86");
-_Static_assert(offsetof(heap_800CA3B4_200576, _pad_0xAB0) == 1092, "heap_800CA3B4_200576._pad_0xAB0");
-_Static_assert(offsetof(heap_800CA3B4_200576, scene_node_id_ac6) == 1104, "heap_800CA3B4_200576.scene_node_id_ac6");
-_Static_assert(offsetof(heap_800CA3B4_200576, track_anim_time) == 1108, "heap_800CA3B4_200576.track_anim_time");
-_Static_assert(offsetof(heap_800CA3B4_200576, _pad_0xAF0) == 1112, "heap_800CA3B4_200576._pad_0xAF0");
-_Static_assert(offsetof(heap_800CA3B4_200576, scene_node_id_b06) == 1124, "heap_800CA3B4_200576.scene_node_id_b06");
-_Static_assert(offsetof(heap_800CA3B4_200576, _pad_0xB30) == 1126, "heap_800CA3B4_200576._pad_0xB30");
-_Static_assert(offsetof(heap_800CA3B4_200576, scene_node_id_b86) == 1202, "heap_800CA3B4_200576.scene_node_id_b86");
-_Static_assert(offsetof(heap_800CA3B4_200576, _pad_0xBB0) == 1204, "heap_800CA3B4_200576._pad_0xBB0");
-_Static_assert(sizeof(heap_800CA3B4_384) == 6, "heap_800CA3B4_384 size");
-_Static_assert(offsetof(heap_800CA3B4_384, mode) == 0, "heap_800CA3B4_384.mode");
-_Static_assert(offsetof(heap_800CA3B4_384, f4) == 1, "heap_800CA3B4_384.f4");
-_Static_assert(offsetof(heap_800CA3B4_384, f8) == 2, "heap_800CA3B4_384.f8");
-_Static_assert(offsetof(heap_800CA3B4_384, f10) == 3, "heap_800CA3B4_384.f10");
-_Static_assert(offsetof(heap_800CA3B4_384, f11) == 4, "heap_800CA3B4_384.f11");
-_Static_assert(offsetof(heap_800CA3B4_384, f12) == 5, "heap_800CA3B4_384.f12");
-_Static_assert(sizeof(heap_800CA3B4_390080) == 40, "heap_800CA3B4_390080 size");
-_Static_assert(offsetof(heap_800CA3B4_390080, _pad_0x0) == 0, "heap_800CA3B4_390080._pad_0x0");
-_Static_assert(sizeof(heap_800CA3B4_89056) == 32, "heap_800CA3B4_89056 size");
-_Static_assert(offsetof(heap_800CA3B4_89056, magic) == 0, "heap_800CA3B4_89056.magic");
-_Static_assert(offsetof(heap_800CA3B4_89056, next) == 8, "heap_800CA3B4_89056.next");
-_Static_assert(offsetof(heap_800CA3B4_89056, prev) == 16, "heap_800CA3B4_89056.prev");
-_Static_assert(offsetof(heap_800CA3B4_89056, size) == 20, "heap_800CA3B4_89056.size");
-_Static_assert(offsetof(heap_800CA3B4_89056, ref) == 24, "heap_800CA3B4_89056.ref");
-_Static_assert(offsetof(heap_800CA3B4_89056, used) == 28, "heap_800CA3B4_89056.used");
-_Static_assert(offsetof(heap_800CA3B4_89056, tag) == 29, "heap_800CA3B4_89056.tag");
-_Static_assert(offsetof(heap_800CA3B4_89056, lock) == 30, "heap_800CA3B4_89056.lock");
-_Static_assert(sizeof(heap_800CD104_2336) == 12, "heap_800CD104_2336 size");
-_Static_assert(offsetof(heap_800CD104_2336, checksum) == 0, "heap_800CD104_2336.checksum");
-_Static_assert(offsetof(heap_800CD104_2336, stamp) == 4, "heap_800CD104_2336.stamp");
-_Static_assert(offsetof(heap_800CD104_2336, packed_key) == 8, "heap_800CD104_2336.packed_key");
-_Static_assert(sizeof(heap_800CDEEC_160) == 4, "heap_800CDEEC_160 size");
-_Static_assert(offsetof(heap_800CDEEC_160, _pad_0x0) == 0, "heap_800CDEEC_160._pad_0x0");
-_Static_assert(sizeof(heap_800CDEEC_1600) == 4, "heap_800CDEEC_1600 size");
-_Static_assert(offsetof(heap_800CDEEC_1600, _pad_0x28) == 0, "heap_800CDEEC_1600._pad_0x28");
+_Static_assert(sizeof(HeapRecord200576) == 1280, "HeapRecord200576 size");
+_Static_assert(offsetof(HeapRecord200576, pos_x) == 0, "HeapRecord200576.pos_x");
+_Static_assert(offsetof(HeapRecord200576, pos_y) == 8, "HeapRecord200576.pos_y");
+_Static_assert(offsetof(HeapRecord200576, pos_z) == 12, "HeapRecord200576.pos_z");
+_Static_assert(offsetof(HeapRecord200576, turn_angle_c) == 16, "HeapRecord200576.turn_angle_c");
+_Static_assert(offsetof(HeapRecord200576, _pad_0x10) == 20, "HeapRecord200576._pad_0x10");
+_Static_assert(offsetof(HeapRecord200576, venue_pos_x) == 64, "HeapRecord200576.venue_pos_x");
+_Static_assert(offsetof(HeapRecord200576, venue_pos_y) == 68, "HeapRecord200576.venue_pos_y");
+_Static_assert(offsetof(HeapRecord200576, venue_pos_z) == 72, "HeapRecord200576.venue_pos_z");
+_Static_assert(offsetof(HeapRecord200576, track_id) == 76, "HeapRecord200576.track_id");
+_Static_assert(offsetof(HeapRecord200576, _pad_0x54) == 80, "HeapRecord200576._pad_0x54");
+_Static_assert(offsetof(HeapRecord200576, scene_handle_1c4) == 440, "HeapRecord200576.scene_handle_1c4");
+_Static_assert(offsetof(HeapRecord200576, anim_time) == 444, "HeapRecord200576.anim_time");
+_Static_assert(offsetof(HeapRecord200576, _pad_0x1F0) == 448, "HeapRecord200576._pad_0x1F0");
+_Static_assert(offsetof(HeapRecord200576, cir_e0_pos_x_f32) == 472, "HeapRecord200576.cir_e0_pos_x_f32");
+_Static_assert(offsetof(HeapRecord200576, cir_e0_pos_y) == 476, "HeapRecord200576.cir_e0_pos_y");
+_Static_assert(offsetof(HeapRecord200576, cir_e0_pos_z) == 480, "HeapRecord200576.cir_e0_pos_z");
+_Static_assert(offsetof(HeapRecord200576, _pad_0x244) == 484, "HeapRecord200576._pad_0x244");
+_Static_assert(offsetof(HeapRecord200576, cir_e1_pos_x_f32) == 516, "HeapRecord200576.cir_e1_pos_x_f32");
+_Static_assert(offsetof(HeapRecord200576, cir_e1_pos_y) == 520, "HeapRecord200576.cir_e1_pos_y");
+_Static_assert(offsetof(HeapRecord200576, cir_e1_pos_z) == 524, "HeapRecord200576.cir_e1_pos_z");
+_Static_assert(offsetof(HeapRecord200576, _pad_0x286) == 528, "HeapRecord200576._pad_0x286");
+_Static_assert(offsetof(HeapRecord200576, menu_pos_x) == 532, "HeapRecord200576.menu_pos_x");
+_Static_assert(offsetof(HeapRecord200576, menu_pos_y) == 536, "HeapRecord200576.menu_pos_y");
+_Static_assert(offsetof(HeapRecord200576, menu_pos_z) == 540, "HeapRecord200576.menu_pos_z");
+_Static_assert(offsetof(HeapRecord200576, cir_e2_pos_x_f32) == 544, "HeapRecord200576.cir_e2_pos_x_f32");
+_Static_assert(offsetof(HeapRecord200576, cir_e2_pos_y) == 548, "HeapRecord200576.cir_e2_pos_y");
+_Static_assert(offsetof(HeapRecord200576, cir_e2_pos_z) == 552, "HeapRecord200576.cir_e2_pos_z");
+_Static_assert(offsetof(HeapRecord200576, _pad_0x2C4) == 556, "HeapRecord200576._pad_0x2C4");
+_Static_assert(offsetof(HeapRecord200576, cir_e3_pos_x_f32) == 568, "HeapRecord200576.cir_e3_pos_x_f32");
+_Static_assert(offsetof(HeapRecord200576, cir_e3_pos_y) == 572, "HeapRecord200576.cir_e3_pos_y");
+_Static_assert(offsetof(HeapRecord200576, cir_e3_pos_z) == 576, "HeapRecord200576.cir_e3_pos_z");
+_Static_assert(offsetof(HeapRecord200576, _pad_0x2FC) == 580, "HeapRecord200576._pad_0x2FC");
+_Static_assert(offsetof(HeapRecord200576, _pad_0x384) == 716, "HeapRecord200576._pad_0x384");
+_Static_assert(offsetof(HeapRecord200576, _pad_0x388) == 720, "HeapRecord200576._pad_0x388");
+_Static_assert(offsetof(HeapRecord200576, ply_pos_x) == 724, "HeapRecord200576.ply_pos_x");
+_Static_assert(offsetof(HeapRecord200576, ply_pos_y) == 728, "HeapRecord200576.ply_pos_y");
+_Static_assert(offsetof(HeapRecord200576, ply_pos_z) == 732, "HeapRecord200576.ply_pos_z");
+_Static_assert(offsetof(HeapRecord200576, _pad_0x3BC) == 736, "HeapRecord200576._pad_0x3BC");
+_Static_assert(offsetof(HeapRecord200576, scene_handle_3c4) == 740, "HeapRecord200576.scene_handle_3c4");
+_Static_assert(offsetof(HeapRecord200576, _pad_0x3C8) == 744, "HeapRecord200576._pad_0x3C8");
+_Static_assert(offsetof(HeapRecord200576, ply_alpha) == 796, "HeapRecord200576.ply_alpha");
+_Static_assert(offsetof(HeapRecord200576, _pad_0x42C) == 797, "HeapRecord200576._pad_0x42C");
+_Static_assert(offsetof(HeapRecord200576, depth) == 812, "HeapRecord200576.depth");
+_Static_assert(offsetof(HeapRecord200576, _pad_0x446) == 816, "HeapRecord200576._pad_0x446");
+_Static_assert(offsetof(HeapRecord200576, title_angle) == 884, "HeapRecord200576.title_angle");
+_Static_assert(offsetof(HeapRecord200576, title_pos_x) == 888, "HeapRecord200576.title_pos_x");
+_Static_assert(offsetof(HeapRecord200576, title_pos_y) == 892, "HeapRecord200576.title_pos_y");
+_Static_assert(offsetof(HeapRecord200576, _pad_0x4B8) == 896, "HeapRecord200576._pad_0x4B8");
+_Static_assert(offsetof(HeapRecord200576, scene_handle_4c4) == 900, "HeapRecord200576.scene_handle_4c4");
+_Static_assert(offsetof(HeapRecord200576, _pad_0x4C8) == 904, "HeapRecord200576._pad_0x4C8");
+_Static_assert(offsetof(HeapRecord200576, car_pos_x) == 908, "HeapRecord200576.car_pos_x");
+_Static_assert(offsetof(HeapRecord200576, car_pos_y) == 912, "HeapRecord200576.car_pos_y");
+_Static_assert(offsetof(HeapRecord200576, car_pos_z) == 916, "HeapRecord200576.car_pos_z");
+_Static_assert(offsetof(HeapRecord200576, car_alpha) == 920, "HeapRecord200576.car_alpha");
+_Static_assert(offsetof(HeapRecord200576, _pad_0x530) == 921, "HeapRecord200576._pad_0x530");
+_Static_assert(offsetof(HeapRecord200576, _pad_0x544) == 936, "HeapRecord200576._pad_0x544");
+_Static_assert(offsetof(HeapRecord200576, _pad_0x548) == 940, "HeapRecord200576._pad_0x548");
+_Static_assert(offsetof(HeapRecord200576, venue_id) == 944, "HeapRecord200576.venue_id");
+_Static_assert(offsetof(HeapRecord200576, _pad_0x570) == 948, "HeapRecord200576._pad_0x570");
+_Static_assert(offsetof(HeapRecord200576, venue_anim_x_f32) == 964, "HeapRecord200576.venue_anim_x_f32");
+_Static_assert(offsetof(HeapRecord200576, venue_anim_y_f32) == 968, "HeapRecord200576.venue_anim_y_f32");
+_Static_assert(offsetof(HeapRecord200576, venue_anim_z_f32) == 972, "HeapRecord200576.venue_anim_z_f32");
+_Static_assert(offsetof(HeapRecord200576, _pad_0x984) == 976, "HeapRecord200576._pad_0x984");
+_Static_assert(offsetof(HeapRecord200576, _pad_0x9B0) == 980, "HeapRecord200576._pad_0x9B0");
+_Static_assert(offsetof(HeapRecord200576, scene_node_id_9c6) == 992, "HeapRecord200576.scene_node_id_9c6");
+_Static_assert(offsetof(HeapRecord200576, car_anim_time) == 996, "HeapRecord200576.car_anim_time");
+_Static_assert(offsetof(HeapRecord200576, _pad_0x9F0) == 1000, "HeapRecord200576._pad_0x9F0");
+_Static_assert(offsetof(HeapRecord200576, scene_node_id_a06) == 1012, "HeapRecord200576.scene_node_id_a06");
+_Static_assert(offsetof(HeapRecord200576, _pad_0xA30) == 1014, "HeapRecord200576._pad_0xA30");
+_Static_assert(offsetof(HeapRecord200576, scene_node_id_a86) == 1090, "HeapRecord200576.scene_node_id_a86");
+_Static_assert(offsetof(HeapRecord200576, _pad_0xAB0) == 1092, "HeapRecord200576._pad_0xAB0");
+_Static_assert(offsetof(HeapRecord200576, scene_node_id_ac6) == 1104, "HeapRecord200576.scene_node_id_ac6");
+_Static_assert(offsetof(HeapRecord200576, track_anim_time) == 1108, "HeapRecord200576.track_anim_time");
+_Static_assert(offsetof(HeapRecord200576, _pad_0xAF0) == 1112, "HeapRecord200576._pad_0xAF0");
+_Static_assert(offsetof(HeapRecord200576, scene_node_id_b06) == 1124, "HeapRecord200576.scene_node_id_b06");
+_Static_assert(offsetof(HeapRecord200576, _pad_0xB30) == 1126, "HeapRecord200576._pad_0xB30");
+_Static_assert(offsetof(HeapRecord200576, scene_node_id_b86) == 1202, "HeapRecord200576.scene_node_id_b86");
+_Static_assert(offsetof(HeapRecord200576, _pad_0xBB0) == 1204, "HeapRecord200576._pad_0xBB0");
+_Static_assert(sizeof(HeapRecord384) == 6, "HeapRecord384 size");
+_Static_assert(offsetof(HeapRecord384, mode) == 0, "HeapRecord384.mode");
+_Static_assert(offsetof(HeapRecord384, f4) == 1, "HeapRecord384.f4");
+_Static_assert(offsetof(HeapRecord384, f8) == 2, "HeapRecord384.f8");
+_Static_assert(offsetof(HeapRecord384, f10) == 3, "HeapRecord384.f10");
+_Static_assert(offsetof(HeapRecord384, f11) == 4, "HeapRecord384.f11");
+_Static_assert(offsetof(HeapRecord384, f12) == 5, "HeapRecord384.f12");
+_Static_assert(sizeof(HeapRecord390080) == 40, "HeapRecord390080 size");
+_Static_assert(offsetof(HeapRecord390080, _pad_0x0) == 0, "HeapRecord390080._pad_0x0");
+_Static_assert(sizeof(HeapBlockHeader) == 32, "HeapBlockHeader size");
+_Static_assert(offsetof(HeapBlockHeader, magic) == 0, "HeapBlockHeader.magic");
+_Static_assert(offsetof(HeapBlockHeader, next) == 8, "HeapBlockHeader.next");
+_Static_assert(offsetof(HeapBlockHeader, prev) == 16, "HeapBlockHeader.prev");
+_Static_assert(offsetof(HeapBlockHeader, size) == 20, "HeapBlockHeader.size");
+_Static_assert(offsetof(HeapBlockHeader, ref) == 24, "HeapBlockHeader.ref");
+_Static_assert(offsetof(HeapBlockHeader, used) == 28, "HeapBlockHeader.used");
+_Static_assert(offsetof(HeapBlockHeader, tag) == 29, "HeapBlockHeader.tag");
+_Static_assert(offsetof(HeapBlockHeader, lock) == 30, "HeapBlockHeader.lock");
+_Static_assert(sizeof(HeapRecord2336) == 12, "HeapRecord2336 size");
+_Static_assert(offsetof(HeapRecord2336, checksum) == 0, "HeapRecord2336.checksum");
+_Static_assert(offsetof(HeapRecord2336, stamp) == 4, "HeapRecord2336.stamp");
+_Static_assert(offsetof(HeapRecord2336, packed_key) == 8, "HeapRecord2336.packed_key");
+_Static_assert(sizeof(HeapRecord160) == 4, "HeapRecord160 size");
+_Static_assert(offsetof(HeapRecord160, _pad_0x0) == 0, "HeapRecord160._pad_0x0");
+_Static_assert(sizeof(HeapRecord1600) == 4, "HeapRecord1600 size");
+_Static_assert(offsetof(HeapRecord1600, _pad_0x28) == 0, "HeapRecord1600._pad_0x28");
 _Static_assert(sizeof(CodebookNode) == 32, "CodebookNode size");
 _Static_assert(offsetof(CodebookNode, next) == 0, "CodebookNode.next");
 _Static_assert(offsetof(CodebookNode, previous) == 8, "CodebookNode.previous");
 _Static_assert(offsetof(CodebookNode, buffer) == 16, "CodebookNode.buffer");
 _Static_assert(offsetof(CodebookNode, id) == 20, "CodebookNode.id");
 _Static_assert(offsetof(CodebookNode, countdown) == 24, "CodebookNode.countdown");
-_Static_assert(sizeof(heap_8010FC80_3328) == 72, "heap_8010FC80_3328 size");
-_Static_assert(offsetof(heap_8010FC80_3328, _pad_0x0) == 0, "heap_8010FC80_3328._pad_0x0");
-_Static_assert(offsetof(heap_8010FC80_3328, flags) == 2, "heap_8010FC80_3328.flags");
-_Static_assert(offsetof(heap_8010FC80_3328, rate) == 4, "heap_8010FC80_3328.rate");
-_Static_assert(offsetof(heap_8010FC80_3328, position) == 8, "heap_8010FC80_3328.position");
-_Static_assert(offsetof(heap_8010FC80_3328, initial_count) == 16, "heap_8010FC80_3328.initial_count");
-_Static_assert(offsetof(heap_8010FC80_3328, decay_count) == 18, "heap_8010FC80_3328.decay_count");
-_Static_assert(offsetof(heap_8010FC80_3328, sustain) == 20, "heap_8010FC80_3328.sustain");
-_Static_assert(offsetof(heap_8010FC80_3328, release_count) == 24, "heap_8010FC80_3328.release_count");
-_Static_assert(offsetof(heap_8010FC80_3328, _pad_0x2C) == 26, "heap_8010FC80_3328._pad_0x2C");
-_Static_assert(offsetof(heap_8010FC80_3328, length) == 32, "heap_8010FC80_3328.length");
-_Static_assert(offsetof(heap_8010FC80_3328, loop_start) == 36, "heap_8010FC80_3328.loop_start");
-_Static_assert(offsetof(heap_8010FC80_3328, loop_length) == 40, "heap_8010FC80_3328.loop_length");
-_Static_assert(offsetof(heap_8010FC80_3328, stop_loop) == 44, "heap_8010FC80_3328.stop_loop");
-_Static_assert(offsetof(heap_8010FC80_3328, count) == 48, "heap_8010FC80_3328.count");
-_Static_assert(offsetof(heap_8010FC80_3328, value) == 52, "heap_8010FC80_3328.value");
-_Static_assert(offsetof(heap_8010FC80_3328, step) == 56, "heap_8010FC80_3328.step");
-_Static_assert(offsetof(heap_8010FC80_3328, scale) == 60, "heap_8010FC80_3328.scale");
-_Static_assert(offsetof(heap_8010FC80_3328, saved_value) == 64, "heap_8010FC80_3328.saved_value");
-_Static_assert(offsetof(heap_8010FC80_3328, env_state) == 68, "heap_8010FC80_3328.env_state");
-_Static_assert(offsetof(heap_8010FC80_3328, format) == 69, "heap_8010FC80_3328.format");
-_Static_assert(offsetof(heap_8010FC80_3328, _pad_0x60) == 70, "heap_8010FC80_3328._pad_0x60");
+_Static_assert(sizeof(HeapRecord3328) == 72, "HeapRecord3328 size");
+_Static_assert(offsetof(HeapRecord3328, _pad_0x0) == 0, "HeapRecord3328._pad_0x0");
+_Static_assert(offsetof(HeapRecord3328, flags) == 2, "HeapRecord3328.flags");
+_Static_assert(offsetof(HeapRecord3328, rate) == 4, "HeapRecord3328.rate");
+_Static_assert(offsetof(HeapRecord3328, position) == 8, "HeapRecord3328.position");
+_Static_assert(offsetof(HeapRecord3328, initial_count) == 16, "HeapRecord3328.initial_count");
+_Static_assert(offsetof(HeapRecord3328, decay_count) == 18, "HeapRecord3328.decay_count");
+_Static_assert(offsetof(HeapRecord3328, sustain) == 20, "HeapRecord3328.sustain");
+_Static_assert(offsetof(HeapRecord3328, release_count) == 24, "HeapRecord3328.release_count");
+_Static_assert(offsetof(HeapRecord3328, _pad_0x2C) == 26, "HeapRecord3328._pad_0x2C");
+_Static_assert(offsetof(HeapRecord3328, length) == 32, "HeapRecord3328.length");
+_Static_assert(offsetof(HeapRecord3328, loop_start) == 36, "HeapRecord3328.loop_start");
+_Static_assert(offsetof(HeapRecord3328, loop_length) == 40, "HeapRecord3328.loop_length");
+_Static_assert(offsetof(HeapRecord3328, stop_loop) == 44, "HeapRecord3328.stop_loop");
+_Static_assert(offsetof(HeapRecord3328, count) == 48, "HeapRecord3328.count");
+_Static_assert(offsetof(HeapRecord3328, value) == 52, "HeapRecord3328.value");
+_Static_assert(offsetof(HeapRecord3328, step) == 56, "HeapRecord3328.step");
+_Static_assert(offsetof(HeapRecord3328, scale) == 60, "HeapRecord3328.scale");
+_Static_assert(offsetof(HeapRecord3328, saved_value) == 64, "HeapRecord3328.saved_value");
+_Static_assert(offsetof(HeapRecord3328, env_state) == 68, "HeapRecord3328.env_state");
+_Static_assert(offsetof(HeapRecord3328, format) == 69, "HeapRecord3328.format");
+_Static_assert(offsetof(HeapRecord3328, _pad_0x60) == 70, "HeapRecord3328._pad_0x60");
 _Static_assert(sizeof(SampleCacheLine) == 32, "SampleCacheLine size");
 _Static_assert(offsetof(SampleCacheLine, next_node) == 0, "SampleCacheLine.next_node");
 _Static_assert(offsetof(SampleCacheLine, prev_node) == 8, "SampleCacheLine.prev_node");
@@ -5031,20 +5031,20 @@ _Static_assert(offsetof(SampleCacheLine, sample_start) == 16, "SampleCacheLine.s
 _Static_assert(offsetof(SampleCacheLine, tag) == 20, "SampleCacheLine.tag");
 _Static_assert(offsetof(SampleCacheLine, sample_end) == 24, "SampleCacheLine.sample_end");
 _Static_assert(offsetof(SampleCacheLine, buffer) == 28, "SampleCacheLine.buffer");
-_Static_assert(sizeof(heap_8010FC80_7744) == 80, "heap_8010FC80_7744 size");
-_Static_assert(offsetof(heap_8010FC80_7744, _pad_0x0) == 0, "heap_8010FC80_7744._pad_0x0");
-_Static_assert(offsetof(heap_8010FC80_7744, _pad_0x4) == 4, "heap_8010FC80_7744._pad_0x4");
-_Static_assert(sizeof(heap_8038CD14_4064) == 32, "heap_8038CD14_4064 size");
-_Static_assert(offsetof(heap_8038CD14_4064, gfx_w0) == 0, "heap_8038CD14_4064.gfx_w0");
-_Static_assert(offsetof(heap_8038CD14_4064, gfx_w1) == 4, "heap_8038CD14_4064.gfx_w1");
-_Static_assert(offsetof(heap_8038CD14_4064, gfx_w2) == 8, "heap_8038CD14_4064.gfx_w2");
-_Static_assert(offsetof(heap_8038CD14_4064, gfx_w3) == 12, "heap_8038CD14_4064.gfx_w3");
-_Static_assert(offsetof(heap_8038CD14_4064, gfx_w4) == 16, "heap_8038CD14_4064.gfx_w4");
-_Static_assert(offsetof(heap_8038CD14_4064, gfx_w5) == 20, "heap_8038CD14_4064.gfx_w5");
-_Static_assert(offsetof(heap_8038CD14_4064, gfx_w6) == 24, "heap_8038CD14_4064.gfx_w6");
-_Static_assert(offsetof(heap_8038CD14_4064, gfx_w7) == 28, "heap_8038CD14_4064.gfx_w7");
-_Static_assert(sizeof(heap_8038CD14_6496) == 4, "heap_8038CD14_6496 size");
-_Static_assert(offsetof(heap_8038CD14_6496, _pad_0xC) == 0, "heap_8038CD14_6496._pad_0xC");
+_Static_assert(sizeof(HeapRecord7744) == 80, "HeapRecord7744 size");
+_Static_assert(offsetof(HeapRecord7744, _pad_0x0) == 0, "HeapRecord7744._pad_0x0");
+_Static_assert(offsetof(HeapRecord7744, _pad_0x4) == 4, "HeapRecord7744._pad_0x4");
+_Static_assert(sizeof(GfxCommandRecord) == 32, "GfxCommandRecord size");
+_Static_assert(offsetof(GfxCommandRecord, gfx_w0) == 0, "GfxCommandRecord.gfx_w0");
+_Static_assert(offsetof(GfxCommandRecord, gfx_w1) == 4, "GfxCommandRecord.gfx_w1");
+_Static_assert(offsetof(GfxCommandRecord, gfx_w2) == 8, "GfxCommandRecord.gfx_w2");
+_Static_assert(offsetof(GfxCommandRecord, gfx_w3) == 12, "GfxCommandRecord.gfx_w3");
+_Static_assert(offsetof(GfxCommandRecord, gfx_w4) == 16, "GfxCommandRecord.gfx_w4");
+_Static_assert(offsetof(GfxCommandRecord, gfx_w5) == 20, "GfxCommandRecord.gfx_w5");
+_Static_assert(offsetof(GfxCommandRecord, gfx_w6) == 24, "GfxCommandRecord.gfx_w6");
+_Static_assert(offsetof(GfxCommandRecord, gfx_w7) == 28, "GfxCommandRecord.gfx_w7");
+_Static_assert(sizeof(HeapRecord6496) == 4, "HeapRecord6496 size");
+_Static_assert(offsetof(HeapRecord6496, _pad_0xC) == 0, "HeapRecord6496._pad_0xC");
 _Static_assert(sizeof(Heap) == 64, "Heap size");
 _Static_assert(offsetof(Heap, magic) == 0, "Heap.magic");
 _Static_assert(offsetof(Heap, next) == 8, "Heap.next");
@@ -5686,7 +5686,7 @@ _Static_assert(offsetof(CarEffectRec, alpha) == 52, "CarEffectRec.alpha");
 _Static_assert(offsetof(CarEffectRec, phase) == 53, "CarEffectRec.phase");
 _Static_assert(offsetof(CarEffectRec, delay) == 56, "CarEffectRec.delay");
 _Static_assert(sizeof(CarParticlePool) == 80, "CarParticlePool size");
-_Static_assert(offsetof(CarParticlePool, explosion_node_0) == 0, "CarParticlePool.explosion_node_0");
+_Static_assert(offsetof(CarParticlePool, explosion_node) == 0, "CarParticlePool.explosion_node");
 _Static_assert(offsetof(CarParticlePool, handle_1) == 4, "CarParticlePool.handle_1");
 _Static_assert(offsetof(CarParticlePool, handle_2) == 8, "CarParticlePool.handle_2");
 _Static_assert(offsetof(CarParticlePool, handle_3) == 12, "CarParticlePool.handle_3");
@@ -27621,39 +27621,39 @@ const NatMember nat_members[] = {
     { 64, offsetof(gViewportStruct_t, _pad_0x40), 12, 1, 11, 1, -1, "_pad_0x40", 0 },
     { 0, offsetof(frame_begun_t, flag), 1, 1, 0, 1, -1, "flag", 0 },
     { 0, offsetof(game_update_active_t, flag), 1, 1, 1, 1, -1, "flag", 0 },
-    { 0, offsetof(os_thread_800354F0_t, priority), 1, 4, 4, 4, -1, "priority", 0 },
-    { 4, offsetof(os_thread_800354F0_t, queue), 1, 4, 5, 4, -1, "queue", 0 },
-    { 8, offsetof(os_thread_800354F0_t, tlnext), 1, 4, 5, 4, -1, "tlnext", 0 },
-    { 14, offsetof(os_thread_800354F0_t, flags), 1, 2, 3, 2, -1, "flags", 0 },
-    { 0, offsetof(msg_queue_800366A0_t, fullqueue), 1, 4, 5, 4, -1, "fullqueue", 0 },
-    { 4, offsetof(msg_queue_800366A0_t, valid_count), 1, 4, 4, 4, -1, "valid_count", 0 },
-    { 8, offsetof(msg_queue_800366A0_t, first), 1, 4, 4, 4, -1, "first", 0 },
-    { 12, offsetof(msg_queue_800366A0_t, msg_count), 1, 4, 4, 4, -1, "msg_count", 0 },
-    { 16, offsetof(msg_queue_800366A0_t, msg), 1, 4, 5, 4, -1, "msg", 0 },
+    { 0, offsetof(thread_record_9_t, priority), 1, 4, 4, 4, -1, "priority", 0 },
+    { 4, offsetof(thread_record_9_t, queue), 1, 4, 5, 4, -1, "queue", 0 },
+    { 8, offsetof(thread_record_9_t, tlnext), 1, 4, 5, 4, -1, "tlnext", 0 },
+    { 14, offsetof(thread_record_9_t, flags), 1, 2, 3, 2, -1, "flags", 0 },
+    { 0, offsetof(queue_record_4_t, fullqueue), 1, 4, 5, 4, -1, "fullqueue", 0 },
+    { 4, offsetof(queue_record_4_t, valid_count), 1, 4, 4, 4, -1, "valid_count", 0 },
+    { 8, offsetof(queue_record_4_t, first), 1, 4, 4, 4, -1, "first", 0 },
+    { 12, offsetof(queue_record_4_t, msg_count), 1, 4, 4, 4, -1, "msg_count", 0 },
+    { 16, offsetof(queue_record_4_t, msg), 1, 4, 5, 4, -1, "msg", 0 },
     { 0, offsetof(vi_retrace_msg_t, pri), 1, 1, 1, 1, -1, "pri", 0 },
     { 2, offsetof(vi_retrace_msg_t, ret_queue), 1, 4, 5, 4, -1, "ret_queue", 0 },
     { 0, offsetof(vi_counter_msg_t, pri), 1, 1, 1, 1, -1, "pri", 0 },
     { 2, offsetof(vi_counter_msg_t, ret_queue), 1, 4, 5, 4, -1, "ret_queue", 0 },
     { 0, offsetof(osEventStateTab_t, messageQueue), 1, 4, 5, 4, -1, "messageQueue", 0 },
     { 4, offsetof(osEventStateTab_t, message), 1, 4, 5, 4, -1, "message", 0 },
-    { 0, offsetof(msg_queue_80037A80_t, fullqueue), 1, 4, 5, 4, -1, "fullqueue", 0 },
-    { 4, offsetof(msg_queue_80037A80_t, valid_count), 1, 4, 4, 4, -1, "valid_count", 0 },
-    { 8, offsetof(msg_queue_80037A80_t, first), 1, 4, 4, 4, -1, "first", 0 },
-    { 12, offsetof(msg_queue_80037A80_t, msg_count), 1, 4, 4, 4, -1, "msg_count", 0 },
-    { 16, offsetof(msg_queue_80037A80_t, msg), 1, 4, 5, 4, -1, "msg", 0 },
+    { 0, offsetof(queue_record_5_t, fullqueue), 1, 4, 5, 4, -1, "fullqueue", 0 },
+    { 4, offsetof(queue_record_5_t, valid_count), 1, 4, 4, 4, -1, "valid_count", 0 },
+    { 8, offsetof(queue_record_5_t, first), 1, 4, 4, 4, -1, "first", 0 },
+    { 12, offsetof(queue_record_5_t, msg_count), 1, 4, 4, 4, -1, "msg_count", 0 },
+    { 16, offsetof(queue_record_5_t, msg), 1, 4, 5, 4, -1, "msg", 0 },
     { 2, offsetof(pifram_t, rxsize), 1, 1, 1, 1, -1, "rxsize", 0 },
     { 4, offsetof(pifram_t, mq_fullq), 1, 4, 5, 4, -1, "mq_fullq", 0 },
-    { 0, offsetof(msg_queue_80037AB0_t, mtqueue), 1, 4, 5, 4, -1, "mtqueue", 0 },
-    { 4, offsetof(msg_queue_80037AB0_t, _pad_0x4), 1, 2, 3, 2, -1, "_pad_0x4", 0 },
-    { 6, offsetof(msg_queue_80037AB0_t, stick_x), 1, 1, 0, 1, -1, "stick_x", 0 },
-    { 7, offsetof(msg_queue_80037AB0_t, stick_y), 1, 1, 0, 1, -1, "stick_y", 0 },
-    { 8, offsetof(msg_queue_80037AB0_t, valid_count), 1, 4, 4, 4, -1, "valid_count", 0 },
-    { 16, offsetof(msg_queue_80037AB0_t, msg_count), 1, 4, 4, 4, -1, "msg_count", 0 },
+    { 0, offsetof(queue_record_6_t, mtqueue), 1, 4, 5, 4, -1, "mtqueue", 0 },
+    { 4, offsetof(queue_record_6_t, _pad_0x4), 1, 2, 3, 2, -1, "_pad_0x4", 0 },
+    { 6, offsetof(queue_record_6_t, stick_x), 1, 1, 0, 1, -1, "stick_x", 0 },
+    { 7, offsetof(queue_record_6_t, stick_y), 1, 1, 0, 1, -1, "stick_y", 0 },
+    { 8, offsetof(queue_record_6_t, valid_count), 1, 4, 4, 4, -1, "valid_count", 0 },
+    { 16, offsetof(queue_record_6_t, msg_count), 1, 4, 4, 4, -1, "msg_count", 0 },
     { 60, offsetof(motorbuf_t, pifstatus), 1, 4, 5, 4, -1, "pifstatus", 0 },
     { 0, offsetof(pfsbuf_t, _pad_0x0), 1, 1, 11, 1, -1, "_pad_0x0", 0 },
-    { 0, offsetof(arr_80037FA8_t, destination), 1, 4, 5, 4, -1, "destination", 0 },
-    { 4, offsetof(arr_80037FA8_t, source), 1, 4, 5, 4, -1, "source", 0 },
-    { 8, offsetof(arr_80037FA8_t, size), 1, 4, 5, 4, -1, "size", 0 },
+    { 0, offsetof(copy_table_t, destination), 1, 4, 5, 4, -1, "destination", 0 },
+    { 4, offsetof(copy_table_t, source), 1, 4, 5, 4, -1, "source", 0 },
+    { 8, offsetof(copy_table_t, size), 1, 4, 5, 4, -1, "size", 0 },
     { 0, offsetof(ai_buffers_t, ptr), 1, 4, 5, 4, -1, "ptr", 0 },
     { 0, offsetof(snd_group_stack_t, count), 1, 2, 2, 2, -1, "count", 0 },
     { 0, offsetof(data_sample_registry_t, sample_dir_count), 1, 4, 4, 4, -1, "sample_dir_count", 0 },
@@ -27763,19 +27763,19 @@ const NatMember nat_members[] = {
     { 16, offsetof(SampleInfo, loopstart), 1, 4, 5, 4, -1, "loopstart", 0 },
     { 20, offsetof(SampleInfo, looplength), 1, 4, 5, 4, -1, "looplength", 0 },
     { 24, offsetof(SampleInfo, format), 1, 1, 1, 1, -1, "format", 0 },
-    { 4512, offsetof(arr_80056230_t, read_count), 1, 2, 3, 2, -1, "read_count", 0 },
-    { 4573, offsetof(arr_80056230_t, state), 1, 1, 0, 1, -1, "state", 0 },
-    { 4608, offsetof(arr_80056230_t, busy), 1, 1, 1, 1, -1, "busy", 0 },
-    { 4609, offsetof(arr_80056230_t, _pad_0x1201), 3, 1, 11, 1, -1, "_pad_0x1201", 0 },
-    { 4612, offsetof(arr_80056230_t, option), 1, 1, 1, 1, -1, "option", 0 },
-    { 4616, offsetof(arr_80056230_t, rate), 1, 4, 5, 4, -1, "rate", 0 },
-    { 4620, offsetof(arr_80056230_t, handle), 1, 4, 4, 4, -1, "handle", 0 },
-    { 4624, offsetof(arr_80056230_t, buffer), 1, 4, 5, 4, -1, "buffer", 0 },
-    { 4628, offsetof(arr_80056230_t, buffer_count), 1, 4, 5, 4, -1, "buffer_count", 0 },
-    { 4632, offsetof(arr_80056230_t, request_state), 1, 1, 1, 1, -1, "request_state", 0 },
-    { 4633, offsetof(arr_80056230_t, mode), 1, 1, 1, 1, -1, "mode", 0 },
-    { 4636, offsetof(arr_80056230_t, processed), 1, 4, 5, 4, -1, "processed", 0 },
-    { 4640, offsetof(arr_80056230_t, _pad_0x1220), 4, 1, 11, 1, -1, "_pad_0x1220", 0 },
+    { 4512, offsetof(audio_stream_slots_t, read_count), 1, 2, 3, 2, -1, "read_count", 0 },
+    { 4573, offsetof(audio_stream_slots_t, state), 1, 1, 0, 1, -1, "state", 0 },
+    { 4608, offsetof(audio_stream_slots_t, busy), 1, 1, 1, 1, -1, "busy", 0 },
+    { 4609, offsetof(audio_stream_slots_t, _pad_0x1201), 3, 1, 11, 1, -1, "_pad_0x1201", 0 },
+    { 4612, offsetof(audio_stream_slots_t, option), 1, 1, 1, 1, -1, "option", 0 },
+    { 4616, offsetof(audio_stream_slots_t, rate), 1, 4, 5, 4, -1, "rate", 0 },
+    { 4620, offsetof(audio_stream_slots_t, handle), 1, 4, 4, 4, -1, "handle", 0 },
+    { 4624, offsetof(audio_stream_slots_t, buffer), 1, 4, 5, 4, -1, "buffer", 0 },
+    { 4628, offsetof(audio_stream_slots_t, buffer_count), 1, 4, 5, 4, -1, "buffer_count", 0 },
+    { 4632, offsetof(audio_stream_slots_t, request_state), 1, 1, 1, 1, -1, "request_state", 0 },
+    { 4633, offsetof(audio_stream_slots_t, mode), 1, 1, 1, 1, -1, "mode", 0 },
+    { 4636, offsetof(audio_stream_slots_t, processed), 1, 4, 5, 4, -1, "processed", 0 },
+    { 4640, offsetof(audio_stream_slots_t, _pad_0x1220), 4, 1, 11, 1, -1, "_pad_0x1220", 0 },
     { 0, offsetof(sfx_enable_t, enabled), 1, 1, 0, 1, -1, "enabled", 0 },
     { 0, offsetof(snd_manager_t, running), 1, 1, 0, 1, -1, "running", 0 },
     { 72, offsetof(snd_manager_t, voices_running), 1, 1, 0, 1, -1, "voices_running", 0 },
@@ -27883,8 +27883,8 @@ const NatMember nat_members[] = {
     { 0, offsetof(countdown_corners_t, _pad_0x0), 1, 1, 11, 1, -1, "_pad_0x0", 0 },
     { 8, offsetof(countdown_corners_t, z), 1, 4, 8, 4, -1, "z", 0 },
     { 0, offsetof(c_identity_t, slot_vj_slot), 1, 4, 8, 4, -1, "slot_vj_slot", 0 },
-    { 0, offsetof(arr_80114190_t, slot_vj_slot), 1, 4, 8, 4, -1, "slot_vj_slot", 0 },
-    { 0, offsetof(arr_80114194_t, slot_vj_slot), 1, 4, 8, 4, -1, "slot_vj_slot", 0 },
+    { 0, offsetof(const_f32_0_t, slot_vj_slot), 1, 4, 8, 4, -1, "slot_vj_slot", 0 },
+    { 0, offsetof(const_f32_1_t, slot_vj_slot), 1, 4, 8, 4, -1, "slot_vj_slot", 0 },
     { 0, offsetof(default_view_up_x_t, slot_vj_slot), 1, 4, 8, 4, -1, "slot_vj_slot", 0 },
     { 0, offsetof(default_view_up_y_t, slot_vj_slot), 1, 4, 8, 4, -1, "slot_vj_slot", 0 },
     { 0, offsetof(default_view_pos_t, x), 1, 4, 8, 4, -1, "x", 0 },
@@ -27987,7 +27987,7 @@ const NatMember nat_members[] = {
     { 0, offsetof(speedo_pos_t, _pad_0x0), 8, 1, 11, 1, -1, "_pad_0x0", 0 },
     { 0, offsetof(clock_pos_t, x), 1, 4, 4, 4, -1, "x", 0 },
     { 4, offsetof(clock_pos_t, _pad_0x4), 4, 1, 11, 1, -1, "_pad_0x4", 0 },
-    { 0, offsetof(arr_80115D88_t, x_vj_x), 1, 4, 4, 4, -1, "x_vj_x", 0 },
+    { 0, offsetof(s32_pair_table_t, x_vj_x), 1, 4, 4, 4, -1, "x_vj_x", 0 },
     { 0, offsetof(map_pos_t, x), 1, 4, 4, 4, -1, "x", 0 },
     { 4, offsetof(map_pos_t, _pad_0x4), 4, 1, 11, 1, -1, "_pad_0x4", 0 },
     { 0, offsetof(finish_panel_colors_t, color_a), 1, 4, 8, 4, -1, "color_a", 0 },
@@ -29535,7 +29535,7 @@ const NatMember nat_members[] = {
     { 2, offsetof(battle_ovl_trail_colour_t, b), 1, 1, 1, 1, -1, "b", 0 },
     { 3, offsetof(battle_ovl_trail_colour_t, a), 1, 1, 1, 1, -1, "a", 0 },
     { 0, offsetof(mount_tab_t, _pad_0x0), 12, 1, 11, 1, -1, "_pad_0x0", 0 },
-    { 0, offsetof(battle_ovl_80394EB8_t, default_refire_time), 1, 4, 8, 4, -1, "default_refire_time", 0 },
+    { 0, offsetof(battle_default_refire_t, default_refire_time), 1, 4, 8, 4, -1, "default_refire_time", 0 },
     { 0, offsetof(battle_ovl_t, picktab_armour_timer), 1, 4, 8, 4, -1, "picktab_armour_timer", 0 },
     { 4, offsetof(battle_ovl_t, picktab_shield_timer), 1, 4, 8, 4, -1, "picktab_shield_timer", 0 },
     { 8, offsetof(battle_ovl_t, picktab_slots), 1, 4, 5, 4, -1, "picktab_slots", 0 },
@@ -29681,8 +29681,8 @@ const NatMember nat_members[] = {
     { 8, offsetof(VoiceSlotView, handle), 1, 4, 4, 4, -1, "handle", 0 },
     { 14, offsetof(VoiceSlotView, effect_id), 1, 2, 3, 2, -1, "effect_id", 0 },
     { 16, offsetof(VoiceSlotView, fx_handle), 1, 4, 4, 4, -1, "fx_handle", 0 },
-    { 0, offsetof(unk_8038A3E0_t, magic), 1, 4, 5, 4, -1, "magic", 0 },
-    { 0, offsetof(unk_807B8480_t, magic), 1, 4, 5, 4, -1, "magic", 0 },
+    { 0, offsetof(overlay_magic_0_t, magic), 1, 4, 5, 4, -1, "magic", 0 },
+    { 0, offsetof(overlay_magic_1_t, magic), 1, 4, 5, 4, -1, "magic", 0 },
     { 0, offsetof(os_vi_context_curr_t, state), 1, 2, 3, 2, -1, "state", 0 },
     { 2, offsetof(os_vi_context_curr_t, retrace_count), 1, 2, 3, 2, -1, "retrace_count", 0 },
     { 4, offsetof(os_vi_context_curr_t, framep), 1, 4, 5, 4, -1, "framep", 0 },
@@ -29690,89 +29690,89 @@ const NatMember nat_members[] = {
     { 12, offsetof(os_vi_context_curr_t, control), 1, 4, 5, 4, -1, "control", 0 },
     { 16, offsetof(os_vi_context_curr_t, msgq), 1, 4, 5, 4, -1, "msgq", 0 },
     { 20, offsetof(os_vi_context_curr_t, msg), 1, 4, 5, 4, -1, "msg", 0 },
-    { 0, offsetof(msg_queue_8002ECC0_t, fullqueue), 1, 4, 5, 4, -1, "fullqueue", 0 },
-    { 4, offsetof(msg_queue_8002ECC0_t, valid_count), 1, 4, 4, 4, -1, "valid_count", 0 },
-    { 8, offsetof(msg_queue_8002ECC0_t, first), 1, 4, 4, 4, -1, "first", 0 },
-    { 16, offsetof(msg_queue_8002ECC0_t, msg), 1, 4, 5, 4, -1, "msg", 0 },
-    { 0, offsetof(msg_queue_8002ECF8_t, fullqueue), 1, 4, 5, 4, -1, "fullqueue", 0 },
-    { 4, offsetof(msg_queue_8002ECF8_t, valid_count), 1, 4, 4, 4, -1, "valid_count", 0 },
-    { 8, offsetof(msg_queue_8002ECF8_t, first), 1, 4, 4, 4, -1, "first", 0 },
-    { 16, offsetof(msg_queue_8002ECF8_t, msg), 1, 4, 5, 4, -1, "msg", 0 },
-    { 0, offsetof(msg_queue_8002F190_t, fullqueue), 1, 4, 5, 4, -1, "fullqueue", 0 },
-    { 4, offsetof(msg_queue_8002F190_t, valid_count), 1, 4, 4, 4, -1, "valid_count", 0 },
-    { 8, offsetof(msg_queue_8002F190_t, first), 1, 4, 4, 4, -1, "first", 0 },
-    { 16, offsetof(msg_queue_8002F190_t, msg), 1, 4, 5, 4, -1, "msg", 0 },
-    { 0, offsetof(os_thread_800344E0_t, priority), 1, 4, 4, 4, -1, "priority", 0 },
-    { 4, offsetof(os_thread_800344E0_t, queue), 1, 4, 5, 4, -1, "queue", 0 },
-    { 8, offsetof(os_thread_800344E0_t, tlnext), 1, 4, 5, 4, -1, "tlnext", 0 },
-    { 12, offsetof(os_thread_800344E0_t, state), 1, 2, 3, 2, -1, "state", 0 },
-    { 14, offsetof(os_thread_800344E0_t, flags), 1, 2, 3, 2, -1, "flags", 0 },
-    { 16, offsetof(os_thread_800344E0_t, id), 1, 4, 4, 4, -1, "id", 0 },
-    { 20, offsetof(os_thread_800344E0_t, fp), 1, 4, 5, 4, -1, "fp", 0 },
-    { 0, offsetof(os_thread_80034690_t, priority), 1, 4, 4, 4, -1, "priority", 0 },
-    { 4, offsetof(os_thread_80034690_t, queue), 1, 4, 5, 4, -1, "queue", 0 },
-    { 8, offsetof(os_thread_80034690_t, tlnext), 1, 4, 5, 4, -1, "tlnext", 0 },
-    { 12, offsetof(os_thread_80034690_t, state), 1, 2, 3, 2, -1, "state", 0 },
-    { 14, offsetof(os_thread_80034690_t, flags), 1, 2, 3, 2, -1, "flags", 0 },
-    { 16, offsetof(os_thread_80034690_t, id), 1, 4, 4, 4, -1, "id", 0 },
-    { 20, offsetof(os_thread_80034690_t, fp), 1, 4, 5, 4, -1, "fp", 0 },
-    { 0, offsetof(os_thread_80034840_t, priority), 1, 4, 4, 4, -1, "priority", 0 },
-    { 4, offsetof(os_thread_80034840_t, queue), 1, 4, 5, 4, -1, "queue", 0 },
-    { 8, offsetof(os_thread_80034840_t, tlnext), 1, 4, 5, 4, -1, "tlnext", 0 },
-    { 12, offsetof(os_thread_80034840_t, state), 1, 2, 3, 2, -1, "state", 0 },
-    { 14, offsetof(os_thread_80034840_t, flags), 1, 2, 3, 2, -1, "flags", 0 },
-    { 16, offsetof(os_thread_80034840_t, id), 1, 4, 4, 4, -1, "id", 0 },
-    { 20, offsetof(os_thread_80034840_t, fp), 1, 4, 5, 4, -1, "fp", 0 },
-    { 0, offsetof(os_thread_800349F0_t, priority), 1, 4, 4, 4, -1, "priority", 0 },
-    { 4, offsetof(os_thread_800349F0_t, queue), 1, 4, 5, 4, -1, "queue", 0 },
-    { 8, offsetof(os_thread_800349F0_t, tlnext), 1, 4, 5, 4, -1, "tlnext", 0 },
-    { 12, offsetof(os_thread_800349F0_t, state), 1, 2, 3, 2, -1, "state", 0 },
-    { 14, offsetof(os_thread_800349F0_t, flags), 1, 2, 3, 2, -1, "flags", 0 },
-    { 16, offsetof(os_thread_800349F0_t, id), 1, 4, 4, 4, -1, "id", 0 },
-    { 20, offsetof(os_thread_800349F0_t, fp), 1, 4, 5, 4, -1, "fp", 0 },
-    { 0, offsetof(os_thread_80034BA0_t, priority), 1, 4, 4, 4, -1, "priority", 0 },
-    { 4, offsetof(os_thread_80034BA0_t, queue), 1, 4, 5, 4, -1, "queue", 0 },
-    { 8, offsetof(os_thread_80034BA0_t, tlnext), 1, 4, 5, 4, -1, "tlnext", 0 },
-    { 12, offsetof(os_thread_80034BA0_t, state), 1, 2, 3, 2, -1, "state", 0 },
-    { 14, offsetof(os_thread_80034BA0_t, flags), 1, 2, 3, 2, -1, "flags", 0 },
-    { 16, offsetof(os_thread_80034BA0_t, id), 1, 4, 4, 4, -1, "id", 0 },
-    { 20, offsetof(os_thread_80034BA0_t, fp), 1, 4, 5, 4, -1, "fp", 0 },
-    { 0, offsetof(os_thread_80034D50_t, priority), 1, 4, 4, 4, -1, "priority", 0 },
-    { 4, offsetof(os_thread_80034D50_t, queue), 1, 4, 5, 4, -1, "queue", 0 },
-    { 8, offsetof(os_thread_80034D50_t, tlnext), 1, 4, 5, 4, -1, "tlnext", 0 },
-    { 12, offsetof(os_thread_80034D50_t, state), 1, 2, 3, 2, -1, "state", 0 },
-    { 14, offsetof(os_thread_80034D50_t, flags), 1, 2, 3, 2, -1, "flags", 0 },
-    { 16, offsetof(os_thread_80034D50_t, id), 1, 4, 4, 4, -1, "id", 0 },
-    { 20, offsetof(os_thread_80034D50_t, fp), 1, 4, 5, 4, -1, "fp", 0 },
-    { 0, offsetof(os_thread_80034F00_t, priority), 1, 4, 4, 4, -1, "priority", 0 },
-    { 4, offsetof(os_thread_80034F00_t, queue), 1, 4, 5, 4, -1, "queue", 0 },
-    { 8, offsetof(os_thread_80034F00_t, tlnext), 1, 4, 5, 4, -1, "tlnext", 0 },
-    { 12, offsetof(os_thread_80034F00_t, state), 1, 2, 3, 2, -1, "state", 0 },
-    { 14, offsetof(os_thread_80034F00_t, flags), 1, 2, 3, 2, -1, "flags", 0 },
-    { 16, offsetof(os_thread_80034F00_t, id), 1, 4, 4, 4, -1, "id", 0 },
-    { 20, offsetof(os_thread_80034F00_t, fp), 1, 4, 5, 4, -1, "fp", 0 },
-    { 0, offsetof(os_thread_800350B0_t, priority), 1, 4, 4, 4, -1, "priority", 0 },
-    { 4, offsetof(os_thread_800350B0_t, queue), 1, 4, 5, 4, -1, "queue", 0 },
-    { 8, offsetof(os_thread_800350B0_t, tlnext), 1, 4, 5, 4, -1, "tlnext", 0 },
-    { 12, offsetof(os_thread_800350B0_t, state), 1, 2, 3, 2, -1, "state", 0 },
-    { 14, offsetof(os_thread_800350B0_t, flags), 1, 2, 3, 2, -1, "flags", 0 },
-    { 16, offsetof(os_thread_800350B0_t, id), 1, 4, 4, 4, -1, "id", 0 },
-    { 20, offsetof(os_thread_800350B0_t, fp), 1, 4, 5, 4, -1, "fp", 0 },
-    { 0, offsetof(os_thread_80035260_t, priority), 1, 4, 4, 4, -1, "priority", 0 },
-    { 4, offsetof(os_thread_80035260_t, queue), 1, 4, 5, 4, -1, "queue", 0 },
-    { 8, offsetof(os_thread_80035260_t, tlnext), 1, 4, 5, 4, -1, "tlnext", 0 },
-    { 12, offsetof(os_thread_80035260_t, state), 1, 2, 3, 2, -1, "state", 0 },
-    { 14, offsetof(os_thread_80035260_t, flags), 1, 2, 3, 2, -1, "flags", 0 },
-    { 16, offsetof(os_thread_80035260_t, id), 1, 4, 4, 4, -1, "id", 0 },
-    { 20, offsetof(os_thread_80035260_t, fp), 1, 4, 5, 4, -1, "fp", 0 },
-    { 0, offsetof(msg_queue_80035410_t, fullqueue), 1, 4, 5, 4, -1, "fullqueue", 0 },
-    { 16, offsetof(msg_queue_80035410_t, msg), 1, 4, 5, 4, -1, "msg", 0 },
-    { 0, offsetof(msg_queue_80035428_t, fullqueue), 1, 4, 5, 4, -1, "fullqueue", 0 },
-    { 16, offsetof(msg_queue_80035428_t, msg), 1, 4, 5, 4, -1, "msg", 0 },
-    { 0, offsetof(msg_queue_80035440_t, fullqueue), 1, 4, 5, 4, -1, "fullqueue", 0 },
-    { 4, offsetof(msg_queue_80035440_t, valid_count), 1, 4, 4, 4, -1, "valid_count", 0 },
-    { 8, offsetof(msg_queue_80035440_t, first), 1, 4, 4, 4, -1, "first", 0 },
-    { 16, offsetof(msg_queue_80035440_t, msg), 1, 4, 5, 4, -1, "msg", 0 },
+    { 0, offsetof(queue_record_0_t, fullqueue), 1, 4, 5, 4, -1, "fullqueue", 0 },
+    { 4, offsetof(queue_record_0_t, valid_count), 1, 4, 4, 4, -1, "valid_count", 0 },
+    { 8, offsetof(queue_record_0_t, first), 1, 4, 4, 4, -1, "first", 0 },
+    { 16, offsetof(queue_record_0_t, msg), 1, 4, 5, 4, -1, "msg", 0 },
+    { 0, offsetof(queue_record_1_t, fullqueue), 1, 4, 5, 4, -1, "fullqueue", 0 },
+    { 4, offsetof(queue_record_1_t, valid_count), 1, 4, 4, 4, -1, "valid_count", 0 },
+    { 8, offsetof(queue_record_1_t, first), 1, 4, 4, 4, -1, "first", 0 },
+    { 16, offsetof(queue_record_1_t, msg), 1, 4, 5, 4, -1, "msg", 0 },
+    { 0, offsetof(decompress_lock_queue_t, fullqueue), 1, 4, 5, 4, -1, "fullqueue", 0 },
+    { 4, offsetof(decompress_lock_queue_t, valid_count), 1, 4, 4, 4, -1, "valid_count", 0 },
+    { 8, offsetof(decompress_lock_queue_t, first), 1, 4, 4, 4, -1, "first", 0 },
+    { 16, offsetof(decompress_lock_queue_t, msg), 1, 4, 5, 4, -1, "msg", 0 },
+    { 0, offsetof(thread_record_0_t, priority), 1, 4, 4, 4, -1, "priority", 0 },
+    { 4, offsetof(thread_record_0_t, queue), 1, 4, 5, 4, -1, "queue", 0 },
+    { 8, offsetof(thread_record_0_t, tlnext), 1, 4, 5, 4, -1, "tlnext", 0 },
+    { 12, offsetof(thread_record_0_t, state), 1, 2, 3, 2, -1, "state", 0 },
+    { 14, offsetof(thread_record_0_t, flags), 1, 2, 3, 2, -1, "flags", 0 },
+    { 16, offsetof(thread_record_0_t, id), 1, 4, 4, 4, -1, "id", 0 },
+    { 20, offsetof(thread_record_0_t, fp), 1, 4, 5, 4, -1, "fp", 0 },
+    { 0, offsetof(thread_record_1_t, priority), 1, 4, 4, 4, -1, "priority", 0 },
+    { 4, offsetof(thread_record_1_t, queue), 1, 4, 5, 4, -1, "queue", 0 },
+    { 8, offsetof(thread_record_1_t, tlnext), 1, 4, 5, 4, -1, "tlnext", 0 },
+    { 12, offsetof(thread_record_1_t, state), 1, 2, 3, 2, -1, "state", 0 },
+    { 14, offsetof(thread_record_1_t, flags), 1, 2, 3, 2, -1, "flags", 0 },
+    { 16, offsetof(thread_record_1_t, id), 1, 4, 4, 4, -1, "id", 0 },
+    { 20, offsetof(thread_record_1_t, fp), 1, 4, 5, 4, -1, "fp", 0 },
+    { 0, offsetof(game_thread_record_t, priority), 1, 4, 4, 4, -1, "priority", 0 },
+    { 4, offsetof(game_thread_record_t, queue), 1, 4, 5, 4, -1, "queue", 0 },
+    { 8, offsetof(game_thread_record_t, tlnext), 1, 4, 5, 4, -1, "tlnext", 0 },
+    { 12, offsetof(game_thread_record_t, state), 1, 2, 3, 2, -1, "state", 0 },
+    { 14, offsetof(game_thread_record_t, flags), 1, 2, 3, 2, -1, "flags", 0 },
+    { 16, offsetof(game_thread_record_t, id), 1, 4, 4, 4, -1, "id", 0 },
+    { 20, offsetof(game_thread_record_t, fp), 1, 4, 5, 4, -1, "fp", 0 },
+    { 0, offsetof(thread_record_3_t, priority), 1, 4, 4, 4, -1, "priority", 0 },
+    { 4, offsetof(thread_record_3_t, queue), 1, 4, 5, 4, -1, "queue", 0 },
+    { 8, offsetof(thread_record_3_t, tlnext), 1, 4, 5, 4, -1, "tlnext", 0 },
+    { 12, offsetof(thread_record_3_t, state), 1, 2, 3, 2, -1, "state", 0 },
+    { 14, offsetof(thread_record_3_t, flags), 1, 2, 3, 2, -1, "flags", 0 },
+    { 16, offsetof(thread_record_3_t, id), 1, 4, 4, 4, -1, "id", 0 },
+    { 20, offsetof(thread_record_3_t, fp), 1, 4, 5, 4, -1, "fp", 0 },
+    { 0, offsetof(thread_record_4_t, priority), 1, 4, 4, 4, -1, "priority", 0 },
+    { 4, offsetof(thread_record_4_t, queue), 1, 4, 5, 4, -1, "queue", 0 },
+    { 8, offsetof(thread_record_4_t, tlnext), 1, 4, 5, 4, -1, "tlnext", 0 },
+    { 12, offsetof(thread_record_4_t, state), 1, 2, 3, 2, -1, "state", 0 },
+    { 14, offsetof(thread_record_4_t, flags), 1, 2, 3, 2, -1, "flags", 0 },
+    { 16, offsetof(thread_record_4_t, id), 1, 4, 4, 4, -1, "id", 0 },
+    { 20, offsetof(thread_record_4_t, fp), 1, 4, 5, 4, -1, "fp", 0 },
+    { 0, offsetof(thread_record_5_t, priority), 1, 4, 4, 4, -1, "priority", 0 },
+    { 4, offsetof(thread_record_5_t, queue), 1, 4, 5, 4, -1, "queue", 0 },
+    { 8, offsetof(thread_record_5_t, tlnext), 1, 4, 5, 4, -1, "tlnext", 0 },
+    { 12, offsetof(thread_record_5_t, state), 1, 2, 3, 2, -1, "state", 0 },
+    { 14, offsetof(thread_record_5_t, flags), 1, 2, 3, 2, -1, "flags", 0 },
+    { 16, offsetof(thread_record_5_t, id), 1, 4, 4, 4, -1, "id", 0 },
+    { 20, offsetof(thread_record_5_t, fp), 1, 4, 5, 4, -1, "fp", 0 },
+    { 0, offsetof(sound_cmd_thread_record_t, priority), 1, 4, 4, 4, -1, "priority", 0 },
+    { 4, offsetof(sound_cmd_thread_record_t, queue), 1, 4, 5, 4, -1, "queue", 0 },
+    { 8, offsetof(sound_cmd_thread_record_t, tlnext), 1, 4, 5, 4, -1, "tlnext", 0 },
+    { 12, offsetof(sound_cmd_thread_record_t, state), 1, 2, 3, 2, -1, "state", 0 },
+    { 14, offsetof(sound_cmd_thread_record_t, flags), 1, 2, 3, 2, -1, "flags", 0 },
+    { 16, offsetof(sound_cmd_thread_record_t, id), 1, 4, 4, 4, -1, "id", 0 },
+    { 20, offsetof(sound_cmd_thread_record_t, fp), 1, 4, 5, 4, -1, "fp", 0 },
+    { 0, offsetof(audio_thread_record_t, priority), 1, 4, 4, 4, -1, "priority", 0 },
+    { 4, offsetof(audio_thread_record_t, queue), 1, 4, 5, 4, -1, "queue", 0 },
+    { 8, offsetof(audio_thread_record_t, tlnext), 1, 4, 5, 4, -1, "tlnext", 0 },
+    { 12, offsetof(audio_thread_record_t, state), 1, 2, 3, 2, -1, "state", 0 },
+    { 14, offsetof(audio_thread_record_t, flags), 1, 2, 3, 2, -1, "flags", 0 },
+    { 16, offsetof(audio_thread_record_t, id), 1, 4, 4, 4, -1, "id", 0 },
+    { 20, offsetof(audio_thread_record_t, fp), 1, 4, 5, 4, -1, "fp", 0 },
+    { 0, offsetof(dma_thread_record_t, priority), 1, 4, 4, 4, -1, "priority", 0 },
+    { 4, offsetof(dma_thread_record_t, queue), 1, 4, 5, 4, -1, "queue", 0 },
+    { 8, offsetof(dma_thread_record_t, tlnext), 1, 4, 5, 4, -1, "tlnext", 0 },
+    { 12, offsetof(dma_thread_record_t, state), 1, 2, 3, 2, -1, "state", 0 },
+    { 14, offsetof(dma_thread_record_t, flags), 1, 2, 3, 2, -1, "flags", 0 },
+    { 16, offsetof(dma_thread_record_t, id), 1, 4, 4, 4, -1, "id", 0 },
+    { 20, offsetof(dma_thread_record_t, fp), 1, 4, 5, 4, -1, "fp", 0 },
+    { 0, offsetof(queue_record_2_t, fullqueue), 1, 4, 5, 4, -1, "fullqueue", 0 },
+    { 16, offsetof(queue_record_2_t, msg), 1, 4, 5, 4, -1, "msg", 0 },
+    { 0, offsetof(queue_record_3_t, fullqueue), 1, 4, 5, 4, -1, "fullqueue", 0 },
+    { 16, offsetof(queue_record_3_t, msg), 1, 4, 5, 4, -1, "msg", 0 },
+    { 0, offsetof(loader_idle_queue_t, fullqueue), 1, 4, 5, 4, -1, "fullqueue", 0 },
+    { 4, offsetof(loader_idle_queue_t, valid_count), 1, 4, 4, 4, -1, "valid_count", 0 },
+    { 8, offsetof(loader_idle_queue_t, first), 1, 4, 4, 4, -1, "first", 0 },
+    { 16, offsetof(loader_idle_queue_t, msg), 1, 4, 5, 4, -1, "msg", 0 },
     { 0, offsetof(circuit_placed_t, item1), 1, 1, 0, 1, -1, "item1", 0 },
     { 1, offsetof(circuit_placed_t, item2), 1, 1, 0, 1, -1, "item2", 0 },
     { 2, offsetof(circuit_placed_t, item3), 1, 1, 0, 1, -1, "item3", 0 },
@@ -29786,23 +29786,23 @@ const NatMember nat_members[] = {
     { 0, offsetof(default_view_target_t, x), 1, 4, 8, 4, -1, "x", 0 },
     { 4, offsetof(default_view_target_t, y), 1, 4, 8, 4, -1, "y", 0 },
     { 8, offsetof(default_view_target_t, z), 1, 4, 8, 4, -1, "z", 0 },
-    { 0, offsetof(unk_80161438_t, type), 1, 2, 3, 2, -1, "type", 0 },
-    { 2, offsetof(unk_80161438_t, pri), 1, 1, 1, 1, -1, "pri", 0 },
-    { 4, offsetof(unk_80161438_t, mq), 1, 4, 5, 4, -1, "mq", 0 },
-    { 8, offsetof(unk_80161438_t, dram_addr), 1, 4, 5, 4, -1, "dram_addr", 0 },
-    { 12, offsetof(unk_80161438_t, dev_addr), 1, 4, 5, 4, -1, "dev_addr", 0 },
-    { 16, offsetof(unk_80161438_t, size), 1, 4, 5, 4, -1, "size", 0 },
-    { 20, offsetof(unk_80161438_t, _pad_0x14), 4, 1, 11, 1, -1, "_pad_0x14", 0 },
-    { 0, offsetof(heap_80006814_12000, _pad_0x0), 4, 1, 11, 1, -1, "_pad_0x0", 0 },
-    { 0, offsetof(heap_80097798_1088, _pad_0x0), 1, 4, 5, 4, -1, "_pad_0x0", 0 },
-    { 4, offsetof(heap_80097798_1088, _pad_0x4), 1, 1, 11, 1, -1, "_pad_0x4", 0 },
-    { 6, offsetof(heap_80097798_1088, fixed_width), 1, 1, 1, 1, -1, "fixed_width", 0 },
-    { 7, offsetof(heap_80097798_1088, space_width), 1, 1, 1, 1, -1, "space_width", 0 },
-    { 8, offsetof(heap_80097798_1088, char_gap), 1, 1, 1, 1, -1, "char_gap", 0 },
-    { 9, offsetof(heap_80097798_1088, monospace), 1, 1, 1, 1, -1, "monospace", 0 },
-    { 10, offsetof(heap_80097798_1088, kerning), 1, 1, 1, 1, -1, "kerning", 0 },
-    { 11, offsetof(heap_80097798_1088, _pad_0xB), 1, 1, 11, 1, -1, "_pad_0xB", 0 },
-    { 12, offsetof(heap_80097798_1088, table_count), 1, 1, 1, 1, -1, "table_count", 0 },
+    { 0, offsetof(pi_io_message_t, type), 1, 2, 3, 2, -1, "type", 0 },
+    { 2, offsetof(pi_io_message_t, pri), 1, 1, 1, 1, -1, "pri", 0 },
+    { 4, offsetof(pi_io_message_t, mq), 1, 4, 5, 4, -1, "mq", 0 },
+    { 8, offsetof(pi_io_message_t, dram_addr), 1, 4, 5, 4, -1, "dram_addr", 0 },
+    { 12, offsetof(pi_io_message_t, dev_addr), 1, 4, 5, 4, -1, "dev_addr", 0 },
+    { 16, offsetof(pi_io_message_t, size), 1, 4, 5, 4, -1, "size", 0 },
+    { 20, offsetof(pi_io_message_t, _pad_0x14), 4, 1, 11, 1, -1, "_pad_0x14", 0 },
+    { 0, offsetof(HeapRecord12000, _pad_0x0), 4, 1, 11, 1, -1, "_pad_0x0", 0 },
+    { 0, offsetof(FontRecord, _pad_0x0), 1, 4, 5, 4, -1, "_pad_0x0", 0 },
+    { 4, offsetof(FontRecord, _pad_0x4), 1, 1, 11, 1, -1, "_pad_0x4", 0 },
+    { 6, offsetof(FontRecord, fixed_width), 1, 1, 1, 1, -1, "fixed_width", 0 },
+    { 7, offsetof(FontRecord, space_width), 1, 1, 1, 1, -1, "space_width", 0 },
+    { 8, offsetof(FontRecord, char_gap), 1, 1, 1, 1, -1, "char_gap", 0 },
+    { 9, offsetof(FontRecord, monospace), 1, 1, 1, 1, -1, "monospace", 0 },
+    { 10, offsetof(FontRecord, kerning), 1, 1, 1, 1, -1, "kerning", 0 },
+    { 11, offsetof(FontRecord, _pad_0xB), 1, 1, 11, 1, -1, "_pad_0xB", 0 },
+    { 12, offsetof(FontRecord, table_count), 1, 1, 1, 1, -1, "table_count", 0 },
     { 0, offsetof(VenueSceneBlock, _pad_0x0), 16, 1, 11, 1, -1, "_pad_0x0", 0 },
     { 16, offsetof(VenueSceneBlock, flags_s32), 1, 4, 4, 4, -1, "flags_s32", 0 },
     { 20, offsetof(VenueSceneBlock, _pad_0x14), 1, 4, 8, 4, -1, "_pad_0x14", 0 },
@@ -29812,48 +29812,48 @@ const NatMember nat_members[] = {
     { 56, offsetof(VenueSceneBlock, duration), 1, 4, 8, 4, -1, "duration", 0 },
     { 60, offsetof(VenueSceneBlock, start_value), 1, 4, 8, 4, -1, "start_value", 0 },
     { 64, offsetof(VenueSceneBlock, key_flags), 1, 4, 5, 4, -1, "key_flags", 0 },
-    { 0, offsetof(heap_80097798_1248, pos_x), 1, 2, 2, 2, -1, "pos_x", 0 },
-    { 2, offsetof(heap_80097798_1248, pos_y), 1, 2, 2, 2, -1, "pos_y", 0 },
-    { 4, offsetof(heap_80097798_1248, pos_z), 1, 2, 2, 2, -1, "pos_z", 0 },
-    { 6, offsetof(heap_80097798_1248, _pad_0x6), 6, 1, 11, 1, -1, "_pad_0x6", 0 },
-    { 0, offsetof(heap_80097798_12544, next_offset), 1, 4, 5, 4, -1, "next_offset", 0 },
-    { 4, offsetof(heap_80097798_12544, id), 1, 2, 3, 2, -1, "id", 0 },
-    { 6, offsetof(heap_80097798_12544, release), 1, 2, 3, 2, -1, "release", 0 },
-    { 0, offsetof(heap_80097798_12864, _pad_0x0), 1, 4, 5, 4, -1, "_pad_0x0", 0 },
-    { 40, offsetof(heap_80097798_12864, _pad_0x28), 2, 1, 11, 1, -1, "_pad_0x28", 0 },
-    { 42, offsetof(heap_80097798_12864, str_idx_2a), 1, 2, 3, 2, -1, "str_idx_2a", 0 },
-    { 44, offsetof(heap_80097798_12864, str_idx_2c), 1, 2, 3, 2, -1, "str_idx_2c", 0 },
-    { 48, offsetof(heap_80097798_12864, _pad_0x30), 8, 1, 11, 1, -1, "_pad_0x30", 0 },
-    { 74, offsetof(heap_80097798_12864, str_idx_4a), 1, 2, 3, 2, -1, "str_idx_4a", 0 },
-    { 78, offsetof(heap_80097798_12864, str_idx_4e), 1, 2, 3, 2, -1, "str_idx_4e", 0 },
-    { 80, offsetof(heap_80097798_12864, _pad_0x50), 2, 1, 11, 1, -1, "_pad_0x50", 0 },
-    { 88, offsetof(heap_80097798_12864, _pad_0x58), 1, 4, 5, 4, -1, "_pad_0x58", 0 },
-    { 108, offsetof(heap_80097798_12864, str_idx_6c), 1, 2, 3, 2, -1, "str_idx_6c", 0 },
-    { 110, offsetof(heap_80097798_12864, str_idx_6e), 1, 2, 3, 2, -1, "str_idx_6e", 0 },
-    { 112, offsetof(heap_80097798_12864, _pad_0x70), 48, 1, 11, 1, -1, "_pad_0x70", 0 },
-    { 204, offsetof(heap_80097798_12864, str_cc), 1, 4, 5, 4, -1, "str_cc", 0 },
-    { 208, offsetof(heap_80097798_12864, str_d0), 1, 4, 5, 4, -1, "str_d0", 0 },
-    { 212, offsetof(heap_80097798_12864, _pad_0xD4), 4, 1, 11, 1, -1, "_pad_0xD4", 0 },
-    { 216, offsetof(heap_80097798_12864, str_d8), 1, 4, 5, 4, -1, "str_d8", 0 },
-    { 252, offsetof(heap_80097798_12864, str_fc), 1, 4, 5, 4, -1, "str_fc", 0 },
-    { 344, offsetof(heap_80097798_12864, _pad_0x158), 260, 1, 11, 1, -1, "_pad_0x158", 0 },
-    { 604, offsetof(heap_80097798_12864, str_25c), 1, 4, 5, 4, -1, "str_25c", 0 },
-    { 608, offsetof(heap_80097798_12864, _pad_0x260), 72, 1, 11, 1, -1, "_pad_0x260", 0 },
-    { 684, offsetof(heap_80097798_12864, str_2ac), 1, 4, 5, 4, -1, "str_2ac", 0 },
-    { 820, offsetof(heap_80097798_12864, _pad_0x334), 4, 1, 11, 1, -1, "_pad_0x334", 0 },
-    { 824, offsetof(heap_80097798_12864, tempo), 1, 4, 4, 4, -1, "tempo", 0 },
-    { 832, offsetof(heap_80097798_12864, _pad_0x340), 24, 1, 11, 1, -1, "_pad_0x340", 0 },
-    { 860, offsetof(heap_80097798_12864, str_35c), 1, 4, 5, 4, -1, "str_35c", 0 },
-    { 864, offsetof(heap_80097798_12864, _pad_0x360), 60, 1, 11, 1, -1, "_pad_0x360", 0 },
-    { 936, offsetof(heap_80097798_12864, str_3a8), 1, 4, 5, 4, -1, "str_3a8", 0 },
-    { 940, offsetof(heap_80097798_12864, str_3ac), 1, 4, 5, 4, -1, "str_3ac", 0 },
-    { 944, offsetof(heap_80097798_12864, str_3b0), 1, 4, 5, 4, -1, "str_3b0", 0 },
-    { 2, offsetof(heap_80097798_157728, flags), 1, 2, 3, 2, -1, "flags", 0 },
-    { 0, offsetof(heap_80097798_160512, tag), 1, 2, 3, 2, -1, "tag", 0 },
-    { 2, offsetof(heap_80097798_160512, matrix), 1, 2, 3, 2, -1, "matrix", 0 },
-    { 6, offsetof(heap_80097798_160512, _pad_0x6), 2, 1, 11, 1, -1, "_pad_0x6", 0 },
-    { 22, offsetof(heap_80097798_160512, point), 1, 2, 3, 2, -1, "point", 0 },
-    { 30, offsetof(heap_80097798_160512, frac), 1, 2, 3, 2, -1, "frac", 0 },
+    { 0, offsetof(HeapRecord1248, pos_x), 1, 2, 2, 2, -1, "pos_x", 0 },
+    { 2, offsetof(HeapRecord1248, pos_y), 1, 2, 2, 2, -1, "pos_y", 0 },
+    { 4, offsetof(HeapRecord1248, pos_z), 1, 2, 2, 2, -1, "pos_z", 0 },
+    { 6, offsetof(HeapRecord1248, _pad_0x6), 6, 1, 11, 1, -1, "_pad_0x6", 0 },
+    { 0, offsetof(HeapRecord12544, next_offset), 1, 4, 5, 4, -1, "next_offset", 0 },
+    { 4, offsetof(HeapRecord12544, id), 1, 2, 3, 2, -1, "id", 0 },
+    { 6, offsetof(HeapRecord12544, release), 1, 2, 3, 2, -1, "release", 0 },
+    { 0, offsetof(HeapRecord12864, _pad_0x0), 1, 4, 5, 4, -1, "_pad_0x0", 0 },
+    { 40, offsetof(HeapRecord12864, _pad_0x28), 2, 1, 11, 1, -1, "_pad_0x28", 0 },
+    { 42, offsetof(HeapRecord12864, str_idx_2a), 1, 2, 3, 2, -1, "str_idx_2a", 0 },
+    { 44, offsetof(HeapRecord12864, str_idx_2c), 1, 2, 3, 2, -1, "str_idx_2c", 0 },
+    { 48, offsetof(HeapRecord12864, _pad_0x30), 8, 1, 11, 1, -1, "_pad_0x30", 0 },
+    { 74, offsetof(HeapRecord12864, str_idx_4a), 1, 2, 3, 2, -1, "str_idx_4a", 0 },
+    { 78, offsetof(HeapRecord12864, str_idx_4e), 1, 2, 3, 2, -1, "str_idx_4e", 0 },
+    { 80, offsetof(HeapRecord12864, _pad_0x50), 2, 1, 11, 1, -1, "_pad_0x50", 0 },
+    { 88, offsetof(HeapRecord12864, _pad_0x58), 1, 4, 5, 4, -1, "_pad_0x58", 0 },
+    { 108, offsetof(HeapRecord12864, str_idx_6c), 1, 2, 3, 2, -1, "str_idx_6c", 0 },
+    { 110, offsetof(HeapRecord12864, str_idx_6e), 1, 2, 3, 2, -1, "str_idx_6e", 0 },
+    { 112, offsetof(HeapRecord12864, _pad_0x70), 48, 1, 11, 1, -1, "_pad_0x70", 0 },
+    { 204, offsetof(HeapRecord12864, str_cc), 1, 4, 5, 4, -1, "str_cc", 0 },
+    { 208, offsetof(HeapRecord12864, str_d0), 1, 4, 5, 4, -1, "str_d0", 0 },
+    { 212, offsetof(HeapRecord12864, _pad_0xD4), 4, 1, 11, 1, -1, "_pad_0xD4", 0 },
+    { 216, offsetof(HeapRecord12864, str_d8), 1, 4, 5, 4, -1, "str_d8", 0 },
+    { 252, offsetof(HeapRecord12864, str_fc), 1, 4, 5, 4, -1, "str_fc", 0 },
+    { 344, offsetof(HeapRecord12864, _pad_0x158), 260, 1, 11, 1, -1, "_pad_0x158", 0 },
+    { 604, offsetof(HeapRecord12864, str_25c), 1, 4, 5, 4, -1, "str_25c", 0 },
+    { 608, offsetof(HeapRecord12864, _pad_0x260), 72, 1, 11, 1, -1, "_pad_0x260", 0 },
+    { 684, offsetof(HeapRecord12864, str_2ac), 1, 4, 5, 4, -1, "str_2ac", 0 },
+    { 820, offsetof(HeapRecord12864, _pad_0x334), 4, 1, 11, 1, -1, "_pad_0x334", 0 },
+    { 824, offsetof(HeapRecord12864, tempo), 1, 4, 4, 4, -1, "tempo", 0 },
+    { 832, offsetof(HeapRecord12864, _pad_0x340), 24, 1, 11, 1, -1, "_pad_0x340", 0 },
+    { 860, offsetof(HeapRecord12864, str_35c), 1, 4, 5, 4, -1, "str_35c", 0 },
+    { 864, offsetof(HeapRecord12864, _pad_0x360), 60, 1, 11, 1, -1, "_pad_0x360", 0 },
+    { 936, offsetof(HeapRecord12864, str_3a8), 1, 4, 5, 4, -1, "str_3a8", 0 },
+    { 940, offsetof(HeapRecord12864, str_3ac), 1, 4, 5, 4, -1, "str_3ac", 0 },
+    { 944, offsetof(HeapRecord12864, str_3b0), 1, 4, 5, 4, -1, "str_3b0", 0 },
+    { 2, offsetof(HeapRecord157728, flags), 1, 2, 3, 2, -1, "flags", 0 },
+    { 0, offsetof(HeapRecord160512, tag), 1, 2, 3, 2, -1, "tag", 0 },
+    { 2, offsetof(HeapRecord160512, matrix), 1, 2, 3, 2, -1, "matrix", 0 },
+    { 6, offsetof(HeapRecord160512, _pad_0x6), 2, 1, 11, 1, -1, "_pad_0x6", 0 },
+    { 22, offsetof(HeapRecord160512, point), 1, 2, 3, 2, -1, "point", 0 },
+    { 30, offsetof(HeapRecord160512, frac), 1, 2, 3, 2, -1, "frac", 0 },
     { 0, offsetof(BlitTexture, _pad_0x0), 1, 1, 11, 1, -1, "_pad_0x0", 0 },
     { 16, offsetof(BlitTexture, width), 1, 2, 3, 2, -1, "width", 0 },
     { 18, offsetof(BlitTexture, height), 1, 2, 3, 2, -1, "height", 0 },
@@ -29872,36 +29872,36 @@ const NatMember nat_members[] = {
     { 68, offsetof(PlacementKeyBlock, sibling), 1, 2, 2, 2, -1, "sibling", 0 },
     { 70, offsetof(PlacementKeyBlock, child), 1, 2, 2, 2, -1, "child", 0 },
     { 76, offsetof(PlacementKeyBlock, key), 1, 4, 4, 4, -1, "key", 0 },
-    { 1, offsetof(heap_80097798_17952, mode), 1, 1, 1, 1, -1, "mode", 0 },
-    { 5, offsetof(heap_80097798_17952, _pad_0x5), 1, 1, 11, 1, -1, "_pad_0x5", 0 },
-    { 6, offsetof(heap_80097798_17952, f6), 1, 1, 1, 1, -1, "f6", 0 },
-    { 7, offsetof(heap_80097798_17952, f7), 1, 1, 1, 1, -1, "f7", 0 },
-    { 8, offsetof(heap_80097798_17952, f8), 1, 1, 1, 1, -1, "f8", 0 },
-    { 9, offsetof(heap_80097798_17952, f9), 1, 1, 0, 1, -1, "f9", 0 },
-    { 0, offsetof(heap_80097798_19072, vtx_x), 1, 2, 2, 2, -1, "vtx_x", 0 },
-    { 2, offsetof(heap_80097798_19072, vtx_y), 1, 2, 2, 2, -1, "vtx_y", 0 },
-    { 4, offsetof(heap_80097798_19072, vtx_z), 1, 2, 2, 2, -1, "vtx_z", 0 },
-    { 6, offsetof(heap_80097798_19072, quad_x1), 1, 2, 2, 2, -1, "quad_x1", 0 },
-    { 8, offsetof(heap_80097798_19072, quad_y0), 1, 2, 2, 2, -1, "quad_y0", 0 },
-    { 10, offsetof(heap_80097798_19072, quad_y1), 1, 2, 2, 2, -1, "quad_y1", 0 },
-    { 22, offsetof(heap_80097798_19072, poly_off), 1, 2, 3, 2, -1, "poly_off", 0 },
-    { 1, offsetof(heap_80097798_192, mode), 1, 1, 1, 1, -1, "mode", 0 },
-    { 2, offsetof(heap_80097798_192, _pad_0x2), 2, 1, 11, 1, -1, "_pad_0x2", 0 },
-    { 9, offsetof(heap_80097798_192, spacing_prev), 1, 1, 0, 1, -1, "spacing_prev", 0 },
-    { 24, offsetof(heap_80097798_219296, data), 1, 4, 5, 4, -1, "data", 0 },
-    { 28, offsetof(heap_80097798_219296, flags), 1, 4, 5, 4, -1, "flags", 0 },
-    { 0, offsetof(heap_80097798_285280, w0), 1, 4, 5, 4, -1, "w0", 0 },
-    { 4, offsetof(heap_80097798_285280, w1), 1, 4, 5, 4, -1, "w1", 0 },
-    { 16, offsetof(heap_80097798_285280, width), 1, 2, 3, 2, -1, "width", 0 },
-    { 18, offsetof(heap_80097798_285280, height), 1, 2, 3, 2, -1, "height", 0 },
-    { 20, offsetof(heap_80097798_285280, table), 1, 4, 4, 4, -1, "table", 0 },
-    { 24, offsetof(heap_80097798_285280, image), 1, 4, 5, 4, -1, "image", 0 },
-    { 28, offsetof(heap_80097798_285280, flags), 1, 4, 5, 4, -1, "flags", 0 },
-    { 0, offsetof(heap_80097798_30656, magic), 1, 4, 5, 4, -1, "magic", 0 },
-    { 4, offsetof(heap_80097798_30656, pos_z), 1, 2, 10, 2, 475, "pos_z", 0 },
-    { 6, offsetof(heap_80097798_30656, branch_b), 1, 2, 3, 2, -1, "branch_b", 0 },
-    { 10, offsetof(heap_80097798_30656, count), 1, 2, 3, 2, -1, "count", 0 },
-    { 12, offsetof(heap_80097798_30656, points), 1, 4, 5, 4, -1, "points", 0 },
+    { 1, offsetof(HeapRecord17952, mode), 1, 1, 1, 1, -1, "mode", 0 },
+    { 5, offsetof(HeapRecord17952, _pad_0x5), 1, 1, 11, 1, -1, "_pad_0x5", 0 },
+    { 6, offsetof(HeapRecord17952, f6), 1, 1, 1, 1, -1, "f6", 0 },
+    { 7, offsetof(HeapRecord17952, f7), 1, 1, 1, 1, -1, "f7", 0 },
+    { 8, offsetof(HeapRecord17952, f8), 1, 1, 1, 1, -1, "f8", 0 },
+    { 9, offsetof(HeapRecord17952, f9), 1, 1, 0, 1, -1, "f9", 0 },
+    { 0, offsetof(HeapRecord19072, vtx_x), 1, 2, 2, 2, -1, "vtx_x", 0 },
+    { 2, offsetof(HeapRecord19072, vtx_y), 1, 2, 2, 2, -1, "vtx_y", 0 },
+    { 4, offsetof(HeapRecord19072, vtx_z), 1, 2, 2, 2, -1, "vtx_z", 0 },
+    { 6, offsetof(HeapRecord19072, quad_x1), 1, 2, 2, 2, -1, "quad_x1", 0 },
+    { 8, offsetof(HeapRecord19072, quad_y0), 1, 2, 2, 2, -1, "quad_y0", 0 },
+    { 10, offsetof(HeapRecord19072, quad_y1), 1, 2, 2, 2, -1, "quad_y1", 0 },
+    { 22, offsetof(HeapRecord19072, poly_off), 1, 2, 3, 2, -1, "poly_off", 0 },
+    { 1, offsetof(HeapRecord192, mode), 1, 1, 1, 1, -1, "mode", 0 },
+    { 2, offsetof(HeapRecord192, _pad_0x2), 2, 1, 11, 1, -1, "_pad_0x2", 0 },
+    { 9, offsetof(HeapRecord192, spacing_prev), 1, 1, 0, 1, -1, "spacing_prev", 0 },
+    { 24, offsetof(HeapRecord219296, data), 1, 4, 5, 4, -1, "data", 0 },
+    { 28, offsetof(HeapRecord219296, flags), 1, 4, 5, 4, -1, "flags", 0 },
+    { 0, offsetof(HeapRecord285280, w0), 1, 4, 5, 4, -1, "w0", 0 },
+    { 4, offsetof(HeapRecord285280, w1), 1, 4, 5, 4, -1, "w1", 0 },
+    { 16, offsetof(HeapRecord285280, width), 1, 2, 3, 2, -1, "width", 0 },
+    { 18, offsetof(HeapRecord285280, height), 1, 2, 3, 2, -1, "height", 0 },
+    { 20, offsetof(HeapRecord285280, table), 1, 4, 4, 4, -1, "table", 0 },
+    { 24, offsetof(HeapRecord285280, image), 1, 4, 5, 4, -1, "image", 0 },
+    { 28, offsetof(HeapRecord285280, flags), 1, 4, 5, 4, -1, "flags", 0 },
+    { 0, offsetof(HeapRecord30656, magic), 1, 4, 5, 4, -1, "magic", 0 },
+    { 4, offsetof(HeapRecord30656, pos_z), 1, 2, 10, 2, 475, "pos_z", 0 },
+    { 6, offsetof(HeapRecord30656, branch_b), 1, 2, 3, 2, -1, "branch_b", 0 },
+    { 10, offsetof(HeapRecord30656, count), 1, 2, 3, 2, -1, "count", 0 },
+    { 12, offsetof(HeapRecord30656, points), 1, 4, 5, 4, -1, "points", 0 },
     { 0, offsetof(RoadResource, vtx_x), 1, 2, 2, 2, -1, "vtx_x", 0 },
     { 2, offsetof(RoadResource, vtx_y), 1, 2, 2, 2, -1, "vtx_y", 0 },
     { 4, offsetof(RoadResource, vtx_z), 1, 2, 2, 2, -1, "vtx_z", 0 },
@@ -29919,31 +29919,31 @@ const NatMember nat_members[] = {
     { 112, offsetof(RoadResource, w_r1), 1, 4, 8, 4, -1, "w_r1", 0 },
     { 116, offsetof(RoadResource, h_l), 1, 4, 8, 4, -1, "h_l", 0 },
     { 120, offsetof(RoadResource, h_r), 1, 4, 8, 4, -1, "h_r", 0 },
-    { 0, offsetof(heap_80097798_40128, type), 1, 1, 1, 1, -1, "type", 0 },
-    { 10, offsetof(heap_80097798_40128, num), 1, 2, 3, 2, -1, "num", 0 },
-    { 12, offsetof(heap_80097798_40128, pts), 1, 4, 5, 4, -1, "pts", 0 },
-    { 0, offsetof(heap_80097798_45696, track_offsets), 1, 4, 5, 4, -1, "track_offsets", 0 },
-    { 4, offsetof(heap_80097798_45696, patterns), 1, 4, 5, 4, -1, "patterns", 0 },
-    { 8, offsetof(heap_80097798_45696, optional08), 1, 4, 5, 4, -1, "optional08", 0 },
-    { 12, offsetof(heap_80097798_45696, master_offset), 1, 4, 5, 4, -1, "master_offset", 0 },
-    { 16, offsetof(heap_80097798_45696, tempo), 1, 4, 5, 4, -1, "tempo", 0 },
-    { 0, offsetof(heap_80097798_5472, frequency), 1, 4, 5, 4, -1, "frequency", 0 },
-    { 4, offsetof(heap_80097798_5472, offset), 1, 4, 5, 4, -1, "offset", 0 },
-    { 8, offsetof(heap_80097798_5472, data), 1, 4, 5, 4, -1, "data", 0 },
-    { 12, offsetof(heap_80097798_5472, looplength), 1, 4, 5, 4, -1, "looplength", 0 },
-    { 0, offsetof(heap_80097798_6880, next_offset), 1, 4, 5, 4, -1, "next_offset", 0 },
-    { 4, offsetof(heap_80097798_6880, identifier), 1, 2, 3, 2, -1, "identifier", 0 },
-    { 6, offsetof(heap_80097798_6880, group_type), 1, 2, 3, 2, -1, "group_type", 0 },
-    { 8, offsetof(heap_80097798_6880, flags), 1, 1, 1, 1, -1, "flags", 0 },
-    { 9, offsetof(heap_80097798_6880, parameter), 1, 1, 1, 1, -1, "parameter", 0 },
-    { 28, offsetof(heap_80097798_6880, bank_a_offset), 1, 4, 5, 4, -1, "bank_a_offset", 0 },
-    { 32, offsetof(heap_80097798_6880, bank_b_offset), 1, 4, 5, 4, -1, "bank_b_offset", 0 },
-    { 36, offsetof(heap_80097798_6880, programs_offset), 1, 4, 5, 4, -1, "programs_offset", 0 },
-    { 16, offsetof(heap_80097798_93312, width), 1, 2, 3, 2, -1, "width", 0 },
-    { 18, offsetof(heap_80097798_93312, height), 1, 2, 3, 2, -1, "height", 0 },
-    { 20, offsetof(heap_80097798_93312, table), 1, 4, 4, 4, -1, "table", 0 },
-    { 24, offsetof(heap_80097798_93312, image), 1, 4, 5, 4, -1, "image", 0 },
-    { 28, offsetof(heap_80097798_93312, flags), 1, 4, 5, 4, -1, "flags", 0 },
+    { 0, offsetof(HeapRecord40128, type), 1, 1, 1, 1, -1, "type", 0 },
+    { 10, offsetof(HeapRecord40128, num), 1, 2, 3, 2, -1, "num", 0 },
+    { 12, offsetof(HeapRecord40128, pts), 1, 4, 5, 4, -1, "pts", 0 },
+    { 0, offsetof(HeapRecord45696, track_offsets), 1, 4, 5, 4, -1, "track_offsets", 0 },
+    { 4, offsetof(HeapRecord45696, patterns), 1, 4, 5, 4, -1, "patterns", 0 },
+    { 8, offsetof(HeapRecord45696, optional08), 1, 4, 5, 4, -1, "optional08", 0 },
+    { 12, offsetof(HeapRecord45696, master_offset), 1, 4, 5, 4, -1, "master_offset", 0 },
+    { 16, offsetof(HeapRecord45696, tempo), 1, 4, 5, 4, -1, "tempo", 0 },
+    { 0, offsetof(HeapRecord5472, frequency), 1, 4, 5, 4, -1, "frequency", 0 },
+    { 4, offsetof(HeapRecord5472, offset), 1, 4, 5, 4, -1, "offset", 0 },
+    { 8, offsetof(HeapRecord5472, data), 1, 4, 5, 4, -1, "data", 0 },
+    { 12, offsetof(HeapRecord5472, looplength), 1, 4, 5, 4, -1, "looplength", 0 },
+    { 0, offsetof(HeapRecord6880, next_offset), 1, 4, 5, 4, -1, "next_offset", 0 },
+    { 4, offsetof(HeapRecord6880, identifier), 1, 2, 3, 2, -1, "identifier", 0 },
+    { 6, offsetof(HeapRecord6880, group_type), 1, 2, 3, 2, -1, "group_type", 0 },
+    { 8, offsetof(HeapRecord6880, flags), 1, 1, 1, 1, -1, "flags", 0 },
+    { 9, offsetof(HeapRecord6880, parameter), 1, 1, 1, 1, -1, "parameter", 0 },
+    { 28, offsetof(HeapRecord6880, bank_a_offset), 1, 4, 5, 4, -1, "bank_a_offset", 0 },
+    { 32, offsetof(HeapRecord6880, bank_b_offset), 1, 4, 5, 4, -1, "bank_b_offset", 0 },
+    { 36, offsetof(HeapRecord6880, programs_offset), 1, 4, 5, 4, -1, "programs_offset", 0 },
+    { 16, offsetof(HeapRecord93312, width), 1, 2, 3, 2, -1, "width", 0 },
+    { 18, offsetof(HeapRecord93312, height), 1, 2, 3, 2, -1, "height", 0 },
+    { 20, offsetof(HeapRecord93312, table), 1, 4, 4, 4, -1, "table", 0 },
+    { 24, offsetof(HeapRecord93312, image), 1, 4, 5, 4, -1, "image", 0 },
+    { 28, offsetof(HeapRecord93312, flags), 1, 4, 5, 4, -1, "flags", 0 },
     { 0, offsetof(EventNode, link_next), 1, 4, 10, 4, 482, "link_next", 0 },
     { 4, offsetof(EventNode, link_prev), 1, 4, 10, 4, 482, "link_prev", 0 },
     { 8, offsetof(EventNode, handle), 1, 4, 5, 4, -1, "handle", 0 },
@@ -30002,18 +30002,18 @@ const NatMember nat_members[] = {
     { 8, offsetof(VoiceSlot, handle), 1, 4, 4, 4, -1, "handle", 0 },
     { 12, offsetof(VoiceSlot, resource), 1, 4, 4, 4, -1, "resource", 0 },
     { 16, offsetof(VoiceSlot, fx_handle), 1, 4, 5, 4, -1, "fx_handle", 0 },
-    { 0, offsetof(heap_800B2DF8_1216, model), 1, 4, 4, 4, -1, "model", 0 },
-    { 72, offsetof(heap_800B2DF8_1216, missing), 1, 2, 3, 2, -1, "missing", 0 },
-    { 74, offsetof(heap_800B2DF8_1216, number), 1, 2, 2, 2, -1, "number", 0 },
-    { 0, offsetof(heap_800B2DF8_1536, scene), 1, 4, 10, 4, 462, "scene", 0 },
-    { 4, offsetof(heap_800B2DF8_1536, t), 1, 4, 8, 4, -1, "t", 0 },
-    { 12, offsetof(heap_800B2DF8_1536, idx), 1, 2, 2, 2, -1, "idx", 0 },
-    { 14, offsetof(heap_800B2DF8_1536, mode), 1, 2, 3, 2, -1, "mode", 0 },
-    { 16, offsetof(heap_800B2DF8_1536, _pad_0x10), 8, 1, 11, 1, -1, "_pad_0x10", 0 },
-    { 24, offsetof(heap_800B2DF8_1536, pos_x), 1, 4, 8, 4, -1, "pos_x", 0 },
-    { 28, offsetof(heap_800B2DF8_1536, pos_y), 1, 4, 8, 4, -1, "pos_y", 0 },
-    { 32, offsetof(heap_800B2DF8_1536, pos_z), 1, 4, 8, 4, -1, "pos_z", 0 },
-    { 0, offsetof(heap_800B2DF8_832, record), 1, 4, 10, 4, 639, "record", 0 },
+    { 0, offsetof(HeapRecord1216, model), 1, 4, 4, 4, -1, "model", 0 },
+    { 72, offsetof(HeapRecord1216, missing), 1, 2, 3, 2, -1, "missing", 0 },
+    { 74, offsetof(HeapRecord1216, number), 1, 2, 2, 2, -1, "number", 0 },
+    { 0, offsetof(HeapRecord1536, scene), 1, 4, 10, 4, 462, "scene", 0 },
+    { 4, offsetof(HeapRecord1536, t), 1, 4, 8, 4, -1, "t", 0 },
+    { 12, offsetof(HeapRecord1536, idx), 1, 2, 2, 2, -1, "idx", 0 },
+    { 14, offsetof(HeapRecord1536, mode), 1, 2, 3, 2, -1, "mode", 0 },
+    { 16, offsetof(HeapRecord1536, _pad_0x10), 8, 1, 11, 1, -1, "_pad_0x10", 0 },
+    { 24, offsetof(HeapRecord1536, pos_x), 1, 4, 8, 4, -1, "pos_x", 0 },
+    { 28, offsetof(HeapRecord1536, pos_y), 1, 4, 8, 4, -1, "pos_y", 0 },
+    { 32, offsetof(HeapRecord1536, pos_z), 1, 4, 8, 4, -1, "pos_z", 0 },
+    { 0, offsetof(HeapRecord832, record), 1, 4, 10, 4, 639, "record", 0 },
     { 0, offsetof(VoiceEntity, next), 1, 4, 10, 4, 490, "next", 0 },
     { 4, offsetof(VoiceEntity, prev), 1, 4, 10, 4, 490, "prev", 0 },
     { 8, offsetof(VoiceEntity, active), 1, 1, 0, 1, -1, "active", 0 },
@@ -30042,147 +30042,147 @@ const NatMember nat_members[] = {
     { 48, offsetof(ListenerNode, d_x), 1, 4, 8, 4, -1, "d_x", 0 },
     { 52, offsetof(ListenerNode, d_y), 1, 4, 8, 4, -1, "d_y", 0 },
     { 56, offsetof(ListenerNode, d_z), 1, 4, 8, 4, -1, "d_z", 0 },
-    { 0, offsetof(heap_800CA3B4_200576, pos_x), 1, 4, 10, 4, -1, "pos_x", 0 },
-    { 4, offsetof(heap_800CA3B4_200576, pos_y), 1, 4, 8, 4, -1, "pos_y", 0 },
-    { 8, offsetof(heap_800CA3B4_200576, pos_z), 1, 4, 8, 4, -1, "pos_z", 0 },
-    { 12, offsetof(heap_800CA3B4_200576, turn_angle_c), 1, 4, 8, 4, -1, "turn_angle_c", 0 },
-    { 16, offsetof(heap_800CA3B4_200576, _pad_0x10), 44, 1, 11, 1, -1, "_pad_0x10", 0 },
-    { 60, offsetof(heap_800CA3B4_200576, venue_pos_x), 1, 4, 8, 4, -1, "venue_pos_x", 0 },
-    { 64, offsetof(heap_800CA3B4_200576, venue_pos_y), 1, 4, 8, 4, -1, "venue_pos_y", 0 },
-    { 68, offsetof(heap_800CA3B4_200576, venue_pos_z), 1, 4, 8, 4, -1, "venue_pos_z", 0 },
-    { 72, offsetof(heap_800CA3B4_200576, track_id), 1, 4, 5, 4, -1, "track_id", 0 },
-    { 84, offsetof(heap_800CA3B4_200576, _pad_0x54), 360, 1, 11, 1, -1, "_pad_0x54", 0 },
-    { 452, offsetof(heap_800CA3B4_200576, scene_handle_1c4), 1, 4, 5, 4, -1, "scene_handle_1c4", 0 },
-    { 456, offsetof(heap_800CA3B4_200576, anim_time), 1, 4, 8, 4, -1, "anim_time", 0 },
-    { 496, offsetof(heap_800CA3B4_200576, _pad_0x1F0), 24, 1, 11, 1, -1, "_pad_0x1F0", 0 },
-    { 560, offsetof(heap_800CA3B4_200576, cir_e0_pos_x_f32), 1, 4, 8, 4, -1, "cir_e0_pos_x_f32", 0 },
-    { 564, offsetof(heap_800CA3B4_200576, cir_e0_pos_y), 1, 4, 8, 4, -1, "cir_e0_pos_y", 0 },
-    { 568, offsetof(heap_800CA3B4_200576, cir_e0_pos_z), 1, 4, 8, 4, -1, "cir_e0_pos_z", 0 },
-    { 580, offsetof(heap_800CA3B4_200576, _pad_0x244), 32, 1, 11, 1, -1, "_pad_0x244", 0 },
-    { 624, offsetof(heap_800CA3B4_200576, cir_e1_pos_x_f32), 1, 4, 8, 4, -1, "cir_e1_pos_x_f32", 0 },
-    { 628, offsetof(heap_800CA3B4_200576, cir_e1_pos_y), 1, 4, 8, 4, -1, "cir_e1_pos_y", 0 },
-    { 632, offsetof(heap_800CA3B4_200576, cir_e1_pos_z), 1, 4, 8, 4, -1, "cir_e1_pos_z", 0 },
-    { 646, offsetof(heap_800CA3B4_200576, _pad_0x286), 2, 1, 11, 1, -1, "_pad_0x286", 0 },
-    { 648, offsetof(heap_800CA3B4_200576, menu_pos_x), 1, 4, 8, 4, -1, "menu_pos_x", 0 },
-    { 652, offsetof(heap_800CA3B4_200576, menu_pos_y), 1, 4, 8, 4, -1, "menu_pos_y", 0 },
-    { 656, offsetof(heap_800CA3B4_200576, menu_pos_z), 1, 4, 8, 4, -1, "menu_pos_z", 0 },
-    { 688, offsetof(heap_800CA3B4_200576, cir_e2_pos_x_f32), 1, 4, 8, 4, -1, "cir_e2_pos_x_f32", 0 },
-    { 692, offsetof(heap_800CA3B4_200576, cir_e2_pos_y), 1, 4, 8, 4, -1, "cir_e2_pos_y", 0 },
-    { 696, offsetof(heap_800CA3B4_200576, cir_e2_pos_z), 1, 4, 8, 4, -1, "cir_e2_pos_z", 0 },
-    { 708, offsetof(heap_800CA3B4_200576, _pad_0x2C4), 12, 1, 11, 1, -1, "_pad_0x2C4", 0 },
-    { 752, offsetof(heap_800CA3B4_200576, cir_e3_pos_x_f32), 1, 4, 8, 4, -1, "cir_e3_pos_x_f32", 0 },
-    { 756, offsetof(heap_800CA3B4_200576, cir_e3_pos_y), 1, 4, 8, 4, -1, "cir_e3_pos_y", 0 },
-    { 760, offsetof(heap_800CA3B4_200576, cir_e3_pos_z), 1, 4, 8, 4, -1, "cir_e3_pos_z", 0 },
-    { 764, offsetof(heap_800CA3B4_200576, _pad_0x2FC), 136, 1, 11, 1, -1, "_pad_0x2FC", 0 },
-    { 900, offsetof(heap_800CA3B4_200576, _pad_0x384), 1, 4, 5, 4, -1, "_pad_0x384", 0 },
-    { 904, offsetof(heap_800CA3B4_200576, _pad_0x388), 4, 1, 11, 1, -1, "_pad_0x388", 0 },
-    { 944, offsetof(heap_800CA3B4_200576, ply_pos_x), 1, 4, 8, 4, -1, "ply_pos_x", 0 },
-    { 948, offsetof(heap_800CA3B4_200576, ply_pos_y), 1, 4, 8, 4, -1, "ply_pos_y", 0 },
-    { 952, offsetof(heap_800CA3B4_200576, ply_pos_z), 1, 4, 8, 4, -1, "ply_pos_z", 0 },
-    { 956, offsetof(heap_800CA3B4_200576, _pad_0x3BC), 1, 4, 8, 4, -1, "_pad_0x3BC", 0 },
-    { 964, offsetof(heap_800CA3B4_200576, scene_handle_3c4), 1, 4, 5, 4, -1, "scene_handle_3c4", 0 },
-    { 968, offsetof(heap_800CA3B4_200576, _pad_0x3C8), 52, 1, 11, 1, -1, "_pad_0x3C8", 0 },
-    { 1020, offsetof(heap_800CA3B4_200576, ply_alpha), 1, 1, 1, 1, -1, "ply_alpha", 0 },
-    { 1068, offsetof(heap_800CA3B4_200576, _pad_0x42C), 12, 1, 11, 1, -1, "_pad_0x42C", 0 },
-    { 1080, offsetof(heap_800CA3B4_200576, depth), 1, 4, 8, 4, -1, "depth", 0 },
-    { 1094, offsetof(heap_800CA3B4_200576, _pad_0x446), 66, 1, 11, 1, -1, "_pad_0x446", 0 },
-    { 1160, offsetof(heap_800CA3B4_200576, title_angle), 1, 4, 8, 4, -1, "title_angle", 0 },
-    { 1200, offsetof(heap_800CA3B4_200576, title_pos_x), 1, 4, 8, 4, -1, "title_pos_x", 0 },
-    { 1204, offsetof(heap_800CA3B4_200576, title_pos_y), 1, 4, 8, 4, -1, "title_pos_y", 0 },
-    { 1208, offsetof(heap_800CA3B4_200576, _pad_0x4B8), 4, 1, 11, 1, -1, "_pad_0x4B8", 0 },
-    { 1220, offsetof(heap_800CA3B4_200576, scene_handle_4c4), 1, 4, 5, 4, -1, "scene_handle_4c4", 0 },
-    { 1224, offsetof(heap_800CA3B4_200576, _pad_0x4C8), 4, 1, 11, 1, -1, "_pad_0x4C8", 0 },
-    { 1264, offsetof(heap_800CA3B4_200576, car_pos_x), 1, 4, 8, 4, -1, "car_pos_x", 0 },
-    { 1268, offsetof(heap_800CA3B4_200576, car_pos_y), 1, 4, 8, 4, -1, "car_pos_y", 0 },
-    { 1272, offsetof(heap_800CA3B4_200576, car_pos_z), 1, 4, 8, 4, -1, "car_pos_z", 0 },
-    { 1276, offsetof(heap_800CA3B4_200576, car_alpha), 1, 1, 1, 1, -1, "car_alpha", 0 },
-    { 1328, offsetof(heap_800CA3B4_200576, _pad_0x530), 12, 1, 11, 1, -1, "_pad_0x530", 0 },
-    { 1348, offsetof(heap_800CA3B4_200576, _pad_0x544), 1, 4, 5, 4, -1, "_pad_0x544", 0 },
-    { 1352, offsetof(heap_800CA3B4_200576, _pad_0x548), 4, 1, 11, 1, -1, "_pad_0x548", 0 },
-    { 1368, offsetof(heap_800CA3B4_200576, venue_id), 1, 4, 4, 4, -1, "venue_id", 0 },
-    { 1392, offsetof(heap_800CA3B4_200576, _pad_0x570), 13, 1, 11, 1, -1, "_pad_0x570", 0 },
-    { 1428, offsetof(heap_800CA3B4_200576, venue_anim_x_f32), 1, 4, 8, 4, -1, "venue_anim_x_f32", 0 },
-    { 1432, offsetof(heap_800CA3B4_200576, venue_anim_y_f32), 1, 4, 8, 4, -1, "venue_anim_y_f32", 0 },
-    { 1436, offsetof(heap_800CA3B4_200576, venue_anim_z_f32), 1, 4, 8, 4, -1, "venue_anim_z_f32", 0 },
-    { 2436, offsetof(heap_800CA3B4_200576, _pad_0x984), 1, 4, 5, 4, -1, "_pad_0x984", 0 },
-    { 2480, offsetof(heap_800CA3B4_200576, _pad_0x9B0), 12, 1, 11, 1, -1, "_pad_0x9B0", 0 },
-    { 2502, offsetof(heap_800CA3B4_200576, scene_node_id_9c6), 1, 2, 2, 2, -1, "scene_node_id_9c6", 0 },
-    { 2504, offsetof(heap_800CA3B4_200576, car_anim_time), 1, 4, 8, 4, -1, "car_anim_time", 0 },
-    { 2544, offsetof(heap_800CA3B4_200576, _pad_0x9F0), 12, 1, 11, 1, -1, "_pad_0x9F0", 0 },
-    { 2566, offsetof(heap_800CA3B4_200576, scene_node_id_a06), 1, 2, 2, 2, -1, "scene_node_id_a06", 0 },
-    { 2608, offsetof(heap_800CA3B4_200576, _pad_0xA30), 76, 1, 11, 1, -1, "_pad_0xA30", 0 },
-    { 2694, offsetof(heap_800CA3B4_200576, scene_node_id_a86), 1, 2, 2, 2, -1, "scene_node_id_a86", 0 },
-    { 2736, offsetof(heap_800CA3B4_200576, _pad_0xAB0), 12, 1, 11, 1, -1, "_pad_0xAB0", 0 },
-    { 2758, offsetof(heap_800CA3B4_200576, scene_node_id_ac6), 1, 2, 2, 2, -1, "scene_node_id_ac6", 0 },
-    { 2760, offsetof(heap_800CA3B4_200576, track_anim_time), 1, 4, 8, 4, -1, "track_anim_time", 0 },
-    { 2800, offsetof(heap_800CA3B4_200576, _pad_0xAF0), 12, 1, 11, 1, -1, "_pad_0xAF0", 0 },
-    { 2822, offsetof(heap_800CA3B4_200576, scene_node_id_b06), 1, 2, 2, 2, -1, "scene_node_id_b06", 0 },
-    { 2864, offsetof(heap_800CA3B4_200576, _pad_0xB30), 76, 1, 11, 1, -1, "_pad_0xB30", 0 },
-    { 2950, offsetof(heap_800CA3B4_200576, scene_node_id_b86), 1, 2, 2, 2, -1, "scene_node_id_b86", 0 },
-    { 2992, offsetof(heap_800CA3B4_200576, _pad_0xBB0), 76, 1, 11, 1, -1, "_pad_0xBB0", 0 },
-    { 1, offsetof(heap_800CA3B4_384, mode), 1, 1, 1, 1, -1, "mode", 0 },
-    { 4, offsetof(heap_800CA3B4_384, f4), 1, 1, 1, 1, -1, "f4", 0 },
-    { 8, offsetof(heap_800CA3B4_384, f8), 1, 1, 1, 1, -1, "f8", 0 },
-    { 10, offsetof(heap_800CA3B4_384, f10), 1, 1, 1, 1, -1, "f10", 0 },
-    { 11, offsetof(heap_800CA3B4_384, f11), 1, 1, 1, 1, -1, "f11", 0 },
-    { 12, offsetof(heap_800CA3B4_384, f12), 1, 1, 1, 1, -1, "f12", 0 },
-    { 0, offsetof(heap_800CA3B4_390080, _pad_0x0), 40, 1, 11, 1, -1, "_pad_0x0", 0 },
-    { 0, offsetof(heap_800CA3B4_89056, magic), 1, 4, 5, 4, -1, "magic", 0 },
-    { 4, offsetof(heap_800CA3B4_89056, next), 1, 4, 10, 4, 506, "next", 0 },
-    { 8, offsetof(heap_800CA3B4_89056, prev), 1, 4, 5, 4, -1, "prev", 0 },
-    { 12, offsetof(heap_800CA3B4_89056, size), 1, 4, 5, 4, -1, "size", 0 },
-    { 16, offsetof(heap_800CA3B4_89056, ref), 1, 4, 5, 4, -1, "ref", 0 },
-    { 20, offsetof(heap_800CA3B4_89056, used), 1, 1, 0, 1, -1, "used", 0 },
-    { 21, offsetof(heap_800CA3B4_89056, tag), 1, 1, 0, 1, -1, "tag", 0 },
-    { 22, offsetof(heap_800CA3B4_89056, lock), 1, 1, 1, 1, -1, "lock", 0 },
-    { 0, offsetof(heap_800CD104_2336, checksum), 1, 4, 5, 4, -1, "checksum", 0 },
-    { 4, offsetof(heap_800CD104_2336, stamp), 1, 4, 5, 4, -1, "stamp", 0 },
-    { 8, offsetof(heap_800CD104_2336, packed_key), 1, 4, 5, 4, -1, "packed_key", 0 },
-    { 0, offsetof(heap_800CDEEC_160, _pad_0x0), 4, 1, 11, 1, -1, "_pad_0x0", 0 },
-    { 40, offsetof(heap_800CDEEC_1600, _pad_0x28), 4, 1, 11, 1, -1, "_pad_0x28", 0 },
+    { 0, offsetof(HeapRecord200576, pos_x), 1, 4, 10, 4, -1, "pos_x", 0 },
+    { 4, offsetof(HeapRecord200576, pos_y), 1, 4, 8, 4, -1, "pos_y", 0 },
+    { 8, offsetof(HeapRecord200576, pos_z), 1, 4, 8, 4, -1, "pos_z", 0 },
+    { 12, offsetof(HeapRecord200576, turn_angle_c), 1, 4, 8, 4, -1, "turn_angle_c", 0 },
+    { 16, offsetof(HeapRecord200576, _pad_0x10), 44, 1, 11, 1, -1, "_pad_0x10", 0 },
+    { 60, offsetof(HeapRecord200576, venue_pos_x), 1, 4, 8, 4, -1, "venue_pos_x", 0 },
+    { 64, offsetof(HeapRecord200576, venue_pos_y), 1, 4, 8, 4, -1, "venue_pos_y", 0 },
+    { 68, offsetof(HeapRecord200576, venue_pos_z), 1, 4, 8, 4, -1, "venue_pos_z", 0 },
+    { 72, offsetof(HeapRecord200576, track_id), 1, 4, 5, 4, -1, "track_id", 0 },
+    { 84, offsetof(HeapRecord200576, _pad_0x54), 360, 1, 11, 1, -1, "_pad_0x54", 0 },
+    { 452, offsetof(HeapRecord200576, scene_handle_1c4), 1, 4, 5, 4, -1, "scene_handle_1c4", 0 },
+    { 456, offsetof(HeapRecord200576, anim_time), 1, 4, 8, 4, -1, "anim_time", 0 },
+    { 496, offsetof(HeapRecord200576, _pad_0x1F0), 24, 1, 11, 1, -1, "_pad_0x1F0", 0 },
+    { 560, offsetof(HeapRecord200576, cir_e0_pos_x_f32), 1, 4, 8, 4, -1, "cir_e0_pos_x_f32", 0 },
+    { 564, offsetof(HeapRecord200576, cir_e0_pos_y), 1, 4, 8, 4, -1, "cir_e0_pos_y", 0 },
+    { 568, offsetof(HeapRecord200576, cir_e0_pos_z), 1, 4, 8, 4, -1, "cir_e0_pos_z", 0 },
+    { 580, offsetof(HeapRecord200576, _pad_0x244), 32, 1, 11, 1, -1, "_pad_0x244", 0 },
+    { 624, offsetof(HeapRecord200576, cir_e1_pos_x_f32), 1, 4, 8, 4, -1, "cir_e1_pos_x_f32", 0 },
+    { 628, offsetof(HeapRecord200576, cir_e1_pos_y), 1, 4, 8, 4, -1, "cir_e1_pos_y", 0 },
+    { 632, offsetof(HeapRecord200576, cir_e1_pos_z), 1, 4, 8, 4, -1, "cir_e1_pos_z", 0 },
+    { 646, offsetof(HeapRecord200576, _pad_0x286), 2, 1, 11, 1, -1, "_pad_0x286", 0 },
+    { 648, offsetof(HeapRecord200576, menu_pos_x), 1, 4, 8, 4, -1, "menu_pos_x", 0 },
+    { 652, offsetof(HeapRecord200576, menu_pos_y), 1, 4, 8, 4, -1, "menu_pos_y", 0 },
+    { 656, offsetof(HeapRecord200576, menu_pos_z), 1, 4, 8, 4, -1, "menu_pos_z", 0 },
+    { 688, offsetof(HeapRecord200576, cir_e2_pos_x_f32), 1, 4, 8, 4, -1, "cir_e2_pos_x_f32", 0 },
+    { 692, offsetof(HeapRecord200576, cir_e2_pos_y), 1, 4, 8, 4, -1, "cir_e2_pos_y", 0 },
+    { 696, offsetof(HeapRecord200576, cir_e2_pos_z), 1, 4, 8, 4, -1, "cir_e2_pos_z", 0 },
+    { 708, offsetof(HeapRecord200576, _pad_0x2C4), 12, 1, 11, 1, -1, "_pad_0x2C4", 0 },
+    { 752, offsetof(HeapRecord200576, cir_e3_pos_x_f32), 1, 4, 8, 4, -1, "cir_e3_pos_x_f32", 0 },
+    { 756, offsetof(HeapRecord200576, cir_e3_pos_y), 1, 4, 8, 4, -1, "cir_e3_pos_y", 0 },
+    { 760, offsetof(HeapRecord200576, cir_e3_pos_z), 1, 4, 8, 4, -1, "cir_e3_pos_z", 0 },
+    { 764, offsetof(HeapRecord200576, _pad_0x2FC), 136, 1, 11, 1, -1, "_pad_0x2FC", 0 },
+    { 900, offsetof(HeapRecord200576, _pad_0x384), 1, 4, 5, 4, -1, "_pad_0x384", 0 },
+    { 904, offsetof(HeapRecord200576, _pad_0x388), 4, 1, 11, 1, -1, "_pad_0x388", 0 },
+    { 944, offsetof(HeapRecord200576, ply_pos_x), 1, 4, 8, 4, -1, "ply_pos_x", 0 },
+    { 948, offsetof(HeapRecord200576, ply_pos_y), 1, 4, 8, 4, -1, "ply_pos_y", 0 },
+    { 952, offsetof(HeapRecord200576, ply_pos_z), 1, 4, 8, 4, -1, "ply_pos_z", 0 },
+    { 956, offsetof(HeapRecord200576, _pad_0x3BC), 1, 4, 8, 4, -1, "_pad_0x3BC", 0 },
+    { 964, offsetof(HeapRecord200576, scene_handle_3c4), 1, 4, 5, 4, -1, "scene_handle_3c4", 0 },
+    { 968, offsetof(HeapRecord200576, _pad_0x3C8), 52, 1, 11, 1, -1, "_pad_0x3C8", 0 },
+    { 1020, offsetof(HeapRecord200576, ply_alpha), 1, 1, 1, 1, -1, "ply_alpha", 0 },
+    { 1068, offsetof(HeapRecord200576, _pad_0x42C), 12, 1, 11, 1, -1, "_pad_0x42C", 0 },
+    { 1080, offsetof(HeapRecord200576, depth), 1, 4, 8, 4, -1, "depth", 0 },
+    { 1094, offsetof(HeapRecord200576, _pad_0x446), 66, 1, 11, 1, -1, "_pad_0x446", 0 },
+    { 1160, offsetof(HeapRecord200576, title_angle), 1, 4, 8, 4, -1, "title_angle", 0 },
+    { 1200, offsetof(HeapRecord200576, title_pos_x), 1, 4, 8, 4, -1, "title_pos_x", 0 },
+    { 1204, offsetof(HeapRecord200576, title_pos_y), 1, 4, 8, 4, -1, "title_pos_y", 0 },
+    { 1208, offsetof(HeapRecord200576, _pad_0x4B8), 4, 1, 11, 1, -1, "_pad_0x4B8", 0 },
+    { 1220, offsetof(HeapRecord200576, scene_handle_4c4), 1, 4, 5, 4, -1, "scene_handle_4c4", 0 },
+    { 1224, offsetof(HeapRecord200576, _pad_0x4C8), 4, 1, 11, 1, -1, "_pad_0x4C8", 0 },
+    { 1264, offsetof(HeapRecord200576, car_pos_x), 1, 4, 8, 4, -1, "car_pos_x", 0 },
+    { 1268, offsetof(HeapRecord200576, car_pos_y), 1, 4, 8, 4, -1, "car_pos_y", 0 },
+    { 1272, offsetof(HeapRecord200576, car_pos_z), 1, 4, 8, 4, -1, "car_pos_z", 0 },
+    { 1276, offsetof(HeapRecord200576, car_alpha), 1, 1, 1, 1, -1, "car_alpha", 0 },
+    { 1328, offsetof(HeapRecord200576, _pad_0x530), 12, 1, 11, 1, -1, "_pad_0x530", 0 },
+    { 1348, offsetof(HeapRecord200576, _pad_0x544), 1, 4, 5, 4, -1, "_pad_0x544", 0 },
+    { 1352, offsetof(HeapRecord200576, _pad_0x548), 4, 1, 11, 1, -1, "_pad_0x548", 0 },
+    { 1368, offsetof(HeapRecord200576, venue_id), 1, 4, 4, 4, -1, "venue_id", 0 },
+    { 1392, offsetof(HeapRecord200576, _pad_0x570), 13, 1, 11, 1, -1, "_pad_0x570", 0 },
+    { 1428, offsetof(HeapRecord200576, venue_anim_x_f32), 1, 4, 8, 4, -1, "venue_anim_x_f32", 0 },
+    { 1432, offsetof(HeapRecord200576, venue_anim_y_f32), 1, 4, 8, 4, -1, "venue_anim_y_f32", 0 },
+    { 1436, offsetof(HeapRecord200576, venue_anim_z_f32), 1, 4, 8, 4, -1, "venue_anim_z_f32", 0 },
+    { 2436, offsetof(HeapRecord200576, _pad_0x984), 1, 4, 5, 4, -1, "_pad_0x984", 0 },
+    { 2480, offsetof(HeapRecord200576, _pad_0x9B0), 12, 1, 11, 1, -1, "_pad_0x9B0", 0 },
+    { 2502, offsetof(HeapRecord200576, scene_node_id_9c6), 1, 2, 2, 2, -1, "scene_node_id_9c6", 0 },
+    { 2504, offsetof(HeapRecord200576, car_anim_time), 1, 4, 8, 4, -1, "car_anim_time", 0 },
+    { 2544, offsetof(HeapRecord200576, _pad_0x9F0), 12, 1, 11, 1, -1, "_pad_0x9F0", 0 },
+    { 2566, offsetof(HeapRecord200576, scene_node_id_a06), 1, 2, 2, 2, -1, "scene_node_id_a06", 0 },
+    { 2608, offsetof(HeapRecord200576, _pad_0xA30), 76, 1, 11, 1, -1, "_pad_0xA30", 0 },
+    { 2694, offsetof(HeapRecord200576, scene_node_id_a86), 1, 2, 2, 2, -1, "scene_node_id_a86", 0 },
+    { 2736, offsetof(HeapRecord200576, _pad_0xAB0), 12, 1, 11, 1, -1, "_pad_0xAB0", 0 },
+    { 2758, offsetof(HeapRecord200576, scene_node_id_ac6), 1, 2, 2, 2, -1, "scene_node_id_ac6", 0 },
+    { 2760, offsetof(HeapRecord200576, track_anim_time), 1, 4, 8, 4, -1, "track_anim_time", 0 },
+    { 2800, offsetof(HeapRecord200576, _pad_0xAF0), 12, 1, 11, 1, -1, "_pad_0xAF0", 0 },
+    { 2822, offsetof(HeapRecord200576, scene_node_id_b06), 1, 2, 2, 2, -1, "scene_node_id_b06", 0 },
+    { 2864, offsetof(HeapRecord200576, _pad_0xB30), 76, 1, 11, 1, -1, "_pad_0xB30", 0 },
+    { 2950, offsetof(HeapRecord200576, scene_node_id_b86), 1, 2, 2, 2, -1, "scene_node_id_b86", 0 },
+    { 2992, offsetof(HeapRecord200576, _pad_0xBB0), 76, 1, 11, 1, -1, "_pad_0xBB0", 0 },
+    { 1, offsetof(HeapRecord384, mode), 1, 1, 1, 1, -1, "mode", 0 },
+    { 4, offsetof(HeapRecord384, f4), 1, 1, 1, 1, -1, "f4", 0 },
+    { 8, offsetof(HeapRecord384, f8), 1, 1, 1, 1, -1, "f8", 0 },
+    { 10, offsetof(HeapRecord384, f10), 1, 1, 1, 1, -1, "f10", 0 },
+    { 11, offsetof(HeapRecord384, f11), 1, 1, 1, 1, -1, "f11", 0 },
+    { 12, offsetof(HeapRecord384, f12), 1, 1, 1, 1, -1, "f12", 0 },
+    { 0, offsetof(HeapRecord390080, _pad_0x0), 40, 1, 11, 1, -1, "_pad_0x0", 0 },
+    { 0, offsetof(HeapBlockHeader, magic), 1, 4, 5, 4, -1, "magic", 0 },
+    { 4, offsetof(HeapBlockHeader, next), 1, 4, 10, 4, 506, "next", 0 },
+    { 8, offsetof(HeapBlockHeader, prev), 1, 4, 5, 4, -1, "prev", 0 },
+    { 12, offsetof(HeapBlockHeader, size), 1, 4, 5, 4, -1, "size", 0 },
+    { 16, offsetof(HeapBlockHeader, ref), 1, 4, 5, 4, -1, "ref", 0 },
+    { 20, offsetof(HeapBlockHeader, used), 1, 1, 0, 1, -1, "used", 0 },
+    { 21, offsetof(HeapBlockHeader, tag), 1, 1, 0, 1, -1, "tag", 0 },
+    { 22, offsetof(HeapBlockHeader, lock), 1, 1, 1, 1, -1, "lock", 0 },
+    { 0, offsetof(HeapRecord2336, checksum), 1, 4, 5, 4, -1, "checksum", 0 },
+    { 4, offsetof(HeapRecord2336, stamp), 1, 4, 5, 4, -1, "stamp", 0 },
+    { 8, offsetof(HeapRecord2336, packed_key), 1, 4, 5, 4, -1, "packed_key", 0 },
+    { 0, offsetof(HeapRecord160, _pad_0x0), 4, 1, 11, 1, -1, "_pad_0x0", 0 },
+    { 40, offsetof(HeapRecord1600, _pad_0x28), 4, 1, 11, 1, -1, "_pad_0x28", 0 },
     { 0, offsetof(CodebookNode, next), 1, 4, 10, 4, 499, "next", 0 },
     { 4, offsetof(CodebookNode, previous), 1, 4, 10, 4, 499, "previous", 0 },
     { 8, offsetof(CodebookNode, buffer), 1, 4, 5, 4, -1, "buffer", 0 },
     { 12, offsetof(CodebookNode, id), 1, 4, 5, 4, -1, "id", 0 },
     { 16, offsetof(CodebookNode, countdown), 1, 2, 3, 2, -1, "countdown", 0 },
-    { 0, offsetof(heap_8010FC80_3328, _pad_0x0), 1, 2, 3, 2, -1, "_pad_0x0", 0 },
-    { 2, offsetof(heap_8010FC80_3328, flags), 1, 2, 3, 2, -1, "flags", 0 },
-    { 4, offsetof(heap_8010FC80_3328, rate), 1, 2, 3, 2, -1, "rate", 0 },
-    { 8, offsetof(heap_8010FC80_3328, position), 1, 8, 9, 8, -1, "position", 0 },
-    { 32, offsetof(heap_8010FC80_3328, initial_count), 1, 2, 3, 2, -1, "initial_count", 0 },
-    { 34, offsetof(heap_8010FC80_3328, decay_count), 1, 2, 3, 2, -1, "decay_count", 0 },
-    { 36, offsetof(heap_8010FC80_3328, sustain), 1, 4, 8, 4, -1, "sustain", 0 },
-    { 40, offsetof(heap_8010FC80_3328, release_count), 1, 2, 3, 2, -1, "release_count", 0 },
-    { 44, offsetof(heap_8010FC80_3328, _pad_0x2C), 4, 1, 11, 1, -1, "_pad_0x2C", 0 },
-    { 48, offsetof(heap_8010FC80_3328, length), 1, 4, 5, 4, -1, "length", 0 },
-    { 52, offsetof(heap_8010FC80_3328, loop_start), 1, 4, 5, 4, -1, "loop_start", 0 },
-    { 56, offsetof(heap_8010FC80_3328, loop_length), 1, 4, 5, 4, -1, "loop_length", 0 },
-    { 60, offsetof(heap_8010FC80_3328, stop_loop), 1, 4, 5, 4, -1, "stop_loop", 0 },
-    { 72, offsetof(heap_8010FC80_3328, count), 1, 2, 3, 2, -1, "count", 0 },
-    { 76, offsetof(heap_8010FC80_3328, value), 1, 4, 8, 4, -1, "value", 0 },
-    { 80, offsetof(heap_8010FC80_3328, step), 1, 4, 5, 4, -1, "step", 0 },
-    { 84, offsetof(heap_8010FC80_3328, scale), 1, 4, 8, 4, -1, "scale", 0 },
-    { 88, offsetof(heap_8010FC80_3328, saved_value), 1, 4, 8, 4, -1, "saved_value", 0 },
-    { 92, offsetof(heap_8010FC80_3328, env_state), 1, 1, 1, 1, -1, "env_state", 0 },
-    { 93, offsetof(heap_8010FC80_3328, format), 1, 1, 1, 1, -1, "format", 0 },
-    { 96, offsetof(heap_8010FC80_3328, _pad_0x60), 1, 1, 11, 1, -1, "_pad_0x60", 0 },
+    { 0, offsetof(HeapRecord3328, _pad_0x0), 1, 2, 3, 2, -1, "_pad_0x0", 0 },
+    { 2, offsetof(HeapRecord3328, flags), 1, 2, 3, 2, -1, "flags", 0 },
+    { 4, offsetof(HeapRecord3328, rate), 1, 2, 3, 2, -1, "rate", 0 },
+    { 8, offsetof(HeapRecord3328, position), 1, 8, 9, 8, -1, "position", 0 },
+    { 32, offsetof(HeapRecord3328, initial_count), 1, 2, 3, 2, -1, "initial_count", 0 },
+    { 34, offsetof(HeapRecord3328, decay_count), 1, 2, 3, 2, -1, "decay_count", 0 },
+    { 36, offsetof(HeapRecord3328, sustain), 1, 4, 8, 4, -1, "sustain", 0 },
+    { 40, offsetof(HeapRecord3328, release_count), 1, 2, 3, 2, -1, "release_count", 0 },
+    { 44, offsetof(HeapRecord3328, _pad_0x2C), 4, 1, 11, 1, -1, "_pad_0x2C", 0 },
+    { 48, offsetof(HeapRecord3328, length), 1, 4, 5, 4, -1, "length", 0 },
+    { 52, offsetof(HeapRecord3328, loop_start), 1, 4, 5, 4, -1, "loop_start", 0 },
+    { 56, offsetof(HeapRecord3328, loop_length), 1, 4, 5, 4, -1, "loop_length", 0 },
+    { 60, offsetof(HeapRecord3328, stop_loop), 1, 4, 5, 4, -1, "stop_loop", 0 },
+    { 72, offsetof(HeapRecord3328, count), 1, 2, 3, 2, -1, "count", 0 },
+    { 76, offsetof(HeapRecord3328, value), 1, 4, 8, 4, -1, "value", 0 },
+    { 80, offsetof(HeapRecord3328, step), 1, 4, 5, 4, -1, "step", 0 },
+    { 84, offsetof(HeapRecord3328, scale), 1, 4, 8, 4, -1, "scale", 0 },
+    { 88, offsetof(HeapRecord3328, saved_value), 1, 4, 8, 4, -1, "saved_value", 0 },
+    { 92, offsetof(HeapRecord3328, env_state), 1, 1, 1, 1, -1, "env_state", 0 },
+    { 93, offsetof(HeapRecord3328, format), 1, 1, 1, 1, -1, "format", 0 },
+    { 96, offsetof(HeapRecord3328, _pad_0x60), 1, 1, 11, 1, -1, "_pad_0x60", 0 },
     { 0, offsetof(SampleCacheLine, next_node), 1, 4, 10, 4, 501, "next_node", 0 },
     { 4, offsetof(SampleCacheLine, prev_node), 1, 4, 10, 4, 501, "prev_node", 0 },
     { 8, offsetof(SampleCacheLine, sample_start), 1, 4, 5, 4, -1, "sample_start", 0 },
     { 12, offsetof(SampleCacheLine, tag), 1, 4, 5, 4, -1, "tag", 0 },
     { 16, offsetof(SampleCacheLine, sample_end), 1, 4, 5, 4, -1, "sample_end", 0 },
     { 20, offsetof(SampleCacheLine, buffer), 1, 4, 5, 4, -1, "buffer", 0 },
-    { 0, offsetof(heap_8010FC80_7744, _pad_0x0), 1, 4, 5, 4, -1, "_pad_0x0", 0 },
-    { 4, offsetof(heap_8010FC80_7744, _pad_0x4), 76, 1, 11, 1, -1, "_pad_0x4", 0 },
-    { 0, offsetof(heap_8038CD14_4064, gfx_w0), 1, 4, 5, 4, -1, "gfx_w0", 0 },
-    { 4, offsetof(heap_8038CD14_4064, gfx_w1), 1, 4, 5, 4, -1, "gfx_w1", 0 },
-    { 8, offsetof(heap_8038CD14_4064, gfx_w2), 1, 4, 5, 4, -1, "gfx_w2", 0 },
-    { 12, offsetof(heap_8038CD14_4064, gfx_w3), 1, 4, 5, 4, -1, "gfx_w3", 0 },
-    { 16, offsetof(heap_8038CD14_4064, gfx_w4), 1, 4, 5, 4, -1, "gfx_w4", 0 },
-    { 20, offsetof(heap_8038CD14_4064, gfx_w5), 1, 4, 5, 4, -1, "gfx_w5", 0 },
-    { 24, offsetof(heap_8038CD14_4064, gfx_w6), 1, 4, 5, 4, -1, "gfx_w6", 0 },
-    { 28, offsetof(heap_8038CD14_4064, gfx_w7), 1, 4, 5, 4, -1, "gfx_w7", 0 },
-    { 12, offsetof(heap_8038CD14_6496, _pad_0xC), 4, 1, 11, 1, -1, "_pad_0xC", 0 },
+    { 0, offsetof(HeapRecord7744, _pad_0x0), 1, 4, 5, 4, -1, "_pad_0x0", 0 },
+    { 4, offsetof(HeapRecord7744, _pad_0x4), 76, 1, 11, 1, -1, "_pad_0x4", 0 },
+    { 0, offsetof(GfxCommandRecord, gfx_w0), 1, 4, 5, 4, -1, "gfx_w0", 0 },
+    { 4, offsetof(GfxCommandRecord, gfx_w1), 1, 4, 5, 4, -1, "gfx_w1", 0 },
+    { 8, offsetof(GfxCommandRecord, gfx_w2), 1, 4, 5, 4, -1, "gfx_w2", 0 },
+    { 12, offsetof(GfxCommandRecord, gfx_w3), 1, 4, 5, 4, -1, "gfx_w3", 0 },
+    { 16, offsetof(GfxCommandRecord, gfx_w4), 1, 4, 5, 4, -1, "gfx_w4", 0 },
+    { 20, offsetof(GfxCommandRecord, gfx_w5), 1, 4, 5, 4, -1, "gfx_w5", 0 },
+    { 24, offsetof(GfxCommandRecord, gfx_w6), 1, 4, 5, 4, -1, "gfx_w6", 0 },
+    { 28, offsetof(GfxCommandRecord, gfx_w7), 1, 4, 5, 4, -1, "gfx_w7", 0 },
+    { 12, offsetof(HeapRecord6496, _pad_0xC), 4, 1, 11, 1, -1, "_pad_0xC", 0 },
     { 0, offsetof(Heap, magic), 1, 4, 5, 4, -1, "magic", 0 },
     { 4, offsetof(Heap, next), 1, 4, 10, 4, 505, "next", 0 },
     { 8, offsetof(Heap, first), 1, 4, 10, 4, 506, "first", 0 },
@@ -30761,7 +30761,7 @@ const NatMember nat_members[] = {
     { 52, offsetof(CarEffectRec, alpha), 1, 1, 1, 1, -1, "alpha", 0 },
     { 53, offsetof(CarEffectRec, phase), 1, 1, 1, 1, -1, "phase", 0 },
     { 56, offsetof(CarEffectRec, delay), 1, 4, 8, 4, -1, "delay", 0 },
-    { 0, offsetof(CarParticlePool, explosion_node_0), 1, 4, 4, 4, -1, "explosion_node_0", 0 },
+    { 0, offsetof(CarParticlePool, explosion_node), 1, 4, 4, 4, -1, "explosion_node", 0 },
     { 84, offsetof(CarParticlePool, handle_1), 1, 4, 4, 4, -1, "handle_1", 0 },
     { 168, offsetof(CarParticlePool, handle_2), 1, 4, 4, 4, -1, "handle_2", 0 },
     { 252, offsetof(CarParticlePool, handle_3), 1, 4, 4, 4, -1, "handle_3", 0 },
@@ -52335,17 +52335,17 @@ const NatStruct nat_structs[] = {
     { "gViewportStruct_t", 76, sizeof(gViewportStruct_t), 78, 6, 0, 76 },
     { "frame_begun_t", 1, sizeof(frame_begun_t), 84, 1, 0, 1 },
     { "game_update_active_t", 1, sizeof(game_update_active_t), 85, 1, 0, 1 },
-    { "os_thread_800354F0_t", 16, sizeof(os_thread_800354F0_t), 86, 4, 0, 16 },
-    { "msg_queue_800366A0_t", 20, sizeof(msg_queue_800366A0_t), 90, 5, 0, 20 },
+    { "thread_record_9_t", 16, sizeof(thread_record_9_t), 86, 4, 0, 16 },
+    { "queue_record_4_t", 20, sizeof(queue_record_4_t), 90, 5, 0, 20 },
     { "vi_retrace_msg_t", 6, sizeof(vi_retrace_msg_t), 95, 2, 0, 6 },
     { "vi_counter_msg_t", 6, sizeof(vi_counter_msg_t), 97, 2, 0, 6 },
     { "osEventStateTab_t", 8, sizeof(osEventStateTab_t), 99, 2, 0, 8 },
-    { "msg_queue_80037A80_t", 20, sizeof(msg_queue_80037A80_t), 101, 5, 0, 20 },
+    { "queue_record_5_t", 20, sizeof(queue_record_5_t), 101, 5, 0, 20 },
     { "pifram_t", 8, sizeof(pifram_t), 106, 2, 0, 8 },
-    { "msg_queue_80037AB0_t", 20, sizeof(msg_queue_80037AB0_t), 108, 6, 0, 20 },
+    { "queue_record_6_t", 20, sizeof(queue_record_6_t), 108, 6, 0, 20 },
     { "motorbuf_t", 64, sizeof(motorbuf_t), 114, 1, 0, 64 },
     { "pfsbuf_t", 1, sizeof(pfsbuf_t), 115, 1, 0, 1 },
-    { "arr_80037FA8_t", 12, sizeof(arr_80037FA8_t), 116, 3, 0, 12 },
+    { "copy_table_t", 12, sizeof(copy_table_t), 116, 3, 0, 12 },
     { "ai_buffers_t", 4, sizeof(ai_buffers_t), 119, 1, 0, 4 },
     { "snd_group_stack_t", 2, sizeof(snd_group_stack_t), 120, 1, 0, 2 },
     { "data_sample_registry_t", 21656, sizeof(data_sample_registry_t), 121, 2, 0, 108 },
@@ -52378,7 +52378,7 @@ const NatStruct nat_structs[] = {
     { "midi_ctrl_block_t", 134, sizeof(midi_ctrl_block_t), 219, 1, 0, 1 },
     { "last_started_t", 1, sizeof(last_started_t), 220, 1, 0, 1 },
     { "SampleInfo", 25, sizeof(SampleInfo), 221, 7, 0, 25 },
-    { "arr_80056230_t", 4648, sizeof(arr_80056230_t), 228, 13, 0, 4644 },
+    { "audio_stream_slots_t", 4648, sizeof(audio_stream_slots_t), 228, 13, 0, 4644 },
     { "sfx_enable_t", 5, sizeof(sfx_enable_t), 241, 1, 0, 1 },
     { "snd_manager_t", 73, sizeof(snd_manager_t), 242, 2, 0, 73 },
     { "snd_manager_request_t", 4, sizeof(snd_manager_request_t), 244, 1, 0, 4 },
@@ -52432,8 +52432,8 @@ const NatStruct nat_structs[] = {
     { "mainui_t", 16, sizeof(mainui_t), 342, 3, 0, 16 },
     { "countdown_corners_t", 12, sizeof(countdown_corners_t), 345, 2, 0, 12 },
     { "c_identity_t", 224, sizeof(c_identity_t), 347, 1, 0, 4 },
-    { "arr_80114190_t", 224, sizeof(arr_80114190_t), 348, 1, 0, 4 },
-    { "arr_80114194_t", 224, sizeof(arr_80114194_t), 349, 1, 0, 4 },
+    { "const_f32_0_t", 224, sizeof(const_f32_0_t), 348, 1, 0, 4 },
+    { "const_f32_1_t", 224, sizeof(const_f32_1_t), 349, 1, 0, 4 },
     { "default_view_up_x_t", 224, sizeof(default_view_up_x_t), 350, 1, 0, 4 },
     { "default_view_up_y_t", 224, sizeof(default_view_up_y_t), 351, 1, 0, 4 },
     { "default_view_pos_t", 12, sizeof(default_view_pos_t), 352, 3, 0, 12 },
@@ -52455,7 +52455,7 @@ const NatStruct nat_structs[] = {
     { "hint_texts_t", 44, sizeof(hint_texts_t), 448, 1, 0, 44 },
     { "speedo_pos_t", 32, sizeof(speedo_pos_t), 449, 1, 0, 8 },
     { "clock_pos_t", 8, sizeof(clock_pos_t), 450, 2, 0, 8 },
-    { "arr_80115D88_t", 32, sizeof(arr_80115D88_t), 452, 1, 0, 4 },
+    { "s32_pair_table_t", 32, sizeof(s32_pair_table_t), 452, 1, 0, 4 },
     { "map_pos_t", 8, sizeof(map_pos_t), 453, 2, 0, 8 },
     { "finish_panel_colors_t", 8, sizeof(finish_panel_colors_t), 455, 2, 0, 8 },
     { "place_counter_color_t", 4, sizeof(place_counter_color_t), 457, 3, 0, 3 },
@@ -52713,7 +52713,7 @@ const NatStruct nat_structs[] = {
     { "battle_ovl_shield_max_scale_t", 4, sizeof(battle_ovl_shield_max_scale_t), 1994, 1, 0, 4 },
     { "battle_ovl_trail_colour_t", 4, sizeof(battle_ovl_trail_colour_t), 1995, 4, 0, 4 },
     { "mount_tab_t", 168, sizeof(mount_tab_t), 1999, 1, 0, 12 },
-    { "battle_ovl_80394EB8_t", 210, sizeof(battle_ovl_80394EB8_t), 2000, 1, 0, 4 },
+    { "battle_default_refire_t", 210, sizeof(battle_default_refire_t), 2000, 1, 0, 4 },
     { "battle_ovl_t", 116, sizeof(battle_ovl_t), 2001, 8, 0, 116 },
     { "battle_ovl_weapon_icon_t", 52, sizeof(battle_ovl_weapon_icon_t), 2009, 2, 0, 4 },
     { "battle_ovl_status_icon_t", 52, sizeof(battle_ovl_status_icon_t), 2011, 2, 0, 4 },
@@ -52748,24 +52748,24 @@ const NatStruct nat_structs[] = {
     { "fe_ovl_players_t", 1, sizeof(fe_ovl_players_t), 2137, 1, 0, 1 },
     { "tlut_scratch_t", 64, sizeof(tlut_scratch_t), 2138, 2, 0, 1804 },
     { "VoiceSlotView", 24, sizeof(VoiceSlotView), 2140, 6, 0, 20 },
-    { "unk_8038A3E0_t", 4, sizeof(unk_8038A3E0_t), 2146, 1, 0, 4 },
-    { "unk_807B8480_t", 4, sizeof(unk_807B8480_t), 2147, 1, 0, 4 },
+    { "overlay_magic_0_t", 4, sizeof(overlay_magic_0_t), 2146, 1, 0, 4 },
+    { "overlay_magic_1_t", 4, sizeof(overlay_magic_1_t), 2147, 1, 0, 4 },
     { "os_vi_context_curr_t", 24, sizeof(os_vi_context_curr_t), 2148, 7, 0, 24 },
-    { "msg_queue_8002ECC0_t", 20, sizeof(msg_queue_8002ECC0_t), 2155, 4, 0, 20 },
-    { "msg_queue_8002ECF8_t", 20, sizeof(msg_queue_8002ECF8_t), 2159, 4, 0, 20 },
-    { "msg_queue_8002F190_t", 20, sizeof(msg_queue_8002F190_t), 2163, 4, 0, 20 },
-    { "os_thread_800344E0_t", 24, sizeof(os_thread_800344E0_t), 2167, 7, 0, 24 },
-    { "os_thread_80034690_t", 24, sizeof(os_thread_80034690_t), 2174, 7, 0, 24 },
-    { "os_thread_80034840_t", 24, sizeof(os_thread_80034840_t), 2181, 7, 0, 24 },
-    { "os_thread_800349F0_t", 24, sizeof(os_thread_800349F0_t), 2188, 7, 0, 24 },
-    { "os_thread_80034BA0_t", 24, sizeof(os_thread_80034BA0_t), 2195, 7, 0, 24 },
-    { "os_thread_80034D50_t", 24, sizeof(os_thread_80034D50_t), 2202, 7, 0, 24 },
-    { "os_thread_80034F00_t", 24, sizeof(os_thread_80034F00_t), 2209, 7, 0, 24 },
-    { "os_thread_800350B0_t", 24, sizeof(os_thread_800350B0_t), 2216, 7, 0, 24 },
-    { "os_thread_80035260_t", 24, sizeof(os_thread_80035260_t), 2223, 7, 0, 24 },
-    { "msg_queue_80035410_t", 20, sizeof(msg_queue_80035410_t), 2230, 2, 0, 20 },
-    { "msg_queue_80035428_t", 20, sizeof(msg_queue_80035428_t), 2232, 2, 0, 20 },
-    { "msg_queue_80035440_t", 20, sizeof(msg_queue_80035440_t), 2234, 4, 0, 20 },
+    { "queue_record_0_t", 20, sizeof(queue_record_0_t), 2155, 4, 0, 20 },
+    { "queue_record_1_t", 20, sizeof(queue_record_1_t), 2159, 4, 0, 20 },
+    { "decompress_lock_queue_t", 20, sizeof(decompress_lock_queue_t), 2163, 4, 0, 20 },
+    { "thread_record_0_t", 24, sizeof(thread_record_0_t), 2167, 7, 0, 24 },
+    { "thread_record_1_t", 24, sizeof(thread_record_1_t), 2174, 7, 0, 24 },
+    { "game_thread_record_t", 24, sizeof(game_thread_record_t), 2181, 7, 0, 24 },
+    { "thread_record_3_t", 24, sizeof(thread_record_3_t), 2188, 7, 0, 24 },
+    { "thread_record_4_t", 24, sizeof(thread_record_4_t), 2195, 7, 0, 24 },
+    { "thread_record_5_t", 24, sizeof(thread_record_5_t), 2202, 7, 0, 24 },
+    { "sound_cmd_thread_record_t", 24, sizeof(sound_cmd_thread_record_t), 2209, 7, 0, 24 },
+    { "audio_thread_record_t", 24, sizeof(audio_thread_record_t), 2216, 7, 0, 24 },
+    { "dma_thread_record_t", 24, sizeof(dma_thread_record_t), 2223, 7, 0, 24 },
+    { "queue_record_2_t", 20, sizeof(queue_record_2_t), 2230, 2, 0, 20 },
+    { "queue_record_3_t", 20, sizeof(queue_record_3_t), 2232, 2, 0, 20 },
+    { "loader_idle_queue_t", 20, sizeof(loader_idle_queue_t), 2234, 4, 0, 20 },
     { "circuit_placed_t", 3, sizeof(circuit_placed_t), 2238, 3, 0, 3 },
     { "race_hud_t", 12, sizeof(race_hud_t), 2241, 2, 0, 12 },
     { "coin_icons_t", 2, sizeof(coin_icons_t), 2243, 1, 0, 2 },
@@ -52774,52 +52774,52 @@ const NatStruct nat_structs[] = {
     { "macro_search_key_t", 2, sizeof(macro_search_key_t), 2246, 1, 0, 2 },
     { "curve_search_key_t", 2, sizeof(curve_search_key_t), 2247, 1, 0, 2 },
     { "default_view_target_t", 12, sizeof(default_view_target_t), 2248, 3, 0, 12 },
-    { "unk_80161438_t", 24, sizeof(unk_80161438_t), 2251, 7, 0, 24 },
-    { "heap_80006814_12000", 12000, sizeof(heap_80006814_12000), 2258, 1, 12000, 4 },
-    { "heap_80097798_1088", 1088, sizeof(heap_80097798_1088), 2259, 9, 1088, 13 },
+    { "pi_io_message_t", 24, sizeof(pi_io_message_t), 2251, 7, 0, 24 },
+    { "HeapRecord12000", 12000, sizeof(HeapRecord12000), 2258, 1, 12000, 4 },
+    { "FontRecord", 1088, sizeof(FontRecord), 2259, 9, 1088, 13 },
     { "VenueSceneBlock", 1194272, sizeof(VenueSceneBlock), 2268, 9, 1194272, 68 },
-    { "heap_80097798_1248", 1248, sizeof(heap_80097798_1248), 2277, 4, 1248, 12 },
-    { "heap_80097798_12544", 12544, sizeof(heap_80097798_12544), 2281, 3, 12544, 8 },
-    { "heap_80097798_12864", 12864, sizeof(heap_80097798_12864), 2284, 29, 12864, 948 },
-    { "heap_80097798_157728", 157728, sizeof(heap_80097798_157728), 2313, 1, 157728, 4 },
-    { "heap_80097798_160512", 160512, sizeof(heap_80097798_160512), 2314, 5, 160512, 32 },
+    { "HeapRecord1248", 1248, sizeof(HeapRecord1248), 2277, 4, 1248, 12 },
+    { "HeapRecord12544", 12544, sizeof(HeapRecord12544), 2281, 3, 12544, 8 },
+    { "HeapRecord12864", 12864, sizeof(HeapRecord12864), 2284, 29, 12864, 948 },
+    { "HeapRecord157728", 157728, sizeof(HeapRecord157728), 2313, 1, 157728, 4 },
+    { "HeapRecord160512", 160512, sizeof(HeapRecord160512), 2314, 5, 160512, 32 },
     { "BlitTexture", 16416, sizeof(BlitTexture), 2319, 5, 16416, 28 },
     { "PlacementKeyBlock", 17056, sizeof(PlacementKeyBlock), 2324, 13, 17056, 80 },
-    { "heap_80097798_17952", 17952, sizeof(heap_80097798_17952), 2337, 6, 17952, 10 },
-    { "heap_80097798_19072", 19072, sizeof(heap_80097798_19072), 2343, 7, 19072, 24 },
-    { "heap_80097798_192", 192, sizeof(heap_80097798_192), 2350, 3, 192, 10 },
-    { "heap_80097798_219296", 219296, sizeof(heap_80097798_219296), 2353, 2, 219296, 32 },
-    { "heap_80097798_285280", 285280, sizeof(heap_80097798_285280), 2355, 7, 285280, 32 },
-    { "heap_80097798_30656", 30656, sizeof(heap_80097798_30656), 2362, 5, 30656, 16 },
+    { "HeapRecord17952", 17952, sizeof(HeapRecord17952), 2337, 6, 17952, 10 },
+    { "HeapRecord19072", 19072, sizeof(HeapRecord19072), 2343, 7, 19072, 24 },
+    { "HeapRecord192", 192, sizeof(HeapRecord192), 2350, 3, 192, 10 },
+    { "HeapRecord219296", 219296, sizeof(HeapRecord219296), 2353, 2, 219296, 32 },
+    { "HeapRecord285280", 285280, sizeof(HeapRecord285280), 2355, 7, 285280, 32 },
+    { "HeapRecord30656", 30656, sizeof(HeapRecord30656), 2362, 5, 30656, 16 },
     { "RoadResource", 351456, sizeof(RoadResource), 2367, 17, 351456, 124 },
-    { "heap_80097798_40128", 40128, sizeof(heap_80097798_40128), 2384, 3, 40128, 16 },
-    { "heap_80097798_45696", 45696, sizeof(heap_80097798_45696), 2387, 5, 45696, 20 },
-    { "heap_80097798_5472", 5472, sizeof(heap_80097798_5472), 2392, 4, 5472, 16 },
-    { "heap_80097798_6880", 6880, sizeof(heap_80097798_6880), 2396, 8, 6880, 40 },
-    { "heap_80097798_93312", 93312, sizeof(heap_80097798_93312), 2404, 5, 93312, 32 },
+    { "HeapRecord40128", 40128, sizeof(HeapRecord40128), 2384, 3, 40128, 16 },
+    { "HeapRecord45696", 45696, sizeof(HeapRecord45696), 2387, 5, 45696, 20 },
+    { "HeapRecord5472", 5472, sizeof(HeapRecord5472), 2392, 4, 5472, 16 },
+    { "HeapRecord6880", 6880, sizeof(HeapRecord6880), 2396, 8, 6880, 40 },
+    { "HeapRecord93312", 93312, sizeof(HeapRecord93312), 2404, 5, 93312, 32 },
     { "EventNode", 384, sizeof(EventNode), 2409, 17, 384, 60 },
     { "SndNode", 5440, sizeof(SndNode), 2426, 20, 5440, 68 },
     { "SndPriorityNode", 960, sizeof(SndPriorityNode), 2446, 3, 960, 12 },
     { "VoiceReq", 1536, sizeof(VoiceReq), 2449, 9, 1536, 32 },
     { "VoiceSlot", 384, sizeof(VoiceSlot), 2458, 9, 384, 20 },
-    { "heap_800B2DF8_1216", 1216, sizeof(heap_800B2DF8_1216), 2467, 3, 1216, 76 },
-    { "heap_800B2DF8_1536", 1536, sizeof(heap_800B2DF8_1536), 2470, 8, 1536, 36 },
-    { "heap_800B2DF8_832", 832, sizeof(heap_800B2DF8_832), 2478, 1, 832, 4 },
+    { "HeapRecord1216", 1216, sizeof(HeapRecord1216), 2467, 3, 1216, 76 },
+    { "HeapRecord1536", 1536, sizeof(HeapRecord1536), 2470, 8, 1536, 36 },
+    { "HeapRecord832", 832, sizeof(HeapRecord832), 2478, 1, 832, 4 },
     { "VoiceEntity", 2816, sizeof(VoiceEntity), 2479, 12, 2816, 44 },
     { "ListenerNode", 320, sizeof(ListenerNode), 2491, 16, 320, 60 },
-    { "heap_800CA3B4_200576", 200576, sizeof(heap_800CA3B4_200576), 2507, 78, 200576, 3068 },
-    { "heap_800CA3B4_384", 384, sizeof(heap_800CA3B4_384), 2585, 6, 384, 13 },
-    { "heap_800CA3B4_390080", 390080, sizeof(heap_800CA3B4_390080), 2591, 1, 390080, 40 },
-    { "heap_800CA3B4_89056", 89056, sizeof(heap_800CA3B4_89056), 2592, 8, 89056, 23 },
-    { "heap_800CD104_2336", 2336, sizeof(heap_800CD104_2336), 2600, 3, 2336, 12 },
-    { "heap_800CDEEC_160", 160, sizeof(heap_800CDEEC_160), 2603, 1, 160, 4 },
-    { "heap_800CDEEC_1600", 1600, sizeof(heap_800CDEEC_1600), 2604, 1, 1600, 44 },
+    { "HeapRecord200576", 200576, sizeof(HeapRecord200576), 2507, 78, 200576, 3068 },
+    { "HeapRecord384", 384, sizeof(HeapRecord384), 2585, 6, 384, 13 },
+    { "HeapRecord390080", 390080, sizeof(HeapRecord390080), 2591, 1, 390080, 40 },
+    { "HeapBlockHeader", 89056, sizeof(HeapBlockHeader), 2592, 8, 89056, 23 },
+    { "HeapRecord2336", 2336, sizeof(HeapRecord2336), 2600, 3, 2336, 12 },
+    { "HeapRecord160", 160, sizeof(HeapRecord160), 2603, 1, 160, 4 },
+    { "HeapRecord1600", 1600, sizeof(HeapRecord1600), 2604, 1, 1600, 44 },
     { "CodebookNode", 1920, sizeof(CodebookNode), 2605, 5, 1920, 18 },
-    { "heap_8010FC80_3328", 3328, sizeof(heap_8010FC80_3328), 2610, 21, 3328, 97 },
+    { "HeapRecord3328", 3328, sizeof(HeapRecord3328), 2610, 21, 3328, 97 },
     { "SampleCacheLine", 6144, sizeof(SampleCacheLine), 2631, 6, 6144, 24 },
-    { "heap_8010FC80_7744", 7744, sizeof(heap_8010FC80_7744), 2637, 2, 7744, 80 },
-    { "heap_8038CD14_4064", 4064, sizeof(heap_8038CD14_4064), 2639, 8, 4064, 32 },
-    { "heap_8038CD14_6496", 6496, sizeof(heap_8038CD14_6496), 2647, 1, 6496, 16 },
+    { "HeapRecord7744", 7744, sizeof(HeapRecord7744), 2637, 2, 7744, 80 },
+    { "GfxCommandRecord", 4064, sizeof(GfxCommandRecord), 2639, 8, 4064, 32 },
+    { "HeapRecord6496", 6496, sizeof(HeapRecord6496), 2647, 1, 6496, 16 },
     { "Heap", 36, sizeof(Heap), 2648, 9, 0, 36 },
     { "Block", 32, sizeof(Block), 2657, 8, 0, 23 },
     { "EffectNode", 24, sizeof(EffectNode), 2665, 7, 0, 24 },
@@ -53265,60 +53265,60 @@ const NatRoot nat_roots[] = {
     { "gViewportScaleX", (void *)&gViewportScaleX, 0x8002ECB0u, 1, 2, 2, -1, 2, 2 },
     { "gViewportScaleY", (void *)&gViewportScaleY, 0x8002ECB2u, 1, 2, 2, -1, 2, 2 },
     RAW(14466,8002ECC0,4),
-    { "msg_queue_8002ECC0", (void *)&msg_queue_8002ECC0, 0x8002ECC4u, 1, 20, sizeof(msg_queue_8002ECC0_t), 436, 0, 0 },
+    { "queue_record_0", (void *)&queue_record_0, 0x8002ECC4u, 1, 20, sizeof(queue_record_0_t), 436, 0, 0 },
     RAW(14470,8002ECD0,4),
     RAW(14474,8002ECD8,36),
-    { "msg_queue_8002ECF8", (void *)&msg_queue_8002ECF8, 0x8002ECFCu, 1, 20, sizeof(msg_queue_8002ECF8_t), 437, 0, 0 },
+    { "queue_record_1", (void *)&queue_record_1, 0x8002ECFCu, 1, 20, sizeof(queue_record_1_t), 437, 0, 0 },
     RAW(14510,8002ED08,4),
     RAW(14514,8002ED10,272),
     RAW(14786,8002F180,20),
-    { "msg_queue_8002F190", (void *)&msg_queue_8002F190, 0x8002F194u, 1, 20, sizeof(msg_queue_8002F190_t), 438, 0, 0 },
+    { "decompress_lock_queue", (void *)&decompress_lock_queue, 0x8002F194u, 1, 20, sizeof(decompress_lock_queue_t), 438, 0, 0 },
     RAW(14806,8002F1A0,4),
     RAW(14810,8002F1A8,4),
     RAW(14814,800344E0,4),
-    { "os_thread_800344E0", (void *)&os_thread_800344E0, 0x800344E4u, 1, 24, sizeof(os_thread_800344E0_t), 439, 0, 0 },
+    { "thread_record_0", (void *)&thread_record_0, 0x800344E4u, 1, 24, sizeof(thread_record_0_t), 439, 0, 0 },
     RAW(14818,80034518,8),
     RAW(14826,800345D0,64),
     RAW(14890,80034690,4),
-    { "os_thread_80034690", (void *)&os_thread_80034690, 0x80034694u, 1, 24, sizeof(os_thread_80034690_t), 440, 0, 0 },
+    { "thread_record_1", (void *)&thread_record_1, 0x80034694u, 1, 24, sizeof(thread_record_1_t), 440, 0, 0 },
     RAW(14894,800346C8,8),
     RAW(14902,80034780,64),
     RAW(14966,80034840,4),
-    { "os_thread_80034840", (void *)&os_thread_80034840, 0x80034844u, 1, 24, sizeof(os_thread_80034840_t), 441, 0, 0 },
+    { "game_thread_record", (void *)&game_thread_record, 0x80034844u, 1, 24, sizeof(game_thread_record_t), 441, 0, 0 },
     RAW(14970,80034878,8),
     RAW(14978,80034930,64),
     RAW(15042,800349F0,4),
-    { "os_thread_800349F0", (void *)&os_thread_800349F0, 0x800349F4u, 1, 24, sizeof(os_thread_800349F0_t), 442, 0, 0 },
+    { "thread_record_3", (void *)&thread_record_3, 0x800349F4u, 1, 24, sizeof(thread_record_3_t), 442, 0, 0 },
     RAW(15046,80034A28,8),
     RAW(15054,80034AE0,64),
     RAW(15118,80034BA0,4),
-    { "os_thread_80034BA0", (void *)&os_thread_80034BA0, 0x80034BA4u, 1, 24, sizeof(os_thread_80034BA0_t), 443, 0, 0 },
+    { "thread_record_4", (void *)&thread_record_4, 0x80034BA4u, 1, 24, sizeof(thread_record_4_t), 443, 0, 0 },
     RAW(15122,80034BD8,8),
     RAW(15130,80034C90,64),
     RAW(15194,80034D50,4),
-    { "os_thread_80034D50", (void *)&os_thread_80034D50, 0x80034D54u, 1, 24, sizeof(os_thread_80034D50_t), 444, 0, 0 },
+    { "thread_record_5", (void *)&thread_record_5, 0x80034D54u, 1, 24, sizeof(thread_record_5_t), 444, 0, 0 },
     RAW(15198,80034D88,8),
     RAW(15206,80034E40,64),
     RAW(15270,80034F00,4),
-    { "os_thread_80034F00", (void *)&os_thread_80034F00, 0x80034F04u, 1, 24, sizeof(os_thread_80034F00_t), 445, 0, 0 },
+    { "sound_cmd_thread_record", (void *)&sound_cmd_thread_record, 0x80034F04u, 1, 24, sizeof(sound_cmd_thread_record_t), 445, 0, 0 },
     RAW(15274,80034F38,8),
     RAW(15282,80034FF0,64),
     RAW(15346,800350B0,4),
-    { "os_thread_800350B0", (void *)&os_thread_800350B0, 0x800350B4u, 1, 24, sizeof(os_thread_800350B0_t), 446, 0, 0 },
+    { "audio_thread_record", (void *)&audio_thread_record, 0x800350B4u, 1, 24, sizeof(audio_thread_record_t), 446, 0, 0 },
     RAW(15350,800350E8,8),
     RAW(15358,800351A0,64),
     RAW(15422,80035260,4),
-    { "os_thread_80035260", (void *)&os_thread_80035260, 0x80035264u, 1, 24, sizeof(os_thread_80035260_t), 447, 0, 0 },
+    { "dma_thread_record", (void *)&dma_thread_record, 0x80035264u, 1, 24, sizeof(dma_thread_record_t), 447, 0, 0 },
     RAW(15426,80035298,8),
     RAW(15434,80035350,64),
     RAW(15498,80035410,4),
-    { "msg_queue_80035410", (void *)&msg_queue_80035410, 0x80035414u, 1, 20, sizeof(msg_queue_80035410_t), 448, 0, 0 },
+    { "queue_record_2", (void *)&queue_record_2, 0x80035414u, 1, 20, sizeof(queue_record_2_t), 448, 0, 0 },
     RAW(15502,80035418,12),
     RAW(15514,80035428,4),
-    { "msg_queue_80035428", (void *)&msg_queue_80035428, 0x8003542Cu, 1, 20, sizeof(msg_queue_80035428_t), 449, 0, 0 },
+    { "queue_record_3", (void *)&queue_record_3, 0x8003542Cu, 1, 20, sizeof(queue_record_3_t), 449, 0, 0 },
     RAW(15518,80035430,12),
     RAW(15530,80035440,4),
-    { "msg_queue_80035440", (void *)&msg_queue_80035440, 0x80035444u, 1, 20, sizeof(msg_queue_80035440_t), 450, 0, 0 },
+    { "loader_idle_queue", (void *)&loader_idle_queue, 0x80035444u, 1, 20, sizeof(loader_idle_queue_t), 450, 0, 0 },
     RAW(15534,80035450,4),
     RAW(15538,80035458,24),
     { "frame_begun", (void *)&frame_begun, 0x80035470u, 1, 1, sizeof(frame_begun_t), 18, 0, 0 },
@@ -53337,14 +53337,14 @@ const NatRoot nat_roots[] = {
     { "src", (void *)&src, 0x800354D0u, 1, 4, 4, -1, 5, 4 },
     { "toggle", (void *)&toggle, 0x800354D4u, 1, 4, 4, -1, 5, 4 },
     { "gViMgrThreadArg", (void *)&gViMgrThreadArg, 0x800354F0u, 1, 4, 4, -1, 5, 4 },
-    { "os_thread_800354F0", (void *)&os_thread_800354F0, 0x800354F4u, 1, 16, sizeof(os_thread_800354F0_t), 20, 0, 0 },
+    { "thread_record_9", (void *)&thread_record_9, 0x800354F4u, 1, 16, sizeof(thread_record_9_t), 20, 0, 0 },
     { "gCurrentFramebuffer", (void *)&gCurrentFramebuffer, 0x80035500u, 1, 2, 2, -1, 3, 2 },
     { "gFramebufferIndex", (void *)&gFramebufferIndex, 0x80035504u, 1, 4, 4, -1, 4, 4 },
     { "gFrameWidth", (void *)&gFrameWidth, 0x80035508u, 1, 4, 4, -1, 5, 4 },
     RAW(15562,80035528,8),
     RAW(15570,800355E0,64),
     { "gViMgrMesgQueue", (void *)&gViMgrMesgQueue, 0x800366A0u, 1, 4, 4, -1, 5, 4 },
-    { "msg_queue_800366A0", (void *)&msg_queue_800366A0, 0x800366A4u, 1, 20, sizeof(msg_queue_800366A0_t), 21, 0, 0 },
+    { "queue_record_4", (void *)&queue_record_4, 0x800366A4u, 1, 20, sizeof(queue_record_4_t), 21, 0, 0 },
     RAW(15634,800366B8,20),
     { "gViMgrEventDP", (void *)&gViMgrEventDP, 0x800366D0u, 1, 2, 2, -1, 3, 2 },
     { "vi_retrace_msg", (void *)&vi_retrace_msg, 0x800366D2u, 1, 6, sizeof(vi_retrace_msg_t), 22, 0, 0 },
@@ -53360,13 +53360,13 @@ const NatRoot nat_roots[] = {
     RAW(15678,800367CC,4),
     { "gSpTaskState", (void *)&gSpTaskState, 0x800367D0u, 1, 4, 4, -1, 5, 4 },
     { "__osPiDmaQueue", (void *)&__osPiDmaQueue, 0x80037A80u, 1, 4, 4, -1, 5, 4 },
-    { "msg_queue_80037A80", (void *)&msg_queue_80037A80, 0x80037A84u, 1, 20, sizeof(msg_queue_80037A80_t), 25, 0, 0 },
+    { "queue_record_5", (void *)&queue_record_5, 0x80037A84u, 1, 20, sizeof(queue_record_5_t), 25, 0, 0 },
     { "pifram", (void *)pifram, 0x80037AA0u, 2, 8, sizeof(pifram_t), 26, 0, 0 },
     RAW(15682,80037AA0,2),
     RAW(15684,80037AA3,1),
     RAW(15685,80037AA8,2),
     RAW(15687,80037AAB,1),
-    { "msg_queue_80037AB0", (void *)&msg_queue_80037AB0, 0x80037AB0u, 1, 20, sizeof(msg_queue_80037AB0_t), 27, 0, 0 },
+    { "queue_record_6", (void *)&queue_record_6, 0x80037AB0u, 1, 20, sizeof(queue_record_6_t), 27, 0, 0 },
     RAW(15688,80037ABC,4),
     RAW(15692,80037AC4,28),
     { "lastcmd", (void *)&lastcmd, 0x80037AE0u, 1, 1, 1, -1, 1, 1 },
@@ -53381,7 +53381,7 @@ const NatRoot nat_roots[] = {
     RAW(15852,80037C90,288),
     { "pfsbuf", (void *)pfsbuf, 0x80037F60u, 60, 1, sizeof(pfsbuf_t), 29, 0, 0 },
     RAW(16140,80037F9C,5),
-    { "arr_80037FA8", (void *)arr_80037FA8, 0x80037FA8u, 7, 12, sizeof(arr_80037FA8_t), 30, 0, 0 },
+    { "copy_table", (void *)copy_table, 0x80037FA8u, 7, 12, sizeof(copy_table_t), 30, 0, 0 },
     { "snd_hook_0", (void *)&snd_hook_0, 0x80038000u, 1, 4, 4, -1, 5, 4 },
     { "snd_hook_1", (void *)&snd_hook_1, 0x80038004u, 1, 4, 4, -1, 5, 4 },
     { "hw", (void *)&hw, 0x80038008u, 1, 860, sizeof(hw_t), 10, 0, 0 },
@@ -53474,7 +53474,7 @@ const NatRoot nat_roots[] = {
     { "count", (void *)&count, 0x80056200u, 1, 1, 1, -1, 1, 1 },
     { "sample_info", (void *)&sample_info, 0x80056208u, 1, 25, sizeof(SampleInfo), 62, 0, 0 },
     { "cmd", (void *)&cmd, 0x80056228u, 1, 8, sizeof(MacroCommand), 611, 0, 0 },
-    { "arr_80056230", (void *)arr_80056230, 0x80056230u, 2, 4648, sizeof(arr_80056230_t), 63, 0, 0 },
+    { "audio_stream_slots", (void *)audio_stream_slots, 0x80056230u, 2, 4648, sizeof(audio_stream_slots_t), 63, 0, 0 },
     RAW(16441,8005868C,4),
     RAW(16445,80058698,12),
     RAW(16457,800586D0,827),
@@ -53602,8 +53602,8 @@ const NatRoot nat_roots[] = {
     { "phys_angdrag_airborne", (void *)&phys_angdrag_airborne, 0x80114184u, 1, 4, 4, -1, 8, 4 },
     { "phys_angdrag_enabled", (void *)&phys_angdrag_enabled, 0x80114188u, 1, 4, 4, -1, 8, 4 },
     { "c_identity", (void *)c_identity, 0x8011418Cu, 1, 224, sizeof(c_identity_t), 116, 0, 0 },
-    { "arr_80114190", (void *)arr_80114190, 0x80114190u, 1, 224, sizeof(arr_80114190_t), 117, 0, 0 },
-    { "arr_80114194", (void *)arr_80114194, 0x80114194u, 1, 224, sizeof(arr_80114194_t), 118, 0, 0 },
+    { "const_f32_0", (void *)const_f32_0, 0x80114190u, 1, 224, sizeof(const_f32_0_t), 117, 0, 0 },
+    { "const_f32_1", (void *)const_f32_1, 0x80114194u, 1, 224, sizeof(const_f32_1_t), 118, 0, 0 },
     { "default_view_up_x", (void *)default_view_up_x, 0x80114198u, 1, 224, sizeof(default_view_up_x_t), 119, 0, 0 },
     { "default_view_up_y", (void *)default_view_up_y, 0x8011419Cu, 1, 224, sizeof(default_view_up_y_t), 120, 0, 0 },
     { "default_view_up_z", (void *)&default_view_up_z, 0x801141A0u, 1, 4, sizeof(default_view_up_z_t), 809, 0, 0 },
@@ -53668,7 +53668,7 @@ const NatRoot nat_roots[] = {
     { "clock_anchor", (void *)clock_anchor, 0x80115C68u, 4, 8, sizeof(HudXY), 625, 0, 0 },
     { "elapsed_bg_pos", (void *)elapsed_bg_pos, 0x80115C88u, 4, 8, sizeof(SpeedoSlot), 612, 0, 0 },
     { "place_layout", (void *)&place_layout, 0x80115CA8u, 1, 128, sizeof(PlaceLayout), 620, 0, 0 },
-    { "arr_80115D88", (void *)arr_80115D88, 0x80115D88u, 2, 32, sizeof(arr_80115D88_t), 140, 0, 0 },
+    { "s32_pair_table", (void *)s32_pair_table, 0x80115D88u, 2, 32, sizeof(s32_pair_table_t), 140, 0, 0 },
     RAW(76653,80115D8C,4),
     RAW(76657,80115DAC,4),
     RAW(76661,80115DCC,4),
@@ -55604,7 +55604,7 @@ const NatRoot nat_roots[] = {
     { "look_mtx", (void *)&look_mtx, 0x801613F0u, 1, 64, sizeof(Mtx4F), 552, 0, 0 },
     { "dl_patch", (void *)&dl_patch, 0x80161430u, 1, 4, sizeof(void *), -1, 10, 4 },
     { "vtx_cursor", (void *)&vtx_cursor, 0x80161434u, 1, 4, sizeof(void *), -1, 10, 4 },
-    { "unk_80161438", (void *)&unk_80161438, 0x80161438u, 1, 24, sizeof(unk_80161438_t), 459, 0, 0 },
+    { "pi_io_message", (void *)&pi_io_message, 0x80161438u, 1, 24, sizeof(pi_io_message_t), 459, 0, 0 },
     { "resurrect_nodes", (void *)resurrect_nodes, 0x80161450u, 34, 12, sizeof(resurrect_nodes_t), 388, 0, 0 },
     RAW(85083,801615E8,214),
     RAW(85297,801616C0,222),
@@ -55834,19 +55834,19 @@ const NatRoot nat_roots[] = {
     RAW(102256,801A1A98,2),
     RAW(102258,801A1A9C,150),
     RAW(102408,801A1B34,2),
-    { "fx_descriptors_801A1B38", (void *)fx_descriptors_801A1B38, 0x801A1B38u, 74, 12, sizeof(FxDescriptor), 523, 0, 0 },
+    { "fx_descriptors_0", (void *)fx_descriptors_0, 0x801A1B38u, 74, 12, sizeof(FxDescriptor), 523, 0, 0 },
     RAW(102410,801A1EB0,62),
     RAW(102472,801A1EF0,2),
     RAW(102474,801A1EF4,2),
     RAW(102476,801A1EF8,30),
-    { "fx_descriptors_801A1F18", (void *)fx_descriptors_801A1F18, 0x801A1F18u, 13, 12, sizeof(FxDescriptor), 523, 0, 0 },
+    { "fx_descriptors_1", (void *)fx_descriptors_1, 0x801A1F18u, 13, 12, sizeof(FxDescriptor), 523, 0, 0 },
     RAW(102506,801A1FB4,54),
     RAW(102560,801A1FEC,2),
     RAW(102562,801A1FF0,2),
     RAW(102564,801A1FF4,2),
     RAW(102566,801A1FF8,22),
     RAW(102588,801A2010,2),
-    { "fx_descriptors_801A2014", (void *)fx_descriptors_801A2014, 0x801A2014u, 17, 12, sizeof(FxDescriptor), 523, 0, 0 },
+    { "fx_descriptors_2", (void *)fx_descriptors_2, 0x801A2014u, 17, 12, sizeof(FxDescriptor), 523, 0, 0 },
     RAW(102590,801A20E0,2),
     RAW(102592,801A20E4,2),
     RAW(102594,801A20E8,46),
@@ -56815,7 +56815,7 @@ const NatRoot nat_roots[] = {
     RAW(1630829,8038A158,4),
     RAW(1630833,8038A160,120),
     RAW(1630953,8038A300,24),
-    { "unk_8038A3E0", (void *)unk_8038A3E0, 0x8038A3E0u, 9688, 4, sizeof(unk_8038A3E0_t), 433, 0, 0 },
+    { "overlay_magic_0", (void *)overlay_magic_0, 0x8038A3E0u, 9688, 4, sizeof(overlay_magic_0_t), 433, 0, 0 },
     RAW(1630977,80393B40,52),
     { "view_mask", (void *)view_mask, 0x80393B74u, 4, 4, 4, -1, 5, 4 },
     { "stunt_hud_blits", (void *)stunt_hud_blits, 0x80393B84u, 17, 36, sizeof(BlitDescriptor), 721, 0, 0 },
@@ -56856,7 +56856,7 @@ const NatRoot nat_roots[] = {
     RAW(1631225,803948CC,572),
     { "weapon_offset", (void *)weapon_offset, 0x80394B08u, 9, 12, sizeof(MountVec), 685, 0, 0 },
     RAW(1631797,80394B74,836),
-    { "battle_ovl_80394EB8", (void *)&battle_ovl_80394EB8, 0x80394EB8u, 1, 210, sizeof(battle_ovl_80394EB8_t), 398, 0, 0 },
+    { "battle_default_refire", (void *)&battle_default_refire, 0x80394EB8u, 1, 210, sizeof(battle_default_refire_t), 398, 0, 0 },
     RAW(1632633,80394EBC,180),
     { "fx_pool", (void *)&fx_pool, 0x80394F70u, 1, 24, sizeof(FxPool), 771, 0, 0 },
     RAW(1632813,80394F71,3),
@@ -57909,7 +57909,7 @@ const NatRoot nat_roots[] = {
     RAW(1727648,803BAE0C,4),
     { "track_list_camera", (void *)track_list_camera, 0x803BAE10u, 3, 4, 4, -1, 8, 4 },
     RAW(1727652,803BAE1C,1195716),
-    { "unk_807B8480", (void *)unk_807B8480, 0x807B8480u, 3014, 4, sizeof(unk_807B8480_t), 434, 0, 0 },
+    { "overlay_magic_1", (void *)overlay_magic_1, 0x807B8480u, 3014, 4, sizeof(overlay_magic_1_t), 434, 0, 0 },
     RAW(2923368,807DD9C0,24),
     { "tlut_scratch", (void *)tlut_scratch, 0x807E0000u, 1, 64, sizeof(tlut_scratch_t), 431, 0, 0 },
     RAW(2923392,807E001C,4),

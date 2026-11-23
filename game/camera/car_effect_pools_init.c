@@ -29,7 +29,7 @@ void car_effect_pools_init(void)
     for (i = 0; i < 6; i++) {
         car_effect_recs[i].handle = -1;
         car_particle_pools[i].handle_4 = -1;
-        car_particle_pools[i].explosion_node_0 = -1;
+        car_particle_pools[i].explosion_node = -1;
         car_particle_pools[i].handle_1 = -1;
         car_particle_pools[i].handle_2 = -1;
         car_particle_pools[i].handle_3 = -1;

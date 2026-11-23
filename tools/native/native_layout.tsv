@@ -101,21 +101,21 @@ root	gViewportScale		0x8002ECAC	0	2	1	2	be	s16				14
 root	gViewportScaleYAlt		0x8002ECAE	0	2	1	2	be	s16				4
 root	gViewportScaleX		0x8002ECB0	0	2	1	2	be	s16				6
 root	gViewportScaleY		0x8002ECB2	0	2	1	2	be	s16				6
-root	msg_queue_8002ECC0		0x8002ECC4	0	20	1	20	be	struct	msg_queue_8002ECC0_t			
-root	msg_queue_8002ECF8		0x8002ECFC	0	20	1	20	be	struct	msg_queue_8002ECF8_t			
-root	msg_queue_8002F190		0x8002F194	0	20	1	20	be	struct	msg_queue_8002F190_t			
-root	os_thread_800344E0		0x800344E4	0	24	1	24	be	struct	os_thread_800344E0_t			
-root	os_thread_80034690		0x80034694	0	24	1	24	be	struct	os_thread_80034690_t			
-root	os_thread_80034840		0x80034844	0	24	1	24	be	struct	os_thread_80034840_t			
-root	os_thread_800349F0		0x800349F4	0	24	1	24	be	struct	os_thread_800349F0_t			
-root	os_thread_80034BA0		0x80034BA4	0	24	1	24	be	struct	os_thread_80034BA0_t			
-root	os_thread_80034D50		0x80034D54	0	24	1	24	be	struct	os_thread_80034D50_t			
-root	os_thread_80034F00		0x80034F04	0	24	1	24	be	struct	os_thread_80034F00_t			
-root	os_thread_800350B0		0x800350B4	0	24	1	24	be	struct	os_thread_800350B0_t			
-root	os_thread_80035260		0x80035264	0	24	1	24	be	struct	os_thread_80035260_t			
-root	msg_queue_80035410		0x80035414	0	20	1	20	be	struct	msg_queue_80035410_t			
-root	msg_queue_80035428		0x8003542C	0	20	1	20	be	struct	msg_queue_80035428_t			
-root	msg_queue_80035440		0x80035444	0	20	1	20	be	struct	msg_queue_80035440_t			
+root	queue_record_0		0x8002ECC4	0	20	1	20	be	struct	queue_record_0_t			
+root	queue_record_1		0x8002ECFC	0	20	1	20	be	struct	queue_record_1_t			
+root	decompress_lock_queue		0x8002F194	0	20	1	20	be	struct	decompress_lock_queue_t			
+root	thread_record_0		0x800344E4	0	24	1	24	be	struct	thread_record_0_t			
+root	thread_record_1		0x80034694	0	24	1	24	be	struct	thread_record_1_t			
+root	game_thread_record		0x80034844	0	24	1	24	be	struct	game_thread_record_t			
+root	thread_record_3		0x800349F4	0	24	1	24	be	struct	thread_record_3_t			
+root	thread_record_4		0x80034BA4	0	24	1	24	be	struct	thread_record_4_t			
+root	thread_record_5		0x80034D54	0	24	1	24	be	struct	thread_record_5_t			
+root	sound_cmd_thread_record		0x80034F04	0	24	1	24	be	struct	sound_cmd_thread_record_t			
+root	audio_thread_record		0x800350B4	0	24	1	24	be	struct	audio_thread_record_t			
+root	dma_thread_record		0x80035264	0	24	1	24	be	struct	dma_thread_record_t			
+root	queue_record_2		0x80035414	0	20	1	20	be	struct	queue_record_2_t			
+root	queue_record_3		0x8003542C	0	20	1	20	be	struct	queue_record_3_t			
+root	loader_idle_queue		0x80035444	0	20	1	20	be	struct	loader_idle_queue_t			
 root	frame_begun		0x80035470	0	1	1	1	be	struct	frame_begun_t			
 root	game_update_active		0x80035471	0	1	1	1	be	struct	game_update_active_t			
 root	gGameStateFlag		0x80035472	0	1	1	1	be	u8				4
@@ -132,12 +132,12 @@ root	psize		0x800354CC	0	4	1	4	be	u32				1
 root	src		0x800354D0	0	4	1	4	be	u32				4
 root	toggle		0x800354D4	0	4	1	4	be	u32				4
 root	gViMgrThreadArg		0x800354F0	0	4	1	4	be	u32				1
-root	os_thread_800354F0		0x800354F4	0	16	1	16	be	struct	os_thread_800354F0_t			
+root	thread_record_9		0x800354F4	0	16	1	16	be	struct	thread_record_9_t			
 root	gCurrentFramebuffer		0x80035500	0	2	1	2	be	u16				1
 root	gFramebufferIndex		0x80035504	0	4	1	4	be	s32				1
 root	gFrameWidth		0x80035508	0	4	1	4	be	u32				1
 root	gViMgrMesgQueue		0x800366A0	0	4	1	4	be	u32				1
-root	msg_queue_800366A0		0x800366A4	0	20	1	20	be	struct	msg_queue_800366A0_t			
+root	queue_record_4		0x800366A4	0	20	1	20	be	struct	queue_record_4_t			
 root	gViMgrEventDP		0x800366D0	0	2	1	2	be	u16				1
 root	vi_retrace_msg		0x800366D2	0	6	1	6	be	struct	vi_retrace_msg_t			
 root	gViMgrEventSP		0x800366E8	0	2	1	2	be	u16				1
@@ -150,9 +150,9 @@ root	gViModePtr1		0x800367A8	0	4	1	4	be	u32				1
 root	gViModePtr6		0x800367C8	0	4	1	4	be	u32				1
 root	gSpTaskState		0x800367D0	0	4	1	4	be	u32				1
 root	__osPiDmaQueue		0x80037A80	0	4	1	4	be	u32				1
-root	msg_queue_80037A80		0x80037A84	0	20	1	20	be	struct	msg_queue_80037A80_t			
+root	queue_record_5		0x80037A84	0	20	1	20	be	struct	queue_record_5_t			
 root	pifram		0x80037AA0	0	8	2	8	be	struct	pifram_t			
-root	msg_queue_80037AB0		0x80037AB0	0	20	1	20	be	struct	msg_queue_80037AB0_t			
+root	queue_record_6		0x80037AB0	0	20	1	20	be	struct	queue_record_6_t			
 root	lastcmd		0x80037AE0	0	1	1	1	be	u8				13
 root	maxcont		0x80037AE1	0	1	1	1	be	u8				5
 root	motorbuf		0x80037B30	0	64	1	64	be	struct	motorbuf_t			
@@ -161,7 +161,7 @@ root	basecount		0x80037C58	0	4	1	4	be	u32				4
 root	viintrcount		0x80037C5C	0	4	1	4	be	u32				3
 root	timercnt		0x80037C60	0	4	1	4	be	u32				5
 root	pfsbuf		0x80037F60	0	1	60	1	be	struct	pfsbuf_t			
-root	arr_80037FA8		0x80037FA8	0	12	7	12	be	struct	arr_80037FA8_t			
+root	copy_table		0x80037FA8	0	12	7	12	be	struct	copy_table_t			
 root	snd_hook_0		0x80038000	0	4	1	4	be	u32				1000000
 root	snd_hook_1		0x80038004	0	4	1	4	be	u32				1000000
 root	hw		0x80038008	0	860	1	860	be	struct	hw_t			
@@ -246,7 +246,7 @@ root	last_started		0x800561E0	0	1	32	1	be	struct	last_started_t
 root	count		0x80056200	0	1	1	1	be	u8				3
 root	sample_info		0x80056208	0	25	1	25	be	struct	SampleInfo			
 root	cmd		0x80056228	0	8	1	8	be	struct	MacroCommand			
-root	arr_80056230		0x80056230	0	4648	2	4648	be	struct	arr_80056230_t			
+root	audio_stream_slots		0x80056230	0	4648	2	4648	be	struct	audio_stream_slots_t			
 root	car_snd_defs		0x8010FD80	0	64	9	64	be	struct	CarSndDef			
 root	sfx_enable		0x8010FFC0	0	5	1	5	be	struct	sfx_enable_t			
 root	sfx_ready		0x8010FFC4	0	1	8	1	be	s8				1000000
@@ -363,8 +363,8 @@ root	gravity_gear_scale		0x80114178	0	4	3	4	be	f32				1000000
 root	phys_angdrag_airborne		0x80114184	0	4	1	4	be	f32				1000000
 root	phys_angdrag_enabled		0x80114188	0	4	1	4	be	f32				1000000
 root	c_identity		0x8011418C	0	224	1	224	be	struct	c_identity_t			
-root	arr_80114190		0x80114190	0	224	1	224	be	struct	arr_80114190_t			
-root	arr_80114194		0x80114194	0	224	1	224	be	struct	arr_80114194_t			
+root	const_f32_0		0x80114190	0	224	1	224	be	struct	const_f32_0_t			
+root	const_f32_1		0x80114194	0	224	1	224	be	struct	const_f32_1_t			
 root	default_view_up_x		0x80114198	0	224	1	224	be	struct	default_view_up_x_t			
 root	default_view_up_y		0x8011419C	0	224	1	224	be	struct	default_view_up_y_t			
 root	default_view_up_z		0x801141A0	0	4	1	4	be	struct	default_view_up_z_t			
@@ -425,7 +425,7 @@ root	hud_shifter_pos		0x80115BE8	0	8	16	8	be	struct	HudShifterSlot
 root	clock_anchor		0x80115C68	0	8	4	8	be	struct	HudXY			
 root	elapsed_bg_pos		0x80115C88	0	8	4	8	be	struct	SpeedoSlot			
 root	place_layout		0x80115CA8	0	128	1	128	be	struct	PlaceLayout			
-root	arr_80115D88		0x80115D88	0	32	2	32	be	struct	arr_80115D88_t			
+root	s32_pair_table		0x80115D88	0	32	2	32	be	struct	s32_pair_table_t			
 root	coin_pos		0x80115E28	0	8	16	8	be	struct	SpeedoSlot			
 root	laptime_pos		0x80115EA8	0	8	16	8	be	struct	SpeedoSlot			
 root	wrong_way_anchor		0x80115F28	0	32	4	32	be	struct	HudAnchorRow			
@@ -1412,7 +1412,7 @@ root	title_notice_layout_flag		0x801613E8	0	1	1	1	be	s8				2
 root	look_mtx		0x801613F0	0	64	1	64	be	struct	Mtx4F			
 root	dl_patch		0x80161430	0	4	1	4	be	ptr				1000000
 root	vtx_cursor		0x80161434	0	4	1	4	be	ptr				1000000
-root	unk_80161438		0x80161438	0	24	1	24	be	struct	unk_80161438_t			
+root	pi_io_message		0x80161438	0	24	1	24	be	struct	pi_io_message_t			
 root	resurrect_nodes		0x80161450	0	12	34	12	be	struct	resurrect_nodes_t			
 root	palette_cache		0x8017A4B0	0	4	1	4	be	struct	palette_cache_t			
 root	tail_lock		0x8017A4D8	0	1	1	1	be	s8				11
@@ -1424,15 +1424,15 @@ root	cheat_suicide_mode		0x8017A634	0	1	1	1	be	s8				9
 root	scene_ortho_state		0x8017A638	0	4	1	4	be	s32				1000000
 root	split_layout		0x8017A63C	0	1	1	1	be	s8				10
 root	lang_data		0x8019D500	0	1	12896	1	be	u8				1000000
-root	fx_descriptors_801A1B38		0x801A1B38	0	12	74	12	be	struct	FxDescriptor			
-root	fx_descriptors_801A1F18		0x801A1F18	0	12	13	12	be	struct	FxDescriptor			
-root	fx_descriptors_801A2014		0x801A2014	0	12	17	12	be	struct	FxDescriptor			
+root	fx_descriptors_0		0x801A1B38	0	12	74	12	be	struct	FxDescriptor			
+root	fx_descriptors_1		0x801A1F18	0	12	13	12	be	struct	FxDescriptor			
+root	fx_descriptors_2		0x801A2014	0	12	17	12	be	struct	FxDescriptor			
 root	sample_records		0x801A5380	0	28	196	28	be	struct	SampleRecord			
 root	audio_voices		0x801A8540	0	104	32	104	be	struct	AudioState			
 root	audio_buffer_nodes		0x801ADB00	0	1920	96	20	be	struct	CodebookNode			
 root	audio_cache_nodes		0x802142E0	0	6144	257	24	be	struct	SampleCacheLine			
 root	voice_slots_view		0x80215B00	0	24	17	24	be	struct	VoiceSlotView			
-root	unk_8038A3E0		0x8038A3E0	0	4	9688	4	be	struct	unk_8038A3E0_t			
+root	overlay_magic_0		0x8038A3E0	0	4	9688	4	be	struct	overlay_magic_0_t			
 root	view_mask		0x80393B74	0	4	4	4	be	u32				1000000
 root	stunt_hud_blits		0x80393B84	0	36	17	36	be	struct	BlitDescriptor			
 root	battle_hud_blits		0x80393DE8	0	36	10	36	be	struct	BlitDescriptor			
@@ -1451,7 +1451,7 @@ root	battle_mount		0x803943A4	0	156	8	156	be	struct	MountRow
 root	scorch_vertices		0x80394888	0	4	12	4	be	f32				1000000
 root	scorch_fade		0x803948B8	0	4	5	4	be	u32				1000000
 root	weapon_offset		0x80394B08	0	12	9	12	be	struct	MountVec			
-root	battle_ovl_80394EB8		0x80394EB8	0	210	1	210	be	struct	battle_ovl_80394EB8_t			
+root	battle_default_refire		0x80394EB8	0	210	1	210	be	struct	battle_default_refire_t			
 root	fx_pool		0x80394F70	0	24	1	24	be	struct	FxPool			
 root	wall_decal_sprite		0x80394F88	0	2	1	2	be	u16				1000000
 root	shield_bubble		0x80394F90	0	52	4	52	be	struct	ShieldBubble			
@@ -1884,7 +1884,7 @@ root	name_answer		0x803BADD0	0	1	4	1	be	s8				1000000
 root	dialog_open		0x803BADD4	0	1	4	1	be	s8				1000000
 root	players_dialog_text		0x803BADD8	0	1	52	1	be	u8				1000000
 root	track_list_camera		0x803BAE10	0	4	3	4	be	f32				1000000
-root	unk_807B8480		0x807B8480	0	4	3014	4	be	struct	unk_807B8480_t			
+root	overlay_magic_1		0x807B8480	0	4	3014	4	be	struct	overlay_magic_1_t			
 root	tlut_scratch		0x807E0000	0	64	1	64	be	struct	tlut_scratch_t			
 member	rdram_base_t	_pad_0x0	0x0	0	1	4	1	be	bytes			prune	0
 member	video_t	width	0x0	0	4	1	4	be	s32			N3.tsv	40
@@ -1972,39 +1972,39 @@ member	gViewportStruct_t	_pad_0x2C	0x2C	24	1	12	1	be	bytes			prune	0
 member	gViewportStruct_t	_pad_0x40	0x40	36	1	12	1	be	bytes			prune	0
 member	frame_begun_t	flag	0x0	0	1	1	1	be	s8				3
 member	game_update_active_t	flag	0x0	0	1	1	1	be	u8				3
-member	os_thread_800354F0_t	priority	0x0	0	4	1	4	be	s32			N4.tsv	1
-member	os_thread_800354F0_t	queue	0x4	4	4	1	4	be	u32			N4.tsv	1
-member	os_thread_800354F0_t	tlnext	0x8	8	4	1	4	be	u32			N4.tsv	1
-member	os_thread_800354F0_t	flags	0xE	12	2	1	2	be	u16			N4.tsv	1
-member	msg_queue_800366A0_t	fullqueue	0x0	0	4	1	4	be	u32			N4.tsv	1
-member	msg_queue_800366A0_t	valid_count	0x4	4	4	1	4	be	s32			N4.tsv	1
-member	msg_queue_800366A0_t	first	0x8	8	4	1	4	be	s32			N4.tsv	1
-member	msg_queue_800366A0_t	msg_count	0xC	12	4	1	4	be	s32			N4.tsv	1
-member	msg_queue_800366A0_t	msg	0x10	16	4	1	4	be	u32			N4.tsv	1
+member	thread_record_9_t	priority	0x0	0	4	1	4	be	s32			N4.tsv	1
+member	thread_record_9_t	queue	0x4	4	4	1	4	be	u32			N4.tsv	1
+member	thread_record_9_t	tlnext	0x8	8	4	1	4	be	u32			N4.tsv	1
+member	thread_record_9_t	flags	0xE	12	2	1	2	be	u16			N4.tsv	1
+member	queue_record_4_t	fullqueue	0x0	0	4	1	4	be	u32			N4.tsv	1
+member	queue_record_4_t	valid_count	0x4	4	4	1	4	be	s32			N4.tsv	1
+member	queue_record_4_t	first	0x8	8	4	1	4	be	s32			N4.tsv	1
+member	queue_record_4_t	msg_count	0xC	12	4	1	4	be	s32			N4.tsv	1
+member	queue_record_4_t	msg	0x10	16	4	1	4	be	u32			N4.tsv	1
 member	vi_retrace_msg_t	pri	0x0	0	1	1	1	be	u8			N4.tsv	1
 member	vi_retrace_msg_t	ret_queue	0x2	4	4	1	4	be	u32			N4.tsv	1
 member	vi_counter_msg_t	pri	0x0	0	1	1	1	be	u8			N4.tsv	1
 member	vi_counter_msg_t	ret_queue	0x2	4	4	1	4	be	u32			N4.tsv	1
 member	osEventStateTab_t	messageQueue	0x0	0	4	1	4	be	u32			decomp struct field .messageQueue (port generator comment)	3
 member	osEventStateTab_t	message	0x4	4	4	1	4	be	u32			decomp struct field .message (port generator comment)	3
-member	msg_queue_80037A80_t	fullqueue	0x0	0	4	1	4	be	u32			N4.tsv	1
-member	msg_queue_80037A80_t	valid_count	0x4	4	4	1	4	be	s32			N4.tsv	1
-member	msg_queue_80037A80_t	first	0x8	8	4	1	4	be	s32			N4.tsv	1
-member	msg_queue_80037A80_t	msg_count	0xC	12	4	1	4	be	s32			N4.tsv	1
-member	msg_queue_80037A80_t	msg	0x10	16	4	1	4	be	u32			N4.tsv	1
+member	queue_record_5_t	fullqueue	0x0	0	4	1	4	be	u32			N4.tsv	1
+member	queue_record_5_t	valid_count	0x4	4	4	1	4	be	s32			N4.tsv	1
+member	queue_record_5_t	first	0x8	8	4	1	4	be	s32			N4.tsv	1
+member	queue_record_5_t	msg_count	0xC	12	4	1	4	be	s32			N4.tsv	1
+member	queue_record_5_t	msg	0x10	16	4	1	4	be	u32			N4.tsv	1
 member	pifram_t	rxsize	0x2	0	1	1	1	be	u8			N4.tsv	2
 member	pifram_t	mq_fullq	0x4	4	4	1	4	be	u32		stick_y:s8@0,status:u8@1,typel:u8@2	ours ported/shims/shims.c:157 (MQ_FULLQ)	7
-member	msg_queue_80037AB0_t	mtqueue	0x0	0	4	1	4	be	u32			N4.tsv	1
-member	msg_queue_80037AB0_t	_pad_0x4	0x4	4	2	1	2	be	u16		rx_word_hi:u8@0,rx_word:u8@1	rec H5+review-unclear	3
-member	msg_queue_80037AB0_t	stick_x	0x6	6	1	1	1	be	s8		status_byte:u8	rec H5	13
-member	msg_queue_80037AB0_t	stick_y	0x7	7	1	1	1	be	s8			rec H5	13
-member	msg_queue_80037AB0_t	valid_count	0x8	8	4	1	4	be	s32			N4.tsv	1
-member	msg_queue_80037AB0_t	msg_count	0x10	12	4	1	4	be	s32			N4.tsv	1
+member	queue_record_6_t	mtqueue	0x0	0	4	1	4	be	u32			N4.tsv	1
+member	queue_record_6_t	_pad_0x4	0x4	4	2	1	2	be	u16		rx_word_hi:u8@0,rx_word:u8@1	rec H5+review-unclear	3
+member	queue_record_6_t	stick_x	0x6	6	1	1	1	be	s8		status_byte:u8	rec H5	13
+member	queue_record_6_t	stick_y	0x7	7	1	1	1	be	s8			rec H5	13
+member	queue_record_6_t	valid_count	0x8	8	4	1	4	be	s32			N4.tsv	1
+member	queue_record_6_t	msg_count	0x10	12	4	1	4	be	s32			N4.tsv	1
 member	motorbuf_t	pifstatus	0x3C	0	4	1	4	be	u32			N4.tsv	1
 member	pfsbuf_t	_pad_0x0	0x0	0	1	1	1	be	bytes			prune	0
-member	arr_80037FA8_t	destination	0x0	0	4	1	4	be	u32			decomp struct field TransferRequest.destination (port generator comment)	1
-member	arr_80037FA8_t	source	0x4	4	4	1	4	be	u32			decomp struct field TransferRequest.source (port generator comment)	2
-member	arr_80037FA8_t	size	0x8	8	4	1	4	be	u32			decomp struct field TransferRequest.size (port generator comment)	2
+member	copy_table_t	destination	0x0	0	4	1	4	be	u32			decomp struct field TransferRequest.destination (port generator comment)	1
+member	copy_table_t	source	0x4	4	4	1	4	be	u32			decomp struct field TransferRequest.source (port generator comment)	2
+member	copy_table_t	size	0x8	8	4	1	4	be	u32			decomp struct field TransferRequest.size (port generator comment)	2
 member	ai_buffers_t	ptr	0x0	0	4	1	4	be	u32			N4b.tsv	4
 member	snd_group_stack_t	count	0x0	0	2	1	2	be	s16			N4b.tsv	9
 member	data_sample_registry_t	sample_dir_count	0x0	0	4	1	4	be	s32			N4b.tsv	17
@@ -2114,19 +2114,19 @@ member	SampleInfo	length	0xC	12	4	1	4	be	u32			rec H4	13
 member	SampleInfo	loopstart	0x10	16	4	1	4	be	u32			rec H4	13
 member	SampleInfo	looplength	0x14	20	4	1	4	be	u32			rec H4	13
 member	SampleInfo	format	0x18	24	1	1	1	be	u8			rec H4	13
-member	arr_80056230_t	read_count	0x11A0	0	2	1	2	be	u16			decomp struct field StreamState_80025264.read_count (port generator comment)	1
-member	arr_80056230_t	state	0x11DD	2	1	1	1	be	s8			decomp struct field StreamState_80025264.state (port generator comment)	2
-member	arr_80056230_t	busy	0x1200	3	1	1	1	be	u8			decomp struct field StreamState_80025264.busy (port generator comment)	14
-member	arr_80056230_t	_pad_0x1201	0x1201	4	1	3	1	be	bytes			prune	0
-member	arr_80056230_t	option	0x1204	7	1	1	1	be	u8			decomp struct field StreamState_80025264.option (port generator comment)	1
-member	arr_80056230_t	rate	0x1208	8	4	1	4	be	u32			decomp struct field StreamState_80025264.rate (port generator comment)	2
-member	arr_80056230_t	handle	0x120C	12	4	1	4	be	s32			decomp struct field StreamState_80025264.handle (port generator comment)	4
-member	arr_80056230_t	buffer	0x1210	16	4	1	4	be	u32			decomp struct field StreamState_80025264.buffer (port generator comment)	5
-member	arr_80056230_t	buffer_count	0x1214	20	4	1	4	be	u32			decomp struct field StreamState_80025264.buffer_count (port generator comment)	1
-member	arr_80056230_t	request_state	0x1218	24	1	1	1	be	u8			decomp struct field StreamState_80025264.request_state (port generator comment)	7
-member	arr_80056230_t	mode	0x1219	25	1	1	1	be	u8			decomp struct field StreamState_80025264.mode (port generator comment)	1
-member	arr_80056230_t	processed	0x121C	28	4	1	4	be	u32			decomp struct field StreamState_80025264.processed (port generator comment)	1
-member	arr_80056230_t	_pad_0x1220	0x1220	32	1	4	1	be	bytes			prune	0
+member	audio_stream_slots_t	read_count	0x11A0	0	2	1	2	be	u16			decomp struct field StreamState_80025264.read_count (port generator comment)	1
+member	audio_stream_slots_t	state	0x11DD	2	1	1	1	be	s8			decomp struct field StreamState_80025264.state (port generator comment)	2
+member	audio_stream_slots_t	busy	0x1200	3	1	1	1	be	u8			decomp struct field StreamState_80025264.busy (port generator comment)	14
+member	audio_stream_slots_t	_pad_0x1201	0x1201	4	1	3	1	be	bytes			prune	0
+member	audio_stream_slots_t	option	0x1204	7	1	1	1	be	u8			decomp struct field StreamState_80025264.option (port generator comment)	1
+member	audio_stream_slots_t	rate	0x1208	8	4	1	4	be	u32			decomp struct field StreamState_80025264.rate (port generator comment)	2
+member	audio_stream_slots_t	handle	0x120C	12	4	1	4	be	s32			decomp struct field StreamState_80025264.handle (port generator comment)	4
+member	audio_stream_slots_t	buffer	0x1210	16	4	1	4	be	u32			decomp struct field StreamState_80025264.buffer (port generator comment)	5
+member	audio_stream_slots_t	buffer_count	0x1214	20	4	1	4	be	u32			decomp struct field StreamState_80025264.buffer_count (port generator comment)	1
+member	audio_stream_slots_t	request_state	0x1218	24	1	1	1	be	u8			decomp struct field StreamState_80025264.request_state (port generator comment)	7
+member	audio_stream_slots_t	mode	0x1219	25	1	1	1	be	u8			decomp struct field StreamState_80025264.mode (port generator comment)	1
+member	audio_stream_slots_t	processed	0x121C	28	4	1	4	be	u32			decomp struct field StreamState_80025264.processed (port generator comment)	1
+member	audio_stream_slots_t	_pad_0x1220	0x1220	32	1	4	1	be	bytes			prune	0
 member	sfx_enable_t	enabled	0x0	0	1	1	1	be	s8			ours race/race.h:58 (RACE_G_SFX_ENABLE)	21
 member	snd_manager_t	running	0x0	0	1	1	1	be	s8			N4b.tsv	5
 member	snd_manager_t	voices_running	0x48	1	1	1	1	be	s8			N4b.tsv	3
@@ -2234,8 +2234,8 @@ member	mainui_t	layout_depth	0xC	8	4	1	4	be	f32			N3a.tsv	7
 member	countdown_corners_t	_pad_0x0	0x0	0	1	1	1	be	bytes			prune	0
 member	countdown_corners_t	z	0x8	4	4	1	4	be	f32				7
 member	c_identity_t	slot_vj_slot	0x0	0	4	1	4	be	f32			decomp struct field .slot (port generator comment)	1
-member	arr_80114190_t	slot_vj_slot	0x0	0	4	1	4	be	f32			decomp struct field .slot (port generator comment)	1
-member	arr_80114194_t	slot_vj_slot	0x0	0	4	1	4	be	f32			decomp struct field .slot (port generator comment)	1
+member	const_f32_0_t	slot_vj_slot	0x0	0	4	1	4	be	f32			decomp struct field .slot (port generator comment)	1
+member	const_f32_1_t	slot_vj_slot	0x0	0	4	1	4	be	f32			decomp struct field .slot (port generator comment)	1
 member	default_view_up_x_t	slot_vj_slot	0x0	0	4	1	4	be	f32			decomp struct field .slot (port generator comment)	1
 member	default_view_up_y_t	slot_vj_slot	0x0	0	4	1	4	be	f32			decomp struct field .slot (port generator comment)	2
 member	default_view_pos_t	x	0x0	0	4	1	4	be	f32			rec H5	13
@@ -2338,7 +2338,7 @@ member	hint_texts_t	strs	0x0	0	4	11	4	be	ptr			heap_types.spec	20
 member	speedo_pos_t	_pad_0x0	0x0	0	1	8	1	be	bytes			prune	0
 member	clock_pos_t	x	0x0	0	4	1	4	be	s32			decomp struct field Position8.x (port generator comment)	3
 member	clock_pos_t	_pad_0x4	0x4	4	1	4	1	be	bytes			prune	0
-member	arr_80115D88_t	x_vj_x	0x0	0	4	1	4	be	s32			decomp struct field .x (port generator comment)	1
+member	s32_pair_table_t	x_vj_x	0x0	0	4	1	4	be	s32			decomp struct field .x (port generator comment)	1
 member	map_pos_t	x	0x0	0	4	1	4	be	s32			decomp struct field .x (port generator comment)	5
 member	map_pos_t	_pad_0x4	0x4	4	1	4	1	be	bytes			prune	0
 member	finish_panel_colors_t	color_a	0x0	0	4	1	4	be	f32				8
@@ -3886,7 +3886,7 @@ member	battle_ovl_trail_colour_t	g	0x1	1	1	1	1	be	u8			N3b.tsv	1
 member	battle_ovl_trail_colour_t	b	0x2	2	1	1	1	be	u8			N3b.tsv	1
 member	battle_ovl_trail_colour_t	a	0x3	3	1	1	1	be	u8			N3b.tsv	1
 member	mount_tab_t	_pad_0x0	0x0	0	1	12	1	be	bytes			prune	0
-member	battle_ovl_80394EB8_t	default_refire_time	0x0	0	4	1	4	be	f32			N3b.tsv	4
+member	battle_default_refire_t	default_refire_time	0x0	0	4	1	4	be	f32			N3b.tsv	4
 member	battle_ovl_t	picktab_armour_timer	0x0	0	4	1	4	be	f32			N3b.tsv	3
 member	battle_ovl_t	picktab_shield_timer	0x4	4	4	1	4	be	f32			N3b.tsv	3
 member	battle_ovl_t	picktab_slots	0x8	8	4	1	4	be	u32			N3b.tsv	14
@@ -4032,8 +4032,8 @@ member	VoiceSlotView	stop_marked	0x4	2	1	1	1	be	u8			trace	11
 member	VoiceSlotView	handle	0x8	4	4	1	4	be	s32			trace	144
 member	VoiceSlotView	effect_id	0xE	8	2	1	2	be	u16			trace	16
 member	VoiceSlotView	fx_handle	0x10	12	4	1	4	be	s32			trace	48
-member	unk_8038A3E0_t	magic	0x0	0	4	1	4	be	u32			trace	9676
-member	unk_807B8480_t	magic	0x0	0	4	1	4	be	u32			trace	3022
+member	overlay_magic_0_t	magic	0x0	0	4	1	4	be	u32			trace	9676
+member	overlay_magic_1_t	magic	0x0	0	4	1	4	be	u32			trace	3022
 member	os_vi_context_curr_t	state	0x0	0	2	1	2	be	u16			N4.tsv	7
 member	os_vi_context_curr_t	retrace_count	0x2	2	2	1	2	be	u16			N4.tsv	3
 member	os_vi_context_curr_t	framep	0x4	4	4	1	4	be	u32			N4.tsv	5
@@ -4041,89 +4041,89 @@ member	os_vi_context_curr_t	modep	0x8	8	4	1	4	be	u32			N4.tsv	4
 member	os_vi_context_curr_t	control	0xC	12	4	1	4	be	u32			N4.tsv	3
 member	os_vi_context_curr_t	msgq	0x10	16	4	1	4	be	u32			N4.tsv	2
 member	os_vi_context_curr_t	msg	0x14	20	4	1	4	be	u32			N4.tsv	2
-member	msg_queue_8002ECC0_t	fullqueue	0x0	0	4	1	4	be	u32			N4.tsv	2
-member	msg_queue_8002ECC0_t	valid_count	0x4	4	4	1	4	be	s32			N4.tsv	2
-member	msg_queue_8002ECC0_t	first	0x8	8	4	1	4	be	s32			N4.tsv	1
-member	msg_queue_8002ECC0_t	msg	0x10	12	4	1	4	be	u32			N4.tsv	3
-member	msg_queue_8002ECF8_t	fullqueue	0x0	0	4	1	4	be	u32			N4.tsv	2
-member	msg_queue_8002ECF8_t	valid_count	0x4	4	4	1	4	be	s32			N4.tsv	2
-member	msg_queue_8002ECF8_t	first	0x8	8	4	1	4	be	s32			N4.tsv	1
-member	msg_queue_8002ECF8_t	msg	0x10	12	4	1	4	be	u32			N4.tsv	3
-member	msg_queue_8002F190_t	fullqueue	0x0	0	4	1	4	be	u32			N4.tsv	2
-member	msg_queue_8002F190_t	valid_count	0x4	4	4	1	4	be	s32			N4.tsv	2
-member	msg_queue_8002F190_t	first	0x8	8	4	1	4	be	s32			N4.tsv	1
-member	msg_queue_8002F190_t	msg	0x10	12	4	1	4	be	u32			N4.tsv	3
-member	os_thread_800344E0_t	priority	0x0	0	4	1	4	be	s32			N4.tsv	1
-member	os_thread_800344E0_t	queue	0x4	4	4	1	4	be	u32			N4.tsv	1
-member	os_thread_800344E0_t	tlnext	0x8	8	4	1	4	be	u32			N4.tsv	1
-member	os_thread_800344E0_t	state	0xC	12	2	1	2	be	u16			N4.tsv	5
-member	os_thread_800344E0_t	flags	0xE	14	2	1	2	be	u16			N4.tsv	1
-member	os_thread_800344E0_t	id	0x10	16	4	1	4	be	s32			N4.tsv	1
-member	os_thread_800344E0_t	fp	0x14	20	4	1	4	be	u32			N4.tsv	1
-member	os_thread_80034690_t	priority	0x0	0	4	1	4	be	s32			N4.tsv	1
-member	os_thread_80034690_t	queue	0x4	4	4	1	4	be	u32			N4.tsv	1
-member	os_thread_80034690_t	tlnext	0x8	8	4	1	4	be	u32			N4.tsv	1
-member	os_thread_80034690_t	state	0xC	12	2	1	2	be	u16			N4.tsv	1
-member	os_thread_80034690_t	flags	0xE	14	2	1	2	be	u16			N4.tsv	1
-member	os_thread_80034690_t	id	0x10	16	4	1	4	be	s32			N4.tsv	1
-member	os_thread_80034690_t	fp	0x14	20	4	1	4	be	u32			N4.tsv	1
-member	os_thread_80034840_t	priority	0x0	0	4	1	4	be	s32			N4.tsv	1
-member	os_thread_80034840_t	queue	0x4	4	4	1	4	be	u32			N4.tsv	1
-member	os_thread_80034840_t	tlnext	0x8	8	4	1	4	be	u32			N4.tsv	1
-member	os_thread_80034840_t	state	0xC	12	2	1	2	be	u16			N4.tsv	4
-member	os_thread_80034840_t	flags	0xE	14	2	1	2	be	u16			N4.tsv	1
-member	os_thread_80034840_t	id	0x10	16	4	1	4	be	s32			N4.tsv	1
-member	os_thread_80034840_t	fp	0x14	20	4	1	4	be	u32			N4.tsv	1
-member	os_thread_800349F0_t	priority	0x0	0	4	1	4	be	s32			N4.tsv	1
-member	os_thread_800349F0_t	queue	0x4	4	4	1	4	be	u32			N4.tsv	1
-member	os_thread_800349F0_t	tlnext	0x8	8	4	1	4	be	u32			N4.tsv	1
-member	os_thread_800349F0_t	state	0xC	12	2	1	2	be	u16			N4.tsv	1
-member	os_thread_800349F0_t	flags	0xE	14	2	1	2	be	u16			N4.tsv	1
-member	os_thread_800349F0_t	id	0x10	16	4	1	4	be	s32			N4.tsv	1
-member	os_thread_800349F0_t	fp	0x14	20	4	1	4	be	u32			N4.tsv	1
-member	os_thread_80034BA0_t	priority	0x0	0	4	1	4	be	s32			N4.tsv	2
-member	os_thread_80034BA0_t	queue	0x4	4	4	1	4	be	u32			N4.tsv	1
-member	os_thread_80034BA0_t	tlnext	0x8	8	4	1	4	be	u32			N4.tsv	1
-member	os_thread_80034BA0_t	state	0xC	12	2	1	2	be	u16			N4.tsv	2
-member	os_thread_80034BA0_t	flags	0xE	14	2	1	2	be	u16			N4.tsv	1
-member	os_thread_80034BA0_t	id	0x10	16	4	1	4	be	s32			N4.tsv	1
-member	os_thread_80034BA0_t	fp	0x14	20	4	1	4	be	u32			N4.tsv	1
-member	os_thread_80034D50_t	priority	0x0	0	4	1	4	be	s32			N4.tsv	2
-member	os_thread_80034D50_t	queue	0x4	4	4	1	4	be	u32			N4.tsv	1
-member	os_thread_80034D50_t	tlnext	0x8	8	4	1	4	be	u32			N4.tsv	1
-member	os_thread_80034D50_t	state	0xC	12	2	1	2	be	u16			N4.tsv	4
-member	os_thread_80034D50_t	flags	0xE	14	2	1	2	be	u16			N4.tsv	1
-member	os_thread_80034D50_t	id	0x10	16	4	1	4	be	s32			N4.tsv	1
-member	os_thread_80034D50_t	fp	0x14	20	4	1	4	be	u32			N4.tsv	1
-member	os_thread_80034F00_t	priority	0x0	0	4	1	4	be	s32			N4.tsv	1
-member	os_thread_80034F00_t	queue	0x4	4	4	1	4	be	u32			N4.tsv	1
-member	os_thread_80034F00_t	tlnext	0x8	8	4	1	4	be	u32			N4.tsv	1
-member	os_thread_80034F00_t	state	0xC	12	2	1	2	be	u16			N4.tsv	2
-member	os_thread_80034F00_t	flags	0xE	14	2	1	2	be	u16			N4.tsv	1
-member	os_thread_80034F00_t	id	0x10	16	4	1	4	be	s32			N4.tsv	1
-member	os_thread_80034F00_t	fp	0x14	20	4	1	4	be	u32			N4.tsv	1
-member	os_thread_800350B0_t	priority	0x0	0	4	1	4	be	s32			N4.tsv	1
-member	os_thread_800350B0_t	queue	0x4	4	4	1	4	be	u32			N4.tsv	1
-member	os_thread_800350B0_t	tlnext	0x8	8	4	1	4	be	u32			N4.tsv	1
-member	os_thread_800350B0_t	state	0xC	12	2	1	2	be	u16			N4.tsv	2
-member	os_thread_800350B0_t	flags	0xE	14	2	1	2	be	u16			N4.tsv	1
-member	os_thread_800350B0_t	id	0x10	16	4	1	4	be	s32			N4.tsv	1
-member	os_thread_800350B0_t	fp	0x14	20	4	1	4	be	u32			N4.tsv	1
-member	os_thread_80035260_t	priority	0x0	0	4	1	4	be	s32			N4.tsv	1
-member	os_thread_80035260_t	queue	0x4	4	4	1	4	be	u32			N4.tsv	1
-member	os_thread_80035260_t	tlnext	0x8	8	4	1	4	be	u32			N4.tsv	1
-member	os_thread_80035260_t	state	0xC	12	2	1	2	be	u16			N4.tsv	2
-member	os_thread_80035260_t	flags	0xE	14	2	1	2	be	u16			N4.tsv	1
-member	os_thread_80035260_t	id	0x10	16	4	1	4	be	s32			N4.tsv	1
-member	os_thread_80035260_t	fp	0x14	20	4	1	4	be	u32			N4.tsv	1
-member	msg_queue_80035410_t	fullqueue	0x0	0	4	1	4	be	u32			N4.tsv	1
-member	msg_queue_80035410_t	msg	0x10	4	4	1	4	be	u32			N4.tsv	1
-member	msg_queue_80035428_t	fullqueue	0x0	0	4	1	4	be	u32			N4.tsv	1
-member	msg_queue_80035428_t	msg	0x10	4	4	1	4	be	u32			N4.tsv	1
-member	msg_queue_80035440_t	fullqueue	0x0	0	4	1	4	be	u32			N4.tsv	2
-member	msg_queue_80035440_t	valid_count	0x4	4	4	1	4	be	s32			N4.tsv	2
-member	msg_queue_80035440_t	first	0x8	8	4	1	4	be	s32			N4.tsv	1
-member	msg_queue_80035440_t	msg	0x10	12	4	1	4	be	u32			N4.tsv	3
+member	queue_record_0_t	fullqueue	0x0	0	4	1	4	be	u32			N4.tsv	2
+member	queue_record_0_t	valid_count	0x4	4	4	1	4	be	s32			N4.tsv	2
+member	queue_record_0_t	first	0x8	8	4	1	4	be	s32			N4.tsv	1
+member	queue_record_0_t	msg	0x10	12	4	1	4	be	u32			N4.tsv	3
+member	queue_record_1_t	fullqueue	0x0	0	4	1	4	be	u32			N4.tsv	2
+member	queue_record_1_t	valid_count	0x4	4	4	1	4	be	s32			N4.tsv	2
+member	queue_record_1_t	first	0x8	8	4	1	4	be	s32			N4.tsv	1
+member	queue_record_1_t	msg	0x10	12	4	1	4	be	u32			N4.tsv	3
+member	decompress_lock_queue_t	fullqueue	0x0	0	4	1	4	be	u32			N4.tsv	2
+member	decompress_lock_queue_t	valid_count	0x4	4	4	1	4	be	s32			N4.tsv	2
+member	decompress_lock_queue_t	first	0x8	8	4	1	4	be	s32			N4.tsv	1
+member	decompress_lock_queue_t	msg	0x10	12	4	1	4	be	u32			N4.tsv	3
+member	thread_record_0_t	priority	0x0	0	4	1	4	be	s32			N4.tsv	1
+member	thread_record_0_t	queue	0x4	4	4	1	4	be	u32			N4.tsv	1
+member	thread_record_0_t	tlnext	0x8	8	4	1	4	be	u32			N4.tsv	1
+member	thread_record_0_t	state	0xC	12	2	1	2	be	u16			N4.tsv	5
+member	thread_record_0_t	flags	0xE	14	2	1	2	be	u16			N4.tsv	1
+member	thread_record_0_t	id	0x10	16	4	1	4	be	s32			N4.tsv	1
+member	thread_record_0_t	fp	0x14	20	4	1	4	be	u32			N4.tsv	1
+member	thread_record_1_t	priority	0x0	0	4	1	4	be	s32			N4.tsv	1
+member	thread_record_1_t	queue	0x4	4	4	1	4	be	u32			N4.tsv	1
+member	thread_record_1_t	tlnext	0x8	8	4	1	4	be	u32			N4.tsv	1
+member	thread_record_1_t	state	0xC	12	2	1	2	be	u16			N4.tsv	1
+member	thread_record_1_t	flags	0xE	14	2	1	2	be	u16			N4.tsv	1
+member	thread_record_1_t	id	0x10	16	4	1	4	be	s32			N4.tsv	1
+member	thread_record_1_t	fp	0x14	20	4	1	4	be	u32			N4.tsv	1
+member	game_thread_record_t	priority	0x0	0	4	1	4	be	s32			N4.tsv	1
+member	game_thread_record_t	queue	0x4	4	4	1	4	be	u32			N4.tsv	1
+member	game_thread_record_t	tlnext	0x8	8	4	1	4	be	u32			N4.tsv	1
+member	game_thread_record_t	state	0xC	12	2	1	2	be	u16			N4.tsv	4
+member	game_thread_record_t	flags	0xE	14	2	1	2	be	u16			N4.tsv	1
+member	game_thread_record_t	id	0x10	16	4	1	4	be	s32			N4.tsv	1
+member	game_thread_record_t	fp	0x14	20	4	1	4	be	u32			N4.tsv	1
+member	thread_record_3_t	priority	0x0	0	4	1	4	be	s32			N4.tsv	1
+member	thread_record_3_t	queue	0x4	4	4	1	4	be	u32			N4.tsv	1
+member	thread_record_3_t	tlnext	0x8	8	4	1	4	be	u32			N4.tsv	1
+member	thread_record_3_t	state	0xC	12	2	1	2	be	u16			N4.tsv	1
+member	thread_record_3_t	flags	0xE	14	2	1	2	be	u16			N4.tsv	1
+member	thread_record_3_t	id	0x10	16	4	1	4	be	s32			N4.tsv	1
+member	thread_record_3_t	fp	0x14	20	4	1	4	be	u32			N4.tsv	1
+member	thread_record_4_t	priority	0x0	0	4	1	4	be	s32			N4.tsv	2
+member	thread_record_4_t	queue	0x4	4	4	1	4	be	u32			N4.tsv	1
+member	thread_record_4_t	tlnext	0x8	8	4	1	4	be	u32			N4.tsv	1
+member	thread_record_4_t	state	0xC	12	2	1	2	be	u16			N4.tsv	2
+member	thread_record_4_t	flags	0xE	14	2	1	2	be	u16			N4.tsv	1
+member	thread_record_4_t	id	0x10	16	4	1	4	be	s32			N4.tsv	1
+member	thread_record_4_t	fp	0x14	20	4	1	4	be	u32			N4.tsv	1
+member	thread_record_5_t	priority	0x0	0	4	1	4	be	s32			N4.tsv	2
+member	thread_record_5_t	queue	0x4	4	4	1	4	be	u32			N4.tsv	1
+member	thread_record_5_t	tlnext	0x8	8	4	1	4	be	u32			N4.tsv	1
+member	thread_record_5_t	state	0xC	12	2	1	2	be	u16			N4.tsv	4
+member	thread_record_5_t	flags	0xE	14	2	1	2	be	u16			N4.tsv	1
+member	thread_record_5_t	id	0x10	16	4	1	4	be	s32			N4.tsv	1
+member	thread_record_5_t	fp	0x14	20	4	1	4	be	u32			N4.tsv	1
+member	sound_cmd_thread_record_t	priority	0x0	0	4	1	4	be	s32			N4.tsv	1
+member	sound_cmd_thread_record_t	queue	0x4	4	4	1	4	be	u32			N4.tsv	1
+member	sound_cmd_thread_record_t	tlnext	0x8	8	4	1	4	be	u32			N4.tsv	1
+member	sound_cmd_thread_record_t	state	0xC	12	2	1	2	be	u16			N4.tsv	2
+member	sound_cmd_thread_record_t	flags	0xE	14	2	1	2	be	u16			N4.tsv	1
+member	sound_cmd_thread_record_t	id	0x10	16	4	1	4	be	s32			N4.tsv	1
+member	sound_cmd_thread_record_t	fp	0x14	20	4	1	4	be	u32			N4.tsv	1
+member	audio_thread_record_t	priority	0x0	0	4	1	4	be	s32			N4.tsv	1
+member	audio_thread_record_t	queue	0x4	4	4	1	4	be	u32			N4.tsv	1
+member	audio_thread_record_t	tlnext	0x8	8	4	1	4	be	u32			N4.tsv	1
+member	audio_thread_record_t	state	0xC	12	2	1	2	be	u16			N4.tsv	2
+member	audio_thread_record_t	flags	0xE	14	2	1	2	be	u16			N4.tsv	1
+member	audio_thread_record_t	id	0x10	16	4	1	4	be	s32			N4.tsv	1
+member	audio_thread_record_t	fp	0x14	20	4	1	4	be	u32			N4.tsv	1
+member	dma_thread_record_t	priority	0x0	0	4	1	4	be	s32			N4.tsv	1
+member	dma_thread_record_t	queue	0x4	4	4	1	4	be	u32			N4.tsv	1
+member	dma_thread_record_t	tlnext	0x8	8	4	1	4	be	u32			N4.tsv	1
+member	dma_thread_record_t	state	0xC	12	2	1	2	be	u16			N4.tsv	2
+member	dma_thread_record_t	flags	0xE	14	2	1	2	be	u16			N4.tsv	1
+member	dma_thread_record_t	id	0x10	16	4	1	4	be	s32			N4.tsv	1
+member	dma_thread_record_t	fp	0x14	20	4	1	4	be	u32			N4.tsv	1
+member	queue_record_2_t	fullqueue	0x0	0	4	1	4	be	u32			N4.tsv	1
+member	queue_record_2_t	msg	0x10	4	4	1	4	be	u32			N4.tsv	1
+member	queue_record_3_t	fullqueue	0x0	0	4	1	4	be	u32			N4.tsv	1
+member	queue_record_3_t	msg	0x10	4	4	1	4	be	u32			N4.tsv	1
+member	loader_idle_queue_t	fullqueue	0x0	0	4	1	4	be	u32			N4.tsv	2
+member	loader_idle_queue_t	valid_count	0x4	4	4	1	4	be	s32			N4.tsv	2
+member	loader_idle_queue_t	first	0x8	8	4	1	4	be	s32			N4.tsv	1
+member	loader_idle_queue_t	msg	0x10	12	4	1	4	be	u32			N4.tsv	3
 member	circuit_placed_t	item1	0x0	0	1	1	1	be	s8			N3b.tsv	4
 member	circuit_placed_t	item2	0x1	1	1	1	1	be	s8			N3b.tsv	4
 member	circuit_placed_t	item3	0x2	2	1	1	1	be	s8			N3b.tsv	6
@@ -4137,23 +4137,23 @@ member	curve_search_key_t	key	0x0	0	2	1	2	be	u16			rec H5	13
 member	default_view_target_t	x	0x0	0	4	1	4	be	f32			rec H5	13
 member	default_view_target_t	y	0x4	4	4	1	4	be	f32			rec H5	13
 member	default_view_target_t	z	0x8	8	4	1	4	be	f32			rec H5	13
-member	unk_80161438_t	type	0x0	0	2	1	2	be	u16			rec H5	13
-member	unk_80161438_t	pri	0x2	2	1	1	1	be	u8			rec H5	13
-member	unk_80161438_t	mq	0x4	4	4	1	4	be	u32			rec H5	13
-member	unk_80161438_t	dram_addr	0x8	8	4	1	4	be	u32			rec H5	13
-member	unk_80161438_t	dev_addr	0xC	12	4	1	4	be	u32			rec H5	13
-member	unk_80161438_t	size	0x10	16	4	1	4	be	u32			rec H5	13
-member	unk_80161438_t	_pad_0x14	0x14	20	1	4	1	be	bytes			prune	0
-member	heap_80006814_12000	_pad_0x0	0x0	0	1	4	1	be	bytes			prune	0
-member	heap_80097798_1088	_pad_0x0	0x0	0	4	1	4	be	u32		mode:u8@2	rec H3	3
-member	heap_80097798_1088	_pad_0x4	0x4	4	1	1	1	be	bytes			prune	0
-member	heap_80097798_1088	fixed_width	0x6	5	1	1	1	be	u8			rec H3	13
-member	heap_80097798_1088	space_width	0x7	6	1	1	1	be	u8			rec H3	13
-member	heap_80097798_1088	char_gap	0x8	7	1	1	1	be	u8			rec H3	13
-member	heap_80097798_1088	monospace	0x9	8	1	1	1	be	u8			rec H3+review-ok	13
-member	heap_80097798_1088	kerning	0xA	9	1	1	1	be	u8			rec H3	13
-member	heap_80097798_1088	_pad_0xB	0xB	10	1	1	1	be	bytes			prune	0
-member	heap_80097798_1088	table_count	0xC	11	1	1	1	be	u8			rec H3	13
+member	pi_io_message_t	type	0x0	0	2	1	2	be	u16			rec H5	13
+member	pi_io_message_t	pri	0x2	2	1	1	1	be	u8			rec H5	13
+member	pi_io_message_t	mq	0x4	4	4	1	4	be	u32			rec H5	13
+member	pi_io_message_t	dram_addr	0x8	8	4	1	4	be	u32			rec H5	13
+member	pi_io_message_t	dev_addr	0xC	12	4	1	4	be	u32			rec H5	13
+member	pi_io_message_t	size	0x10	16	4	1	4	be	u32			rec H5	13
+member	pi_io_message_t	_pad_0x14	0x14	20	1	4	1	be	bytes			prune	0
+member	HeapRecord12000	_pad_0x0	0x0	0	1	4	1	be	bytes			prune	0
+member	FontRecord	_pad_0x0	0x0	0	4	1	4	be	u32		mode:u8@2	rec H3	3
+member	FontRecord	_pad_0x4	0x4	4	1	1	1	be	bytes			prune	0
+member	FontRecord	fixed_width	0x6	5	1	1	1	be	u8			rec H3	13
+member	FontRecord	space_width	0x7	6	1	1	1	be	u8			rec H3	13
+member	FontRecord	char_gap	0x8	7	1	1	1	be	u8			rec H3	13
+member	FontRecord	monospace	0x9	8	1	1	1	be	u8			rec H3+review-ok	13
+member	FontRecord	kerning	0xA	9	1	1	1	be	u8			rec H3	13
+member	FontRecord	_pad_0xB	0xB	10	1	1	1	be	bytes			prune	0
+member	FontRecord	table_count	0xC	11	1	1	1	be	u8			rec H3	13
 member	VenueSceneBlock	_pad_0x0	0x0	0	1	16	1	be	bytes			prune	0
 member	VenueSceneBlock	flags_s32	0x10	16	4	1	4	be	s32		flags_u32:u32	rec H2	13
 member	VenueSceneBlock	_pad_0x14	0x14	20	4	1	4	be	f32		id:s16@0,count:s16@2	rec H2	3
@@ -4163,48 +4163,48 @@ member	VenueSceneBlock	_pad_0x34	0x34	36	1	4	1	be	bytes			prune	0
 member	VenueSceneBlock	duration	0x38	40	4	1	4	be	f32			rec H2	13
 member	VenueSceneBlock	start_value	0x3C	44	4	1	4	be	f32			rec H2	13
 member	VenueSceneBlock	key_flags	0x40	48	4	1	4	be	u32			rec H2	13
-member	heap_80097798_1248	pos_x	0x0	0	2	1	2	be	s16			rec H4	13
-member	heap_80097798_1248	pos_y	0x2	2	2	1	2	be	s16			rec H4+review-ok	13
-member	heap_80097798_1248	pos_z	0x4	4	2	1	2	be	s16			rec H4	13
-member	heap_80097798_1248	_pad_0x6	0x6	6	1	6	1	be	bytes			prune	0
-member	heap_80097798_12544	next_offset	0x0	0	4	1	4	be	u32		decay:u16@0,attack:u16@2	rec H5	13
-member	heap_80097798_12544	id	0x4	4	2	1	2	be	u16			rec H5+review-ok	13
-member	heap_80097798_12544	release	0x6	6	2	1	2	be	u16			rec H5	13
-member	heap_80097798_12864	_pad_0x0	0x0	0	4	1	4	be	u32		lead_byte:u8@3	rec H2	13
-member	heap_80097798_12864	_pad_0x28	0x28	4	1	2	1	be	bytes			prune	0
-member	heap_80097798_12864	str_idx_2a	0x2A	6	2	1	2	be	u16			rec H2	13
-member	heap_80097798_12864	str_idx_2c	0x2C	8	2	1	2	be	u16			rec H2	13
-member	heap_80097798_12864	_pad_0x30	0x30	10	1	8	1	be	bytes			prune	0
-member	heap_80097798_12864	str_idx_4a	0x4A	18	2	1	2	be	u16			rec H2	13
-member	heap_80097798_12864	str_idx_4e	0x4E	20	2	1	2	be	u16			rec H2	13
-member	heap_80097798_12864	_pad_0x50	0x50	22	1	2	1	be	bytes			prune	0
-member	heap_80097798_12864	_pad_0x58	0x58	24	4	1	4	be	u32		str_idx_5a:u16@0	rec H2	13
-member	heap_80097798_12864	str_idx_6c	0x6C	28	2	1	2	be	u16			rec H2	13
-member	heap_80097798_12864	str_idx_6e	0x6E	30	2	1	2	be	u16			rec H2	13
-member	heap_80097798_12864	_pad_0x70	0x70	32	1	48	1	be	bytes			prune	0
-member	heap_80097798_12864	str_cc	0xCC	80	4	1	4	be	u32			rec H2	13
-member	heap_80097798_12864	str_d0	0xD0	84	4	1	4	be	u32			rec H2+review-ok	13
-member	heap_80097798_12864	_pad_0xD4	0xD4	88	1	4	1	be	bytes			prune	0
-member	heap_80097798_12864	str_d8	0xD8	92	4	1	4	be	u32			rec H2	13
-member	heap_80097798_12864	str_fc	0xFC	96	4	1	4	be	u32			rec H2+review-ok	13
-member	heap_80097798_12864	_pad_0x158	0x158	100	1	260	1	be	bytes			prune	0
-member	heap_80097798_12864	str_25c	0x25C	360	4	1	4	be	u32			rec H2	13
-member	heap_80097798_12864	_pad_0x260	0x260	364	1	72	1	be	bytes			prune	0
-member	heap_80097798_12864	str_2ac	0x2AC	436	4	1	4	be	u32			rec H2+review-ok	13
-member	heap_80097798_12864	_pad_0x334	0x334	440	1	4	1	be	bytes			prune	0
-member	heap_80097798_12864	tempo	0x338	444	4	1	4	be	s32			rec H2+review-ok	13
-member	heap_80097798_12864	_pad_0x340	0x340	448	1	24	1	be	bytes			prune	0
-member	heap_80097798_12864	str_35c	0x35C	472	4	1	4	be	u32			rec H2+review-ok	13
-member	heap_80097798_12864	_pad_0x360	0x360	476	1	60	1	be	bytes			prune	0
-member	heap_80097798_12864	str_3a8	0x3A8	536	4	1	4	be	u32			rec H2	13
-member	heap_80097798_12864	str_3ac	0x3AC	540	4	1	4	be	u32			rec H2	13
-member	heap_80097798_12864	str_3b0	0x3B0	544	4	1	4	be	u32			rec H2	13
-member	heap_80097798_157728	flags	0x2	0	2	1	2	be	u16			rec H5	13
-member	heap_80097798_160512	tag	0x0	0	2	1	2	be	u16			rec H5	13
-member	heap_80097798_160512	matrix	0x2	2	2	1	2	be	u16			rec H5	13
-member	heap_80097798_160512	_pad_0x6	0x6	4	1	2	1	be	bytes			prune	0
-member	heap_80097798_160512	point	0x16	6	2	1	2	be	u16			rec H5	13
-member	heap_80097798_160512	frac	0x1E	8	2	1	2	be	u16			rec H5	13
+member	HeapRecord1248	pos_x	0x0	0	2	1	2	be	s16			rec H4	13
+member	HeapRecord1248	pos_y	0x2	2	2	1	2	be	s16			rec H4+review-ok	13
+member	HeapRecord1248	pos_z	0x4	4	2	1	2	be	s16			rec H4	13
+member	HeapRecord1248	_pad_0x6	0x6	6	1	6	1	be	bytes			prune	0
+member	HeapRecord12544	next_offset	0x0	0	4	1	4	be	u32		decay:u16@0,attack:u16@2	rec H5	13
+member	HeapRecord12544	id	0x4	4	2	1	2	be	u16			rec H5+review-ok	13
+member	HeapRecord12544	release	0x6	6	2	1	2	be	u16			rec H5	13
+member	HeapRecord12864	_pad_0x0	0x0	0	4	1	4	be	u32		lead_byte:u8@3	rec H2	13
+member	HeapRecord12864	_pad_0x28	0x28	4	1	2	1	be	bytes			prune	0
+member	HeapRecord12864	str_idx_2a	0x2A	6	2	1	2	be	u16			rec H2	13
+member	HeapRecord12864	str_idx_2c	0x2C	8	2	1	2	be	u16			rec H2	13
+member	HeapRecord12864	_pad_0x30	0x30	10	1	8	1	be	bytes			prune	0
+member	HeapRecord12864	str_idx_4a	0x4A	18	2	1	2	be	u16			rec H2	13
+member	HeapRecord12864	str_idx_4e	0x4E	20	2	1	2	be	u16			rec H2	13
+member	HeapRecord12864	_pad_0x50	0x50	22	1	2	1	be	bytes			prune	0
+member	HeapRecord12864	_pad_0x58	0x58	24	4	1	4	be	u32		str_idx_5a:u16@0	rec H2	13
+member	HeapRecord12864	str_idx_6c	0x6C	28	2	1	2	be	u16			rec H2	13
+member	HeapRecord12864	str_idx_6e	0x6E	30	2	1	2	be	u16			rec H2	13
+member	HeapRecord12864	_pad_0x70	0x70	32	1	48	1	be	bytes			prune	0
+member	HeapRecord12864	str_cc	0xCC	80	4	1	4	be	u32			rec H2	13
+member	HeapRecord12864	str_d0	0xD0	84	4	1	4	be	u32			rec H2+review-ok	13
+member	HeapRecord12864	_pad_0xD4	0xD4	88	1	4	1	be	bytes			prune	0
+member	HeapRecord12864	str_d8	0xD8	92	4	1	4	be	u32			rec H2	13
+member	HeapRecord12864	str_fc	0xFC	96	4	1	4	be	u32			rec H2+review-ok	13
+member	HeapRecord12864	_pad_0x158	0x158	100	1	260	1	be	bytes			prune	0
+member	HeapRecord12864	str_25c	0x25C	360	4	1	4	be	u32			rec H2	13
+member	HeapRecord12864	_pad_0x260	0x260	364	1	72	1	be	bytes			prune	0
+member	HeapRecord12864	str_2ac	0x2AC	436	4	1	4	be	u32			rec H2+review-ok	13
+member	HeapRecord12864	_pad_0x334	0x334	440	1	4	1	be	bytes			prune	0
+member	HeapRecord12864	tempo	0x338	444	4	1	4	be	s32			rec H2+review-ok	13
+member	HeapRecord12864	_pad_0x340	0x340	448	1	24	1	be	bytes			prune	0
+member	HeapRecord12864	str_35c	0x35C	472	4	1	4	be	u32			rec H2+review-ok	13
+member	HeapRecord12864	_pad_0x360	0x360	476	1	60	1	be	bytes			prune	0
+member	HeapRecord12864	str_3a8	0x3A8	536	4	1	4	be	u32			rec H2	13
+member	HeapRecord12864	str_3ac	0x3AC	540	4	1	4	be	u32			rec H2	13
+member	HeapRecord12864	str_3b0	0x3B0	544	4	1	4	be	u32			rec H2	13
+member	HeapRecord157728	flags	0x2	0	2	1	2	be	u16			rec H5	13
+member	HeapRecord160512	tag	0x0	0	2	1	2	be	u16			rec H5	13
+member	HeapRecord160512	matrix	0x2	2	2	1	2	be	u16			rec H5	13
+member	HeapRecord160512	_pad_0x6	0x6	4	1	2	1	be	bytes			prune	0
+member	HeapRecord160512	point	0x16	6	2	1	2	be	u16			rec H5	13
+member	HeapRecord160512	frac	0x1E	8	2	1	2	be	u16			rec H5	13
 member	BlitTexture	_pad_0x0	0x0	0	1	1	1	be	bytes			prune	0
 member	BlitTexture	width	0x10	2	2	1	2	be	u16			rec H4+review-ok	13
 member	BlitTexture	height	0x12	4	2	1	2	be	u16			rec H4	13
@@ -4223,36 +4223,36 @@ member	PlacementKeyBlock	node_flags	0x40	28	4	1	4	be	u32			rec H3	13
 member	PlacementKeyBlock	sibling	0x44	32	2	1	2	be	s16			rec H3+review-ok	13
 member	PlacementKeyBlock	child	0x46	34	2	1	2	be	s16			rec H3	13
 member	PlacementKeyBlock	key	0x4C	36	4	1	4	be	s32			rec H3	13
-member	heap_80097798_17952	mode	0x1	0	1	1	1	be	u8			rec H4	13
-member	heap_80097798_17952	_pad_0x5	0x5	1	1	1	1	be	bytes			prune	0
-member	heap_80097798_17952	f6	0x6	2	1	1	1	be	u8			rec H4	13
-member	heap_80097798_17952	f7	0x7	3	1	1	1	be	u8			rec H4	13
-member	heap_80097798_17952	f8	0x8	4	1	1	1	be	u8			rec H4	13
-member	heap_80097798_17952	f9	0x9	5	1	1	1	be	s8			rec H4	13
-member	heap_80097798_19072	vtx_x	0x0	0	2	1	2	be	s16		poly_type:u16	rec H3	13
-member	heap_80097798_19072	vtx_y	0x2	2	2	1	2	be	s16		poly_cnt:u16,cell_mask:u8@0	rec H3	13
-member	heap_80097798_19072	vtx_z	0x4	4	2	1	2	be	s16			rec H3	13
-member	heap_80097798_19072	quad_x1	0x6	6	2	1	2	be	s16		vtx_packed_w:u16	rec H3+review-ok	13
-member	heap_80097798_19072	quad_y0	0x8	8	2	1	2	be	s16			rec H3	13
-member	heap_80097798_19072	quad_y1	0xA	10	2	1	2	be	s16			rec H3	13
-member	heap_80097798_19072	poly_off	0x16	12	2	1	2	be	u16			rec H3	13
-member	heap_80097798_192	mode	0x1	0	1	1	1	be	u8			rec H5	13
-member	heap_80097798_192	_pad_0x2	0x2	1	1	2	1	be	bytes			prune	0
-member	heap_80097798_192	spacing_prev	0x9	3	1	1	1	be	s8			rec H5	13
-member	heap_80097798_219296	data	0x18	0	4	1	4	be	u32			rec H5+review-ok	13
-member	heap_80097798_219296	flags	0x1C	4	4	1	4	be	u32			rec H5	13
-member	heap_80097798_285280	w0	0x0	0	4	1	4	be	u32			rec H3	13
-member	heap_80097798_285280	w1	0x4	4	4	1	4	be	u32			rec H3	13
-member	heap_80097798_285280	width	0x10	8	2	1	2	be	u16		last:u8@0,first:u8@1	rec H3	13
-member	heap_80097798_285280	height	0x12	10	2	1	2	be	u16			rec H3	13
-member	heap_80097798_285280	table	0x14	12	4	1	4	be	s32		palette:s16@0,fmt:u8@2,siz:u8@3	rec H3	13
-member	heap_80097798_285280	image	0x18	16	4	1	4	be	u32			rec H3	13
-member	heap_80097798_285280	flags	0x1C	20	4	1	4	be	u32			rec H3+review-ok	13
-member	heap_80097798_30656	magic	0x0	0	4	1	4	be	u32		pos_y:s16@0,pos_x:s16@2,kind:u8@3	rec H3	13
-member	heap_80097798_30656	pos_z	0x4	8	2	1	2	be	ptr	heap_80097798_30656	branch_target:s8@1	rec H3	13
-member	heap_80097798_30656	branch_b	0x6	16	2	1	2	be	u16			rec H3	13
-member	heap_80097798_30656	count	0xA	18	2	1	2	be	u16			rec H3+review-ok	13
-member	heap_80097798_30656	points	0xC	20	4	1	4	be	u32			rec H3	13
+member	HeapRecord17952	mode	0x1	0	1	1	1	be	u8			rec H4	13
+member	HeapRecord17952	_pad_0x5	0x5	1	1	1	1	be	bytes			prune	0
+member	HeapRecord17952	f6	0x6	2	1	1	1	be	u8			rec H4	13
+member	HeapRecord17952	f7	0x7	3	1	1	1	be	u8			rec H4	13
+member	HeapRecord17952	f8	0x8	4	1	1	1	be	u8			rec H4	13
+member	HeapRecord17952	f9	0x9	5	1	1	1	be	s8			rec H4	13
+member	HeapRecord19072	vtx_x	0x0	0	2	1	2	be	s16		poly_type:u16	rec H3	13
+member	HeapRecord19072	vtx_y	0x2	2	2	1	2	be	s16		poly_cnt:u16,cell_mask:u8@0	rec H3	13
+member	HeapRecord19072	vtx_z	0x4	4	2	1	2	be	s16			rec H3	13
+member	HeapRecord19072	quad_x1	0x6	6	2	1	2	be	s16		vtx_packed_w:u16	rec H3+review-ok	13
+member	HeapRecord19072	quad_y0	0x8	8	2	1	2	be	s16			rec H3	13
+member	HeapRecord19072	quad_y1	0xA	10	2	1	2	be	s16			rec H3	13
+member	HeapRecord19072	poly_off	0x16	12	2	1	2	be	u16			rec H3	13
+member	HeapRecord192	mode	0x1	0	1	1	1	be	u8			rec H5	13
+member	HeapRecord192	_pad_0x2	0x2	1	1	2	1	be	bytes			prune	0
+member	HeapRecord192	spacing_prev	0x9	3	1	1	1	be	s8			rec H5	13
+member	HeapRecord219296	data	0x18	0	4	1	4	be	u32			rec H5+review-ok	13
+member	HeapRecord219296	flags	0x1C	4	4	1	4	be	u32			rec H5	13
+member	HeapRecord285280	w0	0x0	0	4	1	4	be	u32			rec H3	13
+member	HeapRecord285280	w1	0x4	4	4	1	4	be	u32			rec H3	13
+member	HeapRecord285280	width	0x10	8	2	1	2	be	u16		last:u8@0,first:u8@1	rec H3	13
+member	HeapRecord285280	height	0x12	10	2	1	2	be	u16			rec H3	13
+member	HeapRecord285280	table	0x14	12	4	1	4	be	s32		palette:s16@0,fmt:u8@2,siz:u8@3	rec H3	13
+member	HeapRecord285280	image	0x18	16	4	1	4	be	u32			rec H3	13
+member	HeapRecord285280	flags	0x1C	20	4	1	4	be	u32			rec H3+review-ok	13
+member	HeapRecord30656	magic	0x0	0	4	1	4	be	u32		pos_y:s16@0,pos_x:s16@2,kind:u8@3	rec H3	13
+member	HeapRecord30656	pos_z	0x4	8	2	1	2	be	ptr	HeapRecord30656	branch_target:s8@1	rec H3	13
+member	HeapRecord30656	branch_b	0x6	16	2	1	2	be	u16			rec H3	13
+member	HeapRecord30656	count	0xA	18	2	1	2	be	u16			rec H3+review-ok	13
+member	HeapRecord30656	points	0xC	20	4	1	4	be	u32			rec H3	13
 member	RoadResource	vtx_x	0x0	0	2	1	2	be	s16		poly_type:u16	rec H3	13
 member	RoadResource	vtx_y	0x2	2	2	1	2	be	s16		poly_cnt:u16,cell_mask:u8@0	rec H3	13
 member	RoadResource	vtx_z	0x4	4	2	1	2	be	s16			rec H3+review-ok	13
@@ -4270,31 +4270,31 @@ member	RoadResource	w_r0	0x6C	40	4	1	4	be	f32			rec H3	13
 member	RoadResource	w_r1	0x70	44	4	1	4	be	f32			rec H3	13
 member	RoadResource	h_l	0x74	48	4	1	4	be	f32			rec H3	13
 member	RoadResource	h_r	0x78	52	4	1	4	be	f32			rec H3	13
-member	heap_80097798_40128	type	0x0	0	1	1	1	be	u8			rec H5	13
-member	heap_80097798_40128	num	0xA	2	2	1	2	be	u16			rec H5	13
-member	heap_80097798_40128	pts	0xC	4	4	1	4	be	u32			rec H5	13
-member	heap_80097798_45696	track_offsets	0x0	0	4	1	4	be	u32			rec H4	13
-member	heap_80097798_45696	patterns	0x4	4	4	1	4	be	u32		controller:u8@2,program:u8@3	rec H4	13
-member	heap_80097798_45696	optional08	0x8	8	4	1	4	be	u32		value_jump:u16@0,code:u16@2,value_bytes:s8@1	rec H4	13
-member	heap_80097798_45696	master_offset	0xC	12	4	1	4	be	u32			rec H4	13
-member	heap_80097798_45696	tempo	0x10	16	4	1	4	be	u32			rec H4	13
-member	heap_80097798_5472	frequency	0x0	0	4	1	4	be	u32		references:u16@0,identifier:u16@2	rec H4	13
-member	heap_80097798_5472	offset	0x4	4	4	1	4	be	u32			rec H4	13
-member	heap_80097798_5472	data	0x8	8	4	1	4	be	u32			rec H4	13
-member	heap_80097798_5472	looplength	0xC	12	4	1	4	be	u32			rec H4	13
-member	heap_80097798_6880	next_offset	0x0	0	4	1	4	be	u32		high:u16@0,id:u16@2	rec H3+review-ok	13
-member	heap_80097798_6880	identifier	0x4	4	2	1	2	be	u16		middle:u8@0,low:u8@1	rec H3	13
-member	heap_80097798_6880	group_type	0x6	6	2	1	2	be	u16		default_second:u8@0,default_first:u8@1	rec H3	13
-member	heap_80097798_6880	flags	0x8	8	1	1	1	be	u8			rec H3	13
-member	heap_80097798_6880	parameter	0x9	9	1	1	1	be	u8			rec H3	13
-member	heap_80097798_6880	bank_a_offset	0x1C	12	4	1	4	be	u32			rec H3	13
-member	heap_80097798_6880	bank_b_offset	0x20	16	4	1	4	be	u32			rec H3	13
-member	heap_80097798_6880	programs_offset	0x24	20	4	1	4	be	u32			rec H3	13
-member	heap_80097798_93312	width	0x10	0	2	1	2	be	u16		last:u8@0,first:u8@1	rec H3	13
-member	heap_80097798_93312	height	0x12	2	2	1	2	be	u16			rec H3	13
-member	heap_80097798_93312	table	0x14	4	4	1	4	be	s32		palette:s16@0,fmt:u8@2,siz:u8@3	rec H3	13
-member	heap_80097798_93312	image	0x18	8	4	1	4	be	u32			rec H3	13
-member	heap_80097798_93312	flags	0x1C	12	4	1	4	be	u32			rec H3	13
+member	HeapRecord40128	type	0x0	0	1	1	1	be	u8			rec H5	13
+member	HeapRecord40128	num	0xA	2	2	1	2	be	u16			rec H5	13
+member	HeapRecord40128	pts	0xC	4	4	1	4	be	u32			rec H5	13
+member	HeapRecord45696	track_offsets	0x0	0	4	1	4	be	u32			rec H4	13
+member	HeapRecord45696	patterns	0x4	4	4	1	4	be	u32		controller:u8@2,program:u8@3	rec H4	13
+member	HeapRecord45696	optional08	0x8	8	4	1	4	be	u32		value_jump:u16@0,code:u16@2,value_bytes:s8@1	rec H4	13
+member	HeapRecord45696	master_offset	0xC	12	4	1	4	be	u32			rec H4	13
+member	HeapRecord45696	tempo	0x10	16	4	1	4	be	u32			rec H4	13
+member	HeapRecord5472	frequency	0x0	0	4	1	4	be	u32		references:u16@0,identifier:u16@2	rec H4	13
+member	HeapRecord5472	offset	0x4	4	4	1	4	be	u32			rec H4	13
+member	HeapRecord5472	data	0x8	8	4	1	4	be	u32			rec H4	13
+member	HeapRecord5472	looplength	0xC	12	4	1	4	be	u32			rec H4	13
+member	HeapRecord6880	next_offset	0x0	0	4	1	4	be	u32		high:u16@0,id:u16@2	rec H3+review-ok	13
+member	HeapRecord6880	identifier	0x4	4	2	1	2	be	u16		middle:u8@0,low:u8@1	rec H3	13
+member	HeapRecord6880	group_type	0x6	6	2	1	2	be	u16		default_second:u8@0,default_first:u8@1	rec H3	13
+member	HeapRecord6880	flags	0x8	8	1	1	1	be	u8			rec H3	13
+member	HeapRecord6880	parameter	0x9	9	1	1	1	be	u8			rec H3	13
+member	HeapRecord6880	bank_a_offset	0x1C	12	4	1	4	be	u32			rec H3	13
+member	HeapRecord6880	bank_b_offset	0x20	16	4	1	4	be	u32			rec H3	13
+member	HeapRecord6880	programs_offset	0x24	20	4	1	4	be	u32			rec H3	13
+member	HeapRecord93312	width	0x10	0	2	1	2	be	u16		last:u8@0,first:u8@1	rec H3	13
+member	HeapRecord93312	height	0x12	2	2	1	2	be	u16			rec H3	13
+member	HeapRecord93312	table	0x14	4	4	1	4	be	s32		palette:s16@0,fmt:u8@2,siz:u8@3	rec H3	13
+member	HeapRecord93312	image	0x18	8	4	1	4	be	u32			rec H3	13
+member	HeapRecord93312	flags	0x1C	12	4	1	4	be	u32			rec H3	13
 member	EventNode	link_next	0x0	0	4	1	4	be	ptr	EventNode		rec heap_types.spec	13
 member	EventNode	link_prev	0x4	8	4	1	4	be	ptr	EventNode		rec heap_types.spec	13
 member	EventNode	handle	0x8	16	4	1	4	be	u32			rec H4+review-fixed	13
@@ -4353,18 +4353,18 @@ member	VoiceSlot	deferred	0x5	5	1	1	1	be	s8			rec heap_types.spec	13
 member	VoiceSlot	handle	0x8	8	4	1	4	be	s32			rec H5	13
 member	VoiceSlot	resource	0xC	12	4	1	4	be	s32			rec H5	13
 member	VoiceSlot	fx_handle	0x10	16	4	1	4	be	u32			rec H5	13
-member	heap_800B2DF8_1216	model	0x0	0	4	1	4	be	s32		handle:s16@0	rec H5	13
-member	heap_800B2DF8_1216	missing	0x48	4	2	1	2	be	u16			rec H5	13
-member	heap_800B2DF8_1216	number	0x4A	6	2	1	2	be	s16			rec H5	13
-member	heap_800B2DF8_1536	scene	0x0	0	4	1	4	be	ptr	VenueSceneBlock		rec H3	13
-member	heap_800B2DF8_1536	t	0x4	8	4	1	4	be	f32			rec H3	13
-member	heap_800B2DF8_1536	idx	0xC	12	2	1	2	be	s16			rec H3	13
-member	heap_800B2DF8_1536	mode	0xE	14	2	1	2	be	u16			rec H3	13
-member	heap_800B2DF8_1536	_pad_0x10	0x10	16	1	8	1	be	bytes			prune	0
-member	heap_800B2DF8_1536	pos_x	0x18	24	4	1	4	be	f32			rec H3	13
-member	heap_800B2DF8_1536	pos_y	0x1C	28	4	1	4	be	f32			rec H3	13
-member	heap_800B2DF8_1536	pos_z	0x20	32	4	1	4	be	f32			rec H3	13
-member	heap_800B2DF8_832	record	0x0	0	4	1	4	be	ptr	MovcollRec		rec H4	13
+member	HeapRecord1216	model	0x0	0	4	1	4	be	s32		handle:s16@0	rec H5	13
+member	HeapRecord1216	missing	0x48	4	2	1	2	be	u16			rec H5	13
+member	HeapRecord1216	number	0x4A	6	2	1	2	be	s16			rec H5	13
+member	HeapRecord1536	scene	0x0	0	4	1	4	be	ptr	VenueSceneBlock		rec H3	13
+member	HeapRecord1536	t	0x4	8	4	1	4	be	f32			rec H3	13
+member	HeapRecord1536	idx	0xC	12	2	1	2	be	s16			rec H3	13
+member	HeapRecord1536	mode	0xE	14	2	1	2	be	u16			rec H3	13
+member	HeapRecord1536	_pad_0x10	0x10	16	1	8	1	be	bytes			prune	0
+member	HeapRecord1536	pos_x	0x18	24	4	1	4	be	f32			rec H3	13
+member	HeapRecord1536	pos_y	0x1C	28	4	1	4	be	f32			rec H3	13
+member	HeapRecord1536	pos_z	0x20	32	4	1	4	be	f32			rec H3	13
+member	HeapRecord832	record	0x0	0	4	1	4	be	ptr	MovcollRec		rec H4	13
 member	VoiceEntity	next	0x0	0	4	1	4	be	ptr	VoiceEntity		rec H4	13
 member	VoiceEntity	prev	0x4	8	4	1	4	be	ptr	VoiceEntity		rec H4	13
 member	VoiceEntity	active	0x8	16	1	1	1	be	s8			rec H4+review-ok	13
@@ -4393,147 +4393,147 @@ member	ListenerNode	c_z	0x2C	52	4	1	4	be	f32			rec H4	13
 member	ListenerNode	d_x	0x30	56	4	1	4	be	f32			rec H4	13
 member	ListenerNode	d_y	0x34	60	4	1	4	be	f32			rec H4	13
 member	ListenerNode	d_z	0x38	64	4	1	4	be	f32			rec H4	13
-member	heap_800CA3B4_200576	pos_x	0x0	0	4	1	4	be	ptr			rec H1	13
-member	heap_800CA3B4_200576	pos_y	0x4	8	4	1	4	be	f32		node_handle:s32	rec H1	13
-member	heap_800CA3B4_200576	pos_z	0x8	12	4	1	4	be	f32		color_b_s8:s8@1,color_g_s8:s8@2,color_r_s8:s8@3	rec H1+review-ok	13
-member	heap_800CA3B4_200576	turn_angle_c	0xC	16	4	1	4	be	f32			rec H1	13
-member	heap_800CA3B4_200576	_pad_0x10	0x10	20	1	44	1	be	bytes			prune	0
-member	heap_800CA3B4_200576	venue_pos_x	0x3C	64	4	1	4	be	f32		alpha_3c:u8@3	rec H1+review-ok	13
-member	heap_800CA3B4_200576	venue_pos_y	0x40	68	4	1	4	be	f32			rec H1	13
-member	heap_800CA3B4_200576	venue_pos_z	0x44	72	4	1	4	be	f32			rec H1	13
-member	heap_800CA3B4_200576	track_id	0x48	76	4	1	4	be	u32			rec H1	13
-member	heap_800CA3B4_200576	_pad_0x54	0x54	80	1	360	1	be	bytes			prune	0
-member	heap_800CA3B4_200576	scene_handle_1c4	0x1C4	440	4	1	4	be	u32		scene_node_id_1c6:s16@0	rec H1+review-ok	13
-member	heap_800CA3B4_200576	anim_time	0x1C8	444	4	1	4	be	f32			rec H1	13
-member	heap_800CA3B4_200576	_pad_0x1F0	0x1F0	448	1	24	1	be	bytes			prune	0
-member	heap_800CA3B4_200576	cir_e0_pos_x_f32	0x230	472	4	1	4	be	f32		cir_e0_pos_x_u32:u32	rec H1	13
-member	heap_800CA3B4_200576	cir_e0_pos_y	0x234	476	4	1	4	be	f32			rec H1	13
-member	heap_800CA3B4_200576	cir_e0_pos_z	0x238	480	4	1	4	be	f32			rec H1	13
-member	heap_800CA3B4_200576	_pad_0x244	0x244	484	1	32	1	be	bytes			prune	0
-member	heap_800CA3B4_200576	cir_e1_pos_x_f32	0x270	516	4	1	4	be	f32		cir_e1_pos_x_u32:u32	rec H1	13
-member	heap_800CA3B4_200576	cir_e1_pos_y	0x274	520	4	1	4	be	f32			rec H1	13
-member	heap_800CA3B4_200576	cir_e1_pos_z	0x278	524	4	1	4	be	f32			rec H1	13
-member	heap_800CA3B4_200576	_pad_0x286	0x286	528	1	2	1	be	bytes			prune	0
-member	heap_800CA3B4_200576	menu_pos_x	0x288	532	4	1	4	be	f32			rec H1	13
-member	heap_800CA3B4_200576	menu_pos_y	0x28C	536	4	1	4	be	f32			rec H1+review-ok	13
-member	heap_800CA3B4_200576	menu_pos_z	0x290	540	4	1	4	be	f32			rec H1	13
-member	heap_800CA3B4_200576	cir_e2_pos_x_f32	0x2B0	544	4	1	4	be	f32		cir_e2_pos_x_u32:u32	rec H1	13
-member	heap_800CA3B4_200576	cir_e2_pos_y	0x2B4	548	4	1	4	be	f32			rec H1	13
-member	heap_800CA3B4_200576	cir_e2_pos_z	0x2B8	552	4	1	4	be	f32			rec H1	13
-member	heap_800CA3B4_200576	_pad_0x2C4	0x2C4	556	1	12	1	be	bytes			prune	0
-member	heap_800CA3B4_200576	cir_e3_pos_x_f32	0x2F0	568	4	1	4	be	f32		cir_e3_pos_x_u32:u32	rec H1	13
-member	heap_800CA3B4_200576	cir_e3_pos_y	0x2F4	572	4	1	4	be	f32			rec H1	13
-member	heap_800CA3B4_200576	cir_e3_pos_z	0x2F8	576	4	1	4	be	f32			rec H1	13
-member	heap_800CA3B4_200576	_pad_0x2FC	0x2FC	580	1	136	1	be	bytes			prune	0
-member	heap_800CA3B4_200576	_pad_0x384	0x384	716	4	1	4	be	u32		scene_node_id_386:s16@0	rec H1	13
-member	heap_800CA3B4_200576	_pad_0x388	0x388	720	1	4	1	be	bytes			prune	0
-member	heap_800CA3B4_200576	ply_pos_x	0x3B0	724	4	1	4	be	f32			rec H1	13
-member	heap_800CA3B4_200576	ply_pos_y	0x3B4	728	4	1	4	be	f32			rec H1	13
-member	heap_800CA3B4_200576	ply_pos_z	0x3B8	732	4	1	4	be	f32			rec H1	13
-member	heap_800CA3B4_200576	_pad_0x3BC	0x3BC	736	4	1	4	be	f32		alpha_3bc:u8@3	rec H1	3
-member	heap_800CA3B4_200576	scene_handle_3c4	0x3C4	740	4	1	4	be	u32		scene_node_id_3c6:s16@0	rec H1	13
-member	heap_800CA3B4_200576	_pad_0x3C8	0x3C8	744	1	52	1	be	bytes			prune	0
-member	heap_800CA3B4_200576	ply_alpha	0x3FC	796	1	1	1	be	u8			rec H1	13
-member	heap_800CA3B4_200576	_pad_0x42C	0x42C	797	1	12	1	be	bytes			prune	0
-member	heap_800CA3B4_200576	depth	0x438	812	4	1	4	be	f32			rec H1	13
-member	heap_800CA3B4_200576	_pad_0x446	0x446	816	1	66	1	be	bytes			prune	0
-member	heap_800CA3B4_200576	title_angle	0x488	884	4	1	4	be	f32			rec H1	13
-member	heap_800CA3B4_200576	title_pos_x	0x4B0	888	4	1	4	be	f32			rec H1	13
-member	heap_800CA3B4_200576	title_pos_y	0x4B4	892	4	1	4	be	f32			rec H1	13
-member	heap_800CA3B4_200576	_pad_0x4B8	0x4B8	896	1	4	1	be	bytes			prune	0
-member	heap_800CA3B4_200576	scene_handle_4c4	0x4C4	900	4	1	4	be	u32		scene_node_id_4c6:s16@0	rec H1	13
-member	heap_800CA3B4_200576	_pad_0x4C8	0x4C8	904	1	4	1	be	bytes			prune	0
-member	heap_800CA3B4_200576	car_pos_x	0x4F0	908	4	1	4	be	f32			rec H1	13
-member	heap_800CA3B4_200576	car_pos_y	0x4F4	912	4	1	4	be	f32			rec H1	13
-member	heap_800CA3B4_200576	car_pos_z	0x4F8	916	4	1	4	be	f32			rec H1	13
-member	heap_800CA3B4_200576	car_alpha	0x4FC	920	1	1	1	be	u8			rec H1	13
-member	heap_800CA3B4_200576	_pad_0x530	0x530	921	1	12	1	be	bytes			prune	0
-member	heap_800CA3B4_200576	_pad_0x544	0x544	936	4	1	4	be	u32		scene_node_id_546:s16@0	rec H1	13
-member	heap_800CA3B4_200576	_pad_0x548	0x548	940	1	4	1	be	bytes			prune	0
-member	heap_800CA3B4_200576	venue_id	0x558	944	4	1	4	be	s32			rec H1	13
-member	heap_800CA3B4_200576	_pad_0x570	0x570	948	1	13	1	be	bytes			prune	0
-member	heap_800CA3B4_200576	venue_anim_x_f32	0x594	964	4	1	4	be	f32		venue_anim_x_u32:u32	rec H1	13
-member	heap_800CA3B4_200576	venue_anim_y_f32	0x598	968	4	1	4	be	f32		venue_anim_y_u32:u32	rec H1	13
-member	heap_800CA3B4_200576	venue_anim_z_f32	0x59C	972	4	1	4	be	f32		venue_anim_z_u32:u32	rec H1	13
-member	heap_800CA3B4_200576	_pad_0x984	0x984	976	4	1	4	be	u32		scene_node_id_986:s16@0	rec H1	13
-member	heap_800CA3B4_200576	_pad_0x9B0	0x9B0	980	1	12	1	be	bytes			prune	0
-member	heap_800CA3B4_200576	scene_node_id_9c6	0x9C6	992	2	1	2	be	s16			rec H1+review-ok	13
-member	heap_800CA3B4_200576	car_anim_time	0x9C8	996	4	1	4	be	f32			rec H1	13
-member	heap_800CA3B4_200576	_pad_0x9F0	0x9F0	1000	1	12	1	be	bytes			prune	0
-member	heap_800CA3B4_200576	scene_node_id_a06	0xA06	1012	2	1	2	be	s16			rec H1	13
-member	heap_800CA3B4_200576	_pad_0xA30	0xA30	1014	1	76	1	be	bytes			prune	0
-member	heap_800CA3B4_200576	scene_node_id_a86	0xA86	1090	2	1	2	be	s16			rec H1	13
-member	heap_800CA3B4_200576	_pad_0xAB0	0xAB0	1092	1	12	1	be	bytes			prune	0
-member	heap_800CA3B4_200576	scene_node_id_ac6	0xAC6	1104	2	1	2	be	s16			rec H1	13
-member	heap_800CA3B4_200576	track_anim_time	0xAC8	1108	4	1	4	be	f32			rec H1	13
-member	heap_800CA3B4_200576	_pad_0xAF0	0xAF0	1112	1	12	1	be	bytes			prune	0
-member	heap_800CA3B4_200576	scene_node_id_b06	0xB06	1124	2	1	2	be	s16			rec H1	13
-member	heap_800CA3B4_200576	_pad_0xB30	0xB30	1126	1	76	1	be	bytes			prune	0
-member	heap_800CA3B4_200576	scene_node_id_b86	0xB86	1202	2	1	2	be	s16			rec H1	13
-member	heap_800CA3B4_200576	_pad_0xBB0	0xBB0	1204	1	76	1	be	bytes			prune	0
-member	heap_800CA3B4_384	mode	0x1	0	1	1	1	be	u8			rec H4	13
-member	heap_800CA3B4_384	f4	0x4	1	1	1	1	be	u8			rec H4	13
-member	heap_800CA3B4_384	f8	0x8	2	1	1	1	be	u8			rec H4+review-ok	13
-member	heap_800CA3B4_384	f10	0xA	3	1	1	1	be	u8			rec H4	13
-member	heap_800CA3B4_384	f11	0xB	4	1	1	1	be	u8			rec H4	13
-member	heap_800CA3B4_384	f12	0xC	5	1	1	1	be	u8			rec H4	13
-member	heap_800CA3B4_390080	_pad_0x0	0x0	0	1	40	1	be	bytes			prune	0
-member	heap_800CA3B4_89056	magic	0x0	0	4	1	4	be	u32			rec H4	13
-member	heap_800CA3B4_89056	next	0x4	8	4	1	4	be	ptr	Block		rec H4	13
-member	heap_800CA3B4_89056	prev	0x8	16	4	1	4	be	u32			rec H4	13
-member	heap_800CA3B4_89056	size	0xC	20	4	1	4	be	u32			rec H4	13
-member	heap_800CA3B4_89056	ref	0x10	24	4	1	4	be	u32			rec H4	13
-member	heap_800CA3B4_89056	used	0x14	28	1	1	1	be	s8			rec H4	13
-member	heap_800CA3B4_89056	tag	0x15	29	1	1	1	be	s8			rec H4	13
-member	heap_800CA3B4_89056	lock	0x16	30	1	1	1	be	u8			rec H4	13
-member	heap_800CD104_2336	checksum	0x0	0	4	1	4	be	u32		dirty_bits:u8@3	rec H5	13
-member	heap_800CD104_2336	stamp	0x4	4	4	1	4	be	u32			rec H5	13
-member	heap_800CD104_2336	packed_key	0x8	8	4	1	4	be	u32			rec H5	13
-member	heap_800CDEEC_160	_pad_0x0	0x0	0	1	4	1	be	bytes			prune	0
-member	heap_800CDEEC_1600	_pad_0x28	0x28	0	1	4	1	be	bytes			prune	0
+member	HeapRecord200576	pos_x	0x0	0	4	1	4	be	ptr			rec H1	13
+member	HeapRecord200576	pos_y	0x4	8	4	1	4	be	f32		node_handle:s32	rec H1	13
+member	HeapRecord200576	pos_z	0x8	12	4	1	4	be	f32		color_b_s8:s8@1,color_g_s8:s8@2,color_r_s8:s8@3	rec H1+review-ok	13
+member	HeapRecord200576	turn_angle_c	0xC	16	4	1	4	be	f32			rec H1	13
+member	HeapRecord200576	_pad_0x10	0x10	20	1	44	1	be	bytes			prune	0
+member	HeapRecord200576	venue_pos_x	0x3C	64	4	1	4	be	f32		alpha_3c:u8@3	rec H1+review-ok	13
+member	HeapRecord200576	venue_pos_y	0x40	68	4	1	4	be	f32			rec H1	13
+member	HeapRecord200576	venue_pos_z	0x44	72	4	1	4	be	f32			rec H1	13
+member	HeapRecord200576	track_id	0x48	76	4	1	4	be	u32			rec H1	13
+member	HeapRecord200576	_pad_0x54	0x54	80	1	360	1	be	bytes			prune	0
+member	HeapRecord200576	scene_handle_1c4	0x1C4	440	4	1	4	be	u32		scene_node_id_1c6:s16@0	rec H1+review-ok	13
+member	HeapRecord200576	anim_time	0x1C8	444	4	1	4	be	f32			rec H1	13
+member	HeapRecord200576	_pad_0x1F0	0x1F0	448	1	24	1	be	bytes			prune	0
+member	HeapRecord200576	cir_e0_pos_x_f32	0x230	472	4	1	4	be	f32		cir_e0_pos_x_u32:u32	rec H1	13
+member	HeapRecord200576	cir_e0_pos_y	0x234	476	4	1	4	be	f32			rec H1	13
+member	HeapRecord200576	cir_e0_pos_z	0x238	480	4	1	4	be	f32			rec H1	13
+member	HeapRecord200576	_pad_0x244	0x244	484	1	32	1	be	bytes			prune	0
+member	HeapRecord200576	cir_e1_pos_x_f32	0x270	516	4	1	4	be	f32		cir_e1_pos_x_u32:u32	rec H1	13
+member	HeapRecord200576	cir_e1_pos_y	0x274	520	4	1	4	be	f32			rec H1	13
+member	HeapRecord200576	cir_e1_pos_z	0x278	524	4	1	4	be	f32			rec H1	13
+member	HeapRecord200576	_pad_0x286	0x286	528	1	2	1	be	bytes			prune	0
+member	HeapRecord200576	menu_pos_x	0x288	532	4	1	4	be	f32			rec H1	13
+member	HeapRecord200576	menu_pos_y	0x28C	536	4	1	4	be	f32			rec H1+review-ok	13
+member	HeapRecord200576	menu_pos_z	0x290	540	4	1	4	be	f32			rec H1	13
+member	HeapRecord200576	cir_e2_pos_x_f32	0x2B0	544	4	1	4	be	f32		cir_e2_pos_x_u32:u32	rec H1	13
+member	HeapRecord200576	cir_e2_pos_y	0x2B4	548	4	1	4	be	f32			rec H1	13
+member	HeapRecord200576	cir_e2_pos_z	0x2B8	552	4	1	4	be	f32			rec H1	13
+member	HeapRecord200576	_pad_0x2C4	0x2C4	556	1	12	1	be	bytes			prune	0
+member	HeapRecord200576	cir_e3_pos_x_f32	0x2F0	568	4	1	4	be	f32		cir_e3_pos_x_u32:u32	rec H1	13
+member	HeapRecord200576	cir_e3_pos_y	0x2F4	572	4	1	4	be	f32			rec H1	13
+member	HeapRecord200576	cir_e3_pos_z	0x2F8	576	4	1	4	be	f32			rec H1	13
+member	HeapRecord200576	_pad_0x2FC	0x2FC	580	1	136	1	be	bytes			prune	0
+member	HeapRecord200576	_pad_0x384	0x384	716	4	1	4	be	u32		scene_node_id_386:s16@0	rec H1	13
+member	HeapRecord200576	_pad_0x388	0x388	720	1	4	1	be	bytes			prune	0
+member	HeapRecord200576	ply_pos_x	0x3B0	724	4	1	4	be	f32			rec H1	13
+member	HeapRecord200576	ply_pos_y	0x3B4	728	4	1	4	be	f32			rec H1	13
+member	HeapRecord200576	ply_pos_z	0x3B8	732	4	1	4	be	f32			rec H1	13
+member	HeapRecord200576	_pad_0x3BC	0x3BC	736	4	1	4	be	f32		alpha_3bc:u8@3	rec H1	3
+member	HeapRecord200576	scene_handle_3c4	0x3C4	740	4	1	4	be	u32		scene_node_id_3c6:s16@0	rec H1	13
+member	HeapRecord200576	_pad_0x3C8	0x3C8	744	1	52	1	be	bytes			prune	0
+member	HeapRecord200576	ply_alpha	0x3FC	796	1	1	1	be	u8			rec H1	13
+member	HeapRecord200576	_pad_0x42C	0x42C	797	1	12	1	be	bytes			prune	0
+member	HeapRecord200576	depth	0x438	812	4	1	4	be	f32			rec H1	13
+member	HeapRecord200576	_pad_0x446	0x446	816	1	66	1	be	bytes			prune	0
+member	HeapRecord200576	title_angle	0x488	884	4	1	4	be	f32			rec H1	13
+member	HeapRecord200576	title_pos_x	0x4B0	888	4	1	4	be	f32			rec H1	13
+member	HeapRecord200576	title_pos_y	0x4B4	892	4	1	4	be	f32			rec H1	13
+member	HeapRecord200576	_pad_0x4B8	0x4B8	896	1	4	1	be	bytes			prune	0
+member	HeapRecord200576	scene_handle_4c4	0x4C4	900	4	1	4	be	u32		scene_node_id_4c6:s16@0	rec H1	13
+member	HeapRecord200576	_pad_0x4C8	0x4C8	904	1	4	1	be	bytes			prune	0
+member	HeapRecord200576	car_pos_x	0x4F0	908	4	1	4	be	f32			rec H1	13
+member	HeapRecord200576	car_pos_y	0x4F4	912	4	1	4	be	f32			rec H1	13
+member	HeapRecord200576	car_pos_z	0x4F8	916	4	1	4	be	f32			rec H1	13
+member	HeapRecord200576	car_alpha	0x4FC	920	1	1	1	be	u8			rec H1	13
+member	HeapRecord200576	_pad_0x530	0x530	921	1	12	1	be	bytes			prune	0
+member	HeapRecord200576	_pad_0x544	0x544	936	4	1	4	be	u32		scene_node_id_546:s16@0	rec H1	13
+member	HeapRecord200576	_pad_0x548	0x548	940	1	4	1	be	bytes			prune	0
+member	HeapRecord200576	venue_id	0x558	944	4	1	4	be	s32			rec H1	13
+member	HeapRecord200576	_pad_0x570	0x570	948	1	13	1	be	bytes			prune	0
+member	HeapRecord200576	venue_anim_x_f32	0x594	964	4	1	4	be	f32		venue_anim_x_u32:u32	rec H1	13
+member	HeapRecord200576	venue_anim_y_f32	0x598	968	4	1	4	be	f32		venue_anim_y_u32:u32	rec H1	13
+member	HeapRecord200576	venue_anim_z_f32	0x59C	972	4	1	4	be	f32		venue_anim_z_u32:u32	rec H1	13
+member	HeapRecord200576	_pad_0x984	0x984	976	4	1	4	be	u32		scene_node_id_986:s16@0	rec H1	13
+member	HeapRecord200576	_pad_0x9B0	0x9B0	980	1	12	1	be	bytes			prune	0
+member	HeapRecord200576	scene_node_id_9c6	0x9C6	992	2	1	2	be	s16			rec H1+review-ok	13
+member	HeapRecord200576	car_anim_time	0x9C8	996	4	1	4	be	f32			rec H1	13
+member	HeapRecord200576	_pad_0x9F0	0x9F0	1000	1	12	1	be	bytes			prune	0
+member	HeapRecord200576	scene_node_id_a06	0xA06	1012	2	1	2	be	s16			rec H1	13
+member	HeapRecord200576	_pad_0xA30	0xA30	1014	1	76	1	be	bytes			prune	0
+member	HeapRecord200576	scene_node_id_a86	0xA86	1090	2	1	2	be	s16			rec H1	13
+member	HeapRecord200576	_pad_0xAB0	0xAB0	1092	1	12	1	be	bytes			prune	0
+member	HeapRecord200576	scene_node_id_ac6	0xAC6	1104	2	1	2	be	s16			rec H1	13
+member	HeapRecord200576	track_anim_time	0xAC8	1108	4	1	4	be	f32			rec H1	13
+member	HeapRecord200576	_pad_0xAF0	0xAF0	1112	1	12	1	be	bytes			prune	0
+member	HeapRecord200576	scene_node_id_b06	0xB06	1124	2	1	2	be	s16			rec H1	13
+member	HeapRecord200576	_pad_0xB30	0xB30	1126	1	76	1	be	bytes			prune	0
+member	HeapRecord200576	scene_node_id_b86	0xB86	1202	2	1	2	be	s16			rec H1	13
+member	HeapRecord200576	_pad_0xBB0	0xBB0	1204	1	76	1	be	bytes			prune	0
+member	HeapRecord384	mode	0x1	0	1	1	1	be	u8			rec H4	13
+member	HeapRecord384	f4	0x4	1	1	1	1	be	u8			rec H4	13
+member	HeapRecord384	f8	0x8	2	1	1	1	be	u8			rec H4+review-ok	13
+member	HeapRecord384	f10	0xA	3	1	1	1	be	u8			rec H4	13
+member	HeapRecord384	f11	0xB	4	1	1	1	be	u8			rec H4	13
+member	HeapRecord384	f12	0xC	5	1	1	1	be	u8			rec H4	13
+member	HeapRecord390080	_pad_0x0	0x0	0	1	40	1	be	bytes			prune	0
+member	HeapBlockHeader	magic	0x0	0	4	1	4	be	u32			rec H4	13
+member	HeapBlockHeader	next	0x4	8	4	1	4	be	ptr	Block		rec H4	13
+member	HeapBlockHeader	prev	0x8	16	4	1	4	be	u32			rec H4	13
+member	HeapBlockHeader	size	0xC	20	4	1	4	be	u32			rec H4	13
+member	HeapBlockHeader	ref	0x10	24	4	1	4	be	u32			rec H4	13
+member	HeapBlockHeader	used	0x14	28	1	1	1	be	s8			rec H4	13
+member	HeapBlockHeader	tag	0x15	29	1	1	1	be	s8			rec H4	13
+member	HeapBlockHeader	lock	0x16	30	1	1	1	be	u8			rec H4	13
+member	HeapRecord2336	checksum	0x0	0	4	1	4	be	u32		dirty_bits:u8@3	rec H5	13
+member	HeapRecord2336	stamp	0x4	4	4	1	4	be	u32			rec H5	13
+member	HeapRecord2336	packed_key	0x8	8	4	1	4	be	u32			rec H5	13
+member	HeapRecord160	_pad_0x0	0x0	0	1	4	1	be	bytes			prune	0
+member	HeapRecord1600	_pad_0x28	0x28	0	1	4	1	be	bytes			prune	0
 member	CodebookNode	next	0x0	0	4	1	4	be	ptr	CodebookNode		rec H4	13
 member	CodebookNode	previous	0x4	8	4	1	4	be	ptr	CodebookNode		rec rr+ours_game/audio/musyx/hw_codebook_fetch.c	13
 member	CodebookNode	buffer	0x8	16	4	1	4	be	u32			rec rr+ours_game/audio/musyx/hw_codebook_cache_init.c	13
 member	CodebookNode	id	0xC	20	4	1	4	be	u32			rec H4	13
 member	CodebookNode	countdown	0x10	24	2	1	2	be	u16			rec H4	13
-member	heap_8010FC80_3328	_pad_0x0	0x0	0	2	1	2	be	u16		held:u8@0,active:u8@1	rec H2	3
-member	heap_8010FC80_3328	flags	0x2	2	2	1	2	be	u16			rec H2	13
-member	heap_8010FC80_3328	rate	0x4	4	2	1	2	be	u16			rec H2	13
-member	heap_8010FC80_3328	position	0x8	8	8	1	8	be	f64			rec H2	13
-member	heap_8010FC80_3328	initial_count	0x20	16	2	1	2	be	u16			rec H2	13
-member	heap_8010FC80_3328	decay_count	0x22	18	2	1	2	be	u16			rec H2	13
-member	heap_8010FC80_3328	sustain	0x24	20	4	1	4	be	f32			rec H2	13
-member	heap_8010FC80_3328	release_count	0x28	24	2	1	2	be	u16			rec H2	13
-member	heap_8010FC80_3328	_pad_0x2C	0x2C	26	1	4	1	be	bytes			prune	0
-member	heap_8010FC80_3328	length	0x30	32	4	1	4	be	u32			rec H2	13
-member	heap_8010FC80_3328	loop_start	0x34	36	4	1	4	be	u32			rec H2	13
-member	heap_8010FC80_3328	loop_length	0x38	40	4	1	4	be	u32			rec H2	13
-member	heap_8010FC80_3328	stop_loop	0x3C	44	4	1	4	be	u32			rec H2	13
-member	heap_8010FC80_3328	count	0x48	48	2	1	2	be	u16			rec H2	13
-member	heap_8010FC80_3328	value	0x4C	52	4	1	4	be	f32			rec H2	13
-member	heap_8010FC80_3328	step	0x50	56	4	1	4	be	u32			rec H2	13
-member	heap_8010FC80_3328	scale	0x54	60	4	1	4	be	f32			rec H2	13
-member	heap_8010FC80_3328	saved_value	0x58	64	4	1	4	be	f32			rec H2+review-ok	13
-member	heap_8010FC80_3328	env_state	0x5C	68	1	1	1	be	u8			rec H2	13
-member	heap_8010FC80_3328	format	0x5D	69	1	1	1	be	u8			rec H2	13
-member	heap_8010FC80_3328	_pad_0x60	0x60	70	1	1	1	be	bytes			prune	0
+member	HeapRecord3328	_pad_0x0	0x0	0	2	1	2	be	u16		held:u8@0,active:u8@1	rec H2	3
+member	HeapRecord3328	flags	0x2	2	2	1	2	be	u16			rec H2	13
+member	HeapRecord3328	rate	0x4	4	2	1	2	be	u16			rec H2	13
+member	HeapRecord3328	position	0x8	8	8	1	8	be	f64			rec H2	13
+member	HeapRecord3328	initial_count	0x20	16	2	1	2	be	u16			rec H2	13
+member	HeapRecord3328	decay_count	0x22	18	2	1	2	be	u16			rec H2	13
+member	HeapRecord3328	sustain	0x24	20	4	1	4	be	f32			rec H2	13
+member	HeapRecord3328	release_count	0x28	24	2	1	2	be	u16			rec H2	13
+member	HeapRecord3328	_pad_0x2C	0x2C	26	1	4	1	be	bytes			prune	0
+member	HeapRecord3328	length	0x30	32	4	1	4	be	u32			rec H2	13
+member	HeapRecord3328	loop_start	0x34	36	4	1	4	be	u32			rec H2	13
+member	HeapRecord3328	loop_length	0x38	40	4	1	4	be	u32			rec H2	13
+member	HeapRecord3328	stop_loop	0x3C	44	4	1	4	be	u32			rec H2	13
+member	HeapRecord3328	count	0x48	48	2	1	2	be	u16			rec H2	13
+member	HeapRecord3328	value	0x4C	52	4	1	4	be	f32			rec H2	13
+member	HeapRecord3328	step	0x50	56	4	1	4	be	u32			rec H2	13
+member	HeapRecord3328	scale	0x54	60	4	1	4	be	f32			rec H2	13
+member	HeapRecord3328	saved_value	0x58	64	4	1	4	be	f32			rec H2+review-ok	13
+member	HeapRecord3328	env_state	0x5C	68	1	1	1	be	u8			rec H2	13
+member	HeapRecord3328	format	0x5D	69	1	1	1	be	u8			rec H2	13
+member	HeapRecord3328	_pad_0x60	0x60	70	1	1	1	be	bytes			prune	0
 member	SampleCacheLine	next_node	0x0	0	4	1	4	be	ptr	SampleCacheLine		rec H3	13
 member	SampleCacheLine	prev_node	0x4	8	4	1	4	be	ptr	SampleCacheLine		rec H3	13
 member	SampleCacheLine	sample_start	0x8	16	4	1	4	be	u32			rec H3	13
 member	SampleCacheLine	tag	0xC	20	4	1	4	be	u32			rec H3	13
 member	SampleCacheLine	sample_end	0x10	24	4	1	4	be	u32			rec H3	13
 member	SampleCacheLine	buffer	0x14	28	4	1	4	be	u32			rec rr+ours_game/audio/musyx/hw_sample_cache_resolve.c	13
-member	heap_8010FC80_7744	_pad_0x0	0x0	0	4	1	4	be	u32		counter:u16@2	rec H3	3
-member	heap_8010FC80_7744	_pad_0x4	0x4	4	1	76	1	be	bytes			prune	0
-member	heap_8038CD14_4064	gfx_w0	0x0	0	4	1	4	be	u32			rec H4	13
-member	heap_8038CD14_4064	gfx_w1	0x4	4	4	1	4	be	u32			rec H4	13
-member	heap_8038CD14_4064	gfx_w2	0x8	8	4	1	4	be	u32			rec H4	13
-member	heap_8038CD14_4064	gfx_w3	0xC	12	4	1	4	be	u32			rec H4	13
-member	heap_8038CD14_4064	gfx_w4	0x10	16	4	1	4	be	u32			rec H4	13
-member	heap_8038CD14_4064	gfx_w5	0x14	20	4	1	4	be	u32			rec H4	13
-member	heap_8038CD14_4064	gfx_w6	0x18	24	4	1	4	be	u32			rec H4	13
-member	heap_8038CD14_4064	gfx_w7	0x1C	28	4	1	4	be	u32			rec H4+review-ok	13
-member	heap_8038CD14_6496	_pad_0xC	0xC	0	1	4	1	be	bytes			prune	0
+member	HeapRecord7744	_pad_0x0	0x0	0	4	1	4	be	u32		counter:u16@2	rec H3	3
+member	HeapRecord7744	_pad_0x4	0x4	4	1	76	1	be	bytes			prune	0
+member	GfxCommandRecord	gfx_w0	0x0	0	4	1	4	be	u32			rec H4	13
+member	GfxCommandRecord	gfx_w1	0x4	4	4	1	4	be	u32			rec H4	13
+member	GfxCommandRecord	gfx_w2	0x8	8	4	1	4	be	u32			rec H4	13
+member	GfxCommandRecord	gfx_w3	0xC	12	4	1	4	be	u32			rec H4	13
+member	GfxCommandRecord	gfx_w4	0x10	16	4	1	4	be	u32			rec H4	13
+member	GfxCommandRecord	gfx_w5	0x14	20	4	1	4	be	u32			rec H4	13
+member	GfxCommandRecord	gfx_w6	0x18	24	4	1	4	be	u32			rec H4	13
+member	GfxCommandRecord	gfx_w7	0x1C	28	4	1	4	be	u32			rec H4+review-ok	13
+member	HeapRecord6496	_pad_0xC	0xC	0	1	4	1	be	bytes			prune	0
 member	Heap	magic	0x0	0	4	1	4	be	u32			heap_types.spec	20
 member	Heap	next	0x4	8	4	1	4	be	ptr	Heap		heap_types.spec	20
 member	Heap	first	0x8	16	4	1	4	be	ptr	Block		heap_types.spec	20
@@ -5112,7 +5112,7 @@ member	CarEffectRec	position	0x28	40	4	3	4	be	f32			heap_types.spec	20
 member	CarEffectRec	alpha	0x34	52	1	1	1	be	u8			heap_types.spec	20
 member	CarEffectRec	phase	0x35	53	1	1	1	be	u8			heap_types.spec	20
 member	CarEffectRec	delay	0x38	56	4	1	4	be	f32			heap_types.spec	20
-member	CarParticlePool	explosion_node_0	0x0	0	4	1	4	be	s32			heap_types.spec	20
+member	CarParticlePool	explosion_node	0x0	0	4	1	4	be	s32			heap_types.spec	20
 member	CarParticlePool	handle_1	0x54	4	4	1	4	be	s32			heap_types.spec	20
 member	CarParticlePool	handle_2	0xA8	8	4	1	4	be	s32			heap_types.spec	20
 member	CarParticlePool	handle_3	0xFC	12	4	1	4	be	s32			heap_types.spec	20

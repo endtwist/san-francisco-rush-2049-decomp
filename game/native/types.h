@@ -33,17 +33,17 @@ typedef struct clear_fill_t clear_fill_t;
 typedef struct gViewportStruct_t gViewportStruct_t;
 typedef struct frame_begun_t frame_begun_t;
 typedef struct game_update_active_t game_update_active_t;
-typedef struct os_thread_800354F0_t os_thread_800354F0_t;
-typedef struct msg_queue_800366A0_t msg_queue_800366A0_t;
+typedef struct thread_record_9_t thread_record_9_t;
+typedef struct queue_record_4_t queue_record_4_t;
 typedef struct vi_retrace_msg_t vi_retrace_msg_t;
 typedef struct vi_counter_msg_t vi_counter_msg_t;
 typedef struct osEventStateTab_t osEventStateTab_t;
-typedef struct msg_queue_80037A80_t msg_queue_80037A80_t;
+typedef struct queue_record_5_t queue_record_5_t;
 typedef struct pifram_t pifram_t;
-typedef struct msg_queue_80037AB0_t msg_queue_80037AB0_t;
+typedef struct queue_record_6_t queue_record_6_t;
 typedef struct motorbuf_t motorbuf_t;
 typedef struct pfsbuf_t pfsbuf_t;
-typedef struct arr_80037FA8_t arr_80037FA8_t;
+typedef struct copy_table_t copy_table_t;
 typedef struct ai_buffers_t ai_buffers_t;
 typedef struct snd_group_stack_t snd_group_stack_t;
 typedef struct data_sample_registry_t data_sample_registry_t;
@@ -76,7 +76,7 @@ typedef struct vid_list_t vid_list_t;
 typedef struct midi_ctrl_block_t midi_ctrl_block_t;
 typedef struct last_started_t last_started_t;
 typedef struct SampleInfo SampleInfo;
-typedef struct arr_80056230_t arr_80056230_t;
+typedef struct audio_stream_slots_t audio_stream_slots_t;
 typedef struct sfx_enable_t sfx_enable_t;
 typedef struct snd_manager_t snd_manager_t;
 typedef struct snd_manager_request_t snd_manager_request_t;
@@ -130,8 +130,8 @@ typedef struct ctrl_button_table_t ctrl_button_table_t;
 typedef struct mainui_t mainui_t;
 typedef struct countdown_corners_t countdown_corners_t;
 typedef struct c_identity_t c_identity_t;
-typedef struct arr_80114190_t arr_80114190_t;
-typedef struct arr_80114194_t arr_80114194_t;
+typedef struct const_f32_0_t const_f32_0_t;
+typedef struct const_f32_1_t const_f32_1_t;
 typedef struct default_view_up_x_t default_view_up_x_t;
 typedef struct default_view_up_y_t default_view_up_y_t;
 typedef struct default_view_pos_t default_view_pos_t;
@@ -153,7 +153,7 @@ typedef struct unlocks_t unlocks_t;
 typedef struct hint_texts_t hint_texts_t;
 typedef struct speedo_pos_t speedo_pos_t;
 typedef struct clock_pos_t clock_pos_t;
-typedef struct arr_80115D88_t arr_80115D88_t;
+typedef struct s32_pair_table_t s32_pair_table_t;
 typedef struct map_pos_t map_pos_t;
 typedef struct finish_panel_colors_t finish_panel_colors_t;
 typedef struct place_counter_color_t place_counter_color_t;
@@ -411,7 +411,7 @@ typedef struct battle_ovl_health_colour_t battle_ovl_health_colour_t;
 typedef struct battle_ovl_shield_max_scale_t battle_ovl_shield_max_scale_t;
 typedef struct battle_ovl_trail_colour_t battle_ovl_trail_colour_t;
 typedef struct mount_tab_t mount_tab_t;
-typedef struct battle_ovl_80394EB8_t battle_ovl_80394EB8_t;
+typedef struct battle_default_refire_t battle_default_refire_t;
 typedef struct battle_ovl_t battle_ovl_t;
 typedef struct battle_ovl_weapon_icon_t battle_ovl_weapon_icon_t;
 typedef struct battle_ovl_status_icon_t battle_ovl_status_icon_t;
@@ -446,24 +446,24 @@ typedef struct fe_ovl_pads_t fe_ovl_pads_t;
 typedef struct fe_ovl_players_t fe_ovl_players_t;
 typedef struct tlut_scratch_t tlut_scratch_t;
 typedef struct VoiceSlotView VoiceSlotView;
-typedef struct unk_8038A3E0_t unk_8038A3E0_t;
-typedef struct unk_807B8480_t unk_807B8480_t;
+typedef struct overlay_magic_0_t overlay_magic_0_t;
+typedef struct overlay_magic_1_t overlay_magic_1_t;
 typedef struct os_vi_context_curr_t os_vi_context_curr_t;
-typedef struct msg_queue_8002ECC0_t msg_queue_8002ECC0_t;
-typedef struct msg_queue_8002ECF8_t msg_queue_8002ECF8_t;
-typedef struct msg_queue_8002F190_t msg_queue_8002F190_t;
-typedef struct os_thread_800344E0_t os_thread_800344E0_t;
-typedef struct os_thread_80034690_t os_thread_80034690_t;
-typedef struct os_thread_80034840_t os_thread_80034840_t;
-typedef struct os_thread_800349F0_t os_thread_800349F0_t;
-typedef struct os_thread_80034BA0_t os_thread_80034BA0_t;
-typedef struct os_thread_80034D50_t os_thread_80034D50_t;
-typedef struct os_thread_80034F00_t os_thread_80034F00_t;
-typedef struct os_thread_800350B0_t os_thread_800350B0_t;
-typedef struct os_thread_80035260_t os_thread_80035260_t;
-typedef struct msg_queue_80035410_t msg_queue_80035410_t;
-typedef struct msg_queue_80035428_t msg_queue_80035428_t;
-typedef struct msg_queue_80035440_t msg_queue_80035440_t;
+typedef struct queue_record_0_t queue_record_0_t;
+typedef struct queue_record_1_t queue_record_1_t;
+typedef struct decompress_lock_queue_t decompress_lock_queue_t;
+typedef struct thread_record_0_t thread_record_0_t;
+typedef struct thread_record_1_t thread_record_1_t;
+typedef struct game_thread_record_t game_thread_record_t;
+typedef struct thread_record_3_t thread_record_3_t;
+typedef struct thread_record_4_t thread_record_4_t;
+typedef struct thread_record_5_t thread_record_5_t;
+typedef struct sound_cmd_thread_record_t sound_cmd_thread_record_t;
+typedef struct audio_thread_record_t audio_thread_record_t;
+typedef struct dma_thread_record_t dma_thread_record_t;
+typedef struct queue_record_2_t queue_record_2_t;
+typedef struct queue_record_3_t queue_record_3_t;
+typedef struct loader_idle_queue_t loader_idle_queue_t;
 typedef struct circuit_placed_t circuit_placed_t;
 typedef struct race_hud_t race_hud_t;
 typedef struct coin_icons_t coin_icons_t;
@@ -472,52 +472,52 @@ typedef struct gc_aud_sched_t gc_aud_sched_t;
 typedef struct macro_search_key_t macro_search_key_t;
 typedef struct curve_search_key_t curve_search_key_t;
 typedef struct default_view_target_t default_view_target_t;
-typedef struct unk_80161438_t unk_80161438_t;
-typedef struct heap_80006814_12000 heap_80006814_12000;
-typedef struct heap_80097798_1088 heap_80097798_1088;
+typedef struct pi_io_message_t pi_io_message_t;
+typedef struct HeapRecord12000 HeapRecord12000;
+typedef struct FontRecord FontRecord;
 typedef struct VenueSceneBlock VenueSceneBlock;
-typedef struct heap_80097798_1248 heap_80097798_1248;
-typedef struct heap_80097798_12544 heap_80097798_12544;
-typedef struct heap_80097798_12864 heap_80097798_12864;
-typedef struct heap_80097798_157728 heap_80097798_157728;
-typedef struct heap_80097798_160512 heap_80097798_160512;
+typedef struct HeapRecord1248 HeapRecord1248;
+typedef struct HeapRecord12544 HeapRecord12544;
+typedef struct HeapRecord12864 HeapRecord12864;
+typedef struct HeapRecord157728 HeapRecord157728;
+typedef struct HeapRecord160512 HeapRecord160512;
 typedef struct BlitTexture BlitTexture;
 typedef struct PlacementKeyBlock PlacementKeyBlock;
-typedef struct heap_80097798_17952 heap_80097798_17952;
-typedef struct heap_80097798_19072 heap_80097798_19072;
-typedef struct heap_80097798_192 heap_80097798_192;
-typedef struct heap_80097798_219296 heap_80097798_219296;
-typedef struct heap_80097798_285280 heap_80097798_285280;
-typedef struct heap_80097798_30656 heap_80097798_30656;
+typedef struct HeapRecord17952 HeapRecord17952;
+typedef struct HeapRecord19072 HeapRecord19072;
+typedef struct HeapRecord192 HeapRecord192;
+typedef struct HeapRecord219296 HeapRecord219296;
+typedef struct HeapRecord285280 HeapRecord285280;
+typedef struct HeapRecord30656 HeapRecord30656;
 typedef struct RoadResource RoadResource;
-typedef struct heap_80097798_40128 heap_80097798_40128;
-typedef struct heap_80097798_45696 heap_80097798_45696;
-typedef struct heap_80097798_5472 heap_80097798_5472;
-typedef struct heap_80097798_6880 heap_80097798_6880;
-typedef struct heap_80097798_93312 heap_80097798_93312;
+typedef struct HeapRecord40128 HeapRecord40128;
+typedef struct HeapRecord45696 HeapRecord45696;
+typedef struct HeapRecord5472 HeapRecord5472;
+typedef struct HeapRecord6880 HeapRecord6880;
+typedef struct HeapRecord93312 HeapRecord93312;
 typedef struct EventNode EventNode;
 typedef struct SndNode SndNode;
 typedef struct SndPriorityNode SndPriorityNode;
 typedef struct VoiceReq VoiceReq;
 typedef struct VoiceSlot VoiceSlot;
-typedef struct heap_800B2DF8_1216 heap_800B2DF8_1216;
-typedef struct heap_800B2DF8_1536 heap_800B2DF8_1536;
-typedef struct heap_800B2DF8_832 heap_800B2DF8_832;
+typedef struct HeapRecord1216 HeapRecord1216;
+typedef struct HeapRecord1536 HeapRecord1536;
+typedef struct HeapRecord832 HeapRecord832;
 typedef struct VoiceEntity VoiceEntity;
 typedef struct ListenerNode ListenerNode;
-typedef struct heap_800CA3B4_200576 heap_800CA3B4_200576;
-typedef struct heap_800CA3B4_384 heap_800CA3B4_384;
-typedef struct heap_800CA3B4_390080 heap_800CA3B4_390080;
-typedef struct heap_800CA3B4_89056 heap_800CA3B4_89056;
-typedef struct heap_800CD104_2336 heap_800CD104_2336;
-typedef struct heap_800CDEEC_160 heap_800CDEEC_160;
-typedef struct heap_800CDEEC_1600 heap_800CDEEC_1600;
+typedef struct HeapRecord200576 HeapRecord200576;
+typedef struct HeapRecord384 HeapRecord384;
+typedef struct HeapRecord390080 HeapRecord390080;
+typedef struct HeapBlockHeader HeapBlockHeader;
+typedef struct HeapRecord2336 HeapRecord2336;
+typedef struct HeapRecord160 HeapRecord160;
+typedef struct HeapRecord1600 HeapRecord1600;
 typedef struct CodebookNode CodebookNode;
-typedef struct heap_8010FC80_3328 heap_8010FC80_3328;
+typedef struct HeapRecord3328 HeapRecord3328;
 typedef struct SampleCacheLine SampleCacheLine;
-typedef struct heap_8010FC80_7744 heap_8010FC80_7744;
-typedef struct heap_8038CD14_4064 heap_8038CD14_4064;
-typedef struct heap_8038CD14_6496 heap_8038CD14_6496;
+typedef struct HeapRecord7744 HeapRecord7744;
+typedef struct GfxCommandRecord GfxCommandRecord;
+typedef struct HeapRecord6496 HeapRecord6496;
 typedef struct Heap Heap;
 typedef struct Block Block;
 typedef struct EffectNode EffectNode;
@@ -876,17 +876,17 @@ enum {
     NAT_SID_gViewportStruct_t = 17,
     NAT_SID_frame_begun_t = 18,
     NAT_SID_game_update_active_t = 19,
-    NAT_SID_os_thread_800354F0_t = 20,
-    NAT_SID_msg_queue_800366A0_t = 21,
+    NAT_SID_thread_record_9_t = 20,
+    NAT_SID_queue_record_4_t = 21,
     NAT_SID_vi_retrace_msg_t = 22,
     NAT_SID_vi_counter_msg_t = 23,
     NAT_SID_osEventStateTab_t = 24,
-    NAT_SID_msg_queue_80037A80_t = 25,
+    NAT_SID_queue_record_5_t = 25,
     NAT_SID_pifram_t = 26,
-    NAT_SID_msg_queue_80037AB0_t = 27,
+    NAT_SID_queue_record_6_t = 27,
     NAT_SID_motorbuf_t = 28,
     NAT_SID_pfsbuf_t = 29,
-    NAT_SID_arr_80037FA8_t = 30,
+    NAT_SID_copy_table_t = 30,
     NAT_SID_ai_buffers_t = 31,
     NAT_SID_snd_group_stack_t = 32,
     NAT_SID_data_sample_registry_t = 33,
@@ -919,7 +919,7 @@ enum {
     NAT_SID_midi_ctrl_block_t = 60,
     NAT_SID_last_started_t = 61,
     NAT_SID_SampleInfo = 62,
-    NAT_SID_arr_80056230_t = 63,
+    NAT_SID_audio_stream_slots_t = 63,
     NAT_SID_sfx_enable_t = 64,
     NAT_SID_snd_manager_t = 65,
     NAT_SID_snd_manager_request_t = 66,
@@ -973,8 +973,8 @@ enum {
     NAT_SID_mainui_t = 114,
     NAT_SID_countdown_corners_t = 115,
     NAT_SID_c_identity_t = 116,
-    NAT_SID_arr_80114190_t = 117,
-    NAT_SID_arr_80114194_t = 118,
+    NAT_SID_const_f32_0_t = 117,
+    NAT_SID_const_f32_1_t = 118,
     NAT_SID_default_view_up_x_t = 119,
     NAT_SID_default_view_up_y_t = 120,
     NAT_SID_default_view_pos_t = 121,
@@ -996,7 +996,7 @@ enum {
     NAT_SID_hint_texts_t = 137,
     NAT_SID_speedo_pos_t = 138,
     NAT_SID_clock_pos_t = 139,
-    NAT_SID_arr_80115D88_t = 140,
+    NAT_SID_s32_pair_table_t = 140,
     NAT_SID_map_pos_t = 141,
     NAT_SID_finish_panel_colors_t = 142,
     NAT_SID_place_counter_color_t = 143,
@@ -1254,7 +1254,7 @@ enum {
     NAT_SID_battle_ovl_shield_max_scale_t = 395,
     NAT_SID_battle_ovl_trail_colour_t = 396,
     NAT_SID_mount_tab_t = 397,
-    NAT_SID_battle_ovl_80394EB8_t = 398,
+    NAT_SID_battle_default_refire_t = 398,
     NAT_SID_battle_ovl_t = 399,
     NAT_SID_battle_ovl_weapon_icon_t = 400,
     NAT_SID_battle_ovl_status_icon_t = 401,
@@ -1289,24 +1289,24 @@ enum {
     NAT_SID_fe_ovl_players_t = 430,
     NAT_SID_tlut_scratch_t = 431,
     NAT_SID_VoiceSlotView = 432,
-    NAT_SID_unk_8038A3E0_t = 433,
-    NAT_SID_unk_807B8480_t = 434,
+    NAT_SID_overlay_magic_0_t = 433,
+    NAT_SID_overlay_magic_1_t = 434,
     NAT_SID_os_vi_context_curr_t = 435,
-    NAT_SID_msg_queue_8002ECC0_t = 436,
-    NAT_SID_msg_queue_8002ECF8_t = 437,
-    NAT_SID_msg_queue_8002F190_t = 438,
-    NAT_SID_os_thread_800344E0_t = 439,
-    NAT_SID_os_thread_80034690_t = 440,
-    NAT_SID_os_thread_80034840_t = 441,
-    NAT_SID_os_thread_800349F0_t = 442,
-    NAT_SID_os_thread_80034BA0_t = 443,
-    NAT_SID_os_thread_80034D50_t = 444,
-    NAT_SID_os_thread_80034F00_t = 445,
-    NAT_SID_os_thread_800350B0_t = 446,
-    NAT_SID_os_thread_80035260_t = 447,
-    NAT_SID_msg_queue_80035410_t = 448,
-    NAT_SID_msg_queue_80035428_t = 449,
-    NAT_SID_msg_queue_80035440_t = 450,
+    NAT_SID_queue_record_0_t = 436,
+    NAT_SID_queue_record_1_t = 437,
+    NAT_SID_decompress_lock_queue_t = 438,
+    NAT_SID_thread_record_0_t = 439,
+    NAT_SID_thread_record_1_t = 440,
+    NAT_SID_game_thread_record_t = 441,
+    NAT_SID_thread_record_3_t = 442,
+    NAT_SID_thread_record_4_t = 443,
+    NAT_SID_thread_record_5_t = 444,
+    NAT_SID_sound_cmd_thread_record_t = 445,
+    NAT_SID_audio_thread_record_t = 446,
+    NAT_SID_dma_thread_record_t = 447,
+    NAT_SID_queue_record_2_t = 448,
+    NAT_SID_queue_record_3_t = 449,
+    NAT_SID_loader_idle_queue_t = 450,
     NAT_SID_circuit_placed_t = 451,
     NAT_SID_race_hud_t = 452,
     NAT_SID_coin_icons_t = 453,
@@ -1315,52 +1315,52 @@ enum {
     NAT_SID_macro_search_key_t = 456,
     NAT_SID_curve_search_key_t = 457,
     NAT_SID_default_view_target_t = 458,
-    NAT_SID_unk_80161438_t = 459,
-    NAT_SID_heap_80006814_12000 = 460,
-    NAT_SID_heap_80097798_1088 = 461,
+    NAT_SID_pi_io_message_t = 459,
+    NAT_SID_HeapRecord12000 = 460,
+    NAT_SID_FontRecord = 461,
     NAT_SID_VenueSceneBlock = 462,
-    NAT_SID_heap_80097798_1248 = 463,
-    NAT_SID_heap_80097798_12544 = 464,
-    NAT_SID_heap_80097798_12864 = 465,
-    NAT_SID_heap_80097798_157728 = 466,
-    NAT_SID_heap_80097798_160512 = 467,
+    NAT_SID_HeapRecord1248 = 463,
+    NAT_SID_HeapRecord12544 = 464,
+    NAT_SID_HeapRecord12864 = 465,
+    NAT_SID_HeapRecord157728 = 466,
+    NAT_SID_HeapRecord160512 = 467,
     NAT_SID_BlitTexture = 468,
     NAT_SID_PlacementKeyBlock = 469,
-    NAT_SID_heap_80097798_17952 = 470,
-    NAT_SID_heap_80097798_19072 = 471,
-    NAT_SID_heap_80097798_192 = 472,
-    NAT_SID_heap_80097798_219296 = 473,
-    NAT_SID_heap_80097798_285280 = 474,
-    NAT_SID_heap_80097798_30656 = 475,
+    NAT_SID_HeapRecord17952 = 470,
+    NAT_SID_HeapRecord19072 = 471,
+    NAT_SID_HeapRecord192 = 472,
+    NAT_SID_HeapRecord219296 = 473,
+    NAT_SID_HeapRecord285280 = 474,
+    NAT_SID_HeapRecord30656 = 475,
     NAT_SID_RoadResource = 476,
-    NAT_SID_heap_80097798_40128 = 477,
-    NAT_SID_heap_80097798_45696 = 478,
-    NAT_SID_heap_80097798_5472 = 479,
-    NAT_SID_heap_80097798_6880 = 480,
-    NAT_SID_heap_80097798_93312 = 481,
+    NAT_SID_HeapRecord40128 = 477,
+    NAT_SID_HeapRecord45696 = 478,
+    NAT_SID_HeapRecord5472 = 479,
+    NAT_SID_HeapRecord6880 = 480,
+    NAT_SID_HeapRecord93312 = 481,
     NAT_SID_EventNode = 482,
     NAT_SID_SndNode = 483,
     NAT_SID_SndPriorityNode = 484,
     NAT_SID_VoiceReq = 485,
     NAT_SID_VoiceSlot = 486,
-    NAT_SID_heap_800B2DF8_1216 = 487,
-    NAT_SID_heap_800B2DF8_1536 = 488,
-    NAT_SID_heap_800B2DF8_832 = 489,
+    NAT_SID_HeapRecord1216 = 487,
+    NAT_SID_HeapRecord1536 = 488,
+    NAT_SID_HeapRecord832 = 489,
     NAT_SID_VoiceEntity = 490,
     NAT_SID_ListenerNode = 491,
-    NAT_SID_heap_800CA3B4_200576 = 492,
-    NAT_SID_heap_800CA3B4_384 = 493,
-    NAT_SID_heap_800CA3B4_390080 = 494,
-    NAT_SID_heap_800CA3B4_89056 = 495,
-    NAT_SID_heap_800CD104_2336 = 496,
-    NAT_SID_heap_800CDEEC_160 = 497,
-    NAT_SID_heap_800CDEEC_1600 = 498,
+    NAT_SID_HeapRecord200576 = 492,
+    NAT_SID_HeapRecord384 = 493,
+    NAT_SID_HeapRecord390080 = 494,
+    NAT_SID_HeapBlockHeader = 495,
+    NAT_SID_HeapRecord2336 = 496,
+    NAT_SID_HeapRecord160 = 497,
+    NAT_SID_HeapRecord1600 = 498,
     NAT_SID_CodebookNode = 499,
-    NAT_SID_heap_8010FC80_3328 = 500,
+    NAT_SID_HeapRecord3328 = 500,
     NAT_SID_SampleCacheLine = 501,
-    NAT_SID_heap_8010FC80_7744 = 502,
-    NAT_SID_heap_8038CD14_4064 = 503,
-    NAT_SID_heap_8038CD14_6496 = 504,
+    NAT_SID_HeapRecord7744 = 502,
+    NAT_SID_GfxCommandRecord = 503,
+    NAT_SID_HeapRecord6496 = 504,
     NAT_SID_Heap = 505,
     NAT_SID_Block = 506,
     NAT_SID_EffectNode = 507,
@@ -1850,16 +1850,16 @@ struct game_update_active_t {
     u8 flag;  /* N64 +0x0 */
 };
 
-/* os_thread_800354F0_t: 16 bytes native, 16 bytes N64 */
-struct os_thread_800354F0_t {
+/* thread_record_9_t: 16 bytes native, 16 bytes N64 */
+struct thread_record_9_t {
     s32 priority;  /* N64 +0x0 */
     u32 queue;  /* N64 +0x4 */
     u32 tlnext;  /* N64 +0x8 */
     u16 flags;  /* N64 +0xE */
 };
 
-/* msg_queue_800366A0_t: 20 bytes native, 20 bytes N64 */
-struct msg_queue_800366A0_t {
+/* queue_record_4_t: 20 bytes native, 20 bytes N64 */
+struct queue_record_4_t {
     u32 fullqueue;  /* N64 +0x0 */
     s32 valid_count;  /* N64 +0x4 */
     s32 first;  /* N64 +0x8 */
@@ -1885,8 +1885,8 @@ struct osEventStateTab_t {
     u32 message;  /* N64 +0x4 */
 };
 
-/* msg_queue_80037A80_t: 20 bytes native, 20 bytes N64 */
-struct msg_queue_80037A80_t {
+/* queue_record_5_t: 20 bytes native, 20 bytes N64 */
+struct queue_record_5_t {
     u32 fullqueue;  /* N64 +0x0 */
     s32 valid_count;  /* N64 +0x4 */
     s32 first;  /* N64 +0x8 */
@@ -1900,8 +1900,8 @@ struct pifram_t {
     union { u32 mq_fullq; struct { s8 stick_y; u8 status; u8 typel; }; };  /* N64 +0x4 */
 };
 
-/* msg_queue_80037AB0_t: 16 bytes native, 20 bytes N64 */
-struct msg_queue_80037AB0_t {
+/* queue_record_6_t: 16 bytes native, 20 bytes N64 */
+struct queue_record_6_t {
     u32 mtqueue;  /* N64 +0x0 */
     union { u16 _pad_0x4; struct { u8 rx_word_hi; u8 rx_word; }; };  /* N64 +0x4 */
     union { s8 stick_x; u8 status_byte; };  /* N64 +0x6 */
@@ -1920,8 +1920,8 @@ struct pfsbuf_t {
     u8 _pad_0x0[0x1];  /* N64 +0x0 */
 };
 
-/* arr_80037FA8_t: 12 bytes native, 12 bytes N64 */
-struct arr_80037FA8_t {
+/* copy_table_t: 12 bytes native, 12 bytes N64 */
+struct copy_table_t {
     u32 destination;  /* N64 +0x0 */
     u32 source;  /* N64 +0x4 */
     u32 size;  /* N64 +0x8 */
@@ -2164,8 +2164,8 @@ struct SampleInfo {
     u8 format;  /* N64 +0x18 */
 };
 
-/* arr_80056230_t: 36 bytes native, 4648 bytes N64 */
-struct arr_80056230_t {
+/* audio_stream_slots_t: 36 bytes native, 4648 bytes N64 */
+struct audio_stream_slots_t {
     u16 read_count;  /* N64 +0x11A0 */
     s8 state;  /* N64 +0x11DD */
     u8 busy;  /* N64 +0x1200 */
@@ -2500,13 +2500,13 @@ struct c_identity_t {
     f32 slot_vj_slot;  /* N64 +0x0 */
 };
 
-/* arr_80114190_t: 4 bytes native, 224 bytes N64 */
-struct arr_80114190_t {
+/* const_f32_0_t: 4 bytes native, 224 bytes N64 */
+struct const_f32_0_t {
     f32 slot_vj_slot;  /* N64 +0x0 */
 };
 
-/* arr_80114194_t: 4 bytes native, 224 bytes N64 */
-struct arr_80114194_t {
+/* const_f32_1_t: 4 bytes native, 224 bytes N64 */
+struct const_f32_1_t {
     f32 slot_vj_slot;  /* N64 +0x0 */
 };
 
@@ -2647,8 +2647,8 @@ struct clock_pos_t {
     u8 _pad_0x4[0x4];  /* N64 +0x4 */
 };
 
-/* arr_80115D88_t: 4 bytes native, 32 bytes N64 */
-struct arr_80115D88_t {
+/* s32_pair_table_t: 4 bytes native, 32 bytes N64 */
+struct s32_pair_table_t {
     s32 x_vj_x;  /* N64 +0x0 */
 };
 
@@ -5202,8 +5202,8 @@ struct mount_tab_t {
     u8 _pad_0x0[0xC];  /* N64 +0x0 */
 };
 
-/* battle_ovl_80394EB8_t: 4 bytes native, 210 bytes N64 */
-struct battle_ovl_80394EB8_t {
+/* battle_default_refire_t: 4 bytes native, 210 bytes N64 */
+struct battle_default_refire_t {
     f32 default_refire_time;  /* N64 +0x0 */
 };
 
@@ -5488,13 +5488,13 @@ struct VoiceSlotView {
     s32 fx_handle;  /* N64 +0x10 */
 };
 
-/* unk_8038A3E0_t: 4 bytes native, 4 bytes N64 */
-struct unk_8038A3E0_t {
+/* overlay_magic_0_t: 4 bytes native, 4 bytes N64 */
+struct overlay_magic_0_t {
     u32 magic;  /* N64 +0x0 */
 };
 
-/* unk_807B8480_t: 4 bytes native, 4 bytes N64 */
-struct unk_807B8480_t {
+/* overlay_magic_1_t: 4 bytes native, 4 bytes N64 */
+struct overlay_magic_1_t {
     u32 magic;  /* N64 +0x0 */
 };
 
@@ -5509,32 +5509,32 @@ struct os_vi_context_curr_t {
     u32 msg;  /* N64 +0x14 */
 };
 
-/* msg_queue_8002ECC0_t: 16 bytes native, 20 bytes N64 */
-struct msg_queue_8002ECC0_t {
+/* queue_record_0_t: 16 bytes native, 20 bytes N64 */
+struct queue_record_0_t {
     u32 fullqueue;  /* N64 +0x0 */
     s32 valid_count;  /* N64 +0x4 */
     s32 first;  /* N64 +0x8 */
     u32 msg;  /* N64 +0x10 */
 };
 
-/* msg_queue_8002ECF8_t: 16 bytes native, 20 bytes N64 */
-struct msg_queue_8002ECF8_t {
+/* queue_record_1_t: 16 bytes native, 20 bytes N64 */
+struct queue_record_1_t {
     u32 fullqueue;  /* N64 +0x0 */
     s32 valid_count;  /* N64 +0x4 */
     s32 first;  /* N64 +0x8 */
     u32 msg;  /* N64 +0x10 */
 };
 
-/* msg_queue_8002F190_t: 16 bytes native, 20 bytes N64 */
-struct msg_queue_8002F190_t {
+/* decompress_lock_queue_t: 16 bytes native, 20 bytes N64 */
+struct decompress_lock_queue_t {
     u32 fullqueue;  /* N64 +0x0 */
     s32 valid_count;  /* N64 +0x4 */
     s32 first;  /* N64 +0x8 */
     u32 msg;  /* N64 +0x10 */
 };
 
-/* os_thread_800344E0_t: 24 bytes native, 24 bytes N64 */
-struct os_thread_800344E0_t {
+/* thread_record_0_t: 24 bytes native, 24 bytes N64 */
+struct thread_record_0_t {
     s32 priority;  /* N64 +0x0 */
     u32 queue;  /* N64 +0x4 */
     u32 tlnext;  /* N64 +0x8 */
@@ -5544,8 +5544,8 @@ struct os_thread_800344E0_t {
     u32 fp;  /* N64 +0x14 */
 };
 
-/* os_thread_80034690_t: 24 bytes native, 24 bytes N64 */
-struct os_thread_80034690_t {
+/* thread_record_1_t: 24 bytes native, 24 bytes N64 */
+struct thread_record_1_t {
     s32 priority;  /* N64 +0x0 */
     u32 queue;  /* N64 +0x4 */
     u32 tlnext;  /* N64 +0x8 */
@@ -5555,8 +5555,8 @@ struct os_thread_80034690_t {
     u32 fp;  /* N64 +0x14 */
 };
 
-/* os_thread_80034840_t: 24 bytes native, 24 bytes N64 */
-struct os_thread_80034840_t {
+/* game_thread_record_t: 24 bytes native, 24 bytes N64 */
+struct game_thread_record_t {
     s32 priority;  /* N64 +0x0 */
     u32 queue;  /* N64 +0x4 */
     u32 tlnext;  /* N64 +0x8 */
@@ -5566,8 +5566,8 @@ struct os_thread_80034840_t {
     u32 fp;  /* N64 +0x14 */
 };
 
-/* os_thread_800349F0_t: 24 bytes native, 24 bytes N64 */
-struct os_thread_800349F0_t {
+/* thread_record_3_t: 24 bytes native, 24 bytes N64 */
+struct thread_record_3_t {
     s32 priority;  /* N64 +0x0 */
     u32 queue;  /* N64 +0x4 */
     u32 tlnext;  /* N64 +0x8 */
@@ -5577,8 +5577,8 @@ struct os_thread_800349F0_t {
     u32 fp;  /* N64 +0x14 */
 };
 
-/* os_thread_80034BA0_t: 24 bytes native, 24 bytes N64 */
-struct os_thread_80034BA0_t {
+/* thread_record_4_t: 24 bytes native, 24 bytes N64 */
+struct thread_record_4_t {
     s32 priority;  /* N64 +0x0 */
     u32 queue;  /* N64 +0x4 */
     u32 tlnext;  /* N64 +0x8 */
@@ -5588,8 +5588,8 @@ struct os_thread_80034BA0_t {
     u32 fp;  /* N64 +0x14 */
 };
 
-/* os_thread_80034D50_t: 24 bytes native, 24 bytes N64 */
-struct os_thread_80034D50_t {
+/* thread_record_5_t: 24 bytes native, 24 bytes N64 */
+struct thread_record_5_t {
     s32 priority;  /* N64 +0x0 */
     u32 queue;  /* N64 +0x4 */
     u32 tlnext;  /* N64 +0x8 */
@@ -5599,8 +5599,8 @@ struct os_thread_80034D50_t {
     u32 fp;  /* N64 +0x14 */
 };
 
-/* os_thread_80034F00_t: 24 bytes native, 24 bytes N64 */
-struct os_thread_80034F00_t {
+/* sound_cmd_thread_record_t: 24 bytes native, 24 bytes N64 */
+struct sound_cmd_thread_record_t {
     s32 priority;  /* N64 +0x0 */
     u32 queue;  /* N64 +0x4 */
     u32 tlnext;  /* N64 +0x8 */
@@ -5610,8 +5610,8 @@ struct os_thread_80034F00_t {
     u32 fp;  /* N64 +0x14 */
 };
 
-/* os_thread_800350B0_t: 24 bytes native, 24 bytes N64 */
-struct os_thread_800350B0_t {
+/* audio_thread_record_t: 24 bytes native, 24 bytes N64 */
+struct audio_thread_record_t {
     s32 priority;  /* N64 +0x0 */
     u32 queue;  /* N64 +0x4 */
     u32 tlnext;  /* N64 +0x8 */
@@ -5621,8 +5621,8 @@ struct os_thread_800350B0_t {
     u32 fp;  /* N64 +0x14 */
 };
 
-/* os_thread_80035260_t: 24 bytes native, 24 bytes N64 */
-struct os_thread_80035260_t {
+/* dma_thread_record_t: 24 bytes native, 24 bytes N64 */
+struct dma_thread_record_t {
     s32 priority;  /* N64 +0x0 */
     u32 queue;  /* N64 +0x4 */
     u32 tlnext;  /* N64 +0x8 */
@@ -5632,20 +5632,20 @@ struct os_thread_80035260_t {
     u32 fp;  /* N64 +0x14 */
 };
 
-/* msg_queue_80035410_t: 8 bytes native, 20 bytes N64 */
-struct msg_queue_80035410_t {
+/* queue_record_2_t: 8 bytes native, 20 bytes N64 */
+struct queue_record_2_t {
     u32 fullqueue;  /* N64 +0x0 */
     u32 msg;  /* N64 +0x10 */
 };
 
-/* msg_queue_80035428_t: 8 bytes native, 20 bytes N64 */
-struct msg_queue_80035428_t {
+/* queue_record_3_t: 8 bytes native, 20 bytes N64 */
+struct queue_record_3_t {
     u32 fullqueue;  /* N64 +0x0 */
     u32 msg;  /* N64 +0x10 */
 };
 
-/* msg_queue_80035440_t: 16 bytes native, 20 bytes N64 */
-struct msg_queue_80035440_t {
+/* loader_idle_queue_t: 16 bytes native, 20 bytes N64 */
+struct loader_idle_queue_t {
     u32 fullqueue;  /* N64 +0x0 */
     s32 valid_count;  /* N64 +0x4 */
     s32 first;  /* N64 +0x8 */
@@ -5697,8 +5697,8 @@ struct default_view_target_t {
     f32 z;  /* N64 +0x8 */
 };
 
-/* unk_80161438_t: 24 bytes native, 24 bytes N64 */
-struct unk_80161438_t {
+/* pi_io_message_t: 24 bytes native, 24 bytes N64 */
+struct pi_io_message_t {
     u16 type;  /* N64 +0x0 */
     u8 pri;  /* N64 +0x2 */
     u32 mq;  /* N64 +0x4 */
@@ -5708,13 +5708,13 @@ struct unk_80161438_t {
     u8 _pad_0x14[0x4];  /* N64 +0x14 */
 };
 
-/* heap_80006814_12000: 4 bytes native, 12000 bytes N64, heap allocation of 12000 bytes */
-struct heap_80006814_12000 {
+/* HeapRecord12000: 4 bytes native, 12000 bytes N64, heap allocation of 12000 bytes */
+struct HeapRecord12000 {
     u8 _pad_0x0[0x4];  /* N64 +0x0 */
 };
 
-/* heap_80097798_1088: 12 bytes native, 1088 bytes N64, heap allocation of 1088 bytes */
-struct heap_80097798_1088 {
+/* FontRecord: 12 bytes native, 1088 bytes N64, heap allocation of 1088 bytes */
+struct FontRecord {
     union { u32 _pad_0x0; struct { u8 _pad__pad_0x0_0_0[2]; u8 mode; }; };  /* N64 +0x0 */
     u8 _pad_0x4[0x1];  /* N64 +0x4 */
     u8 fixed_width;  /* N64 +0x6 */
@@ -5739,23 +5739,23 @@ struct VenueSceneBlock {
     u32 key_flags;  /* N64 +0x40 */
 };
 
-/* heap_80097798_1248: 12 bytes native, 1248 bytes N64, heap allocation of 1248 bytes */
-struct heap_80097798_1248 {
+/* HeapRecord1248: 12 bytes native, 1248 bytes N64, heap allocation of 1248 bytes */
+struct HeapRecord1248 {
     s16 pos_x;  /* N64 +0x0 */
     s16 pos_y;  /* N64 +0x2 */
     s16 pos_z;  /* N64 +0x4 */
     u8 _pad_0x6[0x6];  /* N64 +0x6 */
 };
 
-/* heap_80097798_12544: 8 bytes native, 12544 bytes N64, heap allocation of 12544 bytes */
-struct heap_80097798_12544 {
+/* HeapRecord12544: 8 bytes native, 12544 bytes N64, heap allocation of 12544 bytes */
+struct HeapRecord12544 {
     union { u32 next_offset; struct { u16 decay; u16 attack; }; };  /* N64 +0x0 */
     u16 id;  /* N64 +0x4 */
     u16 release;  /* N64 +0x6 */
 };
 
-/* heap_80097798_12864: 548 bytes native, 12864 bytes N64, heap allocation of 12864 bytes */
-struct heap_80097798_12864 {
+/* HeapRecord12864: 548 bytes native, 12864 bytes N64, heap allocation of 12864 bytes */
+struct HeapRecord12864 {
     union { u32 _pad_0x0; struct { u8 _pad__pad_0x0_0_0[3]; u8 lead_byte; }; };  /* N64 +0x0 */
     u8 _pad_0x28[0x2];  /* N64 +0x28 */
     u16 str_idx_2a;  /* N64 +0x2A */
@@ -5787,13 +5787,13 @@ struct heap_80097798_12864 {
     u32 str_3b0;  /* N64 +0x3B0 */
 };
 
-/* heap_80097798_157728: 2 bytes native, 157728 bytes N64, heap allocation of 157728 bytes */
-struct heap_80097798_157728 {
+/* HeapRecord157728: 2 bytes native, 157728 bytes N64, heap allocation of 157728 bytes */
+struct HeapRecord157728 {
     u16 flags;  /* N64 +0x2 */
 };
 
-/* heap_80097798_160512: 10 bytes native, 160512 bytes N64, heap allocation of 160512 bytes */
-struct heap_80097798_160512 {
+/* HeapRecord160512: 10 bytes native, 160512 bytes N64, heap allocation of 160512 bytes */
+struct HeapRecord160512 {
     u16 tag;  /* N64 +0x0 */
     u16 matrix;  /* N64 +0x2 */
     u8 _pad_0x6[0x2];  /* N64 +0x6 */
@@ -5827,8 +5827,8 @@ struct PlacementKeyBlock {
     s32 key;  /* N64 +0x4C */
 };
 
-/* heap_80097798_17952: 6 bytes native, 17952 bytes N64, heap allocation of 17952 bytes */
-struct heap_80097798_17952 {
+/* HeapRecord17952: 6 bytes native, 17952 bytes N64, heap allocation of 17952 bytes */
+struct HeapRecord17952 {
     u8 mode;  /* N64 +0x1 */
     u8 _pad_0x5[0x1];  /* N64 +0x5 */
     u8 f6;  /* N64 +0x6 */
@@ -5837,8 +5837,8 @@ struct heap_80097798_17952 {
     s8 f9;  /* N64 +0x9 */
 };
 
-/* heap_80097798_19072: 14 bytes native, 19072 bytes N64, heap allocation of 19072 bytes */
-struct heap_80097798_19072 {
+/* HeapRecord19072: 14 bytes native, 19072 bytes N64, heap allocation of 19072 bytes */
+struct HeapRecord19072 {
     union { s16 vtx_x; u16 poly_type; };  /* N64 +0x0 */
     union { s16 vtx_y; u16 poly_cnt; struct { u8 cell_mask; }; };  /* N64 +0x2 */
     s16 vtx_z;  /* N64 +0x4 */
@@ -5848,21 +5848,21 @@ struct heap_80097798_19072 {
     u16 poly_off;  /* N64 +0x16 */
 };
 
-/* heap_80097798_192: 4 bytes native, 192 bytes N64, heap allocation of 192 bytes */
-struct heap_80097798_192 {
+/* HeapRecord192: 4 bytes native, 192 bytes N64, heap allocation of 192 bytes */
+struct HeapRecord192 {
     u8 mode;  /* N64 +0x1 */
     u8 _pad_0x2[0x2];  /* N64 +0x2 */
     s8 spacing_prev;  /* N64 +0x9 */
 };
 
-/* heap_80097798_219296: 8 bytes native, 219296 bytes N64, heap allocation of 219296 bytes */
-struct heap_80097798_219296 {
+/* HeapRecord219296: 8 bytes native, 219296 bytes N64, heap allocation of 219296 bytes */
+struct HeapRecord219296 {
     u32 data;  /* N64 +0x18 */
     u32 flags;  /* N64 +0x1C */
 };
 
-/* heap_80097798_285280: 24 bytes native, 285280 bytes N64, heap allocation of 285280 bytes */
-struct heap_80097798_285280 {
+/* HeapRecord285280: 24 bytes native, 285280 bytes N64, heap allocation of 285280 bytes */
+struct HeapRecord285280 {
     u32 w0;  /* N64 +0x0 */
     u32 w1;  /* N64 +0x4 */
     union { u16 width; struct { u8 last; u8 first; }; };  /* N64 +0x10 */
@@ -5872,10 +5872,10 @@ struct heap_80097798_285280 {
     u32 flags;  /* N64 +0x1C */
 };
 
-/* heap_80097798_30656: 24 bytes native, 30656 bytes N64, heap allocation of 30656 bytes */
-struct heap_80097798_30656 {
+/* HeapRecord30656: 24 bytes native, 30656 bytes N64, heap allocation of 30656 bytes */
+struct HeapRecord30656 {
     union { u32 magic; struct { union { s16 pos_y; u16 branch_a; }; s16 pos_x; }; struct { u8 _pad_magic_1_0[3]; u8 kind; }; };  /* N64 +0x0 */
-    union { heap_80097798_30656 *pos_z; struct { u8 _pad_pos_z_0_0[1]; s8 branch_target; }; };  /* N64 +0x4 */
+    union { HeapRecord30656 *pos_z; struct { u8 _pad_pos_z_0_0[1]; s8 branch_target; }; };  /* N64 +0x4 */
     u16 branch_b;  /* N64 +0x6 */
     u16 count;  /* N64 +0xA */
     u32 points;  /* N64 +0xC */
@@ -5902,15 +5902,15 @@ struct RoadResource {
     f32 h_r;  /* N64 +0x78 */
 };
 
-/* heap_80097798_40128: 8 bytes native, 40128 bytes N64, heap allocation of 40128 bytes */
-struct heap_80097798_40128 {
+/* HeapRecord40128: 8 bytes native, 40128 bytes N64, heap allocation of 40128 bytes */
+struct HeapRecord40128 {
     u8 type;  /* N64 +0x0 */
     u16 num;  /* N64 +0xA */
     u32 pts;  /* N64 +0xC */
 };
 
-/* heap_80097798_45696: 20 bytes native, 45696 bytes N64, heap allocation of 45696 bytes */
-struct heap_80097798_45696 {
+/* HeapRecord45696: 20 bytes native, 45696 bytes N64, heap allocation of 45696 bytes */
+struct HeapRecord45696 {
     u32 track_offsets;  /* N64 +0x0 */
     union { u32 patterns; struct { u8 _pad_patterns_0_0[2]; u8 controller; u8 program; }; };  /* N64 +0x4 */
     union { u32 optional08; struct { u16 value_jump; u16 code; }; struct { u8 _pad_optional08_1_0[1]; s8 value_bytes; }; };  /* N64 +0x8 */
@@ -5918,16 +5918,16 @@ struct heap_80097798_45696 {
     u32 tempo;  /* N64 +0x10 */
 };
 
-/* heap_80097798_5472: 16 bytes native, 5472 bytes N64, heap allocation of 5472 bytes */
-struct heap_80097798_5472 {
+/* HeapRecord5472: 16 bytes native, 5472 bytes N64, heap allocation of 5472 bytes */
+struct HeapRecord5472 {
     union { u32 frequency; struct { u16 references; u16 identifier; }; };  /* N64 +0x0 */
     u32 offset;  /* N64 +0x4 */
     u32 data;  /* N64 +0x8 */
     u32 looplength;  /* N64 +0xC */
 };
 
-/* heap_80097798_6880: 24 bytes native, 6880 bytes N64, heap allocation of 6880 bytes */
-struct heap_80097798_6880 {
+/* HeapRecord6880: 24 bytes native, 6880 bytes N64, heap allocation of 6880 bytes */
+struct HeapRecord6880 {
     union { u32 next_offset; struct { u16 high; u16 id; }; };  /* N64 +0x0 */
     union { u16 identifier; struct { u8 middle; u8 low; }; };  /* N64 +0x4 */
     union { u16 group_type; struct { u8 default_second; u8 default_first; }; };  /* N64 +0x6 */
@@ -5938,8 +5938,8 @@ struct heap_80097798_6880 {
     u32 programs_offset;  /* N64 +0x24 */
 };
 
-/* heap_80097798_93312: 16 bytes native, 93312 bytes N64, heap allocation of 93312 bytes */
-struct heap_80097798_93312 {
+/* HeapRecord93312: 16 bytes native, 93312 bytes N64, heap allocation of 93312 bytes */
+struct HeapRecord93312 {
     union { u16 width; struct { u8 last; u8 first; }; };  /* N64 +0x10 */
     u16 height;  /* N64 +0x12 */
     union { s32 table; struct { s16 palette; u8 fmt; u8 siz; }; };  /* N64 +0x14 */
@@ -6025,15 +6025,15 @@ struct VoiceSlot {
     u32 fx_handle;  /* N64 +0x10 */
 };
 
-/* heap_800B2DF8_1216: 8 bytes native, 1216 bytes N64, heap allocation of 1216 bytes */
-struct heap_800B2DF8_1216 {
+/* HeapRecord1216: 8 bytes native, 1216 bytes N64, heap allocation of 1216 bytes */
+struct HeapRecord1216 {
     union { s32 model; struct { s16 handle; }; };  /* N64 +0x0 */
     u16 missing;  /* N64 +0x48 */
     s16 number;  /* N64 +0x4A */
 };
 
-/* heap_800B2DF8_1536: 40 bytes native, 1536 bytes N64, heap allocation of 1536 bytes */
-struct heap_800B2DF8_1536 {
+/* HeapRecord1536: 40 bytes native, 1536 bytes N64, heap allocation of 1536 bytes */
+struct HeapRecord1536 {
     VenueSceneBlock *scene;  /* N64 +0x0 */
     f32 t;  /* N64 +0x4 */
     s16 idx;  /* N64 +0xC */
@@ -6044,8 +6044,8 @@ struct heap_800B2DF8_1536 {
     f32 pos_z;  /* N64 +0x20 */
 };
 
-/* heap_800B2DF8_832: 8 bytes native, 832 bytes N64, heap allocation of 832 bytes */
-struct heap_800B2DF8_832 {
+/* HeapRecord832: 8 bytes native, 832 bytes N64, heap allocation of 832 bytes */
+struct HeapRecord832 {
     MovcollRec *record;  /* N64 +0x0 */
 };
 
@@ -6085,8 +6085,8 @@ struct ListenerNode {
     f32 d_z;  /* N64 +0x38 */
 };
 
-/* heap_800CA3B4_200576: 1280 bytes native, 200576 bytes N64, heap allocation of 200576 bytes */
-struct heap_800CA3B4_200576 {
+/* HeapRecord200576: 1280 bytes native, 200576 bytes N64, heap allocation of 200576 bytes */
+struct HeapRecord200576 {
     void *pos_x;  /* N64 +0x0 */
     union { f32 pos_y; s32 node_handle; };  /* N64 +0x4 */
     union { f32 pos_z; struct { u8 _pad_pos_z_0_0[1]; union { s8 color_b_s8; u8 color_b_u8; }; union { s8 color_g_s8; u8 color_g_u8; }; union { s8 color_r_s8; u8 color_r_u8; }; }; };  /* N64 +0x8 */
@@ -6167,8 +6167,8 @@ struct heap_800CA3B4_200576 {
     u8 _pad_0xBB0[0x4C];  /* N64 +0xBB0 */
 };
 
-/* heap_800CA3B4_384: 6 bytes native, 384 bytes N64, heap allocation of 384 bytes */
-struct heap_800CA3B4_384 {
+/* HeapRecord384: 6 bytes native, 384 bytes N64, heap allocation of 384 bytes */
+struct HeapRecord384 {
     u8 mode;  /* N64 +0x1 */
     u8 f4;  /* N64 +0x4 */
     u8 f8;  /* N64 +0x8 */
@@ -6177,13 +6177,13 @@ struct heap_800CA3B4_384 {
     u8 f12;  /* N64 +0xC */
 };
 
-/* heap_800CA3B4_390080: 40 bytes native, 390080 bytes N64, heap allocation of 390080 bytes */
-struct heap_800CA3B4_390080 {
+/* HeapRecord390080: 40 bytes native, 390080 bytes N64, heap allocation of 390080 bytes */
+struct HeapRecord390080 {
     u8 _pad_0x0[0x28];  /* N64 +0x0 */
 };
 
-/* heap_800CA3B4_89056: 32 bytes native, 89056 bytes N64, heap allocation of 89056 bytes */
-struct heap_800CA3B4_89056 {
+/* HeapBlockHeader: 32 bytes native, 89056 bytes N64, heap allocation of 89056 bytes */
+struct HeapBlockHeader {
     u32 magic;  /* N64 +0x0 */
     Block *next;  /* N64 +0x4 */
     u32 prev;  /* N64 +0x8 */
@@ -6194,20 +6194,20 @@ struct heap_800CA3B4_89056 {
     u8 lock;  /* N64 +0x16 */
 };
 
-/* heap_800CD104_2336: 12 bytes native, 2336 bytes N64, heap allocation of 2336 bytes */
-struct heap_800CD104_2336 {
+/* HeapRecord2336: 12 bytes native, 2336 bytes N64, heap allocation of 2336 bytes */
+struct HeapRecord2336 {
     union { u32 checksum; struct { u8 _pad_checksum_0_0[3]; u8 dirty_bits; }; };  /* N64 +0x0 */
     u32 stamp;  /* N64 +0x4 */
     u32 packed_key;  /* N64 +0x8 */
 };
 
-/* heap_800CDEEC_160: 4 bytes native, 160 bytes N64, heap allocation of 160 bytes */
-struct heap_800CDEEC_160 {
+/* HeapRecord160: 4 bytes native, 160 bytes N64, heap allocation of 160 bytes */
+struct HeapRecord160 {
     u8 _pad_0x0[0x4];  /* N64 +0x0 */
 };
 
-/* heap_800CDEEC_1600: 4 bytes native, 1600 bytes N64, heap allocation of 1600 bytes */
-struct heap_800CDEEC_1600 {
+/* HeapRecord1600: 4 bytes native, 1600 bytes N64, heap allocation of 1600 bytes */
+struct HeapRecord1600 {
     u8 _pad_0x28[0x4];  /* N64 +0x28 */
 };
 
@@ -6220,8 +6220,8 @@ struct CodebookNode {
     u16 countdown;  /* N64 +0x10 */
 };
 
-/* heap_8010FC80_3328: 72 bytes native, 3328 bytes N64, heap allocation of 3328 bytes */
-struct heap_8010FC80_3328 {
+/* HeapRecord3328: 72 bytes native, 3328 bytes N64, heap allocation of 3328 bytes */
+struct HeapRecord3328 {
     union { u16 _pad_0x0; struct { u8 held; u8 active; }; };  /* N64 +0x0 */
     u16 flags;  /* N64 +0x2 */
     u16 rate;  /* N64 +0x4 */
@@ -6255,14 +6255,14 @@ struct SampleCacheLine {
     u32 buffer;  /* N64 +0x14 */
 };
 
-/* heap_8010FC80_7744: 80 bytes native, 7744 bytes N64, heap allocation of 7744 bytes */
-struct heap_8010FC80_7744 {
+/* HeapRecord7744: 80 bytes native, 7744 bytes N64, heap allocation of 7744 bytes */
+struct HeapRecord7744 {
     union { u32 _pad_0x0; struct { u8 _pad__pad_0x0_0_0[2]; u16 counter; }; };  /* N64 +0x0 */
     u8 _pad_0x4[0x4C];  /* N64 +0x4 */
 };
 
-/* heap_8038CD14_4064: 32 bytes native, 4064 bytes N64, heap allocation of 4064 bytes */
-struct heap_8038CD14_4064 {
+/* GfxCommandRecord: 32 bytes native, 4064 bytes N64, heap allocation of 4064 bytes */
+struct GfxCommandRecord {
     u32 gfx_w0;  /* N64 +0x0 */
     u32 gfx_w1;  /* N64 +0x4 */
     u32 gfx_w2;  /* N64 +0x8 */
@@ -6273,8 +6273,8 @@ struct heap_8038CD14_4064 {
     u32 gfx_w7;  /* N64 +0x1C */
 };
 
-/* heap_8038CD14_6496: 4 bytes native, 6496 bytes N64, heap allocation of 6496 bytes */
-struct heap_8038CD14_6496 {
+/* HeapRecord6496: 4 bytes native, 6496 bytes N64, heap allocation of 6496 bytes */
+struct HeapRecord6496 {
     u8 _pad_0xC[0x4];  /* N64 +0xC */
 };
 
@@ -6952,7 +6952,7 @@ struct CarEffectRec {
 
 /* CarParticlePool: 80 bytes native, 400 bytes N64 */
 struct CarParticlePool {
-    s32 explosion_node_0;  /* N64 +0x0 */
+    s32 explosion_node;  /* N64 +0x0 */
     s32 handle_1;  /* N64 +0x54 */
     s32 handle_2;  /* N64 +0xA8 */
     s32 handle_3;  /* N64 +0xFC */
@@ -9262,21 +9262,21 @@ extern s16 gViewportScale;
 extern s16 gViewportScaleYAlt;
 extern s16 gViewportScaleX;
 extern s16 gViewportScaleY;
-extern msg_queue_8002ECC0_t msg_queue_8002ECC0;
-extern msg_queue_8002ECF8_t msg_queue_8002ECF8;
-extern msg_queue_8002F190_t msg_queue_8002F190;
-extern os_thread_800344E0_t os_thread_800344E0;
-extern os_thread_80034690_t os_thread_80034690;
-extern os_thread_80034840_t os_thread_80034840;
-extern os_thread_800349F0_t os_thread_800349F0;
-extern os_thread_80034BA0_t os_thread_80034BA0;
-extern os_thread_80034D50_t os_thread_80034D50;
-extern os_thread_80034F00_t os_thread_80034F00;
-extern os_thread_800350B0_t os_thread_800350B0;
-extern os_thread_80035260_t os_thread_80035260;
-extern msg_queue_80035410_t msg_queue_80035410;
-extern msg_queue_80035428_t msg_queue_80035428;
-extern msg_queue_80035440_t msg_queue_80035440;
+extern queue_record_0_t queue_record_0;
+extern queue_record_1_t queue_record_1;
+extern decompress_lock_queue_t decompress_lock_queue;
+extern thread_record_0_t thread_record_0;
+extern thread_record_1_t thread_record_1;
+extern game_thread_record_t game_thread_record;
+extern thread_record_3_t thread_record_3;
+extern thread_record_4_t thread_record_4;
+extern thread_record_5_t thread_record_5;
+extern sound_cmd_thread_record_t sound_cmd_thread_record;
+extern audio_thread_record_t audio_thread_record;
+extern dma_thread_record_t dma_thread_record;
+extern queue_record_2_t queue_record_2;
+extern queue_record_3_t queue_record_3;
+extern loader_idle_queue_t loader_idle_queue;
 extern frame_begun_t frame_begun;
 extern game_update_active_t game_update_active;
 extern u8 gGameStateFlag;
@@ -9293,12 +9293,12 @@ extern u32 psize;
 extern u32 src;
 extern u32 toggle;
 extern u32 gViMgrThreadArg;
-extern os_thread_800354F0_t os_thread_800354F0;
+extern thread_record_9_t thread_record_9;
 extern u16 gCurrentFramebuffer;
 extern s32 gFramebufferIndex;
 extern u32 gFrameWidth;
 extern u32 gViMgrMesgQueue;
-extern msg_queue_800366A0_t msg_queue_800366A0;
+extern queue_record_4_t queue_record_4;
 extern u16 gViMgrEventDP;
 extern vi_retrace_msg_t vi_retrace_msg;
 extern u16 gViMgrEventSP;
@@ -9311,9 +9311,9 @@ extern u32 gViModePtr1;
 extern u32 gViModePtr6;
 extern u32 gSpTaskState;
 extern u32 __osPiDmaQueue;
-extern msg_queue_80037A80_t msg_queue_80037A80;
+extern queue_record_5_t queue_record_5;
 extern pifram_t pifram[2];
-extern msg_queue_80037AB0_t msg_queue_80037AB0;
+extern queue_record_6_t queue_record_6;
 extern u8 lastcmd;
 extern u8 maxcont;
 extern motorbuf_t motorbuf[1];
@@ -9322,7 +9322,7 @@ extern u32 basecount;
 extern u32 viintrcount;
 extern u32 timercnt;
 extern pfsbuf_t pfsbuf[60];
-extern arr_80037FA8_t arr_80037FA8[7];
+extern copy_table_t copy_table[7];
 extern u32 snd_hook_0;
 extern u32 snd_hook_1;
 extern hw_t hw;
@@ -9407,7 +9407,7 @@ extern last_started_t last_started[32];
 extern u8 count;
 extern SampleInfo sample_info;
 extern MacroCommand cmd;
-extern arr_80056230_t arr_80056230[2];
+extern audio_stream_slots_t audio_stream_slots[2];
 extern CarSndDef car_snd_defs[9];
 extern sfx_enable_t sfx_enable;
 extern s8 sfx_ready[8];
@@ -9524,8 +9524,8 @@ extern f32 gravity_gear_scale[3];
 extern f32 phys_angdrag_airborne;
 extern f32 phys_angdrag_enabled;
 extern c_identity_t c_identity[1];
-extern arr_80114190_t arr_80114190[1];
-extern arr_80114194_t arr_80114194[1];
+extern const_f32_0_t const_f32_0[1];
+extern const_f32_1_t const_f32_1[1];
 extern default_view_up_x_t default_view_up_x[1];
 extern default_view_up_y_t default_view_up_y[1];
 extern default_view_up_z_t default_view_up_z;
@@ -9586,7 +9586,7 @@ extern HudShifterSlot hud_shifter_pos[16];
 extern HudXY clock_anchor[4];
 extern SpeedoSlot elapsed_bg_pos[4];
 extern PlaceLayout place_layout;
-extern arr_80115D88_t arr_80115D88[2];
+extern s32_pair_table_t s32_pair_table[2];
 extern SpeedoSlot coin_pos[16];
 extern SpeedoSlot laptime_pos[16];
 extern HudAnchorRow wrong_way_anchor[4];
@@ -10573,7 +10573,7 @@ extern s8 title_notice_layout_flag;
 extern Mtx4F look_mtx;
 extern GfxCmd *dl_patch;
 extern VtxRec *vtx_cursor;
-extern unk_80161438_t unk_80161438;
+extern pi_io_message_t pi_io_message;
 extern resurrect_nodes_t resurrect_nodes[34];
 extern palette_cache_t palette_cache;
 extern s8 tail_lock;
@@ -10585,15 +10585,15 @@ extern s8 cheat_suicide_mode;
 extern s32 scene_ortho_state;
 extern s8 split_layout;
 extern u8 lang_data[12896];
-extern FxDescriptor fx_descriptors_801A1B38[74];
-extern FxDescriptor fx_descriptors_801A1F18[13];
-extern FxDescriptor fx_descriptors_801A2014[17];
+extern FxDescriptor fx_descriptors_0[74];
+extern FxDescriptor fx_descriptors_1[13];
+extern FxDescriptor fx_descriptors_2[17];
 extern SampleRecord sample_records[196];
 extern AudioState audio_voices[32];
 extern CodebookNode audio_buffer_nodes[96];
 extern SampleCacheLine audio_cache_nodes[257];
 extern VoiceSlotView voice_slots_view[17];
-extern unk_8038A3E0_t unk_8038A3E0[9688];
+extern overlay_magic_0_t overlay_magic_0[9688];
 extern u32 view_mask[4];
 extern BlitDescriptor stunt_hud_blits[17];
 extern BlitDescriptor battle_hud_blits[10];
@@ -10612,7 +10612,7 @@ extern MountRow battle_mount[8];
 extern f32 scorch_vertices[12];
 extern u32 scorch_fade[5];
 extern MountVec weapon_offset[9];
-extern battle_ovl_80394EB8_t battle_ovl_80394EB8;
+extern battle_default_refire_t battle_default_refire;
 extern FxPool fx_pool;
 extern u16 wall_decal_sprite;
 extern ShieldBubble shield_bubble[4];
@@ -11045,7 +11045,7 @@ extern s8 name_answer[4];
 extern s8 dialog_open[4];
 extern u8 players_dialog_text[52];
 extern f32 track_list_camera[3];
-extern unk_807B8480_t unk_807B8480[3014];
+extern overlay_magic_1_t overlay_magic_1[3014];
 extern tlut_scratch_t tlut_scratch[1];
 
 /* The touched bytes no member covers (untyped runs, tools/native/native_raw.tsv): one store, the runs are slices of it. */

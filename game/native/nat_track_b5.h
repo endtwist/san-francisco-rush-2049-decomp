@@ -114,7 +114,7 @@ static inline CarParticle *car_particles_of(s32 car)
 
 static inline s32 *car_particle_handle(CarParticlePool *pool, s32 piece)
 {
-    s32 *const all[5] = { &pool->explosion_node_0, &pool->handle_1, &pool->handle_2, &pool->handle_3, &pool->handle_4 };
+    s32 *const all[5] = { &pool->explosion_node, &pool->handle_1, &pool->handle_2, &pool->handle_3, &pool->handle_4 };
 
     return all[nat_idx(piece, 5)];
 }

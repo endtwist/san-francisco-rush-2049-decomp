@@ -738,7 +738,7 @@ field	CarParticle	pos	6
 field	CarParticle	scale	4
 field	CarParticle	yaw	3
 field	CarParticlePool	alpha	5
-field	CarParticlePool	explosion_node_0	2
+field	CarParticlePool	explosion_node	2
 field	CarParticlePool	glow_mat	2
 field	CarParticlePool	handle_1	2
 field	CarParticlePool	handle_2	2
@@ -5048,7 +5048,7 @@ type		AnimKey	16
 type		AnimObj	35
 type		AnimScene	27
 type		ArrowPos	1
-type		AudioBlock	15
+type		AudioBlock	14
 type		AudioCmd	4
 type		AudioLoop	2
 type		AudioOptionsRowData	4

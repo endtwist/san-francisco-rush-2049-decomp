@@ -5,7 +5,7 @@
 - pointer members: 457, with a typed target: 276
 - function-pointer members: 4 (types: BlitFn, CarSlotFn), pointer members that may hold a function: 2, callbacks in the table of nat_callbacks.c: 78
 - union alternatives: 32, views kept out of the structs: 755, bytes members covering view-only bytes: 139
-- prune pass (tools/native/prune_used.tsv: the names code uses): members 193253 -> 4173, placeholder-named members 188921 -> 1, struct types 3227 -> 826, globals 12857 -> 4775 (10971 collapsed into 2889 raw runs of 2923432 bytes)
+- prune pass (tools/native/prune_used.tsv: the names code uses): members 193253 -> 4173, placeholder-named members 188920 -> 0, struct types 3227 -> 826, globals 12857 -> 4775 (10971 collapsed into 2889 raw runs of 2923432 bytes)
   - member pass: 188902 placeholder members no code uses collapsed into 177332 pads `_pad_0x<offset>` (1152 holes of 19285 bytes between them joined); 139 of the pads remain after the globals pass; 161 union alternatives dropped, 6 promoted to the member, 12 union carriers renamed to a pad name, 0 nested members collapsed
 
 ## Coverage of the access trace (tools/refactor/data/access_trace.tsv.gz: every address a port touched in the 22 sessions; measured before the prune pass)
@@ -200,7 +200,7 @@
 - `battle_ovl_view_mask_t`: u32 mask@0x0
 - `battle_ovl_health_colour_t`: u32 dark_r@0x4, u32 bright_r@0x0
 - `mount_tab_t`: f32 unk_8@0x8, f32 unk_4@0x4, f32 unk_0@0x0
-- `battle_ovl_80394EB8_t`: u16 hit_wall_tex_id@0xD0
+- `battle_default_refire_t`: u16 hit_wall_tex_id@0xD0
 - `battle_ovl_t`: u32 lock0_centre_res@0x70, u32 shield_bubble_res@0x6C, u32 bomb_light_res@0x48, u32 bomb_body_res@0x44, u16 bomb_frame_neutral@0x18, u32 picktab_slots@0x8, f32 picktab_shield_timer@0x4, f32 picktab_armour_timer@0x0
 - `battle_ovl_weapon_icon_t`: s16 handle@0x2, s16 shown_kind@0x0
 - `battle_ovl_status_icon_t`: s16 handle@0x2, u16 shown_kind@0x0

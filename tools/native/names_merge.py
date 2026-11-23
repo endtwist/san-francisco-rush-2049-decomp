@@ -2,6 +2,7 @@
 """tools/native/names_merge.py -- the names of the six naming lanes, merged into the one table the generator applies.
 
 Inputs   tools/native/names/lane1.tsv .. lane6.tsv      the proposals of the naming lanes (old_name, new_name, kind, evidence, source)
+         tools/native/names/extra.tsv                    names for the model-only placeholders no lane had (same columns)
          tools/native/names/decisions.tsv                the collisions the lanes left (one old name proposed twice with two new names, two
                                                          things with the same new name): kind, old, new, source, reason
 Output   tools/native/names/rename.tsv                   kind, old, new, source, lane, evidence -- read by gen_native.py (apply_names)
@@ -39,7 +40,7 @@ def read_rows(path):
 
 def build():
     props = collections.defaultdict(list)
-    for f in sorted(glob.glob(os.path.join(NAMES, 'lane*.tsv'))):
+    for f in sorted(glob.glob(os.path.join(NAMES, 'lane*.tsv'))) + [os.path.join(NAMES, 'extra.tsv')]:
         lane = os.path.basename(f)[:-4]
         for p in read_rows(f):
             if len(p) < 5:
