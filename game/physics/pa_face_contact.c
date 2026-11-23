@@ -22,8 +22,8 @@
  * Native: takes the car, the face and a ContactRecord (contact_native.h). The face basis (mtx), the box (pts), the outline (pv) and the vectors are
  * locals; the face's body is the s16 basis (CollPoly.body) and its vertices are CollVert records (the vertex table is made record by record at
  * its address). trk_poly_mat, mat3_mul_vec3, mat3_copy, phys_contact_apply, car_respawn_start, snd_play and the recursion are native functions,
- * called directly. The vertex index list is untyped road data: trk_vidx_decode stays a registry call and its result is read from the word of
- * the original's 608-byte frame it wrote (+568). The battle hit event (0x803914B4) is not native.
+ * called directly. The vertex index list is decoded from the road's index stream by coll_vertex_indices (coll_native.c, which calls trk_vidx_decode);
+ * the battle hit event b_803914B4_hit_event is the battle overlay function, called directly.
  *
  * dc-direct: 0x800A61B0=math/mat3_mul_vec3.c, 0x8008D6B0=math/mat3_copy.c, 0x800AD650=track/trk_poly_mat.c, 0x800C36A0=physics/phys_contact_apply.c, 0x800C5644=physics/pa_face_contact.c, 0x800C54F0=cars/car_respawn_start.c, 0x80092360=audio/snd_play.c
  */
@@ -35,7 +35,6 @@
 #include "native/nat_args.h"
 #include "native/nat_bounds.h"
 #include "native/nat_idx.h"
-#include "native/nat_stage.h"
 #include "physics/contact_native.h"
 
 _Static_assert(offsetof(Car, BODYRWR_3_z) - offsetof(Car, BODYRWR_0_x) == 11 * sizeof(f32), "Car.BODYRWR is not 12 consecutive floats");
@@ -47,10 +46,7 @@ void mat3_copy(const f32 *src, f32 *dst);
 void pp_trk_poly_mat(const s16 *frame, f32 *out);
 void car_respawn_start(s16 slot, s32 arg1);
 u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);
-
-#define FRAME_SIZE 608
-#define FRAME_VERTEX_INDEX 568      /* the vertex indices (u16) trk_vidx_decode writes */
-#define FRAME(off) NAT_FRAME_ADDR(FRAME_SIZE, (off))
+void b_803914B4_hit_event(s32 a, s32 b, s32 c);   /* battle/src/battle_rules.c: the battle hit event, 0x803914B4 */
 
 #define MAX_FACE_VERTICES 15
 #define BOX_CORNERS 8
@@ -65,12 +61,6 @@ u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);
 static f32 vertex_x(const CollVert *v) { return (f32)((v->pos[0] * 32) + ((v->frac & 0x7C00) >> 10)) * 0.03125f; }
 static f32 vertex_y(const CollVert *v) { return (f32)((v->pos[1] * 32) + ((v->frac & 0x3E0) >> 5)) * 0.03125f; }
 static f32 vertex_z(const CollVert *v) { return (f32)((v->pos[2] * 32) + (v->frac & 0x1F)) * 0.03125f; }
-
-/* the s16 a registry callee left in the frame at `addr` */
-static u32 frame_u16(u32 addr)
-{
-    return (u16)(nat_ld_u32(addr & ~3u) >> ((addr & 2u) ? 0 : 16));
-}
 
 /* corner k of the box edge table: the byte at fc_edges[k] */
 static s32 edge_corner(s32 k) { return NAT_AT(fc_edges, k).unk_0; }
@@ -112,9 +102,7 @@ void phys_face_contact(Car *car, const CollPoly *face, ContactRecord *hit)
     memset(pv_x, 0, sizeof pv_x);
     memset(pv_z, 0, sizeof pv_z);
     n = face->cnt & 15;
-    (void)trk_vidx_decode(g_vidx + (u32)(u16)face->off, (u32)n, FRAME(FRAME_VERTEX_INDEX));
-    for (i = 0; i < n; i++)
-        index[nat_idx(i, MAX_FACE_VERTICES + 1)] = (u16)frame_u16(FRAME(FRAME_VERTEX_INDEX) + 2u * (u32)i);
+    (void)coll_vertex_indices(face, index);
     first = coll_vert(index[0]);
     origin[0] = vertex_x(first);
     origin[1] = vertex_y(first);
@@ -269,8 +257,7 @@ void phys_face_contact(Car *car, const CollPoly *face, ContactRecord *hit)
                 s32 mode = game_mode;
 
                 if (mode == 6 || mode == 4)
-                    pp_call_v(0x803914B4u, "iiii", "battle_hit_event", 4, pp_ai((u32)(s32)(s8)slot), pp_ai((u32)(s32)(s8)slot), pp_ai((u32)-1),
-                              pp_ai((u32)(s32)(s8)slot));
+                    b_803914B4_hit_event((s32)(s8)slot, (s32)(s8)slot, -1);
                 car->enabled = 1;
             }
         } else if (type == FACE_KIND_RESPAWN) {
