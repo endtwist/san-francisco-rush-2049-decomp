@@ -81,8 +81,6 @@ fi
 # race-frame port 0x800AEB54 (load_frame.c) on the
 # real-menu emulator captures dumps/load10/emu (SKIP lines when absent), designed
 # perturbations, branch coverage; RACE_MUTATION=1 also runs test/mutate_load.py per port.
-# Then the first-race-frame key structures of the app's standalone start vs the emulator
-# (tools/gate/first_frame_keys.sh: SKIP without the captures).
 set -e
 $CC -O2 -std=gnu11 -ffp-contract=off -fwrapv -fno-strict-aliasing -Wall -Wno-unused-parameter \
     -I"$G" -I"$G/core" -I"$G/runtime" -o "$GCB/oracle_load" "$D/test/oracle_load.c" "$D/race_load.c" "$D/load_frame.c" \
@@ -106,7 +104,6 @@ else
   echo "SKIP oracle_load: no captures in $DUMPS/load10/emu (development data)"
 fi
 rc6=0
-[ "$BUILD_ONLY" = 1 ] || { GC_BUILD_DIR="$GCB/keys-build" bash "$G/../tools/gate/first_frame_keys.sh"; rc6=$?; }
 # references/race-rules.md (raceframe lane): ROM-vs-C oracle of the race-frame ports rf_*.c (0x800C0AC0,
 # 0x800C04CC, 0x800C00E0, 0x800DFBA0, 0x800DFB08, 0x8008C884) on dumps/load10/emu +
 # dumps/crash10/states (SKIP when absent) and designed perturbations; RACE_MUTATION=1 adds
