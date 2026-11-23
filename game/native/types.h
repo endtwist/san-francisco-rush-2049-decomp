@@ -7617,13 +7617,13 @@ struct text_80118E28_t {
     u32 shadow_color_b;  /* N64 +0x4 */
 };
 
-/* text_t: 584 bytes native, 1569 bytes N64 */
+/* text_t: 600 bytes native, 1569 bytes N64 */
 struct text_t {
     s32 font_slot;  /* N64 +0x0 */
     s32 tex_slot;  /* N64 +0x24 */
     NlFontMetrics *bank;  /* N64 +0x70 */
     NlFontGlyph *glyphs;  /* N64 +0x80 */
-    s32 page_tex[4];  /* N64 +0xA0 */
+    NlTexture *page_tex[4];  /* N64 +0xA0 */
     s16 char_to_glyph[256];  /* N64 +0xF8 */
     s32 tex_fmt;  /* N64 +0x388 */
     s32 tex_siz;  /* N64 +0x3A8 */
