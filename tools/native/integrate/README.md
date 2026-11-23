@@ -41,3 +41,8 @@ Delete the diffcheck build directory after any change to `types.h` or a header (
   Without the entry a recorded hand port of a built-in table cannot be a reference (neither for seeds nor for perturbation or mutation).
 - `combine.py DIR...` takes the result directories in order (later ones win): a mutation run writes no check json, so `mutation` directories are completed from the case counts of their `MUT` lines.
 - The four battle overlay functions link the native tree's production library for the native build (`--lib <GC_BUILD_DIR>/ported/libgamecore_ported.a --extra game/physics/helpers.c`) and the reference library for the reference build: `dcdrive.py` resolves them to duplicate symbols of `race.c`.
+
+## Round 6 additions
+
+- The Test phase checklist (static checks, core_tests.sh, `callee_symbols_check.py`, record, diffcheck, mutation, G-ram, re-triage of the early recheck lists) is in `tools/native/README.md`.
+  Run `tools/native/callee_symbols_check.py --json` before step 4 above: it names the recorded functions whose callees the trampolines cannot answer.

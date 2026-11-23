@@ -132,6 +132,7 @@ f32 pp_call_f(u32 addr, const char *sig, const char *label, int n, ...)
 #define pp_rand_r ref_rand_r
 #define pp_irand ref_irand
 #define pp_circuit_session_rebuild ref_circuit_session_rebuild_unused
+#undef circuit_session_rebuild      /* the merge base's rom_calls.h declares it as a registry macro */
 #define circuit_session_rebuild ref_circuit_session_rebuild_current
 #include "modes/circuit_session_rebuild.c"
 #undef circuit_session_rebuild
