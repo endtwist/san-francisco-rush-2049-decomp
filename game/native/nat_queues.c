@@ -57,16 +57,14 @@ OSPfs *nat_pfs(int channel)
 
 void (*nat_snd_cmd_posted_hook)(void);
 
-static OSScClient *client_list;
+void osScAddClient(OSSched *sc, OSScClient *client, OSMesgQueue *queue);   /* boot/boot_sched.c */
 
 void nat_sched_add_client(OSScClient *client, OSMesgQueue *queue)
 {
-    client->msgQueue = queue;
-    client->next = client_list;
-    client_list = client;
+    osScAddClient(&sched, client, queue);
 }
 
 OSScClient *nat_sched_clients(void)
 {
-    return client_list;
+    return sched.client_list;
 }

@@ -16,7 +16,7 @@ GCB=${GC_BUILD_DIR:-/tmp/boot-build6-game}
 OUT="$GCB/boot-test"; mkdir -p "$OUT"
 export DUMPS=${DUMPS:-$ROOT/dumps}
 CF="-O2 -std=gnu11 -ffp-contract=off -fwrapv -fno-strict-aliasing -Wall -Wno-unused-parameter -Wno-unused-function"
-BOOT_SRCS="$D/boot_spine.c $D/boot_platform_pending.c $D/boot_inflate.c $D/boot_sched.c $D/boot_libultra.c $D/boot_vi.c $D/boot_gfx.c $D/boot_frontend.c $D/boot_menu.c $D/boot_players.c $D/boot_mode.c"
+BOOT_SRCS="$D/boot_spine.c $D/boot_inflate.c $D/boot_sched.c $D/boot_libultra.c $D/boot_vi.c $D/boot_gfx.c $D/boot_frontend.c $D/boot_menu.c $D/boot_players.c $D/boot_mode.c"
 cc $CF -I"$G" -I"$G/core" -I"$G/runtime" -I"$D" -o "$OUT/oracle_boot" \
    "$D/test/oracle_boot.c" "$D/test/oracle_stubs.c" $BOOT_SRCS "$G/runtime/pp_registry.c" "$G/runtime/test/pp_fallback_rom.c" \
    "$G/math/sign_extend_call.c" "$G/runtime/test/mipsi.c" "$G/core/core.c" "$G/core/os_shim.c" -lz -lm
@@ -39,7 +39,7 @@ fi
 rc4=0
 ROMF=${GC_ROM:-"$ROOT/San Francisco Rush 2049 (USA).z64"}
 if [ -f "$ROMF" ]; then
-  cc $CF -w -I"$G" -I"$G/core" -I"$G/runtime" -I"$D" -o "$OUT/lzss_check" "$D/test/lzss_check.c" "$D/boot_res.c" "$D/boot_spine.c" "$D/boot_platform_pending.c" \
+  cc $CF -w -I"$G" -I"$G/core" -I"$G/runtime" -I"$D" -o "$OUT/lzss_check" "$D/test/lzss_check.c" "$D/boot_res.c" "$D/boot_spine.c" \
      "$G/runtime/pp_registry.c" "$G/runtime/test/pp_fallback_rom.c" "$G/runtime/test/mipsi.c" "$G/core/core.c" "$G/core/os_shim.c" -lz -lm
   RES="${RUSH_RESOURCES:-$GCB/resources}"
   grep -q 'consumed$' "$RES/data/MANIFEST.txt" 2>/dev/null || python3 "$ROOT/tools/playable/make_resources.py" "$RES" >/dev/null

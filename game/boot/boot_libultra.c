@@ -115,7 +115,7 @@ void bl_cont_get_init(uint8_t *bitpattern, OSContStatus *status)
 }
 
 /* osContInit 0x80009450 (mq, *bitpattern, *status) */
-int32_t bl_cont_init(OSMesgQueue *mq, uint8_t *bitpattern, OSContStatus *status)
+int32_t osContInit(OSMesgQueue *mq, uint8_t *bitpattern, OSContStatus *status)
 {
     int32_t ret;
     uint64_t now;
@@ -138,7 +138,7 @@ int32_t bl_cont_init(OSMesgQueue *mq, uint8_t *bitpattern, OSContStatus *status)
 }
 
 /* osContStartQuery 0x80009730 (mq) */
-int32_t bl_cont_start_query(OSMesgQueue *mq)
+int32_t osContStartQuery(OSMesgQueue *mq)
 {
     int32_t ret;
 
@@ -154,14 +154,14 @@ int32_t bl_cont_start_query(OSMesgQueue *mq)
     return ret;
 }
 /* osContGetQuery 0x800097AC (status): the bitpattern goes to a dead local */
-void bl_cont_get_query(OSContStatus *status)
+void osContGetQuery(OSContStatus *status)
 {
     uint8_t unused;
 
     bl_cont_get_init(&unused, status);
 }
 /* osContStartReadData 0x800097D0 (mq) */
-int32_t bl_cont_start_read(OSMesgQueue *mq)
+int32_t osContStartReadData(OSMesgQueue *mq)
 {
     int32_t ret;
 
@@ -177,7 +177,7 @@ int32_t bl_cont_start_read(OSMesgQueue *mq)
     return ret;
 }
 /* osContGetReadData 0x80009854 (OSContPad *pad): {u16 button; s8 x, y; u8 errno} per controller */
-void bl_cont_get_read(OSContPad *pad)
+void osContGetReadData(OSContPad *pad)
 {
     const uint8_t *block = s_pif;
 
@@ -276,6 +276,12 @@ void bl_timer_interrupt(void)
 
 /* ---- the registry entries (the N64 records the emulated callers pass) ---------------- */
 #include "rom_calls.h"
+/* the typed functions above have the names of registry macros: the entries below call them */
+#undef osContInit
+#undef osContStartQuery
+#undef osContGetQuery
+#undef osContStartReadData
+#undef osContGetReadData
 
 #define RET0 PPRet r; memset(&r, 0, sizeof r)
 #define I(k) (a[k].v.i)
@@ -309,12 +315,12 @@ static PPRet t_cont_init(const PPArg *a)
 
     status_load(I(2), was);
     memcpy(now, was, sizeof now);
-    r.i = (u32)bl_cont_init(kport_queue_of(I(0)), &bits, now);
+    r.i = (u32)osContInit(kport_queue_of(I(0)), &bits, now);
     status_store(I(2), was, now);
     pp_st_u8(I(1), bits);
     return r;
 }
-static PPRet t_start_q(const PPArg *a)   { RET0; r.i = (u32)bl_cont_start_query(kport_queue_of(I(0))); return r; }
+static PPRet t_start_q(const PPArg *a)   { RET0; r.i = (u32)osContStartQuery(kport_queue_of(I(0))); return r; }
 static PPRet t_get_q(const PPArg *a)
 {
     RET0;
@@ -322,11 +328,11 @@ static PPRet t_get_q(const PPArg *a)
 
     status_load(I(0), was);
     memcpy(now, was, sizeof now);
-    bl_cont_get_query(now);
+    osContGetQuery(now);
     status_store(I(0), was, now);
     return r;
 }
-static PPRet t_start_rd(const PPArg *a)  { RET0; r.i = (u32)bl_cont_start_read(kport_queue_of(I(0))); return r; }
+static PPRet t_start_rd(const PPArg *a)  { RET0; r.i = (u32)osContStartReadData(kport_queue_of(I(0))); return r; }
 /* OSContPad ×4 at an address (6 bytes each): button +0 (u16), stick_x +2, stick_y +3, errnum +4 */
 static PPRet t_get_rd(const PPArg *a)
 {
@@ -341,7 +347,7 @@ static PPRet t_get_rd(const PPArg *a)
         was[i].errnum = pp_ld_u8(addr + 4);
     }
     memcpy(now, was, sizeof now);
-    bl_cont_get_read(now);
+    osContGetReadData(now);
     addr = I(0);
     for (int i = 0; i < MAXCONTROLLERS; i++, addr += 6) {
         if (now[i].button != was[i].button) pp_st_u16(addr, now[i].button);

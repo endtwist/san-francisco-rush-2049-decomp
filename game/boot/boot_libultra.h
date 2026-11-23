@@ -35,11 +35,11 @@ void bl_si_rel_access(void);
 void bl_pack_request(uint32_t cmd);
 void bl_pack_read(void);
 void bl_cont_get_init(uint8_t *bitpattern, OSContStatus *status);
-int32_t bl_cont_init(OSMesgQueue *mq, uint8_t *bitpattern, OSContStatus *status);
-int32_t bl_cont_start_query(OSMesgQueue *mq);
-void bl_cont_get_query(OSContStatus *status);
-int32_t bl_cont_start_read(OSMesgQueue *mq);
-void bl_cont_get_read(OSContPad *pad);          /* the four pads (MAXCONTROLLERS records) */
+int32_t osContInit(OSMesgQueue *mq, uint8_t *bitpattern, OSContStatus *status);
+int32_t osContStartQuery(OSMesgQueue *mq);
+void osContGetQuery(OSContStatus *status);
+int32_t osContStartReadData(OSMesgQueue *mq);
+void osContGetReadData(OSContPad *pad);          /* the four pads (MAXCONTROLLERS records) */
 void bl_set_timer_intr(uint64_t value);
 uint64_t bl_insert_timer(OSTimer *t);
 int32_t bl_set_timer(OSTimer *t, uint64_t countdown, uint64_t interval, OSMesgQueue *mq, uint32_t msg);

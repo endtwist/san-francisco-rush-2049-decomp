@@ -11,7 +11,8 @@
  * holds NULL.
  *
  * Scheduler clients: nat_sched_add_client links an OSScClient (next client, the client's queue) at the head of the scheduler's client
- * list; nat_sched_clients is the head, which the scheduler walks to send its retrace message to every client's queue.
+ * list (osScAddClient on the scheduler record `sched`); nat_sched_clients is the head, which the scheduler walks to send its retrace message to
+ * every client's queue.
  */
 #ifndef NAT_QUEUES_H
 #define NAT_QUEUES_H
@@ -84,8 +85,8 @@ typedef struct NatFrameMsg { int16_t type; } NatFrameMsg;           /* the displ
  * the hook, which runs after every post */
 extern void (*nat_snd_cmd_posted_hook)(void);
 
-/* the scheduler's clients */
-typedef struct OSScClient { struct OSScClient *next; OSMesgQueue *msgQueue; } OSScClient;
+/* the scheduler's clients: the client list of the scheduler record (boot_sched.c, osScAddClient); the scheduler sends its own record
+ * (first s16: the retrace message kind) to every client's queue at a retrace */
 void nat_sched_add_client(OSScClient *client, OSMesgQueue *queue);
 OSScClient *nat_sched_clients(void);
 
