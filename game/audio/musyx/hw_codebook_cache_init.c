@@ -3,7 +3,7 @@
  * cache.
  *
  * Allocates `count` 20-byte nodes and `count` 256-byte buffers (the buffer
- * area is invalidated with osInvalDCache), links the nodes into a doubly
+ * area is not invalidated: native memory has no data cache, the original's osInvalDCache has no effect), links the nodes into a doubly
  * linked free list (head 0x80038348, each node pointing at its own buffer)
  * and empties the active list (0x80038344).
  *
@@ -29,7 +29,6 @@ void pp_hw_codebook_cache_init(s32 count)
     hw_codebook_nodes_block = mx_alloc((u32)count * 20u, 0);          /* the heap block the original takes (its place in the heap stays); the nodes are a host array */
     unk_80038338 = (heap_8010FC80_1920 *)calloc((size_t)count, sizeof(heap_8010FC80_1920));
     unk_8003833C = mx_alloc((u32)(count * 256), 0);
-    osInvalDCache(nat_map_host(unk_8003833C), count * 256);
     active = NULL;
     freel = unk_80038338;
     nodes = (heap_8010FC80_1920 *)unk_80038338;

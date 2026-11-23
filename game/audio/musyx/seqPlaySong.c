@@ -22,9 +22,8 @@ u32 pp_seqStartPlay(const u8 *bank_a, const u8 *bank_b, const u8 *program, const
 s32 pp_seqPlaySong(u16 id, u16 program_id, const u8 *stream, const SequenceOptions *options, u8 unlocked);
 
 /* seqPlaySong @ 0x8001558C. A group of the stack is the resource record sndPushGroup stored (id at +4, type at +6, the offsets of the two
- * banks and of the programs at +0x1C / +0x20 / +0x24, each counted from the end of the 8-byte head), read through the window of its
- * address. The song is started through seqStartPlay's registry entry with the addresses of the bank records, the program, the data
- * and the options. */
+ * banks and of the programs at +0x1C / +0x20 / +0x24, each counted from the end of the 8-byte head), read through the pointer the slot holds.
+ * The song is started with seqStartPlay on the bank records, the program record, the song data and the options. */
 s32 pp_seqPlaySong(u16 id, u16 program_id, const u8 *stream, const SequenceOptions *options, u8 unlocked)
 {
     s32 i;
@@ -35,7 +34,7 @@ s32 pp_seqPlaySong(u16 id, u16 program_id, const u8 *stream, const SequenceOptio
     s32 result;
     if (snd_engine.initialized) {
         for (i = 0; i < snd_group_stack.count; i++) {
-            resource = mxr_from(nat_map_n64(NAT_AT(snd_group_slots, i).group));
+            resource = (const u8 *)NAT_AT(snd_group_slots, i).group;
             if (mxr_be16(resource + 4) == id) {
                 if (mxr_be16(resource + 6) == 0) {
                     bank_a = resource + mxr_be32(resource + 0x1C) + 8;

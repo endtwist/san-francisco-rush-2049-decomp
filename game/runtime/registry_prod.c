@@ -60,7 +60,6 @@ extern const PPPortInfo pp_info_pak_is_disabled;
 extern const PPPortInfo pp_info_pak_lock;
 extern const PPPortInfo pp_info_rumble_thread_main;
 extern const PPPortInfo pp_info_audio_thread_main;
-extern const PPPortInfo pp_info_dma_list_next;
 extern const PPPortInfo pp_info_dma_thread_main;
 extern const PPPortInfo pp_info_strcmp;
 extern const PPPortInfo pp_info_dl_tri_winding_flip;
@@ -172,7 +171,6 @@ extern const PPPortInfo pp_info_heap_handle_alloc;
 extern const PPPortInfo pp_info_res_slot_find;
 extern const PPPortInfo pp_info_voices_update;
 extern const PPPortInfo pp_info_tree_walk;
-extern const PPPortInfo pp_info_tree_insert;
 extern const PPPortInfo pp_info_event_free;
 extern const PPPortInfo pp_info_sound_emitters_spatialize;
 extern const PPPortInfo pp_info_sound_frame_update;
@@ -834,7 +832,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_pak_lock,   /* wave1 */
     &pp_info_rumble_thread_main,   /* wave1 */
     &pp_info_audio_thread_main,   /* wave1 */
-    &pp_info_dma_list_next,   /* wave1 */
     &pp_info_dma_thread_main,   /* wave1 */
     &pp_info_strcmp,   /* wave1 */
     &pp_info_dl_tri_winding_flip,   /* wave2/loop */
@@ -946,7 +943,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_res_slot_find,   /* wave1 */
     &pp_info_voices_update,   /* wave2/vehicle */
     &pp_info_tree_walk,   /* wave1 */
-    &pp_info_tree_insert,   /* wave1 */
     &pp_info_event_free,   /* wave1 */
     &pp_info_sound_emitters_spatialize,   /* wave2/musyx */
     &pp_info_sound_frame_update,   /* wave2/loop */

@@ -16,7 +16,6 @@ extern const PPPortInfo pp_info_ui_prim_depth_set;
 extern const PPPortInfo pp_info_pak_is_disabled;
 extern const PPPortInfo pp_info_pak_lock;
 extern const PPPortInfo pp_info_audio_thread_main;
-extern const PPPortInfo pp_info_dma_list_next;
 extern const PPPortInfo pp_info_scene_node_hide;
 extern const PPPortInfo pp_info_model_part_set;
 extern const PPPortInfo pp_info_scene_node_show;
@@ -445,7 +444,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_pak_is_disabled,
     &pp_info_pak_lock,
     &pp_info_audio_thread_main,
-    &pp_info_dma_list_next,
     &pp_info_scene_node_hide,
     &pp_info_model_part_set,
     &pp_info_scene_node_show,

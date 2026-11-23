@@ -31,20 +31,25 @@ static void pp_voiceInitPrioSort(void)
     voice_group_list.head = 65535;
 }
 
-/* All voices on the free list, in order. */
+/* All voices on the free list, in order. With no voice (voice_count 0) the loop does not run, link 0 gets previous 255 and the tail link
+ * [count - 1] is the link before the table: its `next` byte is arr_8005043D[0], which receives 255, and the tail is 255. */
 static void pp_voice_free_list_init(void)
 {
     u32 i;
-    assert(snd_engine_8004FA18.voice_count >= 1 && snd_engine_8004FA18.voice_count <= MX_COUNT(voice_free_links));
-    for (i = 0; i < snd_engine_8004FA18.voice_count; i++) {
+    u32 count = snd_engine_8004FA18.voice_count;
+    assert(count <= MX_COUNT(voice_free_links));
+    for (i = 0; i < count; i++) {
         voice_free_links[i].previous = (u8)(i - 1);
         voice_free_links[i].next = (u8)(i + 1);
         voice_free_links[i].active = 1;
     }
     voice_free_links[0].previous = 255;
-    voice_free_links[snd_engine_8004FA18.voice_count - 1].next = 255;
+    if (count != 0)
+        voice_free_links[count - 1].next = 255;
+    else
+        arr_8005043D[0] = 255;
     voice_pool.free_head = 0;
-    voice_pool.free_tail = (u8)(snd_engine_8004FA18.voice_count - 1);
+    voice_pool.free_tail = (u8)(count - 1);
 }
 
 void pp_voiceInit(void)

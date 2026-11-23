@@ -9,12 +9,10 @@
  * count. Equal nodes go to the right.
  *
  * ROM: 0x80098620 (144 bytes)
- * Native: the nodes are heap_800992AC_960 objects with typed child and next pointers and the link `pp` is a pointer to a typed link; the tree root (snd_priority_tree_80143F60.root) is a typed link of the model. The one tree that is built (the sound priority tree) orders its nodes with snd_priority_cmp, which is called directly; the thunk refuses a tree with another comparator. Under the harness the comparison is replayed from the recording (NAT_CALL).
+ * Native: the nodes are heap_800992AC_960 objects with typed child and next pointers and the link `pp` is a pointer to a typed link; the tree root (snd_priority_tree_80143F60.root) is a typed link of the model. The one tree that is built (the sound priority tree) orders its nodes with snd_priority_cmp, which is called directly (the tree header's comparator word is not read: no other comparator exists).
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_stage.h"
 
 void pp_tree_insert(unk_80143F58_t *t, heap_800992AC_960 **pp, heap_800992AC_960 *n);
 extern s32 pp_snd_priority_cmp(heap_800992AC_960 *arg0, heap_800992AC_960 *arg1);
@@ -40,17 +38,3 @@ void pp_tree_insert(unk_80143F58_t *t, heap_800992AC_960 **pp, heap_800992AC_960
             pp = &(*pp)->next;
     }
 }
-
-/* the ROM address of the comparator the tree header holds (boot_gfx stores it): the replay and the thunk's check of the header only */
-static const u32 SND_PRIORITY_CMP_ROM = 0x8009539Cu;
-
-PPRet pp_thunk_tree_insert(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    unk_80143F58_t *t = (unk_80143F58_t *)nat_ptr(a[0].v.i);
-    if (t->cmp != SND_PRIORITY_CMP_ROM)
-        pp_fault("tree_insert: the comparator is not snd_priority_cmp", t->cmp);
-    pp_tree_insert(t, (heap_800992AC_960 **)nat_ptr(a[1].v.i), (heap_800992AC_960 *)nat_obj_at(NAT_SID_heap_800992AC_960, a[2].v.i));
-    return r;
-}
-const PPPortInfo pp_info_tree_insert = { "tree_insert", 0x80098620u, "iii", 'v', 32, pp_thunk_tree_insert, 'g' };

@@ -56,7 +56,6 @@ u32 pp_hw_codebook_fetch(u32 id)
     node->countdown = 2;
     node->id = id;
     counter = counter + 0xC;
-    (void)0;
     request = &recs[nrec];
     request->src = id;
     request->length = 0x100;
