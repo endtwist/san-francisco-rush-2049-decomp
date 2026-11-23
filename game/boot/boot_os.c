@@ -115,7 +115,7 @@ u64 (*boot_os_ai_len_hook)(u32 len, u64 now, u64 dflt);
 static u64 ai_len_hook(u32 len, u64 now, u64 dflt) { return boot_os_ai_len_hook ? boot_os_ai_len_hook(len, now, dflt) : dflt; }
 
 /* ---- SI: the PIF (controllers) ------------------------------------------ */
-/* __osSiRawStartDma 0x8000E4B0 (dir, buf): 64 bytes RDRAM <-> PIF RAM; the SI interrupt follows (hardware event).
+/* __osSiRawStartDma 0x8000E4B0 (dir, buf): 64 bytes of the caller's block <-> PIF RAM; the SI interrupt follows (hardware event).
  * OS_WRITE (1): the command block goes to the PIF. OS_READ (0): the PIF runs the joybus commands and the block with the responses
  * comes back. Never busy -> 0.
  * Joybus (the PIF's own protocol, per channel, from byte 0): 0x00 skip channel, 0xFF padding, 0xFE end, else tx = b & 0x3F,

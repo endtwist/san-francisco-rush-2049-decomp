@@ -11,7 +11,7 @@
  *   pp_pool_init (pool_header_init)             nat_pool_init / nat_pool_header_init, with nat_pool_alloc / nat_pool_node_remove: the
  *                                               pool allocation order is behaviour (ALLOC_ORDER): the free list starts ascending,
  *                                               alloc takes the head (first free), remove pushes on the head (LIFO)
- *   pp_mem_free                                 nat_heap_free_locked (heap_free_locked: the heap lock queue, then nat_heap_free)
+ *   the locked heap free                        nat_heap_free_locked (heap_free_locked: the heap lock queue, then nat_heap_free)
  *   pp_heap_resolve_arg(_compact), pp_heap_or_default   nat_heap_resolve_arg(_compact), nat_heap_or_default (nat_heap_default)
  *   guOrthoF, guPerspectiveF                    guOrthoF / guPerspectiveF on float mf[4][4] (rom sinf / cosf, bit for bit)
  *   pp_mmio_note                                removed: game code never touches MMIO

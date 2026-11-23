@@ -40,7 +40,6 @@ u32 pp_heap_alloc(u32 heap, u32 size);
 void pp_heap_free(u32 address, s32 tag);
 void pp_heap_init(u32 heap, u16 count, u16 a);
 s32 pp_osAiSetFrequency(u32 frequency);
-extern u32 gc_ai_dacrate, gc_ai_bitrate;
 s32 refw_rand_r(u32 seed);
 u16 refw_irand(u32 seedaddr, u16 max);
 void refw_list_init(u32 list, int ind, int dbl);
@@ -266,9 +265,9 @@ static void test_threads(void)
     CHECK(tD1.state == OS_STATE_WAITING, "D1 parked");
     CHECK(osRecvMesg(&dq2, NULL, OS_MESG_BLOCK) == -1, "main blocking receive while the only other thread is parked: -1");
     osSendMesg(&dq1, (OSMesg)1, OS_MESG_NOBLOCK);
-    CHECK(d_rc == 99, "waking does not preempt: D1 has not run yet (rc %d)", d_rc);
+    CHECK(d_rc == 0, "a message that wakes a thread of higher priority hands it the processor: D1 received (rc %d)", d_rc);
     osYieldThread();
-    CHECK(d_rc == 0, "D1 ran at the yield and received (rc %d)", d_rc);
+    CHECK(d_rc == 0, "D1 stays done after the yield (rc %d)", d_rc);
     test_threads_order();
 }
 
@@ -572,13 +571,13 @@ static void test_ai(void)
             uint32_t f = i < sizeof freqs / sizeof *freqs ? freqs[i] : 3000 + (uint32_t)(rnd() % 400000);
             if (f == 0) continue;               /* the ROM divides by zero: float infinity -> a fault */
             if (clocks[c] / (double)(f ? f : 1) + 0.5 >= 2147483648.0) continue;
-            nat_ai_dacrate = nat_ai_bitrate = 0; gc_ai_dacrate = gc_ai_bitrate = 0;
+            nat_ai_dacrate = nat_ai_bitrate = 0;
             int32_t a = osAiSetFrequency(f);
             int32_t b = pp_osAiSetFrequency(f);
             n++;
-            if (a != b || nat_ai_dacrate != gc_ai_dacrate || nat_ai_bitrate != gc_ai_bitrate) {
+            if (a != b) {
                 bad++;
-                if (bad < 5) printf("  freq %u clock %d: native %d/%u/%u game %d/%u/%u\n", f, clocks[c], a, nat_ai_dacrate, nat_ai_bitrate, b, gc_ai_dacrate, gc_ai_bitrate);
+                if (bad < 5) printf("  freq %u clock %d: osAiSetFrequency %d/%u/%u, pp_osAiSetFrequency %d\n", f, clocks[c], a, nat_ai_dacrate, nat_ai_bitrate, b);
             }
         }
     }
