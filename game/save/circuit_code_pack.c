@@ -20,7 +20,7 @@
  * native/nat_profile_blk.h: the 76-byte session is the bytes at +1780: level +7, mode +8, length +9, score (float) +16, the nine-byte packed fields
  * from +20). `values` is a byte run the caller owns: the function gets a pointer, the thunk reads the bytes first and writes the changed ones
  * back. No first or second place among the six rankings is a fault (the original used whatever the registers held). circuit_session_rebuild,
- * circuit_stats_add and pak_note_block_checksum_update stay registry calls.
+ * circuit_stats_add and pak_note_block_checksum_update are called directly (the profile handle is the ProfileRef of default_car_t).
  *
  * ROM: 0x800F45F8 (900 bytes)
  */
@@ -32,6 +32,9 @@
 #include "native/nat_thunk.h"
 #include "rom_calls.h"
 #include "modes/modes.h"
+
+void pp_circuit_stats_add(void);
+void pp_pak_note_block_checksum_update(const ProfileRef *handle);
 
 void pp_circuit_code_pack(u8 *values, f32 time);
 
@@ -71,7 +74,7 @@ void pp_circuit_code_pack(u8 *values, f32 time)
     circuit_session_rebuild();
     circuit.race_index = (s8)(circuit.race_index - 1);
     if ((s8)*length >= unk_80154640) {
-        circuit_stats_add();
+        pp_circuit_stats_add();
     }
     if ((s8)*pb_at(data, 1788, 1) == 3) {
         if (num_humans == 1) {
@@ -95,7 +98,7 @@ void pp_circuit_code_pack(u8 *values, f32 time)
             *level = (u8)(*level + 1);
         }
     }
-    pak_note_block_checksum_update(nat_map_n64(player->handle_48));
+    pp_pak_note_block_checksum_update((const ProfileRef *)player->handle_48);   /* default_car_t and ProfileRef are the one record of the profile handle */
 }
 
 PPRet pp_thunk_circuit_code_pack(const PPArg *a)

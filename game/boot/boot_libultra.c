@@ -1,18 +1,22 @@
 /*
  * boot_libultra — libultra controller (SI) and timer code of the ROM.
  *
- * Hand ports of the controller and timer functions: the SI access queue, the controller
- * request and read packing (__osPackRequestData, __osPackReadData), osContInit,
- * osContStartQuery / osContGetQuery, osContStartReadData / osContGetReadData, and the timer
- * list (__osSetTimerIntr, __osInsertTimer, osSetTimer, __osTimerInterrupt). The hardware
- * boundaries stay in boot_os.c: __osSiRawStartDma (the PIF), __osSetCompare (COMPARE),
- * osGetCount and __osDisableInt / __osRestoreInt.
- * Mirror data: __osContPifRam 0x80037AA0 (64 bytes, control word at +0x3C),
- * __osContLastCmd 0x80037AE0, __osMaxControllers 0x80037AE1, the SI access queue
- * 0x80037C98 (buffer 0x80037C90, created flag 0x8002C4B0), the eeprom timer queue 0x80037B08
- * (buffer 0x80037B20), __osContinitialized 0x8002C3B0, __osTimerList 0x8002C3F0 (pointer to the
- * head OSTimer) and __osTimerCounter 0x80037C60. OSTimer: +0 next, +4 prev, +8 interval (u64),
- * +0x10 value (u64), +0x18 mq, +0x1C msg.
+ * Hand ports of the controller and timer functions: the SI access queue, the controller request and read packing
+ * (__osPackRequestData, __osPackReadData), osContInit, osContStartQuery / osContGetQuery, osContStartReadData / osContGetReadData,
+ * and the timer list (__osSetTimerIntr, __osInsertTimer, osSetTimer, __osTimerInterrupt).
+ *
+ * Native: the code works on typed objects. The controller packets are a 64-byte PIF block (s_pif, the __osContPifRam of the ROM, written
+ * through to its image by kport_pif_mirror), the answers are OSContStatus / OSContPad records, the timers an OSTimer list with a sentinel
+ * node (s_timers), the message queues OSMesgQueue pointers. The controller state words (__osContLastCmd, __osMaxControllers,
+ * __osContinitialized, __osSiInitialized, __osTimerCounter) are the native globals lastcmd, maxcont, __osContPifBuf, __osSiInitialized and
+ * timercnt. Everything the code asks of the kernel and the hardware (the SI access queue, the PIF DMA and its completion queue, the clock,
+ * COMPARE, the power-on wait) goes through the kernel port of boot_pfs.h (kport_*, boot_pfs_rom.c): the only place that still names an
+ * emulated-kernel object by address. Interrupts are not disabled around the timer list: the kernel runs one thread at a time and an event is
+ * delivered only when a thread waits.
+ * The ROM-address entries at the end are the registry entries of the functions the emulated runtime calls by address (osContInit,
+ * osContStartQuery, osContGetQuery, osContStartReadData, osContGetReadData, __osTimerInterrupt, the SI access functions); they read the
+ * N64 records the callers pass into typed objects and write back what the call changed. The packing, the status parsing and the timer
+ * list functions are called directly and have no entry.
  *
  * ROM: 0x8000E560  __osSiCreateAccessQueue
  * ROM: 0x8000E5B0  __osSiGetAccess
@@ -31,303 +35,337 @@
  * ROM: 0x8000C11C  __osTimerInterrupt
  */
 #include "boot.h"
-#include "rom_calls.h"
-#include "state.h"
+#include "native/types.h"
+#include "boot_libultra.h"
 
-#define CI(addr, sig, lbl, n, ...) pp_call_i(addr, sig, lbl, n, ##__VA_ARGS__)
-#define CV(addr, sig, lbl, n, ...) pp_call_v(addr, sig, lbl, n, ##__VA_ARGS__)
-#define A pp_ai
+#define CONT_POWER_ON_COUNTS 0x0165A0BCull      /* 500 ms of 46.875 MHz counts */
+#define PIF_CONTROL_OFFSET 0x3C                 /* the control word of the PIF block */
+#define CONT_BLOCK_BYTES 8                      /* one controller's command / answer block */
 
-#define PIFRAM     0x80037AA0u
-#define LASTCMD    0x80037AE0u
-#define MAXCONT    0x80037AE1u
-#define TIMERLIST  0x8002C3F0u
-#define TIMERCNT   0x80037C60u
+/* ---- state ---------------------------------------------------------------------- */
+static uint8_t s_pif[64];                       /* __osContPifRam */
+static OSTimer s_timers = { &s_timers, &s_timers };     /* __osTimerList: the sentinel of the circular list */
 
-/* ---- SI access ------------------------------------------------------------ */
+uint8_t pfs_port_last_cmd(void) { return lastcmd; }
+void pfs_port_set_last_cmd(uint8_t cmd) { lastcmd = cmd; }
+
+/* ---- SI access ------------------------------------------------------------------ */
 /* __osSiCreateAccessQueue 0x8000E560 */
 void bl_si_create_access(void)
 {
-    PP_FRAME_ROM(fp, 0x18); (void)fp;
-    ST(__osSiInitialized, 1);
-    rom_osCreateMesgQueue(0x80037C98u, 0x80037C90u, 1);
-    rom_osSendMesg(0x80037C98u, 0, 0);
+    __osSiInitialized = 1;
+    kport_si_queue_create();
 }
 /* __osSiGetAccess 0x8000E5B0 */
 void bl_si_get_access(void)
 {
-    PP_FRAME_ROM(fp, 0x20);
-    if (LD(__osSiInitialized) == 0) __osSiCreateAccessQueue();
-    rom_osRecvMesg(0x80037C98u, fp + 0x1C, 1);
+    if (__osSiInitialized == 0) bl_si_create_access();
+    kport_si_queue_take();
 }
 /* __osSiRelAccess 0x8000E5F4 */
 void bl_si_rel_access(void)
 {
-    PP_FRAME_ROM(fp, 0x18); (void)fp;
-    rom_osSendMesg(0x80037C98u, 0, 0);
+    kport_si_queue_give();
 }
 
-/* ---- controller packets ------------------------------------------------- */
-/* __osPackRequestData 0x80009658 (cmd): zero PIF RAM words 0..14, control
- * word = 1, per controller {FF 01 03 cmd FF FF FF FF}, then FE */
-void bl_pack_request(u32 cmd)
+/* ---- controller packets --------------------------------------------------------- */
+/* the control word of the block, then one block of `command` bytes per controller and the end marker */
+static void pif_pack(const uint8_t block[CONT_BLOCK_BYTES])
 {
-    PP_FRAME_ROM(fp, 0x18); (void)fp;
-    u32 p;
-    for (p = PIFRAM; p < 0x80037ADCu; p += 4) pp_st_u32(p, 0);
-    ST(pifram, 7, mq_fullq, 1);
-    const u8 blk[8] = { 0xFF, 1, 3, (u8)cmd, 0xFF, 0xFF, 0xFF, 0xFF };
-    p = PIFRAM;
-    for (u32 i = 0; (s32)i < LD(maxcont); i++, p += 8)
-        for (int k = 0; k < 8; k++) pp_st_u8(p + (u32)k, blk[k]);
-    pp_st_u8(p, 0xFE);
+    memset(s_pif, 0, PIF_CONTROL_OFFSET);
+    s_pif[PIF_CONTROL_OFFSET + 3] = 1;
+    uint8_t *p = s_pif;
+    for (int32_t i = 0; i < (int32_t)maxcont; i++, p += CONT_BLOCK_BYTES)
+        memcpy(p, block, CONT_BLOCK_BYTES);
+    *p = 0xFE;
+    kport_pif_mirror(s_pif);
+}
+
+/* __osPackRequestData 0x80009658 (cmd): zero PIF RAM words 0..14, control word = 1, per controller {FF 01 03 cmd FF FF FF FF}, then FE */
+void bl_pack_request(uint32_t cmd)
+{
+    const uint8_t block[CONT_BLOCK_BYTES] = { 0xFF, 1, 3, (uint8_t)cmd, 0xFF, 0xFF, 0xFF, 0xFF };
+    pif_pack(block);
 }
 /* __osPackReadData 0x800098E0: {FF 01 04 01 FF FF FF FF} per controller */
 void bl_pack_read(void)
 {
-    PP_FRAME_ROM(fp, 0x18); (void)fp;
-    u32 p;
-    for (p = PIFRAM; p < 0x80037ADCu; p += 4) pp_st_u32(p, 0);
-    ST(pifram, 7, mq_fullq, 1);
-    const u8 blk[8] = { 0xFF, 1, 4, 1, 0xFF, 0xFF, 0xFF, 0xFF };
-    p = PIFRAM;
-    for (u32 i = 0; (s32)i < LD(maxcont); i++, p += 8)
-        for (int k = 0; k < 8; k++) pp_st_u8(p + (u32)k, blk[k]);
-    pp_st_u8(p, 0xFE);
+    const uint8_t block[CONT_BLOCK_BYTES] = { 0xFF, 1, 4, 1, 0xFF, 0xFF, 0xFF, 0xFF };
+    pif_pack(block);
 }
 
 /* __osContGetInitData 0x800095AC (u8 *bitpattern, OSContStatus *status) */
-void bl_cont_get_init(u32 bitp, u32 status)
+void bl_cont_get_init(uint8_t *bitpattern, OSContStatus *status)
 {
-    u32 bits = 0, p = PIFRAM;
-    for (u32 i = 0; (s32)i < LD(maxcont); i++, p += 8, status += 4) {
-        /* the ROM copies the 8-byte block to its frame (lwl/lwr) and reads it there */
-        u8 rx = pp_ld_u8(p + 2);
-        u8 err = (u8)((rx & 0xC0) >> 4);
-        pp_st_u8(status + 3, err);
+    uint32_t bits = 0;
+    const uint8_t *block = s_pif;
+
+    for (int32_t i = 0; i < (int32_t)maxcont; i++, block += CONT_BLOCK_BYTES, status++) {
+        uint8_t rx = block[2];
+        uint8_t err = (uint8_t)((rx & 0xC0) >> 4);
+
+        status->errnum = err;
         if (err == 0) {
-            pp_st_u16(status, (u16)(pp_ld_u8(p + 5) << 8 | pp_ld_u8(p + 4)));
+            status->type = (uint16_t)(block[5] << 8 | block[4]);
             bits = (bits | (1u << i)) & 0xFF;
-            pp_st_u8(status + 2, pp_ld_u8(p + 6));
+            status->status = block[6];
         }
     }
-    pp_st_u8(bitp, (u8)bits);
+    *bitpattern = (uint8_t)bits;
 }
 
 /* osContInit 0x80009450 (mq, *bitpattern, *status) */
-s32 bl_cont_init(u32 mq, u32 bitp, u32 status)
+int32_t bl_cont_init(OSMesgQueue *mq, uint8_t *bitpattern, OSContStatus *status)
 {
-    PP_FRAME_ROM(fp, 0x70);
-    if (LD(__osContPifBuf) != 0) return 0;
-    ST(__osContPifBuf, 1);
-    u64 t = rom_osGetTime();
-    pp_st_u64(fp + 0x60, t);
-    if (t < 0x0165A0BCull) {                   /* 500 ms of 46.875 MHz counts */
-        rom_osCreateMesgQueue(fp + 0x28, fp + 0x6C, 1);
-        u64 d = 0x0165A0BCull - t;
-        osSetTimer(fp + 0x40, 0, d >> 32, d, 0, 0, fp + 0x28, fp + 0x6C);
-        rom_osRecvMesg(fp + 0x28, fp + 0x6C, 1);
-    }
-    ST(maxcont, 4);
-    __osPackRequestData(0);
-    __osSiRawStartDma(1, PIFRAM);
-    rom_osRecvMesg(mq, fp + 0x6C, 1);
-    pp_st_s32(fp + 0x68, __osSiRawStartDma(0, PIFRAM));
-    rom_osRecvMesg(mq, fp + 0x6C, 1);
-    __osContGetInitData(bitp, status);
-    ST(lastcmd, 0);
-    __osSiCreateAccessQueue();
-    rom_osCreateMesgQueue(0x80037B08u, 0x80037B20u, 1);
-    return pp_ld_s32(fp + 0x68);
+    int32_t ret;
+    uint64_t now;
+
+    if (__osContPifBuf != 0) return 0;
+    __osContPifBuf = 1;
+    now = kport_get_time();
+    if (now < CONT_POWER_ON_COUNTS) kport_power_on_wait(CONT_POWER_ON_COUNTS - now);
+    maxcont = 4;
+    bl_pack_request(0);
+    kport_si_dma(1, s_pif);
+    kport_wait_si(mq);
+    ret = kport_si_dma(0, s_pif);
+    kport_wait_si(mq);
+    bl_cont_get_init(bitpattern, status);
+    lastcmd = 0;
+    bl_si_create_access();
+    kport_eeprom_queue_create();
+    return ret;
 }
 
 /* osContStartQuery 0x80009730 (mq) */
-s32 bl_cont_start_query(u32 mq)
+int32_t bl_cont_start_query(OSMesgQueue *mq)
 {
-    PP_FRAME_ROM(fp, 0x20);
-    __osSiGetAccess();
-    if (LD(lastcmd) != 0) {
-        __osPackRequestData(0);
-        __osSiRawStartDma(1, PIFRAM);
-        rom_osRecvMesg(mq, 0, 1);
+    int32_t ret;
+
+    bl_si_get_access();
+    if (lastcmd != 0) {
+        bl_pack_request(0);
+        kport_si_dma(1, s_pif);
+        kport_wait_si(mq);
     }
-    pp_st_s32(fp + 0x1C, __osSiRawStartDma(0, PIFRAM));
-    ST(lastcmd, 0);
-    __osSiRelAccess();
-    return pp_ld_s32(fp + 0x1C);
+    ret = kport_si_dma(0, s_pif);
+    lastcmd = 0;
+    bl_si_rel_access();
+    return ret;
 }
 /* osContGetQuery 0x800097AC (status): the bitpattern goes to a dead local */
-void bl_cont_get_query(u32 status)
+void bl_cont_get_query(OSContStatus *status)
 {
-    PP_FRAME_ROM(fp, 0x20);
-    __osContGetInitData(fp + 0x1F, status);
+    uint8_t unused;
+
+    bl_cont_get_init(&unused, status);
 }
 /* osContStartReadData 0x800097D0 (mq) */
-s32 bl_cont_start_read(u32 mq)
+int32_t bl_cont_start_read(OSMesgQueue *mq)
 {
-    PP_FRAME_ROM(fp, 0x20);
-    __osSiGetAccess();
-    if (LD(lastcmd) != 1) {
-        __osPackReadData();
-        __osSiRawStartDma(1, PIFRAM);
-        rom_osRecvMesg(mq, 0, 1);
+    int32_t ret;
+
+    bl_si_get_access();
+    if (lastcmd != 1) {
+        bl_pack_read();
+        kport_si_dma(1, s_pif);
+        kport_wait_si(mq);
     }
-    pp_st_s32(fp + 0x1C, __osSiRawStartDma(0, PIFRAM));
-    ST(lastcmd, 1);
-    __osSiRelAccess();
-    return pp_ld_s32(fp + 0x1C);
+    ret = kport_si_dma(0, s_pif);
+    lastcmd = 1;
+    bl_si_rel_access();
+    return ret;
 }
-/* osContGetReadData 0x80009854 (OSContPad *pad): {u16 button; s8 x, y; u8 errno} */
-void bl_cont_get_read(u32 pad)
+/* osContGetReadData 0x80009854 (OSContPad *pad): {u16 button; s8 x, y; u8 errno} per controller */
+void bl_cont_get_read(OSContPad *pad)
 {
-    u32 p = PIFRAM;
-    for (s32 i = 0; i < LD(maxcont); i++, p += 8, pad += 6) {
-        u8 err = (u8)((pp_ld_u8(p + 2) & 0xC0) >> 4);
-        pp_st_u8(pad + 4, err);
+    const uint8_t *block = s_pif;
+
+    for (int32_t i = 0; i < (int32_t)maxcont; i++, block += CONT_BLOCK_BYTES, pad++) {
+        uint8_t err = (uint8_t)((block[2] & 0xC0) >> 4);
+
+        pad->errnum = err;
         if (err == 0) {
-            pp_st_u16(pad, pp_ld_u16(p + 4));
-            pp_st_s8(pad + 2, pp_ld_s8(p + 6));
-            pp_st_s8(pad + 3, pp_ld_s8(p + 7));
+            pad->button = (uint16_t)(block[4] << 8 | block[5]);
+            pad->stick_x = (int8_t)block[6];
+            pad->stick_y = (int8_t)block[7];
         }
     }
 }
 
-/* ---- timers ---------------------------------------------------------------- */
-/* __osSetTimerIntr 0x8000C294 (u64 value) */
-void bl_set_timer_intr(u64 v)
+/* ---- timers --------------------------------------------------------------------- */
+/* __osSetTimerIntr 0x8000C294 (u64 value): COMPARE = COUNT + value, the count the interval is measured from is kept */
+void bl_set_timer_intr(uint64_t value)
 {
-    PP_FRAME_ROM(fp, 0x28);
-    pp_st_u32(fp + 0x1C, __osDisableInt());
-    pp_st_u32(TIMERCNT, rom_osGetCount());
-    u64 c = LD(timercnt) + v;
-    pp_st_u64(fp + 0x20, c);
-    __osSetCompare(c);
-    __osRestoreInt(pp_ld_u32(fp + 0x1C));
+    uint64_t compare;
+
+    timercnt = kport_count();
+    compare = timercnt + value;
+    kport_set_compare((uint32_t)compare);
 }
 
-/* __osInsertTimer 0x8000C308 (t) -> the timer's value relative to its predecessor */
-u64 bl_insert_timer(u32 t)
+/* __osInsertTimer 0x8000C308 (t): the timer goes into the list in order of its value; the value becomes relative to its predecessor and
+ * the successor's is reduced by it. Returns the relative value. */
+uint64_t bl_insert_timer(OSTimer *t)
 {
-    PP_FRAME_ROM(fp, 0x38);
-    pp_st_u32(fp + 0x24, __osDisableInt());
-    u32 head = LD(timerlist);
-    u32 it = pp_ld_u32(head);
-    u64 tim = pp_ld_u64(t + 0x10);
-    while (it != LD(timerlist) && tim > pp_ld_u64(it + 0x10)) {
-        tim -= pp_ld_u64(it + 0x10);
-        it = pp_ld_u32(it);
+    OSTimer *it = s_timers.next;
+    uint64_t value = t->value;
+
+    while (it != &s_timers && value > it->value) {
+        value -= it->value;
+        it = it->next;
     }
-    pp_st_u32(fp + 0x34, it);
-    pp_st_u64(fp + 0x28, tim);
-    pp_st_u64(t + 0x10, tim);
-    if (it != LD(timerlist)) pp_st_u64(it + 0x10, pp_ld_u64(it + 0x10) - tim);
-    pp_st_u32(t, it);
-    pp_st_u32(t + 4, pp_ld_u32(it + 4));
-    pp_st_u32(pp_ld_u32(it + 4), t);
-    pp_st_u32(it + 4, t);
-    __osRestoreInt(pp_ld_u32(fp + 0x24));
-    return tim;
+    t->value = value;
+    if (it != &s_timers) it->value -= value;
+    t->next = it;
+    t->prev = it->prev;
+    it->prev->next = t;
+    it->prev = t;
+    return value;
 }
 
-/* osSetTimer 0x8000E3D0 (t, u64 countdown, u64 interval, mq, msg) */
-s32 bl_set_timer(u32 t, u64 countdown, u64 interval, u32 mq, u32 msg)
+/* osSetTimer 0x8000E3D0 (t, countdown, interval, mq, msg) */
+int32_t bl_set_timer(OSTimer *t, uint64_t countdown, uint64_t interval, OSMesgQueue *mq, uint32_t msg)
 {
-    PP_FRAME_ROM(fp, 0x20);
-    pp_st_u32(t, 0);
-    pp_st_u32(t + 4, 0);
-    pp_st_u64(t + 8, interval);
-    if (countdown != 0) pp_st_u64(t + 0x10, countdown);
-    else pp_st_u64(t + 0x10, interval);
-    pp_st_u32(t + 0x18, mq);
-    pp_st_u32(t + 0x1C, msg);
-    u64 v = __osInsertTimer(t);
-    pp_st_u64(fp + 0x18, v);
-    if (pp_ld_u32(LD(timerlist)) == t)
-        __osSetTimerIntr(v >> 32, v);
+    uint64_t value;
+
+    t->next = NULL;
+    t->prev = NULL;
+    t->interval = interval;
+    t->value = countdown != 0 ? countdown : interval;
+    t->mq = mq;
+    t->msg = msg;
+    value = bl_insert_timer(t);
+    if (s_timers.next == t) bl_set_timer_intr(value);
     return 0;
 }
 
-/* __osTimerInterrupt 0x8000C11C (viMgrMain, COUNTER message) */
+/* __osTimerInterrupt 0x8000C11C (viMgrMain, COUNTER message): the first timer is due or COMPARE is set for what is left of it */
 void bl_timer_interrupt(void)
 {
-    PP_FRAME_ROM(fp, 0x28);
-    u32 head = LD(timerlist);
-    if (pp_ld_u32(head) == head) return;
+    if (s_timers.next == &s_timers) return;
     for (;;) {
-        u32 t = pp_ld_u32(LD(timerlist));
-        pp_st_u32(fp + 0x24, t);
-        if (t == LD(timerlist)) {
-            __osSetCompare(0);
-            ST(timercnt, 0);
+        OSTimer *t = s_timers.next;
+        uint32_t count;
+        uint32_t elapsed;
+
+        if (t == &s_timers) {
+            kport_set_compare(0);
+            timercnt = 0;
             return;
         }
-        u32 count = rom_osGetCount();
-        pp_st_u32(fp + 0x20, count);
-        u32 elapsed = count - LD(timercnt);
-        pp_st_u32(fp + 0x1C, elapsed);
-        ST(timercnt, count);
-        if (elapsed < pp_ld_u64(t + 0x10)) {
-            pp_st_u64(t + 0x10, pp_ld_u64(t + 0x10) - elapsed);
-            u64 v = pp_ld_u64(t + 0x10);
-            __osSetTimerIntr(v >> 32, v);
+        count = kport_count();
+        elapsed = count - timercnt;
+        timercnt = count;
+        if (elapsed < t->value) {
+            t->value -= elapsed;
+            bl_set_timer_intr(t->value);
             return;
         }
-        pp_st_u32(pp_ld_u32(t + 4), pp_ld_u32(t));
-        pp_st_u32(pp_ld_u32(t) + 4, pp_ld_u32(t + 4));
-        pp_st_u32(t, 0);
-        pp_st_u32(t + 4, 0);
-        if (pp_ld_u32(t + 0x18) != 0)
-            rom_osSendMesg(pp_ld_u32(t + 0x18), pp_ld_u32(t + 0x1C), 0);
-        if (pp_ld_u64(t + 8) != 0) {
-            pp_st_u64(t + 0x10, pp_ld_u64(t + 8));
-            __osInsertTimer(t);
+        t->prev->next = t->next;
+        t->next->prev = t->prev;
+        t->next = NULL;
+        t->prev = NULL;
+        if (t->mq != NULL) kport_send_mesg(t->mq, t->msg);
+        if (t->interval != 0) {
+            t->value = t->interval;
+            bl_insert_timer(t);
         }
     }
 }
 
-/* ---- adapters --------------------------------------------------------------- */
+/* ---- the registry entries (the N64 records the emulated callers pass) ---------------- */
+#include "rom_calls.h"
+
 #define RET0 PPRet r; memset(&r, 0, sizeof r)
 #define I(k) (a[k].v.i)
-#define U64(k) ((u64)I(k) << 32 | I((k) + 1))
+
+/* OSContStatus ×4 at an address: type +0 (u16), status +2, errnum +3 */
+static void status_load(uint32_t addr, OSContStatus st[MAXCONTROLLERS])
+{
+    for (int i = 0; i < MAXCONTROLLERS; i++, addr += 4) {
+        st[i].type = pp_ld_u16(addr);
+        st[i].status = pp_ld_u8(addr + 2);
+        st[i].errnum = pp_ld_u8(addr + 3);
+    }
+}
+static void status_store(uint32_t addr, const OSContStatus was[MAXCONTROLLERS], const OSContStatus now[MAXCONTROLLERS])
+{
+    for (int i = 0; i < MAXCONTROLLERS; i++, addr += 4) {
+        if (now[i].type != was[i].type) pp_st_u16(addr, now[i].type);
+        if (now[i].status != was[i].status) pp_st_u8(addr + 2, now[i].status);
+        if (now[i].errnum != was[i].errnum) pp_st_u8(addr + 3, now[i].errnum);
+    }
+}
+
 static PPRet t_si_create(const PPArg *a) { RET0; (void)a; bl_si_create_access(); return r; }
 static PPRet t_si_get(const PPArg *a)    { RET0; (void)a; bl_si_get_access(); return r; }
 static PPRet t_si_rel(const PPArg *a)    { RET0; (void)a; bl_si_rel_access(); return r; }
-static PPRet t_pack_req(const PPArg *a)  { RET0; bl_pack_request(I(0) & 0xFF); return r; }
-static PPRet t_pack_read(const PPArg *a) { RET0; (void)a; bl_pack_read(); return r; }
-static PPRet t_get_init(const PPArg *a)  { RET0; bl_cont_get_init(I(0), I(1)); return r; }
-static PPRet t_cont_init(const PPArg *a) { RET0; r.i = (u32)bl_cont_init(I(0), I(1), I(2)); return r; }
-static PPRet t_start_q(const PPArg *a)   { RET0; r.i = (u32)bl_cont_start_query(I(0)); return r; }
-static PPRet t_get_q(const PPArg *a)     { RET0; bl_cont_get_query(I(0)); return r; }
-static PPRet t_start_rd(const PPArg *a)  { RET0; r.i = (u32)bl_cont_start_read(I(0)); return r; }
-static PPRet t_get_rd(const PPArg *a)    { RET0; bl_cont_get_read(I(0)); return r; }
-static PPRet t_set_intr(const PPArg *a)  { RET0; bl_set_timer_intr(U64(0)); return r; }
-static PPRet t_insert(const PPArg *a)    { RET0; u64 v = bl_insert_timer(I(0)); r.i = (u32)(v >> 32); r.i2 = (u32)v; return r; }
-/* o32: t in a0, countdown in a2/a3 (a1 pad), interval at sp+0x10, mq sp+0x18, msg sp+0x1C;
- * PPArg list as the callers pass it: t, pad, cd_hi, cd_lo, iv_hi, iv_lo, mq, msg */
-static PPRet t_set_timer(const PPArg *a) { RET0; r.i = (u32)bl_set_timer(I(0), U64(2), U64(4), I(6), I(7)); return r; }
+static PPRet t_cont_init(const PPArg *a)
+{
+    RET0;
+    OSContStatus was[MAXCONTROLLERS], now[MAXCONTROLLERS];
+    uint8_t bits = pp_ld_u8(I(1));
+
+    status_load(I(2), was);
+    memcpy(now, was, sizeof now);
+    r.i = (u32)bl_cont_init(kport_queue_of(I(0)), &bits, now);
+    status_store(I(2), was, now);
+    pp_st_u8(I(1), bits);
+    return r;
+}
+static PPRet t_start_q(const PPArg *a)   { RET0; r.i = (u32)bl_cont_start_query(kport_queue_of(I(0))); return r; }
+static PPRet t_get_q(const PPArg *a)
+{
+    RET0;
+    OSContStatus was[MAXCONTROLLERS], now[MAXCONTROLLERS];
+
+    status_load(I(0), was);
+    memcpy(now, was, sizeof now);
+    bl_cont_get_query(now);
+    status_store(I(0), was, now);
+    return r;
+}
+static PPRet t_start_rd(const PPArg *a)  { RET0; r.i = (u32)bl_cont_start_read(kport_queue_of(I(0))); return r; }
+/* OSContPad ×4 at an address (6 bytes each): button +0 (u16), stick_x +2, stick_y +3, errnum +4 */
+static PPRet t_get_rd(const PPArg *a)
+{
+    RET0;
+    OSContPad was[MAXCONTROLLERS], now[MAXCONTROLLERS];
+    uint32_t addr = I(0);
+
+    for (int i = 0; i < MAXCONTROLLERS; i++, addr += 6) {
+        was[i].button = pp_ld_u16(addr);
+        was[i].stick_x = pp_ld_s8(addr + 2);
+        was[i].stick_y = pp_ld_s8(addr + 3);
+        was[i].errnum = pp_ld_u8(addr + 4);
+    }
+    memcpy(now, was, sizeof now);
+    bl_cont_get_read(now);
+    addr = I(0);
+    for (int i = 0; i < MAXCONTROLLERS; i++, addr += 6) {
+        if (now[i].button != was[i].button) pp_st_u16(addr, now[i].button);
+        if (now[i].stick_x != was[i].stick_x) pp_st_s8(addr + 2, now[i].stick_x);
+        if (now[i].stick_y != was[i].stick_y) pp_st_s8(addr + 3, now[i].stick_y);
+        if (now[i].errnum != was[i].errnum) pp_st_u8(addr + 4, now[i].errnum);
+    }
+    return r;
+}
 static PPRet t_timer_int(const PPArg *a) { RET0; (void)a; bl_timer_interrupt(); return r; }
 
 #define E(nm, ad, sg, rt, fn) static const PPPortInfo bl_##nm = { #nm, ad, sg, rt, 32, fn, 'h' };
 E(__osSiCreateAccessQueue, 0x8000E560u, "",         'v', t_si_create)
 E(__osSiGetAccess,         0x8000E5B0u, "",         'v', t_si_get)
 E(__osSiRelAccess,         0x8000E5F4u, "",         'v', t_si_rel)
-E(__osPackRequestData,     0x80009658u, "i",        'v', t_pack_req)
-E(__osPackReadData,        0x800098E0u, "",         'v', t_pack_read)
-E(__osContGetInitData,     0x800095ACu, "ii",       'v', t_get_init)
 E(osContInit,              0x80009450u, "iii",      'i', t_cont_init)
 E(osContStartQuery,        0x80009730u, "i",        'i', t_start_q)
 E(osContGetQuery,          0x800097ACu, "i",        'v', t_get_q)
 E(osContStartReadData,     0x800097D0u, "i",        'i', t_start_rd)
 E(osContGetReadData,       0x80009854u, "i",        'v', t_get_rd)
-E(__osSetTimerIntr,        0x8000C294u, "ii",       'v', t_set_intr)
-E(__osInsertTimer,         0x8000C308u, "i",        'l', t_insert)
-E(osSetTimer,              0x8000E3D0u, "iiiiiiii", 'i', t_set_timer)
 E(__osTimerInterrupt,      0x8000C11Cu, "",         'v', t_timer_int)
 #undef E
 
 const PPPortInfo *const boot_libultra_entries[] = {
-    &bl___osSiCreateAccessQueue, &bl___osSiGetAccess, &bl___osSiRelAccess, &bl___osPackRequestData,
-    &bl___osPackReadData, &bl___osContGetInitData, &bl_osContInit, &bl_osContStartQuery, &bl_osContGetQuery,
-    &bl_osContStartReadData, &bl_osContGetReadData, &bl___osSetTimerIntr, &bl___osInsertTimer, &bl_osSetTimer,
-    &bl___osTimerInterrupt, NULL
+    &bl___osSiCreateAccessQueue, &bl___osSiGetAccess, &bl___osSiRelAccess, &bl_osContInit, &bl_osContStartQuery,
+    &bl_osContGetQuery, &bl_osContStartReadData, &bl_osContGetReadData, &bl___osTimerInterrupt, NULL
 };

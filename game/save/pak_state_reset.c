@@ -5,7 +5,7 @@
  * byte 5.
  *
  * ROM: 0x800A3724 (88 bytes)
- * Native: the port record is paks[port] (a port outside the four is a fault); its 772 bytes are cleared with the memset callee, byte 5 (retained_5) is kept. The callee still takes the N64 address of the record (nat_map_n64): the native memset replaces it when the callee is converted.
+ * Native: the port record is paks[port] (a port outside the four is a fault); every member of it (the 772 bytes) is cleared with memset, byte 5 (retained_5) is kept.
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -20,7 +20,7 @@ void pp_pak_state_reset(u8 port)
     PakState *controller = &NAT_AT(paks, port);
     s8 saved = controller->retained_5;
 
-    rom_memset(nat_map_n64(controller), 0, 772u);
+    memset(controller, 0, sizeof *controller);
     controller->retained_5 = saved;
 }
 

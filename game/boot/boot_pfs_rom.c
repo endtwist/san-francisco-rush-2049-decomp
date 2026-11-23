@@ -23,6 +23,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "boot_pfs.h"
+#include "boot_libultra.h"
 #include "rom_calls.h"
 #include "state.h"
 #include "records.h"
@@ -40,15 +41,19 @@
 
 #define PFSBUF    0x80037F60u
 #define MOTORBUF  0x80037B30u
+#define PIFRAM    0x80037AA0u               /* __osContPifRam: the controller code's PIF block */
+#define SIQUEUE   0x80037C98u               /* the SI access queue (buffer 0x80037C90) */
+#define EEPROMQ   0x80037B08u               /* the eeprom timer queue (buffer 0x80037B20) */
+#define SI_EVENT_QUEUE 0x80035458u          /* the SI event queue the game's controller, pak and rumble code pass */
 
-/* ================= the port on the emulated kernel ================= */
+/* ================= the kernel port on the emulated kernel ================= */
 /* The emulated kernel names a queue by its RDRAM address; the typed OSPfs holds an OSMesgQueue *. One host object stands for each
- * queue address the game gives (the pak queue is one). */
+ * queue address the game gives (the SI event queue is one). */
 enum { QUEUE_SLOTS = 16 };
 static struct { OSMesgQueue obj; u32 addr; } g_queue[QUEUE_SLOTS];
 static int g_queues;
 
-static OSMesgQueue *queue_of(u32 addr)
+OSMesgQueue *kport_queue_of(u32 addr)
 {
     if (addr == 0) return NULL;
     for (int i = 0; i < g_queues; i++) if (g_queue[i].addr == addr) return &g_queue[i].obj;
@@ -56,10 +61,53 @@ static OSMesgQueue *queue_of(u32 addr)
     g_queue[g_queues].addr = addr;
     return &g_queue[g_queues++].obj;
 }
-static u32 queue_addr(const OSMesgQueue *q)
+u32 kport_queue_addr(const OSMesgQueue *q)
 {
     for (int i = 0; i < g_queues; i++) if (&g_queue[i].obj == q) return g_queue[i].addr;
     return 0;
+}
+OSMesgQueue *pfs_si_queue(void) { return kport_queue_of(SI_EVENT_QUEUE); }
+u32 pfs_queue_word(const OSMesgQueue *mq) { return kport_queue_addr(mq); }
+OSMesgQueue *pfs_queue_from_word(u32 word) { return kport_queue_of(word); }
+
+void kport_si_queue_create(void)
+{
+    rom_osCreateMesgQueue(SIQUEUE, 0x80037C90u, 1);
+    rom_osSendMesg(SIQUEUE, 0, 0);
+}
+void kport_si_queue_take(void) { rom_osRecvMesg(SIQUEUE, 0, 1); }
+void kport_si_queue_give(void) { rom_osSendMesg(SIQUEUE, 0, 0); }
+void kport_eeprom_queue_create(void) { rom_osCreateMesgQueue(EEPROMQ, 0x80037B20u, 1); }
+
+void kport_pif_mirror(const uint8_t pif[64])
+{
+    for (u32 i = 0; i < 64; i++) pp_st_u8(PIFRAM + i, pif[i]);
+}
+s32 kport_si_dma(int dir, uint8_t pif[64])
+{
+    s32 ret;
+    if (dir == 1) kport_pif_mirror(pif);
+    ret = (s32)__osSiRawStartDma((u32)dir, PIFRAM);
+    if (dir == 0) for (u32 i = 0; i < 64; i++) pif[i] = pp_ld_u8(PIFRAM + i);
+    return ret;
+}
+void kport_wait_si(OSMesgQueue *mq) { rom_osRecvMesg(kport_queue_addr(mq), 0, 1); }
+u64 kport_get_time(void) { return rom_osGetTime(); }
+u32 kport_count(void) { return rom_osGetCount(); }
+void kport_set_compare(u32 value) { __osSetCompare(value); }
+void kport_send_mesg(OSMesgQueue *mq, u32 msg) { rom_osSendMesg(kport_queue_addr(mq), msg, 0); }
+
+/* osContInit before its 500 ms deadline: a queue and a timer of the emulated kernel (the frame holds the queue, its message slot and the
+ * timer's slot), the call blocks on the queue until the timer's message arrives */
+void kport_power_on_wait(u64 counts)
+{
+    PP_FRAME_ROM(fp, 0x70);
+    OSTimer timer;
+    OSMesgQueue *queue = kport_queue_of(fp + 0x28);
+
+    rom_osCreateMesgQueue(fp + 0x28, fp + 0x6C, 1);
+    bl_set_timer(&timer, counts, 0, queue, fp + 0x6C);
+    rom_osRecvMesg(fp + 0x28, fp + 0x6C, 1);
 }
 
 static u32 pif_address(int buffer)
@@ -67,8 +115,8 @@ static u32 pif_address(int buffer)
     return buffer == PFS_PIF_PAK ? PFSBUF : MOTORBUF + (u32)(buffer - PFS_PIF_MOTOR0) * 64u;
 }
 
-void pfs_port_si_access_get(void) { __osSiGetAccess(); }
-void pfs_port_si_access_release(void) { __osSiRelAccess(); }
+void pfs_port_si_access_get(void) { bl_si_get_access(); }
+void pfs_port_si_access_release(void) { bl_si_rel_access(); }
 void pfs_port_pif_write(int buffer, const uint8_t pif[64])
 {
     u32 a = pif_address(buffer);
@@ -81,10 +129,11 @@ void pfs_port_pif_read(int buffer, uint8_t pif[64])
     __osSiRawStartDma(0, a);
     for (u32 i = 0; i < 64; i++) pif[i] = pp_ld_u8(a + i);
 }
-void pfs_port_queue_wait(OSMesgQueue *mq) { rom_osRecvMesg(queue_addr(mq), 0, 1); }
-uint32_t pfs_port_count(void) { return rom_osGetCount(); }
-uint8_t pfs_port_last_cmd(void) { return LD(lastcmd); }
-void pfs_port_set_last_cmd(uint8_t cmd) { ST(lastcmd, cmd); }
+void pfs_port_queue_wait(OSMesgQueue *mq) { kport_wait_si(mq); }
+uint32_t pfs_port_count(void) { return kport_count(); }
+
+#define queue_of kport_queue_of
+#define queue_addr kport_queue_addr
 
 /* ================= reading and writing the objects the addresses name ================= */
 /* OSPfs: status +0, queue +4, channel +8, id[32] +0xC, label[32] +0x2C, version +0x4C, dir_size +0x50, inode_table +0x54,

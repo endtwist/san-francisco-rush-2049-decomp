@@ -27,7 +27,9 @@
 #include "audio/nat_frame.h"
 #include "native/nat_stage.h"
 #include "native/nat_locks.h"
+#include "native/nat_buf.h"
 #include "rom_calls.h"
+#include "save/pak_pfs.h"
 void heap_free(u32 address, s32 tag);
 void pak_note_delete(PakNoteHandle *node);
 u32 pp_heap_handle_alloc(Heap *heap, u32 size);
@@ -48,6 +50,7 @@ void pp_pak_note_load(PakNoteHandle *node, s32 offset, s32 size)
     u32 rounded;
     u32 h;
     PakNoteHandle *cur;
+    u32 image;
 
     if (req->enabled != 0) {
         return;
@@ -55,12 +58,22 @@ void pp_pak_note_load(PakNoteHandle *node, s32 offset, s32 size)
     ctl = &NAT_AT(paks, port);
     h = (u32)pp_heap_handle_alloc(NULL, (u32)NAT_AT(ctl->file_bitmap, index) + req->length);
     req->enabled = (s32)h;
-    rom_memset(nat_peek_u32(h) + req->length, 0, NAT_AT(ctl->file_bitmap, index));
+    image = nat_peek_u32(h);                                  /* the payload of the note image: a heap block */
+    {
+        NatWin tail;
+        u8 *bitmap = nat_win_open(&tail, image + req->length, NAT_AT(ctl->file_bitmap, index));   /* the dirty bitmap behind the payload */
+
+        memset(bitmap, 0, NAT_AT(ctl->file_bitmap, index));
+        nat_win_close(&tail);
+    }
     nat_pak_lock_take(0);
     rounded = (((u32)size + 31u) >> 5) << 5;
     for (;;) {
-        s32 result = osPfsReadWriteFile(nat_map_n64(ctl) + 12u, index, 0, offset, (s32)rounded, nat_peek_u32((u32)req->enabled));
+        NatWin window;
+        u8 *bytes = nat_win_open(&window, nat_peek_u32((u32)req->enabled), rounded);
+        s32 result = pak_file_transfer(ctl, index, PFS_READ, offset, (s32)rounded, bytes);
 
+        nat_win_close(&window);
         if (result == 0) {
             nat_pak_lock_release();
             NAT_AT(ctl->file_busy, index) = (s8)((u32)size != req->length);

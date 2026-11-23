@@ -22,12 +22,13 @@
  * used.
  *
  * Native: the port records are PakState (paks[4]), the note lists pak_note_lists[4] of PakNoteHandle / PakNote, the free list
- * pak_801460E0; the per-port flags are a local array. The local OSPfs (104 bytes, ROM sp+0x138) and the two bytes the error
- * callback writes through their addresses live in cells of the frame the unconverted port had (NAT_FRAME_SLOT, PP_FRAME 0x100:
- * flags +0, callback bytes +5 and +6, OSPfs +8, message slots +0x70 ..): the callees that take them (osPfsInitPak, osPfsFileState,
- * osPfsFreeBlocks, osPfsRepairId, osMotorInit, memcpy, memcmp, the callback) are registry calls with N64 addresses, as are the lock
- * queue, pak_err_map, pak_notes_close_all, pak_state_reset, pak_port_flush, pak_str_decode, and pak_note_link.
- * The image bytes of a note (the dirty bitmap behind the payload) are read with nat_peek_u32. A note made here gets its length,
+ * pak_801460E0; the per-port flags are a local array. The OSPfs (104 bytes, ROM sp+0x138) is a local typed object copied from and to the
+ * record's own OSPfs members (pak_pfs.h), the two flags the error callback writes are the CallbackFlags of the function; osPfsInitPak,
+ * osPfsFileState, osPfsFreeBlocks, osPfsRepairId and osMotorInit are the typed library functions (boot/boot_pfs.h) on the SI event queue
+ * object (pfs_si_queue), the pak ids are compared and the records copied with memcmp / assignments, the file names decoded with
+ * pp_pak_str_decode. The Controller Pak lock is taken and released with nat_pak_lock_take / nat_pak_lock_release. pak_err_map,
+ * pak_notes_close_all, pak_state_reset, pak_port_flush and pak_note_link are called directly.
+ * The image bytes of a note (the dirty bitmap behind the payload) are read with nat_peek_u32 (a heap payload). A note made here gets its length,
  * pages, callback word and extension through the PakNote members; a port index or file index outside the four records / sixteen
  * entries is a fault (NAT_AT). The immediate takeover branch of the original (same pak on another port while this port's
  * poll_pending is clear) cannot run: poll_pending is set just before the search, so it is not written.
@@ -43,9 +44,11 @@
 #include "native/nat_locks.h"
 #include "native/nat_list.h"
 #include "rom_calls.h"
+#include "save/pak_pfs.h"
 void pp_pak_lock(void);
 s32 pp_pak_err_map(s32 error);
 void pp_pak_note_link(s32 arg0, PakNoteHandle *arg1);
+u32 pp_pak_str_decode(u8 *out, const u8 *in, u8 len);
 void pp_pak_notes_close_all(s32 index);
 s32 pp_pak_port_flush(s32 index, s32 mode);
 void pp_pak_state_reset(u8 port);
@@ -56,22 +59,13 @@ extern void pak_error_box_show(s32 port, s32 mode, s8 *flag_a, s8 *flag_b, u32 p
 
 void pp_pak_poll(s32 unused, s32 quiet);
 
-#define POLL_FRAME 0x100u
-#define PFS_SIZE 104u
-#define PAK_MSG_QUEUE_ARG 0x80035458u
 #define PAK_IS_DISABLED 0x8008A6A4u
 #define PAK_STATUS_NO_MEMORY_PAK 10
 
-/* The N64 address of a byte of the frame the unconverted port had (a callee that is not converted takes it). */
-static u32 frame_n64(u32 off)
+/* Takes the pak lock */
+static void lock_take(void)
 {
-    return nat_map_n64(NAT_FRAME_SLOT(POLL_FRAME, off & ~3u)) + (off & 3u);
-}
-
-/* Takes the pak lock; the message slot is a word of the frame. */
-static void lock_take(u32 slot)
-{
-    nat_pak_lock_take(frame_n64(slot));
+    nat_pak_lock_take(0);
 }
 
 /* The two flags the error callback sets: what this function does with them, by effect. */
@@ -96,9 +90,7 @@ void pp_pak_poll(s32 unused, s32 quiet)
 {
     u8 flags[4] = { 0, 0, 0, 0 };
     CallbackFlags callback = { 0, 0 };
-    u32 pfs = frame_n64(8);
-    u32 pfs_id = frame_n64(20);
-    u32 *pfs_queue = NAT_FRAME_SLOT(POLL_FRAME, 12);
+    OSPfs pfs;
     s32 port;
 
     (void)unused;
@@ -151,20 +143,19 @@ void pp_pak_poll(s32 unused, s32 quiet)
         /* a pak that was just inserted: set it up and settle its notes */
         flags[port] = 1;
         p->enabled = 1;
-        /* the fourth argument is the register the original left in a3 (the port record offset of the loop); memcpy ignores it */
-        pp_call_i(0x80007C68u, "iiii", "memcpy", 4, pp_ai(pfs), pp_ai(nat_map_n64(p) + 12u), pp_ai(PFS_SIZE), pp_ai((u32)port * 16u));
+        pak_pfs_load(&pfs, p);
         for (;;) {
             int leave = 0;
             int reinit = 0;
 
-            *pfs_queue = 0;
-            result = osPfsInitPak(PAK_MSG_QUEUE_ARG, pfs, port);
-            if (*pfs_queue == 0) {
+            pfs.queue = NULL;
+            result = osPfsInitPak(pfs_si_queue(), &pfs, port);
+            if (pfs.queue == NULL) {
                 result = 1;
             }
             p->status = (u32)pp_pak_err_map(result);
             if ((s32)p->status == PAK_STATUS_NO_MEMORY_PAK) {
-                if (osMotorInit(PAK_MSG_QUEUE_ARG, pfs, port) == 0) {
+                if (osMotorInit(pfs_si_queue(), &pfs, port) == 0) {
                     if (p->rumble_pak == 0) {
                         p->rumble_pak = 1;
                     } else {
@@ -182,18 +173,18 @@ void pp_pak_poll(s32 unused, s32 quiet)
                     error_report(port, 10, &callback, PAK_IS_DISABLED);
                     pak.error_port = -1;
                     if (p->enabled == 0) {
-                        lock_take(0x70);
+                        lock_take();
                         flags[port] = 0;
                         leave = 1;
                         break;
                     }
                     if (callback.repair != 0) {
-                        lock_take(0x74);
-                        result = osPfsInitPak(PAK_MSG_QUEUE_ARG, pfs, port);
+                        lock_take();
+                        result = osPfsInitPak(pfs_si_queue(), &pfs, port);
                         if (result == 0) {
                             break;
                         }
-                        if (osPfsRepairId(pfs) == 0) {
+                        if (osPfsRepairId(&pfs) == 0) {
                             nat_pak_lock_release();
                             error_report(port, 13, &callback, 0);
                             reinit = 1;
@@ -205,7 +196,7 @@ void pp_pak_poll(s32 unused, s32 quiet)
                         continue;
                     }
                     if (callback.ignore != 0) {
-                        lock_take(0x78);
+                        lock_take();
                         p->retained_5 = 1;
                         p->retained_9 = 0;
                         flags[port] = 0;
@@ -221,7 +212,7 @@ void pp_pak_poll(s32 unused, s32 quiet)
                 }
                 if (reinit) {
                     pak.error_port = -1;
-                    lock_take(0x7C);
+                    lock_take();
                     continue;
                 }
             }
@@ -240,13 +231,13 @@ void pp_pak_poll(s32 unused, s32 quiet)
             }
             if (p->poll_pending == 0) {
                 p->poll_pending = 1;
-            } else if (rom_memcmp(nat_map_n64(p) + 24u, pfs_id, 32) == 0) {
+            } else if (memcmp(p->pfs_id, pfs.id, sizeof pfs.id) == 0) {
                 /* the same pak as last time on this port: refresh the free blocks and look for notes with unsaved changes */
                 const PakNoteHandle *h;
 
                 flags[port] = 0;
-                rom_memcpy(nat_map_n64(p) + 12u, pfs, PFS_SIZE);
-                osPfsFreeBlocks(nat_map_n64(p) + 12u, nat_map_n64(p) + 120u);
+                pak_pfs_store(p, &pfs);
+                pak_free_blocks(p);
                 p->retained_9 = 1;
                 if (p->busy != 0) {
                     break;
@@ -275,7 +266,7 @@ void pp_pak_poll(s32 unused, s32 quiet)
             if (!same_pak) {
                 /* a pak that another port held before moves its notes here, after the flush below */
                 for (i = 0; i < 4; i++) {
-                    if (i != port && paks[i].poll_pending != 0 && rom_memcmp(pfs_id, nat_map_n64(&paks[i]) + 24u, 32) == 0) {
+                    if (i != port && paks[i].poll_pending != 0 && memcmp(pfs.id, paks[i].pfs_id, sizeof pfs.id) == 0) {
                         other_port = i;
                         break;
                     }
@@ -293,10 +284,10 @@ void pp_pak_poll(s32 unused, s32 quiet)
             nat_pak_lock_release();
             if (pp_pak_port_flush(port, 0) == 0) {
                 flags[port] = 0;
-                lock_take(0x80);
+                lock_take();
                 break;
             }
-            lock_take(0x84);
+            lock_take();
             if (p->result != 0 && !same_pak) {
                 /* the flush wrote something: set the pak up again */
                 continue;
@@ -310,17 +301,27 @@ void pp_pak_poll(s32 unused, s32 quiet)
                 PakState *other = &paks[other_port];
                 PakNoteHandle *h;
 
-                rom_memcpy(nat_map_n64(p) + 12u, pfs, PFS_SIZE);
-                osPfsFreeBlocks(nat_map_n64(p) + 12u, nat_map_n64(p) + 120u);
+                pak_pfs_store(p, &pfs);
+                pak_free_blocks(p);
                 p->retained_9 = 1;
-                rom_memcpy(nat_map_n64(&pak_note_lists[port]), nat_map_n64(&pak_note_lists[other_port]), 16);
+                pak_note_lists[port] = pak_note_lists[other_port];
                 pak_note_lists[other_port].head = NULL;
                 pak_note_lists[other_port].tail = NULL;
                 pak_note_lists[other_port].count = 0;
                 for (h = pak_note_lists[port].head; h != NULL; h = h->note->next) {
                     h->note->port = (u8)port;
                 }
-                rom_memcpy(nat_map_n64(p) + 132u, nat_map_n64(other) + 132u, 640);
+                for (i = 0; i < 16; i++) {
+                    /* the 16 file entries (640 bytes from +132) */
+                    p->file_active[i] = other->file_active[i];
+                    p->file_on[i] = other->file_on[i];
+                    p->file_busy[i] = other->file_busy[i];
+                    p->file_bitmap[i] = other->file_bitmap[i];
+                    p->file_size[i] = other->file_size[i];
+                    p->file_game[i] = other->file_game[i];
+                    p->file_company[i] = other->file_company[i];
+                    p->file_text[i] = other->file_text[i];
+                }
                 flags[port] = 0;
                 other->poll_pending = 0;
                 other->retained_9 = 0;
@@ -334,11 +335,10 @@ void pp_pak_poll(s32 unused, s32 quiet)
             p->retained_9 = 1;
             p->files_active = 0;
             p->active = 0;
-            rom_memcpy(nat_map_n64(p) + 12u, pfs, PFS_SIZE);
-            osPfsFreeBlocks(nat_map_n64(p) + 12u, nat_map_n64(p) + 120u);
+            pak_pfs_store(p, &pfs);
+            pak_free_blocks(p);
             for (i = 0; i < 16; i++) {
-                u32 entry = nat_map_n64(p) + 140u + 40u * (u32)i;
-                s32 e = osPfsFileState(nat_map_n64(p) + 12u, (u32)i, entry);
+                s32 e = pak_file_state(p, i);
 
                 if (e != 0) {
                     p->file_size[i] = 0;
@@ -363,8 +363,8 @@ void pp_pak_poll(s32 unused, s32 quiet)
                     note->file = (u8)i;
                     note->pages = (u32)(p->file_size[i] + 255) >> 8;
                     note->length = (u32)p->file_size[i];
-                    pak_str_decode(nat_map_n64(note) + 18u, entry + 14u, 16);
-                    pak_str_decode(nat_map_n64(note) + 53u, entry + 10u, 4);
+                    pp_pak_str_decode(note->name, p->file_text[i].game_name, 16);
+                    pp_pak_str_decode(note->ext_name + 1, p->file_text[i].ext_name, 4);
                     if (note->ext_name[1] != 0) {
                         note->ext_name[2] = 0;
                     }

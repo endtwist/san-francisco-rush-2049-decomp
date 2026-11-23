@@ -17,7 +17,28 @@
 
 enum { PFS_CHANNELS = 4 };                              /* controller ports; a channel outside 0..3 answers PFS_ERR_NOPACK */
 
-/* ---- the port (boot_pfs_rom.c) ---- */
+/* ---- the kernel port (boot_pfs_rom.c) ----
+ * The calls the controller code (boot_libultra.c) and the Controller Pak code (boot_pfs.c) make on the kernel and the hardware, on typed
+ * arguments: the emulated kernel's queues, the SI DMA and the clock are reached only here. A queue the game names by address has one
+ * typed object (kport_queue_of); the PIF block of the controller code is a typed 64-byte array. */
+OSMesgQueue *kport_queue_of(uint32_t address);          /* the typed object standing for the emulated queue at this address */
+uint32_t kport_queue_addr(const OSMesgQueue *mq);       /* ... and the address back (0: not a queue of the table) */
+void kport_si_queue_create(void);                       /* __osSiCreateAccessQueue: the SI access queue, one token */
+void kport_si_queue_take(void);                         /* the token (blocks) */
+void kport_si_queue_give(void);
+void kport_eeprom_queue_create(void);                   /* osContInit makes the eeprom timer queue (0x80037B08) */
+void kport_pif_mirror(const uint8_t pif[64]);           /* the controller PIF block (__osContPifRam) written through to its image */
+int32_t kport_si_dma(int dir, uint8_t pif[64]);         /* __osSiRawStartDma: dir 1 sends the block to the PIF, dir 0 gets the answers back */
+void kport_wait_si(OSMesgQueue *mq);                    /* osRecvMesg(mq, NULL, OS_MESG_BLOCK) on the SI event queue */
+uint64_t kport_get_time(void);                          /* osGetTime */
+uint32_t kport_count(void);                             /* osGetCount */
+void kport_set_compare(uint32_t value);                 /* __osSetCompare */
+void kport_send_mesg(OSMesgQueue *mq, uint32_t msg);    /* osSendMesg(mq, msg, OS_MESG_NOBLOCK) (a timer's message) */
+void kport_power_on_wait(uint64_t counts);              /* osContInit's wait for the 500 ms power-on deadline: a timer and a queue of the emulated kernel */
+OSMesgQueue *pfs_si_queue(void);                        /* the SI event queue the game's pak and controller code pass (0x80035458) */
+uint32_t pfs_queue_word(const OSMesgQueue *mq);         /* the word the game's OSPfs record keeps of it (its address; 0 for none) */
+OSMesgQueue *pfs_queue_from_word(uint32_t word);
+
 /* PIF buffers of the pak code: the Controller Pak command block, and one motor block per channel */
 enum { PFS_PIF_PAK = 0, PFS_PIF_MOTOR0 = 1 };           /* PFS_PIF_MOTOR0 + channel */
 void pfs_port_si_access_get(void);                      /* __osSiGetAccess */

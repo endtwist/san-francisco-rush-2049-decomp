@@ -29,10 +29,12 @@
 #include "native/nat_bounds.h"
 #include "audio/nat_frame.h"
 #include "native/nat_stage.h"
+#include "native/nat_buf.h"
 #include "rom_calls.h"
+#include "save/pak_pfs.h"
 s32 pp_pak_err_map(s32 error);
 
-extern void pak_error_box(u32 box, s32 mode, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6);   /* frontend/pak_error_box.c: the only target of pak_80144008.error_callback (nat_dispatch.h NAT_PAK_ERROR_TARGETS) */
+extern void pak_error_box_show(s32 port, s32 mode, s8 *flag_a, s8 *flag_b, u32 poll);   /* frontend/pak_error_box.c: the error callback (pak_80144008.error_callback) on typed flags */
 
 s32 pak_note_flush(PakNoteHandle *h, s32 mode);
 s32 pak_dirty_next(PakNoteHandle *h, u32 *len, u32 *off, u32 *ptr);
@@ -52,7 +54,8 @@ s32 pak_note_flush(PakNoteHandle *h, s32 mode)
 {
     PakNote *n;
     PakState *pk;
-    u32 *flags;
+    s8 retry = 0;       /* the flags the error box fills in: retry the write, quit */
+    s8 quit = 0;
     u32 len;
     u32 off;
     u32 ptr;
@@ -69,17 +72,18 @@ s32 pak_note_flush(PakNoteHandle *h, s32 mode)
     if (NAT_AT(pk->file_on, file) == 0) {
         return 1;
     }
-    flags = NAT_FRAME_SLOT(0x70, 0x60);
-    rom_osWritebackDCache(nat_peek_u32((u32)n->enabled), n->length);
     if (!pak_dirty_next(h, &len, &off, &ptr)) {
         NAT_AT(pk->file_on, file) = 0;
         pp_pak_port_dirty_refresh(port);
         return 1;
     }
     for (;;) {
-        rom_osWritebackDCache(ptr, len);
         for (;;) {
-            s32 e = osPfsReadWriteFile(nat_map_n64(pk) + 0xCu, (u32)file, 1, off, len, ptr);
+            NatWin window;
+            u8 *bytes = nat_win_open(&window, ptr, len);       /* the dirty range of the note image (a heap payload) */
+            s32 e = pak_file_transfer(pk, file, PFS_WRITE, (s32)off, (s32)len, bytes);
+
+            nat_win_close(&window);
 
             if (e == 0) {
                 break;
@@ -95,10 +99,10 @@ s32 pak_note_flush(PakNoteHandle *h, s32 mode)
                 }
                 nat_si_lock_give();
                 pak.error_port = (s8)port;
-                pak_error_box((u32)port, (s32)pk->status, 0, 0, nat_map_n64(flags) + 3u, nat_map_n64(flags) + 2u, 0);
+                pak_error_box_show(port, (s32)pk->status, &retry, &quit, 0);
                 pak.error_port = -1;
                 pak_lock_take();
-                if ((*flags & 0xFFu) != 0) {
+                if (retry != 0) {
                     continue;
                 }
             }
