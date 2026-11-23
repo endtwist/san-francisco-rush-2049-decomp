@@ -14,27 +14,19 @@
  * ROM: none (C helper)
  */
 #include "boot.h"
-#ifndef _WIN32
-#endif
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <zlib.h>
-#include "state.h"
-
-/* the native state (game/native/native_ser.c); weak: programs that link the boot code without it (the boot oracle) keep the mirror as the memory */
-__attribute__((weak)) void nat_attach(u8 *rdram, u8 *scratch);
-__attribute__((weak)) void nat_boot_import(void);
-__attribute__((weak)) void nat_attach_enable(void);
-__attribute__((weak)) void nat_res_write(void *dst, const void *src, u32 n);   /* game/native/nat_res_fill.c */
-__attribute__((weak)) u32 nat_res_log_addr(const void *p);
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_res.h"
 
 int boot_res_overlay;
 u32 boot_res_overlay_rom;
 
-#define OVL_A   0x8002B020u   /* front-end overlay ROM offset (boot data) */
-#define OVL_B   0x8002B024u   /* battle-HUD overlay ROM offset */
-
+/* the overlay ROM offsets of the boot data: the front-end overlay (gViewportOffsetXExtra[5].unk_0) and the battle-HUD overlay (.unk_4) */
+#define OVERLAY_A_ROM   (gViewportOffsetXExtra[5].unk_0)
+#define OVERLAY_B_ROM   (gViewportOffsetXExtra[5].unk_4)
 
 /* the access log's "who": current N64 thread + running port (static buffer:
  * one game thread runs at a time) */
@@ -65,16 +57,14 @@ int boot_res_open(const char *dir)
     return 0;
 }
 
-/* Cartridge bytes [off, off+n) of the entry into the game's block `at` names: the mirror before the native state is attached (power-on builds the
- * image the state is imported from; the boot code addresses it by N64 address, `put_res_boot`), the native state's view after. */
+/* Cartridge bytes [off, off+n) of the entry into the game's block `at` names (nat_res_write: the native state's view once it is attached; before, the
+ * power-on image the state is imported from, which the boot sections are written into by N64 address, `put_res_boot`). */
 static int put_res(const GcResEntry *e, u32 off, void *at, u32 n)
 {
     u8 *tmp = malloc(n ? n : 1);
     long got = gc_res_read(e, off, tmp, n);
-    if (got == (long)n) {
-        if (nat_res_write) nat_res_write(at, tmp, n);
-        else memcpy(at, tmp, n);
-    }
+    if (got == (long)n)
+        nat_res_write(at, tmp, n);
     free(tmp);
     return got == (long)n ? 0 : -1;
 }
@@ -135,18 +125,17 @@ int boot_res_power_on(void)
     guard_sections(seg->image, seg->vram, seg->vram);
     if (gc_guard_enabled())
         fprintf(stderr, "boot: code guard on (RUSH_GUARD_CODE): %ld bytes of boot code protected\n", gc_guard_protected_bytes());
-    pp_st_u32(0x80000300u, 1);
-    ST(g_osRomBase, 0xB0000000u);
-    ST(g_osMemSize, 0x00800000u);
-    /* The switch: the game's state is the native state of game/native. The image built above (the boot segment's data sections and the boot
-     * words) is imported into it once; from here on addresses go through the native state's address view and the mirror is only the residue
-     * (kernel objects, hardware words, heap bytes that are no record, display lists). */
-    if (nat_attach) {
-        pp_rt_init();
-        nat_attach(gc_rdram, pp_scratch);
-        nat_boot_import();
-        nat_attach_enable();
-    }
+    /* The switch: the game's state is the native state of game/native. The image built above (the boot segment's data sections) is imported into it
+     * once; from here on addresses go through the native state's address view and the mirror is only the residue (kernel objects, hardware words, heap
+     * bytes that are no record, display lists). */
+    pp_rt_init();
+    nat_attach(gc_rdram, pp_scratch);
+    nat_boot_import();
+    /* the boot information words the IPL3 leaves: osTvType 1 (NTSC), osRomBase 0xB0000000, osMemSize 8 MB */
+    unk_80000300 = 1;
+    osRomBase = 0xB0000000u;
+    osMemSize = 0x00800000u;
+    nat_attach_enable();
     return 0;
 }
 
@@ -167,7 +156,7 @@ long boot_res_load_code(u32 rom, u32 dst)
     }
     if (dst == 0x8038A400u) {
         boot_res_overlay_rom = rom;
-        boot_res_overlay = rom == pp_ld_u32(OVL_A) ? 1 : rom == pp_ld_u32(OVL_B) ? 2 : 0;
+        boot_res_overlay = rom == OVERLAY_A_ROM ? 1 : rom == OVERLAY_B_ROM ? 2 : 0;
     }
     boot_stats.inflates++;
     return im->size;
@@ -221,7 +210,7 @@ long boot_res_load_by_rom_n64(u32 rom, void *dst, u32 maxlen)
     long sz = res_entry_size(rom, maxlen, &e);
     if (sz < 0) return -1;
     if (dst && put_res(e, 0, dst, (u32)sz) != 0) return -1;
-    res_loaded(e, rom, sz, dst && nat_res_log_addr ? nat_res_log_addr(dst) : 0);
+    res_loaded(e, rom, sz, dst ? nat_res_log_addr(dst) : 0);
     return sz;
 }
 
@@ -253,11 +242,9 @@ int boot_res_pi_read(u32 rom, void *dst, u32 len)
 int boot_res_pi_read_n64(u32 rom, void *dst, u32 len)
 {
     u8 *bounce = malloc(len ? len : 1);
-    int rc = pi_read_logged(rom, bounce, len, nat_res_log_addr ? nat_res_log_addr(dst) : 0);
-    if (rc == 0) {
-        if (nat_res_write) nat_res_write(dst, bounce, len);
-        else memcpy(dst, bounce, len);
-    }
+    int rc = pi_read_logged(rom, bounce, len, nat_res_log_addr(dst));
+    if (rc == 0)
+        nat_res_write(dst, bounce, len);
     free(bounce);
     return rc;
 }

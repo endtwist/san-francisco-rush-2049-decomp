@@ -15,7 +15,6 @@
 #include "native/nat_buf.h"
 #include "native/loaders/nl_objs.h"
 #include "native/nat_search.h"
-#include "rom_calls.h"
 u8 *pp_strncpy(u8 *dest, const u8 *src, u32 n);
 s8 pp_res_slot_loaded_get(s32 arg0);
 

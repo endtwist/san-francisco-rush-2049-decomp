@@ -55,4 +55,20 @@ static inline void track_blob_set_word(u32 at, u32 value)
     nat_poke_u32(at, value);
 }
 
+/* stores a byte at any position of the blob (the other bytes of its word stay) */
+static inline void track_blob_put_u8(u32 at, u8 value)
+{
+    u32 word = at & ~3u;
+    u32 shift = (3u - (at & 3u)) * 8u;
+
+    nat_poke_u32(word, (nat_peek_u32(word) & ~(0xFFu << shift)) | ((u32)value << shift));
+}
+
+/* stores a big-endian halfword at any position of the blob */
+static inline void track_blob_put_s16(u32 at, s16 value)
+{
+    track_blob_put_u8(at, (u8)((u16)value >> 8));
+    track_blob_put_u8(at + 1u, (u8)value);
+}
+
 #endif
