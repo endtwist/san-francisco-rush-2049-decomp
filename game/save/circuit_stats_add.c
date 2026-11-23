@@ -21,12 +21,8 @@
  *
  * ROM: 0x800F43B8 (576 bytes)
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_profile_blk.h"
-#include "rom_calls.h"
 
 void pp_profile_circuit_commit(ProfileRef *handle, u8 kind);
 

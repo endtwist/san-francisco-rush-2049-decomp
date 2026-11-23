@@ -16,7 +16,6 @@
 #include "native/nat_idx.h"
 #include "native/nat_locks.h"
 
-#undef pad_init   /* rom_calls.h names every ROM function as a call macro; this file defines it */
 
 static void pad_pak_lock(void);
 static void pad_pak_unlock(void);

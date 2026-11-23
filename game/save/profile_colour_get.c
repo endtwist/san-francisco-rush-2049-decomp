@@ -7,7 +7,6 @@
  *
  * ROM: 0x800CDDE8 (80 bytes)
  */
-#include "native/types.h"
 #include "native/profile_types.h"
 
 u8 pp_profile_colour_get(const ProfileOwner *owner);

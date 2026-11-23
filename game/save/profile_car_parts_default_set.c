@@ -15,11 +15,8 @@
  *
  * ROM: 0x800C760C (440 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
 void pp_profile_car_part_set(ProfileRef *obj, u8 index, u8 field, s8 value);
 
 void pp_profile_car_parts_default_set(ProfileRef *p, s32 idx);

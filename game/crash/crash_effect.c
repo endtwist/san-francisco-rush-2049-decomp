@@ -23,27 +23,17 @@
  * The per-wheel arrays of the car records are runs of scalar members, checked below.
  */
 #include <stddef.h>
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_args.h"
 #include "native/nat_bounds.h"
 #include "native/nat_idx.h"
 #include "native/nat_pool.h"
 #include "native/loaders/nl_objs.h"
-#include "native/nat_stage.h"
-#include "rom_calls.h"
-#include "crash/crash.h"
-#undef scene_node_hide
 void scene_node_hide(s32 node, s32 mode, u32 views);
-#undef scene_node_show
 void scene_node_show(s32 node, s32 mode, u32 views);
 s32 scene_node_create(s32 id, void *object, s16 parent, s32 flags);
 void pp_car_wheel_fx_spawn(s16 idx, u32 type);
 void pp_scene_node_tex_set(s16 node_index, const NlTexture *texture, s32 word);
 PoolNode *pp_obj_pool_alloc(PoolHdr *pool);   /* objects/obj_pool_alloc.c */
 
-#undef crash_effect_spawn
 
 f32 pp_vec3_normalize(f32 *v);
 

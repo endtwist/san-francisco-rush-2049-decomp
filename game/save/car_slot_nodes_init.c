@@ -14,14 +14,8 @@
  * ROM: 0x800AF690 (436 bytes)
  * Native: the slot record is car_part_slots[slot] (CarPartSlot, the first six records) and the car game_car[slot]; the callback stored in the car is the ROM code address 0x80093B20 (a callback id until the callee is converted); a slot outside the six is a fault (NAT_AT).
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat_bounds.h"
 #include "render/car_native.h"
-#include "rom_calls.h"
-#undef scene_node_show
 void scene_node_show(s32 node, s32 mode, u32 views);
-#undef scene_node_hide
 void scene_node_hide(s32 node, s32 mode, u32 views);
 s32 scene_node_create_owned(s32 id, s16 layer, s16 parent, s32 flags, s16 row, s16 col, s32 dynamic);
 

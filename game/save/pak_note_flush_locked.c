@@ -12,13 +12,8 @@
  *
  * ROM: 0x800A2378 (396 bytes)
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_host.h"
 #include "native/nat_bounds.h"
-#include "audio/nat_frame.h"
-#include "rom_calls.h"
 s32 pak_note_flush(PakNoteHandle *h, s32 mode);
 
 s32 pak_note_flush_locked(PakNoteHandle *h, s32 mode);

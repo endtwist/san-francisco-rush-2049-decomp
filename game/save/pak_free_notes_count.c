@@ -7,7 +7,6 @@
  * ROM: 0x800A3518 (128 bytes)
  * Native: the 16 file entries of a port record are the extension member paks[port].file_size[k] (heap_types.spec: N64 stride 40 from +140); a port outside the four is a fault (NAT_AT).
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_bounds.h"
 

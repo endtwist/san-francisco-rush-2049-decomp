@@ -10,7 +10,6 @@
  */
 #include "input/pad_homes.h"
 
-#undef process_inputs   /* rom_calls.h names every ROM function as a call macro; this file defines it */
 
 void process_inputs(void);
 void pp_controller_poll(void);

@@ -20,10 +20,7 @@
  * ROM: 0x800014F0  bv_deadline_set
  * ROM: 0x8000153C  bv_deadline_add
  */
-#include "boot.h"
 #include "boot/boot_vi.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 void pp_viewport_setup(u32 tv, u32 mode, s32 w, s32 h);
 

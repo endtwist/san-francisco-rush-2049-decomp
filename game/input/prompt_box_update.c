@@ -15,14 +15,9 @@
  * input and prompt-box callees and sprintf (nat_sprintf) are direct calls. The queue lock is the font lock (nat_lock_take). A player outside the four is a
  * fault (NAT_AT).
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "native/nat_buf.h"
 #include "native/nat_str.h"
-#include "native/nat_stage.h"
-#include "native/nat_thunk.h"
 #include "native/nat_lock_ids.h"
 
 typedef s32 (*NatPromptPollFn)(void);

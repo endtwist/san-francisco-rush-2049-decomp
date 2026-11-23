@@ -10,7 +10,6 @@
  * ROM: 0x800DC120 (140 bytes)
  * Native: the bit buffer is code_bit_buffer.data (32 bytes, heap_types.spec) and the stream fields are code_bits.*; a bit past the buffer is a fault (NAT_AT).
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_bounds.h"
 

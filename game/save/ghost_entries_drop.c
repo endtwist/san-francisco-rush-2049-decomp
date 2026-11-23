@@ -14,12 +14,8 @@
  * ghost_refs_b). A player's handle word (handle_48) holds the node's N64 address. A node without an object is a fault (the original read low memory).
  * This is the completion callback of a note object (PakNote.func); pak_note_delete and pak_notes_close_all call it through the registry.
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_list.h"
-#include "rom_calls.h"
 void pp_records_remove_owner(const void *owner);
 
 void pp_ghost_entries_drop(u32 identifier);

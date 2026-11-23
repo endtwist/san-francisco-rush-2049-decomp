@@ -32,7 +32,6 @@
 #include "native/nat_idx.h"
 #include "native/nat_locks.h"
 
-#undef rumble_thread_main   /* rom_calls.h names every ROM function as a call macro; this file defines it */
 
 static void rumble_pak_queue_init(void);
 static void rumble_pak_lock(void);

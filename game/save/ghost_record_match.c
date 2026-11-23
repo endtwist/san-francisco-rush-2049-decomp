@@ -24,9 +24,7 @@
  *
  * ROM: 0x800F0F44 (464 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 
 void pp_ghost_record_match(s32 idx);

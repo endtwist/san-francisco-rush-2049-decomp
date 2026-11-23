@@ -16,7 +16,6 @@
 #include "native/nat_idx.h"
 #include "native/types.h"
 
-#undef ctrl_map_entry_valid   /* rom_calls.h names every ROM function as a call macro; this file defines it */
 
 typedef struct ControlRows {
     s8 b[50];   /* row r, entry k at b[10 * r + k]: the binding kind of each of the ten slots */

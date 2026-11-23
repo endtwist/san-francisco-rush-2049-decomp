@@ -16,13 +16,8 @@
  *
  * ROM: 0x800A21A4 (468 bytes)
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_host.h"
 #include "native/nat_bounds.h"
-#include "audio/nat_frame.h"
-#include "rom_calls.h"
 s32 pak_note_flush(PakNoteHandle *h, s32 mode);
 
 s32 pp_pak_port_flush(s32 index, s32 mode);

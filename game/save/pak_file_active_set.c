@@ -13,9 +13,7 @@
  *
  * ROM: 0x800A3424 (228 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 
 void pp_pak_file_active_set(PakNoteHandle *handle, s32 active);

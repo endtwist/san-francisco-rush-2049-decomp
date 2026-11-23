@@ -19,7 +19,6 @@
 void pp_player_mode_set(s32 player, s32 value);
 void pp_player_state_set(s32 player, s32 value);
 
-#undef input_init   /* rom_calls.h names every ROM function as a call macro; this file defines it */
 
 void pp_controller_poll(void);
 void pp_input_init(void);

@@ -24,13 +24,8 @@
  *
  * ROM: 0x800F45F8 (900 bytes)
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_profile_blk.h"
-#include "native/nat_thunk.h"
-#include "rom_calls.h"
 #include "modes/modes.h"
 
 void pp_circuit_stats_add(void);

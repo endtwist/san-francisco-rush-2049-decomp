@@ -7,11 +7,8 @@
  * ROM: 0x800A3724 (88 bytes)
  * Native: the port record is paks[port] (a port outside the four is a fault); every member of it (the 772 bytes) is cleared with memset, byte 5 (retained_5) is kept.
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
 
 void pp_pak_state_reset(u8 port);
 

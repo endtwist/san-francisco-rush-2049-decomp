@@ -20,10 +20,7 @@
  * ROM: 0x803ADDA8  fe_menu_draw_3d
  * ROM: 0x803AE1C0  fe_menu_draw
  */
-#include "boot.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_buf.h"
 #include "native/nat_str.h"
 #include "native/nat_bounds.h"
 #include "render/rdl_text.h"

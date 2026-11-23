@@ -38,14 +38,10 @@
  * dc-direct: 0x80000950=boot/boot_sched.c, 0x80000ACC=boot/boot_sched.c, 0x80000BA4=boot/boot_sched.c, 0x80000C54=boot/boot_sched.c, 0x80000D6C=boot/boot_sched.c, 0x80000E20=boot/boot_sched.c, 0x80000F88=boot/boot_sched.c, 0x80000FE8=boot/boot_sched.c, 0x80000880=boot/boot_sched.c, 0x80000780=boot/boot_sched.c, 0x80001D60=boot/boot_sched.c
  */
 #include <stddef.h>
-#include "boot.h"
 #include "boot/boot_vi.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_args.h"
 #include "native/nat_bounds.h"
 #include "native/nat_hw.h"
-#include "native/nat_platform.h"
 
 void bs_create_scheduler(OSSched *sc, void *stack, s32 pri, u32 mode, u32 fields);
 void osScAddClient(OSSched *sc, OSScClient *client, OSMesgQueue *queue);

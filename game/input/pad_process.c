@@ -21,7 +21,6 @@
 #include "native/types.h"
 #include "native/nat_lock_ids.h"
 
-#undef pad_process   /* rom_calls.h names every ROM function as a call macro; this file defines it */
 
 void pp_input_init(void);
 void pp_pad_process(void);

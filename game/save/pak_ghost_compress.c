@@ -23,15 +23,9 @@
  * ident_b / score. `track_index` indexes the six-entry table track_time_limit (a track beyond it, which read the next words in the original,
  * is a fault). arg1 is the byte that receives the block's size in 256-byte pages.
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_host.h"
 #include "native/nat_bounds.h"
-#include "native/nat_buf.h"
 #include "native/nat_ghost.h"
-#include "native/nat_thunk.h"
-#include "native/nat_stage.h"
 u32 pp_heap_alloc_top(Heap *heap, u32 size);
 void heap_free(void *payload, s32 tag);
 u32 pp_pak_block_checksum(const u8 *data, u32 size);

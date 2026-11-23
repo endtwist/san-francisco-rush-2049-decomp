@@ -11,13 +11,8 @@
  * address `func`, called through the registry: ghost_entries_drop; the image is the member `enabled`, the N64 address of a heap payload). The callees take
  * N64 addresses (nat_map_n64). A port outside the four lists is a fault (NAT_AT); the next handle is read before the callback runs, as the original did.
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_host.h"
 #include "native/nat_list.h"
 #include "native/nat_bounds.h"
-#include "native/nat_stage.h"
 void pak_note_image_drop(PakNote *note);   /* save/pak_note_image_free.c */
 
 extern void pp_ghost_entries_drop(u32 identifier);   /* save/ghost_entries_drop.c: the only target of PakNote.func (nat_dispatch.h NAT_PAK_NOTE_TARGETS) */

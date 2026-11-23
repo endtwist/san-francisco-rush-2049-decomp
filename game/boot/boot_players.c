@@ -43,9 +43,7 @@
  * ROM: 0x80396EE8  fe_players_other_in_car
  */
 #include <string.h>
-#include "boot.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 
 /* the callees (native, typed) */

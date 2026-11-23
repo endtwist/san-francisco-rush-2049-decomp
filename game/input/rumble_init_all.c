@@ -16,7 +16,6 @@
 #include "native/nat_locks.h"
 #include "save/pak_pfs.h"
 
-#undef rumble_init_all   /* rom_calls.h names every ROM function as a call macro; this file defines it */
 
 static void rumble_pak_lock(void);
 void pp_rumble_init_all(void);

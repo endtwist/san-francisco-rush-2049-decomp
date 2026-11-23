@@ -8,12 +8,8 @@
  * ROM: 0x800A2D0C (56 bytes)
  * Native: the note handle is a PakNoteHandle (heap_types.spec); the list insertion is the callee list_insert_before, which still takes N64 addresses (nat_map_n64) until it is converted. A port outside the four is a fault (NAT_AT).
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_list.h"
-#include "rom_calls.h"
 
 void pp_pak_note_link(s32 arg0, PakNoteHandle *arg1);
 

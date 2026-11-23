@@ -21,13 +21,8 @@
  * ROM: 0x800AD650 (228 bytes)  trk_poly_mat
  */
 #include <stdlib.h>
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "native/nat_thunk_b6.h"
-#include "native/nat_thunk_buf.h"
-#include "rom_calls.h"
 
 /* one vertex of the collision data: three s16 and the u16 that holds the low five bits of each coordinate */
 typedef struct TrkVert { s16 x, y, z; u16 w; } TrkVert;

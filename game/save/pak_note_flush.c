@@ -22,13 +22,8 @@
  *
  * ROM: 0x800A1F18 (652 bytes)
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_host.h"
 #include "native/nat_bounds.h"
-#include "audio/nat_frame.h"
-#include "native/nat_stage.h"
 #include "native/nat_buf.h"
 #include "save/pak_pfs.h"
 s32 pp_pak_err_map(s32 error);

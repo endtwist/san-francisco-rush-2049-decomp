@@ -22,19 +22,13 @@
  *
  * ROM: 0x800AF06C (1200 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bits.h"
 #include "native/nat_bounds.h"
-#include "native/nat_thunk.h"
-#include "rom_calls.h"
 s32 pp_voice_play_3d(const f32 *pos, u32 a1, f32 volume, f32 a3, f32 x, f32 y, u32 index, u32 other, u32 value, u8 mode);
 s32 scene_node_create(s32 id, void *object, s16 parent, s32 flags);
-#undef scene_node_free
 void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
 EffectNode * effect_node_alloc(void);
-#undef mat3_copy
 void mat3_copy(const f32 *src, f32 *dst);
 void pp_car_explosion_spawn(s16 car);
 

@@ -16,14 +16,9 @@
  * forces are members of the car. impact_point_record, pp_impact_state_reset, pp_snd_start_cmd and pp_snd_free are direct calls of the
  * converted functions. The random pitch advances the shared seed once per sound, as the original does.
  */
-#include "pp_rt.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
-#include "input/input.h"
-#undef car_impact_feedback   /* rom_calls.h names every ROM function as a call macro; this file defines it, and calls impact_point_record directly */
 
 u32 pp_snd_start_cmd(u32 index, u32 other, u32 value, u8 mode, f32 x, f32 y, f32 z);
 void pp_snd_free(s32 h);

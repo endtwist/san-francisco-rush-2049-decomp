@@ -10,10 +10,8 @@
  * ROM: 0x800A501C (240 bytes)
  * Native: the resource slot is res_slots[v] (ResSlot: the generated members of the block plus f0, loaded, mode and type, heap_types.spec); a slot outside the 64 is a fault (NAT_AT).
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
 void pp_res_debug_hook(s32 arg0, s32 arg1, s32 arg2);
 void pp_res_slot_type_init(s32 arg0);
 void pp_res_load(s32 index);

@@ -35,15 +35,10 @@
  *
  * ROM: 0x800A377C (3200 bytes)
  */
-#include "pp_rt.h"
-#include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "audio/nat_frame.h"
-#include "native/nat_stage.h"
 #include "native/nat_locks.h"
 #include "native/nat_list.h"
-#include "rom_calls.h"
 #include "save/pak_pfs.h"
 void pp_pak_lock(void);
 s32 pp_pak_err_map(s32 error);

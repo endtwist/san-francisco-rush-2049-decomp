@@ -10,7 +10,6 @@
  * ROM: 0x800A1BB4 (184 bytes)
  * Native: the port record is paks[port] (file_on[] is the extension member of the 16 file entries); the note list is pak_note_lists[port].head, a chain of PakNoteHandle -> PakNote (heap_types.spec); a port or a file index out of range is a fault (NAT_AT).
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_bounds.h"
 

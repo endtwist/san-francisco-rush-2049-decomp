@@ -19,13 +19,9 @@
  *
  * ROM: 0x800C7EC8 (628 bytes)
  */
-#include "pp_rt.h"
-#include "native/types.h"
 #include "save/pak_note_cb.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_language.h"
-#include "native/nat_stage.h"
 #include "native/nat_str.h"
 #include "native/nat_list.h"
 s32 pp_profile_option_get(ProfileRef *owner, u8 selector);

@@ -9,7 +9,6 @@
 #include "native/nat_idx.h"
 #include "native/types.h"
 
-#undef frame_callbacks_run   /* rom_calls.h names every ROM function as a call macro; this file defines it */
 
 typedef void (*FrameCallbackFn)(void);
 

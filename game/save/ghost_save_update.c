@@ -19,12 +19,8 @@
  *
  * ROM: 0x800F1930 (980 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "native/nat_stage.h"
-#include "rom_calls.h"
 void pp_results_screen_mode_set(s32 mode);
 void pp_ghost_record_match(s32 idx);
 

@@ -24,9 +24,7 @@
  * ROM: 0x803993EC  fe_mode_animate
  * ROM: 0x80399D10  fe_mode_screen
  */
-#include "boot.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 
 #define MODES 7              /* mode_records[0 .. 6]: the modes */

@@ -12,9 +12,6 @@
  * fault (NAT_AT). The free of the image under the heap lock is pak_note_image_drop, the one routine the note delete, the close of a port's
  * notes and the failed read of a note share.
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_host.h"
 #include "native/nat_bounds.h"
 

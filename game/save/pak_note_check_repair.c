@@ -29,7 +29,6 @@
 #include "native/types.h"
 #include "native/nat_str.h"
 void pak_note_delete(PakNoteHandle *node);
-#undef pak_note_check_repair   /* rom_calls.h: the registry call macro of this function */
 void pp_pak_note_mark_dirty(PakNoteHandle *h, const void *range, u32 size);
 void pp_profile_option_set(ProfileRef *handle, u8 selector, s8 value);
 void pp_profile_controls_default(s8 *controls);
