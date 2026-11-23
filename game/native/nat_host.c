@@ -180,7 +180,7 @@ void nat_heap_free_locked(void *payload)
 {
     OSMesgQueue *q = nat_heap_lock();
     osRecvMesg(q, NULL, OS_MESG_BLOCK);
-    nat_heap_free(nat_map_n64(payload), 0);      /* the allocator answers in the addresses it hands out until the heap contract types it */
+    nat_heap_free(payload, 0);
     osSendMesg(q, NULL, OS_MESG_NOBLOCK);
 }
 

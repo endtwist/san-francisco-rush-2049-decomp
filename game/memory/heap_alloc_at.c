@@ -15,29 +15,27 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_host.h"
-#include "rom_calls.h"
-#undef heap_block_alloc
-#undef heap_init
 
-u32 heap_alloc_at(u32 addr, u32 size);
+void *heap_alloc_at(void *at, u32 size);
 
 Block *heap_block_new(u32 n64, Block *next, Block *prev, u32 size, int used, void *owner, s32 tag);   /* heap_block_alloc.c */
-Heap *pp_heap_find(u32 address);   /* heap_find.c */
+Heap *pp_heap_find(const void *payload);   /* heap_find.c */
 
-/* heap_alloc_at @ 0x800A0FDC: a used block whose payload starts at addr. Takes the heap lock (0x80152770) around the work. */
-u32 heap_alloc_at(u32 addr, u32 size)
+/* heap_alloc_at @ 0x800A0FDC: a used block whose payload starts at `at` (the address of the claim: an overlay's load address). Takes the
+ * heap lock (0x80152770) around the work. Returns the payload of the block. */
+void *heap_alloc_at(void *at, u32 size)
 {
     Heap *heap;
     Block *b;
-    u32 result;
+    u32 addr = nat_map_n64(at);
+    void *result;
     nat_heap_lock_take();
-    heap = pp_heap_find(addr);
+    heap = pp_heap_find(at);
     size = (size + 31) & ~31u;
     for (b = heap->first; b != NULL; b = b->next)
         if (addr >= nat_obj_n64(b) && (b->next == NULL || addr < nat_obj_n64(b->next)))
             break;
-    result = nat_obj_n64(b) + 32;
-    if (addr != result) {
+    if (addr != nat_obj_n64(b) + 32) {
         /* the new block starts at addr - 32, inside b */
         u32 header = addr - 32;
         u32 before = addr - nat_obj_n64(b) - 32;
@@ -62,7 +60,6 @@ u32 heap_alloc_at(u32 addr, u32 size)
             bprev->size += before;
         }
         b = n;
-        result = nat_obj_n64(b) + 32;
     }
     if (b->size - size >= 64) {
         Block *n = heap_block_new(nat_obj_n64(b) + size + 32, b->next, b, b->size - size - 32, 0, NULL, 0);
@@ -76,6 +73,7 @@ u32 heap_alloc_at(u32 addr, u32 size)
     b->owner = NULL;
     b->used = 1;
     b->tag = 0;
+    result = nat_heap_block_payload(b);
     nat_heap_lock_give();
     return result;
 }
@@ -83,7 +81,7 @@ u32 heap_alloc_at(u32 addr, u32 size)
 PPRet pp_thunk_heap_alloc_at(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
-    r.i = heap_alloc_at(a[0].v.i, a[1].v.i);
+    r.i = nat_map_n64(heap_alloc_at(nat_map_host(a[0].v.i), a[1].v.i));
     return r;
 }
 const PPPortInfo pp_info_heap_alloc_at = { "heap_alloc_at", 0x800A0FDCu, "ii", 'i', 32, pp_thunk_heap_alloc_at, 'g' };

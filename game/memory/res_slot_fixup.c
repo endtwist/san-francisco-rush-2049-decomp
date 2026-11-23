@@ -114,7 +114,7 @@ void pp_res_slot_fixup(s32 slot, s32 first)
             src = res_word(r->p0C);
         else
             src = r->p0C;
-        nat_res_typed_forget(src, nat_heap_block_size(src));     /* objects of an earlier resource that stood on this block are gone: the words below are the block's own */
+        nat_res_typed_forget(src, nat_heap_block_size(nat_map_host(src)));     /* objects of an earlier resource that stood on this block are gone: the words below are the block's own */
         if (first != 0) {
             pp_res_chunks_init(&ctx, src);
         } else {
@@ -163,7 +163,7 @@ void pp_res_slot_fixup(s32 slot, s32 first)
         {
             /* the switch: the tables name the loader's records (NlModel, NlTexture, NlPalette), made from the file at the block's address with the flags above;
              * the words of the block stay what the loops above made them */
-            const NlObjs *typed = nat_res_typed_attach(slot, (s32)r->type, (s32)NAT_AT(arr_80123564, r->type), src, nat_heap_block_size(src), flags,
+            const NlObjs *typed = nat_res_typed_attach(slot, (s32)r->type, (s32)NAT_AT(arr_80123564, r->type), src, nat_heap_block_size(nat_map_host(src)), flags,
                                                        first != 0 ? mirror_b.unk_0_0 != 0 : r->mode != 0, first != 0);
             if (typed != NULL) {
                 if (typed->models != NULL)

@@ -22,39 +22,52 @@ void nat_heap_free_hook_add(void (*fn)(u32 addr, u32 size))
     free_hooks[nfree_hooks++] = fn;
 }
 
-static u32 n64of(const void *o) { return nat_obj_n64(o); }
+/* the N64 address a block header stands at: the heap hands out N64 addresses, so a block's place in the address space is part of its state */
+static u32 block_n64(const Block *b) { return nat_obj_n64(b); }
+
+/* the N64 address of a payload pointer or of a handle slot pointer (the heap lookups work on the address space) */
+static u32 payload_n64(const void *p) { return nat_map_n64(p); }
+
+void *nat_heap_block_payload(const Block *b) { return nat_map_host(block_n64(b) + 32); }
 
 Heap *nat_heap_at(u32 heap_n64) { return (Heap *)nat_obj_at(NAT_SID_Heap, heap_n64); }
-u32 nat_heap_n64(const Heap *h) { return n64of(h); }
+u32 nat_heap_n64(const Heap *h) { return nat_obj_n64(h); }
 
 Heap *nat_heap_default(void)
 {
-    u32 a = nat_peek_u32(NAT_DEFAULT_HEAP_PTR);
+    u32 a = heap.default_heap;
     return a ? nat_heap_at(a) : NULL;
 }
 
-/* heap_find @ 0x80095F8C: the last heap on the chain whose [first block, end) holds addr */
-Heap *nat_heap_find(u32 addr)
+/* heap_find @ 0x80095F8C: the last heap on the chain whose [first block, end) holds the payload */
+Heap *nat_heap_find(const void *payload)
 {
+    u32 addr = payload_n64(payload);
     Heap *found = NULL;
     for (Heap *h = nat_heap_default(); h; h = h->next)
-        if (addr >= n64of(h->first) && addr < h->end) found = h;
+        if (addr >= block_n64(h->first) && addr < h->end) found = h;
     return found;
 }
 
-/* heap_block_find @ 0x80095EF4 */
-Block *nat_heap_block_find(Heap *h, u32 addr, s32 tag)
+/* heap_block_find @ 0x80095EF4. A handle table is {count, slots, next}: the first is the heap header's own members, a later one is a
+ * 12-byte heap block (read as N64 words). A payload inside a table's slot array is a handle: the payload is the word in the slot. */
+Block *nat_heap_block_find(Heap *h, const void *payload, s32 tag)
 {
-    u32 p = n64of(h) + 24;                              /* Heap.tbl: {count, slots, next} */
+    u32 addr = payload_n64(payload);
+    u32 count = (u32)h->tbl_count;
+    u32 slots = h->tbl_slots ? payload_n64(h->tbl_slots) : 0;
+    u32 next = h->tbl_next ? payload_n64(h->tbl_next) : 0;
     for (;;) {
-        u32 base = nat_peek_u32(p + 4);
-        if (p == 0 || base == 0) break;
-        if (addr >= base && addr < base + (u32)nat_peek_u32(p) * 4u) { addr = nat_peek_u32(addr); break; }
-        p = nat_peek_u32(p + 8);
+        if (slots == 0) break;
+        if (addr >= slots && addr < slots + count * 4u) { addr = nat_peek_u32(addr); break; }
+        if (next == 0) break;
+        count = nat_peek_u32(next);
+        slots = nat_peek_u32(next + 4);
+        next = nat_peek_u32(next + 8);
     }
     Block *b = h->first;
     while (b) {
-        if (tag != b->tag || addr < n64of(b) || (b->next && addr >= n64of(b->next))) b = b->next;
+        if (tag != b->tag || addr < block_n64(b) || (b->next && addr >= block_n64(b->next))) b = b->next;
         else break;
     }
     return b;
@@ -74,8 +87,8 @@ static Block *new_block(u32 n64, Block *next, Block *prev, u32 size, int used, v
     return n;
 }
 
-/* the first-fit step of heap_alloc / heap_init (heap_block_alloc @ 0x80097384) */
-static u32 block_alloc(Heap *heap, u32 size, u32 owner, s32 tag)
+/* the first-fit step of heap_alloc / heap_init (heap_block_alloc @ 0x80097384): the block now in use; `owner` is the handle slot (NULL: none) */
+static Block *block_alloc(Heap *heap, u32 size, void *owner, s32 tag)
 {
     size = (size + 31) & ~31u;
     Block *b;
@@ -83,18 +96,18 @@ static u32 block_alloc(Heap *heap, u32 size, u32 owner, s32 tag)
         if (!b->used && b->size >= size) break;
     if (!b) pp_fault("nat_heap: no free block large enough", size);
     if (b->size - size >= 64) {
-        Block *n = new_block(n64of(b) + size + 32, b->next, b, b->size - size - 32, 0, NULL, 0);
+        Block *n = new_block(block_n64(b) + size + 32, b->next, b, b->size - size - 32, 0, NULL, 0);
         if (n->next) n->next->prev = n; else heap->last = n;
         b->next = n;
         b->size = size;
     }
     b->used = 1;
-    b->owner = owner ? nat_map_host(owner) : NULL;
+    b->owner = owner;
     b->tag = (s8)tag;
-    return n64of(b) + 32;
+    return b;
 }
 
-u32 nat_heap_alloc(Heap *h, u32 size) { return block_alloc(h ? h : nat_heap_default(), size, 0, 0); }
+u32 nat_heap_alloc(Heap *h, u32 size) { return block_n64(block_alloc(h ? h : nat_heap_default(), size, NULL, 0)) + 32; }
 
 /* heap_alloc_top @ 0x800CC3C0: the first free block that fits, searched from the end, carved from its high end */
 u32 nat_heap_alloc_top(Heap *heap, u32 size)
@@ -107,7 +120,7 @@ u32 nat_heap_alloc_top(Heap *heap, u32 size)
     if (!b) pp_fault("nat_heap: no free block large enough (top)", size);
     u32 bs = b->size;
     if (bs - size >= 64) {
-        Block *n = new_block(n64of(b) + bs - size, b->next, b, size, 1, NULL, 0);
+        Block *n = new_block(block_n64(b) + bs - size, b->next, b, size, 1, NULL, 0);
         if (n->next) n->next->prev = n; else heap->last = n;
         b->next = n;
         b->size = bs - size - 32;
@@ -117,25 +130,24 @@ u32 nat_heap_alloc_top(Heap *heap, u32 size)
         b->used = 1;
         b->tag = 0;
     }
-    return n64of(b) + 32;
+    return block_n64(b) + 32;
 }
 
-/* heap_alloc_at @ 0x800A0FDC: a used block whose payload starts at addr */
-u32 nat_heap_alloc_at(u32 addr, u32 size)
+/* heap_alloc_at @ 0x800A0FDC: a used block whose payload starts at `at` */
+void *nat_heap_alloc_at(void *at, u32 size)
 {
-    Heap *heap = nat_heap_find(addr);
+    u32 addr = payload_n64(at);
+    Heap *heap = nat_heap_find(at);
     size = (size + 31) & ~31u;
     Block *b;
     for (b = heap->first; b; b = b->next)
-        if (addr >= n64of(b) && (!b->next || addr < n64of(b->next))) break;
-    u32 result = n64of(b) + 32;
-    if (addr != result) {
-        u32 bn = addr - 32;
-        u32 before = addr - n64of(b) - 32;
+        if (addr >= block_n64(b) && (!b->next || addr < block_n64(b->next))) break;
+    if (addr != block_n64(b) + 32) {
+        u32 before = addr - block_n64(b) - 32;
         u32 bsize = b->size;
         Block *bnext = b->next, *bprev = b->prev;
         if (before < 64) nat_obj_free(b);                /* the new header overwrites part of the old one: the gap joins the block in front */
-        Block *n = new_block(bn, bnext, NULL, bsize - before, 1, NULL, 0);
+        Block *n = new_block(addr - 32, bnext, NULL, bsize - before, 1, NULL, 0);
         if (n->next) n->next->prev = n; else heap->last = n;
         if (before >= 64) {
             n->prev = b;
@@ -147,10 +159,9 @@ u32 nat_heap_alloc_at(u32 addr, u32 size)
             bprev->size += before;
         }
         b = n;
-        result = n64of(b) + 32;
     }
     if (b->size - size >= 64) {
-        Block *n = new_block(n64of(b) + size + 32, b->next, b, b->size - size - 32, 0, NULL, 0);
+        Block *n = new_block(block_n64(b) + size + 32, b->next, b, b->size - size - 32, 0, NULL, 0);
         if (n->next) n->next->prev = n; else heap->last = n;
         b->next = n;
         b->size = size;
@@ -158,19 +169,34 @@ u32 nat_heap_alloc_at(u32 addr, u32 size)
     b->owner = NULL;
     b->used = 1;
     b->tag = 0;
-    return result;
+    return nat_heap_block_payload(b);
+}
+
+/* memmove of the payload of one block over another (heap_compact, heap_block_relocate; sizes are multiples of 32): the words of the state, read and
+ * written as the game reads them, in the order that is safe for the overlap */
+void nat_heap_payload_move(void *dst, const void *src, u32 size)
+{
+    u32 to = payload_n64(dst);
+    u32 from = payload_n64(src);
+    u32 words = size >> 2;
+
+    if (to <= from) {
+        for (u32 i = 0; i < words; i++) nat_poke_u32(to + 4 * i, nat_peek_u32(from + 4 * i));
+    } else {
+        for (u32 i = words; i-- > 0;) nat_poke_u32(to + 4 * i, nat_peek_u32(from + 4 * i));
+    }
 }
 
 /* heap_free @ 0x80095FD8: free and merge with free neighbours (the poison fill of the payload is not state) */
-void nat_heap_free(u32 addr, s32 tag)
+void nat_heap_free(void *payload, s32 tag)
 {
-    Heap *heap = nat_heap_find(addr);
-    Block *block = nat_heap_block_find(heap, addr, tag);
-    if (!block) pp_fault("nat_heap_free: no such block", addr);
+    Heap *heap = nat_heap_find(payload);
+    Block *block = nat_heap_block_find(heap, payload, tag);
+    if (!block) pp_fault("nat_heap_free: no such block", payload_n64(payload));
     for (unsigned i = 0; i < nfree_hooks; i++) {
-        free_hooks[i](n64of(block) + 32, block->size);
+        free_hooks[i](block_n64(block) + 32, block->size);
     }
-    if (block->owner) nat_poke_u32(nat_map_n64(block->owner), 0);
+    if (block->owner) nat_poke_u32(payload_n64(block->owner), 0);
     Block *next = block->next;
     if (next && !next->used) {
         block->next = next->next;
@@ -192,10 +218,10 @@ void nat_heap_free(u32 addr, s32 tag)
 }
 
 /* heap_block_size @ 0x8009731C */
-u32 nat_heap_block_size(u32 addr)
+u32 nat_heap_block_size(const void *payload)
 {
-    Heap *h = nat_heap_find(addr);
-    return nat_heap_block_find(h, addr, 0)->size;
+    Heap *h = nat_heap_find(payload);
+    return nat_heap_block_find(h, payload, 0)->size;
 }
 
 /* heap_init @ 0x800E7B44 */
@@ -212,9 +238,9 @@ Heap *nat_heap_init(u32 heap_n64, u32 end_n64, u16 count, u16 a)
     h->max_handles = a;
     h->tbl_next = NULL;
     if (count > 0) {
-        u32 slots = block_alloc(h, (u32)count * 4, 0, 1);
-        h->tbl_slots = nat_map_host(slots);
-        for (u32 i = 0; i < (u32)count; i++) nat_poke_u32(slots + 4 * i, 0);
+        void *slots = nat_heap_block_payload(block_alloc(h, (u32)count * 4, NULL, 1));
+        h->tbl_slots = slots;
+        for (u32 i = 0; i < (u32)count; i++) nat_poke_u32(payload_n64(slots) + 4 * i, 0);
     } else {
         h->tbl_slots = NULL;
     }

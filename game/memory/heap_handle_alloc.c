@@ -23,14 +23,9 @@
 #include "native/types.h"
 #include "native/nat_heap.h"
 #include "native/nat_lock_ids.h"
-#include "rom_calls.h"
 #include "native/nat.h"
-#undef heap_free     /* rom_calls.h names the registry calls; these files define the functions */
-#undef heap_block_alloc
-#undef heap_alloc_at
-#undef heap_init
 
-u32 heap_block_alloc(Heap *heap, u32 size, void *owner, s32 tag);
+void *heap_block_alloc(Heap *heap, u32 size, void *owner, s32 tag);
 u32 pp_heap_handle_alloc(Heap *heap, u32 size);
 
 /* A handle table is {count, slots, next}. `t` is 0 for the first table (the heap header's members) or the N64 address of a later one. */
@@ -49,12 +44,15 @@ static u32 tbl_next(const Heap *h, u32 t)
     return t ? nat_peek_u32(t + 8) : (h->tbl_next ? nat_map_n64(h->tbl_next) : 0);
 }
 
-/* A new slot array of max_handles zeroed words, in a heap block of tag 1. */
-static u32 slots_new(Heap *h)
+/* A new slot array of max_handles zeroed words, in a heap block of tag 1: the array's payload. */
+static void *slots_new(Heap *h)
 {
-    u32 slots = heap_block_alloc(h, (u32)(h->max_handles * 4), NULL, 1);
+    void *slots = heap_block_alloc(h, (u32)(h->max_handles * 4), NULL, 1);
+    u32 first = nat_map_n64(slots);
+    u32 i;
 
-    rom_memset(slots, 0, h->max_handles * 4);
+    for (i = 0; i < (u32)h->max_handles; i++)
+        nat_poke_u32(first + 4 * i, 0);
     return slots;
 }
 
@@ -72,7 +70,7 @@ u32 pp_heap_handle_alloc(Heap *heap, u32 size)
     h = heap ? heap : nat_heap_default();
     if (h->tbl_slots == NULL) {
         h->tbl_count = h->max_handles;
-        h->tbl_slots = nat_map_host(slots_new(h));
+        h->tbl_slots = slots_new(h);
         h->tbl_next = NULL;
     }
     for (;;) {
@@ -85,21 +83,20 @@ u32 pp_heap_handle_alloc(Heap *heap, u32 size)
         if (i < count)
             break;
         if (tbl_next(h, t) == 0) {
-            u32 next = heap_block_alloc(h, 12, NULL, 1);
-            u32 slots;
+            void *table = heap_block_alloc(h, 12, NULL, 1);
+            u32 next = nat_map_n64(table);
 
             if (t == 0)
-                h->tbl_next = nat_map_host(next);
+                h->tbl_next = table;
             else
                 nat_poke_u32(t + 8, next);
             nat_poke_u32(next + 0, h->max_handles);
-            slots = slots_new(h);
-            nat_poke_u32(next + 4, slots);
+            nat_poke_u32(next + 4, nat_map_n64(slots_new(h)));
             nat_poke_u32(next + 8, 0);
         }
         t = tbl_next(h, t);
     }
-    nat_poke_u32(slot, heap_block_alloc(h, size, nat_map_host(slot), 0));
+    nat_poke_u32(slot, nat_map_n64(heap_block_alloc(h, size, nat_map_host(slot), 0)));
     nat_lock_give(NAT_LOCK_HEAP);
     return slot;
 }

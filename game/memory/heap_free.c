@@ -15,24 +15,22 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_heap.h"
-#include "rom_calls.h"
-#undef heap_block_alloc
-#undef heap_init
 
-void heap_free(u32 address, s32 tag);
+void heap_free(void *payload, s32 tag);
 
-Heap *pp_heap_find(u32 address);   /* heap_find.c */
-Block *heap_block_find(Heap *heap, u32 addr, s32 tag);   /* heap_block_find.c */
+Heap *pp_heap_find(const void *payload);   /* heap_find.c */
+Block *heap_block_find(Heap *heap, const void *payload, s32 tag);   /* heap_block_find.c */
+void heap_poison_range(void *bytes, u32 size);   /* heap_poison.c */
 
-/* heap_free @ 0x80095FD8: free the block of the tag that holds `address` and merge it with free neighbours. The poison fill of
- * the freed bytes stays a call (heap_poison): the bytes of a freed payload are not state. */
-void heap_free(u32 address, s32 tag)
+/* heap_free @ 0x80095FD8: free the block of the tag that holds `payload` and merge it with free neighbours. The poison fill of the
+ * freed bytes is heap_poison_range: the bytes of a freed payload are not state beyond the words members hold. */
+void heap_free(void *payload, s32 tag)
 {
-    Heap *heap = pp_heap_find(address);
-    Block *block = heap_block_find(heap, address, tag);
+    Heap *heap = pp_heap_find(payload);
+    Block *block = heap_block_find(heap, payload, tag);
     Block *next;
     Block *prev;
-    heap_poison(nat_obj_n64(block) + 32, block->size);
+    heap_poison_range(nat_heap_block_payload(block), block->size);
     if (block->owner != NULL)
         nat_poke_u32(nat_map_n64(block->owner), 0);     /* the handle slot that held the payload address */
     next = block->next;
@@ -46,7 +44,7 @@ void heap_free(u32 address, s32 tag)
         {
             u32 header = nat_obj_n64(next);
             nat_obj_free(next);           /* the header is no object any more: the poison below is bytes of the image */
-            heap_poison(header, 32);
+            heap_poison_range(nat_map_host(header), 32);
         }
     }
     prev = block->prev;
@@ -64,7 +62,7 @@ void heap_free(u32 address, s32 tag)
         {
             u32 header = nat_obj_n64(block);
             nat_obj_free(block);
-            heap_poison(header, 32);
+            heap_poison_range(nat_map_host(header), 32);
         }
     }
 }
@@ -72,7 +70,7 @@ void heap_free(u32 address, s32 tag)
 PPRet pp_thunk_heap_free(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
-    heap_free(a[0].v.i, (s32)a[1].v.i);
+    heap_free(nat_map_host(a[0].v.i), (s32)a[1].v.i);
     return r;
 }
 const PPPortInfo pp_info_heap_free = { "heap_free", 0x80095FD8u, "ii", 'v', 32, pp_thunk_heap_free, 'g' };

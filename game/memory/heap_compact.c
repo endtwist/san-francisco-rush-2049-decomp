@@ -13,15 +13,15 @@
  *
  * ROM: 0x800A51E0 (680 bytes)
  * ROM: none (C helper)  heap_resolve_arg_compact
- * Native: Heap and Block are the native records of the spec (typed first, last, next, prev); the heap lock, heap_free and memmove stay
- * calls (the registry, as in every converted unit before the switch); the owner slot is written through the address map.
+ * Native: Heap and Block are the native records of the spec (typed first, last, next, prev); heap_free takes the payload pointer, the
+ * payload move is a memmove between the two payloads (nat_copy), the heap lock is the host lock; the owner slot (a handle table word)
+ * is written as an N64 word.
  */
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_host.h"
-#include "rom_calls.h"
-void heap_free(u32 address, s32 tag);
+void heap_free(void *payload, s32 tag);
 
 void pp_heap_compact(Heap *hint);
 
@@ -44,7 +44,7 @@ void pp_heap_compact(Heap *hint)
     block = heap->first;
     while (block != NULL) {
         if (block->used && !block->lock && block->owner == NULL && !block->tag) {
-            heap_free(nat_obj_n64(block) + 32, 0);
+            heap_free(nat_heap_block_payload(block), 0);
             block = heap->first;
         }
         block = block->next;
@@ -82,7 +82,7 @@ void pp_heap_compact(Heap *hint)
                 cursor->lock = block->lock;
                 size = block->size;
                 block->owner = NULL;
-                rom_memmove(nat_obj_n64(cursor) + 32, nat_obj_n64(block) + 32, block->size);
+                nat_heap_payload_move(nat_heap_block_payload(cursor), nat_heap_block_payload(block), block->size);
                 if (adjacent || cursor->size - size >= 64) {
                     tail = (Block *)nat_obj_new(NAT_SID_Block, nat_obj_n64(cursor) + size + 32);
                     tail->next = adjacent ? after : cursor->next;
@@ -104,7 +104,7 @@ void pp_heap_compact(Heap *hint)
                         block = tail;
                 }
                 previous = block->prev;
-                heap_free(nat_obj_n64(block) + 32, 0);
+                heap_free(nat_heap_block_payload(block), 0);
                 if (after == NULL || after->magic != NAT_HEAP_MAGIC) {
                     if (block->magic != NAT_HEAP_MAGIC)
                         after = previous->next;

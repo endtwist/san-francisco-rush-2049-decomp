@@ -15,17 +15,12 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_heap.h"
-#include "rom_calls.h"
 #include "native/nat.h"
-#undef heap_free     /* rom_calls.h names the registry calls; these files define the functions */
-#undef heap_block_alloc
-#undef heap_alloc_at
-#undef heap_init
 
 void heap_init(Heap *heap, u16 count, u16 a);
 
 Block *heap_block_new(u32 n64, Block *next, Block *prev, u32 size, int used, void *owner, s32 tag);   /* heap_block_alloc.c */
-u32 heap_block_alloc(Heap *heap, u32 size, void *owner, s32 tag);   /* heap_block_alloc.c */
+void *heap_block_alloc(Heap *heap, u32 size, void *owner, s32 tag);   /* heap_block_alloc.c */
 
 /* heap_init @ 0x800E7B44: the header at `heap` (its end address already set by the caller): one free block from the first
  * 32-byte boundary after the header, and the first handle table of `count` slots (allocated from the heap itself). */
@@ -43,9 +38,13 @@ void heap_init(Heap *heap, u16 count, u16 a)
     heap->max_handles = a;
     heap->tbl_next = NULL;
     if (count > 0) {
-        u32 slots = heap_block_alloc(heap, (u32)count * 4, NULL, 1);
-        heap->tbl_slots = nat_map_host(slots);
-        rom_memset(slots, 0, count * 4);
+        void *slots = heap_block_alloc(heap, (u32)count * 4, NULL, 1);
+        u32 slot_n64 = nat_map_n64(slots);
+        u32 i;
+
+        heap->tbl_slots = slots;
+        for (i = 0; i < (u32)count; i++)
+            nat_poke_u32(slot_n64 + 4 * i, 0);
     } else {
         heap->tbl_slots = NULL;
     }

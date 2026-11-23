@@ -15,13 +15,12 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "scene_native.h"
-#include "rom_calls.h"
-#undef scene_node_link
-void scene_node_link(s16 node, s16 parent);
+void scene_node_link(s16 node, s16 parent);   /* scene_node_link.c */
 
-s32 scene_node_create(s32 id, u32 object, s16 parent, s32 flags);
+s32 scene_node_create(s32 id, Xform *object, s16 parent, s32 flags);
 
-s32 scene_node_create(s32 id, u32 object, s16 parent, s32 flags)
+/* scene_node_create @ 0x8008E26C: `object` is the transform the node follows (the Xform embedded in the owner: a pool transform, a particle, an object, a menu row). Returns the node index. */
+s32 scene_node_create(s32 id, Xform *object, s16 parent, s32 flags)
 {
     ModelRec *node;
     s32 i;
@@ -38,7 +37,7 @@ s32 scene_node_create(s32 id, u32 object, s16 parent, s32 flags)
     node = &SCENE_NODE(i);
     node->flags = (u32)flags;
     node->lights = 0;
-    node->obj = (Xform *)nat_map_host(object);
+    node->obj = object;
     node->scaleA = 1.0f;
     node->scaleB = 1.0f;
     node->id = (u16)id;
@@ -59,7 +58,7 @@ s32 scene_node_create(s32 id, u32 object, s16 parent, s32 flags)
 PPRet pp_thunk_scene_node_create(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)scene_node_create((s32)a[0].v.i, a[1].v.i, (s16)a[2].v.i, (s32)a[3].v.i);
+    r.i = (u32)scene_node_create((s32)a[0].v.i, (Xform *)nat_map_host(a[1].v.i), (s16)a[2].v.i, (s32)a[3].v.i);
     return r;
 }
 const PPPortInfo pp_info_scene_node_create = { "scene_node_create", 0x8008E26Cu, "iiii", 'i', 32, pp_thunk_scene_node_create, 'g' };
