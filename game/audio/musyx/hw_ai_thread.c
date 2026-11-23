@@ -17,7 +17,7 @@
 #include "musyx_hooks.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "../nat_frame.h"
+#include "native/nat_queues.h"
 #include "rom_calls.h"
 #include "musyx_native.h"
 
@@ -30,7 +30,7 @@ void pp_hw_ai_thread(void *argument)
 {
     s32 i;
     u32 stop;
-    u32 *message = NAT_FRAME_SLOT(8, 0);
+    OSMesg message = NULL;
     const u8 *event;
     (void)argument;
     if (hw.ai_ring_24 != 0) {
@@ -52,9 +52,9 @@ void pp_hw_ai_thread(void *argument)
     osAiSetNextBuffer(ai_buffers[0].ptr, 768);
     stop = 0;
     do {
-        rom_osRecvMesg(0x800381F8u, nat_map_n64(message), 1);
+        osRecvMesg(nat_queue(NAT_Q_AI_EVENT), &message, OS_MESG_BLOCK);
         if (hw.ai_paused == 0) {
-            event = (const u8 *)nat_map_host(*message);
+            event = (const u8 *)message;
             switch ((s32)*event) {
             case 1:
                 hw.ai_playing_index = (u8)pp_rem_s32(hw.ai_playing_index + 1, hw.ai_buffer_count);

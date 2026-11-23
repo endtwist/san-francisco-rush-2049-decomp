@@ -35,6 +35,7 @@
 #include "native/nat_bounds.h"
 #include "native/nat_buf.h"
 #include "native/nat_font.h"
+#include "native/nat_queues.h"
 #include "rom_calls.h"
 void pp_pak_note_image_release(PakImageObj *obj);
 void pp_res_models_mirror_apply(s32 index);
@@ -186,12 +187,11 @@ static s32 pp_res_request(s32 kind, s32 skip, s32 async, s32 flag, u32 buf)
         break;
     }
     if (async != 0) {
-        u32 message = 0;
+        OSMesg message = NULL;
 
-        rom_osRecvMesg(0x80035440u, nat_local_addr(&message, sizeof message), 1);
-        nat_local_release(&message);
+        osRecvMesg(nat_queue(NAT_Q_LOADER_LOCK), &message, OS_MESG_BLOCK);
         unk_801569AC = slot;
-        rom_osSendMesg(0x80156BB0u, 0, 1);
+        osSendMesg(nat_queue(NAT_Q_LOADER_REQUEST), NULL, OS_MESG_BLOCK);
     } else {
         pp_res_load(slot);
     }

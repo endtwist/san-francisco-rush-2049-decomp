@@ -4,21 +4,25 @@
  * Stores `mode` at 0x80144008 (the error callback the pak code calls).
  * Sets up the free list at 0x801460E0 and fills it with 64 note handles
  * (0x80144C60, 4 bytes each) pointing at the 76-byte records from
- * 0x80144DC0. For each of the four ports it initialises the note list at
- * 0x80144D60 + port * 16, clears byte 5 of the port's record and calls
+ * 0x80144DC0. For each of the four ports it initialises the note list
+ * (pak_note_lists[port]), clears byte 5 of the port's record and calls
  * pak_state_reset. It then creates and starts the pak thread (thread 2,
- * entry 0x8008A77C, priority 6), sets the active flag 0x8011EAE0 and runs
+ * entry rumble_thread_main, priority 6), sets the pak active flag and runs
  * pak_insert_poll once.
  *
  * ROM: 0x800A4508 (324 bytes)
- * Native: the note pool is pak_note_handles[64] / pak_notes[64] with typed list headers (heap_types.spec); the callees take N64 addresses (nat_map_n64) and the thread objects and entry stay platform constants; the error callback is a ROM code address (a callback id until the callee is converted).
+ * Native: the note pool is pak_note_handles[64] / pak_notes[64] with typed list headers (heap_types.spec); the callees take N64 addresses (nat_map_n64); the thread is a platform handle started from its entry function (nat_queues.h); the error callback is a ROM code address (a callback id until the callee is converted).
  */
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_list.h"
+#include "native/nat_queues.h"
 #include "rom_calls.h"
+#undef osCreateThread   /* rom_calls.h names the thread calls as registry macros; this file calls the platform's */
+#undef osStartThread
 void pp_pak_state_reset(u8 port);
+void rumble_thread_main(void *arg);   /* save/rumble_thread_main.c */
 
 void pp_pak_system_init(s32 mode);
 
@@ -26,8 +30,7 @@ NAT_LIST_CHECK(pak_801460E0_t, head, tail);
 
 /* The pak system: the error callback (a ROM code address, a callback id until the callee is converted), the free list of 64 note handles
  * (pak_note_handles bound to pak_notes, heap_types.spec) built with pp_list_insert_before, the four port lists, the port records, the
- * pak thread and the first insertion poll. The thread objects / entry stay platform
- * constants until the platform layer implements them. */
+ * pak thread and the first insertion poll. */
 void pp_pak_system_init(s32 mode)
 {
     s32 i;
@@ -52,8 +55,8 @@ void pp_pak_system_init(s32 mode)
         paks[port].retained_5 = 0;
         pp_pak_state_reset((u8)port);
     }
-    osCreateThread(0x800349F0u, 2, 0x8008A77Cu, 0, 0x800329F0u, 6);
-    osStartThread(0x800349F0u);
+    osCreateThread(nat_thread(NAT_T_PAK), 2, rumble_thread_main, NULL, NULL, 6);
+    osStartThread(nat_thread(NAT_T_PAK));
     pak.active = 1;
     pak_insert_poll();
 }
