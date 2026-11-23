@@ -36,6 +36,10 @@ enum { CONT_BLOCK_DETECT = 0x400, CONT_BLOCK_RUMBLE = 0x600, DIR_STATUS_OCCUPIED
 enum { CONT_ADDR_CRC_ER = 4 };
 enum { PFS_PIF_BYTES = 64, PFS_PIF_STATUS = 0x3C, PFS_INODE_PAGES = 128, PFS_MAX_DIR = 16 };
 
+/* the entry points of the game are the traced wrappers at the end of the file; the library calls the bodies */
+static int32_t osPfsChecker_run(OSPfs *pfs);
+static int32_t osPfsFindFile_run(OSPfs *pfs, uint16_t company_code, uint32_t game_code, uint8_t *game_name, uint8_t *ext_name, int32_t *file_no);
+
 #define ERRCK(e) do { ret = (e); if (ret != 0) return ret; } while (0)
 #define SET_ACTIVEBANK_TO_ZERO(pfs) do { if ((pfs)->activebank != 0) ERRCK(pfs_select_bank((pfs), 0)); } while (0)
 
@@ -542,7 +546,7 @@ int32_t pfs_check_ram_area(OSPfs *pfs)
 }
 
 /* osPfsInitPak 0x80009C10 (decomp name: same) */
-int32_t osPfsInitPak(OSMesgQueue *queue, OSPfs *pfs, int32_t channel)
+static int32_t osPfsInitPak_run(OSMesgQueue *queue, OSPfs *pfs, int32_t channel)
 {
     uint8_t temp[BLOCKSIZE], newid[BLOCKSIZE];
     const uint8_t *id;
@@ -575,14 +579,14 @@ int32_t osPfsInitPak(OSMesgQueue *queue, OSPfs *pfs, int32_t channel)
     pfs_pack_id_decode(id, &d);
     pf_set_geometry(pfs, &d, id);
     ERRCK(pfs_ram_read(pfs->queue, pfs->channel, PFS_LABEL_AREA, pfs->label));
-    ret = osPfsChecker(pfs);
+    ret = osPfsChecker_run(pfs);
     pfs->status |= PFS_INITIALIZED;
     return ret;
 }
 
 /* osPfsRepairId 0x8000A2F0 (decomp osMotorStop; ROM words): re-read / repair
  * the ID of an initialised (or ID-broken) pak */
-int32_t osPfsRepairId(OSPfs *pfs)
+static int32_t osPfsRepairId_run(OSPfs *pfs)
 {
     int32_t ret = PFS_ERR_INVALID;
     if (pfs->status & (PFS_INITIALIZED | PFS_ID_BROKEN)) {
@@ -608,7 +612,7 @@ void pfs_make_motor_data(int32_t channel, uint8_t *mdata)
 }
 /* osMotorInit 0x8000A194 (decomp osMotorStart): is it a Rumble Pak (bank
  * register 0x8000 answers 0x80 after 0x80 was written, not 0xFE after 0xFE) */
-int32_t osMotorInit(OSMesgQueue *mq, OSPfs *pfs, int32_t channel)
+static int32_t osMotorInit_run(OSMesgQueue *mq, OSPfs *pfs, int32_t channel)
 {
     uint8_t block[BLOCKSIZE];
     int32_t ret;
@@ -637,7 +641,7 @@ int32_t osMotorInit(OSMesgQueue *mq, OSPfs *pfs, int32_t channel)
 }
 /* __osMotorAccess 0x80009F20 (decomp osMotorInit): osMotorStart (flag 1) /
  * osMotorStop (flag 0): 32 bytes of flag to the motor register */
-int32_t __osMotorAccess(OSPfs *pfs, int32_t flag)
+static int32_t __osMotorAccess_run(OSPfs *pfs, int32_t flag)
 {
     int32_t ret;
     int32_t channel = pfs->channel;
@@ -665,7 +669,7 @@ int32_t __osMotorAccess(OSPfs *pfs, int32_t flag)
 
 /* ---- files ------------------------------------------------------------------------ */
 /* osPfsFindFile 0x8000A350 (decomp osPfsAllocate) */
-int32_t osPfsFindFile(OSPfs *pfs, uint16_t company_code, uint32_t game_code, uint8_t *game_name, uint8_t *ext_name, int32_t *file_no)
+static int32_t osPfsFindFile_run(OSPfs *pfs, uint16_t company_code, uint32_t game_code, uint8_t *game_name, uint8_t *ext_name, int32_t *file_no)
 {
     uint8_t raw[BLOCKSIZE];
     PfsDirEntry dir;
@@ -688,7 +692,7 @@ int32_t osPfsFindFile(OSPfs *pfs, uint16_t company_code, uint32_t game_code, uin
 }
 
 /* osPfsFileState 0x8000A520 (decomp osPfsDeleteFile) */
-int32_t osPfsFileState(OSPfs *pfs, int32_t file_no, OSPfsState *state)
+static int32_t osPfsFileState_run(OSPfs *pfs, int32_t file_no, OSPfsState *state)
 {
     PfsInode inode = { { 0 } };
     uint8_t raw[BLOCKSIZE];
@@ -737,7 +741,7 @@ int32_t pfs_release_pages(OSPfs *pfs, PfsInode *inode, uint8_t start_page, uint8
 }
 
 /* osPfsDeleteFile 0x8000A700 (decomp osPfsRename) */
-int32_t osPfsDeleteFile(OSPfs *pfs, uint16_t company_code, uint32_t game_code, uint8_t *game_name, uint8_t *ext_name)
+static int32_t osPfsDeleteFile_run(OSPfs *pfs, uint16_t company_code, uint32_t game_code, uint8_t *game_name, uint8_t *ext_name)
 {
     PfsInode inode = { { 0 } };
     uint8_t raw[BLOCKSIZE];
@@ -746,7 +750,7 @@ int32_t osPfsDeleteFile(OSPfs *pfs, uint16_t company_code, uint32_t game_code, u
     int32_t ret;
     uint16_t last_page;
     if (company_code == 0 || game_code == 0) return PFS_ERR_INVALID;
-    ERRCK(osPfsFindFile(pfs, company_code, game_code, game_name, ext_name, &file_no));
+    ERRCK(osPfsFindFile_run(pfs, company_code, game_code, game_name, ext_name, &file_no));
     SET_ACTIVEBANK_TO_ZERO(pfs);
     ERRCK(pfs_ram_read(pfs->queue, pfs->channel, (uint16_t)(pfs->dir_table + file_no), raw));
     dir_decode(raw, &dir);
@@ -766,7 +770,7 @@ int32_t osPfsDeleteFile(OSPfs *pfs, uint16_t company_code, uint32_t game_code, u
 }
 
 /* osPfsFreeBlocks 0x8000B240 (decomp name: same) */
-int32_t osPfsFreeBlocks(OSPfs *pfs, int32_t *bytes_not_used)
+static int32_t osPfsFreeBlocks_run(OSPfs *pfs, int32_t *bytes_not_used)
 {
     PfsInode inode = { { 0 } };
     int32_t ret = 0;
@@ -813,7 +817,7 @@ int32_t pfs_declear_page(OSPfs *pfs, PfsInode *inode, int32_t file_size_in_pages
 }
 
 /* osPfsAllocateFile 0x8000A970 (decomp osPfsReadWriteFile) */
-int32_t osPfsAllocateFile(OSPfs *pfs, uint16_t company_code, uint32_t game_code, uint8_t *game_name, uint8_t *ext_name,
+static int32_t osPfsAllocateFile_run(OSPfs *pfs, uint16_t company_code, uint32_t game_code, uint8_t *game_name, uint8_t *ext_name,
                           int32_t file_size_in_bytes, int32_t *file_no)
 {
     PfsInode inode = { { 0 } }, backup_inode = { { 0 } };
@@ -826,12 +830,12 @@ int32_t osPfsAllocateFile(OSPfs *pfs, uint16_t company_code, uint32_t game_code,
     int32_t ret = 0;
     if (company_code == 0 || game_code == 0) return PFS_ERR_INVALID;
     int file_size_in_pages = (file_size_in_bytes + BLOCKSIZE * PFS_BLOCKS_PER_PAGE - 1) / (BLOCKSIZE * PFS_BLOCKS_PER_PAGE);
-    if ((ret = osPfsFindFile(pfs, company_code, game_code, game_name, ext_name, file_no)) != 0 && ret != PFS_ERR_INVALID) return ret;
+    if ((ret = osPfsFindFile_run(pfs, company_code, game_code, game_name, ext_name, file_no)) != 0 && ret != PFS_ERR_INVALID) return ret;
     if (*file_no != -1) return PFS_ERR_EXIST;
     ret = osPfsFreeBlocks(pfs, &bytes);               /* the ROM ignores the result */
     if (file_size_in_bytes > bytes) return PFS_DATA_FULL;
     if (file_size_in_pages == 0) return PFS_ERR_INVALID;
-    if ((ret = osPfsFindFile(pfs, 0, 0, NULL, NULL, file_no)) != 0 && ret != PFS_ERR_INVALID) return ret;
+    if ((ret = osPfsFindFile_run(pfs, 0, 0, NULL, NULL, file_no)) != 0 && ret != PFS_ERR_INVALID) return ret;
     if (*file_no == -1) return PFS_DIR_FULL;
     for (bank = 0; bank < pfs->banks; bank++) {
         ERRCK(pfs_rw_inode(pfs, &inode, PFS_READ, bank));
@@ -885,7 +889,7 @@ int32_t pfs_get_next_page(OSPfs *pfs, uint8_t *bank, PfsInode *inode, uint16_t *
 }
 
 /* osPfsReadWriteFile 0x8000AEC4 (decomp osPfsGetFileSize) */
-int32_t osPfsReadWriteFile(OSPfs *pfs, int32_t file_no, uint8_t flag, int32_t offset, int32_t size_in_bytes, uint8_t *data_buffer)
+static int32_t osPfsReadWriteFile_run(OSPfs *pfs, int32_t file_no, uint8_t flag, int32_t offset, int32_t size_in_bytes, uint8_t *data_buffer)
 {
     PfsInode inode = { { 0 } };
     uint8_t raw[BLOCKSIZE];
@@ -982,7 +986,7 @@ int32_t pfs_corrupted(OSPfs *pfs, uint16_t fpage, PfsInodeCache *cache)
 }
 /* osPfsChecker 0x8000B3E0 (decomp name: same): drop directory entries with a
  * broken chain, rebuild the inode tables from the surviving chains */
-int32_t osPfsChecker(OSPfs *pfs)
+static int32_t osPfsChecker_run(OSPfs *pfs)
 {
     PfsInode checked_inode = { { 0 } }, tmp_inode = { { 0 } };
     PfsInodeCache cache;
@@ -1060,4 +1064,60 @@ int32_t osPfsChecker(OSPfs *pfs)
     if (fixed) pfs->status |= PFS_CORRUPTED;
     else pfs->status &= ~PFS_CORRUPTED;
     return 0;
+}
+
+/* ---- the entry points the game calls, traced (BOOT_PFS_TRACE=1: one stderr line per call, boot_pfs_rom.c) ---- */
+int32_t osPfsInitPak(OSMesgQueue *queue, OSPfs *pfs, int32_t channel)
+{
+    return pfs_trace("osPfsInitPak", osPfsInitPak_run(queue, pfs, channel));
+}
+
+int32_t osPfsRepairId(OSPfs *pfs)
+{
+    return pfs_trace("osPfsRepairId", osPfsRepairId_run(pfs));
+}
+
+int32_t osMotorInit(OSMesgQueue *mq, OSPfs *pfs, int32_t channel)
+{
+    return pfs_trace("osMotorInit", osMotorInit_run(mq, pfs, channel));
+}
+
+int32_t __osMotorAccess(OSPfs *pfs, int32_t flag)
+{
+    return pfs_trace("__osMotorAccess", __osMotorAccess_run(pfs, flag));
+}
+
+int32_t osPfsFindFile(OSPfs *pfs, uint16_t company_code, uint32_t game_code, uint8_t *game_name, uint8_t *ext_name, int32_t *file_no)
+{
+    return pfs_trace("osPfsFindFile", osPfsFindFile_run(pfs, company_code, game_code, game_name, ext_name, file_no));
+}
+
+int32_t osPfsFileState(OSPfs *pfs, int32_t file_no, OSPfsState *state)
+{
+    return pfs_trace("osPfsFileState", osPfsFileState_run(pfs, file_no, state));
+}
+
+int32_t osPfsDeleteFile(OSPfs *pfs, uint16_t company_code, uint32_t game_code, uint8_t *game_name, uint8_t *ext_name)
+{
+    return pfs_trace("osPfsDeleteFile", osPfsDeleteFile_run(pfs, company_code, game_code, game_name, ext_name));
+}
+
+int32_t osPfsFreeBlocks(OSPfs *pfs, int32_t *bytes_not_used)
+{
+    return pfs_trace("osPfsFreeBlocks", osPfsFreeBlocks_run(pfs, bytes_not_used));
+}
+
+int32_t osPfsAllocateFile(OSPfs *pfs, uint16_t company_code, uint32_t game_code, uint8_t *game_name, uint8_t *ext_name, int32_t file_size_in_bytes, int32_t *file_no)
+{
+    return pfs_trace("osPfsAllocateFile", osPfsAllocateFile_run(pfs, company_code, game_code, game_name, ext_name, file_size_in_bytes, file_no));
+}
+
+int32_t osPfsReadWriteFile(OSPfs *pfs, int32_t file_no, uint8_t flag, int32_t offset, int32_t size_in_bytes, uint8_t *data_buffer)
+{
+    return pfs_trace("osPfsReadWriteFile", osPfsReadWriteFile_run(pfs, file_no, flag, offset, size_in_bytes, data_buffer));
+}
+
+int32_t osPfsChecker(OSPfs *pfs)
+{
+    return pfs_trace("osPfsChecker", osPfsChecker_run(pfs));
 }

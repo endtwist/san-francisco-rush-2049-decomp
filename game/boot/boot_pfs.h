@@ -43,6 +43,7 @@ void pfs_port_queue_wait(OSMesgQueue *mq);              /* osRecvMesg(mq, NULL, 
 uint32_t pfs_port_count(void);                          /* osGetCount */
 uint8_t pfs_port_last_cmd(void);                        /* __osContLastCmd (shared with the controller code of boot_libultra.c) */
 void pfs_port_set_last_cmd(uint8_t cmd);
+int32_t pfs_trace(const char *name, int32_t result);    /* BOOT_PFS_TRACE=1: one stderr line "[pfs] field N name() = result" per call of an entry point the game calls; returns result */
 
 /* the accessory's data CRC (boot_pak.c) */
 uint8_t boot_pak_crc(const uint8_t *data32);

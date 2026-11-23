@@ -16,6 +16,8 @@
  */
 #include "boot.h"
 #include <string.h>
+#include <stdio.h>
+#include <stdlib.h>
 #include "boot_pfs.h"
 #include "boot_libultra.h"
 
@@ -24,6 +26,16 @@ void __osSetCompare(uint32_t value);                   /* native/nat_hw.c */
 
 /* ================= the kernel port on the platform ================= */
 OSMesgQueue *pfs_si_queue(void) { return boot_si_message_queue(); }
+
+/* BOOT_PFS_TRACE=1: one stderr line per call of a library entry point the game calls (the pak gate counts them, tools/gate/pak.sh) */
+int32_t pfs_trace(const char *name, int32_t result)
+{
+    static int enabled = -1;
+
+    if (enabled < 0) enabled = getenv("BOOT_PFS_TRACE") != NULL;
+    if (enabled) fprintf(stderr, "[pfs] field %u %s() = %d\n", boot_os_field(), name, result);
+    return result;
+}
 
 /* the SI access queue (libultra's __osSiAccessQueue: one token) and the eeprom timer queue */
 static OSMesgQueue s_si_access_queue, s_eeprom_queue;
