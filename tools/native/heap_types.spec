@@ -4314,3 +4314,6 @@ global cur_aud 0x8002AFA0 ptr
 ptrglobal cur_aud OSScTask
 # ---- rest4 integration: the SI event queue word of a port record's OSPfs (pak_pfs_load / pak_pfs_store copy it to and from an OSPfs)
 ptrfield PakState 16 ext:OSMesgQueue
+# ---- rest5 lane L19 (physics and cars): the two blit chains of the race HUD (race_hud_and_hint_update creates them, race_hud_release removes them) are the Blit records themselves
+ptrfield race_hud_t 0 Blit
+ptrfield race_hud_t 8 Blit

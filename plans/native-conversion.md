@@ -3500,3 +3500,21 @@ Outside the test class: addr 487, cpu 0, dispatch 78, image 130 in 53 files (`hi
 | L24 | gates | gates: regcheck, run_all build and link failures, oracle program wiring, gram.py message, design_decisions rows | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
 The integrator (not a lane) runs last: it deletes the address view, the registry, the thunks and `core/os_shim.c` (`integrator.job`; `integrator.files` has its files with their hits: addr 353, dispatch 73, image 121).
+
+## Rest round 5, lane L19 (branch `native/rest5-L19`, from `native/rest5-plan` 0ee8b820; physics and cars, code only, build only)
+
+**Changed.**
+- `movcoll_native.h`: `movcoll_item(i)` is the one reader of the moving-collision item table; `movcoll_disable_tag`, `movcoll_rotate` and `movcoll_translate` take their items from it and their faces / vertices from `coll_face` / `coll_vert` (`contact_native.h`), no longer building N64 addresses themselves (6 `nat_map_n64` and 6 `nat_obj_at` uses in the three files gone).
+- `movcoll_translate`: the native body read `g_verts` as an array of decoded vertices, which holds only under the thunk's gather (a direct caller, `fe10_attract.c` or `anim_object_start.c`, passes a token); it now edits the `CollVert` records and the thunk only reads the offset vector. `rom_calls.h` is no longer included by `movcoll_rotate.c` and `movcoll_translate.c`; the unused `harness_*` words of `movcoll_rotate` are gone.
+- `race_hud_t.blit_main` / `blit_standard` are `Blit *` (`heap_types.spec` `ptrfield`, generated files regenerated; `gen_native.py` on this base renames `OSScTask` to `OSScTask_n`, which was reverted by hand in the four generated files): `race_hud_and_hint_update` and `race_hud_release` (save, two sites) no longer map addresses.
+- `wheel_surface_flags_update` indexes `cars[]` with bound 6 (was 9, past the 6 records of the array).
+- `model_node_tree_create` passes a zero position to `venue_object_spawn_node` instead of NULL (the original passes address 0 there; the callee reads the position when the parent is -2).
+
+**Left, with the reason.**
+- The 30 `macrocall` hits are direct calls of typed C functions that share a name with a `rom_calls.h` macro (`mat3_copy`, `mat3_scale`, `coll_quad_find`, `trk_*`, `fPathInterp`, `road_graph_link_build`); none of those files includes `rom_calls.h`. They leave the audit when the integrator deletes the macros.
+- `pp_thunk_*` / `pp_info_*` and the `nat_ptr` / `nat_obj_at` / `nat_ld_*` in thunks: integrator job (`left_items`).
+- `contact_native.h` / `movcoll_native.h` element readers, `coll_native.c` gathers (grid, polygon lists, vertex index stream, segments, road header): the road block and the item / body tables are bytes in the image; typed arrays come from the producers (`road_tables_init` L05, `venue_placements_spawn` L08, `movcoll_restore_tag` L11), which are not in this lane.
+- `effect_entity_pool_init` (six ROM texture-name strings), `race_hud_and_hint_update` `width()` (hint strings): ROM data with no native home; `skid_segment_update` handle (poly record address read by `skid_marks_fade`, L11) and colour address (caller `car_skids_update`, another lane).
+- Early-test rows: `car_model_build` and `model_node_tree_create` were compared instruction by instruction with the ROM and match; the signal 11 is not found by reading (rerun in the Test phase). `surface_push_apply` likewise matches the ROM (constants checked in the dump). `car_mass_scale_calc`, `movcoll_body_set`, `impact_point_record`, `player_xform_table_clear` are perturbed inputs outside the tables (the ROM reads or writes the neighbours of the table, the native code faults by design, `nat_idx.h`).
+
+**Measured** (`tools/native/end_state_audit.py` patterns over the 25 files of the lane): addr 0 / cpu 0 / dispatch 0 / image 0 before and after; bridge 219 -> 201; macrocall 30 -> 30; name 131 -> 130; lit 116 -> 116.

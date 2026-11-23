@@ -21196,9 +21196,9 @@ _Static_assert(sizeof(circuit_placed_t) == 3, "circuit_placed_t size");
 _Static_assert(offsetof(circuit_placed_t, item1) == 0, "circuit_placed_t.item1");
 _Static_assert(offsetof(circuit_placed_t, item2) == 1, "circuit_placed_t.item2");
 _Static_assert(offsetof(circuit_placed_t, item3) == 2, "circuit_placed_t.item3");
-_Static_assert(sizeof(race_hud_t) == 8, "race_hud_t size");
+_Static_assert(sizeof(race_hud_t) == 16, "race_hud_t size");
 _Static_assert(offsetof(race_hud_t, blit_main) == 0, "race_hud_t.blit_main");
-_Static_assert(offsetof(race_hud_t, blit_standard) == 4, "race_hud_t.blit_standard");
+_Static_assert(offsetof(race_hud_t, blit_standard) == 8, "race_hud_t.blit_standard");
 _Static_assert(sizeof(coin_icons_t) == 2, "coin_icons_t size");
 _Static_assert(offsetof(coin_icons_t, icon1_handle) == 0, "coin_icons_t.icon1_handle");
 _Static_assert(sizeof(UnlockRec_1) == 2, "UnlockRec_1 size");
@@ -235956,8 +235956,8 @@ const NatMember nat_members[] = {
     { 0, offsetof(circuit_placed_t, item1), 1, 1, 0, 1, -1, "item1" },
     { 1, offsetof(circuit_placed_t, item2), 1, 1, 0, 1, -1, "item2" },
     { 2, offsetof(circuit_placed_t, item3), 1, 1, 0, 1, -1, "item3" },
-    { 0, offsetof(race_hud_t, blit_main), 1, 4, 5, 4, -1, "blit_main" },
-    { 8, offsetof(race_hud_t, blit_standard), 1, 4, 5, 4, -1, "blit_standard" },
+    { 0, offsetof(race_hud_t, blit_main), 1, 4, 10, 4, 2396, "blit_main" },
+    { 8, offsetof(race_hud_t, blit_standard), 1, 4, 10, 4, 2396, "blit_standard" },
     { 0, offsetof(coin_icons_t, icon1_handle), 1, 2, 2, 2, -1, "icon1_handle" },
     { 8, offsetof(UnlockRec_1, count_8), 1, 1, 0, 1, -1, "count_8" },
     { 10, offsetof(UnlockRec_1, count_A), 1, 1, 0, 1, -1, "count_A" },

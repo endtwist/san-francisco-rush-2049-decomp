@@ -6,14 +6,15 @@
  * halfword of its output record (word at 0x801497F8, 24 bytes per record, +0) to
  * 15.
  *
- * Native: the items are MovcollItem heap records behind the pointer word movcoll_items and the polys CollPoly records behind g_polys (road data
- * outside the model's blocks): each is made at its N64 address (nat_obj_at), as movcoll_restore_tag does.
+ * Native: the items are MovcollItem records (movcoll_item) and the polys CollPoly records (coll_face) of the tables behind movcoll_items and g_polys.
  *
  * ROM: 0x800B2CB4 (108 bytes)
  */
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "movcoll_native.h"
+#include "contact_native.h"
 
 void movcoll_disable_tag(u32 id);
 
@@ -21,14 +22,12 @@ void movcoll_disable_tag(u32 id);
 void movcoll_disable_tag(u32 id)
 {
     s32 i;
-    u32 items = nat_map_n64(movcoll_items);
-    u32 polys = nat_map_n64(g_polys);
 
     for (i = 0; i < movcoll_item_count.unk_0_0; i++) {
-        MovcollItem *item = (MovcollItem *)nat_obj_at(NAT_SID_MovcollItem, items + (u32)i * 32u);
+        const MovcollItem *item = movcoll_item(i);
 
         if (item->id == id)
-            ((CollPoly *)nat_obj_at(NAT_SID_CollPoly, polys + item->poly * 24u))->type = 15;
+            coll_face(item->poly)->type = 15;
     }
 }
 

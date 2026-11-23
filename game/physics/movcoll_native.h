@@ -12,6 +12,14 @@
 #include "native/types.h"
 #include "native/nat.h"
 
+/* Item `index` of the moving-collision item table behind the pointer word movcoll_items (32 bytes each, movcoll_item_count of them): heap records
+ * the model has no array for, each made at its address. Every function that walks the table (movcoll_disable_tag, movcoll_rotate, movcoll_translate)
+ * takes its items from here. */
+static inline MovcollItem *movcoll_item(s32 index)
+{
+    return (MovcollItem *)nat_obj_at(NAT_SID_MovcollItem, nat_map_n64(movcoll_items) + (u32)index * 32u);
+}
+
 static inline MovcollBody *movcoll_body(s32 index)
 {
     if (index < 0 || movcoll_bodies == NULL)

@@ -16,7 +16,7 @@
  * Native: the four players' icon slots are laptime_timer[i], split_time[i] and split_last[i] (the three floats) and hud_coin_icon[i * 2 + j].handle (the two
  * model ids); text_font_set, ui_boxes_release_all and ui_box_create are the native functions, called directly (the scalar callees). The blit lists are the roots
  * race_hud_blits (the standard list from entry 0, the main list from entry 89, the two- and three-player entries 97 and 98) and race_hud_debug_blit, handed to
- * pp_NewMultiBlit as descriptor tables; the blit handles the HUD keeps are the model's address words (race_hud) or the typed players_hud_blit. bv_deadline_set (the
+ * pp_NewMultiBlit as descriptor tables; the blit chains the HUD keeps are the typed pointers race_hud.blit_main / blit_standard and players_hud_blit. bv_deadline_set (the
  * tick start) and the battle HUD setup battle_hud_setup are called directly; the time to the deadline is pp_shim_viGetTimeToDeadline. The hint lines are
  * arr_80114A0C[hint].strs[line] (string pointers of the data segment, measured through a byte window), the hint title an entry of the menu
  * strings (lang_text.strings with the header halfword 0, nat_be16 / nat_be32).
@@ -82,7 +82,7 @@ void pp_race_hud_and_hint_update(void)
 {
     int init = 0;
 
-    if (race_hud.blit_main == 0) {
+    if (race_hud.blit_main == NULL) {
         s32 i, j;
         u32 fl;
 
@@ -95,7 +95,7 @@ void pp_race_hud_and_hint_update(void)
         }
         fl = gstate;
         if ((s32)(fl << 6) < 0 || (fl & 8)) {
-            race_hud.blit_main = nat_map_n64(blit_group(&race_hud_debug_blit, 1));
+            race_hud.blit_main = blit_group(&race_hud_debug_blit, 1);
         } else {
             if (unk_80156994 != 0 || track_index >= 6) {
                 s32 n = nplayers;
@@ -108,8 +108,8 @@ void pp_race_hud_and_hint_update(void)
             if (game_mode == 6 || game_mode == 4)
                 battle_hud_setup();
             else
-                race_hud.blit_standard = nat_map_n64(blit_group(&race_hud_blits[HUD_LIST_STANDARD], 0x59));
-            race_hud.blit_main = nat_map_n64(blit_group(&race_hud_blits[HUD_LIST_MAIN], 8));
+                race_hud.blit_standard = blit_group(&race_hud_blits[HUD_LIST_STANDARD], 0x59);
+            race_hud.blit_main = blit_group(&race_hud_blits[HUD_LIST_MAIN], 8);
         }
         unk_80142D70 = 0;
         init = 1;

@@ -2,7 +2,7 @@
 
 - global blocks (roots): 12873  (10743 scalars or arrays of scalars, 2130 structs or arrays of structs) and 0 untyped byte runs
 - struct types: 3219  (50 of them heap record types), members: 193234
-- pointer members: 404, with a typed target: 250
+- pointer members: 406, with a typed target: 252
 - union alternatives: 15834, views kept out of the structs: 2995, bytes members covering view-only bytes: 482
 
 ## Coverage of the access trace (tools/refactor/data/access_trace.tsv.gz: every address a port touched in the 22 sessions)
@@ -61,6 +61,7 @@
 - `UnlockRec` -> `UnlockRec_1`
 - `CarSelectEntry` -> `CarSelectEntry_1`
 - `NameBoard` -> `NameBoard_1`
+- `OSScTask` -> `OSScTask`
 - `CarSelectFactors` -> `CarSelectFactors_1`
 - `CarSelectArrowNodes` -> `CarSelectArrowNodes_1`
 - `ScreenRow` -> `ScreenRow_1`

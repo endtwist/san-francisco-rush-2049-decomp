@@ -21719,10 +21719,10 @@ struct circuit_placed_t {
     s8 item3;  /* N64 +0x2 */
 };
 
-/* race_hud_t: 8 bytes native, 12 bytes N64 */
+/* race_hud_t: 16 bytes native, 12 bytes N64 */
 struct race_hud_t {
-    u32 blit_main;  /* N64 +0x0 */
-    u32 blit_standard;  /* N64 +0x8 */
+    Blit *blit_main;  /* N64 +0x0 */
+    Blit *blit_standard;  /* N64 +0x8 */
 };
 
 /* coin_icons_t: 2 bytes native, 2 bytes N64 */
