@@ -12,21 +12,22 @@
 #include "musyx_native.h"
 #include "musyx_search.h"
 
-u32 pp_dataGetKeymap(u16 key);
+const u8 *pp_dataGetKeymap(u16 key);
 
-u32 pp_dataGetKeymap(u16 key)
+const u8 *pp_dataGetKeymap(u16 key)
 {
     unk_80042684 = key;
     data_lookup.keymap_result = (arr_8003C618_t *)pp_sndBSearch(&unk_80042684, &arr_8003C618[0], data_registry.keymap_count, sizeof arr_8003C618[0], snd_entry_id_compare);
     if (data_lookup.keymap_result != NULL)
         return data_lookup.keymap_result->payload;
-    return 0;
+    return NULL;
 }
 
 PPRet pp_thunk_dataGetKeymap(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_dataGetKeymap((u16)a[0].v.i);
+    const u8 *payload = pp_dataGetKeymap((u16)a[0].v.i);
+    r.i = payload != NULL ? MX_ADDR(payload) : 0;
     return r;
 }
 const PPPortInfo pp_info_dataGetKeymap = { "dataGetKeymap", 0x80016EE0u, "i", 'i', 32, pp_thunk_dataGetKeymap, 'g' };

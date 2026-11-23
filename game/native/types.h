@@ -6767,16 +6767,16 @@ struct arr_80038610_t {
     u16 references;  /* N64 +0x6 */
 };
 
-/* arr_8003C618_t: 8 bytes native, 8 bytes N64 */
+/* arr_8003C618_t: 16 bytes native, 8 bytes N64 */
 struct arr_8003C618_t {
-    u32 payload;  /* N64 +0x0 */
+    void *payload;  /* N64 +0x0 */
     u16 id;  /* N64 +0x4 */
     u16 references;  /* N64 +0x6 */
 };
 
-/* arr_8003CE20_t: 12 bytes native, 12 bytes N64 */
+/* arr_8003CE20_t: 16 bytes native, 12 bytes N64 */
 struct arr_8003CE20_t {
-    u32 payload;  /* N64 +0x0 */
+    void *payload;  /* N64 +0x0 */
     u16 id;  /* N64 +0x4 */
     u16 parameter;  /* N64 +0x6 */
     u16 references;  /* N64 +0x8 */
@@ -22599,9 +22599,9 @@ struct TimeDigitRow {
     u8 digit[8];  /* N64 +0x0 */
 };
 
-/* CurveEntry: 8 bytes native, 8 bytes N64 */
+/* CurveEntry: 16 bytes native, 8 bytes N64 */
 struct CurveEntry {
-    u32 payload;  /* N64 +0x0 */
+    void *payload;  /* N64 +0x0 */
     u16 id;  /* N64 +0x4 */
     u16 references;  /* N64 +0x6 */
 };
@@ -215479,7 +215479,7 @@ extern Blit *players_hud_blit;
 extern CoinIcon hud_coin_icon[8];
 extern s16 debug_spawn_section;
 extern s32 rumble_box[5];
-extern u32 arr_80154368[10];
+extern PolyRecord *countdown_polys[10];
 extern f32 respawn_settle_time;
 extern s32 unk_80154394;
 extern u16 unk_80154398;

@@ -18,7 +18,7 @@
 #include "native/nat_bounds.h"
 #include "musyx_native.h"
 #include "rom_calls.h"
-u32 pp_dataGetLayer(u16 key, u16 *auxiliary);
+const u8 *pp_dataGetLayer(u16 key, u16 *auxiliary);
 u32 pp_synth_legato_try(u8 key, u8 channel, u8 set);
 u32 pp_vidMakeNew(VoiceState *state);
 u32 pp_macStart(u32 packed, u16 allocation, u8 key, u8 volume, u8 panning, u8 channel, u8 set, u16 offset, u16 section, u8 start, u8 group);
@@ -26,7 +26,7 @@ u32 pp_macStart(u32 packed, u16 allocation, u8 key, u8 volume, u8 panning, u8 ch
 u32 pp_synth_layer_start(u32 packed, u16 allocation, u8 key, u8 volume, u8 panning, u8 channel, u8 set, u16 offset, u16 section, u8 group);
 
 /* synth_layer_start @ 0x80019F48. The layer table is resource data (12-byte big-endian entries: id, low key, high key, transpose, volume,
- * priority, pan), read through the window of the address dataGetLayer returned; the entry count comes back through layer_count. */
+ * priority, pan), read through the pointer dataGetLayer returned; the entry count comes back through layer_count. */
 u32 pp_synth_layer_start(u32 packed, u16 allocation, u8 key, u8 volume, u8 panning, u8 channel, u8 set, u16 offset, u16 section, u8 group)
 {
     u16 layer_count = 0;
@@ -42,7 +42,7 @@ u32 pp_synth_layer_start(u32 packed, u16 allocation, u8 key, u8 volume, u8 panni
     s32 priority;
     u8 scaled;
     result = 4294967295u;
-    layer = mxr_from(pp_dataGetLayer((u16)(packed >> 16), &layer_count));
+    layer = pp_dataGetLayer((u16)(packed >> 16), &layer_count);
     if (layer != NULL) {
         count = (s32)layer_count;
         for (i = 0; i < count; i++, layer += 12) {

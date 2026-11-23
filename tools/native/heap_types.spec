@@ -185,7 +185,7 @@ global snd_hook_1 0x80038004 u32
 # game/audio/musyx/native_record_fields.tsv (ResourceRange, ResourceEntry) where there is one; the rest are proposals for the naming lane.
 #   curve table: 2048 entries {payload, id, references} sorted by id (0x80038610 .. 0x8003C610), count at 0x80038608
 struct CurveEntry 8
-  payload     0  u32
+  payload     0  ptr
   id          4  u16
   references  6  u16
 root curve_table 0x80038610 CurveEntry 2048
@@ -2105,6 +2105,12 @@ ptrfield hw_t 736 AudioLoop
 ptrfield data_lookup_t 0 arr_8003E228_t
 ptrfield data_lookup_t 56 CurveEntry
 ptrfield data_lookup_t 72 arr_8003C618_t
+#   rest round 5, lane L12: the payload of a curve, keymap and layer entry is the pointer to the resource bytes the group loader registered
+#   (snd_group_insert_*), not an N64 address word: dataInsertCurve / Keymap / Layer take it and dataGetCurve / Keymap / Layer return it
+extend arr_8003C618
+  payload 0 ptr
+extend arr_8003CE20
+  payload 0 ptr
 #   snd_buffers.listener / voice_manager 0x8011025C / 0x80110260: the listener block (5 records of 60 bytes) and the voice entity block (64 records of 44
 #   bytes) voice_buffers_alloc makes; typed as the record of the first element (the trace's block types)
 ptrfield snd_buffers_t 0 heap_800C84FC_320
@@ -4314,3 +4320,7 @@ global cur_aud 0x8002AFA0 ptr
 ptrglobal cur_aud OSScTask
 # ---- rest4 integration: the SI event queue word of a port record's OSPfs (pak_pfs_load / pak_pfs_store copy it to and from an OSPfs)
 ptrfield PakState 16 ext:OSMesgQueue
+
+# ---- rest round 5, lane L12 (game/audio/race_countdown_numbers_draw.c): the polygon record of the countdown number of each player (0: none)
+global countdown_polys 0x80154368 ptr 10
+ptrglobal countdown_polys PolyRecord

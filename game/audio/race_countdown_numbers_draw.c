@@ -10,8 +10,8 @@
  *
  * ROM: 0x800B61FC (952 bytes)
  * Native: the quad and the texture-name buffer are one local frame; every callee takes typed pointers (vec3_mul_mat3_signed, prim_alloc,
- * poly_record_set, nat_sprintf, pp_MBOX_FindTexture_Err). A polygon is a record of poly_records named by its index; the state word of a
- * player holds its address (poly_record_of turns it back into the index). The matrix of a view is its rot_30 member; the name strings are
+ * poly_record_set, nat_sprintf, pp_MBOX_FindTexture_Err). A polygon is a record of poly_records named by its index; a player's countdown polygon
+ * is a pointer to its record (countdown_polys, none: NULL). The matrix of a view is its rot_30 member; the name strings are
  * the bytes of unk_80120288.
  */
 #include "pp_rt.h"
@@ -31,6 +31,12 @@ void * pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err
 
 void pp_race_countdown_numbers_draw(s32 show);
 
+/* the number of a polygon record of the pool (the polygons are named by it) */
+static s32 poly_record_index(const PolyRecord *record)
+{
+    return (s32)(record - poly_records);
+}
+
 /* the x and y of the four corners of the quad (the template table holds them with the depth as the third word) */
 static const f32 corner_xy[4][2] = { { 1.0f, 1.0f }, { -1.0f, 1.0f }, { -1.0f, -1.0f }, { 1.0f, -1.0f } };
 
@@ -45,7 +51,7 @@ void pp_race_countdown_numbers_draw(s32 show)
 
     memset(&frame, 0, sizeof frame);
     for (player = 0; player < nplayers; player++) {
-        u32 *poly = &NAT_AT(arr_80154368, player);
+        PolyRecord **poly = &NAT_AT(countdown_polys, player);
 
         if (show) {
             const View *view = &NAT_AT(views, player);
@@ -66,12 +72,12 @@ void pp_race_countdown_numbers_draw(s32 show)
                 frame.quad[i][1] += view->pos_24[1];
                 frame.quad[i][2] += view->pos_24[2];
             }
-            if (*poly == 0) {
+            if (*poly == NULL) {
                 s32 record;
 
                 pp_MBOX_FindTexture_Err((const char *)&unk_80120288.unk_0[0], (s16 *)&unk_80154398, 0, (s8)(lang.unk_0_0 - 1), 1);
                 record = prim_alloc(4, (const Vec3 *)frame.quad, unk_80154398, &unk_801140F4.unk_0, (u16)((1 << player) | 33472), 1);
-                *poly = record < 0 ? 0 : nat_map_n64(&POLY_RECORD(record));
+                *poly = record < 0 ? NULL : &POLY_RECORD(record);
                 unk_801543A4 = 4;
             } else if (unk_80152032 < unk_801543A4) {
                 if (player + 1 == nplayers) {
@@ -85,14 +91,14 @@ void pp_race_countdown_numbers_draw(s32 show)
                     else
                         pp_sfx_play(77, 0, 1, 0);
                 }
-                poly_record_set(poly_record_of(*poly), 4, (const Vec3 *)frame.quad, unk_80154398, &unk_801140F4.unk_0, 0, 1);
-                POLY_RECORD(poly_record_of(*poly)).flags &= 32767;
+                poly_record_set(poly_record_index(*poly), 4, (const Vec3 *)frame.quad, unk_80154398, &unk_801140F4.unk_0, 0, 1);
+                (*poly)->flags &= 32767;
             } else {
-                poly_record_set(poly_record_of(*poly), 4, (const Vec3 *)frame.quad, unk_80154398, &unk_801140F4.unk_0, 0, 1);
+                poly_record_set(poly_record_index(*poly), 4, (const Vec3 *)frame.quad, unk_80154398, &unk_801140F4.unk_0, 0, 1);
             }
-        } else if (*poly != 0) {
-            poly_record_free(poly_record_of(*poly));
-            *poly = 0;
+        } else if (*poly != NULL) {
+            poly_record_free(poly_record_index(*poly));
+            *poly = NULL;
             unk_80152032 = -1;
         }
     }

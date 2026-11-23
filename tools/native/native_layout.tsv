@@ -2904,7 +2904,7 @@ root	players_hud_blit		0x801541A4	0	4	1	4	be	ptr				1000000
 root	hud_coin_icon		0x801541A8	0	52	8	52	be	struct	CoinIcon			
 root	debug_spawn_section		0x80154348	0	2	1	2	be	s16				4
 root	rumble_box		0x80154350	0	4	5	4	be	s32				1000000
-root	arr_80154368		0x80154368	0	4	10	4	be	u32				8
+root	countdown_polys		0x80154368	0	4	10	4	be	ptr				1000000
 root	respawn_settle_time		0x80154390	0	4	1	4	be	f32				12
 root	unk_80154394		0x80154394	0	4	1	4	be	s32				9
 root	unk_80154398		0x80154398	0	2	1	2	be	u16				3
@@ -13015,13 +13015,13 @@ member	arr_800385A8_t	count	0x8	12	2	1	2	be	u16			decomp struct field Registered
 member	arr_80038610_t	payload	0x0	0	4	1	4	be	u32			decomp struct field ResourceEntry.payload (port generator comment)	1
 member	arr_80038610_t	id	0x4	4	2	1	2	be	u16			decomp struct field ResourceEntry.id (port generator comment)	4
 member	arr_80038610_t	references	0x6	6	2	1	2	be	u16			decomp struct field ResourceEntry.references (port generator comment)	5
-member	arr_8003C618_t	payload	0x0	0	4	1	4	be	u32			decomp struct field .payload (port generator comment)	1
-member	arr_8003C618_t	id	0x4	4	2	1	2	be	u16			decomp struct field .id (port generator comment)	4
-member	arr_8003C618_t	references	0x6	6	2	1	2	be	u16			decomp struct field .references (port generator comment)	5
-member	arr_8003CE20_t	payload	0x0	0	4	1	4	be	u32			decomp struct field ResourceEntry.payload (port generator comment)	1
-member	arr_8003CE20_t	id	0x4	4	2	1	2	be	u16			decomp struct field ResourceEntry.id (port generator comment)	4
-member	arr_8003CE20_t	parameter	0x6	6	2	1	2	be	u16			decomp struct field ResourceEntry.parameter (port generator comment)	1
-member	arr_8003CE20_t	references	0x8	8	2	1	2	be	u16			decomp struct field ResourceEntry.references (port generator comment)	5
+member	arr_8003C618_t	payload	0x0	0	4	1	4	be	ptr			heap_types.spec	20
+member	arr_8003C618_t	id	0x4	8	2	1	2	be	u16			decomp struct field .id (port generator comment)	4
+member	arr_8003C618_t	references	0x6	10	2	1	2	be	u16			decomp struct field .references (port generator comment)	5
+member	arr_8003CE20_t	payload	0x0	0	4	1	4	be	ptr			heap_types.spec	20
+member	arr_8003CE20_t	id	0x4	8	2	1	2	be	u16			decomp struct field ResourceEntry.id (port generator comment)	4
+member	arr_8003CE20_t	parameter	0x6	10	2	1	2	be	u16			decomp struct field ResourceEntry.parameter (port generator comment)	1
+member	arr_8003CE20_t	references	0x8	12	2	1	2	be	u16			decomp struct field ResourceEntry.references (port generator comment)	5
 member	arr_8003DA28_t	count	0x0	0	2	1	2	be	u16			decomp struct field ResourceRange.count (port generator comment)	12
 member	arr_8003DA28_t	first	0x2	2	2	1	2	be	u16			decomp struct field ResourceRange.first (port generator comment)	11
 member	arr_8003E228_t	payload	0x0	0	4	1	4	be	u32			decomp struct field ResourceEntry.payload (port generator comment)	1
@@ -19461,9 +19461,9 @@ member	UnlockTireRow	tire	0x0	0	1	5	1	be	s8			heap_types.spec	20
 member	UnlockFrameRow	frame	0x0	0	1	6	1	be	s8			heap_types.spec	20
 member	UnlockTrackRow	track	0x0	0	1	19	1	be	u8			heap_types.spec	20
 member	TimeDigitRow	digit	0x0	0	1	8	1	be	u8			heap_types.spec	20
-member	CurveEntry	payload	0x0	0	4	1	4	be	u32			heap_types.spec	20
-member	CurveEntry	id	0x4	4	2	1	2	be	u16			heap_types.spec	20
-member	CurveEntry	references	0x6	6	2	1	2	be	u16			heap_types.spec	20
+member	CurveEntry	payload	0x0	0	4	1	4	be	ptr			heap_types.spec	20
+member	CurveEntry	id	0x4	8	2	1	2	be	u16			heap_types.spec	20
+member	CurveEntry	references	0x6	10	2	1	2	be	u16			heap_types.spec	20
 member	ResourceRange	count	0x0	0	2	1	2	be	u16			heap_types.spec	20
 member	ResourceRange	first	0x2	2	2	1	2	be	u16			heap_types.spec	20
 member	MidiChannelControls	ctrl	0x0	0	1	134	1	be	u8			heap_types.spec	20

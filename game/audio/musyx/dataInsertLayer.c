@@ -17,9 +17,9 @@
 void pp_hwEnableIrq(void);
 void pp_hwDisableIrq(void);
 
-s32 pp_dataInsertLayer(u16 id, u32 payload, u16 parameter);
+s32 pp_dataInsertLayer(u16 id, const u8 *payload, u16 parameter);
 
-s32 pp_dataInsertLayer(u16 id, u32 payload, u16 parameter)
+s32 pp_dataInsertLayer(u16 id, const u8 *payload, u16 parameter)
 {
     s32 i;
     s32 j;
@@ -52,7 +52,7 @@ s32 pp_dataInsertLayer(u16 id, u32 payload, u16 parameter)
         pp_hwEnableIrq();
         return 0;
     }
-    entry->payload = payload;
+    entry->payload = (void *)payload;
     entry->id = id;
     entry->parameter = parameter;
     entry->references = 1;
@@ -63,7 +63,7 @@ s32 pp_dataInsertLayer(u16 id, u32 payload, u16 parameter)
 PPRet pp_thunk_dataInsertLayer(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_dataInsertLayer((u16)a[0].v.i, a[1].v.i, (u16)a[2].v.i);
+    r.i = (u32)pp_dataInsertLayer((u16)a[0].v.i, mxr_from(a[1].v.i), (u16)a[2].v.i);
     return r;
 }
 const PPPortInfo pp_info_dataInsertLayer = { "dataInsertLayer", 0x80015A0Cu, "iii", 'i', 32, pp_thunk_dataInsertLayer, 'g' };

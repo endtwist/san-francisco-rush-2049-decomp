@@ -17,9 +17,9 @@
 void pp_hwEnableIrq(void);
 void pp_hwDisableIrq(void);
 
-s32 pp_dataInsertCurve(u16 id, u32 payload);
+s32 pp_dataInsertCurve(u16 id, const u8 *payload);
 
-s32 pp_dataInsertCurve(u16 id, u32 payload)
+s32 pp_dataInsertCurve(u16 id, const u8 *payload)
 {
     s32 i;
     s32 j;
@@ -52,7 +52,7 @@ s32 pp_dataInsertCurve(u16 id, u32 payload)
         pp_hwEnableIrq();
         return 0;
     }
-    entry->payload = payload;
+    entry->payload = (void *)payload;
     entry->id = id;
     entry->references = 1;
     pp_hwEnableIrq();
@@ -62,7 +62,7 @@ s32 pp_dataInsertCurve(u16 id, u32 payload)
 PPRet pp_thunk_dataInsertCurve(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_dataInsertCurve((u16)a[0].v.i, a[1].v.i);
+    r.i = (u32)pp_dataInsertCurve((u16)a[0].v.i, mxr_from(a[1].v.i));
     return r;
 }
 const PPPortInfo pp_info_dataInsertCurve = { "dataInsertCurve", 0x80015D68u, "ii", 'i', 32, pp_thunk_dataInsertCurve, 'g' };

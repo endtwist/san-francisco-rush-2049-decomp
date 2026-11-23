@@ -1,5 +1,5 @@
 /*
- * nat_frame.h -- the address of a local buffer, for a callee that still takes an N64 address (included after native/types.h and
+ * nat_frame.h -- the cell of a frame slot, for a callee that still takes an N64 address (included after native/types.h and
  * native/nat.h).
  *
  * A converted function that hands a local buffer to a function that is not converted yet cannot pass a host pointer: the callee
@@ -10,8 +10,6 @@
  */
 #ifndef NAT_FRAME_H
 #define NAT_FRAME_H
-
-#define NAT_FRAME_BUF() nat_map_n64(nat_cell(0x80800F00u))
 
 /* A converted function that passes a value through a frame slot to a callee that is not converted yet (the callee reads or
  * writes the slot: an in-place conversion, an out parameter, a record the callee takes by address) uses the cell of the very

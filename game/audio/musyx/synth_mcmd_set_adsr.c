@@ -11,35 +11,25 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "rom_calls.h"
-u32 pp_dataGetCurve(u16 key);
+#include "musyx_native.h"
+const u8 *pp_dataGetCurve(u16 key);
 void pp_hwSetADSR(s32 index, const u16 *data);
 
 u8 pp_synth_mcmd_set_adsr(VoiceState *state, cmd_t *command);
 
-/* The curve is little-endian data inside a big-endian file: each of its four halfwords is byte swapped. The envelope record
- * (attack, decay, sustain, release as u16) is handed to hwSetADSR. */
+/* The envelope is four big-endian halfwords of the sound group (attack, decay, sustain, release) that the game stores little-endian
+ * inside the big-endian file: each is read and byte swapped, and the four go to hwSetADSR as u16. */
 u8 pp_synth_mcmd_set_adsr(VoiceState *state, cmd_t *command)
 {
-    u32 curve;
-    heap_80097798_12544 *table;
-    u16 attack;
-    u16 decay;
-    u16 sustain;
-    u16 release;
+    const u8 *curve;
     u16 envelope[4];
+    s32 i;
     curve = pp_dataGetCurve((u16)(command->unk_0 >> 8));
-    if (curve != 0) {
-        table = (heap_80097798_12544 *)nat_obj_at(NAT_SID_heap_80097798_12544, curve);
-        attack = (u16)((table->attack >> 8) | (table->attack << 8));
-        decay = (u16)((table->decay >> 8) | (table->decay << 8));
-        sustain = (u16)((table->id >> 8) | (table->id << 8));
-        release = (u16)((table->release >> 8) | (table->release << 8));
-        envelope[0] = attack;
-        envelope[1] = decay;
-        envelope[2] = sustain;
-        envelope[3] = release;
+    if (curve != NULL) {
+        for (i = 0; i < 4; i++) {
+            u16 value = mxr_be16(curve + i * 2);
+            envelope[i] = (u16)((value >> 8) | (value << 8));
+        }
         pp_hwSetADSR(state->identifier & 255, envelope);
         state->flags |= 512;
     }
