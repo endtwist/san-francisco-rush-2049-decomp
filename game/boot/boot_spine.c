@@ -34,6 +34,7 @@
  */
 #include "boot.h"
 #include "boot_platform.h"
+#include "native/nat_queues.h"
 #include <stdbool.h>
 #include "native/types.h"
 #include "native/nat.h"
@@ -113,13 +114,11 @@ s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, Heap *arena);
 /* ---- the platform objects of the spine ------------------------------------ */
 static OSThread idle_thread, main_thread, loader_thread, sim_thread, game_thread;
 
-static OSMesgQueue frame_queue, event_queue, dma_queue, pi_queue, loader_ready_queue, loader_request_queue, sim_queue, si_message_queue, decomp_lock;
-static OSMesg frame_slots[FRAME_QUEUE_SLOTS];
-static OSMesg event_slots[SMALL_QUEUE_SLOTS];
+/* the frame request, frame reply, loader lock, loader request and SI event queues are the platform handles of nat_queues.h (the units that
+ * post to them reach them there too) */
+static OSMesgQueue dma_queue, pi_queue, sim_queue, decomp_lock;
 static OSMesg dma_slots[SMALL_QUEUE_SLOTS];
 static OSMesg pi_slots[SMALL_QUEUE_SLOTS];
-static OSMesg loader_ready_slots[1];
-static OSMesg loader_request_slots[1];
 static OSMesg sim_slots[SMALL_QUEUE_SLOTS];
 static OSMesg decomp_lock_slots[1];
 
@@ -128,15 +127,15 @@ static OSScClient frame_client, sim_client;
 /* the decompressor lock exists once the first take (or the first init) made it */
 static bool decomp_lock_ready;
 
-OSMesgQueue *boot_frame_queue(void) { return &frame_queue; }
-OSMesgQueue *boot_event_queue(void) { return &event_queue; }
+OSMesgQueue *boot_frame_queue(void) { return nat_queue(NAT_Q_FRAME_REQUEST); }
+OSMesgQueue *boot_event_queue(void) { return nat_queue(NAT_Q_FRAME_REPLY); }
 OSMesgQueue *boot_dma_queue(void) { return &dma_queue; }
 OSMesgQueue *boot_pi_queue(void) { return &pi_queue; }
-OSMesgQueue *boot_loader_ready_queue(void) { return &loader_ready_queue; }
-OSMesgQueue *boot_loader_request_queue(void) { return &loader_request_queue; }
+OSMesgQueue *boot_loader_ready_queue(void) { return nat_queue(NAT_Q_LOADER_LOCK); }
+OSMesgQueue *boot_loader_request_queue(void) { return nat_queue(NAT_Q_LOADER_REQUEST); }
 OSMesgQueue *boot_sim_queue(void) { return &sim_queue; }
 /* pad_init creates it (osCreateMesgQueue with its own slots); the object lives here */
-OSMesgQueue *boot_si_message_queue(void) { return &si_message_queue; }
+OSMesgQueue *boot_si_message_queue(void) { return nat_queue(NAT_Q_SI_EVENT); }
 
 static void idle_thread_entry(void *arg);
 static void main_thread_entry(void *arg);
@@ -291,14 +290,14 @@ static void main_thread_entry(void *arg)
     (void)arg;
     osCreateMesgQueue(&dma_queue, dma_slots, SMALL_QUEUE_SLOTS);
     osCreateMesgQueue(&pi_queue, pi_slots, SMALL_QUEUE_SLOTS);
-    osCreateMesgQueue(&frame_queue, frame_slots, FRAME_QUEUE_SLOTS);
-    osCreateMesgQueue(&event_queue, event_slots, SMALL_QUEUE_SLOTS);
+    nat_queue_create(NAT_Q_FRAME_REQUEST);
+    nat_queue_create(NAT_Q_FRAME_REPLY);
     bs_create_scheduler(&sched, 0, 12, bsp_vi_mode_index(), 1);
     inflate_rom_to(GAME_CODE_ROM, GAME_CODE_BASE, 0);
-    osScAddClient(&sched, &frame_client, &frame_queue);
+    osScAddClient(&sched, &frame_client, nat_queue(NAT_Q_FRAME_REQUEST));
     osCreateThread(&loader_thread, LOADER_THREAD_ID, loader_thread_entry, NULL, NULL, LOADER_THREAD_PRI);
-    osCreateMesgQueue(&loader_ready_queue, loader_ready_slots, 1);
-    osSendMesg(&loader_ready_queue, NULL, OS_MESG_BLOCK);
+    nat_queue_create(NAT_Q_LOADER_LOCK);
+    osSendMesg(nat_queue(NAT_Q_LOADER_LOCK), NULL, OS_MESG_BLOCK);
     osStartThread(&loader_thread);
     osCreateThread(&sim_thread, SIM_THREAD_ID, sim_thread_entry, NULL, NULL, SIM_THREAD_PRI);
     osStartThread(&sim_thread);
@@ -308,7 +307,7 @@ static void main_thread_entry(void *arg)
     gSyncMagic = SYNC_MAGIC_START;
     osStartThread(&game_thread);
     do {
-        osRecvMesg(&frame_queue, &message, OS_MESG_BLOCK);
+        osRecvMesg(nat_queue(NAT_Q_FRAME_REQUEST), &message, OS_MESG_BLOCK);
     } while (*(s16 *)message != MSG_FIRST_FRAME);
     gGameStateFlag = 0;
     (void)pp_ui_dl_end();
@@ -404,12 +403,12 @@ s32 bsp_game_loop(void)
 static void loader_thread_entry(void *arg)
 {
     (void)arg;
-    osCreateMesgQueue(&loader_request_queue, loader_request_slots, 1);
+    nat_queue_create(NAT_Q_LOADER_REQUEST);
     osSetThreadPri(&loader_thread, LOADER_THREAD_PRI);
     for (;;) {
-        osRecvMesg(&loader_request_queue, NULL, OS_MESG_BLOCK);
+        osRecvMesg(nat_queue(NAT_Q_LOADER_REQUEST), NULL, OS_MESG_BLOCK);
         pp_res_load(unk_801569AC);
-        osSendMesg(&loader_ready_queue, NULL, OS_MESG_BLOCK);
+        osSendMesg(nat_queue(NAT_Q_LOADER_LOCK), NULL, OS_MESG_BLOCK);
     }
 }
 
@@ -446,24 +445,24 @@ s32 bsp_pad_read(void)
         nat_lock_create(NAT_LOCK_PAK);   /* the Controller Pak lock of nat_host.c, made on its first use */
     }
     nat_lock_take(NAT_LOCK_PAK);
-    osRecvMesg(&si_message_queue, &message, OS_MESG_NOBLOCK);
+    osRecvMesg(nat_queue(NAT_Q_SI_EVENT), &message, OS_MESG_NOBLOCK);
     requery = (u8)(requery_cnt + 1);
     requery_cnt = requery;
     if (requery == PAD_REQUERY_PERIOD) {
-        osContStartQuery(&si_message_queue);
+        osContStartQuery(nat_queue(NAT_Q_SI_EVENT));
         requery_cnt = 0;
         do {
-            osRecvMesg(&si_message_queue, &message, OS_MESG_BLOCK);
+            osRecvMesg(nat_queue(NAT_Q_SI_EVENT), &message, OS_MESG_BLOCK);
         } while (*(s16 *)message != SI_MSG_QUERY_DONE);
         osContGetQuery(status);
         controller_status_store(status);
         pp_pak_insert_poll();
     }
-    if (osContStartReadData(&si_message_queue) != 0) {
+    if (osContStartReadData(nat_queue(NAT_Q_SI_EVENT)) != 0) {
         nat_lock_give(NAT_LOCK_PAK);
         return 0;
     }
-    osRecvMesg(&si_message_queue, &message, OS_MESG_BLOCK);
+    osRecvMesg(nat_queue(NAT_Q_SI_EVENT), &message, OS_MESG_BLOCK);
     osContGetReadData(pad);
     nat_lock_give(NAT_LOCK_PAK);
     for (port = 0; port < CONT_PORTS; port++) {
@@ -567,9 +566,9 @@ s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, Heap *arena)
     if (slot < 0)
         gc_fatal("boot: resource_request(%u): all 64 slots busy (the ROM returns an undefined v0 here)", id);
     if (async) {
-        osRecvMesg(&loader_ready_queue, NULL, OS_MESG_BLOCK);
+        osRecvMesg(nat_queue(NAT_Q_LOADER_LOCK), NULL, OS_MESG_BLOCK);
         unk_801569AC = slot;
-        osSendMesg(&loader_request_queue, NULL, OS_MESG_BLOCK);
+        osSendMesg(nat_queue(NAT_Q_LOADER_REQUEST), NULL, OS_MESG_BLOCK);
     } else {
         pp_res_load(slot);
     }

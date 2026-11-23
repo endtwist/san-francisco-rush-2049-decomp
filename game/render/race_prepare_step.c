@@ -187,7 +187,7 @@ s32 pp_race_prepare_step(s32 arg0, s32 arg1)
             post_status(1);
         if (no_hud != 0) {
             scene_node_count = 0;
-            unk_80156CBC.unk_24 = 0;
+            unk_80156CE0.unk_0 = 0;
             ui_801613AC.sprite_count = 0;
             xform_count = 0;
             prim_pool.count = 0;

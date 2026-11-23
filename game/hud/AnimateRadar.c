@@ -37,7 +37,7 @@ s32 pp_AnimateRadar(Blit *node)
         }
         return node->hide;
     }
-    hidden = unk_80156CBC.unk_2C == 0;
+    hidden = unk_80156CE0.unk_8 == 0;
     if (hidden == 0)
         hidden = NAT_AT(game_car, index).place_locked_EF == 1;
     if (hidden != node->hide) {

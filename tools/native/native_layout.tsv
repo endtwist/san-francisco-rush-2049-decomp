@@ -2966,12 +2966,11 @@ root	stunt_tricks		0x801569B8	0	124	4	124	be	struct	StuntTrick
 root	unk_80156A14		0x80156A14	0	4	1	4	be	u32				38
 root	unk_80156A90		0x80156A90	0	4	1	4	be	u32				2
 root	unk_80156B0C		0x80156B0C	0	4	1	4	be	u32				2
-root	unk_80156B88		0x80156B88	0	96	1	96	be	struct	unk_80156B88_t			
+root	unk_80156B88		0x80156B88	0	85	1	85	be	struct	unk_80156B88_t			
 root	xform_count		0x80156BAC	0	4	1	4	be	s32				1000000
 root	xform_peak		0x80156BD0	0	4	1	4	be	s32				1000000
-root	taskrec		0x80156BE0	0	128	2	128	be	struct	taskrec_t			
-root	unk_80156C3C		0x80156C3C	0	44	1	44	be	struct	unk_80156C3C_t			
-root	unk_80156CBC		0x80156CBC	0	120	1	120	be	struct	unk_80156CBC_t			
+root	taskrec		0x80156BE0	0	128	2	128	be	struct	OSScTask			
+root	unk_80156CE0		0x80156CE0	0	84	1	84	be	struct	unk_80156CE0_t			
 root	pads		0x80156CF0	0	16	4	16	be	struct	PadState			
 root	arr_80156D38		0x80156D38	0	20	64	20	be	struct	ResSlot			
 root	g_mode_addr		0x80157238	0	4	1	4	be	s32				56
@@ -40720,10 +40719,26 @@ member	OSScTask	state	0x4	8	4	1	4	be	u32			heap_types.spec	20
 member	OSScTask	flags	0x8	12	4	1	4	be	u32			heap_types.spec	20
 member	OSScTask	framebuffer	0xC	16	4	1	4	be	u32			heap_types.spec	20
 member	OSScTask	task_type	0x10	20	4	1	4	be	u32			heap_types.spec	20
-member	OSScTask	rdp_buffer	0x38	24	4	1	4	be	u32			heap_types.spec	20
-member	OSScTask	rdp_size	0x3C	32	4	1	4	be	ptr	OSScSize		heap_types.spec	20
-member	OSScTask	reply_queue	0x50	40	4	1	4	be	u32			heap_types.spec	20
-member	OSScTask	reply_msg	0x54	44	4	1	4	be	u32			heap_types.spec	20
+member	OSScTask	task_flags	0x14	24	4	1	4	be	u32			heap_types.spec	20
+member	OSScTask	ucode_boot	0x18	28	4	1	4	be	u32			heap_types.spec	20
+member	OSScTask	ucode_boot_size	0x1C	32	4	1	4	be	u32			heap_types.spec	20
+member	OSScTask	ucode	0x20	36	4	1	4	be	u32			heap_types.spec	20
+member	OSScTask	ucode_size	0x24	40	4	1	4	be	u32			heap_types.spec	20
+member	OSScTask	ucode_data	0x28	44	4	1	4	be	u32			heap_types.spec	20
+member	OSScTask	ucode_data_size	0x2C	48	4	1	4	be	u32			heap_types.spec	20
+member	OSScTask	dram_stack	0x30	52	4	1	4	be	u32			heap_types.spec	20
+member	OSScTask	dram_stack_size	0x34	56	4	1	4	be	u32			heap_types.spec	20
+member	OSScTask	rdp_buffer	0x38	60	4	1	4	be	u32			heap_types.spec	20
+member	OSScTask	rdp_size	0x3C	64	4	1	4	be	ptr	OSScSize		heap_types.spec	20
+member	OSScTask	data_ptr	0x40	72	4	1	4	be	u32			heap_types.spec	20
+member	OSScTask	data_size	0x44	76	4	1	4	be	u32			heap_types.spec	20
+member	OSScTask	yield_data_ptr	0x48	80	4	1	4	be	u32			heap_types.spec	20
+member	OSScTask	yield_data_size	0x4C	84	4	1	4	be	u32			heap_types.spec	20
+member	OSScTask	reply_queue	0x50	88	4	1	4	be	ptr			heap_types.spec	20
+member	OSScTask	reply_msg	0x54	96	4	1	4	be	ptr			heap_types.spec	20
+member	OSScTask	commands	0x58	104	4	1	4	be	u32			heap_types.spec	20
+member	OSScTask	reply_kind	0x5C	108	2	1	2	be	s16			heap_types.spec	20
+member	OSScTask	next_framebuffer	0x7C	112	4	1	4	be	u32			heap_types.spec	20
 member	OSScClient	next	0x0	0	4	1	4	be	ptr	OSScClient		heap_types.spec	20
 member	OSScClient	queue	0x4	8	4	1	4	be	ptr			heap_types.spec	20
 member	OSSched	retrace_msg	0x0	0	2	1	2	be	u16			heap_types.spec	20
@@ -43914,15 +43929,11 @@ member	unk_80156B88_t	unk_44	0x44	36	4	1	4	be	u32			access trace	70217
 member	unk_80156B88_t	unk_4C	0x4C	40	4	1	4	be	u32			access trace	196
 member	unk_80156B88_t	unk_50	0x50	44	4	1	4	be	s32			access trace	11687
 member	unk_80156B88_t	unk_54	0x54	48	1	1	1	be	s8			access trace	228237
-member	unk_80156B88_t	unk_5C	0x5C	52	4	1	4	be	u32			access trace	491486
-member	unk_80156C3C_t	unk_0	0x0	0	2	1	2	be	s16		unk_0_u16:u16	access trace	35128
-member	unk_80156C3C_t	unk_28	0x28	4	4	1	4	be	u32			access trace	491246
-member	unk_80156CBC_t	unk_0	0x0	0	2	1	2	be	s16		unk_0_u16:u16	access trace	35111
-member	unk_80156CBC_t	unk_24	0x24	4	4	1	4	be	s32		unk_24_u32:u32	access trace	10125
-member	unk_80156CBC_t	unk_28	0x28	8	4	1	4	be	s32			access trace	13864
-member	unk_80156CBC_t	unk_2C	0x2C	12	1	1	1	be	s8			access trace	161876
-member	unk_80156CBC_t	unk_30	0x30	16	4	1	4	be	u32			access trace	110
-member	unk_80156CBC_t	unk_74	0x74	20	4	1	4	be	s32			access trace	2998
+member	unk_80156CE0_t	unk_0	0x0	0	4	1	4	be	s32		unk_0_u32:u32	access trace	10125
+member	unk_80156CE0_t	unk_4	0x4	4	4	1	4	be	s32			access trace	13864
+member	unk_80156CE0_t	unk_8	0x8	8	1	1	1	be	s8			access trace	161876
+member	unk_80156CE0_t	unk_C	0xC	12	4	1	4	be	u32			access trace	110
+member	unk_80156CE0_t	unk_50	0x50	16	4	1	4	be	s32			access trace	2998
 member	unk_801615E8_t	unk_0	0x0	0	2	1	2	be	s16			access trace	20059
 member	unk_801615E8_t	unk_4	0x4	2	2	1	2	be	s16			access trace	20059
 member	unk_801615E8_t	unk_8	0x8	4	1	8	1	be	u8			access trace	160472

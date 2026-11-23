@@ -89,20 +89,20 @@ void pp_game_late_init(void)
     gfx.dl_buffer = buffer_a;
     pp_heap_block_use_count_adjust(buffer_a, 0);
     buffer_b = (u32)pp_heap_alloc_top(NULL, FRAME_BUFFER_BYTES);
-    unk_80156CBC.unk_30 = buffer_b;                          /* taskrec[2].framebuffer */
+    unk_80156CE0.unk_C = buffer_b;                          /* unk_80156CE0.unk_C */
     pp_heap_block_use_count_adjust(buffer_b, 0);
     buffer_c = (u32)pp_heap_alloc_top(NULL, FRAME_BUFFER_BYTES);
     unk_80157240 = buffer_c;
     pp_heap_block_use_count_adjust(buffer_c, 0);
     gfx.dl_buffer = (gfx.dl_buffer + 32) & ~63u;
-    unk_80156CBC.unk_30 = (unk_80156CBC.unk_30 + 32) & ~63u;
+    unk_80156CE0.unk_C = (unk_80156CE0.unk_C + 32) & ~63u;
     unk_80157240 = (unk_80157240 + 32) & ~63u;
     taskrec[1].next_framebuffer = unk_80157240;
     taskrec[0].commands = FRAME_LIST_A;
     taskrec[1].commands = FRAME_LIST_B;
-    unk_80156C3C.unk_0 = TASK_KIND_VIEW;                     /* taskrec[0] kind */
-    unk_80156CBC.unk_0 = TASK_KIND_VIEW;                     /* taskrec[1] kind */
-    taskrec[0].next_framebuffer = unk_80156CBC.unk_30;
+    taskrec[0].reply_kind = TASK_KIND_VIEW;                  /* the kind of the message a finished frame task posts */
+    taskrec[1].reply_kind = TASK_KIND_VIEW;
+    taskrec[0].next_framebuffer = unk_80156CE0.unk_C;
     gfx_frame.block = nat_map_host(FRAME_LIST_A);
     gfx_frame.mtx_cursor = FRAME_LIST_A + FRAME_MTX_OFFSET;
     gfxp = nat_map_host(FRAME_LIST_A + FRAME_DL_OFFSET);

@@ -3396,16 +3396,32 @@ array car_model_slot 0x80142B08 s16 52 fixed
 struct OSScSize 8
   high 0 u32
   low  4 u32
-struct OSScTask 88 heap
+struct OSScTask 128 heap
   next        0x00 ptr OSScTask
   state       0x04 u32
   flags       0x08 u32
   framebuffer 0x0C u32
   task_type   0x10 u32
+  task_flags  0x14 u32
+  ucode_boot  0x18 u32
+  ucode_boot_size 0x1C u32
+  ucode       0x20 u32
+  ucode_size  0x24 u32
+  ucode_data  0x28 u32
+  ucode_data_size 0x2C u32
+  dram_stack  0x30 u32
+  dram_stack_size 0x34 u32
   rdp_buffer  0x38 u32
   rdp_size    0x3C ptr OSScSize
-  reply_queue 0x50 u32
-  reply_msg   0x54 u32
+  data_ptr    0x40 u32
+  data_size   0x44 u32
+  yield_data_ptr 0x48 u32
+  yield_data_size 0x4C u32
+  reply_queue 0x50 ptr ext:OSMesgQueue
+  reply_msg   0x54 ptr s16
+  commands    0x58 u32
+  reply_kind  0x5C s16
+  next_framebuffer 0x7C u32
 #   The scheduler (OSSched, 0x284 bytes at 0x8002E8E8): the retrace message (type 1) and the pre-NMI message (type 4) it hands to its clients, the interrupt
 #   queue (OSMesgQueue, 24 bytes) with its 8 slots, the command queue with its 8 slots, the scheduler thread (OSThread, 432 bytes), the client list head,
 #   the audio and graphics task lists (head and tail), the tasks the RSP and RDP are running, the retrace count and the audio flag (1: an audio task is queued).
@@ -4291,3 +4307,5 @@ extend checkpoints
 root attract_blit_desc 0x80114128 BlitDescriptor 1 fixed
 root race_hud_blits 0x80114C58 BlitDescriptor 99 fixed
 root race_hud_debug_blit 0x80115A44 BlitDescriptor 1 fixed
+# ---- rest4 integration: the two frame task records of the display list (ROM 0x80156BE0, 128 bytes each; reply_kind is the kind 2 of the message a finished frame task posts) are scheduler tasks: the record the game fills is the one the scheduler runs
+root taskrec 0x80156BE0 OSScTask 2 fixed

@@ -1,5 +1,5 @@
 /*
- * sync_acquire_menu — takes the message-queue lock at 0x80152750.
+ * sync_acquire_menu — takes the audio task reply queue as a lock.
  *
  * Calls osRecvMesg on the queue, blocking, and returns without releasing it.
  *
@@ -8,14 +8,14 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "rom_calls.h"
+#include "native/nat_queues.h"
 
 void pp_sync_acquire_menu(void);
 
 void pp_sync_acquire_menu(void)
 {
     {
-        rom_osRecvMesg(nat_map_n64(&unk_80152750), 0, 1);      /* the menu lock: a queue object of the kernel */
+        osRecvMesg(nat_queue(NAT_Q_AUDIO_REPLY), NULL, OS_MESG_BLOCK);      /* the menu lock: the audio task reply queue */
     }
 }
 

@@ -9,7 +9,7 @@
  *
  * ROM: 0x800C2944 (668 bytes)  stunt_detect_roll
  * ROM: 0x800C1B60 (1188 bytes)  stunt_award
- * Native: the stunt award of the private copy is nat_stunt_award (native/nat_stunt.h, shared by the converted detector files); the word read as stunt_tricks[6].endo_start is unk_80156CBC.unk_28.
+ * Native: the stunt award of the private copy is nat_stunt_award (native/nat_stunt.h, shared by the converted detector files); the word read as stunt_tricks[6].endo_start is unk_80156CE0.unk_4.
  */
 #include <math.h>
 #include "pp_rt.h"
@@ -20,7 +20,7 @@
 void pp_stunt_detect_roll(s32 idx);
 
 /* stunt_detect_roll @ 0x800C2944. `tricks6_endo_start` is the word the original source reads as stunt_tricks[6].endo_start (0x80156CE4: past the
- * four detector records; the state model holds it as unk_80156CBC.unk_28). */
+ * four detector records; the state model holds it as unk_80156CE0.unk_4). */
 void pp_stunt_detect_roll(s32 idx)
 {
     StuntTrick *p = &NAT_AT(stunt_tricks, idx);
@@ -29,7 +29,7 @@ void pp_stunt_detect_roll(s32 idx)
     f32 axis[3];
 
     if (fl & 32) {
-        if (unk_80156CBC.unk_28 != 0 || g_mode_addr >= 3) {
+        if (unk_80156CE0.unk_4 != 0 || g_mode_addr >= 3) {
             p->flags_0 = fl & ~32;
         } else {
             p->unk_4 = p->unk_4 + c->vx;
@@ -44,7 +44,7 @@ void pp_stunt_detect_roll(s32 idx)
             return;
         }
         if ((stunt_roll.window_min < axis[2] && axis[2] < stunt_roll.window_max)
-            || ((unk_80156CBC.unk_28 != 0 || g_mode_addr > 0 || (c->flags_E8 & 1048576)) && stunt_roll.assist_min < axis[2])) {
+            || ((unk_80156CE0.unk_4 != 0 || g_mode_addr > 0 || (c->flags_E8 & 1048576)) && stunt_roll.assist_min < axis[2])) {
             p->flags_0 = p->flags_0 & ~128;
             if (p->unk_C > 0.0f) {
                 nat_stunt_award(idx, 3);

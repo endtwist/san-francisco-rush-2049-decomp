@@ -3,8 +3,8 @@
  *
  * Runs pp_text_cmd_queue_replay(1), ends the display list (ui_dl_end) and appends three commands to the list at gfxp. It fills the 128-byte
  * task record taskrec[frameidx] with the graphics task: display list range from the frame's block + 40128, ucode and data pointers, stack,
- * output buffer and yield buffer, the flags (0 or 2 depending on frame_events_pending), the reply queue 0x8002ECF8 and the next frame
- * buffer. It then stops and restarts the thread at 0x8002E998, increments taskcount, posts the record to the queue at 0x8002E960 and
+ * output buffer and yield buffer, the flags (0 or 2 depending on frame_events_pending), the reply queue (the frame request queue) and the next frame
+ * buffer. It then stops and restarts the scheduler thread, increments taskcount, posts the record to the scheduler's command queue and
  * saves the tick counter in ticks_02EB98.
  *
  * Native: the record is a taskrec_t (the OSTask words of the RSP interface are 32-bit N64 addresses of the boot code, the microcode and its
@@ -19,7 +19,8 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_gbi.h"
-#include "rom_calls.h"
+#include "native/nat_platform.h"
+#include "native/nat_queues.h"
 void pp_text_cmd_queue_replay(s32 arg);
 GfxCmd *pp_ui_dl_end(void);
 
@@ -31,68 +32,55 @@ GfxCmd *pp_ui_dl_end(void);
 #define UCODE_DATA 0x8002DDF0u
 #define DRAM_STACK 0x8007BA50u
 #define OUTPUT_BUFF 0x8007CA50u
-#define OUTPUT_BUFF_END 0x80084A50u
 #define YIELD_DATA 0x8007BE50u
-#define REPLY_QUEUE 0x8002ECF8u         /* gRetraceMesgQueue */
-#define GFX_THREAD 0x8002E998u
-#define GFX_TASK_QUEUE 0x8002E960u
 
 void frame_task_submit(void);
 
-/* the word at byte `off` of the OSTask that starts at +16 of the record (the model holds it as three runs of words) */
-static u32 *task_word(taskrec_t *record, u32 off)
-{
-    if (off < 36u)
-        return &record->list_10[off / 4u];
-    if (off < 56u)
-        return &record->data_size[(off - 36u) / 4u];
-    return &record->raw_48[(off - 56u) / 4u];
-}
+/* the RDP output size the RSP microcode leaves for the scheduler (osDpSetNextBuffer ignores it: the RDP of the platform is never busy) */
+static OSScSize rdp_output_size;
 
 void frame_task_submit(void)
 {
-    taskrec_t *record;
+    OSScTask *record;
     u32 display;
-    u32 record_n64;
     u32 block;
 
     unk_80156B88.unk_20 = nat_map_n64(gfxp);
     unk_80156B88.unk_44 = nat_map_n64(gfx2p);
     record = &taskrec[nat_idx(frameidx, 2)];
-    record_n64 = nat_map_n64(record);
     pp_text_cmd_queue_replay(1);
     display = nat_map_n64(pp_ui_dl_end());
     gfx_emit(&gfxp, 3724541952u, display);
     gfx_emit(&gfxp, 3909091328u, 0);
     gfx_emit(&gfxp, 3741319168u, 0);
     block = nat_map_n64(gfx_frame.block) + DL_BLOCK_OFFSET;
-    *task_word(record, 48) = block;                                                                   /* data_ptr */
-    *task_word(record, 52) = (u32)((s32)(nat_map_n64(gfxp) - block) / 8) * 8u;                        /* data_size */
-    *task_word(record, 0) = 1;                                                                        /* type */
-    *task_word(record, 8) = UCODE_BOOT;                                                               /* ucode_boot */
-    *task_word(record, 12) = (u32)((s32)(UCODE_BOOT_END - UCODE_BOOT) / 1);                          /* ucode_boot_size */
-    *task_word(record, 28) = 2048;                                                                    /* ucode_data_size */
-    *task_word(record, 32) = DRAM_STACK;                                                              /* dram_stack */
-    *task_word(record, 36) = 1024;                                                                    /* dram_stack_size */
+    record->data_ptr = block;
+    record->data_size = (u32)((s32)(nat_map_n64(gfxp) - block) / 8) * 8u;
+    record->task_type = 1;
+    record->ucode_boot = UCODE_BOOT;
+    record->ucode_boot_size = (u32)((s32)(UCODE_BOOT_END - UCODE_BOOT) / 1);
+    record->ucode_data_size = 2048;
+    record->dram_stack = DRAM_STACK;
+    record->dram_stack_size = 1024;
     if (frame_events_pending == 0)
-        *task_word(record, 4) = 0;                                                                    /* flags */
+        record->task_flags = 0;
     else
-        *task_word(record, 4) = 2;
-    *task_word(record, 24) = UCODE_DATA;                                                              /* ucode_data */
-    *task_word(record, 16) = UCODE;                                                                   /* ucode */
-    *task_word(record, 40) = OUTPUT_BUFF;                                                             /* output_buff */
-    *task_word(record, 44) = OUTPUT_BUFF_END;                                                         /* output_buff_size */
-    *task_word(record, 56) = YIELD_DATA;                                                              /* yield_data_ptr */
-    *task_word(record, 60) = 3072;                                                                    /* yield_data_size */
-    record->next = 0;
+        record->task_flags = 2;
+    record->ucode_data = UCODE_DATA;
+    record->ucode = UCODE;
+    record->rdp_buffer = OUTPUT_BUFF;
+    record->rdp_size = &rdp_output_size;
+    record->yield_data_ptr = YIELD_DATA;
+    record->yield_data_size = 3072;
+    record->next = NULL;
     record->flags = 99;
-    record->msgq = REPLY_QUEUE;
-    record->message = record_n64 + 92u;
+    record->reply_queue = nat_queue(NAT_Q_FRAME_REQUEST);
+    record->reply_msg = &record->reply_kind;
     record->framebuffer = record->next_framebuffer;
-    osStopThread(GFX_THREAD);
+    osStopThread(sched.thread);
     taskcount = (s16)(taskcount + 1);
-    osStartThread(GFX_THREAD);
-    rom_osSendMesg(GFX_TASK_QUEUE, record_n64, 1);
+    osStartThread(sched.thread);
+    osSendMesg(sched.command_queue, record, OS_MESG_BLOCK);
     ticks_02EB98 = sched.retrace_count;
 }
 

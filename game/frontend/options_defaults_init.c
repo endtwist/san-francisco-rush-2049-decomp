@@ -89,7 +89,7 @@ void pp_options_defaults_init(void)
     unk_80142724 = options.extra_cars;
     unk_80156B88.unk_54 = options.value;
     unk_8015439C.unk_2C = options.ai_difficulty;
-    unk_80156CBC.unk_2C = options.radar_on;
+    unk_80156CE0.unk_8 = options.radar_on;
     clock_on = options.clock_on;
     hud_options_8015B24C.clock_enabled = options.countdown_clock_on;
     hud_8015B25C.tach_on = options.tach_on;

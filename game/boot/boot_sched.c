@@ -99,8 +99,6 @@ static s32 available_processors(const OSSched *sc)
 }
 /* an event message of the scheduler's interrupt queue: a constant kind */
 static OSMesg kind_message(u32 kind) { return (OSMesg)(uintptr_t)kind; }
-/* the queue a task replies to (OSScTask.reply_queue holds the queue's address word until its producers store the pointer) */
-static OSMesgQueue *reply_queue_of(const OSScTask *t) { return (OSMesgQueue *)nat_ptr(t->reply_queue); }
 /* the thread the scheduler runs: its entry takes the scheduler record */
 static void scheduler_entry(void *sc) { bs_main((OSSched *)sc); }
 
@@ -246,7 +244,7 @@ s32 bs_task_complete(OSSched *sc, OSScTask *t)
 {
     if (t->state & (STATE_RDP_PENDING | STATE_RSP_PENDING))
         return 0;
-    (void)osSendMesg(reply_queue_of(t), (OSMesg)(uintptr_t)t->reply_msg, OS_MESG_BLOCK);
+    (void)osSendMesg(t->reply_queue, (OSMesg)t->reply_msg, OS_MESG_BLOCK);
     if (t->task_type == TASK_GRAPHICS) {
         u32 flags = t->flags;
 

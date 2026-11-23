@@ -70,7 +70,7 @@ s32 pp_AnimateTraffic(Blit *blt)
         return pp_Hidden(blt, 1);
     }
     slot = (s16)(blt->anim_id & 15);
-    if (pp_Hidden(blt, !unk_80156CBC.unk_2C || NAT_AT(game_car, view).place_locked_EF == 1))
+    if (pp_Hidden(blt, !unk_80156CE0.unk_8 || NAT_AT(game_car, view).place_locked_EF == 1))
         return 1;
     if (!slot_in_game(slot)) {
         blt->anim_func = 0;

@@ -16,7 +16,7 @@
  * ROM: 0x800C2BE0 (2456 bytes)
  * Native: a player's trick record, car record, car and score record are stunt_tricks[i], game_car[i], cars[i] and stunt_scores[i]; the four wheels' surface codes
  * are the consecutive halfwords of the car's sviscode. The three flip flags are the words the detectors read (unk_80156B88.unk_40 and .unk_50,
- * unk_80156CBC.unk_28). stunt_award and the detectors are direct calls (stunt_award reads its own stale local in the original; the converted one handles
+ * unk_80156CE0.unk_4). stunt_award and the detectors are direct calls (stunt_award reads its own stale local in the original; the converted one handles
  * it).
  *
  * dc-direct: 0x800C1B60=modes/stunt_award.c, 0x800C2944=modes/stunt_detect_roll.c, 0x800C26C4=modes/stunt_detect_spin.c, 0x800C2430=modes/stunt_detect_flip.c,
@@ -234,12 +234,12 @@ void race_stunt_frame(void)
         rates.unk_0 = fabsf(c->vx);
         rates.y_rate = fabsf(c->vy);
         rates.z_rate = fabsf(c->vz);
-        unk_80156CBC.unk_28 = 0;
+        unk_80156CE0.unk_4 = 0;
         unk_80156B88.unk_50 = 0;
         unk_80156B88.unk_40 = 0;
         flip(p, c->vx, 0x01000000u, 0x02000000u, &unk_80156B88.unk_40);
         flip(p, c->vy, 0x04000000u, 0x08000000u, &unk_80156B88.unk_50);
-        flip(p, c->vz, 0x10000000u, 0x20000000u, &unk_80156CBC.unk_28);
+        flip(p, c->vz, 0x10000000u, 0x20000000u, &unk_80156CE0.unk_4);
         pp_stunt_detect_roll(i);
         pp_stunt_detect_spin(i);
         pp_stunt_detect_flip(i);
