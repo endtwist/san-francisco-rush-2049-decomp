@@ -31,7 +31,7 @@
 #include "native/nat_str.h"
 #include "native/loaders/nl_objs.h"
 void pp_pak_note_image_release(PakImageObj *obj);
-void records_merge_player(const ProfileRef *handle);
+void pp_records_merge_player(const ProfileRef *handle);
 s32 pp_profile_load(ProfileRef *h);
 s32 pp_profile_progress_erase(ProfileRef *arg0);
 void stats_totals_accumulate(const ProfileRef *handle);
@@ -760,17 +760,17 @@ void fe_rec_records_input(void)
 
             for (i = 0; i != 4; i++) {
                 stats_totals_accumulate((const ProfileRef *)(&default_car[i]));
-                records_merge_player((const ProfileRef *)(&default_car[i]));
+                pp_records_merge_player((const ProfileRef *)(&default_car[i]));
             }
             for (n = note_first(); n != NULL; n = n->note->next) {
                 if (n->note->image != 0) {
                     stats_totals_accumulate((const ProfileRef *)(n));
-                    records_merge_player((const ProfileRef *)(n));
+                    pp_records_merge_player((const ProfileRef *)(n));
                 } else {
                     if (pp_profile_load((ProfileRef *)(n)) == 0)
                         return;
                     stats_totals_accumulate((const ProfileRef *)(n));
-                    records_merge_player((const ProfileRef *)(n));
+                    pp_records_merge_player((const ProfileRef *)(n));
                     pp_pak_note_image_release((PakImageObj *)(n));
                 }
             }

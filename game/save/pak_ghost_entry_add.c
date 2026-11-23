@@ -32,10 +32,10 @@ s32 pp_profile_option_get(ProfileRef *owner, u8 selector);
 void pp_lang_update(void);
 void pp_update_viewport(s32 x, s32 y);
 void pp_pak_note_load(PakNoteHandle *node, s32 offset, s32 size);
-void records_merge_player(const ProfileRef *handle);   /* save/records_merge_player.c */
+void pp_records_merge_player(const ProfileRef *handle);   /* save/records_merge_player.c */
 void pp_pak_note_image_release(PakImageObj *obj);   /* objects/pak_note_image_release.c: the callers hand it the profile slot */
 
-ProfileRef *pak_ghost_entry_add(PakNoteHandle *entry);
+ProfileRef *pp_pak_ghost_entry_add(PakNoteHandle *entry);
 NAT_LIST_CHECK(GhostRefHeadA, first, last);
 s32 pak_note_check_repair(ProfileRef *handle, s32 repair);
 
@@ -52,7 +52,7 @@ static s8 *option_cell(s32 i)
     return cells[i];
 }
 
-ProfileRef *pak_ghost_entry_add(PakNoteHandle *entry)
+ProfileRef *pp_pak_ghost_entry_add(PakNoteHandle *entry)
 {
     ProfileRef *node;
     PakNote *note;
@@ -103,7 +103,7 @@ ProfileRef *pak_ghost_entry_add(PakNoteHandle *entry)
             break;
     }
     pp_list_insert_before((NatList *)&ghost_refs_a, cell, node);
-    records_merge_player(cell);
+    pp_records_merge_player(cell);
     pp_pak_note_image_release((PakImageObj *)cell->slot);
     return cell;
 }
@@ -113,7 +113,7 @@ PPRet pp_thunk_pak_ghost_entry_add(const PPArg *a)
     PPRet r; memset(&r, 0, sizeof r);
     /* the harness state keeps the list head as a plain word of the image: make it the cell it names (the cells and the records are roots) */
     ghost_refs_a.first = (GhostRefA *)nat_map_host(nat_peek_u32(0x8012E6E0u));
-    r.i = nat_map_n64(pak_ghost_entry_add((PakNoteHandle *)nat_ptr(a[0].v.i)));
+    r.i = nat_map_n64(pp_pak_ghost_entry_add((PakNoteHandle *)nat_ptr(a[0].v.i)));
     return r;
 }
 const PPPortInfo pp_info_pak_ghost_entry_add = { "pak_ghost_entry_add", 0x800C7EC8u, "i", 'i', 32, pp_thunk_pak_ghost_entry_add, 'h' };

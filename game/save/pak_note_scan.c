@@ -34,7 +34,7 @@ void pp_pak_note_load(PakNoteHandle *node, s32 offset, s32 size);
 PakEntrySlot *pp_pak_entry_alloc(void);
 s32 pp_pak_block_verify(PakEntrySlot *handle, s32 del, s32 both);
 void pp_pak_note_image_free(PakNoteHandle *h);
-ProfileRef *pak_ghost_entry_add(PakNoteHandle *entry);
+ProfileRef *pp_pak_ghost_entry_add(PakNoteHandle *entry);
 void pp_pak_poll(s32 unused, s32 quiet);
 
 void pp_pak_note_scan(u32 a0, u32 a1);
@@ -127,7 +127,7 @@ void pp_pak_note_scan(u32 a0, u32 a1)
 
                 if (strncmp((const char *)pak_note_game_name, (const char *)&note->name[0], 8) == 0) {
                     if (strncmp((const char *)pak_ghost_ext_name, (const char *)&note->ext_name[1], 1) == 0) {
-                        pak_ghost_entry_add(handle);
+                        pp_pak_ghost_entry_add(handle);
                     } else {
                         PakEntrySlot *link;
 
