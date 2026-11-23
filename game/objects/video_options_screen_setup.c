@@ -28,6 +28,7 @@ void pp_view_records_reset_all(void);
 void pp_video_options_names_layout(void);
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
 s32 scene_node_create(s32 id, u32 object, s16 parent, s32 flags);
+s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);
 void controller_and_player_input_clear(void);
 #undef mat3_scale
 void mat3_scale(const f32 (*src)[3], f32 (*dst)[3], f32 scale);
@@ -39,6 +40,11 @@ static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
 #define VIDEO_HUD_MASK 0x7BFFFFFEu    /* the HUD flag bits that select the full panel */
 #define VIDEO_LIST_FULL 0x8011ACA0u   /* ROM blit lists of the multi-blit */
 #define VIDEO_LIST_SMALL 0x8011ACE8u
+/* the record names of the nine panel kinds (the string table the ROM keeps at 0x8011A970: pointers to the strings at 0x801225A8 ..) */
+static const u8 *const panel_record_names[9] = {
+    (const u8 *)"BUTTON_S3G1", (const u8 *)"BUTTON_S1G1", (const u8 *)"BUTTON_S2G1", (const u8 *)"CURSORG1", (const u8 *)"AB_BUTTONG1",
+    (const u8 *)"ARROW_BGG1", (const u8 *)"ARROW_FGG1", (const u8 *)"BAR_BGG1", (const u8 *)"BAR_FGG1"
+};
 #define VIDEO_TEX_A "CURSOR"          /* ROM strings at 0x8012268C / 94 / 98: texture names of three of the panel's nodes */
 #define VIDEO_TEX_B "B1"
 #define VIDEO_TEX_C "BUTTON_TITLE"
@@ -67,7 +73,7 @@ void pp_video_options_screen_setup(void)
             rec = &video_nodes[k];
             if (rec->node == -1) {
                 memcpy(&rec->mat[0], identity, sizeof identity);
-                s = res_record_find_by_name(NAT_AT(arr_8011A970, rec->kind), 0, (s32)(s8)(lang.unk_0_0 - 1), 1);
+                s = pp_res_record_find_by_name(NAT_AT(panel_record_names, rec->kind), 0, (s8)(lang.unk_0_0 - 1), 1);
                 v1 = rec->kind;
                 flags = v1 == 0 || v1 == 1 || v1 == 2 ? 270336 : 0;
                 id = scene_node_create(s, nat_map_n64(&rec->mat[0]), -1, flags);

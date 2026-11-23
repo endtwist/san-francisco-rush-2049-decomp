@@ -44,10 +44,9 @@ static u32 rng(void)
 void pp_car_explosion_spawn(s16 car_w)
 {
     s32 car = (s32)nat_idx(car_w, 6);
-    u32 node_n64 = (u32)effect_node_alloc();
+    EffectNode *node = effect_node_alloc();
 
-    if (node_n64 != 0) {
-        EffectNode *node = (EffectNode *)nat_ptr(node_n64);
+    if (node != NULL) {
         CarParticlePool *pool = &car_particle_pools[car];
         CarParticle *particles = car_particles_of(car);
         const CarData *vehicle = &game_car[car];
@@ -67,7 +66,7 @@ void pp_car_explosion_spawn(s16 car_w)
             p->pos[0] = vehicle->pos[0];
             p->pos[1] = vehicle->pos[1] - 3.0f;
             p->pos[2] = vehicle->pos[2];
-            *handle = scene_node_create(NAT_AT(texframes, 158 + j).tex_id_0, nat_map_n64(&p->mat[0]), (u32)-1, 270336);
+            *handle = scene_node_create(NAT_AT(texframes, 158 + j).tex_id_0, nat_map_n64(&p->mat[0]), (s16)-1, 270336);
             p->scale = unk_801239A8;
             p->mat[8] = p->scale;
             p->mat[4] = p->mat[8];
@@ -93,7 +92,7 @@ void pp_car_explosion_spawn(s16 car_w)
             pool->pos[2] = vehicle->pos[2];
             if (pool->handle_4 != -1)
                 scene_node_free((s16)pool->handle_4, 0, 0);
-            pool->handle_4 = scene_node_create(NAT_AT(texframes, 162).tex_id_0, nat_map_n64(&pool->glow_mat[0]), (u32)-1, 335872);
+            pool->handle_4 = scene_node_create(NAT_AT(texframes, 162).tex_id_0, nat_map_n64(&pool->glow_mat[0]), (s16)-1, 335872);
             pool->alpha = 95;
             pool->phase = 0;
             NAT_AT(models, pool->handle_4).scaleA = explosion_extra_scale;

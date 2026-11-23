@@ -10,8 +10,8 @@
  * ROM: 0x800DFBA0 (1192 bytes)  rf_car_surface_layers
  * ROM: 0x800DFB08 (152 bytes)  rf_layer_update
  * Native: rf_car_surface_layers takes the Car; its layers are layers[slot] (three 20-byte layer records: handle, level, style, two more values).
- * layer_update sets the level and the style of one record on the typed members; the registry entry of rf_layer_update (hand adapter of
- * raceframe_adapters.c) reaches it through rf_layer_update below, which maps the record's N64 address to its three members. the layer is reset with
+ * layer_update sets the level and the style of one record on the typed members; rf_layer_update below is its exported form on the sound state
+ * (layers_t) and the layer index (the registry entry of raceframe_adapters.c maps a record's N64 address to them). the layer is reset with
  * snd_layer_reset on the record's members (the model keeps them as parallel arrays).
  *
  * dc-direct: 0x80091C04=audio/snd_free.c, 0x80091CA4=audio/snd_params_set.c, 0x80091E5C=audio/snd_volume_set.c, 0x80092360=audio/snd_play.c
@@ -153,19 +153,8 @@ PPRet pp_thunk_rf_car_surface_layers(const PPArg *a)
 }
 const PPPortInfo pp_info_rf_car_surface_layers = { "rf_car_surface_layers", 0x800DFBA0u, "i", 'v', 32, pp_thunk_rf_car_surface_layers, 'h' };
 
-/* the registry's entry: state is the N64 address of one layer record (handle, level, style) */
-void rf_layer_update(u32 state, f32 level, f32 style)
+/* the typed entry of rf_layer_update: layer k of the sound state takes the level and the style */
+void rf_layer_update(layers_t *layers, s32 k, f32 level, f32 style)
 {
-    s32 *handle = (s32 *)nat_ptr(state);
-    f32 *lv = (f32 *)nat_ptr(state + 4u);
-    f32 *st = (f32 *)nat_ptr(state + 8u);
-    layers_t l;
-
-    memset(&l, 0, sizeof l);
-    l.handle[0] = *handle;
-    l.level[0] = *lv;
-    l.style[0] = *st;
-    layer_update(&l, 0, level, style);
-    *lv = l.level[0];
-    *st = l.style[0];
+    layer_update(layers, (s32)nat_idx(k, 3), level, style);
 }

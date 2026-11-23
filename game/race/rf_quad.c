@@ -205,8 +205,8 @@ static void car_quad(const CarSlot *task)
     }
 }
 
-void rf_car_quad(u32 task, u32 a1)
+void rf_car_quad(CarSlot *task, s32 a1)
 {
     (void)a1;
-    car_quad(car_slot_at(task));
+    car_quad(task);
 }
