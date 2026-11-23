@@ -84,6 +84,42 @@ in parallel.
 linker output is shown on a failure; `BUILD_ONLY=1` builds them without running. The reference files of heap_test / platform_test are the merge
 base's, with the merge base's `rom_calls.h`.
 
+### Where the callee mapping lives, and the static check
+
+The mapping of a ROM callee address to its C symbols is one function, `callee_symbols()` in `tools/native/callee_map.py` (with the
+`AddressIndex` it reads: level table, manifest, `ROM:` headers). `dc.py` (which callees get a trampoline) and
+`tools/native/callee_symbols_check.py` (the static check below) both call it; nothing else maps an address to a symbol. When a lane renames or
+retypes a callee, `callee_interfaces.tsv` (`implemented_in`) or the `ROM:` header names the new symbol and both tools follow.
+
+`tools/native/callee_symbols_check.py [--lib LIB | --build DIR] [--function F]... [--summary] [--json FILE]` takes every callee address of
+`callgraph_dynamic.tsv`, maps it with `callee_symbols()` and looks the symbols up with `nm` in the production library (it runs
+`make -C game/runtime lib`, -j2, when `--lib` is not given). Per callee it prints one class: `resolved` (one symbol defined once: the
+trampoline runs the real callee), `thunk-only` (only `pp_thunk_<n>` / `pp_info_<n>` exist: reachable through the registry, nothing for a
+trampoline to call), `duplicate` (a symbol defined by two library members) or `missing` (no symbol: inlined, a macro, an unconverted ROM
+function, or a name the mapping does not know). Per recorded function it lists the callees that are not `resolved`; the last lines are
+counts. It runs nothing and compiles only the library. It tells the Test phase which recorded calls the trampolines cannot answer before any
+case runs.
+
+### Entry of the function under test, and the harness without the registry thunks
+
+The harness starts the function under test through its registry entry (`PPPortInfo pp_info_<name>`, `fn` = a thunk taking `PPArg`
+arguments). `dc.py` names that entry in one place: `entry_symbol(target)`; `Build.glue()` reads it from there (the `dc_find` table of the
+glue unit). The other `pp_info_*` mentions of dc.py (`info_def`, `Build.info_src`, the `dc-direct` registry scan, the adapter-table scan) find
+entries by their text in the tree; they go with the entries.
+
+When the integrator deletes the thunks after the Test phase, the harness needs per target exactly this, and `entry_symbol()` is the one
+change:
+
+1. the C symbol of the function: the definition in its file (`fn_def()` finds `name`, `nat_name`, `pp_name`; it is the first way a hand-port
+   target is resolved, the registry entry is the second, so a file whose static `PPPortInfo` entry went with the conversion still resolves);
+2. its signature: `tools/coverage/data/functions.csv` (name, address, argument kinds and widths, return kind and `rbits`) and, for a function
+   whose interface was decided by hand, `callee_interfaces.tsv` (`native_interface`);
+3. a generated entry in the glue unit: a function `static PPRet dc_thunk_<name>(const PPArg *a)` that unpacks `a[i]` by the signature and calls
+   the symbol, and a `PPPortInfo` row with the target's name, address, signature, return kind and `rbits` (`harness/dc_main.c` reads
+   `g_info->name` and `g_info->rbits` and calls `fn`).
+
+Until then a hand-port target whose file defines the function but no longer holds its entry is reported `NOSRC` with that reason.
+
 ## The native state module (`harness/dc_iface.h`)
 
 The one thing a lane supplies, and since Stage 1's S1-core it is generated: `game/native/native_layout.c` (tables written by
@@ -195,9 +231,51 @@ and whose address it hands on) and `nat_profile_owner_view` (the profile chain o
 into a local, passes the local, and writes the result back; the converted function itself sees plain typed values and pointers.
 Note: diffcheck keys its build directory on the source files only, so delete the build directory after changing a header.
 
+## The Test phase checklist
+
+The code phases only build. The Test phase runs the harness for the first time over the converted tree; the steps, in order (every step
+keeps its output: a number from a run, never an estimate):
+
+1. Static: `python3 -m py_compile tools/native/dc.py tools/native/callee_map.py tools/native/callee_symbols_check.py tools/native/record_calls.py
+   tools/native/integrate/*.py tools/refactor/gram.py`; `cc -std=gnu11 -fsyntax-only -w -I game/runtime -I game/core -I game -I tools/native/harness`
+   of `harness/dc_main.c`, `state_native.c`, `state_identity.c`; `tools/native/diffcheck --help`.
+2. `BUILD_ONLY=1 sh tools/native/core_tests.sh DIR` (8 programs), then `sh tools/native/core_tests.sh DIR` (needs `RESOURCES_DIR` and `ROM_IMAGE`
+   for res_test, codec_check and the sample bank part of sample_test; those are not committed). heap_test and platform_test run for the first time here.
+3. `tools/native/callee_symbols_check.py --json DIR/callees.json`: the `thunk-only`, `duplicate` and `missing` callees of recorded functions.
+   A recorded function with such a callee cannot pass the callee sequence check: fix the symbol (the lane that owns the callee) before step 4.
+4. Record (`tools/native/record_calls.py`, 22 sessions) once for the tree; the reference tree is the merge base plus the recorder
+   (`--ref-rev`), not the converted tree.
+5. `tools/native/diffcheck --json DIR/all.json` over every converted function (one command per file, `-j2`), `--perturb K` for the functions with
+   a reference, then `--mutate` per function (V3 needs the 80% kill rate). Archive with `--archive`; regenerate `converted.tsv` with
+   `converted_status.py`.
+6. G-ram: `tools/refactor/gram.py --native-head` (the whole-game acceptance), then the playthrough scripts (`tools/playable/run --modes`).
+
+### Re-triage of the early recheck lists
+
+The functions that the early gates marked for a second look are in `tools/native/rest6_plan.json`, lane L23, `early_recheck`: `callseq` (75:
+the callee sequence differs), `callee-replay` (254: no callee was replayed), `link` (45: the link failed), `nosource` (11: no-source callees)
+and `nocases` (272: no recorded calls). After step 5, for each function:
+
+- Passes with the real callees: the entry in `converted.tsv` becomes PASS; nothing else.
+- A diff persists with the real callees (`callseq`, `callee-replay`, a state or return difference): the function goes to the lane that owns its
+  file (`tools/native/rest6_plan.json` `files`, or `git log` of the file), with the case hash, the first differing item and the callee log of
+  the case. The lane fixes the C and the function is run again; a function is not re-triaged twice for the same diff.
+- `link`: read the undefined symbols (`diffcheck` prints them, and `callee_symbols_check.py --function F` lists the callee symbols the
+  library lacks). A symbol the library lacks is a callee that was renamed, retyped or never converted: the lane that owns the callee. A symbol
+  the tree defines in a file the link did not add is a `sym_src` miss (dc.py): extend it, not the code under test.
+- `nosource` (a hand-port callee with only a registry entry, `pak_dirty_next` 0x800A1C6C, `pak_dirty_mark` 0x800A1DD4, the callees of the
+  hand tables): resolved by C symbol first (`fn_def`), by the entry second. If neither exists in the tree, the callee is not converted: lane
+  of its file; the function stays NOTRUN in `converted.tsv` with that reason.
+- `nocases`: record calls with a session that reaches the function. The scripts are `tools/playable/scripts/*.txt` and the key scripts under
+  `tools/playable/keyscripts`; `tools/playable/discover.c` (`tools/playable/run --discover`) lists what a session reaches. Add or extend a
+  script until the function is called, record again (step 4, that function only), run it. A function no script of the 22 sessions
+  or the new one can reach stays `NOTRUN` in `converted.tsv` with the reason in the `detail` column (which session was tried, what the
+  function needs: a mode, a hardware state, an error path).
+
 ## Files
 
-- `diffcheck`, `dc.py` -- the driver: resolve, build, run, perturb, mutate.
+- `diffcheck`, `dc.py` -- the driver: resolve, build, run, perturb, mutate. `callee_map.py` -- the one mapping of a ROM callee address to its C
+  symbols (dc.py and `callee_symbols_check.py` both use it); `callee_symbols_check.py` -- the static check of that mapping against the production library.
 - `record_calls`, `record_calls.py` -- the recording over the sessions.
 - `proof.sh`, `proof/` -- the worked example.
 - `gen_native.py` (+ `heap_types.spec`) -- the generator of `game/native/types.h`, `native_layout.c`, `native_layout.tsv`,
