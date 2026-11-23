@@ -1,19 +1,11 @@
 /*
- * circuit_code_build — packs a circuit session into the bit stream.
+ * circuit_code_build — builds the circuit code string of the current player's circuit session.
  *
- * Starts an 86-bit code stream (pp_code_bits_begin(86, 14)) and writes the
- * current player's circuit session fields into it: the bytes at session
- * offsets +8 (3 bits), +5 (1 bit), +9 (5 bits), the word at +12 (20 bits)
- * and the byte at +7 (3 bits), then the 9-bit score of each of the six
- * entries of the ranking table at 0x80154450. The session is found through
- * the player's handle (player table 0x8014A118, current player byte
- * 0x801543D4). Beforehand it calls circuit_session_rebuild and decrements the
- * s8 at 0x80154628; afterwards it passes arg0 to code_string_encode.
+ * Rebuilds the session, steps the race index back by one, then writes the session's fields (b8 in 3 bits, b5 in 1, b9 in 5, w12 in
+ * 20, b7 in 3) and the 9-bit score of each of the six ranking entries into an 86-bit code stream and encodes the stream into `out`.
+ * `owner` is the profile chain of the current player.
  *
  * ROM: 0x800F42C8 (240 bytes)
- * Native: the player's profile is the ProfileOwner chain of native/profile_types.h that the thunk builds from players[current].profile (the original
- * indexed the table of four with the current-player byte unchecked: a byte past 3 is a fault); the session block is NlProfile.session (b8, b5, b9, w12, b7), the six
- * ranking entries are gShadowTextureId[k].h2; the bit writers and the string encoder (pp_code_string_encode, which gets the output buffer) are called directly.
  */
 #include "native/types.h"
 #include "native/profile_types.h"

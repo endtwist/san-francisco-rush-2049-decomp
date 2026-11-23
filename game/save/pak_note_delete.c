@@ -1,21 +1,11 @@
 /*
  * pak_note_delete — deletes a note's file from the pak and drops the node.
  *
- * Under the pak lock, calls osPfsDeleteFile for the file named by the
- * note's object (port +16, file index +17). A failure is mapped with
- * pak_err_map into record +116 and reported through the error callback at
- * 0x80144008 with the port in 0x8011EAE8; the delete is retried while the
- * callback asks for it, and abandoned if the node has left the port's
- * list. On success the free-block count is refreshed (osPfsFreeBlocks),
- * the object's completion callback (+8) runs, the file's size word is
- * cleared, the image (+72) is freed under the 0x80152770 lock, and the
- * node moves from the port's list to the free list at 0x801460E0.
- *
- * Native: the node is a PakNoteHandle, its object a PakNote (done +8, image handle +72 = `enabled`), the port a PakState (status, free_bytes,
- * file_size / file_game / file_company of the entry), the lists PakNote lists. The pak lock is the platform queue (nat_pak_lock_take / release);
- * the retry and quit flags the error box fills in are locals (pak_error_box_show). The lists are changed with pp_list_remove / pp_list_insert_before on
- * the typed headers. osPfsDeleteFile, osPfsFreeBlocks, pak_err_map and heap_free are registry calls with N64 addresses (the OSPfs and the directory
- * entry are bytes of the port record).
+ * Under the pak lock, deletes the file the note names (port and file index). A failure is mapped with pak_err_map into the port's
+ * status and reported through the error box (pak_error_box_show); the delete is retried while the box asks for it, and abandoned
+ * when the node has left the port's note list. On success the free-block count is refreshed, the note's completion callback
+ * (ghost_entries_drop) runs, the file's size is cleared, the image is freed under the heap lock and the node moves from the port's
+ * note list to the free list.
  *
  * ROM: 0x800A2680 (784 bytes)
  */
@@ -40,7 +30,7 @@ void pak_note_delete(PakNoteHandle *node)
 {
     PakNote *req;
     PakState *ctl;
-    s8 retry = 0;       /* the flags the error box fills in: retry the delete, quit */
+    s8 retry = 0;       /* set by the error box: retry the delete */
     s8 quit = 0;
     s32 port;
     s32 file;

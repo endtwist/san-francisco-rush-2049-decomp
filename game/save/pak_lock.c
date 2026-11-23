@@ -1,24 +1,17 @@
 /*
  * pak_lock — takes the Controller Pak lock.
  *
- * The lock is the one-slot message queue at 0x801497D0. On first use
- * (flag 0x8011194C clear) pak_lock_init creates the queue with its
- * buffer at 0x801527E4 and posts one message; pak_lock then blocks in
- * osRecvMesg until it receives that message. Release is an osSendMesg
- * to the same queue.
+ * The lock is a one-slot message queue. On first use (siq_created clear) the queue is created and holds one message; pak_lock
+ * then blocks until it receives that message. The release is a send to the same queue.
  *
  * ROM: 0x8008A704 (112 bytes)  pak_lock
  * ROM: 0x8008A6FC  pak_lock_init
- * Native: the flag is siq_created. The queue and its buffer are platform objects outside the state model (OSMesgQueue, nat_platform.h): the
- * platform queue of nat_host.h (nat_si_queue_create, nat_si_lock_take): the message of the receive is not read.
  */
 #include "native/nat_host.h"
 
-static void pp_pak_lock_init(void);
 void pp_pak_lock(void);
 
-static
-void pp_pak_lock_init(void)
+static void pp_pak_lock_init(void)
 {
     siq_created = 1;
     nat_si_queue_create();

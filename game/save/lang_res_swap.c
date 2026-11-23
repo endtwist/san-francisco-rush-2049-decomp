@@ -1,14 +1,11 @@
 /*
  * lang_res_swap — re-points a language resource slot from one id to another.
  *
- * If no slot holds resource arg1 yet, finds the slot holding arg0. After
- * waiting for the graphics task count (0x8002EB70) to reach zero, it
- * clears the slot (0x80156D38 + slot * 20), sets its type to arg1 and
- * reloads it with res_slot_type_init and res_load. Does nothing when arg1
- * is already loaded or arg0 has no slot.
+ * If no slot holds resource `arg1` yet, finds the slot holding `arg0`. After waiting for the graphics task count to reach zero, it
+ * clears the slot, sets its type to `arg1` and reloads it with res_slot_type_init and res_load. Does nothing when `arg1` is already
+ * loaded or `arg0` has no slot.
  *
  * ROM: 0x800A501C (240 bytes)
- * Native: the resource slot is res_slots[v] (ResSlot: the generated members of the block plus f0, loaded, mode and type, heap_types.spec); a slot outside the 64 is a fault (NAT_AT).
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"
@@ -19,7 +16,6 @@ s32 pp_res_slot_find(s32 arg0, s8 arg1);
 
 void pp_lang_res_swap(s32 arg0, s32 arg1);
 
-/* The resource slot is res_slots[v] (the extension members f0, loaded, mode and type of heap_types.spec); a slot outside the 64 is a fault. */
 void pp_lang_res_swap(s32 arg0, s32 arg1)
 {
     s32 v;
@@ -28,10 +24,8 @@ void pp_lang_res_swap(s32 arg0, s32 arg1)
     if (pp_res_slot_find(arg1, (s8)-1) < 0) {
         v = pp_res_slot_find(arg0, (s8)-1);
         if (v >= 0) {
-            if (taskcount != 0) {
-                do {
-                    pp_spin();   /* ROM: lh / bnel self on the gfx-task count, ended by the scheduler thread */
-                } while (taskcount != 0);
+            while (taskcount != 0) {
+                pp_spin();   /* the scheduler thread ends the wait by finishing the graphics tasks */
             }
             pp_res_debug_hook(v, 1, 1);
             slot = &NAT_AT(res_slots, v);

@@ -9,7 +9,5 @@ s32 pp_pak_bytes_to_pages(s32 arg0);
 
 s32 pp_pak_bytes_to_pages(s32 arg0)
 {
-    {
-        return (arg0 + 255) >> 8;
-    }
+    return (arg0 + 255) >> 8;
 }

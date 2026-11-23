@@ -1,27 +1,15 @@
 /*
  * ghost_record_insert — inserts a ghost record into the ghost table.
  *
- * `entry` is an 88-byte ghost header and `payload` the ghost data that
- * follows it (header.bytes long). The row of the table at the ghost state's
- * slot_table is chosen from the header's player and mode (a single row when the s8
- * expansion_pak is 0). The row has u8 ghost_group_size slots of 44-byte records.
- * Scanning from slot 0, it finds the first slot holding a record of the same
- * player and mode whose score is not above the entry's; the entry goes into
- * the slot before it, and nothing is stored if that is before slot 0.
- * Slot 0's record is released, the records of slots 1 up to the insertion
- * slot move down one slot, and the new record gets the player, mode,
- * 13-byte name, 8-byte ident and score, plus a heap block holding the header
- * and payload with its offset, head and tail fields zeroed.
- * The static helper release_handle frees a heap block under the lock
- * message queue at 0x80152770; it has no ROM address of its own.
+ * `entry` is the 88-byte ghost header read from a ghost file (big-endian) and `payload` the ghost data that follows it
+ * (header.bytes long). The row of the slot table is chosen from the header's player and mode (a single row without the expansion
+ * pak); a row has ghost_group_size slots of ghost records. Scanning from slot 0, it finds the first slot holding a record of the
+ * same player and mode whose score is not above the entry's; the entry goes into the slot before it, and nothing is stored when
+ * that is before slot 0. Slot 0's record is released, the records of slots 1 up to the insertion slot move down one slot, and the
+ * new record gets the player, mode, name, ident and score plus a heap block holding the header and payload, with its offset, head
+ * and tail fields zeroed. A slot outside the table, or a record without a block where the scan reads one, is a fault.
  *
  * ROM: 0x800CB748 (600 bytes)
- * Native: the table is slot_table->recs[] (row * 3 + slot, 40 pointers to GhostRecord), a record's handle is a GhostHandle whose header is the
- * GhostHeader of the block; the heap handle table is not modelled, so the handle slot heap_handle_alloc returns is made an object
- * (nat_obj_at) where the record takes it. `entry` and `payload` are windows of the ghost file bytes (native/nat_buf.h, big-endian on-disk
- * format; the thunk builds them) and the callees that copy them (memmove, memcpy, heap_free, heap_handle_alloc) still take N64 addresses:
- * the copy of the payload goes to the address after the 88-byte header of the block (the payload has no members). A slot index outside the 40
- * records, or a record without a block where the scan reads one, is a fault (NAT_AT / header_of); the original read low memory.
  */
 #include "native/nat_host.h"
 #include "native/nat_bits.h"
@@ -31,7 +19,14 @@ void heap_free(void *payload, s32 tag);
 u32 pp_heap_handle_alloc(Heap *heap, u32 size);
 
 void pp_ghost_record_insert(const u8 *entry, const u8 *payload);
-static void pp_release_handle(GhostHandle *handle);
+
+/* frees a ghost block under the heap lock */
+static void pp_release_handle(GhostHandle *handle)
+{
+    nat_heap_lock_take();
+    heap_free(handle, 0);
+    nat_heap_lock_give();
+}
 
 /* the file's header fields, as the game reads them (big-endian) */
 static inline u32 be32(const u8 *p) { return ((u32)p[0] << 24) | ((u32)p[1] << 16) | ((u32)p[2] << 8) | p[3]; }
@@ -113,10 +108,3 @@ void pp_ghost_record_insert(const u8 *entry, const u8 *payload)
     block->head = block->tail;
 }
 
-static
-void pp_release_handle(GhostHandle *handle)
-{
-    nat_heap_lock_take();
-    heap_free(handle, 0);
-    nat_heap_lock_give();
-}

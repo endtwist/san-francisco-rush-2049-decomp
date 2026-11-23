@@ -1,11 +1,10 @@
 /*
  * pak_free_pages — free space on a port's pak, in 256-byte pages.
  *
- * Takes the free byte count at record +0x78 (written by osPfsFreeBlocks)
- * and rounds it up to pages.
+ * Takes the free byte count of the port's record (written by osPfsFreeBlocks) and rounds it up to pages. A port outside 0 to 3
+ * returns 0.
  *
  * ROM: 0x800A35BC (48 bytes)
- * Native: paks[port].free_bytes (record +0x78); a port outside 0 to 3 returns 0 (the original read whatever lay after the table).
  */
 #include "native/types.h"
 

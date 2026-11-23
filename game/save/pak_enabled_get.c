@@ -1,11 +1,9 @@
 /*
  * pak_enabled_get — returns the "enabled" byte of a controller's pak record.
  *
- * Reads byte +1 of the 772-byte record for port arg0 at 0x80144030.
+ * A port outside 0 to 3 returns 0.
  *
  * ROM: 0x800A1A3C (36 bytes)
- * Native: the record of a port is paks[port] (four ports); a port outside 0 to 3 returns 0 (audit rule PTR_ARITH: the bound is tested first;
- * the original read whatever lay after the table).
  */
 #include "native/types.h"
 

@@ -1,11 +1,9 @@
 /*
  * pak_free_notes_count — number of unused note slots on a port.
  *
- * Counts the 16 file entries of the port's 772-byte record whose size
- * word (+140 + k * 40) is zero.
+ * Counts the 16 file entries of the port whose size is zero. A port outside the four records is a fault.
  *
  * ROM: 0x800A3518 (128 bytes)
- * Native: the 16 file entries of a port record are the extension member paks[port].file_size[k] (heap_types.spec: N64 stride 40 from +140); a port outside the four is a fault (NAT_AT).
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"

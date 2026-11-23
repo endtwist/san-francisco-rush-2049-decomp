@@ -1,21 +1,12 @@
 /*
  * ghost_save_update — per-frame input handling of the ghost save menu.
  *
- * Keeps a selected ghost slot (0x801460C0, 0..3, wrapping) and a selected
- * row (0x80144DA0, 0..3, wrapping). Rows 1, and 2 when the slot's status
- * word (0x801461C0[slot]) is neither 0 nor 1, are skipped. Using the pad
- * words at 0x80156944 and 0x8015694C: bits 0x1000 / 0x2000 move the slot
- * back / forward on row 0, bits 0x0400 / 0x0800 move the row, and bits
- * 0x0003 act on the current row: row 2 calls pak_ghost_save for an empty
- * slot, starts a confirm state (0x801460FC, with a yes/no byte at
- * 0x80146131) for a used one, or raises 0x801460F0; row 3 finishes the
- * save and switches the results screen to mode 5. Ends every frame by
- * calling ghost_record_match for the selected slot.
- *
- * Native: the slot is ghost.save_port, the row ghost_save_row, the slot statuses ghost_port_status[] (ghost_record_match writes them), the pad words any_cur / any_edge
- * and the screen's flags the members of ghost_save (notice_name_open, confirm_open, confirm_yes, notice_port_open = the saved flag). The ghost is ghost.compressed (a
- * PakEntrySlot), the profile players[0].profile. pak_ghost_save (converted: game/save/pak_ghost_save.c) is a direct call in the end state; ghost_record_match and
- * results_screen_mode_set are registry calls. A slot outside the ten status words is a fault.
+ * Keeps a selected ghost slot (ghost.save_port, 0..3, wrapping) and a selected row (ghost_save_row, 0..3, wrapping). Row 1 is
+ * skipped, and so is row 2 when the slot's status is neither 0 nor 1. With the pad bits of any_cur / any_edge: 0x1000 / 0x2000
+ * move the slot back / forward on row 0, 0x0400 / 0x0800 move the row, and 0x0003 acts on the current row. Row 2 calls
+ * pak_ghost_save for an empty slot, opens the confirm dialog (yes/no) for a used one, or opens the notice for a mismatched name;
+ * row 3 discards the ghost and switches the results screen to mode 5, as does closing the saved notice. Every frame ends with
+ * ghost_record_match for the selected slot.
  *
  * ROM: 0x800F1930 (980 bytes)
  */
@@ -25,15 +16,12 @@ void pp_results_screen_mode_set(s32 mode);
 void pp_ghost_record_match(s32 idx);
 
 void pp_ghost_save_update(void);
-s32 (pak_ghost_save)(s32 port, default_car_t *profile, PakEntrySlot *slot, s32 discard);   /* the native function; the name in parentheses bypasses the registry macro of rom_calls.h */
+s32 pak_ghost_save(s32 port, default_car_t *profile, PakEntrySlot *slot, s32 discard);
 
-/* the save of the selected slot: the registry call in the harness, the direct call in the end state */
+/* saves the ghost to the selected slot */
 static s32 save_selected(s32 discard)
 {
-    s32 result = 0;
-
-    result = (pak_ghost_save)((s32)ghost.save_port, players[0].profile, ghost.compressed, discard);
-    return result;
+    return pak_ghost_save((s32)ghost.save_port, players[0].profile, ghost.compressed, discard);
 }
 
 /* rows 1, and 2 on a slot that is neither empty nor used, are not selectable */

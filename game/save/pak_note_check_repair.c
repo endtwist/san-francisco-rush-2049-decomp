@@ -1,29 +1,23 @@
 /*
  * pak_note_check_repair — checks the blocks of a profile note and, in repair mode, rewrites the bad ones.
  *
- * Takes a profile handle and a repair flag; returns 1 when a block of the note image is found bad, else 0. The image is the ProfileBlock the slot's data
- * handle points at, the pak handle the slot's note handle.
- *  - Version byte (+0xC) not 0x10: with repair the note is deleted (pak_note_delete) and the result is 0; without it the result is 1.
- *  - Each block's stored checksum word is compared with pak_block_checksum over the bytes after it. A bad block, with repair:
- *      header (+0 over +4, 0x18): the checksum is stored again and marked dirty (4 bytes);
- *      general options (+0x1C over +0x20, 0x15): the 21 live option bytes are written back with profile_option_set;
- *      control config (+0x38 over +0x3C, 0xB): the defaults (profile_controls_default of the slot's copy, whose last byte is set to 1) are copied in, the
- *        checksum is stored again, 0xF bytes marked dirty;
- *      the four mode groups (+0x48 / +0x5C / +0x6C / +0x80 over 0x10 / 0xC / 0x10 / 8): the per-track options 0x15 .. 0x28 are written back from the live
- *        bytes with the track index set to 0 / 6 / 0xE / 0x12 around it, the group (checksum word and bytes) is zeroed and marked dirty;
- *    then the record tables (+0x8C 6 x 0x60, +0x50C 4 x 0x40, +0x60C 8 x 0xC, +0x66C 1 x 0x18, +0x684 4 x 0x1C, +0x6F4 1 x 0x4C): each entry's first word
- *    against the sum of the rest, a bad entry zeroed and marked dirty; and the 13 car records (+0x740, 16 bytes, the sum over 12): a bad one is rebuilt
- *    with profile_car_parts_default_set and marked dirty.
- *
- * Native: the handle is a ProfileRef -> ProfileSlot (note handle +8, copy of the control config +33, link +44) -> ProfileData -> ProfileBlock; the stored
- * checksum words are members (opt_sum, ctrl_sum, sum_a / sum_6 / sum_4 / sum_5) or the first word of a byte table entry (read and written big-endian
- * with be32 / put_be32), the live options the members of `options` in N64 order (option_cell, option_cell2). pak_block_checksum is the native pp_pak_block_checksum over
- * the block's bytes, called directly. pak_note_mark_dirty, pak_note_delete, profile_option_set, profile_controls_default and
- * profile_car_parts_default_set are registry calls with the N64 address of the typed objects (a dirty range is the address of the block bytes) until the
- * switch; the clears and the copy are the C library in the end state. A handle without a slot or data link is a fault (the original read low memory).
+ * Takes a profile handle and a repair flag; returns 1 when a block of the note image is found bad, else 0. The image is the
+ * ProfileBlock behind the profile slot's data handle; the pak note is the slot's note handle.
+ *  - A version byte other than 0x10: with repair the note is deleted (pak_note_delete) and the result is 0; without it the result is 1.
+ *  - Each block's stored checksum is compared with pak_block_checksum over the bytes after it. A bad block, with repair:
+ *      header: the checksum is stored again and marked dirty;
+ *      general options (21 bytes): the live options are written back with profile_option_set;
+ *      control config (11 bytes): the defaults (profile_controls_default on the slot's copy, whose last byte is set to 1) are copied
+ *        in, the checksum is stored again and the range marked dirty;
+ *      the four mode groups: the 20 per-track options are written back from the live values with the track index set to 0, 6, 14
+ *        or 18 around the writes, then the group (checksum and bytes) is zeroed and marked dirty.
+ *    After the groups come the record tables (track records, battle, stunt, obstacle and circuit statistics, the 0x4C-byte record
+ *    block): in each entry the first word is compared with the sum of the rest, and a bad entry is zeroed and marked dirty. Finally
+ *    the 13 car records (16 bytes, the sum over the last 12): a bad one is rebuilt with profile_car_parts_default_set and marked
+ *    dirty.
+ * A handle without a slot or data link is a fault.
  *
  * dc-inline: 0x800B466C
- *
  * ROM: 0x800C7818 (1704 bytes)
  */
 #include "native/types.h"
@@ -37,7 +31,7 @@ void pp_profile_car_parts_default_set(ProfileRef *p, s32 idx);
 s32 pak_note_check_repair(ProfileRef *handle, s32 repair);
 u32 pp_pak_block_checksum(const u8 *data, u32 size);
 
-/* option i of the 21 general options (the byte 0x80146108 + i) */
+/* the i-th of the 21 general options */
 static s8 *option_cell(s32 i)
 {
     s8 *const cells[21] = {
@@ -50,7 +44,7 @@ static s8 *option_cell(s32 i)
     return cells[i];
 }
 
-/* option byte 0x15 + j of the options array, the 20 per-track options (the byte 0x8014611D + j) */
+/* the j-th of the 20 per-track options */
 static s8 *option_cell2(s32 j)
 {
     s8 *const cells[20] = {
@@ -73,7 +67,7 @@ static void put_be32(u8 *p, u32 v)
     p[3] = (u8)v;
 }
 
-/* the note's handle of the slot, marked dirty for `n` bytes from `range` in the block */
+/* marks `n` bytes from `range` in the block dirty in the slot's note */
 static void write_range(const ProfileSlot *slot, const void *range, u32 n)
 {
     pp_pak_note_mark_dirty(slot->note, range, n);
@@ -99,7 +93,7 @@ static s32 table_check(const ProfileSlot *slot, s32 repair, u8 *base, u32 stride
     return bad;
 }
 
-/* a mode group: the group's options 0x15 .. 0x28 are written back (the track index set to `track` around it), the group cleared and marked dirty */
+/* a mode group: the 20 per-track options are written back (with the track index set to `track` around it), the group cleared and marked dirty */
 static void group_reset(ProfileRef *handle, const ProfileSlot *slot, u32 *sum, u8 *bytes, u32 nbytes, s32 track)
 {
     s8 saved = track_index;

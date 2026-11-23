@@ -1,20 +1,12 @@
 /*
  * ghost_slot_bind — loads or releases the ghost image bound to a menu item.
  *
- * h points to the menu object o (o+4 the note slot, o+36 and o+40 two
- * ghost image blocks). If o+40 is already set it either returns 1 (no
- * slot; with back set it first calls ghost_load_inflate) or releases the
- * old binding. Then it loads the slot's note with pak_note_load, takes
- * the slot's image (+72) as o+40 and returns 0 when none arrived or when
- * the block fails pak_block_verify (checked without and with delete).
- * With back set it calls ghost_load_inflate; with select set it calls
- * pp_heap_block_resize(o+40, 88), relocates both blocks and stores the word
- * at *(o+36) into the slot's field +76 (one dereference: *(o->h36)).
- * Returns 1 on success.
- *
- * File-local copies in the original: heap_find, heap_block_find and heap_free (the heap
- * routines), pak_note_image_free and ghost_entry_images_release (frees o+36, clears
- * the slot's field +76 and releases the slot image).
+ * `h` is the slot of a ghost's pak entry (note handle, sample buffer handle, ghost block handle). If the entry already has a ghost
+ * block it either returns 1 (no note; with `back` set it first inflates the ghost) or releases the old binding. Then it loads the
+ * note's image with pak_note_load, takes the note's load buffer as the entry's ghost block and returns 0 when none arrived or when
+ * the block fails pak_block_verify (checked without and with delete). With `back` set it inflates the ghost; with `select` set it
+ * shrinks the ghost block to its 88-byte header, relocates the ghost block and the sample buffer, and points the block's sample
+ * pointer at the sample buffer. Returns 1 on success. An entry without a note or, for `select`, without a sample buffer is a fault.
  *
  * ROM: 0x800CBF2C (276 bytes)  ghost_slot_bind
  * ROM: 0x80095F8C  heap_find
@@ -22,16 +14,6 @@
  * ROM: 0x80095FD8  heap_free
  * ROM: 0x800A25C0  pak_note_image_free
  * ROM: 0x800CBE8C  ghost_entry_images_release
- *
- * Native: h is the PakEntrySlot of the ghost's pak entry (PakEntry: +4 `note`, the handle of the Controller Pak note the ghost lives in; +36
- * `samples` and +40 `image`, the heap handle slots of the inflated samples and of the ghost block, see nat_ghost.h). The note's load buffer
- * is its `enabled` word, the handle slot pak_note_load leaves (made an object where the entry takes it); `length` is the size of the note
- * image. The original's private copies of the heap routines and of ghost_entry_images_release are the native ghost_entry_images_release
- * (frontend/ghost_entry_images_release.c, called directly). pak_note_load, pak_block_verify, ghost_load_inflate, heap_block_resize and
- * heap_block_relocate stay registry calls on N64 addresses; the words they change come back into the state, so the handles the entry
- * names afterwards are made objects again (nat_ghost.h). The block's sample pointer after the relocations is the word of the samples handle:
- * an entry without a samples handle there (the original read address 0) is a fault.
- *
  * dc-direct: 0x800CBE8C=frontend/ghost_entry_images_release.c
  */
 #include "native/nat_ghost.h"
@@ -89,7 +71,7 @@ s32 pp_ghost_slot_bind(PakEntrySlot *h, s32 back, s32 select)
         if (ghost_samples(o) == NULL) {
             pp_fault("ghost_slot_bind: entry without a samples handle", 0);
         }
-        block->offset = o->samples->samples;      /* one dereference: the word of the samples handle (ROM 0x800CC018..28) */
+        block->offset = o->samples->samples;
     }
     return 1;
 }

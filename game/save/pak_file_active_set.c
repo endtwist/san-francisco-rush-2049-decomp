@@ -1,15 +1,10 @@
 /*
  * pak_file_active_set — marks a note's file entry active or inactive.
  *
- * handle -> object gives the port (+16) and file index (+17). If the
- * file entry's active byte (record +132 + file * 40) differs from
- * `active` it is updated. Activating sets the port's files-active byte
- * (+10). Deactivating scans the 16 file entries and, when none is left
- * active, clears files-active and, unless the retained byte (+9) is set,
- * the port's enabled byte (+1). A zero handle does nothing.
- *
- * Native: the handle is a PakNoteHandle -> PakNote (port, file), the entry bytes are paks[port].file_active[file] and the port's
- * members files_active, retained_9 and enabled; a port outside the four records or a file outside the 16 entries is a fault (NAT_AT).
+ * `handle` is a pak note handle (port and file index). If the file entry's active byte differs from `active` it is updated.
+ * Activating sets the port's files_active flag. Deactivating scans the 16 file entries and, when none is left active, clears
+ * files_active and, unless file_table_valid is set, the port's enabled byte. A null handle does nothing. A port outside the four
+ * records or a file outside the 16 entries is a fault.
  *
  * ROM: 0x800A3424 (228 bytes)
  */

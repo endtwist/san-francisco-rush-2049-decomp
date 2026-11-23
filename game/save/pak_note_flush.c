@@ -1,25 +1,16 @@
 /*
  * pak_note_flush — writes the dirty runs of a note image back to the Controller Pak.
  *
- * h -> note n (port n->port, file entry n->file). A zero handle, or a file entry that is not marked modified (paks[port].file_on[file]),
- * returns 1. Otherwise the image is written back from the data cache (osWritebackDCache on the whole image) and the dirty runs are
- * taken from pak_dirty_next one at a time: each is written with osPfsReadWriteFile(&pfs, file, write, offset, length, address) and
- * cleared with pak_dirty_mark(h, address, length, 0). With no run left the entry's modified flag is cleared, pak_port_dirty_refresh
- * recomputes the port flag, and the result is 1.
- * A write error e becomes the status word paks[port].status = pp_pak_err_map(e). With mode != 0 the function then returns 0 at once.
- * With mode == 0 the status is replaced by 3 (no pak: rumble pak present, or the port enabled with retained_9 clear) or 2 (port not
- * enabled), the pak lock is released, the error callback (pak_error_hook.error_callback) is called as (port, status, 0, 0, &retry,
- * &abort, 0) with pak.error_port = port around it, the lock is taken again (the queue is created on first use) and the same write
- * is repeated while the callback sets `retry`; otherwise the flag is cleared as above and the result is 0.
- *
- * Native: the handle is a PakNoteHandle, the note a PakNote, the port a PakState (status, enabled, rumble_pak, retained_9, file_on).
- * The retry and abort bytes the callback writes live in the cell of the unconverted frame (NAT_FRAME_SLOT, frame 0x70, word 0x60) because
- * the callback is a computed registry call that takes their address. The lock queue calls, the cache write-backs, osPfsReadWriteFile
- * and pak_err_map stay registry calls (platform / convert callees); pak_dirty_next, pak_dirty_mark and pak_port_dirty_refresh are
- * native functions called directly.
+ * `h` is a pak note handle. A null handle, or a file entry that is not marked modified (paks[port].file_on[file]), returns 1.
+ * Otherwise the dirty runs are taken from pak_dirty_next one at a time: each is written to the file and cleared with
+ * pak_dirty_mark. With no run left the entry's modified flag is cleared, pak_port_dirty_refresh recomputes the port flag, and the
+ * result is 1.
+ * A write error becomes the port's status (pak_err_map). With mode != 0 the function then returns 0 at once. With mode == 0 the
+ * status is replaced by 3 (no pak: a rumble pak is present, or the port is enabled with no file table) or 2 (port not enabled),
+ * the pak lock is released, the error box is shown with the port in pak.error_port, the lock is taken again and the same write is
+ * repeated while the box asks for a retry; otherwise the flag is cleared as above and the result is 0.
  *
  * dc-inline: 0x800A1C6C, 0x800A1DD4, 0x800A1BB4
- *
  * ROM: 0x800A1F18 (652 bytes)
  */
 #include "native/nat_host.h"
@@ -48,7 +39,7 @@ s32 pak_note_flush(PakNoteHandle *h, s32 mode)
 {
     PakNote *n;
     PakState *pk;
-    s8 retry = 0;       /* the flags the error box fills in: retry the write, quit */
+    s8 retry = 0;       /* set by the error box: retry the write */
     s8 quit = 0;
     u32 len;
     u32 off;
@@ -74,7 +65,7 @@ s32 pak_note_flush(PakNoteHandle *h, s32 mode)
     for (;;) {
         for (;;) {
             NatWin window;
-            u8 *bytes = nat_win_open(&window, ptr, len);       /* the dirty range of the note image (a heap payload) */
+            u8 *bytes = nat_win_open(&window, ptr, len);       /* the dirty range of the note image */
             s32 e = pak_file_transfer(pk, file, PFS_WRITE, (s32)off, (s32)len, bytes);
 
             nat_win_close(&window);

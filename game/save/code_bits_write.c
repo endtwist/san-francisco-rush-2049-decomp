@@ -1,14 +1,11 @@
 /*
  * code_bits_write — appends bits to the circuit-code bit stream.
  *
- * Writes the low `nbits` bits of `value` (at most 32), least significant
- * bit first, into the buffer at 0x8012E618 at the cursor 0x801170F4 by
- * OR-ing them in, and advances the cursor. Returns 1 on success and 0,
- * writing nothing, when more than 32 bits are given or they would run
- * past the stream length at 0x801170EC.
+ * Writes the low `nbits` bits of `value` (at most 32), least significant bit first, into the bit buffer at the cursor by OR-ing
+ * them in, and advances the cursor. Returns 1 on success and 0, writing nothing, when more than 32 bits are given or they would
+ * run past the stream's data bit count.
  *
  * ROM: 0x800DC1AC (156 bytes)
- * Native: the bit buffer is code_bit_buffer.data (32 bytes, heap_types.spec), the cursor code_bits.cursor; a byte past the buffer is a fault (NAT_AT).
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"

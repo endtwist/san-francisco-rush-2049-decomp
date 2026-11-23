@@ -1,24 +1,14 @@
 /*
- * blast_effect_spawn — spawns an effect at a car or a point, optionally with a sound.
+ * blast_effect_spawn — spawns a blast effect at a car or at a point, optionally with a sound.
  *
- * Arguments are a source pointer, an attach flag, a level (intensity) and a cue
- * flag. With attach set, the source's first s16 is a car index and the effect
- * follows that car; otherwise the source holds an x, y, z position. If byte
- * 0x80156994 is 0 and the track index (0x8014978C) is 0-5 it only calls
- * car_explosion_spawn with the car index. Otherwise: with attach set and the s16
- * at 0x8014A108 below 4 it builds a follow node (effect_node_alloc, a scene node
- * under the car's entry at 0x80154FD8 + car * 60); it then allocates an effect
- * record, positions a node in the ring of 50 slots (index at 0x8013C094) at the
- * car or point, scales it by level and links the record into the list at
- * 0x801391F0. With the cue flag set and the sound byte at 0x8010FFC0 nonzero it
- * plays a 3D sound: cue 0x2D for level 1.0 or more, 0x45 for 0.5 or more,
- * otherwise 0x2F.
- *
- * Native: the source is an s16 car index (attach set) or three floats (a position); in the first branch the original reads the s16 at the source
- * whatever `attach` is, which for a position is the high half of x (nat_f32_bits >> 16). The effect records are EffectNode (effect_node_pool, linked through
- * freelist), the car's follow node CarEffectRec, the 50 ring slots Xform elements of xform_pool (blast_effect_nodes[].node) and the cars CarData. The nodes
- * (effect_node_alloc), the scene nodes (they take the record's matrix by pointer), car_explosion_spawn, mat3_copy and voice_play_3d are direct calls. A car index
- * outside the six cars, or a ring slot with no transform, is a fault.
+ * The source is a car index (attach set: the effect follows that car) or a position of three floats; a position read with attach clear
+ * takes the car index from the high half of x, as the original read the source's first halfword. Without the expansion pak, on tracks
+ * 0-5, only car_explosion_spawn runs. Otherwise, with attach set and fewer than four human players, the car gets a follow effect: an
+ * effect node whose callback tracks the car, and a scene node (the old one freed) created at the car's position with the identity
+ * matrix. Then an effect node is allocated, the next transform of the ring of 50 blast slots is placed at the car or point, scaled by
+ * level, given a scene node and linked into the active effect list. With the cue flag set and sound effects enabled it plays a 3D
+ * sound: cue 0x2D for level 1.0 or more, 0x45 for 0.5 or more, otherwise 0x2F. A car index outside the six cars, or a ring slot
+ * without a transform, is a fault.
  *
  * ROM: 0x800AF06C (1200 bytes)
  */

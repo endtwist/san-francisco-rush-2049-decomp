@@ -1,18 +1,12 @@
 /*
  * car_slot_nodes_init — sets up the scene nodes of one car slot.
  *
- * Takes a car slot index and works on the slot record at 0x80139320 + slot * 64
- * and the car record at 0x80152818 + slot * 952. It stores a callback address
- * (0x80093B20) at car +628, copies the slot's root node id to car +614 and the
- * slot index to car +616, and shows that node (scene_node_show). When the slot's
- * flag byte at 0x8014A258 + slot * 2056 is 2 it also creates three model nodes
- * with scene_node_create_owned from the ids at 0x8014296C, 0x8014296E and 0x8014296A,
- * keeps their handles in the slot record (+8, +12, +4) and sets the car's scale
- * values at +888, +892 and +884 to 0.25, 0.5 and 0.25. In game mode 4 or 6 with
- * the s16 at 0x8014A108 at 3 or more, the node in slot +20 is hidden.
+ * Takes a car slot index. The car's draw callback, the slot's root node and the slot index go into entry 14 of the car's slot table,
+ * and the root node is shown. A car of type 2 also gets three flame model nodes (texframes 213, 214, 215), owned by the slot, with
+ * flame scales 0.25, 0.5 and 0.25. In game mode 4 or 6 with three or more human players the slot's hidden node is hidden. A slot
+ * outside the six is a fault. The draw callback is still a ROM code id until its function is converted.
  *
  * ROM: 0x800AF690 (436 bytes)
- * Native: the slot record is car_part_slots[slot] (CarPartSlot, the first six records) and the car game_car[slot]; the callback stored in the car is the ROM code address 0x80093B20 (a callback id until the callee is converted); a slot outside the six is a fault (NAT_AT).
  */
 #include "render/car_native.h"
 void scene_node_show(s32 node, s32 mode, u32 views);

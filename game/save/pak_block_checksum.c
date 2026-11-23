@@ -1,12 +1,11 @@
 /*
  * pak_block_checksum — checksum of a Controller Pak save block.
  *
- * Folds `size` bytes starting at `data` into an accumulator, choosing the
- * operation from each byte's low three bits: 0 subtract, 1 or, 2 and,
- * 3 xor, 4 multiply, 5 divide, 6 and 7 add. Returns the accumulator.
+ * Folds `size` bytes starting at `data` into an accumulator, choosing the operation from each byte's low three bits: 0 subtract,
+ * 1 or, 2 and, 3 xor, 4 multiply, 5 divide, 6 and 7 add. Returns the accumulator. The divisor of case 5 is the byte itself, whose
+ * low three bits are 5, so it is never 0.
  *
  * ROM: 0x800B466C (180 bytes)
- * Native: the block is a `const u8 *` into a contiguous window of `size` bytes at its N64 address (native/nat_buf.h, built by the thunk). The divisor of case 5 is the byte itself, whose low three bits are 5, so it is never 0.
  */
 #include "native/nat_buf.h"
 

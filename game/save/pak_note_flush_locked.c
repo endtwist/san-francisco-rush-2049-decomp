@@ -1,14 +1,9 @@
 /*
  * pak_note_flush_locked — pak_note_flush under the pak lock, with the port's busy and result bytes around it.
  *
- * h -> note n, port n->port. The pak lock queue (0x801497D0, created on first use) is taken, paks[port].busy = 1 and .result = 0, then
- * pak_note_flush(h, mode) runs; its result becomes paks[port].result, busy is cleared, the lock is released, and the function returns
- * the port's result byte (signed).
- *
- * Native: the handle is a PakNoteHandle, the port a PakState; the lock-queue calls stay registry calls (the message slot of osRecvMesg is
- * the cell of the unconverted frame, 0x58 bytes, word 0x4C); pak_note_flush is called through its registry macro with the handle's N64
- * address until the switch (it makes registry calls of its own, which a direct call would put into this function's replay log).
- * A port outside the four records is a fault (NAT_AT).
+ * `h` is a pak note handle. The pak lock is taken (its queue is created on first use), the port's busy flag is set and result
+ * cleared, then pak_note_flush(h, mode) runs; its result becomes the port's result byte, busy is cleared, the lock is released, and
+ * the function returns the port's result (signed). A port outside the four records is a fault.
  *
  * ROM: 0x800A2378 (396 bytes)
  */

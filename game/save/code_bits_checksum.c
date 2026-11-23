@@ -1,14 +1,10 @@
 /*
  * code_bits_checksum — checksum of the circuit-code bit stream.
  *
- * Returns 0 when the stream's width field (0x801170F0) is 0. Otherwise it
- * visits each of the 0x801170EC bits of the buffer at 0x8012E618; for every
- * set bit it takes the bit's weight within its byte (1 << (i & 7)),
- * shifts it right by the width until it is below 1 << width, and adds the
- * result to the sum.
+ * Returns 0 when the checksum width is 0. Otherwise it visits each data bit of the buffer; for every set bit it takes the bit's
+ * weight within its byte (1 << (i & 7)), shifts it right by the width until it is below 1 << width, and adds the result to the sum.
  *
  * ROM: 0x800DC120 (140 bytes)
- * Native: the bit buffer is code_bit_buffer.data (32 bytes, heap_types.spec) and the stream fields are code_bits.*; a bit past the buffer is a fault (NAT_AT).
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"
