@@ -14,12 +14,9 @@
  * Native: the handle is a ProfileRef (profile slot -> data cell -> the note block); the saved times are the track rows of the note's prog_a
  * (big-endian floats, 96 bytes a track), the best times are rank_weights[].weight and the owners rank_ids[].id.
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_idx.h"
-#include "native/nat.h"
 #include "native/loaders/nl_core.h"
-#include "save/records_rows.h"
 
 void pp_records_merge_player(const ProfileRef *handle);
 

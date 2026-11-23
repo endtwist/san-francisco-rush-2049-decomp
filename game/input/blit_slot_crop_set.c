@@ -6,10 +6,8 @@
  *
  * ROM: 0x80094E00 (136 bytes)
  */
-#include "pp_rt.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 void blit_slot_crop_set(s32 slot, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 

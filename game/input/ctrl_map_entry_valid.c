@@ -13,11 +13,8 @@
  * shape ControlRows; the registry thunk reads it from the image and the caller passes the table once the model keeps it
  * whole. Never called in the 22 sessions: no recorded cases.
  */
-#include "pp_rt.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_thunk_buf.h"
 
 #undef ctrl_map_entry_valid   /* rom_calls.h names every ROM function as a call macro; this file defines it */
 

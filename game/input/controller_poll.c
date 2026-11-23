@@ -14,12 +14,8 @@
  * Native: the per-pad words are the arrays of the model (pad_calib, stickb, prev, latch, repeat, p1_cur_words, pad_axes, pad_repeat_ts, or_enable); the mutex is
  * the queue word of object_tree_chunk_word. A pad index is bounded by the four pads of the loop.
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_lock_ids.h"
-#include "rom_calls.h"
-#include "input/input.h"
 
 void pp_controller_poll(void);
 static f32 pp_pad_stick_scale(f32 range, f32 calib, s32 raw);

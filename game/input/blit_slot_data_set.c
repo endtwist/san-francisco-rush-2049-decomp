@@ -6,10 +6,8 @@
  *
  * ROM: 0x80094DB0 (80 bytes)
  */
-#include "pp_rt.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 void blit_slot_data_set(s32 slot, s32 state, s32 color, u16 mode);
 

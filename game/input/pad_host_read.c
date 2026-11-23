@@ -7,10 +7,8 @@
  *
  * ROM: none (host adapter of pad_read, ROM 0x800E73D8)
  */
-#include "pp_rt.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "input/pad_host.h"
 
 #define PAD_BUTTON_BITS 19   /* entries of the controller mask table */

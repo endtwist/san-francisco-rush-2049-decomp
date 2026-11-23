@@ -29,12 +29,8 @@
  * (tools/native/targeted/r5_u6_rumble_thread_main.py); a case ends at the first blocking osRecvMesg its call log has no answer for.
  * dc-park: yes
  */
-#include "pp_rt.h"
 #include "native/nat_idx.h"
-#include "native/types.h"
 #include "native/nat_locks.h"
-#include "native/nat_queues.h"
-#include "native/nat.h"
 
 #undef rumble_thread_main   /* rom_calls.h names every ROM function as a call macro; this file defines it */
 

@@ -14,13 +14,8 @@
  *
  * ROM: 0x800C8B8C  bg_gfx_init
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_queues.h"
-#include "native/nat_sndnode.h"
 #include "native/nat_event.h"
-#include "boot.h"
 void pp_heap_block_use_count_adjust(void *payload, s32 decrement);
 u32 pp_heap_alloc(Heap *heap, u32 size);
 void pp_audio_init(u32 a0, u32 a1, u32 a2);

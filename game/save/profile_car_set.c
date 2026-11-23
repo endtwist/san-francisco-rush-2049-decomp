@@ -20,9 +20,7 @@
  *
  * ROM: 0x800CCA04 (316 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 void pp_profile_car_set(ProfileRef *handle, u8 value);
 void pak_note_mark_dirty_member(PakNoteHandle *h, const ProfileBlock *block, const void *member, u32 size);   /* save/pak_note_mark_dirty.c */

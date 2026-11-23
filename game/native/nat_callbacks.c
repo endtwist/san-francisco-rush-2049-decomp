@@ -3,7 +3,6 @@
  * The callbacks that members of the native state hold as function pointers (Blit.anim_func, BlitDescriptor.animfunc, CarSlot.cb ...) and the
  * ROM code address each one has in the N64 image word of such a member. Game code never reads an address from this table: only the serializer
  * (nat_import / nat_export) and the thunks that read a record out of the image compose and decode the word. */
-#include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_callbacks.h"
 

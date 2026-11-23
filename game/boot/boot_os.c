@@ -20,10 +20,8 @@
  */
 #define _XOPEN_SOURCE 700
 #include "boot.h"
-#include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_hw.h"
-#include "native/nat_platform.h"
 #include <stdio.h>
 #include <string.h>
 

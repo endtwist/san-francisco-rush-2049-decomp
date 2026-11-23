@@ -13,11 +13,8 @@
  * Native: the owner is a transform (Xform): a record of the pool (pp_xform_alloc), the fixed identity transform (the ROM's identity matrix
  * with a zero position, one record shared by every node that uses it) or the record the table entry points to (xform_owner). scene_node_create takes the transform by pointer.
  */
-#include "pp_rt.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "rom_calls.h"
 s32 scene_node_create(s32 id, void *object, s16 parent, s32 flags);
 Xform *pp_xform_alloc(void);   /* render/xform_alloc.c */
 

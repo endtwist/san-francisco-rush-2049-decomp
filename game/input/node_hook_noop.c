@@ -6,7 +6,6 @@
  *
  * ROM: 0x800D52CC (8 bytes)
  */
-#include "pp_rt.h"
 
 void pp_node_hook_noop(const void *node);
 

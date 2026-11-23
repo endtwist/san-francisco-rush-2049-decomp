@@ -14,10 +14,7 @@
  * result is the same for every length, 0 to 255). The table is pak.char_table. The function returns the number of bytes it wrote (the ROM
  * routine returns nothing; its callers ignore the register), which the thunk writes back.
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_thunk.h"
 
 #define PAK_MAX_CODES 255   /* the length is a byte */
 #define PAK_DECODED_BYTES (1 + 2 * PAK_MAX_CODES + 2)   /* the widest output */

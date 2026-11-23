@@ -20,11 +20,7 @@
  * the block's stream and of the buffer (the sample bytes are no state members). An entry without a ghost block (the original read through
  * address 0) is a fault.
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_ghost.h"
-#include "rom_calls.h"
 u32 pp_heap_handle_alloc(Heap *heap, u32 size);
 int32_t nat_inflate_ram(const uint8_t *src, size_t srclen, uint8_t *dst, size_t dstcap);   /* boot/boot_inflate.c */
 

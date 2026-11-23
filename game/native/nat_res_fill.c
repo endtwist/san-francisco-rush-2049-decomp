@@ -2,10 +2,7 @@
  * nat_res_fill.c -- the resource store and the fill of a resource block (nat_res.h): what res_load's three methods (PI DMA copy, LZSS, DEFLATE) did
  * with the cartridge, on the files of the resources folder.
  */
-#include "native/nat_res.h"
 #include "native/nat_host.h"
-#include "native/types.h"
-#include "core.h"
 #include <string.h>
 #include <stdlib.h>
 

@@ -26,12 +26,8 @@
  *
  * ROM: 0x800C7818 (1704 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_stage.h"
 #include "native/nat_str.h"
-#include "rom_calls.h"
 void pak_note_delete(PakNoteHandle *node);
 #undef pak_note_check_repair   /* rom_calls.h: the registry call macro of this function */
 void pp_pak_note_mark_dirty(PakNoteHandle *h, const void *range, u32 size);

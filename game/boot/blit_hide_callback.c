@@ -8,9 +8,7 @@
  * ROM: 0x8010B560 (112 bytes)
  * Native: the blit is a Blit record; the image pointer is the colour record of the boot data (blit_color_shown); UpdateBlit is a direct call on the record.
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 void pp_UpdateBlit(Blit *spr);
 static s32 Hidden(Blit *blt, s32 hide);

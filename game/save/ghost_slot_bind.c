@@ -34,11 +34,7 @@
  *
  * dc-direct: 0x800CBE8C=frontend/ghost_entry_images_release.c
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_ghost.h"
-#include "rom_calls.h"
 void pp_ghost_load_inflate(PakEntrySlot *h);
 void pp_heap_block_relocate(void *payload);
 s32 pp_pak_block_verify(PakEntrySlot *handle, s32 del, s32 both);

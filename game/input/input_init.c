@@ -14,13 +14,8 @@
  * the converted function pp_controller_poll (controller_poll.c), called directly. The wait for the controller scan is the
  * original's polling loop, one pp_spin() per pass.
  */
-#include "pp_rt.h"
-#include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_lock_ids.h"
-#include "rom_calls.h"
-#include "input/input.h"
 void pp_player_mode_set(s32 player, s32 value);
 void pp_player_state_set(s32 player, s32 value);
 

@@ -36,11 +36,8 @@
  */
 #include <stdlib.h>
 #include <string.h>
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_buf.h"
-#include "boot.h"
 
 u32 pp_heap_alloc_top(Heap *heap, u32 size);
 void pp_heap_free_locked(void *payload);

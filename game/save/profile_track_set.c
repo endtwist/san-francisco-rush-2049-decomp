@@ -21,10 +21,7 @@
  *
  * ROM: 0x800CDAE0 (348 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "rom_calls.h"
 
 void pp_profile_track_set(ProfileRef *handle, s32 selector, u8 value);
 void pp_pak_note_mark_dirty(PakNoteHandle *h, const void *range, u32 size);

@@ -9,9 +9,7 @@
  *
  * ROM: 0x800FB234 (148 bytes)  sfx_flag_set_effects_volume
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 void pp_snd_master_volume_queue(f32 blend, f32 amount, s32 first, s32 second);
 void pp_sfx_flag_set_effects_volume(s32 flag);

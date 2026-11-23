@@ -13,10 +13,7 @@
  *
  * ROM: 0x800DC57C (172 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_thunk.h"
 
 s32 pp_code_bits_read(u32 *dest, u32 count);
 

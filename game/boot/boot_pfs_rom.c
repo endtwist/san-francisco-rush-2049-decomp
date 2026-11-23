@@ -18,7 +18,6 @@
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include "boot_pfs.h"
 #include "boot_libultra.h"
 
 s32 __osSiRawStartDma(s32 direction, void *buffer);   /* boot_os.c: the PIF transfer */

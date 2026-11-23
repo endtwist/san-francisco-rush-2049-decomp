@@ -20,12 +20,9 @@
  * totals are the model's rank_weights (a, with the flag halfwords of rank_weights), stunt_stats (b, flags in stunt_stats), battle_stats (c),
  * obstacle_stats (d) and circuit_stats (e).
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_idx.h"
 #include "native/loaders/nl_core.h"
-#include "native/nat.h"
-#include "save/records_rows.h"
 
 void stats_totals_accumulate(const ProfileRef *handle);
 

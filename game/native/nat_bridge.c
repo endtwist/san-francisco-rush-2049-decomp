@@ -4,7 +4,6 @@
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
-#include "pp_rt.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat.h"

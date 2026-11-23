@@ -6,7 +6,6 @@
  * ROM: 0x8008A6A4 (44 bytes)
  * Native: paks[port].enabled; a port outside 0 to 3 counts as disabled (the original read whatever lay after the table).
  */
-#include "pp_rt.h"
 #include "native/types.h"
 
 s32 pp_pak_is_disabled(s32 port);

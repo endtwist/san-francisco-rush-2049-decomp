@@ -10,10 +10,8 @@
  * Native: each table is cleared as a whole from the model's blocks: the best-time rows (rank_weights and the halfwords rank_weights holds
  * of the same rows), stunt_stats (and the halfwords of stunt_stats), battle_stats, obstacle_stats and circuit_stats.
  */
-#include "pp_rt.h"
 #include <string.h>
 #include "native/types.h"
-#include "native/nat.h"
 
 void records_tables_clear(void);
 

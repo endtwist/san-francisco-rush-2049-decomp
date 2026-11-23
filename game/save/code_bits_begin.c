@@ -14,9 +14,7 @@
  *
  * ROM: 0x800DC628 (248 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 s32 pp_code_bits_begin(u32 a, u32 b);
 

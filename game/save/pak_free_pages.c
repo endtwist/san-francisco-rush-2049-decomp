@@ -7,7 +7,6 @@
  * ROM: 0x800A35BC (48 bytes)
  * Native: paks[port].free_bytes (record +0x78); a port outside 0 to 3 returns 0 (the original read whatever lay after the table).
  */
-#include "pp_rt.h"
 #include "native/types.h"
 
 u32 pp_pak_free_pages(s32 port);

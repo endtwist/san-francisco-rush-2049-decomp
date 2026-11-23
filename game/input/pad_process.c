@@ -17,13 +17,9 @@
  * (controller_poll.c), called directly; the mutex is a queue object whose OS calls keep their ROM addresses.
  */
 #include <stdint.h>
-#include "pp_rt.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_lock_ids.h"
-#include "rom_calls.h"
-#include "input/input.h"
 
 #undef pad_process   /* rom_calls.h names every ROM function as a call macro; this file defines it */
 

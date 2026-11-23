@@ -23,16 +23,9 @@
  *
  * ROM: 0x800CC040 (896 bytes)
  */
-#include "pp_rt.h"
-#include "native/types.h"
 #include "save/pak_note_cb.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "native/nat_stage.h"
-#include "native/nat_str.h"
-#include "native/nat_host.h"
 #include "native/nat_list.h"
-#include "native/nat_buf.h"
 #include "native/nat_ghost.h"
 s32 pp_strcmp(const u8 *s1, const u8 *s2);
 void pp_ghost_record_insert(const u8 *entry, const u8 *payload);   /* save/ghost_record_insert.c */

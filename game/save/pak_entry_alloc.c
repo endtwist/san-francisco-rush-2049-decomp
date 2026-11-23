@@ -8,9 +8,7 @@
  * ROM: 0x800C7200 (256 bytes)
  * Native: the pool is pak_entry_slots[64] (typed pointers to pak_entries[64], heap_types.spec); the allocator returns the slot, the thunk gives its N64 address.
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 PakEntrySlot *pp_pak_entry_alloc(void);
 

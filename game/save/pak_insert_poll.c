@@ -10,7 +10,6 @@
  * ROM: 0x800A43FC (212 bytes)
  * Native: the pak system flag is pak.active, the controller status bytes cont_status[port].status and the port records paks[port] (four ports).
  */
-#include "pp_rt.h"
 #include "native/types.h"
 
 void pp_pak_insert_poll(void);

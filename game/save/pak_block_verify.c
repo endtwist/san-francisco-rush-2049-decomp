@@ -16,11 +16,7 @@
  *
  * ROM: 0x800C7110 (240 bytes)
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_ghost.h"
-#include "rom_calls.h"
 void pak_note_delete(PakNoteHandle *node);
 
 u32 pp_pak_block_checksum(const u8 *data, u32 size);

@@ -8,8 +8,6 @@
  * ROM: 0x800C77C4 (84 bytes)
  * Native: the ten control codes are written through a `s8 *` into a window of the profile's control-config bytes (native/nat_buf.h, built by the thunk and written back).
  */
-#include "pp_rt.h"
-#include "native/types.h"
 #include "native/nat_buf.h"
 
 void pp_profile_controls_default(s8 *controls);

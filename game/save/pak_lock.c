@@ -12,10 +12,7 @@
  * Native: the flag is siq_created. The queue and its buffer are platform objects outside the state model (OSMesgQueue, nat_platform.h): the
  * platform queue of nat_host.h (nat_si_queue_create, nat_si_lock_take): the message of the receive is not read.
  */
-#include "pp_rt.h"
-#include "native/types.h"
 #include "native/nat_host.h"
-#include "rom_calls.h"
 
 static void pp_pak_lock_init(void);
 void pp_pak_lock(void);

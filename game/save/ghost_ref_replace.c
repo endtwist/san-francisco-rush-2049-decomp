@@ -9,7 +9,6 @@
  * ROM: 0x800949D4 (112 bytes)
  * Native: the two id lists are ghost_refs_a / ghost_refs_b (typed link records GhostRefA / GhostRefB, heap_types.spec); a null link inside a list is a fault (the original read low memory). The thunk makes the first entry of each list an object (the heads are root members: the importer does not follow them).
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
 

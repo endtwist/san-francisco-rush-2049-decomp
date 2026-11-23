@@ -30,7 +30,6 @@
  * ROM: 0x8000E3D0  osSetTimer
  * ROM: 0x8000C11C  __osTimerInterrupt
  */
-#include "boot.h"
 #include "native/types.h"
 #include "boot_libultra.h"
 

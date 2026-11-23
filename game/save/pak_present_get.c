@@ -7,7 +7,6 @@
  * ROM: 0x800A361C (36 bytes)
  * Native: paks[port].has_pak; a port outside 0 to 3 returns 0 (the original read whatever lay after the table).
  */
-#include "pp_rt.h"
 #include "native/types.h"
 
 s8 pp_pak_present_get(s32 port);

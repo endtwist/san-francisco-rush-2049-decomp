@@ -16,9 +16,7 @@
  * others find -1. The model has members for the first two entries of the table at 0x80154350 only (the sessions never
  * ran with more players); entries 2 and 3 have no member and nothing to clear.
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 void pp_ui_boxes_release_all(s32 arg0);
 void RemoveBlit(Blit *blit);
 void scene_node_free(s16 index, s32 free_children, s32 free_siblings);

@@ -14,11 +14,6 @@
  * memory), read from the big-endian image of that block; one past the last body is a fault (the original read whatever followed the array).
  * A handle without a slot or a slot without a data block is a fault (the original read through address 0).
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_thunk.h"
-#include "native/nat_bounds.h"
 #include "native/nat_profile_view.h"
 
 s8 pp_profile_car_part_get(const default_car_t *handle, u8 car, u8 option);

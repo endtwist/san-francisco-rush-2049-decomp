@@ -7,9 +7,7 @@
  * ROM: 0x800CDED8 (20 bytes)
  * Native: the handle chain is typed (ProfileRef -> ProfileSlot -> ProfileSlot -> ProfileBlock, heap_types.spec); the thunk makes the handle variable with nat_obj_at. A null link is a fault (the original read low memory).
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 u8 pp_profile_mode_get(ProfileRef *profile);
 

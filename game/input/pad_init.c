@@ -13,14 +13,8 @@
  * message is the address of that object.
  * Never called in the 22 sessions (it runs before them): there are no recorded cases for it.
  */
-#include "pp_rt.h"
 #include "native/nat_idx.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_locks.h"
-#include "native/nat_queues.h"
-#include "rom_calls.h"
-#include "input/input.h"
 
 #undef pad_init   /* rom_calls.h names every ROM function as a call macro; this file defines it */
 

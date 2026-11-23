@@ -15,13 +15,8 @@
  * indexed the table of four with the current-player byte unchecked: a byte past 3 is a fault); the session block is NlProfile.session (b8, b5, b9, w12, b7), the six
  * ranking entries are gShadowTextureId[k].h2; the bit writers and the string encoder (pp_code_string_encode, which gets the output buffer) are called directly.
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
 #include "native/profile_types.h"
-#include "native/nat_thunk.h"
-#include "rom_calls.h"
 #include "modes/modes.h"
 s32 pp_code_bits_write(u32 value, u32 nbits);
 s32 pp_code_bits_begin(u32 a, u32 b);

@@ -10,10 +10,6 @@
  *
  * ROM: 0x800E6460 (956 bytes)
  */
-#include "pp_rt.h"
-#include "native/nat_idx.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "input/pad_homes.h"
 
 void car_pedal_input(Car *st, const PlayerRec *in);

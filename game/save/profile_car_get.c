@@ -7,11 +7,8 @@
  *
  * ROM: 0x800CDE88 (80 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/profile_types.h"
-#include "native/nat_thunk.h"
 
 u8 pp_profile_car_get(const ProfileOwner *owner);
 

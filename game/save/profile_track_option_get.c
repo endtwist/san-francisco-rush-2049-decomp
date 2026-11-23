@@ -12,11 +12,7 @@
  * Never called in the 22 sessions (profile_option_get.c has its own static copy that the game runs): the cases are targeted seeds
  * (tools/native/targeted/r2_b7_profile_track_option_get.py).
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/profile_types.h"
-#include "native/nat_thunk.h"
 
 s8 profile_track_option_get(const ProfileRef *handle, u8 selector, s32 mode);
 

@@ -9,9 +9,7 @@
  * ROM: 0x800B73E4 (84 bytes)  the first-use clearing, standalone in frame_callbacks_init.c
  * Native: the slot table has no array root in the model (slot 0 and slots 1..9 live in two different blocks), so frame_callback_slot() picks the member by index; the slot holds the callback's address as an s32 in the model.
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 void pp_frame_callback_add(s32 arg0);
 

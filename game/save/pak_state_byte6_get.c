@@ -8,7 +8,6 @@
  * ROM: 0x80094FC4 (36 bytes)
  * Native: paks[port].rumble_pak; a port outside 0 to 3 returns 0 (the original read whatever lay after the table).
  */
-#include "pp_rt.h"
 #include "native/types.h"
 
 s8 pp_pak_state_byte6_get(s32 port);

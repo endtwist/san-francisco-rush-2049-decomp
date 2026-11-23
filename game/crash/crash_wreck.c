@@ -13,11 +13,8 @@
  *
  * ROM: 0x800D138C (360 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_idx.h"
-#include "crash/crash.h"
 
 typedef struct RoadPointV RoadPointV;   /* s16 x, y, z: the layout of RoadPoint */
 void car_place_on_path(s16 mode, Car *state, s32 callbackFlag, const RoadPointV *route_pts, const RoadPointV *route_set);

@@ -12,10 +12,8 @@
  *
  * ROM: 0x800A1DD4 (192 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "rom_calls.h"
 
 void pak_dirty_mark(PakNoteHandle *h, u32 addr, u32 len, s32 set);
 

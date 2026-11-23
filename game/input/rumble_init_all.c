@@ -12,14 +12,8 @@
  * (the original's names for the two are the other way round). The pak file system record (the record's bytes from +12) is copied
  * into an OSPfs object for the typed osMotorInit and __osMotorAccess and back (save/pak_pfs.h); the queue is the SI event queue.
  */
-#include "pp_rt.h"
 #include "native/nat_idx.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_locks.h"
-#include "native/nat_queues.h"
-#include "rom_calls.h"
-#include "input/input.h"
 #include "save/pak_pfs.h"
 
 #undef rumble_init_all   /* rom_calls.h names every ROM function as a call macro; this file defines it */

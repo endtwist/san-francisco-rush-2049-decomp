@@ -22,13 +22,8 @@
  *
  * ROM: 0x800C813C (900 bytes)
  */
-#include "pp_rt.h"
-#include "native/types.h"
 #include "save/pak_note_cb.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "native/nat_stage.h"
-#include "native/nat_str.h"
 #include "native/nat_list.h"
 void pp_pak_note_load(PakNoteHandle *node, s32 offset, s32 size);
 PakEntrySlot *pp_pak_entry_alloc(void);

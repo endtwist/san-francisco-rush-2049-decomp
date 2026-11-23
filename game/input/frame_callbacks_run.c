@@ -6,12 +6,8 @@
  *
  * ROM: 0x800C9528 (104 bytes)
  */
-#include "pp_rt.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_stage.h"
-#include "rom_calls.h"
 
 #undef frame_callbacks_run   /* rom_calls.h names every ROM function as a call macro; this file defines it */
 

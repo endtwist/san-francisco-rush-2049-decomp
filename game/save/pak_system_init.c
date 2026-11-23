@@ -13,9 +13,6 @@
  * ROM: 0x800A4508 (324 bytes)
  * Native: the note pool is pak_note_handles[64] / pak_notes[64] with typed list headers (heap_types.spec); the callees take N64 addresses (nat_map_n64); the thread is a platform handle started from its entry function (nat_queues.h); the error callback is a ROM code address (a callback id until the callee is converted).
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_list.h"
 #include "native/nat_queues.h"
 void pp_pak_state_reset(u8 port);

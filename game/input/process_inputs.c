@@ -8,13 +8,7 @@
  *
  * ROM: 0x800C997C (356 bytes)
  */
-#include "pp_rt.h"
-#include "native/nat_idx.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "input/pad_homes.h"
-#include "rom_calls.h"
-#include "input/input.h"
 
 #undef process_inputs   /* rom_calls.h names every ROM function as a call macro; this file defines it */
 

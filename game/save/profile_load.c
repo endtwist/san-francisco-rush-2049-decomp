@@ -19,9 +19,7 @@
  *
  * ROM: 0x800CCEFC (348 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_stage.h"
 void pp_profile_ctrl_config_set(ProfileRef *arg0, const u8 *controls);
 void pp_pak_note_load(PakNoteHandle *node, s32 offset, s32 size);

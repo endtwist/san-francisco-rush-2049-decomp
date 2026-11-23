@@ -7,10 +7,7 @@
  * ROM: 0x80094F88 (60 bytes)
  * dc-direct: UpdateBlit=hud/UpdateBlit.c
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "rom_calls.h"
 
 void pp_UpdateBlit(Blit *spr);
 

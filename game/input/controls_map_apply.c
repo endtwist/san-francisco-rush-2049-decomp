@@ -14,12 +14,9 @@
  * ROM: 0x800D7E88 (496 bytes)
  * dc-direct: profile_ctrl_config_set=save/profile_ctrl_config_set.c
  */
-#include "pp_rt.h"
 #include <stddef.h>
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_idx.h"
-#include "rom_calls.h"
 
 void pp_profile_ctrl_config_set(ProfileRef *arg0, const u8 *controls);   /* save/profile_ctrl_config_set.c: the 11 control bytes */
 

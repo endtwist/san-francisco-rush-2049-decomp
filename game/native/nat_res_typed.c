@@ -5,7 +5,6 @@
 #include <string.h>
 #include "native/nat_res_typed.h"
 #include "native/nat_res.h"
-#include "native/nat_heap.h"
 
 #define TYPED_SLOTS 64      /* the resource slot table */
 #define TYPED_HOSTS 8

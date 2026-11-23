@@ -9,12 +9,9 @@
  *
  * Native: the owner table is rank_ids (12 tracks x 15 entries), the two name tables are name_table and name_table_ages.
  */
-#include "pp_rt.h"
 #include <string.h>
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/rank_id.h"
-#include "save/records_rows.h"
 
 void records_tables_clear(void);
 void records_reset(void);

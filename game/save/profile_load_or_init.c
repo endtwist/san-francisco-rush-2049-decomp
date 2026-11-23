@@ -17,10 +17,7 @@
  *
  * ROM: 0x800CD058 (156 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "rom_calls.h"
 void pak_note_delete(PakNoteHandle *node);
 
 void pp_profile_init(ProfileRef *h);

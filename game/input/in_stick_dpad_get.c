@@ -6,11 +6,8 @@
  *
  * ROM: 0x800DDEA4 (132 bytes)
  */
-#include "pp_rt.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "input/input.h"
 
 s8 in_stick_dpad_get(s32 port);
 

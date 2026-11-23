@@ -12,11 +12,7 @@
  * Native: every handler is a C function called directly (the front-end screens of the overlay, fe10_*.c and boot_*.c). The resource slot handle is returned
  * by one callee and handed to the next without being looked into.
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_stage.h"
-#include "rom_calls.h"
 
 void fe_screen_dispatch(void);
 

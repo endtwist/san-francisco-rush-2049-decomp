@@ -10,11 +10,8 @@
  *
  * ROM: 0x800A6244 (main image; the registry label of the generated port, "brake_light_update", is wrong)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_idx.h"
-#include "native/nat_view.h"
 
 void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);
 void title_pos_calc(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *xy);

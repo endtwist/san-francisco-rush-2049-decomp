@@ -14,9 +14,6 @@
  *
  * ROM: 0x800EEA7C (820 bytes)
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_host.h"
 #include "native/nat_bits.h"
 u32 pp_heap_alloc(Heap *heap, u32 size);

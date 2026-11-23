@@ -13,8 +13,6 @@
  * Native: the clock and the two AI registers are variables of the platform layer, outside the model. A program that does not link the
  * platform (the oracle tests, which link game/core/os_shim.c) gets the weak definitions below.
  */
-#include "pp_rt.h"
-#include "native/types.h"
 #include "native/nat.h"
 
 __attribute__((weak)) int32_t nat_vi_clock = 48681812;                      /* osViClock (NTSC) */
