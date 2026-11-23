@@ -58,11 +58,3 @@ void pp_pak_system_init(s32 mode)
     pak.active = 1;
     pp_pak_insert_poll();
 }
-
-PPRet pp_thunk_pak_system_init(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_pak_system_init((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_pak_system_init = { "pak_system_init", 0x800A4508u, "i", 'v', 32, pp_thunk_pak_system_init, 'g' };

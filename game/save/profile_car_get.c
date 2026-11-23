@@ -30,11 +30,3 @@ u8 pp_profile_car_get(const ProfileOwner *owner)
         return p->m_race.car;                                 /* +77 */
     }
 }
-
-PPRet pp_thunk_profile_car_get(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_profile_car_get(nat_profile_owner_view(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_profile_car_get = { "profile_car_get", 0x800CDE88u, "i", 'i', 8, pp_thunk_profile_car_get, 'g' };

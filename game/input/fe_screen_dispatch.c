@@ -18,7 +18,6 @@
 #include "native/nat_stage.h"
 #include "rom_calls.h"
 
-
 void fe_screen_dispatch(void);
 
 /* The online screens (boot_online.c, opt-in, not original behaviour) install these two hooks when the online option is on; with them NULL
@@ -100,11 +99,3 @@ void fe_screen_dispatch(void)
     if (fe_online_frame_post != NULL)
         fe_online_frame_post(online_menu);
 }
-
-PPRet pp_thunk_fe_screen_dispatch(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    fe_screen_dispatch();
-    return r;
-}
-const PPPortInfo pp_info_fe_screen_dispatch = { "fe_screen_dispatch", 0x800FD238u, "", 'v', 32, pp_thunk_fe_screen_dispatch, 'g' };

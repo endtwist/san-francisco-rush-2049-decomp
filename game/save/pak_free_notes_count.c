@@ -26,11 +26,3 @@ s32 pp_pak_free_notes_count(s32 i)
     }
     return n;
 }
-
-PPRet pp_thunk_pak_free_notes_count(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_pak_free_notes_count((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_pak_free_notes_count = { "pak_free_notes_count", 0x800A3518u, "i", 'i', 32, pp_thunk_pak_free_notes_count, 'g' };

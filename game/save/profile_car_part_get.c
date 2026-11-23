@@ -53,11 +53,3 @@ s8 pp_profile_car_part_get(const default_car_t *handle, u8 car, u8 option)
         return (s8)image[offset % (u32)sizeof(ProfileBlock)];
     }
 }
-
-PPRet pp_thunk_profile_car_part_get(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)(s32)pp_profile_car_part_get((const default_car_t *)nat_obj_at(NAT_SID_default_car_t, a[0].v.i), (u8)a[1].v.i, (u8)a[2].v.i);
-    return r;
-}
-const PPPortInfo pp_info_profile_car_part_get = { "profile_car_part_get", 0x800CDA60u, "iii", 'i', 8, pp_thunk_profile_car_part_get, 'g' };

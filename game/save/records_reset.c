@@ -31,11 +31,3 @@ void records_reset(void)
     memset(name_table, 0, sizeof name_table);
     memset(name_table_ages, 0, sizeof name_table_ages);
 }
-
-PPRet pp_thunk_records_reset(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    records_reset();
-    return r;
-}
-const PPPortInfo pp_info_records_reset = { "records_reset", 0x800C9480u, "", 'v', 32, pp_thunk_records_reset, 'g' };

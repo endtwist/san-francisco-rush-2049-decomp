@@ -49,11 +49,3 @@ void pp_frame_callback_add(s32 arg0)
         }
     }
 }
-
-PPRet pp_thunk_frame_callback_add(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_frame_callback_add((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_frame_callback_add = { "frame_callback_add", 0x800B7438u, "i", 'v', 32, pp_thunk_frame_callback_add, 'g' };

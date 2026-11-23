@@ -44,11 +44,3 @@ void pp_pak_notes_close_all(s32 index)
         handle = next;
     }
 }
-
-PPRet pp_thunk_pak_notes_close_all(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pp_pak_notes_close_all((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_pak_notes_close_all = { "pak_notes_close_all", 0x800A3640u, "i", 'v', 32, pp_thunk_pak_notes_close_all, 'g' };

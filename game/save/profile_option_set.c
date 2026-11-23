@@ -116,11 +116,3 @@ void pp_profile_option_set(ProfileRef *handle, u8 selector, s8 value)
     *words = pp_pak_block_checksum(pb_at(data, first[table], sum_len[table]), sum_len[table]);
     pp_pak_note_mark_dirty(slot->note, words, dirty_len[table]);
 }
-
-PPRet pp_thunk_profile_option_set(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pp_profile_option_set((ProfileRef *)nat_obj_at(NAT_SID_ProfileRef, a[0].v.i), (u8)a[1].v.i, (s8)a[2].v.i);
-    return r;
-}
-const PPPortInfo pp_info_profile_option_set = { "profile_option_set", 0x800B4818u, "iii", 'v', 32, pp_thunk_profile_option_set, 'g' };

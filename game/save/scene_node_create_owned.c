@@ -21,7 +21,6 @@
 s32 scene_node_create(s32 id, void *object, s16 parent, s32 flags);
 Xform *pp_xform_alloc(void);   /* render/xform_alloc.c */
 
-
 s32 scene_node_create_owned(s32 id, s16 layer, s16 parent, s32 flags, s16 row, s16 col, s32 dynamic);
 
 /* the fixed owner: the identity matrix and a zero position (the ROM's table at 0x8011418C) */
@@ -47,11 +46,3 @@ s32 scene_node_create_owned(s32 id, s16 layer, s16 parent, s32 flags, s16 row, s
     }
     return scene_node_create(id, owner, parent, ((layer << 8) ^ 3840) | flags);
 }
-
-PPRet pp_thunk_scene_node_create_owned(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)scene_node_create_owned((s32)a[0].v.i, (s16)a[1].v.i, (s16)a[2].v.i, (s32)a[3].v.i, (s16)a[4].v.i, (s16)a[5].v.i, (s32)a[6].v.i);
-    return r;
-}
-const PPPortInfo pp_info_scene_node_create_owned = { "scene_node_create_owned", 0x800AF5E0u, "iiiiiii", 'i', 32, pp_thunk_scene_node_create_owned, 'o' };

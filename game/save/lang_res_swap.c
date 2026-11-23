@@ -46,11 +46,3 @@ void pp_lang_res_swap(s32 arg0, s32 arg1)
         }
     }
 }
-
-PPRet pp_thunk_lang_res_swap(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_lang_res_swap((s32)a[0].v.i, (s32)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_lang_res_swap = { "lang_res_swap", 0x800A501Cu, "ii", 'v', 32, pp_thunk_lang_res_swap, 'g' };

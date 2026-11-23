@@ -46,11 +46,3 @@ void pp_profile_car_parts_default_set(ProfileRef *p, s32 idx)
     pp_profile_car_part_set(p, (u8)idx, 10, pp_f2i_s8(NAT_AT(wheel_scale_front, idx) * 1.0e2f - 75.0f));
     pp_profile_car_part_set(p, (u8)idx, 11, pp_f2i_s8(NAT_AT(wheel_scale_rear, idx) * 1.0e2f - 75.0f));
 }
-
-PPRet pp_thunk_profile_car_parts_default_set(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pp_profile_car_parts_default_set((ProfileRef *)nat_obj_at(NAT_SID_ProfileRef, a[0].v.i), (s32)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_profile_car_parts_default_set = { "profile_car_parts_default_set", 0x800C760Cu, "ii", 'v', 32, pp_thunk_profile_car_parts_default_set, 'g' };

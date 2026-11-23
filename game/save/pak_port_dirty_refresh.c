@@ -42,11 +42,3 @@ void pp_pak_port_dirty_refresh(s32 index)
         }
     }
 }
-
-PPRet pp_thunk_pak_port_dirty_refresh(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_pak_port_dirty_refresh((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_pak_port_dirty_refresh = { "pak_port_dirty_refresh", 0x800A1BB4u, "i", 'v', 32, pp_thunk_pak_port_dirty_refresh, 'g' };

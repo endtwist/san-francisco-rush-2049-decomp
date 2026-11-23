@@ -19,11 +19,3 @@ u8 pp_profile_mode_get(ProfileRef *profile)
 {
     return profile->slot->next->data->mode;
 }
-
-PPRet pp_thunk_profile_mode_get(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.i = pp_profile_mode_get((ProfileRef *)nat_obj_at(NAT_SID_ProfileRef, a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_profile_mode_get = { "profile_mode_get", 0x800CDED8u, "i", 'i', 8, pp_thunk_profile_mode_get, 'g' };

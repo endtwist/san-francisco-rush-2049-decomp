@@ -42,11 +42,3 @@ void pp_pak_note_image_free(PakNoteHandle *h)
         NAT_AT(NAT_AT(paks, s->port).file_busy, s->file) = 0;
     }
 }
-
-PPRet pp_thunk_pak_note_image_free(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pp_pak_note_image_free((PakNoteHandle *)nat_obj_at(NAT_SID_PakNoteHandle, a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_pak_note_image_free = { "pak_note_image_free", 0x800A25C0u, "i", 'v', 32, pp_thunk_pak_note_image_free, 'g' };

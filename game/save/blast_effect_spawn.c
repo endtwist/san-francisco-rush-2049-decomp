@@ -137,26 +137,3 @@ void pp_blast_effect_spawn(const void *src, s32 attach, f32 level, s32 cue)
         pp_voice_play_3d((const f32 *)(&slot->pos_x), 0x801141B0u, 400.0f, 0.0f, 1.0f, 0.0f, kind, (s32)rec->handle, 0, 0x80);
     }
 }
-
-PPRet pp_thunk_blast_effect_spawn(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    if (a[1].v.i != 0) {
-        s16 car = (s16)nt_rd16(a[0].v.i);
-
-        pp_blast_effect_spawn(&car, (s32)a[1].v.i, a[2].v.f, (s32)a[3].v.i);
-    } else {
-        f32 pos[3];
-
-        /* the original reads the y and z words only after the explosion-only exit: a recorded case of that exit holds the first word alone */
-        pos[0] = nt_rdf(a[0].v.i);
-        pos[1] = pos[2] = 0.0f;
-        if (!blast_explosion_only()) {
-            pos[1] = nt_rdf(a[0].v.i + 4);
-            pos[2] = nt_rdf(a[0].v.i + 8);
-        }
-        pp_blast_effect_spawn(pos, (s32)a[1].v.i, a[2].v.f, (s32)a[3].v.i);
-    }
-    return r;
-}
-const PPPortInfo pp_info_blast_effect_spawn = { "blast_effect_spawn", 0x800AF06Cu, "iifi", 'v', 32, pp_thunk_blast_effect_spawn, 'o' };

@@ -28,11 +28,3 @@ PakEntrySlot *pp_pak_entry_alloc(void)
     }
     return &pak_entry_slots[63];
 }
-
-PPRet pp_thunk_pak_entry_alloc(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = nat_map_n64(pp_pak_entry_alloc());
-    return r;
-}
-const PPPortInfo pp_info_pak_entry_alloc = { "pak_entry_alloc", 0x800C7200u, "", 'i', 32, pp_thunk_pak_entry_alloc, 'g' };

@@ -78,11 +78,3 @@ s32 pp_profile_option_get(ProfileRef *owner, u8 selector)
     }
     return (s8)*pb_at(data, base[table] + (u32)index, 1);
 }
-
-PPRet pp_thunk_profile_option_get(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)pp_profile_option_get((ProfileRef *)nat_obj_at(NAT_SID_ProfileRef, a[0].v.i), (u8)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_profile_option_get = { "profile_option_get", 0x800B4B94u, "ii", 'i', 32, pp_thunk_profile_option_get, 'g' };

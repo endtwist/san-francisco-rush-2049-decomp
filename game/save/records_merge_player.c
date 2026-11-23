@@ -59,11 +59,3 @@ void pp_records_merge_player(const ProfileRef *handle)
         }
     }
 }
-
-PPRet pp_thunk_records_merge_player(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pp_records_merge_player((const ProfileRef *)nat_obj_at(NAT_SID_ProfileRef, a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_records_merge_player = { "records_merge_player", 0x800C734Cu, "i", 'v', 32, pp_thunk_records_merge_player, 'g' };

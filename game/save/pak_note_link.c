@@ -28,11 +28,3 @@ void pp_pak_note_link(s32 arg0, PakNoteHandle *arg1)
     (void)arg0;
     pp_list_insert_before((NatList *)list, arg1, list->head);
 }
-
-PPRet pp_thunk_pak_note_link(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pp_pak_note_link((s32)a[0].v.i, (PakNoteHandle *)nat_ptr(a[1].v.i));
-    return r;
-}
-const PPPortInfo pp_info_pak_note_link = { "pak_note_link", 0x800A2D0Cu, "ii", 'v', 32, pp_thunk_pak_note_link, 'g' };

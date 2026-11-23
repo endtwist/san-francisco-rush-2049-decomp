@@ -50,11 +50,3 @@ s32 pp_code_bits_begin(u32 a, u32 b)
     code_bits.cursor = 0;
     return 1;
 }
-
-PPRet pp_thunk_code_bits_begin(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)pp_code_bits_begin(a[0].v.i, a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_code_bits_begin = { "code_bits_begin", 0x800DC628u, "ii", 'i', 32, pp_thunk_code_bits_begin, 'g' };

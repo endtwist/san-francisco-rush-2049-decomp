@@ -97,11 +97,3 @@ s32 pp_ghost_slot_bind(PakEntrySlot *h, s32 back, s32 select)
     }
     return 1;
 }
-
-PPRet pp_thunk_ghost_slot_bind(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)pp_ghost_slot_bind(ghost_slot_arg(a[0].v.i), (s32)a[1].v.i, (s32)a[2].v.i);
-    return r;
-}
-const PPPortInfo pp_info_ghost_slot_bind = { "ghost_slot_bind", 0x800CBF2Cu, "iii", 'i', 32, pp_thunk_ghost_slot_bind, 'o' };

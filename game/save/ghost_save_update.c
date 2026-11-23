@@ -119,11 +119,3 @@ void pp_ghost_save_update(void)
     }
     pp_ghost_record_match((s32)ghost.save_port);
 }
-
-PPRet pp_thunk_ghost_save_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_ghost_save_update();
-    return r;
-}
-const PPPortInfo pp_info_ghost_save_update = { "ghost_save_update", 0x800F1930u, "", 'v', 32, pp_thunk_ghost_save_update, 'g' };

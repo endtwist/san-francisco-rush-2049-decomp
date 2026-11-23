@@ -100,22 +100,3 @@ void pp_circuit_code_pack(u8 *values, f32 time)
     }
     pp_pak_note_block_checksum_update((const ProfileRef *)player->profile);   /* default_car_t and ProfileRef are the one record of the profile handle */
 }
-
-PPRet pp_thunk_circuit_code_pack(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    u8 values[6], before[6];
-    s32 i;
-
-    for (i = 0; i < 6; i++) {
-        values[i] = before[i] = nt_rd8(a[0].v.i + i);
-    }
-    pp_circuit_code_pack(values, a[1].v.f);
-    for (i = 0; i < 6; i++) {
-        if (values[i] != before[i]) {
-            nt_wr8(a[0].v.i + i, values[i]);
-        }
-    }
-    return r;
-}
-const PPPortInfo pp_info_circuit_code_pack = { "circuit_code_pack", 0x800F45F8u, "if", 'v', 32, pp_thunk_circuit_code_pack, 'g' };

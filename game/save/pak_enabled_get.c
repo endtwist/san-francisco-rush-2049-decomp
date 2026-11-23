@@ -19,11 +19,3 @@ s8 pp_pak_enabled_get(s32 port)
     }
     return paks[port].enabled;
 }
-
-PPRet pp_thunk_pak_enabled_get(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)(s32)pp_pak_enabled_get((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_pak_enabled_get = { "pak_enabled_get", 0x800A1A3Cu, "i", 'i', 8, pp_thunk_pak_enabled_get, 'g' };

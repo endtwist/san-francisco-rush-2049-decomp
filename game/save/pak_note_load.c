@@ -102,11 +102,3 @@ void pp_pak_note_load(PakNoteHandle *node, s32 offset, s32 size)
     }
     nat_pak_lock_release();
 }
-
-PPRet pp_thunk_pak_note_load(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pp_pak_note_load((PakNoteHandle *)nat_ptr(a[0].v.i), (s32)a[1].v.i, (s32)a[2].v.i);
-    return r;
-}
-const PPPortInfo pp_info_pak_note_load = { "pak_note_load", 0x800A2990u, "iii", 'v', 32, pp_thunk_pak_note_load, 'g' };

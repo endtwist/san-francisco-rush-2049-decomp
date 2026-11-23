@@ -31,11 +31,3 @@ void pp_profile_circuit_commit(ProfileRef *handle, u8 kind)
     pb_put32(record, pp_pak_block_checksum(record + 4, 24));
     pp_pak_note_mark_dirty(slot->note, record, 28);
 }
-
-PPRet pp_thunk_profile_circuit_commit(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pp_profile_circuit_commit((ProfileRef *)nat_obj_at(NAT_SID_ProfileRef, a[0].v.i), (u8)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_profile_circuit_commit = { "profile_circuit_commit", 0x800CD6E0u, "ii", 'v', 32, pp_thunk_profile_circuit_commit, 'g' };

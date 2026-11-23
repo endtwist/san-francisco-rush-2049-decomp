@@ -20,11 +20,3 @@ s8 pp_pak_state_byte5_get(s32 port)
     }
     return paks[port].faulted;
 }
-
-PPRet pp_thunk_pak_state_byte5_get(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)(s32)pp_pak_state_byte5_get((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_pak_state_byte5_get = { "pak_state_byte5_get", 0x800A35F8u, "i", 'i', 8, pp_thunk_pak_state_byte5_get, 'g' };

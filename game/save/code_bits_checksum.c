@@ -37,11 +37,3 @@ s32 pp_code_bits_checksum(void)
     }
     return sum;
 }
-
-PPRet pp_thunk_code_bits_checksum(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_code_bits_checksum();
-    return r;
-}
-const PPPortInfo pp_info_code_bits_checksum = { "code_bits_checksum", 0x800DC120u, "", 'i', 32, pp_thunk_code_bits_checksum, 'g' };

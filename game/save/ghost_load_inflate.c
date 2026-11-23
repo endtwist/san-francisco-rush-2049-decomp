@@ -50,11 +50,3 @@ void pp_ghost_load_inflate(PakEntrySlot *h)
         block->loaded = 1;
     }
 }
-
-PPRet pp_thunk_ghost_load_inflate(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pp_ghost_load_inflate(ghost_slot_arg(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_ghost_load_inflate = { "ghost_load_inflate", 0x800CBE08u, "i", 'v', 32, pp_thunk_ghost_load_inflate, 'g' };

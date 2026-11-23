@@ -50,11 +50,3 @@ void pp_pak_file_active_set(PakNoteHandle *handle, s32 active)
         }
     }
 }
-
-PPRet pp_thunk_pak_file_active_set(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pp_pak_file_active_set(a[0].v.i ? (PakNoteHandle *)nat_obj_at(NAT_SID_PakNoteHandle, a[0].v.i) : NULL, (s32)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_pak_file_active_set = { "pak_file_active_set", 0x800A3424u, "ii", 'v', 32, pp_thunk_pak_file_active_set, 'g' };

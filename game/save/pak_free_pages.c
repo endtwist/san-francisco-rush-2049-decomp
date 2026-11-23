@@ -19,11 +19,3 @@ u32 pp_pak_free_pages(s32 port)
     }
     return (u32)(paks[port].free_bytes + 255) >> 8;
 }
-
-PPRet pp_thunk_pak_free_pages(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_pak_free_pages((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_pak_free_pages = { "pak_free_pages", 0x800A35BCu, "i", 'i', 32, pp_thunk_pak_free_pages, 'g' };

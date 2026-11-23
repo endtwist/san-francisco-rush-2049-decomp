@@ -148,13 +148,3 @@ void pp_pak_note_scan(u32 a0, u32 a1)
     pak_scan.port = current;
     pak_scan.wait_frames = 0;
 }
-
-PPRet pp_thunk_pak_note_scan(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    /* the harness state keeps the list head as a plain word of the image: make it the slot it names */
-    ghost_refs_b.first = (GhostRefB *)nat_map_host(nat_peek_u32(0x80152028u));
-    pp_pak_note_scan(a[0].v.i, a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_pak_note_scan = { "pak_note_scan", 0x800C813Cu, "ii", 'v', 32, pp_thunk_pak_note_scan, 'o' };

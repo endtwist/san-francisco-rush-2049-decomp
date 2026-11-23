@@ -40,11 +40,3 @@ void pp_profile_car_part_set(ProfileRef *obj, u8 index, u8 field, s8 value)
         pp_pak_note_mark_dirty(slot->note, car, 16);
     }
 }
-
-PPRet pp_thunk_profile_car_part_set(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pp_profile_car_part_set((ProfileRef *)nat_obj_at(NAT_SID_ProfileRef, a[0].v.i), (u8)a[1].v.i, (u8)a[2].v.i, (s8)a[3].v.i);
-    return r;
-}
-const PPPortInfo pp_info_profile_car_part_set = { "profile_car_part_set", 0x800C7578u, "iiii", 'v', 32, pp_thunk_profile_car_part_set, 'g' };

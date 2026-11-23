@@ -64,22 +64,3 @@ u32 pp_pak_str_decode(u8 *out, const u8 *in, u8 len)
     }
     return (u32)(dst - out);
 }
-
-PPRet pp_thunk_pak_str_decode(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    u8 in[PAK_MAX_CODES];
-    u8 out[PAK_DECODED_BYTES];
-    u8 len = (u8)a[2].v.i;
-    u32 i, n;
-
-    for (i = 0; i < len; i++) {
-        in[i] = nt_rd8(a[1].v.i + i);
-    }
-    n = pp_pak_str_decode(out, in, len);
-    for (i = 0; i < n; i++) {
-        nt_wr8(a[0].v.i + i, out[i]);
-    }
-    return r;
-}
-const PPPortInfo pp_info_pak_str_decode = { "pak_str_decode", 0x800A1644u, "iii", 'v', 32, pp_thunk_pak_str_decode, 'g' };

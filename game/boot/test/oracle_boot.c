@@ -125,23 +125,13 @@ void bs_main(void *sc);
 
 /* final pass lane A: the DEFLATE decoder (boot_inflate.c) */
 
-/* the entry points the boot layer registers (boot_libultra, boot_inflate, boot_adapters): a registered target runs through its thunk, which
- * converts the N64 words to the typed arguments; the statics of boot_spine.c run through test/oracle_spine.c */
-extern const PPPortInfo *const boot_os_entries[];
-extern const PPPortInfo *const boot_inflate_entries[];
-const PPPortInfo *const *hand_boot_register(void);
 u32 orc_spine(int which, u32 arg);
 enum { ORC_LOCK_TAKE, ORC_LOCK_GIVE, ORC_LOCK_INIT, ORC_BOOT_MAIN, ORC_IDLE, ORC_MAIN, ORC_GAME, ORC_LOADER, ORC_SIM };
 
+/* the boot layer registers no ports any more: every target runs through its own driver (the statics of boot_spine.c through test/oracle_spine.c) */
 static const PPPortInfo *find_port(u32 addr)
 {
-    const PPPortInfo *const *tabs[3];
-    int i, k;
-
-    tabs[0] = hand_boot_register(); tabs[1] = boot_os_entries; tabs[2] = boot_inflate_entries;
-    for (k = 0; k < 3; k++)
-        for (i = 0; tabs[k] && tabs[k][i]; i++)
-            if (tabs[k][i]->addr == addr) return tabs[k][i];
+    (void)addr;
     return NULL;
 }
 

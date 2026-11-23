@@ -118,31 +118,6 @@ void pp_ghost_record_insert(const u8 *entry, const u8 *payload)
     block->head = block->tail;
 }
 
-PPRet pp_thunk_ghost_record_insert(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    NatWin we, wp;
-    const u8 *entry = nat_win_open(&we, a[0].v.i, 88);
-    u32 bytes = be32(entry + 60);
-    const u8 *payload = nat_win_open(&wp, a[1].v.i, bytes > 0x10000u ? 0x10000u : (bytes ? bytes : 4u));
-
-    u32 table = nat_peek_u32(0x8012E6F8u);
-
-    /* the harness state keeps the table pointer (a root member) as a plain word: make the table an object, its records follow */
-    if (table) {
-        ghost_slots.slot_table = (GhostSlotTable *)nat_obj_at(NAT_SID_GhostSlotTable, table);
-    }
-    nat_win_map(&we);
-    nat_win_map(&wp);
-    pp_ghost_record_insert(entry, payload);
-    nat_win_unmap(&wp);
-    nat_win_unmap(&we);
-    nat_win_close(&wp);
-    nat_win_close(&we);
-    return r;
-}
-const PPPortInfo pp_info_ghost_record_insert = { "ghost_record_insert", 0x800CB748u, "ii", 'v', 32, pp_thunk_ghost_record_insert, 'g' };
-
 static
 void pp_release_handle(GhostHandle *handle)
 {

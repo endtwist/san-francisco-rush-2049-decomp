@@ -97,13 +97,3 @@ void pp_ghost_record_match(s32 idx)
         }
     }
 }
-
-PPRet pp_thunk_ghost_record_match(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    /* the harness state keeps the list head as a plain word of the image: make it the slot it names */
-    ghost_refs_b.first = (GhostRefB *)nat_map_host(nat_peek_u32(0x80152028u));
-    pp_ghost_record_match((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_ghost_record_match = { "ghost_record_match", 0x800F0F44u, "i", 'v', 32, pp_thunk_ghost_record_match, 'g' };

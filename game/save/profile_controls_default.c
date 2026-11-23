@@ -23,14 +23,3 @@ void pp_profile_controls_default(s8 *controls)
         controls[i] = defaults[i];
     }
 }
-
-PPRet pp_thunk_profile_controls_default(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    NatWin w;
-    s8 *controls = (s8 *)nat_win_open(&w, a[0].v.i, 10);
-    pp_profile_controls_default(controls);
-    nat_win_close(&w);
-    return r;
-}
-const PPPortInfo pp_info_profile_controls_default = { "profile_controls_default", 0x800C77C4u, "i", 'v', 32, pp_thunk_profile_controls_default, 'g' };

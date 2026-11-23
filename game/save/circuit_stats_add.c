@@ -115,11 +115,3 @@ void pp_circuit_stats_add(void)
     stat_add(&NAT_AT(circuit_stats, kind), time);
     pp_profile_circuit_commit((ProfileRef *)player->profile, (u8)(s8)*pb_at(data, 1788, 1));
 }
-
-PPRet pp_thunk_circuit_stats_add(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_circuit_stats_add();
-    return r;
-}
-const PPPortInfo pp_info_circuit_stats_add = { "circuit_stats_add", 0x800F43B8u, "", 'v', 32, pp_thunk_circuit_stats_add, 'g' };

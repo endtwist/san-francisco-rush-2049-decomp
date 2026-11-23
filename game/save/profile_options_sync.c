@@ -51,11 +51,3 @@ void pp_profile_options_sync(ProfileRef *handle)
         pp_profile_option_set(handle, (u8)(i & 255), (s8)*option_cell(i));
     }
 }
-
-PPRet pp_thunk_profile_options_sync(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pp_profile_options_sync((ProfileRef *)nat_obj_at(NAT_SID_ProfileRef, a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_profile_options_sync = { "profile_options_sync", 0x800B4DA4u, "i", 'v', 32, pp_thunk_profile_options_sync, 'g' };

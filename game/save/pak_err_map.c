@@ -43,11 +43,3 @@ s32 pp_pak_err_map(s32 error)
             }
     }
 }
-
-PPRet pp_thunk_pak_err_map(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_pak_err_map((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_pak_err_map = { "pak_err_map", 0x800A1E94u, "i", 'i', 32, pp_thunk_pak_err_map, 'g' };

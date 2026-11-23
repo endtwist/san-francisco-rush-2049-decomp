@@ -39,11 +39,3 @@ void pp_profile_load_or_init(ProfileRef *h)
         pp_profile_init(h);
     }
 }
-
-PPRet pp_thunk_profile_load_or_init(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pp_profile_load_or_init((ProfileRef *)nat_obj_at(NAT_SID_ProfileRef, a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_profile_load_or_init = { "profile_load_or_init", 0x800CD058u, "i", 'v', 32, pp_thunk_profile_load_or_init, 'g' };

@@ -99,11 +99,3 @@ void stats_totals_accumulate(const ProfileRef *handle)
         t->sum = (s32)((u32)t->sum + nl_be32(row + 24));
     }
 }
-
-PPRet pp_thunk_stats_totals_accumulate(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    stats_totals_accumulate((const ProfileRef *)nat_obj_at(NAT_SID_ProfileRef, a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_stats_totals_accumulate = { "stats_totals_accumulate", 0x800F769Cu, "i", 'v', 32, pp_thunk_stats_totals_accumulate, 'g' };

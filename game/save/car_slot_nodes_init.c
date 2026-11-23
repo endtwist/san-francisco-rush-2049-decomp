@@ -51,11 +51,3 @@ void pp_car_slot_nodes_init(s16 arg0)
         scene_node_hide(slot->node, 1, 15);
     }
 }
-
-PPRet pp_thunk_car_slot_nodes_init(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_car_slot_nodes_init((s16)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_car_slot_nodes_init = { "car_slot_nodes_init", 0x800AF690u, "i", 'v', 32, pp_thunk_car_slot_nodes_init, 'g' };

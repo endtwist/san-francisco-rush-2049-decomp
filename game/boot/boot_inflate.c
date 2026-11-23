@@ -591,30 +591,3 @@ u32 boot_inflate_ram(const u8 *src, u32 len, u8 *dst, u32 dst_cap)
     pp_heap_free_locked(nat_map_host(work));
     return (u32)(state.out - state.out_start);
 }
-
-/* ---- the registry entry of inflate_ram (its caller is ghost_load_inflate.c, still a registry call on N64 addresses): the
- * stream and the destination are windows over the state's bytes (nat_buf.h); the destination is as long as what is written ---- */
-#define INFLATE_RAM_CAPACITY 0x400000u   /* no ghost or text block inflates to more */
-
-static PPRet port_inflate_ram(const PPArg *a)
-{
-    PPRet r;
-    NatWin in, out;
-    u8 *input, *scratch, *dst_bytes;
-    u32 src = a[0].v.i, len = a[1].v.i, dst = a[2].v.i, written;
-
-    memset(&r, 0, sizeof r);
-    scratch = (u8 *)malloc(INFLATE_RAM_CAPACITY);
-    input = nat_win_open(&in, src, len);
-    written = boot_inflate_ram(input, len, scratch, INFLATE_RAM_CAPACITY);
-    nat_win_close(&in);
-    dst_bytes = nat_win_open(&out, dst, written);
-    memcpy(dst_bytes, scratch, written);
-    nat_win_close(&out);
-    free(scratch);
-    r.i = written;
-    return r;
-}
-
-static const PPPortInfo port_info_inflate_ram = { "inflate_ram", 0x8000697Cu, "iii", 'i', 32, port_inflate_ram, 'h' };
-const PPPortInfo *const boot_inflate_entries[] = { &port_info_inflate_ram, NULL };

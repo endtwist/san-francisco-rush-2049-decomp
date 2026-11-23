@@ -52,11 +52,3 @@ s32 pp_osAiSetFrequency(u32 frequency)
 {
     return osAiSetFrequency(frequency);
 }
-
-PPRet pp_thunk_osAiSetFrequency(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)osAiSetFrequency(a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_osAiSetFrequency = { "osAiSetFrequency", 0x8000BF00u, "i", 'i', 32, pp_thunk_osAiSetFrequency, 'o' };

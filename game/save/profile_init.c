@@ -72,11 +72,3 @@ void pp_profile_init(ProfileRef *h)
     }
     data->mode = 0;
 }
-
-PPRet pp_thunk_profile_init(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pp_profile_init((ProfileRef *)nat_obj_at(NAT_SID_ProfileRef, a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_profile_init = { "profile_init", 0x800CCCCCu, "i", 'v', 32, pp_thunk_profile_init, 'g' };

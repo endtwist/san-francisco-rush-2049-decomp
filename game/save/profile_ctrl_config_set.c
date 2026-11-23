@@ -39,11 +39,3 @@ void pp_profile_ctrl_config_set(ProfileRef *arg0, const u8 *controls)
         }
     }
 }
-
-PPRet pp_thunk_profile_ctrl_config_set(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pp_profile_ctrl_config_set((ProfileRef *)nat_obj_at(NAT_SID_ProfileRef, a[0].v.i), (const u8 *)nat_ptr(a[1].v.i));
-    return r;
-}
-const PPPortInfo pp_info_profile_ctrl_config_set = { "profile_ctrl_config_set", 0x800CCE5Cu, "ii", 'v', 32, pp_thunk_profile_ctrl_config_set, 'g' };

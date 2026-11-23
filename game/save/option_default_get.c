@@ -32,11 +32,3 @@ s8 pp_option_default_get(s32 selector)
     }
     return defaults[selector];
 }
-
-PPRet pp_thunk_option_default_get(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)(s32)pp_option_default_get((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_option_default_get = { "option_default_get", 0x800CCB40u, "i", 'i', 8, pp_thunk_option_default_get, 'g' };

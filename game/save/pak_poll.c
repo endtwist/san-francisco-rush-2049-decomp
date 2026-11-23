@@ -380,11 +380,3 @@ void pp_pak_poll(s32 unused, s32 quiet)
         NAT_AT(paks, port).has_pak = (s8)flags[port];
     }
 }
-
-PPRet pp_thunk_pak_poll(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pp_pak_poll((s32)a[0].v.i, (s32)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_pak_poll = { "pak_poll", 0x800A377Cu, "ii", 'v', 32, pp_thunk_pak_poll, 'o' };

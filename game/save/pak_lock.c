@@ -34,11 +34,3 @@ void pp_pak_lock(void)
     }
     nat_si_lock_take();
 }
-
-PPRet pp_thunk_pak_lock(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_pak_lock();
-    return r;
-}
-const PPPortInfo pp_info_pak_lock = { "pak_lock", 0x8008A704u, "", 'v', 32, pp_thunk_pak_lock, 'g' };

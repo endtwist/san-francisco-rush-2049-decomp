@@ -68,11 +68,3 @@ void pp_profile_colour_set(ProfileRef *handle, u8 value)
             break;
     }
 }
-
-PPRet pp_thunk_profile_colour_set(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pp_profile_colour_set((ProfileRef *)nat_obj_at(NAT_SID_ProfileRef, a[0].v.i), (u8)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_profile_colour_set = { "profile_colour_set", 0x800CDCACu, "ii", 'v', 32, pp_thunk_profile_colour_set, 'g' };

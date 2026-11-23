@@ -31,11 +31,3 @@ void pp_pak_insert_poll(void)
         }
     }
 }
-
-PPRet pp_thunk_pak_insert_poll(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_pak_insert_poll();
-    return r;
-}
-const PPPortInfo pp_info_pak_insert_poll = { "pak_insert_poll", 0x800A43FCu, "", 'v', 32, pp_thunk_pak_insert_poll, 'g' };

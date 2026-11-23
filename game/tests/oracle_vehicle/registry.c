@@ -7,11 +7,6 @@ extern const PPPortInfo pp_info_car_exhaust_flames_update;
 extern const PPPortInfo pp_info_car_draw_cb;
 extern const PPPortInfo pp_info_dl_relocate;
 extern const PPPortInfo pp_info_voices_update;
-extern const PPPortInfo pp_info_pak_port_flush;
-extern const PPPortInfo pp_info_pak_note_delete;
-extern const PPPortInfo pp_info_pak_note_load;
-extern const PPPortInfo pp_info_pak_system_init;
-extern const PPPortInfo pp_info_lang_res_swap;
 extern const PPPortInfo pp_info_split_views_setup_2p_full_width;
 extern const PPPortInfo pp_info_split_views_setup_2p_narrow;
 extern const PPPortInfo pp_info_model_node_tree_create;
@@ -48,11 +43,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_car_draw_cb,   /* 0x80093B20 */
     &pp_info_dl_relocate,   /* 0x80096734 */
     &pp_info_voices_update,   /* 0x80097CA0 */
-    &pp_info_pak_port_flush,   /* 0x800A21A4 */
-    &pp_info_pak_note_delete,   /* 0x800A2680 */
-    &pp_info_pak_note_load,   /* 0x800A2990 */
-    &pp_info_pak_system_init,   /* 0x800A4508 */
-    &pp_info_lang_res_swap,   /* 0x800A501C */
     &pp_info_split_views_setup_2p_full_width,   /* 0x800A6404 */
     &pp_info_split_views_setup_2p_narrow,   /* 0x800A6BE4 */
     &pp_info_model_node_tree_create,   /* 0x800AC3D8 */

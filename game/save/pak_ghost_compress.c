@@ -111,16 +111,3 @@ PakEntrySlot *pp_pak_ghost_compress(GhostHeader *arg0, s8 *arg1)
     *arg1 = (s8)((pp_heap_block_size(entry->image) + 255) >> 8);
     return slot;
 }
-
-PPRet pp_thunk_pak_ghost_compress(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    s8 pages = 0;
-    PakEntrySlot *slot;
-
-    slot = pp_pak_ghost_compress((GhostHeader *)nat_obj_at(NAT_SID_GhostHeader, a[0].v.i), &pages);
-    nt_wr8(a[1].v.i, (u8)pages);
-    r.i = nat_map_n64(slot);
-    return r;
-}
-const PPPortInfo pp_info_pak_ghost_compress = { "pak_ghost_compress", 0x800CC50Cu, "ii", 'i', 32, pp_thunk_pak_ghost_compress, 'g' };

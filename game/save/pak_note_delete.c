@@ -91,11 +91,3 @@ void pak_note_delete(PakNoteHandle *node)
     pp_list_insert_before((NatList *)&pak_note_free_list, node, pak_note_free_list.head);
     nat_pak_lock_release();
 }
-
-PPRet pp_thunk_pak_note_delete(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pak_note_delete((PakNoteHandle *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_pak_note_delete = { "pak_note_delete", 0x800A2680u, "i", 'v', 32, pp_thunk_pak_note_delete, 'g' };

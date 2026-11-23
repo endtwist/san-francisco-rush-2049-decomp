@@ -41,14 +41,3 @@ s32 pp_code_bits_read(u32 *dest, u32 count)
     }
     return 1;
 }
-
-PPRet pp_thunk_code_bits_read(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    u32 word = nt_rd32(a[0].v.i);
-
-    r.i = (u32)pp_code_bits_read(&word, a[1].v.i);
-    nt_wr32(a[0].v.i, word);
-    return r;
-}
-const PPPortInfo pp_info_code_bits_read = { "code_bits_read", 0x800DC57Cu, "ii", 'i', 32, pp_thunk_code_bits_read, 'g' };

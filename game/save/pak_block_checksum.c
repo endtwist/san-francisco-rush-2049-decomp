@@ -50,15 +50,3 @@ u32 pp_pak_block_checksum(const u8 *data, u32 size)
     }
     return result;
 }
-
-PPRet pp_thunk_pak_block_checksum(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    NatWin w;
-    u32 size = a[1].v.i;
-    const u8 *data = nat_win_open(&w, a[0].v.i, size > 0x10000u ? 0x10000u : size);
-    r.i = pp_pak_block_checksum(data, size);
-    nat_win_close(&w);
-    return r;
-}
-const PPPortInfo pp_info_pak_block_checksum = { "pak_block_checksum", 0x800B466Cu, "ii", 'i', 32, pp_thunk_pak_block_checksum, 'g' };

@@ -52,11 +52,3 @@ void pp_profile_coins_commit(ProfileRef *handle, u8 mode)
         pp_pak_note_mark_dirty(slot->note, record + 60, 2);
     }
 }
-
-PPRet pp_thunk_profile_coins_commit(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pp_profile_coins_commit((ProfileRef *)nat_obj_at(NAT_SID_ProfileRef, a[0].v.i), (u8)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_profile_coins_commit = { "profile_coins_commit", 0x800CD798u, "ii", 'v', 32, pp_thunk_profile_coins_commit, 'g' };

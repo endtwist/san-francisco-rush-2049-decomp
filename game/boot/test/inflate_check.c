@@ -25,14 +25,17 @@ BootStats boot_stats;
 void boot_os_spin(void) { pp_fault("inflate_check: not reached", 0); }
 void boot_os_idle(void) { pp_fault("inflate_check: not reached", 0); for (;;) { } }
 
-extern const PPPortInfo *const boot_inflate_entries[];
-/* the registry entry of inflate_ram (0x8000697C): the N64 words of the caller become the typed arguments of boot_inflate_ram */
+u32 boot_inflate_ram(const u8 *src, u32 len, u8 *dst, u32 dst_cap);
+/* inflate_ram (0x8000697C) on the words of a caller: the stream and the destination are bytes of the image */
 static u32 bi_inflate_ram(u32 src, u32 len, u32 dst)
 {
-    PPArg a[3];
+    enum { CAPACITY = 0x400000 };
+    u8 *scratch = (u8 *)malloc(CAPACITY);
+    u32 written = boot_inflate_ram(mipsi_mem + (src & 0x1FFFFFFFu), len, scratch, CAPACITY);
 
-    a[0] = pp_ai(src); a[1] = pp_ai(len); a[2] = pp_ai(dst);
-    return boot_inflate_entries[0]->fn(a).i;
+    memcpy(mipsi_mem + (dst & 0x1FFFFFFFu), scratch, written);
+    free(scratch);
+    return written;
 }
 
 static u8 *g_rom; static long g_romlen;
@@ -105,7 +108,6 @@ int main(int argc, char **argv)
     mipsi_mem = calloc(1, PP_MEM_SIZE);
     gc_rdram = mipsi_mem;
     pp_scratch = mipsi_mem + GC_RDRAM_SIZE;
-    pp_hand_table = boot_inflate_entries;   /* the 11 ports: hand > fallback (the ROM in mipsi for their callees) */
     g_snap = malloc(PP_MEM_SIZE); g_ref = malloc(PP_MEM_SIZE);
     u8 *base = malloc(PP_MEM_SIZE);
     if (load_state(argv[3])) { fprintf(stderr, "dump %s\n", argv[3]); return 2; }

@@ -75,11 +75,3 @@ s32 pp_pak_block_verify(PakEntrySlot *handle, s32 del, s32 both)
     }
     return 1;
 }
-
-PPRet pp_thunk_pak_block_verify(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)pp_pak_block_verify(ghost_slot_arg(a[0].v.i), (s32)a[1].v.i, (s32)a[2].v.i);
-    return r;
-}
-const PPPortInfo pp_info_pak_block_verify = { "pak_block_verify", 0x800C7110u, "iii", 'i', 32, pp_thunk_pak_block_verify, 'o' };

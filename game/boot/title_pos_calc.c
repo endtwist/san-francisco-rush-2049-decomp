@@ -53,24 +53,3 @@ void title_pos_calc(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *xy)
         cam[2] = p[2];
     }
 }
-
-PPRet pp_thunk_title_pos_calc(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    f32 node[3], gfx[12], cam[3];
-    s16 xy[2];
-    u32 acam = a[3].v.i, axy = a[4].v.i;
-    u8 b[4];
-    nat_f32_in(node, a[1].v.i, 3);
-    nat_f32_in(gfx, a[2].v.i, 9);
-    nat_f32_in(gfx + 9, a[2].v.i + 0x24u, 3);
-    title_pos_calc((s32)a[0].v.i, node, gfx, acam ? cam : NULL, xy);
-    b[0] = (u8)((u16)xy[0] >> 8); b[1] = (u8)xy[0];
-    b[2] = (u8)((u16)xy[1] >> 8); b[3] = (u8)xy[1];
-    nat_bytes_out(b, axy, 2);
-    nat_bytes_out(b + 2, axy + 2u, 2);
-    if (acam)
-        nat_f32_out(cam, acam, 3);
-    return r;
-}
-const PPPortInfo pp_info_title_pos_calc = { "title_pos_calc", 0x800A6244u, "iiiii", 'v', 32, pp_thunk_title_pos_calc, 'h' };

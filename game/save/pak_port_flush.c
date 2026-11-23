@@ -59,11 +59,3 @@ s32 pp_pak_port_flush(s32 index, s32 mode)
     nat_si_lock_give();
     return node == NULL;
 }
-
-PPRet pp_thunk_pak_port_flush(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)pp_pak_port_flush((s32)a[0].v.i, (s32)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_pak_port_flush = { "pak_port_flush", 0x800A21A4u, "ii", 'i', 32, pp_thunk_pak_port_flush, 'g' };

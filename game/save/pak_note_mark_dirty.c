@@ -62,11 +62,3 @@ void pak_note_mark_dirty_at(PakNoteHandle *h, u32 addr, u32 size)
     NAT_AT(NAT_AT(paks, n->port).file_on, n->file) = 1;
     NAT_AT(paks, n->port).active = 1;
 }
-
-PPRet pp_thunk_pak_note_mark_dirty(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pak_note_mark_dirty_at(a[0].v.i ? (PakNoteHandle *)nat_obj_at(NAT_SID_PakNoteHandle, a[0].v.i) : NULL, a[1].v.i, a[2].v.i);
-    return r;
-}
-const PPPortInfo pp_info_pak_note_mark_dirty = { "pak_note_mark_dirty", 0x800A2504u, "iii", 'v', 32, pp_thunk_pak_note_mark_dirty, 'o' };

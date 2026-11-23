@@ -23,11 +23,3 @@ void pp_pak_state_reset(u8 port)
     memset(controller, 0, sizeof *controller);
     controller->faulted = saved;
 }
-
-PPRet pp_thunk_pak_state_reset(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_pak_state_reset((u8)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_pak_state_reset = { "pak_state_reset", 0x800A3724u, "i", 'v', 32, pp_thunk_pak_state_reset, 'g' };

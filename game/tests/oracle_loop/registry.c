@@ -7,8 +7,6 @@ extern const PPPortInfo pp_info_car_shadow_quad_update;
 extern const PPPortInfo pp_info_car_explosion_spawn;
 extern const PPPortInfo pp_info_sound_frame_update;
 extern const PPPortInfo pp_info_render_view;
-extern const PPPortInfo pp_info_pak_note_mark_dirty;
-extern const PPPortInfo pp_info_pak_notes_close_all;
 extern const PPPortInfo pp_info_view_setup;
 extern const PPPortInfo pp_info_viewport_fullscreen_set;
 extern const PPPortInfo pp_info_ZOID_AddBlit;
@@ -17,9 +15,7 @@ extern const PPPortInfo pp_info_video_options_exit;
 extern const PPPortInfo pp_info_text_draw;
 extern const PPPortInfo pp_info_track_bounds_compute;
 extern const PPPortInfo pp_info_pos_pull_toward_target_if_blocked;
-extern const PPPortInfo pp_info_pak_note_scan;
 extern const PPPortInfo pp_info_voice_manager_shutdown;
-extern const PPPortInfo pp_info_pak_ghost_compress;
 extern const PPPortInfo pp_info_syminit;
 extern const PPPortInfo pp_info_race_teardown;
 extern const PPPortInfo pp_info_music_start_selected;
@@ -33,14 +29,10 @@ extern const PPPortInfo pp_info_update_game_data;
 extern const PPPortInfo pp_info_setcamview;
 extern const PPPortInfo pp_info_text_style_reset;
 extern const PPPortInfo pp_info_frame_event_dispatch;
-extern const PPPortInfo pp_info_game_late_init;
 extern const PPPortInfo pp_info_AnimateShifter;
 extern const PPPortInfo pp_info_results_standings_text;
-extern const PPPortInfo pp_info_ghost_record_match;
 extern const PPPortInfo pp_info_results_screen_mode_set;
-extern const PPPortInfo pp_info_ghost_save_update;
 extern const PPPortInfo pp_info_GetHighScoreName;
-extern const PPPortInfo pp_info_circuit_code_pack;
 extern const PPPortInfo pp_info_results_menu_input;
 extern const PPPortInfo pp_info_race_slot_configs_assign;
 extern const PPPortInfo pp_info_attract_demo_race;
@@ -60,8 +52,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_car_explosion_spawn,
     &pp_info_sound_frame_update,   /* override */
     &pp_info_render_view,
-    &pp_info_pak_note_mark_dirty,   /* override */
-    &pp_info_pak_notes_close_all,
     &pp_info_view_setup,
     &pp_info_viewport_fullscreen_set,
     &pp_info_ZOID_AddBlit,
@@ -70,9 +60,7 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_text_draw,
     &pp_info_track_bounds_compute,
     &pp_info_pos_pull_toward_target_if_blocked,   /* override */
-    &pp_info_pak_note_scan,   /* override */
     &pp_info_voice_manager_shutdown,
-    &pp_info_pak_ghost_compress,
     &pp_info_syminit,
     &pp_info_race_teardown,
     &pp_info_music_start_selected,
@@ -86,14 +74,10 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_setcamview,   /* override */
     &pp_info_text_style_reset,
     &pp_info_frame_event_dispatch,   /* override */
-    &pp_info_game_late_init,
     &pp_info_AnimateShifter,   /* override */
     &pp_info_results_standings_text,   /* override */
-    &pp_info_ghost_record_match,   /* override */
     &pp_info_results_screen_mode_set,   /* override */
-    &pp_info_ghost_save_update,
     &pp_info_GetHighScoreName,
-    &pp_info_circuit_code_pack,
     &pp_info_results_menu_input,   /* override */
     &pp_info_race_slot_configs_assign,
     &pp_info_attract_demo_race,

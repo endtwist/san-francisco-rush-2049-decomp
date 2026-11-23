@@ -71,11 +71,3 @@ void pp_profile_car_set(ProfileRef *handle, u8 value)
             break;
     }
 }
-
-PPRet pp_thunk_profile_car_set(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pp_profile_car_set((ProfileRef *)nat_obj_at(NAT_SID_ProfileRef, a[0].v.i), (u8)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_profile_car_set = { "profile_car_set", 0x800CCA04u, "ii", 'v', 32, pp_thunk_profile_car_set, 'g' };

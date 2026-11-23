@@ -31,11 +31,3 @@ void pp_frame_callbacks_init(void)
             *frame_callback_slot(i) = 0;
     }
 }
-
-PPRet pp_thunk_frame_callbacks_init(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_frame_callbacks_init();
-    return r;
-}
-const PPPortInfo pp_info_frame_callbacks_init = { "frame_callbacks_init", 0x800B73E4u, "", 'v', 32, pp_thunk_frame_callbacks_init, 'g' };

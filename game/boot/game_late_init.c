@@ -131,11 +131,3 @@ void pp_game_late_init(void)
         }
     text.font = -1;
 }
-
-PPRet pp_thunk_game_late_init(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_game_late_init();
-    return r;
-}
-const PPPortInfo pp_info_game_late_init = { "game_late_init", 0x800EEA7Cu, "", 'v', 32, pp_thunk_game_late_init, 'g' };

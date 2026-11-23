@@ -145,11 +145,3 @@ void rumble_thread_main(void *arg)
         rumble_pak_unlock();
     }
 }
-
-PPRet pp_thunk_rumble_thread_main(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    rumble_thread_main(NULL);
-    return r;
-}
-const PPPortInfo pp_info_rumble_thread_main = { "rumble_thread_main", 0x8008A77Cu, "i", 'v', 32, pp_thunk_rumble_thread_main, 'g' };
