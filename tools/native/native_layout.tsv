@@ -1756,7 +1756,7 @@ root	name_entry_80117420		0x80117420	0	4	1	4	be	struct	name_entry_80117420_t
 root	unk_80117424		0x80117424	0	1	1	1	be	u8				1
 root	options_80117428		0x80117428	0	1	1	1	be	struct	options_80117428_t			
 root	pak_scan		0x8011742C	0	5	1	5	be	struct	pak_scan_t			
-root	arr_80117434		0x80117434	0	1	8	1	be	s8				3
+root	pak_ports_scanned		0x80117434	0	1	8	1	be	s8				1000000
 root	arr_8011743C		0x8011743C	0	4	4	4	be	u32				1
 root	arr_8011744C		0x8011744C	0	4	13	4	be	f32				5
 root	arr_80117480		0x80117480	0	4	6	4	be	s32				1
@@ -1859,7 +1859,7 @@ root	ui_8011EACF		0x8011EACF	0	1	1	1	be	struct	ui_8011EACF_t
 root	arr_8011EAD0		0x8011EAD0	0	4	4	4	be	u32				6
 root	pak		0x8011EAE0	0	524	1	524	be	struct	pak_t			
 root	rumble		0x8011EAE4	0	1	1	1	be	struct	rumble_t			
-root	arr_8011ECEC		0x8011ECEC	0	2	10	2	be	u16				1
+root	rumble_patterns		0x8011ECEC	0	2	10	2	be	u16				1000000
 root	pp_ovl_flag_a		0x8011ED00	0	1	1	1	be	s8				11
 root	pp_ovl_flag_b		0x8011ED04	0	1	1	1	be	s8				11
 root	ui_ia_color		0x8011ED08	0	1	4	1	be	u8				1000000
@@ -1937,6 +1937,7 @@ root	unk_801211E1		0x801211E1	0	1	1	1	be	u8				1
 root	ghost_note_format		0x801211E4	0	1	8	1	be	u8				1000000
 root	ghost_note_suffix_mode_set		0x801211EC	0	1	4	1	be	u8				1000000
 root	ghost_note_suffix_mode_clear		0x801211F0	0	1	4	1	be	u8				1000000
+root	ghost_note_ext		0x801211F4	0	1	4	1	be	u8				1000000
 root	arr_801211F8		0x801211F8	0	1	2897	1	be	u8				1
 root	unk_80121D49		0x80121D49	0	1	4	1	be	u8				3
 root	arr_80121D54		0x80121D54	0	3	4	3	be	struct	arr_80121D54_t			

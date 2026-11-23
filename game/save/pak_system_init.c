@@ -18,10 +18,9 @@
 #include "native/nat.h"
 #include "native/nat_list.h"
 #include "native/nat_queues.h"
-#include "rom_calls.h"
-#undef osStartThread
 void pp_pak_state_reset(u8 port);
 void rumble_thread_main(void *arg);   /* save/rumble_thread_main.c */
+void pp_pak_insert_poll(void);        /* save/pak_insert_poll.c */
 
 void pp_pak_system_init(s32 mode);
 
@@ -57,7 +56,7 @@ void pp_pak_system_init(s32 mode)
     osCreateThread(nat_thread(NAT_T_PAK), 2, rumble_thread_main, NULL, NULL, 6);
     osStartThread(nat_thread(NAT_T_PAK));
     pak.active = 1;
-    pak_insert_poll();
+    pp_pak_insert_poll();
 }
 
 PPRet pp_thunk_pak_system_init(const PPArg *a)

@@ -8,7 +8,7 @@
  * limited to 40) becomes the current level (+126), falling by at most one
  * per step. Rumble disabled (0x8011EAE4) or level 0 switches the motor
  * off; level 10 and above switches it on; levels 1..9 use the bit
- * pattern arr_8011ECEC[level] indexed by the phase. Motor commands go
+ * pattern rumble_patterns[level] indexed by the phase. Motor commands go
  * through __osMotorAccess, with one osMotorInit retry on failure.
  *
  * File-local helpers: pak_lock_init, pak_lock and pak_lock_release (the
@@ -24,6 +24,7 @@
  * of a port from nat_pfs), outside the model; the OS calls are the typed platform calls. The messages the lock and the scheduler hand back are not used:
  * they go to a message pointer of the thread, and the scheduler client record that the original keeps in the thread's frame is a static of the file (it
  * lives as long as the thread, which never returns).
+ * The wait on the client queue is the platform's: when no thread can send, osRecvMesg answers -1 and the thread returns instead of running a pass of the motor loop.
  * Never called in the 22 sessions and a thread that never returns: its cases are the thread's work for a sequence of scheduler messages
  * (tools/native/targeted/r5_u6_rumble_thread_main.py); a case ends at the first blocking osRecvMesg its call log has no answer for.
  * dc-park: yes
@@ -100,7 +101,9 @@ void rumble_thread_main(void *arg)
     nat_queue_create(NAT_Q_RUMBLE);
     nat_sched_add_client(&client, nat_queue(NAT_Q_RUMBLE));
     for (;;) {
-        osRecvMesg(nat_queue(NAT_Q_RUMBLE), &tick_message, OS_MESG_BLOCK);
+        if (osRecvMesg(nat_queue(NAT_Q_RUMBLE), &tick_message, OS_MESG_BLOCK) != 0) {
+            return;   /* the wait on the client queue ended without a scheduler message (no thread is left that could send one): the thread has no work */
+        }
         rumble_pak_lock();
         for (port = 0; port < 4; port++) {
             PakState *pak = &paks[NAT_IDX(port, 4)];
@@ -126,7 +129,7 @@ void rumble_thread_main(void *arg)
             } else if (level >= 10) {
                 on = 1;
             } else {
-                on = (arr_8011ECEC[NAT_IDX(level, 10)] & (1 << (pak->phase & 31))) != 0;
+                on = (rumble_patterns[NAT_IDX(level, 10)] & (1 << (pak->phase & 31))) != 0;
             }
             if (on) {
                 if (!pak->motorOn) {

@@ -15,59 +15,77 @@
  *
  * ROM: 0x800CC50C (760 bytes)
  *
- * Native: arg0 is the ghost's GhostHeader (`offset` the sample buffer, `tail` the entry count n; the buffer bytes are no state members and
- * are moved, checksummed and deflated by the registry callees on their N64 addresses). The result is the PakEntrySlot pak_entry_alloc hands
+ * Native: arg0 is the ghost's GhostHeader (`offset` the sample buffer, `tail` the entry count n). The sample buffer and the packed stream are heap
+ * payloads: each is a byte window (nat_win) the typed callees (pp_pak_block_checksum, pp_deflate_mem, memmove / memcpy) work on directly, written
+ * back when the function is done with it; the header checksum runs over the header bytes (ghost_header_encode). The result is the PakEntrySlot pak_entry_alloc hands
  * out, with its PakEntry filled in: `image` the GhostHandle of the new block (the handle slot heap_handle_alloc answers, made an object
  * where the entry takes it), then track / hhigh / name / ident_a / ident_b / score copied from the block's player / mode / name / ident_a /
  * ident_b / score. `track_index` indexes the six-entry table arr_80111754 (a track beyond it, which read the next words in the original,
- * is a fault). arg1 is the byte that receives the block's size in 256-byte pages. The call that copies the 13 name bytes is the ROM's
- * four-register memcpy call: the fourth argument is the handle left in a3, kept so the call log is the ROM's.
+ * is a fault). arg1 is the byte that receives the block's size in 256-byte pages.
  */
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_host.h"
 #include "native/nat_bounds.h"
+#include "native/nat_buf.h"
 #include "native/nat_ghost.h"
 #include "native/nat_thunk.h"
 #include "native/nat_stage.h"
-#include "rom_calls.h"
 u32 pp_heap_alloc_top(Heap *heap, u32 size);
 void heap_free(void *payload, s32 tag);
 u32 pp_pak_block_checksum(const u8 *data, u32 size);
 u32 pp_heap_block_size(const void *payload);
 u32 pp_heap_handle_alloc(Heap *heap, u32 size);
+u32 pp_deflate_mem(const u8 *next_in, u32 avail_in, u8 *next_out, u32 avail_out, s32 level, s32 windowBits, s32 memLevel);
+PakEntrySlot *pp_pak_entry_alloc(void);
 
 PakEntrySlot *pp_pak_ghost_compress(GhostHeader *arg0, s8 *arg1);
+
+/* the payload of a heap block freed under the heap lock */
+static void free_locked(void *payload)
+{
+    nat_heap_lock_take();
+    heap_free(payload, 0);
+    nat_heap_lock_give();
+}
 
 PakEntrySlot *pp_pak_ghost_compress(GhostHeader *arg0, s8 *arg1)
 {
     s32 stride = pp_f2i_s32((f32)(NAT_AT(arr_80111754, track_index) + 1.0e1) * ticks_per_sec);
-    u32 samples = nat_map_n64(arg0->offset);
-    s32 total;
+    u32 count = arg0->tail;                         /* n: the entries of each of the three arrays */
+    s32 total = (s32)count * 3;
+    u32 span = count * 3u;                          /* the bytes of the sample buffer the two moves reach */
+    NatWin sample_win;
+    NatWin packed_win;
+    NatWin tail_win;
+    u8 *samples;
+    u8 *packed;
+    u32 packed_n64;
+    u8 header_bytes[GHOST_HEADER_BYTES];
     s32 samples_sum;
-    u32 packed;
     s32 packed_len;
     PakEntrySlot *slot;
     PakEntry *entry;
     GhostHeader *block;
 
-    rom_memmove(samples + (u32)arg0->tail, samples + (u32)stride, (u32)arg0->tail);
-    samples = nat_map_n64(arg0->offset);
-    rom_memmove(samples + (u32)((s32)arg0->tail * 2), samples + (u32)(stride * 2), (u32)arg0->tail);
-    total = (s32)arg0->tail * 3;
-    samples_sum = pp_pak_block_checksum(arg0->offset, total);
+    if ((u32)stride * 2u + count > span)
+        span = (u32)stride * 2u + count;
+    samples = nat_win_open(&sample_win, nat_map_n64(arg0->offset), span);   /* the sample buffer: a heap payload */
+    memmove(samples + count, samples + (u32)stride, count);
+    memmove(samples + (u32)((s32)count * 2), samples + (u32)(stride * 2), count);
+    samples_sum = (s32)pp_pak_block_checksum(samples, (u32)total);
     arg0->cleared_36 = 0;
-    packed = (u32)pp_heap_alloc_top(NULL, total);
-    packed_len = deflate_mem(samples, total, packed, total, 9, 10, 4);
-    nat_heap_lock_take();
-    heap_free(arg0->offset, 0);
-    nat_heap_lock_give();
+    packed_n64 = pp_heap_alloc_top(NULL, (u32)total);
+    packed = nat_win_open(&packed_win, packed_n64, (u32)total);
+    packed_len = (s32)pp_deflate_mem(samples, (u32)total, packed, (u32)total, 9, 10, 4);
+    nat_win_close(&sample_win);                     /* the moved arrays are written before the buffer is freed */
+    free_locked(arg0->offset);
     arg0->offset = NULL;
-    slot = (PakEntrySlot *)nat_map_host((u32)pak_entry_alloc());
+    slot = pp_pak_entry_alloc();
     entry = ghost_entry(slot);
     memset(entry, 0, sizeof *entry);
-    entry->image = (GhostHandle *)nat_obj_at(NAT_SID_GhostHandle, (u32)pp_heap_handle_alloc(NULL, packed_len + 88));
+    entry->image = (GhostHandle *)nat_obj_at(NAT_SID_GhostHandle, (u32)pp_heap_handle_alloc(NULL, (u32)packed_len + 88u));
     block = ghost_header(entry);
     *block = *arg0;     /* the 88-byte header: every member of GhostHeader */
     block->format = 17;
@@ -76,16 +94,16 @@ PakEntrySlot *pp_pak_ghost_compress(GhostHeader *arg0, s8 *arg1)
     block->tail = 0;
     block->bytes = (u32)packed_len;
     block->samples_bytes = total;
-    block->checksum = (u32)pak_block_checksum(nat_map_n64(block) + 4u, 64);
-    block->stream_sum = (u32)pak_block_checksum(packed, packed_len);
+    ghost_header_encode(block, header_bytes);
+    block->checksum = pp_pak_block_checksum(header_bytes + 4, 64);
+    block->stream_sum = pp_pak_block_checksum(packed, (u32)packed_len);
     block->samples_sum = (u32)samples_sum;
-    rom_memcpy(nat_map_n64(block) + 88u, packed, (u32)packed_len);
-    nat_heap_lock_take();
-    heap_free(nat_map_host(packed), 0);
-    nat_heap_lock_give();
+    memcpy(nat_win_open(&tail_win, nat_map_n64(block) + 88u, (u32)packed_len), packed, (u32)packed_len);   /* the stream behind the header */
+    nat_win_close(&tail_win);
+    nat_win_close(&packed_win);
+    free_locked(nat_map_host(packed_n64));
     entry->track = block->player;
     entry->hhigh = block->mode;
-    /* the fourth argument is the register the original left in a3 (the image handle); memcpy ignores it */
     memcpy(entry->name, block->name, 13);
     entry->ident_a = block->ident_a;
     entry->ident_b = block->ident_b;

@@ -12,7 +12,7 @@
  * from the header, the image is freed, and the entry is inserted into the
  * list at 0x80152020 in ascending order of the float at entry +32.
  *
- * Native: the ports are paks[], the scanned flags arr_80117434[], the port's note list pak_note_lists[port] (a PakNoteHandle chain: a handle's note record
+ * Native: the ports are paks[], the scanned flags pak_ports_scanned[], the port's note list pak_note_lists[port] (a PakNoteHandle chain: a handle's note record
  * is the PakNote whose first word links to the next handle), the ghost entry list the chain of PakEntrySlot -> PakEntry that pak_entry_alloc hands out (the
  * head word ghost_refs_b is declared GhostRefB* for its other users: the thunk makes it the slot it names, as ghost_record_match). An entry's data is the
  * GhostHandle of the note's image, whose header (GhostHeader) the summary fields are copied from. The strings (0x801211BC, 0x801211C8: ROM data), pak_poll,
@@ -24,18 +24,17 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
+#include "save/pak_note_cb.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_stage.h"
 #include "native/nat_str.h"
 #include "native/nat_list.h"
-#include "rom_calls.h"
 void pp_pak_note_load(PakNoteHandle *node, s32 offset, s32 size);
-#undef pak_entry_alloc
 PakEntrySlot *pp_pak_entry_alloc(void);
 s32 pp_pak_block_verify(PakEntrySlot *handle, s32 del, s32 both);
 void pp_pak_note_image_free(PakNoteHandle *h);
-ProfileRef *pak_ghost_entry_add(PakNoteHandle *entry);
+ProfileRef *pp_pak_ghost_entry_add(PakNoteHandle *entry);
 void pp_pak_poll(s32 unused, s32 quiet);
 
 void pp_pak_note_scan(u32 a0, u32 a1);
@@ -73,8 +72,8 @@ static void entry_add(PakNoteHandle *handle, PakNote *note)
         pp_fault("pak_note_scan: entry slot without an entry", 0);
     memset(entry, 0, sizeof *entry);
     entry->note = handle;
-    note->func = 0x80094C28u;                   /* ghost_entries_drop */
-    note_of(entry->note)->func_arg = 0x800949D4u;  /* ghost_ref_replace */
+    note->func = PAK_NOTE_FUNC_GHOST_ENTRIES_DROP;
+    note_of(entry->note)->func_arg = PAK_NOTE_FUNC_ARG_GHOST_REF_REPLACE;
     entry->samples = NULL;
     entry->image = (GhostHandle *)nat_obj_at(NAT_SID_GhostHandle, (u32)note->enabled);
     header = entry->image->header;
@@ -111,7 +110,7 @@ void pp_pak_note_scan(u32 a0, u32 a1)
     current = pak_scan.port;
     for (port = 0; port < 4; port++) {
         PakState *pak = &NAT_AT(paks, port);
-        s8 *scanned = &NAT_AT(arr_80117434, port);
+        s8 *scanned = &NAT_AT(pak_ports_scanned, port);
         PakNoteHandle *handle;
 
         if (!(pak_scan.wait_frames != 0 || *scanned != 0 || (pak->has_pak != 0 && pak->enabled != 0 && pak->rumble_pak == 0)))
@@ -128,7 +127,7 @@ void pp_pak_note_scan(u32 a0, u32 a1)
 
                 if (strncmp((const char *)pak_note_game_name, (const char *)&note->name[0], 8) == 0) {
                     if (strncmp((const char *)pak_ghost_ext_name, (const char *)&note->ext_name[1], 1) == 0) {
-                        pak_ghost_entry_add(handle);
+                        pp_pak_ghost_entry_add(handle);
                     } else {
                         PakEntrySlot *link;
 

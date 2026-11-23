@@ -23,7 +23,6 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "rom_calls.h"
 
 void pp_profile_car_set(ProfileRef *handle, u8 value);
 void pp_pak_note_mark_dirty(PakNoteHandle *h, const void *range, u32 size);

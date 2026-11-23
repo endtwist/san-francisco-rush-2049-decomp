@@ -18,7 +18,6 @@
 #include "native/nat_list.h"
 #include "native/nat_bounds.h"
 #include "native/nat_stage.h"
-#include "rom_calls.h"
 void heap_free(void *payload, s32 tag);
 
 extern void pp_ghost_entries_drop(u32 identifier);   /* save/ghost_entries_drop.c: the only target of PakNote.func (nat_dispatch.h NAT_PAK_NOTE_TARGETS) */

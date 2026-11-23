@@ -1758,7 +1758,7 @@ name_entry_80117420_t name_entry_80117420;
 u8 unk_80117424;
 options_80117428_t options_80117428;
 pak_scan_t pak_scan;
-s8 arr_80117434[8];
+s8 pak_ports_scanned[8];
 u32 arr_8011743C[4];
 f32 arr_8011744C[13];
 s32 arr_80117480[6];
@@ -1861,7 +1861,7 @@ ui_8011EACF_t ui_8011EACF;
 u32 arr_8011EAD0[4];
 pak_t pak;
 rumble_t rumble;
-u16 arr_8011ECEC[10];
+u16 rumble_patterns[10];
 s8 pp_ovl_flag_a;
 s8 pp_ovl_flag_b;
 u8 ui_ia_color[4];
@@ -1939,6 +1939,7 @@ u8 unk_801211E1;
 u8 ghost_note_format[8];
 u8 ghost_note_suffix_mode_set[4];
 u8 ghost_note_suffix_mode_clear[4];
+u8 ghost_note_ext[4];
 u8 arr_801211F8[2897];
 u8 unk_80121D49[4];
 arr_80121D54_t arr_80121D54[4];
@@ -448796,7 +448797,7 @@ const NatRoot nat_roots[] = {
     { "unk_80117424", (void *)&unk_80117424, 0x80117424u, 1, 1, 1, -1, 1, 1 },
     { "options_80117428", (void *)&options_80117428, 0x80117428u, 1, 1, sizeof(options_80117428_t), 204, 0, 0 },
     { "pak_scan", (void *)&pak_scan, 0x8011742Cu, 1, 5, sizeof(pak_scan_t), 206, 0, 0 },
-    { "arr_80117434", (void *)arr_80117434, 0x80117434u, 8, 1, 1, -1, 0, 1 },
+    { "pak_ports_scanned", (void *)pak_ports_scanned, 0x80117434u, 8, 1, 1, -1, 0, 1 },
     { "arr_8011743C", (void *)arr_8011743C, 0x8011743Cu, 4, 4, 4, -1, 5, 4 },
     { "arr_8011744C", (void *)arr_8011744C, 0x8011744Cu, 13, 4, 4, -1, 8, 4 },
     { "arr_80117480", (void *)arr_80117480, 0x80117480u, 6, 4, 4, -1, 4, 4 },
@@ -448899,7 +448900,7 @@ const NatRoot nat_roots[] = {
     { "arr_8011EAD0", (void *)arr_8011EAD0, 0x8011EAD0u, 4, 4, 4, -1, 5, 4 },
     { "pak", (void *)&pak, 0x8011EAE0u, 1, 524, sizeof(pak_t), 233, 0, 0 },
     { "rumble", (void *)&rumble, 0x8011EAE4u, 1, 1, sizeof(rumble_t), 236, 0, 0 },
-    { "arr_8011ECEC", (void *)arr_8011ECEC, 0x8011ECECu, 10, 2, 2, -1, 3, 2 },
+    { "rumble_patterns", (void *)rumble_patterns, 0x8011ECECu, 10, 2, 2, -1, 3, 2 },
     { "pp_ovl_flag_a", (void *)&pp_ovl_flag_a, 0x8011ED00u, 1, 1, 1, -1, 0, 1 },
     { "pp_ovl_flag_b", (void *)&pp_ovl_flag_b, 0x8011ED04u, 1, 1, 1, -1, 0, 1 },
     { "ui_ia_color", (void *)ui_ia_color, 0x8011ED08u, 4, 1, 1, -1, 1, 1 },
@@ -448977,6 +448978,7 @@ const NatRoot nat_roots[] = {
     { "ghost_note_format", (void *)ghost_note_format, 0x801211E4u, 8, 1, 1, -1, 1, 1 },
     { "ghost_note_suffix_mode_set", (void *)ghost_note_suffix_mode_set, 0x801211ECu, 4, 1, 1, -1, 1, 1 },
     { "ghost_note_suffix_mode_clear", (void *)ghost_note_suffix_mode_clear, 0x801211F0u, 4, 1, 1, -1, 1, 1 },
+    { "ghost_note_ext", (void *)ghost_note_ext, 0x801211F4u, 4, 1, 1, -1, 1, 1 },
     { "arr_801211F8", (void *)arr_801211F8, 0x801211F8u, 2897, 1, 1, -1, 1, 1 },
     { "unk_80121D49", (void *)unk_80121D49, 0x80121D49u, 4, 1, 1, -1, 1, 1 },
     { "arr_80121D54", (void *)arr_80121D54, 0x80121D54u, 4, 3, sizeof(arr_80121D54_t), 245, 0, 0 },
@@ -459914,7 +459916,7 @@ const NatRoot nat_roots[] = {
     { "unk_807E0248", (void *)&unk_807E0248, 0x807E0248u, 1, 4, 4, -1, 8, 4 },
     { "unk_807E0274", (void *)&unk_807E0274, 0x807E0274u, 1, 4, 4, -1, 8, 4 },
 };
-const unsigned nat_nroots = 12873;
+const unsigned nat_nroots = 12874;
 const NatHeapType nat_heap_types[] = {
     { 28, 2555 },
     { 128, 2621 },

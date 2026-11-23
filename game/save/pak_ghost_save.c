@@ -25,14 +25,18 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
+#include "save/pak_note_cb.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_stage.h"
 #include "native/nat_str.h"
 #include "native/nat_host.h"
 #include "native/nat_list.h"
-#include "rom_calls.h"
+#include "native/nat_buf.h"
+#include "native/nat_ghost.h"
 s32 pp_strcmp(const u8 *s1, const u8 *s2);
+void pp_ghost_record_insert(const u8 *entry, const u8 *payload);   /* save/ghost_record_insert.c */
+PakNoteHandle *track_process_main_port(s32 port, const u8 *name, const u8 *ext, u32 size, u32 company, u32 game);   /* frontend/fe10_ptpak.c (pak_note_open) */
 void heap_free(void *payload, s32 tag);
 void pak_note_delete(PakNoteHandle *node);
 u32 pp_heap_block_size(const void *payload);
@@ -43,8 +47,6 @@ void pp_pak_note_image_free(PakNoteHandle *h);
 void pp_pak_note_mark_dirty(PakNoteHandle *h, const void *range, u32 size);
 
 NAT_LIST_CHECK(GhostRefHeadB, first, last);
-#undef pak_ghost_save   /* rom_calls.h: the registry call macro of this function */
-
 s32 pak_ghost_save(s32 port, default_car_t *profile, PakEntrySlot *slot, s32 discard);
 
 #define NOTE_NAME_BYTES 40   /* the name buffer of the original's frame (+0x90 .. +0xB8) */
@@ -63,12 +65,25 @@ static GhostHeader *ghost_of(const PakEntry *entry)
     return entry->image->header;
 }
 
-/* the handle freed under the lock queue */
-static void free_locked(u32 handle)
+/* the payload of a heap block freed under the heap lock */
+static void free_locked(void *payload)
 {
     nat_heap_lock_take();
-    heap_free(nat_map_host(handle), 0);
+    heap_free(payload, 0);
     nat_heap_lock_give();
+}
+
+/* the ghost's sample buffer released from the record table: ghost_record_insert takes the 88 header bytes and the stream that follows them */
+static void ghost_buffer_release(GhostHeader *ghost)
+{
+    u8 header_bytes[GHOST_HEADER_BYTES];
+    NatWin stream_win;
+    u8 *stream;
+
+    ghost_header_encode(ghost, header_bytes);
+    stream = nat_win_open(&stream_win, nat_map_n64(ghost) + GHOST_HEADER_BYTES, ghost->bytes);
+    pp_ghost_record_insert(header_bytes, stream);
+    nat_win_close(&stream_win);
 }
 
 s32 pak_ghost_save(s32 port, default_car_t *profile, PakEntrySlot *slot, s32 discard)
@@ -81,13 +96,11 @@ s32 pak_ghost_save(s32 port, default_car_t *profile, PakEntrySlot *slot, s32 dis
     GhostHandle *image;
     s32 size;
     s32 i;
-    u32 ext;
-    u32 opened;
-    u32 name_n64 = NAT_FRAME_ADDR(0xB8, 0x90);
+    char note_name[NOTE_NAME_BYTES];   /* the original's frame slot (frame 0xB8, +0x90) */
 
     if (discard != 0) {
-        ghost_record_insert(nat_map_n64(ghost), nat_map_n64(ghost) + 0x58);
-        free_locked(nat_map_n64(entry_of(slot)->image));
+        ghost_buffer_release(ghost);
+        free_locked(entry_of(slot)->image);
         slot->entry = NULL;
         return 1;
     }
@@ -114,7 +127,7 @@ s32 pak_ghost_save(s32 port, default_car_t *profile, PakEntrySlot *slot, s32 dis
                     if (pp_ghost_slot_bind(link, 0, 0) != 0) {
                         GhostHeader *older = ghost_of(old);
 
-                        ghost_record_insert(nat_map_n64(older), nat_map_n64(older) + 0x58);
+                        ghost_buffer_release(older);
                         if (link->entry->note != NULL)
                             pak_note_delete(link->entry->note);
                     }
@@ -127,27 +140,33 @@ s32 pak_ghost_save(s32 port, default_car_t *profile, PakEntrySlot *slot, s32 dis
     /* the entry the note is made for is the slot's entry in every case */
     entry = entry_of(slot);
     size = pp_heap_block_size(entry->image);
-    ext = ghost->mode != 0 ? nat_map_n64(ghost_note_suffix_mode_set) : nat_map_n64(ghost_note_suffix_mode_clear);
     if (profile == NULL || profile->object == NULL || profile->object->note == NULL || profile->object->note->note == NULL)
         pp_fault("pak_ghost_save: profile without a note", 0);
-    {
-        char note_name[NOTE_NAME_BYTES];
-
-        memset(note_name, 0, sizeof note_name);
-        nat_sprintf(note_name, (const char *)ghost_note_format, (const char *)&profile->object->note->note->name[0], ghost->player + 1,
-                             ghost->mode != 0 ? (const char *)ghost_note_suffix_mode_set : (const char *)ghost_note_suffix_mode_clear);
-    }
-    opened = (u32)pak_note_open((u32)port, name_n64, 0x801211F4u, (u32)size, 0x3544u, 0x4E525545u);
-    if (opened == 0)
+    memset(note_name, 0, sizeof note_name);
+    nat_sprintf(note_name, (const char *)ghost_note_format, (const char *)&profile->object->note->note->name[0], ghost->player + 1,
+                ghost->mode != 0 ? (const char *)ghost_note_suffix_mode_set : (const char *)ghost_note_suffix_mode_clear);
+    note_handle = track_process_main_port(port, (const u8 *)note_name, ghost_note_ext, (u32)size, 0x3544u, 0x4E525545u);
+    if (note_handle == NULL)
         return 0;
-    note_handle = (PakNoteHandle *)nat_ptr(opened);
     entry->note = note_handle;
     note = note_handle->note;
-    note->func = 0x80094C28u;                   /* ghost_entries_drop */
-    note->func_arg = 0x800949D4u;                  /* ghost_ref_replace */
+    note->func = PAK_NOTE_FUNC_GHOST_ENTRIES_DROP;
+    note->func_arg = PAK_NOTE_FUNC_ARG_GHOST_REF_REPLACE;
     image = (GhostHandle *)nat_obj_at(NAT_SID_GhostHandle, (u32)note->enabled);
-    rom_memcpy(nat_map_n64(image->header), nat_map_n64(ghost_of(entry)), (u32)size);
-    free_locked(nat_map_n64(entry->image));
+    {
+        /* the ghost block into the note image: the 88 header bytes through the header members, the stream behind them as bytes */
+        GhostHeader *source = ghost_of(entry);
+        NatWin from_win;
+        NatWin to_win;
+        u32 stream_bytes = (u32)size - GHOST_HEADER_BYTES;
+
+        *image->header = *source;
+        memcpy(nat_win_open(&to_win, nat_map_n64(image->header) + GHOST_HEADER_BYTES, stream_bytes),
+               nat_win_open(&from_win, nat_map_n64(source) + GHOST_HEADER_BYTES, stream_bytes), stream_bytes);
+        nat_win_close(&from_win);
+        nat_win_close(&to_win);
+    }
+    free_locked(entry->image);
     entry->image = image;
     pp_pak_note_mark_dirty(note_handle, image->header, (u32)size);
     pak_note_flush_locked(note_handle, 0);
