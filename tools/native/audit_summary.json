@@ -1,45 +1,45 @@
 {
  "prod": {
-  "name": 5200,
-  "bridge": 13274,
-  "lit": 6179,
-  "macrocall": 2602,
-  "dispatch": 89,
-  "image": 117,
-  "addr": 1138,
-  "goto": 46
+  "name": 5216,
+  "bridge": 9759,
+  "lit": 5358,
+  "macrocall": 1106,
+  "image": 103,
+  "dispatch": 67,
+  "addr": 839,
+  "goto": 32
  },
  "other": {
   "image": 2,
   "lit": 788,
   "bridge": 4,
   "name": 211,
-  "goto": 19,
-  "macrocall": 28
+  "macrocall": 22,
+  "goto": 4
  },
  "test": {
-  "lit": 11775,
-  "name": 9145,
+  "lit": 11773,
+  "name": 9143,
   "cpu": 72390,
   "image": 291,
   "addr": 10155,
-  "bridge": 2252,
+  "bridge": 1490,
   "goto": 4629,
-  "macrocall": 24,
-  "dispatch": 2690
+  "dispatch": 2690,
+  "macrocall": 19
  },
  "header": {
-  "lit": 2570,
-  "image": 86,
+  "lit": 1505,
+  "image": 84,
   "name": 2022,
-  "addr": 199,
-  "bridge": 1449,
-  "macrocall": 741,
-  "dispatch": 720
+  "addr": 196,
+  "bridge": 734,
+  "macrocall": 216,
+  "dispatch": 201
  },
  "generated": {
-  "name": 1708340,
-  "lit": 12950,
+  "name": 1708303,
+  "lit": 12957,
   "bridge": 1
  },
  "runtime-other": {}

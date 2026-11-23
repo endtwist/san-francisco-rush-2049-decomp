@@ -70,9 +70,6 @@ enum { NAT_OH_NONE = 0, NAT_OBJECT_HIT_TARGETS(NAT_DISPATCH_ENUM) NAT_OH_COUNT_ 
 enum { NAT_PE_NONE = 0, NAT_PAK_ERROR_TARGETS(NAT_DISPATCH_ENUM) NAT_PE_COUNT_ };
 enum { NAT_PN_NONE = 0, NAT_PAK_NOTE_TARGETS(NAT_DISPATCH_ENUM) NAT_PN_COUNT_ };
 
-/* ROM address of an id (the serializer, export) and id of a ROM address (import); an address that is not in the set cannot occur
- * (the static sets are complete: dispatch_sites.py) and imports as id 0 with the original word kept by the caller's token. */
-static inline u32 nat_dispatch_rom(const u32 *roms, u32 count, u32 id) { return (id && id < count) ? roms[id] : 0; }
 static inline u32 nat_dispatch_id(const u32 *roms, u32 count, u32 rom)
 {
     for (u32 i = 1; i < count; i++)

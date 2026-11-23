@@ -108,13 +108,4 @@ static inline void nat_local_f32v(u32 n64, f32 *dst, int n)
         dst[i] = nat_local_f32(n64 + 4u * (u32)i);
 }
 
-/* n halfwords (s16, big-endian within the frame words) that a replayed callee wrote at frame address n64 */
-static inline void nat_local_s16v(u32 n64, s16 *dst, int n)
-{
-    for (int i = 0; i < n; i++) {
-        u32 a = n64 + 2u * (u32)i;
-
-        dst[i] = (s16)(*nat_cell(a & ~3u) >> ((a & 2u) ? 0 : 16));
-    }
-}
 #endif

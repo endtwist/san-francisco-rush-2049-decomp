@@ -103,21 +103,6 @@ typedef struct VertV {
     u16 w;
 } VertV;
 
-static inline VertV *nt_get_verts(u32 base, s32 n)
-{
-    VertV *g = (VertV *)calloc((size_t)(n > 0 ? n : 1), sizeof *g);
-    s32 k;
-
-    for (k = 0; k < n; k++) {
-        u32 p = base + 8u * (u32)k;
-        g[k].x = nt_get_s16(p);
-        g[k].y = nt_get_s16(p + 2);
-        g[k].z = nt_get_s16(p + 4);
-        g[k].w = nt_get_u16(p + 6);
-    }
-    return g;
-}
-
 /* the position of a vertex: 27 bit fixed point, 5 fractional bits */
 static inline void vert_pos(const VertV *v, f32 out[3])
 {

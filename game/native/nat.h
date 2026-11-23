@@ -90,7 +90,6 @@ u64 nat_member_bytes(void);                   /* sum of the member sizes of the 
  * native size differs from the N64 one (0: a plain byte run). The bytes of the range leave the global blocks. */
 void nat_foreign_add(u32 n64, u32 size, void *host, u32 host_size, u32 elem_n64, u32 elem_host, const char *what);
 void nat_foreign_remove(const void *host);
-void nat_foreign_clear(void);
 
 /* Cells of the emulated stack. The shadow stack (physical 0x800000 ..) is not game state: frame slots become locals. A thunk
  * that gets a pointer into a caller's frame (an N64 address >= 0x80800000) makes a cell for the word; nat_ptr gives the native

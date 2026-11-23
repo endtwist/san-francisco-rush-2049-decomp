@@ -74,9 +74,4 @@ static inline void pb_putf(u8 *p, f32 f)
     pb_put32(p, w);
 }
 
-/* the N64 address of the slot's note handle (0 for a slot with none), the first argument of pak_note_mark_dirty */
-static inline u32 pb_note(const ProfileSlot *s)
-{
-    return s->note != NULL ? nat_map_n64(s->note) : 0;
-}
 #endif

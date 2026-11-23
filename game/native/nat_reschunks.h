@@ -18,9 +18,4 @@ typedef struct ResTab { u32 header; s32 count; u32 entries; } ResTab;
 #define RES_ENTRIES_MAX 0x4000          /* a table longer than this is no resource of the game (the view would be larger than the arena) */
 
 static inline void *res_view(u32 a, u32 nwords) { return nb_view(a, nwords); }
-static inline ResEnt *res_entries(u32 a, s32 count)
-{
-    if (count > RES_ENTRIES_MAX) pp_fault("res chunk table too long", a);
-    return count > 0 ? (ResEnt *)res_view(a, 3u * (u32)count) : NULL;
-}
 #endif

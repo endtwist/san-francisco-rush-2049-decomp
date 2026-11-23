@@ -341,8 +341,6 @@ extern int pp_cur_nargs, pp_call_nargs;
  * extra arguments there: the callee is image-dependent). */
 #define PP_OVL_LO 0x8038A400u
 #define PP_OVL_HI 0x803BB380u
-#define PP_OVL_FLAG_A 0x8011ED00u
-#define PP_OVL_FLAG_B 0x8011ED04u
 int pp_ovl_resident(void);
 PPRet pp_ovl_dispatch(int image, pp_thunk fn, const PPArg *args);
 

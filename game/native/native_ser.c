@@ -173,7 +173,6 @@ void nat_foreign_remove(const void *host)
     for (u32 i = 0; i < g_nfor; i++)
         if (g_for[i].host == host) { g_for[i] = g_for[--g_nfor]; return; }
 }
-void nat_foreign_clear(void) { g_nfor = 0; }
 
 static int foreign_is_map(const NatForeign *f) { return f->what && !strcmp(f->what, "map"); }
 

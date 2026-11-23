@@ -22,7 +22,6 @@
 #include "native/loaders/nl_core.h"
 #include "native/nat.h"
 #include "native/nat_stage.h"
-#include "native/nat_profile_rw.h"
 
 void pp_profile_coins_commit(ProfileRef *handle, u8 mode);
 

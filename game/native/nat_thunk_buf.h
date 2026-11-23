@@ -135,16 +135,6 @@ static inline void nat_alias_flush(void)
     }
 }
 
-static inline void nat_alias_refresh(void)
-{
-    unsigned i;
-    for (i = 0; i < nat_alias_n; i++) {
-        NatAlias *a = &nat_alias_tab[i];
-        nat_words_get(a->n64, a->host, a->nwords);
-        memcpy(a->before, a->host, a->nwords * 4u);
-    }
-}
-
 static inline void nat_alias_end(void)
 {
     nat_alias_flush();

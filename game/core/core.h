@@ -60,7 +60,6 @@ extern u8* gc_rdram;
 
 int  gc_rdram_init(void);             /* 0 ok; idempotent */
 void gc_rdram_clear(void);            /* zero the whole mirror */
-void gc_rdram_free(void);
 
 /* The switch (game/native/native_ser.c, "live memory view"): when the native state is the game's memory, gc_mem_ops points at its address view
  * and every typed accessor below (and pp_ld_* / pp_st_* of runtime/pp_rt.h) goes through it: an address is read from the member or object of the
@@ -93,13 +92,11 @@ s8   gc_rs8 (u32 addr);
 s16  gc_rs16(u32 addr);
 s32  gc_rs32(u32 addr);
 f32  gc_rf32(u32 addr);
-f64  gc_rf64(u32 addr);
 void gc_w8 (u32 addr, u8  v);
 void gc_w16(u32 addr, u16 v);
 void gc_w32(u32 addr, u32 v);
 void gc_w64(u32 addr, u64 v);
 void gc_wf32(u32 addr, f32 v);
-void gc_wf64(u32 addr, f64 v);
 void gc_read (u32 addr, void* dst, u32 len);        /* raw bytes out   */
 void gc_write(u32 addr, const void* src, u32 len);  /* raw bytes in    */
 /* Copy `count` big-endian 32-bit words to host-endian u32/f32 array. */

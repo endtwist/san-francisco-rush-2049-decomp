@@ -39,14 +39,6 @@ static inline void *nb_register(void *b, u32 n64, u32 size)
     return b;
 }
 
-/* a buffer whose words a callee reads through the address the native function hands it: `fn` writes the buffer's words to the state, and is called whenever the
- * address of the buffer is taken (nb_hook). */
-static inline void nb_sync(void *b, void (*fn)(void *))
-{
-    for (int i = 0; i < nb_nbufs; i++)
-        if (nb_bufs[i].p == b) nb_bufs[i].sync = fn;
-}
-
 static inline void nb_free(void *b)
 {
     for (int i = 0; i < nb_nbufs; i++)

@@ -113,20 +113,6 @@ void gc_rdram_clear(void)
     memset(gc_rdram, 0, GC_RDRAM_SIZE);
 }
 
-void gc_rdram_free(void)
-{
-    if (gc_rdram && gc_rdram == s_rdram_mine) {
-        guard_reset();
-#ifdef _WIN32
-        VirtualFree(gc_rdram, 0, MEM_RELEASE);
-#else
-        munmap(gc_rdram, GC_RDRAM_SIZE);
-#endif
-        s_rdram_mine = NULL;
-    }
-    gc_rdram = NULL;
-}
-
 int gc_addr_valid(u32 addr, u32 len)
 {
     u32 p = GC_PHYS(addr);
@@ -165,7 +151,6 @@ s8  gc_rs8 (u32 a) { return (s8)gc_r8(a); }
 s16 gc_rs16(u32 a) { return (s16)gc_r16(a); }
 s32 gc_rs32(u32 a) { return (s32)gc_r32(a); }
 f32 gc_rf32(u32 a) { return gc_f32_from_bits(gc_r32(a)); }
-f64 gc_rf64(u32 a) { u64 u = gc_r64(a); f64 d; memcpy(&d, &u, 8); return d; }
 
 void gc_w8 (u32 a, u8 v)  { if (gc_mem_ops) { gc_mem_ops->w8(a, v); return; } *gc_ptr(a, 1) = v; }
 void gc_w16(u32 a, u16 v) { if (gc_mem_ops) { gc_mem_ops->w16(a, v); return; } u8* p = gc_ptr(a, 2); p[0] = (u8)(v >> 8); p[1] = (u8)v; }
@@ -174,7 +159,6 @@ void gc_w64(u32 a, u64 v) { if (gc_mem_ops) { gc_mem_ops->w32(a, (u32)(v >> 32))
     u8* p = gc_ptr(a, 8);
     gc_put_be32(p, (u32)(v >> 32)); gc_put_be32(p + 4, (u32)v); }
 void gc_wf32(u32 a, f32 v) { gc_w32(a, gc_bits_from_f32(v)); }
-void gc_wf64(u32 a, f64 v) { u64 u; memcpy(&u, &v, 8); gc_w64(a, u); }
 
 void gc_read(u32 a, void* dst, u32 len)        { if (gc_mem_ops) { gc_mem_ops->read(a, dst, len); return; } memcpy(dst, gc_ptr(a, len), len); }
 void gc_write(u32 a, const void* src, u32 len) { if (gc_mem_ops) { gc_mem_ops->write(a, src, len); return; } memcpy(gc_ptr(a, len), src, len); }
