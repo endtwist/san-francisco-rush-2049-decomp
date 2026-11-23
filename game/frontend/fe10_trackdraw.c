@@ -154,7 +154,7 @@ u32 fe_td_arrow(Blit *e)
                 return 1;
         }
     }
-    selected = unk_803BA908 != 0;
+    selected = track_arrow_selected != 0;
     if (selected == 0)
         selected = !(arrow < 2);
     pp_RenameBlit(e, NAT_AT(track_arrow_blit_name, kind * 2 + (s32)(s16)selected), 1);

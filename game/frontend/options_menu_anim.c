@@ -50,7 +50,7 @@ void pp_options_menu_anim(void)
     f32 old_y;      /* the row's vertical position before this frame moves it */
 
     flag = 1;
-    color = unk_80116DB0;
+    color = options_row_colour;
     if (options_menu.list_mode == 0)
         return;
     n = 0;
@@ -118,7 +118,7 @@ void pp_options_menu_anim(void)
         row->pos[1] = (f32)yi;
         row->pos[2] = 3.0e2f;
         if (options_menu.snap == 0) {
-            speed = unk_80152740;
+            speed = options_row_scroll_speed;
             if (speed < (fabsf(row->pos[1] - old_y) * 6.0e1f) / 1.0e1f) {
                 speed = (fabsf(row->pos[1] - old_y) * 6.0e1f) / 1.0e1f;
                 if (!(speed < 5.4e2f))
@@ -131,7 +131,7 @@ void pp_options_menu_anim(void)
                 flag = 0;
                 row->pos[1] = old_y - speed * tick_dt;
             }
-            unk_80152740 = speed;
+            options_row_scroll_speed = speed;
         }
         row2->pos[0] = 1.5e2f;
         row2->pos[1] = (row->pos[1] * 31.0f) / 3.0e1f;
@@ -172,7 +172,7 @@ void pp_options_menu_anim(void)
         }
     }
     if (flag == 1)
-        unk_80152740 = 0.0f;
+        options_row_scroll_speed = 0.0f;
     options_menu.snap = 0;
 }
 

@@ -370,5 +370,5 @@ static PPRet t_plydraw(const PPArg *a)
     fe_players_draw((s32)a[0].v.i);
     return r;
 }
-static const PPPortInfo pd_80394DD8 = { "fe_players_draw", 0x80394DD8u, "i", 'v', 32, t_plydraw, 'A' };
-const PPPortInfo *const fe10_plydraw_entries[] = { &pd_80394DD8, NULL };
+static const PPPortInfo fe_players_draw_port = { "fe_players_draw", 0x80394DD8u, "i", 'v', 32, t_plydraw, 'A' };
+const PPPortInfo *const fe10_plydraw_entries[] = { &fe_players_draw_port, NULL };

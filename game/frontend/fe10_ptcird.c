@@ -441,6 +441,6 @@ static PPRet t_stand(const PPArg *a)
     fe_cir_standings();
     return r;
 }
-static const PPPortInfo c_5948 = { "fe_cir_draw", 0x803A5948u, "i", 'i', 32, t_draw, 'A' };
-static const PPPortInfo c_5658 = { "fe_cir_standings", 0x803A5658u, "", 'v', 32, t_stand, 'A' };
-const PPPortInfo *const fe10_ptcird_entries[] = { &c_5948, &c_5658, NULL };
+static const PPPortInfo fe_cir_draw_port = { "fe_cir_draw", 0x803A5948u, "i", 'i', 32, t_draw, 'A' };
+static const PPPortInfo fe_cir_standings_port = { "fe_cir_standings", 0x803A5658u, "", 'v', 32, t_stand, 'A' };
+const PPPortInfo *const fe10_ptcird_entries[] = { &fe_cir_draw_port, &fe_cir_standings_port, NULL };

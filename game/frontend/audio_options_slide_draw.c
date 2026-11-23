@@ -7,7 +7,7 @@
  * ROM: 0x800FEE04 (1172 bytes)
  * Native: the rows are arr_801102B4[] (the angle at +8 and the anchor vector at +0x30; the value anchors are the rows four on), the title anchor is audio_options.rows_11_pos_pos, the strings are the
  * language tables (nat_be32 of the entries, handed on as addresses to the callees that still take them), the 52-byte value buffer is a local array (nat_frame_local) and the screen position of
- * title_pos_calc is a local s16 pair (NAT_CALL). The limits at 0x80124828 ... 0x80124838 are unk_80124828 ... .
+ * title_pos_calc is a local s16 pair (NAT_CALL). The limits at 0x80124828 ... 0x80124838 are slide_dim_hi ... .
  *
  * dc-const: 80124828=4032B8C2,8012482C=3EB2B8C2,80124830=401C61AA,80124834=3F32B8C2,80124838=3FC90FDB   (the limits and the colour threshold compiled in)
  * dc-vary: 801102BC=4032B8C2; 801102BC=3EB2B8C2; 801102BC=401C61AA; 801102BC=3F32B8C2; 801102BC=3FC90FDB; 801102FC=4032B8C2; 801102FC=3EB2B8C2; 801102FC=401C61AA; 801102FC=3F32B8C2; 801102FC=3FC90FDB; 8011033C=4032B8C2; 8011033C=3EB2B8C2; 8011033C=401C61AA; 8011033C=3F32B8C2; 8011033C=3FC90FDB; 8011037C=4032B8C2; 8011037C=3EB2B8C2; 8011037C=401C61AA; 8011037C=3F32B8C2; 8011037C=3FC90FDB
@@ -21,19 +21,18 @@
 #include "native/nat_str.h"
 #include "native/nat_stage.h"
 #include "render/rdl_text.h"
-#include "rom_calls.h"
 
 s32 pp_text_font_set(s32 selection);
 void pp_text_color_set(s32 mode);
 void pp_text_depth_set(f32 value);
-void (screen_fade_set)(f32 amount);
+void screen_fade_set(f32 amount);
 
 void pp_audio_options_slide_draw(void);
 void pp_text_draw(s16 x, s16 y, const u8 *object);
 s32 pp_text_width(const u8 *str, s16 maxlen);
 u8 *pp_text_strcpy(u8 *destination, const u8 *source);
 s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
-void (title_pos_calc)(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *xy);
+void title_pos_calc(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *xy);
 
 _Static_assert(offsetof(View, pos_24) == offsetof(View, rot_0) + 9 * sizeof(f32), "View.rot_0 and View.pos_24 are twelve consecutive floats");
 
@@ -45,7 +44,7 @@ static void w2_lock_setup(s32 v)
 }
 static void w2_pos(const f32 *node, s16 xy[2])
 {
-    (title_pos_calc)(0, node, views[0].rot_0, NULL, xy);
+    title_pos_calc(0, node, views[0].rot_0, NULL, xy);
 }
 static void w2_text(s32 x, s32 y, const u8 *s)
 {
@@ -80,10 +79,10 @@ void pp_audio_options_slide_draw(void)
     w = (u32)pp_text_width(nat_str_entry(lang_text.strs, 0xD0), -1);
     w2_text(x - (s32)(w >> 1), y, nat_str_entry(lang_text.strs, 0xD0));
     w2_lock_setup(0xB);
-    l28 = unk_80124828;
-    l26 = unk_8012482C;
-    l24 = unk_80124830;
-    l22 = unk_80124834;
+    l28 = slide_dim_hi;
+    l26 = slide_dim_lo;
+    l24 = slide_hidden_hi;
+    l22 = slide_hidden_lo;
     for (i = 0; i < 4; i++) {
         const arr_801102B4_t *row = &arr_801102B4[i];
         f32 v = row->ang;
@@ -92,10 +91,10 @@ void pp_audio_options_slide_draw(void)
         if (l22 < v && v < l24)
             continue;
         if (l26 < v && v < l28)
-            (screen_fade_set)(128.0f);
+            screen_fade_set(128.0f);
         else
-            (screen_fade_set)(-1.0f);
-        if (row->ang < unk_80124838) {
+            screen_fade_set(-1.0f);
+        if (row->ang < slide_select_angle) {
             w2_copy_tint();
             pp_text_color_set(1);
         } else {
@@ -151,7 +150,7 @@ void pp_audio_options_slide_draw(void)
     }
     justify_v = 3;
     justify = 0;
-    (screen_fade_set)(-1.0f);
+    screen_fade_set(-1.0f);
     w2_copy_tint();
     pp_text_depth_set(-1.0f);
 }

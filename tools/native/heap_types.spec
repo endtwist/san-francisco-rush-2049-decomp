@@ -1360,7 +1360,12 @@ ptrglobal freelist EffectNode
 global track_vertex_table 0x801409E8 ptr
 ptrglobal track_vertex_table s16
 #   0x80156948 checkword's static match pointer: a byte of the word being matched (checkword.c)
-ptrglobal unk_80156948 u8
+global checkword_match 0x80156948 ptr
+ptrglobal checkword_match u8
+#   (rest5 L09) checkword's other two static locals: the word being matched (a byte string, the pointer the call was given) and the skip counter of the match scan
+global checkword_word 0x80156940 ptr
+ptrglobal checkword_word u8
+global checkword_skip 0x80156950 s16
 #   0x8015B250 gfx_frame.block: the frame's display list block, addressed by byte offsets (+640 lookats, +40128 the command area: frame_task_submit.c)
 ptrfield gfx_frame_t 0 u8
 # display list cursors: the next command word pair (gfx2p, gfxp, the list pointers of scene_walk.c) -- 8-byte commands {w0, w1}
@@ -1789,7 +1794,7 @@ extend arr_8011650C
   mat 12 f32[9]
   pos 48 f32[3]
 #   the colour word the options rows copy into their scene nodes (alpha is its low byte)
-global unk_80116DB0 0x80116DB0 u32
+global options_row_colour 0x80116DB0 u32
 # ---- round 2, lane r2-B9 (event_post): the four argument words of an event record (written by event_post, +28 .. +43; the generated record has no member there)
 field heap_800992AC_384 0x1C s32 arg0
 field heap_800992AC_384 0x20 s32 arg1
@@ -4320,3 +4325,30 @@ global cur_aud 0x8002AFA0 ptr
 ptrglobal cur_aud OSScTask
 # ---- rest4 integration: the SI event queue word of a port record's OSPfs (pak_pfs_load / pak_pfs_store copy it to and from an OSPfs)
 ptrfield PakState 16 ext:OSMesgQueue
+# (rest5 L09) names of the front end screens' own words (every user is a file of the front end lane)
+array port_name_index 0x801148D4 s32 4 fixed
+array name_entry_source 0x801424F0 s32 4 fixed
+array name_cursor 0x80144C40 s16 4 fixed
+global options_row_model_word 0x80116DAC s32
+global options_arrow_tilt 0x80124238 f32
+global options_arrow_y 0x8012423C f32
+global options_arrow_left_x 0x80124240 f32
+global options_arrow_right_x 0x80124244 f32
+global music_volume_fade_time 0x80124600 f32
+global slide_dim_hi 0x80124828 f32
+global slide_dim_lo 0x8012482C f32
+global slide_hidden_hi 0x80124830 f32
+global slide_hidden_lo 0x80124834 f32
+global slide_select_angle 0x80124838 f32
+global options_row_scroll_speed 0x80152740 f32
+global records_dialog_width 0x803B8AD0 s16
+global records_dialog_height 0x803B8AD2 s16
+global records_slide_select_phase 0x803B98AC f32
+global records_slide_hidden_max 0x803B98B0 f32
+global records_slide_hidden_min 0x803B98B4 f32
+global records_page_hidden_min 0x803B9980 f32
+global records_page_hidden_max 0x803B9984 f32
+global records_page_select_phase 0x803B9988 f32
+global track_arrow_selected 0x803BA908 u8
+global records_last_time 0x803BA90C f32
+global entry_names_guard 0x80143A4F u8

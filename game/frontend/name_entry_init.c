@@ -5,7 +5,7 @@
  *
  * Native: the player's profile is players[i].handle_48 -> default_car entry -> ProfileSlot (note handle +8, name +20); entry slot 0x801424F0[i] holds the
  * N64 address of that profile handle (a name-source word, read by the name entry screen) or the name-table index of the player's port
- * (arr_801148D4[port]); the entered names are entry_names[i] (13 bytes) and the table of preset names name_table[]. strcpy, memset and
+ * (port_name_index[port]); the entered names are entry_names[i] (13 bytes) and the table of preset names name_table[]. strcpy, memset and
  * strlen are hosted routines: registry calls with the N64 addresses of the typed buffers. A preset index outside the 20 names is a fault.
  *
  * ROM: 0x800F2888 (416 bytes)
@@ -15,7 +15,6 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_lib.h"
-#include "rom_calls.h"
 
 void pp_name_entry_init(void);
 u8 *pp_strcpy(u8 *dest, const u8 *src);
@@ -36,9 +35,9 @@ void pp_name_entry_init(void)
             pp_fault("name_entry_init: player has no profile handle", (u32)i);
         }
         if (profile->object->note == NULL) {
-            NAT_AT(arr_801424F0, i) = NAT_AT(arr_801148D4, player->port);
+            NAT_AT(name_entry_source, i) = NAT_AT(port_name_index, player->port);
         } else {
-            NAT_AT(arr_801424F0, i) = (s32)nat_map_n64(profile);
+            NAT_AT(name_entry_source, i) = (s32)nat_map_n64(profile);
         }
         for (j = 0; j < 3; j++) {
             for (k = 0; k < 5; k++) {
@@ -54,12 +53,12 @@ void pp_name_entry_init(void)
         if (profile->object->note == NULL) {
             NAT_AT(new_aux, i).flag = 1;
             NAT_AT(name_entry, i).cell = -1;
-            if ((u32)NAT_AT(arr_801424F0, i) == 4294967295u) {
+            if ((u32)NAT_AT(name_entry_source, i) == 4294967295u) {
                 memset(entry, 0, 13);
             } else {
-                pp_strcpy(entry, NAT_AT(name_table, NAT_AT(arr_801424F0, i)).chars);
+                pp_strcpy(entry, NAT_AT(name_table, NAT_AT(name_entry_source, i)).chars);
             }
-            NAT_AT(arr_80144C40, i) = (s16)nat_strlen((const char *)entry);
+            NAT_AT(name_cursor, i) = (s16)nat_strlen((const char *)entry);
         } else {
             NAT_AT(new_aux, i).flag = 0;
             pp_strcpy(entry, profile->object->name);

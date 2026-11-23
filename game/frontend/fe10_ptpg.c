@@ -23,11 +23,12 @@
  * prog_c), the obstacle record (ObstacleStat, prog_d) and the circuit records (CircuitStat, prog_e); a note's records are read from its big-endian image (native/nat_profile_blk.h) into
  * the same structs. The rows of the screen overlay are records_rows[] (kind, phase, projected position, fade byte); the list rows are the profile slots of the pak (ProfileSlot, a tree
  * through link / left). The unlock pages recompute the unlock tables for the note (pp_unl_recompute with the note as player 0's profile). The ROM strings the overlay formats with are
- * read by rom_text. The selected track is `track`, the page of a kind fe_ovl_pak_screen[kind].port_status.
+ * written out as constants. The selected track is `track`, the page of a kind fe_ovl_pak_screen[kind].port_status.
  */
 #include "fe10_pt_text.h"
 #include "native/nat_profile_blk.h"
 #include "native/profile_types.h"
+#undef title_pos_calc   /* rom_calls.h (through fe10_pt_text.h) wraps it in a registry call: the native function is called directly */
 
 void pp_ui_box_move_record(const arr_80116DE4_t *box, s32 x1, s32 y1, s32 x2, s32 y2);   /* frontend/ui_box_move.c */
 s32 pp_fe_records_page(const Blit *task);
@@ -44,26 +45,27 @@ void pp_fe_records_p10(void);
 void pp_fe_records_p11(void);
 void pp_fe_records_p12(void);
 u8 *pp_text_strcpy(u8 *destination, const u8 *source);
-void (title_pos_calc)(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *xy);
-void (screen_dim_curve_set)(f32 value);
-void (screen_fade_set)(f32 amount);
-s16 (text_wrap_line_count)(s16 width, const u8 *string);
+void title_pos_calc(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *xy);
+void screen_dim_curve_set(f32 value);
+void screen_fade_set(f32 amount);
+s16 text_wrap_line_count(s16 width, const u8 *string);
 void pp_unl_recompute(const ProfileOwner *const owners[4]);
 
 /* readable names of overlay words the model still carries under their address names */
 #define records_page page_3BA804         /* 0: the list of notes, 1: the record pages */
 #define frame_group records_box         /* handle of the box group that frames the page text */
 #define circuit_page records_arena        /* the selected circuit record */
-#define last_time unk_803BA90C           /* the last time fe_records_time formatted */
-#define slide_hidden_max unk_803B98B0    /* a row whose phase is inside (slide_hidden_min, slide_hidden_max) is off screen */
-#define slide_hidden_min unk_803B98B4
-#define slide_select_phase unk_803B98AC  /* phase below which a row is drawn in the normal colour */
-#define page_hidden_min unk_803B9980     /* the same three thresholds for the heading rows of the record pages */
-#define page_hidden_max unk_803B9984
-#define page_select_phase unk_803B9988
 #define depth_scale_divisor records_view_depth /* the divisor of the slide shift (the depth range of the screen) */
-#define dialog_width unk_803B8AD0        /* the dialog text box of the list page: width and height */
-#define dialog_height unk_803B8AD2
+
+/* the formats the record pages print with (strings of the overlay's data, written out) */
+static const u8 FMT_NUMBER[] = "%d";
+static const u8 FMT_TWO_STRINGS[] = "%s %s";
+static const u8 FMT_LABEL[] = "%s:";
+static const u8 FMT_TENTHS[] = "%01d.%01d";
+static const u8 FMT_OF_EIGHT[] = "%d/8";
+static const u8 FMT_FRACTION[] = "%d/%d";
+static const u8 FMT_TIME[] = "%.2d:%.2d.%.3d";
+static const u8 TEXT_NO_TIME[] = "--:--.---";
 
 #define ROW_TIME_SMALL 2                 /* font of a formatted time */
 #define NAME_ROWS 11
@@ -84,7 +86,7 @@ static void shadow(void)
 /* title_pos_calc (0, node, the screen's matrix, 0, out): the position of a node projected on the screen */
 static void proj(const f32 *node, s16 out[2])
 {
-    (title_pos_calc)(0, node, NAT_AT(views, 0).rot_0, NULL, out);
+    title_pos_calc(0, node, NAT_AT(views, 0).rot_0, NULL, out);
 }
 
 /* IDO u32 -> f32: cvt.s.w, + 2^32 when negative */
@@ -186,10 +188,10 @@ void pp_fe_records_time(u8 *buf, f32 f)
     RdlArg args[4];
 
     if (f == 0.0f) {
-        pp_text_strcpy(buf, rom_text(0x803B8BF4u));
+        pp_text_strcpy(buf, TEXT_NO_TIME);
         return;
     }
-    last_time = f;
+    records_last_time = f;
     minutes = float_to_u32(f / 60.0f) % 100u;
     seconds = float_to_u32(f) % 60u;
     millis = float_to_u32(f * 1000.0f) % 1000u;
@@ -201,7 +203,7 @@ void pp_fe_records_time(u8 *buf, f32 f)
     args[2].v.i = (s32)millis;
     args[3].k = 0;
     args[3].v.i = 0;
-    pp_text_sprintf(buf, rom_text(0x803B8C00u), args);
+    pp_text_sprintf(buf, FMT_TIME, args);
 }
 
 /* ---- 0x803ACF5C ---------------------------------------------------------------------------------------- */
@@ -275,7 +277,7 @@ void pp_fe_records_counts(void)
         args[0].v.i = row == 0 ? record.count : row == 1 ? record.wins : record.others;
         args[1].k = 0;
         args[1].v.i = 0;
-        pp_text_sprintf(text, rom_text(0x803B8B28u + 4u * row), args);
+        pp_text_sprintf(text, FMT_NUMBER, args);
         draw(xr, ys, text);
         y += line_h();
     }
@@ -324,12 +326,12 @@ void pp_fe_records_stats(void)
         args[1].v.i = 0;
         args[0].k = 'i';
         switch (row) {
-        case 0: args[0].v.i = (s32)record.maximum; pp_text_sprintf(text, rom_text(0x803B8B38u), args); break;
-        case 1: args[0].v.i = (s32)record.rate; pp_text_sprintf(text, rom_text(0x803B8B3Cu), args); break;
-        case 2: args[0].v.i = (s32)record.total; pp_text_sprintf(text, rom_text(0x803B8B40u), args); break;
-        case 3: args[0].v.i = (s32)record.frames; pp_text_sprintf(text, rom_text(0x803B8B44u), args); break;
-        case 6: args[0].v.i = pp_unl_bitcount(coins & 0xFFu, 0x10); pp_text_sprintf(text, rom_text(0x803B8B50u), args); break;
-        default: args[0].v.i = pp_unl_bitcount(coins & 0xFF00u, 0x10); pp_text_sprintf(text, rom_text(0x803B8B58u), args); break;
+        case 0: args[0].v.i = (s32)record.maximum; pp_text_sprintf(text, FMT_NUMBER, args); break;
+        case 1: args[0].v.i = (s32)record.rate; pp_text_sprintf(text, FMT_NUMBER, args); break;
+        case 2: args[0].v.i = (s32)record.total; pp_text_sprintf(text, FMT_NUMBER, args); break;
+        case 3: args[0].v.i = (s32)record.frames; pp_text_sprintf(text, FMT_NUMBER, args); break;
+        case 6: args[0].v.i = pp_unl_bitcount(coins & 0xFFu, 0x10); pp_text_sprintf(text, FMT_OF_EIGHT, args); break;
+        default: args[0].v.i = pp_unl_bitcount(coins & 0xFF00u, 0x10); pp_text_sprintf(text, FMT_OF_EIGHT, args); break;
         }
         draw(xr, ys, text);
         y += line_h();
@@ -398,7 +400,7 @@ void pp_fe_records_totals(void)
         args[2].v.i = 0;
         switch (row) {
         case 0: pp_fe_records_time(text, record.sum); break;
-        case 1: args[0].v.i = record.flagged; pp_text_sprintf(text, rom_text(0x803B8AE8u), args); break;
+        case 1: args[0].v.i = record.flagged; pp_text_sprintf(text, FMT_NUMBER, args); break;
         case 2: {
             u32 n = record.flagged;
             f32 average = 0.0f;
@@ -408,22 +410,22 @@ void pp_fe_records_totals(void)
             pp_fe_records_time(text, average);
             break;
         }
-        case 3: args[0].v.i = record.count; pp_text_sprintf(text, rom_text(0x803B8AECu), args); break;
-        case 4: args[0].v.i = record.first_count; pp_text_sprintf(text, rom_text(0x803B8AF0u), args); break;
-        case 5: args[0].v.i = record.second_count; pp_text_sprintf(text, rom_text(0x803B8AF4u), args); break;
-        case 6: args[0].v.i = record.third_count; pp_text_sprintf(text, rom_text(0x803B8AF8u), args); break;
-        case 7: args[0].v.i = record.samples; pp_text_sprintf(text, rom_text(0x803B8AFCu), args); break;
-        case 8: args[0].v.i = record.flag_count; pp_text_sprintf(text, rom_text(0x803B8B00u), args); break;
-        case 9: args[0].v.i = record.flag_all_samples_count; pp_text_sprintf(text, rom_text(0x803B8B04u), args); break;
-        case 10: args[0].v.i = record.updates; pp_text_sprintf(text, rom_text(0x803B8B08u), args); break;
+        case 3: args[0].v.i = record.count; pp_text_sprintf(text, FMT_NUMBER, args); break;
+        case 4: args[0].v.i = record.first_count; pp_text_sprintf(text, FMT_NUMBER, args); break;
+        case 5: args[0].v.i = record.second_count; pp_text_sprintf(text, FMT_NUMBER, args); break;
+        case 6: args[0].v.i = record.third_count; pp_text_sprintf(text, FMT_NUMBER, args); break;
+        case 7: args[0].v.i = record.samples; pp_text_sprintf(text, FMT_NUMBER, args); break;
+        case 8: args[0].v.i = record.flag_count; pp_text_sprintf(text, FMT_NUMBER, args); break;
+        case 9: args[0].v.i = record.flag_all_samples_count; pp_text_sprintf(text, FMT_NUMBER, args); break;
+        case 10: args[0].v.i = record.updates; pp_text_sprintf(text, FMT_NUMBER, args); break;
         case 11:
             args[0].v.i = (s32)(speed / 10u);
             args[1].k = 'i';
             args[1].v.i = (s32)(speed % 10u);
-            pp_text_sprintf(text, rom_text(0x803B8B0Cu), args);
+            pp_text_sprintf(text, FMT_TENTHS, args);
             break;
-        case 12: args[0].v.i = pp_unl_bitcount(coins & 0xFFu, 0x10); pp_text_sprintf(text, rom_text(0x803B8B18u), args); break;
-        default: args[0].v.i = pp_unl_bitcount(coins & 0xFF00u, 0x10); pp_text_sprintf(text, rom_text(0x803B8B20u), args); break;
+        case 12: args[0].v.i = pp_unl_bitcount(coins & 0xFFu, 0x10); pp_text_sprintf(text, FMT_OF_EIGHT, args); break;
+        default: args[0].v.i = pp_unl_bitcount(coins & 0xFF00u, 0x10); pp_text_sprintf(text, FMT_OF_EIGHT, args); break;
         }
         if (row == 0 || row == 2)
             font(ROW_TIME_SMALL);
@@ -456,14 +458,14 @@ static void list_box(s32 x, s32 *py, u32 fmt, u32 alt, s32 extra, int second)
     } else {
         message = lang_string(alt);
     }
-    lines = (s16)(text_wrap_line_count)(dialog_width, message);
+    lines = (s16)text_wrap_line_count(records_dialog_width, message);
     height = (u32)line_h() * (u32)(lines + extra);
-    half = dialog_width / 2;
+    half = records_dialog_width / 2;
     below = height + (u32)*py + 4;
     frame_box((x - half) - 4, *py - 4, (half + x) + 4, below);
     colour(1);
     mode(1, 3);
-    pp_text_draw_wrapped((s16)x, (s16)*py, dialog_width, dialog_height, -1, 0, (u8 *)message);
+    pp_text_draw_wrapped((s16)x, (s16)*py, records_dialog_width, records_dialog_height, -1, 0, (u8 *)message);
     mode(0, 3);
     if (!second) {
         /* the first box: YES / NO under it */
@@ -471,7 +473,7 @@ static void list_box(s32 x, s32 *py, u32 fmt, u32 alt, s32 extra, int second)
         s32 ys;
         s32 lx;
 
-        lines = (s16)(text_wrap_line_count)(dialog_width, message);
+        lines = (s16)text_wrap_line_count(records_dialog_width, message);
         height = (u32)line_h() * (u32)(lines + 1);
         *py += (s32)height;
         answer = label(0x30, 0);
@@ -549,9 +551,9 @@ void pp_fe_records_list(void)
     const u8 *s1;
     const f32 f30 = 25.0f;
     const f32 f28 = 45.0f;
-    const f32 select_phase = slide_select_phase;
-    const f32 hidden_max = slide_hidden_max;
-    const f32 hidden_min = slide_hidden_min;
+    const f32 select_phase = records_slide_select_phase;
+    const f32 hidden_max = records_slide_hidden_max;
+    const f32 hidden_min = records_slide_hidden_min;
     s32 s5 = 0;
     s32 xv;
     u32 row;
@@ -561,7 +563,7 @@ void pp_fe_records_list(void)
     depth = NAT_AT(records_rows, 17).pos[2];
     x = xy[0];
     y = xy[1];
-    (screen_dim_curve_set)(depth - 10.0f);
+    screen_dim_curve_set(depth - 10.0f);
     colour(1);
     font(0xD);
     colour(1);
@@ -583,7 +585,7 @@ void pp_fe_records_list(void)
         f32 phase;
 
         frame_box(-0x14, 0, -0xA, 0xA);
-        (screen_dim_curve_set)(obj->pos[2] - 10.0f);
+        screen_dim_curve_set(obj->pos[2] - 10.0f);
         proj(obj->pos, xy);
         if (obj->kind == 0xB)
             s5 = xy[0];
@@ -606,7 +608,7 @@ void pp_fe_records_list(void)
                 u8 fade = NAT_AT(records_rows, 13).alpha;
 
                 if (fade != 0) {
-                    (screen_fade_set)(u2f(fade));
+                    screen_fade_set(u2f(fade));
                     if (NAT_AT(records_rows, 13).angle < select_phase) {
                         shadow();
                         colour(1);
@@ -626,7 +628,7 @@ void pp_fe_records_list(void)
             continue;
         if (obj->alpha == 0)
             continue;
-        (screen_fade_set)(u2f(obj->alpha));
+        screen_fade_set(u2f(obj->alpha));
         if (obj->angle < select_phase) {
             shadow();
             colour(1);
@@ -703,13 +705,13 @@ static void page6(void)
         args[0].v.p = name;
         args[1].k = 0;
         args[1].v.i = 0;
-        pp_text_sprintf(text, rom_text(0x803B8B60u), args);
+        pp_text_sprintf(text, FMT_LABEL, args);
         lx = pp_text_right_align_x(text, (s16)xl);
         ys = (s16)y;
         draw(lx, ys, text);
         args[0].k = 'i';
         args[0].v.i = (s32)record.counters[k];
-        pp_text_sprintf(text, rom_text(0x803B8B64u), args);
+        pp_text_sprintf(text, FMT_NUMBER, args);
         draw((s16)xr, (s16)ys, text);
         y += line_h();
     }
@@ -744,7 +746,7 @@ s32 pp_fe_records_page(const Blit *task)
     depth = NAT_AT(records_rows, 17).pos[2];
     x = xy[0];
     y = xy[1];
-    (screen_dim_curve_set)(depth - 10.0f);
+    screen_dim_curve_set(depth - 10.0f);
     colour(1);
     font(0xD);
     colour(1);
@@ -762,19 +764,19 @@ s32 pp_fe_records_page(const Blit *task)
         s32 vx;
         s32 ys;
 
-        if (page_hidden_min < obj->angle && obj->angle < page_hidden_max)
+        if (records_page_hidden_min < obj->angle && obj->angle < records_page_hidden_max)
             continue;
         if (obj->alpha == 0)
             continue;
-        (screen_fade_set)(u2f(obj->alpha));
-        if (obj->angle < page_select_phase) {
+        screen_fade_set(u2f(obj->alpha));
+        if (obj->angle < records_page_select_phase) {
             shadow();
             colour(1);
         } else {
             shadow();
             colour(0x16);
         }
-        (screen_dim_curve_set)(obj->pos[2] - 10.0f);
+        screen_dim_curve_set(obj->pos[2] - 10.0f);
         proj(obj->pos, xy);
         lx = pg_scale(35.0f, xy[0]);
         ys = xy[1];
@@ -789,7 +791,7 @@ s32 pp_fe_records_page(const Blit *task)
             if (stat == 4) {
                 RdlArg args[] = { RDL_S(label(0x58, (u32)(s32)circuit_page)), RDL_S(lang_string(0xA8)), RDL_END };
 
-                pp_text_sprintf(text, rom_text(0x803B8AD8u), args);
+                pp_text_sprintf(text, FMT_TWO_STRINGS, args);
                 str = text;
             } else if (stat == 5) {
                 str = lang_string(0x2C0);
@@ -800,7 +802,7 @@ s32 pp_fe_records_page(const Blit *task)
                 if (tv < 12 && (tv & 1)) {
                     RdlArg args[] = { RDL_S(nat_map_host(NAT_AT(arr_8011A8D8, t))), RDL_S(lang_string(0x18)), RDL_END };
 
-                    pp_text_sprintf(text, rom_text(0x803B8AE0u), args);
+                    pp_text_sprintf(text, FMT_TWO_STRINGS, args);
                     str = text;
                 } else {
                     str = (const u8 *)nat_map_host(NAT_AT(arr_8011A8D8, t));
@@ -814,7 +816,7 @@ s32 pp_fe_records_page(const Blit *task)
         }
     }
     mode(0, 3);
-    (screen_fade_set)(-1.0f);
+    screen_fade_set(-1.0f);
     pp_text_depth_set(0.0f);
     page = NAT_AT(fe_ovl_pak_screen, kind).port_status;
     switch (page) {
@@ -887,8 +889,8 @@ void pp_fe_records_p7(void)
         switch (row) {
         case 0: pp_fe_records_time(text, record.minimum); break;
         case 1: pp_fe_records_time(text, record.total); break;
-        case 2: args[0].v.i = record.count; pp_text_sprintf(text, rom_text(0x803B8B68u), args); break;
-        default: args[0].v.i = record.finished; pp_text_sprintf(text, rom_text(0x803B8B6Cu), args); break;
+        case 2: args[0].v.i = record.count; pp_text_sprintf(text, FMT_NUMBER, args); break;
+        default: args[0].v.i = record.finished; pp_text_sprintf(text, FMT_NUMBER, args); break;
         }
         if (row == 0 || row == 1)
             font(2);
@@ -948,7 +950,7 @@ void pp_fe_records_p8(void)
             u16 counters[7] = { record.total, record.count[0], record.count[1], record.count[2], record.unkC, record.unkE, record.best };
             RdlArg args[] = { RDL_I(counters[row]), RDL_END };
 
-            pp_text_sprintf(text, rom_text(0x803B8B7Cu + 4u * row), args);
+            pp_text_sprintf(text, FMT_NUMBER, args);
         } else {
             pp_fe_records_time(text, record.bestTime);
         }
@@ -1088,19 +1090,19 @@ void pp_fe_records_p9(void)
 
                 args[0].v.i = (s32)(v / 10u);
                 args[1].v.i = (s32)(v % 10u);
-                pp_text_sprintf(text, rom_text(0x803B8B9Cu), args);
+                pp_text_sprintf(text, FMT_TENTHS, args);
             } else {
                 args[0].v.i = (s32)(distance / 10u);
                 args[1].v.i = (s32)(distance % 10u);
-                pp_text_sprintf(text, rom_text(0x803B8BA8u), args);
+                pp_text_sprintf(text, FMT_TENTHS, args);
             }
             break;
-        case 1: args[0].v.i = (s32)stunt_total; args[1].k = 0; pp_text_sprintf(text, rom_text(0x803B8BB4u), args); break;
-        case 2: args[0].v.i = battle_others; args[1].k = 0; pp_text_sprintf(text, rom_text(0x803B8BB8u), args); break;
-        case 3: args[0].v.i = track_coins_a; args[1].v.i = 0x30; pp_text_sprintf(text, rom_text(0x803B8BBCu), args); break;
-        case 4: args[0].v.i = track_coins_b; args[1].v.i = 0x30; pp_text_sprintf(text, rom_text(0x803B8BC4u), args); break;
-        case 5: args[0].v.i = stunt_coins_a; args[1].v.i = 0x20; pp_text_sprintf(text, rom_text(0x803B8BCCu), args); break;
-        default: args[0].v.i = stunt_coins_b; args[1].v.i = 0x20; pp_text_sprintf(text, rom_text(0x803B8BD4u), args); break;
+        case 1: args[0].v.i = (s32)stunt_total; args[1].k = 0; pp_text_sprintf(text, FMT_NUMBER, args); break;
+        case 2: args[0].v.i = battle_others; args[1].k = 0; pp_text_sprintf(text, FMT_NUMBER, args); break;
+        case 3: args[0].v.i = track_coins_a; args[1].v.i = 0x30; pp_text_sprintf(text, FMT_FRACTION, args); break;
+        case 4: args[0].v.i = track_coins_b; args[1].v.i = 0x30; pp_text_sprintf(text, FMT_FRACTION, args); break;
+        case 5: args[0].v.i = stunt_coins_a; args[1].v.i = 0x20; pp_text_sprintf(text, FMT_FRACTION, args); break;
+        default: args[0].v.i = stunt_coins_b; args[1].v.i = 0x20; pp_text_sprintf(text, FMT_FRACTION, args); break;
         }
         draw(xr, y, text);
         y = (s16)(y + line_h());
@@ -1161,7 +1163,7 @@ void pp_fe_records_p10(void)
 
         if (NAT_AT(unlock_circuits, 0).circuit[c] == 0)
             continue;
-        pp_text_sprintf(text, rom_text(0x803B8BDCu), args);
+        pp_text_sprintf(text, FMT_TWO_STRINGS, args);
         w = wide_line(text, x, w, &y);
     }
     if (!a && !b) {

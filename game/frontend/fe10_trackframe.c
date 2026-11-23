@@ -295,32 +295,32 @@ void fe_track_venue_load(void)
     if (vc >= 0 && vc < TRACK_VENUES) {
         fe_ovl_track_venues_t *heading = &fe_ovl_track_venues[VENUE_HEADING];
 
-        if (heading->handle == -1)
-            goto out;
-        {
-            u32 n = (u32)fe_ovl.track_select_vertex_rows;
-            u8 *src = NAT_AT(track_vertex_src, vc);
-            s32 mode;
-            int emit;
+        if (heading->handle != -1) {
+            {
+                u32 n = (u32)fe_ovl.track_select_vertex_rows;
+                u8 *src = NAT_AT(track_vertex_src, vc);
+                s32 mode;
+                int emit;
 
-            memcpy(track_vertex_block, src, n * 64u + 0x40u);
-            n = (u32)fe_ovl.track_select_vertex_rows;
-            src = NAT_AT(track_dl_src, track_select_target_venue);
-            memcpy(track_dl_block, src, n * 5u * 8u + 0x38u);
-            mode = game_mode;
-            if (mode == 3)
-                emit = NAT_AT(circuit_schedule, circuit.race_index).mirror == 1;
-            else
-                emit = options.mirror_mode != 0;
-            if (emit)
-                venue_dl_write(track_venue_dl[DL_HEADING].dl);
+                memcpy(track_vertex_block, src, n * 64u + 0x40u);
+                n = (u32)fe_ovl.track_select_vertex_rows;
+                src = NAT_AT(track_dl_src, track_select_target_venue);
+                memcpy(track_dl_block, src, n * 5u * 8u + 0x38u);
+                mode = game_mode;
+                if (mode == 3)
+                    emit = NAT_AT(circuit_schedule, circuit.race_index).mirror == 1;
+                else
+                    emit = options.mirror_mode != 0;
+                if (emit)
+                    venue_dl_write(track_venue_dl[DL_HEADING].dl);
+            }
+            m_scale(identity_matrix, heading->matrix, 2.0f);
+            m_tilt_x(track_model_tilt, heading->matrix);
+            heading->pos_x = track_name_pos[0];
+            heading->pos_y = track_name_pos[1];
+            heading->pos_z = track_name_pos[2];
+            vc = (s32)track_select_target_venue;
         }
-        m_scale(identity_matrix, heading->matrix, 2.0f);
-        m_tilt_x(track_model_tilt, heading->matrix);
-        heading->pos_x = track_name_pos[0];
-        heading->pos_y = track_name_pos[1];
-        heading->pos_z = track_name_pos[2];
-        vc = (s32)track_select_target_venue;
     } else if (vc >= 6 && vc < 0x12) {
         if (fe_ovl.track_select_name_object == -1) {
             const u8 *name = NAT_AT(track_venue_name, vc);
@@ -338,7 +338,6 @@ void fe_track_venue_load(void)
             vc = (s32)track_select_target_venue;
         }
     }
-out:
     fe_ovl_803B9A84.track_select_shown_venue = (u32)vc;
 }
 
@@ -920,14 +919,14 @@ static PPRet t_venue_load(const PPArg *a) { RET0; (void)a; fe_track_venue_load()
 static PPRet t_venue_anim(const PPArg *a) { RET0; (void)a; fe_track_venue_anim(); return r; }
 static PPRet t_venue_draw(const PPArg *a) { RET0; (void)a; fe_track_venue_draw(); return r; }
 static PPRet t_light(const PPArg *a) { RET0; fe_track_light((s32)a[0].v.i); return r; }
-static const PPPortInfo tf_8038C5EC = { "fe_track_frame", 0x8038C5ECu, "", 'v', 32, t_frame, 'A' };
-static const PPPortInfo tf_8038BBB4 = { "fe_track_rows", 0x8038BBB4u, "", 'v', 32, t_rows, 'A' };
-static const PPPortInfo tf_8038AE50 = { "fe_track_snd_stop", 0x8038AE50u, "", 'v', 32, t_snd_stop, 'A' };
-static const PPPortInfo tf_8038B388 = { "fe_track_snd_release", 0x8038B388u, "", 'v', 32, t_snd_release, 'A' };
-static const PPPortInfo tf_8038AEB0 = { "fe_track_venue_load", 0x8038AEB0u, "", 'v', 32, t_venue_load, 'A' };
-static const PPPortInfo tf_8038B3EC = { "fe_track_venue_anim", 0x8038B3ECu, "", 'v', 32, t_venue_anim, 'A' };
-static const PPPortInfo tf_8038A820 = { "fe_track_venue_draw", 0x8038A820u, "", 'v', 32, t_venue_draw, 'A' };
-static const PPPortInfo tf_8038A634 = { "fe_track_light", 0x8038A634u, "i", 'v', 32, t_light, 'A' };
+static const PPPortInfo fe_track_frame_port = { "fe_track_frame", 0x8038C5ECu, "", 'v', 32, t_frame, 'A' };
+static const PPPortInfo fe_track_rows_port = { "fe_track_rows", 0x8038BBB4u, "", 'v', 32, t_rows, 'A' };
+static const PPPortInfo fe_track_snd_stop_port = { "fe_track_snd_stop", 0x8038AE50u, "", 'v', 32, t_snd_stop, 'A' };
+static const PPPortInfo fe_track_snd_release_port = { "fe_track_snd_release", 0x8038B388u, "", 'v', 32, t_snd_release, 'A' };
+static const PPPortInfo fe_track_venue_load_port = { "fe_track_venue_load", 0x8038AEB0u, "", 'v', 32, t_venue_load, 'A' };
+static const PPPortInfo fe_track_venue_anim_port = { "fe_track_venue_anim", 0x8038B3ECu, "", 'v', 32, t_venue_anim, 'A' };
+static const PPPortInfo fe_track_venue_draw_port = { "fe_track_venue_draw", 0x8038A820u, "", 'v', 32, t_venue_draw, 'A' };
+static const PPPortInfo fe_track_light_port = { "fe_track_light", 0x8038A634u, "i", 'v', 32, t_light, 'A' };
 const PPPortInfo *const fe10_trackframe_entries[] = {
-    &tf_8038C5EC, &tf_8038BBB4, &tf_8038AE50, &tf_8038B388, &tf_8038AEB0, &tf_8038B3EC, &tf_8038A820, &tf_8038A634, NULL
+    &fe_track_frame_port, &fe_track_rows_port, &fe_track_snd_stop_port, &fe_track_snd_release_port, &fe_track_venue_load_port, &fe_track_venue_anim_port, &fe_track_venue_draw_port, &fe_track_light_port, NULL
 };

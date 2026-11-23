@@ -36,7 +36,7 @@ extern s8 pp_blit_hide_set(Blit *blit, s32 value);                              
 extern void pp_UpdateBlit(Blit *spr);                                                /* hud/UpdateBlit.c */
 extern void pp_RenameBlit(Blit *blit, u32 name, s32 preserve);                       /* hud/RenameBlit.c */
 extern void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);   /* hud/MBOX_FindTexture_Err.c */
-extern void (title_pos_calc)(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *xy);   /* boot/title_pos_calc.c */
+extern void title_pos_calc(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *xy);   /* boot/title_pos_calc.c */
 extern u8 *pp_text_strcpy(u8 *destination, const u8 *source);                        /* frontend/text_strcpy.c */
 extern void pp_text_depth_set(f32 value);                                            /* frontend/text_depth_set.c */
 extern s32 pp_font_size_set(s32 sel);                                                /* frontend/font_size_set.c */
@@ -45,9 +45,9 @@ extern void pp_text_draw(s16 x, s16 y, const u8 *object);                       
 extern s16 pp_text_center_x(const u8 *str, s16 x);                                   /* audio/text_center_x.c */
 extern s16 pp_text_line_height(void);                                                /* frontend/text_line_height.c */
 extern void pp_text_mode_set(u32 first, u32 second);                                 /* frontend/text_mode_set.c */
-extern void (screen_fade_set)(f32 amount);                                           /* render/screen_fade_set.c */
+extern void screen_fade_set(f32 amount);                                           /* render/screen_fade_set.c */
 extern void pp_text_shadow_set(u32 first, u32 second);                               /* frontend/text_shadow_set.c */
-extern void (screen_dim_curve_set)(f32 value);                                       /* render/screen_dim_curve_set.c */
+extern void screen_dim_curve_set(f32 value);                                       /* render/screen_dim_curve_set.c */
 extern void pp_text_draw_fitted(s16 x, s16 y, s16 max_width, const u8 *src);         /* audio/text_draw_fitted.c */
 extern s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);              /* render/rdl_text_sprintf.c */
 
@@ -132,7 +132,7 @@ static void commit(Blit *e)
 /* screen position of a point (the player's view) in a local pair */
 static void project(s32 player, const f32 *node, s16 xy[2])
 {
-    (title_pos_calc)(player, node, NAT_AT(views, player).rot_0, NULL, xy);
+    title_pos_calc(player, node, NAT_AT(views, player).rot_0, NULL, xy);
 }
 
 static s32 half(s32 v)
@@ -167,7 +167,7 @@ static void set_mode(u32 first, u32 second)
 
 static void set_fade(f32 amount)
 {
-    (screen_fade_set)(amount);
+    screen_fade_set(amount);
 }
 
 static s32 line_height(void)
@@ -685,7 +685,7 @@ u32 fe_cd_names(Blit *e)
                             set_colour(1);
                         else
                             set_colour(0x16);
-                        (screen_dim_curve_set)(row->pos[2] - 10.0f);
+                        screen_dim_curve_set(row->pos[2] - 10.0f);
                         project(s3, row->pos, xy);
                         shift = f20 / car_select_row_layout[LAYOUT_FOCAL_LENGTH];
                         s2 = xy[1];
@@ -720,9 +720,9 @@ static PPRet t_bars(const PPArg *a) { RET0; r.i = fe_cd_bars((Blit *)nat_ptr(a[0
 static PPRet t_cells(const PPArg *a) { RET0; r.i = fe_cd_cells((Blit *)nat_ptr(a[0].v.i)); return r; }
 static PPRet t_labels(const PPArg *a) { RET0; r.i = fe_cd_labels((Blit *)nat_ptr(a[0].v.i)); return r; }
 static PPRet t_names(const PPArg *a) { RET0; r.i = fe_cd_names((Blit *)nat_ptr(a[0].v.i)); return r; }
-static const PPPortInfo cd_803A3A6C = { "fe_cd_colour", 0x803A3A6Cu, "i", 'i', 32, t_colour, 'A' };
-static const PPPortInfo cd_803A3DA4 = { "fe_cd_bars", 0x803A3DA4u, "i", 'i', 32, t_bars, 'A' };
-static const PPPortInfo cd_803A4134 = { "fe_cd_cells", 0x803A4134u, "i", 'i', 32, t_cells, 'A' };
-static const PPPortInfo cd_803A4340 = { "fe_cd_labels", 0x803A4340u, "i", 'i', 32, t_labels, 'A' };
-static const PPPortInfo cd_803A44FC = { "fe_cd_names", 0x803A44FCu, "i", 'i', 32, t_names, 'A' };
-const PPPortInfo *const fe10_cardraw_entries[] = { &cd_803A3A6C, &cd_803A3DA4, &cd_803A4134, &cd_803A4340, &cd_803A44FC, NULL };
+static const PPPortInfo fe_cd_colour_port = { "fe_cd_colour", 0x803A3A6Cu, "i", 'i', 32, t_colour, 'A' };
+static const PPPortInfo fe_cd_bars_port = { "fe_cd_bars", 0x803A3DA4u, "i", 'i', 32, t_bars, 'A' };
+static const PPPortInfo fe_cd_cells_port = { "fe_cd_cells", 0x803A4134u, "i", 'i', 32, t_cells, 'A' };
+static const PPPortInfo fe_cd_labels_port = { "fe_cd_labels", 0x803A4340u, "i", 'i', 32, t_labels, 'A' };
+static const PPPortInfo fe_cd_names_port = { "fe_cd_names", 0x803A44FCu, "i", 'i', 32, t_names, 'A' };
+const PPPortInfo *const fe10_cardraw_entries[] = { &fe_cd_colour_port, &fe_cd_bars_port, &fe_cd_cells_port, &fe_cd_labels_port, &fe_cd_names_port, NULL };
