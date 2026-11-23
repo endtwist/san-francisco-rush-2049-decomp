@@ -10,15 +10,12 @@
  *
  * ROM: 0x800B4E68 (328 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 void RemoveBlit(Blit *blit);
 void pp_profile_options_sync(ProfileRef *handle);
 void pp_ui_boxes_release_all(s32 arg0);
 
-void pp_pause_panel_clear(void);
 
 void pp_pause_panel_clear(void)
 {

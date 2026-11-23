@@ -7,7 +7,6 @@
  * ROM: 0x800B4200 (232 bytes)
  * Native: the font number and the two resource slots are text.font, text.font_slot and text.tex_slot of native/types.h; the resources are requested from the loader directly (bsp_resource_request).
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "frontend/text_native.h"
 

@@ -6,10 +6,7 @@
  *
  * ROM: 0x8008A148 (580 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_thunk.h"
 #include "native/nat_gfx2d.h"
 
 void pp_ui_palette_set(const u8 *img, s32 mode, s32 pal, s32 bank);

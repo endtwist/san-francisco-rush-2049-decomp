@@ -6,17 +6,13 @@
  * ROM: 0x800F1D04 (888 bytes)
  * Native: the name table is name_table[20] (13-byte names), the ages name_table_ages[20] and the score tables rank_ids[12].id[15] (heap_types.spec; native/rank_id.h); an index past a table is a fault (NAT_AT); the oldest-name search starts from entry 0 (the original left its result unset when no age was above 0, which the +1 on every age rules out).
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_idx.h"
 #include "native/rank_id.h"
-#include "rom_calls.h"
 s32 pp_strcmp(const u8 *s1, const u8 *s2);
 u8 *pp_strcpy(u8 *dest, const u8 *src);
 
-s16 pp_name_table_find_or_add(const u8 *name);
 
 /* The high-score name table: 20 names of 13 bytes (name_table), the age of each (name_table_ages), and the score tables that refer to a name by
  * its index (rank_ids[track].id[15], none: the -1 value). The strcmp / strcpy callees are the native libc functions. */

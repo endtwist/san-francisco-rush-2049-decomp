@@ -6,12 +6,9 @@
  * ROM: 0x800B65B4 (232 bytes)
  * Native: the depth is text_depth.depth, bit 0x10 of the text flag word is text.flags (native/types.h). The call to ui_prim_depth_set stays a registry call.
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "rom_calls.h"
 void pp_ui_prim_depth_set(u16 depth);
 
-void pp_text_depth_set(f32 value);
 
 void pp_text_depth_set(f32 value)
 {

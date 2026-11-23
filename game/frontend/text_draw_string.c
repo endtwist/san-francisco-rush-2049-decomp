@@ -9,13 +9,10 @@
  * `const u8 *` into a window of the bytes at its N64 address, handed on to the callees through the address map. The 256-byte frame buffer of the original (the
  * strcpy / strncpy target that nothing reads again) is a local array at its frame address.
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "native/nat_buf.h"
 #include "native/nat_text.h"
-#include "rom_calls.h"
 #include "frontend/text_native.h"
 #include "native/nat_lock_ids.h"
 u8 *pp_strcpy(u8 *dest, const u8 *src);                  /* libc/strcpy.c */

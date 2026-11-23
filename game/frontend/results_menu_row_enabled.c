@@ -5,10 +5,8 @@
  *
  * ROM: 0x800F84B0 (204 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 
-s32 pp_results_menu_row_enabled(s32 row);
 
 s32 pp_results_menu_row_enabled(s32 row)
 {

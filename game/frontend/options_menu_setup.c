@@ -11,12 +11,9 @@
  * the NlTexture of a name for the texture words, the descriptor for the blit chain; the error word of MBOX_FindTexture_Err is a local. The word at 0x8015690C
  * (the pad of player 0) has no member of its own in the model: its bytes are effect_objs[98].pos[1] (the effect pool's last elements run over it), read as the s32 they are.
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_host.h"
 #include "native/nat_bounds.h"
-#include "audio/nat_frame.h"
 void pp_view_records_reset_all(void);
 void pp_options_title_box_place(void);
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
@@ -30,7 +27,6 @@ UiBox * pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, 
 static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };   /* the 3x3 identity the ROM keeps at 0x8011418C */
 s32 pp_text_font_set(s32 selection);
 
-void pp_options_menu_setup(void);
 s16 pp_text_line_height(void);
 void pp_view_frame_quads_create(void);
 void mat3_scale(const f32 (*src)[3], f32 (*dst)[3], f32 scale);

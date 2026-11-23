@@ -15,9 +15,7 @@
  * Blit chain made from the descriptor results_blit. The text, blit, box and deadline calls are direct; the text lock is the host lock. A player index
  * or player count outside the tables is a fault (the original read and wrote the neighbouring words).
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_idx.h"
 #include "native/nat_str.h"
 #include "native/nat_locks.h"
@@ -30,7 +28,6 @@ s16 pp_text_line_height(void);
 void pp_results_standings_text(void);
 void pp_results_boxes_free(void);
 UiBox * pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
-s32 pp_text_font_set(s32 selection);
 void pp_ghost_record_match(s32 idx);
 
 /* the box rectangles table has four player counts of four rectangles */
@@ -78,7 +75,6 @@ static UiBox *title_box_make(const u8 *obj)
     return box_create(0x98 - half, 6, half + 0xA8, line + 0xE, 0xB0u);
 }
 
-void pp_results_screen_mode_set(s32 mode);
 
 void pp_results_screen_mode_set(s32 mode)
 {

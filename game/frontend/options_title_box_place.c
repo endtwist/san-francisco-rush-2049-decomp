@@ -7,11 +7,8 @@
  * ROM: 0x800DA174 (332 bytes)
  * Native: the 68-byte frame buffer is a local array (nat_frame_local); the strings are `const u8 *` of the language table (native/nat_str.h) passed on to the text callees; the box is options_menu.title_box (a UI box record).
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_host.h"
-#include "native/nat_buf.h"
 #include "native/nat_str.h"
 #include "render/rdl_text.h"
 UiBox * pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
@@ -21,7 +18,6 @@ s32 pp_text_width(const u8 *str, s16 maxlen);
 s32 pp_text_font_set(s32 selection);
 s16 pp_text_line_height(void);
 
-void pp_options_title_box_place(void);
 s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
 
 void pp_options_title_box_place(void)

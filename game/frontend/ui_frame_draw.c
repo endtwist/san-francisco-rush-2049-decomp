@@ -13,9 +13,7 @@
  * flag 0x80 is set holds a draw function (BlitFn, the member `draw` of the texture pointer) and its blit (the palette pointer) instead of an image.
  */
 #include <string.h>
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_idx.h"
 #include "native/nat_gbi.h"
@@ -25,7 +23,6 @@
 #include "native/loaders/nl_objs.h"
 
 
-void ui_frame_draw(s32 arg0);
 
 GfxCmd *scene_emit_first;   /* the span of the main display list the scenes of this frame wrote (nat_scene_emit.h) */
 GfxCmd *scene_emit_last;

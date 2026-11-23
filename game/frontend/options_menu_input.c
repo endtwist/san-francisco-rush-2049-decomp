@@ -7,12 +7,9 @@
  *
  * ROM: 0x800DB1E0 (1400 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_language.h"
-#include "native/nat.h"
 #include "native/nat_idx.h"
-#include "rom_calls.h"
 #include "modes/modes.h"
 void pp_lang_update(void);
 void pp_options_menu_leave(void);
@@ -24,7 +21,6 @@ void pp_pause_panel_setup(s32 kind);
 
 #define MODE_ATTRACT_MASK 0x7C03FFFEu   /* the game states that run the options menu from the attract demo */
 
-void pp_options_menu_input(void);
 void pp_menu_input_sound_leftright(s32 input);   /* audio/menu_input_sound_leftright.c */
 void pp_options_title_box_place(void);           /* options_title_box_place.c */
 

@@ -10,16 +10,12 @@
  * height words); the strings are entries of the menu strings (lang_text.strings with the header halfwords 0x20 / 0x22 / 0x26, nat_be16 / nat_be32) and of lang_text.strs; the two text buffers (the clipped name,
  * 16 bytes, and the line, 84 bytes) are local arrays at their frame addresses (nat_frame_local); game_results_exit is called directly at the switch (NAT_CALL).
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_host.h"
-#include "native/nat_buf.h"
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"
 #include "native/nat_stage.h"
 #include "render/rdl_text.h"
-#include "rom_calls.h"
 void pp_text_draw_wrapped(s16 x, s16 y, s16 width, s16 height, s16 page, s16 skip_lines, u8 *str);
 
 void pp_text_color_set(s32 mode);
@@ -27,7 +23,6 @@ s32 pp_text_font_set(s32 selection);
 void pp_text_depth_set(f32 value);
 s16 pp_text_line_height(void);
 
-s32 pp_results_player_panel_anim(Blit *blt);
 s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
 void pp_text_ellipsize_to_width(u8 *dst, const u8 *src, s16 maxWidth);
 void pp_game_results_exit(s32 arg);

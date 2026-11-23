@@ -9,9 +9,7 @@
  * object the player's handle names (ProfileRef.slot->name, as results_standings_text); the colour of a cell box (4 bytes), the name buffer (204 bytes) and the number buffer (40 bytes)
  * are locals. The string stunt_drone_name and the formats fmt_stunt_score / fmt_stunt_best are ROM strings of the model; the header texts are entries of the language table.
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_host.h"
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"
@@ -22,7 +20,6 @@ s32 pp_text_font_set(s32 selection);
 void pp_text_color_set(s32 mode);
 void pp_text_depth_set(f32 value);
 
-void pp_results_standings_stunt_draw(void);
 s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
 void pp_results_cell_box_draw(s32 x, s32 width, const u8 *color, s32 y, s32 height);   /* frontend/results_cell_box_draw.c */
 void pp_text_ellipsize_to_width(u8 *dst, const u8 *src, s16 maxWidth);                  /* race/text_ellipsize_to_width.c */

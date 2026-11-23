@@ -8,13 +8,9 @@
  * Native: the font metrics are the loader's NlFontMetrics that text_font_tables_refresh (a callee, still called) leaves installed in text.bank (native/nat_font.h; the kerning
  * rows are the glyph's `image` words, nat_font_kern_row); the string is a `const u8 *` into a window of the bytes at its N64 address (native/nat_buf.h, built by the thunk).
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_font.h"
-#include "native/nat_buf.h"
-#include "rom_calls.h"
 #include "frontend/text_native.h"
 
 s32 pp_text_width(const u8 *str, s16 maxlen)

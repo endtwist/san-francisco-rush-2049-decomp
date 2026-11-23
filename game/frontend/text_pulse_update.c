@@ -6,10 +6,8 @@
  * ROM: 0x800947F0 (152 bytes)
  * Native: the phase text_pulse_phase, the amount text_pulse and the frame time tick_dt are globals of native/types.h; the intermediate stores of the amount are one local.
  */
-#include "pp_rt.h"
 #include "native/types.h"
 
-void pp_text_pulse_update(void);
 
 void pp_text_pulse_update(void)
 {

@@ -17,15 +17,12 @@
  * dc-direct: snd_cmd_alloc=audio/snd_cmd_alloc.c
  * dc-inline: ROM: 0x80007C68, memcmp
  */
-#include "pp_rt.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_stage.h"
 #include "native/nat_locks.h"
 #include "native/profile_types.h"
-#include "native/nat_thunk.h"
 #include "native/nat_profile_view.h"
 #include "modes/modes.h"
 void pp_results_stats_commit_by_mode(void);
@@ -39,7 +36,6 @@ void pp_circuit_code_pack(u8 *values, f32 time);
 void pp_name_entry_init(void);
 void controller_and_player_input_clear(void);
 void pp_results_boxes_free(void);
-void pp_results_flow_update(void);
 
 _Static_assert(sizeof(UnlockTrackRow) == sizeof(unlock_tracks[0]), "snapshot row of the track unlocks");
 

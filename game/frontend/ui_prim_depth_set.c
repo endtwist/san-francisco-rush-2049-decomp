@@ -6,13 +6,10 @@
  *
  * ROM: 0x8008A644 (96 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_gfx2d.h"
-#include "rom_calls.h"
 #include "frontend/text_native.h"
 
-void pp_ui_prim_depth_set(u16 depth);
 
 void pp_ui_prim_depth_set(u16 depth)
 {

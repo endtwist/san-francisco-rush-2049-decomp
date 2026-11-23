@@ -7,17 +7,13 @@
  * Native: the flag is title_notice_layout_flag, the alignment words are justify / justify_v, the lock is ghost_port_status[4]; the strings are the language table entries 32 and 33
  * (native/nat_str.h) and the static title text title_text (the 12 bytes at title_text).
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_str.h"
-#include "rom_calls.h"
 #include "frontend/text_native.h"
 void pp_text_draw_wrapped(s16 x, s16 y, s16 width, s16 height, s16 page, s16 skip_lines, u8 *str);
 
 #undef title_text_draw /* rom_calls.h: the registry call macro of this function */
 
-s32 pp_title_text_draw(s32 arg0);
 
 s32 pp_title_text_draw(s32 arg0)
 {

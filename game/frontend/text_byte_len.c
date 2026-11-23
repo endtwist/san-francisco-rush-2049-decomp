@@ -6,9 +6,7 @@
  * ROM: 0x800B66B0 (152 bytes)
  * Native: the string is a `const u8 *` into a contiguous window of the bytes at its N64 address (native/nat_buf.h, built by the thunk and zero-padded so that an unterminated window ends the loops).
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat_buf.h"
 
 s32 pp_text_byte_len(const u8 *str, s16 max);
 

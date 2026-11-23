@@ -8,19 +8,15 @@
  * Native: the font selection the original inlined is text_font_set (nat_font_set_locked); the row labels are `const u8 *`
  * from the language string tables (native/nat_str.h) passed to text_width.
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_str.h"
 #include "native/nat_locks.h"
-#include "rom_calls.h"
 s16 pp_text_line_height(void);
 UiBox * pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
 void pp_ui_boxes_release_all(s32 arg0);
 s32 pp_results_menu_row_enabled(s32 row);
 s32 pp_text_width(const u8 *str, s16 maxlen);
 
-void pp_results_menu_boxes_set(s32 mode);
 
 void pp_results_menu_boxes_set(s32 mode)
 {

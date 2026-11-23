@@ -5,12 +5,8 @@
  *
  * ROM: 0x8008A46C (472 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_thunk.h"
 #include "native/nat_gfx2d.h"
-#include "rom_calls.h"
 #include "frontend/text_native.h"
 
 void pp_ui_fill_rect(s32 x0, s32 y0, s32 x1, s32 y1, const u8 *color);

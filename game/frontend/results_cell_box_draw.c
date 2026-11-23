@@ -6,10 +6,7 @@
  *
  * ROM: 0x80100D5C (252 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_thunk.h"
 #include "native/nat_gfx2d.h"
 
 void pp_results_cell_box_draw(s32 x, s32 width, const u8 *color, s32 y, s32 height);

@@ -10,9 +10,7 @@
  * times of the records are rank_ids[group].id[] / rank_weights[group].weight[], a name is a string pointer (a row of name_table, an entry of
  * the table of random names, or the name inside the profile slot a player handle names; the id of such a record is the handle itself, native/rank_id.h), the time is formatted by the text sprintf into the row ("%01d:%02d.%03d" in both cases).
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_host.h"
 #include "native/nat_bounds.h"
 #include "native/nat_idx.h"
@@ -42,7 +40,6 @@ static u32 w2_f2u(f32 x)
 
 static u32 w2_rand(u32 s) { return s * 0x41C64E6Du + 0x3039u; }
 
-void pp_results_standings_text(void);
 
 /* results_standings_text @ 0x800F0914: hand decompiled (wave2/loop) */
 void pp_results_standings_text(void)

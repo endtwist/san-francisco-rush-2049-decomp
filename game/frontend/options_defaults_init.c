@@ -7,18 +7,15 @@
  * ROM: 0x800DE45C (1020 bytes)
  * Native: the 41 option bytes are the members of `options` in offset order (the bytes no session touched are extension members; byte 17 is the global language_chosen); the other variables are the state members of their addresses; the defaults come from option_default_get, one callee call per byte in order.
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_none.h"
 #include "native/nat_language.h"
-#include "rom_calls.h"
 #include "audio/snd_listener.h"
 s8 pp_option_default_get(s32 selector);
 void pp_controls_map_apply(s32 mode);
 void pp_snd_cmd_music_fade_post(s32 arg0);
 void pp_snd_master_volume_queue(f32 blend, f32 amount, s32 first, s32 second);
 
-void pp_options_defaults_init(void);
 
 /* The 41 option bytes (0x80146108) are the members of `options`, in offset order; the defaults come from the callee option_default_get, one
  * call per byte in order. The other game variables are the model's members of those addresses (heap_types.spec adds the option bytes no session

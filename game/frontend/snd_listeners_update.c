@@ -8,14 +8,11 @@
  * Native: the player records, the car records and the view records are players[], cars[] and views[] of native/types.h; the vectors go to the callee
  * as float triples (the listener node's own four vectors). The record count of players[] in the model is 2: the loop bound is checked against it.
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_none.h"
-#include "rom_calls.h"
 #include "audio/snd_listener.h"
 
-void pp_snd_listeners_update(void);
 void pp_snd_listener_vectors_set(f32 (*node_vectors)[3], const f32 *a, const f32 *b, const f32 *c, const f32 *d);   /* snd_listener_vectors_set.c */
 
 #include <assert.h>

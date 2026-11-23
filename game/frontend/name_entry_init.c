@@ -10,14 +10,11 @@
  *
  * ROM: 0x800F2888 (416 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_lib.h"
 #include "native/rank_id.h"
 
-void pp_name_entry_init(void);
 u8 *pp_strcpy(u8 *dest, const u8 *src);
 
 void pp_name_entry_init(void)

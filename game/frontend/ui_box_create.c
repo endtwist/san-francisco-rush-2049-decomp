@@ -6,11 +6,9 @@
  *
  * ROM: 0x800B3B4C (448 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
 #include "hud/blit_native.h"
 
 UiBox *ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, BlitFn anim, s32 word44, s32 own);

@@ -12,11 +12,9 @@
  * take typed pointers. The position a row had before the frame moves it is the local old_y. The colour word of the rows is the local `color` (alpha in its low byte),
  * copied into the scene nodes' colour word.
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "native/loaders/nl_objs.h"
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
 #undef scene_node_hide
 void scene_node_hide(s32 node, s32 mode, u32 views);
@@ -28,7 +26,6 @@ void mat3_turn_z(f32 angle, f32 (*uv)[3]);
 void pp_scene_node_tex_set(s16 node_index, NlTexture *tex, s32 word);
 
 static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };   /* the 3x3 identity the ROM keeps at 0x8011418C */
-void pp_options_menu_anim(void);
 
 /* NOTE: string "BUTTON": 4 copies in the image; the retail code of options_menu_anim addresses 0x80121058 */
 

@@ -6,7 +6,6 @@
  * ROM: 0x800BEA3C (28 bytes)
  * Native: the two colours arrive as words and are the globals text_shadow.shadow_color_a / shadow_color_b (the frame copy of the original is gone).
  */
-#include "pp_rt.h"
 #include "native/types.h"
 
 void pp_text_shadow_set(u32 first, u32 second);

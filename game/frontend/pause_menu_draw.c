@@ -8,21 +8,16 @@
  * Native: the blit is a `Blit *` (hide at +0x1A); the lines are the entries from index +1 of the table the header halfword +0x70 names in lang_text.strings
  * (native/nat_str.h); the selection is menurow; the lock is ghost_port_status[4].
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_str.h"
 #include "native/nat_locks.h"
-#include "rom_calls.h"
 s16 pp_text_line_height(void);
 void pp_text_draw(s16 x, s16 y, const u8 *object);
 s32 pp_text_width(const u8 *str, s16 maxlen);
 void pp_UpdateBlit(Blit *spr);
-s32 pp_text_font_set(s32 selection);
 void pp_text_depth_set(f32 value);
 void pp_text_color_set(s32 mode);
 
-s32 pp_pause_menu_draw(Blit *blt);
 
 s32 pp_pause_menu_draw(Blit *blt)
 {

@@ -6,11 +6,8 @@
  *
  * ROM: 0x8010A7A4 (300 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_idx.h"
-#include "rom_calls.h"
 void pp_text_color_set(s32 mode);
 void pp_text_draw(s16 x, s16 y, const u8 *object);
 

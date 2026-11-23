@@ -6,13 +6,10 @@
  *
  * ROM: 0x800F1114 (252 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_idx.h"
-#include "rom_calls.h"
 void pp_ui_box_release(UiBox *box);
 
-void pp_results_boxes_free(void);
 
 void pp_results_boxes_free(void)
 {

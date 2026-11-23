@@ -6,11 +6,9 @@
  * ROM: 0x800DD45C (80 bytes)
  * Native: the 88-byte player record of arr_80153FD8 holds two 44-byte slots: slot 0 is the generated member mode_vj_mode, slot 1 the extension member slot1_mode (heap_types.spec). A player outside the four records is a fault (NAT_AT).
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_bounds.h"
 
-void pp_prompt_box_mode_clear(s32 arg0);
 
 void pp_prompt_box_mode_clear(s32 arg0)
 {

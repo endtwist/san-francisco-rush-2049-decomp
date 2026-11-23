@@ -8,11 +8,9 @@
  * ROM: 0x80092E2C (436 bytes)
  * Native: the bank table is model_tabs[i] (record table address and count) and lang.language the bank count; the name arrives as `u8 *` into a window of its bytes (native/nat_buf.h), the search key is a local array; strncpy is the native libc function; the bank's records are the loader's NlModel array and the search is nat_table_search (the bsearch callee's steps on record indexes, the 15-character name compare on NlModel.name and the word after it). A bank outside the 64 is a fault (NAT_AT).
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "native/nat_buf.h"
 #include "native/loaders/nl_objs.h"
 #include "native/nat_search.h"
 u8 *pp_strncpy(u8 *dest, const u8 *src, u32 n);

@@ -9,12 +9,9 @@
  * Native: the pulsing flag, the amount, the two shadow words and the colour table are the globals text_pulse_started, text_pulse, text_shadow and text_colors[22] of
  * native/types.h. A colour word is big-endian: red is the top byte. The callback address passed to frame_callback_add stays a ROM address until that function takes a function pointer.
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "rom_calls.h"
 #include "frontend/text_native.h"
 
-void pp_text_color_set(s32 mode);
 
 #include <assert.h>
 void pp_set_text_rgba(u8 a, u8 b, u8 c, u8 d);

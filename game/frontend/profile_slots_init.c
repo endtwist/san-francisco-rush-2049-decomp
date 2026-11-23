@@ -11,7 +11,6 @@
  * holds one pointer to each); profile_init is called on the profile reference, the slot names are formatted and copied by the host sprintf / strcpy on the name arrays, and the records
  * (made zeroed by the allocator) are cleared member by member.
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_idx.h"
@@ -20,7 +19,6 @@ u32 pp_heap_alloc(Heap *heap, u32 size);
 void pp_profile_init(ProfileRef *h);
 void pp_heap_block_use_count_adjust(void *payload, s32 decrement);   /* audio/heap_block_use_count_adjust.c: the payload of the block */
 
-void pp_profile_slots_init(void);
 
 #define RECORD_SIZE 44u
 #define SLOT_TABLE_SIZE 40

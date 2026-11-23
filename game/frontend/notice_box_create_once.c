@@ -6,17 +6,13 @@
  *
  * ROM: 0x8010E8B4 (340 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_idx.h"
 #include "native/nat_locks.h"
-#include "rom_calls.h"
 s16 pp_text_line_height(void);
 void pp_video_options_title_box_set(void);
-s32 pp_text_font_set(s32 selection);
 UiBox * pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
 
-s32 pp_notice_box_create_once(s32 arg0);
 
 s32 pp_notice_box_create_once(s32 arg0)
 {

@@ -6,9 +6,7 @@
  * ROM: 0x800B6748 (64 bytes)
  * Native: the record members arrive as typed pointers (the colour is a big-endian word, red in the top byte), resolved by the thunk through the address map.
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 void pp_text_style_defaults(u32 *rgba, f32 *amount, s16 *x, s16 *y, s8 *bank, s8 *mode, s8 *variant);
 

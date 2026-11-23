@@ -6,13 +6,10 @@
  * ROM: 0x800B3F50 (84 bytes)
  * Native: the font metrics are the loader's NlFontMetrics reached through text.bank, a pointer of the model (native/nat_font.h); the refresh helper of the original is nat_text_font_tables_refresh without its force branch (every caller passes 0).
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_font.h"
 
-s16 pp_text_line_height(void);
 
 /* The line height of the current font: header bytes b2 and b3 of the font metrics plus the line gap. */
 s16 pp_text_line_height(void)

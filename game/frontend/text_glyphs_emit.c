@@ -8,14 +8,9 @@
  * Native: the font metrics are the loader's NlFontMetrics that text_font_tables_refresh (a callee, still called) leaves installed in text.bank (native/nat_font.h, as
  * text_width); the glyph pages are the texture pointers text.page_tex[]; the string is a `const u8 *` into a window of the bytes at its N64 address (native/nat_buf.h).
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_font.h"
-#include "native/nat_buf.h"
-#include "native/loaders/nl_objs.h"
-#include "rom_calls.h"
 #include "frontend/text_native.h"
 void pp_draw_tex_rect(s32 x, s32 y, s32 right, s32 bottom, s32 s, s32 t);
 void pp_ui_clip_rect_set(s32 arg0, s32 arg1, s32 arg2, s32 arg3);

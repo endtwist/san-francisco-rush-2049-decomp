@@ -5,14 +5,12 @@
  *
  * ROM: 0x800DA0BC (184 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 void RemoveBlit(Blit *blit);
 void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
 void pp_view_frame_quads_free(void);
 void pp_ui_boxes_release_all(s32 arg0);
 
-void pp_options_menu_leave(void);
 
 void pp_options_menu_leave(void)
 {

@@ -5,11 +5,7 @@
  *
  * ROM: 0x800B39BC (400 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_thunk.h"
-#include "rom_calls.h"
 #include "hud/blit_native.h"
 
 /* Moves a UI box record (as ui_box_create makes it): the five blits that draw it are the four edges and the fill, parts[0] .. parts[4]. */

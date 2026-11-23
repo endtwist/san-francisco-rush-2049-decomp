@@ -7,12 +7,9 @@
  * ROM: 0x800FC9F8 (1016 bytes)
  * Native: the point lists, the size record, the velocity rows and the done flags are typed state (heap_types.spec); the thunk makes the list and size record objects (the root pointers are not followed by the importer); more than 4 points in a list (the record holds four) or a player count outside 1..4 is a fault (NAT_AT).
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 
-void pp_screen_point_lists_scroll(void);
 
 /* The four point lists of the screen background (point_lists[slot].list: a count and 20-byte points whose first two halfwords are x and y), the
  * screen size record (point_scroll_dims.dims), the per-player-count velocity rows (scroll_points: 4 rows per player count, dx / dy and the

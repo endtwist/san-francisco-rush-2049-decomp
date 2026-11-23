@@ -7,10 +7,7 @@
  *
  * dc-vary: 80116514=3F32B8C2; 80116514=401C61AA; 80116554=3F32B8C2; 80116554=401C61AA; 80116594=3F32B8C2; 80116594=401C61AA; 801165D4=3F32B8C2; 801165D4=401C61AA; 80116614=3F32B8C2; 80116614=401C61AA; 80116654=3F32B8C2; 80116654=401C61AA; 80116694=3F32B8C2; 80116694=401C61AA; 801166D4=3F32B8C2; 801166D4=401C61AA; 80116714=3F32B8C2; 80116714=401C61AA; 80116754=3F32B8C2; 80116754=401C61AA; 80116794=3F32B8C2; 80116794=401C61AA; 801167D4=3F32B8C2; 801167D4=401C61AA; 80116814=3F32B8C2; 80116814=401C61AA; 80116854=3F32B8C2; 80116854=401C61AA
  */
-#include "pp_rt.h"
-#include "rom_calls.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_language.h"
 #include "native/nat_str.h"
@@ -22,12 +19,10 @@ s32 pp_text_width(const u8 *str, s16 maxlen);
 void screen_fade_set(f32 amount);
 void pp_options_row_draw(s32 index, s32 x, s32 y, const char *label, const char *value);
 void pp_view_records_reset_all(void);
-s32 pp_text_font_set(s32 selection);
 void pp_text_depth_set(f32 value);
 void pp_text_color_set(s32 mode);
 void pp_text_shadow_set(u32 first, u32 second);
 
-void pp_options_hud_list_draw(void);
 void (title_pos_calc)(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *xy);
 
 /* the first view record is the projection title_pos_calc takes: nine matrix floats and the position, contiguous */

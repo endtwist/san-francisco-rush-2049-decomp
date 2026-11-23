@@ -7,9 +7,7 @@
  *
  * ROM: 0x800F87A0 (968 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_locks.h"
 void RemoveBlit(Blit *blit);
 void track_data_release(s32 arg0);
@@ -24,7 +22,6 @@ void pp_menu_input_sound_play(s32 arg0);
 void pp_results_menu_boxes_set(s32 mode);
 s32 pp_results_menu_row_enabled(s32 row);
 
-void pp_results_menu_input(void);
 
 /* posts a command block of the given kind to the sound thread's queue */
 static void post_sound_command(u8 kind)

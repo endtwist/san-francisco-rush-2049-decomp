@@ -13,9 +13,7 @@
  *
  * ROM: 0x800DE20C (584 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_idx.h"
 #include "native/nat_thunk.h"
 void pp_frame_submit_and_poll_inputs(void);

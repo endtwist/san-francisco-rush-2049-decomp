@@ -6,11 +6,9 @@
  *
  * ROM: 0x800F7F3C (1396 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_idx.h"
 
-void pp_results_sort(void);
 
 /* the sort key of a player: a function of the car slot the player drives */
 typedef s32 (*SortKey)(s16 slot);

@@ -6,7 +6,6 @@
  * ROM: 0x800B669C (20 bytes)
  * Native: the two justification words are the globals justify and justify_v of native/types.h.
  */
-#include "pp_rt.h"
 #include "native/types.h"
 
 void pp_text_mode_set(u32 first, u32 second);

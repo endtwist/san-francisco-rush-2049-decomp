@@ -8,7 +8,6 @@
  * node handle -1. The sources are typed vector pointers. The lock is the host sound command lock of nat_host.c (nat_snd_lock_take / nat_snd_lock_give); the ROM's hook on the node
  * (node_hook_noop, 8 bytes: jr ra) has no effect and is not called.
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_host.h"

@@ -10,17 +10,13 @@
  *
  * ROM: 0x800DC99C (820 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "native/nat_thunk.h"
 #include "native/nat_locks.h"
-#include "rom_calls.h"
 void pp_text_draw(s16 x, s16 y, const u8 *object);
 void pp_text_draw_wrapped(s16 x, s16 y, s16 width, s16 height, s16 page, s16 skip_lines, u8 *str);
 
-s32 pp_text_font_set(s32 selection);
 void pp_text_color_set(s32 mode);
 s16 pp_text_line_height(void);
 

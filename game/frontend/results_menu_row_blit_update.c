@@ -11,7 +11,6 @@
  * 24-byte records for one to four players, heap_types.spec), the enable bytes player_board_marks[].on, the control kinds ctrl_config[].values, the per-player byte
  * player_board_active; title_pos_calc is the native function (replayed from the call log under the harness, nat_stage.h), the blit callees take the Blit. A table indexed `player * stride + row` keeps its flat index (a row past the player's part reads the next one, as in the original).
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
@@ -20,7 +19,6 @@ void pp_UpdateBlit(Blit *spr);
 void pp_RenameBlit(Blit *blit, const u8 *name, s32 preserve);
 void stat_race_update(Blit *blt, s32 index, s32 hSize, s32 vSize);
 
-s32 pp_results_menu_row_blit_update(Blit *blit);
 void title_pos_calc(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *xy);
 
 /* the first view record of a player is the projection title_pos_calc takes: nine matrix floats and the position, contiguous */

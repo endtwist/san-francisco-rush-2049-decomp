@@ -6,7 +6,6 @@
  * ROM: 0x800B7360 (132 bytes)
  * Native: the stored colour is the big-endian word text.color (r in the top byte); the cleared word at 0x8012E6D0 is ui_palette_img (native/types.h).
  */
-#include "pp_rt.h"
 #include "native/types.h"
 
 void pp_set_text_rgba(u8 a, u8 b, u8 c, u8 d);

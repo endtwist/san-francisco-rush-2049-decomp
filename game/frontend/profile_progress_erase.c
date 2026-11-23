@@ -12,9 +12,7 @@
  *
  * ROM: 0x800CD544 (412 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_profile_blk.h"
 void pp_pak_note_image_release(PakImageObj *obj);   /* objects/pak_note_image_release.c */
 void pp_records_remove_owner(const void *owner);
@@ -22,7 +20,6 @@ s32 pp_pak_port_flush(s32 index, s32 mode);
 s32 pp_profile_load(ProfileRef *h);
 s32 pak_note_flush_locked(PakNoteHandle *h, s32 mode);
 
-s32 pp_profile_progress_erase(ProfileRef *arg0);
 void pp_pak_note_mark_dirty(PakNoteHandle *h, const void *range, u32 size);   /* save/pak_note_mark_dirty.c */
 
 s32 pp_profile_progress_erase(ProfileRef *arg0)

@@ -11,7 +11,6 @@
  * of the menu-asset table (lang_text.strings with the header halfwords +0x36 and +0x6E); the rank format is the static string fmt_place. The three buffers
  * (one glyph with its terminator, the rank text, the ellipsized name) are local arrays.
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
@@ -27,9 +26,7 @@ void hs_entry_draw(s32 p);    /* frontend/fe10_ptend.c: the high-score name entr
 void pp_ghost_save_draw(void);
 void pp_text_depth_set(f32 value);
 void pp_text_color_set(s32 mode);
-s32 pp_text_font_set(s32 selection);
 
-s32 pp_postrace_screen_draw(s32 arg0);
 
 #define COLOR(c) pp_text_color_set(c)
 #define DRAW(x, y, s) pp_text_draw((s16)(x), (s16)(y), s)

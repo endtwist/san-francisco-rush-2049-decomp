@@ -6,9 +6,7 @@
  *
  * ROM: 0x800F64D4 (976 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_idx.h"
 #include "native/nat_stage.h"
 void pp_ui_box_release(UiBox *box);
@@ -27,7 +25,6 @@ void pp_GetHighScoreName(s32 player);
 void pp_menu_input_sound_play(s32 arg0);
 void pp_pak_note_scan(u32 a0, u32 a1);
 
-void pp_results_screen_step(void);
 s32 pak_ghost_save(s32 port, default_car_t *profile, PakEntrySlot *slot, s32 discard);   /* save/pak_ghost_save.c */
 
 void pp_results_screen_step(void)

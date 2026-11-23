@@ -9,16 +9,12 @@
  * options_menu_rows[].enabled, the scroll window is options_list, the language is nat_language_get(). The format string 0x80121018 is the ROM string "CONTROLLER %d %s", handed
  * to the text sprintf callee as its address.
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_host.h"
-#include "native/nat_buf.h"
 #include "native/nat_bounds.h"
 #include "native/nat_language.h"
 #include "native/nat_str.h"
 #include "render/rdl_text.h"
-#include "rom_calls.h"
 void pp_options_hud_list_draw(void);
 
 s32 pp_text_font_set(s32 selection);
@@ -28,7 +24,6 @@ s16 pp_text_line_height(void);
 void pp_text_shadow_set(u32 first, u32 second);
 void (screen_fade_set)(f32 amount);
 
-s32 pp_options_screen_draw(u32 state);
 void pp_options_row_draw(s32 index, s32 x, s32 y, const char *label, const char *value);
 void pp_text_draw(s16 x, s16 y, const u8 *object);
 s32 pp_text_width(const u8 *str, s16 maxlen);
