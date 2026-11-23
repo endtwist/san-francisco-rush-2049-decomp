@@ -4,21 +4,21 @@
  *
  * For every human player (num_humans) and for both stat sets (the saved
  * profile's record for the current track and a second table at
- * 0x80150F88): if the player's model record is flagged eligible (+239) the
+ * the session table): if the player's model record is flagged eligible (+239) the
  * race time (+240) is inserted into the five-entry ascending best-time
  * list (a zero entry counts as empty); for the second set the matching
- * rank-holder bytes (0x80151AC0) and handle table (0x80151690) are shifted
+ * rank-holder bytes and handle table are shifted
  * and updated too. It then adds to the set's counters: races, updates,
- * lap-sample count and sum (0x80144018 / 0x80149A78 per player) and the
+ * lap-sample count and sum (per player) and the
  * distance driven (model+264 / 528). Finally profile_stats_commit is
  * called with the player's handle. The track index (track_index) is
- * offset by 6 when 0x80152570 is set, and the commit argument by 19.
+ * offset by 6 when the high flag (hhigh) is set, and the commit argument by 19.
  * The name is the original's; the code does not assign drones.
  *
  * Native: the player's profile is players[i].handle_48 -> default_car entry -> ProfileSlot -> ProfileData -> ProfileBlock (the note image,
  * native/nat_profile_blk.h: the track's record is the 96 big-endian bytes at +140 + 96 * table, read into a RankWeights (the model's record of
- * the session table at 0x80150F88: the five best times are weight[10 .. 14]), updated and written back); the session table is rank_weights[]
- * (twelve records). One update routine serves both; the second set also shifts the rank holders: the player bytes at 0x80151AC0 + 10 + k
+ * the session table: the five best times are weight[10 .. 14]), updated and written back); the session table is rank_weights[]
+ * (twelve records). One update routine serves both; the second set also shifts the rank holders: the player bytes places[2].slot[k] (k = 0..4)
  * (places[2].slot[k]; the byte before the first, +9, is places[1].slot[4]) and the handle words of rank_ids[table].id[10 + k] (the N64 address of
  * the player's handle). A table outside the profile's twelve records or the session's is a fault. profile_stats_commit stays a registry call
  * with the N64 address of the handle.
@@ -66,7 +66,7 @@ static void stat_store(const RankWeights *s, u8 *b)
     pb_put32(b + 88, s->distance);
 }
 
-/* the rank-holder byte at 0x80151AC0 + f: five bytes a row of `places` */
+/* the rank-holder byte number f: five bytes a row of `places` */
 static s8 *holder_byte(s32 f)
 {
     return &NAT_AT(places, f / 5).slot[f % 5];

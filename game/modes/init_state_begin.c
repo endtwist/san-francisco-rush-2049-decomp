@@ -31,7 +31,7 @@
 void pp_init_state_begin(const ProfileOwner *owner);
 void pp_profile_option_set(ProfileRef *handle, u8 selector, s8 value);
 
-/* the byte at 0x80146108 + i of the original's option run (i < 21) */
+/* the option byte i of the original's option run (i < 21) */
 static s8 option_byte(s32 i)
 {
     switch (i) {

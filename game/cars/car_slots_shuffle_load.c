@@ -3,7 +3,7 @@
  * race slots.
  *
  * With force non-zero, only calls fe_car_slots_reset (overlay ROM
- * 0x8039156C) and returns. Otherwise walks the 13 slots (slots[], the
+ * overlay) and returns. Otherwise walks the 13 slots (slots[], the
  * model ids loaded for them in car_model_slot[]). For a slot below 6
  * with debug_flags bit 3 set or vehicle mode 1, it picks a random car model
  * (LCG on the game seed) that no earlier slot has, copies the type, tune
