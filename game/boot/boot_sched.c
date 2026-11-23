@@ -27,26 +27,28 @@
  * ROM: 0x80000FE8  __scSchedule
  * ROM: 0x80001D60  vi_mode_tick
  *
- * Native: the scheduler and the tasks are typed records; the task lists are the records' own next links; the two task slots of a call
- * (__scSchedule's RSP and RDP task out parameters) are locals of the callers. A message that carries a task is the task's N64 address and is
- * made an object with nat_obj_at where it is received. The libultra calls (message queues, threads, the VI manager, the SP / DP task
- * start, the time and the VI framebuffer) are registry calls on the addresses of the records' members: the shims that implement them work
- * on emulated memory and have no native form yet. The scheduler's own functions call each other directly. The clients of the
- * scheduler (OSScClient: next client, message queue) are words of the client threads' own frames, read through the frame cells; the entry
- * point of the scheduler thread, the video mode records (the table at 0x8002B1B0) and the osCreateThread stack are ROM addresses.
+ * Native: the scheduler, its clients and the tasks are typed records; the task lists are the records' own next links; the two task slots of a call
+ * (__scSchedule's RSP and RDP task out parameters) are locals of the callers. The scheduler's two message queues and its thread are platform objects
+ * (nat_platform.h) that bs_create_scheduler makes and the record points at; a message that carries a task is the task's pointer, the retrace message
+ * of a client the scheduler's own pointer. The libultra calls (message queues, threads, the VI manager, the SP / DP task start, the time and the VI
+ * framebuffer) are direct calls of the platform (nat_platform.h, nat_hw.h). The scheduler thread starts from a function pointer. What is left of
+ * ROM addresses is the registry edge at the end of the file (boot_adapters.c registers the thunks), the reply queue of a task (OSScTask.reply_queue,
+ * a word its producers, the frame and audio task submission, write) and cur_aud (a word the audio thread reads).
  *
  * dc-direct: 0x80000950=boot/boot_sched.c, 0x80000ACC=boot/boot_sched.c, 0x80000BA4=boot/boot_sched.c, 0x80000C54=boot/boot_sched.c, 0x80000D6C=boot/boot_sched.c, 0x80000E20=boot/boot_sched.c, 0x80000F88=boot/boot_sched.c, 0x80000FE8=boot/boot_sched.c, 0x80000880=boot/boot_sched.c, 0x80000780=boot/boot_sched.c, 0x80001D60=boot/boot_sched.c
  */
 #include <stddef.h>
 #include "boot.h"
+#include "boot/boot_vi.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_args.h"
-#include "native/nat_stage.h"
-#include "rom_calls.h"
-void pp_osSetEventMesg(u32 event, struct OSMesgQueue *mq, u32 msg);
+#include "native/nat_bounds.h"
+#include "native/nat_hw.h"
+#include "native/nat_platform.h"
 
-void bs_create_scheduler(OSSched *sc, u32 stack, s32 pri, u32 mode, u32 fields);
+void bs_create_scheduler(OSSched *sc, void *stack, s32 pri, u32 mode, u32 fields);
+void osScAddClient(OSSched *sc, OSScClient *client, OSMesgQueue *queue);
 void bs_main(OSSched *sc);
 void bs_main_cmd(OSSched *sc);
 void bs_on_retrace(OSSched *sc);
@@ -82,36 +84,42 @@ void bs_vi_mode_tick(void);
 #define AVAILABLE_RSP 2
 #define AVAILABLE_RDP 1
 #define SWAP_MIN_RETRACES 2u
-#define VI_MODE_TABLE 0x8002B1B0u     /* the OSViMode records (0x50 bytes each) */
-#define VI_MODE_SIZE 0x50u
-#define SCHEDULER_THREAD_ENTRY 0x8000063Cu
+#define SCHEDULER_THREAD_ID 4
+#define SLOTS 8                       /* messages each of the scheduler's queues holds */
 
-/* the task a message or a link names (0: none) */
-static OSScTask *task_at(u32 n64)
-{
-    return n64 != 0 ? (OSScTask *)nat_obj_at(NAT_SID_OSScTask, n64) : NULL;
-}
-static u32 n64_of(const OSScTask *t) { return t != NULL ? nat_map_n64(t) : 0; }
-/* the address of a task's embedded OSTask (+0x10) */
-static u32 os_task_of(OSScTask *t) { return nat_map_n64(&t->task_type); }
+/* the scheduler's platform objects: the two queues with their slot buffers and the thread */
+static OSMesgQueue interrupt_queue, command_queue;
+static OSMesg interrupt_slots[SLOTS], command_slots[SLOTS];
+static OSThread scheduler_thread;
+
 /* the processors that are free */
 static s32 available_processors(const OSSched *sc)
 {
     return (sc->rsp_task == NULL) << 1 | (sc->rdp_task == NULL);
 }
-/* a word of a client record (OSScClient: +0 next, +4 queue) */
-static u32 client_next(u32 client) { return nat_ld_u32(client); }
-static u32 client_queue(u32 client) { return nat_ld_u32(client + 4); }
+/* an event message of the scheduler's interrupt queue: a constant kind */
+static OSMesg kind_message(u32 kind) { return (OSMesg)(uintptr_t)kind; }
+/* the queue a task replies to (OSScTask.reply_queue holds the queue's address word until its producers store the pointer) */
+static OSMesgQueue *reply_queue_of(const OSScTask *t) { return (OSMesgQueue *)nat_ptr(t->reply_queue); }
+/* the thread the scheduler runs: its entry takes the scheduler record */
+static void scheduler_entry(void *sc) { bs_main((OSSched *)sc); }
 
-/* osCreateScheduler 0x80000450 (sc, stack, priority, viModeIndex u8, numFields u8) */
-void bs_create_scheduler(OSSched *sc, u32 stack, s32 pri, u32 mode, u32 fields)
+/* osScAddClient 0x800005D4: links the client at the head of the scheduler's client list and gives it the queue its retrace messages go to
+ * (the ROM masks interrupts around the three stores; a thread switch cannot happen inside them) */
+void osScAddClient(OSSched *sc, OSScClient *client, OSMesgQueue *queue)
 {
-    const u32 queue = nat_map_n64(sc->interrupt_queue);
+    client->queue = queue;
+    client->next = sc->client_list;
+    sc->client_list = client;
+}
 
+/* osCreateScheduler 0x80000450 (sc, stack, priority, viModeIndex u8, numFields u8): the stack is the host thread's own */
+void bs_create_scheduler(OSSched *sc, void *stack, s32 pri, u32 mode, u32 fields)
+{
     taskcount = 0;
     sc->rsp_task = NULL;
     sc->rdp_task = NULL;
-    sc->client_list = 0;
+    sc->client_list = NULL;
     sc->retrace_count = 0;
     sc->audio_head = NULL;
     sc->gfx_head = NULL;
@@ -119,18 +127,21 @@ void bs_create_scheduler(OSSched *sc, u32 stack, s32 pri, u32 mode, u32 fields)
     sc->gfx_tail = NULL;
     sc->retrace_msg = 1;
     sc->prenmi_msg = 4;
-    rom_osCreateMesgQueue(queue, nat_map_n64(sc->interrupt_slots), 8);
-    rom_osCreateMesgQueue(nat_map_n64(sc->command_queue), nat_map_n64(sc->command_slots), 8);
+    sc->interrupt_queue = &interrupt_queue;
+    sc->command_queue = &command_queue;
+    sc->thread = &scheduler_thread;
+    osCreateMesgQueue(sc->interrupt_queue, interrupt_slots, SLOTS);
+    osCreateMesgQueue(sc->command_queue, command_slots, SLOTS);
     osCreateViManager(0xFE);
-    osViSetMode((mode & 0xFF) * VI_MODE_SIZE + VI_MODE_TABLE);
+    osViSetMode(&NAT_AT(vi_mode_table, mode & 0xFF));
     osViBlack(1);
-    pp_osSetEventMesg(4, sc->interrupt_queue, MSG_SP_DONE);
-    pp_osSetEventMesg(9, sc->interrupt_queue, MSG_DP_DONE);
-    pp_osSetEventMesg(0xE, sc->interrupt_queue, MSG_PRE_NMI);
-    pp_osSetEventMesg(0, sc->interrupt_queue, MSG_COMMAND);
-    rom_osViSetEvent(queue, MSG_RETRACE, fields & 0xFF);
-    osCreateThread(nat_map_n64(sc->thread), 4, SCHEDULER_THREAD_ENTRY, nat_map_n64(sc), stack, pri);
-    osStartThread(nat_map_n64(sc->thread));
+    osSetEventMesg(OS_EVENT_SP, sc->interrupt_queue, kind_message(MSG_SP_DONE));
+    osSetEventMesg(OS_EVENT_DP, sc->interrupt_queue, kind_message(MSG_DP_DONE));
+    osSetEventMesg(OS_EVENT_PRENMI, sc->interrupt_queue, kind_message(MSG_PRE_NMI));
+    osSetEventMesg(OS_EVENT_SW1, sc->interrupt_queue, kind_message(MSG_COMMAND));
+    osViSetEvent(sc->interrupt_queue, kind_message(MSG_RETRACE), fields & 0xFF);
+    osCreateThread(sc->thread, SCHEDULER_THREAD_ID, scheduler_entry, sc, stack, pri);
+    osStartThread(sc->thread);
 }
 
 /* __scSchedule-and-run 0x80000780 [func_80000780]: drain the command queue
@@ -140,10 +151,10 @@ void bs_main_cmd(OSSched *sc)
     OSScTask *rsp = NULL;         /* the frame's +0x1C */
     OSScTask *rdp = NULL;         /* +0x18 */
     s32 available;                /* +0x20 */
-    const u32 message = NAT_FRAME_ADDR(0x28, 0x24);
+    OSScTask *task;
 
-    while (rom_osRecvMesg(nat_map_n64(sc->command_queue), message, 0) != -1)
-        bs_append_list(sc, task_at(nat_ld_u32(message)));
+    while (osRecvMesg(sc->command_queue, (OSMesg *)&task, OS_MESG_NOBLOCK) != -1)
+        bs_append_list(sc, task);
     if (sc->audio_pending != 0 && sc->audio_head != NULL && sc->rsp_task != NULL) {
         bs_yield(sc);
         return;
@@ -156,7 +167,7 @@ void bs_main_cmd(OSSched *sc)
 /* __scHandleRetrace 0x80000880 [sched_on_retrace] */
 void bs_on_retrace(OSSched *sc)
 {
-    u32 client;
+    OSScClient *client;
 
     sc->retrace_count = sc->retrace_count + 1;
     if (pending_fb != 0 && sc->retrace_count - lastswap >= SWAP_MIN_RETRACES) {
@@ -165,8 +176,8 @@ void bs_on_retrace(OSSched *sc)
         lastswap = sc->retrace_count;
         pending_fb = 0;
     }
-    for (client = sc->client_list; client != 0; client = client_next(client))
-        rom_osSendMesg(client_queue(client), nat_map_n64(sc), 0);
+    for (client = sc->client_list; client != NULL; client = client->next)
+        osSendMesg(client->queue, sc, OS_MESG_NOBLOCK);
 }
 
 /* the processors that are free after a task event: start what can run */
@@ -186,7 +197,7 @@ void bs_handle_rsp(OSSched *sc)
     OSScTask *t = sc->rsp_task;
 
     sc->rsp_task = NULL;
-    if ((t->state & STATE_YIELD_REQUESTED) && osSpTaskYielded(os_task_of(t)) != 0) {
+    if ((t->state & STATE_YIELD_REQUESTED) && osSpTaskYielded(t) != 0) {
         t->state = t->state | STATE_YIELDED;
         if ((t->flags & TASK_KIND_MASK) == 3) {
             t->next = sc->gfx_head;
@@ -235,7 +246,7 @@ s32 bs_task_complete(OSSched *sc, OSScTask *t)
 {
     if (t->state & (STATE_RDP_PENDING | STATE_RSP_PENDING))
         return 0;
-    (void)rom_osSendMesg(t->reply_queue, t->reply_msg, 1);
+    (void)osSendMesg(reply_queue_of(t), (OSMesg)(uintptr_t)t->reply_msg, OS_MESG_BLOCK);
     if (t->task_type == TASK_GRAPHICS) {
         u32 flags = t->flags;
 
@@ -279,15 +290,15 @@ void bs_exec(OSSched *sc, OSScTask *rsp, OSScTask *rdp)
 {
     if (rsp != NULL) {
         if (rsp->task_type == TASK_AUDIO) {
-            audiotime = rom_osGetTime();
+            audiotime = osGetTime();
             cur_aud = nat_map_n64(rsp);
         } else if (!(rsp->state & STATE_YIELDED)) {
             gfxtime = retracetime;
         }
-        pp_call_v(0x80007810u, "", "osWritebackDCacheAll", 0);
+        osWritebackDCacheAll();
         rsp->state = rsp->state & ~(u32)(STATE_YIELD_REQUESTED | STATE_YIELDED);
-        osSpTaskLoad(os_task_of(rsp));
-        osSpTaskStartGo(os_task_of(rsp));
+        osSpTaskLoad(rsp);
+        osSpTaskStartGo(rsp);
         sc->rsp_task = rsp;
         if (rsp == rdp)
             sc->rdp_task = rdp;
@@ -295,8 +306,7 @@ void bs_exec(OSSched *sc, OSScTask *rsp, OSScTask *rdp)
     if (rdp != NULL && rdp != rsp) {
         const OSScSize *size = rdp->rdp_size;
 
-        /* osDpSetNextBuffer(void *buf, u64 size): a1 is the u64's alignment pad */
-        (void)osDpSetNextBuffer(rdp->rdp_buffer, 0, size->high, size->low);
+        (void)osDpSetNextBuffer(rdp->rdp_buffer, (u64)size->high << 32 | size->low);
         sc->rdp_task = rdp;
     }
 }
@@ -381,18 +391,17 @@ s32 bs_schedule(OSSched *sc, OSScTask **rsp, OSScTask **rdp, s32 available)
 /* __scMain 0x8000063C [func_8000063C]: the scheduler thread (pri 0xC) */
 void bs_main(OSSched *sc)
 {
-    const u32 message = NAT_FRAME_ADDR(0x28, 0x24);
-
     for (;;) {
+        OSMesg message;
         u32 kind;
 
-        rom_osRecvMesg(nat_map_n64(sc->interrupt_queue), message, 1);
-        kind = nat_ld_u32(message) - MSG_RETRACE;
+        osRecvMesg(sc->interrupt_queue, &message, OS_MESG_BLOCK);
+        kind = (u32)(uintptr_t)message - MSG_RETRACE;
         if (kind >= MSG_KINDS)
             continue;
         switch (kind) {
         case 0: {                                  /* 0x29A VI retrace */
-            retracetime = rom_osGetTime();
+            retracetime = osGetTime();
             bs_on_retrace(sc);
             bs_main_cmd(sc);
             break;
@@ -401,17 +410,17 @@ void bs_main(OSSched *sc)
             bs_handle_rsp(sc);
             break;
         case 2: {                                  /* 0x29C DP done */
-            u64 now = rom_osGetTime();
+            u64 now = osGetTime();
 
             rdptime = (u32)(now - gfxtime);
             bs_handle_rdp(sc);
             break;
         }
         case 3: {                                  /* 0x29D pre-NMI: tell every client */
-            u32 client;
+            OSScClient *client;
 
-            for (client = sc->client_list; client != 0; client = client_next(client))
-                rom_osJamMesg(client_queue(client), nat_map_n64(&sc->prenmi_msg), 1);
+            for (client = sc->client_list; client != NULL; client = client->next)
+                osJamMesg(client->queue, &sc->prenmi_msg, OS_MESG_BLOCK);
             break;
         }
         case 4:                                    /* 0x29E SW1: run the command queue */
@@ -421,11 +430,12 @@ void bs_main(OSSched *sc)
     }
 }
 
-/* 0x80001D60 [func_80001D60]: after a swap, count down a pending VI mode change
- * (the field counter, the new OSViMode record, the old one named by gViewportStruct) */
+/* 0x80001D60 [func_80001D60]: after a swap, count down a pending VI mode change (the swaps left are the high halfword of the pending word, the
+ * new OSViMode record is the mode built in the viewport buffer, the old one the entry of the mode table the game selected) */
 void bs_vi_mode_tick(void)
 {
-    gViewportOffsetXExtra_t *pending = &gViewportOffsetXExtra[3];     /* the halfword at +0 counts the swaps left */
+    gViewportOffsetXExtra_t *pending = &gViewportOffsetXExtra[3];
+    const OSViMode *selected;
     s16 counter;
 
     if ((s16)(pending->unk_0 >> 16) == 0)
@@ -434,17 +444,20 @@ void bs_vi_mode_tick(void)
     pending->unk_0 = (pending->unk_0 & 0xFFFFu) | ((u32)(u16)counter << 16);
     if (counter != 0)
         return;
-    if ((nat_ld_u32(gViewportStruct.unk_0 + 0x2C) & 0xFFFF) == (nat_ld_u32(gViewportOffsetXExtra[3].unk_4 + 0x2C) & 0xFFFF))
+    selected = (const OSViMode *)nat_map_host(gViewportStruct.unk_0);
+    if ((selected->field[0].y_scale & 0xFFFF) == (nat_vi.current->field[0].y_scale & 0xFFFF))
         osViBlack(0);
-    osViSetMode(gViewportOffsetXExtra[3].unk_4);
+    osViSetMode(nat_vi.current);
     osViSetSpecialFeatures(0xAA);
 }
 
-/* ---- registry entries (installed by boot_adapters.c) ------------------------------------------------------------------ */
+/* ---- registry entries (installed by boot_adapters.c: the PPArg words are the N64 addresses of the records) ------------------------------------ */
 #define RET0 PPRet r; memset(&r, 0, sizeof r)
 #define SCHED(k) ((OSSched *)nat_ptr(a[k].v.i))
 #define TASK(k) task_at(a[k].v.i)
-PPRet bs_thunk_create(const PPArg *a)  { RET0; bs_create_scheduler(SCHED(0), a[1].v.i, (s32)a[2].v.i, a[3].v.i, a[4].v.i); return r; }
+static OSScTask *task_at(u32 n64) { return n64 != 0 ? (OSScTask *)nat_obj_at(NAT_SID_OSScTask, n64) : NULL; }
+static u32 n64_of(const OSScTask *t) { return t != NULL ? nat_map_n64(t) : 0; }
+PPRet bs_thunk_create(const PPArg *a)  { RET0; bs_create_scheduler(SCHED(0), (void *)(uintptr_t)a[1].v.i, (s32)a[2].v.i, a[3].v.i, a[4].v.i); return r; }
 PPRet bs_thunk_main(const PPArg *a)    { RET0; bs_main(SCHED(0)); return r; }
 PPRet bs_thunk_main_cmd(const PPArg *a){ RET0; bs_main_cmd(SCHED(0)); return r; }
 PPRet bs_thunk_retrace(const PPArg *a) { RET0; bs_on_retrace(SCHED(0)); return r; }

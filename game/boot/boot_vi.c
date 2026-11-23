@@ -7,13 +7,13 @@
  * bv_time_enable / bv_time_disable (gScTimeEnabled), bv_deadline_set (0x800014F0: deadline = now + seconds * fields per
  * second) and bv_deadline_add (0x8000153C), and an empty function.
  *
- * Native: the VI modes are platform objects, not sim state (the same design as update_viewport in
- * runtime/shims/gen/update_viewport.c): an OSViMode record with the libultra layout (80 bytes) is `nat_vi.custom[2]`, the
- * mode in force `nat_vi.current` and the pending-change counter `nat_vi.pending`. The base mode the game selected is a
- * record of the boot data, the table the mode index of viewport_setup picks from (gViewportStruct.unk_0 names its entry);
- * it is read word by word with nat_peek_u32, as viewport_setup does. The screen edges, offsets, scales and the two float
- * factors are the native globals gViewportLeftEdge ... gViewportFloatB. The 80-byte copy of the base mode is a struct copy
- * and the cache write-back of the record is dropped (the native record has no cache). The interrupt-mask pair around the build is gone: no
+ * Native: the VI modes are OSViMode records of the model (native/types.h, the libultra layout): the two buffers a viewport mode is
+ * built in are `nat_vi.custom[2]` (boot/boot_vi.h, shared with update_viewport), the mode in force `nat_vi.current`. The base mode
+ * the game selected is the entry of the mode table (vi_mode_table) that the mode index of viewport_setup picks
+ * (gViewportStruct.unk_0 names it); the pending-change counter (the high halfword of gViewportOffsetXExtra[3].unk_0) and the mode in force
+ * (gViewportOffsetXExtra[3].unk_4, nonzero once a mode was built) are the words viewport_setup and vi_mode_tick read. The screen edges, offsets,
+ * scales and the two float factors are the native globals gViewportLeftEdge ... gViewportFloatB. The 80-byte copy of the base mode is a struct
+ * copy and the cache write-back of the record is dropped (the native record has no cache). The interrupt-mask pair around the build is gone: no
  * interrupt or thread switch can occur between its two halves (the platform scheduler switches threads at blocking calls only).
  *
  * ROM: 0x800015F0  bv_mode_build
@@ -21,47 +21,30 @@
  * ROM: 0x8000153C  bv_deadline_add
  */
 #include "boot.h"
+#include "boot/boot_vi.h"
 #include "native/types.h"
 #include "native/nat.h"
 void pp_viewport_setup(u32 tv, u32 mode, s32 w, s32 h);
 
-typedef struct OSViMode {
-    u32 type;
-    struct { u32 ctrl, width, burst, vSync, hSync, leap, hStart, xScale, vCurrent; } comRegs;
-    struct { u32 origin, yScale, vStart, vBurst, vIntr; } fldRegs[2];
-} OSViMode;
-
-/* the platform's VI mode state: the two buffers a viewport mode is built in, the mode in force (NULL before the video is set up) and the
- * number of retraces until it is applied */
-typedef struct ViModeState {
-    OSViMode custom[2];
-    OSViMode *current;
-    s16 pending;
-} ViModeState;
-
 ViModeState nat_vi;
 
-/* the OSViMode record of the boot data at N64 address `a` (20 words) */
-static void vi_mode_read(OSViMode *m, u32 a)
+/* the OSViMode record of the table the game picked its mode from (gViewportStruct.unk_0 holds the table entry's address word) */
+static const OSViMode *base_mode(void)
 {
-    u32 *w = (u32 *)m;
-    u32 i;
-    for (i = 0; i < sizeof *m / 4; i++)
-        w[i] = nat_peek_u32(a + 4 * i);
+    return gViewportStruct.unk_0 != 0 ? (const OSViMode *)nat_map_host(gViewportStruct.unk_0) : NULL;
 }
 
 /* 0x800015F0: the viewport's VI mode (a copy of the selected mode with the horizontal start / end, the x and y scales, the field origins and the
  * vertical windows of the current screen rectangle) in the buffer that is not in force */
 void bv_mode_build(void)
 {
-    OSViMode source;
+    const OSViMode *source = base_mode();
     OSViMode *mode;
     s32 left, top, right, bottom;
     f32 x_ratio, y_ratio;
     u32 vertical_scale;
 
-    if (gViewportStruct.unk_0 == 0) return;
-    vi_mode_read(&source, gViewportStruct.unk_0);
+    if (source == NULL) return;
     left = gViewportLeftEdge + gViewportScaleX;
     right = gViewportRightEdge + gViewportScaleX + gViewportXOverflow;
     top = gViewportTopEdge + gViewportScaleY;
@@ -70,29 +53,31 @@ void bv_mode_build(void)
     y_ratio = (f32)(gViewportBottomEdge - gViewportTopEdge) / (f32)(bottom - top);
     nat_vi.current = nat_vi.current == &nat_vi.custom[0] ? &nat_vi.custom[1] : &nat_vi.custom[0];
     mode = nat_vi.current;
-    *mode = source;
-    left = pp_f2i_s32((f32)left - (1.0f - (f32)mode->comRegs.xScale / (f32)source.comRegs.xScale) * 5.0f);
-    mode->comRegs.hStart = ((u32)left << 16) | (u32)right;
-    mode->comRegs.xScale = pp_f2i_u32(((f32)gViewportScale * x_ratio) * gViewportFloatA);
-    mode->fldRegs[0].vStart = (u32)(((top & 0x3FF) << 16) | (bottom & 0x3FF));
-    mode->fldRegs[0].origin = (u32)(gViewportScale << 1);
+    *mode = *source;
+    left = pp_f2i_s32((f32)left - (1.0f - (f32)mode->x_scale / (f32)source->x_scale) * 5.0f);
+    mode->h_start = ((u32)left << 16) | (u32)right;
+    mode->x_scale = pp_f2i_u32(((f32)gViewportScale * x_ratio) * gViewportFloatA);
+    mode->field[0].v_start = (u32)(((top & 0x3FF) << 16) | (bottom & 0x3FF));
+    mode->field[0].origin = (u32)(gViewportScale << 1);
     vertical_scale = pp_f2i_u32(((f32)gViewportScaleYAlt * y_ratio) * gViewportFloatB + 16.5f);
-    if (source.fldRegs[1].origin != source.fldRegs[0].origin) {
-        mode->fldRegs[1].origin = (u32)(gViewportScale << 2);
-        mode->comRegs.width = (u32)(gViewportScale << 1);
+    if (source->field[1].origin != source->field[0].origin) {
+        mode->field[1].origin = (u32)(gViewportScale << 2);
+        mode->width = (u32)(gViewportScale << 1);
         vertical_scale >>= 1;
     } else {
-        mode->fldRegs[1].origin = (u32)(gViewportScale << 1);
-        mode->comRegs.width = (u32)(s32)gViewportScale;
+        mode->field[1].origin = (u32)(gViewportScale << 1);
+        mode->width = (u32)(s32)gViewportScale;
     }
-    if (mode->comRegs.ctrl & 0x40)
-        mode->fldRegs[1].vStart = (u32)((((top + 2) & 0x3FF) << 16) | ((bottom + 2) & 0x3FF));
+    if (mode->ctrl & 0x40)
+        mode->field[1].v_start = (u32)((((top + 2) & 0x3FF) << 16) | ((bottom + 2) & 0x3FF));
     else
-        mode->fldRegs[1].vStart = (u32)(((top & 0x3FF) << 16) | (bottom & 0x3FF));
+        mode->field[1].v_start = (u32)(((top & 0x3FF) << 16) | (bottom & 0x3FF));
     vertical_scale &= 0xFFF0;
-    mode->fldRegs[0].yScale = (mode->fldRegs[0].yScale & 0xFFFF0000u) | vertical_scale;
-    mode->fldRegs[1].yScale = (mode->fldRegs[1].yScale & 0xFFFF0000u) | vertical_scale;
-    nat_vi.pending = 2;
+    mode->field[0].y_scale = (mode->field[0].y_scale & 0xFFFF0000u) | vertical_scale;
+    mode->field[1].y_scale = (mode->field[1].y_scale & 0xFFFF0000u) | vertical_scale;
+    /* the pending change: two swaps until it is applied (vi_mode_tick), and the mode in force is no longer none */
+    gViewportOffsetXExtra[3].unk_0 = (gViewportOffsetXExtra[3].unk_0 & 0xFFFFu) | (2u << 16);
+    gViewportOffsetXExtra[3].unk_4 = nat_map_n64(nat_vi.current);
 }
 
 /* 0x80001B44 pp_viewport_setup(tvType, modeIndex, width, height): native, game/boot/viewport_setup.c */
@@ -121,4 +106,37 @@ void bv_deadline_add(f32 secs)
     s32 d = pp_f2i_s32(secs * ticks_per_sec);
 
     gViAccumTime = gViAccumTime + d;
+}
+
+/* viUpdateTime 0x800013F4 (the frame time helpers of the scheduler's frame count): the ticks since the last call, the accumulated
+ * time while the clock runs (gScTimeEnabled) or the elapsed time since the last reset while it is stopped, and the frame delta in
+ * seconds with at most five ticks counted */
+void viUpdateTime(void)
+{
+    ticks_02EB98 = (s32)sched.retrace_count - gViLastTick;
+    gViLastTick = (s32)sched.retrace_count;
+    if (gScTimeEnabled != 0) {
+        gViAccumTotal = gViAccumTotal + ticks_02EB98;
+        gViAccumTime = gViAccumTime + ticks_02EB98;
+    } else {
+        s32 elapsed = (s32)sched.retrace_count - gViAccumTotal;
+
+        timer_sec = (f32)elapsed * tick_len;
+    }
+    if (!(ticks_02EB98 < 6)) ticks_02EB98 = 5;
+    tick_dt = (f32)ticks_02EB98 * tick_len;
+}
+
+/* viGetTimeToDeadline 0x80001578: the seconds until the deadline of bv_deadline_set */
+f32 viGetTimeToDeadline(void)
+{
+    s32 remaining = gViAccumTime - (s32)sched.retrace_count;
+
+    return (f32)remaining * tick_len;
+}
+
+/* viDeadlinePassed 0x800015BC: 1 when the deadline has been reached */
+s32 viDeadlinePassed(void)
+{
+    return gViAccumTime - (s32)sched.retrace_count < 1;
 }
