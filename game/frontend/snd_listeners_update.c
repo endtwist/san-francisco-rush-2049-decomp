@@ -1,7 +1,7 @@
 /*
  * snd_listeners_update — places the node of each player with one.
  *
- * For each of the num_humans (0x8014A108) player records (0x8014A118, 76 bytes) whose node (+0x44) is not -1, calls snd_listener_vectors_set with the node and the vectors of the player's car model
+ * For each of the num_humans (0x8014A108) player records (0x8014A118, 76 bytes) whose node (+0x44) is not the "none" handle, calls snd_listener_vectors_set with the node and the vectors of the player's car model
  * (0x8014A250 + 0x808 * model).
  *
  * ROM: 0x800DEC8C (236 bytes)
@@ -12,6 +12,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
+#include "audio/snd_listener.h"
 
 void pp_snd_listeners_update(void);
 void pp_snd_listener_vectors_set(f32 (*node_vectors)[3], const f32 *a, const f32 *b, const f32 *c, const f32 *d);   /* snd_listener_vectors_set.c */
@@ -23,10 +24,11 @@ void pp_snd_listeners_update(void)
     s32 i;
     for (i = 0; i < num_humans; i++) {
         assert(i < (s32)(sizeof players / sizeof players[0]) && i < (s32)(sizeof views / sizeof views[0]));
-        if (players[i].handle_44 != -1) {
+        if (!snd_listener_is_none(players[i].handle_44)) {
+            ListenerNode *node = snd_listener_node(players[i].handle_44);
             u8 model = players[i].raw_0;
             assert(model < sizeof cars / sizeof cars[0]);
-            pp_snd_listener_vectors_set((f32 (*)[3])nat_ptr((u32)players[i].handle_44 + 12u), cars[model].RWR, &unk_801141B0.x, &views[i].rot_0[6],
+            pp_snd_listener_vectors_set((f32 (*)[3])&node->a_x, cars[model].RWR, &unk_801141B0.x, &views[i].rot_0[6],
                                         &views[i].rot_0[3]);
         }
     }

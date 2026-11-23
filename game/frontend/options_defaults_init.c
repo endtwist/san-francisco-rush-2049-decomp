@@ -11,6 +11,7 @@
 #include "native/types.h"
 #include "native/nat_language.h"
 #include "rom_calls.h"
+#include "audio/snd_listener.h"
 s8 pp_option_default_get(s32 selector);
 void pp_controls_map_apply(s32 mode);
 void pp_snd_cmd_music_fade_post(s32 arg0);
@@ -74,7 +75,7 @@ void pp_options_defaults_init(void)
     for (i = 0; i < 4; i++) {
         players[i].port = 5;
         players[i].active = 0;
-        players[i].handle_44 = -1;
+        players[i].handle_44 = snd_listener_none();
         players[i].raw_0 = (u8)i;
     }
     pp_controls_map_apply(1);

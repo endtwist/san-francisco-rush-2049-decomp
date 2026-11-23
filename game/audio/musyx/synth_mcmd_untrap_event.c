@@ -13,7 +13,7 @@ u8 pp_synth_mcmd_untrap_event(VoiceState *state, cmd_t *command);
 u8 pp_synth_mcmd_untrap_event(VoiceState *state, cmd_t *command)
 {
     (void)command;
-    state->trap20 = 0;
-    state->trap1C = 0;
+    state->trap20 = NULL;
+    state->trap1C = NULL;
     return 0;
 }

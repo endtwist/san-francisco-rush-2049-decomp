@@ -8,17 +8,17 @@
 #include "rom_calls.h"
 #include "native/types.h"
 #include "native/nat.h"
-u32 pp_dataGetMacro(u16 key);
+u8 *pp_dataGetMacro(u16 key);
 
 u8 pp_synth_mcmd_split_key(VoiceState *state, MacroCommand *command);
 
 u8 pp_synth_mcmd_split_key(VoiceState *state, MacroCommand *command)
 {
     {
-        u32 address;
+        u8 *address;
         if (state->key >= (u8)(command->word0 >> 8))
             {
-                if ((address = pp_dataGetMacro((u16)(command->word0 >> 16))) != 0)
+                if ((address = pp_dataGetMacro((u16)(command->word0 >> 16))) != NULL)
                     {
                         (state->command00 = address);
                         (state->current04 = address + (command->word1 & 65535) * 8u);

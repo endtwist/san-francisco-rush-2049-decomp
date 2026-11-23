@@ -10,7 +10,7 @@
 #include "native/types.h"
 #include "musyx_native.h"
 const u8 *pp_snd_pool_find_macro(u16 id, const u8 *resource);
-s32 pp_dataInsertMacro(u16 id, u32 payload);
+s32 pp_dataInsertMacro(u16 id, const u8 *payload);
 
 void pp_snd_group_insert_macros(const u8 *ids, const u8 *resources);
 
@@ -21,7 +21,7 @@ void pp_snd_group_insert_macros(const u8 *ids, const u8 *resources)
     while ((id = mxr_be16(ids)) != 65535) {
         entry = pp_snd_pool_find_macro(id, resources);
         if (entry != NULL) {
-            pp_dataInsertMacro(id, nat_map_n64(entry + 8));
+            pp_dataInsertMacro(id, entry + 8);
         }
         ids += 2;
     }

@@ -6796,9 +6796,9 @@ struct arr_8003DA28_t {
     u16 first;  /* N64 +0x2 */
 };
 
-/* arr_8003E228_t: 8 bytes native, 8 bytes N64 */
+/* arr_8003E228_t: 16 bytes native, 8 bytes N64 */
 struct arr_8003E228_t {
-    u32 payload;  /* N64 +0x0 */
+    u8 *payload;  /* N64 +0x0 */
     u16 id;  /* N64 +0x4 */
     u16 references;  /* N64 +0x6 */
 };
@@ -9374,7 +9374,7 @@ struct results_scroll_t {
     s16 position;  /* N64 +0x0 */
 };
 
-/* PlayerRec: 80 bytes native, 76 bytes N64 */
+/* PlayerRec: 88 bytes native, 76 bytes N64 */
 struct PlayerRec {
     union { s32 car; struct { u8 raw_3; u8 raw_2; u8 port; u8 raw_0; }; };  /* N64 +0x0 */
     u32 edge;  /* N64 +0x4 */
@@ -9394,7 +9394,7 @@ struct PlayerRec {
     u32 btn731;  /* N64 +0x3C */
     u16 count;  /* N64 +0x40 */
     u8 active;  /* N64 +0x42 */
-    s32 handle_44;  /* N64 +0x44 */
+    heap_800C84FC_320 *handle_44;  /* N64 +0x44 */
     default_car_t *handle_48;  /* N64 +0x48 */
 };
 
@@ -22783,17 +22783,17 @@ struct ControlInput {
     u8 count;  /* N64 +0x10 */
 };
 
-/* VoiceState: 424 bytes native, 416 bytes N64 */
+/* VoiceState: 448 bytes native, 416 bytes N64 */
 struct VoiceState {
-    u32 command00;  /* N64 +0x0 */
-    u32 current04;  /* N64 +0x4 */
-    u32 saved08;  /* N64 +0x8 */
-    u32 saved0C;  /* N64 +0xC */
+    u8 *command00;  /* N64 +0x0 */
+    u8 *current04;  /* N64 +0x4 */
+    u8 *saved08;  /* N64 +0x8 */
+    u8 *saved0C;  /* N64 +0xC */
     u32 next_identifier;  /* N64 +0x10 */
     u32 parent_identifier;  /* N64 +0x14 */
     VidNode *entry18;  /* N64 +0x18 */
-    u32 trap1C;  /* N64 +0x1C */
-    u32 trap20;  /* N64 +0x20 */
+    u8 *trap1C;  /* N64 +0x1C */
+    u8 *trap20;  /* N64 +0x20 */
     u32 flags;  /* N64 +0x24 */
     u32 age28;  /* N64 +0x28 */
     u16 ageSpeed2C;  /* N64 +0x2C */

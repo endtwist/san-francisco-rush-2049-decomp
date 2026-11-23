@@ -369,18 +369,20 @@ struct ControlInput 18
 #   synth voices: 32 voices of 416 bytes (0x8004BEB8 .. 0x8004F2B8), decomp record VoiceState. Members: the ones the voice input functions
 #   of batch B1 use (inpInit sets the first 9 of the control inputs: ControlInput = 4 sources of {controller, combine, scale} and a count at
 #   +16, 18 bytes each from +196; only source 0 is written), named as in the state map where there is one
+#   (rest6 L14: command00 / current04 / saved08 / saved0C / trap1C / trap20 are pointers into the macro's command array: bytes of the loaded sound group, an
+#   array of 8-byte commands; see the ptrfield lines of VoiceState below. Zero is no macro)
 struct VoiceState 416
-  command00                0     u32
-  current04                4     u32
-  saved08                  8     u32
-  saved0C                  12    u32
+  command00                0     ptr
+  current04                4     ptr
+  saved08                  8     ptr
+  saved0C                  12    ptr
   originalVolume34         52    u32
   panDelta3C               60    u32
   next_identifier          16    u32
   parent_identifier        20    u32
   entry18                  24    ptr VidNode
-  trap1C                   28    u32
-  trap20                   32    u32
+  trap1C                   28    ptr
+  trap20                   32    ptr
   flags          36  u32
   age28                    40    u32
   ageSpeed2C               44    u16
@@ -1102,6 +1104,9 @@ struct ProfileRef 4
 ptrfield default_car_t 0 ProfileSlot
 #   the profile handle of a player record (+72): the address of one of the four default_car entries (set on first use from the player's port)
 ptrfield PlayerRec 72 default_car_t
+#   the listener node of a player record (+68, snd_listeners_init / snd_listeners_free / snd_listeners_update): the node snd_listener_add took from the free list as a
+#   pointer; no listener is the pointer-only value of -1 (game/audio/snd_listener.h)
+ptrfield PlayerRec 68 heap_800C84FC_320
 root profile_slots 0x801391F8 ProfileSlot 4 fixed
 root profile_data_refs 0x801392F0 ProfileData 4 fixed
 root profile_bodies 0x8013A028 ProfileBlock 4 fixed
@@ -2114,6 +2119,9 @@ ptrfield data_lookup_t 72 arr_8003C618_t
 #   rest round 5, lane L12: the payload of a curve, keymap and layer entry is the pointer to the resource bytes the group loader registered
 #   (snd_group_insert_*), not an N64 address word: dataInsertCurve / Keymap / Layer take it and dataGetCurve / Keymap / Layer return it
 extend arr_8003C618
+  payload 0 ptr
+#   (rest6 L14: the same for a SoundMacro entry: dataInsertMacro takes the pointer to the macro's command bytes, dataGetMacro returns it)
+extend arr_8003E228
   payload 0 ptr
 extend arr_8003CE20
   payload 0 ptr
@@ -4429,3 +4437,11 @@ ptrfield race_hud_t 8 Blit
 struct XformOwnerRow 48
   xf 0 ptr[12] Xform
 root xform_owner 0x803B9AA0 XformOwnerRow 4 fixed
+# ---- rest6 L14: the macro program counters of a voice (VoiceState) point at the command bytes of the loaded sound group
+ptrfield VoiceState 0 u8
+ptrfield VoiceState 4 u8
+ptrfield VoiceState 8 u8
+ptrfield VoiceState 12 u8
+ptrfield VoiceState 28 u8
+ptrfield VoiceState 32 u8
+ptrfield arr_8003E228_t 0 u8

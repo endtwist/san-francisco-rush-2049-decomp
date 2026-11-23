@@ -87,7 +87,7 @@ static void voice_update(VoiceState *v, s32 index)
     u32 s0, a3, a1;
     s32 s1, vol;
     u32 k;
-    if (v->command00 != 0) {
+    if (v->command00 != NULL) {
         pp_macHandle(v);
     } else if (pp_hwIsActive(index) == 0) {
         return;

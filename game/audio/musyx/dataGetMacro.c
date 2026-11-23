@@ -13,9 +13,9 @@
 #include "musyx_native.h"
 #include "musyx_search.h"
 
-u32 pp_dataGetMacro(u16 key);
+u8 *pp_dataGetMacro(u16 key);
 
-u32 pp_dataGetMacro(u16 key)
+u8 *pp_dataGetMacro(u16 key)
 {
     s32 group;
     s32 first;
@@ -34,13 +34,13 @@ u32 pp_dataGetMacro(u16 key)
             return data_lookup.macro_result->payload;
         }
     }
-    return 0;
+    return NULL;
 }
 
 PPRet pp_thunk_dataGetMacro(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_dataGetMacro((u16)a[0].v.i);
+    { const u8 *program = pp_dataGetMacro((u16)a[0].v.i); r.i = program != NULL ? MX_ADDR(program) : 0; }
     return r;
 }
 const PPPortInfo pp_info_dataGetMacro = { "dataGetMacro", 0x80016C20u, "i", 'i', 32, pp_thunk_dataGetMacro, 'g' };
