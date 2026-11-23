@@ -443,7 +443,7 @@ void att_pos(AnimObj *e)
 /* the animated object of an effect node */
 static AnimObj *task_object(const EffectNode *task)
 {
-    return (AnimObj *)nat_obj_at(NAT_SID_AnimObj, nat_map_n64(task->link));
+    return anim_object_of(task->link);
 }
 
 /* 0x800C0AC0: the animation task (the effect node, and a flag: 0 frees the node) */

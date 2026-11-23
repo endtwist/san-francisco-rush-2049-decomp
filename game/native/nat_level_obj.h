@@ -28,4 +28,10 @@ static inline LevelObject *level_object_of(const void *record)
 {
     return level_object_at(nat_map_n64(record));
 }
+
+/* The path-animated view (AnimObj) of a pool record (Target, LevelObject or AnimObj pointer): the pool bytes are one record seen as several types. */
+static inline AnimObj *anim_object_of(const void *record)
+{
+    return (AnimObj *)nat_obj_at(NAT_SID_AnimObj, nat_map_n64(record));
+}
 #endif
