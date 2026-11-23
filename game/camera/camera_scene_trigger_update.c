@@ -1,14 +1,11 @@
 /*
  * camera_scene_trigger_update — object callback that triggers a camera scene from the road.
  *
- * When a car's wheel polygon carries the camera scene id, sets the scene's
- * trigger bit.
+ * When a car's wheel polygon carries the camera scene id, sets the scene's trigger bit. `cam` is the scene camera's AnimObj (control record and
+ * scene: camera_native.h), `player` the index of the car in cars[], and the polygons are the wheel CollPoly records of the road's table. The
+ * callback arguments arg2 and arg3 are unused.
  *
  * ROM: 0x8010C2E4 (356 bytes)
- *
- * Native: cam is the scene camera's AnimObj (control record, scene: camera_native.h), the player a pointer to the halfword with the car
- * index (the caller's frame slot: the thunk reads it), the car cars[idx], its wheel polygons CollPoly records of the road's table. The
- * callback arguments arg2 and arg3 are unused.
  */
 #include "native/nat_idx.h"
 #include "native/types.h"

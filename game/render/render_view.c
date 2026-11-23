@@ -330,7 +330,7 @@ void render_view(s32 view, const View *eye)
         nat_guLookAtF((f32 (*)[4])look_mtx.f, 0.0f, 0.0f, 0.0f, -camera->orientation[6], camera->orientation[7], camera->orientation[8], -camera->orientation[3], camera->orientation[4], camera->orientation[5]);
     }
     nat_guLookAtF((f32 (*)[4])view_mtx.f, camera->orientation[6], camera->orientation[7], camera->orientation[8], 0.0f, 0.0f, 0.0f, camera->orientation[3], camera->orientation[4], camera->orientation[5]);
-    if (scene_scale.view_scale != (f32)1) {
+    if (scene_scale.view_scale != 1.0f) {
         s32 j;
 
         for (i = 0; i < 3; i++)

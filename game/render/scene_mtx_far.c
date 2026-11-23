@@ -14,7 +14,6 @@
  */
 #include "native/types.h"
 #include "scene_native.h"
-#include "thunk_words.h"
 
 void scene_mtx_far(s32 view, const f32 (*obj)[3], u32 *m, f32 scale, s32 absolute);
 
@@ -56,7 +55,7 @@ void scene_mtx_far(s32 view, const f32 (*obj)[3], u32 *m, f32 scale, s32 absolut
     m[14] = ((u32)xi << 16) | ((u32)yi & 0xFFFFu);
     m[7] = ((u32)zi & 0xFFFF0000u) | ((u32)wi >> 16);
     m[15] = ((u32)zi << 16) | ((u32)wi & 0xFFFFu);
-    s = s * (f32)65536;
+    s = s * 65536.0f;
     for (row = 0; row < 3; row++) {
         s32 a = pp_f2i_s32(obj[row][0] * s);
         s32 b = pp_f2i_s32(obj[row][1] * s);

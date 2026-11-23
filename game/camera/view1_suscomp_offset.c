@@ -1,11 +1,8 @@
 /*
  * view1_suscomp_offset — returns the suspension compression offset of a car.
  *
- * Returns max(0, (compression[0] + compression[1]) / 2 - rest) from car +0x75C
- * and +0x760.
- *
- * Native: the car is a Car; the two compression words are wheelHeight_vj_wheelHeight and unk_760 (spec `field`), the rest
- * length is the global word view1_suscomp_rest.
+ * Returns max(0, (the two wheel compressions averaged) - view1_suscomp_rest), the compressions being the car's wheelHeight_vj_wheelHeight and
+ * wheelHeight_1.
  *
  * ROM: 0x800EAFDC (76 bytes)
  */

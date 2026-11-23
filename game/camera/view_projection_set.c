@@ -1,15 +1,10 @@
 /*
  * view_projection_set — sets a view's projection.
  *
- * Computes the projection from the view's zoom (arctangent and tangent of the
- * zoom).
- *
- * Native: the view is view_projections[idx] (the model's view descriptor; the descriptor pointer the original returns is the descriptor);
- * invy is a float member; the arctangent and tangent are ROM routines reached through the registry.
+ * Computes the projection from the view's zoom (arctangent and tangent of the zoom) into view_projections[idx] and returns that descriptor.
  *
  * ROM: 0x800A5744 (452 bytes)
  */
-#include "native/nat_bits.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
 f32 pp_atanf(f32 arg0);
@@ -39,7 +34,7 @@ ViewDesc *view_projection_set(s32 idx, f32 fovx, f32 fovy, f32 width, f32 height
                 h = height / 2.0f;
             else
                 h = height;
-            fy = pp_atanf((pp_tanf(fx / 2.0f) * h) / width) * (f32)2;
+            fy = pp_atanf((pp_tanf(fx / 2.0f) * h) / width) * 2.0f;
         }
         v->ortho = 0;
     } else {

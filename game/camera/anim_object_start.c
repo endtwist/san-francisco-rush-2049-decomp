@@ -1,40 +1,28 @@
 /*
  * anim_object_start — moves a path-animated object and its collision.
  *
- * Uses the same path animation records as anim_path_reset (a private copy of
- * that function is held here): builds the object matrix from a key quaternion
- * (quat_to_mat3, mat3_transpose), moves and rotates the object's collision
- * (movcoll_translate, movcoll_rotate) and allocates effect nodes
- * (effect_node_alloc) for the per-type callbacks of the table at 0x80117530.
+ * Uses the same path animation records as anim_path_reset (called directly): builds the object matrix from a key quaternion (quat_to_mat3,
+ * mat3_transpose), moves and rotates the object's collision (movcoll_translate, movcoll_rotate) and allocates an effect node (effect_node_alloc)
+ * for the per-type callback of the object model (object_models[]).
+ *
+ * The object is an AnimObj, its control record an AnimCtl, the scene an AnimScene and the keys AnimKey records (camera_native.h); the colour table
+ * is models[], the camera list camera_list_ptrs[] (the objects) with camera_list.count, and the effect node an EffectNode pushed on `freelist`.
  *
  * ROM: 0x800C1604 (1020 bytes)
  *
- * Native: the object is an AnimObj, its control record an AnimCtl, the scene an AnimScene and the keys AnimKey records (camera_native.h); the
- * table at 0x80117530 is object_models[], the colour table models[], the camera list camera_list_ptrs[] (the objects' addresses) with
- * camera_list.count, the effect node an EffectNode pushed on `freelist`. The original's private copy of anim_path_reset is the converted
- * pp_anim_path_reset (objects/anim_path_reset.c), called directly. The vectors and the matrix the original keeps in its 112-byte frame
- * (a +48, v +60, m +72) are locals; calls that hand them on are NAT_CALLs (nat_stage.h: the registry call under the harness, the direct
- * call in the end state).
- *
  * dc-direct: 0x800C085C=objects/anim_path_reset.c
  */
-#undef anim_object_start     /* rom_calls.h: the registry call of this function */
 #include "native/nat_idx.h"
 #include "native/types.h"
 #include "camera_native.h"
 
 void pp_quat_to_mat3(f32 *mat, const f32 *q, s32 normal);
-void (mat3_transpose)(f32 (*a)[3]);
-void (movcoll_translate)(s32 id, const f32 *off);
-void (movcoll_rotate)(s32 tag, const f32 *origin, const f32 (*m1)[3], const f32 (*m2)[3]);
-EffectNode *(effect_node_alloc)(void);
+void mat3_transpose(f32 (*a)[3]);
+void movcoll_translate(s32 id, const f32 *off);
+void movcoll_rotate(s32 tag, const f32 *origin, const f32 (*m1)[3], const f32 (*m2)[3]);
+EffectNode *effect_node_alloc(void);
 void pp_anim_path_reset(s32 idx, AnimObj *cam);
 void anim_object_start(AnimObj *cam);
-
-#define FRAME 112
-#define F_A 48     /* the frame's vector at +48 */
-#define F_V 60     /* +60 */
-#define F_M 72     /* the matrix at +72 */
 
 void anim_object_start(AnimObj *cam)
 {
@@ -76,12 +64,12 @@ void anim_object_start(AnimObj *cam)
                 a[1] = k0->pos[1];
                 a[2] = k0->pos[2];
                 pp_quat_to_mat3(m, k0->rot, 1);
-                (mat3_transpose)((f32 (*)[3])m);
+                mat3_transpose((f32 (*)[3])m);
                 v[0] = cam->pos[0] - a[0];
                 v[1] = cam->pos[1] - a[1];
                 v[2] = cam->pos[2] - a[2];
-                (movcoll_translate)((s32)s->id, v);
-                (movcoll_rotate)((s32)s->id, cam->pos, (const f32 (*)[3])m, (const f32 (*)[3])cam->m);
+                movcoll_translate((s32)s->id, v);
+                movcoll_rotate((s32)s->id, cam->pos, (const f32 (*)[3])m, (const f32 (*)[3])cam->m);
             }
         } else {
             if (sc->flags & 32) {
@@ -100,7 +88,7 @@ void anim_object_start(AnimObj *cam)
                 if ((k->key_flags & 1) && !(k->key_flags & 4096)) {
                     pp_anim_path_reset(i, cam);
                     k->key_flags = k->key_flags | 4096;
-                    i = sc->count;
+                    break;
                 }
             }
             if (tbl->shape == 361)
@@ -113,11 +101,7 @@ void anim_object_start(AnimObj *cam)
                 if (!(sc->flags & 32768))
                     models[nat_idx(cam->slot, 600)].id = texframes[nat_idx(349, 386)].res_id;
             }
-            {
-                u32 node_addr = 0;
-
-                node = (effect_node_alloc)();
-            }
+            node = effect_node_alloc();
             if (node != NULL) {
                 node->count = 0;
                 node->callback = tbl->animation;

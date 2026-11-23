@@ -107,7 +107,7 @@ s32 pp_AnimateFlag(Blit *blt)
             blt->flip = 1;
         blt->alpha = 128;
         if (walk_disable == 0)
-            blt->user_word = pp_f2i_s32((f32)blt->user_word - tick_dt * 1.0e3f);
+            blt->user_word = pp_f2i_s32((f32)blt->user_word - tick_dt * 1000.0f);
         if (blt->user_word <= 0) {
             blt->user_word = 100;
             blt->anim_id = pp_rem_u32(blt->anim_id + 1, 5u);

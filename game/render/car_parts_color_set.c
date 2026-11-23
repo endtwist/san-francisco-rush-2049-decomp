@@ -9,7 +9,6 @@
  */
 #include "native/types.h"
 #include "scene_native.h"
-#include "thunk_words.h"
 
 void car_parts_color_set(s16 idx, const u32 *color);
 

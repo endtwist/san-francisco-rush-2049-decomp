@@ -1,12 +1,8 @@
 /*
  * billboard_yaw_mtx — builds a rotation about y that faces the camera.
  *
- * Takes elements 2 and 10 of the view matrix at 0x801613F0, normalises them
- * (using (0, 1) when their length is under the limit at 0x80123B00) and writes a
- * matrix whose rows are (-b, 0, a), (0, 1, 0) and (-a, 0, -b) into the output.
- *
- * Native: the output is a Mtx4F (the caller passes billboard_mtx); elements 2 and 10 of the camera matrix are look_mtx.f[2] and
- * look_mtx.f[10] (the only two words of it any port reads here), the length limit is billboard_yaw_min_len.
+ * Takes elements 2 and 10 of the view matrix look_mtx, normalises them (using (0, 1) when their length is under billboard_yaw_min_len) and writes
+ * a matrix whose rows are (-b, 0, a), (0, 1, 0) and (-a, 0, -b) into the output (the caller passes billboard_mtx).
  *
  * ROM: 0x8009E9D8 (144 bytes)
  */

@@ -10,7 +10,6 @@
  */
 #include "native/types.h"
 #include "dl_bytes.h"
-#include "thunk_words.h"
 
 u32 tex_dl_image_get(const u8 *dl);
 

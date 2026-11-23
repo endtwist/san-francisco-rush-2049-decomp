@@ -1,13 +1,9 @@
 /*
- * camera_race_setup — starts the music tempo and the car effects of each player.
+ * camera_race_setup — starts the car appearance and effects of each player.
  *
- * For each of the players (count in the byte 0x80152744), if the state byte
- * +2013 of the player's 2056-byte record is set and the player is not marked in
- * 0x801439F8, it calls pp_car_model_appearance_set(slot, byte +8, 1) and marks it. It then
- * calls car_effects_update for the slot.
- *
- * Native: the player count is num_cars, the player records cars[] (slot_7C6 the slot index, data_valid_7DD_ the state byte, car_type) and
- * the marks car_appearance_applied[] (8 bytes); the two callees are ports reached through the registry. Indices are asserted (cars 9, marks 8).
+ * For each of the num_cars players, if the player's car record has its data valid flag set and the slot is not marked in car_appearance_applied, it
+ * calls car_model_appearance_set(slot, car_type, 1) and marks it. It then calls car_effects_update for the slot. Indices are asserted against
+ * the tables (cars 9, marks 8).
  *
  * ROM: 0x800F8D9C (244 bytes)
  */

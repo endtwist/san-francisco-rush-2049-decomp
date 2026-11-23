@@ -1,26 +1,22 @@
 /*
  * trk_surface_probe — looks up the road surface under a position.
  *
- * Takes a position, an output vector and a matrix. It finds the grid cell
- * (0x800ACA9C, grid at 0x80124EEC), decodes the polygon list (trk_polylist_decode
- * into the polygons at 0x801497F8), tests candidates with trk_poly_test and
- * handles tube and smooth road segments through trk_road_tube and fPathInterp,
- * normalising results with vec3_normalize. Returns the polygon or segment
- * found.
+ * Takes a position, an output vector and a matrix. It finds the grid cell (g_grid_base), decodes the polygon list (trk_polylist_decode into g_polys),
+ * tests candidates with trk_poly_test and handles tube and smooth road segments through trk_road_tube and fPathInterp, normalising results with
+ * vec3_normalize. Returns the polygon found.
+ *
+ * The position, the output vector and the matrix are typed float pointers. The grid descent, the polygon list decode, the polygon test and the tube
+ * and path refinements are the typed queries of physics/coll_native.c; the quadrant, the decoded face indices, the hit point, the depth, the vertex
+ * and the face basis are locals of the probe. The polygon found is a CollPoly (trk_surface_probe_poly). The four position tries are a loop; the
+ * position is moved by the same adds and subtracts in the same order.
  *
  * ROM: 0x800C4200 (1232 bytes)
- *
- * Native: the position, the output vector and the matrix are typed float pointers (the thunk loads the words and stores them back). The grid
- * descent, the polygon list decode, the polygon test and the tube and path refinements are the typed queries of physics/coll_native.c; the
- * locals they fill (the quadrant, the decoded face indices, the hit point, the depth, the vertex, the face basis) are real locals of the
- * probe. The polygon found is a CollPoly (trk_surface_probe_poly); the registry thunk returns its handle (the table address plus 24 times the
- * index) for the callers that still keep one. The four position tries are a loop; the position is moved by the same adds and subtracts in the same order.
  */
 #include "native/types.h"
 #include "physics/contact_native.h"
 
 #define SURFACE_RANGE 2.5e2f          /* the search depth: a face deeper than this (in abs) is not a hit */
-#define SURFACE_ZMIN (-2.0e1f)        /* the polygon test's lower bound of the face height */
+#define SURFACE_ZMIN (-20.0f)        /* the polygon test's lower bound of the face height */
 #define TUBE_FLOOR (-5.0f)            /* a tube hit below this is not a surface */
 #define POLY_TYPE_TUBE 0x2000         /* CollPoly.type bits: a tube road segment, a smooth (path) road segment */
 #define POLY_TYPE_PATH 0x1000
@@ -107,7 +103,7 @@ static const CollPoly *probe_once(const f32 pos[3], f32 out[3], f32 mat[9])
     return best;
 }
 
-/* trk_surface_probe @ 0x800C4200: the road polygon under the position (the position is moved by the four tries), the hit point (3 floats) and the road
+/* The road polygon under the position (the position is moved by the four tries), the hit point (3 floats) and the road
  * matrix (9 floats); NULL when no polygon is under any of the tries */
 const CollPoly *trk_surface_probe_poly(f32 pos[3], f32 out[3], f32 mat[9])
 {

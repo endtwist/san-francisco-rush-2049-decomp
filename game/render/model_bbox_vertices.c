@@ -11,7 +11,6 @@
  */
 #include "native/types.h"
 #include "scene_native.h"
-#include "thunk_words.h"
 
 void model_bbox_vertices(const f32 *min, const f32 *max, s16 node);
 

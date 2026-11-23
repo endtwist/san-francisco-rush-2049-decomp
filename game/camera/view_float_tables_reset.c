@@ -1,7 +1,7 @@
 /*
  * view_float_tables_reset — resets the per-view float tables.
  *
- * Sets the six floats at 0x80151510 and the six at 0x801515D8 to 1.0.
+ * Sets the six floats of view_float_table_a and the six of view_float_table_b to 1.0.
  *
  * ROM: 0x800FAEE4 (108 bytes)
  */

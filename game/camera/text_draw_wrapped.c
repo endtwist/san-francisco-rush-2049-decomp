@@ -1,14 +1,11 @@
 /*
  * text_draw_wrapped — draws a text block wrapped to a width, with paging.
  *
- * Takes a position, width, height, a page number and a number of lines to skip
- * and the string (a leading 0xFF byte marks 16-bit characters). It counts the
- * lines with text_wrap_line_count, places the first line from the vertical
- * alignment word 0x80118E24 (1 centres, otherwise the block ends at y) and breaks
- * lines at spaces using font_char_width plus the letter gap 0x80149B70. Each
- * line is drawn with text_draw_string at an x chosen by the horizontal
- * alignment word 0x80118E20 (1 centre, 2 right) through the cursor words
- * 0x80149D92 and 0x80149D9E.
+ * Takes a position, width, height, a page number and a number of lines to skip and the string (a leading 0xFF byte marks 16-bit characters). It
+ * counts the lines with text_wrap_line_count, places the first line from the vertical alignment word justify_v (1 centres, otherwise the block
+ * ends at y) and breaks lines at spaces using font_char_width plus the letter gap text.char_gap. Each line is drawn with text_draw_string at an x
+ * chosen by the horizontal alignment word justify (1 centre, 2 right) through the cursor text.x / text.y. The byte before a 16-bit line is set to
+ * 0xFF for the width and draw calls and restored afterwards, so the string has to be writable.
  *
  * ROM: 0x800BE078 (1084 bytes)
  * Native: the alignment words are justify (horizontal) and justify_v, the letter gap is text.char_gap, the cursor is text.x / text.y; the string is a `u8 *` into a window of

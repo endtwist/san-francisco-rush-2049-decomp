@@ -14,7 +14,6 @@
  */
 #include "native/types.h"
 #include "scene_native.h"
-#include "thunk_words.h"
 
 s32 scene_mtx_axes(s32 view, const f32 (*axes)[4], const f32 *pos, u32 *out, f32 w, s32 absolute);
 

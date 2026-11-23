@@ -1,11 +1,9 @@
 /*
  * view_scene_nodes_create — creates one scene node per view.
  *
- * When the byte 0x8013F1D8 is positive, or the track selector 0x8014978C is
- * between 7 and 11, it only runs player_xform_table_clear. Otherwise, for each
- * view (count in the s16 0x80151AD0) it allocates a transform (xform_alloc),
- * stores it in the table at 0x80124FD0 and creates a scene node from the name
- * string at 0x8012120C (res_record_find_by_name) with the view's bit in the mask.
+ * When fog_level is positive, or track_index is between 7 and 11, it only runs player_xform_table_clear. Otherwise, for each view (nplayers) it
+ * allocates a transform (xform_alloc), stores it in player_xform and creates a scene node from the name string res_name_strings[20]
+ * (res_record_find_by_name) with the view's bit in the mask.
  *
  * ROM: 0x800BB69C (344 bytes)
  */
@@ -32,7 +30,7 @@ void pp_view_scene_nodes_create(void)
         player_xform_table_clear();
         return;
     }
-    /* the player xform table: four words at 0x80124FD0 (player_xform) */
+    /* the player xform table: four entries */
     for (i = 0; i < nplayers; i++) {
 
         handle = pp_res_record_find_by_name((const u8 *)(&res_name_strings[0x14]), 0, (s8)(lang.language - 1), 1);

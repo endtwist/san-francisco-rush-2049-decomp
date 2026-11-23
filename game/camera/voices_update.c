@@ -1,21 +1,17 @@
 /*
  * voices_update — per-frame update of the sound voices.
  *
- * Moves voice entries between the lists at 0x80146138 and 0x80146160 and the
- * activity lists (list_remove, list_insert_before), starts voices
- * (snd_voice_start), checks and releases them (sndFXCheck, sndFXKeyOff) and
- * pushes volume, panning, surround panning and doppler to the sound driver
- * (snd_fx_volume, snd_fx_panning, snd_fx_surround_pan, snd_fx_doppler), after
- * voice_request_stop.
+ * Moves voice entries between the request lists (voice_req_free_list, voice_req_active_list) and the activity lists, starts voices
+ * (snd_voice_start), checks and releases them (sndFXCheck, sndFXKeyOff) and pushes volume, panning, surround panning and doppler to the sound
+ * driver (snd_fx_volume, snd_fx_panning, snd_fx_surround_pan, snd_fx_doppler), after voice_request_stop.
+ *
+ * The voice slots are VoiceSlot records and the requests VoiceReq nodes (nat_voice.h); the counts of released voices are voice_release_history[5]
+ * and the running total snd_voices_total. The original walks the requests newest first through their back links and reads the link before it may
+ * move the node, as the loops here do. The request lists are worked on the nodes (voice_req_release, nat_voice.h); snd_voice_start takes a
+ * differently typed view of the voice slot. The voice count (16 in every session) bounds the slot table: a perturbed count past the table would
+ * read the neighbouring block.
  *
  * ROM: 0x80097CA0 (2228 bytes)
- *
- * Native: the voice slots are VoiceSlot records and the requests VoiceReq nodes (nat_voice.h); the counts of released voices are
- * voice_release_history[5], the running total snd_voices_total. The original walks the requests newest first through their back links and reads the link
- * before it may move the node, as the loops here do. The synth calls (sndFXKeyOff, snd_fx_volume, sndFXCheck, snd_fx_panning, snd_fx_surround_pan,
- * snd_fx_doppler) and voice_request_stop are called directly (the key-off and volume calls repeat the handle in an extra register argument of the original,
- * which the converted functions do not take). The request lists are worked on the nodes (voice_req_release, nat_voice.h); snd_voice_start takes a differently typed view of the voice slot. The voice count (16 in every
- * session) is a boundary of the slot table: a perturbed count past the table would read the neighbouring block.
  *
  * dc-keep: 801460F4-801460F7   (the voice count)
  */

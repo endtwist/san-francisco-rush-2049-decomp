@@ -37,7 +37,7 @@ s32 pp_hud_laptime_popup_anim(Blit *blit)
     if ((gstate & 8) || clock_on == 0) {
         return 1;
     }
-    pp_text_depth_set((f32)0);
+    pp_text_depth_set(0.0f);
     justify_v = 3;
     justify = 1;
     pp_text_font_set_locked(nplayers == 1 ? 1 : 2);
@@ -55,7 +55,7 @@ s32 pp_hud_laptime_popup_anim(Blit *blit)
             continue;
         }
         half_width = (6 * width1 + 2 * width2) / 2;
-        ms = pp_f2i_s32(NAT_AT(split_time, i) * 1.0e3f);
+        ms = pp_f2i_s32(NAT_AT(split_time, i) * 1000.0f);
         ms = ms < 0 ? 0 : ms;
         digits[0] = (u8)(ms / 600000 + 48);
         digits[1] = (u8)((ms / 60000) % 10 + 48);

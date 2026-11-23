@@ -1,8 +1,7 @@
 /*
  * fix_camera_in_space — camera view 6, a camera fixed at a point.
  *
- * For modes 0 and 1 it stores the camera position in 0x8012E638[view];
- * otherwise it points the camera at the car from that fixed point.
+ * For modes 0 and 1 it stores the camera position in fixed_camera_pos[view]; otherwise it points the camera at the car from that fixed point.
  *
  * ROM: 0x800E9C70 (444 bytes)
  *
@@ -14,7 +13,7 @@
 void cam_view_follow(const CarData *object, const f32 *carpos, const f32 *matrix, const f32 *res);
 void fix_camera_in_space(s16 mode, const CarData *object, const f32 *carpos, const f32 *matrix);
 
-/* fix_camera_in_space @ 0x800E9C70: mode 0 and 1 fix the camera of the view at `carpos` (mode 1 keeps the distance rule below), any other mode
+/* Mode 0 and 1 fix the camera of the view at `carpos` (mode 1 keeps the distance rule below), any other mode
  * points it from there at the car at `carpos`. */
 void fix_camera_in_space(s16 mode, const CarData *object, const f32 *carpos, const f32 *matrix)
 {
@@ -45,7 +44,7 @@ void fix_camera_in_space(s16 mode, const CarData *object, const f32 *carpos, con
     if (NAT_AT(fixed_cam_distance_rule, slot) != 0) {
         length = sqrtf((offset[0] * offset[0] + offset[1] * offset[1]) + offset[2] * offset[2]);
         if (length != 0.0f) {
-            factor = ((length - 5.0e1f) * fixed_cam_distance_gain + 2.0e1f) / length;
+            factor = ((length - 50.0f) * fixed_cam_distance_gain + 20.0f) / length;
             offset[0] = offset[0] * factor;
             offset[1] = offset[1] * factor;
             offset[2] = offset[2] * factor;

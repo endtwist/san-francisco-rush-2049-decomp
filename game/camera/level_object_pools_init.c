@@ -1,21 +1,12 @@
 /*
  * level_object_pools_init — initialises the object and effect pools for a race.
  *
- * Sets up the 130-entry pool of 112-byte entries at 0x80143FC8 (memory at
- * 0x8014D280) with pool_init, copies the byte 0x80114650 to 0x80150DD0, clears
- * the camera list (camera_list_clear), the byte table 0x80150E28 and several
- * counters. In mode 6 with 0x80150DD0 clear it allocates 120 bytes from the heap,
- * calls func_803914A8 and sets up a 15-entry pool of 8-byte entries at
- * 0x80151AA8. pool_init fills a pool header (memory, count, entry size) and
- * builds its free list.
- *
- * Native: the pools are the header records level_obj_pool (memory: the 130 records level_objects) and obj_pool (memory: the heap block
- * obj_pool_nodes, 15 nodes of 8 bytes, each an ObjNode); pool_init is the helper below, one per header type, with
- * the game's own slot size as the value it stores (the size word of the header is game data, not sizeof). The counter group cleared at
- * the end is the words the race code keeps for the level (level_state_word_a, level_state_word_b, bomb_slots, movcoll_body_slots, plain_coin_count,
- * gold_coin_count, coins). The heap block of the small pool is pp_heap_alloc on the default heap (its
- * result is an address word until the heap is typed); the battle counter reset (func_803914A8, a ROM-only overlay function that clears one
- * byte) is the pickup count, pick_tab.count; camera_list_clear is the native function, called directly.
+ * Sets up the 130-entry pool of 112-byte entries level_obj_pool (memory: level_objects) with pool_init, copies no_hud to level_objects_no_hud,
+ * clears the camera list (camera_list_clear), venue_pool_count and several counters (level_state_word_a, level_state_word_b, bomb_slots,
+ * movcoll_body_slots, plain_coin_count, gold_coin_count, coins). In mode 6 with level_objects_no_hud clear it allocates 120 bytes from the heap for
+ * obj_pool_nodes, clears the pickup count (pick_tab.count) as the battle overlay does, and sets up the 15-entry pool of 8-byte entries obj_pool.
+ * pool_init fills a pool header (memory, count, entry size) and builds its free list; there is one per header type, each storing the game's own slot
+ * size (the size word of the header is game data, not sizeof).
  *
  * ROM: 0x800BB834 (380 bytes)  level_object_pools_init
  * ROM: none (C helper)  pool_init
@@ -105,7 +96,7 @@ void pp_level_object_pools_init(s32 arg0)
             obj_pool_nodes = (ObjNode *)nat_obj_new(NAT_SID_ObjNode, block);
         }
         venue_pool_count[5] = 16;
-        pick_tab.count = 0;   /* the battle overlay's counter clear (0x803914A8) clears the pickup count */
+        pick_tab.count = 0;   /* the battle overlay's counter clear: the pickup count */
         node_pool_init(&obj_pool, obj_pool_nodes, SMALL_POOL_NODES, SMALL_POOL_NODE_SIZE);
     }
     movcoll_body_slots = 0;

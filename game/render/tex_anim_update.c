@@ -126,7 +126,7 @@ void tex_anim_update(void)
                     palette[pa->first + 1] = 10561;
                     palette[pa->first] = 10241;
                     pa->action = 5;
-                    pa->delay = 1.0e1f;
+                    pa->delay = 10.0f;
                     break;
                 case 5:
                     palette[pa->first + 2] = 321;

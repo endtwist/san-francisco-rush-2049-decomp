@@ -1,10 +1,8 @@
 /*
  * viewport_fullscreen_set — sets a single full-screen view.
  *
- * Sets the viewport (0x8011EA30), bounds (0x80149870) and view descriptor
- * 0x8017A510[0] for one full-screen view.
- *
- * Native: viewport 0 is viewports[0], the clip rectangle at 0x80149870 view_rect_full; view_setup is called directly with the two records.
+ * Sets the viewport (viewports[0]), the clip rectangle view_rect_full and view_projections[0] for one full-screen view; view_setup is called
+ * with the two records.
  *
  * ROM: 0x800A5A40 (252 bytes)
  */

@@ -17,7 +17,6 @@
 #include "native/ptr_placeholders.h"
 #include "native/loaders/nl_objs.h"
 #include "poly_native.h"
-#include "thunk_words.h"
 
 void poly_record_set(s32 record, s32 count, const Vec3 *positions, u16 parameter, const u32 *color, u16 flags, s32 indexed);
 

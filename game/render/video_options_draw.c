@@ -44,7 +44,7 @@ void video_options_draw(void)
 
     if (video_options.rows_built == 0)
         return;
-    y = 1.0e2f;
+    y = 100.0f;
     for (i = 0; i < ROWS; i++) {
         VideoNode *row = &NAT_AT(video_nodes, i);
         VideoNode *right = &NAT_AT(video_nodes, i + ROWS);
@@ -65,9 +65,9 @@ void video_options_draw(void)
         }
         memcpy(&row->mat[0], identity, sizeof identity);
         memcpy(old_pos, &row->pos[0], sizeof old_pos);
-        row->pos[0] = -9.0e1f;
+        row->pos[0] = -90.0f;
         row->pos[1] = y;
-        row->pos[2] = 3.0e2f;
+        row->pos[2] = 300.0f;
         if (video_options.snap_rows == 0) {
             /* the button eases from where it was (the saved y) toward the stacked place */
             if (old_pos[1] + 1.8e2f * tick_dt < row->pos[1])
@@ -94,7 +94,7 @@ void video_options_draw(void)
                 scene_node_show(right->node, 0, ALL_VIEWS);
             else
                 scene_node_hide(right->node, 1, ALL_VIEWS);
-            y = y - 4.0e1f;
+            y = y - 40.0f;
         }
     }
 
@@ -106,13 +106,13 @@ void video_options_draw(void)
     memcpy(&NAT_AT(video_nodes, 8).mat[0], identity, sizeof identity);
     NAT_AT(video_nodes, 8).pos[0] = -1.6e2f;
     NAT_AT(video_nodes, 8).pos[2] = 225.0f;
-    NAT_AT(video_nodes, 8).pos[1] = (sel_y * 225.0f) / 3.0e2f;
+    NAT_AT(video_nodes, 8).pos[1] = (sel_y * 225.0f) / 300.0f;
     if (video_options.snap_rows == 0) {
         f32 prev_y = old_pos[1];
 
         y = NAT_AT(video_nodes, 8).pos[1];
-        if (video_selector.selector_step < (fabsf(y - prev_y) * 6.0e1f) / 1.0e1f) {
-            f32 step = (fabsf(y - prev_y) * 6.0e1f) / 1.0e1f;
+        if (video_selector.selector_step < (fabsf(y - prev_y) * 60.0f) / 10.0f) {
+            f32 step = (fabsf(y - prev_y) * 60.0f) / 10.0f;
 
             step = step < 5.4e2f * video_options.speed_scale ? step : 5.4e2f * video_options.speed_scale;
             step = 1.8e2f * video_options.speed_scale < step ? step : 1.8e2f * video_options.speed_scale;

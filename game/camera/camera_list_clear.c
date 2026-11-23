@@ -1,8 +1,7 @@
 /*
  * camera_list_clear — empties the camera list.
  *
- * Clears the 30-entry camera pointer list at 0x8013C300 and its count at
- * 0x8013F1DC.
+ * Clears the 30-entry camera pointer list camera_list_ptrs and its count.
  *
  * ROM: 0x800BB7F4 (64 bytes)
  */

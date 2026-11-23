@@ -15,7 +15,6 @@
 #include "native/types.h"
 #include "native/nat_bounds.h"
 #include "native/loaders/nl_objs.h"
-#include "thunk_words.h"
 
 s32 model_part_set(u16 id, s16 part, u16 value);
 

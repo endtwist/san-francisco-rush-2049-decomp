@@ -68,8 +68,8 @@ void pp_gfx_lookat_build(GuLookAt *l, f32 xEye, f32 yEye, f32 zEye, f32 xAt, f32
     l->l[1].colc[1] = 128;
 }
 
-static /* inv_sqrt_clamped @ 0x8008B3F4 */
-f32 pp_inv_sqrt_clamped(f32 value)
+/* reciprocal square root with a lower bound on the argument */
+static f32 pp_inv_sqrt_clamped(f32 value)
 {
     if (value < 0.0001f)
         value = 0.0001f;

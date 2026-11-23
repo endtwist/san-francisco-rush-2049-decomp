@@ -170,7 +170,7 @@ s32 scene_walk(GfxCmd **gp, const ModelRec *parent, ModelRec *node, s32 view, s3
                     s32 n = (s32)(node->lights & 7);
                     const BboxVertex *corners = &NAT_AT(bbox_vertices, (node->lights & 8184) >> 3);
 
-                    if (!(node->flags & NODE_FAR) && fog.value < 2.0e3f) {
+                    if (!(node->flags & NODE_FAR) && fog.value < 2000.0f) {
                         const View *camera = &NAT_AT(views, view);
                         f32 x = (f32)(corners[0].pos16[0] < corners[7].pos16[0] ? (s32)corners[7].pos16[0] : (s32)corners[0].pos16[0]);
                         f32 z = (f32)(corners[0].pos16[2] < corners[7].pos16[2] ? (s32)corners[7].pos16[2] : (s32)corners[0].pos16[2]);

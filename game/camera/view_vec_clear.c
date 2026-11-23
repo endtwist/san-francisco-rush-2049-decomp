@@ -1,7 +1,7 @@
 /*
  * view_vec_clear — clears a view's camera vector.
  *
- * Zeroes the 12-byte vector 0x801526A8[view], which steady_move_cam also writes.
+ * Zeroes the vector vec[view], which steady_move_cam also writes.
  *
  * ROM: 0x800F8E90 (56 bytes)
  */

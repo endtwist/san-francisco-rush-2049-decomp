@@ -8,8 +8,6 @@
  * ROM: 0x8008AD6C (164 bytes)
  */
 #include "native/types.h"
-#include "dl_bytes.h"
-#include "thunk_words.h"
 
 s32 dl_tri_winding_flip(u8 *command);
 

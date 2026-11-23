@@ -1,8 +1,8 @@
 /*
  * UpdateCarObj — camera views 8 and 10, a fixed-direction or backward camera from the car.
  *
- * Computes the camera offset from the car through update_rear_camera (a
- * private copy is held in this file; see DeathCam for what it computes).
+ * Computes the camera offset from the car as update_rear_camera does (a private copy is held here; see DeathCam), mirrored for camera mode 10, and
+ * follows the car with it through cam_view_follow.
  *
  * ROM: 0x800EA2DC (280 bytes)  UpdateCarObj
  * ROM: 0x800E92C8 (788 bytes)  update_rear_camera
@@ -19,9 +19,9 @@ void vec3_mul_mat3(const f32 *vec, f32 *out, const f32 *mat);
 void interpolate(const f32 *a, const f32 *b, s16 n, f32 lo, f32 hi, f32 t, f32 *out);
 void UpdateCarObj(const CarData *car, const f32 *vel, const f32 *mat, const f32 *carpos);
 
-/* UpdateCarObj @ 0x800EA2DC: poses the car's scene node (`vel` is its position vector, `mat` its orientation) and points the view's camera at the car
+/* Poses the car's scene node (`vel` is its position vector, `mat` its orientation) and points the view's camera at the car
  * at `carpos` from the rear offset (mirrored for camera mode 10).
- * `car` is the view's car record (CarData): slot at +0x35C, camera mode at +0x35D, velocity at +0x14, orientation at +0x2C. */
+ * `car` is the view's car record: view_slot, render_state (the camera mode), vel and matrix. */
 void UpdateCarObj(const CarData *car, const f32 *vel, const f32 *mat, const f32 *carpos)
 {
     s32 pl = car->view_slot;
@@ -36,14 +36,14 @@ void UpdateCarObj(const CarData *car, const f32 *vel, const f32 *mat, const f32 
     car_matrix_frame_scale(car, vel, mat);
     if (car->render_state == 10)
         ab = -NAT_AT(chase_cam_axis, pl).offset_axis_scale;
-    /* update_rear_camera (ROM 0x800E92C8, a private copy in each caller): the camera offset behind the car from its velocity and orientation: at rest
+    /* update_rear_camera (a private copy in each caller): the camera offset behind the car from its velocity and orientation: at rest
      * (speed below 100) the fixed offset (0, AB, -ab) in the car's frame, above it the velocity mirrored and rescaled, blended between the two for
      * speeds under 100; it also sets the view's rear-view blend. */
     if (car->render_state == 8)
-        magvel = (f32)0;
+        magvel = 0.0f;
     else
         magvel = sqrtf(car->vel[0] * car->vel[0] + car->vel[2] * car->vel[2]);
-    if (magvel <= 1.0e2f) {
+    if (magvel <= 100.0f) {
         tmp[0] = 0.0f;
         tmp[1] = AB;
         tmp[2] = -ab;
@@ -56,7 +56,7 @@ void UpdateCarObj(const CarData *car, const f32 *vel, const f32 *mat, const f32 
         }
         at_rest[1] = fabsf(at_rest[1]);
     }
-    if (magvel > (f32)1) {
+    if (magvel > 1.0f) {
         if (car->render_state == 4) {
             tmp[0] = car->V[2];
             tmp[1] = car->V[1];
@@ -68,7 +68,7 @@ void UpdateCarObj(const CarData *car, const f32 *vel, const f32 *mat, const f32 
             moving[0] = car->vel[0];
             moving[1] = car->vel[1];
             moving[2] = car->vel[2];
-            if (ab < (f32)0)
+            if (ab < 0.0f)
                 moving[1] = -moving[1];
             mat3_mul_vec3(moving, tmp, car->matrix);
             tmp[2] = fabsf(tmp[2]);
@@ -90,8 +90,8 @@ void UpdateCarObj(const CarData *car, const f32 *vel, const f32 *mat, const f32 
         }
         B = (b * AB) / ab;
         moving[1] = fabsf(B - moving[1]);
-        if (magvel < 1.0e2f)
-            interpolate(at_rest, moving, 3, (f32)1, 1.0e2f, magvel, moving);
+        if (magvel < 100.0f)
+            interpolate(at_rest, moving, 3, 1.0f, 100.0f, magvel, moving);
     } else {
         moving[0] = at_rest[0];
         moving[1] = at_rest[1];
@@ -100,8 +100,8 @@ void UpdateCarObj(const CarData *car, const f32 *vel, const f32 *mat, const f32 
     if (car->render_state == 8)
         NAT_AT(rear_view_blend, pl).blend = 0.0f;
     else if (car->render_state == 4)
-        NAT_AT(rear_view_blend, pl).blend = 1.0f - magvel / 1.0e2f;
-    else if (magvel < 1.0e2f)
+        NAT_AT(rear_view_blend, pl).blend = 1.0f - magvel / 100.0f;
+    else if (magvel < 100.0f)
         NAT_AT(rear_view_blend, pl).blend = 1.0f - magvel * 0.01f;
     else
         NAT_AT(rear_view_blend, pl).blend = 0.0f;

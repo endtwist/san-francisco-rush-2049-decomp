@@ -1,15 +1,11 @@
 /*
  * steady_move_cam — camera view 7, the steady-move camera.
  *
- * With mode Initialize it stores the start point; otherwise it tracks the car,
- * moving the camera smoothly behind it. The camera vector at 0x801526A8[view]
- * is also written here.
- *
- * Native: the car is a CarData (view slot, camera mode, matrix, position), the per-view state is the members of steady_cam_pos (the point the
- * camera moves from), steady_cam_leg (phase), steady_cam_leg_time (time in the phase) and steady_cam_leg_length (phase lengths); the vectors the original kept
- * in its frame are locals. The profile of the car's player is the typed chain of profile_types.h, a parameter (the thunk builds it from
- * the player's handle word, as player_coin_count's does). The camera offset behind the car is the private copy of update_rear_camera that
- * DeathCam and UpdateCarObj hold too (ROM 0x800E92C8, 788 bytes); the callees are the native functions, called directly.
+ * With mode Initialize it stores the start point; otherwise it tracks the car, moving the camera smoothly behind it. vec[view] is also written
+ * here. The car is a CarData (view slot, camera mode, matrix, position); the per-view state is the members of steady_cam_pos (the point the camera
+ * moves from), steady_cam_leg (phase), steady_cam_leg_time (time in the phase) and steady_cam_leg_length (phase lengths). The profile of the
+ * car's player is the typed chain of profile_types.h, a parameter. The camera offset behind the car is the private copy of update_rear_camera that
+ * DeathCam and UpdateCarObj hold too.
  *
  * ROM: 0x800E95DC (1684 bytes)
  *
@@ -29,7 +25,7 @@ void vec3_mul_mat3(const f32 *vec, f32 *out, const f32 *mat);
 void interpolate(const f32 *a, const f32 *b, s16 n, f32 lo, f32 hi, f32 t, f32 *out);
 void steady_move_cam(s16 mode, CarData *car, f32 *pos, const f32 *uvs, const ProfileOwner *owner);
 
-/* update_rear_camera @ 0x800E92C8 (a private copy of the camera files): the rear offset `camoff` of the car's view: at rest (speed below 100) the fixed
+/* update_rear_camera (a private copy of the camera files): the rear offset `camoff` of the car's view: at rest (speed below 100) the fixed
  * offset (0, AB, -ab) in the car's frame, above it the velocity mirrored and rescaled, blended between the two for speeds under 100; it also sets
  * the view's rear-view blend. */
 static void rear_camera_offset(const CarData *car, f32 ab, f32 AB, f32 *camoff)
@@ -46,10 +42,10 @@ static void rear_camera_offset(const CarData *car, f32 ab, f32 AB, f32 *camoff)
     s32 pl = car->view_slot;
 
     if (car->render_state == 8)
-        magvel = (f32)0;
+        magvel = 0.0f;
     else
         magvel = sqrtf(car->vel[0] * car->vel[0] + car->vel[2] * car->vel[2]);
-    if (magvel <= 1.0e2f) {
+    if (magvel <= 100.0f) {
         u[0] = 0.0f;
         u[1] = AB;
         u[2] = -ab;
@@ -62,7 +58,7 @@ static void rear_camera_offset(const CarData *car, f32 ab, f32 AB, f32 *camoff)
         }
         w[1] = fabsf(w[1]);
     }
-    if (magvel > (f32)1) {
+    if (magvel > 1.0f) {
         if (car->render_state == 4) {
             u[0] = car->V[2];
             u[1] = car->V[1];
@@ -74,7 +70,7 @@ static void rear_camera_offset(const CarData *car, f32 ab, f32 AB, f32 *camoff)
             v[0] = car->vel[0];
             v[1] = car->vel[1];
             v[2] = car->vel[2];
-            if (ab < (f32)0)
+            if (ab < 0.0f)
                 v[1] = -v[1];
             mat3_mul_vec3(v, u, car->matrix);
             u[2] = fabsf(u[2]);
@@ -96,8 +92,8 @@ static void rear_camera_offset(const CarData *car, f32 ab, f32 AB, f32 *camoff)
         }
         B = (b * AB) / ab;
         v[1] = fabsf(B - v[1]);
-        if (magvel < 1.0e2f)
-            interpolate(w, v, 3, (f32)1, 1.0e2f, magvel, v);
+        if (magvel < 100.0f)
+            interpolate(w, v, 3, 1.0f, 100.0f, magvel, v);
     } else {
         v[0] = w[0];
         v[1] = w[1];
@@ -106,8 +102,8 @@ static void rear_camera_offset(const CarData *car, f32 ab, f32 AB, f32 *camoff)
     if (car->render_state == 8)
         NAT_AT(rear_view_blend, pl).blend = 0.0f;
     else if (car->render_state == 4)
-        NAT_AT(rear_view_blend, pl).blend = 1.0f - magvel / 1.0e2f;
-    else if (magvel < 1.0e2f)
+        NAT_AT(rear_view_blend, pl).blend = 1.0f - magvel / 100.0f;
+    else if (magvel < 100.0f)
         NAT_AT(rear_view_blend, pl).blend = 1.0f - magvel * 0.01f;
     else
         NAT_AT(rear_view_blend, pl).blend = 0.0f;
@@ -116,7 +112,7 @@ static void rear_camera_offset(const CarData *car, f32 ab, f32 AB, f32 *camoff)
     camoff[2] = v[2];
 }
 
-/* steady_move_cam @ 0x800E95DC: `pos` is the view's camera position (the Initialize mode, 0, takes the start point in it and leaves it as the
+/* `pos` is the view's camera position (the Initialize mode, 0, takes the start point in it and leaves it as the
  * offset from the car), `uvs` the car's orientation for cam_view_follow. Phases: 0 and 1 move the camera from `from` toward the point behind the
  * car (phase 0) or toward the rear offset (phase 1) over the time steady_cam_leg_length[phase]; 2 hands the view back to the profile's view mode. */
 void steady_move_cam(s16 mode, CarData *car, f32 *pos, const f32 *uvs, const ProfileOwner *owner)
@@ -145,9 +141,9 @@ void steady_move_cam(s16 mode, CarData *car, f32 *pos, const f32 *uvs, const Pro
     case 0:
         /* the offset the call computes is not used in this phase: its effect is the rear-view blend */
         rear_camera_offset(car, NAT_AT(chase_cam_axis, pl).offset_axis_scale, NAT_AT(chase_cam, pl).offset_dir_scale, camoff);
-        aim[0] = car->pos[0] - car->matrix[6] * 4.0e1f;
+        aim[0] = car->pos[0] - car->matrix[6] * 40.0f;
         aim[1] = car->pos[1] + 5.0f;
-        aim[2] = car->pos[2] - car->matrix[8] * 4.0e1f;
+        aim[2] = car->pos[2] - car->matrix[8] * 40.0f;
         step[0] = aim[0] - NAT_AT(steady_cam_pos, pl).x;
         step[1] = aim[1] - NAT_AT(steady_cam_pos, pl).y;
         step[2] = aim[2] - NAT_AT(steady_cam_pos, pl).z;
@@ -179,9 +175,9 @@ void steady_move_cam(s16 mode, CarData *car, f32 *pos, const f32 *uvs, const Pro
             car->render_state = (s8)v;
             car->saved_render_state = (s8)v;
             if (car->render_state == 1) {
-                NAT_AT(vec, car->view_slot).x = (f32)0;
-                NAT_AT(vec, car->view_slot).y = (f32)0;
-                NAT_AT(vec, car->view_slot).z = (f32)0;
+                NAT_AT(vec, car->view_slot).x = 0.0f;
+                NAT_AT(vec, car->view_slot).y = 0.0f;
+                NAT_AT(vec, car->view_slot).z = 0.0f;
             }
         }
         break;
@@ -195,7 +191,7 @@ void steady_move_cam(s16 mode, CarData *car, f32 *pos, const f32 *uvs, const Pro
         rel[0] = aim[0] - pos[0];
         rel[1] = aim[1] - pos[1];
         rel[2] = aim[2] - pos[2];
-        NAT_AT(rear_view_blend, pl).blend = (f32)0;
+        NAT_AT(rear_view_blend, pl).blend = 0.0f;
         cam_view_follow(car, pos, uvs, rel);
         NAT_AT(views, pl).eye_smoothed[1] = NAT_AT(views, pl).eye_smoothed[1] + 4.0f;
         NAT_AT(steady_cam_leg_time, pl) = NAT_AT(steady_cam_leg_time, pl) + tick_dt;

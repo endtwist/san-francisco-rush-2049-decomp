@@ -9,7 +9,6 @@
  */
 #include "native/types.h"
 #include "scene_native.h"
-#include "thunk_words.h"
 s16 scene_parent_find(s16 child);
 
 void scene_node_world_pos(f32 *out, s32 node);

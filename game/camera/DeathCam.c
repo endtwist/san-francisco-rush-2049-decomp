@@ -1,11 +1,9 @@
 /*
  * DeathCam — camera view 4, the death and crash camera.
  *
- * Steps the camera eye toward the car through update_rear_camera, which turns
- * a rear offset (ab behind, AB above) into the car frame, blends it with the
- * car's velocity direction by speed and writes the result into the offset
- * vector camoff and a blend factor in 0x80152720[player]. This file holds a
- * private copy of update_rear_camera.
+ * Poses the car's scene node at `pos` with `uvs`, moves the view's smoothed eye toward the car plus a rear offset and aims the view at the car.
+ * The rear offset comes from the car's velocity and orientation as in update_rear_camera (a private copy is held here): a fixed offset (ab behind,
+ * AB above) turned into the car frame, blended with the mirrored velocity direction by speed. The blend factor goes to rear_view_blend[view].
  *
  * ROM: 0x800EA108 (468 bytes)  DeathCam
  * ROM: 0x800E92C8 (788 bytes)  update_rear_camera
@@ -22,8 +20,8 @@ void vec3_mul_mat3(const f32 *vec, f32 *out, const f32 *mat);
 void interpolate(const f32 *a, const f32 *b, s16 n, f32 lo, f32 hi, f32 t, f32 *out);
 void DeathCam(const CarData *car, const f32 *pos, const f32 *uvs);
 
-/* DeathCam @ 0x800EA108: the view's camera eye steps to the rear offset of the car; the car's scene node is posed at `pos` with `uvs`.
- * `car` is the view's car record (CarData): slot at +0x35C, camera mode at +0x35D, velocity at +0x14, orientation at +0x2C. */
+/* The view's camera eye steps to the rear offset of the car; the car's scene node is posed at `pos` with `uvs`.
+ * `car` is the view's car record: view_slot, render_state (the camera mode), vel and matrix. */
 void DeathCam(const CarData *car, const f32 *pos, const f32 *uvs)
 {
     s32 slot = car->view_slot;
@@ -31,8 +29,8 @@ void DeathCam(const CarData *car, const f32 *pos, const f32 *uvs)
     f32 *lag = &NAT_AT(view_follow_lag, slot);
     f32 camoff[3];
     f32 dir[3];
-    f32 ab = (f32)30;       /* the offset behind the car */
-    f32 AB = (f32)16;       /* and above it */
+    f32 ab = 30.0f;       /* the offset behind the car */
+    f32 AB = 16.0f;       /* and above it */
     f32 at_rest[3] = { 0.0f, 0.0f, 0.0f };      /* the offset at rest */
     f32 moving[3];                              /* the offset from the velocity */
     f32 tmp[3];
@@ -41,14 +39,14 @@ void DeathCam(const CarData *car, const f32 *pos, const f32 *uvs)
 
     scene_node_pose_set((s16)car->objnum, pos, uvs);
     *lag = 0.13f;
-    /* update_rear_camera (ROM 0x800E92C8, a private copy in each caller): the camera offset behind the car from its velocity and orientation: at rest
+    /* update_rear_camera (a private copy in each caller): the camera offset behind the car from its velocity and orientation: at rest
      * (speed below 100) the fixed offset (0, AB, -ab) in the car's frame, above it the velocity mirrored and rescaled, blended between the two for
      * speeds under 100; it also sets the view's rear-view blend. */
     if (car->render_state == 8)
-        magvel = (f32)0;
+        magvel = 0.0f;
     else
         magvel = sqrtf(car->vel[0] * car->vel[0] + car->vel[2] * car->vel[2]);
-    if (magvel <= 1.0e2f) {
+    if (magvel <= 100.0f) {
         tmp[0] = 0.0f;
         tmp[1] = AB;
         tmp[2] = -ab;
@@ -61,7 +59,7 @@ void DeathCam(const CarData *car, const f32 *pos, const f32 *uvs)
         }
         at_rest[1] = fabsf(at_rest[1]);
     }
-    if (magvel > (f32)1) {
+    if (magvel > 1.0f) {
         if (car->render_state == 4) {
             tmp[0] = car->V[2];
             tmp[1] = car->V[1];
@@ -93,8 +91,8 @@ void DeathCam(const CarData *car, const f32 *pos, const f32 *uvs)
         }
         B = (b * AB) / ab;
         moving[1] = fabsf(B - moving[1]);
-        if (magvel < 1.0e2f)
-            interpolate(at_rest, moving, 3, (f32)1, 1.0e2f, magvel, moving);
+        if (magvel < 100.0f)
+            interpolate(at_rest, moving, 3, 1.0f, 100.0f, magvel, moving);
     } else {
         moving[0] = at_rest[0];
         moving[1] = at_rest[1];
@@ -103,8 +101,8 @@ void DeathCam(const CarData *car, const f32 *pos, const f32 *uvs)
     if (car->render_state == 8)
         NAT_AT(rear_view_blend, slot).blend = 0.0f;
     else if (car->render_state == 4)
-        NAT_AT(rear_view_blend, slot).blend = 1.0f - magvel / 1.0e2f;
-    else if (magvel < 1.0e2f)
+        NAT_AT(rear_view_blend, slot).blend = 1.0f - magvel / 100.0f;
+    else if (magvel < 100.0f)
         NAT_AT(rear_view_blend, slot).blend = 1.0f - magvel * 0.01f;
     else
         NAT_AT(rear_view_blend, slot).blend = 0.0f;

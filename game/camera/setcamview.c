@@ -1,19 +1,12 @@
 /*
  * setcamview — per-view camera update.
  *
- * Copies the car pose into the camera record (152 bytes at 0x80150B70 + view *
- * 0x98) and runs the camera for the car's current view mode through a jump
- * table (chase, death, orbit, fixed, steady-move, backward and fixed-direction
- * cameras).
- *
- * Native: the car is a CarData, the camera record views[car->slot_35C] (its eye is pos_24, the orientation rot_0, the view matrix the three
- * vectors right / up / forward from +0x60, the smoothed point v84_84), the car's physics record cars[car->pl_car]. The jump table is a switch
- * on the car's camera mode. The camera functions are the native ones, called directly; the orientation operand of the original (the car
- * record + 0x50) is the nine floats from dr_uvs_tilt_00. The profile chain of the car's player (profile_types.h) is a parameter, which the
- * thunk builds from the player's handle word; only the steady-move camera reads it. The original stops the game thread around the chase camera's
- * force average and starts it again (osStopThread / osStartThread on 0x80034840); the native threads run one at a time and switch only in a
- * blocking call, so nothing runs between the two and they are not called (the host kernel's stop and start were no-ops). The ray test (pos_pull_toward_target_if_blocked)
- * is a direct call: its vector operand is a local the original kept in its frame (or the car's position). The orbit camera and View3Cam are direct calls.
+ * Copies the car pose into the view record views[car->view_slot] and runs the camera for the car's current view mode through a switch (chase,
+ * death, orbit, fixed, steady-move, backward and fixed-direction cameras). The car is a CarData and its physics record cars[car->pl_car]; the
+ * view's eye, orientation and smoothed eye are View members, the view matrix its right / up / forward vectors, and the orientation operand of the
+ * camera functions the nine floats from dr_uvs_tilt_00. The profile chain of the car's player (profile_types.h) is a parameter; only the
+ * steady-move camera reads it. The original stops the game thread around the chase camera's force average and starts it again; the native threads
+ * run one at a time and switch only in a blocking call, so nothing runs between the two and neither is called.
  *
  * ROM: 0x800EB028 (1640 bytes)
  *
@@ -29,7 +22,7 @@ void vec3_mul_mat3(const f32 *vec, f32 *out, const f32 *mat);
 f32 view1_suscomp_offset(const Car *car);
 void DeathCam(const CarData *car, const f32 *pos, const f32 *uvs);
 void UpdateCarObj(const CarData *car, const f32 *vel, const f32 *mat, const f32 *carpos);
-void (circle_camera_around_car)(const CarData *object, const f32 *carpos, const f32 *matrix);
+void circle_camera_around_car(const CarData *object, const f32 *carpos, const f32 *matrix);
 void fix_camera_in_space(s16 mode, const CarData *object, const f32 *carpos, const f32 *matrix);
 void steady_move_cam(s16 mode, CarData *car, f32 *pos, const f32 *uvs, const ProfileOwner *owner);
 void View3Cam(const CarData *car, const f32 *vel);
@@ -63,14 +56,13 @@ static void eye_save(const View *cam, f32 *v)
     v[2] = z;
 }
 
-/* the view matrix (right, up, forward: nine floats from +0x60) becomes the orientation */
+/* the view matrix (right, up, forward: nine floats) becomes the orientation */
 static void matrix_from_view(View *cam)
 {
     memcpy(cam->orientation, cam->right, 9 * sizeof(f32));
 }
 
-/* pos_pull_toward_target_if_blocked @ 0x800C69C0: pulls the eye a quarter of the way toward `target` when a ray between them hits. `target` is the
- * car's position or `local`, the vector the original kept in its frame (+0x4C of the 0x60-byte frame). */
+/* Pulls the eye a quarter of the way toward `target` when a ray between them hits. `target` is the car's position or the saved eye. */
 static void pull_eye_if_blocked(View *cam, const f32 *target)
 {
     (void)pp_pos_pull_toward_target_if_blocked(cam->eye, target);
@@ -191,7 +183,7 @@ void setcamview(CarData *e, const ProfileOwner *owner)
         pull_eye_if_blocked(cam, e->pos);
         break;
     case 5:
-        (circle_camera_around_car)(e, cam->eye, &e->dr_uvs_tilt_00);
+        circle_camera_around_car(e, cam->eye, &e->dr_uvs_tilt_00);
         eye_from_smoothed(cam);
         matrix_from_view(cam);
         break;

@@ -1,8 +1,7 @@
 /*
  * view_fog_set — sets a view's fog settings.
  *
- * Sets the fog range and RGBA of view descriptor 0x8017A510 + i * 72 and packs
- * the colour as an RGBA5551 fill word.
+ * Sets the fog range and colour of view_projections[view] and packs the colour as an RGBA5551 fill word (clear_fill.fill_color_word).
  *
  * ROM: 0x800A7480 (136 bytes)
  */

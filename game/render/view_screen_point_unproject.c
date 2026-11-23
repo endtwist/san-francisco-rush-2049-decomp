@@ -11,7 +11,6 @@
  * ROM: 0x800A6094 (284 bytes)
  */
 #include "native/types.h"
-#include "native/nat_bits.h"
 #include "native/nat_bounds.h"
 #include "native/nat_view.h"
 #include "../audio/nat_frame.h"

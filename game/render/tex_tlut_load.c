@@ -15,7 +15,6 @@
  *
  * ROM: 0x80099B30 (204 bytes)
  */
-#include "native/nat_gfx.h"
 #include "native/types.h"
 #include "native/nat_thunk.h"
 #include "native/loaders/nl_objs.h"

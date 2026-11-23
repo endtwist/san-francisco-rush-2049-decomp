@@ -51,7 +51,7 @@ s32 split_views_setup_2p_full_width(s32 count)
         } else if (count == 2) {
             width = video.width;
             height = video.height;
-            view_setup(0, &viewports[1], &view_rect_two_top, (SCALE * 127.0f) / 9.0e1f, 0.0f, (f32)width, (f32)pp_div_s32(height, 2), (f32)pp_div_s32(width, 2), (f32)pp_div_s32(height, 4));
+            view_setup(0, &viewports[1], &view_rect_two_top, (SCALE * 127.0f) / 90.0f, 0.0f, (f32)width, (f32)pp_div_s32(height, 2), (f32)pp_div_s32(width, 2), (f32)pp_div_s32(height, 4));
             height = video.height;
             width = video.width;
             view_rect_two_top.bottom = (s16)(pp_div_s32(height, 2) - 1);
@@ -59,7 +59,7 @@ s32 split_views_setup_2p_full_width(s32 count)
             view_rect_two_top.left = 0;
             view_rect_two_top.top = 0;
             view_table_set(0, &viewports[1], &view_rect_two_top);
-            view_setup(1, &viewports[2], &view_rect_two_bottom, (SCALE * 127.0f) / 9.0e1f, 0.0f, (f32)width, (f32)pp_div_s32(height, 2), (f32)pp_div_s32(width, 2), (f32)pp_div_s32(height * 3, 4));
+            view_setup(1, &viewports[2], &view_rect_two_bottom, (SCALE * 127.0f) / 90.0f, 0.0f, (f32)width, (f32)pp_div_s32(height, 2), (f32)pp_div_s32(width, 2), (f32)pp_div_s32(height * 3, 4));
             height = video.height;
             view_rect_two_bottom.top = (s16)(pp_div_s32(height, 2) + 1);
             view_rect_two_bottom.left = 0;

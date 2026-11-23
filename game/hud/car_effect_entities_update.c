@@ -136,9 +136,9 @@ void pp_car_effect_entities_update(void)
             mat3_copy(&mat[0][0], puff->matrix);
             if (aspeed < 90) {
                 if (speed < 0)
-                    scale = ((f32)(s32)aspeed / 7.0e1f) * 0.75f + 0.25f;
+                    scale = ((f32)(s32)aspeed / 70.0f) * 0.75f + 0.25f;
                 else
-                    scale = ((f32)(s32)aspeed / 9.0e1f) * 0.85f + 0.15f;
+                    scale = ((f32)(s32)aspeed / 90.0f) * 0.85f + 0.15f;
                 for (i = 0; i < 3; i++) {
                     for (j = 0; j < 3; j++)
                         puff->matrix[i * 3 + j] = puff->matrix[i * 3 + j] * scale;

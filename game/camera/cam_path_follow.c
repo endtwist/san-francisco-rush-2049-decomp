@@ -1,12 +1,10 @@
 /*
  * cam_path_follow — camera mode that follows a route point ahead of the car.
  *
- * With update == 0 it initialises the slot's route position (s16 0x801391E8 and
- * 0x80138668, track 0x80138878, timers 0x801392B8 and 0x80139308). Otherwise
- * it advances along the path points (path_point_next, 8-byte points at
- * 0x8012E5E8) by a distance that depends on elapsed time and car speed, raises
- * the target 10 units, subtracts the camera position and calls cam_view_follow
- * with the resulting vector. The blend 0x80152720[slot] is zeroed.
+ * With update == 0 it initialises the slot's route position (path_follow_point, path_follow_start_point, path_follow_route, and the timers
+ * path_follow_start_clock and path_follow_covered). Otherwise it advances along the route's points (path_point_next) by a distance that depends on
+ * elapsed time and car speed, raises the target 10 units, subtracts the camera position and calls cam_view_follow with the resulting vector.
+ * rear_view_blend[slot] is zeroed.
  *
  * ROM: 0x800E8F10 (804 bytes)
  *
@@ -20,7 +18,7 @@ void cam_view_follow(const CarData *object, const f32 *carpos, const f32 *matrix
 s16 path_point_next(s16 point, s16 path);
 void cam_path_follow(s16 update, const CarData *object, const f32 *position, const f32 *matrix);
 
-/* cam_path_follow @ 0x800E8F10: the camera of a view follows a point that runs along the car's route. Per view slot the state is the route point
+/* The camera of a view follows a point that runs along the car's route. Per view slot the state is the route point
  * the follow point is past (path_follow_point), the route (path_follow_route), the race clock it started at (path_follow_start_clock) and the distance it has
  * covered since the last point (path_follow_covered). The route's points are the loader-owned list behind routes[track].points (8 bytes each). */
 void cam_path_follow(s16 update, const CarData *object, const f32 *position, const f32 *matrix)
@@ -32,7 +30,7 @@ void cam_path_follow(s16 update, const CarData *object, const f32 *position, con
 
         NAT_AT(path_follow_point, slot) = start;
         NAT_AT(path_follow_start_point, slot) = start;
-        NAT_AT(path_follow_route, slot) = (s16)((u32)object->route >> 16);          /* the route: the high half of the word at +0x33C */
+        NAT_AT(path_follow_route, slot) = (s16)((u32)object->route >> 16);          /* the route: the high half of the car's route word */
         NAT_AT(path_follow_start_clock, slot) = race_clock;
         NAT_AT(path_follow_covered, slot) = 0.0f;
     } else {
@@ -51,7 +49,7 @@ void cam_path_follow(s16 update, const CarData *object, const f32 *position, con
         track = NAT_AT(path_follow_route, slot);
         count = route_count(track);
         pts = nt_get_points_stride(nt_points_addr(routes[nat_idx(track, 6)].points), count, 8);
-        amount = (race_clock - NAT_AT(path_follow_start_clock, slot)) * (1.0e2f + (f32)((s16)((u32)object->mph_branch >> 16) >> 2) * 1.4666667f) - NAT_AT(path_follow_covered, slot);
+        amount = (race_clock - NAT_AT(path_follow_start_clock, slot)) * (100.0f + (f32)((s16)((u32)object->mph_branch >> 16) >> 2) * 1.4666667f) - NAT_AT(path_follow_covered, slot);
         for (previous = NAT_AT(path_follow_point, slot); ; ) {
             next = (s16)path_point_next(previous, track);
             step[0] = (f32)(pts[nat_idx(next, (u32)count)].x - pts[nat_idx(previous, (u32)count)].x);
@@ -71,7 +69,7 @@ void cam_path_follow(s16 update, const CarData *object, const f32 *position, con
             }
         }
         free(pts);
-        target[1] = target[1] + 1.0e1f;
+        target[1] = target[1] + 10.0f;
         target[0] = target[0] - position[0];
         target[1] = target[1] - position[1];
         target[2] = target[2] - position[2];
