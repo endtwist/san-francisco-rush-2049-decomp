@@ -34,7 +34,7 @@ done
 # the production libraries (native state, platform kernel, the boot layer the ports name)
 make -s -C "$G/runtime" lib GC_BUILD_DIR="$GCB" >/dev/null
 make -s -C "$G" lib BUILD="$GCB/lib" >/dev/null
-python3 "$D/test/gen_cases_fe10.py" > "$OUT/cases_fe10.txt"
+[ "$BUILD_ONLY" = 1 ] || python3 "$D/test/gen_cases_fe10.py" > "$OUT/cases_fe10.txt"   # its fixtures are ROM dumps: not needed to build
 cc $CF -DFE10_IPA_MAPS="\"$G/tests/oracle/test/ipa_maps.txt\"" -I"$G" -I"$G/core" -I"$G/runtime" -I"$D/test" -o "$OUT/oracle_fe10" \
    "$D/test/oracle_fe10.c" "$D/test/fe10_stubs.c" $SRCS $NSRCS $PSRCS "$G/runtime/pp_registry.c" "$G/runtime/test/pp_fallback_rom.c" \
    "$G/runtime/test/mipsi.c" "$G/core/core.c" "$GCB/ported/libgamecore_ported.a" "$GCB/lib/libgamecore.a" "$G/core/pi_map.c" \

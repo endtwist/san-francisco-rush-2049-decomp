@@ -5,5 +5,5 @@ void pp_unlocks_msg_draw(void);
 R(ptu_unlocks, pp_unlocks_msg_draw(); return 0)
 void pp_ghost_save_draw(void);
 R(ptu_ghost, pp_ghost_save_draw(); return 0)
-u32 pak_ghost_entry_add(u32 entry);
-R(ptu_pakadd, return pak_ghost_entry_add(a[0]))
+PPRet pp_thunk_pak_ghost_entry_add(const PPArg *a);   /* game/save/pak_ghost_entry_add.c: the registered entry converts the N64 word to the typed handle */
+R(ptu_pakadd, PPArg arg = pp_ai(a[0]); return pp_thunk_pak_ghost_entry_add(&arg).i)
