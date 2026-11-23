@@ -9,57 +9,65 @@
  * = x + widest name + 5. Registers other than $a0 are clobbered, as in the ROM.
  *
  * ROM: 0x800B8650 (448 bytes)
- * Native: the 56-byte frame buffer is a local array (nat_frame_local); the names and the label strings are `const u8 *` of the language table (native/nat_str.h, passed on as addresses to the callees that
- * still take them); the slot flags are video_options_slot_active[], the layout is video_options.name_box_*. The fixed labels at 0x80122684 / 0x80122688 and the format at 0x8012267C are ROM strings
- * handed on as their addresses.
+ * Native: the 56-byte frame buffer is a local array; the names and the label strings are `const u8 *` of the language table (native/nat_str.h) handed to
+ * pp_text_width and pp_text_sprintf (direct calls); the slot flags are video_options_slot_active[], the layout is video_options.name_box_*. The fixed labels
+ * at 0x80122684 / 0x80122688 and the format at 0x8012267C are C string constants.
  */
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_host.h"
-#include "native/nat_buf.h"
 #include "native/nat_str.h"
-#include "rom_calls.h"
+#include "render/rdl_text.h"
+#include "frontend/text_native.h"
 s16 pp_text_line_height(void);
 s32 pp_text_font_set(s32 selection);
+s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
 
 void pp_video_options_names_layout(void);
 
-static u32 name_width(u32 addr) { return (u32)text_width(addr, (u32)-1); }
+/* ROM strings: the label format at 0x8012267C and the two label strings at 0x80122684 / 0x80122688 */
+static const u8 label_format[] = "%s  %s";
+static const u8 label_text_a[] = "000";
+static const u8 label_text_b[] = "000";
+
+static u32 name_width(const u8 *str) { return (u32)pp_text_width(str, -1); }
 
 void pp_video_options_names_layout(void)
 {
     u8 buf[0x38];
-    u32 buf_addr;
     u32 n = 0, wname = 0, wlabel = 0;
     s32 i;
 
     memset(buf, 0, sizeof buf);
-    buf_addr = nat_frame_local(buf, sizeof buf, 0x38, 0);
     nat_text_lock_take();
     pp_text_font_set(11);
     nat_text_lock_give();
     for (i = 0; i < 4; i++) {
         u32 v;
-        u32 name;
+        const u8 *name;
         if (video_options_slot_active[i].active != 1)
             continue;
         n++;
-        name = nat_map_n64(nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 0x52) * 4u + (u32)i * 4u));
+        name = nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 0x52) * 4u + (u32)i * 4u);
         v = name_width(name);
         if (wname < v) {
-            name = nat_map_n64(nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 0x52) * 4u + (u32)i * 4u));
+            name = nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 0x52) * 4u + (u32)i * 4u);
             wname = name_width(name);
         }
         if (i == 2) {
             u32 e = (u32)nat_be16(lang_text.header, 0x54) * 4u;
-            pp_call_v(0x800B4360u, "iiii", "text_sprintf", 4, pp_ai(buf_addr), pp_ai(0x8012267Cu),
-                      pp_ai(nat_be32(lang_text.strings, e)), pp_ai(nat_be32(lang_text.strings, e + 4)));
-            v = name_width(buf_addr);
-            if (wlabel < v) wlabel = name_width(buf_addr);
+            RdlArg args[3];
+
+            args[0].k = 'p'; args[0].v.p = nat_str_entry(lang_text.strings, e);
+            args[1].k = 'p'; args[1].v.p = nat_str_entry(lang_text.strings, e + 4);
+            args[2].k = 0;
+            pp_text_sprintf(buf, label_format, args);
+            v = name_width(buf);
+            if (wlabel < v) wlabel = name_width(buf);
         } else {
-            v = name_width(0x80122684u);
-            if (wlabel < v) wlabel = name_width(0x80122688u);
+            v = name_width(label_text_a);
+            if (wlabel < v) wlabel = name_width(label_text_b);
         }
     }
     video_options.name_box_width = wname + wlabel + 10;
@@ -73,7 +81,6 @@ void pp_video_options_names_layout(void)
         video_options.name_box_x = x;
         video_options.name_box_label_x = (u32)x + wname + 5;
     }
-    nat_local_release(buf);
 }
 
 PPRet pp_thunk_video_options_names_layout(const PPArg *a)

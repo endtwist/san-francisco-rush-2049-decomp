@@ -34,6 +34,8 @@ s32 scene_node_create(s32 id, u32 object, s16 parent, s32 flags);
 #undef scene_node_free
 void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
 void effect_node_free(EffectNode *node, s32 unlink);
+s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);
+u32 track_coin_collected_of_player(s32 index, s32 bit);
 #undef mat3_copy
 void mat3_copy(const f32 *src, f32 *dst);
 
@@ -101,7 +103,7 @@ void pp_coin_object_update(EffectNode *node, s16 update)
             coins.next_number = coins.next_number + 1;
         }
         resource_set_object((s16)entity->node,
-                            (s16)res_record_find_by_name(nat_map_n64(&unk_80121DB0), 0, (s8)(lang.unk_0_0 - 1), 1));
+                            (s16)pp_res_record_find_by_name(unk_80121DB0.unk_0, 0, (s8)(lang.unk_0_0 - 1), 1));
         coin->spin[0] = 0.0f;
         coin->spin[2] = 0.0f;
         coin->spin[1] = 3.0f;
@@ -110,16 +112,16 @@ void pp_coin_object_update(EffectNode *node, s16 update)
         coin->position[1] = entity->soundPos[1];
         coin->position[2] = entity->soundPos[2];
         if (entity->flags & 64) {
-            coin->handle = scene_node_create(res_record_find_by_name(nat_map_n64(&unk_80121DB0.unk_0[12]), 0, (s8)(lang.unk_0_0 - 1), 1), nat_map_n64(coin->matrix), (s16)-1, 262144);
+            coin->handle = scene_node_create(pp_res_record_find_by_name(&unk_80121DB0.unk_0[12], 0, (s8)(lang.unk_0_0 - 1), 1), nat_map_n64(coin->matrix), (s16)-1, 262144);
             resource_set_color((s16)entity->node, color_special);
         } else {
-            coin->handle = scene_node_create(res_record_find_by_name(nat_map_n64(&unk_80121DB0.unk_1C[0]), 0, (s8)(lang.unk_0_0 - 1), 1), nat_map_n64(coin->matrix), (s16)-1, 262144);
+            coin->handle = scene_node_create(pp_res_record_find_by_name(unk_80121DB0.unk_1C, 0, (s8)(lang.unk_0_0 - 1), 1), nat_map_n64(coin->matrix), (s16)-1, 262144);
             resource_set_color((s16)entity->node, color_normal);
         }
         coin->mask = 0;
         alone = 1;
         for (i = 0; i < num_humans; i++) {
-            if (!track_coin_collected(i, number)) {
+            if (!track_coin_collected_of_player(i, number)) {
                 alone = 0;
                 coin->mask = (u16)(coin->mask | (1 << (i & 31)));
             } else {
