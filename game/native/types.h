@@ -23829,7 +23829,7 @@ struct LevelObject {
     s8 state;  /* N64 +0x64 */
     s8 owner;  /* N64 +0x65 */
     f32 age;  /* N64 +0x68 */
-    BombState *bomb;  /* N64 +0x6C */
+    heap_800B2DF8_1536 *ctrl;  /* N64 +0x6C */
 };
 
 /* StandingsText: 10 bytes native, 10 bytes N64 */
@@ -25020,7 +25020,7 @@ struct PickTab {
     PickSlots *slots;  /* N64 +0x10 */
 };
 
-/* BombState: 136 bytes native, 136 bytes N64 */
+/* BombState: 136 bytes native, 136 bytes N64, heap allocation of 136 bytes */
 struct BombState {
     s32 body;  /* N64 +0x0 */
     s32 light[2];  /* N64 +0x4 */

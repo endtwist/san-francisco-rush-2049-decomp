@@ -40735,7 +40735,7 @@ _Static_assert(offsetof(LevelObject, handle) == 84, "LevelObject.handle");
 _Static_assert(offsetof(LevelObject, state) == 88, "LevelObject.state");
 _Static_assert(offsetof(LevelObject, owner) == 89, "LevelObject.owner");
 _Static_assert(offsetof(LevelObject, age) == 92, "LevelObject.age");
-_Static_assert(offsetof(LevelObject, bomb) == 96, "LevelObject.bomb");
+_Static_assert(offsetof(LevelObject, ctrl) == 96, "LevelObject.ctrl");
 _Static_assert(sizeof(StandingsText) == 10, "StandingsText size");
 _Static_assert(offsetof(StandingsText, text) == 0, "StandingsText.text");
 _Static_assert(sizeof(AnimKey) == 68, "AnimKey size");
@@ -255592,7 +255592,7 @@ const NatMember nat_members[] = {
     { 100, offsetof(LevelObject, state), 1, 1, 0, 1, -1, "state" },
     { 101, offsetof(LevelObject, owner), 1, 1, 0, 1, -1, "owner" },
     { 104, offsetof(LevelObject, age), 1, 4, 8, 4, -1, "age" },
-    { 108, offsetof(LevelObject, bomb), 1, 4, 10, 4, 2666, "bomb" },
+    { 108, offsetof(LevelObject, ctrl), 1, 4, 10, 4, 2375, "ctrl" },
     { 0, offsetof(StandingsText, text), 10, 1, 1, 1, -1, "text" },
     { 0, offsetof(AnimKey, pos), 3, 4, 8, 4, -1, "pos" },
     { 12, offsetof(AnimKey, dir), 3, 4, 8, 4, -1, "dir" },
@@ -447202,7 +447202,7 @@ const NatStruct nat_structs[] = {
     { "ShieldBubble", 52, sizeof(ShieldBubble), 28261, 5, 0, 52 },
     { "PickSlot", 8, sizeof(PickSlot), 28266, 3, 0, 8 },
     { "PickTab", 20, sizeof(PickTab), 28269, 8, 0, 20 },
-    { "BombState", 136, sizeof(BombState), 28277, 17, 0, 136 },
+    { "BombState", 136, sizeof(BombState), 28277, 17, 136, 136 },
     { "BombSlots", 20, sizeof(BombSlots), 28294, 2, 0, 20 },
     { "PickSlots", 128, sizeof(PickSlots), 28296, 48, 128, 128 },
     { "HudIcon", 52, sizeof(HudIcon), 28344, 6, 0, 52 },
@@ -460771,6 +460771,7 @@ const NatHeapType nat_heap_types[] = {
     { 28, 2554 },
     { 88, 2620 },
     { 128, 2668 },
+    { 136, 2666 },
     { 160, 2384 },
     { 192, 2359 },
     { 320, 2378 },
@@ -460816,4 +460817,4 @@ const NatHeapType nat_heap_types[] = {
     { 1194272, 2349 },
     { 0, 0 }
 };
-const unsigned nat_nheap_types = 46;
+const unsigned nat_nheap_types = 47;

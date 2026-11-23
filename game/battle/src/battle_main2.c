@@ -35,7 +35,7 @@ void battle_bomb(EffectNode *entity, s32 event)
     if (walk_disable != 0)
         return;
     s3 = (LevelObject *)entity->link;
-    s4 = s3->bomb;
+    s4 = (BombState *)nat_obj_at(NAT_SID_BombState, nat_map_n64(s3->ctrl));   /* the control word of a bomb object is its state record */
     if (!(s3->flags & 1)) {
         s32 owner = s3->owner;
         BombSlots *tab = &NAT_AT(bomb_slots, owner);

@@ -22,7 +22,7 @@
 void pp_ui_boxes_release_all(s32 arg0);
 void RemoveBlit(Blit *blit);
 void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
-void b_8039244C_hud_teardown(void);   /* battle overlay (battle/src) */
+void battle_hud_teardown(void);   /* battle overlay (battle/src/battle_core.c) */
 
 void race_hud_release(void);
 
@@ -67,7 +67,7 @@ void race_hud_release(void)
         race_hud.blit_standard = 0;
     }
     if (game_mode == 6 || game_mode == 4) {
-        b_8039244C_hud_teardown();
+        battle_hud_teardown();
     }
 }
 

@@ -90,8 +90,8 @@ void pp_target_knockdown_start(Target *t);
 void mines_object_hit(Target *object);
 void pp_target_hit_stationary_start(Target *t);
 void pp_target_hit_turn_start(Target *t);
-void b_8010D3C0_pickup(u32 obj);        /* battle/src/battle_main.c (a battle pickup: the object by address) */
-void b_8010C7F4_mine_trigger(u32 obj);  /* battle/src/battle_main.c */
+void battle_pickup_handler(LevelObject *obj);   /* battle/src/battle_main.c (a battle pickup: the entry of the level object pool) */
+void battle_mine_trigger(LevelObject *obj);     /* battle/src/battle_main.c */
 
 NAT_DISPATCH_ROM_TABLE(hit_handler_roms, NAT_OBJECT_HIT_TARGETS)
 
@@ -133,8 +133,8 @@ void object_hit_handler(u32 callback, Target *obj)
     case NAT_OH_MINES_OBJECT_HIT: mines_object_hit(obj); break;
     case NAT_OH_TARGET_HIT_STATIONARY_START: pp_target_hit_stationary_start(obj); break;
     case NAT_OH_TARGET_HIT_TURN_START: pp_target_hit_turn_start(obj); break;
-    case NAT_OH_ROM_8010D3C0: b_8010D3C0_pickup(nat_map_n64(obj)); break;
-    case NAT_OH_ROM_8010C7F4: b_8010C7F4_mine_trigger(nat_map_n64(obj)); break;
+    case NAT_OH_ROM_8010D3C0: battle_pickup_handler((LevelObject *)nat_ptr(nat_map_n64(obj))); break;
+    case NAT_OH_ROM_8010C7F4: battle_mine_trigger((LevelObject *)nat_ptr(nat_map_n64(obj))); break;
     default: pp_fault("race_car_object_hit_test: object hit handler outside the static set", callback); break;
     }
 }

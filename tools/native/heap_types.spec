@@ -1912,7 +1912,7 @@ extend rec572
   unk_4 4 u32
 #   (rest4 L08) the pickup and mine objects are entries of the same pool: flags +4 (2 = live, 4 = touched this frame, 0x20 = a battle pickup), the scene node at +12, the
 #   frame at +20 (bomb: 3x3 orientation), the blast point at +68, the pickup type at +80 (350 .. 360), the touching player at +92, the owner player at +101, the age at +104 and,
-#   for a dropped bomb, its state record at +108 (replaces `ctrl`, the animation control record of the animated objects: no code read it through this root)
+#   for a dropped bomb the word at +108 (`ctrl`, the animation control record of the animated objects) is its BombState
 # ---- lane r3-B5 (objects/anim_object_sound_*.c): the level-object pool, 130 entries of 112 bytes from 0x8014D280 (level_object_pools_init
 # pool_init). The pool memory is the bytes the generated `cars` block would have as cars 6..8 (the real car count is six, rule R6), so cars
 # stays at 6. An entry is one scene object of the race or the attract demo; members are the ones the sound routines use.
@@ -1932,7 +1932,7 @@ struct LevelObject 112
   victim  92  s8
   owner  101  s8
   age    104  f32
-  bomb   108  ptr BombState
+  ctrl   108  ptr heap_800B2DF8_1536
 root level_objects 0x8014D280 LevelObject 130 fixed
 count cars 6
 
@@ -4084,7 +4084,7 @@ struct PickTab 20
 root pick_tab 0x80399AE0 PickTab 1 fixed
 #   BombState (the record behind a dropped bomb's object, +108): the body and the two light handles, the blink timer, the two pulse-ring transforms (each an Xform
 #   whose position is the light's), the ring timers, states (-1: idle), alphas and scales, the blink frame and a flag halfword
-struct BombState 136
+struct BombState 136 heap
   body    0   s32
   light   4   s32[2]
   blink   12  f32

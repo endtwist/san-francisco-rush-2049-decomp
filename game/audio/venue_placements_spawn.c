@@ -50,7 +50,7 @@ s32 pp_venue_object_spawn_node(AnimScene *scene, ModelNode *model, s16 parent, c
 void pp_venue_object_node_activate(Target *node);
 void pp_venue_placements_spawn(void);
 u32 pp_heap_alloc(Heap *heap, u32 size);   /* memory/heap_alloc.c */
-void b_8039133C_pickup_setup(s32 keep_array);   /* battle/src/battle_main.c */
+void battle_pickup_setup(s32 keep_array);   /* battle/src/battle_main.c */
 
 #define GSTATE_ATTRACT 8u               /* game state bit 3 */
 #define MODE_RACE_CHECK 2               /* game mode 2: placements with an action tag spawn only when a resource asks for it */
@@ -181,5 +181,5 @@ void pp_venue_placements_spawn(void)
     for (node = venue_first_object(); node != NULL; node = venue_next_object(node))
         pp_venue_object_node_activate(node);
     if (game_mode == MODE_BATTLE)
-        b_8039133C_pickup_setup((s32)level_objects_no_hud);   /* the battle pickup table set-up (battle/src/battle_main.c) */
+        battle_pickup_setup((s32)level_objects_no_hud);   /* the battle pickup table set-up (battle/src/battle_main.c) */
 }
