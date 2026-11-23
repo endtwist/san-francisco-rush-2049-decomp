@@ -4005,13 +4005,14 @@ struct ParticlePool 24
   free   20  ptr Particle
 root particle_pool 0x80395EE8 ParticlePool 1 fixed
 root particles 0x80395F00 Particle 50 fixed
-#   TrailSeg (28 bytes, pool 0x80396B80 over 150 segments from 0x80396B98): one quad of a particle's smoke trail: its primitive handle, life, fade timer, colour and owner
+#   TrailSeg (28 bytes, pool 0x80396B80 over 150 segments from 0x80396B98): one quad of a particle's smoke trail: its primitive handle, life, fade timer, colour (a word, red
+#   in the high byte, alpha in the low byte) and owner
 struct TrailSeg 28
   link   0 ptr TrailSeg
   prim   8 s32
   life   12 f32
   fade   16 f32
-  color  20 u8[4]
+  color  20 u32
   owner  24 ptr Particle
 struct TrailPool 24
   doubly  0  u8
@@ -4139,7 +4140,8 @@ root health_bar 0x80395060 HealthBar 4 fixed
 #   four players' stunt bonus banners
 count battle_ovl_hit_event 4
 global hit_event_next 0x80395ED0 s8
-global hud_loop_sound 0x80395ED4 u32
+global hud_loop_sound 0x80395ED4 ptr
+ptrglobal hud_loop_sound Blit
 array stunt_bonus_timer 0x80395ED8 s32 4 fixed
 #   screen positions of the HUD for 1 to 4 viewports (a row each; the player's own point inside the row): scores, health bars, the stunt box and the stunt text of a player
 root battle_score_pos 0x803940D0 HudAnchorRow 4 fixed

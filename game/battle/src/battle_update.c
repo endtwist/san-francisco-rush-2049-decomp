@@ -1,196 +1,209 @@
 /*
  * battle_update — per-frame weapon projectile update and the battle-mode frame update.
  *
- * b_8038E114_weapons_update walks the active projectile list (records of 0x68 bytes) once
- * per battle frame: held mines follow the owner's launch point; lifetimes count down and
- * expired records release their objects; each kind moves its own way (kinds 0 to 7:
- * straight shots at 1000 or 2000 units/s, a lob, a mine with drag, homing, thrust, the
- * expanding ring); a sweep test against cars and a world ray cast then bounce, explode
- * (900-unit radial damage) or leave a wall decal; objects are placed by kind. Damage per
- * kind: 400, 114, 800, 960, 960, -, 520, 66, other 80. b_8038FCE0_battle_frame is the
- * battle-mode (game mode 6) frame update: it moves shell casings, then for each player
- * runs the status effects, auto-aim, weapon drop, refire timer and firing (creating
- * projectile records; mines are armed instead), clears the decal list and runs the
- * projectile update and the smoke trail pass. A private helper restores a car's top-speed
- * statistics when a boost weapon is dropped.
+ * battle_weapons_update walks the active projectile list (WeaponRec, pool weapon_pool) once per battle frame: held mines follow the owner's launch point; lifetimes
+ * count down and expired records release their objects; each kind moves its own way (kinds 0 to 7: straight shots at 1000 or 2000 units/s, a lob, a mine with drag,
+ * homing, thrust, the expanding ring); a sweep test against cars and a world ray cast then bounce, explode (900-unit radial damage) or leave a wall decal; objects are
+ * placed by kind. Damage per kind: 400, 114, 800, 960, 960, -, 520, 66, other 80. battle_frame is the battle-mode (game mode 6) frame update: it moves shell casings,
+ * then for each player runs the status effects, auto-aim, weapon drop, refire timer and firing (creating projectile records; mines are armed instead), clears the
+ * decal list and runs the projectile update and the smoke trail pass. A private helper restores a car's top-speed statistics when a boost weapon is dropped.
  *
- * ROM: 0x8038E114 (5196 bytes)  b_8038E114_weapons_update
- * ROM: 0x8038FCE0 (3056 bytes)  b_8038FCE0_battle_frame
+ * ROM: 0x8038E114 (5196 bytes)  battle_weapons_update
+ * ROM: 0x8038FCE0 (3056 bytes)  battle_frame
  */
 #include "battle.h"
-#include "bx_ext.h"
-#include <math.h>
 
-#ifndef FRAME_DT
-#define FRAME_DT  0x8002EB94u
-#endif
-#define GRAVITY   0x80142764u
+#define NAT_POOL(p) ((NatPool *)&(p))
+#define ROWS(m) ((f32 (*)[3])(m))
 
-#ifndef BX_DT_DEFINED
-#define BX_DT_DEFINED
-static inline f32 dt(void) { return BF32(FRAME_DT); }
-#endif
+/* the sound of each weapon kind (the mine's, 88, is the arming sound) */
+static const s32 weapon_sound[9] = { 92, 87, 90, 88, 91, 93, 94, 95, 89 };
 
-static void free_record(u32 rec) { ext_800AFA84_pool_free(WREC_POOL, rec); }
-
-/* colour word for the mine objects: owner +0x34C, alpha = max(+0x3A1, 0x30)
- * while armoured (+0x38C bit 0). */
-static void owner_colour(u32 col, u32 pl)
+static void free_record(WeaponRec *rec)
 {
-    WU32(col, BU32(pl + 0x34C));
-    if (BU32(pl + PL_FLAGS) & 1u) {
-        u32 a = BU8(pl + 0x3A1);
-        WU8(col + 3, a < 0x30 ? 0x30 : a);
+    nat_pool_node_remove(NAT_POOL(weapon_pool), rec);
+}
+
+/* colour word of the mine objects: the owner's colour word, the alpha (low byte) at least 0x30 while it is armoured (status bit 0) */
+static u32 owner_colour(const CarData *pl)
+{
+    u32 col = pl->texture0;
+
+    if (pl->pl_flags & 1u) {
+        u32 a = pl->pl_armour_alpha;
+
+        col = (col & 0xFFFFFF00u) | (a < 0x30 ? 0x30 : a);
     }
+    return col;
 }
 
-static int held_mine_ok(u32 pl, u32 car)
+static s32 held_mine_ok(const CarData *pl, const Car *car)
 {
-    return BS8(pl + PL_WEAPON) == 3 && BS8(car + CAR_DEAD) == 0 &&
-           BS8(pl + PL_ACTIVE) != 0 && BS8(pl + PL_EXCLUDED) == 0;
+    return pl->pl_weapon == 3 && car->enabled == 0 && pl->pl_active != 0 && pl->pl_excluded == 0;
 }
 
-/* Explosion: radial damage around the impact + effect (kinds 2/4/6). */
-static void explode(u32 rec, u32 endpoint, s32 magnitude)
+/* Explosion: radial damage around the impact + effect (kinds 2 / 4 / 6). */
+static void explode(WeaponRec *rec, const f32 *endpoint, s32 magnitude)
 {
-    b_8038D798_radial_damage(rec + 0x20, endpoint, BS8(rec + 4), 900.0f, magnitude);
-    ext_800AF06C(rec + 0x20, 0, 0.5f, 1);
+    battle_radial_damage(rec->pos, endpoint, rec->owner, 900.0f, magnitude);
+    pp_blast_effect_spawn(rec->pos, 0, 0.5f, 1);
 }
 
-/* HIT_WALL decal: quad of +/-(row0*k) +/-(row1*k) around the position. */
-static void wall_decal(u32 rec, f32 k)
+/* HIT_WALL decal: a quad of +/-(row 0 * k) +/-(row 1 * k) around the position, drawn from the decal pool */
+static void wall_decal(WeaponRec *rec, f32 k)
 {
-    u32 v = bx_scratch_alloc(48), node, h;
-    f32 ax = BF32(rec + 0x38) * k, ay = BF32(rec + 0x3C) * k, az = BF32(rec + 0x40) * k;
-    f32 bx = BF32(rec + 0x44) * k, by = BF32(rec + 0x48) * k, bz = BF32(rec + 0x4C) * k;
-    f32 px = BF32(rec + 0x20), py = BF32(rec + 0x24), pz = BF32(rec + 0x28);
-    WF32(rec + 8, FC(0x33D6BF95));
-    WF32(v + 0x00, (px - ax) - bx); WF32(v + 0x04, (py - ay) - by); WF32(v + 0x08, (pz - az) - bz);
-    WF32(v + 0x0C, (ax + px) - bx); WF32(v + 0x10, (ay + py) - by); WF32(v + 0x14, (az + pz) - bz);
-    WF32(v + 0x18, bx + (ax + px)); WF32(v + 0x1C, by + (ay + py)); WF32(v + 0x20, bz + (az + pz));
-    WF32(v + 0x24, bx + (px - ax)); WF32(v + 0x28, by + (py - ay)); WF32(v + 0x2C, bz + (pz - az));
-    if (BU16(0x80394F88u) == 0)
-        ext_800B24EC(0x80394D08u /* "HIT_WALL" */, 0x80394F88u, 0, (s8)(BU8(0x80140BDCu) - 1), 1);
-    node = ext_8008E3C0_pool_alloc(0x8039A5F8u);
-    h = ext_800A78BC(4, v, BU16(0x80394F88u), 0x803942E8u, 0x20F, 1);
-    WU32(node + 4, h);
-    if (h == 0) ext_800AFA84_pool_free(0x8039A5F8u, node);
+    f32 v[12];
+    DecalNode *node;
+    s32 h;
+    f32 ax = rec->mat[0] * k;
+    f32 ay = rec->mat[1] * k;
+    f32 az = rec->mat[2] * k;
+    f32 bx = rec->mat[3] * k;
+    f32 by = rec->mat[4] * k;
+    f32 bz = rec->mat[5] * k;
+    f32 px = rec->pos[0];
+    f32 py = rec->pos[1];
+    f32 pz = rec->pos[2];
+    static const u32 white = 0xFFFFFFFFu;
+
+    rec->life = 1.0e-7f;
+    v[0] = (px - ax) - bx;  v[1] = (py - ay) - by;  v[2] = (pz - az) - bz;
+    v[3] = (ax + px) - bx;  v[4] = (ay + py) - by;  v[5] = (az + pz) - bz;
+    v[6] = bx + (ax + px);  v[7] = by + (ay + py);  v[8] = bz + (az + pz);
+    v[9] = bx + (px - ax);  v[10] = by + (py - ay); v[11] = bz + (pz - az);
+    if (wall_decal_sprite == 0)
+        (void)pp_MBOX_FindTexture_Err("HIT_WALL", (s16 *)&wall_decal_sprite, 0, (s8)(lang.unk_0_0 - 1), 1);
+    node = nat_pool_alloc(NAT_POOL(decal_pool));
+    if (node == NULL)
+        pp_fault("wall_decal: the decal pool is empty", 0);
+    h = prim_alloc(4, (const Vec3 *)v, wall_decal_sprite, &white, 0x20F, 1);
+    node->prim = h;
+    if (h == 0)
+        nat_pool_node_remove(NAT_POOL(decal_pool), node);
 }
 
-/* surface bounce: v' = M^-1 * (Mv with y := f(y)) using the raycast frame */
-static void bounce(u32 rec, u32 frame, int mode, f32 k)
+/* surface bounce: v' = M^-1 * (Mv with y := f(y)) using the raycast frame; mode 0 reflects y scaled by k, else y := k */
+static void bounce(WeaponRec *rec, const f32 *frame, s32 mode, f32 k)
 {
-    u32 loc = bx_scratch_alloc(12);
-    ext_800A61B0(rec + 0x14, loc, frame);
-    if (mode == 0) WF32(loc + 4, -BF32(loc + 4) * k);
-    else WF32(loc + 4, k);
-    ext_8009E820(loc, rec + 0x14, frame);
+    f32 loc[3];
+
+    mat3_mul_vec3(rec->vel, loc, frame);
+    if (mode == 0)
+        loc[1] = -loc[1] * k;
+    else
+        loc[1] = k;
+    vec3_mul_mat3(loc, rec->vel, frame);
 }
 
-void b_8038E114_weapons_update(void)
+/* The launch point of the held mine: the owner's position moved by the mine's mount offset (row 3 of the car model's mounts and the weapon offset) along the
+ * owner's frame. */
+static void held_mine_position(WeaponRec *rec, const CarData *pl, const Car *car)
 {
-    u32 rec = BU32(WREC_ACTIVE_HEAD);
-    f32 f22 = 0.0f;   /* ROM: per-kind decal size; carried in a stack spill */
+    const MountVec *mount = &NAT_AT(NAT_AT(battle_mount, 3).pos, car->car_type);
+    const MountVec *offset = &NAT_AT(weapon_offset, 3);
+    f32 ox = mount->v[0] + offset->v[0];
+    f32 oy = mount->v[1] + offset->v[1];
+    f32 oz = mount->v[2] + offset->v[2];
 
-    while (rec != 0) {
-        u32 next = BU32(rec);
-        u32 pl, car;
-        f32 px, py, pz, f20;
+    rec->pos[0] = pl->pos[0];
+    rec->pos[1] = pl->pos[1];
+    rec->pos[2] = pl->pos[2];
+    rec->pos[0] = oz * pl->matrix[6] + rec->pos[0];
+    rec->pos[1] = oz * pl->matrix[7] + rec->pos[1];
+    rec->pos[2] = oz * pl->matrix[8] + rec->pos[2];
+    rec->pos[0] = oy * pl->matrix[3] + rec->pos[0];
+    rec->pos[1] = oy * pl->matrix[4] + rec->pos[1];
+    rec->pos[2] = oy * pl->matrix[5] + rec->pos[2];
+    rec->pos[0] = ox * pl->matrix[0] + rec->pos[0];
+    rec->pos[1] = ox * pl->matrix[1] + rec->pos[1];
+    rec->pos[2] = ox * pl->matrix[2] + rec->pos[2];
+}
+
+/* The projectile update. Per record: 1. a held mine (kind 3, age 0) follows the owner and arms (the owner's state 1 makes its objects, 2 follows and launches it on the
+ * fire button); 2. the lifetime; 3. the motion by kind; 4. the sweep and ray collisions; 5. the ring; 6. the objects are placed and the three frames after a hit pass. */
+void battle_weapons_update(void)
+{
+    WeaponRec *rec = weapon_pool.active;
+    f32 decal_size = 0.0f;   /* per-kind decal size (the ROM carries it in a stack spill, so a kind that sets none keeps the last one) */
+
+    while (rec != NULL) {
+        WeaponRec *next = rec->link;
+        CarData *pl;
+        Car *car;
+        f32 px, py, pz, radius;
         s32 mag = 0;
-        u32 hit, kind;
-        int wall;
-        u32 frame = bx_scratch_alloc(64);   /* raycast output frame (sp+0x80) */
-        u32 prevp = bx_scratch_alloc(12);   /* previous position (sp+0xF4) */
+        CarData *hit;
+        u32 kind;
+        s32 wall;
+        f32 frame[9];       /* raycast output frame */
+        f32 prevp[3];       /* previous position */
 
         /* ---------------- 1. held mine ---------------- */
-        if (BS8(rec + 6) == 3 && 0.0f == BF32(rec + 0xC)) {
-            u32 tab, wtab = 0x80394B08u, model;
-            f32 ox, oy, oz;
-            pl = player_addr(BS8(rec + 4));
-            car = car_addr(BS8(rec + 4));
-            WF32(rec + 0x20, BF32(pl + 8));
-            WF32(rec + 0x24, BF32(pl + 12));
-            WF32(rec + 0x28, BF32(pl + 16));
-            tab = 0x803943A4u;
-            model = BU8(car + 8);
-            ox = BF32(tab + model * 12u + 0x1D4) + BF32(wtab + 0x24);
-            oy = BF32(tab + BU8(car + 8) * 12u + 0x1D8) + BF32(wtab + 0x28);
-            oz = BF32(tab + BU8(car + 8) * 12u + 0x1DC) + BF32(wtab + 0x2C);
-            WF32(rec + 0x20, oz * BF32(pl + 0x44) + BF32(rec + 0x20));
-            WF32(rec + 0x24, oz * BF32(pl + 0x48) + BF32(rec + 0x24));
-            WF32(rec + 0x28, oz * BF32(pl + 0x4C) + BF32(rec + 0x28));
-            WF32(rec + 0x20, oy * BF32(pl + 0x38) + BF32(rec + 0x20));
-            WF32(rec + 0x24, oy * BF32(pl + 0x3C) + BF32(rec + 0x24));
-            WF32(rec + 0x28, oy * BF32(pl + 0x40) + BF32(rec + 0x28));
-            WF32(rec + 0x20, ox * BF32(pl + 0x2C) + BF32(rec + 0x20));
-            WF32(rec + 0x24, ox * BF32(pl + 0x30) + BF32(rec + 0x24));
-            WF32(rec + 0x28, ox * BF32(pl + 0x34) + BF32(rec + 0x28));
-            ext_8008D6B0_mtx_copy(pl + PL_MTX, rec + 0x38);
-            ext_80090F44_rot(BF32(0x80394E1Cu), rec + 0x38);
-            if (BU32(pl + PL_3A4) == 1) {
+        if (rec->kind == 3 && 0.0f == rec->age) {
+            pl = BATTLE_PLAYER(rec->owner);
+            car = BATTLE_CAR(rec->owner);
+            held_mine_position(rec, pl, car);
+            mat3_copy(pl->matrix, rec->mat);
+            mat3_rotate_x(2.0734513f, ROWS(rec->mat));
+            if (pl->pl_3a4 == 1) {
                 if (!held_mine_ok(pl, car)) {
-                    WU32(pl + PL_3A4, 0);
+                    pl->pl_3a4 = 0;
                     free_record(rec);
                     rec = next;
                     continue;
                 }
-                WU32(pl + PL_3A4, 2);
-                if (BU32(rec + WR_OBJ_A) == 0) {
-                    u32 col = bx_scratch_alloc(4), b;
-                    s32 team;
-                    u32 tv;
-                    owner_colour(col, pl);
-                    WU32(rec + WR_OBJ_A, b_8038D328_fx_create(4, 0xFFFFFFFFu, 0x2000, 0));
-                    ext_8008E06C_obj_color(BS16(BU32(rec + WR_OBJ_A) + 6), col);
-                    b = b_8038D328_fx_create(5, BU32(BU32(rec + WR_OBJ_A) + 4), 0x2080, 1);
-                    WU32(rec + WR_OBJ_B, b);
-                    ext_8008E06C_obj_color(BS16(b + 6), col);
-                    team = BS8(CAR_TEAM_TABLE + (u32)BS8(rec + 4));
-                    tv = BU16(0x80399AF8u + (u32)team * 2u);
-                    ext_8008D870(BS16(b + 6),
-                                 (tv & 0x3FFu) * 36u + BU32(0x80151AE8u + (tv >> 10) * 8u), -1);
+                pl->pl_3a4 = 2;
+                if (rec->fx_a == NULL) {
+                    u32 col = owner_colour(pl);
+                    FxNode *b;
+
+                    rec->fx_a = battle_fx_create(4, -1, 0x2000, 0);
+                    scene_node_color_set((s16)rec->fx_a->handle, &col);
+                    b = battle_fx_create(5, rec->fx_a->handle, 0x2080, 1);
+                    rec->fx_b = b;
+                    scene_node_color_set((s16)b->handle, &col);
+                    battle_node_texture_set((s16)b->handle, battle_texture((u16)NAT_AT(team_frame, NAT_AT(team_table, rec->owner))));
                 }
-                WF32(rec + 0x10, 0.0f);
+                rec->radius = 0.0f;
             }
-            if (BU32(pl + PL_3A4) == 2) {
-                u32 in, col;
+            if (pl->pl_3a4 == 2) {
+                PlayerRec *input;
+                u32 col;
+
                 if (!held_mine_ok(pl, car)) {
-                    WU32(pl + PL_3A4, 0);
-                    b_8038E088_wrec_release_fx(rec);
+                    pl->pl_3a4 = 0;
+                    battle_wrec_release_fx(rec);
                     free_record(rec);
                     rec = next;
                     continue;
                 }
-                {
-                    u32 o = BU32(rec + WR_OBJ_A);
-                    WF32(o + 0x2C, BF32(rec + 0x20));
-                    WF32(o + 0x30, BF32(rec + 0x24));
-                    WF32(o + 0x34, BF32(rec + 0x28));
-                    ext_8008D6B0_mtx_copy(rec + 0x38, o + 8);
-                }
-                col = bx_scratch_alloc(4);
-                owner_colour(col, pl);
-                ext_8008E06C_obj_color(BS16(BU32(rec + WR_OBJ_A) + 6), col);
-                ext_8008E06C_obj_color(BS16(BU32(rec + WR_OBJ_B) + 6), col);
-                in = BU32(pl + PL_INPUT);
-                if (in != 0 && (BU32(in + 0x3C) & BU32(in + 4)) != 0) {
+                rec->fx_a->xf.pos_x = rec->pos[0];
+                rec->fx_a->xf.pos_y = rec->pos[1];
+                rec->fx_a->xf.pos_z = rec->pos[2];
+                mat3_copy(rec->mat, rec->fx_a->xf.m);
+                col = owner_colour(pl);
+                scene_node_color_set((s16)rec->fx_a->handle, &col);
+                scene_node_color_set((s16)rec->fx_b->handle, &col);
+                input = pl->pl_input;
+                if (input != NULL && (input->btn731 & input->edge) != 0) {
                     s32 am;
-                    WU8(col + 3, 0xFF);
-                    ext_8008E06C_obj_color(BS16(BU32(rec + WR_OBJ_A) + 6), col);
-                    ext_8008E06C_obj_color(BS16(BU32(rec + WR_OBJ_B) + 6), col);
-                    am = BS8(pl + PL_AMMO);
-                    if (am > 0) WU8(pl + PL_AMMO, (u32)(am - 1));
-                    WU8(pl + PL_3A0, 6);
-                    ext_800B61A8_sound(BU32(0x803942CCu), BS8(rec + 4), 1, 1);
-                    WF32(pl + 0x3AC, 1.0f);
-                    WF32(rec + 0x14, BF32(rec + 0x44) * 15.0f + BF32(pl + 0x14));
-                    WF32(rec + 0x18, BF32(rec + 0x48) * 15.0f + BF32(pl + 0x18));
-                    WF32(rec + 0x1C, BF32(rec + 0x4C) * 15.0f + BF32(pl + 0x1C));
-                    WU32(pl + PL_3A4, 0);
-                    WF32(rec + 8, 5.0f);
+
+                    col = (col & 0xFFFFFF00u) | 0xFFu;
+                    scene_node_color_set((s16)rec->fx_a->handle, &col);
+                    scene_node_color_set((s16)rec->fx_b->handle, &col);
+                    am = pl->pl_ammo;
+                    if (am > 0)
+                        pl->pl_ammo = (s8)(am - 1);
+                    pl->pl_3a0 = 6;
+                    pp_sfx_play(weapon_sound[3], rec->owner, 1, 1);
+                    pl->pl_refire_time = 1.0f;
+                    rec->vel[0] = rec->mat[3] * 15.0f + pl->dir_14[0];
+                    rec->vel[1] = rec->mat[4] * 15.0f + pl->dir_14[1];
+                    rec->vel[2] = rec->mat[5] * 15.0f + pl->dir_14[2];
+                    pl->pl_3a4 = 0;
+                    rec->life = 5.0f;
                 } else {
-                    u32 o = BU32(rec + WR_OBJ_A);
-                    ext_8008B32C(o + 8, o + 8, 0.5f);
+                    mat3_scale((const f32 (*)[3])rec->fx_a->xf.m, ROWS(rec->fx_a->xf.m), 0.5f);
                     rec = next;
                     continue;
                 }
@@ -198,102 +211,111 @@ void b_8038E114_weapons_update(void)
         }
 
         /* ---------------- 2. lifetime ---------------- */
-        WF32(rec + 8, BF32(rec + 8) - dt());
-        WF32(rec + 0xC, BF32(rec + 0xC) + dt());
-        if (BF32(rec + 8) <= 0.0f) {
-            b_8038E088_wrec_release_fx(rec);
+        rec->life = rec->life - tick_dt;
+        rec->age = rec->age + tick_dt;
+        if (rec->life <= 0.0f) {
+            battle_wrec_release_fx(rec);
             free_record(rec);
             rec = next;
             continue;
         }
 
         /* ---------------- 3. motion ---------------- */
-        px = BF32(rec + 0x20); py = BF32(rec + 0x24); pz = BF32(rec + 0x28);
-        WF32(prevp, px); WF32(prevp + 4, py); WF32(prevp + 8, pz);
-        pl = player_addr(BS8(rec + 4));
-        kind = BU8(rec + 6);
-        f20 = BF32(rec + 0x10);
+        px = rec->pos[0];
+        py = rec->pos[1];
+        pz = rec->pos[2];
+        prevp[0] = px;
+        prevp[1] = py;
+        prevp[2] = pz;
+        pl = BATTLE_PLAYER(rec->owner);
+        kind = (u8)rec->kind;
+        radius = rec->radius;
         {
-            int fwd = 0;          /* displacement along forward row +0x50 */
+            s32 fwd = 0;        /* displacement along the shot direction (row 2 of the matrix) */
             f32 step = 0.0f;
+
             switch (kind) {
             case 3: {
-                f32 vy = BF32(rec + 0x18) - BF32(GRAVITY) * dt();
-                f32 vx = BF32(rec + 0x14) * FC(0x3F666666);
-                f32 vz = BF32(rec + 0x1C) * FC(0x3F666666);
-                f22 = 10.0f; mag = 0x3C0;
-                WF32(rec + 0x18, vy); WF32(rec + 0x14, vx); WF32(rec + 0x1C, vz);
+                f32 vy = rec->vel[1] - force_scale * tick_dt;
+                f32 vx = rec->vel[0] * 0.9f;
+                f32 vz = rec->vel[2] * 0.9f;
+
+                decal_size = 10.0f;
+                mag = 0x3C0;
+                rec->vel[1] = vy;
+                rec->vel[0] = vx;
+                rec->vel[2] = vz;
                 break;
             }
             case 2: {
-                f32 g = BF32(GRAVITY) * dt() * 2.5f;
-                f22 = 10.0f; f20 = 0.5f; mag = 0x320;
-                WF32(rec + 0x18, BF32(rec + 0x18) - g);
+                f32 g = force_scale * tick_dt * 2.5f;
+
+                decal_size = 10.0f;
+                radius = 0.5f;
+                mag = 0x320;
+                rec->vel[1] = rec->vel[1] - g;
                 break;
             }
             case 4: {
                 f32 s;
-                f22 = 12.0f; mag = 0x3C0;
-                b_8038DDDC_homing_steer(rec);
-                s = BF32(rec + 0x1C);
-                WF32(rec + 0x1C, s + (100.0f - s) * dt());
-                step = BF32(rec + 0x1C) * dt();
+
+                decal_size = 12.0f;
+                mag = 0x3C0;
+                battle_homing_steer(rec);
+                s = rec->vel[2];
+                rec->vel[2] = s + (100.0f - s) * tick_dt;
+                step = rec->vel[2] * tick_dt;
                 fwd = 1;
                 break;
             }
             case 6:
-                f22 = 8.0f; mag = 0x208;
-                WF32(rec + 0x14, BF32(rec + 0x50) * (800.0f * dt()) + BF32(rec + 0x14));
-                WF32(rec + 0x18, BF32(rec + 0x54) * (800.0f * dt()) + BF32(rec + 0x18));
-                WF32(rec + 0x1C, BF32(rec + 0x58) * (800.0f * dt()) + BF32(rec + 0x1C));
+                decal_size = 8.0f;
+                mag = 0x208;
+                rec->vel[0] = rec->mat[6] * (800.0f * tick_dt) + rec->vel[0];
+                rec->vel[1] = rec->mat[7] * (800.0f * tick_dt) + rec->vel[1];
+                rec->vel[2] = rec->mat[8] * (800.0f * tick_dt) + rec->vel[2];
                 break;
-            case 0: f22 = 10.0f; mag = 0x190; step = 1000.0f * dt(); fwd = 1; break;
-            case 1: f22 = 3.0f;  mag = 0x72;  step = 2000.0f * dt(); fwd = 1; break;
+            case 0: decal_size = 10.0f; mag = 0x190; step = 1000.0f * tick_dt; fwd = 1; break;
+            case 1: decal_size = 3.0f;  mag = 0x72;  step = 2000.0f * tick_dt; fwd = 1; break;
             case 7: mag = 0x42; break;
-            default: f22 = 3.0f; mag = 0x50; step = 2000.0f * dt(); fwd = 1; break;
+            default: decal_size = 3.0f; mag = 0x50; step = 2000.0f * tick_dt; fwd = 1; break;
             }
             if (fwd) {
-                WF32(rec + 0x20, BF32(rec + 0x50) * step + px);
-                WF32(rec + 0x24, BF32(rec + 0x54) * step + py);
-                WF32(rec + 0x28, BF32(rec + 0x58) * step + pz);
+                rec->pos[0] = rec->mat[6] * step + px;
+                rec->pos[1] = rec->mat[7] * step + py;
+                rec->pos[2] = rec->mat[8] * step + pz;
             } else if (kind != 7) {
-                WF32(rec + 0x20, BF32(rec + 0x14) * dt() + px);
-                WF32(rec + 0x24, BF32(rec + 0x18) * dt() + py);
-                WF32(rec + 0x28, BF32(rec + 0x1C) * dt() + pz);
+                rec->pos[0] = rec->vel[0] * tick_dt + px;
+                rec->pos[1] = rec->vel[1] * tick_dt + py;
+                rec->pos[2] = rec->vel[2] * tick_dt + pz;
             }
         }
-        {
-            u32 fx = BU32(rec + 0x5C);
-            if (fx != 0) {
-                WU32(fx + 8, BU32(fx + 8) | 0x10u);
-                WF32(BU32(rec + 0x5C) + 0x10, BF32(rec + 0x20));
-                WF32(BU32(rec + 0x5C) + 0x14, BF32(rec + 0x24));
-                WF32(BU32(rec + 0x5C) + 0x18, BF32(rec + 0x28));
-            }
+        if (rec->particle != NULL) {
+            rec->particle->flags = rec->particle->flags | 0x10u;
+            rec->particle->pos[0] = rec->pos[0];
+            rec->particle->pos[1] = rec->pos[1];
+            rec->particle->pos[2] = rec->pos[2];
         }
 
-        if (BS8(rec + 6) == 7) {
+        if (rec->kind == 7) {
             /* ---------------- 5. ring ---------------- */
-            if (BU32(rec + WR_OBJ_A) != 0) {
+            if (rec->fx_a != NULL) {
                 f32 a;
-                b_8038D498_sonic_ring(rec);
-                WF32(BU32(rec + WR_OBJ_A) + 0x2C, BF32(pl + 8));
-                WF32(BU32(rec + WR_OBJ_A) + 0x30, BF32(pl + 12));
-                WF32(BU32(rec + WR_OBJ_A) + 0x34, BF32(pl + 16));
-                a = BF32(rec + 0xC);
-                if (BF32(0x80394E60u) <= a) {
-                    u32 e;
-                    WF32(rec + 0xC, a - BF32(0x80394E64u));
-                    e = 0x8012E700u + BU32(BU32(rec + WR_OBJ_A) + 4) * 68u;
-                    WF32(e + 0xC, BF32(e + 0xC) + 1.0f);
-                    {
-                        u32 o = BU32(rec + WR_OBJ_A);
-                        WF32(o + 0x08, BF32(0x8012E700u + BU32(o + 4) * 68u + 0xC));
-                        o = BU32(rec + WR_OBJ_A);
-                        WF32(o + 0x18, BF32(0x8012E700u + BU32(o + 4) * 68u + 0xC));
-                        o = BU32(rec + WR_OBJ_A);
-                        WF32(o + 0x28, BF32(0x8012E700u + BU32(o + 4) * 68u + 0xC));
-                    }
+
+                battle_sonic_ring(rec);
+                rec->fx_a->xf.pos_x = pl->pos[0];
+                rec->fx_a->xf.pos_y = pl->pos[1];
+                rec->fx_a->xf.pos_z = pl->pos[2];
+                a = rec->age;
+                if (0.0333333f <= a) {
+                    ModelRec *node;
+
+                    rec->age = a - 0.0333333f;
+                    node = &NAT_AT(models, rec->fx_a->handle);
+                    node->scaleA = node->scaleA + 1.0f;
+                    rec->fx_a->xf.m[0] = NAT_AT(models, rec->fx_a->handle).scaleA;
+                    rec->fx_a->xf.m[4] = NAT_AT(models, rec->fx_a->handle).scaleA;
+                    rec->fx_a->xf.m[8] = NAT_AT(models, rec->fx_a->handle).scaleA;
                 }
             }
         } else {
@@ -301,314 +323,353 @@ void b_8038E114_weapons_update(void)
             s32 car_hit = 0;   /* the sweep or the fuse hit a car: damage or explode, then place */
 
             /* ---------------- 4. collisions ---------------- */
-            if (BS8(rec + 6) == 4 || BS8(rec + 6) == 6)
-                hit = b_8038DA78_sweep_hit(rec, rec + 0x2C);
+            if (rec->kind == 4 || rec->kind == 6)
+                hit = battle_sweep_hit(rec, rec->prev);
             else
-                hit = b_8038DA78_sweep_hit(rec, prevp);
-            if (hit != 0) WU8(rec + 7, (u32)(BS8(rec + 7) | 0x80));
-            wall = ext_800ADD58_raycast(prevp, rec + 0x20, frame, f20, 0, 0xFFFF) != 0;
+                hit = battle_sweep_hit(rec, prevp);
+            if (hit != NULL)
+                rec->flags = (s8)(rec->flags | 0x80);
+            wall = world_raycast_at(prevp, rec->pos, frame, radius, 0, 0xFFFF) != 0;
             if (wall) {
-                WU8(rec + 7, (u32)(BS8(rec + 7) | 0x80));
-                k = BS8(rec + 6);
+                rec->flags = (s8)(rec->flags | 0x80);
+                k = rec->kind;
                 if (k == 2) {
-                    if (hit != 0 || BF32(rec + 8) <= dt()) {   /* fuse expiring: explode */
+                    if (hit != NULL || rec->life <= tick_dt) {   /* fuse expiring: explode */
                         car_hit = 1;
                     } else {
-                        bounce(rec, frame, 0, FC(0x3F666666));
-                        {
-                            f32 r = ext_8008B2E4(3.0f);
-                            u32 st[6];
-                            st[0] = f2u(1.0f); st[1] = f2u(0.0f);
-                            st[2] = (u32)trunc_w(r + 70.0f);
-                            st[3] = (u32)BS8(rec + 4); st[4] = 0; st[5] = 0x80;
-                            ext_800AEFE0(rec + 0x20, 0x801141B0u, f2u(400.0f), f2u(0.0f), st);
-                        }
+                        f32 r;
+
+                        bounce(rec, frame, 0, 0.9f);
+                        r = pp_rand_float_max(3.0f);
+                        /* the bounce sound: no second position (the ROM passes a constant address the callee does not read) */
+                        (void)voice_play_3d_checked(rec->pos, 0, 400.0f, 0.0f, 1.0f, 0.0f, (s32)(r + 70.0f), rec->owner, 0, 0x80);
                     }
                 } else if (k == 3) {
-                    s32 fl = BS8(rec + 7);
+                    s32 fl = rec->flags;
+
                     if (fl & 2) {
-                        if (fabsf(BF32(rec + 0x14)) < 10.0f && fabsf(BF32(rec + 0x1C)) < 10.0f) {
-                            WF32(rec + 8, FC(0x33D6BF95));
-                            ext_800ABCC8(0x80394CFCu /* "WPR_MINE" */, -2, rec + 0x20, 0,
-                                         (u32)BS8(rec + 4), 1, 0);
+                        if (fabsf(rec->vel[0]) < 10.0f && fabsf(rec->vel[2]) < 10.0f) {
+                            AnimScene mine_name;
+
+                            rec->life = 1.0e-7f;
+                            memset(&mine_name, 0, sizeof mine_name);
+                            memcpy(mine_name.name, "WPR_MINE", 9);
+                            (void)pp_venue_object_spawn_node(&mine_name, NULL, -2, rec->pos, rec->owner, 1, 0);
                         } else {
-                            bounce(rec, frame, 0, FC(0x3ECCCCCD));
+                            bounce(rec, frame, 0, 0.4f);
                         }
                     } else {
-                        WU8(rec + 7, (u32)(fl | 2));
+                        rec->flags = (s8)(fl | 2);
                         bounce(rec, frame, 1, 15.0f);
                     }
                 } else if (k == 4 || k == 6) {
-                    u32 fx;
-                    explode(rec, rec + 0x2C, mag);
-                    fx = BU32(rec + 0x5C);
-                    WF32(rec + 8, FC(0x33D6BF95));
-                    if (fx != 0) WU32(fx + 8, BU32(fx + 8) | 0x1000u);
+                    Particle *fx;
+
+                    explode(rec, rec->prev, mag);
+                    fx = rec->particle;
+                    rec->life = 1.0e-7f;
+                    if (fx != NULL)
+                        fx->flags = fx->flags | 0x1000u;
                 } else {
-                    wall_decal(rec, f22);
+                    wall_decal(rec, decal_size);
                 }
-            } else if (hit == 0) {
-                k = BS8(rec + 6);
-                if (BF32(rec + 8) <= dt() && (k == 2 || k == 4 || k == 6)) {
-                    if (k == 4 || k == 6) explode(rec, rec + 0x2C, mag);
-                    else explode(rec, prevp, mag);
-                    {
-                        u32 fx = BU32(rec + 0x5C);
-                        if (fx != 0) WU32(fx + 8, BU32(fx + 8) | 0x1000u);
-                    }
-                    WF32(rec + 8, FC(0x33D6BF95));
+            } else if (hit == NULL) {
+                k = rec->kind;
+                if (rec->life <= tick_dt && (k == 2 || k == 4 || k == 6)) {
+                    if (k == 4 || k == 6)
+                        explode(rec, rec->prev, mag);
+                    else
+                        explode(rec, prevp, mag);
+                    if (rec->particle != NULL)
+                        rec->particle->flags = rec->particle->flags | 0x1000u;
+                    rec->life = 1.0e-7f;
                 }
             } else {
                 car_hit = 1;
             }
             if (car_hit) {
-                k = BS8(rec + 6);
-                WF32(rec + 8, FC(0x33D6BF95));
+                k = rec->kind;
+                rec->life = 1.0e-7f;
                 if (k == 2 || k == 4 || k == 6) {
-                    u32 fx = BU32(rec + 0x5C);
-                    if (fx != 0) WU32(fx + 8, BU32(fx + 8) | 0x1000u);
-                    if (BS8(rec + 6) == 4 || BS8(rec + 6) == 6) explode(rec, rec + 0x2C, mag);
-                    else explode(rec, prevp, mag);
+                    if (rec->particle != NULL)
+                        rec->particle->flags = rec->particle->flags | 0x1000u;
+                    if (rec->kind == 4 || rec->kind == 6)
+                        explode(rec, rec->prev, mag);
+                    else
+                        explode(rec, prevp, mag);
                 } else {
                     s32 amount = mag;
-                    if (BS8(rec + 7) & 1) amount = trunc_w((f32)amount * FC(0x3EB33333));
-                    b_8038D3A4_apply_damage(pl, hit, amount);
-                    wall_decal(rec, f22);
+
+                    if (rec->flags & 1)
+                        amount = (s32)((f32)amount * 0.35f);
+                    battle_apply_damage(pl, hit, amount);
+                    wall_decal(rec, decal_size);
                 }
             }
         }
         /* ---------------- 6. placement + flag phase ---------------- */
-        if ((BS8(rec + 7) & 0x70) == 0) {
-            WF32(rec + 0x2C, BF32(prevp));
-            WF32(rec + 0x30, BF32(prevp + 4));
-            WF32(rec + 0x34, BF32(prevp + 8));
+        if ((rec->flags & 0x70) == 0) {
+            rec->prev[0] = prevp[0];
+            rec->prev[1] = prevp[1];
+            rec->prev[2] = prevp[2];
         }
         {
             static const s8 res_for_kind[9] = { 2, 1, 3, -1, 7, -1, 8, 9, 1 };
             static const s8 mode_for_kind[9] = { 0, 0, 0, 2, 0, -1, 0, 1, 0 };
-            kind = BU8(rec + 6);
+
+            kind = (u8)rec->kind;
             if (kind == 7) {
-                /* ROM quirk (0x8038F480 branches past the jal): the ring object
-                 * is only placed by 0x8038D200 on the frame it is created. */
-                if (BU32(rec + WR_OBJ_A) == 0) {
-                    WU32(rec + WR_OBJ_A, b_8038D328_fx_create(9, 0xFFFFFFFFu, 0x00800000u, 0));
-                    b_8038D200_place_object(rec, 1);
+                /* ROM quirk: the ring object is only placed on the frame it is created */
+                if (rec->fx_a == NULL) {
+                    rec->fx_a = battle_fx_create(9, -1, 0x00800000, 0);
+                    battle_place_object(rec, 1);
                 }
             } else if (kind < 9 && mode_for_kind[kind] >= 0) {
-                if (res_for_kind[kind] >= 0 && BU32(rec + WR_OBJ_A) == 0)
-                    WU32(rec + WR_OBJ_A, b_8038D328_fx_create(res_for_kind[kind], 0xFFFFFFFFu, 0, 0));
-                b_8038D200_place_object(rec, mode_for_kind[kind]);
+                if (res_for_kind[kind] >= 0 && rec->fx_a == NULL)
+                    rec->fx_a = battle_fx_create(res_for_kind[kind], -1, 0, 0);
+                battle_place_object(rec, mode_for_kind[kind]);
             }
         }
         {
-            s32 fl = BS8(rec + 7);
+            s32 fl = rec->flags;
+
             if (fl & 0x10) {
-                WU8(rec + 7, (u32)(fl & 0xFFEF));
-                WU8(rec + 7, (u32)(BS8(rec + 7) | 0x20));
+                rec->flags = (s8)(fl & 0xFFEF);
+                rec->flags = (s8)(rec->flags | 0x20);
             } else if (fl & 0x20) {
-                WU8(rec + 7, (u32)(fl & 0xFFDF));
-                WU8(rec + 7, (u32)(BS8(rec + 7) | 0x40));
+                rec->flags = (s8)(fl & 0xFFDF);
+                rec->flags = (s8)(rec->flags | 0x40);
             } else if (fl & 0x40) {
-                WU8(rec + 7, (u32)(fl & 0xFFBF));
+                rec->flags = (s8)(fl & 0xFFBF);
             }
         }
         rec = next;
     }
 }
 
-/* ------------------------------------------------------------------------
- * 0x8038FCE0, 3,056 B, hand. Battle-mode frame update (called from
- * 0x800FAA14 when gameplay mode 0x8014A110 == 6; then 0x80390F60 draws).
- *  A. shell casings (list 0x8039AE90, pool 0x8039AE80): life +0x38, gravity
- *     x2.5 on +0x40, integrate +0x2C.. by +0x3C..;
- *  B. per player: status effects (0x8038F938) when +0x38C != 0; auto-aim
- *     (0x8038F568) for weapons 0/1/6/8; weapon drop on the +0x30 action
- *     button or when ammo is 0 (kind 5 restores the car's top-speed stats
- *     from 0x8011F844[model]); refire timer +0x3AC; firing on the +0x3C
- *     button (+4 pressed, or +8 held for kind 1) creates a projectile record
- *     (pool 0x8039A520) with per-kind launch speed/life/radius, the launch
- *     offset (0x803943A4[w][model] + 0x80394B08[w]) and a spark (0x8038D054);
- *     kind 3 (mine) instead arms +0x3A4 = 1; kind 1 also ejects a casing;
- *  C. clears the decal list (0x8039A5F8 +0x10) then runs 0x8038E114 and
- *     0x8038CB20.
- * Validation: cases FCE0_*.
- * ------------------------------------------------------------------------ */
-
-static void car_stats_restore(u32 car)
+/* the car's top-speed statistics from the bounds row of its model (dropping the boost weapon restores them) */
+static void car_stats_restore(Car *car)
 {
-    u32 v = 0x8011F844u + BU8(car + 8) * 16u;
-    f32 f0 = BF32(v), f2, f14;
-    WF32(car + 0x108, f0);
-    WF32(car + 0xFC, f0);
-    f2 = BF32(v + 4);
-    f14 = f2 < f0 ? BF32(car + 0xFC) : f2;
-    WF32(car + 0x654, sqrtf((f14 * f14 + BF32(v + 8) * BF32(v + 8)) + BF32(v + 0xC) * BF32(v + 0xC)));
+    const bounds_t *b = &NAT_AT(bounds, car->car_type);
+    f32 f0 = b->front;
+    f32 f2;
+    f32 f14;
+
+    car->BODYR_1_z_108 = f0;
+    car->BODYR_0_z = f0;
+    f2 = b->rear;
+    f14 = f2 < f0 ? car->BODYR_0_z : f2;
+    car->colrad = sqrtf((f14 * f14 + b->side * b->side) + b->height * b->height);
 }
 
-void b_8038FCE0_battle_frame(void)
+/* Battle-mode frame update (game mode 6; the pickup pass follows). A. the shell casings fly (life, gravity x2.5, position) and are released at the end of their life.
+ * B. per player: status effects when the status word is set; auto-aim for weapons 0 / 1 / 6 / 8; the weapon is dropped on the drop button or when its ammo is 0 (the boost
+ * restores the car's top-speed statistics); the refire timer counts down; firing on the fire button (pressed, or held for weapon 1) makes a projectile record with the
+ * per-kind launch speed / life / radius, the launch offset and a spark (mines are armed instead; weapon 1 also ejects a casing). C. the decal list is cleared, then the
+ * projectiles update and the smoke trails. */
+void battle_frame(void)
 {
-    u32 c = BU32(0x8039AE90u);
+    Casing *c = casing_pool.active;
+    DecalNode *d;
     s32 i;
-    u32 pl;
 
     /* A. casings */
-    while (c != 0) {
-        u32 nx = BU32(c);
-        WF32(c + 0x38, BF32(c + 0x38) - dt());
-        if (BF32(c + 0x38) <= 0.0f) {
-            ext_80090254((s16)BU32(c + 4));
-            ext_800AFA84_pool_free(0x8039AE80u, c);
+    while (c != NULL) {
+        Casing *nx = c->link;
+
+        c->life = c->life - tick_dt;
+        if (c->life <= 0.0f) {
+            scene_node_release_one((s16)c->handle);
+            nat_pool_node_remove(NAT_POOL(casing_pool), c);
         } else {
-            WF32(c + 0x40, BF32(c + 0x40) - BF32(GRAVITY) * dt() * 2.5f);
-            WF32(c + 0x2C, BF32(c + 0x3C) * dt() + BF32(c + 0x2C));
-            WF32(c + 0x30, BF32(c + 0x40) * dt() + BF32(c + 0x30));
-            WF32(c + 0x34, BF32(c + 0x44) * dt() + BF32(c + 0x34));
+            c->vel[1] = c->vel[1] - force_scale * tick_dt * 2.5f;
+            c->xf.pos_x = c->vel[0] * tick_dt + c->xf.pos_x;
+            c->xf.pos_y = c->vel[1] * tick_dt + c->xf.pos_y;
+            c->xf.pos_z = c->vel[2] * tick_dt + c->xf.pos_z;
         }
         c = nx;
     }
 
     /* B. players */
-    pl = PLAYER_ARRAY;
-    for (i = 0; i < BS16(PLAYER_COUNT_S16); i++, pl += PLAYER_SIZE) {
-        s32 ci = BS8(pl + PL_CAR);
-        u32 car = car_addr(ci);
-        u32 in, rec;
-        s32 w, spark_type = 0, spark = 0, am;
+    for (i = 0; i < BATTLE_PLAYERS; i++) {
+        CarData *pl = BATTLE_PLAYER(i);
+        s32 ci = pl->pl_car;
+        Car *car = BATTLE_CAR(ci);
+        PlayerRec *input;
+        WeaponRec *rec;
+        s32 w;
+        s32 spark_type = 0;
+        s32 spark = 0;
+        s32 am;
         f32 f0;
+        s32 drop;
 
-        if (BU32(pl + PL_FLAGS) != 0) b_8038F938_status_fx(pl, car, ci);
-        w = BS8(pl + PL_WEAPON);
-        if (w == 0 || w == 1 || w == 6 || w == 8) b_8038F568_auto_aim(pl);
-        in = BU32(pl + PL_INPUT);
-        {
-            int drop = (BU32(in + 0x30) & BU32(in + 4)) != 0;
-            if (!drop && BS8(pl + PL_AMMO) == 0) {
-                if (BS8(pl + PL_WEAPON) == 5) car_stats_restore(car);
-                drop = 1;
-            }
-            if (drop) {
-                WU8(pl + PL_WEAPON, 8);
-                WU8(pl + PL_AMMO, 0xFF);
-                WF32(pl + 0x3B0, 0.0f);
-                WF32(pl + 0x3B4, 0.0f);
-            }
+        if (pl->pl_flags != 0)
+            battle_status_fx(pl, car, ci);
+        w = pl->pl_weapon;
+        if (w == 0 || w == 1 || w == 6 || w == 8)
+            battle_auto_aim(pl);
+        input = pl->pl_input;
+        if (input == NULL)
+            pp_fault("battle_frame: a player without an input record", 0);
+        drop = (input->btn732 & input->edge) != 0;
+        if (!drop && pl->pl_ammo == 0) {
+            if (pl->pl_weapon == 5)
+                car_stats_restore(car);
+            drop = 1;
         }
-        f0 = BF32(pl + 0x3AC);
+        if (drop) {
+            pl->pl_weapon = 8;
+            pl->pl_ammo = -1;
+            pl->pl_aim_pitch = 0.0f;
+            pl->pl_aim_yaw = 0.0f;
+        }
+        f0 = pl->pl_refire_time;
         if (0.0f < f0) {
-            WF32(pl + 0x3AC, f0 - dt());
-            f0 = BF32(pl + 0x3AC);
+            pl->pl_refire_time = f0 - tick_dt;
+            f0 = pl->pl_refire_time;
         }
-        if (!(f0 <= 0.0f)) continue;
-        if (BS8(pl + PL_AMMO) == 0) continue;
-        w = BS8(pl + PL_WEAPON);
+        if (!(f0 <= 0.0f))
+            continue;
+        if (pl->pl_ammo == 0)
+            continue;
+        w = pl->pl_weapon;
         if (w == 3) {
-            if (BU32(pl + PL_3A4) != 0) continue;
-            WU32(pl + PL_3A4, 1);
+            if (pl->pl_3a4 != 0)
+                continue;
+            pl->pl_3a4 = 1;
         } else {
-            u32 v1 = BU32(pl + PL_INPUT), a0;
-            if (v1 == 0) continue;
-            if (w == 5) continue;
-            a0 = BU32(v1 + 0x3C);
-            if ((a0 & BU32(v1 + 4)) == 0) {
-                if (w != 1) continue;
-                if ((a0 & BU32(v1 + 8)) == 0) continue;
+            PlayerRec *in2 = pl->pl_input;
+            u32 a0;
+
+            if (in2 == NULL)
+                continue;
+            if (w == 5)
+                continue;
+            a0 = in2->btn731;
+            if ((a0 & in2->edge) == 0) {
+                if (w != 1)
+                    continue;
+                if ((a0 & in2->cur) == 0)
+                    continue;
             }
-            if (BS8(car + CAR_DEAD) != 0) continue;
-            if (BS8(pl + PL_ACTIVE) == 0) continue;
-            if (BS8(pl + PL_EXCLUDED) != 0) continue;
-            WU8(pl + PL_3A0, 6);
+            if (car->enabled != 0)
+                continue;
+            if (pl->pl_active == 0)
+                continue;
+            if (pl->pl_excluded != 0)
+                continue;
+            pl->pl_3a0 = 6;
         }
         /* create projectile record */
-        rec = ext_8008E3C0_pool_alloc(WREC_POOL);
-        if (rec == 0) continue;
-        WU8(rec + 5, 0);
-        WU32(rec + 0x60, 0);
-        WU32(rec + 0x64, 0);
-        WU8(rec + 7, 0x10);
-        WU8(rec + 6, (u32)BS8(pl + PL_WEAPON));
-        WF32(rec + 0x1C, 0.0f); WF32(rec + 0x18, 0.0f); WF32(rec + 0x14, 0.0f);
-        WF32(rec + 0x0C, 0.0f);
-        WU8(rec + 4, (u32)BS8(pl + PL_CAR));
-        WF32(rec + 0x20, BF32(pl + 8)); WF32(rec + 0x24, BF32(pl + 12)); WF32(rec + 0x28, BF32(pl + 16));
-        WF32(rec + 0x2C, BF32(pl + 8)); WF32(rec + 0x30, BF32(pl + 12)); WF32(rec + 0x34, BF32(pl + 16));
-        ext_8008D6B0_mtx_copy(pl + PL_MTX, rec + 0x38);
-        if (BS8(rec + 6) != 3)
-            ext_800B61A8_sound(BU32(0x803942C0u + (u32)(BS8(pl + PL_WEAPON) * 4)), BS8(pl + PL_CAR), 1, 1);
-        switch ((u32)BS8(rec + 6)) {
+        rec = nat_pool_alloc(NAT_POOL(weapon_pool));
+        if (rec == NULL)
+            continue;
+        rec->hit_mask = 0;
+        rec->fx_a = NULL;
+        rec->fx_b = NULL;
+        rec->flags = 0x10;
+        rec->kind = pl->pl_weapon;
+        rec->vel[2] = 0.0f;
+        rec->vel[1] = 0.0f;
+        rec->vel[0] = 0.0f;
+        rec->age = 0.0f;
+        rec->owner = pl->pl_car;
+        rec->pos[0] = pl->pos[0]; rec->pos[1] = pl->pos[1]; rec->pos[2] = pl->pos[2];
+        rec->prev[0] = pl->pos[0]; rec->prev[1] = pl->pos[1]; rec->prev[2] = pl->pos[2];
+        mat3_copy(pl->matrix, rec->mat);
+        if (rec->kind != 3)
+            pp_sfx_play(NAT_AT(weapon_sound, pl->pl_weapon), pl->pl_car, 1, 1);
+        switch ((u32)rec->kind) {
         case 0:
-            WF32(pl + 0x3AC, BF32(0x80394EB8u)); WF32(rec + 8, 4.0f); WF32(rec + 0x10, 0.5f);
-            ext_80090F44_rot(BF32(pl + 0x3B0), rec + 0x38);
+            pl->pl_refire_time = 0.1666667f;
+            rec->life = 4.0f;
+            rec->radius = 0.5f;
+            mat3_rotate_x(pl->pl_aim_pitch, ROWS(rec->mat));
             break;
         case 8:
-            WF32(pl + 0x3AC, BF32(0x80394EB8u)); WF32(rec + 8, 4.0f); WF32(rec + 0x10, 0.5f);
-            ext_80090E9C_rot(-BF32(pl + 0x3B4), rec + 0x38);
-            ext_80090F44_rot(BF32(pl + 0x3B0), rec + 0x38);
+            pl->pl_refire_time = 0.1666667f;
+            rec->life = 4.0f;
+            rec->radius = 0.5f;
+            mat3_rotate_y(-pl->pl_aim_yaw, ROWS(rec->mat));
+            mat3_rotate_x(pl->pl_aim_pitch, ROWS(rec->mat));
             break;
         case 2:
-            spark_type = 1; spark = 1;
-            ext_80090F44_rot(0.5f, rec + 0x38);
-            WF32(pl + 0x3AC, BF32(0x80394EB8u));
-            WF32(rec + 8, BF32(0x80394EE0u));
-            WF32(rec + 0x10, 15.0f);
-            WF32(rec + 0x14, BF32(rec + 0x50) * 75.0f + BF32(pl + 0x14));
-            WF32(rec + 0x18, BF32(rec + 0x54) * 75.0f + BF32(pl + 0x18));
-            WF32(rec + 0x1C, BF32(rec + 0x58) * 75.0f + BF32(pl + 0x1C));
+            spark_type = 1;
+            spark = 1;
+            mat3_rotate_x(0.5f, ROWS(rec->mat));
+            pl->pl_refire_time = 0.1666667f;
+            rec->life = 3.1666667f;
+            rec->radius = 15.0f;
+            rec->vel[0] = rec->mat[6] * 75.0f + pl->dir_14[0];
+            rec->vel[1] = rec->mat[7] * 75.0f + pl->dir_14[1];
+            rec->vel[2] = rec->mat[8] * 75.0f + pl->dir_14[2];
             break;
         case 4:
-            spark_type = 0; spark = 1;
-            WF32(pl + 0x3AC, 1.0f); WF32(rec + 8, 15.0f); WF32(rec + 0x10, 2.0f);
-            WF32(rec + 0x1C, (BF32(rec + 0x58) * BF32(pl + 0x1C) +
-                              (BF32(pl + 0x14) * BF32(rec + 0x50) + BF32(pl + 0x18) * BF32(rec + 0x54))) + 165.0f);
+            spark_type = 0;
+            spark = 1;
+            pl->pl_refire_time = 1.0f;
+            rec->life = 15.0f;
+            rec->radius = 2.0f;
+            rec->vel[2] = (rec->mat[8] * pl->dir_14[2] + (pl->dir_14[0] * rec->mat[6] + pl->dir_14[1] * rec->mat[7])) + 165.0f;
             break;
         case 6:
-            spark_type = 2; spark = 1;
-            WF32(pl + 0x3AC, BF32(0x80394EB8u)); WF32(rec + 8, 10.0f); WF32(rec + 0x10, 1.0f);
-            ext_80090F44_rot(BF32(pl + 0x3B0), rec + 0x38);
-            WF32(rec + 0x14, BF32(rec + 0x50) * 50.0f + BF32(pl + 0x14));
-            WF32(rec + 0x18, BF32(rec + 0x54) * 50.0f + BF32(pl + 0x18));
-            WF32(rec + 0x1C, BF32(rec + 0x58) * 50.0f + BF32(pl + 0x1C));
+            spark_type = 2;
+            spark = 1;
+            pl->pl_refire_time = 0.1666667f;
+            rec->life = 10.0f;
+            rec->radius = 1.0f;
+            mat3_rotate_x(pl->pl_aim_pitch, ROWS(rec->mat));
+            rec->vel[0] = rec->mat[6] * 50.0f + pl->dir_14[0];
+            rec->vel[1] = rec->mat[7] * 50.0f + pl->dir_14[1];
+            rec->vel[2] = rec->mat[8] * 50.0f + pl->dir_14[2];
             break;
         case 7:
-            WF32(pl + 0x3AC, 1.0f); WF32(rec + 8, 1.0f); WF32(rec + 0x10, 2.0f);
+            pl->pl_refire_time = 1.0f;
+            rec->life = 1.0f;
+            rec->radius = 2.0f;
             break;
         case 1: {
             f32 r;
-            u32 cs;
-            WF32(pl + 0x3AC, BF32(0x80394EE4u)); WF32(rec + 8, 4.0f); WF32(rec + 0x10, 0.25f);
-            r = ext_8008B2E4(BF32(0x80394EE8u));
-            ext_80090E9C_rot((r - BF32(0x80394EECu)) - BF32(pl + 0x3B4), rec + 0x38);
-            r = ext_8008B2E4(BF32(0x80394EF0u));
-            ext_80090F44_rot((r - BF32(0x80394EF4u)) + BF32(pl + 0x3B0), rec + 0x38);
-            cs = ext_8008E3C0_pool_alloc(0x8039AE80u);
-            if (cs != 0) {
-                u32 tab = 0x803943A4u + BU8(car + 8) * 12u;
-                f32 e0 = BF32(0x80394AFCu) + BF32(tab + 0x9C);
-                f32 e1 = BF32(0x80394B00u) + BF32(0x803943A4u + BU8(car + 8) * 12u + 0xA0);
-                f32 e2 = BF32(0x80394B04u) + BF32(0x803943A4u + BU8(car + 8) * 12u + 0xA4);
-                WF32(cs + 0x2C, e2 * BF32(pl + 0x44) + BF32(rec + 0x20));
-                WF32(cs + 0x30, e2 * BF32(pl + 0x48) + BF32(rec + 0x24));
-                WF32(cs + 0x34, e2 * BF32(pl + 0x4C) + BF32(rec + 0x28));
-                WF32(cs + 0x2C, e1 * BF32(pl + 0x38) + BF32(cs + 0x2C));
-                WF32(cs + 0x30, e1 * BF32(pl + 0x3C) + BF32(cs + 0x30));
-                WF32(cs + 0x34, e1 * BF32(pl + 0x40) + BF32(cs + 0x34));
-                WF32(cs + 0x2C, e0 * BF32(pl + 0x2C) + BF32(cs + 0x2C));
-                WF32(cs + 0x30, e0 * BF32(pl + 0x30) + BF32(cs + 0x30));
-                WF32(cs + 0x34, e0 * BF32(pl + 0x34) + BF32(cs + 0x34));
-                ext_8008D6B0_mtx_copy(pl + PL_MTX, cs + 8);
-                r = ext_8008B2E4(BF32(0x80394EF8u));
-                ext_8009EA68_rot(r + BF32(0x80394EFCu), cs + 8);
-                WU32(cs + 4, ext_8008E398(BU32(0x80399B18u), cs + 8, 0xFFFFFFFFu, 0));
-                r = ext_8008B2E4(BF32(0x80394F00u));
-                {
-                    f32 k = BF32(0x80394F04u);
-                    WF32(cs + 0x38, r + 0.5f);
-                    WF32(cs + 0x3C, BF32(cs + 0x14) * 28.0f + BF32(pl + 0x14));
-                    WF32(cs + 0x40, BF32(cs + 0x18) * 28.0f + BF32(pl + 0x18));
-                    WF32(cs + 0x44, BF32(cs + 0x1C) * 28.0f + BF32(pl + 0x1C));
-                    WF32(cs + 0x44, BF32(cs + 0x44) * k);
-                    WF32(cs + 0x40, BF32(cs + 0x40) * k);
-                    WF32(cs + 0x3C, BF32(cs + 0x3C) * k);
-                }
+            Casing *cs;
+
+            pl->pl_refire_time = 0.0666667f;
+            rec->life = 4.0f;
+            rec->radius = 0.25f;
+            r = pp_rand_float_max(0.025f);
+            mat3_rotate_y((r - 0.0125f) - pl->pl_aim_yaw, ROWS(rec->mat));
+            r = pp_rand_float_max(0.025f);
+            mat3_rotate_x((r - 0.0125f) + pl->pl_aim_pitch, ROWS(rec->mat));
+            cs = nat_pool_alloc(NAT_POOL(casing_pool));
+            if (cs != NULL) {
+                const MountVec *eject = &NAT_AT(NAT_AT(battle_mount, 1).pos, car->car_type);
+                f32 e0 = 0.6f + eject->v[0];
+                f32 e1 = 0.65f + eject->v[1];
+                f32 e2 = -0.69f + eject->v[2];
+                f32 k;
+
+                cs->xf.pos_x = e2 * pl->matrix[6] + rec->pos[0];
+                cs->xf.pos_y = e2 * pl->matrix[7] + rec->pos[1];
+                cs->xf.pos_z = e2 * pl->matrix[8] + rec->pos[2];
+                cs->xf.pos_x = e1 * pl->matrix[3] + cs->xf.pos_x;
+                cs->xf.pos_y = e1 * pl->matrix[4] + cs->xf.pos_y;
+                cs->xf.pos_z = e1 * pl->matrix[5] + cs->xf.pos_z;
+                cs->xf.pos_x = e0 * pl->matrix[0] + cs->xf.pos_x;
+                cs->xf.pos_y = e0 * pl->matrix[1] + cs->xf.pos_y;
+                cs->xf.pos_z = e0 * pl->matrix[2] + cs->xf.pos_z;
+                mat3_copy(pl->matrix, cs->xf.m);
+                r = pp_rand_float_max(0.23f);
+                mat3_rotate_z(r + 0.3f, ROWS(cs->xf.m));
+                cs->handle = battle_scene_create(fx_res[0], &cs->xf, -1, 0);
+                r = pp_rand_float_max(0.3f);
+                k = 0.88f;
+                cs->life = r + 0.5f;
+                cs->vel[0] = cs->xf.m[3] * 28.0f + pl->dir_14[0];
+                cs->vel[1] = cs->xf.m[4] * 28.0f + pl->dir_14[1];
+                cs->vel[2] = cs->xf.m[5] * 28.0f + pl->dir_14[2];
+                cs->vel[2] = cs->vel[2] * k;
+                cs->vel[1] = cs->vel[1] * k;
+                cs->vel[0] = cs->vel[0] * k;
             }
             break;
         }
@@ -618,48 +679,53 @@ void b_8038FCE0_battle_frame(void)
         /* launch offset */
         {
             f32 o0, o1, o2;
-            w = BS8(pl + PL_WEAPON);
+
+            w = pl->pl_weapon;
             if (w >= 8) {
-                o0 = BF32(0x80394B08u + (u32)(BS8(pl + PL_WEAPON) * 12) + 0);
-                o1 = BF32(0x80394B08u + (u32)(BS8(pl + PL_WEAPON) * 12) + 4);
-                o2 = BF32(0x80394B08u + (u32)(BS8(pl + PL_WEAPON) * 12) + 8);
+                const MountVec *offset = &NAT_AT(weapon_offset, w);
+
+                o0 = offset->v[0];
+                o1 = offset->v[1];
+                o2 = offset->v[2];
             } else {
-                u32 m = BU8(car + 8);
-                o0 = BF32(0x803943A4u + (u32)(w * 156) + m * 12u + 0) + BF32(0x80394B08u + (u32)(w * 12) + 0);
-                w = BS8(pl + PL_WEAPON); m = BU8(car + 8);
-                o1 = BF32(0x803943A4u + (u32)(w * 156) + m * 12u + 4) + BF32(0x80394B08u + (u32)(w * 12) + 4);
-                w = BS8(pl + PL_WEAPON); m = BU8(car + 8);
-                o2 = BF32(0x803943A4u + (u32)(w * 156) + m * 12u + 8) + BF32(0x80394B08u + (u32)(w * 12) + 8);
+                const MountVec *mount = &NAT_AT(NAT_AT(battle_mount, w).pos, car->car_type);
+                const MountVec *offset = &NAT_AT(weapon_offset, w);
+
+                o0 = mount->v[0] + offset->v[0];
+                o1 = mount->v[1] + offset->v[1];
+                o2 = mount->v[2] + offset->v[2];
             }
-            WF32(rec + 0x20, o2 * BF32(pl + 0x44) + BF32(rec + 0x20));
-            WF32(rec + 0x24, o2 * BF32(pl + 0x48) + BF32(rec + 0x24));
-            WF32(rec + 0x28, o2 * BF32(pl + 0x4C) + BF32(rec + 0x28));
-            WF32(rec + 0x20, o1 * BF32(pl + 0x38) + BF32(rec + 0x20));
-            WF32(rec + 0x24, o1 * BF32(pl + 0x3C) + BF32(rec + 0x24));
-            WF32(rec + 0x28, o1 * BF32(pl + 0x40) + BF32(rec + 0x28));
-            WF32(rec + 0x20, o0 * BF32(pl + 0x2C) + BF32(rec + 0x20));
-            WF32(rec + 0x24, o0 * BF32(pl + 0x30) + BF32(rec + 0x24));
-            WF32(rec + 0x28, o0 * BF32(pl + 0x34) + BF32(rec + 0x28));
+            rec->pos[0] = o2 * pl->matrix[6] + rec->pos[0];
+            rec->pos[1] = o2 * pl->matrix[7] + rec->pos[1];
+            rec->pos[2] = o2 * pl->matrix[8] + rec->pos[2];
+            rec->pos[0] = o1 * pl->matrix[3] + rec->pos[0];
+            rec->pos[1] = o1 * pl->matrix[4] + rec->pos[1];
+            rec->pos[2] = o1 * pl->matrix[5] + rec->pos[2];
+            rec->pos[0] = o0 * pl->matrix[0] + rec->pos[0];
+            rec->pos[1] = o0 * pl->matrix[1] + rec->pos[1];
+            rec->pos[2] = o0 * pl->matrix[2] + rec->pos[2];
         }
-        if (spark) WU32(rec + 0x5C, b_8038D054_spawn_particle(spark_type, rec + 0x20, rec + 0x20));
-        else WU32(rec + 0x5C, 0);
-        am = BS8(pl + PL_AMMO);
+        if (spark)
+            rec->particle = battle_spawn_particle(spark_type, rec->pos);
+        else
+            rec->particle = NULL;
+        am = pl->pl_ammo;
         if (am > 0) {
-            w = BS8(pl + PL_WEAPON);
-            if (w != 5 && w != 3) WU8(pl + PL_AMMO, (u32)(am - 1));
+            w = pl->pl_weapon;
+            if (w != 5 && w != 3)
+                pl->pl_ammo = (s8)(am - 1);
         }
     }
 
-    /* C. decals, projectiles, then 0x8038CB20 */
-    {
-        u32 d = BU32(0x8039A5F8u + 0x10);
-        while (d != 0) {
-            u32 nx = BU32(d);
-            ext_8008D0C0(BU32(d + 4));
-            ext_800AFA84_pool_free(0x8039A5F8u, d);
-            d = nx;
-        }
+    /* C. decals, projectiles, then the smoke trails */
+    d = decal_pool.active;
+    while (d != NULL) {
+        DecalNode *nx = d->link;
+
+        poly_record_free(d->prim);
+        nat_pool_node_remove(NAT_POOL(decal_pool), d);
+        d = nx;
     }
-    b_8038E114_weapons_update();
-    b_8038CB20();
+    battle_weapons_update();
+    battle_smoke_trails();
 }

@@ -9063,7 +9063,7 @@ u16 unk_80395DA2[4];
 battle_ovl_hit_event_t battle_ovl_hit_event[4];
 unk_80395E85_t unk_80395E85;
 s8 hit_event_next;
-u32 hud_loop_sound;
+Blit *hud_loop_sound;
 s32 stunt_bonus_timer[4];
 ParticlePool particle_pool;
 Particle particles[50];
@@ -258671,7 +258671,7 @@ const NatMember nat_members[] = {
     { 8, offsetof(TrailSeg, prim), 1, 4, 4, 4, -1, "prim" },
     { 12, offsetof(TrailSeg, life), 1, 4, 8, 4, -1, "life" },
     { 16, offsetof(TrailSeg, fade), 1, 4, 8, 4, -1, "fade" },
-    { 20, offsetof(TrailSeg, color), 4, 1, 1, 1, -1, "color" },
+    { 20, offsetof(TrailSeg, color), 1, 4, 5, 4, -1, "color" },
     { 24, offsetof(TrailSeg, owner), 1, 4, 10, 4, 2655, "owner" },
     { 0, offsetof(TrailPool, doubly), 1, 1, 1, 1, -1, "doubly" },
     { 4, offsetof(TrailPool, count), 1, 4, 4, 4, -1, "count" },
@@ -457013,7 +457013,7 @@ const NatRoot nat_roots[] = {
     { "battle_ovl_hit_event", (void *)battle_ovl_hit_event, 0x80395E70u, 4, 24, sizeof(battle_ovl_hit_event_t), 516, 0, 0 },
     { "unk_80395E85", (void *)&unk_80395E85, 0x80395E85u, 1, 7787, sizeof(unk_80395E85_t), 3095, 0, 0 },
     { "hit_event_next", (void *)&hit_event_next, 0x80395ED0u, 1, 1, 1, -1, 0, 1 },
-    { "hud_loop_sound", (void *)&hud_loop_sound, 0x80395ED4u, 1, 4, 4, -1, 5, 4 },
+    { "hud_loop_sound", (void *)&hud_loop_sound, 0x80395ED4u, 1, 4, sizeof(void *), -1, 10, 4 },
     { "stunt_bonus_timer", (void *)stunt_bonus_timer, 0x80395ED8u, 4, 4, 4, -1, 4, 4 },
     { "particle_pool", (void *)&particle_pool, 0x80395EE8u, 1, 24, sizeof(ParticlePool), 2656, 0, 0 },
     { "particles", (void *)particles, 0x80395F00u, 50, 64, sizeof(Particle), 2655, 0, 0 },

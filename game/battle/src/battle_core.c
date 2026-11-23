@@ -1,322 +1,325 @@
 /*
- * battle_core — image B battle core: damage, player reset, effect objects, hit-event ring.
+ * battle_core — image B battle core: damage, effect objects, hit-event ring, pools, HUD slot release.
  *
- * b_8038CA24_player_battle_reset resets one player's battle state (weapon none, ammo -1,
- * status flags cleared) and its HUD and lock-on slots. init_fx_pools sets up two image-B
- * pools; fx_create takes a 60-byte node from the effect pool and creates its scene object.
- * apply_damage subtracts damage from the target's health (s16 at +0x386), ignoring dead
- * targets, the same car and the same team; armour scales it by 0.2; on depletion it gives kill
- * credit (0x800C55E4) and marks the car dead. radial_damage hurts every live player inside
- * a radius by ((r2-d2)/r2)^2 * magnitude, times 0.35 for a shielded target hit from the
- * front. wrec_release_fx releases a weapon record's effect objects by kind. counter_inc
- * and counter_clear step and clear a byte counter at 0x80399AE0. hit_event pushes a
- * 24-byte entry (a, b, c and four screen coordinates) into a 4-slot ring at 0x80395E70
- * after adding c to the score matrix. scorch_reset empties the scorch-mark ring.
- * hud_release and lock_release free a player's HUD and lock-on slots; hud_attach installs
- * a player's HUD draw callback and object. battle_init sets up the projectile, decal,
- * effect and casing pools and the resource and sprite handles. hud_teardown stops the
- * loop sound and releases every viewport's HUD slots.
+ * battle_fx_pools_init sets up the particle and trail pools; battle_fx_create takes a node from the effect pool and creates its scene object. battle_radial_damage
+ * hurts every live player inside a radius by ((r2-d2)/r2)^2 * magnitude, times 0.35 for a shielded target hit from the front. battle_wrec_release_fx releases a
+ * weapon record's effect objects by kind. battle_counter_inc and battle_counter_clear step and clear the pickup count. battle_hit_event pushes a score event (the
+ * two players, the value and the four screen coordinates its marker flies between) into the 4-slot ring after adding a negative value to the score matrix.
+ * battle_scorch_reset empties the scorch-mark ring. battle_hud_release and battle_lock_release free a player's HUD and lock-on slots. battle_init sets up
+ * the projectile, decal, effect and casing pools and the resource and sprite handles. battle_hud_teardown stops the loop sound and releases every viewport's
+ * HUD slots.
  *
- * ROM: 0x8038A400 (8 bytes)  b_8038A400 (empty function)
- * ROM: 0x8038CA24 (236 bytes)  b_8038CA24_player_battle_reset
- * ROM: 0x8038D1A8 (88 bytes)  b_8038D1A8_init_fx_pools
- * ROM: 0x8038D328 (124 bytes)  b_8038D328_fx_create
- * ROM: 0x8038D3A4 (244 bytes)  b_8038D3A4_apply_damage
- * ROM: 0x8038D798 (736 bytes)  b_8038D798_radial_damage
- * ROM: 0x8038E088 (140 bytes)  b_8038E088_wrec_release_fx
- * ROM: 0x80391490 (24 bytes)  b_80391490_counter_inc
- * ROM: 0x803914A8 (12 bytes)  b_803914A8_counter_clear
- * ROM: 0x803914B4 (396 bytes)  b_803914B4_hit_event
- * ROM: 0x8038A8CC (144 bytes)  b_8038A8CC_scorch_reset
- * ROM: 0x8038A95C (184 bytes)  b_8038A95C_hud_release
- * ROM: 0x8038AA14 (120 bytes)  b_8038AA14_lock_release
- * ROM: 0x8038C910 (276 bytes)  b_8038C910_hud_attach
- * ROM: 0x803908D0 (560 bytes)  b_803908D0_battle_init
- * ROM: 0x8039244C (380 bytes)  b_8039244C_hud_teardown
+ * ROM: 0x8038D1A8 (88 bytes)  battle_fx_pools_init
+ * ROM: 0x8038D328 (124 bytes)  battle_fx_create
+ * ROM: 0x8038D798 (736 bytes)  battle_radial_damage
+ * ROM: 0x8038E088 (140 bytes)  battle_wrec_release_fx
+ * ROM: 0x80391490 (24 bytes)  battle_counter_inc
+ * ROM: 0x803914A8 (12 bytes)  battle_counter_clear
+ * ROM: 0x803914B4 (396 bytes)  battle_hit_event
+ * ROM: 0x8038A8CC (144 bytes)  battle_scorch_reset
+ * ROM: 0x8038A95C (184 bytes)  battle_hud_release
+ * ROM: 0x8038AA14 (120 bytes)  battle_lock_release
+ * ROM: 0x803908D0 (560 bytes)  battle_init
+ * ROM: 0x8039244C (380 bytes)  battle_hud_teardown
+ *
+ * Native: the pools are the header records of the model (weapon_pool, fx_pool, particle_pool, trail_pool, decal_pool, casing_pool) over their node arrays; the
+ * nodes are chained through their first member, as nat_host.h's NatPool does, which allocates and frees them. The slot size a header holds is the game's
+ * (the value of the header word), the stride of the chain the native record's size.
  */
 #include "battle.h"
-#include "bx_ext.h"
 
-/* ------------------------------------------------------------------------
- * Empty functions: `jr ra; nop` (03E00008 00000000) in the ROM image.
- * Validation: test case EMPTY_* checks the two words in ovl2_image.bin.
- * ------------------------------------------------------------------------ */
-void b_8038A400(void) {}
+#define NAT_POOL(p) ((NatPool *)&(p))
+#define NAT_POOL_CHECK(pool_t) _Static_assert(sizeof(pool_t) == sizeof(NatPool), #pool_t " is a NatPool")
 
-/* 0x8038CA24 b_8038CA24_player_battle_reset: native, game/battle/battle_player_reset.c */
+NAT_POOL_CHECK(WeaponPool);
+NAT_POOL_CHECK(FxPool);
+NAT_POOL_CHECK(ParticlePool);
+NAT_POOL_CHECK(TrailPool);
+NAT_POOL_CHECK(DecalPool);
+NAT_POOL_CHECK(CasingPool);
 
-/* ------------------------------------------------------------------------
- * 0x8038D1A8, 88 B, hand (also byte-matched upstream: cloud/matches/ovl_b).
- * Initialise two pools in image-B BSS via 0x800B0550.
- * Validation: case D1A8_direct.
- * ------------------------------------------------------------------------ */
-void b_8038D1A8_init_fx_pools(void)
+/* the pool header init the overlay does (the ROM's pool_header_init and pool_linked_list_init on a header and its node array): the free list runs through the
+ * first member of the nodes in ascending order, no node is active */
+static void pool_init(NatPool *pool, void *nodes, s32 count, s32 slot_size, size_t stride)
 {
-    ext_800B0550(0x80395EE8u, 0x80395F00u, 0x40, 0x32, 0);
-    ext_800B0550(0x80396B80u, 0x80396B98u, 0x1C, 0x96, 0);
+    char *mem = nodes;
+    s32 i;
+
+    pool->doubly = 0;
+    pool->count = count;
+    pool->size = slot_size;
+    pool->mem = nodes;
+    pool->active = NULL;
+    pool->free = nodes;
+    for (i = 0; i < count - 1; i++)
+        *(void **)(mem + (size_t)i * stride) = mem + (size_t)(i + 1) * stride;
+    *(void **)(mem + (size_t)(count - 1) * stride) = NULL;
 }
 
-/* ------------------------------------------------------------------------
- * 0x8038D328, 124 B, hand. PRIVATE (IPA) convention: s1 = resource index,
- * s2 = a2 pass-through, s3 = a3 pass-through, s4 = "no transform" flag;
- * returns node in v0 (also left in s0). Allocates a 60-byte node from the
- * effect pool (no null check in the ROM) and creates its scene object.
- * Validation: case D328_* (captured from 0x8038E114 call sites).
- * ------------------------------------------------------------------------ */
-u32 b_8038D328_fx_create(s32 res_index, u32 a2, u32 a3, s32 no_transform)
+/* the resource names the battle registers (battle_init) */
+static const char *const fx_res_names[10] = {
+    "WPR_CASEINGG1", "WFX_TRACERG1", "WPR_CANNG1", "WPR_GRENG1", "WPR_MINEBASE",
+    "WPR_MINECAP", "WPR_MINEGLOW", "WPR_MISSG1", "WPR_ROCKG1", "WPR_SONCG1"
+};
+static const char *const hud_res_names[7] = {
+    "WFX_MFLSHG1", "WFX_MFLSHG11", "WFX_MFLSHG13", "WFX_MFLSHG17", "WFX_MFLSHG3", "WFX_SHIELDG1", "WFX_RIPSMOKE"
+};
+static const char *const bomb_sprite_names[5] = { "MINE_CAP_B", "MINE_CAP_R", "MINE_CAP_Y", "MINE_CAP_G", "MINE_CAP" };
+static const char *const icon_sprite_names[5] = { "WFX_SHLDRIP01", "WFX_SHLDRIP02", "WFX_SHLDRIP03", "WFX_SHLDRIP04", "WFX_SHLDRIP05" };
+
+/* the bank the resources are looked up in */
+static s8 resource_bank(void)
 {
-    u32 node = ext_8008E3C0_pool_alloc(FXOBJ_POOL);
-    u32 res = BU32(FX_RES_TABLE + (u32)res_index * 4u);
-    u32 obj;
+    return (s8)(lang.unk_0_0 - 1);
+}
+
+/* Initialise the particle pool (50 nodes of 0x40 bytes) and the trail pool (150 nodes of 0x1C bytes). */
+void battle_fx_pools_init(void)
+{
+    pool_init(NAT_POOL(particle_pool), particles, 0x32, 0x40, sizeof(Particle));
+    pool_init(NAT_POOL(trail_pool), trail_segs, 0x96, 0x1C, sizeof(TrailSeg));
+}
+
+/* A node of the effect pool and a scene object for it: resource `res_index` of fx_res under `parent` with `flags`; no_transform makes the object without the
+ * node's transform. The ROM does not test the pool for a free node. */
+FxNode *battle_fx_create(s32 res_index, s32 parent, s32 flags, s32 no_transform)
+{
+    FxNode *node = nat_pool_alloc(NAT_POOL(fx_pool));
+    u32 res = NAT_AT(fx_res, res_index);
+
+    if (node == NULL)
+        pp_fault("battle_fx_create: the effect pool is empty", 0);
     if (no_transform != 0)
-        obj = ext_8008E398(res, 0, a2, a3);
+        node->handle = battle_scene_create(res, NULL, parent, flags);
     else
-        obj = ext_8008E398(res, node + 8, a2, a3);
-    WU32(node + 4, obj);
+        node->handle = battle_scene_create(res, &node->xf, parent, flags);
     return node;
 }
 
-/* 0x8038D3A4 b_8038D3A4_apply_damage: native, game/battle/battle_apply_damage.c (battle.h calls it through bx_ext_invoke) */
-
-/* ------------------------------------------------------------------------
- * 0x8038D798, 736 B, hand. Radial (explosion) damage around `origin`:
- * every live player inside radius_sq gets ((r2-d2)/r2)^2 * magnitude, times
- * 0.35f when the target is kind-5 shielded and the blast direction (endpoint-
- * origin in the target's frame, 0x800A61B0 + angle 0x8008C768) is within
- * |angle| < 1.35f. Count @0x801543CA re-read every iteration.
- * Callers: 0x8010D2C4 (main), 5 sites in 0x8038E114.
- * Validation: case D798_*.
- * ------------------------------------------------------------------------ */
-void b_8038D798_radial_damage(u32 origin, u32 endpoint, s32 source_player,
-                              f32 radius_sq, s32 magnitude)
+/* Radial (explosion) damage around `origin`: every live player inside radius_sq gets ((r2-d2)/r2)^2 * magnitude, times 0.35 when the target holds the
+ * shield (weapon 5) and the blast direction (endpoint - origin in the target's frame) is within 1.35 radians of straight ahead. The player count is read again
+ * every iteration. */
+void battle_radial_damage(const f32 *origin, const f32 *endpoint, s32 source_player, f32 radius_sq, s32 magnitude)
 {
-    u32 t = PLAYER_ARRAY;
-    if (!(PLAYER_ARRAY + (u32)BS16(PLAYER_COUNT_S16) * PLAYER_SIZE >= PLAYER_ARRAY + 1))
+    s32 i = 0;
+
+    if (!(BATTLE_PLAYERS > 0))
         return;
     do {
-        if (BS8(car_addr(BS8(t + PL_CAR)) + CAR_DEAD) == 0 &&
-            BS8(t + PL_ACTIVE) != 0 && BS8(t + PL_EXCLUDED) == 0) {
-            f32 dx = BF32(origin + 0) - BF32(t + PL_POS + 0);
-            f32 dy = BF32(origin + 4) - BF32(t + PL_POS + 4);
-            f32 dz = BF32(origin + 8) - BF32(t + PL_POS + 8);
+        CarData *t = BATTLE_PLAYER(i);
+
+        if (BATTLE_CAR(t->pl_car)->enabled == 0 && t->pl_active != 0 && t->pl_excluded == 0) {
+            f32 dx = origin[0] - t->pos[0];
+            f32 dy = origin[1] - t->pos[1];
+            f32 dz = origin[2] - t->pos[2];
             f32 d2 = dz * dz + (dx * dx + dy * dy);
+
             if (d2 < radius_sq) {
                 f32 w = (radius_sq - d2) / radius_sq;
                 f32 mag = (f32)magnitude;
-                u32 src = player_addr(source_player);
-                if (BS8(t + PL_WEAPON) == 5) {
-                    u32 dir = bx_scratch_alloc(12), out = bx_scratch_alloc(12);
+                CarData *src = BATTLE_PLAYER(source_player);
+
+                if (t->pl_weapon == 5) {
+                    f32 dir[3];
+                    f32 out[3];
                     f32 ang;
-                    WF32(dir + 0, BF32(endpoint + 0) - BF32(origin + 0));
-                    WF32(dir + 4, BF32(endpoint + 4) - BF32(origin + 4));
-                    WF32(dir + 8, BF32(endpoint + 8) - BF32(origin + 8));
-                    ext_800A61B0(dir, out, t + PL_MTX);
-                    ang = ext_8008C768(BF32(out + 0), BF32(out + 8));
-                    if (ang < 0.0f) ang = -ang;
-                    if (ang < FC(0x3FACCCCD))
-                        b_8038D3A4_apply_damage(src, t, trunc_w(w * w * mag * FC(0x3EB33333)));
+
+                    dir[0] = endpoint[0] - origin[0];
+                    dir[1] = endpoint[1] - origin[1];
+                    dir[2] = endpoint[2] - origin[2];
+                    mat3_mul_vec3(dir, out, t->matrix);
+                    ang = pp_atan2f(out[0], out[2]);
+                    if (ang < 0.0f)
+                        ang = -ang;
+                    if (ang < 1.35f)
+                        battle_apply_damage(src, t, (s32)(w * w * mag * 0.35f));
                     else
-                        b_8038D3A4_apply_damage(src, t, trunc_w(w * w * mag));
+                        battle_apply_damage(src, t, (s32)(w * w * mag));
                 } else {
-                    b_8038D3A4_apply_damage(src, t, trunc_w(w * w * mag));
+                    battle_apply_damage(src, t, (s32)(w * w * mag));
                 }
             }
         }
-        t += PLAYER_SIZE;
-    } while (t < PLAYER_ARRAY + (u32)BS16(PLAYER_COUNT_S16) * PLAYER_SIZE);
+        i++;
+    } while (i < BATTLE_PLAYERS);
 }
 
-/* ------------------------------------------------------------------------
- * 0x8038E088, 140 B, hand. PRIVATE: s1 = weapon record. Release the
- * record's effect objects by kind (jump table 0x80394DF4): kind 3 releases
- * +0x64 then +0x60; kind 5 none; kinds 0-2,4,6-8 release +0x60. Release =
- * 0x80090254((s16)obj->handle@+4) then pool_free(0x80394F70, obj).
- * Validation: case E088_*.
- * ------------------------------------------------------------------------ */
-static void fx_release(u32 obj)
+/* an effect node: its scene object is released and the node goes back to the pool */
+static void fx_release(FxNode *node)
 {
-    ext_80090254((s16)BU32(obj + 4));
-    ext_800AFA84_pool_free(FXOBJ_POOL, obj);
+    scene_node_release_one((s16)node->handle);
+    nat_pool_node_remove(NAT_POOL(fx_pool), node);
 }
 
-void b_8038E088_wrec_release_fx(u32 rec)
+/* Release the record's effect objects by kind: kind 3 releases the second then the first, kind 5 none, kinds 0-2, 4 and 6-8 the first. */
+void battle_wrec_release_fx(WeaponRec *rec)
 {
-    u32 kind = BU8(rec + WR_KIND);
-    if (kind >= 9) return;
-    if (kind == 5) return;
-    if (kind == 3) fx_release(BU32(rec + WR_OBJ_B));
-    fx_release(BU32(rec + WR_OBJ_A));
+    u32 kind = (u8)rec->kind;
+
+    if (kind >= 9)
+        return;
+    if (kind == 5)
+        return;
+    if (kind == 3)
+        fx_release(rec->fx_b);
+    fx_release(rec->fx_a);
 }
 
-/* 0x80391490, 24 B, hand: (s8)D_80399AE0 += 1. Caller 0x8010D640.
- * Validation: case 91490_direct. */
-void b_80391490_counter_inc(void) { WU8(0x80399AE0u, (u32)(BS8(0x80399AE0u) + 1)); }
-
-/* 0x803914A8, 12 B, hand: D_80399AE0 = 0. Caller 0x800BB940.
- * Validation: case 914A8_direct. */
-void b_803914A8_counter_clear(void) { WU8(0x80399AE0u, 0); }
-
-/* ------------------------------------------------------------------------
- * 0x803914B4, 396 B, hand. Hit/score event: (s8 a, s8 b, s8 c). c < 0 first
- * adds c to the score matrix (0x800F7E30(a, b, c)) and, when D_80146130 is set, only proceeds while
- * player[a]+0x3A3 > 0 (else clears it). Then pushes a 24-byte entry into the
- * 4-slot ring @0x80395E70 (index s8 @0x80395ED0) holding a, b, c and four
- * screen coordinates converted from the s32 tables @0x80115F28 (by b) and
- * @0x803940D0 (by a), row = s16 D_80151AD0 (32-byte rows).
- * Callers: 0x800C562C, 0x800C60B8, 0x800C6FAC, 0x800E0FF8/1084/1120.
- * Validation: case 914B4_*.
- * ------------------------------------------------------------------------ */
-void b_803914B4_hit_event(s32 a0, s32 a1, s32 a2)
+/* the pickup count of the level: one more (a byte) */
+void battle_counter_inc(void)
 {
-    s32 a = (s8)a0, b = (s8)a1, c = (s8)a2;
-    s32 idx, row;
-    u32 e, tb, ta;
+    pick_tab.count = (s8)(pick_tab.count + 1);
+}
+
+void battle_counter_clear(void)
+{
+    pick_tab.count = 0;
+}
+
+/* Hit / score event (the players a and b and the value c, all bytes). A negative c first adds c to the score matrix and, when the option byte is set, only goes on
+ * while the scorer's score byte is above 0 (else the byte is cleared). The event takes the next of the four slots: the two players, the value and the screen
+ * points of the marker (from the victim's anchor to the scorer's score position). */
+void battle_hit_event(s32 a0, s32 a1, s32 a2)
+{
+    s32 a = (s8)a0;
+    s32 b = (s8)a1;
+    s32 c = (s8)a2;
+    s32 idx;
+    s32 row;
+    battle_ovl_hit_event_t *e;
 
     if (c < 0) {
-        ext_800F7E30(a, b, c);   /* adds c (< 0) to score[a][b] */
-        if (BS8(0x80146130u) == 0) return;
-        if (BS8(player_addr(a) + PL_3A3) <= 0) {
-            WU8(player_addr(a) + PL_3A3, 0);
+        battle_score_add(a, b, c);
+        if (options.unk_28 == 0)
+            return;
+        if (BATTLE_PLAYER(a)->pl_3a3 <= 0) {
+            BATTLE_PLAYER(a)->pl_3a3 = 0;
             return;
         }
     }
-    idx = BS8(0x80395ED0u);
-    WU8(0x80395ED0u, (u32)(idx + 1));
-    if (BS8(0x80395ED0u) >= 4) WU8(0x80395ED0u, 0);
-    e = 0x80395E70u + (u32)idx * 24u;
-    WU8(e + 0, 1);
-    WU8(e + 1, 0);
-    WU8(e + 3, (u32)a);
-    WU8(e + 2, (u32)b);
-    WU8(e + 0x14, (u32)c);
-    row = BS16(0x80151AD0u);
-    tb = 0x80115F28u + (u32)(row * 32) + (u32)(b * 8);
-    ta = 0x803940D0u + (u32)(row * 32) + (u32)(a * 8);
-    WF32(e + 0x04, (f32)BS32(tb - 0x20));
-    WF32(e + 0x08, (f32)BS32(tb - 0x1C));
-    WF32(e + 0x0C, (f32)BS32(ta - 0x20));
-    WF32(e + 0x10, (f32)BS32(ta - 0x1C));
+    idx = hit_event_next;
+    hit_event_next = (s8)(idx + 1);
+    if (hit_event_next >= 4)
+        hit_event_next = 0;
+    e = &NAT_AT(battle_ovl_hit_event, idx);
+    e->active = 1;
+    e->frame = 0;
+    e->score_player = (s8)a;
+    e->source_player = (s8)b;
+    e->value = (s8)c;
+    row = nplayers - 1;
+    e->from_x = (f32)NAT_AT(NAT_AT(wrong_way_anchor, row).x, b);
+    e->from_y = (f32)NAT_AT(NAT_AT(wrong_way_anchor, row).y, b);
+    e->to_x = (f32)NAT_AT(NAT_AT(battle_score_pos, row).x, a);
+    e->to_y = (f32)NAT_AT(NAT_AT(battle_score_pos, row).y, a);
 }
 
-/* ------------------------------------------------------------------------
- * 0x8038A8CC, 144 B, hand. Reset the scorch-mark ring: clear 0x80399A70
- * (u8) / 0x80399A72 (u16), register "SCORCH_MARK" with 0x800B24EC
- * (a1 = 0x80399AD8, a3 = (s8)(D_80140BDC - 1), sp10 = 1), then zero
- * 0x80399A74..0x80399AD7. Game caller 0x800BC1CC. Validation: case A8CC_*.
- * ------------------------------------------------------------------------ */
-void b_8038A8CC_scorch_reset(void)
+/* Reset the scorch-mark ring: not full, slot 0, the "SCORCH_MARK" sprite registered, the 25 marks cleared. */
+void battle_scorch_reset(void)
 {
-    u32 a;
-    WU8(0x80399A70u, 0);
-    WU16(0x80399A72u, 0);
-    ext_800B24EC(0x80394D14u /* "SCORCH_MARK" */, 0x80399AD8u, 0, (s8)(BU8(0x80140BDCu) - 1), 1);
-    for (a = 0x80399A74u; a < 0x80399AD8u; a += 4) WU32(a, 0);
+    s32 i;
+
+    scorch_ring.full = 0;
+    scorch_ring.next = 0;
+    (void)pp_MBOX_FindTexture_Err("SCORCH_MARK", (s16 *)&scorch_ring.sprite, 0, resource_bank(), 1);
+    for (i = 0; i < 25; i++)
+        scorch_ring.mark[i] = NULL;
 }
 
-/* 0x8038A95C, 184 B, hand. PRIVATE: s4 = player (s16). Release the five
- * HUD object handles at 0x80399550 + 328*p (+0..+0x10) and the one at
- * +0x104 (then +0x139 = -1). Release = 0x80090254((s16)h), slot = -1.
- * Validation: case A95C_*. */
-static void release_slot(u32 a)
+/* a scene node handle slot: the node is released and the slot set to -1 (none) */
+static void release_slot(s32 *handle)
 {
-    u32 v = BU32(a);
-    if (v != 0xFFFFFFFFu) { ext_80090254((s16)v); WU32(a, 0xFFFFFFFFu); }
-}
-
-void b_8038A95C_hud_release(s32 player)
-{
-    s32 p = (s16)player;
-    u32 hud = 0x80399550u + (u32)p * 328u;
-    int k;
-    u32 v;
-    for (k = 0; k < 5; k++) release_slot(hud + 4u * (u32)k);
-    v = BU32(hud + 0x104);
-    if (v != 0xFFFFFFFFu) {
-        ext_80090254((s16)v);
-        WU32(hud + 0x104, 0xFFFFFFFFu);
-        WU8(hud + 0x139, 0xFF);
+    if (*handle != -1) {
+        scene_node_release_one((s16)*handle);
+        *handle = -1;
     }
 }
 
-/* 0x8038AA14, 120 B, hand. a0 = player (s16): release the five lock-on
- * handles at 0x80399120 + 268*p. Validation: case AA14_*. */
-void b_8038AA14_lock_release(s32 player)
+/* the same for a halfword slot */
+static void release_slot16(s16 *handle)
 {
-    s32 p = (s16)player;
-    u32 lock = 0x80399120u + (u32)p * 268u;
-    int k;
-    for (k = 0; k < 5; k++) release_slot(lock + 4u * (u32)k);
-}
-
-/* 0x8038C910 b_8038C910_hud_attach: native, game/battle/battle_hud_attach.c */
-
-/* ------------------------------------------------------------------------
- * 0x803908D0, 560 B, hand. Battle/HUD module init (game caller 0x800FBB18):
- * pools — projectiles 0x8039A520 (24 x 0x68 @0x80399B60), decals 0x8039A5F8
- * (24 x 8 @0x8039A538), effect objects 0x80394F70 (24 x 0x3C @0x8039AE98),
- * casings 0x8039AE80 (30 x 0x48 @0x8039A610) via 0x800B0550; resource handles
- * 0x80399B18[10] / 0x80399B40[7] from the name tables 0x803942EC / 0x80394314
- * (0x80092E2C, bank (s8)(D_80140BDC-1)); sprite ids 0x80399AF8[5] /
- * 0x80399B08[5] from 0x80394330 / 0x80394344 (0x800B24EC); the four shield
- * bubble handles 0x80394F90 + 52*i = -1; then 0x8038D1A8.
- * Validation: case 908D0_*.
- * ------------------------------------------------------------------------ */
-void b_803908D0_battle_init(void)
-{
-    u32 s0, s1;
-    WU16(0x80394F88u, 0);
-    ext_800B0550(WREC_POOL, 0x80399B60u, 0x68, 0x18, 0);
-    ext_800B0550(0x8039A5F8u, 0x8039A538u, 8, 0x18, 0);
-    ext_800B0550(FXOBJ_POOL, 0x8039AE98u, 0x3C, 0x18, 0);
-    ext_800B0550(0x8039AE80u, 0x8039A610u, 0x48, 0x1E, 0);
-    for (s0 = 0x80399B18u, s1 = 0x803942ECu; s0 < 0x80399B40u; s0 += 4, s1 += 4)
-        WU32(s0, ext_80092E2C(BU32(s1), 0, (s8)(BU8(0x80140BDCu) - 1), 0));
-    for (s0 = 0x80399B40u, s1 = 0x80394314u; s0 < 0x80399B5Cu; s0 += 4, s1 += 4)
-        WU32(s0, ext_80092E2C(BU32(s1), 0, (s8)(BU8(0x80140BDCu) - 1), 0));
-    for (s0 = 0x80399AF8u, s1 = 0x80394330u; s0 < 0x80399B02u; s0 += 2, s1 += 4)
-        ext_800B24EC(BU32(s1), s0, 0, (s8)(BU8(0x80140BDCu) - 1), 1);
-    for (s0 = 0x80399B08u, s1 = 0x80394344u; s0 < 0x80399B12u; s0 += 2, s1 += 4)
-        ext_800B24EC(BU32(s1), s0, 0, (s8)(BU8(0x80140BDCu) - 1), 1);
-    WU32(0x80394F90u, 0xFFFFFFFFu);
-    WU32(0x80394FC4u, 0xFFFFFFFFu);
-    WU32(0x80394FF8u, 0xFFFFFFFFu);
-    WU32(0x8039502Cu, 0xFFFFFFFFu);
-    b_8038D1A8_init_fx_pools();
-}
-
-/* ------------------------------------------------------------------------
- * 0x8039244C, 380 B, hand. HUD teardown (game caller 0x800D59DC): stop the
- * loop sound 0x80395ED4, then for each of s16 D_80151AD0 viewports release
- * the handles of its three 0x34-stride slots (0x80395C00 +2 -> kind 8,
- * 0x80395CD0 +2 -> 0, 0x80395DA0 +0) and its ten 0x48-stride slots at
- * 0x803950C0 + 0x2D0*v (+2, kind := 11). Validation: case 9244C_*.
- * ------------------------------------------------------------------------ */
-static void release16(u32 a)
-{
-    s32 h = BS16(a);
-    if (h != -1) { ext_80090254(h); WU16(a, 0xFFFF); }
-}
-
-void b_8039244C_hud_teardown(void)
-{
-    u32 s5 = 0x80395C00u, s6 = 0x80395CD0u, s7 = 0x80395DA0u, fp = 0x803950C0u;
-    if (BU32(0x80395ED4u) != 0) {
-        ext_800B358C(BU32(0x80395ED4u));
-        WU32(0x80395ED4u, 0);
+    if (*handle != -1) {
+        scene_node_release_one(*handle);
+        *handle = -1;
     }
-    if (BS16(0x80151AD0u) <= 0) return;
+}
+
+/* Release the five HUD object handles of a player and its centre marker (then its frame is -1). */
+void battle_hud_release(s32 player)
+{
+    BattleHud *hud = &NAT_AT(battle_hud, (s16)player);
+    s32 k;
+
+    for (k = 0; k < 5; k++)
+        release_slot(&hud->handle[k]);
+    if (hud->centre != -1) {
+        scene_node_release_one((s16)hud->centre);
+        hud->centre = -1;
+        hud->frame = -1;
+    }
+}
+
+/* Release the five lock-on handles of a player. */
+void battle_lock_release(s32 player)
+{
+    BattleLock *lock = &NAT_AT(battle_lock, (s16)player);
+    s32 k;
+
+    for (k = 0; k < 5; k++)
+        release_slot(&lock->handle[k]);
+}
+
+/* Battle / HUD module init: the pools (projectiles 24 x 0x68, decals 24 x 8, effect objects 24 x 0x3C, casings 30 x 0x48), the resource handles from the name tables,
+ * the sprite ids, the four shield bubble handles -1, then the particle and trail pools. */
+void battle_init(void)
+{
+    s32 i;
+
+    wall_decal_sprite = 0;
+    pool_init(NAT_POOL(weapon_pool), weapon_recs, 0x18, 0x68, sizeof(WeaponRec));
+    pool_init(NAT_POOL(decal_pool), decal_nodes, 0x18, 8, sizeof(DecalNode));
+    pool_init(NAT_POOL(fx_pool), fx_nodes, 0x18, 0x3C, sizeof(FxNode));
+    pool_init(NAT_POOL(casing_pool), casings, 0x1E, 0x48, sizeof(Casing));
+    for (i = 0; i < 10; i++)
+        fx_res[i] = (u32)pp_res_record_find_by_name((const u8 *)fx_res_names[i], 0, resource_bank(), 0);
+    for (i = 0; i < 7; i++)
+        hud_res[i] = (u32)pp_res_record_find_by_name((const u8 *)hud_res_names[i], 0, resource_bank(), 0);
+    for (i = 0; i < 5; i++)
+        (void)pp_MBOX_FindTexture_Err(bomb_sprite_names[i], &team_frame[i], 0, resource_bank(), 1);
+    for (i = 0; i < 5; i++)
+        (void)pp_MBOX_FindTexture_Err(icon_sprite_names[i], &icon_frame[i], 0, resource_bank(), 1);
+    for (i = 0; i < 4; i++)
+        shield_bubble[i].handle = -1;
+    battle_fx_pools_init();
+}
+
+/* HUD teardown: stop the loop sound, then for each of the viewports release the handles of its weapon icon (kind 8), status icon (kind 0), team coin and its ten stunt
+ * icons (kind 11). */
+void battle_hud_teardown(void)
+{
+    s32 v;
+
+    if (hud_loop_sound != NULL) {
+        RemoveBlit(hud_loop_sound);
+        hud_loop_sound = NULL;
+    }
+    if (nplayers <= 0)
+        return;
+    v = 0;
     do {
-        int k;
-        u32 s0;
-        release16(s5 + 2);
-        WU16(s5, 8);
-        release16(s6 + 2);
-        WU16(s6, 0);
-        release16(s7);
-        for (k = 0, s0 = fp; k != 10; k++, s0 += 0x48) {
-            release16(s0 + 2);
-            WU16(s0, 11);
+        s32 k;
+
+        release_slot16(&NAT_AT(battle_weapon_icon, v).handle);
+        NAT_AT(battle_weapon_icon, v).kind = 8;
+        release_slot16(&NAT_AT(battle_status_icon, v).handle);
+        NAT_AT(battle_status_icon, v).kind = 0;
+        release_slot16(&NAT_AT(battle_team_coin, v).handle);
+        for (k = 0; k != 10; k++) {
+            StuntIcon *icon = &NAT_AT(stunt_icon_ring, v).icon[k];
+
+            release_slot16(&icon->handle);
+            icon->kind = 11;
         }
-        fp += 0x2D0; s5 += 0x34; s6 += 0x34; s7 += 0x34;
-    } while (fp < 0x803950C0u + (u32)(BS16(0x80151AD0u) * 720));
+        v++;
+    } while (v < nplayers);
 }

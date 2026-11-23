@@ -14,10 +14,9 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
 
 void battle_apply_damage(CarData *source, CarData *target, s32 amount);
-void m_800C55E4_kill_credit(s32 a, s32 b, s32 c);   /* battle/src/battle_rules.c: the kill credit (battle_kill_credit) */
+void battle_kill_credit(s32 a, s32 b, s32 c);   /* battle/src/battle_rules.c */
 
 void battle_apply_damage(CarData *source, CarData *target, s32 amount)
 {
@@ -38,7 +37,7 @@ void battle_apply_damage(CarData *source, CarData *target, s32 amount)
     if (target->pl_health > 0)
         return;
     target->pl_health = 0;
-    m_800C55E4_kill_credit(source->pl_car, target->pl_car, 1);
+    battle_kill_credit(source->pl_car, target->pl_car, 1);
     NAT_AT(cars, target->pl_car).enabled = 1;
 }
 

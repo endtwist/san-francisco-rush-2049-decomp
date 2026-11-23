@@ -24934,7 +24934,7 @@ struct TrailSeg {
     s32 prim;  /* N64 +0x8 */
     f32 life;  /* N64 +0xC */
     f32 fade;  /* N64 +0x10 */
-    u8 color[4];  /* N64 +0x14 */
+    u32 color;  /* N64 +0x14 */
     Particle *owner;  /* N64 +0x18 */
 };
 
@@ -222138,7 +222138,7 @@ extern u16 unk_80395DA2[4];
 extern battle_ovl_hit_event_t battle_ovl_hit_event[4];
 extern unk_80395E85_t unk_80395E85;
 extern s8 hit_event_next;
-extern u32 hud_loop_sound;
+extern Blit *hud_loop_sound;
 extern s32 stunt_bonus_timer[4];
 extern ParticlePool particle_pool;
 extern Particle particles[50];

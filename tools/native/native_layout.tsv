@@ -9061,7 +9061,7 @@ root	unk_80395DA2		0x80395DA2	0	2	4	52	be	u16				4
 root	battle_ovl_hit_event		0x80395E70	0	24	4	24	be	struct	battle_ovl_hit_event_t			
 root	unk_80395E85		0x80395E85	0	7787	1	7787	be	struct	unk_80395E85_t			
 root	hit_event_next		0x80395ED0	0	1	1	1	be	s8				1000000
-root	hud_loop_sound		0x80395ED4	0	4	1	4	be	u32				1000000
+root	hud_loop_sound		0x80395ED4	0	4	1	4	be	ptr				1000000
 root	stunt_bonus_timer		0x80395ED8	0	4	4	4	be	s32				1000000
 root	particle_pool		0x80395EE8	0	24	1	24	be	struct	ParticlePool			
 root	particles		0x80395F00	0	64	50	64	be	struct	Particle			
@@ -41180,7 +41180,7 @@ member	TrailSeg	link	0x0	0	4	1	4	be	ptr	TrailSeg		heap_types.spec	20
 member	TrailSeg	prim	0x8	8	4	1	4	be	s32			heap_types.spec	20
 member	TrailSeg	life	0xC	12	4	1	4	be	f32			heap_types.spec	20
 member	TrailSeg	fade	0x10	16	4	1	4	be	f32			heap_types.spec	20
-member	TrailSeg	color	0x14	20	1	4	1	be	u8			heap_types.spec	20
+member	TrailSeg	color	0x14	20	4	1	4	be	u32			heap_types.spec	20
 member	TrailSeg	owner	0x18	24	4	1	4	be	ptr	Particle		heap_types.spec	20
 member	TrailPool	doubly	0x0	0	1	1	1	be	u8			heap_types.spec	20
 member	TrailPool	count	0x4	4	4	1	4	be	s32			heap_types.spec	20
