@@ -8,6 +8,8 @@ C symbols with the SAME function dc.py uses (tools/native/callee_map.py: callee_
 (make -C game/runtime lib; --lib PATH names a built one). Every callee is one of
 
   resolved    one of its symbols is defined in the library exactly once: dc.py wraps it with a trampoline and the real callee runs
+  source      not in the library, but a source file of the tree defines it (the platform code of game/native, the boot code): the link of
+              dc.py adds that file (Build.sym_src, the same source_definitions() index), and the trampoline runs it
   thunk-only  no C symbol is defined, but a registry thunk (pp_thunk_<name> / pp_info_<name>) is: the callee is reachable only through the
               registry, the trampoline has nothing to call
   duplicate   a candidate symbol is defined by two members of the library (or twice): the link takes one of them, which one is not decided
@@ -26,7 +28,7 @@ import argparse, collections, json, os, re, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../..'))
 sys.path.insert(0, HERE)
-from callee_map import AddressIndex, callee_symbols        # the mapping dc.py uses
+from callee_map import AddressIndex, callee_symbols, source_definitions, source_rank        # the mapping dc.py uses
 
 TMP = os.environ.get('TMPDIR', '/tmp').rstrip('/')
 THUNK_PREFIXES = ('pp_thunk_', 'pp_info_')
@@ -66,8 +68,8 @@ def library_symbols(lib):
     return out
 
 
-def classify(idx, syms, addr):
-    """(class, detail) of one callee address"""
+def classify(idx, syms, addr, srcs=None):
+    """(class, detail) of one callee address; srcs: source_definitions(tree), the files dc.py links for a symbol the library lacks"""
     cand = list(callee_symbols(idx, [addr]))
     if not cand:
         return 'missing', 'no name for the address (not in the level table, the manifest, callee_interfaces.tsv or a ROM: header)'
@@ -79,6 +81,9 @@ def classify(idx, syms, addr):
         return 'resolved', ', '.join(sorted(c for c, v in defined.items() if any(t in DEF_TYPES for _, t in v)))
     if defined:
         return 'resolved',', '.join(sorted(defined)) + ' (weak)'
+    own = sorted(set(os.path.relpath(sorted(srcs[c], key=source_rank)[0], ROOT) for c in cand if srcs and c in srcs))
+    if own:
+        return 'source', 'not in the library; dc.py links ' + ', '.join(own)
     bases = sorted(set(re.sub(r'^(nat_|pp_)', '', c) for c in cand))
     th = [p + b for b in bases for p in THUNK_PREFIXES if p + b in syms]
     if th:
@@ -104,6 +109,7 @@ def main():
         die('no library at %s' % lib)
     syms = library_symbols(lib)
     idx = AddressIndex(tree)
+    srcs = source_definitions(tree)
     calls = collections.OrderedDict()               # from -> [(to, count)]
     try:
         for l in open(a.graph):
@@ -129,11 +135,11 @@ def main():
             continue
         for to, n in lst:
             if to not in cache:
-                cache[to] = classify(idx, syms, to)
+                cache[to] = classify(idx, syms, to, srcs)
                 total[cache[to][0]] += 1
             c, d = cache[to]
             pairs[c] += 1
-            if c != 'resolved':
+            if c not in ('resolved', 'source'):
                 bad.setdefault(frm, []).append((to, c, d, n))
     nm = lambda ad: idx.addrs.get(ad, '?').split(' / ')[0]
     if not a.summary:
@@ -142,11 +148,11 @@ def main():
             for to, c, d, n in lst:
                 print('    %-10s 0x%08X %s  x%d  %s' % (c, to, nm(to), n, d))
     nfrom = len([f for f in calls if want is None or f in want])
-    print('SUMMARY lib=%s recorded_functions=%d callee_addresses=%d  resolved=%d thunk-only=%d duplicate=%d missing=%d' % (
+    print('SUMMARY lib=%s recorded_functions=%d callee_addresses=%d  resolved=%d (in the library %d, in a source dc.py links %d) thunk-only=%d duplicate=%d missing=%d' % (
         os.path.relpath(lib, ROOT) if lib.startswith(ROOT) else lib, nfrom, len(cache),
-        total['resolved'], total['thunk-only'], total['duplicate'], total['missing']))
+        total['resolved'] + total['source'], total['resolved'], total['source'], total['thunk-only'], total['duplicate'], total['missing']))
     print('SUMMARY pairs (recorded function, callee): %s   functions with a callee that is not resolved: %d of %d' % (
-        ' '.join('%s=%d' % (k, pairs[k]) for k in ('resolved', 'thunk-only', 'duplicate', 'missing')), len(bad), nfrom))
+        ' '.join('%s=%d' % (k, pairs[k]) for k in ('resolved', 'source', 'thunk-only', 'duplicate', 'missing')), len(bad), nfrom))
     if a.json:
         json.dump({'functions': {'0x%08X' % f: [{'callee': '0x%08X' % t, 'class': c, 'detail': d, 'calls': n} for t, c, d, n in l] for f, l in bad.items()},
                    'callees': {'0x%08X' % t: {'class': c, 'detail': d} for t, (c, d) in sorted(cache.items())}}, open(a.json, 'w'), indent=1)

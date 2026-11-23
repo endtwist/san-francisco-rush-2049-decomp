@@ -111,3 +111,32 @@ def callee_symbols(idx, addrs):
             for c in (n, 'nat_' + n, 'pp_' + n):
                 m.setdefault(c, ad)
     return m
+
+
+def source_definitions(tree):
+    """{symbol: [source files of the tree that define it]}: a function (a non-static definition at the start of a line), a registry entry
+    (`PPPortInfo sym = ...`) or a global variable. dc.py links the file that defines each undefined symbol of the code under test; the static
+    check counts these files as the answer for a callee the production library does not hold (the platform code of game/native, the boot code)."""
+    m = {}
+    fdef = re.compile(r'(?m)^(?!static)[A-Za-z_][\w \t\*]*[ \t\*](\w+)\([^;{}]*\)\s*\{')
+    idef = re.compile(r'(?m)^(?:const\s+)?PPPortInfo\s+(\w+)\s*=')
+    gdef = re.compile(r'(?m)^(?!static|extern|typedef|return|else|#)(?:const\s+|volatile\s+)*[A-Za-z_][\w \t\*]*?[ \t\*](\w+)(?:\[[^\]]*\])*\s*(?:=|;)')
+    for dp, dn, fn in os.walk(tree):
+        dn[:] = [d for d in dn if d not in ('tests', 'test', 'fixtures', 'proof')]
+        for f in fn:
+            if f.endswith('.c'):
+                p = os.path.join(dp, f)
+                try:
+                    body = open(p, errors='replace').read()
+                except OSError:
+                    continue
+                for rx in (fdef, idef, gdef):
+                    for mm in rx.finditer(body):
+                        if p not in m.setdefault(mm.group(1), []):
+                            m[mm.group(1)].append(p)
+    return m
+
+
+def source_rank(path):
+    """several definitions of a symbol: the platform code (game/native) first, then anything but the host core (game/core), then by path"""
+    return (0 if '/native/' in path else (2 if '/core/' in path else 1), path)

@@ -97,7 +97,12 @@ retypes a callee, `callee_interfaces.tsv` (`implemented_in`) or the `ROM:` heade
 trampoline runs the real callee), `thunk-only` (only `pp_thunk_<n>` / `pp_info_<n>` exist: reachable through the registry, nothing for a
 trampoline to call), `duplicate` (a symbol defined by two library members) or `missing` (no symbol: inlined, a macro, an unconverted ROM
 function, or a name the mapping does not know). Per recorded function it lists the callees that are not `resolved`; the last lines are
-counts. It runs nothing and compiles only the library. It tells the Test phase which recorded calls the trampolines cannot answer before any
+counts (a fifth class, `source`, is a callee the library lacks that a source file of the tree defines: the link of `dc.py` adds the file by the same
+`source_definitions()` index). Measured at the start of rest round 6 (library of 8c46e8a5 plus this tool): 760 recorded functions, 1194 callee
+addresses: 1079 in the library, 54 in a source dc.py links, 5 thunk-only (`memcmp`, `memmove`, `ui_box_move`, `trk_surface_probe`,
+`track_coin_collected`), 0 duplicate, 56 missing (the libultra and scheduler internals that `nat_platform` replaces, thread mains, the
+`__scExec` family, `fe_*` frontend functions, `forces1`/`forces2`/`torques`/`velocities`/`accelerations`/`antispin`/`wheel_pre_pass`); 74 recorded
+functions have a callee that is neither. It runs nothing and compiles only the library. It tells the Test phase which recorded calls the trampolines cannot answer before any
 case runs.
 
 ### Entry of the function under test, and the harness without the registry thunks
