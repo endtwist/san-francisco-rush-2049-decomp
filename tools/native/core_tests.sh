@@ -12,6 +12,7 @@
 #   platform_test  the platform layer (game/native/nat_platform.c: threads, message queues, events, controllers, rumble, Controller Pak,
 #               osAiSetFrequency) and the host callees (game/native/nat_host.c: lists, pools, gu, decompressors, ...) against the game's
 #               own code (game/core/os_shim.c, game/memory/pool_*.c, game/runtime/shims/gen/*, ...); see the header of platform_test.c
+# BUILD_ONLY=1 sh tools/native/core_tests.sh  builds every program without running it. Compiler and linker output is shown when a build fails.
 # The whole-game acceptance is G-ram with the adapter: tools/refactor/gram.py --native-head (plans/native-conversion.md).
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -19,19 +20,27 @@ ROOT=$(cd "$HERE/../.." && pwd)
 B=${1:-${TMPDIR:-/tmp}/native-core-tests}
 B=$(echo "$B" | sed 's#//*#/#g; s#/$##')
 mkdir -p "$B"
+# BUILD_ONLY=1 compiles and links every program without running it (the code phases only check that the programs build)
+# a compiler or linker failure shows its full output and stops the script (nothing is hidden)
+cc_q() {
+  if ! cc "$@" 2> "$B/cc.err"; then cat "$B/cc.err" >&2; echo "core_tests.sh: build failed: cc $*" | cut -c1-200 >&2; exit 1; fi
+  [ ! -s "$B/cc.err" ] || cat "$B/cc.err" >&2
+}
+run() { if [ -n "$BUILD_ONLY" ]; then echo "   built (BUILD_ONLY): $1"; else "$@"; fi; }
 G=$ROOT/game
 CF="-std=gnu11 -O1 -g -fsanitize=address,undefined -fwrapv -I$G/runtime -I$G/core -I$G"
 NAT="$G/native/native_layout.c $G/native/native_ser.c"
+NOCORE="$HERE/mem_ops_stub.c"   # native_ser.c needs gc_mem_ops, which only core/core.c defines: the tests that do not link core.c take the stub
 M=$G/memory
 echo "== ser_test (random images)"
-cc $CF $NAT "$HERE/ser_test.c" -lm -o "$B/ser_test" 2>/dev/null
-"$B/ser_test" --random 4 1
+cc_q $CF $NAT $NOCORE "$HERE/ser_test.c" -lm -o "$B/ser_test"
+run "$B/ser_test" --random 4 1
 echo "== nested_test (nested struct arrays: the deflate state internal_state)"
-cc $CF $NAT "$HERE/nested_test.c" -lm -o "$B/nested_test" 2>/dev/null
-"$B/nested_test"
+cc_q $CF $NAT $NOCORE "$HERE/nested_test.c" -lm -o "$B/nested_test"
+run "$B/nested_test"
 echo "== tree_test"
-cc $CF $NAT "$HERE/proof/tree_walk.c" "$HERE/tree_test.c" -lm -o "$B/tree_test" 2>/dev/null
-"$B/tree_test"
+cc_q $CF $NAT $NOCORE "$HERE/proof/tree_walk.c" "$HERE/tree_test.c" -lm -o "$B/tree_test"
+run "$B/tree_test"
 echo "== heap_test (the game's heap functions as reference: the unconverted files of the merge base with main)"
 REFD="$B/heapref"; rm -rf "$REFD"; mkdir -p "$REFD"
 BASE=$(git -C "$ROOT" merge-base HEAD main)
@@ -39,43 +48,49 @@ for f in heap_init heap_alloc heap_alloc_top heap_alloc_at heap_free heap_block_
   git -C "$ROOT" show "$BASE:game/memory/$f.c" > "$REFD/$f.c"
 done
 git -C "$ROOT" show "$BASE:game/objects/obj_pool_alloc.c" > "$REFD/obj_pool_alloc.c"
+# the reference files call the callees that the merge base declares as registry macros (runtime/rom_calls.h); the converted tree's
+# rom_calls.h has dropped the macros of the callees that became direct calls, so every reference build gets the merge base's copy
+mkdir -p "$REFD/refinc"
+git -C "$ROOT" show "$BASE:game/runtime/rom_calls.h" > "$REFD/refinc/rom_calls.h"
 # the game files platform_ref.c includes as its reference are the merge base's too (they become native on this branch)
 for f in $(sed -n 's/^#include "\(.*\.c\)"/\1/p' "$HERE/platform_ref.c"); do
   mkdir -p "$REFD/src/$(dirname "$f")"
   git -C "$ROOT" show "$BASE:game/$f" > "$REFD/src/$f"
 done
-cc $CF $NAT "$G/native/nat_heap.c" "$HERE/heap_test.c" "$REFD"/heap_init.c "$REFD"/heap_alloc.c "$REFD"/heap_alloc_top.c "$REFD"/heap_alloc_at.c "$REFD"/heap_free.c \
-   "$REFD"/heap_block_size.c "$REFD"/heap_find.c "$REFD"/heap_block_find.c "$REFD"/heap_poison.c -lm -o "$B/heap_test" 2>/dev/null
-"$B/heap_test" 600 1 6
+cc_q -I"$REFD/refinc" $CF $NAT $NOCORE "$G/native/nat_heap.c" "$HERE/heap_test.c" "$REFD"/heap_init.c "$REFD"/heap_alloc.c "$REFD"/heap_alloc_top.c "$REFD"/heap_alloc_at.c "$REFD"/heap_free.c \
+   "$REFD"/heap_block_size.c "$REFD"/heap_find.c "$REFD"/heap_block_find.c "$REFD"/heap_poison.c -lm -o "$B/heap_test"
+run "$B/heap_test" 600 1 6
 RES=${RESOURCES_DIR:-$ROOT/Rush2049-Mac/Resources}
 if [ -d "$RES/data/res" ]; then
   echo "== res_test (183 resources on the native heap)"
-  cc $CF $NAT "$G/native/nat_heap.c" "$G/native/nat_res.c" "$G"/native/loaders/*.c "$HERE/res_test.c" -lz -lm -o "$B/res_test" 2>/dev/null
-  "$B/res_test" "$RES"
+  cc_q $CF $NAT $NOCORE "$G/native/nat_heap.c" "$G/native/nat_res.c" "$G"/native/loaders/*.c "$HERE/res_test.c" -lz -lm -o "$B/res_test"
+  run "$B/res_test" "$RES"
 else
   echo "== res_test skipped: no $RES/data/res"
 fi
 echo "== platform_test (platform layer and host callees against the game's own code)"
 # the message queue reference is game/core/os_shim.c under ref_ names (the program also links nat_platform.c)
-cc $CF -DosCreateMesgQueue=ref_osCreateMesgQueue -DosSendMesg=ref_osSendMesg -DosJamMesg=ref_osJamMesg -DosRecvMesg=ref_osRecvMesg \
+# the reference files call the callees that the merge base declares as registry macros (runtime/rom_calls.h); the converted tree's
+# rom_calls.h has dropped the macros of the callees that became direct calls, so the reference gets the merge base's copy
+cc_q $CF -DosCreateMesgQueue=ref_osCreateMesgQueue -DosSendMesg=ref_osSendMesg -DosJamMesg=ref_osJamMesg -DosRecvMesg=ref_osRecvMesg \
    -DosSetEventMesg=ref_osSetEventMesg -Dgc_post_event=ref_gc_post_event -DosViSetEvent=ref_osViSetEvent -Dgc_vi_retrace=ref_gc_vi_retrace \
-   -Dgc_vi_count=ref_gc_vi_count -DosGetCount=ref_osGetCount -DosGetTime=ref_osGetTime -c "$G/core/os_shim.c" -o "$B/os_shim_ref.o" 2>/dev/null
-cc -I"$REFD/src" $CF $NAT "$G/native/nat_heap.c" "$G/native/nat_platform.c" "$G/native/nat_cont.c" "$G/native/nat_audio_task.c" "$G/native/nat_libc.c" "$G/native/nat_libm.c" "$G/native/nat_gu.c" "$G/native/nat_vsprintf.c" "$G/native/nat_host.c" "$G/native/nat_res.c" "$G"/native/loaders/*.c \
-   "$B/os_shim_ref.o" "$G/core/core.c" "$G/libultra/osAiSetFrequency.c" "$ROOT/tools/native/trig_ref.c" \
+   -Dgc_vi_count=ref_gc_vi_count -DosGetCount=ref_osGetCount -DosGetTime=ref_osGetTime -DosYieldThread=ref_osYieldThread -c "$G/core/os_shim.c" -o "$B/os_shim_ref.o"
+cc_q -I"$REFD/src" -I"$REFD/refinc" $CF $NAT "$G/native/nat_heap.c" "$G/native/nat_platform.c" "$G/native/nat_cont.c" "$G/native/nat_audio_task.c" "$G/native/nat_libc.c" "$G/native/nat_libm.c" "$G/native/nat_gu.c" "$G/native/nat_vsprintf.c" "$G/native/nat_host.c" "$G/native/nat_res.c" "$G"/native/loaders/*.c \
+   "$B/os_shim_ref.o" "$G/core/core.c" "$G/core/pi_map.c" "$G/libultra/osAiSetFrequency.c" "$ROOT/tools/native/trig_ref.c" \
    "$REFD"/pool_header_init.c "$REFD"/pool_linked_list_init.c "$REFD"/obj_pool_alloc.c "$REFD"/pool_node_remove.c \
    "$REFD"/heap_init.c "$REFD"/heap_alloc.c "$REFD"/heap_alloc_top.c "$REFD"/heap_alloc_at.c "$REFD"/heap_free.c "$REFD"/heap_block_size.c "$REFD"/heap_find.c \
-   "$REFD"/heap_block_find.c "$REFD"/heap_poison.c "$HERE/platform_test.c" "$HERE/platform_ref.c" -lz -lm -lpthread -o "$B/platform_test" 2>/dev/null
-if "$B/platform_test" 1 > "$B/platform_test.log" 2>&1; then rc=0; else rc=1; fi
+   "$REFD"/heap_block_find.c "$REFD"/heap_poison.c "$HERE/platform_test.c" "$HERE/platform_ref.c" -lz -lm -lpthread -o "$B/platform_test"
+if run "$B/platform_test" 1 > "$B/platform_test.log" 2>&1; then rc=0; else rc=1; fi
 grep -v "^nat_platform: \|^gamecore os_shim: " "$B/platform_test.log" || true
 [ $rc = 0 ] || exit 1
 ROM=${ROM_IMAGE:-"$ROOT/San Francisco Rush 2049 (USA).z64"}
+echo "== codec_check (nat_inflate_decompress / nat_lzss_decompress on the game's compressed resources; the run needs the ROM image)"
+cc_q $CF $NAT "$G/native/nat_heap.c" "$G/native/nat_platform.c" "$G/native/nat_audio_task.c" "$G/native/nat_host.c" "$G/native/nat_libc.c" "$G/native/nat_libm.c" "$G/native/nat_gu.c" "$G/native/nat_vsprintf.c" "$G/core/core.c" "$G/core/pi_map.c" "$HERE/codec_check.c" -lz -lm -lpthread -o "$B/codec_check"
 if [ -f "$ROM" ] && [ -d "$RES/data/res" ]; then
-  echo "== codec_check (nat_inflate_decompress / nat_lzss_decompress on the game's compressed resources; needs the ROM image)"
-  cc $CF $NAT "$G/native/nat_heap.c" "$G/native/nat_platform.c" "$G/native/nat_audio_task.c" "$G/native/nat_host.c" "$G/native/nat_libc.c" "$G/native/nat_libm.c" "$G/native/nat_gu.c" "$G/native/nat_vsprintf.c" "$G/core/core.c" "$HERE/codec_check.c" -lz -lm -lpthread -o "$B/codec_check" 2>/dev/null
-  "$B/codec_check" "$ROM" "$RES"
+  run "$B/codec_check" "$ROM" "$RES"
 else
-  echo "== codec_check skipped: no ROM image or resources folder (development inputs, never committed)"
+  echo "   not run: no ROM image or resources folder (development inputs, never committed)"
 fi
 echo "== sample_test (SampleSource codec, SampleBank reads)"
-cc $CF $NAT "$G"/native/loaders/*.c "$HERE/sample_test.c" -lz -lm -o "$B/sample_test" 2>/dev/null
-"$B/sample_test" "$RES"
+cc_q $CF $NAT $NOCORE "$G"/native/loaders/*.c "$HERE/sample_test.c" -lz -lm -o "$B/sample_test"
+run "$B/sample_test" "$RES"

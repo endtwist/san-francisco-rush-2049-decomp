@@ -211,8 +211,10 @@ regcheck: $(BUILD)/regcheck
 	@python3 $(GC)/../tools/port/regcheck.py --selftest || exit 1
 	@$(BUILD)/regcheck $(BUILD)/dispatch.tsv > $(BUILD)/regcheck.log 2>&1; rc=$$?; cat $(BUILD)/regcheck.log; \
 	  python3 $(GC)/../tools/port/regcheck.py $(BUILD)/dispatch.tsv $(ROOT)/ports.mk || rc=1; exit $$rc
-$(BUILD)/regcheck: $(TESTS)/test/regcheck.c $(LIB) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS) $(NATIVE_DEPS)
-	$(CC) $(HOST_CFLAGS) -o $@ $(TESTS)/test/regcheck.c $(LIB) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS) $(NATIVE_DEPS) -lz -lm
+# the checker reads the registry tables only: the boot hand ports the port objects call by name are stubs (tools/native/regcheck_boot_stub.c)
+REGCHECK_STUB := $(GC)/../tools/native/regcheck_boot_stub.c
+$(BUILD)/regcheck: $(TESTS)/test/regcheck.c $(REGCHECK_STUB) $(LIB) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS) $(NATIVE_DEPS)
+	$(CC) $(HOST_CFLAGS) -o $@ $(TESTS)/test/regcheck.c $(REGCHECK_STUB) $(LIB) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS) $(NATIVE_DEPS) -lz -lm
 
 # production stub inventory: tools/port/stubs.py runs it over
 # the real dumps

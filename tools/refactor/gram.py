@@ -66,6 +66,29 @@ def tree_path(t):
     return os.path.realpath(t if os.path.isabs(t) else os.path.join(ROOT, t))
 
 
+def base_tools(rev, root):
+    """the stand-in root of a BASE revision links the HEAD's tools/; the runner build is a script of tools/playable (`run`, run.c: the
+    list of game files it links), so the base is built by the base revision's own copy of them (the head's `run` no longer links
+    physics/helpers.c, which the base library needs: undefined gc_rom_sinf / gc_rom_cosf at the link)."""
+    tl = os.path.join(root, 'tools')
+    head_tools = os.path.realpath(tl)
+    os.unlink(tl)
+    os.makedirs(os.path.join(tl, 'playable'))
+    for e in os.listdir(head_tools):
+        if e != 'playable':
+            os.symlink(os.path.join(head_tools, e), os.path.join(tl, e))
+    for e in os.listdir(os.path.join(head_tools, 'playable')):
+        os.symlink(os.path.join(head_tools, 'playable', e), os.path.join(tl, 'playable', e))
+    for f in ('run', 'run.c'):
+        dst = os.path.join(tl, 'playable', f)
+        os.unlink(dst)
+        r = subprocess.run(['git', '-C', ROOT, 'show', '%s:tools/playable/%s' % (rev, f)], capture_output=True)
+        if r.returncode:
+            sys.exit('gram: git show %s:tools/playable/%s: %s' % (rev, f, r.stderr.decode().strip()))
+        open(dst, 'wb').write(r.stdout)
+    os.chmod(os.path.join(tl, 'playable', 'run'), 0o755)
+
+
 def build_runner(tree, bdir, log):
     env = dict(os.environ, GC_TREE=tree, GC_BUILD_DIR=bdir)
     run = os.path.join(os.path.dirname(tree), 'tools/playable/run')   # the tree's own repo root (a stand-in root
@@ -255,6 +278,7 @@ def gate(a):
         scratch = tempfile.mkdtemp(prefix='gram-base.', dir=os.environ.get('TMPDIR'))
         print('G-ram: base = %s at %s' % (os.path.relpath(head, ROOT), rev), flush=True)
         base = gobj.export_rev(rev, os.path.relpath(head, ROOT), scratch)
+        base_tools(rev, os.path.dirname(base))
     try:
         return gate2(a, work, t0, base, head)
     finally:

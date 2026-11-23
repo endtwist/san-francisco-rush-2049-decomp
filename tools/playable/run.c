@@ -97,6 +97,14 @@ static u64 g_nat_ptr_fields, g_nat_ptr_tokens, g_nat_ptr_members, g_nat_ptr_null
 static const u8 *native_image(u32 field)
 {
     if (!g_native_buf) g_native_buf = malloc(GC_RDRAM_SIZE);
+    if (gc_mem_ops) {   /* since the switch the native state is the game's memory and gc_rdram only its residue (nat_import would reset the live state):
+                         * the image is the residue with every member and object written over it, the one the renderer, the mixer and gcb.c's
+                         * hashes read (gcb.c mirror_copy). There is no direct image to equal: the gate is the base's hash of the whole image. */
+        memcpy(g_native_buf, gc_rdram, GC_RDRAM_SIZE);
+        nat_export(g_native_buf);
+        g_nat_fields++;
+        return g_native_buf;
+    }
     nat_import(gc_rdram);
     g_nat_ptr_fields += nat_stats.ptr_fields; g_nat_ptr_tokens += nat_stats.ptr_token; g_nat_ptr_members += nat_stats.ptr_member; g_nat_ptr_null += nat_stats.ptr_null;
     nat_compose(gc_rdram, g_native_buf);

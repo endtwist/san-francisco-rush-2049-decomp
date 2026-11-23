@@ -22,6 +22,7 @@
  *   platform_test [SEED]       exit 0 iff every check passes
  */
 #include "native/nat_host.h"
+#include "native/nat_lib.h"
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -751,12 +752,12 @@ static void test_gu(void)
     for (int i = 0; i < 20000; i++) {
         float l = rndf(-400, 0), r = rndf(1, 400), b = rndf(-300, 0), t = rndf(1, 300), nr = rndf(-10, 10), f = rndf(11, 5000), sc = rndf(0.5f, 70000.0f);
         float mf[4][4];
-        guOrthoF(mf, l, r, b, t, nr, f, sc);
+        nat_guOrthoF(mf, l, r, b, t, nr, f, sc);
         refw_guOrthoF(0x80300000u, l, r, b, t, nr, f, sc);
         for (int a = 0; a < 4; a++) for (int c = 0; c < 4; c++) { m++; u32 g = pp_ld_u32(0x80300000u + (u32)a * 16u + (u32)c * 4u); if (g != fbits(mf[a][c])) bad++; }
         float fov = rndf(20, 120), asp = rndf(0.5f, 2.5f), nr2 = rndf(0.1f, 100), far2 = rndf(101, 20000);
         uint16_t pn = 0x5555;
-        guPerspectiveF(mf, i % 3 ? &pn : NULL, fov, asp, nr2, far2, sc);
+        nat_guPerspectiveF(mf, i % 3 ? &pn : NULL, fov, asp, nr2, far2, sc);
         pp_st_u16(0x80300100u, 0x5555);
         refw_guPerspectiveF(0x80300000u, i % 3 ? 0x80300100u : 0u, fov, asp, nr2, far2, sc);
         for (int a = 0; a < 4; a++) for (int c = 0; c < 4; c++) { m++; u32 g = pp_ld_u32(0x80300000u + (u32)a * 16u + (u32)c * 4u); if (g != fbits(mf[a][c])) bad++; }
@@ -765,7 +766,7 @@ static void test_gu(void)
     /* near + far <= 2: the norm is 65535 */
     {
         float mf[4][4]; uint16_t pn = 0;
-        guPerspectiveF(mf, &pn, 60.0f, 1.33f, 0.5f, 1.0f, 1.0f);
+        nat_guPerspectiveF(mf, &pn, 60.0f, 1.33f, 0.5f, 1.0f, 1.0f);
         pp_st_u16(0x80300100u, 0);
         refw_guPerspectiveF(0x80300000u, 0x80300100u, 60.0f, 1.33f, 0.5f, 1.0f, 1.0f);
         m++; if (pp_ld_u16(0x80300100u) != pn || pn != 65535) bad++;
