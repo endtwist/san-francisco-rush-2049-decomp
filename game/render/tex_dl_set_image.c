@@ -17,6 +17,7 @@
 #include "native/nat.h"
 
 void tex_dl_set_image(GfxCmd *dl, u32 value);
+void tex_dl_set_image_at(u32 addr, u32 value);
 
 /* tex_dl_set_image @ 0x800BD080 */
 void tex_dl_set_image(GfxCmd *dl, u32 value)
@@ -40,12 +41,11 @@ static u32 peek_word(u32 n64)
     return n64 >= 0x80800000u ? *nat_cell(n64) : nat_peek_u32(n64);
 }
 
-PPRet pp_thunk_tex_dl_set_image(const PPArg *a)
+/* tex_dl_set_image on the display list at the N64 address `addr` (a list that lives in the loaded image: the commands up to the first G_SETTIMG /
+ * G_ENDDL are copied out, the function runs, and the word it changed is written back); the animation records name their lists by address. */
+void tex_dl_set_image_at(u32 addr, u32 value)
 {
-    PPRet r; memset(&r, 0, sizeof r);
-    /* the display list lives in the image: copy the commands up to the first G_SETTIMG / G_ENDDL out, run, write the word back */
     static GfxCmd buf[NAT_GFX_SPAN + 1];
-    u32 addr = a[0].v.i;
     u32 n;
 
     for (n = 0; n < NAT_GFX_SPAN; n++) {
@@ -59,9 +59,15 @@ PPRet pp_thunk_tex_dl_set_image(const PPArg *a)
     }
     if (n == NAT_GFX_SPAN)
         buf[n].w0 = 223u << 24;
-    tex_dl_set_image(buf, a[1].v.i);
+    tex_dl_set_image(buf, value);
     if (n < NAT_GFX_SPAN && (buf[n].w0 >> 24) == 253)
         nat_poke_u32(addr + 8 * n + 4, buf[n].w1);
+}
+
+PPRet pp_thunk_tex_dl_set_image(const PPArg *a)
+{
+    PPRet r; memset(&r, 0, sizeof r);
+    tex_dl_set_image_at(a[0].v.i, a[1].v.i);
     return r;
 }
 const PPPortInfo pp_info_tex_dl_set_image = { "tex_dl_set_image", 0x800BD080u, "ii", 'v', 32, pp_thunk_tex_dl_set_image, 'g' };
