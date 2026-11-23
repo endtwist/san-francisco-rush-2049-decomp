@@ -72,7 +72,7 @@ void pp_synthInit(u32 configuration)
     pp_vidInit();
     pp_voiceInit();
     for (i = 0; i < 16; i++) {
-        NAT_AT(arr_8004BE98, i).word = 0;
+        NAT_AT(synth_global_variables, i) = 0;
     }
     pp_voiceInitLastStarted();
 }

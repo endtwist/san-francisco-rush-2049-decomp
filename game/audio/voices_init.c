@@ -64,6 +64,6 @@ void pp_voices_init(s32 count)
     for (i = 0; i < 5; i++)
         voice_release_history[i] = 0;
     /* a byte store at the top of the word: the other three bytes stay */
-    snd_voices_80110288.stop_pending = (s32)((u32)snd_voices_80110288.stop_pending & 0x00FFFFFFu);
+    voice_handle_state.stop_pending = (s32)((u32)voice_handle_state.stop_pending & 0x00FFFFFFu);
     snd_manager.voices_running = 1;
 }

@@ -15,7 +15,7 @@
  * {ram1, len1, 0}; two pieces are ordered by ROM address. A request is
  * assumed to need at most two pieces; longer ones keep their pieces in the ROM frame's overlapping tables (see PIECE_SRC below).
  *
- * Native: the cache lines are CacheLine (heap_8010FC80_6144) records linked by real pointers (sample_cache_newest, sample_cache_oldest, sample_cache_free), the request list the PiRequest
+ * Native: the cache lines are SampleCacheLine (SampleCacheLine) records linked by real pointers (sample_cache_newest, sample_cache_oldest, sample_cache_free), the request list the PiRequest
  * array pi_requests, `out` an AudioPieces, the pieces of the call three local arrays. The tag, the ROM base of a line and the request offset are
  * SampleSource words (nl_samplebank.h), compared and added to, never read as addresses; the buffer of a line (buffer) is the RAM address the
  * piece reports, which the sound frame command still carries as a word. Each load is one dma_call: the data-cache hint of the original (the
@@ -29,10 +29,9 @@
 #include "native/nat_stage.h"
 #include "native/nat_audio_types.h"
 
-typedef heap_8010FC80_6144 CacheLine;   /* a 0x600-byte line of the sample cache: ROM base, tag, bytes filled, RAM buffer, links */
 
 void pp_hw_sample_cache_resolve(AudioPieces *out, u32 a1, u32 a2, u32 tag);
-CacheLine *pp_hw_sample_cache_take_line(u32 tag);
+SampleCacheLine *pp_hw_sample_cache_take_line(u32 tag);
 
 /* One PI request: the data-cache hint with the running counter (+0xC), then the request {length, source, destination} at pi_requests[pi_request_count], count++. */
 static void dma_request(u32 length, u32 source, u32 destination)
@@ -56,9 +55,9 @@ static void dma_request(u32 length, u32 source, u32 destination)
 #define PIECE_LEN(n) NAT_AT(frame, 2 + (n))
 #define PIECE_RAM(n) NAT_AT(frame, 4 + (n))
 
-static CacheLine *take_line(u32 tag)
+static SampleCacheLine *take_line(u32 tag)
 {
-    CacheLine *line;
+    SampleCacheLine *line;
     line = pp_hw_sample_cache_take_line(tag);
     return line;
 }
@@ -72,8 +71,8 @@ void pp_hw_sample_cache_resolve(AudioPieces *out, u32 a1, u32 a2, u32 tag)
     u32 skip;
     u32 count = 0;           /* pieces found */
     u32 frame[PIECE_FRAME_WORDS] = { 0 };   /* the three piece tables share one stack area, as in the ROM function */
-    CacheLine *line;
-    CacheLine *older;
+    SampleCacheLine *line;
+    SampleCacheLine *older;
     for (line = sample_cache_newest; line != NULL; line = older) {
         u32 base;
         older = line->prev_node;
@@ -95,8 +94,8 @@ void pp_hw_sample_cache_resolve(AudioPieces *out, u32 a1, u32 a2, u32 tag)
             }
         }
         if (line != sample_cache_newest) {                          /* move to the front */
-            CacheLine *newer = line->next_node;
-            CacheLine *prev = line->prev_node;
+            SampleCacheLine *newer = line->next_node;
+            SampleCacheLine *prev = line->prev_node;
             if (newer != NULL)
                 newer->prev_node = prev;
             if (prev != NULL)

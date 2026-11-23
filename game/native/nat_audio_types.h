@@ -7,6 +7,10 @@
 #ifndef NAT_AUDIO_TYPES_H
 #define NAT_AUDIO_TYPES_H
 #include "pp_rt.h"
+#include "native/types.h"
+
+typedef heap_8010FC80_1920 CodebookNode;       /* a node of the ADPCM codebook cache (hw_codebook_*) */
+typedef heap_8010FC80_6144 SampleCacheLine;    /* a 0x600-byte line of the sample cache (hw_sample_cache_*) */
 
 /* the control inputs of a voice (ControlInput, ControlSource) are records of the state model (VoiceState.input[9], native/types.h) */
 

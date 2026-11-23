@@ -31,8 +31,6 @@
 #include "native/nat.h"
 #include "native/nat_voice.h"
 
-typedef heap_800A4CB8_1536 VoiceReq;
-typedef heap_800A4CB8_384 VoiceSlot;
 
 #define VOICE_SLOTS 256u            /* the handle's low byte selects the slot */
 

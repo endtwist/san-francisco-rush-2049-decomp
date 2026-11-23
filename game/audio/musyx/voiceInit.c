@@ -23,9 +23,9 @@ void pp_voiceInit(void);
 static void pp_voiceInitPrioSort(void)
 {
     u32 i;
-    assert(snd_engine_8004FA18.voice_count <= MX_COUNT(arr_800504C8));
+    assert(snd_engine_8004FA18.voice_count <= MX_COUNT(voice_priority_links));
     for (i = 0; i < snd_engine_8004FA18.voice_count; i++)
-        arr_800504C8[i].active = 0;
+        voice_priority_links[i].active = 0;
     for (i = 0; i < MX_COUNT(voice_channel_head); i++)
         voice_channel_head[i].voice_index = 255;
     voice_group_list.head = 65535;

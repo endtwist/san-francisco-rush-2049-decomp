@@ -11,6 +11,9 @@
 #include "native/nat.h"
 #include "native/nat_list.h"
 
+typedef heap_800A4CB8_1536 VoiceReq;    /* a voice request node */
+typedef heap_800A4CB8_384 VoiceSlot;    /* a slot of the voice table */
+
 #define VOICE_SLOT_N64_SIZE 24u
 #define VOICE_REQ_N64_SIZE 32u
 

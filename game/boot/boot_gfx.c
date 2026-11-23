@@ -134,9 +134,9 @@ void bg_gfx_init(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6, u32 s7)
     u32 pool2 = pp_heap_alloc(NULL, (u32)n * 3 * 4);
     snd_priority_tree.nodes = (heap_800992AC_960 *)nat_obj_at(NAT_SID_heap_800992AC_960, pool2);
     pp_heap_block_use_count_adjust(snd_priority_tree.nodes, 0);
-    unk_80143F58.cmp = SOURCE_PRIORITY_COMPARE;
-    snd_priority_tree_80143F60.root = NULL;
-    unk_80143F58.count = 0;
+    priority_tree.cmp = SOURCE_PRIORITY_COMPARE;
+    priority_tree.root = NULL;
+    priority_tree.count = 0;
     snd_cmds.stop_count = 0;
     snd_cmds.start_count = 0;
     s32 i = 0;

@@ -19,7 +19,6 @@
 #include "native/nat.h"
 #include "native/nat_voice.h"
 
-typedef heap_800A4CB8_1536 VoiceReq;
 
 #define FREE_LIST ((NatList *)&voice_req_free_list)
 #define ACTIVE_LIST ((NatList *)&voice_req_active_list)
@@ -48,11 +47,11 @@ void voice_req_release(VoiceReq *node)
 void pp_voice_request_post(VoiceReq *req)
 {
     if (req->kind == 2) {
-        heap_800A4CB8_384 *voice = req->key_s32;
+        VoiceSlot *voice = req->key_s32;
         if (voice->hold == 0) {
             VoiceReq *node = voice_req_active_list.tail;
             while (node != NULL) {
-                heap_800A4CB8_384 *node_voice = node->key_s32;
+                VoiceSlot *node_voice = node->key_s32;
                 VoiceReq *previous = node->prev_link;
                 if (voice == node_voice)
                     voice_req_release(node);

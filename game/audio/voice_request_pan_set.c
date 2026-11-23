@@ -31,8 +31,8 @@ void pp_voice_request_pan_set(s32 handle, f32 pan);
  * request whose other three parameters are -2.0 (unchanged), posted. */
 void pp_voice_request_pan_set(s32 handle, f32 pan)
 {
-    heap_800A4CB8_384 *entry;
-    heap_800A4CB8_1536 *node;
+    VoiceSlot *entry;
+    VoiceReq *node;
 
     if (handle == -1)
         return;

@@ -244,7 +244,7 @@ static void voice_update(VoiceState *v, s32 index)
         vol = (s32)((u32)((s32)m->volume >> 16) * (u32)(vol >> 7));
         v1 = v->volume_curve;
         if (v1 != 0xFF)
-            vol = (s32)(NAT_AT(arr_8004F2B8, v1) * (u32)(vol >> 7));
+            vol = (s32)(NAT_AT(track_volume_scale, v1) * (u32)(vol >> 7));
         a0 = v->channel;
         a1 = a0;
         if (synth.mono == 0) {

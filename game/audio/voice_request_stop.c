@@ -32,8 +32,8 @@ void pp_voice_request_stop(s32 handle);
  * its handle cleared) and a kind-2 request for it is posted. */
 void pp_voice_request_stop(s32 handle)
 {
-    heap_800A4CB8_384 *entry;
-    heap_800A4CB8_1536 *node;
+    VoiceSlot *entry;
+    VoiceReq *node;
 
     if (handle == -1)
         return;

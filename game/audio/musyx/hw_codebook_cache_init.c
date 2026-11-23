@@ -14,6 +14,7 @@
 #include "pp_rt.h"
 #include "musyx_hooks.h"
 #include "native/types.h"
+#include "native/nat_audio_types.h"
 #include "musyx_native.h"
 
 u32 hw_codebook_nodes_block;                 /* the heap block of the node array (hw_codebook_cache_free frees it) */
@@ -24,14 +25,14 @@ void pp_hw_codebook_cache_init(s32 count);
 void pp_hw_codebook_cache_init(s32 count)
 {
     s32 i;
-    heap_8010FC80_1920 *nodes;
+    CodebookNode *nodes;
     MX_CHECK_COUNT(count, audio_buffer_nodes);
     hw_codebook_nodes_block = mx_alloc((u32)count * 20u, 0);          /* the heap block the original takes (its place in the heap stays); the nodes are a host array */
-    codebook_nodes = (heap_8010FC80_1920 *)calloc((size_t)(count > 0 ? count : 1), sizeof(heap_8010FC80_1920));   /* the original writes node 0 even for no nodes */
+    codebook_nodes = (CodebookNode *)calloc((size_t)(count > 0 ? count : 1), sizeof(CodebookNode));   /* the original writes node 0 even for no nodes */
     codebook_buffers = mx_alloc((u32)(count * 256), 0);
     codebook_active = NULL;
     codebook_free = codebook_nodes;
-    nodes = (heap_8010FC80_1920 *)codebook_nodes;
+    nodes = (CodebookNode *)codebook_nodes;
     nodes[0].buffer = codebook_buffers;
     nodes[0].previous = NULL;
     for (i = 1; i < count; i++) {

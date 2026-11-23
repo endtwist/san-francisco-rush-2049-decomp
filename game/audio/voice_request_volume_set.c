@@ -37,9 +37,9 @@ void pp_voice_request_volume_set(s32 handle, f32 value);
 
 /* The newest active request (the list is walked from its tail) of kind 3 that belongs to the voice `key` (ROM: 0x800956BC, a copy of
  * voice_req_find held in this file), or NULL. */
-static heap_800A4CB8_1536 *find_request(const heap_800A4CB8_384 *key)
+static VoiceReq *find_request(const VoiceSlot *key)
 {
-    heap_800A4CB8_1536 *node;
+    VoiceReq *node;
     for (node = voice_req_active_list.tail; node != NULL; node = node->prev_link) {
         if (node->key_s32 == key && node->kind == 3)
             return node;
@@ -51,8 +51,8 @@ static heap_800A4CB8_1536 *find_request(const heap_800A4CB8_384 *key)
  * request whose other three parameters are -2.0 (unchanged). */
 void pp_voice_request_volume_set(s32 handle, f32 value)
 {
-    heap_800A4CB8_384 *entry;
-    heap_800A4CB8_1536 *node;
+    VoiceSlot *entry;
+    VoiceReq *node;
 
     if (handle == -1)
         return;

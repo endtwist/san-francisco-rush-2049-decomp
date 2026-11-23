@@ -12,24 +12,24 @@
 
 void pp_voiceRemovePriority(VoiceState *state);
 
-/* Takes the voice off the list of its priority level (voice_channel_head chain of arr_800504C8 links); a level whose list
+/* Takes the voice off the list of its priority level (voice_channel_head chain of voice_priority_links links); a level whose list
  * becomes empty leaves the sorted list of used levels (voice_group_list, arr_80050648). */
 void pp_voiceRemovePriority(VoiceState *state)
 {
-    arr_800504C8_t *link;
+    VoicePriorityLink *link;
     arr_80050648_t *group;
-    MX_CHECK(state->identifier & 255, arr_800504C8);
-    link = &arr_800504C8[state->identifier & 255];
+    MX_CHECK(state->identifier & 255, voice_priority_links);
+    link = &voice_priority_links[state->identifier & 255];
     if (link->active == 1) {
         if (link->previous != 255) {
-            MX_CHECK(link->previous, arr_800504C8);
-            arr_800504C8[link->previous].next = link->next;
+            MX_CHECK(link->previous, voice_priority_links);
+            voice_priority_links[link->previous].next = link->next;
         } else {
             voice_channel_head[state->channel2E].voice_index = link->next;
         }
         if (link->next != 255) {
-            MX_CHECK(link->next, arr_800504C8);
-            arr_800504C8[link->next].previous = link->previous;
+            MX_CHECK(link->next, voice_priority_links);
+            voice_priority_links[link->next].previous = link->previous;
         } else if (link->previous == 255) {
             group = &arr_80050648[state->channel2E];
             if (group->previous != 65535)

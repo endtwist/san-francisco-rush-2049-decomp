@@ -8,7 +8,7 @@
  * head of the active list, and a 12-byte request {0x100 bytes, ROM address, buffer} is appended to the PI DMA request list; the buffer is
  * returned straight away and is filled when the list runs (hw_dma_list_start).
  *
- * Native: the nodes are heap_8010FC80_1920 records linked by real pointers (codebook_active, codebook_free), the request list is the PiRequest array pi_requests
+ * Native: the nodes are CodebookNode records linked by real pointers (codebook_active, codebook_free), the request list is the PiRequest array pi_requests
  * with pi_request_count entries. The write-back hint of the data cache (dcache_create_dirty_range) is the original's call: under the harness it is the
  * recorded call, in the end state it is not made (native memory has no data cache); its result words (the running handle and counter that
  * hw_dma_list_reset set) stay state as the original keeps them.
@@ -17,15 +17,16 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
+#include "native/nat_audio_types.h"
 #include "native/nat_stage.h"
 
 u32 pp_hw_codebook_fetch(u32 id);
 
 u32 pp_hw_codebook_fetch(u32 id)
 {
-    heap_8010FC80_1920 *head = codebook_active;
-    heap_8010FC80_1920 *node;
-    heap_8010FC80_1920 *fr;
+    CodebookNode *head = codebook_active;
+    CodebookNode *node;
+    CodebookNode *fr;
     PiRequest *request;
     for (node = head; node != NULL; node = node->next) {
         if (node->id == id) {
@@ -35,7 +36,7 @@ u32 pp_hw_codebook_fetch(u32 id)
     }
     fr = codebook_free;
     if (fr != NULL) {
-        heap_8010FC80_1920 *nx = fr->next;
+        CodebookNode *nx = fr->next;
         codebook_free = nx;
         if (nx != NULL) {
             nx->previous = NULL;

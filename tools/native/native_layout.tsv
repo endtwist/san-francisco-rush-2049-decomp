@@ -414,9 +414,9 @@ root	seq_contexts		0x80043EB8	0	4088	8	4088	be	struct	SequenceContext
 root	seq		0x8004BE78	0	16	1	16	be	struct	seq_t			
 root	ticks_04BE90		0x8004BE90	0	4	1	4	be	u32				12
 root	voice_pool_8004BE94		0x8004BE94	0	1	1	1	be	struct	voice_pool_8004BE94_t			
-root	arr_8004BE98		0x8004BE98	0	2	16	2	be	struct	arr_8004BE98_t			
+root	synth_global_variables		0x8004BE98	0	2	16	2	be	s16				1000000
 root	synth_voice_table		0x8004BEB8	0	416	32	416	be	struct	VoiceState			
-root	arr_8004F2B8		0x8004F2B8	0	1	64	1	be	u8				2
+root	track_volume_scale		0x8004F2B8	0	1	64	1	be	u8				1000000
 root	synth		0x8004F2F8	0	1300	1	1300	be	struct	synth_t			
 root	synth_channels		0x8004F300	0	40	32	40	be	struct	ChannelState			
 root	unk_8004F804		0x8004F804	0	4	1	4	be	u32				1
@@ -431,7 +431,7 @@ root	arr_8004FF28		0x8004FF28	0	28	32	28	be	struct	arr_8004FF28_t
 root	arr_800502B0		0x800502B0	0	12	32	12	be	struct	arr_800502B0_t			
 root	arr_8005043D		0x8005043D	0	1	1	4	be	u8				2
 root	voice_free_links		0x80050440	0	4	32	4	be	struct	ChannelLink			
-root	arr_800504C8		0x800504C8	0	4	32	4	be	struct	arr_800504C8_t			
+root	voice_priority_links		0x800504C8	0	4	32	4	be	struct	VoicePriorityLink			
 root	voice_channel_head		0x80050548	0	1	256	1	be	struct	voice_channel_head_t			
 root	arr_80050648		0x80050648	0	4	256	4	be	struct	arr_80050648_t			
 root	voice_group_list		0x80050A48	0	2	1	2	be	struct	voice_group_list_t			
@@ -1517,7 +1517,7 @@ root	snd_buffers		0x8011025C	0	20	1	20	be	struct	snd_buffers_t
 root	events		0x80110270	0	4	1	4	be	struct	events_t			
 root	unk_80110274		0x80110274	0	1	1	1	be	s8				2
 root	snd_stats		0x80110278	0	12	1	12	be	struct	snd_stats_t			
-root	snd_voices_80110288		0x80110288	0	8	1	8	be	struct	snd_voices_80110288_t			
+root	voice_handle_state		0x80110288	0	8	1	8	be	struct	VoiceHandleState			
 root	audio_options_res_names		0x80110290	0	4	9	4	be	struct	audio_options_res_names_t			
 root	arr_801102B4		0x801102B4	0	64	8	64	be	struct	arr_801102B4_t			
 root	audio_options_rows		0x801102B4	0	64	12	64	be	struct	audio_options_rows_t			
@@ -2501,8 +2501,7 @@ root	cheats_80143F1C		0x80143F1C	0	1	1	1	be	struct	cheats_80143F1C_t
 root	standings_text		0x80143F20	0	10	5	10	be	struct	StandingsText			
 root	arr_80143F53		0x80143F53	0	1	1	1	be	s8				16
 root	slots_80143F54_s1		0x80143F54	0	1	4	1	be	struct	slots_80143F54_s1_t			
-root	unk_80143F58		0x80143F58	0	8	1	8	be	struct	unk_80143F58_t			
-root	snd_priority_tree_80143F60		0x80143F60	0	4	1	4	be	struct	snd_priority_tree_80143F60_t			
+root	priority_tree		0x80143F58	0	12	1	12	be	struct	SndPriorityTree			
 root	texdef_ref		0x80143F68	0	4	24	4	be	struct	TexDefRef			
 root	level_obj_pool		0x80143FC8	0	24	1	24	be	struct	LevelObjPool			
 root	standings_names		0x80143FE0	0	4	5	4	be	struct	StandingsName			
@@ -2781,7 +2780,7 @@ root	arr_8015168C		0x8015168C	0	60	1	60	be	struct	arr_8015168C_t
 root	rank_ids		0x80151690	0	60	12	60	be	struct	RankIds			
 root	music_disabled		0x80151960	0	1	1	1	be	u8				1000000
 root	name_table		0x80151968	0	13	20	13	be	struct	HighName			
-root	music_80151A6C		0x80151A6C	0	108	1	108	be	struct	music_80151A6C_t			
+root	music_state		0x80151A6C	0	108	1	108	be	struct	MusicState			
 root	unk_80151A70		0x80151A70	0	4	1	4	be	ptr				1000000
 root	arr_80151A78		0x80151A78	0	2	20	2	be	u16				8
 root	fog		0x80151AA0	0	4	1	4	be	struct	fog_t			
@@ -2813,7 +2812,7 @@ root	unk_801521FC		0x801521FC	0	4	1	4	be	u32				2
 root	prev_pos		0x80152218	0	12	6	12	be	struct	prev_pos_t			
 root	zlib_dist_code		0x80152260	0	1	512	1	be	struct	zlib_dist_code_t			
 root	g_polylists		0x80152460	0	4	1	4	be	u32				7
-root	unk_80152464		0x80152464	0	4	1	4	be	u32				2
+root	audio_groups_data		0x80152464	0	4	1	4	be	u32				1000000
 root	zlib_length_code		0x80152468	0	1	256	1	be	struct	zlib_length_code_t			
 root	g_vidx		0x80152568	0	4	1	4	be	u32				5
 root	team_kills		0x8015256C	0	1	4	1	be	struct	team_kills_t			
@@ -2824,12 +2823,12 @@ root	movcoll_items		0x801525EC	0	4	1	4	be	ptr				1000000
 root	running		0x801525F0	0	2	1	2	be	s16				9
 root	elimination_timer		0x801525F4	0	5	1	5	be	struct	elimination_timer_t			
 root	wheel_contact_count		0x801525F8	0	1	4	1	be	s8				1000000
-root	audio_801525FC		0x801525FC	0	4	1	4	be	struct	audio_801525FC_t			
+root	sample_bank_rom_offset		0x801525FC	0	4	1	4	be	u32				1000000
 root	arr_80152600		0x80152600	0	4	30	4	be	s32				5
 root	video_options_80152678		0x80152678	0	4	1	4	be	struct	video_options_80152678_t			
 root	movcoll_item_count		0x8015267C	0	8	1	8	be	struct	movcoll_item_count_t			
 root	wheel_contact_avg		0x80152680	0	4	4	4	be	f32				1000000
-root	unk_80152690		0x80152690	0	4	1	4	be	u32				2
+root	audio_records_data		0x80152690	0	4	1	4	be	u32				1000000
 root	arr_80152694		0x80152694	0	4	1	4	be	u32				1
 root	ghost_binds		0x80152698	0	4	4	4	be	struct	GhostBind			
 root	vec		0x801526A8	0	12	4	12	be	struct	vec_t			
@@ -41443,6 +41442,16 @@ member	AudioConfiguration	frequency	0x0	0	4	1	4	be	u32			heap_types.spec	20
 member	AudioConfiguration	mode	0x4	4	1	1	1	be	u8			heap_types.spec	20
 member	AudioConfiguration	sample_bits	0x5	5	1	1	1	be	u8			heap_types.spec	20
 member	AudioConfiguration	text	0x106	6	1	19	1	be	s8			heap_types.spec	20
+member	MusicState	current_song	0x0	0	4	1	4	be	s32			heap_types.spec	20
+member	MusicState	resource_slot	0x68	4	4	1	4	be	s32			heap_types.spec	20
+member	VoiceHandleState	handle_counter	0x0	0	4	1	4	be	u32			heap_types.spec	20
+member	VoiceHandleState	stop_pending	0x4	4	4	1	4	be	s32			heap_types.spec	20
+member	SndPriorityTree	cmp	0x0	0	4	1	4	be	u32			heap_types.spec	20
+member	SndPriorityTree	count	0x4	4	4	1	4	be	s32			heap_types.spec	20
+member	SndPriorityTree	root	0x8	8	4	1	4	be	ptr	heap_800992AC_960		heap_types.spec	20
+member	VoicePriorityLink	previous	0x0	0	1	1	1	be	u8			heap_types.spec	20
+member	VoicePriorityLink	next	0x1	1	1	1	1	be	u8			heap_types.spec	20
+member	VoicePriorityLink	active	0x2	2	2	1	2	be	u16			heap_types.spec	20
 member	unk_8002E92C_t	unk_0	0x0	0	4	1	4	be	u32			access trace	562886
 member	unk_8002E92C_t	unk_8	0x8	4	4	1	4	be	s32			access trace	2251478
 member	unk_8002E92C_t	unk_C	0xC	8	4	1	4	be	s32			access trace	2251478

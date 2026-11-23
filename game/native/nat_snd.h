@@ -11,6 +11,8 @@
 #include "native/nat_bounds.h"
 #include "native/nat_bits.h"
 
+typedef heap_800992AC_960 SndPriorityNode;   /* a node of the sound priority tree */
+
 #define SND_NODE_N64_SIZE 68u
 
 /* The node at slot `index` of the table (the slot number is bounded by the handle mask: `index` is a masked handle). */

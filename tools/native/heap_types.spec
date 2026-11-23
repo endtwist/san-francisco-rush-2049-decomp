@@ -4496,3 +4496,35 @@ array audio_text 0x8002D8A4 s8 20 fixed
 #   music_start / audio_init: 1 when the audio was started with mode 0 (no music), and the resource data word of the song that is playing
 global music_disabled 0x80151960 u8
 global music_song_data 0x80151ADC u32
+#   music_start / music_stop: the song that is playing and the resource slot of its data (the word 0x68 bytes on)
+struct MusicState 108
+  current_song  0   s32
+  resource_slot 104 s32
+global music_state 0x80151A6C MusicState
+#   the cartridge offset the sample bank starts at (audio_init stores it), and the data words of the sound group list (resource 6) and the sample
+#   records (resource 8) that audio_init and music_start hand to sndPushGroup
+global sample_bank_rom_offset 0x801525FC u32
+global audio_groups_data 0x80152464 u32
+global audio_records_data 0x80152690 u32
+#   the voice handle counter (voice_request_start gives every voice a new handle from it) and the flag word voices_shutdown waits on
+struct VoiceHandleState 8
+  handle_counter 0 u32
+  stop_pending   4 s32
+global voice_handle_state 0x80110288 VoiceHandleState
+#   the sound priority tree (sound_frame_update, tree_insert): the comparator (a callback id word), the node count and the root node
+struct SndPriorityTree 12
+  cmp   0 u32
+  count 4 s32
+  root  8 ptr heap_800992AC_960
+global priority_tree 0x80143F58 SndPriorityTree
+#   MusyX voice priority links (voiceInit / voiceSetPriority / voiceRemovePriority / voiceAllocate): a voice's neighbours on the list of its priority level
+#   and whether it is on one
+struct VoicePriorityLink 4
+  previous 0 u8
+  next     1 u8
+  active   2 u16
+root voice_priority_links 0x800504C8 VoicePriorityLink 32 fixed
+#   the synth's global variables 16..31 (synth_var_get / synth_var_set / synth_mcmd_send_flag; the voice's own are VoiceState.variables) and the per-track volume
+#   scale seqStartPlay sets to 127 and synth_voices_update applies
+array synth_global_variables 0x8004BE98 s16 16 fixed
+array track_volume_scale 0x8004F2B8 u8 64 fixed

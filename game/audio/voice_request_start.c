@@ -38,8 +38,8 @@ s32 pp_voice_request_start(s32 resource, f32 value, f32 stream);
  * and stream. Returns the handle, or -1 for resource -1, no unused entry or no free request node. */
 s32 pp_voice_request_start(s32 resource, f32 value, f32 stream)
 {
-    heap_800A4CB8_384 *entry = NULL;
-    heap_800A4CB8_1536 *submission;
+    VoiceSlot *entry = NULL;
+    VoiceReq *submission;
     u32 i;
 
     if (resource == -1)
@@ -48,7 +48,7 @@ s32 pp_voice_request_start(s32 resource, f32 value, f32 stream)
     if (submission == NULL)
         return -1;
     for (i = 0;; i++) {
-        heap_800A4CB8_384 *slot = voice_slot(i);
+        VoiceSlot *slot = voice_slot(i);
         if (slot == NULL)
             break;
         if (slot->in_use == 0) {
@@ -59,11 +59,11 @@ s32 pp_voice_request_start(s32 resource, f32 value, f32 stream)
             slot->key_off_sent = 0;
             slot->stop_marked = 0;
             slot->deferred = 0;
-            slot->handle = (s32)((snd_voices_80110288.handle_counter << 8) | i);
-            if (snd_voices_80110288.handle_counter >= 16777215)
-                snd_voices_80110288.handle_counter = 1;
+            slot->handle = (s32)((voice_handle_state.handle_counter << 8) | i);
+            if (voice_handle_state.handle_counter >= 16777215)
+                voice_handle_state.handle_counter = 1;
             else
-                snd_voices_80110288.handle_counter = snd_voices_80110288.handle_counter + 1;
+                voice_handle_state.handle_counter = voice_handle_state.handle_counter + 1;
             entry = slot;
             break;
         }
