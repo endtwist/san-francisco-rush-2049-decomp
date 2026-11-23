@@ -1509,7 +1509,7 @@ root	sfx_ready		0x8010FFC4	0	1	8	1	be	s8				1000000
 root	arr_8010FFCC		0x8010FFCC	0	1	8	1	be	s8				4
 root	arr_8010FFD4		0x8010FFD4	0	4	19	4	be	s32				1
 root	arr_80110020		0x80110020	0	4	4	4	be	f32				4
-root	arr_80110030		0x80110030	0	4	131	4	be	u32				3
+root	song_name_strings		0x80110030	0	4	131	4	be	ptr				1000000
 root	snd_manager		0x8011023C	0	73	1	73	be	struct	snd_manager_t			
 root	cur_song		0x80110240	0	4	1	4	be	u32				4
 root	snd_sources		0x80110244	0	36	1	36	be	struct	snd_sources_t			
@@ -1545,7 +1545,7 @@ root	arr_801108C8		0x801108C8	0	4	5	4	be	f32				10
 root	car_specs		0x801108D0	0	180	6	180	be	struct	CarSpec			
 root	car_spec_table		0x80110D08	0	4	13	4	be	struct	CarSpecPtr			
 root	arr_80110D3C		0x80110D3C	0	4	13	4	be	u32				1
-root	car_name_strings		0x80110D70	0	4	13	4	be	u32				1000000
+root	car_name_strings		0x80110D70	0	4	13	4	be	ptr				1000000
 root	car_type_brake_gain_scale		0x80110DA4	0	4	13	4	be	struct	car_type_brake_gain_scale_t			
 root	car_type_base_mass		0x80110DD8	0	4	13	4	be	struct	car_type_base_mass_t			
 root	car_type_spring_base		0x80110E0C	0	4	14	4	be	struct	car_type_spring_base_t			
@@ -1804,7 +1804,7 @@ root	unk_8011A824		0x8011A824	0	4	1	4	be	f32				3
 root	unk_8011A828		0x8011A828	0	4	1	4	be	u32				2
 root	unk_8011A82C		0x8011A82C	0	4	1	4	be	u32				2
 root	tex_anim_table		0x8011A840	0	4	38	4	be	struct	tex_anim_table_t			
-root	arr_8011A8D8		0x8011A8D8	0	4	19	4	be	u32				5
+root	track_name_strings		0x8011A8D8	0	4	19	4	be	ptr				1000000
 root	arr_8011A924		0x8011A924	0	4	19	4	be	u32				1
 root	arr_8011A970		0x8011A970	0	4	9	4	be	u32				1
 root	video_nodes		0x8011A994	0	64	12	64	be	struct	VideoNode			
@@ -14243,8 +14243,8 @@ member	PlayerRec	unk_38	0x38	56	4	1	4	be	s32				1
 member	PlayerRec	btn731	0x3C	60	4	1	4	be	u32			ours input/input.h:101 (IN_REC_BTN731)	2
 member	PlayerRec	count	0x40	64	2	1	2	be	u16			decomp struct field Player.count (port generator comment)	8
 member	PlayerRec	active	0x42	66	1	1	1	be	u8			decomp struct field Config76.active (port generator comment)	9
-member	PlayerRec	handle_44	0x44	68	4	1	4	be	s32			decomp struct field Config76.handle (port generator comment)	10
-member	PlayerRec	handle_48	0x48	72	4	1	4	be	ptr	default_car_t		decomp struct field Player.handle (port generator comment)	186
+member	PlayerRec	handle_44	0x44	72	4	1	4	be	ptr	heap_800C84FC_320		decomp struct field Config76.handle (port generator comment)	10
+member	PlayerRec	handle_48	0x48	80	4	1	4	be	ptr	default_car_t		decomp struct field Player.handle (port generator comment)	186
 member	Car	tires	0x0	0	4	1	4	be	ptr	CarSpec	raw_3:u8@0,raw_2:u8@1,raw_1:u8@2,unk_0_vj_unk_0:s8@3	decomp struct field Model.tires (port generator comment)	6
 member	Car	params	0x4	8	4	1	4	be	ptr	CarTuning		decomp struct field Car.params (port generator comment)	1
 member	Car	car_type	0x8	16	1	1	1	be	u8			decomp struct field Model2056.car_type (port generator comment)	57

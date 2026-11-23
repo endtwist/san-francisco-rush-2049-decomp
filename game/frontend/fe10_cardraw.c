@@ -472,7 +472,7 @@ static Text stat_value(u8 *buffer, u32 stat, s32 s3)
         return text_none();
     switch (stat) {
     case STAT_CAR_NAME: {
-        return (const u8 *)nat_map_host(NAT_AT(car_name_strings, car));
+        return NAT_AT(car_name_strings, car);
     }
     case STAT_COLOUR:
         return header_text(8, (u32)choice_at(car_colour.current, s3, car));

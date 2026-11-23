@@ -337,8 +337,8 @@ s32 fe_video_draw(Blit *blit)
 }
 
 #define RET0 PPRet r; memset(&r, 0, sizeof r)
-static PPRet t_video(const PPArg *a) { RET0; r.i = (u32)fe_video_draw((Blit *)nat_map_host(a[0].v.i)); return r; }
-static PPRet t_videoadj(const PPArg *a) { RET0; (void)a; fe_video_adjust(); return r; }
-static const PPPortInfo fe_video_draw_port = { "fe_video_draw", 0x8010F218u, "i", 'i', 32, t_video, 'h' };
-static const PPPortInfo fe_video_adjust_port = { "fe_video_adjust", 0x8010EA08u, "", 'v', 32, t_videoadj, 'h' };
+static PPRet thunk_video(const PPArg *a) { RET0; r.i = (u32)fe_video_draw((Blit *)nat_map_host(a[0].v.i)); return r; }
+static PPRet thunk_videoadj(const PPArg *a) { RET0; (void)a; fe_video_adjust(); return r; }
+static const PPPortInfo fe_video_draw_port = { "fe_video_draw", 0x8010F218u, "i", 'i', 32, thunk_video, 'h' };
+static const PPPortInfo fe_video_adjust_port = { "fe_video_adjust", 0x8010EA08u, "", 'v', 32, thunk_videoadj, 'h' };
 const PPPortInfo *const fe10_video_entries[] = { &fe_video_draw_port, &fe_video_adjust_port, NULL };

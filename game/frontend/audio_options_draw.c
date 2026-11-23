@@ -113,7 +113,7 @@ s32 pp_audio_options_draw(Blit *blt)
             else if (v == 13)
                 s = tbl(0x20, 0);
             else
-                s = (const u8 *)nat_ptr(NAT_AT(arr_80110030, v));
+                s = NAT_AT(song_name_strings, v);
             pp_text_strcpy(buf, s);
             break;
         }

@@ -28,6 +28,7 @@
 #include "fe10_pt_text.h"
 #include "native/nat_profile_blk.h"
 #include "native/profile_types.h"
+#include "native/nat_profile_view.h"
 
 void pp_ui_box_move_record(const arr_80116DE4_t *box, s32 x1, s32 y1, s32 x2, s32 y2);   /* frontend/ui_box_move.c */
 s32 pp_fe_records_page(const Blit *task);
@@ -799,12 +800,12 @@ s32 pp_fe_records_page(const Blit *task)
                 s32 t = tv < 13 ? tv / 2 : tv - 6;
 
                 if (tv < 12 && (tv & 1)) {
-                    RdlArg args[] = { RDL_S(nat_map_host(NAT_AT(arr_8011A8D8, t))), RDL_S(lang_string(0x18)), RDL_END };
+                    RdlArg args[] = { RDL_S(NAT_AT(track_name_strings, t)), RDL_S(lang_string(0x18)), RDL_END };
 
                     pp_text_sprintf(text, FMT_TWO_STRINGS, args);
                     str = text;
                 } else {
-                    str = (const u8 *)nat_map_host(NAT_AT(arr_8011A8D8, t));
+                    str = NAT_AT(track_name_strings, t);
                 }
             }
             draw(vx, ys, str);
@@ -969,10 +970,11 @@ static void note_unlocks_recompute(void)
     const ProfileOwner *owners[4] = { NULL, NULL, NULL, NULL };
     s16 humans = num_humans;
 
-    owners[0] = nat_profile_owner_view(nat_map_n64(note));
+    owners[0] = nat_profile_owner_of((const default_car_t *)note);
     num_humans = 1;
     pp_unl_recompute(owners);
     num_humans = humans;
+    nat_profile_owner_release(owners[0]);
 }
 
 /* flag k (0 .. 18) of the first player's track unlock row */
@@ -1008,7 +1010,7 @@ void pp_fe_records_p11(void)
     for (k = 6; k < 0xD; k++) {
         if (NAT_AT(unlock_cars, 0).car[k] == 0)
             continue;
-        w = wide_line((const u8 *)nat_map_host(NAT_AT(car_name_strings, k)), 0xA0, w, &y);
+        w = wide_line(NAT_AT(car_name_strings, k), 0xA0, w, &y);
     }
     if (y == 0x5A)
         w = wide_line(lang_string(0xF4), 0xA0, w, &y);
@@ -1153,7 +1155,7 @@ void pp_fe_records_p10(void)
         if (k <= 3 || k == 0xE || (k >= 6 && k <= 9))
             continue;
         if (track_flag(k) != 0)
-            w = wide_line((const u8 *)nat_map_host(NAT_AT(arr_8011A8D8, k)), x, w, &y);
+            w = wide_line(NAT_AT(track_name_strings, k), x, w, &y);
         if (!(y < lowest))
             lowest = (s16)y;
     }

@@ -3602,7 +3602,8 @@ extend fe_ovl_track_rows
 #   model), its position +60 / +64 / +68 (members of the generated block)
 
 #   the name of each car (address of its string), the position of the waiting text, the limits and divisors of the screen's draws
-array car_name_strings 0x80110D70 u32 13 fixed
+global car_name_strings 0x80110D70 ptr 13
+ptrglobal car_name_strings u8
 array car_select_wait_pos 0x803B3048 f32 3 fixed
 array car_draw_limits 0x803B97A0 f32 10 fixed
 
@@ -4434,3 +4435,12 @@ ptrfield race_hud_t 8 Blit
 struct XformOwnerRow 48
   xf 0 ptr[12] Xform
 root xform_owner 0x803B9AA0 XformOwnerRow 4 fixed
+# ---- rest6 L12: string tables of the front end screens (pointers to ROM strings) held as pointers
+#   the song names of the audio options screen (the song index selects an entry)
+global song_name_strings 0x80110030 ptr 131
+ptrglobal song_name_strings u8
+#   the track name strings (one pointer per track, 0x8011A8D8)
+global track_name_strings 0x8011A8D8 ptr 19
+ptrglobal track_name_strings u8
+#   the sound listener of a player record (+68): the listener node snd_listener_add made, or -1 (the pointer-only value of native/nat_none.h) when the player has none
+ptrfield PlayerRec 68 heap_800C84FC_320

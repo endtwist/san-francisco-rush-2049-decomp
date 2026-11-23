@@ -41,7 +41,7 @@ void pp_menu_input_sound_updown(s32 arg0);
 void pp_menu_input_sound_play(s32 arg0);
 void pp_set_next_game_state(s32 arg0);
 u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);
-void pp_init_state_begin(const ProfileOwner *owner);
+void init_state_begin(void);   /* modes/init_state_begin.c: the profile of the current player slot */
 
 void fe_track_setup(void);
 void fe_track_frame(void);
@@ -394,7 +394,7 @@ void fe_track_screen(void)
             default:
                 break;
             }
-            pp_init_state_begin(unk_801543D4 < 4 ? nat_profile_owner_view(nat_map_n64(players[unk_801543D4].handle_48)) : NULL);
+            init_state_begin();
             options_to_profile(0);
         }
     } else {

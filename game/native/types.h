@@ -9376,7 +9376,7 @@ struct results_scroll_t {
     s16 position;  /* N64 +0x0 */
 };
 
-/* PlayerRec: 80 bytes native, 76 bytes N64 */
+/* PlayerRec: 88 bytes native, 76 bytes N64 */
 struct PlayerRec {
     union { s32 car; struct { u8 raw_3; u8 raw_2; u8 port; u8 raw_0; }; };  /* N64 +0x0 */
     u32 edge;  /* N64 +0x4 */
@@ -9396,7 +9396,7 @@ struct PlayerRec {
     u32 btn731;  /* N64 +0x3C */
     u16 count;  /* N64 +0x40 */
     u8 active;  /* N64 +0x42 */
-    s32 handle_44;  /* N64 +0x44 */
+    heap_800C84FC_320 *handle_44;  /* N64 +0x44 */
     default_car_t *handle_48;  /* N64 +0x48 */
 };
 
@@ -214114,7 +214114,7 @@ extern s8 sfx_ready[8];
 extern s8 arr_8010FFCC[8];
 extern s32 arr_8010FFD4[19];
 extern f32 arr_80110020[4];
-extern u32 arr_80110030[131];
+extern u8 *song_name_strings[131];
 extern snd_manager_t snd_manager;
 extern u32 cur_song;
 extern snd_sources_t snd_sources;
@@ -214150,7 +214150,7 @@ extern f32 arr_801108C8[5];
 extern CarSpec car_specs[6];
 extern CarSpecPtr car_spec_table[13];
 extern u32 arr_80110D3C[13];
-extern u32 car_name_strings[13];
+extern u8 *car_name_strings[13];
 extern car_type_brake_gain_scale_t car_type_brake_gain_scale[13];
 extern car_type_base_mass_t car_type_base_mass[13];
 extern car_type_spring_base_t car_type_spring_base[14];
@@ -214409,7 +214409,7 @@ extern f32 unk_8011A824;
 extern u32 unk_8011A828;
 extern u32 unk_8011A82C;
 extern tex_anim_table_t tex_anim_table[38];
-extern u32 arr_8011A8D8[19];
+extern u8 *track_name_strings[19];
 extern u32 arr_8011A924[19];
 extern u32 arr_8011A970[9];
 extern VideoNode video_nodes[12];

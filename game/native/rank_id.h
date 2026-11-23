@@ -9,13 +9,14 @@
 #ifndef RANK_ID_H
 #define RANK_ID_H
 #include "native/nat.h"
+#include "native/nat_none.h"
 
 /* an entry that no one owns */
-static inline void *rank_id_none(void) { return nat_map_host(0xFFFFFFFFu); }
+static inline void *rank_id_none(void) { return nat_none_ptr(); }
 /* the id of the name-table row `row` */
 static inline void *rank_id_name_row(s32 row) { return nat_map_host((u32)row); }
 /* the entry is empty */
-static inline int rank_id_is_none(const void *id) { return nat_is_token(id) && nat_map_n64(id) == 0xFFFFFFFFu; }
+static inline int rank_id_is_none(const void *id) { return nat_is_none_ptr(id); }
 /* the row of the name table the entry names when that row is below `limit` (an owner record and an empty entry are none), else -1 */
 static inline s32 rank_id_name_row_below(const void *id, u32 limit)
 {

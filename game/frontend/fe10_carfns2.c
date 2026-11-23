@@ -738,8 +738,8 @@ void fe_car_frame(void)
 
 /* ---- dispatch entries (image A) ------------------------------------------- */
 #define RET0 PPRet r; memset(&r, 0, sizeof r)
-static PPRet t_frame(const PPArg *a) { RET0; (void)a; fe_car_frame(); return r; }
-static PPRet t_model(const PPArg *a)
+static PPRet thunk_frame(const PPArg *a) { RET0; (void)a; fe_car_frame(); return r; }
+static PPRet thunk_model(const PPArg *a)
 {
     RET0;
     f32 pos[3], mat[9];
@@ -752,7 +752,7 @@ static PPRet t_model(const PPArg *a)
     fe_car_model((s16)a[0].v.i, (s16)a[1].v.i, (u8)a[2].v.i, (u8)a[3].v.i, (u8)a[4].v.i, (s16)a[5].v.i, pos, mat, (u8)a[8].v.i);
     return r;
 }
-static PPRet t_snd(const PPArg *a)
+static PPRet thunk_snd(const PPArg *a)
 {
     RET0;
     u32 *out = (u32 *)nat_map_host(a[2].v.i);
@@ -760,15 +760,15 @@ static PPRet t_snd(const PPArg *a)
     r.i = (u32)fe_car_snd_alloc((s16)a[0].v.i, (s16)a[1].v.i, out);
     return r;
 }
-static PPRet t_tint(const PPArg *a) { RET0; fe_car_tint((s32)a[0].v.i); return r; }
-static PPRet t_stats(const PPArg *a) { RET0; fe_car_stats((s32)a[0].v.i); return r; }
-static PPRet t_wheels(const PPArg *a) { RET0; fe_car_wheels((s16)a[0].v.i, (s16)a[1].v.i); return r; }
-static PPRet t_sndrel(const PPArg *a) { RET0; fe_car_snd_release((s32)a[0].v.i); return r; }
-static const PPPortInfo e_frame = { "fe_car_frame", 0x8039EF08u, "", 'v', 32, t_frame, 'A' };
-static const PPPortInfo e_model = { "fe_car_model", 0x80390DCCu, "iiiiiiiii", 'v', 32, t_model, 'A' };
-static const PPPortInfo e_snd = { "fe_car_snd_alloc", 0x80390BC0u, "iii", 'i', 32, t_snd, 'A' };
-static const PPPortInfo e_tint = { "fe_car_tint", 0x8039ED20u, "i", 'v', 32, t_tint, 'A' };
-static const PPPortInfo e_stats = { "fe_car_stats", 0x8039E444u, "i", 'v', 32, t_stats, 'A' };
-static const PPPortInfo e_sndrel = { "fe_car_snd_release", 0x80390D2Cu, "i", 'v', 32, t_sndrel, 'A' };
-static const PPPortInfo e_wheels = { "fe_car_wheels", 0x80390A28u, "ii", 'v', 32, t_wheels, 'A' };
+static PPRet thunk_tint(const PPArg *a) { RET0; fe_car_tint((s32)a[0].v.i); return r; }
+static PPRet thunk_stats(const PPArg *a) { RET0; fe_car_stats((s32)a[0].v.i); return r; }
+static PPRet thunk_wheels(const PPArg *a) { RET0; fe_car_wheels((s16)a[0].v.i, (s16)a[1].v.i); return r; }
+static PPRet thunk_sndrel(const PPArg *a) { RET0; fe_car_snd_release((s32)a[0].v.i); return r; }
+static const PPPortInfo e_frame = { "fe_car_frame", 0x8039EF08u, "", 'v', 32, thunk_frame, 'A' };
+static const PPPortInfo e_model = { "fe_car_model", 0x80390DCCu, "iiiiiiiii", 'v', 32, thunk_model, 'A' };
+static const PPPortInfo e_snd = { "fe_car_snd_alloc", 0x80390BC0u, "iii", 'i', 32, thunk_snd, 'A' };
+static const PPPortInfo e_tint = { "fe_car_tint", 0x8039ED20u, "i", 'v', 32, thunk_tint, 'A' };
+static const PPPortInfo e_stats = { "fe_car_stats", 0x8039E444u, "i", 'v', 32, thunk_stats, 'A' };
+static const PPPortInfo e_sndrel = { "fe_car_snd_release", 0x80390D2Cu, "i", 'v', 32, thunk_sndrel, 'A' };
+static const PPPortInfo e_wheels = { "fe_car_wheels", 0x80390A28u, "ii", 'v', 32, thunk_wheels, 'A' };
 const PPPortInfo *const fe10_carfns2_entries[] = { &e_frame, &e_model, &e_snd, &e_tint, &e_stats, &e_wheels, &e_sndrel, NULL };

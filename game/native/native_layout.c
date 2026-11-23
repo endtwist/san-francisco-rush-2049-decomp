@@ -1511,7 +1511,7 @@ s8 sfx_ready[8];
 s8 arr_8010FFCC[8];
 s32 arr_8010FFD4[19];
 f32 arr_80110020[4];
-u32 arr_80110030[131];
+u8 *song_name_strings[131];
 snd_manager_t snd_manager;
 u32 cur_song;
 snd_sources_t snd_sources;
@@ -1547,7 +1547,7 @@ f32 arr_801108C8[5];
 CarSpec car_specs[6];
 CarSpecPtr car_spec_table[13];
 u32 arr_80110D3C[13];
-u32 car_name_strings[13];
+u8 *car_name_strings[13];
 car_type_brake_gain_scale_t car_type_brake_gain_scale[13];
 car_type_base_mass_t car_type_base_mass[13];
 car_type_spring_base_t car_type_spring_base[14];
@@ -1806,7 +1806,7 @@ f32 unk_8011A824;
 u32 unk_8011A828;
 u32 unk_8011A82C;
 tex_anim_table_t tex_anim_table[38];
-u32 arr_8011A8D8[19];
+u8 *track_name_strings[19];
 u32 arr_8011A924[19];
 u32 arr_8011A970[9];
 VideoNode video_nodes[12];
@@ -14637,7 +14637,7 @@ _Static_assert(offsetof(arr_80149DD8_t, unk_3) == 2, "arr_80149DD8_t.unk_3");
 _Static_assert(offsetof(arr_80149DD8_t, unk_4) == 3, "arr_80149DD8_t.unk_4");
 _Static_assert(sizeof(results_scroll_t) == 2, "results_scroll_t size");
 _Static_assert(offsetof(results_scroll_t, position) == 0, "results_scroll_t.position");
-_Static_assert(sizeof(PlayerRec) == 80, "PlayerRec size");
+_Static_assert(sizeof(PlayerRec) == 88, "PlayerRec size");
 _Static_assert(offsetof(PlayerRec, car) == 0, "PlayerRec.car");
 _Static_assert(offsetof(PlayerRec, edge) == 4, "PlayerRec.edge");
 _Static_assert(offsetof(PlayerRec, cur) == 8, "PlayerRec.cur");
@@ -14656,8 +14656,8 @@ _Static_assert(offsetof(PlayerRec, unk_38) == 56, "PlayerRec.unk_38");
 _Static_assert(offsetof(PlayerRec, btn731) == 60, "PlayerRec.btn731");
 _Static_assert(offsetof(PlayerRec, count) == 64, "PlayerRec.count");
 _Static_assert(offsetof(PlayerRec, active) == 66, "PlayerRec.active");
-_Static_assert(offsetof(PlayerRec, handle_44) == 68, "PlayerRec.handle_44");
-_Static_assert(offsetof(PlayerRec, handle_48) == 72, "PlayerRec.handle_48");
+_Static_assert(offsetof(PlayerRec, handle_44) == 72, "PlayerRec.handle_44");
+_Static_assert(offsetof(PlayerRec, handle_48) == 80, "PlayerRec.handle_48");
 _Static_assert(sizeof(Car) == 2072, "Car size");
 _Static_assert(offsetof(Car, tires) == 0, "Car.tires");
 _Static_assert(offsetof(Car, params) == 8, "Car.params");
@@ -231351,7 +231351,7 @@ const NatMember nat_members[] = {
     { 60, offsetof(PlayerRec, btn731), 1, 4, 5, 4, -1, "btn731" },
     { 64, offsetof(PlayerRec, count), 1, 2, 3, 2, -1, "count" },
     { 66, offsetof(PlayerRec, active), 1, 1, 1, 1, -1, "active" },
-    { 68, offsetof(PlayerRec, handle_44), 1, 4, 4, 4, -1, "handle_44" },
+    { 68, offsetof(PlayerRec, handle_44), 1, 4, 10, 4, 2378, "handle_44" },
     { 72, offsetof(PlayerRec, handle_48), 1, 4, 10, 4, 373, "handle_48" },
     { 0, offsetof(Car, tires), 1, 4, 10, 4, 2440, "tires" },
     { 4, offsetof(Car, params), 1, 4, 10, 4, 2442, "params" },
@@ -448560,7 +448560,7 @@ const NatRoot nat_roots[] = {
     { "arr_8010FFCC", (void *)arr_8010FFCC, 0x8010FFCCu, 8, 1, 1, -1, 0, 1 },
     { "arr_8010FFD4", (void *)arr_8010FFD4, 0x8010FFD4u, 19, 4, 4, -1, 4, 4 },
     { "arr_80110020", (void *)arr_80110020, 0x80110020u, 4, 4, 4, -1, 8, 4 },
-    { "arr_80110030", (void *)arr_80110030, 0x80110030u, 131, 4, 4, -1, 5, 4 },
+    { "song_name_strings", (void *)song_name_strings, 0x80110030u, 131, 4, sizeof(void *), -1, 10, 4 },
     { "snd_manager", (void *)&snd_manager, 0x8011023Cu, 1, 73, sizeof(snd_manager_t), 84, 0, 0 },
     { "cur_song", (void *)&cur_song, 0x80110240u, 1, 4, 4, -1, 5, 4 },
     { "snd_sources", (void *)&snd_sources, 0x80110244u, 1, 36, sizeof(snd_sources_t), 86, 0, 0 },
@@ -448596,7 +448596,7 @@ const NatRoot nat_roots[] = {
     { "car_specs", (void *)car_specs, 0x801108D0u, 6, 180, sizeof(CarSpec), 2440, 0, 0 },
     { "car_spec_table", (void *)car_spec_table, 0x80110D08u, 13, 4, sizeof(CarSpecPtr), 2457, 0, 0 },
     { "arr_80110D3C", (void *)arr_80110D3C, 0x80110D3Cu, 13, 4, 4, -1, 5, 4 },
-    { "car_name_strings", (void *)car_name_strings, 0x80110D70u, 13, 4, 4, -1, 5, 4 },
+    { "car_name_strings", (void *)car_name_strings, 0x80110D70u, 13, 4, sizeof(void *), -1, 10, 4 },
     { "car_type_brake_gain_scale", (void *)car_type_brake_gain_scale, 0x80110DA4u, 13, 4, sizeof(car_type_brake_gain_scale_t), 108, 0, 0 },
     { "car_type_base_mass", (void *)car_type_base_mass, 0x80110DD8u, 13, 4, sizeof(car_type_base_mass_t), 109, 0, 0 },
     { "car_type_spring_base", (void *)car_type_spring_base, 0x80110E0Cu, 14, 4, sizeof(car_type_spring_base_t), 110, 0, 0 },
@@ -448855,7 +448855,7 @@ const NatRoot nat_roots[] = {
     { "unk_8011A828", (void *)&unk_8011A828, 0x8011A828u, 1, 4, 4, -1, 5, 4 },
     { "unk_8011A82C", (void *)&unk_8011A82C, 0x8011A82Cu, 1, 4, 4, -1, 5, 4 },
     { "tex_anim_table", (void *)tex_anim_table, 0x8011A840u, 38, 4, sizeof(tex_anim_table_t), 212, 0, 0 },
-    { "arr_8011A8D8", (void *)arr_8011A8D8, 0x8011A8D8u, 19, 4, 4, -1, 5, 4 },
+    { "track_name_strings", (void *)track_name_strings, 0x8011A8D8u, 19, 4, sizeof(void *), -1, 10, 4 },
     { "arr_8011A924", (void *)arr_8011A924, 0x8011A924u, 19, 4, 4, -1, 5, 4 },
     { "arr_8011A970", (void *)arr_8011A970, 0x8011A970u, 9, 4, 4, -1, 5, 4 },
     { "video_nodes", (void *)video_nodes, 0x8011A994u, 12, 64, sizeof(VideoNode), 2515, 0, 0 },
