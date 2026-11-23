@@ -10,7 +10,7 @@
  * ROM: 0x800C46D0 (1484 bytes)
  *
  * Native: the route and road tables are typed views the thunk gathers (RoadPointV lists, RoadView, native/nat_track_b6.h); the matrix is a
- * native f32[9]; the probe is trk_surface_probe_at on the locals, the other callees are direct calls on native vectors.
+ * native f32[9]; the probe is trk_surface_probe_poly on the locals, the other callees are direct calls on native vectors.
  */
 #include "pp_rt.h"
 #include "native/nat_idx.h"
@@ -25,7 +25,7 @@
 #define ROUTE_PTS_N 816     /* the 6-byte points of the route block (4,896 bytes) */
 
 f32 race_vec_normalize(f32 v[3]);
-s32 trk_surface_probe_at(f32 pos[3], f32 out[3], f32 mat[9]);
+const CollPoly *trk_surface_probe_poly(f32 pos[3], f32 out[3], f32 mat[9]);
 void pp_matrix_heading(const f32 *m, f32 *out);
 void mat3_rot02(f32 sine, f32 cosine, f32 (*m)[3]);
 f32 asin_acos_kernel(f32 x, s32 flag);
@@ -102,7 +102,7 @@ void car_orient_on_path(s32 mode, s32 idx, s32 path, f32 (*m)[3], const RoadPoin
         dir[2] = (f32)p1->z - v0[2];
     }
     race_vec_normalize(dir);
-    if (trk_surface_probe_at(v0, probe, &m[0][0]) != 0) {
+    if (trk_surface_probe_poly(v0, probe, &m[0][0]) != NULL) {
         ang = asin_acos_kernel(dir[0], 0);
         if (dir[2] < 0.0f)
             ang = unk_80123F84 - ang;

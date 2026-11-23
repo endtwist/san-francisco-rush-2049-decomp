@@ -31,7 +31,7 @@ void pp_venue_placements_spawn(void);   /* audio/venue_placements_spawn.c */
 /* the first word of each of the four name tables inside arr_8011AF90 */
 enum { NAMES_SCENE = 39, NAMES_PROPS = 19, NAMES_SIGNS = 27, NAMES_TRACK = 98 };
 
-/* the name k of the table that starts at word `first` of arr_8011AF90 */
+/* the name k of the table that starts at word `first` of arr_8011AF90 (an index into the array, not an address) */
 static const u8 *name_string(s32 first, s32 k)
 {
     return (const u8 *)nat_map_host(arr_8011AF90[NAT_IDX(first + k, 248)]);

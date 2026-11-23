@@ -18,7 +18,7 @@
 #include "native/nat_str.h"
 #include "render/rdl_text.h"
 
-void mat3_copy(const f32 *src, f32 *dst);                                            /* math/mat3_copy.c */
+void (mat3_copy)(const f32 *src, f32 *dst);                                          /* math/mat3_copy.c */
 void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);                        /* math/mat3_mul_vec3.c: out = the rows of mat applied to vec */
 void vec3_mul_mat3(const f32 *vec, f32 *out, const f32 *mat);                        /* math/vec3_mul_mat3.c */
 void mat3_rotate_x(f32 angle, f32 (*uv)[3]);                                         /* math/mat3_rotate_x.c */
@@ -28,7 +28,7 @@ void mat3_scale(const f32 (*src)[3], f32 (*dst)[3], f32 scale);                 
 f32 pp_atan2f(f32 y, f32 x);                                                         /* math/atan2f.c */
 f32 pp_rand_float_max(f32 max);                                                      /* math/rand_float_max.c */
 u32 world_raycast_at(const f32 start[3], f32 end[3], f32 mat[9], f32 radius, s32 snap, s32 skipType);   /* track/world_raycast.c */
-s32 trk_surface_probe_at(f32 pos[3], f32 out[3], f32 mat[9]);                        /* camera/trk_surface_probe.c */
+const CollPoly *trk_surface_probe_poly(f32 pos[3], f32 out[3], f32 mat[9]);                        /* camera/trk_surface_probe.c */
 void pp_blast_effect_spawn(const void *src, s32 attach, f32 level, s32 cue);         /* save/blast_effect_spawn.c */
 s32 voice_play_3d_checked(const f32 *pos, s32 second, f32 x, f32 y, f32 z, f32 scalar, s32 index, s32 mode, s32 flags, u8 final);   /* camera/voice_play_3d_checked.c */
 s32 pp_venue_object_spawn_node(AnimScene *scene, ModelNode *model, s16 parent, const f32 *pos, s8 index, s32 place, s32 other);   /* physics/venue_object_spawn_node.c */
