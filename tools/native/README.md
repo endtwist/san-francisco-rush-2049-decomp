@@ -31,10 +31,11 @@ of every normal build; `pp_registry.o` is byte-identical to the one before) and 
 
 1. rebuilds the image the call saw (touched words at their entry values, zero elsewhere) and has the state module turn
    it into native state;
-2. runs the function through its registry thunk with the recorded arguments. Calls it makes are not run: each is checked
-   against the next recorded call (address, every argument; a shadow-stack address only has to be a stack address; the words
-   the callee read must hold the values it saw) and answered with the recorded return value, and the words that callee
-   changed are applied to the state;
+2. runs the function through its registry thunk with the recorded arguments. Callees: one mechanism for the whole harness, the
+   real callees (below). The calls the code makes are logged by ROM address and compared with the recorded sequence; a call
+   that still goes through the registry (a callee not converted yet) is checked against the next recorded call (address,
+   every argument; a shadow-stack address only has to be a stack address; the words the callee read must hold the values it
+   saw) and answered with the recorded return value, and the words that callee changed are applied to the state;
 3. turns the native state back into an image and compares: return value, every touched word at its exit value, no
    other word changed ("stray write"), and every recorded call made, in order. The state module alone must also
    reproduce the image (a `SERIALIZER` failure is the module's, not the function's).
@@ -46,6 +47,42 @@ Each case runs in a forked child with a time limit, so a crash or a loop is a fa
 function passed every case. Cases that repeat another (same arguments, entry words and callee log) are counted once.
 Recordings derive from the ROM: they are never committed (`*.dcc` is in `.gitignore`); by default they live in
 `$TMPDIR/native-cases` (`DC_CASES` or `--cases` to move them).
+
+## Callees: the real callees (one mechanism)
+
+A converted function calls its callees by their C names. The harness does not replay them; it runs them. `dc.py`
+
+1. takes the callee addresses of the recorded call log (the ROM address is the recording key),
+2. maps each to its C symbol (`callee_interfaces.tsv`, the level table `tools/coverage/data/levels.tsv`, `runtime/manifest.tsv`, the
+   identifiers after `ROM: 0xADDR` in the header of the defining file, and their `nat_` / `pp_` forms), keeps the symbols the
+   compiled source references (`nm -u`), and compiles that source with each of them renamed (`-Dsym(...)=dc_wrap_sym(__VA_ARGS__)`);
+3. generates the trampolines `dc_wrap_<sym>` (arm64 and x86-64): each reports the call (`dc_callee_enter(rom address)`, harness/dc_main.c),
+   runs the real callee from the linked production library with the same arguments and result, and reports the return;
+4. compares the logged sequence with the recorded one: address and order. The arguments of a direct call are native objects, so
+   they are not compared here; what the callee did to the state is the callee's own and is compared at the end of the case with
+   the recorded exit words, and the callee has its own `diffcheck`.
+
+Recorded callees that nothing was wrapped for (inlined, a macro, called through a pointer, or called directly in the original as well, so
+never recorded) are left out of the comparison (`--direct` of dc_main). Registry calls the real callees make are run for real when the
+harness has their entry and fail the case otherwise.
+
+Link: no flag is given by hand. The harness links the production library (`--lib PATH`, `$DC_LIB`, `$GC_BUILD_DIR`, else it builds one into
+`<build>/prod` with `make -C game/runtime lib`, once, minutes; `--rebuild-lib` builds it again), then adds, for every undefined symbol of
+the link, the file of the tree that defines it (functions, registry entries `PPPortInfo`, globals; game/native first, game/core last), and
+caches the set per target in `<build>/<tag>/linkneeds.json`. `--extra FILE` still adds a file.
+
+Reference tree (`--perturb`): the merge base with `main` (`--ref-rev REV`, default), or `--ref-tree DIR`. The merge base has no recorder: the
+export gets the recorder commits (`RECORDER_COMMITS` in dc.py: `game/runtime`) applied. Unconverted hand ports that a built-in table
+registers (`pak_dirty_next`, `pak_note_flush`, ...) keep their entry in `static const PPPortInfo e_x` of their file: the harness includes
+that file into its glue unit and reaches the entry by symbol. `tools/playable/run` links `physics_host.c` and `physics/helpers.c` for a
+pre-switch tree. A perturbed variant is kept only when the reference ran without a fault and without touching the exception vector page
+(`0x80000000..0x800003FF`, written through a null-derived address) beyond what the seed case touched: such a variant is outside the function's
+domain and the native code cannot write through a null pointer. `-t SEC` is the time limit of one case, not a thread count; `-j` runs functions
+in parallel.
+
+`core_tests.sh` builds and runs ser_test, nested_test, tree_test, heap_test, res_test, platform_test, codec_check and sample_test; the compiler and
+linker output is shown on a failure; `BUILD_ONLY=1` builds them without running. The reference files of heap_test / platform_test are the merge
+base's, with the merge base's `rom_calls.h`.
 
 ## The native state module (`harness/dc_iface.h`)
 

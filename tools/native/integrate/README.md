@@ -9,8 +9,8 @@ Work directory `/tmp/native-r4-int/w` (edit the paths at the top of a script to 
    `tg_entries.py` (the `r2u6_*` modules that name an entry per function), the generator modules of `tools/native/targeted` by their own usage
    (`b2_cases.py`, `u3_cases.py`, `frontend1_cases.py` write into `<cases>/targeted`; `b1_cases.py`, `u2_cases.py`, `u5_cases.py` and `b8_cases.py`
    write seeds that the reference records with `DC_PERTURB_EXACT=1 ... --perturb 1`; `r1_B3_synth/synth*.py` with `SYNTH_OUT=<cases>/synth`).
-4. `dcdrive.py OUTDIR [--skips FILE] [-j N]` -- one `diffcheck` per function; an undefined symbol is resolved to the game file that defines it and
-   linked with `--extra`. `--perturb K --mutate DIR` adds perturbation and a mutation run whose archive goes to `DIR/<addr>/`; `mergemut.py DIR...`
+4. `dcdrive.py OUTDIR [--skips FILE] [-j N]` -- one `diffcheck` per function; `dc.py` links by itself (the production library, and the file that defines each
+   undefined symbol: tools/native/README.md, "Callees"), no `--extra` per function. `--perturb K --mutate DIR` adds perturbation and a mutation run whose archive goes to `DIR/<addr>/`; `mergemut.py DIR...`
    merges those into `tools/port/data/mutation` (each entry into the file that holds the function). `mkskips.py` builds `skips.tsv` from the
    lanes' skip lists; `tools/native/evidence/r2-integration-skips.tsv` lists the hashes added by the integration.
 5. `combine.py` -- `dc_final.json` of the last result per function; `tools/native/converted_status.py dc_final.json` writes `converted.tsv`.

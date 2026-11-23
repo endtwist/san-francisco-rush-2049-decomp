@@ -9,15 +9,23 @@ passed every case.
 
   --tree DIR      the game tree to take the code from: `game` (default), or a scratch copy of it (a path)
   --cases DIR     recorded calls (tools/native/record_calls.py); default $DC_CASES, else $TMPDIR/native-cases
-  --state FILE    native state module (C file, repeatable; dc_iface.h). Default: harness/state_identity.c, where the
-                  native state is the image itself (runs the existing ports; the baseline of the harness)
+  --state FILE    native state module (C file, repeatable; dc_iface.h). Default: harness/state_native.c on the switched tree
+                  (game/native/native_ser.c exists); harness/state_identity.c, where the native state is the image itself
+                  (runs the existing ports; the baseline of the harness), on a tree from before the switch or with --identity
   --src FILE      compile this file (tree-relative or absolute, repeatable) instead of the one the registry names
   --extra FILE    one more C file to compile in (repeatable), --cflags "..." extra compiler flags, -I DIR
-  --lib [PATH]    link the production library after everything else for helpers the code calls directly
-                  (default: $DC_LIB, else $GC_BUILD_DIR/ported/libgamecore_ported.a when it exists)
+  --lib [PATH]    the production library the code's direct callees run from (default: $DC_LIB, else
+                  $GC_BUILD_DIR/ported/libgamecore_ported.a, else <build>/prod/ported/libgamecore_ported.a, built once with
+                  make -C <tree>/runtime lib on the switched tree: minutes). --rebuild-lib builds it again.
+                  Callees: ONE mechanism. The code under test is compiled with the callees named by the recorded call log
+                  renamed to trampolines that log the call by ROM address and run the real callee from this library; the logged
+                  sequence is compared with the recorded one (harness/dc_main.c). What else the code needs to link (the kernel
+                  game/native/nat_platform.c, game/core/os_shim.c, the pa_* files, shim tables, ...) is found from the undefined
+                  symbols of the link and cached per target: no --extra needed.
   --build DIR     build directory (default $DC_BUILD, else $TMPDIR/native-diffcheck-build)
   -j N            check N functions at once (several targets)
-  -v              list every case, -x stop at the first failing case, -t SEC per-case time limit (default 20)
+  -v              list every case, -x stop at the first failing case, -t SEC the time limit of ONE case (default 20; not a
+                  thread count: use -j for parallel functions)
   --json FILE     write the per-function results as JSON
 
 Perturbed cases (the recorded calls alone rarely pin every branch):
@@ -37,7 +45,7 @@ Mutation (a converted function keeps V3 only if the cases kill its mutants):
   --archive-dir D with --archive: use D instead of tools/port/data/mutation (for trying it out)
   --out FILE      write the mutation result JSON (default <build>/mutation.json)
 """
-import argparse, concurrent.futures as cf, glob, hashlib, json, os, re, subprocess, sys, threading, time
+import argparse, concurrent.futures as cf, glob, hashlib, json, os, platform, re, shutil, struct, subprocess, sys, threading, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '../..'))
@@ -72,6 +80,19 @@ class NoSource(Exception):
     pass
 
 
+def info_def(path, addr, text=None):
+    """the registry entry of ROM address `addr` defined in `path` (`[static] [const] PPPortInfo <sym> = { "name", 0xADDR ...`): (symbol, is_static)
+    or None. A static entry (an unconverted hand port of the reference tree: static const PPPortInfo e_x in its file) is reached by symbol: the
+    harness includes the file into its glue unit."""
+    if text is None:
+        try:
+            text = open(path, errors='replace').read()
+        except OSError:
+            return None
+    m = re.search(r'(static\s+)?(?:const\s+)?PPPortInfo\s+(\w+)\s*=\s*\{\s*"[^"]*"\s*,\s*0x%08X' % addr, text, re.I)
+    return (m.group(2), bool(m.group(1))) if m else None
+
+
 class Target:
     def __init__(self, addr, name):
         self.addr, self.name = addr, name
@@ -80,6 +101,7 @@ class Target:
         self.adapter = None      # hand adapter file and key (hand ports)
         self.key = None
         self.origin = None
+        self.static_inc = None   # a file whose static registry entry is the target's: included into the glue unit instead of linked
 
     def __repr__(self):
         return '%s 0x%08X' % (self.name, self.addr)
@@ -104,6 +126,12 @@ class Index:
                 if len(t) >= 7 and t[0].startswith('0x'):
                     self.manifest[int(t[0], 16)] = dict(name=t[1], origin=t[4], src=t[6])
         self._rom = None
+        self._alias = {}
+
+    def rom_aliases(self):
+        """ROM address -> identifiers that follow `ROM: 0xADDR` in a source header (the function's name, an alias)"""
+        self.rom_index()
+        return self._alias
 
     def rom_index(self):
         """ROM address -> source files whose header names it"""
@@ -119,8 +147,11 @@ class Index:
                         head = open(p, errors='replace').read(6000)
                     except OSError:
                         continue
-                    for m in re.finditer(r'ROM:\s*0x([0-9A-Fa-f]{8})', head):
+                    for m in re.finditer(r'ROM:\s*0x([0-9A-Fa-f]{8})([^\n]*)', head):
                         self._rom.setdefault(int(m.group(1), 16), []).append(p)
+                        for ident in re.findall(r'\b([A-Za-z_]\w{3,})\b', m.group(2)):
+                            if ident not in ('bytes', 'none', 'size', 'alias', 'ROM'):
+                                self._alias.setdefault(int(m.group(1), 16), set()).add(ident)
                     # an adapter lane file (hand_<key>_register) holds the addresses it registers in its PPPortInfo rows, not
                     # always in a `ROM:` header line (crash10_adapters.c: `ROM: none`)
                     if f.endswith('_adapters.c') and f not in ('hand_adapters.c', 'boot_adapters.c'):
@@ -146,10 +177,9 @@ class Index:
             if os.path.basename(reg) in ('boot_adapters.c', 'hand_adapters.c') or not re.search(r'hand_\w+_register', open(reg, errors='replace').read() if os.path.exists(reg) else ''):
                 # a built-in table: the harness has a registry entry only where the port has been converted (its own file holds
                 # pp_info_<name> for this address)
-                own = [f for f in files if not f.endswith('_adapters.c') and os.path.exists(f)
-                       and re.search(r'PPPortInfo\s+pp_info_\w+\s*=\s*\{\s*"[^"]*"\s*,\s*0x%08X' % addr, open(f, errors='replace').read(), re.I)]
+                own = [f for f in files if not f.endswith('_adapters.c') and os.path.exists(f) and info_def(f, addr)]
                 if not own:
-                    raise NoSource('0x%08X (%s): the recording ran the hand port registered by %s, a built-in table; the harness has no registry entry for it' % (addr, name, hand_src))
+                    raise NoSource('0x%08X (%s): the recording ran the hand port registered by %s, a built-in table, and no source file of %s defines a registry entry (PPPortInfo, static or not) for the address' % (addr, name, hand_src, self.tree))
                 files = own
             else:
                 files = [reg] + [f for f in files if f != reg and not f.endswith('_adapters.c')]
@@ -177,25 +207,29 @@ class Index:
             # a converted hand port keeps its registry entry (pp_info_<name>, thunk) in its own file: the adapter table of its
             # lane lists that symbol, or (a port of a built-in table) the entry is the harness's only registry entry for it
             txt = open(t.src, errors='replace').read()
-            mm = re.search(r'PPPortInfo\s+(pp_info_\w+)\s*=\s*\{\s*"[^"]*"\s*,\s*0x%08X' % addr, txt, re.I)
-            if mm:
+            mm = info_def(t.src, addr, txt)
+            if mm and mm[1]:            # a static entry: reached by symbol from the glue unit that includes the file
+                t.info, t.static_inc = mm[0], t.src
+            elif mm:
                 for dp, dn, fn in os.walk(self.tree):
                     dn[:] = [d for d in dn if d not in ('tests', 'test', 'fixtures')]
                     for f in fn:
                         if f.endswith('_adapters.c') and f not in ('hand_adapters.c', 'boot_adapters.c'):
                             ap = os.path.join(dp, f)
                             body = open(ap, errors='replace').read()
-                            if re.search(r'hand_\w+_register', body) and re.search(r'\b%s\b' % mm.group(1), body):
+                            if re.search(r'hand_\w+_register', body) and re.search(r'\b%s\b' % mm[0], body):
                                 t.adapter, t.key = ap, re.sub(r'_adapters\.c$', '', f)
                 if not t.adapter:
-                    t.info = mm.group(1)
+                    t.info = mm[0]
         if t.origin == 'h' and not t.adapter and not t.info:
             raise NoSource('0x%08X (%s): a hand port with no *_adapters.c file (registered by a built-in table: boot_adapters.c, hand_adapters.c); the harness has no registry entry for it' % (addr, name))
         if t.src and t.origin != 'h':
             txt = open(t.src, errors='replace').read()
-            mm = re.search(r'PPPortInfo\s+(pp_info_\w+)\s*=\s*\{\s*"[^"]*"\s*,\s*0x%08X' % addr, txt, re.I)
+            mm = info_def(t.src, addr, txt)
             if mm:
-                t.info = mm.group(1)
+                t.info = mm[0]
+                if mm[1]:
+                    t.static_inc = t.src
             elif m:
                 t.info = 'pp_info_' + m['name']
         return t
@@ -236,18 +270,24 @@ class Build:
         self.tag = hashlib.sha1((tree + '|' + ' '.join(self.flags)).encode()).hexdigest()[:8]
         self.dir = os.path.join(self.root, self.tag)
         os.makedirs(self.dir, exist_ok=True)
+        self.wrap, self.wrap_srcs, self.wrap_flags, self.wrap_obj = {}, set(), [], None   # real callees, traced by symbol (enable_wrap)
 
     _lock = threading.Lock()
     _plocks = {}
     _syms = None
     _funcs = None
 
-    def func_src(self, name):
-        """the one non-test source of the tree that defines the function `name` at the start of a line"""
+    def sym_src(self, sym):
+        """the source of the tree that defines the symbol `sym` (a function, a registry entry `PPPortInfo sym = ...` or a global variable at the start
+        of a line), for the link: the files a function under test needs besides the production library are found from the undefined symbols of the
+        link, not given by hand. Several definitions: the platform code (game/native) first, then anything but the host core (game/core), then by path."""
         if Build._funcs is None or Build._funcs[0] != self.tree:
             m = {}
+            fdef = re.compile(r'(?m)^(?!static)[A-Za-z_][\w \t\*]*[ \t\*](\w+)\([^;{}]*\)\s*\{')
+            idef = re.compile(r'(?m)^(?:const\s+)?PPPortInfo\s+(\w+)\s*=')
+            gdef = re.compile(r'(?m)^(?!static|extern|typedef|return|else|#)(?:const\s+|volatile\s+)*[A-Za-z_][\w \t\*]*?[ \t\*](\w+)(?:\[[^\]]*\])*\s*(?:=|;)')
             for dp, dn, fn in os.walk(self.tree):
-                dn[:] = [d for d in dn if d not in ('tests', 'test', 'fixtures', 'native')]
+                dn[:] = [d for d in dn if d not in ('tests', 'test', 'fixtures', 'proof')]
                 for f in fn:
                     if f.endswith('.c'):
                         p = os.path.join(dp, f)
@@ -255,11 +295,16 @@ class Build:
                             body = open(p, errors='replace').read()
                         except OSError:
                             continue
-                        for mm in re.finditer(r'(?m)^(?!static)[A-Za-z_][\w \t\*]*[ \t\*](\w+)\([^;{}]*\)\s*\{', body):
-                            m.setdefault(mm.group(1), []).append(p)
+                        for rx in (fdef, idef, gdef):
+                            for mm in rx.finditer(body):
+                                if p not in m.setdefault(mm.group(1), []):
+                                    m[mm.group(1)].append(p)
             Build._funcs = (self.tree, m)
-        c = Build._funcs[1].get(name, [])
-        return c[0] if len(c) == 1 else None
+        c = Build._funcs[1].get(sym, [])
+        if not c:
+            return None
+        rank = lambda q: (0 if '/native/' in q else (2 if '/core/' in q else 1), q)
+        return sorted(c, key=rank)[0]
 
     def info_src(self, sym):
         """the source file of the tree that defines the registry entry `sym` (PPPortInfo pp_info_<name> = ...)"""
@@ -287,8 +332,11 @@ class Build:
 
     def _obj(self, src, extra=(), tag=''):
         base = re.sub(r'[^A-Za-z0-9_.]', '_', os.path.relpath(src, '/')) + tag
-        o = os.path.join(self.dir, base + '.o')
         fl = self.flags + ['-I', os.path.dirname(src)] + list(extra)
+        if self.wrap_flags and src in self.wrap_srcs:       # the callees of the function under test are renamed to their trampolines
+            fl += self.wrap_flags
+            base += '.w' + hashlib.sha1(' '.join(self.wrap_flags).encode()).hexdigest()[:8]
+        o = os.path.join(self.dir, base + '.o')
         key = hashlib.sha1(' '.join(fl).encode()).hexdigest()
         kf = o + '.key'
         ok = os.path.exists(o) and os.path.getmtime(o) >= os.path.getmtime(src) and os.path.exists(kf) and open(kf).read() == key
@@ -320,7 +368,9 @@ class Build:
         L = ['#include "pp_rt.h"', 'const PPPortInfo *const pp_registry[] = { 0 };', 'const int pp_registry_count = 0;']
         reg, keys = [], []
         for t in targets:
-            if t.info:
+            if t.static_inc:      # a static entry: the file is part of this unit (exe() does not compile it again)
+                L.append('#include "%s"' % t.static_inc); reg.append('&%s' % t.info)
+            elif t.info:
                 L.append('extern const PPPortInfo %s;' % t.info); reg.append('&%s' % t.info)
             elif t.key and t.key not in keys:
                 keys.append(t.key)
@@ -352,16 +402,170 @@ class Build:
             open(p, 'w').write('\n'.join(L) + '\n')
         return p
 
+    def native_state(self):
+        """1 when the state module is a native one (the tree is the switched tree, or --state names one): the code under test is native code"""
+        a = self.a
+        return bool(a.state) or (not a.identity and os.path.exists(os.path.join(self.tree, 'native/native_ser.c')))
+
+    def states(self):
+        a = self.a
+        if a.state:
+            return a.state
+        return [os.path.join(HARN, 'state_native.c' if self.native_state() else 'state_identity.c')]
+
+    _libs = {}
+
+    def lib_path(self):
+        """the production library the code under test links its direct callees from: --lib PATH, $DC_LIB, $GC_BUILD_DIR/ported/libgamecore_ported.a, else
+        <build>/prod/ported/libgamecore_ported.a, built once (make -C <tree>/runtime lib, minutes) when the tree is the switched tree. A tree from before
+        the switch (the reference) has no library: its callees are registry calls."""
+        a = self.a
+        if a.lib is False:
+            return None
+        if a.lib not in (None, True):
+            return a.lib
+        cand = [os.environ.get('DC_LIB'), os.path.join(os.environ.get('GC_BUILD_DIR', ''), 'ported/libgamecore_ported.a'),
+                os.path.join(self.root, 'prod/ported/libgamecore_ported.a')]
+        found = next((c for c in cand if c and os.path.exists(c)), None)
+        if found and not a.rebuild_lib:
+            return found
+        if not (a.lib is True or a.rebuild_lib or os.path.exists(os.path.join(self.tree, 'native/native_ser.c'))):
+            return None
+        d = os.path.join(self.root, 'prod')
+        lib = os.path.join(d, 'ported/libgamecore_ported.a')
+        with Build._lock:
+            lk = Build._libs.setdefault(lib, threading.Lock())
+        with lk:
+            if not os.path.exists(lib) or a.rebuild_lib:
+                import fcntl
+                os.makedirs(d, exist_ok=True)
+                with open(os.path.join(d, '.lock'), 'w') as lf:
+                    fcntl.flock(lf, fcntl.LOCK_EX)
+                    if not os.path.exists(lib) or a.rebuild_lib:
+                        sys.stderr.write('diffcheck: building the production library into %s (once; minutes)\n' % d)
+                        r = sh(['make', '-s', '-j2', '-C', os.path.join(self.tree, 'runtime'), 'lib', 'GC_BUILD_DIR=' + d])
+                        if r.returncode or not os.path.exists(lib):
+                            die('the production library build failed:\n%s' % (r.stdout + r.stderr)[-3000:], 1)
+                    a.rebuild_lib = False
+        return lib
+
+    def enable_wrap(self, srcs, files, idx):
+        """the callee mechanism of the harness (see the header of harness/dc_main.c): the direct callees of the function under test run for real,
+        from the linked production library, and are logged by their ROM address. Every callee symbol that the recorded call log names (ROM address
+        -> C symbol: tools/native/callee_interfaces.tsv, the level table, the manifest, the `ROM:` header line of the defining file) and that the
+        compiled source references is renamed, in that source only, to a trampoline (dc_wrap_<symbol>, generated here) that reports the call and runs
+        the real callee. Returns the recorded callee addresses nothing was wrapped for (inlined, a macro, or not a direct call): the harness leaves
+        those recorded calls out of the comparison."""
+        self.wrap, self.wrap_srcs, self.wrap_flags, self.wrap_obj = {}, set(), [], None
+        addrs = recorded_callees(files)
+        if not addrs or not self.native_state():
+            return []
+        und = set()
+        for s_ in srcs:
+            und |= obj_undefined(self.obj(s_))
+        wrap = {sy: ad for sy, ad in callee_symbols(idx, addrs).items() if sy in und}
+        if wrap:
+            self.wrap, self.wrap_srcs = wrap, set(srcs)
+            self.wrap_flags = ['-D%s(...)=dc_wrap_%s(__VA_ARGS__)' % (sy, sy) for sy in sorted(wrap)]
+            seen = set()
+            for s_ in srcs:
+                seen |= obj_undefined(self.obj(s_))
+            for sy in list(wrap):        # a header that defines the name as a macro after the command line leaves the call unwrapped
+                if 'dc_wrap_' + sy not in seen:
+                    del wrap[sy]
+            self.wrap_obj = self.tramp_obj(wrap) if wrap else None
+        return sorted(set(addrs) - set(wrap.values()))
+
+    def tramp_obj(self, wrap):
+        """the trampolines: for every wrapped callee, dc_wrap_<callee> saves the argument registers, calls dc_callee_enter(rom address), calls the
+        real callee with the same arguments (16 words of the caller's stack arguments are passed on), calls dc_callee_leave() and returns the
+        callee's result (integer and float result registers). arm64 and x86-64, Mach-O and ELF."""
+        arch = platform.machine().lower()
+        u = '_' if sys.platform == 'darwin' else ''
+        L = ['\t".text\\n"']
+
+        def emit(*lines):
+            for l in lines:
+                L.append('\t"%s\\n"' % l)
+        for sy, ad in sorted(wrap.items()):
+            w = '%sdc_wrap_%s' % (u, sy)
+            if arch in ('arm64', 'aarch64'):
+                emit('.p2align 2', '.globl %s' % w, '%s:' % w,
+                     'stp x29, x30, [sp, #-16]!', 'mov x29, sp', 'sub sp, sp, #304',
+                     'stp x0, x1, [sp, #128]', 'stp x2, x3, [sp, #144]', 'stp x4, x5, [sp, #160]', 'stp x6, x7, [sp, #176]', 'str x8, [sp, #192]',
+                     'stp d0, d1, [sp, #208]', 'stp d2, d3, [sp, #224]', 'stp d4, d5, [sp, #240]', 'stp d6, d7, [sp, #256]',
+                     'movz w0, #0x%x' % (ad & 0xFFFF), 'movk w0, #0x%x, lsl #16' % (ad >> 16), 'bl %sdc_callee_enter' % u,
+                     'ldp x0, x1, [sp, #128]', 'ldp x2, x3, [sp, #144]', 'ldp x4, x5, [sp, #160]', 'ldp x6, x7, [sp, #176]', 'ldr x8, [sp, #192]',
+                     'ldp d0, d1, [sp, #208]', 'ldp d2, d3, [sp, #224]', 'ldp d4, d5, [sp, #240]', 'ldp d6, d7, [sp, #256]')
+                for k in range(8):
+                    emit('ldp x16, x17, [x29, #%d]' % (16 + 16 * k), 'stp x16, x17, [sp, #%d]' % (16 * k))
+                emit('bl %s%s' % (u, sy),
+                     'stp x0, x1, [sp, #128]', 'stp d0, d1, [sp, #208]', 'stp d2, d3, [sp, #224]',
+                     'bl %sdc_callee_leave' % u,
+                     'ldp x0, x1, [sp, #128]', 'ldp d0, d1, [sp, #208]', 'ldp d2, d3, [sp, #224]',
+                     'mov sp, x29', 'ldp x29, x30, [sp], #16', 'ret')
+            elif arch in ('x86_64', 'amd64'):
+                plt = '' if sys.platform == 'darwin' else '@PLT'
+                regs = ['%rdi', '%rsi', '%rdx', '%rcx', '%r8', '%r9', '%rax']
+                emit('.globl %s' % w, '%s:' % w, 'pushq %rbp', 'movq %rsp, %rbp', 'subq $320, %rsp')
+                emit(*['movq %s, %d(%%rsp)' % (r, 128 + 8 * k) for k, r in enumerate(regs)])
+                emit(*['movups %%xmm%d, %d(%%rsp)' % (k, 192 + 16 * k) for k in range(8)])
+                emit('movl $%d, %%edi' % ad, 'call %sdc_callee_enter%s' % (u, plt))
+                emit(*['movq %d(%%rsp), %s' % (128 + 8 * k, r) for k, r in enumerate(regs[:6])])
+                emit(*['movups %d(%%rsp), %%xmm%d' % (192 + 16 * k, k) for k in range(8)])
+                for k in range(16):
+                    emit('movq %d(%%rbp), %%r11' % (16 + 8 * k), 'movq %%r11, %d(%%rsp)' % (8 * k))
+                emit('movq 176(%rsp), %rax', 'call %s%s%s' % (u, sy, plt),
+                     'movq %rax, 128(%rsp)', 'movq %rdx, 136(%rsp)', 'movups %xmm0, 192(%rsp)', 'movups %xmm1, 208(%rsp)',
+                     'call %sdc_callee_leave%s' % (u, plt),
+                     'movq 128(%rsp), %rax', 'movq 136(%rsp), %rdx', 'movups 192(%rsp), %xmm0', 'movups 208(%rsp), %xmm1',
+                     'leave', 'ret')
+            else:
+                die('no callee trampoline for the architecture %s' % arch)
+        text = '/* generated by tools/native/dc.py: callee trampolines of the harness */\n__asm__(\n' + '\n'.join(L) + ');\n'
+        p = os.path.join(self.dir, 'dc_tramp_%s.c' % hashlib.sha1(text.encode()).hexdigest()[:10])
+        if not os.path.exists(p):
+            open(p, 'w').write(text)
+        saved = (self.wrap_flags, self.wrap_srcs)
+        self.wrap_flags, self.wrap_srcs = [], set()
+        try:
+            return self.obj(p)
+        finally:
+            self.wrap_flags, self.wrap_srcs = saved
+
+    def load_needs(self):
+        f = os.path.join(self.dir, 'linkneeds.json')
+        try:
+            return json.load(open(f)).get(self.need_key(), [])
+        except (OSError, ValueError):
+            return []
+
+    def save_needs(self, files):
+        f = os.path.join(self.dir, 'linkneeds.json')
+        try:
+            d = json.load(open(f))
+        except (OSError, ValueError):
+            d = {}
+        d[self.need_key()] = sorted(files)
+        tmp = '%s.%d.%d' % (f, os.getpid(), threading.get_ident())
+        json.dump(d, open(tmp, 'w'), indent=1)
+        os.replace(tmp, f)
+
+    def need_key(self):
+        return ' '.join('%08X' % t.addr for t in self.targets) + '|' + str(self.lib_path())
+
     def exe(self, srcs, extra_flags=(), exe_tag='', objs_override=None):
-        """link the harness with the native sources `srcs` (absolute paths); objs_override: {src: object path}"""
+        """link the harness with the native sources `srcs` (absolute paths); objs_override: {src: object path}. What the code needs besides the
+        production library (--lib, built once into --build when missing) is found from the undefined symbols of the link: the file of the tree
+        that defines each is added and the link repeated; the set is cached per target (linkneeds.json), no flag is given by hand."""
         a = self.a
         objs = [self.obj(os.path.join(HARN, 'dc_main.c'))]
-        states = a.state or [os.path.join(HARN, 'state_identity.c')]
-        objs += [self.obj(os.path.abspath(s)) for s in states]
+        objs += [self.obj(os.path.abspath(s)) for s in self.states()]
         objs.append(self.obj(os.path.join(self.tree, 'runtime/pp_registry.c'), ['-Dpp_unported_call=dc_unported_call'], '.dc'))
         objs.append(self.obj(os.path.join(self.tree, 'core/core.c')))
-        objs.append(self.obj(self.glue(self.targets)))
-        inc = set()                  # sources an adapter file #includes into its own unit are compiled as part of it
+        statics = [os.path.realpath(t.static_inc) for t in self.targets if t.static_inc]
+        objs.append(self.obj(self.glue(self.targets), sum((['-I', os.path.dirname(x)] for x in statics), [])))
+        inc = set(statics)           # sources an adapter file #includes into its own unit are compiled as part of it
         for t in self.targets:
             if t.adapter:
                 for m in re.finditer(r'#include\s+"([^"]+\.c)"', open(t.adapter, errors='replace').read()):
@@ -380,7 +584,7 @@ class Build:
                 fp = os.path.join(self.tree, f)
                 if os.path.exists(fp) and os.path.realpath(fp) not in set(os.path.realpath(x) for x in srcs):
                     objs.append(self.obj(fp))
-        have = set(srcs) | set(os.path.abspath(x) for x in a.extra)
+        have = set(os.path.realpath(x) for x in list(srcs) + list(a.extra)) | set(statics)
         for t in self.targets:
             if t.adapter and t.adapter not in srcs:
                 objs.append(self.obj(t.adapter))
@@ -391,53 +595,174 @@ class Build:
                     need += re.findall(r'\$\(GC\)/(\S+\.c)', open(mk).read())
                 for n in need:
                     f = os.path.join(self.tree, n)
-                    if os.path.exists(f) and f not in have:
-                        have.add(f)
+                    if os.path.exists(f) and os.path.realpath(f) not in have:
+                        have.add(os.path.realpath(f))
                         objs.append(self.obj(f))
                 # converted hand ports listed by their registry symbol (pp_info_<name>, defined in their own file): the table
                 # of the adapter file names every one, so every one of them is linked
                 for sym in set(re.findall(r'\b(pp_info_\w+)\b', open(t.adapter, errors='replace').read())):
                     f = self.info_src(sym)
-                    if f and f not in have:
-                        have.add(f)
+                    if f and os.path.realpath(f) not in have:
+                        have.add(os.path.realpath(f))
                         objs.append(self.obj(f))
+        if self.wrap_obj:
+            objs.append(self.wrap_obj)
         if os.environ.get('DC_DEBUG_OBJS'): print('OBJS', [os.path.basename(o)[-40:] for o in objs])
-        lib = a.lib if a.lib not in (None, True) else None
-        if a.lib is True or a.lib is None:
-            cand = [os.environ.get('DC_LIB'), os.path.join(os.environ.get('GC_BUILD_DIR', ''), 'ported/libgamecore_ported.a')]
-            lib = next((c for c in cand if c and os.path.exists(c)), None)
+        lib = self.lib_path()
+        added = []
+        for f in self.load_needs():
+            if os.path.exists(f) and os.path.realpath(f) not in have:
+                have.add(os.path.realpath(f)); added.append(f); objs.append(self.obj(f))
         name = os.path.join(self.dir, 'dc_%s%s' % (hashlib.sha1((' '.join(objs) + ' '.join('%08X' % t.addr for t in self.targets)).encode()).hexdigest()[:10], exe_tag))
         tmp = '%s.%d.%d' % (name, os.getpid(), threading.get_ident())
-        cmd = [CC, '-o', tmp] + list(extra_flags) + objs + ([lib] if lib else []) + ['-lz', '-lm', '-lpthread']
+        linkcmd = lambda: [CC, '-o', tmp] + list(extra_flags) + objs + ([lib] if lib else []) + ['-lz', '-lm', '-lpthread']
+        cmd = linkcmd()
         r = sh(cmd)
-        # a hand-port lane links more sources than its .mk lists (the Makefile's SHIM_DEPS carry some): a function the adapter
-        # table needs and no linked object defines is looked up in the tree's own sources
-        for _round in range(3):
-            if not r.returncode or not any(t.adapter for t in self.targets):
+        unresolved = []
+        for _round in range(12):
+            if not r.returncode:
                 break
-            und = sorted(set(re.findall(r'"_?(\w+)", referenced from', r.stderr)))
+            und = undefined_symbols(r.stderr)
             add = []
+            unresolved = []
             for u in und:
-                f = self.func_src(u)
-                if f and f not in have:
-                    have.add(f)
-                    add.append(f)
+                f = self.sym_src(u)
+                if f and os.path.realpath(f) not in have:
+                    have.add(os.path.realpath(f)); add.append(f)
+                elif not f:
+                    unresolved.append(u)
             if not add:
                 break
+            added += add
             objs += [self.obj(f) for f in add]
-            cmd = [CC, '-o', tmp] + list(extra_flags) + objs + ([lib] if lib else []) + ['-lz', '-lm', '-lpthread']
+            cmd = linkcmd()
             r = sh(cmd)
         if not r.returncode:
+            if added and sorted(added) != sorted(self.load_needs()):
+                self.save_needs(added)
             os.replace(tmp, name)
         if r.returncode:
             msg = r.stderr
-            und = sorted(set(re.findall(r'"(_?\w+)", referenced from', msg)))
+            und = undefined_symbols(msg)
             hint = ''
             if und:
-                hint = '\nundefined symbols: %s\nThe native code calls these directly. Call them through the registry (pp_call_*), pass --lib to link the ' \
-                       'production library, or add the file that defines them with --extra.' % ', '.join(und)
+                hint = '\nundefined symbols: %s%s' % (', '.join(und), ('\nno source of the tree defines: %s (a function of the production library? --lib PATH)' % ', '.join(unresolved)) if unresolved else '')
             die('link failed:\n%s%s%s' % (msg[-2500:], hint, ('\nlink command: ' + ' '.join(cmd)) if os.environ.get('DC_VERBOSE') else ''), 1)
         return name
+
+
+# ---- callees: ROM address -> C symbol, recorded callee log --------------------------------------------------------
+def undefined_symbols(text):
+    """the symbols a failed link reports as undefined (Mach-O `"_sym", referenced from`, ELF `undefined reference to 'sym'`)"""
+    out = set(re.findall(r'"_?(\w+)", referenced from', text)) | set(re.findall(r"undefined reference to [`'](\w+)'", text))
+    return sorted(out)
+
+
+def obj_undefined(path):
+    """the symbols an object file references and does not define (nm -u)"""
+    r = sh(['nm', '-u', path])
+    out = set()
+    for l in r.stdout.splitlines():
+        w = l.split()
+        if w:
+            out.add(w[-1][1:] if sys.platform == 'darwin' and w[-1].startswith('_') else w[-1])
+    return out
+
+
+_REC_CACHE = {}
+
+
+def recorded_callees(files):
+    """the ROM addresses of the callees named by the recorded call logs of `files`, in first-seen order (the record layout of dc_main.c load_file)"""
+    seen = []
+    for fp in files:
+        key = (fp, os.path.getmtime(fp))
+        if key not in _REC_CACHE:
+            got = []
+            with open(fp, 'rb') as f:
+                def u32(n=1):
+                    b = f.read(4 * n)
+                    if len(b) < 4 * n:
+                        raise EOFError
+                    return struct.unpack('<%dI' % n, b)
+                try:
+                    while True:
+                        h = f.read(20)
+                        if len(h) < 20:
+                            break
+                        magic, addr, seq, sp, nargs = struct.unpack('<5I', h)
+                        if magic != 0x31434344:
+                            break
+                        u32(); sl, = u32()
+                        f.seek((sl + 3) & ~3, 1)
+                        f.seek(12 * nargs + 20, 1)
+                        nw, = u32()
+                        f.seek(12 * nw, 1)
+                        nk, = u32()
+                        for _ in range(nk):
+                            ca, cn = u32(2)
+                            f.seek(12 * cn + 20, 1)
+                            nchg, = u32()
+                            f.seek(8 * nchg, 1)
+                            nin, = u32()
+                            f.seek(8 * nin, 1)
+                            if ca not in got:
+                                got.append(ca)
+                except EOFError:
+                    pass
+            _REC_CACHE[key] = got
+        for ca in _REC_CACHE[key]:
+            if ca not in seen:
+                seen.append(ca)
+    return seen
+
+
+_CI = None
+
+
+def callee_iface_symbols():
+    """ROM address -> C symbols named by tools/native/callee_interfaces.tsv (the function name and the symbol of `implemented_in`, file:symbol)"""
+    global _CI
+    if _CI is None:
+        _CI = {}
+        f = os.path.join(HERE, 'callee_interfaces.tsv')
+        if os.path.exists(f):
+            for l in open(f):
+                t = l.rstrip('\n').split('\t')
+                if len(t) > 2 and t[0].startswith('0x'):
+                    names = [t[2]]
+                    if len(t) > 7 and ':' in t[7]:
+                        names.append(t[7].rsplit(':', 1)[1].strip())
+                    _CI.setdefault(int(t[0], 16), []).extend(n for n in names if re.fullmatch(r'\w+', n))
+    return _CI
+
+
+def callee_symbols(idx, addrs):
+    """C symbol -> ROM address for the callee addresses `addrs`: the names of an address (level table, manifest, callee_interfaces.tsv, the identifiers
+    after `ROM: 0xADDR` in the header of the file that defines it) and their nat_ / pp_ forms"""
+    ci = callee_iface_symbols()
+    al = idx.rom_aliases()
+    m = {}
+    for ad in addrs:
+        names = [n.strip() for n in idx.addrs.get(ad, '').split(' / ') if n.strip()]
+        if ad in idx.manifest:
+            names.append(idx.manifest[ad]['name'])
+        names += ci.get(ad, []) + sorted(al.get(ad, []))
+        for n in names:
+            if not re.fullmatch(r'[A-Za-z_]\w*', n):
+                continue
+            for c in (n, 'nat_' + n, 'pp_' + n):
+                m.setdefault(c, ad)
+    return m
+
+
+_IDX = {}
+
+
+def get_index(tree):
+    if tree not in _IDX:
+        _IDX[tree] = Index(tree)
+    return _IDX[tree]
 
 
 # ---- running cases ------------------------------------------------------------------------------------------------
@@ -476,12 +801,39 @@ def ref_tree(a):
     full = sh(['git', '-C', ROOT, 'rev-parse', '--verify', rev]).stdout.strip() or die('unknown revision %s' % rev)
     base = os.path.abspath(a.build or os.environ.get('DC_BUILD') or os.path.join(TMP, 'native-diffcheck-build'))
     d = os.path.join(base, 'ref-' + full[:10])
-    if not os.path.exists(os.path.join(d, 'game/runtime/pp_rt.h')):
+    stamp = os.path.join(d, 'recorder.applied')
+    if not os.path.exists(os.path.join(d, 'game/runtime/pp_rt.h')) or not os.path.exists(stamp):
+        shutil.rmtree(d, ignore_errors=True)
         os.makedirs(d, exist_ok=True)
         r = subprocess.run('git -C %s archive %s game | tar -x -C %s' % (ROOT, full, d), shell=True, capture_output=True, text=True)
         if r.returncode:
             die('git archive %s failed: %s' % (rev, r.stderr))
+        add_recorder(d)
+        open(stamp, 'w').write('recorder commits: %s\n' % ' '.join(RECORDER_COMMITS))
     return os.path.join(d, 'game')
+
+
+# The commits that built the PP_CALLREC recorder (game/runtime: pp_registry.c, pp_rt.h, Makefile) and its thread-main park hook. The merge base with
+# main has no recorder, so an exported reference tree gets these two changes applied (the files are the same in the merge base as before the first
+# commit, and the changes apply without conflicts). --ref-tree DIR names a tree that has a recorder already.
+RECORDER_COMMITS = ['e8b04ec7', 'f99c704a']
+RECORDER_PATHS = {'e8b04ec7': ['game/runtime'], 'f99c704a': ['game/runtime/pp_registry.c']}
+
+
+def add_recorder(d):
+    """make the exported reference tree at `d` a recording tree; a tree whose pp_registry.c already mentions PP_CALLREC is left as it is"""
+    reg = os.path.join(d, 'game/runtime/pp_registry.c')
+    if 'PP_CALLREC' in open(reg, errors='replace').read():
+        return
+    for c in RECORDER_COMMITS:
+        if sh(['git', '-C', ROOT, 'cat-file', '-e', c + '^{commit}']).returncode:
+            die('the recorder commit %s is not in this repository: the reference tree cannot get a recorder (use --ref-tree with a tree that has one)' % c)
+        diff = sh(['git', '-C', ROOT, 'diff', '%s^' % c, c, '--'] + RECORDER_PATHS[c])
+        if diff.returncode or not diff.stdout:
+            die('git diff of recorder commit %s failed: %s' % (c, diff.stderr))
+        r = subprocess.run(['patch', '-p1', '--no-backup-if-mismatch', '-s'], input=diff.stdout, text=True, cwd=d, capture_output=True)
+        if r.returncode:
+            die('applying recorder commit %s to the reference tree failed:\n%s' % (c, (r.stdout + r.stderr)[-1500:]))
 
 
 def perturb(a, t, tree):
@@ -489,7 +841,7 @@ def perturb(a, t, tree):
     import copy
     rt = ref_tree(a)
     ra = copy.copy(a)
-    ra.state, ra.src, ra.lib = [], [], None
+    ra.state, ra.src, ra.lib, ra.identity, ra.rebuild_lib = [], [], False, True, False     # the reference is the unconverted code: the identity state, registry calls, no library
     ra.extra = os.environ.get('DC_REF_EXTRA', '').split()      # files the reference build needs besides its own sources (shim objects of a tree without --lib)
     ra.cflags = (a.cflags + ' -DPP_CALLREC=1 -DPP_CALLREC_NOSRC=1').strip()
     ridx = Index(rt)
@@ -533,7 +885,13 @@ def perturb(a, t, tree):
 
 
 HDR = {}
+UNWRAPPED = {}      # target ROM address -> recorded callee addresses the harness could not wrap (left out of the call comparison)
 _OWN = {}
+
+
+def hflags(addr):
+    """the harness flags of a target: its header lines (hdr_flags) and its unwrapped callees"""
+    return HDR.get(addr, []) + (['--direct', ','.join('%08x' % x for x in UNWRAPPED[addr])] if UNWRAPPED.get(addr) else [])
 
 
 def own_srcs(tree, addr):
@@ -597,7 +955,7 @@ def hdr_flags(srcs, addr=None):
 
 
 def run_exe(exe, addr, files, a, extra=()):
-    extra = list(extra) + HDR.get(addr, [])
+    extra = list(extra) + hflags(addr)
     cmd = [exe, '--fn', '0x%08X' % addr, '-t', str(a.t)] + (['-v'] if a.v else []) + (['-x'] if a.x else []) + (['--skip', a.skip] if a.skip else []) + list(extra) + files
     try:
         r = subprocess.run(cmd, capture_output=True, text=True, timeout=max(600, a.t * 200))
@@ -645,6 +1003,7 @@ def check_one(a, tree, t):
     if not files:
         return dict(fn=t.name, addr=t.addr, status='NOCASES', msg='no recorded calls in %s (tools/native/record_calls.py)' % a.cases)
     try:
+        UNWRAPPED[t.addr] = b.enable_wrap(srcs, case_files(a.cases, t.addr, False), get_index(tree))
         exe = b.exe(srcs)
     except SystemExit as e:
         return dict(fn=t.name, addr=t.addr, status='ERROR', out='build failed (see above)', rc=2)
@@ -732,7 +1091,7 @@ def executed_lines(b, srcs, t, files, a):
     for f in glob.glob(os.path.join(cov, '*.profraw')):
         os.unlink(f)
     env = dict(os.environ, LLVM_PROFILE_FILE=os.path.join(cov, 'p%p.profraw'), DC_PROFILE='1')
-    cmd = [exe, '--fn', '0x%08X' % t.addr, '-t', str(a.t)] + HDR.get(t.addr, []) + files      # the header flags: a thread main needs --park here too, or each case runs to its time limit
+    cmd = [exe, '--fn', '0x%08X' % t.addr, '-t', str(a.t)] + hflags(t.addr) + files      # the header flags: a thread main needs --park here too, or each case runs to its time limit
     subprocess.run(cmd, capture_output=True, text=True, env=env)
     pd = os.path.join(cov, 'cov.profdata')
     raws = glob.glob(os.path.join(cov, '*.profraw'))
@@ -764,6 +1123,7 @@ def mutate(a, tree, idx, t):
     srcs = [os.path.abspath(s) if os.path.isabs(s) else os.path.join(tree, s) for s in a.src] or ([own[0]] if own else [t.src])
     src_path = srcs[0]
     b = Build(a, tree, [t])
+    UNWRAPPED[t.addr] = b.enable_wrap(srcs, case_files(a.cases, t.addr, False), get_index(tree))
     exe = b.exe(srcs)
     rc, out = run_exe(exe, t.addr, files, a)
     skipped = []
@@ -817,7 +1177,7 @@ def mutate(a, tree, idx, t):
     open(ofile, 'w').write(src)
     inc = ['-I', os.path.dirname(src_path)]
     orig_o = os.path.join(md, 'orig.o')
-    fl = b.flags + inc
+    fl = b.flags + b.wrap_flags + inc
     if sh([CC] + fl + ['-c', ofile, '-o', orig_o]).returncode:
         die('cannot compile %s for mutation' % src_path, 1)
     orig = open(orig_o, 'rb').read()
@@ -877,6 +1237,7 @@ def main():
     ap.add_argument('--extra', action='append', default=[]); ap.add_argument('--cflags', default=os.environ.get('DC_CFLAGS', ''))
     ap.add_argument('-I', action='append', default=[])
     ap.add_argument('--lib', nargs='?', const=True, default=None)
+    ap.add_argument('--rebuild-lib', action='store_true'); ap.add_argument('--identity', action='store_true')
     ap.add_argument('--build'); ap.add_argument('-v', action='store_true'); ap.add_argument('-x', action='store_true')
     ap.add_argument('-t', type=int, default=20); ap.add_argument('--json'); ap.add_argument('-j', type=int, default=1)
     ap.add_argument('--mutate', action='store_true'); ap.add_argument('--per', type=int, default=8)
