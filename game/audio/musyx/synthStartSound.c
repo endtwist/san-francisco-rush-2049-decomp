@@ -17,7 +17,7 @@
 #include "native/nat.h"
 #include "musyx_native.h"
 #include "rom_calls.h"
-u32 pp_dataGetKeymap(u16 key);
+const u8 *pp_dataGetKeymap(u16 key);
 u32 pp_synth_legato_try(u8 key, u8 channel, u8 set);
 u32 pp_synth_layer_start(u32 packed, u16 allocation, u8 key, u8 volume, u8 panning, u8 channel, u8 set, u16 offset, u16 section, u8 group);
 u32 pp_macStart(u32 packed, u16 allocation, u8 key, u8 volume, u8 panning, u8 channel, u8 set, u16 offset, u16 section, u8 start, u8 group);
@@ -25,7 +25,7 @@ u32 pp_macStart(u32 packed, u16 allocation, u8 key, u8 volume, u8 panning, u8 ch
 u32 pp_synthStartSound(u32 packed, u8 key, u8 volume, u8 panning, u8 channel, u8 set, u16 offset, u16 section, u8 group, s16 priorityOffset);
 
 /* synthStartSound @ 0x8001A270. The keymap is resource data (8-byte big-endian entries: id, transpose, pan, priority), read through the
- * window of the address dataGetKeymap returned. The pan of the entry is taken at `key`, not at `index`, as in the original (they differ
+ * pointer dataGetKeymap returned. The pan of the entry is taken at `key`, not at `index`, as in the original (they differ
  * when bit 7 of the key is set). */
 u32 pp_synthStartSound(u32 packed, u8 key, u8 volume, u8 panning, u8 channel, u8 set, u16 offset, u16 section, u8 group, s16 priorityOffset)
 {
@@ -47,7 +47,7 @@ u32 pp_synthStartSound(u32 packed, u8 key, u8 volume, u8 panning, u8 channel, u8
             return result;
         return pp_macStart(packed, (u16)(packed >> 16), key, volume, panning, channel, set, offset, section, 1, group);
     case 16384:
-        keymap = mxr_from(pp_dataGetKeymap(id));
+        keymap = pp_dataGetKeymap(id);
         if (keymap != NULL) {
             index = (u8)(key & 127);
             if (mxr_be16(keymap + index * 8u + 0) != 65535) {

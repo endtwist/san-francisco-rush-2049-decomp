@@ -12,22 +12,23 @@
 #include "musyx_native.h"
 #include "musyx_search.h"
 
-u32 pp_dataGetCurve(u16 key);
+const u8 *pp_dataGetCurve(u16 key);
 
-u32 pp_dataGetCurve(u16 key)
+const u8 *pp_dataGetCurve(u16 key)
 {
     unk_80042670.key = key;
     data_lookup.curve_result = (CurveEntry *)pp_sndBSearch(&unk_80042670.key, curve_table, data_registry_800385A0.curve_count, sizeof curve_table[0], snd_entry_id_compare);
     if (data_lookup.curve_result != NULL) {
         return data_lookup.curve_result->payload;
     }
-    return 0;
+    return NULL;
 }
 
 PPRet pp_thunk_dataGetCurve(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_dataGetCurve((u16)a[0].v.i);
+    const u8 *payload = pp_dataGetCurve((u16)a[0].v.i);
+    r.i = payload != NULL ? MX_ADDR(payload) : 0;
     return r;
 }
 const PPPortInfo pp_info_dataGetCurve = { "dataGetCurve", 0x80016E68u, "i", 'i', 32, pp_thunk_dataGetCurve, 'g' };

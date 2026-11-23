@@ -17,9 +17,9 @@
 void pp_hwEnableIrq(void);
 void pp_hwDisableIrq(void);
 
-s32 pp_dataInsertKeymap(u16 id, u32 payload);
+s32 pp_dataInsertKeymap(u16 id, const u8 *payload);
 
-s32 pp_dataInsertKeymap(u16 id, u32 payload)
+s32 pp_dataInsertKeymap(u16 id, const u8 *payload)
 {
     s32 i;
     s32 j;
@@ -51,7 +51,7 @@ s32 pp_dataInsertKeymap(u16 id, u32 payload)
             return 0;
         }
     }
-    arr_8003C618[i].payload = payload;
+    arr_8003C618[i].payload = (void *)payload;
     arr_8003C618[i].id = id;
     arr_8003C618[i].references = 1;
     pp_hwEnableIrq();
@@ -61,7 +61,7 @@ s32 pp_dataInsertKeymap(u16 id, u32 payload)
 PPRet pp_thunk_dataInsertKeymap(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_dataInsertKeymap((u16)a[0].v.i, a[1].v.i);
+    r.i = (u32)pp_dataInsertKeymap((u16)a[0].v.i, mxr_from(a[1].v.i));
     return r;
 }
 const PPPortInfo pp_info_dataInsertKeymap = { "dataInsertKeymap", 0x80015720u, "ii", 'i', 32, pp_thunk_dataInsertKeymap, 'g' };

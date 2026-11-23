@@ -2907,7 +2907,7 @@ Blit *players_hud_blit;
 CoinIcon hud_coin_icon[8];
 s16 debug_spawn_section;
 s32 rumble_box[5];
-u32 arr_80154368[10];
+PolyRecord *countdown_polys[10];
 f32 respawn_settle_time;
 s32 unk_80154394;
 u16 unk_80154398;
@@ -13060,15 +13060,15 @@ _Static_assert(sizeof(arr_80038610_t) == 8, "arr_80038610_t size");
 _Static_assert(offsetof(arr_80038610_t, payload) == 0, "arr_80038610_t.payload");
 _Static_assert(offsetof(arr_80038610_t, id) == 4, "arr_80038610_t.id");
 _Static_assert(offsetof(arr_80038610_t, references) == 6, "arr_80038610_t.references");
-_Static_assert(sizeof(arr_8003C618_t) == 8, "arr_8003C618_t size");
+_Static_assert(sizeof(arr_8003C618_t) == 16, "arr_8003C618_t size");
 _Static_assert(offsetof(arr_8003C618_t, payload) == 0, "arr_8003C618_t.payload");
-_Static_assert(offsetof(arr_8003C618_t, id) == 4, "arr_8003C618_t.id");
-_Static_assert(offsetof(arr_8003C618_t, references) == 6, "arr_8003C618_t.references");
-_Static_assert(sizeof(arr_8003CE20_t) == 12, "arr_8003CE20_t size");
+_Static_assert(offsetof(arr_8003C618_t, id) == 8, "arr_8003C618_t.id");
+_Static_assert(offsetof(arr_8003C618_t, references) == 10, "arr_8003C618_t.references");
+_Static_assert(sizeof(arr_8003CE20_t) == 16, "arr_8003CE20_t size");
 _Static_assert(offsetof(arr_8003CE20_t, payload) == 0, "arr_8003CE20_t.payload");
-_Static_assert(offsetof(arr_8003CE20_t, id) == 4, "arr_8003CE20_t.id");
-_Static_assert(offsetof(arr_8003CE20_t, parameter) == 6, "arr_8003CE20_t.parameter");
-_Static_assert(offsetof(arr_8003CE20_t, references) == 8, "arr_8003CE20_t.references");
+_Static_assert(offsetof(arr_8003CE20_t, id) == 8, "arr_8003CE20_t.id");
+_Static_assert(offsetof(arr_8003CE20_t, parameter) == 10, "arr_8003CE20_t.parameter");
+_Static_assert(offsetof(arr_8003CE20_t, references) == 12, "arr_8003CE20_t.references");
 _Static_assert(sizeof(arr_8003DA28_t) == 4, "arr_8003DA28_t size");
 _Static_assert(offsetof(arr_8003DA28_t, count) == 0, "arr_8003DA28_t.count");
 _Static_assert(offsetof(arr_8003DA28_t, first) == 2, "arr_8003DA28_t.first");
@@ -21873,10 +21873,10 @@ _Static_assert(sizeof(UnlockTrackRow) == 19, "UnlockTrackRow size");
 _Static_assert(offsetof(UnlockTrackRow, track) == 0, "UnlockTrackRow.track");
 _Static_assert(sizeof(TimeDigitRow) == 8, "TimeDigitRow size");
 _Static_assert(offsetof(TimeDigitRow, digit) == 0, "TimeDigitRow.digit");
-_Static_assert(sizeof(CurveEntry) == 8, "CurveEntry size");
+_Static_assert(sizeof(CurveEntry) == 16, "CurveEntry size");
 _Static_assert(offsetof(CurveEntry, payload) == 0, "CurveEntry.payload");
-_Static_assert(offsetof(CurveEntry, id) == 4, "CurveEntry.id");
-_Static_assert(offsetof(CurveEntry, references) == 6, "CurveEntry.references");
+_Static_assert(offsetof(CurveEntry, id) == 8, "CurveEntry.id");
+_Static_assert(offsetof(CurveEntry, references) == 10, "CurveEntry.references");
 _Static_assert(sizeof(ResourceRange) == 4, "ResourceRange size");
 _Static_assert(offsetof(ResourceRange, count) == 0, "ResourceRange.count");
 _Static_assert(offsetof(ResourceRange, first) == 2, "ResourceRange.first");
@@ -230119,10 +230119,10 @@ const NatMember nat_members[] = {
     { 0, offsetof(arr_80038610_t, payload), 1, 4, 5, 4, -1, "payload" },
     { 4, offsetof(arr_80038610_t, id), 1, 2, 3, 2, -1, "id" },
     { 6, offsetof(arr_80038610_t, references), 1, 2, 3, 2, -1, "references" },
-    { 0, offsetof(arr_8003C618_t, payload), 1, 4, 5, 4, -1, "payload" },
+    { 0, offsetof(arr_8003C618_t, payload), 1, 4, 10, 4, -1, "payload" },
     { 4, offsetof(arr_8003C618_t, id), 1, 2, 3, 2, -1, "id" },
     { 6, offsetof(arr_8003C618_t, references), 1, 2, 3, 2, -1, "references" },
-    { 0, offsetof(arr_8003CE20_t, payload), 1, 4, 5, 4, -1, "payload" },
+    { 0, offsetof(arr_8003CE20_t, payload), 1, 4, 10, 4, -1, "payload" },
     { 4, offsetof(arr_8003CE20_t, id), 1, 2, 3, 2, -1, "id" },
     { 6, offsetof(arr_8003CE20_t, parameter), 1, 2, 3, 2, -1, "parameter" },
     { 8, offsetof(arr_8003CE20_t, references), 1, 2, 3, 2, -1, "references" },
@@ -236565,7 +236565,7 @@ const NatMember nat_members[] = {
     { 0, offsetof(UnlockFrameRow, frame), 6, 1, 0, 1, -1, "frame" },
     { 0, offsetof(UnlockTrackRow, track), 19, 1, 1, 1, -1, "track" },
     { 0, offsetof(TimeDigitRow, digit), 8, 1, 1, 1, -1, "digit" },
-    { 0, offsetof(CurveEntry, payload), 1, 4, 5, 4, -1, "payload" },
+    { 0, offsetof(CurveEntry, payload), 1, 4, 10, 4, -1, "payload" },
     { 4, offsetof(CurveEntry, id), 1, 2, 3, 2, -1, "id" },
     { 6, offsetof(CurveEntry, references), 1, 2, 3, 2, -1, "references" },
     { 0, offsetof(ResourceRange, count), 1, 2, 3, 2, -1, "count" },
@@ -449946,7 +449946,7 @@ const NatRoot nat_roots[] = {
     { "hud_coin_icon", (void *)hud_coin_icon, 0x801541A8u, 8, 52, sizeof(CoinIcon), 2585, 0, 0 },
     { "debug_spawn_section", (void *)&debug_spawn_section, 0x80154348u, 1, 2, 2, -1, 2, 2 },
     { "rumble_box", (void *)rumble_box, 0x80154350u, 5, 4, 4, -1, 4, 4 },
-    { "arr_80154368", (void *)arr_80154368, 0x80154368u, 10, 4, 4, -1, 5, 4 },
+    { "countdown_polys", (void *)countdown_polys, 0x80154368u, 10, 4, sizeof(void *), -1, 10, 4 },
     { "respawn_settle_time", (void *)&respawn_settle_time, 0x80154390u, 1, 4, 4, -1, 8, 4 },
     { "unk_80154394", (void *)&unk_80154394, 0x80154394u, 1, 4, 4, -1, 4, 4 },
     { "unk_80154398", (void *)&unk_80154398, 0x80154398u, 1, 2, 2, -1, 3, 2 },
