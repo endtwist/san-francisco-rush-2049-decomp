@@ -21433,24 +21433,24 @@ _Static_assert(offsetof(heap_80097798_93312, height) == 2, "heap_80097798_93312.
 _Static_assert(offsetof(heap_80097798_93312, table) == 4, "heap_80097798_93312.table");
 _Static_assert(offsetof(heap_80097798_93312, image) == 8, "heap_80097798_93312.image");
 _Static_assert(offsetof(heap_80097798_93312, flags) == 12, "heap_80097798_93312.flags");
-_Static_assert(sizeof(heap_800992AC_384) == 64, "heap_800992AC_384 size");
+_Static_assert(sizeof(heap_800992AC_384) == 72, "heap_800992AC_384 size");
 _Static_assert(offsetof(heap_800992AC_384, link_next) == 0, "heap_800992AC_384.link_next");
 _Static_assert(offsetof(heap_800992AC_384, link_prev) == 8, "heap_800992AC_384.link_prev");
-_Static_assert(offsetof(heap_800992AC_384, handle) == 12, "heap_800992AC_384.handle");
-_Static_assert(offsetof(heap_800992AC_384, busy) == 16, "heap_800992AC_384.busy");
-_Static_assert(offsetof(heap_800992AC_384, active) == 17, "heap_800992AC_384.active");
-_Static_assert(offsetof(heap_800992AC_384, flag14) == 18, "heap_800992AC_384.flag14");
-_Static_assert(offsetof(heap_800992AC_384, start) == 20, "heap_800992AC_384.start");
-_Static_assert(offsetof(heap_800992AC_384, delay) == 24, "heap_800992AC_384.delay");
-_Static_assert(offsetof(heap_800992AC_384, flag24) == 28, "heap_800992AC_384.flag24");
-_Static_assert(offsetof(heap_800992AC_384, arg0) == 32, "heap_800992AC_384.arg0");
-_Static_assert(offsetof(heap_800992AC_384, arg1) == 36, "heap_800992AC_384.arg1");
-_Static_assert(offsetof(heap_800992AC_384, arg2) == 40, "heap_800992AC_384.arg2");
-_Static_assert(offsetof(heap_800992AC_384, arg3) == 44, "heap_800992AC_384.arg3");
-_Static_assert(offsetof(heap_800992AC_384, data) == 48, "heap_800992AC_384.data");
-_Static_assert(offsetof(heap_800992AC_384, func) == 52, "heap_800992AC_384.func");
-_Static_assert(offsetof(heap_800992AC_384, type) == 56, "heap_800992AC_384.type");
-_Static_assert(offsetof(heap_800992AC_384, link) == 60, "heap_800992AC_384.link");
+_Static_assert(offsetof(heap_800992AC_384, handle) == 16, "heap_800992AC_384.handle");
+_Static_assert(offsetof(heap_800992AC_384, busy) == 20, "heap_800992AC_384.busy");
+_Static_assert(offsetof(heap_800992AC_384, active) == 21, "heap_800992AC_384.active");
+_Static_assert(offsetof(heap_800992AC_384, flag14) == 22, "heap_800992AC_384.flag14");
+_Static_assert(offsetof(heap_800992AC_384, start) == 24, "heap_800992AC_384.start");
+_Static_assert(offsetof(heap_800992AC_384, delay) == 28, "heap_800992AC_384.delay");
+_Static_assert(offsetof(heap_800992AC_384, flag24) == 32, "heap_800992AC_384.flag24");
+_Static_assert(offsetof(heap_800992AC_384, arg0) == 36, "heap_800992AC_384.arg0");
+_Static_assert(offsetof(heap_800992AC_384, arg1) == 40, "heap_800992AC_384.arg1");
+_Static_assert(offsetof(heap_800992AC_384, arg2) == 44, "heap_800992AC_384.arg2");
+_Static_assert(offsetof(heap_800992AC_384, arg3) == 48, "heap_800992AC_384.arg3");
+_Static_assert(offsetof(heap_800992AC_384, data) == 52, "heap_800992AC_384.data");
+_Static_assert(offsetof(heap_800992AC_384, func) == 56, "heap_800992AC_384.func");
+_Static_assert(offsetof(heap_800992AC_384, type) == 60, "heap_800992AC_384.type");
+_Static_assert(offsetof(heap_800992AC_384, link) == 64, "heap_800992AC_384.link");
 _Static_assert(sizeof(heap_800992AC_5440) == 80, "heap_800992AC_5440 size");
 _Static_assert(offsetof(heap_800992AC_5440, next_node) == 0, "heap_800992AC_5440.next_node");
 _Static_assert(offsetof(heap_800992AC_5440, prev_node) == 8, "heap_800992AC_5440.prev_node");
@@ -236162,7 +236162,7 @@ const NatMember nat_members[] = {
     { 24, offsetof(heap_80097798_93312, image), 1, 4, 5, 4, -1, "image" },
     { 28, offsetof(heap_80097798_93312, flags), 1, 4, 5, 4, -1, "flags" },
     { 0, offsetof(heap_800992AC_384, link_next), 1, 4, 10, 4, 2369, "link_next" },
-    { 4, offsetof(heap_800992AC_384, link_prev), 1, 4, 5, 4, -1, "link_prev" },
+    { 4, offsetof(heap_800992AC_384, link_prev), 1, 4, 10, 4, 2369, "link_prev" },
     { 8, offsetof(heap_800992AC_384, handle), 1, 4, 5, 4, -1, "handle" },
     { 12, offsetof(heap_800992AC_384, busy), 1, 1, 1, 1, -1, "busy" },
     { 13, offsetof(heap_800992AC_384, active), 1, 1, 1, 1, -1, "active" },

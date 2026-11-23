@@ -22063,10 +22063,10 @@ struct heap_80097798_93312 {
     u32 flags;  /* N64 +0x1C */
 };
 
-/* heap_800992AC_384: 64 bytes native, 384 bytes N64, heap allocation of 384 bytes */
+/* heap_800992AC_384: 72 bytes native, 384 bytes N64, heap allocation of 384 bytes */
 struct heap_800992AC_384 {
     heap_800992AC_384 *link_next;  /* N64 +0x0 */
-    u32 link_prev;  /* N64 +0x4 */
+    heap_800992AC_384 *link_prev;  /* N64 +0x4 */
     u32 handle;  /* N64 +0x8 */
     u8 busy;  /* N64 +0xC */
     u8 active;  /* N64 +0xD */
