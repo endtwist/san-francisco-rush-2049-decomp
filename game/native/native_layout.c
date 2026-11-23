@@ -8994,7 +8994,7 @@ s32 unk_803A8224[670];
 s32 unk_803A8C9C[738];
 s32 unk_803A9824[6231];
 u32 car_select_ghost_rows;
-u32 car_select_row_names[9];
+u8 *car_select_row_names[9];
 CarSelectScreen car_select_screens[4];
 f32 car_select_view_scale;
 f32 car_select_row_layout[7];
@@ -456032,7 +456032,7 @@ const NatRoot nat_roots[] = {
     { "unk_803A8C9C", (void *)unk_803A8C9C, 0x803A8C9Cu, 738, 4, 4, -1, 4, 4 },
     { "unk_803A9824", (void *)unk_803A9824, 0x803A9824u, 6231, 4, 4, -1, 4, 4 },
     { "car_select_ghost_rows", (void *)&car_select_ghost_rows, 0x803AF980u, 1, 4, 4, -1, 5, 4 },
-    { "car_select_row_names", (void *)car_select_row_names, 0x803AF984u, 9, 4, 4, -1, 5, 4 },
+    { "car_select_row_names", (void *)car_select_row_names, 0x803AF984u, 9, 4, sizeof(void *), -1, 10, 4 },
     { "car_select_screens", (void *)car_select_screens, 0x803AF9A8u, 4, 2816, sizeof(CarSelectScreen), 2627, 0, 0 },
     { "car_select_view_scale", (void *)&car_select_view_scale, 0x803B25A8u, 1, 4, 4, -1, 8, 4 },
     { "car_select_row_layout", (void *)car_select_row_layout, 0x803B25ACu, 7, 4, 4, -1, 8, 4 },

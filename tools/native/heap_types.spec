@@ -3541,7 +3541,8 @@ global car_select_rows_built 0x803B9B90 u32 4
 global car_select_ease_step 0x803BA200 f32 8
 global car_select_option_mask 0x803B3020 s8 16
 global car_select_ghost_rows 0x803AF980 u32
-global car_select_row_names 0x803AF984 u32 9
+global car_select_row_names 0x803AF984 ptr 9
+ptrglobal car_select_row_names u8
 global car_select_row_color 0x803B305C u32
 global car_select_split_scale 0x803B3060 f32
 global car_select_fade_color 0x803B3064 u32

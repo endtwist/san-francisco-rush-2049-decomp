@@ -4,7 +4,7 @@
 #   GC_BUILD_DIR=/tmp/<key> tools/gate/pak.sh
 #
 # 1. selftest: tools/gate/pak_selftest.c, the host libultra Controller Pak / Rumble Pak library
-#    (game/boot/boot_pfs.c) called at the ROM addresses the game calls, against the host accessory
+#    (game/boot/boot_pfs.c) called through its typed entry points, against the host accessory
 #    (boot_pak.c) through the PIF model of boot_os.c: init, allocate, write / read back, find, state, free
 #    blocks, directory full, delete, pull / put back from the image file, swap (NEW_PACK), broken primary
 #    ID (backup copy), broken chain (osPfsChecker), every ID broken (ID_FATAL, osPfsRepairId), Rumble Pak

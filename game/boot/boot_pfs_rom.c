@@ -1,20 +1,16 @@
 /*
- * boot_pfs_rom — the Controller Pak library of boot_pfs.c at the ROM's addresses, and its kernel port.
+ * boot_pfs_rom — the kernel port of the Controller Pak and controller code (boot_pfs.c, boot_libultra.c), and the library's internals under
+ * their ROM names.
  *
- * boot_pfs.c is typed: OSPfs *, OSMesgQueue *, byte buffers. The game's callers still pass N64 addresses (the registry calls of
- * rom_calls.h: osPfsInitPak ... osMotorInit take the address of the OSPfs inside the pak record, of the message queue and of
- * their buffers), and the emulated kernel (boot_os.c, boot_libultra.c) still keeps its queues and the PIF at RDRAM addresses.
- * This file is the seam between the two, and nothing else of the library lives here:
+ * boot_pfs.c and boot_libultra.c are typed: OSPfs *, OSMesgQueue *, byte buffers. What they ask of the kernel and the hardware is
+ * the port of boot_pfs.h, implemented here on the platform (nat_platform.h queues, clock, SI DMA):
  *
- *   - the entry points of the registry (one per ROM address of the library, the hand tier of boot_install): each reads the
- *     OSPfs / buffers its arguments name into native objects, calls the typed function, and writes back what the call changed
- *   - the port of boot_pfs.h on the emulated kernel: the SI access queue and the PIF DMA (registry calls), osRecvMesg on the pak's
- *     queue, osGetCount, the shared __osContLastCmd, and the PIF buffers of the pak code at their ROM addresses
- *     (__osPfsPifRam 0x80037F60, __osMotorPifBuf 0x80037B30) as the DMA source / target
+ *   - the SI access queue (one token) and the eeprom timer queue that osContInit creates
+ *   - the PIF transfers (__osSiRawStartDma) of the controller packets and of the pak and motor blocks
+ *   - waits on the SI event queue, the clock (osGetTime, osGetCount, __osSetCompare), a timer message, the power-on wait of osContInit
  *
- * It goes when the callers of osPfsInitPak / osPfsFileState / osPfsFreeBlocks / osPfsDeleteFile / osPfsReadWriteFile /
- * osPfsAllocateFile / osPfsRepairId / osMotorInit / __osMotorAccess call the typed functions of boot_pfs.h with an OSPfs object
- * and a typed OSMesgQueue, and the kernel objects are typed (the registry itself is deleted with rom_calls.h).
+ * The functions of the library that have no caller outside it (the page, inode, ID, checksum and PIF channel helpers) are defined
+ * under the names of the ROM functions they are, on the same typed arguments as the pfs_* helpers they run.
  *
  * ROM: none (C helper)
  */
@@ -24,46 +20,22 @@
 #include <stdlib.h>
 #include "boot_pfs.h"
 #include "boot_libultra.h"
-#include "rom_calls.h"
-#include "state.h"
-#include "records.h"
-
-/* rom_calls.h names the library's functions as registry calls; here the names are the typed functions */
-#undef osPfsInitPak
-#undef osPfsReadWriteFile
-#undef osPfsRepairId
-#undef osMotorInit
-#undef __osMotorAccess
 
 s32 __osSiRawStartDma(s32 direction, void *buffer);   /* boot_os.c: the PIF transfer */
 void __osSetCompare(uint32_t value);                   /* native/nat_hw.c */
 
-#define SI_EVENT_QUEUE 0x80035458u          /* the SI event queue the game's controller, pak and rumble code pass (nat_queues.h NAT_Q_SI_EVENT) */
-
 /* ================= the kernel port on the platform ================= */
-/* The controller and pak code run on the platform's queues (osCreateMesgQueue, osRecvMesg, osSendMesg), the clock and the PI / SI
- * hardware of nat_platform.h / nat_hw.h. The registry entries below receive a queue as the address the game names it by: the SI
- * event queue is the platform queue NAT_Q_SI_EVENT, any other address one host object. */
-enum { QUEUE_SLOTS = 16 };
-static struct { OSMesgQueue obj; u32 addr; } g_queue[QUEUE_SLOTS];
-static int g_queues;
-
-OSMesgQueue *kport_queue_of(u32 addr)
-{
-    if (addr == 0) return NULL;
-    if (addr == SI_EVENT_QUEUE) return boot_si_message_queue();
-    for (int i = 0; i < g_queues; i++) if (g_queue[i].addr == addr) return &g_queue[i].obj;
-    if (g_queues == QUEUE_SLOTS) { fprintf(stderr, "boot_pfs: more than %d message queues\n", QUEUE_SLOTS); abort(); }
-    g_queue[g_queues].addr = addr;
-    return &g_queue[g_queues++].obj;
-}
-u32 kport_queue_addr(const OSMesgQueue *q)
-{
-    if (q == boot_si_message_queue()) return SI_EVENT_QUEUE;
-    for (int i = 0; i < g_queues; i++) if (&g_queue[i].obj == q) return g_queue[i].addr;
-    return 0;
-}
 OSMesgQueue *pfs_si_queue(void) { return boot_si_message_queue(); }
+
+/* BOOT_PFS_TRACE=1: one stderr line per call of a library entry point the game calls (the pak gate counts them, tools/gate/pak.sh) */
+int32_t pfs_trace(const char *name, int32_t result)
+{
+    static int enabled = -1;
+
+    if (enabled < 0) enabled = getenv("BOOT_PFS_TRACE") != NULL;
+    if (enabled) fprintf(stderr, "[pfs] field %u %s() = %d\n", boot_os_field(), name, result);
+    return result;
+}
 
 /* the SI access queue (libultra's __osSiAccessQueue: one token) and the eeprom timer queue */
 static OSMesgQueue s_si_access_queue, s_eeprom_queue;
@@ -115,399 +87,48 @@ void pfs_port_pif_read(int buffer, uint8_t pif[64])
 void pfs_port_queue_wait(OSMesgQueue *mq) { kport_wait_si(mq); }
 uint32_t pfs_port_count(void) { return kport_count(); }
 
-#define queue_of kport_queue_of
-#define queue_addr kport_queue_addr
-
-/* ================= reading and writing the objects the addresses name ================= */
-/* OSPfs: status +0, queue +4, channel +8, id[32] +0xC, label[32] +0x2C, version +0x4C, dir_size +0x50, inode_table +0x54,
- * minode_table +0x58, dir_table +0x5C, inode_start_page +0x60, banks +0x64, activebank +0x65 */
-typedef struct PfsView { u32 addr; OSPfs before, now; } PfsView;
-
-static void ld_bytes(u32 a, uint8_t *dst, u32 n) { for (u32 i = 0; i < n; i++) dst[i] = pp_ld_u8(a + i); }
-static void st_bytes(u32 a, const uint8_t *src, u32 n) { for (u32 i = 0; i < n; i++) pp_st_u8(a + i, src[i]); }
-static void st_bytes_changed(u32 a, const uint8_t *was, const uint8_t *now, u32 n)
+/* ================= the library's internals under their ROM names ================= */
+uint8_t __osContAddressCrc(uint16_t address) { return pfs_address_crc(address); }
+uint8_t __osContDataCrc(const uint8_t data[32]) { return pfs_data_crc(data); }
+void __osPfsRequestOneChannel(int32_t channel, uint8_t cmd)
 {
-    for (u32 i = 0; i < n; i++) if (was[i] != now[i]) pp_st_u8(a + i, now[i]);
+    if (channel < PFS_CHANNELS) pfs_request_one(channel, cmd);
 }
-
-static void pfs_open(PfsView *v, u32 a)
+void __osPfsGetOneChannelData(int32_t channel, OSContStatus *data)
 {
-    OSPfs *p = &v->now;
-    v->addr = a;
-    p->status = pp_ld_s32(a + 0x00);
-    p->queue = queue_of(pp_ld_u32(a + 0x04));
-    p->channel = pp_ld_s32(a + 0x08);
-    ld_bytes(a + 0x0C, p->id, 32);
-    ld_bytes(a + 0x2C, p->label, 32);
-    p->version = pp_ld_s32(a + 0x4C);
-    p->dir_size = pp_ld_s32(a + 0x50);
-    p->inode_table = pp_ld_s32(a + 0x54);
-    p->minode_table = pp_ld_s32(a + 0x58);
-    p->dir_table = pp_ld_s32(a + 0x5C);
-    p->inode_start_page = pp_ld_s32(a + 0x60);
-    p->banks = pp_ld_u8(a + 0x64);
-    p->activebank = pp_ld_u8(a + 0x65);
-    v->before = *p;
+    if (channel < 56) pfs_get_one(channel, data);
 }
-/* writes back the members the call changed */
-static void pfs_close(PfsView *v)
+int32_t __osPfsGetStatus(OSMesgQueue *mq, int32_t channel) { return pfs_get_status(mq, channel); }
+int32_t __osContRamRead(OSMesgQueue *mq, int32_t channel, uint16_t address, uint8_t buffer[32])
 {
-    const OSPfs *was = &v->before, *p = &v->now;
-    u32 a = v->addr;
-    if (p->status != was->status) pp_st_s32(a + 0x00, p->status);
-    if (p->queue != was->queue) pp_st_u32(a + 0x04, queue_addr(p->queue));
-    if (p->channel != was->channel) STR(PakState_12, a, channel, p->channel);
-    st_bytes_changed(a + 0x0C, was->id, p->id, 32);
-    st_bytes_changed(a + 0x2C, was->label, p->label, 32);
-    if (p->version != was->version) pp_st_s32(a + 0x4C, p->version);
-    if (p->dir_size != was->dir_size) STR(PakState_12, a, dirsize, p->dir_size);
-    if (p->inode_table != was->inode_table) STR(PakState_12, a, inode, p->inode_table);
-    if (p->minode_table != was->minode_table) STR(PakState_12, a, minode, p->minode_table);
-    if (p->dir_table != was->dir_table) STR(PakState_12, a, dirtab, p->dir_table);
-    if (p->inode_start_page != was->inode_start_page) STR(PakState_12, a, istart, p->inode_start_page);
-    if (p->banks != was->banks) STR(PakState_12, a, banks, p->banks);
-    if (p->activebank != was->activebank) STR(PakState_12, a, active_bank, p->activebank);
+    return pfs_ram_read(mq, channel, address, buffer);
 }
-
-static void inode_open(u32 a, PfsInode *ino) { for (u32 j = 0; j < 128; j++) ino->page[j] = pp_ld_u16(a + 2u * j); }
-static void inode_close(u32 a, const PfsInode *ino) { for (u32 j = 0; j < 128; j++) pp_st_u16(a + 2u * j, ino->page[j]); }
-
-/* __OSInodeCache: inode +0, bank +0x100, map[256] +0x101 */
-static void cache_open(u32 a, PfsInodeCache *c)
+int32_t __osContRamWrite(OSMesgQueue *mq, int32_t channel, uint16_t address, const uint8_t buffer[32], int32_t force)
 {
-    inode_open(a, &c->inode);
-    c->bank = pp_ld_u8(a + 0x100);
-    ld_bytes(a + 0x101, c->map, 256);
+    return pfs_ram_write(mq, channel, address, buffer, force);
 }
-static void cache_close(u32 a, const PfsInodeCache *c)
+int32_t __osPfsSelectBank(OSPfs *pfs, uint8_t bank) { return pfs_select_bank(pfs, bank); }
+uint16_t __osSumcalc(const uint8_t *ptr, int32_t length) { return pfs_sumcalc(ptr, length); }
+void __osIdCheckSum(const uint8_t id[32], uint16_t *csum, uint16_t *icsum) { pfs_id_checksum(id, csum, icsum); }
+int32_t __osRepairPackId(OSPfs *pfs, const uint8_t bad[32], uint8_t newid[32]) { return pfs_repair_pack_id(pfs, bad, newid); }
+int32_t __osCheckPackId(OSPfs *pfs, uint8_t temp[32]) { return pfs_check_pack_id(pfs, temp); }
+int32_t __osGetId(OSPfs *pfs) { return pfs_get_id(pfs); }
+int32_t __osCheckId(OSPfs *pfs) { return pfs_check_id(pfs); }
+int32_t __osPfsRWInode(OSPfs *pfs, PfsInode *inode, uint8_t flag, uint8_t bank) { return pfs_rw_inode(pfs, inode, flag, bank); }
+int32_t __osPfsCheckRamArea(OSPfs *pfs) { return pfs_check_ram_area(pfs); }
+void _MakeMotorData(int32_t channel, uint8_t *mdata) { pfs_make_motor_data(channel, mdata); }
+int32_t __osPfsReleasePages(OSPfs *pfs, PfsInode *inode, uint8_t start_page, uint8_t bank, uint16_t *last_page)
 {
-    inode_close(a, &c->inode);
-    pp_st_u8(a + 0x100, c->bank);
-    st_bytes(a + 0x101, c->map, 256);
+    return pfs_release_pages(pfs, inode, start_page, bank, last_page);
 }
-
-/* ================= the registry entries ================= */
-/* BOOT_PFS_TRACE=1: one stderr line per call of a library entry point the game calls */
-static int g_trace = -1;
-static s32 tr(const char *nm, const PPArg *a, int n, s32 ret)
+int32_t __osPfsDeclearPage(OSPfs *pfs, PfsInode *inode, int32_t file_size_in_pages, int32_t *first_page, uint8_t bank,
+                           int32_t *decleared, int32_t *last_page)
 {
-    if (g_trace < 0) g_trace = getenv("BOOT_PFS_TRACE") != NULL;
-    if (!g_trace) return ret;
-    fprintf(stderr, "[pfs] field %u %s(", boot_os_field(), nm);
-    for (int i = 0; i < n; i++) fprintf(stderr, "%s0x%X", i ? ", " : "", a[i].v.i);
-    fprintf(stderr, ") = %d\n", ret);
-    return ret;
+    return pfs_declear_page(pfs, inode, file_size_in_pages, first_page, bank, decleared, last_page);
 }
-#define RET0 PPRet r; memset(&r, 0, sizeof r)
-#define I(k) (a[k].v.i)
-
-static PPRet t_init_pak(const PPArg *a)
+int32_t __osPfsGetNextPage(OSPfs *pfs, uint8_t *bank, PfsInode *inode, uint16_t *page)
 {
-    RET0; PfsView v; pfs_open(&v, I(1));
-    s32 ret = osPfsInitPak(queue_of(I(0)), &v.now, (s32)I(2));
-    pfs_close(&v);
-    r.i = (u32)tr("osPfsInitPak", a, 3, ret); return r;
+    return pfs_get_next_page(pfs, bank, inode, page);
 }
-static PPRet t_check_ram(const PPArg *a)
-{
-    RET0; PfsView v; pfs_open(&v, I(0));
-    r.i = (u32)pfs_check_ram_area(&v.now);
-    pfs_close(&v); return r;
-}
-static PPRet t_motor_access(const PPArg *a)
-{
-    RET0; PfsView v; pfs_open(&v, I(0));
-    s32 ret = __osMotorAccess(&v.now, (s32)I(1));
-    pfs_close(&v);
-    r.i = (u32)tr("__osMotorAccess", a, 2, ret); return r;
-}
-static PPRet t_make_motor(const PPArg *a)
-{   /* the block at a1 (a motor PIF buffer: 64 bytes) */
-    RET0; uint8_t was[64], now[64];
-    ld_bytes(I(1), was, 64); memcpy(now, was, 64);
-    pfs_make_motor_data((s32)I(0), now);
-    st_bytes_changed(I(1), was, now, 64); return r;
-}
-static PPRet t_motor_init(const PPArg *a)
-{
-    RET0; PfsView v; pfs_open(&v, I(1));
-    s32 ret = osMotorInit(queue_of(I(0)), &v.now, (s32)I(2));
-    pfs_close(&v);
-    r.i = (u32)tr("osMotorInit", a, 3, ret); return r;
-}
-static PPRet t_repair_id(const PPArg *a)
-{
-    RET0; PfsView v; pfs_open(&v, I(0));
-    s32 ret = osPfsRepairId(&v.now);
-    pfs_close(&v);
-    r.i = (u32)tr("osPfsRepairId", a, 1, ret); return r;
-}
-static PPRet t_find_file(const PPArg *a)
-{
-    RET0; PfsView v; pfs_open(&v, I(0));
-    uint8_t name[16], ext[4];
-    int32_t file_no = pp_ld_s32(I(5));
-    if (I(3)) ld_bytes(I(3), name, 16);
-    if (I(4)) ld_bytes(I(4), ext, 4);
-    s32 ret = osPfsFindFile(&v.now, (u16)I(1), I(2), I(3) ? name : NULL, I(4) ? ext : NULL, &file_no);
-    pfs_close(&v);
-    pp_st_s32(I(5), file_no);
-    r.i = (u32)tr("osPfsFindFile", a, 6, ret); return r;
-}
-static PPRet t_file_state(const PPArg *a)
-{   /* OSPfsState: file_size +0, game_code +4, company_code +8, ext_name[4] +0xA, game_name[16] +0xE */
-    RET0; PfsView v; pfs_open(&v, I(0));
-    u32 sa = I(2);
-    OSPfsState was, now;
-    memset(&was, 0, sizeof was);
-    was.file_size = pp_ld_u32(sa + 0); was.game_code = pp_ld_u32(sa + 4); was.company_code = pp_ld_u16(sa + 8);
-    ld_bytes(sa + 0xA, (uint8_t *)was.ext_name, 4); ld_bytes(sa + 0xE, (uint8_t *)was.game_name, 16);
-    now = was;
-    s32 ret = osPfsFileState(&v.now, (s32)I(1), &now);
-    pfs_close(&v);
-    if (now.file_size != was.file_size) pp_st_u32(sa + 0, now.file_size);
-    if (now.game_code != was.game_code) pp_st_u32(sa + 4, now.game_code);
-    if (now.company_code != was.company_code) pp_st_u16(sa + 8, now.company_code);
-    st_bytes_changed(sa + 0xA, (const uint8_t *)was.ext_name, (const uint8_t *)now.ext_name, 4);
-    st_bytes_changed(sa + 0xE, (const uint8_t *)was.game_name, (const uint8_t *)now.game_name, 16);
-    r.i = (u32)tr("osPfsFileState", a, 3, ret); return r;
-}
-static PPRet t_delete_file(const PPArg *a)
-{
-    RET0; PfsView v; pfs_open(&v, I(0));
-    uint8_t name[16], ext[4];
-    if (I(3)) ld_bytes(I(3), name, 16);
-    if (I(4)) ld_bytes(I(4), ext, 4);
-    s32 ret = osPfsDeleteFile(&v.now, (u16)I(1), I(2), I(3) ? name : NULL, I(4) ? ext : NULL);
-    pfs_close(&v);
-    r.i = (u32)tr("osPfsDeleteFile", a, 5, ret); return r;
-}
-static PPRet t_release(const PPArg *a)
-{   /* last_page: a pointer to an __OSInodeUnit */
-    RET0; PfsView v; pfs_open(&v, I(0));
-    PfsInode ino; inode_open(I(1), &ino);
-    uint16_t lp = 0;
-    r.i = (u32)pfs_release_pages(&v.now, &ino, (u8)I(2), (u8)I(3), &lp);
-    pfs_close(&v); inode_close(I(1), &ino); pp_st_u16(I(4), lp); return r;
-}
-static PPRet t_alloc_file(const PPArg *a)
-{
-    RET0; PfsView v; pfs_open(&v, I(0));
-    uint8_t name[16], ext[4];
-    int32_t file_no = pp_ld_s32(I(6));
-    if (I(3)) ld_bytes(I(3), name, 16);
-    if (I(4)) ld_bytes(I(4), ext, 4);
-    s32 ret = osPfsAllocateFile(&v.now, (u16)I(1), I(2), I(3) ? name : NULL, I(4) ? ext : NULL, (s32)I(5), &file_no);
-    pfs_close(&v);
-    pp_st_s32(I(6), file_no);
-    r.i = (u32)tr("osPfsAllocateFile", a, 7, ret); return r;
-}
-static PPRet t_declear(const PPArg *a)
-{   /* (pfs, inode, pages, *first_page, bank, *decleared, *last_page): int pointers */
-    RET0; PfsView v; pfs_open(&v, I(0));
-    PfsInode ino; inode_open(I(1), &ino);
-    int32_t first = pp_ld_s32(I(3)), d = pp_ld_s32(I(5)), lp = pp_ld_s32(I(6));
-    r.i = (u32)pfs_declear_page(&v.now, &ino, (int32_t)I(2), &first, (u8)I(4), &d, &lp);
-    pfs_close(&v); inode_close(I(1), &ino);
-    pp_st_s32(I(3), first);
-    if (first != -1) { pp_st_s32(I(5), d); pp_st_s32(I(6), lp); }
-    return r;
-}
-static PPRet t_next_page(const PPArg *a)
-{
-    RET0; PfsView v; pfs_open(&v, I(0));
-    PfsInode ino; inode_open(I(2), &ino);
-    uint8_t b = pp_ld_u8(I(1)); uint16_t pg = pp_ld_u16(I(3));
-    r.i = (u32)pfs_get_next_page(&v.now, &b, &ino, &pg);
-    pfs_close(&v); inode_close(I(2), &ino);
-    pp_st_u8(I(1), b); pp_st_u16(I(3), pg); return r;
-}
-static PPRet t_rw_file(const PPArg *a)
-{
-    RET0; PfsView v; pfs_open(&v, I(0));
-    s32 size = (s32)I(4);
-    uint8_t *buf = malloc(size > 0 ? (size_t)size : 1);
-    if (!buf) { fprintf(stderr, "boot_pfs: out of memory\n"); abort(); }
-    if (size > 0) ld_bytes(I(5), buf, (u32)size);
-    s32 ret = osPfsReadWriteFile(&v.now, (s32)I(1), (u8)I(2), (s32)I(3), size, buf);
-    pfs_close(&v);
-    if (size > 0 && (u8)I(2) == PFS_READ) st_bytes(I(5), buf, (u32)size);
-    free(buf);
-    r.i = (u32)tr("osPfsReadWriteFile", a, 6, ret); return r;
-}
-static PPRet t_free_blocks(const PPArg *a)
-{
-    RET0; PfsView v; pfs_open(&v, I(0));
-    int32_t bytes = pp_ld_s32(I(1));
-    s32 ret = osPfsFreeBlocks(&v.now, &bytes);
-    pfs_close(&v);
-    pp_st_s32(I(1), bytes);
-    r.i = (u32)tr("osPfsFreeBlocks", a, 2, ret); return r;
-}
-static PPRet t_checker(const PPArg *a)
-{
-    RET0; PfsView v; pfs_open(&v, I(0));
-    s32 ret = osPfsChecker(&v.now);
-    pfs_close(&v);
-    r.i = (u32)tr("osPfsChecker", a, 1, ret); return r;
-}
-static PPRet t_corrupted_init(const PPArg *a)
-{
-    RET0; PfsView v; pfs_open(&v, I(0));
-    PfsInodeCache c; cache_open(I(1), &c);
-    r.i = (u32)pfs_corrupted_init(&v.now, &c);
-    pfs_close(&v); cache_close(I(1), &c); return r;
-}
-static PPRet t_corrupted(const PPArg *a)
-{
-    RET0; PfsView v; pfs_open(&v, I(0));
-    PfsInodeCache c; cache_open(I(2), &c);
-    r.i = (u32)pfs_corrupted(&v.now, (u16)I(1), &c);
-    pfs_close(&v); cache_close(I(2), &c); return r;
-}
-static PPRet t_get_status(const PPArg *a) { RET0; r.i = (u32)pfs_get_status(queue_of(I(0)), (s32)I(1)); return r; }
-static PPRet t_req_one(const PPArg *a)
-{
-    RET0;
-    if (I(0) < PFS_CHANNELS) pfs_request_one((s32)I(0), (u8)I(1));
-    return r;
-}
-static PPRet t_get_one(const PPArg *a)
-{   /* OSContStatus: type +0, status +2, errnum +3 */
-    RET0;
-    if ((s32)I(0) < 56) {
-        OSContStatus d;
-        d.type = pp_ld_u16(I(1)); d.status = pp_ld_u8(I(1) + 2); d.errnum = pp_ld_u8(I(1) + 3);
-        OSContStatus was = d;
-        pfs_get_one((s32)I(0), &d);
-        if (d.type != was.type) pp_st_u16(I(1), d.type);
-        if (d.status != was.status) pp_st_u8(I(1) + 2, d.status);
-        if (d.errnum != was.errnum) pp_st_u8(I(1) + 3, d.errnum);
-    }
-    return r;
-}
-static PPRet t_select_bank(const PPArg *a)
-{
-    RET0; PfsView v; pfs_open(&v, I(0));
-    r.i = (u32)pfs_select_bank(&v.now, (u8)I(1));
-    pfs_close(&v); return r;
-}
-static PPRet t_ram_read(const PPArg *a)
-{
-    RET0; uint8_t blk[32];
-    ld_bytes(I(3), blk, 32);
-    r.i = (u32)pfs_ram_read(queue_of(I(0)), (s32)I(1), (u16)I(2), blk);
-    st_bytes(I(3), blk, 32); return r;
-}
-static PPRet t_ram_write(const PPArg *a)
-{
-    RET0; uint8_t blk[32];
-    ld_bytes(I(3), blk, 32);
-    r.i = (u32)pfs_ram_write(queue_of(I(0)), (s32)I(1), (u16)I(2), blk, (s32)I(4)); return r;
-}
-static PPRet t_sumcalc(const PPArg *a)
-{
-    RET0; s32 n = (s32)I(1);
-    uint8_t *buf = malloc(n > 0 ? (size_t)n : 1);
-    if (!buf) { fprintf(stderr, "boot_pfs: out of memory\n"); abort(); }
-    if (n > 0) ld_bytes(I(0), buf, (u32)n);
-    r.i = pfs_sumcalc(buf, n);
-    free(buf); return r;
-}
-static PPRet t_id_sum(const PPArg *a)
-{
-    RET0; uint8_t id[32] = { 0 }; uint16_t c, ic;
-    ld_bytes(I(0), id, 28);
-    pfs_id_checksum(id, &c, &ic); pp_st_u16(I(1), c); pp_st_u16(I(2), ic); return r;
-}
-static PPRet t_repair_pack(const PPArg *a)
-{
-    RET0; PfsView v; pfs_open(&v, I(0));
-    uint8_t bad[32], newid[32];
-    ld_bytes(I(1), bad, 32); ld_bytes(I(2), newid, 32);
-    r.i = (u32)pfs_repair_pack_id(&v.now, bad, newid);
-    pfs_close(&v); st_bytes(I(2), newid, 32); return r;
-}
-static PPRet t_check_pack(const PPArg *a)
-{
-    RET0; PfsView v; pfs_open(&v, I(0));
-    uint8_t temp[32];
-    ld_bytes(I(1), temp, 32);
-    r.i = (u32)pfs_check_pack_id(&v.now, temp);
-    pfs_close(&v); st_bytes(I(1), temp, 32); return r;
-}
-static PPRet t_get_id(const PPArg *a)
-{
-    RET0; PfsView v; pfs_open(&v, I(0));
-    r.i = (u32)pfs_get_id(&v.now);
-    pfs_close(&v); return r;
-}
-static PPRet t_check_id(const PPArg *a)
-{
-    RET0; PfsView v; pfs_open(&v, I(0));
-    r.i = (u32)pfs_check_id(&v.now);
-    pfs_close(&v); return r;
-}
-static PPRet t_rw_inode(const PPArg *a)
-{
-    RET0; PfsView v; pfs_open(&v, I(0));
-    PfsInode ino; inode_open(I(1), &ino);
-    r.i = (u32)pfs_rw_inode(&v.now, &ino, (u8)I(2), (u8)I(3));
-    pfs_close(&v); inode_close(I(1), &ino); return r;
-}
-static PPRet t_addr_crc(const PPArg *a) { RET0; r.i = pfs_address_crc((u16)I(0)); return r; }
-static PPRet t_data_crc(const PPArg *a)
-{
-    RET0; uint8_t blk[32];
-    ld_bytes(I(0), blk, 32);
-    r.i = pfs_data_crc(blk); return r;
-}
-
-/* real libultra names; the decomp's symbol name in the comment */
-#define E(nm, ad, sg, rt, fn) static const PPPortInfo bp_##nm = { #nm, ad, sg, rt, 32, fn, 'h' };
-E(osPfsInitPak,             0x80009C10u, "iii",     'i', t_init_pak)        /* osPfsInitPak */
-E(__osPfsCheckRamArea,      0x80009E18u, "i",       'i', t_check_ram)       /* __osTimerInterrupt */
-E(__osMotorAccess,          0x80009F20u, "ii",      'i', t_motor_access)    /* osMotorInit */
-E(_MakeMotorData,           0x8000A088u, "ii",      'v', t_make_motor)      /* __osMotorAccess */
-E(osMotorInit,              0x8000A194u, "iii",     'i', t_motor_init)      /* osMotorStart */
-E(osPfsRepairId,            0x8000A2F0u, "i",       'i', t_repair_id)       /* osMotorStop */
-E(osPfsFindFile,            0x8000A350u, "iiiiii",  'i', t_find_file)       /* osPfsAllocate */
-E(osPfsFileState,           0x8000A520u, "iii",     'i', t_file_state)      /* osPfsDeleteFile */
-E(osPfsDeleteFile,          0x8000A700u, "iiiii",   'i', t_delete_file)     /* osPfsRename */
-E(__osPfsReleasePages,      0x8000A8D8u, "iiiii",   'i', t_release)         /* osPfsFindFile */
-E(osPfsAllocateFile,        0x8000A970u, "iiiiiii", 'i', t_alloc_file)      /* osPfsReadWriteFile */
-E(__osPfsDeclearPage,       0x8000ACA4u, "iiiiiii", 'i', t_declear)         /* __osPfsDeclearPage */
-E(__osPfsGetNextPage,       0x8000ADF0u, "iiii",    'i', t_next_page)       /* osPfsGetFileStat */
-E(osPfsReadWriteFile,       0x8000AEC4u, "iiiiii",  'i', t_rw_file)         /* osPfsGetFileSize */
-E(osPfsFreeBlocks,          0x8000B240u, "ii",      'i', t_free_blocks)     /* osPfsFreeBlocks */
-E(osPfsChecker,             0x8000B3E0u, "i",       'i', t_checker)         /* osPfsChecker */
-E(corrupted_init,           0x8000B918u, "ii",      'i', t_corrupted_init)  /* __osPfsCheckPages */
-E(corrupted,                0x8000BBF0u, "iii",     'i', t_corrupted)       /* __osPfsPageCheck */
-E(__osPfsGetStatus,         0x8000E620u, "ii",      'i', t_get_status)      /* osContStartReadData */
-E(__osPfsRequestOneChannel, 0x8000E6F0u, "ii",      'v', t_req_one)         /* __osContBuildRequest */
-E(__osPfsGetOneChannelData, 0x8000E7B4u, "ii",      'v', t_get_one)         /* __osContParseResponse */
-E(__osPfsSelectBank,        0x8000E850u, "ii",      'i', t_select_bank)     /* __osPfsSelectBank */
-E(__osContRamRead,          0x8000E8D0u, "iiii",    'i', t_ram_read)        /* __osContRamRead */
-E(__osSumcalc,              0x8000EB00u, "ii",      'i', t_sumcalc)         /* __osSumcalc */
-E(__osIdCheckSum,           0x8000EB74u, "iii",     'i', t_id_sum)          /* __osIdCheckSum */
-E(__osRepairPackId,         0x8000EC70u, "iii",     'i', t_repair_pack)     /* __osRepairId */
-E(__osCheckPackId,          0x8000EFC0u, "ii",      'i', t_check_pack)      /* __osCheckId */
-E(__osGetId,                0x8000F124u, "i",       'i', t_get_id)          /* __osGetId */
-E(__osCheckId,              0x8000F2D0u, "i",       'i', t_check_id)        /* osPfsReadWriteFile_pages */
-E(__osPfsRWInode,           0x8000F3A4u, "iiii",    'i', t_rw_inode)        /* __osPfsRWInode */
-E(__osContRamWrite,         0x8000F680u, "iiiii",   'i', t_ram_write)       /* __osContRamWrite */
-E(__osContAddressCrc,       0x8000F9F0u, "i",       'i', t_addr_crc)        /* __osContAddressCrc */
-E(__osContDataCrc,          0x8000FAC0u, "i",       'i', t_data_crc)        /* __osContDataCrc */
-#undef E
-
-static const PPPortInfo *const g_pfs[] = {
-    &bp_osPfsInitPak, &bp___osPfsCheckRamArea, &bp___osMotorAccess, &bp__MakeMotorData, &bp_osMotorInit,
-    &bp_osPfsRepairId, &bp_osPfsFindFile, &bp_osPfsFileState, &bp_osPfsDeleteFile, &bp___osPfsReleasePages,
-    &bp_osPfsAllocateFile, &bp___osPfsDeclearPage, &bp___osPfsGetNextPage, &bp_osPfsReadWriteFile,
-    &bp_osPfsFreeBlocks, &bp_osPfsChecker, &bp_corrupted_init, &bp_corrupted, &bp___osPfsGetStatus,
-    &bp___osPfsRequestOneChannel, &bp___osPfsGetOneChannelData, &bp___osPfsSelectBank, &bp___osContRamRead,
-    &bp___osSumcalc, &bp___osIdCheckSum, &bp___osRepairPackId, &bp___osCheckPackId, &bp___osGetId,
-    &bp___osCheckId, &bp___osPfsRWInode, &bp___osContRamWrite, &bp___osContAddressCrc, &bp___osContDataCrc,
-    NULL
-};
-const PPPortInfo *const *boot_pfs_entries(void) { return g_pfs; }
+int32_t corrupted_init(OSPfs *pfs, PfsInodeCache *cache) { return pfs_corrupted_init(pfs, cache); }
+int32_t corrupted(OSPfs *pfs, uint16_t fpage, PfsInodeCache *cache) { return pfs_corrupted(pfs, fpage, cache); }

@@ -132,7 +132,6 @@ void boot_os_pif_exec(u8 *ram64);             /* boot_os.c: one joybus block thr
 void boot_pak_power_on(void);
 u8   boot_pak_status(int port);
 int  boot_pak_joybus(int port, const u8 *cmd, int tx, u8 *res, int rx);
-const PPPortInfo *const *boot_pfs_entries(void);   /* boot_pfs.c: installed by boot_install() */
 
 /* overlay-aware dispatch (boot_overlay.c): image 1 front end, 2 battle */
 void boot_overlay_install(void);

@@ -221567,7 +221567,7 @@ extern s32 unk_803A8224[670];
 extern s32 unk_803A8C9C[738];
 extern s32 unk_803A9824[6231];
 extern u32 car_select_ghost_rows;
-extern u32 car_select_row_names[9];
+extern u8 *car_select_row_names[9];
 extern CarSelectScreen car_select_screens[4];
 extern f32 car_select_view_scale;
 extern f32 car_select_row_layout[7];

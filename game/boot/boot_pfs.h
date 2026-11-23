@@ -2,10 +2,9 @@
  * boot_pfs.h -- the Controller Pak file system and Rumble Pak code (boot_pfs.c) on typed objects, and the port it needs from the kernel.
  *
  * The entry points have the signatures of game/native/nat_platform.h (OSPfs *, OSPfsState *, typed buffers); the helpers of the
- * library (pfs_*) are exported for the ROM-address entries of boot_pfs_rom.c. The kernel side of the code is five calls, the
- * "port": the SI access queue, the two PIF transfers, a wait on the message queue of the pak and the CPU count. boot_pfs_rom.c
- * implements the port on the emulated kernel until the kernel objects are typed (the kernel lane), and the ROM-address entries on
- * top of the typed functions.
+ * library (pfs_*) are exported under their ROM names by boot_pfs_rom.c. The kernel side of the code is five calls, the
+ * "port": the SI access queue, the two PIF transfers, a wait on the message queue of the pak and the CPU count; boot_pfs_rom.c
+ * implements the port on the platform.
  *
  * ROM: none (C helper)
  */
@@ -19,10 +18,8 @@ enum { PFS_CHANNELS = 4 };                              /* controller ports; a c
 
 /* ---- the kernel port (boot_pfs_rom.c) ----
  * The calls the controller code (boot_libultra.c) and the Controller Pak code (boot_pfs.c) make on the kernel and the hardware, on typed
- * arguments: the emulated kernel's queues, the SI DMA and the clock are reached only here. A queue the game names by address has one
- * typed object (kport_queue_of); the PIF block of the controller code is a typed 64-byte array. */
-OSMesgQueue *kport_queue_of(uint32_t address);          /* the typed object standing for the emulated queue at this address */
-uint32_t kport_queue_addr(const OSMesgQueue *mq);       /* ... and the address back (0: not a queue of the table) */
+ * arguments: the platform's queues, the SI DMA and the clock are reached only here. The PIF block of the controller code is a typed
+ * 64-byte array. */
 void kport_si_queue_create(void);                       /* __osSiCreateAccessQueue: the SI access queue, one token */
 void kport_si_queue_take(void);                         /* the token (blocks) */
 void kport_si_queue_give(void);
@@ -46,6 +43,7 @@ void pfs_port_queue_wait(OSMesgQueue *mq);              /* osRecvMesg(mq, NULL, 
 uint32_t pfs_port_count(void);                          /* osGetCount */
 uint8_t pfs_port_last_cmd(void);                        /* __osContLastCmd (shared with the controller code of boot_libultra.c) */
 void pfs_port_set_last_cmd(uint8_t cmd);
+int32_t pfs_trace(const char *name, int32_t result);    /* BOOT_PFS_TRACE=1: one stderr line "[pfs] field N name() = result" per call of an entry point the game calls; returns result */
 
 /* the accessory's data CRC (boot_pak.c) */
 uint8_t boot_pak_crc(const uint8_t *data32);
@@ -99,5 +97,28 @@ int32_t pfs_get_next_page(OSPfs *pfs, uint8_t *bank, PfsInode *inode, uint16_t *
 int32_t pfs_corrupted_init(OSPfs *pfs, PfsInodeCache *cache);                               /* __osPfsCheckPages */
 int32_t pfs_corrupted(OSPfs *pfs, uint16_t fpage, PfsInodeCache *cache);                    /* __osPfsPageCheck */
 
-/* BOOT_PFS_TRACE=1: one stderr line per call of a library entry point the game calls (boot_pfs_rom.c) */
+/* ---- the same helpers under the ROM function names (boot_pfs_rom.c) ---- */
+uint8_t __osContAddressCrc(uint16_t address);
+uint8_t __osContDataCrc(const uint8_t data[32]);
+void __osPfsRequestOneChannel(int32_t channel, uint8_t cmd);
+void __osPfsGetOneChannelData(int32_t channel, OSContStatus *data);
+int32_t __osPfsGetStatus(OSMesgQueue *mq, int32_t channel);
+int32_t __osContRamRead(OSMesgQueue *mq, int32_t channel, uint16_t address, uint8_t buffer[32]);
+int32_t __osContRamWrite(OSMesgQueue *mq, int32_t channel, uint16_t address, const uint8_t buffer[32], int32_t force);
+int32_t __osPfsSelectBank(OSPfs *pfs, uint8_t bank);
+uint16_t __osSumcalc(const uint8_t *ptr, int32_t length);
+void __osIdCheckSum(const uint8_t id[32], uint16_t *csum, uint16_t *icsum);
+int32_t __osRepairPackId(OSPfs *pfs, const uint8_t bad[32], uint8_t newid[32]);
+int32_t __osCheckPackId(OSPfs *pfs, uint8_t temp[32]);
+int32_t __osGetId(OSPfs *pfs);
+int32_t __osCheckId(OSPfs *pfs);
+int32_t __osPfsRWInode(OSPfs *pfs, PfsInode *inode, uint8_t flag, uint8_t bank);
+int32_t __osPfsCheckRamArea(OSPfs *pfs);
+void _MakeMotorData(int32_t channel, uint8_t *mdata);
+int32_t __osPfsReleasePages(OSPfs *pfs, PfsInode *inode, uint8_t start_page, uint8_t bank, uint16_t *last_page);
+int32_t __osPfsDeclearPage(OSPfs *pfs, PfsInode *inode, int32_t file_size_in_pages, int32_t *first_page, uint8_t bank,
+                           int32_t *decleared, int32_t *last_page);
+int32_t __osPfsGetNextPage(OSPfs *pfs, uint8_t *bank, PfsInode *inode, uint16_t *page);
+int32_t corrupted_init(OSPfs *pfs, PfsInodeCache *cache);
+int32_t corrupted(OSPfs *pfs, uint16_t fpage, PfsInodeCache *cache);
 #endif
