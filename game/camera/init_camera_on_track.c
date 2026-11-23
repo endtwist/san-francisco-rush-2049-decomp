@@ -65,12 +65,7 @@ void init_camera_on_track(const CarData *object, const RoadPointV *points, s32 n
     pos[0] = point[0];
     pos[1] = ((f32)(((s32)seed.unk_0_0 >> 16) & 32767) * 1.0e1f) / 32768.0f + (point[1] + 1.0e1f);
     pos[2] = point[2];
-    /* the callee names its two vectors by address (the ray cast it makes is not converted): they are mapped for the call */
-    nat_local_addr(point, sizeof point);
-    nat_local_addr(pos, sizeof pos);
     pp_pos_pull_toward_target_if_blocked(pos, point);
-    nat_local_release(point);
-    nat_local_release(pos);
     fix_camera_in_space(0, object, pos, mat);
 }
 
