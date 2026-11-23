@@ -3,7 +3,7 @@
  *
  * For each of the num_humans player records it returns the listener node the
  * player holds (handle_44) to the free list and sets the handle to -1. The
- * helper object_activate (ROM 0x800D52D4) does the release under the sound
+ * helper object_activate does the release under the sound
  * command lock.
  *
  * ROM: 0x800D5374 (328 bytes)
@@ -26,7 +26,7 @@ typedef heap_800C84FC_320 ListenerNode;
 NAT_LIST_CHECK(snd_listener_list_t, head, tail);
 NAT_LIST_CHECK(snd_listener_free_list_t, head, tail);
 
-/* Returns a listener node to the free list, unlinking it from the active list first if it is live (object_activate, ROM 0x800D52D4);
+/* Returns a listener node to the free list, unlinking it from the active list first if it is live (object_activate);
  * the handle -1 is no listener. */
 static void listener_release(s32 handle)
 {

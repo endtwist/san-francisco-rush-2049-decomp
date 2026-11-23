@@ -1,8 +1,8 @@
 /*
  * dataGetKeymap — MusyX: looks up a keymap by id.
  *
- * Binary-searches the sorted keymap table (count 0x8003C610, 8-byte entries
- * at 0x8003C618) and returns the keymap data pointer, or 0 if the id is not
+ * Binary-searches the sorted keymap table (arr_8003C618, keymap_count 8-byte
+ * entries) and returns the keymap data pointer, or 0 if the id is not
  * registered.
  *
  * ROM: 0x80016EE0 (120 bytes)
