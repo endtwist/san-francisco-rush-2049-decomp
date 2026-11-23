@@ -1,5 +1,5 @@
 /*
- * nat_dispatch.h -- the native form of the computed calls (pp_call_i / pp_call_v / pp_call_f whose target is data).
+ * nat_dispatch.h -- the native form of the computed calls (the registry calls whose target is data).
  *
  * Source of the sets: tools/native/dispatch_sites.tsv (every registry call site of the 96 units of task U4-dispatch, the computed ones
  * with their full static target set from tools/native/dispatch_targets.tsv), cross-checked against callgraph_dynamic.tsv by
@@ -24,7 +24,7 @@
 #include "pp_rt.h"
 
 /* ---- signatures (the registry signature string of the call site in the comment) ---- */
-typedef void (*NatAudioFrameFn)(u32 self);                                    /* "i": pp_call_v(cb, "i", cb): the callee gets its own entry as the argument */
+typedef void (*NatAudioFrameFn)(u32 self);                                    /* "i": the callee gets its own entry as the argument */
 typedef u32  (*NatAllocFn)(u32 size, u32 align);                              /* "ii" -> u32: MusyX host allocation hook (resource_alloc_init) */
 typedef s32  (*NatShapeTestFn)(void *a0, void *a1, void *a2, s32 flag);      /* "iiii" -> s32: car/object shape tests; shapes 0..2 take (player *, pos *, size *), 3..5 (object *, player *, 0) */
 typedef void (*NatObjectHitFn)(void *object);                                 /* "i": ObjectModel.callback(Object *) */

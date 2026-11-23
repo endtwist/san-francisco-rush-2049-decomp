@@ -777,7 +777,7 @@ static void test_gu(void)
 
 static void test_heap(unsigned seed)
 {
-    printf("== nat_mem_free\n");
+    printf("== nat_heap_free_locked\n");
     u8 *A = calloc(1, GC_RDRAM_SIZE), *B = calloc(1, GC_RDRAM_SIZE);
     u8 *keep = gc_rdram;
     const u32 H = 0x80300000u, HE = 0x80340000u;
@@ -800,7 +800,7 @@ static void test_heap(unsigned seed)
             int k = (int)(rnd() % (unsigned)nlive);
             u32 a = live[k]; live[k] = live[--nlive];
             pp_heap_free(a, 0);
-            nat_mem_free(a);
+            nat_heap_free_locked(nat_map_host(a));
             freed++;
         }
         CHECK(nat_heap_lock()->validCount == 1, "the heap lock is back after the free");
@@ -822,7 +822,7 @@ static void test_heap(unsigned seed)
         NatRes *r = nat_res_request(NULL, 0, junk, sizeof junk, 0, 0, &err);
         CHECK(r == NULL && err != NULL, "res_request of a file that is no resource: an error (%s)", err ? err : "none");
     }
-    printf("  %d frees through nat_mem_free (heap lock taken and given each time): block chain equals pp_heap_free's (%d headers differ)\n", freed, diff);
+    printf("  %d frees through nat_heap_free_locked (heap lock taken and given each time): block chain equals pp_heap_free's (%d headers differ)\n", freed, diff);
     free(A); free(B); free(C);
     nat_reset();
     gc_rdram = keep;

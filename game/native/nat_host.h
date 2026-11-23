@@ -11,7 +11,7 @@
  *   pp_pool_init (pool_header_init)             nat_pool_init / nat_pool_header_init, with nat_pool_alloc / nat_pool_node_remove: the
  *                                               pool allocation order is behaviour (ALLOC_ORDER): the free list starts ascending,
  *                                               alloc takes the head (first free), remove pushes on the head (LIFO)
- *   pp_mem_free                                 nat_mem_free (heap_free_locked: the heap lock queue, then nat_heap_free)
+ *   pp_mem_free                                 nat_heap_free_locked (heap_free_locked: the heap lock queue, then nat_heap_free)
  *   pp_heap_resolve_arg(_compact), pp_heap_or_default   nat_heap_resolve_arg(_compact), nat_heap_or_default (nat_heap_default)
  *   guOrthoF, guPerspectiveF                    guOrthoF / guPerspectiveF on float mf[4][4] (rom sinf / cosf, bit for bit)
  *   pp_mmio_note                                removed: game code never touches MMIO
@@ -77,7 +77,7 @@ void nat_pool_node_remove(NatPool *p, void *node);         /* unlink from the ac
 static inline Heap *nat_heap_resolve_arg(Heap *h) { return h ? h : nat_heap_default(); }
 static inline Heap *nat_heap_resolve_arg_compact(Heap *h) { return h ? h : nat_heap_default(); }
 static inline Heap *nat_heap_or_default(Heap *h) { return h ? h : nat_heap_default(); }
-void nat_mem_free(u32 addr);                               /* heap_free_locked: take the heap lock, nat_heap_free(addr, 0), give it back */
+void nat_heap_free_locked(void *payload);                  /* heap_free_locked: take the heap lock, nat_heap_free(payload, 0), give it back */
 OSMesgQueue *nat_heap_lock(void);                          /* the heap lock queue (one token) */
 void nat_heap_lock_create(void);                           /* makes the queue again, with its one token (heap_system_init: osCreateMesgQueue) */
 static inline void nat_heap_lock_take(void) { osRecvMesg(nat_heap_lock(), NULL, OS_MESG_BLOCK); }     /* the game's heap functions take the lock around their work ... */
