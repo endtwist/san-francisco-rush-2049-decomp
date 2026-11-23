@@ -22,7 +22,6 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_ghost.h"
-#include "rom_calls.h"
 
 s32 race_replay_step(s32 player, f32 *dt_out);
 

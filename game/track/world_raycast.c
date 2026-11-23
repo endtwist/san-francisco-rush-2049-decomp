@@ -22,13 +22,6 @@
 #include "native/nat_track_u5.h"
 #include "native/nat_buf.h"
 #include "native/nat_thunk_buf.h"
-#include "rom_calls.h"
-#undef coll_quad_find
-#undef trk_polylist_decode
-#undef mat3_copy
-#undef trk_road_tube
-#undef fPathInterp
-#undef vec3_normalize
 
 
 

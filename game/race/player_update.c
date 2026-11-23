@@ -22,9 +22,6 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
-#undef race_player_update
-#undef mat3_copy
 
 void race_player_update(void);
 void init_view3(CarData *gc);

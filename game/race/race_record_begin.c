@@ -22,7 +22,6 @@
 #include "native/nat_bits.h"
 #include "native/nat_stage.h"
 #include "native/nat_profile_blk.h"
-#include "rom_calls.h"
 
 void pp_pak_note_mark_dirty(PakNoteHandle *h, const void *range, u32 size);
 void pp_race_record_begin(s32 arg0);

@@ -41,13 +41,8 @@
 #include "native/nat_road_table.h"
 #include "native/nat_thunk_b6.h"
 #include "native/nat_track_b6.h"
-#include "rom_calls.h"
 #include "race/race.h"
 s32 pp_viDeadlinePassed(void);
-#undef race_respawn_place
-#undef mat3_copy
-#undef make_quat_from_uvs
-#undef car_route_marker_init
 
 void race_respawn_place(Car *car);
 void race_passed_checkpoint(Car *car, f32 t);

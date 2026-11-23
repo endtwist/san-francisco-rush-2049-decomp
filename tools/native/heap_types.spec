@@ -1930,7 +1930,7 @@ extend rec572
 # pool_init). The pool memory is the bytes the generated `cars` block would have as cars 6..8 (the real car count is six, rule R6), so cars
 # stays at 6. An entry is one scene object of the race or the attract demo; members are the ones the sound routines use.
 #   model: index into object_models (0x80117530); pos: world position; handle: the positioned voice (-1 none); state: 0 idle, 1 looping,
-#   2 second voice; ctrl: the animation control record (heap_800B2DF8_1536: scene, time, key index, mode, ...)
+#   2 second voice; ctrl: the animation control record (an AnimCtl: scene, time, key index, mode, ...)
 struct LevelObject 112
   next     0  ptr LevelObject
   model   16  s16
@@ -1945,7 +1945,7 @@ struct LevelObject 112
   victim  92  s8
   owner  101  s8
   age    104  f32
-  ctrl   108  ptr heap_800B2DF8_1536
+  ctrl   108  ptr AnimCtl
 root level_objects 0x8014D280 LevelObject 130 fixed
 count cars 6
 

@@ -16,7 +16,6 @@
  * ROM: 0x800CF69C (1548 bytes)
  */
 #include "pp_rt.h"
-#include "rom_calls.h"
 #include "native/nat_idx.h"
 #include "native/nat_stage.h"
 #include "native/types.h"

@@ -25,16 +25,7 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_ghost.h"
-#include "rom_calls.h"
 void race_stunt_frame(void);
-#undef race_frame_players
-#undef race_frame_update
-#undef snd_play
-#undef view_vec_clear
-#undef tex_anim_update
-#undef stunt_abort
-#undef race_car_object_hit_test
-#undef race_hud_and_hint_update
 
 void race_frame_players(void);
 void race_frame_update(void);
@@ -149,7 +140,7 @@ void race_frame_update(void)
 
                 if (sfx_enable.unk_0 != 0)
                     /* the second operand is an int the callee never reads; the arguments 3 to 6 are floats */
-                    pp_voice_play_3d(car->RWR, nat_map_n64(&unk_801141B0), 400.0f, 0.0f, 1.0f, 0.0f, 0x2D, (u32)sl, 0, 0x80);
+                    pp_voice_play_3d(car->RWR, 0, 400.0f, 0.0f, 1.0f, 0.0f, 0x2D, (u32)sl, 0, 0x80);
                 quiet_mode = game_mode;
             }
             if (quiet_mode == 4)
