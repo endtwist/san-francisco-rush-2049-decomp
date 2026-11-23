@@ -6,11 +6,6 @@
 #define NAT_CALLBACKS_H
 #include "native/types.h"
 
-s32 fe_cd_colour_cb(Blit * a0);
-s32 fe_cd_bars_cb(Blit * a0);
-s32 fe_cd_cells_cb(Blit * a0);
-s32 fe_cd_labels_cb(Blit * a0);
-s32 fe_cd_names_cb(Blit * a0);
 s32 fe_td_venue_box_cb(Blit * a0);
 s32 fe_td_arrow_cb(Blit * a0);
 s32 fe_td_text_cb(Blit * a0);

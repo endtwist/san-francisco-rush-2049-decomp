@@ -26,11 +26,11 @@
 #include "native/nat_stage.h"
 #include "render/rdl_text.h"
 
-u32 fe_cd_colour(Blit *e);
-u32 fe_cd_bars(Blit *e);
-u32 fe_cd_cells(Blit *e);
-u32 fe_cd_labels(Blit *e);
-u32 fe_cd_names(Blit *e);
+s32 fe_cd_colour(Blit *e);
+s32 fe_cd_bars(Blit *e);
+s32 fe_cd_cells(Blit *e);
+s32 fe_cd_labels(Blit *e);
+s32 fe_cd_names(Blit *e);
 
 extern s8 pp_blit_hide_set(Blit *blit, s32 value);                                   /* input/blit_hide_set.c */
 extern void pp_UpdateBlit(Blit *spr);                                                /* hud/UpdateBlit.c */
@@ -215,7 +215,7 @@ static s32 choice_at(const s8 *choices, s32 player, s32 car)
     return choices[13 * player + car];
 }
 
-u32 fe_cd_colour(Blit *e)
+s32 fe_cd_colour(Blit *e)
 {
     u32 tag = e->anim_id;
     s32 p = (s32)(tag & 0xF);
@@ -278,7 +278,7 @@ static s16 bar_fill(const Blit *e, f32 stat, f32 divisor)
     return (s16)pp_f2i_s32(f / 15.0f);
 }
 
-u32 fe_cd_bars(Blit *e)
+s32 fe_cd_bars(Blit *e)
 {
     u32 tag = e->anim_id;
     s32 p = (s32)((tag >> 4) & 0xF);
@@ -336,7 +336,7 @@ u32 fe_cd_bars(Blit *e)
     return 1;
 }
 
-u32 fe_cd_cells(Blit *e)
+s32 fe_cd_cells(Blit *e)
 {
     u32 tag = e->anim_id;
     u32 i = (tag >> 4) & 0xF;
@@ -391,7 +391,7 @@ static s32 texture_rows(const NlTexture *entry)
     return (s32)entry->height;
 }
 
-u32 fe_cd_labels(Blit *e)
+s32 fe_cd_labels(Blit *e)
 {
     s32 n = num_humans;
     s32 pl;
@@ -501,7 +501,7 @@ static Text stat_value(u8 *buffer, u32 stat, s32 s3)
     }
 }
 
-u32 fe_cd_names(Blit *e)
+s32 fe_cd_names(Blit *e)
 {
     u8 text[0x5C];          /* the text buffer of the original's frame (+0xDC) */
     s32 humans = num_humans;

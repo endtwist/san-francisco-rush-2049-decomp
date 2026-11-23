@@ -135,11 +135,11 @@ callback BlitFn 0x803A5358 fe_md_cheats_draw
 callback BlitFn 0x803A6B50 fe_md_mode_draw
 callback BlitFn 0x803A9EEC fe_md_players_draw
 callback BlitFn 0x803A7918 fe_pak_draw
-callback BlitFn 0x803A3A6C fe_cd_colour u32 (Blit *e)
-callback BlitFn 0x803A3DA4 fe_cd_bars u32 (Blit *e)
-callback BlitFn 0x803A4134 fe_cd_cells u32 (Blit *e)
-callback BlitFn 0x803A4340 fe_cd_labels u32 (Blit *e)
-callback BlitFn 0x803A44FC fe_cd_names u32 (Blit *e)
+callback BlitFn 0x803A3A6C fe_cd_colour
+callback BlitFn 0x803A3DA4 fe_cd_bars
+callback BlitFn 0x803A4134 fe_cd_cells
+callback BlitFn 0x803A4340 fe_cd_labels
+callback BlitFn 0x803A44FC fe_cd_names
 callback BlitFn 0x803AE63C fe_td_venue_box u32 (Blit *e)
 callback BlitFn 0x803AE940 fe_td_arrow u32 (Blit *e)
 callback BlitFn 0x803AECE4 fe_td_text u32 (Blit *e)

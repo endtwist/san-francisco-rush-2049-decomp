@@ -41,11 +41,11 @@ s32 fe_md_cheats_draw(Blit *blit);
 s32 fe_md_mode_draw(Blit *blit);
 s32 fe_md_players_draw(Blit *blit);
 s32 fe_pak_draw(Blit *blit);
-u32 fe_cd_colour(Blit *e);
-u32 fe_cd_bars(Blit *e);
-u32 fe_cd_cells(Blit *e);
-u32 fe_cd_labels(Blit *e);
-u32 fe_cd_names(Blit *e);
+s32 fe_cd_colour(Blit *blit);
+s32 fe_cd_bars(Blit *blit);
+s32 fe_cd_cells(Blit *blit);
+s32 fe_cd_labels(Blit *blit);
+s32 fe_cd_names(Blit *blit);
 u32 fe_td_venue_box(Blit *e);
 u32 fe_td_arrow(Blit *e);
 u32 fe_td_text(Blit *e);
@@ -87,26 +87,6 @@ void pp_car_visuals_update(CarSlot *slot, s16 op);
 void pp_car_draw_cb(CarSlot *slot, s16 op);
 void battle_player_hud(CarSlot *rec, s32 alive);
 
-s32 fe_cd_colour_cb(Blit * a0)
-{
-    return (s32)fe_cd_colour(a0);
-}
-s32 fe_cd_bars_cb(Blit * a0)
-{
-    return (s32)fe_cd_bars(a0);
-}
-s32 fe_cd_cells_cb(Blit * a0)
-{
-    return (s32)fe_cd_cells(a0);
-}
-s32 fe_cd_labels_cb(Blit * a0)
-{
-    return (s32)fe_cd_labels(a0);
-}
-s32 fe_cd_names_cb(Blit * a0)
-{
-    return (s32)fe_cd_names(a0);
-}
 s32 fe_td_venue_box_cb(Blit * a0)
 {
     return (s32)fe_td_venue_box(a0);
@@ -288,11 +268,11 @@ const NatCallback nat_callbacks[] = {
     { 0x80392FE4u, (NatAnyFn)battle_healthbar },
     { 0x80393518u, (NatAnyFn)battle_ammo_hud_cb },
     { 0x803936A8u, (NatAnyFn)battle_scoreboard_hud_cb },
-    { 0x803A3A6Cu, (NatAnyFn)fe_cd_colour_cb },
-    { 0x803A3DA4u, (NatAnyFn)fe_cd_bars_cb },
-    { 0x803A4134u, (NatAnyFn)fe_cd_cells_cb },
-    { 0x803A4340u, (NatAnyFn)fe_cd_labels_cb },
-    { 0x803A44FCu, (NatAnyFn)fe_cd_names_cb },
+    { 0x803A3A6Cu, (NatAnyFn)fe_cd_colour },
+    { 0x803A3DA4u, (NatAnyFn)fe_cd_bars },
+    { 0x803A4134u, (NatAnyFn)fe_cd_cells },
+    { 0x803A4340u, (NatAnyFn)fe_cd_labels },
+    { 0x803A44FCu, (NatAnyFn)fe_cd_names },
     { 0x803A5358u, (NatAnyFn)fe_md_cheats_draw },
     { 0x803A5948u, (NatAnyFn)fe_cir_draw_cb },
     { 0x803A6A28u, (NatAnyFn)fe_startup_text_cb },
