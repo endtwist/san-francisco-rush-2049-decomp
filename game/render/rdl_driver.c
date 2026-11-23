@@ -10,7 +10,7 @@
  *    driver knows, for every stream it can call, which record and level it
  *    is. rdl_driver_track_objmap() walks exactly that data (same constants,
  *    from game/track/track_render.h) and returns stream -> (record, level).
- *    No RDRAM pattern scan is involved. The record name at +0x00 is the OBJS
+ *    No memory pattern scan is involved. The record name at +0x00 is the OBJS
  *    object name.
  *
  * 2. Host view (widescreen). See rdl.h RdlHostView.

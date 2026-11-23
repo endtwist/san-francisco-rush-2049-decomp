@@ -12,7 +12,7 @@
  *    ((j*dxt) >> 11) & 1, and odd-line words are stored with their 32-bit
  *    halves swapped. LOADTILE swaps odd rows the same way. Sampling odd rows
  *    reads byte address ^ 4, which undoes the swap (dxt == 0 data is stored
- *    pre-interleaved in RDRAM).
+ *    pre-interleaved in memory).
  *  - 32-bit texels are split: RG in the low 2 KB, BA at +0x800.
  *  - LOADTLUT writes each 16-bit entry quadricated (4 copies per word) at the
  *    tile's tmem; entry i of the palette lives at byte 0x800 + 8*i.
@@ -176,7 +176,7 @@ static const RdlLoad *covering_load(const RdlCtx *c, uint32_t byte, int tlut)
 }
 
 /* Rice CalculateRDRAMCRC (C path) over the big-endian image, reproducing its
- * host-endian u32 reads from mupen's word-swapped RDRAM. */
+ * host-endian u32 reads from mupen's word-swapped memory. */
 static uint32_t rice_crc(const RdlCtx *c, uint32_t addr, uint32_t w, uint32_t h, uint32_t size, uint32_t pitch)
 {
     int32_t bpl = (int32_t)(((w << size) + 1) / 2);

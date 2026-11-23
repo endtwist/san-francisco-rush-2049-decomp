@@ -2,7 +2,7 @@
  * rdl_interp — F3DEX2 (NoN.fifo 2.08) display-list interpreter producing a
  * normalized draw list; see rdl.h.
  *
- * Reads the display list from a big-endian RDRAM image, executes the RSP
+ * Reads the display list from big-endian game memory (RdlMemory), executes the RSP
  * commands (matrices, vertex loads with lighting and fog, triangles, texture
  * and combiner state, rectangles) and records each draw with its transformed
  * vertices, RDP state, texture references and the object it came from.
