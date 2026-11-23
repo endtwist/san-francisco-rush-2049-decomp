@@ -31,6 +31,10 @@
  * ==========================================================================*/
 #include "../race.h"
 #include "mipsi.h"
+
+/* race_passed_checkpoint takes the typed car (race.c); the car is the object the state's address map gives for the mirror's address */
+void race_passed_checkpoint(void *car, f32 t);
+void *nat_map_host(u32 n64);
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -251,7 +255,7 @@ static void run_passed(int car_i, f32 t, int verbose)
     int k;
     sync_to_rom();
     g_logc.n = g_logr.n = 0;
-    race_passed_checkpoint(car, t);
+    race_passed_checkpoint(nat_map_host(car), t);
     mipsi_init(&cpu);
     cpu.r[4] = (u64)(s64)(s32)car;
     cpu.r[5] = (u64)(s64)(s32)gc_bits_from_f32(t);
