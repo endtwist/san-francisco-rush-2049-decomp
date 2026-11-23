@@ -13,18 +13,19 @@
  *
  * Native: the table words are the addresses of the track data's TexAnimRow / TexSequence lists (the lists end at a row with no name / a sequence with
  * no frames; every element is made at its address with nat_obj_at), the items TexItem records. The resource lookups (pp_MBOX_FindTexture_Err, res_palette_find) are direct calls (the id goes to a local); the resource entries they return are
- * bank data outside the model, whose words (bank +20, data +24, flags +28) are read through nat_peek_u32. tex_dl_image_get takes the display list its thunk gathers: it stays a registry call.
+ * bank data outside the model, whose words (bank +20, data +24, flags +28) are read through nat_peek_u32. tex_dl_image_get is a direct call on the commands of the entry's display list.
  */
 #include "pp_rt.h"
-#include "rom_calls.h"
 #include "native/nat_idx.h"
 #include "native/nat_stage.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "render/thunk_words.h"
 
 void pp_tex_anim_init(void);
 void *pp_res_palette_find(const char *name, u16 *out, s8 lo, s8 hi);
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
+u32 tex_dl_image_get(const u8 *dl);     /* render/tex_dl_image_get.c */
 
 #define ROW_SIZE 20u
 #define SEQ_SIZE 20u
@@ -102,8 +103,12 @@ void pp_tex_anim_init(void)
             resource = item->resource;
             if (nat_peek_u32(resource + 28) & 134217728)
                 item->output = nat_peek_u32(resource + 24);
-            else
-                item->output = (u32)tex_dl_image_get(nat_peek_u32(resource + 24));
+            else {
+                ThunkBytes list;    /* the display list of the bank entry: the commands up to the first image command or the end */
+
+                item->output = tex_dl_image_get(thunk_dl_load(&list, nat_peek_u32(resource + 24), 8192, 1, 0));
+                thunk_bytes_store(&list);
+            }
             seq->time = seq->default_time;
             seq->current = seq->maximum;
         }

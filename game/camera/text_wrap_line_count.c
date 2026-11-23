@@ -9,16 +9,16 @@
  * number of lines.
  *
  * Native: the string is a byte array and the original's pointers are offsets into it (the space position is valid only once a space
- * was seen, the original's null); the letter gap is text.char_gap; the character width is a port reached through the registry. The harness
- * thunk copies the string out of the image up to its end; a caller passes its own string.
+ * was seen, the original's null); the letter gap is text.char_gap; the character width is pp_font_char_width. A caller passes its own string; the thunk of a registry
+ * caller opens a window on the bytes the address names.
  *
  * ROM: 0x800BDEBC (444 bytes)  text_wrap_line_count
  * ROM: 0x800BDEB0  text_gap_get
  */
 #include "pp_rt.h"
-#include "rom_calls.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_buf.h"
 s32 pp_font_char_width(u16 id);
 
 static s8 text_gap_get(void);
@@ -99,42 +99,14 @@ s16 text_wrap_line_count(s16 width, const u8 *string)
     return lines;
 }
 
-/* a word of the image: RDRAM through the state, the caller's emulated frame through its cell */
-static u32 peek_word(u32 n64)
-{
-    return n64 >= 0x80800000u ? *nat_cell(n64) : nat_peek_u32(n64);
-}
-
 PPRet pp_thunk_text_wrap_line_count(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
-    /* the string lives in the image (heap, ROM data or the caller's frame): copy it out up to its terminator */
-    static u8 buf[8192];
-    u32 addr = a[1].v.i;
-    u32 k;
+    NatWin w;
+    u8 *string = nat_win_open(&w, a[1].v.i, NAT_WIN);   /* the string a registry caller names: its bytes up to the terminator */
 
-    int done = 0;
-
-    for (k = 0; !done && k + 4 <= sizeof buf - 4; k += 4) {
-        u32 sh = (addr + k) & 3u;
-        u32 word = peek_word((addr + k) & ~3u);
-        u32 next = sh ? peek_word(((addr + k) & ~3u) + 4) : 0;
-        u32 v = sh ? (word << (8 * sh)) | (next >> (32 - 8 * sh)) : word;   /* the four bytes from addr + k, big endian */
-        u32 i;
-
-        buf[k] = (u8)(v >> 24);
-        buf[k + 1] = (u8)(v >> 16);
-        buf[k + 2] = (u8)(v >> 8);
-        buf[k + 3] = (u8)v;
-        for (i = 0; i < 4; i++) {   /* the terminator: a zero byte (narrow), a zero 16-bit character at an odd offset (wide) */
-            u32 at = k + i;
-
-            if (buf[0] != 255 ? buf[at] == 0 : (at >= 2 && (at & 1) == 0 && buf[at] == 0 && buf[at - 1] == 0))
-                done = 1;
-        }
-    }
-    memset(buf + k, 0, sizeof buf - k);
-    r.i = (u32)(s32)text_wrap_line_count((s16)a[0].v.i, buf);
+    r.i = (u32)(s32)text_wrap_line_count((s16)a[0].v.i, string);
+    nat_win_close(&w);
     return r;
 }
 const PPPortInfo pp_info_text_wrap_line_count = { "text_wrap_line_count", 0x800BDEBCu, "ii", 'i', 32, pp_thunk_text_wrap_line_count, 'g' };

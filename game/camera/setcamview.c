@@ -10,8 +10,9 @@
  * vectors right / up / forward from +0x60, the smoothed point v84_84), the car's physics record cars[car->pl_car]. The jump table is a switch
  * on the car's camera mode. The camera functions are the native ones, called directly; the orientation operand of the original (the car
  * record + 0x50) is the nine floats from dr_uvs_tilt_00. The profile chain of the car's player (profile_types.h) is a parameter, which the
- * thunk builds from the player's handle word; only the steady-move camera reads it. The thread stop and start around the chase camera's
- * force average are platform calls on the game thread (0x80034840) and keep their address operand; the ray test (pos_pull_toward_target_if_blocked)
+ * thunk builds from the player's handle word; only the steady-move camera reads it. The original stops the game thread around the chase camera's
+ * force average and starts it again (osStopThread / osStartThread on 0x80034840); the native threads run one at a time and switch only in a
+ * blocking call, so nothing runs between the two and they are not called (the host kernel's stop and start were no-ops). The ray test (pos_pull_toward_target_if_blocked)
  * is a callee that keeps its registry call: its vector operand is a local the original kept in its frame. The orbit camera and View3Cam are direct calls.
  *
  * ROM: 0x800EB028 (1640 bytes)
@@ -25,13 +26,6 @@
 #include "native/nat_bounds.h"
 #include "native/profile_types.h"
 #include "native/nat_thunk.h"
-#include "rom_calls.h"
-#undef mat3_copy
-#undef view1_suscomp_offset
-#undef steady_move_cam
-#undef cam_path_follow
-
-#define GAME_THREAD nat_map_n64(&unk_80034840)   /* the OSThread of the game loop (a registry operand) */
 
 void car_matrix_frame_scale(const CarData *car, const f32 *vel, const f32 *mat);
 void mat3_copy(const f32 *src, f32 *dst);
@@ -119,7 +113,6 @@ void setcamview(CarData *e, const ProfileOwner *owner)
         vec_t *vel = &NAT_AT(vec, e->slot_35C);
         s32 lane;
 
-        osStopThread(GAME_THREAD);
         k = unk_80124548;
         lo = unk_8012454C;
         hi = unk_80124550;
@@ -148,7 +141,6 @@ void setcamview(CarData *e, const ProfileOwner *owner)
             *bf0 = 0.0f;
             *bf1 = 0.0f;
         }
-        osStartThread(GAME_THREAD);
         d = unk_8011069C;
         nd = 1.0f - d;
         for (lane = 0; lane < 2; lane++) {

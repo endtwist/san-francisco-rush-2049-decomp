@@ -13,11 +13,11 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
+
 s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);
-s32 scene_node_create(s32 id, u32 object, s16 parent, s32 flags);
-#undef player_xform_table_clear
-void player_xform_table_clear(void);
+s32 scene_node_create(s32 id, Xform *object, s16 parent, s32 flags);   /* render/scene_node_create.c (typed interface of the hub contract) */
+Xform *pp_xform_alloc(void);                                           /* render/xform_alloc.c */
+void player_xform_table_clear(void);                                   /* physics/player_xform_table_clear.c */
 
 void pp_view_scene_nodes_create(void);
 
@@ -26,7 +26,7 @@ void pp_view_scene_nodes_create(void)
 {
     s32 i;
     s32 handle;
-    s32 val;
+    Xform *xform;
 
     if (unk_8013F1D8 > 0) {
         player_xform_table_clear();
@@ -41,9 +41,9 @@ void pp_view_scene_nodes_create(void)
     for (i = 0; i < nplayers; i++) {
 
         handle = pp_res_record_find_by_name((const u8 *)(&arr_801211F8[0x14]), 0, (s8)(lang.unk_0_0 - 1), 1);
-        val = xform_alloc();
-        NAT_AT(player_xform, i).xform = (Xform *)nat_ptr((u32)val);
-        scene_node_create(handle, val, -1, ((s16)(1 << (i & 31)) << 8) ^ 3840);
+        xform = pp_xform_alloc();
+        NAT_AT(player_xform, i).xform = xform;
+        scene_node_create(handle, xform, -1, ((s16)(1 << (i & 31)) << 8) ^ 3840);
     }
 }
 

@@ -9,20 +9,17 @@
  * ROM: 0x80105EA8 (2508 bytes)
  * Native: the player records are cars[i] (laps_7E8, slot_7C6, kind), the race records game_car[i], the panel anchors wrong_way_anchor[players - 1].x[i] / .y[i] (the same 32-byte rows), the box handles
  * rumble_box[i] (rumble_box[4] is the cached banner box), the player's race record index is the first byte of players[i].car, the name the string inside the note object the player's handle names,
- * the strings the language string tables' entries (native/nat_str.h). The three text buffers (140, 32 and 32 bytes) are locals at their frame addresses (nat_frame_local), staged for the callee that reads
- * them; the format strings are entries of the pool hud_text and the language strings entries of the language string table, handed to the text sprintf callee as typed arguments. The unsigned float conversion
+ * the strings the language string tables' entries (native/nat_str.h). The three text buffers (140, 32 and 32 bytes) are plain locals; the format strings are entries of the pool hud_text and the language strings entries of the language string table, handed to the text sprintf callee as typed arguments. The unsigned float conversion
  * is kept as in the original (w2_f2u).
  */
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_host.h"
-#include "native/nat_buf.h"
 #include "native/nat_bounds.h"
 #include "native/nat_idx.h"
 #include "native/nat_str.h"
 #include "native/nat_stage.h"
-#include "rom_calls.h"
 #include "render/rdl_text.h"
 #include "frontend/text_native.h"
 #include "native/nat_bits.h"
@@ -31,10 +28,9 @@ s32 pp_text_font_set(s32 selection);
 void pp_text_depth_set(f32 value);
 
 s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
+void pp_text_draw_wrapped(s16 x, s16 y, s16 width, s16 height, s16 page, s16 skip_lines, u8 *str);   /* camera/text_draw_wrapped.c */
 
 s32 pp_hud_finish_panel_anim(s32 arg0);
-
-#define FRAME 0x190u
 
 /* IDO float -> unsigned under round-to-zero (as emitted here): a valid cvt.w.s that
  * is negative gives 0xFFFFFFFF; an invalid one (>= 2^31 / NaN) retries biased by 2^31
@@ -73,6 +69,12 @@ static const u8 *player_name(s32 player)
     return NAT_AT(players, player).handle_48->object->name;
 }
 
+/* the handle word of a box group the game stores in rumble_box (the position after the table when no group was free) */
+static s32 box_handle(const arr_80116DE4_t *box)
+{
+    return (s32)(box == arr_80116DE4 + 16 ? nat_map_n64(arr_80116DE4) + 16u * 32u : nat_map_n64(box));
+}
+
 /* the m:ss.mmm arguments of a finish time */
 static void time_parts(f32 t, u32 *min, u32 *sec, u32 *ms)
 {
@@ -88,7 +90,6 @@ s32 pp_hud_finish_panel_anim(s32 arg0)
     u8 line[0x8C];      /* the text of a panel (frame +0x104) */
     u8 pos_text[0x20];  /* the position and ordinal (frame +0xC8) */
     u8 time_text[0x20]; /* the best lap or time (frame +0xA8) */
-    u32 line_addr, pos_addr, time_addr;
     s32 n;
     s32 i;
     s32 finished = 0;
@@ -98,9 +99,6 @@ s32 pp_hud_finish_panel_anim(s32 arg0)
     memset(line, 0, sizeof line);
     memset(pos_text, 0, sizeof pos_text);
     memset(time_text, 0, sizeof time_text);
-    line_addr = nat_frame_local(line, sizeof line, FRAME, 0x104);
-    pos_addr = nat_frame_local(pos_text, sizeof pos_text, FRAME, 0xC8);
-    time_addr = nat_frame_local(time_text, sizeof time_text, FRAME, 0xA8);
 
     n = nplayers;
     for (i = 0; i < n; i++) {
@@ -123,7 +121,7 @@ s32 pp_hud_finish_panel_anim(s32 arg0)
         if (rumble_box[4] == 0) {
             s32 half = pp_text_line_height() / 2;
 
-            rumble_box[4] = ui_box_create(0x5B, 0x6A - half, 0xE5, half + 0x72, 0xC0, 0, 0, 1);
+            rumble_box[4] = box_handle(pp_ui_box_create(0x5B, 0x6A - half, 0xE5, half + 0x72, 0xC0, 0, 0, 1));
         }
         pp_text_color_set(0x16);
         me = slots_80143F54_s1[0].player;
@@ -140,7 +138,7 @@ s32 pp_hud_finish_panel_anim(s32 arg0)
 
             pp_text_sprintf(line, strtab(0x31C), args);
         }
-        text_draw_wrapped(0xA0, 0x6E, 0xA0, 0x6E, -1, 0, line_addr);
+        pp_text_draw_wrapped(0xA0, 0x6E, 0xA0, 0x6E, -1, 0, line);
     }
 
     pp_text_color_set(1);
@@ -167,7 +165,7 @@ s32 pp_hud_finish_panel_anim(s32 arg0)
             u8 first[4] = { (u8)(color_a >> 24), (u8)(color_a >> 16), (u8)(color_a >> 8), (u8)color_a };      /* the colours as the big-endian bytes of their words */
             u8 second[4] = { (u8)(color_b >> 24), (u8)(color_b >> 16), (u8)(color_b >> 8), (u8)color_b };
 
-            NAT_AT(rumble_box, i) = nat_map_n64(box);
+            NAT_AT(rumble_box, i) = box_handle(box);
             pp_ui_box_text_pair_set(box, first, second);
         }
         mode = game_mode;
@@ -221,15 +219,12 @@ s32 pp_hud_finish_panel_anim(s32 arg0)
             }
             pp_text_sprintf(line, &hud_text[TEXT_FMT_PANEL], panel_args);
         }
-        text_draw_wrapped((s32)(s16)x, (s32)(s16)y, 0xA0, 0x6E, -1, 0, line_addr);
+        pp_text_draw_wrapped((s16)x, (s16)y, 0xA0, 0x6E, -1, 0, line);
         n = nplayers;
     }
     pp_text_depth_set(-1.0f);
     justify_v = 3;
     justify = 0;
-    nat_local_release(time_text);
-    nat_local_release(pos_text);
-    nat_local_release(line);
     return 1;
 }
 
