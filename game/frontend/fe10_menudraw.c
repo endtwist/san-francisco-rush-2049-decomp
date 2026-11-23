@@ -29,11 +29,8 @@
 #include "native/nat_bounds.h"
 #include "native/nat_stage.h"
 #include "native/nat_str.h"
-#include "rom_calls.h"
 #include "render/rdl_text.h"
 
-/* the native functions of these names are called directly (rom_calls.h: the registry call macros of the same functions) */
-#undef title_pos_calc
 #undef screen_fade_set
 
 /* callee ports: the native functions of their files, called directly */

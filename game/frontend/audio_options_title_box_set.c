@@ -15,12 +15,13 @@
 #include "native/nat_buf.h"
 #include "native/nat_str.h"
 #include "render/rdl_text.h"
-#include "rom_calls.h"
 arr_80116DE4_t * pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
 s32 pp_text_width(const u8 *str, s16 maxlen);
 
 s32 pp_text_font_set(s32 selection);
 s16 pp_text_line_height(void);
+
+void pp_ui_box_move_record(const arr_80116DE4_t *box, s32 x1, s32 y1, s32 x2, s32 y2);   /* frontend/ui_box_move.c */
 
 void pp_audio_options_title_box_set(void);
 s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
@@ -42,10 +43,10 @@ void pp_audio_options_title_box_set(void)
     } else {
         w = pp_text_width(nat_str_entry(lang_text.strs, 52 * 4u), -1);
     }
-    if (audio_options.title_box) {
-        ui_box_move(audio_options.title_box, (u32)(152 - w / 2), 6, (u32)(w / 2 + 168), (u32)((s16)pp_text_line_height() + 14));
+    if (audio_options.title_box != NULL) {
+        pp_ui_box_move_record(audio_options.title_box, 152 - w / 2, 6, w / 2 + 168, (s16)pp_text_line_height() + 14);
     } else {
-        audio_options.title_box = (u32)nat_map_n64(pp_ui_box_create((u32)(152 - w / 2), 6, (u32)(w / 2 + 168), (u32)((s16)pp_text_line_height() + 14), 176, 0, 0, 0));
+        audio_options.title_box = pp_ui_box_create(152 - w / 2, 6, w / 2 + 168, (s16)pp_text_line_height() + 14, 176, 0, 0, 0);
     }
 }
 

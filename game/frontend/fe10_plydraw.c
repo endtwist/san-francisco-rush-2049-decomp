@@ -16,6 +16,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
+#include "native/loaders/nl_objs.h"
 #include "native/nat_idx.h"
 #include <math.h>
 #include <string.h>
@@ -24,7 +25,7 @@
 
 void scene_node_show(s32 node, s32 mode, u32 views);
 void scene_node_hide(s32 node, s32 mode, u32 views);
-void pp_scene_node_tex_set(s16 node_index, s32 value, s32 word);
+void pp_scene_node_tex_set(s16 node_index, NlTexture *tex, s32 word);
 void scene_node_color_set(s16 index, const u32 *color);
 void mat3_scale(const f32 (*src)[3], f32 (*dst)[3], f32 scale);
 void mat3_tilt_x(f32 angle, f32 (*uv)[3]);
@@ -61,7 +62,7 @@ static void *button_texture(int selected)
 
 static void set_texture(ResultsRow *row, const void *texture)
 {
-    pp_scene_node_tex_set((s16)row->handle, texture != NULL ? (s32)nat_map_n64(texture) : 0, -1);
+    pp_scene_node_tex_set((s16)row->handle, (NlTexture *)texture, -1);
 }
 
 /* sets the sub-state's row visibility: the rows named by the mask are shown to the player's view, the others hidden */

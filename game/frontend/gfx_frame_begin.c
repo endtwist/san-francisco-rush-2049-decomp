@@ -17,7 +17,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_gfx3d.h"
-#include "rom_calls.h"
+#include "frontend_platform.h"
 #undef split_views_setup_2p_narrow
 s32 split_views_setup_2p_narrow(s32 players);
 void text_style_reset(void);

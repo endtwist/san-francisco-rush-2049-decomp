@@ -9,9 +9,8 @@
  *
  * Native: the rows and models are the model's own (fe_ovl_track_rows, fe_ovl_track_venues, track_level_saves, the model banks' NlModel records), the race options are the
  * members of `options` (the 20 bytes from track_value to unk_28 are consecutive: race_option), the screen's cursor words are named model globals, the players' profiles are
- * players[i].handle_48 (the profile callees take the slot as an address and stay registry calls), and the screen's other functions (fe_track_setup, fe_track_frame,
- * fe_track_snd_stop, fe_track_snd_release, fe_track_venue_load, fe_track_venue_anim, fe_track_venue_draw, fe_track_light, fe_track_venue_ok) are called directly. The
- * stack residue the original's uninitialised read depended on is kept as the one frame word stack_residue writes.
+ * players[i].handle_48 (the profile callees take the handle), and the screen's other functions (fe_track_setup, fe_track_frame,
+ * fe_track_snd_stop, fe_track_snd_release, fe_track_venue_load, fe_track_venue_anim, fe_track_venue_draw, fe_track_light, fe_track_venue_ok) are called directly.
  */
 #include "runtime/pp_rt.h"
 #include <stddef.h>
@@ -24,16 +23,17 @@
 #include "native/profile_types.h"
 #include "native/nat_stage.h"
 #include "native/nat_thunk.h"
-#include "rom_calls.h"
 
-#undef RemoveBlit
 void scene_node_release_one(s16 index);
 void RemoveBlit(Blit *blit);
 void pp_scene_reset(void);
 void pp_view_frame_quads_free(void);
 void pp_view_record_reset(s16 arg0);
 void pp_view_records_update(void);
-void pp_heap_free_locked(u32 address);
+void pp_heap_free_locked(void *payload);
+void pp_profile_option_set(ProfileRef *handle, u8 selector, s8 value);
+s32 pp_profile_option_get(ProfileRef *owner, u8 selector);
+void pp_profile_track_set(ProfileRef *handle, s32 selector, u8 value);
 s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);
 s8 pp_pak_present_get(s32 port);
 void pp_menu_input_sound_leftright(s32 arg0);
@@ -75,8 +75,8 @@ static void gfx_wait(void)
 #define GSTATE_RELEASE_MASK 0x7C03FFFEu
 #define NO_NODE (-1)
 
-/* the profile of player p: the slot address the profile callees take */
-static u32 profile_of(s32 p) { return nat_map_n64(NAT_AT(players, p).handle_48); }
+/* the profile of player p: the handle the profile callees take */
+static ProfileRef *profile_of(s32 p) { return (ProfileRef *)NAT_AT(players, p).handle_48; }
 
 /* ---- 0x8038B940 ---------------------------------------------------------------------------------- */
 /* Leave SELECT TRACK (the original saves none of s0..s7 / fp: every caller reloads them after the call): the 48 screen rows' scene nodes are released (while the game state has
@@ -98,9 +98,9 @@ void fe_track_leave(void)
         row->handle = 0xFFFFFFFFu;
     }
     track_objects_ready = 0;
-    if (fe_ovl.track_select_blit != 0) {
-        RemoveBlit((Blit *)nat_map_host(fe_ovl.track_select_blit));
-        fe_ovl.track_select_blit = 0;
+    if (fe_ovl.track_select_blit != NULL) {
+        RemoveBlit(fe_ovl.track_select_blit);
+        fe_ovl.track_select_blit = NULL;
     }
     pp_view_frame_quads_free();
     fe_track_snd_stop();
@@ -136,10 +136,10 @@ void fe_track_leave(void)
             level->dl = save->dl;
             level->vtx = save->vtx;
             if (*first != NULL)
-                pp_heap_free_locked(nat_map_n64(*first));
+                pp_heap_free_locked(*first);
             *first = NULL;
             if (*second != NULL)
-                pp_heap_free_locked(nat_map_n64(*second));
+                pp_heap_free_locked(*second);
             *second = NULL;
             NAT_AT(track_venue_dl, k).dl = NULL;
             NAT_AT(track_venue_dl, k).verts = NULL;
@@ -167,7 +167,7 @@ static void options_to_profile(s32 p)
     u32 k;
 
     for (k = 0x15; k != 0x29; k++)
-        profile_option_set(profile_of(p), k & 0xFF, (s32)*race_option(k));
+        pp_profile_option_set(profile_of(p), (u8)(k & 0xFF), *race_option(k));
 }
 
 /* one option row: the byte stepped by d, wrapped low / high */
@@ -208,18 +208,6 @@ static void option_flip(u32 off)
     s8 *byte = race_option(off);
 
     *byte = (s8)(*byte ^ 1);
-}
-
-/* Stack residue (an uninitialised read the ROM depends on). 0x80092360 (frame 0x28) saves the caller's s0 at its sp + 0x14 = this function's sp - 0x14. 0x8038A820
- * (fe_track_venue_draw, frame 0x60), called later in the same frame at the same sp, builds a row colour in the word at its sp + 0x4C = the same slot and writes only bytes 0..2 of it on
- * most rows: the colour's last byte (alpha) is the low byte of this function's s0 at the sound call. In the ROM s0 holds the end pointer of the player-record loop (the player table
- * + 0x4C x players); a C port has no s0, so the slot is written here with that value (oracle: the up / down cases differ in exactly that byte without it). */
-#define SCREEN_FRAME 0x78u
-static void stack_residue(void)
-{
-    s32 humans = num_humans > 0 ? num_humans : 0;
-
-    *nat_cell(NAT_FRAME_ADDR(SCREEN_FRAME, 0) - 0x14u) = nat_map_n64(&players[0]) + 0x4Cu * (u32)humans;
 }
 
 /* the row kind of the cursor row */
@@ -326,7 +314,7 @@ void fe_track_screen(void)
                     u32 k;
 
                     for (k = 0x15; k != 0x29; k++)
-                        *race_option(k) = (s8)(u8)profile_option_get(profile_of(0), k & 0xFF);
+                        *race_option(k) = (s8)(u8)pp_profile_option_get(profile_of(0), (u8)(k & 0xFF));
                 }
                 if (unk_80156994 == 0)
                     fe_ovl.track_select_snap_rows = 1;
@@ -415,7 +403,6 @@ void fe_track_screen(void)
         if (rep & 0x400) {
             if (unk_80156994 != 0 || track_index != 5) {
                 pp_snd_play(0x28, 0, 1, 0);
-                stack_residue();
                 track_row_cursor = (s16)(track_row_cursor - 1);
                 if (track_row_cursor < 0)
                     track_row_cursor = (s16)(track_row_count - 1);
@@ -423,7 +410,6 @@ void fe_track_screen(void)
         } else if (rep & 0x800) {
             if (unk_80156994 != 0 || track_index != 5) {
                 pp_snd_play(0x27, 0, 1, 0);
-                stack_residue();
                 track_row_cursor = (s16)(track_row_cursor + 1);
                 if (track_row_cursor >= track_row_count)
                     track_row_cursor = 0;
@@ -479,7 +465,7 @@ void fe_track_screen(void)
                 }
                 if (v < lo || v >= hi)
                     continue;
-                profile_track_set(profile_of(p), mode, (u32)(v - lo) & 0xFF);
+                pp_profile_track_set(profile_of(p), mode, (u8)((u32)(v - lo) & 0xFF));
             }
         }
     }

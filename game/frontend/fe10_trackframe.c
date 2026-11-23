@@ -16,9 +16,8 @@
  *
  * Native: the rows are fe_ovl_track_rows (a row's second text is record 21 + k), the venues fe_ovl_track_venues (record 19 is the heading: its matrix and position are the venue-copy model's transform), the
  * carousel fe_ovl_track_carousel, the transforms Xform records and the display list and vertex blocks of the venue models typed pointers (track_venue_dl, track_vertex_block, track_dl_block: one block each, written by
- * element address). The matrix, blit, scene-node and resource callees are called directly (under the harness NAT_CALL replays the recorded registry call with the N64 operands of the original, locals at the
- * address their slot had in its frame); the matrix operations are `static` wrappers over them. The names of the overlay's tuning values (track_* globals) are proposals taken from what the code does with them.
- * The colour word of the rows' vertices keeps its fourth byte between rows as the original's frame slot did; the byte starts as the frame held it (harness) and as 0 in the end state.
+ * element address). The matrix, blit, scene-node and resource callees are called directly on typed pointers; the matrix operations are `static` wrappers over them. The names of the overlay's tuning values (track_* globals) are proposals taken from what the code does with them.
+ * The colour word of the rows' vertices keeps its fourth byte between rows as the original's frame slot did; the byte starts as 0.
  */
 #include "pp_rt.h"
 #include <math.h>
@@ -27,7 +26,6 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_stage.h"
-#include "rom_calls.h"
 
 #undef fe_track_light
 
@@ -41,7 +39,7 @@ extern void (scene_node_release_one)(s16 index);                        /* rende
 extern void (scene_node_color_set)(s16 index, const u32 *color);        /* render/scene_node_color_set.c */
 extern void (scene_node_hide)(s32 node, s32 mode, u32 views);           /* render/scene_node_hide.c */
 extern void (scene_node_show)(s32 node, s32 mode, u32 views);           /* render/scene_node_show.c */
-extern void pp_scene_node_tex_set(s16 node_index, s32 value, s32 word); /* render/scene_node_tex_set.c */
+extern void pp_scene_node_tex_set(s16 node_index, NlTexture *tex, s32 word); /* render/scene_node_tex_set.c */
 extern void (mat3_scale)(const f32 (*src)[3], f32 (*dst)[3], f32 scale);   /* math/mat3_scale.c */
 extern void (mat3_tilt_x)(f32 angle, f32 (*uv)[3]);                     /* math/mat3_tilt_x.c */
 extern void (mat3_turn_z)(f32 angle, f32 (*uv)[3]);                     /* math/mat3_turn_z.c */
@@ -49,7 +47,7 @@ extern void (mat3_rotate_y)(f32 angle, f32 (*uv)[3]);                   /* math/
 extern void (mat3_scale_rows)(const f32 (*src)[3], f32 (*dst)[3], f32 sx, f32 sy, f32 sz);   /* math/mat3_scale_rows.c */
 extern void (mat3_rows_rotate_y)(f32 angle, f32 (*rows)[3]);            /* render/mat3_rows_rotate_y.c */
 extern s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);   /* frontend/res_record_find_by_name.c */
-extern s32 pp_sign_extend_call(u32 value, u32 data, s32 index, u32 flags);   /* math/sign_extend_call.c */
+extern s32 pp_sign_extend_call(s32 id, Xform *object, s32 index, u32 flags);   /* math/sign_extend_call.c */
 extern void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);   /* hud/MBOX_FindTexture_Err.c */
 extern s32 fe_track_row_ok(s32 k);                                      /* frontend/fe10_tracksetup.c */
 
@@ -72,12 +70,6 @@ void fe_track_frame(void);
 #define CMAT(m) ((const f32 (*)[3])(m))
 
 static const f32 identity_matrix[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };
-
-/* the N64 address of a matrix, for the replay of a recorded call (the identity matrix is the ROM's constant) */
-static u32 mat_n64(const f32 *m)
-{
-    return m == identity_matrix ? 0x8011418Cu : nat_map_n64(m);
-}
 
 static void m_scale(const f32 *src, f32 *dst, f32 scale)
 {
@@ -104,12 +96,6 @@ static void m_scale_rows(f32 *m, f32 sx, f32 sy, f32 sz)
     (mat3_scale_rows)(CMAT(m), MAT(m), sx, sy, sz);
 }
 
-/* a call of one of this file's no-argument functions as the recording has it, under the harness */
-static void replay_v0(u32 entry, const char *name)
-{
-    pp_call_v(entry, "", name, 0);
-}
-
 static void tf_gfx_wait(void)
 {
     while (taskcount != 0) {
@@ -134,12 +120,6 @@ static s32 row_ok(s32 k)
     return ok;
 }
 
-/* a blit object by the handle word the overlay keeps it under */
-static Blit *blit_of(u32 handle)
-{
-    return (Blit *)nat_ptr(handle);
-}
-
 static Blit *new_blit(u32 owner, s32 x, s32 y)
 {
     Blit *b;
@@ -153,20 +133,20 @@ static void update_blit(Blit *b)
     pp_UpdateBlit(b);
 }
 
-static void remove_blit(u32 handle)
+static void remove_blit(Blit *blit)
 {
-    (RemoveBlit)(blit_of(handle));
+    (RemoveBlit)(blit);
 }
 
-/* the vertex and the display list command at element i of a block (the blocks are made at their addresses, 16 and 8 bytes apart) */
-static VtxRec *vtx_at(const VtxRec *base, s32 i)
+/* the vertex and the display list command at element i of a block (16 and 8 bytes apart) */
+static VtxRec *vtx_at(VtxRec *base, s32 i)
 {
-    return (VtxRec *)nat_obj_at(NAT_SID_VtxRec, nat_map_n64(base) + (u32)i * 16u);
+    return &base[i];
 }
 
-static GfxCmd *cmd_at(const GfxCmd *base, s32 i)
+static GfxCmd *cmd_at(GfxCmd *base, s32 i)
 {
-    return (GfxCmd *)nat_obj_at(NAT_SID_GfxCmd, nat_map_n64(base) + (u32)i * 8u);
+    return &base[i];
 }
 
 static void cmd_set(GfxCmd *base, s32 *n, u32 w0, u32 w1)
@@ -181,13 +161,13 @@ static void cmd_set(GfxCmd *base, s32 *n, u32 w0, u32 w1)
 /* 0x8038AE50: the two venue sounds stopped and cleared when set. */
 void fe_track_snd_stop(void)
 {
-    if (fe_ovl.track_select_venue_sound != 0) {
+    if (fe_ovl.track_select_venue_sound != NULL) {
         remove_blit(fe_ovl.track_select_venue_sound);
-        fe_ovl.track_select_venue_sound = 0;
+        fe_ovl.track_select_venue_sound = NULL;
     }
-    if (fe_ovl.track_select_venue_sound_2 != 0) {
+    if (fe_ovl.track_select_venue_sound_2 != NULL) {
         remove_blit(fe_ovl.track_select_venue_sound_2);
-        fe_ovl.track_select_venue_sound_2 = 0;
+        fe_ovl.track_select_venue_sound_2 = NULL;
     }
 }
 
@@ -240,17 +220,17 @@ void fe_track_light(s32 snap)
         light->color[2] = (u8)(c2 + (b - c2) / 10);
     }
     light->alpha = (u8)(unk_8013F1D8 * LIGHT_ALPHA_SCALE / 3);
-    if (fe_ovl.track_select_venue_sound_2 != 0) {
-        sound = blit_of(fe_ovl.track_select_venue_sound_2);
+    if (fe_ovl.track_select_venue_sound_2 != NULL) {
+        sound = fe_ovl.track_select_venue_sound_2;
         track_light_ref = light;
         light->clear[0] = 0;
         light->clear[1] = 0;
         light->clear[2] = 0;
         light->clear[3] = 0;
         sound->state = 0x7E00;
-        blit_of(fe_ovl.track_select_venue_sound_2)->alpha = light->alpha;
-        blit_of(fe_ovl.track_select_venue_sound_2)->image = nat_map_n64(&light->image);
-        update_blit(blit_of(fe_ovl.track_select_venue_sound_2));
+        sound->alpha = light->alpha;
+        sound->image = nat_map_n64(&light->image);
+        update_blit(sound);
     }
 }
 
@@ -299,16 +279,16 @@ void fe_track_venue_load(void)
         Blit *sound = new_blit(NAT_AT(track_venue_blit_owner, v), 0xB0, 0x20);
         u16 slot;
 
-        fe_ovl.track_select_venue_sound = nat_map_n64(sound);
+        fe_ovl.track_select_venue_sound = sound;
         sound->state = 0x7F00;
-        update_blit(blit_of(fe_ovl.track_select_venue_sound));
-        slot = blit_of(fe_ovl.track_select_venue_sound)->render_slot;
+        update_blit(sound);
+        slot = sound->render_slot;
         NAT_AT(ui_sprites, slot).flags = (u8)(NAT_AT(ui_sprites, slot).flags | 1);
         if (row_ok(0xE) == 1) {
             sound = new_blit(nat_map_n64(track_screen_names), 0xB0, 0x20);
-            fe_ovl.track_select_venue_sound_2 = nat_map_n64(sound);
+            fe_ovl.track_select_venue_sound_2 = sound;
             sound->state = 0x7E00;
-            update_blit(blit_of(fe_ovl.track_select_venue_sound_2));
+            update_blit(sound);
         }
     }
     vc = (s32)track_select_target_venue;
@@ -348,7 +328,7 @@ void fe_track_venue_load(void)
             s32 handle;
 
             record = pp_res_record_find_by_name(name, 0, last_bank(), 1);
-            handle = pp_sign_extend_call((u32)record, nat_map_n64(&track_name_xform), -1, 0);
+            handle = pp_sign_extend_call(record, &track_name_xform, -1, 0);
             fe_ovl.track_select_name_object = handle;
             m_scale(identity_matrix, track_name_xform.m, 2.0f);
             m_tilt_x(track_name_tilt, track_name_xform.m);
@@ -597,14 +577,14 @@ void fe_track_venue_draw(void)
     }
 }
 
-/* a row text's resource found and set as the texture of its scene node (the text of the lit / dim style); the texture is passed on by its address word (scene_node_tex_set has not taken a pointer yet) */
+/* a row text's resource found and set as the texture of its scene node (the text of the lit / dim style) */
 static void row_text_set(u32 handle, const u8 *name)
 {
     s16 out;
-    u32 tex;
+    NlTexture *tex;
 
-    tex = nat_map_n64(pp_MBOX_FindTexture_Err((const char *)name, &out, 0, last_bank(), 1));
-    pp_scene_node_tex_set((s16)handle, (s32)tex, -1);
+    tex = (NlTexture *)pp_MBOX_FindTexture_Err((const char *)name, &out, 0, last_bank(), 1);
+    pp_scene_node_tex_set((s16)handle, tex, -1);
 }
 
 static void row_node_hide(u32 handle)

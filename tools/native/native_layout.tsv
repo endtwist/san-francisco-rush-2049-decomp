@@ -9049,7 +9049,7 @@ root	car_select_view_scale		0x803B25A8	0	4	1	4	be	f32				1000000
 root	car_select_row_layout		0x803B25AC	0	4	7	4	be	f32				1000000
 root	car_select_title_node		0x803B25C8	0	4	1	4	be	s32				1000000
 root	car_select_arrow_nodes		0x803B25CC	0	8	4	8	be	struct	CarSelectArrowNodes			
-root	car_stat_format		0x803B25EC	0	4	5	4	be	u32				1000000
+root	car_stat_format		0x803B25EC	0	4	5	4	be	ptr				1000000
 root	car_stat_bar_kind		0x803B2600	0	2	11	2	be	u16				1000000
 root	unk_803B2616		0x803B2616	0	2	1	2	be	u16				1
 root	car_stat_bars		0x803B2618	0	52	11	52	be	struct	StatBar			
@@ -9082,7 +9082,7 @@ root	unk_803B308D		0x803B308D	0	3	1	3	be	struct	unk_803B308D_t
 root	cs_handle		0x803B3090	0	4	1	4	be	ptr				1000000
 root	cs_sel		0x803B3094	0	4	1	4	be	s32				29
 root	cs_exit		0x803B3098	0	4	1	4	be	u32				6
-root	cir_model_names		0x803B309C	0	4	9	4	be	u32				1000000
+root	cir_model_names		0x803B309C	0	4	9	4	be	ptr				1000000
 root	cir_models		0x803B30C0	0	64	12	64	be	struct	CirModel			
 root	unk_803B30FD		0x803B30FD	0	707	1	707	be	struct	unk_803B30FD_t			
 root	cir_built		0x803B33C0	0	4	1	4	be	s32				1000000
@@ -9106,8 +9106,8 @@ root	cir_code_invalid		0x803B3420	0	1	1	1	be	s8				1000000
 root	cir_continue_offered		0x803B3424	0	1	1	1	be	s8				1000000
 root	cir_started		0x803B3428	0	1	1	1	be	s8				1000000
 root	cir_spin		0x803B342C	0	1	1	1	be	s8				1000000
-root	cir_trophy_names		0x803B3430	0	4	3	4	be	u32				1000000
-root	cir_trophy_text_names		0x803B343C	0	4	3	4	be	u32				1000000
+root	cir_trophy_names		0x803B3430	0	4	3	4	be	ptr				1000000
+root	cir_trophy_text_names		0x803B343C	0	4	3	4	be	ptr				1000000
 root	cir_trophy		0x803B3448	0	4	1	4	be	s32				1000000
 root	cir_trophy_text		0x803B344C	0	4	1	4	be	s32				1000000
 root	cir_trophy_tint		0x803B3450	0	4	1	4	be	u32				1000000
@@ -9153,9 +9153,9 @@ root	players_sound		0x803B5ED8	0	4	1	4	be	ptr				1000000
 root	players_name_keys		0x803B5EDC	0	1	12	1	be	u8				1000000
 root	players_style		0x803B5EE8	0	4	1	4	be	u32				1000000
 root	unk_803B5EEC		0x803B5EEC	0	4	1	4	be	u32				1
-root	records_row_names		0x803B5EF0	0	4	14	4	be	u32				1000000
+root	records_row_names		0x803B5EF0	0	4	14	4	be	ptr				1000000
 root	records_rows		0x803B5F28	0	64	23	64	be	struct	ScreenRow			
-root	unk_803B5F65		0x803B5F65	0	1479	1	1479	be	struct	unk_803B5F65_t			
+root	unk_803B5F65		0x803B5F65	0	1411	1	1411	be	struct	unk_803B5F65_t			
 root	scale_3B64E8		0x803B64E8	0	4	1	4	be	f32				15
 root	rowh		0x803B64EC	0	4	1	4	be	f32				6
 root	xbase		0x803B64F0	0	4	1	4	be	f32				5
@@ -9163,9 +9163,11 @@ root	ytop		0x803B64F4	0	4	1	4	be	f32				2
 root	ybot		0x803B64F8	0	4	1	4	be	f32				2
 root	records_view_depth		0x803B64FC	0	4	1	4	be	f32				1000000
 root	records_title_depth		0x803B6500	0	4	1	4	be	f32				1000000
+root	records_blit_desc		0x803B6504	0	36	1	36	be	struct	BlitDescriptor			
 root	done_3B6528		0x803B6528	0	1	1	1	be	u8				3
-root	records_blit		0x803B652C	0	4	1	4	be	u32				1000000
-root	records_box		0x803B6530	0	4	1	4	be	u32				1000000
+root	unk_803B6529		0x803B6529	0	3	1	3	be	struct	unk_803B6529_t			
+root	records_blit		0x803B652C	0	4	1	4	be	ptr				1000000
+root	records_box		0x803B6530	0	4	1	4	be	ptr				1000000
 root	records_track_enabled		0x803B6534	0	1	32	1	be	s8				1000000
 root	records_stat_enabled		0x803B6554	0	1	78	1	be	s8				1000000
 root	unk_803B65A2		0x803B65A2	0	78	1	78	be	struct	unk_803B65A2_t			
@@ -13339,12 +13341,12 @@ member	audio_options_t	selected_row	0x17E	132	4	1	4	be	s32			N3a.tsv	12
 member	audio_options_t	leave_state	0x182	136	4	1	4	be	s32			N1.tsv	3
 member	audio_options_t	song	0x186	140	4	1	4	be	s32			N3a.tsv	17
 member	audio_options_t	current_song	0x18A	144	4	1	4	be	s32			N3a.tsv	1
-member	audio_options_t	title_box	0x18E	148	4	1	4	be	s32			N3a.tsv	4
-member	audio_options_t	controller_flag	0x192	152	1	1	1	be	s8			N3a.tsv	5
-member	audio_options_t	layout_x	0x196	156	4	1	4	be	s32			N1.tsv	4
-member	audio_options_t	layout_width	0x19A	160	4	1	4	be	s32			N1.tsv	3
-member	audio_options_t	layout_height	0x19E	164	4	1	4	be	s32			N1.tsv	2
-member	audio_options_t	layout_value_x	0x1A2	168	4	1	4	be	s32			N1.tsv	2
+member	audio_options_t	title_box	0x18E	152	4	1	4	be	ptr	arr_80116DE4_t		N3a.tsv	4
+member	audio_options_t	controller_flag	0x192	160	1	1	1	be	s8			N3a.tsv	5
+member	audio_options_t	layout_x	0x196	164	4	1	4	be	s32			N1.tsv	4
+member	audio_options_t	layout_width	0x19A	168	4	1	4	be	s32			N1.tsv	3
+member	audio_options_t	layout_height	0x19E	172	4	1	4	be	s32			N1.tsv	2
+member	audio_options_t	layout_value_x	0x1A2	176	4	1	4	be	s32			N1.tsv	2
 member	finish_cam_t	circle_clock	0x0	0	4	1	4	be	f32			N2.tsv	5
 member	finished_t	controller	0x0	0	1	1	1	be	s8			decomp struct field C97Input.controller (port generator comment)	8
 member	unk_801106A0_t	unk_0	0x0	0	4	1	4	be	f32				1
@@ -15399,15 +15401,15 @@ member	fe_ovl_t	main_menu_style	0xD64	32	4	1	4	be	u32			heap_types.spec	20
 member	fe_ovl_t	track_select_snap_rows	0x1A08	36	4	1	4	be	u32			N3a.tsv	7
 member	fe_ovl_t	track_select_row_scale	0x1A0C	40	4	1	4	be	f32			N3a.tsv	9
 member	fe_ovl_t	track_select_row_pitch	0x1A10	44	4	1	4	be	f32			N3a.tsv	5
-member	fe_ovl_t	track_select_blit	0x1FC0	48	4	1	4	be	u32			N3a.tsv	4
-member	fe_ovl_t	track_select_set_up	0x1FC4	52	1	1	1	be	u8			N3a.tsv	3
-member	fe_ovl_t	track_select_vertex_rows	0x1FC8	56	4	1	4	be	s32			N3a.tsv	14
-member	fe_ovl_t	track_select_phase	0x1FD0	60	4	1	4	be	f32			N3a.tsv	9
-member	fe_ovl_t	track_select_name_object	0x2574	64	4	1	4	be	s32			N3a.tsv	8
-member	fe_ovl_t	track_select_venue_sound	0x2578	68	4	1	4	be	u32			N3a.tsv	6
-member	fe_ovl_t	track_select_venue_sound_2	0x257C	72	4	1	4	be	u32			N3a.tsv	9
-member	fe_ovl_t	track_select_sky_angle	0x2580	76	4	1	4	be	f32			N3a.tsv	7
-member	fe_ovl_t	track_select_spin	0x2640	80	4	1	4	be	f32			N3a.tsv	5
+member	fe_ovl_t	track_select_blit	0x1FC0	48	4	1	4	be	ptr	Blit		N3a.tsv	4
+member	fe_ovl_t	track_select_set_up	0x1FC4	56	1	1	1	be	u8			N3a.tsv	3
+member	fe_ovl_t	track_select_vertex_rows	0x1FC8	60	4	1	4	be	s32			N3a.tsv	14
+member	fe_ovl_t	track_select_phase	0x1FD0	64	4	1	4	be	f32			N3a.tsv	9
+member	fe_ovl_t	track_select_name_object	0x2574	68	4	1	4	be	s32			N3a.tsv	8
+member	fe_ovl_t	track_select_venue_sound	0x2578	72	4	1	4	be	ptr	Blit		N3a.tsv	6
+member	fe_ovl_t	track_select_venue_sound_2	0x257C	80	4	1	4	be	ptr	Blit		N3a.tsv	9
+member	fe_ovl_t	track_select_sky_angle	0x2580	88	4	1	4	be	f32			N3a.tsv	7
+member	fe_ovl_t	track_select_spin	0x2640	92	4	1	4	be	f32			N3a.tsv	5
 member	fe_ovl_803B9A84_t	track_select_list_speed	0xDD8	0	4	1	4	be	f32			N3a.tsv	4
 member	fe_ovl_803B9A84_t	track_select_row_speed	0xDF8	4	4	1	4	be	f32			N3a.tsv	5
 member	fe_ovl_803B9A84_t	mode_select_marker_speed	0x1194	8	4	1	4	be	f32			N3a.tsv	10
@@ -42659,10 +42661,10 @@ member	unk_8011ACA0_t	unk_4	0x4	4	2	8	2	be	s16			access trace	10
 member	unk_8011ACA0_t	unk_14	0x14	20	4	5	4	be	u32			access trace	8
 member	unk_8011ACA0_t	unk_28	0x28	40	2	8	2	be	s16			access trace	10
 member	unk_8011ACA0_t	unk_38	0x38	56	4	4	4	be	u32			access trace	6
-member	unk_8011AD60_t	unk_0	0x0	0	4	1	4	be	u32			access trace	650
-member	unk_8011AD60_t	unk_4	0x4	4	4	1	4	be	u32			access trace	650
-member	unk_8011AD60_t	unk_2C_	0x2C	8	2	1	2	be	u16		unk_2D:u8@0,unk_2C:u8@1	access trace	1
-member	unk_8011AD60_t	unk_2E_	0x2E	10	1	1	1	be	u8			access trace	119730
+member	unk_8011AD60_t	unk_0	0x0	0	4	1	4	be	ptr	arr_80116DE4_t		access trace	650
+member	unk_8011AD60_t	unk_4	0x4	8	4	1	4	be	ptr	arr_80116DE4_t		access trace	650
+member	unk_8011AD60_t	unk_2C_	0x2C	16	2	1	2	be	u16		unk_2D:u8@0,unk_2C:u8@1	access trace	1
+member	unk_8011AD60_t	unk_2E_	0x2E	18	1	1	1	be	u8			access trace	119730
 member	unk_8011AE5C_t	unk_0	0x0	0	1	3	1	be	u8			access trace	256614
 member	unk_8011AE5C_t	unk_4	0x4	3	1	3	1	be	u8			access trace	429492
 member	unk_8011AE5C_t	unk_8_	0x8	8	4	1	4	be	u32		raw_B:u8@0,unk_A:u8@1,unk_9:u8@2,unk_8:u8@3	access trace	3310
@@ -126056,14 +126058,8 @@ member	unk_803B5F65_t	unk_540	0x540	84	1	1	1	be	u8			access trace	1
 member	unk_803B5F65_t	unk_541	0x541	86	2	1	2	be	u16			access trace	1
 member	unk_803B5F65_t	unk_580	0x580	88	1	1	1	be	u8			access trace	1
 member	unk_803B5F65_t	unk_581	0x581	90	2	1	2	be	u16			access trace	1
-member	unk_803B5F65_t	unk_59F	0x59F	92	4	1	4	be	s32		unk_59F_u32:u32	access trace	27
-member	unk_803B5F65_t	unk_5A3_	0x5A3	96	4	1	4	be	s32		unk_5A5:s16@0,unk_5A3:s16@2	access trace	25
-member	unk_803B5F65_t	unk_5A7_	0x5A7	100	4	1	4	be	s32		unk_5A9:s16@0,unk_5A7:s16@2	access trace	25
-member	unk_803B5F65_t	unk_5AB_	0x5AB	104	4	1	4	be	s32		unk_5AD:s16@0,unk_5AB:s16@2	access trace	25
-member	unk_803B5F65_t	unk_5AF_	0x5AF	108	4	1	4	be	s32		unk_5B1:s16@0,unk_5AF:s16@2	access trace	25
-member	unk_803B5F65_t	unk_5B3	0x5B3	112	4	4	4	be	s32			access trace	106
-member	unk_803B5F65_t	unk_5C4	0x5C4	128	1	1	1	be	u8			access trace	1
-member	unk_803B5F65_t	unk_5C5	0x5C5	130	2	1	2	be	u16			access trace	1
+member	unk_803B6529_t	unk_0	0x0	0	1	1	1	be	u8			access trace	1
+member	unk_803B6529_t	unk_1	0x1	2	2	1	2	be	u16			access trace	1
 member	unk_803B65A2_t	unk_0	0x0	0	2	1	2	be	u16			access trace	1
 member	unk_803B65A2_t	unk_3	0x3	2	1	1	1	be	u8			access trace	1
 member	unk_803B65A2_t	unk_4	0x4	4	2	1	2	be	u16			access trace	1

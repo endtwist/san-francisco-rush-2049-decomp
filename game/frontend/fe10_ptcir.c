@@ -22,8 +22,7 @@
  * Native: the model records are cir_models[12] (id, scene node, highlight tilt, 3x3 transform, position, alpha), the screen's flags and floats are the cir_* globals, the
  * constants of the layout are cir_consts, the text pool is cir_text (offsets named below), the progress record of the local profile is circuit_progress (the race
  * record bytes of the profile block). The text helpers take their buffer as a `u8 *` (the thunks hand them a window of the caller's bytes). The callees take typed pointers
- * (their own ports); circuit_session_rebuild still takes the profile through the registry (its port builds a profile view in its thunk) and the scene functions
- * scene_node_tex_set / sign_extend_call still take the address of a texture entry / matrix (nat_map_n64) until scene_node_create is converted.
+ * (their own ports), the scene functions the texture entry and the transform as pointers.
  */
 #include "pp_rt.h"
 #include <string.h>
@@ -33,22 +32,16 @@
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"
 #include "native/nat_buf.h"
-#include "rom_calls.h"
 #include "render/rdl_text.h"
+#include "native/loaders/nl_objs.h"
 #include "modes/modes.h"
 
-/* the native functions of these names are called directly (rom_calls.h: the registry call macros of the same functions) */
 #undef scene_node_show
 #undef scene_node_hide
-#undef mat3_scale
-#undef mat3_tilt_x
-#undef mat3_turn_z
-#undef mat3_copy
-#undef RemoveBlit
 
 /* callee ports: the native functions of their files, called directly */
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
-void pp_scene_node_tex_set(s16 node_index, s32 value, s32 word);
+void pp_scene_node_tex_set(s16 node_index, NlTexture *tex, s32 word);
 void scene_node_color_set(s16 index, const u32 *color);
 void pp_scene_node_color2_set(s16 node_index, const s32 *src);
 void scene_node_release_one(s16 index);
@@ -60,7 +53,7 @@ void mat3_turn_z(f32 angle, f32 (*uv)[3]);
 void mat3_rotate_y(f32 angle, f32 (*uv)[3]);
 void mat3_copy(const f32 *src, f32 *dst);
 s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);
-s32 pp_sign_extend_call(u32 value, u32 data, s32 index, u32 flags);
+s32 pp_sign_extend_call(s32 id, Xform *object, s32 index, u32 flags);
 u8 *pp_text_strcpy(u8 *destination, const u8 *source);
 u8 *pp_text_strcat(u8 *destination, const u8 *source);
 s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
@@ -191,16 +184,16 @@ void fe_cir_leave(void)
 }
 
 /* the texture entry of a name of the text pool (the language bank of the screen) */
-static const void *texture(u32 text_off)
+static NlTexture *texture(u32 text_off)
 {
     s16 id;
 
-    return pp_MBOX_FindTexture_Err((const char *)&cir_text[text_off], &id, 0, lang_bank(), 1);
+    return (NlTexture *)pp_MBOX_FindTexture_Err((const char *)&cir_text[text_off], &id, 0, lang_bank(), 1);
 }
 
-static void set_texture(s16 node, const void *tex)
+static void set_texture(s16 node, NlTexture *tex)
 {
-    pp_scene_node_tex_set(node, (s32)nat_map_n64(tex), -1);
+    pp_scene_node_tex_set(node, tex, -1);
 }
 
 /* ---- 0x8039B560 ------------------------------------------------------------------------------ */
@@ -220,9 +213,9 @@ void fe_cir_build(void)
         if (m->node != -1)
             continue;
         memcpy(m->xform, identity_matrix, sizeof m->xform);
-        rec = pp_res_record_find_by_name((const u8 *)nat_map_host(NAT_AT(cir_model_names, m->id)), 0, lang_bank(), 1);
+        rec = pp_res_record_find_by_name(NAT_AT(cir_model_names, m->id), 0, lang_bank(), 1);
         flags = m->id == 0 || m->id == 1 || m->id == 2 ? 0x00042000u : 0;
-        m->node = pp_sign_extend_call((u32)rec, nat_map_n64(m->xform), -1, flags);
+        m->node = pp_sign_extend_call(rec, (Xform *)m->xform, -1, flags);
         scene_node_color_set((s16)m->node, &tint);
     }
     set_texture((s16)cir_models[6].node, texture(TEXT_TEX_HEADING));
@@ -332,9 +325,7 @@ static void sprintf_int(u8 *tmp, u32 fmt_off, s32 value)
     args[0].k = 'i';
     args[0].v.i = value;
     args[1].k = 0;
-    nat_local_addr(tmp, TMP_LEN);
     pp_text_sprintf(tmp, &cir_text[fmt_off], args);
-    nat_local_release(tmp);
 }
 
 /* 0x8039B908 (buffer, player): string +0x140, the player's points (gShadowTextureId[p].h2) through the points format, string +0x208 */
@@ -506,11 +497,11 @@ void fe_cir_setup(void)
                 s32 v;
                 s32 node;
 
-                v = pp_res_record_find_by_name((const u8 *)nat_map_host(NAT_AT(cir_trophy_names, k)), 0, lang_bank(), 1);
-                v = pp_sign_extend_call((u32)v, nat_map_n64(cir_trophy_xform), -1, 0);
+                v = pp_res_record_find_by_name(NAT_AT(cir_trophy_names, k), 0, lang_bank(), 1);
+                v = pp_sign_extend_call(v, (Xform *)cir_trophy_xform, -1, 0);
                 cir_trophy = v;
-                v = pp_res_record_find_by_name((const u8 *)nat_map_host(NAT_AT(cir_trophy_text_names, k)), 0, lang_bank(), 1);
-                v = pp_sign_extend_call((u32)v, nat_map_n64(&c_identity[0]), cir_trophy, 0x002C6084u);
+                v = pp_res_record_find_by_name(NAT_AT(cir_trophy_text_names, k), 0, lang_bank(), 1);
+                v = pp_sign_extend_call(v, (Xform *)&c_identity[0], cir_trophy, 0x002C6084u);
                 cir_trophy_text = v;
                 set_texture((s16)cir_trophy_text, texture(TEXT_TROPHY_NAME));
                 node = cir_trophy_text;
@@ -793,7 +784,7 @@ void fe_cir_models(void)
     f18 = 0.0f;
     for (i = 0; i < 4; i++) {
         CirModel *m = &cir_models[i];
-        const void *tex;
+        NlTexture *tex;
         f32 f0;
 
         if (cir_code_dialog != 0 || cir_confirm_dialog != 0) {

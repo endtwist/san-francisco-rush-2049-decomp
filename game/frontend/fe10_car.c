@@ -10,8 +10,7 @@
  * car_trans / car_engine / car_tire / car_frame / car_colour / car_param_idx / car_tex_index / arr_80111648 / arr_8011168C / wheel_scale_front / wheel_scale_rear (13 default
  * entries, then the chosen value of each (player, car) at 13 + 13 * player + car), the boxes are car_boxes, the ghost slots ghost_binds and the slot list ghost_refs_b.
  * The frame word that tells whether the left / right sound plays (set to 0 by the options that make their own sound) is one local of fe_car_screen passed on to
- * player_input. The callees take typed pointers (their own ports); the three that still take the profile as an address (profile_colour_get, circuit_session_rebuild
- * and fe_car_ghost_next) go through the registry / address interface with nat_map_n64 until their ports take native objects.
+ * player_input. The callees take typed pointers (their own ports).
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -19,7 +18,6 @@
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"
 #include "native/nat_profile_blk.h"
-#include "rom_calls.h"
 #include "modes/modes.h"
 
 /* callee ports: the native functions of their files, called directly */

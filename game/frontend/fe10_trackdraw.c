@@ -22,8 +22,6 @@
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"
 #include "render/rdl_text.h"
-#include "rom_calls.h"
-#undef title_pos_calc        /* rom_calls.h: the registry call macros of the native callees below */
 #undef screen_fade_set
 
 void title_pos_calc(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *xy);
@@ -228,8 +226,8 @@ static void row_value(u8 *buf, s32 kind, s32 x, s32 y)
         return;
     switch (kind) {
     case 0:
-        /* the track name: a word of ROM data (no native home yet), drawn through the registry text callee */
-        text_draw((s32)(s16)x, (s32)(s16)y, NAT_AT(arr_8011A8D8, (s32)track_index));
+        /* the track name: a word of ROM data (the address of its string) */
+        pp_text_draw((s16)x, (s16)y, (const u8 *)nat_map_host(NAT_AT(arr_8011A8D8, (s32)track_index)));
         break;
     case 1:
         put(x, y, menu_str(0x46, old_track_flag));

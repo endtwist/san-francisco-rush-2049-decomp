@@ -11,11 +11,9 @@
  * ROM: 0x8038C93C (936 bytes)  fe_track_screen_objects
  *
  * Native: the rows and venue records are fe_ovl_track_rows and fe_ovl_track_venues (record 19 of the venues is the heading), the carousel fe_ovl_track_carousel, the screen's words the track_* globals of the
- * spec; the scene-node, matrix, resource and model callees are called directly (under the harness NAT_CALL replays the registry call of the original with the N64 operands, locals at the address their slot had
- * in its frame). A venue model's display list and vertex block are host buffers (block_new) registered at the N64 address the game heap handed out; the model level (the loader's NlModel level 0) is
+ * spec; the scene-node, matrix, resource, road and profile callees are called directly on typed pointers. A venue model's display list and vertex block are host buffers (block_new) registered at the N64 address the game heap handed out; the model level (the loader's NlModel level 0) is
  * saved to track_level_saves and replaced by track_venue_dl[venue] (tex, flags and distance cleared, the new display list and vertex block). The outline of a track is a ribbon of one quad per path
  * segment (build_ribbon): the corner arithmetic keeps the float operations and their order of the original. The names of the overlay's tuning values (track_setup_values) are proposals.
- * Left as registry calls: res_request (no native function), gate_road_cross_find, init_state_begin and profile_track_get (their native forms take profile and path views the thunks build from the state).
  * The set-up frame's word at +4 (a residue the draw code read as an uninitialised stack slot) is not written: the draw code's end state takes it as 0, which is what the original left there.
  */
 #include "runtime/pp_rt.h"
@@ -26,8 +24,9 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_stage.h"
+#include "native/nat_profile_blk.h"
+#include "native/nat_track_b6.h"
 #include "native/loaders/nl_objs.h"
-#include "rom_calls.h"
 #include "modes/modes.h"
 
 s32 fe_track_venue_ok(s32 venue);
@@ -37,14 +36,16 @@ void fe_track_venue_models(void);
 void fe_track_setup(void);
 
 extern s32 pp_unl_any_track(s32 idx);                                         /* unlocks/unl_any_track.c */
+extern s16 gate_road_cross_find(const RoadPointV *points, s32 count, s16 gate_index);   /* track/gate_road_cross_find.c */
+extern s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, void *arena);   /* boot/boot_spine.c */
 extern u32 pp_res_slot_data_get(s32 index);                                   /* memory/res_slot_data_get.c */
 extern void (res_slot_release)(s32 i);                                        /* race/res_slot_release.c */
 extern void pp_gate_table_load(void);                                         /* audio/gate_table_load.c */
 extern void pp_road_data_load(void);                                          /* audio/road_data_load.c */
 extern s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);   /* frontend/res_record_find_by_name.c */
-extern s32 pp_sign_extend_call(u32 value, u32 data, s32 index, u32 flags);    /* math/sign_extend_call.c */
+extern s32 pp_sign_extend_call(s32 id, Xform *object, s32 index, u32 flags);  /* math/sign_extend_call.c */
 extern void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);   /* hud/MBOX_FindTexture_Err.c */
-extern void pp_scene_node_tex_set(s16 node_index, s32 value, s32 word);       /* render/scene_node_tex_set.c */
+extern void pp_scene_node_tex_set(s16 node_index, NlTexture *tex, s32 word);  /* render/scene_node_tex_set.c */
 extern void (scene_node_color_set)(s16 index, const u32 *color);              /* render/scene_node_color_set.c */
 extern void (mat3_scale)(const f32 (*src)[3], f32 (*dst)[3], f32 scale);      /* math/mat3_scale.c */
 extern void (mat3_tilt_x)(f32 angle, f32 (*uv)[3]);                           /* math/mat3_tilt_x.c */
@@ -95,12 +96,6 @@ static const f32 identity_matrix[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f
 #define MAT(m) ((f32 (*)[3])(m))
 #define CMAT(m) ((const f32 (*)[3])(m))
 
-/* the N64 address of a matrix, for the replay of a recorded call (the identity matrix is the ROM's constant) */
-static u32 mat_n64(const f32 *m)
-{
-    return m == identity_matrix ? 0x8011418Cu : nat_map_n64(m);
-}
-
 static void m_scale(const f32 *src, f32 *dst, f32 scale)
 {
     (mat3_scale)(CMAT(src), MAT(dst), scale);
@@ -119,22 +114,6 @@ static void m_turn_z(f32 angle, f32 *m)
 static void m_identity(f32 *m)
 {
     memcpy(m, identity_matrix, sizeof identity_matrix);
-}
-
-/* calls of this file's own functions as the recording has them, under the harness */
-static void replay_v0(u32 entry, const char *name)
-{
-    pp_call_v(entry, "", name, 0);
-}
-
-static void replay_v1(u32 entry, const char *name, u32 arg)
-{
-    pp_call_v(entry, "i", name, 1, pp_ai(arg));
-}
-
-static u32 replay_i1(u32 entry, const char *name, u32 arg)
-{
-    return (u32)pp_call_i(entry, "i", name, 1, pp_ai(arg));
 }
 
 /* the last bank of the language resource: the screen's text resources are looked up in banks 0 .. last */
@@ -171,7 +150,7 @@ static u32 node_make(s32 record, f32 *m, u32 flags)
 {
     u32 handle;
 
-    handle = (u32)pp_sign_extend_call((u32)record, nat_map_n64(m), -1, flags);
+    handle = (u32)pp_sign_extend_call(record, (Xform *)m, -1, flags);
     return handle;
 }
 
@@ -179,10 +158,10 @@ static u32 node_make(s32 record, f32 *m, u32 flags)
 static void node_text_set(u32 handle, const u8 *name)
 {
     s16 out;
-    u32 tex;
+    NlTexture *tex;
 
-    tex = nat_map_n64(pp_MBOX_FindTexture_Err((const char *)name, &out, 0, last_bank(), 1));
-    pp_scene_node_tex_set((s16)handle, (s32)tex, -1);
+    tex = (NlTexture *)pp_MBOX_FindTexture_Err((const char *)name, &out, 0, last_bank(), 1);
+    pp_scene_node_tex_set((s16)handle, tex, -1);
 }
 
 static void node_colour_set(u32 handle, u32 *colour)
@@ -470,7 +449,7 @@ static GfxCmd *build_ribbon(VtxRec **vertices, GfxCmd *cmd, f32 center_x, f32 ce
         if (seg < rows - 1) {
             next_i = (s32)(net * (u32)(seg + 1)) / rows;
         } else {
-            next_i = (s32)gate_road_cross_find((u32)(s32)cp_hdr.loop_checkpoint);
+            next_i = gate_road_cross_find((const RoadPointV *)route_pts->pts, (s32)map_net, (s16)cp_hdr.loop_checkpoint);
             rows = fe_ovl.track_select_vertex_rows;
         }
         if (seg < rows - 2)
@@ -648,7 +627,7 @@ void fe_track_venue_models(void)
                     GfxCmd *end;
 
                     if (v >= 0 && v < TRACK_COUNT) {
-                        handle = (s32)res_request((u32)v + TRACK_RESOURCE_BASE, 0, 0, 0, 0);
+                        handle = bsp_resource_request((u32)v + TRACK_RESOURCE_BASE, 0, 0, 0, NULL);
                         track_venue_resource = handle;
                         track_blob = pp_res_slot_data_get(handle);
                         pp_gate_table_load();
@@ -748,13 +727,22 @@ void fe_track_venue_models(void)
     fe_ovl.track_select_phase = 0.0f;
 }
 
-/* the profile's track for the mode (a registry call: the native function takes the profile chain as a view the thunk builds) */
+/* the profile's track for the mode: the byte of the first player's profile block that the mode names (battle +96, stunt +112, other +132, race +76);
+ * 0 when the player has no profile block */
 static s32 profile_track(s32 mode)
 {
-    s32 r;
+    const ProfileRef *ref = profile_of(0);
+    u32 offset;
 
-    r = profile_track_get(nat_map_n64(NAT_AT(players, 0).handle_48), (u32)mode);
-    return r;
+    switch (mode) {
+    case 6: offset = 96; break;
+    case 4: offset = 112; break;
+    case 5: offset = 132; break;
+    default: offset = 76; break;
+    }
+    if (ref == NULL || ref->slot == NULL || ref->slot->next == NULL || ref->slot->next->data == NULL)
+        return 0;
+    return *pb_at(ref->slot->next->data, offset, 1);
 }
 
 static void profile_track_store(s32 player, s32 mode, u32 value)
@@ -845,13 +833,7 @@ void fe_track_setup(void)
     init_state_begin();
     pp_view_frame_quads_create();
     fe_track_screen_objects();
-    {
-        Blit *blit;
-        u32 handle;
-
-        (blit = pp_NewMultiBlit(0, 0, track_blit_descriptors, BLIT_DESCRIPTORS), handle = nat_map_n64(blit));
-        fe_ovl.track_select_blit = handle;
-    }
+    fe_ovl.track_select_blit = pp_NewMultiBlit(0, 0, track_blit_descriptors, BLIT_DESCRIPTORS);
     /* the selection's index among the accepted venues */
     {
         s32 idx = 0;

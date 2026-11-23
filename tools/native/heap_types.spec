@@ -2948,13 +2948,17 @@ array records_dialog_text 0x803BA840 u8 13 fixed
 global records_arena 0x803BA860 s8
 array records_track_enabled 0x803B6534 s8 32 fixed
 array records_stat_enabled 0x803B6554 s8 78 fixed
-global records_blit 0x803B652C u32
-global records_box 0x803B6530 u32
+global records_blit_desc 0x803B6504 BlitDescriptor
+global records_blit 0x803B652C ptr
+ptrglobal records_blit Blit
+global records_box 0x803B6530 ptr
+ptrglobal records_box arr_80116DE4_t
 global records_node_colour 0x803B65A8 u32
 global records_rows_colour 0x803B65AC u32
 global totals_rows_colour 0x803B65B0 u32
 #   the name of each row model's record (the addresses of strings in the overlay: nat_ptr), indexed by the row kind
-array records_row_names 0x803B5EF0 u32 14 fixed
+global records_row_names 0x803B5EF0 ptr 14
+ptrglobal records_row_names u8
 #   the screen's constants (the overlay's data): the perspective (view depth; the heading's z), the turn rate and wrap of the heading, the tilt and scale of its matrix, the tilt step and limit
 #   of the rows, for the records page and for the totals page; the set-up tilt, the y of the label rows and their x positions (a to d) and the turn of the second one
 global records_view_depth 0x803B64FC f32
@@ -3061,7 +3065,8 @@ struct CirModel 64
   pos   48 f32[3]
   alpha 60 u8
 root cir_models 0x803B30C0 CirModel 12 fixed
-array cir_model_names 0x803B309C u32 9 fixed
+global cir_model_names 0x803B309C ptr 9
+ptrglobal cir_model_names u8
 global cir_built 0x803B33C0 s32
 global cir_snap 0x803B33C4 s32
 global cir_scale 0x803B33C8 f32
@@ -3155,8 +3160,10 @@ global cir_code_invalid 0x803B3420 s8
 global cir_continue_offered 0x803B3424 s8
 global cir_started 0x803B3428 s8
 global cir_spin 0x803B342C s8
-array cir_trophy_names 0x803B3430 u32 3 fixed
-array cir_trophy_text_names 0x803B343C u32 3 fixed
+global cir_trophy_names 0x803B3430 ptr 3
+ptrglobal cir_trophy_names u8
+global cir_trophy_text_names 0x803B343C ptr 3
+ptrglobal cir_trophy_text_names u8
 global cir_trophy 0x803B3448 s32
 global cir_trophy_text 0x803B344C s32
 global cir_trophy_tint 0x803B3450 u32
@@ -3295,7 +3302,8 @@ root car_stat_bars 0x803B2618 StatBar 11 fixed
 root car_stat_lights 0x803B2858 NodeLights 2 fixed
 #   per bar: the option kind it shows (0..4: engine, frame, transmission, tyres, colour) as u16, and per kind the address of the format string of its text
 array car_stat_bar_kind 0x803B2600 u16 11 fixed
-array car_stat_format 0x803B25EC u32 5 fixed
+global car_stat_format 0x803B25EC ptr 5
+ptrglobal car_stat_format u8
 #   the direction the stat panel's light is taken from (a vector), the name of the stat panel text resource (a string, 16 bytes read)
 array car_stat_axis 0x803B303C f32 3 fixed
 #   the colours car 1's model is tinted with (flag 1 / flag 0), and the colour word the car parts take (the last byte is the alpha)
@@ -4216,3 +4224,11 @@ struct BoxWords 8
   first  0 u8[4]
   second 4 u8[4]
 root stunt_box_words 0x80394250 BoxWords 4 fixed
+# ---- rest4 lane L13 (frontend, part 1): words that hold the address of an object the code in game/frontend makes and frees itself
+#   the SELECT TRACK screen's blit and the two venue sound blits; the adjust view's two message boxes
+ptrfield fe_ovl_t 0x1FC0 Blit
+ptrfield fe_ovl_t 0x2578 Blit
+ptrfield fe_ovl_t 0x257C Blit
+ptrfield unk_8011AD60_t 0 arr_80116DE4_t
+ptrfield unk_8011AD60_t 4 arr_80116DE4_t
+ptrfield audio_options_t 0x18E arr_80116DE4_t

@@ -20,20 +20,19 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
+#include "native/loaders/nl_objs.h"
 #include "native/nat_idx.h"
 #include <math.h>
 #include <string.h>
 #undef scene_node_hide
 #undef scene_node_show
-#undef mat3_copy
 #undef scene_node_free
-#undef RemoveBlit
 
 void scene_node_show(s32 node, s32 mode, u32 views);
 void scene_node_hide(s32 node, s32 mode, u32 views);
-s32 scene_node_create(s32 id, u32 object, s16 parent, s32 flags);
+s32 scene_node_create(s32 id, Xform *object, s16 parent, s32 flags);
 void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
-void pp_scene_node_tex_set(s16 node_index, s32 value, s32 word);
+void pp_scene_node_tex_set(s16 node_index, NlTexture *tex, s32 word);
 void mat3_copy(const f32 *src, f32 *dst);
 void mat3_scale(const f32 (*src)[3], f32 (*dst)[3], f32 scale);
 void mat3_tilt_x(f32 angle, f32 (*uv)[3]);
@@ -109,7 +108,7 @@ static s8 last_slot(void) { return (s8)(lang.unk_0_0 - 1); }
 
 static void node_tex_set(const ResultsRow *row, const void *texture)
 {
-    pp_scene_node_tex_set((s16)row->handle, texture != NULL ? (s32)nat_map_n64(texture) : 0, -1);
+    pp_scene_node_tex_set((s16)row->handle, (NlTexture *)texture, -1);
 }
 
 static void *find_texture(const char *name)
@@ -673,7 +672,7 @@ void fe_mainui_setup(s32 player)
         s = pp_res_record_find_by_name((const u8 *)NAT_AT(KIND_OBJECT, row->kind), 0, last_slot(), 1);
         id = row->kind;
         fl = id == 0 || id == 1 || id == 2 || id == 9 || id == 10 ? 0x42000 : 0;
-        h = scene_node_create(s, nat_map_n64(row->mat), -1, fl);
+        h = scene_node_create(s, (Xform *)row->mat, -1, fl);
         row->handle = h;
         NAT_AT(models, h).v3C = tint;
         scene_node_hide(h, 1, 15);

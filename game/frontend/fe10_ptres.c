@@ -14,8 +14,9 @@
  */
 #include "fe10_pt_text.h"
 
-/* the stunt-mode table of fe10_ptend (lane L04) */
-#define stunt_table_draw() results_stunts_table_draw()
+/* the stunt-mode table of fe10_ptend.c (results_stunts_table_draw) */
+void stunt_results_draw(void);
+#define stunt_table_draw() stunt_results_draw()
 void pp_results_kills_table_draw(void);
 
 s32 pp_results_laptimes_draw(const Blit *task);
@@ -72,8 +73,6 @@ void pp_results_standings_race_draw(void)
     memset(colour, 0, sizeof colour);
     memset(name, 0, sizeof name);
     memset(number, 0, sizeof number);
-    nat_local_addr(name, sizeof name);
-    nat_local_addr(number, sizeof number);
     if (slot_count() == 1)
         cols = 3;
     else if (game_mode != 3)
@@ -169,8 +168,6 @@ void pp_results_standings_race_draw(void)
     pp_text_depth_set(-1.0f);
     justify_v = 3;
     justify = 0;
-    nat_local_release(number);
-    nat_local_release(name);
 }
 
 /* the colour bytes of a lap-table cell: {0,0,0,0xC0}, tinted by the column's player col - 1 */
@@ -213,8 +210,6 @@ static void lap_table(void)
     memset(colour, 0, sizeof colour);
     memset(name, 0, sizeof name);
     memset(number, 0, sizeof number);
-    nat_local_addr(name, sizeof name);
-    nat_local_addr(number, sizeof number);
     for (row = 0; row < rows; row++)
         for (col = 0; col < cols; col++) {
             s32 y;
@@ -319,8 +314,6 @@ static void lap_table(void)
                 pp_text_draw((s16)(col * CELL_W - cols * CELL_W / 2 + 0xBE), (s16)(y + 8), text);
             }
     }
-    nat_local_release(number);
-    nat_local_release(name);
 }
 
 /* results_laptimes_draw @ 0x80102F30: the results page callback (the argument is the page's task record; returns 1) */

@@ -22,7 +22,6 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
 
 /* the cheat bytes that the model names by their address */
 #define CHEAT_INVISIBLE_CAR unk_80140418     /* menu item 7 */
@@ -45,7 +44,6 @@
 #define NEXT_STATE_MENU 0x10
 
 Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits);
-#undef RemoveBlit
 void RemoveBlit(Blit *blit);
 void pp_view_frame_quads_create(void);
 void pp_view_frame_quads_free(void);

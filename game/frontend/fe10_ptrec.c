@@ -29,8 +29,7 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"
-#include "rom_calls.h"
-#undef records_merge_player
+#include "native/loaders/nl_objs.h"
 void pp_pak_note_image_release(PakImageObj *obj);
 void records_merge_player(const ProfileRef *handle);
 s32 pp_profile_load(ProfileRef *h);
@@ -38,13 +37,7 @@ s32 pp_profile_progress_erase(ProfileRef *arg0);
 void stats_totals_accumulate(const ProfileRef *handle);
 void pp_ui_box_release(arr_80116DE4_t *box);   /* audio/ui_box_release.c */
 
-/* the callees that have a native function: rom_calls.h names every ROM function as a registry macro, these are called directly */
-#undef scene_node_show
-#undef scene_node_hide
-#undef mat3_scale
-#undef mat3_tilt_x
-#undef mat3_turn_z
-#undef RemoveBlit
+/* the callees: the native functions of their files */
 void scene_node_show(s32 node, s32 mode, u32 views);
 void scene_node_hide(s32 node, s32 mode, u32 views);
 void scene_node_color_set(s16 index, const u32 *color);
@@ -54,10 +47,12 @@ void mat3_tilt_x(f32 angle, f32 (*uv)[3]);
 void mat3_turn_z(f32 angle, f32 (*uv)[3]);
 void RemoveBlit(Blit *blit);
 void records_tables_clear(void);
-void pp_scene_node_tex_set(s16 node_index, s32 value, s32 word);
+void pp_scene_node_tex_set(s16 node_index, NlTexture *tex, s32 word);
+arr_80116DE4_t *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
+Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits);
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
 s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);
-s32 pp_sign_extend_call(u32 value, u32 data, s32 index, u32 flags);
+s32 pp_sign_extend_call(s32 id, Xform *object, s32 index, u32 flags);
 void pp_menu_input_sound_leftright(s32 arg0);
 void pp_menu_input_sound_updown(s32 arg0);
 void pp_menu_input_sound_play(s32 arg0);
@@ -101,7 +96,6 @@ enum {
     ROW_COUNT = 23
 };
 #define NO_NODE (-1)
-#define MULTIBLIT_RECORDS 0x803B6504u   /* the overlay's descriptor table of the screen's frame blit (ROM data; NewMultiBlit reads it from the image) */
 #define SOUND_ROW_KINDS 0x42000u   /* the scene-node flags of the rows whose kind is one of the selectable ones */
 
 /* ---- shared pieces ------------------------------------------------------------------------------- */
@@ -125,9 +119,9 @@ static void *texture_find(const u8 *name)
 
     return pp_MBOX_FindTexture_Err((const char *)name, &id, 0, (s8)lang_index(), 1);
 }
-static void node_texture_set(const ScreenRow *r, const void *texture)
+static void node_texture_set(const ScreenRow *r, void *texture)
 {
-    pp_scene_node_tex_set(node_of(r), (s32)(texture ? nat_map_n64(texture) : 0), -1);
+    pp_scene_node_tex_set(node_of(r), (NlTexture *)texture, -1);
 }
 
 /* IDO float -> unsigned (truncate) stored as a byte */
@@ -478,13 +472,13 @@ void fe_rec_leave(void)
         r->node = NO_NODE;
     }
     setup_3BA7D0 = 0;
-    if (records_box != 0) {
-        pp_ui_box_release((arr_80116DE4_t *)nat_map_host(records_box));
-        records_box = 0;
+    if (records_box != NULL) {
+        pp_ui_box_release(records_box);
+        records_box = NULL;
     }
-    if (records_blit != 0) {
-        RemoveBlit((Blit *)nat_map_host(records_blit));
-        records_blit = 0;
+    if (records_blit != NULL) {
+        RemoveBlit(records_blit);
+        records_blit = NULL;
     }
     pp_view_frame_quads_free();
     done_3B6528 = 0;
@@ -524,10 +518,10 @@ void fe_rec_setup(void)
         if (r->node != NO_NODE)
             continue;
         identity_set(r->mat);
-        record = pp_res_record_find_by_name((const u8 *)nat_ptr(NAT_AT(records_row_names, r->kind)), 0, (s8)lang_index(), 1);
+        record = pp_res_record_find_by_name(NAT_AT(records_row_names, r->kind), 0, (s8)lang_index(), 1);
         flags = r->kind == 0 || r->kind == 1 || r->kind == 2 || r->kind == 7 || r->kind == 8 || r->kind == 9 || r->kind == 10 || r->kind == 11
                     ? SOUND_ROW_KINDS : 0;
-        h = pp_sign_extend_call((u32)record, nat_map_n64(r->mat), -1, flags);
+        h = pp_sign_extend_call(record, (Xform *)r->mat, -1, flags);
         r->node = h;
         scene_node_color_set((s16)h, &colour);
         scene_node_hide(r->node, 1, 15);
@@ -565,8 +559,8 @@ void fe_rec_setup(void)
     setup_3BA7D0 = 1;
     snap_3BA7D4 = 1;
     pp_view_records_reset_all();
-    records_box = ui_box_create(-0x14, 0, -0xA, 0xA, 0xC0, 0, 0, 0);
-    records_blit = NewMultiBlit(0, 0, MULTIBLIT_RECORDS, 1);
+    records_box = pp_ui_box_create(-0x14, 0, -0xA, 0xA, 0xC0, 0, 0, 0);
+    records_blit = pp_NewMultiBlit(0, 0, &records_blit_desc, 1);
     dlg_a = 0;
     dlg_c = 0;
     dlg_b = 0;
@@ -1023,7 +1017,7 @@ static f32 title_matrix(f32 tilt, f32 scale_factor)
 }
 
 /* a value row r placed next to row `row` at x offset xoff x scale: matrix, texture, colour, shown */
-static void value_row(u32 *colour, const ScreenRow *row, ScreenRow *r, f32 xoff, f32 lim, const void *texture, s8 shown)
+static void value_row(u32 *colour, const ScreenRow *row, ScreenRow *r, f32 xoff, f32 lim, void *texture, s8 shown)
 {
     f32 f16 = scale_3B64E8;
     u8 alpha;

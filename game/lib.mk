@@ -54,6 +54,7 @@ LIB_SRCS := \
   frontend/fe10_ptcird.c \
   frontend/fe10_ptend.c \
   frontend/fe10_ptpak.c \
+  frontend/frontend_platform_pending.c \
   frontend/fe10_ptpg.c \
   frontend/fe10_ptrec.c \
   frontend/fe10_ptres.c \
