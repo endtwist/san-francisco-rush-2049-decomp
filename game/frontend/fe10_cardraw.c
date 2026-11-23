@@ -25,7 +25,6 @@
 #include "native/nat_str.h"
 #include "native/nat_stage.h"
 #include "render/rdl_text.h"
-#include "rom_calls.h"
 
 u32 fe_cd_colour(Blit *e);
 u32 fe_cd_bars(Blit *e);

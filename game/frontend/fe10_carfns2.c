@@ -29,17 +29,12 @@
 #include "native/nat_thunk.h"
 #include "native/loaders/nl_objs.h"
 #include "render/scene_native.h"
-#include "rom_calls.h"
 s32 scene_node_create_for_views(s32 parent, Xform *model, s16 view, s32 mask, s32 flags);
 s32 pp_sign_extend_call(s32 id, Xform *object, s32 index, u32 flags);
 /* rom_calls.h: the registry calls of the callees that are converted; they are called directly here */
 #undef scene_node_hide
 #undef scene_node_show
-#undef scene_node_pose_set
 #undef car_model_slot_init
-#undef res_record_find_by_name
-#undef mat3_scale
-#undef mat3_copy
 #undef mat3_rotate_z
 
 void scene_node_hide(s32 node, s32 mode, u32 views);
@@ -461,7 +456,7 @@ void fe_car_stats(s32 player)
                 s32 title;
                 u32 node;
 
-                nat_sprintf((char *)text, (const char *)nat_ptr(NAT_AT(car_stat_format, (s16)kind)), value + 1);
+                nat_sprintf((char *)text, (const char *)NAT_AT(car_stat_format, (s16)kind), value + 1);
                 if (bar->node != -1) {
                     scene_node_release_one(bar->node);
                     bar->node = (s16)0xFFFF;

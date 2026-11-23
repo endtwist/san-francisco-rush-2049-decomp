@@ -20,18 +20,6 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/profile_types.h"
-#include "rom_calls.h"
-
-/* the native functions of these names are called directly (rom_calls.h: the registry call macros of the same functions) */
-#undef xform_alloc
-#undef init_state_begin
-#undef viewport_fullscreen_set
-#undef ui_box_create
-#undef mat3_copy
-#undef res_record_find_by_name
-#undef scene_node_hide
-#undef scene_node_show
-#undef NewMultiBlit
 
 /* callee ports: the native functions of their files, called directly */
 Xform *pp_xform_alloc(void);
@@ -45,7 +33,7 @@ arr_80116DE4_t *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 
 void mat3_copy(const f32 *src, f32 *dst);
 s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, void *arena);   /* boot/boot_spine.c */
 s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);
-s32 pp_sign_extend_call(u32 value, u32 data, s32 index, u32 flags);
+s32 pp_sign_extend_call(s32 id, Xform *object, s32 index, u32 flags);
 void scene_node_hide(s32 node, s32 mode, u32 views);
 void scene_node_show(s32 node, s32 mode, u32 views);
 Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits);
@@ -254,10 +242,10 @@ void fe_car_setup(void)
             mat3_copy(identity_matrix, board->board[1].m);
             /* the two arrow models: pp_sign_extend_call is scene_node_create with a 16-bit index */
             handle = pp_res_record_find_by_name(&car_select_text[0x1E4], 0, (s8)(lang.unk_0_0 - 1), 1);
-            handle = pp_sign_extend_call((u32)handle, nat_map_n64(&board->board[0]), -1, 0x40000u);
+            handle = pp_sign_extend_call(handle, &board->board[0], -1, 0x40000u);
             NAT_AT(car_select_arrow_nodes, p).node[0] = handle;
             handle = pp_res_record_find_by_name(&car_select_text[0x1E4 + ARROW_NAME_SIZE], 0, (s8)(lang.unk_0_0 - 1), 1);
-            handle = pp_sign_extend_call((u32)handle, nat_map_n64(&board->board[1]), -1, 0);
+            handle = pp_sign_extend_call(handle, &board->board[1], -1, 0);
             NAT_AT(car_select_arrow_nodes, p).node[1] = handle;
             scene_node_hide(car_select_arrow_nodes[p].node[0], 1, 15);
             scene_node_hide(car_select_arrow_nodes[p].node[1], 1, 15);

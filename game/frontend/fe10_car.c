@@ -19,7 +19,6 @@
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"
 #include "native/nat_profile_blk.h"
-#include "rom_calls.h"
 #include "modes/modes.h"
 
 /* callee ports: the native functions of their files, called directly */

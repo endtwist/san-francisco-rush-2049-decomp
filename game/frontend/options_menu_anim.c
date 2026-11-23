@@ -8,29 +8,24 @@
  *
  * dc-vary: 80152740=43000000; 80152740=42200000; 80152740=44200000; 80152740=3f800000
  *
- * Native: the rows are arr_8011650C (the model's 64-byte row records: kind, node, angle, matrix, position, alpha), the row enables options_menu_rows. The callees still take
- * N64 addresses: matrices and positions are passed as nat_map_n64 of their member, and the position copy and the error word of MBOX_FindTexture_Err are the cells of the
- * frame slots the unconverted port used (nat_frame.h; the position copy is read back from its cell). The colour word of the rows is the local `color` (alpha in its low byte),
+ * Native: the rows are arr_8011650C (the model's 64-byte row records: kind, node, angle, matrix, position, alpha), the row enables options_menu_rows. The callees
+ * take typed pointers. The position a row had before the frame moves it is the local old_y. The colour word of the rows is the local `color` (alpha in its low byte),
  * copied into the scene nodes' colour word.
  */
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "audio/nat_frame.h"
-#include "rom_calls.h"
+#include "native/loaders/nl_objs.h"
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
 #undef scene_node_hide
 void scene_node_hide(s32 node, s32 mode, u32 views);
 #undef scene_node_show
 void scene_node_show(s32 node, s32 mode, u32 views);
-#undef mat3_scale
 void mat3_scale(const f32 (*src)[3], f32 (*dst)[3], f32 scale);
-#undef mat3_tilt_x
 void mat3_tilt_x(f32 angle, f32 (*uv)[3]);
-#undef mat3_turn_z
 void mat3_turn_z(f32 angle, f32 (*uv)[3]);
-void pp_scene_node_tex_set(s16 node_index, s32 value, s32 word);
+void pp_scene_node_tex_set(s16 node_index, NlTexture *tex, s32 word);
 
 static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };   /* the 3x3 identity the ROM keeps at 0x8011418C */
 void pp_options_menu_anim(void);
@@ -39,38 +34,20 @@ void pp_options_menu_anim(void);
 
 /* NOTE: string "BUTTON_SELECT": 4 copies in the image; the retail code of options_menu_anim addresses 0x80121048 */
 
-#define FRAME 48                                        /* the unconverted port's frame size */
-#define SLOT_POS 16                                     /* the copy of a row's position */
-#define SLOT_ERR 40                                     /* the error word of MBOX_FindTexture_Err */
-
-/* the old position of the row, as the position copy left it in its frame slot (word 1 is the vertical position) */
-static f32 old_pos_y(void)
-{
-    u32 w = *NAT_FRAME_SLOT(FRAME, SLOT_POS + 4);
-    f32 f;
-
-    memcpy(&f, &w, sizeof f);
-    return f;
-}
-
-static void pos_copy_to_frame(const arr_8011650C_t *row)
-{
-    rom_memcpy(nat_map_n64(NAT_FRAME_SLOT(FRAME, SLOT_POS)), nat_map_n64(row->pos), 12);
-}
-
 void pp_options_menu_anim(void)
 {
     s8 flag;
     s32 i;
     s32 j;
     s32 n;
-    s32 name;
+    NlTexture *name;
     s32 yi;
     f32 y;
     f32 sel_y;
     f32 speed;
     u32 color;
     arr_8011650C_t *sel = &arr_8011650C[28];
+    f32 old_y;      /* the row's vertical position before this frame moves it */
 
     flag = 1;
     color = unk_80116DB0;
@@ -81,7 +58,7 @@ void pp_options_menu_anim(void)
         if (NAT_AT(options_menu_rows, j).enabled != 0)
             n++;
     }
-    pos_copy_to_frame(sel);
+    old_y = sel->pos[1];
     sel->ang = sel->ang + 6.2831855f * tick_dt;
     if (6.2831855f < sel->ang)
         sel->ang = sel->ang - 6.2831855f;
@@ -93,18 +70,18 @@ void pp_options_menu_anim(void)
     if (options_menu.snap == 0) {
         y = sel->pos[1];
         speed = options_menu_8015273C.row_speed;
-        if (speed < (fabsf(y - old_pos_y()) * 6.0e1f) / 1.0e1f) {
-            speed = (fabsf(y - old_pos_y()) * 6.0e1f) / 1.0e1f;
+        if (speed < (fabsf(y - old_y) * 6.0e1f) / 1.0e1f) {
+            speed = (fabsf(y - old_y) * 6.0e1f) / 1.0e1f;
             if (!(speed < 5.4e2f))
                 speed = 5.4e2f;
             if (!(1.8e2f < speed))
                 speed = 1.8e2f;
         }
-        if (old_pos_y() + speed * tick_dt < y) {
-            sel->pos[1] = old_pos_y() + speed * tick_dt;
+        if (old_y + speed * tick_dt < y) {
+            sel->pos[1] = old_y + speed * tick_dt;
             options_menu_8015273C.row_speed = speed;
-        } else if (y < old_pos_y() - speed * tick_dt) {
-            sel->pos[1] = old_pos_y() - speed * tick_dt;
+        } else if (y < old_y - speed * tick_dt) {
+            sel->pos[1] = old_y - speed * tick_dt;
             options_menu_8015273C.row_speed = speed;
         } else {
             options_menu_8015273C.row_speed = 1.8e2f;
@@ -136,23 +113,23 @@ void pp_options_menu_anim(void)
         row2->ang = row->ang;
         memcpy(row->mat, identity, sizeof identity);
         memcpy(row2->mat, identity, sizeof identity);
-        pos_copy_to_frame(row);
+        old_y = row->pos[1];
         row->pos[0] = -9.0e1f;
         row->pos[1] = (f32)yi;
         row->pos[2] = 3.0e2f;
         if (options_menu.snap == 0) {
             speed = unk_80152740;
-            if (speed < (fabsf(row->pos[1] - old_pos_y()) * 6.0e1f) / 1.0e1f) {
-                speed = (fabsf(row->pos[1] - old_pos_y()) * 6.0e1f) / 1.0e1f;
+            if (speed < (fabsf(row->pos[1] - old_y) * 6.0e1f) / 1.0e1f) {
+                speed = (fabsf(row->pos[1] - old_y) * 6.0e1f) / 1.0e1f;
                 if (!(speed < 5.4e2f))
                     speed = 5.4e2f;
             }
-            if (old_pos_y() + speed * tick_dt < row->pos[1]) {
+            if (old_y + speed * tick_dt < row->pos[1]) {
                 flag = 0;
-                row->pos[1] = old_pos_y() + speed * tick_dt;
-            } else if (row->pos[1] < old_pos_y() - speed * tick_dt) {
+                row->pos[1] = old_y + speed * tick_dt;
+            } else if (row->pos[1] < old_y - speed * tick_dt) {
                 flag = 0;
-                row->pos[1] = old_pos_y() - speed * tick_dt;
+                row->pos[1] = old_y - speed * tick_dt;
             }
             unk_80152740 = speed;
         }
@@ -162,9 +139,9 @@ void pp_options_menu_anim(void)
         mat3_tilt_x(row->ang - 1.5707964f, (f32 (*)[3])(row->mat));
         mat3_tilt_x(row2->ang - 1.5707964f, (f32 (*)[3])(row2->mat));
         if (1.5707964f < row->ang)
-            name = nat_map_n64(pp_MBOX_FindTexture_Err((const char *)nat_ptr(0x80121048u), &(s16){0}, 0, (s32)(s8)(lang.unk_0_0 - 1), 1));
+            name = (NlTexture *)pp_MBOX_FindTexture_Err("BUTTON_SELECT", &(s16){0}, 0, (s8)(lang.unk_0_0 - 1), 1);
         else
-            name = nat_map_n64(pp_MBOX_FindTexture_Err((const char *)nat_ptr(0x80121058u), &(s16){0}, 0, (s32)(s8)(lang.unk_0_0 - 1), 1));
+            name = (NlTexture *)pp_MBOX_FindTexture_Err("BUTTON", &(s16){0}, 0, (s8)(lang.unk_0_0 - 1), 1);
         pp_scene_node_tex_set((s16)row->handle, name, -1);
         pp_scene_node_tex_set((s16)row2->handle, name, -1);
         if (1.4e2f < row->pos[1] || row->pos[1] < -1.6e2f)

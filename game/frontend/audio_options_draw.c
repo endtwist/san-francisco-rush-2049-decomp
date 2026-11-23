@@ -20,7 +20,6 @@
 #include "native/nat_stage.h"
 #include "native/nat_str.h"
 #include "render/rdl_text.h"
-#include "rom_calls.h"
 #undef screen_fade_set
 void screen_fade_set(f32 amount);
 

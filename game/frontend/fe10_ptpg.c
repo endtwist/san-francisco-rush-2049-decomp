@@ -29,6 +29,7 @@
 #include "native/nat_profile_blk.h"
 #include "native/profile_types.h"
 
+void pp_ui_box_move_record(const arr_80116DE4_t *box, s32 x1, s32 y1, s32 x2, s32 y2);   /* frontend/ui_box_move.c */
 s32 pp_fe_records_page(const Blit *task);
 void pp_fe_records_list(void);
 void pp_fe_records_time(u8 *buf, f32 f);
@@ -98,7 +99,7 @@ static f32 u2f(u32 v)
 
 static void frame_box(s32 x1, s32 y1, s32 x2, u32 y2)
 {
-    ui_box_move(frame_group, x1, y1, x2, y2);
+    pp_ui_box_move_record(frame_group, x1, y1, x2, (s32)y2);
 }
 
 /* the projected x shifted left by c * scale * 300 / divisor (the ROM's single-precision order) */
@@ -214,7 +215,6 @@ void pp_fe_records_laps(u32 group)
     u32 j;
 
     memset(text, 0, sizeof text);
-    nat_local_addr(text, sizeof text);
     mode(1, 3);
     track_record(&record, &coins);
     font(0xB);
@@ -228,7 +228,6 @@ void pp_fe_records_laps(u32 group)
         y += line_h();
     }
     frame_box(0x64, 0x56, 0xDC, (u32)line_h() * 6u + 0x5Eu);
-    nat_local_release(text);
 }
 
 /* ---- 0x803ACD5C ---------------------------------------------------------------------------------------- */
@@ -243,7 +242,6 @@ void pp_fe_records_counts(void)
     u32 row;
 
     memset(text, 0, sizeof text);
-    nat_local_addr(text, sizeof text);
     if (note != NULL) {
         const u8 *b = pak_range((u32)v * 12u + 0x57Cu, 12);
 
@@ -282,7 +280,6 @@ void pp_fe_records_counts(void)
         y += line_h();
     }
     frame_box(0x50, 0x56, 0xF0, (u32)y + 4u);
-    nat_local_release(text);
 }
 
 /* ---- 0x803ACA94 ---------------------------------------------------------------------------------------- */
@@ -298,7 +295,6 @@ void pp_fe_records_stats(void)
     u32 row;
 
     memset(text, 0, sizeof text);
-    nat_local_addr(text, sizeof text);
     stunt_record(&record);
     if (note != NULL)
         coins = pb_get16(pak_range((u32)track * 64u + 0xCu + 0x3Cu, 2));
@@ -340,7 +336,6 @@ void pp_fe_records_stats(void)
         rows++;
     }
     frame_box(0x50, 0x56, 0xF0, (u32)line_h() * rows + 0x5Eu);
-    nat_local_release(text);
 }
 
 /* ---- 0x803AD0D4 ---------------------------------------------------------------------------------------- */
@@ -356,7 +351,6 @@ void pp_fe_records_totals(void)
     u32 row;
 
     memset(text, 0, sizeof text);
-    nat_local_addr(text, sizeof text);
     mode(0, 3);
     track_record(&record, &coins);
     speed = record.distance;
@@ -438,7 +432,6 @@ void pp_fe_records_totals(void)
             font(0xB);
         y += line_h();
     }
-    nat_local_release(text);
 }
 
 /* ---- 0x803AA3D8 ---------------------------------------------------------------------------------------- */
@@ -453,7 +446,6 @@ static void list_box(s32 x, s32 *py, u32 fmt, u32 alt, s32 extra, int second)
     u32 height;
 
     memset(text, 0, sizeof text);
-    nat_local_addr(text, sizeof text);
     pp_text_depth_set(0.0f);
     *py += line_h();
     if (note != NULL) {
@@ -491,7 +483,6 @@ static void list_box(s32 x, s32 *py, u32 fmt, u32 alt, s32 extra, int second)
         colour(dlg_b == 0 ? 0x16 : 1);
         draw(x + 5, ys, answer);
     }
-    nat_local_release(text);
 }
 
 /* the profile slot a list node stands for: a node of the list is a link to the slot record */
@@ -687,7 +678,6 @@ static void page6(void)
     u32 k;
 
     memset(text, 0, sizeof text);
-    nat_local_addr(text, sizeof text);
     stunt_record(&record);
     font(0xB);
     colour(1);
@@ -724,7 +714,6 @@ static void page6(void)
         y += line_h();
     }
     frame_box(0x14, 0x56, 0x12C, (u32)line_h() * 5u + 0x5Eu);
-    nat_local_release(text);
 }
 
 s32 pp_fe_records_page(const Blit *task)
@@ -750,7 +739,6 @@ s32 pp_fe_records_page(const Blit *task)
         return 1;
     }
     memset(text, 0, sizeof text);
-    nat_local_addr(text, sizeof text);
     mode(1, 1);
     proj(NAT_AT(records_rows, 17).pos, xy);
     depth = NAT_AT(records_rows, 17).pos[2];
@@ -847,7 +835,6 @@ s32 pp_fe_records_page(const Blit *task)
     }
     mode(0, 3);
     pp_text_depth_set(-1.0f);
-    nat_local_release(text);
     return 1;
 }
 
@@ -865,7 +852,6 @@ void pp_fe_records_p7(void)
     u32 row;
 
     memset(text, 0, sizeof text);
-    nat_local_addr(text, sizeof text);
     if (note != NULL) {
         const u8 *b = pak_range((u32)v * 24u + 0x42Cu, 24);
 
@@ -912,7 +898,6 @@ void pp_fe_records_p7(void)
         y += line_h();
     }
     frame_box(0x28, 0x56, 0x118, (u32)line_h() * 4u + 0x5Eu);
-    nat_local_release(text);
 }
 
 /* ---- 0x803AC54C: page 8, the circuit record of the selected circuit in eight rows: seven counters and the best time */
@@ -926,7 +911,6 @@ void pp_fe_records_p8(void)
     u32 row;
 
     memset(text, 0, sizeof text);
-    nat_local_addr(text, sizeof text);
     if (note != NULL) {
         const u8 *b = pak_range((u32)v * 28u + 0x684u, 28);
 
@@ -976,7 +960,6 @@ void pp_fe_records_p8(void)
         y += line_h();
     }
     frame_box(0x32, 0x56, 0x10E, (u32)y + 4u);
-    nat_local_release(text);
 }
 
 /* the unlock tables for the note as player 0's profile (the player count is one for the duration) */
@@ -1029,7 +1012,7 @@ void pp_fe_records_p11(void)
     if (y == 0x5A)
         w = wide_line(lang_string(0xF4), 0xA0, w, &y);
     half = w / 2;
-    ui_box_move(frame_group, 0x98 - half, 0x56, half + 0xA8, (u32)(y + 4));
+    pp_ui_box_move_record(frame_group, 0x98 - half, 0x56, half + 0xA8, y + 4);
 }
 
 /* ---- 0x803ABEC8: page 9, the grand totals of the note's record set (only with a note): distance, flagged count, per-kind sums and coin bit counts */
@@ -1054,7 +1037,6 @@ void pp_fe_records_p9(void)
     if (note == NULL)
         return;
     memset(text, 0, sizeof text);
-    nat_local_addr(text, sizeof text);
     mode(0, 3);
     for (t = 0; t < 0xC; t++) {
         const u8 *rec = pak_range(0x8Cu + (u32)t * 0x60u, 0x60);
@@ -1124,7 +1106,6 @@ void pp_fe_records_p9(void)
         y = (s16)(y + line_h());
     }
     frame_box(0xC, 0x56, 0x134, (u32)line_h() * 7u + 0x5Eu);
-    nat_local_release(text);
 }
 
 /* ---- 0x803AB848: page 10, the unlocked tracks and cars of the note (only with a note) in one or two columns; nothing unlocked: the four texts of the language list from 0xE4 */
@@ -1144,7 +1125,6 @@ void pp_fe_records_p10(void)
     if (note == NULL)
         return;
     memset(text, 0, sizeof text);
-    nat_local_addr(text, sizeof text);
     mode(0, 3);
     note_unlocks_recompute();
     for (k = 0; k < 0x13; k++) {
@@ -1195,8 +1175,7 @@ void pp_fe_records_p10(void)
     if (!(y < lowest))
         lowest = (s16)y;
     half = w / 2;
-    ui_box_move(frame_group, 0x98 - half, 0x56, half + 0xA8, (u32)(lowest + 4));
-    nat_local_release(text);
+    pp_ui_box_move_record(frame_group, 0x98 - half, 0x56, half + 0xA8, lowest + 4);
 }
 
 /* ---- 0x803AAF0C: page 12, the unlocked extras of the note in four lists (engines, frames, transmissions, tires; only with a note) */
