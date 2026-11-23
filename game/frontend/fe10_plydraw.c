@@ -12,16 +12,9 @@
  * eased), the layout of the list is players_layout, the per-player state is the arrays panel_built, player_substate, panel_snap and the rest of the spec; the
  * callees take typed pointers (the row's matrix, a local colour word), the constants of the original's data words are literals.
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "native/loaders/nl_objs.h"
 #include "native/nat_idx.h"
-#include <math.h>
-#include <string.h>
-#undef scene_node_hide
-#undef scene_node_show
 
 void scene_node_show(s32 node, s32 mode, u32 views);
 void scene_node_hide(s32 node, s32 mode, u32 views);
@@ -31,7 +24,6 @@ void mat3_scale(const f32 (*src)[3], f32 (*dst)[3], f32 scale);
 void mat3_tilt_x(f32 angle, f32 (*uv)[3]);
 void mat3_turn_z(f32 angle, f32 (*uv)[3]);
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
-void fe_players_draw(s32 player);
 
 #define PANEL_ROWS 22
 #define LIST_ROWS 14

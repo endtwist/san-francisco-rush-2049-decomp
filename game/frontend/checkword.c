@@ -1,34 +1,25 @@
 /*
  * checkword — tests whether a word occurs in a string, ignoring spaces between its letters.
  *
- * op is the word, wp the string being checked. It finds the first character of the word in the string, then matches the rest of the word against
- * what follows, skipping spaces in the word, and treating repeated letters as one. Saves the word pointer and the match start in static words.
- * Returns nonzero on a match.
+ * op is the word, wp the string being checked. It finds the first character of the word in the string, then matches the rest of the word against what follows,
+ * skipping spaces in the word and treating repeated letters as one. Matched letters are overwritten. Remembers the word and the match start in checkword_word and
+ * checkword_match. Returns nonzero on a match.
  *
  * ROM: 0x800F0674 (472 bytes)
- * Native: the word and the string are `u8 *`; the three static locals of the original are the roots checkword_word (the word the call was given), checkword_match (the match start, a
- * pointer into the string) and checkword_skip (the skip counter). The recursion passes the word it was called with instead of reading its address back. The thunk (registry edge)
- * maps the two byte strings to windows and hands the pointers the roots keep back as the words they were given.
+ * Native: the word and the string are `u8 *`; the three static locals of the original are the roots checkword_word (the word the call was given), checkword_match (the
+ * match start, a pointer into the string) and checkword_skip (the skip counter). The recursion passes the word it was called with.
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_buf.h"
-
-s32 pp_checkword(const u8 *op, u8 *wp);
 
 s32 pp_checkword(const u8 *op, u8 *wp)
 {
     const u8 *op0 = op;
 
     checkword_word = (u8 *)op;
-    while (1) {
-        if (!*wp)
-            return 0;
-        if (*wp == *op)
-            break;
+    while (*wp && *wp != *op)
         wp++;
-    }
+    if (!*wp)
+        return 0;
     checkword_match = wp;
     while (*wp == *op)
         wp++;

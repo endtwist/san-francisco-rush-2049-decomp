@@ -1,32 +1,21 @@
 /*
  * fe10_attract — the keyframe animation task of animated scene objects.
  *
- * anim_object_update (0x800C0AC0) is the per-object task reached on the title and attract state (8) through the object task list; its effect node links to the animated object (a record of the level-object pool, AnimObj),
- * whose type is a 0x30-byte record of object_models. It advances the object's animation state each frame by the frame time: it steps through the keys of the animation scene (each key has a position, a spin axis,
+ * anim_object_update is the per-object task reached on the title and attract state through the object task list; its effect node links to the animated object (a record of the level-object pool, AnimObj),
+ * whose type is a record of object_models. It advances the object's animation state each frame by the frame time: it steps through the keys of the animation scene (each key has a position, a spin axis,
  * a scale, a rotation, a speed and a duration, plus flags for stopping, reversing and sounds), interpolates the key's scale, position step and rotation, handles backward and forward play and the linked
- * scene, advances frame-animated types, and updates the object's matrix and position. att_rot (0x800C00E0) applies the rotation of a key and att_pos (0x800C04CC) the position step, rounding each component to 1/32.
+ * scene, advances frame-animated types, and updates the object's matrix and position. att_rot applies the rotation of a key and att_pos the position step, rounding each component to 1/32.
  *
  * ROM: 0x800C0AC0 (2876 bytes)  anim_object_update
  * ROM: 0x800C00E0 (436 bytes)  att_rot
  * ROM: 0x800C04CC (860 bytes)  att_pos
  *
  * Native: the object is an AnimObj, its control record an AnimCtl, the scene an AnimScene and the keys AnimKey records (camera_native.h); the sound, collision-body, effect-node and scene-node callees are called
- * directly (under the harness NAT_CALL replays the recorded registry call with the N64 operands of the original, locals at the address their slot had in its frame). The names of the scene and key flags are
- * proposals taken from what the code does with them. The level-object pool is a singly linked pool (level_obj_pool.doubly is 0, set by the pool's only initialiser), so the removal of an object from it is level_object_release.
+ * directly. The names of the scene and key flags are proposals taken from what the code does with them. The level-object pool is a singly linked pool (level_obj_pool.doubly is 0, set by the pool's only initialiser), so the removal of an object from it is level_object_release.
  */
-#include "pp_rt.h"
-#include <math.h>
-#include <string.h>
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_level_obj.h"
-#include "native/nat_stage.h"
 #include "camera/camera_native.h"
-#include "rom_calls.h"
-
-#undef att_rot
-#undef att_pos
 
 /* AnimScene.flags */
 #define SCENE_PING_PONG      0x1u       /* play forward, then backward */
@@ -66,17 +55,13 @@ extern void pp_anim_object_sound_start_b(LevelObject *o);   /* objects/anim_obje
 extern void pp_anim_object_sound_update(LevelObject *o);    /* objects/anim_object_sound_update.c */
 extern void pp_movcoll_restore_tag(s32 tag);                /* audio/movcoll_restore_tag.c */
 extern void pp_anim_path_reset(s32 idx, AnimObj *cam);      /* objects/anim_path_reset.c */
-extern void (effect_node_free)(EffectNode *node, s32 unlink);   /* objects/effect_node_free.c */
-extern void (scene_node_free)(s16 index, s32 free_children, s32 free_siblings);   /* render/scene_node_free.c */
+extern void effect_node_free(EffectNode *node, s32 unlink);   /* objects/effect_node_free.c */
+extern void scene_node_free(s16 index, s32 free_children, s32 free_siblings);   /* render/scene_node_free.c */
 extern void pp_quat_to_mat3(f32 *mat, const f32 *q, s32 normal);   /* math/quat_to_mat3.c */
 extern void pp_quat_slerp(f32 frac, const f32 *q1, const f32 *q2, f32 *qr);   /* math/quat_slerp.c */
-extern void (movcoll_rotate)(s32 tag, const f32 *origin, const f32 (*m1)[3], const f32 (*m2)[3]);   /* physics/movcoll_rotate.c */
-extern void (movcoll_translate)(s32 id, const f32 *off);   /* physics/movcoll_translate.c */
-extern void (movcoll_body_set)(s32 index, const f32 *vel, const f32 *pos, const f32 *mat);   /* physics/movcoll_body_set.c */
-
-void att_rot(AnimObj *e);
-void att_pos(AnimObj *e);
-void anim_object_update(EffectNode *task, s32 flag);
+extern void movcoll_rotate(s32 tag, const f32 *origin, const f32 (*m1)[3], const f32 (*m2)[3]);   /* physics/movcoll_rotate.c */
+extern void movcoll_translate(s32 id, const f32 *off);   /* physics/movcoll_translate.c */
+extern void movcoll_body_set(s32 index, const f32 *vel, const f32 *pos, const f32 *mat);   /* physics/movcoll_body_set.c */
 
 /* the sound routines work on the same pool record as a LevelObject */
 static LevelObject *sound_object(AnimObj *e)
@@ -348,7 +333,7 @@ static const AnimKey *att_keys(AnimObj *e, AnimCtl *st, AnimScene *d)
     return kr;
 }
 
-/* 0x800C00E0: the rotation step */
+/* ROM 0x800C00E0: the rotation step */
 void att_rot(AnimObj *e)
 {
     AnimCtl *st = e->ctl;
@@ -376,10 +361,10 @@ void att_rot(AnimObj *e)
     if (!((u32)d->flags & SCENE_COLLISION_BODY))
         return;
     if (body_near(e, sfxdist2_a))
-        (movcoll_rotate)((s32)d->id, e->pos, (const f32 (*)[3])st->mat, (const f32 (*)[3])e->m);
+        movcoll_rotate((s32)d->id, e->pos, (const f32 (*)[3])st->mat, (const f32 (*)[3])e->m);
 }
 
-/* 0x800C04CC: the position step */
+/* ROM 0x800C04CC: the position step */
 void att_pos(AnimObj *e)
 {
     AnimCtl *st = e->ctl;
@@ -436,7 +421,7 @@ void att_pos(AnimObj *e)
     if (!((u32)d->flags & SCENE_COLLISION_BODY))
         return;
     if (body_near(e, sfxdist2_b)) {
-        (movcoll_translate)((s32)d->id, w);
+        movcoll_translate((s32)d->id, w);
     }
 }
 
@@ -446,7 +431,7 @@ static AnimObj *task_object(const EffectNode *task)
     return anim_object_of(task->link);
 }
 
-/* 0x800C0AC0: the animation task (the effect node, and a flag: 0 frees the node) */
+/* ROM 0x800C0AC0: the animation task (the effect node, and a flag: 0 frees the node) */
 void anim_object_update(EffectNode *task, s32 flag)
 {
     AnimObj *e;
@@ -459,7 +444,7 @@ void anim_object_update(EffectNode *task, s32 flag)
     u32 gs;
 
     if ((s16)flag == 0) {
-        (effect_node_free)(task, 1);
+        effect_node_free(task, 1);
         return;
     }
     gs = gstate;
@@ -534,7 +519,7 @@ void anim_object_update(EffectNode *task, s32 flag)
             else
                 v[i] = ax * s;
         }
-        (movcoll_body_set)((s32)e->index, v, e->pos, e->m);
+        movcoll_body_set((s32)e->index, v, e->pos, e->m);
     }
     kr = anim_scene_key(d, st->idx);
     if (!(kr->key_flags & KEY_KEEP_SCALE)) {
@@ -563,7 +548,7 @@ void anim_object_update(EffectNode *task, s32 flag)
     if (e->flags & 2)
         return;
     if (!((u32)d->flags & SCENE_KEEP_COLOUR))
-        (scene_node_free)(e->slot, 0, 0);
+        scene_node_free(e->slot, 0, 0);
     level_object_release(e);
-    (effect_node_free)(task, 1);
+    effect_node_free(task, 1);
 }

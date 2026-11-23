@@ -57,7 +57,7 @@ static inline s32 font_locked(s32 font)
     return v;
 }
 
-/* a string of the program's data segment: the bytes at its N64 address as the game reads them, made once per address */
+/* a string of the program's data segment, as the game reads it, made once per address */
 static inline const u8 *rom_text(u32 n64)
 {
     enum { ROM_TEXT_MAX = 96 };
@@ -95,7 +95,7 @@ static inline void text_centred(s32 x, s32 y, const u8 *s)
 /* IDO float -> unsigned (trunc.w under RZ; >= 2^31 via the bias; negative -> 0xFFFFFFFF) */
 static inline u32 float_to_u32(f32 v) { return pp_f2i_u32(v); }
 
-/* the player a PlayerRec's first byte names (the byte at N64 +0 of the record, the high byte of its `car` word) */
+/* the player a PlayerRec's first byte names (the high byte of its `car` word) */
 static inline u8 player_first_byte(s32 player) { return (u8)((u32)NAT_AT(players, player).car >> 24); }
 
 /* sprintf (buf, "%d:%02d.%03d"-style, minutes, seconds, milliseconds) of a time: (u32)(t / 60), (u32)t % 60, (u32)(t * 1000) % 1000 */

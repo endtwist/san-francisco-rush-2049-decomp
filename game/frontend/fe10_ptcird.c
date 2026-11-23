@@ -1,7 +1,7 @@
 /*
  * fe10_ptcird — draw callbacks of the CIRCUIT select screen.
  *
- * fe_cir_draw (0x803A5948) is the blit draw callback: it draws nothing unless the models are built, then draws the circuit list with the text primitives, and
+ * fe_cir_draw is the blit draw callback: it draws nothing unless the models are built, then draws the circuit list with the text primitives, and
  * below it the name entry, the YES / NO question or one of the message boxes (circuit complete, points needed, circuit kind info); fe_cir_standings draws the
  * circuit standings.
  *
@@ -10,17 +10,12 @@
  *
  * Native: the screen's state is the globals of the model (cir_built, dlg, dlg2, kind0, kind1, spin, row, yesno, codebuf, codecur, cir_circuit), the
  * circuit list rows are fe_ovl_cir_models[0..3] (rows 4 to 6 hold the screen anchors of the texts), the progress record prog is the circuit record of the current
- * profile (+8 the circuit, +9 the race), the standings records are gShadowTextureId[0..5]; the strings are the language resource's (nat_str_entry), the format
+ * profile (its circuit and race members), the standings records are gShadowTextureId[0..5]; the strings are the language resource's (nat_str_entry), the format
  * strings are literals and the message buffers are locals. The text and box callees are called directly on typed pointers.
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "native/nat_idx.h"
 #include "native/nat_host.h"
 #include "native/nat_str.h"
-#include <string.h>
 
 void pp_text_draw(s16 x, s16 y, const u8 *object);
 s16 pp_text_center_x(const u8 *str, s16 x);
@@ -45,7 +40,6 @@ void fe_cir_points_text(u8 *buf, s32 p);
 void fe_cir_standing_text(u8 *buf, s32 p);
 void fe_cir_races_left_text(u8 *buf);
 void fe_cir_race_number_text(u8 *buf);
-s32 fe_cir_draw(u32 blit);
 void fe_cir_standings(void);
 
 #define ROW_ANCHOR_RACE 4                 /* fe_ovl_cir_models rows whose position is the screen anchor of a text */

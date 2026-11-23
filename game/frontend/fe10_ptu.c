@@ -1,7 +1,7 @@
 /*
- * fe10_ptu — three post-race drawers: kills table, unlocks message and ghost save screen (pak_ghost_entry_add is registered here too, from game/save).
+ * fe10_ptu — three post-race drawers: kills table, unlocks message and ghost save screen.
  *
- * results_kills_table_draw (0x80102980) draws the kills table; unlocks_msg_draw (0x80103D28) draws the new-unlocks message; ghost_save_draw (0x80104B14) draws the ghost save screen.
+ * results_kills_table_draw draws the kills table; unlocks_msg_draw draws the new-unlocks message; ghost_save_draw draws the ghost save screen.
  * They share the text helpers of fe10_pt_text.h and a framed text box (text_draw_wrapped with ui_box_move).
  *
  * ROM: 0x80102980 (1456 bytes)  results_kills_table_draw
@@ -15,11 +15,8 @@
  * ghost_port_status[], the port names ui_word_table[] and the ghost_save flags. The text buffers are local arrays.
  */
 #include "fe10_pt_text.h"
-void pp_ui_box_move_record(const UiBox *box, s32 x1, s32 y1, s32 x2, s32 y2);    /* frontend/ui_box_move.c */
 
-void pp_results_kills_table_draw(void);
-void pp_unlocks_msg_draw(void);
-void pp_ghost_save_draw(void);
+void pp_ui_box_move_record(const UiBox *box, s32 x1, s32 y1, s32 x2, s32 y2);    /* frontend/ui_box_move.c */
 
 #define NAME_LEN 144
 #define NUM_LEN 40
@@ -56,7 +53,6 @@ static const u8 *player_name(s32 player)
     return NAT_AT(players, player).profile->object->name;
 }
 
-/* results_kills_table_draw @ 0x80102980 */
 void pp_results_kills_table_draw(void)
 {
     u8 colour[4];
@@ -206,7 +202,6 @@ static s32 unlocks_draw(const s8 *now, const s8 *before, s32 count, const u8 *fm
     return y;
 }
 
-/* unlocks_msg_draw @ 0x80103D28 */
 void pp_unlocks_msg_draw(void)
 {
     u8 line[NAME_LEN];
@@ -316,7 +311,6 @@ static const u8 *port_name(s32 port)
     return (const u8 *)nat_map_host(NAT_AT(ui_word_table, port));
 }
 
-/* ghost_save_draw @ 0x80104B14 */
 void pp_ghost_save_draw(void)
 {
     u8 time_text[16];
@@ -349,9 +343,7 @@ void pp_ghost_save_draw(void)
         font_locked(0xA);
         pp_text_sprintf(message, lang_string(0x37C), args);
         ghost_box(6, message);
-        goto done;
-    }
-    if (ghost_save.confirm_open == 1) {
+    } else if (ghost_save.confirm_open == 1) {
         s32 row;
 
         font_locked(0xA);
@@ -364,73 +356,70 @@ void pp_ghost_save_draw(void)
         pp_text_color_set(ghost_save.confirm_yes != 0 ? 1 : 0x16);
         text = lang_label(0x30, 1);
         text_centred(0xAF, row, text);
-        goto done;
-    }
-    if (ghost_save.notice_port_open == 1) {
+    } else if (ghost_save.notice_port_open == 1) {
         RdlArg args[] = { RDL_S(port_name(ghost.save_port)), RDL_END };
 
         font_locked(0xA);
         pp_text_sprintf(message, lang_string(0x378), args);
         ghost_box(6, message);
-        goto done;
-    }
-    font_locked(0xA);
-    y = 0x6E;
-    for (i = 0; i != 4; i++) {
-        pp_text_color_set(i == ghost_save_row ? 0x16 : 1);
-        time_text[0] = 0;
-        if (i == 1) {
-            s32 state = NAT_AT(ghost_port_status, ghost.save_port);
+    } else {
+        font_locked(0xA);
+        y = 0x6E;
+        for (i = 0; i != 4; i++) {
+            pp_text_color_set(i == ghost_save_row ? 0x16 : 1);
+            time_text[0] = 0;
+            if (i == 1) {
+                s32 state = NAT_AT(ghost_port_status, ghost.save_port);
 
-            switch (state) {
-            case -5: text = lang_string(0x280); break;
-            case -4: text = lang_string(0x294); break;
-            case -3: text = lang_string(0x2A4); break;
-            case -2: text = lang_string(0x298); break;
-            case -1: text = lang_string(0x2A0); break;
-            case 0: text = lang_label(0x5C, (u32)i); break;
-            case 1: case 2: {
-                const PakEntry *entry = port_entry(ghost.save_port);
+                switch (state) {
+                case -5: text = lang_string(0x280); break;
+                case -4: text = lang_string(0x294); break;
+                case -3: text = lang_string(0x2A4); break;
+                case -2: text = lang_string(0x298); break;
+                case -1: text = lang_string(0x2A0); break;
+                case 0: text = lang_label(0x5C, (u32)i); break;
+                case 1: case 2: {
+                    const PakEntry *entry = port_entry(ghost.save_port);
 
-                text = entry->name;
-                ghost_time(time_text, rom_text(0x80120664u), entry->score);
-                state = NAT_AT(ghost_port_status, ghost.save_port);
-                break;
+                    text = entry->name;
+                    ghost_time(time_text, rom_text(0x80120664u), entry->score);
+                    state = NAT_AT(ghost_port_status, ghost.save_port);
+                    break;
+                }
+                default: break;
+                }
+                if (state == 2)
+                    pp_text_color_set(5);
+            } else {
+                text = lang_label(0x5C, (u32)i);
             }
-            default: break;
-            }
-            if (state == 2)
-                pp_text_color_set(5);
-        } else {
-            text = lang_label(0x5C, (u32)i);
-        }
-        if (i == 2) {
-            s32 state = NAT_AT(ghost_port_status, ghost.save_port);
+            if (i == 2) {
+                s32 state = NAT_AT(ghost_port_status, ghost.save_port);
 
-            if (state != 0 && state != 1)
-                pp_text_color_set(4);
-        }
-        if (i == 1) {
-            text_centred(0xA0, y, text);
+                if (state != 0 && state != 1)
+                    pp_text_color_set(4);
+            }
+            if (i == 1) {
+                text_centred(0xA0, y, text);
+                y += line_h();
+                if (time_text[0] != 0) {
+                    font_locked(2);
+                    text_centred(0xA0, y, time_text);
+                    font_locked(0xA);
+                }
+            } else {
+                s32 row = (s16)y;
+
+                pp_text_draw(0x5F, (s16)row, text);
+                if (i == 0) {
+                    const u8 *port = port_name(ghost.save_port);
+                    u32 w = (u32)pp_text_width(port, -1);
+
+                    pp_text_draw((s16)(0xE1u - w), (s16)row, port_name(ghost.save_port));
+                }
+            }
+            pp_text_color_set(1);
             y += line_h();
-            if (time_text[0] != 0) {
-                font_locked(2);
-                text_centred(0xA0, y, time_text);
-                font_locked(0xA);
-            }
-        } else {
-            s32 row = (s16)y;
-
-            pp_text_draw(0x5F, (s16)row, text);
-            if (i == 0) {
-                const u8 *port = port_name(ghost.save_port);
-                u32 w = (u32)pp_text_width(port, -1);
-
-                pp_text_draw((s16)(0xE1u - w), (s16)row, port_name(ghost.save_port));
-            }
         }
-        pp_text_color_set(1);
-        y += line_h();
     }
-done:
 }

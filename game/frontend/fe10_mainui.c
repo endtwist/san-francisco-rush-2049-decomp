@@ -16,17 +16,9 @@
  * and the profile slot of a player is players[i].profile->object (the default slot of the port while it has none); the descriptor tables of the board's
  * background are board_blits_*; the callees take typed pointers, the data words of the original are literals.
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "native/loaders/nl_objs.h"
 #include "native/nat_idx.h"
-#include <math.h>
-#include <string.h>
-#undef scene_node_hide
-#undef scene_node_show
-#undef scene_node_free
 
 void scene_node_show(s32 node, s32 mode, u32 views);
 void scene_node_hide(s32 node, s32 mode, u32 views);
@@ -58,7 +50,6 @@ void fe_mainui_board(s32 player);
 void fe_mainui_setup(s32 player);
 void fe_mainui_clear(s32 player);
 void fe_mainui_close(void);
-void fe_mainui_frame(void);
 
 #define PLAYERS 4
 #define BOARD_ROWS 17

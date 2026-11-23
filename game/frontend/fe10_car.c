@@ -12,9 +12,6 @@
  * The frame word that tells whether the left / right sound plays (set to 0 by the options that make their own sound) is one local of fe_car_screen passed on to
  * player_input. The callees take typed pointers (their own ports).
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"
 #include "native/nat_profile_blk.h"
@@ -24,7 +21,7 @@
 s32 pp_text_width(const u8 *str, s16 maxlen);
 s16 pp_text_line_height(void);
 s32 pp_font_size_set(s32 sel);
-void (title_pos_calc)(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *xy);
+void title_pos_calc(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *xy);
 void pp_ui_box_move_record(const UiBox *box, s32 x1, s32 y1, s32 x2, s32 y2);    /* ui_box_move.c */
 void pp_profile_car_part_set(ProfileRef *obj, u8 index, u8 field, s8 value);
 void pp_profile_car_set(ProfileRef *handle, u8 value);
@@ -119,7 +116,7 @@ static void confirmed_box(s32 p)
     pos[1] = car_confirm_anchor[1];
     pos[2] = car_confirm_anchor[2];
     pp_font_size_set(nplayers == 1 ? 0xD : 0xC);
-    (title_pos_calc)(p, pos, NAT_AT(views, p).orientation, NULL, xy);
+    title_pos_calc(p, pos, NAT_AT(views, p).orientation, NULL, xy);
     s4 = xy[0];
     h = pp_text_line_height();
     s2 = (s16)(xy[1] - h);
@@ -153,7 +150,7 @@ static void confirmed_box(s32 p)
 }
 
 /* mode 2: the extra boxes k = 1 .. car_extra_slots (box != NULL) at the view position of (x, -z / 2, y) of car_select_screens[0].titles[0].pos; width: slot k empty ->
- * lang string 0x384 (0x380 when car_select_ghost_rows is set), else the wider of its car name (+0xA of its entry) and the two strings of the pool. */
+ * lang string 0x384 (0x380 when car_select_ghost_rows is set), else the wider of its car name (a member of its entry) and the two strings of the pool. */
 static void mode2_boxes(void)
 {
     s32 n = car_extra_slots + 1;
@@ -170,7 +167,7 @@ static void mode2_boxes(void)
         pos[1] = -car_select_screens[0].titles[0].pos[1] * 0.5f;
         pos[0] = car_select_screens[0].titles[0].pos[0];
         pos[2] = car_select_screens[0].titles[0].pos[2];
-        (title_pos_calc)(k, pos, NAT_AT(views, k).orientation, NULL, xy);
+        title_pos_calc(k, pos, NAT_AT(views, k).orientation, NULL, xy);
         s5 = xy[0];
         s2 = xy[1];
         pp_font_size_set(0xC);

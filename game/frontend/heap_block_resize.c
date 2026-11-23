@@ -1,17 +1,12 @@
 /*
  * heap_block_resize — resizes an allocated heap block in place.
  *
- * The argument is the payload pointer. Takes the heap lock (0x80152770), rounds the wanted size up to 32 bytes, finds the heap and block that hold the address and, when the block is large enough, splits off the surplus
- * (when it is at least 64 bytes) as a new free block; otherwise it grows into a free neighbouring block when there is room.
+ * The argument is the payload pointer. Takes the heap lock, rounds the wanted size up to 32 bytes, finds the heap and block that hold the address and, when the block is
+ * large enough, splits off the surplus (when it is at least 64 bytes) as a new free block; otherwise it grows into a free neighbouring block when there is room.
  *
  * ROM: 0x800CBBD4 (564 bytes)
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_host.h"
-
-void pp_heap_block_resize(void *payload, u32 desired);
 
 /* The header of a free block that starts after `block`'s payload shrinks to `payload` bytes (or absorbs the free neighbour):
  * it is made at block + 32 + payload, in front of the bytes the block gives up. */

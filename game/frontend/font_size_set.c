@@ -5,11 +5,7 @@
  *
  * ROM: 0x800B42F0 (112 bytes)
  */
-#include "pp_rt.h"
-#include "native/types.h"
 #include "native/nat_locks.h"
-
-s32 pp_font_size_set(s32 sel);
 
 s32 pp_font_size_set(s32 sel)
 {

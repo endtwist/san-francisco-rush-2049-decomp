@@ -1,22 +1,18 @@
 /*
  * lang_text_parse — sets up the language text tables from the loaded language resource.
  *
- * Gets the resource data (the block of slot lang_res_slot) and fills the text context (lang_text, 40 bytes at 0x8017A4E0) with six tables in order:
- * counts and pointers for tables 0, 1, 2, 3, 4, 5, each count read from the data and the pointer table following it. The pointers of
- * tables 0, 2 and 5 are relocated by adding the data base address.
+ * Takes the block of resource slot lang_res_slot and fills lang_text with six tables in order: for each, a count read from the data and the pointer table that
+ * follows it. The pointers of tables 0, 2 and 5 are relocated by adding the data's base address, which is the format the resource file has.
  *
- * Native form: the data is the byte run lang_data (the language resource as the loader leaves it: big-endian words); the context's table
- * pointers are pointers into it, the counts are members. The relocation adds the data's N64 base address (the value the resource slot
- * reports) to the words of the three pointer tables, which is the format the resource file has.
+ * Native: the data is the byte run of the language resource as the loader leaves it (big-endian words); the context's table pointers point into it and the counts
+ * are members.
  *
  * ROM: 0x800A4E58 (444 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
-void *res_slot_data(s32 index);                /* memory/res_slot_data_get.c */
 
-void pp_lang_text_parse(void);
+void *res_slot_data(s32 index);                /* memory/res_slot_data_get.c */
 
 static u32 rd_be32(const u8 *p) { return ((u32)p[0] << 24) | ((u32)p[1] << 16) | ((u32)p[2] << 8) | p[3]; }
 static void wr_be32(u8 *p, u32 v) { p[0] = (u8)(v >> 24); p[1] = (u8)(v >> 16); p[2] = (u8)(v >> 8); p[3] = (u8)v; }

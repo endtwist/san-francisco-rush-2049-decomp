@@ -1,7 +1,7 @@
 /*
  * fe10_ptpg — page drawers of the RECORDS and TOTALS screen.
  *
- * fe_records_page (ROM: 0x803AD57C) is the page draw callback; it dispatches to the page drawers: fe_records_list, fe_records_time, fe_records_laps, fe_records_counts, fe_records_stats, fe_records_totals and the
+ * fe_records_page is the page draw callback; it dispatches to the page drawers: fe_records_list, fe_records_time, fe_records_laps, fe_records_counts, fe_records_stats, fe_records_totals and the
  * numbered pages fe_records_p7 to fe_records_p12. The pages draw their rows through the language tables (lang_text) and framed text (a box group moved with ui_box_move).
  *
  * ROM: 0x803AD57C (2092 bytes)  fe_records_page
@@ -26,18 +26,9 @@
  * written out as constants. The selected track is `track`, the page of a kind fe_ovl_pak_screen[kind].port_status.
  */
 #include "fe10_pt_text.h"
-#include "native/nat_profile_blk.h"
-#include "native/profile_types.h"
 #include "native/nat_profile_view.h"
 
 void pp_ui_box_move_record(const UiBox *box, s32 x1, s32 y1, s32 x2, s32 y2);   /* frontend/ui_box_move.c */
-s32 pp_fe_records_page(const Blit *task);
-void pp_fe_records_list(void);
-void pp_fe_records_time(u8 *buf, f32 f);
-void pp_fe_records_laps(u32 group);
-void pp_fe_records_counts(void);
-void pp_fe_records_stats(void);
-void pp_fe_records_totals(void);
 void pp_fe_records_p7(void);
 void pp_fe_records_p8(void);
 void pp_fe_records_p9(void);

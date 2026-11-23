@@ -1,40 +1,32 @@
 /*
  * audio_options_exit — tears down the race-setup page.
  *
- * Sends sound command 1 and, when the page is open (byte 0x8011062C), frees the scene node of each of its records (0x801102B4..0x801105B4, 64 bytes each), clears the sound handles and the box (0x80110648) outside the
- * front-end states, clears the open flag and removes the page's blit (RemoveBlit) and ambient sounds.
+ * Sends sound command 1 and, when the page is open, frees the scene node of each of its twelve records, clears the sound handles and, outside the front-end states, the
+ * box; clears the open flag and removes the page's blit (RemoveBlit) and ambient sounds.
  *
- * Native: the command is a SndCmdSlot taken from the sound command pool; the page's twelve records are audio_options_row_data[0..7] and, where the model keeps
- * audio_options and audio_options_hi, rows 8 to 11 (row_handle below); the page's blit is the typed pointer audio_options.blit. The queue operations
- * (the command lock 0x80142728 and the sound thread's queue 0x801427A8) are platform calls and keep their queue addresses; every other callee is
- * the native function, called directly; scene_node_free makes registry calls of its own (the node searches) and the page's blit is a record the harness holds as a token, so both are replayed under the harness too
- * (a callee called directly cannot make registry calls: its calls are not in the log of the caller) and is the direct call in the end state.
+ * Native: the command is a SndCmdSlot taken from the sound command pool; the page's records are audio_options_row_data[0..7] and, where the model keeps audio_options
+ * and audio_options_hi, rows 8 to 11 (row_handle below); the page's blit is the typed pointer audio_options.blit. The command lock and the sound thread's queue are
+ * platform calls.
  *
  * ROM: 0x800D6698 (296 bytes)
  *
  * dc-direct: 0x80091B00=audio/snd_cmd_alloc.c, 0x800B45BC=audio/ui_boxes_release_all.c, 0x800B557C=audio/view_frame_quads_free.c
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "native/nat_stage.h"
 #include "native/nat_locks.h"
-#include "rom_calls.h"
 
 SndCmdSlot *pp_snd_cmd_alloc(void);
-void (scene_node_free)(s16 index, s32 free_children, s32 free_siblings);
+void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
 void pp_ui_boxes_release_all(s32 all);
-void (RemoveBlit)(Blit *blit);
+void RemoveBlit(Blit *blit);
 void pp_view_frame_quads_free(void);
-void pp_audio_options_exit(void);
 
 #define PAGE_ROWS 12
 #define HANDLE_NONE (-1)
 
-/* The scene-node handle word of row k of the page (+4 of the row's 64 bytes). Rows 0 to 7 are audio_options_row_data[k].handle. Rows 8 to 11 start where the
- * model's audio_options (0x801104BA) begins, so the model holds their word in two places: the high half in audio_options_hi and the low half in
- * audio_options (row 10's whole word is audio_options_hi.rows_10_node). */
+/* The scene-node handle of row k of the page. Rows 0 to 7 are audio_options_row_data[k].handle. Rows 8 to 11 straddle the start of the model's audio_options,
+ * so the model holds their handle in two places: the high half in audio_options_hi and the low half in audio_options (row 10's whole handle is
+ * audio_options_hi.rows_10_node). */
 static s32 row_handle(s32 k)
 {
     switch (k) {
@@ -75,7 +67,6 @@ static void row_handle_clear(s32 k)
     }
 }
 
-/* audio_options_exit @ 0x800D6698 */
 void pp_audio_options_exit(void)
 {
     SndCmdSlot *cmd;
@@ -91,7 +82,7 @@ void pp_audio_options_exit(void)
             s32 handle = row_handle(k);
 
             if (handle != HANDLE_NONE) {
-                (scene_node_free)((s16)handle, 0, 0);
+                scene_node_free((s16)handle, 0, 0);
                 row_handle_clear(k);
             }
         }
@@ -101,7 +92,7 @@ void pp_audio_options_exit(void)
             audio_options.title_box = 0;
         }
         if (audio_options.blit != NULL) {
-            (RemoveBlit)(audio_options.blit);
+            RemoveBlit(audio_options.blit);
             audio_options.blit = NULL;
         }
         pp_view_frame_quads_free();

@@ -1,19 +1,15 @@
 /*
  * font_char_width — returns the width of one character in the current font.
  *
- * A monospaced font (byte +9 nonzero) returns byte +6 of the font record; space and codes of 256 or more return byte +7; newline returns 0; an
- * unmapped code returns +7; otherwise the width comes from the character's glyph record (12 bytes each).
+ * A monospaced font returns its fixed width; space and codes of 256 or more return the space width; newline returns 0; an unmapped code returns the space width;
+ * otherwise the width is the right edge minus the left edge of the character's glyph record plus 1.
  *
  * ROM: 0x800BDDFC (180 bytes)
- * Native: the font metrics are the loader's NlFontMetrics reached through text.bank, a pointer of the model (native/nat_font.h); the refresh helper of the original is nat_text_font_tables_refresh without its force branch (every caller passes 0); the glyph record is read through text.glyphs as the original does (the refresh installs it); an index past the 256 records of a decoded font is the only fault.
+ * Native: the font metrics are the loader's NlFontMetrics reached through text.bank (native/nat_font.h); the refresh of the original is
+ * nat_text_font_tables_refresh without its force branch (every caller passes 0); the glyph record is read through text.glyphs as the original does. A glyph index
+ * past the 256 records of a decoded font is the only fault.
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
 #include "native/nat_font.h"
-
-s32 pp_font_char_width(u16 id);
 
 /* The width of one character in the current font. The font metrics come from nat_text_font_tables_refresh (native/nat_font.h); the glyph
  * record is text.glyphs[index] (the table the refresh installs, 12 bytes a record). A font decodes to 256 records, the most its count byte can

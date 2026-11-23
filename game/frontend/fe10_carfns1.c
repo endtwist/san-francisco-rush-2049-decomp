@@ -10,7 +10,7 @@
  * car_rows[p], the saved-ghost slots are sbase[0..2] and the list of ghosts the PakEntrySlot list ghost_refs_b (a slot's entry is the ghost's
  * PakEntry, whose first member links to the next slot); the slots shown are ghost_binds[], ghost_binds[1..3] being the list cursors. The layout constants
  * the overlay holds (row window, highlight, title pieces) are the arrays car_select_*_layout, the texture names strings of car_select_texture_names. Every callee
- * is called directly. fe_car_rows_setup takes the player as its argument (the original reads the byte of its caller's frame).
+ * is called directly. fe_car_rows_setup takes the player as its argument.
  *
  * ROM: 0x8039D05C (676 bytes)  fe_car_leave
  * ROM: 0x803A0498 (2880 bytes)  fe_car_ghosts
@@ -26,18 +26,8 @@
  *
  * dc-direct: 0x8008AD04=libc/strcmp.c, 0x8008AE8C=render/scene_node_hide.c, 0x8008B0D8=render/scene_node_show.c, 0x8008B32C=math/mat3_scale.c, 0x8008D870=render/scene_node_tex_set.c, 0x8008E06C=render/scene_node_color_set.c, 0x8008E398=math/sign_extend_call.c, 0x80090254=render/scene_node_release_one.c, 0x80091C04=audio/snd_free.c, 0x80092E2C=frontend/res_record_find_by_name.c, 0x800A4AC4=memory/res_release_by_id.c, 0x800A5A40=camera/viewport_fullscreen_set.c, 0x800A5B3C=render/scene_reset.c, 0x800B24EC=hud/MBOX_FindTexture_Err.c, 0x800B358C=hud/RemoveBlit.c, 0x800B557C=audio/view_frame_quads_free.c, 0x800B5898=math/mat3_tilt_x.c, 0x800B5940=math/mat3_turn_z.c, 0x800B82C8=objects/view_records_reset_all.c, 0x800CBE8C=frontend/ghost_entry_images_release.c, 0x800CC804=frontend/ghost_slot_bind_back_select.c, 0x800DC720=audio/ui_box_release.c
  */
-#include "runtime/pp_rt.h"
-#include <math.h>
-#include <string.h>
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "native/nat_stage.h"
 #include "native/nat_ghost.h"
-#include "rom_calls.h"
-#undef viewport_fullscreen_set
-#undef scene_node_hide
-#undef scene_node_show
 
 void pp_res_release_by_id(s32 a);
 void pp_ui_box_release(UiBox *box);
@@ -61,16 +51,6 @@ void mat3_tilt_x(f32 angle, f32 (*uv)[3]);
 void mat3_scale(const f32 (*src)[3], f32 (*dst)[3], f32 scale);
 void mat3_turn_z(f32 angle, f32 (*uv)[3]);
 void pp_view_records_reset_all(void);
-
-void fe_car_leave(void);
-void fe_car_ghosts(void);
-void fe_car_stat_factors(s32 p);
-s32 fe_car_row_ok(s32 k, s32 p);
-void fe_car_rows_build(s32 p);
-void fe_car_rows_setup(s32 player);
-PakEntrySlot *fe_car_ghost_next(PakEntrySlot *cursor, s32 d);
-void fe_car_models_reset(void);
-void fe_car_rows_update(s32 p);
 
 #define EXPANSION_PAK expansion_pak          /* set by heap_system_init when the machine has more than 4 MB of RAM */
 #define CHEAT_TIRE_SCALING cheat_tire_scaling     /* the cheats screen's item 19 */
@@ -642,18 +622,15 @@ PakEntrySlot *fe_car_ghost_next(PakEntrySlot *cursor, s32 d)
         }
         if (venue == entry->track && hhigh == entry->hhigh
             && s1 != ghost_binds[1].slot && s1 != ghost_binds[2].slot && s1 != ghost_binds[3].slot) {
-            GhostDataHandle *samples;
+            GhostDataHandle *samples = NULL;
 
             if (entry->note == NULL) {
                 samples = entry->samples;
-            } else if (pp_ghost_slot_bind_back_select(s1) == 0) {
-                goto next;
-            } else {
+            } else if (pp_ghost_slot_bind_back_select(s1) != 0) {
                 samples = ghost_entry(s1)->samples;
             }
             if (samples != NULL) return s1;
         }
-    next:
         if (s0 == NULL) {
             PakEntrySlot *saved = car_slot_base;
 
@@ -690,7 +667,7 @@ void fe_car_models_reset(void)
 
     for (i = 0; i < 52; i++)
         model_reset(&car_select_models[i]);
-    /* the model slots the screen shares with the car model table: the 52 bytes from 0x8013FE90 (the eight of car_model_slot_ready, the slots 0 and 1) */
+    /* the model slots the screen shares with the car model table: the 52 bytes of the table that starts with the eight of car_model_slot_ready (the slots 0 and 1) */
     for (i = 0; i < 8; i++)
         car_model_slot_ready[i] = 0;
     car_model_slots[0].flag = 0;

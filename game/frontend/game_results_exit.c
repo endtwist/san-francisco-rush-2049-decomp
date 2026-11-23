@@ -1,45 +1,39 @@
 /*
  * game_results_exit — draws one player's results overlay.
  *
- * The player index is read as a byte from the caller's outgoing argument slot (sp+0). It draws the name and position text (text_ellipsize_to_width), then either the "continue" prompt (box drawn with
- * text_draw_wrapped) or the 12-row split-time table, with rows filtered by the float at +8 of each row and x positions scaled through title_pos_calc.
+ * Draws the name and position text (text_ellipsize_to_width), then either the "continue" prompt (box drawn with text_draw_wrapped) or the 12-row split-time table,
+ * with rows filtered by the slide-in value of each row and x positions scaled through title_pos_calc.
  *
  * ROM: 0x800FFDE8 (1916 bytes)
- * Native: the player is players[player] (its port is the byte at +1, the name the ProfileSlot its handle names), the camera record views[player], the 12 rows results_rows[player * 17 + i] (the slide-in
- * value `ang`, the screen position `pos`, whose z the dim curve takes, and the alpha) with the name and the rumble row anchored at rows 13 and 12; the prompt box is results_layout[(players - 1) * 4 + player] (the
- * halfwords the box code reads are the low halves of its x, y, width and height words); the strings are entries of the menu strings (lang_text.strings with the header halfwords 0x20 / 0x22 / 0x26,
- * nat_be16 / nat_be32) and of lang_text.strs; the name text is a 224-byte local array and the screen position of title_pos_calc a local s16 pair.
- * The four floats the original reads from the ROM (the scale of one player, the two row limits and the highlight limit) are compiled in.
+ * Native: the player is players[player] (its port, the name of the ProfileSlot its handle names), the camera record views[player], the 12 rows results_rows[player * 17 + i]
+ * (the slide-in value `ang`, the screen position `pos`, whose z the dim curve takes, and the alpha) with the name and the rumble row anchored at rows 13 and 12; the prompt
+ * box is results_layout[(players - 1) * 4 + player]; the strings are entries of the menu strings (lang_text.strings, nat_be16 / nat_be32) and of lang_text.strs; the name
+ * text is a local array and the screen position of title_pos_calc a local s16 pair. The four floats the original reads from the ROM (the scale of one player, the two row
+ * limits and the highlight limit) are compiled in.
  *
  * dc-const: 80112A9C=3F800000,80124840=3F32B8C2,8012483C=401C61AA,80124844=3FC90FDB   (the scale and the limits compiled in)
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"
-#include "native/nat_stage.h"
 #include "native/nat_locks.h"
-#include "rom_calls.h"
+
 void pp_text_draw_wrapped(s16 x, s16 y, s16 width, s16 height, s16 page, s16 skip_lines, u8 *str);
 void pp_text_draw(s16 x, s16 y, const u8 *object);
 
-s32 pp_text_font_set(s32 selection);
 void pp_text_color_set(s32 mode);
 void pp_text_depth_set(f32 value);
-void (screen_fade_set)(f32 amount);
-void (screen_dim_curve_set)(f32 value);
+void screen_fade_set(f32 amount);
+void screen_dim_curve_set(f32 value);
 
-void pp_game_results_exit(s32 arg);
 void pp_text_ellipsize_to_width(u8 *dst, const u8 *src, s16 maxWidth);
-void (title_pos_calc)(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *xy);
+void title_pos_calc(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *xy);
 
 #define TEXT_LEN 0xE0
 
-static const f32 SCALE_ONE_PLAYER = 1.0f;         /* ROM 0x80112A9C */
-static const f32 ROW_LIMIT_LOW = 0.69813168f;     /* ROM 0x80124840: 40 degrees */
-static const f32 ROW_LIMIT_HIGH = 2.44346094f;    /* ROM 0x8012483C: 140 degrees */
-static const f32 HIGHLIGHT_LIMIT = 1.57079637f;   /* ROM 0x80124844: 90 degrees */
+static const f32 SCALE_ONE_PLAYER = 1.0f;         /* the scale of a single player */
+static const f32 ROW_LIMIT_LOW = 0.69813168f;     /* 40 degrees */
+static const f32 ROW_LIMIT_HIGH = 2.44346094f;    /* 140 degrees */
+static const f32 HIGHLIGHT_LIMIT = 1.57079637f;   /* 90 degrees */
 
 static void w2_colour(s32 c) { pp_text_color_set(c); }
 static void w2_text(s32 x, s32 y, const u8 *str)
@@ -50,7 +44,7 @@ static void w2_project(s32 player, const f32 *pos, s16 xy[2])
 {
     const View *cam = &NAT_AT(views, player);
 
-    (title_pos_calc)(player, pos, cam->orientation, NULL, xy);
+    title_pos_calc(player, pos, cam->orientation, NULL, xy);
 }
 /* the entry of the menu strings table named by the header halfword at idx_off, `extra` bytes on */
 static const u8 *w2_string(u32 idx_off, u32 extra)
@@ -102,8 +96,8 @@ static void overlay_draw(s32 player, const PlayerRec *rec, s8 flag, f32 scale, u
             n = row->alpha;
             if (n == 0)
                 continue;
-            (screen_fade_set)((f32)n);
-            (screen_dim_curve_set)(row->pos[2] - 10.0f);
+            screen_fade_set((f32)n);
+            screen_dim_curve_set(row->pos[2] - 10.0f);
             w2_project(player, row->pos, out);
             k = i == 10 ? 35.0f : i == 11 ? 55.0f : 45.0f;
             d = ((k * scale) * 300.0f) / board_layout.depth;
@@ -138,7 +132,6 @@ static void overlay_draw(s32 player, const PlayerRec *rec, s8 flag, f32 scale, u
     }
 }
 
-/* game_results_exit @ 0x800FFDE8: hand decompiled (wave2/loop) */
 void pp_game_results_exit(s32 arg)
 {
     u8 buf[TEXT_LEN + 1];
@@ -163,6 +156,6 @@ void pp_game_results_exit(s32 arg)
     }
     justify_v = 3;
     justify = 0;
-    (screen_fade_set)(-1.0f);
+    screen_fade_set(-1.0f);
     pp_text_depth_set(0.0f);
 }

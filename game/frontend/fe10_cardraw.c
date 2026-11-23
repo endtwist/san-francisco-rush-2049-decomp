@@ -16,21 +16,11 @@
  * taken from what the code does with them. The tag of an element holds, from the low nibble: the option (cells, bars), the player, the row; the stale frame words of the original (the swatch
  * slot of a colour tag that is none of 7 / 8 / 9) are not input: the tags the screen creates are 7, 8 and 9.
  */
-#include "pp_rt.h"
-#include <string.h>
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"
 #include "native/loaders/nl_objs.h"
-#include "native/nat_stage.h"
 #include "render/rdl_text.h"
-
-s32 fe_cd_colour(Blit *e);
-s32 fe_cd_bars(Blit *e);
-s32 fe_cd_cells(Blit *e);
-s32 fe_cd_labels(Blit *e);
-s32 fe_cd_names(Blit *e);
 
 extern s8 pp_blit_hide_set(Blit *blit, s32 value);                                   /* input/blit_hide_set.c */
 extern void pp_UpdateBlit(Blit *spr);                                                /* hud/UpdateBlit.c */
@@ -383,7 +373,7 @@ s32 fe_cd_cells(Blit *e)
     return 1;
 }
 
-/* the texture record the resource banks name: its height halfword (+0x12) in the loaded bank data */
+/* the texture record the resource banks name: its height in the loaded bank data */
 static s32 texture_rows(const NlTexture *entry)
 {
     return (s32)entry->height;
@@ -501,7 +491,7 @@ static Text stat_value(u8 *buffer, u32 stat, s32 s3)
 
 s32 fe_cd_names(Blit *e)
 {
-    u8 text[0x5C];          /* the text buffer of the original's frame (+0xDC) */
+    u8 text[0x5C];          /* the text buffer */
     s32 humans = num_humans;
     f32 dim = car_draw_limits[LIMIT_NAMES_DIM];
     f32 high = car_draw_limits[LIMIT_NAMES_HIGH];

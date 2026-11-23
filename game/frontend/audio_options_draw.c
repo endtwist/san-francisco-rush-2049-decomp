@@ -1,26 +1,20 @@
 /*
  * audio_options_draw — draws the four-row race-setup options page.
  *
- * Task handler (the argument is the task record, passed on to audio_options_slide_draw in state 1; returns 1). The title is "CONTROLLER %d %s" in the pad-config mode (bit 0x7C0000 of gstate and
- * ROM: 0x8011064C), otherwise string +0xD0, centred at y 10. Then four rows (selected row 0x80110638 in colour 0x16): the label right-aligned at x 0x8011065C - 5 and the value at +5, upper-cased: laps and opponents
- * ("%d" of ROM: 0x80146115 and 0x80146114), the setting named by 0x80110640 and the choice at 0x80146117. Ends with screen_fade_set(-1) and copies 0x801146BC / 0x801146C0 to 0x80118E28 / 0x80118E2C.
+ * Task handler (the argument is the task record, passed on to audio_options_slide_draw once the rows are built; returns 1). The title is "CONTROLLER %d %s" in the
+ * pad-config mode (the pad-config bits of gstate with the controller flag of audio_options), otherwise the page title string, centred at y 10. Then four rows (the
+ * selected row in colour 0x16): the label right-aligned left of the value column and the upper-cased value to its right: sfx volume, music volume, the song (or its
+ * special names) and the music mode. Ends with screen_fade_set(-1) and resets the text shadow colours to the menu defaults.
  *
  * ROM: 0x800FF298 (1164 bytes)
- * Native: the task record is the blit (`Blit *`, handed on to audio_options_slide_draw by address); the strings are entries of the language tables (lang_text.strs, and lang_text.strings with the
- * halfword index of lang_text.header: menu_assets.header / .strings are those two words, ROM: 0x8017A4EC / 0x8017A4F0), read with nat_be32 / nat_be16 (native/nat_str.h) and handed on as addresses to the
- * callees that still take them; the value text is a 52-byte local array at its frame address (nat_frame_local); the four values are options.sfx_volume, options.music_volume, audio_options.song and
- * options.music_mode.
+ * Native: the strings are entries of the language tables (lang_text.strs, and lang_text.strings indexed through the halfwords of lang_text.header), read with nat_be32 /
+ * nat_be16 (native/nat_str.h); the value text is a local array.
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_host.h"
-#include "native/nat_buf.h"
 #include "native/nat_bounds.h"
-#include "native/nat_stage.h"
 #include "native/nat_str.h"
 #include "render/rdl_text.h"
-#undef screen_fade_set
+
 void screen_fade_set(f32 amount);
 
 s32 pp_text_font_set(s32 selection);
@@ -33,7 +27,6 @@ void pp_text_draw(s16 x, s16 y, const u8 *object);
 s32 pp_text_width(const u8 *str, s16 maxlen);
 u8 *pp_text_strcpy(u8 *destination, const u8 *source);
 
-s32 pp_audio_options_draw(Blit *blt);
 void pp_audio_options_slide_draw(void);
 s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
 

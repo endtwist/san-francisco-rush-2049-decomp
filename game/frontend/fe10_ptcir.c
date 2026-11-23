@@ -1,8 +1,8 @@
 /*
- * fe10_ptcir — the CIRCUIT select screen (front-end state 0x4000).
+ * fe10_ptcir — the CIRCUIT select screen.
  *
  * fe_cir_screen is the per-frame handler; fe_cir_setup, fe_cir_models, fe_cir_layout and fe_cir_build create the 12 model records (cir_models, 0x40 bytes each) and lay out the circuits; fe_cir_row_ok tells whether
- * a circuit is offered; fe_cir_code_input handles the cheat-code matcher for the screen; fe_cir_leave closes it; unl_circuit_progress opens the next circuit when a circuit is won; the fe_cir_str_* functions
+ * a circuit is offered; fe_cir_code_input handles the cheat-code matcher for the screen; fe_cir_leave closes it; unl_circuit_progress opens the next circuit when a circuit is won; the fe_cir_*_text functions
  * format the screen's text lines. fe_cir_draw is the blit draw callback (also defined in fe10_ptcird.c).
  *
  * ROM: 0x8039A448 (140 bytes)  fe_cir_row_ok
@@ -21,23 +21,14 @@
  * ROM: 0x803A5948 (4320 bytes)  fe_cir_draw
  * Native: the model records are cir_models[12] (id, scene node, highlight tilt, 3x3 transform, position, alpha), the screen's flags and floats are the cir_* globals, the
  * constants of the layout are cir_consts, the text pool is cir_text (offsets named below), the progress record of the local profile is circuit_progress (the race
- * record bytes of the profile block). The text helpers take their buffer as a `u8 *` (the thunks hand them a window of the caller's bytes). The callees take typed pointers
+ * record bytes of the profile block). The text helpers take their buffer as a `u8 *`. The callees take typed pointers
  * (their own ports), the scene functions the texture entry and the transform as pointers.
  */
-#include "pp_rt.h"
-#include <string.h>
-#include <math.h>
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"
-#include "native/nat_buf.h"
 #include "render/rdl_text.h"
-#include "native/loaders/nl_objs.h"
 #include "modes/modes.h"
-
-#undef scene_node_show
-#undef scene_node_hide
 
 /* callee ports: the native functions of their files, called directly */
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
@@ -128,7 +119,7 @@ static f32 (*matrix_rows(f32 *m))[3]
     return (f32 (*)[3])m;
 }
 
-/* the local player's progress record: +4 started, +8 circuits won, +9 race */
+/* the local player's progress record: circuits started, circuits won, race */
 enum { PROGRESS_STARTED = 4, PROGRESS_WON = 8, PROGRESS_RACE = 9 };
 
 /* ---- 0x8039A448 ------------------------------------------------------------------------------ */
@@ -280,7 +271,7 @@ void fe_cir_build(void)
 }
 
 /* ---- 0x8039B120 (leaf) ----------------------------------------------------------------------- */
-/* the circuit kinds offered from the progress record (+4 started, +8 circuits won, +9 race): kind 0 while
+/* the circuit kinds offered from the progress record (circuits started, circuits won, race): kind 0 while
  * the race < the limit s8 circuit_race_count and started; kind 1 = started; circuits won > 0 / >= 2 (attract only) /
  * == 3 unlock bytes of the tables unlock_circuits / unlock_tracks / circuit_placed; won == 2 outside attract hides kind 0 */
 void fe_cir_unl_progress(void)   /* 0x8039B120 unl_circuit_progress (renamed: game/unlocks/cheats.c keeps an older, unshipped copy under the ROM name) */
@@ -753,8 +744,8 @@ static f32 follow_speed(f32 f14, f32 f30, f32 f18)
 void fe_cir_models(void)
 {
     const f32 f28 = 0.0f;
-    u8 unclamped = 1;           /* cleared when a position moved by a step (the ROM's sp + 0x4B) */
-    f32 row_top = f28;          /* the position the selected row starts at (sp + 0x4C) */
+    u8 unclamped = 1;           /* cleared when a position moved by a step */
+    f32 row_top = f28;          /* the position the selected row starts at */
     u32 tint = cir_row_tint;
     f32 old[3];
     s32 i;

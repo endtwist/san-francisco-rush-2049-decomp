@@ -1,25 +1,20 @@
 /*
  * audio_options_slide_draw — draws the race-settings summary panel.
  *
- * A title string (text table ROM: 0x8017A4E4 +0xD0, centred), then four rows (audio_options_rows + 0x40 * i; a row is skipped while its slide-in value at +8 lies between two limits), each a label (string table 0x8017A4F0) and a value
- * printed with sprintf or text_strcpy into a stack buffer and upper-cased. Text positions come from title_pos_calc (fifth argument is the output x, y).
+ * A title string (the page title of the text table, centred), then four rows (audio_options_row_data[i]; a row is skipped while its slide-in angle lies between two
+ * limits), each a label and a value printed with sprintf or text_strcpy into a local buffer and upper-cased. Text positions come from title_pos_calc.
  *
  * ROM: 0x800FEE04 (1172 bytes)
- * Native: the rows are audio_options_row_data[] (the angle at +8 and the anchor vector at +0x30; the value anchors are the rows four on), the title anchor is audio_options.rows_11_pos_pos, the strings are the
- * language tables (nat_be32 of the entries, handed on as addresses to the callees that still take them), the 52-byte value buffer is a local array (nat_frame_local) and the screen position of
- * title_pos_calc is a local s16 pair (NAT_CALL). The limits at slide_dim_hi ... slide_select_angle are slide_dim_hi ... .
+ * Native: the rows are audio_options_row_data[] (the angle and the anchor vector; the value anchors are the rows four on), the title anchor is
+ * audio_options.rows_11_pos_pos, the strings are the language tables (nat_be32 of the entries), the value buffer is a local array and the screen position of
+ * title_pos_calc is a local s16 pair. The limits are slide_dim_hi ... slide_select_angle.
  *
  * dc-const: 80124828=4032B8C2,8012482C=3EB2B8C2,80124830=401C61AA,80124834=3F32B8C2,80124838=3FC90FDB   (the limits and the colour threshold compiled in)
  * dc-vary: 801102BC=4032B8C2; 801102BC=3EB2B8C2; 801102BC=401C61AA; 801102BC=3F32B8C2; 801102BC=3FC90FDB; 801102FC=4032B8C2; 801102FC=3EB2B8C2; 801102FC=401C61AA; 801102FC=3F32B8C2; 801102FC=3FC90FDB; 8011033C=4032B8C2; 8011033C=3EB2B8C2; 8011033C=401C61AA; 8011033C=3F32B8C2; 8011033C=3FC90FDB; 8011037C=4032B8C2; 8011037C=3EB2B8C2; 8011037C=401C61AA; 8011037C=3F32B8C2; 8011037C=3FC90FDB
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_host.h"
-#include "native/nat_buf.h"
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"
-#include "native/nat_stage.h"
 #include "render/rdl_text.h"
 
 s32 pp_text_font_set(s32 selection);
@@ -27,7 +22,6 @@ void pp_text_color_set(s32 mode);
 void pp_text_depth_set(f32 value);
 void screen_fade_set(f32 amount);
 
-void pp_audio_options_slide_draw(void);
 void pp_text_draw(s16 x, s16 y, const u8 *object);
 s32 pp_text_width(const u8 *str, s16 maxlen);
 u8 *pp_text_strcpy(u8 *destination, const u8 *source);
@@ -57,10 +51,9 @@ static void w2_copy_tint(void)
     text_shadow.shadow_color_b = b;
 }
 
-/* audio_options_slide_draw @ 0x800FEE04: hand decompiled (wave2/loop) */
 void pp_audio_options_slide_draw(void)
 {
-    u8 buf[0x35];                 /* the 52 bytes of the original's frame, and a terminator after them for the upper-casing loop */
+    u8 buf[0x35];                 /* 52 bytes of text and a terminator for the upper-casing loop */
     s16 out[2];
     s32 i;
     s32 x, y;
@@ -115,7 +108,7 @@ void pp_audio_options_slide_draw(void)
             }
             break;
         case 1:
-            {   /* the ROM's second "%d" is the same string as the first */
+            {   /* the second "%d" is the same string as the first */
                 const RdlArg args[] = { { 'i', { .i = (s32)options.music_volume } }, { 0, { 0 } } };
 
                 pp_text_sprintf(buf, fmt_slide_sfx, args);

@@ -1,28 +1,20 @@
 /*
- * attract_text_draw — blit callback of the attract-mode text pages.
+ * attract_text_draw — blit callback of the attract-mode hint pages.
  *
- * Hides the blit (UpdateBlit) unless game state bit 8 is set and the flag word at 0x80138660 is not 0. Otherwise it draws the page title (the string table entry the
- * page index at 0x80154394 selects) and under it the page's lines (up to the line count at 0x801543B0, from the page table at 0x80114A0C), at the corner the
- * mode word 0x801543A0 names.
+ * Hides the blit (UpdateBlit) unless the game state has the attract bit set and hints_enabled is not 0. Otherwise it draws the page title (the string table entry that
+ * hint_index selects) and under it the page's lines (hint_line_count of them, from hint_texts), at the corner hint_corner names.
  *
  * ROM: 0x8010A53C (616 bytes)
- * Native: the blit is a `Blit *` (hide at +0x1A); the game state is gstate, the flag word hints_enabled, the page index hint_index, the corner mode hint_corner, the corner
- * insets hint_width and the line count hint_line_count; the title is the entry that the header halfword 0 indexes in lang_text.strings (native/nat_str.h); the page lines are the
- * strs of hint_texts (pointers to static strings, handed on to text_draw).
+ * Native: the blit is a `Blit *`; the title is the entry that the header halfword 0 indexes in lang_text.strings (native/nat_str.h); the page lines are the strs of
+ * hint_texts (pointers to static strings, handed on to text_draw).
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"
 #include "native/nat_locks.h"
-#include "rom_calls.h"
+
 void pp_UpdateBlit(Blit *spr);
 void pp_text_draw(s16 x, s16 y, const u8 *object);
-s32 pp_text_font_set(s32 selection);
 void pp_text_color_set(s32 mode);
-
-s32 pp_attract_text_draw(Blit *blt);
 
 static void text_at(s32 x, s32 y, const u8 *s)
 {

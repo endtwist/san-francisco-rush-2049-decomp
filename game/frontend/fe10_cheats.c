@@ -17,10 +17,7 @@
  *
  * dc-direct: 0x80092360=audio/snd_play.c, 0x800B358C=hud/RemoveBlit.c, 0x800B37E8=hud/NewMultiBlit.c, 0x800B5570=modes/set_next_game_state.c, 0x800B557C=audio/view_frame_quads_free.c, 0x800B5F88=audio/menu_input_sound_leftright.c, 0x800B8374=objects/view_frame_quads_create.c
  */
-#include "runtime/pp_rt.h"
-#include <string.h>
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 
 /* the cheat bytes that the model names by their address */
@@ -51,7 +48,6 @@ void pp_set_next_game_state(s32 arg0);
 u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);
 void pp_menu_input_sound_leftright(s32 arg0);
 s32 unl_cheat_code_step(void);
-void fe_cheats_screen(void);
 
 /* the menu value of item k (items 14 to 16 are the cheat_all* words, the rest members of cheats) */
 static s16 *cheat_value(s32 k)

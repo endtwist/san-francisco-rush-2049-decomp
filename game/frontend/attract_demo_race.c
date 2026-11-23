@@ -6,11 +6,9 @@
  *
  * ROM: 0x800FCDF8 (532 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
+
 void camera_race_setup(void);
 void race_frame_players(void);
 void race_go_reset(void);
@@ -26,56 +24,44 @@ void pp_attract_slots_setup(s8 owner);
 void pp_car_sound_reset(s16 arg0);
 s32 pp_race_prepare_step(s32 arg0, s32 arg1);
 
-void pp_attract_demo_race(s32 start);
-
 void pp_attract_demo_race(s32 start)
 {
     s16 i;
 
-    if (start)
-        {
-            if (!attract_started)
-                {
-                    attract_started = 1;
-                    nplayers = 1;
-                    if (!(gstate & 0x2000000u))
-                        {
-                            game_mode = 0;
-                            pp_attract_slots_setup(attract_step);
-                        }
-                }
-            if (!attract_race_running && pp_race_prepare_step((s32)(gstate & 8), 0))
-                {
-                    camera_race_setup();
-                    race_frame_players();
-                    race_go_reset();
-                    attract_race_running = 1;
-                }
-            else if (attract_race_running)
-                {
-                    race_frame_update();
-                }
+    if (start) {
+        if (!attract_started) {
+            attract_started = 1;
+            nplayers = 1;
+            if (!(gstate & 0x2000000u)) {
+                game_mode = 0;
+                pp_attract_slots_setup(attract_step);
+            }
         }
-    else
-        {
-            attract_started = 0;
-            attract_race_running = 0;
-            for (i = 0; i < num_cars; i++)
-                pp_car_sound_reset(NAT_AT(cars, i).slot);
-            pp_players_frame_update();
-            pp_snd_listeners_free();
-            race_hud_release();
-            while (freelist)
-                effect_node_free(freelist, 1);
-            pp_poly_pool_reset();
-            for (i = 0; i < num_cars; i++)
-                car_visuals_hide(i);
-            /* the index byte of the four input slots: the byte of slots 0 to 3 is the first byte of players[0..3] */
-            players[0].car_slot = 0;
-            players[1].car_slot = 1;
-            players[2].car_slot = 2;
-            players[3].car_slot = 3;
-            if (!(gstate & 0x2000000u))
-                track_data_release(track_index);
+        if (!attract_race_running && pp_race_prepare_step((s32)(gstate & 8), 0)) {
+            camera_race_setup();
+            race_frame_players();
+            race_go_reset();
+            attract_race_running = 1;
+        } else if (attract_race_running) {
+            race_frame_update();
         }
+        return;
+    }
+    attract_started = 0;
+    attract_race_running = 0;
+    for (i = 0; i < num_cars; i++)
+        pp_car_sound_reset(NAT_AT(cars, i).slot);
+    pp_players_frame_update();
+    pp_snd_listeners_free();
+    race_hud_release();
+    while (freelist)
+        effect_node_free(freelist, 1);
+    pp_poly_pool_reset();
+    for (i = 0; i < num_cars; i++)
+        car_visuals_hide(i);
+    /* the first four player records name the four input slots */
+    for (i = 0; i < 4; i++)
+        players[i].car_slot = (u8)i;
+    if (!(gstate & 0x2000000u))
+        track_data_release(track_index);
 }

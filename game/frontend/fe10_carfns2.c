@@ -18,23 +18,12 @@
  * ROM: 0x80390D2C (160 bytes)  fe_car_snd_release
  * ROM: 0x80390A28 (400 bytes)  fe_car_wheels
  */
-#include "runtime/pp_rt.h"
-#include <string.h>
-#include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
 #include "native/nat_idx.h"
-#include "native/nat_buf.h"
 #include "native/nat_host.h"
-#include "native/nat_thunk.h"
-#include "native/loaders/nl_objs.h"
 #include "render/scene_native.h"
+
 s32 scene_node_create_for_views(s32 parent, Xform *model, s16 view, s32 mask, s32 flags);
 s32 pp_sign_extend_call(s32 id, Xform *object, s32 index, u32 flags);
-#undef scene_node_hide
-#undef scene_node_show
-#undef car_model_slot_init
-#undef mat3_rotate_z
 
 void scene_node_hide(s32 node, s32 mode, u32 views);
 void scene_node_show(s32 node, s32 mode, u32 views);
@@ -63,14 +52,6 @@ void mat3_rotate_z(f32 angle, f32 (*uv)[3]);
 void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);
 void res_slot_release(s32 i);
 void stat_race_end(s32 index);
-
-void fe_car_wheels(s16 car, s16 slot);
-s32 fe_car_snd_alloc(s16 car, s16 model, u32 *sound_out);
-void fe_car_model(s16 car, s16 slot, u8 red, u8 green, u8 blue, s16 part_texture, const f32 *pos, const f32 *mat, u8 alpha);
-void fe_car_tint(s32 flag);
-void fe_car_stats(s32 player);
-void fe_car_frame(void);
-void fe_car_snd_release(s32 car);
 
 /* the ROM's 3x3 identity (c_identity) */
 static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };
@@ -463,7 +444,7 @@ void fe_car_stats(s32 player)
                 }
                 language = (s8)(lang.language - 1);
                 title = pp_res_record_find_by_name(text, 0, (s8)language, 1);
-                /* sign_extend_call returns scene_node_create's v0 (registry sig says 'v') */
+                /* sign_extend_call returns the scene node handle of scene_node_create */
                 node = pp_sign_extend_call(title, &bar->xf, (s32)0xFFFFFFFFu, 0);
                 bar->node = (s16)node;
                 scene_node_hide(bar->node, 1, ALL_VIEWS);

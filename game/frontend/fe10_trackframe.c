@@ -17,48 +17,32 @@
  * Native: the rows are fe_ovl_track_rows (a row's second text is record 21 + k), the venues fe_ovl_track_venues (record 19 is the heading: its matrix and position are the venue-copy model's transform), the
  * carousel fe_ovl_track_carousel, the transforms Xform records and the display list and vertex blocks of the venue models typed pointers (track_venue_dl, track_vertex_block, track_dl_block: one block each, written by
  * element address). The matrix, blit, scene-node and resource callees are called directly on typed pointers; the matrix operations are `static` wrappers over them. The names of the overlay's tuning values (track_* globals) are proposals taken from what the code does with them.
- * The colour word of the rows' vertices keeps its fourth byte between rows as the original's frame slot did; the byte starts as 0.
+ * The colour word of the rows' vertices keeps its fourth byte from row to row; the byte starts as 0.
  */
-#include "pp_rt.h"
-#include <math.h>
-#include <string.h>
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_stage.h"
-
-#undef fe_track_light
 
 /* the gfx-task busy-wait: the host hands hardware time on through the race-load hook (as fe10_track.c gfx_wait) */
 extern void (*race_load_spin_hook)(void);
 
-extern void (RemoveBlit)(Blit *blit);                                   /* hud/RemoveBlit.c */
+extern void RemoveBlit(Blit *blit);                                   /* hud/RemoveBlit.c */
 extern Blit *pp_NewBlit(const u8 *name, s32 x, s32 y);                       /* hud/NewBlit.c */
 extern void pp_UpdateBlit(Blit *spr);                                   /* hud/UpdateBlit.c */
-extern void (scene_node_release_one)(s16 index);                        /* render/scene_node_release_one.c */
-extern void (scene_node_color_set)(s16 index, const u32 *color);        /* render/scene_node_color_set.c */
-extern void (scene_node_hide)(s32 node, s32 mode, u32 views);           /* render/scene_node_hide.c */
-extern void (scene_node_show)(s32 node, s32 mode, u32 views);           /* render/scene_node_show.c */
+extern void scene_node_release_one(s16 index);                        /* render/scene_node_release_one.c */
+extern void scene_node_color_set(s16 index, const u32 *color);        /* render/scene_node_color_set.c */
+extern void scene_node_hide(s32 node, s32 mode, u32 views);           /* render/scene_node_hide.c */
+extern void scene_node_show(s32 node, s32 mode, u32 views);           /* render/scene_node_show.c */
 extern void pp_scene_node_tex_set(s16 node_index, NlTexture *tex, s32 word); /* render/scene_node_tex_set.c */
-extern void (mat3_scale)(const f32 (*src)[3], f32 (*dst)[3], f32 scale);   /* math/mat3_scale.c */
-extern void (mat3_tilt_x)(f32 angle, f32 (*uv)[3]);                     /* math/mat3_tilt_x.c */
-extern void (mat3_turn_z)(f32 angle, f32 (*uv)[3]);                     /* math/mat3_turn_z.c */
-extern void (mat3_rotate_y)(f32 angle, f32 (*uv)[3]);                   /* math/mat3_rotate_y.c */
-extern void (mat3_scale_rows)(const f32 (*src)[3], f32 (*dst)[3], f32 sx, f32 sy, f32 sz);   /* math/mat3_scale_rows.c */
-extern void (mat3_rows_rotate_y)(f32 angle, f32 (*rows)[3]);            /* render/mat3_rows_rotate_y.c */
+extern void mat3_scale(const f32 (*src)[3], f32 (*dst)[3], f32 scale);   /* math/mat3_scale.c */
+extern void mat3_tilt_x(f32 angle, f32 (*uv)[3]);                     /* math/mat3_tilt_x.c */
+extern void mat3_turn_z(f32 angle, f32 (*uv)[3]);                     /* math/mat3_turn_z.c */
+extern void mat3_scale_rows(const f32 (*src)[3], f32 (*dst)[3], f32 sx, f32 sy, f32 sz);   /* math/mat3_scale_rows.c */
+extern void mat3_rows_rotate_y(f32 angle, f32 (*rows)[3]);            /* render/mat3_rows_rotate_y.c */
 extern s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);   /* frontend/res_record_find_by_name.c */
 extern s32 pp_sign_extend_call(s32 id, Xform *object, s32 index, u32 flags);   /* math/sign_extend_call.c */
 extern void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);   /* hud/MBOX_FindTexture_Err.c */
 extern s32 fe_track_row_ok(s32 k);                                      /* frontend/fe10_tracksetup.c */
-
-void fe_track_snd_stop(void);
-void fe_track_snd_release(void);
-void fe_track_light(s32 snap);
-void fe_track_venue_load(void);
-void fe_track_venue_anim(void);
-void fe_track_venue_draw(void);
-void fe_track_rows(void);
-void fe_track_frame(void);
 
 #define VENUE_HEADING 19        /* the venue record of the heading (the rows 0..18 are the venues) */
 #define ROW_COUNT 21            /* the rows of the list; a row's second text is record ROW_COUNT + k */
@@ -73,27 +57,27 @@ static const f32 identity_matrix[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f
 
 static void m_scale(const f32 *src, f32 *dst, f32 scale)
 {
-    (mat3_scale)(CMAT(src), MAT(dst), scale);
+    mat3_scale(CMAT(src), MAT(dst), scale);
 }
 
 static void m_tilt_x(f32 angle, f32 *m)
 {
-    (mat3_tilt_x)(angle, MAT(m));
+    mat3_tilt_x(angle, MAT(m));
 }
 
 static void m_turn_z(f32 angle, f32 *m)
 {
-    (mat3_turn_z)(angle, MAT(m));
+    mat3_turn_z(angle, MAT(m));
 }
 
 static void m_rows_rotate_y(f32 angle, f32 *m)
 {
-    (mat3_rows_rotate_y)(angle, MAT(m));
+    mat3_rows_rotate_y(angle, MAT(m));
 }
 
 static void m_scale_rows(f32 *m, f32 sx, f32 sy, f32 sz)
 {
-    (mat3_scale_rows)(CMAT(m), MAT(m), sx, sy, sz);
+    mat3_scale_rows(CMAT(m), MAT(m), sx, sy, sz);
 }
 
 static void tf_gfx_wait(void)
@@ -135,7 +119,7 @@ static void update_blit(Blit *b)
 
 static void remove_blit(Blit *blit)
 {
-    (RemoveBlit)(blit);
+    RemoveBlit(blit);
 }
 
 /* the vertex and the display list command at element i of a block (16 and 8 bytes apart) */
@@ -177,7 +161,7 @@ static void name_object_release(void)
     s32 h = fe_ovl.track_select_name_object;
 
     if (h != -1) {
-        (scene_node_release_one)((s16)h);
+        scene_node_release_one((s16)h);
         fe_ovl.track_select_name_object = -1;
     }
 }
@@ -588,17 +572,17 @@ static void row_text_set(u32 handle, const u8 *name)
 
 static void row_node_hide(u32 handle)
 {
-    (scene_node_hide)((s32)handle, 0, 0xF);
+    scene_node_hide((s32)handle, 0, 0xF);
 }
 
 static void row_node_show(u32 handle)
 {
-    (scene_node_show)((s32)handle, 0, 0xF);
+    scene_node_show((s32)handle, 0, 0xF);
 }
 
 static void row_node_colour(u32 handle, u32 *colour)
 {
-    (scene_node_color_set)((s16)handle, colour);
+    scene_node_color_set((s16)handle, colour);
 }
 
 /* the speed a position follows its target at: 6 x the distance, but at least 180 x scale and at most 540 x scale (kept when already faster); the clamps as the original's compares */
@@ -906,6 +890,4 @@ void fe_track_frame(void)
 
         track_camera_y = y + (((camera_y - 5.0f) - y) / 10.0f) * step;
     }
-    /* the sky transform, built in the original's frame and not used afterwards */
-    (void)0;
 }

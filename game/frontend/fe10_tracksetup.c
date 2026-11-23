@@ -14,46 +14,32 @@
  * spec; the scene-node, matrix, resource, road and profile callees are called directly on typed pointers. A venue model's display list and vertex block are host buffers (block_new) registered at the N64 address the game heap handed out; the model level (the loader's NlModel level 0) is
  * saved to track_level_saves and replaced by track_venue_dl[venue] (tex, flags and distance cleared, the new display list and vertex block). The outline of a track is a ribbon of one quad per path
  * segment (build_ribbon): the corner arithmetic keeps the float operations and their order of the original. The names of the overlay's tuning values (track_setup_values) are proposals.
- * The set-up frame's word at +4 (a residue the draw code read as an uninitialised stack slot) is not written: the draw code's end state takes it as 0, which is what the original left there.
- */
-#include "runtime/pp_rt.h"
-#include <stdlib.h>
-#include <string.h>
-#include <math.h>
-#include "native/types.h"
-#include "native/nat.h"
+ *  */
 #include "native/nat_bounds.h"
-#include "native/nat_stage.h"
 #include "native/nat_profile_blk.h"
 #include "native/nat_track_b6.h"
 #include "native/loaders/nl_objs.h"
 #include "modes/modes.h"
 
-s32 fe_track_venue_ok(s32 venue);
-s32 fe_track_row_ok(s32 k);
-void fe_track_screen_objects(void);
-void fe_track_venue_models(void);
-void fe_track_setup(void);
-
 extern s32 pp_unl_any_track(s32 idx);                                         /* unlocks/unl_any_track.c */
 extern s16 gate_road_cross_find(const RoadPointV *points, s32 count, s16 gate_index);   /* track/gate_road_cross_find.c */
 extern s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, void *arena);   /* boot/boot_spine.c */
 extern u32 pp_res_slot_data_get(s32 index);                                   /* memory/res_slot_data_get.c */
-extern void (res_slot_release)(s32 i);                                        /* race/res_slot_release.c */
+extern void res_slot_release(s32 i);                                        /* race/res_slot_release.c */
 extern void pp_gate_table_load(void);                                         /* audio/gate_table_load.c */
 extern void pp_road_data_load(void);                                          /* audio/road_data_load.c */
 extern s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);   /* frontend/res_record_find_by_name.c */
 extern s32 pp_sign_extend_call(s32 id, Xform *object, s32 index, u32 flags);  /* math/sign_extend_call.c */
 extern void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);   /* hud/MBOX_FindTexture_Err.c */
 extern void pp_scene_node_tex_set(s16 node_index, NlTexture *tex, s32 word);  /* render/scene_node_tex_set.c */
-extern void (scene_node_color_set)(s16 index, const u32 *color);              /* render/scene_node_color_set.c */
-extern void (mat3_scale)(const f32 (*src)[3], f32 (*dst)[3], f32 scale);      /* math/mat3_scale.c */
-extern void (mat3_tilt_x)(f32 angle, f32 (*uv)[3]);                           /* math/mat3_tilt_x.c */
-extern void (mat3_turn_z)(f32 angle, f32 (*uv)[3]);                           /* math/mat3_turn_z.c */
+extern void scene_node_color_set(s16 index, const u32 *color);              /* render/scene_node_color_set.c */
+extern void mat3_scale(const f32 (*src)[3], f32 (*dst)[3], f32 scale);      /* math/mat3_scale.c */
+extern void mat3_tilt_x(f32 angle, f32 (*uv)[3]);                           /* math/mat3_tilt_x.c */
+extern void mat3_turn_z(f32 angle, f32 (*uv)[3]);                           /* math/mat3_turn_z.c */
 extern void pp_view_records_reset_all(void);                                  /* objects/view_records_reset_all.c */
 extern void pp_view_records_update(void);                                     /* objects/view_records_update.c */
 extern void pp_view_record_reset(s16 arg0);                                   /* objects/view_record_reset.c */
-extern void (controller_and_player_input_clear)(void);                        /* objects/controller_and_player_input_clear.c */
+extern void controller_and_player_input_clear(void);                        /* objects/controller_and_player_input_clear.c */
 extern void pp_view_frame_quads_create(void);                                 /* objects/view_frame_quads_create.c */
 extern Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const void *table, s16 nblits);   /* hud/NewMultiBlit.c (table: BlitDescriptor records) */
 extern u32 pp_heap_alloc(Heap *heap, u32 size);                               /* memory/heap_alloc.c */
@@ -98,17 +84,17 @@ static const f32 identity_matrix[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f
 
 static void m_scale(const f32 *src, f32 *dst, f32 scale)
 {
-    (mat3_scale)(CMAT(src), MAT(dst), scale);
+    mat3_scale(CMAT(src), MAT(dst), scale);
 }
 
 static void m_tilt_x(f32 angle, f32 *m)
 {
-    (mat3_tilt_x)(angle, MAT(m));
+    mat3_tilt_x(angle, MAT(m));
 }
 
 static void m_turn_z(f32 angle, f32 *m)
 {
-    (mat3_turn_z)(angle, MAT(m));
+    mat3_turn_z(angle, MAT(m));
 }
 
 static void m_identity(f32 *m)
@@ -166,7 +152,7 @@ static void node_text_set(u32 handle, const u8 *name)
 
 static void node_colour_set(u32 handle, u32 *colour)
 {
-    (scene_node_color_set)((s16)handle, colour);
+    scene_node_color_set((s16)handle, colour);
 }
 
 /* 0 when the venue is not offered or not unlocked; else whether the venue is in the game mode's range (stunt 14..17, 18 alone, battle 6..13, race 0..5) */
@@ -690,7 +676,7 @@ void fe_track_venue_models(void)
                     if ((s32)NAT_AT(fe_ovl_track_venues, v).handle == -1)
                         venue_object_make(v, record, 1.0f, track_setup_values[VALUE_VENUE_TILT], track_race_pos);
                     if (track_venue_resource != -1) {
-                        (res_slot_release)(track_venue_resource);
+                        res_slot_release(track_venue_resource);
                         v = track_index;
                     }
                     track_venue_resource = -1;
@@ -909,7 +895,7 @@ void fe_track_setup(void)
     }
     pp_view_record_reset(1);
     pp_view_records_update();
-    (controller_and_player_input_clear)();
+    controller_and_player_input_clear();
     fe_ovl.track_select_set_up = 1;
     v = track_index;
     fe_menu_state.track_select_shown_venue = 0xFFFFFFFFu;

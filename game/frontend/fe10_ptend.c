@@ -1,8 +1,8 @@
 /*
  * fe10_ptend — end-of-race screens.
  *
- * pause_msg_box_update (0x800B438C) is the message box; highscore_name_entry_draw draws the high-score name entry; results_stunts_table_draw and results_standings_battle_draw draw the stunt and battle
- * results tables. They share the text lock helper (osRecvMesg on the display lock, set the font, osSendMesg) and the results background box.
+ * pause_msg_box_update is the message box; highscore_name_entry_draw draws the high-score name entry; results_stunts_table_draw and results_standings_battle_draw draw the stunt and battle
+ * results tables. They share the text lock helper (take the display lock, set the font, release it) and the results background box.
  *
  * ROM: 0x800B438C (552 bytes)  pause_msg_box_update
  * ROM: 0x80104704  highscore_name_entry_draw
@@ -12,18 +12,14 @@
  * Native: the state is the model's own: the players' profile chain (players[i].profile->object->name), the stunt score records, the finish order of the cars (finish_order),
  * the results box rectangles, the name entry cursors and letters. The strings of the language tables are typed pointers (nat_str_entry). The text and box callees are called directly; the
  * message box handle stays the id ui_box_create answers. The text is formatted by pp_text_sprintf, called directly with a typed argument list and the format as a C string (FMT_*); the
- * buffers are native local arrays. highscore_entry_anim (0x80104A58) is not a function of its own: its instructions are the tail of highscore_name_entry_draw, the letter grid and
+ * buffers are native local arrays. highscore_entry_anim is not a function of its own: its instructions are the tail of highscore_name_entry_draw, the letter grid and
  * the three keys at the end of hs_entry_draw.
  */
-#include "runtime/pp_rt.h"
-#include <string.h>
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_host.h"
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"
-#include "native/nat_stage.h"
 #include "render/rdl_text.h"
+
 void pp_ui_box_move_record(const UiBox *box, s32 x1, s32 y1, s32 x2, s32 y2);    /* frontend/ui_box_move.c */
 UiBox *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
 
@@ -36,11 +32,6 @@ s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
 void pp_text_draw(s16 x, s16 y, const u8 *object);
 void pp_text_ellipsize_to_width(u8 *dst, const u8 *src, s16 maxWidth);
 void pp_results_cell_box_draw(s32 x, s32 width, const u8 *color, s32 y, s32 height);
-
-void msg_box_draw(void);
-void hs_entry_draw(s32 p);
-void stunt_results_draw(void);
-void battle_results_draw(void);
 
 /* one argument of the text printer's argument list */
 #define RDL_I(v) { 'i', { .i = (s32)(v) } }
@@ -146,7 +137,7 @@ void msg_box_draw(void)
 }
 
 /* ---- 0x80104704 ------------------------------------------------------------------------------ */
-/* the screen position of player p's name entry: the box record of the entry group, y at +2 and x at +8 */
+/* the screen position of player p's name entry: the box record of the entry group (its y and x) */
 static const ResultsBox *entry_box(s32 p) { return &NAT_AT(results_player_boxes, 4 * (s32)nplayers + p - 4); }
 
 /* centred text: x - (width >> 1) */
