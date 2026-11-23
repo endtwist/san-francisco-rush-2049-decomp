@@ -9,12 +9,11 @@
  *
  * ROM: 0x800DD4AC (2552 bytes)
  * Native: the slots are prompt_boxes[player * 2 + slot] (PromptBox: the pressed word at +32 and the held word at +36 are the two pad words the function
- * copies in); the three flag arguments are `s8 *` to the caller's bytes (the thunk reads them into locals and writes the changed ones back) and the poll
- * argument is a function pointer (the thunk makes it a call of the address the caller passed); the 1,768-byte frame is a local byte array whose string
- * buffers the text callees fill (nat_frame_local gives the harness the address its slot had); the language strings are entries of the language tables
- * (lang_text.strs / .strings / .header, nat_str.h), the joiners and the title format arrays of the main segment's data; the text, sound, input and prompt-box callees
- * are called directly (under the harness NAT_CALL replays the recorded registry call with the N64 operands); sprintf and the queue lock (libultra messages) have no native
- * function and stay registry calls. A player outside the four is a fault (NAT_AT).
+ * copies in); the three flag arguments are `s8 *` to the caller's bytes and the poll argument is a function pointer (NULL: none); the 1,768-byte frame is a
+ * local byte array whose string buffers the text callees fill (nat_frame_local gives the harness the address its slot had); the language strings are entries
+ * of the language tables (lang_text.strs / .strings / .header, nat_str.h), the joiners and the title format arrays of the main segment's data; the text, sound,
+ * input and prompt-box callees and sprintf (nat_sprintf) are direct calls. The queue lock is the font lock (nat_lock_take). A player outside the four is a
+ * fault (NAT_AT).
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -37,8 +36,6 @@ extern void pp_prompt_box_title_two_options_draw(s32 flag, s32 row, s32 col, con
 
 #define FRAME 1768u
 
-/* the address a string pointer has in the original (the replay of a recorded call passes it) */
-#define N(p) nat_map_n64(p)
 #define STRS(off) nat_str_entry(lang_text.strs, (off))
 #define MENU(idx) nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, (idx)) * 4u)
 #define MENU_NEXT(idx) nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, (idx)) * 4u + 4u)
@@ -289,11 +286,4 @@ void pp_prompt_box_update(s32 player, s8 *flag_a, s8 *flag_b, s8 *done, NatPromp
         *flag_b = slot->unk_2;
         players_apply(slot);
     }
-}
-
-/* the poll callback of the caller: a computed call of the address it passed (an overlay routine, no arguments, an integer result) */
-static u32 poll_target;
-static s32 poll_call(void)
-{
-    return (s32)pp_call_i(poll_target, "", "indirect", 0);
 }

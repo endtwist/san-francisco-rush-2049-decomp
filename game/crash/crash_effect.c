@@ -17,8 +17,9 @@
  * Native: slot is an index, the car's records are cars[slot] (Car) and game_car[slot] (CarData), an entity is an EffectEntity of the pool
  * (entity_pool) and its scene node a ModelRec of models[]; vec points at three floats of the caller (type 6 and 7) and is NULL for the
  * other types. The first-particle flag, the previous trail point, the direction to it and the running position are locals of the loop (the
- * unconverted port kept them in its 0x2D8-byte frame). obj_pool_alloc, the scene node functions and car_wheel_fx_spawn are called through
- * the registry with N64 operands; the direction handed to vec3_normalize is the converted function's local (nat_stage.h).
+ * unconverted port kept them in its 0x2D8-byte frame). obj_pool_alloc (on the pool header cast to PoolHdr: EntityPool has its member order), the
+ * scene node functions and car_wheel_fx_spawn are direct calls: a scene node takes the entity's matrix and a texture record by pointer; the
+ * direction handed to vec3_normalize is the converted function's local.
  * The per-wheel arrays of the car records are runs of scalar members, checked below.
  */
 #include <stddef.h>
@@ -28,6 +29,8 @@
 #include "native/nat_args.h"
 #include "native/nat_bounds.h"
 #include "native/nat_idx.h"
+#include "native/nat_pool.h"
+#include "native/loaders/nl_objs.h"
 #include "native/nat_stage.h"
 #include "rom_calls.h"
 #include "crash/crash.h"
@@ -35,16 +38,20 @@
 void scene_node_hide(s32 node, s32 mode, u32 views);
 #undef scene_node_show
 void scene_node_show(s32 node, s32 mode, u32 views);
-s32 scene_node_create(s32 id, u32 object, s16 parent, s32 flags);
+s32 scene_node_create(s32 id, void *object, s16 parent, s32 flags);
 void pp_car_wheel_fx_spawn(s16 idx, u32 type);
-void pp_scene_node_tex_set(s16 node_index, s32 value, s32 word);
+void pp_scene_node_tex_set(s16 node_index, const NlTexture *texture, s32 word);
+PoolNode *pp_obj_pool_alloc(PoolHdr *pool);   /* objects/obj_pool_alloc.c */
 
 #undef crash_effect_spawn
 
 f32 pp_vec3_normalize(f32 *v);
 
-#define FRAME_SIZE 0x2D8
-#define FRAME_DIR NAT_FRAME_ADDR(FRAME_SIZE, 0x2B8)
+_Static_assert(offsetof(EntityPool, doubly) == offsetof(PoolHdr, doubly) && offsetof(EntityPool, count) == offsetof(PoolHdr, count) &&
+               offsetof(EntityPool, size) == offsetof(PoolHdr, size) && offsetof(EntityPool, mem) == offsetof(PoolHdr, mem) &&
+               offsetof(EntityPool, active) == offsetof(PoolHdr, active) && offsetof(EntityPool, free) == offsetof(PoolHdr, free) &&
+               sizeof(EntityPool) == sizeof(PoolHdr), "EntityPool is a PoolHdr");
+_Static_assert(offsetof(EffectEntity, next) == offsetof(PoolNode, prev), "EffectEntity starts with the pool link");
 
 #define HALFWORD_RUN(first, last, n) (offsetof(Car, last) == offsetof(Car, first) + sizeof(u16) * ((n) - 1))
 _Static_assert(offsetof(Car, sviscode_3) == offsetof(Car, sviscode) + 3 * sizeof(u16) && offsetof(Car, roadboost) == offsetof(Car, sviscode) + 4 * sizeof(u16) &&
@@ -195,19 +202,17 @@ void crash_effect_spawn(s32 slot_w, u32 type, s32 alt, const f32 *vec)
         f32 y = 0.0f;
         f32 z = 0.0f;
         EffectEntity *ent;
-        u32 node;
         s32 m;
 
-        node = obj_pool_alloc(nat_map_n64(&entity_pool));
-        if (node == 0)
+        ent = (EffectEntity *)pp_obj_pool_alloc((PoolHdr *)&entity_pool);
+        if (ent == NULL)
             return;
-        ent = (EffectEntity *)nat_ptr(node);
         ent->flags = type << 17;
         ent->car = (s16)slot;
         ent->timer = unk_80123960;
         if (type == 5) {
             ent->frame = -1;
-            m = scene_node_create(NAT_AT(texframes, 204).tex_id_0, nat_map_n64(&ent->matrix[0]), (u32)-1, 5u << 16 | 0x2000u);
+            m = scene_node_create(NAT_AT(texframes, 204).tex_id_0, &ent->matrix[0], (u32)-1, 5u << 16 | 0x2000u);
             ent_handle_set(ent, m);
             NAT_AT(models, m).scaleB = unk_80123964;
         } else {
@@ -215,12 +220,12 @@ void crash_effect_spawn(s32 slot_w, u32 type, s32 alt, const f32 *vec)
 
             if (unk_80156994 == 0 && vn >= 0 && vn < 6) {
                 ent->frame = 0;
-                m = scene_node_create(NAT_AT(texframes, 195).tex_id_0, nat_map_n64(&ent->matrix[0]), (u32)-1, 5u << 16 | 0x2000u);
+                m = scene_node_create(NAT_AT(texframes, 195).tex_id_0, &ent->matrix[0], (u32)-1, 5u << 16 | 0x2000u);
             } else {
                 f32 r = rf(rng()) * 8.0f;
 
                 ent->frame = (s16)(s32)(r / k32768);
-                m = scene_node_create(NAT_AT(texframes, 196 + (s32)ent->frame).tex_id_0, nat_map_n64(&ent->matrix[0]), (u32)-1, 5u << 16 | 0x2000u);
+                m = scene_node_create(NAT_AT(texframes, 196 + (s32)ent->frame).tex_id_0, &ent->matrix[0], (u32)-1, 5u << 16 | 0x2000u);
             }
             ent_handle_set(ent, m);
         }
@@ -321,14 +326,12 @@ void crash_effect_spawn(s32 slot_w, u32 type, s32 alt, const f32 *vec)
         }
         case 5: {
             u32 h;
-            u32 p;
             f32 ex;
             f32 hh;
 
             NAT_AT(models, ent_handle(ent)).scaleA = unk_80123990;
             h = NAT_AT(arr_8013F380, i);
-            p = (h & 0x3FFu) * 36u + nat_map_n64(NAT_AT(arr_80151AE8, (s32)h >> 10).first);
-            pp_scene_node_tex_set((s32)ent->index, p, (u32)-1);
+            pp_scene_node_tex_set((s32)ent->index, &NAT_AT(arr_80151AE8, (s32)h >> 10).first[h & 0x3FFu], (u32)-1);
             x = rec->pos[0];
             y = rec->pos[1];
             z = rec->pos[2];

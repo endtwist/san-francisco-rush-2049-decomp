@@ -10,45 +10,53 @@
  *
  * ROM: 0x800AF5E0 (176 bytes)
  *
- * Native: the owner is a transform handle (a transform is allocated by xform_alloc, the fixed one is c_identity, the table
- * holds the transforms of the model slots) that is handed to scene_node_create without being looked into, so it stays an opaque
- * handle until scene_node_create is converted and takes the transform itself.
+ * Native: the owner is a transform (Xform): a record of the pool (pp_xform_alloc), the fixed identity transform (the ROM's identity matrix
+ * with a zero position, one record shared by every node that uses it) or the record a table word names (the model keeps the table as address
+ * words of the transforms of the model slots). scene_node_create takes the transform by pointer.
  */
 #include "pp_rt.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
-s32 scene_node_create(s32 id, u32 object, s16 parent, s32 flags);
+s32 scene_node_create(s32 id, void *object, s16 parent, s32 flags);
+Xform *pp_xform_alloc(void);   /* render/xform_alloc.c */
 
 
 s32 scene_node_create_owned(s32 id, s16 layer, s16 parent, s32 flags, s16 row, s16 col, s32 dynamic);
 
-/* Entry `index` of the table of owners, 4 rows of 12 transform handles. The model keeps column 0 of each row in arr_803B9AA0 and
- * columns 1..11 in the arrays of unk_803B9A8E that overlap the table. */
-static u32 owner_table(s32 index)
+/* the fixed owner: the identity matrix and a zero position (the ROM's table at 0x8011418C) */
+static Xform identity_xform = { { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f, 0.0f };
+
+/* Entry `index` of the table of owners, 4 rows of 12 transforms. The model keeps column 0 of each row in arr_803B9AA0 and
+ * columns 1..11 in the arrays of unk_803B9A8E that overlap the table; an entry is the address word of its transform. */
+static Xform *owner_table(s32 index)
 {
     s32 r = NAT_IDX(index, 48) / 12;
     s32 c = index % 12;
+    u32 word;
+
     if (c == 0) {
-        return arr_803B9AA0[r].unk_0;
+        word = arr_803B9AA0[r].unk_0;
+    } else {
+        switch (r) {
+        case 0: word = (u32)unk_803B9A8E.unk_16[c - 1]; break;
+        case 1: word = (u32)unk_803B9A8E.unk_46[c - 1]; break;
+        case 2: word = (u32)unk_803B9A8E.unk_76[c - 1]; break;
+        default: word = (u32)unk_803B9A8E.unk_A6[c - 1]; break;
+        }
     }
-    switch (r) {
-    case 0: return (u32)unk_803B9A8E.unk_16[c - 1];
-    case 1: return (u32)unk_803B9A8E.unk_46[c - 1];
-    case 2: return (u32)unk_803B9A8E.unk_76[c - 1];
-    default: return (u32)unk_803B9A8E.unk_A6[c - 1];
-    }
+    return (Xform *)nat_map_host(word);
 }
 
 /* scene_node_create_owned @ 0x800AF5E0 */
 s32 scene_node_create_owned(s32 id, s16 layer, s16 parent, s32 flags, s16 row, s16 col, s32 dynamic)
 {
-    u32 owner;
+    Xform *owner;
     if (dynamic != 0) {
-        owner = xform_alloc();
+        owner = pp_xform_alloc();
     } else if (col == -1) {
-        owner = nat_map_n64(&c_identity[0]);
+        owner = &identity_xform;
         flags = flags | 128;
     } else {
         owner = owner_table((row / 13) * 12 + col);

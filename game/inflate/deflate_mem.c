@@ -12,7 +12,7 @@
  *
  * Native: the stream is a z_stream_s local (the state's `strm` points at it for the call), the state is the heap record internal_state
  * of the first heap_alloc, and the window, prev (halfwords), head (halfwords) and the shared symbol / pending buffer are host arrays that
- * stand for the payload of the other four heap blocks (heap_alloc, heap_free and the lock stay calls with the block's N64 address; the
+ * stand for the payload of the other four heap blocks (heap_alloc stays a call that answers the block's N64 address, heap_free_locked takes the payload; the
  * address map knows each array as a byte run). The buffer is one array as in zlib: pending_buf is its start, d_buf (halfwords) starts
  * lit_bufsize bytes in and l_buf 3 * lit_bufsize bytes in. The window size, the hash size and the symbol buffer size follow windowBits and
  * memLevel (a size beyond the 8 MB heap, a level outside the config table, a block the heap cannot give is a fault: the original wrote
@@ -36,12 +36,10 @@
 #include "deflate_thunk.h"
 #include "rom_calls.h"
 u32 pp_heap_alloc(Heap *heap, u32 size);
-void heap_free(u32 address, s32 tag);
+void pp_heap_free_locked(void *block);   /* memory/heap_free_locked.c: heap_free under the heap lock (the block's payload) */
 
 void _tr_init(internal_state *s);
 s32 deflate_slow(internal_state *s);
-static void pp_heap_free_locked(u32 address);
-static void pp_mem_free(u32 address);
 static void pp_zcfree(void *ptr);
 u32 pp_deflate_mem(const u8 *next_in, u32 avail_in, u8 *next_out, u32 avail_out, s32 level, s32 windowBits, s32 memLevel);
 
@@ -63,30 +61,13 @@ static internal_state *dm_state;   /* harness only: the record the thunk fixes u
 static void dm_image_load(DmRun *run);
 static void dm_release(DmRun *run);
 
-/* heap_free_locked: calls heap_free while holding the heap lock (message
- * queue at 0x80152770). */
-static
-void pp_heap_free_locked(u32 address)
-{
-    nat_heap_lock_take();
-    heap_free(address, 0);
-    nat_heap_lock_give();
-}
-
-/* mem_free: releases a block through heap_free_locked. */
-static
-void pp_mem_free(u32 address)
-{
-    pp_heap_free_locked(address);
-}
-
-/* zcfree: zlib's free callback; releases the block with mem_free (a buffer's host array goes with it). */
+/* zcfree: zlib's free callback; releases the block with heap_free_locked (a buffer's host array goes with it). */
 static
 void pp_zcfree(void *ptr)
 {
     int i;
 
-    pp_mem_free(nat_map_n64(ptr));
+    pp_heap_free_locked(ptr);
     for (i = 0; i < DM_MAX_RUNS; i++) {
         if (dm_run[i].host == ptr) {
             dm_release(&dm_run[i]);
