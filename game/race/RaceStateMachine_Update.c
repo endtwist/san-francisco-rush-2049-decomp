@@ -21,6 +21,7 @@
 #include "native/nat_locks.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
+#include "native/nat_level_obj.h"
 #include "rom_calls.h"
 void pp_menu_input_sound_play(s32 arg0);
 void pp_pak_note_scan(u32 a0, u32 a1);
@@ -115,7 +116,7 @@ void pp_RaceStateMachine_Update(void)
         pp_snd_master_volume_queue(0.0f, unk_801242A8, 1, 0);
         pp_snd_listeners_free();
         pp_players_frame_update();
-        for (obj = level_obj_pool.active; obj != NULL; obj = obj->next) {
+        for (obj = level_object_of(level_obj_pool.active); obj != NULL; obj = level_object_of(obj->next)) {
             obj->state = 2;
             obj->handle = -1;
         }
