@@ -18,8 +18,6 @@
 #include "native/nat_thunk.h"
 #include "rom_calls.h"
 
-void pp_voice_position_set(s32 h, const f32 *p, s32 unused, f32 a, f32 b);
-
 /* The live node of a handle, or NULL (the same lookup as snd_handle_lookup.c). */
 static SndNode *snd_node_find(s32 h)
 {
@@ -50,15 +48,3 @@ void pp_voice_position_set(s32 h, const f32 *p, s32 unused, f32 a, f32 b)
     }
     nat_snd_lock_give();
 }
-
-PPRet pp_thunk_voice_position_set(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    f32 p[3];
-    s32 i;
-    for (i = 0; i < 3; i++)
-        p[i] = nt_rdf(a[1].v.i + (u32)i * 4u);
-    pp_voice_position_set((s32)a[0].v.i, p, (s32)a[2].v.i, a[3].v.f, a[4].v.f);
-    return r;
-}
-const PPPortInfo pp_info_voice_position_set = { "voice_position_set", 0x800BF2B8u, "iiiff", 'v', 32, pp_thunk_voice_position_set, 'g' };

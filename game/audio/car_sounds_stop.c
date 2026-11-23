@@ -28,8 +28,6 @@
 void pp_snd_free(s32 h);
 void pp_voice_release(s32 h);
 
-void pp_car_sounds_stop(Car *car);
-
 /* Stops one layer: a positioned voice is released, a sound mode 2 sound is freed; the layer state is reset. */
 static void layer_stop(s32 handle, SndLayerRef state, s32 positioned)
 {
@@ -75,11 +73,3 @@ void pp_car_sounds_stop(Car *car)
         NAT_AT(bog_sound_handle, slot) = -1;
     }
 }
-
-PPRet pp_thunk_car_sounds_stop(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_car_sounds_stop((Car *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_car_sounds_stop = { "car_sounds_stop", 0x800D5524u, "i", 'v', 32, pp_thunk_car_sounds_stop, 'g' };

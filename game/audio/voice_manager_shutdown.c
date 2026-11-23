@@ -21,8 +21,6 @@ void pp_snd_cmd_post_stop_all(void);
 void pp_snd_cmd_post_music_stop(void);
 void pp_heap_free_locked(void *payload);
 
-void voice_manager_shutdown(void);
-
 void voice_manager_shutdown(void)
 {
     s32 slot;
@@ -53,11 +51,3 @@ void voice_manager_shutdown(void)
     pp_heap_free_locked(snd_priority_tree.nodes);
     pp_heap_free_locked(events.pool);
 }
-
-PPRet pp_thunk_voice_manager_shutdown(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    voice_manager_shutdown();
-    return r;
-}
-const PPPortInfo pp_info_voice_manager_shutdown = { "voice_manager_shutdown", 0x800C8918u, "", 'v', 32, pp_thunk_voice_manager_shutdown, 'g' };

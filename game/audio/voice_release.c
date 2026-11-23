@@ -17,7 +17,6 @@
 #include "native/nat.h"
 #include "native/nat_host.h"
 
-void pp_voice_release(s32 h);
 void pp_snd_free(s32 h);                           /* audio/snd_free.c */
 SndNode *pp_snd_handle_lookup(s32 h);   /* audio/snd_handle_lookup.c */
 
@@ -33,11 +32,3 @@ void pp_voice_release(s32 h)
     nat_snd_lock_give();
     pp_snd_free(h);
 }
-
-PPRet pp_thunk_voice_release(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_voice_release((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_voice_release = { "voice_release", 0x800BF024u, "i", 'v', 32, pp_thunk_voice_release, 'g' };

@@ -28,8 +28,6 @@ void scene_node_show(s32 node, s32 mode, u32 views);
 u16 car_model_texture_get(s16 car, u8 part);
 void pp_scene_node_tex_set(s16 node_index, NlTexture *tex, s32 word);
 
-void pp_car_model_appearance_set(s16 player, u8 mode, s32 apply);
-
 #define GAME_THREAD boot_game_thread()   /* the OSThread of the game loop, which reads these flag words */
 #define CAR_DETAIL_MODEL_ID texframes[156].res_id   /* car_models.detail_model_id */
 
@@ -100,11 +98,3 @@ void pp_car_model_appearance_set(s16 player, u8 mode, s32 apply)
         }
     }
 }
-
-PPRet pp_thunk_car_model_appearance_set(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_car_model_appearance_set((s16)a[0].v.i, (u8)a[1].v.i, (s32)a[2].v.i);
-    return r;
-}
-const PPPortInfo pp_info_car_model_appearance_set = { "car_model_appearance_set", 0x800B200Cu, "iii", 'v', 32, pp_thunk_car_model_appearance_set, 'g' };

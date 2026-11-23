@@ -22,8 +22,6 @@
 #include "rom_calls.h"
 SndCmdSlot * pp_snd_cmd_alloc(void);
 
-u32 pp_snd_start_cmd(u32 index, u32 other, u32 value, u8 mode, f32 x, f32 y, f32 z);
-
 u32 pp_snd_start_cmd(u32 index, u32 other, u32 value, u8 mode, f32 x, f32 y, f32 z)
 {
     SndCmdSlot *object;
@@ -51,11 +49,3 @@ u32 pp_snd_start_cmd(u32 index, u32 other, u32 value, u8 mode, f32 x, f32 y, f32
     nat_snd_cmd_send(object);
     return result;
 }
-
-PPRet pp_thunk_snd_start_cmd(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_snd_start_cmd(a[0].v.i, a[1].v.i, a[2].v.i, (u8)a[3].v.i, a[4].v.f, a[5].v.f, a[6].v.f);
-    return r;
-}
-const PPPortInfo pp_info_snd_start_cmd = { "snd_start_cmd", 0x800D5C90u, "iiiifff", 'i', 32, pp_thunk_snd_start_cmd, 'g' };

@@ -33,9 +33,6 @@ void pp_tree_walk(s32 arg0, SndPriorityNode *n, s32 *count, TreeWalkFn fn);
 void pp_snd_voice_rank_apply(SndPriorityNode *v, s32 dist);
 void pp_tree_insert(SndPriorityTree *t, SndPriorityNode **pp, SndPriorityNode *n);   /* memory/tree_insert.c */
 
-
-void pp_sound_frame_update(void);
-
 /* Gives the sound its priority and files it in the priority tree: the next free 12-byte entry of the tree's array takes the sound. */
 static void sound_tree_insert(SndNode *effect)
 {
@@ -105,11 +102,3 @@ void pp_sound_frame_update(void)
     pp_voices_update();
     nat_snd_lock_give();
 }
-
-PPRet pp_thunk_sound_frame_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_sound_frame_update();
-    return r;
-}
-const PPPortInfo pp_info_sound_frame_update = { "sound_frame_update", 0x80098FB8u, "", 'v', 32, pp_thunk_sound_frame_update, 'o' };

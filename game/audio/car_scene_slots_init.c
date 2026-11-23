@@ -36,7 +36,6 @@
 #include "native/nat_bounds.h"
 #include "render/car_native.h"
 
-void pp_car_scene_slots_init(s16 slot);
 void pp_car_slot_nodes_init(s16 slot);     /* save/car_slot_nodes_init.c */
 void car_part_slots_init(s16 slot);        /* render/car_part_slots_init.c */
 void battle_hud_attach(s32 player);        /* battle/battle_hud_attach.c (the battle overlay) */
@@ -83,11 +82,3 @@ void pp_car_scene_slots_init(s16 slot)
         i++;
     } while (i < 4);
 }
-
-PPRet pp_thunk_car_scene_slots_init(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_car_scene_slots_init((s16)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_car_scene_slots_init = { "car_scene_slots_init", 0x800B0C48u, "i", 'v', 32, pp_thunk_car_scene_slots_init, 'g' };

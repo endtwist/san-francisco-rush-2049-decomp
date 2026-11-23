@@ -16,8 +16,6 @@
 void pp_voices_stop_all(void);
 void heap_free(void *payload, s32 tag);
 
-void pp_voices_shutdown(void);
-
 /* frees a heap block (its payload) with the heap lock held */
 static void heap_free_with_lock(void *payload)
 {
@@ -38,11 +36,3 @@ void pp_voices_shutdown(void)
     heap_free_with_lock(snd_voices.table);
     heap_free_with_lock(voice_req.pool);
 }
-
-PPRet pp_thunk_voices_shutdown(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_voices_shutdown();
-    return r;
-}
-const PPPortInfo pp_info_voices_shutdown = { "voices_shutdown", 0x800A4B6Cu, "", 'v', 32, pp_thunk_voices_shutdown, 'g' };

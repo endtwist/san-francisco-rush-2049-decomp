@@ -29,7 +29,6 @@
 
 _Static_assert(sizeof(CarModelBuf) == 512, "CarModelBuf is the 256-colour palette");
 
-void pp_car_paint_palette_build(s16 index, s16 palette, u8 first, u8 second, u8 third);
 u32 pp_heap_alloc(Heap *heap, u32 size);                               /* memory/heap_alloc.c */
 void pp_heap_free_locked(void *payload);                                 /* memory/heap_free_locked.c */
 void *pp_res_palette_find(const char *name, u16 *out, s8 lo, s8 hi);   /* audio/res_palette_find.c */
@@ -135,11 +134,3 @@ void pp_car_paint_palette_build(s16 index, s16 palette, u8 first, u8 second, u8 
     NAT_AT(models, (s16)NAT_AT(car_part_slots, index).model_nodes[0]).pal = (NlPalette *)slot;
     NAT_AT(models, (s16)NAT_AT(car_part_slots, index).companion_node_a).pal = (NlPalette *)slot;
 }
-
-PPRet pp_thunk_car_paint_palette_build(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_car_paint_palette_build((s16)a[0].v.i, (s16)a[1].v.i, (u8)a[2].v.i, (u8)a[3].v.i, (u8)a[4].v.i);
-    return r;
-}
-const PPPortInfo pp_info_car_paint_palette_build = { "car_paint_palette_build", 0x800B10D4u, "iiiii", 'v', 32, pp_thunk_car_paint_palette_build, 'g' };

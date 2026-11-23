@@ -13,8 +13,6 @@
 #include "rom_calls.h"
 void pp_UpdateBlit(Blit *spr);
 
-s32 pp_blit_controllers_present_update(Blit *spr);
-
 s32 pp_blit_controllers_present_update(Blit *spr)
 {
     s32 i;
@@ -30,11 +28,3 @@ s32 pp_blit_controllers_present_update(Blit *spr)
     }
     return 1;
 }
-
-PPRet pp_thunk_blit_controllers_present_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)pp_blit_controllers_present_update((Blit *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_blit_controllers_present_update = { "blit_controllers_present_update", 0x80094FE8u, "i", 'i', 32, pp_thunk_blit_controllers_present_update, 'g' };

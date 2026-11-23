@@ -20,7 +20,6 @@
 #include "rom_calls.h"
 s32 pp_voice_is_active(s32 id);
 
-s32 pp_voice_is_playing(s32 h);
 static s32 pp_voice_playing_check(s32 h);
 
 /* The live node of a handle, or NULL (the same lookup as snd_handle_lookup.c). */
@@ -47,14 +46,6 @@ s32 pp_voice_is_playing(s32 h)
     nat_snd_lock_give();
     return pp_voice_playing_check(h);
 }
-
-PPRet pp_thunk_voice_is_playing(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_voice_is_playing((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_voice_is_playing = { "voice_is_playing", 0x800BF148u, "i", 'i', 32, pp_thunk_voice_is_playing, 'g' };
 
 static s32 pp_voice_playing_check(s32 h)
 {

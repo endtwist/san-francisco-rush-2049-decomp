@@ -20,7 +20,6 @@
 #include "native/nat_queues.h"
 void pp_snd_pre_nmi(void);
 
-void pp_audio_thread_main(void *arg);
 void pp_snd_audio_frame(void);
 
 static void controller_rumble_thunk(void)
@@ -56,11 +55,3 @@ void pp_audio_thread_main(void *arg)
         }
     }
 }
-
-PPRet pp_thunk_audio_thread_main(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_audio_thread_main(NULL);
-    return r;
-}
-const PPPortInfo pp_info_audio_thread_main = { "audio_thread_main", 0x8008AA40u, "i", 'v', 32, pp_thunk_audio_thread_main, 'o' };

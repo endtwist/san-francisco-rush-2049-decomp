@@ -23,7 +23,6 @@
 #include "native/nat_sndnode.h"
 #include "rom_calls.h"
 
-s32 pp_voice_play_3d(const f32 *pos, u32 a1, f32 volume, f32 a3, f32 x, f32 y, u32 index, u32 other, u32 value, u8 mode);
 VoiceEntity *pp_voice_entity_alloc(void);   /* audio/voice_entity_alloc.c */
 SndCmdSlot *pp_snd_cmd_alloc(void);         /* audio/snd_cmd_alloc.c */
 
@@ -79,18 +78,3 @@ s32 pp_voice_play_3d(const f32 *pos, u32 a1, f32 volume, f32 a3, f32 x, f32 y, u
     nat_snd_lock_give();
     return (s32)result;
 }
-
-PPRet pp_thunk_voice_play_3d(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    {
-        f32 pos[3];
-
-        pos[0] = nt_rdf(a[0].v.i);
-        pos[1] = nt_rdf(a[0].v.i + 4);
-        pos[2] = nt_rdf(a[0].v.i + 8);
-        r.i = (u32)pp_voice_play_3d(pos, a[1].v.i, a[2].v.f, a[3].v.f, a[4].v.f, a[5].v.f, a[6].v.i, a[7].v.i, a[8].v.i, (u8)a[9].v.i);
-    }
-    return r;
-}
-const PPPortInfo pp_info_voice_play_3d = { "voice_play_3d", 0x800AED64u, "iiffffiiii", 'i', 32, pp_thunk_voice_play_3d, 'g' };

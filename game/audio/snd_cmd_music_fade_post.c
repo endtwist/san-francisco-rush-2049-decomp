@@ -15,8 +15,6 @@
 #include "rom_calls.h"
 SndCmdSlot * pp_snd_cmd_alloc(void);
 
-void pp_snd_cmd_music_fade_post(s32 arg0);
-
 void pp_snd_cmd_music_fade_post(s32 arg0)
 {
     SndCmdSlot *slot;
@@ -28,11 +26,3 @@ void pp_snd_cmd_music_fade_post(s32 arg0)
     nat_lock_give(NAT_LOCK_SOUND);
     nat_snd_cmd_send(slot);
 }
-
-PPRet pp_thunk_snd_cmd_music_fade_post(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_snd_cmd_music_fade_post((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_snd_cmd_music_fade_post = { "snd_cmd_music_fade_post", 0x800D6E00u, "i", 'v', 32, pp_thunk_snd_cmd_music_fade_post, 'g' };

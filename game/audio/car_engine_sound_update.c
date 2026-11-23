@@ -42,8 +42,6 @@ s32 pp_voice_is_playing(s32 h);
 #define GSTATE_RACE_RUNNING 0x400000u
 
 static void pp_eng_volume(s32 handle, f32 value);
-void pp_car_engine_sound_update(Car *vehicle);
-
 /* Sets the volume of a sound handle under the sound command lock. */
 static void pp_eng_volume(s32 handle, f32 value)
 {
@@ -124,11 +122,3 @@ void pp_car_engine_sound_update(Car *vehicle)
         }
     }
 }
-
-PPRet pp_thunk_car_engine_sound_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_car_engine_sound_update((Car *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_car_engine_sound_update = { "car_engine_sound_update", 0x800E0050u, "i", 'v', 32, pp_thunk_car_engine_sound_update, 'g' };

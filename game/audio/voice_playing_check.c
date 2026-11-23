@@ -17,8 +17,6 @@
 SndNode *pp_snd_handle_lookup(s32 h);
 s32 pp_voice_is_active(s32 id);
 
-s32 pp_voice_playing_check(s32 arg0);
-
 s32 pp_voice_playing_check(s32 arg0)
 {
     s32 result;
@@ -38,11 +36,3 @@ s32 pp_voice_playing_check(s32 arg0)
     nat_snd_lock_give();
     return result;
 }
-
-PPRet pp_thunk_voice_playing_check(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_voice_playing_check((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_voice_playing_check = { "voice_playing_check", 0x800BF0A4u, "i", 'i', 32, pp_thunk_voice_playing_check, 'g' };

@@ -25,8 +25,6 @@
 #include "rom_calls.h"
 SndCmdSlot * pp_snd_cmd_alloc(void);
 
-u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);
-
 u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode)
 {
     SndCmdSlot *object;
@@ -54,11 +52,3 @@ u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode)
     nat_snd_cmd_send(object);
     return result;
 }
-
-PPRet pp_thunk_snd_play(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_snd_play(a[0].v.i, a[1].v.i, a[2].v.i, (u8)a[3].v.i);
-    return r;
-}
-const PPPortInfo pp_info_snd_play = { "snd_play", 0x80092360u, "iiii", 'i', 32, pp_thunk_snd_play, 'g' };

@@ -24,7 +24,6 @@
 #include "native/nat_bounds.h"
 #include "audio/snd_layer.h"
 
-void pp_car_sounds_start(Car *vehicle);
 void pp_impact_state_reset(s16 slot);
 u32 pp_snd_start_cmd(u32 index, u32 other, u32 value, u8 mode, f32 x, f32 y, f32 z);
 s32 pp_voice_play_3d(const f32 *pos, u32 a1, f32 volume, f32 a3, f32 x, f32 y, u32 index, u32 other, u32 value, u8 mode);
@@ -62,11 +61,3 @@ void pp_car_sounds_start(Car *vehicle)
     }
     NAT_AT(sfx_ready, player) = 1;
 }
-
-PPRet pp_thunk_car_sounds_start(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_car_sounds_start((Car *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_car_sounds_start = { "car_sounds_start", 0x800D5E64u, "i", 'v', 32, pp_thunk_car_sounds_start, 'g' };

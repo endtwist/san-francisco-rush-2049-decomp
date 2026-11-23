@@ -19,8 +19,6 @@
 #include "native/nat_road_table.h"
 #include <assert.h>
 
-s32 pp_gate_node_cross_find(s16 who, s16 route);
-
 /* The branch records and their points are heap records behind pointers, not arrays of the native state: element i is made at its N64
  * address (16-byte branches, 6-byte points). */
 static RoadBranch *road_branch_at(s32 index)
@@ -76,12 +74,3 @@ s32 pp_gate_node_cross_find(s16 who, s16 route)
     }
     return -1;
 }
-
-PPRet pp_thunk_gate_node_cross_find(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    nat_road_table();
-    r.i = (u32)pp_gate_node_cross_find((s16)a[0].v.i, (s16)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_gate_node_cross_find = { "gate_node_cross_find", 0x800BA46Cu, "ii", 'i', 32, pp_thunk_gate_node_cross_find, 'g' };

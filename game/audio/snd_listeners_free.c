@@ -20,8 +20,6 @@
 #include "snd_listener.h"
 void pp_node_hook_noop(const void *node);
 
-void pp_snd_listeners_free(void);
-
 NAT_LIST_CHECK(snd_listener_list_t, head, tail);
 NAT_LIST_CHECK(snd_listener_free_list_t, head, tail);
 
@@ -52,11 +50,3 @@ void pp_snd_listeners_free(void)
         players[i].listener = snd_listener_none();
     }
 }
-
-PPRet pp_thunk_snd_listeners_free(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_snd_listeners_free();
-    return r;
-}
-const PPPortInfo pp_info_snd_listeners_free = { "snd_listeners_free", 0x800D5374u, "", 'v', 32, pp_thunk_snd_listeners_free, 'g' };

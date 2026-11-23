@@ -25,8 +25,6 @@
 
 void effect_node_free(EffectNode *node, s32 unlink);
 void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
-void pp_effect_node_texture_anim_step(EffectNode *obj, s16 mode);
-
 /* The model record the node drives is a heap record behind the untyped link: it is made at its N64 address (TexAnimModel, spec). */
 void pp_effect_node_texture_anim_step(EffectNode *obj, s16 mode)
 {
@@ -68,11 +66,3 @@ void pp_effect_node_texture_anim_step(EffectNode *obj, s16 mode)
     }
     effect_node_free(obj, 1);
 }
-
-PPRet pp_thunk_effect_node_texture_anim_step(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_effect_node_texture_anim_step((EffectNode *)nat_obj_at(NAT_SID_EffectNode, a[0].v.i), (s16)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_effect_node_texture_anim_step = { "effect_node_texture_anim_step", 0x80094888u, "ii", 'v', 32, pp_thunk_effect_node_texture_anim_step, 'g' };

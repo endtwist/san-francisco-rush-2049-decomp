@@ -23,7 +23,6 @@
 #include "native/nat.h"
 #include <assert.h>
 
-void pp_car_model_tables_init(s32 for_game);
 void pp_car_model_ids_lookup(s16 slot, s16 car, s8 model);
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);   /* hud/MBOX_FindTexture_Err.c */
 s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);     /* frontend/res_record_find_by_name.c */
@@ -78,11 +77,3 @@ void pp_car_model_tables_init(s32 for_game)
         effect_texture_ids[k] = (u16)id;
     }
 }
-
-PPRet pp_thunk_car_model_tables_init(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_car_model_tables_init((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_car_model_tables_init = { "car_model_tables_init", 0x800B2928u, "i", 'v', 32, pp_thunk_car_model_tables_init, 'g' };

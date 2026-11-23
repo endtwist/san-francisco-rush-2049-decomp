@@ -49,8 +49,6 @@ void pp_pause_panel_setup(s32 kind);
 #define AUDIO_DEBUG_MASK 0x7C03FFFEu   /* the debug flag bits that select the any_edge pad word and the exit to the game state */
 #define AUDIO_TITLE_MASK 0x7C0000u     /* the debug flag bits of the modes that track the controller flag */
 
-void pp_audio_options_input(void);
-
 /* Posts a command block with kind 1 to the sound queue under the command lock. */
 static void sound_cmd_post_kind1(void)
 {
@@ -180,11 +178,3 @@ void pp_audio_options_input(void)
         pp_pause_panel_setup(1);
     }
 }
-
-PPRet pp_thunk_audio_options_input(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_audio_options_input();
-    return r;
-}
-const PPPortInfo pp_info_audio_options_input = { "audio_options_input", 0x800D7634u, "", 'v', 32, pp_thunk_audio_options_input, 'g' };

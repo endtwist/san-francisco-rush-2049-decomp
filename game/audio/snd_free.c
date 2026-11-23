@@ -16,7 +16,6 @@
 #include "native/nat.h"
 #include "native/nat_sndcmd.h"
 
-void pp_snd_free(s32 h);
 SndNode *pp_snd_handle_lookup(s32 h);   /* audio/snd_handle_lookup.c */
 SndCmdSlot *pp_snd_cmd_alloc(void);                /* audio/snd_cmd_alloc.c */
 
@@ -36,11 +35,3 @@ void pp_snd_free(s32 h)
     if (m != NULL)
         nat_snd_cmd_send(m);
 }
-
-PPRet pp_thunk_snd_free(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_snd_free((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_snd_free = { "snd_free", 0x80091C04u, "i", 'v', 32, pp_thunk_snd_free, 'g' };

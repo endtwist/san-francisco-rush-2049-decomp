@@ -14,8 +14,6 @@
 #include "native/nat.h"
 #include "native/nat_str.h"
 
-void pp_movcoll_restore_tag(s32 arg0);
-
 /* The items are heap records behind a pointer word (not an array of the native state): each is made at its N64 address, as are the polygon
  * and the vertex records they overwrite (road data outside the native model). */
 void pp_movcoll_restore_tag(s32 arg0)
@@ -41,11 +39,3 @@ void pp_movcoll_restore_tag(s32 arg0)
         }
     }
 }
-
-PPRet pp_thunk_movcoll_restore_tag(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_movcoll_restore_tag((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_movcoll_restore_tag = { "movcoll_restore_tag", 0x800B2D20u, "i", 'v', 32, pp_thunk_movcoll_restore_tag, 'g' };

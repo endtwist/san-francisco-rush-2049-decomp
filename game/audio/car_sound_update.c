@@ -39,8 +39,6 @@ void pp_car_engine_sound_update(Car *vehicle);
 void rf_car_surface_layers(Car *car);
 u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);
 
-void pp_car_sound_update(Car *model);
-
 static u16 contact_of(const Car *model, s32 i)
 {
     return i < 3 ? model->sviscode[i] : model->sviscode_3;
@@ -152,11 +150,3 @@ void pp_car_sound_update(Car *model)
         model->bog_state = 0;
     }
 }
-
-PPRet pp_thunk_car_sound_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_car_sound_update((Car *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_car_sound_update = { "car_sound_update", 0x800E05F0u, "i", 'v', 32, pp_thunk_car_sound_update, 'g' };

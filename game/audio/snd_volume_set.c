@@ -18,8 +18,6 @@
 #define NAT_COUNT(a) ((s32)(sizeof(a) / sizeof((a)[0])))
 
 static void pp_snd_params_set(s32 h, f32 x, f32 y, f32 z, f32 w);
-void pp_snd_volume_set(s32 h, f32 opacity);
-
 /* The live node of a handle, or NULL (the same lookup as snd_handle_lookup.c). */
 static SndNode *snd_node_find(s32 h)
 {
@@ -73,11 +71,3 @@ void pp_snd_volume_set(s32 h, f32 opacity)
     pp_snd_params_set(h, opacity < 0.0f ? 0.0f : (opacity > 1.0f ? 1.0f : opacity), -2.0f, -2.0f, -2.0f);
     nat_snd_lock_give();
 }
-
-PPRet pp_thunk_snd_volume_set(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_snd_volume_set((s32)a[0].v.i, a[1].v.f);
-    return r;
-}
-const PPPortInfo pp_info_snd_volume_set = { "snd_volume_set", 0x80091E5Cu, "if", 'v', 32, pp_thunk_snd_volume_set, 'g' };

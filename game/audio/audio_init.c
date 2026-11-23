@@ -39,8 +39,6 @@ s32 pp_sndPushGroup(const u8 *groups, u16 identifier, u32 address, const u8 *rec
 void race_load_slots_reset(void);   /* race/race_load_slots_reset.c */
 s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, Heap *arena);   /* boot/boot_spine.c: the resource request, the slot index */
 
-void pp_audio_init(u32 a0, u32 a1, u32 a2);
-
 void pp_dma_thread_main(void *arg);     /* memory/dma_thread_main.c */
 void pp_audio_thread_main(void *arg);   /* audio_thread_main.c */
 
@@ -97,11 +95,3 @@ void pp_audio_init(u32 a0, u32 a1, u32 a2)
     pp_voices_init(a1);
     music.song_handle = -1;
 }
-
-PPRet pp_thunk_audio_init(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pp_audio_init(a[0].v.i, a[1].v.i, a[2].v.i);
-    return r;
-}
-const PPPortInfo pp_info_audio_init = { "audio_init", 0x800A5D34u, "iii", 'v', 32, pp_thunk_audio_init, 'o' };

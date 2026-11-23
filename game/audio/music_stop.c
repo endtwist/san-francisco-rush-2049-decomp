@@ -14,8 +14,6 @@
 void pp_sndSeqStop(u32 identifier);
 s32 pp_sndPopGroup(void);
 void res_slot_release(s32 i);   /* race/res_slot_release.c */
-void pp_music_stop(void);
-
 void pp_music_stop(void)
 {
     if (music.song_handle != -1) {
@@ -26,11 +24,3 @@ void pp_music_stop(void)
         music.song_handle = -1;
     }
 }
-
-PPRet pp_thunk_music_stop(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_music_stop();
-    return r;
-}
-const PPPortInfo pp_info_music_stop = { "music_stop", 0x80096238u, "", 'v', 32, pp_thunk_music_stop, 'g' };

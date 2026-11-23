@@ -70,8 +70,6 @@ void pp_snd_node_requeue_state3(SndNode *n);   /* audio/snd_node_requeue_state3.
 
 static void dispatch(const SndCmdSlot *cmd);
 void musyx_sound_cmd_handle(OSMesg msg);
-void pp_sound_cmd_thread(void *arg);
-
 /* Receives the messages of the sound command queue for ever: a scheduler retrace message runs the frame update, a command block its handler. */
 void pp_sound_cmd_thread(void *arg)
 {
@@ -394,18 +392,3 @@ static void dispatch(const SndCmdSlot *cmd)
         break;
     }
 }
-
-PPRet pp_thunk_sound_cmd_thread(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    /* thunk-side glue (it goes with the switch to native state): the sound a command slot names is a heap record the image import does not make */
-    for (u32 i = 0; i < 128; i++) {
-        SndCmdSlot *slot = &snd_cmd_pool[i];
-
-        if (slot->node != NULL && nat_obj_n64(slot->node) == 0)
-            slot->node = (SndNode *)nat_obj_at(NAT_SID_SndNode, nat_map_n64(slot->node));
-    }
-    pp_sound_cmd_thread(NULL);
-    return r;
-}
-const PPPortInfo pp_info_sound_cmd_thread = { "sound_cmd_thread", 0x800992ACu, "i", 'v', 32, pp_thunk_sound_cmd_thread, 'o' };

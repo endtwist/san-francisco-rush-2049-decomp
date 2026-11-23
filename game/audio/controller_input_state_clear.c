@@ -15,8 +15,6 @@
 #include "native/nat_lock_ids.h"
 #include "rom_calls.h"
 
-void pp_controller_input_state_clear(void);
-
 void pp_controller_input_state_clear(void)
 {
     s32 i;
@@ -36,11 +34,3 @@ void pp_controller_input_state_clear(void)
     }
     nat_lock_give(NAT_LOCK_INPUT);
 }
-
-PPRet pp_thunk_controller_input_state_clear(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_controller_input_state_clear();
-    return r;
-}
-const PPPortInfo pp_info_controller_input_state_clear = { "controller_input_state_clear", 0x800B6024u, "", 'v', 32, pp_thunk_controller_input_state_clear, 'g' };

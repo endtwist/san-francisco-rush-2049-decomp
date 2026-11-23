@@ -33,8 +33,6 @@ s16 gate_road_cross_find(const RoadPointV *points, s32 count, s16 gate_index);
 s16 gate_route_cross_find(const Checkpoint *gate, const RoadPointV *points, s32 count);
 f32 race_road_length(s32 from, s32 to);
 
-void pp_gate_cross_indices_update(s16 mode);
-
 /* The crossing of gate `gate` on the main road (-1 if none): the points of the road are the typed point block of the loaded track (route_pts, 816 points). */
 static s16 road_cross(s16 gate)
 {
@@ -144,11 +142,3 @@ void pp_gate_cross_indices_update(s16 mode)
     }
     nt_road_free(&roadv);
 }
-
-PPRet pp_thunk_gate_cross_indices_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_gate_cross_indices_update((s16)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_gate_cross_indices_update = { "gate_cross_indices_update", 0x800BA7C4u, "i", 'v', 32, pp_thunk_gate_cross_indices_update, 'g' };

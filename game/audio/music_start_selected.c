@@ -21,8 +21,6 @@
 void pp_sync_entry_register(s32 arg0, s32 arg1);
 void pp_snd_master_volume_queue(f32 blend, f32 amount, s32 first, s32 second);
 
-void pp_music_start_selected(s32 mode);
-
 void pp_music_start_selected(s32 mode)
 {
     s32 selected;
@@ -47,11 +45,3 @@ void pp_music_start_selected(s32 mode)
     else if (options.song < 12)
         pp_sync_entry_register((s32)options.song, 1);
 }
-
-PPRet pp_thunk_music_start_selected(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_music_start_selected((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_music_start_selected = { "music_start_selected", 0x800D6160u, "i", 'v', 32, pp_thunk_music_start_selected, 'g' };

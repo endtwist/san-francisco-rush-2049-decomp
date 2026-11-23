@@ -14,8 +14,6 @@
 #include "native/nat_host.h"
 #include "rom_calls.h"
 
-u32 pp_heap_free_bytes(u32 heap);
-
 u32 pp_heap_free_bytes(u32 heap)
 {
     Heap *h = heap != 0 ? nat_heap_at(heap) : nat_heap_default();
@@ -29,11 +27,3 @@ u32 pp_heap_free_bytes(u32 heap)
     nat_heap_lock_give();
     return sum;
 }
-
-PPRet pp_thunk_heap_free_bytes(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_heap_free_bytes(a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_heap_free_bytes = { "heap_free_bytes", 0x800BAF98u, "i", 'i', 32, pp_thunk_heap_free_bytes, 'g' };

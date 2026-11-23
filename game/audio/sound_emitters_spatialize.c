@@ -29,8 +29,6 @@ SndNode *pp_snd_handle_lookup(s32 h);
 void pp_snd_node_free(SndNode *effect);
 void pp_snd_params_set(s32 h, f32 x, f32 y, f32 z, f32 w);
 f32 race_vec_normalize(f32 v[3]);
-void pp_sound_emitters_spatialize(void);
-
 /* sound_emitters_spatialize. The emitter list is voice_entity_active_list (records VoiceEntity: position x_c / y_10 / z, range
  * `volume`, near and far gain x_1c / y_20, the sound handle `tag`), the listener list snd_listener_list (ListenerNode: position a_*, the two
  * basis vectors c_* and d_*); per listener the original kept three float arrays in its frame (gain at +0xC0, side pan at +0xE8, front pan at
@@ -124,11 +122,3 @@ void pp_sound_emitters_spatialize(void)
     }
     nat_snd_lock_give();
 }
-
-PPRet pp_thunk_sound_emitters_spatialize(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_sound_emitters_spatialize();
-    return r;
-}
-const PPPortInfo pp_info_sound_emitters_spatialize = { "sound_emitters_spatialize", 0x80098AE4u, "", 'v', 32, pp_thunk_sound_emitters_spatialize, 'o' };

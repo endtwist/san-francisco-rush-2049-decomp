@@ -12,8 +12,6 @@
 #include "native/nat.h"
 
 void pp_car_sounds_stop(Car *car);
-void pp_car_sound_reset(s16 arg0);
-
 void pp_car_sound_reset(s16 arg0)
 {
     Car *car = &cars[arg0];
@@ -25,11 +23,3 @@ void pp_car_sound_reset(s16 arg0)
     car->wheel_d = 0.0f;
     car->level_vj_level = 0.0f;
 }
-
-PPRet pp_thunk_car_sound_reset(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_car_sound_reset((s16)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_car_sound_reset = { "car_sound_reset", 0x800D5828u, "i", 'v', 32, pp_thunk_car_sound_reset, 'g' };

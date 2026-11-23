@@ -21,8 +21,6 @@
 #include "native/nat.h"
 #include "native/nat_host.h"
 
-void pp_heap_block_use_count_adjust(void *payload, s32 decrement);
-
 void pp_heap_block_use_count_adjust(void *payload, s32 decrement)
 {
     nat_heap_lock_take();
@@ -41,11 +39,3 @@ void pp_heap_block_use_count_adjust(void *payload, s32 decrement)
     }
     nat_heap_lock_give();
 }
-
-PPRet pp_thunk_heap_block_use_count_adjust(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_heap_block_use_count_adjust(nat_map_host(a[0].v.i), (s32)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_heap_block_use_count_adjust = { "heap_block_use_count_adjust", 0x800962D4u, "ii", 'v', 32, pp_thunk_heap_block_use_count_adjust, 'g' };
