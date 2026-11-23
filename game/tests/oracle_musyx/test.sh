@@ -11,6 +11,7 @@
 # game/tests/oracle_all.sh that runs gamecore/wave2/*/test.sh (run_all globs one level deep).
 GC_TREE=$(cd "$(dirname "$0")/../.." && pwd); export GC_TREE   # this tree, for the repo tools it runs
 set -u
+case "${1:-}" in --build-only) BUILD_ONLY=1; shift;; esac; BUILD_ONLY=${BUILD_ONLY:-0}   # --build-only / BUILD_ONLY=1: compile and link every program, run none
 D=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$D/../../.." && pwd)
 GCB=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/game-build}
@@ -24,6 +25,13 @@ if ! make -s -C "$D" -j"$JOBS" BUILD="$B" oracle lib >"$B/build.log" 2>&1; then
   tail -30 "$B/build.log"; echo "FAIL wave2-musyx: build failed ($B/build.log)"; exit 1
 fi
 tail -2 "$B/build.log"
+if [ "$BUILD_ONLY" = 1 ]; then
+  # the audio suite (mixer programs and mutants) builds too
+  if ! GC_BUILD_DIR="$GCB" sh "$ROOT/game/audio/test.sh" --build-only > "$B/audio_test.log" 2>&1; then
+    tail -20 "$B/audio_test.log"; echo "FAIL wave2-musyx: game/audio/test.sh --build-only ($B/audio_test.log)"; exit 1
+  fi
+  echo "PASS wave2-musyx (build only)"; exit 0
+fi
 # archived copies first (: tests prefer dumps/), /tmp as a fallback
 M64CTL=${M64CTL:-$( [ -d "$ROOT/dumps/m64ctl" ] && echo "$ROOT/dumps/m64ctl" || echo /tmp/m64ctl)}
 W2CAP=${W2CAP:-$( [ -d "$ROOT/dumps/m64-w2-musyx/cap" ] && echo "$ROOT/dumps/m64-w2-musyx/cap" || echo /tmp/m64-w2-musyx/cap)}

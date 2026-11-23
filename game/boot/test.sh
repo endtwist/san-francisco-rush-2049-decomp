@@ -9,6 +9,7 @@
 #     (tools/playable/run): frames advance, no thread dies, the stub list is printed.
 GC_TREE=$(cd "$(dirname "$0")/.." && pwd); export GC_TREE   # this tree, for the repo tools it runs
 set -e
+case "${1:-}" in --build-only) BUILD_ONLY=1; shift;; esac; BUILD_ONLY=${BUILD_ONLY:-0}   # --build-only / BUILD_ONLY=1: compile and link every program, run none
 D=$(cd "$(dirname "$0")" && pwd)
 G=$(cd "$D/.." && pwd)
 ROOT=$(cd "$G/.." && pwd)
@@ -22,6 +23,16 @@ cc $CF -I"$G" -I"$G/core" -I"$G/runtime" -I"$D" -o "$OUT/oracle_boot" \
    "$D/test/oracle_boot.c" "$D/test/oracle_stubs.c" "$D/test/host_stubs.c" $BOOT_SRCS "$G/runtime/pp_registry.c" "$GCB/ported/libgamecore_ported.a" "$G/runtime/test/pp_fallback_rom.c" \
    "$G/math/sign_extend_call.c" "$G/runtime/test/mipsi.c" "$G/core/core.c" "$G/core/pi_map.c" \
    "$G/physics/pa_flag_reset.c" "$G/physics/pa_input_smooth.c" "$G/physics/pa_pre_sub.c" -lz -lm -lpthread
+if [ "$BUILD_ONLY" = 1 ]; then
+  # the two ROM-data check programs build too
+  CHK_LINK="$G/core/pi_map.c $GCB/ported/libgamecore_ported.a $G/physics/pa_flag_reset.c $G/physics/pa_input_smooth.c $G/physics/pa_pre_sub.c"
+  cc $CF -w -I"$G" -I"$G/core" -I"$G/runtime" -I"$D" -o "$OUT/lzss_check" "$D/test/lzss_check.c" "$D/test/host_stubs.c" "$D/boot_res.c" "$D/boot_spine.c" \
+     $D/boot_inflate.c $D/boot_sched.c $D/boot_libultra.c $D/boot_vi.c $D/boot_gfx.c $D/boot_frontend.c $D/boot_menu.c $D/boot_players.c $D/boot_mode.c $D/boot_adapters.c $D/boot_pfs.c $D/boot_pfs_rom.c \
+     "$G/runtime/pp_registry.c" "$G/runtime/test/pp_fallback_rom.c" "$G/runtime/test/mipsi.c" "$G/core/core.c" $CHK_LINK -lz -lm -lpthread
+  cc $CF -w -I"$G" -I"$G/core" -I"$G/runtime" -I"$D" -o "$OUT/inflate_check" "$D/test/inflate_check.c" "$D/test/host_stubs.c" "$D/boot_res.c" "$D/boot_inflate.c" \
+     "$G/runtime/pp_registry.c" "$G/runtime/test/pp_fallback_rom.c" "$G/runtime/test/mipsi.c" "$G/core/core.c" $CHK_LINK -lz -lm -lpthread
+  echo "PASS boot (build only)"; exit 0
+fi
 set +e
 "$OUT/oracle_boot" "$D/test/cases_boot.txt" -c "$OUT/branches_unexecuted.txt" | grep -v '^INVALID'; rc=${PIPESTATUS[0]}
 # the DEFLATE decoder (boot_inflate.c, references/audio-musyx.md): designed streams generated at test time + the ghost2 entry capture

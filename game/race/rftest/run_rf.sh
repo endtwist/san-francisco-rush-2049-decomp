@@ -9,6 +9,7 @@
 # target is VALIDATED with >= 80 % ROM branch outcomes (and, with mutation, >= 80 % kill).
 GC_TREE=$(cd "$(dirname "$0")/../.." && pwd); export GC_TREE   # this tree, for the repo tools it runs
 set -e
+BUILD_ONLY=${BUILD_ONLY:-0}   # BUILD_ONLY=1: compile and link, run nothing
 D=$(cd "$(dirname "$0")" && pwd)
 P=$(cd "$D/.." && pwd)
 G=$(cd "$P/.." && pwd)
@@ -17,7 +18,7 @@ GCB=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/game-build}/raceframe
 mkdir -p "$GCB"
 DUMPS=${DUMPS:-$R/dumps}
 export DUMPS
-if [ ! -f "$DUMPS/load10/emu/v00_grid.bin.gz" ] || [ ! -f "$DUMPS/crash10/states/MANIFEST.sha256" ]; then
+if [ "$BUILD_ONLY" != 1 ] && { [ ! -f "$DUMPS/load10/emu/v00_grid.bin.gz" ] || [ ! -f "$DUMPS/crash10/states/MANIFEST.sha256" ]; }; then
   echo "SKIP raceframe: no states in $DUMPS/load10/emu / $DUMPS/crash10/states (development data)"; exit 0
 fi
 CC=${CC:-cc}
@@ -29,6 +30,7 @@ $CC -O2 -std=gnu11 -ffp-contract=off -fwrapv -fno-strict-aliasing -Wall -Wno-unu
     -I"$G" -I"$G/core" -I"$G/runtime" -o "$GCB/oracle_rf" \
     "$D/oracle_rf.c" "$G/frontend/fe10_attract.c" "$P/rf_sound.c" "$P/rf_quad.c" "$G/runtime/pp_registry.c" "$G/runtime/test/pp_fallback_rom.c" \
     "$G/runtime/test/mipsi.c" "$G/core/core.c" "$LB/ported/libgamecore_ported.a" "$LB/lib/libgamecore.a" "$G/core/pi_map.c" -lz -lm -lpthread
+[ "$BUILD_ONLY" = 1 ] && { echo "PASS raceframe (build only)"; exit 0; }
 cat "$D"/cases_rf_*.txt >"$GCB/cases_rf.txt"
 set +e
 "$GCB/oracle_rf" "$GCB/cases_rf.txt" -m "$D/ipa_maps_rf.txt" ${ONLY:+-f $ONLY} -c "$GCB/branches_unexecuted.txt" | tee "$GCB/oracle_rf.out" | grep -v '^INVALID'

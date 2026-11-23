@@ -7,6 +7,7 @@
 #  2. FE10_MUTATION=1: mutation check (test/mutate_fe10.py).
 GC_TREE=$(cd "$(dirname "$0")/.." && pwd); export GC_TREE   # this tree, for the repo tools it runs
 set -e
+BUILD_ONLY=${BUILD_ONLY:-0}   # BUILD_ONLY=1: compile and link every program, run none
 D=$(cd "$(dirname "$0")" && pwd)
 G=$(cd "$D/.." && pwd)
 ROOT=$(cd "$G/.." && pwd)
@@ -38,6 +39,7 @@ cc $CF -DFE10_IPA_MAPS="\"$G/tests/oracle/test/ipa_maps.txt\"" -I"$G" -I"$G/core
    "$D/test/oracle_fe10.c" "$D/test/fe10_stubs.c" $SRCS $NSRCS $PSRCS "$G/runtime/pp_registry.c" "$G/runtime/test/pp_fallback_rom.c" \
    "$G/runtime/test/mipsi.c" "$G/core/core.c" "$GCB/ported/libgamecore_ported.a" "$GCB/lib/libgamecore.a" "$G/core/pi_map.c" \
    "$G/physics/pa_flag_reset.c" "$G/physics/pa_input_smooth.c" "$G/physics/pa_pre_sub.c" -lz -lm -lpthread
+[ "$BUILD_ONLY" = 1 ] && { echo "PASS fe10 (build only)"; exit 0; }
 set +e
 "$OUT/oracle_fe10" "$OUT/cases_fe10.txt" -c "$OUT/branches_unexecuted.txt" | grep -v '^INVALID'; rc=${PIPESTATUS[0]}
 rc2=0

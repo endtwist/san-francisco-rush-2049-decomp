@@ -13,6 +13,7 @@
 # Exit 0 only if every executed check passes. Runs from any cwd.
 GC_TREE=$(cd "$(dirname "$0")/.." && pwd); export GC_TREE   # this tree, for the repo tools it runs
 set -eu
+case "${1:-}" in --build-only) BUILD_ONLY=1; shift;; esac; BUILD_ONLY=${BUILD_ONLY:-0}   # --build-only / BUILD_ONLY=1: compile and link every program, run none
 HERE=$(cd "$(dirname "$0")" && pwd)
 CC=${CC:-cc}
 BUILD=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/game-build}/audio
@@ -21,11 +22,11 @@ ROM=${RUSH_ROM:-"/Users/joshuagross/Source/rush-2149/San Francisco Rush 2049 (US
 CFLAGS="-std=c11 -O2 -Wall -Wextra -ffp-contract=off"
 $CC $CFLAGS -o "$BUILD/test_audio" "$HERE/test_audio.c" "$HERE/rush_lz.c" \
     "$HERE/musyx_adpcm.c" "$HERE/musyx_data.c" -lz -lm
-"$BUILD/test_audio" "$HERE/fixtures" "$ROM"
+[ "$BUILD_ONLY" = 1 ] || "$BUILD/test_audio" "$HERE/fixtures" "$ROM"
 # high-level mixer + output bridge: fixture test, always runs
 $CC $CFLAGS -std=gnu11 -fwrapv -I"$HERE/../runtime" -I"$HERE/../core" -I"$HERE/.." -o "$BUILD/test_mixer" "$HERE/test_mixer.c" "$HERE/mixer.c" "$HERE/audio_out.c" \
     "$HERE/musyx_adpcm.c" -lz -lm
-"$BUILD/test_mixer" "$HERE/fixtures"
+[ "$BUILD_ONLY" = 1 ] || "$BUILD/test_mixer" "$HERE/fixtures"
 # mutant self-check: each mutated copy of mixer.c must make
 # test_mixer FAIL, so the fixture checks above really see these properties.
 #   decay_F800 / decay_F860: release decay constant 0xF850 changed by one step of 0x10
@@ -41,6 +42,7 @@ mut() {
   sed "$@" "$HERE/mixer.c" > "$MB/$name.c"
   if cmp -s "$HERE/mixer.c" "$MB/$name.c"; then echo "FAIL mixer mutant $name: sed pattern no longer matches mixer.c"; exit 1; fi
   $CC $CFLAGS -w -I"$HERE" -std=gnu11 -fwrapv -I"$HERE/../runtime" -I"$HERE/../core" -I"$HERE/.." -o "$MB/$name" "$HERE/test_mixer.c" "$MB/$name.c" "$HERE/audio_out.c" "$HERE/musyx_adpcm.c" -lz -lm
+  [ "$BUILD_ONLY" = 1 ] && return 0
   if "$MB/$name" "$HERE/fixtures" > "$MB/$name.log" 2>&1; then
     echo "FAIL mixer mutant $name survived (test_mixer passed on it; $MB/$name.log)"; exit 1
   fi
@@ -53,4 +55,4 @@ mut single_wrap -e 's#if (s->end > s->restart) j = s->restart + (k - s->end) % (
 mut cubic48     -e 's#m->interp = interp_mode;#m->interp = GC_MIX_INTERP_CUBIC;#'
 mut sinc_off    -e 's#if (mode == GC_MIX_INTERP_CUBIC) {#if (1) {#'
 mut no_sat      -e 's#if (gc_mixer_sat_mode >= 0) y = #if (0) y = #'
-echo "mixer mutants: 7/7 killed"
+if [ "$BUILD_ONLY" = 1 ]; then echo "PASS audio (build only)"; else echo "mixer mutants: 7/7 killed"; fi
