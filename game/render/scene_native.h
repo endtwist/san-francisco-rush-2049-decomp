@@ -15,30 +15,54 @@
 #define SCENE_NODE_COUNT (scene_node_count)
 #define SCENE_NODE_HIDDEN (1u << 31)   /* flags bit: the node is hidden in every view (the per-view bits are 8 to 11, mask << 8) */
 
-/* The object record behind a node's object pointer (`obj`, an Xform) is a transform: a 3x3 matrix at +0 and the position at +36. Its owner
- * differs (the transform pool, an effect object, a car part, a row of a menu list), and so does the native layout around it: the models.obj
- * pointer is typed with the transform's own struct and every owner has the matrix and the position as consecutive floats; a component is
- * reached where the address map puts it (the harness registers the owners it reads), the f32 at byte `off` of the record of `node`. */
+/* The object record behind a node's object pointer (`obj`) is a transform, the Xform of native/types.h: a 3x3 matrix (m, 9 floats) and the position
+ * (pos_x, pos_y, pos_z). Its owner differs (the transform pool, an effect object, a car part, a row of a menu list), and the pointer is typed with
+ * the transform's own struct whichever it is. A node with no object is a fault. */
+static inline Xform *scene_node_xform(s32 node)
+{
+    Xform *xform = SCENE_NODE(node).obj;
+
+    if (xform == NULL)
+        pp_fault("scene node has no transform", (u32)node);
+    return xform;
+}
+
+/* the f32 at byte `off` (0 to 44, a multiple of 4) of the transform of `node`: the matrix at 0 to 32, the position at 36, 40 and 44 */
 static inline f32 *scene_node_obj_f32(s32 node, u32 off)
 {
-    return (f32 *)nat_map_host(nat_map_n64(SCENE_NODE(node).obj) + off);
+    Xform *xform = scene_node_xform(node);
+
+    switch (off) {
+    case 36: return &xform->pos_x;
+    case 40: return &xform->pos_y;
+    case 44: return &xform->pos_z;
+    default:
+        if (off % 4u != 0 || off > 32)
+            pp_fault("scene node transform offset out of range", off);
+        return &xform->m[off / 4u];
+    }
 }
 
-/* the twelve floats of the transform a node's obj points at (the 3x3 rotation, then the position) as a record of their own: each is read where the address
- * map puts it (see above), so the owner's layout around them does not matter */
+/* the twelve floats of a transform (the 3x3 rotation, then the position) as a record of their own */
 static inline void xform_copy(const Xform *obj, f32 out[12])
 {
-    u32 base = nat_map_n64(obj);
     s32 i;
 
-    for (i = 0; i < 12; i++)
-        out[i] = *(const f32 *)nat_map_host(base + 4u * (u32)i);
+    for (i = 0; i < 9; i++)
+        out[i] = obj->m[i];
+    out[9] = obj->pos_x;
+    out[10] = obj->pos_y;
+    out[11] = obj->pos_z;
 }
 
-/* the position (+36, three floats) of the transform a node's obj points at: the f32 at byte 36 + 4 * axis of the record `obj` names (see above) */
+/* the position component `axis` (0 x, 1 y, 2 z) of a transform */
 static inline f32 xform_pos(const Xform *obj, s32 axis)
 {
-    return *(const f32 *)nat_map_host(nat_map_n64(obj) + 36u + 4u * (u32)axis);
+    switch (axis) {
+    case 0: return obj->pos_x;
+    case 1: return obj->pos_y;
+    default: return obj->pos_z;
+    }
 }
 
 #endif
