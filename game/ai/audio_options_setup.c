@@ -32,7 +32,6 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/loaders/nl_objs.h"
-#include "rom_calls.h"
 void pp_view_records_reset_all(void);
 void pp_audio_options_layout_measure(void);
 SndCmdSlot *pp_snd_cmd_alloc(void);   /* audio/snd_cmd_alloc.c */
@@ -42,15 +41,12 @@ s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain); 
 void controller_and_player_input_clear(void);
 void pp_sync_entry_register(s32 arg0, s32 arg1);
 void pp_music_start_selected(s32 mode);
-#undef mat3_scale
 void mat3_scale(const f32 (*src)[3], f32 (*dst)[3], f32 scale);
-#undef mat3_tilt_x
 void mat3_tilt_x(f32 angle, f32 (*uv)[3]);
 void pp_snd_master_volume_queue(f32 blend, f32 amount, s32 first, s32 second);
 void pp_scene_node_tex_set(s16 node_index, const NlTexture *texture, s32 word);
 
 static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };   /* the 3x3 identity the ROM keeps at 0x8011418C */
-#undef NewMultiBlit
 
 Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits);
 void pp_view_frame_quads_create(void);

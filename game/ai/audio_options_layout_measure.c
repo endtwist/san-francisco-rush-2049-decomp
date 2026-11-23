@@ -20,7 +20,6 @@
 #include "native/nat.h"
 #include "native/nat_buf.h"
 #include "native/nat_str.h"
-#include "rom_calls.h"
 #include "native/nat_lock_ids.h"
 s32 pp_text_width(const u8 *str, s16 maxlen);
 s32 pp_text_font_set(s32 selection);

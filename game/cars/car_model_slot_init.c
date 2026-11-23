@@ -19,7 +19,6 @@
  * ROM: 0x800BB02C (276 bytes)
  */
 #include "pp_rt.h"
-#include "rom_calls.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat.h"

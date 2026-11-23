@@ -16,7 +16,7 @@
  * ROM: 0x800C9BE0 (1816 bytes)
  * Native: the 21 option bytes are read through a switch over the members (byte 17 of the original's run is the global unk_80146119: the model keeps it apart); the
  * circuit rows of mode 3 are circuit_schedule[race_index] (bytes 0 to 2) and arr_801543D8[race_index] (bytes 3 and 4); the player's profile is the ProfileOwner chain
- * that the thunk builds from players[current].handle_48 (session bytes b5 and b7 at profile +1785 and +1787); profile_option_set is a direct call with the typed handle.
+ * that nat_profile_owner_of builds from players[current].handle_48 (session bytes b5 and b7 at profile +1785 and +1787); profile_option_set is a direct call with the typed handle.
  *
  * dc-vary: 80146124=02000000; 80146124=01000000; 80146124=03000000
  */
@@ -25,8 +25,7 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/profile_types.h"
-#include "native/nat_thunk.h"
-#include "rom_calls.h"
+#include "native/nat_profile_view.h"
 #include "modes/modes.h"
 
 void pp_init_state_begin(const ProfileOwner *owner);
@@ -244,5 +243,9 @@ void pp_init_state_begin(const ProfileOwner *owner)
 /* init_state_begin @ 0x800C9BE0: the profile of the current player slot */
 void init_state_begin(void)
 {
-    pp_init_state_begin(unk_801543D4 < 4 ? nat_profile_owner_view(nat_map_n64(players[unk_801543D4].handle_48)) : NULL);
+    const ProfileOwner *owner = unk_801543D4 < 4 ? nat_profile_owner_of(players[unk_801543D4].handle_48) : NULL;
+
+    pp_init_state_begin(owner);
+    if (owner != NULL)
+        nat_profile_owner_release(owner);
 }
