@@ -44,12 +44,23 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <zlib.h>
 
 #include "audio_out.h"
 #include "mixer.h"
+#include "../native/types.h"
+
+/* zlib's reader, declared here: native/types.h defines the game's own z_stream_s, which <zlib.h> would redefine */
+typedef void *gzFile;
+gzFile gzopen(const char *path, const char *mode);
+int gzread(gzFile f, void *buf, unsigned len);
+int gzclose(gzFile f);
+#include "../../tools/audio/sfd_ram.h"
 
 extern double gc_mixer_center_bias;
+
+/* audio_out.c names the platform sink and the address map for gc_audio_attach, which this test never calls */
+void nat_audio_set_sink(void* fn, void* ud) { (void)fn; (void)ud; }
+void* nat_map_host(u32 n64) { (void)n64; return NULL; }
 
 static int g_fail, g_pass;
 #define CHECK(cond, ...) do { if (cond) { g_pass++; } else { g_fail++; \
@@ -61,6 +72,18 @@ static u8* g_file;
 static long g_len;
 
 /* apply task i's input chunks to g_ram; fill t */
+/* the task's SFD blocks of the image as AudioBlocks handed to the output bridge */
+static int submit_task_from_ram(const u8* ram, u32 data_ptr, u32 nsfd)
+{
+    static AudioBlock blocks[8];
+    u32 s;
+
+    sfd_ram_use(ram);
+    for (s = 0; s < nsfd && s < 8; s++)
+        sfd_ram_block(ram, (data_ptr & 0x1FFFFFFF) + s * 0xA10u, &blocks[s]);
+    return gc_audio_submit_task(blocks, s);
+}
+
 static long next_task(long off, Task* t)
 {
     const u8* p = g_file + off;
@@ -94,7 +117,7 @@ static double run_n64(int* nbad, double* snr, double* gain)
         if (off < 0) break;
         for (s = 0; s < t.nsfd && s < t.nout; s++) {
             float o[2 * 256];
-            int n = gc_mixer_render_sfd(&m, g_ram, t.data_ptr + s * 0xA10, o, 256), i;
+            int n = sfd_ram_render_sfd(&m, g_ram, t.data_ptr + s * 0xA10, o, 256), i;
             double lxy = 0, lxx = 0, lyy = 0;
             if (n != 192) { (*nbad)++; continue; }
             if (ti < 2) continue;
@@ -160,7 +183,7 @@ static void check_release(void)
         if (off < 0) break;
         for (s = 0; s < t.nsfd && s < t.nout; s++, sub++) {
             float o[2 * 256];
-            int n = gc_mixer_render_sfd(&m, g_ram, t.data_ptr + s * 0xA10, o, 256), i, flat = 1;
+            int n = sfd_ram_render_sfd(&m, g_ram, t.data_ptr + s * 0xA10, o, 256), i, flat = 1;
             s16 l0 = refv(t.ref[s], 0), r0 = refv(t.ref[s], 1);
             double mdc;
             if (n != 192) continue;
@@ -225,7 +248,7 @@ static void check_multiwrap(void)
         for (s = 0; s < t.nsfd && s < t.nout; s++) {
             float o[2 * 256];
             u32 a = t.data_ptr + s * 0xA10;
-            int mw = sfd_multiwrap(a & 0x1FFFFFFF), n = gc_mixer_render_sfd(&m, g_ram, a, o, 256), i;
+            int mw = sfd_multiwrap(a & 0x1FFFFFFF), n = sfd_ram_render_sfd(&m, g_ram, a, o, 256), i;
             double lxy = 0, lxx = 0, lyy = 0, c;
             if (n != 192 || ti < 2) continue;
             for (i = 0; i < 384; i++) {
@@ -298,7 +321,7 @@ static int render48(int mode, float* out, int cap)
         Task t;
         off = next_task(off, &t);
         if (off < 0) break;
-        n += gc_mixer_render_task(&m, g_ram, t.data_ptr, t.nsfd, out + 2 * n, cap - n);
+        n += sfd_ram_render_task(&m, g_ram, t.data_ptr, t.nsfd, out + 2 * n, cap - n);
     }
     return n;
 }
@@ -360,7 +383,7 @@ static void check_clip(void)
         if (off < 0) break;
         for (s = 0; s < t.nsfd && s < t.nout; s++) {
             float o[2 * 256];
-            int n = gc_mixer_render_sfd(&m, g_ram, t.data_ptr + s * 0xA10, o, 256), i;
+            int n = sfd_ram_render_sfd(&m, g_ram, t.data_ptr + s * 0xA10, o, 256), i;
             if (n != 192 || ti < 8) continue;
             for (i = 0; i < 384; i++) {
                 double r = (s16)(t.ref[s][2 * i] << 8 | t.ref[s][2 * i + 1]), y = o[i] * 32768.0;
@@ -421,7 +444,7 @@ int main(int argc, char** argv)
             u32 s;
             off = next_task(off, &t);
             if (off < 0) break;
-            gc_audio_submit_task(g_ram, t.data_ptr, t.nsfd);
+            submit_task_from_ram(g_ram, t.data_ptr, t.nsfd);
             total_sfd += (int)t.nsfd;
             if (ti == 2) start48 = gc_audio_buffered() + nall;   /* frames before task 2 */
             if (ti >= 2)
