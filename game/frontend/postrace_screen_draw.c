@@ -18,7 +18,6 @@
 #include "native/nat_host.h"
 #include "native/nat_str.h"
 #include "native/nat_locks.h"
-#include "rom_calls.h"
 void pp_unlocks_msg_draw(void);
 void pp_text_draw(s16 x, s16 y, const u8 *object);
 s32 pp_text_width(const u8 *str, s16 maxlen);
@@ -30,14 +29,12 @@ void pp_text_depth_set(f32 value);
 void pp_text_color_set(s32 mode);
 s32 pp_text_font_set(s32 selection);
 
-#undef postrace_screen_draw /* rom_calls.h: the registry call macro of this function */
-
 s32 pp_postrace_screen_draw(s32 arg0);
 
 #define COLOR(c) pp_text_color_set(c)
 #define DRAW(x, y, s) pp_text_draw((s16)(x), (s16)(y), s)
 
-static u32 width(const u8 *s) { return (u32)pp_text_width(s, -1); }
+static u32 string_width_px(const u8 *s) { return (u32)pp_text_width(s, -1); }
 
 /* the team colour of a row of the table of the current record kind (1 when the slot is empty) */
 static void team_color(s32 row)
@@ -65,8 +62,8 @@ s32 pp_postrace_screen_draw(s32 arg0)
 
         nat_font_set_locked(11);
         COLOR(1);
-        DRAW(0xA0 - (width(nat_str_entry(lang_text.strs, 0x100)) >> 1), 0x50, nat_str_entry(lang_text.strs, 0x100));
-        DRAW(0xA0 - (width(nat_str_entry(lang_text.strs, 0x104)) >> 1), 0x78, nat_str_entry(lang_text.strs, 0x104));
+        DRAW(0xA0 - (string_width_px(nat_str_entry(lang_text.strs, 0x100)) >> 1), 0x50, nat_str_entry(lang_text.strs, 0x100));
+        DRAW(0xA0 - (string_width_px(nat_str_entry(lang_text.strs, 0x104)) >> 1), 0x78, nat_str_entry(lang_text.strs, 0x104));
         len = (u32)pp_text_char_count(entry_name);
         n = len < 23 ? pp_text_char_count(entry_name) : 22;
         per = (n + 1) / 2;
@@ -82,7 +79,7 @@ s32 pp_postrace_screen_draw(s32 arg0)
                 u32 w;
 
                 glyph[0] = entry_name[nat_index(p, sizeof entry_name, __LINE__)];
-                w = width(glyph);
+                w = string_width_px(glyph);
                 DRAW((u32)(x + 5) - (w >> 1), y, glyph);
                 k++;
                 x += 10;
@@ -116,7 +113,7 @@ s32 pp_postrace_screen_draw(s32 arg0)
         nat_font_set_locked(13);
         COLOR(1);
         title = nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 0x36) * 4u + (u32)(results.record_kind * 4));
-        w = width(title);
+        w = string_width_px(title);
         DRAW(0xA0 - (w >> 1), 10, title);
         for (r = 0; r < 5; r++, y += 0x18) {
             u32 wr;
@@ -124,7 +121,7 @@ s32 pp_postrace_screen_draw(s32 arg0)
             nat_sprintf((char *)rank, (const char *)fmt_place, r + 1);
             nat_font_set_locked(5);
             team_color(r);
-            wr = width(rank);
+            wr = string_width_px(rank);
             DRAW(0x10, y, rank);
             nat_font_set_locked(11);
             DRAW(wr + 0x10, y + 2, nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 0x6E) * 4u + (u32)r * 4u));
@@ -140,7 +137,7 @@ s32 pp_postrace_screen_draw(s32 arg0)
 
             nat_font_set_locked(2);
             team_color(r);
-            DRAW(0x130 - width(nm), 0x50 + r * 0x18, nm);
+            DRAW(0x130 - string_width_px(nm), 0x50 + r * 0x18, nm);
         }
         break;
     }

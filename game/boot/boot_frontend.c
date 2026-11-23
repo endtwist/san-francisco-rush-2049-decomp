@@ -16,9 +16,8 @@
  * after-title screen's blit descriptors, started flag, music handle and flag (after_title_*), the menu's rows
  * (menu_rows, menu_row_enabled, fe_ovl.main_menu_max_players) and the cheat code table the sequence matcher reads
  * (cheat_seq). The language table strings are read with nat_str_entry. Frame slots are locals. The text, pak,
- * sound and scene node callees are called directly with typed arguments; the callees that still take a record
- * by its N64 address (NewMultiBlit with a blit descriptor) get nat_map_n64 of the typed object, and
- * viScheduleTick has only its boot adapter (a registry call).
+ * sound, blit and scene node callees are called directly with typed arguments: the music and jingle handles are Blit
+ * pointers (pp_NewMultiBlit on the typed descriptor tables, RemoveBlit), the frame deadline is bv_deadline_set.
  *
  * ROM: 0x8039A2A0  fe_startup_screen
  * ROM: 0x803A6A28  fe_startup_text
@@ -38,8 +37,6 @@
 #include "native/nat_bounds.h"
 #include "native/nat_dispatch.h"
 #include "render/rdl_text.h"
-#include "rom_calls.h"
-#undef RemoveBlit
 
 void fe_menu_enter(void);
 void fe_menu_update(void);
@@ -65,7 +62,9 @@ void pp_menu_input_sound_updown(s32 arg0);
 void pp_menu_input_sound_leftright(s32 arg0);
 void pp_set_next_game_state(s32 arg0);
 s32 pp_viDeadlinePassed(void);
-void RemoveBlit(Blit *blit);
+Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits);   /* hud/NewMultiBlit.c */
+void RemoveBlit(Blit *blit);                                                          /* hud/RemoveBlit.c */
+void bv_deadline_set(f32 secs);                                                       /* boot/boot_vi.c: the frame deadline */
 void scene_node_release_one(s16 index);
 void controller_and_player_input_clear(void);
 void pp_view_frame_quads_free(void);
@@ -123,17 +122,17 @@ void fe_startup_screen(void)
         }
     }
     if (startup_jingle_started == 0) {
-        startup_jingle = NewMultiBlit(0, 0, nat_map_n64(startup_blits), 2);
+        startup_jingle = pp_NewMultiBlit(0, 0, startup_blits, 2);
         startup_jingle_started = 1;
-        viScheduleTick(3.0f);
+        bv_deadline_set(3.0f);
     }
     if (pp_viDeadlinePassed() == 0) {
         if (screen.left_once == 0) return;
         if ((any_edge & 7) == 0) return;
     }
-    if (startup_jingle != 0) {
-        RemoveBlit((Blit *)nat_map_host(startup_jingle));
-        startup_jingle = 0;
+    if (startup_jingle != NULL) {
+        RemoveBlit(startup_jingle);
+        startup_jingle = NULL;
     }
     startup_jingle_started = 0;
     req = screen.left_once != 0 ? 4u : 0x40000000u;
@@ -184,9 +183,9 @@ s32 fe_startup_text(u32 obj)
 /* leaving the title: stop the music, the pages a profile needs, request state 0x04000000 (choice set) or 4 */
 static void title_leave(void)
 {
-    if (title_music != 0) {
-        RemoveBlit((Blit *)nat_map_host(title_music));
-        title_music = 0;
+    if (title_music != NULL) {
+        RemoveBlit(title_music);
+        title_music = NULL;
     }
     ghost_entry_pages = (u8)pp_pak_bytes_to_pages(0x810);
     pp_set_next_game_state(title_choice != 0 ? 0x04000000 : 4);
@@ -208,7 +207,7 @@ void fe_pak_check_screen(void)
     u32 c;
     u32 b;
 
-    if (title_music == 0) {
+    if (title_music == NULL) {
         title_choice = 0;
         unk_80116DB4 = 0;
     }
@@ -248,8 +247,8 @@ void fe_pak_check_screen(void)
         title_leave();
         return;
     }
-    if (title_music == 0) {
-        title_music = NewMultiBlit(0, 0, nat_map_n64(&title_blit), 1);
+    if (title_music == NULL) {
+        title_music = pp_NewMultiBlit(0, 0, &title_blit, 1);
         pp_player_state_set(-1, 1);
         pp_player_mode_set(-1, 1);
         cnt = title_pak_count;
@@ -290,7 +289,6 @@ s32 fe_pak_check_text(u32 obj)
 
     (void)obj;
     memset(buf, 0, sizeof buf);
-    nat_local_addr(buf, sizeof buf);
     pp_text_depth_set(0.0f);
     pp_text_mode_set(1, 1);
     (void)pp_font_size_set(0xB);
@@ -331,7 +329,6 @@ s32 fe_pak_check_text(u32 obj)
     }
     pp_text_mode_set(0, 3);
     pp_text_depth_set(-1.0f);
-    nat_local_release(buf);
     return 1;
 }
 
@@ -365,8 +362,8 @@ void fe_after_title(void)
         }
     }
     if (after_title_started == 0) {
-        after_title_music = NewMultiBlit(0, 0, nat_map_n64(after_title_blits), 3);
-        viScheduleTick(5.0f);
+        after_title_music = pp_NewMultiBlit(0, 0, after_title_blits, 3);
+        bv_deadline_set(5.0f);
         after_title_started = 1;
         if (unk_801461F8 != 0 && abort_flag != 0) {
             unk_801461F8 = 0;
@@ -378,9 +375,9 @@ void fe_after_title(void)
         s32 i;
 
         if (after_title_flag != -1) after_title_flag = -1;
-        if (after_title_music != 0) {
-            RemoveBlit((Blit *)nat_map_host(after_title_music));
-            after_title_music = 0;
+        if (after_title_music != NULL) {
+            RemoveBlit(after_title_music);
+            after_title_music = NULL;
         }
         after_title_started = 0;
         (void)pp_snd_play(0x4F, 0, 1, 0);
@@ -391,9 +388,9 @@ void fe_after_title(void)
         return;
     }
     if (pp_viDeadlinePassed() == 0) return;
-    if (after_title_music != 0) {
-        RemoveBlit((Blit *)nat_map_host(after_title_music));
-        after_title_music = 0;
+    if (after_title_music != NULL) {
+        RemoveBlit(after_title_music);
+        after_title_music = NULL;
     }
     after_title_started = 0;
     pp_set_next_game_state(8);
@@ -477,9 +474,9 @@ static void menu_sounds_off(void)
 {
     s32 r;
 
-    if (menu_obj != 0) {
-        RemoveBlit((Blit *)nat_map_host(menu_obj));
-        menu_obj = 0;
+    if (menu_obj != NULL) {
+        RemoveBlit(menu_obj);
+        menu_obj = NULL;
     }
     pp_view_frame_quads_free();
     for (r = 0; r != MENU_RECORDS; r++) {

@@ -14,9 +14,8 @@
  * spacing and the first row's position, mode_select_depth the projection depth, mode_enabled the enabled flags
  * [(players - 1) * 7 + mode], mode_sel the selection, mode_confirm the confirm state (1 A, 2 back); mode_consts,
  * mode_names_text and mode_names are the layout constants, texture names and row names. Frame slots are locals.
- * The text, scene node, matrix and texture callees are called directly with typed pointers; the two callees
- * that still take a record by its N64 address (sign_extend_call with the row transform, NewMultiBlit with the
- * sound's blit descriptor) get nat_map_n64 of the typed object.
+ * The text, scene node, matrix, texture and blit callees are called directly with typed pointers (the row transform Xform,
+ * the NlTexture of a name, the sound's blit descriptor, the mode-name strings); mode_screenobj is the sound's Blit.
  * Globals: any_edge (pad-1 edge word: A 1, B 2, start 4, up 0x400, down 0x800), num_humans (players), game_mode
  * (the chosen mode), abort_flag (the link flag).
  *
@@ -29,14 +28,6 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
-#undef scene_node_hide
-#undef scene_node_show
-#undef mat3_scale
-#undef mat3_tilt_x
-#undef mat3_turn_z
-#undef mat3_copy
-#undef RemoveBlit
 
 #define MODES 7              /* mode_records[0 .. 6]: the modes */
 #define RECORD_COUNT 13
@@ -54,9 +45,10 @@ void pp_view_frame_quads_free(void);
 void pp_view_records_reset_all(void);
 void controller_and_player_input_clear(void);
 s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);
-s32 pp_sign_extend_call(u32 value, u32 data, s32 index, u32 flags);
+s32 pp_sign_extend_call(s32 id, Xform *object, s32 index, u32 flags);   /* math/sign_extend_call.c: scene_node_create with the index sign-extended */
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
-void pp_scene_node_tex_set(s16 node_index, s32 value, s32 word);
+void pp_scene_node_tex_set(s16 node_index, NlTexture *tex, s32 word);
+Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits);   /* hud/NewMultiBlit.c */
 void scene_node_color_set(s16 index, const u32 *color);
 void scene_node_hide(s32 node, s32 mode, u32 views);
 void scene_node_show(s32 node, s32 mode, u32 views);
@@ -92,7 +84,7 @@ static void bind_text(const ModeRecord *rec, const u8 *name)
     s16 id;
     void *entry = pp_MBOX_FindTexture_Err((const char *)name, &id, 0, last_bank(), 1);
 
-    pp_scene_node_tex_set((s16)rec->handle, (s32)nat_map_n64(entry), -1);
+    pp_scene_node_tex_set((s16)rec->handle, (NlTexture *)entry, -1);
 }
 
 /* 0x80399394 (mode `item` enabled): mode_enabled[(players - 1) * 7 + item]; OBSTACLE (5) also needs the unlock test
@@ -129,10 +121,10 @@ void fe_mode_setup(void)
         if (rec->handle != -1)
             continue;
         matrix_identity(rec);
-        str = pp_res_record_find_by_name((const u8 *)nat_map_host(NAT_AT(mode_names, rec->string_id)), 0, last_bank(), 1);
+        str = pp_res_record_find_by_name(NAT_AT(mode_names, rec->string_id), 0, last_bank(), 1);
         id = rec->string_id;
         fl = id == 0 || id == 1 ? 0x42000u : 0u;
-        h = pp_sign_extend_call((u32)str, nat_map_n64(&rec->xf), -1, fl);
+        h = pp_sign_extend_call(str, &rec->xf, -1, fl);
         rec->handle = h;
         scene_node_color_set((s16)h, &style);
     }
@@ -181,7 +173,7 @@ void fe_mode_setup(void)
     mode_active = 1;
     fe_ovl_803B4638.mode_select_snap = 1;
     pp_view_records_reset_all();
-    mode_screenobj = NewMultiBlit(0, 0, nat_map_n64(&mode_select_blit), 1);
+    mode_screenobj = pp_NewMultiBlit(0, 0, &mode_select_blit, 1);
     mode_confirm = 0;
     controller_and_player_input_clear();
     v = pp_profile_mode_get((ProfileRef *)(void *)players[0].handle_48);
@@ -288,7 +280,7 @@ void fe_mode_animate(void)
 static void mode_exit(void)
 {
     s32 r;
-    u32 snd;
+    Blit *snd;
 
     for (r = 0; r != RECORD_COUNT; r++) {
         ModeRecord *rec = &mode_records[r];
@@ -299,9 +291,9 @@ static void mode_exit(void)
     }
     mode_active = 0;
     snd = mode_screenobj;
-    if (snd != 0) {
-        RemoveBlit((Blit *)nat_map_host(snd));
-        mode_screenobj = 0;
+    if (snd != NULL) {
+        RemoveBlit(snd);
+        mode_screenobj = NULL;
     }
     pp_view_frame_quads_free();
     mode_setup = 0;

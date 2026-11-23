@@ -2,11 +2,10 @@
  * options_title_box_place — places the title box of the options page.
  *
  * Selects font 13 under the text lock, builds the title text (the "CONTROLLER %d" string, with the current player's number, when 0x80116DA8 is set; otherwise string +0xC8) and measures it. It then moves the existing box
- * (0x80116DA4) with ui_box_move, or creates it with ui_box_create, centred at x 152 and y 6 and as wide as the text plus margins.
+ * (0x80116DA4) with ui_box_move_record, or creates it with ui_box_create, centred at x 152 and y 6 and as wide as the text plus margins.
  *
  * ROM: 0x800DA174 (332 bytes)
- * Native: the 68-byte frame buffer is a local array (nat_frame_local); the strings are `const u8 *` of the language table (native/nat_str.h) passed on as addresses to the callees that still take
- * them; the box handle is options_menu.title_box.
+ * Native: the 68-byte frame buffer is a local array (nat_frame_local); the strings are `const u8 *` of the language table (native/nat_str.h) passed on to the text callees; the box is options_menu.title_box (a UI box record).
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -15,8 +14,8 @@
 #include "native/nat_buf.h"
 #include "native/nat_str.h"
 #include "render/rdl_text.h"
-#include "rom_calls.h"
 arr_80116DE4_t * pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
+void pp_ui_box_move_record(const arr_80116DE4_t *box, s32 x1, s32 y1, s32 x2, s32 y2);   /* frontend/ui_box_move.c */
 s32 pp_text_width(const u8 *str, s16 maxlen);
 
 s32 pp_text_font_set(s32 selection);
@@ -44,12 +43,12 @@ void pp_options_title_box_place(void)
         w = (u32)pp_text_width(nat_str_entry(lang_text.strs, 0xC8), -1);
     }
     half = (s32)w / 2;
-    if (options_menu.title_box != 0) {
+    if (options_menu.title_box != NULL) {
         v = (u32)pp_text_line_height();
-        ui_box_move(options_menu.title_box, (u32)(0x98 - half), 6, (u32)(half + 0xA8), v + 14);
+        pp_ui_box_move_record(options_menu.title_box, (s32)(u32)(0x98 - half), 6, (s32)(u32)(half + 0xA8), (s32)(v + 14));
     } else {
         v = (u32)pp_text_line_height();
-        options_menu.title_box = (u32)nat_map_n64(pp_ui_box_create((u32)(0x98 - half), 6, (u32)(half + 0xA8), v + 14, 0xB0, 0, 0, 0));
+        options_menu.title_box = pp_ui_box_create((u32)(0x98 - half), 6, (u32)(half + 0xA8), v + 14, 0xB0, 0, 0, 0);
     }
 }
 

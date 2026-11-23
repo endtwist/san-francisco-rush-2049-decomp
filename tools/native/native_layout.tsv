@@ -1804,10 +1804,12 @@ root	cheat_allcars		0x801164C0	0	2	1	2	be	s16				8
 root	cheat_alltracks		0x801164C2	0	2	1	2	be	s16				9
 root	cheat_allparts		0x801164C4	0	2	1	2	be	s16				8
 root	language_names		0x801164D0	0	4	6	4	be	struct	LanguageName			
-root	arr_801164E8		0x801164E8	0	4	9	4	be	u32				2
+root	options_row_names		0x801164E8	0	4	9	4	be	ptr				1000000
 root	arr_8011650C		0x8011650C	0	64	32	64	be	struct	arr_8011650C_t			
 root	options_menu		0x80116D0C	0	157	1	157	be	struct	options_menu_t			
-root	options_menu_rows		0x80116D14	0	4	32	4	be	struct	options_menu_rows_t			
+root	options_menu_rows		0x80116D14	0	4	14	4	be	struct	options_menu_rows_t			
+root	options_list_blit		0x80116D4C	0	36	1	36	be	struct	BlitDescriptor			
+root	options_page_blit		0x80116D70	0	36	1	36	be	struct	BlitDescriptor			
 root	cursor_116D9C		0x80116D9C	0	2	1	2	be	s16				23
 root	unk_80116DA0		0x80116DA0	0	4	1	4	be	s32				3
 root	unk_80116DAC		0x80116DAC	0	4	1	4	be	s32				1
@@ -1994,7 +1996,10 @@ root	arr_80120EDC		0x80120EDC	0	4	4	4	be	u32				5
 root	surface_curves		0x80120EEC	0	28	10	28	be	struct	SurfaceCurve			
 root	fmt_options_box		0x80121004	0	1	20	1	be	u8				1000000
 root	fmt_options_title		0x80121018	0	1	20	1	be	u8				1000000
-root	unk_8012102C		0x8012102C	0	51	1	51	be	struct	unk_8012102C_t			
+root	options_tex_cursor		0x8012102C	0	1	8	1	be	u8				1000000
+root	options_tex_b1		0x80121034	0	1	4	1	be	u8				1000000
+root	options_tex_button_title		0x80121038	0	1	16	1	be	u8				1000000
+root	unk_80121048		0x80121048	0	23	1	23	be	struct	unk_80121048_t			
 root	prompt_player_fmt		0x80121060	0	1	16	1	be	u8				1000000
 root	prompt_join_mode_1		0x80121070	0	1	4	1	be	u8				1000000
 root	prompt_join_mode_3		0x80121074	0	1	4	1	be	u8				1000000
@@ -2006,11 +2011,12 @@ root	code_symbol_chars		0x8012108C	0	1	32	1	be	u8				1000000
 root	unk_801210C4		0x801210C4	0	34	1	34	be	struct	unk_801210C4_t			
 root	grid_ofs		0x801210E8	0	12	12	12	be	struct	grid_ofs_t			
 root	name_charset		0x80121178	0	1	55	1	be	u8				1000000
-root	unk_801211B0		0x801211B0	0	50	1	50	be	struct	unk_801211B0_t			
+root	fmt_player_slot		0x801211B0	0	1	12	1	be	u8				1000000
 root	pak_note_game_name		0x801211BC	0	1	12	1	be	u8				1000000
 root	pak_ghost_ext_name		0x801211C8	0	1	4	1	be	u8				1000000
 root	profile_cheat_name		0x801211CC	0	1	16	1	be	u8				1000000
 root	unk_801211E0		0x801211E0	0	1	1	1	be	u8				3
+root	unk_801211E1		0x801211E1	0	1	1	1	be	u8				1
 root	ghost_note_format		0x801211E4	0	1	8	1	be	u8				1000000
 root	ghost_note_suffix_mode_set		0x801211EC	0	1	4	1	be	u8				1000000
 root	ghost_note_suffix_mode_clear		0x801211F0	0	1	4	1	be	u8				1000000
@@ -9156,10 +9162,10 @@ root	cheat_seq		0x803B4278	0	4	1	4	be	ptr				1000000
 root	code_deadline		0x803B427C	0	4	1	4	be	f32				11
 root	cheat_step		0x803B4280	0	4	1	4	be	u32				18
 root	startup_blits		0x803B4284	0	36	2	36	be	struct	BlitDescriptor			
-root	startup_jingle		0x803B42CC	0	4	1	4	be	u32				1000000
+root	startup_jingle		0x803B42CC	0	4	1	4	be	ptr				1000000
 root	startup_jingle_started		0x803B42D0	0	1	1	1	be	u8				1000000
 root	unk_803B42D1		0x803B42D1	0	3	1	3	be	struct	unk_803B42D1_t			
-root	mode_names		0x803B42D4	0	4	8	4	be	u32				1000000
+root	mode_names		0x803B42D4	0	4	8	4	be	ptr				1000000
 root	mode_records		0x803B42F4	0	64	13	64	be	struct	ModeRecord			
 root	unk_803B4330		0x803B4330	0	4	13	64	be	s32				325
 root	mode_active		0x803B4634	0	4	1	4	be	u32				5
@@ -9169,7 +9175,7 @@ root	mode_select_blit		0x803B4654	0	36	1	36	be	struct	BlitDescriptor
 root	mode_setup		0x803B4678	0	1	1	1	be	u8				3
 root	mode_rows		0x803B4679	0	1	1	7	be	s8				1
 root	unk_803B467A		0x803B467A	0	58	1	58	be	struct	unk_803B467A_t			
-root	mode_screenobj		0x803B467C	0	4	1	4	be	u32				3
+root	mode_screenobj		0x803B467C	0	4	1	4	be	ptr				1000000
 root	mode_enabled		0x803B4680	0	1	28	1	be	s8				1000000
 root	mode_sel		0x803B469C	0	4	1	4	be	u32				15
 root	mode_confirm		0x803B46A0	0	4	1	4	be	u32				6
@@ -9177,7 +9183,7 @@ root	mode_select_style		0x803B46A4	0	4	1	4	be	u32				1000000
 root	fe_pak_overlay		0x803B46A8	0	16	1	16	be	struct	FePakOverlay			
 root	arr_803B46B8		0x803B46B8	0	1	8	1	be	u8				1
 root	arr_803B46C0		0x803B46C0	0	1	28	1	be	u8				1
-root	row_names		0x803B46DC	0	4	12	4	be	u32				1000000
+root	row_names		0x803B46DC	0	4	12	4	be	ptr				1000000
 root	players_panels		0x803B470C	0	1408	4	1408	be	struct	PlayersPanel			
 root	players_layout		0x803B5D0C	0	32	1	32	be	struct	MenuLayout			
 root	fe_ovl		0x803B5D10	0	9796	1	9796	be	struct	fe_ovl_t			
@@ -9213,16 +9219,16 @@ root	totals_rows_colour		0x803B65B0	0	4	1	4	be	u32				1000000
 root	car_part_colour		0x803B65B4	0	4	1	4	be	u32				1000000
 root	main_menu_blit		0x803B65B8	0	36	1	36	be	struct	BlitDescriptor			
 root	menu_ready		0x803B65DC	0	1	1	1	be	u8				8
-root	menu_obj		0x803B65E0	0	4	1	4	be	u32				6
+root	menu_obj		0x803B65E0	0	4	1	4	be	ptr				1000000
 root	menu_row_enabled		0x803B65E4	0	1	10	1	be	s8				1000000
-root	menu_row_names		0x803B65F0	0	4	8	4	be	u32				1000000
+root	menu_row_names		0x803B65F0	0	4	8	4	be	ptr				1000000
 root	menu_rows		0x803B6610	0	60	18	60	be	struct	MenuRow			
 root	menu_rec_end		0x803B6A48	0	4	1	4	be	u32				5
 root	menu_sel		0x803B6A68	0	4	1	4	be	u32				27
 root	menu_action		0x803B6A70	0	4	1	4	be	u32				13
 root	after_title_blits		0x803B6A78	0	36	3	36	be	struct	BlitDescriptor			
 root	after_title_started		0x803B6AE4	0	4	1	4	be	u32				1000000
-root	after_title_music		0x803B6AE8	0	4	1	4	be	u32				1000000
+root	after_title_music		0x803B6AE8	0	4	1	4	be	ptr				1000000
 root	after_title_flag		0x803B6AEC	0	4	1	4	be	s32				1000000
 root	track_row_names		0x803B6AF0	0	4	9	4	be	ptr				1000000
 root	fe_ovl_track_rows		0x803B6B14	0	64	48	64	be	struct	fe_ovl_track_rows_t			
@@ -9261,7 +9267,7 @@ root	title_choice		0x803B839C	0	1	1	1	be	s8				1000000
 root	unk_803B839D		0x803B839D	0	7	1	7	be	struct	unk_803B839D_t			
 root	title_pak_count		0x803B83A0	0	1	1	1	be	u8				1000000
 root	title_blit		0x803B83A4	0	36	1	36	be	struct	BlitDescriptor			
-root	title_music		0x803B83C8	0	4	1	4	be	u32				1000000
+root	title_music		0x803B83C8	0	4	1	4	be	ptr				1000000
 root	car_select_text		0x803B83CC	0	1	645	1	be	u8				1000000
 root	cir_text		0x803B8651	0	1	407	1	be	u8				1000000
 root	version_format		0x803B87E8	0	1	32	1	be	u8				1000000
@@ -13621,8 +13627,8 @@ member	options_menu_t	list_mode	0x0	0	4	1	4	be	s32			N3.tsv	5
 member	options_menu_t	snap	0x4	4	4	1	4	be	s32			N3a.tsv	6
 member	options_menu_t	built	0x88	8	1	1	1	be	s8			N3.tsv	3
 member	options_menu_t	blit	0x8C	16	4	1	4	be	ptr	Blit		N3a.tsv	4
-member	options_menu_t	title_box	0x98	24	4	1	4	be	u32			N3a.tsv	4
-member	options_menu_t	controller_removed	0x9C	28	1	1	1	be	s8			N3.tsv	5
+member	options_menu_t	title_box	0x98	24	4	1	4	be	ptr	arr_80116DE4_t		N3a.tsv	4
+member	options_menu_t	controller_removed	0x9C	32	1	1	1	be	s8			N3.tsv	5
 member	options_menu_80149B84_t	visible_rows	0x0	0	2	1	2	be	s16			N3.tsv	5
 member	options_menu_80149B84_t	row_count	0x218	2	2	1	2	be	s16			N3.tsv	6
 member	options_menu_80149B84_t	scroll	0x21E	4	2	1	2	be	s16			N3.tsv	10
@@ -42676,15 +42682,10 @@ member	unk_8012035C_t	unk_B4	0xB4	79	1	9	1	be	u8			access trace	5964
 member	unk_80120484_t	unk_0	0x0	0	1	10	1	be	u8			access trace	5766
 member	unk_80120484_t	unk_30	0x30	10	1	8	1	be	u8			access trace	425
 member	unk_80120484_t	unk_44	0x44	18	1	12	1	be	u8			access trace	2257
-member	unk_8012102C_t	unk_0	0x0	0	1	7	1	be	u8			access trace	7
-member	unk_8012102C_t	unk_8	0x8	7	1	3	1	be	u8			access trace	3
-member	unk_8012102C_t	unk_C	0xC	10	1	13	1	be	u8			access trace	13
-member	unk_8012102C_t	unk_1C	0x1C	23	1	14	1	be	u8			access trace	9380
-member	unk_8012102C_t	unk_2C	0x2C	37	1	7	1	be	u8			access trace	60970
+member	unk_80121048_t	unk_0	0x0	0	1	14	1	be	u8			access trace	9380
+member	unk_80121048_t	unk_10	0x10	14	1	7	1	be	u8			access trace	60970
 member	unk_801210C4_t	unk_0	0x0	0	1	6	1	be	u8			access trace	104
 member	unk_801210C4_t	unk_1C	0x1C	6	1	6	1	be	u8			access trace	11232
-member	unk_801211B0_t	unk_0	0x0	0	1	10	1	be	u8			access trace	1496
-member	unk_801211B0_t	unk_31	0x31	10	1	1	1	be	u8			access trace	1
 member	unk_80121DB0_t	unk_0	0x0	0	1	27	1	be	u8			access trace	5376
 member	unk_80121DB0_t	unk_1C	0x1C	27	1	16	1	be	u8			access trace	2176
 member	unk_801225A8_t	unk_0	0x0	0	1	12	1	be	u8			access trace	52

@@ -26,8 +26,8 @@
  * players_confirm (1 all ready, 2 back) / players_sound / players_style the screen flags; unk_8015418C is the player's profile lock (set
  * once the profile is loaded), arr_80154618 the results screen's per-player state word, unk_80154188.unk_0_f32 the field of view.
  * Frame slots are locals.
- * The text, scene node, matrix and texture callees are called directly with typed pointers; the two callees that take a
- * record by its N64 address (sign_extend_call with the row's matrix, profile_note_create with the name) get nat_map_n64.
+ * The text, scene node, matrix, texture and blit callees are called directly with typed pointers (the row's Xform, the NlTexture
+ * of a name, the row-name strings, the profile note with the name).
  *
  * ROM: 0x80394834  fe_players_pads
  * ROM: 0x80394564  fe_players_rows
@@ -50,11 +50,6 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#undef scene_node_hide
-#undef scene_node_show
-#undef scene_node_free
-#undef viewport_fullscreen_set
-#undef RemoveBlit
 
 /* the callees (native, typed) */
 s8 pp_pak_enabled_get(s32 port);
@@ -74,10 +69,10 @@ void pp_profile_options_sync(ProfileRef *handle);
 void pp_profile_load_or_init(ProfileRef *h);
 void pp_pak_file_active_set(PakNoteHandle *handle, s32 active);
 void pp_pak_note_image_release(PakImageObj *obj);
-s32 pp_sign_extend_call(u32 value, u32 data, s32 index, u32 flags);
+s32 pp_sign_extend_call(s32 id, Xform *object, s32 index, u32 flags);   /* math/sign_extend_call.c: scene_node_create with the index sign-extended */
 s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
-void pp_scene_node_tex_set(s16 node_index, s32 value, s32 word);
+void pp_scene_node_tex_set(s16 node_index, NlTexture *tex, s32 word);
 void scene_node_color_set(s16 index, const u32 *color);
 void scene_node_hide(s32 node, s32 mode, u32 views);
 void scene_node_show(s32 node, s32 mode, u32 views);
@@ -139,6 +134,8 @@ static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
 typedef f32 (*Mat3)[3];
 static Mat3 mat_of(ResultsRow *row) { return (Mat3)row->mat; }
 static void matrix_identity(ResultsRow *row) { memcpy(row->mat, identity, sizeof identity); }
+/* the row's transform: its matrix and the position that follows it (+12 .. +60 of the record) are one Xform, the owner the row's scene node follows */
+static Xform *row_xform(ResultsRow *row) { return (Xform *)(void *)row->mat; }
 
 /* ---- the profile list ---- */
 static ProfileRef *profile_next(const ProfileRef *n) { return n->slot->link; }
@@ -151,7 +148,6 @@ static ProfileRef *list_last(void) { return (ProfileRef *)ghost_refs_a.last; }
 static ProfileRef *default_profile(s32 p) { return (ProfileRef *)&NAT_AT(default_car, p); }
 static ProfileRef *car_of(s32 p) { return (ProfileRef *)NAT_AT(players, p).handle_48; }
 static void car_set(s32 p, ProfileRef *car) { NAT_AT(players, p).handle_48 = (default_car_t *)car; }
-static ProfileRef *profile_ref(u32 n64) { return n64 != 0 ? (ProfileRef *)nat_map_host(n64) : NULL; }
 
 /* row-flag tables: the 14 flags of player p */
 static s8 *avail_of(s32 p) { return &NAT_AT(players_row_enabled, p * ROWS); }
@@ -335,7 +331,7 @@ static void bind_text(const ResultsRow *row, const u8 *name)
     s16 id;
     void *entry = pp_MBOX_FindTexture_Err((const char *)name, &id, 0, last_bank(), 1);
 
-    pp_scene_node_tex_set((s16)row->handle, (s32)nat_map_n64(entry), -1);
+    pp_scene_node_tex_set((s16)row->handle, (NlTexture *)entry, -1);
 }
 
 /* 0x80397AD8 (player p's 3D entry): the 22 rows of p's panel whose handle is -1 get an identity matrix, their string
@@ -362,10 +358,10 @@ void fe_players_entry(s32 p)
         if (row->handle != -1) continue;
         lay = 1u << (p & 31);
         matrix_identity(row);
-        str = pp_res_record_find_by_name((const u8 *)nat_map_host(NAT_AT(row_names, row->kind)), 0, last_bank(), 1);
+        str = pp_res_record_find_by_name(NAT_AT(row_names, row->kind), 0, last_bank(), 1);
         id = (u32)row->kind;
         fl = id == 0 || id == 1 || id == 2 || id == 7 || id == 8 || id == 9 ? 0x42000u : 0u;
-        h = pp_sign_extend_call((u32)str, nat_map_n64(row->mat), -1, fl);
+        h = pp_sign_extend_call(str, row_xform(row), -1, fl);
         row->handle = h;
         scene_node_color_set((s16)h, &style);
         scene_node_hide(row->handle, 1, 0xF);
@@ -1281,7 +1277,7 @@ static PPRet t_entry(const PPArg *a) { RET0; fe_players_entry((s32)a[0].v.i); re
 const PPPortInfo fe_80397AD8 = { "fe_players_entry", 0x80397AD8u, "i", 'v', 32, t_entry, 'h' };
 static PPRet t_choose(const PPArg *a) { RET0; fe_players_choose((s32)a[0].v.i); return r; }   /* s0 */
 const PPPortInfo fe_80396FA0 = { "fe_players_choose", 0x80396FA0u, "i", 'v', 32, t_choose, 'h' };
-static PPRet t_taken(const PPArg *a) { RET0; r.i = (u32)fe_players_car_taken(profile_ref(a[0].v.i), (s32)a[2].v.i); return r; }   /* a0, a2 */
+static PPRet t_taken(const PPArg *a) { RET0; r.i = (u32)fe_players_car_taken(a[0].v.i != 0 ? (ProfileRef *)nat_map_host(a[0].v.i) : NULL, (s32)a[2].v.i); return r; }   /* a0, a2 */
 const PPPortInfo fe_80395E24 = { "fe_players_car_taken", 0x80395E24u, "iii", 'i', 32, t_taken, 'h' };
 static PPRet t_oth3(const PPArg *a) { RET0; r.i = (u32)fe_players_other3((s32)a[1].v.i); return r; }   /* a1 */
 const PPPortInfo fe_80396F44 = { "fe_players_other3", 0x80396F44u, "ii", 'i', 32, t_oth3, 'h' };

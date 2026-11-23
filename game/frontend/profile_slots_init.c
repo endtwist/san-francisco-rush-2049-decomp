@@ -8,16 +8,17 @@
  * ROM: 0x800CDEEC (768 bytes)
  * Native: a slot is profile_slots[i] (default_car[i].object points at it, its `next` word at profile_data_refs[i], whose `data` is profile_bodies[i]; the name is copied to byte 13 of the body);
  * the two list heads are ghost_refs_a and ghost_refs_b; the records are heap objects of the blocks the two heap_alloc calls return (the word at 0x8013FEC4, car_model_slots[1].data in the model, holds the first record, the slot table of ghost_8012E6F8
- * holds one pointer to each); profile_init, sprintf, strcpy and memset stay registry calls on the objects' N64 addresses.
+ * holds one pointer to each); profile_init is called on the profile reference, the slot names are formatted and copied by the host sprintf / strcpy on the name arrays, and the records
+ * (made zeroed by the allocator) are cleared member by member.
  */
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_idx.h"
-#include "rom_calls.h"
+#include "native/nat_host.h"
 u32 pp_heap_alloc(Heap *heap, u32 size);
 void pp_profile_init(ProfileRef *h);
-void pp_heap_block_use_count_adjust(u32 address, s32 decrement);
+void pp_heap_block_use_count_adjust(void *payload, s32 decrement);   /* audio/heap_block_use_count_adjust.c: the payload of the block */
 
 void pp_profile_slots_init(void);
 
@@ -39,8 +40,8 @@ void pp_profile_slots_init(void)
         slot->next = &profile_data_refs[i];
         profile_data_refs[i].data = &profile_bodies[i];
         pp_profile_init((ProfileRef *)(&default_car[i]));
-        rom_sprintf(nat_map_n64(slot->name), 0x801211B0u, i + 1);
-        rom_strcpy(nat_map_n64(&slot->next->data->head[13]), nat_map_n64(slot->name));
+        nat_sprintf((char *)slot->name, (const char *)fmt_player_slot, i + 1);
+        nat_strcpy((char *)&slot->next->data->head[13], (const char *)slot->name);
     }
     ghost_refs_a.indirect = 1;
     ghost_refs_a.doubly = 1;
@@ -62,12 +63,13 @@ void pp_profile_slots_init(void)
     for (i = 0; i < n; i++)
         rec[NAT_IDX(i, SLOT_TABLE_SIZE)] = (GhostRecord *)nat_obj_new(NAT_SID_GhostRecord, block + (u32)i * RECORD_SIZE);
     car_model_slots[1].data = (CarModelBuf *)rec[0];   /* the word 0x8013FEC4: the model gives it to the car model slot table (slot -2, its data word); it holds the record array */
-    pp_heap_block_use_count_adjust(block, 0);
-    rom_memset(block, 0, (u32)n * RECORD_SIZE);
+    pp_heap_block_use_count_adjust(rec[0], 0);
+    for (i = 0; i < n; i++)
+        memset(rec[NAT_IDX(i, SLOT_TABLE_SIZE)], 0, sizeof *rec[0]);
     block = (u32)pp_heap_alloc(NULL, (s32)((u32)n * 4u));
     table = (GhostSlotTable *)nat_obj_new(NAT_SID_GhostSlotTable, block);
     ghost_8012E6F8.slot_table = table;
-    pp_heap_block_use_count_adjust(block, 0);
+    pp_heap_block_use_count_adjust(table, 0);
     for (i = 0; i < n; i++)
         table->recs[NAT_IDX(i, SLOT_TABLE_SIZE)] = rec[i];
     options_80117428.synced = 0;

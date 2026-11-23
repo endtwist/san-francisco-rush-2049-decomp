@@ -12,10 +12,9 @@
  * the scene object handle, the eased highlight level and a transform with position. The layout constants are
  * menu_consts, the highlight windows menu_fade, the texture and format names menu_names, the row names
  * menu_row_names; the scalars are members of fe_ovl (main_menu_*) and the globals menu_sel, menu_action,
- * menu_ready, menu_rec_end (the set-up flag), menu_obj. Frame slots are locals. The text, scene node,
- * matrix and texture callees are called directly with typed pointers; the two callees that still take a
- * record by its N64 address (sign_extend_call with the row transform, NewMultiBlit with the music blit
- * descriptor) get nat_map_n64 of the typed object.
+ * menu_ready, menu_rec_end (the set-up flag), menu_obj (the music Blit). Frame slots are locals. The text, scene node,
+ * matrix, texture and blit callees are called directly with typed pointers (the row transform Xform, the NlTexture
+ * of a name, the blit descriptor table, the row-name strings).
  *
  * ROM: 0x8038FFD8  fe_menu_enter
  * ROM: 0x8038F79C  fe_menu_update
@@ -29,15 +28,6 @@
 #include "native/nat_str.h"
 #include "native/nat_bounds.h"
 #include "render/rdl_text.h"
-#include "rom_calls.h"
-#undef scene_node_hide
-#undef scene_node_show
-#undef mat3_scale
-#undef mat3_tilt_x
-#undef mat3_turn_z
-#undef screen_fade_set
-#undef title_pos_calc
-#undef text_draw
 
 #define MENU_ROWS 10        /* menu rows (the other records of menu_rows are the markers and the scenery) */
 #define ROW_COUNT_MARKER 10 /* menu_rows[10]: the player-count marker of row 0 */
@@ -58,9 +48,10 @@ void pp_view_frame_quads_create(void);
 void pp_view_records_reset_all(void);
 void controller_and_player_input_clear(void);
 s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);
-s32 pp_sign_extend_call(u32 value, u32 data, s32 index, u32 flags);
+s32 pp_sign_extend_call(s32 id, Xform *object, s32 index, u32 flags);   /* math/sign_extend_call.c: scene_node_create with the index sign-extended */
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
-void pp_scene_node_tex_set(s16 node_index, s32 value, s32 word);
+void pp_scene_node_tex_set(s16 node_index, NlTexture *tex, s32 word);
+Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits);   /* hud/NewMultiBlit.c */
 void scene_node_color_set(s16 index, const u32 *color);
 void scene_node_hide(s32 node, s32 mode, u32 views);
 void scene_node_show(s32 node, s32 mode, u32 views);
@@ -107,7 +98,7 @@ static void bind_text(const MenuRow *row, const u8 *name)
     s16 id;
     void *entry = pp_MBOX_FindTexture_Err((const char *)name, &id, 0, last_bank(), 1);
 
-    pp_scene_node_tex_set((s16)row->handle, (s32)nat_map_n64(entry), -1);
+    pp_scene_node_tex_set((s16)row->handle, (NlTexture *)entry, -1);
 }
 
 /* 0x8038FFD8 (main menu enter, first pass of 0x80390418 while the menu is not ready). Speed set-up as the menu
@@ -140,11 +131,11 @@ void fe_menu_enter(void)
         if (row->handle != -1)
             continue;
         xform_identity(&row->xf);
-        name = (const u8 *)nat_map_host(NAT_AT(menu_row_names, row->string_id));
+        name = NAT_AT(menu_row_names, row->string_id);
         s = pp_res_record_find_by_name(name, 0, last_bank(), 1);
         id = row->string_id;
         fl = id == 0 || id == 1 ? 0x42000u : 0u;
-        h = pp_sign_extend_call((u32)s, nat_map_n64(&row->xf), -1, fl);
+        h = pp_sign_extend_call(s, &row->xf, -1, fl);
         row->handle = h;
         scene_node_color_set((s16)h, &style);
     }
@@ -197,7 +188,7 @@ void fe_menu_enter(void)
     menu_rec_end = 1;
     fe_ovl.main_menu_snap = 1;
     pp_view_records_reset_all();
-    menu_obj = NewMultiBlit(0, 0, nat_map_n64(&main_menu_blit), 1);
+    menu_obj = pp_NewMultiBlit(0, 0, &main_menu_blit, 1);
     menu_action = 0;
     controller_and_player_input_clear();
     if (cheat_menu_on == 0) {
@@ -434,7 +425,6 @@ void fe_menu_draw_3d(void)
     const u8 *title = nat_str_entry(lang_text.strs, 0x9C);
 
     memset(buf, 0, sizeof buf);
-    nat_local_addr(buf, sizeof buf);
     pp_text_depth_set(0.0f);
     pp_text_mode_set(0, 1);
     menu_pos(&menu_rows[ROW_SCENERY].xf.pos_x, xy);
@@ -502,7 +492,6 @@ void fe_menu_draw_3d(void)
         shadow_set();
         pp_text_depth_set(f22);
     }
-    nat_local_release(buf);
 }
 
 /* 0x803AE1C0 (UI element draw callback of the main menu, element arg in a0): the 3D menu's text when it is
@@ -524,7 +513,6 @@ s32 fe_menu_screen(u32 elem)
     }
     title = nat_str_entry(lang_text.strs, 0x9C);
     memset(buf, 0, sizeof buf);
-    nat_local_addr(buf, sizeof buf);
     pp_text_depth_set(0.0f);
     pp_text_mode_set(1, 3);
     pp_font_size_set(0xD);
@@ -569,7 +557,6 @@ s32 fe_menu_screen(u32 elem)
     pp_text_mode_set(0, 3);
     shadow_set();
     pp_text_depth_set(-1.0f);
-    nat_local_release(buf);
     return 1;
 }
 
