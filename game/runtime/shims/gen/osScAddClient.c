@@ -2,8 +2,8 @@
  * osScAddClient — libultra osScAddClient: adds a client to the scheduler's client list.
  *
  * With interrupts masked it stores the client's message queue and links the client at the head
- * of the scheduler's client list (scheduler +0x260). Host copy of the byte-matched C, running on the
- * RDRAM mirror, for the routine at 0x800005D4.
+ * of the scheduler's client list (scheduler +0x260). Host copy of the byte-matched C for the
+ * routine at 0x800005D4.
  *
  * ROM: 0x800005D4  osScAddClient (libultra)
  * Native: the scheduler is the model's OSSched, the client the model's OSScClient (next client, the queue its retrace messages go to) and the queue
