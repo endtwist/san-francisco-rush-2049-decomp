@@ -51,10 +51,10 @@ PPRet pp_thunk_FilterBadChars(const PPArg *a)
 
     nat_win_map(&w);
     r.i = pp_FilterBadChars(name);
-    sp_addr = nat_map_n64(unk_80156948);        /* checkword leaves the match start as an address */
+    sp_addr = nat_map_n64(checkword_match);        /* checkword leaves the match start as an address */
     nat_win_unmap(&w);
     nat_win_close(&w);
-    unk_80156948 = (u8 *)nat_map_host(sp_addr);
+    checkword_match = (u8 *)nat_map_host(sp_addr);
     return r;
 }
 const PPPortInfo pp_info_FilterBadChars = { "FilterBadChars", 0x800F084Cu, "i", 'i', 8, pp_thunk_FilterBadChars, 'g' };
