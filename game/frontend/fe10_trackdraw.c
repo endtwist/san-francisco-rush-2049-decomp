@@ -22,7 +22,6 @@
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"
 #include "render/rdl_text.h"
-#undef title_pos_calc        /* rom_calls.h: the registry call macros of the native callees below */
 #undef screen_fade_set
 
 void title_pos_calc(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *xy);

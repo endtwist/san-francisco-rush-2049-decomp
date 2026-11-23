@@ -24,7 +24,6 @@
 #include "native/nat_stage.h"
 #include "native/nat_thunk.h"
 
-#undef RemoveBlit
 void scene_node_release_one(s16 index);
 void RemoveBlit(Blit *blit);
 void pp_scene_reset(void);

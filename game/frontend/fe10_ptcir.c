@@ -36,7 +36,6 @@
 #include "native/loaders/nl_objs.h"
 #include "modes/modes.h"
 
-/* the native functions of these names are called directly (rom_calls.h: the registry call macros of the same functions) */
 #undef scene_node_show
 #undef scene_node_hide
 

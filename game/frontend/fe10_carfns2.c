@@ -31,7 +31,6 @@
 #include "render/scene_native.h"
 s32 scene_node_create_for_views(s32 parent, Xform *model, s16 view, s32 mask, s32 flags);
 s32 pp_sign_extend_call(s32 id, Xform *object, s32 index, u32 flags);
-/* rom_calls.h: the registry calls of the callees that are converted; they are called directly here */
 #undef scene_node_hide
 #undef scene_node_show
 #undef car_model_slot_init
