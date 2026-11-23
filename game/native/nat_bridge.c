@@ -171,7 +171,7 @@ void nat_bridge_car_state_restore(int i, const void *src)
 
 int nat_bridge_car_kind(int i) { return cars[NAT_IDX(i, CAR_COUNT)].kind; }
 
-uint32_t nat_bridge_game_frames(void) { return unk_80142AFC; }
+uint32_t nat_bridge_game_frames(void) { return game_frames; }
 
 int nat_bridge_cheat_code(int k, int *n, uint32_t held[20], uint32_t pressed[20])
 {

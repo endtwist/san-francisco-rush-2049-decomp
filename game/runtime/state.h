@@ -261,7 +261,7 @@ _Static_assert(offsetof(snd_rand_t, seed) == 0x0, "snd_rand_t.seed");
 #define __osScFrameTimeLo (*(u32 *)0x8002EB84u)
 #define g_timer_sec (*(f32 *)0x8002EB90u)
 #define tick_dt (*(f32 *)0x8002EB94u)
-#define ticks_02EB98 (*(s32 *)0x8002EB98u)
+#define frame_ticks (*(s32 *)0x8002EB98u)
 #define g_gViAccumTime (*(s32 *)0x8002EB9Cu)
 #define g_gViAccumTotal (*(s32 *)0x8002EBA0u)
 #define g_gViLastTick (*(s32 *)0x8002EBA4u)

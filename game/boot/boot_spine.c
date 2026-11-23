@@ -2,22 +2,20 @@
  * boot_spine — the game's own boot spine: the threads, the queues between them, the decompressor lock, the pad read and the
  * resource endpoints.
  *
- * Hand-ported from the ROM, native C on the typed platform objects of game/native/nat_platform.h:
- * 0x80000400 entry (boot_main, the idle thread id 1 priority 2); 0x80001DFC the VI mode index from osTvType; the idle thread
- * 0x800021A4 (own priority 0, the main thread id 6 priority 4, then the hardware clock); the main thread 0x80002238 (queues,
- * scheduler, game code image, loader thread id 8 priority 3, simulation thread id 5 priority 7, game_late_init, the game thread
- * id 7 priority 5, then waits for message 0xABE and runs the frame_event_dispatch loop); the game thread 0x800024FC (game_loop
- * forever); the loader thread 0x800AC75C; the simulation thread 0x800E7808 with its pad read 0x800E73D8; the decompressor lock
- * 0x80002540 / 0x80002598 / 0x8002262C; LZSS and inflate under the lock 0x80002660 / 0x800026C0; game_loop 0x800FD464; the
- * resource request 0x80097798; viTickStart 0x80001350. It also holds the two host resource endpoints the decompressors end in
- * (inflate_rom 0x80006814 and the LZSS decoder 0x80004AFC): their output bytes come from the resources folder (boot_res.c)
- * while the decoder's globals (output pointer, input window, toggles, the source word) and the heap calls are the ROM's.
+ * Hand-ported from the ROM, native C on the typed platform objects of game/native/nat_platform.h: the entry (boot_main, the idle thread id 1
+ * priority 2); the VI mode index from osTvType; the idle thread (own priority 0, the main thread id 6 priority 4, then the hardware clock);
+ * the main thread (queues, scheduler, game code image, loader thread id 8 priority 3, simulation thread id 5 priority 7, game_late_init, the
+ * game thread id 7 priority 5, then waits for message 0xABE and runs the frame_event_dispatch loop); the game thread (game_loop forever); the
+ * loader thread; the simulation thread with its pad read; the decompressor lock; LZSS and inflate under the lock; game_loop; the resource
+ * request; viTickStart. It also holds the two host resource endpoints the decompressors end in (inflate_rom and the LZSS decoder): their output
+ * bytes come from the resources folder (boot_res.c) while the decoder's globals (output pointer, input window, toggles, the source word) and the
+ * heap calls are the ROM's.
  *
  * Native: a thread is a static OSThread started by osCreateThread with its entry function; a queue is a static OSMesgQueue with
  * its own message slots (the accessors of boot.h hand them to the units that wait on them). No thread, queue or scheduler client
  * has an N64 address. Dropped because the platform has no counterpart and nothing reads the result: osInitialize and the 16-word
  * cartridge header read of boot_main (no native hardware to initialise), osCreatePiManager (the PI DMA is a loader call), the
- * FCSR write 0x800049F0 (the host FPU), the interrupt mask around viTickStart (the platform switches threads only inside
+ * FCSR write (ROM: 0x800049F0; the host FPU), the interrupt mask around viTickStart (the platform switches threads only inside
  * its own calls), the clearing of the .bss at the entry and of the game .bss after the code image (the native state starts
  * from the cleared power-on image) and the dead stack slot game_loop stored for an overlay's uninitialised read.
  *
@@ -74,7 +72,7 @@ void pp_res_load(s32 index);
 Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits);
 void RemoveBlit(Blit *blit);
 void bs_create_scheduler(OSSched *sc, void *stack, s32 pri, u32 mode, u32 fields);
-/* ROM 0x80097798 resource request: a slot of the resource table loaded (reload: load again), async: through the loader thread; kind != 0: a handle
+/* ROM: 0x80097798 resource request: a slot of the resource table loaded (reload: load again), async: through the loader thread; kind != 0: a handle
  * allocation; arena: the heap the buffer comes from (NULL: the default heap). The slot index. */
 s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, Heap *arena);
 
@@ -105,9 +103,9 @@ s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, Heap *arena);
 
 /* the game code image: cartridge offset of its compressed stream and the address it is decoded to (its data sections are the game's initial data) */
 #define GAME_CODE_ROM 0x00B0CB10u
-#define GAME_CODE_BASE 0x80086A50u
+#define GAME_CODE_BASE 0x80086A50u   /* origin: the link address of the game code image (the image loader, boot_res.c, places it there) */
 /* the 4 KB input window of the inflate decoder (a second one follows at +0x1000) */
-#define INFLATE_WINDOW 0x80084A50u
+#define INFLATE_WINDOW 0x80084A50u   /* origin: the decoder's input window in the boot segment's .bss */
 /* the decoder's work area, taken from the heap while a code image or resource is decoded */
 #define INFLATE_WORK_BYTES 0x2EE0
 
@@ -145,30 +143,30 @@ static void loader_thread_entry(void *arg);
 static void sim_thread_entry(void *arg);
 
 /* ---- the machine's first code ---------------------------------------------- */
-/* 0x800020F0 boot_main: the idle thread */
+/* ROM: 0x800020F0 boot_main: the idle thread */
 static void boot_main(void)
 {
     osCreateThread(&idle_thread, IDLE_THREAD_ID, idle_thread_entry, NULL, NULL, IDLE_THREAD_PRI);
     osStartThread(&idle_thread);
 }
 
-/* 0x80000400 entry: hands over to boot_main (osStartThread of the idle thread does not return while the machine runs) */
+/* ROM: 0x80000400 entry: hands over to boot_main (osStartThread of the idle thread does not return while the machine runs) */
 void bsp_entry(void)
 {
     boot_main();
 }
 
-/* idle thread 0x800021A4: drops to priority 0, starts the main thread and becomes the hardware clock */
+/* ROM: 0x800021A4 idle thread: drops to priority 0, starts the main thread and becomes the hardware clock */
 static void idle_thread_entry(void *arg)
 {
     (void)arg;
     osSetThreadPri(NULL, 0);
     osCreateThread(&main_thread, MAIN_THREAD_ID, main_thread_entry, NULL, NULL, MAIN_THREAD_PRI);
     osStartThread(&main_thread);
-    boot_os_idle();                            /* 0x80002218: b . */
+    boot_os_idle();                            /* ROM: 0x80002218: b . */
 }
 
-/* 0x80001DFC: VI mode index for osTvType: NTSC 1 -> 0, PAL 0 -> 14, MPAL -> 28 */
+/* ROM: 0x80001DFC: VI mode index for osTvType: NTSC 1 -> 0, PAL 0 -> 14, MPAL -> 28 */
 u32 bsp_vi_mode_index(void)
 {
     u32 tv = osTvType;
@@ -176,50 +174,51 @@ u32 bsp_vi_mode_index(void)
 }
 
 /* ---- the host resource endpoints ---------------------------------------------- */
-/* inflate_rom 0x80006814 (rom, dst, alloc): DEFLATE stream at cartridge address `rom` -> the N64 address dst; returns the byte
+/* ROM: 0x80006814 inflate_rom (rom, dst, alloc): DEFLATE stream at cartridge address `rom` -> dst; returns the byte
  * count. Decoder globals as the ROM leaves them: the output pointer (dst at entry, dst + n at exit), the source word (rom), the
  * input window and its end (the 4 KB window INFLATE_WINDOW) and the toggle (1); alloc != 0: the 0x2EE0-byte work area comes
  * from the heap (heap_alloc_top of the default heap) and goes back (heap_free_locked), the same allocator calls in the same
  * order. Not reproduced (host decoder): the compressed bytes in the window and the decoder's tables in the work area (scratch
  * the game never reads back). */
-static s32 inflate_rom_to(u32 rom, u32 dst, u32 alloc)
+static s32 inflate_rom_to(u32 rom, void *dst, u32 alloc)
 {
     u32 work = 0;
+    u32 at = nat_map_n64(dst);      /* the code image loader and the decoder's output word name the destination by its place in the game's memory */
     long n;
 
-    outptr = nat_ptr(dst);
+    outptr = nat_ptr(at);
     src = rom;
     inptr = nat_ptr(INFLATE_WINDOW);
     inend = INFLATE_WINDOW;
     toggle = 1;
     if (alloc)
         work = pp_heap_alloc_top(NULL, INFLATE_WORK_BYTES);
-    n = boot_res_load_code(rom, dst);
+    n = boot_res_load_code(rom, at);
     if (n < 0)
-        n = boot_res_load_by_rom_n64(rom, nat_map_host(dst), 0);
+        n = boot_res_load_by_rom_n64(rom, dst, 0);
     if (n < 0)
         gc_fatal("boot: inflate_rom 0x%06X -> 0x%08X: no data/code_%06X.bin and no resource with that ROM offset in the resources folder",
-                 rom, dst, rom);
-    outptr = nat_ptr(dst + (u32)n);
+                 rom, at, rom);
+    outptr = nat_ptr(at + (u32)n);
     if (alloc)
         pp_heap_free_locked(nat_map_host(work));
     return (s32)n;
 }
 
-/* 0x80004AFC (rom, dst): the LZSS decoder. The ROM double-buffers the compressed stream through two 4 KB windows (the refill waits for
+/* ROM: 0x80004AFC (rom, dst): the LZSS decoder. The ROM double-buffers the compressed stream through two 4 KB windows (the refill waits for
  * the pending PI DMA, starts the next one from gLzssSrc into the other window, advances gLzssSrc by 0x1000 and toggles
  * gLzssToggle). The output bytes come from the resources folder; the globals are left as the ROM leaves them: with C compressed
  * bytes read (MANIFEST column 7) there were R = ceil(C / 0x1000) refills, so gLzssSrc = rom + 0x1000 * (R + 1) and
  * gLzssToggle = 1 ^ (R & 1). Returns the bytes written. */
-static s32 lzss_decode_to(u32 rom, u32 dst)
+static s32 lzss_decode_to(u32 rom, void *dst)
 {
     long n, consumed;
     u32 refills;
 
     gLzssToggle = 1;
-    n = boot_res_load_by_rom_n64(rom, nat_map_host(dst), 0);
+    n = boot_res_load_by_rom_n64(rom, dst, 0);
     if (n < 0)
-        gc_fatal("boot: LZSS 0x%06X -> 0x%08X: no resource with that ROM offset in the resources folder", rom, dst);
+        gc_fatal("boot: LZSS 0x%06X -> 0x%08X: no resource with that ROM offset in the resources folder", rom, nat_map_n64(dst));
     consumed = boot_res_consumed(rom);
     if (consumed <= 0)
         gc_fatal("boot: LZSS 0x%06X: the resources folder has no compressed size for it (MANIFEST.txt from an older "
@@ -231,7 +230,7 @@ static s32 lzss_decode_to(u32 rom, u32 dst)
 }
 
 /* ---- the decompressor lock ----------------------------------------------------- */
-/* 0x80002540: create the lock (one token) */
+/* ROM: 0x80002540: create the lock (one token) */
 static void bsp_lock_init(void)
 {
     decomp_lock_ready = true;
@@ -239,7 +238,7 @@ static void bsp_lock_init(void)
     osSendMesg(&decomp_lock, NULL, OS_MESG_NOBLOCK);
 }
 
-/* 0x80002598 (block): take the token; 1 taken, 0 busy (non-blocking) */
+/* ROM: 0x80002598 (block): take the token; 1 taken, 0 busy (non-blocking) */
 static s32 bsp_lock_take(s32 block)
 {
     if (!decomp_lock_ready)
@@ -253,37 +252,37 @@ static s32 bsp_lock_take(s32 block)
     return 1;
 }
 
-/* 0x8000262C: give it back */
+/* ROM: 0x8000262C: give it back */
 static void bsp_lock_give(void)
 {
     osSendMesg(&decomp_lock, NULL, OS_MESG_NOBLOCK);
 }
 
-/* 0x80002660 lzss_decompress(rom, dst): under the lock; 0 when the lock could not be taken */
+/* ROM: 0x80002660 lzss_decompress(rom, dst): under the lock; 0 when the lock could not be taken */
 s32 bsp_lzss(u32 rom, void *dst)
 {
     s32 bytes;
 
     if (bsp_lock_take(1) == 0)
         return 0;
-    bytes = lzss_decode_to(rom, nat_map_n64(dst));
+    bytes = lzss_decode_to(rom, dst);
     bsp_lock_give();
     return bytes;
 }
 
-/* 0x800026C0 inflate_decompress(rom, dst, alloc): under the lock */
+/* ROM: 0x800026C0 inflate_decompress(rom, dst, alloc): under the lock */
 s32 bsp_inflate(u32 rom, void *dst, u32 alloc)
 {
     s32 bytes;
 
     if (bsp_lock_take(1) == 0)
         return 0;
-    bytes = inflate_rom_to(rom, nat_map_n64(dst), alloc);
+    bytes = inflate_rom_to(rom, dst, alloc);
     bsp_lock_give();
     return bytes;
 }
 
-/* ---- the main thread 0x80002238 ----------------------------------------------- */
+/* ---- the main thread (ROM: 0x80002238) ----------------------------------------------- */
 static void main_thread_entry(void *arg)
 {
     OSMesg message;
@@ -294,7 +293,7 @@ static void main_thread_entry(void *arg)
     nat_queue_create(NAT_Q_FRAME_REQUEST);
     nat_queue_create(NAT_Q_FRAME_REPLY);
     bs_create_scheduler(&sched, 0, 12, bsp_vi_mode_index(), 1);
-    inflate_rom_to(GAME_CODE_ROM, GAME_CODE_BASE, 0);
+    inflate_rom_to(GAME_CODE_ROM, nat_map_host(GAME_CODE_BASE), 0);
     osScAddClient(&sched, &frame_client, nat_queue(NAT_Q_FRAME_REQUEST));
     osCreateThread(&loader_thread, LOADER_THREAD_ID, loader_thread_entry, NULL, NULL, LOADER_THREAD_PRI);
     nat_queue_create(NAT_Q_LOADER_LOCK);
@@ -316,7 +315,7 @@ static void main_thread_entry(void *arg)
         frame_event_dispatch();
 }
 
-/* game thread 0x800024FC */
+/* game thread (ROM: 0x800024FC) */
 static void game_thread_entry(void *arg)
 {
     (void)arg;
@@ -324,9 +323,9 @@ static void game_thread_entry(void *arg)
         bsp_game_loop();
 }
 
-/* ---- game_loop 0x800FD464 ------------------------------------------------------- */
+/* ---- game_loop (ROM: 0x800FD464) ------------------------------------------------------- */
 /* One pass of the game thread: front end / attract, input, the play-state machine and, in race states, the object / physics /
- * effects / pad updates. unk_801146EC.unk_0 is the first-run flag, unk_80142AFC the frame counter, gstate the game state bits,
+ * effects / pad updates. unk_801146EC.unk_0 is the first-run flag, game_frames the frame counter, gstate the game state bits,
  * gstate_next the previous state, taskcount the gfx tasks in flight (busy-wait), last_input the frame count at the last menu sound
  * start, game_state_flags the menu loop's blit, frame_dl_start <- gfxp (the per-pass display list latch). */
 s32 bsp_game_loop(void)
@@ -338,7 +337,7 @@ s32 bsp_game_loop(void)
     s32 result = 0;
 
     if (unk_801146EC.unk_0 == 0) {
-        unk_80142AFC = 0;
+        game_frames = 0;
         unk_801146EC.unk_0 = 1;
     }
     if (gstate == (u32)gstate_next) {
@@ -394,12 +393,12 @@ s32 bsp_game_loop(void)
         ui_frame_draw(0);
         result = 1;
     }
-    unk_80142AFC = unk_80142AFC + 1;
+    game_frames = game_frames + 1;
     return result;
 }
 
-/* ---- the loader thread 0x800AC75C (id 8, pri 3) ---------------------------------- */
-/* Waits for a load request, runs the resource loader on the slot index in unk_801569AC, then signals that it is idle (the
+/* ---- the loader thread (ROM: 0x800AC75C; id 8, pri 3) ---------------------------------- */
+/* Waits for a load request, runs the resource loader on the slot index in loader_slot, then signals that it is idle (the
  * requester waits for that token). */
 static void loader_thread_entry(void *arg)
 {
@@ -408,12 +407,12 @@ static void loader_thread_entry(void *arg)
     osSetThreadPri(&loader_thread, LOADER_THREAD_PRI);
     for (;;) {
         osRecvMesg(nat_queue(NAT_Q_LOADER_REQUEST), NULL, OS_MESG_BLOCK);
-        pp_res_load(unk_801569AC);
+        pp_res_load(loader_slot);
         osSendMesg(nat_queue(NAT_Q_LOADER_LOCK), NULL, OS_MESG_BLOCK);
     }
 }
 
-/* ---- pad read 0x800E73D8 (sim thread, once per retrace) --------------------------- */
+/* ---- pad read (ROM: 0x800E73D8; sim thread, once per retrace) --------------------------- */
 /* Under the pad lock (the Controller Pak lock, created on first use): every 30th call re-query the controllers (status goes
  * to the controller status words, then the pak insert poll); start a read on the SI queue; on success fetch the pads and fill
  * the per-controller records (connected, the button bits in the order of the remap table (19 entries), stick x and y, the four
@@ -427,9 +426,9 @@ static void controller_status_store(const OSContStatus *status)
     int port;
 
     for (port = 0; port < CONT_PORTS; port++) {
-        unk_80149440[port] = status[port].type;
+        cont_status[port].type = status[port].type;
         cont_status[port].status = status[port].status;
-        cont_status[port].unk_3 = status[port].errnum;
+        cont_status[port].errnum = status[port].errnum;
     }
 }
 
@@ -469,7 +468,7 @@ s32 bsp_pad_read(void)
     for (port = 0; port < CONT_PORTS; port++) {
         PadState *record = &pads[port];
         OSContPad *state = &pad[port];
-        bool connected = !(cont_status[port].unk_3 & CONT_NO_RESPONSE_ERROR) && !(state->errnum & CONT_NO_RESPONSE_ERROR);
+        bool connected = !(cont_status[port].errnum & CONT_NO_RESPONSE_ERROR) && !(state->errnum & CONT_NO_RESPONSE_ERROR);
         int bit;
 
         if (connected) {
@@ -498,7 +497,7 @@ s32 bsp_pad_read(void)
     return 1;
 }
 
-/* ---- the sim thread 0x800E7808 (id 5, pri 7) ----------------------------------------- */
+/* ---- the sim thread (ROM: 0x800E7808; id 5, pri 7) ----------------------------------------- */
 /* A scheduler client (queue of 8 slots): per retrace message it drains the queue, reads the pads and, when `running` is set,
  * runs one race simulation step. */
 static void sim_thread_entry(void *arg)
@@ -522,7 +521,7 @@ static void sim_thread_entry(void *arg)
     }
 }
 
-/* ---- resource request 0x80097798 ------------------------------------------------- */
+/* ---- resource request (ROM: 0x80097798) ------------------------------------------------- */
 /* (id, reload, async, kind, arena) -> slot index. reload == 0: an already-loaded slot for (id, kind) is reused (a slot whose
  * loaded_3 byte is set goes through the models mirror). Otherwise the first free slot of the 64 (its data word is 0) gets a buffer
  * of the resource's size (the table entry of the id, rounded up to 32) from the arena (kind != 0: a handle allocation, else a
@@ -568,7 +567,7 @@ s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, Heap *arena)
         gc_fatal("boot: resource_request(%u): all 64 slots busy (the ROM returns an undefined v0 here)", id);
     if (async) {
         osRecvMesg(nat_queue(NAT_Q_LOADER_LOCK), NULL, OS_MESG_BLOCK);
-        unk_801569AC = slot;
+        loader_slot = slot;
         osSendMesg(nat_queue(NAT_Q_LOADER_REQUEST), NULL, OS_MESG_BLOCK);
     } else {
         pp_res_load(slot);
@@ -576,7 +575,7 @@ s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, Heap *arena)
     return slot;
 }
 
-/* 0x80001350 [viTickStart]: restart the frame-time measure: last tick = the retrace count, delta = elapsed = 2 fields of seconds */
+/* ROM: 0x80001350 viTickStart: restart the frame-time measure: last tick = the retrace count, delta = elapsed = 2 fields of seconds */
 void bsp_vi_tick_start(void)
 {
     f32 delta = 2.0f * tick_len;

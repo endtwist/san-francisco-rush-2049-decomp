@@ -4535,3 +4535,21 @@ ptrfield race_hud_t 8 Blit
 struct XformOwnerRow 48
   xf 0 ptr[12] Xform
 root xform_owner 0x803B9AA0 XformOwnerRow 4 fixed
+
+# ---- rest6 lane L04 (boot spine)
+# libultra osTvType, the boot info word of the power-on: 0 PAL, 1 NTSC, 2 MPAL
+global osTvType 0x80000300 u32
+# the type word of each controller status record (bsp_pad_read stores the last query type here; the generated block was the u16 array unk_80149440 at stride 4)
+extend cont_status
+  type 0 u16
+# the frame counter of the game thread (bsp_game_loop: one pass of the game loop counted)
+global game_frames 0x80142AFC u32
+# the video options of gfx_frame_begin: the RDP texture filter (G_MDSFT_TEXTFILT: 0 bilerp, 1 average, 2 point), the RGB dither (G_MDSFT_RGBDITHER: 0 off, 1 bayer, 2 magic square, 3 noise),
+# the VI dither filter (osViSetSpecialFeatures: 0 off, 1 on) and the VI divot filter (nonzero on)
+global video_tex_filter 0x8015F738 s32
+global video_rgb_dither 0x80161380 s32
+global video_dither_filter 0x80161398 s32
+global video_divot 0x801613A4 s32
+# the VI mode record the viewport picked (viewport_setup: its entry of vi_mode_table; boot_vi.c builds the custom mode from it)
+extend gViewportStruct
+  mode 0 ptr OSViMode

@@ -38,11 +38,11 @@ void cam_view_follow(const CarData *object, const f32 *carpos, const f32 *matrix
         *lag = 0.0f;
     } else {
         *lag = NAT_AT(rear_view_blend, slot).blend * 0.6f;
-        if (ticks_02EB98 == 3)
+        if (frame_ticks == 3)
             *lag = *lag * 0.75f;
-        else if (ticks_02EB98 == 4)
+        else if (frame_ticks == 4)
             *lag = *lag * 0.6f;
-        else if (ticks_02EB98 == 5)
+        else if (frame_ticks == 5)
             *lag = *lag * 0.5f;
     }
     for (i = 0; i < 3; i++) {

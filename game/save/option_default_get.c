@@ -6,7 +6,7 @@
  * 0. A selector above 40 falls off the end without returning a value.
  *
  * ROM: 0x800CCB40 (396 bytes)
- * Native: the defaults are a table indexed by the selector (0 to 40); option 9 is 1 on a console whose TV type word (unk_80000300) is 0.
+ * Native: the defaults are a table indexed by the selector (0 to 40); option 9 is 1 on a console whose TV type word (osTvType) is 0.
  * A selector outside 0 to 40 returned no value in the original (it fell off the end); here it returns -1.
  */
 #include "pp_rt.h"
@@ -28,7 +28,7 @@ s8 pp_option_default_get(s32 selector)
         return -1;
     }
     if (selector == 9) {
-        return (s8)(unk_80000300 == 0);
+        return (s8)(osTvType == 0);
     }
     return defaults[selector];
 }

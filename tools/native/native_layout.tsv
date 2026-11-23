@@ -8,7 +8,7 @@ root	unk_80000084		0x80000084	0	4	3	4	be	u32				3
 root	unk_80000104		0x80000104	0	4	3	4	be	u32				3
 root	unk_80000140		0x80000140	0	2	8	2	be	u16				1000000
 root	unk_80000184		0x80000184	0	4	3	4	be	u32				3
-root	unk_80000300		0x80000300	0	4	1	4	be	u32				265
+root	osTvType		0x80000300	0	4	1	4	be	u32				1000000
 root	osRomBase		0x80000308	0	4	1	4	be	u32				2
 root	osResetType		0x8000030C	0	4	1	4	be	u32				1
 root	osMemSize		0x80000318	0	4	1	4	be	u32				3
@@ -101,7 +101,7 @@ root	audiotime		0x8002EB78	0	8	1	8	be	u64				1
 root	retracetime		0x8002EB80	0	8	1	8	be	u64				2
 root	timer_sec		0x8002EB90	0	4	1	4	be	f32				41
 root	tick_dt		0x8002EB94	0	4	1	4	be	f32				206
-root	ticks_02EB98		0x8002EB98	0	4	1	4	be	s32				13
+root	frame_ticks		0x8002EB98	0	4	1	4	be	s32				13
 root	gViAccumTime		0x8002EB9C	0	4	1	4	be	s32				7
 root	gViAccumTotal		0x8002EBA0	0	4	1	4	be	s32				4
 root	gViLastTick		0x8002EBA4	0	4	1	4	be	s32				3
@@ -1644,9 +1644,9 @@ root	scroll_done		0x8011463C	0	4	4	4	be	s32				1000000
 root	frame_quad_param		0x8011464C	0	4	1	4	be	u32				1000000
 root	no_hud		0x80114650	0	1	1	1	be	s8				21
 root	battle_state		0x80114654	0	61	1	61	be	struct	battle_state_t			
-root	unk_80114691		0x80114691	0	1	1	1	be	u8				2
-root	unk_80114692		0x80114692	0	1	1	1	be	u8				2
-root	unk_80114693		0x80114693	0	1	1	1	be	u8				2
+root	state_fog_red		0x80114691	0	1	1	1	be	u8				2
+root	state_fog_green		0x80114692	0	1	1	1	be	u8				2
+root	state_fog_blue		0x80114693	0	1	1	1	be	u8				2
 root	arr_801146A8		0x801146A8	0	4	1	4	be	u32				2
 root	arr_801146AC		0x801146AC	0	4	4	4	be	u32				16
 root	text_801146BC		0x801146BC	0	144	1	144	be	struct	text_801146BC_t			
@@ -1668,7 +1668,7 @@ root	unk_80114740		0x80114740	0	4	1	4	be	u32				4
 root	unk_80114744		0x80114744	0	8	1	8	be	struct	unk_80114744_t			
 root	arr_8011474C		0x8011474C	0	4	1	8	be	f32				6
 root	arr_80114750		0x80114750	0	8	14	8	be	struct	arr_80114750_t			
-root	unk_801147C0		0x801147C0	0	1	1	1	be	s8				4
+root	font_lock_made		0x801147C0	0	1	1	1	be	s8				4
 root	frame_callbacks		0x801147C4	0	1	1	1	be	struct	frame_callbacks_t			
 root	random_names		0x801147C8	0	4	55	4	be	struct	RandomName			
 root	results		0x801148A4	0	45	1	45	be	struct	results_t			
@@ -2098,8 +2098,8 @@ root	unk_80123BB8		0x80123BB8	0	4	1	4	be	f32				1
 root	unk_80123BBC		0x80123BBC	0	4	1	4	be	f32				1
 root	unk_80123BC0		0x80123BC0	0	4	1	4	be	f32				1
 root	unk_80123BC4		0x80123BC4	0	4	1	4	be	f32				1
-root	unk_80123BD4		0x80123BD4	0	4	1	4	be	f32				1
-root	unk_80123BD8		0x80123BD8	0	4	1	4	be	f32				1
+root	screen_x_limit		0x80123BD4	0	4	1	4	be	f32				1
+root	screen_y_limit		0x80123BD8	0	4	1	4	be	f32				1
 root	unk_80123BDC		0x80123BDC	0	4	1	4	be	f32				1
 root	unk_80123BE0		0x80123BE0	0	4	1	4	be	f32				1
 root	unk_80123BE4		0x80123BE4	0	4	1	4	be	f32				1
@@ -2149,9 +2149,9 @@ root	unk_80123F84		0x80123F84	0	4	1	4	be	f32				1
 root	unk_80123F88		0x80123F88	0	4	1	4	be	f32				1
 root	fc_up_dot_min		0x80123F8C	0	4	1	4	be	f32				1
 root	repeat_sec		0x80123F94	0	4	1	4	be	f32				5
-root	unk_80123FB4		0x80123FB4	0	4	1	4	be	f32				1
-root	unk_80123FB8		0x80123FB8	0	4	1	4	be	f32				1
-root	unk_80123FBC		0x80123FBC	0	4	1	4	be	f32				1
+root	state2_sfx_amount		0x80123FB4	0	4	1	4	be	f32				1
+root	state4_sfx_amount		0x80123FB8	0	4	1	4	be	f32				1
+root	state4_music_amount		0x80123FBC	0	4	1	4	be	f32				1
 root	k_force_apart		0x801240FC	0	12	1	12	be	struct	k_force_apart_t			
 root	arr_80124118		0x80124118	0	4	1	4	be	f32				1
 root	unk_8012411C		0x8012411C	0	4	1	4	be	f32				1
@@ -2282,7 +2282,7 @@ root	speed_k		0x801245AC	0	4	1	4	be	f32				2
 root	speed_kph		0x801245B0	0	4	1	4	be	f32				2
 root	unk_801245B4		0x801245B4	0	4	1	4	be	f32				1
 root	music_volume_fade_time		0x80124600	0	4	1	4	be	f32				1000000
-root	unk_801247EC		0x801247EC	0	4	1	4	be	f32				1
+root	effects_volume_amount		0x801247EC	0	4	1	4	be	f32				1
 root	unk_801247F0		0x801247F0	0	4	1	4	be	f32				1
 root	unk_801247F4		0x801247F4	0	4	1	4	be	f32				1
 root	unk_801247F8		0x801247F8	0	4	1	4	be	f32				2
@@ -2472,7 +2472,7 @@ root	cheats_801427A1		0x801427A1	0	1	1	1	be	struct	cheats_801427A1_t
 root	texframes		0x801427C0	0	2	386	2	be	struct	texframes_t			
 root	split_last		0x80142AC8	0	4	4	4	be	f32				4
 root	old_unlock_engines		0x80142AD8	0	9	4	9	be	struct	UnlockEngineRow			
-root	unk_80142AFC		0x80142AFC	0	4	1	4	be	u32				139118
+root	game_frames		0x80142AFC	0	4	1	4	be	u32				1000000
 root	human_nocrash		0x80142B00	0	1	1	1	be	s8				11
 root	car_model_slot		0x80142B08	0	2	52	2	be	s16				1000000
 root	unk_80142B70		0x80142B70	0	4	128	4	be	u32				991452
@@ -2568,7 +2568,6 @@ root	results_boxes		0x80149418	0	4	4	4	be	struct	results_boxes_t
 root	score_grid		0x80149428	0	1	16	1	be	s8				1000000
 root	gfx2p		0x80149438	0	4	1	4	be	ptr				461
 root	cont_status		0x80149440	0	4	4	4	be	struct	cont_status_t			
-root	unk_80149440		0x80149440	0	2	4	4	be	u16				18856
 root	blit_pool		0x80149450	0	4	200	4	be	struct	blit_pool_t			
 root	level		0x80149770	0	84	1	84	be	struct	level_t			
 root	unk_80149774		0x80149774	0	12	1	12	be	struct	unk_80149774_t			
@@ -2963,7 +2962,7 @@ root	scene_node_count		0x80156990	0	4	1	4	be	s32				1000000
 root	unk_80156994		0x80156994	0	1	1	1	be	s8				1000000
 root	unk_80156998		0x80156998	0	4	4	4	be	u32				1000000
 root	gObjectMaxCount		0x801569A8	0	4	1	4	be	s32				2
-root	unk_801569AC		0x801569AC	0	4	1	4	be	s32				3
+root	loader_slot		0x801569AC	0	4	1	4	be	s32				3
 root	stunt_tricks		0x801569B8	0	124	4	124	be	struct	StuntTrick			
 root	unk_80156A14		0x80156A14	0	4	1	4	be	u32				38
 root	unk_80156A90		0x80156A90	0	4	1	4	be	u32				2
@@ -2977,7 +2976,7 @@ root	pads		0x80156CF0	0	16	4	16	be	struct	PadState
 root	arr_80156D38		0x80156D38	0	20	64	20	be	struct	ResSlot			
 root	g_mode_addr		0x80157238	0	4	1	4	be	s32				56
 root	clock_on		0x8015723C	0	1	1	1	be	s8				7
-root	unk_80157240		0x80157240	0	4	1	4	be	u32				9
+root	frame_buffer_1		0x80157240	0	4	1	4	be	u32				9
 root	abort_flag		0x80157244	0	1	1	1	be	s8				22
 root	arr_80157248		0x80157248	0	16	1024	16	be	struct	arr_80157248_t			
 root	unk_8015B210		0x8015B210	0	2	1	2	be	s16				75
@@ -2997,17 +2996,17 @@ root	speedo_on		0x8015F72C	0	1	1	1	be	s8				6
 root	frameidx		0x8015F72D	0	1	1	1	be	s8				8
 root	g_f730_addr		0x8015F730	0	4	1	4	be	s32				14
 root	hud_8015F734		0x8015F734	0	1	1	1	be	struct	hud_8015F734_t			
-root	unk_8015F738		0x8015F738	0	4	1	4	be	s32				3
+root	video_tex_filter		0x8015F738	0	4	1	4	be	s32				1000000
 root	xform_pool		0x8015F740	0	48	131	48	be	struct	Xform			
 root	airborne		0x80161360	0	4	1	4	be	s32				10
 root	arr_80161368		0x80161368	0	2	10	2	be	u16				6
 root	hud_options		0x8016137C	0	1	1	1	be	struct	hud_options_t			
-root	unk_80161380		0x80161380	0	4	1	4	be	s32				3
+root	video_rgb_dither		0x80161380	0	4	1	4	be	s32				1000000
 root	rates		0x80161388	0	12	1	12	be	struct	rates_t			
 root	hud_80161394		0x80161394	0	13	1	13	be	struct	hud_80161394_t			
-root	unk_80161398		0x80161398	0	4	1	4	be	s32				4
+root	video_dither_filter		0x80161398	0	4	1	4	be	s32				1000000
 root	ltimer		0x8016139C	0	4	1	4	be	f32				10
-root	unk_801613A4		0x801613A4	0	4	1	4	be	s32				3
+root	video_divot		0x801613A4	0	4	1	4	be	s32				1000000
 root	unk_801613A8		0x801613A8	0	1	1	1	be	s8				4
 root	unk_801613A9		0x801613A9	0	1	1	1	be	s8				8
 root	metric		0x801613AA	0	1	1	1	be	s8				7
@@ -12957,17 +12956,17 @@ member	arr_8002D476_t	unk_2	0x2	2	2	1	2	be	u16				2
 member	arr_8002E580_t	unk_0	0x0	0	4	1	4	be	s32				4
 member	gfx_t	dl_buffer	0x0	0	4	1	4	be	u32			N3.tsv	10
 member	gfx_80124FC8_t	fill_color_word	0x0	0	4	1	4	be	u32			N2.tsv	3
-member	gViewportStruct_t	unk_0	0x0	0	4	1	4	be	u32			decomp symbol_addrs.us.txt	13
-member	gViewportStruct_t	flags	0x8	4	4	1	4	be	u32			rec H4	13
-member	gViewportStruct_t	unk_8	0xC	8	4	1	4	be	u32			rec H4	3
-member	gViewportStruct_t	unk_1C	0x20	12	4	1	4	be	u32			rec H4+review-ok	3
-member	gViewportStruct_t	unk_20	0x24	16	4	1	4	be	u32			rec H4	3
-member	gViewportStruct_t	unk_28	0x2C	20	4	1	4	be	u32			rec H4	3
-member	gViewportStruct_t	unk_2C	0x30	24	4	1	4	be	u32			rec H4	3
-member	gViewportStruct_t	unk_30	0x34	28	4	1	4	be	u32			rec H4	3
-member	gViewportStruct_t	unk_3C	0x40	32	4	1	4	be	u32			rec H4	3
-member	gViewportStruct_t	unk_40	0x44	36	4	1	4	be	u32			rec H4	3
-member	gViewportStruct_t	unk_44	0x48	40	4	1	4	be	u32			rec H4	3
+member	gViewportStruct_t	mode	0x0	0	4	1	4	be	ptr	OSViMode		heap_types.spec	20
+member	gViewportStruct_t	flags	0x8	8	4	1	4	be	u32			rec H4	13
+member	gViewportStruct_t	unk_8	0xC	12	4	1	4	be	u32			rec H4	3
+member	gViewportStruct_t	unk_1C	0x20	16	4	1	4	be	u32			rec H4+review-ok	3
+member	gViewportStruct_t	unk_20	0x24	20	4	1	4	be	u32			rec H4	3
+member	gViewportStruct_t	unk_28	0x2C	24	4	1	4	be	u32			rec H4	3
+member	gViewportStruct_t	unk_2C	0x30	28	4	1	4	be	u32			rec H4	3
+member	gViewportStruct_t	unk_30	0x34	32	4	1	4	be	u32			rec H4	3
+member	gViewportStruct_t	unk_3C	0x40	36	4	1	4	be	u32			rec H4	3
+member	gViewportStruct_t	unk_40	0x44	40	4	1	4	be	u32			rec H4	3
+member	gViewportStruct_t	unk_44	0x48	44	4	1	4	be	u32			rec H4	3
 member	unk_80035470_t	unk_0_0	0x0	0	1	1	1	be	s8				3
 member	unk_80035471_t	unk_0_0	0x0	0	1	1	1	be	u8		unk_0_0_:s8		3
 member	os_thread_800354F0_t	priority	0x0	0	4	1	4	be	s32			N4.tsv	1
@@ -14156,8 +14155,9 @@ member	voice_entity_active_list_t	head	0x8	8	4	1	4	be	ptr	heap_800C84FC_2816		N4
 member	voice_entity_active_list_t	tail	0xC	16	4	1	4	be	ptr	heap_800C84FC_2816		rec H5	13
 member	screen_t	left_once	0x0	0	1	1	1	be	s8			N3.tsv	5
 member	results_boxes_t	handle	0x0	0	4	1	4	be	ptr	arr_80116DE4_t		N3.tsv	15
-member	cont_status_t	status	0x2	0	1	1	1	be	u8			decomp struct field OSContStatus.status (port generator comment)	2
-member	cont_status_t	unk_3	0x3	1	1	1	1	be	u8				3
+member	cont_status_t	type	0x0	0	2	1	2	be	u16			heap_types.spec	20
+member	cont_status_t	status	0x2	2	1	1	1	be	u8			decomp struct field OSContStatus.status (port generator comment)	2
+member	cont_status_t	errnum	0x3	3	1	1	1	be	u8				3
 member	blit_pool_t	blit	0x0	0	4	1	4	be	ptr	Blit		N3.tsv	6
 member	level_t	object_tree	0x0	0	4	1	4	be	ptr	ObjTreeNode		N2.tsv	4
 member	level_t	placement_keys	0x50	8	4	1	4	be	ptr	heap_80097798_17056		N2.tsv	6

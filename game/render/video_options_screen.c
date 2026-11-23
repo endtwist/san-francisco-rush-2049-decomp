@@ -139,7 +139,7 @@ void pp_video_options_screen(void)
             options.screen_x_offset = 0;
             options.screen_y_offset = 0;
             unk_8011AD48 = 0;
-            unk_80161398 = 0;
+            video_dither_filter = 0;
             pp_update_viewport(0, 0);
         }
     }

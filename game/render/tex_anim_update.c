@@ -171,7 +171,7 @@ void tex_anim_update(void)
                     pa->step = (s8)(pa->step + 1);
                     break;
                 case 9:
-                    pa->first = (s16)(pa->first + pa->step * ticks_02EB98);
+                    pa->first = (s16)(pa->first + pa->step * frame_ticks);
                     if (pa->first < 0)
                         pa->first = (s16)(pa->first + pa->last);
                     else if (pa->first >= pa->last)
@@ -179,7 +179,7 @@ void tex_anim_update(void)
                     tex_dl_scroll_at(pa->data, pa->first >> 2, -1, -1, -1);
                     break;
                 case 10:
-                    pa->first = (s16)(pa->first + pa->step * ticks_02EB98);
+                    pa->first = (s16)(pa->first + pa->step * frame_ticks);
                     if (pa->first < 0)
                         pa->first = (s16)(pa->first + pa->last);
                     else if (pa->first >= pa->last)

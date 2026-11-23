@@ -46,7 +46,7 @@ void frame_event_dispatch(void)
     case 1:
         framebuffer = osViGetCurrentFramebuffer();
         if (osViGetNextFramebuffer() == framebuffer && !unk_80035471.unk_0_0 && !unk_80035470.unk_0_0 && !gGameStateFlag
-            && sched.retrace_count != ticks_02EB98 && frame_events_pending < 2) {
+            && sched.retrace_count != frame_ticks && frame_events_pending < 2) {
             unk_80151AE0 = 0;
             pp_gfx_frame_begin();
             unk_80035470.unk_0_0 = 1;

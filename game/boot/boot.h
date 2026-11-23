@@ -3,14 +3,14 @@
  *
  * The game boots from its own decompiled boot spine. The host provides only hardware: the
  * power-on copy (the boot segment's data sections from the resources folder and the boot
- * info words at 0x80000300, boot_res.c), the CPU's thread switch (libultra's
+ * info word osTvType, boot_res.c), the CPU's thread switch (libultra's
  * __osDispatchThread: every N64 thread runs on its own host thread, one at a time,
  * boot_os.c), VI retrace, SP/DP task completion, SI controller reads and PI DMA from the
  * resources folder (boot_os.c, boot_res.c), and the endpoints where a gfx or audio RSP
  * task goes to a hook and osViSwapBuffer goes to the present hook. Everything else (the
- * boot, idle and main threads, the scheduler, the loader, sim and game threads, game_loop
- * 0x800FD464 and what it calls) is game code dispatched through pp_call. The hand ports
- * are in boot_spine.c and boot_sched.c; they are registered by boot_adapters.c.
+ * boot, idle and main threads, the scheduler, the loader, sim and game threads, the game loop
+ * and what it calls) is game code, called directly. The spine is boot_spine.c, the scheduler
+ * boot_sched.c; boot_adapters.c installs the registry tables that remain.
  *
  * ROM: none (C helper)
  */
@@ -57,27 +57,26 @@ void boot_online_set(int on);
 void boot_online_install(void);
 
 /* ---- the boot spine (boot_spine.c: native C on the typed platform objects of game/native/nat_platform.h) ---------------------------
- * The machine's first code (ROM 0x80000400) starts the idle thread; every thread is started by a function pointer on a static OSThread,
+ * The machine's first code (ROM: 0x80000400) starts the idle thread; every thread is started by a function pointer on a static OSThread,
  * every queue is a static OSMesgQueue with its own message slots. The queues other units wait on are reached through the accessors below
  * (one object each; the ROM kept them at fixed addresses of its .bss). */
-void bsp_entry(void);                           /* ROM 0x80000400: start the machine; the idle thread never returns */
-u32  bsp_vi_mode_index(void);                   /* ROM 0x80001DFC: VI mode index of osTvType (NTSC 0, PAL 14, MPAL 28) */
-s32  bsp_game_loop(void);                       /* ROM 0x800FD464: one pass of the game thread */
-s32  bsp_pad_read(void);                        /* ROM 0x800E73D8: read the controllers once per retrace; 1 when read */
-void bsp_vi_tick_start(void);                   /* ROM 0x80001350 viTickStart: restart the frame time measure */
-s32  bsp_inflate(u32 rom, void *dst, u32 alloc);   /* ROM 0x800026C0: DEFLATE stream at cartridge address rom into dst, under the decompressor lock; bytes written (0: lock busy) */
-s32  bsp_lzss(u32 rom, void *dst);                 /* ROM 0x80002660: the game's LZSS stream at cartridge address rom into dst, under the lock */
-struct OSThread *boot_game_thread(void);             /* the game thread (ROM 0x80034840): the sim code stops it around a state update */
-OSMesgQueue *boot_frame_queue(void);           /* the main thread's queue: the scheduler's retrace messages and the frame events (60 slots; ROM 0x8002ECF8) */
-OSMesgQueue *boot_event_queue(void);           /* the second event queue of frame_event_dispatch (8 slots; ROM 0x8002ECC0) */
-OSMesgQueue *boot_dma_queue(void);             /* resource DMA completion (8 slots; ROM 0x80035410) */
-OSMesgQueue *boot_pi_queue(void);              /* the inflate input window DMA completion (8 slots; ROM 0x80035428) */
-OSMesgQueue *boot_loader_ready_queue(void);    /* one token while the loader thread is idle (ROM 0x80035440) */
-OSMesgQueue *boot_loader_request_queue(void);  /* a load request for the loader thread: the slot index is in unk_801569AC (ROM 0x80156BB0) */
-OSMesgQueue *boot_sim_queue(void);             /* the simulation thread's scheduler client queue (8 slots; ROM 0x8017A498) */
-OSMesgQueue *boot_si_message_queue(void);      /* the controller (SI) message queue pad_init creates and pad_read, the pak and rumble code wait on (ROM 0x80035458) */
-/* libultra's osTvType (0x80000300): 0 PAL, 1 NTSC, 2 MPAL; the boot info word the power-on sets */
-#define osTvType unk_80000300
+void bsp_entry(void);                           /* ROM: 0x80000400: start the machine; the idle thread never returns */
+u32  bsp_vi_mode_index(void);                   /* ROM: 0x80001DFC: VI mode index of osTvType (NTSC 0, PAL 14, MPAL 28) */
+s32  bsp_game_loop(void);                       /* ROM: 0x800FD464: one pass of the game thread */
+s32  bsp_pad_read(void);                        /* ROM: 0x800E73D8: read the controllers once per retrace; 1 when read */
+void bsp_vi_tick_start(void);                   /* ROM: 0x80001350 viTickStart: restart the frame time measure */
+s32  bsp_inflate(u32 rom, void *dst, u32 alloc);   /* ROM: 0x800026C0: DEFLATE stream at cartridge address rom into dst, under the decompressor lock; bytes written (0: lock busy) */
+s32  bsp_lzss(u32 rom, void *dst);                 /* ROM: 0x80002660: the game's LZSS stream at cartridge address rom into dst, under the lock */
+struct OSThread *boot_game_thread(void);             /* the game thread (ROM: 0x80034840): the sim code stops it around a state update */
+OSMesgQueue *boot_frame_queue(void);           /* the main thread's queue: the scheduler's retrace messages and the frame events (60 slots; ROM: 0x8002ECF8) */
+OSMesgQueue *boot_event_queue(void);           /* the second event queue of frame_event_dispatch (8 slots; ROM: 0x8002ECC0) */
+OSMesgQueue *boot_dma_queue(void);             /* resource DMA completion (8 slots; ROM: 0x80035410) */
+OSMesgQueue *boot_pi_queue(void);              /* the inflate input window DMA completion (8 slots; ROM: 0x80035428) */
+OSMesgQueue *boot_loader_ready_queue(void);    /* one token while the loader thread is idle (ROM: 0x80035440) */
+OSMesgQueue *boot_loader_request_queue(void);  /* a load request for the loader thread: the slot index is in loader_slot (ROM: 0x80156BB0) */
+OSMesgQueue *boot_sim_queue(void);             /* the simulation thread's scheduler client queue (8 slots; ROM: 0x8017A498) */
+OSMesgQueue *boot_si_message_queue(void);      /* the controller (SI) message queue pad_init creates and pad_read, the pak and rumble code wait on (ROM: 0x80035458) */
+/* libultra's osTvType (a root of the native state): 0 PAL, 1 NTSC, 2 MPAL; the boot info word the power-on sets */
 
 /* ---- kernel API used by the hand ports ------------------------------------ */
 /* busy-wait in game code (e.g. game_loop's spin on __osScTaskCount): on the
@@ -87,7 +86,7 @@ void boot_os_spin(void);
 /* the idle thread's `b .` loop: the host hardware clock (never returns) */
 void boot_os_idle(void) __attribute__((noreturn));
 u32  boot_os_field(void);            /* VI retraces since power-on */
-/* COUNT at power-on of the game (0x80000400): the PIF boot and the IPL3 (checksum, 1 MB copy) have run
+/* COUNT at power-on of the game (ROM: 0x80000400): the PIF boot and the IPL3 (checksum, 1 MB copy) have run
  * by then. Emulator (tools/sbs m64sbs, SBS_CALLS): osInitialize at COUNT 6405067 in its VI 0, VI fields
  * of 811092 counts there; in the host's 781250-count fields that is 6405067 * 781250 / 811092. Field k
  * of the host starts at COUNT = BOOT_COUNT0 + k * 781250. It decides when osContInit's 500 ms power-on
@@ -152,7 +151,7 @@ int  boot_res_pi_read(u32 rom, void *dst, u32 len);        /* raw cartridge byte
 /* the same two into the game's memory block that a typed pointer names */
 long boot_res_load_by_rom_n64(u32 rom, void *dst, u32 maxlen);
 int  boot_res_pi_read_n64(u32 rom, void *dst, u32 len);
-/* which overlay image is resident at 0x8038A400: 0 none, 1 ovl_a (front end), 2 ovl_b (battle HUD) */
+/* which overlay image is resident in the overlay region: 0 none, 1 ovl_a (front end), 2 ovl_b (battle HUD) */
 extern int boot_res_overlay;
 long boot_res_consumed(u32 rom);   /* LZSS: compressed bytes the ROM decoder reads (MANIFEST) */
 extern const char *(*boot_res_thread_name)(void);   /* cartridge-log thread names (boot_run sets it) */
