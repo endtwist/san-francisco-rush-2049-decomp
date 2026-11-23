@@ -16,7 +16,6 @@ void pp_controls_map_apply(s32 mode);
 void pp_snd_cmd_music_fade_post(s32 arg0);
 void pp_snd_master_volume_queue(f32 blend, f32 amount, s32 first, s32 second);
 
-
 /* The 41 option values are the members of `options` in table order (value 17 is the global language_chosen). */
 static void options_store(const s8 *d)
 {

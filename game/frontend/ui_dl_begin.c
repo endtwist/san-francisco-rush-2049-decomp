@@ -1,16 +1,15 @@
 /*
  * ui_dl_begin — starts the 2D display list of a frame.
  *
- * When no list is open (0x80149438 is 0) it resets the 2D state (draw flags 0x8012E608, clip rectangle to the screen size from 0x8002AFC0 / 0x8002AFC4,
- * depth, colour), flips the list buffer index 0x8012E6C0 between 0 and 1, points the write cursor 0x80149438 at that buffer (0x80124FE8 + 19200 * index)
- * and writes the opening RDP words (pipe sync, texture settings).
+ * When no list is open (gfx2p is NULL) it resets the 2D state (draw flags, clip rectangle to the screen size, primitive depth, fill alpha), flips the
+ * list buffer index ui_dl_index between 0 and 1, points the write cursor gfx2p at that buffer and writes the opening RDP words (blend colour, pipe
+ * sync, texture settings). It then selects draw mode 1 and, on a screen taller than 220 lines, draw flag 0x8000.
  *
  * ROM: 0x800A4934 (400 bytes)
  */
 #include "native/types.h"
 #include "native/nat_gfx2d.h"
 #include "frontend/text_native.h"
-
 
 void pp_ui_dl_begin(void)
 {

@@ -1,17 +1,16 @@
 /*
- * text_spacing_set — sets the letter spacing byte of the current font.
+ * text_spacing_set — sets the monospace byte of the current font.
  *
- * Waits for the font setup, stores value in byte +9 of the font record (pointer ROM: 0x801497F0) and returns the old value.
+ * Waits for the font setup, stores value in the monospace member of the font header (the byte text_width reads as hdr.monospace) and returns the old
+ * value.
  *
  * ROM: 0x800B41C0 (64 bytes)
- * Native: the font metrics are the loader's NlFontMetrics reached through text.bank, a pointer of the model (native/nat_font.h); the refresh helper of the original is nat_text_font_tables_refresh without its force branch (every caller passes 0).
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"
 #include "native/nat_font.h"
 
-
-/* Sets the spacing byte (header byte 9) of the current font's metrics and returns the old one. */
+/* Sets the monospace byte of the current font's metrics header and returns the old one. */
 s8 pp_text_spacing_set(s8 value)
 {
     NlFontMetrics *bank;

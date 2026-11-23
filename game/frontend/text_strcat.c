@@ -1,18 +1,17 @@
 /*
  * text_strcat — appends a text string to another.
  *
- * If either string starts with 0xFF the result is a two-byte string (a one-byte operand is widened); otherwise it is a plain byte append. Uses a
- * 256-byte stack buffer for the widening. Returns the destination.
+ * If either string starts with 0xFF the result is a two-byte string (a one-byte operand is widened); otherwise it is a plain byte append. A one-byte
+ * destination is widened through a 256-byte buffer: one longer than 255 characters is cut at 255 (the original overran its buffer). Returns the
+ * destination.
  *
  * ROM: 0x800BE4F0 (436 bytes)
- * Native: both strings are `u8 *` into contiguous windows of the bytes at their N64 addresses (native/nat_buf.h; one shared window when they overlap); the thunk writes the changed bytes back and returns the destination address. The 256-byte frame buffer of the original is a local array; a one-byte destination longer than 255 characters, which overran that buffer, is cut at 255.
  */
 #include "native/types.h"
 
-
 u8 *pp_text_strcat(u8 *destination, const u8 *source)
 {
-    u8 buffer[256];     /* the 256-byte frame buffer of the original, which widens a one-byte destination in place */
+    u8 buffer[256];     /* holds a one-byte destination while it is widened in place */
     u8 *ret;
     u8 *out;
     const u8 *in;

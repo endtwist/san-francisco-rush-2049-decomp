@@ -13,7 +13,6 @@
 #include "render/rdl_text.h"
 #include "frontend/text_native.h"
 
-
 s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
 
 void pp_options_title_box_place(void)

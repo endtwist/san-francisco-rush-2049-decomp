@@ -12,7 +12,6 @@ void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
 void pp_view_frame_quads_free(void);
 void pp_ui_boxes_release_all(s32 arg0);
 
-
 void pp_options_menu_leave(void)
 {
     s32 i;

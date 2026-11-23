@@ -11,7 +11,6 @@
 #include "native/nat_idx.h"
 #include "frontend/text_native.h"
 
-
 void pp_options_row_draw(s32 index, s32 x, s32 y, const char *label, const char *value)
 {
     s32 colour;
@@ -29,6 +28,6 @@ void pp_options_row_draw(s32 index, s32 x, s32 y, const char *label, const char 
     }
     pp_text_color_set(colour);
     ry = (s16)y;
-    pp_text_draw((s32)(s16)(x - 0x69), ry, label);
-    pp_text_draw((s32)(s16)(x + 0x28), ry, value);
+    pp_text_draw((s32)(s16)(x - 0x69), ry, (const u8 *)label);
+    pp_text_draw((s32)(s16)(x + 0x28), ry, (const u8 *)value);
 }

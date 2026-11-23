@@ -1,15 +1,13 @@
 /*
  * ui_fade_apply — applies the screen fade value to the 2D palette.
  *
- * Stores arg0 into the alpha byte of the fade colour 0x8011EACC (clearing the image cache 0x8012E6D0 when it changed), sets the palette from it with
- * ui_palette_set (mode 4) and sets 2D draw flag 0x20.
+ * Stores arg0 in the alpha of the fade colour (ui_fill_alpha.fill_alpha, clearing the cached palette image ui_palette_img when it changed), sets the
+ * palette from the fade colour (ui_palette_fade_set) and sets 2D draw flag 0x20.
  *
  * ROM: 0x8008A38C (88 bytes)
- * Native: the fade colour alpha is ui_fill_alpha.fill_alpha and the cleared word at 0x8012E6D0 is ui_palette_img (native/types.h). The colour record passed to ui_palette_set is the one at 0x8011EACC, which has no native home yet (only its alpha byte): its address stays a constant.
  */
 #include "native/types.h"
 #include "frontend/text_native.h"
-
 
 void pp_ui_fade_apply(u16 arg0)
 {

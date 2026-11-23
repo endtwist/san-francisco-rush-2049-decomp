@@ -1,8 +1,8 @@
 /*
  * prompt_box_toggle_enable — handles left/right and A on a prompt box slot.
  *
- * For slot arg1 of player arg0 (0x80153FD8 + 88 * player + 44 * slot): left or right (bits 0x400, 0x800 of the pressed word +32) flip the slot's enable byte (+1) and make the pad sound; A (bit 2) plays
- * sound 37 and sets the slot's first byte to 1.
+ * For slot arg1 of player arg0 (prompt_boxes[arg0 * 2 + arg1]): left or right (bits 0x400 and 0x800 of the slot's edge word) flip its enabled flag and
+ * make the pad sound; A (bit 2) plays sound 37 and sets the busy flag.
  *
  * ROM: 0x800DCD58 (156 bytes)
  */
@@ -11,9 +11,7 @@
 u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);
 void pp_menu_input_sound_leftright(s32 arg0);
 
-
-/* The 88-byte player record of prompt_boxes holds two 44-byte slots (as in prompt_box_mark_done): arg0 * 2 + arg1 is the flat slot
- * number, a slot outside the eight is a fault. */
+/* prompt_boxes holds two slots per player (as in prompt_box_mark_done): arg0 * 2 + arg1 is the flat slot number, a slot outside the eight is a fault. */
 void pp_prompt_box_toggle_enable(s32 arg0, s32 arg1)
 {
     PromptBox *box = &NAT_AT(prompt_boxes, arg0 * 2 + arg1);

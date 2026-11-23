@@ -1,12 +1,11 @@
 /*
  * results_menu_boxes_set — creates the boxes of the results menu rows.
  *
- * Loads the font resources if needed (res_slot_find, res_request, res_slot_activate), measures each of the seven row labels with text_width and creates a box per enabled row (results_menu_row_enabled) with
- * ui_box_create; the rows' heights come from text_line_height and the letter spacing is set around the measuring.
+ * When the mode changes it releases the boxes of the old mode (ui_boxes_release_all after mode 1). For mode 1 it measures the title (font 13) and
+ * creates its box, then measures the label of every enabled row (results_menu_row_enabled; font 10) and creates one box as wide as the widest label
+ * and as high as the enabled rows.
  *
  * ROM: 0x800F857C (464 bytes)
- * Native: the font selection the original inlined is text_font_set (nat_font_set_locked); the row labels are `const u8 *`
- * from the language string tables (native/nat_str.h) passed to text_width.
  */
 #include "native/types.h"
 #include "native/nat_str.h"
@@ -14,7 +13,6 @@
 #include "frontend/text_native.h"
 void pp_ui_boxes_release_all(s32 arg0);
 s32 pp_results_menu_row_enabled(s32 row);
-
 
 void pp_results_menu_boxes_set(s32 mode)
 {

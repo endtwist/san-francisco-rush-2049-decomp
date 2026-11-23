@@ -1,19 +1,16 @@
 /*
  * title_text_draw — draws a centred title line.
  *
- * Sets depth 0, draws the string (text table ROM: 0x8017A4E4, centred through text_draw_wrapped) with the flag 0x801613E8 choosing the layout; the plain arm (flag not 1) also sets text colour 1.
+ * Sets depth 0 and draws the title text centred (text_draw_wrapped); title_notice_layout_flag chooses the layout. When it is 1 the title (title_text,
+ * font 13, colour 22) is at the top and language string 33 at y 190; otherwise string 32 is drawn at y 185 (font 11, colour 22) and the text colour is
+ * set to 1 afterwards.
  *
  * ROM: 0x80100B8C (408 bytes)
- * Native: the flag is title_notice_layout_flag, the alignment words are justify / justify_v, the lock is ghost_port_status[4]; the strings are the language table entries 32 and 33
- * (native/nat_str.h) and the static title text title_text (the 12 bytes at title_text).
  */
 #include "native/types.h"
 #include "native/nat_str.h"
 #include "frontend/text_native.h"
 void pp_text_draw_wrapped(s16 x, s16 y, s16 width, s16 height, s16 page, s16 skip_lines, u8 *str);
-
-#undef title_text_draw /* rom_calls.h: the registry call macro of this function */
-
 
 s32 pp_title_text_draw(s32 arg0)
 {

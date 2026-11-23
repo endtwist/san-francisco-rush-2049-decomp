@@ -13,7 +13,6 @@
 #include "frontend/text_native.h"
 void pp_video_options_title_box_set(void);
 
-
 s32 pp_notice_box_create_once(s32 arg0)
 {
     s16 line_y;

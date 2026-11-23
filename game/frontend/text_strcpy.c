@@ -1,14 +1,12 @@
 /*
  * text_strcpy — copies a text string, including its terminator.
  *
- * Handles both string kinds: a string starting with 0xFF is copied two bytes at a time up to and including the zero pair, any other as bytes up to
- * the zero byte. Returns the destination.
+ * Handles both string kinds: a string starting with 0xFF is copied two bytes at a time up to and including the zero pair, any other as bytes up to the
+ * zero byte. Returns the destination.
  *
  * ROM: 0x800BE6A4 (160 bytes)
- * Native: both strings are `u8 *` into contiguous windows of the bytes at their N64 addresses (native/nat_buf.h; one shared window when they overlap); the thunk writes the changed bytes back and returns the destination address.
  */
 #include "native/types.h"
-
 
 u8 *pp_text_strcpy(u8 *destination, const u8 *source)
 {

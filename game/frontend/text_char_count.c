@@ -4,10 +4,8 @@
  * A string starting with 0xFF is read two bytes at a time up to a zero pair, any other string one byte at a time up to a zero byte. Returns the count.
  *
  * ROM: 0x800BE744 (120 bytes)
- * Native: the string is a `const u8 *` into a contiguous window of the bytes at its N64 address (native/nat_buf.h, built by the thunk).
  */
 #include "native/types.h"
-
 
 s32 pp_text_char_count(const u8 *string)
 {

@@ -1,15 +1,14 @@
 /*
  * ui_palette_set — emits the palette or colour load for a 2D image.
  *
- * Does nothing when img is the image already cached (0x8012E6D0). For modes 2 and 5 with pal 1 it appends a load-palette RDP command pointing at img; other
- * modes and banks are handled by further branches.
+ * Does nothing when img is the image already cached (ui_palette_img). Modes 2 and 5 with pal 1 append a load of a 256-colour palette from img, mode 2
+ * with pal 0 a load of 16 colours into a bank; modes 3 and 4 set the primitive and environment colours from the two 4-byte colours at img.
  *
  * ROM: 0x8008A148 (580 bytes)
  */
 #include "native/types.h"
 #include "native/nat_gfx2d.h"
 #include "frontend/text_native.h"
-
 
 /* a 4-byte colour as the big-endian word the RDP command carries */
 static u32 colour_word(const u8 *c)
@@ -42,7 +41,7 @@ void pp_ui_palette_set(const u8 *img, s32 mode, s32 pal, s32 bank)
     ui_palette_img = (void *)img;
 }
 
-/* ui_palette_set of the fade colour at 0x8011EACC with mode 4: the fade colour as the primitive colour (red, green, blue of ui_fill_rgb and the alpha of ui_fill_alpha) and the
+/* ui_palette_set of the fade colour with mode 4: the fade colour as the primitive colour (red, green, blue of ui_fill_rgb and the alpha of ui_fill_alpha) and the
  * word that follows it as the environment colour; the cached image is the colour's own address. */
 void pp_ui_palette_fade_set(void)
 {

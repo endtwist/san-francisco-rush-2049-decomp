@@ -1,14 +1,14 @@
 /*
  * ui_fill_rect — fills a rectangle with a colour, clipped to the clip rectangle.
  *
- * Clamps x0, y0, x1, y1 to the clip rectangle (0x8012E60C, 0x8012E668, 0x8012E610, 0x8012E674) and appends the fill commands for the given colour.
+ * Clamps x0, y0, x1, y1 to the clip rectangle (ui_clip_x0, ui_clip_y0, ui_clip_x1, ui_clip_y1) and appends the fill commands for the given colour
+ * (four bytes: r, g, b, a).
  *
  * ROM: 0x8008A46C (472 bytes)
  */
 #include "native/types.h"
 #include "native/nat_gfx2d.h"
 #include "frontend/text_native.h"
-
 
 void pp_ui_fill_rect(s32 x0, s32 y0, s32 x1, s32 y1, const u8 *color)
 {

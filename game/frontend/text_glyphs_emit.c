@@ -1,22 +1,20 @@
 /*
  * text_glyphs_emit — emits the glyphs of a string into the display list.
  *
- * Sets the clip rectangle, the draw flags and the palette (ui_clip_rect_set, ui_draw_flags_set, ui_draw_flags_clear, ui_palette_set), looks the glyphs up in the font
- * (text.bank, text.glyphs, text.char_to_glyph) and draws each one as a textured rectangle (draw_tex_rect).
+ * Sets the clip rectangle to the video size, the draw flags and the palette (ui_clip_rect_set, ui_draw_flags_set, ui_draw_flags_clear,
+ * ui_palette_set), looks the glyphs up in the font (the metrics installed in text.bank, text.char_to_glyph) and draws each one as a textured rectangle
+ * (draw_tex_rect), loading the glyph page texture when it changes. A newline (10) starts the next line.
  *
  * ROM: 0x800B6788 (1124 bytes)
- * Native: the font metrics are the loader's NlFontMetrics that text_font_tables_refresh (a callee, still called) leaves installed in text.bank (native/nat_font.h, as
- * text_width); the glyph pages are the texture pointers text.page_tex[]; the string is a `const u8 *` into a window of the bytes at its N64 address (native/nat_buf.h).
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"
 #include "native/nat_font.h"
 #include "frontend/text_native.h"
+#include "frontend/float_convert.h"
 void pp_draw_tex_rect(s32 x, s32 y, s32 right, s32 bottom, s32 s, s32 t);
 void pp_ui_clip_rect_set(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void pp_tex_image_load_emit(const u8 *image, u16 type, u16 siz, u16 width, u16 height, u16 uls, u16 ult, u16 lrs, u16 lrt, u16 pal, s32 tile);   /* objects/tex_image_load_emit.c */
-
-
 
 /* texture page of the glyph sheet: the page's texture record (a NlTexture of the font's texture bank) and the texture load for it */
 static void page_setup(const NlTexture *page)
@@ -25,19 +23,6 @@ static void page_setup(const NlTexture *page)
     u32 h = page->height;
 
     pp_tex_image_load_emit(page->image, (u16)text.tex_fmt, (u16)text.tex_siz, (u16)w, (u16)h, 0, 0, (u16)(w - 1), (u16)(h - 1), 0, 0);
-}
-
-/* IDO unsigned float->int under round-to-zero (cvt.w.s, Invalid -> retry biased by 2^31) */
-static u32 f2u_rz(f32 f)
-{
-    if (f >= -2147483648.0f && f < 2147483648.0f) {      /* first cvt.w.s valid */
-        s32 r = (s32)f;
-        return r < 0 ? 0xFFFFFFFFu : (u32)r;
-    }
-    f32 g = f - 2147483648.0f;
-    if (g >= -2147483648.0f && g < 2147483648.0f)
-        return (u32)(s32)g | 0x80000000u;
-    return 0xFFFFFFFFu;
 }
 
 void pp_text_glyphs_emit(const u8 *str, u32 length)
@@ -53,8 +38,8 @@ void pp_text_glyphs_emit(const u8 *str, u32 length)
     pp_ui_draw_flags_clear(~text.flags);
     ui_palette_img = NULL;
     if (text.flags & 0x20)
-        text.color = (text.color & 0xFFFFFF00u) | (u8)f2u_rz(text_defaults.fade_amount);      /* byte 3 of the big-endian colour word (0x80149B4B) */
-    pp_ui_palette_set(&text.color, (u32)text.tex_fmt, (u32)text.tex_siz, 0);
+        text.color = (text.color & 0xFFFFFF00u) | (u8)f32_to_u32(text_defaults.fade_amount);      /* the alpha byte of the big-endian colour word */
+    pp_ui_palette_set((const u8 *)&text.color, (u32)text.tex_fmt, (u32)text.tex_siz, 0);
     page_setup(text.page_tex[0]);
     cur_page = 0;
     if (str[0] == 0xFF) { length = (length - 2) & 0xFFFF; s = str + 1; wide = 1; step = 2; }

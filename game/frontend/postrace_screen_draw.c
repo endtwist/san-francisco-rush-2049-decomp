@@ -1,15 +1,12 @@
 /*
  * postrace_screen_draw — draws the high-score and name-entry screens.
  *
- * Task handler (descriptor 0x801148C4; returns 1). Switches on the screen state 0x80140B20: 1 the unlocks message (unlocks_msg_draw); 2 the entered name (0x80143EF0, at most 22 characters) laid out centred in two rows one
- * glyph at a time; 3 for each player whose entry flag (0x80143F18[i]) is 1, highscore_name_entry_draw; 4 ghost_save_draw; 5 the top-5 table for track 0x801148D0 (rank with "%d", team colour from 0x80151AC0, name column,
- * time via text_ellipsize_to_width, score right-aligned at x 0x130).
+ * Task handler (returns 1). Switches on the screen state results_screen_mode: 1 the unlocks message (unlocks_msg_draw); 2 the entered name
+ * (entry_name, at most 22 characters) laid out centred in two rows, one glyph at a time; 3 for each player whose new_aux flag is 1 the high-score name
+ * entry; 4 ghost_save_draw; 5 the top-5 table of the record kind results.record_kind (rank with "%d", team colour from places and player_text_colors,
+ * name column ellipsized to its width, score right-aligned at x 304).
  *
  * ROM: 0x80105480 (1780 bytes)
- * Native: the screen state is results_screen_mode, the entered name entry_name, the entry flags new_aux[i].flag, the record kind results.record_kind, the team slots places[kind].slot[row],
- * the colours player_text_colors, the table names standings_names (string pointers) and standings_text[r].text; the strings are entries of the language table (native/nat_str.h) and
- * of the menu-asset table (lang_text.strings with the header halfwords +0x36 and +0x6E); the rank format is the static string fmt_place. The three buffers
- * (one glyph with its terminator, the rank text, the ellipsized name) are local arrays.
  */
 #include "native/types.h"
 #include "native/nat.h"
@@ -23,7 +20,6 @@ s32 pp_text_char_count(const u8 *string);
 void pp_text_ellipsize_to_width(u8 *dst, const u8 *src, s16 maxWidth);
 void hs_entry_draw(s32 p);    /* frontend/fe10_ptend.c: the high-score name entry of a player */
 void pp_ghost_save_draw(void);
-
 
 #define COLOR(c) pp_text_color_set(c)
 #define DRAW(x, y, s) pp_text_draw((s16)(x), (s16)(y), s)

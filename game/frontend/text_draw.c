@@ -1,12 +1,11 @@
 /*
  * text_draw — draws a string at x, y with the current justification.
  *
- * Centres or right-aligns x on the string width when the horizontal justify word (0x80118E20) is 1 or 2, and centres y on half the line height when the
- * vertical word (0x80118E24) is 1, then draws the string.
+ * Centres or right-aligns x on the string width when the horizontal justification (justify) is 1 or 2, and centres y on half the line height (or
+ * aligns it to the full line height) when the vertical justification (justify_v) is 1 (4). The position becomes text.x / text.y (-32768 keeps the
+ * current coordinate) and the string is drawn.
  *
  * ROM: 0x800B71D4 (396 bytes)
- * Native: the justification words are justify / justify_v, the cursor is text.x / text.y (native/types.h). The string is a typed pointer that is only passed on to the
- * callees (it goes through the address map back to its N64 address for the registry calls).
  */
 #include "native/types.h"
 #include "frontend/text_native.h"

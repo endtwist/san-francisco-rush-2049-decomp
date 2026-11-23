@@ -2,9 +2,10 @@
  * name_entry_init — prepares the high-score name entry.
  *
  * For each human player (num_humans) records the source of the player's name (name_entry_source: the profile when it has a saved note, otherwise the
- * preset name row of the player's port, port_name_index) and marks in new_aux the players who finished in a place of the results table (places). Only
- * those players enter a name. The entry text (entry_names, 13 bytes) starts as the saved profile name, or as the preset name of the port (empty when
- * the port has none) with new_aux set and name_cursor at the end of the text. A preset index outside the 20 names of name_table is a fault.
+ * preset name row of the player's port, port_name_index). A player who finished in a place of the results table (places) gets an entry: without a
+ * saved note new_aux is set, the cell is -1 and entry_names (13 bytes) starts as the preset name of the port (empty when it has none) with name_cursor
+ * at its end; with a saved note new_aux is cleared and entry_names gets the profile's saved name. A preset index outside the 20 names of name_table is
+ * a fault.
  *
  * ROM: 0x800F2888 (416 bytes)
  */

@@ -1,9 +1,10 @@
 /*
  * results_menu_input — handles the pad on the results menu.
  *
- * On A or B (pressed bits 0 and 1, word 0x8015694C) it consumes the press and acts on the selected row (0x801391E0); the row actions post sound commands and some tear down the race (track_data_release, effect_node_free,
- * poly_pool_reset, split_views_setup_2p_narrow, RemoveBlit). Up (0x400) and down (0x800) move the selection over enabled rows with the cursor sounds (sound 0x28 and 0x27, the button word passed to
- * menu_input_sound_updown), then results_menu_boxes_set refreshes the boxes.
+ * On A or B (any_edge bits 0 and 1) it consumes the press and acts on the selected row (results_menu.selected): row 0 switches the menu boxes to mode
+ * 2, row 1 closes the menu and (outside game mode 2) tears the race down, rows 2 to 6 post sound command 1, release the race data for a restart
+ * (track_data_release, effect_node_free, poly_pool_reset, split_views_setup_2p_narrow, RemoveBlit) and latch the game state of the row. Up and down
+ * (any_repeat bits 10 and 11) move the selection over the enabled rows with the cursor sound (menu_input_sound_updown).
  *
  * ROM: 0x800F87A0 (968 bytes)
  */
@@ -22,6 +23,8 @@ void pp_menu_input_sound_play(s32 arg0);
 void pp_results_menu_boxes_set(s32 mode);
 s32 pp_results_menu_row_enabled(s32 row);
 
+/* the game state latched by each of the rows 2 to 6 */
+static const u32 restart_latch[5] = { 64, 128, 256, 16384, 16 };
 
 /* posts a command block of the given kind to the sound thread's queue */
 static void post_sound_command(u8 kind)
@@ -83,17 +86,7 @@ void pp_results_menu_input(void)
         case 6:
             post_sound_command(1);
             release_race_for_restart();
-            if (results_menu.selected == 2) {
-                gstate_latch = 64;
-            } else if (results_menu.selected == 3) {
-                gstate_latch = 128;
-            } else if (results_menu.selected == 4) {
-                gstate_latch = 256;
-            } else if (results_menu.selected == 5) {
-                gstate_latch = 16384;
-            } else if (results_menu.selected == 6) {
-                gstate_latch = 16;
-            }
+            gstate_latch = restart_latch[results_menu.selected - 2];
             pp_results_menu_close();
             gstate_next = 4;
             break;

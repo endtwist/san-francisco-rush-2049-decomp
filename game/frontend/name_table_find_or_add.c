@@ -14,7 +14,6 @@
 s32 pp_strcmp(const u8 *s1, const u8 *s2);
 u8 *pp_strcpy(u8 *dest, const u8 *src);
 
-
 /* The high-score name table: 20 names of 13 bytes (name_table), the age of each (name_table_ages), and the score tables that refer to a name by
  * its index (rank_ids[track].id[15], none: -1). */
 s16 pp_name_table_find_or_add(const u8 *name)

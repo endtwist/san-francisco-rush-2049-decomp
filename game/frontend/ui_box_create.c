@@ -1,8 +1,9 @@
 /*
  * ui_box_create — creates a UI box group.
  *
- * Takes the first free group of the 16 at 0x80116DE4 (32 bytes each; returns the last group when none is free), orders the corners, and fills in the rectangle, style and
- * the two extra words, plus the ownership argument.
+ * Takes the first free group of the 16 in ui_boxes (when none is free the position after the last group is returned), orders the corners and fills in
+ * the group: the colour words made from the style, the ownership argument and the active flag. Its five blits (the four edges and the fill) are
+ * created with the animation callback and the selector word given, and placed with ui_box_move_record.
  *
  * ROM: 0x800B3B4C (448 bytes)
  */
@@ -11,7 +12,6 @@
 #include "native/nat_bounds.h"
 #include "hud/blit_native.h"
 #include "frontend/text_native.h"
-
 
 /* With no free group the result is the position after the last one (the original's group pointer has run off the table: a value, never
  * dereferenced here); the caller passes it back to the box functions, which take a group by address. */
@@ -66,8 +66,7 @@ UiBox *ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, BlitFn anim, s32
     return group;
 }
 
-/* The entry of the files that create a box without a callback and still declare word40 as an integer (every caller but pause_panel_setup passes 0):
- * a callback goes through ui_box_create. */
+/* Creates a box without an animation callback: word40 is 0 for every caller but pause_panel_setup, which calls ui_box_create with its callback. */
 UiBox *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own)
 {
     if (word40 != 0)

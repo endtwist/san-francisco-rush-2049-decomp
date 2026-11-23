@@ -1,14 +1,10 @@
 /*
  * results_standings_text — fills the standings table text of the results screen.
  *
- * For the 5 rows at standings_text (10 bytes each) it picks the name pointer (standings_names[i]) and formats a m:ss.mmm time with sprintf (formats at fmt_time_race and fmt_time_best). Rows without an entry (-1) get a random
- * name (table random_names, 55 entries) and a random time. It then refreshes the title box results_title_boxes.
+ * For the 5 rows of standings_text it picks the name pointer (standings_names[i]) and formats an m:ss.mmm time (fmt_time_race and fmt_time_best). Rows
+ * without an entry (-1) get a random name (random_names, 55 entries) and a random time. It then refreshes the title box results_title_boxes[0].
  *
  * ROM: 0x800F0914 (1584 bytes)
- *
- * Native: the five text rows are StandingsText (10 bytes each, heap_types.spec; the original's sprintf wrote them through the table's own address), the ids and
- * times of the records are rank_ids[group].id[] / rank_weights[group].weight[], a name is a string pointer (a row of name_table, an entry of
- * the table of random names, or the name inside the profile slot a player handle names; the id of such a record is the handle itself, native/rank_id.h), the time is formatted by the text sprintf into the row ("%01d:%02d.%03d" in both cases).
  */
 #include "native/types.h"
 #include "native/nat_host.h"
@@ -18,27 +14,13 @@
 #include "native/rank_id.h"
 #include "render/rdl_text.h"
 #include "frontend/text_native.h"
-
+#include "frontend/float_convert.h"
 
 s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
 
-/* IDO cvt.w.s-based float -> u32 (see header) */
-static u32 w2_f2u(f32 x)
-{
-    if (x > -2147483648.0f && x < 2147483648.0f) {
-        s32 r = (s32)x;                      /* trunc toward zero */
-        return r < 0 ? 0xFFFFFFFFu : (u32)r;
-    }
-    f32 y = x - 2147483648.0f;               /* sub.s */
-    if (y > -2147483648.0f && y < 2147483648.0f)
-        return (u32)(s32)y | 0x80000000u;
-    return 0xFFFFFFFFu;
-}
+/* the linear congruential step of the original's rand() */
+static u32 rand_next(u32 s) { return s * 0x41C64E6Du + 0x3039u; }
 
-static u32 w2_rand(u32 s) { return s * 0x41C64E6Du + 0x3039u; }
-
-
-/* results_standings_text @ 0x800F0914: hand decompiled (wave2/loop) */
 void pp_results_standings_text(void)
 {
     s32 mirror = hhigh;
@@ -53,11 +35,11 @@ void pp_results_standings_text(void)
     kind = results.record_kind;
     row = results_records.records_group;
     t = NAT_AT(record_base_times, (mirror ? 0x13 : 0) + track);
-    seed = w2_f2u(t * record_seed_scale);
+    seed = f32_to_u32(t * record_seed_scale);
     if (kind == 1) {
         s32 m;
 
-        seed = w2_rand(seed);
+        seed = rand_next(seed);
         m = (s32)((seed >> 16) & 0x7FFF) % 2000;
         t = t + (1.0f + (f32)m / 1000.0f);
     }
@@ -68,12 +50,12 @@ void pp_results_standings_text(void)
         const u8 *fmt;
 
         if (rank_id_is_none(e)) {
-            seed = w2_rand(seed);
+            seed = rand_next(seed);
             standings_names[i].name = NAT_AT(random_names, (s32)((seed >> 16) & 0x7FFF) % 55).name;
-            seed = w2_rand(seed);
+            seed = rand_next(seed);
             t = t + (f32)((s32)((seed >> 16) & 0x7FFF) % 1000) / 1000.0f;
-            secs = w2_f2u(t);
-            ms = w2_f2u(t * 1000.0f) % 1000u;
+            secs = f32_to_u32(t);
+            ms = f32_to_u32(t * 1000.0f) % 1000u;
             fmt = fmt_time_race;
         } else {
             name_row = rank_id_name_row_below(e, 0x15);
@@ -82,9 +64,9 @@ void pp_results_standings_text(void)
             else
                 standings_names[i].name = ((const ProfileRef *)rank_id_record(e))->slot->name;      /* the slot a player handle names: the name inside its profile slot */
             t = NAT_AT(rank_weights[NAT_IDX(row, 12)].weight, kind * 5 + i);
-            secs = w2_f2u(t);
+            secs = f32_to_u32(t);
             seed = secs;
-            ms = w2_f2u(t * 1000.0f) % 1000u;
+            ms = f32_to_u32(t * 1000.0f) % 1000u;
             fmt = fmt_time_best;
         }
         {

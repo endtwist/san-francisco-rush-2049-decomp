@@ -1,13 +1,11 @@
 /*
  * pause_panel_setup — builds the pause or attract panel for a kind.
  *
- * Stores kind in 0x801170FC and calls pause_panel_clear, then for kind 1, 6 and 7 or 8 lays out the panel boxes (ui_box_create, sized from the text widths and line heights) and starts the panel sounds
- * (NewMultiBlit).
+ * Stores the kind in walk_disable and calls pause_panel_clear. For kind 1 (the pause menu list), 6 (the controllers-present box with one box per human
+ * player) and 7 or 8 (a two-line box) it lays out the panel boxes (ui_box_create, sized from the text widths and line heights of the panel strings)
+ * and starts the panel blits (NewMultiBlit with the descriptors of pause_blits). The box callback of kind 6 is blit_controllers_present_update.
  *
  * ROM: 0x800B4FB0 (1472 bytes)
- * Native: the kind is walk_disable, the panel anchor and the blit handles are pause_panel, the player anchors are pause_pos[(humans - 1) * 4 + player] (x, y), the strings are entries
- * of the language table (native/nat_str.h) and of the menu-asset table (lang_text.strings with the header halfword +0x70); the blit descriptors handed to NewMultiBlit are the
- * five records of pause_blits (shared, kind 6, 8, 7 follow the first); the box callback of kind 6 is blit_controllers_present_update.
  */
 #include "native/types.h"
 #include "native/nat.h"
@@ -19,12 +17,8 @@ void pp_pause_panel_clear(void);
 UiBox * ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, BlitFn anim, s32 word44, s32 own);
 s32 pp_blit_controllers_present_update(Blit *spr);   /* audio/blit_controllers_present_update.c */
 
-
-
 Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits);
 void msg_box_draw(void);    /* frontend/fe10_ptend.c: the pause message box */
-
-
 
 static s32 str_width(const u8 *str)
 {

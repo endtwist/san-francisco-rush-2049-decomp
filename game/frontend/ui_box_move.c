@@ -1,7 +1,8 @@
 /*
  * ui_box_move — moves a group of UI boxes to a new rectangle.
  *
- * Orders the corners (x1 <= x2, y1 <= y2) and applies the new rectangle to every box of the group.
+ * Orders the corners (x1 <= x2, y1 <= y2) and applies the new rectangle to the five blits of the box: the top edge, the left edge, the fill, the right
+ * edge and the bottom edge (the edges are one pixel wide), then updates them.
  *
  * ROM: 0x800B39BC (400 bytes)
  */
@@ -9,8 +10,7 @@
 #include "hud/blit_native.h"
 #include "frontend/text_native.h"
 
-/* Moves a UI box record (as ui_box_create makes it): the five blits that draw it are the four edges and the fill, parts[0] .. parts[4]. */
-
+/* Moves a UI box record (as ui_box_create makes it): the five blits that draw it are parts[0] .. parts[4]: top edge, left edge, fill, right edge, bottom edge. */
 void pp_ui_box_move_record(const UiBox *box, s32 x1, s32 y1, s32 x2, s32 y2)
 {
     Blit *const *part = box->parts;

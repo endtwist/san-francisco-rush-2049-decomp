@@ -1,16 +1,11 @@
 /*
  * ui_frame_draw — the per-frame draw driver.
  *
- * Resets the draw state, then for each view renders the scene (render_view) and the screen objects, switching the 2D flags, palette, clip rectangle and fade (ui_fade_apply)
- * around textured and filled rectangles, and finally draws the sprite slots of the HUD blit table.
+ * Resets the draw state and, for each view, renders the scene (render_view). Unless arg0 is set it then draws the sprite slots of the HUD sprite table
+ * (input_buffer, ui_sprites): textured slots in strips, switching the 2D flags, palette, clip rectangle and fade (ui_fade_apply) around them, filled
+ * rectangles for slots without a texture, and the callback slots (flag 0x80), whose `draw` function is called with the slot's blit.
  *
  * ROM: 0x800A04C4 (2720 bytes)
- * dc-direct: 0x8009F058=render/render_view.c, 0x800878E0=frontend/ui_draw_flags_set.c, 0x8008705C=frontend/ui_draw_flags_clear.c, 0x8008A644=frontend/ui_prim_depth_set.c, 0x8008A38C=frontend/ui_fade_apply.c, 0x8008A3E4=frontend/ui_clip_rect_set.c, 0x8008A46C=frontend/ui_fill_rect.c, 0x8008A148=frontend/ui_palette_set.c, 0x80087A08=objects/tex_image_load_emit.c, 0x80087110=render/draw_tex_rect.c
- *
- * Native: the sprite slots are the records of input_buffer (image, palette, position, size, crop; the texture and palette pointers are the loader's
- * texture and palette records or the colour, which the slot setters store) and ui_sprites (flags, hidden), the textures NlTexture and the
- * palettes NlPalette of the loader (nl_objs.h), the draw state is the 3D list cursor gfxp and the vertex buffer vtx_buffer of the frame. A slot whose
- * flag 0x80 is set holds a draw function (BlitFn, the member `draw` of the texture pointer) and its blit (the palette pointer) instead of an image.
  */
 #include <string.h>
 #include "native/types.h"
@@ -22,8 +17,6 @@
 #include "native/nat_scene_emit.h"
 #include "native/loaders/nl_objs.h"
 #include "frontend/text_native.h"
-
-
 
 GfxCmd *scene_emit_first;   /* the span of the main display list the scenes of this frame wrote (nat_scene_emit.h) */
 GfxCmd *scene_emit_last;
@@ -42,7 +35,7 @@ void pp_draw_tex_rect(s32 x, s32 y, s32 right, s32 bottom, s32 s, s32 t);
 #define SPRITE_FLAG_ONE 0x01u       /* flags: bit 0 of the 2D draw state during the slot */
 #define TEX_FMT_IA 3u               /* the texel format whose colour is the slot's colour byte */
 
-/* the lighting words of the viewport record the 3D list starts with (the record at viewport_ptr: the ambient light at +0, then the lights of 16 bytes from +8) */
+/* the lighting words of the viewport record the 3D list starts with (the record at viewport_ptr: the ambient light, then the lights) */
 static void viewport_lights_emit(s32 layout)
 {
     if (layout < 0)

@@ -1,14 +1,9 @@
 /*
- * profile_progress_erase — erases a profile's saved data and writes it to the pak.
+ * profile_progress_erase — erases a profile's saved progress and writes it to the pak.
  *
- * Loads the profile (profile_load; returns 0 if that fails), clears six regions of its record (140, 1292, 1548, 1644, 1668 and 1780 bytes in, of 1152, 256, 96, 24, 112 and 76 bytes), marking
- * each as changed for the pak note, then flushes the note. Returns 0 if the flush fails, otherwise raises the audio priority of the handle, flushes the pak port and returns 1.
- *
- * Native: the handle is a ProfileRef -> ProfileSlot (note handle +8, link +44) -> ProfileSlot (data) -> ProfileBlock; the six cleared regions are
- * byte ranges of the block (pb_at: the block is the note image byte for byte) that no member covers, cleared with memset; the dirty ranges go to
- * the native pak_note_mark_dirty with the cleared bytes. profile_load, pak_note_flush_locked and pak_note_image_release (it takes the PakImageObj view of the profile slot) are direct calls; the owner id handed to records_remove_owner is the handle word of the record lists (rank_ids), the address of the profile.
- *
- * dc-inline: 0x800A2504, 0x800A1DD4
+ * Loads the profile (profile_load; returns 0 if that fails) and clears six byte ranges of its data block that no member covers (listed in `region`),
+ * marking each as changed for the pak note, then flushes the note. If the flush fails the note image is released and the result is 0. Otherwise the
+ * profile's entries are removed from the score lists, the pak port is flushed and the result is 1.
  *
  * ROM: 0x800CD544 (412 bytes)
  */

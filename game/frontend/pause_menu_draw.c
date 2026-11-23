@@ -13,7 +13,6 @@
 #include "frontend/text_native.h"
 void pp_UpdateBlit(Blit *spr);
 
-
 s32 pp_pause_menu_draw(Blit *blt)
 {
     s8 hide = blt->hide;

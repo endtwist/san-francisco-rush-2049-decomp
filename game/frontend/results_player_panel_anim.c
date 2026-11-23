@@ -1,14 +1,13 @@
 /*
  * results_player_panel_anim — blit callback that draws each player's panel on the results screen.
  *
- * For each of the 0x80151AD0 players: when the player's state byte (0x80154618[i]) is 1 it runs game_results_exit for that player; otherwise, unless the player's record (0x8014A118 + 0x4C * i) has port 5, it draws the
- * place and name line in the player's panel (layout table 0x80113EE0 + n * 96 + i * 24) and then either the "press start" prompt box or the results menu: rows from the scroll position (0x8014A100[i]) to 11 (row 8
- * skipped, at most 0x8014A10A rows), the selected row (0x8014A0F8[i]) in colour 0x16, and row 10 with its value. The blit argument is never used. Returns 1.
+ * For each of the nplayers players: when the player's board is built (player_board_built[i] == 1) it runs game_results_exit for that player;
+ * otherwise, unless the player's record has port 5, it draws the name line (the controller-removed notice, or the profile name) in the player's panel
+ * (results_layout) and then either the "press start" prompt box or the results menu: rows from the scroll position (results_scroll) to 11 (row 8
+ * skipped, at most ncols rows), the selected row (player_board_cursor) in colour 0x16, and row 10 with its value. The blit argument is not used.
+ * Returns 1.
  *
  * ROM: 0x80100564 (1576 bytes)
- * Native: the panel of player i is results_layout[(players - 1) * 4 + i] (the y and x words, the width the prompt box halves; the halfwords the box code reads are the low halves of the x, y, width and
- * height words); the strings are entries of the menu strings (lang_text.strings with the header halfwords 0x20 / 0x22 / 0x26, nat_be16 / nat_be32) and of lang_text.strs; the two text buffers (the clipped name,
- * 16 bytes, and the line, 84 bytes) are local arrays at their frame addresses (nat_frame_local); game_results_exit is called directly at the switch (NAT_CALL).
  */
 #include "native/types.h"
 #include "native/nat_host.h"
@@ -19,7 +18,6 @@
 #include "frontend/text_native.h"
 void pp_text_draw_wrapped(s16 x, s16 y, s16 width, s16 height, s16 page, s16 skip_lines, u8 *str);
 
-
 s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
 void pp_text_ellipsize_to_width(u8 *dst, const u8 *src, s16 maxWidth);
 void pp_game_results_exit(s32 arg);
@@ -27,24 +25,22 @@ void pp_game_results_exit(s32 arg);
 #define TMP_LEN 0x10     /* the clipped name */
 #define TXT_LEN 0x54     /* the line */
 
-
-static void w2_text(s32 x, s32 y, const u8 *s)
+static void draw_text(s32 x, s32 y, const u8 *s)
 {
     pp_text_draw((s16)x, (s16)y, s);
 }
-static void w2_colour(s32 c) { pp_text_color_set(c); }
-static u32 w2_width(const u8 *s) { return (u32)pp_text_width(s, -1); }
-static const ResultsLayout *w2_layout(s32 i)
+static void set_colour(s32 c) { pp_text_color_set(c); }
+static u32 text_width_px(const u8 *s) { return (u32)pp_text_width(s, -1); }
+static const ResultsLayout *layout_of(s32 i)
 {
     return &NAT_AT(results_layout, (nplayers - 1) * 4 + i);
 }
 /* the entry of the menu strings table named by the header halfword at idx_off, entry k */
-static const u8 *w2_str(u32 idx_off, s32 k)
+static const u8 *menu_string(u32 idx_off, s32 k)
 {
     return (nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, idx_off) * 4u + (u32)(k * 4)));
 }
 
-/* results_player_panel_anim @ 0x80100564: hand decompiled (wave2/loop) */
 s32 pp_results_player_panel_anim(Blit *blt)
 {
     u8 txt[TXT_LEN + 1], tmp[TMP_LEN + 1];
@@ -74,10 +70,10 @@ s32 pp_results_player_panel_anim(Blit *blt)
         joined = NAT_AT(player_board_active, i);
         if (joined != 1 && !(gstate & 0x7C0000u))
             continue;
-        lay = w2_layout(i);
+        lay = layout_of(i);
         y = lay->y;
         x = lay->x;
-        w2_colour((s32)NAT_AT(player_text_colors, i));
+        set_colour((s32)NAT_AT(player_text_colors, i));
         y += 10;
         if (NAT_AT(pads, i).connected == 0) {
             const RdlArg args[] = { { 'i', { .i = i + 1 } }, { 'p', { .p = nat_str_entry(lang_text.strs, 0x3A4) } }, { 0, { 0 } } };
@@ -89,25 +85,25 @@ s32 pp_results_player_panel_anim(Blit *blt)
             pp_text_ellipsize_to_width(tmp, rec->profile->object->name, 0x45);
             pp_text_sprintf(txt, nat_str_entry(lang_text.strs, 0x94), args);
         }
-        w = w2_width(txt);
-        w2_text(x - (s32)(w >> 1), y, txt);
+        w = text_width_px(txt);
+        draw_text(x - (s32)(w >> 1), y, txt);
         pp_text_line_height();
         if (joined == 0) {
             s32 bw;
 
             if (!(gstate & 0x7C0000u))
                 continue;
-            w2_colour(1);
+            set_colour(1);
             justify_v = 1;
             justify = 1;
-            lay = w2_layout(i);
+            lay = layout_of(i);
             bw = lay->width;
             pp_text_draw_wrapped((s32)(s16)lay->x, (s32)(s16)lay->box_y, (s32)(s16)(bw / 2), (s32)(s16)lay->height, -1, 0, nat_str_entry(lang_text.strs, 0x98));
             justify_v = 3;
             justify = 0;
             continue;
         }
-        lay = w2_layout(i);
+        lay = layout_of(i);
         rx = lay->x + 10;
         ry = lay->y + 0x18;
         drawn = 0;
@@ -120,29 +116,29 @@ s32 pp_results_player_panel_anim(Blit *blt)
             if (j == 8)
                 continue;
             if (NAT_AT(paks, rec->port).rumble_pak == 0 && j == 10)
-                w2_colour(3);
+                set_colour(3);
             else
-                w2_colour(j == NAT_AT(player_board_cursor, i) ? 0x16 : 1);
-            s = w2_str(0x26, j);
+                set_colour(j == NAT_AT(player_board_cursor, i) ? 0x16 : 1);
+            s = menu_string(0x26, j);
             if (j == 11) {
-                s32 cx = (s16)w2_layout(i)->x;
+                s32 cx = (s16)layout_of(i)->x;
 
-                w = w2_width(s);
+                w = text_width_px(s);
                 ty = (s16)ry;
-                w2_text(cx - (s32)(w >> 1), ty, s);
+                draw_text(cx - (s32)(w >> 1), ty, s);
             } else {
                 s32 lx = (s16)rx;
 
-                w = w2_width(s);
+                w = text_width_px(s);
                 ty = (s16)ry;
-                w2_text(lx - (s32)w, ty, s);
+                draw_text(lx - (s32)w, ty, s);
             }
             if (j == 10) {
                 if (NAT_AT(paks, rec->port).rumble_pak == 0)
-                    s = w2_str(0x20, 0);
+                    s = menu_string(0x20, 0);
                 else
-                    s = w2_str(0x22, (s8)rec->profile->object->ctrl[10]);
-                w2_text((s16)(rx + 0x14), ty, s);
+                    s = menu_string(0x22, (s8)rec->profile->object->ctrl[10]);
+                draw_text((s16)(rx + 0x14), ty, s);
             }
             drawn++;
             ry += 16;

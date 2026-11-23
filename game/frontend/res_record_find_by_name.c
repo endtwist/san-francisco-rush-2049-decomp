@@ -1,12 +1,11 @@
 /*
  * res_record_find_by_name — finds a record by name in the loaded resource banks.
  *
- * Copies the name (16 characters at most; a missing name becomes the string at 0x80120E68), clamps the bank range first..last to the bank count
- * (byte 0x80140BDC), and for each loaded bank binary-searches its table of 88-byte records (0x801161F4). Returns (record index | bank << 10), or -1
- * when not found (complain only selects an error report that does nothing here).
+ * Copies the name (16 characters at most; a missing or empty name becomes "AAANULLOBJ"), clamps the bank range first..last to the bank count
+ * (lang.language) and binary-searches the table of records (NlModel, model_tabs[bank]) of every loaded bank in it. Returns (record index | bank <<
+ * 10), or -1 when not found (complain only selected an error report that does nothing here). A bank outside the 64 of model_tabs is a fault.
  *
  * ROM: 0x80092E2C (436 bytes)
- * Native: the bank table is model_tabs[i] (record table address and count) and lang.language the bank count; the name arrives as `u8 *` into a window of its bytes (native/nat_buf.h), the search key is a local array; strncpy is the native libc function; the bank's records are the loader's NlModel array and the search is nat_table_search (the bsearch callee's steps on record indexes, the 15-character name compare on NlModel.name and the word after it). A bank outside the 64 is a fault (NAT_AT).
  */
 #include "native/types.h"
 #include "native/nat.h"
@@ -15,7 +14,6 @@
 #include "native/nat_search.h"
 u8 *pp_strncpy(u8 *dest, const u8 *src, u32 n);
 s8 pp_res_slot_loaded_get(s32 arg0);
-
 
 /* The record's 16-character name: the 12 bytes of NlModel.name, then the four bytes of the word that follows them (the name of 13 to 16 characters runs on
  * into it; the loader keeps that word as a value, its bytes are the characters in big-endian order). */
@@ -37,10 +35,9 @@ static s32 model_compare(const void *key, const void *element)
     return strncmp((const char *)key, name, 15);
 }
 
-/* The name (up to 16 characters; a null or empty name becomes "AAANULLOBJ", the string the original read from 0x80120E68) is copied into the
- * 88-byte search key with the strncpy callee, and every loaded bank (model_tabs[i]: its table of records and the record count;
- * lang.language is the bank count) is searched for it. The result is the record index or'ed with the bank << 10, or
- * -1. A bank outside the 64 is a fault (NAT_AT). */
+/* The name (up to 16 characters; a null or empty name becomes "AAANULLOBJ") is copied into the 88-byte search key, and every loaded bank
+ * (model_tabs[i]: its table of records and the record count; lang.language is the bank count) is searched for it. The result is the record
+ * index or'ed with the bank << 10, or -1. */
 s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain)
 {
     static const u8 null_name[] = "AAANULLOBJ";

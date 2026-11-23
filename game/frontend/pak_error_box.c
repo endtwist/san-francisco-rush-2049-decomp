@@ -8,8 +8,8 @@
  * prompt_box_update fills in (the caller's retry and abort flags). poll is the code address of the routine prompt_box_update polls: pak_is_disabled,
  * or none.
  *
- * pak_error_box(box, mode, a2, a3, a4, a5, a6) is the form of the callback word: a2 and a3 are unused, a4 and a5 are the addresses of the two flag
- * bytes and a6 is the poll routine.
+ * pak_error_box(port, mode, unused_2, unused_3, retry_addr, abort_addr, poll) is the form of the callback word: retry_addr and abort_addr are the
+ * addresses of the two flag bytes.
  *
  * ROM: 0x800DE20C (584 bytes)
  */
@@ -25,7 +25,6 @@ void view_fog_set(s16 near_clip, s16 far_clip, s8 red, s8 green, u8 blue, u8 alp
 void prompt_box_open(s32 player, s32 mode, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
 void pp_prompt_box_update(s32 player, s8 *flag_a, s8 *flag_b, s8 *done, s32 (*poll)(void));
 s32 pp_osGetThreadId(struct OSThread *thread);
-
 
 #define VIEWS 4
 
@@ -82,15 +81,15 @@ void pak_error_box_show(s32 port, s32 mode, s8 *flag_a, s8 *flag_b, u32 poll)
     }
 }
 
-void pak_error_box(u32 box, s32 mode, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6)
+void pak_error_box(u32 port, s32 mode, u32 unused_2, u32 unused_3, u32 retry_addr, u32 abort_addr, u32 poll)
 {
-    s8 flag_a = (s8)nt_rd8(a4), flag_b = (s8)nt_rd8(a5);
+    s8 flag_a = (s8)nt_rd8(retry_addr), flag_b = (s8)nt_rd8(abort_addr);
 
-    (void)a2;
-    (void)a3;
-    pak_error_box_show((s32)box, mode, &flag_a, &flag_b, a6);
-    nt_wr8(a4, (u8)flag_a);
-    nt_wr8(a5, (u8)flag_b);
+    (void)unused_2;
+    (void)unused_3;
+    pak_error_box_show((s32)port, mode, &flag_a, &flag_b, poll);
+    nt_wr8(retry_addr, (u8)flag_a);
+    nt_wr8(abort_addr, (u8)flag_b);
 }
 
 PPRet pp_thunk_pak_error_box(const PPArg *a)

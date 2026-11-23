@@ -1,7 +1,7 @@
 /*
  * ui_prim_depth_set — emits the primitive depth command when the depth changes.
  *
- * If depth differs from the stored depth (s16 0x8012E67A) it appends a primitive-depth RDP command with depth to the display list and stores the value.
+ * If depth differs from the stored depth (ui_prim_depth) it appends a primitive-depth RDP command with depth to the display list and stores the value.
  * It then sets the draw flag 0x10 through ui_draw_flags_set in every case.
  *
  * ROM: 0x8008A644 (96 bytes)
@@ -9,7 +9,6 @@
 #include "native/types.h"
 #include "native/nat_gfx2d.h"
 #include "frontend/text_native.h"
-
 
 void pp_ui_prim_depth_set(u16 depth)
 {

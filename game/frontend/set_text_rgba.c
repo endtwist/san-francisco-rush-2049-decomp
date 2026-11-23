@@ -1,13 +1,11 @@
 /*
  * set_text_rgba — sets the current text colour.
  *
- * When any of the four bytes differs from the stored colour at 0x80149B48, stores the new colour and clears 0x8012E6D0.
+ * When the four bytes (r, g, b, a) differ from text.color, stores the new colour and clears ui_palette_img, so the next draw loads the palette again.
  *
  * ROM: 0x800B7360 (132 bytes)
- * Native: the stored colour is the big-endian word text.color (r in the top byte); the cleared word at 0x8012E6D0 is ui_palette_img (native/types.h).
  */
 #include "native/types.h"
-
 
 void pp_set_text_rgba(u8 a, u8 b, u8 c, u8 d)
 {

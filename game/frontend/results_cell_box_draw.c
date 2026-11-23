@@ -1,14 +1,13 @@
 /*
  * results_cell_box_draw — appends the display-list commands that draw one filled results cell.
  *
- * Writes RDP commands to the 2D list (cursor 0x80149438): pipe sync, a fill-mode setup and a fill colour taken from the four bytes at arg2 (r, g, b, a), then the rectangle fill; the draw-mode cache
- * 0x8014A248 is reset afterwards.
+ * Writes RDP commands to the 2D list: pipe sync, a fill-mode setup and a primitive colour taken from the four bytes at `color` (r, g, b, a), then the
+ * rectangle fill. The draw-mode cache (ui.draw_mode) is reset afterwards.
  *
  * ROM: 0x80100D5C (252 bytes)
  */
 #include "native/types.h"
 #include "native/nat_gfx2d.h"
-
 
 void pp_results_cell_box_draw(s32 x, s32 width, const u8 *color, s32 y, s32 height)
 {

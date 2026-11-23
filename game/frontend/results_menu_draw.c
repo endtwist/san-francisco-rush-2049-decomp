@@ -1,10 +1,9 @@
 /*
  * results_menu_draw — draws the results screen of the current game mode.
  *
- * Selects depth 0 and justify (1, 3), draws the title (text table 0x8017A4E4 +0xFC) with font 13 and then the enabled menu rows (results_menu_row_enabled) with font 10, and calls the per-mode table: stunt
- * (results_standings_stunt_draw) or battle (results_standings_battle_draw).
- *
- * Native form: the language text tables are pointers into the byte run lang_data (lang_text_parse); the strings are the entries nat_str_entry names.
+ * Selects depth 0 and justify (1, 3), draws the title with font 13 and then the enabled menu rows (results_menu_row_enabled) with font 10, the
+ * selected row (results_menu.selected) highlighted. It ends by drawing the standings table of the game mode: race (modes 0, 2, 3 and 5), stunt (4) or
+ * battle (6).
  *
  * ROM: 0x8010221C (548 bytes)
  */
@@ -16,7 +15,6 @@ void pp_results_standings_race_draw(void);
 void battle_results_draw(void);    /* frontend/fe10_ptend.c: the battle standings table */
 void pp_results_standings_stunt_draw(void);
 s32 pp_results_menu_row_enabled(s32 row);
-
 
 void pp_results_menu_draw(void)
 {

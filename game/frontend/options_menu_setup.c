@@ -52,33 +52,33 @@ static s32 player0_pad(void)
 
 void pp_options_menu_setup(void)
 {
-    s32 sp9C;
+    s32 row_model_word;
     s32 i;
-    Blit *var_v0;
-    s32 temp_s4;
-    s32 temp_s4_2;
-    s16 temp_s4_3;
-    f32 temp_f20;
-    f32 temp_f22;
+    Blit *blit;
+    s32 title_space;
+    s32 rows_space;
+    s16 list_y;
+    f32 arrow_tilt;
+    f32 arrow_y;
 
     options_sync.synced = 1;
     nat_text_lock_take();
     pp_text_font_set(13);
     nat_text_lock_give();
-    temp_s4 = 210 - pp_text_line_height() * 2;
+    title_space = 210 - pp_text_line_height() * 2;
     nat_text_lock_take();
     pp_text_font_set(11);
     nat_text_lock_give();
-    temp_s4_2 = temp_s4 - pp_text_line_height();
+    rows_space = title_space - pp_text_line_height();
     options_list.row_count = 0;
     for (i = 0; i < 14; i++) {
         if (options_menu_rows[i].enabled != 0)
             options_list.row_count = (s16)(options_list.row_count + 1);
     }
-    if (options_list.row_count < pp_div_s32(temp_s4_2, pp_text_line_height()))
+    if (options_list.row_count < pp_div_s32(rows_space, pp_text_line_height()))
         options_list.visible_rows = options_list.row_count;
     else
-        options_list.visible_rows = (s16)pp_div_s32(temp_s4_2, pp_text_line_height());
+        options_list.visible_rows = (s16)pp_div_s32(rows_space, pp_text_line_height());
     cursor_116D9C = 0;
     if (options_menu_rows[0].enabled == 0) {
         do {
@@ -91,7 +91,7 @@ void pp_options_menu_setup(void)
     options_exit_request = 0;
     if ((s32)gstate & 2080636926) {
         pp_view_frame_quads_create();
-        sp9C = options_row_model_word;
+        row_model_word = options_row_model_word;
         for (i = 0; i < 32; i++) {
             OptionsNode *row = &options_nodes[i];
             if (row->handle == -1) {
@@ -106,48 +106,48 @@ void pp_options_menu_setup(void)
                 flags = (kind == 0 || kind == 1 || kind == 2) ? 270336 : 0;
                 node = scene_node_create(name, row_xform(row), -1, flags);
                 row->handle = node;
-                NAT_AT(models, node).v3C = (u32)sp9C;
+                NAT_AT(models, node).v3C = (u32)row_model_word;
             }
         }
         pp_scene_node_tex_set((s16)options_nodes[28].handle, named_texture(options_tex_cursor), -1);
         pp_scene_node_tex_set((s16)options_nodes[29].handle, named_texture(options_tex_b1), -1);
         memcpy(options_nodes[29].mat, identity, sizeof identity);
-        temp_f20 = options_arrow_tilt;
-        mat3_tilt_x(temp_f20, (f32 (*)[3])(options_nodes[29].mat));
-        temp_f22 = options_arrow_y;
-        options_nodes[29].pos[1] = temp_f22;
+        arrow_tilt = options_arrow_tilt;
+        mat3_tilt_x(arrow_tilt, (f32 (*)[3])(options_nodes[29].mat));
+        arrow_y = options_arrow_y;
+        options_nodes[29].pos[1] = arrow_y;
         options_nodes[29].pos[2] = 1.0e2f;
         options_nodes[29].pos[0] = options_arrow_left_x;
         mat3_scale((const f32 (*)[3])options_nodes[29].mat, (f32 (*)[3])options_nodes[29].mat, 0.5f);
         memcpy(options_nodes[30].mat, identity, sizeof identity);
-        mat3_tilt_x(temp_f20, (f32 (*)[3])(options_nodes[30].mat));
-        options_nodes[30].pos[1] = temp_f22;
+        mat3_tilt_x(arrow_tilt, (f32 (*)[3])(options_nodes[30].mat));
+        options_nodes[30].pos[1] = arrow_y;
         options_nodes[30].pos[2] = 1.0e2f;
         options_nodes[30].pos[0] = options_arrow_right_x;
         pp_scene_node_tex_set((s16)options_nodes[31].handle, named_texture(options_tex_button_title), -1);
         memcpy(options_nodes[31].mat, identity, sizeof identity);
-        mat3_tilt_x(temp_f20, (f32 (*)[3])(options_nodes[31].mat));
+        mat3_tilt_x(arrow_tilt, (f32 (*)[3])(options_nodes[31].mat));
         options_nodes[31].pos[1] = 115.0f;
         options_nodes[31].pos[0] = 0.0f;
         options_nodes[31].pos[2] = 2.0e2f;
         options_menu.list_mode = 1;
         options_menu.snap = 1;
         pp_view_records_reset_all();
-        var_v0 = pp_NewMultiBlit(0, 0, &options_list_blit, 1);
+        blit = pp_NewMultiBlit(0, 0, &options_list_blit, 1);
     } else {
         options_menu.controller_removed = (s8)(NAT_AT(pads, player0_pad()).connected == 0);
         nat_text_lock_take();
         pp_text_font_set(13);
         nat_text_lock_give();
         pp_options_title_box_place();
-        temp_s4_3 = (s16)(pp_text_line_height() * 2 + 10);
+        list_y = (s16)(pp_text_line_height() * 2 + 10);
         nat_text_lock_take();
         pp_text_font_set(11);
         nat_text_lock_give();
-        pp_ui_box_create(40, temp_s4_3 - 4, 280, pp_text_line_height() * options_list.visible_rows + temp_s4_3 + 4, 176, 0, 0, 0);
-        var_v0 = pp_NewMultiBlit(0, 0, &options_page_blit, 1);
+        pp_ui_box_create(40, list_y - 4, 280, pp_text_line_height() * options_list.visible_rows + list_y + 4, 176, 0, 0, 0);
+        blit = pp_NewMultiBlit(0, 0, &options_page_blit, 1);
     }
-    options_menu.blit = var_v0;
+    options_menu.blit = blit;
     controller_and_player_input_clear();
     options_menu.built = 1;
 }

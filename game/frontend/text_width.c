@@ -1,12 +1,10 @@
 /*
  * text_width — returns the width of a text string in pixels in the current font.
  *
- * Sums the character widths (font metrics glyph extent plus the character gap), handles one-byte and two-byte (0xFF prefixed) strings, and stops at maxlen
- * characters when maxlen is not negative.
+ * Sums the character widths (font metrics glyph extent plus the character gap, less the kerning of the pair), handles one-byte and two-byte (0xFF
+ * prefixed) strings, and stops at maxlen characters when maxlen is not negative or at a newline.
  *
  * ROM: 0x800B3FA4 (532 bytes)
- * Native: the font metrics are the loader's NlFontMetrics that text_font_tables_refresh (a callee, still called) leaves installed in text.bank (native/nat_font.h; the kerning
- * rows are the glyph's `image` words, nat_font_kern_row); the string is a `const u8 *` into a window of the bytes at its N64 address (native/nat_buf.h, built by the thunk).
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"

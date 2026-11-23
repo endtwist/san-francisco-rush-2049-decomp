@@ -1,11 +1,10 @@
 /*
  * text_font_set — selects the current font and makes sure its resources are loaded.
  *
- * Stores the font number in ROM: 0x80149DA0 and returns the previous one. For a number other than -1 it finds the font's two resources (slots 38 + font and
- * 22 + font), requesting and activating them when absent.
+ * Stores the font number in text.font and returns the previous one. For a number other than -1 it finds the font's two resources (slots 38 + font and
+ * 22 + font), requesting and activating them when absent, and refreshes the font tables. Font 0 also sets the character spacing to 1.
  *
  * ROM: 0x800B4200 (232 bytes)
- * Native: the font number and the two resource slots are text.font, text.font_slot and text.tex_slot of native/types.h; the resources are requested from the loader directly (bsp_resource_request).
  */
 #include "native/types.h"
 #include "frontend/text_native.h"
@@ -26,7 +25,7 @@ s32 pp_text_font_set(s32 selection)
         }
         text.tex_slot = pp_res_slot_find(text.font + 22, -1);
         if (text.tex_slot < 0) {
-            text.tex_slot = bsp_resource_request((u32)(text.font + 22), 0, 0, 0, 0);   /* the arena word of the ROM (ROM: 0x80114740) is a constant 0: the default heap */
+            text.tex_slot = bsp_resource_request((u32)(text.font + 22), 0, 0, 0, 0);   /* arena 0: the default heap */
             pp_res_slot_activate(text.tex_slot);
         }
         pp_text_font_tables_refresh(old != selection);

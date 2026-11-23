@@ -1,14 +1,14 @@
 /*
  * results_sort — orders the players for the results screen.
  *
- * Starts the order table finish_order as 0, 1, 2 and so on for the nplayers players. For game mode 4 it bubble-sorts the human players by the key at +20 of the 120-byte records at stunt_scores, largest first, and counts
- * ties with the leader (ROM: 0x80150B60 and the byte flags 0x80150B68 + i); mode 6 does the same with its own key; the other modes sort by race result.
+ * Starts the order table finish_order as 0, 1, 2 and so on for the nplayers players. For game mode 4 it bubble-sorts the human players by their stunt
+ * score (stunt_scores), largest first, and counts the ties with the leader (winner_tie_count, tied_with_winner); mode 6 does the same with its own key
+ * and then by team kills; the other modes sort by race place.
  *
  * ROM: 0x800F7F3C (1396 bytes)
  */
 #include "native/types.h"
 #include "native/nat_idx.h"
-
 
 /* the sort key of a player: a function of the car slot the player drives */
 typedef s32 (*SortKey)(s16 slot);

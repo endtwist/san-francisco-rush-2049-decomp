@@ -1,19 +1,12 @@
 /*
  * results_screen_mode_set — switches the post-race screen to a new mode.
  *
- * Does nothing when mode equals the current mode (0x80140B20). Otherwise it removes the looping blit (0x801148CC), tears down the old mode (modes 1 and 3 clear each player's sound handles at 0x80149418), stores the
- * new mode and sets it up: 0 frees the results boxes, 1 and 3 create the per-player boxes, 2 and 4 build their panels (4 also runs ghost_record_match for each ghost), 5 prints the standings text
- * (results_standings_text); it ends by creating a multi-blit from the table at 0x801148A8 and keeping its handle.
+ * Does nothing when mode equals results_screen_mode. Otherwise it removes the looping blit (snd_1148CC), tears down the old mode (modes 1 and 3
+ * release each player's box, 2 the sound box, 4 and 5 their boxes), stores the new mode and sets it up: 0 frees the results boxes, 1 and 3 create the
+ * per-player boxes, 2 creates the sound box, 4 the title and two panel boxes (and runs ghost_record_match for each ghost), 5 prepares the standings
+ * text (results_standings_text) and creates the title and table boxes. It ends by creating a multi-blit from results_blit and keeping its handle.
  *
  * ROM: 0x800F1210 (1816 bytes)
- *
- * Native: the current mode is results_screen_mode, the box handles are the `handle` members of results_boxes[4] (one per human player),
- * results_sound_box (mode 2), results_menu_boxes[3] (mode 4: title and two panels) and results_title_boxes[2] (mode 5), the
- * per-player rectangles are results_player_boxes[(nplayers - 1) * 4 + player] (ResultsBox: x, y, w, h), the mode-5 table selector is
- * results.record_kind, the title string comes out of lang_text as in results_standings_text, the ghost save row is ghost_save_row and the
- * ghost's port byte ghost.save_port. A box handle is the box record ui_box_create answers (a pointer into the UI box table); the looping blit is a
- * Blit chain made from the descriptor results_blit. The text, blit, box and deadline calls are direct; the text lock is the host lock. A player index
- * or player count outside the tables is a fault (the original read and wrote the neighbouring words).
  */
 #include "native/types.h"
 #include "native/nat_idx.h"
@@ -44,8 +37,7 @@ static UiBox *box_create(s32 x, s32 y, s32 right, s32 bottom, u32 colour)
     return pp_ui_box_create(x, y, right, bottom, colour, 0, 0, 0);
 }
 
-/* the text under the font of the given size, taken under the text lock */
-/* a box for the player rectangles of the current player count (0xB0 is the panel colour) */
+/* a box for each human player's rectangle of the current player count (0xB0 is the panel colour) */
 static void player_boxes_make(void)
 {
     s32 i;
@@ -71,7 +63,6 @@ static UiBox *title_box_make(const u8 *obj)
 
     return box_create(0x98 - half, 6, half + 0xA8, line + 0xE, 0xB0u);
 }
-
 
 void pp_results_screen_mode_set(s32 mode)
 {

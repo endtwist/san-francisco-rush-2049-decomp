@@ -1,8 +1,10 @@
 /*
  * results_screen_step — per-frame step of the post-race screens.
  *
- * On the first frame (0x801148A4 == 0) it runs results_flow_update, pp_pak_note_scan(1, 0) and visual_objects_update. With the abort flag (0x80157244) set it goes to mode 0. Otherwise it switches on the screen state
- * (0x80140B20): it calls results_standings_text, unlocks_msg_update and GetHighScoreName, and changes mode with results_screen_mode_set; it also uses deadlines (viDeadlinePassed) and button presses.
+ * On the first frame (results.started == 0) it runs results_flow_update, pak_note_scan(1, 0) and visual_objects_update. With the abort flag set it
+ * goes to mode 0. Otherwise it switches on results_screen_mode: 1 runs unlocks_msg_update; 2 waits for A, B or the deadline (viDeadlinePassed) and
+ * goes to mode 3; 3 runs GetHighScoreName for each player entering a name and, when all are done, compresses the ghost to save (game mode 2) and goes
+ * to mode 4 or 5; 4 runs ghost_save_update; 5 switches the record table with left and right and leaves on A, B or the deadline.
  *
  * ROM: 0x800F64D4 (976 bytes)
  */
