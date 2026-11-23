@@ -9341,9 +9341,9 @@ root	cir_box_width		0x803B9A86	0	2	1	2	be	s16				1000000
 root	cir_box_height		0x803B9A88	0	2	1	2	be	s16				1000000
 root	cir_box_y		0x803B9A8A	0	2	1	2	be	s16				1000000
 root	cir_box_top		0x803B9A8C	0	2	1	2	be	s16				1000000
-root	unk_803B9A8E		0x803B9A8E	0	210	1	210	be	struct	unk_803B9A8E_t			
+root	unk_803B9A8E		0x803B9A8E	0	18	1	18	be	struct	unk_803B9A8E_t			
 root	track_camera_y		0x803B9A94	0	4	1	4	be	f32				1000000
-root	arr_803B9AA0		0x803B9AA0	0	48	4	48	be	struct	arr_803B9AA0_t			
+root	xform_owner		0x803B9AA0	0	48	4	48	be	struct	XformOwnerRow			
 root	car_select_swatches		0x803B9B60	0	12	4	12	be	struct	CarSelectSwatches			
 root	car_select_rows_built		0x803B9B90	0	4	4	4	be	u32				1000000
 root	car_stats_dirty		0x803B9BA0	0	4	4	4	be	u32				1000000
@@ -18853,8 +18853,8 @@ member	unk_8015D1DA_t	unk_0_0_	0x0	0	2	1	2	be	s16		raw_1:u8@0,unk_0_0:u8@1	trace
 member	circuit_placed_t	item1	0x0	0	1	1	1	be	s8			N3b.tsv	4
 member	circuit_placed_t	item2	0x1	1	1	1	1	be	s8			N3b.tsv	4
 member	circuit_placed_t	item3	0x2	2	1	1	1	be	s8			N3b.tsv	6
-member	race_hud_t	blit_main	0x0	0	4	1	4	be	u32			N3b.tsv	6
-member	race_hud_t	blit_standard	0x8	4	4	1	4	be	u32			N3b.tsv	4
+member	race_hud_t	blit_main	0x0	0	4	1	4	be	ptr	Blit		N3b.tsv	6
+member	race_hud_t	blit_standard	0x8	8	4	1	4	be	ptr	Blit		N3b.tsv	4
 member	coin_icons_t	icon1_handle	0x0	0	2	1	2	be	s16			N3b.tsv	3
 member	UnlockRec_1	count_8	0x8	0	1	1	1	be	s8			rec H5	13
 member	UnlockRec_1	count_A	0xA	1	1	1	1	be	s8			rec H5	13
@@ -41425,6 +41425,7 @@ member	PosRow16	x	0x0	0	2	4	4	be	s16			heap_types.spec	20
 member	PosRow16	y	0x2	8	2	4	4	be	s16			heap_types.spec	20
 member	BoxWords	first	0x0	0	1	4	1	be	u8			heap_types.spec	20
 member	BoxWords	second	0x4	4	1	4	1	be	u8			heap_types.spec	20
+member	XformOwnerRow	xf	0x0	0	4	12	4	be	ptr	Xform		heap_types.spec	20
 member	unk_8002E92C_t	unk_0	0x0	0	4	1	4	be	u32			access trace	562886
 member	unk_8002E92C_t	unk_8	0x8	4	4	1	4	be	s32			access trace	2251478
 member	unk_8002E92C_t	unk_C	0xC	8	4	1	4	be	s32			access trace	2251478
@@ -125631,10 +125632,6 @@ member	unk_803B9A8E_t	unk_0	0x0	0	2	1	2	be	u16			access trace	1
 member	unk_803B9A8E_t	unk_2	0x2	4	4	1	4	be	s32			access trace	25
 member	unk_803B9A8E_t	unk_A	0xA	8	4	1	4	be	s32			access trace	25
 member	unk_803B9A8E_t	unk_E	0xE	12	4	1	4	be	s32			access trace	25
-member	unk_803B9A8E_t	unk_16	0x16	16	4	11	4	be	s32			access trace	455
-member	unk_803B9A8E_t	unk_46	0x46	60	4	11	4	be	s32			access trace	415
-member	unk_803B9A8E_t	unk_76	0x76	104	4	11	4	be	s32			access trace	447
-member	unk_803B9A8E_t	unk_A6	0xA6	148	4	11	4	be	s32			access trace	415
 member	unk_803B9BB9_t	unk_0	0x0	0	1	1	1	be	u8			access trace	1
 member	unk_803B9BB9_t	unk_5	0x5	2	2	1	2	be	u16			access trace	1
 member	unk_803B9BB9_t	unk_19	0x19	4	2	52	12	be	u16			access trace	52

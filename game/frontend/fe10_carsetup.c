@@ -104,23 +104,10 @@ static void unlock_fix(s8 (*unlocked)(s32 row, s32 column), s32 p, s8 *slot)
     }
 }
 
-/* entry `index` of the table of transform handles the models are placed with (4 rows of 12): the model keeps column 0 of each row in arr_803B9AA0 and columns 1 to 11 in the arrays of
- * unk_803B9A8E that overlap the table (as scene_node_create_owned reads them); a handle is the transform's address word */
-static void owner_table_set(s32 index, u32 handle)
+/* entry `index` of the table of transforms the models are placed with (4 rows of 12: xform_owner; scene_node_create_owned reads it) */
+static void owner_table_set(s32 index, Xform *xf)
 {
-    s32 r = nat_index(index, XFORMS, __LINE__) / 12;
-    s32 c = index % 12;
-
-    if (c == 0) {
-        arr_803B9AA0[r].unk_0 = handle;
-        return;
-    }
-    switch (r) {
-    case 0: unk_803B9A8E.unk_16[c - 1] = (s32)handle; break;
-    case 1: unk_803B9A8E.unk_46[c - 1] = (s32)handle; break;
-    case 2: unk_803B9A8E.unk_76[c - 1] = (s32)handle; break;
-    default: unk_803B9A8E.unk_A6[c - 1] = (s32)handle; break;
-    }
+    xform_owner[nat_index(index, XFORMS, __LINE__) / 12].xf[index % 12] = xf;
 }
 
 static u32 req(u32 id)
@@ -177,7 +164,7 @@ void fe_car_setup(void)
         } while (p < n);
     }
     for (i = 0; i < XFORMS; i++)
-        owner_table_set(i, nat_map_n64(pp_xform_alloc()));
+        owner_table_set(i, pp_xform_alloc());
     pp_init_state_begin(unk_801543D4 < 4 ? (const ProfileOwner *)NAT_AT(players, unk_801543D4).handle_48 : NULL);
     padkind[0] = 0;
     unk_80146181 = 0;

@@ -82,7 +82,7 @@ void pp_race_hud_and_hint_update(void)
 {
     int init = 0;
 
-    if (race_hud.blit_main == 0) {
+    if (race_hud.blit_main == NULL) {
         s32 i, j;
         u32 fl;
 
@@ -95,7 +95,7 @@ void pp_race_hud_and_hint_update(void)
         }
         fl = gstate;
         if ((s32)(fl << 6) < 0 || (fl & 8)) {
-            race_hud.blit_main = nat_map_n64(blit_group(&race_hud_debug_blit, 1));
+            race_hud.blit_main = blit_group(&race_hud_debug_blit, 1);
         } else {
             if (unk_80156994 != 0 || track_index >= 6) {
                 s32 n = nplayers;
@@ -108,8 +108,8 @@ void pp_race_hud_and_hint_update(void)
             if (game_mode == 6 || game_mode == 4)
                 battle_hud_setup();
             else
-                race_hud.blit_standard = nat_map_n64(blit_group(&race_hud_blits[HUD_LIST_STANDARD], 0x59));
-            race_hud.blit_main = nat_map_n64(blit_group(&race_hud_blits[HUD_LIST_MAIN], 8));
+                race_hud.blit_standard = blit_group(&race_hud_blits[HUD_LIST_STANDARD], 0x59);
+            race_hud.blit_main = blit_group(&race_hud_blits[HUD_LIST_MAIN], 8);
         }
         unk_80142D70 = 0;
         init = 1;

@@ -30,7 +30,6 @@
 #include "native/nat.h"
 #include "native/nat_host.h"
 #include "native/nat_bounds.h"
-#include "native/nat_stage.h"
 #include "native/nat_thunk.h"
 #include "deflate_native.h"
 #include "deflate_thunk.h"
@@ -52,13 +51,9 @@ typedef struct DmRun {
     u32 n64, size, lit;   /* block address, bytes, lit_bufsize (the overlay's halfword part is [lit, 3 * lit)) */
     DmKind kind;
     u8 *host;
-    u8 *orig;             /* harness only: the array as it was bound from the image, to write back what the call changed */
-    int freed;            /* harness only: released by the call, kept for the thunk to write back */
 } DmRun;
 static DmRun dm_run[DM_MAX_RUNS];
-static internal_state *dm_state;   /* harness only: the record the thunk fixes up after the call */
 
-static void dm_image_load(DmRun *run);
 static void dm_release(DmRun *run);
 
 /* zcfree: zlib's free callback; releases the block with heap_free_locked (a buffer's host array goes with it). */
@@ -105,8 +100,6 @@ static u8 *zbuf_new(u32 size, DmKind kind, u32 lit)
     run->size = size;
     run->lit = lit;
     run->kind = kind;
-    run->freed = 0;
-    run->orig = NULL;
     run->host = (u8 *)calloc(1, size ? size : 1);
     nat_foreign_add(n64, size, run->host, size, 0, 0, "deflate buffer");
     (void)0;
@@ -117,9 +110,7 @@ static void dm_release(DmRun *run)
 {
     nat_foreign_remove(run->host);        /* (a second removal of one already gone is a no-op) */
     free(run->host);
-    free(run->orig);
     run->host = NULL;
-    run->orig = NULL;
 }
 
 /* pp_deflate_mem: deflateInit2 (no checks), deflateReset, one deflate_slow pass, deflateEnd */
@@ -182,77 +173,6 @@ u32 pp_deflate_mem(const u8 *next_in, u32 avail_in, u8 *next_out, u32 avail_out,
     return strm.total_out;
 }
 
-/* ---- thunk side (diffcheck): the buffers the original left in the image, and what the call changed in them */
-
-/* the array of a heap block as the image holds it (the leftover bytes of the block: the game does not clear the window or prev) */
-static void dm_image_load(DmRun *run)
-{
-    u32 i;
-
-    run->orig = (u8 *)malloc(run->size ? run->size : 1);
-    for (i = 0; i < run->size;) {
-        int half = run->kind == DM_HALVES || (run->kind == DM_OVERLAY && i >= run->lit && i < 3 * run->lit);
-
-        if (half && i + 2 <= run->size) {
-            *(u16 *)(run->host + i) = nt_rd16(run->n64 + i);
-            i += 2;
-        } else {
-            run->host[i] = nt_rd8(run->n64 + i);
-            i++;
-        }
-    }
-    memcpy(run->orig, run->host, run->size);
-}
-
-/* write back the bytes or halfwords of a buffer the call changed */
-static void dm_image_store(const DmRun *run)
-{
-    u32 i;
-
-    for (i = 0; i < run->size;) {
-        int half = run->kind == DM_HALVES || (run->kind == DM_OVERLAY && i >= run->lit && i < 3 * run->lit);
-
-        if (half && i + 2 <= run->size) {
-            if (*(u16 *)(run->host + i) != *(u16 *)(run->orig + i))
-                nt_wr16(run->n64 + i, *(u16 *)(run->host + i));
-            i += 2;
-        } else {
-            if (run->host[i] != run->orig[i])
-                nt_wr8(run->n64 + i, run->host[i]);
-            i++;
-        }
-    }
-}
-
-/* after the call: the buffers into the image, the state's pointer members back to the N64 words they hold in the image */
-static void dm_finish(void)
-{
-    internal_state *s = dm_state;
-    void **slot[7];
-    u32 word[7];
-    int k, i;
-
-    if (s == NULL)
-        return;
-    slot[0] = &s->pending_buf; slot[1] = &s->pending_out; slot[2] = &s->window; slot[3] = &s->prev;
-    slot[4] = &s->head; slot[5] = &s->l_buf; slot[6] = &s->d_buf;
-    for (k = 0; k < 7; k++)
-        word[k] = *slot[k] ? nat_map_n64(*slot[k]) : 0;
-    for (i = 0; i < DM_MAX_RUNS; i++)
-        if (dm_run[i].host != NULL)
-            nat_foreign_remove(dm_run[i].host);   /* a write to an address of a registered run would land in the array, not in the image */
-    for (i = 0; i < DM_MAX_RUNS; i++) {
-        if (dm_run[i].host != NULL) {
-            dm_image_store(&dm_run[i]);
-            dm_release(&dm_run[i]);
-        }
-    }
-    for (k = 0; k < 7; k++)
-        *slot[k] = word[k] ? nat_map_host(word[k]) : NULL;
-    s->strm = nat_map_host(NAT_FRAME_ADDR(32, 0));
-    dm_state = NULL;
-}
-
 PPRet pp_thunk_deflate_mem(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
@@ -268,7 +188,6 @@ PPRet pp_thunk_deflate_mem(const PPArg *a)
     dfl_bind(&in, &in_slot, avail_in);
     dfl_bind(&out, &out_slot, avail_out);
     r.i = pp_deflate_mem((const u8 *)in_slot, avail_in, (u8 *)out_slot, avail_out, (s32)a[4].v.i, (s32)a[5].v.i, (s32)a[6].v.i);
-    dm_finish();
     dfl_flush(&out);
     dfl_flush(&in);
     return r;

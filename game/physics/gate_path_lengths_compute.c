@@ -117,7 +117,7 @@ PPRet pp_thunk_gate_path_lengths_compute(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
     {
-        u32 base = nt_points_addr(routes[0].points);
+        u32 base = routes[0].points ? nat_map_n64(routes[0].points) : 0;
         RoutePtW *pts = (RoutePtW *)calloc(ROUTE_PTS_MAX, sizeof *pts);
         s32 i;
 

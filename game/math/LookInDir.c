@@ -9,6 +9,9 @@
  *
  * ROM: 0x8008B4C4 (380 bytes)
  *
+ * `dir` may lie inside `m` (the direction a caller passes is a row of the matrix it fills): the function reads it after it has written row 2, as the ROM does, so the
+ * pointers are used as given and never copied. The thunk hands both as one window of the state when they overlap.
+ *
  * dc-direct: 0x8008B474=math/vector_copy_scale.c, 0x8008B3C8=math/vec3_length.c, 0x8008B424=math/vec3_inv_len.c
  */
 #include "pp_rt.h"
@@ -56,11 +59,30 @@ void LookInDir(const f32 *dir, f32 (*m)[3])
 PPRet pp_thunk_LookInDir(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
-    f32 dir[3], m[3][3];
-    nat_words_get(a[0].v.i, dir, 3);
-    nat_words_get(a[1].v.i, m, 9);
-    nat_alias_add(m, 9, a[1].v.i);
-    LookInDir(dir, m);
+    u32 dir_n64 = a[0].v.i, m_n64 = a[1].v.i;
+    f32 words[18];
+    f32 dir[3];
+    f32 (*m)[3];
+    const f32 *d = dir;
+    int overlap = dir_n64 < m_n64 + 36u && m_n64 < dir_n64 + 12u;
+
+    if (overlap && ((dir_n64 | m_n64) & 3u) == 0) {
+        /* the direction is part of the matrix (or overlaps it): the function reads it after it has written row 2, so both are one window of the state */
+        u32 lo = dir_n64 < m_n64 ? dir_n64 : m_n64;
+        u32 hi = dir_n64 + 12u > m_n64 + 36u ? dir_n64 + 12u : m_n64 + 36u;
+        unsigned n = (hi - lo) / 4u;
+
+        nat_words_get(lo, words, n);
+        nat_alias_add(words, n, lo);
+        d = words + (dir_n64 - lo) / 4u;
+        m = (f32 (*)[3])(words + (m_n64 - lo) / 4u);
+    } else {
+        nat_words_get(dir_n64, dir, 3);
+        nat_words_get(m_n64, words, 9);
+        nat_alias_add(words, 9, m_n64);
+        m = (f32 (*)[3])words;
+    }
+    LookInDir(d, m);
     nat_alias_end();
     return r;
 }

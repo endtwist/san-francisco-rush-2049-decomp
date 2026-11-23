@@ -36,10 +36,10 @@ static s32 *hud_slot(s32 i)
 void race_hud_release(void)
 {
     s32 i;
-    if (race_hud.blit_main != 0) {
+    if (race_hud.blit_main != NULL) {
         pp_ui_boxes_release_all(1);
-        RemoveBlit((Blit *)nat_map_host(race_hud.blit_main));
-        race_hud.blit_main = 0;
+        RemoveBlit(race_hud.blit_main);
+        race_hud.blit_main = NULL;
         i = 0;
         if (nplayers > 0) {
             do {
@@ -62,9 +62,9 @@ void race_hud_release(void)
         }
         rumble_box[4] = 0;
     }
-    if (race_hud.blit_standard != 0) {
-        RemoveBlit((Blit *)nat_map_host(race_hud.blit_standard));
-        race_hud.blit_standard = 0;
+    if (race_hud.blit_standard != NULL) {
+        RemoveBlit(race_hud.blit_standard);
+        race_hud.blit_standard = NULL;
     }
     if (game_mode == 6 || game_mode == 4) {
         battle_hud_teardown();
