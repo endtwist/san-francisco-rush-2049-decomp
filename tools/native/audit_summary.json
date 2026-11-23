@@ -1,11 +1,11 @@
 {
  "prod": {
-  "bridge": 8938,
-  "lit": 4479,
+  "bridge": 8934,
+  "lit": 4473,
   "name": 5201,
-  "addr": 295,
+  "addr": 284,
   "macrocall": 528,
-  "image": 82,
+  "image": 84,
   "dispatch": 16,
   "goto": 9
  },
