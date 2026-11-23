@@ -13,7 +13,7 @@
  * Native: the position, the output vector and the matrix are typed float pointers (the thunk loads the words and stores them back). The grid
  * descent, the polygon list decode, the polygon test and the tube and path refinements are the typed queries of physics/coll_native.c; the
  * locals they fill (the quadrant, the decoded face indices, the hit point, the depth, the vertex, the face basis) are real locals of the
- * probe. The polygon found is a CollPoly (trk_surface_probe_poly); trk_surface_probe_at returns its handle (the table address plus 24 times the
+ * probe. The polygon found is a CollPoly (trk_surface_probe_poly); the registry thunk returns its handle (the table address plus 24 times the
  * index) for the callers that still keep one. The four position tries are a loop; the position is moved by the same adds and subtracts in the same order.
  */
 #include "pp_rt.h"
@@ -31,7 +31,6 @@
 f32 pp_vec3_normalize(f32 *v);   /* math/vec3_normalize.c */
 
 const CollPoly *trk_surface_probe_poly(f32 pos[3], f32 out[3], f32 mat[9]);
-s32 trk_surface_probe_at(f32 pos[3], f32 out[3], f32 mat[9]);
 
 /* one lookup at the current position: the polygon (and the hit point in out, the road matrix in mat), or NULL */
 static const CollPoly *probe_once(const f32 pos[3], f32 out[3], f32 mat[9])
@@ -134,14 +133,6 @@ const CollPoly *trk_surface_probe_poly(f32 pos[3], f32 out[3], f32 mat[9])
     return NULL;
 }
 
-/* trk_surface_probe on native vectors; the polygon's handle (its table address), or 0 */
-s32 trk_surface_probe_at(f32 pos[3], f32 out[3], f32 mat[9])
-{
-    const CollPoly *poly = trk_surface_probe_poly(pos, out, mat);
-
-    return poly != NULL ? (s32)nat_map_n64(poly) : 0;
-}
-
 PPRet pp_thunk_trk_surface_probe(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
@@ -151,7 +142,9 @@ PPRet pp_thunk_trk_surface_probe(const PPArg *a)
         nat_ld_f32v(pos_n, pos, 3);
         nat_ld_f32v(out_n, out, 3);
         nat_ld_f32v(mat_n, mat, 9);
-        r.i = (u32)trk_surface_probe_at(pos, out, mat);
+        const CollPoly *poly = trk_surface_probe_poly(pos, out, mat);   /* the registry callers keep the polygon's handle (its table address) */
+
+        r.i = poly != NULL ? nat_map_n64(poly) : 0u;
         nat_st_f32v(pos_n, pos, 3);
         nat_st_f32v(out_n, out, 3);
         nat_st_f32v(mat_n, mat, 9);

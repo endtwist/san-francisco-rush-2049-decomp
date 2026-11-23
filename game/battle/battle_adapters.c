@@ -11,6 +11,7 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_level_obj.h"
 #include "src/battle.h"
 #include "src/battle_core.c"
 #include "src/battle_hud.c"
@@ -54,8 +55,8 @@ static PPRet hb_spawn_particle(const PPArg *a)
 static PPRet hb_homing_steer(const PPArg *a) { RET0; battle_homing_steer((WeaponRec *)nat_ptr(AI(0))); return r; }
 static PPRet hb_auto_aim(const PPArg *a) { RET0; battle_auto_aim((CarData *)nat_ptr(AI(0))); return r; }
 static PPRet hb_lock_release(const PPArg *a) { RET0; battle_lock_release((s32)AI(0)); return r; }
-static PPRet hb_pickup(const PPArg *a) { RET0; battle_pickup_handler((LevelObject *)nat_ptr(AI(0))); return r; }
-static PPRet hb_mine_trigger(const PPArg *a) { RET0; battle_mine_trigger((LevelObject *)nat_ptr(AI(0))); return r; }
+static PPRet hb_pickup(const PPArg *a) { RET0; battle_pickup_handler(level_object_at(AI(0))); return r; }
+static PPRet hb_mine_trigger(const PPArg *a) { RET0; battle_mine_trigger(level_object_at(AI(0))); return r; }
 static PPRet hb_pickup_setup(const PPArg *a) { RET0; battle_pickup_setup((s32)AI(0)); return r; }
 static PPRet hb_ammo_hud(const PPArg *a) { RET0; (void)a; r.i = (u32)battle_ammo_hud(); return r; }
 static PPRet hb_scoreboard_hud(const PPArg *a) { RET0; (void)a; r.i = (u32)battle_scoreboard_hud(); return r; }

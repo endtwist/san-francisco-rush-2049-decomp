@@ -34,7 +34,7 @@ void battle_bomb(EffectNode *entity, s32 event)
     }
     if (walk_disable != 0)
         return;
-    s3 = (LevelObject *)entity->link;
+    s3 = level_object_of(entity->link);   /* the effect node links the pool record: the root element, not the AnimObj or Target view of the same bytes */
     s4 = (BombState *)nat_obj_at(NAT_SID_BombState, nat_map_n64(s3->ctrl));   /* the control word of a bomb object is its state record */
     if (!(s3->flags & 1)) {
         s32 owner = s3->owner;
@@ -75,7 +75,7 @@ void battle_bomb(EffectNode *entity, s32 event)
                 break;
             }
         }
-        if (trk_surface_probe_at(s3->blast, hit, mat) != 0) {
+        if (trk_surface_probe_poly(s3->blast, hit, mat) != NULL) {
             for (k = 0; k < 9; k++)
                 s3->uv[k] = mat[k];
         }
@@ -92,8 +92,8 @@ void battle_bomb(EffectNode *entity, s32 event)
 
             color = battle_color_word(NAT_AT(arr_80121D54, team).unk_0, NAT_AT(arr_80121D54, team).unk_1, NAT_AT(arr_80121D54, team).unk_2, 0xFF);
         }
-        mat3_copy(s3->uv, s4->ring_xf[0].m);
-        mat3_copy(s3->uv, s4->ring_xf[1].m);
+        (mat3_copy)(s3->uv, s4->ring_xf[0].m);
+        (mat3_copy)(s3->uv, s4->ring_xf[1].m);
         s4->ring_xf[0].pos_x = s3->blast[0];
         s4->ring_xf[0].pos_y = s3->blast[1];
         s4->ring_xf[0].pos_z = s3->blast[2];
@@ -144,7 +144,7 @@ void battle_bomb(EffectNode *entity, s32 event)
             s4->ring_scale[ring] = 1.0f;
             s4->ring_alpha[ring] = 0xFF;
             NODE((s16)s4->light[ring]).alpha = 0xFF;
-            mat3_copy(s3->uv, s4->ring_xf[ring].m);
+            (mat3_copy)(s3->uv, s4->ring_xf[ring].m);
             s4->ring_state[ring] = -1;
             scene_node_hide(s4->light[ring], 0, 0xF);
             continue;
@@ -153,7 +153,7 @@ void battle_bomb(EffectNode *entity, s32 event)
         if (0.0333333f <= f0) {
             s32 k;
 
-            mat3_copy(s3->uv, s4->ring_xf[ring].m);
+            (mat3_copy)(s3->uv, s4->ring_xf[ring].m);
             for (k = 0; k < 9; k++)
                 s4->ring_xf[ring].m[k] = s4->ring_xf[ring].m[k] * s4->ring_scale[ring];
             s4->ring_timer[ring] = 0.0f;

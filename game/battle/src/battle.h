@@ -17,6 +17,7 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_host.h"
+#include "native/nat_level_obj.h"
 #include "battle_calls.h"
 
 /* the weapon kinds of WeaponRec.kind / CarData.pl_weapon */

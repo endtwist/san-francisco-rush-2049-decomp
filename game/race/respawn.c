@@ -24,7 +24,7 @@
  * same way), the route points route_pts (RoutePtsBlock), the checkpoints checkpoints[] (cp_first_point / cp_second_point name the per-path elements).
  * The frame cells of the original (heading, probe, node and index results, the saved velocity, the offset vector) are locals. The converted callees
  * (syminit, respawn_node_select, car_route_marker_init, matrix_heading, mat3_rot02, mat3_copy, make_quat_from_uvs, vec3_mul_mat3) are called
- * directly, as are trk_surface_probe_at (on local copies of the position and matrix), car_orient_on_path, path_nearest_point, path_dist_to_section,
+ * directly, as are trk_surface_probe_poly (on local copies of the position and matrix), car_orient_on_path, path_nearest_point, path_dist_to_section,
  * path_pos_advance, the ROM sin and cos and race_passed_checkpoint; the road and route views they take are gathered at the call.
  * The unsigned-byte -> float conversions of the route speed keep no +2^32 fix (a byte is never negative). The constants are the ROM's rodata floats
  * (unk_80124184 .. unk_8012419C, far_124190, maxspd) under the names of their use, the lui immediates (2.0, 3.0, 10.0, 20.0, 1.5) are literals.
@@ -51,14 +51,14 @@ void pp_respawn_node_select(Car *car, s32 *out_path, s32 *out_node);
 void car_route_marker_init(const Car *car, s16 point);
 void pp_matrix_heading(const f32 *m, f32 *out);
 void mat3_rot02(f32 sine, f32 cosine, f32 (*m)[3]);
-void mat3_copy(const f32 *src, f32 *dst);
+void (mat3_copy)(const f32 *src, f32 *dst);
 void make_quat_from_uvs(const f32 (*m)[3], f32 *q);
 void vec3_mul_mat3(const f32 *vec, f32 *out, const f32 *mat);
 void car_orient_on_path(s32 mode, s32 idx, s32 path, f32 (*m)[3], const RoadPointV *route_pts, const RoadPointV *route_set, const RoadView *road);
 s16 path_nearest_point(const RoadPointV *pos, const RoadPointV *points, s32 count);
 s32 path_dist_to_section(const RoadView *road, s32 mode, s32 path, s32 point, s32 sec);
 void path_pos_advance(const RoadView *road, s32 mode, s32 segment, s32 distance, s32 increment, s32 *out_segment, s32 *out_distance);
-s32 trk_surface_probe_at(f32 pos[3], f32 out[3], f32 mat[9]);   /* camera/trk_surface_probe.c */
+const CollPoly *trk_surface_probe_poly(f32 pos[3], f32 out[3], f32 mat[9]);   /* camera/trk_surface_probe.c */
 float nat_rom_sinf(float x);   /* libultra __sinf, __cosf (native/nat_host.c) */
 float nat_rom_cosf(float x);
 
@@ -205,12 +205,6 @@ static f32 route_speed(s32 route, s32 idx)
     return (f32)nt_get_u8(nat_map_n64(NAT_AT(routes, route).points) + (u32)idx * 8u + 6u);
 }
 
-/* the polygon a probe found: its flags word is the first halfword of the record the probe names */
-static u16 polygon_flags(u32 poly)
-{
-    return (u16)(nat_peek_u32(poly & ~3u) >> (16 - 8 * (poly & 2u)));
-}
-
 static void checkpoint(Car *car)
 {
     if (pp_viDeadlinePassed() == 0)
@@ -263,7 +257,7 @@ void race_respawn_place(Car *car)
         car->init_pos[0] = car->resurrect_pos_x_66C;
         car->init_pos[1] = car->resurrect_pos_y_670;
         car->init_pos[2] = car->resurrect_pos_z_674;
-        mat3_copy(&car->resurrect_uvs_00, &car->inituv_0);
+        (mat3_copy)(&car->resurrect_uvs_00, &car->inituv_0);
         mode = game_mode;
         if (mode == 6 || mode == 4 || mode == 5 || (!arena && car->camera >= 6))
             zero_grid(car);
@@ -297,7 +291,7 @@ void race_respawn_place(Car *car)
     rec = &NAT_AT(game_car, slot);
     if (relocate) {
         /* arena: drop the car where it is, facing along the ground */
-        u32 hit;
+        const CollPoly *hit;
         s32 blocked;
         f32 s, c;
         f32 probe_pos[3];
@@ -312,11 +306,11 @@ void race_respawn_place(Car *car)
         /* the probe moves its position through four tries and writes the road matrix: both go in and come back */
         memcpy(probe_pos, &car->raw_660, sizeof probe_pos);
         memcpy(probe_mat, &car->resurrect_uvs_00, sizeof probe_mat);
-        hit = (u32)trk_surface_probe_at(probe_pos, probe, probe_mat);
+        hit = trk_surface_probe_poly(probe_pos, probe, probe_mat);
         memcpy(&car->raw_660, probe_pos, sizeof probe_pos);
         memcpy(&car->resurrect_uvs_00, probe_mat, sizeof probe_mat);
-        if (hit) {
-            if (polygon_flags(hit) & 0x2000) {
+        if (hit != NULL) {
+            if (hit->type & 0x2000) {
                 blocked = 1;
             } else {
                 pp_matrix_heading(&car->resurrect_uvs_00, &head2);
@@ -522,7 +516,7 @@ void race_respawn_place(Car *car)
             for (k = 0; k < 4; k = (s16)(k + 1)) car->quat_end[k] = -car->quat_end[k];
     }
     car->respawn = 0;
-    mat3_copy(&car->reckon_UV_00, &car->inituv_0);
+    (mat3_copy)(&car->reckon_UV_00, &car->inituv_0);
     car->init_pos[0] = car->reckonRWR[0];
     car->init_pos[1] = car->reckonRWR[1];
     car->init_pos[2] = car->reckonRWR[2];

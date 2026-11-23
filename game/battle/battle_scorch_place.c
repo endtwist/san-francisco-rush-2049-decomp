@@ -8,7 +8,7 @@
  * (prim_alloc); the four records after it get the fade table entries 1 to 4 and the new mark the corner quad (poly_record_set).
  *
  * Native: the corners, the surface hit and the road matrix are locals. The mark's primitive and the fade table are the overlay's data (scorch_vertices,
- * scorch_fade); prim_alloc and poly_record_set are called directly (a record is its index in poly_records). trk_surface_probe_at probes the corner in place
+ * scorch_fade); prim_alloc and poly_record_set are called directly (a record is its index in poly_records). trk_surface_probe_poly probes the corner in place
  * (the original passes the frame cell that holds the corner: the four tries move it, a failed probe leaves it moved).
  *
  * ROM: 0x8038A408 (1220 bytes)
@@ -24,7 +24,7 @@ void battle_scorch_place(const f32 *pos, s32 car);
 struct FlagRecord;
 extern void pp_record_set_flag_8000(struct FlagRecord *rec);   /* render/record_set_flag_8000.c: sets bit 15 of the record's flag halfword (the head of a PolyRecord) */
 
-s32 trk_surface_probe_at(f32 pos[3], f32 out[3], f32 mat[9]);   /* camera/trk_surface_probe.c: moves pos by its four tries, writes the hit point and the road matrix */
+const CollPoly *trk_surface_probe_poly(f32 pos[3], f32 out[3], f32 mat[9]);   /* camera/trk_surface_probe.c: moves pos by its four tries, writes the hit point and the road matrix */
 extern s32 prim_alloc(s32 active, const Vec3 *vertices, u16 parameter, const u32 *color, u16 flags, s32 indexed);   /* render/prim_alloc.c */
 extern void poly_record_set(s32 record, s32 count, const Vec3 *positions, u16 parameter, const u32 *color, u16 flags, s32 indexed);   /* render/poly_record_set.c */
 
@@ -85,7 +85,7 @@ void battle_scorch_place(const f32 *pos, s32 car)
             corner[i][2] = corner[i][2] + 6.0f;
             break;
         }
-        if (trk_surface_probe_at(corner[i], hit, road) != 0) {
+        if (trk_surface_probe_poly(corner[i], hit, road) != NULL) {
             corner[i][0] = hit[0];
             corner[i][2] = hit[2];
             corner[i][1] = hit[1] + 0.25f;

@@ -30,7 +30,7 @@ void pp_quat_to_mat3(f32 *mat, const f32 *q, s32 normal);
 void pp_anim_path_reset(s32 idx, AnimObj *cam);
 
 /* The key `idx` of the scene's key array. The original reads the key count only for a ping-pong scene (flag 1), so the index is not tested
- * against it here (a recorded image holds the count only when the original read it); an address outside RDRAM or over another object is a
+ * against it here (a recorded image holds the count only when the original read it); an address outside the console memory or over another object is a
  * fault of nat_obj_at. */
 static const AnimKey *anim_key(const AnimScene *scene, s16 idx)
 {
