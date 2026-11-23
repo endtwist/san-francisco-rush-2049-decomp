@@ -35,7 +35,6 @@
  * is ROM code. Empty generated registry for pp_registry.c. */
 const PPPortInfo *const pp_registry[] = { 0 };
 const int pp_registry_count = 0;
-void pp_hand_install(void) {}
 /* port=ADDR,.. (see the header): the production ports a case can opt into; test_fe10.sh links each one's
  * production source (the file runtime/ports.mk lists) */
 extern const PPPortInfo pp_info_scene_node_create_for_views, pp_info_sign_extend_call;
@@ -74,6 +73,9 @@ typedef struct {
 } Target;
 
 /* the fe10 hand ports under test (game/frontend/fe10_*.c) */
+/* the native objects of the typed ports: the N64 words of a case become host pointers */
+void *nat_ptr(u32 n64);
+void *nat_map_host(u32 n64);
 #include "fe10_targets.inc"
 static f32 F(u32 w) { f32 f; memcpy(&f, &w, 4); return f; }
 #define NT (int)(sizeof T / sizeof T[0])

@@ -30,10 +30,14 @@ for f in save/pak_port_dirty_refresh save/pak_dirty_mark save/pak_dirty_next sav
   [ -f "$G/$f.c" ] && NSRCS="$NSRCS $G/$f.c"
 done
 [ -n "$NSRCS" ] && NSRCS="$NSRCS $G/native/native_layout.c $G/native/native_ser.c $G/native/nat_heap.c"
+# the production libraries (native state, platform kernel, the boot layer the ports name)
+make -s -C "$G/runtime" lib GC_BUILD_DIR="$GCB" >/dev/null
+make -s -C "$G" lib BUILD="$GCB/lib" >/dev/null
 python3 "$D/test/gen_cases_fe10.py" > "$OUT/cases_fe10.txt"
 cc $CF -DFE10_IPA_MAPS="\"$G/tests/oracle/test/ipa_maps.txt\"" -I"$G" -I"$G/core" -I"$G/runtime" -I"$D/test" -o "$OUT/oracle_fe10" \
    "$D/test/oracle_fe10.c" "$D/test/fe10_stubs.c" $SRCS $NSRCS $PSRCS "$G/runtime/pp_registry.c" "$G/runtime/test/pp_fallback_rom.c" \
-   "$G/runtime/test/mipsi.c" "$G/core/core.c" "$G/core/os_shim.c" -lz -lm
+   "$G/runtime/test/mipsi.c" "$G/core/core.c" "$GCB/ported/libgamecore_ported.a" "$GCB/lib/libgamecore.a" "$G/core/pi_map.c" \
+   "$G/physics/pa_flag_reset.c" "$G/physics/pa_input_smooth.c" "$G/physics/pa_pre_sub.c" -lz -lm -lpthread
 set +e
 "$OUT/oracle_fe10" "$OUT/cases_fe10.txt" -c "$OUT/branches_unexecuted.txt" | grep -v '^INVALID'; rc=${PIPESTATUS[0]}
 rc2=0
