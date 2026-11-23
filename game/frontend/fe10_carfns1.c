@@ -124,12 +124,6 @@ static const f32 identity_matrix[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f
 static f32 (*mat3_of(f32 *m))[3] { return (f32 (*)[3])m; }
 static const f32 (*mat3_const_of(const f32 *m))[3] { return (const f32 (*)[3])m; }
 
-/* the address of a texture record, 0 for none (the value the scene node texture call takes) */
-static s32 texture_address(const void *texture)
-{
-    return texture != NULL ? (s32)nat_map_n64(texture) : 0;
-}
-
 /* the language index the resource lookups use */
 static s8 language_index(void)
 {
@@ -502,7 +496,7 @@ static void element_texture_set(const CarSelectElement *e, const char *name)
     s16 found;
     void *texture = pp_MBOX_FindTexture_Err(name, &found, 0, language_index(), 1);
 
-    pp_scene_node_tex_set((s16)e->node, nat_map_host(texture_address(texture)), -1);
+    pp_scene_node_tex_set((s16)e->node, (NlTexture *)texture, -1);
 }
 /* the element's position divided by the split-screen scale, z from the argument */
 static void position_scale(CarSelectElement *e, f32 z)
@@ -548,7 +542,7 @@ void fe_car_rows_setup(s32 player)
         if (e->node != -1) continue;
         memcpy(e->matrix, identity_matrix, sizeof identity_matrix);
         kind = e->kind;
-        str = pp_res_record_find_by_name((const u8 *)nat_map_host(NAT_AT(car_select_row_names, kind)), 0, language_index(), 1);
+        str = pp_res_record_find_by_name(NAT_AT(car_select_row_names, kind), 0, language_index(), 1);
         flags = (kind == 0 || kind == 1 || kind == 2) ? 0x42000u : 0;
         h = pp_sign_extend_call(str, (Xform *)e->matrix, -1, flags);
         e->node = h;
@@ -889,8 +883,8 @@ void fe_car_rows_update(s32 player)
             texture = pp_MBOX_FindTexture_Err(TEXTURE_ROW_ON, &found, 0, language_index(), 1);
         else
             texture = pp_MBOX_FindTexture_Err(TEXTURE_ROW_OFF, &found, 0, language_index(), 1);
-        pp_scene_node_tex_set((s16)row->node, nat_map_host(texture_address(texture)), -1);
-        pp_scene_node_tex_set((s16)echo->node, nat_map_host(texture_address(texture)), -1);
+        pp_scene_node_tex_set((s16)row->node, (NlTexture *)texture, -1);
+        pp_scene_node_tex_set((s16)echo->node, (NlTexture *)texture, -1);
         {
             /* the row's alpha: 0 outside the window, faded over one row at its edges */
             f32 f14 = ROW_WINDOW_TOP;

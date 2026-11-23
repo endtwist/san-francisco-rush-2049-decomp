@@ -8992,7 +8992,7 @@ root	unk_803A8224		0x803A8224	0	4	670	4	be	s32				483
 root	unk_803A8C9C		0x803A8C9C	0	4	738	4	be	s32				541
 root	unk_803A9824		0x803A9824	0	4	6231	4	be	s32				5486
 root	car_select_ghost_rows		0x803AF980	0	4	1	4	be	u32				1000000
-root	car_select_row_names		0x803AF984	0	4	9	4	be	u32				1000000
+root	car_select_row_names		0x803AF984	0	4	9	4	be	ptr				1000000
 root	car_select_screens		0x803AF9A8	0	2816	4	2816	be	struct	CarSelectScreen			
 root	car_select_view_scale		0x803B25A8	0	4	1	4	be	f32				1000000
 root	car_select_row_layout		0x803B25AC	0	4	7	4	be	f32				1000000
