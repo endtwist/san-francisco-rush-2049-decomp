@@ -8,8 +8,10 @@
  * `count` vertices from its `points` word, which names a place in the vertex
  * array: the typed parameter holds it as the first vertex index and the count.
  *
- * The vertex array, the ranges and the two bounds are typed parameters (the registry thunk gathers
- * them from the loaded track and writes the bounds back to the state).
+ * The vertex array, the ranges and the two bounds are typed parameters of the step (vertex_bounds_find); the native entry track_bounds_compute()
+ * (the ROM function takes no argument) gathers the vertices and the ranges from the loaded track and stores the bounds in the model's
+ * members: the minimum in map_min (x), track_bounds.min_y and unk_801407D8 (z), the maximum in map_max (x), track_bounds.max_y and
+ * hud_801407B8.map_max_z (z).
  *
  * ROM: 0x800B9740 (408 bytes)
  */
@@ -20,9 +22,10 @@
 #include "native/nat_track_b6.h"
 #include "native/nat_track_u6.h"
 
-void track_bounds_compute(const RoadPointV *vertices, s32 vertex_count, const VertexRangeV *ranges, s32 range_count, s16 bounds_min[3], s16 bounds_max[3]);
+static void vertex_bounds_find(const RoadPointV *vertices, s32 vertex_count, const VertexRangeV *ranges, s32 range_count, s16 bounds_min[3], s16 bounds_max[3]);
+void track_bounds_compute(void);
 
-void track_bounds_compute(const RoadPointV *vertices, s32 vertex_count, const VertexRangeV *ranges, s32 range_count, s16 bounds_min[3], s16 bounds_max[3])
+static void vertex_bounds_find(const RoadPointV *vertices, s32 vertex_count, const VertexRangeV *ranges, s32 range_count, s16 bounds_min[3], s16 bounds_max[3])
 {
     s32 i, j, axis;
 
@@ -59,27 +62,30 @@ void track_bounds_compute(const RoadPointV *vertices, s32 vertex_count, const Ve
     }
 }
 
+void track_bounds_compute(void)
+{
+    s32 vertex_count = (s32)track_801527A4.vertex_count;
+    u32 vbase = nat_map_n64(track_vertex_table);
+    RoadPointV *vertices = nt_get_points(vbase, vertex_count);
+    s32 range_count = (s32)road_graph.branch_count;
+    VertexRangeV *ranges = nt_vertex_ranges_gather(nat_map_n64(road_graph.branches), range_count, vbase);
+    s16 bounds_min[3], bounds_max[3];
+
+    vertex_bounds_find(vertices, vertex_count, ranges, range_count, bounds_min, bounds_max);
+    map_min = bounds_min[0];
+    track_bounds.min_y = bounds_min[1];
+    unk_801407D8 = bounds_min[2];
+    map_max = bounds_max[0];
+    track_bounds.max_y = bounds_max[1];
+    hud_801407B8.map_max_z = bounds_max[2];
+    free(vertices);
+    free(ranges);
+}
+
 PPRet pp_thunk_track_bounds_compute(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    {
-        s32 vertex_count = (s32)track_801527A4.vertex_count;
-        u32 vbase = nat_map_n64(track_vertex_table);
-        RoadPointV *vertices = nt_get_points(vbase, vertex_count);
-        s32 range_count = (s32)road_graph.branch_count;
-        VertexRangeV *ranges = nt_vertex_ranges_gather(nat_map_n64(road_graph.branches), range_count, vbase);
-        s16 bounds_min[3], bounds_max[3];
-
-        track_bounds_compute(vertices, vertex_count, ranges, range_count, bounds_min, bounds_max);
-        nt_put_s16(0x801407D4u, bounds_min[0]);
-        nt_put_s16(0x801407D6u, bounds_min[1]);
-        nt_put_s16(0x801407D8u, bounds_min[2]);
-        nt_put_s16(0x801407B4u, bounds_max[0]);
-        nt_put_s16(0x801407B6u, bounds_max[1]);
-        nt_put_s16(0x801407B8u, bounds_max[2]);
-        free(vertices);
-        free(ranges);
-    }
+    track_bounds_compute();
     return r;
 }
 const PPPortInfo pp_info_track_bounds_compute = { "track_bounds_compute", 0x800B9740u, "", 'v', 32, pp_thunk_track_bounds_compute, 'g' };

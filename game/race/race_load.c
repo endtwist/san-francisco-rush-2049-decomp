@@ -49,7 +49,7 @@ void car_effect_pools_init(void);
 void effect_node_pool_init(void);
 void venue_ids_init_and_spawn(void);
 void road_tables_init(const u8 *road);   /* track/road_tables_init.c: the road resource of the venue (set above from the road slot) */
-void track_point_list_advance_current(void);   /* track/track_point_list_advance.c: the step for the current track, on the lists the program data holds */
+void track_point_list_advance(void);   /* track/track_point_list_advance.c: the step for the current track, on the lists the program data holds */
 void battle_scorch_reset(void);   /* battle/src/battle_core.c: clears the scorch-mark ring (image B) */
 
 void (*race_load_spin_hook)(void);
@@ -283,7 +283,7 @@ s32 race_load_venue(s32 idx, s32 async, s32 quiet)
     pp_gate_table_load();
     pp_road_data_load_and_ai_reset();
     if (track_index >= 0 && track_index < 6)
-        track_point_list_advance_current();
+        track_point_list_advance();
     pp_poly_pool_reset();
     pp_effect_entity_pool_init();
     car_effect_pools_init();
