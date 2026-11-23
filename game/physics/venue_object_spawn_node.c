@@ -20,8 +20,8 @@
  *
  * Native: the record `rec` is either a placement scene (AnimScene, `scene`) or a model node (ModelNode, `model`: the `src` argument of the original is
  * model != NULL); both begin with the inline name. The new object is a Target made at the address the level pool hands out, the descriptors are rows of
- * object_models[], the category counts venue_pool_count[]. The callees that take the object's matrix or position are NAT_CALLs; the string calls
- * (strncmp, strlen, strstr) are the registry calls under the harness and libc at the switch. The node activation is called directly.
+ * object_models[], the category counts venue_pool_count[]. The callees take the object's matrix or position as typed pointers (the level pool is a NatPool, the road boxes are gathered for road_box_scene_find); the string
+ * calls are libc's. The node activation is called directly.
  * A descriptor row or a category outside its table is a fault.
  *
  * dc-direct: 0x800AB7D8=physics/venue_object_node_activate.c

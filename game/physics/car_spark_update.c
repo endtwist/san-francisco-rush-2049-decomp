@@ -18,8 +18,7 @@
  * ROM: 0x8008B69C (712 bytes)
  *
  * Native: the slot is a CarSlot (state, handle = scene node, index = car), the car record a CarData, the node's transform an Xform;
- * the node calls, the orientation (LookInDir), the scaling (mat3_scale) and the texture set stay registry calls on the transform's
- * address. The random generator is the shared seed word. The original reaches the hide at its end by a jump from two places; here
+ * the node calls, the orientation (LookInDir), the scaling (mat3_scale) and the texture set (model_part_set) are called directly on the transform. The random generator is the shared seed word. The original reaches the hide at its end by a jump from two places; here
  * the same two conditions guard the body, and a state below 0 after the body falls through to the hide (which ran twice there too:
  * once in visual_show_set, once at the end).
  */

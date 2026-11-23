@@ -14,10 +14,9 @@
  * ROM: 0x8008E408 (1544 bytes)
  *
  * Native: the pool is entity_pool over the EffectEntity records effect_entities[] (the records car_effect_entities_update walks); the
- * allocation is the registry call obj_pool_alloc on the pool's address and its result names a record. The car is game_car[idx] (heading
+ * allocation is nat_pool_alloc on the pool header (an EntityPool has a NatPool's layout) and its result is the record. The car is game_car[idx] (heading
  * dir_14, the three words at +0x2C that the original takes for the velocity (matrix[0..2]), the speed halfword at +0xF8, the wheel positions as the twelve consecutive floats from dr_tirepos_0_dr_tirepos), the
- * fired-wheel flags are carflags[idx].flags, the model ids texframes[205 + frame]. The scene node and the pool are still registry calls on
- * addresses. vec3_normalize, LookInDir and mat3_copy are the converted functions, called directly on the local direction and matrix. The random
+ * fired-wheel flags are carflags[idx].flags, the model ids texframes[205 + frame]. The scene node (scene_node_create) takes the record's matrix as the transform it follows. vec3_normalize, LookInDir and mat3_copy are the converted functions, called directly on the local direction and matrix. The random
  * factor is the LCG of seed as rand_float_max computes it. A wheel type above 3 or a car outside the six is a
  * fault.
  *

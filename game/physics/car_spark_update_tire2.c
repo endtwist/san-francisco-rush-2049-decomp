@@ -10,7 +10,7 @@
  * dc-vary: 8014A640=41A80000; 8014AE48=41A80000; 8014B650=41A80000; 8014BE58=41A80000; 8014C660=41A80000; 8014CE68=41A80000
  * Native: the slot is a CarSlot of the car's table (state, handle = the scene node, index = the car), the car a CarData of game_car[] and its
  * physics record a Car of cars[]; the effect node's transform is an Xform (the node's object word, mapped by the address map). The scene
- * node calls, LookInDir and mat3_scale are called directly on the node's own Xform; model_part_set stays a registry call (its record list is read at an N64 address). The unconverted code
+ * node calls, LookInDir and mat3_scale are called directly on the node's own Xform; model_part_set is called directly (render/model_part_set.c). The unconverted code
  * returns from the update with the node shown and the frame set, or hides the node and sets state -1 (the label `reload`): the structured
  * form carries that as the fall-through after the if.
  */

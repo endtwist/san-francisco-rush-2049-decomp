@@ -14,8 +14,8 @@
  * ROM: 0x800AC3D8 (648 bytes)
  *
  * Native: the nodes are ModelNode records (venue_native.h), the node being made is kept in model_node_current, the id of the first scene node in
- * scenery_first. The filter call venue_object_spawn_node is a NAT_CALL (the registry call under the harness, the direct call at the switch); the
- * scene node calls take the node's matrix and box by address.
+ * scenery_first. The filter call venue_object_spawn_node is a direct call; the
+ * scene node call takes the node's matrix as the transform the scene node follows.
  */
 #include "pp_rt.h"
 #include "native/types.h"
