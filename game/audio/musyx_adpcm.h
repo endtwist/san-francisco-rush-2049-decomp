@@ -2,7 +2,7 @@
  * musyx_adpcm.h — MusyX v1 sample decoding (RSP side).
  *
  * Not a CPU function of the game: this is the ADPCM decode the MusyX v1 audio
- * microcode (ucode text at 0x8002A050, task type 2) performs on the sample
+ * microcode (task type 2) performs on the sample
  * bytes the CPU streams from ROM file 9 ("samp"), reimplemented from the frame
  * layout and the decode equations.
  *

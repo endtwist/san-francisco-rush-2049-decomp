@@ -36,70 +36,59 @@ static s32 emitter_id(const EventNode *ev, u32 k)
     return 0;
 }
 
-/* the window of an emitter is on the 14400.0 clock, which wraps */
+/* True when the emitter is to be released: its stop flag is set or, before its first sound has started, its time window (on the 14400.0 clock,
+ * which wraps) has passed. */
+static int emitter_expired(const EventNode *ev)
+{
+    f32 deadline;
+
+    if (ev->flag14 != 0)
+        return 1;
+    if (ev->link != -1)
+        return 0;
+    deadline = ev->start + ev->delay;
+    if (clock < ev->start)
+        deadline = deadline - 1.44e4f;
+    return deadline < clock;
+}
+
 void pp_sound_emitter_schedule(void)
 {
     EventNode *ev;
     EventNode *next;
-    SndNode *node;
-    f32 f0;
-    f32 f14;
-    f32 f12;
-    s32 handle;
-    s32 played;
-    u8 index;
-    int release;
-    int advance;
-    ev = event_list.head;
-    if (ev == NULL)
-        return;
-    do {
+
+    for (ev = event_list.head; ev != NULL; ev = next) {
+        SndNode *node;
+        s32 played;
+        u8 index;
+
         next = ev->link_next;
-        release = 0;
-        if (ev->flag14 == 0) {
-            handle = ev->link;
-            if (handle == -1) {
-                f0 = ev->start;
-                f14 = f0 + ev->delay;
-                f12 = f14;
-                if (clock < f0)
-                    f12 = f14 - 1.44e4f;
-                if (f12 < clock)
-                    release = 1;
-            }
-        } else {
-            release = 1;
-        }
-        if (release) {
+        if (emitter_expired(ev)) {
             pp_snd_free(ev->link);
             pp_event_free(ev);
-        } else {
-            node = pp_snd_handle_lookup(handle);
-            advance = 1;
-            if (node != NULL) {
-                advance = node->state_s32 == 2 && node->msg_count == 0 && pp_voice_is_active(node->voice_link) == 0;
-                if (advance)
-                    pp_snd_node_free(node);
-            }
-            if (advance) {
-                index = ev->flag24;
-                if (emitter_id(ev, index) == -1) {
-                    do {
-                        index = (u8)(index + 1);
-                        ev->flag24 = index;
-                    } while (index < 4 && emitter_id(ev, index) == -1);
-                }
-                if (index >= 4) {
-                    pp_event_free(ev);
-                } else {
-                    ev->flag24 = (u8)(index + 1);
-                    played = pp_snd_play(emitter_id(ev, index), ev->data, ev->func, ev->type);
-                    ev->link = played;
-                    node = pp_snd_handle_lookup(played);
-                    node->camera = (VoiceEntity *)ev;     /* the owner word of the node: here the emitter record */
-                }
-            }
+            continue;
         }
-        ev = next;
-    } while (next != NULL);
+        node = pp_snd_handle_lookup(ev->link);
+        if (node != NULL) {
+            if (!(node->state_s32 == 2 && node->msg_count == 0 && pp_voice_is_active(node->voice_link) == 0))
+                continue;
+            pp_snd_node_free(node);
+        }
+        index = ev->flag24;
+        if (emitter_id(ev, index) == -1) {
+            do {
+                index = (u8)(index + 1);
+                ev->flag24 = index;
+            } while (index < 4 && emitter_id(ev, index) == -1);
+        }
+        if (index >= 4) {
+            pp_event_free(ev);
+        } else {
+            ev->flag24 = (u8)(index + 1);
+            played = pp_snd_play(emitter_id(ev, index), ev->data, ev->func, ev->type);
+            ev->link = played;
+            node = pp_snd_handle_lookup(played);
+            node->camera = (VoiceEntity *)ev;     /* the owner word of the node: here the emitter record */
+        }
+    }
 }

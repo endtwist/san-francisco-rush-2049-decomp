@@ -5,8 +5,7 @@
  * (sdir), the project file (proj: groups and SFX tables), the macro pool, and
  * the song files (tracks, regions, note/controller/program events). These are
  * data-format readers, not game functions: the CPU-side MusyX synth that uses
- * the data (boot segment ~0x8000F680..0x800277D0, entered per audio frame
- * through snd_audio_frame) is separate code.
+ * the data (entered per audio frame through snd_audio_frame) is separate code.
  *
  * Library: MusyX v1 data formats (no ROM function; host-side readers)
  * ROM: none (C helper)
@@ -20,13 +19,13 @@
 extern "C" {
 #endif
 
-/* ROM file indices (ROM file table @0x8011B5BC). */
+/* ROM file indices (the game's ROM file table). */
 enum {
     RUSH_FILE_MUSYX_PROJ = 6,
     RUSH_FILE_MUSYX_POOL = 7,
     RUSH_FILE_MUSYX_SDIR = 8,
     RUSH_FILE_MUSYX_SAMP = 9,
-    RUSH_FILE_SONG_FIRST = 10,   /* song n = file 10 + n (current_song @0x80110240) */
+    RUSH_FILE_SONG_FIRST = 10,   /* song n = file 10 + n (cur_song) */
     RUSH_NUM_SONGS = 12
 };
 

@@ -5,22 +5,21 @@
  * sample bytes each voice points at, resamples them at the voice pitch, applies
  * the four per-voice envelope ramps and mixes to float stereo.
  *
- * Voice contract (what the CPU engine writes per voice, an AudioCmd of native/types.h; the offsets are the N64 record's):
- *   +0x00 u32 start[4]    Q16.16 gains for {left, right, send cc0, send e50}
- *                         (gain = (start >> 16) / 32768)
- *   +0x10 s32 step[4]     added per DAC frame
- *   +0x20 u16 phase       Q0.16 start phase; +0x22 u16 rate Q4.12 source
- *                         samples per DAC frame
- *   +0x24 pieces[2]       {u32 ram[2], u16 len[2]}: ADPCM block bytes =
- *                         ram[0][0..len[0]) ++ ram[1][0..len[1]) (sample-cache lines); [0] is the
- *                         current position, [1] the loop-start blocks
- *   +0x3C blocks_a/b      32-sample frames to decode from pieces[0] / [1]
- *   +0x3E skip_a/b        skip >= 32: first block's A frame is skipped; the low
- *                         5 bits are the start offset inside the first frame
- *   +0x40 u32 codebook    0x100-byte codebook (engine's codebook cache)
- *   +0x44 u32 output      non-zero on the last voice: output buffer (ends list)
- *   +0x48 u16 end_a, +0x4A u16 end_b (restart: bit 15: index into the pieces[1] frames,
- *         else into pieces[0]'s), +0x4E u16 loop_skip (start bias)
+ * Voice contract (what the CPU engine writes per voice, an AudioCmd of native/types.h):
+ *   u32 start[4]    Q16.16 gains for {left, right, send cc0, send e50}
+ *                   (gain = (start >> 16) / 32768)
+ *   s32 step[4]     added per DAC frame
+ *   u16 phase       Q0.16 start phase; u16 rate Q4.12 source samples per DAC frame
+ *   pieces[2]       {u32 ram[2], u16 len[2]}: ADPCM block bytes =
+ *                   ram[0][0..len[0]) ++ ram[1][0..len[1]) (sample-cache lines); [0] is the
+ *                   current position, [1] the loop-start blocks
+ *   blocks_a/b      32-sample frames to decode from pieces[0] / [1]
+ *   skip_a/b        skip >= 32: first block's A frame is skipped; the low
+ *                   5 bits are the start offset inside the first frame
+ *   u32 codebook    0x100-byte codebook (engine's codebook cache)
+ *   u32 output      non-zero on the last voice: output buffer (ends list)
+ *   u16 end_a, u16 end_b (restart: bit 15: index into the pieces[1] frames,
+ *         else into pieces[0]'s), u16 loop_skip (start bias)
  * Positions are counted in decoded samples from the first decoded frame of
  * pieces[0]. These fields are the CPU->RSP data contract, not code from any
  * RSP implementation. A block is the native AudioBlock the engine hands to the platform layer
@@ -224,7 +223,7 @@ int gc_mixer_render_block(GcMixer* m, const AudioBlock* blk, float* out, int cap
     double t;
     float send0[GC_MIXER_SUBFRAME + 1];
 
-    /* Release offsets: the SFD header's voice mask (+0x04) names the voices
+    /* Release offsets: the block's voice mask (changed) names the voices
      * that stopped; each one's last mixed value is added to a per-mix offset
      * that then decays by 0xF850/0x10000 per subframe, so a voice cut off
      * mid-wave fades out instead of clicking (observed in

@@ -1,7 +1,7 @@
 /*
  * mixer.h — high-level MusyX v1 mixer API.
  *
- * Replaces the RSP audio microcode stage (task type 2, ucode 0x8002A050) with
+ * Replaces the RSP audio microcode stage (task type 2) with
  * a host synthesiser: it reads the voice state the CPU-side MusyX engine
  * wrote for one audio task (the AudioBlocks of native/types.h that the engine hands to
  * nat_audio_task_submit) and synthesises directly at the host output
