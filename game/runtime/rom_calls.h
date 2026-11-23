@@ -162,7 +162,6 @@
 #define xform_alloc() ((s32)pp_call_i(0x800A7D6Cu, "", "xform_alloc", 0)) /* 0x800A7D6C s32() */
 #define deflate_mem(a0, a1, a2, a3, a4, a5, a6) ((s32)pp_call_i(0x800AAE68u, "iiiiiii", "deflate_mem", 7, pp_ai(a0), pp_ai(a1), pp_ai(a2), pp_ai(a3), pp_ai(a4), pp_ai(a5), pp_ai(a6))) /* 0x800AAE68 s32(u32, s32, u32, s32, u32, u32, u32) */
 #define road_box_scene_find(a0) ((s32)pp_call_i(0x800AB53Cu, "i", "road_box_scene_find", 1, pp_ai(a0))) /* 0x800AB53C s32(u32) */
-#define road_tables_init() pp_call_v(0x800AB638u, "", "road_tables_init", 0) /* 0x800AB638 void() */
 #define coll_quad_find(a0, a1, a2, a3) pp_call_i(0x800ACA9Cu, "iiii", "coll_quad_find", 4, pp_ai(a0), pp_ai(a1), pp_ai(a2), pp_ai(a3)) /* 0x800ACA9C u32(u32, s32, s32, u32) */
 #define fPathInterp(a0, a1, a2, a3, a4) pp_call_v(0x800ACC18u, "iiiii", "fPathInterp", 5, pp_ai(a0), pp_ai(a1), pp_ai(a2), pp_ai(a3), pp_ai(a4)) /* 0x800ACC18 void(u32, u32, u32, u32, u32) */
 #define trk_road_tube(a0, a1, a2, a3, a4, a5) pp_call_v(0x800AD128u, "iiiiif", "trk_road_tube", 6, pp_ai(a0), pp_ai(a1), pp_ai(a2), pp_ai(a3), pp_ai(a4), pp_af(a5)) /* 0x800AD128 void(u32, u32, u32, u32, u32, f32) */

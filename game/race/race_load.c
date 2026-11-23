@@ -28,7 +28,6 @@
 #include "physics/venue_native.h"
 #include "rom_calls.h"
 #undef venue_ids_init_and_spawn   /* the converted functions, called directly */
-#undef road_tables_init
 
 s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, u32 arena);   /* boot/boot_spine.c */
 void pp_res_chunks_init(ResTab *table, u32 header);
