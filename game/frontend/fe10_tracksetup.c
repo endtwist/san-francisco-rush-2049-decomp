@@ -11,11 +11,9 @@
  * ROM: 0x8038C93C (936 bytes)  fe_track_screen_objects
  *
  * Native: the rows and venue records are fe_ovl_track_rows and fe_ovl_track_venues (record 19 of the venues is the heading), the carousel fe_ovl_track_carousel, the screen's words the track_* globals of the
- * spec; the scene-node, matrix, resource and model callees are called directly (under the harness NAT_CALL replays the registry call of the original with the N64 operands, locals at the address their slot had
- * in its frame). A venue model's display list and vertex block are host buffers (block_new) registered at the N64 address the game heap handed out; the model level (the loader's NlModel level 0) is
+ * spec; the scene-node, matrix, resource, road and profile callees are called directly on typed pointers. A venue model's display list and vertex block are host buffers (block_new) registered at the N64 address the game heap handed out; the model level (the loader's NlModel level 0) is
  * saved to track_level_saves and replaced by track_venue_dl[venue] (tex, flags and distance cleared, the new display list and vertex block). The outline of a track is a ribbon of one quad per path
  * segment (build_ribbon): the corner arithmetic keeps the float operations and their order of the original. The names of the overlay's tuning values (track_setup_values) are proposals.
- * Left as registry calls: res_request (no native function), gate_road_cross_find, init_state_begin and profile_track_get (their native forms take profile and path views the thunks build from the state).
  * The set-up frame's word at +4 (a residue the draw code read as an uninitialised stack slot) is not written: the draw code's end state takes it as 0, which is what the original left there.
  */
 #include "runtime/pp_rt.h"
@@ -835,13 +833,7 @@ void fe_track_setup(void)
     init_state_begin();
     pp_view_frame_quads_create();
     fe_track_screen_objects();
-    {
-        Blit *blit;
-        u32 handle;
-
-        (blit = pp_NewMultiBlit(0, 0, track_blit_descriptors, BLIT_DESCRIPTORS), handle = nat_map_n64(blit));
-        fe_ovl.track_select_blit = handle;
-    }
+    fe_ovl.track_select_blit = pp_NewMultiBlit(0, 0, track_blit_descriptors, BLIT_DESCRIPTORS);
     /* the selection's index among the accepted venues */
     {
         s32 idx = 0;

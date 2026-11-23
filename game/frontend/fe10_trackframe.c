@@ -16,9 +16,8 @@
  *
  * Native: the rows are fe_ovl_track_rows (a row's second text is record 21 + k), the venues fe_ovl_track_venues (record 19 is the heading: its matrix and position are the venue-copy model's transform), the
  * carousel fe_ovl_track_carousel, the transforms Xform records and the display list and vertex blocks of the venue models typed pointers (track_venue_dl, track_vertex_block, track_dl_block: one block each, written by
- * element address). The matrix, blit, scene-node and resource callees are called directly (under the harness NAT_CALL replays the recorded registry call with the N64 operands of the original, locals at the
- * address their slot had in its frame); the matrix operations are `static` wrappers over them. The names of the overlay's tuning values (track_* globals) are proposals taken from what the code does with them.
- * The colour word of the rows' vertices keeps its fourth byte between rows as the original's frame slot did; the byte starts as the frame held it (harness) and as 0 in the end state.
+ * element address). The matrix, blit, scene-node and resource callees are called directly on typed pointers; the matrix operations are `static` wrappers over them. The names of the overlay's tuning values (track_* globals) are proposals taken from what the code does with them.
+ * The colour word of the rows' vertices keeps its fourth byte between rows as the original's frame slot did; the byte starts as 0.
  */
 #include "pp_rt.h"
 #include <math.h>

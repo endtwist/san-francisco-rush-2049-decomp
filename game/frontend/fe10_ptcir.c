@@ -22,8 +22,7 @@
  * Native: the model records are cir_models[12] (id, scene node, highlight tilt, 3x3 transform, position, alpha), the screen's flags and floats are the cir_* globals, the
  * constants of the layout are cir_consts, the text pool is cir_text (offsets named below), the progress record of the local profile is circuit_progress (the race
  * record bytes of the profile block). The text helpers take their buffer as a `u8 *` (the thunks hand them a window of the caller's bytes). The callees take typed pointers
- * (their own ports); circuit_session_rebuild still takes the profile through the registry (its port builds a profile view in its thunk) and the scene functions
- * scene_node_tex_set / sign_extend_call still take the address of a texture entry / matrix (nat_map_n64) until scene_node_create is converted.
+ * (their own ports), the scene functions the texture entry and the transform as pointers.
  */
 #include "pp_rt.h"
 #include <string.h>

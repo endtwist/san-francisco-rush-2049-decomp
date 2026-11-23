@@ -12,8 +12,7 @@
  *
  * Native: the elements are Blit records; a player's screen is car_select_screens[p] (rows, echoes and title pieces are 44 consecutive elements: the echo of row k is element k + 19), the
  * row kinds car_rows, the confirmed flags, the chosen car, the swatch colours, the stat factors and the per-part choice tables are the arrays of the spec; the text, blit, projection and
- * resource callees are called directly. Under the harness each call is replayed as the registry call of the original (N64 operands; a local is the address its slot had in the original's frame:
- * a position vector, the screen position and the text buffer; a text a callee reads from the buffer is what a callee call before it wrote there). The names of the spec entries are proposals
+ * resource callees are called directly. A text is the string pointer the callee reads (a local buffer, a string of the language resource or of the pool). The names of the spec entries are proposals
  * taken from what the code does with them. The tag of an element holds, from the low nibble: the option (cells, bars), the player, the row; the stale frame words of the original (the swatch
  * slot of a colour tag that is none of 7 / 8 / 9) are not input: the tags the screen creates are 7, 8 and 9.
  */
@@ -23,6 +22,7 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"
+#include "native/loaders/nl_objs.h"
 #include "native/nat_stage.h"
 #include "render/rdl_text.h"
 
@@ -50,10 +50,6 @@ extern void pp_text_shadow_set(u32 first, u32 second);                          
 extern void (screen_dim_curve_set)(f32 value);                                       /* render/screen_dim_curve_set.c */
 extern void pp_text_draw_fitted(s16 x, s16 y, s16 max_width, const u8 *src);         /* audio/text_draw_fitted.c */
 extern s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);              /* render/rdl_text_sprintf.c */
-
-/* sprintf of the text renderer (no macro in rom_calls.h): the replay of the original's call */
-#define replay_sprintf(a0, a1, ...) pp_call_v(0x800B4360u, "iii", "text_sprintf", 3, pp_ai(a0), pp_ai(a1), pp_ai(__VA_ARGS__))
-#define replay_sprintf_time(a0, a1, a2, a3, a4) pp_call_v(0x800B4360u, "iiiii", "text_sprintf", 5, pp_ai(a0), pp_ai(a1), pp_ai(a2), pp_ai(a3), pp_ai(a4))
 
 #define MAX_PLAYERS 4
 #define paint_colours arr_801226C0           /* the paint table (RGB entries; the blue byte is the model's third member) */
@@ -90,41 +86,32 @@ enum {
     STAT_TEAM = 10, STAT_TEXTURE_A = 11, STAT_TEXTURE_B = 12, STAT_PART_TEXTURE = 15, STAT_GHOST_1 = 16, STAT_GHOST_3 = 18, STAT_COUNT = 19
 };
 
-/* a text the callees take: the pointer the native callee reads and the N64 address the harness replays the original's call with */
-typedef struct {
-    const u8 *host;
-    u32 n64;
-} TextRef;
+/* a text the callees take: the string (NULL: none) */
+typedef const u8 *Text;
 
-static TextRef text_none(void)
+static Text text_none(void)
 {
-    TextRef t = { NULL, 0 };
-
-    return t;
+    return NULL;
 }
 
-static TextRef text_state(const u8 *p)
+static Text text_state(const u8 *p)
 {
-    TextRef t = { p, nat_map_n64(p) };
-
-    return t;
+    return p;
 }
 
 /* the string a table entry of the language resource names */
-static TextRef text_lang(const void *table, u32 off)
+static Text text_lang(const void *table, u32 off)
 {
-    TextRef t = { nat_str_entry(table, off), nat_be32(table, off) };
-
-    return t;
+    return nat_str_entry(table, off);
 }
 
-static TextRef text_pool(u32 off)
+static Text text_pool(u32 off)
 {
     return text_state(&car_select_text[off]);
 }
 
 /* the language resource: a string of the table the header halfword hw selects, entry index n */
-static TextRef header_text(u32 hw, u32 n)
+static Text header_text(u32 hw, u32 n)
 {
     return text_lang(lang_text.strings, (u32)nat_be16(lang_text.header, hw) * 4u + n * 4u);
 }
@@ -142,15 +129,10 @@ static void commit(Blit *e)
     pp_UpdateBlit(e);
 }
 
-/* screen position of a point (the player's view) in a local pair; node_n64 is the point's address in the original (a state word or a frame slot) */
-static void project(s32 player, const f32 *node, u32 node_n64, u32 xy_slot, s16 xy[2])
+/* screen position of a point (the player's view) in a local pair */
+static void project(s32 player, const f32 *node, s16 xy[2])
 {
     (title_pos_calc)(player, node, NAT_AT(views, player).rot_0, NULL, xy);
-}
-
-static void project_state(s32 player, const f32 *node, u32 xy_slot, s16 xy[2])
-{
-    project(player, node, nat_map_n64(node), xy_slot, xy);
 }
 
 static s32 half(s32 v)
@@ -158,9 +140,9 @@ static s32 half(s32 v)
     return v / 2;
 }
 
-static void draw(s32 x, s32 y, TextRef s)
+static void draw(s32 x, s32 y, Text s)
 {
-    pp_text_draw((s16)x, (s16)y, s.host);
+    pp_text_draw((s16)x, (s16)y, s);
 }
 
 static void set_depth(f32 depth)
@@ -197,11 +179,11 @@ static s32 line_height(void)
 }
 
 /* text s at (x measured by text_center_x, y) */
-static void put_text(TextRef s, s32 x, s32 y)
+static void put_text(Text s, s32 x, s32 y)
 {
     s32 v;
 
-    v = pp_text_center_x(s.host, (s16)x);
+    v = pp_text_center_x(s, (s16)x);
     draw((s32)(s16)v, y, s);
 }
 
@@ -260,7 +242,7 @@ u32 fe_cd_colour(Blit *e)
     {
         const CarSelectElement *echo = element(p, k + ELEMENT_ECHO_OFFSET);
 
-        project_state(p, echo->pos, NAT_FRAME_ADDR(0x48, 0x34), xy);
+        project(p, echo->pos, xy);
     }
     e->x = (s16)(xy[0] - half(e->width));
     e->y = (s16)(xy[1] - half(e->height));
@@ -321,7 +303,7 @@ u32 fe_cd_bars(Blit *e)
     {
         const CarSelectElement *echo = element(p, k + ELEMENT_ECHO_OFFSET);
 
-        project_state(p, echo->pos, NAT_FRAME_ADDR(0x40, 0x30), xy);
+        project(p, echo->pos, xy);
     }
     w = e->width;
     h = e->height;
@@ -406,9 +388,9 @@ u32 fe_cd_cells(Blit *e)
 }
 
 /* the texture record the resource banks name: its height halfword (+0x12) in the loaded bank data */
-static s32 texture_rows(u32 entry_n64)
+static s32 texture_rows(const NlTexture *entry)
 {
-    return (s32)(u16)nat_peek_u32(entry_n64 + 0x10u);
+    return (s32)entry->height;
 }
 
 u32 fe_cd_labels(Blit *e)
@@ -427,7 +409,7 @@ u32 fe_cd_labels(Blit *e)
             continue;
         for (row = 0; row != 4; row++) {
             s16 id;
-            u32 entry;
+            const NlTexture *entry;
             s32 y, d;
             s8 bank;
 
@@ -438,7 +420,7 @@ u32 fe_cd_labels(Blit *e)
             if (game_mode == 2)
                 continue;
             bank = (s8)(lang.unk_0_0 - 1);
-            entry = nat_map_n64(pp_MBOX_FindTexture_Err((const char *)&car_select_text[TEXT_BARS_LARGE], &id, 0, bank, 1));
+            entry = (const NlTexture *)pp_MBOX_FindTexture_Err((const char *)&car_select_text[TEXT_BARS_LARGE], &id, 0, bank, 1);
             y = (s32)(row * 2u) * (texture_rows(entry) / 8) + 0x30;
             d = line_height();
             draw(0xA, y - d, header_text(0x1A, row));
@@ -449,19 +431,13 @@ u32 fe_cd_labels(Blit *e)
     return 1;
 }
 
-#define NAMES_FRAME 0x138u
-#define NAMES_BUFFER_SLOT NAT_FRAME_ADDR(NAMES_FRAME, 0xDC)
-#define NAMES_XY_SLOT NAT_FRAME_ADDR(NAMES_FRAME, 0xD8)
-
-static TextRef buffer_text(const u8 *buffer)
+static Text buffer_text(const u8 *buffer)
 {
-    TextRef t = { buffer, NAMES_BUFFER_SLOT };
-
-    return t;
+    return buffer;
 }
 
 /* sprintf("%d" and the like) into the buffer */
-static TextRef format_one(u8 *buffer, u32 format_off, s32 value)
+static Text format_one(u8 *buffer, u32 format_off, s32 value)
 {
     RdlArg args[2];
 
@@ -473,22 +449,22 @@ static TextRef format_one(u8 *buffer, u32 format_off, s32 value)
 }
 
 /* the ghost name (the entry's name, else the text table's default) copied into the buffer */
-static TextRef ghost_name(u8 *buffer, const PakEntrySlot *slot)
+static Text ghost_name(u8 *buffer, const PakEntrySlot *slot)
 {
     if (slot != NULL) {
-        TextRef name = text_state(slot->entry->name);
+        Text name = text_state(slot->entry->name);
 
-        (void)pp_text_strcpy(buffer, name.host);
+        (void)pp_text_strcpy(buffer, name);
     } else {
-        TextRef name = text_lang(lang_text.strings, (u32)nat_be16(lang_text.header, 0x1E) * 4u);
+        Text name = text_lang(lang_text.strings, (u32)nat_be16(lang_text.header, 0x1E) * 4u);
 
-        (void)pp_text_strcpy(buffer, name.host);
+        (void)pp_text_strcpy(buffer, name);
     }
     return buffer_text(buffer);
 }
 
 /* the value string of stat id `stat` of player s3; host NULL = none */
-static TextRef stat_value(u8 *buffer, u32 stat, s32 s3)
+static Text stat_value(u8 *buffer, u32 stat, s32 s3)
 {
     s32 car = NAT_AT(car_choice, s3);
 
@@ -496,10 +472,7 @@ static TextRef stat_value(u8 *buffer, u32 stat, s32 s3)
         return text_none();
     switch (stat) {
     case STAT_CAR_NAME: {
-        u32 str = NAT_AT(car_name_strings, car);
-        TextRef t = { (const u8 *)nat_map_host(str), str };
-
-        return t;
+        return (const u8 *)nat_map_host(NAT_AT(car_name_strings, car));
     }
     case STAT_COLOUR:
         return header_text(8, (u32)choice_at(car_colour.current, s3, car));
@@ -564,14 +537,14 @@ u32 fe_cd_names(Blit *e)
         } else {
             set_font(0xC);
         }
-        project_state(s3, car_select_screens[s3].titles[0].pos, NAMES_XY_SLOT, xy);
+        project(s3, car_select_screens[s3].titles[0].pos, xy);
         s1 = xy[0];
         s2 = xy[1];
         {
-            TextRef name = text_state(player->handle_48->object->name);
+            Text name = text_state(player->handle_48->object->name);
 
             set_colour(1);
-            pp_text_draw_fitted((s16)s1, (s16)s2, (s16)name_width, name.host);
+            pp_text_draw_fitted((s16)s1, (s16)s2, (s16)name_width, name);
         }
         set_mode(0, 1);
         if (game_mode == 2 && !(car_extra_slots + 1 < 2)) {
@@ -582,7 +555,7 @@ u32 fe_cd_names(Blit *e)
                 f32 anchor[3];
                 const PakEntrySlot *ghost;
 
-                project_state(g, car_select_screens[0].titles[0].pos, NAMES_XY_SLOT, xy);
+                project(g, car_select_screens[0].titles[0].pos, xy);
                 s1 = xy[0];
                 s2 = xy[1];
                 {
@@ -598,17 +571,17 @@ u32 fe_cd_names(Blit *e)
                 anchor[0] = car_select_screens[0].titles[0].pos[0];
                 anchor[1] = -car_select_screens[0].titles[0].pos[1] * 0.5f;
                 anchor[2] = car_select_screens[0].titles[0].pos[2];
-                project(g, anchor, NAT_FRAME_ADDR(NAMES_FRAME, 0xC4), NAMES_XY_SLOT, xy);
+                project(g, anchor, xy);
                 ghost = NAT_AT(ghost_binds, g).slot;
                 s1 = xy[0];
                 s2 = xy[1];
                 if (ghost == NULL) {
-                    TextRef empty = car_select_ghost_rows == 0 ? text_lang(lang_text.strs, 0x384) : text_lang(lang_text.strs, 0x380);
+                    Text empty = car_select_ghost_rows == 0 ? text_lang(lang_text.strs, 0x384) : text_lang(lang_text.strs, 0x380);
 
                     set_colour(1);
                     put_text(empty, s1, s2);
                 } else {
-                    TextRef name = text_state(ghost->entry->name);
+                    Text name = text_state(ghost->entry->name);
                     f32 seconds_f;
                     s32 sec, ms, x;
 
@@ -642,12 +615,12 @@ u32 fe_cd_names(Blit *e)
             /* confirmed: the waiting text */
             f32 wait[3];
             s32 d, n, x, others = 0, other = 0, o;
-            TextRef line;
+            Text line;
 
             wait[0] = car_select_wait_pos[0];
             wait[1] = car_select_wait_pos[1];
             wait[2] = car_select_wait_pos[2];
-            project(s3, wait, NAT_FRAME_ADDR(NAMES_FRAME, 0xAC), NAMES_XY_SLOT, xy);
+            project(s3, wait, xy);
             s1 = xy[0];
             d = line_height();
             n = num_humans;
@@ -703,7 +676,7 @@ u32 fe_cd_names(Blit *e)
                         f32 f20 = 45.0f * scale * 300.0f;
                         f32 shift;
                         u32 shadow_a = text_801146BC.menu_shadow_a, shadow_b = text_801146BC.menu_shadow_b;
-                        TextRef label, value;
+                        Text label, value;
                         u32 header;
 
                         set_fade((f32)(s32)alpha);
@@ -713,7 +686,7 @@ u32 fe_cd_names(Blit *e)
                         else
                             set_colour(0x16);
                         (screen_dim_curve_set)(row->pos[2] - 10.0f);
-                        project_state(s3, row->pos, NAMES_XY_SLOT, xy);
+                        project(s3, row->pos, xy);
                         shift = f20 / car_select_row_layout[LAYOUT_FOCAL_LENGTH];
                         s2 = xy[1];
                         s1 = pp_f2i_s32((f32)xy[0] - shift);
@@ -721,9 +694,9 @@ u32 fe_cd_names(Blit *e)
                         label = header_text(header, id);
                         draw(s1, s2, label);
                         value = stat_value(text, id, s3);
-                        if (value.host != NULL) {
+                        if (value != NULL) {
                             f20 = 50.0f * scale * 300.0f;
-                            project_state(s3, element(s3, id + ELEMENT_ECHO_OFFSET)->pos, NAMES_XY_SLOT, xy);
+                            project(s3, element(s3, id + ELEMENT_ECHO_OFFSET)->pos, xy);
                             shift = f20 / car_select_row_layout[LAYOUT_FOCAL_LENGTH];
                             s2 = xy[1];
                             s1 = pp_f2i_s32((f32)xy[0] - shift);

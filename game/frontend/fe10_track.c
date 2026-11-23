@@ -9,9 +9,8 @@
  *
  * Native: the rows and models are the model's own (fe_ovl_track_rows, fe_ovl_track_venues, track_level_saves, the model banks' NlModel records), the race options are the
  * members of `options` (the 20 bytes from track_value to unk_28 are consecutive: race_option), the screen's cursor words are named model globals, the players' profiles are
- * players[i].handle_48 (the profile callees take the slot as an address and stay registry calls), and the screen's other functions (fe_track_setup, fe_track_frame,
- * fe_track_snd_stop, fe_track_snd_release, fe_track_venue_load, fe_track_venue_anim, fe_track_venue_draw, fe_track_light, fe_track_venue_ok) are called directly. The
- * stack residue the original's uninitialised read depended on is kept as the one frame word stack_residue writes.
+ * players[i].handle_48 (the profile callees take the handle), and the screen's other functions (fe_track_setup, fe_track_frame,
+ * fe_track_snd_stop, fe_track_snd_release, fe_track_venue_load, fe_track_venue_anim, fe_track_venue_draw, fe_track_light, fe_track_venue_ok) are called directly.
  */
 #include "runtime/pp_rt.h"
 #include <stddef.h>

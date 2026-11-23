@@ -7,8 +7,8 @@
  *
  * Native: the screen's records are the typed globals of native/types.h (car_select_entries, car_select_models, car_sound_records, car_stat_bars, the option tables car_trans / car_engine / car_tire /
  * car_frame / car_colour with their per-player rows `current`, wheel_scale_front / _rear, car_tex_index, car_part_slots, models); the vectors and matrices the original kept in its frame are locals. A car id,
- * a player or a slot outside its table is a fault (NAT_AT). The ROM's string constants stay in the ROM data the model carries (car_stat_title_name, car_stat_format); the format strings are reached
- * through nat_ptr. The callees that are converted are called directly; the others (res_request, scene_node_create_for_views, sign_extend_call) stay registry calls.
+ * a player or a slot outside its table is a fault (NAT_AT). The ROM's string constants stay in the ROM data the model carries (car_stat_title_name, car_stat_format); the format strings are the typed pointers of car_stat_format.
+ * The callees are called directly on typed pointers.
  *
  * ROM: 0x8039EF08 (4092 bytes)  fe_car_frame
  * ROM: 0x80390DCC (1700 bytes)  fe_car_model
