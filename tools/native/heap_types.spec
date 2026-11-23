@@ -2099,6 +2099,9 @@ ptrglobal unk_80153F18 PiRequest
 #   model_tabs.ptr 0x801161F4 + 8 * slot (the legacy record results_menu_x): the table of 88-byte object records of the resource in the slot (OBHD, `count`
 #   records, four levels each): the loader's NlModel array (game/native/loaders/nl_objs.h). The loader owns the memory; the model points at it.
 ptrfield model_tabs_t 0 ext:NlModel
+#   gfx_state.last_texture 0x8017A508 (rest4 L17): the texture record the display list last loaded (render_view compares the next poly record's texture with it, the
+#   scene walk and the frame setup reset it to 0): the loader's NlTexture of the record, an identity, not an address
+ptrfield gfx_state_t 0 ext:NlTexture
 #   routes.points 0x8012E5EC + 8 * k (Route.points, +4): the 8-byte points of the k-th AI path (NlRoutePath.pts of the route resource, native/loaders/nl_formats.h);
 #   road_data_load points it behind the path header it copies, the path and camera code reads the points through it
 ptrfield Route 4 ext:NlRoutePt8

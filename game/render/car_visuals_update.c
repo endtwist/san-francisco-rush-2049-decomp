@@ -25,13 +25,7 @@
 #include "native/nat_bounds.h"
 #include "native/nat_stage.h"
 #include "car_native.h"
-#include "rom_calls.h"
-#undef scene_node_hide            /* the converted functions, called directly */
-#undef scene_node_show
-#undef visual_part_show_set
-#undef snd_play
-#undef crash_effect_spawn
-s32 pp_visual_show_set(s32 flag, u32 obj);
+s32 pp_visual_show_set(s32 flag, const s16 *object);
 void scene_node_hide(s32 node, s32 mode, u32 views);
 void scene_node_show(s32 node, s32 mode, u32 views);
 void car_vis_flag_clear(s16 car, s16 which);
@@ -44,9 +38,9 @@ void crash_effect_spawn(s32 slot_w, u32 type, s32 alt, const f32 *vec);
 
 void pp_car_visuals_update(CarSlot *v, s16 op);
 
-void (scene_node_pose_set)(s16 node, const f32 *pos, const f32 *mat);
-void (mat3_copy)(const f32 *src, f32 *dst);
-void (mat3_rotate_x)(f32 angle, f32 (*uv)[3]);
+void scene_node_pose_set(s16 node, const f32 *pos, const f32 *mat);
+void mat3_copy(const f32 *src, f32 *dst);
+void mat3_rotate_x(f32 angle, f32 (*uv)[3]);
 
 #define FLAG_REVERSE   1u        /* the slot is the second trail of the car */
 #define FLAG_ANIM_ON   0x10u     /* the trail is shown */
@@ -87,7 +81,7 @@ static void sound_release(Car *model)
 static void scale_step(CarSlot *v, Frame *frame, s32 delta, f32 interval)
 {
     frame->pos[0] = frame->pos[0] * ((f32)v->state / 6.0f);
-    (scene_node_pose_set)(v->handle, frame->pos, NULL);
+    scene_node_pose_set(v->handle, frame->pos, NULL);
     v->state = (s16)(v->state + delta);
     v->time = race_clock + interval;
 }
@@ -165,9 +159,9 @@ void pp_car_visuals_update(CarSlot *v, s16 op)
         }
     }
     if (v->flags & FLAG_ANIM_ON) {
-        (mat3_copy)(identity, frame.mat);
-        (mat3_rotate_x)(NAT_AT(game_car, slot).pl_input->sy * unk_801239FC, (f32 (*)[3])frame.mat);
-        (scene_node_pose_set)(v->handle, NULL, frame.mat);
+        mat3_copy(identity, frame.mat);
+        mat3_rotate_x(NAT_AT(game_car, slot).pl_input->sy * unk_801239FC, (f32 (*)[3])frame.mat);
+        scene_node_pose_set(v->handle, NULL, frame.mat);
         if (num_humans == 1) {
             crash_effect_spawn(slot, reverse ? 7 : 6, 0, frame.pos);
         }
@@ -175,7 +169,7 @@ void pp_car_visuals_update(CarSlot *v, s16 op)
     car = &NAT_AT(game_car, slot);
     hulk = (car->flags_E8 & 16) != 0;
     lucent = unk_80140418 != 0 || (car->flags_E8 & 8) != 0;
-    if (pp_visual_show_set(!hulk && !car->hidden, nat_map_n64(v))) {
+    if (pp_visual_show_set(!hulk && !car->hidden, &v->handle)) {
         visual_part_show_set(&v->handle, car->render_state >= 2, (s32)car->slot_35C);
         if (lucent)
             NAT_AT(models, v->handle).flags ^= 2147483648u;

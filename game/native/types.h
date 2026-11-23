@@ -10545,9 +10545,9 @@ struct menu_assets_t {
     u32 strings;  /* N64 +0x4 */
 };
 
-/* gfx_state_t: 4 bytes native, 308 bytes N64 */
+/* gfx_state_t: 8 bytes native, 308 bytes N64 */
 struct gfx_state_t {
-    u32 last_texture;  /* N64 +0x0 */
+    NlTexture *last_texture;  /* N64 +0x0 */
 };
 
 /* arr_8017A510_t: 80 bytes native, 72 bytes N64 */
