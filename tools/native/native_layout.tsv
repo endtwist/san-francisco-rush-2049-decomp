@@ -1756,7 +1756,7 @@ root	name_entry_80117420		0x80117420	0	4	1	4	be	struct	name_entry_80117420_t
 root	unk_80117424		0x80117424	0	1	1	1	be	u8				1
 root	options_80117428		0x80117428	0	1	1	1	be	struct	options_80117428_t			
 root	pak_scan		0x8011742C	0	5	1	5	be	struct	pak_scan_t			
-root	arr_80117434		0x80117434	0	1	8	1	be	s8				3
+root	pak_ports_scanned		0x80117434	0	1	8	1	be	s8				1000000
 root	arr_8011743C		0x8011743C	0	4	4	4	be	u32				1
 root	arr_8011744C		0x8011744C	0	4	13	4	be	f32				5
 root	arr_80117480		0x80117480	0	4	6	4	be	s32				1
@@ -1859,7 +1859,7 @@ root	ui_8011EACF		0x8011EACF	0	1	1	1	be	struct	ui_8011EACF_t
 root	arr_8011EAD0		0x8011EAD0	0	4	4	4	be	u32				6
 root	pak		0x8011EAE0	0	524	1	524	be	struct	pak_t			
 root	rumble		0x8011EAE4	0	1	1	1	be	struct	rumble_t			
-root	arr_8011ECEC		0x8011ECEC	0	2	10	2	be	u16				1
+root	rumble_patterns		0x8011ECEC	0	2	10	2	be	u16				1000000
 root	pp_ovl_flag_a		0x8011ED00	0	1	1	1	be	s8				11
 root	pp_ovl_flag_b		0x8011ED04	0	1	1	1	be	s8				11
 root	ui_ia_color		0x8011ED08	0	1	4	1	be	u8				1000000
@@ -2970,7 +2970,7 @@ root	unk_80156B0C		0x80156B0C	0	4	1	4	be	u32				2
 root	unk_80156B88		0x80156B88	0	85	1	85	be	struct	unk_80156B88_t			
 root	xform_count		0x80156BAC	0	4	1	4	be	s32				1000000
 root	xform_peak		0x80156BD0	0	4	1	4	be	s32				1000000
-root	taskrec		0x80156BE0	0	128	2	128	be	struct	OSScTask_n			
+root	taskrec		0x80156BE0	0	128	2	128	be	struct	OSScTask			
 root	unk_80156CE0		0x80156CE0	0	84	1	84	be	struct	unk_80156CE0_t			
 root	pads		0x80156CF0	0	16	4	16	be	struct	PadState			
 root	arr_80156D38		0x80156D38	0	20	64	20	be	struct	ResSlot			
@@ -40715,31 +40715,31 @@ member	NameBoard_1	board[1].pos_y	0x58	88	4	1	4	be	f32			heap_types.spec	20
 member	NameBoard_1	board[1].pos_z	0x5C	92	4	1	4	be	f32			heap_types.spec	20
 member	OSScSize	high	0x0	0	4	1	4	be	u32			heap_types.spec	20
 member	OSScSize	low	0x4	4	4	1	4	be	u32			heap_types.spec	20
-member	OSScTask_n	next	0x0	0	4	1	4	be	ptr	OSScTask_n		heap_types.spec	20
-member	OSScTask_n	state	0x4	8	4	1	4	be	u32			heap_types.spec	20
-member	OSScTask_n	flags	0x8	12	4	1	4	be	u32			heap_types.spec	20
-member	OSScTask_n	framebuffer	0xC	16	4	1	4	be	u32			heap_types.spec	20
-member	OSScTask_n	task_type	0x10	20	4	1	4	be	u32			heap_types.spec	20
-member	OSScTask_n	task_flags	0x14	24	4	1	4	be	u32			heap_types.spec	20
-member	OSScTask_n	ucode_boot	0x18	28	4	1	4	be	u32			heap_types.spec	20
-member	OSScTask_n	ucode_boot_size	0x1C	32	4	1	4	be	u32			heap_types.spec	20
-member	OSScTask_n	ucode	0x20	36	4	1	4	be	u32			heap_types.spec	20
-member	OSScTask_n	ucode_size	0x24	40	4	1	4	be	u32			heap_types.spec	20
-member	OSScTask_n	ucode_data	0x28	44	4	1	4	be	u32			heap_types.spec	20
-member	OSScTask_n	ucode_data_size	0x2C	48	4	1	4	be	u32			heap_types.spec	20
-member	OSScTask_n	dram_stack	0x30	52	4	1	4	be	u32			heap_types.spec	20
-member	OSScTask_n	dram_stack_size	0x34	56	4	1	4	be	u32			heap_types.spec	20
-member	OSScTask_n	rdp_buffer	0x38	60	4	1	4	be	u32			heap_types.spec	20
-member	OSScTask_n	rdp_size	0x3C	64	4	1	4	be	ptr	OSScSize		heap_types.spec	20
-member	OSScTask_n	data_ptr	0x40	72	4	1	4	be	u32			heap_types.spec	20
-member	OSScTask_n	data_size	0x44	76	4	1	4	be	u32			heap_types.spec	20
-member	OSScTask_n	yield_data_ptr	0x48	80	4	1	4	be	u32			heap_types.spec	20
-member	OSScTask_n	yield_data_size	0x4C	84	4	1	4	be	u32			heap_types.spec	20
-member	OSScTask_n	reply_queue	0x50	88	4	1	4	be	ptr			heap_types.spec	20
-member	OSScTask_n	reply_msg	0x54	96	4	1	4	be	ptr			heap_types.spec	20
-member	OSScTask_n	commands	0x58	104	4	1	4	be	u32			heap_types.spec	20
-member	OSScTask_n	reply_kind	0x5C	108	2	1	2	be	s16			heap_types.spec	20
-member	OSScTask_n	next_framebuffer	0x7C	112	4	1	4	be	u32			heap_types.spec	20
+member	OSScTask	next	0x0	0	4	1	4	be	ptr	OSScTask		heap_types.spec	20
+member	OSScTask	state	0x4	8	4	1	4	be	u32			heap_types.spec	20
+member	OSScTask	flags	0x8	12	4	1	4	be	u32			heap_types.spec	20
+member	OSScTask	framebuffer	0xC	16	4	1	4	be	u32			heap_types.spec	20
+member	OSScTask	task_type	0x10	20	4	1	4	be	u32			heap_types.spec	20
+member	OSScTask	task_flags	0x14	24	4	1	4	be	u32			heap_types.spec	20
+member	OSScTask	ucode_boot	0x18	28	4	1	4	be	u32			heap_types.spec	20
+member	OSScTask	ucode_boot_size	0x1C	32	4	1	4	be	u32			heap_types.spec	20
+member	OSScTask	ucode	0x20	36	4	1	4	be	u32			heap_types.spec	20
+member	OSScTask	ucode_size	0x24	40	4	1	4	be	u32			heap_types.spec	20
+member	OSScTask	ucode_data	0x28	44	4	1	4	be	u32			heap_types.spec	20
+member	OSScTask	ucode_data_size	0x2C	48	4	1	4	be	u32			heap_types.spec	20
+member	OSScTask	dram_stack	0x30	52	4	1	4	be	u32			heap_types.spec	20
+member	OSScTask	dram_stack_size	0x34	56	4	1	4	be	u32			heap_types.spec	20
+member	OSScTask	rdp_buffer	0x38	60	4	1	4	be	u32			heap_types.spec	20
+member	OSScTask	rdp_size	0x3C	64	4	1	4	be	ptr	OSScSize		heap_types.spec	20
+member	OSScTask	data_ptr	0x40	72	4	1	4	be	u32			heap_types.spec	20
+member	OSScTask	data_size	0x44	76	4	1	4	be	u32			heap_types.spec	20
+member	OSScTask	yield_data_ptr	0x48	80	4	1	4	be	u32			heap_types.spec	20
+member	OSScTask	yield_data_size	0x4C	84	4	1	4	be	u32			heap_types.spec	20
+member	OSScTask	reply_queue	0x50	88	4	1	4	be	ptr			heap_types.spec	20
+member	OSScTask	reply_msg	0x54	96	4	1	4	be	ptr			heap_types.spec	20
+member	OSScTask	commands	0x58	104	4	1	4	be	u32			heap_types.spec	20
+member	OSScTask	reply_kind	0x5C	108	2	1	2	be	s16			heap_types.spec	20
+member	OSScTask	next_framebuffer	0x7C	112	4	1	4	be	u32			heap_types.spec	20
 member	OSScClient	next	0x0	0	4	1	4	be	ptr	OSScClient		heap_types.spec	20
 member	OSScClient	queue	0x4	8	4	1	4	be	ptr			heap_types.spec	20
 member	OSSched	retrace_msg	0x0	0	2	1	2	be	u16			heap_types.spec	20
@@ -40748,12 +40748,12 @@ member	OSSched	interrupt_queue	0x40	8	4	1	4	be	ptr			heap_types.spec	20
 member	OSSched	command_queue	0x78	16	4	1	4	be	ptr			heap_types.spec	20
 member	OSSched	thread	0xB0	24	4	1	4	be	ptr			heap_types.spec	20
 member	OSSched	client_list	0x260	32	4	1	4	be	ptr	OSScClient		heap_types.spec	20
-member	OSSched	audio_head	0x264	40	4	1	4	be	ptr	OSScTask_n		heap_types.spec	20
-member	OSSched	gfx_head	0x268	48	4	1	4	be	ptr	OSScTask_n		heap_types.spec	20
-member	OSSched	audio_tail	0x26C	56	4	1	4	be	ptr	OSScTask_n		heap_types.spec	20
-member	OSSched	gfx_tail	0x270	64	4	1	4	be	ptr	OSScTask_n		heap_types.spec	20
-member	OSSched	rsp_task	0x274	72	4	1	4	be	ptr	OSScTask_n		heap_types.spec	20
-member	OSSched	rdp_task	0x278	80	4	1	4	be	ptr	OSScTask_n		heap_types.spec	20
+member	OSSched	audio_head	0x264	40	4	1	4	be	ptr	OSScTask		heap_types.spec	20
+member	OSSched	gfx_head	0x268	48	4	1	4	be	ptr	OSScTask		heap_types.spec	20
+member	OSSched	audio_tail	0x26C	56	4	1	4	be	ptr	OSScTask		heap_types.spec	20
+member	OSSched	gfx_tail	0x270	64	4	1	4	be	ptr	OSScTask		heap_types.spec	20
+member	OSSched	rsp_task	0x274	72	4	1	4	be	ptr	OSScTask		heap_types.spec	20
+member	OSSched	rdp_task	0x278	80	4	1	4	be	ptr	OSScTask		heap_types.spec	20
 member	OSSched	retrace_count	0x27C	88	4	1	4	be	u32			heap_types.spec	20
 member	OSSched	audio_pending	0x280	92	4	1	4	be	u32			heap_types.spec	20
 member	OSViFieldRegs	origin	0x0	0	4	1	4	be	u32			heap_types.spec	20

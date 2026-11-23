@@ -3779,6 +3779,9 @@ array ghost_note_suffix_mode_set 0x801211EC u8 4 fixed
 array ghost_note_suffix_mode_clear 0x801211F0 u8 4 fixed
 #   (rest5 L04) the extension of a ghost note file (pak_ghost_save hands it to the note open, which encodes 4 characters of it)
 array ghost_note_ext 0x801211F4 u8 4 fixed
+#   (rest5 L04) names of two placeholder tables only the pak files use: the per-port "scanned" flags of pak_note_scan (4 bytes of the 8) and the rumble pulse patterns (bit i = motor on in phase i, levels 0 to 9)
+array pak_ports_scanned 0x80117434 s8 8 fixed
+array rumble_patterns 0x8011ECEC u16 10 fixed
 
 root car_select_blits 0x803B2AB8 BlitDescriptor 38 fixed
 #   (also L05) the option rows of the car select reach 201 entries of the texture index table

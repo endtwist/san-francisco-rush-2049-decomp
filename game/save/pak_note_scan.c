@@ -12,7 +12,7 @@
  * from the header, the image is freed, and the entry is inserted into the
  * list at 0x80152020 in ascending order of the float at entry +32.
  *
- * Native: the ports are paks[], the scanned flags arr_80117434[], the port's note list pak_note_lists[port] (a PakNoteHandle chain: a handle's note record
+ * Native: the ports are paks[], the scanned flags pak_ports_scanned[], the port's note list pak_note_lists[port] (a PakNoteHandle chain: a handle's note record
  * is the PakNote whose first word links to the next handle), the ghost entry list the chain of PakEntrySlot -> PakEntry that pak_entry_alloc hands out (the
  * head word ghost_refs_b is declared GhostRefB* for its other users: the thunk makes it the slot it names, as ghost_record_match). An entry's data is the
  * GhostHandle of the note's image, whose header (GhostHeader) the summary fields are copied from. The strings (0x801211BC, 0x801211C8: ROM data), pak_poll,
@@ -110,7 +110,7 @@ void pp_pak_note_scan(u32 a0, u32 a1)
     current = pak_scan.port;
     for (port = 0; port < 4; port++) {
         PakState *pak = &NAT_AT(paks, port);
-        s8 *scanned = &NAT_AT(arr_80117434, port);
+        s8 *scanned = &NAT_AT(pak_ports_scanned, port);
         PakNoteHandle *handle;
 
         if (!(pak_scan.wait_frames != 0 || *scanned != 0 || (pak->has_pak != 0 && pak->enabled != 0 && pak->rumble_pak == 0)))

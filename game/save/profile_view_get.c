@@ -4,7 +4,8 @@
  * Takes a profile handle. The mode byte at +71 picks the block: the view byte is
  * +99 for mode 6, +115 for mode 4, +135 for mode 5 and +79 for any other mode.
  *
- * Native: the handle is a ProfileRef (profile slot -> data cell -> the note block); the view byte is the fourth byte of the mode group.
+ * Native: the handle is the ProfileOwner of native/profile_types.h (slot -> object -> resource -> NlProfile), the type its callers (steady_move_cam) hold;
+ * the view byte is `view` of the mode group (m_race, m_battle, m_stunt, m_other).
  *
  * ROM: 0x800CDE38 (80 bytes)
  */
@@ -14,21 +15,21 @@
 #include "native/profile_types.h"
 #include "native/nat_thunk.h"
 
-u8 pp_profile_view_get(const ProfileRef *handle);
+u8 pp_profile_view_get(const ProfileOwner *owner);
 
-u8 pp_profile_view_get(const ProfileRef *handle)
+u8 pp_profile_view_get(const ProfileOwner *owner)
 {
-    const ProfileBlock *p = handle->slot->next->data;
+    const NlProfile *p = owner->object->resource->fields;       /* slot +0, object +44, handle +0 */
 
-    switch (p->mode) {
+    switch (p->head.mode) {
     case 6:
-        return p->b6[3];
+        return p->m_battle.view;
     case 4:
-        return p->b4[3];
+        return p->m_stunt.view;
     case 5:
-        return p->b5[3];
+        return p->m_other.view;
     default:
-        return p->a[3];
+        return p->m_race.view;
     }
 }
 

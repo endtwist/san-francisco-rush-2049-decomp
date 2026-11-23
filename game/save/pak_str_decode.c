@@ -6,11 +6,11 @@
  * code is above 65 the output is the 0xFF marker followed by two bytes
  * (high, low) per character and two zero bytes; otherwise it is one byte
  * per character and a zero. Embedded 0 codes become 15 first. The codes
- * are staged in a 32-byte area of the ROM's 104-byte stack frame.
+ * are staged in the free part of the ROM's 104-byte stack frame (+0x20 .. +0x68: 72 bytes).
  *
  * Native: `in` and `out` are byte runs the caller owns; the function gets them as pointers (the thunk reads the codes into a buffer and
- * writes the output bytes back), the staging area is a 32-byte local and the table is pak.char_table. More than 32 codes is a fault (the
- * original wrote past its staging area into the rest of its frame). The function returns the number of bytes it wrote (the ROM routine returns nothing; its callers ignore the register), which the thunk writes back.
+ * writes the output bytes back), the staging area is a 72-byte local (the frame's free part) and the table is pak.char_table. More than 72 codes is a fault (the
+ * original wrote past its frame into its caller's). The function returns the number of bytes it wrote (the ROM routine returns nothing; its callers ignore the register), which the thunk writes back.
  *
  * ROM: 0x800A1644 (716 bytes)
  */
@@ -19,17 +19,20 @@
 #include "native/nat.h"
 #include "native/nat_thunk.h"
 
+#define PAK_STAGE_CODES 72   /* the free bytes of the ROM routine's stack frame (+0x20 .. +0x68) */
+#define PAK_DECODED_BYTES (1 + 2 * PAK_STAGE_CODES + 2)   /* the widest output */
+
 u32 pp_pak_str_decode(u8 *out, const u8 *in, u8 len);
 
 u32 pp_pak_str_decode(u8 *out, const u8 *in, u8 len)
 {
-    u8 buf[32];
+    u8 buf[PAK_STAGE_CODES];
     s32 i;
     s32 wide = 0;
     u8 *dst = out;
 
     if (len > sizeof buf) {
-        pp_fault("pak_str_decode: more than 32 codes", len);
+        pp_fault("pak_str_decode: more than 72 codes", len);
     }
     for (i = len - 1; i >= 0; i--) {
         if (in[i] != 0 && in[i] != 15) {
@@ -68,13 +71,13 @@ u32 pp_pak_str_decode(u8 *out, const u8 *in, u8 len)
 PPRet pp_thunk_pak_str_decode(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
-    u8 in[32];
-    u8 out[80];
+    u8 in[PAK_STAGE_CODES];
+    u8 out[PAK_DECODED_BYTES];
     u8 len = (u8)a[2].v.i;
     u32 i, n;
 
     if (len > sizeof in) {
-        pp_fault("pak_str_decode: more than 32 codes", len);
+        pp_fault("pak_str_decode: more than 72 codes", len);
     }
     for (i = 0; i < len; i++) {
         in[i] = nt_rd8(a[1].v.i + i);

@@ -2633,7 +2633,7 @@ typedef struct StatBar StatBar;
 typedef struct CarSelectRows CarSelectRows;
 typedef struct NameBoard_1 NameBoard_1;
 typedef struct OSScSize OSScSize;
-typedef struct OSScTask_n OSScTask_n;
+typedef struct OSScTask OSScTask;
 typedef struct OSScClient OSScClient;
 typedef struct OSSched OSSched;
 typedef struct OSViFieldRegs OSViFieldRegs;
@@ -5865,7 +5865,7 @@ enum {
     NAT_SID_CarSelectRows = 2618,
     NAT_SID_NameBoard_1 = 2619,
     NAT_SID_OSScSize = 2620,
-    NAT_SID_OSScTask_n = 2621,
+    NAT_SID_OSScTask = 2621,
     NAT_SID_OSScClient = 2622,
     NAT_SID_OSSched = 2623,
     NAT_SID_OSViFieldRegs = 2624,
@@ -24649,9 +24649,9 @@ struct OSScSize {
     u32 low;  /* N64 +0x4 */
 };
 
-/* OSScTask_n: 120 bytes native, 128 bytes N64, heap allocation of 128 bytes */
-struct OSScTask_n {
-    OSScTask_n *next;  /* N64 +0x0 */
+/* OSScTask: 120 bytes native, 128 bytes N64, heap allocation of 128 bytes */
+struct OSScTask {
+    OSScTask *next;  /* N64 +0x0 */
     u32 state;  /* N64 +0x4 */
     u32 flags;  /* N64 +0x8 */
     u32 framebuffer;  /* N64 +0xC */
@@ -24692,12 +24692,12 @@ struct OSSched {
     OSMesgQueue *command_queue;  /* N64 +0x78 */
     OSThread *thread;  /* N64 +0xB0 */
     OSScClient *client_list;  /* N64 +0x260 */
-    OSScTask_n *audio_head;  /* N64 +0x264 */
-    OSScTask_n *gfx_head;  /* N64 +0x268 */
-    OSScTask_n *audio_tail;  /* N64 +0x26C */
-    OSScTask_n *gfx_tail;  /* N64 +0x270 */
-    OSScTask_n *rsp_task;  /* N64 +0x274 */
-    OSScTask_n *rdp_task;  /* N64 +0x278 */
+    OSScTask *audio_head;  /* N64 +0x264 */
+    OSScTask *gfx_head;  /* N64 +0x268 */
+    OSScTask *audio_tail;  /* N64 +0x26C */
+    OSScTask *gfx_tail;  /* N64 +0x270 */
+    OSScTask *rsp_task;  /* N64 +0x274 */
+    OSScTask *rdp_task;  /* N64 +0x278 */
     u32 retrace_count;  /* N64 +0x27C */
     u32 audio_pending;  /* N64 +0x280 */
 };
@@ -212589,7 +212589,7 @@ extern u32 osResetType;
 extern u32 osMemSize;
 extern s8 arr_800278BC[188];
 extern u16 arr_80027978[6932];
-extern OSScTask_n *cur_aud;
+extern OSScTask *cur_aud;
 extern u32 pending_fb;
 extern u32 lastswap;
 extern u32 gScTimeEnabled;
@@ -214331,7 +214331,7 @@ extern name_entry_80117420_t name_entry_80117420;
 extern u8 unk_80117424;
 extern options_80117428_t options_80117428;
 extern pak_scan_t pak_scan;
-extern s8 arr_80117434[8];
+extern s8 pak_ports_scanned[8];
 extern u32 arr_8011743C[4];
 extern f32 arr_8011744C[13];
 extern s32 arr_80117480[6];
@@ -214434,7 +214434,7 @@ extern ui_8011EACF_t ui_8011EACF;
 extern u32 arr_8011EAD0[4];
 extern pak_t pak;
 extern rumble_t rumble;
-extern u16 arr_8011ECEC[10];
+extern u16 rumble_patterns[10];
 extern s8 pp_ovl_flag_a;
 extern s8 pp_ovl_flag_b;
 extern u8 ui_ia_color[4];
@@ -215545,7 +215545,7 @@ extern u32 unk_80156B0C;
 extern unk_80156B88_t unk_80156B88;
 extern s32 xform_count;
 extern s32 xform_peak;
-extern OSScTask_n taskrec[2];
+extern OSScTask taskrec[2];
 extern unk_80156CE0_t unk_80156CE0;
 extern PadState pads[4];
 extern ResSlot arr_80156D38[64];

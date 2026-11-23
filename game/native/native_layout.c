@@ -16,7 +16,7 @@ u32 osResetType;
 u32 osMemSize;
 s8 arr_800278BC[188];
 u16 arr_80027978[6932];
-OSScTask_n *cur_aud;
+OSScTask *cur_aud;
 u32 pending_fb;
 u32 lastswap;
 u32 gScTimeEnabled;
@@ -1758,7 +1758,7 @@ name_entry_80117420_t name_entry_80117420;
 u8 unk_80117424;
 options_80117428_t options_80117428;
 pak_scan_t pak_scan;
-s8 arr_80117434[8];
+s8 pak_ports_scanned[8];
 u32 arr_8011743C[4];
 f32 arr_8011744C[13];
 s32 arr_80117480[6];
@@ -1861,7 +1861,7 @@ ui_8011EACF_t ui_8011EACF;
 u32 arr_8011EAD0[4];
 pak_t pak;
 rumble_t rumble;
-u16 arr_8011ECEC[10];
+u16 rumble_patterns[10];
 s8 pp_ovl_flag_a;
 s8 pp_ovl_flag_b;
 u8 ui_ia_color[4];
@@ -2972,7 +2972,7 @@ u32 unk_80156B0C;
 unk_80156B88_t unk_80156B88;
 s32 xform_count;
 s32 xform_peak;
-OSScTask_n taskrec[2];
+OSScTask taskrec[2];
 unk_80156CE0_t unk_80156CE0;
 PadState pads[4];
 ResSlot arr_80156D38[64];
@@ -43367,32 +43367,32 @@ _Static_assert(offsetof(NameBoard_1, board[1].pos_z) == 92, "NameBoard_1.board[1
 _Static_assert(sizeof(OSScSize) == 8, "OSScSize size");
 _Static_assert(offsetof(OSScSize, high) == 0, "OSScSize.high");
 _Static_assert(offsetof(OSScSize, low) == 4, "OSScSize.low");
-_Static_assert(sizeof(OSScTask_n) == 120, "OSScTask_n size");
-_Static_assert(offsetof(OSScTask_n, next) == 0, "OSScTask_n.next");
-_Static_assert(offsetof(OSScTask_n, state) == 8, "OSScTask_n.state");
-_Static_assert(offsetof(OSScTask_n, flags) == 12, "OSScTask_n.flags");
-_Static_assert(offsetof(OSScTask_n, framebuffer) == 16, "OSScTask_n.framebuffer");
-_Static_assert(offsetof(OSScTask_n, task_type) == 20, "OSScTask_n.task_type");
-_Static_assert(offsetof(OSScTask_n, task_flags) == 24, "OSScTask_n.task_flags");
-_Static_assert(offsetof(OSScTask_n, ucode_boot) == 28, "OSScTask_n.ucode_boot");
-_Static_assert(offsetof(OSScTask_n, ucode_boot_size) == 32, "OSScTask_n.ucode_boot_size");
-_Static_assert(offsetof(OSScTask_n, ucode) == 36, "OSScTask_n.ucode");
-_Static_assert(offsetof(OSScTask_n, ucode_size) == 40, "OSScTask_n.ucode_size");
-_Static_assert(offsetof(OSScTask_n, ucode_data) == 44, "OSScTask_n.ucode_data");
-_Static_assert(offsetof(OSScTask_n, ucode_data_size) == 48, "OSScTask_n.ucode_data_size");
-_Static_assert(offsetof(OSScTask_n, dram_stack) == 52, "OSScTask_n.dram_stack");
-_Static_assert(offsetof(OSScTask_n, dram_stack_size) == 56, "OSScTask_n.dram_stack_size");
-_Static_assert(offsetof(OSScTask_n, rdp_buffer) == 60, "OSScTask_n.rdp_buffer");
-_Static_assert(offsetof(OSScTask_n, rdp_size) == 64, "OSScTask_n.rdp_size");
-_Static_assert(offsetof(OSScTask_n, data_ptr) == 72, "OSScTask_n.data_ptr");
-_Static_assert(offsetof(OSScTask_n, data_size) == 76, "OSScTask_n.data_size");
-_Static_assert(offsetof(OSScTask_n, yield_data_ptr) == 80, "OSScTask_n.yield_data_ptr");
-_Static_assert(offsetof(OSScTask_n, yield_data_size) == 84, "OSScTask_n.yield_data_size");
-_Static_assert(offsetof(OSScTask_n, reply_queue) == 88, "OSScTask_n.reply_queue");
-_Static_assert(offsetof(OSScTask_n, reply_msg) == 96, "OSScTask_n.reply_msg");
-_Static_assert(offsetof(OSScTask_n, commands) == 104, "OSScTask_n.commands");
-_Static_assert(offsetof(OSScTask_n, reply_kind) == 108, "OSScTask_n.reply_kind");
-_Static_assert(offsetof(OSScTask_n, next_framebuffer) == 112, "OSScTask_n.next_framebuffer");
+_Static_assert(sizeof(OSScTask) == 120, "OSScTask size");
+_Static_assert(offsetof(OSScTask, next) == 0, "OSScTask.next");
+_Static_assert(offsetof(OSScTask, state) == 8, "OSScTask.state");
+_Static_assert(offsetof(OSScTask, flags) == 12, "OSScTask.flags");
+_Static_assert(offsetof(OSScTask, framebuffer) == 16, "OSScTask.framebuffer");
+_Static_assert(offsetof(OSScTask, task_type) == 20, "OSScTask.task_type");
+_Static_assert(offsetof(OSScTask, task_flags) == 24, "OSScTask.task_flags");
+_Static_assert(offsetof(OSScTask, ucode_boot) == 28, "OSScTask.ucode_boot");
+_Static_assert(offsetof(OSScTask, ucode_boot_size) == 32, "OSScTask.ucode_boot_size");
+_Static_assert(offsetof(OSScTask, ucode) == 36, "OSScTask.ucode");
+_Static_assert(offsetof(OSScTask, ucode_size) == 40, "OSScTask.ucode_size");
+_Static_assert(offsetof(OSScTask, ucode_data) == 44, "OSScTask.ucode_data");
+_Static_assert(offsetof(OSScTask, ucode_data_size) == 48, "OSScTask.ucode_data_size");
+_Static_assert(offsetof(OSScTask, dram_stack) == 52, "OSScTask.dram_stack");
+_Static_assert(offsetof(OSScTask, dram_stack_size) == 56, "OSScTask.dram_stack_size");
+_Static_assert(offsetof(OSScTask, rdp_buffer) == 60, "OSScTask.rdp_buffer");
+_Static_assert(offsetof(OSScTask, rdp_size) == 64, "OSScTask.rdp_size");
+_Static_assert(offsetof(OSScTask, data_ptr) == 72, "OSScTask.data_ptr");
+_Static_assert(offsetof(OSScTask, data_size) == 76, "OSScTask.data_size");
+_Static_assert(offsetof(OSScTask, yield_data_ptr) == 80, "OSScTask.yield_data_ptr");
+_Static_assert(offsetof(OSScTask, yield_data_size) == 84, "OSScTask.yield_data_size");
+_Static_assert(offsetof(OSScTask, reply_queue) == 88, "OSScTask.reply_queue");
+_Static_assert(offsetof(OSScTask, reply_msg) == 96, "OSScTask.reply_msg");
+_Static_assert(offsetof(OSScTask, commands) == 104, "OSScTask.commands");
+_Static_assert(offsetof(OSScTask, reply_kind) == 108, "OSScTask.reply_kind");
+_Static_assert(offsetof(OSScTask, next_framebuffer) == 112, "OSScTask.next_framebuffer");
 _Static_assert(sizeof(OSScClient) == 16, "OSScClient size");
 _Static_assert(offsetof(OSScClient, next) == 0, "OSScClient.next");
 _Static_assert(offsetof(OSScClient, queue) == 8, "OSScClient.queue");
@@ -257818,31 +257818,31 @@ const NatMember nat_members[] = {
     { 92, offsetof(NameBoard_1, board[1].pos_z), 1, 4, 8, 4, -1, "board[1].pos_z" },
     { 0, offsetof(OSScSize, high), 1, 4, 5, 4, -1, "high" },
     { 4, offsetof(OSScSize, low), 1, 4, 5, 4, -1, "low" },
-    { 0, offsetof(OSScTask_n, next), 1, 4, 10, 4, 2621, "next" },
-    { 4, offsetof(OSScTask_n, state), 1, 4, 5, 4, -1, "state" },
-    { 8, offsetof(OSScTask_n, flags), 1, 4, 5, 4, -1, "flags" },
-    { 12, offsetof(OSScTask_n, framebuffer), 1, 4, 5, 4, -1, "framebuffer" },
-    { 16, offsetof(OSScTask_n, task_type), 1, 4, 5, 4, -1, "task_type" },
-    { 20, offsetof(OSScTask_n, task_flags), 1, 4, 5, 4, -1, "task_flags" },
-    { 24, offsetof(OSScTask_n, ucode_boot), 1, 4, 5, 4, -1, "ucode_boot" },
-    { 28, offsetof(OSScTask_n, ucode_boot_size), 1, 4, 5, 4, -1, "ucode_boot_size" },
-    { 32, offsetof(OSScTask_n, ucode), 1, 4, 5, 4, -1, "ucode" },
-    { 36, offsetof(OSScTask_n, ucode_size), 1, 4, 5, 4, -1, "ucode_size" },
-    { 40, offsetof(OSScTask_n, ucode_data), 1, 4, 5, 4, -1, "ucode_data" },
-    { 44, offsetof(OSScTask_n, ucode_data_size), 1, 4, 5, 4, -1, "ucode_data_size" },
-    { 48, offsetof(OSScTask_n, dram_stack), 1, 4, 5, 4, -1, "dram_stack" },
-    { 52, offsetof(OSScTask_n, dram_stack_size), 1, 4, 5, 4, -1, "dram_stack_size" },
-    { 56, offsetof(OSScTask_n, rdp_buffer), 1, 4, 5, 4, -1, "rdp_buffer" },
-    { 60, offsetof(OSScTask_n, rdp_size), 1, 4, 10, 4, 2620, "rdp_size" },
-    { 64, offsetof(OSScTask_n, data_ptr), 1, 4, 5, 4, -1, "data_ptr" },
-    { 68, offsetof(OSScTask_n, data_size), 1, 4, 5, 4, -1, "data_size" },
-    { 72, offsetof(OSScTask_n, yield_data_ptr), 1, 4, 5, 4, -1, "yield_data_ptr" },
-    { 76, offsetof(OSScTask_n, yield_data_size), 1, 4, 5, 4, -1, "yield_data_size" },
-    { 80, offsetof(OSScTask_n, reply_queue), 1, 4, 10, 4, -1, "reply_queue" },
-    { 84, offsetof(OSScTask_n, reply_msg), 1, 4, 10, 4, -1, "reply_msg" },
-    { 88, offsetof(OSScTask_n, commands), 1, 4, 5, 4, -1, "commands" },
-    { 92, offsetof(OSScTask_n, reply_kind), 1, 2, 2, 2, -1, "reply_kind" },
-    { 124, offsetof(OSScTask_n, next_framebuffer), 1, 4, 5, 4, -1, "next_framebuffer" },
+    { 0, offsetof(OSScTask, next), 1, 4, 10, 4, 2621, "next" },
+    { 4, offsetof(OSScTask, state), 1, 4, 5, 4, -1, "state" },
+    { 8, offsetof(OSScTask, flags), 1, 4, 5, 4, -1, "flags" },
+    { 12, offsetof(OSScTask, framebuffer), 1, 4, 5, 4, -1, "framebuffer" },
+    { 16, offsetof(OSScTask, task_type), 1, 4, 5, 4, -1, "task_type" },
+    { 20, offsetof(OSScTask, task_flags), 1, 4, 5, 4, -1, "task_flags" },
+    { 24, offsetof(OSScTask, ucode_boot), 1, 4, 5, 4, -1, "ucode_boot" },
+    { 28, offsetof(OSScTask, ucode_boot_size), 1, 4, 5, 4, -1, "ucode_boot_size" },
+    { 32, offsetof(OSScTask, ucode), 1, 4, 5, 4, -1, "ucode" },
+    { 36, offsetof(OSScTask, ucode_size), 1, 4, 5, 4, -1, "ucode_size" },
+    { 40, offsetof(OSScTask, ucode_data), 1, 4, 5, 4, -1, "ucode_data" },
+    { 44, offsetof(OSScTask, ucode_data_size), 1, 4, 5, 4, -1, "ucode_data_size" },
+    { 48, offsetof(OSScTask, dram_stack), 1, 4, 5, 4, -1, "dram_stack" },
+    { 52, offsetof(OSScTask, dram_stack_size), 1, 4, 5, 4, -1, "dram_stack_size" },
+    { 56, offsetof(OSScTask, rdp_buffer), 1, 4, 5, 4, -1, "rdp_buffer" },
+    { 60, offsetof(OSScTask, rdp_size), 1, 4, 10, 4, 2620, "rdp_size" },
+    { 64, offsetof(OSScTask, data_ptr), 1, 4, 5, 4, -1, "data_ptr" },
+    { 68, offsetof(OSScTask, data_size), 1, 4, 5, 4, -1, "data_size" },
+    { 72, offsetof(OSScTask, yield_data_ptr), 1, 4, 5, 4, -1, "yield_data_ptr" },
+    { 76, offsetof(OSScTask, yield_data_size), 1, 4, 5, 4, -1, "yield_data_size" },
+    { 80, offsetof(OSScTask, reply_queue), 1, 4, 10, 4, -1, "reply_queue" },
+    { 84, offsetof(OSScTask, reply_msg), 1, 4, 10, 4, -1, "reply_msg" },
+    { 88, offsetof(OSScTask, commands), 1, 4, 5, 4, -1, "commands" },
+    { 92, offsetof(OSScTask, reply_kind), 1, 2, 2, 2, -1, "reply_kind" },
+    { 124, offsetof(OSScTask, next_framebuffer), 1, 4, 5, 4, -1, "next_framebuffer" },
     { 0, offsetof(OSScClient, next), 1, 4, 10, 4, 2622, "next" },
     { 4, offsetof(OSScClient, queue), 1, 4, 10, 4, -1, "queue" },
     { 0, offsetof(OSSched, retrace_msg), 1, 2, 3, 2, -1, "retrace_msg" },
@@ -446439,7 +446439,7 @@ const NatStruct nat_structs[] = {
     { "CarSelectRows", 76, sizeof(CarSelectRows), 27830, 1, 0, 76 },
     { "NameBoard_1", 96, sizeof(NameBoard_1), 27831, 8, 0, 96 },
     { "OSScSize", 8, sizeof(OSScSize), 27839, 2, 0, 8 },
-    { "OSScTask_n", 128, sizeof(OSScTask_n), 27841, 25, 128, 128 },
+    { "OSScTask", 128, sizeof(OSScTask), 27841, 25, 128, 128 },
     { "OSScClient", 8, sizeof(OSScClient), 27866, 2, 0, 8 },
     { "OSSched", 644, sizeof(OSSched), 27868, 14, 0, 644 },
     { "OSViFieldRegs", 20, sizeof(OSViFieldRegs), 27882, 5, 0, 20 },
@@ -448797,7 +448797,7 @@ const NatRoot nat_roots[] = {
     { "unk_80117424", (void *)&unk_80117424, 0x80117424u, 1, 1, 1, -1, 1, 1 },
     { "options_80117428", (void *)&options_80117428, 0x80117428u, 1, 1, sizeof(options_80117428_t), 204, 0, 0 },
     { "pak_scan", (void *)&pak_scan, 0x8011742Cu, 1, 5, sizeof(pak_scan_t), 206, 0, 0 },
-    { "arr_80117434", (void *)arr_80117434, 0x80117434u, 8, 1, 1, -1, 0, 1 },
+    { "pak_ports_scanned", (void *)pak_ports_scanned, 0x80117434u, 8, 1, 1, -1, 0, 1 },
     { "arr_8011743C", (void *)arr_8011743C, 0x8011743Cu, 4, 4, 4, -1, 5, 4 },
     { "arr_8011744C", (void *)arr_8011744C, 0x8011744Cu, 13, 4, 4, -1, 8, 4 },
     { "arr_80117480", (void *)arr_80117480, 0x80117480u, 6, 4, 4, -1, 4, 4 },
@@ -448900,7 +448900,7 @@ const NatRoot nat_roots[] = {
     { "arr_8011EAD0", (void *)arr_8011EAD0, 0x8011EAD0u, 4, 4, 4, -1, 5, 4 },
     { "pak", (void *)&pak, 0x8011EAE0u, 1, 524, sizeof(pak_t), 233, 0, 0 },
     { "rumble", (void *)&rumble, 0x8011EAE4u, 1, 1, sizeof(rumble_t), 236, 0, 0 },
-    { "arr_8011ECEC", (void *)arr_8011ECEC, 0x8011ECECu, 10, 2, 2, -1, 3, 2 },
+    { "rumble_patterns", (void *)rumble_patterns, 0x8011ECECu, 10, 2, 2, -1, 3, 2 },
     { "pp_ovl_flag_a", (void *)&pp_ovl_flag_a, 0x8011ED00u, 1, 1, 1, -1, 0, 1 },
     { "pp_ovl_flag_b", (void *)&pp_ovl_flag_b, 0x8011ED04u, 1, 1, 1, -1, 0, 1 },
     { "ui_ia_color", (void *)ui_ia_color, 0x8011ED08u, 4, 1, 1, -1, 1, 1 },
@@ -450011,7 +450011,7 @@ const NatRoot nat_roots[] = {
     { "unk_80156B88", (void *)&unk_80156B88, 0x80156B88u, 1, 85, sizeof(unk_80156B88_t), 2937, 0, 0 },
     { "xform_count", (void *)&xform_count, 0x80156BACu, 1, 4, 4, -1, 4, 4 },
     { "xform_peak", (void *)&xform_peak, 0x80156BD0u, 1, 4, 4, -1, 4, 4 },
-    { "taskrec", (void *)taskrec, 0x80156BE0u, 2, 128, sizeof(OSScTask_n), 2621, 0, 0 },
+    { "taskrec", (void *)taskrec, 0x80156BE0u, 2, 128, sizeof(OSScTask), 2621, 0, 0 },
     { "unk_80156CE0", (void *)&unk_80156CE0, 0x80156CE0u, 1, 84, sizeof(unk_80156CE0_t), 2938, 0, 0 },
     { "pads", (void *)pads, 0x80156CF0u, 4, 16, sizeof(PadState), 478, 0, 0 },
     { "arr_80156D38", (void *)arr_80156D38, 0x80156D38u, 64, 20, sizeof(ResSlot), 2475, 0, 0 },
