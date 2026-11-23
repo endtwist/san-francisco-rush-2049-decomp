@@ -9,7 +9,7 @@ root	unk_80000104		0x80000104	0	4	3	4	be	u32				3
 root	unk_80000140		0x80000140	0	2	8	2	be	u16				1000000
 root	unk_80000184		0x80000184	0	4	3	4	be	u32				3
 root	unk_80000300		0x80000300	0	4	1	4	be	u32				265
-root	osRomBase_n		0x80000308	0	4	1	4	be	u32				2
+root	osRomBase		0x80000308	0	4	1	4	be	u32				2
 root	osResetType		0x8000030C	0	4	1	4	be	u32				1
 root	osMemSize		0x80000318	0	4	1	4	be	u32				3
 root	arr_800278BC		0x800278BC	0	1	188	1	be	s8				1
@@ -33,20 +33,20 @@ root	gViMgrEventCount		0x8002C34C	0	4	1	4	be	u32				1
 root	gEventTypeFlag		0x8002C350	0	4	1	4	be	u32				2
 root	gAudioDmaCounter		0x8002C360	0	8	1	8	be	u64				2
 root	gAudioDmaBufferPtr		0x8002C368	0	4	1	4	be	s32				4
-root	__osShutdown_n		0x8002C36C	0	4	1	4	be	u32				1
+root	__osShutdown		0x8002C36C	0	4	1	4	be	u32				1
 root	__osPiMgrState		0x8002C380	0	4	1	4	be	u32				4
 root	pi_mgr		0x8002C384	0	24	1	24	be	struct	pi_mgr_t			
 root	__osContPifBuf		0x8002C3B0	0	4	1	4	be	u32				2
 root	__osAiNeedsAlign		0x8002C3C0	0	1	1	1	be	u8				4
 root	unk_8002C3D0		0x8002C3D0	0	4	1	4	be	u32				12862459
 root	activequeue		0x8002C3DC	0	4	1	4	be	u32				2
-root	__osRunningThread_n		0x8002C3E0	0	4	1	4	be	u32				2
+root	__osRunningThread		0x8002C3E0	0	4	1	4	be	u32				2
 root	timerlist		0x8002C3F0	0	4	1	4	be	ptr				8
 root	os_vi_context_curr		0x8002C400	0	24	1	24	be	struct	os_vi_context_curr_t			
 root	os_vi_context_next		0x8002C430	0	24	1	24	be	struct	os_vi_context_next_t			
 root	vicurr		0x8002C460	0	4	1	4	be	ptr				8
 root	vinext		0x8002C464	0	4	1	4	be	ptr				18
-root	__osPiInitialized_n		0x8002C4A0	0	4	1	4	be	u32				2
+root	__osPiInitialized		0x8002C4A0	0	4	1	4	be	u32				2
 root	__osSiInitialized		0x8002C4B0	0	4	1	4	be	u32				2
 root	__osContLastChannel		0x8002C4C0	0	4	1	4	be	s32				2
 root	vi_default_modes		0x8002C4E0	0	80	3	80	be	struct	OSViMode			
@@ -167,8 +167,8 @@ root	unk_8003546C		0x8003546C	0	4	1	4	be	u32				4
 root	unk_80035470		0x80035470	0	1	1	1	be	struct	unk_80035470_t			
 root	unk_80035471		0x80035471	0	1	1	1	be	struct	unk_80035471_t			
 root	gGameStateFlag		0x80035472	0	1	1	1	be	u8				4
-root	gLzssToggle		0x80035480	0	4	1	4	be	s32				5
-root	gLzssSrc		0x800354A0	0	4	1	4	be	u32				4
+root	gLzssToggle_n		0x80035480	0	4	1	4	be	s32				5
+root	gLzssSrc_n		0x800354A0	0	4	1	4	be	u32				4
 root	inptr		0x800354B0	0	4	1	4	be	ptr				12
 root	inend		0x800354B4	0	4	1	4	be	u32				4
 root	outptr		0x800354B8	0	4	1	4	be	ptr				17
@@ -1708,7 +1708,7 @@ root	unk_80116187		0x80116187	0	1	1	1	be	u8				2
 root	laptime_color		0x80116188	0	4	4	4	be	struct	LapColor			
 root	arr_80116198		0x80116198	0	8	4	8	be	struct	arr_80116198_t			
 root	unk_801161B8		0x801161B8	0	28	1	28	be	struct	unk_801161B8_t			
-root	coin_icon_names		0x801161BC	0	4	2	4	be	u32				1000000
+root	coin_icon_names		0x801161BC	0	4	2	4	be	struct	CoinIconName			
 root	spd_mul		0x801161D4	0	4	4	4	be	f32				3
 root	spd_floor		0x801161E4	0	4	4	4	be	f32				3
 root	model_tabs		0x801161F4	0	8	64	8	be	struct	model_tabs_t			
@@ -2903,7 +2903,7 @@ root	race_hud		0x80154198	0	12	1	12	be	struct	race_hud_t
 root	players_hud_blit		0x801541A4	0	4	1	4	be	ptr				1000000
 root	hud_coin_icon		0x801541A8	0	52	8	52	be	struct	CoinIcon			
 root	debug_spawn_section		0x80154348	0	2	1	2	be	s16				4
-root	rumble_box		0x80154350	0	4	5	4	be	s32				1000000
+root	rumble_box		0x80154350	0	4	5	4	be	struct	RumbleBoxSlot			
 root	countdown_polys		0x80154368	0	4	10	4	be	ptr				1000000
 root	respawn_settle_time		0x80154390	0	4	1	4	be	f32				12
 root	unk_80154394		0x80154394	0	4	1	4	be	s32				9
@@ -9341,9 +9341,9 @@ root	cir_box_width		0x803B9A86	0	2	1	2	be	s16				1000000
 root	cir_box_height		0x803B9A88	0	2	1	2	be	s16				1000000
 root	cir_box_y		0x803B9A8A	0	2	1	2	be	s16				1000000
 root	cir_box_top		0x803B9A8C	0	2	1	2	be	s16				1000000
-root	unk_803B9A8E		0x803B9A8E	0	210	1	210	be	struct	unk_803B9A8E_t			
+root	unk_803B9A8E		0x803B9A8E	0	18	1	18	be	struct	unk_803B9A8E_t			
 root	track_camera_y		0x803B9A94	0	4	1	4	be	f32				1000000
-root	arr_803B9AA0		0x803B9AA0	0	48	4	48	be	struct	arr_803B9AA0_t			
+root	xform_owner		0x803B9AA0	0	48	4	48	be	struct	XformOwnerRow			
 root	car_select_swatches		0x803B9B60	0	12	4	12	be	struct	CarSelectSwatches			
 root	car_select_rows_built		0x803B9B90	0	4	4	4	be	u32				1000000
 root	car_stats_dirty		0x803B9BA0	0	4	4	4	be	u32				1000000
@@ -41439,6 +41439,9 @@ member	SndNodeList	count	0x4	4	4	1	4	be	u32			heap_types.spec	20
 member	SndNodeList	head	0x8	8	4	1	4	be	ptr	heap_800992AC_5440		heap_types.spec	20
 member	SndNodeList	tail	0xC	16	4	1	4	be	ptr	heap_800992AC_5440		heap_types.spec	20
 member	SndCmdQueue	slots	0x0	0	4	128	4	be	ptr	SndCmdSlot		heap_types.spec	20
+member	RumbleBoxSlot	box	0x0	0	4	1	4	be	ptr	arr_80116DE4_t		heap_types.spec	20
+member	CoinIconName	name	0x0	0	4	1	4	be	ptr			heap_types.spec	20
+member	XformOwnerRow	xf	0x0	0	4	12	4	be	ptr	Xform		heap_types.spec	20
 member	unk_8002E92C_t	unk_0	0x0	0	4	1	4	be	u32			access trace	562886
 member	unk_8002E92C_t	unk_8	0x8	4	4	1	4	be	s32			access trace	2251478
 member	unk_8002E92C_t	unk_C	0xC	8	4	1	4	be	s32			access trace	2251478
@@ -125631,10 +125634,6 @@ member	unk_803B9A8E_t	unk_0	0x0	0	2	1	2	be	u16			access trace	1
 member	unk_803B9A8E_t	unk_2	0x2	4	4	1	4	be	s32			access trace	25
 member	unk_803B9A8E_t	unk_A	0xA	8	4	1	4	be	s32			access trace	25
 member	unk_803B9A8E_t	unk_E	0xE	12	4	1	4	be	s32			access trace	25
-member	unk_803B9A8E_t	unk_16	0x16	16	4	11	4	be	s32			access trace	455
-member	unk_803B9A8E_t	unk_46	0x46	60	4	11	4	be	s32			access trace	415
-member	unk_803B9A8E_t	unk_76	0x76	104	4	11	4	be	s32			access trace	447
-member	unk_803B9A8E_t	unk_A6	0xA6	148	4	11	4	be	s32			access trace	415
 member	unk_803B9BB9_t	unk_0	0x0	0	1	1	1	be	u8			access trace	1
 member	unk_803B9BB9_t	unk_5	0x5	2	2	1	2	be	u16			access trace	1
 member	unk_803B9BB9_t	unk_19	0x19	4	2	52	12	be	u16			access trace	52
