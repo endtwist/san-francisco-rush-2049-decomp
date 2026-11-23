@@ -24,7 +24,6 @@
 #include "native/nat_render_glue.h"
 #include "native/nat_scene_emit.h"
 #include "native/loaders/nl_objs.h"
-#include "rom_calls.h"
 
 
 void ui_frame_draw(s32 arg0);
