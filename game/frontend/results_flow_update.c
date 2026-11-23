@@ -72,7 +72,7 @@ void pp_results_flow_update(void)
 
         pp_sync_entry_register(5, 1);
         blend = (f32)options.music_volume / 1.0e1f;
-        pp_snd_master_volume_queue(blend, unk_80124600, 1, 0);
+        pp_snd_master_volume_queue(blend, music_volume_fade_time, 1, 0);
     }
     memcpy(old_unlock_tracks, unlock_tracks, sizeof old_unlock_tracks);
     memcpy(old_unlock_cars, unlock_cars, sizeof old_unlock_cars);

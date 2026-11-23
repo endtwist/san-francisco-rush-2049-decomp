@@ -97,7 +97,7 @@ void pp_options_menu_setup(void)
     unk_80116DA0 = 0;
     if ((s32)gstate & 2080636926) {
         pp_view_frame_quads_create();
-        sp9C = unk_80116DAC;
+        sp9C = options_row_model_word;
         for (i = 0; i < 32; i++) {
             arr_8011650C_t *row = &arr_8011650C[i];
             if (row->handle == -1) {
@@ -118,18 +118,18 @@ void pp_options_menu_setup(void)
         pp_scene_node_tex_set((s16)arr_8011650C[28].handle, named_texture(options_tex_cursor), -1);
         pp_scene_node_tex_set((s16)arr_8011650C[29].handle, named_texture(options_tex_b1), -1);
         memcpy(arr_8011650C[29].mat, identity, sizeof identity);
-        temp_f20 = unk_80124238;
+        temp_f20 = options_arrow_tilt;
         mat3_tilt_x(temp_f20, (f32 (*)[3])(arr_8011650C[29].mat));
-        temp_f22 = unk_8012423C;
+        temp_f22 = options_arrow_y;
         arr_8011650C[29].pos[1] = temp_f22;
         arr_8011650C[29].pos[2] = 1.0e2f;
-        arr_8011650C[29].pos[0] = unk_80124240;
+        arr_8011650C[29].pos[0] = options_arrow_left_x;
         mat3_scale((const f32 (*)[3])arr_8011650C[29].mat, (f32 (*)[3])arr_8011650C[29].mat, 0.5f);
         memcpy(arr_8011650C[30].mat, identity, sizeof identity);
         mat3_tilt_x(temp_f20, (f32 (*)[3])(arr_8011650C[30].mat));
         arr_8011650C[30].pos[1] = temp_f22;
         arr_8011650C[30].pos[2] = 1.0e2f;
-        arr_8011650C[30].pos[0] = unk_80124244;
+        arr_8011650C[30].pos[0] = options_arrow_right_x;
         pp_scene_node_tex_set((s16)arr_8011650C[31].handle, named_texture(options_tex_button_title), -1);
         memcpy(arr_8011650C[31].mat, identity, sizeof identity);
         mat3_tilt_x(temp_f20, (f32 (*)[3])(arr_8011650C[31].mat));

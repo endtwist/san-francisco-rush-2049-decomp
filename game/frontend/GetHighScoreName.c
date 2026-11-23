@@ -1,21 +1,20 @@
 /*
  * GetHighScoreName — one player's high-score name entry.
  *
- * Reads the player's controller words (repeat 0x80149784, pressed 0x8015694C) to move through the letter grid and edit the name in the entry buffers (0x80143A50, 0x80144010, 0x801424F0, 0x80144C40), with the
+ * Reads the player's controller words (repeat, pressed) to move through the letter grid and edit the name in the entry buffers (entry_names, name_entry, name_entry_source, name_cursor), with the
  * usual sounds, and checks the name with FilterBadChars; the entry times out when the deadline passes. When it is accepted the name is added to the name table (name_table_find_or_add).
  *
  * ROM: 0x800F207C (1684 bytes)
  * Native: the player's controller record is players[player] (its repeat word at +0xC, its edge word at +4, its port the byte at +1); the grid cell is name_entry[player].cell (0 .. 53: nine
- * letters a row, six rows, the charset string name_entry_80117420.charset names; -1 end, -2 delete, -3 space), the cursor arr_80144C40[player], the name entry_names[player] (13 bytes: the
- * byte before the first character, read when the cursor is 0, is the last byte of the previous player's name, or for player 0 the byte arr_80143A4F); the accepted name's table index goes to
- * arr_801148D4[port] and arr_801424F0[player], and into the results of the rows the player won (rank_ids[records_group].id[row * 5 + place] where places[row].slot[place] is the player).
+ * letters a row, six rows, the charset string name_entry_80117420.charset names; -1 end, -2 delete, -3 space), the cursor name_cursor[player], the name entry_names[player] (13 bytes: the
+ * byte before the first character, read when the cursor is 0, is the last byte of the previous player's name, or for player 0 the byte entry_names_guard); the accepted name's table index goes to
+ * port_name_index[port] and name_entry_source[player], and into the results of the rows the player won (rank_ids[records_group].id[row * 5 + place] where places[row].slot[place] is the player).
  */
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
-s32 pp_viDeadlinePassed(void);
+#include "boot/boot_vi.h"
 void pp_menu_input_sound_updown(s32 arg0);
 void pp_menu_input_sound_leftright(s32 arg0);
 void pp_menu_input_sound_play(s32 arg0);
@@ -27,11 +26,11 @@ void pp_GetHighScoreName(s32 player);
 #define NAME_LEN 13
 #define CHARSET_LEN 54
 
-/* byte `idx` of the name of `player`: -1 is the byte before it (the last byte of the previous entry, for player 0 the byte arr_80143A4F) */
+/* byte `idx` of the name of `player`: -1 is the byte before it (the last byte of the previous entry, for player 0 the byte entry_names_guard) */
 static u8 name_byte(s32 player, s32 idx)
 {
     if (idx == -1)
-        return player == 0 ? arr_80143A4F[0] : NAT_AT(entry_names, player - 1).chars[NAME_LEN - 1];
+        return player == 0 ? entry_names_guard : NAT_AT(entry_names, player - 1).chars[NAME_LEN - 1];
     return NAT_AT(NAT_AT(entry_names, player).chars, idx);
 }
 
@@ -45,7 +44,7 @@ void pp_GetHighScoreName(s32 player)
 {
     PlayerRec *input = &NAT_AT(players, player);
     s16 *cell = &NAT_AT(name_entry, player).cell;
-    s16 *cursor = &NAT_AT(arr_80144C40, player);
+    s16 *cursor = &NAT_AT(name_cursor, player);
     u8 *name = NAT_AT(entry_names, player).chars;
     s32 row, place;
 
@@ -106,9 +105,9 @@ void pp_GetHighScoreName(s32 player)
         else
             *cell = (s16)(*cell + 1);
     }
-    if ((input->edge & 3) || pp_viDeadlinePassed()) {
+    if ((input->edge & 3) || viDeadlinePassed()) {
         pp_menu_input_sound_play(input->edge);
-        if ((input->edge & 1) || pp_viDeadlinePassed())
+        if ((input->edge & 1) || viDeadlinePassed())
             *cell = -1;
         if (*cell == -2) {
             if (*cursor > 0) {
@@ -125,12 +124,12 @@ void pp_GetHighScoreName(s32 player)
             pp_FilterBadChars(name);
             NAT_AT(new_aux, player).flag = 0;
             idx = (s16)pp_name_table_find_or_add(name);
-            NAT_AT(arr_801148D4, input->port) = idx;
-            NAT_AT(arr_801424F0, player) = idx;
+            NAT_AT(port_name_index, input->port) = idx;
+            NAT_AT(name_entry_source, player) = idx;
             for (row = 0; row < 3; row++) {
                 for (place = 0; place < 5; place++) {
                     if (NAT_AT(places, row).slot[place] == player)
-                        NAT_AT(rank_ids, results_80142528.records_group).id[row * 5 + place] = NAT_AT(arr_801424F0, player);
+                        NAT_AT(rank_ids, results_80142528.records_group).id[row * 5 + place] = NAT_AT(name_entry_source, player);
                 }
             }
         } else if (*cursor < 12 && (*cell != -3 || *cursor > 0)) {

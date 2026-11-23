@@ -5,7 +5,7 @@
  * unmapped code returns +7; otherwise the width comes from the character's glyph record (12 bytes each).
  *
  * ROM: 0x800BDDFC (180 bytes)
- * Native: the font metrics are the loader's NlFontMetrics reached through text.bank, a pointer of the model (native/nat_font.h); the refresh helper of the original is nat_text_font_tables_refresh without its force branch (every caller passes 0); a glyph index past the 255 records a table can hold is a fault.
+ * Native: the font metrics are the loader's NlFontMetrics reached through text.bank, a pointer of the model (native/nat_font.h); the refresh helper of the original is nat_text_font_tables_refresh without its force branch (every caller passes 0); the glyph record is read through text.glyphs as the original does (the refresh installs it); an index past the 256 records of a decoded font is the only fault.
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -15,11 +15,13 @@
 
 s32 pp_font_char_width(u16 id);
 
-/* The width of one character in the current font. The font metrics come from nat_text_font_tables_refresh (native/nat_font.h); a glyph index
- * past the 255 records a table can hold is a fault (the original read past the glyph table). */
+/* The width of one character in the current font. The font metrics come from nat_text_font_tables_refresh (native/nat_font.h); the glyph
+ * record is text.glyphs[index] (the table the refresh installs, 12 bytes a record). A font decodes to 256 records, the most its count byte can
+ * name, and every index the table maps is below its count, so only a stale index past the 256 records is a fault. */
 s32 pp_font_char_width(u16 id)
 {
     NlFontMetrics *bank;
+    const NlFontGlyph *glyph;
     s16 index;
 
     nat_text_font_tables_refresh();
@@ -37,10 +39,11 @@ s32 pp_font_char_width(u16 id)
     if (index < 0) {
         return bank->hdr.space_width;
     }
-    if (index >= 255) {
-        pp_fault("font_char_width: glyph index past the 255 glyph records", (u32)index);
+    if (index >= 256) {
+        pp_fault("font_char_width: glyph index past the 256 glyph records", (u32)index);
     }
-    return bank->glyph[index].b8 - bank->glyph[index].b6 + 1;
+    glyph = &text.glyphs[index];
+    return glyph->b8 - glyph->b6 + 1;
 }
 
 PPRet pp_thunk_font_char_width(const PPArg *a)

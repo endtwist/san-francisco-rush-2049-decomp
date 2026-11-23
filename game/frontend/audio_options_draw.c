@@ -27,7 +27,7 @@ s32 pp_text_font_set(s32 selection);
 void pp_text_color_set(s32 mode);
 void pp_text_depth_set(f32 value);
 s16 pp_text_line_height(void);
-void (screen_fade_set)(f32 amount);
+void screen_fade_set(f32 amount);
 
 void pp_text_draw(s16 x, s16 y, const u8 *object);
 s32 pp_text_width(const u8 *str, s16 maxlen);
@@ -129,7 +129,7 @@ s32 pp_audio_options_draw(Blit *blt)
         pp_text_draw((s16)xv, (s16)yy, buf);
         y += pp_text_line_height();
     }
-    (screen_fade_set)(-1.0f);
+    screen_fade_set(-1.0f);
     text_80118E28.shadow_color_a = text_801146BC.menu_shadow_a;
     text_80118E28.shadow_color_b = text_801146BC.menu_shadow_b;
     pp_text_depth_set(-1.0f);

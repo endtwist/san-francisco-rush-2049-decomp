@@ -28,6 +28,7 @@
 #include "fe10_pt_text.h"
 #include "native/nat_profile_blk.h"
 #include "native/profile_types.h"
+#undef title_pos_calc   /* rom_calls.h (through fe10_pt_text.h) wraps it in a registry call: the native function is called directly */
 
 void pp_ui_box_move_record(const arr_80116DE4_t *box, s32 x1, s32 y1, s32 x2, s32 y2);   /* frontend/ui_box_move.c */
 s32 pp_fe_records_page(const Blit *task);
@@ -44,26 +45,17 @@ void pp_fe_records_p10(void);
 void pp_fe_records_p11(void);
 void pp_fe_records_p12(void);
 u8 *pp_text_strcpy(u8 *destination, const u8 *source);
-void (title_pos_calc)(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *xy);
-void (screen_dim_curve_set)(f32 value);
-void (screen_fade_set)(f32 amount);
-s16 (text_wrap_line_count)(s16 width, const u8 *string);
+void title_pos_calc(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *xy);
+void screen_dim_curve_set(f32 value);
+void screen_fade_set(f32 amount);
+s16 text_wrap_line_count(s16 width, const u8 *string);
 void pp_unl_recompute(const ProfileOwner *const owners[4]);
 
 /* readable names of overlay words the model still carries under their address names */
 #define records_page page_3BA804         /* 0: the list of notes, 1: the record pages */
 #define frame_group records_box         /* handle of the box group that frames the page text */
 #define circuit_page records_arena        /* the selected circuit record */
-#define last_time unk_803BA90C           /* the last time fe_records_time formatted */
-#define slide_hidden_max unk_803B98B0    /* a row whose phase is inside (slide_hidden_min, slide_hidden_max) is off screen */
-#define slide_hidden_min unk_803B98B4
-#define slide_select_phase unk_803B98AC  /* phase below which a row is drawn in the normal colour */
-#define page_hidden_min unk_803B9980     /* the same three thresholds for the heading rows of the record pages */
-#define page_hidden_max unk_803B9984
-#define page_select_phase unk_803B9988
 #define depth_scale_divisor records_view_depth /* the divisor of the slide shift (the depth range of the screen) */
-#define dialog_width unk_803B8AD0        /* the dialog text box of the list page: width and height */
-#define dialog_height unk_803B8AD2
 
 #define ROW_TIME_SMALL 2                 /* font of a formatted time */
 #define NAME_ROWS 11
@@ -84,7 +76,7 @@ static void shadow(void)
 /* title_pos_calc (0, node, the screen's matrix, 0, out): the position of a node projected on the screen */
 static void proj(const f32 *node, s16 out[2])
 {
-    (title_pos_calc)(0, node, NAT_AT(views, 0).rot_0, NULL, out);
+    title_pos_calc(0, node, NAT_AT(views, 0).rot_0, NULL, out);
 }
 
 /* IDO u32 -> f32: cvt.s.w, + 2^32 when negative */
@@ -189,7 +181,7 @@ void pp_fe_records_time(u8 *buf, f32 f)
         pp_text_strcpy(buf, rom_text(0x803B8BF4u));
         return;
     }
-    last_time = f;
+    records_last_time = f;
     minutes = float_to_u32(f / 60.0f) % 100u;
     seconds = float_to_u32(f) % 60u;
     millis = float_to_u32(f * 1000.0f) % 1000u;
@@ -456,14 +448,14 @@ static void list_box(s32 x, s32 *py, u32 fmt, u32 alt, s32 extra, int second)
     } else {
         message = lang_string(alt);
     }
-    lines = (s16)(text_wrap_line_count)(dialog_width, message);
+    lines = (s16)text_wrap_line_count(records_dialog_width, message);
     height = (u32)line_h() * (u32)(lines + extra);
-    half = dialog_width / 2;
+    half = records_dialog_width / 2;
     below = height + (u32)*py + 4;
     frame_box((x - half) - 4, *py - 4, (half + x) + 4, below);
     colour(1);
     mode(1, 3);
-    pp_text_draw_wrapped((s16)x, (s16)*py, dialog_width, dialog_height, -1, 0, (u8 *)message);
+    pp_text_draw_wrapped((s16)x, (s16)*py, records_dialog_width, records_dialog_height, -1, 0, (u8 *)message);
     mode(0, 3);
     if (!second) {
         /* the first box: YES / NO under it */
@@ -471,7 +463,7 @@ static void list_box(s32 x, s32 *py, u32 fmt, u32 alt, s32 extra, int second)
         s32 ys;
         s32 lx;
 
-        lines = (s16)(text_wrap_line_count)(dialog_width, message);
+        lines = (s16)text_wrap_line_count(records_dialog_width, message);
         height = (u32)line_h() * (u32)(lines + 1);
         *py += (s32)height;
         answer = label(0x30, 0);
@@ -549,9 +541,9 @@ void pp_fe_records_list(void)
     const u8 *s1;
     const f32 f30 = 25.0f;
     const f32 f28 = 45.0f;
-    const f32 select_phase = slide_select_phase;
-    const f32 hidden_max = slide_hidden_max;
-    const f32 hidden_min = slide_hidden_min;
+    const f32 select_phase = records_slide_select_phase;
+    const f32 hidden_max = records_slide_hidden_max;
+    const f32 hidden_min = records_slide_hidden_min;
     s32 s5 = 0;
     s32 xv;
     u32 row;
@@ -561,7 +553,7 @@ void pp_fe_records_list(void)
     depth = NAT_AT(records_rows, 17).pos[2];
     x = xy[0];
     y = xy[1];
-    (screen_dim_curve_set)(depth - 10.0f);
+    screen_dim_curve_set(depth - 10.0f);
     colour(1);
     font(0xD);
     colour(1);
@@ -583,7 +575,7 @@ void pp_fe_records_list(void)
         f32 phase;
 
         frame_box(-0x14, 0, -0xA, 0xA);
-        (screen_dim_curve_set)(obj->pos[2] - 10.0f);
+        screen_dim_curve_set(obj->pos[2] - 10.0f);
         proj(obj->pos, xy);
         if (obj->kind == 0xB)
             s5 = xy[0];
@@ -606,7 +598,7 @@ void pp_fe_records_list(void)
                 u8 fade = NAT_AT(records_rows, 13).alpha;
 
                 if (fade != 0) {
-                    (screen_fade_set)(u2f(fade));
+                    screen_fade_set(u2f(fade));
                     if (NAT_AT(records_rows, 13).angle < select_phase) {
                         shadow();
                         colour(1);
@@ -626,7 +618,7 @@ void pp_fe_records_list(void)
             continue;
         if (obj->alpha == 0)
             continue;
-        (screen_fade_set)(u2f(obj->alpha));
+        screen_fade_set(u2f(obj->alpha));
         if (obj->angle < select_phase) {
             shadow();
             colour(1);
@@ -744,7 +736,7 @@ s32 pp_fe_records_page(const Blit *task)
     depth = NAT_AT(records_rows, 17).pos[2];
     x = xy[0];
     y = xy[1];
-    (screen_dim_curve_set)(depth - 10.0f);
+    screen_dim_curve_set(depth - 10.0f);
     colour(1);
     font(0xD);
     colour(1);
@@ -762,19 +754,19 @@ s32 pp_fe_records_page(const Blit *task)
         s32 vx;
         s32 ys;
 
-        if (page_hidden_min < obj->angle && obj->angle < page_hidden_max)
+        if (records_page_hidden_min < obj->angle && obj->angle < records_page_hidden_max)
             continue;
         if (obj->alpha == 0)
             continue;
-        (screen_fade_set)(u2f(obj->alpha));
-        if (obj->angle < page_select_phase) {
+        screen_fade_set(u2f(obj->alpha));
+        if (obj->angle < records_page_select_phase) {
             shadow();
             colour(1);
         } else {
             shadow();
             colour(0x16);
         }
-        (screen_dim_curve_set)(obj->pos[2] - 10.0f);
+        screen_dim_curve_set(obj->pos[2] - 10.0f);
         proj(obj->pos, xy);
         lx = pg_scale(35.0f, xy[0]);
         ys = xy[1];
@@ -814,7 +806,7 @@ s32 pp_fe_records_page(const Blit *task)
         }
     }
     mode(0, 3);
-    (screen_fade_set)(-1.0f);
+    screen_fade_set(-1.0f);
     pp_text_depth_set(0.0f);
     page = NAT_AT(fe_ovl_pak_screen, kind).port_status;
     switch (page) {

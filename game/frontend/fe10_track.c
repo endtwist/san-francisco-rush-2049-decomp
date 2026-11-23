@@ -445,7 +445,7 @@ void fe_track_screen(void)
             if (f)
                 f = cursor_row_kind() == 0x14;
         }
-        unk_803BA908 = (u8)f;
+        track_arrow_selected = (u8)f;
         if (track_list_venue != venue) {
             track_select_target_venue = (u32)venue;
             track_list_venue = (s16)venue;

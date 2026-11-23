@@ -106,16 +106,17 @@ static ResultsRow *board_row(s32 p, s32 k) { return &NAT_AT(results_rows, NAT_ID
 static f32 (*mat(ResultsRow *row))[3] { return (f32 (*)[3])row->mat; }
 static s8 last_slot(void) { return (s8)(lang.unk_0_0 - 1); }
 
-static void node_tex_set(const ResultsRow *row, const void *texture)
+static void node_tex_set(const ResultsRow *row, NlTexture *texture)
 {
-    pp_scene_node_tex_set((s16)row->handle, (NlTexture *)texture, -1);
+    pp_scene_node_tex_set((s16)row->handle, texture, -1);
 }
 
-static void *find_texture(const char *name)
+/* the texture a resource name names, in the current language's bank */
+static NlTexture *find_texture(const char *name)
 {
     s16 id;
 
-    return pp_MBOX_FindTexture_Err(name, &id, 0, last_slot(), 1);
+    return (NlTexture *)pp_MBOX_FindTexture_Err(name, &id, 0, last_slot(), 1);
 }
 
 /* the profile slot a player's bindings come from: its own, else the default slot of its port */
@@ -544,7 +545,7 @@ void fe_mainui_board(s32 player)
     for (k = 0; k != COLUMNS; k++) {
         ResultsRow *e = board_row(p, k);
         int lit = 1, vis = 1;
-        void *texture;
+        NlTexture *texture;
         f32 f16;
         s32 s3 = k;
         u32 obj;
@@ -807,9 +808,9 @@ static PPRet t_close(const PPArg *a)
     fe_mainui_close();
     return r;
 }
-static const PPPortInfo mu_800D91A0 = { "fe_mainui_frame", 0x800D91A0u, "", 'v', 32, t_frame, 'h' };
-static const PPPortInfo mu_800D816C = { "fe_mainui_board", 0x800D816Cu, "i", 'v', 32, t_board, 'h' };
-static const PPPortInfo mu_800D8C58 = { "fe_mainui_setup", 0x800D8C58u, "i", 'v', 32, t_setup, 'h' };
-static const PPPortInfo mu_800D7D40 = { "fe_mainui_clear", 0x800D7D40u, "i", 'v', 32, t_clear, 'h' };
-static const PPPortInfo mu_800D7DC4 = { "fe_mainui_close", 0x800D7DC4u, "", 'v', 32, t_close, 'h' };
-const PPPortInfo *const fe10_mainui_entries[] = { &mu_800D91A0, &mu_800D816C, &mu_800D8C58, &mu_800D7D40, &mu_800D7DC4, NULL };
+static const PPPortInfo fe_mainui_frame_port = { "fe_mainui_frame", 0x800D91A0u, "", 'v', 32, t_frame, 'h' };
+static const PPPortInfo fe_mainui_board_port = { "fe_mainui_board", 0x800D816Cu, "i", 'v', 32, t_board, 'h' };
+static const PPPortInfo fe_mainui_setup_port = { "fe_mainui_setup", 0x800D8C58u, "i", 'v', 32, t_setup, 'h' };
+static const PPPortInfo fe_mainui_clear_port = { "fe_mainui_clear", 0x800D7D40u, "i", 'v', 32, t_clear, 'h' };
+static const PPPortInfo fe_mainui_close_port = { "fe_mainui_close", 0x800D7DC4u, "", 'v', 32, t_close, 'h' };
+const PPPortInfo *const fe10_mainui_entries[] = { &fe_mainui_frame_port, &fe_mainui_board_port, &fe_mainui_setup_port, &fe_mainui_clear_port, &fe_mainui_close_port, NULL };

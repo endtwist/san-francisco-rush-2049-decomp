@@ -34,7 +34,7 @@
 #undef screen_fade_set
 
 /* callee ports: the native functions of their files, called directly */
-void (title_pos_calc)(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *xy);
+void title_pos_calc(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *xy);
 void screen_fade_set(f32 amount);
 void screen_dim_curve_set(f32 value);
 s16 text_wrap_line_count(s16 width, const u8 *text);
@@ -1075,5 +1075,5 @@ static const PPPortInfo e_players = { "fe_md_players_draw", 0x803A9EECu, "i", 'i
 static const PPPortInfo e_panel = { "fe_md_panel", 0x803A7B58u, "i", 'v', 32, t_panel, 'A' };
 static const PPPortInfo e_wait = { "fe_md_wait", 0x803A87D4u, "i", 'v', 32, t_wait, 'A' };
 static const PPPortInfo e_name = { "fe_md_name", 0x803A8B74u, "", 'v', 32, t_name, 'A' };
-static const PPPortInfo e_9088 = { "fe_md_9088", 0x803A9088u, "i", 'v', 32, t_9088, 'A' };
-const PPPortInfo *const fe10_menudraw_entries[] = { &e_cheats, &e_mode, &e_players, &e_panel, &e_wait, &e_name, &e_9088, NULL };
+static const PPPortInfo fe_md_9088_port = { "fe_md_9088", 0x803A9088u, "i", 'v', 32, t_9088, 'A' };
+const PPPortInfo *const fe10_menudraw_entries[] = { &e_cheats, &e_mode, &e_players, &e_panel, &e_wait, &e_name, &fe_md_9088_port, NULL };
