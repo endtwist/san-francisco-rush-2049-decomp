@@ -50,7 +50,7 @@ root	__osPiInitialized		0x8002C4A0	0	4	1	4	be	u32				2
 root	__osSiInitialized		0x8002C4B0	0	4	1	4	be	u32				2
 root	__osContLastChannel		0x8002C4C0	0	4	1	4	be	s32				2
 root	vi_default_modes		0x8002C4E0	0	80	3	80	be	struct	OSViMode			
-root	arr_8002C5D0		0x8002C5D0	0	2	6	2	be	u16				1
+root	sample_cache_lines_per_voice		0x8002C5D0	0	2	6	2	be	u16				1000000
 root	hw_8002C5DC		0x8002C5DC	0	4	1	4	be	struct	hw_8002C5DC_t			
 root	snd_engine		0x8002C630	0	1	1	1	be	struct	snd_engine_t			
 root	snd_pitch_ratio		0x8002C640	0	4	385	4	be	f32				1000000
@@ -68,13 +68,13 @@ root	gPerspFov		0x8002D6C0	0	8	1	8	be	f64				1
 root	gPerspAspect		0x8002D6C8	0	8	1	8	be	f64				1
 root	gOrthoScale		0x8002D7F0	0	8	1	8	be	f64				1
 root	gNaNf		0x8002D880	0	4	1	4	be	f32				1
-root	arr_8002D890		0x8002D890	0	1	20	1	be	s8				1
-root	arr_8002D8A4		0x8002D8A4	0	1	20	1	be	s8				1
-root	unk_8002D8B8		0x8002D8B8	0	4	1	4	be	f32				1
-root	unk_8002D8BC		0x8002D8BC	0	4	1	4	be	f32				1
-root	unk_8002D8C0		0x8002D8C0	0	4	1	4	be	f32				1
-root	unk_8002D8C4		0x8002D8C4	0	4	1	4	be	f32				1
-root	unk_8002D8C8		0x8002D8C8	0	4	1	4	be	f32				1
+root	audio_text_probe		0x8002D890	0	1	20	1	be	s8				1000000
+root	audio_text		0x8002D8A4	0	1	20	1	be	s8				1000000
+root	sfd_scale_50hz		0x8002D8B8	0	4	1	4	be	f32				1000000
+root	sfd_scale_25hz		0x8002D8BC	0	4	1	4	be	f32				1000000
+root	dma_scale_50hz		0x8002D8C0	0	4	1	4	be	f32				1000000
+root	dma_scale_25hz		0x8002D8C4	0	4	1	4	be	f32				1000000
+root	dma_size_scale		0x8002D8C8	0	4	1	4	be	f32				1000000
 root	unk_8002D904		0x8002D904	0	4	1	4	be	f32				1
 root	unk_8002D908		0x8002D908	0	4	1	4	be	f32				1
 root	unk_8002D90C		0x8002D90C	0	4	1	4	be	f32				1
@@ -348,9 +348,9 @@ root	arr_80037FA8		0x80037FA8	0	12	7	12	be	struct	arr_80037FA8_t
 root	snd_hook_0		0x80038000	0	4	1	4	be	u32				1000000
 root	snd_hook_1		0x80038004	0	4	1	4	be	u32				1000000
 root	hw		0x80038008	0	860	1	860	be	struct	hw_t			
-root	nrec		0x80038028	0	2	1	2	be	u16				14
-root	recs		0x8003802C	0	4	1	4	be	ptr				10
-root	counter		0x80038038	0	4	1	4	be	u32				5
+root	pi_request_count		0x80038028	0	2	1	2	be	u16				1000000
+root	pi_requests		0x8003802C	0	4	1	4	be	ptr				1000000
+root	dcache_hint_counter		0x80038038	0	4	1	4	be	u32				1000000
 root	handle		0x8003803C	0	4	1	4	be	u32				5
 root	unk_80038040		0x80038040	0	64	1	64	be	struct	unk_80038040_t			
 root	unk_80038130		0x80038130	0	64	1	64	be	struct	unk_80038130_t			
@@ -359,7 +359,7 @@ root	unk_800381F8		0x800381F8	0	40	1	40	be	struct	unk_800381F8_t
 root	unk_80038220		0x80038220	0	1	1	1	be	u8				1
 root	arr_80038224		0x80038224	0	4	1	4	be	u32				1
 root	ai_buffers		0x80038228	0	4	24	4	be	struct	ai_buffers_t			
-root	unk_800382AC		0x800382AC	0	4	1	4	be	u32				7
+root	dma_work_size		0x800382AC	0	4	1	4	be	u32				1000000
 root	unk_800382B0		0x800382B0	0	28	1	28	be	struct	unk_800382B0_t			
 root	unk_800382F4		0x800382F4	0	4	1	4	be	u32				1
 root	unk_800382F8		0x800382F8	0	4	1	4	be	u32				1
@@ -373,16 +373,16 @@ root	unk_80038314		0x80038314	0	4	1	4	be	u32				1
 root	unk_80038318		0x80038318	0	108	1	108	be	struct	unk_80038318_t			
 root	unk_80038328		0x80038328	0	4	1	4	be	u32				1
 root	unk_8003832C		0x8003832C	0	4	1	4	be	u32				1
-root	unk_80038338		0x80038338	0	4	1	4	be	ptr				11
-root	unk_8003833C		0x8003833C	0	4	1	4	be	u32				5
-root	unk_80038340		0x80038340	0	4	1	4	be	u32				1
-root	active		0x80038344	0	4	1	4	be	ptr				6
-root	freel		0x80038348	0	4	1	4	be	ptr				3
-root	unk_8003834C		0x8003834C	0	4	1	4	be	u32				5
-root	unk_80038350		0x80038350	0	4	1	4	be	ptr				11
-root	tail		0x80038354	0	4	1	4	be	ptr				7
-root	head_038358		0x80038358	0	4	1	4	be	ptr				14
-root	unk_8003835C		0x8003835C	0	4	1	4	be	ptr				6
+root	codebook_nodes		0x80038338	0	4	1	4	be	ptr				1000000
+root	codebook_buffers		0x8003833C	0	4	1	4	be	u32				1000000
+root	codebook_cache_handle		0x80038340	0	4	1	4	be	u32				1000000
+root	codebook_active		0x80038344	0	4	1	4	be	ptr				1000000
+root	codebook_free		0x80038348	0	4	1	4	be	ptr				1000000
+root	sample_cache_buffers		0x8003834C	0	4	1	4	be	u32				1000000
+root	sample_cache_lines		0x80038350	0	4	1	4	be	ptr				1000000
+root	sample_cache_oldest		0x80038354	0	4	1	4	be	ptr				1000000
+root	sample_cache_newest		0x80038358	0	4	1	4	be	ptr				1000000
+root	sample_cache_free		0x8003835C	0	4	1	4	be	ptr				1000000
 root	snd_group_stack		0x80038390	0	2	1	2	be	struct	snd_group_stack_t			
 root	arr_80038394		0x80038394	0	4	1	4	be	u32				1
 root	snd_group_slots		0x80038398	0	4	130	4	be	struct	SndGroupSlot			
@@ -414,16 +414,13 @@ root	seq_contexts		0x80043EB8	0	4088	8	4088	be	struct	SequenceContext
 root	seq		0x8004BE78	0	16	1	16	be	struct	seq_t			
 root	ticks_04BE90		0x8004BE90	0	4	1	4	be	u32				12
 root	voice_pool_8004BE94		0x8004BE94	0	1	1	1	be	struct	voice_pool_8004BE94_t			
-root	arr_8004BE98		0x8004BE98	0	2	16	2	be	struct	arr_8004BE98_t			
+root	synth_global_variables		0x8004BE98	0	2	16	2	be	s16				1000000
 root	synth_voice_table		0x8004BEB8	0	416	32	416	be	struct	VoiceState			
-root	arr_8004F2B8		0x8004F2B8	0	1	64	1	be	u8				2
+root	track_volume_scale		0x8004F2B8	0	1	64	1	be	u8				1000000
 root	synth		0x8004F2F8	0	1300	1	1300	be	struct	synth_t			
 root	synth_channels		0x8004F300	0	40	32	40	be	struct	ChannelState			
 root	unk_8004F804		0x8004F804	0	4	1	4	be	u32				1
-root	unk_8004F810		0x8004F810	0	4	1	4	be	u32				1
-root	unk_8004F814		0x8004F814	0	1	1	1	be	u8				1
-root	unk_8004F815		0x8004F815	0	1	1	1	be	u8				1
-root	unk_8004F916		0x8004F916	0	1	19	1	be	s8				418
+root	audio_configuration		0x8004F810	0	284	1	284	be	struct	AudioConfiguration			
 root	snd_engine_8004FA18		0x8004FA18	0	1	1	1	be	struct	snd_engine_8004FA18_t			
 root	voice_pool		0x8004FA19	0	2731	1	2731	be	struct	voice_pool_t			
 root	synth_tick_rate		0x8004FA20	0	4	9	4	be	struct	synth_tick_rate_t			
@@ -434,7 +431,7 @@ root	arr_8004FF28		0x8004FF28	0	28	32	28	be	struct	arr_8004FF28_t
 root	arr_800502B0		0x800502B0	0	12	32	12	be	struct	arr_800502B0_t			
 root	arr_8005043D		0x8005043D	0	1	1	4	be	u8				2
 root	voice_free_links		0x80050440	0	4	32	4	be	struct	ChannelLink			
-root	arr_800504C8		0x800504C8	0	4	32	4	be	struct	arr_800504C8_t			
+root	voice_priority_links		0x800504C8	0	4	32	4	be	struct	VoicePriorityLink			
 root	voice_channel_head		0x80050548	0	1	256	1	be	struct	voice_channel_head_t			
 root	arr_80050648		0x80050648	0	4	256	4	be	struct	arr_80050648_t			
 root	voice_group_list		0x80050A48	0	2	1	2	be	struct	voice_group_list_t			
@@ -1520,7 +1517,7 @@ root	snd_buffers		0x8011025C	0	20	1	20	be	struct	snd_buffers_t
 root	events		0x80110270	0	4	1	4	be	struct	events_t			
 root	unk_80110274		0x80110274	0	1	1	1	be	s8				2
 root	snd_stats		0x80110278	0	12	1	12	be	struct	snd_stats_t			
-root	snd_voices_80110288		0x80110288	0	8	1	8	be	struct	snd_voices_80110288_t			
+root	voice_handle_state		0x80110288	0	8	1	8	be	struct	VoiceHandleState			
 root	audio_options_res_names		0x80110290	0	4	9	4	be	struct	audio_options_res_names_t			
 root	arr_801102B4		0x801102B4	0	64	8	64	be	struct	arr_801102B4_t			
 root	audio_options_rows		0x801102B4	0	64	12	64	be	struct	audio_options_rows_t			
@@ -2505,8 +2502,7 @@ root	cheats_80143F1C		0x80143F1C	0	1	1	1	be	struct	cheats_80143F1C_t
 root	standings_text		0x80143F20	0	10	5	10	be	struct	StandingsText			
 root	arr_80143F53		0x80143F53	0	1	1	1	be	s8				16
 root	slots_80143F54_s1		0x80143F54	0	1	4	1	be	struct	slots_80143F54_s1_t			
-root	unk_80143F58		0x80143F58	0	8	1	8	be	struct	unk_80143F58_t			
-root	snd_priority_tree_80143F60		0x80143F60	0	4	1	4	be	struct	snd_priority_tree_80143F60_t			
+root	priority_tree		0x80143F58	0	12	1	12	be	struct	SndPriorityTree			
 root	texdef_ref		0x80143F68	0	4	24	4	be	struct	TexDefRef			
 root	level_obj_pool		0x80143FC8	0	24	1	24	be	struct	LevelObjPool			
 root	standings_names		0x80143FE0	0	4	5	4	be	struct	StandingsName			
@@ -2586,17 +2582,9 @@ root	unk_801497EC		0x801497EC	0	4	1	4	be	s32				1
 root	frame_dl_start		0x801497F4	0	4	1	4	be	ptr				1000000
 root	g_polys		0x801497F8	0	4	1	4	be	ptr				19
 root	venue_whdr		0x801497FC	0	4	1	4	be	ptr				3
-root	unk_80149808		0x80149808	0	1	1	1	be	u8				1
-root	unk_80149809		0x80149809	0	1	1	1	be	u8				1
-root	unk_8014980C		0x8014980C	0	4	1	4	be	u32				1
-root	event_free_list		0x80149810	0	4	1	4	be	struct	event_free_list_t			
-root	unk_80149814		0x80149814	0	4	1	4	be	u32				1
+root	event_free_list		0x80149808	0	16	1	16	be	struct	EventList			
 root	venue_whdr_entries		0x80149818	0	4	1	4	be	ptr				1000000
-root	unk_80149860		0x80149860	0	1	1	1	be	u8				1
-root	unk_80149861		0x80149861	0	1	1	1	be	u8				1
-root	unk_80149864		0x80149864	0	4	1	4	be	u32				1
-root	event_list		0x80149868	0	4	1	4	be	struct	event_list_t			
-root	unk_8014986C		0x8014986C	0	4	1	4	be	u32				1
+root	event_list		0x80149860	0	16	1	16	be	struct	EventList			
 root	view_rect_full		0x80149870	0	8	1	8	be	struct	Rect16			
 root	lap_times		0x80149A78	0	32	4	32	be	struct	lap_times_t			
 root	pad_calib		0x80149AF8	0	2	4	2	be	struct	PadCalib			
@@ -2790,9 +2778,9 @@ root	circuit_stats		0x80151618	0	28	4	28	be	struct	CircuitStat
 root	unk_80151688		0x80151688	0	4	1	4	be	s32				6
 root	arr_8015168C		0x8015168C	0	60	1	60	be	struct	arr_8015168C_t			
 root	rank_ids		0x80151690	0	60	12	60	be	struct	RankIds			
-root	unk_80151960		0x80151960	0	1	1	1	be	u8				2
+root	music_disabled		0x80151960	0	1	1	1	be	u8				1000000
 root	name_table		0x80151968	0	13	20	13	be	struct	HighName			
-root	music_80151A6C		0x80151A6C	0	108	1	108	be	struct	music_80151A6C_t			
+root	music_state		0x80151A6C	0	108	1	108	be	struct	MusicState			
 root	unk_80151A70		0x80151A70	0	4	1	4	be	ptr				1000000
 root	arr_80151A78		0x80151A78	0	2	20	2	be	u16				8
 root	fog		0x80151AA0	0	4	1	4	be	struct	fog_t			
@@ -2800,7 +2788,7 @@ root	obj_pool		0x80151AA8	0	24	1	24	be	struct	ObjPool
 root	places		0x80151AC0	0	5	3	5	be	struct	PlaceRow			
 root	nplayers		0x80151AD0	0	2	1	2	be	s16				244
 root	mirror_a		0x80151AD8	0	1	1	1	be	s8				10
-root	unk_80151ADC		0x80151ADC	0	4	1	4	be	u32				2
+root	music_song_data		0x80151ADC	0	4	1	4	be	u32				1000000
 root	unk_80151AE0		0x80151AE0	0	4	1	4	be	s32				3
 root	arr_80151AE8		0x80151AE8	0	8	64	8	be	struct	arr_80151AE8_t			
 root	cp_hdr		0x80151CE8	0	10	1	10	be	struct	cp_hdr_t			
@@ -2824,7 +2812,7 @@ root	unk_801521FC		0x801521FC	0	4	1	4	be	u32				2
 root	prev_pos		0x80152218	0	12	6	12	be	struct	prev_pos_t			
 root	zlib_dist_code		0x80152260	0	1	512	1	be	struct	zlib_dist_code_t			
 root	g_polylists		0x80152460	0	4	1	4	be	u32				7
-root	unk_80152464		0x80152464	0	4	1	4	be	u32				2
+root	audio_groups_data		0x80152464	0	4	1	4	be	u32				1000000
 root	zlib_length_code		0x80152468	0	1	256	1	be	struct	zlib_length_code_t			
 root	g_vidx		0x80152568	0	4	1	4	be	u32				5
 root	team_kills		0x8015256C	0	1	4	1	be	struct	team_kills_t			
@@ -2835,12 +2823,12 @@ root	movcoll_items		0x801525EC	0	4	1	4	be	ptr				1000000
 root	running		0x801525F0	0	2	1	2	be	s16				9
 root	elimination_timer		0x801525F4	0	5	1	5	be	struct	elimination_timer_t			
 root	wheel_contact_count		0x801525F8	0	1	4	1	be	s8				1000000
-root	audio_801525FC		0x801525FC	0	4	1	4	be	struct	audio_801525FC_t			
+root	sample_bank_rom_offset		0x801525FC	0	4	1	4	be	u32				1000000
 root	arr_80152600		0x80152600	0	4	30	4	be	s32				5
 root	video_options_80152678		0x80152678	0	4	1	4	be	struct	video_options_80152678_t			
 root	movcoll_item_count		0x8015267C	0	8	1	8	be	struct	movcoll_item_count_t			
 root	wheel_contact_avg		0x80152680	0	4	4	4	be	f32				1000000
-root	unk_80152690		0x80152690	0	4	1	4	be	u32				2
+root	audio_records_data		0x80152690	0	4	1	4	be	u32				1000000
 root	arr_80152694		0x80152694	0	4	1	4	be	u32				1
 root	ghost_binds		0x80152698	0	4	4	4	be	struct	GhostBind			
 root	vec		0x801526A8	0	12	4	12	be	struct	vec_t			
@@ -2884,9 +2872,7 @@ root	unk_80153E80		0x80153E80	0	4	1	4	be	u32				4
 root	ai_sched_row		0x80153E84	0	2	1	2	be	s16				9
 root	slots		0x80153E88	0	8	14	8	be	struct	SlotStatus			
 root	arr_80153EF8		0x80153EF8	0	4	4	4	be	u32				1
-root	unk_80153F10		0x80153F10	0	6	1	6	be	struct	unk_80153F10_t			
-root	unk_80153F12		0x80153F12	0	2	1	2	be	u16				2
-root	unk_80153F18		0x80153F18	0	4	1	4	be	ptr				4
+root	pi_list		0x80153F10	0	16	1	16	be	struct	PiList			
 root	unk_80153F1C		0x80153F1C	0	4	1	4	be	u32				3
 root	track_blob		0x80153F20	0	4	1	4	be	u32				4
 root	ai_sched_col		0x80153F24	0	2	1	2	be	s16				6
@@ -13237,9 +13223,9 @@ member	sfx_enable_t	unk_0	0x0	0	1	1	1	be	s8			ours race/race.h:58 (RACE_G_SFX_EN
 member	snd_manager_t	running	0x0	0	1	1	1	be	s8			N4b.tsv	5
 member	snd_manager_t	voices_running	0x48	1	1	1	1	be	s8			N4b.tsv	3
 member	snd_manager_80146200_t	voice_limit	0x0	0	4	1	4	be	s32			N4b.tsv	4
-member	snd_sources_t	table	0x0	0	4	1	4	be	u32			N4b.tsv	25
-member	snd_sources_t	capacity	0x20	4	4	1	4	be	s32			N4b.tsv	8
-member	snd_priority_tree_t	nodes	0x0	0	4	1	4	be	u32			N4b.tsv	4
+member	snd_sources_t	table	0x0	0	4	1	4	be	ptr	heap_800992AC_5440		N4b.tsv	25
+member	snd_sources_t	capacity	0x20	8	4	1	4	be	s32			N4b.tsv	8
+member	snd_priority_tree_t	nodes	0x0	0	4	1	4	be	ptr	heap_800992AC_960		N4b.tsv	4
 member	snd_priority_tree_80143F60_t	root	0x0	0	4	1	4	be	ptr	heap_800992AC_960		N4b.tsv	3
 member	snd_cmds_t	start_count	0x0	0	4	1	4	be	s32			N4b.tsv	5
 member	snd_cmds_t	stop_count	0x4	4	4	1	4	be	s32			N4b.tsv	5
@@ -13251,7 +13237,7 @@ member	snd_buffers_t	listener	0x0	0	4	1	4	be	ptr	heap_800C84FC_320		N4b.tsv	14
 member	snd_buffers_t	voice_manager	0x4	8	4	1	4	be	ptr	heap_800C84FC_2816		N4b.tsv	14
 member	snd_buffers_t	listener_count	0xC	16	4	1	4	be	s32			N4b.tsv	3
 member	snd_buffers_t	voice_manager_count	0x10	20	4	1	4	be	s32			N4b.tsv	3
-member	events_t	pool	0x0	0	4	1	4	be	u32			N4b.tsv	8
+member	events_t	pool	0x0	0	4	1	4	be	ptr	heap_800992AC_384		N4b.tsv	8
 member	snd_stats_t	playing_count	0x0	0	4	1	4	be	s32			N4b.tsv	1
 member	snd_stats_t	waiting_state1_count	0x4	4	4	1	4	be	s32			N4b.tsv	3
 member	snd_stats_t	waiting_other_count	0x8	8	4	1	4	be	s32			N4b.tsv	3
@@ -14122,7 +14108,7 @@ member	ghost_save_t	notice_name_open	0x0	0	1	1	1	be	s8			N3a.tsv	4
 member	ghost_save_t	confirm_open	0xC	1	1	1	1	be	s8			N3a.tsv	5
 member	ghost_save_t	confirm_yes	0x41	2	1	1	1	be	s8			N3a.tsv	6
 member	ghost_save_t	notice_port_open	0x58	3	1	1	1	be	s8			N3a.tsv	6
-member	voice_req_t	pool	0x0	0	4	1	4	be	u32			N4b.tsv	5
+member	voice_req_t	pool	0x0	0	4	1	4	be	ptr	heap_800A4CB8_1536		N4b.tsv	5
 member	opt_t	unk_0	0x0	0	1	1	1	be	s8			ours wave2/loop/overrides/options_menu_input.c:17 (W2_OPT)	4
 member	opt_t	toggle	0x28	1	1	1	1	be	s8			rec H5	13
 member	voice_req_free_list_t	head	0x0	0	4	1	4	be	u32			N4b.tsv	18
@@ -19343,8 +19329,8 @@ member	heap_800CD104_2336	packed_key	0x8	8	4	1	4	be	u32			rec H5	13
 member	heap_800CDEEC_160	unk_0	0x0	0	4	1	4	be	ptr	heap_800CDEEC_1600		rec H5+low-demoted	3
 member	heap_800CDEEC_1600	unk_28	0x28	0	4	1	4	be	u32			rec H5	3
 member	heap_8010FC80_1920	next	0x0	0	4	1	4	be	ptr	heap_8010FC80_1920		rec H4	13
-member	heap_8010FC80_1920	unk_4	0x4	8	4	1	4	be	ptr	heap_8010FC80_1920		rec H4	3
-member	heap_8010FC80_1920	unk_8	0x8	16	4	1	4	be	u32			rec H4	3
+member	heap_8010FC80_1920	previous	0x4	8	4	1	4	be	ptr	heap_8010FC80_1920		rec rr+ours_game/audio/musyx/hw_codebook_fetch.c	13
+member	heap_8010FC80_1920	buffer	0x8	16	4	1	4	be	u32			rec rr+ours_game/audio/musyx/hw_codebook_cache_init.c	13
 member	heap_8010FC80_1920	id	0xC	20	4	1	4	be	u32			rec H4	13
 member	heap_8010FC80_1920	countdown	0x10	24	2	1	2	be	u16			rec H4	13
 member	heap_8010FC80_3328	unk_0	0x0	0	2	1	2	be	u16		held:u8@0,active:u8@1	rec H2	3
@@ -19373,7 +19359,7 @@ member	heap_8010FC80_6144	prev_node	0x4	8	4	1	4	be	ptr	heap_8010FC80_6144		rec H
 member	heap_8010FC80_6144	sample_start	0x8	16	4	1	4	be	u32			rec H3	13
 member	heap_8010FC80_6144	tag	0xC	20	4	1	4	be	u32			rec H3	13
 member	heap_8010FC80_6144	sample_end	0x10	24	4	1	4	be	u32			rec H3	13
-member	heap_8010FC80_6144	unk_14	0x14	28	4	1	4	be	u32			rec H3+low-demoted	3
+member	heap_8010FC80_6144	buffer	0x14	28	4	1	4	be	u32			rec rr+ours_game/audio/musyx/hw_sample_cache_resolve.c	13
 member	heap_8010FC80_7744	unk_0	0x0	0	4	1	4	be	u32		raw_3:u8@0,raw_2:u8@1,counter:u16@2	rec H3	3
 member	heap_8010FC80_7744	unk_4	0x4	4	4	1	4	be	u32			rec H3	3
 member	heap_8010FC80_7744	unk_8	0x8	8	2	1	2	be	u16			rec H3	3
@@ -41130,8 +41116,8 @@ member	BoxSlot	box	0x0	0	4	1	4	be	ptr	arr_80116DE4_t		heap_types.spec	20
 member	VoiceReqFreeList	indirect	0x0	0	1	1	1	be	u8			heap_types.spec	20
 member	VoiceReqFreeList	doubly	0x1	1	1	1	1	be	u8			heap_types.spec	20
 member	VoiceReqFreeList	count	0x4	4	4	1	4	be	u32			heap_types.spec	20
-member	VoiceReqFreeList	head	0x8	8	4	1	4	be	u32			heap_types.spec	20
-member	VoiceReqFreeList	tail	0xC	12	4	1	4	be	u32			heap_types.spec	20
+member	VoiceReqFreeList	head	0x8	8	4	1	4	be	ptr	heap_800A4CB8_1536		heap_types.spec	20
+member	VoiceReqFreeList	tail	0xC	16	4	1	4	be	ptr	heap_800A4CB8_1536		heap_types.spec	20
 member	LanguageName	text	0x0	0	4	1	4	be	ptr			heap_types.spec	20
 member	StandingsName	name	0x0	0	4	1	4	be	ptr			heap_types.spec	20
 member	RandomName	name	0x0	0	4	1	4	be	ptr			heap_types.spec	20
@@ -41446,6 +41432,29 @@ member	RumbleBoxSlot	box	0x0	0	4	1	4	be	ptr	arr_80116DE4_t		heap_types.spec	20
 member	CoinIconName	name	0x0	0	4	1	4	be	ptr			heap_types.spec	20
 member	XformOwnerRow	xf	0x0	0	4	12	4	be	ptr	Xform		heap_types.spec	20
 member	PakPortSlot	slot	0x0	0	4	1	4	be	ptr	PakEntrySlot		heap_types.spec	20
+member	EventList	indirect	0x0	0	1	1	1	be	u8			heap_types.spec	20
+member	EventList	doubly	0x1	1	1	1	1	be	u8			heap_types.spec	20
+member	EventList	count	0x4	4	4	1	4	be	u32			heap_types.spec	20
+member	EventList	head	0x8	8	4	1	4	be	ptr	heap_800992AC_384		heap_types.spec	20
+member	EventList	tail	0xC	16	4	1	4	be	ptr	heap_800992AC_384		heap_types.spec	20
+member	PiList	active	0x0	0	1	1	1	be	s8			heap_types.spec	20
+member	PiList	count	0x2	2	2	1	2	be	u16			heap_types.spec	20
+member	PiList	next	0x4	4	2	1	2	be	u16			heap_types.spec	20
+member	PiList	requests	0x8	8	4	1	4	be	ptr	PiRequest		heap_types.spec	20
+member	AudioConfiguration	frequency	0x0	0	4	1	4	be	u32			heap_types.spec	20
+member	AudioConfiguration	mode	0x4	4	1	1	1	be	u8			heap_types.spec	20
+member	AudioConfiguration	sample_bits	0x5	5	1	1	1	be	u8			heap_types.spec	20
+member	AudioConfiguration	text	0x106	6	1	19	1	be	s8			heap_types.spec	20
+member	MusicState	current_song	0x0	0	4	1	4	be	s32			heap_types.spec	20
+member	MusicState	resource_slot	0x68	4	4	1	4	be	s32			heap_types.spec	20
+member	VoiceHandleState	handle_counter	0x0	0	4	1	4	be	u32			heap_types.spec	20
+member	VoiceHandleState	stop_pending	0x4	4	4	1	4	be	s32			heap_types.spec	20
+member	SndPriorityTree	cmp	0x0	0	4	1	4	be	u32			heap_types.spec	20
+member	SndPriorityTree	count	0x4	4	4	1	4	be	s32			heap_types.spec	20
+member	SndPriorityTree	root	0x8	8	4	1	4	be	ptr	heap_800992AC_960		heap_types.spec	20
+member	VoicePriorityLink	previous	0x0	0	1	1	1	be	u8			heap_types.spec	20
+member	VoicePriorityLink	next	0x1	1	1	1	1	be	u8			heap_types.spec	20
+member	VoicePriorityLink	active	0x2	2	2	1	2	be	u16			heap_types.spec	20
 member	unk_8002E92C_t	unk_0	0x0	0	4	1	4	be	u32			access trace	562886
 member	unk_8002E92C_t	unk_8	0x8	4	4	1	4	be	s32			access trace	2251478
 member	unk_8002E92C_t	unk_C	0xC	8	4	1	4	be	s32			access trace	2251478
@@ -43914,8 +43923,6 @@ member	unk_80153BC0_t	unk_2A8	0x2A8	120	4	1	4	be	u32			access trace	66058
 member	unk_80153BC0_t	unk_2AC	0x2AC	124	4	1	4	be	u32			access trace	66058
 member	unk_80153BC0_t	unk_2B0	0x2B0	128	4	3	4	be	s32			access trace	1100484
 member	unk_80153BC0_t	unk_2BC	0x2BC	140	4	1	4	be	u32			access trace	66058
-member	unk_80153F10_t	unk_0	0x0	0	1	1	1	be	s8			access trace	87662
-member	unk_80153F10_t	unk_4	0x4	2	2	1	2	be	u16		unk_4_s16:s16	access trace	483856
 member	unk_80154188_t	unk_0	0x0	0	4	1	4	be	u32		unk_0_f32:f32	access trace	578
 member	unk_80154188_t	unk_8	0x8	4	4	1	4	be	f32			access trace	92026
 member	unk_8015439C_t	unk_0	0x0	0	4	1	4	be	u32			access trace	280608
