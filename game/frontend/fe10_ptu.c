@@ -11,7 +11,7 @@
  * Native: the kills table reads the finishing teams team_table[], the names players[i].handle_48->object->name, the kill counts score_grid[] (four per column) and the
  * stunt-less car record game_car[].pl_3a3; the unlocks message compares the unlock tables unlock_*[player] with their snapshots old_unlock_*[player] taken before the
  * race (new_flag[] says which player has news), places its text by the player's box results_player_boxes[(nplayers - 1) * 4 + player] and sizes the player's box group
- * results_boxes[player].handle with it; the ghost save screen reads ghost.compressed (the entry being saved), ghost.save_port, the per-port entries arr_80146198[] and states
+ * results_boxes[player].handle with it; the ghost save screen reads ghost.compressed (the entry being saved), ghost.save_port, the per-port entry slots pak_port_slots[] and states
  * arr_801461C0[], the port names arr_8011EAD0[] and the ghost_save flags. The text buffers are local arrays.
  */
 #include "fe10_pt_text.h"
@@ -73,8 +73,6 @@ void pp_results_kills_table_draw(void)
     memset(colour, 0, sizeof colour);
     memset(name, 0, sizeof name);
     memset(number, 0, sizeof number);
-    nat_local_addr(name, sizeof name);
-    nat_local_addr(number, sizeof number);
     for (r = 0; r < rows; r++) {
         for (c = 0; c < cols; c++) {
             s32 y;
@@ -153,8 +151,6 @@ void pp_results_kills_table_draw(void)
     pp_text_depth_set(-1.0f);
     justify_v = 3;
     justify = 0;
-    nat_local_release(number);
-    nat_local_release(name);
 }
 
 /* the number of items of one group newly earned: its flag is set and was not set in the snapshot */
@@ -218,7 +214,6 @@ void pp_unlocks_msg_draw(void)
     s32 p;
 
     memset(line, 0, sizeof line);
-    nat_local_addr(line, sizeof line);
     font_locked(0xB);
     for (p = 0; p < num_humans; p++) {
         const u8 *tracks_now;
@@ -276,7 +271,6 @@ void pp_unlocks_msg_draw(void)
         y = unlocks_draw(NAT_AT(unlock_tires, p).tire, NAT_AT(old_unlock_tires, p).tire, 5, rom_text(0x80120644u), 0xE, 0x10, cx, y, line);
         y = unlocks_draw(NAT_AT(unlock_frames, p).frame, NAT_AT(old_unlock_frames, p).frame, 6, rom_text(0x8012064Cu), 0x10, 0x14, cx, y, line);
     }
-    nat_local_release(line);
 }
 
 /* sprintf (buf, fmt, t / 60, t % 60, (t * 1000) % 1000) of a record time, truncated as the ROM (trunc.w.s) */
@@ -314,9 +308,7 @@ static void ghost_box(s32 lines, const u8 *str)
 /* the entry a save port holds */
 static const PakEntry *port_entry(s32 port)
 {
-    const PakEntrySlot *slot = (const PakEntrySlot *)nat_map_host(NAT_AT(arr_80146198, port));
-
-    return slot->entry;
+    return NAT_AT(pak_port_slots, port).slot->entry;
 }
 
 /* the name of a save port */
@@ -337,8 +329,6 @@ void pp_ghost_save_draw(void)
 
     memset(time_text, 0, sizeof time_text);
     memset(message, 0, sizeof message);
-    nat_local_addr(time_text, sizeof time_text);
-    nat_local_addr(message, sizeof message);
     font_locked(0xD);
     pp_text_color_set(1);
     text = lang_string(0x36C);
@@ -444,8 +434,6 @@ void pp_ghost_save_draw(void)
         y += line_h();
     }
 done:
-    nat_local_release(message);
-    nat_local_release(time_text);
 }
 
 static PPRet pp_thunk_results_kills_table_draw(const PPArg *a)

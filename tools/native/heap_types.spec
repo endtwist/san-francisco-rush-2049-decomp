@@ -4429,3 +4429,9 @@ ptrfield race_hud_t 8 Blit
 struct XformOwnerRow 48
   xf 0 ptr[12] Xform
 root xform_owner 0x803B9AA0 XformOwnerRow 4 fixed
+
+# ---- rest6 L05: the per-port word of the ghost save screen (0x80146198, four words): the entry slot (PakEntrySlot) the port ghost record bound
+#   (ghost_record_match sets it to the link record, ghost_save_draw reads the entry through it); 0 while the port has none
+struct PakPortSlot 4
+  slot 0 ptr PakEntrySlot
+root pak_port_slots 0x80146198 PakPortSlot 4 fixed

@@ -13,7 +13,7 @@
  * reference's, else 2. The scan does not stop at the first match, so the
  * last matching entry wins.
  *
- * Native: the slot is paks[idx] (enabled, retained_5, rumble_pak), the pad pads[idx].connected, the results arr_80146198[] (the link record of the
+ * Native: the slot is paks[idx] (enabled, retained_5, rumble_pak), the pad pads[idx].connected, the results pak_port_slots[] (the link record of the
  * match, as its N64 address: unconverted readers take it) and arr_801461C0[]. The list at 0x80152028 is the chain of pak_note_scan: the head
  * word and every list word is a PakEntrySlot (a slot of pak_entry_slots whose first word is the entry), the entry's first word the next slot
  * (the head is declared GhostRefB* for the other users of the list; it is the same record). An entry's note word is the handle of the Controller
@@ -54,7 +54,7 @@ void pp_ghost_record_match(s32 idx)
     const PakState *slot;
     const ProfileSlot *ref;
 
-    NAT_AT(arr_80146198, idx) = 0;
+    NAT_AT(pak_port_slots, idx).slot = NULL;
     if (NAT_AT(pads, idx).connected == 0) {
         NAT_AT(arr_801461C0, idx) = -4;
         return;
@@ -89,7 +89,7 @@ void pp_ghost_record_match(s32 idx)
             ref = reference_slot();
             if (strncmp((const char *)handle_note(entry->note)->name, (const char *)handle_note(ref->note)->name, 14) != 0)
                 continue;
-            NAT_AT(arr_80146198, idx) = nat_map_n64(link);
+            NAT_AT(pak_port_slots, idx).slot = link;
             if (strcmp((const char *)entry->name, (const char *)ref->name) == 0 && entry->ident_a == ref->w12 && entry->ident_b == ref->w16)
                 NAT_AT(arr_801461C0, idx) = 1;
             else

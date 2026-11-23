@@ -34,6 +34,7 @@ static inline const ProfileOwner *nat_profile_view_of(ProfileView *v, const defa
     if (slot == NULL)
         return &v->owner;
     v->owner.object = &v->object;
+    v->object.note = slot->note;
     if (slot->next != NULL) {
         v->object.resource = &v->resource;
         if (slot->next->data != NULL) {
@@ -81,6 +82,7 @@ static inline const ProfileOwner *nat_profile_owner_of(const default_car_t *hand
     nl_profile_parse(&chain->profile, image, sizeof image);
     chain->resource.fields = block != NULL ? &chain->profile : NULL;
     chain->object.resource = slot != NULL && slot->next != NULL ? &chain->resource : NULL;
+    chain->object.note = slot != NULL ? slot->note : NULL;
     chain->owner.object = slot != NULL ? &chain->object : NULL;
     return &chain->owner;
 }
