@@ -11,9 +11,7 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
-#undef scene_node_hide
 void scene_node_hide(s32 node, s32 mode, u32 views);
-#undef scene_node_show
 void scene_node_show(s32 node, s32 mode, u32 views);
 void mat3_scale(const f32 (*src)[3], f32 (*dst)[3], f32 scale);
 void mat3_tilt_x(f32 angle, f32 (*uv)[3]);

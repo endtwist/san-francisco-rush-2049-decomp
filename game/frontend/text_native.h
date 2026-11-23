@@ -30,8 +30,7 @@ void pp_ui_box_move_record(const UiBox *box, s32 x1, s32 y1, s32 x2, s32 y2);
 void pp_ui_box_release(UiBox *box);
 void pp_ui_box_text_pair_set(UiBox *box, const u8 *first, const u8 *second);   /* two 4-byte colours */
 
-/* the screen fade (render/screen_fade_set.c): its name is also a registry macro of rom_calls.h */
-#undef screen_fade_set
+/* the screen fade (render/screen_fade_set.c) */
 void screen_fade_set(f32 amount);
 
 /* 2D draw state (frontend/ui_*.c) */
