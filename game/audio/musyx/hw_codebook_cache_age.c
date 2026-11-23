@@ -3,7 +3,7 @@
  * cache.
  *
  * Decrements the non-zero countdown of every node on the active list (head
- * 0x80038344). A node whose countdown is 0 may be recycled by
+ * codebook_active). A node whose countdown is 0 may be recycled by
  * pp_hw_codebook_fetch().
  *
  * ROM: 0x80012200 (52 bytes)

@@ -2,7 +2,7 @@
  * sndInit — MusyX: starts the sound engine.
  *
  * Marks the engine inactive (snd_engine.initialized), stores the voice count (limited to
- * 32, at 0x8004FA18) and the two settings (voice_pool.sequenced_limit, voice_pool.external_limit), then
+ * 32, snd_voice_config.voice_count) and the two settings (voice_pool.sequenced_limit, voice_pool.external_limit), then
  * starts the hardware layer with hwInit(); if that returns 0 it finishes
  * with pp_snd_init_engine(). `frequency` is passed by address and may be
  * changed to the rate the hardware really runs at. Returns the result.

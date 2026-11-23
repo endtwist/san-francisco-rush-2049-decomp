@@ -1,6 +1,6 @@
 /*
  * synth_mcmd_last_note — SoundMacro command 0x1A (LASTNOTE): sets the note
- * to the channel's previous note (offset 0xC1) plus a signed byte, clamped
+ * to the channel's previous note (original_key) plus a signed byte, clamped
  * to 0..127, sets the detune, updates the channel's last note and then waits
  * like WAIT with a 0 argument.
  *

@@ -1,7 +1,7 @@
 /*
  * voiceIsLastStarted — MusyX synth: returns 1 if the voice is the last one
- * started on its (channel, set), from the tables at 0x80056160 and
- * 0x800561E0, otherwise 0.
+ * started on its (channel, set), from last_started_sets and
+ * last_started, otherwise 0.
  *
  * ROM: 0x80021764 (128 bytes)
  */

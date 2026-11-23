@@ -1,6 +1,6 @@
 /*
  * vid_list_find — MusyX synth: finds the id node for a public voice id in
- * the sorted used list (head 0x80050C50). Returns the node, or 0.
+ * the sorted used list (vid_list.head). Returns the node, or 0.
  *
  * ROM: 0x8001EAA0 (76 bytes)
  */

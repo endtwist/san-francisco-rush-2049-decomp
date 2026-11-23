@@ -1,9 +1,9 @@
 /*
  * synthInitPortamento — MusyX: resets a voice's portamento state.
  *
- * Unless flag 0x80000 is set, the current glide value (offset 0x8C) is
- * cleared or taken from the stored one (offset 0x90), depending on the mode
- * (offset 0x98) and flag 0x2000, and the start pitch is set to the last note
+ * Unless flag 0x80000 is set, the current glide value (glide) is
+ * cleared or taken from the stored one (stored90), depending on the mode
+ * (state98) and flag 0x2000, and the start pitch is set to the last note
  * shifted left by 16. If the voice has a MIDI channel, the channel's
  * portamento flag is set.
  *

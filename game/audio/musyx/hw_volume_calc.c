@@ -3,8 +3,8 @@
  * aux send into mixer gains.
  *
  * Volume and aux send (7.16 fixed point, at most 0x7F0000) are interpolated
- * in a 128-entry table at 0x8002CA40; pan and surround pan (0x800000 is
- * centre) in the 0x8002CC44 table with a 22-bit fraction. The surround gain
+ * in a 128-entry table (the volume part of snd_pitch_ratio); pan and surround pan (0x800000 is
+ * centre) in the pan_gain_curve table with a 22-bit fraction. The surround gain
  * is volume times the surround factor; the left and right gains split the
  * remaining volume by pan, with a fixed pair of values at exact centre. The
  * four results are stored as u16 values through `left`, `right`,

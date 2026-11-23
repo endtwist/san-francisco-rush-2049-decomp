@@ -5,13 +5,11 @@
  * `id` is the codebook's ROM address (the word the sample directory holds: a SampleSource word of nl_samplebank.h, kept as the cache key and
  * as the source of the request, never read as a memory address). A cached node for it gets its countdown reset to 2 and its buffer is
  * returned. On a miss a node is taken from the free list (or, if that is empty, the first active node whose countdown is 0), moved to the
- * head of the active list, and a 12-byte request {0x100 bytes, ROM address, buffer} is appended to the PI DMA request list; the buffer is
+ * head of the active list, and a PiRequest {0x100 bytes, ROM address, buffer} is appended to the PI DMA request list; the buffer is
  * returned straight away and is filled when the list runs (hw_dma_list_start).
  *
- * Native: the nodes are CodebookNode records linked by real pointers (codebook_active, codebook_free), the request list is the PiRequest array pi_requests
- * with pi_request_count entries. The write-back hint of the data cache (dcache_create_dirty_range) is the original's call: under the harness it is the
- * recorded call, in the end state it is not made (native memory has no data cache); its result words (the running handle and counter that
- * hw_dma_list_reset set) stay state as the original keeps them.
+ * The nodes are CodebookNode records linked by pointers (codebook_active, codebook_free), the request list is the PiRequest array pi_requests
+ * with pi_request_count entries. There is no data cache write-back: native memory has no data cache.
  *
  * ROM: 0x80012234 (372 bytes)
  */

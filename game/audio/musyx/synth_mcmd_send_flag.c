@@ -1,6 +1,6 @@
 /*
  * synth_mcmd_send_flag — SoundMacro command 0x32 (SEND_FLAG): stores a value
- * in the global flag table at 0x8004BE98 (u16 per flag id).
+ * in the global flag table (synth_global_variables, one u16 per flag id).
  *
  * ROM: 0x800225AC (48 bytes)
  */

@@ -2,9 +2,9 @@
  * synth_portamento_apply — MusyX synth: applies note gliding to a pitch.
  *
  * If the voice's glide flag (0x800) is set and the glide has time left,
- * moves the glide's current pitch (offset 0x94) toward `target` by a share
- * proportional to the tick step over the remaining time (offsets 0x8C to
- * 0x90) and returns it; once it reaches the target the target itself is
+ * moves the glide's current pitch (pitch) toward `target` by a share
+ * proportional to the tick step over the remaining time (glide to
+ * stored90) and returns it; once it reaches the target the target itself is
  * returned. Without the flag the target is returned unchanged.
  *
  * ROM: 0x80019AD4 (272 bytes)

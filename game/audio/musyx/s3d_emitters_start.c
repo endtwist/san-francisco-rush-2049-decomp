@@ -2,11 +2,11 @@
  * s3d_emitters_start — MusyX 3D sound: starts queued emitters group by
  * group.
  *
- * Each group (12-byte records from 0x8004FDA0) has a queue of waiting
+ * Each group (an s3d_groups record) has a queue of waiting
  * emitters sorted loudest first and a pointer into its running list. A
  * waiting emitter starts at once if nothing is running in its group or its
  * volume beats the running one by more than the upper threshold; between the
- * two thresholds it must win 20 times in a row (counter at offset 62) first;
+ * two thresholds it must win 20 times in a row (the group's win counter) first;
  * at or below the lower threshold it waits. Starting means synthFXStart
  * with volume 127 and pan 64: on failure the emitter is marked finished
  * (unless flag 2), on success its fade-in starts from 0 (flag 0x100000), its
@@ -26,7 +26,7 @@ u32 pp_synthFXStart(u16 identifier, u8 first, u8 second);
 
 void pp_s3d_emitters_start(void);
 
-/* s3d_emitters_start @ 0x8001DC08 (the thresholds are the rodata floats 0x8002D908 and 0x8002D904, compiled in) */
+/* the thresholds are compiled-in floats */
 void pp_s3d_emitters_start(void)
 {
     s32 i;

@@ -1,6 +1,6 @@
 /*
  * hw_voice_hold_clear — MusyX hardware layer: clears a voice's key-held flag
- * (offset 1), so the next envelope update releases it.
+ * (held), so the next envelope update releases it.
  *
  * ROM: 0x800149DC (40 bytes)
  */

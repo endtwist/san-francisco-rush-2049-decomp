@@ -1,6 +1,6 @@
 /*
  * synth_mcmd_set_flag_40000 — SoundMacro command 0x35: sets flag 0x40000 in
- * the voice's flag word (offset 0x24).
+ * the voice's flag word (flags).
  *
  * ROM: 0x80023710 (36 bytes)
  */

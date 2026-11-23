@@ -1,6 +1,6 @@
 /*
  * seq_channel_ctrl130_set — MusyX sequencer: sets controller 130 on a
- * channel of the current sequence instance (index byte 0x8004BE7B). The
+ * channel of the current sequence instance (seq.current_index). The
  * first argument is the controller value and the second the channel.
  *
  * ROM: 0x800177EC (56 bytes)

@@ -1,6 +1,6 @@
 /*
  * vid_next_id — MusyX synth: returns the next value of the voice id counter
- * (0x80050A4C), skipping 0xFFFFFFFF.
+ * (vid_list.next_id), skipping 0xFFFFFFFF.
  *
  * ROM: 0x8001EAEC (36 bytes)
  */

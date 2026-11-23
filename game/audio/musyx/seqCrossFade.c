@@ -2,7 +2,7 @@
  * seqCrossFade — MusyX sequencer: fades one sequence out and brings another
  * in.
  *
- * `state` is a 40-byte request naming the sequence to fade out, fade
+ * `state` is the request naming the sequence to fade out, fade
  * durations, the next sequence (or a song group, program and stream to
  * start), a volume, optional mute masks and speed, and flags. If flag 4 is
  * set the request is copied into the old sequence's context to be run at its
@@ -38,7 +38,7 @@ u32 pp_seqGetPrivateId(u32 identifier);
 
 void pp_seqCrossFade(const SequenceRequest *state, u32 *result, u8 unlocked);
 
-/* seqCrossFade @ 0x80019490. `state` is the request record, `result` the caller's word for the id of the sequence that plays afterwards (a
+/* seqCrossFade. `state` is the request record, `result` the caller's word for the id of the sequence that plays afterwards (a
  * context keeps its address while the request waits for the next marker). The options of a song started here are a local record. */
 void pp_seqCrossFade(const SequenceRequest *state, u32 *result, u8 unlocked)
 {
@@ -50,7 +50,7 @@ void pp_seqCrossFade(const SequenceRequest *state, u32 *result, u8 unlocked)
     if (index != 4294967295u) {
         if (state->flags & 4) {
             context = &NAT_AT(seq_contexts, index);
-            /* the request is copied into the context (all 40 bytes, pads included) and runs at the next marker of the sequence */
+            /* the request is copied into the context (the whole record, pads included) and runs at the next marker of the sequence */
             context->request = *state;
             context->request.flags = (u8)(context->request.flags & ~4);
             context->request_pending = 1;

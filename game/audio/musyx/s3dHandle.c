@@ -1,7 +1,7 @@
 /*
  * s3dHandle — MusyX 3D sound: per-frame update of every emitter.
  *
- * Clears the start lists, then walks the emitter list (head 0x8004FD50). An
+ * Clears the start lists, then walks the emitter list (s3d.emitter_list). An
  * emitter flagged finished (0x40000) is shut down. Others get volume,
  * doppler and pan from s3d_emitter_calc. A starting emitter either goes
  * into its group's start queue (s3d_starting_emitter_add) or starts its
@@ -37,7 +37,7 @@ static void pp_s3d_start_lists_clear(void);
 void pp_s3dHandle(void);
 void (pp_s3d_emitter_calc)(const Emitter *e, f32 *vol, f32 *dop, f32 *px, f32 *py, f32 *pz);
 
-/* s3d_emitter_shutdown @ 0x8001D084: unlinks `state` from the emitter list, drops the transient flag bits and keys its voice off */
+/* s3d_emitter_shutdown: unlinks `state` from the emitter list, drops the transient flag bits and keys its voice off */
 static void pp_s3d_emitter_shutdown(Emitter *state)
 {
     if (state->next != NULL)
@@ -51,7 +51,6 @@ static void pp_s3d_emitter_shutdown(Emitter *state)
         pp_synthSendKeyOff(state->handle);
 }
 
-/* s3d_start_lists_clear @ 0x8001D928 */
 static void pp_s3d_start_lists_clear(void)
 {
     s3d.group_count = 0;
@@ -59,9 +58,8 @@ static void pp_s3d_start_lists_clear(void)
     s3d.running_entry_count = 0;
 }
 
-/* s3dHandle @ 0x8001DDE0 (the fade-in step is the rodata float 0x8002D90C, compiled in). The five results of s3d_emitter_calc are locals; the
- * original kept them in a 24-byte frame (volume at +0, pans at +4 / +8 / +12, doppler at +16), which is where the harness replay of the call
- * leaves them (nat_stage.h). A call that finds no listener leaves the pans as they were. */
+/* s3dHandle (the fade-in step is a compiled-in float). The five results of s3d_emitter_calc are locals. A call that finds
+ * no listener leaves the pans as they were. */
 void pp_s3dHandle(void)
 {
     f32 volume = 0.0f, pan_x = 0.0f, pan_y = 0.0f, pan_z = 0.0f, doppler = 0.0f;

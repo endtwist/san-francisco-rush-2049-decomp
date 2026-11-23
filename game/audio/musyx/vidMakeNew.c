@@ -3,7 +3,7 @@
  *
  * Takes the next unused id from the counter, takes a node from the free list
  * and inserts it in the sorted used list with the voice's internal id as its
- * value, and links the voice to the node (offset 0x18). Returns the id, or
+ * value, and links the voice to the node (entry18). Returns the id, or
  * 0xFFFFFFFF if no node is free.
  *
  * Also holds local copies of the helper functions listed below.

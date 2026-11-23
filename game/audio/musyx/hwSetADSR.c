@@ -2,8 +2,8 @@
  * hwSetADSR — MusyX hardware layer: loads a voice's envelope settings.
  *
  * `data` is four u16 values: attack time, decay time, sustain level (divided
- * by 4096 into a float) and release time. They go to voice record offsets
- * 32, 34, 36 and 40.
+ * by 4096 into a float) and release time. They go to the voice's initial_count,
+ * decay_count, sustain and release_count.
  *
  * ROM: 0x800148F8 (196 bytes)
  */

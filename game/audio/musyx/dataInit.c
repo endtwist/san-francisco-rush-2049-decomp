@@ -3,7 +3,7 @@
  * registries.
  *
  * Zeroes the entry counts of all six registries, clears the 512-entry macro
- * range index at 0x8003DA28, then calls pp_hw_data_init_noop() (an empty
+ * range index (macro_ranges), then calls pp_hw_data_init_noop() (an empty
  * hardware hook).
  *
  * ROM: 0x80017108 (184 bytes)
@@ -31,11 +31,3 @@ void pp_dataInit(void)
     }
     pp_hw_data_init_noop();
 }
-
-PPRet pp_thunk_dataInit(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_dataInit();
-    return r;
-}
-const PPPortInfo pp_info_dataInit = { "dataInit", 0x80017108u, "", 'v', 32, pp_thunk_dataInit, 'g' };

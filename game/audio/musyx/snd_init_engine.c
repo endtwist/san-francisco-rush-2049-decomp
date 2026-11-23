@@ -4,7 +4,7 @@
  *
  * Initialises the group stack, the data registries, the sequencer, the synth
  * (at `frequency`), the stream records and the 3D sound lists, clears the
- * idle-check flag (0x8004BE94) and finally marks the engine running
+ * idle-check flag (voice_alloc_lock.alloc_locked) and finally marks the engine running
  * (snd_engine.initialized). Returns 0.
  *
  * ROM: 0x800107E0 (96 bytes)

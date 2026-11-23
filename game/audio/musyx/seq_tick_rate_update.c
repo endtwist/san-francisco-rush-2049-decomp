@@ -4,8 +4,8 @@
  *
  * From the tempo, the mixer's subframe length and output rate and the
  * sequence's speed (0x100 is normal) it works out a 16.16 step, stored as a
- * fraction part (offset 0x118), a whole part (0x11C) and half the whole part
- * (0x120).
+ * fraction part (fraction118), a whole part (whole11C) and half the whole
+ * part (half120).
  *
  * ROM: 0x8001897C (180 bytes)
  */

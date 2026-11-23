@@ -1,5 +1,5 @@
 /*
- * hwSetPitch — MusyX hardware layer: sets a voice's pitch step (offset 4),
+ * hwSetPitch — MusyX hardware layer: sets a voice's pitch step (rate),
  * clamped to 0x2000.
  *
  * ROM: 0x80014A0C (104 bytes)

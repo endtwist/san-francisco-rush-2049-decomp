@@ -9,7 +9,7 @@
 
 void pp_seq_note_free(SequenceNode *node);
 
-/* seq_note_free @ 0x80017410: an active note goes back to the free list */
+/* seq_note_free: an active note goes back to the free list */
 void pp_seq_note_free(SequenceNode *node)
 {
     if (node->next != NULL)

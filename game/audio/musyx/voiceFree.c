@@ -2,9 +2,9 @@
  * voiceFree — MusyX synth: returns a voice to the free pool.
  *
  * Removes it from its priority list, clears its macro pointer and priority,
- * and, if it is not already on the free list (head 0x800504C0, tail
- * 0x800504C1), appends it there and lowers the class count (external
- * 0x800504C2, otherwise 0x800504C3). The voice's identifier is set to
+ * and, if it is not already on the free list (voice_pool.free_head,
+ * voice_pool.free_tail), appends it there and lowers the class count
+ * (voice_pool.external_in_use, otherwise voice_pool.sequenced_in_use). The voice's identifier is set to
  * 0xFFFFFFFF.
  *
  * ROM: 0x8001F6EC (256 bytes)

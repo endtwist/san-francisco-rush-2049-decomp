@@ -3,7 +3,7 @@
  * subframe.
  *
  * The envelope position is a 16.16 step counter advanced by samples * 32000
- * / output rate (scaled to match). If the voice's key-held flag (offset 1)
+ * / output rate (scaled to match). If the voice's key-held flag (held)
  * is clear and it is not already releasing, it jumps to the release phase.
  * When the step counter passes the phase's step count the phase moves on:
  * attack (0) goes to decay (1, from 1.0 down to the sustain level), decay

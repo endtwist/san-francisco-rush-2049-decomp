@@ -1,6 +1,6 @@
 /*
  * synth_mcmd_vol_select — SoundMacro command 0x40 (VOLUME_SELECT): adds a
- * source to the voice's volume input (offset 196).
+ * source to the voice's volume input (input[0]).
  *
  * ROM: 0x80023818 (44 bytes)
  */

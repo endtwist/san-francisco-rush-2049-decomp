@@ -5,7 +5,7 @@
  * Maps `program` through the instance's program map, from bank A for every
  * channel except 9 and from bank B for channel 9 (drums), and stores the
  * 32-bit program id built from the bank entry in the channel's slot (context
- * offset 3968). Does nothing if the program is not in the map (0xFF).
+ * programs). Does nothing if the program is not in the map (0xFF).
  *
  * ROM: 0x80017720 (204 bytes)
  */

@@ -19,7 +19,7 @@ s32 pp_synth_fx_set_volume(u32 identifier, u8 value);
 
 void pp_s3d_fx_params_set(Emitter *em, f32 vol, f32 xPan, f32 yPan, f32 zPan, f32 doppler);
 
-/* s3d_fx_params_set @ 0x8001CCDC: pushes volume, pan, surround pan and doppler of emitter `em` to its voice (each clamped by the s3d_clamp_* callees) */
+/* s3d_fx_params_set: pushes volume, pan, surround pan and doppler of emitter `em` to its voice (each clamped by the s3d_clamp_* callees) */
 void pp_s3d_fx_params_set(Emitter *em, f32 vol, f32 xPan, f32 yPan, f32 zPan, f32 doppler)
 {
     u32 identifier = em->handle;

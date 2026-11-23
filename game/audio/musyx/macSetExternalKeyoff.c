@@ -1,9 +1,9 @@
 /*
  * macSetExternalKeyoff — MusyX: keys off a macro voice from outside.
  *
- * Looks the voice up from the low byte of `id` (416-byte states at
- * 0x8004BEB8) and, if its identifier still matches, sets its key-off flag
- * (bit 8 of offset 0x24) and returns 0. Returns -1 for id 0xFFFFFFFF or a
+ * Looks the voice up from the low byte of `id` (synth_voice_table) and, if
+ * its identifier still matches, sets its key-off flag (flag bit 8) and
+ * returns 0. Returns -1 for id 0xFFFFFFFF or a
  * stale id.
  *
  * ROM: 0x80021700 (100 bytes)

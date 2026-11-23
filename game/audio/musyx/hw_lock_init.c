@@ -1,7 +1,7 @@
 /*
  * hw_lock_init — MusyX hardware layer: creates the engine lock.
  *
- * Makes a one-message queue at 0x80038368 and posts its single token, so the
+ * Makes the one-message queue hw_lock_queue and posts its single token, so the
  * first pp_hwDisableIrq() or pp_hwIRQEnterCritical() can take it.
  *
  * ROM: 0x80014550 (68 bytes)

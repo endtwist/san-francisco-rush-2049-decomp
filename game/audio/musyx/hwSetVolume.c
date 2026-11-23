@@ -2,7 +2,7 @@
  * hwSetVolume — MusyX hardware layer: sets a voice's mix gains.
  *
  * Passes volume, pan, span and the auxiliary send to hw_volume_calc, which
- * writes the four gain fields (offsets 64 to 70) of the voice record.
+ * writes the four gain fields (value40 to value46) of the voice record.
  *
  * ROM: 0x80014A74 (124 bytes)
  */

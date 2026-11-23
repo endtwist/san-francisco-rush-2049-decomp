@@ -32,7 +32,7 @@ u32 pp_seq_public_id_new(u32 slot);
 
 u32 pp_seqStartPlay(const u8 *bank_a, const u8 *bank_b, const u8 *program, const u8 *data, const SequenceOptions *options);
 
-/* seqStartPlay @ 0x800178B0. bank_a / bank_b are the 8-byte bank records of the sound group (identifier bytes at +0, program channel at +4,
+/* seqStartPlay. bank_a / bank_b are the 8-byte bank records of the sound group (identifier bytes at +0, program channel at +4,
  * key at +5), program the 132-byte program record (the 16 channel setups from +4), data the song (big-endian: track offsets at +0, master
  * offset at +12, tempo at +16); the context keeps pointers into them. */
 u32 pp_seqStartPlay(const u8 *bank_a, const u8 *bank_b, const u8 *program, const u8 *data, const SequenceOptions *options)

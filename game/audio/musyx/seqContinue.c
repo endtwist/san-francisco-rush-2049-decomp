@@ -1,7 +1,7 @@
 /*
  * seqContinue — MusyX sequencer: resumes a paused sequence.
  *
- * Sequence instances are 0xFF8-byte contexts, eight of them from 0x80043EB8.
+ * Sequence instances are the eight seq_contexts.
  * A running instance gets its play flag set again. If the id has bit 31 set
  * (a crossfade request still waiting for its sync marker) the pause bit of
  * the stored request is cleared instead. Unknown ids are ignored.

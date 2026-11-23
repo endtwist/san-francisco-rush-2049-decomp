@@ -4,7 +4,7 @@
  *
  * Works out how many requests a frame can need from the voice count, the
  * rate and the frame length (the hw.ai_ring_24 flag changes the frame length),
- * allocates the 12-byte request records (twice that count), creates the DMA
+ * allocates the PI request records (twice that count), creates the DMA
  * completion queue (hw_dma_queue) and clears the busy flag (hw.dma_busy). Then
  * initialises the codebook cache with one node per request and the sample
  * cache from a per-mode line count times the voice count.

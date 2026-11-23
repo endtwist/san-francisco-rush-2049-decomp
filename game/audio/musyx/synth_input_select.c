@@ -21,7 +21,7 @@ u8 pp_inpTranslateExCtrl(u8 controller);
 
 void pp_synth_input_select(VoiceState *state, ControlInput *control, MacroCommand *command, u32 flag);
 
-/* synth_input_select @ 0x80023754: appends a controller source to a control input of the voice. `flag` is the bit of the voice's flags that marks
+/* synth_input_select: appends a controller source to a control input of the voice. `flag` is the bit of the voice's flags that marks
  * the input as customised: the first command after the flag is clear (or any command with combine mode 0) empties the input and sets the flag. */
 void pp_synth_input_select(VoiceState *state, ControlInput *control, MacroCommand *command, u32 flag)
 {

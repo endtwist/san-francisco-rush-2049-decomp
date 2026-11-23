@@ -1,7 +1,7 @@
 /*
- * voice_free_list_init — MusyX synth: links all voices into the free list (4
- * bytes each from 0x80050440: previous, next, free flag; 0xFF ends), with
- * head 0x800504C0 and tail 0x800504C1.
+ * voice_free_list_init — MusyX synth: links all voices into the free list
+ * (voice_free_links: previous, next, free flag; 0xFF ends), with head
+ * voice_pool.free_head and tail voice_pool.free_tail.
  *
  * ROM: 0x8001F7EC (120 bytes)
  */

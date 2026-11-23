@@ -1,9 +1,9 @@
 /*
  * dataInsertSDir — MusyX: registers a sample directory.
  *
- * Adds {records, base, count} to the directory table (count 0x800385A0,
- * 12-byte entries at 0x800385A8, at most 8), where count is the number of
- * 28-byte records before the 0xFFFF terminator, and clears every record's
+ * Adds {records, base, count} to the directory table (sample_dir_table,
+ * sample_dir_count entries, at most 8), where count is the number of
+ * SampleRecords before the 0xFFFF terminator, and clears every record's
  * reference count. Returns 1 if the directory was added or was already
  * registered, 0 if the table is full.
  *
@@ -51,11 +51,3 @@ s32 pp_dataInsertSDir(SampleRecord *records, u32 base)
     }
     return 1;
 }
-
-PPRet pp_thunk_dataInsertSDir(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_dataInsertSDir((SampleRecord *)nat_ptr(a[0].v.i), a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_dataInsertSDir = { "dataInsertSDir", 0x8001605Cu, "ii", 'i', 32, pp_thunk_dataInsertSDir, 'g' };

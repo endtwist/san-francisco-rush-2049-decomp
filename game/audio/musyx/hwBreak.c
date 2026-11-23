@@ -1,7 +1,7 @@
 /*
  * hwBreak — MusyX hardware layer: stops a voice at once.
  *
- * If the voice (104-byte record, indexed by `index`) is active it is made
+ * If the voice (AudioState record `index`) is active it is made
  * inactive and flagged release-pending. Does nothing for an inactive voice.
  *
  * ROM: 0x80014AF0 (76 bytes)

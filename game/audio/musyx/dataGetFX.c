@@ -3,7 +3,7 @@
  * groups.
  *
  * Walks the registered SFX groups (fx_count entries of fx_group_table, each
- * {id, count, descriptors}) and binary-searches each group's 12-byte FX
+ * {id, count, descriptors}) and binary-searches each group's FX
  * descriptors for the id. Returns the first matching descriptor, or NULL.
  *
  * ROM: 0x80017040 (200 bytes)
@@ -30,12 +30,3 @@ FxDescriptor *pp_dataGetFX(u16 key)
     }
     return NULL;
 }
-
-PPRet pp_thunk_dataGetFX(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    FxDescriptor *found = pp_dataGetFX((u16)a[0].v.i);
-    r.i = found != NULL ? nat_map_n64(found) : 0;
-    return r;
-}
-const PPPortInfo pp_info_dataGetFX = { "dataGetFX", 0x80017040u, "i", 'i', 32, pp_thunk_dataGetFX, 'g' };

@@ -1,7 +1,7 @@
 /*
  * voiceInitLastStarted — MusyX synth: marks the last-started voice of every
- * MIDI channel as none (0xFF): 8 sets of 16 channels at 0x80056160 and the
- * 32 external voices at 0x800561E0.
+ * MIDI channel as none (0xFF): 8 sets of 16 channels (last_started_sets) and the
+ * 32 external voices (last_started).
  *
  * ROM: 0x800218CC (112 bytes)
  */

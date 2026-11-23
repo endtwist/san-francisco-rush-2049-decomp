@@ -2,7 +2,7 @@
  * synth_key_to_pitch — MusyX synth: converts a key to a 16.16 pitch step.
  *
  * The top part of `key` (bits 16 to 23) is the note, looked up with
- * sndGetPitch() against the voice's sample (offset 92); the low 16 bits are
+ * sndGetPitch() against the voice's sample (pitch5C); the low 16 bits are
  * a fraction that interpolates toward the pitch one semitone up
  * (pp_sndPitchUpOne()).
  *

@@ -1,6 +1,6 @@
 /*
  * synth_mcmd_age_cnt_vel — SoundMacro command 0x39 (AGECNT_VEL): sets the
- * age counter (offset 0x28) to base + scale * velocity / 128 (velocity is
+ * age counter (age28) to base + scale * velocity / 128 (velocity is
  * the voice's volume), limited to 60000.
  *
  * ROM: 0x800224B0 (100 bytes)

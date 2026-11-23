@@ -3,8 +3,8 @@
  *
  * With `isController` set it reads controller `index` of the voice
  * (inpGetExCtrl()); otherwise `index` (0 to 31) selects a per-voice variable
- * (0 to 15, s16 array at offset 384) or a global one (16 to 31, from
- * 0x8004BE98).
+ * (0 to 15, the voice's s16 variable array) or a global one (16 to 31,
+ * synth_global_variables).
  *
  * ROM: 0x80023AD4 (124 bytes)
  */

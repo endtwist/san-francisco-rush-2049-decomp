@@ -7,8 +7,8 @@
  * value scaled by (127 - velocity) / 127, scaled by velocity / 127, or 0,
  * and is kept below the sample length. The hardware voice is set up with
  * hwInitSamplePlayback() (with the default envelope unless SETADSR set one,
- * flag 0x200), the sample info and address are stored in the voice (offsets
- * 0x5C and 0x58) and flag 0x20 (start pending) is set.
+ * flag 0x200), the sample info and address are stored in the voice (pitch5C
+ * and sample_data58) and flag 0x20 (start pending) is set.
  *
  * Native: the sample is the SampleInfo record sample_info (the lookup's out parameter, handed on to hwInitSamplePlayback), the voice
  * state and the command are typed records; the two words stored into the voice are the SampleInfo's rate word and its data word

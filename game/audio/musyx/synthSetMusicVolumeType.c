@@ -1,6 +1,6 @@
 /*
  * synthSetMusicVolumeType — MusyX: sets the type byte of fader group
- * `channel` (40-byte records from 0x8004F300) if the engine is running.
+ * `channel` (synth_channels) if the engine is running.
  *
  * ROM: 0x8001C19C (60 bytes)
  */

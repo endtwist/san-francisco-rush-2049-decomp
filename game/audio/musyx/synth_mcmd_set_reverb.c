@@ -1,6 +1,6 @@
 /*
  * synth_mcmd_set_reverb — SoundMacro command 0x34: stores the voice's reverb
- * scale (offset 0x99) and offset (offset 0x9A) from the command.
+ * scale (depth99) and offset (flag9A) from the command.
  *
  * ROM: 0x80023734 (32 bytes)
  */

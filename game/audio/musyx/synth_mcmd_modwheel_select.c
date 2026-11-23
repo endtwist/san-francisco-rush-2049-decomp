@@ -1,6 +1,6 @@
 /*
  * synth_mcmd_modwheel_select — SoundMacro command 0x43 (MODWHEEL_SELECT):
- * adds a source to the voice's modulation wheel input (offset 286).
+ * adds a source to the voice's modulation wheel input (input[5]).
  *
  * ROM: 0x8002389C (44 bytes)
  */

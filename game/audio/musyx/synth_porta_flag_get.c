@@ -1,7 +1,7 @@
 /*
  * synth_porta_flag_get — MusyX synth: returns the portamento-active byte for
- * (channel, set), from 0x800560C0 + set * 16 + channel, or from 0x80056140 +
- * channel when set is 255.
+ * (channel, set), from porta_active[set * 16 + channel], or from
+ * synth_porta_flags[channel] when set is 255.
  *
  * ROM: 0x80021028 (68 bytes)
  */

@@ -1,6 +1,6 @@
 /*
- * seqSpeed — MusyX sequencer: sets a sequence's playback speed (offset
- * 0xFC2, 0x100 is normal).
+ * seqSpeed — MusyX sequencer: sets a sequence's playback speed (speed,
+ * 0x100 is normal).
  *
  * For a crossfade request still waiting (id with bit 31) the value is stored
  * in the request and its speed flag set.

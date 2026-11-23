@@ -3,7 +3,7 @@
  *
  * Walks the chain of groups in the project data `groups` (each holds the
  * offset of the next, the chain ends at 0xFFFFFFFF) for `identifier`. The
- * found group is pushed on the group stack (pointers from 0x80038398, at
+ * found group is pushed on the group stack (snd_group_slots, at
  * most 128) and its macros, sample directory (with sample base `address` and
  * sample records `records`), curves, keymaps, layers and, for SFX groups
  * (type 1), FX table are registered from the resource pool `resources`.
@@ -55,11 +55,3 @@ s32 pp_sndPushGroup(const u8 *groups, u16 identifier, u32 address, const u8 *rec
     }
     return 0;
 }
-
-PPRet pp_thunk_sndPushGroup(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_sndPushGroup(mxr_ptr(a[0].v.i), (u16)a[1].v.i, a[2].v.i, mxr_ptr(a[3].v.i), mxr_ptr(a[4].v.i));
-    return r;
-}
-const PPPortInfo pp_info_sndPushGroup = { "sndPushGroup", 0x8001536Cu, "iiiii", 'i', 32, pp_thunk_sndPushGroup, 'g' };

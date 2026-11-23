@@ -19,7 +19,7 @@ s32 pp_synthSendKeyOff(u32 key);
 static void pp_s3d_emitter_shutdown(Emitter *state);
 s32 pp_sndRemoveEmitter(Emitter *state);
 
-/* s3d_emitter_shutdown @ 0x8001D084: unlinks `state` from the emitter list, drops the transient flag bits and keys its voice off */
+/* s3d_emitter_shutdown: unlinks `state` from the emitter list, drops the transient flag bits and keys its voice off */
 static void pp_s3d_emitter_shutdown(Emitter *state)
 {
     if (state->next != NULL)
@@ -33,7 +33,7 @@ static void pp_s3d_emitter_shutdown(Emitter *state)
         pp_synthSendKeyOff(state->handle);
 }
 
-/* sndRemoveEmitter @ 0x8001D4CC: shuts the emitter down under the engine's interrupt lock; 0 when the engine is not running */
+/* sndRemoveEmitter: shuts the emitter down under the engine's interrupt lock; 0 when the engine is not running */
 s32 pp_sndRemoveEmitter(Emitter *state)
 {
     if (snd_engine.initialized) {

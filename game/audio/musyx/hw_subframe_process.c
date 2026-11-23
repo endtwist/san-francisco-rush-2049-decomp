@@ -18,7 +18,7 @@ void pp_hw_subframe_build(u32 output, u16 samples);
 
 s32 pp_hw_subframe_process(u16 index, u16 count);
 
-/* hw_subframe_process @ 0x80013D70: hw.subframes_left counts the subframes to the next tick of the sequencer and the synth, hw.subframes_per_frame
+/* hw_subframe_process: hw.subframes_left counts the subframes to the next tick of the sequencer and the synth, hw.subframes_per_frame
  * reloads it; the subframe is built into AI ring buffer `index` (ai_buffers[index], an address word of the audio output buffer). */
 s32 pp_hw_subframe_process(u16 index, u16 count)
 {

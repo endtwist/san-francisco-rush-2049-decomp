@@ -1,6 +1,6 @@
 /*
  * synth_mcmd_pitch_wheel_range — SoundMacro command 0x33 (PITCHWHEEL_R):
- * stores the pitch wheel range bytes of the voice (offsets 0x6A and 0x6B)
+ * stores the pitch wheel range bytes of the voice (bend_range_down and bend_range_up)
  * from the command.
  *
  * ROM: 0x800225DC (32 bytes)

@@ -6,8 +6,8 @@
  * the wait early: on key-off (returns at once if the voice is already keyed
  * off, otherwise sets flag 4) or when the sample has ended (returns at once
  * if the hardware voice is idle, otherwise sets flag 0x100000). Sets the
- * voice's deadline (offset 0x9C) from its clock (offset 0xA4) or its tick
- * base (offset 0xA0); a deadline that has already passed is not waited for.
+ * voice's deadline (deadline9C) from its clock (wait_clock) or its tick
+ * base (wait_base); a deadline that has already passed is not waited for.
  * Returns 1 if the voice must now wait, which ends its time slice.
  *
  * ROM: 0x8002193C (608 bytes)

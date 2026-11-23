@@ -1,6 +1,6 @@
 /*
  * synth_mcmd_setup_lfo — SoundMacro command 0x50 (SETUP_LFO): sets the
- * period of LFO `n` (12-byte records from offset 0x168 of the voice) from a
+ * period of LFO `n` (the voice's LFO records) from a
  * time in milliseconds, and restarts its phase if it was already running.
  *
  * ROM: 0x80022C58 (124 bytes)
@@ -14,7 +14,7 @@ void pp_sndConvertMs(u32 *time);
 
 u8 pp_synth_mcmd_setup_lfo(VoiceState *state, MacroCommand *command);
 
-/* synth_mcmd_setup_lfo @ 0x80022C58: sets the period (in ms, converted to 24.8 by sndConvertMs) of LFO `index` (0 or 1) of the voice; a running LFO restarts at phase 0 */
+/* synth_mcmd_setup_lfo: sets the period (in ms, converted to 24.8 by sndConvertMs) of LFO `index` (0 or 1) of the voice; a running LFO restarts at phase 0 */
 u8 pp_synth_mcmd_setup_lfo(VoiceState *state, MacroCommand *command)
 {
     u8 index;

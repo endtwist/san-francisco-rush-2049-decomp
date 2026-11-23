@@ -1,6 +1,6 @@
 /*
  * synth_mcmd_trap_event — SoundMacro command 0x28 (TRAP_EVENT): stores a
- * trap target (macro and step, offsets 0x1C and 0x20) that macHandle jumps
+ * trap target (macro and step, trap1C and trap20) that macHandle jumps
  * to once the voice is keyed off. Does nothing if the macro does not exist.
  *
  * ROM: 0x80021F08 (96 bytes)

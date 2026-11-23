@@ -16,7 +16,7 @@ u32 pp_synthStartSound(u32 packed, u8 key, u8 volume, u8 panning, u8 channel, u8
 
 u32 pp_synthFXStart(u16 identifier, u8 first, u8 second);
 
-/* synthFXStart @ 0x8001B1D0. The effect is a FxDescriptor of the sound data (macro id high half in unk_2, the low and middle bytes in the top
+/* synthFXStart. The effect is a FxDescriptor of the sound data (macro id high half in unk_2, the low and middle bytes in the top
  * two bytes of unk_4, default volume and pan in its low two bytes, flags and group after it), the one dataGetFX returns. */
 u32 pp_synthFXStart(u16 identifier, u8 first, u8 second)
 {
@@ -31,11 +31,3 @@ u32 pp_synthFXStart(u16 identifier, u8 first, u8 second)
     }
     return result;
 }
-
-PPRet pp_thunk_synthFXStart(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = pp_synthFXStart((u16)a[0].v.i, (u8)a[1].v.i, (u8)a[2].v.i);
-    return r;
-}
-const PPPortInfo pp_info_synthFXStart = { "synthFXStart", 0x8001B1D0u, "iii", 'i', 32, pp_thunk_synthFXStart, 'g' };

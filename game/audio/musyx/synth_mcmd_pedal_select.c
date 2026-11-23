@@ -1,6 +1,6 @@
 /*
  * synth_mcmd_pedal_select — SoundMacro command 0x44 (PEDAL_SELECT): adds a
- * source to the voice's sustain pedal input (offset 304).
+ * source to the voice's sustain pedal input (input[6]).
  *
  * ROM: 0x800238C8 (44 bytes)
  */

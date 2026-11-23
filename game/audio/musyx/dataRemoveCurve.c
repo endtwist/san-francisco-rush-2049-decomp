@@ -2,7 +2,7 @@
  * dataRemoveCurve — MusyX: drops a reference on a curve.
  *
  * Under the engine lock, decrements the curve's reference count; when it
- * reaches 0 the entry is removed from the sorted table (0x80038610) by
+ * reaches 0 the entry is removed from the sorted table (curve_table) by
  * shifting the rest down. Returns 1 only if the entry was removed, otherwise
  * 0.
  *
@@ -38,11 +38,3 @@ s32 pp_dataRemoveCurve(u16 id)
     pp_hwEnableIrq();
     return 0;
 }
-
-PPRet pp_thunk_dataRemoveCurve(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_dataRemoveCurve((u16)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_dataRemoveCurve = { "dataRemoveCurve", 0x80015F28u, "i", 'i', 32, pp_thunk_dataRemoveCurve, 'g' };

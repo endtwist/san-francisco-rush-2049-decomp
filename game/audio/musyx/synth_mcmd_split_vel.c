@@ -1,6 +1,6 @@
 /*
  * synth_mcmd_split_vel — SoundMacro command 0x03 (SPLITVEL): if the voice's
- * velocity (top bits of its volume, offset 0x30) is at least the given
+ * velocity (top bits of its volume, volume30) is at least the given
  * value, continues at a step of another macro.
  *
  * ROM: 0x80021CDC (128 bytes)

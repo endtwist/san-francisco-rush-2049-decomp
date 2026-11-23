@@ -1,6 +1,6 @@
 /*
  * synth_mcmd_porta_select — SoundMacro command 0x45 (PORTAMENTO_SELECT):
- * adds a source to the voice's portamento switch input (offset 322).
+ * adds a source to the voice's portamento switch input (input[7]).
  *
  * ROM: 0x800238F4 (44 bytes)
  */

@@ -2,7 +2,7 @@
  * voiceSetPriority — MusyX synth: puts a voice on a priority level's list.
  *
  * Takes it off its old level if it is on a different one, adds it at the
- * head of the list for the new level (offset 0x2E records the level) and
+ * head of the list for the new level (channel2E records the level) and
  * inserts the level into the sorted list of used levels if it was not there.
  *
  * ROM: 0x8001EF8C (432 bytes)

@@ -8,7 +8,7 @@
 
 void pp_voiceResetLastStarted(VoiceState *voice);
 
-/* Detaches a voice from its public id chain (ROM 0x8001EB10). The chain links voices by id (low byte: the voice index); the
+/* Detaches a voice from its public id chain. The chain links voices by id (low byte: the voice index); the
  * first voice of a chain owns the id node (entry18) of the sorted used list. A voice in the middle just unlinks; the head of a
  * chain with a successor hands the node to the successor; the only voice of a chain returns the node to the free list. */
 static inline void mx_vid_remove_voice_references(VoiceState *state)

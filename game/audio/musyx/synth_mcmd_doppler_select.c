@@ -1,6 +1,6 @@
 /*
  * synth_mcmd_doppler_select — SoundMacro command 0x48 (DOPPLER_SELECT): adds
- * a source to the voice's doppler input (offset 268).
+ * a source to the voice's doppler input (input[4]).
  *
  * ROM: 0x80023978 (44 bytes)
  */

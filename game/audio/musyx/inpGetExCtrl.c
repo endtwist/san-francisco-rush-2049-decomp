@@ -4,7 +4,7 @@
  * The controller number is translated with pp_inpTranslateExCtrl(). The LFO
  * codes 160 and 161 return the voice's LFO values as 14-bit numbers centred
  * on 8192; anything else is read from the voice's MIDI channel and set
- * (offsets 74 and 75), or 0 if the voice has no channel (255).
+ * (channel and set), or 0 if the voice has no channel (255).
  *
  * ROM: 0x800215A8 (180 bytes)
  */

@@ -1,7 +1,7 @@
 /*
  * synth_mcmd_pitchwheel_select — SoundMacro command 0x42
  * (PITCHWHEEL_SELECT): adds a source to the voice's pitch wheel input
- * (offset 250).
+ * (input[3]).
  *
  * ROM: 0x80023870 (44 bytes)
  */

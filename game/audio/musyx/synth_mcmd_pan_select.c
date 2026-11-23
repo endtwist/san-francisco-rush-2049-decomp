@@ -1,6 +1,6 @@
 /*
  * synth_mcmd_pan_select — SoundMacro command 0x41 (PANNING_SELECT): adds a
- * source to the voice's pan input (offset 214).
+ * source to the voice's pan input (input[1]).
  *
  * ROM: 0x80023844 (44 bytes)
  */

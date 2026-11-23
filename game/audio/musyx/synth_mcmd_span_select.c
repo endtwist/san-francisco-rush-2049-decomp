@@ -1,6 +1,6 @@
 /*
  * synth_mcmd_span_select — SoundMacro command 0x47 (SPANNING_SELECT): adds a
- * source to the voice's surround pan input (offset 232).
+ * source to the voice's surround pan input (input[2]).
  *
  * ROM: 0x8002394C (44 bytes)
  */

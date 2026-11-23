@@ -2,8 +2,8 @@
  * synth_mcmd_set_pitch — SoundMacro command 0x1F (SETPITCH): sets the pitch
  * from a target frequency.
  *
- * Compares the command's frequency with the sample's root frequency (offset
- * 92) and finds the note (root key plus or minus whole octaves and
+ * Compares the command's frequency with the sample's root frequency
+ * (pitch5C) and finds the note (root key plus or minus whole octaves and
  * semitones) and detune in cents that give that ratio, using the semitone
  * ratio table. Sets flag 0x100.
  *

@@ -2,7 +2,7 @@
  * synth_mcmd_goto — SoundMacro command 0x06 (GOTO): jumps to a step of
  * another macro.
  *
- * Saves the current macro and position (offsets 8 and 0xC) so a later STOP
+ * Saves the current macro and position (saved08 and saved0C) so a later STOP
  * can return, then continues at the given step of the macro with the given
  * id. If that macro does not exist the voice ends.
  *

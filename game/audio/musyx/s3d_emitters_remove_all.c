@@ -24,7 +24,7 @@ static void pp_s3d_emitter_shutdown(Emitter *state);
 static s32 pp_sndRemoveEmitter(Emitter *state);
 void pp_s3d_emitters_remove_all(void);
 
-/* s3d_emitter_shutdown @ 0x8001D084: unlinks `state` from the emitter list, drops the transient flag bits and keys its voice off */
+/* s3d_emitter_shutdown: unlinks `state` from the emitter list, drops the transient flag bits and keys its voice off */
 static void pp_s3d_emitter_shutdown(Emitter *state)
 {
     if (state->next != NULL)
@@ -38,7 +38,6 @@ static void pp_s3d_emitter_shutdown(Emitter *state)
         pp_synthSendKeyOff(state->handle);
 }
 
-/* sndRemoveEmitter @ 0x8001D4CC */
 static s32 pp_sndRemoveEmitter(Emitter *state)
 {
     if (snd_engine.initialized) {
@@ -50,7 +49,7 @@ static s32 pp_sndRemoveEmitter(Emitter *state)
     return 0;
 }
 
-/* s3d_emitters_remove_all @ 0x8001D578: removes every emitter of the list (each one's successor is read before it is unlinked) */
+/* s3d_emitters_remove_all: removes every emitter of the list (each one's successor is read before it is unlinked) */
 void pp_s3d_emitters_remove_all(void)
 {
     Emitter *state;

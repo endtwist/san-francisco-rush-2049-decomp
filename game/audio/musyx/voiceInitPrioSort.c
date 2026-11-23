@@ -2,8 +2,8 @@
  * voiceInitPrioSort — MusyX synth: empties the priority lists.
  *
  * Marks every voice as not in a priority list, clears the 256 per-priority
- * list heads (0x80050548) and the list of used priority levels (head
- * 0x80050A48).
+ * list heads (voice_channel_head) and the list of used priority levels
+ * (voice_group_list.head).
  *
  * ROM: 0x8001EE34 (104 bytes)
  */

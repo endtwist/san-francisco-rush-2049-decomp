@@ -33,10 +33,9 @@ void pp_seq_program_change(SequenceContext *context, u8 program, u8 channel);
 u8 pp_seq_track_events_handle(void);
 
 /* the sequence being played (seq.current_context); the event streams are song data, read big-endian through the pointers of the
- * context (window pointers under the harness, see mxr_fix_context) */
+ * context */
 #define CTX (seq.current_context)
 
-/* seq_track_events_handle @ 0x80017D38 */
 u8 pp_seq_track_events_handle(void)
 {
     s32 i;

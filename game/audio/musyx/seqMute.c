@@ -1,8 +1,8 @@
 /*
  * seqMute — MusyX sequencer: sets a sequence's 64-bit track mask.
  *
- * Stores `first` and `second` in the instance's mask words (offsets 0x110
- * and 0x114). For a crossfade request that is still waiting for its sync
+ * Stores `first` and `second` in the instance's mask words (enabled
+ * and second114). For a crossfade request that is still waiting for its sync
  * marker (id with bit 31) they go into the stored request instead and its
  * mute flag is set.
  *

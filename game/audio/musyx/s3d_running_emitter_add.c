@@ -3,10 +3,10 @@
  * group.
  *
  * Finds or creates the group for the emitter's group id (up to 32 groups,
- * records from 0x8004FDA0) and inserts a 12-byte node {next, value, emitter}
+ * s3d_groups records) and inserts a node {next, value, emitter}
  * into the group's running list, which is kept in ascending order of the
  * value passed (the emitter's volume). Nodes come from the array at
- * 0x800502B0, counted at 0x80050430.
+ * s3d_running_nodes, counted by s3d.running_entry_count.
  *
  * ROM: 0x8001D944 (304 bytes)
  */
@@ -16,7 +16,7 @@
 
 void pp_s3d_running_emitter_add(Emitter *object, f32 distance);
 
-/* s3d_running_emitter_add @ 0x8001D944: puts a node for `object` into its group's running list, ascending by distance. A full group
+/* s3d_running_emitter_add: puts a node for `object` into its group's running list, ascending by distance. A full group
  * table (32) with no group for the object overran into the counters after it in the original: here that is a fault. */
 void pp_s3d_running_emitter_add(Emitter *object, f32 distance)
 {

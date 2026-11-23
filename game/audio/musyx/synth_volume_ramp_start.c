@@ -2,9 +2,9 @@
  * synth_volume_ramp_start — MusyX synth: starts a voice volume ramp for the
  * ENVELOPE and FADE_IN commands.
  *
- * The duration (command time in ticks or milliseconds) goes to offset 0xB4.
+ * The duration (command time in ticks or milliseconds) goes to volume_ramp_time.
  * The target is scale * volume / 128 plus an offset, limited to 0x7F0000 and
- * passed through the command's curve; the per-millisecond step (offset 0x84)
+ * passed through the command's curve; the per-millisecond step (volume_delta)
  * is (target - start) / milliseconds. The voice volume is set to `start` and
  * flag 0x20000 marks the ramp as running.
  *

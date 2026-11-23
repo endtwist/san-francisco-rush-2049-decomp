@@ -2,7 +2,7 @@
  * salApplyMatrix — MusyX: transforms a 3-float vector.
  *
  * out = 3x3 matrix * in + translation, where the matrix is nine floats
- * followed by the three-float translation at offset 36.
+ * followed by the three-float translation.
  *
  * ROM: 0x80024BF0 (172 bytes)
  */
@@ -14,7 +14,7 @@
 
 void pp_salApplyMatrix(const f32 *mat, const f32 *in, f32 *out);
 
-/* salApplyMatrix @ 0x80024BF0: out = M * in + t for a 3x3 matrix m[row][column] followed by the translation t[3] (12 floats); each output component is
+/* salApplyMatrix: out = M * in + t for a 3x3 matrix m[row][column] followed by the translation t[3] (12 floats); each output component is
  * written before the next is computed, so out may be in (the original reads `in` again after writing out) */
 void pp_salApplyMatrix(const f32 *mat, const f32 *in, f32 *out)
 {

@@ -4,7 +4,7 @@
  *
  * Sets the request count (pi_request_count) to 0 and points the allocation cursor
  * (counter) at the start of the list, with handle holding the same
- * address rounded down to 16 bytes.
+ * address rounded down to a multiple of 16.
  *
  * ROM: 0x80011894 (44 bytes)
  */

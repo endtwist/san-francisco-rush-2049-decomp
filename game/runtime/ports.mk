@@ -757,7 +757,6 @@ PP_PROD_SRCS := \
   audio/musyx/hwBreak.c \
   audio/musyx/hwKeyOff.c \
   audio/musyx/hwGetPos.c \
-  audio/musyx/hwFlushStream.c \
   audio/musyx/hw_stream_loop_pad.c \
   audio/musyx/hwTransAddr.c \
   audio/musyx/hw_ai_halt.c \
@@ -798,16 +797,11 @@ PP_PROD_SRCS := \
   audio/musyx/dataRemoveFX.c \
   audio/musyx/dataInsertMacro.c \
   audio/musyx/dataRemoveMacro.c \
-  audio/musyx/snd_macro_id_compare.c \
   audio/musyx/dataGetMacro.c \
-  audio/musyx/data_sdir_compare.c \
   audio/musyx/dataGetSample.c \
-  audio/musyx/data_entry_compare.c \
   audio/musyx/dataGetCurve.c \
   audio/musyx/dataGetKeymap.c \
-  audio/musyx/data_layer_compare.c \
   audio/musyx/dataGetLayer.c \
-  audio/musyx/data_fx_compare.c \
   audio/musyx/dataGetFX.c \
   audio/musyx/dataInit.c \
   audio/musyx/seq_note_pool_init.c \

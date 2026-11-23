@@ -1,8 +1,8 @@
 /*
  * seqInit — MusyX sequencer: initialises the sequencer.
  *
- * Marks all 8 instances as stopped and free, links the 256 24-byte note
- * nodes at 0x800426B0 into the free note pool (head 0x80043EB0) and zeroes
+ * Marks all 8 instances as stopped and free, links the 256 note nodes of
+ * seq_nodes into the free note pool (seq_free_notes.note_free_list) and zeroes
  * the public id counter (seq.public_id_counter).
  *
  * Also holds local copies of the helper functions listed below.

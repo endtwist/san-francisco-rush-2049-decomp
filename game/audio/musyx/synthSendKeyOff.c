@@ -2,7 +2,7 @@
  * synthSendKeyOff — MusyX: sends a key-off to a sound.
  *
  * When the engine is running, looks up the voice chain of the public id
- * `key` and sets the key-off flag (bit 8 of offset 0x24) on each of its
+ * `key` and sets the key-off flag (flag bit 8) on each of its
  * voices. Returns 0 if any voice was found, otherwise -1.
  *
  * ROM: 0x8001B8C4 (164 bytes)

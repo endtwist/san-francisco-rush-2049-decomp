@@ -1,17 +1,17 @@
 /*
  * macHandle — MusyX: runs the SoundMacro interpreter for one voice.
  *
- * Called once per voice per tick with the 416-byte voice state `v`. A
- * pending start or stop request (flag bits 1 and 2 of offset 0x24) is
+ * Called once per voice per tick with the voice state `v`. A
+ * pending start or stop request (flag bits 1 and 2 of flags) is
  * handled first: a stop frees the voice, a start loads the voice's default
  * controllers (inpInit), volume, pan, key and last-note state and clears the
- * working fields. A pending trap jump (offset 0x20) is taken if the voice
+ * working fields. A pending trap jump (trap20) is taken if the voice
  * has been keyed off. If the voice is not waiting, up to 32 commands are
- * fetched per call from the program counter (8 bytes each), dispatched on
+ * fetched per call from the program counter (one MacroCommand each), dispatched on
  * the low 7 bits of the first word to the synth_mcmd_* handlers, and the
  * slice ends early when a handler returns non-zero. A waiting voice only
- * advances its clock (offset 0xA4, by the ticks per frame at 0x8004BE90);
- * the wait ends when the deadline (offset 0x9C) is reached, on key-off for a
+ * advances its clock (by the ticks per frame);
+ * the wait ends when the deadline (deadline9C) is reached, on key-off for a
  * wait-for-key-off, or when the hardware voice goes inactive for a
  * wait-for-sample-end; a deadline of 0xFFFFFFFF waits forever.
  *

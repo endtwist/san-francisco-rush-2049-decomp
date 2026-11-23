@@ -28,7 +28,7 @@ u8 *pp_dataGetMacro(u16 key);
 
 u32 pp_macStart(u32 packed, u16 allocation, u8 key, u8 volume, u8 panning, u8 channel, u8 set, u16 offset, u16 section, u8 start, u8 group);
 
-/* macStart @ 0x80024988. The program is the macro's command array in the loaded sound data (the voice keeps the pointer in command00 and the
+/* macStart. The program is the macro's command array in the loaded sound data (the voice keeps the pointer in command00 and the
  * position in current04; the commands are resource bytes, big-endian). */
 u32 pp_macStart(u32 packed, u16 allocation, u8 key, u8 volume, u8 panning, u8 channel, u8 set, u16 offset, u16 section, u8 start, u8 group)
 {

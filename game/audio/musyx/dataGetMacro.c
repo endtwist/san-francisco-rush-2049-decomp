@@ -36,11 +36,3 @@ u8 *pp_dataGetMacro(u16 key)
     }
     return NULL;
 }
-
-PPRet pp_thunk_dataGetMacro(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    { const u8 *program = pp_dataGetMacro((u16)a[0].v.i); r.i = program != NULL ? MX_ADDR(program) : 0; }
-    return r;
-}
-const PPPortInfo pp_info_dataGetMacro = { "dataGetMacro", 0x80016C20u, "i", 'i', 32, pp_thunk_dataGetMacro, 'g' };

@@ -3,10 +3,10 @@
  * voice's vibrato.
  *
  * Flag 0x8000 (scale by the modulation wheel) is set from the command, and
- * the period (in milliseconds or ticks) is stored at offset 0x70; a period
+ * the period (in milliseconds or ticks) is stored in vibrato_period; a period
  * of 0 clears flag 0x4000 and switches vibrato off, otherwise it sets it.
- * The key and cent ranges from the command are normalised into offsets 0x78
- * and 0x79 and the starting phase (offset 0x6C) is 0 or half a period
+ * The key and cent ranges from the command are normalised into
+ * vibrato_depth_keys and vibrato_depth_cents and the starting phase (vibrato_phase) is 0 or half a period
  * depending on their signs.
  *
  * ROM: 0x80022A98 (448 bytes)

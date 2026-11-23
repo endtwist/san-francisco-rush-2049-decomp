@@ -3,8 +3,8 @@
  * sample cache size mode.
  *
  * 0x10000 gives 2, 0x20000 gives 3, 0x40000 gives 4, 0x80000 gives 0, and
- * none of them gives 1. The mode indexes the per-mode line count table at
- * 0x8002C5D0 used by hw_dma_init.
+ * none of them gives 1. The mode indexes the per-mode line count table
+ * (sample_cache_lines_per_voice) used by hw_dma_init.
  *
  * ROM: 0x80014374 (76 bytes)
  */

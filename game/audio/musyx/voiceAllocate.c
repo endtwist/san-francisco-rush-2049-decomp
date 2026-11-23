@@ -3,9 +3,10 @@
  *
  * Arguments are the priority, the maximum number of instances of this macro
  * id, the id, and a flag for external (sound effect) voices. Two voice
- * classes are limited separately: sequenced voices (in use at 0x800504C3,
- * limit 0x8004FA19) and external voices (in use at 0x800504C2, limit
- * 0x8004FA1A). Returns -1 while allocation is locked (0x8004BE94). If the
+ * classes are limited separately: sequenced voices (voice_pool.sequenced_in_use,
+ * limit voice_pool.sequenced_limit) and external voices
+ * (voice_pool.external_in_use, limit voice_pool.external_limit). Returns -1
+ * while allocation is locked (voice_alloc_lock.alloc_locked). If the
  * number of instances of this id would pass the maximum, the oldest
  * unprotected one at an equal or lower priority is taken. Otherwise the head
  * of the free list is used, or, if the class is full or no voice is free,
@@ -28,7 +29,7 @@ s32 pp_voiceAllocate(u32 a0, u32 a1, u32 a2, u32 a3);
 /* the voice at index `v` (an index of the 32-voice table; a bad index is a fault, not a read of the next global) */
 #define VOICE(v) (&NAT_AT(synth_voice_table, (v)))
 
-/* voiceAllocate @ 0x8001F13C: see the header. The voice lists are the model's: the free list (voice_free_links, voice_pool.free_head),
+/* voiceAllocate: see the header. The voice lists are the model's: the free list (voice_free_links, voice_pool.free_head),
  * the per-priority-level lists (voice_channel_head, voice_priority_links links) and the ascending list of used levels (voice_group_list,
  * voice_level_links). */
 s32 pp_voiceAllocate(u32 a0, u32 a1, u32 a2, u32 a3)

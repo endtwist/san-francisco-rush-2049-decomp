@@ -1,7 +1,7 @@
 /*
  * sndSin — MusyX: sine of a 12-bit phase (4096 steps per cycle).
  *
- * Reads a 1024-entry quarter-wave table of s16 values at 0x8002CC54,
+ * Reads a 1024-entry quarter-wave table of s16 values (snd_sin_table),
  * mirroring and negating it for the other three quarters.
  *
  * ROM: 0x8001E7BC (168 bytes)

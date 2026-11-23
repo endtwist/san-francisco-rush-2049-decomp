@@ -31,14 +31,3 @@ const u8 *pp_dataGetLayer(u16 key, u16 *auxiliary)
     layer_found_entry = 0;
     return NULL;
 }
-
-PPRet pp_thunk_dataGetLayer(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    u16 auxiliary = nt_rd16(a[1].v.i);
-    const u8 *payload = pp_dataGetLayer((u16)a[0].v.i, &auxiliary);
-    r.i = payload != NULL ? MX_ADDR(payload) : 0;
-    nt_wr16(a[1].v.i, auxiliary);
-    return r;
-}
-const PPPortInfo pp_info_dataGetLayer = { "dataGetLayer", 0x80016F80u, "ii", 'i', 32, pp_thunk_dataGetLayer, 'g' };

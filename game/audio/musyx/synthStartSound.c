@@ -24,7 +24,7 @@ u32 pp_macStart(u32 packed, u16 allocation, u8 key, u8 volume, u8 panning, u8 ch
 
 u32 pp_synthStartSound(u32 packed, u8 key, u8 volume, u8 panning, u8 channel, u8 set, u16 offset, u16 section, u8 group, s16 priorityOffset);
 
-/* synthStartSound @ 0x8001A270. The keymap is resource data (8-byte big-endian entries: id, transpose, pan, priority), read through the
+/* synthStartSound. The keymap is resource data (big-endian entries: id, transpose, pan, priority), read through the
  * pointer dataGetKeymap returned. The pan of the entry is taken at `key`, not at `index`, as in the original (they differ
  * when bit 7 of the key is set). */
 u32 pp_synthStartSound(u32 packed, u8 key, u8 volume, u8 panning, u8 channel, u8 set, u16 offset, u16 section, u8 group, s16 priorityOffset)

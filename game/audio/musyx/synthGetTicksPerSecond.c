@@ -1,6 +1,5 @@
 /*
- * synthGetTicksPerSecond — MusyX: returns the sequencer tick rate (the table
- * at 0x8004FA20) for the MIDI set of voice state `state`; set 255 uses slot
+ * synthGetTicksPerSecond — MusyX: returns the sequencer tick rate (synth_tick_rate) for the MIDI set of voice state `state`; set 255 uses slot
  * 8.
  *
  * ROM: 0x80019AA8 (44 bytes)

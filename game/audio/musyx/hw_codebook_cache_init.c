@@ -2,7 +2,7 @@
  * hw_codebook_cache_init — MusyX hardware layer: builds the ADPCM codebook
  * cache.
  *
- * Allocates `count` 20-byte nodes and `count` 256-byte buffers (the buffer
+ * Allocates `count` CodebookNodes and `count` 256-byte codebook buffers (the buffer
  * area is not invalidated: native memory has no data cache, the original's osInvalDCache has no effect), links the nodes into a doubly
  * linked free list (codebook_free, each node pointing at its own buffer)
  * and empties the active list (codebook_active).
@@ -21,7 +21,7 @@ u32 hw_codebook_nodes_block;                 /* the heap block of the node array
 
 void pp_hw_codebook_cache_init(s32 count);
 
-/* the ADPCM codebook cache: `count` 20-byte nodes chained in index order (free list), each owning 256 bytes of one buffer */
+/* the ADPCM codebook cache: `count` nodes chained in index order (free list), each owning 256 bytes of one buffer */
 void pp_hw_codebook_cache_init(s32 count)
 {
     s32 i;

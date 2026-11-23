@@ -2,7 +2,7 @@
  * inpSetExCtrl — MusyX input layer: writes a controller for a voice.
  *
  * The value is clamped to 0..0x3FFF and stored as a 14-bit controller on the
- * voice's channel and set (offsets 74 and 75), unless the voice has no
+ * voice's channel and set (channel and set), unless the voice has no
  * channel (255) or the translated controller is an LFO code (160, 161),
  * which are ignored.
  *

@@ -1,6 +1,6 @@
 /*
  * synth_mcmd_reverb_select — SoundMacro command 0x46 (REVERB_SELECT): adds a
- * source to the voice's reverb input (offset 340).
+ * source to the voice's reverb input (input[8]).
  *
  * ROM: 0x80023920 (44 bytes)
  */

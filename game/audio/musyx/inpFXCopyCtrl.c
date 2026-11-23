@@ -3,8 +3,8 @@
  * voices.
  *
  * Copies controller `controller` in the per-voice FX controller table
- * (134-byte rows at 0x80055000, selected by the low byte of each voice's
- * identifier at offset 96) from `source` to `destination`. A 14-bit
+ * (midi_ctrl_channels rows, selected by the low byte of each voice's
+ * identifier) from `source` to `destination`. A 14-bit
  * controller (below 64, or 128/129, 132/133) copies both bytes of its pair;
  * any other copies one byte.
  *
@@ -18,7 +18,7 @@
 
 void pp_inpFXCopyCtrl(u8 controller, VoiceState *destination, VoiceState *source);
 
-/* inpFXCopyCtrl @ 0x80020DA8: copies one MIDI controller of the default set (set 255: channels 128 + voice index of midi_ctrl_channels) from the channel of
+/* inpFXCopyCtrl: copies one MIDI controller of the default set (set 255: channels 128 + voice index of midi_ctrl_channels) from the channel of
  * `source` to the channel of `destination`; the controller's pair (+32, or the next byte) goes with it */
 void pp_inpFXCopyCtrl(u8 controller, VoiceState *destination, VoiceState *source)
 {

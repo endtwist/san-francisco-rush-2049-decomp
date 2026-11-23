@@ -3,7 +3,7 @@
  * pan.
  *
  * Sets flag 0x10000, takes the start pan from the command, and ramps it by a
- * signed offset over the given time in milliseconds (target at offset 0xAC,
+ * signed offset over the given time in milliseconds (target in pan_target,
  * step at 0x3C).
  *
  * ROM: 0x800230B0 (224 bytes)

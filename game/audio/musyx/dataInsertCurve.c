@@ -2,8 +2,8 @@
  * dataInsertCurve — MusyX: registers a curve, or takes another reference on
  * one.
  *
- * Keeps the curve table (count 0x80038608, 8-byte {payload, id, references}
- * entries at 0x80038610, at most 2048) sorted by id under the engine lock. A
+ * Keeps the curve table (curve_table, curve_count entries of {payload, id,
+ * references}, at most 2048) sorted by id under the engine lock. A
  * new id is inserted at its sorted position with one reference and the call
  * returns 1. An id already present just gets its reference count incremented
  * and returns 0, as does a full table.
@@ -58,11 +58,3 @@ s32 pp_dataInsertCurve(u16 id, const u8 *payload)
     pp_hwEnableIrq();
     return 1;
 }
-
-PPRet pp_thunk_dataInsertCurve(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_dataInsertCurve((u16)a[0].v.i, mxr_from(a[1].v.i));
-    return r;
-}
-const PPPortInfo pp_info_dataInsertCurve = { "dataInsertCurve", 0x80015D68u, "ii", 'i', 32, pp_thunk_dataInsertCurve, 'g' };

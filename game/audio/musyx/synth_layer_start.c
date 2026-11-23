@@ -2,7 +2,7 @@
  * synth_layer_start — MusyX synth: starts a layer, one voice for each of its
  * entries.
  *
- * Looks up the layer table (dataGetLayer) and, for each 12-byte entry
+ * Looks up the layer table (dataGetLayer) and, for each entry
  * whose key range covers the key, works out the transposed note, pan (unless
  * its pan byte has bit 7 set, which forces 128), volume and priority from
  * the entry. Legato is tried first (synth_legato_try). Entries that name a
@@ -25,7 +25,7 @@ u32 pp_macStart(u32 packed, u16 allocation, u8 key, u8 volume, u8 panning, u8 ch
 
 u32 pp_synth_layer_start(u32 packed, u16 allocation, u8 key, u8 volume, u8 panning, u8 channel, u8 set, u16 offset, u16 section, u8 group);
 
-/* synth_layer_start @ 0x80019F48. The layer table is resource data (12-byte big-endian entries: id, low key, high key, transpose, volume,
+/* synth_layer_start. The layer table is resource data (big-endian entries: id, low key, high key, transpose, volume,
  * priority, pan), read through the pointer dataGetLayer returned; the entry count comes back through layer_count. */
 u32 pp_synth_layer_start(u32 packed, u16 allocation, u8 key, u8 volume, u8 panning, u8 channel, u8 set, u16 offset, u16 section, u8 group)
 {

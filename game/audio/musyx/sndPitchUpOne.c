@@ -1,6 +1,6 @@
 /*
  * sndPitchUpOne — MusyX: raises a pitch value by one semitone (multiplies by
- * the constant at 0x8002D924, about 1.0594631).
+ * semitone_ratio, about 1.0594631).
  *
  * ROM: 0x8001E440 (204 bytes)
  */

@@ -1,6 +1,6 @@
 /*
  * synth_mcmd_add_age_count — SoundMacro command 0x30 (ADD_AGECOUNT): adds a
- * signed 16-bit value to the voice's age counter (offset 0x28, kept shifted
+ * signed 16-bit value to the voice's age counter (age28, kept shifted
  * left by 15), clamping it to 0..65535.
  *
  * ROM: 0x800223D0 (108 bytes)

@@ -2,7 +2,7 @@
  * synth_mcmd_loop — SoundMacro command 0x05 (LOOP): jumps back to a step a
  * counted number of times.
  *
- * The loop counter (offset 0x68) is loaded on entry with the repeat count, a
+ * The loop counter (loop) is loaded on entry with the repeat count, a
  * random value below it, or 0xFFFF for an endless loop. Each pass decrements
  * it and jumps back to the given step. A loop can also end early on key-off
  * or when the hardware voice has finished, depending on the command's flags.
