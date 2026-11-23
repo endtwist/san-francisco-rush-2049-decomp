@@ -42,15 +42,9 @@
 #include "native/nat_str.h"
 #include "native/nat_profile_blk.h"
 #include "render/rdl_text.h"
-#include "rom_calls.h"
-#undef title_pos_calc        /* rom_calls.h: the registry call macros of the native callees below */
-#undef screen_fade_set
-#undef RemoveBlit
-#undef prompt_box_open
-#undef LookInDir
-#undef mat3_copy
-#undef scene_node_hide
-#undef pak_error_box
+#include "native/nat_locks.h"
+#include "save/pak_pfs.h"
+#include "frontend_platform.h"
 
 typedef s32 (*NatPromptPollFn)(void);
 typedef struct ListHead { u8 indirect; u8 doubly; u32 count; void *head; void *tail; } ListHead;
@@ -95,7 +89,7 @@ Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const MultiBlit *mblit, s16 nblits);
 void RemoveBlit(Blit *blit);
 void pp_prompt_box_update(s32 player, s8 *flag_a, s8 *flag_b, s8 *done, NatPromptPollFn poll);
 void prompt_box_open(s32 player, s32 mode, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
-void pak_error_box(u32 box, s32 mode, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6);
+void pak_error_box_show(s32 port, s32 mode, s8 *flag_a, s8 *flag_b, u32 poll);   /* frontend/pak_error_box.c */
 s8 pp_pak_enabled_get(s32 port);
 u32 pp_pak_free_pages(s32 port);
 s32 pp_pak_free_notes_count(s32 i);
@@ -115,7 +109,7 @@ void pp_pak_lock(void);
 void pp_profile_init(ProfileRef *h);
 void pp_list_insert_before(ListHead *list, void *object, void *before);
 void pp_list_remove(ListHead *list, void *object);
-void heap_free(u32 address, s32 tag);
+void pp_heap_free_locked(void *payload);
 u32 pp_heap_handle_alloc(Heap *heap, u32 size);
 void pp_ghost_entry_images_release(PakEntrySlot *h);
 EffectNode *effect_node_alloc(void);
@@ -154,7 +148,6 @@ static const PPPortInfo e_draw;
 #define NOTE_ROWS 8                 /* rows of the note list window */
 #define NOTE_MAX 0x10               /* notes a pak holds */
 #define FILE_SLOTS 16               /* file slots of a pak */
-#define FILE_STATE_SIZE 0x28        /* one OSPfsState in the pak record */
 
 /* the string at byte offset off of the language string table */
 static const u8 *lang_str(u32 off)
@@ -677,13 +670,7 @@ void ghost_race_setup_port(void)
                 header->tail = header->head;
                 ghost_save_header = header;
             } else {
-                u32 lock = nat_map_n64(&unk_80152750.unk_1C[1]);
-                u32 buffer = nat_map_n64(header->offset);
-
-                rom_osRecvMesg(lock, 0, 1);
-                /* heap free (buffer, tag): C args map to ROM a1, a2 (game/tests/oracle/test/ipa_maps.txt); passing (0, buffer) freed address 0 in production (a ghost race fault at 0x1C) */
-                heap_free(buffer, 0);
-                rom_osSendMesg(lock, 0, 0);
+                pp_heap_free_locked(header->offset);     /* heap_free (buffer, 0) under the heap lock */
                 header->offset = NULL;
             }
         } else if (header->loaded > 0) {
@@ -853,7 +840,7 @@ void mines_object_hit(Target *object)
 /* ---- 0x80001E58 --------------------------------------------------------------------------------- */
 void apply_display_mode_port(void)
 {
-    osViSetMode(gViewportStruct.unk_0);
+    osViSetMode((const OSViMode *)nat_map_host(gViewportStruct.unk_0));
 }
 
 /* ---- 0x803A6F2C: page 2 of fe_pak_draw, the delete-confirm panel.
@@ -923,20 +910,28 @@ s32 fe_pak_box_cb(void)
  * their N64 addresses. */
 static void pak_unlock(void)
 {
-    rom_osSendMesg(nat_map_n64(&unk_80149790.unk_40), 0, 0);
+    nat_pak_lock_release();
+}
+
+/* osPfsAllocateFile on the record's own OSPfs: the library's changes land in the record */
+static s32 pak_file_allocate(PakState *p, u16 company, u32 game, u8 *name, u8 *ext, s32 nbytes, s32 *file)
+{
+    OSPfs pfs;
+    s32 result;
+
+    pak_pfs_load(&pfs, p);
+    result = osPfsAllocateFile(&pfs, company, game, name, ext, nbytes, file);
+    pak_pfs_store(p, &pfs);
+    return result;
 }
 
 /* the pak error callback (the one target of pak_80144008.error_callback) around pak.error_port; *retry / *abort are the bytes it fills in */
 static void pak_report(s32 port, PakState *r, u32 pages, int disabled_poll, s8 *retry, s8 *abort_flag)
 {
-    u32 a4 = nat_local_addr(retry, 1);
-    u32 a5 = nat_local_addr(abort_flag, 1);
-
+    (void)pages;
     pak.error_port = (s8)port;
-    pak_error_box((u32)port, (s32)r->status, pages, 0, a4, a5, disabled_poll ? pp_info_pak_is_disabled.addr : 0);
+    pak_error_box_show(port, (s32)r->status, retry, abort_flag, disabled_poll ? pp_info_pak_is_disabled.addr : 0);
     pak.error_port = (s8)0xFF;
-    nat_local_release(retry);
-    nat_local_release(abort_flag);
 }
 
 PakNoteHandle *track_process_main_port(s32 port, const u8 *name, const u8 *ext, u32 size, u32 company, u32 game)
@@ -944,12 +939,9 @@ PakNoteHandle *track_process_main_port(s32 port, const u8 *name, const u8 *ext, 
     PakState *r = &NAT_AT(paks, port);
     u8 nm[24], ex[8];
     s8 retry = 0, abort_flag = 0;
-    u32 pfs = nat_map_n64(r) + 0xC;
-    u32 state_base = nat_map_n64(r) + 0x8C;
     u32 rounded = size + 0xFFu;
     u32 alloc_size = rounded & ~0xFFu;
     u32 file = 0;
-    u32 file_addr;
     PakNoteHandle *h;
     PakNote *note;
     u32 sz;
@@ -959,37 +951,29 @@ PakNoteHandle *track_process_main_port(s32 port, const u8 *name, const u8 *ext, 
     memset(ex, 0, sizeof ex);
     pp_pak_str_encode(nm, name, 0x10);
     pp_pak_str_encode(ex, ext, 4);
-    file_addr = nat_local_addr(&file, sizeof file);
     for (;;) {
-        u32 nm_addr = nat_local_addr(nm, sizeof nm);
-        u32 ex_addr = nat_local_addr(ex, sizeof ex);
-        s32 e = osPfsAllocateFile(pfs, company & 0xFFFFu, game, nm_addr, ex_addr, alloc_size, file_addr);
+        s32 file_no = (s32)file;
+        s32 e = pak_file_allocate(r, (u16)(company & 0xFFFFu), game, nm, ex, (s32)alloc_size, &file_no);
 
-        nat_local_release(nm);
-        nat_local_release(ex);
+        file = (u32)file_no;
         if (e == 0)
             break;
         r->status = (u32)pp_pak_err_map(e);
         pak_unlock();
         pak_report(port, r, rounded >> 8, r->status != 3, &retry, &abort_flag);
-        if (r->status != 3 && r->enabled == 0) {
-            nat_local_release(&file);
+        if (r->status != 3 && r->enabled == 0)
             return NULL;
-        }
         pp_pak_lock();
         if (r->status == 8 && retry != 0) {
             s32 k = 0;
             int found = 0;
 
             do {
-                NatWin wn, we;
-                u8 *slot_name = nat_win_open(&wn, state_base + (u32)k * FILE_STATE_SIZE + 0xE, 16);
-                u8 *slot_ext = nat_win_open(&we, state_base + (u32)k * FILE_STATE_SIZE + 0xA, 4);
+                const u8 *slot_name = r->file_text[k].game_name;
+                const u8 *slot_ext = r->file_text[k].ext_name;
                 int same = strcmp((const char *)slot_name, (const char *)nm) == 0 && strcmp((const char *)slot_ext, (const char *)ex) == 0 &&
                            game == (u32)r->file_game[k] && company == r->file_company[k];
 
-                nat_win_close(&wn);
-                nat_win_close(&we);
                 if (same) {
                     found = 1;
                     break;
@@ -1013,14 +997,12 @@ PakNoteHandle *track_process_main_port(s32 port, const u8 *name, const u8 *ext, 
         if (retry != 0)
             continue;
         pak_unlock();
-        nat_local_release(&file);
         return NULL;
     }
-    nat_local_release(&file);
-    osPfsFreeBlocks(pfs, nat_map_n64(&r->free_bytes));
+    pak_free_blocks(r);
     for (;;) {
         u32 n = file;
-        s32 e = osPfsFileState(pfs, n, state_base + n * FILE_STATE_SIZE);
+        s32 e = pak_file_state(r, (s32)n);
 
         if (e == 0 && NAT_AT(r->file_size, n) != 0)
             break;
@@ -1053,22 +1035,14 @@ PakNoteHandle *track_process_main_port(s32 port, const u8 *name, const u8 *ext, 
         u32 image = pp_heap_handle_alloc(NULL, (u32)NAT_AT(r->file_bitmap, file) + note->length);
 
         note->enabled = (s32)image;
-        rom_memset(nat_peek_u32(image), 0, note->length);
-        rom_memset(nat_peek_u32((u32)note->enabled) + note->length, 0xFF, NAT_AT(r->file_bitmap, file));
+        memset(nat_map_host(nat_peek_u32(image)), 0, note->length);
+        memset((u8 *)nat_map_host(nat_peek_u32((u32)note->enabled)) + note->length, 0xFF, NAT_AT(r->file_bitmap, file));
     }
     NAT_AT(r->file_active, file) = 0;
     NAT_AT(r->file_on, file) = 0;
     NAT_AT(r->file_busy, file) = 0;
-    {
-        NatWin wn, we;
-        u8 *slot_name = nat_win_open(&wn, state_base + file * FILE_STATE_SIZE + 0xE, 16);
-        u8 *slot_ext = nat_win_open(&we, state_base + file * FILE_STATE_SIZE + 0xA, 4);
-
-        pp_pak_str_decode(note->name, slot_name, 0x10);
-        pp_pak_str_decode(note->ext_name + 1, slot_ext, 4);
-        nat_win_close(&wn);
-        nat_win_close(&we);
-    }
+    pp_pak_str_decode(note->name, r->file_text[file].game_name, 0x10);
+    pp_pak_str_decode(note->ext_name + 1, r->file_text[file].ext_name, 4);
     pp_pak_note_link(0, h);
     pak_unlock();
     return h;
