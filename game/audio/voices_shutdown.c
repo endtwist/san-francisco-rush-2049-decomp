@@ -36,7 +36,7 @@ void pp_voices_shutdown(void)
         pp_spin();
     snd_manager.voices_running = 0;
     heap_free_with_lock(snd_voices.table);
-    heap_free_with_lock(nat_map_host(voice_req.pool));
+    heap_free_with_lock(voice_req.pool);
 }
 
 PPRet pp_thunk_voices_shutdown(const PPArg *a)

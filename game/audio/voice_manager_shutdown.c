@@ -49,9 +49,9 @@ void voice_manager_shutdown(void)
     }
     snd_manager.running = 0;
     pp_audio_shutdown();
-    pp_heap_free_locked(nat_map_host(snd_sources.table));
-    pp_heap_free_locked(nat_map_host(snd_priority_tree.nodes));
-    pp_heap_free_locked(nat_map_host(events.pool));
+    pp_heap_free_locked(snd_sources.table);
+    pp_heap_free_locked(snd_priority_tree.nodes);
+    pp_heap_free_locked(events.pool);
 }
 
 PPRet pp_thunk_voice_manager_shutdown(const PPArg *a)

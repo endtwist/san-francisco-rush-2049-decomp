@@ -23,8 +23,7 @@
  * ROM: 0x800953CC (212 bytes)  voice_request_post
  * ROM: 0x800956BC (80 bytes)  voice_req_find
  * Native: the voice table is an array of 24-byte voice records (the record at slot i is made at the table address + 24 * i, as nat_snd.h
- * does for the sound nodes); the request nodes are heap records linked through typed pointers. The free list tail word of the model holds
- * the address of a request node (a heap object). An exhausted request pool drops the request: the original then stored through address 0
+ * does for the sound nodes); the request nodes are heap records linked through typed pointers, the tail of the free list is a request node. An exhausted request pool drops the request: the original then stored through address 0
  * (a store no native member holds) and the list calls ignored the null node, so no word of the model differs.
  */
 #include "pp_rt.h"
@@ -35,16 +34,9 @@
 typedef heap_800A4CB8_1536 VoiceReq;
 typedef heap_800A4CB8_384 VoiceSlot;
 
-#define VOICE_SLOT_N64_SIZE 24u
 #define VOICE_SLOTS 256u            /* the handle's low byte selects the slot */
 
 void pp_voice_request_doppler_set(s32 handle, f32 value);
-
-/* The voice record at slot `index` (0..255) of the voice table. */
-static VoiceSlot *voice_slot_unchecked(u32 index)
-{
-    return (VoiceSlot *)nat_obj_at(NAT_SID_heap_800A4CB8_384, nat_map_n64(snd_voices.table) + index * VOICE_SLOT_N64_SIZE);
-}
 
 /* Sets the doppler (route) field of the kind-3 request of the voice that `handle` names, queueing a new request when it has none. */
 void pp_voice_request_doppler_set(s32 handle, f32 value)
@@ -52,10 +44,10 @@ void pp_voice_request_doppler_set(s32 handle, f32 value)
     VoiceSlot *voice;
     VoiceReq *req;
 
-    if (handle == -1 || snd_voices.table == NULL)
+    if (handle == -1)
         return;
-    voice = voice_slot_unchecked((u32)handle & (VOICE_SLOTS - 1u));
-    if (handle != voice->handle)
+    voice = voice_slot_any((u32)handle & (VOICE_SLOTS - 1u));
+    if (voice == NULL || handle != voice->handle)
         return;
     req = pp_voice_req_find(voice);
     if (req != NULL) {

@@ -43,7 +43,7 @@ static void sound_tree_insert(SndNode *effect)
     heap_800992AC_960 *entry;
 
     effect->priority = pp_snd_priority_calc(effect);
-    entry = (heap_800992AC_960 *)nat_obj_at(NAT_SID_heap_800992AC_960, snd_priority_tree.nodes + (u32)unk_80143F58.count * 12u);
+    entry = (heap_800992AC_960 *)nat_obj_at(NAT_SID_heap_800992AC_960, nat_map_n64(snd_priority_tree.nodes) + (u32)unk_80143F58.count * 12u);
     entry->sound = effect;
     pp_tree_insert(&unk_80143F58, &snd_priority_tree_80143F60.root, entry);
 }

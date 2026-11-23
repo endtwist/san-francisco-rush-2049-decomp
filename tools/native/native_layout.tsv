@@ -2586,17 +2586,9 @@ root	unk_801497EC		0x801497EC	0	4	1	4	be	s32				1
 root	frame_dl_start		0x801497F4	0	4	1	4	be	ptr				1000000
 root	g_polys		0x801497F8	0	4	1	4	be	ptr				19
 root	venue_whdr		0x801497FC	0	4	1	4	be	ptr				3
-root	unk_80149808		0x80149808	0	1	1	1	be	u8				1
-root	unk_80149809		0x80149809	0	1	1	1	be	u8				1
-root	unk_8014980C		0x8014980C	0	4	1	4	be	u32				1
-root	event_free_list		0x80149810	0	4	1	4	be	struct	event_free_list_t			
-root	unk_80149814		0x80149814	0	4	1	4	be	u32				1
+root	event_free_list		0x80149808	0	16	1	16	be	struct	EventList			
 root	venue_whdr_entries		0x80149818	0	4	1	4	be	u32				4
-root	unk_80149860		0x80149860	0	1	1	1	be	u8				1
-root	unk_80149861		0x80149861	0	1	1	1	be	u8				1
-root	unk_80149864		0x80149864	0	4	1	4	be	u32				1
-root	event_list		0x80149868	0	4	1	4	be	struct	event_list_t			
-root	unk_8014986C		0x8014986C	0	4	1	4	be	u32				1
+root	event_list		0x80149860	0	16	1	16	be	struct	EventList			
 root	view_rect_full		0x80149870	0	8	1	8	be	struct	Rect16			
 root	lap_times		0x80149A78	0	32	4	32	be	struct	lap_times_t			
 root	pad_calib		0x80149AF8	0	2	4	2	be	struct	PadCalib			
@@ -13237,9 +13229,9 @@ member	sfx_enable_t	unk_0	0x0	0	1	1	1	be	s8			ours race/race.h:58 (RACE_G_SFX_EN
 member	snd_manager_t	running	0x0	0	1	1	1	be	s8			N4b.tsv	5
 member	snd_manager_t	voices_running	0x48	1	1	1	1	be	s8			N4b.tsv	3
 member	snd_manager_80146200_t	voice_limit	0x0	0	4	1	4	be	s32			N4b.tsv	4
-member	snd_sources_t	table	0x0	0	4	1	4	be	u32			N4b.tsv	25
-member	snd_sources_t	capacity	0x20	4	4	1	4	be	s32			N4b.tsv	8
-member	snd_priority_tree_t	nodes	0x0	0	4	1	4	be	u32			N4b.tsv	4
+member	snd_sources_t	table	0x0	0	4	1	4	be	ptr	heap_800992AC_5440		N4b.tsv	25
+member	snd_sources_t	capacity	0x20	8	4	1	4	be	s32			N4b.tsv	8
+member	snd_priority_tree_t	nodes	0x0	0	4	1	4	be	ptr	heap_800992AC_960		N4b.tsv	4
 member	snd_priority_tree_80143F60_t	root	0x0	0	4	1	4	be	ptr	heap_800992AC_960		N4b.tsv	3
 member	snd_cmds_t	start_count	0x0	0	4	1	4	be	s32			N4b.tsv	5
 member	snd_cmds_t	stop_count	0x4	4	4	1	4	be	s32			N4b.tsv	5
@@ -13251,7 +13243,7 @@ member	snd_buffers_t	listener	0x0	0	4	1	4	be	ptr	heap_800C84FC_320		N4b.tsv	14
 member	snd_buffers_t	voice_manager	0x4	8	4	1	4	be	ptr	heap_800C84FC_2816		N4b.tsv	14
 member	snd_buffers_t	listener_count	0xC	16	4	1	4	be	s32			N4b.tsv	3
 member	snd_buffers_t	voice_manager_count	0x10	20	4	1	4	be	s32			N4b.tsv	3
-member	events_t	pool	0x0	0	4	1	4	be	u32			N4b.tsv	8
+member	events_t	pool	0x0	0	4	1	4	be	ptr	heap_800992AC_384		N4b.tsv	8
 member	snd_stats_t	playing_count	0x0	0	4	1	4	be	s32			N4b.tsv	1
 member	snd_stats_t	waiting_state1_count	0x4	4	4	1	4	be	s32			N4b.tsv	3
 member	snd_stats_t	waiting_other_count	0x8	8	4	1	4	be	s32			N4b.tsv	3
@@ -14122,7 +14114,7 @@ member	ghost_save_t	notice_name_open	0x0	0	1	1	1	be	s8			N3a.tsv	4
 member	ghost_save_t	confirm_open	0xC	1	1	1	1	be	s8			N3a.tsv	5
 member	ghost_save_t	confirm_yes	0x41	2	1	1	1	be	s8			N3a.tsv	6
 member	ghost_save_t	notice_port_open	0x58	3	1	1	1	be	s8			N3a.tsv	6
-member	voice_req_t	pool	0x0	0	4	1	4	be	u32			N4b.tsv	5
+member	voice_req_t	pool	0x0	0	4	1	4	be	ptr	heap_800A4CB8_1536		N4b.tsv	5
 member	opt_t	unk_0	0x0	0	1	1	1	be	s8			ours wave2/loop/overrides/options_menu_input.c:17 (W2_OPT)	4
 member	opt_t	toggle	0x28	1	1	1	1	be	s8			rec H5	13
 member	voice_req_free_list_t	head	0x0	0	4	1	4	be	u32			N4b.tsv	18
@@ -41129,8 +41121,8 @@ member	BoxSlot	box	0x0	0	4	1	4	be	ptr	arr_80116DE4_t		heap_types.spec	20
 member	VoiceReqFreeList	indirect	0x0	0	1	1	1	be	u8			heap_types.spec	20
 member	VoiceReqFreeList	doubly	0x1	1	1	1	1	be	u8			heap_types.spec	20
 member	VoiceReqFreeList	count	0x4	4	4	1	4	be	u32			heap_types.spec	20
-member	VoiceReqFreeList	head	0x8	8	4	1	4	be	u32			heap_types.spec	20
-member	VoiceReqFreeList	tail	0xC	12	4	1	4	be	u32			heap_types.spec	20
+member	VoiceReqFreeList	head	0x8	8	4	1	4	be	ptr	heap_800A4CB8_1536		heap_types.spec	20
+member	VoiceReqFreeList	tail	0xC	16	4	1	4	be	ptr	heap_800A4CB8_1536		heap_types.spec	20
 member	LanguageName	text	0x0	0	4	1	4	be	ptr			heap_types.spec	20
 member	StandingsName	name	0x0	0	4	1	4	be	ptr			heap_types.spec	20
 member	RandomName	name	0x0	0	4	1	4	be	ptr			heap_types.spec	20
@@ -41443,6 +41435,11 @@ member	SndCmdQueue	slots	0x0	0	4	128	4	be	ptr	SndCmdSlot		heap_types.spec	20
 member	RumbleBoxSlot	box	0x0	0	4	1	4	be	ptr	arr_80116DE4_t		heap_types.spec	20
 member	CoinIconName	name	0x0	0	4	1	4	be	ptr			heap_types.spec	20
 member	XformOwnerRow	xf	0x0	0	4	12	4	be	ptr	Xform		heap_types.spec	20
+member	EventList	indirect	0x0	0	1	1	1	be	u8			heap_types.spec	20
+member	EventList	doubly	0x1	1	1	1	1	be	u8			heap_types.spec	20
+member	EventList	count	0x4	4	4	1	4	be	u32			heap_types.spec	20
+member	EventList	head	0x8	8	4	1	4	be	ptr	heap_800992AC_384		heap_types.spec	20
+member	EventList	tail	0xC	16	4	1	4	be	ptr	heap_800992AC_384		heap_types.spec	20
 member	unk_8002E92C_t	unk_0	0x0	0	4	1	4	be	u32			access trace	562886
 member	unk_8002E92C_t	unk_8	0x8	4	4	1	4	be	s32			access trace	2251478
 member	unk_8002E92C_t	unk_C	0xC	8	4	1	4	be	s32			access trace	2251478

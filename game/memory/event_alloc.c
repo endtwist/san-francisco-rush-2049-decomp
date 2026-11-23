@@ -23,13 +23,13 @@ EventNode *pp_event_alloc(void);
 /* event_alloc @ 0x800D18D8: the node is the heap record heap_800992AC_384; event_post keeps the node it returns. */
 EventNode *pp_event_alloc(void)
 {
-    EventNode *node = event_node_at(event_free_list.head);
+    EventNode *node = event_free_list.head;
     u32 shift = (u32)snd_handle.serial_shift & 31u;
     u32 mask = (u32)snd_handle.index_mask;
 
     if (node == NULL)
         pp_fault("event_alloc: the free list is empty", 0);
-    event_list_remove(unk_80149808, unk_80149809, &unk_8014980C, &event_free_list.head, &unk_80149814, node);
+    pp_list_remove((NatList *)&event_free_list, node);
     node->busy = 0;
     node->handle = (snd_handle_80110254.event_serial << shift) | (node->handle & mask);
     if (snd_handle_80110254.event_serial >= (~mask >> ((shift + 1u) & 31u)))

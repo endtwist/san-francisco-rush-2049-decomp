@@ -32,13 +32,6 @@ heap_800992AC_5440 *pp_snd_handle_lookup(s32 h);
 
 void pp_sound_emitter_schedule(void);
 
-/* the event record at an N64 address word: the head of the event list is an address word of the model (the list is shared with event_alloc,
- * event_post and event_free, which keep it as words) */
-static heap_800992AC_384 *event_obj(u32 n64)
-{
-    return n64 ? (heap_800992AC_384 *)nat_obj_at(NAT_SID_heap_800992AC_384, n64) : NULL;
-}
-
 /* the sound id word `k` of an emitter: the four ids at +28, and the words behind them (data at +44, func at +48) that the original read for an
  * index of 4 or 5 */
 static s32 emitter_id(const heap_800992AC_384 *ev, u32 k)
@@ -69,7 +62,7 @@ void pp_sound_emitter_schedule(void)
     u8 index;
     int release;
     int advance;
-    ev = event_obj(event_list.head);
+    ev = event_list.head;
     if (ev == NULL)
         return;
     do {

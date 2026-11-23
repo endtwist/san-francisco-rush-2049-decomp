@@ -24,10 +24,10 @@ void pp_event_free(heap_800992AC_384 *ev)
 {
     ev->handle = (u32)((s32)ev->handle & snd_handle.index_mask);
     if (ev->active != 0) {
-        event_list_remove(unk_80149860, unk_80149861, &unk_80149864, &event_list.head, &unk_8014986C, ev);
+        pp_list_remove((NatList *)&event_list, ev);
         ev->active = 0;
     }
-    event_list_insert_before(unk_80149808, unk_80149809, &unk_8014980C, &event_free_list.head, &unk_80149814, ev, event_node_at(event_free_list.head));
+    pp_list_insert_before((NatList *)&event_free_list, ev, event_free_list.head);
     ev->busy = 1;
 }
 

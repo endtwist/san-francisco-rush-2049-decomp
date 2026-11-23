@@ -3943,8 +3943,8 @@ struct VoiceReqFreeList 16
   indirect 0 u8
   doubly   1 u8
   count    4 u32
-  head     8 u32
-  tail     12 u32
+  head     8 ptr heap_800A4CB8_1536
+  tail     12 ptr heap_800A4CB8_1536
 root voice_req_free_list 0x80146138 VoiceReqFreeList 1
 global main_menu_blit 0x803B65B8 BlitDescriptor
 
@@ -4429,3 +4429,22 @@ ptrfield race_hud_t 8 Blit
 struct XformOwnerRow 48
   xf 0 ptr[12] Xform
 root xform_owner 0x803B9AA0 XformOwnerRow 4 fixed
+
+# ---- rest6 lane L09 (member family `sound`): the pools and list words of the sound engine are typed pointers
+#   snd_sources.table (0x80110244): the table of 68-byte sound source nodes; snd_priority_tree.nodes (0x80110248): the 12-byte nodes of the priority tree;
+#   events.pool: the pool of six event nodes; voice_req.pool: the pool of voice request nodes (the free list takes them from it)
+ptrfield snd_sources_t 0 heap_800992AC_5440
+ptrfield snd_priority_tree_t 0 heap_800992AC_960
+ptrfield events_t 0 heap_800992AC_384
+ptrfield voice_req_t 0 heap_800A4CB8_1536
+#   EventList: the header of the two event node lists (the free list 0x80149808 and the active list 0x80149860: indirect +0, doubly +1, count +4, head +8, tail +12;
+#   the state map held them as the byte pair, the count, the head and the tail word apart) whose elements are the event nodes (heap_800992AC_384, linked through
+#   their first two words), so the game's list routines work on them
+struct EventList 16
+  indirect 0  u8
+  doubly   1  u8
+  count    4  u32
+  head     8  ptr heap_800992AC_384
+  tail     12 ptr heap_800992AC_384
+global event_free_list 0x80149808 EventList
+global event_list 0x80149860 EventList

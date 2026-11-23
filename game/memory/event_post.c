@@ -73,7 +73,7 @@ static u32 cs_body(s32 type, f32 delay, s32 func, s32 data, s32 nargs, const u32
     for (; i < 4; i++)
         *arg[i] = -1;
     ev->link = -1;
-    event_list_insert_before(unk_80149860, unk_80149861, &unk_80149864, &event_list.head, &unk_8014986C, ev, event_node_at(event_list.head));
+    pp_list_insert_before((NatList *)&event_list, ev, event_list.head);
     ev->active = 1;
     handle = ev->handle;
     nat_lock_give(NAT_LOCK_SOUND);

@@ -293,7 +293,7 @@ static void op_stop_all(void)
 {
     heap_800992AC_384 *event;
 
-    for (event = event_list.head ? (heap_800992AC_384 *)nat_obj_at(NAT_SID_heap_800992AC_384, event_list.head) : NULL; event != NULL; event = event->link_next)
+    for (event = event_list.head; event != NULL; event = event->link_next)
         event->flag14 = 1;
     pp_voices_stop_all();
     free_list(snd_playing_list.head);
