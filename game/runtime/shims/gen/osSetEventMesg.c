@@ -27,7 +27,7 @@ void pp_osSetEventMesg(u32 event, OSMesgQueue *mq, u32 msg)
     es->messageQueue = nat_map_n64(mq);                 /* the table keeps the queue's address word (a u32 in the model) */
     es->message = msg;
     if (event == 14) {
-        if (__osShutdown_n && !gEventTypeFlag)
+        if (__osShutdown && !gEventTypeFlag)
             osSendMesg(mq, (OSMesg)(uintptr_t)msg, OS_MESG_NOBLOCK);
         gEventTypeFlag = 1;
     }

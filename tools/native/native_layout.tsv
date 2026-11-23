@@ -167,8 +167,8 @@ root	unk_8003546C		0x8003546C	0	4	1	4	be	u32				4
 root	unk_80035470		0x80035470	0	1	1	1	be	struct	unk_80035470_t			
 root	unk_80035471		0x80035471	0	1	1	1	be	struct	unk_80035471_t			
 root	gGameStateFlag		0x80035472	0	1	1	1	be	u8				4
-root	gLzssToggle_n		0x80035480	0	4	1	4	be	s32				5
-root	gLzssSrc_n		0x800354A0	0	4	1	4	be	u32				4
+root	gLzssToggle		0x80035480	0	4	1	4	be	s32				5
+root	gLzssSrc		0x800354A0	0	4	1	4	be	u32				4
 root	inptr		0x800354B0	0	4	1	4	be	ptr				12
 root	inend		0x800354B4	0	4	1	4	be	u32				4
 root	outptr		0x800354B8	0	4	1	4	be	ptr				17
@@ -1757,7 +1757,8 @@ root	name_entry_80117420		0x80117420	0	4	1	4	be	struct	name_entry_80117420_t
 root	unk_80117424		0x80117424	0	1	1	1	be	u8				1
 root	options_80117428		0x80117428	0	1	1	1	be	struct	options_80117428_t			
 root	pak_scan		0x8011742C	0	5	1	5	be	struct	pak_scan_t			
-root	pak_ports_scanned		0x80117434	0	1	8	1	be	s8				1000000
+root	pak_ports_scanned		0x80117434	0	1	4	1	be	s8				1000000
+root	skid_mark_rgba		0x80117438	0	1	4	1	be	s8				1000000
 root	arr_8011743C		0x8011743C	0	4	4	4	be	u32				1
 root	arr_8011744C		0x8011744C	0	4	13	4	be	f32				5
 root	arr_80117480		0x80117480	0	4	6	4	be	s32				1

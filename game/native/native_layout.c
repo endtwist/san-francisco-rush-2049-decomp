@@ -169,8 +169,8 @@ u32 unk_8003546C;
 unk_80035470_t unk_80035470;
 unk_80035471_t unk_80035471;
 u8 gGameStateFlag;
-s32 gLzssToggle_n;
-u32 gLzssSrc_n;
+s32 gLzssToggle;
+u32 gLzssSrc;
 void *inptr;
 u32 inend;
 void *outptr;
@@ -1759,7 +1759,8 @@ name_entry_80117420_t name_entry_80117420;
 u8 unk_80117424;
 options_80117428_t options_80117428;
 pak_scan_t pak_scan;
-s8 pak_ports_scanned[8];
+s8 pak_ports_scanned[4];
+s8 skid_mark_rgba[4];
 u32 arr_8011743C[4];
 f32 arr_8011744C[13];
 s32 arr_80117480[6];
@@ -447213,8 +447214,8 @@ const NatRoot nat_roots[] = {
     { "unk_80035470", (void *)&unk_80035470, 0x80035470u, 1, 1, sizeof(unk_80035470_t), 20, 0, 0 },
     { "unk_80035471", (void *)&unk_80035471, 0x80035471u, 1, 1, sizeof(unk_80035471_t), 21, 0, 0 },
     { "gGameStateFlag", (void *)&gGameStateFlag, 0x80035472u, 1, 1, 1, -1, 1, 1 },
-    { "gLzssToggle_n", (void *)&gLzssToggle_n, 0x80035480u, 1, 4, 4, -1, 4, 4 },
-    { "gLzssSrc_n", (void *)&gLzssSrc_n, 0x800354A0u, 1, 4, 4, -1, 5, 4 },
+    { "gLzssToggle", (void *)&gLzssToggle, 0x80035480u, 1, 4, 4, -1, 4, 4 },
+    { "gLzssSrc", (void *)&gLzssSrc, 0x800354A0u, 1, 4, 4, -1, 5, 4 },
     { "inptr", (void *)&inptr, 0x800354B0u, 1, 4, sizeof(void *), -1, 10, 4 },
     { "inend", (void *)&inend, 0x800354B4u, 1, 4, 4, -1, 5, 4 },
     { "outptr", (void *)&outptr, 0x800354B8u, 1, 4, sizeof(void *), -1, 10, 4 },
@@ -448803,7 +448804,8 @@ const NatRoot nat_roots[] = {
     { "unk_80117424", (void *)&unk_80117424, 0x80117424u, 1, 1, 1, -1, 1, 1 },
     { "options_80117428", (void *)&options_80117428, 0x80117428u, 1, 1, sizeof(options_80117428_t), 204, 0, 0 },
     { "pak_scan", (void *)&pak_scan, 0x8011742Cu, 1, 5, sizeof(pak_scan_t), 206, 0, 0 },
-    { "pak_ports_scanned", (void *)pak_ports_scanned, 0x80117434u, 8, 1, 1, -1, 0, 1 },
+    { "pak_ports_scanned", (void *)pak_ports_scanned, 0x80117434u, 4, 1, 1, -1, 0, 1 },
+    { "skid_mark_rgba", (void *)skid_mark_rgba, 0x80117438u, 4, 1, 1, -1, 0, 1 },
     { "arr_8011743C", (void *)arr_8011743C, 0x8011743Cu, 4, 4, 4, -1, 5, 4 },
     { "arr_8011744C", (void *)arr_8011744C, 0x8011744Cu, 13, 4, 4, -1, 8, 4 },
     { "arr_80117480", (void *)arr_80117480, 0x80117480u, 6, 4, 4, -1, 4, 4 },
@@ -459920,7 +459922,7 @@ const NatRoot nat_roots[] = {
     { "unk_807E0248", (void *)&unk_807E0248, 0x807E0248u, 1, 4, 4, -1, 8, 4 },
     { "unk_807E0274", (void *)&unk_807E0274, 0x807E0274u, 1, 4, 4, -1, 8, 4 },
 };
-const unsigned nat_nroots = 12873;
+const unsigned nat_nroots = 12874;
 const NatHeapType nat_heap_types[] = {
     { 28, 2555 },
     { 128, 2621 },

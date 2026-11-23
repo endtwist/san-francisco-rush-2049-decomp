@@ -96,11 +96,11 @@ def system_idents():
                             gm.add(m.group(1))
                 except OSError:
                     pass
-    # global symbols the game's own objects define (functions and variables with external linkage): a native global of the same
+    # global symbols the game's own objects define (functions and variables with external linkage; an `extern` declaration defines nothing): a native global of the same
     # name would be merged with them by the linker
     gsyms = set()
     fn_rx = re.compile(r'^(?!static\b|typedef\b|#|//|/\*|\*|\s)[A-Za-z_][\w \t\*]*?\b([A-Za-z_]\w*)\s*\(')
-    var_rx = re.compile(r'^(?!static\b|typedef\b|#|//|/\*|\*|return\b|\s|(?:struct|union|enum)\s+\w+\s*;)(?:extern\s+)?[A-Za-z_][\w \t\*]*?\b([A-Za-z_]\w*)\s*(?:\[[^\]]*\])*\s*(?:=|;)')
+    var_rx = re.compile(r'^(?!static\b|extern\b|typedef\b|#|//|/\*|\*|return\b|\s|(?:struct|union|enum)\s+\w+\s*;)[A-Za-z_][\w \t\*]*?\b([A-Za-z_]\w*)\s*(?:\[[^\]]*\])*\s*(?:=|;)')
     for d, _, fs in os.walk(os.path.join(ROOT, 'game')):
         if '/native' in d:
             continue

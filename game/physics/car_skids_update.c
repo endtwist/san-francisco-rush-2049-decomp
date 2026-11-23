@@ -19,7 +19,7 @@
  * private copies of skid_quad_init, skid_mark_alloc and skid_segment_update are the converted functions (physics/skid_quad_init.c,
  * skid_segment_update.c), and segment_midpoint_store too, all called directly; only skid_tire_update, which the original keeps in
  * this file, is here. The mark colour is a local rgba array: the bytes of the shadow colour word at 0x8011AD8C (unk_8011AD60.unk_2C / unk_2D / unk_2E_ and
- * car_shadow_alpha) for terrain 0, the four bytes of the table at 0x80117438 (arr_80117434[4 .. 7]) otherwise.
+ * car_shadow_alpha) for terrain 0, the four bytes of the table at 0x80117438 (skid_mark_rgba) otherwise.
  *
  * dc-direct: 0x800AFB38=physics/skid_segment_update.c, 0x800AF8C0=physics/skid_quad_init.c, 0x800AF844=physics/segment_midpoint_store.c, 0x8008B474=math/vector_copy_scale.c
  */
@@ -104,10 +104,10 @@ void car_skids_update(s32 slot)
             rgba[2] = unk_8011AD60.unk_2E_;
             rgba[3] = car_shadow_alpha;
         } else {
-            rgba[0] = (u8)arr_80117434[4];
-            rgba[1] = (u8)arr_80117434[5];
-            rgba[2] = (u8)arr_80117434[6];
-            rgba[3] = (u8)arr_80117434[7];
+            rgba[0] = (u8)skid_mark_rgba[0];
+            rgba[1] = (u8)skid_mark_rgba[1];
+            rgba[2] = (u8)skid_mark_rgba[2];
+            rgba[3] = (u8)skid_mark_rgba[3];
         }
         if (!laston && on) {
             skid_segment_start(ns, (s16)slot, (u32)i, rgba);

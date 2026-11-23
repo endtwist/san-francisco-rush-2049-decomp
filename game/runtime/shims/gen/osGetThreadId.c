@@ -19,14 +19,14 @@ s32 pp_osGetThreadId(struct OSThread *thread);
 s32 pp_osGetThreadId(struct OSThread *thread)
 {
     if (thread == NULL)
-        thread = (struct OSThread *)nat_map_host(__osRunningThread_n);
+        thread = (struct OSThread *)nat_map_host(__osRunningThread);
     return thread->id;
 }
 
 PPRet pp_thunk_osGetThreadId(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r);
-    u32 ta = a[0].v.i ? a[0].v.i : __osRunningThread_n;
+    u32 ta = a[0].v.i ? a[0].v.i : __osRunningThread;
     struct OSThread *t = (struct OSThread *)calloc(1, sizeof *t);
     t->id = (s32)nb_get_u32(ta + 20u);          /* OSThread.id at +0x14 */
     nb_register(t, ta, (u32)sizeof *t);

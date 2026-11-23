@@ -3792,7 +3792,9 @@ array ghost_note_suffix_mode_clear 0x801211F0 u8 4 fixed
 #   (rest5 L04) the extension of a ghost note file (pak_ghost_save hands it to the note open, which encodes 4 characters of it)
 array ghost_note_ext 0x801211F4 u8 4 fixed
 #   (rest5 L04) names of two placeholder tables only the pak files use: the per-port "scanned" flags of pak_note_scan (4 bytes of the 8) and the rumble pulse patterns (bit i = motor on in phase i, levels 0 to 9)
-array pak_ports_scanned 0x80117434 s8 8 fixed
+array pak_ports_scanned 0x80117434 s8 4 fixed
+#   (rest5 integrate) the other four bytes of that table: the tire mark colour of car_skids_update (red, green, blue, alpha of a skid segment on terrain other than 0)
+array skid_mark_rgba 0x80117438 s8 4 fixed
 array rumble_patterns 0x8011ECEC u16 10 fixed
 
 root car_select_blits 0x803B2AB8 BlitDescriptor 38 fixed
