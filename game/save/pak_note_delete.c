@@ -29,6 +29,7 @@
 #include "native/nat_locks.h"
 #include "native/nat_list.h"
 #include "rom_calls.h"
+#include "save/pak_pfs.h"
 void heap_free(u32 address, s32 tag);
 s32 pp_pak_err_map(s32 error);
 
@@ -57,8 +58,7 @@ void pak_note_delete(PakNoteHandle *node)
     file = req->file;
     ctl = &NAT_AT(paks, port);
     for (;;) {
-        s32 result = osPfsDeleteFile(nat_map_n64(ctl) + 12u, NAT_AT(ctl->file_company, file), NAT_AT(ctl->file_game, file),
-                                     nat_map_n64(ctl) + 140u + (u32)file * 40u + 14u, nat_map_n64(ctl) + 140u + (u32)file * 40u + 10u);
+        s32 result = pak_file_delete(ctl, file);
 
         if (result == 0) {
             break;
@@ -82,7 +82,7 @@ void pak_note_delete(PakNoteHandle *node)
             return;
         }
     }
-    osPfsFreeBlocks(nat_map_n64(ctl) + 12u, nat_map_n64(ctl) + 120u);
+    pak_free_blocks(ctl);
     if (req->func != 0) {
         pp_ghost_entries_drop(nat_map_n64(node));
     }

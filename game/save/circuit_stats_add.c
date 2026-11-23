@@ -17,7 +17,7 @@
  * Native: the player's profile is players[i].handle_48 -> default_car entry -> ProfileSlot -> ProfileData -> ProfileBlock (the note image,
  * native/nat_profile_blk.h: the kind is the byte at +1788, the record the 28 big-endian bytes at +1668 + 28 * kind, read into a CircuitStat,
  * updated and written back; the time to compare is the float at +1796); the session copy is circuit_stats[] (four records). One update routine
- * serves both. A kind outside the profile's four is a fault. profile_circuit_commit stays a registry call with the N64 address of the handle.
+ * serves both. A kind outside the profile's four is a fault. profile_circuit_commit is called directly with the profile handle (default_car_t and ProfileRef are the one record).
  *
  * ROM: 0x800F43B8 (576 bytes)
  */
@@ -27,6 +27,8 @@
 #include "native/nat_bounds.h"
 #include "native/nat_profile_blk.h"
 #include "rom_calls.h"
+
+void pp_profile_circuit_commit(ProfileRef *handle, u8 kind);
 
 void pp_circuit_stats_add(void);
 
@@ -111,7 +113,7 @@ void pp_circuit_stats_add(void)
     stat_add(&rec, time);
     stat_store(&rec, bytes);
     stat_add(&NAT_AT(circuit_stats, kind), time);
-    profile_circuit_commit(nat_map_n64(player->handle_48), (u8)(s8)*pb_at(data, 1788, 1));
+    pp_profile_circuit_commit((ProfileRef *)player->handle_48, (u8)(s8)*pb_at(data, 1788, 1));
 }
 
 PPRet pp_thunk_circuit_stats_add(const PPArg *a)
