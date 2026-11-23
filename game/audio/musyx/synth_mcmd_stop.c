@@ -30,7 +30,7 @@ static u8 pp_synth_mcmd_end(VoiceState *state, MacroCommand *command)
 /* synth_mcmd_stop @ 0x80021BF0: ends the voice, or (with a nonzero second argument byte and a saved position) returns to the saved position */
 u8 pp_synth_mcmd_stop(VoiceState *state, MacroCommand *command)
 {
-    if (((command->word0 >> 8) & 255) == 0 || state->saved08 == 0)
+    if (((command->word0 >> 8) & 255) == 0 || state->saved08 == NULL)
         return pp_synth_mcmd_end(state, command);
     state->command00 = state->saved08;
     state->current04 = state->saved0C;

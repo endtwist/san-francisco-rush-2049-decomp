@@ -13,6 +13,7 @@
 #include "native/nat.h"
 #include "native/nat_none.h"
 #include "rom_calls.h"
+#include "audio/snd_listener.h"
 
 void pp_snd_listeners_update(void);
 void pp_snd_listener_vectors_set(f32 (*node_vectors)[3], const f32 *a, const f32 *b, const f32 *c, const f32 *d);   /* snd_listener_vectors_set.c */
@@ -24,12 +25,11 @@ void pp_snd_listeners_update(void)
     s32 i;
     for (i = 0; i < num_humans; i++) {
         assert(i < (s32)(sizeof players / sizeof players[0]) && i < (s32)(sizeof views / sizeof views[0]));
-        if (!nat_is_none_ptr(players[i].handle_44)) {
+        if (!snd_listener_is_none(players[i].handle_44)) {
+            ListenerNode *node = snd_listener_node(players[i].handle_44);
             u8 model = players[i].raw_0;
-            heap_800C84FC_320 *listener = (heap_800C84FC_320 *)nat_resolve_obj(players[i].handle_44, NAT_SID_heap_800C84FC_320);
-
             assert(model < sizeof cars / sizeof cars[0]);
-            pp_snd_listener_vectors_set((f32 (*)[3])&listener->a_x, cars[model].RWR, &unk_801141B0.x, &views[i].rot_0[6],
+            pp_snd_listener_vectors_set((f32 (*)[3])&node->a_x, cars[model].RWR, &unk_801141B0.x, &views[i].rot_0[6],
                                         &views[i].rot_0[3]);
         }
     }

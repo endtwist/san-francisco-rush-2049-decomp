@@ -10,6 +10,8 @@
  * already present has its reference count incremented and returns 0, as does
  * a full table.
  *
+ * Native: the payload is the pointer to the macro's command bytes in the sound group (the thunk turns the address of the registry call into it).
+ *
  * ROM: 0x8001671C (636 bytes)
  */
 #include "pp_rt.h"
@@ -19,9 +21,9 @@
 void pp_hwEnableIrq(void);
 void pp_hwDisableIrq(void);
 
-s32 pp_dataInsertMacro(u16 id, u32 payload);
+s32 pp_dataInsertMacro(u16 id, const u8 *payload);
 
-s32 pp_dataInsertMacro(u16 id, u32 payload)
+s32 pp_dataInsertMacro(u16 id, const u8 *payload)
 {
     ResourceRange *range;
     arr_8003E228_t *entry;
@@ -61,7 +63,7 @@ s32 pp_dataInsertMacro(u16 id, u32 payload)
         }
         MX_CHECK(position, arr_8003E228);
         entry = &arr_8003E228[position];
-        entry->payload = payload;
+        entry->payload = (u8 *)payload;
         entry->id = id;
         entry->references = 1;
         range->count = (u16)(range->count + 1);
@@ -76,7 +78,7 @@ s32 pp_dataInsertMacro(u16 id, u32 payload)
 PPRet pp_thunk_dataInsertMacro(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_dataInsertMacro((u16)a[0].v.i, a[1].v.i);
+    r.i = (u32)pp_dataInsertMacro((u16)a[0].v.i, mxr_from(a[1].v.i));
     return r;
 }
 const PPPortInfo pp_info_dataInsertMacro = { "dataInsertMacro", 0x8001671Cu, "ii", 'i', 32, pp_thunk_dataInsertMacro, 'g' };

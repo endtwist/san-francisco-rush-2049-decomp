@@ -202,8 +202,8 @@ void pp_macHandle(VoiceState *v)
         v->bend_range_up = 2;
         v->lfo_vj_period_16C = 0;
         v->lfo_1_period = 0;
-        v->trap1C = 0;
-        v->trap20 = 0;
+        v->trap1C = NULL;
+        v->trap20 = NULL;
         v->pitch5C = 0x4000AC44u;
         v->flags = t & 8;
         v->state98 = 0;
@@ -222,15 +222,14 @@ void pp_macHandle(VoiceState *v)
     }
 
     /* .L800240AC: pending jump */
-    t = v->trap20;
-    if (t != 0) {
+    if (v->trap20 != NULL) {
         f = v->flags;
         if (!(f & 0x40000000u) && (f & 8)) {
-            u32 ret = v->trap1C;
-            v->current04 = t;
+            u8 *ret = v->trap1C;
+            v->current04 = v->trap20;
             v->deadline9C = 0;
-            v->trap1C = 0;
-            v->trap20 = 0;
+            v->trap1C = NULL;
+            v->trap20 = NULL;
             v->command00 = ret;
         }
     }
@@ -244,7 +243,7 @@ void pp_macHandle(VoiceState *v)
             count = (u8)n;
             if ((n & 0xFF) >= 0x21)
                 break;
-            stream = mxr_ptr(v->current04);
+            stream = v->current04;
             cmd.unk_0 = stream != NULL ? mxr_be32(stream) : 0;
             cmd.unk_4 = stream != NULL ? mxr_be32(stream + 4) : 0;
             v->current04 += 8;

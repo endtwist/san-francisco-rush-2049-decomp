@@ -9,16 +9,16 @@
 #include "rom_calls.h"
 #include "native/types.h"
 #include "native/nat.h"
-u32 pp_dataGetMacro(u16 key);
+u8 *pp_dataGetMacro(u16 key);
 
 u8 pp_synth_mcmd_trap_event(VoiceState *state, MacroCommand *command);
 
 u8 pp_synth_mcmd_trap_event(VoiceState *state, MacroCommand *command)
 {
     {
-        u32 start;
+        u8 *start;
         start = pp_dataGetMacro((u16)((command->word0 >> 16) & 65535));
-        if (start != 0)
+        if (start != NULL)
             {
                 (state->trap1C = start);
                 (state->trap20 = start + (command->word1 & 65535) * 8u);
