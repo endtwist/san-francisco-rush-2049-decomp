@@ -11,6 +11,7 @@
 # Env: M64CTL (default /tmp/m64ctl), GC_BUILD_DIR, PP_ORACLE_ARGS (e.g. -v).
 GC_TREE=$(cd "$(dirname "$0")/../.." && pwd); export GC_TREE   # this tree, for the repo tools it runs
 set -u
+case "${1:-}" in --build-only) BUILD_ONLY=1; shift;; esac; BUILD_ONLY=${BUILD_ONLY:-0}   # --build-only / BUILD_ONLY=1: compile and link every program, run none
 D=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$D/../../.." && pwd)
 GCB=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/game-build}
@@ -31,6 +32,7 @@ echo "== build (validation oracle) =="
 if ! make -s -C "$D" -j"$JOBS" BUILD="$B" oracle >"$B/build_oracle.log" 2>&1; then
   tail -30 "$B/build_oracle.log"; echo "FAIL wave2/vehicle: oracle build failed"; exit 1
 fi
+[ "$BUILD_ONLY" = 1 ] && { echo "PASS wave2/vehicle (build only)"; exit 0; }
 # archived copies first (: tests prefer dumps/), /tmp as a fallback
 M64CTL=${M64CTL:-$( [ -d "$ROOT/dumps/m64ctl" ] && echo "$ROOT/dumps/m64ctl" || echo /tmp/m64ctl)}
 W2CAP=${W2CAP:-$( [ -d "$ROOT/dumps/m64-w2-vehicle/cap" ] && echo "$ROOT/dumps/m64-w2-vehicle/cap" || echo /tmp/m64-w2-vehicle/cap)}

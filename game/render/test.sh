@@ -45,6 +45,7 @@
 # Render steps SKIP without /opt/homebrew/bin/python3.13 or swiftc (Metal).
 GC_TREE=$(cd "$(dirname "$0")/.." && pwd); export GC_TREE   # this tree, for the repo tools it runs
 set -eu
+case "${1:-}" in --build-only) BUILD_ONLY=1; shift;; esac; BUILD_ONLY=${BUILD_ONLY:-0}   # --build-only / BUILD_ONLY=1: compile and link every program, run none
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$HERE/../.." && pwd)
 export GC_BUILD_DIR=${GC_BUILD_DIR:-/tmp/render-build}
@@ -61,6 +62,12 @@ GC_TREE=${GC_TREE:-$(cd "$HERE/.." && pwd)}
 make -s -C "$HERE" >/dev/null
 pass "build (librender.a, rdl_dump)"
 mkdir -p "$OUT"
+if [ "$BUILD_ONLY" = 1 ]; then
+  # build only: the tools of every step (replay, live frame oracle, TMEM / blend tests) and the Metal viewer
+  make -s -C "$HERE" replay live oracle tmemtest blendtest blendmid >/dev/null || { echo "FAIL render: build-only"; exit 1; }
+  if [ -x "$PY3" ] && command -v swiftc >/dev/null 2>&1; then "$ROOT/tools/render/build_viewer.sh" >/dev/null 2>&1 || { echo "FAIL render: build_viewer.sh"; exit 1; }; fi
+  echo "PASS render (build only)"; exit 0
+fi
 
 # name | dump dir | draws | tris | texrects | manifest | mae max | edge_r min
 EXPECT="menu_after_start tools/render/pairs 98 767 79 - 7.0 0.90

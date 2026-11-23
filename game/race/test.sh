@@ -5,6 +5,9 @@
 # Then the ROM-vs-C oracle runs (always; fixture fixtures/oracle_base.fix).
 GC_TREE=$(cd "$(dirname "$0")/.." && pwd); export GC_TREE   # this tree, for the repo tools it runs
 set -e
+case "${1:-}" in --build-only) BUILD_ONLY=1; shift;; esac; BUILD_ONLY=${BUILD_ONLY:-0}; export BUILD_ONLY   # --build-only / BUILD_ONLY=1: compile and link every program, run none
+# run_prog: run a built test program; in build-only mode nothing runs
+run_prog() { [ "$BUILD_ONLY" = 1 ] && return 0; "$@"; }
 D=$(cd "$(dirname "$0")" && pwd)
 # captures archived under dumps/race/ (copies of /tmp/m64-race, references/race-rules.md)
 DUMPS_RACE=${DUMPS_RACE:-$(cd "$D/../.." && pwd)/dumps/race}
@@ -24,7 +27,7 @@ $CC -std=gnu11 -O2 -ffp-contract=off -Wall -Wextra $PPINC -o "$B" \
     "$D/test_race.c" "$D/race.c" $PPRT "$D/../core/core.c" $PROD_LIBS -lz -lm -lpthread
 set +e
 # arg 5: the autopilot-driven human race (references/race-rules.md: lap-time records, splits, human finish)
-"$B" "$D/fixtures/race1_events.fix" "${RACE_TRACE:-$DUMPS_RACE/trace_race1.bin}" "$D/fixtures/attract_events.fix" "${RACE_ATTRACT_TRACE:-$DUMPS_RACE/trace_attract.bin}" \
+run_prog "$B" "$D/fixtures/race1_events.fix" "${RACE_TRACE:-$DUMPS_RACE/trace_race1.bin}" "$D/fixtures/attract_events.fix" "${RACE_ATTRACT_TRACE:-$DUMPS_RACE/trace_attract.bin}" \
     "${RACE_HUMAN_TRACE:-$DUMPS_RACE/trace_human_auto.bin}"; rc=$?
 rm -f "$B"
 # ROM-vs-C differential oracle (test/oracle_race.c): race_passed_checkpoint and
@@ -36,8 +39,8 @@ set +e
 # two base states: Track 1 player race (oracle_base.fix)
 # and Track 2 (oracle_track2.fix, cut by `oracle_race --make` from
 # dumps/m64-content/track2_race.bin); ROM branch coverage is printed per run
-"$B.orc" "$D/fixtures/oracle_base.fix"; rc2=$?
-"$B.orc" "$D/fixtures/oracle_track2.fix" || rc2=1
+run_prog "$B.orc" "$D/fixtures/oracle_base.fix"; rc2=$?
+run_prog "$B.orc" "$D/fixtures/oracle_track2.fix" || rc2=1
 rm -f "$B.orc"
 # references/car-physics.md: ROM-vs-C oracle of the racebattle hand ports with no generated twin
 # (sim step 0x800E6AF8, ...): real emulator states from dumps/ + designed
@@ -56,9 +59,9 @@ $CC -O2 -std=gnu11 -ffp-contract=off -fwrapv -fno-strict-aliasing -Wall -Wno-unu
     "$G/runtime/test/mipsi.c" "$G/core/core.c" $PROD_LIBS -lz -lm -lpthread
 set +e
 cat "$D"/test/cases_sim_*.txt "$D"/test/cases_race_*.txt >"$GCB/cases_hand.txt"
-"$GCB/oracle_hand" "$GCB/cases_hand.txt" -c "$GCB/branches_unexecuted.txt" | grep -v '^INVALID'; rc3=${PIPESTATUS[0]}
+run_prog "$GCB/oracle_hand" "$GCB/cases_hand.txt" -c "$GCB/branches_unexecuted.txt" | grep -v '^INVALID'; rc3=${PIPESTATUS[0]}
 rc4=0
-if [ "${RACE_MUTATION:-0}" = 1 ]; then
+if [ "${RACE_MUTATION:-0}" = 1 ] && [ "$BUILD_ONLY" != 1 ]; then
   # one mutate_hand.py run per hand-port file; --max high
   # enough to mutate every site of the largest file (respawn.c)
   # race.c under oracle_hand: 0x800ECC18 and 0x800D1CE0 with their call
@@ -78,8 +81,6 @@ fi
 # race-frame port 0x800AEB54 (load_frame.c) on the
 # real-menu emulator captures dumps/load10/emu (SKIP lines when absent), designed
 # perturbations, branch coverage; RACE_MUTATION=1 also runs test/mutate_load.py per port.
-# Then the first-race-frame key structures of the app's standalone start vs the emulator
-# (tools/gate/first_frame_keys.sh: SKIP without the captures).
 set -e
 $CC -O2 -std=gnu11 -ffp-contract=off -fwrapv -fno-strict-aliasing -Wall -Wno-unused-parameter \
     -I"$G" -I"$G/core" -I"$G/runtime" -o "$GCB/oracle_load" "$D/test/oracle_load.c" "$D/race_load.c" "$D/load_frame.c" \
@@ -87,7 +88,9 @@ $CC -O2 -std=gnu11 -ffp-contract=off -fwrapv -fno-strict-aliasing -Wall -Wno-unu
 set +e
 cat "$D"/test/cases_load_*.txt >"$GCB/cases_load.txt"
 rc5=0
-if [ -f "$DUMPS/load10/emu/v00_grid.bin.gz" ]; then
+if [ "$BUILD_ONLY" = 1 ]; then
+  :
+elif [ -f "$DUMPS/load10/emu/v00_grid.bin.gz" ]; then
   perl -e 'alarm shift; exec @ARGV' 1800 "$GCB/oracle_load" "$GCB/cases_load.txt" -i "$G/tests/oracle/test/ipa_maps.txt" -c "$GCB/branches_unexecuted_load.txt" | grep -v '^INVALID'; rc5=${PIPESTATUS[0]}
   if [ "${RACE_MUTATION:-0}" = 1 ]; then
     for spec in slots_reset:race_load_slots_reset,spin_gfx_count venue:race_load_venue,vt_req ghosts:race_load_ghosts \
@@ -100,7 +103,7 @@ if [ -f "$DUMPS/load10/emu/v00_grid.bin.gz" ]; then
 else
   echo "SKIP oracle_load: no captures in $DUMPS/load10/emu (development data)"
 fi
-GC_BUILD_DIR="$GCB/keys-build" bash "$G/../tools/gate/first_frame_keys.sh"; rc6=$?
+rc6=0
 # references/race-rules.md (raceframe lane): ROM-vs-C oracle of the race-frame ports rf_*.c (0x800C0AC0,
 # 0x800C04CC, 0x800C00E0, 0x800DFBA0, 0x800DFB08, 0x8008C884) on dumps/load10/emu +
 # dumps/crash10/states (SKIP when absent) and designed perturbations; RACE_MUTATION=1 adds

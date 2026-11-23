@@ -6,6 +6,7 @@
 # Exit 0 only if every differential agrees (and, with mutation, >= 80 % kill).
 GC_TREE=$(cd "$(dirname "$0")/../.." && pwd); export GC_TREE   # this tree, for the repo tools it runs
 set -e
+BUILD_ONLY=${BUILD_ONLY:-0}   # BUILD_ONLY=1: compile and link every program, run none
 D=$(cd "$(dirname "$0")" && pwd)
 P=$(cd "$D/.." && pwd)
 G=$(cd "$P/.." && pwd)
@@ -17,7 +18,7 @@ if [ -z "${DUMPS:-}" ]; then
   if [ -f "$R/dumps/physai/MANIFEST.sha256" ]; then DUMPS=$R/dumps/physai; else DUMPS=$R/dumps; fi
 fi
 export DUMPS
-if [ -f "$DUMPS/MANIFEST.sha256" ]; then
+if [ "$BUILD_ONLY" != 1 ] && [ -f "$DUMPS/MANIFEST.sha256" ]; then
   if ! (cd "$DUMPS" && shasum -a 256 -c --quiet MANIFEST.sha256); then
     echo "FAIL physai: archived states differ from dumps/physai/MANIFEST.sha256"; exit 1
   fi
@@ -32,6 +33,7 @@ $CC -O2 -std=gnu11 -ffp-contract=off -fwrapv -fno-strict-aliasing -Wall -Wno-unu
     -I"$G" -I"$G/core" -I"$G/runtime" -o "$GCB/oracle_physai" \
     "$D/oracle_physai.c" $SRCS ${PHYSAI_EXTRA_SRC:-} "$G/runtime/pp_registry.c" "$G/runtime/test/pp_fallback_rom.c" \
     "$G/runtime/test/mipsi.c" "$G/core/core.c" "$LB/ported/libgamecore_ported.a" "$LB/lib/libgamecore.a" "$G/core/pi_map.c" -lz -lm -lpthread
+[ "$BUILD_ONLY" = 1 ] && { echo "PASS physai (build only)"; exit 0; }
 cat "$D"/cases_physai_*.txt >"$GCB/cases_physai.txt"
 set +e
 "$GCB/oracle_physai" "$GCB/cases_physai.txt" -m "$G/tests/oracle/test/capture_maps.txt" -m "$D/ipa_maps_physai.txt" ${ONLY:+-f $ONLY} -c "$GCB/branches_unexecuted.txt"; rc=$?

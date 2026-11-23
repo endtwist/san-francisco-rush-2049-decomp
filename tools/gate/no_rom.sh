@@ -29,7 +29,7 @@
 #     snapshot is BLOCKED (the snapshot-free lane, references/rom-and-resources.md), not a ROM read; --strict
 #     makes BLOCKED a failure. 3b: the same self-tests with the snapshots readable (ROM
 #     still denied) must PASS: the app itself never needs the ROM. The ROM-oracle steps
-#     (main_thread_oracle) are development tools by definition and are not run here;
+#     (the diffcheck harness) are development tools by definition and are not run here;
 #  4. the access logs: zero ROM-OPEN / ROM-LOAD / ROM-IMAGE lines, zero misses
 #     (pi-MISSING / pi-CODE), zero CODE-GUARD stops; every access served by a named file.
 # Logs: $GC_BUILD_DIR/gate/no_rom/. Exit 0 iff steps 0-2 and 4 pass (and 3 has no FAIL).
@@ -158,7 +158,7 @@ if [ $NOAPP = 0 ]; then
       else bad "app RUSH_SELFTEST=$t (no ROM, start snapshots readable; exit $rc): $last"; fi
     done
   else bad "app build (outside the sandbox): see $LOG/build_gamecore.txt / swift_build.txt"; fi
-  note "SKIP  main_thread_oracle / walls_rom (ROM-vs-C oracles: development tools, need the ROM by definition)"
+  note "SKIP  the diffcheck harness (ROM-vs-C oracle: a development tool, needs the ROM by definition)"
 fi
 
 # ---- 4. access logs ---------------------------------------------------------------

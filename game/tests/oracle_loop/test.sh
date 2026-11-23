@@ -22,6 +22,7 @@
 # Env: M64CTL (default /tmp/m64ctl), GC_BUILD_DIR, W2_ORACLE_ARGS (e.g. -v).
 GC_TREE=$(cd "$(dirname "$0")/../.." && pwd); export GC_TREE   # this tree, for the repo tools it runs
 set -u
+case "${1:-}" in --build-only) BUILD_ONLY=1; shift;; esac; BUILD_ONLY=${BUILD_ONLY:-0}   # --build-only / BUILD_ONLY=1: compile and link every program, run none
 D=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$D/../../.." && pwd)
 GCB=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/game-build}
@@ -42,6 +43,7 @@ if nm "$B/libgamecore_w2loop.a" 2>/dev/null | grep -q ' [TD] _*mipsi_'; then
   echo "FAIL wave2/loop: port library defines mipsi symbols"; exit 1
 fi
 
+[ "$BUILD_ONLY" = 1 ] && { echo "PASS wave2/loop (build only)"; exit 0; }
 # archived copies first (: tests prefer dumps/), /tmp as a fallback
 M64CTL=${M64CTL:-$( [ -d "$ROOT/dumps/m64ctl" ] && echo "$ROOT/dumps/m64ctl" || echo /tmp/m64ctl)}
 W2CAP=${W2CAP:-$( [ -d "$ROOT/dumps/m64-w2-loop/cap" ] && echo "$ROOT/dumps/m64-w2-loop/cap" || echo /tmp/m64-w2-loop/cap)}

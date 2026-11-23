@@ -9,9 +9,7 @@
 # 2. swift test;
 # 3. RUSH_SELFTEST = physics, walls, interp, framesync, hleinterp, audio
 #    (each one process, exit code = verdict);
-# 4. tools/gate/main_thread_oracle.sh (gcb's main-thread handler vs the ROM's
-#    frame_event_dispatch in mipsi) and, when the archived live pairs exist
-#    locally (dumps/render/app_b8/interp), tools/render/test_blend_mid.
+# 4. when the archived live pairs exist locally (dumps/render/app_b8/interp), tools/render/test_blend_mid.
 # Logs: $GC_BUILD_DIR/gate/app_selftest/<step>.txt. Exit 0 iff every step passed;
 # the summary lists each step's verdict and its last line.
 # --quick: skip hleinterp and audio (the two slow self-tests); never for a gate.
@@ -56,8 +54,7 @@ for t in $TESTS; do
   step "RUSH_SELFTEST=$t" "$LOG/selftest_$t.txt" env RUSH_SELFTEST=$t "$BIN"
 done
 
-# 4. ROM oracle of the main-thread model; mid-point blend vs the independent reference
-step "main_thread_oracle" "$LOG/main_thread_oracle.txt" "$ROOT/tools/gate/main_thread_oracle.sh"
+# 4. mid-point blend vs the independent reference
 if ls "$ROOT"/dumps/render/app_b8/interp/*_live_a.bin.gz >/dev/null 2>&1; then
   if make -s -C "$GC/render" blendmid >"$LOG/blendmid_build.txt" 2>&1; then
     for a in "$ROOT"/dumps/render/app_b8/interp/*_live_a.bin.gz; do

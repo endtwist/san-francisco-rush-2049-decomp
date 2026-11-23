@@ -2,6 +2,8 @@
  * nat_bridge.c -- the race and car state the Mac bridge reports, read from (and a few writes into) the native records. See nat_bridge.h.
  */
 #include <math.h>
+#include <stdlib.h>
+#include <string.h>
 #include "pp_rt.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
@@ -124,6 +126,75 @@ void nat_bridge_checkpoint(int i, float p[3])
     p[0] = cp->pos_0[0];
     p[1] = cp->pos_0[1];
     p[2] = cp->pos_0[2];
+}
+
+void nat_bridge_wreck(int i, NatBridgeWreck *o)
+{
+    const Car *car;
+    int slot;
+
+    memset(o, 0, sizeof *o);
+    if (i < 0 || i >= CAR_COUNT)
+        return;
+    car = &cars[i];
+    o->crash = car->enabled;
+    o->respawn = car->respawn;
+    o->selected = car->selected;
+    o->clock = car->clock;
+    slot = car->slot_7C6;
+    if (slot >= 0 && slot < GAME_CAR_COUNT) {
+        o->wreck = game_car[slot].clear;
+        o->respawn_event = game_car[slot].respawn_event;
+    }
+}
+
+void road_tables_init(const u8 *road);   /* game/track/road_tables_init.c */
+
+int nat_bridge_road_header(uint16_t counts[6])
+{
+    const u8 *h = (const u8 *)chase_cam_target;
+    int i;
+
+    if (h == NULL)
+        return 0;
+    for (i = 0; i < 6; i++)
+        counts[i] = (uint16_t)((h[2 * i] << 8) | h[2 * i + 1]);
+    return 1;
+}
+
+void nat_bridge_road_clear_caches(void)
+{
+    s32 i, w;
+
+    for (i = 0; i < CAR_COUNT; i++) {
+        Car *car = &cars[i];
+
+        car->unk_3A0 = 0; car->unk_3A4 = 0; car->unk_3A8 = 0; car->unk_3AC = 0;
+        for (w = 0; w < 4; w++)
+            car->wheelPoly_5A0[w] = 0;
+        car->unk_648 = NULL;
+    }
+}
+
+int nat_bridge_road_swap(const uint8_t *road, size_t len)
+{
+    u8 *block;
+    u16 n[6];
+    size_t need;
+    int i;
+
+    if (len < 16)
+        return -1;
+    for (i = 0; i < 6; i++)
+        n[i] = (u16)((road[2 * i] << 8) | road[2 * i + 1]);
+    need = 16u + (size_t)n[0] * 132 + (size_t)n[1] * 20 + (size_t)n[2] * 24 + (size_t)n[3] * 8 + (size_t)n[4] * 32 + (size_t)n[5];
+    if (len < need)
+        return -1;
+    block = (u8 *)calloc(1, len + 16);
+    memcpy(block, road, len);
+    road_tables_init(block);
+    nat_bridge_road_clear_caches();
+    return 0;
 }
 
 int nat_bridge_car_body(int slot)

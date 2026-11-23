@@ -4,6 +4,7 @@
 # on real emulator RDRAM dumps (fixtures/*.bin.gz). Exit 0 only if all pass.
 GC_TREE=$(cd "$(dirname "$0")/.." && pwd); export GC_TREE   # this tree, for the repo tools it runs
 set -e
+case "${1:-}" in --build-only) BUILD_ONLY=1; shift;; esac; BUILD_ONLY=${BUILD_ONLY:-0}; export BUILD_ONLY   # compile and link every program, run none
 HERE="$(cd "$(dirname "$0")" && pwd)"
 CC="${CC:-cc}"
 WORK="${TMPDIR:-/tmp}/game_frontend_test.$$"
@@ -27,6 +28,12 @@ CFLAGS="-std=c11 -O1 -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-init
 SRCS="$(ls "$HERE"/test/mirror/fe_*.c)"   # the RDRAM-mirror front end (test-only copy: the register-level translations and the mirror ports, not in libgamecore or lib.mk; the game runs the native implementations)
 $CC $CFLAGS -o "$WORK/fe_diff" $SRCS "$HERE/test/mipsi.c" "$HERE/test/fe_diff.c" -lm
 
+if [ "$BUILD_ONLY" = 1 ]; then
+    $CC $CFLAGS -o "$WORK/fe_nav" $SRCS "$HERE/test/fe_nav_demo.c" -lm
+    fe10_rc=0; sh "$HERE/test_fe10.sh" > "$WORK/fe10.log" 2>&1 || fe10_rc=$?
+    [ "$fe10_rc" = 0 ] || { tail -20 "$WORK/fe10.log"; echo "FAIL: fe10 build"; exit 1; }
+    echo "PASS frontend (build only)"; exit 0
+fi
 # 1) differential validation vs the ROM's own code (all scenarios)
 "$WORK/fe_diff" -d "$WORK" "$@"
 [ $# -gt 0 ] && exit 0

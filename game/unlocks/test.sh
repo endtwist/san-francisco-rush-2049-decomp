@@ -13,6 +13,7 @@
 # Exit 0 only if everything passes. Needs zlib. Runs from any cwd.
 GC_TREE=$(cd "$(dirname "$0")/.." && pwd); export GC_TREE   # this tree, for the repo tools it runs
 set -eu
+case "${1:-}" in --build-only) BUILD_ONLY=1; shift;; esac; BUILD_ONLY=${BUILD_ONLY:-0}   # --build-only / BUILD_ONLY=1: compile and link every program, run none
 HERE=$(cd "$(dirname "$0")" && pwd)
 CC=${CC:-cc}
 BUILD=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/game-build}/unlocks
@@ -21,6 +22,7 @@ CFLAGS="-std=c11 -O1 -Wall -Wextra -Wno-missing-field-initializers -ffp-contract
 SRC="$HERE/test/unlocks.c $HERE/test/cheats.c $HERE/../core/core.c $HERE/../core/os_shim.c $HERE/../core/pi_map.c"
 $CC $CFLAGS -o "$BUILD/oracle" "$HERE/test/oracle.c" "$HERE/test/mipsi.c" $SRC -lz -lm
 $CC $CFLAGS -o "$BUILD/replay" "$HERE/test/replay.c" $SRC -lz -lm
+[ "$BUILD_ONLY" = 1 ] && { echo "PASS unlocks (build only)"; exit 0; }
 rc=0
 "$BUILD/oracle" "$HERE/fixtures" || rc=1
 "$BUILD/replay" "$HERE/fixtures" || rc=1

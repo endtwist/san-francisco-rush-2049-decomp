@@ -733,6 +733,15 @@ void gcb_car(int i, GcbCar *o)
 }
 
 void gcb_place_car(int i, const float pos[3], const float M[9]) { nat_bridge_place_car(i, pos, M); }
+int gcb_road_header(uint16_t counts[6]) { return nat_bridge_road_header(counts); }
+int gcb_road_swap(const uint8_t *road, size_t len) { return nat_bridge_road_swap(road, len); }
+void gcb_road_clear_caches(void) { nat_bridge_road_clear_caches(); }
+void gcb_car_wreck(int i, GcbWreck *o)
+{
+    NatBridgeWreck w;
+    nat_bridge_wreck(i, &w);
+    o->crash = w.crash; o->wreck = w.wreck; o->respawnEvent = w.respawn_event; o->respawn = w.respawn; o->selected = w.selected; o->clock = w.clock;
+}
 
 float gcb_race_time(void) { return nat_bridge_race_time(); }
 int   gcb_laps_to_win(void) { return nat_bridge_laps_to_win(); }

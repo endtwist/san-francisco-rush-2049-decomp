@@ -33,6 +33,7 @@
 #      GC_BUILD_DIR (default $TMPDIR/game-build) for build outputs.
 GC_TREE=$(cd "$(dirname "$0")/../.." && pwd); export GC_TREE   # this tree, for the repo tools it runs
 set -u
+case "${1:-}" in --build-only) BUILD_ONLY=1; shift;; esac; BUILD_ONLY=${BUILD_ONLY:-0}   # --build-only / BUILD_ONLY=1: compile and link every program, run none
 D=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$D/../../.." && pwd)
 P="$GC_TREE/runtime"   # the production port library and the wave-1 validation builds (runtime/Makefile)
@@ -57,6 +58,14 @@ fi
 tail -1 "$B/build.log"
 if nm "$B/libgamecore_ported.a" 2>/dev/null | grep -q 'mipsi_'; then
   echo "FAIL ported: production library references mipsi (ROM fallback leaked into production)"; exit 1
+fi
+if [ "$BUILD_ONLY" = 1 ]; then
+  # build only: the production smoke program, the registry checker, the watchdog self-test and the validation oracle
+  if ! make -s -C "$P" -j"$NCPU" BUILD="$B" "$B/prodcheck" "$B/regcheck" oracle >"$B/build_oracle.log" 2>&1 \
+     || ! cc -O2 -std=gnu11 -fwrapv -I"$P" -I"$P/test" -o "$B/wd_selftest" "$D/test/wd_selftest.c" "$P/test/mipsi.c" -lm >"$B/wd_selftest.log" 2>&1; then
+    tail -30 "$B/build_oracle.log" "$B/wd_selftest.log"; echo "FAIL ported: build-only (logs in $B)"; exit 1
+  fi
+  echo "PASS ported (build only)"; exit 0
 fi
 if ! make -s -C "$P" BUILD="$B" prodcheck 2>&1 | tee "$B/prodcheck.log" | grep -v '^STUB:'; then :; fi
 grep -q '^PASS ported production smoke test' "$B/prodcheck.log" || { echo "FAIL ported: production smoke test"; exit 1; }

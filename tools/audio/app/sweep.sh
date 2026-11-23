@@ -1,20 +1,15 @@
 #!/bin/bash
-# tools/audio/app/sweep.sh [TICKS] — every app start image (Rush2049-Mac/Resources/start), the app's
-# race path headless (appaudio), twice: as the app runs today (gcb's four sound STUBs) and with
-# the change proposed in references/audio-musyx.md (APPAUDIO_NEW=1 + GCB_SOUND_STUBS_OFF=1: the
-# production sound ports, the sound-command thread attached). Table: faults / commands / peak.
+# tools/audio/app/sweep.sh [TICKS] [VENUE...] — every venue's race start (default: TRACK 1, TRACK 2, BATTLE 1, STUNT 1, OBSTACLE 1), the app's race
+# path headless (appaudio), one process per venue (the boot is exclusive per process). Table: faults / audio tasks / frames / peak / clipped.
 HERE="$(cd "$(dirname "$0")" && pwd)"
-ROOT="$(cd "$HERE/../../.." && pwd)"
 B="${GC_BUILD_DIR:-/tmp/audio-build6}"
 A="$B/appaudio/appaudio"
 R="${RUSH_RESOURCES:-$B/resources}"
-T=${1:-900}
-printf '%-22s %-28s %-40s\n' snapshot "today (STUBs): faults" "proposed: faults cmds peak clipped"
-for s in "$ROOT"/Rush2049-Mac/Resources/start/snap_*.gz; do
-  n=$(basename "$s"); [ "$n" = snap_menu_music.gz ] && continue
-  o=$("$A" "$R" "$s" "$T" 2>/dev/null | grep '^APPAUDIO')
-  b=$(GCB_SOUND_STUBS_OFF=1 "$A" "$R" "$s" "$T" 2>/dev/null | grep '^APPAUDIO')
-  p=$(APPAUDIO_NEW=1 GCB_SOUND_STUBS_OFF=1 "$A" "$R" "$s" "$T" 2>/dev/null | grep '^APPAUDIO')
-  f() { echo "$1" | grep -oE " $2=[^ ]+" | cut -d= -f2; }
-  printf '%-22s %-6s (ports, no thread: %-5s) %-6s %-6s %-6s %s\n' "$n" "$(f "$o" faults)" "$(f "$b" faults)" "$(f "$p" faults)" "$(f "$p" sound_cmds)" "$(f "$p" peak)" "$(f "$p" clipped)"
+T=${1:-900}; shift 2>/dev/null
+V=${*:-"0 1 6 14 18"}
+printf '%-6s %-8s %-12s %-10s %-8s %-8s\n' venue faults audio_tasks frames peak clipped
+for v in $V; do
+  o=$("$A" "$R" "$v" "$T" 2>/dev/null | grep '^APPAUDIO')
+  f() { echo "$o" | grep -oE " $1=[^ ]+" | cut -d= -f2; }
+  printf '%-6s %-8s %-12s %-10s %-8s %-8s\n' "$v" "$(f faults)" "$(f audio_tasks)" "$(f frames)" "$(f peak)" "$(f clipped)"
 done

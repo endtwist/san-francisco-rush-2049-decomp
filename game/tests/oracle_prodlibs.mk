@@ -10,5 +10,5 @@ PROD_LINK := $(PROD_HOST_OBJS) $(PROD_ARCHIVES) -lz -lm -lpthread
 
 .PHONY: prod-libs
 prod-libs:
-	@$(MAKE) -s -C $(GC)/runtime lib $(PROD_HOST_OBJS) GC_BUILD_DIR=$(GCB) >/dev/null
+	@$(MAKE) -s -C $(GC)/runtime lib $(PROD_HOST_OBJS) GC_BUILD_DIR=$(GCB) BUILD=$(GCB)/ported >/dev/null   # BUILD named: the caller's own BUILD reaches this make through MAKEFLAGS
 	@$(MAKE) -s -C $(GC) lib BUILD=$(GCB)/lib >/dev/null

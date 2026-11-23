@@ -127,7 +127,7 @@ void bs_main(void *sc);
 
 /* the entry points the boot layer registers (boot_libultra, boot_inflate, boot_adapters): a registered target runs through its thunk, which
  * converts the N64 words to the typed arguments; the statics of boot_spine.c run through test/oracle_spine.c */
-extern const PPPortInfo *const boot_libultra_entries[];
+extern const PPPortInfo *const boot_os_entries[];
 extern const PPPortInfo *const boot_inflate_entries[];
 const PPPortInfo *const *hand_boot_register(void);
 u32 orc_spine(int which, u32 arg);
@@ -138,7 +138,7 @@ static const PPPortInfo *find_port(u32 addr)
     const PPPortInfo *const *tabs[3];
     int i, k;
 
-    tabs[0] = hand_boot_register(); tabs[1] = boot_libultra_entries; tabs[2] = boot_inflate_entries;
+    tabs[0] = hand_boot_register(); tabs[1] = boot_os_entries; tabs[2] = boot_inflate_entries;
     for (k = 0; k < 3; k++)
         for (i = 0; tabs[k] && tabs[k][i]; i++)
             if (tabs[k][i]->addr == addr) return tabs[k][i];

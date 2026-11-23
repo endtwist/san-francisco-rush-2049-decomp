@@ -1,12 +1,11 @@
-/* tools/xtrack/proto_drive.c — DEV-ONLY headless check of the RUSH_XTRACK=sf prototype
- * (gcb_xtrack_apply in Rush2049-Mac gcb.c; not original behaviour). Starts TRACK 1 by the
- * game's own load, optionally swaps in a converted road, drives the player at full
+/* tools/xtrack/proto_drive.c — DEV-ONLY headless check of the RUSH_XTRACK=sf prototype (not original behaviour). Starts TRACK 1 by the
+ * game's own load (gcb_boot_quickstart), optionally swaps in a converted road (gcb_road_swap), drives the player at full
  * throttle with a pure-pursuit stick along the converted segment origins (AI off, as in
- * the app's xtrack mode), prints the player every EVERY ticks.
+ * the app's xtrack mode), prints the player every EVERY ticks. (The prototype's off-road guard snap of the old gcb_xtrack_guard is not
+ * part of the current bridge: the run reports min y and the segment reached instead.)
  *   proto_drive RESOURCES TICKS road.bin|real
  */
-#include "gcb.h"
-#include "core.h"
+#include "gcb_drive.h"
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -15,25 +14,24 @@ int main(int argc, char **argv)
 {
     if (argc < 4) return 2;
     int ticks = atoi(argv[2]); int every = getenv("EVERY") ? atoi(getenv("EVERY")) : 60;
-    gcb_init(); gcb_resources_init(argv[1]);
-    GcbStandaloneReq rq; gcb_standalone_venue(0, 0, &rq);
-    GcbStandaloneInfo in;
-    if (gcb_standalone_start(argv[1], &rq, &in) != 0) { printf("start failed %s\n", in.error); return 2; }
+    if (gd_open(argv[1], 0, 0) != 0) { printf("start failed\n"); return 2; }
+    if (gd_run_until_state(GD_STATE_RACE_FRAME, 3000) < 0) { printf("no race frame within 3000 fields\n"); return 2; }
     int pc = gcb_player_car(); GcbCar c; gcb_car(pc, &c);
     printf("# start pos %.1f %.1f %.1f M %.3f %.3f %.3f / %.3f %.3f %.3f / %.3f %.3f %.3f\n", c.pos[0], c.pos[1], c.pos[2],
            c.M[0], c.M[1], c.M[2], c.M[3], c.M[4], c.M[5], c.M[6], c.M[7], c.M[8]);
     int sw = strcmp(argv[3], "real") != 0;
     float seg[400][3]; int nseg = 0;
     if (sw) {
-        if (gcb_xtrack_apply(argv[3]) != 0) return 3;
-        FILE *f = fopen(argv[3], "rb"); static unsigned char b[1 << 20]; fread(b, 1, sizeof b, f); fclose(f);
+        FILE *f = fopen(argv[3], "rb"); static unsigned char b[1 << 20]; size_t bn = f ? fread(b, 1, sizeof b, f) : 0; if (f) fclose(f);
+        if (!bn || gcb_road_swap(b, bn) != 0) return 3;
+        gcb_set_ai_enabled(0);   /* the app's xtrack mode: AI off */
         nseg = b[0] << 8 | b[1];
         for (int s = 0; s < nseg && s < 400; s++) for (int k = 0; k < 3; k++) {
             unsigned char *p = b + 16 + s * 132 + 4 * k; unsigned u = (unsigned)p[0] << 24 | p[1] << 16 | p[2] << 8 | p[3];
             memcpy(&seg[s][k], &u, 4); }
     }
     float p0[3]; gcb_car(pc, &c); memcpy(p0, c.pos, 12);
-    long f0 = gcb_fault_count(); int guards = 0; int tgt = 1; float minY = 1e9f, maxDrop = 0;
+    long f0 = gcb_fault_count(); int tgt = 1; float minY = 1e9f, maxDrop = 0;
     for (int t = 0; t <= ticks; t++) {
         gcb_car(pc, &c);
         if (c.pos[1] < minY) minY = c.pos[1];
@@ -53,12 +51,9 @@ int main(int argc, char **argv)
         if (t % every == 0) printf("t %d pos %.1f %.1f %.1f speed %.1f seg %d stick %d\n", t, c.pos[0], c.pos[1], c.pos[2], c.speed, tgt, stick);
         if (t == ticks) break;
         gcb_set_pad(0, btn, stick, 0);
-        gcb_step(GCB_STEP_INPUT | GCB_STEP_RACE);
-        if (sw && gcb_xtrack_guard()) { guards++; gcb_car(pc, &c); float bd = 1e30f;   /* re-aim at the segment after the snap */
-            for (int s = 0; s < nseg; s++) { float dx = seg[s][0]-c.pos[0], dz = seg[s][2]-c.pos[2]; if (dx*dx+dz*dz < bd) { bd = dx*dx+dz*dz; tgt = (s + 1) % nseg; } } }
+        gd_tick(1);
     }
     gcb_car(pc, &c);
-    printf("# guard snaps %d\n", guards);
     printf("# moved %.1f ft; min y %.1f; reached seg %d; faults %ld last %s\n",
            sqrtf((c.pos[0]-p0[0])*(c.pos[0]-p0[0]) + (c.pos[2]-p0[2])*(c.pos[2]-p0[2])), minY, tgt, gcb_fault_count() - f0, gcb_last_fault());
     return 0;

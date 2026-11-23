@@ -21,6 +21,8 @@
 #   disables it); 0 disables.
 # Options: -v      print each failing log in full
 #          --lib   also build libgamecore.a via the Makefile (reported as "lib")
+#          --build-only  compile and link every test program of every suite and run none (BUILD_ONLY=1 in the
+#                  environment of each test.sh; a suite that builds reports "PASS <suite> (build only)")
 #          --only S[,S..]  run only these suites (names as in the table)
 #          -j N    run up to N suites at once (default GC_SUITE_JOBS, else 5; -j 1 = one after another).
 #                  Suites that share build outputs run as one sequential chain (SUITE_CHAINS below);
@@ -56,10 +58,11 @@ if [ -f "$BUILD/.gc_tree" ] && [ "$(cat "$BUILD/.gc_tree")" != "$GC_TREE" ]; the
   echo "build dir $BUILD holds the objects of tree $(cat "$BUILD/.gc_tree"), not $GC_TREE: use another GC_BUILD_DIR" >&2; exit 2
 fi
 echo "$GC_TREE" > "$BUILD/.gc_tree"
+BUILD_ONLY=${BUILD_ONLY:-0}; export BUILD_ONLY
 VERBOSE=0; LIB=0; ONLY=""; JOBS=${GC_SUITE_JOBS:-5}
 while [ $# -gt 0 ]; do
   case "$1" in
-    -v) VERBOSE=1 ;; --lib) LIB=1 ;;
+    -v) VERBOSE=1 ;; --lib) LIB=1 ;; --build-only) BUILD_ONLY=1; export BUILD_ONLY ;;
     --only) shift; ONLY=",${1:-},";;
     -j) shift; JOBS=${1:-1};;
     -j*) JOBS=${1#-j};;

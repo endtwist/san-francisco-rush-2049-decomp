@@ -9,6 +9,7 @@
 # Exit 0 only if every check passes.
 GC_TREE=$(cd "$(dirname "$0")/.." && pwd); export GC_TREE   # this tree, for the repo tools it runs
 set -eu
+case "${1:-}" in --build-only) BUILD_ONLY=1; shift;; esac; BUILD_ONLY=${BUILD_ONLY:-0}   # --build-only / BUILD_ONLY=1: compile and link every program, run none
 HERE=$(cd "$(dirname "$0")" && pwd)
 G=$(cd "$HERE/.." && pwd)
 CC=${CC:-cc}
@@ -17,5 +18,7 @@ mkdir -p "$BUILD"
 # -ffp-contract=off: MIPS R4300 has no fused multiply-add; contraction would
 # change single-precision rounding and break the bit-exact replays.
 CFLAGS="-std=gnu11 -O1 -Wall -Wextra -Wno-unused-but-set-variable -Wno-unused-parameter -ffp-contract=off -fno-strict-aliasing -I$G -I$G/core -I$G/runtime"
+export BUILD_ONLY
 GC_BUILD_DIR=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/game-build} sh "$HERE/test/run_physai.sh"
+[ "$BUILD_ONLY" = 1 ] && exit 0
 python3 "$HERE/test/scan_literals.py"
