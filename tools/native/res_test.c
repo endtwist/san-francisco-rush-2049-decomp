@@ -22,8 +22,10 @@ u32 pp_sp;
 u8 *pp_p_slow(u32 a, u32 n) { fprintf(stderr, "pp_p_slow 0x%08X +%u\n", a, n); abort(); }
 void pp_fault(const char *what, u32 addr) { fprintf(stderr, "FAULT %s 0x%08X\n", what, addr); abort(); }
 
-#define HEAP 0x80100000u
-#define HEAP_END 0x80700000u
+/* the heap starts above the word that names it (g_heap.default_heap, 0x801527C8): a loaded block over that word would serve the
+ * resource file's bytes for it since the switch (peek_byte reads the resource run), and nat_heap_default would read them */
+#define HEAP 0x80158000u
+#define HEAP_END 0x80758000u
 
 static void wr32(u8 *img, u32 a, u32 v) { u8 *p = img + (a & 0x1FFFFFFFu); p[0] = (u8)(v >> 24); p[1] = (u8)(v >> 16); p[2] = (u8)(v >> 8); p[3] = (u8)v; }
 
