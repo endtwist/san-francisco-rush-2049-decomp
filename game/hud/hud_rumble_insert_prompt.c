@@ -47,7 +47,7 @@ s32 pp_hud_rumble_insert_prompt(Blit *blt)
         s32 port = (s32)(((u32)NAT_AT(players, i).car >> 16) & 0xFF);
 
         if ((gstate & 2097152) && walk_disable == 0 && NAT_AT(paks, port).rumble_pak == 0) {
-            if (NAT_AT(rumble_box, i) == 0) {
+            if (NAT_AT(rumble_box, i).box == NULL) {
                 const HudNameSlot *at = &NAT_AT(hud_name_pos, count * 4 + i - 4);
                 s32 half_w = width / 2;
                 s32 half_h = line / 2;
@@ -57,13 +57,13 @@ s32 pp_hud_rumble_insert_prompt(Blit *blt)
                 u8 first[4] = { (u8)(color_a >> 24), (u8)(color_a >> 16), (u8)(color_a >> 8), (u8)color_a };      /* the colours as the big-endian bytes of their words */
                 u8 second[4] = { (u8)(color_b >> 24), (u8)(color_b >> 16), (u8)(color_b >> 8), (u8)color_b };
 
-                NAT_AT(rumble_box, i) = nat_map_n64(box);
+                NAT_AT(rumble_box, i).box = box;
                 pp_ui_box_text_pair_set(box, first, second);
                 count = nplayers;
             }
-        } else if (NAT_AT(rumble_box, i) != 0) {
-            pp_ui_box_release((arr_80116DE4_t *)nat_ptr(NAT_AT(rumble_box, i)));
-            NAT_AT(rumble_box, i) = 0;
+        } else if (NAT_AT(rumble_box, i).box != NULL) {
+            pp_ui_box_release(NAT_AT(rumble_box, i).box);
+            NAT_AT(rumble_box, i).box = NULL;
             count = nplayers;
         }
     }

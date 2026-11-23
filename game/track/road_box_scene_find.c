@@ -29,7 +29,7 @@ s32 road_box_scene_find(const SceneBoxV *box, const f32 *position)
             rel[i] = position[i] - box->origin[i];
         if (box->minimum[0] <= rel[0] && rel[0] <= box->maximum[0] && box->minimum[1] <= rel[1] && box->minimum[2] <= rel[2] &&
             rel[2] <= box->maximum[2])
-            return scene_find_by_name((const char *)nat_map_host(box->n64));
+            return scene_find_by_name(box->name);
     }
     return -1;
 }

@@ -17,7 +17,7 @@
 /* one road box of the chain at scene_boxes (104 bytes in the resource): origin +52, next index +68, minimum +80, maximum +92 */
 typedef struct SceneBoxV SceneBoxV;
 struct SceneBoxV {
-    u32 n64;                   /* the N64 address of the box: the argument of the scene lookup by name */
+    const char *name;          /* the box record's own bytes: the argument of the scene lookup by name */
     f32 origin[3];
     SceneBoxV *next;           /* NULL: end of the chain */
     f32 minimum[3];
@@ -39,7 +39,7 @@ static inline SceneBoxV *nt_scene_boxes_gather(u32 limit)
         SceneBoxV *b = (SceneBoxV *)calloc(1, sizeof *b);
         s32 k;
 
-        b->n64 = a;
+        b->name = (const char *)nat_map_host(a);
         for (k = 0; k < 3; k++) {
             b->origin[k] = nt_get_f32(a + 52 + 4u * (u32)k);
             b->minimum[k] = nt_get_f32(a + 80 + 4u * (u32)k);

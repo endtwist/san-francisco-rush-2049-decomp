@@ -11,12 +11,6 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
-
-#undef blit_slot_crop_set /* the converted functions are called directly */
-#undef blit_slot_data_set
-#undef blit_slot_flip_flag_set
-#undef blit_slot_callback_flag_set
 
 void blit_slot_crop_set(s32 slot, s32 arg1, s32 arg2, s32 arg3, s32 arg4);    /* input/blit_slot_crop_set.c */
 void blit_slot_data_set(s32 slot, s32 state, s32 color, u16 mode);            /* input/blit_slot_data_set.c */

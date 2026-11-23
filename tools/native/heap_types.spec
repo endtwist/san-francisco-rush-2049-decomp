@@ -1814,8 +1814,6 @@ struct HudShifterSlot 8
   x 0 s32
   y 6 s16
 root hud_shifter_pos 0x80115BE8 HudShifterSlot 16 fixed
-# the box handle of the INSERT RUMBLE PAK prompt of each player (hud_rumble_insert_prompt): four words from 0x80154350
-global rumble_box 0x80154350 s32 4
 # ---- round 2, U5-pointers-physics-render
 #   moving collision bodies (movcoll_body_set, car_object_collide, venue_object_node_activate): the table behind the word at 0x80150F38 is
 #   count * 64-byte records (allocated by venue_placements_spawn: heap_alloc(0, count * 64); count at 0x80150F78, next index at 0x80150F80):
@@ -2693,7 +2691,6 @@ struct CoinIcon 52
 root hud_coin_icon 0x801541A8 CoinIcon 8 fixed
 root coin_pos 0x80115E28 SpeedoSlot 16 fixed
 root battle_coin_pos 0x80394050 SpeedoSlot 16 fixed
-array coin_icon_names 0x801161BC u32 2 fixed
 #   the letter grid of the high-score name entry (GetHighScoreName): the string name_entry_80117420.charset points at (54 letters, nine a row, then the terminator): ROM data
 extend name_entry_80117420
   charset 0 ptr u8
@@ -4314,3 +4311,15 @@ global cur_aud 0x8002AFA0 ptr
 ptrglobal cur_aud OSScTask
 # ---- rest4 integration: the SI event queue word of a port record's OSPfs (pak_pfs_load / pak_pfs_store copy it to and from an OSPfs)
 ptrfield PakState 16 ext:OSMesgQueue
+
+# ---- rest5 lane L16 (hud and track)
+# The box of the INSERT RUMBLE PAK prompt of each player (hud_rumble_insert_prompt): four pointers into the box table arr_80116DE4 from 0x80154350;
+# the fifth word (0x80154360) is the cached finish-screen banner box (hud_finish_panel_anim). A box pointer one past the table means that no
+# group was free (ui_box_create returns the last group then; the finish screen stores the position after the table).
+struct RumbleBoxSlot 4
+  box 0 ptr arr_80116DE4_t
+root rumble_box 0x80154350 RumbleBoxSlot 5 fixed
+# The resource names of the two coin icon models (hud_coin_icons_draw): two pointers to name strings in the program data (the words were u32 addresses).
+struct CoinIconName 4
+  name 0 ptr
+root coin_icon_names 0x801161BC CoinIconName 2 fixed

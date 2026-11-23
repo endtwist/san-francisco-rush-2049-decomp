@@ -9,7 +9,6 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
-#include "rom_calls.h"
 #include "hud/blit_native.h"
 
 void pp_RenameBlit(Blit *blit, u32 name, s32 preserve);

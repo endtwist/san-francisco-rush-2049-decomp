@@ -1707,7 +1707,7 @@ root	unk_80116187		0x80116187	0	1	1	1	be	u8				2
 root	laptime_color		0x80116188	0	4	4	4	be	struct	LapColor			
 root	arr_80116198		0x80116198	0	8	4	8	be	struct	arr_80116198_t			
 root	unk_801161B8		0x801161B8	0	28	1	28	be	struct	unk_801161B8_t			
-root	coin_icon_names		0x801161BC	0	4	2	4	be	u32				1000000
+root	coin_icon_names		0x801161BC	0	4	2	4	be	struct	CoinIconName			
 root	spd_mul		0x801161D4	0	4	4	4	be	f32				3
 root	spd_floor		0x801161E4	0	4	4	4	be	f32				3
 root	model_tabs		0x801161F4	0	8	64	8	be	struct	model_tabs_t			
@@ -2903,7 +2903,7 @@ root	race_hud		0x80154198	0	12	1	12	be	struct	race_hud_t
 root	players_hud_blit		0x801541A4	0	4	1	4	be	ptr				1000000
 root	hud_coin_icon		0x801541A8	0	52	8	52	be	struct	CoinIcon			
 root	debug_spawn_section		0x80154348	0	2	1	2	be	s16				4
-root	rumble_box		0x80154350	0	4	5	4	be	s32				1000000
+root	rumble_box		0x80154350	0	4	5	4	be	struct	RumbleBoxSlot			
 root	arr_80154368		0x80154368	0	4	10	4	be	u32				8
 root	respawn_settle_time		0x80154390	0	4	1	4	be	f32				12
 root	unk_80154394		0x80154394	0	4	1	4	be	s32				9
@@ -41425,6 +41425,8 @@ member	PosRow16	x	0x0	0	2	4	4	be	s16			heap_types.spec	20
 member	PosRow16	y	0x2	8	2	4	4	be	s16			heap_types.spec	20
 member	BoxWords	first	0x0	0	1	4	1	be	u8			heap_types.spec	20
 member	BoxWords	second	0x4	4	1	4	1	be	u8			heap_types.spec	20
+member	RumbleBoxSlot	box	0x0	0	4	1	4	be	ptr	arr_80116DE4_t		heap_types.spec	20
+member	CoinIconName	name	0x0	0	4	1	4	be	ptr			heap_types.spec	20
 member	unk_8002E92C_t	unk_0	0x0	0	4	1	4	be	u32			access trace	562886
 member	unk_8002E92C_t	unk_8	0x8	4	4	1	4	be	s32			access trace	2251478
 member	unk_8002E92C_t	unk_C	0xC	8	4	1	4	be	s32			access trace	2251478
