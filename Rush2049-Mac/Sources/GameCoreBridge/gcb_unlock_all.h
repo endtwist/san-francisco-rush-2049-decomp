@@ -1,7 +1,7 @@
 /* gcb_unlock_all.h — optional extra "Unlock all" (NEW, NOT original behaviour, off by default; references/unlocks-and-cheats.md).
  *
  * Header-only, so the app bridge (gcb.c: gcb_set_unlock_all_option) and the headless runner
- * (tools/playable/run --unlock-all) run the same code. Include after core.h and pp_rt.h.
+ * (tools/playable/run --unlock-all) run the same code. Include after pp_rt.h. The state is read and written through the typed bridge (native/nat_bridge.h).
  *
  * It uses the game's own mechanism, the one the developer-name backdoor uses (references/unlocks-and-cheats.md: the
  * profile loader 0x800CCEFC sets the CHEATS screen's ALL CARS / ALL TRACKS / ALL PARTS switches). The
@@ -18,7 +18,7 @@
  *   2. on every entry to the MAIN MENU (state 0x801174B4 == 0x10) a recompute is owed too;
  *   3. an owed recompute runs in a front-end menu state (MAIN MENU, PLAYERS, SELECT MODE, SELECT TRACK,
  *      car select, CHEATS: never in a race or the results flow) when every active player's profile
- *      handle chain points into RDRAM: the game's own 0x800F2A28 through the port dispatch (pp_call_v).
+ *      handle chain points into RDRAM: the game's own 0x800F2A28 (nat_bridge_unlock_recompute, a direct call).
  *   The game also runs 0x800F2A28 itself when the PLAYERS screen is left (game/boot/boot_players.c)
  *   and after every race (results flow 0x800F5F90), with the switches already on.
  * Not set: the CHEATS menu switch 0x801164A1 and 0x801148E4 (the backdoor's "do not save the ghost"
@@ -26,38 +26,16 @@
 #ifndef GCB_UNLOCK_ALL_H
 #define GCB_UNLOCK_ALL_H
 
-#define GCB_UA_ALLCARS    0x801164C0u   /* s16, CHEATS item 14 ALL CARS   */
-#define GCB_UA_ALLTRACKS  0x801164C2u   /* s16, CHEATS item 15 ALL TRACKS */
-#define GCB_UA_ALLPARTS   0x801164C4u   /* s16, CHEATS item 16 ALL PARTS  */
-#define GCB_UA_RECOMPUTE  0x800F2A28u   /* unl_recompute                  */
-#define GCB_UA_GAME_LOOP  0x800FD464u   /* game_loop: entered once per game frame */
-#define GCB_UA_STATE      0x801174B4u   /* game state word                */
+#include "native/nat_bridge.h"
+
+#define GCB_UA_GAME_LOOP  0x800FD464u   /* game_loop: entered once per game frame (the port the reach hook sees) */
 
 static volatile int gcb_ua_on;          /* the option */
 static int gcb_ua_busy, gcb_ua_owed;
-static u32 gcb_ua_last_state = 0xFFFFFFFFu;
+static uint32_t gcb_ua_last_state = 0xFFFFFFFFu;
 static long gcb_ua_applied, gcb_ua_recomputes;
 
-static int gcb_ua_ptr_ok(u32 a, u32 len) { return (a & 0xFF800000u) == 0x80000000u && gc_addr_valid(a, len); }
-
-/* every active player's slot -> X -> Y -> Z (profile handle, 0 = none) -> record, as 0x800F2A28 reads them */
-static int gcb_ua_players_ok(void)
-{
-    s16 n = gc_rs16(0x8014A108u);
-    if (n < 1 || n > 4) return 0;
-    for (s32 p = 0; p < n; p++) {
-        u32 x = gc_r32(0x8014A118u + (u32)p * 0x4Cu + 0x48u);
-        if (!gcb_ua_ptr_ok(x, 4)) return 0;
-        u32 y = gc_r32(x);
-        if (!gcb_ua_ptr_ok(y + 0x2Cu, 4)) return 0;
-        u32 z = gc_r32(y + 0x2Cu);
-        if (z == 0) continue;
-        if (!gcb_ua_ptr_ok(z, 4) || !gcb_ua_ptr_ok(gc_r32(z), 0x810u)) return 0;
-    }
-    return 1;
-}
-
-static int gcb_ua_menu_state(u32 st)
+static int gcb_ua_menu_state(uint32_t st)
 {
     return st == 0x10u || st == 0x20u || st == 0x40u || st == 0x80u || st == 0x100u || st == 0x2000u;
 }
@@ -66,20 +44,17 @@ static int gcb_ua_menu_state(u32 st)
 static void gcb_ua_reach(const PPPortInfo *p)
 {
     if (!gcb_ua_on || gcb_ua_busy || !p || p->addr != GCB_UA_GAME_LOOP) return;
-    u32 st = gc_r32(GCB_UA_STATE);
+    uint32_t st = nat_bridge_game_state();
     if (st == 0xFFFFFFFFu) return;   /* the game thread has not run yet (static value, references/input-and-controls.md) */
-    if (gc_rs16(GCB_UA_ALLCARS) != 1 || gc_rs16(GCB_UA_ALLTRACKS) != 1 || gc_rs16(GCB_UA_ALLPARTS) != 1) {
-        gc_w16(GCB_UA_ALLCARS, 1);
-        gc_w16(GCB_UA_ALLTRACKS, 1);
-        gc_w16(GCB_UA_ALLPARTS, 1);
+    if (nat_bridge_unlock_switches_apply()) {
         gcb_ua_applied++;
         gcb_ua_owed = 1;
     }
     if (st == 0x10u && gcb_ua_last_state != 0x10u) gcb_ua_owed = 1;
     gcb_ua_last_state = st;
-    if (gcb_ua_owed && gcb_ua_menu_state(st) && gcb_ua_players_ok()) {
+    if (gcb_ua_owed && gcb_ua_menu_state(st) && nat_bridge_unlock_players_ready()) {
         gcb_ua_busy = 1;
-        pp_call_v(GCB_UA_RECOMPUTE, "", "unl_recompute", 0);
+        nat_bridge_unlock_recompute();
         gcb_ua_busy = 0;
         gcb_ua_owed = 0;
         gcb_ua_recomputes++;

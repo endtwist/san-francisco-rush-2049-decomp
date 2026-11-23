@@ -9,7 +9,7 @@ into the single resources folder:
                               reference textures by key (batch 12: moved out of the app's
                               resources, the app does not read them; )
   tools/content/meshes/<name>_textures.json  per-mesh texture table (key -> w, h, cms, cmt, ...)
-    start/snap_*.gz           start-state RDRAM images (scripts/make_snapshots.sh)
+    start/snap_*.gz           start-state RDRAM images (no longer used: the app starts from the game's own boot)
     frontend/                 fe_globals.bin, fe_module_state.bin, rom_strings.json
     ui/                       ROM font sheets + metrics
     dev/                      decomp_trajectory.json (self-test reference column)

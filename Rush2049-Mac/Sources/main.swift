@@ -114,14 +114,6 @@ extension AppDelegate: MTKViewDelegate {
     func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {}
 }
 
-if ProcessInfo.processInfo.environment["RUSH_SELFTEST"] == "physics" { exit(SelfTest.run()) }
-if ProcessInfo.processInfo.environment["RUSH_SELFTEST"] == "interp" { exit(SelfTest.interp()) }
-if ProcessInfo.processInfo.environment["RUSH_SELFTEST"] == "audio" { exit(SelfTest.audio()) }
-if ProcessInfo.processInfo.environment["RUSH_SELFTEST"] == "walls" { exit(SelfTest.walls()) }
-if ProcessInfo.processInfo.environment["RUSH_SELFTEST"] == "framesync" { exit(SelfTest.framesync()) }
-if ProcessInfo.processInfo.environment["RUSH_SELFTEST"] == "hleinterp" { exit(SelfTest.hleinterp()) }
-if ProcessInfo.processInfo.environment["RUSH_SELFTEST"] == "crash" { exit(SelfTest.crash()) }   // references/race-rules.md
-
 // Explicit entry point (no nib/Info.plist, so the delegate must be set manually)
 let app = NSApplication.shared
 let delegate = AppDelegate()

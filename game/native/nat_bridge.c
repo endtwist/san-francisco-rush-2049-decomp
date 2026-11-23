@@ -218,3 +218,56 @@ void nat_bridge_menu_row_enable(int row)
 }
 
 int nat_bridge_menu_selected(void) { return (int)menu_sel; }
+
+/* ---- "Unlock all" ---- */
+
+void unl_recompute(void);   /* modes/unl_recompute.c */
+
+int nat_bridge_unlock_switches_apply(void)
+{
+    int changed = cheat_allcars != 1 || cheat_alltracks != 1 || cheat_allparts != 1;
+
+    if (changed) {
+        cheat_allcars = 1;
+        cheat_alltracks = 1;
+        cheat_allparts = 1;
+    }
+    return changed;
+}
+
+/* a word address that lies in RDRAM with `len` bytes behind it */
+static int unlock_ptr_ok(u32 a, u32 len)
+{
+    return (a & 0xFF800000u) == 0x80000000u && len <= 0x800000u - (a & 0x7FFFFFu);
+}
+
+/* every active player's slot -> object -> handle -> profile: the chain unl_recompute reads (a player with no profile handle ends the chain at the handle) */
+int nat_bridge_unlock_players_ready(void)
+{
+    s32 n = num_humans;
+    s32 p;
+
+    if (n < 1 || n > 4)
+        return 0;
+    for (p = 0; p < n; p++) {
+        u32 slot = players[p].handle_48 != NULL ? nat_map_n64(players[p].handle_48) : 0;
+        u32 object, handle;
+
+        if (!unlock_ptr_ok(slot, 4))
+            return 0;
+        object = nat_peek_u32(slot);
+        if (!unlock_ptr_ok(object + 0x2Cu, 4))
+            return 0;
+        handle = nat_peek_u32(object + 0x2Cu);
+        if (handle == 0)
+            continue;
+        if (!unlock_ptr_ok(handle, 4) || !unlock_ptr_ok(nat_peek_u32(handle), 0x810u))
+            return 0;
+    }
+    return 1;
+}
+
+void nat_bridge_unlock_recompute(void)
+{
+    unl_recompute();
+}

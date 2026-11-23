@@ -5,13 +5,9 @@ import GameCoreBridge
 
 // MARK: - Renderer
 //
-// ONE view (owner decision 2026-11-11,  "One renderer"): the
-// game's own F3DEX2 frame display list, taken from the RDRAM mirror
-// (gcb_hle_frame -> game/render rdl_run_frame), drawn by Sources/RenderHLE
-// (RHLERenderer) into the MTKView. LIVE (default, L toggles): gcb_step runs the
-// game's own per-frame gfx-task build (frame begin/draw/end, decompiled;
-// references/display-lists-and-textures.md) once per game frame and that task is drawn. CAPTURED: the
-// frame the ROM built at the session start, frozen. Labelled on screen.
+// ONE view (owner decision 2026-11-11, "One renderer"): the
+// game's own F3DEX2 frame display list, the gfx task that the booted game's scheduler starts (gcb_hle_probe / gcb_hle_snapshot ->
+// game/render rdl_run_frame), drawn by Sources/RenderHLE (RHLERenderer) into the MTKView. Labelled on screen.
 // Kept from the live path: per-object model replacement (models/<OBJ>.glb,
 // RHLEModels), texture replacement (textures/<KEY>.png, RHLETextureCache) and
 // draw-time interpolation (HLEView below, I toggles, RUSH_HLE_INTERP=0 off).
@@ -103,27 +99,12 @@ final class HLEView {
         guard let r = RHLERenderer(device: device, colorFormat: .bgra8Unorm, depthFormat: .depth32Float,
                                    resources: ResourceFolder.url) else { return nil }
         rhle = r
-        // DEV-ONLY PROTOTYPE, not original (RUSH_XTRACK, references/arcade-and-dreamcast-editions.md): the arcade TRACK8 course model,
-        // loaded and uploaded once, off the main thread (no stall of the tick / audio feed)
-        if AppSettings.xtrack != nil {
-            let u = URL(fileURLWithPath: AppSettings.xtrackGLB)
-            r.xtDebug = ProcessInfo.processInfo.environment["RUSH_XTRACK_DEBUG"] == "1"
-            let nomerge = ProcessInfo.processInfo.environment["RUSH_XTRACK_NOMERGE"] == "1"
-            DispatchQueue.global(qos: .utility).async {
-                let lt0 = CACurrentMediaTime()
-                do { let m = try RHLEModelLibrary.loadGLB(url: u, device: device, name: "XTRACK_COURSE")
-                     let mm = nomerge ? m : RHLEModelLibrary.merged(m, device: device)
-                     FileHandle.standardError.write(Data("[xtrack] DEV PROTOTYPE: course model \(u.path): \(m.primitives.count) glTF primitives -> \(mm.primitives.count) draws, loaded in \(String(format: "%.2f", CACurrentMediaTime() - lt0)) s (once, background)\n".utf8))
-                     DispatchQueue.main.async { r.xtCourse = mm } }
-                catch { FileHandle.standardError.write(Data("[xtrack] cannot load \(u.path): \(error) (run tools/xtrack/proto_glb.py)\n".utf8)) }
-            }
-        }
     }
     deinit { if let b = prevB?.blend { gcb_hle_blend_free(b) }; if let b = curB?.blend { gcb_hle_blend_free(b) } }
 
     func update(frameNo: Int, every: Int = 30) {
         guard !building else { return }
-        let every = gcb_live_enabled() != 0 ? 1 : every   // live: a new game frame every 2 ticks
+        let every = 1   // the boot path: probe at every display frame (a new game frame about every 2 fields)
         if frameNo - lastProbe >= every {
             lastProbe = frameNo
             var h: UInt64 = 0
@@ -135,9 +116,7 @@ final class HLEView {
         }
         guard draws > 0, hash != shownHash else { return }
         building = true
-        let snap = gcb_hle_snapshot(), t = task, h = hash, src = source, tick = gcb_live_frame_tick(), sess = gcb_session()
-        var xtE: SIMD3<Float>? = nil     // DEV-ONLY prototype (RUSH_XTRACK): camera eye at this snapshot
-        if rhle.xtCourse != nil && gcb_xtrack_active() != 0 { var e: [Float] = [0, 0, 0]; if gcb_xtrack_eye(&e) != 0 { xtE = SIMD3(e[0], e[1], e[2]) } }
+        let snap = gcb_hle_snapshot(), t = task, h = hash, src = source, tick = 0, sess = 0   // no live-build clock: the boot path has no draw-time interpolation pairs
         queue.async { [weak self] in
             let t0 = CACurrentMediaTime()
             var blob: UnsafeMutablePointer<UInt8>? = nil
@@ -152,7 +131,6 @@ final class HLEView {
                 guard let self = self else { if let bh = bh { gcb_hle_blend_free(bh) }; return }
                 self.buildMs = ms
                 if let f = f {
-                    f.xtEye = xtE
                     self.frame = f; self.builds += 1
                     self.push(Built(frame: f, blend: bh, tick: tick, source: src, session: sess))
                     // dev: RUSH_HLE_DUMP=out.png also renders the frame offscreen (RHLERenderer.render)
@@ -182,7 +160,7 @@ final class HLEView {
 
     /// Blend factor for present time T (LiveBlendClock); nil = draw the newest frame as is.
     func factor(at T: Double?) -> Double? {
-        guard interpEnabled, frame?.xtEye == nil, prevB?.blend != nil, curB?.blend != nil else { return nil }
+        guard interpEnabled, prevB?.blend != nil, curB?.blend != nil else { return nil }
         return clock.factor(at: T)
     }
 
@@ -220,24 +198,15 @@ final class HLEView {
             perfAcc += CACurrentMediaTime() - xt0; perfN += 1
             if perfLast > 0 { perfGapMax = max(perfGapMax, xt0 - perfLast) }; perfLast = xt0
             if perfN == 240 {
-                FileHandle.standardError.write(Data(String(format: "[perf] encode %.2f ms/frame avg over 240, max frame gap %.1f ms, %.1f fps; audio underrun frames %u, dropped %u, buffered %d; gcb ticks %ld\n", perfAcc / 240 * 1000, perfGapMax * 1000, 240 / max(1e-6, xt0 - perfT0), gcb_audio_underruns(), gcb_audio_dropped(), gcb_audio_buffered(), gcb_ticks()).utf8))
+                FileHandle.standardError.write(Data(String(format: "[perf] encode %.2f ms/frame avg over 240, max frame gap %.1f ms, %.1f fps; audio underrun frames %u, dropped %u, buffered %d\n", perfAcc / 240 * 1000, perfGapMax * 1000, 240 / max(1e-6, xt0 - perfT0), gcb_audio_underruns(), gcb_audio_dropped(), gcb_audio_buffered()).utf8))
                 perfAcc = 0; perfN = 0; perfGapMax = 0; perfT0 = xt0
             }
         }
     }
 
     var label: String {
-        if frame == nil { return draws > 0 ? "HLE: building frame from the game DL (texture decode)..." : "HLE: no gfx task in RDRAM" }
-        var li = GcbLiveInfo()
-        gcb_live_info(&li)
-        let src: String
-        if source == 3 {
-            src = "BOOT: the frame the game's own scheduler started (boot_run)"
-        } else if source == 1 {
-            src = String(format: "LIVE: game's own frame build, %ld frames, %ld faults, %ld stub calls in last build", li.frames, li.faults, li.stub_calls)
-        } else {
-            src = li.enabled != 0 ? "CAPTURED start image (live build not run yet)" : "CAPTURED start image (live off: L)"
-        }
+        if frame == nil { return draws > 0 ? "HLE: building frame from the game DL (texture decode)..." : "HLE: no gfx task started yet" }
+        let src = "BOOT: the frame the game's own scheduler started (boot_run)"
         let ip = interpEnabled ? String(format: "  interp f=%.2f (states %u: id %u slot %u new %u snap %u 2d %u)", lastFactor, blendStats.xforms,
                                         blendStats.by_identity, blendStats.by_slot, blendStats.unmatched, blendStats.snapped, blendStats.screen2d)
                                : "  interp off"

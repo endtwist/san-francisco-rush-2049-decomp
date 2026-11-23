@@ -75,4 +75,9 @@ int nat_bridge_cheat_code(int k, int *n, uint32_t held[20], uint32_t pressed[20]
 void nat_bridge_menu_row_enable(int row);                                            /* the main menu's row enable table */
 int nat_bridge_menu_selected(void);                                                  /* the main menu's selected row */
 
+/* "Unlock all" (Rush2049-Mac/Sources/GameCoreBridge/gcb_unlock_all.h): the CHEATS screen's ALL CARS / ALL TRACKS / ALL PARTS switches and the game's unlock recompute */
+int nat_bridge_unlock_switches_apply(void);                                          /* the three switches to 1; 1 when any of them was not 1 */
+int nat_bridge_unlock_players_ready(void);                                           /* every local player has a profile chain the recompute can read */
+void nat_bridge_unlock_recompute(void);                                              /* unl_recompute: the unlock tables of every local player */
+
 #endif
