@@ -8,7 +8,7 @@
  * "%s" takes the string pointer itself, a conversion past the end of the list reads 0, as an empty slot of the caller's frame did).
  *
  * rdl_args_from_pp (thunk side) turns the caller's PPArgs into that array: it reads the format to know which word is a
- * "%s" pointer and which an integer, and makes native pointers for the strings.
+ * "%s" pointer and which an integer, and makes native pointers for the strings (a byte view for a string in the caller's frame).
  */
 #ifndef RDL_TEXT_H
 #define RDL_TEXT_H
@@ -17,6 +17,7 @@
 #include "native/nat_thunk.h"
 #include "native/nat_vsprintf.h"
 
+#define RDL_STRING_VIEW 128 /* bytes of a "%s" string of the caller's frame that a thunk makes visible */
 #define RDL_MAXARGS 14      /* conversions a call can take: every '%' and '*' of the format may consume one */
 
 typedef struct RdlArg {
@@ -133,7 +134,12 @@ static inline void rdl_args_from_pp(const PPArg *a, int first, const u8 *fmt, Rd
     for (i = 0; i < n; i++) {
         const PPArg *x = &a[first + i];
 
-        if (cls[i] == 'p') { out[i].k = 'p'; out[i].v.p = x->v.i ? nat_ptr(x->v.i) : NULL; }
+        if (cls[i] == 'p') {
+            out[i].k = 'p';
+            /* a string of the caller's frame is a run of word cells: its bytes are a view (nat_ptr would give the first cell, whose bytes are
+             * not the string); any other string is the native object or member that holds it */
+            out[i].v.p = x->v.i == 0 ? NULL : NT_IS_STACK(x->v.i) ? (const void *)nat_bytes_view(x->v.i, RDL_STRING_VIEW) : nat_ptr(x->v.i);
+        }
         else { out[i].k = 'i'; out[i].v.i = (s32)x->v.i; }
     }
     out[n].k = 0;
