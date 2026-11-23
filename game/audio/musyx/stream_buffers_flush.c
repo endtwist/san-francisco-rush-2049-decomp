@@ -11,8 +11,8 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
-#include "rom_calls.h"
 
+void pp_hw_stream_loop_pad(u32 buffer, u32 samples);
 void pp_stream_buffers_flush(void);
 
 void pp_stream_buffers_flush(void)
@@ -22,7 +22,7 @@ void pp_stream_buffers_flush(void)
     for (i = 0; i < snd_engine_8004FA18.voice_count; i++) {
         MX_CHECK(i, arr_8004FA50);
         if (arr_8004FA50[i].mode == 1) {
-            hw_stream_loop_pad(arr_8004FA50[i].buffer, arr_8004FA50[i].samples);
+            pp_hw_stream_loop_pad(arr_8004FA50[i].buffer, arr_8004FA50[i].samples);
         }
     }
 }

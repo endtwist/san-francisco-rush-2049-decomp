@@ -2843,16 +2843,6 @@ root	cp_hdr		0x80151CE8	0	10	1	10	be	struct	cp_hdr_t
 root	unk_80151CF2		0x80151CF2	0	2	1	2	be	struct	unk_80151CF2_t			
 root	checkpoint_cells_tail		0x80151CF4	0	80	10	80	be	struct	CheckpointCellsTail			
 root	checkpoints		0x80151CF4	0	80	10	80	be	struct	Checkpoint			
-root	unk_80151D3E		0x80151D3E	0	2	1	2	be	struct	unk_80151D3E_t			
-root	unk_80151D8E		0x80151D8E	0	2	1	2	be	struct	unk_80151D8E_t			
-root	unk_80151DDE		0x80151DDE	0	2	1	2	be	struct	unk_80151DDE_t			
-root	unk_80151E2E		0x80151E2E	0	2	1	2	be	struct	unk_80151E2E_t			
-root	unk_80151E7E		0x80151E7E	0	2	1	2	be	struct	unk_80151E7E_t			
-root	unk_80151ECE		0x80151ECE	0	2	1	2	be	struct	unk_80151ECE_t			
-root	unk_80151F1E		0x80151F1E	0	2	1	2	be	struct	unk_80151F1E_t			
-root	unk_80151F6E		0x80151F6E	0	2	1	2	be	struct	unk_80151F6E_t			
-root	unk_80151FBE		0x80151FBE	0	2	1	2	be	struct	unk_80151FBE_t			
-root	unk_8015200E		0x8015200E	0	2	1	2	be	struct	unk_8015200E_t			
 root	laps_left		0x80152014	0	1	1	1	be	s8				17
 root	final_lap		0x80152015	0	1	1	1	be	s8				6
 root	lead_time		0x80152018	0	4	1	4	be	f32				11
@@ -13702,12 +13692,12 @@ member	video_options_t	x_offset	0x1B4	32	4	1	4	be	s32			N3a.tsv	12
 member	video_options_t	adjust_on_1B8	0x1B8	36	1	1	1	be	s8			N2.tsv	3
 member	video_options_t	adjust_on_1BB	0x1BB	37	1	2	1	be	s8			N2.tsv	4
 member	video_options_t	swap_rows	0x1C0	39	1	1	1	be	s8			N2.tsv	7
-member	video_options_t	title_box	0x1CC	40	4	1	4	be	u32			N3a.tsv	4
-member	video_options_t	controller_flag	0x1D0	44	1	1	1	be	s8			N3.tsv	5
-member	video_options_t	name_box_x	0x1D4	48	4	1	4	be	s32			N2.tsv	3
-member	video_options_t	name_box_width	0x1D8	52	4	1	4	be	u32			N2.tsv	3
-member	video_options_t	name_box_height	0x1DC	56	4	1	4	be	u32			N2.tsv	2
-member	video_options_t	name_box_label_x	0x1E0	60	4	1	4	be	u32			N2.tsv	3
+member	video_options_t	title_box	0x1CC	40	4	1	4	be	ptr	arr_80116DE4_t		N3a.tsv	4
+member	video_options_t	controller_flag	0x1D0	48	1	1	1	be	s8			N3.tsv	5
+member	video_options_t	name_box_x	0x1D4	52	4	1	4	be	s32			N2.tsv	3
+member	video_options_t	name_box_width	0x1D8	56	4	1	4	be	u32			N2.tsv	3
+member	video_options_t	name_box_height	0x1DC	60	4	1	4	be	u32			N2.tsv	2
+member	video_options_t	name_box_label_x	0x1E0	64	4	1	4	be	u32			N2.tsv	3
 member	video_options_80152678_t	selector_step	0x0	0	4	1	4	be	f32			N3a.tsv	13
 member	video_options_slot_active_t	active	0x0	0	1	1	1	be	s8			N2.tsv	7
 member	corner_t	unk_0	0x0	0	4	1	4	be	f32				1
@@ -14919,7 +14909,8 @@ member	Checkpoint	raw_26	0x26	38	2	3	2	be	s16			view bytes	0
 member	Checkpoint	second_point	0x2C	44	2	1	2	be	s16			N12.tsv	20
 member	Checkpoint	raw_2E	0x2E	46	2	4	2	be	s16			view bytes	0
 member	Checkpoint	index	0x36	54	2	1	2	be	s16			rec H5	13
-member	Checkpoint	seglen	0x4C	56	4	1	4	be	f32			ours race/race.h:86 (CP_SEGLEN)	9
+member	Checkpoint	tail_bytes	0x4A	56	1	2	1	be	u8			heap_types.spec	20
+member	Checkpoint	seglen	0x4C	60	4	1	4	be	f32			ours race/race.h:86 (CP_SEGLEN)	9
 member	g_segs_t	unk_0	0x0	0	4	1	4	be	u32			ours track/track_collision.h:30 (TRK_G_SEGS)	6
 member	StuntScore	active	0x0	0	2	1	2	be	s16			decomp struct field Stunt.active (port generator comment)	13
 member	StuntScore	no_bonus	0x2	2	2	1	2	be	s16			N3.tsv	14
@@ -43793,26 +43784,6 @@ member	unk_801513FE_t	unk_0	0x0	0	2	1	2	be	u16			access trace	1
 member	unk_801513FE_t	unk_8	0x8	2	2	1	2	be	u16			access trace	1
 member	unk_80151CF2_t	unk_0	0x0	0	1	1	1	be	u8			access trace	51
 member	unk_80151CF2_t	unk_1	0x1	1	1	1	1	be	u8			access trace	51
-member	unk_80151D3E_t	unk_0	0x0	0	1	1	1	be	u8			access trace	51
-member	unk_80151D3E_t	unk_1	0x1	1	1	1	1	be	u8			access trace	51
-member	unk_80151D8E_t	unk_0	0x0	0	1	1	1	be	u8			access trace	51
-member	unk_80151D8E_t	unk_1	0x1	1	1	1	1	be	u8			access trace	51
-member	unk_80151DDE_t	unk_0	0x0	0	1	1	1	be	u8			access trace	51
-member	unk_80151DDE_t	unk_1	0x1	1	1	1	1	be	u8			access trace	51
-member	unk_80151E2E_t	unk_0	0x0	0	1	1	1	be	u8			access trace	51
-member	unk_80151E2E_t	unk_1	0x1	1	1	1	1	be	u8			access trace	51
-member	unk_80151E7E_t	unk_0	0x0	0	1	1	1	be	u8			access trace	51
-member	unk_80151E7E_t	unk_1	0x1	1	1	1	1	be	u8			access trace	51
-member	unk_80151ECE_t	unk_0	0x0	0	1	1	1	be	u8			access trace	51
-member	unk_80151ECE_t	unk_1	0x1	1	1	1	1	be	u8			access trace	51
-member	unk_80151F1E_t	unk_0	0x0	0	1	1	1	be	u8			access trace	51
-member	unk_80151F1E_t	unk_1	0x1	1	1	1	1	be	u8			access trace	51
-member	unk_80151F6E_t	unk_0	0x0	0	1	1	1	be	u8			access trace	51
-member	unk_80151F6E_t	unk_1	0x1	1	1	1	1	be	u8			access trace	51
-member	unk_80151FBE_t	unk_0	0x0	0	1	1	1	be	u8			access trace	51
-member	unk_80151FBE_t	unk_1	0x1	1	1	1	1	be	u8			access trace	51
-member	unk_8015200E_t	unk_0	0x0	0	1	1	1	be	u8			access trace	51
-member	unk_8015200E_t	unk_1	0x1	1	1	1	1	be	u8			access trace	51
 member	unk_801526D8_t	unk_0	0x0	0	4	1	4	be	u32			access trace	152
 member	unk_801526D8_t	unk_4	0x4	8	4	1	4	be	ptr	RoadHeader		access trace	37
 member	unk_80152750_t	unk_0	0x0	0	4	1	4	be	u32			access trace	140832

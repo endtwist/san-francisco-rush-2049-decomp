@@ -1,10 +1,10 @@
 /*
  * road_data_load — parses the road-graph data of a loaded track.
  *
- * With no_hud clear it reads the track blob at track_blob + 812: a 16-byte header copied to the map_net block, the section records (pointer saved
- * in unk_80153E80), a u16 count (the vertex count) followed by the 6-byte point array (pointer in unk_801409E8, also stored in the header), the
- * per-section point pointers (the blob's own section records get the address of their point run at +12), and four lists with an 8-byte header
- * each (copied to routes[], counts to arr_801527D0, data pointers to arr_80153EF8). Either way it ends by calling pp_gate_cross_indices_update(-1),
+ * With no_hud clear it reads the track blob at track_blob + 812: a 16-byte header (map_net, the branch count and the bytes after it), the section records (position
+ * saved in unk_80153E80), a u16 count (the vertex count) followed by the 6-byte point array (track_vertex_table, also route_pts), the
+ * per-section point runs (the blob's own section records get the position of their point run at +12), and four lists with an 8-byte header
+ * each (copied to routes[], counts to arr_801527D0, data positions to arr_80153EF8). Either way it ends by calling pp_gate_cross_indices_update(-1),
  * road_graph_link_build, track_bounds_compute and gate_path_lengths_compute.
  *
  * gate_path_lengths_compute (static) walks the checkpoint sections in loop order and sums segment lengths along the route-0 point list (sqrt of the
@@ -15,9 +15,11 @@
  * ROM: 0x800BAAA0 (696 bytes)
  * ROM: 0x800B93A8 (920 bytes)  gate_path_lengths_compute
  * ROM: 0x800B9338 (112 bytes)  path_point_next
- * Native: the track blob is a loader-owned byte run (plans/native-loaders.md) that keeps its own address words: reads of it go through blob_*
- * (the word the state holds at the address), the two writes per section record through blob_set_word. The address of a blob offset is a u32 only
- * inside this file, where the format stores it; every pointer member of the state gets a typed pointer (a token for an address inside the blob).
+ * Native: the track blob is a loader-owned byte run (plans/native-loaders.md) that keeps its own address words: reads of it go through the
+ * track_blob_* readers (track_blob.h), the one write per section record through section_points_set. A position in the blob is a u32 only
+ * inside this file, where the format stores it; every pointer member of the state gets a typed pointer (a token for a position inside the blob).
+ * road_graph_link_build and track_bounds_compute take their typed arguments from the state in their own units (the registry entry gathers them),
+ * so they are still called by their registry macros.
  */
 #include <math.h>
 #include "pp_rt.h"
@@ -25,43 +27,16 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_track_b6.h"
+#include "track_blob.h"
 #include "rom_calls.h"
 void pp_gate_cross_indices_update(s16 mode);
 
 void pp_road_data_load(void);
 
-/* ---- the blob (bytes of a loader-owned resource) */
-static u32 blob_word(u32 addr)
+/* a section record of the blob keeps the position of its point run at +12 */
+static void section_points_set(u32 section, u32 points)
 {
-    return nat_peek_u32(addr & ~3u);
-}
-
-static u16 blob_u16(u32 addr)
-{
-    return (u16)(blob_word(addr) >> ((2u - (addr & 2u)) * 8u));
-}
-
-/* a word at any halfword-aligned address (the lists of the blob follow 6-byte point runs) */
-static u32 blob_u32(u32 addr)
-{
-    return ((u32)blob_u16(addr) << 16) | blob_u16(addr + 2u);
-}
-
-static s16 blob_s16(u32 addr)
-{
-    return (s16)blob_u16(addr);
-}
-
-static u8 blob_u8(u32 addr)
-{
-    return (u8)(blob_word(addr) >> ((3u - (addr & 3u)) * 8u));
-}
-
-static void blob_set_word(u32 addr, u32 value)
-{
-    if (addr & 3u)
-        pp_fault("unaligned blob word", addr);
-    nat_poke_u32(addr, value);
+    track_blob_set_word(section + 12, points);
 }
 
 /* the point after `point` on route 0: the next one, or at the end of the route the first point of the loop section */
@@ -75,11 +50,11 @@ static s16 point_next(s16 point)
 /* the segment from point p to q of route 0 (8-byte records: s16 x, y, z and a weight byte), as the delta vector and the weight byte */
 static f32 segment_length(u32 points, s32 p, s32 q, f32 *weight)
 {
-    f32 dx = (f32)(blob_s16(points + (u32)q * 8u + 0) - blob_s16(points + (u32)p * 8u + 0));
-    f32 dy = (f32)(blob_s16(points + (u32)q * 8u + 2) - blob_s16(points + (u32)p * 8u + 2));
-    f32 dz = (f32)(blob_s16(points + (u32)q * 8u + 4) - blob_s16(points + (u32)p * 8u + 4));
+    f32 dx = (f32)(track_blob_s16(points + (u32)q * 8u + 0) - track_blob_s16(points + (u32)p * 8u + 0));
+    f32 dy = (f32)(track_blob_s16(points + (u32)q * 8u + 2) - track_blob_s16(points + (u32)p * 8u + 2));
+    f32 dz = (f32)(track_blob_s16(points + (u32)q * 8u + 4) - track_blob_s16(points + (u32)p * 8u + 4));
 
-    *weight = (f32)blob_u8(points + (u32)p * 8u + 6);
+    *weight = (f32)track_blob_u8(points + (u32)p * 8u + 6);
     return sqrtf(dz * dz + (dx * dx + dy * dy));
 }
 
@@ -174,14 +149,14 @@ void pp_road_data_load(void)
     blob = track_blob + 812;
     /* the 16-byte header: the node count, a halfword and the three bytes after the branch count that the model keeps (unk_801407F2), the branch
      * count; the two words at +4 and +12 are not read (the branches pointer is set below) */
-    map_net = blob_u16(blob);
-    unk_801407F2.unk_0_ = blob_u16(blob + 2);
-    road_graph.branch_count = blob_u8(blob + 8);
+    map_net = track_blob_u16(blob);
+    unk_801407F2.unk_0_ = track_blob_u16(blob + 2);
+    road_graph.branch_count = track_blob_u8(blob + 8);
     for (i = 0; i < 3; i++)
-        unk_801407F2.unk_7[i] = blob_u8(blob + 9 + (u32)i);
+        unk_801407F2.unk_7[i] = track_blob_u8(blob + 9 + (u32)i);
     unk_80153E80 = blob + 16;
     sections = unk_80153E80 + (u32)road_graph.branch_count * 16u;
-    track_801527A4.vertex_count = blob_u16(sections);
+    track_801527A4.vertex_count = track_blob_u16(sections);
     points = sections + 2;
     track_vertex_table = (s16 *)nat_map_host(points);
     run = points + (u32)map_net * 6u;
@@ -195,13 +170,13 @@ void pp_road_data_load(void)
     for (i = 0; i < road_graph.branch_count; i++) {
         u32 record = (unk_80153E80 + (u32)i * 16u);
 
-        blob_set_word(record + 12, run);
-        run += (u32)blob_u16(record + 10) * 6u;
+        section_points_set(record, run);
+        run += (u32)track_blob_u16(record + 10) * 6u;
     }
     for (k = 0; k < 4; k++) {
         u32 count;
 
-        routes[k].numPoints = blob_u32(run);   /* the record's other word (+4) is replaced by the points pointer below */
+        routes[k].numPoints = track_blob_u32(run);   /* the record's other word (+4) is replaced by the points pointer below */
         count = routes[k].numPoints >> 16;
         arr_801527D0[k] = (s16)count;
         arr_80153EF8[k] = run + 8;
@@ -213,11 +188,3 @@ void pp_road_data_load(void)
     track_bounds_compute();
     gate_path_lengths_compute();
 }
-
-PPRet pp_thunk_road_data_load(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_road_data_load();
-    return r;
-}
-const PPPortInfo pp_info_road_data_load = { "road_data_load", 0x800BAAA0u, "", 'v', 32, pp_thunk_road_data_load, 'g' };

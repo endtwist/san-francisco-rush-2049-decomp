@@ -13,14 +13,7 @@
 extern const PPPortInfo pp_info_inflate_io_wait;
 extern const PPPortInfo pp_info_osAiSetFrequency;
 extern const PPPortInfo pp_info_hw_ai_thread;
-extern const PPPortInfo pp_info_hw_delay_release;
-extern const PPPortInfo pp_info_hw_delay_exit;
-extern const PPPortInfo pp_info_hw_voices_free;
-extern const PPPortInfo pp_info_hw_dma_exit;
 extern const PPPortInfo pp_info_hw_dma_list_start;
-extern const PPPortInfo pp_info_hw_codebook_cache_free;
-extern const PPPortInfo pp_info_hw_sample_cache_free;
-extern const PPPortInfo pp_info_hw_stream_loop_pad;
 extern const PPPortInfo pp_info_dataInitStack;
 extern const PPPortInfo pp_info_sndPushGroup;
 extern const PPPortInfo pp_info_dataInsertKeymap;
@@ -177,7 +170,6 @@ extern const PPPortInfo pp_info_heap_block_alloc;
 extern const PPPortInfo pp_info_heap_alloc;
 extern const PPPortInfo pp_info_heap_handle_alloc;
 extern const PPPortInfo pp_info_res_slot_find;
-extern const PPPortInfo pp_info_music_start;
 extern const PPPortInfo pp_info_voices_update;
 extern const PPPortInfo pp_info_tree_walk;
 extern const PPPortInfo pp_info_tree_insert;
@@ -238,7 +230,6 @@ extern const PPPortInfo pp_info_ui_dl_begin;
 extern const PPPortInfo pp_info_res_release_by_id;
 extern const PPPortInfo pp_info_voices_shutdown;
 extern const PPPortInfo pp_info_audio_shutdown;
-extern const PPPortInfo pp_info_voices_init;
 extern const PPPortInfo pp_info_lang_text_parse;
 extern const PPPortInfo pp_info_lang_res_swap;
 extern const PPPortInfo pp_info_lang_update;
@@ -334,11 +325,9 @@ extern const PPPortInfo pp_info_car_scene_slots_init;
 extern const PPPortInfo pp_info_rgba5551_lerp;
 extern const PPPortInfo pp_info_car_paint_palette_build;
 extern const PPPortInfo pp_info_car_model_build;
-extern const PPPortInfo pp_info_car_models_quads_create;
 extern const PPPortInfo pp_info_car_visuals_hide;
 extern const PPPortInfo pp_info_car_model_appearance_set;
 extern const PPPortInfo pp_info_MBOX_FindTexture_Err;
-extern const PPPortInfo pp_info_car_part_texture_set;
 extern const PPPortInfo pp_info_car_slots_clear;
 extern const PPPortInfo pp_info_car_model_ids_lookup;
 extern const PPPortInfo pp_info_car_model_tables_init;
@@ -368,7 +357,6 @@ extern const PPPortInfo pp_info_pause_panel_clear;
 extern const PPPortInfo pp_info_pause_panel_setup;
 extern const PPPortInfo pp_info_visual_objects_update;
 extern const PPPortInfo pp_info_video_options_exit;
-extern const PPPortInfo pp_info_video_options_title_box_set;
 extern const PPPortInfo pp_info_mat3_tilt_x;
 extern const PPPortInfo pp_info_mat3_turn_z;
 extern const PPPortInfo pp_info_video_options_draw;
@@ -417,8 +405,6 @@ extern const PPPortInfo pp_info_gate_route_cross_find;
 extern const PPPortInfo pp_info_gate_node_cross_find;
 extern const PPPortInfo pp_info_gate_road_cross_find;
 extern const PPPortInfo pp_info_gate_cross_indices_update;
-extern const PPPortInfo pp_info_road_data_load;
-extern const PPPortInfo pp_info_gate_table_load;
 extern const PPPortInfo pp_info_heap_free_bytes;
 extern const PPPortInfo pp_info_car_model_slot_init;
 extern const PPPortInfo pp_info_car_slots_shuffle_load;
@@ -487,7 +473,6 @@ extern const PPPortInfo pp_info_snd_listener_voice_pools_init;
 extern const PPPortInfo pp_info_highest_set_bit;
 extern const PPPortInfo pp_info_snd_cmd_post_stop_all;
 extern const PPPortInfo pp_info_snd_cmd_post_music_stop;
-extern const PPPortInfo pp_info_voice_buffers_free;
 extern const PPPortInfo pp_info_voice_manager_shutdown;
 extern const PPPortInfo pp_info_display_enable;
 extern const PPPortInfo pp_info_player_cleanup_slots;
@@ -580,10 +565,8 @@ extern const PPPortInfo pp_info_snd_start_cmd;
 extern const PPPortInfo pp_info_car_sounds_start;
 extern const PPPortInfo pp_info_race_go_start;
 extern const PPPortInfo pp_info_music_start_selected;
-extern const PPPortInfo pp_info_snd_listener_add;
 extern const PPPortInfo pp_info_audio_options_exit;
 extern const PPPortInfo pp_info_audio_options_title_box_set;
-extern const PPPortInfo pp_info_audio_options_anim;
 extern const PPPortInfo pp_info_snd_cmd_music_fade_post;
 extern const PPPortInfo pp_info_audio_options_layout_measure;
 extern const PPPortInfo pp_info_audio_options_setup;
@@ -804,14 +787,7 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_inflate_io_wait,   /* wave2/musyx */
     &pp_info_osAiSetFrequency,   /* wave2/musyx */
     &pp_info_hw_ai_thread,   /* wave2/musyx */
-    &pp_info_hw_delay_release,   /* wave2/musyx */
-    &pp_info_hw_delay_exit,   /* wave2/musyx */
-    &pp_info_hw_voices_free,   /* wave2/musyx */
-    &pp_info_hw_dma_exit,   /* wave2/musyx */
     &pp_info_hw_dma_list_start,   /* wave2/musyx */
-    &pp_info_hw_codebook_cache_free,   /* wave2/musyx */
-    &pp_info_hw_sample_cache_free,   /* wave2/musyx */
-    &pp_info_hw_stream_loop_pad,   /* wave2/musyx */
     &pp_info_dataInitStack,   /* wave2/musyx */
     &pp_info_sndPushGroup,   /* wave2/musyx */
     &pp_info_dataInsertKeymap,   /* wave2/musyx */
@@ -968,7 +944,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_heap_alloc,   /* wave1 */
     &pp_info_heap_handle_alloc,   /* wave1 */
     &pp_info_res_slot_find,   /* wave1 */
-    &pp_info_music_start,   /* wave2/loop */
     &pp_info_voices_update,   /* wave2/vehicle */
     &pp_info_tree_walk,   /* wave1 */
     &pp_info_tree_insert,   /* wave1 */
@@ -1029,7 +1004,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_res_release_by_id,   /* wave2/vehicle */
     &pp_info_voices_shutdown,   /* wave1 */
     &pp_info_audio_shutdown,   /* wave1 */
-    &pp_info_voices_init,   /* wave1 */
     &pp_info_lang_text_parse,   /* wave1 */
     &pp_info_lang_res_swap,   /* wave2/vehicle */
     &pp_info_lang_update,   /* wave1 */
@@ -1125,11 +1099,9 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_rgba5551_lerp,   /* wave2/musyx */
     &pp_info_car_paint_palette_build,   /* wave2/musyx */
     &pp_info_car_model_build,   /* wave2/musyx */
-    &pp_info_car_models_quads_create,   /* wave2/musyx */
     &pp_info_car_visuals_hide,   /* wave1 */
     &pp_info_car_model_appearance_set,   /* wave1 */
     &pp_info_MBOX_FindTexture_Err,   /* wave1 */
-    &pp_info_car_part_texture_set,   /* wave1 */
     &pp_info_car_slots_clear,   /* wave1 */
     &pp_info_car_model_ids_lookup,   /* wave1 */
     &pp_info_car_model_tables_init,   /* wave1 */
@@ -1159,7 +1131,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_pause_panel_setup,   /* wave2/loop */
     &pp_info_visual_objects_update,   /* wave1 */
     &pp_info_video_options_exit,   /* wave2/loop */
-    &pp_info_video_options_title_box_set,   /* wave2/musyx */
     &pp_info_mat3_tilt_x,   /* wave1 */
     &pp_info_mat3_turn_z,   /* wave1 */
     &pp_info_video_options_draw,   /* wave2/musyx */
@@ -1208,8 +1179,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_gate_node_cross_find,   /* wave2/musyx */
     &pp_info_gate_road_cross_find,   /* wave1 */
     &pp_info_gate_cross_indices_update,   /* wave2/musyx */
-    &pp_info_road_data_load,   /* wave2/musyx */
-    &pp_info_gate_table_load,   /* wave1 */
     &pp_info_heap_free_bytes,   /* wave1 */
     &pp_info_car_model_slot_init,   /* wave1 */
     &pp_info_car_slots_shuffle_load,   /* wave2/musyx */
@@ -1278,7 +1247,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_highest_set_bit,   /* wave1 */
     &pp_info_snd_cmd_post_stop_all,   /* wave1 */
     &pp_info_snd_cmd_post_music_stop,   /* wave1 */
-    &pp_info_voice_buffers_free,   /* wave1 */
     &pp_info_voice_manager_shutdown,   /* wave2/loop */
     &pp_info_display_enable,   /* wave2/world */
     &pp_info_player_cleanup_slots,   /* wave1 */
@@ -1371,10 +1339,8 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_car_sounds_start,   /* wave2/world */
     &pp_info_race_go_start,   /* wave1 */
     &pp_info_music_start_selected,   /* wave2/loop */
-    &pp_info_snd_listener_add,   /* wave2/loop */
     &pp_info_audio_options_exit,   /* wave2/ui */
     &pp_info_audio_options_title_box_set,   /* wave1 */
-    &pp_info_audio_options_anim,   /* wave2/loop */
     &pp_info_snd_cmd_music_fade_post,   /* wave1 */
     &pp_info_audio_options_layout_measure,   /* wave2/vehicle */
     &pp_info_audio_options_setup,   /* wave2/vehicle */

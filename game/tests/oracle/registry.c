@@ -108,7 +108,6 @@ extern const PPPortInfo pp_info_ui_dl_end;
 extern const PPPortInfo pp_info_ui_dl_begin;
 extern const PPPortInfo pp_info_voices_shutdown;
 extern const PPPortInfo pp_info_audio_shutdown;
-extern const PPPortInfo pp_info_voices_init;
 extern const PPPortInfo pp_info_lang_text_parse;
 extern const PPPortInfo pp_info_lang_update;
 extern const PPPortInfo pp_info_lang_init;
@@ -165,7 +164,6 @@ extern const PPPortInfo pp_info_car_trail_slot_init;
 extern const PPPortInfo pp_info_car_visuals_hide;
 extern const PPPortInfo pp_info_car_model_appearance_set;
 extern const PPPortInfo pp_info_MBOX_FindTexture_Err;
-extern const PPPortInfo pp_info_car_part_texture_set;
 extern const PPPortInfo pp_info_car_slots_clear;
 extern const PPPortInfo pp_info_car_model_ids_lookup;
 extern const PPPortInfo pp_info_car_model_tables_init;
@@ -215,7 +213,6 @@ extern const PPPortInfo pp_info_road_graph_nearest;
 extern const PPPortInfo pp_info_road_graph_link_build;
 extern const PPPortInfo pp_info_gate_route_cross_find;
 extern const PPPortInfo pp_info_gate_road_cross_find;
-extern const PPPortInfo pp_info_gate_table_load;
 extern const PPPortInfo pp_info_heap_free_bytes;
 extern const PPPortInfo pp_info_car_model_slot_init;
 extern const PPPortInfo pp_info_view_scene_nodes_create;
@@ -263,7 +260,6 @@ extern const PPPortInfo pp_info_player_mode_set;
 extern const PPPortInfo pp_info_snd_listener_voice_pools_init;
 extern const PPPortInfo pp_info_snd_cmd_post_stop_all;
 extern const PPPortInfo pp_info_snd_cmd_post_music_stop;
-extern const PPPortInfo pp_info_voice_buffers_free;
 extern const PPPortInfo pp_info_player_cleanup_slots;
 extern const PPPortInfo pp_info_player_state_set;
 extern const PPPortInfo pp_info_sync_entry_register;
@@ -541,7 +537,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_ui_dl_begin,
     &pp_info_voices_shutdown,
     &pp_info_audio_shutdown,
-    &pp_info_voices_init,
     &pp_info_lang_text_parse,
     &pp_info_lang_update,
     &pp_info_lang_init,
@@ -598,7 +593,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_car_visuals_hide,
     &pp_info_car_model_appearance_set,
     &pp_info_MBOX_FindTexture_Err,
-    &pp_info_car_part_texture_set,
     &pp_info_car_slots_clear,
     &pp_info_car_model_ids_lookup,
     &pp_info_car_model_tables_init,
@@ -648,7 +642,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_road_graph_link_build,
     &pp_info_gate_route_cross_find,
     &pp_info_gate_road_cross_find,
-    &pp_info_gate_table_load,
     &pp_info_heap_free_bytes,
     &pp_info_car_model_slot_init,
     &pp_info_view_scene_nodes_create,
@@ -696,7 +689,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_snd_listener_voice_pools_init,
     &pp_info_snd_cmd_post_stop_all,
     &pp_info_snd_cmd_post_music_stop,
-    &pp_info_voice_buffers_free,
     &pp_info_player_cleanup_slots,
     &pp_info_player_state_set,
     &pp_info_sync_entry_register,

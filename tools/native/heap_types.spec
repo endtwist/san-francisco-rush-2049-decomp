@@ -4275,3 +4275,8 @@ ptrfield snd_listener_list_t 8 heap_800C84FC_320
 ptrfield snd_listener_list_t 12 heap_800C84FC_320
 ptrfield snd_listener_free_list_t 8 heap_800C84FC_320
 ptrfield snd_listener_free_list_t 12 heap_800C84FC_320
+# ---- rest4 lane L16 (audio part 2): the video options title box (video_options_title_box_set) is the UI box record itself
+ptrfield video_options_t 460 arr_80116DE4_t
+#   the two bytes after the last cell of a checkpoint section (gate_table_load copies the whole 80-byte section from the track blob)
+extend checkpoints
+  tail_bytes 74 u8[2]
