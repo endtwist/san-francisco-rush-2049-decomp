@@ -2443,7 +2443,7 @@ root	lang		0x80140BDC	0	8	1	8	be	struct	lang_t
 root	impact_hit_time		0x80140BE0	0	4	4	4	be	f32				1000000
 root	input_buffer		0x80140BF0	0	32	200	32	be	struct	input_buffer_t			
 root	ui_sprites		0x80140BF0	0	32	200	32	be	struct	ui_sprites_t			
-root	name_entry_source		0x801424F0	0	4	4	4	be	s32				1000000
+root	name_entry_source		0x801424F0	0	4	4	4	be	struct	NameEntrySource			
 root	ghost_race_header_cells		0x80142500	0	4	4	4	be	struct	GhostHandle			
 root	battle_rules_80142510		0x80142510	0	4	1	4	be	struct	battle_rules_80142510_t			
 root	impact_kind_time		0x80142518	0	4	4	4	be	f32				1000000
@@ -19830,7 +19830,7 @@ member	SndGroupSlot	group	0x0	0	4	1	4	be	ptr			heap_types.spec	20
 member	ChannelLink	previous	0x0	0	1	1	1	be	u8			heap_types.spec	20
 member	ChannelLink	next	0x1	1	1	1	1	be	u8			heap_types.spec	20
 member	ChannelLink	active	0x2	2	2	1	2	be	u16			heap_types.spec	20
-member	RankIds	id	0x0	0	4	15	4	be	s32			heap_types.spec	20
+member	RankIds	id	0x0	0	4	15	4	be	ptr			heap_types.spec	20
 member	RankWeights	checksum	0x0	0	4	1	4	be	u32			heap_types.spec	20
 member	RankWeights	weight	0x4	4	4	15	4	be	f32			heap_types.spec	20
 member	RankWeights	sum	0x40	64	4	1	4	be	f32			heap_types.spec	20
@@ -41434,6 +41434,7 @@ member	PosRow16	x	0x0	0	2	4	4	be	s16			heap_types.spec	20
 member	PosRow16	y	0x2	8	2	4	4	be	s16			heap_types.spec	20
 member	BoxWords	first	0x0	0	1	4	1	be	u8			heap_types.spec	20
 member	BoxWords	second	0x4	4	1	4	1	be	u8			heap_types.spec	20
+member	NameEntrySource	owner	0x0	0	4	1	4	be	ptr			heap_types.spec	20
 member	SndNodeList	indirect	0x0	0	1	1	1	be	u8			heap_types.spec	20
 member	SndNodeList	doubly	0x1	1	1	1	1	be	u8			heap_types.spec	20
 member	SndNodeList	count	0x4	4	4	1	4	be	u32			heap_types.spec	20

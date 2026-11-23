@@ -496,8 +496,10 @@ array porta_active 0x800560C0 u8 128
 array last_started_sets 0x80056160 u8 128
 #   ranked lists of owner ids (records_remove_owner): 12 groups, each three lists of five s32 ids (60 bytes), and the f32 values
 #   that go with them (96-byte groups, three lists of five from +4)
+#   (rest6 L12: an id is the record that owns the entry - a player profile handle or a ghost node - as a pointer; an entry of a name-table row (index < 21) and an
+#   empty entry (-1) are the pointer-only values the address map makes tokens of: game/native/rank_id.h builds and reads them)
 struct RankIds 60
-  id 0 s32[15]
+  id 0 ptr[15]
 root rank_ids 0x80151690 RankIds 12
 #   (round 3, U4: the race statistics of a track, race_stats_commit_mode2 / race_distance_stats_commit: the group is the track's 96-byte statistics
 #   record, in the session from 0x80150F88 and with the same layout in the profile (ProfileBlock.prog_a): checksum word, the three lists of five times
@@ -4335,7 +4337,10 @@ ptrglobal cur_aud OSScTask
 ptrfield PakState 16 ext:OSMesgQueue
 # (rest5 L09) names of the front end screens' own words (every user is a file of the front end lane)
 array port_name_index 0x801148D4 s32 4 fixed
-array name_entry_source 0x801424F0 s32 4 fixed
+#   (rest6 L12: what a player's name entry writes into rank_ids: the profile handle, or a name-table row / none as a pointer-only value, see game/native/rank_id.h)
+struct NameEntrySource 4
+  owner 0 ptr
+root name_entry_source 0x801424F0 NameEntrySource 4 fixed
 array name_cursor 0x80144C40 s16 4 fixed
 global options_row_model_word 0x80116DAC s32
 global options_arrow_tilt 0x80124238 f32

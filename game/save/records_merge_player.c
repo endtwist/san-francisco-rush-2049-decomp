@@ -40,7 +40,7 @@ void pp_records_merge_player(const ProfileRef *handle)
         for (j = 0; j < 3; j++) {
             const u8 *src = &data->prog_a[96u * (u32)NAT_IDX(i, 12) + 4u + 20u * (u32)NAT_IDX(j, 3)];
             f32 *times = &rank_weights[i].weight[5 * j];
-            s32 *own = &rank_ids[i].id[5 * j];
+            void **own = &rank_ids[i].id[5 * j];
             l = 0;
             for (k = 0; k < 5; k++) {
                 (void)NAT_IDX(k, 5);
@@ -51,7 +51,7 @@ void pp_records_merge_player(const ProfileRef *handle)
                             own[m] = own[m - 1];
                         }
                         times[k] = nl_bef32(src + 4 * l);
-                        own[k] = (s32)nat_map_n64(handle);      /* rank_ids holds the handle word of the player */
+                        own[k] = (void *)handle;      /* rank_ids holds the player's profile handle */
                         l++;
                     }
                 }
