@@ -67,7 +67,7 @@ u32  boot_os_field(void);            /* VI retraces since power-on */
  * of the host starts at COUNT = BOOT_COUNT0 + k * 781250. It decides when osContInit's 500 ms power-on
  * wait (osGetTime < 0x0165A0BC) ends: field 22 instead of 30. */
 #define BOOT_COUNT0 6169409ull
-/* thread t's (0: the running one) scheduling priority, host-side only (RDRAM untouched) */
+/* thread t's (0: the running one; else the address word the host tool holds, an OSThread of the model) scheduling priority */
 void boot_os_set_host_pri(u32 t, s32 pri);
 /* the next hardware event if it is not the VI retrace (0: nothing done) */
 int  boot_os_spin_in_field(void);

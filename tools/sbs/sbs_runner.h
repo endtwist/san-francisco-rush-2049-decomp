@@ -492,15 +492,15 @@ static int sbs_arg(int argc, char **argv, int i)
  * one per AI interrupt 0x80010C1C) with its VI and the COUNT left to the next VI interrupt (sync.txt
  * "8000BE70 vi n thread togo"); end = start + the duration above, mapped onto the host's fields
  * (781250 counts each). Without those entries: only the duration. SBS_AI_EMU=0: off. */
-extern u32 gc_ai_dacrate;
+extern u32 nat_ai_dacrate;
 static u64 sbs_ai_len(u32 len, u64 now, u64 dflt)
 {
     u32 clock = (u32)pp_ld_s32(0x8002C368u);              /* osViClock */
     u32 next = pp_ld_u32(0x8002C464u), modep = next ? pp_ld_u32(next + 8) : 0;
     u32 vsync = modep ? pp_ld_u32(modep + 0x10) : 0;      /* OSViMode.comRegs.vSync */
-    if (!clock || !gc_ai_dacrate || !vsync) return dflt;
+    if (!clock || !nat_ai_dacrate || !vsync) return dflt;
     u64 cpl = ((u64)clock / 60u) / (vsync + 1u), delay = (vsync + 1u) * cpl;
-    u64 sps = clock / ((u64)gc_ai_dacrate + 1u);
+    u64 sps = clock / ((u64)nat_ai_dacrate + 1u);
     u64 per = (delay * 60u) / (4u * sps);
     u64 emu = (u64)len * per;                              /* emulator counts */
     u64 dur = (emu * 781250u + delay / 2) / delay;         /* in host counts */

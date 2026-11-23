@@ -333,12 +333,10 @@ int32_t osPiReadIo(uint32_t dev_addr, uint32_t *data)
     uint32_t word;
 
     if (physical >= CART_PHYSICAL_BASE && physical < CART_PHYSICAL_END) {
-        uint8_t bytes[4];
         const uint32_t rom = physical - CART_PHYSICAL_BASE;
 
-        if (!s_dev.cart_read || s_dev.cart_read(rom, bytes, 4) != 0)
+        if (!s_dev.cart_read_word || s_dev.cart_read_word(rom, &word) != 0)
             gc_fatal("boot: osPiReadIo cartridge 0x%06X..0x%06X: no resources-manifest entry serves it", rom, rom + 4);
-        word = (uint32_t)bytes[0] << 24 | (uint32_t)bytes[1] << 16 | (uint32_t)bytes[2] << 8 | bytes[3];
     } else {
         word = (physical & 0xFFFFu) | (physical & 0xFFFFu) << 16;
     }
@@ -375,3 +373,6 @@ void __osSetCompare(uint32_t value)
 void osWritebackDCacheAll(void)
 {
 }
+void osInvalDCache(void *p, s32 length) { (void)p; (void)length; }
+void osInvalICache(void *p, s32 length) { (void)p; (void)length; }
+void osWritebackDCache(void *p, s32 length) { (void)p; (void)length; }

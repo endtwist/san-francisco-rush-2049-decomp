@@ -29,6 +29,8 @@ typedef struct NatHwDevices {
     void (*sp_task)(void *user, const OSScTask *task, uint32_t type);
     /* raw cartridge bytes [rom, rom + len) into dst: 0 ok, -3 the range is code, else not served */
     int (*cart_read)(uint32_t rom, void *dst, uint32_t len);
+    /* the word at cartridge offset rom as the program reads it (big-endian bytes made a value): 0 ok, else not served */
+    int (*cart_read_word)(uint32_t rom, uint32_t *word);
     /* the COUNTER message of the video manager: the timer list's interrupt (__osTimerInterrupt) */
     void (*timer_interrupt)(void);
     /* osCreateViManager: the timer list is made (__osTimerServicesInit) */
