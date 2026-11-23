@@ -16,9 +16,9 @@
  *
  * Native: the source is an s16 car index (attach set) or three floats (a position); in the first branch the original reads the s16 at the source
  * whatever `attach` is, which for a position is the high half of x (nat_f32_bits >> 16). The effect records are EffectNode (effect_node_pool, linked through
- * freelist), the car's follow node CarEffectRec, the 50 ring slots Xform elements of xform_pool (blast_effects_8013C238[].node) and the cars CarData. The nodes,
- * the scene nodes, car_explosion_spawn, mat3_copy and voice_play_3d stay registry calls (nat_ptr / nat_map_n64 addresses). A car index outside the six
- * cars, or a ring slot with no transform, is a fault.
+ * freelist), the car's follow node CarEffectRec, the 50 ring slots Xform elements of xform_pool (blast_effects_8013C238[].node) and the cars CarData. The nodes
+ * (effect_node_alloc), the scene nodes (they take the record's matrix by pointer), car_explosion_spawn, mat3_copy and voice_play_3d are direct calls. A car index
+ * outside the six cars, or a ring slot with no transform, is a fault.
  *
  * ROM: 0x800AF06C (1200 bytes)
  */
@@ -30,7 +30,7 @@
 #include "native/nat_thunk.h"
 #include "rom_calls.h"
 s32 pp_voice_play_3d(const f32 *pos, u32 a1, f32 volume, f32 a3, f32 x, f32 y, u32 index, u32 other, u32 value, u8 mode);
-s32 scene_node_create(s32 id, u32 object, s16 parent, s32 flags);
+s32 scene_node_create(s32 id, void *object, s16 parent, s32 flags);
 #undef scene_node_free
 void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
 EffectNode * effect_node_alloc(void);
@@ -40,14 +40,6 @@ void pp_car_explosion_spawn(s16 car);
 
 static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };   /* the 3x3 identity the ROM keeps at 0x8011418C */
 void pp_blast_effect_spawn(const void *src, s32 attach, f32 level, s32 cue);
-
-/* the effect node effect_node_alloc hands out (an N64 address of the pool), 0: none left */
-static EffectNode *node_alloc(void)
-{
-    u32 n64 = (u32)effect_node_alloc();
-
-    return n64 != 0 ? (EffectNode *)nat_ptr(n64) : NULL;
-}
 
 void pp_blast_effect_spawn(const void *src, s32 attach, f32 level, s32 cue)
 {
@@ -69,7 +61,7 @@ void pp_blast_effect_spawn(const void *src, s32 attach, f32 level, s32 cue)
     }
     if (attach != 0 && num_humans < 4) {
         u32 saved = unk_8011B554;
-        EffectNode *follow = node_alloc();
+        EffectNode *follow = effect_node_alloc();
 
         if (follow != NULL) {
             CarEffectRec *ring = &NAT_AT(car_effect_recs, car);
@@ -86,7 +78,7 @@ void pp_blast_effect_spawn(const void *src, s32 attach, f32 level, s32 cue)
             ring->position[2] = vehicle->pos[2];
             if (old != -1)
                 scene_node_free((s32)(s16)old, 0, 0);
-            handle = scene_node_create(NAT_AT(texframes, 163).tex_id_0, nat_map_n64(&ring->mat[0]), (u32)-1, 0x42000u);
+            handle = scene_node_create(NAT_AT(texframes, 163).tex_id_0, &ring->mat[0], (u32)-1, 0x42000u);
             ring->handle = handle;
             ring->alpha = 0xF0;
             ring->phase = 0;
@@ -96,7 +88,7 @@ void pp_blast_effect_spawn(const void *src, s32 attach, f32 level, s32 cue)
             freelist = follow;
         }
     }
-    rec = node_alloc();
+    rec = effect_node_alloc();
     if (rec == NULL)
         return;
     slot = NAT_AT(blast_effects_8013C238, blast_effects.next_slot).node;
@@ -120,7 +112,7 @@ void pp_blast_effect_spawn(const void *src, s32 attach, f32 level, s32 cue)
         slot->pos_z = ((const f32 *)src)[2];
     }
     rec->count = 0;
-    handle = scene_node_create(NAT_AT(texframes, 164).tex_id_0, nat_map_n64(slot), (u32)-1, 0x50000u);
+    handle = scene_node_create(NAT_AT(texframes, 164).tex_id_0, slot, (u32)-1, 0x50000u);
     rec->handle = (s16)handle;
     rec->next = freelist;
     freelist = rec;

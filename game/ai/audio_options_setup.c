@@ -20,23 +20,25 @@
  * unk_801104B8 matrices and the audio_options positions. The model holds the scene node handle of records 8, 9 and 11 as two halves (the
  * high half in unk_801104B8, the low s16 in audio_options, where the texture calls read it) and that of record 10 as one word: row_node /
  * row_node_set put the word together (the PUNNING rule: explicit shifts of the members that cover the bytes). The matrix copies, tilts and
- * scales, the scene node, texture, blit and sound calls are registry calls on addresses (nat_map_n64 of the members); the out slot of
- * MBOX_FindTexture_Err is the frame slot of the unconverted port (24-byte frame, offset 0; audio/nat_frame.h) and is not read back. The
- * blit descriptors are audio_options_blits (typed for NewMultiBlit) and the texture names ROM data the callees read by address. A scene node that scene_node_create
- * could not make (-1) takes no node tag: the original stored through models[-1], the word before the table (audit rule: bound first).
+ * scales, the scene node, texture, blit and sound calls are direct calls on pointers (the scene node takes the record's matrix, the texture call
+ * the texture record MBOX_FindTexture_Err found); its out word is a local that is not read back. The blit descriptors are audio_options_blits
+ * (typed for NewMultiBlit). The resource names the rows select (audio_options_res_names, the data segment's string table) and the three texture
+ * names are the string literals below. A scene node that scene_node_create could not make (-1) takes no node tag: the original stored through
+ * models[-1], the word before the table (audit rule: bound first).
  */
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_locks.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "audio/nat_frame.h"
+#include "native/loaders/nl_objs.h"
 #include "rom_calls.h"
 void pp_view_records_reset_all(void);
 void pp_audio_options_layout_measure(void);
 SndCmdSlot *pp_snd_cmd_alloc(void);   /* audio/snd_cmd_alloc.c */
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
-s32 scene_node_create(s32 id, u32 object, s16 parent, s32 flags);
+s32 scene_node_create(s32 id, void *object, s16 parent, s32 flags);
+s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);   /* frontend/res_record_find_by_name.c */
 void controller_and_player_input_clear(void);
 void pp_sync_entry_register(s32 arg0, s32 arg1);
 void pp_music_start_selected(s32 mode);
@@ -45,13 +47,22 @@ void mat3_scale(const f32 (*src)[3], f32 (*dst)[3], f32 scale);
 #undef mat3_tilt_x
 void mat3_tilt_x(f32 angle, f32 (*uv)[3]);
 void pp_snd_master_volume_queue(f32 blend, f32 amount, s32 first, s32 second);
-void pp_scene_node_tex_set(s16 node_index, s32 value, s32 word);
+void pp_scene_node_tex_set(s16 node_index, const NlTexture *texture, s32 word);
 
 static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };   /* the 3x3 identity the ROM keeps at 0x8011418C */
 #undef NewMultiBlit
 
 Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits);
 void pp_view_frame_quads_create(void);
+
+/* the resource name of each entry of audio_options_res_names (0x80110290, 9 pointers into the data segment) */
+static const char *const res_name_text[9] = {
+    "BUTTON_S3G1", "BUTTON_S1G1", "BUTTON_S2G1", "CURSORG1", "AB_BUTTONG1", "ARROW_BGG1", "ARROW_FGG1", "BAR_BGG1", "BAR_FGG1",
+};
+/* the names of the textures of records 8, 9 and 11 (at +12, +20 and +24 of unk_8011F6E4) */
+#define TEX_NAME_SELECTOR "CURSOR"
+#define TEX_NAME_ROW_9 "B1"
+#define TEX_NAME_ROW_11 "BUTTON_TITLE"
 
 #define AUDIO_DEBUG_MASK 0x7C03FFFEu   /* the debug flag bits that select the full screen */
 #define AUDIO_ROWS 12
@@ -60,6 +71,14 @@ void pp_view_frame_quads_create(void);
 
 void pp_audio_options_setup(void);
 SndCmdSlot * pp_snd_cmd_alloc(void);
+
+/* the texture record of the named texture in the loaded banks (its id word is not used) */
+static const NlTexture *texture_find(const char *name)
+{
+    s16 id;
+
+    return (const NlTexture *)pp_MBOX_FindTexture_Err(name, &id, 0, (s8)(lang.unk_0_0 - 1), 1);
+}
 
 /* the first float of the 3x3 matrix of record k (+12 of the 64-byte record) */
 static f32 *row_mat(int k)
@@ -127,31 +146,29 @@ void pp_audio_options_setup(void)
     s32 flags;
     s32 name;
     f32 ang;
-    u32 out;
     s32 n;
     SndCmdSlot *cmd;
 
     options_80117428.synced = 1;
     pp_audio_options_layout_measure();
-    out = nat_map_n64(NAT_FRAME_SLOT(24, 0));
     if (gstate & AUDIO_DEBUG_MASK) {
         pp_view_frame_quads_create();
         keep = unk_80110660;
         for (k = 0; k < AUDIO_ROWS; k++) {
             if (row_node(k) == -1) {
                 memcpy(row_mat(k), identity, sizeof identity);
-                name = res_record_find_by_name(NAT_AT(audio_options_res_names, NAT_AT(audio_options_rows, k).res_name_index).name, 0,
-                                               (s32)(s8)(lang.unk_0_0 - 1), 1);
+                name = pp_res_record_find_by_name((const u8 *)NAT_AT(res_name_text, NAT_AT(audio_options_rows, k).res_name_index), 0,
+                                                  (s8)(lang.unk_0_0 - 1), 1);
                 flags = audio_options_rows[k].res_name_index == 0 || audio_options_rows[k].res_name_index == 1 ||
                         audio_options_rows[k].res_name_index == 2 ? 270336 : 0;
-                id = scene_node_create(name, nat_map_n64(row_mat(k)), -1, flags);
+                id = scene_node_create(name, row_mat(k), -1, flags);
                 row_node_set(k, id);
                 if (id >= 0)
                     NAT_AT(models, id).v3C = keep;
             }
         }
-        pp_scene_node_tex_set((s32)audio_options.rows_8_node, nat_map_n64(pp_MBOX_FindTexture_Err((const char *)(&unk_8011F6E4.unk_C), &(s16){0}, 0, (s32)(s8)(lang.unk_0_0 - 1), 1)), -1);
-        pp_scene_node_tex_set((s32)audio_options.rows_9_node, nat_map_n64(pp_MBOX_FindTexture_Err((const char *)(unk_8011F6E4.unk_14), &(s16){0}, 0, (s32)(s8)(lang.unk_0_0 - 1), 1)), -1);
+        pp_scene_node_tex_set((s32)audio_options.rows_8_node, texture_find(TEX_NAME_SELECTOR), -1);
+        pp_scene_node_tex_set((s32)audio_options.rows_9_node, texture_find(TEX_NAME_ROW_9), -1);
         memcpy(row_mat(9), identity, sizeof identity);
         ang = unk_801241C0;
         mat3_tilt_x(ang, (f32 (*)[3])(row_mat(9)));
@@ -164,7 +181,7 @@ void pp_audio_options_setup(void)
         audio_options.rows_10_pos_pos[1] = unk_801241C4;
         audio_options.rows_10_pos_pos[2] = 1.0e2f;
         audio_options.rows_10_pos_pos[0] = unk_801241CC;
-        pp_scene_node_tex_set((s32)audio_options.rows_11_node, nat_map_n64(pp_MBOX_FindTexture_Err((const char *)(unk_8011F6E4.unk_18), &(s16){0}, 0, (s32)(s8)(lang.unk_0_0 - 1), 1)), -1);
+        pp_scene_node_tex_set((s32)audio_options.rows_11_node, texture_find(TEX_NAME_ROW_11), -1);
         memcpy(row_mat(11), identity, sizeof identity);
         mat3_tilt_x(ang, (f32 (*)[3])(row_mat(11)));
         audio_options.rows_11_pos_pos[1] = 115.0f;

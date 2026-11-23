@@ -16,6 +16,7 @@
  * controller_poll and pad_stick_scale are the converted functions pp_input_init (input_init.c) and pp_controller_poll
  * (controller_poll.c), called directly; the mutex is a queue object whose OS calls keep their ROM addresses.
  */
+#include <stdint.h>
 #include "pp_rt.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
@@ -57,7 +58,7 @@ static void pad_buttons_set(s32 pad, u32 value)
         car_model_slots[2].value = (u16)value;
         break;
     default:
-        car_model_slots[2].data = nat_map_host(value);
+        car_model_slots[2].data = (CarModelBuf *)(uintptr_t)value;   /* pad 3's word, kept in the pointer member that overlaps it (see pad_homes.h) */
         break;
     }
 }
