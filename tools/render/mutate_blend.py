@@ -60,7 +60,7 @@ M = [
 def build(src_path, tag):
     exe, exe2 = os.path.join(MUT, f'test_blend_mid_{tag}'), os.path.join(MUT, f'test_blend_{tag}')
     cf = ['-std=c11', '-O2', '-g', '-ffp-contract=off', '-w', '-I' + os.path.join(GCT, 'render')]
-    trk = [os.path.join(GCT, 'track/track_render.c'), os.path.join(GCT, 'track/track_mem.c')]
+    trk = [os.path.join(ROOT, 'tools/track/mirror/track_render.c'), os.path.join(ROOT, 'tools/track/mirror/track_mem.c')]
     lib = os.path.join(B, 'librender.a')
     for out, test in ((exe, 'test_blend_mid.c'), (exe2, 'test_blend.c')):
         r = subprocess.run(['cc'] + cf + ['-o', out, os.path.join(ROOT, 'tools/render', test), src_path] + trk + [lib, '-lz', '-lm'],

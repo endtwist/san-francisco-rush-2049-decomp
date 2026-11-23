@@ -113,7 +113,5 @@ LIB_SRCS := \
   render/rdl_pack.c \
   render/rdl_tmem.c \
   render/rdl_util.c \
-  track/track_mem.c \
-  track/track_render.c \
   track/trk_scenery_cull.c \
 

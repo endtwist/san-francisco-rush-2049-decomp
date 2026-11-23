@@ -24,11 +24,11 @@
  *
  * Build (from the repo root, after `make -C game/render BUILD=$B`):
  *   cc -std=c11 -O2 -Igame/render -o $B/export_mesh tools/remaster/export_mesh.c \
- *      game/track/track_render.c game/track/track_mem.c $B/librender.a -lz -lm
+ *      tools/track/mirror/track_render.c tools/track/mirror/track_mem.c $B/librender.a -lz -lm
  * ROM: none (host tool; reads a dump the caller supplies)
  */
 #include "rdl.h"
-#include "../../game/track/track_render.h"
+#include "../track/mirror/track_render.h"
 
 #include <math.h>
 #include <stdio.h>

@@ -402,10 +402,10 @@ static int export_glb(const RdlFrame *fr, uint32_t ci, const char *path)
 
 /* ---- draw-driver identity check --------------------------------------------
  * Every call attributed by the driver map must be a level the decompiled LOD
- * select (game/track trk_node_lod_select, 0x8009C8F0 front half) chooses
+ * select (tools/track/mirror trk_node_lod_select, 0x8009C8F0 front half) chooses
  * for some scene node of that model in this frame. Run on a private copy of
  * the RDRAM (the LOD select writes its distance global). */
-#include "../../game/track/track_render.h"
+#include "../track/mirror/track_render.h"
 static void driver_check(const uint8_t *r, uint32_t size, const RdlFrame *fr, const char *json_path)
 {
     uint8_t *img = malloc(0x800000);
@@ -472,6 +472,15 @@ static void driver_check(const uint8_t *r, uint32_t size, const RdlFrame *fr, co
  * trk_scenery_cull(vp, eye, force_all = RdlHostView.scenery_force_all) would
  * bring back. Camera: P of the frame's first object call (projection x camera
  * rotation) and the translation (pos - eye) * 16 the matrix builders use. */
+/* the host view's scenery decision over the dump memory (the native one is rdl_hostcull.c, which reads the game's state) */
+static int dump_host_scenery_cull(int vp, const float eye[3])
+{
+    const RdlHostView *v = rdl_host_view();
+    int force = v->aspect > 4.0f / 3.0f + 1e-4f && v->scenery_force_all;
+
+    return trk_scenery_cull_mirror(vp, eye, force);
+}
+
 static void ws_audit(const uint8_t *r, uint32_t size, const RdlFrame *fr, float k, const char *json_path)
 {
     if (!fr->ncalls) { printf("ws-audit: no object calls\n"); return; }
@@ -502,12 +511,12 @@ static void ws_audit(const uint8_t *r, uint32_t size, const RdlFrame *fr, float 
     /* the parameter path: host view wider than 4:3 -> the ROM mask with force_all */
     RdlHostView hv = { 16.f / 9.f, 1 };
     rdl_set_host_view(&hv);
-    rdl_host_scenery_cull(0, eye);
+    dump_host_scenery_cull(0, eye);
     int after = 0;
     for (int i = 0; i < cnt; i++) if (trk_r32(first + (uint32_t)i * TRK_NODE_STRIDE) & 0x80000000u) after++;
     RdlHostView v43 = { 4.f / 3.f, 1 };
     rdl_set_host_view(&v43);           /* 4:3: must be the ROM's own mask again */
-    rdl_host_scenery_cull(0, eye);
+    dump_host_scenery_cull(0, eye);
     int back = 0;
     for (int i = 0; i < cnt; i++) if (trk_r32(first + (uint32_t)i * TRK_NODE_STRIDE) & 0x80000000u) back++;
     rdl_set_host_view(NULL);

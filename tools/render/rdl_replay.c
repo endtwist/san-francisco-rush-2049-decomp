@@ -41,7 +41,6 @@
 #include <zlib.h>
 
 void pp_func_8009F058(s32 view, u32 eye);   /* game/render/render_view.c */
-void trk_mem_attach(u8 *image);              /* game/track/track_mem.c */
 extern jmp_buf *pp_fault_jmp;
 extern char pp_fault_msg[200];
 extern long pp_shim_unported_calls;          /* game/runtime/shims: loud-stub fall-throughs */
@@ -177,7 +176,6 @@ int main(int argc, char **argv)
     pp_rt_init();
     gc_rdram_init();
     memcpy(gc_rdram, orig, 0x800000);
-    trk_mem_attach(gc_rdram);
     if (hostcull) pp_hand_table = k_hand_tab;
     RdlHostView hv = { aspect, 1 };
     rdl_set_host_view(&hv);

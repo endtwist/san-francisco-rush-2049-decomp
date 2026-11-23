@@ -11,8 +11,9 @@
  *
  * Native: the state is the model's own: the players' profile chain (players[i].handle_48->object->name), the stunt score records, the finish order of the cars (slots_80143F54_s1),
  * the results box rectangles, the name entry cursors and letters. The strings of the language tables are typed pointers (nat_str_entry). The text and box callees are called directly; the
- * message box handle stays the id ui_box_create answers. text_sprintf has no native function: it is called through the registry with a frame-local buffer and the format as the ROM
- * string address (FMT_*), and the buffers are the locals the original kept in its frame.
+ * message box handle stays the id ui_box_create answers. The text is formatted by pp_text_sprintf, called directly with a typed argument list and the format as a C string (FMT_*); the
+ * buffers are native local arrays. highscore_entry_anim (0x80104A58) is not a function of its own: its instructions are the tail of highscore_name_entry_draw, the letter grid and
+ * the three keys at the end of hs_entry_draw.
  */
 #include "runtime/pp_rt.h"
 #include <string.h>
@@ -20,10 +21,9 @@
 #include "native/nat.h"
 #include "native/nat_host.h"
 #include "native/nat_bounds.h"
-#include "native/nat_buf.h"
 #include "native/nat_str.h"
 #include "native/nat_stage.h"
-#include "rom_calls.h"
+#include "render/rdl_text.h"
 void pp_ui_box_move_record(const arr_80116DE4_t *box, s32 x1, s32 y1, s32 x2, s32 y2);    /* frontend/ui_box_move.c */
 arr_80116DE4_t *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
 
@@ -32,6 +32,7 @@ s32 pp_text_font_set(s32 selection);
 void pp_text_color_set(s32 mode);
 s16 pp_text_line_height(void);
 s32 pp_text_width(const u8 *str, s16 maxlen);
+s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
 void pp_text_draw(s16 x, s16 y, const u8 *object);
 void pp_text_ellipsize_to_width(u8 *dst, const u8 *src, s16 maxWidth);
 void pp_results_cell_box_draw(s32 x, s32 width, const u8 *color, s32 y, s32 height);
@@ -41,15 +42,20 @@ void hs_entry_draw(s32 p);
 void stunt_results_draw(void);
 void battle_results_draw(void);
 
-/* text_sprintf formats: ROM strings (the callee reads them from the image) */
-#define FMT_PAUSE_CONTROLLER 0x801210B0u   /* "%d %s": the controller number and the language string */
-#define FMT_PAUSE_PLAYER 0x801210C4u       /* "%s %s": the player's name and the language string */
-#define FMT_NUMBER 0x8012035Cu             /* "%d" */
-#define FMT_STUNT_KEY 0x80120390u
-#define FMT_STUNT_BEST 0x80120394u
-#define FMT_STUNT_TRICK 0x80120398u
+/* one argument of the text printer's argument list */
+#define RDL_I(v) { 'i', { .i = (s32)(v) } }
+#define RDL_S(str) { 'p', { .p = (str) } }
+#define RDL_END { 0, { .i = 0 } }
 
-#define STR_BLANK_NAME 0x80120354u         /* the string a computer car's row shows */
+/* the formats of the text printer */
+static const u8 FMT_PAUSE_CONTROLLER[] = "CONTROLLER %d %s";   /* the controller number and the language string */
+static const u8 FMT_PAUSE_PLAYER[] = "%s %s";                  /* the player's name and the language string */
+static const u8 FMT_NUMBER[] = "%d";
+#define FMT_STUNT_KEY FMT_NUMBER
+#define FMT_STUNT_BEST FMT_NUMBER
+#define FMT_STUNT_TRICK FMT_NUMBER
+
+static const u8 blank_name[] = "DRONE";                        /* the string a computer car's row shows */
 
 /* the text lock: osRecvMesg on the display message queue, set the font, osSendMesg */
 static void font_lock_set(s32 font)
@@ -91,25 +97,22 @@ static void box_colour_tint(u8 *c, s32 team)
 }
 
 /* ---- 0x800B438C ------------------------------------------------------------------------------ */
-#define MSG_FRAME 0x98u
-#define MSG_BUF_OFF 0x48u
 #define MSG_BUF_LEN 0x50
 
 void msg_box_draw(void)
 {
     u8 buf[MSG_BUF_LEN];
-    u32 buf_addr;
     const u8 *str;
     s32 w;
     s32 x;
     s32 y;
 
     memset(buf, 0, sizeof buf);
-    buf_addr = nat_frame_local(buf, MSG_BUF_LEN, MSG_FRAME, MSG_BUF_OFF);
     font_lock_set(0xD);
     if (pause_pad_present != 0) {
-        pp_call_v(0x800B4360u, "iiii", "text_sprintf", 4, pp_ai(buf_addr), pp_ai(FMT_PAUSE_CONTROLLER),
-                  pp_ai((u32)(unk_8015698C + 1)), pp_ai(nat_map_n64(lang_str(0x3A4))));
+        RdlArg args[] = { RDL_I(unk_8015698C + 1), RDL_S(lang_str(0x3A4)), RDL_END };
+
+        pp_text_sprintf(buf, FMT_PAUSE_CONTROLLER, args);
         w = text_width_of(buf);
     } else {
         u32 state = (u32)walk_disable;
@@ -120,10 +123,9 @@ void msg_box_draw(void)
         } else if (state == 6) {
             w = 0;
         } else {
-            const u8 *name = NAT_AT(players, unk_8015698C).handle_48->object->name;
+            RdlArg args[] = { RDL_S(NAT_AT(players, unk_8015698C).handle_48->object->name), RDL_S(menu_str(0x70, 0)), RDL_END };
 
-            pp_call_v(0x800B4360u, "iiii", "text_sprintf", 4, pp_ai(buf_addr), pp_ai(FMT_PAUSE_PLAYER),
-                      pp_ai(nat_map_n64(name)), pp_ai(nat_map_n64(menu_str(0x70, 0))));
+            pp_text_sprintf(buf, FMT_PAUSE_PLAYER, args);
             w = text_width_of(buf);
         }
     }
@@ -133,7 +135,6 @@ void msg_box_draw(void)
         pause_panel.box = pp_ui_box_create(-0x14, 0, -10, 10, 0xB0, 0, 0, 0);
     if (w == 0) {
         pp_ui_box_move_record(pause_panel.box, -0x14, 0, -10, 10);
-        nat_local_release(buf);
         return;
     }
     {
@@ -142,7 +143,6 @@ void msg_box_draw(void)
 
         pp_ui_box_move_record(pause_panel.box, x - half - 8, y - 4, half + x + 8, h + y + 4);
     }
-    nat_local_release(buf);
 }
 
 /* ---- 0x80104704 ------------------------------------------------------------------------------ */
@@ -216,8 +216,6 @@ void hs_entry_draw(s32 p)
 }
 
 /* ---- 0x80102448 ------------------------------------------------------------------------------ */
-#define STUNT_FRAME 0x178u
-#define STUNT_NUM_OFF 0x140u
 #define STUNT_NUM_LEN 0x20
 #define STUNT_ROWS 0xD
 
@@ -226,13 +224,11 @@ void stunt_results_draw(void)
     u8 col[4];
     u8 name_buf[0x20];
     u8 num[STUNT_NUM_LEN];
-    u32 num_addr;
     s32 cols = num_humans + 1;
     s32 r;
     s32 c;
 
     memset(num, 0, sizeof num);
-    num_addr = nat_frame_local(num, STUNT_NUM_LEN, STUNT_FRAME, STUNT_NUM_OFF);
     memset(name_buf, 0, sizeof name_buf);
     for (r = 0; r < STUNT_ROWS; r++) {
         if (cols <= 0)
@@ -301,24 +297,28 @@ void stunt_results_draw(void)
                         } else {
                             s2 = num;
                             pp_text_color_set(1);
-                            pp_call_v(0x800B4360u, "ii", "text_sprintf", 2, pp_ai(num_addr),
-                                      pp_ai(nat_be32(lang_text.strings, (u32)nat_be16(lang_text.header, 0x4A) * 4u + (u32)(r - 3) * 4u)));
+                            RdlArg none[] = { RDL_END };
+
+                            pp_text_sprintf(num, menu_str(0x4A, (u32)(r - 3)), none);
                         }
                     } else if (r == 1) {
+                        RdlArg args[] = { RDL_I(NAT_AT(stunt_scores, c - 1).key), RDL_END };
+
                         s2 = num;
                         pp_text_color_set(1);
-                        pp_call_v(0x800B4360u, "iii", "text_sprintf", 3, pp_ai(num_addr), pp_ai(FMT_STUNT_KEY),
-                                  pp_ai((u32)NAT_AT(stunt_scores, c - 1).key));
+                        pp_text_sprintf(num, FMT_STUNT_KEY, args);
                     } else if (r == 2) {
+                        RdlArg args[] = { RDL_I(NAT_AT(stunt_scores, c - 1).best), RDL_END };
+
                         s2 = num;
                         pp_text_color_set(1);
-                        pp_call_v(0x800B4360u, "iii", "text_sprintf", 3, pp_ai(num_addr), pp_ai(FMT_STUNT_BEST),
-                                  pp_ai((u32)NAT_AT(stunt_scores, c - 1).best));
+                        pp_text_sprintf(num, FMT_STUNT_BEST, args);
                     } else {
+                        RdlArg args[] = { RDL_I((s32)NAT_AT(NAT_AT(stunt_scores, c - 1).hist, r - 3)), RDL_END };
+
                         s2 = num;
                         pp_text_color_set(1);
-                        pp_call_v(0x800B4360u, "iii", "text_sprintf", 3, pp_ai(num_addr), pp_ai(FMT_STUNT_TRICK),
-                                  pp_ai((u32)(s32)NAT_AT(NAT_AT(stunt_scores, c - 1).hist, r - 3)));
+                        pp_text_sprintf(num, FMT_STUNT_TRICK, args);
                     }
                     text_at((s32)((u32)c * 60u) - (s32)((u32)cols * 60u) / 2 + 0xBE, ys + 7, s2);
                 }
@@ -331,12 +331,9 @@ void stunt_results_draw(void)
     pp_text_depth_set(-1.0f);
     justify_v = 3;
     justify = 0;
-    nat_local_release(num);
 }
 
 /* ---- 0x80101904 ------------------------------------------------------------------------------ */
-#define BATTLE_FRAME 0x168u
-#define BATTLE_NUM_OFF 0x130u
 #define BATTLE_NUM_LEN 0x20
 #define BATTLE_COLS 3
 
@@ -345,14 +342,12 @@ void battle_results_draw(void)
     u8 col[4];
     u8 name_buf[0x20];
     u8 num[BATTLE_NUM_LEN];
-    u32 num_addr;
     s32 rows = num_cars + 1;
     const u8 *s1 = NULL;
     s32 r;
     s32 c;
 
     memset(num, 0, sizeof num);
-    num_addr = nat_frame_local(num, BATTLE_NUM_LEN, BATTLE_FRAME, BATTLE_NUM_OFF);
     memset(name_buf, 0, sizeof name_buf);
     if (rows > 0) {
         for (r = 0; r != rows; r++)
@@ -373,7 +368,6 @@ void battle_results_draw(void)
         pp_text_depth_set(-1.0f);
         justify_v = 3;
         justify = 0;
-        nat_local_release(num);
         return;
     }
     for (r = 0; r != rows; r++)
@@ -390,7 +384,7 @@ void battle_results_draw(void)
                     pp_text_color_set((s32)NAT_AT(arr_801146AC, NAT_AT(team_table, v)));
                     s1 = NAT_AT(players, v).handle_48->object->name;
                 } else {
-                    s1 = (const u8 *)nat_ptr(STR_BLANK_NAME);
+                    s1 = blank_name;
                     pp_text_color_set(4);
                 }
                 pp_text_ellipsize_to_width(name_buf, s1, 0x3C);
@@ -425,15 +419,16 @@ void battle_results_draw(void)
                         }
                     }
                 }
+                RdlArg args[] = { RDL_I(n), RDL_END };
+
                 pp_text_color_set(1);
-                pp_call_v(0x800B4360u, "iii", "text_sprintf", 3, pp_ai(num_addr), pp_ai(FMT_NUMBER), pp_ai((u32)n));
+                pp_text_sprintf(num, FMT_NUMBER, args);
             }
             text_at(c * 60 + 0x64, r * 14 + 0x2B, s1);
         }
     pp_text_depth_set(-1.0f);
     justify_v = 3;
     justify = 0;
-    nat_local_release(num);
 }
 
 #define RET0 PPRet r; memset(&r, 0, sizeof r)

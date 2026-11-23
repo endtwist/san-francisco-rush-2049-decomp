@@ -18,7 +18,6 @@ void UpdateActiveObjects(void);               /* game/objects/UpdateActiveObject
 void PhysicsObjectList_Update(void);          /* game/physics/PhysicsObjectList_Update.c */
 #define HUD_A_RACE_TIME 0x801543CCu   /* f32 seconds: the race clock (game/hud/hud.h held the constant; the header went with the superseded validation ports) */
 #define RACE_ROAD 0x801407F0u         /* u16 count, ptr nodes (s16 xyz): the road description (race/race.h held the constant) */
-#include "track/track_mem.h"
 #include "render/rdl_live.h"
 #include "audio/audio_thread.h"   /* gc_sound_cmd_attach (gcb_init), gc_audio_vi_tick */
 /* game/render/render_adapters.c: host decision for the scenery-mask
@@ -117,7 +116,6 @@ int gcb_init(void)
      * last, so it chains to every entry installed above). Not for boot_run. */
     if (!boot) gc_sound_cmd_attach();
     g_table_n = pp_hand_count();
-    trk_mem_attach(gc_rdram);   /* game/track reads the same mirror */
     rdl_scenery_cull_hook = rdl_host_scenery_cull_rom;   /* 4:3 host view = the ROM call exactly */
     pp_use_hand = 1;
     pp_prefer_ports = 1;
