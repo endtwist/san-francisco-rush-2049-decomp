@@ -13,12 +13,9 @@
  *
  * ROM: 0x800EE5DC (464 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_hw.h"
 #include "native/nat_queues.h"
-#include "rom_calls.h"
 
 void frame_event_dispatch(void);
 void frame_task_submit(void);
@@ -66,11 +63,3 @@ void frame_event_dispatch(void)
         break;
     }
 }
-
-PPRet pp_thunk_frame_event_dispatch(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    frame_event_dispatch();
-    return r;
-}
-const PPPortInfo pp_info_frame_event_dispatch = { "frame_event_dispatch", 0x800EE5DCu, "", 'v', 32, pp_thunk_frame_event_dispatch, 'g' };

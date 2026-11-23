@@ -1,29 +1,24 @@
 /*
  * dma_list_start — starts a DMA list.
  *
- * If arg1 (the request count) is non-zero it fills the list descriptor at
- * 0x80153F10: request array arg0 (+8), count arg1 (+2), completion queue arg2
- * (+12), next index 0 (+4) and the active byte (+0) set to 1, then calls
- * dma_list_next to start the first request. Always returns 1.
+ * If `count` (the request count) is non-zero it fills pi_list: request array `requests`,
+ * count `count`, next index 0 and the active flag set to 1; the completion queue `done`
+ * becomes dma_list_done. It then calls dma_list_next to start the first request. Always
+ * returns 1.
  *
  * ROM: 0x8010FD1C (68 bytes)
- * Native: the state is the pi_list block (active flag, count, next index, request array).
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "rom_calls.h"
-s32 pp_dma_list_next(void);
 
-s32 pp_dma_list_start(const PiRequest *arg0, s32 arg1, OSMesgQueue *done);
+s32 pp_dma_list_next(void);
+s32 pp_dma_list_start(const PiRequest *requests, s32 count, OSMesgQueue *done);
 extern OSMesgQueue *dma_list_done;   /* dma_list_next.c */
 
-/* Starts a DMA list when `arg1` (the list id) is nonzero: records source `arg0`, id, the completion queue `done` (a platform queue: the model word at pi_list +12 that held its address is no longer written), count 0, active = 1 and runs the first step. Always returns 1. */
-s32 pp_dma_list_start(const PiRequest *arg0, s32 arg1, OSMesgQueue *done)
+s32 pp_dma_list_start(const PiRequest *requests, s32 count, OSMesgQueue *done)
 {
-    if (arg1 != 0) {
-        pi_list.requests = (PiRequest *)arg0;
-        pi_list.count = (u16)arg1;
+    if (count != 0) {
+        pi_list.requests = (PiRequest *)requests;
+        pi_list.count = (u16)count;
         dma_list_done = done;
         pi_list.next = 0;
         pi_list.active = 1;
@@ -31,11 +26,3 @@ s32 pp_dma_list_start(const PiRequest *arg0, s32 arg1, OSMesgQueue *done)
     }
     return 1;
 }
-
-PPRet pp_thunk_dma_list_start(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_dma_list_start((const PiRequest *)nat_map_host(a[0].v.i), (s32)a[1].v.i, (OSMesgQueue *)nat_map_host(a[2].v.i));
-    return r;
-}
-const PPPortInfo pp_info_dma_list_start = { "dma_list_start", 0x8010FD1Cu, "iii", 'i', 32, pp_thunk_dma_list_start, 'g' };

@@ -7,11 +7,7 @@
  *
  * ROM: 0x800EDCE8 (216 bytes)
  */
-#include "pp_rt.h"
-#include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "rom_calls.h"
 #include "native/nat_lock_ids.h"
 
 
@@ -40,11 +36,3 @@ void text_style_reset(void)
     text_replay_mode = 0;
     nat_lock_give(NAT_LOCK_FONT);
 }
-
-PPRet pp_thunk_text_style_reset(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    text_style_reset();
-    return r;
-}
-const PPPortInfo pp_info_text_style_reset = { "text_style_reset", 0x800EDCE8u, "", 'v', 32, pp_thunk_text_style_reset, 'g' };

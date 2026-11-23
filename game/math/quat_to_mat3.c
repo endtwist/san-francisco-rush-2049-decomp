@@ -8,12 +8,8 @@
  * so the matrix is the transpose of the common right-handed form.
  *
  * ROM: 0x800BFBE8 (384 bytes)
- * Native: float pointer to contiguous storage; the thunk copies the words into a buffer (nat_nb.h).
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_nb.h"
 
 void pp_quat_to_mat3(f32 *mat, const f32 *q, s32 normal);
 
@@ -60,14 +56,3 @@ void pp_quat_to_mat3(f32 *mat, const f32 *q, s32 normal)
         mat[6] = xz + wy;
     }
 }
-
-PPRet pp_thunk_quat_to_mat3(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    f32 *orig, *mat = nb_load_f32(a[0].v.i, 9, &orig), *q = nb_load_f32(a[1].v.i, 4, NULL);
-    pp_quat_to_mat3(mat, q, (s32)a[2].v.i);
-    nb_store_words(a[0].v.i, mat, orig, 9);
-    nb_free(mat); free(orig); nb_free(q);
-    return r;
-}
-const PPPortInfo pp_info_quat_to_mat3 = { "quat_to_mat3", 0x800BFBE8u, "iii", 'v', 32, pp_thunk_quat_to_mat3, 'g' };

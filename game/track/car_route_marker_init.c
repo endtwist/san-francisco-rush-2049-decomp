@@ -11,14 +11,11 @@
  *
  * ROM: 0x800C4C9C (92 bytes)
  */
-#include "pp_rt.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 void car_route_marker_init(const Car *car, s16 point);
 
-/* car_route_marker_init @ 0x800C4C9C */
 void car_route_marker_init(const Car *car, s16 point)
 {
     CarData *gc = &game_car[NAT_IDX(car->slot, 6)];
@@ -28,11 +25,3 @@ void car_route_marker_init(const Car *car, s16 point)
     gc->nav_along = 2.0e1f;
     gc->nav_across = 0.0f;
 }
-
-PPRet pp_thunk_car_route_marker_init(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    car_route_marker_init((const Car *)nat_map_host(a[0].v.i), (s16)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_car_route_marker_init = { "car_route_marker_init", 0x800C4C9Cu, "ii", 'v', 32, pp_thunk_car_route_marker_init, 'g' };

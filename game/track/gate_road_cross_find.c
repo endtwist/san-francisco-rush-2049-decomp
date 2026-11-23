@@ -14,10 +14,7 @@
  *
  * ROM: 0x800BA61C (424 bytes)
  */
-#include "pp_rt.h"
-#include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_track_b6.h"
 
 s16 gate_road_cross_find(const RoadPointV *points, s32 count, s16 gate_index);
@@ -61,17 +58,3 @@ s16 gate_road_cross_find(const RoadPointV *points, s32 count, s16 gate_index)
         return best;
     return j;
 }
-
-PPRet pp_thunk_gate_road_cross_find(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    {
-        s32 count = (s32)map_net;
-        RoadPointV *pts = nt_get_points(route_pts ? nat_map_n64(route_pts) : 0, count);
-
-        r.i = (u32)(s32)gate_road_cross_find(pts, count, (s16)a[0].v.i);
-        free(pts);
-    }
-    return r;
-}
-const PPPortInfo pp_info_gate_road_cross_find = { "gate_road_cross_find", 0x800BA61Cu, "i", 'i', 16, pp_thunk_gate_road_cross_find, 'g' };

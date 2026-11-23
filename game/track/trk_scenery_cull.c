@@ -16,7 +16,6 @@
  * ROM: 0x8009EBC0 (1176 bytes)
  */
 #include <math.h>
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
@@ -124,17 +123,3 @@ s32 trk_scenery_cull_host(s32 vp, const f32 *pos)
         return rdl_scenery_cull_hook(vp, pos, 0);
     return trk_scenery_cull(vp, pos, 0);
 }
-
-PPRet pp_thunk_trk_scenery_cull(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    f32 eye[3];
-
-    nat_f32_in(eye, a[1].v.i, 3);
-    if (rdl_scenery_cull_hook)
-        r.i = (u32)rdl_scenery_cull_hook((int)a[0].v.i, eye, (int)a[2].v.i);
-    else
-        r.i = (u32)trk_scenery_cull((s32)a[0].v.i, eye, (s32)a[2].v.i);
-    return r;
-}
-const PPPortInfo pp_info_trk_scenery_cull = { "trk_scenery_cull", 0x8009EBC0u, "iii", 'v', 32, pp_thunk_trk_scenery_cull, 'h' };

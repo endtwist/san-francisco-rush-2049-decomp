@@ -1,25 +1,21 @@
 /*
  * res_chunks_init — parses a loaded resource's chunk header into a table.
  *
- * Stores the header pointer, the entry count (header +4) and the entry
- * pointer (header +0) in the table (+0, +4, +8). If the header's entry word
- * does not have the top bit set it is still a file offset: the table's entry
- * pointer is made absolute (header + offset) and written back into the header,
- * and every 12-byte entry's offset word (+4) is made absolute by adding the
- * header address. A null table is ignored.
+ * Stores the header, the entry count and the entry pointer of the resource block in the table
+ * (ResTab). If the header's entry word does not have the top bit set it is still a file offset:
+ * the table's entry pointer is made absolute (header + offset) and written back into the header,
+ * and every 12-byte entry's offset word is made absolute by adding the header address. A null
+ * table is ignored. The header words {entries, count} and the entries' offset words are words of the
+ * resource block, read and written through the memory view at once, so the address-based callees
+ * (res_chunk_find) see the relocation as soon as it is made.
  *
  * ROM: 0x80096C28 (128 bytes)
- * Native: the header is passed as the block that holds it; the table is a ResTab; the header words {entries, count} and the entries' offset words are words of the resource block, read and written
- * through the memory view at once (nb_get_u32 / nb_put_u32), so the address-based callees (res_chunk_find) see the relocation as soon as it is made.
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_reschunks.h"
 
 void pp_res_chunks_init(ResTab *table, void *header_block);
 
-/* res_chunks_init @ 0x80096C28 */
 void pp_res_chunks_init(ResTab *table, void *header_block)
 {
     s32 i;

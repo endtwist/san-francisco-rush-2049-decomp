@@ -1,19 +1,16 @@
 /*
  * heap_alloc_at — claims a heap block at a fixed address.
  *
- * Under the heap lock it finds the heap that contains addr and the block that
- * holds addr, writes a new used block header at addr - 32 (owner 0, tag 0) and
- * returns the payload address (addr). A gap in front of the new block of 64
- * bytes or more stays behind as a free block; a smaller gap is added to the
- * preceding block. Space after the new block is split off as a free block when
- * at least 64 bytes remain. The size is rounded up to 32. The overlay loader
- * uses it to reserve an overlay's load area.
+ * Under the heap lock it finds the heap that contains `at` and the block that holds it, writes
+ * a new used block header 32 bytes in front of `at` (owner 0, tag 0) and returns the payload
+ * (`at`). A gap in front of the new block of 64 bytes or more stays behind as a free block; a
+ * smaller gap is added to the preceding block. Space after the new block is split off as a free
+ * block when at least 64 bytes remain. The size is rounded up to 32. The overlay loader uses it
+ * to reserve an overlay's load area.
  *
  * ROM: 0x800A0FDC (520 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_host.h"
 
 void *heap_alloc_at(void *at, u32 size);
@@ -21,8 +18,6 @@ void *heap_alloc_at(void *at, u32 size);
 Block *heap_block_new(u32 n64, Block *next, Block *prev, u32 size, int used, void *owner, s32 tag);   /* heap_block_alloc.c */
 Heap *pp_heap_find(const void *payload);   /* heap_find.c */
 
-/* heap_alloc_at @ 0x800A0FDC: a used block whose payload starts at `at` (the address of the claim: an overlay's load address). Takes the
- * heap lock (0x80152770) around the work. Returns the payload of the block. */
 void *heap_alloc_at(void *at, u32 size)
 {
     Heap *heap;
@@ -77,11 +72,3 @@ void *heap_alloc_at(void *at, u32 size)
     nat_heap_lock_give();
     return result;
 }
-
-PPRet pp_thunk_heap_alloc_at(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.i = nat_map_n64(heap_alloc_at(nat_map_host(a[0].v.i), a[1].v.i));
-    return r;
-}
-const PPPortInfo pp_info_heap_alloc_at = { "heap_alloc_at", 0x800A0FDCu, "ii", 'i', 32, pp_thunk_heap_alloc_at, 'g' };

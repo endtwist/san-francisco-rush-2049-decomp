@@ -11,7 +11,6 @@
  * 4 fade, 5 colour, 6 string; the 4-byte fade of record 4 is the float's big-endian bits, handed to screen_fade_set. A string record's text is handed to text_glyphs_emit
  * as the N64 address of its bytes in the queue.
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
@@ -111,11 +110,3 @@ void pp_text_cmd_queue_replay(s32 arg)
     }
     nat_lock_give(NAT_LOCK_FONT);
 }
-
-PPRet pp_thunk_text_cmd_queue_replay(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pp_text_cmd_queue_replay((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_text_cmd_queue_replay = { "text_cmd_queue_replay", 0x800ED804u, "i", 'v', 32, pp_thunk_text_cmd_queue_replay, 'g' };

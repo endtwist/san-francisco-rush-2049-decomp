@@ -2,19 +2,17 @@
  * euler_to_matrix — builds a 3x3 rotation matrix from three Euler angles.
  *
  * `angle` points at three floats (x, y, z rotation in radians) and `matrix` receives
- * nine floats, three per row. It computes sin and cos of each angle with sinf and
- * cosf and fills the matrix with the usual products of the three rotations
- * (row 2 holds -sy*cx, sx and cy*cx in columns 0..2).
+ * nine floats, three per row. It computes sin and cos of each angle and fills the
+ * matrix with the usual products of the three rotations (row 2 holds -sy*cx, sx and
+ * cy*cx in columns 0..2).
  *
  * ROM: 0x8008D764 (268 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_lib.h"
 
 void euler_to_matrix(f32 (*matrix)[3], const f32 *angle);
 
-/* euler_to_matrix @ 0x8008D764 */
 void euler_to_matrix(f32 (*matrix)[3], const f32 *angle)
 {
     f32 cx;

@@ -14,12 +14,9 @@
  *
  * ROM: 0x800EDACC (540 bytes)
  */
-#include "pp_rt.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_gbi.h"
-#include "native/nat_platform.h"
 #include "native/nat_queues.h"
 void pp_text_cmd_queue_replay(s32 arg);
 GfxCmd *pp_ui_dl_end(void);
@@ -84,11 +81,3 @@ void frame_task_submit(void)
     osSendMesg(sched.command_queue, record, OS_MESG_BLOCK);
     frame_ticks = sched.retrace_count;
 }
-
-PPRet pp_thunk_frame_task_submit(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    frame_task_submit();
-    return r;
-}
-const PPPortInfo pp_info_frame_task_submit = { "frame_task_submit", 0x800EDACCu, "", 'v', 32, pp_thunk_frame_task_submit, 'g' };

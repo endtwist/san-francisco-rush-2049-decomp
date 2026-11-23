@@ -15,7 +15,6 @@
  *
  * ROM: 0x8008ABE4 (144 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_queues.h"
@@ -30,9 +29,6 @@ OSMesgQueue *dma_list_done;
 /* the PI request record the completion message names (the original's OSIoMesg) */
 static OSIoMesg pi_request;
 
-/* dma_list_next @ 0x8008ABE4. Native: the active flag, the next index, the request count and the request array are the members of
- * pi_list (PiRequest entries: size, source word, RAM address). The DMA thread's queue receives the request record when it is
- * done, as osPiStartDma's completion does. */
 s32 pp_dma_list_next(void)
 {
     const PiRequest *request;

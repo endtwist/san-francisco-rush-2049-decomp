@@ -4,18 +4,15 @@
  * Takes x in [-1, 1] and a flag: 0 gives asin(x), 1 gives acos(x). It uses a
  * rational approximation on [0, 0.5] and the half-angle identity for |x| above 0.5.
  * |x| below 2.3e-10 returns x unchanged and |x| of 1 or more returns pi/2 (1.5707964).
- * The quadrant constants (0, pi/2, pi) are read from the table at 0x8011F010.
+ * The quadrant constants (0, pi/2, pi) are the table asin_acos_coef.
  *
  * ROM: 0x8009C3F8 (452 bytes)
  */
-#include "pp_rt.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 f32 asin_acos_kernel(f32 x, s32 flag);
 
-/* asin_acos_kernel @ 0x8009C3F8 */
 f32 asin_acos_kernel(f32 x, s32 flag)
 {
     f32 g;
@@ -53,11 +50,3 @@ f32 asin_acos_kernel(f32 x, s32 flag)
     }
     return r;
 }
-
-PPRet pp_thunk_asin_acos_kernel(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.f = asin_acos_kernel(a[0].v.f, (s32)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_asin_acos_kernel = { "asin_acos_kernel", 0x8009C3F8u, "fi", 'f', 32, pp_thunk_asin_acos_kernel, 'g' };

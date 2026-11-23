@@ -5,12 +5,10 @@
  *
  * ROM: 0x8008B32C (116 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 
 void mat3_scale(const f32 (*src)[3], f32 (*dst)[3], f32 scale);
 
-/* mat3_scale @ 0x8008B32C */
 void mat3_scale(const f32 (*src)[3], f32 (*dst)[3], f32 scale)
 {
     s32 i;

@@ -5,7 +5,7 @@
  * (init_block and gen_codes are the converted functions, called directly).
  *
  * On first use it builds the static length, distance and Huffman tables
- * (guarded by a flag at 0x8011EA10), then points the literal, distance and
+ * (guarded by static_init_done), then points the literal, distance and
  * bit-length tree descriptors at the stream's trees and their static
  * descriptions, clears the bit buffer and compressed length, and calls
  * init_block.
@@ -15,10 +15,8 @@
  * dc-direct: 0x800A81FC=inflate/init_block.c, 0x800A8F64=inflate/gen_codes.c
  * dc-keep: 8011E888-8011E973   (the extra-bit tables are ROM constants: the variants keep them valid)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "deflate_native.h"
-#include "native/nat.h"
 
 void _tr_init(internal_state *s);
 void init_block(internal_state *s);
@@ -74,7 +72,6 @@ static void tr_static_init(void)
     static_init_done = 1;
 }
 
-/* _tr_init @ 0x800AAB3C */
 void _tr_init(internal_state *s)
 {
     tr_static_init();
@@ -90,11 +87,3 @@ void _tr_init(internal_state *s)
     s->last_eob_len = 8;
     init_block(s);
 }
-
-PPRet pp_thunk__tr_init(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    _tr_init((internal_state *)nat_obj_at(NAT_SID_internal_state, a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info__tr_init = { "_tr_init", 0x800AAB3Cu, "i", 'v', 32, pp_thunk__tr_init, 'g' };

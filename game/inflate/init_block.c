@@ -10,14 +10,11 @@
  *
  * dc-const: 804204F0=DEADBEEF,804209E4=DEADBEEF,80420AAC=DEADBEEF   (sentinels one node past each tree: an overrun is a stray write)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "deflate_native.h"
-#include "native/nat.h"
 
 void init_block(internal_state *s);
 
-/* init_block @ 0x800A81FC */
 void init_block(internal_state *s)
 {
     s32 n;
@@ -32,11 +29,3 @@ void init_block(internal_state *s)
     s->opt_len = s->static_len = 0;
     s->last_lit = s->matches = 0;
 }
-
-PPRet pp_thunk_init_block(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    init_block((internal_state *)nat_obj_at(NAT_SID_internal_state, a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_init_block = { "init_block", 0x800A81FCu, "i", 'v', 32, pp_thunk_init_block, 'g' };

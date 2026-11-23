@@ -1,25 +1,20 @@
 /*
  * tree_walk — in-order traversal of a binary tree.
  *
- * Recurses into the node's first child (+0), calls fn(node, index), increments
- * the counter pointed to by count, then recurses into the second child (+4).
- * The first argument is passed down and not otherwise used.
+ * Recurses into the node's first child, calls fn(node, index), increments the counter pointed to by
+ * count, then recurses into the second child. The first argument is passed down and not otherwise
+ * used. The nodes are SndPriorityNode objects; the counter is an s32 the caller owns; the callback is
+ * a function pointer (the one caller walks the sound priority tree with snd_voice_rank_apply).
  *
  * ROM: 0x80098574 (128 bytes)
- * Native: the nodes are SndPriorityNode objects with typed child and next pointers; the counter is an s32 the caller owns; the callback is a function pointer
- * (the one caller walks the sound priority tree with snd_voice_rank_apply). Under the harness the callback is replayed from the recording by its address (NAT_CALL).
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_stage.h"
 
 typedef void (*TreeWalkFn)(SndPriorityNode *node, s32 index);
 
 void pp_tree_walk(s32 arg0, SndPriorityNode *n, s32 *count, TreeWalkFn fn);
 extern void pp_snd_voice_rank_apply(SndPriorityNode *v, s32 dist);
 
-/* In-order walk of the tree below n: the first child, then fn(node, index) with the running index `*count`, which is incremented, then the second child. arg0 is passed down and otherwise unused. */
 void pp_tree_walk(s32 arg0, SndPriorityNode *n, s32 *count, TreeWalkFn fn)
 {
     if (n != NULL) {
@@ -29,14 +24,3 @@ void pp_tree_walk(s32 arg0, SndPriorityNode *n, s32 *count, TreeWalkFn fn)
         pp_tree_walk(arg0, n->next, count, fn);
     }
 }
-
-PPRet pp_thunk_tree_walk(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    if (a[3].v.i != 0x800951E0u)
-        pp_fault("tree_walk: the callback is not snd_voice_rank_apply", a[3].v.i);
-    pp_tree_walk((s32)a[0].v.i, a[1].v.i ? (SndPriorityNode *)nat_obj_at(NAT_SID_SndPriorityNode, a[1].v.i) : NULL, (s32 *)nat_ptr(a[2].v.i),
-                 pp_snd_voice_rank_apply);
-    return r;
-}
-const PPPortInfo pp_info_tree_walk = { "tree_walk", 0x80098574u, "iiii", 'v', 32, pp_thunk_tree_walk, 'g' };

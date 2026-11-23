@@ -6,18 +6,18 @@
  *
  * Takes the input and output buffers with their sizes, the compression level,
  * windowBits and memLevel. Allocates the deflate state, window, prev, head and
- * the symbol buffers from the heap, sets the match parameters from the config
- * table at 0x8011E838, runs _tr_init and deflate_slow, then frees everything
+ * the symbol buffers from the game heap, sets the match parameters from
+ * configuration_table, runs _tr_init and deflate_slow, then frees everything
  * through zcfree. Returns total_out, the compressed size.
  *
- * Native: the stream is a z_stream_s local (the state's `strm` points at it for the call), the state is the heap record internal_state
- * of the first heap_alloc, and the window, prev (halfwords), head (halfwords) and the shared symbol / pending buffer are host arrays that
- * stand for the payload of the other four heap blocks (heap_alloc stays a call that answers the block's N64 address, heap_free_locked takes the payload; the
- * address map knows each array as a byte run). The buffer is one array as in zlib: pending_buf is its start, d_buf (halfwords) starts
- * lit_bufsize bytes in and l_buf 3 * lit_bufsize bytes in. The window size, the hash size and the symbol buffer size follow windowBits and
- * memLevel (a size beyond the 8 MB heap, a level outside the config table, a block the heap cannot give is a fault: the original wrote
- * through whatever the allocator returned). `_tr_init` and `deflate_slow` are converted functions called directly; the head clear is a
- * memset of the host array (a registry call under the harness, whose recorded effect lands in the array).
+ * The stream is a z_stream_s local (the state's `strm` points at it for the call), the state
+ * is the internal_state record of the first heap block, and the window, prev (halfwords), head
+ * (halfwords) and the shared symbol / pending buffer are host arrays that stand for the payload of
+ * the other four heap blocks. The buffer is one array as in zlib: pending_buf is its start, d_buf
+ * (halfwords) starts lit_bufsize bytes in and l_buf 3 * lit_bufsize bytes in. The window size, the
+ * hash size and the symbol buffer size follow windowBits and memLevel (a size beyond the 8 MB heap,
+ * a level outside the configuration table, a block the heap cannot give is a fault: the original
+ * wrote through whatever the allocator returned).
  *
  * dc-direct: 0x800AAB3C=inflate/_tr_init.c, 0x800AA708=inflate/deflate_slow.c, 0x800AA454=inflate/fill_window.c, 0x800AA224=inflate/longest_match.c, 0x800AA028=inflate/_tr_tally.c, 0x800A99C8=inflate/_tr_flush_block.c, 0x800A80D0=inflate/flush_pending.c, 0x800A81FC=inflate/init_block.c, 0x800A9390=inflate/build_tree.c, 0x800A9710=inflate/scan_tree.c, 0x800A8778=inflate/send_tree.c, 0x800A8D9C=inflate/_tr_stored_block.c, 0x800A8284=inflate/compress_block.c, 0x800A8174=inflate/bi_windup.c, 0x800A928C=inflate/pqdownheap.c, 0x800A9054=inflate/gen_bitlen.c, 0x800A8F64=inflate/gen_codes.c
  * dc-inline: 0x80007C68   (memcpy: fill_window and flush_pending copy directly)
@@ -25,21 +25,20 @@
  *
  * ROM: 0x800AAE68 (804 bytes)
  */
-#include "pp_rt.h"
+#include <stdlib.h>
+#include <string.h>
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_host.h"
 #include "native/nat_bounds.h"
-#include "native/nat_thunk.h"
 #include "deflate_native.h"
-#include "deflate_thunk.h"
-#include "rom_calls.h"
+
 u32 pp_heap_alloc(Heap *heap, u32 size);
 void pp_heap_free_locked(void *block);   /* memory/heap_free_locked.c: heap_free under the heap lock (the block's payload) */
 
 void _tr_init(internal_state *s);
 s32 deflate_slow(internal_state *s);
-static void pp_zcfree(void *ptr);
+static void zcfree(void *ptr);
 u32 pp_deflate_mem(const u8 *next_in, u32 avail_in, u8 *next_out, u32 avail_out, s32 level, s32 windowBits, s32 memLevel);
 
 #define DM_HEAP_BYTES 0x800000u     /* a block larger than the 8 MB heap cannot be allocated */
@@ -56,9 +55,8 @@ static DmRun dm_run[DM_MAX_RUNS];
 
 static void dm_release(DmRun *run);
 
-/* zcfree: zlib's free callback; releases the block with heap_free_locked (a buffer's host array goes with it). */
-static
-void pp_zcfree(void *ptr)
+/* zlib's free callback: releases the block with heap_free_locked (a buffer's host array goes with it). */
+static void zcfree(void *ptr)
 {
     int i;
 
@@ -71,7 +69,7 @@ void pp_zcfree(void *ptr)
     }
 }
 
-/* a block from the heap; the original wrote through address 0 when the heap was full */
+/* a heap block; the original wrote through address 0 when the heap was full */
 static u32 zheap_alloc(u32 size)
 {
     u32 n64;
@@ -102,7 +100,6 @@ static u8 *zbuf_new(u32 size, DmKind kind, u32 lit)
     run->kind = kind;
     run->host = (u8 *)calloc(1, size ? size : 1);
     nat_foreign_add(n64, size, run->host, size, 0, 0, "deflate buffer");
-    (void)0;
     return run->host;
 }
 
@@ -113,7 +110,6 @@ static void dm_release(DmRun *run)
     run->host = NULL;
 }
 
-/* pp_deflate_mem: deflateInit2 (no checks), deflateReset, one deflate_slow pass, deflateEnd */
 u32 pp_deflate_mem(const u8 *next_in, u32 avail_in, u8 *next_out, u32 avail_out, s32 level, s32 windowBits, s32 memLevel)
 {
     z_stream_s strm;
@@ -162,34 +158,12 @@ u32 pp_deflate_mem(const u8 *next_in, u32 avail_in, u8 *next_out, u32 avail_out,
     s->match_length = s->prev_length;
     s->match_available = 0;
     s->ins_h = 0;
-    (void)0;
     deflate_slow(s);
-    pp_zcfree(s->pending_buf);
-    pp_zcfree(s->head);
-    pp_zcfree(s->prev);
-    pp_zcfree(s->window);
-    pp_zcfree(s);
+    zcfree(s->pending_buf);
+    zcfree(s->head);
+    zcfree(s->prev);
+    zcfree(s->window);
+    zcfree(s);
     nat_obj_free(s);
     return strm.total_out;
 }
-
-PPRet pp_thunk_deflate_mem(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    void *in_slot = nat_map_host(a[0].v.i);
-    void *out_slot = nat_map_host(a[2].v.i);
-    u32 avail_in = a[1].v.i, avail_out = a[3].v.i;
-    DflBind in, out;
-
-    if (avail_in > DFL_MAX_BIND)
-        avail_in = DFL_MAX_BIND;
-    if (avail_out > DFL_MAX_BIND)
-        avail_out = DFL_MAX_BIND;
-    dfl_bind(&in, &in_slot, avail_in);
-    dfl_bind(&out, &out_slot, avail_out);
-    r.i = pp_deflate_mem((const u8 *)in_slot, avail_in, (u8 *)out_slot, avail_out, (s32)a[4].v.i, (s32)a[5].v.i, (s32)a[6].v.i);
-    dfl_flush(&out);
-    dfl_flush(&in);
-    return r;
-}
-const PPPortInfo pp_info_deflate_mem = { "deflate_mem", 0x800AAE68u, "iiiiiii", 'i', 32, pp_thunk_deflate_mem, 'g' };

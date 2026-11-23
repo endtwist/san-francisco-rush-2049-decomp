@@ -13,10 +13,7 @@
  *
  * ROM: 0x800D2CDC (240 bytes)
  */
-#include "pp_rt.h"
-#include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_track_b6.h"
 
 void path_pos_retreat(const RoadView *road, s32 segment, s32 distance, s32 amount, s32 *out_segment, s32 *out_distance);
@@ -44,19 +41,3 @@ void path_pos_retreat(const RoadView *road, s32 segment, s32 distance, s32 amoun
         }
     }
 }
-
-PPRet pp_thunk_path_pos_retreat(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    {
-        RoadView road;
-        s32 seg = (s32)nt_word(a[3].v.i), dist = (s32)nt_word(a[4].v.i);
-        nt_road_gather(&road, 0, 256);
-        path_pos_retreat(&road, (s32)a[0].v.i, (s32)a[1].v.i, (s32)a[2].v.i, &seg, &dist);
-        nt_road_free(&road);
-        nt_set_word(a[3].v.i, (u32)seg);
-        nt_set_word(a[4].v.i, (u32)dist);
-    }
-    return r;
-}
-const PPPortInfo pp_info_path_pos_retreat = { "path_pos_retreat", 0x800D2CDCu, "iiiii", 'v', 32, pp_thunk_path_pos_retreat, 'g' };

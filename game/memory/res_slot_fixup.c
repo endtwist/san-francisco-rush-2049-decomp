@@ -1,32 +1,28 @@
 /*
  * res_slot_fixup — parses and relocates a loaded resource's chunks.
  *
- * Called after res_load (first = 1) and again when a movable resource has moved
- * (first = 0). If the slot's byte +3 is 0 it only sets the loaded byte (+1).
- * Otherwise, when first is set or the slot's byte +5 is non-zero, it builds
- * relocation flags from the player count (num_humans = 1 gives 2, = 2 gives 4)
- * and the hhigh flag (16 if non-zero, else 8), finds the data
- * (through the slot's handle when byte +5 is set), and parses its chunk table
- * (res_chunks_init, or res_chunks_rebase using the move delta). It then
- * stores the OBHD (objects), TXHD (textures) and PLHD (palettes) tables in the
- * per-slot object, texture and palette tables, plus the PTHD table
- * (venue_scene_records) for ids 101-119, adds the IMAG chunk address to the texture and
- * palette records, and, on the first load, adds the data address to each
- * object's sub-records and relocates their display lists (dl_relocate). Ids 101-119 also get their PTHD records offset. It finishes by
- * setting the loaded byte and calling res_models_mirror_apply.
+ * Called after res_load (first = 1) and again when a movable resource has moved (first = 0). If the
+ * slot has no object tables it only sets the loaded flag. Otherwise, when first is set or the slot's
+ * sub-type is non-zero, it builds relocation flags from the player count (num_humans = 1 gives 2, = 2
+ * gives 4) and the hhigh flag (16 if non-zero, else 8), finds the data (through the slot's handle
+ * when the sub-type is set), and parses its chunk table (res_chunks_init, or res_chunks_rebase using
+ * the move delta). It then stores the OBHD (objects), TXHD (textures) and PLHD (palettes) tables in
+ * the per-slot object, texture and palette tables, plus the PTHD table (venue_scene_records) for ids
+ * 101-119, adds the IMAG chunk address to the texture and palette records, and, on the first load,
+ * adds the data address to each object's sub-records and relocates their display lists
+ * (dl_relocate). Ids 101-119 also get their PTHD records offset. It finishes by setting the loaded
+ * flag and calling res_models_mirror_apply.
  *
- * Native: the slot, the three per-slot tables, the count of PTHD records and the flags are the model's members. The chunk table is a local ResTab
- * (res_chunks_init / res_chunks_rebase / lookup_with_output of game/memory take it by pointer); the chunk records themselves (object, texture,
- * palette and path records of the resource) are words of the resource at the addresses the chunk table gives: the relocation is the addition the
- * file format asks for, done on those words (nat_word_get / nat_word_put). The native loader of the end state (nl_res, nat_res_load) builds these
- * records with absolute pointers and does none of this; until the switch the function does what the original did to the words.
- * Under the harness the callees are the recorded calls, their effect on the chunk table cells comes from the recording.
- * In the running game (not the harness) the three tables then name the loader's own records: nat_res_typed_attach loads the file again at the block's address and
- * model_tabs[slot].ptr / texture_tabs[slot].first / palette_tabs[slot].pal point at them (pointer-only map entries; the words of the block stay the memory view's).
+ * The chunk table is a local ResTab (res_chunks_init / res_chunks_rebase / lookup_with_output take it
+ * by pointer); the chunk records themselves (object, texture, palette and path records of the
+ * resource) are words of the resource at the addresses the chunk table gives: the relocation is the
+ * addition the file format asks for, done on those words (nat_word_get / nat_word_put). The three
+ * tables then name the loader's own records: nat_res_typed_attach loads the file again at the block's
+ * address and model_tabs[slot].ptr / texture_tabs[slot].first / palette_tabs[slot].pal point at them
+ * (the words of the block stay the memory view's).
  *
  * ROM: 0x80096CA8 (1204 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
@@ -89,7 +85,6 @@ static u32 res_word(u32 a) { return nat_word_get(a); }
 static s16 res_half(u32 a) { return (s16)(nat_word_get(a & ~3u) >> ((a & 2u) ? 0 : 16)); }
 static void res_word_add(u32 a, u32 delta) { nat_word_put(a, nat_word_get(a) + delta); }
 
-/* res_slot_fixup @ 0x80096CA8 */
 void pp_res_slot_fixup(s32 slot, s32 first)
 {
     ResSlot *r = &NAT_AT(res_slots, slot);

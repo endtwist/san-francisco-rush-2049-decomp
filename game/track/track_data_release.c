@@ -7,10 +7,7 @@
  *
  * ROM: 0x800B912C (104 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "rom_calls.h"
 #undef player_xform_table_clear   /* the converted function, called directly */
 void player_xform_table_clear(void);
 void res_slot_release(s32 i);
@@ -31,11 +28,3 @@ void track_data_release(s32 arg0)
     memset(&track_res_slots, 0, sizeof track_res_slots);
     track_res_tail_word = 0;
 }
-
-PPRet pp_thunk_track_data_release(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    track_data_release((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_track_data_release = { "track_data_release", 0x800B912Cu, "i", 'v', 32, pp_thunk_track_data_release, 'g' };

@@ -15,13 +15,8 @@
  * the quadrants and the decoded polygon list are native locals; every callee (coll_quad_find, trk_polylist_decode, the polygon segment test,
  * mat3_copy, trk_road_tube, fPathInterp, vec3_normalize) is a direct call with typed arguments.
  */
-#include "pp_rt.h"
-#include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_track_u5.h"
-#include "native/nat_buf.h"
-#include "native/nat_thunk_buf.h"
 
 
 
@@ -272,20 +267,3 @@ u32 world_raycast_at(const f32 start[3], f32 end[3], f32 mat[9], f32 radius, s32
     free(lists);
     return hit;
 }
-
-PPRet pp_thunk_world_raycast(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    {
-        u32 start_n = a[0].v.i, end_n = a[1].v.i, mat_n = a[2].v.i;
-        f32 start[3], end[3], mat[9];
-        nat_ld_f32v(start_n, start, 3);
-        nat_ld_f32v(end_n, end, 3);
-        nat_ld_f32v(mat_n, mat, 9);
-        r.i = world_raycast_at(start, end, mat, a[3].v.f, (s32)a[4].v.i, (s32)a[5].v.i);
-        nat_st_f32v(end_n, end, 3);
-        nat_st_f32v(mat_n, mat, 9);
-    }
-    return r;
-}
-const PPPortInfo pp_info_world_raycast = { "world_raycast", 0x800ADD58u, "iiifii", 'i', 32, pp_thunk_world_raycast, 'g' };

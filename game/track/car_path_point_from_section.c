@@ -13,10 +13,8 @@
  * ROM: 0x800C4078 (112 bytes)
  */
 #include <stddef.h>
-#include "pp_rt.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 /* the nine s16 path-point words of a checkpoint record are consecutive */
 _Static_assert(offsetof(Checkpoint, first_point_alt) == offsetof(Checkpoint, first_point_24_) + 2 &&
@@ -26,7 +24,6 @@ _Static_assert(offsetof(Checkpoint, first_point_alt) == offsetof(Checkpoint, fir
 
 void car_path_point_from_section(s16 index);
 
-/* car_path_point_from_section @ 0x800C4078 */
 void car_path_point_from_section(s16 index)
 {
     CarData *gc = &game_car[NAT_IDX(index, 6)];
@@ -36,11 +33,3 @@ void car_path_point_from_section(s16 index)
 
     gc->nav_point = (s32)(((u32)gc->nav_point & 0xFFFF0000u) | (u16)point);   /* s16 at +826: the low half of nav_point */
 }
-
-PPRet pp_thunk_car_path_point_from_section(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    car_path_point_from_section((s16)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_car_path_point_from_section = { "car_path_point_from_section", 0x800C4078u, "i", 'v', 32, pp_thunk_car_path_point_from_section, 'g' };

@@ -14,7 +14,6 @@
  * ROM: 0x800A133C (136 bytes)  sync_maxpath_to_checkpoint
  * ROM: 0x800A11E4 (96 bytes)  game_load_overlay
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
 void pp_heap_block_use_count_adjust(void *payload, s32 decrement);
@@ -31,7 +30,7 @@ void pp_shim_bzero(u32 p, s32 n);                 /* runtime/shims/shims.c */
 
 void sync_maxpath_to_checkpoint(void);
 
-/* PrevMaxPath @ 0x800A11E4: game_load_overlay of image A (the loaded flag is pp_ovl_flag_a) */
+/* game_load_overlay of image A (the loaded flag is pp_ovl_flag_a) */
 static void load_overlay_a(void)
 {
     void *block;
@@ -49,11 +48,3 @@ void sync_maxpath_to_checkpoint(void)
 {
     load_overlay_a();
 }
-
-PPRet pp_thunk_sync_maxpath_to_checkpoint(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    sync_maxpath_to_checkpoint();
-    return r;
-}
-const PPPortInfo pp_info_sync_maxpath_to_checkpoint = { "sync_maxpath_to_checkpoint", 0x800A133Cu, "", 'v', 32, pp_thunk_sync_maxpath_to_checkpoint, 'g' };

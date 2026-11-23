@@ -15,17 +15,13 @@
  *
  * dc-direct: 0x800AD090=track/trk_rot01.c, 0x800ACFF8=track/trk_rot12.c
  */
-#include "pp_rt.h"
-#include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_track_b5.h"
 
 void trk_rot01(f32 sine, f32 cosine, f32 m[3][3]);
 void trk_rot12(f32 sine, f32 cosine, f32 m[3][3]);
 void trk_road_tube(const RoadSegV *segs, s32 count, u16 idx, const f32 position[3], f32 outPosition[3], f32 outMatrix[9], f32 threshold);
 
-/* trk_road_tube @ 0x800AD128 */
 void trk_road_tube(const RoadSegV *segs, s32 count, u16 idx, const f32 position[3], f32 outPosition[3], f32 outMatrix[9], f32 threshold)
 {
     const RoadSegV *r0;
@@ -119,27 +115,3 @@ void trk_road_tube(const RoadSegV *segs, s32 count, u16 idx, const f32 position[
         }
     }
 }
-
-PPRet pp_thunk_trk_road_tube(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    {
-        u32 hdr = chase_cam_target ? nat_map_n64(chase_cam_target) : 0;
-        s32 count = (s32)nt_get_u16(hdr);
-        u32 base = g_segs.table_addr;
-        RoadSegV *segs = nt_get_segs(base, count);
-        f32 pos[3], outPos[3], outMat[9];
-
-        nat_ld_f32v(a[2].v.i, pos, 3);
-        nat_ld_f32v(a[3].v.i, outPos, 3);
-        nat_ld_f32v(a[4].v.i, outMat, 9);
-        nat_foreign_add(base, (u32)count * 132u, segs, (u32)count * 132u, 0, 0, "segments");
-        trk_road_tube(segs, count, (u16)a[1].v.i, pos, outPos, outMat, a[5].v.f);
-        nat_foreign_remove(segs);
-        free(segs);
-        nat_st_f32v(a[3].v.i, outPos, 3);
-        nat_st_f32v(a[4].v.i, outMat, 9);
-    }
-    return r;
-}
-const PPPortInfo pp_info_trk_road_tube = { "trk_road_tube", 0x800AD128u, "iiiiif", 'v', 32, pp_thunk_trk_road_tube, 'g' };

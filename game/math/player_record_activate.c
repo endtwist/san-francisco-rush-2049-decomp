@@ -1,66 +1,40 @@
 /*
  * player_record_activate — activates a slot in the player table.
  *
- * `arg0` is the slot, `arg1` forces it. Without the force flag nothing happens unless
- * the slot's field at +1 is 5 and bit 0 of the per-slot word at 0x80156998 is set.
- * It then writes the slot number to byte +1 of the slot's record in the table at
- * 0x8014A118 (76-byte entries), copies words from the arrays at 0x80156978,
- * 0x80156998 and 0x80143A00 and two floats from 0x80156958 into the record, and
- * calls pp_player_state_set(slot, 1).
+ * `player` is the slot, `force` forces it. Without the force flag nothing happens
+ * unless the slot's port is 5 and bit 0 of its pad_edge_latched word is set. It then
+ * stores the slot number in the record's port, copies the player's input words (cur,
+ * edge, repeat) and the two stick values into the record, and calls
+ * pp_player_state_set(slot, 1).
  *
  * ROM: 0x800FD7E8 (244 bytes)
- * Native: the player table is players[4]; the per-player input words at 0x80156978 and the stick pairs at 0x80156958 are the whole tables of input/pad_homes.h; the slot byte at +1 is PlayerRec.port.
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "input/pad_homes.h"
-void pp_player_state_set(s32 player, s32 value);
 
+void pp_player_state_set(s32 player, s32 value);
 void pp_player_record_activate(u32 player, s32 force);
 
-/* The per-player input words (p1_cur at 0x80156978) and the stick pairs (0x80156958) are the whole tables of input/pad_homes.h. */
-static u32 player_cur_get(u32 player)
-{
-    return pad_p1_cur(player);
-}
-
-static void player_stick_get(u32 player, f32 *x, f32 *y)
-{
-    *x = pad_axis_h(player);
-    *y = pad_axis_v(player);
-}
-
-/* Fills the record of player `player` from the per-player input words and calls pp_player_state_set(player, 1); without `force` nothing happens unless the record's slot byte is 5 and bit 0 of its word in pad_edge_latched is set. */
 void pp_player_record_activate(u32 player, s32 force)
 {
     PlayerRec *record;
-    u32 *word;
-    f32 stick_x, stick_y;
+    u32 *edge_latched;
+
     if (player >= 4)
         pp_fault("player index out of range", player);
     record = &players[player];
-    word = &pad_edge_latched[player];
+    edge_latched = &pad_edge_latched[player];
     if (force == 0) {
         if (record->port != 5)
             return;
-        if (!(*word & 1))
+        if (!(*edge_latched & 1))
             return;
     }
     record->port = (u8)player;
-    record->cur = player_cur_get(player);
-    record->edge = *word;
+    record->cur = pad_p1_cur(player);
+    record->edge = *edge_latched;
     record->repeat = repeat[player].buttons;
-    player_stick_get(player, &stick_x, &stick_y);
-    record->sx = stick_x;
-    record->sy = stick_y;
+    record->sx = pad_axis_h(player);
+    record->sy = pad_axis_v(player);
     pp_player_state_set((s32)(player & 255), 1);
 }
-
-PPRet pp_thunk_player_record_activate(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_player_record_activate(a[0].v.i, (s32)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_player_record_activate = { "player_record_activate", 0x800FD7E8u, "ii", 'v', 32, pp_thunk_player_record_activate, 'g' };

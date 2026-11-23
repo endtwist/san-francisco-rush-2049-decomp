@@ -17,9 +17,7 @@
  * ROM: 0x800F7A98 (392 bytes)
  * dc-vary: 8014978C=05000000; 8014978C=06000000; 8014978C=0D000000; 8014978C=0E000000; 8014978C=11000000; 8014978C=12000000
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_idx.h"
 #include "native/nat_profile_blk.h"
 
@@ -38,7 +36,7 @@ static u32 coins_at(const ProfileSlot *slot, u32 off)
     return pb_get16(pb_at(pb_data(slot), off, 2));
 }
 
-/* track_coin_collected @ 0x800F7A98, for the player slot `index` (the callers pass the slot index) */
+/* , for the player slot `index` (the callers pass the slot index) */
 u32 track_coin_collected_of_player(s32 index, s32 bit)
 {
     const PlayerRec *player = &players[nat_idx(index, 4)];
@@ -67,11 +65,3 @@ u32 track_coin_collected_of_player(s32 index, s32 bit)
     }
     return 1;
 }
-
-PPRet pp_thunk_track_coin_collected(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = track_coin_collected_of_player((s32)a[0].v.i, (s32)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_track_coin_collected = { "track_coin_collected", 0x800F7A98u, "ii", 'i', 32, pp_thunk_track_coin_collected, 'g' };

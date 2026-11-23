@@ -1,17 +1,15 @@
 /*
  * res_models_mirror_apply — flips a slot's model winding to match the mirror flag.
  *
- * If the slot is loaded (byte +3) and its mode byte (+4) differs from the mirror
- * flag at 0x80140A04, it walks every model of the slot (88 bytes each, count
- * and pointer in the table at 0x801161F4) and, for the four parts of each model,
- * traverses the part's display list with the callback at 0x8008AD6C
- * (display_list_traverse), which swaps vertex indices of triangle commands. It
- * then stores the flag as the slot's mode byte.
+ * If the slot has object tables and its mode differs from the mirror flag, it walks every model of
+ * the slot (the loader's NlModel records, found through model_tabs[index]) and, for the four
+ * levels of each model, traverses the level's display list with display_list_traverse, which
+ * swaps vertex indices of triangle commands (dl_tri_winding_flip is the command handler; a level
+ * the loader left without a list but with a word in its slot passes that word's host mapping). It
+ * then stores the flag as the slot's mode. The debug hook is called first, as in the original.
  *
  * ROM: 0x800965BC (284 bytes)
- * Native: the slot is res_slots[index] (checked), the models are the loader's NlModel records (88-byte OBHD records, four levels each) found through model_tabs[index], whose address word stays an address value (nat_map_host); the display lists are walked by the native display_list_traverse with dl_tri_winding_flip as the command handler (a level the loader left without a list but with a word in its slot passes that word's host mapping); the debug hook (res_debug_hook @ 0x80096288) is called first, as in the original.
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
@@ -33,7 +31,6 @@ static u8 *level_list(const NlModel *m, int k)
     return m->level[k].raw_dl != 0 ? (u8 *)nat_map_host(m->level[k].raw_dl) : NULL;
 }
 
-/* When slot `index` is loaded and its mode byte differs from the mirror flag, runs the winding flip over the display list of every level of every model of the slot and stores the flag as the slot's mode. */
 void pp_res_models_mirror_apply(s32 index)
 {
     ResSlot *slot = &NAT_AT(res_slots, index);

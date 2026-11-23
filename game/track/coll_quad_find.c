@@ -14,10 +14,7 @@
  *
  * ROM: 0x800ACA9C (216 bytes)
  */
-#include "pp_rt.h"
-#include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_track_b5.h"
 
 
@@ -40,24 +37,3 @@ const QNode *coll_quad_find(const QNode *grid, s32 grid_count, const QNode *n, s
     }
     return trk_grid_descend(grid, n, x, y, out);
 }
-
-PPRet pp_thunk_coll_quad_find(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    {
-        /* the grid root word is read only when the call starts at the root or follows a sibling link; otherwise the call's own node is the first one gathered */
-        u32 base = g_grid_base != 0 ? g_grid_base : a[0].v.i;
-        s32 count = nt_grid_count();
-        QNode *grid = nt_get_grid(base, QGRID_MAX);          /* trk_grid_descend follows child indices over the whole table */
-        s16 quadrant = nt_get_s16(a[3].v.i);
-        const QNode *start = a[0].v.i != 0 ? &grid[nat_idx((s32)((a[0].v.i - base) / 20u), (u32)count)] : NULL;
-        const QNode *found = coll_quad_find(grid, count, start, (s16)a[1].v.i, (s16)a[2].v.i, &quadrant);
-
-        r.i = found ? base + 20u * (u32)(found - grid) : 0;
-        if (found)
-            nt_put_s16(a[3].v.i, quadrant);
-        free(grid);
-    }
-    return r;
-}
-const PPPortInfo pp_info_coll_quad_find = { "coll_quad_find", 0x800ACA9Cu, "iiii", 'i', 32, pp_thunk_coll_quad_find, 'g' };

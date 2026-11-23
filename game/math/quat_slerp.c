@@ -6,26 +6,22 @@
  * negated if it is negative (shortest path). Above a dot product of 0.98 it falls back
  * to a component-wise linear blend that wraps differences by +/-2; otherwise
  * it is the usual sin((1 - t) theta) / sin(theta) blend.
- * The file also holds a private copy of asin_acos_kernel (ROM 0x8009C3F8) and an
- * acos wrapper (ROM 0x800BFD68, asin_acos_kernel(x, 1)).
+ * The file also holds a private copy of asin_acos_kernel and the acos wrapper
+ * (asin_acos_kernel(x, 1)), which it inlines as asin_acos(dp, 1).
  *
  * ROM: 0x800BFD8C (852 bytes)  quat_slerp
  * ROM: 0x8009C3F8 (452 bytes)  asin_acos_kernel
  * ROM: 0x800BFD68 (36 bytes)  acos
- * Native: three float[4] through the thunk's buffers (nat_nb.h); sinf stays a registry call; the quarter-circle coefficients are asin_acos_coef[4] (index checked); the one-line wrapper select_screen_update (acos of the dot product) is inlined as asin_acos(dp, 1).
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_bounds.h"
-#include "native/nat.h"
-#include "native/nat_nb.h"
 
 float nat_rom_sinf(float x);
 float nat_rom_cosf(float x);
 
 void pp_quat_slerp(f32 frac, const f32 *q1, const f32 *q2, f32 *qr);
 
-/* asin_acos_kernel @ 0x8009C3F8 (its name is a rom_calls macro): flag 0 gives asin(x), flag 1 acos(x), from the polynomial approximation and the quarter-circle coefficients asin_acos_coef[0..3]. */
+/* flag 0 gives asin(x), flag 1 acos(x), from the polynomial approximation and the quarter-circle coefficients asin_acos_coef[0..3]. */
 static f32 asin_acos(f32 x, s32 flag)
 {
     f32 g;
@@ -113,14 +109,3 @@ void pp_quat_slerp(f32 frac, const f32 *q1, const f32 *q2, f32 *qr)
         }
     }
 }
-
-PPRet pp_thunk_quat_slerp(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    f32 *q1 = nb_load_f32(a[1].v.i, 4, NULL), *q2 = nb_load_f32(a[2].v.i, 4, NULL), *orig, *qr = nb_load_f32(a[3].v.i, 4, &orig);
-    pp_quat_slerp(a[0].v.f, q1, q2, qr);
-    nb_store_words(a[3].v.i, qr, orig, 4);
-    nb_free(q1); nb_free(q2); nb_free(qr); free(orig);
-    return r;
-}
-const PPPortInfo pp_info_quat_slerp = { "quat_slerp", 0x800BFD8Cu, "fiii", 'v', 32, pp_thunk_quat_slerp, 'g' };

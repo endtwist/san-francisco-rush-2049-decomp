@@ -15,10 +15,7 @@
  *
  * ROM: 0x800B9740 (408 bytes)
  */
-#include "pp_rt.h"
-#include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_track_b6.h"
 #include "native/nat_track_u6.h"
 
@@ -81,11 +78,3 @@ void track_bounds_compute(void)
     free(vertices);
     free(ranges);
 }
-
-PPRet pp_thunk_track_bounds_compute(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    track_bounds_compute();
-    return r;
-}
-const PPPortInfo pp_info_track_bounds_compute = { "track_bounds_compute", 0x800B9740u, "", 'v', 32, pp_thunk_track_bounds_compute, 'g' };

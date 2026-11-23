@@ -10,10 +10,7 @@
  *
  * ROM: 0x800B9284 (136 bytes)
  */
-#include "pp_rt.h"
-#include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_track_b6.h"
 
 static void spawn_list_step(const s16 *const lists[12]);
@@ -54,11 +51,3 @@ void track_point_list_advance(void)
     for (k = 0; k < 12; k++)
         free(lists[k]);
 }
-
-PPRet pp_thunk_track_point_list_advance(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    track_point_list_advance();
-    return r;
-}
-const PPPortInfo pp_info_track_point_list_advance = { "track_point_list_advance", 0x800B9284u, "", 'v', 32, pp_thunk_track_point_list_advance, 'g' };
