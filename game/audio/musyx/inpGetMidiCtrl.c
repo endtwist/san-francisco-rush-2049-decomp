@@ -1,8 +1,8 @@
 /*
  * inpGetMidiCtrl — MusyX input layer: reads a controller as a 14-bit value.
  *
- * Controllers live in 134-byte rows per channel: set `set` at 0x80050D00 +
- * set * 2144, or, for set 255, the per-voice FX table at 0x80055000.
+ * Controllers live in 134-byte rows per channel (midi_ctrl_channels): channel c of set `set`
+ * is row set * 16 + c, and for set 255 row 128 + c (the per-voice FX rows).
  * Controllers below 64 and the pairs 128/129 and 132/133 combine an MSB and
  * LSB byte (MSB << 7 | LSB); 64 to 69 are switches reading 0 or 0x3FFF; 96
  * to 101 always read 0; the rest are the 7-bit value shifted left by 7.

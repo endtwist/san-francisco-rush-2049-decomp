@@ -3,7 +3,7 @@
  *
  * Arguments: a section of cp_hdr (80-byte record: position x/z at +12/+20,
  * direction dx/dz at +24/+32, squared range at +36) and a route index. Returns
- * -1 if the route index is not below the count of map_net (0x801407F0). A route
+ * -1 if the route index is not below the count of map_net. A route
  * record (16 bytes) of type 2 yields 0 for section 0 and -1 otherwise. For
  * other routes it walks the route's 6-byte points: among the points within the
  * squared range of the section it takes the side of each (sign of the dot

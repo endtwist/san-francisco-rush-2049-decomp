@@ -2,16 +2,16 @@
  * effect_node_texture_anim_step — steps a texture-frame animation on an object.
  *
  * With mode 0 the object is released with effect_node_free(obj, 1). Otherwise
- * it returns while the s32 at 0x801170FC is non-zero. The frame time
- * (0x8002EB94) is subtracted from the object's timer (+16); when the timer runs
+ * it returns while walk_disable is non-zero. The frame time
+ * (tick_dt) is subtracted from the object's timer (+16); when the timer runs
  * out the frame (+4) advances and the timer is reloaded with 0.0625. When the
  * frame reaches the model's frame count (+90 of the model record), the object
- * kind's flags (table 0x80117530, stride 48, flags at +18) decide: bit 0x1000
+ * kind's flags (the object_models table, flags member) decide: bit 0x1000
  * releases the object, bit 0x2000 frees the scene node first and then releases
  * it, otherwise the frame wraps to 0. Finally, if the model's base frame plus
  * the current frame differs from its current frame field (+80), the texture id
- * from the table at 0x801427C0 is written into the entity record (0x8012E700 +
- * id * 68 + 20) and the field is updated.
+ * from the texframes table is written into the models record of the scene node id and the
+ * field is updated.
  *
  * ROM: 0x80094888 (332 bytes)
  */

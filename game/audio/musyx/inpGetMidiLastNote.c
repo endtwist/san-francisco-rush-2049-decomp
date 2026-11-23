@@ -1,7 +1,7 @@
 /*
  * inpGetMidiLastNote — MusyX input layer: returns the last note played on
- * (channel, set), from 0x80050C60 + set * 16 + channel, or from 0x80050CE0 +
- * channel when set is 255.
+ * (channel, set), from midi_last_note[set * 16 + channel], or from
+ * midi_last_note[128 + channel] when set is 255.
  *
  * ROM: 0x80020F98 (68 bytes)
  */
