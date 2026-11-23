@@ -2,8 +2,8 @@
  * hw_dma_list_reset — MusyX hardware layer: empties the PI request list for
  * the next frame.
  *
- * Sets the request count (0x80038028) to 0 and points the allocation cursor
- * (0x80038038) at the start of the list, with 0x8003803C holding the same
+ * Sets the request count (nrec) to 0 and points the allocation cursor
+ * (counter) at the start of the list, with handle holding the same
  * address rounded down to 16 bytes.
  *
  * ROM: 0x80011894 (44 bytes)

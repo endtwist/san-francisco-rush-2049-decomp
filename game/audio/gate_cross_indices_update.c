@@ -26,6 +26,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_track_b6.h"
+#include "native/nat_road_table.h"
 #include "native/nat_track_u6.h"
 
 s16 gate_road_cross_find(const RoadPointV *points, s32 count, s16 gate_index);
@@ -34,13 +35,23 @@ f32 race_road_length(s32 from, s32 to);
 
 void pp_gate_cross_indices_update(s16 mode);
 
-/* The crossing of gate `gate` on the main road (-1 if none): the road's points are gathered from the loaded road, as the registry thunk of the finder does. */
+/* The crossing of gate `gate` on the main road (-1 if none): the points of the road are the typed point block of the loaded track (route_pts, 816 points). */
 static s16 road_cross(s16 gate)
 {
     s32 count = (s32)map_net;
-    RoadPointV *pts = nt_get_points(route_pts ? nat_map_n64(route_pts) : 0, count);
-    s16 found = gate_road_cross_find(pts, count, gate);
+    const RoutePtsBlock *block = nat_route_pts();
+    RoadPointV *pts = (RoadPointV *)calloc((size_t)(count > 0 ? count : 1), sizeof *pts);
+    s16 found;
+    s32 i;
 
+    for (i = 0; block != NULL && i < count; i++) {
+        const RoadPoint *p = &block->pts[nat_idx(i, 816)];
+
+        pts[i].x = p->x;
+        pts[i].y = p->y;
+        pts[i].z = p->z;
+    }
+    found = gate_road_cross_find(pts, count, gate);
     free(pts);
     return found;
 }

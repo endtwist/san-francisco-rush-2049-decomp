@@ -1,7 +1,7 @@
 /*
  * inpSetMidiLastNote — MusyX input layer: stores the last note for (channel,
- * set) at 0x80050C60 + set * 16 + channel, or at 0x80050CE0 + channel when
- * set is 255.
+ * set) in midi_last_note[set * 16 + channel], or in midi_last_note[128 + channel]
+ * when set is 255.
  *
  * ROM: 0x80020F4C (76 bytes)
  */

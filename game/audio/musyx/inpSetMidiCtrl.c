@@ -1,7 +1,7 @@
 /*
  * inpSetMidiCtrl — MusyX input layer: stores a 7-bit controller value (value
  * & 127) for (controller, channel, set); set 255 selects the per-voice FX
- * table at 0x80055000, anything else the table at 0x80050D00.
+ * rows (128 + channel) of midi_ctrl_channels, anything else row set * 16 + channel.
  *
  * ROM: 0x80020610 (156 bytes)
  */
