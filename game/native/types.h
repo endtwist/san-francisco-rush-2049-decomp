@@ -6615,9 +6615,9 @@ struct data_registry_80042228_t {
     s32 fx_count;  /* N64 +0x0 */
 };
 
-/* arr_800385A8_t: 12 bytes native, 12 bytes N64 */
+/* arr_800385A8_t: 16 bytes native, 12 bytes N64 */
 struct arr_800385A8_t {
-    u32 records;  /* N64 +0x0 */
+    SampleRecord *records;  /* N64 +0x0 */
     u32 base;  /* N64 +0x4 */
     u16 count;  /* N64 +0x8 */
 };
@@ -6657,11 +6657,11 @@ struct arr_8003E228_t {
     u16 references;  /* N64 +0x6 */
 };
 
-/* arr_80042230_t: 8 bytes native, 8 bytes N64 */
+/* arr_80042230_t: 16 bytes native, 8 bytes N64 */
 struct arr_80042230_t {
     u16 id;  /* N64 +0x0 */
     u16 count;  /* N64 +0x2 */
-    u32 descriptors;  /* N64 +0x4 */
+    FxDescriptor *descriptors;  /* N64 +0x4 */
 };
 
 /* data_lookup_t: 24 bytes native, 76 bytes N64 */
@@ -7498,10 +7498,10 @@ struct text_t {
     s8 font;  /* N64 +0x620 */
 };
 
-/* results_menu_80114728_t: 8 bytes native, 6280 bytes N64 */
+/* results_menu_80114728_t: 16 bytes native, 6280 bytes N64 */
 struct results_menu_80114728_t {
     s8 shown;  /* N64 +0x0 */
-    u32 handle;  /* N64 +0x4 */
+    Blit *handle;  /* N64 +0x4 */
 };
 
 /* results_menu_t: 8 bytes native, 2420 bytes N64 */

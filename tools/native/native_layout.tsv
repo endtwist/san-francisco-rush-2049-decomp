@@ -13101,9 +13101,9 @@ member	data_registry_t	keymap_count	0x0	0	4	1	4	be	s32			N4b.tsv	16
 member	data_registry_t	layer_count	0x808	4	4	1	4	be	s32			N4b.tsv	16
 member	data_registry_t	macro_count	0x1410	8	4	1	4	be	s32			N4b.tsv	9
 member	data_registry_80042228_t	fx_count	0x0	0	4	1	4	be	s32			N4b.tsv	15
-member	arr_800385A8_t	records	0x0	0	4	1	4	be	u32			decomp struct field RegisteredSamples.records (port generator comment)	7
-member	arr_800385A8_t	base	0x4	4	4	1	4	be	u32			decomp struct field RegisteredSamples.base (port generator comment)	2
-member	arr_800385A8_t	count	0x8	8	2	1	2	be	u16			decomp struct field RegisteredSamples.count (port generator comment)	2
+member	arr_800385A8_t	records	0x0	0	4	1	4	be	ptr	SampleRecord		decomp struct field RegisteredSamples.records (port generator comment)	7
+member	arr_800385A8_t	base	0x4	8	4	1	4	be	u32			decomp struct field RegisteredSamples.base (port generator comment)	2
+member	arr_800385A8_t	count	0x8	12	2	1	2	be	u16			decomp struct field RegisteredSamples.count (port generator comment)	2
 member	arr_80038610_t	payload	0x0	0	4	1	4	be	u32			decomp struct field ResourceEntry.payload (port generator comment)	1
 member	arr_80038610_t	id	0x4	4	2	1	2	be	u16			decomp struct field ResourceEntry.id (port generator comment)	4
 member	arr_80038610_t	references	0x6	6	2	1	2	be	u16			decomp struct field ResourceEntry.references (port generator comment)	5
@@ -13121,7 +13121,7 @@ member	arr_8003E228_t	id	0x4	4	2	1	2	be	u16			decomp struct field ResourceEntry.
 member	arr_8003E228_t	references	0x6	6	2	1	2	be	u16			decomp struct field ResourceEntry.references (port generator comment)	3
 member	arr_80042230_t	id	0x0	0	2	1	2	be	u16			decomp struct field .id (port generator comment)	3
 member	arr_80042230_t	count	0x2	2	2	1	2	be	u16			decomp struct field .count (port generator comment)	2
-member	arr_80042230_t	descriptors	0x4	4	4	1	4	be	u32			decomp struct field .descriptors (port generator comment)	2
+member	arr_80042230_t	descriptors	0x4	8	4	1	4	be	ptr	FxDescriptor		decomp struct field .descriptors (port generator comment)	2
 member	data_lookup_t	macro_result	0x0	0	4	1	4	be	ptr	arr_8003E228_t		N4b.tsv	3
 member	data_lookup_t	curve_result	0x38	8	4	1	4	be	ptr	CurveEntry		N4b.tsv	3
 member	data_lookup_t	keymap_result	0x48	16	4	1	4	be	ptr	arr_8003C618_t		N4b.tsv	3
@@ -13550,7 +13550,7 @@ member	text_t	x	0x612	572	2	1	2	be	s16			N3.tsv	11
 member	text_t	y	0x61E	574	2	1	2	be	s16			N3.tsv	10
 member	text_t	font	0x620	576	1	1	1	be	s8			N3.tsv	32
 member	results_menu_80114728_t	shown	0x0	0	1	1	1	be	s8			N2.tsv	3
-member	results_menu_80114728_t	handle	0x4	4	4	1	4	be	u32			N2.tsv	4
+member	results_menu_80114728_t	handle	0x4	8	4	1	4	be	ptr	Blit		N2.tsv	4
 member	results_menu_t	mode	0x0	0	4	1	4	be	s32			N2.tsv	7
 member	results_menu_t	selected	0x970	4	4	1	4	be	s32			N3.tsv	19
 member	unk_80114744_t	unk_0	0x0	0	4	1	4	be	f32				3

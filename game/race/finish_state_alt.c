@@ -60,7 +60,7 @@ void pp_finish_state_alt(void)
                     break;
             }
         }
-        results_menu_80114728.handle = (u32)NewMultiBlit(0, 0, 0x80114700u, 1);
+        results_menu_80114728.handle = (Blit *)nat_map_host((u32)NewMultiBlit(0, 0, 0x80114700u, 1));
         results_menu_80114728.shown = 1;
     }
     blink_resurrecting_cars();

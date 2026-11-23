@@ -3930,3 +3930,10 @@ ptrglobal frame_dl_start GfxCmd
 # ---- rest3 lane L06 (camera): the camera list (anim_object_start, camera_list_clear, camera_scene_dir_get) holds the camera objects
 #   (AnimObj records of the level object pool) themselves
 ptrfield camera_list_8013C300_t 0 AnimObj
+# ---- rest4 lane L15 (audio and MusyX, part 1): address words that hold the address of a record the converted code reads as a typed pointer.
+#   results_menu_80114728.handle: the blit chain of the results menu (race/finish_state_alt.c stores it, audio/results_menu_close.c releases it)
+#   arr_80042230[i].descriptors: the FX descriptor array of a sound group (dataInsertFX stores it, dataGetFX searches it)
+#   arr_800385A8[i].records: the sample directory records of a sound group (dataInsertSDir stores it, dataGetSample searches it)
+ptrfield results_menu_80114728_t 4 Blit
+ptrfield arr_80042230_t 4 FxDescriptor
+ptrfield arr_800385A8_t 0 SampleRecord
