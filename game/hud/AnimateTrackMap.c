@@ -17,6 +17,7 @@
 #include "native/nat_idx.h"
 #include "native/nat_buf.h"
 #include "native/nat_track_b6.h"
+#include "native/nat_road_table.h"
 #include "native/types.h"
 #include "native/nat.h"
 
@@ -125,11 +126,12 @@ PPRet pp_thunk_AnimateTrackMap(const PPArg *a)
     u32 data = blt->info ? nat_peek_u32(nat_map_n64(blt->info) + 24) : 0;
     NatWin win;
     u8 *tex = nat_win_open(&win, data, (u32)(size > 0 && size <= 128 ? size * size / 2 : 1));
-    RoadPointV *rpts = nt_get_points(nat_map_n64(route_pts), ROUTE_PTS_N);
+    static const RoadPointV no_points[ROUTE_PTS_N];     /* the route block is not loaded: every point reads as zero */
+    const RoutePtsBlock *block = nat_route_pts();
+    const RoadPointV *rpts = block != NULL ? (const RoadPointV *)block->pts : no_points;
 
     r.i = (u32)pp_AnimateTrackMap(blt, tex, rpts);
     nat_win_close(&win);
-    free(rpts);
     return r;
 }
 const PPPortInfo pp_info_AnimateTrackMap = { "AnimateTrackMap", 0x80109468u, "i", 'i', 32, pp_thunk_AnimateTrackMap, 'g' };

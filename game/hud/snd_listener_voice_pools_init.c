@@ -8,6 +8,7 @@
  * ROM: 0x800C84FC (572 bytes)
  * Native: the four list heads are the model's snd_listener_free_list, snd_listener_list, voice_entity_free_list and voice_entity_active_list; the listener records
  * (60 bytes, heap_800C84FC_320) and the voice records (44 bytes, heap_800C84FC_2816) are heap objects made (nat_obj_new) over the block heap_alloc returns.
+ * The use-count lock (heap_block_use_count_adjust) names the heap block by its payload pointer (nat_map_host of the block address), not the record object made over it.
  * The listener records are chained with the native list routine (pp_list_insert_before: each goes before the current head). The voice list keeps its head,
  * tail and the records' prev link as u32 address words in the model (audio/voice_entity_alloc.c, voice_play_3d.c, snd_node_free.c read them), so its records
  * are chained here with the same steps the list routine takes on an empty doubly-linked list when each record goes before the head: the first becomes head
@@ -47,7 +48,7 @@ void pp_snd_listener_voice_pools_init(s32 numA, s32 numB, f32 arg2, f32 arg3, s3
         block = (u32)pp_heap_alloc(NULL, (s32)((u32)snd_buffers.listener_count * LISTENER_SIZE));
         listener = (heap_800C84FC_320 *)nat_obj_new(NAT_SID_heap_800C84FC_320, block);
         snd_buffers.listener = listener;
-        pp_heap_block_use_count_adjust(listener, 0);
+        pp_heap_block_use_count_adjust(nat_map_host(block), 0);
         for (i = 0; i < snd_buffers.listener_count; i++) {
             heap_800C84FC_320 *rec = i == 0 ? listener : (heap_800C84FC_320 *)nat_obj_new(NAT_SID_heap_800C84FC_320, block + (u32)i * LISTENER_SIZE);
 
@@ -59,7 +60,7 @@ void pp_snd_listener_voice_pools_init(s32 numA, s32 numB, f32 arg2, f32 arg3, s3
         block = (u32)pp_heap_alloc(NULL, (s32)((u32)snd_buffers.voice_manager_count * VOICE_SIZE));
         voice = (heap_800C84FC_2816 *)nat_obj_new(NAT_SID_heap_800C84FC_2816, block);
         snd_buffers.voice_manager = voice;
-        pp_heap_block_use_count_adjust(voice, 0);
+        pp_heap_block_use_count_adjust(nat_map_host(block), 0);
         for (i = 0; i < snd_buffers.voice_manager_count; i++) {
             heap_800C84FC_2816 *rec = i == 0 ? voice : (heap_800C84FC_2816 *)nat_obj_new(NAT_SID_heap_800C84FC_2816, block + (u32)i * VOICE_SIZE);
 
