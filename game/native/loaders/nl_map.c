@@ -58,7 +58,7 @@ int nl_map_add_array(NlAddrMap *m, u32 n64, u32 elem_n64, void *host, u32 elem_h
     return 0;
 }
 
-/* RDRAM is below 16 MB: the low 24 bits identify an address whether it is written 0x8xxxxxxx,
+/* The console memory is below 16 MB: the low 24 bits identify an address whether it is written 0x8xxxxxxx,
  * 0xAxxxxxxx or as the 24-bit form the display lists carry. */
 #define KEY(a) ((a) & 0x00FFFFFFu)
 

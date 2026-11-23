@@ -3,7 +3,7 @@
  *
  * nat_res_load takes a resource block from the native heap (the N64 address the game's allocator would give it), loads the
  * resource file into native structs with that base address, and registers every native array and byte run of the resource in
- * the address map as a foreign object at the N64 address it would have in RDRAM. From then on nat_map_host / nat_map_n64
+ * the address map as a foreign object at the N64 address it would have in the console memory. From then on nat_map_host / nat_map_n64
  * (and so the serializer's pointer members) resolve addresses into the resource, and the loader's own map (nl_res_map)
  * stays what it was. nat_res_release unregisters, frees the heap block and frees the resource.
  */

@@ -40,12 +40,3 @@ void pp_res_chunks_init(ResTab *table, u32 header)
         }
     }
 }
-
-PPRet pp_thunk_res_chunks_init(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pp_res_chunks_init(a[0].v.i ? (ResTab *)res_view(a[0].v.i, 3) : NULL, a[1].v.i);
-    nb_views_end();
-    return r;
-}
-const PPPortInfo pp_info_res_chunks_init = { "res_chunks_init", 0x80096C28u, "ii", 'v', 32, pp_thunk_res_chunks_init, 'g' };

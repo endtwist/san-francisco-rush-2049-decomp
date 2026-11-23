@@ -178,11 +178,3 @@ void pp_res_slot_fixup(s32 slot, s32 first)
         pp_res_models_mirror_apply(slot);
     }
 }
-
-PPRet pp_thunk_res_slot_fixup(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_res_slot_fixup((s32)a[0].v.i, (s32)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_res_slot_fixup = { "res_slot_fixup", 0x80096CA8u, "ii", 'v', 32, pp_thunk_res_slot_fixup, 'g' };

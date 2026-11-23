@@ -167,16 +167,43 @@ static const GcResEntry *res_of(u32 rom)
     return e;
 }
 
-long boot_res_load_by_rom(u32 rom, u32 dst, u32 maxlen)
+/* the manifest entry of the resource at `rom` and its decoded size, -1 when there is none or it is longer than a non-zero `maxlen` */
+static long res_entry_size(u32 rom, u32 maxlen, const GcResEntry **entry)
 {
     const GcResEntry *e = res_of(rom);
     if (!e) return -1;
     long sz = gc_res_file_size(e);
     if (sz < 0 || (maxlen && (u32)sz > maxlen)) return -1;
-    if (dst && put_res(e, 0, dst, (u32)sz) != 0) return -1;
+    *entry = e;
+    return sz;
+}
+
+static void res_loaded(const GcResEntry *e, u32 rom, long sz, u32 at)
+{
     ctx();
-    gc_cart_log("res", rom, (u32)sz, dst, e->file);
+    gc_cart_log("res", rom, (u32)sz, at, e->file);
     boot_stats.res_loads++;
+}
+
+/* The decoded resource whose cartridge offset is `rom`, into the host buffer `dst` (NULL: only its size is returned); its size, or -1. */
+long boot_res_load_by_rom(u32 rom, void *dst, u32 maxlen)
+{
+    const GcResEntry *e;
+    long sz = res_entry_size(rom, maxlen, &e);
+    if (sz < 0) return -1;
+    if (dst && gc_res_read(e, 0, dst, (u32)sz) != sz) return -1;
+    res_loaded(e, rom, sz, 0);
+    return sz;
+}
+
+/* The same into the game's memory at N64 address `dst` (0: only the size). The integer entry stays until the callers of the boot code hold typed buffers. */
+long boot_res_load_by_rom_n64(u32 rom, u32 dst, u32 maxlen)
+{
+    const GcResEntry *e;
+    long sz = res_entry_size(rom, maxlen, &e);
+    if (sz < 0) return -1;
+    if (dst && put_res(e, 0, dst, (u32)sz) != 0) return -1;
+    res_loaded(e, rom, sz, dst);
     return sz;
 }
 
@@ -188,14 +215,27 @@ long boot_res_consumed(u32 rom)
     return e && e->consumed ? (long)e->consumed : -1;
 }
 
-/* raw cartridge bytes [rom, rom+len) into the mirror at dst: 0 ok, -1 no
- * manifest entry covers the range, -3 the range is code (not shipped) */
-int boot_res_pi_read(u32 rom, u32 dst, u32 len)
+static int pi_read_logged(u32 rom, void *buf, u32 len, u32 at)
 {
+    int rc;
     ctx();
-    u8 *bounce = gc_mem_ops ? malloc(len ? len : 1) : NULL;      /* the native state's address view has no host pointer to hand the reader */
-    int rc = gc_res_cart_read(rom, bounce ? bounce : pp_p(dst, len), len);
+    rc = gc_res_cart_read(rom, buf, len);
+    gc_cart_log(rc == 0 ? "pi" : rc == -3 ? "pi-CODE" : "pi-MISSING", rom, len, at, rc == 0 ? "manifest" : "-");
+    return rc;
+}
+
+/* raw cartridge bytes [rom, rom+len) into the host buffer `dst`: 0 ok, -1 no manifest entry covers the range, -3 the range is code (not shipped) */
+int boot_res_pi_read(u32 rom, void *dst, u32 len)
+{
+    return pi_read_logged(rom, dst, len, 0);
+}
+
+/* The same into the game's memory at N64 address `dst`: the native state's address view has no host pointer to hand the reader, so the bytes are
+ * read into a buffer and written through gc_write (before the state is attached: into the mirror). */
+int boot_res_pi_read_n64(u32 rom, u32 dst, u32 len)
+{
+    u8 *bounce = gc_mem_ops ? malloc(len ? len : 1) : NULL;
+    int rc = pi_read_logged(rom, bounce ? (void *)bounce : (void *)pp_p(dst, len), len, dst);
     if (bounce) { if (rc == 0) gc_write(dst, bounce, len); free(bounce); }
-    gc_cart_log(rc == 0 ? "pi" : rc == -3 ? "pi-CODE" : "pi-MISSING", rom, len, dst, rc == 0 ? "manifest" : "-");
     return rc;
 }

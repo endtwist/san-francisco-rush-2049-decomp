@@ -1,12 +1,12 @@
 /*
  * res_ensure_active — makes sure a resource is loaded and active.
  *
- * If res_slot_find finds no slot holding the id, it calls res_request(id, 0,
- * 0, 0, 0) to load the resource and then res_slot_activate on the slot it
+ * If res_slot_find finds no slot holding the id, it requests the resource (bsp_resource_request(id, 0,
+ * 0, 0, 0)) to load the resource and then res_slot_activate on the slot it
  * returns. Nothing is cleared.
  *
  * ROM: 0x800C9334 (72 bytes)
- * Native: no state of its own; both slot calls and the request stay registry calls until their units are converted.
+ * Native: no state of its own; the slot find, the request and the slot activation are direct calls.
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -23,11 +23,3 @@ void pp_res_ensure_active(s32 id)
     if (pp_res_slot_find(id, (s8)-1) < 0)
         pp_res_slot_activate(bsp_resource_request((u32)id, 0, 0, 0, 0));
 }
-
-PPRet pp_thunk_res_ensure_active(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_res_ensure_active((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_res_ensure_active = { "res_ensure_active", 0x800C9334u, "i", 'v', 32, pp_thunk_res_ensure_active, 'g' };

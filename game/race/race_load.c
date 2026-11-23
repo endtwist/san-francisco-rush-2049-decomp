@@ -47,6 +47,7 @@ s32 pp_ghost_slot_bind(PakEntrySlot *h, s32 back, s32 select);
 void car_effect_pools_init(void);
 void effect_node_pool_init(void);
 void venue_ids_init_and_spawn(void);
+void road_tables_init(const u8 *road);   /* track/road_tables_init.c: the road resource of the venue (set above from the road slot) */
 void b_8038A8CC_scorch_reset(void);   /* battle/src/battle_core.c: clears the scorch-mark ring (image B) */
 
 void (*race_load_spin_hook)(void);
@@ -270,7 +271,7 @@ s32 race_load_venue(s32 idx, s32 async, s32 quiet)
         scene_boxes = entry->first;
     }
     pp_model_node_tree_create(venue_model_node(0), -1);
-    road_tables_init();
+    road_tables_init((const u8 *)unk_801526D8.unk_4);
     effect_node_pool_init();
     venue_ids_init_and_spawn();
     if ((gstate & 0x100u) == 0 && quiet == 0)

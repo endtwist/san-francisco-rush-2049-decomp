@@ -3,7 +3,7 @@
  *
  * The native loaders turn a decoded ROM resource (the res/NNN_*.bin files the web build ships) into
  * ordinary C structs with real pointers, and register the N64 address every object had in the original
- * game's RDRAM in an address map. Nothing here reads or writes an emulated memory image.
+ * game's memory in an address map. Nothing here reads or writes an emulated memory image.
  *
  * Rules (plans/refactor.md "Stay N64-portable"):
  *  - the resource files are big-endian; every field is converted when it is read (nl_be*), never by
@@ -52,7 +52,7 @@ static inline void nl_putf32(u8 *p, f32 f)
 
 /* ---- the address map ---------------------------------------------------------------------------- */
 /*
- * One entry per native object (a blob, a typed array) that had an address in the original RDRAM.
+ * One entry per native object (a blob, a typed array) that had an address in the original console memory.
  * `n64` is where the original game had it; `host` is where it is now. A pointer is converted to the
  * N64 address by nl_map_n64() (for serialization, hashing, the renderer's display-list words) and an
  * N64 address back to a pointer by nl_map_host(). Addresses are matched on their low 24 bits plus
@@ -125,7 +125,7 @@ size_t        nl_res_file_size(const NlRes *r);
 /* the N64 address the native object `p` of this resource had (0: not an object of it) */
 u32           nl_res_n64(const NlRes *r, const void *p);
 /*
- * The bytes the original loader leaves in RDRAM at [base, base + size): serialize the native structs
+ * The bytes the original loader leaves in memory at [base, base + size): serialize the native structs
  * back, converting every pointer to its N64 address. Returns the byte count, 0 on a too-small buffer.
  */
 size_t        nl_res_serialize(const NlRes *r, u8 *out, size_t cap);
