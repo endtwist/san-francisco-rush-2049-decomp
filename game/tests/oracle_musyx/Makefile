@@ -12,13 +12,14 @@ TMPBASE := $(patsubst %/,%,$(if $(TMPDIR),$(TMPDIR),/tmp))
 GCB     := $(if $(GC_BUILD_DIR),$(GC_BUILD_DIR),$(TMPBASE)/game-build)
 BUILD   ?= $(GCB)/wave2-musyx/test
 CC      ?= cc
-PP_CFLAGS := -O2 -std=gnu11 -fwrapv -ffp-contract=off -fno-strict-aliasing -w -I$(RT) -I$(GC)/core -I$(GC)
+PP_CFLAGS := -O2 -std=gnu11 -fwrapv -ffp-contract=off -fno-strict-aliasing -w -I$(RT) -I$(RT)/test -I$(GC)/core -I$(GC)
 HOST_CFLAGS := -O2 -std=c11 -ffp-contract=off -w -I$(RT) -I$(GC)/core -I$(GC)
 # W2_SRCS: tree-relative (the batch's ports live in their subsystem directories; )
 include $(HERE)/sources.mk
 OBJS := $(patsubst %.c,$(BUILD)/obj/%.o,$(W2_SRCS))
 VAL  := $(BUILD)/obj/rt/oracle_w2.o $(BUILD)/rt/mipsi.o $(BUILD)/rt/pp_registry.o $(BUILD)/rt/pp_fallback_rom.o \
-        $(BUILD)/core/core.o $(BUILD)/core/os_shim.o $(BUILD)/obj/rt/hand_stub.o
+        $(BUILD)/core/core.o $(BUILD)/obj/rt/hand_stub.o
+include $(GC)/tests/oracle_prodlibs.mk
 .PHONY: oracle lib clean
 oracle: $(BUILD)/oracle
 lib: $(BUILD)/libgamecore_w2_musyx.a
@@ -31,11 +32,15 @@ $(BUILD)/obj/rt/%.o: $(HERE)/rt/%.c $(RT)/pp_rt.h
 $(BUILD)/rt/%.o: $(RT)/%.c $(RT)/pp_rt.h
 	@mkdir -p $(dir $@)
 	@$(CC) $(PP_CFLAGS) -c $< -o $@
+# the validation-only pieces (ROM fallback in the interpreter, the interpreter) are under runtime/test
+$(BUILD)/rt/%.o: $(RT)/test/%.c $(RT)/pp_rt.h
+	@mkdir -p $(dir $@)
+	@$(CC) $(PP_CFLAGS) -c $< -o $@
 $(BUILD)/core/%.o: $(GC)/core/%.c
 	@mkdir -p $(dir $@)
 	@$(CC) $(HOST_CFLAGS) -c $< -o $@
-$(BUILD)/oracle: $(OBJS) $(VAL)
-	@$(CC) -o $@ $(OBJS) $(VAL) -lz -lm && echo "linked $@ ($(words $(OBJS)) objects)"
+$(BUILD)/oracle: $(OBJS) $(VAL) | prod-libs
+	@$(CC) -o $@ $(OBJS) $(VAL) $(PROD_LINK) && echo "linked $@ ($(words $(OBJS)) objects)"
 $(BUILD)/libgamecore_w2_musyx.a: $(OBJS)
 	@rm -f $@ && ar rcs $@ $(OBJS) && echo "built $@"
 clean:

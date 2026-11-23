@@ -22,7 +22,7 @@ ents, extra = [], []
 for s in srcs:
     if s == 'registry.c':
         continue
-    p = os.path.join(MX, s)
+    p = os.path.join(ROOT, 'game', s)   # sources.mk names the files relative to game/ (the ports live in their subsystem directories)
     m = re.search(r'const PPPortInfo (pp_info_\w+) = \{ "(\w+)", (0x[0-9A-Fa-f]+)u?, "([a-z]*)", \'(\w)\'', open(p).read())
     if not m:
         continue

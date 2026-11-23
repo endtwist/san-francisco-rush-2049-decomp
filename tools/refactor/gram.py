@@ -106,6 +106,12 @@ def run_session(binp, res, args, out, extra=(), timeout=1800):
     return r.returncode, end
 
 
+def run_ending(rc, end):
+    """how a runner ended: its exit status (a negative status is the signal that killed it) and the end line it printed"""
+    how = 'exited with status %d' % rc if rc >= 0 else 'was killed by signal %d' % -rc
+    return '%s (%s)' % (how, end or 'no SUMMARY / DIED / TIMEOUT line')
+
+
 def read_hashes(p):
     try:
         return [l.split() for l in open(p) if l.strip()]
@@ -291,9 +297,13 @@ def gate2(a, work, t0, base, head):
         ha, hb = read_hashes(pa + '.h'), read_hashes(pb + '.h')
         nat = ''
         if a.native_head:
-            m = [l for l in open(pb + '.log') if l.startswith('NATIVE-IMAGE')]
+            lines = open(pb + '.log').readlines()
+            m = [l for l in lines if l.startswith('NATIVE-IMAGE')]
             if not m:
-                return (name, 'FAIL', len(ha), 'no NATIVE-IMAGE line: the head runner was built without game/native', [], time.time() - ts)
+                # the head runner wrote no hash line of the serializer image: report how it ended (exit status, the end line, the last STATE line)
+                last = [l.strip() for l in lines if l.startswith('STATE')]
+                return (name, 'FAIL', len(ha), 'no NATIVE-IMAGE line: the head runner %s; last STATE line: %s; the hash file holds %d fields' % (
+                    run_ending(rb, eb), last[-1] if last else 'none', len(hb)), [], time.time() - ts)
             nat = ' [%s]' % m[-1].strip().split(' ', 2)[2]
             if ' mismatches=0 ' not in m[-1]:
                 return (name, 'FAIL', len(ha), 'the serializer image differs from the direct image: %s' % m[-1].strip(), [], time.time() - ts)

@@ -9,6 +9,8 @@
 #define TOOLS_AUDIO_SFD_RAM_H
 
 #include <string.h>
+#include "pp_rt.h"
+#include "../../game/native/types.h"   /* AudioBlock, AudioCmd, AudioLoop */
 #include "../../game/audio/mixer.h"
 
 static const u8 *sfd_ram_image;

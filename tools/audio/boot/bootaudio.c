@@ -110,11 +110,12 @@ static void on_pad(void *user, int ch, u16 *b, s8 *x, s8 *y, int *present)
         *b = up ? 0 : g_steps[i].buttons; *x = g_steps[i].x; *y = g_steps[i].y;
     }
 }
+void *nat_map_host(u32 n64);
 static void on_sp(void *user, u32 task, u32 type)
 {
     (void)user;
     if (type != 2) return;
-    s32 n = gc_audio_sp_task_start(task);
+    s32 n = gc_audio_sp_task_start((const struct OSScTask *)nat_map_host(task));   /* the OSScTask the state's address map gives for the task address */
     g_aud_tasks++;
     if (n > 0) g_aud_frames += (u32)n;
 }

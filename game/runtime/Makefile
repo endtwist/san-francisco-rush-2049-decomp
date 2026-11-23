@@ -117,6 +117,10 @@ NATIVE_LIB_SRCS := native/nat_libc.c native/nat_libm.c native/nat_gu.c native/na
 NATIVE_DEPS += $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(addprefix $(GC)/,$(NATIVE_LIB_SRCS)))
 NATIVE_LIB_DEPS += $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(addprefix $(GC)/,$(NATIVE_LIB_SRCS)))
 HOST_OBJS := $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(HAND_SRCS) $(CORE_SRCS))
+# the wave-1 oracle program: the ports are native functions, so it links the production libraries behind its own objects (the platform kernel of
+# libgamecore_ported.a replaces the reference kernel os_shim.c; the host core without it, with the PI map)
+ORACLE_HOST_OBJS := $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(HAND_SRCS) $(GC)/core/core.c $(GC)/core/pi_map.c)
+GCLIB := $(GCB)/lib/libgamecore.a
 
 # the production link of the stand-alone programs (regcheck, prodcheck, stubscan, shimcheck): what tools/playable/run links with the library:
 # the boot spine (hand-written, libgamecore.a), the host core without the reference kernel (os_shim.c), and the platform kernel
@@ -191,12 +195,16 @@ $(BUILD)/host/%.o: $(GC)/%.c
 
 oracle: $(BUILD)/oracle
 # + the host shims (pp_shim_lookup: hand adapters that dispatch through them)
-$(BUILD)/oracle: $(PORT_OBJS) $(VAL_OBJS) $(HOST_OBJS) $(SHIM_OBJS) $(SHIM_DEPS)
-	@$(CC) -o $@ $(PORT_OBJS) $(VAL_OBJS) $(HOST_OBJS) $(SHIM_OBJS) $(SHIM_DEPS) -lz -lm && echo "linked $@"
+$(BUILD)/oracle: $(PORT_OBJS) $(VAL_OBJS) $(ORACLE_HOST_OBJS) $(SHIM_OBJS) $(SHIM_DEPS) $(LIB) $(GCLIB)
+	@$(CC) -o $@ $(PORT_OBJS) $(VAL_OBJS) $(ORACLE_HOST_OBJS) $(SHIM_OBJS) $(SHIM_DEPS) $(LIB) $(GCLIB) -lz -lm -lpthread && echo "linked $@"
+# the hand-written subsystems (the boot layer the ports name): libgamecore.a, linked after the ported library
+$(GCLIB): FORCE
+	@$(MAKE) -s -C $(GC) lib BUILD=$(GCB)/lib >/dev/null
+FORCE:
 
 # link inputs of the oracle (tools/port/mutgate.py relinks mutants from these)
 list-oracle-link:
-	@for f in $(PORT_OBJS) $(VAL_OBJS) $(HOST_OBJS) $(SHIM_OBJS) $(SHIM_DEPS); do echo "$$f"; done
+	@for f in $(PORT_OBJS) $(VAL_OBJS) $(ORACLE_HOST_OBJS) $(SHIM_OBJS) $(SHIM_DEPS) $(LIB) $(GCLIB); do echo "$$f"; done
 
 survey: $(BUILD)/survey
 $(BUILD)/survey: $(ROOT)/test/survey.c $(ROOT)/test/mipsi.c

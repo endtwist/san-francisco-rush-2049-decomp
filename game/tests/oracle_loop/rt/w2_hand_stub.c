@@ -1,5 +1,3 @@
-/* game/tests/oracle_loop/rt/w2_hand_stub.c — the wave2/loop oracle has no hand
- * ports to cross-check (none of the batch's functions has a validated hand
- * port), so pp_hand_install() is a no-op and pp_hand_table stays NULL. */
+/* game/tests/oracle_loop/rt/w2_hand_stub.c — the wave2/loop oracle has no hand ports of its own to cross-check. pp_hand_install() is the one of the
+ * production library (runtime/hand_adapters.c, linked from libgamecore_ported.a with the boot layer the ports name), no longer a no-op defined here. */
 #include "pp_rt.h"
-void pp_hand_install(void) {}
