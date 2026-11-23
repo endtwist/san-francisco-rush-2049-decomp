@@ -5,11 +5,10 @@
  * op 0 it hides the scene object and clears the callback and object id.
  * Otherwise, while the car's model state (s16 +0x3F8) is nonzero it shows the
  * object, plays sound 61 for the car (kept in model +0x3FC), and scales the
- * object up in six steps (index 0..6, one step per timer interval from
- * 0x801239F4); when the state returns to zero it steps back down to nothing,
+ * object up in six steps (index 0..6, one step per timer interval); when the state returns to zero it steps back down to nothing,
  * frees the sound and clears the flags. While active it also poses the object
- * from the car's pose angle and, in a one-player game (s16 0x8014A108 == 1),
- * calls entity_spawn_init 0x8008EA10 for the car. Visibility and translucency
+ * from the car's pose angle and, in a one-player game (num_humans == 1),
+ * spawns the crash effect for the car. Visibility and translucency
  * follow the car flags (0x10 hides, 0x08 makes translucent).
  *
  * ROM: 0x800924F4 (1676 bytes)
@@ -49,7 +48,7 @@ void mat3_rotate_x(f32 angle, f32 (*uv)[3]);
 #define FLAG_ACTIVE    0x1000u
 #define STEPS 6
 
-static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };   /* the ROM's 3x3 identity at 0x8011418C */
+static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };   /* the 3x3 identity matrix */
 
 /* The original's frame: the scale vector (+0) and the object's matrix (+12). */
 typedef struct Frame {

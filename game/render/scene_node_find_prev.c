@@ -1,8 +1,7 @@
 /*
  * scene_node_find_prev — finds the scene node whose next sibling is a given node.
  *
- * Scans the live scene nodes (68-byte records at 0x8012E700, count at
- * 0x80156990) for one whose sibling field (+24) equals the argument. Returns
+ * Scans the live scene nodes (the scene-node pool, up to its count) for one whose sibling field (+24) equals the argument. Returns
  * its index, or -1 when there is none.
  *
  * ROM: 0x8008FFD0 (92 bytes)

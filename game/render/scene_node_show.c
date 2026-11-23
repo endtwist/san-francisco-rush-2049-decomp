@@ -2,7 +2,7 @@
  * scene_node_show — clears the hidden bits of a scene node, and optionally of its children and siblings.
  *
  * Clears the hidden bits of a scene node; the counterpart of scene_node_hide.
- * Node `a`, mode and mask `v`; the bits cleared are `(v << 8) | 0x80000000`:
+ * Node `a`, mode and mask `v`; the bits cleared are `(v << 8) | bit 31`:
  *   mode 0  this node only;
  *   mode 1  this node and its child chain (the children are walked with mode 2);
  *   mode 2  this node, its children and then its siblings, until the chain ends.
@@ -23,7 +23,7 @@ void scene_node_show(s32 node, s32 mode, u32 views);
  * the second test, which would keep bit 31 and set the view bits, can never be reached.) */
 void scene_node_show(s32 node, s32 mode, u32 views)
 {
-    u32 clear = (views << 8) | 0x80000000u;
+    u32 clear = (views << 8) | SCENE_NODE_HIDDEN;
 
     switch (mode) {
     case 0:

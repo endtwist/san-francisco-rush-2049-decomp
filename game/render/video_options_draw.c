@@ -28,7 +28,7 @@ void mat3_tilt_x(f32 angle, f32 (*uv)[3]);
 void mat3_turn_z(f32 angle, f32 (*uv)[3]);
 void pp_scene_node_tex_set(s16 node_index, NlTexture *value, s32 word);   /* the typed form of the contract (render/scene_node_tex_set.c) */
 
-static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };   /* the 3x3 identity the ROM keeps at 0x8011418C */
+static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };   /* the 3x3 identity matrix */
 #define PI_F 3.1415927f
 #define HALF_PI_F 1.5707964f
 #define TWO_PI_F 6.2831855f

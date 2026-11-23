@@ -1,7 +1,7 @@
 /*
  * car_vis_flag_clear — clears one visibility flag of a car.
  *
- * Works on the word at 0x801392D8 + 4 * car: with arg1 nonzero it clears bit
+ * Works on the flag word of the car (carflags[car]): with arg1 nonzero it clears bit
  * 0x8000, otherwise bit 0x4000.
  *
  * ROM: 0x80092484 (112 bytes)

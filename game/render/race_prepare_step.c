@@ -1,14 +1,14 @@
 /*
  * race_prepare_step — race start step: sets up the race and starts the countdown.
  *
- * Called with arg1 != 0 it only clears the latch 0x801146F4 and returns 0.
+ * Called with arg1 != 0 it only clears the start latch and returns 0.
  * On the first call (latch clear) it begins state init and, when debug_flags
  * bit 25 marks a restart, resets each player's race records, rebuilds the two
- * order tables (0x801527D8 and 0x80152808), resets view tables and the race
+ * order tables (rr_list and ai_list), resets view tables and the race
  * cars, calls race_hud_and_hint_update and returns 1. Otherwise it resets the
  * viewport, HUD and lap state, then sets one full-screen view per player
  * (split_views_setup_2p_narrow, 1 view in mode 2), loads the track state through
- * 0x800BB9B0 (returns 0 while it is not ready), sets fog per view, resets the
+ * race_load_venue (returns 0 while it is not ready), sets fog per view, resets the
  * cars, music and HUD, and for modes 6 and 4 clears the extra battle and
  * stunt state. Returns 1 when the step completed. The name is wrong: it
  * flushes no display list.
@@ -34,15 +34,6 @@
 #include "race/native_bound.h"
 #include "native/profile_types.h"
 #include "native/nat_thunk.h"
-#include "rom_calls.h"
-#undef race_car_reset            /* the converted function, called directly */
-#undef race_slot_configs_assign
-#undef view_float_tables_reset
-#undef viewport_fullscreen_set
-#undef hud_obj_pool_init
-#undef race_lap_state_reset
-#undef split_views_setup_2p_narrow
-#undef view_fog_update
 
 SndCmdSlot * pp_snd_cmd_alloc(void);
 void pp_init_state_begin(const ProfileOwner *owner);
@@ -72,12 +63,12 @@ void controller_and_player_input_clear(void);
 void pp_snd_listeners_init(void);
 
 #define current_player unk_801543D4  /* the player whose profile the race options are written to (4 and above: none) */
-#define LATCH unk_801146F4         /* 0x801146F4: the first call of the step has run */
+#define LATCH unk_801146F4         /* the first call of the step has run */
 #define FIELD_OF_VIEW unk_80154188.unk_0_f32
 #define RESTART 0x02000000u        /* gstate bit 25: first frame of a restart */
 #define DEMO 8u                    /* gstate bit 3 */
 
-/* 0x80152768 is a s16 count in the game, the model keeps the word as s32: the s16 is its upper half (big-endian word). */
+/* rr_count is a s16 count in the game, the model keeps the word as s32: the s16 is its upper half (big-endian word). */
 static s16 hi16_get(s32 word)
 {
     return (s16)((u32)word >> 16);
