@@ -22,7 +22,7 @@ EffectNode * effect_node_alloc(void);
 void mat3_copy(const f32 *src, f32 *dst);
 void pp_car_explosion_spawn(s16 car);
 
-static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };   /* the 3x3 identity the ROM keeps at 0x8011418C */
+static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };
 void pp_blast_effect_spawn(const void *src, s32 attach, f32 level, s32 cue);
 
 /* the early exit of the original: with the flag byte clear and a track index of 0-5 only the car explosion is spawned, and then only the first halfword of the source is read */

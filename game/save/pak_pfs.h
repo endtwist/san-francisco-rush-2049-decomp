@@ -15,13 +15,6 @@
 #include "native/types.h"
 #include "boot/boot_pfs.h"
 
-/* rom_calls.h names the library's functions as registry calls (N64 addresses); here the names are the typed functions */
-#undef osPfsInitPak
-#undef osPfsReadWriteFile
-#undef osPfsRepairId
-#undef osMotorInit
-#undef __osMotorAccess
-
 static inline void pak_pfs_load(OSPfs *pfs, const PakState *p)
 {
     pfs->status = p->pfs_status;

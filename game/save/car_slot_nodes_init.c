@@ -15,13 +15,11 @@ s32 scene_node_create_owned(s32 id, s16 layer, s16 parent, s32 flags, s16 row, s
 
 void pp_car_slot_nodes_init(s16 arg0);
 
-/* The slot record is car_part_slots[slot] (root node id, three node handles, the hidden node) and the car is game_car[slot]. The callback stored
- * in the car is the ROM code address 0x80093B20 (a callback id until the callee is converted). A slot outside the six is a fault (NAT_AT). */
 void pp_car_slot_nodes_init(s16 arg0)
 {
     CarPartSlot *slot = &NAT_AT(car_part_slots, arg0);
     CarData *car = &NAT_AT(game_car, arg0);
-    CarSlot *node = &car_slot_table(arg0)[14];     /* slot 14 of the car's 24-byte slot table at +272: callback +628, handle +614, index +616 */
+    CarSlot *node = &car_slot_table(arg0)[14];     /* entry 14 of the car's slot table */
 
     node->cb = pp_car_draw_cb;
     node->handle = (s16)slot->model_nodes[0];
