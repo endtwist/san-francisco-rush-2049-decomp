@@ -4095,3 +4095,62 @@ root bomb_slots 0x80151528 BombSlots 4 fixed
 #   the pickup slot array (heap block of PickTab.slots): up to 16 slots of 8 bytes
 struct PickSlots 128 heap
   slot 0 PickSlot[16]
+#   the resource handles and sprite ids the battle mode registers when it starts (battle_init): the ten effect scene ids (bomb body = 5, bomb light = 6) from the names
+#   WPR_CASEINGG1 .. WPR_SONCG1, the seven HUD effect scene ids (5 = the shield bubble), the five bomb cap sprites (four teams, then the neutral cap) and the five
+#   shield ripple sprites, and the sprite of the wall decal
+array fx_res 0x80399B18 u32 10 fixed
+array hud_res 0x80399B40 u32 7 fixed
+array team_frame 0x80399AF8 s16 5 fixed
+array icon_frame 0x80399B08 s16 5 fixed
+global wall_decal_sprite 0x80394F88 u16
+# ---- rest4 lane L08, the battle HUD (image B)
+#   HudIcon (52 bytes a viewport): a 3-D icon the battle HUD shows in a viewport (weapon icons from 0x80395C00, status icons from 0x80395CD0): the kind it shows (-1 / 8 /
+#   0: none), the scene node handle (-1: none) and the node's transform, whose position is the point the icon is drawn at (CoinIcon, 52 bytes, is the team coin of the viewport)
+struct HudIcon 52
+  kind   0 s16
+  handle 2 s16
+  xf     4 Xform
+root battle_weapon_icon 0x80395C00 HudIcon 4 fixed
+root battle_status_icon 0x80395CD0 HudIcon 4 fixed
+root battle_team_coin 0x80395DA0 CoinIcon 4 fixed
+#   StuntIcon (72 bytes, ten a player from 0x803950C0, 720 bytes a player): a stunt icon flying in: kind (the trick, 11: free slot), scene node handle, transform, alpha,
+#   the screen point it is at, the screen point it moves to (goal) and the one it started from (origin): pos = origin + (goal - origin) * (time / 0.5); time counts 0.5 down to 0
+struct StuntIcon 72
+  kind   0 s16
+  handle 2 s16
+  xf     4 Xform
+  alpha  52 f32
+  pos    56 s16[2]
+  goal   60 s16[2]
+  origin 64 s16[2]
+  time   68 f32
+struct StuntIconRing 720
+  icon 0 StuntIcon[10]
+root stunt_icon_ring 0x803950C0 StuntIconRing 3 fixed
+#   the health bar of a player (24 bytes from 0x80395060, +20: the colour pair its bar is drawn with) and the colour pairs (bright and dark, red green blue) a player's bar takes
+struct HealthColor 8
+  bright 0 u8[3]
+  dark   4 u8[3]
+root health_color 0x80394280 HealthColor 8 fixed
+struct HealthBar 24
+  color 20 ptr HealthColor
+root health_bar 0x80395060 HealthBar 4 fixed
+#   the score events of the battle (four slots of 24 bytes from 0x80395E70, the slot to fill next at 0x80395ED0), the handle of the HUD script's sound (0x80395ED4) and the countdowns of the
+#   four players' stunt bonus banners
+count battle_ovl_hit_event 4
+global hit_event_next 0x80395ED0 s8
+global hud_loop_sound 0x80395ED4 u32
+array stunt_bonus_timer 0x80395ED8 s32 4 fixed
+#   screen positions of the HUD for 1 to 4 viewports (a row each; the player's own point inside the row): scores, health bars, the stunt box and the stunt text of a player
+root battle_score_pos 0x803940D0 HudAnchorRow 4 fixed
+root battle_health_pos 0x80394150 HudAnchorRow 4 fixed
+root stunt_box_pos 0x80393F50 HudAnchorRow 4 fixed
+root stunt_text_pos 0x80393FD0 HudAnchorRow 4 fixed
+#   16-byte rows of four (x, y) halfword pairs: where the ammo counter and the weapon icon go (0x803941D0) and the status icon (0x80394210), by viewport count
+struct PosRow16 16
+  x 0 s16[4:4]
+  y 2 s16[4:4]
+root ammo_pos 0x803941D0 PosRow16 4 fixed
+root status_icon_pos 0x80394210 PosRow16 4 fixed
+#   the bit of each viewport in the view mask of a scene node (scene_node_show / hide)
+array view_mask 0x80393B74 u32 4 fixed
