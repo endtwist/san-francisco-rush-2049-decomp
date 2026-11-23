@@ -141,7 +141,6 @@ void boot_overlay_add(const PPPortInfo *p, int image);
 #include <stdio.h>
 int boot_list_ports(FILE *f);
 void boot_overlay_add_from(const PPPortInfo *p, int image, const char *src);
-void boot_frontend_install(void);    /* boot_frontend.c: image-A ports */
 
 /* ---- resources (boot_res.c) ----------------------------------------------- */
 int  boot_res_open(const char *dir);         /* 0 ok */

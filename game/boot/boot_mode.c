@@ -56,7 +56,6 @@ void scene_node_release_one(s16 index);
 void mat3_scale(const f32 (*src)[3], f32 (*dst)[3], f32 scale);
 void mat3_tilt_x(f32 angle, f32 (*uv)[3]);
 void mat3_turn_z(f32 angle, f32 (*uv)[3]);
-void mat3_copy(const f32 *src, f32 *dst);
 void RemoveBlit(Blit *blit);
 s32 pp_unl_any_track(s32 idx);
 u8 pp_profile_mode_get(ProfileRef *profile);
@@ -258,7 +257,7 @@ void fe_mode_animate(void)
             f0 = bar->highlight;
             if (f2 < f0) bar->highlight = f0 - f2;
         }
-        mat3_copy(identity, bar->xf.m);
+        matrix_identity(bar);
         bar->xf.pos_x = fe_ovl_803B4638.mode_select_x0 - 80.0f;
         {
             f32 d = mode_select_depth;
@@ -386,13 +385,3 @@ void fe_mode_screen(void)
     }
     mode_confirm = 0;
 }
-
-#define RET0 PPRet r; memset(&r, 0, sizeof r)
-static PPRet t_screen(const PPArg *a) { RET0; (void)a; fe_mode_screen(); return r; }
-static PPRet t_setup(const PPArg *a) { RET0; (void)a; fe_mode_setup(); return r; }
-static PPRet t_anim(const PPArg *a) { RET0; (void)a; fe_mode_animate(); return r; }
-static PPRet t_en(const PPArg *a) { RET0; r.i = (u32)fe_mode_enabled((s32)a[0].v.i); return r; }
-const PPPortInfo fe_80399D10 = { "fe_mode_screen", 0x80399D10u, "", 'v', 32, t_screen, 'h' };
-const PPPortInfo fe_803998C0 = { "fe_mode_setup", 0x803998C0u, "", 'v', 32, t_setup, 'h' };
-const PPPortInfo fe_803993EC = { "fe_mode_animate", 0x803993ECu, "", 'v', 32, t_anim, 'h' };
-const PPPortInfo fe_80399394 = { "fe_mode_enabled", 0x80399394u, "i", 'i', 32, t_en, 'h' };

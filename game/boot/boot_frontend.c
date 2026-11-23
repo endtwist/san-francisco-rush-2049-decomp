@@ -4,12 +4,11 @@
  * Image A is the front-end code overlay (ROM pointer at 0x8002B020, loaded at
  * 0x8038A400). The functions here are hand-ported from the ROM in the order the boot
  * reaches them: fe_startup_screen (front-end state 2, the start-up screen), fe_pak_check_screen
- * (state 0x40000000, the title) with its "press start" text callback, fe_after_title
+ * (state 0x40000000, the title) with its "press start" text callback, fe_after_title_screen
  * (state 4, the screen after the title) with its box callback, fe_menu_row_enabled (is
- * main-menu row `row` enabled), fe_menu_sequence (a button-sequence matcher) and fe_main_menu
- * (state 0x10, the main menu). They are registered through boot_overlay_add(.., 1), so they
- * run only while image A is resident (the battle overlay shares the addresses).
- * boot_frontend_install registers them.
+ * main-menu row `row` enabled), fe_menu_sequence (a button-sequence matcher) and fe_menu_screen
+ * (state 0x10, the main menu). The screens are called by fe_screen_dispatch; the three text callbacks
+ * (fe_startup_text, fe_pak_check_text, fe_after_title_text) are the draw functions of the blits of their screens and take the blit.
  *
  * Native: the overlay data is the model's (heap_types.spec): the start-up screen's jingle handle / started flag /
  * blit descriptors (startup_*), the title's choice, pak count, blit descriptor and music handle (title_*), the
@@ -23,11 +22,11 @@
  * ROM: 0x803A6A28  fe_startup_text
  * ROM: 0x8038A400  fe_pak_check_screen
  * ROM: 0x803AF744  fe_pak_check_text
- * ROM: 0x8038F454  fe_after_title
+ * ROM: 0x8038F454  fe_after_title_screen
  * ROM: 0x803AE51C  fe_after_title_text
  * ROM: 0x8038F744  fe_menu_row_enabled
  * ROM: 0x8038F648  fe_menu_sequence
- * ROM: 0x80390418  fe_main_menu
+ * ROM: 0x80390418  fe_menu_screen
  */
 #include "boot.h"
 #include "native/types.h"
@@ -147,9 +146,9 @@ void fe_startup_screen(void)
  * (text_printf (210, 30, version_format, build date, build time)), when the Expansion Pak flag
  * is set the line at the language string +0x398 (160, 10), then end (mode (0, 3), spacing 1,
  * character spacing -1, depth -1.0). Returns 1. */
-s32 fe_startup_text(u32 obj)
+s32 fe_startup_text(Blit *blit)
 {
-    (void)obj;
+    (void)blit;
     pp_text_depth_set(0.0f);
     (void)pp_font_size_set(0);
     (void)pp_text_spacing_set(0);
@@ -277,7 +276,7 @@ void fe_pak_check_screen(void)
  * T+0x3B0 / T+0x270 (the second only with a usable controller) at y =
  * 200 - 3 * the line height, the selected one (title_choice) in style
  * 0xB / colour 1, the other 0xA / 0x16, offset by one pixel. Returns 1. */
-s32 fe_pak_check_text(u32 obj)
+s32 fe_pak_check_text(Blit *blit)
 {
     u8 buf[0x100];
     RdlArg args[7];
@@ -287,7 +286,7 @@ s32 fe_pak_check_text(u32 obj)
     s32 base;
     s8 tg;
 
-    (void)obj;
+    (void)blit;
     memset(buf, 0, sizeof buf);
     pp_text_depth_set(0.0f);
     pp_text_mode_set(1, 1);
@@ -341,7 +340,7 @@ s32 fe_pak_check_text(u32 obj)
  * any_edge: stop the music, snd_play (0x4F, 0, 1, 0), player 1's port = 0,
  * the port of the other three players = 5, state 0x10.
  * Deadline passed: stop the music, state 8 (attract). */
-void fe_after_title(void)
+void fe_after_title_screen(void)
 {
     u32 v0 = gstate_latch;
 
@@ -400,9 +399,9 @@ void fe_after_title(void)
  * style 0xD, colour 0x16, the wrapped box (160, 190, 320, 110, -1, 0, after_title_text); else style 0xB / 0x16, box
  * (160, 185, 320, 110, -1, 0, the language string +0x80) and the line +0x3AC at (160, 205) in colour 0 /
  * style 0xC. Returns 1. */
-s32 fe_after_title_text(u32 obj)
+s32 fe_after_title_text(Blit *blit)
 {
-    (void)obj;
+    (void)blit;
     pp_text_depth_set(0.0f);
     pp_text_mode_set(1, 1);
     if (unk_801613E8 == 1) {
@@ -518,7 +517,7 @@ static void menu_next_enabled(u32 dir)
  * set -> state 4. Entered from another state: (non-race states with the song < 13) the speed
  * set-up (music volume / 10, main_menu_exit_blend), sync_entry_register (6, 1),
  * then state 0x20. */
-void fe_main_menu(void)
+void fe_menu_screen(void)
 {
     u32 v0;
     u32 b;
@@ -620,38 +619,4 @@ void fe_main_menu(void)
         menu_action = 0;
     }
     if (cheat_menu_on == 0) cheat_menu_on = (s8)fe_menu_sequence();
-}
-
-#define RET0 PPRet r; memset(&r, 0, sizeof r)
-static PPRet t_startup(const PPArg *a) { RET0; (void)a; fe_startup_screen(); return r; }
-
-static PPRet t_text(const PPArg *a) { RET0; r.i = (u32)fe_startup_text(a[0].v.i); return r; }
-static PPRet t_title(const PPArg *a) { RET0; (void)a; fe_pak_check_screen(); return r; }
-static const PPPortInfo fe_803A6A28 = { "fe_startup_text", 0x803A6A28u, "i", 'i', 32, t_text, 'h' };
-static const PPPortInfo fe_8038A400 = { "fe_pak_check_screen", 0x8038A400u, "", 'v', 32, t_title, 'h' };
-static PPRet t_ttext(const PPArg *a) { RET0; r.i = (u32)fe_pak_check_text(a[0].v.i); return r; }
-static const PPPortInfo fe_803AF744 = { "fe_pak_check_text", 0x803AF744u, "i", 'i', 32, t_ttext, 'h' };
-static PPRet t_after(const PPArg *a) { RET0; (void)a; fe_after_title(); return r; }
-static const PPPortInfo fe_8038F454 = { "fe_after_title", 0x8038F454u, "", 'v', 32, t_after, 'h' };
-static PPRet t_attext(const PPArg *a) { RET0; r.i = (u32)fe_after_title_text(a[0].v.i); return r; }
-static const PPPortInfo fe_803AE51C = { "fe_after_title_text", 0x803AE51Cu, "i", 'i', 32, t_attext, 'h' };
-static PPRet t_row(const PPArg *a) { RET0; r.i = (u32)fe_menu_row_enabled((s32)a[0].v.i); return r; }
-static PPRet t_seq(const PPArg *a) { RET0; (void)a; r.i = (u32)fe_menu_sequence(); return r; }
-static PPRet t_menu(const PPArg *a) { RET0; (void)a; fe_main_menu(); return r; }
-static const PPPortInfo fe_8038F744 = { "fe_menu_row_enabled", 0x8038F744u, "i", 'i', 32, t_row, 'h' };
-static const PPPortInfo fe_8038F648 = { "fe_menu_sequence", 0x8038F648u, "", 'i', 32, t_seq, 'h' };
-static const PPPortInfo fe_80390418 = { "fe_main_menu", 0x80390418u, "", 'v', 32, t_menu, 'h' };
-static const PPPortInfo fe_8039A2A0 = { "fe_startup_screen", 0x8039A2A0u, "", 'v', 32, t_startup, 'h' };
-
-extern const PPPortInfo fe_8038FFD8, fe_8038F79C, fe_803ADDA8, fe_803AE1C0;   /* boot_menu.c */
-extern const PPPortInfo fe_8039842C, fe_80397FFC, fe_80394834, fe_80394564, fe_80394B00, fe_80397AD8,
-    fe_80396FA0, fe_80395E24, fe_80396F44, fe_80396EE8, fe_803949CC, fe_803968C0, fe_80395E8C;   /* boot_players.c (+ 0x803968C0, 0x80395E8C) */
-extern const PPPortInfo fe_80399D10, fe_803998C0, fe_803993EC, fe_80399394;   /* boot_mode.c */
-const PPPortInfo *const boot_frontend_entries[] = { &fe_8039842C, &fe_80397FFC, &fe_80394834, &fe_80394564, &fe_80394B00, &fe_80397AD8,
-    &fe_80396FA0, &fe_80395E24, &fe_80396F44, &fe_80396EE8, &fe_803949CC, &fe_803968C0, &fe_80395E8C, &fe_80399D10, &fe_803998C0, &fe_803993EC, &fe_80399394, &fe_8038F79C, &fe_8038FFD8, &fe_803ADDA8, &fe_803AE1C0, &fe_8038A400, &fe_8038F454, &fe_8038F648, &fe_8038F744, &fe_80390418, &fe_8039A2A0, &fe_803A6A28, &fe_803AE51C, &fe_803AF744, NULL };
-
-void boot_frontend_install(void)
-{
-    for (int i = 0; boot_frontend_entries[i]; i++)
-        boot_overlay_add_from(boot_frontend_entries[i], 1, "game/boot/boot_frontend.c boot_frontend_entries");
 }

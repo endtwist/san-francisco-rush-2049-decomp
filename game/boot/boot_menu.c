@@ -1,11 +1,10 @@
 /*
  * boot_menu — the front-end main menu (front-end state 0x10): set-up, animation and drawing.
  *
- * Overlay (image A) functions, hand-ported from the ROM in boot reach order and registered
- * with boot_overlay_add(.., 1) by boot_frontend_install: fe_menu_enter (0x8038FFD8, the first
- * pass of fe_main_menu), fe_menu_update (0x8038F79C, per frame), fe_marker_follow (the
+ * Overlay (image A) functions, hand-ported from the ROM in boot reach order: fe_menu_enter (0x8038FFD8, the first
+ * pass of fe_menu_screen), fe_menu_update (0x8038F79C, per frame), fe_marker_follow (the
  * easing of the two moving markers), fe_menu_draw_3d (0x803ADDA8, the 3D menu's text layer),
- * fe_menu_screen (0x803AE1C0, the UI element's draw callback) (title_pos_calc, native, is in title_pos_calc.c).
+ * fe_menu_draw (0x803AE1C0, the UI element's draw callback) (title_pos_calc, native, is in title_pos_calc.c).
  *
  * Native: the overlay data is the model's. menu_rows holds the 18 row records (ten menu rows, the player-count
  * marker row, four scenery text rows, the spinning selection bar, the player-count digits marker): the string id,
@@ -19,7 +18,7 @@
  * ROM: 0x8038FFD8  fe_menu_enter
  * ROM: 0x8038F79C  fe_menu_update
  * ROM: 0x803ADDA8  fe_menu_draw_3d
- * ROM: 0x803AE1C0  fe_menu_screen
+ * ROM: 0x803AE1C0  fe_menu_draw
  */
 #include "boot.h"
 #include "native/types.h"
@@ -40,7 +39,7 @@ void fe_menu_enter(void);
 void fe_menu_update(void);
 void fe_marker_follow(f32 *spd, f32 *pos, f32 tgt, f32 f2);
 void fe_menu_draw_3d(void);
-s32 fe_menu_screen(u32 elem);
+s32 fe_menu_draw(Blit *element);
 
 void pp_speed_mode0_wrapper(f32 blend, f32 amount);
 void pp_sync_entry_register(s32 arg0, s32 arg1);
@@ -367,11 +366,6 @@ void fe_menu_update(void)
     fe_ovl.main_menu_snap = 0;
 }
 
-#define RET0 PPRet r; memset(&r, 0, sizeof r)
-static PPRet t_enter(const PPArg *a) { RET0; (void)a; fe_menu_enter(); return r; }
-static PPRet t_update(const PPArg *a) { RET0; (void)a; fe_menu_update(); return r; }
-const PPPortInfo fe_8038FFD8 = { "fe_menu_enter", 0x8038FFD8u, "", 'v', 32, t_enter, 'h' };
-const PPPortInfo fe_8038F79C = { "fe_menu_update", 0x8038F79Cu, "", 'v', 32, t_update, 'h' };
 
 /* ---- main-menu screen draw (UI element callback) --------------------------- */
 
@@ -504,14 +498,14 @@ void fe_menu_draw_3d(void)
  * then from y = 40 every enabled row's label at x 160 (selected: colour 0x16, else RGBA E0E0E0FF), 22.5 px
  * apart; row 0 adds the digits 1..4 (fmt_flat) from x 230, 16 px apart: grey 404040FF except the current count
  * (colour 0x16 with no row selected, else black shadow one pixel down-right and E0E0E0FF). Returns 1. */
-s32 fe_menu_screen(u32 elem)
+s32 fe_menu_draw(Blit *element)
 {
     u8 buf[0x30];
     f32 f20;
     s32 i;
     const u8 *title;
 
-    (void)elem;
+    (void)element;
     if (menu_rec_end == 1) {
         fe_menu_draw_3d();
         return 1;
@@ -570,8 +564,3 @@ s32 fe_menu_screen(u32 elem)
 /* 0x8008E398 (main image, "sign_extend_call": 0x8008E26C (a0, a1, (s16)a2, a3), returning its v0, the
  * object-create wrapper the main menu's row set-up stores the handle of) runs the merged registry's port,
  * game/math/sign_extend_call.c (registry ret 'i'). */
-
-static PPRet t_draw3d(const PPArg *a) { RET0; (void)a; fe_menu_draw_3d(); return r; }
-static PPRet t_screen(const PPArg *a) { RET0; r.i = (u32)fe_menu_screen(a[0].v.i); return r; }
-const PPPortInfo fe_803ADDA8 = { "fe_menu_draw_3d", 0x803ADDA8u, "", 'v', 32, t_draw3d, 'h' };
-const PPPortInfo fe_803AE1C0 = { "fe_menu_screen", 0x803AE1C0u, "i", 'i', 32, t_screen, 'h' };

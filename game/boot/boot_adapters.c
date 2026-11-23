@@ -66,14 +66,13 @@ E(viDeadlineAdd,       0x8000153Cu, "f",     'v', t_dadd)
 
 extern const PPPortInfo pp_info_title_pos_calc;   /* title_pos_calc.c: native */
 extern const PPPortInfo pp_info_viewport_setup;   /* viewport_setup.c: native */
-extern const PPPortInfo fe_800D7DC4, fe_800D7D40;   /* boot_players.c: main-image helpers of the players screen */
 
 static const PPPortInfo *const g_boot_hand[] = {
     &hb_boot_entry, &hb_osCreateScheduler, &hb_scMain, &hb_sched_main_cmd, &hb_sched_on_retrace,
     &hb_scHandleRSP, &hb_scHandleRDP, &hb_scTaskReady, &hb___scTaskComplete, &hb_scAppendList,
     &hb_sched_start_task, &hb___scYield, &hb___scSchedule, &hb_vi_mode_tick, &hb_inflate_decompress,
     &pp_info_viewport_setup, &hb_voice_manager_start, &hb_res_request, &hb_viScheduleTick, &hb_viDeadlineAdd,
-    &pp_info_title_pos_calc, &fe_800D7DC4, &fe_800D7D40, NULL
+    &pp_info_title_pos_calc, NULL
 };
 
 const PPPortInfo *const *hand_boot_register(void) { return g_boot_hand; }
@@ -91,6 +90,5 @@ void boot_install(void)
     pp_hand_add_list_from("game/boot/boot_inflate.c boot_inflate_entries", boot_inflate_entries);
     pp_hand_add_list_from("game/boot/boot_os.c boot_os_entries", boot_os_entries);
     boot_overlay_install();
-    boot_frontend_install();
     boot_online_install();              /* NEW, opt-in: nothing unless the online option is on */
 }

@@ -5,7 +5,7 @@
  * sound listeners and entities, and requests the next game state.
  *
  * Native: the state is the model's roots (num_cars, cars[].slot_7C6, players_hud_blit, freelist, no_hud, nplayers, gstate_next); the sound
- * command node is a SndCmdSlot (as results_menu_input posts it); every callee is a direct call (the front-end screen dispatch is fe_after_title). No session calls the function: its evidence is targeted cases.
+ * command node is a SndCmdSlot (as results_menu_input posts it); every callee is a direct call (the front-end screen dispatch is fe_after_title_screen). No session calls the function: its evidence is targeted cases.
  *
  * ROM: 0x800D5A04 (428 bytes)
  */
@@ -32,7 +32,7 @@ void RemoveBlit(Blit *blit);
 
 void race_teardown(void);
 void ghost_race_setup_port(void);   /* frontend/fe10_ptpak.c: ghost_race_setup */
-void fe_after_title(void);   /* boot/boot_frontend.c: the screen after the title (front-end state 4) */
+void fe_after_title_screen(void);   /* boot/boot_frontend.c: the screen after the title (front-end state 4) */
 
 /* the sound command of the end of a race: kind 7 (as post_sound_command of results_menu_input) */
 static void post_sound_command(u8 kind)
@@ -74,7 +74,7 @@ void race_teardown(void)
         split_views_setup_2p_narrow(1);
         gstate_next = 4;
         pp_playgame_state_change();
-        fe_after_title();
+        fe_after_title_screen();
     }
     controller_and_player_input_clear();
 }
