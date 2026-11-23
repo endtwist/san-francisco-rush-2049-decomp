@@ -70,7 +70,7 @@ def cells(ms):
         if kind == 'bytes':
             continue
         for k in range(max(cnt, 1)):
-            c[(o + k * es, w)] = (name, no + k * (w if kind != 'ptr' else 8), kind, k, (w if kind != 'ptr' else 8), no)
+            c[(o + k * es, w)] = (name, no + k * (w if kind not in ('ptr', 'fn') else 8), kind, k, (w if kind not in ('ptr', 'fn') else 8), no)
     return c
 
 
