@@ -50,24 +50,19 @@ static int first_op_ok(uint8_t op)
     }
 }
 
-static uint32_t be32(const uint8_t *r, uint32_t size, uint32_t a)
-{
-    a &= 0x00FFFFFFu;
-    if (a + 4 > size) return 0;
-    return ((uint32_t)r[a] << 24) | ((uint32_t)r[a + 1] << 16) | ((uint32_t)r[a + 2] << 8) | r[a + 3];
-}
-
-uint32_t rdl_scan_objects(const uint8_t *r, uint32_t size, RdlFrame *f)
+uint32_t rdl_scan_objects(RdlMemory *mem, RdlFrame *f)
 {
     uint32_t found = 0;
-    uint32_t lo = 0x100000, hi = size > 0x800000 ? 0x800000 : size;
+    uint32_t lo = 0x100000, hi = RDL_MEM_SIZE;
     for (uint32_t e = lo; e + 88 <= hi; e += 4) {
+        uint8_t head[16];
         char nm[16];
-        if (!name_ok(r + e, hi - e, nm)) continue;
-        uint32_t s0 = be32(r, size, e + 0x20);
-        if ((s0 >> 24) != 0x80 || (s0 & 7) || (s0 & 0x00FFFFFFu) + 8 > size) continue;
-        if (!first_op_ok(r[s0 & 0x00FFFFFFu])) continue;
-        uint32_t pool = be32(r, size, e + 0x24);
+        rdl_mem_read(mem, e, head, sizeof head);
+        if (!name_ok(head, hi - e, nm)) continue;
+        uint32_t s0 = rdl_mem_r32(mem, e + 0x20);
+        if ((s0 >> 24) != 0x80 || (s0 & 7) || (s0 & 0x00FFFFFFu) + 8 > RDL_MEM_SIZE) continue;
+        if (!first_op_ok(rdl_mem_r8(mem, s0))) continue;
+        uint32_t pool = rdl_mem_r32(mem, e + 0x24);
         if ((pool >> 24) != 0x80) continue;
         if (f->nobjects >= f->cap_objects) {
             uint32_t n = f->cap_objects ? f->cap_objects * 2 : 256;
@@ -83,12 +78,12 @@ uint32_t rdl_scan_objects(const uint8_t *r, uint32_t size, RdlFrame *f)
         for (int li = 0; li < 4; li++) {
             uint32_t off = 0x20 + 16u * li;
             if (off + 8 > 88) break;
-            uint32_t cmds = be32(r, size, e + off);
-            if ((cmds >> 24) != 0x80 || (cmds & 7) || !first_op_ok(r[cmds & 0x00FFFFFFu])) {
+            uint32_t cmds = rdl_mem_r32(mem, e + off);
+            if ((cmds >> 24) != 0x80 || (cmds & 7) || !first_op_ok(rdl_mem_r8(mem, cmds))) {
                 if (li > 0) break;
             }
             o->cmds[li] = cmds;
-            uint32_t d = be32(r, size, e + off - 4);
+            uint32_t d = rdl_mem_r32(mem, e + off - 4);
             float fd; memcpy(&fd, &d, 4);
             o->dist[li] = fd;
         }
@@ -101,7 +96,7 @@ uint32_t rdl_scan_objects(const uint8_t *r, uint32_t size, RdlFrame *f)
 /* Objects from a draw-driver map (RdlParams.objmap): one RdlObject per model
  * record, name read from the record. Streams a driver names win over the
  * scan (the scan's entry for the same record is dropped). */
-static int add_map_objects(RdlFrame *f, const uint8_t *r, uint32_t size, const RdlObjMapEntry *m, uint32_t n)
+static int add_map_objects(RdlFrame *f, RdlMemory *mem, const RdlObjMapEntry *m, uint32_t n)
 {
     int added = 0;
     for (uint32_t i = 0; i < n; i++) {
@@ -127,14 +122,17 @@ static int add_map_objects(RdlFrame *f, const uint8_t *r, uint32_t size, const R
             memset(o, 0, sizeof *o);
             o->entry = rec;
             o->source = (uint8_t)m[i].source;
-            uint32_t a = rec & 0x00FFFFFFu;
-            for (int c = 0; c < 15 && a + c < size && r[a + c]; c++) o->name[c] = (char)r[a + c];
+            for (int c = 0; c < 15; c++) {
+                uint8_t ch = rdl_mem_r8(mem, rec + (uint32_t)c);
+                if (!ch) break;
+                o->name[c] = (char)ch;
+            }
             added++;
         }
         if (m[i].lod >= 0 && m[i].lod < 8) {
             RdlObject *o = &f->objects[oi];
             o->cmds[m[i].lod] = m[i].stream | 0x80000000u;
-            uint32_t d = be32(r, size, rec + 0x0C + 16u * (uint32_t)m[i].lod);
+            uint32_t d = rdl_mem_r32(mem, rec + 0x0C + 16u * (uint32_t)m[i].lod);
             memcpy(&o->dist[m[i].lod], &d, 4);
         }
     }
@@ -143,7 +141,7 @@ static int add_map_objects(RdlFrame *f, const uint8_t *r, uint32_t size, const R
 
 void rdl_object_apply_map(RdlCtx *c, const RdlObjMapEntry *m, uint32_t n)
 {
-    add_map_objects(c->f, c->ram, c->size, m, n);
+    add_map_objects(c->f, c->mem, m, n);
 }
 
 static int cmp_stream(const void *a, const void *b)

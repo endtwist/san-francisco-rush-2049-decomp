@@ -7,7 +7,7 @@ GC_BUILD_DIR ?= /tmp/render-build
 BUILD ?= $(GC_BUILD_DIR)/render
 CC    ?= cc
 CFLAGS ?= -std=c11 -O2 -g -Wall -Wextra -Werror -Wno-unused-parameter -ffp-contract=off
-SRCS  := $(HERE)/rdl_interp.c $(HERE)/rdl_tmem.c $(HERE)/rdl_obj.c $(HERE)/rdl_util.c $(HERE)/rdl_driver.c $(HERE)/rdl_pack.c $(HERE)/rdl_hostcull.c $(HERE)/rdl_blend.c
+SRCS  := $(HERE)/rdl_interp.c $(HERE)/rdl_tmem.c $(HERE)/rdl_mem.c $(HERE)/rdl_obj.c $(HERE)/rdl_util.c $(HERE)/rdl_driver.c $(HERE)/rdl_pack.c $(HERE)/rdl_hostcull.c $(HERE)/rdl_blend.c
 # game/track (read-only, another lane): the decompiled LOD select, linked
 # into the CLI only for --driver-check
 TRK   := $(ROOT)/game/track/track_render.c $(ROOT)/game/track/track_mem.c

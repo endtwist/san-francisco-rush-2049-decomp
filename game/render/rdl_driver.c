@@ -16,7 +16,7 @@
  * 2. Host view (widescreen). See rdl.h RdlHostView.
  *
  * Nothing here is ROM-derived data: addresses are the game's own globals
- * (shared with game/track), contents are read from the RDRAM image.
+ * (shared with game/track), contents are read from the frame's memory pages.
  *
  * ROM: none (C helper)
  */
@@ -25,20 +25,7 @@
 
 #include <string.h>
 
-static uint32_t rd32(const uint8_t *r, uint32_t size, uint32_t a)
-{
-    a &= 0x00FFFFFFu;
-    if (a + 4 > size) return 0;
-    return ((uint32_t)r[a] << 24) | ((uint32_t)r[a + 1] << 16) | ((uint32_t)r[a + 2] << 8) | r[a + 3];
-}
-static uint16_t rd16(const uint8_t *r, uint32_t size, uint32_t a)
-{
-    a &= 0x00FFFFFFu;
-    if (a + 2 > size) return 0;
-    return (uint16_t)((r[a] << 8) | r[a + 1]);
-}
-
-uint32_t rdl_driver_track_objmap(const uint8_t *r, uint32_t size, RdlObjMapEntry *out, uint32_t cap)
+uint32_t rdl_driver_track_objmap(RdlMemory *mem, RdlObjMapEntry *out, uint32_t cap)
 {
     uint32_t n = 0;
     /* live nodes end at the first all-zero record (game/track test_render
@@ -46,16 +33,16 @@ uint32_t rdl_driver_track_objmap(const uint8_t *r, uint32_t size, RdlObjMapEntry
     for (uint32_t i = 0; i < 2048; i++) {
         uint32_t node = TRK_NODES + i * TRK_NODE_STRIDE;
         int zero = 1;
-        for (uint32_t k = 0; k < TRK_NODE_STRIDE; k += 4) if (rd32(r, size, node + k)) { zero = 0; break; }
+        for (uint32_t k = 0; k < TRK_NODE_STRIDE; k += 4) if (rdl_mem_r32(mem, node + k)) { zero = 0; break; }
         if (zero) break;
-        uint16_t id = rd16(r, size, node + 0x14);
-        uint32_t tab = rd32(r, size, TRK_MODEL_TABS + (uint32_t)(id >> 10) * 8);
+        uint16_t id = rdl_mem_r16(mem, node + 0x14);
+        uint32_t tab = rdl_mem_r32(mem, TRK_MODEL_TABS + (uint32_t)(id >> 10) * 8);
         if ((tab >> 24) != 0x80) continue;
         uint32_t model = tab + (uint32_t)(id & 0x3FF) * 0x58;
-        int16_t nl = (int16_t)rd16(r, size, model + 0x16);
+        int16_t nl = (int16_t)rdl_mem_r16(mem, model + 0x16);
         if (nl <= 0 || nl > 8) continue;
         for (int16_t lv = 0; lv < nl; lv++) {
-            uint32_t dl = rd32(r, size, model + 0x20 + 16u * (uint32_t)lv);
+            uint32_t dl = rdl_mem_r32(mem, model + 0x20 + 16u * (uint32_t)lv);
             if ((dl >> 24) != 0x80) continue;
             int dup = 0;
             for (uint32_t k = 0; k < n; k++) if (out[k].stream == dl) { dup = 1; break; }
@@ -73,7 +60,7 @@ uint32_t rdl_driver_track_objmap(const uint8_t *r, uint32_t size, RdlObjMapEntry
 
 /* ---- emission-time identity --------------------------------------------- */
 
-uint32_t rdl_emit_objmap(const uint8_t *r, uint32_t size, const uint8_t *dl, uint32_t dl_bytes,
+uint32_t rdl_emit_objmap(RdlMemory *mem, const uint8_t *dl, uint32_t dl_bytes,
                          RdlObjMapEntry *out, uint32_t cap, uint32_t *ambiguous)
 {
     /* level-stream inverse over every scene node's record, without the
@@ -85,16 +72,16 @@ uint32_t rdl_emit_objmap(const uint8_t *r, uint32_t size, const uint8_t *dl, uin
     for (uint32_t i = 0; i < 2048; i++) {
         uint32_t node = TRK_NODES + i * TRK_NODE_STRIDE;
         int zero = 1;
-        for (uint32_t k = 0; k < TRK_NODE_STRIDE; k += 4) if (rd32(r, size, node + k)) { zero = 0; break; }
+        for (uint32_t k = 0; k < TRK_NODE_STRIDE; k += 4) if (rdl_mem_r32(mem, node + k)) { zero = 0; break; }
         if (zero) break;
-        uint16_t id = rd16(r, size, node + 0x14);
-        uint32_t tab = rd32(r, size, TRK_MODEL_TABS + (uint32_t)(id >> 10) * 8);
+        uint16_t id = rdl_mem_r16(mem, node + 0x14);
+        uint32_t tab = rdl_mem_r32(mem, TRK_MODEL_TABS + (uint32_t)(id >> 10) * 8);
         if ((tab >> 24) != 0x80) continue;
         uint32_t model = tab + (uint32_t)(id & 0x3FF) * 0x58;
-        int16_t nl = (int16_t)rd16(r, size, model + 0x16);
+        int16_t nl = (int16_t)rdl_mem_r16(mem, model + 0x16);
         if (nl <= 0 || nl > 8) continue;
         for (int16_t lv = 0; lv < nl; lv++) {
-            uint32_t s = rd32(r, size, model + 0x20 + 16u * (uint32_t)lv);
+            uint32_t s = rdl_mem_r32(mem, model + 0x20 + 16u * (uint32_t)lv);
             if ((s >> 24) != 0x80) continue;
             uint32_t k = 0;
             for (; k < ninv; k++) if (inv[k].stream == s) break;

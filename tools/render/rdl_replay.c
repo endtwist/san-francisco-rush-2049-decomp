@@ -219,15 +219,16 @@ int main(int argc, char **argv)
      * frame's identified streams. Streams the node tables do not hold but the
      * driver emitted are counted as emitted_unattributed. */
     uint32_t tasks[4] = { 0 };
-    int nt = rdl_find_gfx_tasks(orig, 0x800000, tasks);
+    RdlMemory *omem = rdl_mem_from_image(orig, 0x800000);
+    int nt = rdl_find_gfx_tasks(omem, tasks);
     int best_task = -1, best_match = -1, best_nem = 0, best_unattr = 0;
     int task_ncalls[4] = { 0 }, task_same[4] = { 0 };
     static RdlObjMapEntry map[16384];
-    uint32_t nmap = rdl_driver_track_objmap(orig, 0x800000, map, 16384);
+    uint32_t nmap = rdl_driver_track_objmap(omem, map, 16384);
     for (int t = 0; t < nt && t < 4; t++) {
         uint32_t dp, ds, uc, ud;
-        rdl_task_dl(orig, tasks[t], &dp, &ds, &uc, &ud);
-        RdlParams p = { orig, 0x800000, dp, 3, 0, 0, NULL, 1, 0, map, nmap, 0, 0, 0 };
+        rdl_task_dl(omem, tasks[t], &dp, &ds, &uc, &ud);
+        RdlParams p = { omem, dp, 3, 0, 0, NULL, 1, 0, map, nmap, 0, 0, 0, 0 };
         RdlFrame fr;
         if (rdl_run_frame(&p, &fr) < 0) continue;
         int tn = 0, unattr = 0;
@@ -272,13 +273,13 @@ int main(int argc, char **argv)
     int id_calls = 0, id_emit = 0, id_nocull = 0, id_nocull_emit = 0;
     if (!fault && gend > SCRATCH_DL) {
         uint32_t len = gend - SCRATCH_DL;
-        nemap = rdl_emit_objmap(orig, 0x800000, pp_p(SCRATCH_DL, len), len, emap, 8192, &amb);
+        nemap = rdl_emit_objmap(omem, pp_p(SCRATCH_DL, len), len, emap, 8192, &amb);
     }
     if (best_task >= 0) {
         for (int pass = 0; pass < 2; pass++) {
             uint32_t dp, ds, uc, ud;
-            rdl_task_dl(orig, tasks[best_task], &dp, &ds, &uc, &ud);
-            RdlParams p = { orig, 0x800000, dp, 1, 0, 0, NULL, pass, 0, emap, nemap, 1, 0, 0 };
+            rdl_task_dl(omem, tasks[best_task], &dp, &ds, &uc, &ud);
+            RdlParams p = { omem, dp, 1, 0, 0, NULL, pass, 0, emap, nemap, 1, 0, 0, 0 };
             RdlFrame fr;
             if (rdl_run_frame(&p, &fr) < 0) continue;
             int e = 0;
@@ -332,5 +333,6 @@ int main(int argc, char **argv)
         }
     }
     free(orig);
+    rdl_mem_free(omem);
     return (match && !fault && !stubs && id_emit == id_calls && id_nocull_emit == id_nocull) ? 0 : 1;
 }
