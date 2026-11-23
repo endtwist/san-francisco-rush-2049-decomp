@@ -95,7 +95,12 @@ s32 nat_bcmp(const void *a, const void *b, s32 n)
 /* __osSpGetStatus 0x8000D2A0 (the inventory's "bzero_alt"): `lw v0, SP_STATUS_REG`. Its only caller is osSpTaskYielded, which the platform layer
  * replaces; the host has no RSP status register and reports SP_STATUS_HALT (1): halted, never YIELDED (0x100) or TASKDONE (0x80), because tasks
  * complete atomically. */
-u32 nat_sp_status(void)
+u32 __osSpGetStatus(void)
 {
     return 1;
+}
+
+u32 nat_sp_status(void)
+{
+    return __osSpGetStatus();
 }

@@ -40,14 +40,18 @@
 
 static NatHwDevices s_dev;
 
-void nat_hw_devices_set(const NatHwDevices *d)
-{
-    if (d) s_dev = *d; else memset(&s_dev, 0, sizeof s_dev);
-}
-
 static void stat(NatHwStat what)
 {
     if (s_dev.stat) s_dev.stat(what);
+}
+
+/* an audio task never reaches osSpTaskStartGo: the frame's command list goes to the host mixer (nat_audio_task_submit), which counts it here */
+static void audio_task_stat(void) { stat(NAT_STAT_AUDIO_TASK); }
+
+void nat_hw_devices_set(const NatHwDevices *d)
+{
+    if (d) s_dev = *d; else memset(&s_dev, 0, sizeof s_dev);
+    nat_audio_set_stat_hook(s_dev.stat ? audio_task_stat : NULL);
 }
 
 /* ======================================================================== the video interface */
