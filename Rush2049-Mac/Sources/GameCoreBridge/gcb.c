@@ -6,7 +6,6 @@
 #include "core.h"
 #include "native/nat.h"
 #include "native/nat_bridge.h"  /* the race and car state as plain values */
-#include "render/rdl_live.h"
 #include "render/rdl.h"
 #include "audio/audio_thread.h"   /* gc_audio_task_hook, gc_audio_sp_task_start */
 #include "audio/audio_out.h"
@@ -317,7 +316,7 @@ int gcb_boot_start(const char *resources)
     pp_port_reach_hook = (g_exit_game_opt || gcb_ua_on) ? boot_reach : NULL;
     /* the threaded boot can wait where the game spins on the in-flight gfx task count
      * (game/race/race_load.c 0x800A5BB8, frontend fe10_*): hand hardware time on,
-     * as the standalone child does (gcb_standalone_run) */
+     * as every boot host does (tools/playable/run) */
     race_load_spin_hook = boot_os_spin;
     snprintf(g_boot_dir, sizeof g_boot_dir, "%s", resources);
     g_boot = 1; g_boot_alive = 1;
