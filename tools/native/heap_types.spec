@@ -3956,5 +3956,5 @@ array options_tex_button_title 0x80121038 u8 16 fixed
 count options_menu_rows 14
 root options_list_blit 0x80116D4C BlitDescriptor 1 fixed
 root options_page_blit 0x80116D70 BlitDescriptor 1 fixed
-#   the format of a profile slot's default name ("PLAYER %d", ROM data of the game segment padded to three words), read by profile_slots_init
+#   the format of a profile slot's default name (ROM data of the game segment, padded to three words), read by profile_slots_init
 array fmt_player_slot 0x801211B0 u8 12 fixed
