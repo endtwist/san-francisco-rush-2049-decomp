@@ -20,27 +20,24 @@
 #include "audio_thread.h"
 #include "audio_out.h"
 #include "native/types.h"
+#include "native/nat.h"
 #include "native/nat_queues.h"
 #include <stdio.h>
-#include "rom_calls.h"
 void pp_snd_pre_nmi(void);
 void pp_snd_audio_frame(void);
 void pp_dma_message_handle(void);   /* memory/dma_thread_main.c */
 void musyx_sound_cmd_handle(OSMesg msg);   /* sound_cmd_thread.c: the thread's loop body */
 
-#define OS_RECV   0x80007270u   /* osRecvMesg                      (host shim) */
-#define OS_SEND   0x800075E0u   /* osSendMesg (symbol name osJamMesg, host shim) */
-
 void (*gc_audio_task_hook)(u32 data_ptr, u32 nsfd);
 
-static s32 recv_nb(u32 q, u32 slot)
+static s32 recv_nb(OSMesgQueue *q, OSMesg *slot)
 {
-    return rom_osRecvMesg(q, slot, 0);
+    return osRecvMesg(q, slot, OS_MESG_NOBLOCK);
 }
 
-static s32 send_nb(u32 q, u32 msg)
+static s32 send_nb(OSMesgQueue *q, OSMesg msg)
 {
-    return rom_osSendMesg(q, msg, 0);
+    return osSendMesg(q, msg, OS_MESG_NOBLOCK);
 }
 
 /* the scheduler's retrace message (the first s16 of the scheduler record is the kind) */
@@ -51,46 +48,45 @@ s32 gc_audio_post_retrace(void)
     return osSendMesg(nat_queue(NAT_Q_AUDIO_CLIENT), (OSMesg)&retrace_message, OS_MESG_NOBLOCK);
 }
 
-s32 gc_audio_sp_task_start(u32 t)
+s32 gc_audio_sp_task_start(const OSScTask *task)
 {
     u32 data, n;
-    if (pp_ld_u32(t + 0x00) != 2)                    /* OSTask.type: M_AUDTASK */
+    if (task->task_type != 2)                        /* OSTask.type: M_AUDTASK */
         return -1;
-    data = pp_ld_u32(t + 0x30);                      /* data_ptr  = first SFD block */
-    n = pp_ld_u32(t + 0x34);                         /* data_size = SFD count       */
+    data = task->data_ptr;                           /* the first SFD block */
+    n = task->data_size;                             /* the SFD count */
     if (gc_audio_task_hook)
         gc_audio_task_hook(data, n);
     return gc_audio_submit_sfd(data, n);
 }
 
 /* __scTaskComplete for an audio task: done message, current RSP task cleared (__scHandleRSP) */
-static void complete_task(u32 sct)
+static void complete_task(OSScTask *task)
 {
-    if (pp_ld_u32(GC_AUD_SCHED + 0x274) == sct)
-        pp_st_u32(GC_AUD_SCHED + 0x274, 0);
-    send_nb(pp_ld_u32(sct + 0x50), pp_ld_u32(sct + 0x54));
+    if (sched.rsp_task == task)
+        sched.rsp_task = NULL;
+    send_nb(task->reply_queue, (OSMesg)task->reply_msg);
 }
 
 s32 gc_audio_sched_audio_tasks(void)
 {
-    PP_FRAME(fp, 8);
-    const u32 tq = GC_AUD_SCHED + 0x78, iq = GC_AUD_SCHED + 0x40;
-    s32 n = (s32)pp_ld_u32(tq + 8), ran = 0, i;
+    OSMesgQueue *tq = sched.command_queue, *iq = sched.interrupt_queue;
+    s32 n = tq->msgCount, ran = 0, i;
     for (i = 0; i < n; i++) {
-        u32 m;
-        if (recv_nb(tq, fp) != 0)
+        OSMesg m = NULL;
+        if (recv_nb(tq, &m) != 0)
             break;
-        m = pp_ld_u32(fp);
-        if (m && pp_ld_u32(m + 0x10) == 2) {
-            gc_audio_sp_task_start(m + 0x10);
-            complete_task(m);
+        if (m != NULL && ((OSScTask *)m)->task_type == 2) {
+            gc_audio_sp_task_start((OSScTask *)m);
+            complete_task((OSScTask *)m);
             ran++;
             {   /* consume the matching wake-up 0x29E, keep every other message in order */
-                s32 k = (s32)pp_ld_u32(iq + 8), j, taken = 0;
+                s32 k = iq->msgCount, j, taken = 0;
                 for (j = 0; j < k; j++) {
-                    if (recv_nb(iq, fp) != 0) break;
-                    if (!taken && pp_ld_u32(fp) == 0x29Eu) { taken = 1; continue; }
-                    send_nb(iq, pp_ld_u32(fp));
+                    OSMesg wake = NULL;
+                    if (recv_nb(iq, &wake) != 0) break;
+                    if (!taken && (uintptr_t)wake == 0x29Eu) { taken = 1; continue; }
+                    send_nb(iq, wake);
                 }
             }
         } else {
@@ -113,9 +109,9 @@ s32 gc_audio_thread_step(void)
             /* ROM: spin while the scheduler's current RSP task is the audio task. On the host
              * the RSP stage is synchronous, so a task still current here is one a dump caught
              * in flight: finish it (RSP stage + __scTaskComplete) instead of spinning. */
-            u32 cur = cur_aud;
-            if (cur != 0 && cur == pp_ld_u32(GC_AUD_SCHED + 0x274)) {
-                gc_audio_sp_task_start(cur + 0x10);
+            OSScTask *cur = cur_aud;
+            if (cur != NULL && cur == sched.rsp_task) {
+                gc_audio_sp_task_start(cur);
                 complete_task(cur);
             }
             pp_snd_audio_frame();   /* the only frame callback the game installs (snd_audio_frame) */
@@ -146,7 +142,7 @@ s32 gc_audio_ai_step(void)
     if (m == 1) {
         u32 nb = hw.ai_buffer_count;
         hw.ai_playing_index = (u8)pp_rem_s32(hw.ai_playing_index + 1, (s32)nb);
-        osAiSetNextBuffer(ai_buffers[hw.ai_playing_index].ptr, 768);
+        osAiSetNextBuffer(nat_map_host(ai_buffers[hw.ai_playing_index].ptr), 768);
     }
     return m;
 }

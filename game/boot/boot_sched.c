@@ -33,7 +33,7 @@
  * of a client the scheduler's own pointer. The libultra calls (message queues, threads, the VI manager, the SP / DP task start, the time and the VI
  * framebuffer) are direct calls of the platform (nat_platform.h, nat_hw.h). The scheduler thread starts from a function pointer. What is left of
  * ROM addresses is the registry edge at the end of the file (boot_adapters.c registers the thunks), the reply queue of a task (OSScTask.reply_queue,
- * a word its producers, the frame and audio task submission, write) and cur_aud (a word the audio thread reads).
+ * a word its producers, the frame and audio task submission, write).
  *
  * dc-direct: 0x80000950=boot/boot_sched.c, 0x80000ACC=boot/boot_sched.c, 0x80000BA4=boot/boot_sched.c, 0x80000C54=boot/boot_sched.c, 0x80000D6C=boot/boot_sched.c, 0x80000E20=boot/boot_sched.c, 0x80000F88=boot/boot_sched.c, 0x80000FE8=boot/boot_sched.c, 0x80000880=boot/boot_sched.c, 0x80000780=boot/boot_sched.c, 0x80001D60=boot/boot_sched.c
  */
@@ -289,7 +289,7 @@ void bs_exec(OSSched *sc, OSScTask *rsp, OSScTask *rdp)
     if (rsp != NULL) {
         if (rsp->task_type == TASK_AUDIO) {
             audiotime = osGetTime();
-            cur_aud = nat_map_n64(rsp);
+            cur_aud = rsp;
         } else if (!(rsp->state & STATE_YIELDED)) {
             gfxtime = retracetime;
         }

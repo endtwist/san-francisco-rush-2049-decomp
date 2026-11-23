@@ -42,7 +42,7 @@ void pp_audio_thread_main(void *arg)
         switch (((const NatSchedMsg *)message)->type) {
         case NAT_SCHED_MSG_RETRACE:
             if (cb_frame != 0) {
-                while (cur_aud != 0 && cur_aud == nat_map_n64(sched.rsp_task))
+                while (cur_aud != NULL && cur_aud == sched.rsp_task)
                     pp_spin();   /* ROM: busy wait while the scheduler's current task is the retrace task; the scheduler thread ends it */
                 pp_snd_audio_frame();   /* the only frame callback the game installs (NAT_AF_SND_AUDIO_FRAME) */
             }

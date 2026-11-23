@@ -20,7 +20,7 @@
  * wheel number; the wheel's cell, face hint and attributes are the wheel-th element of the car's runs of consecutive words (checked below).
  * The faces are CollPoly records. The collision data callees are the typed queries of coll_native.c (the cell search, the polygon list decode, the polygon
  * test, the tube and path refinements), called with locals: the face list, the hit point, the depth, the vertex index and the face basis are
- * locals of the function. mat3_copy, car_respawn_start and snd_play are native, called directly; the battle hit event b_803914B4_hit_event is the
+ * locals of the function. mat3_copy, car_respawn_start and snd_play are native, called directly; the battle hit event battle_hit_event is the
  * battle overlay function, called directly.
  *
  * dc-direct: 0x8008D6B0=math/mat3_copy.c, 0x800C54F0=cars/car_respawn_start.c, 0x80092360=audio/snd_play.c
@@ -44,7 +44,7 @@ void mat3_copy(const f32 *src, f32 *dst);
 void car_respawn_start(s16 slot, s32 arg1);
 u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);
 void phys_wheel_force(Car *car, const f32 *pos, f32 *out, s32 *code, f32 *basis, s32 wheel);
-void b_803914B4_hit_event(s32 a, s32 b, s32 c);   /* battle/src/battle_rules.c: the battle hit event, 0x803914B4 */
+void battle_hit_event(s32 a, s32 b, s32 c);   /* battle/src/battle_rules.c: the battle hit event (ROM 0x803914B4) */
 
 #define FRAME_LIST_ENTRIES 36       /* the face indices of one cell the original had room for */
 
@@ -190,7 +190,7 @@ void phys_wheel_force(Car *car, const f32 *pos, f32 *out, s32 *code, f32 *basis,
                 s32 mode = game_mode;
 
                 if (mode == 6 || mode == 4)
-                    b_803914B4_hit_event((s32)(s8)player, (s32)(s8)player, -1);
+                    battle_hit_event((s32)(s8)player, (s32)(s8)player, -1);
                 car->enabled = 1;
             } else if (kind == 7) {
                 car->index = 1;

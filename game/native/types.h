@@ -9033,7 +9033,7 @@ struct PakFileText {
     u8 game_name[16];  /* N64 +0x4 */
 };
 
-/* PakState: 692 bytes native, 772 bytes N64 */
+/* PakState: 696 bytes native, 772 bytes N64 */
 struct PakState {
     s8 has_pak;  /* N64 +0x0 */
     s8 enabled;  /* N64 +0x1 */
@@ -9048,7 +9048,7 @@ struct PakState {
     s8 files_active;  /* N64 +0xA */
     s8 active;  /* N64 +0xB */
     s32 pfs_status;  /* N64 +0xC */
-    u32 unk_4;  /* N64 +0x10 */
+    OSMesgQueue *unk_4;  /* N64 +0x10 */
     s32 channel;  /* N64 +0x14 */
     u8 pfs_id[32];  /* N64 +0x18 */
     u8 pfs_label[32];  /* N64 +0x38 */
@@ -212589,7 +212589,7 @@ extern u32 osResetType;
 extern u32 osMemSize;
 extern s8 arr_800278BC[188];
 extern u16 arr_80027978[6932];
-extern u32 cur_aud;
+extern OSScTask *cur_aud;
 extern u32 pending_fb;
 extern u32 lastswap;
 extern u32 gScTimeEnabled;

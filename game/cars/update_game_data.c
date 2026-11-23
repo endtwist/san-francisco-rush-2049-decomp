@@ -22,6 +22,9 @@
 #include "native/nat.h"
 #include "native/nat_track_b5.h"
 #include "rom_calls.h"
+#include "native/nat_platform.h"
+
+OSThread *boot_game_thread(void);   /* boot/boot_spine.c: the game thread */
 #undef wheel_surface_flags_update   /* the converted function, called directly */
 void wheel_surface_flags_update(s16 index);
 #undef game_reckon_all   /* the converted function, called directly */
@@ -49,7 +52,7 @@ void update_game_data(void)
     u16 snd_flags = 0;
     f32 bound;
 
-    osStopThread(nat_map_n64(&unk_80034840));   /* the thread record of the kernel */
+    osStopThread(boot_game_thread());
     game_reckon_all(race_clock);
     for (i = 0; i < 6; i++) {
         Car *m = &cars[nat_idx(i, 6)];                 /* the six cars (the table has more elements: they are not cars) */
@@ -236,7 +239,7 @@ void update_game_data(void)
             gc->collide_time_30C_ = 0.0f;
         gc->data_valid_EC_ = m->data_valid_7DD_;
     }
-    osStartThread(nat_map_n64(&unk_80034840));
+    osStartThread(boot_game_thread());
 }
 
 PPRet pp_thunk_update_game_data(const PPArg *a)

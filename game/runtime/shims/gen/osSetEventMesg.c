@@ -12,13 +12,13 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-struct OSMesgQueue;                                  /* platform object (game/native/nat_platform.h): only passed on here */
-#include "rom_calls.h"
+#include "native/nat_platform.h"
+#include "native/nat_hw.h"
 
-void pp_osSetEventMesg(u32 event, struct OSMesgQueue *mq, u32 msg);
+void pp_osSetEventMesg(u32 event, OSMesgQueue *mq, u32 msg);
 
 /* Registers the message queue and message of OS event `event` (0..15); for event 14, once the system is shutting down (__osShutdown) and the event flag is not yet set, it also posts the message to the queue; then sets the flag. */
-void pp_osSetEventMesg(u32 event, struct OSMesgQueue *mq, u32 msg)
+void pp_osSetEventMesg(u32 event, OSMesgQueue *mq, u32 msg)
 {
     u32 saveMask;
     osEventStateTab_t *es;
@@ -28,7 +28,7 @@ void pp_osSetEventMesg(u32 event, struct OSMesgQueue *mq, u32 msg)
     es->message = msg;
     if (event == 14) {
         if (__osShutdown_n && !gEventTypeFlag)
-            rom_osSendMesg(nat_map_n64(mq), msg, 0);
+            osSendMesg(mq, (OSMesg)(uintptr_t)msg, OS_MESG_NOBLOCK);
         gEventTypeFlag = 1;
     }
     __osRestoreInt(saveMask);
@@ -37,7 +37,7 @@ void pp_osSetEventMesg(u32 event, struct OSMesgQueue *mq, u32 msg)
 PPRet pp_thunk_osSetEventMesg(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_osSetEventMesg(a[0].v.i, (struct OSMesgQueue *)nat_ptr(a[1].v.i), a[2].v.i);
+    pp_osSetEventMesg(a[0].v.i, (OSMesgQueue *)nat_ptr(a[1].v.i), a[2].v.i);
     return r;
 }
 const PPPortInfo pp_info_osSetEventMesg = { "osSetEventMesg", 0x80006E10u, "iii", 'v', 32, pp_thunk_osSetEventMesg, 'g' };

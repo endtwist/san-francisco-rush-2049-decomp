@@ -4309,3 +4309,8 @@ root race_hud_blits 0x80114C58 BlitDescriptor 99 fixed
 root race_hud_debug_blit 0x80115A44 BlitDescriptor 1 fixed
 # ---- rest4 integration: the two frame task records of the display list (ROM 0x80156BE0, 128 bytes each; reply_kind is the kind 2 of the message a finished frame task posts) are scheduler tasks: the record the game fills is the one the scheduler runs
 root taskrec 0x80156BE0 OSScTask 2 fixed
+# ---- rest4 integration: the last audio task the scheduler started (bs_exec stores it, audio_thread_main waits while it is still the RSP's task)
+global cur_aud 0x8002AFA0 ptr
+ptrglobal cur_aud OSScTask
+# ---- rest4 integration: the SI event queue word of a port record's OSPfs (pak_pfs_load / pak_pfs_store copy it to and from an OSPfs)
+ptrfield PakState 16 ext:OSMesgQueue

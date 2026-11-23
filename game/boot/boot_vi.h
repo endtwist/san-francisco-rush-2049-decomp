@@ -12,6 +12,8 @@ typedef struct ViModeState {
 extern ViModeState nat_vi;
 
 void bv_mode_build(void);
+void bv_deadline_set(f32 secs);   /* ROM 0x800014F0 (viScheduleTick): the deadline of the VI timer is now + secs */
+void bv_deadline_add(f32 secs);   /* ROM 0x8000153C (viAddTicks) */
 void viUpdateTime(void);          /* ROM 0x800013F4 */
 f32 viGetTimeToDeadline(void);    /* ROM 0x80001578 */
 s32 viDeadlinePassed(void);       /* ROM 0x800015BC */   /* the viewport's VI mode in the buffer that is not in force (ROM 0x800015F0) */

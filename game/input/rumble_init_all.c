@@ -9,19 +9,18 @@
  * ROM: 0x800A13E8 (276 bytes)
  *
  * Native: the port records are paks[4] (PakState); the byte at +124 is the model's motorOn and the one at +125 its request level
- * (the original's names for the two are the other way round). The queue, the lock message slot and the pak file system record
- * (the record's bytes from +12) are libultra objects: platform state outside the model, so the OS calls keep their ROM
- * addresses; the message the lock hands back is not read: it goes to a message slot of the file, which the thunk gives the stack
- * address the original's frame had while the callee is still a ROM-address call.
+ * (the original's names for the two are the other way round). The pak file system record (the record's bytes from +12) is copied
+ * into an OSPfs object for the typed osMotorInit and __osMotorAccess and back (save/pak_pfs.h); the queue is the SI event queue.
  */
 #include "pp_rt.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_locks.h"
-#include "native/nat_thunk_buf.h"
+#include "native/nat_queues.h"
 #include "rom_calls.h"
 #include "input/input.h"
+#include "save/pak_pfs.h"
 
 #undef rumble_init_all   /* rom_calls.h names every ROM function as a call macro; this file defines it */
 
@@ -42,14 +41,16 @@ void pp_rumble_init_all(void)
     rumble_pak_lock();
     for (i = 0; i < 4; i++) {
         PakState *pak = &paks[NAT_IDX(i, 4)];
-        u32 pfs = nat_map_n64(pak) + 12u;
+        OSPfs pfs;
 
         if (!pak->rumble_pak)
             continue;
         pak->request = 0;
-        osMotorInit(0x80035458u, pfs, i);
-        if (__osMotorAccess(pfs, 0) == 0)
+        pak_pfs_load(&pfs, pak);
+        osMotorInit(nat_queue(NAT_Q_SI_EVENT), &pfs, i);
+        if (__osMotorAccess(&pfs, 0) == 0)
             pak->motorOn = 0;
+        pak_pfs_store(pak, &pfs);
     }
     nat_pak_lock_release();
 }

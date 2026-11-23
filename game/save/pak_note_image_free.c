@@ -19,7 +19,7 @@
 #include "rom_calls.h"
 
 void pp_pak_note_image_free(PakNoteHandle *h);
-void heap_free(u32 address, s32 tag);   /* memory/heap_free.c */
+void heap_free(void *payload, s32 tag);   /* memory/heap_free.c */
 
 void pp_pak_note_image_free(PakNoteHandle *h)
 {
@@ -29,7 +29,7 @@ void pp_pak_note_image_free(PakNoteHandle *h)
         u32 data = (u32)s->enabled;
 
         nat_heap_lock_take();
-        heap_free(data, 0);
+        heap_free(nat_map_host(data), 0);
         nat_heap_lock_give();
         s->enabled = 0;
         NAT_AT(NAT_AT(paks, s->port).file_busy, s->file) = 0;

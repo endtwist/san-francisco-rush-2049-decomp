@@ -29,6 +29,7 @@ void pp_race_record_init(Car *car, CarData *rec);
  * own objects for production. */
 #include "../race/sim_step.c"
 #include "rom_calls.h"
+#include "boot/boot_vi.h"
 
 /* ---- hook forwarders (race_hooks -> pp_call) ---------------------------- */
 static void fwd_sfx_play(s32 id, s32 slot, s32 a2, s32 a3)
@@ -45,7 +46,7 @@ static void fwd_format_time(f32 t, u32 dst, s32 mode)
     time_to_digits(t, dst, mode);
 }
 static f32 fwd_music_get(void) { return viGetTimeToDeadline(); }
-static void fwd_music_set(f32 v) { viAddTicks(v); }
+static void fwd_music_set(f32 v) { bv_deadline_add(v); }
 
 void pp_hand_install_hooks(void)
 {

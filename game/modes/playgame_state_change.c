@@ -37,6 +37,7 @@
 #include "native/nat_font.h"
 #include "native/nat_queues.h"
 #include "rom_calls.h"
+#include "boot/boot_vi.h"
 void pp_pak_note_image_release(PakImageObj *obj);
 void pp_res_models_mirror_apply(s32 index);
 void race_load_slots_reset(void);
@@ -50,10 +51,10 @@ s8 pp_text_spacing_set(s8 value);
 /* the converted callees, called directly */
 s32 pp_font_size_set(s32 sel);
 void pp_frame_submit_and_poll_inputs(void);
-u32 heap_alloc_at(u32 addr, u32 size);
-u32 pp_heap_block_size(u32 address);
-void pp_heap_block_use_count_adjust(u32 address, s32 decrement);
-void heap_free(u32 address, s32 tag);
+void *heap_alloc_at(void *at, u32 size);
+u32 pp_heap_block_size(const void *payload);
+void pp_heap_block_use_count_adjust(void *payload, s32 decrement);
+void heap_free(void *payload, s32 tag);
 void player_cleanup_slots(void);
 void pp_player_mode_set(s32 player, s32 value);
 void pp_player_state_set(s32 player, s32 value);
@@ -76,11 +77,11 @@ void pp_pak_note_scan(u32 a0, u32 a1);
  * clears [clear_start, clear_end) and sets the flag. */
 static void load_overlay(u32 dst, u32 dst_end, u32 clear_start, u32 clear_end, s8 *loaded, u32 rom)
 {
-    u32 reserved;
+    void *reserved;
 
     if (*loaded != 0)
         return;
-    reserved = heap_alloc_at(dst, (s32)(dst_end - dst));
+    reserved = heap_alloc_at(nat_map_host(dst), (s32)(dst_end - dst));
     pp_heap_block_use_count_adjust(reserved, 0);
     inflate_decompress(rom, dst, 1);
     rom_bzero(clear_start, (s32)(clear_end - clear_start));
@@ -96,7 +97,7 @@ static void pp_overlay_b_load(void)
 static void overlay_release(void)
 {
     nat_heap_lock_take();
-    heap_free(OVERLAY_BASE, 0);
+    heap_free(nat_map_host(OVERLAY_BASE), 0);
     nat_heap_lock_give();
 }
 
@@ -181,7 +182,7 @@ static s32 pp_res_request(s32 kind, s32 skip, s32 async, s32 flag, u32 buf)
             r->p0C = (u32)heap_handle_alloc(buf, size);
         else
             r->p0C = (u32)heap_alloc((s32)buf, size);
-        r->unk_8 = (u32)pp_heap_block_size(r->p0C);
+        r->unk_8 = (u32)pp_heap_block_size(nat_map_host(r->p0C));
         pp_res_slot_type_init(i);
         slot = i;
         break;
@@ -253,7 +254,7 @@ void pp_playgame_state_change(void)
         num_humans = 1;
         nplayers = 1;
         init_state_begin();
-        viScheduleTick(3.0e1f);
+        bv_deadline_set(3.0e1f);
         pp_frame_submit_and_poll_inputs();
         pp_frame_submit_and_poll_inputs();
         pp_frame_submit_and_poll_inputs();

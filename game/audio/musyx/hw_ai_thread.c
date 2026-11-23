@@ -49,7 +49,7 @@ void pp_hw_ai_thread(void *argument)
     memset(nat_map_host(ai_buffers[0].ptr), 0, (size_t)(hw.ai_buffer_count * 768));
     osWritebackDCache(nat_map_host(ai_buffers[0].ptr), hw.ai_buffer_count * 768);
     hw.ai_playing_index = 0;
-    osAiSetNextBuffer(ai_buffers[0].ptr, 768);
+    osAiSetNextBuffer(nat_map_host(ai_buffers[0].ptr), 768);
     stop = 0;
     do {
         osRecvMesg(nat_queue(NAT_Q_AI_EVENT), &message, OS_MESG_BLOCK);
@@ -59,7 +59,7 @@ void pp_hw_ai_thread(void *argument)
             case 1:
                 hw.ai_playing_index = (u8)pp_rem_s32(hw.ai_playing_index + 1, hw.ai_buffer_count);
                 MX_CHECK(hw.ai_playing_index, ai_buffers);
-                osAiSetNextBuffer(ai_buffers[hw.ai_playing_index].ptr, 768);
+                osAiSetNextBuffer(nat_map_host(ai_buffers[hw.ai_playing_index].ptr), 768);
                 break;
             case 255:
                 stop = 1;

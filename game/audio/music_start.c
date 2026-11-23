@@ -24,7 +24,7 @@
 s32 pp_sndPushGroup(const u8 *groups, u16 identifier, u32 address, const u8 *records, const u8 *resources);
 u32 pp_res_slot_data_get(s32 index);
 void pp_res_slot_activate(s32 index);
-s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, u32 arena);   /* boot/boot_res: the resource request */
+s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, void *arena);   /* boot/boot_res: the resource request */
 s32 pp_sndSeqPlayEx(u16 group, u16 item, const u8 *stream, const SequenceOptions *options);
 
 void pp_music_start(s32 arg0, s32 arg1);

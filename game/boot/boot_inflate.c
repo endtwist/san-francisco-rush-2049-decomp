@@ -43,7 +43,7 @@
 #include "boot.h"
 
 u32 pp_heap_alloc_top(Heap *heap, u32 size);
-void pp_heap_free_locked(u32 address);
+void pp_heap_free_locked(void *payload);
 
 /* the pool of the ROM was this heap block, in 8-byte table entries */
 #define INFLATE_WORK_BYTES    0x2EE0u
@@ -588,7 +588,7 @@ u32 boot_inflate_ram(const u8 *src, u32 len, u8 *dst, u32 dst_cap)
     inflater_init(&state, src, len, dst, dst_cap);
     work = pp_heap_alloc_top(NULL, INFLATE_WORK_BYTES);
     inflate_loop(&state);
-    pp_heap_free_locked(work);
+    pp_heap_free_locked(nat_map_host(work));
     return (u32)(state.out - state.out_start);
 }
 

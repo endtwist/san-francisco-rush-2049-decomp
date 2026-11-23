@@ -30,7 +30,7 @@
 #include "rom_calls.h"
 #undef scene_node_hide
 void scene_node_hide(s32 node, s32 mode, u32 views);
-s32 scene_node_create(s32 id, u32 object, s16 parent, s32 flags);
+s32 scene_node_create(s32 id, Xform *object, s16 parent, s32 flags);
 #undef scene_node_free
 void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
 void effect_node_free(EffectNode *node, s32 unlink);
@@ -112,10 +112,10 @@ void pp_coin_object_update(EffectNode *node, s16 update)
         coin->position[1] = entity->soundPos[1];
         coin->position[2] = entity->soundPos[2];
         if (entity->flags & 64) {
-            coin->handle = scene_node_create(pp_res_record_find_by_name(&unk_80121DB0.unk_0[12], 0, (s8)(lang.unk_0_0 - 1), 1), nat_map_n64(coin->matrix), (s16)-1, 262144);
+            coin->handle = scene_node_create(pp_res_record_find_by_name(&unk_80121DB0.unk_0[12], 0, (s8)(lang.unk_0_0 - 1), 1), coin->matrix, (s16)-1, 262144);
             resource_set_color((s16)entity->node, color_special);
         } else {
-            coin->handle = scene_node_create(pp_res_record_find_by_name(unk_80121DB0.unk_1C, 0, (s8)(lang.unk_0_0 - 1), 1), nat_map_n64(coin->matrix), (s16)-1, 262144);
+            coin->handle = scene_node_create(pp_res_record_find_by_name(unk_80121DB0.unk_1C, 0, (s8)(lang.unk_0_0 - 1), 1), coin->matrix, (s16)-1, 262144);
             resource_set_color((s16)entity->node, color_normal);
         }
         coin->mask = 0;

@@ -114,8 +114,8 @@ NATIVE_DEPS := $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(wildcard $(GC)/native/na
 NATIVE_LIB_DEPS := $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(wildcard $(GC)/native/native_layout.c $(GC)/native/native_ser.c $(GC)/native/nat_heap.c $(GC)/native/nat_locks.c $(GC)/native/nat_queues.c $(GC)/native/nat_font.c $(GC)/native/nat_res_typed.c $(GC)/native/loaders/nl_map.c $(GC)/native/loaders/nl_arr.c $(GC)/native/loaders/nl_res.c $(GC)/native/loaders/nl_objs.c $(GC)/native/loaders/nl_dl.c $(GC)/native/loaders/nl_formats.c $(GC)/native/nat_res_fill.c $(GC)/native/nat_host.c $(GC)/native/nat_audio_task.c $(GC)/native/loaders/nl_save.c $(GC)/boot/title_pos_calc.c $(GC)/boot/viewport_setup.c $(GC)/input/pad_host_read.c $(GC)/native/nat_bridge.c))
 # the C library, libm, gu and formatter routines as native code (native/nat_lib.h): linked with every native object set
 NATIVE_LIB_SRCS := native/nat_libc.c native/nat_libm.c native/nat_gu.c native/nat_vsprintf.c
-NATIVE_DEPS += $(patsubst %.c,$(BUILD)/host/%.o,$(addprefix $(GC)/,$(NATIVE_LIB_SRCS)))
-NATIVE_LIB_DEPS += $(patsubst %.c,$(BUILD)/host/%.o,$(addprefix $(GC)/,$(NATIVE_LIB_SRCS)))
+NATIVE_DEPS += $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(addprefix $(GC)/,$(NATIVE_LIB_SRCS)))
+NATIVE_LIB_DEPS += $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(addprefix $(GC)/,$(NATIVE_LIB_SRCS)))
 HOST_OBJS := $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(HAND_SRCS) $(CORE_SRCS))
 
 .PHONY: all lib oracle survey prodcheck regcheck stubscan shimcheck shimoracle clean list list-oracle-link

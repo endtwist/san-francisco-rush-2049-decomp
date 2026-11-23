@@ -21,7 +21,7 @@
 #include "boot.h"
 #include "rom_calls.h"
 #undef osStartThread
-void pp_heap_block_use_count_adjust(u32 address, s32 decrement);
+void pp_heap_block_use_count_adjust(void *payload, s32 decrement);
 u32 pp_heap_alloc(Heap *heap, u32 size);
 void pp_audio_init(u32 a0, u32 a1, u32 a2);
 void pp_snd_listener_voice_pools_init(s32 numA, s32 numB, f32 arg2, f32 arg3, s32 arg4);
@@ -126,14 +126,14 @@ void bg_gfx_init(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6, u32 s7)
     }
     u32 pool = pp_heap_alloc(NULL, (u32)snd_sources.capacity * SOURCE_SIZE);
     snd_sources.table = pool;
-    pp_heap_block_use_count_adjust(pool, 0);
+    pp_heap_block_use_count_adjust(nat_map_host(pool), 0);
     s32 n = snd_sources.capacity;
     free_list_init();
     playing_list_init();
     wait_list_init();
     u32 pool2 = pp_heap_alloc(NULL, (u32)n * 3 * 4);
     snd_priority_tree.nodes = pool2;
-    pp_heap_block_use_count_adjust(pool2, 0);
+    pp_heap_block_use_count_adjust(nat_map_host(pool2), 0);
     unk_80143F58.cmp = SOURCE_PRIORITY_COMPARE;
     snd_priority_tree_80143F60.root = 0;
     unk_80143F58.count = 0;
@@ -163,7 +163,7 @@ void bg_gfx_init(u32 a0, u32 a1, u32 a2, u32 a3, u32 s4, f32 f5, f32 f6, u32 s7)
     snd_handle.index_mask = lim - 1;
     u32 pool3 = pp_heap_alloc(NULL, EVENT_COUNT * EVENT_SIZE);
     events.pool = pool3;
-    pp_heap_block_use_count_adjust(pool3, 0);
+    pp_heap_block_use_count_adjust(nat_map_host(pool3), 0);
     event_free_list_init();
     event_list_init();
     for (; i != EVENT_COUNT; i++) {

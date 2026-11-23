@@ -23,7 +23,7 @@
  * locals; the face's body is the s16 basis (CollPoly.body) and its vertices are CollVert records (the vertex table is made record by record at
  * its address). trk_poly_mat, mat3_mul_vec3, mat3_copy, phys_contact_apply, car_respawn_start, snd_play and the recursion are native functions,
  * called directly. The vertex index list is decoded from the road's index stream by coll_vertex_indices (coll_native.c, which calls trk_vidx_decode);
- * the battle hit event b_803914B4_hit_event is the battle overlay function, called directly.
+ * the battle hit event battle_hit_event is the battle overlay function, called directly.
  *
  * dc-direct: 0x800A61B0=math/mat3_mul_vec3.c, 0x8008D6B0=math/mat3_copy.c, 0x800AD650=track/trk_poly_mat.c, 0x800C36A0=physics/phys_contact_apply.c, 0x800C5644=physics/pa_face_contact.c, 0x800C54F0=cars/car_respawn_start.c, 0x80092360=audio/snd_play.c
  */
@@ -46,7 +46,7 @@ void mat3_copy(const f32 *src, f32 *dst);
 void pp_trk_poly_mat(const s16 *frame, f32 *out);
 void car_respawn_start(s16 slot, s32 arg1);
 u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);
-void b_803914B4_hit_event(s32 a, s32 b, s32 c);   /* battle/src/battle_rules.c: the battle hit event, 0x803914B4 */
+void battle_hit_event(s32 a, s32 b, s32 c);   /* battle/src/battle_rules.c: the battle hit event (ROM 0x803914B4) */
 
 #define MAX_FACE_VERTICES 15
 #define BOX_CORNERS 8
@@ -257,7 +257,7 @@ void phys_face_contact(Car *car, const CollPoly *face, ContactRecord *hit)
                 s32 mode = game_mode;
 
                 if (mode == 6 || mode == 4)
-                    b_803914B4_hit_event((s32)(s8)slot, (s32)(s8)slot, -1);
+                    battle_hit_event((s32)(s8)slot, (s32)(s8)slot, -1);
                 car->enabled = 1;
             }
         } else if (type == FACE_KIND_RESPAWN) {

@@ -16,7 +16,7 @@
 #include "native/nat_host.h"
 #include "native/nat_idx.h"
 #include "rom_calls.h"
-void heap_free(u32 address, s32 tag);
+void heap_free(void *payload, s32 tag);
 
 extern void (*race_load_spin_hook)(void);
 void res_slot_release(s32 i);
@@ -35,7 +35,7 @@ void res_slot_release(s32 i)
         race_load_spin_hook();
     }
     nat_heap_lock_take();
-    heap_free(slot->p0C, 0);
+    heap_free(nat_map_host(slot->p0C), 0);
     nat_heap_lock_give();
     slot->p0C = 0;
     model_tabs[i].ptr = NULL;

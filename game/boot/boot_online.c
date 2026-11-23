@@ -40,7 +40,8 @@ void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
 void scene_node_hide(s32 node, s32 mode, u32 views);
 #undef scene_node_show
 void scene_node_show(s32 node, s32 mode, u32 views);
-s32 scene_node_create(s32 id, u32 object, s16 parent, s32 flags);
+void *nat_map_host(u32 n64);   /* native/nat.h */
+s32 scene_node_create(s32 id, void *object, s16 parent, s32 flags);
 void pp_menu_input_sound_updown(s32 arg0);
 void pp_menu_input_sound_play(s32 arg0);
 void pp_menu_input_sound_leftright(s32 arg0);
@@ -52,7 +53,7 @@ void screen_fade_set(f32 amount);
 void pp_set_text_rgba(u8 a, u8 b, u8 c, u8 d);
 void pp_text_color_set(s32 mode);
 s32 pp_text_font_set(s32 selection);
-void pp_scene_node_tex_set(s16 node_index, s32 value, s32 word);
+void pp_scene_node_tex_set(s16 node_index, void *tex, s32 word);
 void pp_text_shadow_set(u32 first, u32 second);
 
 int boot_online_on;
@@ -166,7 +167,7 @@ static void texture(u32 r, u32 name)
     PP_FRAME_ROM(fp, 0x28);
     pp_st_u32(fp + 0x10, 1);
     u32 t = MBOX_FindTexture_Err(name, fp + 0x20, 0, lang(), 1);
-    pp_scene_node_tex_set((s32)(s16)pp_ld_s32(r + 4), t, 0xFFFFFFFFu);
+    pp_scene_node_tex_set((s32)(s16)pp_ld_s32(r + 4), nat_map_host(t), 0xFFFFFFFFu);
 }
 static void obj_new(int i, u32 model)
 {
@@ -176,7 +177,7 @@ static void obj_new(int i, u32 model)
     ident(r);
     u32 s = res_record_find_by_name(pp_ld_u32(0x801164E8u + model * 4u), 0, lang(), 1);
     u32 fl = model <= M_S2 ? 0x42000u : 0u;
-    s32 h = scene_node_create(s, r + 0xC, 0xFFFFFFFFu, fl);
+    s32 h = scene_node_create(s, nat_map_host(r + 0xC), 0xFFFFFFFFu, fl);
     pp_st_s32(r + 4, h);
     ST(models, (s16)h, v3C, 0xFFFFFFFFu);
     pp_st_u32(r + 0x3C, 0xFFFFFFFFu);

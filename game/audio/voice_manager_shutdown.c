@@ -19,7 +19,7 @@
 void pp_audio_shutdown(void);
 void pp_snd_cmd_post_stop_all(void);
 void pp_snd_cmd_post_music_stop(void);
-void pp_heap_free_locked(u32 address);
+void pp_heap_free_locked(void *payload);
 
 void voice_manager_shutdown(void);
 
@@ -30,11 +30,11 @@ void voice_manager_shutdown(void)
     if (!snd_manager.running)
         return;
     if (snd_buffers.listener) {
-        pp_heap_free_locked(nat_map_n64(snd_buffers.listener));
+        pp_heap_free_locked(snd_buffers.listener);
         snd_buffers.listener = 0;
     }
     if (snd_buffers.voice_manager) {
-        pp_heap_free_locked(nat_map_n64(snd_buffers.voice_manager));
+        pp_heap_free_locked(snd_buffers.voice_manager);
         snd_buffers.voice_manager = 0;
     }
     pp_snd_cmd_post_music_stop();
@@ -49,9 +49,9 @@ void voice_manager_shutdown(void)
     }
     snd_manager.running = 0;
     pp_audio_shutdown();
-    pp_heap_free_locked(snd_sources.table);
-    pp_heap_free_locked(snd_priority_tree.nodes);
-    pp_heap_free_locked(events.pool);
+    pp_heap_free_locked(nat_map_host(snd_sources.table));
+    pp_heap_free_locked(nat_map_host(snd_priority_tree.nodes));
+    pp_heap_free_locked(nat_map_host(events.pool));
 }
 
 PPRet pp_thunk_voice_manager_shutdown(const PPArg *a)

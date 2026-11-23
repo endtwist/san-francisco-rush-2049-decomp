@@ -13,7 +13,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_host.h"
-void heap_free(u32 address, s32 tag);
+void heap_free(void *payload, s32 tag);
 void sync_maxpath_to_checkpoint(void);
 
 #define OVERLAY_BASE 0x8038A400u   /* the overlay region: loaded and released as one heap block */
@@ -23,7 +23,7 @@ void pp_display_enable(s32 on);
 static void overlay_release(void)
 {
     nat_heap_lock_take();
-    heap_free(OVERLAY_BASE, 0);
+    heap_free(nat_map_host(OVERLAY_BASE), 0);
     nat_heap_lock_give();
 }
 

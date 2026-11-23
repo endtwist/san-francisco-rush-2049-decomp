@@ -5,8 +5,8 @@
  * (__osPackRequestData, __osPackReadData), osContInit, osContStartQuery / osContGetQuery, osContStartReadData / osContGetReadData,
  * and the timer list (__osSetTimerIntr, __osInsertTimer, osSetTimer, __osTimerInterrupt).
  *
- * Native: the code works on typed objects. The controller packets are a 64-byte PIF block (s_pif, the __osContPifRam of the ROM, written
- * through to its image by kport_pif_mirror), the answers are OSContStatus / OSContPad records, the timers an OSTimer list with a sentinel
+ * Native: the code works on typed objects. The controller packets are a 64-byte PIF block (s_pif, the __osContPifRam of the ROM, sent
+ * to the PIF by kport_si_dma), the answers are OSContStatus / OSContPad records, the timers an OSTimer list with a sentinel
  * node (s_timers), the message queues OSMesgQueue pointers. The controller state words (__osContLastCmd, __osMaxControllers,
  * __osContinitialized, __osSiInitialized, __osTimerCounter) are the native globals lastcmd, maxcont, __osContPifBuf, __osSiInitialized and
  * timercnt. Everything the code asks of the kernel and the hardware (the SI access queue, the PIF DMA and its completion queue, the clock,
@@ -78,7 +78,6 @@ static void pif_pack(const uint8_t block[CONT_BLOCK_BYTES])
     for (int32_t i = 0; i < (int32_t)maxcont; i++, p += CONT_BLOCK_BYTES)
         memcpy(p, block, CONT_BLOCK_BYTES);
     *p = 0xFE;
-    kport_pif_mirror(s_pif);
 }
 
 /* __osPackRequestData 0x80009658 (cmd): zero PIF RAM words 0..14, control word = 1, per controller {FF 01 03 cmd FF FF FF FF}, then FE */

@@ -64,8 +64,8 @@ void fe_screen_dispatch(void);
 void pp_res_slot_type_init(s32 arg0);
 void pp_race_clock_preset(s32 t);
 void ui_frame_draw(s32 arg0);
-void pp_heap_free_locked(u32 address);
-u32 pp_heap_block_size(u32 address);
+void pp_heap_free_locked(void *payload);
+u32 pp_heap_block_size(const void *payload);
 u32 pp_heap_alloc(Heap *heap, u32 size);
 u32 pp_heap_alloc_top(Heap *heap, u32 size);
 u32 pp_heap_handle_alloc(Heap *heap, u32 size);
@@ -73,7 +73,7 @@ s32 pp_res_slot_find(s32 arg0, s8 arg1);
 void pp_res_load(s32 index);
 Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits);
 void RemoveBlit(Blit *blit);
-void bs_create_scheduler(OSSched *sc, u32 stack, s32 pri, u32 mode, u32 fields);
+void bs_create_scheduler(OSSched *sc, void *stack, s32 pri, u32 mode, u32 fields);
 /* ROM 0x80097798 resource request: a slot of the resource table loaded (reload: load again), async: through the loader thread; kind != 0: a handle
  * allocation; arena: the heap the buffer comes from (NULL: the default heap). The slot index. */
 s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, Heap *arena);
@@ -127,6 +127,7 @@ static OSScClient frame_client, sim_client;
 /* the decompressor lock exists once the first take (or the first init) made it */
 static bool decomp_lock_ready;
 
+OSThread *boot_game_thread(void) { return &game_thread; }
 OSMesgQueue *boot_frame_queue(void) { return nat_queue(NAT_Q_FRAME_REQUEST); }
 OSMesgQueue *boot_event_queue(void) { return nat_queue(NAT_Q_FRAME_REPLY); }
 OSMesgQueue *boot_dma_queue(void) { return &dma_queue; }
@@ -195,13 +196,13 @@ static s32 inflate_rom_to(u32 rom, u32 dst, u32 alloc)
         work = pp_heap_alloc_top(NULL, INFLATE_WORK_BYTES);
     n = boot_res_load_code(rom, dst);
     if (n < 0)
-        n = boot_res_load_by_rom(rom, dst, 0);
+        n = boot_res_load_by_rom_n64(rom, dst, 0);
     if (n < 0)
         gc_fatal("boot: inflate_rom 0x%06X -> 0x%08X: no data/code_%06X.bin and no resource with that ROM offset in the resources folder",
                  rom, dst, rom);
     outptr = nat_ptr(dst + (u32)n);
     if (alloc)
-        pp_heap_free_locked(work);
+        pp_heap_free_locked(nat_map_host(work));
     return (s32)n;
 }
 
@@ -216,7 +217,7 @@ static s32 lzss_decode_to(u32 rom, u32 dst)
     u32 refills;
 
     gLzssToggle = 1;
-    n = boot_res_load_by_rom(rom, dst, 0);
+    n = boot_res_load_by_rom_n64(rom, dst, 0);
     if (n < 0)
         gc_fatal("boot: LZSS 0x%06X -> 0x%08X: no resource with that ROM offset in the resources folder", rom, dst);
     consumed = boot_res_consumed(rom);
@@ -558,7 +559,7 @@ s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, Heap *arena)
         entry->sub = (s8)(u8)kind;
         size = (arr_8002E580[nat_idx(id, RES_TYPE_COUNT)].unk_0 + RES_SIZE_ALIGN) & ~RES_SIZE_ALIGN;
         entry->p0C = (kind & 0xFF) != 0 ? pp_heap_handle_alloc(arena, size) : pp_heap_alloc(arena, size);
-        entry->unk_8 = pp_heap_block_size(entry->p0C);
+        entry->unk_8 = pp_heap_block_size(nat_map_host(entry->p0C));
         pp_res_slot_type_init(i);
         slot = i;
         break;

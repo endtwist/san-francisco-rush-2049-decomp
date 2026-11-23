@@ -13,7 +13,7 @@
 
 void pp_res_slot_activate(s32 index);   /* memory/res_slot_activate.c */
 s32 pp_res_slot_find(s32 arg0, s8 arg1);   /* memory/res_slot_find.c */
-s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, u32 arena);   /* boot/boot_spine.c: the resource loader's front end */
+s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, void *arena);   /* boot/boot_spine.c: the resource loader's front end */
 
 s32 pp_text_font_set(s32 selection)
 {

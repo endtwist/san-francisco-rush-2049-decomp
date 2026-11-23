@@ -33,9 +33,9 @@
 #include "native/nat_list.h"
 #include "rom_calls.h"
 s32 pp_strcmp(const u8 *s1, const u8 *s2);
-void heap_free(u32 address, s32 tag);
+void heap_free(void *payload, s32 tag);
 void pak_note_delete(PakNoteHandle *node);
-u32 pp_heap_block_size(u32 address);
+u32 pp_heap_block_size(const void *payload);
 s32 pp_pak_port_flush(s32 index, s32 mode);
 s32 pp_ghost_slot_bind(PakEntrySlot *h, s32 back, s32 select);
 s32 pak_note_flush_locked(PakNoteHandle *h, s32 mode);
@@ -67,7 +67,7 @@ static GhostHeader *ghost_of(const PakEntry *entry)
 static void free_locked(u32 handle)
 {
     nat_heap_lock_take();
-    heap_free(handle, 0);
+    heap_free(nat_map_host(handle), 0);
     nat_heap_lock_give();
 }
 
@@ -126,7 +126,7 @@ s32 pak_ghost_save(s32 port, default_car_t *profile, PakEntrySlot *slot, s32 dis
     }
     /* the entry the note is made for is the slot's entry in every case */
     entry = entry_of(slot);
-    size = pp_heap_block_size(nat_map_n64(entry->image));
+    size = pp_heap_block_size(entry->image);
     ext = ghost->mode != 0 ? nat_map_n64(ghost_note_suffix_mode_set) : nat_map_n64(ghost_note_suffix_mode_clear);
     if (profile == NULL || profile->object == NULL || profile->object->note == NULL || profile->object->note->note == NULL)
         pp_fault("pak_ghost_save: profile without a note", 0);

@@ -30,7 +30,7 @@
 #include "native/nat_list.h"
 #include "rom_calls.h"
 #include "save/pak_pfs.h"
-void heap_free(u32 address, s32 tag);
+void heap_free(void *payload, s32 tag);
 s32 pp_pak_err_map(s32 error);
 
 extern void pak_error_box_show(s32 port, s32 mode, s8 *flag_a, s8 *flag_b, u32 poll);   /* frontend/pak_error_box.c: the error callback (pak_80144008.error_callback) on typed flags */
@@ -90,7 +90,7 @@ void pak_note_delete(PakNoteHandle *node)
     buf = (u32)req->enabled;
     if (buf != 0) {
         nat_heap_lock_take();
-        heap_free(buf, 0);
+        heap_free(nat_map_host(buf), 0);
         nat_heap_lock_give();
         req->enabled = 0;
     }

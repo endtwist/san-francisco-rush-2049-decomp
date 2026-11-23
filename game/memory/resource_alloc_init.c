@@ -13,7 +13,7 @@
 #include "native/nat.h"
 #include "rom_calls.h"
 u32 pp_heap_alloc(Heap *heap, u32 size);
-void pp_heap_block_use_count_adjust(u32 address, s32 decrement);
+void pp_heap_block_use_count_adjust(void *payload, s32 decrement);
 
 u32 pp_resource_alloc_init(s32 size, s32 unused);
 
@@ -24,6 +24,6 @@ u32 pp_resource_alloc_init(s32 size, s32 unused)
 
     (void)unused;
     payload = pp_heap_alloc(NULL, size);
-    pp_heap_block_use_count_adjust(payload, 0);
+    pp_heap_block_use_count_adjust(nat_map_host(payload), 0);
     return payload;
 }

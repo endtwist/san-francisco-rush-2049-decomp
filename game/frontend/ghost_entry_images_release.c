@@ -20,7 +20,7 @@
 #include "rom_calls.h"
 
 void pp_ghost_entry_images_release(PakEntrySlot *h);
-void pp_heap_poison(u32 address, u32 size);
+void heap_poison_range(void *bytes, u32 size);   /* memory/heap_poison.c */
 
 /* heap_find @ 0x80095F8C (this file's private copy): the last heap on the chain whose [first block, end) holds addr */
 static Heap *heap_find_in(u32 addr)
@@ -72,7 +72,7 @@ static void heap_free_here(u32 address, s32 tag)
     Block *next;
     Block *prev;
 
-    pp_heap_poison(nat_obj_n64(block) + 32, block->size);
+    heap_poison_range(nat_map_host(nat_obj_n64(block) + 32), block->size);
     if (block->owner != NULL)
         nat_poke_u32(nat_map_n64(block->owner), 0);
     next = block->next;
@@ -87,7 +87,7 @@ static void heap_free_here(u32 address, s32 tag)
             u32 header = nat_obj_n64(next);
 
             nat_obj_free(next);
-            pp_heap_poison(header, 32);
+            heap_poison_range(nat_map_host(header), 32);
         }
     }
     prev = block->prev;
@@ -106,7 +106,7 @@ static void heap_free_here(u32 address, s32 tag)
             u32 header = nat_obj_n64(block);
 
             nat_obj_free(block);
-            pp_heap_poison(header, 32);
+            heap_poison_range(nat_map_host(header), 32);
         }
     }
 }

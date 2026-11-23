@@ -32,7 +32,7 @@
 #include "native/nat_buf.h"
 #include "native/nat_ghost.h"
 #include "rom_calls.h"
-void heap_free(u32 address, s32 tag);
+void heap_free(void *payload, s32 tag);
 u32 pp_heap_handle_alloc(Heap *heap, u32 size);
 
 void pp_ghost_record_insert(const u8 *entry, const u8 *payload);
@@ -147,6 +147,6 @@ static
 void pp_release_handle(GhostHandle *handle)
 {
     nat_heap_lock_take();
-    heap_free(nat_map_n64(handle), 0);
+    heap_free(handle, 0);
     nat_heap_lock_give();
 }

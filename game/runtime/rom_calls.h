@@ -29,41 +29,13 @@
 #define ROM_CALLS_H
 #include "pp_rt.h"
 
-#define viUpdateTime() pp_call_v(0x800013F4u, "", "viUpdateTime", 0) /* 0x800013F4 void() */
-#define viScheduleTick(a0) pp_call_v(0x800014F0u, "f", "viScheduleTick", 1, pp_af(a0)) /* 0x800014F0 void(f32) */
-#define viAddTicks(a0) pp_call_v(0x8000153Cu, "f", "viAddTicks", 1, pp_af(a0)) /* 0x8000153C void(f32) */
-#define viGetTimeToDeadline() pp_call_f(0x80001578u, "", "viGetTimeToDeadline", 0) /* 0x80001578 f32() */
-#define apply_display_mode() pp_call_v(0x80001E58u, "", "apply_display_mode", 0) /* 0x80001E58 void() */
 #define inflate_decompress(a0, a1, a2) pp_call_v(0x800026C0u, "iii", "inflate_decompress", 3, pp_ai(a0), pp_ai(a1), pp_ai(a2)) /* 0x800026C0 void(u32, u32, u32) */
 #define rom_memset(a0, a1, a2) pp_call_i(0x80002790u, "iii", "memset", 3, pp_ai(a0), pp_ai(a1), pp_ai(a2)) /* 0x80002790 u32(u32, u32, u32) */
 #define rom_sprintf(a0, a1, a2) pp_call_i(0x80004990u, "iii", "sprintf", 3, pp_ai(a0), pp_ai(a1), pp_ai(a2)) /* 0x80004990 u32(u32, u32, s32) */
-#define rom_osCreateMesgQueue(a0, a1, a2) pp_call_v(0x80006A00u, "iii", "osCreateMesgQueue", 3, pp_ai(a0), pp_ai(a1), pp_ai(a2)) /* 0x80006A00 void(u32, u32, u32) */
-#define osViBlack(a0) pp_call_v(0x80006DA0u, "i", "osViBlack", 1, pp_ai(a0)) /* 0x80006DA0 void(u32) */
-#define rom_osSetEventMesg(a0, a1, a2) pp_call_v(0x80006E10u, "iii", "osSetEventMesg", 3, pp_ai(a0), pp_ai(a1), pp_ai(a2)) /* 0x80006E10 void(u32, u32, u32) */
-#define osStartThread(a0) pp_call_v(0x80007080u, "i", "osStartThread", 1, pp_ai(a0)) /* 0x80007080 void(u32) */
-#define rom_osRecvMesg(a0, a1, a2) ((s32)pp_call_i(0x80007270u, "iii", "osRecvMesg", 3, pp_ai(a0), pp_ai(a1), pp_ai(a2))) /* 0x80007270 s32(u32, u32, u32) */
-#define rom_osGetTime() pp_call_l(0x800073B0u, "", "osGetTime", 0) /* 0x800073B0 u64() */
-#define rom_osJamMesg(a0, a1, a2) pp_call_i(0x80007440u, "iii", "osJamMesg", 3, pp_ai(a0), pp_ai(a1), pp_ai(a2)) /* 0x80007440 u32(u32, u32, u32) */
-#define rom_osSendMesg(a0, a1, a2) ((s32)pp_call_i(0x800075E0u, "iii", "osSendMesg", 3, pp_ai(a0), pp_ai(a1), pp_ai(a2))) /* 0x800075E0 s32(u32, u32, u32) */
-#define osViGetCurrentFramebuffer() pp_call_i(0x80007790u, "", "osViGetCurrentFramebuffer", 0) /* 0x80007790 u32() */
-#define osViGetNextFramebuffer() pp_call_i(0x800077D0u, "", "osViGetNextFramebuffer", 0) /* 0x800077D0 u32() */
 #define rom_memcpy(a0, a1, a2) pp_call_i(0x80007C68u, "iii", "memcpy", 3, pp_ai(a0), pp_ai(a1), pp_ai(a2)) /* 0x80007C68 u32(u32, u32, u32) */
 #define rom_bzero(a0, a1) pp_call_v(0x80008590u, "ii", "bzero", 2, pp_ai(a0), pp_ai(a1)) /* 0x80008590 void(u32, u32) */
-#define rom_osPiStartDma(a0, a1, a2, a3, a4, a5, a6) ((s32)pp_call_i(0x80008630u, "iiiiiii", "osPiStartDma", 7, pp_ai(a0), pp_ai(a1), pp_ai(a2), pp_ai(a3), pp_ai(a4), pp_ai(a5), pp_ai(a6))) /* 0x80008630 s32(u32, u32, u32, u32, u32, u32, u32) */
 #define rom_sinf(a0) pp_call_f(0x80008730u, "f", "sinf", 1, pp_af(a0)) /* 0x80008730 f32(f32) */
-#define osPfsInitPak(a0, a1, a2) ((s32)pp_call_i(0x80009C10u, "iii", "osPfsInitPak", 3, pp_ai(a0), pp_ai(a1), pp_ai(a2))) /* 0x80009C10 s32(u32, u32, s32) */
-#define __osMotorAccess(a0, a1) ((s32)pp_call_i(0x80009F20u, "ii", "__osMotorAccess", 2, pp_ai(a0), pp_ai(a1))) /* 0x80009F20 s32(u32, u32) */
-#define osMotorInit(a0, a1, a2) ((s32)pp_call_i(0x8000A194u, "iii", "osMotorInit", 3, pp_ai(a0), pp_ai(a1), pp_ai(a2))) /* 0x8000A194 s32(u32, u32, s32) */
-#define osPfsRepairId(a0) ((s32)pp_call_i(0x8000A2F0u, "i", "osPfsRepairId", 1, pp_ai(a0))) /* 0x8000A2F0 s32(u32) */
-#define osPfsReadWriteFile(a0, a1, a2, a3, a4, a5) ((s32)pp_call_i(0x8000AEC4u, "iiiiii", "osPfsReadWriteFile", 6, pp_ai(a0), pp_ai(a1), pp_ai(a2), pp_ai(a3), pp_ai(a4), pp_ai(a5))) /* 0x8000AEC4 s32(u32, u32, u32, u32, u32, u32) */
-#define osStopThread(a0) pp_call_v(0x8000BD90u, "i", "osStopThread", 1, pp_ai(a0)) /* 0x8000BD90 void(u32) */
-#define osAiSetNextBuffer(a0, a1) ((s32)pp_call_i(0x8000BE70u, "ii", "osAiSetNextBuffer", 2, pp_ai(a0), pp_ai(a1))) /* 0x8000BE70 s32(u32, u32) */
-#define __osDisableInt() pp_call_i(0x8000C4B0u, "", "__osDisableInt", 0) /* 0x8000C4B0 u32() */
-#define __osRestoreInt(a0) pp_call_v(0x8000C520u, "i", "__osRestoreInt", 1, pp_ai(a0)) /* 0x8000C520 void(u32) */
-#define rom_osGetCount() pp_call_i(0x8000C970u, "", "osGetCount", 0) /* 0x8000C970 u32() */
 #define rom_sqrtf(a0) pp_call_f(0x8000E3C0u, "f", "sqrtf", 1, pp_af(a0)) /* 0x8000E3C0 f32(f32) */
-#define __osSiRawStartDma(a0, a1) ((s32)pp_call_i(0x8000E4B0u, "ii", "__osSiRawStartDma", 2, pp_ai(a0), pp_ai(a1))) /* 0x8000E4B0 s32(u32, u32) */
-#define __osSetCompare(a0) pp_call_v(0x8000FB90u, "i", "__osSetCompare", 1, pp_ai(a0)) /* 0x8000FB90 void(u32) */
 #define mat3_scale(a0, a1, a2) pp_call_v(0x8008B32Cu, "iif", "mat3_scale", 3, pp_ai(a0), pp_ai(a1), pp_af(a2)) /* 0x8008B32C void(u32, u32, f32) */
 #define vec3_length(a0) pp_call_f(0x8008B3C8u, "i", "vec3_length", 1, pp_ai(a0)) /* 0x8008B3C8 f32(u32) */
 #define mat3_copy(a0, a1) pp_call_v(0x8008D6B0u, "ii", "mat3_copy", 2, pp_ai(a0), pp_ai(a1)) /* 0x8008D6B0 void(u32, u32) */

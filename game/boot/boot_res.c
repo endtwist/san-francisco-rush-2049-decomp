@@ -196,6 +196,9 @@ long boot_res_load_by_rom(u32 rom, void *dst, u32 maxlen)
     return sz;
 }
 
+/* the core's name for the cartridge read (game/core/os_shim.c defines it for the programs that link the host core's kernel) */
+__attribute__((weak)) int gc_pi_read(u32 romOff, void *dst, u32 size) { return boot_res_pi_read(romOff, dst, size); }
+
 /* The same into the game's memory at N64 address `dst` (0: only the size). The integer entry stays until the callers of the boot code hold typed buffers. */
 long boot_res_load_by_rom_n64(u32 rom, u32 dst, u32 maxlen)
 {

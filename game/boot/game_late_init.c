@@ -30,8 +30,8 @@ void pp_view_records_reset_all(void);
 void pp_profile_slots_init(void);
 void pp_options_defaults_init(void);
 void pp_input_and_ctrl_configs_reset(void);
-void heap_free(u32 address, s32 tag);
-void pp_heap_block_use_count_adjust(u32 address, s32 decrement);
+void heap_free(void *payload, s32 tag);
+void pp_heap_block_use_count_adjust(void *payload, s32 decrement);
 void hud_obj_pool_init(void);
 void pp_player_state_set(s32 player, s32 value);
 void pp_viewport_setup(u32 tv, u32 mode, s32 w, s32 h);
@@ -62,7 +62,7 @@ static u32 boot_info_word(void)
 static void sound_buffer_release(u32 block)
 {
     nat_heap_lock_take();
-    heap_free(block, 0);
+    heap_free(nat_map_host(block), 0);
     nat_heap_lock_give();
 }
 
@@ -87,13 +87,13 @@ void pp_game_late_init(void)
     pp_viewport_setup(boot_info_word(), bsp_vi_mode_index(), video.width, video.height);
     buffer_a = (u32)pp_heap_alloc(NULL, FRAME_BUFFER_BYTES);
     gfx.dl_buffer = buffer_a;
-    pp_heap_block_use_count_adjust(buffer_a, 0);
+    pp_heap_block_use_count_adjust(nat_map_host(buffer_a), 0);
     buffer_b = (u32)pp_heap_alloc_top(NULL, FRAME_BUFFER_BYTES);
     unk_80156CE0.unk_C = buffer_b;                          /* unk_80156CE0.unk_C */
-    pp_heap_block_use_count_adjust(buffer_b, 0);
+    pp_heap_block_use_count_adjust(nat_map_host(buffer_b), 0);
     buffer_c = (u32)pp_heap_alloc_top(NULL, FRAME_BUFFER_BYTES);
     unk_80157240 = buffer_c;
-    pp_heap_block_use_count_adjust(buffer_c, 0);
+    pp_heap_block_use_count_adjust(nat_map_host(buffer_c), 0);
     gfx.dl_buffer = (gfx.dl_buffer + 32) & ~63u;
     unk_80156CE0.unk_C = (unk_80156CE0.unk_C + 32) & ~63u;
     unk_80157240 = (unk_80157240 + 32) & ~63u;

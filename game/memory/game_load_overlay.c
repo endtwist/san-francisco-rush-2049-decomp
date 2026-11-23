@@ -17,9 +17,9 @@
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
-void pp_heap_block_use_count_adjust(u32 address, s32 decrement);
-u32 heap_alloc_at(u32 addr, u32 size);
-s32 bsp_inflate(u32 rom, u32 dst, u32 alloc);   /* boot/boot_spine.c */
+void pp_heap_block_use_count_adjust(void *payload, s32 decrement);
+void *heap_alloc_at(void *at, u32 size);
+s32 bsp_inflate(u32 rom, void *dst, u32 alloc);   /* boot/boot_spine.c */
 void pp_shim_bzero(u32 p, s32 n);               /* runtime/shims/shims.c */
 
 void pp_game_load_overlay(u32 dst, u32 name, u32 end, u32 bss_end, u32 rom_start, u32 bss_start, s8 *loaded, u32 rom);
@@ -28,15 +28,15 @@ void pp_game_load_overlay(u32 dst, u32 name, u32 end, u32 bss_end, u32 rom_start
  * clears [bss_start, bss_end) and sets the flag. */
 void pp_game_load_overlay(u32 dst, u32 name, u32 end, u32 bss_end, u32 rom_start, u32 bss_start, s8 *loaded, u32 rom)
 {
-    u32 block;
+    void *block;
 
     (void)name;
     (void)rom_start;
     if (*loaded != 0)
         return;
-    block = heap_alloc_at(dst, (s32)(end - dst));
+    block = heap_alloc_at(nat_map_host(dst), (s32)(end - dst));
     pp_heap_block_use_count_adjust(block, 0);
-    bsp_inflate(rom, dst, 1);
+    bsp_inflate(rom, nat_map_host(dst), 1);
     pp_shim_bzero(bss_start, (s32)(bss_end - bss_start));
     *loaded = 1;
 }

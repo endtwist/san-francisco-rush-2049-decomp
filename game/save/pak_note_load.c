@@ -30,7 +30,7 @@
 #include "native/nat_buf.h"
 #include "rom_calls.h"
 #include "save/pak_pfs.h"
-void heap_free(u32 address, s32 tag);
+void heap_free(void *payload, s32 tag);
 void pak_note_delete(PakNoteHandle *node);
 u32 pp_heap_handle_alloc(Heap *heap, u32 size);
 s32 pp_pak_err_map(s32 error);
@@ -100,7 +100,7 @@ void pp_pak_note_load(PakNoteHandle *node, s32 offset, s32 size)
 
             if (buf != 0) {
                 nat_heap_lock_take();
-                heap_free(buf, 0);
+                heap_free(nat_map_host(buf), 0);
                 nat_heap_lock_give();
                 req->enabled = 0;
             }

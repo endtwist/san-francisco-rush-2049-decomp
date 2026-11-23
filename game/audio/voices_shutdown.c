@@ -12,7 +12,7 @@
 #include "native/nat.h"
 #include "native/nat_host.h"
 void pp_voices_stop_all(void);
-void heap_free(u32 address, s32 tag);
+void heap_free(void *payload, s32 tag);
 
 void pp_voices_shutdown(void);
 
@@ -20,7 +20,7 @@ void pp_voices_shutdown(void);
 static void heap_free_with_lock(u32 block)
 {
     nat_heap_lock_take();
-    heap_free(block, 0);
+    heap_free(nat_map_host(block), 0);
     nat_heap_lock_give();
 }
 

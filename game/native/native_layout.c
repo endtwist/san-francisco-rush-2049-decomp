@@ -16,7 +16,7 @@ u32 osResetType;
 u32 osMemSize;
 s8 arr_800278BC[188];
 u16 arr_80027978[6932];
-u32 cur_aud;
+OSScTask *cur_aud;
 u32 pending_fb;
 u32 lastswap;
 u32 gScTimeEnabled;
@@ -14397,7 +14397,7 @@ _Static_assert(offsetof(snd_playing_list_t, doubly) == 0, "snd_playing_list_t.do
 _Static_assert(offsetof(snd_playing_list_t, count) == 4, "snd_playing_list_t.count");
 _Static_assert(offsetof(snd_playing_list_t, head) == 8, "snd_playing_list_t.head");
 _Static_assert(offsetof(snd_playing_list_t, tail) == 12, "snd_playing_list_t.tail");
-_Static_assert(sizeof(PakState) == 692, "PakState size");
+_Static_assert(sizeof(PakState) == 696, "PakState size");
 _Static_assert(offsetof(PakState, has_pak) == 0, "PakState.has_pak");
 _Static_assert(offsetof(PakState, enabled) == 1, "PakState.enabled");
 _Static_assert(offsetof(PakState, inserted) == 2, "PakState.inserted");
@@ -14412,63 +14412,63 @@ _Static_assert(offsetof(PakState, files_active) == 10, "PakState.files_active");
 _Static_assert(offsetof(PakState, active) == 11, "PakState.active");
 _Static_assert(offsetof(PakState, pfs_status) == 12, "PakState.pfs_status");
 _Static_assert(offsetof(PakState, unk_4) == 16, "PakState.unk_4");
-_Static_assert(offsetof(PakState, channel) == 20, "PakState.channel");
-_Static_assert(offsetof(PakState, pfs_id) == 24, "PakState.pfs_id");
-_Static_assert(offsetof(PakState, pfs_label) == 56, "PakState.pfs_label");
-_Static_assert(offsetof(PakState, pfs_version) == 88, "PakState.pfs_version");
-_Static_assert(offsetof(PakState, dirsize) == 92, "PakState.dirsize");
-_Static_assert(offsetof(PakState, inode) == 96, "PakState.inode");
-_Static_assert(offsetof(PakState, minode) == 100, "PakState.minode");
-_Static_assert(offsetof(PakState, dirtab) == 104, "PakState.dirtab");
-_Static_assert(offsetof(PakState, istart) == 108, "PakState.istart");
-_Static_assert(offsetof(PakState, banks) == 112, "PakState.banks");
-_Static_assert(offsetof(PakState, active_bank) == 113, "PakState.active_bank");
-_Static_assert(offsetof(PakState, status) == 116, "PakState.status");
-_Static_assert(offsetof(PakState, free_bytes) == 120, "PakState.free_bytes");
-_Static_assert(offsetof(PakState, motorOn) == 124, "PakState.motorOn");
-_Static_assert(offsetof(PakState, request) == 125, "PakState.request");
-_Static_assert(offsetof(PakState, level) == 126, "PakState.level");
-_Static_assert(offsetof(PakState, phase) == 128, "PakState.phase");
-_Static_assert(offsetof(PakState, file_active) == 130, "PakState.file_active");
-_Static_assert(offsetof(PakState, file_on) == 146, "PakState.file_on");
-_Static_assert(offsetof(PakState, file_busy) == 162, "PakState.file_busy");
-_Static_assert(offsetof(PakState, file_bitmap) == 178, "PakState.file_bitmap");
-_Static_assert(offsetof(PakState, file_size) == 212, "PakState.file_size");
-_Static_assert(offsetof(PakState, file_game) == 276, "PakState.file_game");
-_Static_assert(offsetof(PakState, file_company) == 340, "PakState.file_company");
-_Static_assert(offsetof(PakState, file_text) == 372, "PakState.file_text");
-_Static_assert(offsetof(PakState, file_text[0].ext_name) == 372, "PakState.file_text[0].ext_name");
-_Static_assert(offsetof(PakState, file_text[0].game_name) == 376, "PakState.file_text[0].game_name");
-_Static_assert(offsetof(PakState, file_text[1].ext_name) == 392, "PakState.file_text[1].ext_name");
-_Static_assert(offsetof(PakState, file_text[1].game_name) == 396, "PakState.file_text[1].game_name");
-_Static_assert(offsetof(PakState, file_text[2].ext_name) == 412, "PakState.file_text[2].ext_name");
-_Static_assert(offsetof(PakState, file_text[2].game_name) == 416, "PakState.file_text[2].game_name");
-_Static_assert(offsetof(PakState, file_text[3].ext_name) == 432, "PakState.file_text[3].ext_name");
-_Static_assert(offsetof(PakState, file_text[3].game_name) == 436, "PakState.file_text[3].game_name");
-_Static_assert(offsetof(PakState, file_text[4].ext_name) == 452, "PakState.file_text[4].ext_name");
-_Static_assert(offsetof(PakState, file_text[4].game_name) == 456, "PakState.file_text[4].game_name");
-_Static_assert(offsetof(PakState, file_text[5].ext_name) == 472, "PakState.file_text[5].ext_name");
-_Static_assert(offsetof(PakState, file_text[5].game_name) == 476, "PakState.file_text[5].game_name");
-_Static_assert(offsetof(PakState, file_text[6].ext_name) == 492, "PakState.file_text[6].ext_name");
-_Static_assert(offsetof(PakState, file_text[6].game_name) == 496, "PakState.file_text[6].game_name");
-_Static_assert(offsetof(PakState, file_text[7].ext_name) == 512, "PakState.file_text[7].ext_name");
-_Static_assert(offsetof(PakState, file_text[7].game_name) == 516, "PakState.file_text[7].game_name");
-_Static_assert(offsetof(PakState, file_text[8].ext_name) == 532, "PakState.file_text[8].ext_name");
-_Static_assert(offsetof(PakState, file_text[8].game_name) == 536, "PakState.file_text[8].game_name");
-_Static_assert(offsetof(PakState, file_text[9].ext_name) == 552, "PakState.file_text[9].ext_name");
-_Static_assert(offsetof(PakState, file_text[9].game_name) == 556, "PakState.file_text[9].game_name");
-_Static_assert(offsetof(PakState, file_text[10].ext_name) == 572, "PakState.file_text[10].ext_name");
-_Static_assert(offsetof(PakState, file_text[10].game_name) == 576, "PakState.file_text[10].game_name");
-_Static_assert(offsetof(PakState, file_text[11].ext_name) == 592, "PakState.file_text[11].ext_name");
-_Static_assert(offsetof(PakState, file_text[11].game_name) == 596, "PakState.file_text[11].game_name");
-_Static_assert(offsetof(PakState, file_text[12].ext_name) == 612, "PakState.file_text[12].ext_name");
-_Static_assert(offsetof(PakState, file_text[12].game_name) == 616, "PakState.file_text[12].game_name");
-_Static_assert(offsetof(PakState, file_text[13].ext_name) == 632, "PakState.file_text[13].ext_name");
-_Static_assert(offsetof(PakState, file_text[13].game_name) == 636, "PakState.file_text[13].game_name");
-_Static_assert(offsetof(PakState, file_text[14].ext_name) == 652, "PakState.file_text[14].ext_name");
-_Static_assert(offsetof(PakState, file_text[14].game_name) == 656, "PakState.file_text[14].game_name");
-_Static_assert(offsetof(PakState, file_text[15].ext_name) == 672, "PakState.file_text[15].ext_name");
-_Static_assert(offsetof(PakState, file_text[15].game_name) == 676, "PakState.file_text[15].game_name");
+_Static_assert(offsetof(PakState, channel) == 24, "PakState.channel");
+_Static_assert(offsetof(PakState, pfs_id) == 28, "PakState.pfs_id");
+_Static_assert(offsetof(PakState, pfs_label) == 60, "PakState.pfs_label");
+_Static_assert(offsetof(PakState, pfs_version) == 92, "PakState.pfs_version");
+_Static_assert(offsetof(PakState, dirsize) == 96, "PakState.dirsize");
+_Static_assert(offsetof(PakState, inode) == 100, "PakState.inode");
+_Static_assert(offsetof(PakState, minode) == 104, "PakState.minode");
+_Static_assert(offsetof(PakState, dirtab) == 108, "PakState.dirtab");
+_Static_assert(offsetof(PakState, istart) == 112, "PakState.istart");
+_Static_assert(offsetof(PakState, banks) == 116, "PakState.banks");
+_Static_assert(offsetof(PakState, active_bank) == 117, "PakState.active_bank");
+_Static_assert(offsetof(PakState, status) == 120, "PakState.status");
+_Static_assert(offsetof(PakState, free_bytes) == 124, "PakState.free_bytes");
+_Static_assert(offsetof(PakState, motorOn) == 128, "PakState.motorOn");
+_Static_assert(offsetof(PakState, request) == 129, "PakState.request");
+_Static_assert(offsetof(PakState, level) == 130, "PakState.level");
+_Static_assert(offsetof(PakState, phase) == 132, "PakState.phase");
+_Static_assert(offsetof(PakState, file_active) == 134, "PakState.file_active");
+_Static_assert(offsetof(PakState, file_on) == 150, "PakState.file_on");
+_Static_assert(offsetof(PakState, file_busy) == 166, "PakState.file_busy");
+_Static_assert(offsetof(PakState, file_bitmap) == 182, "PakState.file_bitmap");
+_Static_assert(offsetof(PakState, file_size) == 216, "PakState.file_size");
+_Static_assert(offsetof(PakState, file_game) == 280, "PakState.file_game");
+_Static_assert(offsetof(PakState, file_company) == 344, "PakState.file_company");
+_Static_assert(offsetof(PakState, file_text) == 376, "PakState.file_text");
+_Static_assert(offsetof(PakState, file_text[0].ext_name) == 376, "PakState.file_text[0].ext_name");
+_Static_assert(offsetof(PakState, file_text[0].game_name) == 380, "PakState.file_text[0].game_name");
+_Static_assert(offsetof(PakState, file_text[1].ext_name) == 396, "PakState.file_text[1].ext_name");
+_Static_assert(offsetof(PakState, file_text[1].game_name) == 400, "PakState.file_text[1].game_name");
+_Static_assert(offsetof(PakState, file_text[2].ext_name) == 416, "PakState.file_text[2].ext_name");
+_Static_assert(offsetof(PakState, file_text[2].game_name) == 420, "PakState.file_text[2].game_name");
+_Static_assert(offsetof(PakState, file_text[3].ext_name) == 436, "PakState.file_text[3].ext_name");
+_Static_assert(offsetof(PakState, file_text[3].game_name) == 440, "PakState.file_text[3].game_name");
+_Static_assert(offsetof(PakState, file_text[4].ext_name) == 456, "PakState.file_text[4].ext_name");
+_Static_assert(offsetof(PakState, file_text[4].game_name) == 460, "PakState.file_text[4].game_name");
+_Static_assert(offsetof(PakState, file_text[5].ext_name) == 476, "PakState.file_text[5].ext_name");
+_Static_assert(offsetof(PakState, file_text[5].game_name) == 480, "PakState.file_text[5].game_name");
+_Static_assert(offsetof(PakState, file_text[6].ext_name) == 496, "PakState.file_text[6].ext_name");
+_Static_assert(offsetof(PakState, file_text[6].game_name) == 500, "PakState.file_text[6].game_name");
+_Static_assert(offsetof(PakState, file_text[7].ext_name) == 516, "PakState.file_text[7].ext_name");
+_Static_assert(offsetof(PakState, file_text[7].game_name) == 520, "PakState.file_text[7].game_name");
+_Static_assert(offsetof(PakState, file_text[8].ext_name) == 536, "PakState.file_text[8].ext_name");
+_Static_assert(offsetof(PakState, file_text[8].game_name) == 540, "PakState.file_text[8].game_name");
+_Static_assert(offsetof(PakState, file_text[9].ext_name) == 556, "PakState.file_text[9].ext_name");
+_Static_assert(offsetof(PakState, file_text[9].game_name) == 560, "PakState.file_text[9].game_name");
+_Static_assert(offsetof(PakState, file_text[10].ext_name) == 576, "PakState.file_text[10].ext_name");
+_Static_assert(offsetof(PakState, file_text[10].game_name) == 580, "PakState.file_text[10].game_name");
+_Static_assert(offsetof(PakState, file_text[11].ext_name) == 596, "PakState.file_text[11].ext_name");
+_Static_assert(offsetof(PakState, file_text[11].game_name) == 600, "PakState.file_text[11].game_name");
+_Static_assert(offsetof(PakState, file_text[12].ext_name) == 616, "PakState.file_text[12].ext_name");
+_Static_assert(offsetof(PakState, file_text[12].game_name) == 620, "PakState.file_text[12].game_name");
+_Static_assert(offsetof(PakState, file_text[13].ext_name) == 636, "PakState.file_text[13].ext_name");
+_Static_assert(offsetof(PakState, file_text[13].game_name) == 640, "PakState.file_text[13].game_name");
+_Static_assert(offsetof(PakState, file_text[14].ext_name) == 656, "PakState.file_text[14].ext_name");
+_Static_assert(offsetof(PakState, file_text[14].game_name) == 660, "PakState.file_text[14].game_name");
+_Static_assert(offsetof(PakState, file_text[15].ext_name) == 676, "PakState.file_text[15].ext_name");
+_Static_assert(offsetof(PakState, file_text[15].game_name) == 680, "PakState.file_text[15].game_name");
 _Static_assert(sizeof(paks_80144030_t) == 1, "paks_80144030_t size");
 _Static_assert(offsetof(paks_80144030_t, files) == 0, "paks_80144030_t.files");
 _Static_assert(sizeof(snd_wait_list_t) == 12, "snd_wait_list_t size");
@@ -231144,7 +231144,7 @@ const NatMember nat_members[] = {
     { 10, offsetof(PakState, files_active), 1, 1, 0, 1, -1, "files_active" },
     { 11, offsetof(PakState, active), 1, 1, 0, 1, -1, "active" },
     { 12, offsetof(PakState, pfs_status), 1, 4, 4, 4, -1, "pfs_status" },
-    { 16, offsetof(PakState, unk_4), 1, 4, 5, 4, -1, "unk_4" },
+    { 16, offsetof(PakState, unk_4), 1, 4, 10, 4, -1, "unk_4" },
     { 20, offsetof(PakState, channel), 1, 4, 4, 4, -1, "channel" },
     { 24, offsetof(PakState, pfs_id), 32, 1, 1, 1, -1, "pfs_id" },
     { 56, offsetof(PakState, pfs_label), 32, 1, 1, 1, -1, "pfs_label" },
@@ -447054,7 +447054,7 @@ const NatRoot nat_roots[] = {
     { "osMemSize", (void *)&osMemSize, 0x80000318u, 1, 4, 4, -1, 5, 4 },
     { "arr_800278BC", (void *)arr_800278BC, 0x800278BCu, 188, 1, 1, -1, 0, 1 },
     { "arr_80027978", (void *)arr_80027978, 0x80027978u, 6932, 2, 2, -1, 3, 2 },
-    { "cur_aud", (void *)&cur_aud, 0x8002AFA0u, 1, 4, 4, -1, 5, 4 },
+    { "cur_aud", (void *)&cur_aud, 0x8002AFA0u, 1, 4, sizeof(void *), -1, 10, 4 },
     { "pending_fb", (void *)&pending_fb, 0x8002AFA4u, 1, 4, 4, -1, 5, 4 },
     { "lastswap", (void *)&lastswap, 0x8002AFA8u, 1, 4, 4, -1, 5, 4 },
     { "gScTimeEnabled", (void *)&gScTimeEnabled, 0x8002AFB0u, 1, 4, 4, -1, 5, 4 },

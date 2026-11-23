@@ -42,11 +42,12 @@ static void pad_pak_unlock(void)
 void pad_init(void)
 {
     static OSContStatus status[MAXCONTROLLERS];   /* the status records osContInit fills (platform objects) */
+    static s16 si_message = 5;                    /* the message of the SI event: a query finished (the pad read compares the s16 it points at) */
     s32 i;
     nat_queue_create(NAT_Q_SI_EVENT);
     unlock_frames[4].frame[0] = 0;   /* si_message = 5 (big-endian s16) */
     unlock_frames[4].frame[1] = 5;
-    osSetEventMesg(OS_EVENT_SI, nat_queue(NAT_Q_SI_EVENT), unlock_frames[4].frame);
+    osSetEventMesg(OS_EVENT_SI, nat_queue(NAT_Q_SI_EVENT), &si_message);
     pad_pak_lock();
     osContInit(nat_queue(NAT_Q_SI_EVENT), &bitpattern, status);
     for (i = 0; i < MAXCONTROLLERS; i++) {   /* the model keeps the two bytes of each status record the game reads (pak_insert_poll) */

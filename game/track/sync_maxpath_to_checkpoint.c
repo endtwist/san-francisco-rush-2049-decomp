@@ -17,8 +17,8 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "rom_calls.h"
-void pp_heap_block_use_count_adjust(u32 address, s32 decrement);
-u32 heap_alloc_at(u32 addr, u32 size);
+void pp_heap_block_use_count_adjust(void *payload, s32 decrement);
+void *heap_alloc_at(void *at, u32 size);
 
 
 #define OVL_A_START 0x8038A400u        /* link address of the front-end overlay (image A) */
@@ -32,11 +32,11 @@ void sync_maxpath_to_checkpoint(void);
 /* PrevMaxPath @ 0x800A11E4: game_load_overlay of image A (the loaded flag is pp_ovl_flag_a) */
 static void load_overlay_a(void)
 {
-    u32 block;
+    void *block;
 
     if (pp_ovl_flag_a != 0)
         return;
-    block = heap_alloc_at(OVL_A_START, (s32)(OVL_A_END - OVL_A_START));
+    block = heap_alloc_at(nat_map_host(OVL_A_START), (s32)(OVL_A_END - OVL_A_START));
     pp_heap_block_use_count_adjust(block, 0);
     inflate_decompress(nat_peek_u32(OVL_ROM_TABLE), OVL_A_START, 1);
     rom_bzero(OVL_A_BSS_START, (s32)(OVL_A_BSS_END - OVL_A_BSS_START));

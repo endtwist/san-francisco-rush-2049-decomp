@@ -56,11 +56,11 @@ s32 pp_ghost_slot_bind_back_select(PakEntrySlot *h);
 void pp_ghost_entry_images_release(PakEntrySlot *h);
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
 s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);
-s32 pp_sign_extend_call(u32 value, u32 data, s32 index, u32 flags);
+s32 pp_sign_extend_call(s32 id, Xform *object, s32 index, u32 flags);
 void scene_node_color_set(s16 index, const u32 *color);
 void scene_node_hide(s32 node, s32 mode, u32 views);
 void scene_node_show(s32 node, s32 mode, u32 views);
-void pp_scene_node_tex_set(s16 node_index, s32 value, s32 word);
+void pp_scene_node_tex_set(s16 node_index, NlTexture *tex, s32 word);
 void mat3_tilt_x(f32 angle, f32 (*uv)[3]);
 void mat3_scale(const f32 (*src)[3], f32 (*dst)[3], f32 scale);
 void mat3_turn_z(f32 angle, f32 (*uv)[3]);
@@ -502,7 +502,7 @@ static void element_texture_set(const CarSelectElement *e, const char *name)
     s16 found;
     void *texture = pp_MBOX_FindTexture_Err(name, &found, 0, language_index(), 1);
 
-    pp_scene_node_tex_set((s16)e->node, texture_address(texture), -1);
+    pp_scene_node_tex_set((s16)e->node, nat_map_host(texture_address(texture)), -1);
 }
 /* the element's position divided by the split-screen scale, z from the argument */
 static void position_scale(CarSelectElement *e, f32 z)
@@ -550,7 +550,7 @@ void fe_car_rows_setup(s32 player)
         kind = e->kind;
         str = pp_res_record_find_by_name((const u8 *)nat_map_host(NAT_AT(car_select_row_names, kind)), 0, language_index(), 1);
         flags = (kind == 0 || kind == 1 || kind == 2) ? 0x42000u : 0;
-        h = pp_sign_extend_call((u32)str, nat_map_n64(e->matrix), -1, flags);
+        h = pp_sign_extend_call(str, (Xform *)e->matrix, -1, flags);
         e->node = h;
         scene_node_color_set((s16)h, &color);
         scene_node_hide(e->node, 1, VIEWS_ALL);
@@ -889,8 +889,8 @@ void fe_car_rows_update(s32 player)
             texture = pp_MBOX_FindTexture_Err(TEXTURE_ROW_ON, &found, 0, language_index(), 1);
         else
             texture = pp_MBOX_FindTexture_Err(TEXTURE_ROW_OFF, &found, 0, language_index(), 1);
-        pp_scene_node_tex_set((s16)row->node, texture_address(texture), -1);
-        pp_scene_node_tex_set((s16)echo->node, texture_address(texture), -1);
+        pp_scene_node_tex_set((s16)row->node, nat_map_host(texture_address(texture)), -1);
+        pp_scene_node_tex_set((s16)echo->node, nat_map_host(texture_address(texture)), -1);
         {
             /* the row's alpha: 0 outside the window, faded over one row at its edges */
             f32 f14 = ROW_WINDOW_TOP;

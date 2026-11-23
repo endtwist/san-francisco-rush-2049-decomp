@@ -17,7 +17,7 @@
  * model ids); text_font_set, ui_boxes_release_all and ui_box_create are the native functions, called directly (the scalar callees). The blit lists are the roots
  * race_hud_blits (the standard list from entry 0, the main list from entry 89, the two- and three-player entries 97 and 98) and race_hud_debug_blit, handed to
  * pp_NewMultiBlit as descriptor tables; the blit handles the HUD keeps are the model's address words (race_hud) or the typed players_hud_blit. bv_deadline_set (the
- * tick start) and the battle HUD setup b_803925D0_hud_setup are called directly; the time to the deadline is pp_shim_viGetTimeToDeadline. The hint lines are
+ * tick start) and the battle HUD setup battle_hud_setup are called directly; the time to the deadline is pp_shim_viGetTimeToDeadline. The hint lines are
  * arr_80114A0C[hint].strs[line] (string pointers of the data segment, measured through a byte window), the hint title an entry of the menu
  * strings (lang_text.strings with the header halfword 0, nat_be16 / nat_be32).
  */
@@ -32,7 +32,7 @@
 
 Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits);   /* hud/NewMultiBlit.c */
 void bv_deadline_set(f32 secs);   /* boot/boot_vi.c: viScheduleTick */
-void b_803925D0_hud_setup(void);   /* battle/src/battle_hud.c: the battle HUD setup, 0x803925D0 */
+void battle_hud_setup(void);   /* battle/src/battle_hud.c: the battle HUD setup, 0x803925D0 */
 s32 pp_text_font_set(s32 selection);
 void pp_ui_boxes_release_all(s32 all);
 arr_80116DE4_t *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
@@ -106,7 +106,7 @@ void pp_race_hud_and_hint_update(void)
                     players_hud_blit = blit_group(&race_hud_blits[HUD_LIST_THREE_PLAYERS], 1);
             }
             if (game_mode == 6 || game_mode == 4)
-                b_803925D0_hud_setup();
+                battle_hud_setup();
             else
                 race_hud.blit_standard = nat_map_n64(blit_group(&race_hud_blits[HUD_LIST_STANDARD], 0x59));
             race_hud.blit_main = nat_map_n64(blit_group(&race_hud_blits[HUD_LIST_MAIN], 8));

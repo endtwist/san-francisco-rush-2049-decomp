@@ -29,7 +29,7 @@
 #include "modes/modes.h"
 void pp_results_stats_commit_by_mode(void);
 void pp_results_screen_mode_set(s32 mode);
-void pp_circuit_code_build(s32 name, const ProfileOwner *owner);   /* save/circuit_code_build.c: name is the address of the code string buffer, owner the profile chain of the current player */
+void pp_circuit_code_build(u8 *name, const ProfileOwner *owner);   /* save/circuit_code_build.c: name is the code string buffer, owner the profile chain of the current player */
 
 SndCmdSlot *pp_snd_cmd_alloc(void);
 void pp_sync_entry_register(s32 arg0, s32 arg1);
@@ -101,7 +101,7 @@ void pp_results_flow_update(void)
             if (NAT_AT(players, unk_801543D4).handle_48->object->note == NULL) {
                 if (circuit.race_index < unk_80154640 - 1) {
                     results_80143CE8.circuit_code_ready = 1;
-                    pp_circuit_code_build((s32)nat_map_n64(entry_name), nat_profile_owner_view(nat_map_n64(NAT_AT(players, unk_801543D4).handle_48)));
+                    pp_circuit_code_build((u8 *)entry_name, nat_profile_owner_view(nat_map_n64(NAT_AT(players, unk_801543D4).handle_48)));
                 }
             }
         }

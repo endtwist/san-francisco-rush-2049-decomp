@@ -33,9 +33,9 @@
 #include "native/nat_stage.h"
 #include "rom_calls.h"
 u32 pp_heap_alloc_top(Heap *heap, u32 size);
-void heap_free(u32 address, s32 tag);
+void heap_free(void *payload, s32 tag);
 u32 pp_pak_block_checksum(const u8 *data, u32 size);
-u32 pp_heap_block_size(u32 address);
+u32 pp_heap_block_size(const void *payload);
 u32 pp_heap_handle_alloc(Heap *heap, u32 size);
 
 PakEntrySlot *pp_pak_ghost_compress(GhostHeader *arg0, s8 *arg1);
@@ -61,7 +61,7 @@ PakEntrySlot *pp_pak_ghost_compress(GhostHeader *arg0, s8 *arg1)
     packed = (u32)pp_heap_alloc_top(NULL, total);
     packed_len = deflate_mem(samples, total, packed, total, 9, 10, 4);
     nat_heap_lock_take();
-    heap_free(nat_map_n64(arg0->offset), 0);
+    heap_free(arg0->offset, 0);
     nat_heap_lock_give();
     arg0->offset = NULL;
     slot = (PakEntrySlot *)nat_map_host((u32)pak_entry_alloc());
@@ -81,7 +81,7 @@ PakEntrySlot *pp_pak_ghost_compress(GhostHeader *arg0, s8 *arg1)
     block->samples_sum = (u32)samples_sum;
     rom_memcpy(nat_map_n64(block) + 88u, packed, (u32)packed_len);
     nat_heap_lock_take();
-    heap_free(packed, 0);
+    heap_free(nat_map_host(packed), 0);
     nat_heap_lock_give();
     entry->track = block->player;
     entry->hhigh = block->mode;
@@ -90,7 +90,7 @@ PakEntrySlot *pp_pak_ghost_compress(GhostHeader *arg0, s8 *arg1)
     entry->ident_a = block->ident_a;
     entry->ident_b = block->ident_b;
     entry->score = block->score;
-    *arg1 = (s8)((pp_heap_block_size(nat_map_n64(entry->image)) + 255) >> 8);
+    *arg1 = (s8)((pp_heap_block_size(entry->image) + 255) >> 8);
     return slot;
 }
 

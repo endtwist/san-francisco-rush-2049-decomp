@@ -206,14 +206,13 @@ static void sp_task_hook(void *user, const OSScTask *task, u32 type)
     (void)user;
     if (g_cfg && g_cfg->hooks.sp_task) g_cfg->hooks.sp_task(g_cfg->hooks.user, nat_map_n64(&task->task_type), type);
 }
-/* the cartridge: the resources folder (boot_res.c). Its loader writes to an N64 address (the contract of the resource loaders); the
- * destination is a typed pointer here until that interface is typed. */
-static int cart_read_hook(u32 rom, void *dst, u32 len) { return boot_res_pi_read(rom, nat_map_n64(dst), len); }
+/* the cartridge: the resources folder (boot_res.c); the destination is a host buffer */
+static int cart_read_hook(u32 rom, void *dst, u32 len) { return boot_res_pi_read(rom, dst, len); }
 static int cart_read_word_hook(u32 rom, u32 *word)
 {
-    PP_FRAME(fp, 8);
-    if (boot_res_pi_read(rom, fp, 4) != 0) return -1;
-    *word = pp_ld_u32(fp);
+    u8 bytes[4];
+    if (boot_res_pi_read(rom, bytes, 4) != 0) return -1;
+    *word = (u32)bytes[0] << 24 | (u32)bytes[1] << 16 | (u32)bytes[2] << 8 | bytes[3];
     return 0;
 }
 static void stat_hook(NatHwStat what)
@@ -228,6 +227,7 @@ static void stat_hook(NatHwStat what)
 static int retrace_hook(void *user, u32 field)
 {
     (void)user;
+    boot_stats.ai_events = nat_hw_ai_events();
     return g_cfg && g_cfg->hooks.retrace && g_cfg->hooks.retrace(g_cfg->hooks.user, field);
 }
 static void audio_hook(void *user, const void *buffer, u32 length)
@@ -237,7 +237,7 @@ static void audio_hook(void *user, const void *buffer, u32 length)
 }
 
 /* the legacy PI shim of the runtime (runtime/shims/shims.c: pp_shim_osPiStartDma) reads the cartridge through the host core's name for it */
-__attribute__((weak)) int gc_pi_dma_to_rdram(u32 rom, u32 address, u32 size) { return boot_res_pi_read(rom, address, size); }
+__attribute__((weak)) int gc_pi_dma_to_rdram(u32 rom, u32 address, u32 size) { return boot_res_pi_read_n64(rom, address, size); }
 
 /* the listing of the kernel's registry entries is empty: the kernel is called by name (boot_adapters.c registers this list) */
 const PPPortInfo *const boot_os_entries[] = { NULL };

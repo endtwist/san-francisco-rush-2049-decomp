@@ -14,7 +14,7 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
-void pp_heap_block_use_count_adjust(u32 address, s32 decrement);
+void pp_heap_block_use_count_adjust(void *payload, s32 decrement);
 
 void pp_res_slot_activate(s32 index);
 
@@ -22,6 +22,6 @@ void pp_res_slot_activate(s32 index);
 void pp_res_slot_activate(s32 index)
 {
     ResSlot *slot = &NAT_AT(arr_80156D38, index);
-    pp_heap_block_use_count_adjust(slot->p0C, 0);
+    pp_heap_block_use_count_adjust(nat_map_host(slot->p0C), 0);
     slot->active = 1;
 }

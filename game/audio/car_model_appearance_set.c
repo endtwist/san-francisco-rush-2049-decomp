@@ -18,16 +18,19 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "rom_calls.h"
+#include "native/nat_platform.h"
+
+OSThread *boot_game_thread(void);   /* boot/boot_spine.c: the game thread */
 #undef scene_node_hide
 void scene_node_hide(s32 node, s32 mode, u32 views);
 #undef scene_node_show
 void scene_node_show(s32 node, s32 mode, u32 views);
 u16 car_model_texture_get(s16 car, u8 part);
-void pp_scene_node_tex_set(s16 node_index, s32 value, s32 word);
+void pp_scene_node_tex_set(s16 node_index, NlTexture *tex, s32 word);
 
 void pp_car_model_appearance_set(s16 player, u8 mode, s32 apply);
 
-#define GAME_THREAD nat_map_n64(&unk_80034840)   /* the OSThread of the game loop, which reads these flag words */
+#define GAME_THREAD boot_game_thread()   /* the OSThread of the game loop, which reads these flag words */
 #define CAR_DETAIL_MODEL_ID texframes[156].tex_id_0   /* car_models.detail_model_id */
 
 static s8 pad_kind(s32 player)
@@ -75,9 +78,9 @@ void pp_car_model_appearance_set(s16 player, u8 mode, s32 apply)
     for (i = 0; i < 4; i++)
         resource_set_object((s16)slot->details_1C_[i], CAR_DETAIL_MODEL_ID);
     if (unk_80156994 || track_index >= 6)
-        pp_scene_node_tex_set((s16)slot->details_1C_[0], nat_map_n64(NAT_AT(texdef_ref, 3 + car->body_type).def), -1);
+        pp_scene_node_tex_set((s16)slot->details_1C_[0], NAT_AT(texdef_ref, 3 + car->body_type).def, -1);
     else
-        pp_scene_node_tex_set((s16)slot->details_1C_[0], nat_map_n64(texdef_ref[16].def), -1);
+        pp_scene_node_tex_set((s16)slot->details_1C_[0], texdef_ref[16].def, -1);
     scene_node_show(slot->id_0[0], 1, 15);
     if (model->render_state != 1)
         scene_node_hide(slot->body_10, 1, 15);

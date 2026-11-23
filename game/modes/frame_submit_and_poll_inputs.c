@@ -19,6 +19,7 @@
 #include "native/nat.h"
 #include "native/nat_queues.h"
 #include "rom_calls.h"
+#include "boot/boot_vi.h"
 #include "modes/modes.h"
 
 #undef process_inputs

@@ -35,11 +35,11 @@ s32 pp_venue_object_spawn_node(AnimScene *scene, ModelNode *model, s16 parent, c
 s32 prim_alloc(s32 active, const Vec3 *vertices, u16 parameter, const u32 *color, u16 flags, s32 indexed);   /* render/prim_alloc.c */
 void poly_record_set(s32 record, s32 count, const Vec3 *positions, u16 parameter, const u32 *color, u16 flags, s32 indexed);   /* render/poly_record_set.c */
 void poly_record_free(s32 record);                                                   /* render/poly_record_free.c */
-s32 scene_node_create(s32 id, u32 object, s16 parent, s32 flags);                    /* render/scene_node_create.c */
+s32 scene_node_create(s32 id, Xform *object, s16 parent, s32 flags);                  /* render/scene_node_create.c */
 void scene_node_free(s16 index, s32 free_children, s32 free_siblings);               /* render/scene_node_free.c */
 void scene_node_release_one(s16 index);                                              /* render/scene_node_release_one.c */
 void scene_node_color_set(s16 index, const u32 *color);                              /* render/scene_node_color_set.c */
-void pp_scene_node_tex_set(s16 node_index, s32 value, s32 word);                     /* render/scene_node_tex_set.c */
+void pp_scene_node_tex_set(s16 node_index, NlTexture *tex, s32 word);                  /* render/scene_node_tex_set.c */
 void scene_node_hide(s32 node, s32 mode, u32 views);                                 /* render/scene_node_hide.c */
 void scene_node_show(s32 node, s32 mode, u32 views);                                 /* render/scene_node_show.c */
 void scene_node_id_set(s16 index, u16 value);                                        /* render/scene_node_id_set.c */
@@ -80,7 +80,7 @@ void scene_node_pose_set(s16 node, const f32 *pos, const f32 *mat);             
 /* a scene node for resource `res` with the transform `xf` (NULL: none), under `parent` (the ROM's 0x8008E398: scene_node_create with the parent sign-extended from 16 bits) */
 static inline s32 battle_scene_create(u32 res, Xform *xf, s32 parent, s32 flags)
 {
-    return scene_node_create((s32)res, xf != NULL ? nat_map_n64(xf) : 0u, (s16)parent, flags);
+    return scene_node_create((s32)res, xf, (s16)parent, flags);
 }
 
 /* the texture record `id` names: the frame table's bank id >> 10, entry id & 0x3FF */
@@ -92,7 +92,7 @@ static inline const NlTexture *battle_texture(u32 id)
 /* the node takes the texture record as its frame (the ROM's 0x8008D870 with the word -1) */
 static inline void battle_node_texture_set(s32 node, const NlTexture *tex)
 {
-    pp_scene_node_tex_set((s16)node, (s32)nat_map_n64(tex), -1);
+    pp_scene_node_tex_set((s16)node, (NlTexture *)tex, -1);
 }
 
 /* the name text of a player's profile: the string 0x14 bytes into the note the profile handle's first word names (the profile records are opaque to the model) */

@@ -31,7 +31,7 @@ _Static_assert(sizeof(CarModelBuf) == 512, "CarModelBuf is the 256-colour palett
 
 void pp_car_paint_palette_build(s16 index, s16 palette, u8 first, u8 second, u8 third);
 u32 pp_heap_alloc(Heap *heap, u32 size);                               /* memory/heap_alloc.c */
-void pp_heap_free_locked(u32 address);                                 /* memory/heap_free_locked.c */
+void pp_heap_free_locked(void *payload);                                 /* memory/heap_free_locked.c */
 void *pp_res_palette_find(const char *name, u16 *out, s8 lo, s8 hi);   /* audio/res_palette_find.c */
 
 /* The format of the palette name: the game keeps it as big-endian words of arr_80123418 from word 32 on; here its bytes in order. */
@@ -144,7 +144,7 @@ void pp_car_paint_palette_build(s16 index, s16 palette, u8 first, u8 second, u8 
         colors[cursor++] = (u16)pp_rgba5551_lerp(ratio, third_color, 1);
     slot = &NAT_AT(car_model_slots, index + 3);          /* the table starts at slot -3 */
     memcpy(colors_of(slot->data), colors, 512);
-    pp_heap_free_locked(buffer);
+    pp_heap_free_locked(nat_map_host(buffer));
     NAT_AT(models, (s16)NAT_AT(car_part_slots, index).id_0[0]).pal = (NlPalette *)slot;
     NAT_AT(models, (s16)NAT_AT(car_part_slots, index).body_10).pal = (NlPalette *)slot;
 }

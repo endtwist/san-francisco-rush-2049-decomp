@@ -16,7 +16,7 @@
 #include "native/nat.h"
 #include "native/nat_queues.h"
 
-int boot_res_pi_read(u32 rom, u32 dst, u32 len);   /* game/boot/boot_res.c: the cartridge read of the loaders */
+int boot_res_pi_read_n64(u32 rom, u32 dst, u32 len);   /* game/boot/boot_res.c: the cartridge read of the loaders into the game's memory at an N64 address */
 s32 pp_dma_list_next(void);
 
 /* the completion queue of the running list (dma_list_start stores it; the DMA thread jams a message when the list is done) */
@@ -43,7 +43,7 @@ s32 pp_dma_list_next(void)
         pi_request.hdr.retQueue = nat_queue(NAT_Q_DMA);
         pi_request.devAddr = request->src;
         pi_request.size = request->length;
-        if (boot_res_pi_read(request->src & 0x0FFFFFFFu, request->dst, request->length) != 0)
+        if (boot_res_pi_read_n64(request->src & 0x0FFFFFFFu, request->dst, request->length) != 0)
             gc_fatal("dma_list_next: cartridge range 0x%06X..0x%06X (%u bytes) is not served", request->src & 0x0FFFFFFFu,
                      (request->src & 0x0FFFFFFFu) + request->length, request->length);
         osSendMesg(nat_queue(NAT_Q_DMA), &pi_request, OS_MESG_NOBLOCK);

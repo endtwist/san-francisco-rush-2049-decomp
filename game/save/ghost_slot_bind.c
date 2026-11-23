@@ -40,10 +40,10 @@
 #include "native/nat_ghost.h"
 #include "rom_calls.h"
 void pp_ghost_load_inflate(PakEntrySlot *h);
-void pp_heap_block_relocate(u32 addr);
+void pp_heap_block_relocate(void *payload);
 s32 pp_pak_block_verify(PakEntrySlot *handle, s32 del, s32 both);
 void pp_pak_note_load(PakNoteHandle *node, s32 offset, s32 size);
-void pp_heap_block_resize(u32 address, u32 desired);
+void pp_heap_block_resize(void *payload, u32 desired);
 
 s32 pp_ghost_slot_bind(PakEntrySlot *h, s32 back, s32 select);
 void pp_ghost_entry_images_release(PakEntrySlot *h);
@@ -86,9 +86,9 @@ s32 pp_ghost_slot_bind(PakEntrySlot *h, s32 back, s32 select)
         pp_ghost_load_inflate(h);
     }
     if (select) {
-        pp_heap_block_resize(nat_map_n64(ghost_image(o)), 88);
-        pp_heap_block_relocate(nat_map_n64(ghost_image(o)));
-        pp_heap_block_relocate(nat_map_n64(o->samples));
+        pp_heap_block_resize(ghost_image(o), 88);
+        pp_heap_block_relocate(ghost_image(o));
+        pp_heap_block_relocate(o->samples);
         block = ghost_header(o);
         if (ghost_samples(o) == NULL) {
             pp_fault("ghost_slot_bind: entry without a samples handle", 0);
