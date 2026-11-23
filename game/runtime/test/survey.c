@@ -17,6 +17,11 @@
 #include <stdlib.h>
 #include <string.h>
 #include <zlib.h>
+#include <setjmp.h>
+
+/* the interpreter's watchdog names the driver's fault state (the ports' runtime, pp_registry.c, defines it for the other programs) */
+jmp_buf *pp_fault_jmp;
+char pp_fault_msg[200];
 
 #define MAXF 2048
 static uint32_t g_addr[MAXF];

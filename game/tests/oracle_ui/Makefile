@@ -17,7 +17,7 @@ BUILD   ?= $(GCB)/wave2-ui/build
 CC      ?= cc
 AR      ?= ar
 PP_CFLAGS ?= -O2 -std=gnu11 -fwrapv -ffp-contract=off -fno-strict-aliasing -w
-PP_CFLAGS += -I$(RT) -I$(GC)/core -I$(GC)
+PP_CFLAGS += -I$(RT) -I$(RT)/test -I$(GC)/core -I$(GC)
 HOST_CFLAGS ?= -O2 -std=c11 -ffp-contract=off -w -I$(RT) -I$(GC)/core -I$(GC)
 
 # the batch's ports live in their subsystem directories: sources.mk lists them (tree-relative)
@@ -28,7 +28,8 @@ GEN_OBJS := $(patsubst $(GC)/%.c,$(BUILD)/obj/%.o,$(GEN_SRCS))
 UNV_OBJS := $(patsubst $(GC)/%.c,$(BUILD)/obj/%.o,$(UNV_SRCS))
 RT_PROD  := $(BUILD)/rt/pp_registry.o $(BUILD)/rt/pp_fallback_stub.o
 RT_VAL   := $(BUILD)/rt/pp_registry.o $(BUILD)/rt/pp_fallback_rom.o $(BUILD)/rt/mipsi.o $(BUILD)/support/oracle_w2.o \
-            $(BUILD)/support/hand_none.o $(BUILD)/host/core.o $(BUILD)/host/os_shim.o
+            $(BUILD)/host/core.o
+include $(GC)/tests/oracle_prodlibs.mk
 LIB      := $(BUILD)/libgamecore_w2ui.a
 
 .PHONY: lib oracle clean
@@ -39,16 +40,20 @@ $(LIB): $(GEN_OBJS) $(BUILD)/registry.o $(RT_PROD)
 	@echo "built $@ ($(words $(GEN_OBJS)) validated functions + loud-stub fallback)"
 
 oracle: $(BUILD)/oracle
-$(BUILD)/oracle: $(GEN_OBJS) $(UNV_OBJS) $(BUILD)/registry_all.o $(RT_VAL)
-	@$(CC) -o $@ $^ -lz -lm && echo "linked $@ ($(words $(GEN_OBJS)) validated + $(words $(UNV_OBJS)) unvalidated)"
+$(BUILD)/oracle: $(GEN_OBJS) $(UNV_OBJS) $(BUILD)/registry_all.o $(RT_VAL) | prod-libs
+	@$(CC) -o $@ $(GEN_OBJS) $(UNV_OBJS) $(BUILD)/registry_all.o $(RT_VAL) $(PROD_LINK) && echo "linked $@ ($(words $(GEN_OBJS)) validated + $(words $(UNV_OBJS)) unvalidated)"
 
 $(GEN_OBJS) $(UNV_OBJS): $(BUILD)/obj/%.o: $(GC)/%.c $(RT)/pp_rt.h
 	@mkdir -p $(dir $@)
 	@$(CC) $(PP_CFLAGS) -c $< -o $@
-$(BUILD)/registry.o $(BUILD)/registry_all.o $(BUILD)/support/oracle_w2.o $(BUILD)/support/hand_none.o: $(BUILD)/%.o: $(ROOT)/%.c $(RT)/pp_rt.h
+$(BUILD)/registry.o $(BUILD)/registry_all.o $(BUILD)/support/oracle_w2.o: $(BUILD)/%.o: $(ROOT)/%.c $(RT)/pp_rt.h
 	@mkdir -p $(dir $@)
 	@$(CC) $(PP_CFLAGS) -c $< -o $@
 $(BUILD)/rt/%.o: $(RT)/%.c $(RT)/pp_rt.h
+	@mkdir -p $(dir $@)
+	@$(CC) $(PP_CFLAGS) -c $< -o $@
+# the validation-only pieces (ROM fallback in the interpreter, the interpreter) are under runtime/test
+$(BUILD)/rt/%.o: $(RT)/test/%.c $(RT)/pp_rt.h
 	@mkdir -p $(dir $@)
 	@$(CC) $(PP_CFLAGS) -c $< -o $@
 $(BUILD)/host/%.o: $(GC)/core/%.c

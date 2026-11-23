@@ -11,7 +11,7 @@
 #ifndef GAMECORE_UNLOCKS_H
 #define GAMECORE_UNLOCKS_H
 
-#include "../core/core.h"
+#include "../../core/core.h"
 
 /* ---- RAM layout (all byte-exact from the ROM code) ----------------------- */
 #define UNL_NPLAYERS      0x8014A108u  /* s16 active player count (1..4)        */
@@ -96,13 +96,13 @@ extern UnlCallFn unl_call;
 s32  unl_bitcount(u32 value, u32 nbits);              /* 0x800B78A4 */
 s32  unl_memcmp(u32 a, u32 b, u32 n);                 /* 0x800A1910 */
 void unl_recompute(void);                             /* 0x800F2A28 */
-s32  unl_any_circuit(s32 item);                       /* 0x800F7564 */
+s32  pp_unl_any_circuit(s32 item);                       /* 0x800F7564 */
 s32  unl_frame_unlocked(s32 player, s32 item);        /* 0x800F75B0 */
 s32  unl_tire_unlocked(s32 player, s32 item);         /* 0x800F75D0 */
 s32  unl_trans_unlocked(s32 player, s32 item);        /* 0x800F75EC */
 s32  unl_engine_unlocked(s32 player, s32 item);       /* 0x800F7604 */
 s32  unl_car_unlocked(s32 player, s32 item);          /* 0x800F7620 */
-s32  unl_any_track(s32 item);                         /* 0x800F7644 */
+s32  pp_unl_any_track(s32 item);                         /* 0x800F7644 */
 s32  unl_diff_new(void);                              /* 0x800F6234..0x800F63F0 (part of 0x800F5F90) */
 void unl_snapshot(void);                              /* 0x800F6040..0x800F60E4 (part of 0x800F5F90) */
 void unl_circuit_progress(void);                      /* 0x8039B120 (ovl1) */

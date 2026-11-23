@@ -256,7 +256,7 @@ static void t_recompute(void)
 static void t_queries(void)
 {
     static const struct { u32 fn; int two; s32 (*c1)(s32); s32 (*c2)(s32, s32); u32 n; } q[] = {
-        { 0x800F7564u, 0, unl_any_circuit, 0, 4 }, { 0x800F7644u, 0, unl_any_track, 0, 19 },
+        { 0x800F7564u, 0, pp_unl_any_circuit, 0, 4 }, { 0x800F7644u, 0, pp_unl_any_track, 0, 19 },
         { 0x800F75B0u, 1, 0, unl_frame_unlocked, 6 }, { 0x800F75D0u, 1, 0, unl_tire_unlocked, 5 },
         { 0x800F75ECu, 1, 0, unl_trans_unlocked, 8 }, { 0x800F7604u, 1, 0, unl_engine_unlocked, 9 },
         { 0x800F7620u, 1, 0, unl_car_unlocked, 13 },

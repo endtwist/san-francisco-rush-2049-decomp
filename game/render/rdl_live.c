@@ -54,7 +54,7 @@ int rdl_live_build(unsigned steps, RdlLiveFrame *o)
     memset(o, 0, sizeof *o);
     pp_rt_init();
     o->idx = frameidx & 1;
-    taskrec_t *record = &taskrec[NAT_IDX(o->idx, 2)];
+    OSScTask *record = &taskrec[NAT_IDX(o->idx, 2)];
     o->task = nat_map_n64(record) + TASK_OFFSET;
     pp_stub_frame_mark();   /* per-frame window only: never resets the process totals */
 
@@ -79,7 +79,7 @@ int rdl_live_build(unsigned steps, RdlLiveFrame *o)
         if (steps & RDL_LIVE_END) {
             frame_task_submit();
             /* the OSTask's data pointer and size: the words at +48 and +52 of the task (frame_task_submit's task_word: data_size[3], data_size[4]) */
-            o->dl_end = record->data_size[3] + record->data_size[4];
+            o->dl_end = record->data_ptr + record->data_size;
         } else {
             o->dl_end = cmd_n64(gfxp);
         }

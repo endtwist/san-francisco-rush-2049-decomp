@@ -39,7 +39,7 @@ AR      ?= ar
 # -fwrapv: N64 integer overflow wraps. -ffp-contract=off: R4300 has no FMA.
 # -fno-strict-aliasing: memcpy-punned float/int in the mirror accessors.
 PP_CFLAGS ?= -O2 -std=gnu11 -fwrapv -ffp-contract=off -fno-strict-aliasing -w
-PP_CFLAGS += -I$(ROOT) -I$(GC)/core -I$(GC)
+PP_CFLAGS += -I$(ROOT) -I$(ROOT)/test -I$(GC)/core -I$(GC)
 HOST_CFLAGS ?= -O2 -std=c11 -ffp-contract=off -Wall -Wextra -Wno-unused-parameter -I$(ROOT) -I$(GC)/core -I$(GC)
 # hand adapters: gnu11 (lanes may #include hand ports that use statement expressions)
 HAND_CFLAGS ?= -O2 -std=gnu11 -fwrapv -ffp-contract=off -fno-strict-aliasing -Wall -Wextra -Wno-unused-parameter -I$(ROOT) -I$(GC)/core -I$(GC)
@@ -117,6 +117,18 @@ NATIVE_LIB_SRCS := native/nat_libc.c native/nat_libm.c native/nat_gu.c native/na
 NATIVE_DEPS += $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(addprefix $(GC)/,$(NATIVE_LIB_SRCS)))
 NATIVE_LIB_DEPS += $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(addprefix $(GC)/,$(NATIVE_LIB_SRCS)))
 HOST_OBJS := $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(HAND_SRCS) $(CORE_SRCS))
+# the wave-1 oracle program: the ports are native functions, so it links the production libraries behind its own objects (the platform kernel of
+# libgamecore_ported.a replaces the reference kernel os_shim.c; the host core without it, with the PI map)
+ORACLE_HOST_OBJS := $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(HAND_SRCS) $(GC)/core/core.c $(GC)/core/pi_map.c)
+GCLIB := $(GCB)/lib/libgamecore.a
+
+# the production link of the stand-alone programs (regcheck, prodcheck, stubscan, shimcheck): what tools/playable/run links with the library:
+# the boot spine (hand-written, libgamecore.a), the host core without the reference kernel (os_shim.c), and the platform kernel
+# (nat_platform.c, nat_hw.c: also in the library; the object named on the command line wins)
+BOOT_NAMES := boot_os boot_pak boot_pfs boot_pfs_rom boot_res boot_spine boot_inflate boot_sched boot_libultra boot_vi boot_gfx boot_overlay boot_frontend boot_menu boot_players boot_mode boot_adapters boot_online
+PROD_LINK_DEPS := $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(addprefix $(GC)/boot/,$(addsuffix .c,$(BOOT_NAMES))) $(GC)/core/core.c $(GC)/core/pi_map.c $(GC)/native/nat_platform.c $(GC)/native/nat_hw.c)
+$(BUILD)/host/boot/%.o: HOST_CFLAGS += -std=gnu11 -fwrapv -fno-strict-aliasing -I$(GC)/boot
+$(BUILD)/host/native/%.o: HOST_CFLAGS += -std=gnu11 -fwrapv
 
 .PHONY: all lib oracle survey prodcheck regcheck stubscan shimcheck shimoracle clean list list-oracle-link
 all lib: $(LIB)
@@ -183,12 +195,16 @@ $(BUILD)/host/%.o: $(GC)/%.c
 
 oracle: $(BUILD)/oracle
 # + the host shims (pp_shim_lookup: hand adapters that dispatch through them)
-$(BUILD)/oracle: $(PORT_OBJS) $(VAL_OBJS) $(HOST_OBJS) $(SHIM_OBJS) $(SHIM_DEPS)
-	@$(CC) -o $@ $(PORT_OBJS) $(VAL_OBJS) $(HOST_OBJS) $(SHIM_OBJS) $(SHIM_DEPS) -lz -lm && echo "linked $@"
+$(BUILD)/oracle: $(PORT_OBJS) $(VAL_OBJS) $(ORACLE_HOST_OBJS) $(SHIM_OBJS) $(SHIM_DEPS) $(LIB) $(GCLIB)
+	@$(CC) -o $@ $(PORT_OBJS) $(VAL_OBJS) $(ORACLE_HOST_OBJS) $(SHIM_OBJS) $(SHIM_DEPS) $(LIB) $(GCLIB) -lz -lm -lpthread && echo "linked $@"
+# the hand-written subsystems (the boot layer the ports name): libgamecore.a, linked after the ported library
+$(GCLIB): FORCE
+	@$(MAKE) -s -C $(GC) lib BUILD=$(GCB)/lib >/dev/null
+FORCE:
 
 # link inputs of the oracle (tools/port/mutgate.py relinks mutants from these)
 list-oracle-link:
-	@for f in $(PORT_OBJS) $(VAL_OBJS) $(HOST_OBJS) $(SHIM_OBJS) $(SHIM_DEPS); do echo "$$f"; done
+	@for f in $(PORT_OBJS) $(VAL_OBJS) $(ORACLE_HOST_OBJS) $(SHIM_OBJS) $(SHIM_DEPS) $(LIB) $(GCLIB); do echo "$$f"; done
 
 survey: $(BUILD)/survey
 $(BUILD)/survey: $(ROOT)/test/survey.c $(ROOT)/test/mipsi.c
@@ -197,8 +213,8 @@ $(BUILD)/survey: $(ROOT)/test/survey.c $(ROOT)/test/mipsi.c
 
 prodcheck: $(BUILD)/prodcheck
 	$(BUILD)/prodcheck
-$(BUILD)/prodcheck: $(TESTS)/test/test_prod.c $(LIB) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS) $(NATIVE_DEPS)
-	$(CC) $(HOST_CFLAGS) -o $@ $(TESTS)/test/test_prod.c $(LIB) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS) $(NATIVE_DEPS) -lm
+$(BUILD)/prodcheck: $(TESTS)/test/test_prod.c $(LIB) $(PROD_LINK_DEPS) $(SHIM_DEPS) $(NATIVE_DEPS)
+	$(CC) $(HOST_CFLAGS) -o $@ $(TESTS)/test/test_prod.c $(LIB) $(PROD_LINK_DEPS) $(SHIM_DEPS) $(NATIVE_DEPS) -lz -lm
 
 # the native files use gnu11 (statement expressions, anonymous unions)
 $(BUILD)/host/native/%.o: HOST_CFLAGS += -std=gnu11 -fwrapv
@@ -211,28 +227,26 @@ regcheck: $(BUILD)/regcheck
 	@python3 $(GC)/../tools/port/regcheck.py --selftest || exit 1
 	@$(BUILD)/regcheck $(BUILD)/dispatch.tsv > $(BUILD)/regcheck.log 2>&1; rc=$$?; cat $(BUILD)/regcheck.log; \
 	  python3 $(GC)/../tools/port/regcheck.py $(BUILD)/dispatch.tsv $(ROOT)/ports.mk || rc=1; exit $$rc
-# the checker reads the registry tables only: the boot hand ports the port objects call by name are stubs (tools/native/regcheck_boot_stub.c)
-REGCHECK_STUB := $(GC)/../tools/native/regcheck_boot_stub.c
-$(BUILD)/regcheck: $(TESTS)/test/regcheck.c $(REGCHECK_STUB) $(LIB) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS) $(NATIVE_DEPS)
-	$(CC) $(HOST_CFLAGS) -o $@ $(TESTS)/test/regcheck.c $(REGCHECK_STUB) $(LIB) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS) $(NATIVE_DEPS) -lz -lm
+$(BUILD)/regcheck: $(TESTS)/test/regcheck.c $(LIB) $(PROD_LINK_DEPS) $(SHIM_DEPS) $(NATIVE_DEPS)
+	$(CC) $(HOST_CFLAGS) -o $@ $(TESTS)/test/regcheck.c $(LIB) $(PROD_LINK_DEPS) $(SHIM_DEPS) $(NATIVE_DEPS) -lz -lm
 
 # production stub inventory: tools/port/stubs.py runs it over
 # the real dumps
 stubscan: $(BUILD)/stubscan
-$(BUILD)/stubscan: $(TESTS)/test/stubscan.c $(LIB) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS) $(NATIVE_DEPS)
-	$(CC) $(HOST_CFLAGS) -o $@ $(TESTS)/test/stubscan.c $(LIB) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS) $(NATIVE_DEPS) -lz -lm
+$(BUILD)/stubscan: $(TESTS)/test/stubscan.c $(LIB) $(PROD_LINK_DEPS) $(SHIM_DEPS) $(NATIVE_DEPS)
+	$(CC) $(HOST_CFLAGS) -o $@ $(TESTS)/test/stubscan.c $(LIB) $(PROD_LINK_DEPS) $(SHIM_DEPS) $(NATIVE_DEPS) -lz -lm
 
 # shims: production smoke test (no mipsi) and ROM-vs-shim oracle
 shimcheck: $(BUILD)/shimcheck
 	$(BUILD)/shimcheck
-$(BUILD)/shimcheck: $(ROOT)/shims/test_shims_prod.c $(ROOT)/shims/pp_shims.h $(LIB) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS)
-	$(CC) $(HOST_CFLAGS) -o $@ $(ROOT)/shims/test_shims_prod.c $(LIB) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS) $(NATIVE_DEPS) -lz -lm
+$(BUILD)/shimcheck: $(ROOT)/shims/test_shims_prod.c $(ROOT)/shims/pp_shims.h $(LIB) $(PROD_LINK_DEPS) $(SHIM_DEPS)
+	$(CC) $(HOST_CFLAGS) -o $@ $(ROOT)/shims/test_shims_prod.c $(LIB) $(PROD_LINK_DEPS) $(SHIM_DEPS) $(NATIVE_DEPS) -lz -lm
 
 SHIM_ORACLE_OBJS := $(BUILD)/obj/shims/shim_oracle.o $(SHIM_OBJS) $(PORT_OBJS) \
 	$(BUILD)/obj/rt/mipsi.o $(BUILD)/obj/rt/pp_fallback_rom_shimoracle.o
 shimoracle: $(BUILD)/shim_oracle
-$(BUILD)/shim_oracle: $(SHIM_ORACLE_OBJS) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS)
-	@$(CC) -o $@ $^ -lz -lm && echo "linked $@"
+$(BUILD)/shim_oracle: $(SHIM_ORACLE_OBJS) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(GC)/core/core.c $(GC)/core/pi_map.c) $(SHIM_DEPS) $(LIB) $(GCLIB)
+	@$(CC) -o $@ $(SHIM_ORACLE_OBJS) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(GC)/core/core.c $(GC)/core/pi_map.c) $(SHIM_DEPS) $(LIB) $(GCLIB) -lz -lm -lpthread && echo "linked $@"
 
 # the oracle's port units, named as their objects are (obj/<name>.o; tools/port/mutgate.py)
 list:

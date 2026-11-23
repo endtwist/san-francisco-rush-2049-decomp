@@ -16,7 +16,7 @@ BUILD   ?= $(GCB)/wave2-loop/main
 SRCDIR  ?= $(GC)
 CC      ?= cc
 PP_CFLAGS ?= -O2 -std=gnu11 -fwrapv -ffp-contract=off -fno-strict-aliasing -w
-PP_CFLAGS += -I$(PRT) -I$(GC)/core -I$(GC)
+PP_CFLAGS += -I$(PRT) -I$(PRT)/test -I$(GC)/core -I$(GC)
 HOST_CFLAGS ?= -O2 -std=c11 -ffp-contract=off -w -I$(PRT) -I$(GC)/core -I$(GC)
 
 ifeq ($(origin W2_SRCS), undefined)
@@ -25,7 +25,8 @@ endif
 PORT_OBJS := $(patsubst %.c,$(BUILD)/obj/%.o,$(W2_SRCS))
 RT_SRCS   := pp_registry.c pp_fallback_rom.c mipsi.c
 RT_OBJS   := $(patsubst %.c,$(BUILD)/rt/%.o,$(RT_SRCS)) $(BUILD)/rt/w2_hand_stub.o $(BUILD)/rt/w2_oracle.o
-CORE_OBJS := $(BUILD)/host/core.o $(BUILD)/host/os_shim.o
+CORE_OBJS := $(BUILD)/host/core.o
+include $(GC)/tests/oracle_prodlibs.mk
 
 .PHONY: oracle lib clean
 oracle: $(BUILD)/oracle
@@ -37,6 +38,10 @@ $(BUILD)/obj/%.o: $(SRCDIR)/%.c $(PRT)/pp_rt.h
 $(BUILD)/rt/%.o: $(PRT)/%.c
 	@mkdir -p $(dir $@)
 	@$(CC) $(PP_CFLAGS) -c $< -o $@
+# the validation-only pieces (ROM fallback in the interpreter, the interpreter) are under runtime/test
+$(BUILD)/rt/%.o: $(PRT)/test/%.c
+	@mkdir -p $(dir $@)
+	@$(CC) $(PP_CFLAGS) -c $< -o $@
 $(BUILD)/rt/w2_hand_stub.o: $(ROOT)/rt/w2_hand_stub.c
 	@mkdir -p $(dir $@)
 	@$(CC) $(PP_CFLAGS) -c $< -o $@
@@ -44,8 +49,8 @@ $(BUILD)/host/%.o: $(GC)/core/%.c
 	@mkdir -p $(dir $@)
 	@$(CC) $(HOST_CFLAGS) -c $< -o $@
 
-$(BUILD)/oracle: $(PORT_OBJS) $(RT_OBJS) $(CORE_OBJS)
-	@$(CC) -o $@ $^ -lz -lm && echo "linked $@ ($(words $(PORT_OBJS)) objects)"
+$(BUILD)/oracle: $(PORT_OBJS) $(RT_OBJS) $(CORE_OBJS) | prod-libs
+	@$(CC) -o $@ $(PORT_OBJS) $(RT_OBJS) $(CORE_OBJS) $(PROD_LINK) && echo "linked $@ ($(words $(PORT_OBJS)) objects)"
 $(BUILD)/libgamecore_w2loop.a: $(PORT_OBJS)
 	@rm -f $@ && ar rcs $@ $^ && echo "built $@"
 clean:

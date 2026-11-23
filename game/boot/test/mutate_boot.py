@@ -26,28 +26,28 @@ BOOT = os.path.join(GC, "boot")
 TARGETS = {
     "boot_sched.c": "on_retrace,handle_rsp,handle_rdp,main_cmd,task_ready,task_complete,append_list,exec,yield,schedule,vi_mode_tick,create_sched,th_sc_main",
     "boot_spine.c": "vi_mode_index,lock_init,lock_take,lock_give,game_loop,pad_read,res_request,tick_start,lzss_wrap,inflate_wrap,th_entry,th_boot_main,th_idle,th_main,th_game,th_loader,th_sim",
-    "boot_vi.c": "mode_build,viewport,time_enable,time_disable,deadline_set,deadline_add",
+    "boot_vi.c": "mode_build,time_enable,time_disable,deadline_set,deadline_add",
     "boot_gfx.c": "gfx_init",
     "boot_libultra.c": "si_create,si_get,si_rel,pack_request,pack_read,get_init,get_read,start_read,start_query,get_query,insert_timer,set_timer,timer_int",
     "boot_frontend.c": "fe_startup,fe_start_text,fe_title,fe_pak_check_text,fe_after,fe_after_text,fe_row,fe_seq,fe_menu",
-    "boot_menu.c": "fe_menu_enter,fe_menu_update,fe_menu_draw3d,fe_menu_screen,title_pos,fe_mode_anim",
+    "boot_menu.c": "fe_menu_enter,fe_menu_update,fe_menu_draw3d,fe_menu_screen,fe_mode_anim",
     "boot_players.c": "fe_players,fe_pl_setup,fe_pl_pads,fe_pl_rows,fe_pl_enter,fe_pl_entry,fe_pl_choose,fe_pl_taken,fe_pl_oth3,fe_pl_oth4,fe_pl_leave,slots_rel,slot_rel",
     "boot_mode.c": "fe_mode,fe_mode_setup,fe_mode_anim,fe_mode_en",
     "audio_adapters.c": "ai_next",
-    "boot_inflate.c": "inf_pool,inf_alloc,inf_build,inf_codes,inf_stored,inf_fixed,inf_dynamic,inf_block,inf_loop,inf_refill,inf_ram",
+    "boot_inflate.c": "inf_ram",
 }
 FUNCS = {
     "boot_sched.c": "bs_create_scheduler,bs_main_cmd,bs_on_retrace,bs_handle_rsp,bs_handle_rdp,bs_task_ready,bs_task_complete,bs_append_list,bs_exec,bs_yield,bs_schedule,bs_vi_mode_tick,schedule_tail,bs_main",
-    "boot_spine.c": "bsp_vi_mode_index,bsp_lock_init,bsp_lock_take,bsp_lock_give,bsp_game_loop,bsp_pad_read,bsp_resource_request,bsp_vi_tick_start,bsp_lzss,bsp_inflate,bsp_entry,bsp_boot_main,bsp_idle,bsp_main,bsp_game,bsp_loader_thread,bsp_sim_thread",
-    "boot_vi.c": "bv_mode_build,bv_viewport_setup,bv_time_enable,bv_time_disable,bv_deadline_set,bv_deadline_add",
-    "boot_gfx.c": "list_head_init,bg_gfx_init",
-    "boot_libultra.c": "bl_si_create_access,bl_si_get_access,bl_si_rel_access,bl_pack_request,bl_pack_read,bl_cont_get_init,bl_cont_start_query,bl_cont_get_query,bl_cont_start_read,bl_cont_get_read,bl_set_timer_intr,bl_insert_timer,bl_set_timer,bl_timer_interrupt",
+    "boot_spine.c": "bsp_vi_mode_index,bsp_lock_init,bsp_lock_take,bsp_lock_give,bsp_game_loop,bsp_pad_read,bsp_resource_request,bsp_vi_tick_start,bsp_lzss,bsp_inflate,bsp_entry,boot_main,idle_thread_entry,main_thread_entry,game_thread_entry,loader_thread_entry,sim_thread_entry",
+    "boot_vi.c": "bv_mode_build,bv_time_enable,bv_time_disable,bv_deadline_set,bv_deadline_add",
+    "boot_gfx.c": "bg_gfx_init",
+    "boot_libultra.c": "bl_si_create_access,bl_si_get_access,bl_si_rel_access,bl_pack_request,bl_pack_read,bl_cont_get_init,osContStartQuery,osContGetQuery,osContStartReadData,osContGetReadData,bl_set_timer_intr,bl_insert_timer,bl_set_timer,bl_timer_interrupt",
     "boot_frontend.c": "fe_startup_screen,fe_startup_text,fe_pak_check_screen,fe_pak_check_text,fe_after_title,fe_after_title_text,fe_menu_row_enabled,fe_menu_sequence,menu_sounds_off,menu_next_enabled,fe_main_menu",
-    "boot_menu.c": "copy_ident,bind_text,fe_menu_enter,fe_marker_follow,fe_menu_update,shadow_set,menu_pos,row_label,fe_menu_draw_3d,fe_menu_screen,fe_title_pos_calc",
-    "boot_players.c": "pl_sub0,pl_entry_update,pl_refresh,pl_sub3,pl_sub4,pl_draw,player_modes,obj_id,fe_players_pads,fe_players_rows,fe_players_enter,lang,copy_ident,bind_text,fe_players_entry,fe_players_car_taken,other_in,walk_from,walk_list,row_accept,cursor_step,fe_players_choose,fe_slot_release,fe_slots_release,fe_players_leave,fe_players_setup,fe_players_screen",
-    "boot_mode.c": "lang,copy_ident,bind_text,fe_mode_enabled,enabled,fe_mode_setup,fe_mode_animate,mode_exit,fe_mode_screen",
+    "boot_menu.c": "bind_text,fe_menu_enter,fe_marker_follow,fe_menu_update,shadow_set,menu_pos,row_label,fe_menu_draw_3d,fe_menu_screen",
+    "boot_players.c": "player_modes,fe_players_pads,fe_players_rows,fe_players_enter,bind_text,fe_players_entry,fe_players_car_taken,other_in,walk_from,walk_list,row_accept,cursor_step,fe_players_choose,fe_slot_release,fe_slots_release,fe_players_leave,fe_players_setup,fe_players_screen",
+    "boot_mode.c": "bind_text,fe_mode_enabled,fe_mode_setup,fe_mode_animate,mode_exit,fe_mode_screen",
     "audio_adapters.c": "audio_ai_set_next_buffer",
-    "boot_inflate.c": "bi_word,bi_need,bi_huft_pool_init,bi_huft_alloc,bi_huft_build,bi_inflate_codes,bi_inflate_stored,bi_inflate_fixed,bi_inflate_dynamic,bi_inflate_block,bi_inflate_loop,bi_inflate_refill,bi_inflate_ram",
+    "boot_inflate.c": "next_word,need_bits,inflater_init,pool_alloc,huft_build,inflate_codes,inflate_stored,inflate_fixed,inflate_dynamic,inflate_block,inflate_loop,boot_inflate_ram",
 }
 # sources outside game/boot (batch 13): the production hand port at a boot-oracle address;
 # test/oracle_boot.c #includes it unless BOOT_ORACLE_NO_AUDIO is defined (set below while it is mutated)
@@ -79,11 +79,18 @@ def incs():
 
 
 def others(src):
+    """the other units of the oracle program, as game/boot/test.sh links them: the spine through test/oracle_spine.c (the statics of boot_spine.c
+    reachable), the installers and the Controller Pak libultra the registry names, the host stubs, the two production libraries"""
     rt = GC + "/runtime/"
-    hand = [os.path.join(BOOT, f) for f in FUNCS if f not in PATHS]
+    lb = os.environ.get("GC_BUILD_DIR", "/tmp/boot-build6-game")
+    hand = [os.path.join(BOOT, f) for f in FUNCS if f not in PATHS and f != "boot_spine.c"]
+    hand += [os.path.join(BOOT, f) for f in ("boot_adapters.c", "boot_pfs.c", "boot_pfs_rom.c")]
     hand = [h for h in hand if os.path.abspath(h) != os.path.abspath(src)]
-    return [HERE + "/oracle_boot.c", HERE + "/oracle_stubs.c", rt + "pp_registry.c", rt + "test/pp_fallback_rom.c", rt + "test/mipsi.c",
-            GC + "/core/core.c", GC + "/core/os_shim.c", GC + "/math/sign_extend_call.c"] + hand   # sign_extend_call.c: as game/boot/test.sh links it
+    spine = [] if os.path.basename(src) == "boot_spine.c" else [HERE + "/oracle_spine.c"]   # the mutated spine is built as its own oracle_spine unit (build)
+    return [HERE + "/oracle_boot.c", HERE + "/oracle_stubs.c", HERE + "/host_stubs.c", rt + "pp_registry.c", rt + "test/pp_fallback_rom.c", rt + "test/mipsi.c",
+            GC + "/core/core.c", GC + "/core/pi_map.c", GC + "/math/sign_extend_call.c"] + spine + hand + \
+           [lb + "/ported/libgamecore_ported.a", lb + "/lib/libgamecore.a", GC + "/physics/pa_flag_reset.c", GC + "/physics/pa_input_smooth.c",
+            GC + "/physics/pa_pre_sub.c"]
 
 
 def mutants(lines):
@@ -147,6 +154,11 @@ def build(src_text, srcname, tag, scratch):
     os.makedirs(d, exist_ok=True)
     c = os.path.join(d, os.path.basename(srcname))
     open(c, "w").write(src_text)
+    if os.path.basename(srcname) == "boot_spine.c":
+        # test/oracle_spine.c includes the file it exposes: the mutant is compiled as that unit over the mutated copy
+        wrapper = os.path.join(d, "oracle_spine.c")
+        open(wrapper, "w").write(open(os.path.join(HERE, "oracle_spine.c")).read().replace('#include "../boot_spine.c"', '#include "%s"' % c))
+        c = wrapper
     o = os.path.join(d, "m.o")
     r = subprocess.run(["cc", "-c"] + CFLAGS + incs() + [c, "-o", o], capture_output=True)
     if r.returncode:
@@ -174,7 +186,7 @@ def run_file(src, cases, mx, jobs, scratch, funcs=None, targets=None):
         h, exe, c = info
         if h == h0:
             return k, "equivalent", what
-        r = subprocess.run(["cc", "-O2", "-o", exe, o] + CFLAGS[1:] + incs() + defs(src) + others(src) + ["-lz", "-lm"], capture_output=True)
+        r = subprocess.run(["cc", "-O2", "-o", exe, o] + CFLAGS[1:] + incs() + defs(src) + others(src) + ["-lz", "-lm", "-lpthread"], capture_output=True)
         if r.returncode:
             return k, "uncompilable", what
         try:

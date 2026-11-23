@@ -23,11 +23,15 @@ if [ -f "$DUMPS/MANIFEST.sha256" ]; then
   fi
 fi
 CC=${CC:-cc}
+# the production libraries (native state, platform kernel, registry, the boot layer the ports name)
+LB=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/game-build}
+make -s -C "$G/runtime" lib GC_BUILD_DIR="$LB" >/dev/null
+make -s -C "$G" lib BUILD="$LB/lib" >/dev/null
 SRCS="$(ls "$P"/pa_*.c) $(ls "$G"/ai/ai_*.c 2>/dev/null || true)"
 $CC -O2 -std=gnu11 -ffp-contract=off -fwrapv -fno-strict-aliasing -Wall -Wno-unused-parameter \
     -I"$G" -I"$G/core" -I"$G/runtime" -o "$GCB/oracle_physai" \
     "$D/oracle_physai.c" $SRCS ${PHYSAI_EXTRA_SRC:-} "$G/runtime/pp_registry.c" "$G/runtime/test/pp_fallback_rom.c" \
-    "$G/runtime/test/mipsi.c" "$G/core/core.c" "$G/core/os_shim.c" -lz -lm
+    "$G/runtime/test/mipsi.c" "$G/core/core.c" "$LB/ported/libgamecore_ported.a" "$LB/lib/libgamecore.a" "$G/core/pi_map.c" -lz -lm -lpthread
 cat "$D"/cases_physai_*.txt >"$GCB/cases_physai.txt"
 set +e
 "$GCB/oracle_physai" "$GCB/cases_physai.txt" -m "$G/tests/oracle/test/capture_maps.txt" -m "$D/ipa_maps_physai.txt" ${ONLY:+-f $ONLY} -c "$GCB/branches_unexecuted.txt"; rc=$?

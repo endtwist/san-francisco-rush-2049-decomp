@@ -29,6 +29,10 @@
  * the ground truth (0) instead of claiming that path.
  * ==========================================================================*/
 #include "race.h"
+
+/* the typed entry of race_record_init (race_init.c: Car *, CarData *) over the objects the state's address map gives for the mirror's addresses */
+void pp_race_record_init(void *car, void *rec);
+void *nat_map_host(u32 n64);
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -280,7 +284,7 @@ static void init_pair(const Layout* L, const u8* prev, const u8* cur)
         gc_w16(r + 0x33A, 0x1234); gc_w16(r + 0x33C, 0x1234); gc_w16(r + 0x33E, 0x1234);
         gc_w16(r + REC_BRANCH, 0x1234); gc_w16(r + REC_NODE, 0x1234); gc_w16(r + REC_MAINNODE, 0x1234);
         gc_w8(c + CAR_LAPARMED, 0);
-        race_record_init(c, r);
+        pp_race_record_init(nat_map_host(c), nat_map_host(r));
         snap_field(L, cur, r + 0x33A, 6, want);
         if (memcmp(gc_ptr(r + 0x33A, 6), want, 6)) bad++;
         snap_field(L, cur, r + REC_BRANCH, 6, want);

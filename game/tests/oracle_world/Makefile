@@ -21,7 +21,7 @@ BUILD   ?= $(GCB)/wave2-world/make
 CC      ?= cc
 AR      ?= ar
 PP_CFLAGS ?= -O2 -std=gnu11 -fwrapv -ffp-contract=off -fno-strict-aliasing -w
-PP_CFLAGS += -I$(PRT) -I$(GC)/core -I$(GC)
+PP_CFLAGS += -I$(PRT) -I$(PRT)/test -I$(GC)/core -I$(GC)
 
 # the batch's ports live in their subsystem directories: sources.mk lists them (tree-relative)
 include $(ROOT)/sources.mk
@@ -34,7 +34,8 @@ REG_O   := $(BUILD)/obj/registry.o
 RT_COMMON := $(BUILD)/obj/rt/pp_registry.o
 STUB_O  := $(BUILD)/obj/rt/pp_fallback_stub.o
 VAL_OBJS := $(BUILD)/obj/rt/pp_fallback_rom.o $(BUILD)/obj/rt/mipsi.o $(BUILD)/obj/rt/oracle_w2.o \
-            $(BUILD)/obj/rt/hand_stub.o $(BUILD)/obj/core/core.o $(BUILD)/obj/core/os_shim.o
+            $(BUILD)/obj/rt/hand_stub.o $(BUILD)/obj/core/core.o
+include $(GC)/tests/oracle_prodlibs.mk
 LIB     := $(BUILD)/libgamecore_w2world.a
 
 .PHONY: all lib oracle list clean
@@ -50,6 +51,10 @@ $(BUILD)/obj/rt/oracle_w2.o: $(ROOT)/rt/oracle_w2.c $(PRT)/pp_rt.h
 	@mkdir -p $(dir $@)
 	@$(CC) $(PP_CFLAGS) -c $< -o $@
 $(BUILD)/obj/rt/%.o: $(PRT)/%.c $(PRT)/pp_rt.h
+	@mkdir -p $(dir $@)
+	@$(CC) $(PP_CFLAGS) -c $< -o $@
+# the validation-only pieces (ROM fallback in the interpreter, the interpreter) are under runtime/test
+$(BUILD)/obj/rt/%.o: $(PRT)/test/%.c $(PRT)/pp_rt.h
 	@mkdir -p $(dir $@)
 	@$(CC) $(PP_CFLAGS) -c $< -o $@
 $(BUILD)/obj/core/%.o: $(GC)/core/%.c
@@ -74,8 +79,8 @@ $(LIB): $(PORT_OBJS) $(REG_O) $(RT_COMMON) $(STUB_O)
 	@echo "built $@ ($(words $(PORT_OBJS)) ports + registry + loud-stub fallback)"
 
 oracle: $(BUILD)/oracle
-$(BUILD)/oracle: $(PORT_OBJS) $(REG_O) $(RT_COMMON) $(VAL_OBJS)
-	@$(CC) -o $@ $^ -lz -lm && echo "linked $@"
+$(BUILD)/oracle: $(PORT_OBJS) $(REG_O) $(RT_COMMON) $(VAL_OBJS) | prod-libs
+	@$(CC) -o $@ $(PORT_OBJS) $(REG_O) $(RT_COMMON) $(VAL_OBJS) $(PROD_LINK) && echo "linked $@"
 
 list:
 	@for f in $(PORT_SRCS); do echo "$$f"; done

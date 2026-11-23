@@ -14,16 +14,12 @@
  * Usage: oracle_rf CASEFILE [-f NAME] [-v] [-D] [-x] [-c covreport] [-m ipa_maps] */
 #include "runtime/pp_rt.h"
 #include "runtime/test/mipsi.h"
-#include "race/raceframe.h"
 #include <setjmp.h>
 #include <zlib.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-const PPPortInfo *const pp_registry[] = { 0 };
-const int pp_registry_count = 0;
-void pp_hand_install(void) {}
 extern jmp_buf *pp_fault_jmp;
 extern char pp_fault_msg[200];
 
@@ -39,17 +35,26 @@ typedef struct {
 static u32 F2U(f32 f) { u32 u; memcpy(&u, &f, 4); return u; }
 static f32 U2F(u32 u) { f32 f; memcpy(&f, &u, 4); return f; }
 
-/* 0x800C0AC0 / 0x800C04CC / 0x800C00E0: the one registered port, frontend/fe10_attract.c
- * (batch 11: it passed this case set and the fe10 one; rf_anim.c failed 6 fe10 cases and was dropped) */
-void anim_object_update(u32 task, u32 a1);
-void att_rot(u32 e);
-void att_pos(u32 e);
-static u32 w_anim(const u32 *a)   { anim_object_update(a[0], a[1]); return 0; }
-static u32 w_pos(const u32 *a)    { att_pos(a[0]); return 0; }
-static u32 w_orient(const u32 *a) { att_rot(a[0]); return 0; }
-static u32 w_layers(const u32 *a) { rf_car_surface_layers(a[0]); return 0; }
-static u32 w_layer(const u32 *a)  { rf_layer_update(a[0], U2F(a[1]), U2F(a[2])); return 0; }
-static u32 w_quad(const u32 *a)   { rf_car_quad(a[0], a[1]); return 0; }
+/* The targets are native functions with typed parameters (frontend/fe10_attract.c, race/rf_sound.c, race/rf_quad.c): the oracle calls each through its
+ * registry entry (pp_lookup of the ROM address), whose thunk converts the N64 words of the case to the typed arguments (the o32 words read by the
+ * port's signature). 0x800C0AC0 / 0x800C04CC / 0x800C00E0 are the registered ports of fe10_attract.c. */
+static u32 w_port(const u32 *a, u32 addr)
+{
+    const PPPortInfo *p = pp_lookup(addr);
+    PPArg args[12];
+    int n = 0, w = 0;
+    const char *g;
+
+    if (!p) pp_fault("oracle: target not registered", addr);
+    for (g = p->sig; *g && n < 12; g++, n++) {
+        if (*g == 'f') { f32 f; memcpy(&f, &a[w++], 4); args[n] = pp_af(f); }
+        else if (*g == 'l') { args[n] = pp_al((u64)a[w] << 32 | a[w + 1]); w += 2; }
+        else args[n] = pp_ai(a[w++]);
+    }
+    return pp_run_port(p, args).i;
+}
+#define PORT(nm, addr) static u32 w_##nm(const u32 *a) { return w_port(a, addr); }
+PORT(anim, 0x800C0AC0u) PORT(pos, 0x800C04CCu) PORT(orient, 0x800C00E0u) PORT(layers, 0x800DFBA0u) PORT(layer, 0x800DFB08u) PORT(quad, 0x8008C884u)
 
 static Target T[] = {
     { "anim",   0x800C0AC0u, 2876, 'v', w_anim,   NULL },

@@ -42,9 +42,9 @@ PRT = layout.path(GCT, 'ported/rt')
 CASES = os.path.join(ROOT, 'tools/render/cases_live.txt')
 
 CF = ['-O1', '-std=gnu11', '-fwrapv', '-ffp-contract=off', '-fno-strict-aliasing', '-w',
-      '-I' + PRT, '-I' + os.path.join(GCT, 'core'),
+      '-I' + PRT, '-I' + os.path.join(PRT, 'test'), '-I' + os.path.join(GCT, 'core'),
       '-I' + GCT, '-I' + os.path.join(GCT, 'render')]
-PHOST = [os.path.join(PB, 'host', x) for x in ('core/core.o', 'core/os_shim.o', 'physics/pa_flag_reset.o',
+PHOST = [os.path.join(PB, 'host', x) for x in ('core/core.o', 'core/pi_map.o', 'physics/pa_flag_reset.o',
                                                'physics/pa_input_smooth.o', 'physics/pa_pre_sub.o')]
 
 
@@ -111,13 +111,14 @@ def mutants(src, tag):
 def main():
     oracle_src = os.path.join(ROOT, 'tools/render/rdl_frame_oracle.c')
     lib = os.path.join(PB, 'libgamecore_ported.a')
+    gclib = os.path.join(GCB, 'lib', 'libgamecore.a')   # the hand-written subsystems (the boot layer the ports name)
     if not os.path.exists(lib): sys.exit('build first: make -C game/render oracle GC_BUILD_DIR=' + GCB)
     tmp = tempfile.mkdtemp(prefix='mutlive-')
     os.makedirs(os.path.join(tmp, 'render')); os.makedirs(os.path.dirname(os.path.join(tmp, ADP_REL)), exist_ok=True)
     # fixed objects
     r = sh(['cc'] + CF + ['-c', oracle_src, '-o', os.path.join(tmp, 'oracle.o')])
     if r.returncode: sys.exit(r.stdout)
-    r = sh(['cc'] + CF + ['-c', os.path.join(PRT, 'mipsi.c'), '-o', os.path.join(tmp, 'mipsi.o')])
+    r = sh(['cc'] + CF + ['-c', os.path.join(PRT, 'test', 'mipsi.c'), '-o', os.path.join(tmp, 'mipsi.o')])
     if r.returncode: sys.exit(r.stdout)
     live_o = os.path.join(B, 'rdl_live.o')
     hud, adp = open(HUD).read(), open(ADP).read()
@@ -130,7 +131,7 @@ def main():
         if r.returncode: return None, 'compile-error'
         exe = os.path.join(tmp, 'oracle')
         r = sh(['cc', '-o', exe, os.path.join(tmp, 'oracle.o'), os.path.join(tmp, 'ra.o'), live_o, os.path.join(tmp, 'mipsi.o'),
-                os.path.join(B, 'librender.a'), lib] + PHOST + ['-lz', '-lm'])
+                os.path.join(B, 'librender.a'), lib, gclib] + PHOST + ['-lz', '-lm', '-lpthread'])
         if r.returncode: return None, 'link-error: ' + r.stdout[-300:]
         return exe, None
 

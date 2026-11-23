@@ -21,10 +21,14 @@ if [ ! -f "$DUMPS/load10/emu/v00_grid.bin.gz" ] || [ ! -f "$DUMPS/crash10/states
   echo "SKIP raceframe: no states in $DUMPS/load10/emu / $DUMPS/crash10/states (development data)"; exit 0
 fi
 CC=${CC:-cc}
+# the production libraries (native state, platform kernel, registry, the boot layer the ports name)
+LB=${GC_BUILD_DIR:-${TMPDIR:-/tmp}/game-build}
+make -s -C "$G/runtime" lib GC_BUILD_DIR="$LB" >/dev/null
+make -s -C "$G" lib BUILD="$LB/lib" >/dev/null
 $CC -O2 -std=gnu11 -ffp-contract=off -fwrapv -fno-strict-aliasing -Wall -Wno-unused-parameter \
     -I"$G" -I"$G/core" -I"$G/runtime" -o "$GCB/oracle_rf" \
     "$D/oracle_rf.c" "$G/frontend/fe10_attract.c" "$P/rf_sound.c" "$P/rf_quad.c" "$G/runtime/pp_registry.c" "$G/runtime/test/pp_fallback_rom.c" \
-    "$G/runtime/test/mipsi.c" "$G/core/core.c" "$G/core/os_shim.c" -lz -lm
+    "$G/runtime/test/mipsi.c" "$G/core/core.c" "$LB/ported/libgamecore_ported.a" "$LB/lib/libgamecore.a" "$G/core/pi_map.c" -lz -lm -lpthread
 cat "$D"/cases_rf_*.txt >"$GCB/cases_rf.txt"
 set +e
 "$GCB/oracle_rf" "$GCB/cases_rf.txt" -m "$D/ipa_maps_rf.txt" ${ONLY:+-f $ONLY} -c "$GCB/branches_unexecuted.txt" | tee "$GCB/oracle_rf.out" | grep -v '^INVALID'

@@ -37,7 +37,6 @@ void race_sim_step(void);
  * is ROM code. Empty generated registry for pp_registry.c. */
 const PPPortInfo *const pp_registry[] = { 0 };
 const int pp_registry_count = 0;
-void pp_hand_install(void) {}
 extern jmp_buf *pp_fault_jmp;
 extern char pp_fault_msg[200];
 

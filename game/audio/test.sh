@@ -23,7 +23,7 @@ $CC $CFLAGS -o "$BUILD/test_audio" "$HERE/test_audio.c" "$HERE/rush_lz.c" \
     "$HERE/musyx_adpcm.c" "$HERE/musyx_data.c" -lz -lm
 "$BUILD/test_audio" "$HERE/fixtures" "$ROM"
 # high-level mixer + output bridge: fixture test, always runs
-$CC $CFLAGS -o "$BUILD/test_mixer" "$HERE/test_mixer.c" "$HERE/mixer.c" "$HERE/audio_out.c" \
+$CC $CFLAGS -std=gnu11 -fwrapv -I"$HERE/../runtime" -I"$HERE/../core" -I"$HERE/.." -o "$BUILD/test_mixer" "$HERE/test_mixer.c" "$HERE/mixer.c" "$HERE/audio_out.c" \
     "$HERE/musyx_adpcm.c" -lz -lm
 "$BUILD/test_mixer" "$HERE/fixtures"
 # mutant self-check: each mutated copy of mixer.c must make
@@ -40,7 +40,7 @@ mut() {
   name=$1; shift
   sed "$@" "$HERE/mixer.c" > "$MB/$name.c"
   if cmp -s "$HERE/mixer.c" "$MB/$name.c"; then echo "FAIL mixer mutant $name: sed pattern no longer matches mixer.c"; exit 1; fi
-  $CC $CFLAGS -w -I"$HERE" -o "$MB/$name" "$HERE/test_mixer.c" "$MB/$name.c" "$HERE/audio_out.c" "$HERE/musyx_adpcm.c" -lz -lm
+  $CC $CFLAGS -w -I"$HERE" -std=gnu11 -fwrapv -I"$HERE/../runtime" -I"$HERE/../core" -I"$HERE/.." -o "$MB/$name" "$HERE/test_mixer.c" "$MB/$name.c" "$HERE/audio_out.c" "$HERE/musyx_adpcm.c" -lz -lm
   if "$MB/$name" "$HERE/fixtures" > "$MB/$name.log" 2>&1; then
     echo "FAIL mixer mutant $name survived (test_mixer passed on it; $MB/$name.log)"; exit 1
   fi

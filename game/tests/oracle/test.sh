@@ -77,7 +77,7 @@ grep -E '^(PASS|FAIL|w2ovr)' "$B/w2ovr.log"
 [ $w2r -eq 0 ] || { echo "FAIL ported: wave-2 integration override validation (log: $B/w2ovr.log)"; exit 1; }
 
 echo "== per-case C-side watchdog (rt/mipsi.c, PP_CASE_SECONDS; ) =="
-if ! cc -O2 -std=gnu11 -fwrapv -I"$P" -o "$B/wd_selftest" "$D/test/wd_selftest.c" "$P/mipsi.c" -lm >"$B/wd_selftest.log" 2>&1 \
+if ! cc -O2 -std=gnu11 -fwrapv -I"$P" -I"$P/test" -o "$B/wd_selftest" "$D/test/wd_selftest.c" "$P/test/mipsi.c" -lm >"$B/wd_selftest.log" 2>&1 \
    || ! "$B/wd_selftest" >>"$B/wd_selftest.log" 2>&1; then
   cat "$B/wd_selftest.log"; echo "FAIL ported: watchdog self-test"; exit 1
 fi

@@ -41,7 +41,7 @@ static int one(const char *name, uint32_t siz, uint32_t timg_w, uint32_t tmem_w,
     static RdlCtx c;
     uint8_t ref[4096];
     memset(&c, 0, sizeof c);
-    c.ram = ram; c.size = sizeof ram;
+    c.mem = rdl_mem_from_image(ram, (uint32_t)sizeof ram);   /* the display-list reader takes its pages from the image */
     c.timg = 0x80100000u; c.timg_w = (uint16_t)timg_w; c.timg_siz = (uint8_t)siz;
     c.tile[3].tmem = (uint16_t)tmem_w; c.tile[3].line = (uint16_t)line;
     for (int i = 0; i < 4096; i++) c.tmem[i] = ref[i] = (uint8_t)(0xA5 ^ i);
@@ -50,6 +50,7 @@ static int one(const char *name, uint32_t siz, uint32_t timg_w, uint32_t tmem_w,
     uint32_t w1 = 3u << 24 | (lrs << 2) << 12 | (lrt << 2);
     rdl_tmem_loadtile(&c, w0, w1);
     int bad = memcmp(c.tmem, ref, 4096) != 0;
+    rdl_mem_free(c.mem);
     if (bad || verbose) {
         int first = -1, n = 0;
         for (int i = 0; i < 4096; i++) if (c.tmem[i] != ref[i]) { if (first < 0) first = i; n++; }

@@ -21,7 +21,6 @@
 
 const PPPortInfo *const pp_registry[] = { 0 };
 const int pp_registry_count = 0;
-void pp_hand_install(void) {}
 extern jmp_buf *pp_fault_jmp;
 extern char pp_fault_msg[200];
 
@@ -37,9 +36,11 @@ typedef struct {
 static u32 F2U(f32 f) { u32 u; memcpy(&u, &f, 4); return u; }
 static f32 U2F(u32 u) { f32 f; memcpy(&f, &u, 4); return f; }
 
-static u32 w_crash_detect(const u32 *a) { crash_detect(a[0]); return 0; }
+/* the typed arguments: the N64 words of the case become host pointers into the state's objects */
+void *nat_map_host(u32 n64);
+static u32 w_crash_detect(const u32 *a) { crash_detect((Car *)nat_map_host(a[0])); return 0; }
 static u32 w_crash_wreck_timer(const u32 *a) { crash_wreck_timer((s32)a[0]); return 0; }
-static u32 w_crash_effect_spawn(const u32 *a) { crash_effect_spawn((s32)a[0], a[1], (s32)a[2], a[3]); return 0; }
+static u32 w_crash_effect_spawn(const u32 *a) { crash_effect_spawn((s32)a[0], a[1], (s32)a[2], a[3] ? (const f32 *)nat_map_host(a[3]) : NULL); return 0; }
 
 static Target T[] = {
     { "crash_detect",      0x800E0B20u, 1580, 'v', w_crash_detect },

@@ -46,16 +46,11 @@
  * Exit 1 on any FAIL. */
 #include "runtime/pp_rt.h"
 #include "runtime/test/mipsi.h"
-#include "physics/physai.h"
-#include "ai/ai.h"
 #include <setjmp.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-const PPPortInfo *const pp_registry[] = { 0 };
-const int pp_registry_count = 0;
-void pp_hand_install(void) {}
 extern jmp_buf *pp_fault_jmp;
 extern char pp_fault_msg[200];
 
@@ -71,39 +66,49 @@ typedef struct {
 static u32 F2U(f32 f) { u32 u; memcpy(&u, &f, 4); return u; }
 static f32 U2F(u32 u) { f32 f; memcpy(&f, &u, 4); return f; }
 
-#define V1(fn) static u32 w_##fn(const u32 *a) { fn(a[0]); return 0; }
-V1(phys_phase_a) V1(phys_phase_b) V1(phys_phase_c) V1(phys_phase_d) V1(phys_phase_e) V1(phys_phase_f)
-V1(phys_phase_g) V1(phys_wheel_pre_pass) V1(phys_input_smooth) V1(phys_pre_sub) V1(phys_flag_reset)
-V1(phys_phase_a_tail) V1(ai_drive)
-static u32 w_phys_ground_speed(const u32 *a) { return F2U(phys_ground_speed(a[0])); }
-static u32 w_phys_wheel_force(const u32 *a) { phys_wheel_force(a[0], a[1], a[2], a[3], a[4], (s32)a[5]); return 0; }
-static u32 w_phys_contact_impulse(const u32 *a)
+/* The targets are native functions with typed parameters (physics/physai.h, ai/ai.h): the oracle calls each through its registry entry (pp_lookup of the
+ * ROM address), whose thunk converts the N64 words of the case to the typed arguments. The o32 words are read by the port's signature. */
+static u32 w_port(const u32 *a, u32 addr, char ret)
 {
-    phys_contact_impulse(a[0], a[1], a[2], U2F(a[3]), a[4], a[5], a[6], a[7]);
-    return 0;
+    const PPPortInfo *p = pp_lookup(addr);
+    PPArg args[12];
+    int n = 0, w = 0;
+    const char *g;
+    PPRet r;
+
+    if (!p) pp_fault("oracle: target not registered", addr);
+    for (g = p->sig; *g && n < 12; g++, n++) {
+        if (*g == 'f') { f32 f; memcpy(&f, &a[w++], 4); args[n] = pp_af(f); }
+        else if (*g == 'l') { args[n] = pp_al((u64)a[w] << 32 | a[w + 1]); w += 2; }
+        else args[n] = pp_ai(a[w++]);
+    }
+    r = pp_run_port(p, args);
+    return ret == 'f' ? F2U(r.f) : r.i;
 }
-static u32 w_phys_face_contact(const u32 *a) { phys_face_contact(a[0], a[1], a[2]); return 0; }
-static u32 w_ai_steer_target(const u32 *a) { ai_steer_target(a[0]); return 0; }
-static u32 w_ai_path_search(const u32 *a) { ai_path_search(a[0], a[1], a[2]); return 0; }
-static u32 w_ai_path_nearest(const u32 *a) { return (u32)ai_path_nearest(a[0], a[1], a[2], a[3], a[4]); }
+#define PORT(nm, addr, ret) static u32 w_##nm(const u32 *a) { return w_port(a, addr, ret); }
+PORT(phase_a, 0x800CF06Cu, 'v') PORT(phase_b, 0x800E23A4u, 'v') PORT(phase_c, 0x800E1C30u, 'v') PORT(phase_d, 0x800E1AA0u, 'v')
+PORT(phase_e, 0x800E15A0u, 'v') PORT(phase_f, 0x800E1540u, 'v') PORT(phase_g, 0x800E114Cu, 'v') PORT(wheel_pre_pass, 0x800C6404u, 'v')
+PORT(wheel_force, 0x800C6AA0u, 'v') PORT(contact_impulse, 0x800BCEE4u, 'v') PORT(input_smooth, 0x800E2F00u, 'v') PORT(pre_sub, 0x800E31D4u, 'v')
+PORT(flag_reset, 0x800CF290u, 'v') PORT(ground_speed, 0x8008B3C8u, 'f') PORT(phase_a_tail, 0x800CED3Cu, 'v') PORT(face_contact, 0x800C5644u, 'v')
+PORT(ai_drive, 0x800E4B58u, 'v') PORT(ai_steer_target, 0x800E398Cu, 'v') PORT(ai_path_search, 0x800E451Cu, 'v') PORT(ai_path_nearest, 0x800E4300u, 'i')
 
 static Target T[] = {
-    { "phase_a",        0x800CF06Cu, 548,  'v', w_phys_phase_a },
-    { "phase_b",        0x800E23A4u, 1688, 'v', w_phys_phase_b },
-    { "phase_c",        0x800E1C30u, 848,  'v', w_phys_phase_c },
-    { "phase_d",        0x800E1AA0u, 400,  'v', w_phys_phase_d },
-    { "phase_e",        0x800E15A0u, 1280, 'v', w_phys_phase_e },
-    { "phase_f",        0x800E1540u, 96,   'v', w_phys_phase_f },
-    { "phase_g",        0x800E114Cu, 948,  'v', w_phys_phase_g },
-    { "wheel_pre_pass", 0x800C6404u, 1468, 'v', w_phys_wheel_pre_pass },
-    { "wheel_force",    0x800C6AA0u, 1564, 'v', w_phys_wheel_force },
-    { "contact_impulse",0x800BCEE4u, 412,  'v', w_phys_contact_impulse },
-    { "input_smooth",   0x800E2F00u, 428,  'v', w_phys_input_smooth },
-    { "pre_sub",        0x800E31D4u, 248,  'v', w_phys_pre_sub },
-    { "flag_reset",     0x800CF290u, 228,  'v', w_phys_flag_reset },
-    { "ground_speed",   0x8008B3C8u, 44,   'f', w_phys_ground_speed },
-    { "phase_a_tail",   0x800CED3Cu, 816,  'v', w_phys_phase_a_tail },
-    { "face_contact",   0x800C5644u, 3520, 'v', w_phys_face_contact },
+    { "phase_a",        0x800CF06Cu, 548,  'v', w_phase_a },
+    { "phase_b",        0x800E23A4u, 1688, 'v', w_phase_b },
+    { "phase_c",        0x800E1C30u, 848,  'v', w_phase_c },
+    { "phase_d",        0x800E1AA0u, 400,  'v', w_phase_d },
+    { "phase_e",        0x800E15A0u, 1280, 'v', w_phase_e },
+    { "phase_f",        0x800E1540u, 96,   'v', w_phase_f },
+    { "phase_g",        0x800E114Cu, 948,  'v', w_phase_g },
+    { "wheel_pre_pass", 0x800C6404u, 1468, 'v', w_wheel_pre_pass },
+    { "wheel_force",    0x800C6AA0u, 1564, 'v', w_wheel_force },
+    { "contact_impulse",0x800BCEE4u, 412,  'v', w_contact_impulse },
+    { "input_smooth",   0x800E2F00u, 428,  'v', w_input_smooth },
+    { "pre_sub",        0x800E31D4u, 248,  'v', w_pre_sub },
+    { "flag_reset",     0x800CF290u, 228,  'v', w_flag_reset },
+    { "ground_speed",   0x8008B3C8u, 44,   'f', w_ground_speed },
+    { "phase_a_tail",   0x800CED3Cu, 816,  'v', w_phase_a_tail },
+    { "face_contact",   0x800C5644u, 3520, 'v', w_face_contact },
     { "ai_drive",       0x800E4B58u, 2268, 'v', w_ai_drive },
     { "ai_steer_target",0x800E398Cu, 2396, 'v', w_ai_steer_target, "s7" },
     { "ai_path_search", 0x800E451Cu, 1588, 'v', w_ai_path_search, "a0,s5,s6" },
