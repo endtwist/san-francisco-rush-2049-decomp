@@ -3777,6 +3777,8 @@ root track_blit_descriptors 0x803B7A6C BlitDescriptor 17 fixed
 array ghost_note_format 0x801211E4 u8 8 fixed
 array ghost_note_suffix_mode_set 0x801211EC u8 4 fixed
 array ghost_note_suffix_mode_clear 0x801211F0 u8 4 fixed
+#   (rest5 L04) the extension of a ghost note file (pak_ghost_save hands it to the note open, which encodes 4 characters of it)
+array ghost_note_ext 0x801211F4 u8 4 fixed
 
 root car_select_blits 0x803B2AB8 BlitDescriptor 38 fixed
 #   (also L05) the option rows of the car select reach 201 entries of the texture index table
