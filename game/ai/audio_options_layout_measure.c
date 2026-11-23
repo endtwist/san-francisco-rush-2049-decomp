@@ -65,7 +65,7 @@ void pp_audio_options_layout_measure(void)
         } else if (row == 2) {
             for (i = 0; i != 14; i++) {
                 if (i < 12) {
-                    pp_text_strcpy(buf, (const u8 *)nat_map_host(arr_80110030[i]));
+                    pp_text_strcpy(buf, song_name_strings[i]);
                 } else if (i == 12) {
                     pp_text_strcpy(buf, nat_str_entry(lang_text.strs, 136));
                 } else if (i == 13) {

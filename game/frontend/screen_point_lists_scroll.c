@@ -1,7 +1,7 @@
 /*
  * screen_point_lists_scroll — scrolls the four point lists of the screen background.
  *
- * Moves the points of the four lists at 0x80114628 by the per-list velocities (0x80114264 table, chosen by the player count 0x80151AD0) times the frame time (0x8002EB94), and wraps points that pass the
+ * Moves the points of the four lists at point_lists by the per-list velocities (scroll_points table, chosen by the player count nplayers) times the frame time (tick_dt), and wraps points that pass the
  * screen width or height (multiplied by 32).
  *
  * ROM: 0x800FC9F8 (1016 bytes)

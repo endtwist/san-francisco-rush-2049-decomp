@@ -1,13 +1,13 @@
 /*
  * audio_options_slide_draw — draws the race-settings summary panel.
  *
- * A title string (text table 0x8017A4E4 +0xD0, centred), then four rows (0x801102B4 + 0x40 * i; a row is skipped while its slide-in value at +8 lies between two limits), each a label (string table 0x8017A4F0) and a value
+ * A title string (text table ROM: 0x8017A4E4 +0xD0, centred), then four rows (audio_options_rows + 0x40 * i; a row is skipped while its slide-in value at +8 lies between two limits), each a label (string table 0x8017A4F0) and a value
  * printed with sprintf or text_strcpy into a stack buffer and upper-cased. Text positions come from title_pos_calc (fifth argument is the output x, y).
  *
  * ROM: 0x800FEE04 (1172 bytes)
  * Native: the rows are arr_801102B4[] (the angle at +8 and the anchor vector at +0x30; the value anchors are the rows four on), the title anchor is audio_options.rows_11_pos_pos, the strings are the
  * language tables (nat_be32 of the entries, handed on as addresses to the callees that still take them), the 52-byte value buffer is a local array (nat_frame_local) and the screen position of
- * title_pos_calc is a local s16 pair (NAT_CALL). The limits at 0x80124828 ... 0x80124838 are slide_dim_hi ... .
+ * title_pos_calc is a local s16 pair (NAT_CALL). The limits at slide_dim_hi ... slide_select_angle are slide_dim_hi ... .
  *
  * dc-const: 80124828=4032B8C2,8012482C=3EB2B8C2,80124830=401C61AA,80124834=3F32B8C2,80124838=3FC90FDB   (the limits and the colour threshold compiled in)
  * dc-vary: 801102BC=4032B8C2; 801102BC=3EB2B8C2; 801102BC=401C61AA; 801102BC=3F32B8C2; 801102BC=3FC90FDB; 801102FC=4032B8C2; 801102FC=3EB2B8C2; 801102FC=401C61AA; 801102FC=3F32B8C2; 801102FC=3FC90FDB; 8011033C=4032B8C2; 8011033C=3EB2B8C2; 8011033C=401C61AA; 8011033C=3F32B8C2; 8011033C=3FC90FDB; 8011037C=4032B8C2; 8011037C=3EB2B8C2; 8011037C=401C61AA; 8011037C=3F32B8C2; 8011037C=3FC90FDB
@@ -129,7 +129,7 @@ void pp_audio_options_slide_draw(void)
             else if (m == 13)
                 str = nat_str_entry(lang_text.strings, (u32)nat_be16(lang_text.header, 0x20) * 4u);
             else
-                str = (const u8 *)nat_ptr(NAT_AT(arr_80110030, m));
+                str = NAT_AT(song_name_strings, m);
             pp_text_strcpy(buf, str);
             break;
         }

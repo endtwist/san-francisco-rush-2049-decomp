@@ -1,9 +1,9 @@
 /*
  * name_entry_init — prepares the high-score name entry.
  *
- * For each human player (0x8014A108) clears the entry buffers (0x801424F0, 0x80143A50, 0x80144010, 0x80151AC0), copies the player's saved name (strcpy) into the entry and sets the entry flag array 0x80143F18; also sets 0x801148D4.
+ * For each human player (num_humans) clears the entry buffers (name_entry_source, entry_names, name_entry, places), copies the player's saved name (strcpy) into the entry and sets the entry flag array new_aux; also sets port_name_index.
  *
- * Native: the player's profile is players[i].handle_48 -> default_car entry -> ProfileSlot (note handle +8, name +20); entry slot 0x801424F0[i] holds the
+ * Native: the player's profile is players[i].handle_48 -> default_car entry -> ProfileSlot (note handle +8, name +20); entry slot name_entry_source[i] holds the
  * N64 address of that profile handle (a name-source word, read by the name entry screen) or the name-table index of the player's port
  * (port_name_index[port]); the entered names are entry_names[i] (13 bytes) and the table of preset names name_table[]. strcpy, memset and
  * strlen are hosted routines: registry calls with the N64 addresses of the typed buffers. A preset index outside the 20 names is a fault.
@@ -15,6 +15,7 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_lib.h"
+#include "native/rank_id.h"
 
 void pp_name_entry_init(void);
 u8 *pp_strcpy(u8 *dest, const u8 *src);
@@ -35,9 +36,9 @@ void pp_name_entry_init(void)
             pp_fault("name_entry_init: player has no profile handle", (u32)i);
         }
         if (profile->object->note == NULL) {
-            NAT_AT(name_entry_source, i) = NAT_AT(port_name_index, player->port);
+            NAT_AT(name_entry_source, i).owner = rank_id_name_row(NAT_AT(port_name_index, player->port));
         } else {
-            NAT_AT(name_entry_source, i) = (s32)nat_map_n64(profile);
+            NAT_AT(name_entry_source, i).owner = profile;
         }
         for (j = 0; j < 3; j++) {
             for (k = 0; k < 5; k++) {
@@ -53,10 +54,10 @@ void pp_name_entry_init(void)
         if (profile->object->note == NULL) {
             NAT_AT(new_aux, i).flag = 1;
             NAT_AT(name_entry, i).cell = -1;
-            if ((u32)NAT_AT(name_entry_source, i) == 4294967295u) {
+            if (rank_id_is_none(NAT_AT(name_entry_source, i).owner)) {
                 memset(entry, 0, 13);
             } else {
-                pp_strcpy(entry, NAT_AT(name_table, NAT_AT(name_entry_source, i)).chars);
+                pp_strcpy(entry, NAT_AT(name_table, rank_id_name_row_below(NAT_AT(name_entry_source, i).owner, 0xFFFFFFFFu)).chars);
             }
             NAT_AT(name_cursor, i) = (s16)nat_strlen((const char *)entry);
         } else {

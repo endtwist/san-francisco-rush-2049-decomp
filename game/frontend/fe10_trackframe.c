@@ -158,7 +158,7 @@ static void cmd_set(GfxCmd *base, s32 *n, u32 w0, u32 w1)
     *n = *n + 1;
 }
 
-/* 0x8038AE50: the two venue sounds stopped and cleared when set. */
+/* ROM: 0x8038AE50: the two venue sounds stopped and cleared when set. */
 void fe_track_snd_stop(void)
 {
     if (fe_ovl.track_select_venue_sound != NULL) {
@@ -182,7 +182,7 @@ static void name_object_release(void)
     }
 }
 
-/* 0x8038B388: the sounds stopped, the name object released, the gfx-task wait. */
+/* ROM: 0x8038B388: the sounds stopped, the name object released, the gfx-task wait. */
 void fe_track_snd_release(void)
 {
     fe_track_snd_stop();
@@ -190,7 +190,7 @@ void fe_track_snd_release(void)
     tf_gfx_wait();
 }
 
-/* 0x8038A634: the light colour follows the venue colour while the unlock value is below 0x13: copied (snap) or eased by a tenth (signed division); its alpha is the lighting
+/* ROM: 0x8038A634: the light colour follows the venue colour while the unlock value is below 0x13: copied (snap) or eased by a tenth (signed division); its alpha is the lighting
  * level (scaled 192 / 3); with the second venue sound the light is attached to it. */
 void fe_track_light(s32 snap)
 {
@@ -265,7 +265,7 @@ static void venue_dl_write(GfxCmd *dl)
     cmd_set(dl, &n, 0xDF000000u, 0);                /* G_ENDDL */
 }
 
-/* 0x8038AEB0: the venue changed: the old sounds stopped, the venue's sound started (and the second sound when row 14 is offered); a track venue (0..5) copies its colour and vertex
+/* ROM: 0x8038AEB0: the venue changed: the old sounds stopped, the venue's sound started (and the second sound when row 14 is offered); a track venue (0..5) copies its colour and vertex
  * arrays out of the overlay's data (vertex block 64 n + 64 bytes, display list block 40 n + 56) and, in mode 3 with the circuit's mirror flag or outside mode 3 with the mirror option, writes its
  * display list; the name object (or the heading's) gets scale 2, its tilt and the name position; venue 6..17 without a name object looks its name text up. The shown venue becomes the target. */
 void fe_track_venue_load(void)
@@ -341,7 +341,7 @@ void fe_track_venue_load(void)
     fe_ovl_803B9A84.track_select_shown_venue = (u32)vc;
 }
 
-/* 0x8038B3EC: the venue model animation: the spin angle advances by the frame time (modulo its range). While the shown venue differs from the target the blend falls by 4 x frame time; below 0 it is 0
+/* ROM: 0x8038B3EC: the venue model animation: the spin angle advances by the frame time (modulo its range). While the shown venue differs from the target the blend falls by 4 x frame time; below 0 it is 0
  * and the new venue is loaded (sounds stopped, name object released, gfx wait, fe_track_venue_load); else it rises to 1. The heading's position blends the shown venue's offset and the focus,
  * the name object takes it too; the models' scale, mirroring (mode 3 with the circuit's mirror flag, or a mode other than 3..6 with the mirror option) and angles follow the blend. */
 void fe_track_venue_anim(void)
@@ -457,7 +457,7 @@ static u8 vertex_channel(s32 venue_bits, s32 bit, s32 dim)
     return (u8)((venue_bits & bit) ? 0xFF - dim : 0xFF - dim * 3);
 }
 
-/* 0x8038A820: the venue models of the list. Per venue record with a handle: its matrix (scale, tilt, minus its angle) and position (the draw offset + its offsets; the current venue scaled up).
+/* ROM: 0x8038A820: the venue models of the list. Per venue record with a handle: its matrix (scale, tilt, minus its angle) and position (the draw offset + its offsets; the current venue scaled up).
  * The tracks (0..5) and the heading (record 19, as 6) with a vertex block recolour the vertices: per vertex row j a phase row (n x phase -/+ j, mirrored by the track-variant option, truncated and wrapped into
  * 0..n-1, x 2) dims the current venue's colour (0xFF - a or 0xFF - 3a, a <= 0x40), other tracks take 0x7F / 0x1F per bit of the number + 1; the last row's colour word is -1 first; every vertex pair
  * from the third (bit 2 of the index) is 0x000000FF; the four (last row eight) vertices take the bytes 2, 1, 0, 3 of the word. Then the phase advances by frame time / 5, modulo 1. */
@@ -815,7 +815,7 @@ void fe_track_rows(void)
     fe_ovl.track_select_snap_rows = 0;
 }
 
-/* 0x8038C5EC: the per-frame update of the SELECT TRACK screen (called every frame by the screen's state function): the row list; the row-kind table rebuilt (count 0, every row 0..20 that
+/* ROM: 0x8038C5EC: the per-frame update of the SELECT TRACK screen (called every frame by the screen's state function): the row list; the row-kind table rebuilt (count 0, every row 0..20 that
  * fe_track_row_ok offers appended); the sky angle turns (30 x dt: down when exactly one of the two mirror flags is set, else up, each modulo its range); the carousel records (slot = (j - index) mod count; a
  * slot change moves x by 100 (down when it is the next slot's); x_home and x slide by (x - x_home) / 10 x 30 dt, wrapped into +-50 count); the camera's y eases a tenth x 30 dt toward the current venue's camera
  * y - 5; the sky transform (identity, turned by the sky angle, rows scaled 2, 1, 2.5) is built for the callees and not kept. */
@@ -911,22 +911,22 @@ void fe_track_frame(void)
 }
 
 #define RET0 PPRet r; memset(&r, 0, sizeof r)
-static PPRet t_frame(const PPArg *a) { RET0; (void)a; fe_track_frame(); return r; }
-static PPRet t_rows(const PPArg *a) { RET0; (void)a; fe_track_rows(); return r; }
-static PPRet t_snd_stop(const PPArg *a) { RET0; (void)a; fe_track_snd_stop(); return r; }
-static PPRet t_snd_release(const PPArg *a) { RET0; (void)a; fe_track_snd_release(); return r; }
-static PPRet t_venue_load(const PPArg *a) { RET0; (void)a; fe_track_venue_load(); return r; }
-static PPRet t_venue_anim(const PPArg *a) { RET0; (void)a; fe_track_venue_anim(); return r; }
-static PPRet t_venue_draw(const PPArg *a) { RET0; (void)a; fe_track_venue_draw(); return r; }
-static PPRet t_light(const PPArg *a) { RET0; fe_track_light((s32)a[0].v.i); return r; }
-static const PPPortInfo fe_track_frame_port = { "fe_track_frame", 0x8038C5ECu, "", 'v', 32, t_frame, 'A' };
-static const PPPortInfo fe_track_rows_port = { "fe_track_rows", 0x8038BBB4u, "", 'v', 32, t_rows, 'A' };
-static const PPPortInfo fe_track_snd_stop_port = { "fe_track_snd_stop", 0x8038AE50u, "", 'v', 32, t_snd_stop, 'A' };
-static const PPPortInfo fe_track_snd_release_port = { "fe_track_snd_release", 0x8038B388u, "", 'v', 32, t_snd_release, 'A' };
-static const PPPortInfo fe_track_venue_load_port = { "fe_track_venue_load", 0x8038AEB0u, "", 'v', 32, t_venue_load, 'A' };
-static const PPPortInfo fe_track_venue_anim_port = { "fe_track_venue_anim", 0x8038B3ECu, "", 'v', 32, t_venue_anim, 'A' };
-static const PPPortInfo fe_track_venue_draw_port = { "fe_track_venue_draw", 0x8038A820u, "", 'v', 32, t_venue_draw, 'A' };
-static const PPPortInfo fe_track_light_port = { "fe_track_light", 0x8038A634u, "i", 'v', 32, t_light, 'A' };
+static PPRet thunk_frame(const PPArg *a) { RET0; (void)a; fe_track_frame(); return r; }
+static PPRet thunk_rows(const PPArg *a) { RET0; (void)a; fe_track_rows(); return r; }
+static PPRet thunk_snd_stop(const PPArg *a) { RET0; (void)a; fe_track_snd_stop(); return r; }
+static PPRet thunk_snd_release(const PPArg *a) { RET0; (void)a; fe_track_snd_release(); return r; }
+static PPRet thunk_venue_load(const PPArg *a) { RET0; (void)a; fe_track_venue_load(); return r; }
+static PPRet thunk_venue_anim(const PPArg *a) { RET0; (void)a; fe_track_venue_anim(); return r; }
+static PPRet thunk_venue_draw(const PPArg *a) { RET0; (void)a; fe_track_venue_draw(); return r; }
+static PPRet thunk_light(const PPArg *a) { RET0; fe_track_light((s32)a[0].v.i); return r; }
+static const PPPortInfo fe_track_frame_port = { "fe_track_frame", 0x8038C5ECu, "", 'v', 32, thunk_frame, 'A' };
+static const PPPortInfo fe_track_rows_port = { "fe_track_rows", 0x8038BBB4u, "", 'v', 32, thunk_rows, 'A' };
+static const PPPortInfo fe_track_snd_stop_port = { "fe_track_snd_stop", 0x8038AE50u, "", 'v', 32, thunk_snd_stop, 'A' };
+static const PPPortInfo fe_track_snd_release_port = { "fe_track_snd_release", 0x8038B388u, "", 'v', 32, thunk_snd_release, 'A' };
+static const PPPortInfo fe_track_venue_load_port = { "fe_track_venue_load", 0x8038AEB0u, "", 'v', 32, thunk_venue_load, 'A' };
+static const PPPortInfo fe_track_venue_anim_port = { "fe_track_venue_anim", 0x8038B3ECu, "", 'v', 32, thunk_venue_anim, 'A' };
+static const PPPortInfo fe_track_venue_draw_port = { "fe_track_venue_draw", 0x8038A820u, "", 'v', 32, thunk_venue_draw, 'A' };
+static const PPPortInfo fe_track_light_port = { "fe_track_light", 0x8038A634u, "i", 'v', 32, thunk_light, 'A' };
 const PPPortInfo *const fe10_trackframe_entries[] = {
     &fe_track_frame_port, &fe_track_rows_port, &fe_track_snd_stop_port, &fe_track_snd_release_port, &fe_track_venue_load_port, &fe_track_venue_anim_port, &fe_track_venue_draw_port, &fe_track_light_port, NULL
 };

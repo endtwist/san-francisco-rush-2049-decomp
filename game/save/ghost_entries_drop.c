@@ -20,7 +20,7 @@
 #include "native/nat_bounds.h"
 #include "native/nat_list.h"
 #include "rom_calls.h"
-void pp_records_remove_owner(s32 handle);
+void pp_records_remove_owner(const void *owner);
 
 void pp_ghost_entries_drop(u32 identifier);
 
@@ -54,7 +54,7 @@ void pp_ghost_entries_drop(u32 identifier)
                 if (nat_map_n64(NAT_AT(players, i).handle_48) == nat_map_n64(node))
                     NAT_AT(players, i).handle_48 = NULL;
             }
-            pp_records_remove_owner(nat_map_n64(node));
+            pp_records_remove_owner(node);
             pp_list_remove((NatList *)&ghost_refs_a, node);
             return;
         }

@@ -1,11 +1,11 @@
 /*
  * title_text_draw — draws a centred title line.
  *
- * Sets depth 0, draws the string (text table 0x8017A4E4, centred through text_draw_wrapped) with the flag 0x801613E8 choosing the layout; the plain arm (flag not 1) also sets text colour 1.
+ * Sets depth 0, draws the string (text table ROM: 0x8017A4E4, centred through text_draw_wrapped) with the flag 0x801613E8 choosing the layout; the plain arm (flag not 1) also sets text colour 1.
  *
  * ROM: 0x80100B8C (408 bytes)
  * Native: the flag is unk_801613E8, the alignment words are justify / justify_v, the lock is arr_801461C0[4]; the strings are the language table entries 32 and 33
- * (native/nat_str.h) and the static title text title_text (the 12 bytes at 0x8012029C).
+ * (native/nat_str.h) and the static title text title_text (the 12 bytes at title_text).
  */
 #include "pp_rt.h"
 #include "native/types.h"

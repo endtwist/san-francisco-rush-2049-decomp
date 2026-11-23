@@ -17,7 +17,7 @@
 #include "native/nat.h"
 #include "native/nat_profile_blk.h"
 void pp_pak_note_image_release(PakImageObj *obj);   /* objects/pak_note_image_release.c */
-void pp_records_remove_owner(s32 handle);
+void pp_records_remove_owner(const void *owner);
 s32 pp_pak_port_flush(s32 index, s32 mode);
 s32 pp_profile_load(ProfileRef *h);
 s32 pak_note_flush_locked(PakNoteHandle *h, s32 mode);
@@ -49,7 +49,7 @@ s32 pp_profile_progress_erase(ProfileRef *arg0)
         pp_pak_note_image_release((PakImageObj *)arg0->slot);
         return 0;
     }
-    pp_records_remove_owner((s32)nat_map_n64(arg0));
+    pp_records_remove_owner(arg0);
     pp_pak_port_flush((s32)obj->note->note->port, 1);
     return 1;
 }

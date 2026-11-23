@@ -19,8 +19,8 @@
  * native/nat_profile_blk.h: the track's record is the 96 big-endian bytes at +140 + 96 * table, read into a RankWeights (the model's record of
  * the session table: the five best times are weight[10 .. 14]), updated and written back); the session table is rank_weights[]
  * (twelve records). One update routine serves both; the second set also shifts the rank holders: the player bytes places[2].slot[k] (k = 0..4)
- * (places[2].slot[k]; the byte before the first, +9, is places[1].slot[4]) and the handle words of rank_ids[table].id[10 + k] (the N64 address of
- * the player's handle). A table outside the profile's twelve records or the session's is a fault. profile_stats_commit stays a registry call
+ * (places[2].slot[k]; the byte before the first, +9, is places[1].slot[4]) and the owner ids of rank_ids[table].id[10 + k] (the player's
+ * profile handle). A table outside the profile's twelve records or the session's is a fault. profile_stats_commit stays a registry call
  * with the N64 address of the handle.
  *
  * ROM: 0x800F4FEC (1236 bytes)
@@ -95,7 +95,7 @@ static void stat_add(RankWeights *stats, s32 which, s32 table, s32 player, const
                 if (which == 1) {
                     *holder_byte(10 + j) = (s8)player;
                     if (record->handle_48->object->note != NULL) {
-                        NAT_AT(rank_ids, table).id[10 + i] = (s32)nat_map_n64(record->handle_48);
+                        NAT_AT(rank_ids, table).id[10 + i] = record->handle_48;
                     }
                 }
                 break;

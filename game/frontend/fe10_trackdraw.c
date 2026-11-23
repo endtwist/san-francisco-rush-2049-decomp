@@ -227,7 +227,7 @@ static void row_value(u8 *buf, s32 kind, s32 x, s32 y)
     switch (kind) {
     case 0:
         /* the track name: a word of ROM data (the address of its string) */
-        pp_text_draw((s16)x, (s16)y, (const u8 *)nat_map_host(NAT_AT(arr_8011A8D8, (s32)track_index)));
+        pp_text_draw((s16)x, (s16)y, NAT_AT(track_name_strings, (s32)track_index));
         break;
     case 1:
         put(x, y, menu_str(0x46, old_track_flag));
@@ -346,10 +346,10 @@ u32 fe_td_text(Blit *e)
 }
 
 #define RET0 PPRet r; memset(&r, 0, sizeof r)
-static PPRet t_box(const PPArg *a) { RET0; r.i = fe_td_venue_box((Blit *)nat_obj_at(NAT_SID_Blit, a[0].v.i)); return r; }
-static PPRet t_arrow(const PPArg *a) { RET0; r.i = fe_td_arrow((Blit *)nat_obj_at(NAT_SID_Blit, a[0].v.i)); return r; }
-static PPRet t_text(const PPArg *a) { RET0; r.i = fe_td_text((Blit *)nat_obj_at(NAT_SID_Blit, a[0].v.i)); return r; }
-static const PPPortInfo e_box = { "fe_td_venue_box", 0x803AE63Cu, "i", 'i', 32, t_box, 'A' };
-static const PPPortInfo e_arrow = { "fe_td_arrow", 0x803AE940u, "i", 'i', 32, t_arrow, 'A' };
-static const PPPortInfo e_text = { "fe_td_text", 0x803AECE4u, "i", 'i', 32, t_text, 'A' };
+static PPRet thunk_box(const PPArg *a) { RET0; r.i = fe_td_venue_box((Blit *)nat_obj_at(NAT_SID_Blit, a[0].v.i)); return r; }
+static PPRet thunk_arrow(const PPArg *a) { RET0; r.i = fe_td_arrow((Blit *)nat_obj_at(NAT_SID_Blit, a[0].v.i)); return r; }
+static PPRet thunk_text(const PPArg *a) { RET0; r.i = fe_td_text((Blit *)nat_obj_at(NAT_SID_Blit, a[0].v.i)); return r; }
+static const PPPortInfo e_box = { "fe_td_venue_box", 0x803AE63Cu, "i", 'i', 32, thunk_box, 'A' };
+static const PPPortInfo e_arrow = { "fe_td_arrow", 0x803AE940u, "i", 'i', 32, thunk_arrow, 'A' };
+static const PPPortInfo e_text = { "fe_td_text", 0x803AECE4u, "i", 'i', 32, thunk_text, 'A' };
 const PPPortInfo *const fe10_trackdraw_entries[] = { &e_box, &e_arrow, &e_text, NULL };

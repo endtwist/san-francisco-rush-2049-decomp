@@ -1,14 +1,14 @@
 /*
  * results_standings_text — fills the standings table text of the results screen.
  *
- * For the 5 rows at 0x80143F20 (10 bytes each) it picks the name pointer (0x80143FE0[i]) and formats a m:ss.mmm time with sprintf (formats at 0x8012060C and 0x8012061C). Rows without an entry (-1) get a random
- * name (table 0x801147C8, 55 entries) and a random time. It then refreshes the title box 0x80149778.
+ * For the 5 rows at standings_text (10 bytes each) it picks the name pointer (standings_names[i]) and formats a m:ss.mmm time with sprintf (formats at fmt_time_race and fmt_time_best). Rows without an entry (-1) get a random
+ * name (table random_names, 55 entries) and a random time. It then refreshes the title box results_title_boxes.
  *
  * ROM: 0x800F0914 (1584 bytes)
  *
  * Native: the five text rows are StandingsText (10 bytes each, heap_types.spec; the original's sprintf wrote them through the table's own address), the ids and
  * times of the records are rank_ids[group].id[] / rank_weights[group].weight[], a name is a string pointer (a row of name_table, an entry of
- * the table of random names, or the name inside the profile slot a player handle names; the id of such a record is the handle's address), the time is formatted by the text sprintf into the row ("%01d:%02d.%03d" in both cases).
+ * the table of random names, or the name inside the profile slot a player handle names; the id of such a record is the handle itself, native/rank_id.h), the time is formatted by the text sprintf into the row ("%01d:%02d.%03d" in both cases).
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -17,6 +17,7 @@
 #include "native/nat_bounds.h"
 #include "native/nat_idx.h"
 #include "native/nat_str.h"
+#include "native/rank_id.h"
 #include "render/rdl_text.h"
 void pp_ui_box_move_record(const arr_80116DE4_t *box, s32 x1, s32 y1, s32 x2, s32 y2);    /* frontend/ui_box_move.c */
 
@@ -67,11 +68,12 @@ void pp_results_standings_text(void)
         t = t + (1.0f + (f32)m / 1000.0f);
     }
     for (i = 0; i < 5; i++) {
-        s32 e = NAT_AT(rank_ids[NAT_IDX(row, 12)].id, kind * 5 + i);
+        void *e = NAT_AT(rank_ids[NAT_IDX(row, 12)].id, kind * 5 + i);
+        s32 name_row;
         u32 secs, ms;
         const u8 *fmt;
 
-        if (e == -1) {
+        if (rank_id_is_none(e)) {
             seed = w2_rand(seed);
             standings_names[i].name = NAT_AT(random_names, (s32)((seed >> 16) & 0x7FFF) % 55).name;
             seed = w2_rand(seed);
@@ -80,10 +82,11 @@ void pp_results_standings_text(void)
             ms = w2_f2u(t * 1000.0f) % 1000u;
             fmt = fmt_time_race;
         } else {
-            if ((u32)e < 0x15u)
-                standings_names[i].name = NAT_AT(name_table, e).chars;
+            name_row = rank_id_name_row_below(e, 0x15);
+            if (name_row >= 0)
+                standings_names[i].name = NAT_AT(name_table, name_row).chars;
             else
-                standings_names[i].name = ((const ProfileRef *)nat_map_host((u32)e))->slot->name;      /* the slot a player handle names: the name inside its profile slot */
+                standings_names[i].name = ((const ProfileRef *)rank_id_record(e))->slot->name;      /* the slot a player handle names: the name inside its profile slot */
             t = NAT_AT(rank_weights[NAT_IDX(row, 12)].weight, kind * 5 + i);
             secs = w2_f2u(t);
             seed = secs;

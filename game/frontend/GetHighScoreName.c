@@ -14,6 +14,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
+#include "native/rank_id.h"
 #include "boot/boot_vi.h"
 void pp_menu_input_sound_updown(s32 arg0);
 void pp_menu_input_sound_leftright(s32 arg0);
@@ -125,11 +126,11 @@ void pp_GetHighScoreName(s32 player)
             NAT_AT(new_aux, player).flag = 0;
             idx = (s16)pp_name_table_find_or_add(name);
             NAT_AT(port_name_index, input->port) = idx;
-            NAT_AT(name_entry_source, player) = idx;
+            NAT_AT(name_entry_source, player).owner = rank_id_name_row(idx);
             for (row = 0; row < 3; row++) {
                 for (place = 0; place < 5; place++) {
                     if (NAT_AT(places, row).slot[place] == player)
-                        NAT_AT(rank_ids, results_80142528.records_group).id[row * 5 + place] = NAT_AT(name_entry_source, player);
+                        NAT_AT(rank_ids, results_80142528.records_group).id[row * 5 + place] = NAT_AT(name_entry_source, player).owner;
                 }
             }
         } else if (*cursor < 12 && (*cell != -3 || *cursor > 0)) {

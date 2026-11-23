@@ -1,8 +1,8 @@
 /*
  * results_sort — orders the players for the results screen.
  *
- * Starts the order table 0x80143F54 as 0, 1, 2 and so on for the 0x80151AD0 players. For game mode 4 it bubble-sorts the human players by the key at +20 of the 120-byte records at 0x80152038, largest first, and counts
- * ties with the leader (0x80150B60 and the byte flags 0x80150B68 + i); mode 6 does the same with its own key; the other modes sort by race result.
+ * Starts the order table slots_80143F54_s1 as 0, 1, 2 and so on for the nplayers players. For game mode 4 it bubble-sorts the human players by the key at +20 of the 120-byte records at stunt_scores, largest first, and counts
+ * ties with the leader (ROM: 0x80150B60 and the byte flags 0x80150B68 + i); mode 6 does the same with its own key; the other modes sort by race result.
  *
  * ROM: 0x800F7F3C (1396 bytes)
  */

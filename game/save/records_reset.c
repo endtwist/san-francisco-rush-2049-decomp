@@ -13,6 +13,7 @@
 #include <string.h>
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/rank_id.h"
 #include "save/records_rows.h"
 
 void records_tables_clear(void);
@@ -26,7 +27,7 @@ void records_reset(void)
     records_tables_clear();
     for (i = 0; i < 12; i++)
         for (k = 0; k < 15; k++)
-            rank_ids[i].id[k] = -1;
+            rank_ids[i].id[k] = rank_id_none();
     memset(name_table, 0, sizeof name_table);
     memset(arr_80151A78, 0, sizeof arr_80151A78);
 }

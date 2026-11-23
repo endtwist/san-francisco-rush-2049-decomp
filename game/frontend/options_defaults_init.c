@@ -9,6 +9,7 @@
  */
 #include "pp_rt.h"
 #include "native/types.h"
+#include "native/nat_none.h"
 #include "native/nat_language.h"
 #include "rom_calls.h"
 s8 pp_option_default_get(s32 selector);
@@ -74,7 +75,7 @@ void pp_options_defaults_init(void)
     for (i = 0; i < 4; i++) {
         players[i].port = 5;
         players[i].active = 0;
-        players[i].handle_44 = -1;
+        players[i].handle_44 = nat_none_ptr();
         players[i].raw_0 = (u8)i;
     }
     pp_controls_map_apply(1);

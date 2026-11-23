@@ -1,7 +1,7 @@
 /*
  * fe10_ptpg — page drawers of the RECORDS and TOTALS screen.
  *
- * fe_records_page (0x803AD57C) is the page draw callback; it dispatches to the page drawers: fe_records_list, fe_records_time, fe_records_laps, fe_records_counts, fe_records_stats, fe_records_totals and the
+ * fe_records_page (ROM: 0x803AD57C) is the page draw callback; it dispatches to the page drawers: fe_records_list, fe_records_time, fe_records_laps, fe_records_counts, fe_records_stats, fe_records_totals and the
  * numbered pages fe_records_p7 to fe_records_p12. The pages draw their rows through the language tables (lang_text) and framed text (a box group moved with ui_box_move).
  *
  * ROM: 0x803AD57C (2092 bytes)  fe_records_page
@@ -28,6 +28,7 @@
 #include "fe10_pt_text.h"
 #include "native/nat_profile_blk.h"
 #include "native/profile_types.h"
+#include "native/nat_profile_view.h"
 
 void pp_ui_box_move_record(const arr_80116DE4_t *box, s32 x1, s32 y1, s32 x2, s32 y2);   /* frontend/ui_box_move.c */
 s32 pp_fe_records_page(const Blit *task);
@@ -177,7 +178,7 @@ static void stunt_record(StuntStat *s)
     }
 }
 
-/* ---- 0x803AC330 ---------------------------------------------------------------------------------------- */
+/* ---- ROM: 0x803AC330 ---------------------------------------------------------------------------------------- */
 /* fe_records_time: the time f as minutes:seconds.hundredths into buf, or the "no time" text for 0 */
 void pp_fe_records_time(u8 *buf, f32 f)
 {
@@ -205,7 +206,7 @@ void pp_fe_records_time(u8 *buf, f32 f)
     pp_text_sprintf(buf, FMT_TIME, args);
 }
 
-/* ---- 0x803ACF5C ---------------------------------------------------------------------------------------- */
+/* ---- ROM: 0x803ACF5C ---------------------------------------------------------------------------------------- */
 /* fe_records_laps: the five best times of one lap group (0 .. 2) of the selected track */
 void pp_fe_records_laps(u32 group)
 {
@@ -231,7 +232,7 @@ void pp_fe_records_laps(u32 group)
     frame_box(0x64, 0x56, 0xDC, (u32)line_h() * 6u + 0x5Eu);
 }
 
-/* ---- 0x803ACD5C ---------------------------------------------------------------------------------------- */
+/* ---- ROM: 0x803ACD5C ---------------------------------------------------------------------------------------- */
 /* fe_records_counts: the battle record of the selected track (races, wins, others) */
 void pp_fe_records_counts(void)
 {
@@ -283,7 +284,7 @@ void pp_fe_records_counts(void)
     frame_box(0x50, 0x56, 0xF0, (u32)y + 4u);
 }
 
-/* ---- 0x803ACA94 ---------------------------------------------------------------------------------------- */
+/* ---- ROM: 0x803ACA94 ---------------------------------------------------------------------------------------- */
 /* fe_records_stats: the stunt record of the selected track, one row per figure (the coin rows only with a note) */
 void pp_fe_records_stats(void)
 {
@@ -339,7 +340,7 @@ void pp_fe_records_stats(void)
     frame_box(0x50, 0x56, 0xF0, (u32)line_h() * rows + 0x5Eu);
 }
 
-/* ---- 0x803AD0D4 ---------------------------------------------------------------------------------------- */
+/* ---- ROM: 0x803AD0D4 ---------------------------------------------------------------------------------------- */
 /* fe_records_totals: the totals of the selected track record (races, kinds of place, flags, distance, coins) */
 void pp_fe_records_totals(void)
 {
@@ -435,7 +436,7 @@ void pp_fe_records_totals(void)
     }
 }
 
-/* ---- 0x803AA3D8 ---------------------------------------------------------------------------------------- */
+/* ---- ROM: 0x803AA3D8 ---------------------------------------------------------------------------------------- */
 /* the two dialog boxes of fe_records_list (dlg_a / dlg_c == 1): text formatted with the pak's name (note present) or fixed text; `extra` rows more for the first box */
 static void list_box(s32 x, s32 *py, u32 fmt, u32 alt, s32 extra, int second)
 {
@@ -668,7 +669,7 @@ void pp_fe_records_list(void)
     }
 }
 
-/* ---- 0x803AD57C ---------------------------------------------------------------------------------------- */
+/* ---- ROM: 0x803AD57C ---------------------------------------------------------------------------------------- */
 /* page 6 of the record pages: the ten counters of the selected stunt record in two columns */
 static void page6(void)
 {
@@ -799,12 +800,12 @@ s32 pp_fe_records_page(const Blit *task)
                 s32 t = tv < 13 ? tv / 2 : tv - 6;
 
                 if (tv < 12 && (tv & 1)) {
-                    RdlArg args[] = { RDL_S(nat_map_host(NAT_AT(arr_8011A8D8, t))), RDL_S(lang_string(0x18)), RDL_END };
+                    RdlArg args[] = { RDL_S(NAT_AT(track_name_strings, t)), RDL_S(lang_string(0x18)), RDL_END };
 
                     pp_text_sprintf(text, FMT_TWO_STRINGS, args);
                     str = text;
                 } else {
-                    str = (const u8 *)nat_map_host(NAT_AT(arr_8011A8D8, t));
+                    str = NAT_AT(track_name_strings, t);
                 }
             }
             draw(vx, ys, str);
@@ -842,7 +843,7 @@ s32 pp_fe_records_page(const Blit *task)
 /* ==== the RECORDS / TOTALS pages 7, 8 and 11 of fe_records_page ============ */
 static u32 text_wide(const u8 *s) { return (u32)pp_text_width(s, -1); }
 
-/* ---- 0x803AC7F4: page 7, the obstacle record of the selected track in four rows (font 11, colour 1; x 0xBE, y from 0x5A): the best and the total time, the count and the finishes */
+/* ---- ROM: 0x803AC7F4: page 7, the obstacle record of the selected track in four rows (font 11, colour 1; x 0xBE, y from 0x5A): the best and the total time, the count and the finishes */
 void pp_fe_records_p7(void)
 {
     u8 text[48];
@@ -901,7 +902,7 @@ void pp_fe_records_p7(void)
     frame_box(0x28, 0x56, 0x118, (u32)line_h() * 4u + 0x5Eu);
 }
 
-/* ---- 0x803AC54C: page 8, the circuit record of the selected circuit in eight rows: seven counters and the best time */
+/* ---- ROM: 0x803AC54C: page 8, the circuit record of the selected circuit in eight rows: seven counters and the best time */
 void pp_fe_records_p8(void)
 {
     u8 text[48];
@@ -969,10 +970,11 @@ static void note_unlocks_recompute(void)
     const ProfileOwner *owners[4] = { NULL, NULL, NULL, NULL };
     s16 humans = num_humans;
 
-    owners[0] = nat_profile_owner_view(nat_map_n64(note));
+    owners[0] = nat_profile_owner_of((const default_car_t *)note);
     num_humans = 1;
     pp_unl_recompute(owners);
     num_humans = humans;
+    nat_profile_owner_release(owners[0]);
 }
 
 /* flag k (0 .. 18) of the first player's track unlock row */
@@ -991,7 +993,7 @@ static s32 wide_line(const u8 *s, s32 x, s32 w, s32 *y)
     return w;
 }
 
-/* ---- 0x803AB5FC: page 11, the unlocked cars 6 .. 12 of the note (only with a note); nothing unlocked: the text of the language list at 0xF4 */
+/* ---- ROM: 0x803AB5FC: page 11, the unlocked cars 6 .. 12 of the note (only with a note); nothing unlocked: the text of the language list at 0xF4 */
 void pp_fe_records_p11(void)
 {
     s32 w = 0x14;
@@ -1008,7 +1010,7 @@ void pp_fe_records_p11(void)
     for (k = 6; k < 0xD; k++) {
         if (NAT_AT(unlock_cars, 0).car[k] == 0)
             continue;
-        w = wide_line((const u8 *)nat_map_host(NAT_AT(car_name_strings, k)), 0xA0, w, &y);
+        w = wide_line(NAT_AT(car_name_strings, k), 0xA0, w, &y);
     }
     if (y == 0x5A)
         w = wide_line(lang_string(0xF4), 0xA0, w, &y);
@@ -1016,7 +1018,7 @@ void pp_fe_records_p11(void)
     pp_ui_box_move_record(frame_group, 0x98 - half, 0x56, half + 0xA8, y + 4);
 }
 
-/* ---- 0x803ABEC8: page 9, the grand totals of the note's record set (only with a note): distance, flagged count, per-kind sums and coin bit counts */
+/* ---- ROM: 0x803ABEC8: page 9, the grand totals of the note's record set (only with a note): distance, flagged count, per-kind sums and coin bit counts */
 static u32 bits16(u32 v) { return (u32)pp_unl_bitcount(v, 0x10); }
 void pp_fe_records_p9(void)
 {
@@ -1109,7 +1111,7 @@ void pp_fe_records_p9(void)
     frame_box(0xC, 0x56, 0x134, (u32)line_h() * 7u + 0x5Eu);
 }
 
-/* ---- 0x803AB848: page 10, the unlocked tracks and cars of the note (only with a note) in one or two columns; nothing unlocked: the four texts of the language list from 0xE4 */
+/* ---- ROM: 0x803AB848: page 10, the unlocked tracks and cars of the note (only with a note) in one or two columns; nothing unlocked: the four texts of the language list from 0xE4 */
 void pp_fe_records_p10(void)
 {
     u8 text[96];
@@ -1153,7 +1155,7 @@ void pp_fe_records_p10(void)
         if (k <= 3 || k == 0xE || (k >= 6 && k <= 9))
             continue;
         if (track_flag(k) != 0)
-            w = wide_line((const u8 *)nat_map_host(NAT_AT(arr_8011A8D8, k)), x, w, &y);
+            w = wide_line(NAT_AT(track_name_strings, k), x, w, &y);
         if (!(y < lowest))
             lowest = (s16)y;
     }
@@ -1179,7 +1181,7 @@ void pp_fe_records_p10(void)
     pp_ui_box_move_record(frame_group, 0x98 - half, 0x56, half + 0xA8, lowest + 4);
 }
 
-/* ---- 0x803AAF0C: page 12, the unlocked extras of the note in four lists (engines, frames, transmissions, tires; only with a note) */
+/* ---- ROM: 0x803AAF0C: page 12, the unlocked extras of the note in four lists (engines, frames, transmissions, tires; only with a note) */
 static void centred_line(const u8 *s, s32 x, s32 *y)
 {
     draw(pp_text_center_x(s, (s16)x), *y, s);
@@ -1299,7 +1301,7 @@ static const PPPortInfo pp_info_fe_records_p12 = { "fe_records_p12", 0x803AAF0Cu
 const PPPortInfo *const fe10_ptpg_entries[] = { &pp_info_fe_records_page, &pp_info_fe_records_list, &pp_info_fe_records_time, &pp_info_fe_records_laps, &pp_info_fe_records_counts,
                                                 &pp_info_fe_records_stats, &pp_info_fe_records_totals, &pp_info_fe_records_p7, &pp_info_fe_records_p8, &pp_info_fe_records_p11,
                                                 &pp_info_fe_records_p9, &pp_info_fe_records_p10, &pp_info_fe_records_p12, NULL };
-/* the ports registered in production: the page functions (implicit inputs: 0x803AC330 a0 / f12 and 0x803ACF5C s4) */
+/* the ports registered in production: the page functions (implicit inputs: ROM: 0x803AC330 a0 / f12 and 0x803ACF5C s4) */
 const PPPortInfo *const fe10_ptpg_validated[] = { &pp_info_fe_records_page, &pp_info_fe_records_list, &pp_info_fe_records_time, &pp_info_fe_records_laps, &pp_info_fe_records_counts,
                                                   &pp_info_fe_records_stats, &pp_info_fe_records_totals, &pp_info_fe_records_p7, &pp_info_fe_records_p8, &pp_info_fe_records_p11,
                                                   &pp_info_fe_records_p9, &pp_info_fe_records_p10, &pp_info_fe_records_p12, NULL };

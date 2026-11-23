@@ -766,7 +766,7 @@ void fe_mainui_close(void)
     mainui_ready = 0;
 }
 
-static PPRet t_frame(const PPArg *a)
+static PPRet thunk_frame(const PPArg *a)
 {
     PPRet r;
 
@@ -775,7 +775,7 @@ static PPRet t_frame(const PPArg *a)
     fe_mainui_frame();
     return r;
 }
-static PPRet t_board(const PPArg *a)
+static PPRet thunk_board(const PPArg *a)
 {
     PPRet r;
 
@@ -783,7 +783,7 @@ static PPRet t_board(const PPArg *a)
     fe_mainui_board((s32)a[0].v.i);
     return r;
 }
-static PPRet t_setup(const PPArg *a)
+static PPRet thunk_setup(const PPArg *a)
 {
     PPRet r;
 
@@ -791,7 +791,7 @@ static PPRet t_setup(const PPArg *a)
     fe_mainui_setup((s32)a[0].v.i);
     return r;
 }
-static PPRet t_clear(const PPArg *a)
+static PPRet thunk_clear(const PPArg *a)
 {
     PPRet r;
 
@@ -799,7 +799,7 @@ static PPRet t_clear(const PPArg *a)
     fe_mainui_clear((s32)a[0].v.i);
     return r;
 }
-static PPRet t_close(const PPArg *a)
+static PPRet thunk_close(const PPArg *a)
 {
     PPRet r;
 
@@ -808,9 +808,9 @@ static PPRet t_close(const PPArg *a)
     fe_mainui_close();
     return r;
 }
-static const PPPortInfo fe_mainui_frame_port = { "fe_mainui_frame", 0x800D91A0u, "", 'v', 32, t_frame, 'h' };
-static const PPPortInfo fe_mainui_board_port = { "fe_mainui_board", 0x800D816Cu, "i", 'v', 32, t_board, 'h' };
-static const PPPortInfo fe_mainui_setup_port = { "fe_mainui_setup", 0x800D8C58u, "i", 'v', 32, t_setup, 'h' };
-static const PPPortInfo fe_mainui_clear_port = { "fe_mainui_clear", 0x800D7D40u, "i", 'v', 32, t_clear, 'h' };
-static const PPPortInfo fe_mainui_close_port = { "fe_mainui_close", 0x800D7DC4u, "", 'v', 32, t_close, 'h' };
+static const PPPortInfo fe_mainui_frame_port = { "fe_mainui_frame", 0x800D91A0u, "", 'v', 32, thunk_frame, 'h' };
+static const PPPortInfo fe_mainui_board_port = { "fe_mainui_board", 0x800D816Cu, "i", 'v', 32, thunk_board, 'h' };
+static const PPPortInfo fe_mainui_setup_port = { "fe_mainui_setup", 0x800D8C58u, "i", 'v', 32, thunk_setup, 'h' };
+static const PPPortInfo fe_mainui_clear_port = { "fe_mainui_clear", 0x800D7D40u, "i", 'v', 32, thunk_clear, 'h' };
+static const PPPortInfo fe_mainui_close_port = { "fe_mainui_close", 0x800D7DC4u, "", 'v', 32, thunk_close, 'h' };
 const PPPortInfo *const fe10_mainui_entries[] = { &fe_mainui_frame_port, &fe_mainui_board_port, &fe_mainui_setup_port, &fe_mainui_clear_port, &fe_mainui_close_port, NULL };

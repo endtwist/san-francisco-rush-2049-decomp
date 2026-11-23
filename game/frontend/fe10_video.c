@@ -1,9 +1,9 @@
 /*
  * fe10_video — draw of the VIDEO menu screen (front-end state 0x1000).
  *
- * fe_video_draw (0x8010F218) is a blit info callback (the address sits in the screen's blit records); it returns 1 on both paths. It draws a test pattern into the 2D display list (32 grey bars 8 pixels wide, a black bar,
+ * fe_video_draw (ROM: 0x8010F218) is a blit info callback (the address sits in the screen's blit records); it returns 1 on both paths. It draws a test pattern into the 2D display list (32 grey bars 8 pixels wide, a black bar,
  * then white, black, red, green and blue rectangles), then either the screen-adjust view (fe_video_adjust) when video_options.rows_built is 1, or the screen title (the "CONTROLLER %d" string in the pad-config states, otherwise string +0xD4),
- * and for each of four players with the slot flag set the player's name and (players 0 and 1) a value line. fe_video_adjust (0x8010EA08) is the per-player screen-adjust view with the two box widgets.
+ * and for each of four players with the slot flag set the player's name and (players 0 and 1) a value line. fe_video_adjust (ROM: 0x8010EA08) is the per-player screen-adjust view with the two box widgets.
  *
  * ROM: 0x8010F218 (2444 bytes)  fe_video_draw
  * ROM: 0x8010EA08 (2056 bytes)  fe_video_adjust
@@ -80,7 +80,7 @@ static void rect(u32 x1, u32 y1, u32 x0, u32 y0)
     gfx2d_emit(((x1 & 0x3FF) << 14) | 0xF6000000u | y1, ((x0 & 0x3FF) << 14) | y0);
 }
 
-/* the font selection inside the lock of the text queue (osRecvMesg / osSendMesg on the queue 0x801461D0) */
+/* the font selection inside the lock of the text queue (osRecvMesg / osSendMesg on the queue ROM: 0x801461D0) */
 static void font_select(s32 font)
 {
 
@@ -173,7 +173,7 @@ static void adjust_box(int k)
     }
 }
 
-/* 0x8010EA08: the screen-adjust view */
+/* ROM: 0x8010EA08: the screen-adjust view */
 void fe_video_adjust(void)
 {
     u8 buf[64];
@@ -234,7 +234,7 @@ void fe_video_adjust(void)
     justify_v = 3;
 }
 
-/* 0x8010F218: the VIDEO screen's blit draw (the blit is not used) */
+/* ROM: 0x8010F218: the VIDEO screen's blit draw (the blit is not used) */
 s32 fe_video_draw(Blit *blit)
 {
     u8 buf[128];
@@ -337,8 +337,8 @@ s32 fe_video_draw(Blit *blit)
 }
 
 #define RET0 PPRet r; memset(&r, 0, sizeof r)
-static PPRet t_video(const PPArg *a) { RET0; r.i = (u32)fe_video_draw((Blit *)nat_map_host(a[0].v.i)); return r; }
-static PPRet t_videoadj(const PPArg *a) { RET0; (void)a; fe_video_adjust(); return r; }
-static const PPPortInfo fe_video_draw_port = { "fe_video_draw", 0x8010F218u, "i", 'i', 32, t_video, 'h' };
-static const PPPortInfo fe_video_adjust_port = { "fe_video_adjust", 0x8010EA08u, "", 'v', 32, t_videoadj, 'h' };
+static PPRet thunk_video(const PPArg *a) { RET0; r.i = (u32)fe_video_draw((Blit *)nat_map_host(a[0].v.i)); return r; }
+static PPRet thunk_videoadj(const PPArg *a) { RET0; (void)a; fe_video_adjust(); return r; }
+static const PPPortInfo fe_video_draw_port = { "fe_video_draw", 0x8010F218u, "i", 'i', 32, thunk_video, 'h' };
+static const PPPortInfo fe_video_adjust_port = { "fe_video_adjust", 0x8010EA08u, "", 'v', 32, thunk_videoadj, 'h' };
 const PPPortInfo *const fe10_video_entries[] = { &fe_video_draw_port, &fe_video_adjust_port, NULL };

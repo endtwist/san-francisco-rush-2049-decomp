@@ -72,7 +72,7 @@ void fe_car_stats(s32 player);
 void fe_car_frame(void);
 void fe_car_snd_release(s32 car);
 
-/* the ROM's 3x3 identity (0x8011418C) */
+/* the ROM's 3x3 identity (c_identity) */
 static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };
 #define IDENTITY ((const f32 (*)[3])identity)
 
@@ -89,7 +89,7 @@ static const GhostHeader *slot_ghost(s32 k)
     return slot != NULL ? slot->entry->image->header : NULL;
 }
 
-/* ---- 0x80390A28: the four wheels of car id `car` ------------------------
+/* ---- ROM: 0x80390A28: the four wheels of car id `car` ------------------------
  * For wheel i 0..3 the part node (the low half of details[i] of the car's part slot) gets its position from the car's wheel table
  * (x, y + 1.25, z) and its scale from the option table (wheels 0, 1: front, 2, 3: rear) at the player's row `slot`; a scale of exactly
  * 1.0 copies the identity, else the identity scaled. */
@@ -115,7 +115,7 @@ void fe_car_wheels(s16 car, s16 slot)
     }
 }
 
-/* ---- 0x80390BC0: the sound record of car id `car` -----------------------
+/* ---- ROM: 0x80390BC0: the sound record of car id `car` -----------------------
  * One of this car in use: *sound_out = its handle, return 1. Else the first record of this car, else the first free one (car < 0; none: return 0)
  * gets the car; then res_request (0x58 + model, 1, 1, 0, 0) -> the handle, stored in the record and *sound_out; the record is in use;
  * car_model_slot[car] = handle; car_model_slot_init (car, model, 0); return 1. */
@@ -154,7 +154,7 @@ s32 fe_car_snd_alloc(s16 car, s16 model, u32 *sound_out)
     return 1;
 }
 
-/* ---- 0x80390D2C: release the sound record of car id `car` ----------------
+/* ---- ROM: 0x80390D2C: release the sound record of car id `car` ----------------
  * The first record of the car: wait until its resource is resident (a busy-wait in the ROM, time passing through interrupts: the host hook
  * hands hardware time on, as the gfx waits do), release it, stat_race_end (car), the record is free again (handle -1, car -1, not in use). */
 extern void (*race_load_spin_hook)(void);
@@ -179,7 +179,7 @@ void fe_car_snd_release(s32 car_arg)
     }
 }
 
-/* ---- 0x80390DCC: one car model of the car select -------------------------
+/* ---- ROM: 0x80390DCC: one car model of the car select -------------------------
  * car id, player slot, colour (red, green, blue), part texture, position vector, matrix, alpha.
  * The layer mask of slot 0..3 is 1 / 2 / 4 / 8, with fewer than 3 views slot 2 counts as 0 and 3 as 1.
  * alpha 0 (hide): not hidden yet: mark it and hide the model. Else with a sound still playing and the model shown: release the sound, reset the
@@ -320,7 +320,7 @@ void fe_car_model(s16 car, s16 slot_arg, u8 red, u8 green, u8 blue, s16 part_tex
     }
 }
 
-/* ---- 0x8039ED20: tint of player 1's car model ----------------------------
+/* ---- ROM: 0x8039ED20: tint of player 1's car model ----------------------------
  * flag 1: the colour car_tint_colours[0], else [1]; when the car (car_choice[0]) has a model: scene_node_color_set for the model and the parts
  * (body, node, the four wheels). */
 void fe_car_tint(s32 flag)
@@ -339,7 +339,7 @@ void fe_car_tint(s32 flag)
         scene_node_color_set((s16)parts->details_1C_[i], &colour);
 }
 
-/* ---- 0x8039E444: the stat bars (one player) ------------------------------
+/* ---- ROM: 0x8039E444: the stat bars (one player) ------------------------------
  * Only with fewer than 2 players and not in game mode 2. Confirmed, or the cursor row's kind not 1..5: the 11 bars (node != -1) are hidden and
  * unparented. Else (the player's car part slot): no header yet: the header node is made from the title text, else its transform is the car's
  * body transform; the panel light's direction is the axis rotated into the car's frame; the bars i 0..10 (kind 0..4: engine, frame, transmission,
@@ -463,7 +463,7 @@ void fe_car_stats(s32 player)
                 }
                 language = (s8)(lang.unk_0_0 - 1);
                 title = pp_res_record_find_by_name(text, 0, (s8)language, 1);
-                /* 0x8008E398 returns 0x8008E26C's v0 (registry sig says 'v') */
+                /* sign_extend_call returns scene_node_create's v0 (registry sig says 'v') */
                 node = pp_sign_extend_call(title, &bar->xf, (s32)0xFFFFFFFFu, 0);
                 bar->node = (s16)node;
                 scene_node_hide(bar->node, 1, ALL_VIEWS);
@@ -498,7 +498,7 @@ void fe_car_stats(s32 player)
     }
 }
 
-/* ---- 0x8039EF08: car select, every frame ---------------------------------
+/* ---- ROM: 0x8039EF08: car select, every frame ---------------------------------
  * Per player p, per car-list entry k (car_select_entries[13 p + k], length car_count[p]): the highlight rises by 5 x dt to 1.0 on the selected
  * entry (car_list_pos[p]), else falls to 0. The heading: confirmed (car_confirmed[p]): the spin settles (10 - frame counter < 2: the settle
  * heading; else minus the confirm step, wrapped to (-pi, pi], minus 1 / (9 - frames) of itself, plus the confirm offset); else on a row of kind 11 (the turntable)
@@ -738,8 +738,8 @@ void fe_car_frame(void)
 
 /* ---- dispatch entries (image A) ------------------------------------------- */
 #define RET0 PPRet r; memset(&r, 0, sizeof r)
-static PPRet t_frame(const PPArg *a) { RET0; (void)a; fe_car_frame(); return r; }
-static PPRet t_model(const PPArg *a)
+static PPRet thunk_frame(const PPArg *a) { RET0; (void)a; fe_car_frame(); return r; }
+static PPRet thunk_model(const PPArg *a)
 {
     RET0;
     f32 pos[3], mat[9];
@@ -752,7 +752,7 @@ static PPRet t_model(const PPArg *a)
     fe_car_model((s16)a[0].v.i, (s16)a[1].v.i, (u8)a[2].v.i, (u8)a[3].v.i, (u8)a[4].v.i, (s16)a[5].v.i, pos, mat, (u8)a[8].v.i);
     return r;
 }
-static PPRet t_snd(const PPArg *a)
+static PPRet thunk_snd(const PPArg *a)
 {
     RET0;
     u32 *out = (u32 *)nat_map_host(a[2].v.i);
@@ -760,15 +760,15 @@ static PPRet t_snd(const PPArg *a)
     r.i = (u32)fe_car_snd_alloc((s16)a[0].v.i, (s16)a[1].v.i, out);
     return r;
 }
-static PPRet t_tint(const PPArg *a) { RET0; fe_car_tint((s32)a[0].v.i); return r; }
-static PPRet t_stats(const PPArg *a) { RET0; fe_car_stats((s32)a[0].v.i); return r; }
-static PPRet t_wheels(const PPArg *a) { RET0; fe_car_wheels((s16)a[0].v.i, (s16)a[1].v.i); return r; }
-static PPRet t_sndrel(const PPArg *a) { RET0; fe_car_snd_release((s32)a[0].v.i); return r; }
-static const PPPortInfo e_frame = { "fe_car_frame", 0x8039EF08u, "", 'v', 32, t_frame, 'A' };
-static const PPPortInfo e_model = { "fe_car_model", 0x80390DCCu, "iiiiiiiii", 'v', 32, t_model, 'A' };
-static const PPPortInfo e_snd = { "fe_car_snd_alloc", 0x80390BC0u, "iii", 'i', 32, t_snd, 'A' };
-static const PPPortInfo e_tint = { "fe_car_tint", 0x8039ED20u, "i", 'v', 32, t_tint, 'A' };
-static const PPPortInfo e_stats = { "fe_car_stats", 0x8039E444u, "i", 'v', 32, t_stats, 'A' };
-static const PPPortInfo e_sndrel = { "fe_car_snd_release", 0x80390D2Cu, "i", 'v', 32, t_sndrel, 'A' };
-static const PPPortInfo e_wheels = { "fe_car_wheels", 0x80390A28u, "ii", 'v', 32, t_wheels, 'A' };
+static PPRet thunk_tint(const PPArg *a) { RET0; fe_car_tint((s32)a[0].v.i); return r; }
+static PPRet thunk_stats(const PPArg *a) { RET0; fe_car_stats((s32)a[0].v.i); return r; }
+static PPRet thunk_wheels(const PPArg *a) { RET0; fe_car_wheels((s16)a[0].v.i, (s16)a[1].v.i); return r; }
+static PPRet thunk_sndrel(const PPArg *a) { RET0; fe_car_snd_release((s32)a[0].v.i); return r; }
+static const PPPortInfo e_frame = { "fe_car_frame", 0x8039EF08u, "", 'v', 32, thunk_frame, 'A' };
+static const PPPortInfo e_model = { "fe_car_model", 0x80390DCCu, "iiiiiiiii", 'v', 32, thunk_model, 'A' };
+static const PPPortInfo e_snd = { "fe_car_snd_alloc", 0x80390BC0u, "iii", 'i', 32, thunk_snd, 'A' };
+static const PPPortInfo e_tint = { "fe_car_tint", 0x8039ED20u, "i", 'v', 32, thunk_tint, 'A' };
+static const PPPortInfo e_stats = { "fe_car_stats", 0x8039E444u, "i", 'v', 32, thunk_stats, 'A' };
+static const PPPortInfo e_sndrel = { "fe_car_snd_release", 0x80390D2Cu, "i", 'v', 32, thunk_sndrel, 'A' };
+static const PPPortInfo e_wheels = { "fe_car_wheels", 0x80390A28u, "ii", 'v', 32, thunk_wheels, 'A' };
 const PPPortInfo *const fe10_carfns2_entries[] = { &e_frame, &e_model, &e_snd, &e_tint, &e_stats, &e_wheels, &e_sndrel, NULL };
