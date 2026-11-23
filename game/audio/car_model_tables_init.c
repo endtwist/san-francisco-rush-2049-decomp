@@ -29,6 +29,15 @@ void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err)
 s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);     /* frontend/res_record_find_by_name.c */
 void fe_car_models_reset(void);                                                      /* frontend/fe10_carfns1.c */
 
+/* the names of the texture definitions looked up in the resource banks (the rim textures, then the wheel record) and of the ten effect textures */
+static const char *const texdef_names[25] = {
+    "RIMB1", "RIMB2", "RIMB3", "RIM01", "RIM02", "RIM03", "RIM04", "RIM05", "RIM06", "RIM07", "RIM08", "RIM09", "RIM10",
+    "RIM11", "RIM12", "RIM13", "RIM14", "RIM15", "RIM16", "RIM17", "RIM18", "RIM19", "RIM20", "RIM21", "WHEELWHEEL1_LOD",
+};
+static const char *const effect_texture_names[10] = {
+    "SPARK01", "SPARK02", "SPARK03", "SPARK04", "SPARK05", "SPARK06", "SHADBLUR", "ARROW", "SKID04", "SHEEN0",
+};
+
 /* The texture lookups take the name as a pointer to the string (the table entries name them) and answer the entry they found as a pointer
  * (the 36-byte texture definition of the bank table) and its id through an out parameter. */
 void pp_car_model_tables_init(s32 for_game)
@@ -60,12 +69,12 @@ void pp_car_model_tables_init(s32 for_game)
     }
     for (k = 0; k < 24; k++) {
         s16 id;
-        texdef_ref[k].def = pp_MBOX_FindTexture_Err((const char *)nat_map_host(arr_8011B3A0[k]), &id, 0, (s8)(lang.unk_0_0 - 1), 0);
+        texdef_ref[k].def = pp_MBOX_FindTexture_Err(texdef_names[k], &id, 0, (s8)(lang.unk_0_0 - 1), 0);
     }
-    texframes[156].tex_id_0 = (u16)(s16)pp_res_record_find_by_name((const u8 *)nat_map_host(arr_8011B3A0[24]), 0, last_bank, 1);
+    texframes[156].tex_id_0 = (u16)(s16)pp_res_record_find_by_name((const u8 *)texdef_names[24], 0, last_bank, 1);
     for (k = 0; k < 10; k++) {
         s16 id;
-        pp_MBOX_FindTexture_Err((const char *)nat_map_host(arr_8011B404[k]), &id, 0, (s8)(lang.unk_0_0 - 1), 0);
+        pp_MBOX_FindTexture_Err(effect_texture_names[k], &id, 0, (s8)(lang.unk_0_0 - 1), 0);
         arr_80161368[k] = (u16)id;
     }
 }

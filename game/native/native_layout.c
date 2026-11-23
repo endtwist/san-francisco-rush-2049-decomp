@@ -13606,22 +13606,22 @@ _Static_assert(offsetof(text_801146BC_t, fade_amount) == 8, "text_801146BC_t.fad
 _Static_assert(sizeof(text_80118E28_t) == 8, "text_80118E28_t size");
 _Static_assert(offsetof(text_80118E28_t, shadow_color_a) == 0, "text_80118E28_t.shadow_color_a");
 _Static_assert(offsetof(text_80118E28_t, shadow_color_b) == 4, "text_80118E28_t.shadow_color_b");
-_Static_assert(sizeof(text_t) == 584, "text_t size");
+_Static_assert(sizeof(text_t) == 600, "text_t size");
 _Static_assert(offsetof(text_t, font_slot) == 0, "text_t.font_slot");
 _Static_assert(offsetof(text_t, tex_slot) == 4, "text_t.tex_slot");
 _Static_assert(offsetof(text_t, bank) == 8, "text_t.bank");
 _Static_assert(offsetof(text_t, glyphs) == 16, "text_t.glyphs");
 _Static_assert(offsetof(text_t, page_tex) == 24, "text_t.page_tex");
-_Static_assert(offsetof(text_t, char_to_glyph) == 40, "text_t.char_to_glyph");
-_Static_assert(offsetof(text_t, tex_fmt) == 552, "text_t.tex_fmt");
-_Static_assert(offsetof(text_t, tex_siz) == 556, "text_t.tex_siz");
-_Static_assert(offsetof(text_t, color) == 560, "text_t.color");
-_Static_assert(offsetof(text_t, line_gap) == 564, "text_t.line_gap");
-_Static_assert(offsetof(text_t, char_gap) == 565, "text_t.char_gap");
-_Static_assert(offsetof(text_t, flags) == 568, "text_t.flags");
-_Static_assert(offsetof(text_t, x) == 572, "text_t.x");
-_Static_assert(offsetof(text_t, y) == 574, "text_t.y");
-_Static_assert(offsetof(text_t, font) == 576, "text_t.font");
+_Static_assert(offsetof(text_t, char_to_glyph) == 56, "text_t.char_to_glyph");
+_Static_assert(offsetof(text_t, tex_fmt) == 568, "text_t.tex_fmt");
+_Static_assert(offsetof(text_t, tex_siz) == 572, "text_t.tex_siz");
+_Static_assert(offsetof(text_t, color) == 576, "text_t.color");
+_Static_assert(offsetof(text_t, line_gap) == 580, "text_t.line_gap");
+_Static_assert(offsetof(text_t, char_gap) == 581, "text_t.char_gap");
+_Static_assert(offsetof(text_t, flags) == 584, "text_t.flags");
+_Static_assert(offsetof(text_t, x) == 588, "text_t.x");
+_Static_assert(offsetof(text_t, y) == 590, "text_t.y");
+_Static_assert(offsetof(text_t, font) == 592, "text_t.font");
 _Static_assert(sizeof(results_menu_80114728_t) == 16, "results_menu_80114728_t size");
 _Static_assert(offsetof(results_menu_80114728_t, shown) == 0, "results_menu_80114728_t.shown");
 _Static_assert(offsetof(results_menu_80114728_t, handle) == 8, "results_menu_80114728_t.handle");
@@ -230550,7 +230550,7 @@ const NatMember nat_members[] = {
     { 36, offsetof(text_t, tex_slot), 1, 4, 4, 4, -1, "tex_slot" },
     { 112, offsetof(text_t, bank), 1, 4, 10, 4, -1, "bank" },
     { 128, offsetof(text_t, glyphs), 1, 4, 10, 4, -1, "glyphs" },
-    { 160, offsetof(text_t, page_tex), 4, 4, 4, 4, -1, "page_tex" },
+    { 160, offsetof(text_t, page_tex), 4, 4, 10, 4, -1, "page_tex" },
     { 248, offsetof(text_t, char_to_glyph), 256, 2, 2, 2, -1, "char_to_glyph" },
     { 904, offsetof(text_t, tex_fmt), 1, 4, 4, 4, -1, "tex_fmt" },
     { 936, offsetof(text_t, tex_siz), 1, 4, 4, 4, -1, "tex_siz" },

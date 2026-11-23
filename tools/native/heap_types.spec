@@ -1209,7 +1209,7 @@ array scroll_done 0x8011463C s32 4
 extend text
   char_to_glyph 248 s16[256]
 #   (round 3, text_font_tables_refresh) the page texture addresses of the font: one word per texture of the font file (1 in the game; the table is 4 words)
-  page_tex 160 s32[4]
+  page_tex 160 ptr[4] ext:NlTexture
 # ---- integration of lane r1-B8 (game/input/pad_homes.h): the per-pad controller tables, whole. The state map cuts each four-element table where a
 # larger block overlaps it (element 0 and elements 1..3 were members of different globals).
 #   current buttons of the four pads (a word each). Pads 2 and 3 share their words with slot -1 of the car model slot table (car_model_slot_init

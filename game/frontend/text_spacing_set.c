@@ -24,6 +24,7 @@ s8 pp_text_spacing_set(s8 value)
     bank = text.bank;
     old = (s8)bank->hdr.monospace;
     bank->hdr.monospace = (u8)value;
+    nat_font_header_store(bank);
     return old;
 }
 

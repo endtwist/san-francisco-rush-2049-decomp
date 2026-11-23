@@ -13447,17 +13447,17 @@ member	text_t	font_slot	0x0	0	4	1	4	be	s32			N3.tsv	23
 member	text_t	tex_slot	0x24	4	4	1	4	be	s32			N3.tsv	18
 member	text_t	bank	0x70	8	4	1	4	be	ptr			N3.tsv	145
 member	text_t	glyphs	0x80	16	4	1	4	be	ptr			N3.tsv	38
-member	text_t	page_tex	0xA0	24	4	4	4	be	s32			heap_types.spec	20
-member	text_t	char_to_glyph	0xF8	40	2	256	2	be	s16			heap_types.spec	20
-member	text_t	tex_fmt	0x388	552	4	1	4	be	s32			N3.tsv	11
-member	text_t	tex_siz	0x3A8	556	4	1	4	be	s32			N3.tsv	11
-member	text_t	color	0x3C8	560	4	1	4	be	u32		color_a:u8@0,color_b:u8@1,color_g:u8@2,raw_3C8:u8@3	N3.tsv	4
-member	text_t	line_gap	0x3E0	564	1	1	1	be	s8			N3.tsv	17
-member	text_t	char_gap	0x3F0	565	1	1	1	be	u8			N3.tsv	23
-member	text_t	flags	0x408	568	4	1	4	be	u32			N3.tsv	19
-member	text_t	x	0x612	572	2	1	2	be	s16			N3.tsv	11
-member	text_t	y	0x61E	574	2	1	2	be	s16			N3.tsv	10
-member	text_t	font	0x620	576	1	1	1	be	s8			N3.tsv	32
+member	text_t	page_tex	0xA0	24	4	4	4	be	ptr			heap_types.spec	20
+member	text_t	char_to_glyph	0xF8	56	2	256	2	be	s16			heap_types.spec	20
+member	text_t	tex_fmt	0x388	568	4	1	4	be	s32			N3.tsv	11
+member	text_t	tex_siz	0x3A8	572	4	1	4	be	s32			N3.tsv	11
+member	text_t	color	0x3C8	576	4	1	4	be	u32		color_a:u8@0,color_b:u8@1,color_g:u8@2,raw_3C8:u8@3	N3.tsv	4
+member	text_t	line_gap	0x3E0	580	1	1	1	be	s8			N3.tsv	17
+member	text_t	char_gap	0x3F0	581	1	1	1	be	u8			N3.tsv	23
+member	text_t	flags	0x408	584	4	1	4	be	u32			N3.tsv	19
+member	text_t	x	0x612	588	2	1	2	be	s16			N3.tsv	11
+member	text_t	y	0x61E	590	2	1	2	be	s16			N3.tsv	10
+member	text_t	font	0x620	592	1	1	1	be	s8			N3.tsv	32
 member	results_menu_80114728_t	shown	0x0	0	1	1	1	be	s8			N2.tsv	3
 member	results_menu_80114728_t	handle	0x4	8	4	1	4	be	ptr	Blit		N2.tsv	4
 member	results_menu_t	mode	0x0	0	4	1	4	be	s32			N2.tsv	7

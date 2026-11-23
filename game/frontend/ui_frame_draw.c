@@ -51,22 +51,20 @@ void pp_draw_tex_rect(s32 x, s32 y, s32 right, s32 bottom, s32 s, s32 t);
 /* the lighting words of the viewport record the 3D list starts with (the record at viewport_ptr: the ambient light at +0, then the lights of 16 bytes from +8) */
 static void viewport_lights_emit(s32 layout)
 {
-    u32 base = nat_map_n64(viewport_ptr);
-
     if (layout < 0)
         return;
     switch (layout) {
     case 0:
     case 1:
         gfx_emit(&gfxp, G_MOVEWORD << 24 | 2u << 16, 1 * 24);
-        gfx_emit(&gfxp, G_MOVEMEM << 24 | (u32)((16u - 1) / 8) << 19 | (u32)((1 * 24 + 24) / 8) << 8 | 10u, base + 8 + 0 * 16u);
-        gfx_emit(&gfxp, G_MOVEMEM << 24 | (u32)((16u - 1) / 8) << 19 | (u32)((2 * 24 + 24) / 8) << 8 | 10u, base + 0);
+        gfx_emit_ptr_at(&gfxp, G_MOVEMEM << 24 | (u32)((16u - 1) / 8) << 19 | (u32)((1 * 24 + 24) / 8) << 8 | 10u, viewport_ptr, 8 + 0 * 16u);
+        gfx_emit_ptr_at(&gfxp, G_MOVEMEM << 24 | (u32)((16u - 1) / 8) << 19 | (u32)((2 * 24 + 24) / 8) << 8 | 10u, viewport_ptr, 0);
         break;
     case 2:
         gfx_emit(&gfxp, G_MOVEWORD << 24 | 2u << 16, 2 * 24);
-        gfx_emit(&gfxp, G_MOVEMEM << 24 | (u32)((16u - 1) / 8) << 19 | (u32)((1 * 24 + 24) / 8) << 8 | 10u, base + 8 + 0 * 16u);
-        gfx_emit(&gfxp, G_MOVEMEM << 24 | (u32)((16u - 1) / 8) << 19 | (u32)((2 * 24 + 24) / 8) << 8 | 10u, base + 8 + 1 * 16u);
-        gfx_emit(&gfxp, G_MOVEMEM << 24 | (u32)((16u - 1) / 8) << 19 | (u32)((3 * 24 + 24) / 8) << 8 | 10u, base + 0);
+        gfx_emit_ptr_at(&gfxp, G_MOVEMEM << 24 | (u32)((16u - 1) / 8) << 19 | (u32)((1 * 24 + 24) / 8) << 8 | 10u, viewport_ptr, 8 + 0 * 16u);
+        gfx_emit_ptr_at(&gfxp, G_MOVEMEM << 24 | (u32)((16u - 1) / 8) << 19 | (u32)((2 * 24 + 24) / 8) << 8 | 10u, viewport_ptr, 8 + 1 * 16u);
+        gfx_emit_ptr_at(&gfxp, G_MOVEMEM << 24 | (u32)((16u - 1) / 8) << 19 | (u32)((3 * 24 + 24) / 8) << 8 | 10u, viewport_ptr, 0);
         break;
     }
 }

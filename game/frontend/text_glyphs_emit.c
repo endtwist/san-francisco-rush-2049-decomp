@@ -6,7 +6,7 @@
  *
  * ROM: 0x800B6788 (1124 bytes)
  * Native: the font metrics are the loader's NlFontMetrics that text_font_tables_refresh (a callee, still called) leaves installed in text.bank (native/nat_font.h, as
- * text_width); the glyph pages are the words text.page_tex[]; the string is a `const u8 *` into a window of the bytes at its N64 address (native/nat_buf.h).
+ * text_width); the glyph pages are the texture pointers text.page_tex[]; the string is a `const u8 *` into a window of the bytes at its N64 address (native/nat_buf.h).
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -61,7 +61,7 @@ void pp_text_glyphs_emit(const u8 *str, u32 length)
     if (text.flags & 0x20)
         text.color = (text.color & 0xFFFFFF00u) | (u8)f2u_rz(text_801146BC.fade_amount);      /* byte 3 of the big-endian colour word (0x80149B4B) */
     pp_ui_palette_set(&text.color, (u32)text.tex_fmt, (u32)text.tex_siz, 0);
-    page_setup((const NlTexture *)nat_map_host((u32)text.page_tex[0]));
+    page_setup(text.page_tex[0]);
     cur_page = 0;
     if (str[0] == 0xFF) { length = (length - 2) & 0xFFFF; s = str + 1; wide = 1; step = 2; }
     else                { length = (length - 1) & 0xFFFF; s = str;     wide = 0; step = 1; }
@@ -91,7 +91,7 @@ void pp_text_glyphs_emit(const u8 *str, u32 length)
             }
             if (cur_page != g->b5) {
                 cur_page = g->b5;
-                page_setup((const NlTexture *)nat_map_host((u32)text.page_tex[nat_index(g->b5, 4, __LINE__)]));
+                page_setup(text.page_tex[nat_index(g->b5, 4, __LINE__)]);
             }
             if (bank->hdr.monospace != 0)
                 off = (bank->hdr.fixed_width - (s32)g->b8 + (s32)g->b6 - 1) / 2;

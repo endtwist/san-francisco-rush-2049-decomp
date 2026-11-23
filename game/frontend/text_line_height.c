@@ -24,6 +24,7 @@ s16 pp_text_line_height(void)
     bank = text.bank;
     first = bank->hdr.b3;
     nat_text_font_tables_refresh();
+    bank = text.bank;       /* the original reads the font pointer again after the second refresh */
     return (s16)(text.line_gap + bank->hdr.b2 + first);
 }
 

@@ -17,23 +17,29 @@
 #include "native/nat_bounds.h"
 #include "native/nat_host.h"
 
+/* the names of the car texture sets of the data segment (the table the original indexes by car) and the three suffixes of a car slot's
+ * texture ids; the lookup formats "<car name><suffix>" */
+static const char *const car_names[13] = {
+    "CAR1", "CAR2", "CAR3", "CAR4", "CAR5", "CAR6", "CAR7", "CAR8", "CAR9", "CAR10", "CAR11", "CAR12", "CAR13",
+};
+static const char *const model_suffixes[3] = { "FRAME1", "HOOD", "SHEEN" };
+
 void pp_car_model_ids_lookup(s16 slot, s16 car, s8 model);
 s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);   /* frontend/res_record_find_by_name.c */
 
 /* Looks up the three texture ids of a car slot: "<car name><suffix j>" in the bank `model` for each of three suffixes, stored at
- * texframes[slot * 3 + j]. The name table and the suffix table hold the strings (the entries name them); the format string is the 99-byte
- * run unk_80123364 at byte 84. The name is built in a local buffer that the record lookup reads through its pointer. */
+ * texframes[slot * 3 + j]. The name is built in a local buffer that the record lookup reads through its pointer. */
 void pp_car_model_ids_lookup(s16 slot, s16 car, s8 model)
 {
     u8 name[64];
     s32 j;
     s32 k;
-    const char *car_name = (const char *)nat_map_host(NAT_AT(arr_80110D3C, car));
+    const char *car_name = NAT_AT(car_names, car);
 
     memset(name, 0, sizeof name);
     k = slot * 3;
     for (j = 0; j < 3; ++j, ++k) {
-        nat_sprintf((char *)name, (const char *)&unk_80123364[84], car_name, (const char *)nat_map_host(arr_8011B42C[j]));
+        nat_sprintf((char *)name, "%s%s", car_name, model_suffixes[j]);
         NAT_AT(texframes, k).tex_id_0 = (u16)pp_res_record_find_by_name(name, model, model, 1);
     }
 }

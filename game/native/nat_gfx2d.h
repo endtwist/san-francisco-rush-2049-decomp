@@ -8,6 +8,7 @@
 #define NAT_GFX2D_H
 #include "pp_rt.h"
 #include "native/types.h"
+#include "native/nat.h"
 
 #define GFX2D_BUFFER_CMDS 2400                  /* 19200 bytes / 8 */
 #define GFX2D_BUFFERS 2
@@ -26,6 +27,15 @@ static inline void gfx2d_emit(u32 w0, u32 w1)
     GfxCmd *g = gfx2d_cursor();
     g->w0 = w0;
     g->w1 = w1;
+    gfx2p = g + 1;
+}
+
+/* append one command whose second word is the address of an object (an image or palette the RDP loads from) */
+static inline void gfx2d_emit_ptr(u32 w0, const void *target)
+{
+    GfxCmd *g = gfx2d_cursor();
+    g->w0 = w0;
+    g->w1 = nat_map_n64(target);
     gfx2p = g + 1;
 }
 
