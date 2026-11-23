@@ -18,10 +18,17 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_queues.h"
-#include "rom_calls.h"
 #include "musyx_native.h"
 
 void pp_hw_ai_thread(void *argument);
+
+#define AI_BUFFER_BYTES 768        /* one ring buffer: 192 stereo frames of 16-bit samples */
+
+/* the host memory of ring buffer i (the word ai_buffers[i].ptr holds its place in the game's memory) */
+static void *ai_ring_buffer(s32 i)
+{
+    return nat_map_host(ai_buffers[i].ptr);
+}
 
 /* The ring of AI buffers: hw.ai_buffer_count (16 or 24, halved at 22050 Hz or lower) buffers of 768 bytes in one allocation, ai_buffers[i].ptr
  * their addresses. The clear and the cache write-back of the ring stay calls (as the invalidate does in hw_codebook_cache_init): the platform
@@ -42,14 +49,14 @@ void pp_hw_ai_thread(void *argument)
         hw.ai_buffer_count = (u16)(hw.ai_buffer_count >> 1);
     }
     MX_CHECK_COUNT(hw.ai_buffer_count, ai_buffers);
-    ai_buffers[0].ptr = mx_alloc((u32)(hw.ai_buffer_count * 768), 128);
+    ai_buffers[0].ptr = mx_alloc((u32)(hw.ai_buffer_count * AI_BUFFER_BYTES), 128);
     for (i = 1; i < hw.ai_buffer_count; i++) {
-        ai_buffers[i].ptr = ai_buffers[i - 1].ptr + 768 * 1u;
+        ai_buffers[i].ptr = ai_buffers[i - 1].ptr + AI_BUFFER_BYTES;
     }
-    memset(nat_map_host(ai_buffers[0].ptr), 0, (size_t)(hw.ai_buffer_count * 768));
-    osWritebackDCache(nat_map_host(ai_buffers[0].ptr), hw.ai_buffer_count * 768);
+    memset(ai_ring_buffer(0), 0, (size_t)(hw.ai_buffer_count * AI_BUFFER_BYTES));
+    osWritebackDCache(ai_ring_buffer(0), hw.ai_buffer_count * AI_BUFFER_BYTES);
     hw.ai_playing_index = 0;
-    osAiSetNextBuffer(nat_map_host(ai_buffers[0].ptr), 768);
+    osAiSetNextBuffer(ai_ring_buffer(0), AI_BUFFER_BYTES);
     stop = 0;
     do {
         osRecvMesg(nat_queue(NAT_Q_AI_EVENT), &message, OS_MESG_BLOCK);
@@ -59,7 +66,7 @@ void pp_hw_ai_thread(void *argument)
             case 1:
                 hw.ai_playing_index = (u8)pp_rem_s32(hw.ai_playing_index + 1, hw.ai_buffer_count);
                 MX_CHECK(hw.ai_playing_index, ai_buffers);
-                osAiSetNextBuffer(nat_map_host(ai_buffers[hw.ai_playing_index].ptr), 768);
+                osAiSetNextBuffer(ai_ring_buffer(hw.ai_playing_index), AI_BUFFER_BYTES);
                 break;
             case 255:
                 stop = 1;

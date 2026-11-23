@@ -12,7 +12,7 @@
  *
  * Native: the model is a Car and the record a CarData; the curve a BodyCurve and the tire positions the members of the car spec
  * (tire_pos_x, tire_pos_y, tire_positions). The matrix helpers, vec3_mul_mat3 (it takes the spec's tire position by address),
- * wheel_surface_flags_update and the thread calls are registry calls with the addresses of the native members.
+ * wheel_surface_flags_update, game_reckon_all and the thread calls are direct calls on the native members.
  *
  * ROM: 0x800E847C (2100 bytes)
  */
@@ -21,23 +21,15 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_track_b5.h"
-#include "rom_calls.h"
 #include "native/nat_platform.h"
 
 OSThread *boot_game_thread(void);   /* boot/boot_spine.c: the game thread */
-#undef wheel_surface_flags_update   /* the converted function, called directly */
 void wheel_surface_flags_update(s16 index);
-#undef game_reckon_all   /* the converted function, called directly */
-void game_reckon_all(f32 time);
-#undef mat3_copy
-#undef mat3_rotate_z
 void game_reckon_all(f32 time);
 void mat3_copy(const f32 *src, f32 *dst);
 void mat3_rotate_x(f32 angle, f32 (*uv)[3]);
 void mat3_rotate_z(f32 angle, f32 (*uv)[3]);
 void vec3_mul_mat3(const f32 *vec, f32 *out, const f32 *mat);
-void wheel_surface_flags_update(s16 index);
-
 
 void update_game_data(void);
 

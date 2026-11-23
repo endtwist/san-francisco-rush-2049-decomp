@@ -9,10 +9,10 @@
  * (NAT_LOCK_SOUND), runs the handler for the opcode (u8 at +2; operands from +4),
  * clears the block's busy byte (+3) and gives the lock back.
  *
- * Opcodes (cur_song is 0x80110240; sound nodes: +0 next, +0x10 state, +0x18
+ * Opcodes (the current song is cur_song; sound nodes: +0 next, +0x10 state, +0x18
  * paused, +0x1A pending-command count, +0x24/+0x28/+0x2C/+0x30 parameters,
- * +0x3C voice handle; new sounds wait in list 0x80144C50 and move to the
- * playing list 0x80144020 when their voice starts):
+ * +0x3C voice handle; new sounds wait in the pending list and move to the
+ * playing list when their voice starts):
  *    0  start song +4, if none is playing and it differs: pp_music_start(song, s8 +8)
  *    1  stop the current song, if any
  *    2  start sound +0x14 (see snd_play for the duplicate handling in +4)
@@ -24,7 +24,7 @@
  *    8  pause all sounds
  *    9  resume all sounds
  *   10  pp_snd_master_volume_set(+4, +8 * 1000.0, s8 +0xC, s8 +0xD)
- *   11  0x800954A8(s8 +4)
+ *   11  ROM: 0x800954A8 (s8 +4)
  *  >=12 nothing
  *
  * musyx_sound_cmd_handle runs the body for one received message, so a host
