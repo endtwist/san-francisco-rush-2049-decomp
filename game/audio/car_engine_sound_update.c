@@ -2,23 +2,23 @@
  * car_engine_sound_update — sets volume and pitch of a car's engine sound
  * layers from its engine speed and load.
  *
- * Does nothing while the sound flag 0x8010FFC0 is clear. rpm is the absolute
+ * Does nothing while the sound enable flag (sfx_enable) is clear. rpm is the absolute
  * value of the car's engine speed (+2000), floored at 890 when bit 0x400000 of
- * 0x801174B4 is clear and the car's sound mode (+1996) is not 2; load is the
+ * gstate is clear and the car's sound mode (+1996) is not 2; load is the
  * float at +1028. Each of the two engine layers of the car's sound set
- * (0x80140420 + slot*84) gets a volume (from the ratio of two rpm references,
+ * (the sound set of the car's slot, 84 bytes) gets a volume (from the ratio of two rpm references,
  * clamped to 0..2) and a pitch interpolated over three rpm breakpoints and
  * scaled by the load. Mode 2 cars scale the pitch by 0.8 - 0.05 per player and
  * send a changed value to the layer's sound handle. Other cars scale it by 0.75
  * and update their positioned voices with voice_position_set; there, when the
- * halfword at 0x80152032 is nonzero, a random extra voice (sound 98..100, one
+ * race countdown halfword is positive, a random extra voice (sound 98..100, one
  * try in five) starts on the fourth record while it is not playing, and with
  * bit 0x400000 set that record is released instead. Returns early if a layer
  * has no handle.
  *
  * ROM: 0x800E0050 (1440 bytes)
  *
- * Native: the car is a Car record, its sound set an element of arr_80140420 (definition pointer, the two layer states, the extra layer state),
+ * Native: the car is a Car record, its sound set an element of the sound-set table (definition pointer, the two layer states, the extra layer state),
  * the definition a CarSndDef whose layer records hold the tuning. Each layer state caches the last pitch (level) and volume (style) that was
  * sent. The positions given to voice_position_set are address-map addresses of the car's position and of the identity vector. Audit row
  * B00029 (rng-coupled-to-audio-state): the draws stay on the game RNG through rand_float_max, in the original's order and under the same
