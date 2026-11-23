@@ -2587,13 +2587,13 @@ u8 unk_801497E8;
 s32 unk_801497EC;
 GfxCmd *frame_dl_start;
 CollPoly *g_polys;
-void *venue_whdr;
+WorldHdr *venue_whdr;
 u8 unk_80149808;
 u8 unk_80149809;
 u32 unk_8014980C;
 event_free_list_t event_free_list;
 u32 unk_80149814;
-u32 venue_whdr_entries;
+WorldHdrEntry *venue_whdr_entries;
 u8 unk_80149860;
 u8 unk_80149861;
 u32 unk_80149864;
@@ -449638,7 +449638,7 @@ const NatRoot nat_roots[] = {
     { "unk_8014980C", (void *)&unk_8014980C, 0x8014980Cu, 1, 4, 4, -1, 5, 4 },
     { "event_free_list", (void *)&event_free_list, 0x80149810u, 1, 4, sizeof(event_free_list_t), 387, 0, 0 },
     { "unk_80149814", (void *)&unk_80149814, 0x80149814u, 1, 4, 4, -1, 5, 4 },
-    { "venue_whdr_entries", (void *)&venue_whdr_entries, 0x80149818u, 1, 4, 4, -1, 5, 4 },
+    { "venue_whdr_entries", (void *)&venue_whdr_entries, 0x80149818u, 1, 4, sizeof(void *), -1, 10, 4 },
     { "unk_80149860", (void *)&unk_80149860, 0x80149860u, 1, 1, 1, -1, 1, 1 },
     { "unk_80149861", (void *)&unk_80149861, 0x80149861u, 1, 1, 1, -1, 1, 1 },
     { "unk_80149864", (void *)&unk_80149864, 0x80149864u, 1, 4, 4, -1, 5, 4 },

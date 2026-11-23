@@ -34,23 +34,28 @@ void track_point_list_advance(const s16 *const lists[12])
     debug_spawn_section = lists[index][next];
 }
 
+/* the step on the lists the program data holds: the twelve s16 lists (arr_801173D8 names each, arr_80117408 gives its length) are gathered into host arrays for the call */
+void track_point_list_advance_current(void);
+void track_point_list_advance_current(void)
+{
+    s16 *lists[12];
+    s32 k, j;
+
+    for (k = 0; k < 12; k++) {
+        s32 n = arr_80117408[k] > 0 ? arr_80117408[k] : 1;
+        lists[k] = (s16 *)calloc((size_t)n, sizeof(s16));
+        for (j = 0; j < n; j++)
+            lists[k][j] = nt_get_s16(arr_801173D8[k] + 2u * (u32)j);
+    }
+    track_point_list_advance((const s16 *const *)lists);
+    for (k = 0; k < 12; k++)
+        free(lists[k]);
+}
+
 PPRet pp_thunk_track_point_list_advance(const PPArg *a)
 {
     PPRet r; memset(&r, 0, sizeof r); (void)a;
-    {
-        s16 *lists[12];
-        s32 k, j;
-
-        for (k = 0; k < 12; k++) {
-            s32 n = arr_80117408[k] > 0 ? arr_80117408[k] : 1;
-            lists[k] = (s16 *)calloc((size_t)n, sizeof(s16));
-            for (j = 0; j < n; j++)
-                lists[k][j] = nt_get_s16(arr_801173D8[k] + 2u * (u32)j);
-        }
-        track_point_list_advance((const s16 *const *)lists);
-        for (k = 0; k < 12; k++)
-            free(lists[k]);
-    }
+    track_point_list_advance_current();
     return r;
 }
 const PPPortInfo pp_info_track_point_list_advance = { "track_point_list_advance", 0x800B9284u, "", 'v', 32, pp_thunk_track_point_list_advance, 'g' };

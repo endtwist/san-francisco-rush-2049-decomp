@@ -35,6 +35,8 @@
 #include "native/nat_res_typed.h"
 #include "native/nat_heap.h"
 #include "rom_calls.h"
+#include "render/thunk_words.h"
+#include <stdlib.h>
 
 void pp_res_slot_fixup(s32 slot, s32 first);
 void pp_res_chunks_init(ResTab *table, void *header_block);
@@ -50,26 +52,36 @@ void pp_res_models_mirror_apply(s32 index);
 #define KEY_IMAG 1229799751   /* 'IMAG' */
 
 /* The display lists and the texture lists of the block are command buffers in N64 byte order whose home is the memory view (the words of the block), not one host array:
- * the two functions run on a window of the bytes read through the view and write back the words they changed (the thunks of the converted functions). */
-PPRet pp_thunk_dl_relocate(const PPArg *a);
-PPRet pp_thunk_dl_image_addrs_rebase(const PPArg *a);
-static void res_call_dl_relocate(u32 dl, u32 delta, int mirror, u32 flags)
+ * the two functions run on a window of the bytes read through the view and write back the words they changed. */
+void dl_relocate(u8 *dl, s32 base, s32 seg, s32 flag, u32 mask);
+typedef struct DlCmd { u32 w0, w1; } DlCmd;
+void dl_image_addrs_rebase(DlCmd *start, DlCmd *end, s32 base);
+
+/* relocate the display list at `dl` by `delta`, keeping the segment nibble of its addresses */
+static void res_dl_relocate(u32 dl, u32 delta, int mirror, u32 flags)
 {
-    PPArg a[5];
-    a[0].k = 'i'; a[0].v.i = dl;
-    a[1].k = 'i'; a[1].v.i = delta;
-    a[2].k = 'i'; a[2].v.i = 0xFFFFFFFFu;      /* seg -1: keep the segment nibble */
-    a[3].k = 'i'; a[3].v.i = (u32)mirror;
-    a[4].k = 'i'; a[4].v.i = flags;
-    (void)pp_thunk_dl_relocate(a);
+    ThunkBytes list;
+
+    dl_relocate(thunk_dl_load(&list, dl, 8192, 0, 2), (s32)delta, -1, mirror, flags);
+    thunk_bytes_store(&list);
 }
-static void res_call_words3(PPRet (*thunk)(const PPArg *), u32 x, u32 y, u32 z)
+
+/* add the IMAG chunk's address to the image commands of the texture lists [first, end) */
+static void res_dl_images_rebase(u32 first, u32 end, u32 image)
 {
-    PPArg a[3];
-    a[0].k = 'i'; a[0].v.i = x;
-    a[1].k = 'i'; a[1].v.i = y;
-    a[2].k = 'i'; a[2].v.i = z;
-    (void)thunk(a);
+    u32 n = end > first ? (end - first + 7u) / 8u : 0u;
+    DlCmd *dl = (DlCmd *)calloc(n + 1, sizeof *dl);
+    u32 k;
+
+    for (k = 0; k <= n; k++) {
+        dl[k].w0 = nat_word_get(first + 8u * k);
+        dl[k].w1 = nat_word_get(first + 8u * k + 4u);
+    }
+    dl_image_addrs_rebase(dl, dl + n, (s32)image);
+    for (k = 0; k < n; k++)
+        if (dl[k].w1 != nat_word_get(first + 8u * k + 4u))
+            nat_word_put(first + 8u * k + 4u, dl[k].w1);
+    free(dl);
 }
 
 /* the word at N64 address `a` of the resource, and a halfword of it (big-endian) */
@@ -89,6 +101,9 @@ void pp_res_slot_fixup(s32 slot, s32 first)
     u32 src;
     u32 base = 0;
     u32 objs_addr;
+    u32 texs_addr;
+    u32 pals_addr;
+    u32 block_bytes;
     u32 paths_addr = 0;
     u32 tex_lists;
     s32 tex_size = 0;
@@ -114,7 +129,8 @@ void pp_res_slot_fixup(s32 slot, s32 first)
             src = res_word(r->p0C);
         else
             src = r->p0C;
-        nat_res_typed_forget(src, nat_heap_block_size(nat_map_host(src)));     /* objects of an earlier resource that stood on this block are gone: the words below are the block's own */
+        block_bytes = nat_heap_block_size(nat_map_host(src));
+        nat_res_typed_forget(src, block_bytes);     /* objects of an earlier resource that stood on this block are gone: the words below are the block's own */
         if (first != 0) {
             pp_res_chunks_init(&ctx, nat_map_host(src));
         } else {
@@ -126,9 +142,11 @@ void pp_res_slot_fixup(s32 slot, s32 first)
         objs_addr = (u32)value;
         objs->ptr = (NlModel *)nat_map_host(objs_addr);
         value = pp_lookup_with_output(&ctx, KEY_TXHD, &texs->count);
-        texs->first = (NlTexture *)nat_map_host((u32)value);
+        texs_addr = (u32)value;
+        texs->first = (NlTexture *)nat_map_host(texs_addr);
         value = pp_lookup_with_output(&ctx, KEY_PLHD, &pals->count);
-        pals->pal = (NlPalette *)nat_map_host((u32)value);
+        pals_addr = (u32)value;
+        pals->pal = (NlPalette *)nat_map_host(pals_addr);
         if (r->type >= 101 && r->type < 120) {
             value = pp_lookup_with_output(&ctx, KEY_PTHD, &unk_801392D4.unk_0);
             paths_addr = (u32)value;
@@ -138,11 +156,11 @@ void pp_res_slot_fixup(s32 slot, s32 first)
         tex_lists = (u32)value;
         value = pp_lookup_with_output(&ctx, KEY_IMAG, NULL);
         image = (u32)value;
-        res_call_words3(pp_thunk_dl_image_addrs_rebase, tex_lists, tex_lists + (u32)tex_size, image);
+        res_dl_images_rebase(tex_lists, tex_lists + (u32)tex_size, image);
         for (i = 0; i < texs->count; i++)
-            res_word_add(nat_map_n64(texs->first) + (u32)i * 36u + 24u, image);
+            res_word_add(texs_addr + (u32)i * 36u + 24u, image);
         for (i = 0; i < pals->count; i++)
-            res_word_add(nat_map_n64(pals->pal) + (u32)i * 24u + 20u, image);
+            res_word_add(pals_addr + (u32)i * 24u + 20u, image);
         delta = first != 0 ? src : base;
         if (first != 0) {
             for (i = 0; i < objs->count; i++) {
@@ -150,7 +168,7 @@ void pp_res_slot_fixup(s32 slot, s32 first)
                     u32 sub = objs_addr + (u32)i * 88u + 32u + (u32)j * 16u;
                     res_word_add(sub + 0, delta);
                     res_word_add(sub + 4, delta);
-                    res_call_dl_relocate(res_word(sub + 0), delta, mirror_b.unk_0_0 != 0, flags);
+                    res_dl_relocate(res_word(sub + 0), delta, mirror_b.unk_0_0 != 0, flags);
                 }
             }
         }
@@ -163,7 +181,7 @@ void pp_res_slot_fixup(s32 slot, s32 first)
         {
             /* the switch: the tables name the loader's records (NlModel, NlTexture, NlPalette), made from the file at the block's address with the flags above;
              * the words of the block stay what the loops above made them */
-            const NlObjs *typed = nat_res_typed_attach(slot, (s32)r->type, (s32)NAT_AT(arr_80123564, r->type), src, nat_heap_block_size(nat_map_host(src)), flags,
+            const NlObjs *typed = nat_res_typed_attach(slot, (s32)r->type, (s32)NAT_AT(arr_80123564, r->type), src, block_bytes, flags,
                                                        first != 0 ? mirror_b.unk_0_0 != 0 : r->mode != 0, first != 0);
             if (typed != NULL) {
                 if (typed->models != NULL)

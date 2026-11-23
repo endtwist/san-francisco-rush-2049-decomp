@@ -2,7 +2,7 @@
 
 - global blocks (roots): 12874  (10739 scalars or arrays of scalars, 2135 structs or arrays of structs) and 0 untyped byte runs
 - struct types: 3223  (50 of them heap record types), members: 193233
-- pointer members: 429, with a typed target: 266
+- pointer members: 430, with a typed target: 266
 - union alternatives: 15835, views kept out of the structs: 3009, bytes members covering view-only bytes: 482
 
 ## Coverage of the access trace (tools/refactor/data/access_trace.tsv.gz: every address a port touched in the 22 sessions)
@@ -13,7 +13,7 @@
 - literal addresses of the static scan (every ld/st at a constant address in the production sources) whose bytes nothing else covered: 10, given placeholder members
 - arrays that grew to the highest element a session touched: 2678 (rdram_base 1->4, tasktemp 7->8, pifram 1->2, unk_80058DE0 54->57, unk_80058F7C 55->58, unk_8005911C 52->53 ...)
 - typed bytes in blocks that have a named member: 503395; in blocks whose every member is an unk_ name from the access trace: 2985562 (members and plain blocks with a real name: 4282 of 201256)
-- overlap resolution (one home per byte): plain root elements cut 12474, plain roots wholly owned elsewhere 12514, plain roots with overlapping elements: u8 array 11, struct elements cut 8141, struct members dropped 2503, struct members past the element end 337, struct roots wholly owned elsewhere 1060
+- overlap resolution (one home per byte): plain root elements cut 12474, plain roots wholly owned elsewhere 12515, plain roots with overlapping elements: u8 array 11, struct elements cut 8141, struct members dropped 2503, struct members past the element end 337, struct roots wholly owned elsewhere 1060
 
 ## Left out of the model
 - address passed (no size): 617 rows
