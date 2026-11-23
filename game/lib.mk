@@ -35,7 +35,7 @@ LIB_SRCS := \
   boot/boot_spine.c \
   boot/boot_vi.c \
   core/core.c \
-  core/os_shim.c \
+  core/pi_map.c \
   crash/crash_detect.c \
   crash/crash_effect.c \
   crash/crash_wreck.c \

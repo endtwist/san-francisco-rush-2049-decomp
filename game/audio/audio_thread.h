@@ -41,7 +41,8 @@
 #define GAMECORE_AUDIO_AUDIO_THREAD_H
 
 #include "../core/core.h"
-#include "native/types.h"
+
+struct OSScTask;   /* native/types.h: a scheduler task record */
 
 #ifdef __cplusplus
 extern "C" {
@@ -65,7 +66,7 @@ s32 gc_audio_ai_step(void);
 /* RSP stage: if the scheduler task is an audio task (type 2), synthesise it through
  * the mixer (data_ptr, data_size = SFD count) and return the frames queued;
  * otherwise return -1 (not handled). */
-s32 gc_audio_sp_task_start(const OSScTask *task);
+s32 gc_audio_sp_task_start(const struct OSScTask *task);
 
 /* Synthesise `nsfd` SFD blocks at the physical address `data` of the emulated memory through the mixer; returns the frames queued. */
 s32 gc_audio_submit_sfd(u32 data, u32 nsfd);

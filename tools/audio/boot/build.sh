@@ -18,7 +18,7 @@ CF="-O2 -g -std=gnu11 -fwrapv -ffp-contract=off -fno-strict-aliasing -w -I$GC/ru
 BOOT=$(grep '^SRCS=' "$ROOT/tools/playable/run" | head -1 | sed 's/^SRCS="//; s/"$//' | tr ' ' '\n' | grep -v 'run\.c$' | sed "s#\$GC/boot#$BD#g; s#\$GC#$GC#g" | tr '\n' ' ')
 cc $CF -o "$O/$OUTB" "$H/bootaudio.c" $BOOT \
    "$GC/audio/audio_thread.c" "$GC/audio/audio_out.c" "$GC/audio/mixer.c" "$GC/audio/musyx_adpcm.c" \
-   "$GCB/ported/libgamecore_ported.a" "$GC/core/core.c" "$GC/core/os_shim.c" \
+   "$GCB/ported/libgamecore_ported.a" "$GC/core/core.c" "$GC/core/os_shim.c" "$GC/core/pi_map.c" \
    "$GC/physics/pa_flag_reset.c" "$GC/physics/pa_input_smooth.c" "$GC/physics/pa_pre_sub.c" \
    -lz -lm -lpthread
 echo "built $O/$OUTB"

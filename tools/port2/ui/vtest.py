@@ -40,7 +40,7 @@ def build_runtime():
         o = os.path.join(VT, 'rt', s[:-2] + '.o')
         procs.append((s, cc(os.path.join(RT, s), o)))
         objs.append(o)
-    for s in ('core/core.c', 'core/os_shim.c'):
+    for s in ('core/core.c', 'core/os_shim.c', 'core/pi_map.c'):
         o = os.path.join(VT, 'host', s[:-2] + '.o')
         procs.append((s, cc(os.path.join(GC, s), o)))
         objs.append(o)

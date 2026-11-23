@@ -17,7 +17,7 @@ PP_CFLAGS = ['-O2', '-std=gnu11', '-fwrapv', '-ffp-contract=off', '-fno-strict-a
 HOST_CFLAGS = ['-O2', '-std=c11', '-ffp-contract=off', '-w', '-I', RT, '-I', os.path.join(GC, 'core'), '-I', GC]
 FIXED = [(os.path.join(OUT, 'rt/oracle_w2.c'), PP_CFLAGS)] + \
         [(os.path.join(RT, f), PP_CFLAGS) for f in ('mipsi.c', 'pp_registry.c', 'pp_fallback_rom.c')] + \
-        [(os.path.join(GC, 'core', f), HOST_CFLAGS) for f in ('core.c', 'os_shim.c')] + \
+        [(os.path.join(GC, 'core', f), HOST_CFLAGS) for f in ('core.c', 'os_shim.c', 'pi_map.c')] + \
         [(os.path.join(OUT, 'rt/hand_stub.c'), PP_CFLAGS)]
 
 

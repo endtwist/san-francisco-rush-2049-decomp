@@ -16,7 +16,7 @@ APP="$(cd "$(dirname "$0")/.." && pwd)"
 GC="$(cd "$APP/../game" && pwd)"
 B="${GC_BUILD_DIR:-/tmp/app-build}/snap"; mkdir -p "$B"
 OUT="$APP/../dumps/standalone/fixtures/start"; mkdir -p "$OUT"
-cc -O2 -std=c11 -I"$GC/core" "$APP/Tools/snapshot_tool.c" "$GC/core/core.c" "$GC/core/os_shim.c" -lz -o "$B/snapshot_tool"
+cc -O2 -std=c11 -I"$GC/core" "$APP/Tools/snapshot_tool.c" "$GC/core/core.c" "$GC/core/os_shim.c" "$GC/core/pi_map.c" -lz -o "$B/snapshot_tool"
 C=/tmp/m64-content/dumps; S=/tmp/m64-stunt/dumps
 mk() { "$B/snapshot_tool" "$2" "$B/$1.raw" && gzip -9 -c "$B/$1.raw" > "$OUT/snap_$1.gz" && echo "snap_$1.gz <- $2"; }
 mk t1_car00 $C/car_00_race.bin
