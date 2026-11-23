@@ -118,6 +118,14 @@ NATIVE_DEPS += $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(addprefix $(GC)/,$(NATIV
 NATIVE_LIB_DEPS += $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(addprefix $(GC)/,$(NATIVE_LIB_SRCS)))
 HOST_OBJS := $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(HAND_SRCS) $(CORE_SRCS))
 
+# the production link of the stand-alone programs (regcheck, prodcheck, stubscan, shimcheck): what tools/playable/run links with the library:
+# the boot spine (hand-written, libgamecore.a), the host core without the reference kernel (os_shim.c), and the platform kernel
+# (nat_platform.c, nat_hw.c: also in the library; the object named on the command line wins)
+BOOT_NAMES := boot_os boot_pak boot_pfs boot_pfs_rom boot_res boot_spine boot_inflate boot_sched boot_libultra boot_vi boot_gfx boot_overlay boot_frontend boot_menu boot_players boot_mode boot_adapters boot_online
+PROD_LINK_DEPS := $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(addprefix $(GC)/boot/,$(addsuffix .c,$(BOOT_NAMES))) $(GC)/core/core.c $(GC)/native/nat_platform.c $(GC)/native/nat_hw.c)
+$(BUILD)/host/boot/%.o: HOST_CFLAGS += -std=gnu11 -fwrapv -fno-strict-aliasing -I$(GC)/boot
+$(BUILD)/host/native/%.o: HOST_CFLAGS += -std=gnu11 -fwrapv
+
 .PHONY: all lib oracle survey prodcheck regcheck stubscan shimcheck shimoracle clean list list-oracle-link
 all lib: $(LIB)
 
@@ -197,8 +205,8 @@ $(BUILD)/survey: $(ROOT)/test/survey.c $(ROOT)/test/mipsi.c
 
 prodcheck: $(BUILD)/prodcheck
 	$(BUILD)/prodcheck
-$(BUILD)/prodcheck: $(TESTS)/test/test_prod.c $(LIB) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS) $(NATIVE_DEPS)
-	$(CC) $(HOST_CFLAGS) -o $@ $(TESTS)/test/test_prod.c $(LIB) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS) $(NATIVE_DEPS) -lm
+$(BUILD)/prodcheck: $(TESTS)/test/test_prod.c $(LIB) $(PROD_LINK_DEPS) $(SHIM_DEPS) $(NATIVE_DEPS)
+	$(CC) $(HOST_CFLAGS) -o $@ $(TESTS)/test/test_prod.c $(LIB) $(PROD_LINK_DEPS) $(SHIM_DEPS) $(NATIVE_DEPS) -lz -lm
 
 # the native files use gnu11 (statement expressions, anonymous unions)
 $(BUILD)/host/native/%.o: HOST_CFLAGS += -std=gnu11 -fwrapv
@@ -211,20 +219,20 @@ regcheck: $(BUILD)/regcheck
 	@python3 $(GC)/../tools/port/regcheck.py --selftest || exit 1
 	@$(BUILD)/regcheck $(BUILD)/dispatch.tsv > $(BUILD)/regcheck.log 2>&1; rc=$$?; cat $(BUILD)/regcheck.log; \
 	  python3 $(GC)/../tools/port/regcheck.py $(BUILD)/dispatch.tsv $(ROOT)/ports.mk || rc=1; exit $$rc
-$(BUILD)/regcheck: $(TESTS)/test/regcheck.c $(LIB) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS) $(NATIVE_DEPS)
-	$(CC) $(HOST_CFLAGS) -o $@ $(TESTS)/test/regcheck.c $(LIB) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS) $(NATIVE_DEPS) -lz -lm
+$(BUILD)/regcheck: $(TESTS)/test/regcheck.c $(LIB) $(PROD_LINK_DEPS) $(SHIM_DEPS) $(NATIVE_DEPS)
+	$(CC) $(HOST_CFLAGS) -o $@ $(TESTS)/test/regcheck.c $(LIB) $(PROD_LINK_DEPS) $(SHIM_DEPS) $(NATIVE_DEPS) -lz -lm
 
 # production stub inventory: tools/port/stubs.py runs it over
 # the real dumps
 stubscan: $(BUILD)/stubscan
-$(BUILD)/stubscan: $(TESTS)/test/stubscan.c $(LIB) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS) $(NATIVE_DEPS)
-	$(CC) $(HOST_CFLAGS) -o $@ $(TESTS)/test/stubscan.c $(LIB) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS) $(NATIVE_DEPS) -lz -lm
+$(BUILD)/stubscan: $(TESTS)/test/stubscan.c $(LIB) $(PROD_LINK_DEPS) $(SHIM_DEPS) $(NATIVE_DEPS)
+	$(CC) $(HOST_CFLAGS) -o $@ $(TESTS)/test/stubscan.c $(LIB) $(PROD_LINK_DEPS) $(SHIM_DEPS) $(NATIVE_DEPS) -lz -lm
 
 # shims: production smoke test (no mipsi) and ROM-vs-shim oracle
 shimcheck: $(BUILD)/shimcheck
 	$(BUILD)/shimcheck
-$(BUILD)/shimcheck: $(ROOT)/shims/test_shims_prod.c $(ROOT)/shims/pp_shims.h $(LIB) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS)
-	$(CC) $(HOST_CFLAGS) -o $@ $(ROOT)/shims/test_shims_prod.c $(LIB) $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(CORE_SRCS)) $(SHIM_DEPS) $(NATIVE_DEPS) -lz -lm
+$(BUILD)/shimcheck: $(ROOT)/shims/test_shims_prod.c $(ROOT)/shims/pp_shims.h $(LIB) $(PROD_LINK_DEPS) $(SHIM_DEPS)
+	$(CC) $(HOST_CFLAGS) -o $@ $(ROOT)/shims/test_shims_prod.c $(LIB) $(PROD_LINK_DEPS) $(SHIM_DEPS) $(NATIVE_DEPS) -lz -lm
 
 SHIM_ORACLE_OBJS := $(BUILD)/obj/shims/shim_oracle.o $(SHIM_OBJS) $(PORT_OBJS) \
 	$(BUILD)/obj/rt/mipsi.o $(BUILD)/obj/rt/pp_fallback_rom_shimoracle.o

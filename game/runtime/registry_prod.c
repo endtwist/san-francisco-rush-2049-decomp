@@ -378,8 +378,8 @@ extern const PPPortInfo pp_info_frame_callbacks_init;
 extern const PPPortInfo pp_info_frame_callback_add;
 extern const PPPortInfo pp_info_text_color_set;
 extern const PPPortInfo pp_info_unl_bitcount;
-extern const PPPortInfo pp_info_unl_cheat_code_step;
 extern const PPPortInfo pp_info_player_coin_count;
+extern const PPPortInfo pp_info_unl_cheat_code_step;
 extern const PPPortInfo pp_info_hud_coin_icons_draw;
 extern const PPPortInfo pp_info_hud_icons_task;
 extern const PPPortInfo pp_info_view_record_pos_to_player_node;
@@ -1152,7 +1152,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_frame_callback_add,   /* wave1 */
     &pp_info_text_color_set,   /* wave1 */
     &pp_info_unl_bitcount,   /* wave1 */
-    &pp_info_unl_cheat_code_step,   /* rest */
     &pp_info_player_coin_count,   /* wave1 */
     &pp_info_hud_coin_icons_draw,   /* wave2/world */
     &pp_info_hud_icons_task,   /* wave1 */
@@ -1556,6 +1555,7 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_heap_free_locked_tail,   /* wave1 */
     &pp_info_dma_list_start,   /* wave1 */
     &pp_info_rom_addr_to_pi,   /* wave1 */
+    &pp_info_unl_cheat_code_step,   /* rest */
 };
 const int pp_registry_count = (int)(sizeof pp_registry / sizeof pp_registry[0]);
 
