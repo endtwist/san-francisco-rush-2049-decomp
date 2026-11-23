@@ -3391,3 +3391,112 @@ Merged in order: `native/rest4-L01` .. `native/rest4-L22` (22 merges, 93 commits
 - The snapshot path of the Mac bridge (`gcb.c` without `RUSH_BOOT=1`) calls the libultra queues through the registry on an emulated kernel that no longer exists in the app (the app links `nat_platform.c`); the app sets `RUSH_BOOT=1` itself, so the shipped path is the boot path, and the snapshot path is dead until it is removed with the start-image loader (L11's left list).
 - Test phase wiring: the oracle programs that link `os_shim.c` or call the removed kernel entries by address (`game/boot/test/oracle_boot.c`, `mutate_boot.py`, `tools/standalone/equiv.sh`, `tools/audio/boot/bootaudio.c` (`gc_audio_sp_task_start` takes an `OSScTask *` now), `shim_oracle.c`, `platform_test`), `converted.tsv`, `design_decisions.tsv`.
 - Behaviour that the code phase cannot confirm and the Test phase must: the scheduler task records (`taskrec` as `OSScTask`: every word the frame task submit writes is a member now, `rdp_size` points at a zero `OSScSize` where the ROM pointed into the inflate window), the audio task path (no scheduler task), `osAiSetNextBuffer` takes a host pointer (the 8 KB alignment flag it keeps is computed from the host address and nothing reads it), the controller power-on wait on a local queue, `heap_alloc_at(nat_map_host(OVL_A_START))`.
+
+## Rest round 5, plan (branch `native/rest5-plan`, from `native/rest4` 0c4856cb; code only, nothing run)
+
+`python3 tools/native/rest5_plan.py --doc` (from `rest4_plan.py`; writes `tools/native/rest5_plan.json`) measured the tree exactly as `native/rest4` leaves it. The generated files and `heap_types.spec` are unchanged by it.
+
+**Audit** (`end_state_audit.py`):
+
+```
+class               addr       cpu  dispatch    bridge       lit      name      goto     image macrocall
+prod                 295         0        16      8938      4479      5201         9        82       528   files: addr=15 dispatch=9 bridge=939 lit=1033 name=649 goto=6 image=23 macrocall=119
+header               192         0        62       460      1096      1992         0        48        60   files: addr=7 dispatch=3 bridge=45 lit=58 name=24 image=11 macrocall=3
+generated              0         0         0         1     12871   1699140         0         0         0   files: bridge=1 lit=1 name=2
+runtime-other          0         0         0        44        15         0         0         0         8   files: bridge=1 lit=1 macrocall=1
+other                  0         0         0         5        32        21        22         0        22   files: bridge=3 lit=6 name=7 goto=1 macrocall=6
+test               10118     72221      2698      1465     10688      8486      4626       266         6   files: addr=57 cpu=44 dispatch=14 bridge=25 lit=59 name=14 goto=6 image=58 macrocall=2
+```
+
+Outside the test class: addr 487, cpu 0, dispatch 78, image 130 in 53 files (`hits.by_file` has each by file and function). By file (function addr/dispatch/image):
+
+- `game/audio/musyx/musyx_native.h` (L07): mxr_ptr 0/0/1
+- `game/boot/boot_libultra.c` (L03): status_load 3/0/0; status_store 3/0/0; t_cont_init 2/0/0; t_get_rd 8/0/0
+- `game/boot/boot_online.c` (L03): hstr 1/0/0; hfix 1/0/0; gstr 1/0/0; gcopy 1/0/0; cell 4/0/0; proj 4/0/0; texture 3/0/0; obj_new 4/0/0; obj_show 1/0/0; obj_alpha 3/0/0; obj_free_all 2/0/0; screen_build 2/0/0; row_pill 1/0/0; online_frame 1/0/0 ...
+- `game/boot/boot_os.c` (L01): boot_os_stack_high_water 1/0/0; timers_init 10/0/0
+- `game/boot/boot_overlay.c` (L02): ovl_thunk 0/1/0
+- `game/boot/boot_pfs_rom.c` (L03): (file scope) 0/0/1; ld_bytes 1/0/0; st_bytes 1/0/0; st_bytes_changed 1/0/0; pfs_open 11/0/0; pfs_close 3/0/0; inode_open 1/0/0; inode_close 1/0/0; cache_open 1/0/0; cache_close 1/0/0; t_find_file 2/0/0; t_file_state 6/0/0; t_release 1/0/0; t_alloc_file 2/0/0 ...
+- `game/boot/boot_res.c` (L05): (file scope) 3/0/2; put_res 3/0/0; load_sections 1/0/0; boot_res_power_on 1/0/2; boot_res_load_code 2/0/0; boot_res_pi_read_n64 3/0/0
+- `game/core/core.c` (integrator): (file scope) 1/0/5; gc_rdram_init 0/0/4; gc_rdram_clear 0/0/1; gc_ptr 0/0/2; gc_r8 3/0/0; gc_r16 3/0/0; gc_r32 3/0/0; gc_r64 3/0/0; gc_rs8 2/0/0; gc_rs16 2/0/0; gc_rs32 1/0/0; gc_rf32 2/0/0; gc_w8 3/0/0; gc_w16 3/0/0 ...
+- `game/core/core.h` (integrator): (file scope) 0/0/3; (file scope declaration) 14/0/14
+- `game/core/pi_map.c` (integrator): (file scope) 0/0/1; gc_pi_read 0/0/4; gc_pi_dma_to_rdram 2/0/0; osVirtualToPhysical 0/0/4
+- `game/frontend/fe10_carfns1.c` (L03): t_ff04 1/0/0
+- `game/frontend/fe10_menudraw.c` (L09): t_name 1/0/0
+- `game/frontend/ui_frame_draw.c` (L10): sprites_draw 0/1/0
+- `game/hud/NewMultiBlit.c` (L15): pp_NewMultiBlit 0/1/0
+- `game/inflate/deflate_mem.c` (L22): dm_finish 1/0/0
+- `game/native/nat.h` (integrator): (file scope) 11/0/9
+- `game/native/nat_buf.h` (integrator): (file scope) 0/0/1
+- `game/native/nat_host.h` (L01): (file scope) 1/0/0
+- `game/native/nat_links.h` (integrator): (file scope LkSlot) 0/0/1
+- `game/native/nat_res_fill.c` (L05): nat_res_fill 1/0/0
+- `game/native/nat_stage.h` (integrator): (file scope) 1/0/0; #define NAT_FRAME_ADDR 1/0/0
+- `game/native/nat_thunk.h` (integrator): nat_bytes_view 0/0/1
+- `game/native/nat_thunk_b6.h` (integrator): (file scope) 0/0/1
+- `game/native/native_ser.c` (integrator): (file scope) 2/0/5; nat_import 0/0/3; import_roots 0/0/3; nat_export 0/0/4; obj_create 0/0/2; dorm_view 0/0/1; nat_peek_u32 1/0/0; nat_poke_u32 1/0/0; (file scope g_mem_ops) 10/0/0; nat_attach 0/0/2; nat_attach_enable 1/0/0; nat_residue 1/0/1; nat_mem_r16 1/0/0; nat_mem_w16 1/0/0 ...
+- `game/objects/UpdateActiveObjects.c` (L17): UpdateActiveObjects 0/1/0
+- `game/objects/anim_path_reset.c` (L08): (file scope) 0/0/1
+- `game/objects/car_effects_update.c` (L17): pp_car_effects_update 0/1/0
+- `game/render/tex_dl_set_image.c` (L07): (file scope) 0/0/1
+- `game/render/tex_tlut_load.c` (L07): (file scope) 0/0/1
+- `game/runtime/hand_adapters.c` (integrator): (file scope) 0/0/2; fwd_hud_message 0/1/0
+- `game/runtime/pp_fallback_stub.c` (integrator): pp_unported_call 0/1/0
+- `game/runtime/pp_registry.c` (integrator): (file scope) 6/0/5; pp_rt_init 0/0/3; pp_p_slow 0/0/4; pp_run_port 2/0/0; pp_ovl_dispatch 0/1/0; call_full 0/2/0; pp_call_v 0/1/0; pp_call_i 0/1/0; pp_call_f 0/1/0; pp_call_d 0/1/0; pp_call_l 0/1/0; pp_trace_rec 0/0/1; pp_trace_alloc 0/0/1; cr_word 0/0/2
+- `game/runtime/pp_rt.h` (integrator): (file scope) 17/8/10; pp_p 1/0/2; pp_ld_u32_ 1/0/0; pp_st_u32_ 1/0/0; pp_ld_u8_x 1/0/0; pp_ld_s8_x 1/0/0; pp_ld_u16_x 1/0/0; pp_ld_s16_x 1/0/0; pp_st_u8_x 1/0/0; pp_st_s8_x 1/0/0; pp_st_u16_x 1/0/0; pp_st_s16_x 1/0/0; #define pp_ld_u8 1/0/0; #define pp_st_u8 1/0/0 ...
+- `game/runtime/records.h` (integrator): #define LDR 6/0/0; #define STR 6/0/0; #define LDA 6/0/0; #define STA 6/0/0; #define LDR_IX 6/0/0; #define STR_IX 6/0/0
+- `game/runtime/rom_calls.h` (integrator): (file scope) 0/1/1; #define inflate_decompress 0/1/0; #define rom_memset 0/1/0; #define rom_sprintf 0/1/0; #define rom_memcpy 0/1/0; #define rom_bzero 0/1/0; #define rom_sinf 0/1/0; #define rom_sqrtf 0/1/0; #define mat3_scale 0/1/0; #define vec3_length 0/1/0; #define mat3_copy 0/1/0; #define vec3_normalize 0/1/0; #define list_insert_before 0/1/0; #define list_remove 0/1/0 ...
+- `game/runtime/shims/gen/guLookAtF.c` (integrator): (file scope) 0/0/1
+- `game/runtime/shims/gen/guMtxF2L.c` (integrator): (file scope) 0/0/1
+- `game/runtime/shims/gen/guMtxIdent.c` (integrator): (file scope) 0/0/1
+- `game/runtime/shims/gen/guMtxIdentF.c` (integrator): (file scope) 0/0/1
+- `game/runtime/shims/gen/guOrtho.c` (integrator): (file scope) 0/0/1
+- `game/runtime/shims/gen/guPerspective.c` (integrator): (file scope) 0/0/1
+- `game/runtime/shims/gen/memchr.c` (integrator): (file scope) 0/0/1
+- `game/runtime/shims/gen/memcpy.c` (integrator): (file scope) 0/0/1
+- `game/runtime/shims/gen/memset.c` (integrator): (file scope) 0/0/1
+- `game/runtime/shims/gen/modff.c` (integrator): (file scope) 0/0/1
+- `game/runtime/shims/gen/osGetThreadId.c` (integrator): (file scope) 0/0/1
+- `game/runtime/shims/gen/osSetEventMesg.c` (integrator): (file scope) 0/0/1
+- `game/runtime/shims/gen/strlen.c` (integrator): (file scope) 0/0/1
+- `game/runtime/shims/pp_shim_fallback.c` (integrator): pp_unported_call 0/1/0
+- `game/runtime/shims/pp_shims.h` (integrator): (file scope) 0/1/1
+- `game/runtime/shims/shims.c` (integrator): pp_shim_bzero 1/0/0; pp_shim_sprintf 5/0/0; pp_shim_viUpdateTime 17/0/0; pp_shim_viGetTimeToDeadline 2/0/0; pp_shim_mq_create 6/0/0; wake_waiter 2/0/0; pp_shim_mq_send 9/0/0; pp_shim_mq_jam 9/0/0; pp_shim_mq_recv 10/0/0; pp_shim_post_event 2/0/0; pp_shim_osPiStartDma 8/0/0
+- `game/runtime/state.h` (integrator): (file scope) 0/0/2; #define LD_1 6/0/0; #define LD_3 6/0/0; #define LD_4 6/0/0; #define ST_2 6/0/0; #define ST_4 6/0/0; #define ST_5 6/0/0
+- `game/save/pak_ghost_save.c` (L04): pak_ghost_save 1/0/0
+
+**ROM / overlay functions with no C definition anywhere in game/** (`rom.no_c_definition`): 5, none of which needs C (__floatundisf, __udivdi3, __ashldi3, __muldi3, highscore_entry_anim). Of the 319 addresses that game code reaches and no registration serves, 294 have a function of the ROM name, 25 have their C under a rest4 name (boot spine, VI manager, SI and timer routines) and 0 have none. 99 functions have their only C in registry glue (`rom.only_c_in_removed_glue`, each assigned to the lane of its file) and 54 have typed C that nothing calls (`rom.typed_c_exists_but_nothing_calls_it`: libultra and battle inside-parent functions).
+
+**Callees with an N64-address interface** (`iface`): 62 callees outside the address view (3 are contracts: callers in more than one lane), 93 primitives inside it. **Address words in real code** (`address_view_users`): 745 uses in 251 files outside a registry thunk (`nat_map_n64` 348, `nat_map_host` 165, `nat_obj_at` 109, `nat_ptr*` 43); 568 more uses are inside registry thunks, and 854 files define `pp_thunk_*` / `pp_info_*` (the integrator removes them mechanically). Registry: 52 macros, 562 macro sites and 1 literal sites over 47 callees.
+
+**Early test pass** (`tools/native/early_test.json`, branch `native/early-test`, pass on `fb8e0cac`): failing functions mapped to files by ROM address: callee-replay 254, callseq 75, fault 37, link 45, music 3, nocases 272, nosource 11, overrun 4, perturbed 128, value 14. Files of the categories fault, value, overrun, music and perturbed (190 fix rows) are lane files and each lane lists its rows (`lanes[].early_test_fixes`); the callee-replay, link, no-source and call-sequence failures are the harness lane's to re-triage (`early_test.recheck_after_harness`); the named failures have their lane in `early_test.not_function_failures`.
+
+**Lanes** (24 of at most 24; no lane over 25 files or 150 audit hits (addr + cpu + dispatch + image)):
+
+| lane | key | content | files | hits | macrocall | iface | address words | early fixes | glue functions |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| L01 | kernel | kernel: threads, message queues, timers, scheduler and the PI / SP / VI devices as native platform code (nat_platform, typed handles), the boot spine, | 24 | 12 | 2 | 3 | 20 | 1 | 8 |
+| L02 | spine | boot spine: main, idle / game / render / loader thread entries, game_init, the ROM-address callbacks and frame callbacks, and the converted units that | 25 | 1 | 80 | 6 | 37 | 1 | 55 |
+| L03 | paka | Controller Pak / SI / PIF path as native platform code (boot_libultra, boot_pfs_rom, boot_pfs, boot_pak), the pak callers, the rumble and pak system t | 25 | 106 | 90 | 16 | 84 | 1 | 32 |
+| L04 | pakb | Controller Pak / SI / PIF path as native platform code (boot_libultra, boot_pfs_rom, boot_pfs, boot_pak), the pak callers, the rumble and pak system t | 25 | 1 | 17 | 1 | 42 | 11 | 0 |
+| L05 | resources | resource parsing (race_load, boot_res, res_slot_fixup, res_chunks_init) onto game/native/loaders with typed records | 25 | 18 | 5 | 9 | 60 | 8 | 0 |
+| L06 | music302 | the field-302 audio chain: music_start / pp_sndSeqPlayEx N64-address-vs-host-pointer bug, hw_sample_cache_resolve 4-entry overrun, the PI DMA of the s | 25 | 0 | 0 | 0 | 6 | 21 | 0 |
+| L07 | image | memory-image readers: display-list reader, mixer, Mac bridge (gcb.c and the Swift files) | 25 | 3 | 0 | 2 | 14 | 1 | 0 |
+| L08 | crash | first-race crash: the NaN in the AnimObj matrix that scene_mtx_instance reads (find the writer, fix the cause) | 25 | 1 | 8 | 4 | 54 | 5 | 0 |
+| L09 | ss01 | subsystem lane: registry call sites, address words and early-test failures of frontend (25) | 25 | 1 | 96 | 1 | 37 | 2 | 0 |
+| L10 | ss02 | subsystem lane: registry call sites, address words and early-test failures of frontend (18), audio (7) | 25 | 1 | 17 | 0 | 29 | 11 | 0 |
+| L11 | ss03 | subsystem lane: registry call sites, address words and early-test failures of audio (25) | 25 | 0 | 0 | 1 | 16 | 11 | 0 |
+| L12 | ss04 | subsystem lane: registry call sites, address words and early-test failures of audio (25) | 25 | 0 | 1 | 0 | 12 | 16 | 0 |
+| L13 | ss05 | subsystem lane: registry call sites, address words and early-test failures of audio (22), render (3) | 25 | 0 | 5 | 2 | 59 | 8 | 0 |
+| L14 | ss06 | subsystem lane: registry call sites, address words and early-test failures of render (25) | 25 | 0 | 11 | 1 | 19 | 16 | 0 |
+| L15 | ss07 | subsystem lane: registry call sites, address words and early-test failures of render (1), camera (15), hud (9) | 25 | 1 | 27 | 1 | 35 | 13 | 0 |
+| L16 | ss08 | subsystem lane: registry call sites, address words and early-test failures of hud (10), track (15) | 25 | 0 | 38 | 1 | 23 | 11 | 0 |
+| L17 | ss09 | subsystem lane: registry call sites, address words and early-test failures of track (3), race (18), objects (4) | 25 | 2 | 43 | 1 | 26 | 8 | 0 |
+| L18 | ss10 | subsystem lane: registry call sites, address words and early-test failures of objects (18), physics (7) | 25 | 0 | 35 | 0 | 23 | 10 | 0 |
+| L19 | ss11 | subsystem lane: registry call sites, address words and early-test failures of physics (23), cars (2) | 25 | 0 | 30 | 0 | 29 | 8 | 0 |
+| L20 | ss12 | subsystem lane: registry call sites, address words and early-test failures of cars (5), ai (4), input (6), modes (10) | 25 | 0 | 10 | 0 | 12 | 14 | 0 |
+| L21 | ss13 | subsystem lane: registry call sites, address words and early-test failures of unlocks (1), memory (15), native (9) | 25 | 0 | 2 | 10 | 65 | 9 | 0 |
+| L22 | ss14 | subsystem lane: registry call sites, address words and early-test failures of native (4), inflate (2), save (3), math (6), libc (1), boot (1), battle  | 25 | 1 | 39 | 3 | 43 | 4 | 0 |
+| L23 | harness | diffcheck harness: build and run against the switched tree out of the box (callee interposition by symbol, link needs, reference tree), infrastructure | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| L24 | gates | gates: regcheck, run_all build and link failures, oracle program wiring, gram.py message, design_decisions rows | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+The integrator (not a lane) runs last: it deletes the address view, the registry, the thunks and `core/os_shim.c` (`integrator.job`; `integrator.files` has its files with their hits: addr 353, dispatch 73, image 121).
