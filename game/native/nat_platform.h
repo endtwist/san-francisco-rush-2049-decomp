@@ -199,6 +199,8 @@ int32_t nat_audio_task_submit(const AudioTask *task);   /* 1 if the task was pos
 int nat_audio_task_log(AudioTask *out, int max);        /* tasks posted since the last clear, oldest first */
 unsigned nat_audio_task_total(void);                    /* tasks posted since the last clear (the log keeps NAT_AUDIO_LOG of them) */
 void nat_audio_task_clear(void);
+/* the statistics hook: called once for every task nat_audio_task_submit posts (nat_hw_devices_set points it at the device statistics) */
+void nat_audio_set_stat_hook(void (*fn)(void));
 
 /* ---- cache operations vanish */
 #ifndef GAMECORE_CORE_H                 /* core.h declares them extern (os_shim.c): a TU that has both takes those */

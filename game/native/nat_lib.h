@@ -34,6 +34,7 @@ const void *nat_memchr(const void *src, u32 c, s32 count);      /* the first mat
 u32 nat_strlen(const char *s);
 void *nat_bcopy(const void *src, void *dst, s32 n);             /* n == 0 or src == dst: nothing; n < 0 is a fault */
 s32 nat_bcmp(const void *a, const void *b, s32 n);
+u32 __osSpGetStatus(void);   /* ROM 0x8000D2A0 (the inventory's "bzero_alt"): the RSP status register as the host reports it, SP_STATUS_HALT */
 u32 nat_sp_status(void);
 
 /* ---- libm (nat_libm.c) */

@@ -8,7 +8,7 @@
  * second) and bv_deadline_add (0x8000153C), and an empty function.
  *
  * Native: the VI modes are OSViMode records of the model (native/types.h, the libultra layout): the two buffers a viewport mode is
- * built in are `nat_vi.custom[2]` (boot/boot_vi.h, shared with update_viewport), the mode in force `nat_vi.current`. The base mode
+ * built in are `nat_vi.custom[2]` (boot/boot_vi.h), the mode in force `nat_vi.current`. The base mode
  * the game selected is the entry of the mode table (vi_mode_table) that the mode index of viewport_setup picks
  * (gViewportStruct.unk_0 names it); the pending-change counter (the high halfword of gViewportOffsetXExtra[3].unk_0) and the mode in force
  * (gViewportOffsetXExtra[3].unk_4, nonzero once a mode was built) are the words viewport_setup and vi_mode_tick read. The screen edges, offsets,
@@ -24,6 +24,7 @@
 #include "boot/boot_vi.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "native/nat_bounds.h"
 void pp_viewport_setup(u32 tv, u32 mode, s32 w, s32 h);
 
 ViModeState nat_vi;
@@ -86,6 +87,29 @@ void bv_mode_build(void)
     /* the pending change: two swaps until it is applied (vi_mode_tick), and the mode in force is no longer none */
     gViewportOffsetXExtra[3].unk_0 = (gViewportOffsetXExtra[3].unk_0 & 0xFFFFu) | (2u << 16);
     gViewportOffsetXExtra[3].unk_4 = nat_map_n64(nat_vi.current);
+}
+
+/* update_viewport 0x80001F2C (x, y): moves the viewport by an offset and rebuilds the VI mode. An axis takes the new offset when its moved edges
+ * stay strictly inside the limits of the TV type gViewportX (gViewportBoundsTable), the new offsets going to the viewport scale words. Does nothing
+ * before the video is set up (no current mode). */
+void update_viewport(s32 x, s32 y)
+{
+    s32 left, top, right, bottom;
+    const gViewportBoundsTable_t *limit;
+    const gViewportOffsetXExtra_t *offset;
+
+    if (nat_vi.current == NULL) return;
+    limit = &NAT_AT(gViewportBoundsTable, gViewportX);
+    offset = &NAT_AT(gViewportOffsetXExtra, gViewportX);
+    left = gViewportLeftEdge + x;
+    top = gViewportTopEdge + y;
+    right = gViewportRightEdge + x + gViewportXOverflow;
+    bottom = gViewportBottomEdge + y + gViewportYOverflow;
+    if (left > limit->left_min && left < limit->left_max && right > limit->right_min && right < limit->right_max)
+        gViewportScaleX = (s16)((s16)(offset->unk_4 >> 16) + x);
+    if (top > limit->top_min && top < limit->top_max && bottom > limit->bottom_min && bottom < limit->bottom_max)
+        gViewportScaleY = (s16)((s16)offset->unk_6 + y);
+    bv_mode_build();
 }
 
 /* 0x80001B44 pp_viewport_setup(tvType, modeIndex, width, height): native, game/boot/viewport_setup.c */

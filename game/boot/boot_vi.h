@@ -1,5 +1,5 @@
 /*
- * boot_vi.h -- the VI modes of the viewport (boot_vi.c, runtime/shims/gen/update_viewport.c): the platform's own OSViMode records.
+ * boot_vi.h -- the VI modes of the viewport (boot_vi.c): the platform's own OSViMode records.
  */
 #ifndef BOOT_VI_H
 #define BOOT_VI_H
@@ -17,5 +17,6 @@ void bv_deadline_set(f32 secs);   /* ROM 0x800014F0 (viScheduleTick): the deadli
 void bv_deadline_add(f32 secs);   /* ROM 0x8000153C (viAddTicks) */
 void viUpdateTime(void);          /* ROM 0x800013F4 */
 f32 viGetTimeToDeadline(void);    /* ROM 0x80001578 */
-s32 viDeadlinePassed(void);       /* ROM 0x800015BC */   /* the viewport's VI mode in the buffer that is not in force (ROM 0x800015F0) */
+s32 viDeadlinePassed(void);       /* ROM 0x800015BC */
+void update_viewport(s32 x, s32 y);   /* ROM 0x80001F2C: moves the viewport by (x, y) and rebuilds its VI mode (bv_mode_build, ROM 0x800015F0) */
 #endif
