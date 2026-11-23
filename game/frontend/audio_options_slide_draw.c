@@ -154,11 +154,3 @@ void pp_audio_options_slide_draw(void)
     w2_copy_tint();
     pp_text_depth_set(-1.0f);
 }
-
-PPRet pp_thunk_audio_options_slide_draw(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_audio_options_slide_draw();
-    return r;
-}
-const PPPortInfo pp_info_audio_options_slide_draw = { "audio_options_slide_draw", 0x800FEE04u, "", 'v', 32, pp_thunk_audio_options_slide_draw, 'o' };

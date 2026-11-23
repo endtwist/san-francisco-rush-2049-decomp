@@ -1219,31 +1219,3 @@ void fe_rec_records_draw(void)
         vrow = 0.0f;
     snap_3BA7D4 = 0;
 }
-
-/* ---- registration ------------------------------------------------------------------------------- */
-#define RET0 PPRet r; memset(&r, 0, sizeof r)
-static PPRet t_screen(const PPArg *a) { RET0; (void)a; fe_rec_screen(); return r; }
-static PPRet t_setup(const PPArg *a) { RET0; (void)a; fe_rec_setup(); return r; }
-static PPRet t_input(const PPArg *a) { RET0; (void)a; fe_rec_records_input(); return r; }
-static PPRet t_leave(const PPArg *a) { RET0; (void)a; fe_rec_leave(); return r; }
-static PPRet t_page(const PPArg *a) { RET0; fe_rec_page((s32)a[0].v.i); return r; }
-static PPRet t_counts(const PPArg *a) { RET0; (void)a; fe_rec_pak_counts(); return r; }
-static PPRet t_rows(const PPArg *a) { RET0; (void)a; fe_rec_rows(); return r; }
-static PPRet t_kind(const PPArg *a) { RET0; (void)a; fe_rec_page_kind(); return r; }
-static PPRet t_draw(const PPArg *a) { RET0; (void)a; fe_rec_draw(); return r; }
-static PPRet t_rdraw(const PPArg *a) { RET0; (void)a; fe_rec_records_draw(); return r; }
-static const PPPortInfo e_screen = { "fe_rec_screen", 0x80394058u, "", 'v', 32, t_screen, 'A' };
-static const PPPortInfo e_setup = { "fe_rec_setup", 0x80393B3Cu, "", 'v', 32, t_setup, 'A' };
-static const PPPortInfo e_input = { "fe_rec_records_input", 0x8039338Cu, "", 'v', 32, t_input, 'A' };
-static const PPPortInfo e_leave = { "fe_rec_leave", 0x803932E4u, "", 'v', 32, t_leave, 'A' };
-static const PPPortInfo e_page = { "fe_rec_page", 0x803931C0u, "i", 'v', 32, t_page, 'A' };
-static const PPPortInfo e_counts = { "fe_rec_pak_counts", 0x803930B8u, "", 'v', 32, t_counts, 'A' };
-static const PPPortInfo e_rows = { "fe_rec_rows", 0x80393004u, "", 'v', 32, t_rows, 'A' };
-static const PPPortInfo e_kind = { "fe_rec_page_kind", 0x80392F28u, "", 'v', 32, t_kind, 'A' };
-static const PPPortInfo e_draw = { "fe_rec_draw", 0x803923B0u, "", 'v', 32, t_draw, 'A' };
-static const PPPortInfo e_rdraw = { "fe_rec_records_draw", 0x803915E8u, "", 'v', 32, t_rdraw, 'A' };
-const PPPortInfo *const fe10_ptrec_entries[] = { &e_screen, &e_setup, &e_input, &e_leave, &e_page, &e_counts, &e_rows,
-                                                 &e_kind, &e_draw, &e_rdraw, NULL };
-/* the ports registered in production: all ten RECORDS-screen functions */
-const PPPortInfo *const fe10_ptrec_validated[] = { &e_setup, &e_rows, &e_screen, &e_input, &e_leave, &e_page, &e_counts,
-                                                   &e_kind, &e_draw, &e_rdraw, NULL };

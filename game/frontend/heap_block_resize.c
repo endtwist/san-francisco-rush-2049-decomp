@@ -106,11 +106,3 @@ void pp_heap_block_resize(void *payload, u32 desired)
     }
     nat_heap_lock_give();
 }
-
-PPRet pp_thunk_heap_block_resize(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_heap_block_resize(nat_map_host(a[0].v.i), a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_heap_block_resize = { "heap_block_resize", 0x800CBBD4u, "ii", 'v', 32, pp_thunk_heap_block_resize, 'g' };

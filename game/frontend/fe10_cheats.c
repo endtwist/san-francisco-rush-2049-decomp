@@ -259,8 +259,3 @@ void fe_cheats_screen(void)
     else if (cs_exit != 0)
         cheats_leave(NEXT_STATE_MENU);
 }
-
-#define RET0 PPRet r; memset(&r, 0, sizeof r)
-static PPRet t_cheats(const PPArg *a) { RET0; (void)a; fe_cheats_screen(); return r; }
-static const PPPortInfo fe_cheats_screen_port = { "fe_cheats_screen", 0x8039C910u, "", 'v', 32, t_cheats, 'A' };
-const PPPortInfo *const fe10_cheats_entries[] = { &fe_cheats_screen_port, NULL };

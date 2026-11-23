@@ -25,11 +25,3 @@ void fe_car_slots_reset(void)
         car_sound_records[i].in_use = 0;
     }
 }
-
-PPRet pp_thunk_fe_car_slots_reset(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    fe_car_slots_reset();
-    return r;
-}
-const PPPortInfo pp_info_fe_car_slots_reset = { "fe_car_slots_reset", 0x8039156Cu, "", 'v', 32, pp_thunk_fe_car_slots_reset, 'A' };

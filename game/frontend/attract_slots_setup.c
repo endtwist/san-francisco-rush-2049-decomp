@@ -36,11 +36,3 @@ void pp_attract_slots_setup(s8 owner)
     catchup_mode = 2; /* byte 4 of the unlock_tires rows: the catch-up mode, 0x80150F14 */
     attract_demo_track = v;
 }
-
-PPRet pp_thunk_attract_slots_setup(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_attract_slots_setup((s8)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_attract_slots_setup = { "attract_slots_setup", 0x800EC190u, "i", 'v', 32, pp_thunk_attract_slots_setup, 'g' };

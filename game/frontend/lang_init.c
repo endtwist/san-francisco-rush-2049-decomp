@@ -28,11 +28,3 @@ void pp_lang_init(void)
         pp_lang_update();
     }
 }
-
-PPRet pp_thunk_lang_init(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_lang_init();
-    return r;
-}
-const PPPortInfo pp_info_lang_init = { "lang_init", 0x800A5158u, "", 'v', 32, pp_thunk_lang_init, 'g' };

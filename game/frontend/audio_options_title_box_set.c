@@ -49,11 +49,3 @@ void pp_audio_options_title_box_set(void)
         audio_options.title_box = pp_ui_box_create(152 - w / 2, 6, w / 2 + 168, (s16)pp_text_line_height() + 14, 176, 0, 0, 0);
     }
 }
-
-PPRet pp_thunk_audio_options_title_box_set(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_audio_options_title_box_set();
-    return r;
-}
-const PPPortInfo pp_info_audio_options_title_box_set = { "audio_options_title_box_set", 0x800D67C0u, "", 'v', 32, pp_thunk_audio_options_title_box_set, 'g' };

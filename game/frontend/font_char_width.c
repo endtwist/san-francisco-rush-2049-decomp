@@ -45,12 +45,3 @@ s32 pp_font_char_width(u16 id)
     glyph = &text.glyphs[index];
     return glyph->b8 - glyph->b6 + 1;
 }
-
-PPRet pp_thunk_font_char_width(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    nat_font_attach();
-    r.i = (u32)pp_font_char_width((u16)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_font_char_width = { "font_char_width", 0x800BDDFCu, "i", 'i', 32, pp_thunk_font_char_width, 'g' };

@@ -61,11 +61,3 @@ void pp_lang_text_parse(void)
         wr_be32(w, rd_be32(w) + base);
     }
 }
-
-PPRet pp_thunk_lang_text_parse(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_lang_text_parse();
-    return r;
-}
-const PPPortInfo pp_info_lang_text_parse = { "lang_text_parse", 0x800A4E58u, "", 'v', 32, pp_thunk_lang_text_parse, 'g' };

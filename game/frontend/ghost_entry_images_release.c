@@ -36,11 +36,3 @@ void pp_ghost_entry_images_release(PakEntrySlot *h)
         }
     }
 }
-
-PPRet pp_thunk_ghost_entry_images_release(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pp_ghost_entry_images_release(ghost_slot_arg(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_ghost_entry_images_release = { "ghost_entry_images_release", 0x800CBE8Cu, "i", 'v', 32, pp_thunk_ghost_entry_images_release, 'g' };

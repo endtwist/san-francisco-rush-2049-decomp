@@ -23,11 +23,3 @@ void pp_lang_update(void)
         pp_lang_text_parse();
     }
 }
-
-PPRet pp_thunk_lang_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_lang_update();
-    return r;
-}
-const PPPortInfo pp_info_lang_update = { "lang_update", 0x800A510Cu, "", 'v', 32, pp_thunk_lang_update, 'g' };

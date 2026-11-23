@@ -12,11 +12,3 @@ void pp_exit_game_hook(void);
 void pp_exit_game_hook(void)
 {
 }
-
-PPRet pp_thunk_exit_game_hook(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_exit_game_hook();
-    return r;
-}
-const PPPortInfo pp_info_exit_game_hook = { "exit_game_hook", 0x800EE7ACu, "", 'v', 32, pp_thunk_exit_game_hook, 'g' };

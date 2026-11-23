@@ -59,11 +59,3 @@ s32 pp_attract_text_draw(Blit *blt)
         text_at(x, y, (const u8 *)NAT_AT(hint_texts, hint_index).strs[nat_index(i, 11, __LINE__)]);
     return 1;
 }
-
-PPRet pp_thunk_attract_text_draw(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)pp_attract_text_draw((Blit *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_attract_text_draw = { "attract_text_draw", 0x8010A53Cu, "i", 'i', 32, pp_thunk_attract_text_draw, 'o' };

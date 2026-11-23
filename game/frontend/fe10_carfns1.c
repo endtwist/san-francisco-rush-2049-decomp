@@ -939,35 +939,3 @@ void fe_car_rows_update(s32 player)
     if (settled == 1) *step = f28;
     car_stats_dirty[p] = 0;
 }
-
-/* ---- dispatch entries (image A) ------------------------------------------- */
-#define RET0 PPRet r; memset(&r, 0, sizeof r)
-static PPRet t_leave(const PPArg *a) { RET0; (void)a; fe_car_leave(); return r; }
-static PPRet t_ghosts(const PPArg *a) { RET0; (void)a; fe_car_ghosts(); return r; }
-static PPRet t_stat_factors(const PPArg *a) { RET0; fe_car_stat_factors((s32)a[0].v.i); return r; }
-static PPRet t_row_ok(const PPArg *a) { RET0; r.i = (u32)fe_car_row_ok((s32)a[0].v.i, (s32)a[1].v.i); return r; }
-static PPRet t_rows_build(const PPArg *a) { RET0; fe_car_rows_build((s32)a[0].v.i); return r; }
-/* the player is the byte of the caller's frame word at its stack pointer (the original's frame is 0x50 bytes) */
-static PPRet t_rows_setup(const PPArg *a) { RET0; (void)a; fe_car_rows_setup((s8)(nat_peek_u32(NAT_FRAME_ADDR(0x50, 0x50)) & 0xFFu)); return r; }
-static PPRet t_ghost_next(const PPArg *a)
-{
-    RET0;
-    PakEntrySlot *next = fe_car_ghost_next(a[0].v.i != 0 ? ghost_slot_arg(a[0].v.i) : NULL, (s32)a[1].v.i);
-
-    r.i = next != NULL ? nat_map_n64(next) : 0;
-    return r;
-}
-static PPRet t_models_reset(const PPArg *a) { RET0; (void)a; fe_car_models_reset(); return r; }
-static PPRet t_rows_update(const PPArg *a) { RET0; fe_car_rows_update((s32)a[0].v.i); return r; }
-static const PPPortInfo e_leave = { "fe_car_leave", 0x8039D05Cu, "", 'v', 32, t_leave, 'A' };
-static const PPPortInfo e_ghosts = { "fe_car_ghosts", 0x803A0498u, "", 'v', 32, t_ghosts, 'A' };
-static const PPPortInfo e_stat_factors = { "fe_car_stat_factors", 0x8039D300u, "i", 'v', 32, t_stat_factors, 'A' };
-static const PPPortInfo e_row_ok = { "fe_car_row_ok", 0x8039D494u, "ii", 'i', 32, t_row_ok, 'A' };
-static const PPPortInfo e_rows_build = { "fe_car_rows_build", 0x8039E3BCu, "i", 'v', 32, t_rows_build, 'A' };
-static const PPPortInfo e_rows_setup = { "fe_car_rows_setup", 0x8039FF04u, "", 'v', 32, t_rows_setup, 'A' };
-static const PPPortInfo e_ghost_next = { "fe_car_ghost_next", 0x8039E200u, "ii", 'i', 32, t_ghost_next, 'A' };
-extern const PPPortInfo pp_info_fe_car_slots_reset;   /* game/frontend/fe_car_slots_reset.c: native */
-static const PPPortInfo e_models_reset = { "fe_car_models_reset", 0x80391470u, "", 'v', 32, t_models_reset, 'A' };
-static const PPPortInfo e_rows_update = { "fe_car_rows_update", 0x8039D6A4u, "i", 'v', 32, t_rows_update, 'A' };
-const PPPortInfo *const fe10_carfns1_entries[] = { &e_leave, &e_ghosts, &e_stat_factors, &e_row_ok, &e_rows_build, &e_rows_setup, &e_ghost_next,
-                                                   &pp_info_fe_car_slots_reset, &e_models_reset, &e_rows_update, NULL };

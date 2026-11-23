@@ -909,24 +909,3 @@ void fe_track_frame(void)
     /* the sky transform, built in the original's frame and not used afterwards */
     (void)0;
 }
-
-#define RET0 PPRet r; memset(&r, 0, sizeof r)
-static PPRet thunk_frame(const PPArg *a) { RET0; (void)a; fe_track_frame(); return r; }
-static PPRet thunk_rows(const PPArg *a) { RET0; (void)a; fe_track_rows(); return r; }
-static PPRet thunk_snd_stop(const PPArg *a) { RET0; (void)a; fe_track_snd_stop(); return r; }
-static PPRet thunk_snd_release(const PPArg *a) { RET0; (void)a; fe_track_snd_release(); return r; }
-static PPRet thunk_venue_load(const PPArg *a) { RET0; (void)a; fe_track_venue_load(); return r; }
-static PPRet thunk_venue_anim(const PPArg *a) { RET0; (void)a; fe_track_venue_anim(); return r; }
-static PPRet thunk_venue_draw(const PPArg *a) { RET0; (void)a; fe_track_venue_draw(); return r; }
-static PPRet thunk_light(const PPArg *a) { RET0; fe_track_light((s32)a[0].v.i); return r; }
-static const PPPortInfo fe_track_frame_port = { "fe_track_frame", 0x8038C5ECu, "", 'v', 32, thunk_frame, 'A' };
-static const PPPortInfo fe_track_rows_port = { "fe_track_rows", 0x8038BBB4u, "", 'v', 32, thunk_rows, 'A' };
-static const PPPortInfo fe_track_snd_stop_port = { "fe_track_snd_stop", 0x8038AE50u, "", 'v', 32, thunk_snd_stop, 'A' };
-static const PPPortInfo fe_track_snd_release_port = { "fe_track_snd_release", 0x8038B388u, "", 'v', 32, thunk_snd_release, 'A' };
-static const PPPortInfo fe_track_venue_load_port = { "fe_track_venue_load", 0x8038AEB0u, "", 'v', 32, thunk_venue_load, 'A' };
-static const PPPortInfo fe_track_venue_anim_port = { "fe_track_venue_anim", 0x8038B3ECu, "", 'v', 32, thunk_venue_anim, 'A' };
-static const PPPortInfo fe_track_venue_draw_port = { "fe_track_venue_draw", 0x8038A820u, "", 'v', 32, thunk_venue_draw, 'A' };
-static const PPPortInfo fe_track_light_port = { "fe_track_light", 0x8038A634u, "i", 'v', 32, thunk_light, 'A' };
-const PPPortInfo *const fe10_trackframe_entries[] = {
-    &fe_track_frame_port, &fe_track_rows_port, &fe_track_snd_stop_port, &fe_track_snd_release_port, &fe_track_venue_load_port, &fe_track_venue_anim_port, &fe_track_venue_draw_port, &fe_track_light_port, NULL
-};

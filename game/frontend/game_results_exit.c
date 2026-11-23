@@ -166,11 +166,3 @@ void pp_game_results_exit(s32 arg)
     (screen_fade_set)(-1.0f);
     pp_text_depth_set(0.0f);
 }
-
-PPRet pp_thunk_game_results_exit(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_game_results_exit((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_game_results_exit = { "game_results_exit", 0x800FFDE8u, "i", 'v', 32, pp_thunk_game_results_exit, 'o' };

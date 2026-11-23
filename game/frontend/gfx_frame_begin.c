@@ -150,21 +150,3 @@ static u32 frame_dl_n64(const void *p)
     }
     return 0xFFFFFFFFu;
 }
-
-PPRet pp_thunk_gfx_frame_begin(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    s32 i;
-    s32 frame = frameidx;
-    u32 base = frame >= 0 && frame < 2 ? taskrec[frame].commands + GFX3D_CMD_OFFSET : 0;
-
-    nat_foreign_hook_add(frame_dl_n64);
-    memset(frame_dl, 0, sizeof frame_dl);
-    pp_gfx_frame_begin();
-    for (i = 0; frame >= 0 && frame < 2 && &frame_dl[frame].cmds[i] < gfxp; i++) {
-        nat_poke_u32(base + 8u * (u32)i, frame_dl[frame].cmds[i].w0);
-        nat_poke_u32(base + 8u * (u32)i + 4u, frame_dl[frame].cmds[i].w1);
-    }
-    return r;
-}
-const PPPortInfo pp_info_gfx_frame_begin = { "gfx_frame_begin", 0x800EDDC0u, "", 'v', 32, pp_thunk_gfx_frame_begin, 'g' };

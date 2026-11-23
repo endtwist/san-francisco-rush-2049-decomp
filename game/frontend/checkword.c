@@ -56,29 +56,3 @@ s32 pp_checkword(const u8 *op, u8 *wp)
     pp_checkword(op0, wp);
     return 1;
 }
-
-PPRet pp_thunk_checkword(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    NatWin2 x;
-    u8 *o, *w;
-    u32 sp_addr;
-    u32 word_addr = a[0].v.i;
-
-    nat_win2_open(&x, a[0].v.i, NAT_WIN, a[1].v.i, NAT_WIN, &o, &w);
-    nat_win_map(&x.w[0]);
-    if (!x.shared) {
-        nat_win_map(&x.w[1]);
-    }
-    r.i = (u32)pp_checkword(o, w);
-    sp_addr = nat_map_n64(checkword_match);        /* the match start leaves the call as an address */
-    if (!x.shared) {
-        nat_win_unmap(&x.w[1]);
-    }
-    nat_win_unmap(&x.w[0]);
-    nat_win2_close(&x);
-    checkword_match = (u8 *)nat_map_host(sp_addr);
-    checkword_word = (u8 *)nat_map_host(word_addr);
-    return r;
-}
-const PPPortInfo pp_info_checkword = { "checkword", 0x800F0674u, "ii", 'i', 32, pp_thunk_checkword, 'g' };

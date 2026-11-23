@@ -109,11 +109,3 @@ void pp_audio_options_exit(void)
         audio_options.open = 0;
     }
 }
-
-PPRet pp_thunk_audio_options_exit(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_audio_options_exit();
-    return r;
-}
-const PPPortInfo pp_info_audio_options_exit = { "audio_options_exit", 0x800D6698u, "", 'v', 32, pp_thunk_audio_options_exit, 'o' };

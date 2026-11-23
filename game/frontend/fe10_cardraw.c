@@ -709,16 +709,3 @@ s32 fe_cd_names(Blit *e)
     }
     return 1;
 }
-
-#define RET0 PPRet r; memset(&r, 0, sizeof r)
-static PPRet t_colour(const PPArg *a) { RET0; r.i = fe_cd_colour((Blit *)nat_ptr(a[0].v.i)); return r; }
-static PPRet t_bars(const PPArg *a) { RET0; r.i = fe_cd_bars((Blit *)nat_ptr(a[0].v.i)); return r; }
-static PPRet t_cells(const PPArg *a) { RET0; r.i = fe_cd_cells((Blit *)nat_ptr(a[0].v.i)); return r; }
-static PPRet t_labels(const PPArg *a) { RET0; r.i = fe_cd_labels((Blit *)nat_ptr(a[0].v.i)); return r; }
-static PPRet t_names(const PPArg *a) { RET0; r.i = fe_cd_names((Blit *)nat_ptr(a[0].v.i)); return r; }
-static const PPPortInfo fe_cd_colour_port = { "fe_cd_colour", 0x803A3A6Cu, "i", 'i', 32, t_colour, 'A' };
-static const PPPortInfo fe_cd_bars_port = { "fe_cd_bars", 0x803A3DA4u, "i", 'i', 32, t_bars, 'A' };
-static const PPPortInfo fe_cd_cells_port = { "fe_cd_cells", 0x803A4134u, "i", 'i', 32, t_cells, 'A' };
-static const PPPortInfo fe_cd_labels_port = { "fe_cd_labels", 0x803A4340u, "i", 'i', 32, t_labels, 'A' };
-static const PPPortInfo fe_cd_names_port = { "fe_cd_names", 0x803A44FCu, "i", 'i', 32, t_names, 'A' };
-const PPPortInfo *const fe10_cardraw_entries[] = { &fe_cd_colour_port, &fe_cd_bars_port, &fe_cd_cells_port, &fe_cd_labels_port, &fe_cd_names_port, NULL };

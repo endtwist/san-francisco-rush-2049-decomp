@@ -135,11 +135,3 @@ s32 pp_audio_options_draw(Blit *blt)
     pp_text_depth_set(-1.0f);
     return 1;
 }
-
-PPRet pp_thunk_audio_options_draw(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)pp_audio_options_draw((Blit *)nat_map_host(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_audio_options_draw = { "audio_options_draw", 0x800FF298u, "i", 'i', 32, pp_thunk_audio_options_draw, 'o' };

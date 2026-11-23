@@ -361,14 +361,3 @@ void fe_players_draw(s32 player)
         row_slide_speed[p] = 0.0f;
     panel_snap[p] = 0;
 }
-
-static PPRet t_plydraw(const PPArg *a)
-{
-    PPRet r;
-
-    memset(&r, 0, sizeof r);
-    fe_players_draw((s32)a[0].v.i);
-    return r;
-}
-static const PPPortInfo fe_players_draw_port = { "fe_players_draw", 0x80394DD8u, "i", 'v', 32, t_plydraw, 'A' };
-const PPPortInfo *const fe10_plydraw_entries[] = { &fe_players_draw_port, NULL };

@@ -41,20 +41,3 @@ u8 pp_FilterBadChars(u8 *name)
     }
     return r;
 }
-
-PPRet pp_thunk_FilterBadChars(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    NatWin w;
-    u8 *name = nat_win_open(&w, a[0].v.i, NAT_WIN);
-    u32 sp_addr;
-
-    nat_win_map(&w);
-    r.i = pp_FilterBadChars(name);
-    sp_addr = nat_map_n64(checkword_match);        /* checkword leaves the match start as an address */
-    nat_win_unmap(&w);
-    nat_win_close(&w);
-    checkword_match = (u8 *)nat_map_host(sp_addr);
-    return r;
-}
-const PPPortInfo pp_info_FilterBadChars = { "FilterBadChars", 0x800F084Cu, "i", 'i', 8, pp_thunk_FilterBadChars, 'g' };

@@ -96,8 +96,3 @@ s32 pp_pause_rumble_draw(Blit *blit)
     pp_text_depth_set(-1.0f);
     return 1;
 }
-
-#define RET0 PPRet r; memset(&r, 0, sizeof r)
-static PPRet t_rum(const PPArg *a) { RET0; r.i = (u32)pp_pause_rumble_draw((Blit *)nat_ptr(a[0].v.i)); return r; }
-static const PPPortInfo e_pause_rumble_status_draw = { "pause_rumble_status_draw", 0x8010BC84u, "i", 'i', 32, t_rum, 'h' };
-const PPPortInfo *const fe10_ptrum_entries[] = { &e_pause_rumble_status_draw, NULL };

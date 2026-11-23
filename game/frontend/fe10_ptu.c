@@ -20,7 +20,6 @@ void pp_ui_box_move_record(const UiBox *box, s32 x1, s32 y1, s32 x2, s32 y2);   
 void pp_results_kills_table_draw(void);
 void pp_unlocks_msg_draw(void);
 void pp_ghost_save_draw(void);
-extern const PPPortInfo pp_info_pak_ghost_entry_add;   /* game/save/pak_ghost_entry_add.c */
 
 #define NAME_LEN 144
 #define NUM_LEN 40
@@ -435,35 +434,3 @@ void pp_ghost_save_draw(void)
     }
 done:
 }
-
-static PPRet pp_thunk_results_kills_table_draw(const PPArg *a)
-{
-    PPRet r;
-
-    memset(&r, 0, sizeof r);
-    (void)a;
-    pp_results_kills_table_draw();
-    return r;
-}
-static PPRet pp_thunk_unlocks_msg_draw(const PPArg *a)
-{
-    PPRet r;
-
-    memset(&r, 0, sizeof r);
-    (void)a;
-    pp_unlocks_msg_draw();
-    return r;
-}
-static PPRet pp_thunk_ghost_save_draw(const PPArg *a)
-{
-    PPRet r;
-
-    memset(&r, 0, sizeof r);
-    (void)a;
-    pp_ghost_save_draw();
-    return r;
-}
-static const PPPortInfo pp_info_results_kills_table_draw = { "results_kills_table_draw", 0x80102980u, "", 'v', 32, pp_thunk_results_kills_table_draw, 'h' };
-static const PPPortInfo pp_info_unlocks_msg_draw = { "unlocks_msg_draw", 0x80103D28u, "", 'v', 32, pp_thunk_unlocks_msg_draw, 'h' };
-static const PPPortInfo pp_info_ghost_save_draw = { "ghost_save_draw", 0x80104B14u, "", 'v', 32, pp_thunk_ghost_save_draw, 'h' };
-const PPPortInfo *const fe10_ptu_entries[] = { &pp_info_results_kills_table_draw, &pp_info_unlocks_msg_draw, &pp_info_ghost_save_draw, &pp_info_pak_ghost_entry_add, NULL };

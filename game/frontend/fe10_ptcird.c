@@ -423,24 +423,3 @@ void fe_cir_standings(void)
         text_at(x1, y + 0xB, number);
     }
 }
-
-static PPRet t_draw(const PPArg *a)
-{
-    PPRet r;
-
-    memset(&r, 0, sizeof r);
-    r.i = (u32)fe_cir_draw(a[0].v.i);
-    return r;
-}
-static PPRet t_stand(const PPArg *a)
-{
-    PPRet r;
-
-    memset(&r, 0, sizeof r);
-    (void)a;
-    fe_cir_standings();
-    return r;
-}
-static const PPPortInfo fe_cir_draw_port = { "fe_cir_draw", 0x803A5948u, "i", 'i', 32, t_draw, 'A' };
-static const PPPortInfo fe_cir_standings_port = { "fe_cir_standings", 0x803A5658u, "", 'v', 32, t_stand, 'A' };
-const PPPortInfo *const fe10_ptcird_entries[] = { &fe_cir_draw_port, &fe_cir_standings_port, NULL };

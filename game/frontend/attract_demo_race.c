@@ -79,11 +79,3 @@ void pp_attract_demo_race(s32 start)
                 track_data_release(track_index);
         }
 }
-
-PPRet pp_thunk_attract_demo_race(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_attract_demo_race((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_attract_demo_race = { "attract_demo_race", 0x800FCDF8u, "i", 'v', 32, pp_thunk_attract_demo_race, 'g' };

@@ -916,16 +916,3 @@ void fe_track_setup(void)
     track_select_target_venue = (u32)v;
     track_venue_blend = 0.0f;
 }
-
-/* dispatch entries (origin 'A': image-A ports) */
-static PPRet thunk_setup(const PPArg *a) { PPRet r; memset(&r, 0, sizeof r); (void)a; fe_track_setup(); return r; }
-static PPRet thunk_venue_ok(const PPArg *a) { PPRet r; memset(&r, 0, sizeof r); r.i = (u32)fe_track_venue_ok((s32)a[0].v.i); return r; }
-static PPRet thunk_row_ok(const PPArg *a) { PPRet r; memset(&r, 0, sizeof r); r.i = (u32)fe_track_row_ok((s32)a[0].v.i); return r; }
-static PPRet thunk_objects(const PPArg *a) { PPRet r; memset(&r, 0, sizeof r); (void)a; fe_track_screen_objects(); return r; }
-static const PPPortInfo e_setup = { "fe_track_setup", 0x8038DFECu, "", 'v', 32, thunk_setup, 'A' };
-static const PPPortInfo e_venue_ok = { "fe_track_venue_ok", 0x8038B834u, "i", 'i', 32, thunk_venue_ok, 'A' };
-static const PPPortInfo e_row_ok = { "fe_track_row_ok", 0x8038ACB0u, "i", 'i', 32, thunk_row_ok, 'A' };
-static PPRet thunk_models(const PPArg *a) { PPRet r; memset(&r, 0, sizeof r); (void)a; fe_track_venue_models(); return r; }
-static const PPPortInfo e_models = { "fe_track_venue_models", 0x8038CD14u, "", 'v', 32, thunk_models, 'A' };
-static const PPPortInfo e_objects = { "fe_track_screen_objects", 0x8038C93Cu, "", 'v', 32, thunk_objects, 'A' };
-const PPPortInfo *const fe10_tracksetup_entries[] = { &e_setup, &e_venue_ok, &e_row_ok, &e_objects, &e_models, NULL };

@@ -344,12 +344,3 @@ u32 fe_td_text(Blit *e)
     pp_text_depth_set(-1.0f);
     return 1;
 }
-
-#define RET0 PPRet r; memset(&r, 0, sizeof r)
-static PPRet thunk_box(const PPArg *a) { RET0; r.i = fe_td_venue_box((Blit *)nat_obj_at(NAT_SID_Blit, a[0].v.i)); return r; }
-static PPRet thunk_arrow(const PPArg *a) { RET0; r.i = fe_td_arrow((Blit *)nat_obj_at(NAT_SID_Blit, a[0].v.i)); return r; }
-static PPRet thunk_text(const PPArg *a) { RET0; r.i = fe_td_text((Blit *)nat_obj_at(NAT_SID_Blit, a[0].v.i)); return r; }
-static const PPPortInfo e_box = { "fe_td_venue_box", 0x803AE63Cu, "i", 'i', 32, thunk_box, 'A' };
-static const PPPortInfo e_arrow = { "fe_td_arrow", 0x803AE940u, "i", 'i', 32, thunk_arrow, 'A' };
-static const PPPortInfo e_text = { "fe_td_text", 0x803AECE4u, "i", 'i', 32, thunk_text, 'A' };
-const PPPortInfo *const fe10_trackdraw_entries[] = { &e_box, &e_arrow, &e_text, NULL };

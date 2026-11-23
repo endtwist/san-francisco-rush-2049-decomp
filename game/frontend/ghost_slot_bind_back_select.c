@@ -20,11 +20,3 @@ s32 pp_ghost_slot_bind_back_select(PakEntrySlot *h)
 {
     return pp_ghost_slot_bind(h, 1, 1);
 }
-
-PPRet pp_thunk_ghost_slot_bind_back_select(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)pp_ghost_slot_bind_back_select(ghost_slot_arg(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_ghost_slot_bind_back_select = { "ghost_slot_bind_back_select", 0x800CC804u, "i", 'i', 32, pp_thunk_ghost_slot_bind_back_select, 'g' };

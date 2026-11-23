@@ -107,9 +107,6 @@ extern const PPPortInfo pp_info_ui_dl_end;
 extern const PPPortInfo pp_info_ui_dl_begin;
 extern const PPPortInfo pp_info_voices_shutdown;
 extern const PPPortInfo pp_info_audio_shutdown;
-extern const PPPortInfo pp_info_lang_text_parse;
-extern const PPPortInfo pp_info_lang_update;
-extern const PPPortInfo pp_info_lang_init;
 extern const PPPortInfo pp_info_heap_compact;
 extern const PPPortInfo pp_info_hud_obj_pool_init;
 extern const PPPortInfo pp_info_view_projection_set;
@@ -224,7 +221,6 @@ extern const PPPortInfo pp_info_tex_dl_scroll;
 extern const PPPortInfo pp_info_tex_anim_update;
 extern const PPPortInfo pp_info_tex_dl_image_get;
 extern const PPPortInfo pp_info_tex_anim_init;
-extern const PPPortInfo pp_info_font_char_width;
 extern const PPPortInfo pp_info_text_wrap_line_count;
 extern const PPPortInfo pp_info_text_strcat;
 extern const PPPortInfo pp_info_text_strcpy;
@@ -267,10 +263,7 @@ extern const PPPortInfo pp_info_frame_submit_and_poll_inputs;
 extern const PPPortInfo pp_info_car_effect_entities_update;
 extern const PPPortInfo pp_info_ghost_record_insert;
 extern const PPPortInfo pp_info_heap_block_relocate;
-extern const PPPortInfo pp_info_heap_block_resize;
-extern const PPPortInfo pp_info_ghost_entry_images_release;
 extern const PPPortInfo pp_info_ghost_slot_bind;
-extern const PPPortInfo pp_info_ghost_slot_bind_back_select;
 extern const PPPortInfo pp_info_profile_car_set;
 extern const PPPortInfo pp_info_option_default_get;
 extern const PPPortInfo pp_info_profile_init;
@@ -321,7 +314,6 @@ extern const PPPortInfo pp_info_players_frame_update;
 extern const PPPortInfo pp_info_car_sound_reset;
 extern const PPPortInfo pp_info_snd_start_cmd;
 extern const PPPortInfo pp_info_race_go_start;
-extern const PPPortInfo pp_info_audio_options_title_box_set;
 extern const PPPortInfo pp_info_snd_cmd_music_fade_post;
 extern const PPPortInfo pp_info_mainui_column_enabled;
 extern const PPPortInfo pp_info_path_point_prev;
@@ -365,12 +357,9 @@ extern const PPPortInfo pp_info_View3Cam;
 extern const PPPortInfo pp_info_view1_suscomp_offset;
 extern const PPPortInfo pp_info_munge_gLink_data;
 extern const PPPortInfo pp_info_screen_fade_set;
-extern const PPPortInfo pp_info_exit_game_hook;
 extern const PPPortInfo pp_info_input_and_ctrl_configs_reset;
 extern const PPPortInfo pp_info_RenameBlit;
 extern const PPPortInfo pp_info_AnimateTach;
-extern const PPPortInfo pp_info_checkword;
-extern const PPPortInfo pp_info_FilterBadChars;
 extern const PPPortInfo pp_info_results_boxes_free;
 extern const PPPortInfo pp_info_name_table_find_or_add;
 extern const PPPortInfo pp_info_name_entry_init;
@@ -535,9 +524,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_ui_dl_begin,
     &pp_info_voices_shutdown,
     &pp_info_audio_shutdown,
-    &pp_info_lang_text_parse,
-    &pp_info_lang_update,
-    &pp_info_lang_init,
     &pp_info_heap_compact,
     &pp_info_hud_obj_pool_init,
     &pp_info_view_projection_set,
@@ -652,7 +638,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_tex_anim_update,
     &pp_info_tex_dl_image_get,   /* override */
     &pp_info_tex_anim_init,
-    &pp_info_font_char_width,
     &pp_info_text_wrap_line_count,
     &pp_info_text_strcat,
     &pp_info_text_strcpy,
@@ -695,10 +680,7 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_car_effect_entities_update,
     &pp_info_ghost_record_insert,
     &pp_info_heap_block_relocate,
-    &pp_info_heap_block_resize,
-    &pp_info_ghost_entry_images_release,
     &pp_info_ghost_slot_bind,   /* override */
-    &pp_info_ghost_slot_bind_back_select,
     &pp_info_profile_car_set,
     &pp_info_option_default_get,
     &pp_info_profile_init,
@@ -749,7 +731,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_car_sound_reset,
     &pp_info_snd_start_cmd,
     &pp_info_race_go_start,
-    &pp_info_audio_options_title_box_set,
     &pp_info_snd_cmd_music_fade_post,
     &pp_info_mainui_column_enabled,
     &pp_info_path_point_prev,
@@ -793,12 +774,9 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_view1_suscomp_offset,
     &pp_info_munge_gLink_data,
     &pp_info_screen_fade_set,
-    &pp_info_exit_game_hook,
     &pp_info_input_and_ctrl_configs_reset,
     &pp_info_RenameBlit,
     &pp_info_AnimateTach,
-    &pp_info_checkword,
-    &pp_info_FilterBadChars,
     &pp_info_results_boxes_free,
     &pp_info_name_table_find_or_add,
     &pp_info_name_entry_init,

@@ -344,26 +344,3 @@ s32 pp_results_laptimes_draw(const Blit *task)
     }
     return 1;
 }
-
-static PPRet pp_thunk_results_standings_race_draw(const PPArg *a)
-{
-    PPRet r;
-
-    memset(&r, 0, sizeof r);
-    (void)a;
-    pp_results_standings_race_draw();
-    return r;
-}
-
-static PPRet pp_thunk_results_laptimes_draw(const PPArg *a)
-{
-    PPRet r;
-
-    memset(&r, 0, sizeof r);
-    r.i = (u32)pp_results_laptimes_draw((const Blit *)nat_map_host(a[0].v.i));
-    return r;
-}
-
-static const PPPortInfo pp_info_results_laptimes_draw = { "results_laptimes_draw", 0x80102F30u, "i", 'i', 32, pp_thunk_results_laptimes_draw, 'h' };
-static const PPPortInfo pp_info_results_standings_race_draw = { "results_standings_race_draw", 0x80100E58u, "", 'v', 32, pp_thunk_results_standings_race_draw, 'h' };
-const PPPortInfo *const fe10_ptres_entries[] = { &pp_info_results_standings_race_draw, &pp_info_results_laptimes_draw, NULL };
