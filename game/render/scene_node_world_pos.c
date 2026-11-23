@@ -16,11 +16,11 @@ s16 scene_parent_find(s16 child);
 
 void scene_node_world_pos(f32 *out, s32 node);
 
-/* Component k (x, y, z) of the translation of a node's object record (at +36 of the record the node's object handle word addresses).
- * The record is resource or heap data of the renderer: each component is read where the state keeps it. */
+/* Component k (x, y, z) of the translation of a node's object record (the Xform its object pointer names; the owner's layout decides where the state
+ * keeps each component, see xform_pos). */
 static f32 node_position(s32 node, u32 k)
 {
-    return *(const f32 *)nat_map_host(nat_map_n64(SCENE_NODE(node).obj) + 36 + 4 * k);
+    return xform_pos(SCENE_NODE(node).obj, (s32)k);
 }
 
 /* The world position of a node: its own translation plus that of every ancestor. */

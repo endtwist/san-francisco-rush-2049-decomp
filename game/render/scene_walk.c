@@ -15,7 +15,7 @@
  * dc-direct: 0x8009C8F0=track/scene_node_model_draw.c, 0x80099BFC=render/render_display_list.c, 0x80099B30=render/tex_tlut_load.c, 0x80087804=render/tex_dim_log2.c, 0x8009C3F8=math/asin_acos_kernel.c, 0x8008E0B8=math/vec3_normalize.c, 0x8009C5E0=camera/gfx_lookat_build.c, 0x8009D99C=render/scene_mtx_axes.c, 0x8009D708=render/scene_mtx_far.c, 0x8009D45C=render/scene_mtx_instance.c, 0x8009DD18=render/scene_node_visible.c, 0x8009DC50=render/scene_chain_visible.c, 0x8008C768=math/atan2f.c, 0x8008C680=math/atanf_pos.c, 0x8008C720=math/atanf.c, 0x8008C5E0=math/atanf_pos.c, 0x800EDDC0=frontend/gfx_frame_begin.c
  *
  * Native: nodes are ModelRec records (the pool `models`), the cursor a GfxCmd pointer into the frame block, a command's address word
- * the N64 address of the object it names (nat_map_n64). The matrices go to the frame block's matrix area, which gfx_frame.mtx_cursor addresses.
+ * the N64 address of the object it names (gfx_emit_ptr, gfx_patch_ptr). The matrices go to the frame block's matrix area, which gfx_frame.mtx_cursor addresses.
  * The branch of a pushed sub-list is patched through dl_patch, the command after the two it emitted.
  */
 #include "pp_rt.h"
@@ -80,23 +80,21 @@ static s32 node_matrix(ModelRec *node, s32 view, s32 count, u32 *out)
     return pp_scene_mtx_instance(view, &record, (GuMtx *)out, node->scaleB, count);
 }
 
-/* the light commands of a node's mode (0: one light, 1: one light, 2: two lights) */
+/* the light commands of a node's mode (0: one light, 1: one light, 2: two lights); the light blocks follow the record `node->light` in the data segment */
 static void node_lights(GfxCmd **gfx, const ModelRec *node)
 {
-    u32 lights = nat_map_n64(node->light);
-
     switch (node->mode) {
     case 0:
     case 1:
         gfx_emit(gfx, G_MOVEWORD << 24 | 0x20000u, 0x18u);
-        gfx_emit(gfx, G_MOVEMEM << 24 | 0x8060Au, lights + 8);
-        gfx_emit(gfx, G_MOVEMEM << 24 | 0x8090Au, lights);
+        gfx_emit_ptr_at(gfx, G_MOVEMEM << 24 | 0x8060Au, node->light, 8);
+        gfx_emit_ptr_at(gfx, G_MOVEMEM << 24 | 0x8090Au, node->light, 0);
         break;
     case 2:
         gfx_emit(gfx, G_MOVEWORD << 24 | 0x20000u, 0x30u);
-        gfx_emit(gfx, G_MOVEMEM << 24 | 0x8060Au, lights + 8);
-        gfx_emit(gfx, G_MOVEMEM << 24 | 0x8090Au, lights + 8 + 16);
-        gfx_emit(gfx, G_MOVEMEM << 24 | 0x80C0Au, lights);
+        gfx_emit_ptr_at(gfx, G_MOVEMEM << 24 | 0x8060Au, node->light, 8);
+        gfx_emit_ptr_at(gfx, G_MOVEMEM << 24 | 0x8090Au, node->light, 8 + 16);
+        gfx_emit_ptr_at(gfx, G_MOVEMEM << 24 | 0x80C0Au, node->light, 0);
         break;
     }
 }
@@ -212,7 +210,7 @@ s32 scene_walk(GfxCmd **gp, const ModelRec *parent, ModelRec *node, s32 view, s3
                     gfx = dl_patch - 2;
                 } else {
                     gfx_emit(&gfx, G_ENDDL << 24, 0);
-                    dl_patch[-1].w1 = nat_map_n64(gfx);
+                    gfx_patch_ptr(&dl_patch[-1], gfx);
                 }
                 dl_patch = NULL;
                 total = total + saved;
