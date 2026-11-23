@@ -1,17 +1,17 @@
 /*
  * notice_box_create_once — creates the notice boxes once.
  *
- * Guarded by a flag (cleared by the video options exit), it measures the notice text with the current font and creates two boxes with ui_box_create, placed from the rectangles at 0x8011AD38 / 0x8011AD70, and
- * starts a loop sound. The pad records (0x80156CF0) decide which boxes are made.
+ * Guarded by notice_box_created (cleared by the video options exit). Outside the attract states it measures the notice text with the current font,
+ * sets video_options.controller_flag from the connection of the menu player's pad and creates the title box from video_options.name_box_*. Then it
+ * creates the box of the notice text.
  *
  * ROM: 0x8010E8B4 (340 bytes)
  */
 #include "native/types.h"
 #include "native/nat_idx.h"
 #include "native/nat_locks.h"
-s16 pp_text_line_height(void);
+#include "frontend/text_native.h"
 void pp_video_options_title_box_set(void);
-UiBox * pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
 
 
 s32 pp_notice_box_create_once(s32 arg0)
@@ -22,7 +22,7 @@ s32 pp_notice_box_create_once(s32 arg0)
     if (notice_box_created == 0) {
         if (!(gstate & 2080636926)) {
             nat_font_set_locked(13);
-            /* the controller flag is set when the pad of the player at 0x8015698C is not connected */
+            /* the controller flag is set when the menu player's pad is not connected */
             video_options.controller_flag = (s8)(pads[nat_idx(menu_player, 4)].connected == 0);
             pp_video_options_title_box_set();
             line_y = (s16)(pp_text_line_height() * 2 + 10);

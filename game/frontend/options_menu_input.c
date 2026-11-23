@@ -1,9 +1,10 @@
 /*
  * options_menu_input — one input step of the options menu.
  *
- * Picks the pressed and held masks (the attract-mode words in demo states, otherwise the current player's pad), moves the cursor 0x80116D9C up and down over the 14 rows, skipping rows whose
- * enable byte (0x80116D14) is 0, keeps the scroll offset 0x80149DA2 in range, and on left or right changes the row's option: row 0 cycles the language (0x8013FEC8, 0..5) and applies it, the other
- * rows flip a byte of the option table 0x80146108. Then runs the common per-frame calls; on exit it runs options_menu_leave and pp_pause_panel_setup(1).
+ * Picks the pressed and held masks (the attract-mode words in demo states, otherwise the menu player's pad), moves the cursor up and down over the 14
+ * rows, skipping rows that are disabled, and keeps the scroll offset of the visible window in range. On left or right it changes the row's option: row
+ * 0 cycles the language (0..5) and applies it, the other rows flip a switch of the options. Then it runs the per-frame row animation and, on exit,
+ * options_menu_leave and pp_pause_panel_setup(1).
  *
  * ROM: 0x800DB1E0 (1400 bytes)
  */
@@ -43,7 +44,6 @@ static s8 *option_flag_of_row(u32 row)
     }
 }
 
-/* options_menu_input @ 0x800DB1E0: hand decompiled (wave2/loop) */
 void pp_options_menu_input(void)
 {
     u32 pressed, held;
@@ -67,34 +67,24 @@ void pp_options_menu_input(void)
         options_exit_request = 2;
     } else if (pressed & 0x400) {
         pp_menu_input_sound_updown(pressed);
-        v = cursor_116D9C - 1;
-        for (;;) {
-            cursor_116D9C = (s16)v;
-            v = cursor_116D9C;
+        v = cursor_116D9C;
+        do {
+            v = (s16)(v - 1);
             if (v < 0) {
-                cursor_116D9C = 13;
-                v = cursor_116D9C;
+                v = 13;
             }
-            if (options_menu_rows[nat_idx(v, 14)].enabled != 0) {
-                break;
-            }
-            v = v - 1;
-        }
+        } while (options_menu_rows[nat_idx(v, 14)].enabled == 0);
+        cursor_116D9C = (s16)v;
     } else if (pressed & 0x800) {
         pp_menu_input_sound_updown(pressed);
-        v = cursor_116D9C + 1;
-        for (;;) {
-            cursor_116D9C = (s16)v;
-            v = cursor_116D9C;
+        v = cursor_116D9C;
+        do {
+            v = (s16)(v + 1);
             if (v >= 14) {
-                cursor_116D9C = 0;
-                v = cursor_116D9C;
+                v = 0;
             }
-            if (options_menu_rows[nat_idx(v, 14)].enabled != 0) {
-                break;
-            }
-            v = v + 1;
-        }
+        } while (options_menu_rows[nat_idx(v, 14)].enabled == 0);
+        cursor_116D9C = (s16)v;
     }
     /* scroll offset: centre the cursor in a window of `rows`, clamp to [0, 14-rows] */
     rows = options_list.visible_rows;

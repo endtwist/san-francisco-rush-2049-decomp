@@ -17,7 +17,6 @@ void pp_ui_clip_rect_set(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void pp_tex_image_load_emit(const u8 *image, u16 type, u16 siz, u16 width, u16 height, u16 uls, u16 ult, u16 lrs, u16 lrt, u16 pal, s32 tile);   /* objects/tex_image_load_emit.c */
 
 
-void pp_text_glyphs_emit(const u8 *str, u32 length);
 
 /* texture page of the glyph sheet: the page's texture record (a NlTexture of the font's texture bank) and the texture load for it */
 static void page_setup(const NlTexture *page)

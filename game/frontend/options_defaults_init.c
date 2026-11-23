@@ -1,11 +1,11 @@
 /*
  * options_defaults_init — resets the player records and the options to their defaults.
  *
- * Sets the four player records (0x8014A118, 76 bytes) to port 5, inactive, no node and their index, resets the control mapping, fills the 41 option bytes (0x80146108) from option_default_get, and applies
- * them to the game globals (volumes, audio mode, cheats off).
+ * Gives each of the four player records port 5, inactive, no sound listener and its own car slot, resets the control mapping, fills the 41 option
+ * values from option_default_get and applies them to the game variables (volumes, music mode, language, HUD switches, rule settings). The cheats are
+ * switched off and nplayers and num_humans become 1.
  *
  * ROM: 0x800DE45C (1020 bytes)
- * Native: the 41 option bytes are the members of `options` in offset order (the bytes no session touched are extension members; byte 17 is the global language_chosen); the other variables are the state members of their addresses; the defaults come from option_default_get, one callee call per byte in order.
  */
 #include "native/types.h"
 #include "native/nat_none.h"
@@ -17,9 +17,7 @@ void pp_snd_cmd_music_fade_post(s32 arg0);
 void pp_snd_master_volume_queue(f32 blend, f32 amount, s32 first, s32 second);
 
 
-/* The 41 option bytes (0x80146108) are the members of `options`, in offset order; the defaults come from the callee option_default_get, one
- * call per byte in order. The other game variables are the model's members of those addresses (heap_types.spec adds the option bytes no session
- * touched, except byte 17, the global language_chosen, the cheat halfword array and the extra-cars halfword). */
+/* The 41 option values are the members of `options` in table order (value 17 is the global language_chosen). */
 static void options_store(const s8 *d)
 {
     options.value = d[0];

@@ -11,7 +11,6 @@
 #include "native/nat_bounds.h"
 void pp_menu_input_sound_play(s32 arg0);
 
-void pp_prompt_box_mark_done(s32 arg1, s32 arg2);
 
 void pp_prompt_box_mark_done(s32 arg1, s32 arg2)
 {

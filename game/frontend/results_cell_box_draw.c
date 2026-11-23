@@ -9,7 +9,6 @@
 #include "native/types.h"
 #include "native/nat_gfx2d.h"
 
-void pp_results_cell_box_draw(s32 x, s32 width, const u8 *color, s32 y, s32 height);
 
 void pp_results_cell_box_draw(s32 x, s32 width, const u8 *color, s32 y, s32 height)
 {

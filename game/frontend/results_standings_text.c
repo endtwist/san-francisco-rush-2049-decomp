@@ -17,13 +17,10 @@
 #include "native/nat_str.h"
 #include "native/rank_id.h"
 #include "render/rdl_text.h"
-void pp_ui_box_move_record(const UiBox *box, s32 x1, s32 y1, s32 x2, s32 y2);    /* frontend/ui_box_move.c */
+#include "frontend/text_native.h"
 
-s32 pp_text_font_set(s32 selection);
-s16 pp_text_line_height(void);
 
 s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
-s32 pp_text_width(const u8 *str, s16 maxlen);   /* frontend/text_width.c */
 
 /* IDO cvt.w.s-based float -> u32 (see header) */
 static u32 w2_f2u(f32 x)

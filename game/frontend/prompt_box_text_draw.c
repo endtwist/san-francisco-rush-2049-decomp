@@ -15,17 +15,14 @@
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"
 #include "native/nat_locks.h"
-void pp_text_draw(s16 x, s16 y, const u8 *object);
+#include "frontend/text_native.h"
 u8 *pp_text_strcpy(u8 *destination, const u8 *source);
 u8 *pp_text_strcat(u8 *destination, const u8 *source);
 void pp_text_draw_wrapped(s16 x, s16 y, s16 width, s16 height, s16 page, s16 skip_lines, u8 *str);
 
-void pp_text_color_set(s32 mode);
-s16 pp_text_line_height(void);
 
 #undef prompt_box_text_draw /* rom_calls.h: the registry call macro of this function */
 
-void pp_prompt_box_text_draw(s32 row, s32 col);
 
 void pp_prompt_box_text_draw(s32 row, s32 col)
 {

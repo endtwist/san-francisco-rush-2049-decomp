@@ -15,15 +15,12 @@
 #include "native/nat_str.h"
 #include "native/nat_stage.h"
 #include "render/rdl_text.h"
+#include "frontend/text_native.h"
 
-s32 pp_text_font_set(s32 selection);
-void pp_text_color_set(s32 mode);
-void pp_text_depth_set(f32 value);
 
 s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
 void pp_results_cell_box_draw(s32 x, s32 width, const u8 *color, s32 y, s32 height);   /* frontend/results_cell_box_draw.c */
 void pp_text_ellipsize_to_width(u8 *dst, const u8 *src, s16 maxWidth);                  /* race/text_ellipsize_to_width.c */
-void pp_text_draw(s16 x, s16 y, const u8 *object);                                     /* frontend/text_draw.c */
 
 static void slot_locked(s32 sel)
 {

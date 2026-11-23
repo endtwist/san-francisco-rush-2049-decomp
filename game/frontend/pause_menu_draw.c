@@ -1,22 +1,17 @@
 /*
  * pause_menu_draw — blit callback of the pause menu.
  *
- * Clears the blit's hide byte (UpdateBlit when it was set); when the blit is visible it draws the eight menu lines in font 10, one under the other from two lines below the
- * pause panel anchor, each centred on the anchor x, the selected one (0x80149D98) in colour 22 and the others in colour 1, under text depth 0.
+ * Clears the blit's hide flag (UpdateBlit when it was set). When the blit is visible it draws the eight menu lines in font 10, one under the other
+ * from two lines below the pause panel anchor, each centred on the anchor x, the selected one (menurow) in colour 22 and the others in colour 1, under
+ * text depth 0. The lines are the eight strings that follow the pause menu title in the string table of lang_text.
  *
  * ROM: 0x8010B7FC (460 bytes)
- * Native: the blit is a `Blit *` (hide at +0x1A); the lines are the entries from index +1 of the table the header halfword +0x70 names in lang_text.strings
- * (native/nat_str.h); the selection is menurow; the lock is ghost_port_status[4].
  */
 #include "native/types.h"
 #include "native/nat_str.h"
 #include "native/nat_locks.h"
-s16 pp_text_line_height(void);
-void pp_text_draw(s16 x, s16 y, const u8 *object);
-s32 pp_text_width(const u8 *str, s16 maxlen);
+#include "frontend/text_native.h"
 void pp_UpdateBlit(Blit *spr);
-void pp_text_depth_set(f32 value);
-void pp_text_color_set(s32 mode);
 
 
 s32 pp_pause_menu_draw(Blit *blt)

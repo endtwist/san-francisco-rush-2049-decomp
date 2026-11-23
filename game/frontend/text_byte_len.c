@@ -8,7 +8,6 @@
  */
 #include "native/types.h"
 
-s32 pp_text_byte_len(const u8 *str, s16 max);
 
 s32 pp_text_byte_len(const u8 *str, s16 max)
 {

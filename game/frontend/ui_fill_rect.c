@@ -9,7 +9,6 @@
 #include "native/nat_gfx2d.h"
 #include "frontend/text_native.h"
 
-void pp_ui_fill_rect(s32 x0, s32 y0, s32 x1, s32 y1, const u8 *color);
 
 void pp_ui_fill_rect(s32 x0, s32 y0, s32 x1, s32 y1, const u8 *color)
 {

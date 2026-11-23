@@ -19,15 +19,12 @@
 #include "native/nat_idx.h"
 #include "native/nat_str.h"
 #include "native/nat_locks.h"
-void pp_ui_box_release(UiBox *box);
+#include "frontend/text_native.h"
 void RemoveBlit(Blit *blit);
 void bv_deadline_set(f32 secs);   /* boot/boot_vi.c: the frame deadline */
 Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits);
-s32 pp_text_width(const u8 *str, s16 maxlen);
-s16 pp_text_line_height(void);
 void pp_results_standings_text(void);
 void pp_results_boxes_free(void);
-UiBox * pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
 void pp_ghost_record_match(s32 idx);
 
 /* the box rectangles table has four player counts of four rectangles */

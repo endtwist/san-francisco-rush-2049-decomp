@@ -1,19 +1,20 @@
 /*
  * options_menu_setup — builds the options screen.
  *
- * Creates the screen's models and blits and the row records (14 rows) from the option table, positioning them with title_pos_calc and the camera records, and sets the cursor and scroll state.
+ * Counts the enabled rows, sizes the visible window from the text line height and sets the cursor and scroll state. In the attract states it creates
+ * the scene nodes of the 32 slide rows (options_nodes: kind, scene node, angle, matrix, position, alpha), textures and positions the selector arrow
+ * and the title button and starts the row blit (options_list_blit). Otherwise it creates the page box (options_page_blit) and the title box. Finally
+ * it clears the controller and player input.
+ *
+ * The pad index of player 0 has no member of its own in the model: its bytes are effect_objs[98].pos[1] (the last elements of the effect pool run over
+ * it), read as the s32 they are.
  *
  * ROM: 0x800DABDC (1540 bytes)
- *
- * Native: the rows are options_nodes (32 records of 64 bytes: kind, scene node, angle, matrix, position, alpha; the model's extension of the generated block), the
- * row enables options_menu_rows, the row names options_row_names, the texture names of the badges options_tex_*, the blit descriptors of the two screens
- * options_list_blit / options_page_blit. The callees are called with typed arguments: the row's transform (its matrix and position are one Xform) for the scene node,
- * the NlTexture of a name for the texture words, the descriptor for the blit chain; the error word of MBOX_FindTexture_Err is a local. The word at 0x8015690C
- * (the pad of player 0) has no member of its own in the model: its bytes are effect_objs[98].pos[1] (the effect pool's last elements run over it), read as the s32 they are.
  */
 #include "native/types.h"
 #include "native/nat_host.h"
 #include "native/nat_bounds.h"
+#include "frontend/text_native.h"
 void pp_view_records_reset_all(void);
 void pp_options_title_box_place(void);
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
@@ -22,17 +23,14 @@ s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);
 void mat3_tilt_x(f32 angle, f32 (*uv)[3]);
 void pp_scene_node_tex_set(s16 node_index, NlTexture *tex, s32 word);
 Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits);   /* hud/NewMultiBlit.c */
-UiBox * pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
 
-static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };   /* the 3x3 identity the ROM keeps at 0x8011418C */
-s32 pp_text_font_set(s32 selection);
+static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };
 
-s16 pp_text_line_height(void);
 void pp_view_frame_quads_create(void);
 void mat3_scale(const f32 (*src)[3], f32 (*dst)[3], f32 scale);
 void controller_and_player_input_clear(void);
 
-/* the row's transform: its matrix and the position that follows it (+12 .. +60 of the record) are one Xform, the owner the row's scene node follows */
+/* the row's transform: its matrix and the position that follows it are one Xform, the owner the row's scene node follows */
 static Xform *row_xform(OptionsNode *row) { return (Xform *)(void *)row->mat; }
 
 /* the texture record named `name` of the loaded banks, for the scene node of row `row` */
@@ -43,7 +41,7 @@ static NlTexture *named_texture(const u8 *name)
     return (NlTexture *)pp_MBOX_FindTexture_Err((const char *)name, &id, 0, (s8)(lang.language - 1), 1);
 }
 
-/* 0x8015690C: the pad index of player 0 (see the header) */
+/* the pad index of player 0 (see the header) */
 static s32 player0_pad(void)
 {
     s32 v;

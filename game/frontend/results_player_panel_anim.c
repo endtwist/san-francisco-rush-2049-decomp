@@ -16,12 +16,9 @@
 #include "native/nat_str.h"
 #include "native/nat_stage.h"
 #include "render/rdl_text.h"
+#include "frontend/text_native.h"
 void pp_text_draw_wrapped(s16 x, s16 y, s16 width, s16 height, s16 page, s16 skip_lines, u8 *str);
 
-void pp_text_color_set(s32 mode);
-s32 pp_text_font_set(s32 selection);
-void pp_text_depth_set(f32 value);
-s16 pp_text_line_height(void);
 
 s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
 void pp_text_ellipsize_to_width(u8 *dst, const u8 *src, s16 maxWidth);
@@ -30,8 +27,6 @@ void pp_game_results_exit(s32 arg);
 #define TMP_LEN 0x10     /* the clipped name */
 #define TXT_LEN 0x54     /* the line */
 
-void pp_text_draw(s16 x, s16 y, const u8 *object);
-s32 pp_text_width(const u8 *str, s16 maxlen);
 
 static void w2_text(s32 x, s32 y, const u8 *s)
 {

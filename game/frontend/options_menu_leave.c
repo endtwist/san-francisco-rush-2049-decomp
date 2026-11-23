@@ -1,7 +1,8 @@
 /*
  * options_menu_leave — tears down the options screen.
  *
- * Outside the attract states it stops the screen's sounds (ui_boxes_release_all) and clears 0x80116DA4; then removes the screen's blits and releases its models.
+ * Outside the attract states it releases the screen's UI boxes (ui_boxes_release_all) and clears options_menu.title_box. Then it removes the screen's
+ * blit, frees the frame quads and the scene nodes of the slide rows, and resets the list mode and the built flag.
  *
  * ROM: 0x800DA0BC (184 bytes)
  */
@@ -25,7 +26,7 @@ void pp_options_menu_leave(void)
         options_menu.blit = NULL;
     }
     pp_view_frame_quads_free();
-    /* the 32 rows of the slide table (0x8011650C, stride 64): each holds the model handle of its row, -1 for none */
+    /* the 32 rows of options_nodes: each holds the scene node handle of its row, -1 for none */
     for (i = 0; i < 32; i++) {
         s32 handle = options_nodes[i].handle;
 

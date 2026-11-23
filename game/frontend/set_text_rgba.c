@@ -8,7 +8,6 @@
  */
 #include "native/types.h"
 
-void pp_set_text_rgba(u8 a, u8 b, u8 c, u8 d);
 
 void pp_set_text_rgba(u8 a, u8 b, u8 c, u8 d)
 {

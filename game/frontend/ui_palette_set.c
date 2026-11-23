@@ -8,8 +8,8 @@
  */
 #include "native/types.h"
 #include "native/nat_gfx2d.h"
+#include "frontend/text_native.h"
 
-void pp_ui_palette_set(const u8 *img, s32 mode, s32 pal, s32 bank);
 
 /* a 4-byte colour as the big-endian word the RDP command carries */
 static u32 colour_word(const u8 *c)

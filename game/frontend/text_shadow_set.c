@@ -8,7 +8,6 @@
  */
 #include "native/types.h"
 
-void pp_text_shadow_set(u32 first, u32 second);
 
 void pp_text_shadow_set(u32 first, u32 second)
 {

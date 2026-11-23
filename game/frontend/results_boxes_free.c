@@ -8,7 +8,7 @@
  */
 #include "native/types.h"
 #include "native/nat_idx.h"
-void pp_ui_box_release(UiBox *box);
+#include "frontend/text_native.h"
 
 
 void pp_results_boxes_free(void)

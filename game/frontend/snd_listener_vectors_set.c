@@ -13,7 +13,6 @@
 #include "native/nat_host.h"
 #include <assert.h>
 
-void pp_snd_listener_vectors_set(f32 (*node_vectors)[3], const f32 *a, const f32 *b, const f32 *c, const f32 *d);
 
 void pp_snd_listener_vectors_set(f32 (*node_vectors)[3], const f32 *a, const f32 *b, const f32 *c, const f32 *d)
 {

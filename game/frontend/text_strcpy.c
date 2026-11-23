@@ -9,7 +9,6 @@
  */
 #include "native/types.h"
 
-u8 *pp_text_strcpy(u8 *destination, const u8 *source);
 
 u8 *pp_text_strcpy(u8 *destination, const u8 *source)
 {

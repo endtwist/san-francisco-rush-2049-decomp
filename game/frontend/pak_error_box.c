@@ -1,15 +1,15 @@
 /*
  * pak_error_box — the modal Controller Pak message box (the error callback stored in pak_error_hook.error_callback).
  *
- * pak_error_box(box, mode, a2, a3, a4, a5, a6): a2 / a3 are not used; a4 and a5 are the addresses of the two flag bytes the box fills in (the caller's retry
- * and abort bytes), a6 the address of the poll routine handed to prompt_box_update. Opens a multi-blit (the descriptor pak_box_blit) and the box
- * (prompt_box_open(box, mode, 10, 10, 300, 180)), then for each player i below nplayers saves the view's fog (view_fog_get into local arrays)
- * and hides it with view_fog_set(1000, 999, 0, 0, 0, 255, i). Until prompt_box_update sets the done flag: when the thread id is 7 the frame is submitted and the
- * inputs polled, and unless mode is 10, 11, 12 or 13 pp_pak_note_scan(0, 0) runs. Then the blit is removed and every player's view is restored
- * with the saved values.
+ * pak_error_box_show(port, mode, flag_a, flag_b, poll): opens a multi-blit (the descriptor pak_box_blit) and the box (prompt_box_open(port, mode, 10,
+ * 10, 300, 180)), then for each player below nplayers saves the view's fog (view_fog_get) and hides it with view_fog_set(1000, 999, 0, 0, 0, 255,
+ * view). Until prompt_box_update sets the done flag it submits the frame and polls the inputs (when on thread 7) and, unless mode is 10, 11, 12 or 13,
+ * scans the notes (pp_pak_note_scan). Then it removes the blit and restores every player's view fog. flag_a and flag_b are the two bytes
+ * prompt_box_update fills in (the caller's retry and abort flags). poll is the code address of the routine prompt_box_update polls: pak_is_disabled,
+ * or none.
  *
- * Native: the fog values, the done flag and the two flag bytes are locals (the flag bytes are read once and written back after the loop); the
- * blit, the view, the box and the prompt calls are direct. The poll routine of a6 is pak_is_disabled or none (poll_call).
+ * pak_error_box(box, mode, a2, a3, a4, a5, a6) is the form of the callback word: a2 and a3 are unused, a4 and a5 are the addresses of the two flag
+ * bytes and a6 is the poll routine.
  *
  * ROM: 0x800DE20C (584 bytes)
  */
@@ -26,8 +26,6 @@ void prompt_box_open(s32 player, s32 mode, s32 arg2, s32 arg3, s32 arg4, s32 arg
 void pp_prompt_box_update(s32 player, s8 *flag_a, s8 *flag_b, s8 *done, s32 (*poll)(void));
 s32 pp_osGetThreadId(struct OSThread *thread);
 
-void pak_error_box(u32 box, s32 mode, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6);
-void pak_error_box_show(s32 port, s32 mode, s8 *flag_a, s8 *flag_b, u32 poll);
 
 #define VIEWS 4
 
@@ -45,8 +43,8 @@ static s32 poll_call(void)
     return pp_pak_is_disabled(0);
 }
 
-/* The message box on typed flags: *flag_a and *flag_b are the two bytes prompt_box_update fills in (the caller's retry and abort flags), `poll` the ROM
- * address of the routine it polls. The address form below is for the callers that hold the flags as emulated words. */
+/* The message box on typed flags: *flag_a and *flag_b are the two bytes prompt_box_update fills in (the caller's retry and abort flags), `poll` the code
+ * address of the routine it polls. The address form below is for the callers that hold the flags as words of the saved state. */
 void pak_error_box_show(s32 port, s32 mode, s8 *flag_a, s8 *flag_b, u32 poll)
 {
     Blit *blit;

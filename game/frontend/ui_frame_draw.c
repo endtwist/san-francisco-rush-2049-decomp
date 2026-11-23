@@ -21,6 +21,7 @@
 #include "native/nat_render_glue.h"
 #include "native/nat_scene_emit.h"
 #include "native/loaders/nl_objs.h"
+#include "frontend/text_native.h"
 
 
 
@@ -28,13 +29,10 @@ GfxCmd *scene_emit_first;   /* the span of the main display list the scenes of t
 GfxCmd *scene_emit_last;
 s32 scene_emit_views;
 void render_view(s32 view, const View *eye);
-void pp_ui_draw_flags_set(u32 mask);
-void pp_ui_draw_flags_clear(u32 mask);
 void pp_ui_prim_depth_set(u16 depth);
 void pp_ui_fade_apply(u16 arg0);
 void pp_ui_clip_rect_set(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void pp_ui_fill_rect(s32 x0, s32 y0, s32 x1, s32 y1, const u8 *color);
-void pp_ui_palette_set(const u8 *img, s32 mode, s32 pal, s32 bank);
 void pp_tex_image_load_emit(const u8 *image, u16 type, u16 siz, u16 width, u16 height, u16 uls, u16 ult, u16 lrs, u16 lrt, u16 pal, s32 tile);
 void pp_draw_tex_rect(s32 x, s32 y, s32 right, s32 bottom, s32 s, s32 t);
 

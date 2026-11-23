@@ -11,7 +11,6 @@
 u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);
 void pp_menu_input_sound_leftright(s32 arg0);
 
-void pp_prompt_box_toggle_enable(s32 arg0, s32 arg1);
 
 /* The 88-byte player record of prompt_boxes holds two 44-byte slots (as in prompt_box_mark_done): arg0 * 2 + arg1 is the flat slot
  * number, a slot outside the eight is a fault. */

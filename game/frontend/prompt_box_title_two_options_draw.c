@@ -15,13 +15,10 @@
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"
 #include "native/nat_locks.h"
-void pp_text_draw(s16 x, s16 y, const u8 *object);
+#include "frontend/text_native.h"
 void pp_text_draw_wrapped(s16 x, s16 y, s16 width, s16 height, s16 page, s16 skip_lines, u8 *str);
 
-void pp_text_color_set(s32 mode);
-s16 pp_text_line_height(void);
 
-void pp_prompt_box_title_two_options_draw(s32 flag, s32 row, s32 col, const u8 *buf);
 
 void pp_prompt_box_title_two_options_draw(s32 flag, s32 row, s32 col, const u8 *buf)
 {

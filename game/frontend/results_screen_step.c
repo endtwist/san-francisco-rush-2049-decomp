@@ -9,7 +9,7 @@
 #include "native/types.h"
 #include "native/nat_idx.h"
 #include "native/nat_stage.h"
-void pp_ui_box_release(UiBox *box);
+#include "frontend/text_native.h"
 void bv_deadline_set(f32 secs);   /* boot/boot_vi.c: the frame deadline */
 s32 pp_viDeadlinePassed(void);
 PakEntrySlot *pp_pak_ghost_compress(GhostHeader *arg0, s8 *arg1);

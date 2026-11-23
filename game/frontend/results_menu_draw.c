@@ -11,13 +11,10 @@
 #include "native/types.h"
 #include "native/nat_str.h"
 #include "native/nat_locks.h"
-s16 pp_text_line_height(void);
+#include "frontend/text_native.h"
 void pp_results_standings_race_draw(void);
-void pp_text_draw(s16 x, s16 y, const u8 *object);
 void battle_results_draw(void);    /* frontend/fe10_ptend.c: the battle standings table */
 void pp_results_standings_stunt_draw(void);
-void pp_text_depth_set(f32 value);
-void pp_text_color_set(s32 mode);
 s32 pp_results_menu_row_enabled(s32 row);
 
 

@@ -17,15 +17,12 @@
 #include "native/nat_host.h"
 #include "native/nat_str.h"
 #include "native/nat_locks.h"
+#include "frontend/text_native.h"
 void pp_unlocks_msg_draw(void);
-void pp_text_draw(s16 x, s16 y, const u8 *object);
-s32 pp_text_width(const u8 *str, s16 maxlen);
 s32 pp_text_char_count(const u8 *string);
 void pp_text_ellipsize_to_width(u8 *dst, const u8 *src, s16 maxWidth);
 void hs_entry_draw(s32 p);    /* frontend/fe10_ptend.c: the high-score name entry of a player */
 void pp_ghost_save_draw(void);
-void pp_text_depth_set(f32 value);
-void pp_text_color_set(s32 mode);
 
 
 #define COLOR(c) pp_text_color_set(c)

@@ -16,7 +16,6 @@
 u8 *pp_strncpy(u8 *dest, const u8 *src, u32 n);
 s8 pp_res_slot_loaded_get(s32 arg0);
 
-s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);
 
 /* The record's 16-character name: the 12 bytes of NlModel.name, then the four bytes of the word that follows them (the name of 13 to 16 characters runs on
  * into it; the loader keeps that word as a value, its bytes are the characters in big-endian order). */

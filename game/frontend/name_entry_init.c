@@ -1,12 +1,10 @@
 /*
  * name_entry_init — prepares the high-score name entry.
  *
- * For each human player (num_humans) clears the entry buffers (name_entry_source, entry_names, name_entry, places), copies the player's saved name (strcpy) into the entry and sets the entry flag array new_aux; also sets port_name_index.
- *
- * Native: the player's profile is players[i].profile -> default_car entry -> ProfileSlot (note handle +8, name +20); entry slot name_entry_source[i] holds the
- * N64 address of that profile handle (a name-source word, read by the name entry screen) or the name-table index of the player's port
- * (port_name_index[port]); the entered names are entry_names[i] (13 bytes) and the table of preset names name_table[]. strcpy, memset and
- * strlen are hosted routines: registry calls with the N64 addresses of the typed buffers. A preset index outside the 20 names is a fault.
+ * For each human player (num_humans) records the source of the player's name (name_entry_source: the profile when it has a saved note, otherwise the
+ * preset name row of the player's port, port_name_index) and marks in new_aux the players who finished in a place of the results table (places). Only
+ * those players enter a name. The entry text (entry_names, 13 bytes) starts as the saved profile name, or as the preset name of the port (empty when
+ * the port has none) with new_aux set and name_cursor at the end of the text. A preset index outside the 20 names of name_table is a fault.
  *
  * ROM: 0x800F2888 (416 bytes)
  */

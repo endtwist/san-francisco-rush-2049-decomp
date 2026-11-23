@@ -1,16 +1,11 @@
 /*
  * options_menu_anim — animates the options screen's 3D rows.
  *
- * Per frame it moves, scales and turns the scene nodes of the options rows (mat3_tilt_x, mat3_turn_z, mat3_scale; slide angles at 0x8011650C), shows or hides them (scene_node_show, scene_node_hide), and switches the
- * texture of the BUTTON and BUTTON_SELECT nodes for the selected row (0x80116D9C).
+ * Per frame it moves, scales and turns the scene nodes of the options rows (the selector arrow options_nodes[28] and the 14 button pairs), shows or
+ * hides them by their fade alpha, and switches the texture of the BUTTON and BUTTON_SELECT nodes for the selected row (the cursor row). Rows scroll
+ * towards their target position at a limited speed; the options_menu.snap flag jumps them there.
  *
  * ROM: 0x800DA2C0 (2316 bytes)
- *
- * dc-vary: 80152740=43000000; 80152740=42200000; 80152740=44200000; 80152740=3f800000
- *
- * Native: the rows are options_nodes (the model's 64-byte row records: kind, node, angle, matrix, position, alpha), the row enables options_menu_rows. The callees
- * take typed pointers. The position a row had before the frame moves it is the local old_y. The colour word of the rows is the local `color` (alpha in its low byte),
- * copied into the scene nodes' colour word.
  */
 #include "native/types.h"
 #include "native/nat.h"
@@ -25,11 +20,7 @@ void mat3_tilt_x(f32 angle, f32 (*uv)[3]);
 void mat3_turn_z(f32 angle, f32 (*uv)[3]);
 void pp_scene_node_tex_set(s16 node_index, NlTexture *tex, s32 word);
 
-static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };   /* the 3x3 identity the ROM keeps at 0x8011418C */
-
-/* NOTE: string "BUTTON": 4 copies in the image; the retail code of options_menu_anim addresses 0x80121058 */
-
-/* NOTE: string "BUTTON_SELECT": 4 copies in the image; the retail code of options_menu_anim addresses 0x80121048 */
+static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };
 
 void pp_options_menu_anim(void)
 {
