@@ -2,16 +2,15 @@
  * coin_object_update — effect-node callback of a coin pickup.
  *
  * With update == 0 the node is freed. Nothing happens while the state word
- * 0x801170FC is non-zero. If the coin's entity is flagged 0x80 its scene nodes
+ * walk_disable is non-zero. If the coin's entity is flagged 0x80 its scene nodes
  * and pool entry are freed. On the first run (flag bit 1 clear) the coin gets
- * a number (counter 0x80151610 plus 8 for the flag 64 kind, else counter
- * 0x80151964), a spin of 3 about y, a scene node at the entity position and
+ * a number (the kind's coin counter, plus 8 for the flag 64 kind), a spin of 3 about y, a scene node at the entity position and
  * a colour, then for each player it asks track_coin_collected: players who
  * already have the coin get the node hidden for them, the others are noted in
  * the coin's missing mask (+72); when every player has it the coin is freed.
  * Every frame the spin rate scaled by the frame time rotates the coin matrix.
  * resource_set_object and resource_set_color are small helpers that write the
- * object and colour fields of a scene resource record (68 bytes at 0x8012E700).
+ * object and colour fields of a scene resource record (the 68-byte ModelRec of models[]).
  *
  * ROM: 0x8010E0FC (1000 bytes)  coin_object_update
  * ROM: none (C helper)  resource_set_object
@@ -19,8 +18,7 @@
  *
  * Native: the node is an EffectNode whose link is the coin's entity (a Target: flags, scene node, position; its pool node is the LevelObject element, nat_pool_node_remove) and whose data is the coin record
  * (TargetData: scene node of the coin model, matrix, position, spin, missing mask, number); the two helpers are the object and colour members of
- * the scene node (ModelRec.id, .v3C), the two colour words the rodata words at 0x80118E14 / 0x80118E18. The spin step is a local (the original's
- * frame at +0): under the harness the rotation is the registry call on the frame words, in the end state the direct call (nat_stage.h).
+ * the scene node (ModelRec.id, .v3C), the two colour words the rodata constants. The spin step is a local handed to rotateuv.
  */
 #include "pp_rt.h"
 #include "native/nat_idx.h"
@@ -37,7 +35,7 @@ s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);
 u32 track_coin_collected_of_player(s32 index, s32 bit);
 void mat3_copy(const f32 *src, f32 *dst);
 
-static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };   /* the 3x3 identity the ROM keeps at 0x8011418C */
+static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };   /* the 3x3 identity of the ROM data */
 
 void pp_coin_object_update(EffectNode *node, s16 update);
 void pp_rotateuv(const f32 *angles, f32 *mat);

@@ -5,14 +5,14 @@
  * slot) and fills the car's four particles: a scene node per particle at the car's
  * position lowered by 3, orange-yellow colour (244, 205, 20, alpha 128), with random
  * stretch, spin and a timer of 25 to 34 drawn from the linear congruential generator
- * (seed). With fewer than four players and either unk_80156994 or track_index >= 6 it also
+ * (seed). With fewer than four players and either the debug flag or track_index >= 6 it also
  * creates a white extra (glow) particle and starts crash effect 5. The node is linked at
  * the head of the effect list (freelist).
  *
  * ROM: 0x80090308 (1128 bytes)
  * Native: the car's pool is car_particle_pools[car], its four particles the CarParticle records of car_particles_<car> and their scene
  * nodes the pool's handle_0..3 (handle_4 is the glow node, its matrix glow_mat); the colour words are the scene nodes' v3C. mat3_copy,
- * the effect node, the scene nodes and crash_effect_spawn are direct calls.
+ * the effect node, the scene nodes and crash_effect_spawn are direct calls. The effect node's callback word is the entry word that PhysicsObjectList_Update maps back to car_explosion_particles_update.
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -30,7 +30,9 @@ EffectNode * effect_node_alloc(void);
 void pp_car_explosion_spawn(s16 car);
 void mat3_copy(const f32 *src, f32 *dst);
 
-static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };   /* the ROM's 3x3 identity at 0x8011418C */
+#define EFFECT_CB_CAR_EXPLOSION_PARTICLES 0x80090FECu   /* ROM: entry word of car_explosion_particles_update, as PhysicsObjectList_Update's table names it */
+
+static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };   /* the ROM's 3x3 identity */
 
 /* the game's linear congruential generator, 15 bits */
 static u32 rng(void)
@@ -51,7 +53,7 @@ void pp_car_explosion_spawn(s16 car_w)
         const CarData *vehicle = &game_car[car];
         s32 j;
 
-        node->unk_14 = 0x80090FECu;                 /* callback: car_explosion_particles_update */
+        node->unk_14 = EFFECT_CB_CAR_EXPLOSION_PARTICLES;
         node->value = race_clock;
         node->state = car_w;
         for (j = 0; j < 4; j++) {

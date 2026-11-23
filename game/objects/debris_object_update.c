@@ -1,10 +1,10 @@
 /*
  * debris_object_update — effect-node callback of a piece of debris.
  *
- * With mode 0 the node is freed. Nothing happens while 0x801170FC is non-zero.
- * Each frame the model's velocity (phys +12) is changed by the vector at
- * 0x80121DDC times 0.15 and added to its position, the angular velocity scaled
- * by the frame time (0x8002EB94) rotates the model's UV matrix, and the node
+ * With mode 0 the node is freed. Nothing happens while walk_disable is non-zero.
+ * Each frame the model's velocity (phys +12) is changed by the debris
+ * acceleration vector times 0.15 and added to its position, the angular velocity scaled
+ * by the frame time (tick_dt) rotates the model's UV matrix, and the node
  * timer (+16) counts down. At zero debris_remove frees the scene node (when
  * the kind's flag 0x2000 is set), its pool entry and the effect node.
  *
@@ -12,15 +12,13 @@
  * ROM: none (C helper)  debris_remove
  *
  * Native: the node's link is the level object (Target: scene node, kind, matrix uv, position soundPos, the data word); the data word points
- * at the physics record, two AngleVec (the angular velocity, and the velocity 12 bytes on). rotateuv is a registry call that takes the address of the scaled
- * angles: they go through the frame slot of the unconverted port (40-byte frame, offset 24; audio/nat_frame.h), which disappears when rotateuv takes the local.
+ * at the physics record, two AngleVec (the angular velocity, and the velocity 12 bytes on). rotateuv takes the scaled angles as a local array.
  */
 #include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_args.h"
-#include "audio/nat_frame.h"
 #include "native/nat_host.h"
 #include "native/nat_level_obj.h"
 void pp_rotateuv(const f32 *angles, f32 *mat);

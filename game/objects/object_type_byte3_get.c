@@ -2,12 +2,10 @@
  * object_type_byte3_get — returns byte 3 of the current font header.
  *
  * Runs pp_text_font_tables_refresh(0), which re-reads the font metrics address from
- * resource slot *0x80149780 into 0x801497F0 and, when it changed, rebuilds the
- * cached pointers: the entry table (12-byte entries after the 16-byte header,
- * at 0x80149800), the 256-entry id-to-index map at 0x80149878 and a few font
- * parameters. Then returns the byte at +3 of the header. The original file carries
- * private copies of res_slot_data_get (data word of the 20-byte resource slot at
- * 0x80156D38) and the empty res_debug_hook it calls.
+ * the font resource slot into text.bank and, when it changed, rebuilds the
+ * cached pointers: the entry table (12-byte entries after the 16-byte header),
+ * the 256-entry id-to-index map and a few font parameters. Then returns the byte at +3 of the header. The original file carries
+ * private copies of res_slot_data_get (data word of the 20-byte resource slot) and the empty res_debug_hook it calls.
  *
  * ROM: 0x800B3F28 (40 bytes)  object_type_byte3_get
  * ROM: 0x800B3D18  text_font_tables_refresh

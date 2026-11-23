@@ -737,8 +737,8 @@ AnimateWrongWay	hud/AnimateWrongWay.c	0x80108AB0	r2-B6	types.h	PASS	52 cases
 MBOX_FindTexture_Err	hud/MBOX_FindTexture_Err.c	0x800B24EC	r2-B6	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
 car_effect_entities_update	hud/car_effect_entities_update.c	0x800CADA4	r2-B6	types.h	PASS	52 cases
 hud_time_remaining_clock	objects/hud_time_remaining_clock.c	0x800EEDB0	r2-B6	types.h	PASS	28 cases
-object_rotate_by_velocity_update	objects/object_rotate_by_velocity_update.c	0x8010E694	r2-B6	types.h	PASS	73 cases
-object_rotate_countdown_update	objects/object_rotate_countdown_update.c	0x8010E828	r2-B6	types.h	PASS	10 cases
+object_rotate_by_velocity_update	objects/object_rotate_by_velocity_update.c	0x8010E694	r2-B6	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
+object_rotate_countdown_update	objects/object_rotate_countdown_update.c	0x8010E828	r2-B6	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
 object_type_byte3_get	objects/object_type_byte3_get.c	0x800B3F28	r2-B6	types.h	PASS	150 cases
 pak_note_image_release	objects/pak_note_image_release.c	0x800C7308	r2-B6	types.h	PASS	7 cases
 snd_cmd_post_music_stop	objects/snd_cmd_post_music_stop.c	0x800C87F4	r2-B6	types.h	NOCASES	no call in the 22 sessions
@@ -1134,7 +1134,7 @@ fe_car_slots_reset	frontend/fe_car_slots_reset.c	0x8039156C	r4-U6-objects-race-b
 AnimateTrackMap	hud/AnimateTrackMap.c	0x80109468	r4-U6-objects-race-battle	types.h	NOTRUN	rest6 L01 (function-pointer members): changed, not run until the test pass
 car_exhaust_flames_update	objects/car_exhaust_flames_update.c	0x800930A4	r4-U6-objects-race-battle	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
 debris_object_update	objects/debris_object_update.c	0x8010E4E4	r4-U6-objects-race-battle	types.h	PASS	2232 cases
-explosion_flipbook_update	objects/explosion_flipbook_update.c	0x800908A0	r4-U6-objects-race-battle	types.h	PASS	779 cases
+explosion_flipbook_update	objects/explosion_flipbook_update.c	0x800908A0	r4-U6-objects-race-battle	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
 setFBCollisionForce	physics/setFBCollisionForce.c	0x800CE358	r4-U6-objects-race-battle	types.h	PASS	613 cases
 RaceStateMachine_Update	race/RaceStateMachine_Update.c	0x800DB81C	r4-U6-objects-race-battle	types.h	PASS	5802 cases
 race_car_reset_check	race/race_car_reset_check.c	0x800CF69C	r4-U6-objects-race-battle	types.h	PASS	3262 cases
@@ -1176,8 +1176,8 @@ set_next_game_state	modes/set_next_game_state.c	0x800B5570	race	types.h	PASS	10 
 countdown_player_noop	race/countdown_player_noop.c	0x800FBE30	race	types.h	PASS	2 cases
 munge_gLink_data	race/munge_gLink_data.c	0x800EC914	race	types.h	PASS	8 cases
 player_cleanup_slots	race/player_cleanup_slots.c	0x800C90E0	race	types.h	PASS	6 cases
-player_mode_set	race/player_mode_set.c	0x800C84C0	race	types.h	PASS	4 cases
-player_state_set	race/player_state_set.c	0x800C9158	race	types.h	PASS	5 cases
+player_mode_set	race/player_mode_set.c	0x800C84C0	race	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
+player_state_set	race/player_state_set.c	0x800C9158	race	types.h	NOTRUN	not run: the code phase builds only, the single test pass comes after it
 players_frame_update	race/players_frame_update.c	0x800D5798	race	types.h	PASS	2 cases
 players_race_update	race/players_race_update.c	0x800D5050	race	types.h	PASS	125 cases
 race_all_finished_check	race/race_all_finished_check.c	0x800E7DD0	race	types.h	PASS	34 cases

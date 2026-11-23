@@ -1,8 +1,8 @@
 /*
  * race_state — the race phase of the game state machine.
  *
- * race_state_update advances the requested state (gstate_next, 0x801174B8; the
- * state switch applies it to the game state at 0x801174B4) and calls the per-frame
+ * race_state_update advances the requested state (gstate_next; the
+ * state switch applies it to gstate) and calls the per-frame
  * race update. The state bits, first match wins: 0x00040000 set-up begin;
  * 0x00080000 set-up; 0x00200000 pre-GO grid and countdown; 0x00100000 GO (sets the
  * deadline, requests racing); 0x00400000 racing (checkpoints and end checks);
@@ -66,8 +66,8 @@ f32 race_time_limit(void);
 
 static void deadline(f32 s) { bv_deadline_set(s); }
 static s32 deadline_passed(void) { return pp_viDeadlinePassed(); }
-/* the ROM sets a0 = 0, a1 = 1 before the jal; 0x800C813C passes both through
- * to 0x800A377C, which homes and branches on a1 (0x800A37B4, 0x800A3A44) */
+/* the ROM sets a0 = 0, a1 = 1 before the call; the wrapper passes both through
+ * to the pak note scan, which branches on a1 */
 static void ping(void) { pp_pak_note_scan(0, 1); }
 static void over(void) { race_over.unk_0_0 = 1; over2 = 1; }
 static void sfx(s32 id, s32 b) { pp_sfx_play(id, 0, b, 0); }
@@ -76,7 +76,7 @@ static void end_race(void)
     ghost_race_setup_port();
     race_hud_release();
 }
-static void music_fade(void)     /* 0x800F7F3C + 0x800C9210 (s1 1, s2 0, f20 0.0, f22 3.0) */
+static void music_fade(void)     /* the ROM wrapper (s1 1, s2 0, f20 0.0, f22 3.0) */
 {
     pp_snd_master_volume_queue(0.0f, 3.0f, 1, 0);   /* IPA f20,f22,s1,s2 */
 }

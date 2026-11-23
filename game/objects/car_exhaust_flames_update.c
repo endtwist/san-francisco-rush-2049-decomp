@@ -1,8 +1,8 @@
 /*
  * car_exhaust_flames_update — per-frame update of three models attached to a car.
  *
- * idx is the car slot, hidden hides the three scene nodes (car model table at
- * 0x80139320, 64 bytes per car; ids +4, +8, +12) and returns. Otherwise it
+ * idx is the car slot, hidden hides the three scene nodes (the car part slots,
+ * 64 bytes per car; ids +4, +8, +12) and returns. Otherwise it
  * shows them, gives them a colour whose alpha is 128 for cars after the first
  * in mode 2, or the car's byte at +929 in mode 6 with flag bit 1, and copies
  * the orientation of the car's first model node to each of them with a
@@ -12,14 +12,14 @@
  * negative; otherwise a value that depends on the car state (+976 of the
  * 2056-byte record) and the same random flicker. The scale is applied with
  * mat3_scale. et_rand is the game's linear congruential generator
- * (0x8011735C, 1103515245 * x + 12345, bits 16 to 30).
+ * (seed, 1103515245 * x + 12345, bits 16 to 30).
  *
  * ROM: 0x800930A4 (2684 bytes)  car_exhaust_flames_update
  * ROM: none (C helper)  et_rand
  *
  * Native: the three flame models are the car part slot's ids 1 to 3 (CarPartSlot), their scene objects the Xform that the model's obj word points at (a
  * matrix and a translation), the source the object of id 0; the car is a CarData (scale_374, mph_F8_, the flags), its state a Car (throttle, rpm, respawn). The colour
- * word is a local and is stored into the three models (v3C). mat3_copy and mat3_scale are registry calls with the objects' addresses.
+ * word is a local and is stored into the three models (v3C). mat3_copy and mat3_scale are direct calls on the objects' matrices.
  */
 #include "pp_rt.h"
 #include "native/types.h"
