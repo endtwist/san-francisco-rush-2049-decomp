@@ -20,6 +20,7 @@
 #include "native/nat_buf.h"
 #include "native/nat_str.h"
 #include "native/nat_host.h"
+#include "native/nat_thunk.h"
 #include "native/loaders/nl_objs.h"
 
 _Static_assert(sizeof(CarModelBuf) == 512, "CarModelBuf is the 256-colour palette");
@@ -64,18 +65,18 @@ static u16 grey_of(u16 color)
     return (u16)(((value << 8) & 63488) | ((value << 3) & 1984) | ((value >> 2) & 62) | 1);
 }
 
-/* Sets the ready flag of slot `index`: car_model_slot_ready holds eight of them; slots 8 and 9 are the flag members of the first record of
- * car_model_slots (the flags are one run of bytes). */
+/* Sets the ready flag of slot `index` (0..51): the flags are one run of 52 bytes that starts with the eight of car_model_slot_ready and goes on
+ * through the first two records of car_model_slots (index 8 is the flag member of the first record, 9 flag1, and so on, with the unnamed bytes of
+ * the records between), so an index of 8 or more is a byte of that run at its address. */
+#define READY_FLAGS_N64 0x8013FE90u
 static void ready_flag_set(s32 index)
 {
-    if (index >= 0 && index < 8)
+    if (index < 0 || index >= 52)
+        pp_fault("car_paint_palette_build: slot index outside the 52 flags", (u32)index);
+    if (index < 8)
         car_model_slot_ready[index] = 1;
-    else if (index == 8)
-        car_model_slots[0].flag = 1;
-    else if (index == 9)
-        car_model_slots[0].flag1 = 1;
-    else if (index < 0)
-        pp_fault("car_paint_palette_build: slot index below the table", (u32)index);
+    else
+        nt_wr8(READY_FLAGS_N64 + (u32)index, 1);
 }
 
 /* The palette the file holds (NlPalette.colors, big-endian halfwords) is read into a local array, the colours are changed there, and the

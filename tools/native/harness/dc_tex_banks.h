@@ -150,4 +150,38 @@ static inline void dc_model_banks_prepare(void)
         model_tabs[bank].ptr = host;
     }
 }
+
+/* palette_tabs[bank].pal names the loader's array of NlPalette records (PLHD, 0x18 bytes each) of a slot, a token after the state import. For every bank
+ * with a count the records are decoded here from the words of the case into a host array registered in the address map as an array of 0x18-byte
+ * records; a record's colour data is the byte view of the address its word holds (the halfwords the game reads big-endian). */
+#define DC_PALETTE_ENTRY_N64 0x18u
+
+static inline void dc_palette_banks_prepare(void)
+{
+    unsigned bank, k;
+
+    for (bank = 0; bank < sizeof palette_tabs / sizeof palette_tabs[0]; bank++) {
+        u32 n64, i;
+        s32 count = palette_tabs[bank].count;
+        NlPalette *host;
+
+        if (palette_tabs[bank].pal == NULL || count <= 0 || count > 8192 || nat_obj_n64(palette_tabs[bank].pal) != 0)
+            continue;
+        n64 = nat_map_n64(palette_tabs[bank].pal);
+        host = (NlPalette *)calloc((size_t)count, sizeof *host);
+        for (i = 0; i < (u32)count; i++) {
+            u32 e = n64 + i * DC_PALETTE_ENTRY_N64;
+            u32 w = nt_rd32(e + 0x14);
+
+            for (k = 0; k < 16; k++)
+                host[i].name[k] = (char)nt_rd8(e + k);
+            host[i].first = nt_rd8(e + 0x10);
+            host[i].last = nt_rd8(e + 0x11);
+            host[i].spare = nt_rd16(e + 0x12);
+            host[i].colors = w != 0 ? (u8 *)nat_bytes_view(w, 512) : NULL;
+        }
+        nat_foreign_add(n64, (u32)count * DC_PALETTE_ENTRY_N64, host, (u32)count * (u32)sizeof *host, DC_PALETTE_ENTRY_N64, (u32)sizeof *host, "dc palette bank");
+        palette_tabs[bank].pal = host;
+    }
+}
 #endif
