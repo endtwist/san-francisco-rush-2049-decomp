@@ -188,3 +188,4 @@ game/audio/audio_options_input.c	dc-pre: dc_blit_pool_names_view();   (the names
 game/physics/effect_entity_pool_init.c	dc-include: "dc_tex_banks.h"
 game/physics/effect_entity_pool_init.c	dc-pre: dc_texture_banks_prepare();   (the texture banks name loader arrays the state import leaves as tokens: decoded from the case words, dc_tex_banks.h)
 game/objects/anim_path_reset.c	dc-direct: 0x800BFBE8=math/quat_to_mat3.c, 0x8008D6B0=math/mat3_copy.c, 0x800C0828=math/mat3_transpose.c   (the matrix routines run for real in both builds, so a perturbed key follows into the matrices)
+game/objects/object_type_byte3_get.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
