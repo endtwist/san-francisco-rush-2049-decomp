@@ -202,3 +202,8 @@ game/frontend/text_glyphs_emit.c	dc-include: "dc_tex_banks.h"
 game/frontend/text_glyphs_emit.c	dc-include: "native/nat_font.h"
 game/frontend/text_glyphs_emit.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
 game/frontend/text_glyphs_emit.c	dc-pre: dc_text_pages_view();   (the glyph page textures: host directory entries)
+game/audio/musyx/hw_lock_init.c	dc-answer: 0x80006A00, 0x800075E0   (the engine lock is a host queue: the recorded words of the queue record are applied, osCreateMesgQueue and osSendMesg are not run)
+game/audio/musyx/hwIRQEnterCritical.c	dc-answer: 0x80007270   (the engine lock is a host queue: the recorded words of the queue record are applied, osRecvMesg is not run)
+game/audio/musyx/hwIRQLeaveCritical.c	dc-answer: 0x800075E0   (the engine lock is a host queue: the recorded words of the queue record are applied, osSendMesg is not run)
+game/audio/musyx/hwDisableIrq.c	dc-answer: 0x80007270   (the engine lock is a host queue: the recorded words of the queue record are applied, osRecvMesg is not run)
+game/audio/musyx/hwEnableIrq.c	dc-answer: 0x800075E0   (the engine lock is a host queue: the recorded words of the queue record are applied, osSendMesg is not run)
