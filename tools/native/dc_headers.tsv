@@ -294,3 +294,4 @@ game/audio/musyx/seqPlaySong.c	dc-pre: dc_group_slots_prepare();   (the group re
 game/audio/musyx/synthFXStart.c	dc-include: "dc_audio.h"
 game/audio/musyx/synthFXStart.c	dc-pre: dc_fx_tables_prepare();   (dataGetFX searches the effect descriptors of the groups: host arrays over the words of the case, dc_audio.h)
 game/audio/musyx/seqHandle.c	dc-with: audio/musyx/seq_keyoff_notes_reap.c, audio/musyx/seq_keyoff_note_free.c   (the original has the reap of the key-off notes inline: its calls of sndFXCheck are calls of seqHandle)
+game/audio/musyx/snd_pool_find_macro.c	dc-answer-bytes: 0x80014E1C   (a perturbed case carries none of the pool words snd_pool_find walks: the recorded result, the address of the entry, becomes a byte view of it)
