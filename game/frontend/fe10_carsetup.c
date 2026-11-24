@@ -11,13 +11,11 @@
  * their highlight / heading / offset / car), the option tables are car_trans / car_engine / car_tire / car_frame / car_colour (13 defaults, then the current option of each car for each player in `current`),
  * car_param_idx, car_tex_index, car_tune_idx, car_variant_idx and the wheel scale tables (the same 13 + 52 layout), the two arrow models of a player are car_select_arrow_nodes with the scene nodes the
  * transforms of car_name_boards carry. The profile of a player is players[p].profile. The screen's 38 blits are car_select_blits (NewMultiBlit's descriptors); the 48 transforms it allocates are kept
- * as handles in the table of transform owners (owner_table_set). The callees take typed pointers (their own ports); the player of fe_car_rows_setup is its argument (the original reads the byte of its caller's frame).
+ * as handles in the table of transform owners (owner_table_set). The callees take typed pointers (their own ports); the player of fe_car_rows_setup is its argument.
  *
  * dc-direct: ROM: 0x803A0498=frontend/fe10_carfns1.c, 0x8039D300=frontend/fe10_carfns1.c, 0x8039E3BC=frontend/fe10_carfns1.c, 0x8039FF04=frontend/fe10_carfns1.c, xform_alloc=render/xform_alloc.c, init_state_begin=modes/init_state_begin.c, viewport_fullscreen_set=camera/viewport_fullscreen_set.c, split_views_setup_2p_full_width=render/split_views_setup_2p_full_width.c, car_slots_shuffle_load=cars/car_slots_shuffle_load.c, car_model_tables_init=audio/car_model_tables_init.c, view_frame_quads_create=objects/view_frame_quads_create.c, ui_box_create=frontend/ui_box_create.c, mat3_copy=math/mat3_copy.c, res_record_find_by_name=frontend/res_record_find_by_name.c, sign_extend_call=math/sign_extend_call.c, scene_node_hide=render/scene_node_hide.c, scene_node_show=render/scene_node_show.c, unl_car_unlocked=unlocks/unl_car_unlocked.c, unl_trans_unlocked=unlocks/unl_trans_unlocked.c, unl_engine_unlocked=unlocks/unl_engine_unlocked.c, unl_tire_unlocked=unlocks/unl_tire_unlocked.c, unl_frame_unlocked=unlocks/unl_frame_unlocked.c, profile_car_part_get=save/profile_car_part_get.c, profile_car_part_set=save/profile_car_part_set.c, profile_car_get=save/profile_car_get.c, profile_car_set=save/profile_car_set.c, profile_colour_get=save/profile_colour_get.c, NewMultiBlit=hud/NewMultiBlit.c, view_records_reset_all=objects/view_records_reset_all.c, view_records_update=objects/view_records_update.c, controller_and_player_input_clear=objects/controller_and_player_input_clear.c
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/profile_types.h"
 
@@ -325,15 +323,15 @@ void fe_car_setup(void)
                     s32 k = 0;
 
                     do {
-                        s32 a2;
+                        s32 wrapped;
 
                         CarSelectEntry *entry = &NAT_AT(car_select_entries, LIST_ENTRY_STRIDE * p + k);
 
                         entry->offset = (s8)distance;
-                        a2 = entry->offset;
+                        wrapped = entry->offset;
                         k++;
-                        if (a2 < 0)
-                            entry->offset = (s8)(a2 + count);
+                        if (wrapped < 0)
+                            entry->offset = (s8)(wrapped + count);
                         distance++;
                         entry->car = (s8)(NAT_AT(car_list, CARS * p + k - 1) + CARS * p);
                         entry->heading = heading;

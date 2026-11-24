@@ -14,15 +14,11 @@
  * of the language tables, the value text is a local buffer, the screen position of title_pos_calc a local s16 pair. The track name of the first row kind is a word of ROM data (arr_8011A8D8)
  * without a native home yet, handed on to the text callee as that word.
  */
-#include "pp_rt.h"
 #include <stdio.h>
-#include <string.h>
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"
 #include "render/rdl_text.h"
-#undef screen_fade_set
 
 void title_pos_calc(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *xy);
 void screen_fade_set(f32 amount);
@@ -39,9 +35,6 @@ void pp_text_mode_set(u32 first, u32 second);
 void pp_text_shadow_set(u32 first, u32 second);
 s16 pp_text_center_x(const u8 *str, s16 x);
 s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
-u32 fe_td_venue_box(Blit *e);
-u32 fe_td_arrow(Blit *e);
-u32 fe_td_text(Blit *e);
 
 _Static_assert(offsetof(View, eye) == offsetof(View, orientation) + 9 * sizeof(f32), "View.rot_0 and View.pos_24 are twelve consecutive floats");
 _Static_assert(offsetof(fe_ovl_track_rows_t, y) == offsetof(fe_ovl_track_rows_t, x) + sizeof(f32) &&
@@ -344,12 +337,3 @@ u32 fe_td_text(Blit *e)
     pp_text_depth_set(-1.0f);
     return 1;
 }
-
-#define RET0 PPRet r; memset(&r, 0, sizeof r)
-static PPRet thunk_box(const PPArg *a) { RET0; r.i = fe_td_venue_box((Blit *)nat_obj_at(NAT_SID_Blit, a[0].v.i)); return r; }
-static PPRet thunk_arrow(const PPArg *a) { RET0; r.i = fe_td_arrow((Blit *)nat_obj_at(NAT_SID_Blit, a[0].v.i)); return r; }
-static PPRet thunk_text(const PPArg *a) { RET0; r.i = fe_td_text((Blit *)nat_obj_at(NAT_SID_Blit, a[0].v.i)); return r; }
-static const PPPortInfo e_box = { "fe_td_venue_box", 0x803AE63Cu, "i", 'i', 32, thunk_box, 'A' };
-static const PPPortInfo e_arrow = { "fe_td_arrow", 0x803AE940u, "i", 'i', 32, thunk_arrow, 'A' };
-static const PPPortInfo e_text = { "fe_td_text", 0x803AECE4u, "i", 'i', 32, thunk_text, 'A' };
-const PPPortInfo *const fe10_trackdraw_entries[] = { &e_box, &e_arrow, &e_text, NULL };

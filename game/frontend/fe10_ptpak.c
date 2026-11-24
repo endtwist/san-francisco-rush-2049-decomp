@@ -1,7 +1,7 @@
 /*
  * fe10_ptpak — the Controller Pak manager screen and the main-image pak and ghost functions.
  *
- * The screen (front-end state 0x04000000, entered by holding START at power-on) has pages: 0 the controller list, 1 the note list, 2 the delete confirmation, 3 and 4 message pages (fe_pak_page.page, with the note slots,
+ * The screen (entered by holding START at power-on) has pages: 0 the controller list, 1 the note list, 2 the delete confirmation, 3 and 4 message pages (fe_pak_page.page, with the note slots,
  * the selected controller, the free pages, the selected note and the cursors beside it). fe_pak_screen is the per-frame handler (first frame: set up, then
  * page 0; a message box on top takes the input first). fe_pak_set_page, fe_pak_note_find, fe_pak_list_input and fe_pak_ctrl_input switch pages, find a note by index in the controller's note list, and handle the note-list cursor
  * (up, down, scrolling the 8-row window, A or START-and-A opens the delete confirmation) and the controller cursor (A tests the controller and goes to the note list or a message page, B and START leave). fe_pak_draw is the
@@ -28,23 +28,18 @@
  * Native: ordinary C over the native state. The screen's state is fe_pak_overlay / fe_pak_page / fe_pak_list (heap_types.spec), the notes are PakNoteHandle -> PakNote (name, ext_name + 1 the extension
  * string), the controller state paks[port], the language strings entries of the language tables, the text buffers local arrays, and every native callee is called directly. The text formats are C literals, the blit
  * descriptor of the screen a local BlitDescriptor whose callback is fe_pak_draw. What stays in terms of N64 addresses: the libultra pak calls of pak_note_open
- * (the pfs object is embedded in paks[port]: its address and the file-state slots are given to the calls that still take addresses), the heap image of a note
+ * (the pfs object is embedded in paks[port]: its address and the file-state slots are given to the calls that take addresses), the heap image of a note
  * (the handle slot and payload words of the native heap), the file name and extension of the file-state slots (bytes with no native member, read and written in windows), and the ghost save header word
  * (ghost_save_header, the header the results screen reads).
  */
-#include "pp_rt.h"
-#include <stdio.h>
-#include <string.h>
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "native/nat_buf.h"
 #include "native/nat_str.h"
 #include "native/nat_profile_blk.h"
 #include "render/rdl_text.h"
 #include "native/nat_lock_ids.h"
 #include "save/pak_pfs.h"
-#include "frontend_platform.h"
+#include "save/pak_note_cb.h"
+#include "native/nat_hw.h"
 
 typedef s32 (*NatPromptPollFn)(void);
 typedef struct ListHead { u8 indirect; u8 doubly; u32 count; void *head; void *tail; } ListHead;
@@ -54,7 +49,6 @@ void pp_text_draw_wrapped(s16 x, s16 y, s16 width, s16 height, s16 page, s16 ski
 s16 pp_text_center_x(const u8 *str, s16 x);
 s16 pp_text_right_align_x(const u8 *str, s16 x);
 s16 pp_text_line_height(void);
-s32 pp_text_width(const u8 *str, s16 maxlen);
 s32 pp_font_size_set(s32 sel);
 void pp_text_color_set(s32 mode);
 void pp_text_depth_set(f32 value);
@@ -103,26 +97,10 @@ void scene_node_hide(s32 node, s32 mode, u32 views);
 void pp_blast_effect_spawn(const void *src, s32 attach, f32 level, s32 cue);
 s32 pp_car_sfx_play_at(s32 sound, s32 slot, const f32 *position, u8 mode);
 
-void fe_pak_set_page(u32 page);
-PakNoteHandle *fe_pak_note_find(s32 index);
-void fe_pak_list_input(void);
-void fe_pak_ctrl_input(void);
-void fe_pak_screen(void);
-void fe_pak_draw_notes(void);
-void fe_pak_draw_ctrls(void);
 void fe_pak_draw_delete(void);
 s32 fe_pak_draw(Blit *blit);
 s32 fe_pak_box_cb(void);
-void ghost_race_setup_port(void);
-ProfileRef *ghost_note_create_port(s32 port, const u8 *name);
-void mines_object_hit(Target *object);
-void apply_display_mode_port(void);
 PakNoteHandle *track_process_main_port(s32 port, const u8 *name, const u8 *ext, u32 size, u32 company, u32 game);
-
-extern const PPPortInfo pp_info_pak_is_disabled;       /* game/save/pak_is_disabled.c */
-extern const PPPortInfo pp_info_ghost_entries_drop;    /* game/save/ghost_entries_drop.c */
-extern const PPPortInfo pp_info_ghost_ref_replace;     /* game/save/ghost_ref_replace.c */
-static const PPPortInfo e_draw;
 
 #define PAGE_CONTROLLERS 0
 #define PAGE_NOTES 1
@@ -195,18 +173,8 @@ PakNoteHandle *fe_pak_note_find(s32 index)
 {
     PakNoteHandle *h = NAT_AT(pak_note_lists, fe_pak_page.port).head;
 
-    if (h != NULL) {
-        PakNote *note = h->note;
-
-        for (;;) {
-            if ((u32)index == note->file)
-                break;
-            h = note->next;
-            if (h == NULL)
-                break;
-            note = h->note;
-        }
-    }
+    while (h != NULL && (u32)index != h->note->file)
+        h = h->note->next;
     return h;
 }
 
@@ -364,18 +332,13 @@ void fe_pak_screen(void)
     }
     fe_pak_overlay.draw_on = 1;
     {
-        u32 port = 0;
+        u32 port;
 
-        for (;;) {
-            s8 present = pp_pak_present_get((s32)port);
-
-            port++;
-            if (present != 0) {
+        for (port = 0; port < 4; port++) {
+            if (pp_pak_present_get((s32)port) != 0) {
                 fe_pak_set_page(PAGE_CONTROLLERS);
                 break;
             }
-            if (port == 4)
-                break;
         }
     }
     if (fe_pak_page.page >= 5)
@@ -513,7 +476,7 @@ void fe_pak_draw_notes(void)
     cprint(text, 0xA0, 0xC0);
 }
 
-/* the first link of a ghost list (the entry's id at +8 in the first list, +4 in the second: a note handle word) whose note is in controller `port`, or NULL */
+/* the first link of a ghost list (the entry's id: a note handle word) whose note is in controller `port`, or NULL */
 static int note_in_port(s32 id, s32 port)
 {
     PakNoteHandle *h;
@@ -745,8 +708,8 @@ ProfileRef *ghost_note_create_port(s32 port, const u8 *name)
     pp_profile_init(ref);
     rec->note = handle;
     note = rec->note->note;
-    note->func = pp_info_ghost_entries_drop.addr;
-    note->func_arg = pp_info_ghost_ref_replace.addr;
+    note->func = PAK_NOTE_FUNC_GHOST_ENTRIES_DROP;
+    note->func_arg = PAK_NOTE_FUNC_ARG_GHOST_REF_REPLACE;
     block = pb_data(rec);
     pb_put32(pb_at(block, 4, 4), (u32)sched.retrace_count);
     pb_put32(pb_at(block, 8, 4), (nat_map_n64(ref) << 3) | (u32)port);
@@ -890,7 +853,7 @@ s32 fe_pak_box_cb(void)
  * status == 6 (retry cleared) -> unlock, NULL. Allocated: osPfsFreeBlocks (pfs, free_bytes), osPfsFileState (pfs, file, the slot's file state) until it succeeds with a non-zero size (error -> the callback as above with
  * pak_is_disabled, `enabled` clear -> slot size = 0, return NULL unlocked; retry -> again; else unlock, size = 0, NULL). Opened: the node from the free list, its note: callbacks 0, port / file,
  * length and pages, the slot's bitmap bytes, the heap image (cleared, bitmap set to 0xFF), the slot flags cleared, the name / extension back to ASCII, linked on the controller list
- * (pak_note_link), unlock, return the node. The pfs object is embedded in paks[port] (+0xC) and the file-state slots follow it (slot k at +0x8C + 0x28 k): the libultra calls take
+ * (pak_note_link), unlock, return the node. The pfs object is embedded in paks[port] and the file-state slots follow it: the libultra calls take
  * their N64 addresses. */
 static void pak_unlock(void)
 {
@@ -914,7 +877,7 @@ static void pak_report(s32 port, PakState *r, u32 pages, int disabled_poll, s8 *
 {
     (void)pages;
     pak.error_port = (s8)port;
-    pak_error_box_show(port, (s32)r->status, retry, abort_flag, disabled_poll ? pp_info_pak_is_disabled.addr : 0);
+    pak_error_box_show(port, (s32)r->status, retry, abort_flag, disabled_poll ? PAK_ERROR_POLL_IS_DISABLED : 0);
     pak.error_port = (s8)0xFF;
 }
 
@@ -949,23 +912,18 @@ PakNoteHandle *track_process_main_port(s32 port, const u8 *name, const u8 *ext, 
             return NULL;
         pp_pak_lock();
         if (r->status == 8 && retry != 0) {
-            s32 k = 0;
-            int found = 0;
+            s32 k;
 
-            do {
+            for (k = 0; k < FILE_SLOTS; k++) {
                 const u8 *slot_name = r->file_text[k].game_name;
                 const u8 *slot_ext = r->file_text[k].ext_name;
-                int same = strcmp((const char *)slot_name, (const char *)nm) == 0 && strcmp((const char *)slot_ext, (const char *)ex) == 0 &&
-                           game == (u32)r->file_game[k] && company == r->file_company[k];
 
-                if (same) {
-                    found = 1;
+                if (strcmp((const char *)slot_name, (const char *)nm) == 0 && strcmp((const char *)slot_ext, (const char *)ex) == 0 &&
+                    game == (u32)r->file_game[k] && company == r->file_company[k])
                     break;
-                }
-                k++;
-            } while (k < FILE_SLOTS);
+            }
             file = (u32)k;
-            if (!found)
+            if (k == FILE_SLOTS)
                 continue;
             pak_unlock();
             for (h = NAT_AT(pak_note_lists, port).head; h != NULL; h = h->note->next) {
@@ -1031,56 +989,3 @@ PakNoteHandle *track_process_main_port(s32 port, const u8 *name, const u8 *ext, 
     pak_unlock();
     return h;
 }
-
-/* ---- dispatch entries ---------------------------------------------------------------------------- */
-#define RET0 PPRet r; memset(&r, 0, sizeof r)
-static PPRet t_pak(const PPArg *a) { RET0; (void)a; fe_pak_screen(); return r; }
-static PPRet t_page(const PPArg *a) { RET0; fe_pak_set_page(a[0].v.i); return r; }
-static PPRet t_find(const PPArg *a) { RET0; r.i = nat_map_n64(fe_pak_note_find((s32)a[0].v.i)); return r; }
-static PPRet t_list(const PPArg *a) { RET0; (void)a; fe_pak_list_input(); return r; }
-static PPRet t_ctrl(const PPArg *a) { RET0; (void)a; fe_pak_ctrl_input(); return r; }
-static PPRet t_draw(const PPArg *a) { RET0; r.i = (u32)fe_pak_draw((Blit *)nat_obj_at(NAT_SID_Blit, a[0].v.i)); return r; }
-static PPRet t_notes(const PPArg *a) { RET0; (void)a; fe_pak_draw_notes(); return r; }
-static PPRet t_ctrls(const PPArg *a) { RET0; (void)a; fe_pak_draw_ctrls(); return r; }
-static PPRet t_ghost(const PPArg *a) { RET0; (void)a; ghost_race_setup_port(); return r; }
-static PPRet t_mines(const PPArg *a) { RET0; mines_object_hit((Target *)nat_obj_at(NAT_SID_Target, a[0].v.i)); return r; }
-static PPRet t_disp(const PPArg *a) { RET0; (void)a; apply_display_mode_port(); return r; }
-static PPRet t_gnc(const PPArg *a) { RET0; r.i = nat_map_n64(ghost_note_create_port((s32)a[0].v.i, nat_bytes_view(a[1].v.i, 32))); return r; }
-static PPRet t_boxcb(const PPArg *a) { RET0; (void)a; r.i = (u32)fe_pak_box_cb(); return r; }
-static PPRet t_del(const PPArg *a) { RET0; (void)a; fe_pak_draw_delete(); return r; }
-static PPRet t_tpm(const PPArg *a)
-{
-    RET0;
-    r.i = nat_map_n64(track_process_main_port((s32)a[0].v.i, nat_bytes_view(a[1].v.i, 32), nat_bytes_view(a[2].v.i, 8), a[3].v.i, a[4].v.i, a[5].v.i));
-    return r;
-}
-static const PPPortInfo e_pak   = { "fe_pak_screen",       0x803990D0u, "",   'v', 32, t_pak,   'A' };
-static const PPPortInfo e_page  = { "fe_pak_set_page",     0x80398B40u, "i",  'v', 32, t_page,  'A' };
-static const PPPortInfo e_find  = { "fe_pak_note_find",    0x80398BF0u, "i",  'i', 32, t_find,  'A' };
-static const PPPortInfo e_list  = { "fe_pak_list_input",   0x80398C3Cu, "",   'v', 32, t_list,  'A' };
-static const PPPortInfo e_ctrl  = { "fe_pak_ctrl_input",   0x80398E70u, "",   'v', 32, t_ctrl,  'A' };
-static const PPPortInfo e_draw  = { "fe_pak_draw",         0x803A7918u, "i",  'i', 32, t_draw,  'A' };
-static const PPPortInfo e_notes = { "fe_pak_draw_notes",   0x803A7180u, "",   'v', 32, t_notes, 'A' };
-static const PPPortInfo e_ctrls = { "fe_pak_draw_ctrls",   0x803A7620u, "",   'v', 32, t_ctrls, 'A' };
-static const PPPortInfo e_ghost = { "ghost_race_setup",    0x800D510Cu, "",   'v', 32, t_ghost, 'h' };
-extern const PPPortInfo pp_info_pak_note_flush_locked;   /* game/save/pak_note_flush_locked.c: native */
-static const PPPortInfo e_mines = { "mines_object_hit",    0x8010DCFCu, "i",  'v', 32, t_mines, 'h' };
-static const PPPortInfo e_disp  = { "apply_display_mode",  0x80001E58u, "",   'v', 32, t_disp,  'h' };
-static const PPPortInfo e_boxcb = { "fe_pak_box_cb",       0x8039A24Cu, "i",  'i', 32, t_boxcb, 'A' };
-static const PPPortInfo e_del   = { "fe_pak_draw_delete",  0x803A6F2Cu, "",   'v', 32, t_del,   'A' };
-extern const PPPortInfo pp_info_pak_dirty_next;   /* game/save/pak_dirty_next.c: native */
-extern const PPPortInfo pp_info_pak_note_flush;   /* game/save/pak_note_flush.c: native */
-extern const PPPortInfo pp_info_pak_error_box;   /* game/frontend/pak_error_box.c: native */
-static const PPPortInfo e_gnc   = { "profile_note_create",       0x800CD104u, "ii", 'i', 32, t_gnc, 'h' };
-extern const PPPortInfo pp_info_pak_ghost_save;   /* game/save/pak_ghost_save.c */
-extern const PPPortInfo pp_info_pak_dirty_mark;   /* game/save/pak_dirty_mark.c: native */
-extern const PPPortInfo pp_info_pak_note_check_repair;   /* game/save/pak_note_check_repair.c */
-static const PPPortInfo e_tpm   = { "pak_note_open",  0x800A2D4Cu, "iiiiii", 'i', 32, t_tpm, 'h' };
-const PPPortInfo *const fe10_ptpak_entries[] = { &e_pak, &e_page, &e_find, &e_list, &e_ctrl, &e_draw, &e_notes,
-                                                 &e_ctrls, &e_ghost, &pp_info_pak_note_flush_locked, &e_mines, &e_disp, &pp_info_pak_dirty_next, &pp_info_pak_dirty_mark, &pp_info_pak_note_flush, &pp_info_pak_error_box, &e_gnc, &pp_info_pak_ghost_save, &e_boxcb, &e_del, &e_tpm, &pp_info_pak_note_check_repair, NULL };
-/* the ports registered in production: ghost_race_setup, the pak manager screen with its page, list, input and draw functions, apply_display_mode,
- * pak_note_flush_locked, mines_object_hit, the dirty-list pair, fe_pak_box_cb, fe_pak_draw_delete, pak_note_open, pak_note_check_repair, pak_note_flush,
- * pak_error_box, profile_note_create and pak_ghost_save */
-const PPPortInfo *const fe10_ptpak_validated[] = { &e_ghost, &e_page, &e_find, &e_disp, &pp_info_pak_note_flush_locked, &e_mines, &e_pak, &e_list,
-                                                   &e_ctrl, &e_draw, &e_notes, &e_ctrls, &pp_info_pak_dirty_next, &pp_info_pak_dirty_mark, &e_boxcb, &e_del,
-                                                   &pp_info_pak_note_flush, &pp_info_pak_error_box, &e_gnc, &pp_info_pak_ghost_save, &e_tpm, &pp_info_pak_note_check_repair, NULL };

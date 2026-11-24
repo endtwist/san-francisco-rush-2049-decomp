@@ -16,17 +16,9 @@
  * and the profile slot of a player is players[i].profile->object (the default slot of the port while it has none); the descriptor tables of the board's
  * background are board_blits_*; the callees take typed pointers, the data words of the original are literals.
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "native/loaders/nl_objs.h"
 #include "native/nat_idx.h"
-#include <math.h>
-#include <string.h>
-#undef scene_node_hide
-#undef scene_node_show
-#undef scene_node_free
 
 void scene_node_show(s32 node, s32 mode, u32 views);
 void scene_node_hide(s32 node, s32 mode, u32 views);
@@ -58,7 +50,6 @@ void fe_mainui_board(s32 player);
 void fe_mainui_setup(s32 player);
 void fe_mainui_clear(s32 player);
 void fe_mainui_close(void);
-void fe_mainui_frame(void);
 
 #define PLAYERS 4
 #define BOARD_ROWS 17
@@ -139,23 +130,23 @@ static int col_ok(s32 p, s32 c)
 static void cursor_step(s32 p, s32 d)
 {
     for (;;) {
-        s32 v = NAT_AT(has_duplicates, p);
-        s32 a0;
+        s32 marks_shown = NAT_AT(has_duplicates, p);
+        s32 col;
 
         *cursor(p) = (s16)(*cursor(p) + d);
-        a0 = *cursor(p);
+        col = *cursor(p);
         if (d > 0) {
-            if (a0 >= COLUMNS) {
+            if (col >= COLUMNS) {
                 *cursor(p) = 0;
-                a0 = *cursor(p);
+                col = *cursor(p);
             }
-        } else if (a0 < 0) {
+        } else if (col < 0) {
             *cursor(p) = COLUMN_RESET;
-            a0 = *cursor(p);
+            col = *cursor(p);
         }
-        if (v == 1 && mark_get(p, a0) == 0 && a0 != COLUMN_RESET)
+        if (marks_shown == 1 && mark_get(p, col) == 0 && col != COLUMN_RESET)
             continue;
-        if (col_ok(p, a0))
+        if (col_ok(p, col))
             return;
     }
 }
@@ -258,9 +249,9 @@ void fe_mainui_frame(void)
         s8 *ctrl;
         s16 *top;
         s32 last = 0;
-        s32 t3 = 0;
+        s32 enabled = 0;
         s32 closeq = 0;
-        s32 t0, a0, v0, v1;
+        s32 col, cursor_col, top_now, top_limit;
 
         if (port == PORT_NONE)
             continue;
@@ -276,8 +267,8 @@ void fe_mainui_frame(void)
         if (NAT_AT(shown, i) == 0) {
             *cursor(i) = 0;
             *top = 0;
-            for (t0 = 0; t0 < 10; t0++)
-                mark_set(i, t0, 0);
+            for (col = 0; col < 10; col++)
+                mark_set(i, col, 0);
             NAT_AT(has_duplicates, i) = 0;
             memcpy(NAT_AT(ctrl_config, port).values, player_slot(rec)->ctrl, 10);
             if (gstate & RACE_MASK)
@@ -285,9 +276,9 @@ void fe_mainui_frame(void)
         }
         fe_mainui_board(i);
         ctrl = NAT_AT(ctrl_config, rec->port).values;
-        a0 = *cursor(i);
+        cursor_col = *cursor(i);
         /* the cursor on a valid column */
-        if ((NAT_AT(has_duplicates, i) == 1 && mark_get(i, a0) == 0 && a0 != COLUMN_RESET) || !col_ok(i, a0))
+        if ((NAT_AT(has_duplicates, i) == 1 && mark_get(i, cursor_col) == 0 && cursor_col != COLUMN_RESET) || !col_ok(i, cursor_col))
             cursor_step(i, 1);
         if (rec->edge & 0x400) {
             pp_snd_play(0x28, 0, 1, 0);
@@ -298,50 +289,50 @@ void fe_mainui_frame(void)
             cursor_step(i, 1);
         }
         /* scroll: the column where ncols shown columns end, counted from the right */
-        t0 = 11;
+        col = 11;
         for (;;) {
-            if (pp_mainui_column_enabled(t0) != 0) {
-                t3++;
-                if (t3 == ncols) {
-                    last = t0;
+            if (pp_mainui_column_enabled(col) != 0) {
+                enabled++;
+                if (enabled == ncols) {
+                    last = col;
                     break;
                 }
             }
-            t0--;
-            if (t0 < 0)
+            col--;
+            if (col < 0)
                 break;
         }
-        t3 = 0;
-        a0 = *cursor(i);
-        t0 = 0;
-        if (a0 > 0) {
+        enabled = 0;
+        cursor_col = *cursor(i);
+        col = 0;
+        if (cursor_col > 0) {
             do {
-                if (pp_mainui_column_enabled(t0) != 0)
-                    t3++;
-                a0 = *cursor(i);
-                t0++;
-            } while (t0 < a0);
-            t0 = 0;
+                if (pp_mainui_column_enabled(col) != 0)
+                    enabled++;
+                cursor_col = *cursor(i);
+                col++;
+            } while (col < cursor_col);
+            col = 0;
         }
-        v0 = *top;
-        v1 = t3 - ncols + 2;
-        if (v0 < v1) {
-            *top = (s16)v1;
-            v0 = *top;
+        top_now = *top;
+        top_limit = enabled - ncols + 2;
+        if (top_now < top_limit) {
+            *top = (s16)top_limit;
+            top_now = *top;
         }
-        v1 = t3 - 1;
-        if (v1 < v0) {
-            *top = (s16)v1;
-            v0 = *top;
+        top_limit = enabled - 1;
+        if (top_limit < top_now) {
+            *top = (s16)top_limit;
+            top_now = *top;
         }
-        if (last < v0) {
-            v0 = last;
+        if (last < top_now) {
+            top_now = last;
             *top = (s16)last;
         }
-        if (v0 < 0)
+        if (top_now < 0)
             *top = 0;
         /* the edit */
-        if (a0 == COLUMN_RESET) {
+        if (cursor_col == COLUMN_RESET) {
             if (rec->edge & 2) {
                 pp_snd_play(0x2B, 0, 1, 0);
                 pp_profile_controls_default(ctrl);
@@ -385,18 +376,18 @@ void fe_mainui_frame(void)
         }
         /* duplicate bindings (8 ~ 0x15, 9 ~ 0x16; 0x13 / 0x19 never count) */
         NAT_AT(has_duplicates, i) = 0;
-        for (t0 = 0; t0 < 10; t0++)
-            mark_set(i, t0, 0);
-        for (t0 = 0; t0 < 9; t0++) {
+        for (col = 0; col < 10; col++)
+            mark_set(i, col, 0);
+        for (col = 0; col < 9; col++) {
             s32 k;
 
-            for (k = t0 + 1; k != 10; k++) {
-                s32 c0 = ctrl[t0], c1 = ctrl[k];
+            for (k = col + 1; k != 10; k++) {
+                s32 c0 = ctrl[col], c1 = ctrl[k];
                 int same = c0 == c1 || (c0 == 0x15 && c1 == 8) || (c0 == 8 && c1 == 0x15) || (c0 == 0x16 && c1 == 9) || (c0 == 9 && c1 == 0x16);
 
                 if (!same || c0 == 0x13 || c0 == 0x19)
                     continue;
-                mark_set(i, t0, 1);
+                mark_set(i, col, 1);
                 mark_set(i, k, 1);
                 NAT_AT(has_duplicates, i) = 1;
             }
@@ -422,8 +413,8 @@ void fe_mainui_frame(void)
             if (e & 5) {
                 s32 duplicate = 0;
 
-                for (t0 = 0; t0 != 10; t0++)
-                    if (mark_get(i, t0) == 1)
+                for (col = 0; col != 10; col++)
+                    if (mark_get(i, col) == 1)
                         duplicate = 1;
                 if (duplicate == 1) {
                     pp_snd_play(0x2A, 0, 1, 0);
@@ -465,7 +456,8 @@ void fe_mainui_board(s32 player)
     u8 settled = 1;
     s32 cnt = 0, before = 0;
     s32 c;
-    f32 f2, f14, f4, f12, f18, f8, f0, f10, f24, f26, f20, f22, f28, f30;
+    f32 gaps, window, before_f, anchor_y, row_y, scale;
+    f32 tilt, rate, level_min, level_max;
     f32 prev_pos[3];
     s32 k;
 
@@ -478,162 +470,156 @@ void fe_mainui_board(s32 player)
         if (c < *cursor(p))
             before++;
     }
-    f2 = (f32)(cnt - 1);
-    f14 = board_layout.top;
-    f4 = board_layout.bottom;
-    f12 = board_layout.pitch;
-    f18 = board_layout.scale;
-    f8 = f2 * f12;
-    f0 = f14 - f4;
-    f10 = f8 * f18;
-    if (f0 < f10) {
-        f24 = (f32)before;
-        f26 = f14 - f24 * f0 / f2;
-    } else {
-        f24 = (f32)before;
-        f26 = f14 - f24 * f12 * f18;
+    gaps = (f32)(cnt - 1);
+    scale = board_layout.scale;
+    {
+        f32 top = board_layout.top;
+        f32 pitch = board_layout.pitch;
+        f32 span = gaps * pitch;
+        f32 scaled_span = span * scale;
+
+        window = top - board_layout.bottom;
+        before_f = (f32)before;
+        if (window < scaled_span)
+            anchor_y = top - before_f * window / gaps;
+        else
+            anchor_y = top - before_f * pitch * scale;
     }
     {
         ResultsRow *body = board_row(p, ROW_BOARD);
+        f32 period = TWO_PI;
+        f32 angle;
+        f32 dist, depth, x_proj, x_shift, y_proj;
 
         memcpy(prev_pos, body->pos, sizeof prev_pos);
-        f2 = TWO_PI;
-        body->ang = body->ang + f2 * tick_dt;
-        f0 = body->ang;
-        if (f2 < f0)
-            body->ang = f0 - f2;
-        f0 = board_layout.dist;
-        f2 = board_layout.depth;
-        f18 = board_layout.scale;
-        f8 = board_layout.x0;
-        f4 = f8 * f0;
-        f8 = -110.0f * f18;
-        f10 = f26 * f0;
-        body->pos[2] = f0;
-        body->pos[0] = f4 / f2 + f8;
-        body->pos[1] = f10 / f2;
+        body->ang = body->ang + period * tick_dt;
+        angle = body->ang;
+        if (period < angle)
+            body->ang = angle - period;
+        dist = board_layout.dist;
+        depth = board_layout.depth;
+        scale = board_layout.scale;
+        x_proj = board_layout.x0 * dist;
+        x_shift = -110.0f * scale;
+        y_proj = anchor_y * dist;
+        body->pos[2] = dist;
+        body->pos[0] = x_proj / depth + x_shift;
+        body->pos[1] = y_proj / depth;
         if (NAT_AT(board_snap, p) == 0) {
-            f32 f16;
             f32 *speed = &NAT_AT(board_slide_speed, p);
+            f32 old_y = prev_pos[1];
+            f32 new_y = body->pos[1];
+            f32 distance = fabsf(new_y - old_y);
+            f32 cur_speed = *speed;
 
-            f20 = prev_pos[1];
-            f16 = body->pos[1];
-            f12 = fabsf(f16 - f20);
-            f2 = *speed;
-            if (f2 < f12 * 60.0f * f18 / 10.0f) {
-                f2 = slide_speed(f12 * 60.0f * f18 / 10.0f, f18);
-                *speed = f2;
+            if (cur_speed < distance * 60.0f * scale / 10.0f) {
+                cur_speed = slide_speed(distance * 60.0f * scale / 10.0f, scale);
+                *speed = cur_speed;
             }
-            if (f2 * tick_dt + f20 < f16)
-                body->pos[1] = f2 * tick_dt + f20;
-            else if (f16 < f20 - f2 * tick_dt)
-                body->pos[1] = f20 - f2 * tick_dt;
+            if (cur_speed * tick_dt + old_y < new_y)
+                body->pos[1] = cur_speed * tick_dt + old_y;
+            else if (new_y < old_y - cur_speed * tick_dt)
+                body->pos[1] = old_y - cur_speed * tick_dt;
             else
-                *speed = 180.0f * f18;
+                *speed = 180.0f * scale;
         }
-        mat3_scale(identity, mat(body), f18 * BOARD_SCALE);
+        mat3_scale(identity, mat(body), scale * BOARD_SCALE);
         mat3_turn_z(body->ang, mat(body));
-        f28 = HALF_PI;
-        mat3_tilt_x(f28, mat(body));
+        tilt = HALF_PI;
+        mat3_tilt_x(tilt, mat(body));
     }
-    f8 = board_layout.pitch;
-    f10 = board_layout.scale;
-    f22 = f24 * f8 * f10 + f26;
-    f30 = FOUR_PI;
-    f26 = 0.0f;
-    f24 = PI_F;
+    row_y = before_f * board_layout.pitch * board_layout.scale + anchor_y;
+    rate = FOUR_PI;
+    level_min = 0.0f;
+    level_max = PI_F;
     for (k = 0; k != COLUMNS; k++) {
         ResultsRow *e = board_row(p, k);
         int lit = 1, vis = 1;
         NlTexture *texture;
-        f32 f16;
-        s32 s3 = k;
+        f32 cur;
+        s32 column = k;
         u32 obj;
 
-        if (s3 == *cursor(p)) {
-            f0 = e->ang;
-            if (f0 < f24) {
-                e->ang = f0 + f30 * tick_dt;
-                f0 = e->ang;
+        if (column == *cursor(p)) {
+            cur = e->ang;
+            if (cur < level_max) {
+                e->ang = cur + rate * tick_dt;
+                cur = e->ang;
             }
-            if (f24 < f0)
-                e->ang = f24;
+            if (level_max < cur)
+                e->ang = level_max;
             if (NAT_AT(board_snap, p) != 0)
-                e->ang = f24;
+                e->ang = level_max;
         } else {
-            f0 = e->ang;
-            if (f26 < f0) {
-                e->ang = f0 - f30 * tick_dt;
-                f0 = e->ang;
+            cur = e->ang;
+            if (level_min < cur) {
+                e->ang = cur - rate * tick_dt;
+                cur = e->ang;
             }
-            if (f0 < f26)
-                e->ang = f26;
+            if (cur < level_min)
+                e->ang = level_min;
             if (NAT_AT(board_snap, p) != 0)
-                e->ang = f26;
+                e->ang = level_min;
         }
         memcpy(prev_pos, e->pos, sizeof prev_pos);
-        f18 = board_layout.scale;
-        e->pos[1] = f22;
-        e->pos[0] = -40.0f * f18 + board_layout.x0;
+        scale = board_layout.scale;
+        e->pos[1] = row_y;
+        e->pos[0] = -40.0f * scale + board_layout.x0;
         e->pos[2] = board_layout.depth;
-        if (s3 == COLUMN_SETTING)
-            e->pos[0] = e->pos[0] - 20.0f * f18;
-        else if (s3 == COLUMN_RESET)
-            e->pos[0] = e->pos[0] + 20.0f * f18;
+        if (column == COLUMN_SETTING)
+            e->pos[0] = e->pos[0] - 20.0f * scale;
+        else if (column == COLUMN_RESET)
+            e->pos[0] = e->pos[0] + 20.0f * scale;
         if (NAT_AT(board_snap, p) == 0) {
             f32 *speed = &NAT_AT(board_row_slide_speed, p);
+            f32 old_y = prev_pos[1];
+            f32 new_y = e->pos[1];
+            f32 distance = fabsf(new_y - old_y);
+            f32 cur_speed = *speed;
 
-            f20 = prev_pos[1];
-            f12 = e->pos[1];
-            f16 = fabsf(f12 - f20);
-            f2 = *speed;
-            if (f2 < f16 * 60.0f / 10.0f) {
-                f2 = slide_speed(f16 * 60.0f / 10.0f, f18);
-                *speed = f2;
+            if (cur_speed < distance * 60.0f / 10.0f) {
+                cur_speed = slide_speed(distance * 60.0f / 10.0f, scale);
+                *speed = cur_speed;
             }
-            if (f2 * tick_dt + f20 < f12) {
+            if (cur_speed * tick_dt + old_y < new_y) {
                 settled = 0;
-                e->pos[1] = f2 * tick_dt + f20;
-            } else if (f12 < f20 - f2 * tick_dt) {
+                e->pos[1] = cur_speed * tick_dt + old_y;
+            } else if (new_y < old_y - cur_speed * tick_dt) {
                 settled = 0;
-                e->pos[1] = f20 - f2 * tick_dt;
+                e->pos[1] = old_y - cur_speed * tick_dt;
             }
         }
-        mat3_scale(identity, mat(e), f18);
-        mat3_tilt_x(e->ang - f28, mat(e));
-        texture = f28 < e->ang ? find_texture("BUTTON_SELECT") : find_texture("BUTTON");
+        mat3_scale(identity, mat(e), scale);
+        mat3_tilt_x(e->ang - tilt, mat(e));
+        texture = tilt < e->ang ? find_texture("BUTTON_SELECT") : find_texture("BUTTON");
         node_tex_set(e, texture);
-        f14 = board_layout.top;
-        f18 = board_layout.scale;
-        f12 = e->pos[1];
-        f2 = board_layout.pitch * f18;
-        e->alpha = row_alpha(f12, f14, board_layout.bottom, f2);
-        if (s3 == COLUMN_SPACER)
+        scale = board_layout.scale;
+        e->alpha = row_alpha(e->pos[1], board_layout.top, board_layout.bottom, board_layout.pitch * scale);
+        if (column == COLUMN_SPACER)
             lit = 0;
         if (lit == 0)
             e->alpha = 0;
         obj = (u32)e->handle;
         tint = (tint & 0xFFFFFF00u) | e->alpha;
         NAT_AT(models, (s16)obj).v3C = tint;
-        if (s3 == COLUMN_SETTING) {
+        if (column == COLUMN_SETTING) {
             ResultsRow *extra = board_row(p, ROW_SETTING_EXTRA);
 
             extra->pos[0] = e->pos[0];
             extra->pos[1] = e->pos[1];
-            f16 = extra->pos[0] + 180.0f * f18;
             extra->pos[2] = e->pos[2];
-            extra->pos[0] = f16;
-            mat3_scale(identity, mat(extra), f18);
-            mat3_tilt_x(e->ang - f28, mat(extra));
+            extra->pos[0] = extra->pos[0] + 180.0f * scale;
+            mat3_scale(identity, mat(extra), scale);
+            mat3_tilt_x(e->ang - tilt, mat(extra));
             node_tex_set(extra, texture);
             NAT_AT(models, (s16)extra->handle).v3C = tint;
             obj = (u32)e->handle;
         }
-        if (s3 == COLUMN_SPACER)
+        if (column == COLUMN_SPACER)
             vis = 0;
         if (vis == 0 || e->alpha == 0) {
             scene_node_hide((s32)obj, 1, 15);
-            if (s3 == COLUMN_SETTING)
+            if (column == COLUMN_SETTING)
                 scene_node_hide(board_row(p, ROW_SETTING_EXTRA)->handle, 1, 15);
             if (vis == 0)
                 continue;
@@ -641,13 +627,13 @@ void fe_mainui_board(s32 player)
             u32 m = 1u << (p & 31);
 
             scene_node_show((s32)obj, 0, m);
-            if (s3 == COLUMN_SETTING)
+            if (column == COLUMN_SETTING)
                 scene_node_show(board_row(p, ROW_SETTING_EXTRA)->handle, 0, m);
         }
-        f22 = f22 - board_layout.pitch * board_layout.scale;
+        row_y = row_y - board_layout.pitch * board_layout.scale;
     }
     if (settled == 1)
-        NAT_AT(board_row_slide_speed, p) = f26;
+        NAT_AT(board_row_slide_speed, p) = level_min;
     NAT_AT(board_snap, p) = 0;
 }
 
@@ -657,7 +643,7 @@ void fe_mainui_setup(s32 player)
     s32 p = (s8)player;
     u32 tint = TINT_WHITE;
     ResultsRow *title, *pointer, *arrow, *body;
-    f32 f24, f20, a, b, f22;
+    f32 tilt, unit, x, y, depth;
     s32 k;
 
     for (k = 0; k != BOARD_ROWS; k++) {
@@ -682,50 +668,50 @@ void fe_mainui_setup(s32 player)
     title = board_row(p, ROW_TITLE);
     node_tex_set(title, find_texture("BUTTON_TITLE"));
     mat3_copy(&identity[0][0], title->mat);
-    f24 = -HALF_PI;
-    mat3_tilt_x(f24, mat(title));
+    tilt = -HALF_PI;
+    mat3_tilt_x(tilt, mat(title));
     title->pos[0] = 0.0f;
     if (nplayers >= 2)
         title->pos[1] = 105.0f;
     else
         title->pos[1] = 115.0f;
-    f20 = 1.0f;
-    a = title->pos[0] * f20;
-    b = title->pos[1] * f20;
-    title->pos[0] = a;
-    title->pos[1] = b;
-    title->pos[2] = 200.0f * f20;
+    unit = 1.0f;
+    x = title->pos[0] * unit;
+    y = title->pos[1] * unit;
+    title->pos[0] = x;
+    title->pos[1] = y;
+    title->pos[2] = 200.0f * unit;
     body = board_row(p, ROW_BOARD);
     node_tex_set(body, find_texture("CURSOR"));
     pointer = board_row(p, ROW_CURSOR);
     node_tex_set(pointer, find_texture("B1"));
     mat3_copy(&identity[0][0], pointer->mat);
-    mat3_tilt_x(f24, mat(pointer));
+    mat3_tilt_x(tilt, mat(pointer));
     pointer->pos[0] = -75.1f;
     if (nplayers >= 2)
         pointer->pos[1] = 50.2f;
     else
         pointer->pos[1] = 55.2f;
-    a = pointer->pos[0] * f20;
-    b = pointer->pos[1] * f20;
-    f22 = 100.0f * f20;
-    pointer->pos[0] = a;
-    pointer->pos[1] = b;
-    pointer->pos[2] = f22;
+    x = pointer->pos[0] * unit;
+    y = pointer->pos[1] * unit;
+    depth = 100.0f * unit;
+    pointer->pos[0] = x;
+    pointer->pos[1] = y;
+    pointer->pos[2] = depth;
     mat3_scale((const f32 (*)[3])mat(pointer), mat(pointer), 0.5f);
     arrow = board_row(p, ROW_ARROW);
     mat3_copy(&identity[0][0], arrow->mat);
-    mat3_tilt_x(f24, mat(arrow));
+    mat3_tilt_x(tilt, mat(arrow));
     arrow->pos[0] = -87.1f;
     if (nplayers >= 2)
         arrow->pos[1] = 50.2f;
     else
         arrow->pos[1] = 55.2f;
-    a = arrow->pos[0] * f20;
-    b = arrow->pos[1] * f20;
-    arrow->pos[2] = f22;
-    arrow->pos[0] = a;
-    arrow->pos[1] = b;
+    x = arrow->pos[0] * unit;
+    y = arrow->pos[1] * unit;
+    arrow->pos[2] = depth;
+    arrow->pos[0] = x;
+    arrow->pos[1] = y;
     *board_built(p) = 1;
     NAT_AT(board_snap, p) = 1;
     pp_view_records_reset_all();
@@ -765,52 +751,3 @@ void fe_mainui_close(void)
     }
     mainui_ready = 0;
 }
-
-static PPRet thunk_frame(const PPArg *a)
-{
-    PPRet r;
-
-    memset(&r, 0, sizeof r);
-    (void)a;
-    fe_mainui_frame();
-    return r;
-}
-static PPRet thunk_board(const PPArg *a)
-{
-    PPRet r;
-
-    memset(&r, 0, sizeof r);
-    fe_mainui_board((s32)a[0].v.i);
-    return r;
-}
-static PPRet thunk_setup(const PPArg *a)
-{
-    PPRet r;
-
-    memset(&r, 0, sizeof r);
-    fe_mainui_setup((s32)a[0].v.i);
-    return r;
-}
-static PPRet thunk_clear(const PPArg *a)
-{
-    PPRet r;
-
-    memset(&r, 0, sizeof r);
-    fe_mainui_clear((s32)a[0].v.i);
-    return r;
-}
-static PPRet thunk_close(const PPArg *a)
-{
-    PPRet r;
-
-    memset(&r, 0, sizeof r);
-    (void)a;
-    fe_mainui_close();
-    return r;
-}
-static const PPPortInfo fe_mainui_frame_port = { "fe_mainui_frame", 0x800D91A0u, "", 'v', 32, thunk_frame, 'h' };
-static const PPPortInfo fe_mainui_board_port = { "fe_mainui_board", 0x800D816Cu, "i", 'v', 32, thunk_board, 'h' };
-static const PPPortInfo fe_mainui_setup_port = { "fe_mainui_setup", 0x800D8C58u, "i", 'v', 32, thunk_setup, 'h' };
-static const PPPortInfo fe_mainui_clear_port = { "fe_mainui_clear", 0x800D7D40u, "i", 'v', 32, thunk_clear, 'h' };
-static const PPPortInfo fe_mainui_close_port = { "fe_mainui_close", 0x800D7DC4u, "", 'v', 32, thunk_close, 'h' };
-const PPPortInfo *const fe10_mainui_entries[] = { &fe_mainui_frame_port, &fe_mainui_board_port, &fe_mainui_setup_port, &fe_mainui_clear_port, &fe_mainui_close_port, NULL };

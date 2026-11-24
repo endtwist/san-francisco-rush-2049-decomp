@@ -1,9 +1,9 @@
 /*
  * fe10_video — draw of the VIDEO menu screen (front-end state 0x1000).
  *
- * fe_video_draw (ROM: 0x8010F218) is a blit info callback (the address sits in the screen's blit records); it returns 1 on both paths. It draws a test pattern into the 2D display list (32 grey bars 8 pixels wide, a black bar,
- * then white, black, red, green and blue rectangles), then either the screen-adjust view (fe_video_adjust) when video_options.rows_built is 1, or the screen title (the "CONTROLLER %d" string in the pad-config states, otherwise string +0xD4),
- * and for each of four players with the slot flag set the player's name and (players 0 and 1) a value line. fe_video_adjust (ROM: 0x8010EA08) is the per-player screen-adjust view with the two box widgets.
+ * fe_video_draw is a blit info callback; it returns 1 on both paths. It draws a test pattern into the 2D display list (32 grey bars 8 pixels wide, a black bar,
+ * then white, black, red, green and blue rectangles), then either the screen-adjust view (fe_video_adjust) when video_options.rows_built is 1, or the screen title (the "CONTROLLER %d" string in the pad-config states, otherwise the video title string),
+ * and for each of four players with the slot flag set the player's name and (players 0 and 1) a value line. fe_video_adjust is the per-player screen-adjust view with the two box widgets.
  *
  * ROM: 0x8010F218 (2444 bytes)  fe_video_draw
  * ROM: 0x8010EA08 (2056 bytes)  fe_video_adjust
@@ -15,15 +15,10 @@
  * and their text widths in video_adjust_box_width; their on-flags are video_options.countdown_box_on and adjust_on_1BB[1]. The angle limits
  * of the name rows (hidden from 40 to 140 degrees, faded from 20 to 160, highlighted below 90) are the ROM's float constants.
  */
-#include "pp_rt.h"
-#include <string.h>
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_host.h"
 #include "native/nat_gfx2d.h"
 #include "native/nat_str.h"
 #include "render/rdl_text.h"
-#undef screen_fade_set
 
 void title_pos_calc(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *xy);
 void screen_fade_set(f32 amount);
@@ -38,8 +33,6 @@ void pp_text_depth_set(f32 value);
 s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
 UiBox *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
 void pp_ui_box_release(UiBox *box);
-void fe_video_adjust(void);
-s32 fe_video_draw(Blit *blit);
 
 _Static_assert(offsetof(View, eye) == offsetof(View, orientation) + 9 * sizeof(f32), "View.rot_0 and View.pos_24 are twelve consecutive floats");
 
@@ -80,7 +73,7 @@ static void rect(u32 x1, u32 y1, u32 x0, u32 y0)
     gfx2d_emit(((x1 & 0x3FF) << 14) | 0xF6000000u | y1, ((x0 & 0x3FF) << 14) | y0);
 }
 
-/* the font selection inside the lock of the text queue (osRecvMesg / osSendMesg on the queue ROM: 0x801461D0) */
+/* the font selection inside the lock of the text queue (taken and released through the text lock queue) */
 static void font_select(s32 font)
 {
 
@@ -238,8 +231,9 @@ void fe_video_adjust(void)
 s32 fe_video_draw(Blit *blit)
 {
     u8 buf[128];
-    u32 x, p, q, s0, s1, s2, t4, row_y, label_x;
+    u32 x, p, q, row_y, label_x;
     int k;
+    int pass;
 
     (void)blit;
     gfx2d_emit(0xE7000000u, 0);
@@ -248,14 +242,17 @@ s32 fe_video_draw(Blit *blit)
     gfx2d_emit(0xFA000000u, 0xFFFFFFFFu);
     gfx2d_emit(0xF6080280u, 0x00060230u);
     /* the grey ramp: four bars per pass */
-    x = 0x20; s0 = 0; s1 = 8; s2 = 0x10; t4 = 0x18;
-    do {
-        bar(s0); rect(x + 8, 0x280, x, 0x230); x += 8;
-        bar(s1); rect(x + 8, 0x280, x, 0x230); x += 8;
-        bar(s2); rect(x + 8, 0x280, x, 0x230); x += 8;
-        bar(t4); rect(x + 8, 0x280, x, 0x230); x += 8;
-        t4 += 0x20; s2 += 0x20; s1 += 0x20; s0 += 0x20;
-    } while (t4 != 0x118);
+    x = 0x20;
+    for (pass = 0; pass < 8; pass++) {
+        u32 shade = (u32)pass * 0x20;
+        int step;
+
+        for (step = 0; step < 4; step++) {
+            bar(shade + 8u * (u32)step);
+            rect(x + 8, 0x280, x, 0x230);
+            x += 8;
+        }
+    }
     gfx2d_emit(0xFA000000u, 0xFF);
     rect(x + 8, 0x280, x, 0x230);
     /* the colour patches */
@@ -335,10 +332,3 @@ s32 fe_video_draw(Blit *blit)
     pp_text_depth_set(-1.0f);
     return 1;
 }
-
-#define RET0 PPRet r; memset(&r, 0, sizeof r)
-static PPRet thunk_video(const PPArg *a) { RET0; r.i = (u32)fe_video_draw((Blit *)nat_map_host(a[0].v.i)); return r; }
-static PPRet thunk_videoadj(const PPArg *a) { RET0; (void)a; fe_video_adjust(); return r; }
-static const PPPortInfo fe_video_draw_port = { "fe_video_draw", 0x8010F218u, "i", 'i', 32, thunk_video, 'h' };
-static const PPPortInfo fe_video_adjust_port = { "fe_video_adjust", 0x8010EA08u, "", 'v', 32, thunk_videoadj, 'h' };
-const PPPortInfo *const fe10_video_entries[] = { &fe_video_draw_port, &fe_video_adjust_port, NULL };

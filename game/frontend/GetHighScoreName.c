@@ -1,28 +1,26 @@
 /*
  * GetHighScoreName — one player's high-score name entry.
  *
- * Reads the player's controller words (repeat, pressed) to move through the letter grid and edit the name in the entry buffers (entry_names, name_entry, name_entry_source, name_cursor), with the
- * usual sounds, and checks the name with FilterBadChars; the entry times out when the deadline passes. When it is accepted the name is added to the name table (name_table_find_or_add).
+ * Reads the player's controller words (repeat, pressed) to move through the letter grid and edit the name in the entry buffers (entry_names, name_entry, name_entry_source,
+ * name_cursor), with the usual sounds, and checks the name with FilterBadChars; the entry times out when the deadline passes. When it is accepted the name is added to the
+ * name table (name_table_find_or_add).
  *
  * ROM: 0x800F207C (1684 bytes)
- * Native: the player's controller record is players[player] (its repeat word at +0xC, its edge word at +4, its port the byte at +1); the grid cell is name_entry[player].cell (0 .. 53: nine
- * letters a row, six rows, the charset string name_entry_charset.charset names; -1 end, -2 delete, -3 space), the cursor name_cursor[player], the name entry_names[player] (13 bytes: the
- * byte before the first character, read when the cursor is 0, is the last byte of the previous player's name, or for player 0 the byte entry_names_guard); the accepted name's table index goes to
- * port_name_index[port] and name_entry_source[player], and into the results of the rows the player won (rank_ids[records_group].id[row * 5 + place] where places[row].slot[place] is the player).
+ * Native: the player's controller record is players[player] (repeat word, edge word, port); the grid cell is name_entry[player].cell (0 .. 53: nine letters a row, six rows,
+ * the charset string name_entry_charset.charset names; -1 end, -2 delete, -3 space), the cursor name_cursor[player], the name entry_names[player] (13 bytes: the byte before
+ * the first character, read when the cursor is 0, is the last byte of the previous player's name, or for player 0 the byte entry_names_guard); the accepted name's table
+ * index goes to port_name_index[port] and name_entry_source[player], and into the results of the rows the player won (rank_ids[records_group].id[row * 5 + place] where
+ * places[row].slot[place] is the player).
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/rank_id.h"
 #include "boot/boot_vi.h"
+
 void pp_menu_input_sound_updown(s32 arg0);
 void pp_menu_input_sound_leftright(s32 arg0);
 void pp_menu_input_sound_play(s32 arg0);
 u8 pp_FilterBadChars(u8 *name);
 s16 pp_name_table_find_or_add(const u8 *name);
-
-void pp_GetHighScoreName(s32 player);
 
 #define NAME_LEN 13
 #define CHARSET_LEN 54
@@ -151,11 +149,3 @@ void pp_GetHighScoreName(s32 player)
         }
     }
 }
-
-PPRet pp_thunk_GetHighScoreName(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_GetHighScoreName((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_GetHighScoreName = { "GetHighScoreName", 0x800F207Cu, "i", 'v', 32, pp_thunk_GetHighScoreName, 'g' };

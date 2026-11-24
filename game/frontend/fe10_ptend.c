@@ -1,8 +1,8 @@
 /*
  * fe10_ptend — end-of-race screens.
  *
- * pause_msg_box_update (0x800B438C) is the message box; highscore_name_entry_draw draws the high-score name entry; results_stunts_table_draw and results_standings_battle_draw draw the stunt and battle
- * results tables. They share the text lock helper (osRecvMesg on the display lock, set the font, osSendMesg) and the results background box.
+ * pause_msg_box_update is the message box; highscore_name_entry_draw draws the high-score name entry; results_stunts_table_draw and results_standings_battle_draw draw the stunt and battle
+ * results tables. They share the text lock helper (take the display lock, set the font, release it) and the results background box.
  *
  * ROM: 0x800B438C (552 bytes)  pause_msg_box_update
  * ROM: 0x80104704  highscore_name_entry_draw
@@ -12,18 +12,14 @@
  * Native: the state is the model's own: the players' profile chain (players[i].profile->object->name), the stunt score records, the finish order of the cars (finish_order),
  * the results box rectangles, the name entry cursors and letters. The strings of the language tables are typed pointers (nat_str_entry). The text and box callees are called directly; the
  * message box handle stays the id ui_box_create answers. The text is formatted by pp_text_sprintf, called directly with a typed argument list and the format as a C string (FMT_*); the
- * buffers are native local arrays. highscore_entry_anim (0x80104A58) is not a function of its own: its instructions are the tail of highscore_name_entry_draw, the letter grid and
+ * buffers are native local arrays. highscore_entry_anim is not a function of its own: its instructions are the tail of highscore_name_entry_draw, the letter grid and
  * the three keys at the end of hs_entry_draw.
  */
-#include "runtime/pp_rt.h"
-#include <string.h>
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_host.h"
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"
-#include "native/nat_stage.h"
 #include "render/rdl_text.h"
+
 void pp_ui_box_move_record(const UiBox *box, s32 x1, s32 y1, s32 x2, s32 y2);    /* frontend/ui_box_move.c */
 UiBox *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
 
@@ -36,11 +32,6 @@ s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
 void pp_text_draw(s16 x, s16 y, const u8 *object);
 void pp_text_ellipsize_to_width(u8 *dst, const u8 *src, s16 maxWidth);
 void pp_results_cell_box_draw(s32 x, s32 width, const u8 *color, s32 y, s32 height);
-
-void msg_box_draw(void);
-void hs_entry_draw(s32 p);
-void stunt_results_draw(void);
-void battle_results_draw(void);
 
 /* one argument of the text printer's argument list */
 #define RDL_I(v) { 'i', { .i = (s32)(v) } }
@@ -146,7 +137,7 @@ void msg_box_draw(void)
 }
 
 /* ---- 0x80104704 ------------------------------------------------------------------------------ */
-/* the screen position of player p's name entry: the box record of the entry group, y at +2 and x at +8 */
+/* the screen position of player p's name entry: the box record of the entry group (its y and x) */
 static const ResultsBox *entry_box(s32 p) { return &NAT_AT(results_player_boxes, 4 * (s32)nplayers + p - 4); }
 
 /* centred text: x - (width >> 1) */
@@ -268,7 +259,7 @@ void stunt_results_draw(void)
             c = 0;
             do {
                 s32 ys;
-                const u8 *s2;
+                const u8 *cell;
 
                 if (r == 0 && c == 0) {
                     c++;
@@ -277,25 +268,25 @@ void stunt_results_draw(void)
                 ys = r * 14 + 0x13;
                 if (r >= 3)
                     ys += 7;
-                s2 = NULL;
+                cell = NULL;
                 if (r == 0) {
                     s32 x = 0xA0 - cols * 60 / 2;
 
                     pp_text_color_set((s32)NAT_AT(player_text_colors, c - 1));
-                    s2 = NAT_AT(players, c - 1).profile->object->name;
-                    pp_text_ellipsize_to_width(name_buf, s2, 0x3C);
+                    cell = NAT_AT(players, c - 1).profile->object->name;
+                    pp_text_ellipsize_to_width(name_buf, cell, 0x3C);
                     text_at(x + c * 60 + 0x1E, ys + 7, name_buf);
                 } else {
                     if (c == 0) {
                         font_lock_set(0xC);
                         if (r == 1) {
                             pp_text_color_set(1);
-                            s2 = lang_str(0x208);
+                            cell = lang_str(0x208);
                         } else if (r == 2) {
                             pp_text_color_set(1);
-                            s2 = lang_str(0x354);
+                            cell = lang_str(0x354);
                         } else {
-                            s2 = num;
+                            cell = num;
                             pp_text_color_set(1);
                             RdlArg none[] = { RDL_END };
 
@@ -304,23 +295,23 @@ void stunt_results_draw(void)
                     } else if (r == 1) {
                         RdlArg args[] = { RDL_I(NAT_AT(stunt_scores, c - 1).key), RDL_END };
 
-                        s2 = num;
+                        cell = num;
                         pp_text_color_set(1);
                         pp_text_sprintf(num, FMT_STUNT_KEY, args);
                     } else if (r == 2) {
                         RdlArg args[] = { RDL_I(NAT_AT(stunt_scores, c - 1).best), RDL_END };
 
-                        s2 = num;
+                        cell = num;
                         pp_text_color_set(1);
                         pp_text_sprintf(num, FMT_STUNT_BEST, args);
                     } else {
                         RdlArg args[] = { RDL_I((s32)NAT_AT(NAT_AT(stunt_scores, c - 1).hist, r - 3)), RDL_END };
 
-                        s2 = num;
+                        cell = num;
                         pp_text_color_set(1);
                         pp_text_sprintf(num, FMT_STUNT_TRICK, args);
                     }
-                    text_at((s32)((u32)c * 60u) - (s32)((u32)cols * 60u) / 2 + 0xBE, ys + 7, s2);
+                    text_at((s32)((u32)c * 60u) - (s32)((u32)cols * 60u) / 2 + 0xBE, ys + 7, cell);
                 }
                 font_lock_set(0xB);
                 c++;
@@ -343,7 +334,7 @@ void battle_results_draw(void)
     u8 name_buf[0x20];
     u8 num[BATTLE_NUM_LEN];
     s32 rows = num_cars + 1;
-    const u8 *s1 = NULL;
+    const u8 *cell = NULL;
     s32 r;
     s32 c;
 
@@ -382,27 +373,27 @@ void battle_results_draw(void)
                 v = NAT_AT(finish_order, r - 1).player;
                 if (v < num_humans) {
                     pp_text_color_set((s32)NAT_AT(player_text_colors, NAT_AT(team_table, v)));
-                    s1 = NAT_AT(players, v).profile->object->name;
+                    cell = NAT_AT(players, v).profile->object->name;
                 } else {
-                    s1 = blank_name;
+                    cell = blank_name;
                     pp_text_color_set(4);
                 }
-                pp_text_ellipsize_to_width(name_buf, s1, 0x3C);
+                pp_text_ellipsize_to_width(name_buf, cell, 0x3C);
                 text_at(0x64, y, name_buf);
                 continue;
             }
             if (r == 0) {
                 if (c == 1) {
                     pp_text_color_set(1);
-                    s1 = lang_str(0x208);
+                    cell = lang_str(0x208);
                 } else if (c == 2) {
                     pp_text_color_set(1);
-                    s1 = lang_str(0x30);
+                    cell = lang_str(0x30);
                 }
             } else {
                 s32 n = 0;
 
-                s1 = num;
+                cell = num;
                 if (c == 1) {
                     s32 v = NAT_AT(finish_order, r - 1).player;
 
@@ -424,20 +415,9 @@ void battle_results_draw(void)
                 pp_text_color_set(1);
                 pp_text_sprintf(num, FMT_NUMBER, args);
             }
-            text_at(c * 60 + 0x64, r * 14 + 0x2B, s1);
+            text_at(c * 60 + 0x64, r * 14 + 0x2B, cell);
         }
     pp_text_depth_set(-1.0f);
     justify_v = 3;
     justify = 0;
 }
-
-#define RET0 PPRet r; memset(&r, 0, sizeof r)
-static PPRet t_msg(const PPArg *a) { RET0; (void)a; msg_box_draw(); return r; }
-static PPRet t_hs(const PPArg *a) { RET0; hs_entry_draw((s32)a[0].v.i); return r; }
-static PPRet t_stunt(const PPArg *a) { RET0; (void)a; stunt_results_draw(); return r; }
-static PPRet t_battle(const PPArg *a) { RET0; (void)a; battle_results_draw(); return r; }
-static const PPPortInfo e_pause_msg_box_update = { "pause_msg_box_update", 0x800B438Cu, "", 'v', 32, t_msg, 'h' };
-static const PPPortInfo e_highscore_name_entry_draw = { "highscore_name_entry_draw", 0x80104704u, "i", 'v', 32, t_hs, 'h' };
-static const PPPortInfo e_results_stunts_table_draw = { "results_stunts_table_draw", 0x80102448u, "", 'v', 32, t_stunt, 'h' };
-static const PPPortInfo e_results_standings_battle_draw = { "results_standings_battle_draw", 0x80101904u, "", 'v', 32, t_battle, 'h' };
-const PPPortInfo *const fe10_ptend_entries[] = { &e_pause_msg_box_update, &e_highscore_name_entry_draw, &e_results_stunts_table_draw, &e_results_standings_battle_draw, NULL };

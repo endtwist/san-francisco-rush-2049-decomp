@@ -1,4 +1,4 @@
-# hand/fe10_adapters.mk: SELECT TRACK / car-select hand ports (lane fe10, references/front-end-screens.md).
+# the SELECT TRACK and car-select sources, added to the hand-port source list of the runtime Makefile.
 HAND_SRCS += $(GC)/frontend/fe10_track.c
 HAND_SRCS += $(GC)/frontend/fe10_car.c
 HAND_SRCS += $(GC)/frontend/fe10_carsetup.c

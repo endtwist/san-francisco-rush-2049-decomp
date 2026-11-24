@@ -1,7 +1,7 @@
 /*
  * fe10_track — the SELECT TRACK screen handler (front-end state 0x80).
  *
- * fe_track_screen (ROM: 0x8038E5DC) runs once per frame. It reads the pad (edge word, held word, repeat word), moves the track and venue cursors over the offered rows, applies the choice to the race
+ * fe_track_screen runs once per frame. It reads the pad (edge word, held word, repeat word), moves the track and venue cursors over the offered rows, applies the choice to the race
  * options and the game mode, confirms or backs out by setting the next game state, and honours the abort flag.
  *
  * ROM: 0x8038E5DC (3704 bytes)  fe_track_screen
@@ -12,17 +12,9 @@
  * players[i].profile (the profile callees take the handle), and the screen's other functions (fe_track_setup, fe_track_frame,
  * fe_track_snd_stop, fe_track_snd_release, fe_track_venue_load, fe_track_venue_anim, fe_track_venue_draw, fe_track_light, fe_track_venue_ok) are called directly.
  */
-#include "runtime/pp_rt.h"
-#include <stddef.h>
-#include <string.h>
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/loaders/nl_objs.h"
 #include "native/nat_profile_blk.h"
-#include "native/profile_types.h"
-#include "native/nat_stage.h"
-#include "native/nat_thunk.h"
 
 void scene_node_release_one(s16 index);
 void RemoveBlit(Blit *blit);
@@ -37,7 +29,6 @@ void pp_profile_track_set(ProfileRef *handle, s32 selector, u8 value);
 s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);
 s8 pp_pak_present_get(s32 port);
 void pp_menu_input_sound_leftright(s32 arg0);
-void pp_menu_input_sound_updown(s32 arg0);
 void pp_menu_input_sound_play(s32 arg0);
 void pp_set_next_game_state(s32 arg0);
 u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);
@@ -52,9 +43,6 @@ void fe_track_venue_anim(void);
 void fe_track_venue_draw(void);
 void fe_track_light(s32 snap);
 s32 fe_track_venue_ok(s32 venue);
-
-void fe_track_leave(void);
-void fe_track_screen(void);
 
 /* the gfx-task busy-wait: interrupts run on the N64; the host hands hardware time on through the same hook the race load uses (game/race/race_load.c; set by the boot
  * runner / app) */
@@ -79,7 +67,7 @@ static void gfx_wait(void)
 static ProfileRef *profile_of(s32 p) { return (ProfileRef *)NAT_AT(players, p).profile; }
 
 /* ---- ROM: 0x8038B940 ---------------------------------------------------------------------------------- */
-/* Leave SELECT TRACK (the original saves none of s0..s7 / fp: every caller reloads them after the call): the 48 screen rows' scene nodes are released (while the game state has
+/* Leave SELECT TRACK: the 48 screen rows' scene nodes are released (while the game state has
  * a bit of GSTATE_RELEASE_MASK) and cleared, the shown venue is cleared, the screen blit and the frame quads go, the venue sound stops, the name object is released, the gfx tasks are
  * waited for; if the venue models are loaded: the 20 venue records' nodes are released, the gfx wait again, and for each of the six rows and the heading the saved first level of
  * its model is put back (the model found by the row's name, the level's texture / flags / distance / display list / vertices) and its two heap blocks freed; then the scene is
@@ -150,7 +138,7 @@ void fe_track_leave(void)
     fe_ovl.track_select_set_up = 0;
 }
 
-/* the 20 option bytes track_value .. unk_28 (the race options, N64 offsets 0x15..0x28 of `options`) as the profile stores them */
+/* the 20 option bytes track_value .. unk_28 (the race options) as the profile stores them */
 #define RACE_OPTION_FIRST 0x15
 #define RACE_OPTION_COUNT 0x14
 _Static_assert(offsetof(options_t, battle_penalty_option) - offsetof(options_t, track_value) == RACE_OPTION_COUNT - 1, "the race options are consecutive bytes");

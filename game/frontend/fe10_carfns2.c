@@ -18,23 +18,12 @@
  * ROM: 0x80390D2C (160 bytes)  fe_car_snd_release
  * ROM: 0x80390A28 (400 bytes)  fe_car_wheels
  */
-#include "runtime/pp_rt.h"
-#include <string.h>
-#include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
 #include "native/nat_idx.h"
-#include "native/nat_buf.h"
 #include "native/nat_host.h"
-#include "native/nat_thunk.h"
-#include "native/loaders/nl_objs.h"
 #include "render/scene_native.h"
+
 s32 scene_node_create_for_views(s32 parent, Xform *model, s16 view, s32 mask, s32 flags);
 s32 pp_sign_extend_call(s32 id, Xform *object, s32 index, u32 flags);
-#undef scene_node_hide
-#undef scene_node_show
-#undef car_model_slot_init
-#undef mat3_rotate_z
 
 void scene_node_hide(s32 node, s32 mode, u32 views);
 void scene_node_show(s32 node, s32 mode, u32 views);
@@ -63,14 +52,6 @@ void mat3_rotate_z(f32 angle, f32 (*uv)[3]);
 void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);
 void res_slot_release(s32 i);
 void stat_race_end(s32 index);
-
-void fe_car_wheels(s16 car, s16 slot);
-s32 fe_car_snd_alloc(s16 car, s16 model, u32 *sound_out);
-void fe_car_model(s16 car, s16 slot, u8 red, u8 green, u8 blue, s16 part_texture, const f32 *pos, const f32 *mat, u8 alpha);
-void fe_car_tint(s32 flag);
-void fe_car_stats(s32 player);
-void fe_car_frame(void);
-void fe_car_snd_release(s32 car);
 
 /* the ROM's 3x3 identity (c_identity) */
 static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };
@@ -463,7 +444,7 @@ void fe_car_stats(s32 player)
                 }
                 language = (s8)(lang.language - 1);
                 title = pp_res_record_find_by_name(text, 0, (s8)language, 1);
-                /* sign_extend_call returns scene_node_create's v0 (registry sig says 'v') */
+                /* sign_extend_call returns the scene node handle of scene_node_create */
                 node = pp_sign_extend_call(title, &bar->xf, (s32)0xFFFFFFFFu, 0);
                 bar->node = (s16)node;
                 scene_node_hide(bar->node, 1, ALL_VIEWS);
@@ -737,38 +718,3 @@ void fe_car_frame(void)
 }
 
 /* ---- dispatch entries (image A) ------------------------------------------- */
-#define RET0 PPRet r; memset(&r, 0, sizeof r)
-static PPRet thunk_frame(const PPArg *a) { RET0; (void)a; fe_car_frame(); return r; }
-static PPRet thunk_model(const PPArg *a)
-{
-    RET0;
-    f32 pos[3], mat[9];
-    s32 i;
-
-    for (i = 0; i < 3; i++)
-        pos[i] = nt_rdf(a[6].v.i + 4u * (u32)i);
-    for (i = 0; i < 9; i++)
-        mat[i] = nt_rdf(a[7].v.i + 4u * (u32)i);
-    fe_car_model((s16)a[0].v.i, (s16)a[1].v.i, (u8)a[2].v.i, (u8)a[3].v.i, (u8)a[4].v.i, (s16)a[5].v.i, pos, mat, (u8)a[8].v.i);
-    return r;
-}
-static PPRet thunk_snd(const PPArg *a)
-{
-    RET0;
-    u32 *out = (u32 *)nat_map_host(a[2].v.i);
-
-    r.i = (u32)fe_car_snd_alloc((s16)a[0].v.i, (s16)a[1].v.i, out);
-    return r;
-}
-static PPRet thunk_tint(const PPArg *a) { RET0; fe_car_tint((s32)a[0].v.i); return r; }
-static PPRet thunk_stats(const PPArg *a) { RET0; fe_car_stats((s32)a[0].v.i); return r; }
-static PPRet thunk_wheels(const PPArg *a) { RET0; fe_car_wheels((s16)a[0].v.i, (s16)a[1].v.i); return r; }
-static PPRet thunk_sndrel(const PPArg *a) { RET0; fe_car_snd_release((s32)a[0].v.i); return r; }
-static const PPPortInfo e_frame = { "fe_car_frame", 0x8039EF08u, "", 'v', 32, thunk_frame, 'A' };
-static const PPPortInfo e_model = { "fe_car_model", 0x80390DCCu, "iiiiiiiii", 'v', 32, thunk_model, 'A' };
-static const PPPortInfo e_snd = { "fe_car_snd_alloc", 0x80390BC0u, "iii", 'i', 32, thunk_snd, 'A' };
-static const PPPortInfo e_tint = { "fe_car_tint", 0x8039ED20u, "i", 'v', 32, thunk_tint, 'A' };
-static const PPPortInfo e_stats = { "fe_car_stats", 0x8039E444u, "i", 'v', 32, thunk_stats, 'A' };
-static const PPPortInfo e_sndrel = { "fe_car_snd_release", 0x80390D2Cu, "i", 'v', 32, thunk_sndrel, 'A' };
-static const PPPortInfo e_wheels = { "fe_car_wheels", 0x80390A28u, "ii", 'v', 32, thunk_wheels, 'A' };
-const PPPortInfo *const fe10_carfns2_entries[] = { &e_frame, &e_model, &e_snd, &e_tint, &e_stats, &e_wheels, &e_sndrel, NULL };

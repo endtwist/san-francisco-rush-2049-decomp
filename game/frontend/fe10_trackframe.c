@@ -17,48 +17,32 @@
  * Native: the rows are fe_ovl_track_rows (a row's second text is record 21 + k), the venues fe_ovl_track_venues (record 19 is the heading: its matrix and position are the venue-copy model's transform), the
  * carousel fe_ovl_track_carousel, the transforms Xform records and the display list and vertex blocks of the venue models typed pointers (track_venue_dl, track_vertex_block, track_dl_block: one block each, written by
  * element address). The matrix, blit, scene-node and resource callees are called directly on typed pointers; the matrix operations are `static` wrappers over them. The names of the overlay's tuning values (track_* globals) are proposals taken from what the code does with them.
- * The colour word of the rows' vertices keeps its fourth byte between rows as the original's frame slot did; the byte starts as 0.
+ * The colour word of the rows' vertices keeps its fourth byte from row to row; the byte starts as 0.
  */
-#include "pp_rt.h"
-#include <math.h>
-#include <string.h>
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_stage.h"
-
-#undef fe_track_light
 
 /* the gfx-task busy-wait: the host hands hardware time on through the race-load hook (as fe10_track.c gfx_wait) */
 extern void (*race_load_spin_hook)(void);
 
-extern void (RemoveBlit)(Blit *blit);                                   /* hud/RemoveBlit.c */
+extern void RemoveBlit(Blit *blit);                                   /* hud/RemoveBlit.c */
 extern Blit *pp_NewBlit(const u8 *name, s32 x, s32 y);                       /* hud/NewBlit.c */
 extern void pp_UpdateBlit(Blit *spr);                                   /* hud/UpdateBlit.c */
-extern void (scene_node_release_one)(s16 index);                        /* render/scene_node_release_one.c */
-extern void (scene_node_color_set)(s16 index, const u32 *color);        /* render/scene_node_color_set.c */
-extern void (scene_node_hide)(s32 node, s32 mode, u32 views);           /* render/scene_node_hide.c */
-extern void (scene_node_show)(s32 node, s32 mode, u32 views);           /* render/scene_node_show.c */
+extern void scene_node_release_one(s16 index);                        /* render/scene_node_release_one.c */
+extern void scene_node_color_set(s16 index, const u32 *color);        /* render/scene_node_color_set.c */
+extern void scene_node_hide(s32 node, s32 mode, u32 views);           /* render/scene_node_hide.c */
+extern void scene_node_show(s32 node, s32 mode, u32 views);           /* render/scene_node_show.c */
 extern void pp_scene_node_tex_set(s16 node_index, NlTexture *tex, s32 word); /* render/scene_node_tex_set.c */
-extern void (mat3_scale)(const f32 (*src)[3], f32 (*dst)[3], f32 scale);   /* math/mat3_scale.c */
-extern void (mat3_tilt_x)(f32 angle, f32 (*uv)[3]);                     /* math/mat3_tilt_x.c */
-extern void (mat3_turn_z)(f32 angle, f32 (*uv)[3]);                     /* math/mat3_turn_z.c */
-extern void (mat3_rotate_y)(f32 angle, f32 (*uv)[3]);                   /* math/mat3_rotate_y.c */
-extern void (mat3_scale_rows)(const f32 (*src)[3], f32 (*dst)[3], f32 sx, f32 sy, f32 sz);   /* math/mat3_scale_rows.c */
-extern void (mat3_rows_rotate_y)(f32 angle, f32 (*rows)[3]);            /* render/mat3_rows_rotate_y.c */
+extern void mat3_scale(const f32 (*src)[3], f32 (*dst)[3], f32 scale);   /* math/mat3_scale.c */
+extern void mat3_tilt_x(f32 angle, f32 (*uv)[3]);                     /* math/mat3_tilt_x.c */
+extern void mat3_turn_z(f32 angle, f32 (*uv)[3]);                     /* math/mat3_turn_z.c */
+extern void mat3_scale_rows(const f32 (*src)[3], f32 (*dst)[3], f32 sx, f32 sy, f32 sz);   /* math/mat3_scale_rows.c */
+extern void mat3_rows_rotate_y(f32 angle, f32 (*rows)[3]);            /* render/mat3_rows_rotate_y.c */
 extern s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);   /* frontend/res_record_find_by_name.c */
 extern s32 pp_sign_extend_call(s32 id, Xform *object, s32 index, u32 flags);   /* math/sign_extend_call.c */
 extern void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);   /* hud/MBOX_FindTexture_Err.c */
 extern s32 fe_track_row_ok(s32 k);                                      /* frontend/fe10_tracksetup.c */
-
-void fe_track_snd_stop(void);
-void fe_track_snd_release(void);
-void fe_track_light(s32 snap);
-void fe_track_venue_load(void);
-void fe_track_venue_anim(void);
-void fe_track_venue_draw(void);
-void fe_track_rows(void);
-void fe_track_frame(void);
 
 #define VENUE_HEADING 19        /* the venue record of the heading (the rows 0..18 are the venues) */
 #define ROW_COUNT 21            /* the rows of the list; a row's second text is record ROW_COUNT + k */
@@ -73,27 +57,27 @@ static const f32 identity_matrix[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f
 
 static void m_scale(const f32 *src, f32 *dst, f32 scale)
 {
-    (mat3_scale)(CMAT(src), MAT(dst), scale);
+    mat3_scale(CMAT(src), MAT(dst), scale);
 }
 
 static void m_tilt_x(f32 angle, f32 *m)
 {
-    (mat3_tilt_x)(angle, MAT(m));
+    mat3_tilt_x(angle, MAT(m));
 }
 
 static void m_turn_z(f32 angle, f32 *m)
 {
-    (mat3_turn_z)(angle, MAT(m));
+    mat3_turn_z(angle, MAT(m));
 }
 
 static void m_rows_rotate_y(f32 angle, f32 *m)
 {
-    (mat3_rows_rotate_y)(angle, MAT(m));
+    mat3_rows_rotate_y(angle, MAT(m));
 }
 
 static void m_scale_rows(f32 *m, f32 sx, f32 sy, f32 sz)
 {
-    (mat3_scale_rows)(CMAT(m), MAT(m), sx, sy, sz);
+    mat3_scale_rows(CMAT(m), MAT(m), sx, sy, sz);
 }
 
 static void tf_gfx_wait(void)
@@ -135,7 +119,7 @@ static void update_blit(Blit *b)
 
 static void remove_blit(Blit *blit)
 {
-    (RemoveBlit)(blit);
+    RemoveBlit(blit);
 }
 
 /* the vertex and the display list command at element i of a block (16 and 8 bytes apart) */
@@ -177,7 +161,7 @@ static void name_object_release(void)
     s32 h = fe_ovl.track_select_name_object;
 
     if (h != -1) {
-        (scene_node_release_one)((s16)h);
+        scene_node_release_one((s16)h);
         fe_ovl.track_select_name_object = -1;
     }
 }
@@ -238,17 +222,17 @@ void fe_track_light(s32 snap)
 static void venue_dl_write(GfxCmd *dl)
 {
     s32 n = 0;
-    s32 t1;
+    s32 row;
     s32 rows = fe_ovl.track_select_vertex_rows;
 
     cmd_set(dl, &n, 0xD7000000u, 0xFFFFFFFFu);      /* G_TEXTURE */
     cmd_set(dl, &n, 0xE7000000u, 0);                /* G_RDPPIPESYNC */
     cmd_set(dl, &n, 0xE200001Cu, 0xC8112230u);      /* G_SETOTHERMODE_L */
     cmd_set(dl, &n, 0xFCFFFFFFu, 0xFFFE7C38u);      /* G_SETCOMBINE */
-    for (t1 = 0; t1 < rows;) {
-        u32 vtx = nat_map_n64(track_vertex_block) + ((u32)(4 * t1) << 4);
+    for (row = 0; row < rows;) {
+        u32 vtx = nat_map_n64(track_vertex_block) + ((u32)(4 * row) << 4);
 
-        if (t1 + 1 == rows) {
+        if (row + 1 == rows) {
             cmd_set(dl, &n, 0x01004008u, vtx);      /* G_VTX */
             cmd_set(dl, &n, 0x01004010u, nat_map_n64(track_vertex_block));
         } else {
@@ -259,7 +243,7 @@ static void venue_dl_write(GfxCmd *dl)
         cmd_set(dl, &n, 0x06060E04u, 0x000C040Eu);
         cmd_set(dl, &n, 0x06040C02u, 0x000A020Cu);
         rows = fe_ovl.track_select_vertex_rows;
-        t1++;
+        row++;
     }
     cmd_set(dl, &n, 0xD7000002u, 0xFFFFFFFFu);      /* G_TEXTURE */
     cmd_set(dl, &n, 0xDF000000u, 0);                /* G_ENDDL */
@@ -466,27 +450,27 @@ void fe_track_venue_draw(void)
     const f32 tilt = track_venue_tilt;
     const f32 current_scale = track_venue_current_scale;
     u8 colour[4];
-    s32 v0;
+    s32 venue;
 
     if (track_select_models_built == 0)
         return;
     memset(colour, 0, sizeof colour);
-    for (v0 = 0; v0 < 0x14; v0++) {
-        fe_ovl_track_venues_t *rec = &fe_ovl_track_venues[v0];
-        s32 t5;
+    for (venue = 0; venue < 0x14; venue++) {
+        fe_ovl_track_venues_t *rec = &fe_ovl_track_venues[venue];
+        s32 model_index;
         const TrackVenueDl *models;
-        s32 rows, last, t0;
+        s32 rows, last, row;
 
         if (rec->handle == -1)
             continue;
-        if (v0 < 0x13) {
+        if (venue < 0x13) {
             m_scale(identity_matrix, rec->matrix, rec->scale);
             m_tilt_x(tilt, rec->matrix);
             m_turn_z(-rec->angle, rec->matrix);
             rec->pos_z = track_venue_draw_offset[2];
             rec->pos_x = track_venue_draw_offset[0] + rec->x_off;
             rec->pos_y = track_venue_draw_offset[1] + rec->y_off;
-            if (v0 == track_index) {
+            if (venue == track_index) {
                 f32 a, b, c;
 
                 m_scale(rec->matrix, rec->matrix, current_scale);
@@ -498,55 +482,55 @@ void fe_track_venue_draw(void)
                 rec->pos_z = c * current_scale;
             }
         }
-        t5 = v0 == VENUE_HEADING ? DL_HEADING : v0;
-        if (v0 >= TRACK_VENUES && v0 != VENUE_HEADING)
+        model_index = venue == VENUE_HEADING ? DL_HEADING : venue;
+        if (venue >= TRACK_VENUES && venue != VENUE_HEADING)
             continue;
-        models = &NAT_AT(track_venue_dl, t5);
+        models = &NAT_AT(track_venue_dl, model_index);
         if (models->dl == NULL)
             continue;
         rows = fe_ovl.track_select_vertex_rows;
         if (rows <= 0)
             continue;
         last = rows - 1;
-        for (t0 = 0; t0 < rows; t0++) {
+        for (row = 0; row < rows; row++) {
             f32 phase = (f32)rows * fe_ovl.track_select_phase;
             s32 variant = options.track_variant;
             s32 track = track_index;
-            s32 a0 = variant == 0 ? pp_f2i_s32(phase - (f32)t0) : pp_f2i_s32(phase + (f32)t0);
-            s32 lim, a1;
+            s32 dim = variant == 0 ? pp_f2i_s32(phase - (f32)row) : pp_f2i_s32(phase + (f32)row);
+            s32 corners, corner;
 
-            if (a0 < 0)
-                a0 += rows;
-            if (last < a0)
-                a0 -= rows;
-            a0 = a0 << 1;
-            if (t5 != track && t5 < 6) {
-                s32 bits = t5 + 1;
+            if (dim < 0)
+                dim += rows;
+            if (last < dim)
+                dim -= rows;
+            dim = dim << 1;
+            if (model_index != track && model_index < 6) {
+                s32 bits = model_index + 1;
 
                 colour[0] = (bits & 1) ? 0x7F : 0x1F;
                 colour[1] = (bits & 2) ? 0x7F : 0x1F;
                 colour[2] = (bits & 4) ? 0x7F : 0x1F;
             } else {
-                s32 bits = t5 < 6 ? track + 1 : (s32)fe_menu_state.track_select_shown_venue + 1;
+                s32 bits = model_index < 6 ? track + 1 : (s32)fe_menu_state.track_select_shown_venue + 1;
 
-                if (!(a0 < 0x40))
-                    a0 = 0x40;
-                colour[0] = vertex_channel(bits, 1, a0);
-                colour[1] = vertex_channel(bits, 2, a0);
-                colour[2] = vertex_channel(bits, 4, a0);
+                if (!(dim < 0x40))
+                    dim = 0x40;
+                colour[0] = vertex_channel(bits, 1, dim);
+                colour[1] = vertex_channel(bits, 2, dim);
+                colour[2] = vertex_channel(bits, 4, dim);
             }
-            if (t0 == last) {
+            if (row == last) {
                 colour[0] = 0xFF;
                 colour[1] = 0xFF;
                 colour[2] = 0xFF;
                 colour[3] = 0xFF;
             }
-            lim = t0 == last ? 8 : 4;
-            a1 = 0;
+            corners = row == last ? 8 : 4;
+            corner = 0;
             do {
-                VtxRec *vtx = vtx_at(models->verts, 4 * t0 + a1);
+                VtxRec *vtx = vtx_at(models->verts, 4 * row + corner);
 
-                if (a1 & 2) {
+                if (corner & 2) {
                     colour[0] = 0;
                     colour[1] = 0;
                     colour[2] = 0;
@@ -556,11 +540,11 @@ void fe_track_venue_draw(void)
                 vtx->color[1] = colour[1];
                 vtx->color[2] = colour[0];
                 vtx->color[3] = colour[3];
-                a1++;
+                corner++;
                 rows = fe_ovl.track_select_vertex_rows;
                 last = rows - 1;
-                lim = t0 == last ? 8 : 4;
-            } while (a1 < lim);
+                corners = row == last ? 8 : 4;
+            } while (corner < corners);
         }
     }
     {
@@ -588,17 +572,17 @@ static void row_text_set(u32 handle, const u8 *name)
 
 static void row_node_hide(u32 handle)
 {
-    (scene_node_hide)((s32)handle, 0, 0xF);
+    scene_node_hide((s32)handle, 0, 0xF);
 }
 
 static void row_node_show(u32 handle)
 {
-    (scene_node_show)((s32)handle, 0, 0xF);
+    scene_node_show((s32)handle, 0, 0xF);
 }
 
 static void row_node_colour(u32 handle, u32 *colour)
 {
-    (scene_node_color_set)((s16)handle, colour);
+    scene_node_color_set((s16)handle, colour);
 }
 
 /* the speed a position follows its target at: 6 x the distance, but at least 180 x scale and at most 540 x scale (kept when already faster); the clamps as the original's compares */
@@ -818,10 +802,10 @@ void fe_track_rows(void)
 /* ROM: 0x8038C5EC: the per-frame update of the SELECT TRACK screen (called every frame by the screen's state function): the row list; the row-kind table rebuilt (count 0, every row 0..20 that
  * fe_track_row_ok offers appended); the sky angle turns (30 x dt: down when exactly one of the two mirror flags is set, else up, each modulo its range); the carousel records (slot = (j - index) mod count; a
  * slot change moves x by 100 (down when it is the next slot's); x_home and x slide by (x - x_home) / 10 x 30 dt, wrapped into +-50 count); the camera's y eases a tenth x 30 dt toward the current venue's camera
- * y - 5; the sky transform (identity, turned by the sky angle, rows scaled 2, 1, 2.5) is built for the callees and not kept. */
+ * y - 5. */
 void fe_track_frame(void)
 {
-    s32 a2;
+    s32 row;
     f32 step;
     const fe_ovl_track_carousel_t *current;
     s32 n;
@@ -829,11 +813,11 @@ void fe_track_frame(void)
 
     fe_track_rows();
     track_row_count = 0;
-    for (a2 = 0; a2 < ROW_COUNT; a2++) {
-        if (row_ok(a2) != 0) {
+    for (row = 0; row < ROW_COUNT; row++) {
+        if (row_ok(row) != 0) {
             s32 c = track_row_count;
 
-            NAT_AT(fe_ovl_track_select, c).row_kind = (s16)a2;
+            NAT_AT(fe_ovl_track_select, c).row_kind = (s16)row;
             track_row_count = (s16)(c + 1);
         }
     }
@@ -861,39 +845,39 @@ void fe_track_frame(void)
     n = track_carousel_count;
     if (n > 0) {
         s32 j;
-        s32 a3 = -(s32)track_carousel_index;
+        s32 relative = -(s32)track_carousel_index;
 
-        for (j = 0; j < n; j++, a3++) {
+        for (j = 0; j < n; j++, relative++) {
             fe_ovl_track_carousel_t *rec = &NAT_AT(fe_ovl_track_carousel, j);
-            s32 v1 = a3 < 0 ? a3 + n : a3;
-            s32 a0 = (s8)rec->slot;
+            s32 new_slot = relative < 0 ? relative + n : relative;
+            s32 old_slot = (s8)rec->slot;
 
-            if (v1 != a0) {
-                s32 prev = v1 - 1 < 0 ? n - 1 : v1 - 1;
+            if (new_slot != old_slot) {
+                s32 prev = new_slot - 1 < 0 ? n - 1 : new_slot - 1;
 
-                if (prev == a0)
+                if (prev == old_slot)
                     rec->x = rec->x - 100.0f;
                 else
                     rec->x = rec->x + 100.0f;
-                rec->slot = (u8)v1;
+                rec->slot = (u8)new_slot;
             }
             if (!(slide == 0.0f)) {
                 s32 w = n * 100;
-                f32 f2;
+                f32 home;
                 s32 h;
 
                 rec->x_home = rec->x_home + slide;
-                f2 = rec->x_home;
+                home = rec->x_home;
                 h = w / 2;
-                if (f2 < (f32)-h) {
+                if (home < (f32)-h) {
                     f32 x = rec->x, span = (f32)w;
 
-                    rec->x_home = f2 + span;
+                    rec->x_home = home + span;
                     rec->x = x + span;
-                } else if ((f32)h < f2) {
+                } else if ((f32)h < home) {
                     f32 x = rec->x, span = (f32)w;
 
-                    rec->x_home = f2 - span;
+                    rec->x_home = home - span;
                     rec->x = x - span;
                 }
             }
@@ -906,27 +890,4 @@ void fe_track_frame(void)
 
         track_camera_y = y + (((camera_y - 5.0f) - y) / 10.0f) * step;
     }
-    /* the sky transform, built in the original's frame and not used afterwards */
-    (void)0;
 }
-
-#define RET0 PPRet r; memset(&r, 0, sizeof r)
-static PPRet thunk_frame(const PPArg *a) { RET0; (void)a; fe_track_frame(); return r; }
-static PPRet thunk_rows(const PPArg *a) { RET0; (void)a; fe_track_rows(); return r; }
-static PPRet thunk_snd_stop(const PPArg *a) { RET0; (void)a; fe_track_snd_stop(); return r; }
-static PPRet thunk_snd_release(const PPArg *a) { RET0; (void)a; fe_track_snd_release(); return r; }
-static PPRet thunk_venue_load(const PPArg *a) { RET0; (void)a; fe_track_venue_load(); return r; }
-static PPRet thunk_venue_anim(const PPArg *a) { RET0; (void)a; fe_track_venue_anim(); return r; }
-static PPRet thunk_venue_draw(const PPArg *a) { RET0; (void)a; fe_track_venue_draw(); return r; }
-static PPRet thunk_light(const PPArg *a) { RET0; fe_track_light((s32)a[0].v.i); return r; }
-static const PPPortInfo fe_track_frame_port = { "fe_track_frame", 0x8038C5ECu, "", 'v', 32, thunk_frame, 'A' };
-static const PPPortInfo fe_track_rows_port = { "fe_track_rows", 0x8038BBB4u, "", 'v', 32, thunk_rows, 'A' };
-static const PPPortInfo fe_track_snd_stop_port = { "fe_track_snd_stop", 0x8038AE50u, "", 'v', 32, thunk_snd_stop, 'A' };
-static const PPPortInfo fe_track_snd_release_port = { "fe_track_snd_release", 0x8038B388u, "", 'v', 32, thunk_snd_release, 'A' };
-static const PPPortInfo fe_track_venue_load_port = { "fe_track_venue_load", 0x8038AEB0u, "", 'v', 32, thunk_venue_load, 'A' };
-static const PPPortInfo fe_track_venue_anim_port = { "fe_track_venue_anim", 0x8038B3ECu, "", 'v', 32, thunk_venue_anim, 'A' };
-static const PPPortInfo fe_track_venue_draw_port = { "fe_track_venue_draw", 0x8038A820u, "", 'v', 32, thunk_venue_draw, 'A' };
-static const PPPortInfo fe_track_light_port = { "fe_track_light", 0x8038A634u, "i", 'v', 32, thunk_light, 'A' };
-const PPPortInfo *const fe10_trackframe_entries[] = {
-    &fe_track_frame_port, &fe_track_rows_port, &fe_track_snd_stop_port, &fe_track_snd_release_port, &fe_track_venue_load_port, &fe_track_venue_anim_port, &fe_track_venue_draw_port, &fe_track_light_port, NULL
-};

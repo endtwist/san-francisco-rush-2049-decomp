@@ -1,11 +1,11 @@
 /*
  * fe10_ptrum — the RUMBLE PAK page of the pause menu.
  *
- * pause_rumble_status_draw is the blit's draw callback (called by the blit list runner 0x800A08D8; returns 1). It is hidden unless the pause kind is 6 (updating the blit's hide byte and UpdateBlit on a change).
+ * pause_rumble_status_draw is the blit's draw callback (returns 1). It is hidden unless the pause kind is 6 (updating the blit's hide byte and UpdateBlit on a change).
  * Otherwise it checks whether every player has a pak; with none it draws the "no rumble pak" line centred on the pause position of the first four-slot group, then for each player draws the player's name and the pak status line
  * (without a pak, with one) centred on the player's layout position, in the player's colour.
  *
- * Native: the blit is a `Blit *` (hide at +0x1A); the pause kind is walk_disable (the model's name for the word the pause screens set); the
+ * Native: the blit is a `Blit *`; the pause kind is walk_disable (the model's name for the word the pause screens set); the
  * layout positions are pause_pos[4 * (humans - 1) + player] (x is read as the halfword the original reads, the low half of the word); the
  * lines are entries of the string table lang_text.strs (native/nat_str.h); the player's name is the profile slot's name; the lock is ghost_port_status[4].
  *
@@ -14,14 +14,9 @@
  *
  * dc-direct: 0x80094EC8=hud/UpdateBlit.c, 0x800B3F50=frontend/text_line_height.c, 0x800B3FA4=frontend/text_width.c, 0x800B4200=frontend/text_font_set.c, 0x800B65B4=frontend/text_depth_set.c, 0x800B71D4=frontend/text_draw.c, 0x800B74A0=frontend/text_color_set.c
  */
-#include "runtime/pp_rt.h"
-#include <string.h>
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"
 #include "native/nat_locks.h"
-#include "rom_calls.h"
 
 #define PAUSE_KIND walk_disable
 #define PAUSE_KIND_RUMBLE 6
@@ -34,12 +29,10 @@
 
 void pp_UpdateBlit(Blit *spr);
 void pp_text_depth_set(f32 value);
-s32 pp_text_font_set(s32 selection);
 void pp_text_color_set(s32 mode);
 s32 pp_text_width(const u8 *str, s16 maxlen);
 void pp_text_draw(s16 x, s16 y, const u8 *object);
 s16 pp_text_line_height(void);
-s32 pp_pause_rumble_draw(Blit *blit);
 
 /* text s centred on x: x - (width >> 1), both coordinates s16 */
 static void text_draw_centred(s32 x, s32 y, const u8 *s)
@@ -96,8 +89,3 @@ s32 pp_pause_rumble_draw(Blit *blit)
     pp_text_depth_set(-1.0f);
     return 1;
 }
-
-#define RET0 PPRet r; memset(&r, 0, sizeof r)
-static PPRet t_rum(const PPArg *a) { RET0; r.i = (u32)pp_pause_rumble_draw((Blit *)nat_ptr(a[0].v.i)); return r; }
-static const PPPortInfo e_pause_rumble_status_draw = { "pause_rumble_status_draw", 0x8010BC84u, "i", 'i', 32, t_rum, 'h' };
-const PPPortInfo *const fe10_ptrum_entries[] = { &e_pause_rumble_status_draw, NULL };

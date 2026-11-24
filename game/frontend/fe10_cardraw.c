@@ -16,21 +16,11 @@
  * taken from what the code does with them. The tag of an element holds, from the low nibble: the option (cells, bars), the player, the row; the stale frame words of the original (the swatch
  * slot of a colour tag that is none of 7 / 8 / 9) are not input: the tags the screen creates are 7, 8 and 9.
  */
-#include "pp_rt.h"
-#include <string.h>
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"
 #include "native/loaders/nl_objs.h"
-#include "native/nat_stage.h"
 #include "render/rdl_text.h"
-
-s32 fe_cd_colour(Blit *e);
-s32 fe_cd_bars(Blit *e);
-s32 fe_cd_cells(Blit *e);
-s32 fe_cd_labels(Blit *e);
-s32 fe_cd_names(Blit *e);
 
 extern s8 pp_blit_hide_set(Blit *blit, s32 value);                                   /* input/blit_hide_set.c */
 extern void pp_UpdateBlit(Blit *spr);                                                /* hud/UpdateBlit.c */
@@ -383,7 +373,7 @@ s32 fe_cd_cells(Blit *e)
     return 1;
 }
 
-/* the texture record the resource banks name: its height halfword (+0x12) in the loaded bank data */
+/* the texture record the resource banks name: its height in the loaded bank data */
 static s32 texture_rows(const NlTexture *entry)
 {
     return (s32)entry->height;
@@ -459,10 +449,10 @@ static Text ghost_name(u8 *buffer, const PakEntrySlot *slot)
     return buffer_text(buffer);
 }
 
-/* the value string of stat id `stat` of player s3; host NULL = none */
-static Text stat_value(u8 *buffer, u32 stat, s32 s3)
+/* the value string of stat id `stat` of the player; host NULL = none */
+static Text stat_value(u8 *buffer, u32 stat, s32 human)
 {
-    s32 car = NAT_AT(car_choice, s3);
+    s32 car = NAT_AT(car_choice, human);
 
     if (stat >= STAT_COUNT)
         return text_none();
@@ -471,25 +461,25 @@ static Text stat_value(u8 *buffer, u32 stat, s32 s3)
         return NAT_AT(car_name_strings, car);
     }
     case STAT_COLOUR:
-        return header_text(8, (u32)choice_at(car_colour.current, s3, car));
+        return header_text(8, (u32)choice_at(car_colour.current, human, car));
     case STAT_TRANSMISSION:
-        return header_text(0xA, (u32)choice_at(car_trans.current, s3, car));
+        return header_text(0xA, (u32)choice_at(car_trans.current, human, car));
     case STAT_ENGINE:
-        return header_text(0xC, (u32)choice_at(car_engine.current, s3, car));
+        return header_text(0xC, (u32)choice_at(car_engine.current, human, car));
     case STAT_TIRES:
-        return header_text(0xE, (u32)choice_at(car_tire.current, s3, car));
+        return header_text(0xE, (u32)choice_at(car_tire.current, human, car));
     case STAT_FRAME:
-        return header_text(0x10, (u32)choice_at(car_frame.current, s3, car));
+        return header_text(0x10, (u32)choice_at(car_frame.current, human, car));
     case STAT_PARAM:
-        return header_text(0x12, (u32)choice_at(&car_param_idx.v[13], s3, car));
+        return header_text(0x12, (u32)choice_at(&car_param_idx.v[13], human, car));
     case STAT_TEAM:
-        return header_text(0x18, (u32)(s32)NAT_AT(team_table, s3));
+        return header_text(0x18, (u32)(s32)NAT_AT(team_table, human));
     case STAT_TEXTURE_A:
-        return header_text(0x14, (u32)choice_at(&car_tex_index[13], s3, car));
+        return header_text(0x14, (u32)choice_at(&car_tex_index[13], human, car));
     case STAT_TEXTURE_B:
-        return header_text(0x16, (u32)choice_at(&car_tex_index[68 + 13], s3, car));
+        return header_text(0x16, (u32)choice_at(&car_tex_index[68 + 13], human, car));
     case STAT_PART_TEXTURE:
-        return format_one(buffer, TEXT_NUMBER_FORMAT, NAT_AT(car_select_part_texture, s3) + 1);
+        return format_one(buffer, TEXT_NUMBER_FORMAT, NAT_AT(car_select_part_texture, human) + 1);
     case STAT_GHOST_1:
     case STAT_GHOST_1 + 1:
     case STAT_GHOST_3:
@@ -501,27 +491,27 @@ static Text stat_value(u8 *buffer, u32 stat, s32 s3)
 
 s32 fe_cd_names(Blit *e)
 {
-    u8 text[0x5C];          /* the text buffer of the original's frame (+0xDC) */
+    u8 text[0x5C];          /* the text buffer */
     s32 humans = num_humans;
     f32 dim = car_draw_limits[LIMIT_NAMES_DIM];
     f32 high = car_draw_limits[LIMIT_NAMES_HIGH];
     f32 low = car_draw_limits[LIMIT_NAMES_LOW];
-    s32 s3;
+    s32 human;
 
     (void)e;
     if (humans <= 0)
         return 1;
-    for (s3 = 0; s3 < humans; s3++) {
+    for (human = 0; human < humans; human++) {
         f32 scale;
         s32 name_width;
         s16 xy[2];
-        s32 s1, s2;
+        s32 text_x, text_y;
         const PlayerRec *player;
 
-        if (car_select_rows_built[s3] != 1)
+        if (car_select_rows_built[human] != 1)
             continue;
         scale = car_select_row_layout[LAYOUT_CAMERA_SCALE];
-        player = &players[s3];
+        player = &players[human];
         if (!(nplayers < 2))
             scale = scale * 0.5f;
         set_depth(0.0f);
@@ -533,14 +523,14 @@ s32 fe_cd_names(Blit *e)
         } else {
             set_font(0xC);
         }
-        project(s3, car_select_screens[s3].titles[0].pos, xy);
-        s1 = xy[0];
-        s2 = xy[1];
+        project(human, car_select_screens[human].titles[0].pos, xy);
+        text_x = xy[0];
+        text_y = xy[1];
         {
             Text name = text_state(player->profile->object->name);
 
             set_colour(1);
-            pp_text_draw_fitted((s16)s1, (s16)s2, (s16)name_width, name);
+            pp_text_draw_fitted((s16)text_x, (s16)text_y, (s16)name_width, name);
         }
         set_mode(0, 1);
         if (game_mode == 2 && !(car_extra_slots + 1 < 2)) {
@@ -552,8 +542,8 @@ s32 fe_cd_names(Blit *e)
                 const PakEntrySlot *ghost;
 
                 project(g, car_select_screens[0].titles[0].pos, xy);
-                s1 = xy[0];
-                s2 = xy[1];
+                text_x = xy[0];
+                text_y = xy[1];
                 {
                     RdlArg args[2];
 
@@ -563,28 +553,28 @@ s32 fe_cd_names(Blit *e)
                     (void)pp_text_sprintf(text, &car_select_text[TEXT_GHOST_FORMAT], args);
                 }
                 set_colour(1);
-                put_text(buffer_text(text), s1, s2);
+                put_text(buffer_text(text), text_x, text_y);
                 anchor[0] = car_select_screens[0].titles[0].pos[0];
                 anchor[1] = -car_select_screens[0].titles[0].pos[1] * 0.5f;
                 anchor[2] = car_select_screens[0].titles[0].pos[2];
                 project(g, anchor, xy);
                 ghost = NAT_AT(ghost_binds, g).slot;
-                s1 = xy[0];
-                s2 = xy[1];
+                text_x = xy[0];
+                text_y = xy[1];
                 if (ghost == NULL) {
                     Text empty = car_select_ghost_rows == 0 ? text_lang(lang_text.strs, 0x384) : text_lang(lang_text.strs, 0x380);
 
                     set_colour(1);
-                    put_text(empty, s1, s2);
+                    put_text(empty, text_x, text_y);
                 } else {
                     Text name = text_state(ghost->entry->name);
                     f32 seconds_f;
                     s32 sec, ms, x;
 
                     set_colour((s32)NAT_AT(player_text_colors, g));
-                    x = (s16)s1;
-                    put_text(name, x, s2);
-                    s2 += line_height();
+                    x = (s16)text_x;
+                    put_text(name, x, text_y);
+                    text_y += line_height();
                     seconds_f = ghost->entry->score;
                     sec = pp_f2i_s32(seconds_f);
                     ms = pp_f2i_s32(seconds_f * 1000.0f) % 1000;
@@ -601,13 +591,13 @@ s32 fe_cd_names(Blit *e)
                         (void)pp_text_sprintf(text, &car_select_text[TEXT_TIME_FORMAT], args);
                     }
                     set_colour(1);
-                    put_text(buffer_text(text), x, s2);
+                    put_text(buffer_text(text), x, text_y);
                 }
                 if (car_extra_slots < (s32)(g + 1))
                     break;
             }
         }
-        if (NAT_AT(car_confirmed, s3) != 0) {
+        if (NAT_AT(car_confirmed, human) != 0) {
             /* confirmed: the waiting text */
             f32 wait[3];
             s32 d, n, x, others = 0, other = 0, o;
@@ -616,28 +606,28 @@ s32 fe_cd_names(Blit *e)
             wait[0] = car_select_wait_pos[0];
             wait[1] = car_select_wait_pos[1];
             wait[2] = car_select_wait_pos[2];
-            project(s3, wait, xy);
-            s1 = xy[0];
+            project(human, wait, xy);
+            text_x = xy[0];
             d = line_height();
             n = num_humans;
-            s2 = xy[1] - d;
+            text_y = xy[1] - d;
             for (o = 0; o < n; o++) {
-                if (s3 != o && NAT_AT(car_confirmed, o) == 0) {
+                if (human != o && NAT_AT(car_confirmed, o) == 0) {
                     other = o;
                     others++;
                 }
             }
             if (others == 0) {
-                s2 += line_height();
+                text_y += line_height();
                 line = text_pool(TEXT_READY);
                 set_colour(1);
-                x = (s16)s1;
+                x = (s16)text_x;
             } else {
                 line = text_lang(lang_text.strs, 0x25C);
                 set_colour(1);
-                x = (s16)s1;
-                put_text(line, x, s2);
-                s2 += line_height();
+                x = (s16)text_x;
+                put_text(line, x, text_y);
+                text_y += line_height();
                 if (others == 1) {
                     set_colour((s32)NAT_AT(player_text_colors, other));
                     line = text_state(NAT_AT(players, other).profile->object->name);
@@ -645,7 +635,7 @@ s32 fe_cd_names(Blit *e)
                     line = text_lang(lang_text.strs, 0x7C);
                 }
             }
-            put_text(line, x, s2);
+            put_text(line, x, text_y);
             set_mode(0, 3);
             set_fade(-1.0f);
         } else {
@@ -653,13 +643,13 @@ s32 fe_cd_names(Blit *e)
             s32 rows;
 
             set_font(nplayers == 1 ? 0xB : 0xC);
-            rows = car_row_count[s3];
+            rows = car_row_count[human];
             if (rows > 0) {
                 s32 i;
 
-                for (i = 0; i < car_row_count[s3]; i++) {
-                    u32 id = NAT_AT(car_rows[s3].kind, i);
-                    const CarSelectElement *row = element(s3, id);
+                for (i = 0; i < car_row_count[human]; i++) {
+                    u32 id = NAT_AT(car_rows[human].kind, i);
+                    const CarSelectElement *row = element(human, id);
                     f32 level = row->level;
                     u32 alpha;
 
@@ -669,7 +659,7 @@ s32 fe_cd_names(Blit *e)
                     if (alpha == 0)
                         continue;
                     {
-                        f32 f20 = 45.0f * scale * 300.0f;
+                        f32 projected = 45.0f * scale * 300.0f;
                         f32 shift;
                         u32 shadow_a = text_defaults.menu_shadow_a, shadow_b = text_defaults.menu_shadow_b;
                         Text label, value;
@@ -682,21 +672,21 @@ s32 fe_cd_names(Blit *e)
                         else
                             set_colour(0x16);
                         screen_dim_curve_set(row->pos[2] - 10.0f);
-                        project(s3, row->pos, xy);
-                        shift = f20 / car_select_row_layout[LAYOUT_FOCAL_LENGTH];
-                        s2 = xy[1];
-                        s1 = pp_f2i_s32((f32)xy[0] - shift);
+                        project(human, row->pos, xy);
+                        shift = projected / car_select_row_layout[LAYOUT_FOCAL_LENGTH];
+                        text_y = xy[1];
+                        text_x = pp_f2i_s32((f32)xy[0] - shift);
                         header = nplayers == 1 ? 4u : 6u;
                         label = header_text(header, id);
-                        draw(s1, s2, label);
-                        value = stat_value(text, id, s3);
+                        draw(text_x, text_y, label);
+                        value = stat_value(text, id, human);
                         if (value != NULL) {
-                            f20 = 50.0f * scale * 300.0f;
-                            project(s3, element(s3, id + ELEMENT_ECHO_OFFSET)->pos, xy);
-                            shift = f20 / car_select_row_layout[LAYOUT_FOCAL_LENGTH];
-                            s2 = xy[1];
-                            s1 = pp_f2i_s32((f32)xy[0] - shift);
-                            draw(s1, s2, value);
+                            projected = 50.0f * scale * 300.0f;
+                            project(human, element(human, id + ELEMENT_ECHO_OFFSET)->pos, xy);
+                            shift = projected / car_select_row_layout[LAYOUT_FOCAL_LENGTH];
+                            text_y = xy[1];
+                            text_x = pp_f2i_s32((f32)xy[0] - shift);
+                            draw(text_x, text_y, value);
                         }
                     }
                 }
@@ -709,16 +699,3 @@ s32 fe_cd_names(Blit *e)
     }
     return 1;
 }
-
-#define RET0 PPRet r; memset(&r, 0, sizeof r)
-static PPRet t_colour(const PPArg *a) { RET0; r.i = fe_cd_colour((Blit *)nat_ptr(a[0].v.i)); return r; }
-static PPRet t_bars(const PPArg *a) { RET0; r.i = fe_cd_bars((Blit *)nat_ptr(a[0].v.i)); return r; }
-static PPRet t_cells(const PPArg *a) { RET0; r.i = fe_cd_cells((Blit *)nat_ptr(a[0].v.i)); return r; }
-static PPRet t_labels(const PPArg *a) { RET0; r.i = fe_cd_labels((Blit *)nat_ptr(a[0].v.i)); return r; }
-static PPRet t_names(const PPArg *a) { RET0; r.i = fe_cd_names((Blit *)nat_ptr(a[0].v.i)); return r; }
-static const PPPortInfo fe_cd_colour_port = { "fe_cd_colour", 0x803A3A6Cu, "i", 'i', 32, t_colour, 'A' };
-static const PPPortInfo fe_cd_bars_port = { "fe_cd_bars", 0x803A3DA4u, "i", 'i', 32, t_bars, 'A' };
-static const PPPortInfo fe_cd_cells_port = { "fe_cd_cells", 0x803A4134u, "i", 'i', 32, t_cells, 'A' };
-static const PPPortInfo fe_cd_labels_port = { "fe_cd_labels", 0x803A4340u, "i", 'i', 32, t_labels, 'A' };
-static const PPPortInfo fe_cd_names_port = { "fe_cd_names", 0x803A44FCu, "i", 'i', 32, t_names, 'A' };
-const PPPortInfo *const fe10_cardraw_entries[] = { &fe_cd_colour_port, &fe_cd_bars_port, &fe_cd_cells_port, &fe_cd_labels_port, &fe_cd_names_port, NULL };

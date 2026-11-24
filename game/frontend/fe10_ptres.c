@@ -1,7 +1,7 @@
 /*
  * fe10_ptres — main-image drawers of the results screen: the race standings table and the lap times table.
  *
- * results_standings_race_draw (0x80100E58) draws the race standings table and results_laptimes_draw (0x80102F30) the lap times page. Both draw their text under the display
+ * results_standings_race_draw draws the race standings table and results_laptimes_draw the lap times page. Both draw their text under the display
  * lock (font_locked) and fill their cells with results_cell_box_draw.
  *
  * ROM: 0x80100E58 (2732 bytes)  results_standings_race_draw
@@ -10,7 +10,7 @@
  * Native: the player of a row is finish_order[row - 1].player, the laps a car has done lap_index[], its times game_car[].fintime / best_lap[] / lap_times[].t[], the
  * names the strings inside the note object a player's handle names (players[i].profile->object->name), the colours the table player_text_colors; the cell colour (4 bytes), the
  * name and the number text are local arrays. The lap page picks its table by the game mode as results_menu_draw does (modes 0, 2, 3 and 5 the lap times, 4 the stunt table,
- * 6 the kills table, the others draw nothing). The stunt table is a function of fe10_ptend (still a registry call).
+ * 6 the kills table, the others draw nothing). The stunt table is a function of fe10_ptend.
  */
 #include "fe10_pt_text.h"
 
@@ -18,9 +18,6 @@
 void stunt_results_draw(void);
 #define stunt_table_draw() stunt_results_draw()
 void pp_results_kills_table_draw(void);
-
-s32 pp_results_laptimes_draw(const Blit *task);
-void pp_results_standings_race_draw(void);
 
 #define CELL_W 60
 #define NAME_LEN 128
@@ -58,7 +55,6 @@ static const u8 *player_name(s32 player)
     return NAT_AT(players, player).profile->object->name;
 }
 
-/* results_standings_race_draw @ 0x80100E58 */
 void pp_results_standings_race_draw(void)
 {
     u8 colour[4];
@@ -316,7 +312,7 @@ static void lap_table(void)
     }
 }
 
-/* results_laptimes_draw @ 0x80102F30: the results page callback (the argument is the page's task record; returns 1) */
+/* the results page callback (the argument is the page's task record; returns 1) */
 s32 pp_results_laptimes_draw(const Blit *task)
 {
     (void)task;
@@ -344,26 +340,3 @@ s32 pp_results_laptimes_draw(const Blit *task)
     }
     return 1;
 }
-
-static PPRet pp_thunk_results_standings_race_draw(const PPArg *a)
-{
-    PPRet r;
-
-    memset(&r, 0, sizeof r);
-    (void)a;
-    pp_results_standings_race_draw();
-    return r;
-}
-
-static PPRet pp_thunk_results_laptimes_draw(const PPArg *a)
-{
-    PPRet r;
-
-    memset(&r, 0, sizeof r);
-    r.i = (u32)pp_results_laptimes_draw((const Blit *)nat_map_host(a[0].v.i));
-    return r;
-}
-
-static const PPPortInfo pp_info_results_laptimes_draw = { "results_laptimes_draw", 0x80102F30u, "i", 'i', 32, pp_thunk_results_laptimes_draw, 'h' };
-static const PPPortInfo pp_info_results_standings_race_draw = { "results_standings_race_draw", 0x80100E58u, "", 'v', 32, pp_thunk_results_standings_race_draw, 'h' };
-const PPPortInfo *const fe10_ptres_entries[] = { &pp_info_results_standings_race_draw, &pp_info_results_laptimes_draw, NULL };

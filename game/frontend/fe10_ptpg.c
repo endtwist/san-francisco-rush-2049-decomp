@@ -1,7 +1,7 @@
 /*
  * fe10_ptpg — page drawers of the RECORDS and TOTALS screen.
  *
- * fe_records_page (ROM: 0x803AD57C) is the page draw callback; it dispatches to the page drawers: fe_records_list, fe_records_time, fe_records_laps, fe_records_counts, fe_records_stats, fe_records_totals and the
+ * fe_records_page is the page draw callback; it dispatches to the page drawers: fe_records_list, fe_records_time, fe_records_laps, fe_records_counts, fe_records_stats, fe_records_totals and the
  * numbered pages fe_records_p7 to fe_records_p12. The pages draw their rows through the language tables (lang_text) and framed text (a box group moved with ui_box_move).
  *
  * ROM: 0x803AD57C (2092 bytes)  fe_records_page
@@ -26,18 +26,9 @@
  * written out as constants. The selected track is `track`, the page of a kind fe_ovl_pak_screen[kind].port_status.
  */
 #include "fe10_pt_text.h"
-#include "native/nat_profile_blk.h"
-#include "native/profile_types.h"
 #include "native/nat_profile_view.h"
 
 void pp_ui_box_move_record(const UiBox *box, s32 x1, s32 y1, s32 x2, s32 y2);   /* frontend/ui_box_move.c */
-s32 pp_fe_records_page(const Blit *task);
-void pp_fe_records_list(void);
-void pp_fe_records_time(u8 *buf, f32 f);
-void pp_fe_records_laps(u32 group);
-void pp_fe_records_counts(void);
-void pp_fe_records_stats(void);
-void pp_fe_records_totals(void);
 void pp_fe_records_p7(void);
 void pp_fe_records_p8(void);
 void pp_fe_records_p9(void);
@@ -548,14 +539,14 @@ void pp_fe_records_list(void)
     f32 depth;
     s32 x;
     s32 y;
-    const u8 *s1;
-    const f32 f30 = 25.0f;
-    const f32 f28 = 45.0f;
+    const u8 *title;
+    const f32 value_offset = 25.0f;
+    const f32 name_offset = 45.0f;
     const f32 select_phase = records_slide_select_phase;
     const f32 hidden_max = records_slide_hidden_max;
     const f32 hidden_min = records_slide_hidden_min;
-    s32 s5 = 0;
-    s32 xv;
+    s32 name_x = 0;
+    s32 value_x;
     u32 row;
 
     mode(0, 1);
@@ -567,8 +558,8 @@ void pp_fe_records_list(void)
     colour(1);
     font(0xD);
     colour(1);
-    s1 = lang_string(0xBC);
-    draw(pp_text_center_x(s1, (s16)x), y, s1);
+    title = lang_string(0xBC);
+    draw(pp_text_center_x(title, (s16)x), y, title);
     y += (s32)((u32)line_h() * 2u);
     font(0xA);
     if (dlg_a == 1) {
@@ -579,7 +570,7 @@ void pp_fe_records_list(void)
         list_box(x, &y, 0x248, 0x24C, 0, 1);
         return;
     }
-    xv = x;
+    value_x = x;
     for (row = 0; row != NAME_ROWS; row++) {
         const ScreenRow *obj = &NAT_AT(records_rows, row);
         f32 phase;
@@ -588,18 +579,18 @@ void pp_fe_records_list(void)
         screen_dim_curve_set(obj->pos[2] - 10.0f);
         proj(obj->pos, xy);
         if (obj->kind == 0xB)
-            s5 = xy[0];
+            name_x = xy[0];
         else if (obj->kind == 9)
-            s5 = pg_scale(65.0f, xy[0]);
+            name_x = pg_scale(65.0f, xy[0]);
         else
-            s5 = pg_scale(f28, xy[0]);
+            name_x = pg_scale(name_offset, xy[0]);
         y = xy[1];
         if (row == 1) {
             proj(NAT_AT(records_rows, 14).pos, xy);
-            xv = pg_scale(f30, xy[0]);
+            value_x = pg_scale(value_offset, xy[0]);
         } else {
             proj(NAT_AT(records_rows, 13).pos, xy);
-            xv = pg_scale(f28, xy[0]);
+            value_x = pg_scale(name_offset, xy[0]);
         }
         if ((s32)row >= 3 && (s32)row < 0xB && (s32)row == curr) {
             f32 current = NAT_AT(records_rows, 13).angle;
@@ -616,9 +607,9 @@ void pp_fe_records_list(void)
                         shadow();
                         colour(0x16);
                     }
-                    s1 = label(0x64, 2);
+                    title = label(0x64, 2);
                     font(0xB);
-                    draw(xv, y, s1);
+                    draw(value_x, y, title);
                     font(0xA);
                 }
             }
@@ -637,32 +628,32 @@ void pp_fe_records_list(void)
             colour(0x16);
         }
         if (row == 0) {
-            s1 = label(0x64, 0);
-            draw(s5, y, s1);
+            title = label(0x64, 0);
+            draw(name_x, y, title);
         } else if (row == 1) {
             s32 ys = (s16)y;
 
-            draw(s5, ys, label(0x64, 1));
-            s1 = (const u8 *)nat_map_host(NAT_AT(ui_word_table, ctl));
-            draw(xv, ys, s1);
+            draw(name_x, ys, label(0x64, 1));
+            title = (const u8 *)nat_map_host(NAT_AT(ui_word_table, ctl));
+            draw(value_x, ys, title);
         } else if (row == 2) {
             static const u16 text_offset[5] = { 0x294, 0x2A4, 0x298, 0x2A0, 0x250 };
             u32 selector = NAT_AT(pak_port_notes, ctl).port_note_count + 4u;
             s32 ys = (s16)y;
 
             if (selector < 5)
-                s1 = lang_string(text_offset[selector]);
+                title = lang_string(text_offset[selector]);
             colour(0);
-            draw(pp_text_center_x(s1, (s16)s5), ys, s1);
+            draw(pp_text_center_x(title, (s16)name_x), ys, title);
         } else if ((s32)row >= 3 && (s32)row < 0xB) {
             s32 ys = (s16)y;
             u32 width;
 
-            s1 = list_note(row, s1);
-            width = (u32)pp_text_width(s1, -1);
+            title = list_note(row, title);
+            width = (u32)pp_text_width(title, -1);
             if (!(width < 0x8D))
                 pp_text_char_spacing_set(0);
-            pp_text_draw_fitted((s16)s5, (s16)ys, 0x62, s1);
+            pp_text_draw_fitted((s16)name_x, (s16)ys, 0x62, title);
             pp_text_char_spacing_set(-1);
         }
         pp_text_line_height();
@@ -726,7 +717,7 @@ s32 pp_fe_records_page(const Blit *task)
     s32 y;
     const u8 *name;
     f32 depth;
-    u32 s4;
+    u32 column;
     u32 page;
 
     (void)task;
@@ -758,8 +749,8 @@ s32 pp_fe_records_page(const Blit *task)
     mode(0, 1);
     pp_text_line_height();
     font(0xB);
-    for (s4 = 0; s4 != 2; s4++) {
-        const ScreenRow *obj = &NAT_AT(records_rows, 11 + s4);
+    for (column = 0; column != 2; column++) {
+        const ScreenRow *obj = &NAT_AT(records_rows, 11 + column);
         s32 lx;
         s32 vx;
         s32 ys;
@@ -783,8 +774,8 @@ s32 pp_fe_records_page(const Blit *task)
         proj(NAT_AT(records_rows, 15).pos, xy);
         vx = pg_scale(55.0f, xy[0]);
         ys = (s16)ys;
-        draw(lx, ys, label(0x66, s4));
-        if (s4 == 0) {
+        draw(lx, ys, label(0x66, column));
+        if (column == 0) {
             u32 stat = kind;
             const u8 *str;
 
@@ -809,7 +800,7 @@ s32 pp_fe_records_page(const Blit *task)
                 }
             }
             draw(vx, ys, str);
-        } else if (s4 == 1) {
+        } else if (column == 1) {
             u32 pg = NAT_AT(fe_ovl_pak_screen, kind).port_status;
 
             draw(vx, ys, label(0x68, pg));
@@ -1259,49 +1250,3 @@ void pp_fe_records_p12(void)
         left_bottom = (s16)v;
     frame_box(0xC, 0x56, 0x134, (u32)left_bottom);
 }
-
-#define RET0 PPRet r; memset(&r, 0, sizeof r)
-static PPRet pp_thunk_fe_records_page(const PPArg *a) { RET0; r.i = (u32)pp_fe_records_page((const Blit *)nat_map_host(a[0].v.i)); return r; }
-static PPRet pp_thunk_fe_records_list(const PPArg *a) { RET0; (void)a; pp_fe_records_list(); return r; }
-static PPRet pp_thunk_fe_records_time(const PPArg *a)
-{
-    NatWin win;
-    u8 *buf;
-    RET0;
-    buf = nat_win_open(&win, a[0].v.i, 48);
-    nat_win_map(&win);
-    pp_fe_records_time(buf, a[1].v.f);
-    nat_win_unmap(&win);
-    nat_win_close(&win);
-    return r;
-}
-static PPRet pp_thunk_fe_records_laps(const PPArg *a) { RET0; pp_fe_records_laps(a[0].v.i); return r; }
-static PPRet pp_thunk_fe_records_counts(const PPArg *a) { RET0; (void)a; pp_fe_records_counts(); return r; }
-static PPRet pp_thunk_fe_records_stats(const PPArg *a) { RET0; (void)a; pp_fe_records_stats(); return r; }
-static PPRet pp_thunk_fe_records_totals(const PPArg *a) { RET0; (void)a; pp_fe_records_totals(); return r; }
-static PPRet pp_thunk_fe_records_p7(const PPArg *a) { RET0; (void)a; pp_fe_records_p7(); return r; }
-static PPRet pp_thunk_fe_records_p8(const PPArg *a) { RET0; (void)a; pp_fe_records_p8(); return r; }
-static PPRet pp_thunk_fe_records_p11(const PPArg *a) { RET0; (void)a; pp_fe_records_p11(); return r; }
-static PPRet pp_thunk_fe_records_p9(const PPArg *a) { RET0; (void)a; pp_fe_records_p9(); return r; }
-static PPRet pp_thunk_fe_records_p10(const PPArg *a) { RET0; (void)a; pp_fe_records_p10(); return r; }
-static PPRet pp_thunk_fe_records_p12(const PPArg *a) { RET0; (void)a; pp_fe_records_p12(); return r; }
-static const PPPortInfo pp_info_fe_records_page = { "fe_records_page", 0x803AD57Cu, "i", 'i', 32, pp_thunk_fe_records_page, 'A' };
-static const PPPortInfo pp_info_fe_records_list = { "fe_records_list", 0x803AA3D8u, "", 'v', 32, pp_thunk_fe_records_list, 'A' };
-static const PPPortInfo pp_info_fe_records_time = { "fe_records_time", 0x803AC330u, "if", 'v', 32, pp_thunk_fe_records_time, 'A' };
-static const PPPortInfo pp_info_fe_records_laps = { "fe_records_laps", 0x803ACF5Cu, "i", 'v', 32, pp_thunk_fe_records_laps, 'A' };
-static const PPPortInfo pp_info_fe_records_counts = { "fe_records_counts", 0x803ACD5Cu, "", 'v', 32, pp_thunk_fe_records_counts, 'A' };
-static const PPPortInfo pp_info_fe_records_stats = { "fe_records_stats", 0x803ACA94u, "", 'v', 32, pp_thunk_fe_records_stats, 'A' };
-static const PPPortInfo pp_info_fe_records_totals = { "fe_records_totals", 0x803AD0D4u, "", 'v', 32, pp_thunk_fe_records_totals, 'A' };
-static const PPPortInfo pp_info_fe_records_p7 = { "fe_records_p7", 0x803AC7F4u, "", 'v', 32, pp_thunk_fe_records_p7, 'A' };
-static const PPPortInfo pp_info_fe_records_p8 = { "fe_records_p8", 0x803AC54Cu, "", 'v', 32, pp_thunk_fe_records_p8, 'A' };
-static const PPPortInfo pp_info_fe_records_p11 = { "fe_records_p11", 0x803AB5FCu, "", 'v', 32, pp_thunk_fe_records_p11, 'A' };
-static const PPPortInfo pp_info_fe_records_p9 = { "fe_records_p9", 0x803ABEC8u, "", 'v', 32, pp_thunk_fe_records_p9, 'A' };
-static const PPPortInfo pp_info_fe_records_p10 = { "fe_records_p10", 0x803AB848u, "", 'v', 32, pp_thunk_fe_records_p10, 'A' };
-static const PPPortInfo pp_info_fe_records_p12 = { "fe_records_p12", 0x803AAF0Cu, "", 'v', 32, pp_thunk_fe_records_p12, 'A' };
-const PPPortInfo *const fe10_ptpg_entries[] = { &pp_info_fe_records_page, &pp_info_fe_records_list, &pp_info_fe_records_time, &pp_info_fe_records_laps, &pp_info_fe_records_counts,
-                                                &pp_info_fe_records_stats, &pp_info_fe_records_totals, &pp_info_fe_records_p7, &pp_info_fe_records_p8, &pp_info_fe_records_p11,
-                                                &pp_info_fe_records_p9, &pp_info_fe_records_p10, &pp_info_fe_records_p12, NULL };
-/* the ports registered in production: the page functions (implicit inputs: ROM: 0x803AC330 a0 / f12 and 0x803ACF5C s4) */
-const PPPortInfo *const fe10_ptpg_validated[] = { &pp_info_fe_records_page, &pp_info_fe_records_list, &pp_info_fe_records_time, &pp_info_fe_records_laps, &pp_info_fe_records_counts,
-                                                  &pp_info_fe_records_stats, &pp_info_fe_records_totals, &pp_info_fe_records_p7, &pp_info_fe_records_p8, &pp_info_fe_records_p11,
-                                                  &pp_info_fe_records_p9, &pp_info_fe_records_p10, &pp_info_fe_records_p12, NULL };

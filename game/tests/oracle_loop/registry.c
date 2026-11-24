@@ -39,18 +39,13 @@ extern const PPPortInfo pp_info_results_standings_text;
 extern const PPPortInfo pp_info_ghost_record_match;
 extern const PPPortInfo pp_info_results_screen_mode_set;
 extern const PPPortInfo pp_info_ghost_save_update;
-extern const PPPortInfo pp_info_GetHighScoreName;
 extern const PPPortInfo pp_info_circuit_code_pack;
 extern const PPPortInfo pp_info_results_menu_input;
 extern const PPPortInfo pp_info_race_slot_configs_assign;
-extern const PPPortInfo pp_info_attract_demo_race;
-extern const PPPortInfo pp_info_audio_options_slide_draw;
-extern const PPPortInfo pp_info_game_results_exit;
 extern const PPPortInfo pp_info_results_player_panel_anim;
 extern const PPPortInfo pp_info_hud_rumble_insert_prompt;
 extern const PPPortInfo pp_info_hud_player_name_anim;
 extern const PPPortInfo pp_info_AnimateTraffic;
-extern const PPPortInfo pp_info_attract_text_draw;
 extern const PPPortInfo pp_info_options_row_draw;
 extern const PPPortInfo pp_info_pause_confirm_draw;
 
@@ -92,18 +87,13 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_ghost_record_match,   /* override */
     &pp_info_results_screen_mode_set,   /* override */
     &pp_info_ghost_save_update,
-    &pp_info_GetHighScoreName,
     &pp_info_circuit_code_pack,
     &pp_info_results_menu_input,   /* override */
     &pp_info_race_slot_configs_assign,
-    &pp_info_attract_demo_race,
-    &pp_info_audio_options_slide_draw,   /* override */
-    &pp_info_game_results_exit,   /* override */
     &pp_info_results_player_panel_anim,   /* override */
     &pp_info_hud_rumble_insert_prompt,
     &pp_info_hud_player_name_anim,   /* override */
     &pp_info_AnimateTraffic,
-    &pp_info_attract_text_draw,   /* override */
     &pp_info_options_row_draw,   /* override */
     &pp_info_pause_confirm_draw,   /* override */
     0 };

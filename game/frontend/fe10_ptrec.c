@@ -18,18 +18,13 @@
  * Native: the screen's rows are records_rows (ScreenRow: the row kind, the scene node, the tilt angle, the node's matrix and position, the alpha), the row flags are
  * records_row_enabled / records_row_visible and records_totals_enabled / records_totals_visible, the note list is the pak list (ghost_refs_a is its head; a note is a
  * PakNoteHandle), and every constant the screen reads from the overlay's data is a named global of the model (records_*). The scene-node, matrix, sound and text callees are
- * called directly; the profile and pak callees that take a note or slot record as an address (profile_load, profile_progress_erase, stats_totals_accumulate,
- * records_merge_player, pak_note_image_release), the box and multi-blit creation (ui_box_create, NewMultiBlit: ids and a ROM descriptor table) and scene_node_create (through
- * sign_extend_call) stay registry calls with the address of the native object. The colour words and the texture-id out words are locals.
+ * called directly, as are the profile and pak callees (profile_load, profile_progress_erase, stats_totals_accumulate, records_merge_player, pak_note_image_release),
+ * the box and multi-blit creation (ui_box_create, NewMultiBlit) and scene_node_create (through sign_extend_call). The colour words and the texture-id out words are locals.
  */
-#include "runtime/pp_rt.h"
-#include <math.h>
-#include <string.h>
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_str.h"
-#include "native/loaders/nl_objs.h"
+
 void pp_pak_note_image_release(PakImageObj *obj);
 void pp_records_merge_player(const ProfileRef *handle);
 s32 pp_profile_load(ProfileRef *h);
@@ -66,14 +61,6 @@ s8 pp_pak_state_byte5_get(s32 port);
 s8 pp_pak_state_byte6_get(s32 port);
 u8 *pp_text_strcpy(u8 *destination, const u8 *source);
 
-void fe_rec_screen(void);
-void fe_rec_setup(void);
-void fe_rec_records_input(void);
-void fe_rec_leave(void);
-void fe_rec_page(s32 a0);
-void fe_rec_pak_counts(void);
-void fe_rec_rows(void);
-void fe_rec_page_kind(void);
 void fe_rec_draw(void);
 void fe_rec_records_draw(void);
 
@@ -157,27 +144,27 @@ static void alpha_of(ScreenRow *r, f32 y)
 /* the speed follows |cur - y| x 60 (x scale: the title, not the rows) / 10, clamped to [180, 540] x scale */
 static f32 speed_follow(f32 *speed, f32 d, f32 sc, int scaled)
 {
-    f32 f2 = *speed;
-    f32 f12 = fabsf(d);
-    f32 m = scaled ? ((f12 * 60.0f) * sc) / 10.0f : (f12 * 60.0f) / 10.0f;
+    f32 current = *speed;
+    f32 distance = fabsf(d);
+    f32 m = scaled ? ((distance * 60.0f) * sc) / 10.0f : (distance * 60.0f) / 10.0f;
 
-    if (f2 < m) {
+    if (current < m) {
         f32 hi = 540.0f * sc, lo = 180.0f * sc;
 
         *speed = m;
-        f2 = *speed;
-        if (f2 < hi)
-            *speed = f2;
+        current = *speed;
+        if (current < hi)
+            *speed = current;
         else
             *speed = hi;
-        f2 = *speed;
-        if (lo < f2)
-            *speed = f2;
+        current = *speed;
+        if (lo < current)
+            *speed = current;
         else
             *speed = lo;
-        f2 = *speed;
+        current = *speed;
     }
-    return f2;
+    return current;
 }
 
 /* the heading's y moves to `target` at the title speed (else: speed = 180 x scale) */
@@ -185,14 +172,14 @@ static void title_follow(f32 target, f32 sc)
 {
     ScreenRow *title = row_at(ROW_HEADING);
     f32 y = title->pos[1];
-    f32 f2 = speed_follow(&vhdr, y - target, sc, 1);
+    f32 speed = speed_follow(&vhdr, y - target, sc, 1);
 
-    if (target + f2 * tick_dt < y) {
-        title->pos[1] = target + f2 * tick_dt;
+    if (target + speed * tick_dt < y) {
+        title->pos[1] = target + speed * tick_dt;
         return;
     }
-    if (y < target - f2 * tick_dt) {
-        title->pos[1] = target - f2 * tick_dt;
+    if (y < target - speed * tick_dt) {
+        title->pos[1] = target - speed * tick_dt;
         return;
     }
     vhdr = 180.0f * sc;
@@ -202,14 +189,14 @@ static void title_follow(f32 target, f32 sc)
 static int row_follow(ScreenRow *r, f32 target, f32 sc)
 {
     f32 y = r->pos[1];
-    f32 f2 = speed_follow(&vrow, y - target, sc, 0);
+    f32 speed = speed_follow(&vrow, y - target, sc, 0);
 
-    if (target + f2 * tick_dt < y) {
-        r->pos[1] = target + f2 * tick_dt;
+    if (target + speed * tick_dt < y) {
+        r->pos[1] = target + speed * tick_dt;
         return 1;
     }
-    if (y < target - f2 * tick_dt) {
-        r->pos[1] = target - f2 * tick_dt;
+    if (y < target - speed * tick_dt) {
+        r->pos[1] = target - speed * tick_dt;
         return 1;
     }
     return 0;
@@ -218,21 +205,21 @@ static int row_follow(ScreenRow *r, f32 target, f32 sc)
 /* the tilt angle moves towards lim (up when up != 0) by step x dt; snap: lim at once */
 static void tilt_to(f32 *angle, int up, f32 lim, f32 step)
 {
-    f32 f0 = *angle;
+    f32 current = *angle;
 
     if (up) {
-        if (f0 < lim) {
-            *angle = f0 + step * tick_dt;
-            f0 = *angle;
+        if (current < lim) {
+            *angle = current + step * tick_dt;
+            current = *angle;
         }
-        if (lim < f0)
+        if (lim < current)
             *angle = lim;
     } else {
-        if (lim < f0) {
-            *angle = f0 - step * tick_dt;
-            f0 = *angle;
+        if (lim < current) {
+            *angle = current - step * tick_dt;
+            current = *angle;
         }
-        if (f0 < lim)
+        if (current < lim)
             *angle = lim;
     }
     if ((s32)snap_3BA7D4 != 0)
@@ -314,41 +301,41 @@ static s8 stat_enabled(u32 kind_value, s32 i) { return NAT_AT(records_stat_enabl
 static void stat_cycle(u32 kind_value, s32 d)
 {
     u32 *index = stat_index(kind_value);
-    s32 v0 = (s32)*index;
+    s32 value = (s32)*index;
 
     do {
-        s32 t6 = (s32)((u32)v0 + (u32)d);
+        s32 next = (s32)((u32)value + (u32)d);
 
-        *index = (u32)t6;
-        v0 = t6;
-        if (t6 < 0) {
+        *index = (u32)next;
+        value = next;
+        if (next < 0) {
             *index = 12;
-            v0 = 12;
+            value = 12;
         }
-        if (!(v0 < 13)) {
+        if (!(value < 13)) {
             *index = 0;
-            v0 = 0;
+            value = 0;
         }
-    } while (stat_enabled(kind_value, v0) == 0);
+    } while (stat_enabled(kind_value, value) == 0);
 }
 
 /* ---- 0x80392F28 ---------------------------------------------------------------------------------- */
 void fe_rec_page_kind(void)
 {
-    s32 v0 = track;
+    s32 selected_track = track;
     s32 i;
 
-    if (v0 < 12)
+    if (selected_track < 12)
         kind = 0;
-    else if (v0 < 20)
+    else if (selected_track < 20)
         kind = 1;
-    else if (v0 < 24)
+    else if (selected_track < 24)
         kind = 2;
-    else if (v0 < 25)
+    else if (selected_track < 25)
         kind = 3;
-    else if (v0 < 29) {
+    else if (selected_track < 29) {
         kind = 4;
-        records_arena = (s8)(v0 - 0x19);
+        records_arena = (s8)(selected_track - 0x19);
     } else
         kind = 5;
     for (i = 0; i < 2; i++) {
@@ -360,31 +347,31 @@ void fe_rec_page_kind(void)
 /* ---- 0x80393004 ---------------------------------------------------------------------------------- */
 void fe_rec_rows(void)
 {
-    s32 v0;
-    s32 a3;
-    s32 t1;
-    s32 t3;
-    s32 v1;
+    s32 count;
+    s32 count_m1;
+    s32 count_m2;
+    s32 count_m3;
+    s32 i;
 
     records_row_enabled[0] = 1;
     records_row_visible[0] = 1;
     records_row_enabled[1] = 1;
     records_row_visible[1] = 1;
     records_row_enabled[2] = 0;
-    v0 = (s32)NAT_AT(pak_port_notes, ctl).port_note_count;
-    records_row_visible[2] = v0 < 1;
-    a3 = (s32)((u32)v0 - 1);
-    t1 = (s32)((u32)v0 - 2);
-    t3 = (s32)((u32)v0 - 3);
-    for (v1 = 0; v1 != 8; v1 += 4) {
-        records_row_enabled[v1 + 6] = v1 < t3;
-        records_row_visible[v1 + 6] = v1 < t3;
-        records_row_enabled[v1 + 5] = v1 < t1;
-        records_row_visible[v1 + 5] = v1 < t1;
-        records_row_enabled[v1 + 4] = v1 < a3;
-        records_row_visible[v1 + 4] = v1 < a3;
-        records_row_enabled[v1 + 3] = v1 < v0;
-        records_row_visible[v1 + 3] = v1 < v0;
+    count = (s32)NAT_AT(pak_port_notes, ctl).port_note_count;
+    records_row_visible[2] = count < 1;
+    count_m1 = (s32)((u32)count - 1);
+    count_m2 = (s32)((u32)count - 2);
+    count_m3 = (s32)((u32)count - 3);
+    for (i = 0; i != 8; i += 4) {
+        records_row_enabled[i + 6] = i < count_m3;
+        records_row_visible[i + 6] = i < count_m3;
+        records_row_enabled[i + 5] = i < count_m2;
+        records_row_visible[i + 5] = i < count_m2;
+        records_row_enabled[i + 4] = i < count_m1;
+        records_row_visible[i + 4] = i < count_m1;
+        records_row_enabled[i + 3] = i < count;
+        records_row_visible[i + 3] = i < count;
     }
 }
 
@@ -422,35 +409,35 @@ void fe_rec_pak_counts(void)
 }
 
 /* ---- 0x803931C0 ---------------------------------------------------------------------------------- */
-void fe_rec_page(s32 a0)
+void fe_rec_page(s32 page)
 {
-    page_3BA804 = (u32)a0;
-    if (a0 == 0) {
+    page_3BA804 = (u32)page;
+    if (page == 0) {
         fe_rec_pak_counts();
         fe_rec_rows();
         dlg_a = 0;
         dlg_c = 0;
         dlg_b = 0;
         conf_3BA80C = 0;
-    } else if (a0 == 1) {
+    } else if (page == 1) {
         if (note == NULL && !(track < 0x1D)) {
-            u32 a1 = kind;
-            u32 *index = stat_index(a1);
-            s32 v0;
+            u32 stat_kind = kind;
+            u32 *index = stat_index(stat_kind);
+            s32 value;
 
             track = 0;
-            v0 = (s32)*index;
-            if (stat_enabled(a1, v0) == 0) {
+            value = (s32)*index;
+            if (stat_enabled(stat_kind, value) == 0) {
                 do {
-                    s32 t6 = v0 + 1;
+                    s32 next = value + 1;
 
-                    *index = (u32)t6;
-                    v0 = t6;
-                    if (!(t6 < 13)) {
+                    *index = (u32)next;
+                    value = next;
+                    if (!(next < 13)) {
                         *index = 0;
-                        v0 = 0;
+                        value = 0;
                     }
-                } while (stat_enabled(a1, v0) == 0);
+                } while (stat_enabled(stat_kind, value) == 0);
             }
         }
         fe_rec_page_kind();
@@ -570,37 +557,37 @@ void fe_rec_setup(void)
 
 /* ---- 0x8039338C ---------------------------------------------------------------------------------- */
 /* the records page's row selection moves to the row above (or wraps) until an enabled one is found; the note follows the row */
-static s32 row_step_back_no_move(s32 a0)
+static s32 row_step_back_no_move(s32 row)
 {
     do {
-        s32 t8 = (s32)((u32)a0 - 1);
+        s32 previous = (s32)((u32)row - 1);
 
-        curr = t8;
-        a0 = t8;
-        if (t8 < 0) {
+        curr = previous;
+        row = previous;
+        if (previous < 0) {
             curr = 10;
-            a0 = 10;
+            row = 10;
         }
-        if (!(a0 < 3) && a0 < 11) {
-            if (NAT_AT(records_row_enabled, a0) == 1) {
+        if (!(row < 3) && row < 11) {
+            if (NAT_AT(records_row_enabled, row) == 1) {
                 if (walk(1) == NULL)
                     note_select(note_last());
                 break;
             }
         }
         note_select(NULL);
-    } while (NAT_AT(records_row_enabled, a0) == 0);
-    return a0;
+    } while (NAT_AT(records_row_enabled, row) == 0);
+    return row;
 }
 
 void fe_rec_records_input(void)
 {
-    s32 a0 = curr;
-    u32 e;
+    s32 row = curr;
+    u32 edge;
 
-    if (NAT_AT(records_row_enabled, a0) == 0) {
+    if (NAT_AT(records_row_enabled, row) == 0) {
         conf_3BA80C = 0;
-        a0 = row_step_back_no_move(a0);
+        row = row_step_back_no_move(row);
     }
     do {
         if (dlg_c == 1)
@@ -614,7 +601,7 @@ void fe_rec_records_input(void)
             }
             break;
         }
-        if (a0 == 1 && (any_cur & 0x3000)) {
+        if (row == 1 && (any_cur & 0x3000)) {
             u32 w = any_repeat;
 
             if (w & 0x1000) {
@@ -632,7 +619,7 @@ void fe_rec_records_input(void)
             snap_3BA7D4 = 1;
             break;
         }
-        if (!(a0 < 3) && a0 < 12 && (any_cur & 0x3000)) {
+        if (!(row < 3) && row < 12 && (any_cur & 0x3000)) {
             if (any_edge & 0x3000) {
                 pp_menu_input_sound_leftright((s32)any_repeat);
                 conf_3BA80C = conf_3BA80C == 0;
@@ -645,65 +632,65 @@ void fe_rec_records_input(void)
             if (w & 0x400) {
                 pp_menu_input_sound_updown((s32)w);
                 conf_3BA80C = 0;
-                a0 = curr;
+                row = curr;
                 do {
-                    s32 t7;
+                    s32 row_up;
 
-                    if (a0 == 3 && NAT_AT(records_row_enabled, a0) == 1) {
+                    if (row == 3 && NAT_AT(records_row_enabled, row) == 1) {
                         if (walk(1) != NULL)
                             break;
                     }
-                    t7 = (s32)((u32)a0 - 1);
-                    curr = t7;
-                    a0 = t7;
-                    if (t7 < 0) {
+                    row_up = (s32)((u32)row - 1);
+                    curr = row_up;
+                    row = row_up;
+                    if (row_up < 0) {
                         curr = 10;
-                        a0 = 10;
+                        row = 10;
                     }
-                    if (!(a0 < 3) && a0 < 11) {
-                        if (NAT_AT(records_row_enabled, a0) == 1) {
+                    if (!(row < 3) && row < 11) {
+                        if (NAT_AT(records_row_enabled, row) == 1) {
                             if (walk(1) == NULL)
                                 walk_wrap(1, 1);
                             break;
                         }
                     }
                     note_select(NULL);
-                } while (NAT_AT(records_row_enabled, a0) == 0);
+                } while (NAT_AT(records_row_enabled, row) == 0);
             } else if (w & 0x800) {
                 pp_menu_input_sound_updown((s32)w);
                 conf_3BA80C = 0;
-                a0 = curr;
+                row = curr;
                 do {
-                    s32 t8;
+                    s32 row_down;
 
-                    if (a0 == 10 && NAT_AT(records_row_enabled, a0) == 1) {
+                    if (row == 10 && NAT_AT(records_row_enabled, row) == 1) {
                         if (walk(0) != NULL)
                             break;
                     }
-                    t8 = (s32)((u32)a0 + 1);
-                    curr = t8;
-                    a0 = t8;
-                    if (!(t8 < 11)) {
+                    row_down = (s32)((u32)row + 1);
+                    curr = row_down;
+                    row = row_down;
+                    if (!(row_down < 11)) {
                         curr = 0;
-                        a0 = 0;
+                        row = 0;
                     }
-                    if (!(a0 < 3) && a0 < 11) {
-                        if (NAT_AT(records_row_enabled, a0) == 1) {
+                    if (!(row < 3) && row < 11) {
+                        if (NAT_AT(records_row_enabled, row) == 1) {
                             if (walk(0) == NULL)
                                 walk_wrap(0, 0);
                             break;
                         }
                     }
                     note_select(NULL);
-                } while (NAT_AT(records_row_enabled, a0) == 0);
+                } while (NAT_AT(records_row_enabled, row) == 0);
             }
         }
     } while (0);
 
-    e = any_edge;
-    if (e & 2) {
+    edge = any_edge;
+    if (edge & 2) {
         if (conf_3BA80C == 1) {
-            pp_menu_input_sound_play((s32)e);
+            pp_menu_input_sound_play((s32)edge);
             if (dlg_c == 1) {
                 dlg_c = 0;
                 return;
@@ -738,10 +725,10 @@ void fe_rec_records_input(void)
             dlg_b = 0;
             return;
         }
-        a0 = curr;
-        if (a0 != 0 && (a0 < 3 || !(a0 < 11)))
+        row = curr;
+        if (row != 0 && (row < 3 || !(row < 11)))
             return;
-        pp_menu_input_sound_play((s32)e);
+        pp_menu_input_sound_play((s32)edge);
         {
             PakNoteHandle *selected = note_selected();
 
@@ -778,8 +765,8 @@ void fe_rec_records_input(void)
         fe_rec_page(1);
         return;
     }
-    if (e & 5) {
-        pp_menu_input_sound_play((s32)e);
+    if (edge & 5) {
+        pp_menu_input_sound_play((s32)edge);
         if (dlg_c == 1) {
             dlg_c = 0;
             return;
@@ -821,116 +808,116 @@ void fe_rec_screen(void)
         return;
     }
     if (any_cur & 0x3000) {
-        u32 t0 = any_repeat;
+        u32 repeat = any_repeat;
 
         if (curt == 0) {
-            s32 a1 = step_dir(t0);
+            s32 dir = step_dir(repeat);
 
-            if (a1 != 0) {
+            if (dir != 0) {
                 PakNoteHandle *selected;
-                s32 v0;
+                s32 value;
                 s32 lim;
 
-                pp_menu_input_sound_leftright((s32)t0);
+                pp_menu_input_sound_leftright((s32)repeat);
                 selected = note_selected();
-                v0 = track;
+                value = track;
                 lim = selected == NULL ? 0x1C : 0x1D;
                 do {
-                    track = (s8)(v0 + a1);
-                    v0 = track;
-                    if (v0 < 0) {
+                    track = (s8)(value + dir);
+                    value = track;
+                    if (value < 0) {
                         track = (s8)lim;
-                        v0 = track;
+                        value = track;
                     }
-                    if (lim < v0) {
+                    if (lim < value) {
                         track = 0;
-                        v0 = track;
+                        value = track;
                     }
-                } while (NAT_AT(records_track_enabled, v0) == 0);
+                } while (NAT_AT(records_track_enabled, value) == 0);
                 fe_rec_page_kind();
             }
         } else {
-            s32 a2 = step_dir(t0);
+            s32 stat_dir = step_dir(repeat);
 
-            if (a2 != 0) {
-                pp_menu_input_sound_leftright((s32)t0);
-                stat_cycle(kind, a2);
+            if (stat_dir != 0) {
+                pp_menu_input_sound_leftright((s32)repeat);
+                stat_cycle(kind, stat_dir);
                 fe_rec_page_kind();
             }
         }
     } else {
-        u32 t0 = any_repeat;
+        u32 repeat = any_repeat;
 
-        if (t0 & 0x400) {
-            s32 a0;
+        if (repeat & 0x400) {
+            s32 row;
 
-            pp_menu_input_sound_updown((s32)t0);
-            a0 = (s32)curt;
+            pp_menu_input_sound_updown((s32)repeat);
+            row = (s32)curt;
             do {
-                s32 t6 = (s32)((u32)a0 - 1);
+                s32 row_prev = (s32)((u32)row - 1);
 
-                curt = (u32)t6;
-                a0 = t6;
-                if (t6 < 0) {
+                curt = (u32)row_prev;
+                row = row_prev;
+                if (row_prev < 0) {
                     curt = 1;
-                    a0 = 1;
+                    row = 1;
                 }
-            } while (NAT_AT(records_totals_enabled, a0) == 0);
-        } else if (t0 & 0x800) {
-            s32 a0;
+            } while (NAT_AT(records_totals_enabled, row) == 0);
+        } else if (repeat & 0x800) {
+            s32 row;
 
-            pp_menu_input_sound_updown((s32)t0);
-            a0 = (s32)curt;
+            pp_menu_input_sound_updown((s32)repeat);
+            row = (s32)curt;
             do {
-                s32 t6 = (s32)((u32)a0 + 1);
+                s32 row_next = (s32)((u32)row + 1);
 
-                curt = (u32)t6;
-                a0 = t6;
-                if (!(t6 < 2)) {
+                curt = (u32)row_next;
+                row = row_next;
+                if (!(row_next < 2)) {
                     curt = 0;
-                    a0 = 0;
+                    row = 0;
                 }
-            } while (NAT_AT(records_totals_enabled, a0) == 0);
+            } while (NAT_AT(records_totals_enabled, row) == 0);
         }
     }
     {
-        u32 t0 = kind;
-        u32 *index = stat_index(t0);
-        s32 v0 = (s32)*index;
-        s32 a0 = (s32)curt;
-        s32 t8 = stat_enabled(t0, v0);
-        s32 t1 = NAT_AT(records_totals_enabled, a0);
+        u32 stat_kind = kind;
+        u32 *index = stat_index(stat_kind);
+        s32 value = (s32)*index;
+        s32 row = (s32)curt;
+        s32 stat_ok = stat_enabled(stat_kind, value);
+        s32 totals_ok = NAT_AT(records_totals_enabled, row);
 
-        if (t8 == 0) {
+        if (stat_ok == 0) {
             do {
-                s32 t7 = v0 + 1;
+                s32 stat_next = value + 1;
 
-                *index = (u32)t7;
-                v0 = t7;
-                if (!(t7 < 13)) {
+                *index = (u32)stat_next;
+                value = stat_next;
+                if (!(stat_next < 13)) {
                     *index = 0;
-                    v0 = 0;
+                    value = 0;
                 }
-            } while (stat_enabled(t0, v0) == 0);
+            } while (stat_enabled(stat_kind, value) == 0);
         }
-        if (t1 == 0) {
+        if (totals_ok == 0) {
             do {
-                s32 t = (s32)((u32)a0 - 1);
+                s32 row_prev = (s32)((u32)row - 1);
 
-                curt = (u32)t;
-                a0 = t;
-                if (t < 0) {
+                curt = (u32)row_prev;
+                row = row_prev;
+                if (row_prev < 0) {
                     curt = 1;
-                    a0 = 1;
+                    row = 1;
                 }
-            } while (NAT_AT(records_totals_enabled, a0) == 0);
+            } while (NAT_AT(records_totals_enabled, row) == 0);
         }
     }
     {
-        u32 e = any_edge;
+        u32 edge = any_edge;
 
-        if (e & 7) {
-            pp_menu_input_sound_play((s32)e);
+        if (edge & 7) {
+            pp_menu_input_sound_play((s32)edge);
             fe_rec_page(0);
             if (note_selected() != NULL) {
                 pp_pak_file_active_set((PakNoteHandle *)nat_map_host(note_selected()->note->func), 0);
@@ -942,20 +929,20 @@ void fe_rec_screen(void)
 }
 
 /* ---- 0x803923B0 / 0x803915E8 common: the title matrix ------------------------------------------- */
-/* Walks the rows' visible flags for the title: the count of visible rows (a1) and of those before the cursor (a0) place the title's y; the heading row follows its
+/* Walks the rows' visible flags for the title: the count of visible rows and of those before the cursor place the title's y; the heading row follows its
  * turn (turn: the angle advances by turn x dt and wraps at turn) and its matrix is reset, its position is set from the screen's depth and base. Returns the y of
  * the first row (through *ytop) and the number of visible rows before the cursor, as a float (through *before); `pos` receives the heading's position as it was. */
 static void title_block(const s8 *flags, s32 nrows, s32 cursor, f32 *pos, f32 turn, f32 *first_y, f32 *before)
 {
     s32 shown = 0;
     s32 passed = 0;
-    s32 v0;
-    f32 f2;
-    f32 f8;
-    f32 f10;
-    f32 f0;
+    s32 i;
+    f32 gaps;
+    f32 rows_height;
+    f32 scaled_height;
+    f32 window;
     f32 y;
-    f32 f22;
+    f32 before_f;
     ScreenRow *title = row_at(ROW_HEADING);
     f32 angle;
     f32 depth;
@@ -964,32 +951,31 @@ static void title_block(const s8 *flags, s32 nrows, s32 cursor, f32 *pos, f32 tu
     f32 m;
     f32 yy;
 
-    for (v0 = 0; v0 != nrows; v0++) {
-        if (flags[v0] == 0)
+    for (i = 0; i != nrows; i++) {
+        if (flags[i] == 0)
             continue;
         shown++;
-        if (v0 < cursor)
+        if (i < cursor)
             passed++;
     }
-    f2 = (f32)(shown - 1);
-    f8 = f2 * rowh;
-    f0 = ytop - ybot;
-    f10 = f8 * scale_3B64E8;
-    if (f0 < f10) {
-        f22 = (f32)passed;
-        y = ytop - (f22 * f0) / f2;
+    gaps = (f32)(shown - 1);
+    rows_height = gaps * rowh;
+    window = ytop - ybot;
+    scaled_height = rows_height * scale_3B64E8;
+    if (window < scaled_height) {
+        before_f = (f32)passed;
+        y = ytop - (before_f * window) / gaps;
     } else {
-        f22 = (f32)passed;
-        y = ytop - (f22 * rowh) * scale_3B64E8;
+        before_f = (f32)passed;
+        y = ytop - (before_f * rowh) * scale_3B64E8;
     }
     pos[0] = title->pos[0];
     pos[1] = title->pos[1];
     pos[2] = title->pos[2];
-    f2 = turn;
-    title->angle = title->angle + f2 * tick_dt;
+    title->angle = title->angle + turn * tick_dt;
     angle = title->angle;
-    if (f2 < angle)
-        title->angle = angle - f2;
+    if (turn < angle)
+        title->angle = angle - turn;
     identity_set(title->mat);
     depth = records_title_depth;
     view_depth = records_view_depth;
@@ -1000,33 +986,33 @@ static void title_block(const s8 *flags, s32 nrows, s32 cursor, f32 *pos, f32 tu
     title->pos[0] = x0 / view_depth + m;
     title->pos[1] = yy / view_depth;
     *first_y = y;
-    *before = f22;
+    *before = before_f;
 }
 
 /* the heading's matrix after the follow: the turn about z, the tilt about x, the scale; returns the tilt */
 static f32 title_matrix(f32 tilt, f32 scale_factor)
 {
     ScreenRow *title = row_at(ROW_HEADING);
-    f32 a2;
+    f32 matrix_scale;
 
     mat3_turn_z(title->angle, mat_rows(title->mat));
     mat3_tilt_x(tilt, mat_rows(title->mat));
-    a2 = scale_3B64E8 * scale_factor;
-    mat3_scale(mat_rows(title->mat), mat_rows(title->mat), a2);
+    matrix_scale = scale_3B64E8 * scale_factor;
+    mat3_scale(mat_rows(title->mat), mat_rows(title->mat), matrix_scale);
     return tilt;
 }
 
 /* a value row r placed next to row `row` at x offset xoff x scale: matrix, texture, colour, shown */
 static void value_row(u32 *colour, const ScreenRow *row, ScreenRow *r, f32 xoff, f32 lim, void *texture, s8 shown)
 {
-    f32 f16 = scale_3B64E8;
+    f32 scale = scale_3B64E8;
     u8 alpha;
 
-    r->pos[0] = xoff * f16 + xbase;
+    r->pos[0] = xoff * scale + xbase;
     r->pos[1] = row->pos[1];
     r->pos[2] = row->pos[2];
     r->angle = row->angle;
-    mat3_scale(identity_rows(), mat_rows(r->mat), f16);
+    mat3_scale(identity_rows(), mat_rows(r->mat), scale);
     mat3_tilt_x(r->angle - lim, mat_rows(r->mat));
     node_texture_set(r, texture);
     alpha = row->alpha;
@@ -1057,11 +1043,11 @@ void fe_rec_draw(void)
 {
     u32 colour;
     f32 pos[3];
-    f32 f26;
-    f32 f22;
-    f32 f24;
-    f32 f28;
-    f32 f30;
+    f32 first_y;
+    f32 before;
+    f32 tilt;
+    f32 row_y;
+    f32 tilt_step;
     f32 lim;
     u8 settled = 1;
     s32 i;
@@ -1076,44 +1062,44 @@ void fe_rec_draw(void)
     if (page_3BA804 != 1)
         return;
     colour = totals_rows_colour;
-    title_block(records_totals_visible, 2, (s32)curt, pos, records_totals_title_turn, &f26, &f22);
+    title_block(records_totals_visible, 2, (s32)curt, pos, records_totals_title_turn, &first_y, &before);
     if (snap_3BA7D4 == 0)
         title_follow(pos[1], scale_3B64E8);
-    f24 = title_matrix(records_totals_title_tilt, records_totals_title_scale);
-    f28 = (f22 * rowh) * scale_3B64E8 + f26;
+    tilt = title_matrix(records_totals_title_tilt, records_totals_title_scale);
+    row_y = (before * rowh) * scale_3B64E8 + first_y;
     for (i = 0; i < ROW_TOTALS_FIRST; i++)
         scene_node_hide(row_at(i)->node, 1, 15);
-    f30 = records_totals_tilt_step;
+    tilt_step = records_totals_tilt_step;
     lim = records_totals_tilt_limit;
     for (row_no = ROW_TOTALS_FIRST; row_no != ROW_TOTALS_FIRST + 2; row_no++) {
         ScreenRow *row = row_at(row_no);
         s32 cur = (s32)curt;
         int selected = row_no == cur + 11;
         s8 shown = NAT_AT(records_totals_visible, row_no - ROW_TOTALS_FIRST);
-        f32 f16;
+        f32 scale;
         void *texture;
 
-        tilt_to(&row->angle, selected, selected ? lim : 0.0f, f30);
+        tilt_to(&row->angle, selected, selected ? lim : 0.0f, tilt_step);
         pos[0] = row->pos[0];
         pos[1] = row->pos[1];
         pos[2] = row->pos[2];
-        f16 = scale_3B64E8;
-        row->pos[1] = f28;
-        row->pos[0] = -140.0f * f16 + xbase;
+        scale = scale_3B64E8;
+        row->pos[1] = row_y;
+        row->pos[0] = -140.0f * scale + xbase;
         row->pos[2] = records_view_depth;
-        if (snap_3BA7D4 == 0 && row_follow(row, pos[1], f16))
+        if (snap_3BA7D4 == 0 && row_follow(row, pos[1], scale))
             settled = 0;
-        mat3_scale(identity_rows(), mat_rows(row->mat), f16);
-        mat3_tilt_x(row->angle - f24, mat_rows(row->mat));
-        texture = row_text(&colour, row, f24, records_totals_row_tex_hi, records_totals_row_tex_lo, shown);
+        mat3_scale(identity_rows(), mat_rows(row->mat), scale);
+        mat3_tilt_x(row->angle - tilt, mat_rows(row->mat));
+        texture = row_text(&colour, row, tilt, records_totals_row_tex_hi, records_totals_row_tex_lo, shown);
         if (row_no == ROW_TOTALS_FIRST) {
             /* the ROM reads this row's flag from the byte after the cursor's high bytes (the second byte of the cursor word), not from the flag table */
-            value_row(&colour, row, row_at(ROW_TOTALS_VALUE_A), 100.0f, f24, texture, (s8)((u32)curr >> 16));
+            value_row(&colour, row, row_at(ROW_TOTALS_VALUE_A), 100.0f, tilt, texture, (s8)((u32)curr >> 16));
         } else {
-            value_row(&colour, row, row_at(ROW_TOTALS_VALUE_B), 100.0f, f24, texture, NAT_AT(records_totals_visible, row_no - ROW_TOTALS_FIRST));
+            value_row(&colour, row, row_at(ROW_TOTALS_VALUE_B), 100.0f, tilt, texture, NAT_AT(records_totals_visible, row_no - ROW_TOTALS_FIRST));
         }
         if (shown == 1)
-            f28 = f28 - rowh * scale_3B64E8;
+            row_y = row_y - rowh * scale_3B64E8;
     }
     for (i = ROW_TOTALS_FIRST + 2; i != ROW_COUNT; i++)
         node_show(row_at(i)->node, !(i < ROW_TOTALS_FIRST + 4));
@@ -1127,19 +1113,19 @@ void fe_rec_records_draw(void)
 {
     u32 colour;
     f32 pos[3];
-    f32 f24;
-    f32 f22;
-    f32 f26;
-    f32 f28;
-    f32 f30;
+    f32 first_y;
+    f32 before;
+    f32 tilt;
+    f32 tilt_step;
+    f32 row_y;
     f32 lim;
     u8 settled = 1;
     s32 i;
-    s32 s6;
-    s32 t7 = dlg_a;
+    s32 row_no;
+    s32 dialog_open = dlg_a;
 
     colour = records_rows_colour;
-    if (t7 == 1 || dlg_c == 1) {
+    if (dialog_open == 1 || dlg_c == 1) {
         for (i = 0; i != ROW_COUNT; i++)
             node_show(row_at(i)->node, i == ROW_TITLE || i == ROW_LABEL_A || i == ROW_LABEL_C || i == ROW_LABEL_D);
         return;
@@ -1149,60 +1135,60 @@ void fe_rec_records_draw(void)
 
         node_show(row_at(i)->node, !hidden);
     }
-    title_block(records_row_visible, ROW_PAGE_COUNT, curr, pos, records_title_turn, &f24, &f22);
+    title_block(records_row_visible, ROW_PAGE_COUNT, curr, pos, records_title_turn, &first_y, &before);
     if (snap_3BA7D4 == 0)
         title_follow(pos[1], scale_3B64E8);
-    f26 = title_matrix(records_title_tilt, records_title_scale);
-    f28 = records_row_tilt_step;
-    f30 = (f22 * rowh) * scale_3B64E8 + f24;
+    tilt = title_matrix(records_title_tilt, records_title_scale);
+    tilt_step = records_row_tilt_step;
+    row_y = (before * rowh) * scale_3B64E8 + first_y;
     lim = records_row_tilt_limit;
-    for (s6 = 0; s6 != ROW_PAGE_COUNT; s6++) {
-        ScreenRow *row = row_at(s6);
-        s8 shown = NAT_AT(records_row_visible, s6);
-        int up = s6 == curr && conf_3BA80C == 0;
+    for (row_no = 0; row_no != ROW_PAGE_COUNT; row_no++) {
+        ScreenRow *row = row_at(row_no);
+        s8 shown = NAT_AT(records_row_visible, row_no);
+        int up = row_no == curr && conf_3BA80C == 0;
         u32 row_kind = (u32)row->kind;
-        f32 f18;
+        f32 scale;
         f32 xo;
         void *texture;
 
-        tilt_to(&row->angle, up, up ? lim : 0.0f, f28);
+        tilt_to(&row->angle, up, up ? lim : 0.0f, tilt_step);
         pos[0] = row->pos[0];
         pos[1] = row->pos[1];
         pos[2] = row->pos[2];
-        f18 = scale_3B64E8;
+        scale = scale_3B64E8;
         xo = row_kind == 11 ? 0.0f : row_kind == 9 ? -80.0f : -120.0f;
-        row->pos[0] = xo * f18 + xbase;
-        row->pos[1] = f30;
+        row->pos[0] = xo * scale + xbase;
+        row->pos[1] = row_y;
         row->pos[2] = records_view_depth;
-        if (snap_3BA7D4 == 0 && row_follow(row, pos[1], f18))
+        if (snap_3BA7D4 == 0 && row_follow(row, pos[1], scale))
             settled = 0;
-        mat3_scale(identity_rows(), mat_rows(row->mat), f18);
-        mat3_tilt_x(row->angle - f26, mat_rows(row->mat));
-        texture = row_text(&colour, row, f26, records_row_tex_hi, records_row_tex_lo, shown);
-        if (s6 == 1) {
-            value_row(&colour, row, row_at(ROW_VALUE_RECORDS), 160.0f, f26, texture, shown);
+        mat3_scale(identity_rows(), mat_rows(row->mat), scale);
+        mat3_tilt_x(row->angle - tilt, mat_rows(row->mat));
+        texture = row_text(&colour, row, tilt, records_row_tex_hi, records_row_tex_lo, shown);
+        if (row_no == 1) {
+            value_row(&colour, row, row_at(ROW_VALUE_RECORDS), 160.0f, tilt, texture, shown);
         } else {
-            s32 v0 = curr;
+            s32 cursor_row = curr;
 
-            if (v0 < 3 || !(v0 < 11)) {
+            if (cursor_row < 3 || !(cursor_row < 11)) {
                 ScreenRow *confirm = row_at(ROW_CONFIRM);
 
                 confirm->angle = 0.0f;
                 scene_node_hide(confirm->node, 1, 15);
-            } else if (s6 == v0) {
+            } else if (row_no == cursor_row) {
                 ScreenRow *confirm = row_at(ROW_CONFIRM);
                 int c = conf_3BA80C != 0;
                 void *marker;
                 u8 alpha;
 
-                f18 = scale_3B64E8;
-                confirm->pos[0] = 120.0f * f18 + xbase;
+                scale = scale_3B64E8;
+                confirm->pos[0] = 120.0f * scale + xbase;
                 confirm->pos[1] = row->pos[1];
                 confirm->pos[2] = row->pos[2];
-                tilt_to(&confirm->angle, c, c ? lim : 0.0f, f28);
-                mat3_scale(identity_rows(), mat_rows(confirm->mat), f18);
-                mat3_tilt_x(confirm->angle - f26, mat_rows(confirm->mat));
-                marker = f26 < confirm->angle ? texture_find(records_confirm_tex_hi) : texture_find(records_confirm_tex_lo);
+                tilt_to(&confirm->angle, c, c ? lim : 0.0f, tilt_step);
+                mat3_scale(identity_rows(), mat_rows(confirm->mat), scale);
+                mat3_tilt_x(confirm->angle - tilt, mat_rows(confirm->mat));
+                marker = tilt < confirm->angle ? texture_find(records_confirm_tex_hi) : texture_find(records_confirm_tex_lo);
                 node_texture_set(confirm, marker);
                 alpha = row->alpha;
                 confirm->alpha = alpha;
@@ -1211,7 +1197,7 @@ void fe_rec_records_draw(void)
             }
         }
         if (shown == 1)
-            f30 = f30 - rowh * scale_3B64E8;
+            row_y = row_y - rowh * scale_3B64E8;
     }
     for (i = ROW_PAGE_COUNT; i != ROW_PAGE_COUNT + 2; i++)
         scene_node_hide(row_at(i)->node, 1, 15);
@@ -1219,31 +1205,3 @@ void fe_rec_records_draw(void)
         vrow = 0.0f;
     snap_3BA7D4 = 0;
 }
-
-/* ---- registration ------------------------------------------------------------------------------- */
-#define RET0 PPRet r; memset(&r, 0, sizeof r)
-static PPRet t_screen(const PPArg *a) { RET0; (void)a; fe_rec_screen(); return r; }
-static PPRet t_setup(const PPArg *a) { RET0; (void)a; fe_rec_setup(); return r; }
-static PPRet t_input(const PPArg *a) { RET0; (void)a; fe_rec_records_input(); return r; }
-static PPRet t_leave(const PPArg *a) { RET0; (void)a; fe_rec_leave(); return r; }
-static PPRet t_page(const PPArg *a) { RET0; fe_rec_page((s32)a[0].v.i); return r; }
-static PPRet t_counts(const PPArg *a) { RET0; (void)a; fe_rec_pak_counts(); return r; }
-static PPRet t_rows(const PPArg *a) { RET0; (void)a; fe_rec_rows(); return r; }
-static PPRet t_kind(const PPArg *a) { RET0; (void)a; fe_rec_page_kind(); return r; }
-static PPRet t_draw(const PPArg *a) { RET0; (void)a; fe_rec_draw(); return r; }
-static PPRet t_rdraw(const PPArg *a) { RET0; (void)a; fe_rec_records_draw(); return r; }
-static const PPPortInfo e_screen = { "fe_rec_screen", 0x80394058u, "", 'v', 32, t_screen, 'A' };
-static const PPPortInfo e_setup = { "fe_rec_setup", 0x80393B3Cu, "", 'v', 32, t_setup, 'A' };
-static const PPPortInfo e_input = { "fe_rec_records_input", 0x8039338Cu, "", 'v', 32, t_input, 'A' };
-static const PPPortInfo e_leave = { "fe_rec_leave", 0x803932E4u, "", 'v', 32, t_leave, 'A' };
-static const PPPortInfo e_page = { "fe_rec_page", 0x803931C0u, "i", 'v', 32, t_page, 'A' };
-static const PPPortInfo e_counts = { "fe_rec_pak_counts", 0x803930B8u, "", 'v', 32, t_counts, 'A' };
-static const PPPortInfo e_rows = { "fe_rec_rows", 0x80393004u, "", 'v', 32, t_rows, 'A' };
-static const PPPortInfo e_kind = { "fe_rec_page_kind", 0x80392F28u, "", 'v', 32, t_kind, 'A' };
-static const PPPortInfo e_draw = { "fe_rec_draw", 0x803923B0u, "", 'v', 32, t_draw, 'A' };
-static const PPPortInfo e_rdraw = { "fe_rec_records_draw", 0x803915E8u, "", 'v', 32, t_rdraw, 'A' };
-const PPPortInfo *const fe10_ptrec_entries[] = { &e_screen, &e_setup, &e_input, &e_leave, &e_page, &e_counts, &e_rows,
-                                                 &e_kind, &e_draw, &e_rdraw, NULL };
-/* the ports registered in production: all ten RECORDS-screen functions */
-const PPPortInfo *const fe10_ptrec_validated[] = { &e_setup, &e_rows, &e_screen, &e_input, &e_leave, &e_page, &e_counts,
-                                                   &e_kind, &e_draw, &e_rdraw, NULL };

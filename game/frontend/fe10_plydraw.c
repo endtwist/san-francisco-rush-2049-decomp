@@ -12,16 +12,9 @@
  * eased), the layout of the list is players_layout, the per-player state is the arrays panel_built, player_substate, panel_snap and the rest of the spec; the
  * callees take typed pointers (the row's matrix, a local colour word), the constants of the original's data words are literals.
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "native/loaders/nl_objs.h"
 #include "native/nat_idx.h"
-#include <math.h>
-#include <string.h>
-#undef scene_node_hide
-#undef scene_node_show
 
 void scene_node_show(s32 node, s32 mode, u32 views);
 void scene_node_hide(s32 node, s32 mode, u32 views);
@@ -31,7 +24,6 @@ void mat3_scale(const f32 (*src)[3], f32 (*dst)[3], f32 scale);
 void mat3_tilt_x(f32 angle, f32 (*uv)[3]);
 void mat3_turn_z(f32 angle, f32 (*uv)[3]);
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
-void fe_players_draw(s32 player);
 
 #define PANEL_ROWS 22
 #define LIST_ROWS 14
@@ -122,7 +114,7 @@ void fe_players_draw(s32 player)
     u8 settled = 1;
     u32 substate;
     s32 cnt;
-    f32 f2, pitch, scale, height, list_top, count_f;
+    f32 span, pitch, scale, height, list_top, count_f;
     f32 prev_pos[3];
     f32 panel_y_prev;
     f32 step;
@@ -163,11 +155,11 @@ void fe_players_draw(s32 player)
     }
     scale = players_layout.scale;
     pitch = players_layout.pitch;
-    f2 = (f32)(rows_visible[p] - 1);
+    span = (f32)(rows_visible[p] - 1);
     height = players_layout.top - players_layout.bottom;
     count_f = (f32)cnt;
-    if (height < (f2 * pitch) * scale)
-        list_top = players_layout.top - (count_f * height) / f2;
+    if (height < (span * pitch) * scale)
+        list_top = players_layout.top - (count_f * height) / span;
     else
         list_top = players_layout.top - (count_f * pitch) * scale;
 
@@ -361,14 +353,3 @@ void fe_players_draw(s32 player)
         row_slide_speed[p] = 0.0f;
     panel_snap[p] = 0;
 }
-
-static PPRet t_plydraw(const PPArg *a)
-{
-    PPRet r;
-
-    memset(&r, 0, sizeof r);
-    fe_players_draw((s32)a[0].v.i);
-    return r;
-}
-static const PPPortInfo fe_players_draw_port = { "fe_players_draw", 0x80394DD8u, "i", 'v', 32, t_plydraw, 'A' };
-const PPPortInfo *const fe10_plydraw_entries[] = { &fe_players_draw_port, NULL };

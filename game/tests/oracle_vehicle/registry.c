@@ -28,7 +28,6 @@ extern const PPPortInfo pp_info_audio_options_setup;
 extern const PPPortInfo pp_info_car_engine_sound_update;
 extern const PPPortInfo pp_info_car_sound_update;
 extern const PPPortInfo pp_info_update_model;
-extern const PPPortInfo pp_info_attract_slots_setup;
 extern const PPPortInfo pp_info_text_cmd_queue_replay;
 extern const PPPortInfo pp_info_frame_task_submit;
 extern const PPPortInfo pp_info_race_stats_commit_mode2;
@@ -69,7 +68,6 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_car_engine_sound_update,   /* 0x800E0050 */
     &pp_info_car_sound_update,   /* 0x800E05F0 */
     &pp_info_update_model,   /* 0x800E56F8 */
-    &pp_info_attract_slots_setup,   /* 0x800EC190 */
     &pp_info_text_cmd_queue_replay,   /* 0x800ED804 */
     &pp_info_frame_task_submit,   /* 0x800EDACC */
     &pp_info_race_stats_commit_mode2,   /* 0x800F4FEC */
