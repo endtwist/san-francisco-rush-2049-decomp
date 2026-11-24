@@ -176,8 +176,22 @@ class Index(AddressIndex):
                     t = Target(addr, m['name'] if m else n)
                     t.src, t.sym, t.origin, t.includes = f, sym, 'n', dc_thunk.includes_of(text)
                     sig = m['sig'] if m else None
+                    hand = os.path.join(HARN, 'entries', sym + '.c')
+                    if os.path.exists(hand):          # a hand entry: the function's native parameters are not its registry arguments (harness/entries/README)
+                        t.thunk = (open(hand).read(), 'dc_info_' + sym, None, None)
+                        return t
+                    d2 = dc_thunk.find_definition(text, sym + '_at')      # a variant that takes the N64 address (the thunk's own helper: thunk_words.h) runs for the entry
+                    if d2:
+                        sym, d = sym + '_at', d2
+                        t.sym = sym
                     try:
-                        gen = dc_thunk.gen(t.name, addr, sym, d[0], d[1], dc_thunk.sid_names(self.tree), len(sig) if sig is not None else None)
+                        hd = header_directives(f)       # `dc-pre: STATEMENT` runs before the call, `dc-include: "header.h"` names the header it needs (dc_headers.tsv)
+                        pre = '\n'.join(m_.group(1).strip() for m_ in re.finditer(r'dc-pre:\s*([^;\n]*;)', hd))
+                        for m_ in re.finditer(r'dc-include:\s*("[^"]*"|<[^>]*>)', hd):
+                            inc = '#include %s' % m_.group(1).strip()
+                            if inc not in t.includes:
+                                t.includes.append(inc)
+                        gen = dc_thunk.gen(t.name, addr, sym, d[0], d[1], dc_thunk.sid_names(self.tree), len(sig) if sig is not None else None, pre)
                     except dc_thunk.Unsupported as e:
                         raise NoSource('0x%08X (%s): the harness cannot generate the entry of %s (%s): %s' % (addr, t.name, sym, os.path.relpath(f, ROOT), e))
                     t.thunk = gen
@@ -1168,13 +1182,18 @@ def mutate(a, tree, idx, t):
         return None
     files = case_files(a.cases, t.addr, not a.recorded_only)
     if not files:
-        die('%s: no recorded calls to mutate against' % t.name, 1)
+        print('FAIL  %s: no recorded calls to mutate against; nothing to mutate' % t.name)
+        return None
     own = own_srcs(tree, t.addr)      # the file of a converted port's registry entry, when the ROM-header search names another file too
     srcs = [os.path.abspath(s) if os.path.isabs(s) else os.path.join(tree, s) for s in a.src] or ([own[0]] if own else [t.src])
     src_path = srcs[0]
     b = Build(a, tree, [t])
-    UNWRAPPED[t.addr] = b.enable_wrap(srcs, case_files(a.cases, t.addr, False), get_index(tree))
-    exe = b.exe(srcs)
+    try:
+        UNWRAPPED[t.addr] = b.enable_wrap(srcs, case_files(a.cases, t.addr, False), get_index(tree))
+        exe = b.exe(srcs)
+    except SystemExit:
+        print('FAIL  %s: the unmutated code does not build (see above); nothing to mutate' % t.name)
+        return None
     rc, out = run_exe(exe, t.addr, files, a)
     skipped = []
     if rc != 0:
@@ -1191,9 +1210,10 @@ def mutate(a, tree, idx, t):
         rc, out = run_exe(exe, t.addr, files, a)
     ncases = int(re.search(r'cases=(\d+)', out).group(1))
     src = open(src_path).read()
-    span = body_span(src, t.name)
+    span = (body_span(src, t.sym) if t.sym else None) or body_span(src, t.name)
     if not span:
-        die('no definition of pp_%s or %s in %s' % (t.name, t.name, src_path), 1)
+        print('FAIL  %s: no definition of pp_%s or %s in %s; nothing to mutate' % (t.name, t.name, t.name, src_path))
+        return None
     i, j = span
     lc = executed_lines(b, srcs, t, files, a)
     cf = (lc or {}).get(os.path.realpath(src_path), {})

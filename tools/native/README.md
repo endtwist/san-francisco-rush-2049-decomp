@@ -105,25 +105,45 @@ addresses: 1079 in the library, 54 in a source dc.py links, 5 thunk-only (`memcm
 functions have a callee that is neither. It runs nothing and compiles only the library. It tells the Test phase which recorded calls the trampolines cannot answer before any
 case runs.
 
-### Entry of the function under test, and the harness without the registry thunks
+### Entry of the function under test (the harness without the registry thunks)
 
-The harness starts the function under test through its registry entry (`PPPortInfo pp_info_<name>`, `fn` = a thunk taking `PPArg`
-arguments). `dc.py` names that entry in one place: `entry_symbol(target)`; `Build.glue()` reads it from there (the `dc_find` table of the
-glue unit). The other `pp_info_*` mentions of dc.py (`info_def`, `Build.info_src`, the `dc-direct` registry scan, the adapter-table scan) find
-entries by their text in the tree; they go with the entries.
+The harness starts the function under test through a registry entry (`PPPortInfo`: name, ROM address, signature, return kind, `rbits`, and `fn`, a function
+taking the recorded `PPArg` arguments; `harness/dc_main.c` reads `g_info->name`, `g_info->rbits` and calls `fn`). The converted functions have no such
+entry any more (the cleanup removed the thunks), so the harness builds one from the function's own C definition. `dc.py` names the entry in one
+place, `entry_symbol(target)`, and `Build.glue()` writes it into the glue unit (the `dc_find` table).
 
-When the integrator deletes the thunks after the Test phase, the harness needs per target exactly this, and `entry_symbol()` is the one
-change:
+For a target in the switched tree (`game/native/native_ser.c` exists) `Index.direct_target()`:
 
-1. the C symbol of the function: the definition in its file (`fn_def()` finds `name`, `nat_name`, `pp_name`; it is the first way a hand-port
-   target is resolved, the registry entry is the second, so a file whose static `PPPortInfo` entry went with the conversion still resolves);
-2. its signature: `tools/coverage/data/functions.csv` (name, address, argument kinds and widths, return kind and `rbits`) and, for a function
-   whose interface was decided by hand, `callee_interfaces.tsv` (`native_interface`);
-3. a generated entry in the glue unit: a function `static PPRet dc_thunk_<name>(const PPArg *a)` that unpacks `a[i]` by the signature and calls
-   the symbol, and a `PPPortInfo` row with the target's name, address, signature, return kind and `rbits` (`harness/dc_main.c` reads
-   `g_info->name` and `g_info->rbits` and calls `fn`).
+1. finds the file by the ROM address (the `ROM: 0xADDR` line of a source header, then the manifest's file) and the C symbol in it: the name of the address
+   (registry manifest, level table, the identifiers after `ROM:`) as it is, `pp_<name>` or `nat_<name>`, a non-static definition. A function renamed by
+   the cleanup is found by its address. A function that has an address-taking variant `<symbol>_at(u32 ...)` (`thunk_words.h`, the helper the old thunk
+   called) runs that variant;
+2. reads the parameters and the return type from the definition (`tools/native/dc_thunk.py`) and checks their number against the registry signature of the
+   original (`runtime/manifest.tsv`);
+3. generates `dc_thunk_<symbol>` and `dc_info_<symbol>` into the glue unit, after the `#include` lines of the function's own file. The arguments are unpacked
+   by the declared parameter types: numbers cast, `T *` to numbers as a native member where there is one or a host copy of the words the recorded call touched
+   (written back element by element when the function changed it; two arguments that overlap share the copy; a pointer into a copy that the function stores
+   in the state maps back to the N64 address), `T *` to a record of the model as the member or element of a global block (`nat_ptr`) or, for a heap record
+   type, the object (`nat_obj_at`), `T **` the same with pointer elements, function pointers through `nat_callback_of`. `harness/dc_thunk.h` is the runtime
+   half; `DC_THUNK_TRACE=1` in the environment prints what each pointer argument became.
 
-Until then a hand-port target whose file defines the function but no longer holds its entry is reported `NOSRC` with that reason.
+What the generator cannot know is given by hand:
+
+- `harness/entries/<symbol>.c` -- a whole entry (`harness/entries/README`): a native function whose parameters are not the registry arguments (a profile chain
+  the original read from the state, vectors the original had as addresses). `player_coin_count` and `steady_move_cam` have one.
+- `dc_headers.tsv`: `dc-pre: STATEMENT;` runs before the call (`nat_font_attach();`) with `dc-include: "header.h"`, and `dc-objects: NAME, ROOT.MEMBER` makes the
+  heap objects behind pointers of the global state the function reads through typed pointers (`road_graph.branches`, `route_pts`): the import leaves tokens,
+  and `harness/state_native.c` `dc_native_prepare` calls `nat_obj_at` for the ones named whose word the recorded call touched. Not done for every pointer: a function that
+  makes its objects itself sees the spans of the objects made here overlap its own.
+- a function the generator cannot unpack (a record by value, `...`, three pointer levels) or whose parameter count differs from the registry signature is `NOSRC`
+  with that reason.
+
+A target whose file still holds a registry entry (`PPPortInfo` row, the adapter lanes `render_adapters.c`, `audio_adapters.c`) is started through it as before,
+and the reference tree (`--perturb`, `record_calls`) is not switched: it has its registry entries and runs as before.
+
+The reference runner: the merge base has its own `tools/playable/run`, `run.c`, `tools/sbs` and `Rush2049-Mac/Sources/GameCoreBridge` (they name the files and headers of
+that tree); `dc.py ref_tree()` exports the tree and builds a stand-in root (`gram.base_tools` / `gram.export_from_rev`: this checkout's `tools/` with those
+paths taken from the reference revision), and `record_calls.py` builds the runner with the stand-in root's `run`.
 
 ## The native state module (`harness/dc_iface.h`)
 

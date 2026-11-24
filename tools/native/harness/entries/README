@@ -1,0 +1,12 @@
+Hand entries of the differential harness.
+
+tools/native/dc_thunk.py generates the entry of a native function from its C definition (the arguments unpacked by the declared parameter types). A
+function whose native parameters are not the registry arguments of the original cannot be generated: it takes a value the original read from the state
+(a profile chain, an object made from several words), or a vector as an array where the original had an address. Such a function gets a file here:
+
+    <C symbol>.c      defines   static PPRet dc_thunk_<symbol>(const PPArg *a)   and   const PPPortInfo dc_info_<symbol> = { name, ROM address,
+                      registry signature, return kind, rbits, dc_thunk_<symbol>, 'g' };
+
+dc.py puts the file into the glue unit, after the #include lines of the function's own source file and dc_thunk.h (the helpers of the generated entries:
+dc_want / dc_commit / dc_get / dc_end, dc_arg_struct, dc_ret_ptr), and uses its entry instead of generating one. The marshalling is the file's own:
+nat_ptr, nat_obj_at, nt_rd* / nt_wr* of native/nat_thunk.h, the profile views of native/nat_profile_view.h.

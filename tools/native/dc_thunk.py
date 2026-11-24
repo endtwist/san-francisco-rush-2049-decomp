@@ -149,7 +149,7 @@ def _count(dims, default, rows_default=None):
     return n
 
 
-def gen(name, addr, sym, ret, params_text, sids, sig_len=None):
+def gen(name, addr, sym, ret, params_text, sids, sig_len=None, pre_stmts=''):
     """-> (source of the thunk and its PPPortInfo, info symbol, signature string, return kind). Raises Unsupported."""
     params = [] if params_text.strip() in ('', 'void') else [parse_param(p) for p in split_top(params_text)]
     if sig_len is not None and sig_len != len(params):
@@ -232,7 +232,7 @@ def gen(name, addr, sym, ret, params_text, sids, sig_len=None):
         raise Unsupported('return type %s' % ret)
     isym = 'dc_info_' + sym
     src = ('%s %s(%s);\n' % (ret, sym, params_text.strip() or 'void') +
-           'static PPRet dc_thunk_%s(const PPArg *a)\n{\n    PPRet r;\n    memset(&r, 0, sizeof r);\n    (void)a;\n    dc_begin();\n%s%s    dc_end();\n    return r;\n}\n' % (sym, prelude, body) +
+           'static PPRet dc_thunk_%s(const PPArg *a)\n{\n    PPRet r;\n    memset(&r, 0, sizeof r);\n    (void)a;\n    dc_begin();\n%s%s%s    dc_end();\n    return r;\n}\n' % (sym, ''.join('    %s\n' % l for l in pre_stmts.splitlines()), prelude, body) +
            'const PPPortInfo %s = { "%s", 0x%08Xu, "%s", \'%s\', %d, dc_thunk_%s, \'g\' };\n' % (isym, name, addr, sigs, rk, rbits, sym))
     return src, isym, sigs, rk
 
