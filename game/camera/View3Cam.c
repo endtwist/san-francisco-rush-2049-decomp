@@ -15,10 +15,6 @@
  * ROM: 0x8008B474  vector_copy_scale
  * ROM: 0x800CFDEC  interpolate
  * ROM: 0x800E8CB8  car_matrix_frame_scale
- * Native: the car is the view's car record (CarData); the per-view tables are arrays of four (a view index outside them faults); the
- * wheel contacts and their average are the arrays wheel_contact_count / wheel_contact_avg. The ROM float constants the function reads
- * (the speed-to-offset factor 0.0025, the blend limits 0.8 / 0.6 / 0.2, the timer rates 0.9 / 0.1, the length floors 0.1 / 0.001 and the up
- * vector 0, 1, 0) are compiled in. The helpers are the converted functions, called directly.
  *
  * dc-const: 801244EC=3B23D70A,801244F0=3F19999A,801244F4=3F4CCCCD,801244F8=3E4CCCCD,801244FC=3F666666,80124500=3DCCCCCD,80124504=3DCCCCCD,80124508=3DCCCCCD,8012450C=3DCCCCCD,80124510=3DCCCCCD,80124514=3A83126F,801141BC=00000000,801141C0=3F800000,801141C4=00000000   (the rodata words compiled in)
  * dc-vary: 8015282C=42C80000,80152830=00000000,80152834=00000000; 8015282C=41F00000,80152830=00000000,80152834=00000000; 80152680=3F000000,801525F8=03000000; 80152680=3F800000,801525F8=03000000; 80152680=3FC00000,801525F8=03000000   (car 0 with a velocity of exactly 100 and exactly 30, and wheel averages at the 0.5 / 1.0 / 1.5 thresholds with three wheels down)

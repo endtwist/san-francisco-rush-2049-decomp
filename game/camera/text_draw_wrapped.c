@@ -8,9 +8,6 @@
  * 0xFF for the width and draw calls and restored afterwards, so the string has to be writable.
  *
  * ROM: 0x800BE078 (1084 bytes)
- * Native: the alignment words are justify (horizontal) and justify_v, the letter gap is text.char_gap, the cursor is text.x / text.y; the string is a `u8 *` into a window of
- * the bytes at its N64 address (native/nat_buf.h): the byte before a 16-bit line is set to 0xFF for the width and draw calls and restored, so the window is writable and
- * mapped back to addresses for the callees.
  */
 #include "native/types.h"
 s16 text_wrap_line_count(s16 width, const u8 *string);
