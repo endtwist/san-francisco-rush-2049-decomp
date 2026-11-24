@@ -204,3 +204,4 @@ game/frontend/text_glyphs_emit.c	dc-include: "native/nat_font.h"
 game/frontend/text_glyphs_emit.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
 game/frontend/text_glyphs_emit.c	dc-pre: dc_text_pages_view();   (the glyph page textures: host directory entries)
 game/input/frame_callbacks_run.c	dc-inline: 0x800947F0   (text_pulse_update is a table entry called through a function pointer: no named call to wrap)
+game/physics/PhysicsObjectList_Update.c	dc-inline: 0x800908A0, 0x80090B68, 0x80090FEC, 0x80094888, 0x800C0AC0, 0x8010D680, 0x8010D85C, 0x8010E0FC, 0x8010E4E4, 0x8010E694, 0x8010E828   (the effect-node callbacks are table entries called through a function pointer: no named call to wrap)

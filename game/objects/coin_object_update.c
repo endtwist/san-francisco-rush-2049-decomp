@@ -73,7 +73,7 @@ void pp_coin_object_update(EffectNode *node, s16 update)
     }
     if (walk_disable)
         return;
-    entity = (Target *)node->link;
+    entity = (Target *)nat_obj_at(NAT_SID_Target, nat_map_n64(node->link));   /* the Target view of the pool record the link names */
     coin = entity->data;
     if (entity->flags & 128) {
         coin_free(node, entity, coin);
@@ -129,5 +129,5 @@ void pp_coin_object_update(EffectNode *node, s16 update)
     rate[0] = coin->spin[0] * tick_dt;
     rate[1] = coin->spin[1] * tick_dt;
     rate[2] = coin->spin[2] * tick_dt;
-    (pp_rotateuv)(rate, coin->matrix);
+    pp_rotateuv(rate, coin->matrix);
 }
