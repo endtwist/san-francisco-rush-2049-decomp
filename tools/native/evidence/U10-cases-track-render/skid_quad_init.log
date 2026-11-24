@@ -1,0 +1,7 @@
+== diffcheck skid_quad_init
+PERT  skid_quad_init                     0x800AF8C0  3983 valid variants of 4026 tried, from 168 recorded cases (reference: /private/tmp/native-test-U10-cases-track-render/ref/game)
+NOTE  skid_quad_init: 1344 of 3964 cases fail with the unmutated code and are left out of the mutant runs (see diffcheck skid_quad_init)
+MUT   skid_quad_init                     0x800AF8C0  8/8 killed = 100% (16 executed sites, 0 equivalent, 2620 cases)
+mutation result: /tmp/native-test-U10-cases-track-render/build/mutation.json
+archived skid_quad_init in tools/port/data/mutation/wave1.json
+== exit 0

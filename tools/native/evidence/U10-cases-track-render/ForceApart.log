@@ -1,0 +1,7 @@
+== diffcheck ForceApart
+PERT  ForceApart                         0x800CE1EC  5976 valid variants of 5976 tried, from 249 recorded cases (reference: /private/tmp/native-test-U10-cases-track-render/ref/game)
+MUT   ForceApart                         0x800CE1EC  7/8 killed = 88% (15 executed sites, 0 equivalent, 6177 cases)
+      ' < ' -> ' <= ' line 29: SURVIVED
+mutation result: /tmp/native-test-U10-cases-track-render/build/mutation.json
+archived ForceApart in tools/port/data/mutation/wave1.json
+== exit 0

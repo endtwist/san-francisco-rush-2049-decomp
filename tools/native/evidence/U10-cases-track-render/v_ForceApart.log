@@ -1,0 +1,30 @@
+PERT  ForceApart                         0x800CE1EC  5976 valid variants of 5976 tried, from 249 recorded cases (reference: /private/tmp/native-test-U10-cases-track-render/ref/game)
+PASS  ForceApart                         0x800CE1EC  6177 cases, 48 duplicate recordings skipped
+    CASE 800CE1EC #0 /tmp/native-test-U10-cases-track-render/cases/perturbed/800CE1EC.dcc:0 hash=cb2c066da299d8b4 PASS
+    CASE 800CE1EC #0 /tmp/native-test-U10-cases-track-render/cases/perturbed/800CE1EC.dcc:1 hash=59967a3722102024 PASS
+    CASE 800CE1EC #0 /tmp/native-test-U10-cases-track-render/cases/perturbed/800CE1EC.dcc:2 hash=dc7411f39116de80 PASS
+    CASE 800CE1EC #0 /tmp/native-test-U10-cases-track-render/cases/perturbed/800CE1EC.dcc:3 hash=f9d4e914b2c52273 PASS
+    CASE 800CE1EC #0 /tmp/native-test-U10-cases-track-render/cases/perturbed/800CE1EC.dcc:4 hash=78e002fcdfde1a11 PASS
+    CASE 800CE1EC #0 /tmp/native-test-U10-cases-track-render/cases/perturbed/800CE1EC.dcc:5 hash=3850a68d55e20e29 PASS
+    CASE 800CE1EC #0 /tmp/native-test-U10-cases-track-render/cases/perturbed/800CE1EC.dcc:6 hash=b628a006ec9071d9 PASS
+    CASE 800CE1EC #0 /tmp/native-test-U10-cases-track-render/cases/perturbed/800CE1EC.dcc:7 hash=c597dd64224b7bce PASS
+    CASE 800CE1EC #0 /tmp/native-test-U10-cases-track-render/cases/perturbed/800CE1EC.dcc:8 hash=f2b28f3db57691fc PASS
+    CASE 800CE1EC #0 /tmp/native-test-U10-cases-track-render/cases/perturbed/800CE1EC.dcc:9 hash=4ed7d6d479682408 PASS
+    CASE 800CE1EC #0 /tmp/native-test-U10-cases-track-render/cases/perturbed/800CE1EC.dcc:10 hash=acfa3d0ac619f134 PASS
+    CASE 800CE1EC #0 /tmp/native-test-U10-cases-track-render/cases/perturbed/800CE1EC.dcc:11 hash=6860572bd0bfa1c0 PASS
+    CASE 800CE1EC #0 /tmp/native-test-U10-cases-track-render/cases/perturbed/800CE1EC.dcc:12 hash=4c4a3208ee49d2e5 PASS
+    CASE 800CE1EC #0 /tmp/native-test-U10-cases-track-render/cases/perturbed/800CE1EC.dcc:13 hash=3aedb3de75a374d6 PASS
+    CASE 800CE1EC #0 /tmp/native-test-U10-cases-track-render/cases/perturbed/800CE1EC.dcc:14 hash=4d8040760235e621 PASS
+    CASE 800CE1EC #0 /tmp/native-test-U10-cases-track-render/cases/perturbed/800CE1EC.dcc:15 hash=4a30b70489d1e33b PASS
+    CASE 800CE1EC #0 /tmp/native-test-U10-cases-track-render/cases/perturbed/800CE1EC.dcc:16 hash=b48a89f2db6dc501 PASS
+    CASE 800CE1EC #0 /tmp/native-test-U10-cases-track-render/cases/perturbed/800CE1EC.dcc:17 hash=326e678662627f86 PASS
+    CASE 800CE1EC #0 /tmp/native-test-U10-cases-track-render/cases/perturbed/800CE1EC.dcc:19 hash=6c70568b1f47a94a PASS
+    CASE 800CE1EC #0 /tmp/native-test-U10-cases-track-render/cases/perturbed/800CE1EC.dcc:20 hash=9159bea81456225f PASS
+    CASE 800CE1EC #0 /tmp/native-test-U10-cases-track-render/cases/perturbed/800CE1EC.dcc:21 hash=191a93a2a31dac8b PASS
+    CASE 800CE1EC #0 /tmp/native-test-U10-cases-track-render/cases/perturbed/800CE1EC.dcc:22 hash=9df04ffbed121312 PASS
+    CASE 800CE1EC #0 /tmp/native-test-U10-cases-track-render/cases/perturbed/800CE1EC.dcc:23 hash=bb00cafed011032d PASS
+    CASE 800CE1EC #0 /tmp/native-test-U10-cases-track-render/cases/perturbed/800CE1EC.dcc:24 hash=21c2bdc35ac4a541 PASS
+    CASE 800CE1EC #0 /tmp/native-test-U10-cases-track-render/cases/perturbed/800CE1EC.dcc:25 hash=d82f31e35d022f84 PASS
+    CASE 800CE1EC #0 /tmp/native-test-U10-cases-track-render/cases/perturbed/800CE1EC.dcc:26 hash=48cf1c398ec0f5be PASS
+    CASE 800CE1EC #0 /tmp/native-test-U10-cases-track-render/cases/perturbed/800CE1EC.dcc:27 hash=68fad5663b16e2f9 PASS
+    CASE 800CE1EC #0 /tmp/native-test-U10-cases-track-render/cases/perturbed/800CE1EC.dcc:28 hash=290b6f0f8e8ccf16 PASS

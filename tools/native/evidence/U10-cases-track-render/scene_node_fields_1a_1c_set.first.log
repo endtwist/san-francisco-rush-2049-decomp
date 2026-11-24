@@ -1,0 +1,7 @@
+== diffcheck scene_node_fields_1a_1c_set
+PERT  scene_node_fields_1a_1c_set        0x800A79B8  4758 valid variants of 4792 tried, from 200 recorded cases (reference: /private/tmp/native-test-U10-cases-track-render/ref/game)
+NOTE  scene_node_fields_1a_1c_set: 2008 of 4676 cases fail with the unmutated code and are left out of the mutant runs (see diffcheck scene_node_fields_1a_1c_set)
+MUT   scene_node_fields_1a_1c_set        0x800A79B8  no killable mutant (0 executed sites, 0 equivalent, 2668 cases)
+mutation result: /tmp/native-test-U10-cases-track-render/build/mutation.json
+archived scene_node_fields_1a_1c_set in tools/port/data/mutation/wave1.json
+== exit 0

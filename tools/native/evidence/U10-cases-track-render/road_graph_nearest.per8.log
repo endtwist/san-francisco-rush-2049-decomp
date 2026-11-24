@@ -1,0 +1,10 @@
+== diffcheck road_graph_nearest
+PERT  road_graph_nearest                 0x800B9B64  8404 valid variants of 9041 tried, from 378 recorded cases (reference: /private/tmp/native-test-U10-cases-track-render/ref/game)
+NOTE  road_graph_nearest: 12 of 8377 cases fail with the unmutated code and are left out of the mutant runs (see diffcheck road_graph_nearest)
+MUT   road_graph_nearest                 0x800B9B64  6/8 killed = 75% (29 executed sites, 0 equivalent, 8365 cases)
+      ' < ' -> ' <= ' line 39: SURVIVED
+      ' < ' -> ' <= ' line 41: SURVIVED
+      below the 80% V3 bar
+mutation result: /tmp/native-test-U10-cases-track-render/build/mutation.json
+archived road_graph_nearest in tools/port/data/mutation/wave1.json
+== exit 1

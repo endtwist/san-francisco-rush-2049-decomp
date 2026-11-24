@@ -1,0 +1,7 @@
+== diffcheck path_dist_to_section
+PERT  path_dist_to_section               0x800D2A74  8663 valid variants of 10080 tried, from 420 recorded cases (reference: /private/tmp/native-test-U10-cases-track-render/ref/game)
+NOTE  path_dist_to_section: 1220 of 9060 cases fail with the unmutated code and are left out of the mutant runs (see diffcheck path_dist_to_section)
+MUT   path_dist_to_section               0x800D2A74  8/8 killed = 100% (19 executed sites, 0 equivalent, 7840 cases)
+mutation result: /tmp/native-test-U10-cases-track-render/build/mutation.json
+archived path_dist_to_section in tools/port/data/mutation/wave1.json
+== exit 0
