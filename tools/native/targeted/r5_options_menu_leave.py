@@ -17,6 +17,20 @@ TITLE, BLIT, LIST_MODE, BUILT = 0x80116DA4, 0x80116D98, 0x80116D0C, 0x80116D94
 MODELS, ROOT, COUNT = 0x8012E700, 0x8015B254, 0x80156990
 
 # scene trees: (root, count, [(id, child, sibling)])
+BLIT_OBJ = 0x80301000           # a Blit: render_slot (halfword at +0x34), child pointer (+0x3C)
+POOL, COUNT_B, UI_SPRITES = 0x80149450, 0x80149788, 0x80140BF0
+
+
+def blit_words(slot_in_pool, count, render_slot, with_child=False):
+    w = {BLIT: BLIT_OBJ, COUNT_B: count}
+    for i in range(count):
+        w[POOL + 4 * i] = BLIT_OBJ if i == slot_in_pool else 0x80302000 + 0x100 * i
+    w[BLIT_OBJ + 0x34] = (render_slot & 0xFFFF) << 16 | 0x1234
+    w[BLIT_OBJ + 0x3C] = 0
+    w[UI_SPRITES + 32 * render_slot + 0x1C] = 0x01010101
+    return w
+
+
 TREES = [
     (0, 4, [(0x10, -1, 1), (0x11, -1, 2), (0x12, -1, 3), (0x13, -1, -1)]),
     (0, 6, [(0x10, 1, 3), (0x11, -1, 2), (0x12, -1, -1), (0x13, 4, 5), (0x14, -1, -1), (0x15, -1, -1)]),
@@ -52,5 +66,16 @@ def seeds(D):
                 for i in range(32):
                     words[NODES + 64 * i + 4] = hs.get(i, 0xFFFFFFFF) & 0xFFFFFFFF
                     words[NODES + 64 * i] = (i * 0x01010101) & 0xFFFFFFFF
+                out.append({'args': [], 'words': words})
+    # the screen's blit is set: RemoveBlit (a `dc-direct` callee) takes it out of the blit pool; objects for the pointers (`dc-objects`)
+    for g in (0, 0x7C03FFFE, 1):
+        for slot_in_pool, count in ((0, 1), (1, 2), (2, 3), (0, 3)):
+            for render_slot in (3, 199):
+                n += 1
+                words = {GSTATE: g, TITLE: 0, LIST_MODE: 5, BUILT: 0x01000000}
+                words.update(blit_words(slot_in_pool, count, render_slot))
+                words.update(scene_words(TREES[n % len(TREES)]))
+                for i in range(32):
+                    words[NODES + 64 * i + 4] = 0xFFFFFFFF
                 out.append({'args': [], 'words': words})
     return out

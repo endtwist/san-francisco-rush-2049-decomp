@@ -6,6 +6,11 @@ import r5_u11_lib as L
 TEMPLATE = {'addr': 0x80015A0C, 'sym': b'game/audio/musyx/dataInsertLayer.c', 'ret': 'i', 'sp': 0x8081A000}
 
 LOCK_DEPTH = 0x8002C5DC          # hw_engine_lock.engine_lock_depth held at 1 or more: the irq lock calls make no OS call
+DISABLE_IRQ, ENABLE_IRQ = 0x80014594, 0x800145DC
+
+
+def irq(D):
+    return [D.kid(DISABLE_IRQ), D.kid(ENABLE_IRQ)]
 
 
 def shapes():
@@ -30,5 +35,6 @@ def seeds(D):
             w[LY + 12 * i] = 0
             w[LY + 12 * i + 4] = idv << 16 | (0x4000 + i)
             w[LY + 12 * i + 8] = ((1, 2, 0xFFFF)[(n + i) % 3] if i < len(ids) else 0x0100 + i) << 16 | 0x1111
-        out.append({'args': [arg, (0, 0x80300000, 0x80344440)[n % 3], L.HALVES[n % len(L.HALVES)]], 'words': w})
+        payload = 0
+        out.append({'args': [arg, payload, L.HALVES[n % len(L.HALVES)]], 'words': w, 'kids': irq(D)})
     return out

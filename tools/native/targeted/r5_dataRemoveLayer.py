@@ -6,6 +6,11 @@ import r5_u11_lib as L
 TEMPLATE = {'addr': 0x80015C0C, 'sym': b'game/audio/musyx/dataRemoveLayer.c', 'ret': 'i', 'sp': 0x8081A000}
 
 LOCK_DEPTH = 0x8002C5DC          # hw_engine_lock.engine_lock_depth: held at 1 or more, so the irq lock calls (hwDisableIrq / hwEnableIrq) make no OS call
+DISABLE_IRQ, ENABLE_IRQ = 0x80014594, 0x800145DC
+
+
+def irq(D):
+    return [D.kid(DISABLE_IRQ), D.kid(ENABLE_IRQ)]
 
 
 def table_cases(rnd, ids_pool):
@@ -31,5 +36,5 @@ def seeds(D):
             w[LY + 12 * i] = 0
             w[LY + 12 * i + 4] = idv << 16 | (0x4000 + i)
             w[LY + 12 * i + 8] = refs << 16 | 0x1111
-        out.append({'args': [arg], 'words': w})
+        out.append({'args': [arg], 'words': w, 'kids': irq(D)})
     return out

@@ -19,25 +19,18 @@
   "via": "native-diffcheck"
  },
  "audio_options_boxes_create_once": {
-  "code_lines": 19,
-  "equivalent": 2,
-  "executed_lines": 19,
-  "killed": 6,
-  "log": [
-   "' + ' -> ' - ' line 58: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 54: killed",
-   "' * ' -> ' + ' line 56: killed",
-   "' * ' -> ' + ' line 58: killed",
-   "' * ' -> ' + ' line 54: killed",
-   "' + ' -> ' - ' line 56: killed",
-   "' - ' -> ' + ' line 58: killed",
-   "' + ' -> ' - ' line 54: EQUIVALENT (identical object)"
-  ],
-  "mutants": 6,
-  "sites_executed": 21,
-  "sites_total": 21,
+  "cases": 854,
+  "code_lines": 15,
+  "equivalent": 0,
+  "executed_lines": 7,
+  "killed": 0,
+  "log": [],
+  "mutants": 0,
+  "sites_executed": 0,
+  "sites_total": 9,
   "src": "game/hud/audio_options_boxes_create_once.c",
-  "src_sha": "ae49e6fbd5252ac3ad0eeead851ff20e5bf74ca353104da6912f46cc8040628a"
+  "src_sha": "794779df7ec2532dac3af29aa4592f70dddd9f25deb9e54cbe691d46a19f93bc",
+  "via": "native-diffcheck"
  },
  "audio_options_layout_measure": {
   "cases": 2,

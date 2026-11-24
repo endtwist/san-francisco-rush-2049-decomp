@@ -10,5 +10,6 @@ def seeds(D):
     out = []
     for cnt in range(7):
         for depth in (1, 3):
-            out.append({'args': [0], 'words': {SAMPLE_COUNT: cnt, 0x8002C5DC: depth}})
+            kids = [D.kid(0x80014594), D.kid(0x800145DC)] if cnt > 0 else []        # hwDisableIrq / hwEnableIrq (registry calls of the reference; the native callees run for real)
+            out.append({'args': [0], 'words': {SAMPLE_COUNT: cnt, 0x8002C5DC: depth}, 'kids': kids})
     return out

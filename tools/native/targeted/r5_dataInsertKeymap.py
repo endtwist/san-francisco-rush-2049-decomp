@@ -6,6 +6,11 @@ import r5_u11_lib as L
 TEMPLATE = {'addr': 0x80015720, 'sym': b'game/audio/musyx/dataInsertKeymap.c', 'ret': 'i', 'sp': 0x8081A000}
 
 LOCK_DEPTH = 0x8002C5DC          # hw_engine_lock.engine_lock_depth held at 1 or more: the irq lock calls make no OS call
+DISABLE_IRQ, ENABLE_IRQ = 0x80014594, 0x800145DC
+
+
+def irq(D):
+    return [D.kid(DISABLE_IRQ), D.kid(ENABLE_IRQ)]
 
 
 def shapes():
@@ -29,5 +34,6 @@ def seeds(D):
             idv = ids[i] if i < len(ids) else 0x7700 + i
             w[K + 8 * i] = 0
             w[K + 8 * i + 4] = idv << 16 | ((1, 2, 0xFFFF)[(n + i) % 3] if i < len(ids) else 0x0100 + i)
-        out.append({'args': [arg, (0, 0x80300000, 0x80344440)[n % 3]], 'words': w})
+        payload = 0        # a non-null payload address is stored into the table as a pointer: the harness cannot map the argument's host copy back (nat_map_n64: pointer is no native object), 87 of 157 seeds crashed that way
+        out.append({'args': [arg, payload], 'words': w, 'kids': irq(D)})
     return out

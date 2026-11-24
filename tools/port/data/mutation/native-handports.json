@@ -294,6 +294,20 @@
   "src_sha": "9858b639bcb4f0ba911ebd68a59ad51ed83cc47065743c357d12f6e3bfac8805",
   "via": "native-diffcheck"
  },
+ "exit_game_hook": {
+  "cases": 1,
+  "code_lines": 1,
+  "equivalent": 0,
+  "executed_lines": 1,
+  "killed": 0,
+  "log": [],
+  "mutants": 0,
+  "sites_executed": 0,
+  "sites_total": 0,
+  "src": "game/frontend/exit_game_hook.c",
+  "src_sha": "d45af70cfa4c7e5cae5260a7e780df43c9d4b2d0382f21ca03061e02dbd3a1d3",
+  "via": "native-diffcheck"
+ },
  "fe_car_slots_reset": {
   "cases": 2,
   "code_lines": 9,
@@ -336,6 +350,20 @@
   "sites_total": 60,
   "src": "game/runtime/shims/gen/guLookAtF.c",
   "src_sha": "25dca005be2cd047660545876ccb0dd12b706dc3b87f35ff1408d01ffe66f31b",
+  "via": "native-diffcheck"
+ },
+ "hwGlobalActivity": {
+  "cases": 1,
+  "code_lines": 2,
+  "equivalent": 0,
+  "executed_lines": 2,
+  "killed": 0,
+  "log": [],
+  "mutants": 0,
+  "sites_executed": 0,
+  "sites_total": 0,
+  "src": "game/audio/musyx/hwGlobalActivity.c",
+  "src_sha": "7963fe0c7ce5046766e0dfa5edfd01e3abac484c7fdc5eb2dfe985611222c35f",
   "via": "native-diffcheck"
  },
  "pak_dirty_mark": {

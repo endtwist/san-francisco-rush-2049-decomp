@@ -7,6 +7,7 @@ import r5_u11_lib as L
 TEMPLATE = {'addr': 0x80014140, 'sym': b'game/audio/musyx/hw_frame_callback_remove.c', 'ret': 'v', 'sp': 0x8081A000}
 DRAIN, COUNT = 0x80038362, 0x80038292
 CB = 0x8011EAA8
+REMOVE_FN = 0x8003800C          # hw.frame_callback_remove_fn: the ROM address of audio_frame_callback_clear, which the original calls through it
 
 
 def seeds(D):
@@ -14,7 +15,7 @@ def seeds(D):
     for cnt in (0, 0x8000, 0x8001, 0xC000, 0xFFFE, 0xFFFF):
         for drain in (0, 1, 5, 0x7FFF, 0x8000, 0xFFFF):
             for cb in (0, 0x80013DEC, 0x12345678, 0xFFFFFFFF):
-                w = {CB: cb}
+                w = {CB: cb, REMOVE_FN: 0x8010FC70}
                 L.put(w, COUNT, 2, cnt)
                 L.put(w, DRAIN, 2, drain)
                 out.append({'args': [], 'words': w})

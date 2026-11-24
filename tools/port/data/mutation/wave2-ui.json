@@ -270,25 +270,25 @@
   "via": "native-diffcheck"
  },
  "mainui_ncols_update": {
-  "code_lines": 30,
+  "cases": 4030,
+  "code_lines": 14,
   "equivalent": 0,
-  "executed_lines": 30,
-  "killed": 7,
+  "executed_lines": 14,
+  "killed": 5,
   "log": [
-   "' == ' -> ' != ' line 29: killed",
-   "' < ' -> ' <= ' line 38: SURVIVED",
-   "' + ' -> ' - ' line 20: killed",
-   "' < ' -> ' <= ' line 26: killed",
-   "' - ' -> ' + ' line 24: killed",
-   "'pp_ld_s16(' -> 'pp_ld_u16(' line 38: killed",
-   "'pp_ld_s16(' -> 'pp_ld_u16(' line 20: killed",
-   "' * ' -> ' + ' line 20: killed"
+   "' - ' -> ' + ' line 26: killed",
+   "' < ' -> ' <= ' line 31: SURVIVED",
+   "' - ' -> ' + ' line 19: killed",
+   "' < ' -> ' <= ' line 27: killed",
+   "' != ' -> ' == ' line 28: killed",
+   "' * ' -> ' + ' line 19: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 9,
-  "sites_total": 9,
+  "mutants": 6,
+  "sites_executed": 6,
+  "sites_total": 6,
   "src": "game/ai/mainui_ncols_update.c",
-  "src_sha": "39dbf82cd5aa56553c1684ec5c23c2944dbf02b0e3d2869d7d72691398611788"
+  "src_sha": "5bfeb138c26c13a48cc9eeaf2321d4493cadd26abd39e15bd473c0c7f3b7f8d9",
+  "via": "native-diffcheck"
  },
  "options_hud_list_draw": {
   "cases": 105,

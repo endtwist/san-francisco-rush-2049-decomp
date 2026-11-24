@@ -1,5 +1,5 @@
 """Seeds for hw_voices_free (0x8001144C), which no recorded session calls: the function frees four heap blocks, whose payload addresses the hardware layer holds in the words hw.sfd_buffer0 (0x800382D8),
-hw.sfd_buffer1 (0x800382DC), the voice heap block word (0x80038300; the native code keeps it in its own global hw_voice_heap_block, which `dc-pre` sets to 0x80300080, the payload of block 0 in every seed) and hw.work_buffer (0x800382E4), in that order, through the free hook (the word hw.free_fn at 0x8003801C, which holds the ROM address
+hw.sfd_buffer1 (0x800382DC), the voice heap block word (0x80038298; the native code keeps it in its own global hw_voice_heap_block, which `dc-pre` sets to 0x80300080, the payload of block 0 in every seed) and hw.work_buffer (0x800382E4), in that order, through the free hook (the word hw.free_fn at 0x8003801C, which holds the ROM address
 of heap_free_locked_tail, 0x8010FCC0: a `dc-direct` callee, its own diffcheck; both sides run it, under the heap lock whose receive and send are the registry calls of the declared log).
 The seeds build a heap (header at 0x80300000, 32-byte block headers, the layout of r5_heap_block_resize.py) whose blocks include the four, in every order and neighbourhood that merges a freed block with
 a free block before, after, both, or neither (the freed blocks next to each other in the order they are freed and in reverse, with used and free blocks between, the first and the last block of the heap).
@@ -8,7 +8,7 @@ import r5_heap_block_resize as H
 
 TEMPLATE = {'addr': 0x8001144C, 'sym': b'game/audio/musyx/hw_voices_free.c', 'ret': 'v', 'sp': 0x8081A000}
 SFD0, SFD1, WORK, FREE_FN = 0x800382D8, 0x800382DC, 0x800382E4, 0x8003801C
-VOICE_BLOCK = 0x80038300
+VOICE_BLOCK = 0x80038298
 TAIL = 0x8010FCC0
 RECV, SEND, LOCK = H.RECV, H.SEND, H.LOCK
 
