@@ -1263,7 +1263,7 @@ def mutate(a, tree, idx, t):
         rc, out = run_exe(exe, t.addr, files, a)
     ncases = int(re.search(r'cases=(\d+)', out).group(1))
     src = open(src_path).read()
-    span = (body_span(src, t.sym) if t.sym else None) or body_span(src, t.name)
+    span = (body_span(src, t.sym) if t.sym else None) or body_span(src, t.name) or body_span(src, 'nat_' + t.name.lstrip('_'))    # a registry thunk's native routine: nat_<name>, leading underscores dropped
     if not span:
         print('FAIL  %s: no definition of pp_%s or %s in %s; nothing to mutate' % (t.name, t.name, t.name, src_path))
         return None

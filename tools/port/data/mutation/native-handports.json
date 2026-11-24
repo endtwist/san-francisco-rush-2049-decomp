@@ -338,6 +338,103 @@
   "src_sha": "25dca005be2cd047660545876ccb0dd12b706dc3b87f35ff1408d01ffe66f31b",
   "via": "native-diffcheck"
  },
+ "memchr": {
+  "cases": 2851,
+  "cases_left_out": 55,
+  "code_lines": 10,
+  "equivalent": 0,
+  "executed_lines": 10,
+  "killed": 2,
+  "log": [
+   "' < ' -> ' <= ' line 39: killed",
+   "' == ' -> ' != ' line 42: killed"
+  ],
+  "mutants": 2,
+  "sites_executed": 2,
+  "sites_total": 2,
+  "src": "game/native/nat_libc.c",
+  "src_sha": "933dc17d1018e0d7cb37e5534125ec5fcc76cde6ca5588c012ec0f2558451fee",
+  "via": "native-diffcheck"
+ },
+ "memcpy": {
+  "cases": 2746,
+  "cases_left_out": 22,
+  "code_lines": 11,
+  "equivalent": 0,
+  "executed_lines": 11,
+  "killed": 1,
+  "log": [
+   "' > ' -> ' >= ' line 14: killed"
+  ],
+  "mutants": 1,
+  "sites_executed": 1,
+  "sites_total": 1,
+  "src": "game/native/nat_libc.c",
+  "src_sha": "933dc17d1018e0d7cb37e5534125ec5fcc76cde6ca5588c012ec0f2558451fee",
+  "via": "native-diffcheck"
+ },
+ "memset": {
+  "cases": 2949,
+  "cases_left_out": 15,
+  "code_lines": 5,
+  "equivalent": 0,
+  "executed_lines": 5,
+  "killed": 1,
+  "log": [
+   "' > ' -> ' >= ' line 29: killed"
+  ],
+  "mutants": 1,
+  "sites_executed": 1,
+  "sites_total": 1,
+  "src": "game/native/nat_libc.c",
+  "src_sha": "933dc17d1018e0d7cb37e5534125ec5fcc76cde6ca5588c012ec0f2558451fee",
+  "via": "native-diffcheck"
+ },
+ "osGetThreadId": {
+  "cases": 1574,
+  "cases_left_out": 71,
+  "code_lines": 3,
+  "equivalent": 0,
+  "executed_lines": 0,
+  "killed": 0,
+  "log": [],
+  "mutants": 0,
+  "sites_executed": 0,
+  "sites_total": 0,
+  "src": "game/native/nat_platform.c",
+  "src_sha": "e5443e9b123017a0cdf1396cb808aafa49a3d3baea46700e5e55a5b76e831ca2",
+  "via": "native-diffcheck"
+ },
+ "osScAddClient": {
+  "cases": 1,
+  "cases_left_out": 2298,
+  "code_lines": 4,
+  "equivalent": 0,
+  "executed_lines": 4,
+  "killed": 0,
+  "log": [],
+  "mutants": 0,
+  "sites_executed": 0,
+  "sites_total": 0,
+  "src": "game/boot/boot_sched.c",
+  "src_sha": "f233616c313d3d7a5b7497f8ed941845da3306e23cf449b126a4cbc00b879469",
+  "via": "native-diffcheck"
+ },
+ "osSetEventMesg": {
+  "cases": 2148,
+  "cases_left_out": 358,
+  "code_lines": 4,
+  "equivalent": 0,
+  "executed_lines": 0,
+  "killed": 0,
+  "log": [],
+  "mutants": 0,
+  "sites_executed": 0,
+  "sites_total": 1,
+  "src": "game/native/nat_platform.c",
+  "src_sha": "e5443e9b123017a0cdf1396cb808aafa49a3d3baea46700e5e55a5b76e831ca2",
+  "via": "native-diffcheck"
+ },
  "pak_dirty_mark": {
   "cases": 43,
   "code_lines": 18,
@@ -731,6 +828,24 @@
   "sites_total": 13,
   "src": "game/physics/pa_phase_a.c",
   "src_sha": "72ce8fd6136a3c6dee39b9f036815033ad9832ae9789f5badeacf125a97e75c4",
+  "via": "native-diffcheck"
+ },
+ "strlen": {
+  "cases": 2902,
+  "cases_left_out": 7,
+  "code_lines": 5,
+  "equivalent": 0,
+  "executed_lines": 5,
+  "killed": 1,
+  "log": [
+   "' - ' -> ' + ' line 56: does not compile",
+   "' != ' -> ' == ' line 54: killed"
+  ],
+  "mutants": 1,
+  "sites_executed": 2,
+  "sites_total": 2,
+  "src": "game/native/nat_libc.c",
+  "src_sha": "933dc17d1018e0d7cb37e5534125ec5fcc76cde6ca5588c012ec0f2558451fee",
   "via": "native-diffcheck"
  },
  "sync_maxpath_to_checkpoint": {
