@@ -591,7 +591,7 @@ static inline void nat_scene_close(NatScene *s)
     free(s->snapshot);
 }
 
-/* The cursor word of a call: the renderer's own (gfxp, the state word at 0x801497C8) or a word of the caller's frame, as a pointer to a GfxCmd pointer. */
+/* The cursor word of a call: the renderer's own (gfxp, the state word) or a word of the caller's frame, as a pointer to a GfxCmd pointer. */
 static inline GfxCmd **nat_scene_cursor(u32 word, GfxCmd **local)
 {
     if (word == 0x801497C8u)

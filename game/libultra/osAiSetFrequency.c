@@ -2,7 +2,7 @@
  * osAiSetFrequency — libultra osAiSetFrequency, programs the audio interface sample rate.
  *
  * Computes dacRate = round(osViClock / frequency) (single precision, the unsigned
- * frequency converted through float; osViClock is the word at 0x8002C368) and returns -1
+ * frequency converted through float; osViClock is the word) and returns -1
  * without writing anything when dacRate is below 0x84. Otherwise bitRate is dacRate / 66
  * capped at 16; AI_DACRATE (0xA4500010) is set to dacRate - 1 and AI_BITRATE
  * (0xA4500014) to bitRate - 1, and it returns osViClock / dacRate, the actual rate.

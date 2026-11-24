@@ -3,9 +3,9 @@
  *
  * Overlay (image A) functions, hand-ported from the ROM in boot reach order. They supersede
  * the front-end lane's register-level versions (frontend/fe_mode_select.c, fe_t3_gen.c),
- * which the boot run does not use. fe_mode_enabled (0x80399394) tests whether mode `item`
- * is enabled; fe_mode_setup (0x803998C0) builds the screen; fe_mode_animate (0x803993EC)
- * animates the rows each frame; fe_mode_screen (0x80399D10) runs the state.
+ * which the boot run does not use. fe_mode_enabled tests whether mode `item`
+ * is enabled; fe_mode_setup builds the screen; fe_mode_animate
+ * animates the rows each frame; fe_mode_screen runs the state.
  *
  * Native: the overlay data is the model's. mode_records holds the 13 records (the seven modes SINGLE RACE,
  * PRACTICE, GHOST RACE, CIRCUIT, STUNT, OBSTACLE, BATTLE; record 7 the spinning selection bar; records 8 to 12
@@ -62,7 +62,7 @@ void pp_menu_input_sound_play(s32 arg0);
 void pp_menu_input_sound_updown(s32 arg0);
 s8 pp_pak_present_get(s32 port);
 
-/* the ROM's 3x3 identity at 0x8011418C (the matrix every row starts from) */
+/* the ROM's 3x3 identity (the matrix every row starts from) */
 static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };
 
 typedef f32 (*Mat3)[3];
@@ -272,7 +272,7 @@ void fe_mode_animate(void)
     mode_select_anim.mode_select_snap = 0;
 }
 
-/* the three identical exit sequences of 0x80399D10: the mode objects released (scene_node_release_one of each
+/* the three identical exit sequences: the mode objects released (scene_node_release_one of each
  * handle, then -1), not set up, the screen's sound stopped, the frame quads freed, the screen's set-up flag cleared */
 static void mode_exit(void)
 {

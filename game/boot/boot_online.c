@@ -682,7 +682,7 @@ static void draw_rows(void)
         OnlineRec *r = REC(R_ROW + i);
         f32 ang = r->angle;
         if (!g_rowon[i] || g_rowa[i] == 0) continue;
-        if (ang > 0.698f && ang < 2.444f) continue;            /* mid-flip: no text (0x8010A8D0) */
+        if (ang > 0.698f && ang < 2.444f) continue;            /* mid-flip: no text */
         fade((f32)g_rowa[i]);
         depth(32384.0f);
         text_shadow.shadow_color_a = text_defaults.menu_shadow_a;

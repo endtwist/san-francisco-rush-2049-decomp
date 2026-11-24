@@ -1,6 +1,6 @@
 /*
- * nat_vsprintf.c -- the C library's vsprintf of the boot segment (ROM 0x80002CD0, BSD vsprintf) with its float helpers __ecvt_internal
- * (0x80003C3C, the digits of %e %f %g), __round_helper (0x80004674, decimal rounding) and the exponent writer (0x80004878), on native
+ * nat_vsprintf.c -- the C library's vsprintf of the boot segment (BSD vsprintf) with its float helpers __ecvt_internal
+ * (the digits of %e %f %g), __round_helper (decimal rounding) and the exponent writer, on native
  * arguments (native/nat_vsprintf.h).
  *
  * The output, the format, the digit buffer, the sign byte and the exponent are byte pointers; the buffer, sign byte and padding blocks of the

@@ -19,7 +19,7 @@
  *                    guPerspective 0x80008E50 (guPerspectiveF 0x80008C20), guLookAtF 0x80008EB0
  *   nat_vsprintf, nat_sprintf   vsprintf 0x80002CD0 / sprintf 0x80004990 (native/nat_vsprintf.h)
  *
- * bzero (0x80008590) is nat_bzero of nat_host.h. The earlier names nat_rom_sinf / nat_rom_cosf stay as the same functions.
+ * bzero is nat_bzero of nat_host.h. The earlier names nat_rom_sinf / nat_rom_cosf stay as the same functions.
  */
 #ifndef NAT_LIB_H
 #define NAT_LIB_H

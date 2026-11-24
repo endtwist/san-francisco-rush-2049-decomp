@@ -36,7 +36,7 @@ typedef void (*NatPakNoteFn)(void *handle);                                   /*
     X(NAT_AF_SND_AUDIO_FRAME, 0x80013DECu, snd_audio_frame)
 #define NAT_ALLOC_TARGETS(X) \
     X(NAT_AL_RESOURCE_ALLOC_INIT, 0x8010FC80u, resource_alloc_init)
-#define NAT_SHAPE_TARGETS(X) /* index = ObjectModel.kind (0..5) = the word index of the table at 0x80117518 */ \
+#define NAT_SHAPE_TARGETS(X) /* index = ObjectModel.kind (0..5) = the word index of the table */ \
     X(NAT_SH_CAR_PROXIMITY_TEST, 0x8010C6C8u, car_proximity_test) \
     X(NAT_SH_OVERLAP_TARGET, 0x8010C448u, OverlapTarget) \
     X(NAT_SH_TARGET_OVERLAP_LOW, 0x8010C588u, target_overlap_low) \

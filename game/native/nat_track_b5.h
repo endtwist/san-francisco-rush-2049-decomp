@@ -1,6 +1,6 @@
 /*
  * nat_track_b5.h -- typed views of the road and collision data that conversion batch B5 (round 2) reads, and the thunk gathers for
- * them. Same idea as nat_track_b6.h: the road resource (the block the header word at 0x801526DC names) is loader-owned data with no
+ * them. Same idea as nat_track_b6.h: the road resource (the block the header word names) is loader-owned data with no
  * typed members in the model; a converted function takes it as typed pointers and the registry thunk gathers the run from the
  * state for the recorded call (explicit big-endian decode). Game code never uses the gathers.
  */

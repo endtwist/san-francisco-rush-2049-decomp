@@ -68,15 +68,15 @@ struct HuftEntry {
 };
 
 typedef struct Inflater {
-    const u8 *in;               /* next input byte (0x800354B0) */
-    const u8 *in_end;           /* end of the input (0x800354B4) */
+    const u8 *in;               /* next input byte */
+    const u8 *in_end;           /* end of the input */
     u32 overrun_words;          /* zero words read past the end of the input */
     u8 *out_start;
-    u8 *out;                    /* next output byte (0x800354B8) */
+    u8 *out;                    /* next output byte */
     u8 *out_end;
     u32 bit_buffer;             /* 0x800354BC */
     u32 bit_count;              /* 0x800354C0 */
-    u32 pool_used;              /* entries of the pool in use (0x800354C8) */
+    u32 pool_used;              /* entries of the pool in use */
     HuftEntry pool[INFLATE_POOL_ENTRIES];
 } Inflater;
 
@@ -124,7 +124,7 @@ static HuftEntry *pool_alloc(Inflater *s, u32 n)
 }
 
 /* the 16 input bits of one NEEDBITS step: two input bytes (low byte first) while the input lasts, else the refill of the
- * ROM (0x800066D4: the next input window): here zero */
+ * ROM (the next input window): here zero */
 static u32 next_word(Inflater *s)
 {
     u32 word;

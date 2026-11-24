@@ -2,9 +2,9 @@
  * boot_menu — the front-end main menu (front-end state 0x10): set-up, animation and drawing.
  *
  * Overlay (image A) functions, hand-ported from the ROM in boot reach order: fe_menu_enter (0x8038FFD8, the first
- * pass of fe_menu_screen), fe_menu_update (0x8038F79C, per frame), fe_marker_follow (the
- * easing of the two moving markers), fe_menu_draw_3d (0x803ADDA8, the 3D menu's text layer),
- * fe_menu_draw (0x803AE1C0, the UI element's draw callback) (title_pos_calc, native, is in title_pos_calc.c).
+ * pass of fe_menu_screen), fe_menu_update (per frame), fe_marker_follow (the
+ * easing of the two moving markers), fe_menu_draw_3d (the 3D menu's text layer),
+ * fe_menu_draw (the UI element's draw callback) (title_pos_calc, native, is in title_pos_calc.c).
  *
  * Native: the overlay data is the model's. menu_rows holds the 18 row records (ten menu rows, the player-count
  * marker row, four scenery text rows, the spinning selection bar, the player-count digits marker): the string id,
@@ -68,7 +68,7 @@ void pp_text_shadow_set(u32 first, u32 second);
 s16 pp_text_line_height(void);
 s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
 
-/* the ROM's 3x3 identity at 0x8011418C (the transform every row starts from) */
+/* the ROM's 3x3 identity (the transform every row starts from) */
 static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };
 
 typedef f32 (*Mat3)[3];
@@ -97,7 +97,7 @@ static void bind_text(const MenuRow *row, const u8 *name)
     pp_scene_node_tex_set((s16)row->handle, (NlTexture *)entry, -1);
 }
 
-/* 0x8038FFD8 (main menu enter, first pass of 0x80390418 while the menu is not ready). Speed set-up as the menu
+/* 0x8038FFD8 (main menu enter, first pass while the menu is not ready). Speed set-up as the menu
  * handler (non-race sub-mode < 13: speed_mode0_wrapper (music volume / 10, the blend constant),
  * sync_entry_register (6, 1)), then the frame quads; the 18 row records whose object handle is -1 get an
  * identity transform, their string object (the record of the row's name, then its scene object, with flag

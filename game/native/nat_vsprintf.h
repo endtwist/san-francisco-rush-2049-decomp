@@ -1,5 +1,5 @@
 /*
- * nat_vsprintf.h -- the C library's vsprintf (ROM 0x80002CD0, the BSD formatter of the boot segment) and sprintf (0x80004990) on native
+ * nat_vsprintf.h -- the C library's vsprintf (the BSD formatter of the boot segment) and sprintf on native
  * arguments, with its float helpers (nat_vsprintf.c). The digits of %e %f %g come from the ROM's own routines, never the host's printf.
  *
  *   nat_vsprintf(out, fmt, ap)   formats `fmt` into `out` (the buffer is as large as the text) and returns the length. The arguments are what

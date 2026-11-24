@@ -1,7 +1,7 @@
 /*
  * nat_text.h -- the text command queue flag of the converted text functions.
  *
- * The queue is active when the byte at 0x8011474C is not 0 (text_style_reset clears it, text_draw_string sets it on first use). The model has a float word there
+ * The queue is active when the byte is not 0 (text_style_reset clears it, text_draw_string sets it on first use). The model has a float word there
  * (text_queue_on[0], the generator saw no byte access); the flag is the top byte of its big-endian word, as text_style_reset clears it.
  */
 #ifndef NAT_TEXT_H

@@ -1,7 +1,7 @@
 /*
  * boot_sched — the game's RCP scheduler.
  *
- * The libultra-style "sched" module at 0x80000450..0x80001350, hand-ported from the ROM,
+ * The libultra-style "sched" module, hand-ported from the ROM,
  * named after the libultra scheduler it follows (osCreateScheduler, __scMain, ...).
  * The scheduler (OSSched, heap_types.spec) is the root `sched`: its two message types, the interrupt and command
  * queues with their slots, the scheduler thread, the client list, the audio and graphics task lists (head and

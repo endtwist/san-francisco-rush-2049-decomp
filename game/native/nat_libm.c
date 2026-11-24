@@ -162,7 +162,7 @@ f32 nat_modff(f32 input, f32 *ip)
     }
 }
 
-/* The ROM's __isinf (0x80002BF0) and __isnan (0x80002C60) clear the exponent of an all-ones-exponent double and compare it with 0.0, so their
+/* The ROM's __isinf and __isnan clear the exponent of an all-ones-exponent double and compare it with 0.0, so their
  * names are swapped relative to their meaning: __isinf is true for a NaN (all-ones exponent, non-zero mantissa), __isnan for +-Inf. */
 static int exponent_all_ones(f64 x, u64 *mantissa)
 {

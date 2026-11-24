@@ -12,7 +12,7 @@
  *                      HUD sprite list input_buffer into the 2D list
  *   end    frame_task_submit  gfx thread on message 2750: text console text_cmd_queue_replay,
  *                      2D-list close ui_dl_end, G_DL(2D) + FULLSYNC + ENDDL,
- *                      OSTask fill at 0x80156BF0 + 128*idx, submit
+ *                      OSTask fill + 128*idx, submit
  * All four (and their callees) are native functions of the production library; this
  * unit only sequences them, as the two ROM threads do, and reports the task. It needs
  * the runtime (pp_rt) at link time and is therefore NOT part of librender.a (which

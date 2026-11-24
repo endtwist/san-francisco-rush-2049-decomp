@@ -6,7 +6,7 @@
  * profile. Native code states that chain as three records with one pointer each and ends in the loader's typed profile
  * (native/loaders/nl_save.h, NlProfile: every field named, host byte order); no offset arithmetic, no byte access.
  *
- *     ProfileOwner   the slot the game code holds (players[i].handle, the slot table at 0x80146150)   .object
+ *     ProfileOwner   the slot the game code holds (players[i].handle, the slot table)   .object
  *     ProfileObject  the loaded note                                                                .resource
  *     ProfileResource the handle's payload                                                          .fields
  *

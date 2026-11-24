@@ -1,9 +1,9 @@
 /*
  * nl_data.h -- the resource directory: the tables the resource loader reads from the game image's data sections.
  *
- * Four 183-entry tables describe the resources: the cartridge offset of each (0x8011B5BC), how it is stored
- * (0x80123564: 0 raw, 1 LZSS, 2 DEFLATE), whether it is a chunked container the fixup parses (0x801234AC) and its
- * decoded size (0x8002E580); plus the language byte (0x8002E860) and the cartridge offsets of the two overlays
+ * Four 183-entry tables describe the resources: the cartridge offset of each, how it is stored
+ * (0 raw, 1 LZSS, 2 DEFLATE), whether it is a chunked container the fixup parses and its
+ * decoded size; plus the language byte and the cartridge offsets of the two overlays
  * (0x8002B020 / 0x8002B024). They live in the data sections the game loads at start-up (code/gamecode and
  * code/boot of the extracted resources); everything else in those sections (the rest of the game's initialised
  * data: strings, jump tables, the game's own state at start) is not typed here.
@@ -24,7 +24,7 @@ typedef struct NlResDir {
     u32 overlay_rom[2];              /* front-end overlay, battle-HUD overlay */
 } NlResDir;
 
-/* gamecode: the data section at 0x8010FD80; boot2: the boot data at 0x8002E440; boot1: the boot data at 0x8002AF80.
+/* gamecode: the data section; boot2: the boot data; boot1: the boot data.
  * Returns 0, or -1 when a section is too short. */
 int nl_resdir_load(NlResDir *d, const u8 *gamecode, size_t ngamecode, const u8 *boot1, size_t nboot1, const u8 *boot2, size_t nboot2);
 

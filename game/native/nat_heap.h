@@ -22,7 +22,7 @@
 #define NAT_DEFAULT_HEAP_PTR 0x801527C8u      /* g_heap.default_heap */
 
 Heap *nat_heap_at(u32 heap_n64);              /* the heap header object at that address; its block chain is made with it */
-Heap *nat_heap_default(void);                 /* the heap the pointer at 0x801527C8 holds */
+Heap *nat_heap_default(void);                 /* the heap the pointer holds */
 u32 nat_heap_n64(const Heap *h);
 /* A payload is the bytes of one allocation: `void *` is the host pointer the address map gives for the payload's N64 address (a
  * run of the residue, or the object a loader made over those bytes). A handle slot (an address inside a handle table's slot array)

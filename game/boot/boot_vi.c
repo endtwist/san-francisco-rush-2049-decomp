@@ -1,11 +1,11 @@
 /*
  * boot_vi — the game's VI mode and screen geometry set-up.
  *
- * Hand ports. pp_viewport_setup(tvType, modeIndex, width, height) (0x80001B44) is native (viewport_setup.c) and
- * bv_mode_build (0x800015F0), which builds a custom OSViMode from the base mode and the screen geometry in one of
- * two buffers; vi_mode_tick (0x80001D60, in boot_sched.c) sets it two retraces later. Also the time helpers
+ * Hand ports. pp_viewport_setup(tvType, modeIndex, width, height) is native (viewport_setup.c) and
+ * bv_mode_build, which builds a custom OSViMode from the base mode and the screen geometry in one of
+ * two buffers; vi_mode_tick (in boot_sched.c) sets it two retraces later. Also the time helpers
  * bv_time_enable / bv_time_disable (gScTimeEnabled), bv_deadline_set (0x800014F0: deadline = now + seconds * fields per
- * second) and bv_deadline_add (0x8000153C), and an empty function.
+ * second) and bv_deadline_add, and an empty function.
  *
  * Native: the VI modes are OSViMode records of the model (native/types.h, the libultra layout): the two buffers a viewport mode is
  * built in are `nat_vi.custom[2]` (boot/boot_vi.h), the mode in force `nat_vi.current`. The base mode

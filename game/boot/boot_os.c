@@ -259,7 +259,7 @@ int boot_run(const BootConfig *cfg)
     nat_hw_host_set(&host);
     nat_ai_len_hook = ai_len_hook;
     nat_clock_set_origin(BOOT_COUNT0);
-    /* the CPU starts at 0x80000400 (the IPL3 jumps there); the power-on context is a thread of priority -1 that never runs again once
+    /* the CPU starts (the IPL3 jumps there); the power-on context is a thread of priority -1 that never runs again once
      * the boot code starts the idle thread (osStartThread preempts it); this caller waits for the machine to halt */
     osCreateThread(&g_boot_thread, 0, power_on_entry, NULL, NULL, -1);
     osStartThread(&g_boot_thread);
