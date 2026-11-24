@@ -65,7 +65,8 @@ static inline void dc_texture_banks_prepare(void)
         if (count > 8192)
             continue;
         if (count < 4)
-            count = 4;      /* a bank whose count word the call did not read still holds the page textures a font refresh lists (at most 4) */
+            count = 64;     /* a bank whose count word the call did not read still holds the page textures a font refresh lists (at most 4) and the
+                               textures a polygon record names by index (battle_scorch_place: the scorch sprite); entries the call did not read are zero */
         /* the array the bank names now (the state import left a token) and the one the call makes it name (a loader the replay answers from its recorded words
          * changes the word: the pointer then lands in the array made here) */
         if (texture_tabs[slot].first != NULL && nat_obj_n64(texture_tabs[slot].first) == 0)
