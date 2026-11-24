@@ -48,7 +48,13 @@ static void *dc_ptr_in_(s32 sid, u32 w)
     if (w == 0xFFFFFFFFu) return NAT_PTR_NONE;
     if (dc_phys_(w) >= GC_RDRAM_SIZE) return nat_cell(w);                       /* a frame word: its cell */
     if (sid >= 0 && nat_structs[sid].heap_size) return nat_obj_at(sid, w);
-    return nat_map_host(w);
+    {
+        void *p = nat_map_host(w);
+
+        /* a record of a type that only global blocks hold, at an address no block covers, bytes of a raw run included (a seed puts the profile handle in the heap): made as an object */
+        if (sid >= 0 && (nat_is_token(p) || ((const u8 *)p >= nat_raw_store && (const u8 *)p < nat_raw_store + sizeof nat_raw_store))) return nat_obj_at(sid, w);
+        return p;
+    }
 }
 
 static u32 dc_ret_ptr(const void *p)
