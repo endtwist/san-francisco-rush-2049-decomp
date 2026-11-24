@@ -202,5 +202,8 @@ game/frontend/text_glyphs_emit.c	dc-include: "dc_tex_banks.h"
 game/frontend/text_glyphs_emit.c	dc-include: "native/nat_font.h"
 game/frontend/text_glyphs_emit.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
 game/frontend/text_glyphs_emit.c	dc-pre: dc_text_pages_view();   (the glyph page textures: host directory entries)
+game/camera/view_scene_nodes_create.c	dc-answer: 0x80092E2C   (res_record_find_by_name searches the loaders' model records by name, arrays the state import leaves as tokens: its recorded words are applied and its recorded result is used, it is not run)
 game/boot/boot_vi.c	dc-objects: gViewportStruct.mode   (the base mode is a record the pointer names; the seeds put it in the heap, outside the mode table: made from the case words)
 game/render/scene_node_world_pos.c	dc-objects: models.obj   (the transform of a node is read through a typed pointer the import leaves as a token: the transform of every node the call touched is made)
+game/camera/tex_anim_init.c	dc-include: "dc_tex_anim.h"
+game/camera/tex_anim_init.c	dc-pre: dc_tex_anim_prepare();   (the texture and palette banks are loader arrays and the names of the rows and items strings of the track data: the state import leaves them as tokens; decoded from the case words, dc_tex_anim.h)

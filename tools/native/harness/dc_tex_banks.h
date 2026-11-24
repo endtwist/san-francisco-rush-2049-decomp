@@ -15,7 +15,7 @@
 
 #define DC_TEXTURE_ENTRY_N64 0x24u
 
-static inline void dc_texture_banks_prepare(void)
+static inline void dc_texture_banks_prepare_as(const char *what)
 {
     unsigned slot, k;
 
@@ -43,9 +43,21 @@ static inline void dc_texture_banks_prepare(void)
             host[i].flags = nt_rd32(e + 0x1C);
             host[i].spare = nt_rd32(e + 0x20);
         }
-        nat_foreign_add(n64, (u32)count * DC_TEXTURE_ENTRY_N64, host, (u32)count * (u32)sizeof *host, DC_TEXTURE_ENTRY_N64, (u32)sizeof *host, "dc texture bank");
+        nat_foreign_add(n64, (u32)count * DC_TEXTURE_ENTRY_N64, host, (u32)count * (u32)sizeof *host, DC_TEXTURE_ENTRY_N64, (u32)sizeof *host, what);
         texture_tabs[slot].first = host;
     }
+}
+
+static inline void dc_texture_banks_prepare(void)
+{
+    dc_texture_banks_prepare_as("dc texture bank");
+}
+
+/* the same, for a function that reads the words of the directory entries (a texture's image address and flags) from the image: the bank only maps
+ * pointers ("map": the entries' bytes stay the image's words, which the function's peeks see) */
+static inline void dc_texture_banks_map(void)
+{
+    dc_texture_banks_prepare_as("map");
 }
 
 /* The directory entry a blit's info points at, as a host NlTexture decoded from the words of the case: the entries of the banks are made by
