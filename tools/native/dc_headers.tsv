@@ -215,3 +215,6 @@ game/objects/car_effects_update.c	dc-include: "dc_tex_banks.h"
 game/objects/car_effects_update.c	dc-pre: dc_texture_banks_prepare();   (crash_effect_spawn, run for real, stores pointers to the records of the texture banks: the banks name loader arrays the state import leaves as tokens, decoded from the case words, dc_tex_banks.h)
 game/physics/surface_push_apply.c	dc-pre: dc_obj_member_word(dc_arg_struct(NAT_SID_Car, a[0].v.i), offsetof(Car, push_poly), 1608, NAT_SID_CollPoly);   (the polygon the car is pushed by is a record of the road table: a pointer member the state import leaves empty)
 game/physics/venue_object_spawn_node.c	dc-objects: level_obj_pool.active   (the used list head of the level object pool is a record the state import leaves as a token)
+game/objects/video_options_names_layout.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
+game/objects/video_options_names_layout.c	dc-include: "native/nat_font.h"
+game/objects/video_options_names_layout.c	dc-answer: 0x800B4200   (text_font_set allocates the font through the game heap, which the state import does not hold: its recorded words are applied and it is not run)
