@@ -227,3 +227,5 @@ game/physics/model_node_tree_create.c	dc-answer: 0x800ABCC8   (venue_object_spaw
 game/objects/event_free.c	dc-pre: if (a[0].v.i) nat_obj_at(NAT_SID_EventNode, a[0].v.i);   (the event is a heap record: the object is made at its address before the pointer argument is converted)
 game/objects/event_free.c	dc-objects: event_free_list.head, event_list.head   (the list heads name event records the state import leaves as tokens)
 game/objects/anim_object_sound_update.c	dc-pre: dc_obj_member_word(dc_arg_struct(NAT_SID_LevelObject, a[0].v.i), offsetof(LevelObject, ctrl), 0x6C, NAT_SID_AnimCtl);   (the animation control record of the object is a heap record the state import leaves as a token)
+game/camera/anim_object_start.c	dc-pre: if (a[0].v.i) nat_obj_at(NAT_SID_AnimObj, a[0].v.i);   (the animated object is a record of the camera list: the object is made at its address, its control record, scene header and keys follow through the typed pointers)
+game/camera/anim_object_start.c	dc-direct: 0x800C085C=objects/anim_path_reset.c   (the original has the path reset inlined: its calls are in the log of this function)
