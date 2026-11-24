@@ -167,8 +167,8 @@ class Index(AddressIndex):
                 text = open(f, errors='replace').read()
             except OSError:
                 continue
-            if info_def(f, addr, text):
-                return None
+            if info_def(f, addr, text) and not any(os.path.exists(os.path.join(HARN, 'entries', sy + '.c')) for n in names for sy in (n, 'pp_' + n, 'nat_' + n)):
+                return None         # a registry row starts the function, unless the harness has a hand entry for it (entries/README)
             for n in names:
                 for sym in (n, 'pp_' + n, 'nat_' + n):
                     d = dc_thunk.find_definition(text, sym)
