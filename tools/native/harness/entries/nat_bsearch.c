@@ -4,7 +4,8 @@
  * The original was called with N64 addresses (the key text, the table of entries) and a ROM code address for the comparison; the native search takes
  * host pointers and a comparison function. The entry reads the table (count * size bytes) and the key (a text of at most 64 bytes) into buffers
  * registered in the address map, hands over the comparison function the code address names (the callers' three comparators; the two of race_load.c take
- * the N64 addresses of the two texts, so the adapters map the pointers back; dc-direct in tools/native/dc_headers.tsv), and maps the entry the search
+ * the N64 addresses of the two texts, so the adapters of nat_bsearch_cmp.c map the pointers back; both sides answer every comparison from the recording:
+ * dc-answer in tools/native/dc_headers.tsv), and maps the entry the search
  * returns back to its N64 address.
  */
 #include "native/types.h"
@@ -13,11 +14,8 @@
 
 const void *nat_bsearch(const void *key, const void *base, u32 n, u32 size, NatTableCompare compare);
 s32 compare_names_15(const void *key, const void *element);
-extern s32 race_load_cmp_name(u32 a, u32 b);      /* race/race_load.c (0x8009508C) */
-extern s32 race_load_cmp_name4(u32 a, u32 b);     /* race/race_load.c (0x8008AD48) */
-
-static s32 dc_cmp_name(const void *key, const void *element) { return race_load_cmp_name(nat_map_n64(key), nat_map_n64(element)); }
-static s32 dc_cmp_name4(const void *key, const void *element) { return race_load_cmp_name4(nat_map_n64(key), nat_map_n64(element)); }
+s32 dc_bsearch_cmp_name(const void *key, const void *element);       /* entries/nat_bsearch_cmp.c */
+s32 dc_bsearch_cmp_name4(const void *key, const void *element);
 
 static PPRet dc_thunk_nat_bsearch(const PPArg *a)
 {
@@ -31,9 +29,9 @@ static PPRet dc_thunk_nat_bsearch(const PPArg *a)
     if (a[4].v.i == 0x80095120u)
         compare = compare_names_15;
     else if (a[4].v.i == 0x8009508Cu)
-        compare = dc_cmp_name;
+        compare = dc_bsearch_cmp_name;
     else if (a[4].v.i == 0x8008AD48u)
-        compare = dc_cmp_name4;
+        compare = dc_bsearch_cmp_name4;
     else {
         pp_fault("bsearch: comparison function outside the known set", a[4].v.i);
         return r;
