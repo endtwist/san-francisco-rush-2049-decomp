@@ -146,30 +146,22 @@
   "via": "native-diffcheck"
  },
  "attract_text_draw": {
-  "cases": 604,
-  "code_lines": 31,
+  "cases": 1,
+  "code_lines": 27,
   "equivalent": 0,
-  "executed_lines": 31,
-  "killed": 12,
+  "executed_lines": 12,
+  "killed": 3,
   "log": [
-   "' - ' -> ' + ' line 46: killed",
-   "' == ' -> ' != ' line 34: killed",
-   "' - ' -> ' + ' line 44: killed",
+   "' != ' -> ' == ' line 37: killed",
    "' == ' -> ' != ' line 30: killed",
-   "' != ' -> ' == ' line 41: killed",
-   "' < ' -> ' <= ' line 56: killed",
-   "' != ' -> ' == ' line 36: killed",
-   "' - ' -> ' + ' line 45: killed",
-   "' * ' -> ' + ' line 53: killed",
-   "' - ' -> ' + ' line 46: killed",
-   "' * ' -> ' + ' line 45: killed",
-   "' + ' -> ' - ' line 53: killed"
+   "' == ' -> ' != ' line 26: SURVIVED",
+   "' != ' -> ' == ' line 32: killed"
   ],
-  "mutants": 12,
-  "sites_executed": 14,
+  "mutants": 4,
+  "sites_executed": 4,
   "sites_total": 14,
   "src": "game/frontend/attract_text_draw.c",
-  "src_sha": "000045257469205f255888e6b6df7824417e9ffe58c9836a3e3c38d2ab5f1194",
+  "src_sha": "2fb9ee1ee9094882e23023a67584e0096c669c2da1652fd323b7ab257c68e528",
   "via": "native-diffcheck"
  },
  "audio_options_anim": {
@@ -935,17 +927,17 @@
   "via": "native-diffcheck"
  },
  "results_menu_input": {
-  "cases": 11,
-  "code_lines": 66,
+  "cases": 4,
+  "code_lines": 55,
   "equivalent": 0,
-  "executed_lines": 10,
+  "executed_lines": 9,
   "killed": 0,
   "log": [],
   "mutants": 0,
   "sites_executed": 0,
-  "sites_total": 12,
+  "sites_total": 8,
   "src": "game/frontend/results_menu_input.c",
-  "src_sha": "13134ab950711dbcaeb9e470716b7df527ec0f6af4588cec6ea91a9c95c720e9",
+  "src_sha": "853879e01b59c1f4eeefd0ece50b0421523907e86f3a06853ca1034d29426e41",
   "via": "native-diffcheck"
  },
  "results_player_panel_anim": {
@@ -1074,21 +1066,17 @@
   "via": "native-diffcheck"
  },
  "snd_listeners_init": {
-  "cases": 538,
-  "code_lines": 13,
+  "cases": 4,
+  "code_lines": 16,
   "equivalent": 0,
-  "executed_lines": 13,
-  "killed": 3,
-  "log": [
-   "' < ' -> ' <= ' line 28: killed",
-   "' != ' -> ' == ' line 29: killed",
-   "' == ' -> ' != ' line 29: killed"
-  ],
-  "mutants": 3,
-  "sites_executed": 3,
-  "sites_total": 3,
+  "executed_lines": 3,
+  "killed": 0,
+  "log": [],
+  "mutants": 0,
+  "sites_executed": 0,
+  "sites_total": 4,
   "src": "game/audio/snd_listeners_init.c",
-  "src_sha": "d562ba367f889ab0ee5e915b2773d48a828dfeb8dc76c176f319f1c478fa9cd3",
+  "src_sha": "23f8633c081794b33f99c67f236d0dfdf6476905be59c2eff953893981a31e85",
   "via": "native-diffcheck"
  },
  "sound_emitter_schedule": {

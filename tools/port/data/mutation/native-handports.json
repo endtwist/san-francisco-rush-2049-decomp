@@ -599,21 +599,21 @@
   "via": "native-diffcheck"
  },
  "race_car_snapshot": {
-  "cases": 121,
+  "cases": 55,
   "code_lines": 16,
   "equivalent": 0,
   "executed_lines": 16,
-  "killed": 3,
+  "killed": 0,
   "log": [
-   "' * ' -> ' + ' line 31: killed",
-   "' * ' -> ' + ' line 33: killed",
-   "' * ' -> ' + ' line 32: killed"
+   "' * ' -> ' + ' line 28: SURVIVED",
+   "' * ' -> ' + ' line 29: SURVIVED",
+   "' * ' -> ' + ' line 27: SURVIVED"
   ],
   "mutants": 3,
   "sites_executed": 3,
   "sites_total": 3,
   "src": "game/race/race_car_snapshot.c",
-  "src_sha": "e271e5f7d14fb1f74961f43900345c03fbc2e36abf3dda1881fa28482766504c",
+  "src_sha": "9d85ef9b4a18013b828f3d38dae70ead7d0f78e09cc82da3b48ba2f2865dc2c4",
   "via": "native-diffcheck"
  },
  "race_car_tracked": {
@@ -638,26 +638,22 @@
   "via": "native-diffcheck"
  },
  "race_road_next": {
-  "cases": 2497,
-  "cases_left_out": 2060,
+  "cases": 10,
   "code_lines": 22,
   "equivalent": 0,
-  "executed_lines": 22,
-  "killed": 7,
+  "executed_lines": 9,
+  "killed": 3,
   "log": [
-   "' + ' -> ' - ' line 31: killed",
-   "' + ' -> ' - ' line 26: killed",
-   "' + ' -> ' - ' line 38: killed",
-   "' + ' -> ' - ' line 42: killed",
-   "' < ' -> ' <= ' line 25: killed",
-   "' == ' -> ' != ' line 26: killed",
-   "' == ' -> ' != ' line 38: killed"
+   "' < ' -> ' <= ' line 19: SURVIVED",
+   "' + ' -> ' - ' line 20: killed",
+   "' + ' -> ' - ' line 25: killed",
+   "' == ' -> ' != ' line 20: killed"
   ],
-  "mutants": 7,
-  "sites_executed": 7,
+  "mutants": 4,
+  "sites_executed": 4,
   "sites_total": 7,
   "src": "game/race/race_road_next.c",
-  "src_sha": "bd21eb9d6b26a18a649bfdd845638881fe6ff57f780114abfbc04d7cfdfb7b1a",
+  "src_sha": "38b08ccb1fd76520e6139151882b0dd809da43e7a46ee3c43055127580c367ac",
   "via": "native-diffcheck"
  },
  "res_slot_release": {
