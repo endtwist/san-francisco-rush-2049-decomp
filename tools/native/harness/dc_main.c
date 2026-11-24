@@ -247,6 +247,15 @@ static void parse_answer(const char *s)
 static int is_answer(u32 a) { for (int i = 0; i < g_nans; i++) if (g_ans[i] == a) return 1; return 0; }
 static const char *answer_type(u32 a) { for (int i = 0; i < g_nans; i++) if (g_ans[i] == a) return g_ans_type[i]; return ""; }
 static const DChild *g_answered;
+/* A callee's recorded words applied to the native state (the callee was not run: answered, or replayed). The members take them (dc_native_patch); the bytes no member holds (padding, a
+ * halfword the model has no member for) live only in the image the state is exported over, so the words go there too. */
+static void apply_patch(const u32 *ph, const u32 *va, int n)
+{
+    dc_native_patch(ph, va, n);
+    if (!dc_native_identity)
+        for (int i = 0; i < n; i++) poke_word(gc_rdram, pp_scratch, ph[i], va[i]);
+}
+
 
 /* the trampoline of an answered callee: the recorded result into the saved result registers (integer pair, then the first float register) */
 void dc_stub_result(u64 *iregs, u64 *fregs)
@@ -276,7 +285,7 @@ int dc_callee_enter(u32 addr)
             if (p >= GC_RDRAM_SIZE) continue;       /* a word of the original's emulated frame: the native code has none */
             ph[np] = p; va[np] = d->chg[2 * i + 1]; np++;
         }
-        if (np) dc_native_patch(ph, va, (int)np);
+        if (np) apply_patch(ph, va, (int)np);
         free(ph); free(va);
         g_answered = d;
         return 1;
@@ -363,7 +372,7 @@ PPRet dc_unported_call(u32 addr, const char *sig, const char *label, int n, cons
             }
             ph[np] = p; va[np] = v; np++;
         }
-        if (np) dc_native_patch(ph, va, (int)np);
+        if (np) apply_patch(ph, va, (int)np);
         free(ph); free(va);
     }
     r.i = d->ri; r.i2 = d->ri2; memcpy(&r.f, &d->rf, 4); memcpy(&r.d, &d->rd, 8);
