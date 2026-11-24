@@ -264,7 +264,6 @@ void dc_stub_result(u64 *iregs, u64 *fregs)
     for (u32 i = 0; i < d->nchg; i++) {
         u32 p = d->chg[2 * i];
         if (p < GC_RDRAM_SIZE || (p & 3)) continue;
-        if (getenv("DC_ANS_TRACE")) fprintf(stderr, "answered 0x%08X: frame word 0x%08X = %08X, args %u first 0x%llX kind %u reg0 0x%llX\n", d->addr, p, d->chg[2 * i + 1], d->nargs, (unsigned long long)d->a[0].bits, d->a[0].k, (unsigned long long)argv[0]);
         for (u32 k = 0; k < d->nargs && k < 8; k++) {
             u32 ap = (u32)d->a[k].bits & 0x1FFFFFFFu;
             if (d->a[k].k == 'i' && ap >= GC_RDRAM_SIZE && ap <= p && p - ap < 64 && argv[k] > 0x10000u) {
