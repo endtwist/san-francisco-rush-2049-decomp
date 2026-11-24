@@ -129,6 +129,7 @@ class Target:
         self.sym = None          # the C symbol of a native function that has no registry entry (the harness generates one: dc_thunk.py)
         self.thunk = None        # (source of the generated entry, its PPPortInfo symbol, signature, return kind)
         self.includes = []       # the #include lines of the source, for the generated entry
+        self.gen_args = None     # the arguments of dc_thunk.gen that made the entry (Build.glue makes it again with the types the glue unit cannot see left out)
 
     def __repr__(self):
         return '%s 0x%08X' % (self.name, self.addr)
@@ -191,7 +192,8 @@ class Index(AddressIndex):
                             inc = '#include %s' % m_.group(1).strip()
                             if inc not in t.includes:
                                 t.includes.append(inc)
-                        gen = dc_thunk.gen(t.name, addr, sym, d[0], d[1], dc_thunk.sid_names(self.tree), len(sig) if sig is not None else None, pre)
+                        t.gen_args = (t.name, addr, sym, d[0], d[1], dc_thunk.sid_names(self.tree), len(sig) if sig is not None else None, pre, dc_thunk.record_names(self.tree), dc_thunk.fnptr_typedefs(self.tree, text))
+                        gen = dc_thunk.gen(*t.gen_args)
                     except dc_thunk.Unsupported as e:
                         raise NoSource('0x%08X (%s): the harness cannot generate the entry of %s (%s): %s' % (addr, t.name, sym, os.path.relpath(f, ROOT), e))
                     t.thunk = gen
@@ -390,12 +392,12 @@ class Build:
         for t in targets:
             ent = entry_symbol(t)
             if t.thunk and not t.info:        # the entry generated from the native function's definition (dc_thunk.py): in this unit, with the includes of the source
-                for inc in t.includes:
+                for inc in ['#include "native/types.h"'] + t.includes:
                     if inc not in L:
                         L.append(inc)
                 if '#include "dc_thunk.h"' not in L:
                     L.append('#include "dc_thunk.h"')
-                L.append(t.thunk[0]); reg.append('&%s' % ent)
+                L.append(self.checked_thunk(t)); reg.append('&%s' % ent)
             elif t.static_inc:      # a static entry: the file is part of this unit (exe() does not compile it again)
                 L.append('#include "%s"' % t.static_inc); reg.append('&%s' % ent)
             elif ent:
@@ -429,6 +431,35 @@ class Build:
         if not os.path.exists(p):
             open(p, 'w').write('\n'.join(L) + '\n')
         return p
+
+    _thunks = {}
+
+    def checked_thunk(self, t):
+        """the source of the target's generated entry, made to compile in the glue unit: a type that the unit cannot see (declared inside the source file)
+        turns the parameters that use it into `void *` / `s32` and the entry is generated again"""
+        if t.gen_args is None:
+            return t.thunk[0]
+        key = (t.src, t.sym, t.addr)
+        if key in Build._thunks:
+            return Build._thunks[key]
+        opaque = set()
+        text = t.thunk[0]
+        for _ in range(6):
+            try:
+                text = dc_thunk.gen(*t.gen_args, opaque=tuple(sorted(opaque)))[0]
+            except dc_thunk.Unsupported as e:
+                die('0x%08X (%s): %s' % (t.addr, t.name, e), 1)
+            unit = '\n'.join(['#include "pp_rt.h"', '#include "native/types.h"'] + t.includes + ['#include "dc_thunk.h"', text])
+            p = os.path.join(self.dir, 'dc_unit_%s.c' % hashlib.sha1(unit.encode()).hexdigest()[:12])
+            open(p, 'w').write(unit)
+            r = sh([CC] + self.flags + ['-I', os.path.dirname(t.src), '-fsyntax-only', p])
+            os.unlink(p)
+            missing = set(re.findall(r"unknown type name '(\w+)'", r.stderr)) - opaque
+            if r.returncode == 0 or not missing:
+                break
+            opaque |= missing
+        Build._thunks[key] = text
+        return text
 
     def native_state(self):
         """1 when the state module is a native one (the tree is the switched tree, or --state names one): the code under test is native code"""
@@ -923,7 +954,7 @@ def perturb(a, t, tree):
     if not m:
         print('PERT  %-34s 0x%08X  no variants (%s)' % (t.name, t.addr, (r.stdout + r.stderr).strip()[-300:]))
         return
-    print('PERT  %-34s 0x%08X  %s valid variants of %s tried, from %s recorded cases (reference: %s)' % (t.name, t.addr, m.group(2), m.group(1), m.group(3), rt))
+    print('PERT  %-34s 0x%08X  %s valid variants of %s tried, from %s recorded cases (reference: %s)' % (t.name, t.addr, m.group(2), m.group(1), m.group(3), rt), flush=True)
 
 
 HDR = {}
@@ -1332,8 +1363,12 @@ def main():
     for t in targets:
         HDR[t.addr] = hdr_flags(([t.src] if t.src else []) + own_srcs(tree, t.addr) + [os.path.abspath(x) for x in a.src], t.addr)
     if a.perturb:
-        for t in targets:
-            perturb(a, t, tree)
+        if a.j > 1 and len(targets) > 1:          # the variants of different functions are independent (one case file each)
+            with cf.ThreadPoolExecutor(a.j) as ex:
+                list(ex.map(lambda t: perturb(a, t, tree), targets))
+        else:
+            for t in targets:
+                perturb(a, t, tree)
     if a.mutate:
         rc, allres = 0, {}
         for t in targets:

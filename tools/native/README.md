@@ -124,7 +124,8 @@ For a target in the switched tree (`game/native/native_ser.c` exists) `Index.dir
    by the declared parameter types: numbers cast, `T *` to numbers as a native member where there is one or a host copy of the words the recorded call touched
    (written back element by element when the function changed it; two arguments that overlap share the copy; a pointer into a copy that the function stores
    in the state maps back to the N64 address), `T *` to a record of the model as the member or element of a global block (`nat_ptr`) or, for a heap record
-   type, the object (`nat_obj_at`), `T **` the same with pointer elements, function pointers through `nat_callback_of`. `harness/dc_thunk.h` is the runtime
+   type, the object (`nat_obj_at`), `T **` the same with pointer elements, function pointers through `nat_callback_of`. A type declared inside the function's own file is not
+   visible in the glue unit: `Build.checked_thunk` compiles the entry once (`-fsyntax-only`) and generates it again with such parameters as `void *` / `s32`. `harness/dc_thunk.h` is the runtime
    half; `DC_THUNK_TRACE=1` in the environment prints what each pointer argument became.
 
 What the generator cannot know is given by hand:

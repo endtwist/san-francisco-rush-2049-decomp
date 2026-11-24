@@ -46,7 +46,7 @@ def find_definition(text, sym):
         while i < len(text) and depth:
             depth += (text[i] == '(') - (text[i] == ')')
             i += 1
-        rest = text[i:i + 40].lstrip()
+        rest = re.sub(r'^(?:\s|/\*.*?\*/)*', '', text[i:i + 400], flags=re.S)
         if depth == 0 and rest.startswith('{'):
             return m.group(1).strip(), strip_comments(text[m.end():i - 1])
     return None
@@ -142,6 +142,82 @@ def sid_names(tree):
         return set()
 
 
+_RECS = {}
+
+
+def record_names(tree):
+    """names of the structs and unions of the tree's headers (a typedef name or a tag): a parameter of such a type is a record, not a number"""
+    if tree in _RECS:
+        return _RECS[tree]
+    names = set()
+    for dp, dn, fn in os.walk(tree):
+        dn[:] = [d for d in dn if d not in ('tests', 'test', 'fixtures')]
+        for f in fn:
+            if not f.endswith('.h'):
+                continue
+            try:
+                text = strip_comments(open(os.path.join(dp, f), errors='replace').read())
+            except OSError:
+                continue
+            for m in re.finditer(r'\btypedef\s+(struct|union|enum)\b', text):
+                kind, i = m.group(1), m.end()
+                j = i
+                while j < len(text) and text[j] not in '{;':
+                    j += 1
+                head = text[i:j].split()
+                if j < len(text) and text[j] == '{':
+                    depth, k = 1, j + 1
+                    while k < len(text) and depth:
+                        depth += (text[k] == '{') - (text[k] == '}')
+                        k += 1
+                    e = text.find(';', k)
+                    tail = text[k:e] if e >= 0 else ''
+                    ids = re.findall(r'[A-Za-z_]\w*', re.sub(r'\[[^\]]*\]', '', tail))
+                else:
+                    ids = re.findall(r'[A-Za-z_]\w*', ' '.join(head[-1:]))
+                    tail = ''
+                if kind != 'enum':
+                    names.update(ids)
+                    names.update(head[:1])
+            for m in re.finditer(r'\b(?:struct|union)\s+(\w+)\s*\{', text):
+                names.add(m.group(1))
+    _RECS[tree] = names
+    return names
+
+
+_FNP = {}
+_FNP_RE = re.compile(r'\btypedef\s+[^;{}()]*\(\s*\*\s*(\w+)\s*\)\s*\(')
+
+
+def fnptr_typedefs(tree, source_text=''):
+    """names of the function-pointer typedefs of the tree's headers and of the source file: a parameter of such a type holds a ROM code address"""
+    if tree not in _FNP:
+        names = set()
+        for dp, dn, fn in os.walk(tree):
+            dn[:] = [d for d in dn if d not in ('tests', 'test', 'fixtures')]
+            for f in fn:
+                if f.endswith('.h'):
+                    try:
+                        names.update(_FNP_RE.findall(strip_comments(open(os.path.join(dp, f), errors='replace').read())))
+                    except OSError:
+                        pass
+        _FNP[tree] = names
+    return _FNP[tree] | set(_FNP_RE.findall(strip_comments(source_text)))
+
+
+def _named(typ, i):
+    """the declaration of parameter i of type `typ` (the name goes inside `(*)`): named, so that an unknown type is reported as one"""
+    return typ.replace('(*)', '(*p%d)' % i, 1) if '(*)' in typ else '%s p%d' % (typ, i)
+
+
+def _opaque(text, opaque, ptrlike):
+    """a type the glue unit cannot see (declared inside the source file): a pointer to it is a `void *`, a number of it an `s32`"""
+    for n in opaque:
+        if re.search(r'\b%s\b' % re.escape(n), text):
+            return 'void *' if ptrlike else 's32'
+    return text
+
+
 def _count(dims, default, rows_default=None):
     n = 1
     for d in dims:
@@ -149,11 +225,21 @@ def _count(dims, default, rows_default=None):
     return n
 
 
-def gen(name, addr, sym, ret, params_text, sids, sig_len=None, pre_stmts=''):
+def gen(name, addr, sym, ret, params_text, sids, sig_len=None, pre_stmts='', records=(), fnptrs=(), opaque=()):
     """-> (source of the thunk and its PPPortInfo, info symbol, signature string, return kind). Raises Unsupported."""
     params = [] if params_text.strip() in ('', 'void') else [parse_param(p) for p in split_top(params_text)]
     if sig_len is not None and sig_len != len(params):
         raise Unsupported('the native function takes %d parameters, the registry signature of the original has %d' % (len(params), sig_len))
+    for p in params:
+        if p['form'] == 'scalar' and classify(p['type'])['base'] in fnptrs:
+            p['form'] = 'fn'                                      # a function-pointer typedef
+        if opaque:
+            ptrlike = p['form'] != 'scalar' or '*' in p['type']
+            t2 = _opaque(p['type'], opaque, ptrlike)
+            if t2 != p['type']:
+                p.update(type=t2, form=('fn' if p['form'] == 'fn' else 'ptr') if ptrlike else 'scalar', dims=[])
+    if opaque:
+        ret = _opaque(ret, opaque, '*' in ret)
     rc = classify(ret)
     if rc['stars'] > 1:
         raise Unsupported('a return type with several pointer levels')
@@ -165,10 +251,12 @@ def gen(name, addr, sym, ret, params_text, sids, sig_len=None, pre_stmts=''):
             args.append('(%s)dc_arg_fn(%s.i)' % (p['type'], v)); sigs += 'i'; continue
         if f == 'scalar':
             c = classify(p['type'])
-            if c['kind'] == 'rec' and c['base'] not in INTS and re.fullmatch(r'[A-Za-z_]\w*', c['base']) and not _is_record(c['base'], sids):
+            if c['kind'] == 'rec' and (c['base'] in records or _is_record(c['base'], sids)):
+                raise Unsupported('parameter %d (%s): a record passed by value' % (i, p['type']))
+            if c['kind'] == 'rec' and re.fullmatch(r'[A-Za-z_]\w*', c['base']):
                 c['kind'] = 'int'; c['width'] = 4        # a typedef of an integer type or an enum
             if c['kind'] == 'rec':
-                raise Unsupported('parameter %d (%s): a record passed by value' % (i, p['type']))
+                raise Unsupported('parameter %d (%s): not a number, pointer or record the generator knows' % (i, p['type']))
             if c['kind'] == 'void':
                 raise Unsupported('parameter %d: void' % i)
             if c['kind'] == 'f32':
@@ -184,10 +272,8 @@ def gen(name, addr, sym, ret, params_text, sids, sig_len=None, pre_stmts=''):
         if f in ('array', 'parray'):
             c = classify(p['elem'])
             if f == 'parray':
-                rows = p['dims'][0] or 4
-                cnt = _count(p['dims'], 4) if len(p['dims']) > 1 else rows * rows
-                if len(p['dims']) == 1:
-                    cnt = rows * rows
+                rows = p['dims'][0] or 4              # a pointer to rows of N: as many rows as columns for the first dimension
+                cnt = rows * rows if len(p['dims']) == 1 else _count(p['dims'], 4)
             else:
                 cnt = _count(p['dims'], 16)
             stars = c['stars']
@@ -201,12 +287,8 @@ def gen(name, addr, sym, ret, params_text, sids, sig_len=None, pre_stmts=''):
             pre.append('dc_want(%s.i, %d, %d, 0, -1);' % (v, w, cnt or 1))
             args.append('(%s)dc_get(%d)' % (p['type'], nreq)); nreq += 1
         elif stars == 0 and c['kind'] in ('void', 'rec'):
-            if c['kind'] == 'rec' and _is_record(c['base'], sids):
-                args.append('(%s)dc_arg_struct(NAT_SID_%s, %s.i)' % (p['type'], c['base'], v))
-            elif c['kind'] == 'rec' and c['base'] not in INTS and re.fullmatch(r'[A-Za-z_]\w*', c['base']) and not _is_record(c['base'], sids) and c['base'] in ('Mtx', 'Gfx', 'Vtx'):
-                args.append('(%s)dc_arg_struct(-1, %s.i)' % (p['type'], v))
-            else:
-                args.append('(%s)dc_arg_struct(-1, %s.i)' % (p['type'], v))
+            sid = 'NAT_SID_%s' % c['base'] if c['kind'] == 'rec' and _is_record(c['base'], sids) else '-1'
+            args.append('(%s)dc_arg_struct(%s, %s.i)' % (p['type'], sid, v))
         elif stars == 1:
             sid = 'NAT_SID_%s' % c['base'] if c['kind'] == 'rec' and _is_record(c['base'], sids) else '-1'
             pre.append('dc_want(%s.i, 4, %d, 1, %s);' % (v, cnt or 1, sid))
@@ -231,7 +313,7 @@ def gen(name, addr, sym, ret, params_text, sids, sig_len=None, pre_stmts=''):
     else:
         raise Unsupported('return type %s' % ret)
     isym = 'dc_info_' + sym
-    src = ('%s %s(%s);\n' % (ret, sym, params_text.strip() or 'void') +
+    src = ('%s %s(%s);\n' % (ret, sym, ', '.join(_named(p['type'], i) for i, p in enumerate(params)) or 'void') +
            'static PPRet dc_thunk_%s(const PPArg *a)\n{\n    PPRet r;\n    memset(&r, 0, sizeof r);\n    (void)a;\n    dc_begin();\n%s%s%s    dc_end();\n    return r;\n}\n' % (sym, ''.join('    %s\n' % l for l in pre_stmts.splitlines()), prelude, body) +
            'const PPPortInfo %s = { "%s", 0x%08Xu, "%s", \'%s\', %d, dc_thunk_%s, \'g\' };\n' % (isym, name, addr, sigs, rk, rbits, sym))
     return src, isym, sigs, rk

@@ -118,7 +118,7 @@ def source_definitions(tree):
     (`PPPortInfo sym = ...`) or a global variable. dc.py links the file that defines each undefined symbol of the code under test; the static
     check counts these files as the answer for a callee the production library does not hold (the platform code of game/native, the boot code)."""
     m = {}
-    fdef = re.compile(r'(?m)^(?!static)[A-Za-z_][\w \t\*]*[ \t\*](\w+)\([^;{}]*\)\s*\{')
+    fdef = re.compile(r'(?m)^(?!static)[A-Za-z_][\w \t\*]*[ \t\*](\w+)\([^;{}]*\)\s*(?:/\*[^{};]*?\*/\s*)*\{')   # a comment may sit between `)` and `{`
     idef = re.compile(r'(?m)^(?:const\s+)?PPPortInfo\s+(\w+)\s*=')
     gdef = re.compile(r'(?m)^(?!static|extern|typedef|return|else|#)(?:const\s+|volatile\s+)*[A-Za-z_][\w \t\*]*?[ \t\*](\w+)(?:\[[^\]]*\])*\s*(?:=|;)')
     for dp, dn, fn in os.walk(tree):
