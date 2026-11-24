@@ -86,6 +86,6 @@ void pp_results_standings_text(void)
         s32 sum = pp_text_line_height();
         s32 half = width / 2;
 
-        pp_ui_box_move(results_title_boxes[0].handle, 0x98 - half, 6, half + 0xA8, sum + 0xE);
+        pp_ui_box_move_record(results_title_boxes[0].handle, 0x98 - half, 6, half + 0xA8, sum + 0xE);
     }
 }

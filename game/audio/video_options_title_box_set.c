@@ -13,7 +13,7 @@
 #include "native/nat_str.h"
 #include "render/rdl_text.h"
 UiBox * pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
-void pp_ui_box_move(const UiBox *box, s32 x1, s32 y1, s32 x2, s32 y2);   /* frontend/ui_box_move.c */
+void pp_ui_box_move_record(const UiBox *box, s32 x1, s32 y1, s32 x2, s32 y2);   /* frontend/ui_box_move.c */
 
 #define TITLE_CENTER_X 160   /* the banner box: centred here, TITLE_TOP from the top, padded around the text */
 #define TITLE_PAD_X 8
@@ -53,7 +53,7 @@ void pp_video_options_title_box_set(void)
     line = (u32)(s32)pp_text_line_height();
     half_w = w / 2;
     if (video_options.title_box != NULL) {
-        pp_ui_box_move(video_options.title_box, TITLE_CENTER_X - TITLE_PAD_X - half_w, TITLE_TOP, TITLE_CENTER_X + TITLE_PAD_X + half_w,
+        pp_ui_box_move_record(video_options.title_box, TITLE_CENTER_X - TITLE_PAD_X - half_w, TITLE_TOP, TITLE_CENTER_X + TITLE_PAD_X + half_w,
                               (s32)(line + TITLE_TOP + TITLE_PAD_Y));
     } else {
         video_options.title_box = pp_ui_box_create(TITLE_CENTER_X - TITLE_PAD_X - half_w, TITLE_TOP, TITLE_CENTER_X + TITLE_PAD_X + half_w,

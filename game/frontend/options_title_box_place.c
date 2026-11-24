@@ -36,7 +36,7 @@ void pp_options_title_box_place(void)
     half = (s32)w / 2;
     if (options_menu.title_box != NULL) {
         v = (u32)pp_text_line_height();
-        pp_ui_box_move(options_menu.title_box, (s32)(u32)(0x98 - half), 6, (s32)(u32)(half + 0xA8), (s32)(v + 14));
+        pp_ui_box_move_record(options_menu.title_box, (s32)(u32)(0x98 - half), 6, (s32)(u32)(half + 0xA8), (s32)(v + 14));
     } else {
         v = (u32)pp_text_line_height();
         options_menu.title_box = pp_ui_box_create((u32)(0x98 - half), 6, (u32)(half + 0xA8), v + 14, 0xB0, 0, 0, 0);

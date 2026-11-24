@@ -16,7 +16,7 @@
  */
 #include "fe10_pt_text.h"
 
-void pp_ui_box_move(const UiBox *box, s32 x1, s32 y1, s32 x2, s32 y2);    /* frontend/ui_box_move.c */
+void pp_ui_box_move_record(const UiBox *box, s32 x1, s32 y1, s32 x2, s32 y2);    /* frontend/ui_box_move.c */
 
 #define NAME_LEN 144
 #define NUM_LEN 40
@@ -238,7 +238,7 @@ void pp_unlocks_msg_draw(void)
             s32 x0 = box->x;
             s32 w = box->w;
 
-            pp_ui_box_move(NAT_AT(results_boxes, p).handle, x0, y - 4, w + x0, (u32)line_h() * (u32)k + (u32)y + 4);
+            pp_ui_box_move_record(NAT_AT(results_boxes, p).handle, x0, y - 4, w + x0, (u32)line_h() * (u32)k + (u32)y + 4);
         }
         pp_text_color_set(1);
         cx = (s16)x;

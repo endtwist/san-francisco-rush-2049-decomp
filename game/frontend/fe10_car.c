@@ -22,7 +22,7 @@ s32 pp_text_width(const u8 *str, s16 maxlen);
 s16 pp_text_line_height(void);
 s32 pp_font_size_set(s32 sel);
 void title_pos_calc(s32 idx, const f32 *node, const f32 *gfx, f32 *cam, s16 *xy);
-void pp_ui_box_move(const UiBox *box, s32 x1, s32 y1, s32 x2, s32 y2);    /* ui_box_move.c */
+void pp_ui_box_move_record(const UiBox *box, s32 x1, s32 y1, s32 x2, s32 y2);    /* ui_box_move.c */
 void pp_profile_car_part_set(ProfileRef *obj, u8 index, u8 field, s8 value);
 void pp_profile_car_set(ProfileRef *handle, u8 value);
 void pp_profile_colour_set(ProfileRef *handle, u8 value);
@@ -145,7 +145,7 @@ static void confirmed_box(s32 p)
         }
     }
     top_y = (s16)(top_y - pp_text_line_height() / 2);
-    pp_ui_box_move(NAT_AT(car_boxes, p).box, center_x - width / 2 - 4, top_y - 4, center_x + width / 2 + 4, top_y + height + 4);
+    pp_ui_box_move_record(NAT_AT(car_boxes, p).box, center_x - width / 2 - 4, top_y - 4, center_x + width / 2 + 4, top_y + height + 4);
     fe_car_rows_update((s32)(s8)p);
 }
 
@@ -185,7 +185,7 @@ static void mode2_boxes(void)
             height = (s16)(pp_text_line_height() << 1);
         }
         top_y = (s16)(top_y - pp_text_line_height() / 2);
-        pp_ui_box_move(car_boxes[k].box, center_x - width / 2 - 4, top_y - 4, center_x + width / 2 + 4, top_y + height + 4);
+        pp_ui_box_move_record(car_boxes[k].box, center_x - width / 2 - 4, top_y - 4, center_x + width / 2 + 4, top_y + height + 4);
         n = car_extra_slots + 1;
     }
 }
@@ -469,7 +469,7 @@ static void player_input(s32 p, s32 *play_sound)
     s32 shown;
     s32 armed_path = 1;
 
-    pp_ui_box_move(NAT_AT(car_boxes, p).box, -20, 0, -10, 10);
+    pp_ui_box_move_record(NAT_AT(car_boxes, p).box, -20, 0, -10, 10);
     e = rec->edge;
     if (e & 3) {
         SlotStatus *slot = &NAT_AT(slots, p);

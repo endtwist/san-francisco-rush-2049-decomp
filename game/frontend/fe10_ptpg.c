@@ -28,7 +28,7 @@
 #include "fe10_pt_text.h"
 #include "native/nat_profile_view.h"
 
-void pp_ui_box_move(const UiBox *box, s32 x1, s32 y1, s32 x2, s32 y2);   /* frontend/ui_box_move.c */
+void pp_ui_box_move_record(const UiBox *box, s32 x1, s32 y1, s32 x2, s32 y2);   /* frontend/ui_box_move.c */
 void pp_fe_records_p7(void);
 void pp_fe_records_p8(void);
 void pp_fe_records_p9(void);
@@ -92,7 +92,7 @@ static f32 u2f(u32 v)
 
 static void frame_box(s32 x1, s32 y1, s32 x2, u32 y2)
 {
-    pp_ui_box_move(frame_group, x1, y1, x2, (s32)y2);
+    pp_ui_box_move_record(frame_group, x1, y1, x2, (s32)y2);
 }
 
 /* the projected x shifted left by c * scale * 300 / divisor (the ROM's single-precision order) */
@@ -1006,7 +1006,7 @@ void pp_fe_records_p11(void)
     if (y == 0x5A)
         w = wide_line(lang_string(0xF4), 0xA0, w, &y);
     half = w / 2;
-    pp_ui_box_move(frame_group, 0x98 - half, 0x56, half + 0xA8, y + 4);
+    pp_ui_box_move_record(frame_group, 0x98 - half, 0x56, half + 0xA8, y + 4);
 }
 
 /* ---- ROM: 0x803ABEC8: page 9, the grand totals of the note's record set (only with a note): distance, flagged count, per-kind sums and coin bit counts */
@@ -1169,7 +1169,7 @@ void pp_fe_records_p10(void)
     if (!(y < lowest))
         lowest = (s16)y;
     half = w / 2;
-    pp_ui_box_move(frame_group, 0x98 - half, 0x56, half + 0xA8, lowest + 4);
+    pp_ui_box_move_record(frame_group, 0x98 - half, 0x56, half + 0xA8, lowest + 4);
 }
 
 /* ---- ROM: 0x803AAF0C: page 12, the unlocked extras of the note in four lists (engines, frames, transmissions, tires; only with a note) */

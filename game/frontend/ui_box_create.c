@@ -62,7 +62,7 @@ UiBox *ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, BlitFn anim, s32
     part[1]->image = group->text_b;
     part[3]->image = group->text_b;
     part[4]->image = group->text_b;
-    pp_ui_box_move(group, x1, y1, x2, y2);
+    pp_ui_box_move_record(group, x1, y1, x2, y2);
     return group;
 }
 
