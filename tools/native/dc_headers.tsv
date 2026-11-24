@@ -218,3 +218,4 @@ game/physics/venue_object_spawn_node.c	dc-objects: level_obj_pool.active   (the 
 game/objects/video_options_names_layout.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
 game/objects/video_options_names_layout.c	dc-include: "native/nat_font.h"
 game/objects/video_options_names_layout.c	dc-answer: 0x800B4200   (text_font_set allocates the font through the game heap, which the state import does not hold: its recorded words are applied and it is not run)
+game/objects/object_box_car_collide.c	dc-pre: nat_obj_at(NAT_SID_Target, a[0].v.i);   (the level object is a heap record: the object is made at its address before the pointer argument is converted)
