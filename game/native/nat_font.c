@@ -61,6 +61,9 @@ static void font_decode(NatFontEnt *e, u32 addr)
     font_read(addr, hdr, sizeof hdr);
     nl_FontHdr_read(&e->m.hdr, hdr);
     count = e->m.hdr.table_count;
+    if (count == 0) {   /* a header whose count byte the state does not hold (a test state keeps only the words a call read): every record a byte count can name is read */
+        count = 256;
+    }
     for (i = 0; i < count; i++) {
         font_read(addr + NL_FONTHDR_SIZE + NL_FONTGLYPH_SIZE * i, rec, sizeof rec);
         nl_FontGlyph_read(&e->glyph[i], rec);
@@ -76,10 +79,8 @@ static void font_decode(NatFontEnt *e, u32 addr)
         e->size += count * count;
     }
     nat_foreign_add(addr, NL_FONTHDR_SIZE, &e->m, sizeof e->m, NL_FONTHDR_SIZE, sizeof e->m, "map");
-    if (count != 0) {
-        nat_foreign_add(addr + NL_FONTHDR_SIZE, count * NL_FONTGLYPH_SIZE, e->glyph, count * (u32)sizeof(NlFontGlyph),
-                        NL_FONTGLYPH_SIZE, (u32)sizeof(NlFontGlyph), "map");
-    }
+    nat_foreign_add(addr + NL_FONTHDR_SIZE, count * NL_FONTGLYPH_SIZE, e->glyph, count * (u32)sizeof(NlFontGlyph),
+                    NL_FONTGLYPH_SIZE, (u32)sizeof(NlFontGlyph), "map");
 }
 
 NlFontMetrics *nat_font_bank(u32 n64)

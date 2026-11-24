@@ -42,20 +42,27 @@ static void img_put(u8 *rdram, u32 n64, u32 v)
     b[0] = (u8)(v >> 24); b[1] = (u8)(v >> 16); b[2] = (u8)(v >> 8); b[3] = (u8)v;
 }
 
-static void snd_queue_import(const u8 *rdram)
+/* the queue's words from `rd`: the image of the case (import) or the native state (after a callee's recorded words were applied to it) */
+typedef u32 (*SndqRead)(const void *ctx, u32 n64);
+static u32 rd_image(const void *ctx, u32 n64) { return img_word((const u8 *)ctx, n64); }
+static u32 rd_state(const void *ctx, u32 n64) { (void)ctx; return nat_peek_u32(n64); }
+
+static void snd_queue_load(SndqRead rd, const void *ctx)
 {
     OSMesgQueue *q = nat_queue(NAT_Q_SND_CMD);
-    u32 valid = img_word(rdram, SNDQ_VALID), first = img_word(rdram, SNDQ_FIRST), slots = img_word(rdram, SNDQ_SLOTS);
+    u32 valid = rd(ctx, SNDQ_VALID), first = rd(ctx, SNDQ_FIRST), slots = rd(ctx, SNDQ_SLOTS);
 
     nat_queue_create(NAT_Q_SND_CMD);
-    if (img_word(rdram, SNDQ_COUNT) != 128 || valid > 128 || first >= 128 || (slots & 0x1FFFFFFFu) + 128 * 4 > 0x800000u) return;
+    if (rd(ctx, SNDQ_COUNT) != 128 || valid > 128 || first >= 128 || (slots & 0x1FFFFFFFu) + 128 * 4 > 0x800000u) return;
     for (u32 k = 0; k < valid; k++) {
         u32 i = (first + k) & 127;
-        q->msg[i] = (OSMesg)nat_map_host(img_word(rdram, slots + 4 * i));
+        q->msg[i] = (OSMesg)nat_map_host(rd(ctx, slots + 4 * i));
     }
     q->validCount = (int32_t)valid;
     q->first = (int32_t)first;
 }
+
+static void snd_queue_import(const u8 *rdram) { snd_queue_load(rd_image, rdram); }
 
 static void snd_queue_export(u8 *rdram)
 {
@@ -86,7 +93,17 @@ void dc_native_export(u8 *rdram, u8 *scratch)
     snd_queue_export(rdram);
 }
 
-void dc_native_patch(const u32 *phys, const u32 *val, int n) { nat_patch_words(phys, val, n); }
+void dc_native_patch(const u32 *phys, const u32 *val, int n)
+{
+    int queue = 0;
+    u32 slots;
+
+    nat_patch_words(phys, val, n);
+    slots = nat_peek_u32(SNDQ_SLOTS) & 0x1FFFFFFFu;
+    for (int i = 0; i < n; i++)         /* a callee that posted to the sound command queue: the host queue follows the words */
+        if ((phys[i] >= (SNDQ_BASE & 0x1FFFFFFFu) && phys[i] < (SNDQ_BASE & 0x1FFFFFFFu) + 24) || (phys[i] >= slots && phys[i] < slots + 128 * 4)) queue = 1;
+    if (queue) snd_queue_load(rd_state, NULL);
+}
 void dc_native_poke_local(u32 n64, u32 val) { u32 *p = (u32 *)nat_foreign_host(n64); if (p) *p = val; }
 
 /* ---- the heap objects of the touched state ------------------------------------------------------------------------------------------------
