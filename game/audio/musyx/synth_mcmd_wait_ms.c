@@ -4,13 +4,9 @@
  *
  * ROM: 0x80021B9C (36 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "rom_calls.h"
-u8 pp_synth_mcmd_wait(VoiceState *state, MacroCommand *command);
+#include "musyx.h"
 
-u8 pp_synth_mcmd_wait_ms(VoiceState *state, MacroCommand *command);
 
 /* Byte 6 of the command (bits 8 to 15 of its second word) is the "milliseconds" option of WAIT. */
 u8 pp_synth_mcmd_wait_ms(VoiceState *state, MacroCommand *command)

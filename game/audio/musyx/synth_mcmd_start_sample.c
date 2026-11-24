@@ -7,8 +7,8 @@
  * value scaled by (127 - velocity) / 127, scaled by velocity / 127, or 0,
  * and is kept below the sample length. The hardware voice is set up with
  * hwInitSamplePlayback() (with the default envelope unless SETADSR set one,
- * flag 0x200), the sample info and address are stored in the voice (offsets
- * 0x5C and 0x58) and flag 0x20 (start pending) is set.
+ * flag 0x200), the sample info and address are stored in the voice (pitch5C
+ * and sample_data58) and flag 0x20 (start pending) is set.
  *
  * Native: the sample is the SampleInfo record sample_info (the lookup's out parameter, handed on to hwInitSamplePlayback), the voice
  * state and the command are typed records; the two words stored into the voice are the SampleInfo's rate word and its data word
@@ -16,14 +16,9 @@
  *
  * ROM: 0x80022874 (460 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "rom_calls.h"
-void pp_hwInitSamplePlayback(u32 index, const SampleInfo *sample, u8 reset);
-s32 pp_dataGetSample(u16 identifier, SampleInfo *sample);
+#include "musyx.h"
 
-u8 pp_synth_mcmd_start_sample(VoiceState *state, MacroCommand *command);
 
 u8 pp_synth_mcmd_start_sample(VoiceState *state, MacroCommand *command)
 {
@@ -43,7 +38,7 @@ u8 pp_synth_mcmd_start_sample(VoiceState *state, MacroCommand *command)
         }
         if (sample_info.offset >= sample_info.length)
             sample_info.offset = sample_info.length - 1;
-        pp_hwInitSamplePlayback(state->identifier & 255, &sample_info, (u8)((state->flags & 512) == 0));
+        pp_hwInitSamplePlayback(state->identifier & 0xFF, &sample_info, (u8)((state->flags & 0x200) == 0));
         state->pitch5C = sample_info.frequency;
         state->sample_data58 = sample_info.data;
         state->flags |= 32;

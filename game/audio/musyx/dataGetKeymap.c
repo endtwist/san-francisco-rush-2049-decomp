@@ -1,18 +1,16 @@
 /*
  * dataGetKeymap — MusyX: looks up a keymap by id.
  *
- * Binary-searches the sorted keymap table (keymap_table, keymap_count 8-byte
+ * Binary-searches the sorted keymap table (keymap_table, keymap_count
  * entries) and returns the keymap data pointer, or 0 if the id is not
  * registered.
  *
  * ROM: 0x80016EE0 (120 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "musyx_native.h"
 #include "musyx_search.h"
+#include "musyx.h"
 
-const u8 *pp_dataGetKeymap(u16 key);
 
 const u8 *pp_dataGetKeymap(u16 key)
 {
@@ -22,12 +20,3 @@ const u8 *pp_dataGetKeymap(u16 key)
         return data_lookup.keymap_result->payload;
     return NULL;
 }
-
-PPRet pp_thunk_dataGetKeymap(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    const u8 *payload = pp_dataGetKeymap((u16)a[0].v.i);
-    r.i = payload != NULL ? MX_ADDR(payload) : 0;
-    return r;
-}
-const PPPortInfo pp_info_dataGetKeymap = { "dataGetKeymap", 0x80016EE0u, "i", 'i', 32, pp_thunk_dataGetKeymap, 'g' };

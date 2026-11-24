@@ -1,17 +1,12 @@
 /*
  * synth_mcmd_span_select — SoundMacro command 0x47 (SPANNING_SELECT): adds a
- * source to the voice's surround pan input (offset 232).
+ * source to the voice's surround pan input (input[2]).
  *
  * ROM: 0x8002394C (44 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "rom_calls.h"
-#include "musyx_native.h"
+#include "musyx.h"
 
-void pp_synth_input_select(VoiceState *state, ControlInput *control, MacroCommand *command, u32 flag);
-u8 pp_synth_mcmd_span_select(VoiceState *state, MacroCommand *command);
 
 u8 pp_synth_mcmd_span_select(VoiceState *state, MacroCommand *command)
 {

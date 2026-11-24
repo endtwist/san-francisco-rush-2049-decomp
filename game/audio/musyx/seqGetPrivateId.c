@@ -8,11 +8,10 @@
  *
  * ROM: 0x80017644 (220 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
+#include "musyx.h"
 
-u32 pp_seqGetPrivateId(u32 identifier);
 
 u32 pp_seqGetPrivateId(u32 identifier)
 {

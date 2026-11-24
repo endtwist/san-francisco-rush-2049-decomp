@@ -7,19 +7,16 @@
  *
  * ROM: 0x80015058 (112 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
-const u8 *pp_snd_pool_find_layer(u16 id, const u8 *resource);
-s32 pp_dataInsertLayer(u16 id, const u8 *payload, u16 parameter);
+#include "musyx.h"
 
-void pp_snd_group_insert_layers(const u8 *ids, const u8 *resources);
 
 void pp_snd_group_insert_layers(const u8 *ids, const u8 *resources)
 {
     u16 id;
     const u8 *entry;
-    while ((id = mxr_be16(ids)) != 65535) {
+    while ((id = mxr_be16(ids)) != 0xFFFF) {
         entry = pp_snd_pool_find_layer(id, resources);
         if (entry != NULL) {
             pp_dataInsertLayer(id, entry + 12, mxr_be16(entry + 10));

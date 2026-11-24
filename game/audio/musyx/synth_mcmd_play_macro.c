@@ -11,15 +11,10 @@
  *
  * ROM: 0x80022160 (452 bytes)
  */
-#include "pp_rt.h"
-#include "rom_calls.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_idx.h"
-void pp_synth_fx_ctrls_copy(VoiceState *destination, VoiceState *source);
-u32 pp_macStart(u32 packed, u16 allocation, u8 key, u8 volume, u8 panning, u8 channel, u8 set, u16 offset, u16 section, u8 start, u8 group);
+#include "musyx.h"
 
-u8 pp_synth_mcmd_play_macro(VoiceState *state, MacroCommand *command);
 
 u8 pp_synth_mcmd_play_macro(VoiceState *state, MacroCommand *command)
 {
@@ -30,13 +25,13 @@ u8 pp_synth_mcmd_play_macro(VoiceState *state, MacroCommand *command)
     key = state->base_key + (s8)(u8)(command->word0 >> 8);
     key = key < 0 ? 0 : (key > 127 ? 127 : key);
     if (state->external4C)
-        key = key | 128;
+        key = key | 0x80;
     state->activeBD = 1;
     child = pp_macStart(macro, state->allocationBA, (u8)key, (u8)(state->volume30 >> 16), (u8)(state->panning38 >> 16), state->channel, state->set, (u16)command->word1, state->volume_curve, 0, state->groupBE);
     state->activeBD = 0;
-    if (child != 4294967295u) {
+    if (child != 0xFFFFFFFFu) {
         synth_voice_table[NAT_IDX((u8)child, 32)].parent_identifier = state->identifier;
-        if (state->next_identifier != 4294967295u) {
+        if (state->next_identifier != 0xFFFFFFFFu) {
             synth_voice_table[NAT_IDX((u8)child, 32)].next_identifier = state->next_identifier;
             synth_voice_table[NAT_IDX((u8)state->next_identifier, 32)].parent_identifier = child;
         }

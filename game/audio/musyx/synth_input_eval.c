@@ -2,7 +2,7 @@
  * synth_input_eval — MusyX synth: evaluates one controller input definition
  * for a voice.
  *
- * A definition holds up to 4 sources of 4 bytes {controller, combine mode,
+ * A definition holds up to 4 sources {controller, combine mode,
  * scale (s16)}. Each source reads its controller (a MIDI controller of the
  * voice's channel and set, or LFO 160 or 161) as a 14-bit value, multiplies
  * it by scale / 256 and merges it with the running value: mode 0 replaces, 1
@@ -12,18 +12,12 @@
  *
  * ROM: 0x80021150 (728 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_view.h"
-#include "native/nat_audio_types.h"
 #include "native/nat_idx.h"
-#include "rom_calls.h"
-u16 pp_inpGetMidiCtrl(u8 controller, u8 channel, u8 set);
+#include "musyx.h"
 
-u16 pp_synth_input_eval(VoiceState *voice, const ControlInput *input);
 
-/* synth_input_eval @ 0x80021150: evaluates the sources of `input` in order into one 14-bit value */
+/* synth_input_eval: evaluates the sources of `input` in order into one 14-bit value */
 u16 pp_synth_input_eval(VoiceState *voice, const ControlInput *input)
 {
     u32 i;

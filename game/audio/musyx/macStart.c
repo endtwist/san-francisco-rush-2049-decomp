@@ -15,20 +15,12 @@
  *
  * ROM: 0x80024988 (616 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_bounds.h"
-void pp_vidRemoveVoiceReferences(VoiceState *state);
-u32 pp_vidMakeNew(VoiceState *state);
-void pp_voiceSetPriority(VoiceState *state, u8 channel);
-void pp_inpResetMidiCtrl(u8 channel, u8 set);
-u8 pp_hwIsActive(s32 index);
-s32 pp_voiceAllocate(u32 a0, u32 a1, u32 a2, u32 a3);
-u8 *pp_dataGetMacro(u16 key);
+#include "musyx.h"
 
-u32 pp_macStart(u32 packed, u16 allocation, u8 key, u8 volume, u8 panning, u8 channel, u8 set, u16 offset, u16 section, u8 start, u8 group);
 
-/* macStart @ 0x80024988. The program is the macro's command array in the loaded sound data (the voice keeps the pointer in command00 and the
+/* macStart. The program is the macro's command array in the loaded sound data (the voice keeps the pointer in command00 and the
  * position in current04; the commands are resource bytes, big-endian). */
 u32 pp_macStart(u32 packed, u16 allocation, u8 key, u8 volume, u8 panning, u8 channel, u8 set, u16 offset, u16 section, u8 start, u8 group)
 {
@@ -42,7 +34,7 @@ u32 pp_macStart(u32 packed, u16 allocation, u8 key, u8 volume, u8 panning, u8 ch
     program = pp_dataGetMacro((u16)macro);
     if (program != NULL) {
         priority = (u8)(packed >> 8);
-        external = (u32)(key & 128);
+        external = (u32)(key & 0x80);
         index = pp_voiceAllocate(priority, (u8)packed, allocation, (u8)(external ? 1 : 0));
         if (index != -1) {
             state = &NAT_AT(synth_voice_table, index);
@@ -53,7 +45,7 @@ u32 pp_macStart(u32 packed, u16 allocation, u8 key, u8 volume, u8 panning, u8 ch
             state->deadline9C = 0;
             if (external) {
                 state->external4C = 1;
-                key = (u8)(key & 127);
+                key = (u8)(key & 0x7F);
                 pp_inpResetMidiCtrl((u8)index, 255);
                 state->channel54 = (u8)index;
                 state->channel55 = 255;
@@ -74,8 +66,8 @@ u32 pp_macStart(u32 packed, u16 allocation, u8 key, u8 volume, u8 panning, u8 ch
             state->volume52 = volume;
             state->panning53 = panning;
             state->saved08 = NULL;
-            state->next_identifier = 4294967295u;
-            state->parent_identifier = 4294967295u;
+            state->next_identifier = 0xFFFFFFFFu;
+            state->parent_identifier = 0xFFFFFFFFu;
             state->section56 = (u8)section;
             state->groupBF = group;
             state->identifier = (macro << 16) | ((u32)key << 8) | (u32)index;
@@ -85,5 +77,5 @@ u32 pp_macStart(u32 packed, u16 allocation, u8 key, u8 volume, u8 panning, u8 ch
             return state->identifier;
         }
     }
-    return 4294967295u;
+    return 0xFFFFFFFFu;
 }

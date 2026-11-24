@@ -2,20 +2,16 @@
  * sndInit — MusyX: starts the sound engine.
  *
  * Marks the engine inactive (snd_engine.initialized), stores the voice count (limited to
- * 32, at 0x8004FA18) and the two settings (voice_pool.sequenced_limit, voice_pool.external_limit), then
+ * 32, snd_voice_config.voice_count) and the two settings (voice_pool.sequenced_limit, voice_pool.external_limit), then
  * starts the hardware layer with hwInit(); if that returns 0 it finishes
  * with pp_snd_init_engine(). `frequency` is passed by address and may be
  * changed to the rate the hardware really runs at. Returns the result.
  *
  * ROM: 0x80010840 (160 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "musyx_native.h"
-s32 pp_snd_init_engine(u32 frequency);
-s32 pp_hwInit(u32 *frequency, u16 count, u16 size, u32 flags);
+#include "musyx.h"
 
-s32 pp_sndInit(u32 frequency, u8 voices, u8 setting1, u8 setting2, u16 count, u32 flags);
 
 s32 pp_sndInit(u32 frequency, u8 voices, u8 setting1, u8 setting2, u16 count, u32 flags)
 {

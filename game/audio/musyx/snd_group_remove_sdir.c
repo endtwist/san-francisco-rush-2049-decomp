@@ -6,18 +6,16 @@
  *
  * ROM: 0x800152A8 (112 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
-s32 pp_dataRemoveSampleReference(u16 id);
+#include "musyx.h"
 
-void pp_snd_group_remove_sdir(const u8 *ids);
 
 void pp_snd_group_remove_sdir(const u8 *ids)
 {
     s32 count = 0;
     s32 i;
-    while (mxr_be16(ids + 2 * count) != 65535) {
+    while (mxr_be16(ids + 2 * count) != 0xFFFF) {
         count++;
     }
     for (i = count - 1; i >= 0; i--) {

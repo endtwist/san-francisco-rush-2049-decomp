@@ -9,18 +9,10 @@
  *
  * ROM: 0x8001C1D8 (440 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
-#include "musyx_native.h"
-void pp_synthSetBpm(u32 value, u8 index);
-void pp_vidInit(void);
-void pp_voiceInit(void);
-void pp_voiceInitLastStarted(void);
+#include "musyx.h"
 
-void pp_synthInit(u32 configuration);
 
 void pp_synthInit(u32 configuration)
 {
@@ -31,7 +23,7 @@ void pp_synthInit(u32 configuration)
     synth.mono = 0;
     for (i = 0; i < 32; i++) {
         VoiceState *voice = &NAT_AT(synth_voice_table, i);
-        voice->identifier = 4294967295u;
+        voice->identifier = 0xFFFFFFFFu;
         voice->command00 = NULL;
         voice->flags = 0;
         voice->age28 = 0;

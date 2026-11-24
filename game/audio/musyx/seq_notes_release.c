@@ -1,13 +1,12 @@
 /*
  * seq_notes_release — MusyX sequencer: returns a sequence instance's active
- * and key-off note lists (offsets 0xF78 and 0xF7C) to the free note pool.
+ * and key-off note lists (note_head and note_tail) to the free note pool.
  *
  * ROM: 0x8001729C (176 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
+#include "musyx.h"
 
-void pp_seq_notes_release(SequenceContext *state);
 
 /* the whole list headed by *list goes in front of the free list */
 static void release_list(SequenceNode **list)

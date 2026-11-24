@@ -6,19 +6,16 @@
  *
  * ROM: 0x80014FEC (108 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
-const u8 *pp_snd_pool_find_keymap(u16 id, const u8 *resource);
-s32 pp_dataInsertKeymap(u16 id, const u8 *payload);
+#include "musyx.h"
 
-void pp_snd_group_insert_keymaps(const u8 *ids, const u8 *resources);
 
 void pp_snd_group_insert_keymaps(const u8 *ids, const u8 *resources)
 {
     u16 id;
     const u8 *entry;
-    while ((id = mxr_be16(ids)) != 65535) {
+    while ((id = mxr_be16(ids)) != 0xFFFF) {
         entry = pp_snd_pool_find_keymap(id, resources);
         if (entry != NULL) {
             pp_dataInsertKeymap(id, entry + 8);

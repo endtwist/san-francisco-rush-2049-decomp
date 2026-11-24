@@ -8,23 +8,21 @@
  *
  * ROM: 0x80018A30 (188 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
-void pp_synthSetBpm(u32 value, u8 index);
+#include "musyx.h"
 
-void pp_seq_tempo_track_handle(void);
 
 void pp_seq_tempo_track_handle(void)
 {
     SequenceContext *context = seq.current_context;
     if (context->timingStartF68) {
-        while (mxr_be32((const u8 *)context->currentF6C) != 4294967295u) {
+        while (mxr_be32((const u8 *)context->currentF6C) != 0xFFFFFFFFu) {
             if (context->highF74 + context->half120 < mxr_be32((const u8 *)context->currentF6C))
                 break;
             context->rate124 = mxr_be32((const u8 *)context->currentF6C + 4);
             pp_synthSetBpm(context->rate124, (u8)seq.current_index);
-            context->currentF6C = (const u8 *)context->currentF6C + 8;
+            context->currentF6C = (u8 *)context->currentF6C + 8;
         }
     }
 }

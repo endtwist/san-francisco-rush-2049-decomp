@@ -3,15 +3,14 @@
  * finish.
  *
  * If the busy flag (hw.dma_busy) is set, blocks on the completion queue
- * (0x800382B0), clears the flag and yields the thread.
+ * (hw_dma_queue), clears the flag and yields the thread.
  *
  * ROM: 0x80011CD8 (76 bytes)
  */
-#include "pp_rt.h"
 #include "musyx_os.h"
 #include "native/types.h"
+#include "musyx.h"
 
-void pp_hw_dma_wait(void);
 
 void pp_hw_dma_wait(void)
 {

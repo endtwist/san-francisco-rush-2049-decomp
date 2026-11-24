@@ -2,24 +2,23 @@
  * hw_voices_alloc — MusyX hardware layer: allocates the voice records and
  * the frame command buffers.
  *
- * Allocates `count` 104-byte voice records (hw.voice_slots), each marked
+ * Allocates `count` AudioState voice records (hw.voice_slots), each marked
  * inactive with the changed flag clear and bit index 255. Works out how many
- * 2576-byte command blocks a frame needs from the rate (frame length depends
+ * command blocks a frame needs from the rate (frame length depends
  * on the hw.ai_ring_24 flag), allocates two such buffers (hw.sfd_buffer0,
- * hw.sfd_buffer1) with their block counters cleared, and a 664-byte work area
+ * hw.sfd_buffer1) with their block counters cleared, and a work area
  * (hw.work_buffer) that is zeroed and written back.
  *
  * ROM: 0x80011104 (840 bytes)
  * The allocation is resource_alloc_init (the service hook: musyx_hooks.h).
  */
-#include "pp_rt.h"
 #include "musyx_hooks.h"
 #include "native/types.h"
 #include "musyx_native.h"
+#include "musyx.h"
 
 void pp_shim_bzero(u32 p, s32 n);   /* runtime/shims/shims.c */
 
-void pp_hw_voices_alloc(u16 count, u32 frequency);
 
 u32 hw_voice_heap_block;   /* the heap block of the voice records (hw_voices_free frees it) */
 

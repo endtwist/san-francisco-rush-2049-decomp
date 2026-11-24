@@ -6,11 +6,10 @@
  *
  * ROM: 0x80010D3C (56 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
+#include "musyx.h"
 s32 pp_osAiSetFrequency(u32 frequency);
 
-void pp_hw_ai_set_frequency(u32 *frequency);
 
 /* asks the AI for the rate in *frequency; the rate it actually runs at replaces the request in *frequency */
 void pp_hw_ai_set_frequency(u32 *frequency)

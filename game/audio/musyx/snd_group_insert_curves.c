@@ -6,19 +6,16 @@
  *
  * ROM: 0x80014F80 (108 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
-const u8 *pp_snd_pool_find_curve(u16 id, const u8 *resource);
-s32 pp_dataInsertCurve(u16 id, const u8 *payload);
+#include "musyx.h"
 
-void pp_snd_group_insert_curves(const u8 *ids, const u8 *resources);
 
 void pp_snd_group_insert_curves(const u8 *ids, const u8 *resources)
 {
     u16 id;
     const u8 *entry;
-    while ((id = mxr_be16(ids)) != 65535) {
+    while ((id = mxr_be16(ids)) != 0xFFFF) {
         entry = pp_snd_pool_find_curve(id, resources);
         if (entry != NULL) {
             pp_dataInsertCurve(id, entry + 8);

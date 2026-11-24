@@ -2,7 +2,7 @@
  * hw_voice_build_sfd — MusyX hardware layer: builds the RSP command record
  * for one active voice.
  *
- * Appends a 0x50-byte record to the current command block for the 104-byte
+ * Appends an AudioCmd to the current command block for the AudioState
  * voice record `a0`, and moves the request cursor on (hw.cmd_cursor). It works
  * out how many source samples this subframe needs (pitch * 192 / 4096, plus
  * 6) and the integer play position, then splits the read into one or two
@@ -20,32 +20,23 @@
  *
  * ROM: 0x80012D18 (3148 bytes)
  * Native: the voice is an AudioState of audio_voices, the command an AudioCmd of the current AudioBlock (spec: start / step gains, phase, rate, the two
- * AudioPieces, block counts, skips, codebook, end positions). The frame of the original (0x78 bytes: the piece lengths, the phases, the active state byte) is
+ * AudioPieces, block counts, skips, codebook, end positions). The piece lengths, the phases and the active state are
  * locals. The two read pieces are (start, length) pairs A / B and, for a read that wraps, D / C; `marker` is -1 for a read inside the loop or the sample, -2
  * for the end of a one-shot, otherwise the offset where the loop restarts. A sample's `unk_2c` is its base, a SampleSource word (read from the voice, added to
  * the piece offsets, handed on to the cache). The PCM format keeps two u16 lengths in the word that the ADPCM format uses for the codebook address
  * (`codebook`, high and low half). A voice format other than 0 and 3 leaves the original reading frame words it never wrote (nothing is defined for it): the
  * halves of the command it would have used are 0 here. f64_trunc_u32 is the truncation of the double (pp_f64_trunc_u32), the data-cache hint the end of the
- * command's cursor pair (pp_dcache_create_dirty_range): both are the recorded calls under the harness.
+ * command's cursor pair (pp_dcache_create_dirty_range).
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_bounds.h"
-#include "native/nat_stage.h"
 #include "musyx_native.h"
+#include "musyx.h"
 
-void pp_hw_voice_build_sfd(AudioState *voice, u32 unused, u32 bit_index);
-void pp_hw_sample_cache_resolve(AudioPieces *out, u32 a1, u32 a2, u32 tag);
-u32 pp_hw_codebook_fetch(u32 id);
-void pp_hw_env_update(AudioState *audio, u16 samples, u8 *active);
-void pp_hw_voice_advance(AudioState *audio, u16 samples);
-f64 pp_f64_trunc_u32(f64 value);
 u32 pp_dcache_create_dirty_range(u32 a0, u32 a1);
 
 #define USED (*hw.sfd_used_ptr)
 #define SUBFRAME 0xC0u                   /* frames of a subframe: the sample count handed to the envelope and voice steps */
-#define FRAME_SIZE 0x78                  /* the original's PP_ROM frame: the active state byte at 0x6B */
-#define STATE_OFFSET 0x6B
 
 /* block `k` of the current command buffer (the same helper as hw_subframe_build: the blocks are 2576 bytes apart) */
 static AudioBlock *audio_block(u32 k)
@@ -69,12 +60,6 @@ static s16 gain16(const AudioState *voice, s32 k)
     default: raw = (s16)voice->value46; break;
     }
     return (s16)pp_f2i_s32((f32)(s32)raw * voice->value);
-}
-
-/* the piece lookup of a streamed sample (one registry call under the harness) */
-static void pieces_resolve(AudioPieces *out, u32 offset, u32 length, u32 base)
-{
-    pp_hw_sample_cache_resolve(out, offset, length, base);
 }
 
 void pp_hw_voice_build_sfd(AudioState *voice, u32 unused, u32 bit_index)
@@ -159,7 +144,7 @@ void pp_hw_voice_build_sfd(AudioState *voice, u32 unused, u32 bit_index)
             u32 phase = D & 3;
 
             if (voice->flags & 1) {
-                pieces_resolve(&cmd->pieces[1], ((D & 0xFFFCu) << 1) + base, ((len_b + phase + 3) & 0xFFFCu) << 1, base);
+                pp_hw_sample_cache_resolve(&cmd->pieces[1], ((D & 0xFFFCu) << 1) + base, ((len_b + phase + 3) & 0xFFFCu) << 1, base);
             } else {
                 cmd->pieces[1].ram[0] = ((D & 0xFFFCu) << 1) + base;
                 cmd->pieces[1].len[1] = 0;
@@ -171,7 +156,7 @@ void pp_hw_voice_build_sfd(AudioState *voice, u32 unused, u32 bit_index)
         }
         t1 = A & 3;
         if (voice->flags & 1) {
-            pieces_resolve(&cmd->pieces[0], ((A & 0xFFFCu) << 1) + base, ((len_a + t1 + 3) & 0xFFFCu) << 1, base);
+            pp_hw_sample_cache_resolve(&cmd->pieces[0], ((A & 0xFFFCu) << 1) + base, ((len_a + t1 + 3) & 0xFFFCu) << 1, base);
         } else {
             cmd->pieces[0].ram[0] = ((A & 0xFFFCu) << 1) + base;
             cmd->pieces[0].len[1] = 0;
@@ -192,7 +177,7 @@ void pp_hw_voice_build_sfd(AudioState *voice, u32 unused, u32 bit_index)
             t0 = D & 0x3F;
             t1 = t0 & 0x1F;
             if (voice->flags & 1) {
-                pieces_resolve(&cmd->pieces[1], (D >> 6) * 0x28u + base + 0x100, ((((len_b + t1 + 0x1F) >> 5) + (t0 >> 5) + 1) >> 1) * 0x28u, base + 0x100);
+                pp_hw_sample_cache_resolve(&cmd->pieces[1], (D >> 6) * 0x28u + base + 0x100, ((((len_b + t1 + 0x1F) >> 5) + (t0 >> 5) + 1) >> 1) * 0x28u, base + 0x100);
             } else {
                 cmd->pieces[1].ram[0] = (D >> 6) * 0x28u + base + 0x100;
                 cmd->pieces[1].len[1] = 0;
@@ -205,7 +190,7 @@ void pp_hw_voice_build_sfd(AudioState *voice, u32 unused, u32 bit_index)
         t0 = A & 0x3F;
         t2 = t0 & 0x1F;
         if (voice->flags & 1) {
-            pieces_resolve(&cmd->pieces[0], (A >> 6) * 0x28u + base + 0x100, ((((len_a + t2 + 0x1F) >> 5) + (t0 >> 5) + 1) >> 1) * 0x28u, base + 0x100);
+            pp_hw_sample_cache_resolve(&cmd->pieces[0], (A >> 6) * 0x28u + base + 0x100, ((((len_a + t2 + 0x1F) >> 5) + (t0 >> 5) + 1) >> 1) * 0x28u, base + 0x100);
             cmd->codebook = pp_hw_codebook_fetch(base);
         } else {
             cmd->pieces[0].ram[0] = (A >> 6) * 0x28u + base + 0x100;

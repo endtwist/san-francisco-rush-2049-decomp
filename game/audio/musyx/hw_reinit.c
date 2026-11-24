@@ -7,14 +7,9 @@
  *
  * ROM: 0x80014434 (84 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-void pp_hw_ai_set_frequency(u32 *frequency);
-void pp_hw_lock_init(void);
-u8 pp_hw_flags_to_mode(u32 flags);
-void pp_hw_init_common(const u32 *frequency, u16 count, u16 size, u8 mode);
+#include "musyx.h"
 
-s32 pp_hw_reinit(u32 *frequency, u16 count, u16 size, u32 flags);
 
 /* Restarts the audio hardware layer: the lock, the AI rate (the slot behind `frequency` is the request and receives the rate the AI runs
  * at, which hw_init_common also reads) and the common part of the init with the mode the flags select. */

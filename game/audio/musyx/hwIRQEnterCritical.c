@@ -8,11 +8,10 @@
  *
  * ROM: 0x80014624 (44 bytes)
  */
-#include "pp_rt.h"
 #include "musyx_os.h"
 #include "native/types.h"
+#include "musyx.h"
 
-void pp_hwIRQEnterCritical(void);
 
 void pp_hwIRQEnterCritical(void)
 {

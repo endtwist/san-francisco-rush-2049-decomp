@@ -1,10 +1,9 @@
 /*
- * streamInit — MusyX: marks every stream record (24 bytes each from
- * 0x8004FA50, one per voice) as unused by clearing its mode byte.
+ * streamInit — MusyX: marks every stream record (stream_slots, one per
+ * voice) as unused by clearing its mode byte.
  *
  * ROM: 0x8001C390 (60 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
 

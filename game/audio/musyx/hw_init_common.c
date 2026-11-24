@@ -12,15 +12,10 @@
  *
  * ROM: 0x80014198 (476 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
-void pp_hw_frame_callback_install(void);
-void pp_hw_delay_alloc(u32 rate, u16 duration);
-void pp_hw_voices_alloc(u16 count, u32 frequency);
-void pp_hw_dma_init(u16 count, u32 frequency, u8 mode);
+#include "musyx.h"
 
-void pp_hw_init_common(const u32 *frequency, u16 count, u16 size, u8 mode);
 
 void pp_hw_init_common(const u32 *frequency, u16 count, u16 size, u8 mode)
 {

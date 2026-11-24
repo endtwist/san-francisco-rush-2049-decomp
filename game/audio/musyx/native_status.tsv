@@ -21,16 +21,11 @@ dataRemoveLayer	80015C0C	left	no	2 raw pp_ld/pp_st through address values of fix
 dataRemoveMacro	80016998	left	yes	model: data_registry_800385A0 has one element or one instance where the code indexes an array; LDR/STR records at computed addresses; block copy/zero through addresses
 dataRemoveSDir	800161A0	converted	no	native members and typed pointers; never called in the 22 sessions: not verified by diffcheck
 dataRemoveSampleReference	800163A8	left	yes	5 raw pp_ld/pp_st through address values of record types SampleRecord (no native struct with these members in types.h; hw voice array is reached through the u32 hw.voice_slots); LDR/STR records at computed addresses
-data_entry_compare	80016E40	left	yes	LDR/STR records at computed addresses
-data_fx_compare	80017018	left	yes	1 raw pp_ld/pp_st through address values of record types PackedLeadingKey (no native struct with these members in types.h; hw voice array is reached through the u32 hw.voice_slots); LDR/STR records at computed addresses
-data_layer_compare	80016F58	left	no	2 raw pp_ld/pp_st through address values of record types PackedKey (no native struct with these members in types.h; hw voice array is reached through the u32 hw.voice_slots); never called in the sessions
-data_sdir_compare	80016CE0	left	yes	1 raw pp_ld/pp_st through address values of fixed-address tables the model does not map as arrays; LDR/STR records at computed addresses
 f64_trunc_u32	8001E688	no emulated state	yes	no LD/ST/pp_ld/pp_st in the original port; only calls through the registry and plain arithmetic; formatting only
 hwBreak	80014AF0	left	yes	3 raw pp_ld/pp_st through address values of record types AudioState (no native struct with these members in types.h; hw voice array is reached through the u32 hw.voice_slots)
 hwDisableIrq	80014594	converted	yes	native members and typed pointers
 hwEnableIrq	800145DC	converted	yes	native members and typed pointers
 hwExit	800144F0	converted	no	native members and typed pointers; never called in the 22 sessions: not verified by diffcheck
-hwFlushStream	80014C40	no emulated state	no	no LD/ST/pp_ld/pp_st in the original port; only calls through the registry and plain arithmetic; formatting only; never called in the sessions
 hwFrq2Pitch	80014D30	converted	no	native members and typed pointers; never called in the 22 sessions: not verified by diffcheck
 hwGetPos	80014C18	left	no	1 raw pp_ld/pp_st through address values of record types AudioState (no native struct with these members in types.h; hw voice array is reached through the u32 hw.voice_slots); never called in the sessions
 hwGlobalActivity	800146AC	no emulated state	no	no LD/ST/pp_ld/pp_st in the original port; only calls through the registry and plain arithmetic; formatting only; never called in the sessions
@@ -40,8 +35,6 @@ hwInit	800143C0	converted	no	native members and typed pointers; never called in 
 hwInitSamplePlayback	800146B4	left	yes	22 raw pp_ld/pp_st through address values of record types AudioState (no native struct with these members in types.h; hw voice array is reached through the u32 hw.voice_slots); LDR/STR records at computed addresses
 hwIsActive	8001467C	left	yes	1 raw pp_ld/pp_st through address values of record types AudioSlot (no native struct with these members in types.h; hw voice array is reached through the u32 hw.voice_slots)
 hwKeyOff	80014B3C	left	yes	4 raw pp_ld/pp_st through address values of record types AudioState (no native struct with these members in types.h; hw voice array is reached through the u32 hw.voice_slots)
-hwRemoveSample	80014D08	left	yes	2 raw pp_ld/pp_st through address values of fixed-address tables the model does not map as arrays
-hwSaveSample	80014CFC	left	yes	2 raw pp_ld/pp_st through address values of fixed-address tables the model does not map as arrays
 hwSetADSR	800148F8	left	yes	8 raw pp_ld/pp_st through address values of record types AudioSlot (no native struct with these members in types.h; hw voice array is reached through the u32 hw.voice_slots)
 hwSetPitch	80014A0C	left	yes	2 raw pp_ld/pp_st through address values of record types AudioSlot (no native struct with these members in types.h; hw voice array is reached through the u32 hw.voice_slots)
 hwSetVolume	80014A74	left	yes	state reached through u32 addresses of other tables
@@ -55,7 +48,6 @@ hw_codebook_cache_age	80012200	converted	yes	native members and typed pointers
 hw_codebook_cache_free	800121BC	converted	no	native members and typed pointers; never called in the 22 sessions: not verified by diffcheck
 hw_codebook_cache_init	80011F60	left	yes	21 raw pp_ld/pp_st through address values of record types AudioBufferNode (no native struct with these members in types.h; hw voice array is reached through the u32 hw.voice_slots)
 hw_codebook_fetch	80012234	left	yes	9 raw pp_ld/pp_st through address values of fixed-address tables the model does not map as arrays; LDR/STR records at computed addresses
-hw_data_init_noop	80014CF4	no emulated state	yes	no LD/ST/pp_ld/pp_st in the original port; only calls through the registry and plain arithmetic; formatting only
 hw_delay_alloc	80010DD8	converted	yes	native members and typed pointers
 hw_delay_exit	800110C4	converted	no	native members and typed pointers; never called in the 22 sessions: not verified by diffcheck
 hw_delay_release	80011074	converted	no	native members and typed pointers; never called in the 22 sessions: not verified by diffcheck
@@ -93,7 +85,6 @@ hw_voice_quick_release	8001489C	left	yes	1 raw pp_ld/pp_st through address value
 hw_voice_reset	80011C1C	left	yes	9 raw pp_ld/pp_st through address values of record types AudioState (no native struct with these members in types.h; hw voice array is reached through the u32 hw.voice_slots); LDR/STR records at computed addresses
 hw_voices_alloc	80011104	left	yes	5 raw pp_ld/pp_st through address values of record types AudioState (no native struct with these members in types.h; hw voice array is reached through the u32 hw.voice_slots)
 hw_voices_free	8001144C	converted	no	native members and typed pointers; never called in the 22 sessions: not verified by diffcheck
-hw_voices_update_done_noop	80014D14	no emulated state	yes	no LD/ST/pp_ld/pp_st in the original port; only calls through the registry and plain arithmetic; formatting only
 hw_volume_calc	8001E0E0	left	yes	23 raw pp_ld/pp_st through address values of fixed-address tables the model does not map as arrays
 inpFXCopyCtrl	80020DA8	left	no	16 raw pp_ld/pp_st through address values of record types VoicePrefix (no native struct with these members in types.h; hw voice array is reached through the u32 hw.voice_slots); never called in the sessions
 inpGetDoppler	800214A8	converted	yes	native members and typed pointers (round 2 batch B1)
@@ -118,7 +109,6 @@ inpTranslateExCtrl	80021548	no emulated state	no	no LD/ST/pp_ld/pp_st in the ori
 macHandle	80023E9C	left	yes	89 raw pp_ld/pp_st through address values of fixed-address tables the model does not map as arrays
 macSetExternalKeyoff	80021700	left	no	3 raw pp_ld/pp_st through address values of record types VoiceState (no native struct with these members in types.h; hw voice array is reached through the u32 hw.voice_slots); never called in the sessions
 macStart	80024988	left	yes	29 raw pp_ld/pp_st through address values of record types MacroState (no native struct with these members in types.h; hw voice array is reached through the u32 hw.voice_slots)
-s3dExit	8001E0D4	no emulated state	no	no LD/ST/pp_ld/pp_st in the original port; only calls through the registry and plain arithmetic; formatting only; never called in the sessions
 s3dHandle	8001DDE0	left	yes	73 raw pp_ld/pp_st through address values of record types StateNode (no native struct with these members in types.h; hw voice array is reached through the u32 hw.voice_slots); emulated frame slots whose address is passed to callees or used as arrays
 s3dInit	8001E0C0	converted	yes	native members and typed pointers
 s3d_clamp_14bit	8001CCC0	no emulated state	no	no LD/ST/pp_ld/pp_st in the original port; only calls through the registry and plain arithmetic; formatting only; never called in the sessions
@@ -214,7 +204,6 @@ snd_group_remove_layers	800151D0	left	yes	2 raw pp_ld/pp_st through address valu
 snd_group_remove_macros	800150C8	left	yes	2 raw pp_ld/pp_st through address values of fixed-address tables the model does not map as arrays
 snd_group_remove_sdir	800152A8	left	yes	2 raw pp_ld/pp_st through address values of fixed-address tables the model does not map as arrays
 snd_init_engine	800107E0	converted	yes	native members and typed pointers
-snd_macro_id_compare	80016BF8	left	yes	LDR/STR records at computed addresses
 snd_pool_find	80014E1C	left	yes	1 raw pp_ld/pp_st through address values of record types RelativeEntry (no native struct with these members in types.h; hw voice array is reached through the u32 hw.voice_slots); LDR/STR records at computed addresses
 snd_pool_find_curve	80014E90	left	yes	1 raw pp_ld/pp_st through address values of record types ResourceOffsets (no native struct with these members in types.h; hw voice array is reached through the u32 hw.voice_slots)
 snd_pool_find_keymap	80014EBC	left	no	1 raw pp_ld/pp_st through address values of record types ResourceOffsets (no native struct with these members in types.h; hw voice array is reached through the u32 hw.voice_slots); never called in the sessions
@@ -223,7 +212,6 @@ snd_pool_find_macro	80014E64	left	yes	1 raw pp_ld/pp_st through address values o
 snd_pre_nmi	800205E4	no emulated state	no	no LD/ST/pp_ld/pp_st in the original port; only calls through the registry and plain arithmetic; formatting only; never called in the sessions
 snd_reinit	800108E0	left	no	2 raw pp_ld/pp_st through address values of fixed-address tables the model does not map as arrays; emulated frame slots whose address is passed to callees or used as arrays; never called in the sessions
 snd_set_hooks	80020598	left	yes	block copy/zero through addresses
-snd_set_mono	80020518	left	yes	model: view of a different width (u8->u32 rec2[30].unk_40)
 streamHandle	8001C3CC	converted	yes	native members and typed pointers
 streamInit	8001C390	converted	yes	native members and typed pointers
 stream_buffers_flush	8001C508	converted	yes	native members and typed pointers

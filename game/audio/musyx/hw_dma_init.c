@@ -4,7 +4,7 @@
  *
  * Works out how many requests a frame can need from the voice count, the
  * rate and the frame length (the hw.ai_ring_24 flag changes the frame length),
- * allocates the 12-byte request records (twice that count), creates the DMA
+ * allocates the PI request records (twice that count), creates the DMA
  * completion queue (hw_dma_queue) and clears the busy flag (hw.dma_busy). Then
  * initialises the codebook cache with one node per request and the sample
  * cache from a per-mode line count times the voice count.
@@ -12,15 +12,11 @@
  * ROM: 0x800114C0 (904 bytes)
  * The allocation is resource_alloc_init (the service hook: musyx_hooks.h).
  */
-#include <stdlib.h>
-#include "pp_rt.h"
 #include "musyx_hooks.h"
 #include "native/types.h"
 #include "musyx_native.h"
-void pp_hw_codebook_cache_init(s32 count);
-void pp_hw_sample_cache_init(u16 count);
+#include "musyx.h"
 
-void pp_hw_dma_init(u16 count, u32 frequency, u8 mode);
 
 OSMesgQueue hw_dma_queue;
 u32 hw_dma_block;                    /* the heap block of the request list (hw_dma_exit frees it) */

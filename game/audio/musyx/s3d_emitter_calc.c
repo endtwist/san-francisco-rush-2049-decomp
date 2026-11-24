@@ -2,7 +2,7 @@
  * s3d_emitter_calc — MusyX 3D sound: works out an emitter's volume, doppler
  * and pan.
  *
- * Loops over every listener (list at 0x8004FD54). A listener within the
+ * Loops over every listener (s3d.listeners). A listener within the
  * emitter's maximum distance adds to the volume: its gain times a fall-off
  * between the emitter's minimum and maximum volume, shaped by a curve factor
  * over distance / maximum distance. Unless the emitter is silenced (flag
@@ -19,21 +19,17 @@
  * dc-const: 8002D900=3C888889   (the 1/60 s step, a rodata word compiled in)
  * dc-direct: 0x80024BF0=audio/musyx/salApplyMatrix.c, 0x80024C9C=audio/musyx/salNormalizeVector.c
  */
-#include <math.h>
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_s3d.h"
+#include "musyx.h"
 
-void pp_s3d_emitter_calc(const Emitter *e, f32 *vol, f32 *dop, f32 *px, f32 *py, f32 *pz);
-void pp_salApplyMatrix(const f32 *mat, const f32 *in, f32 *out);
-f32 pp_salNormalizeVector(f32 *vec);
 
-/* s3d_emitter_calc @ 0x8001C860: volume, doppler and pan of emitter `e` over all listeners. `pz` is the mean front/back share, `px` / `py`
+/* s3d_emitter_calc: volume, doppler and pan of emitter `e` over all listeners. `pz` is the mean front/back share, `px` / `py`
  * the means of the normalised side and up components; they stay as they were when there is no listener. */
 void pp_s3d_emitter_calc(const Emitter *e, f32 *vol, f32 *dop, f32 *px, f32 *py, f32 *pz)
 {
-    f32 vec[3];                              /* the 12 bytes the original kept in its frame, handed to the sal* callees */
-    const f32 step = 0.016666668f;           /* 1/60 s (rodata word 0x8002D900) */
+    f32 vec[3];                              /* the vector handed to the sal* callees */
+    const f32 step = 0.016666668f;           /* 1/60 s */
     f32 zsum = 0.0f, ax = 0.0f, ay = 0.0f;
     const S3dListener *l;
     u32 n = 0;

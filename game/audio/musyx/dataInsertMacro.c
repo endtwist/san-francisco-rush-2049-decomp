@@ -2,26 +2,22 @@
  * dataInsertMacro — MusyX: registers a SoundMacro, or takes another
  * reference on one.
  *
- * The macro table (count 0x8003DA20, 8-byte {payload, id, references}
- * entries at 0x8003E228, at most 2048) is sorted by id and indexed by the
- * 512 {count, first} ranges at 0x8003DA28, one per 64 ids. A new macro is
+ * The macro table (macro_table, macro_count entries of {payload, id,
+ * references}, at most 2048) is sorted by id and indexed by the 512
+ * {count, first} ranges of macro_ranges, one per 64 ids. A new macro is
  * inserted at its sorted position under the engine lock, the `first` of
  * every later range is moved up by one, and the call returns 1. An id
  * already present has its reference count incremented and returns 0, as does
  * a full table.
  *
- * Native: the payload is the pointer to the macro's command bytes in the sound group (the thunk turns the address of the registry call into it).
+ * The payload is the pointer to the macro's command bytes in the sound group.
  *
  * ROM: 0x8001671C (636 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
-#include "rom_calls.h"
-void pp_hwEnableIrq(void);
-void pp_hwDisableIrq(void);
+#include "musyx.h"
 
-s32 pp_dataInsertMacro(u16 id, const u8 *payload);
 
 s32 pp_dataInsertMacro(u16 id, const u8 *payload)
 {
@@ -74,11 +70,3 @@ s32 pp_dataInsertMacro(u16 id, const u8 *payload)
     pp_hwEnableIrq();
     return 0;
 }
-
-PPRet pp_thunk_dataInsertMacro(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_dataInsertMacro((u16)a[0].v.i, mxr_from(a[1].v.i));
-    return r;
-}
-const PPPortInfo pp_info_dataInsertMacro = { "dataInsertMacro", 0x8001671Cu, "ii", 'i', 32, pp_thunk_dataInsertMacro, 'g' };

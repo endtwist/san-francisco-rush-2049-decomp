@@ -8,13 +8,9 @@
  *
  * ROM: 0x80020494 (132 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-void pp_hwDisableIrq(void);
-void pp_hwEnableIrq(void);
-void pp_synthVolume(u8 volume, u16 time, u8 vGroup, u8 seqMode, u32 seqId);
+#include "musyx.h"
 
-void pp_sndMasterVolume(u8 channel, u16 duration, u8 first, u8 second);
 
 void pp_sndMasterVolume(u8 channel, u16 duration, u8 first, u8 second)
 {

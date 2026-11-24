@@ -9,15 +9,10 @@
  *
  * ROM: 0x8001B9F8 (960 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
-#include "musyx_native.h"
-void pp_sndConvertMs(u32 *time);
+#include "musyx.h"
 
-void pp_synthVolume(u8 volume, u16 time, u8 vGroup, u8 seqMode, u32 seqId);
 
 /* start a fade of one channel to `volume` (8.16) over `ticks` (`time` is the step divisor the original used) */
 static void synth_channel_fade(ChannelState *channel, u8 volume, u16 time, u32 ticks)
@@ -42,7 +37,7 @@ void pp_synthVolume(u8 volume, u16 time, u8 vGroup, u8 seqMode, u32 seqId)
         for (i = 0; i < 32; ++i) {
             if (synth_channels[i].type == 0 || synth_channels[i].type == 1) {
                 synth_channel_fade(&synth_channels[i], volume, time, ticks);
-                synth_channels[i].seqId = 4294967295u;
+                synth_channels[i].seqId = 0xFFFFFFFFu;
             }
         }
         return;
@@ -50,7 +45,7 @@ void pp_synthVolume(u8 volume, u16 time, u8 vGroup, u8 seqMode, u32 seqId)
         for (i = 0; i < 32; ++i) {
             if (synth_channels[i].type == 2 || synth_channels[i].type == 3) {
                 synth_channel_fade(&synth_channels[i], volume, time, ticks);
-                synth_channels[i].seqId = 4294967295u;
+                synth_channels[i].seqId = 0xFFFFFFFFu;
             }
         }
         return;
@@ -62,7 +57,7 @@ void pp_synthVolume(u8 volume, u16 time, u8 vGroup, u8 seqMode, u32 seqId)
         for (i = 0; i < 32; ++i) {
             if (synth_channels[i].type == type) {
                 synth_channel_fade(&synth_channels[i], volume, time, ticks);
-                synth_channels[i].seqId = 4294967295u;
+                synth_channels[i].seqId = 0xFFFFFFFFu;
             }
         }
         return;

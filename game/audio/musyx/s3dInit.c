@@ -1,13 +1,12 @@
 /*
- * s3dInit — MusyX 3D sound: clears the emitter list (0x8004FD50) and the
- * listener list (0x8004FD54).
+ * s3dInit — MusyX 3D sound: clears the emitter list (s3d.emitter_list) and
+ * the listener list (s3d.listeners).
  *
  * ROM: 0x8001E0C0 (20 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
+#include "musyx.h"
 
-void pp_s3dInit(void);
 
 void pp_s3dInit(void)
 {

@@ -2,11 +2,11 @@
  * s3d_emitters_start — MusyX 3D sound: starts queued emitters group by
  * group.
  *
- * Each group (12-byte records from 0x8004FDA0) has a queue of waiting
+ * Each group (an s3d_groups record) has a queue of waiting
  * emitters sorted loudest first and a pointer into its running list. A
  * waiting emitter starts at once if nothing is running in its group or its
  * volume beats the running one by more than the upper threshold; between the
- * two thresholds it must win 20 times in a row (counter at offset 62) first;
+ * two thresholds it must win 20 times in a row (the group's win counter) first;
  * at or below the lower threshold it waits. Starting means synthFXStart
  * with volume 127 and pan 64: on failure the emitter is marked finished
  * (unless flag 2), on success its fade-in starts from 0 (flag 0x100000), its
@@ -17,16 +17,13 @@
  *
  * dc-const: 8002D904=3E19999A,8002D908=3DA3D70A   (the two thresholds, rodata words compiled in)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_bounds.h"
 #include "native/nat_s3d.h"
-void pp_s3d_fx_params_set(Emitter *em, f32 vol, f32 xPan, f32 yPan, f32 zPan, f32 doppler);
-u32 pp_synthFXStart(u16 identifier, u8 first, u8 second);
+#include "musyx.h"
 
-void pp_s3d_emitters_start(void);
 
-/* s3d_emitters_start @ 0x8001DC08 (the thresholds are the rodata floats 0x8002D908 and 0x8002D904, compiled in) */
+/* the thresholds are compiled-in floats */
 void pp_s3d_emitters_start(void)
 {
     s32 i;
@@ -55,16 +52,16 @@ void pp_s3d_emitters_start(void)
                     }
                 }
                 state->handle = (u32)pp_synthFXStart(state->sound_id, 127, 64);
-                if (state->handle == 4294967295u) {
+                if (state->handle == 0xFFFFFFFFu) {
                     if (!(state->flags & 2)) {
-                        state->flags |= 262144;
-                        state->flags &= ~131072u;
+                        state->flags |= 0x40000;
+                        state->flags &= ~0x20000u;
                     }
                 } else {
                     state->fade = 0.0f;
-                    state->flags |= 1048576;
+                    state->flags |= 0x100000;
                     pp_s3d_fx_params_set(state, entry->distance, entry->first, entry->second, entry->third, entry->fourth);
-                    state->flags &= ~131072u;
+                    state->flags &= ~0x20000u;
                     if (group->active != NULL)
                         group->active = group->active->next;
                 }

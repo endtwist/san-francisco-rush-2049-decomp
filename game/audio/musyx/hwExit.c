@@ -7,17 +7,9 @@
  *
  * ROM: 0x800144F0 (96 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-void pp_hw_voices_free(void);
-void pp_hw_sample_cache_free(void);
-void pp_hw_codebook_cache_free(void);
-void pp_hw_dma_exit(void);
-void pp_hw_delay_exit(void);
-void pp_hw_task_wait(void);
-void pp_hw_frame_callback_remove(void);
+#include "musyx.h"
 
-void pp_hwExit(void);
 
 void pp_hwExit(void)
 {

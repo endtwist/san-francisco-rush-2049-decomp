@@ -2,16 +2,14 @@
  * hwSetVolume — MusyX hardware layer: sets a voice's mix gains.
  *
  * Passes volume, pan, span and the auxiliary send to hw_volume_calc, which
- * writes the four gain fields (offsets 64 to 70) of the voice record.
+ * writes the four gain fields (value40 to value46) of the voice record.
  *
  * ROM: 0x80014A74 (124 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
+#include "musyx.h"
 
-void pp_hw_volume_calc(u16 *left, u16 *right, u32 volume, u32 pan, u32 span, u16 *span_output, u32 aux, u16 *aux_output);
-void pp_hwSetVolume(s32 index, u32 volume, u32 pan, u32 span, u32 aux);
 
 void pp_hwSetVolume(s32 index, u32 volume, u32 pan, u32 span, u32 aux)
 {

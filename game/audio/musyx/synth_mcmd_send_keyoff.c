@@ -8,20 +8,16 @@
  *
  * ROM: 0x80022324 (172 bytes)
  */
-#include "pp_rt.h"
-#include "rom_calls.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_idx.h"
-s32 pp_macSetExternalKeyoff(u32 id);
+#include "musyx.h"
 
-u8 pp_synth_mcmd_send_keyoff(VoiceState *voice, MacroCommand *command);
 
 u8 pp_synth_mcmd_send_keyoff(VoiceState *voice, MacroCommand *command)
 {
     u32 i;
     u32 id;
-    id = (((command->word0 >> 8) & 255) + voice->base_key) << 8;
+    id = (((command->word0 >> 8) & 0xFF) + voice->base_key) << 8;
     id = id | ((command->word0 >> 16) << 16);
     for (i = 0; i < snd_voice_config.voice_count; ++i) {
         if ((id | i) == synth_voice_table[NAT_IDX(i, 32)].identifier)

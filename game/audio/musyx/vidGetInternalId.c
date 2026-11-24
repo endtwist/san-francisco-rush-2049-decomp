@@ -2,37 +2,16 @@
  * vidGetInternalId — MusyX synth: maps a public voice id to the internal
  * voice id (the voice index is the low byte), or -1 if the id is unknown.
  *
- * Also holds local copies of the helper functions listed below.
- *
- * ROM: 0x8001EAA0 (76 bytes)  vid_list_find
- * ROM: 0x8001EDF4 (64 bytes)  vidGetInternalId
+ * ROM: 0x8001EDF4 (64 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
+#include "musyx.h"
 
-static VidNode *pp_vid_list_find(u32 key);
-s32 pp_vidGetInternalId(u32 key);
-
-/* The used-id list is sorted by key. */
-static VidNode *pp_vid_list_find(u32 key)
-{
-    VidNode *node;
-    node = vid_list.head;
-    while (node != NULL) {
-        if (key == node->key)
-            return node;
-        if (key < node->key)
-            break;
-        node = node->next;
-    }
-    return NULL;
-}
 
 s32 pp_vidGetInternalId(u32 key)
 {
     VidNode *node;
-    if (key != 4294967295u) {
+    if (key != 0xFFFFFFFFu) {
         node = pp_vid_list_find(key);
         if (node != NULL)
             return node->value;

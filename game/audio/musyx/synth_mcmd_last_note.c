@@ -1,20 +1,14 @@
 /*
  * synth_mcmd_last_note — SoundMacro command 0x1A (LASTNOTE): sets the note
- * to the channel's previous note (offset 0xC1) plus a signed byte, clamped
+ * to the channel's previous note (original_key) plus a signed byte, clamped
  * to 0..127, sets the detune, updates the channel's last note and then waits
  * like WAIT with a 0 argument.
  *
  * ROM: 0x8002279C (216 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "rom_calls.h"
-#include "musyx_native.h"
-u8 pp_synth_mcmd_wait(VoiceState *state, MacroCommand *command);
-void pp_inpSetMidiLastNote(u8 channel, u8 set, u8 value);
+#include "musyx.h"
 
-u8 pp_synth_mcmd_last_note(VoiceState *state, MacroCommand *command);
 
 u8 pp_synth_mcmd_last_note(VoiceState *state, MacroCommand *command)
 {

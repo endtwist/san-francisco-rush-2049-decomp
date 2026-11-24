@@ -2,8 +2,8 @@
  * dataInsertLayer — MusyX: registers a layer table, or takes another
  * reference on one.
  *
- * Keeps the layer table (layer_count entries of layer_table, 12-byte
- * {payload, id, parameter, references} entries, at most 256) sorted by id under the
+ * Keeps the layer table (layer_count entries of layer_table,
+ * {payload, id, parameter, references} each, at most 256) sorted by id under the
  * engine lock. `parameter` is the layer's entry count, returned by
  * the layer lookup. A new id is inserted with one reference and the call
  * returns 1; an id already present has its reference count incremented and
@@ -11,13 +11,10 @@
  *
  * ROM: 0x80015A0C (512 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
-void pp_hwEnableIrq(void);
-void pp_hwDisableIrq(void);
+#include "musyx.h"
 
-s32 pp_dataInsertLayer(u16 id, const u8 *payload, u16 parameter);
 
 s32 pp_dataInsertLayer(u16 id, const u8 *payload, u16 parameter)
 {
@@ -59,11 +56,3 @@ s32 pp_dataInsertLayer(u16 id, const u8 *payload, u16 parameter)
     pp_hwEnableIrq();
     return 1;
 }
-
-PPRet pp_thunk_dataInsertLayer(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_dataInsertLayer((u16)a[0].v.i, mxr_from(a[1].v.i), (u16)a[2].v.i);
-    return r;
-}
-const PPPortInfo pp_info_dataInsertLayer = { "dataInsertLayer", 0x80015A0Cu, "iii", 'i', 32, pp_thunk_dataInsertLayer, 'g' };

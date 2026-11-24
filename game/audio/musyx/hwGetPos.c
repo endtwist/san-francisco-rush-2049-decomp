@@ -1,14 +1,13 @@
 /*
- * hwGetPos — MusyX hardware layer: returns the latched play position (voice
- * record offset 20) of voice `index`.
+ * hwGetPos — MusyX hardware layer: returns the latched play position
+ * (AudioState.position14) of voice `index`.
  *
  * ROM: 0x80014C18 (40 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
+#include "musyx.h"
 
-u32 pp_hwGetPos(s32 index);
 
 u32 pp_hwGetPos(s32 index)
 {

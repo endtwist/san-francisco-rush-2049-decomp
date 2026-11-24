@@ -15,13 +15,11 @@
  *
  * ROM: 0x800139D4 (688 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_bounds.h"
 #include "musyx_native.h"
-void pp_hw_voice_build_sfd(AudioState *voice, u32 unused, u32 bit_index);
+#include "musyx.h"
 
-void pp_hw_subframe_build(u32 output, u16 samples);
 
 /* block `k` of the current command buffer (the blocks are 2576 bytes apart; hw.sfd_current is block 0). The buffer is a heap block outside
  * the model's roots, so a block is made as a record the first time it is reached. */

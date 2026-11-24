@@ -3,14 +3,13 @@
  * release phase.
  *
  * Sets the phase to 3, starts from the current level, aims for scale 0.0 and
- * takes the step count from the voice's release time (offset 40).
+ * takes the step count from the voice's release time (release_count).
  *
  * ROM: 0x80011A3C (40 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
+#include "musyx.h"
 
-void pp_hw_env_release(AudioState *audio);
 
 void pp_hw_env_release(AudioState *audio)
 {

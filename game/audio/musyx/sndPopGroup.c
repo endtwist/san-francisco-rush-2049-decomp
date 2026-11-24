@@ -8,18 +8,11 @@
  *
  * ROM: 0x800154A4 (208 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_bounds.h"
 #include "musyx_native.h"
-void pp_snd_group_remove_macros(const u8 *ids);
-void pp_snd_group_remove_curves(const u8 *ids);
-void pp_snd_group_remove_keymaps(const u8 *ids);
-void pp_snd_group_remove_layers(const u8 *ids);
-void pp_snd_group_remove_sdir(const u8 *ids);
-void pp_snd_group_remove_fx(u16 id);
+#include "musyx.h"
 
-s32 pp_sndPopGroup(void);
 
 /* a resource group: {next offset u32, id u16, type u16, offsets[6] u32 (from the end of the 8-byte head)}, big-endian */
 static const u8 *group_part(const u8 *group, s32 k)

@@ -2,16 +2,15 @@
  * hw_voice_reset — MusyX hardware layer: clears a voice record.
  *
  * Marks the voice inactive, stores `flags`, sets the pitch step to 4096 and
- * the key-held flag, and zeroes the two groups of four gain fields (offsets
- * 24 and 64).
+ * the key-held flag, and zeroes the two groups of four gain fields (fields18
+ * and value40 to value46).
  *
  * ROM: 0x80011C1C (104 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
+#include "musyx.h"
 
-void pp_hw_voice_reset(u16 index, u16 flags);
 
 void pp_hw_voice_reset(u16 index, u16 flags)
 {

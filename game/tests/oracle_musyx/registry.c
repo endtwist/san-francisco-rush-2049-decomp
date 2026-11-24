@@ -2,38 +2,6 @@
 #include "pp_rt.h"
 extern const PPPortInfo pp_info_inflate_io_wait;
 extern const PPPortInfo pp_info_osAiSetFrequency;
-extern const PPPortInfo pp_info_hw_ai_thread;
-extern const PPPortInfo pp_info_hw_dma_list_start;
-extern const PPPortInfo pp_info_dataInitStack;
-extern const PPPortInfo pp_info_sndPushGroup;
-extern const PPPortInfo pp_info_dataInsertKeymap;
-extern const PPPortInfo pp_info_dataRemoveKeymap;
-extern const PPPortInfo pp_info_dataInsertLayer;
-extern const PPPortInfo pp_info_dataRemoveLayer;
-extern const PPPortInfo pp_info_dataInsertCurve;
-extern const PPPortInfo pp_info_dataRemoveCurve;
-extern const PPPortInfo pp_info_dataInsertSDir;
-extern const PPPortInfo pp_info_dataRemoveSDir;
-extern const PPPortInfo pp_info_dataAddSampleReference;
-extern const PPPortInfo pp_info_dataRemoveSampleReference;
-extern const PPPortInfo pp_info_dataInsertFX;
-extern const PPPortInfo pp_info_dataRemoveFX;
-extern const PPPortInfo pp_info_dataInsertMacro;
-extern const PPPortInfo pp_info_dataRemoveMacro;
-extern const PPPortInfo pp_info_dataGetMacro;
-extern const PPPortInfo pp_info_data_sdir_compare;
-extern const PPPortInfo pp_info_dataGetSample;
-extern const PPPortInfo pp_info_data_entry_compare;
-extern const PPPortInfo pp_info_dataGetCurve;
-extern const PPPortInfo pp_info_dataGetKeymap;
-extern const PPPortInfo pp_info_data_layer_compare;
-extern const PPPortInfo pp_info_dataGetLayer;
-extern const PPPortInfo pp_info_data_fx_compare;
-extern const PPPortInfo pp_info_dataGetFX;
-extern const PPPortInfo pp_info_dataInit;
-extern const PPPortInfo pp_info_synthFXStart;
-extern const PPPortInfo pp_info_sndBSearch;
-extern const PPPortInfo pp_info_snd_set_hooks;
 extern const PPPortInfo pp_info_dcache_create_dirty_range;
 extern const PPPortInfo pp_info_effect_node_texture_anim_step;
 extern const PPPortInfo pp_info_sound_emitters_spatialize;
@@ -55,38 +23,6 @@ extern const PPPortInfo pp_info_results_menu_boxes_set;
 const PPPortInfo *const pp_registry[] = {
     &pp_info_inflate_io_wait,
     &pp_info_osAiSetFrequency,
-    &pp_info_hw_ai_thread,
-    &pp_info_hw_dma_list_start,
-    &pp_info_dataInitStack,
-    &pp_info_sndPushGroup,
-    &pp_info_dataInsertKeymap,
-    &pp_info_dataRemoveKeymap,
-    &pp_info_dataInsertLayer,
-    &pp_info_dataRemoveLayer,
-    &pp_info_dataInsertCurve,
-    &pp_info_dataRemoveCurve,
-    &pp_info_dataInsertSDir,
-    &pp_info_dataRemoveSDir,
-    &pp_info_dataAddSampleReference,
-    &pp_info_dataRemoveSampleReference,
-    &pp_info_dataInsertFX,
-    &pp_info_dataRemoveFX,
-    &pp_info_dataInsertMacro,
-    &pp_info_dataRemoveMacro,
-    &pp_info_dataGetMacro,
-    &pp_info_data_sdir_compare,
-    &pp_info_dataGetSample,
-    &pp_info_data_entry_compare,
-    &pp_info_dataGetCurve,
-    &pp_info_dataGetKeymap,
-    &pp_info_data_layer_compare,
-    &pp_info_dataGetLayer,
-    &pp_info_data_fx_compare,
-    &pp_info_dataGetFX,
-    &pp_info_dataInit,
-    &pp_info_synthFXStart,
-    &pp_info_sndBSearch,
-    &pp_info_snd_set_hooks,
     &pp_info_dcache_create_dirty_range,
     &pp_info_effect_node_texture_anim_step,
     &pp_info_sound_emitters_spatialize,

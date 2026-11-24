@@ -3,16 +3,14 @@
  * cache.
  *
  * Decrements the non-zero countdown of every node on the active list (head
- * 0x80038344). A node whose countdown is 0 may be recycled by
+ * codebook_active). A node whose countdown is 0 may be recycled by
  * pp_hw_codebook_fetch().
  *
  * ROM: 0x80012200 (52 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-u32 pp_hw_codebook_fetch(u32 id);
+#include "musyx.h"
 
-void pp_hw_codebook_cache_age(void);
 
 void pp_hw_codebook_cache_age(void)
 {

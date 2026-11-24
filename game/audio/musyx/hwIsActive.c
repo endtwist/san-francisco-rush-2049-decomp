@@ -4,11 +4,10 @@
  *
  * ROM: 0x8001467C (48 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
+#include "musyx.h"
 
-u8 pp_hwIsActive(s32 index);
 
 u8 pp_hwIsActive(s32 index)
 {

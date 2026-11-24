@@ -10,30 +10,25 @@
  * this sample that overlap the range are topped up (to 0x600, or to the end
  * of the request rounded up to 0x100), moved to the front, and the part they
  * cover is cut off the request. What is left is loaded into lines taken with
- * pp_hw_sample_cache_take_line(). Every load appends a 12-byte {length, ROM
- * source, RAM destination} request to the PI request list. One piece gives
+ * pp_hw_sample_cache_take_line(). Every load appends a PiRequest {length, ROM
+ * source, RAM destination} to the PI request list. One piece gives
  * {ram1, len1, 0}; two pieces are ordered by ROM address. A request is
  * assumed to need at most two pieces; longer ones keep their pieces in the ROM frame's overlapping tables (see PIECE_SRC below).
  *
- * Native: the cache lines are SampleCacheLine (SampleCacheLine) records linked by real pointers (sample_cache_newest, sample_cache_oldest, sample_cache_free), the request list the PiRequest
+ * The cache lines are SampleCacheLine records linked by pointers (sample_cache_newest, sample_cache_oldest, sample_cache_free), the request list the PiRequest
  * array pi_requests, `out` an AudioPieces, the pieces of the call three local arrays. The tag, the ROM base of a line and the request offset are
  * SampleSource words (nl_samplebank.h), compared and added to, never read as addresses; the buffer of a line (buffer) is the RAM address the
- * piece reports, which the sound frame command still carries as a word. Each load is one dma_call: the data-cache hint of the original (the
- * recorded dcache_create_dirty_range call under the harness, no call in the end state) and the request entry.
+ * piece reports, which the sound frame command still carries as a word. Each load is one dma_request: the request entry.
  *
  * ROM: 0x80012730 (1512 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_bounds.h"
-#include "native/nat_stage.h"
-#include "native/nat_audio_types.h"
+#include "musyx.h"
 
 
-void pp_hw_sample_cache_resolve(AudioPieces *out, u32 a1, u32 a2, u32 tag);
-SampleCacheLine *pp_hw_sample_cache_take_line(u32 tag);
 
-/* One PI request: the data-cache hint with the running counter (+0xC), then the request {length, source, destination} at pi_requests[pi_request_count], count++. */
+/* One PI request: the data-cache hint counter advances, then the request {length, source, destination} goes to pi_requests[pi_request_count], count++. */
 static void dma_request(u32 length, u32 source, u32 destination)
 {
     PiRequest *request;

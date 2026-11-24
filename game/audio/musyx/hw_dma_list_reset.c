@@ -4,15 +4,14 @@
  *
  * Sets the request count (pi_request_count) to 0 and points the allocation cursor
  * (counter) at the start of the list, with handle holding the same
- * address rounded down to 16 bytes.
+ * address rounded down to a multiple of 16.
  *
  * ROM: 0x80011894 (44 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat.h"
+#include "musyx.h"
 
-void pp_hw_dma_list_reset(void);
 
 void pp_hw_dma_list_reset(void)
 {

@@ -3,7 +3,7 @@
  *
  * Walks the chain of groups in the project data `groups` (each holds the
  * offset of the next, the chain ends at 0xFFFFFFFF) for `identifier`. The
- * found group is pushed on the group stack (pointers from 0x80038398, at
+ * found group is pushed on the group stack (snd_group_slots, at
  * most 128) and its macros, sample directory (with sample base `address` and
  * sample records `records`), curves, keymaps, layers and, for SFX groups
  * (type 1), FX table are registered from the resource pool `resources`.
@@ -12,18 +12,11 @@
  *
  * ROM: 0x8001536C (312 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_bounds.h"
 #include "musyx_native.h"
-void pp_snd_group_insert_macros(const u8 *ids, const u8 *resources);
-void pp_snd_group_insert_curves(const u8 *ids, const u8 *resources);
-void pp_snd_group_insert_keymaps(const u8 *ids, const u8 *resources);
-void pp_snd_group_insert_layers(const u8 *ids, const u8 *resources);
-void pp_snd_group_insert_sdir(const u8 *ids, u32 address, const u8 *records);
-void pp_snd_group_insert_fx(u16 id, const u8 *data);
+#include "musyx.h"
 
-s32 pp_sndPushGroup(const u8 *groups, u16 identifier, u32 address, const u8 *records, const u8 *resources);
 
 /* a resource group: {next offset u32, id u16, type u16, offsets[6] u32 (from the end of the 8-byte head)}, big-endian */
 static const u8 *group_part(const u8 *group, s32 k)
@@ -36,7 +29,7 @@ s32 pp_sndPushGroup(const u8 *groups, u16 identifier, u32 address, const u8 *rec
     const u8 *group;
     if (snd_engine.initialized && snd_group_stack.count < 128) {
         group = groups;
-        while (mxr_be32(group) != 4294967295u) {
+        while (mxr_be32(group) != 0xFFFFFFFFu) {
             if (mxr_be16(group + 4) == identifier) {
                 NAT_AT(snd_group_slots, snd_group_stack.count).group = (void *)group;
                 pp_snd_group_insert_macros(group_part(group, 0), resources);
@@ -55,11 +48,3 @@ s32 pp_sndPushGroup(const u8 *groups, u16 identifier, u32 address, const u8 *rec
     }
     return 0;
 }
-
-PPRet pp_thunk_sndPushGroup(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_sndPushGroup(mxr_ptr(a[0].v.i), (u16)a[1].v.i, a[2].v.i, mxr_ptr(a[3].v.i), mxr_ptr(a[4].v.i));
-    return r;
-}
-const PPPortInfo pp_info_sndPushGroup = { "sndPushGroup", 0x8001536Cu, "iiiii", 'i', 32, pp_thunk_sndPushGroup, 'g' };

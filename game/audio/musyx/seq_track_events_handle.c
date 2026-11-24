@@ -18,25 +18,16 @@
  *
  * ROM: 0x80017D38 (872 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_bounds.h"
 #include "musyx_native.h"
-void pp_seq_note_free(SequenceNode *node);
-void pp_seqCrossFade(const SequenceRequest *state, u32 *result, u8 unlocked);
-SequenceNode *pp_seq_note_alloc(void);
-u32 pp_synthStartSound(u32 packed, u8 key, u8 volume, u8 panning, u8 channel, u8 set, u16 offset, u16 section, u8 group, s16 priorityOffset);
-void pp_inpSetMidiCtrl(u8 controller, u8 channel, u8 set, u8 value);
-void pp_seq_channel_ctrl130_set(u8 channel, u8 value);
-void pp_seq_program_change(SequenceContext *context, u8 program, u8 channel);
+#include "musyx.h"
 
-u8 pp_seq_track_events_handle(void);
 
 /* the sequence being played (seq.current_context); the event streams are song data, read big-endian through the pointers of the
- * context (window pointers under the harness, see mxr_fix_context) */
+ * context */
 #define CTX (seq.current_context)
 
-/* seq_track_events_handle @ 0x80017D38 */
 u8 pp_seq_track_events_handle(void)
 {
     s32 i;
@@ -67,18 +58,18 @@ u8 pp_seq_track_events_handle(void)
                 CTX->track_events[i] = NULL;
             } else {
                 advance = 4;
-                if ((key & 128) == 128 && velocity == 0) {
-                    pp_seq_program_change(CTX, (u8)(key & 127), channel);
-                } else if ((key & 128) == 128 && velocity == 1) {
-                    pp_seq_channel_ctrl130_set((u8)(key & 127), channel);
-                } else if ((key & 128) == 128 && (velocity & 128) == 128) {
-                    if ((velocity & 127) == 104) {
+                if ((key & 0x80) == 128 && velocity == 0) {
+                    pp_seq_program_change(CTX, (u8)(key & 0x7F), channel);
+                } else if ((key & 0x80) == 128 && velocity == 1) {
+                    pp_seq_channel_ctrl130_set((u8)(key & 0x7F), channel);
+                } else if ((key & 0x80) == 128 && (velocity & 0x80) == 128) {
+                    if ((velocity & 0x7F) == 104) {
                         if (CTX->request_pending) {
                             pp_seqCrossFade(&CTX->request, (u32 *)CTX->request_result, 1);
                             CTX->request_pending = 0;
                         }
                     } else {
-                        pp_inpSetMidiCtrl((u8)(velocity & 127), channel, (u8)seq.current_index, (u8)(key & 127));
+                        pp_inpSetMidiCtrl((u8)(velocity & 0x7F), channel, (u8)seq.current_index, (u8)(key & 0x7F));
                     }
                 } else if (key != 0 || velocity != 0) {
                     u32 enabled[2];
@@ -88,7 +79,7 @@ u8 pp_seq_track_events_handle(void)
                     enabled[1] = CTX->second114;
                     if (NAT_AT(enabled, pp_div_s32(number, 32)) & (1u << (number & 31 & 31))) {
                         program = NAT_AT(CTX->programs, channel);
-                        if (program != 4294967295u) {
+                        if (program != 0xFFFFFFFFu) {
                             key = key + CTX->track_transpose[i];
                             key = key > 127 ? 127 : (key < 0 ? 0 : key);
                             velocity = velocity + CTX->track_velocity_offset[i];
@@ -96,7 +87,7 @@ u8 pp_seq_track_events_handle(void)
                             note = pp_seq_note_alloc();
                             if (note != NULL) {
                                 identifier = pp_synthStartSound(program, (u8)key, (u8)velocity, 64, channel, (u8)seq.current_index, 0, (u16)number, NAT_AT(CTX->channels528, number), (s16)(seq.current_fade_out_active ? -1 : 0));
-                                if (identifier != 4294967295u) {
+                                if (identifier != 0xFFFFFFFFu) {
                                     note->identifier = identifier;
                                     note->deadline = (s32)(mxr_be16(events + 4) + due);
                                     note->fraction = CTX->track_fraction[i];

@@ -2,19 +2,17 @@
  * synth_mcmd_set_pitch — SoundMacro command 0x1F (SETPITCH): sets the pitch
  * from a target frequency.
  *
- * Compares the command's frequency with the sample's root frequency (offset
- * 92) and finds the note (root key plus or minus whole octaves and
+ * Compares the command's frequency with the sample's root frequency
+ * (pitch5C) and finds the note (root key plus or minus whole octaves and
  * semitones) and detune in cents that give that ratio, using the semitone
  * ratio table. Sets flag 0x100.
  *
  * ROM: 0x80022CD4 (592 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_idx.h"
+#include "musyx.h"
 
-u8 pp_synth_mcmd_set_pitch(VoiceState *state, MacroCommand *command);
 
 u8 pp_synth_mcmd_set_pitch(VoiceState *state, MacroCommand *command)
 {
@@ -25,7 +23,7 @@ u8 pp_synth_mcmd_set_pitch(VoiceState *state, MacroCommand *command)
     u32 ofrq;
     u32 no;
     frq = (u16)(command->word0 >> 8);
-    ofrq = state->pitch5C & 16777215;
+    ofrq = state->pitch5C & 0xFFFFFF;
     if (ofrq == frq) {
         state->key = (u8)(state->pitch5C >> 24);
         state->cents = 0;
@@ -55,6 +53,6 @@ u8 pp_synth_mcmd_set_pitch(VoiceState *state, MacroCommand *command)
             }
         }
     }
-    state->flags = state->flags | 256;
+    state->flags = state->flags | 0x100;
     return 0;
 }

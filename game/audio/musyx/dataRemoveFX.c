@@ -1,20 +1,16 @@
 /*
  * dataRemoveFX — MusyX: unregisters an SFX group.
  *
- * Finds the group by id in the table at 0x80042230 and removes it by
+ * Finds the group by id in fx_group_table and removes it by
  * shifting the later groups down, under the engine lock. Returns 1 if
  * removed, 0 if the id was not registered.
  *
  * ROM: 0x8001661C (256 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
-#include "rom_calls.h"
-void pp_hwEnableIrq(void);
-void pp_hwDisableIrq(void);
+#include "musyx.h"
 
-s32 pp_dataRemoveFX(u16 id);
 
 s32 pp_dataRemoveFX(u16 id)
 {
@@ -33,11 +29,3 @@ s32 pp_dataRemoveFX(u16 id)
     }
     return 0;
 }
-
-PPRet pp_thunk_dataRemoveFX(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_dataRemoveFX((u16)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_dataRemoveFX = { "dataRemoveFX", 0x8001661Cu, "i", 'i', 32, pp_thunk_dataRemoveFX, 'g' };

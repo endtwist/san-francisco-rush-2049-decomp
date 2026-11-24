@@ -4,8 +4,8 @@
  * ROM: 0x8001CCC0 (28 bytes)
  */
 #include "pp_rt.h"
+#include "musyx.h"
 
-u16 pp_s3d_clamp_14bit(u32 value);
 
 u16 pp_s3d_clamp_14bit(u32 value)
 {

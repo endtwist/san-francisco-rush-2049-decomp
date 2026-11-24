@@ -7,21 +7,17 @@
  *
  * ROM: 0x80015228 (128 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
-u32 pp_hwTransAddr(u32 address);
-s32 pp_dataAddSampleReference(u16 id, SampleRecord *records);
-s32 pp_dataInsertSDir(SampleRecord *records, u32 base);
+#include "musyx.h"
 
-void pp_snd_group_insert_sdir(const u8 *ids, u32 address, const u8 *records);
 
 void pp_snd_group_insert_sdir(const u8 *ids, u32 address, const u8 *records)
 {
     u16 id;
-    if (pp_dataInsertSDir(records, pp_hwTransAddr(address))) {
-        while ((id = mxr_be16(ids)) != 65535) {
-            pp_dataAddSampleReference(id, records);
+    if (pp_dataInsertSDir((SampleRecord *)records, pp_hwTransAddr(address))) {
+        while ((id = mxr_be16(ids)) != 0xFFFF) {
+            pp_dataAddSampleReference(id, (SampleRecord *)records);
             ids += 2;
         }
     }

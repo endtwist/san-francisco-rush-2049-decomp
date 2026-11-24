@@ -3,30 +3,14 @@
  *
  * Takes the next unused id from the counter, takes a node from the free list
  * and inserts it in the sorted used list with the voice's internal id as its
- * value, and links the voice to the node (offset 0x18). Returns the id, or
+ * value, and links the voice to the node (entry18). Returns the id, or
  * 0xFFFFFFFF if no node is free.
  *
- * Also holds local copies of the helper functions listed below.
- *
- * ROM: 0x8001EAEC (36 bytes)  vid_next_id
- * ROM: 0x8001ECE0 (276 bytes)  vidMakeNew
+ * ROM: 0x8001ECE0 (276 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
+#include "musyx.h"
 
-static u32 pp_vid_next_id(void);
-u32 pp_vidMakeNew(VoiceState *state);
-
-/* The next public id; 0xFFFFFFFF is the "no id" value and is skipped. */
-static u32 pp_vid_next_id(void)
-{
-    u32 value;
-    do {
-        value = vid_list.next_id++;
-    } while (value == 4294967295u);
-    return value;
-}
 
 /* Gives the voice a public id: a node of the free list goes into the sorted used list with the voice's internal id as its value.
  * Returns the id, or 0xFFFFFFFF when no node is free. */
@@ -47,7 +31,7 @@ u32 pp_vidMakeNew(VoiceState *state)
     }
     node = vid_list.free_nodes;
     if (node == NULL)
-        return 4294967295u;
+        return 0xFFFFFFFFu;
     vid_list.free_nodes = vid_list.free_nodes->next;
     if (vid_list.free_nodes != NULL)
         vid_list.free_nodes->previous = NULL;

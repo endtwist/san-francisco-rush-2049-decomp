@@ -10,64 +10,57 @@
  *
  * ROM: 0x80018448 (492 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
-void pp_inpSetMidiCtrl(u8 controller, u8 channel, u8 set, u8 value);
-
-void pp_seq_modwheel_stream_handle(void);
+#include "musyx.h"
 
 void pp_seq_modwheel_stream_handle(void)
 {
     SequenceContext *context = seq.current_context;
     s32 i;
     for (i = 0; i < MX_COUNT(context->track_mod_stream); i++) {
-        u8 done = 0;
         MX_CHECK(i, context->track_mod_stream);
-        if (context->track_mod_stream[i] != NULL) {
-            do {
-                const u8 *stream = (const u8 *)context->track_mod_stream[i];
-                u8 first = stream[0];
-                u8 second = stream[1];
-                if (first == 128 && second == 0) {
-                    context->track_mod_stream[i] = NULL;
-                    done = 1;
-                } else {
-                    u32 now = (u32)context->track_whole[i] + context->half120;
-                    s16 increment;
-                    s32 width;
-                    u32 deadline;
-                    if (first & 128) {
-                        increment = (s16)(((first & 127) << 8) | second);
-                        width = 2;
-                    } else {
-                        increment = first;
-                        width = 1;
-                    }
-                    deadline = context->track_mod_time[i] + (u32)increment;
-                    if (now >= deadline) {
-                        s16 change;
-                        context->track_mod_stream[i] = (const u8 *)context->track_mod_stream[i] + width;
-                        context->track_mod_time[i] = deadline;
-                        stream = (const u8 *)context->track_mod_stream[i];
-                        first = stream[0];
-                        second = stream[1];
-                        if (first & 128) {
-                            change = (s16)(u16)((((u32)first << 8) | second) << 1);
-                            change = (s16)(change >> 1);
-                            context->track_mod_stream[i] = (const u8 *)context->track_mod_stream[i] + 2;
-                        } else {
-                            change = (s8)first;
-                            context->track_mod_stream[i] = (const u8 *)context->track_mod_stream[i] + 1;
-                        }
-                        context->track_mod_value[i] = (u16)(context->track_mod_value[i] + change);
-                        pp_inpSetMidiCtrl(1, context->track_channel[i], (u8)seq.current_index, (u8)(context->track_mod_value[i] >> 7));
-                        pp_inpSetMidiCtrl(33, context->track_channel[i], (u8)seq.current_index, (u8)(context->track_mod_value[i] & 127));
-                    } else {
-                        done = 1;
-                    }
-                }
-            } while (!done);
+        while (context->track_mod_stream[i] != NULL) {
+            const u8 *stream = (const u8 *)context->track_mod_stream[i];
+            u8 first = stream[0];
+            u8 second = stream[1];
+            u32 now;
+            s16 increment;
+            s32 width;
+            u32 deadline;
+            s16 change;
+            if (first == 0x80 && second == 0) {
+                context->track_mod_stream[i] = NULL;
+                break;
+            }
+            now = (u32)context->track_whole[i] + context->half120;
+            if (first & 0x80) {
+                increment = (s16)(((first & 0x7F) << 8) | second);
+                width = 2;
+            } else {
+                increment = first;
+                width = 1;
+            }
+            deadline = context->track_mod_time[i] + (u32)increment;
+            if (now < deadline) {
+                break;
+            }
+            context->track_mod_stream[i] = (u8 *)context->track_mod_stream[i] + width;
+            context->track_mod_time[i] = deadline;
+            stream = (const u8 *)context->track_mod_stream[i];
+            first = stream[0];
+            second = stream[1];
+            if (first & 0x80) {
+                change = (s16)(u16)((((u32)first << 8) | second) << 1);
+                change = (s16)(change >> 1);
+                context->track_mod_stream[i] = (u8 *)context->track_mod_stream[i] + 2;
+            } else {
+                change = (s8)first;
+                context->track_mod_stream[i] = (u8 *)context->track_mod_stream[i] + 1;
+            }
+            context->track_mod_value[i] = (u16)(context->track_mod_value[i] + change);
+            pp_inpSetMidiCtrl(1, context->track_channel[i], (u8)seq.current_index, (u8)(context->track_mod_value[i] >> 7));
+            pp_inpSetMidiCtrl(33, context->track_channel[i], (u8)seq.current_index, (u8)(context->track_mod_value[i] & 0x7F));
         }
     }
 }

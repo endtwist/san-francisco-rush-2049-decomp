@@ -2,22 +2,18 @@
  * dataInsertKeymap — MusyX: registers a keymap, or takes another reference
  * on one.
  *
- * Keeps the keymap table (count 0x8003C610, 8-byte {payload, id, references}
- * entries at 0x8003C618, at most 2048) sorted by id under the engine lock. A
+ * Keeps the keymap table (keymap_table, keymap_count entries of {payload,
+ * id, references}, at most 2048) sorted by id under the engine lock. A
  * new id is inserted with one reference and the call returns 1; an id
  * already present has its reference count incremented and returns 0, as does
  * a full table.
  *
  * ROM: 0x80015720 (440 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
-#include "rom_calls.h"
-void pp_hwEnableIrq(void);
-void pp_hwDisableIrq(void);
+#include "musyx.h"
 
-s32 pp_dataInsertKeymap(u16 id, const u8 *payload);
 
 s32 pp_dataInsertKeymap(u16 id, const u8 *payload)
 {
@@ -57,11 +53,3 @@ s32 pp_dataInsertKeymap(u16 id, const u8 *payload)
     pp_hwEnableIrq();
     return 1;
 }
-
-PPRet pp_thunk_dataInsertKeymap(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_dataInsertKeymap((u16)a[0].v.i, mxr_from(a[1].v.i));
-    return r;
-}
-const PPPortInfo pp_info_dataInsertKeymap = { "dataInsertKeymap", 0x80015720u, "ii", 'i', 32, pp_thunk_dataInsertKeymap, 'g' };

@@ -5,12 +5,10 @@
  * ROM: 0x800110C4 (64 bytes)
  * Native: the free hook is heap_free_locked_tail (musyx_hooks.h).
  */
-#include "pp_rt.h"
 #include "musyx_hooks.h"
 #include "native/types.h"
-void pp_hw_delay_release(void);
+#include "musyx.h"
 
-void pp_hw_delay_exit(void);
 
 void pp_hw_delay_exit(void)
 {

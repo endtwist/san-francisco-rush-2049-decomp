@@ -1,21 +1,19 @@
 /*
  * voiceIsLastStarted — MusyX synth: returns 1 if the voice is the last one
- * started on its (channel, set), from the tables at 0x80056160 and
- * 0x800561E0, otherwise 0.
+ * started on its (channel, set), from last_started_sets and
+ * last_started, otherwise 0.
  *
  * ROM: 0x80021764 (128 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "musyx_native.h"
+#include "musyx.h"
 
-s32 pp_voiceIsLastStarted(VoiceState *voice);
 
 s32 pp_voiceIsLastStarted(VoiceState *voice)
 {
     u8 index;
-    if (voice->identifier != 4294967295u && voice->channel != 255) {
+    if (voice->identifier != 0xFFFFFFFFu && voice->channel != 255) {
         index = (u8)voice->identifier;
         if (voice->set == 255) {
             MX_CHECK(index, last_started);

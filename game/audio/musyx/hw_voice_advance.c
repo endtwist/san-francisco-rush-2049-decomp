@@ -2,18 +2,16 @@
  * hw_voice_advance — MusyX hardware layer: moves a voice's play position
  * forward by one subframe.
  *
- * The position (a double at offset 8) advances by pitch step * samples /
+ * The position (a double) advances by pitch step * samples /
  * 4096. A looping voice (non-zero loop length) that is held, or has no tail
  * after the loop, wraps back into the loop when it passes the loop end.
  * Anything else stops at the last sample (length - 1).
  *
  * ROM: 0x80011D74 (492 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-f64 pp_f64_trunc_u32(f64 value);
+#include "musyx.h"
 
-void pp_hw_voice_advance(AudioState *audio, u16 samples);
 
 void pp_hw_voice_advance(AudioState *audio, u16 samples)
 {

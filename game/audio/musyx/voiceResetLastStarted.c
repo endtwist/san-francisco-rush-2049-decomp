@@ -4,9 +4,7 @@
  *
  * ROM: 0x80021844 (136 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "musyx_native.h"
 
 void pp_voiceResetLastStarted(VoiceState *voice);
@@ -14,7 +12,7 @@ void pp_voiceResetLastStarted(VoiceState *voice);
 void pp_voiceResetLastStarted(VoiceState *voice)
 {
     u8 index;
-    if (voice->identifier != 4294967295u && voice->channel != 255) {
+    if (voice->identifier != 0xFFFFFFFFu && voice->channel != 255) {
         index = (u8)voice->identifier;
         if (voice->set == 255) {
             MX_CHECK(index, last_started);

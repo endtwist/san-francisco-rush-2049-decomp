@@ -1,14 +1,12 @@
 /*
- * seq_note_pool_init — MusyX sequencer: links the 256 24-byte note nodes at
- * 0x800426B0 into the free pool (head 0x80043EB0).
+ * seq_note_pool_init — MusyX sequencer: links the 256 note nodes of seq_nodes
+ * into the free pool (seq_free_notes.note_free_list).
  *
  * ROM: 0x800171C0 (220 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "musyx_native.h"
+#include "musyx.h"
 
-void pp_seq_note_pool_init(void);
 
 void pp_seq_note_pool_init(void)
 {

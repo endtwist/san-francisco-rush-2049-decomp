@@ -1,21 +1,17 @@
 /*
  * dataInsertFX — MusyX: registers an SFX group.
  *
- * Appends {id, count, entries} to the group table (count 0x80042228, 8-byte
- * records at 0x80042230, at most 128) unless the id is already there, and
- * writes 31 into byte +9 of each of the group's 12-byte FX entries. Returns
+ * Appends {id, count, entries} to the group table (fx_group_table, fx_count
+ * records, at most 128) unless the id is already there, and sets the
+ * parameter field of each of the group's FX descriptors to 31. Returns
  * 1 if added, 0 if the id was already registered or the table is full.
  *
  * ROM: 0x800164D0 (332 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
-#include "rom_calls.h"
-void pp_hwEnableIrq(void);
-void pp_hwDisableIrq(void);
+#include "musyx.h"
 
-s32 pp_dataInsertFX(u16 id, FxDescriptor *descriptors, u16 count);
 
 s32 pp_dataInsertFX(u16 id, FxDescriptor *descriptors, u16 count)
 {
@@ -36,11 +32,3 @@ s32 pp_dataInsertFX(u16 id, FxDescriptor *descriptors, u16 count)
     }
     return 0;
 }
-
-PPRet pp_thunk_dataInsertFX(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.i = (u32)pp_dataInsertFX((u16)a[0].v.i, (FxDescriptor *)nat_ptr(a[1].v.i), (u16)a[2].v.i);
-    return r;
-}
-const PPPortInfo pp_info_dataInsertFX = { "dataInsertFX", 0x800164D0u, "iii", 'i', 32, pp_thunk_dataInsertFX, 'g' };

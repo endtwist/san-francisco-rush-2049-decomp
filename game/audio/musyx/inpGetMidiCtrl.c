@@ -1,7 +1,7 @@
 /*
  * inpGetMidiCtrl — MusyX input layer: reads a controller as a 14-bit value.
  *
- * Controllers live in 134-byte rows per channel (midi_ctrl_channels): channel c of set `set`
+ * Controllers live in one row per channel (midi_ctrl_channels): channel c of set `set`
  * is row set * 16 + c, and for set 255 row 128 + c (the per-voice FX rows).
  * Controllers below 64 and the pairs 128/129 and 132/133 combine an MSB and
  * LSB byte (MSB << 7 | LSB); 64 to 69 are switches reading 0 or 0x3FFF; 96
@@ -9,11 +9,10 @@
  *
  * ROM: 0x80020A04 (932 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
+#include "musyx.h"
 
-u16 pp_inpGetMidiCtrl(u8 controller, u8 channel, u8 set);
 
 /* the 134 controller bytes of a channel: set s channel c is channel s * 16 + c of the table, the default set (255) follows the 8 sets */
 static u8 *mx_midi_ctrl(u8 channel, u8 set)
@@ -32,10 +31,10 @@ u16 pp_inpGetMidiCtrl(u8 controller, u8 channel, u8 set)
         pair = ctrl + (controller & 31);
         return (u16)((pair[0] << 7) | pair[32]);
     } else if (controller == 128 || controller == 129) {
-        pair = ctrl + (controller & 254);
+        pair = ctrl + (controller & 0xFE);
         return (u16)((pair[0] << 7) | pair[1]);
     } else if (controller == 132 || controller == 133) {
-        pair = ctrl + (controller & 254);
+        pair = ctrl + (controller & 0xFE);
         return (u16)((pair[0] << 7) | pair[1]);
     } else if (controller < 70) {
         return (u16)(ctrl[controller] < 64 ? 0 : 16383);

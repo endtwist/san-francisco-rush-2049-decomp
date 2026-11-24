@@ -5,13 +5,9 @@
  *
  * ROM: 0x8001FFF4 (84 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-void pp_hwDisableIrq(void);
-void pp_hwEnableIrq(void);
-s32 pp_synth_fx_set_pan(u32 identifier, u8 value);
+#include "musyx.h"
 
-s32 pp_snd_fx_panning(u32 identifier, u8 value);
 
 s32 pp_snd_fx_panning(u32 identifier, u8 value)
 {

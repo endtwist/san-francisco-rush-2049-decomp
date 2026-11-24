@@ -8,10 +8,9 @@
  *
  * ROM: 0x80014D30 (208 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
+#include "musyx.h"
 
-u32 pp_hwFrq2Pitch(u32 rate);
 
 u32 pp_hwFrq2Pitch(u32 rate)
 {

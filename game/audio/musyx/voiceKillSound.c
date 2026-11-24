@@ -5,60 +5,13 @@
  * voice that still has a macro and keys off its hardware voice. Returns 0 if
  * any voice was found, otherwise -1.
  *
- * Also holds local copies of the helper functions listed below.
- *
- * ROM: 0x8001EAA0 (76 bytes)  vid_list_find
- * ROM: 0x8001EB10 (464 bytes)  vidRemoveVoiceReferences
- * ROM: 0x8001EDF4 (64 bytes)  vidGetInternalId
- * ROM: 0x8001F9D0 (72 bytes)  voiceKill
- * ROM: 0x8001FA18 (204 bytes)  voiceKillSound
+ * ROM: 0x8001FA18 (204 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "musyx_native.h"
-#include "rom_calls.h"
 #include "musyx_voice.h"
-void pp_voiceFree(VoiceState *state);
-void pp_hwKeyOff(s32 index);
+#include "musyx.h"
 
-static VidNode *pp_vid_list_find(u32 key);
-static s32 pp_vidGetInternalId(u32 key);
-static void pp_voiceKill(VoiceState *state);
-s32 pp_voiceKillSound(u32 key);
-
-static VidNode *pp_vid_list_find(u32 key)
-{
-    VidNode *node;
-    node = vid_list.head;
-    while (node != NULL) {
-        if (key == node->key)
-            return node;
-        if (key < node->key)
-            break;
-        node = node->next;
-    }
-    return NULL;
-}
-
-static s32 pp_vidGetInternalId(u32 key)
-{
-    VidNode *node;
-    if (key != 4294967295u) {
-        node = pp_vid_list_find(key);
-        if (node != NULL)
-            return node->value;
-    }
-    return -1;
-}
-
-static void pp_voiceKill(VoiceState *state)
-{
-    mx_vid_remove_voice_references(state);
-    state->flags &= ~3u;
-    state->age28 = 0;
-    pp_voiceFree(state);
-}
 
 /* Kills every voice of the public sound id `key` (the chain starts at the voice the id node names) and keys off its hardware
  * voice. Returns 0 if any voice was found, else -1. */
@@ -70,8 +23,8 @@ s32 pp_voiceKillSound(u32 key)
     result = -1;
     if (snd_engine.initialized) {
         key = (u32)pp_vidGetInternalId(key);
-        while (key != 4294967295u) {
-            index = key & 255;
+        while (key != 0xFFFFFFFFu) {
+            index = key & 0xFF;
             MX_CHECK(index, synth_voice_table);
             next = synth_voice_table[index].next_identifier;
             if (key == synth_voice_table[index].identifier) {

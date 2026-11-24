@@ -7,12 +7,10 @@
  *
  * ROM: 0x80016E68 (120 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "musyx_native.h"
 #include "musyx_search.h"
+#include "musyx.h"
 
-const u8 *pp_dataGetCurve(u16 key);
 
 const u8 *pp_dataGetCurve(u16 key)
 {
@@ -23,12 +21,3 @@ const u8 *pp_dataGetCurve(u16 key)
     }
     return NULL;
 }
-
-PPRet pp_thunk_dataGetCurve(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    const u8 *payload = pp_dataGetCurve((u16)a[0].v.i);
-    r.i = payload != NULL ? MX_ADDR(payload) : 0;
-    return r;
-}
-const PPPortInfo pp_info_dataGetCurve = { "dataGetCurve", 0x80016E68u, "i", 'i', 32, pp_thunk_dataGetCurve, 'g' };

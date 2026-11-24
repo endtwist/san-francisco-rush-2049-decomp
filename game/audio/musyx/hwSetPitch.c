@@ -1,14 +1,13 @@
 /*
- * hwSetPitch — MusyX hardware layer: sets a voice's pitch step (offset 4),
+ * hwSetPitch — MusyX hardware layer: sets a voice's pitch step (rate),
  * clamped to 0x2000.
  *
  * ROM: 0x80014A0C (104 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
+#include "musyx.h"
 
-void pp_hwSetPitch(s32 index, u16 rate);
 
 void pp_hwSetPitch(s32 index, u16 rate)
 {

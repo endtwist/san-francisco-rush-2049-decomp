@@ -5,8 +5,8 @@
  * ROM: 0x800146AC (8 bytes)
  */
 #include "pp_rt.h"
+#include "musyx.h"
 
-s32 pp_hwGlobalActivity(void);
 
 s32 pp_hwGlobalActivity(void)
 {

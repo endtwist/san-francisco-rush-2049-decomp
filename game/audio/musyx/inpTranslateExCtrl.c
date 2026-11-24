@@ -8,8 +8,8 @@
  * ROM: 0x80021548 (96 bytes)
  */
 #include "pp_rt.h"
+#include "musyx.h"
 
-u8 pp_inpTranslateExCtrl(u8 controller);
 
 u8 pp_inpTranslateExCtrl(u8 controller)
 {

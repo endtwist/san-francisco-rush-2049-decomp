@@ -1,18 +1,16 @@
 /*
  * inpInit — MusyX input layer: gives a voice its default input definitions.
  *
- * Sets the nine 18-byte input definitions (from offset 196) to one source
+ * Sets the nine input definitions (input[]) to one source
  * each at scale 256: controllers 7 (volume), 10 (pan), 131 (surround pan),
  * 128 (pitch wheel), 132 (doppler), 1 (modulation), 64 (pedal), 65
  * (portamento) and 91 (reverb), in that slot order.
  *
  * ROM: 0x8002106C (228 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "musyx_native.h"
+#include "musyx.h"
 
-void pp_inpInit(VoiceState *voice);
 
 void pp_inpInit(VoiceState *voice)
 {

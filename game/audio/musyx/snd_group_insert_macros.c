@@ -6,19 +6,16 @@
  *
  * ROM: 0x80014F14 (108 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
-const u8 *pp_snd_pool_find_macro(u16 id, const u8 *resource);
-s32 pp_dataInsertMacro(u16 id, const u8 *payload);
+#include "musyx.h"
 
-void pp_snd_group_insert_macros(const u8 *ids, const u8 *resources);
 
 void pp_snd_group_insert_macros(const u8 *ids, const u8 *resources)
 {
     u16 id;
     const u8 *entry;
-    while ((id = mxr_be16(ids)) != 65535) {
+    while ((id = mxr_be16(ids)) != 0xFFFF) {
         entry = pp_snd_pool_find_macro(id, resources);
         if (entry != NULL) {
             pp_dataInsertMacro(id, entry + 8);

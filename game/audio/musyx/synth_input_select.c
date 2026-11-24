@@ -10,18 +10,12 @@
  *
  * ROM: 0x80023754 (196 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_view.h"
-#include "native/nat_audio_types.h"
 #include "native/nat_idx.h"
-#include "rom_calls.h"
-u8 pp_inpTranslateExCtrl(u8 controller);
+#include "musyx.h"
 
-void pp_synth_input_select(VoiceState *state, ControlInput *control, MacroCommand *command, u32 flag);
 
-/* synth_input_select @ 0x80023754: appends a controller source to a control input of the voice. `flag` is the bit of the voice's flags that marks
+/* synth_input_select: appends a controller source to a control input of the voice. `flag` is the bit of the voice's flags that marks
  * the input as customised: the first command after the flag is clear (or any command with combine mode 0) empties the input and sets the flag. */
 void pp_synth_input_select(VoiceState *state, ControlInput *control, MacroCommand *command, u32 flag)
 {

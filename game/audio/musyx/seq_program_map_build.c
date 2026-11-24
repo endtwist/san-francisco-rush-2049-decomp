@@ -7,12 +7,10 @@
  *
  * ROM: 0x8001785C (84 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_bounds.h"
-#include "musyx_native.h"
+#include "musyx.h"
 
-void pp_seq_program_map_build(u8 *map, const u8 *record);
 
 /* Builds the program map of a bank: every program starts unmapped (255); the key of each 8-byte map record (up to the record whose key is
  * 255) gets the index of its record. The map has 128 entries. */

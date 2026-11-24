@@ -2,7 +2,7 @@
  * hw_codebook_cache_init — MusyX hardware layer: builds the ADPCM codebook
  * cache.
  *
- * Allocates `count` 20-byte nodes and `count` 256-byte buffers (the buffer
+ * Allocates `count` CodebookNodes and `count` 256-byte codebook buffers (the buffer
  * area is not invalidated: native memory has no data cache, the original's osInvalDCache has no effect), links the nodes into a doubly
  * linked free list (codebook_free, each node pointing at its own buffer)
  * and empties the active list (codebook_active).
@@ -10,18 +10,15 @@
  * ROM: 0x80011F60 (604 bytes)
  * The allocation is resource_alloc_init (the service hook: musyx_hooks.h).
  */
-#include <stdlib.h>
-#include "pp_rt.h"
 #include "musyx_hooks.h"
 #include "native/types.h"
-#include "native/nat_audio_types.h"
 #include "musyx_native.h"
+#include "musyx.h"
 
 u32 hw_codebook_nodes_block;                 /* the heap block of the node array (hw_codebook_cache_free frees it) */
 
-void pp_hw_codebook_cache_init(s32 count);
 
-/* the ADPCM codebook cache: `count` 20-byte nodes chained in index order (free list), each owning 256 bytes of one buffer */
+/* the ADPCM codebook cache: `count` nodes chained in index order (free list), each owning 256 bytes of one buffer */
 void pp_hw_codebook_cache_init(s32 count)
 {
     s32 i;
@@ -38,7 +35,7 @@ void pp_hw_codebook_cache_init(s32 count)
     for (i = 1; i < count; i++) {
         nodes[i].previous = &nodes[i - 1];
         nodes[i - 1].next = &nodes[i];
-        nodes[i].buffer = codebook_buffers + (u32)(i * 256) * 1u;
+        nodes[i].buffer = codebook_buffers + (u32)(i * 256);
     }
     nodes[i - 1].next = NULL;
     codebook_cache_handle = 0;

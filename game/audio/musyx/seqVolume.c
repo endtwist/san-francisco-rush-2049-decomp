@@ -7,29 +7,23 @@
  * the mode decides what is stored in the request: 0 the value, 1 cancels it,
  * 2 the value plus a flag, 3 the value plus another flag.
  *
- * Also holds local copies of the helper functions listed below.
- *
- * ROM: 0x80017644 (220 bytes)  seqGetPrivateId
- * ROM: 0x80019194 (476 bytes)  seqVolume
+ * ROM: 0x80019194 (476 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "musyx_native.h"
-void pp_synthVolume(u8 volume, u16 time, u8 vGroup, u8 seqMode, u32 seqId);
+#include "musyx.h"
 
 /* the context of the running sequence instance with this public id (bit 31 of the id: the instance is still queued), or -1 */
 static s32 seq_find(u32 identifier)
 {
     s32 i;
     for (i = 0; i < 8; ++i) {
-        if (seq_contexts[i].inactiveFC1 == 0 && seq_contexts[i].identifier == (identifier & 2147483647u)) {
+        if (seq_contexts[i].inactiveFC1 == 0 && seq_contexts[i].identifier == (identifier & 0x7FFFFFFFu)) {
             return i;
         }
     }
     return -1;
 }
 
-void pp_seqVolume(u8 channel, u16 duration, u32 identifier, u8 flags);
 
 void pp_seqVolume(u8 channel, u16 duration, u32 identifier, u8 flags)
 {
@@ -38,7 +32,7 @@ void pp_seqVolume(u8 channel, u16 duration, u32 identifier, u8 flags)
     s32 i;
     if (index >= 0) {
         SequenceContext *ctx = &seq_contexts[index];
-        if (!(identifier & 2147483648u)) {
+        if (!(identifier & 0x80000000u)) {
             pp_synthVolume(channel, duration, ctx->channelFC4, flags, original);
             for (i = 0; i < 64; i++) {
                 if (ctx->channels528[i] != ctx->channelFC4) {
@@ -59,7 +53,7 @@ void pp_seqVolume(u8 channel, u16 duration, u32 identifier, u8 flags)
                 break;
             case 3:
                 ctx->request.channel = channel;
-                ctx->request.flags = (u8)(ctx->request.flags | 128);
+                ctx->request.flags = (u8)(ctx->request.flags | 0x80);
                 break;
             }
         }

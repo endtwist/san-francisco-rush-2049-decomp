@@ -6,22 +6,15 @@
  * the wait early: on key-off (returns at once if the voice is already keyed
  * off, otherwise sets flag 4) or when the sample has ended (returns at once
  * if the hardware voice is idle, otherwise sets flag 0x100000). Sets the
- * voice's deadline (offset 0x9C) from its clock (offset 0xA4) or its tick
- * base (offset 0xA0); a deadline that has already passed is not waited for.
+ * voice's deadline (deadline9C) from its clock (wait_clock) or its tick
+ * base (wait_base); a deadline that has already passed is not waited for.
  * Returns 1 if the voice must now wait, which ends its time slice.
  *
  * ROM: 0x8002193C (608 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "rom_calls.h"
-u16 pp_sndRand(void);
-void pp_sndConvertTicks(u32 *value, VoiceState *state);
-void pp_sndConvertMs(u32 *time);
-u8 pp_hwIsActive(s32 index);
+#include "musyx.h"
 
-u8 pp_synth_mcmd_wait(VoiceState *state, MacroCommand *command);
 
 /* The wait time (milliseconds or ticks) is converted in place by sndConvertMs / sndConvertTicks. */
 u8 pp_synth_mcmd_wait(VoiceState *state, MacroCommand *command)
@@ -40,15 +33,15 @@ u8 pp_synth_mcmd_wait(VoiceState *state, MacroCommand *command)
             state->flags &= ~4u;
         }
         if ((u8)(command->word0 >> 24) & 1) {
-            if (!(state->flags & 32) && !(u8)pp_hwIsActive(state->identifier & 255))
+            if (!(state->flags & 32) && !(u8)pp_hwIsActive(state->identifier & 0xFF))
                 return 0;
-            state->flags |= 1048576;
+            state->flags |= 0x100000;
         } else {
-            state->flags &= ~1048576u;
+            state->flags &= ~0x100000u;
         }
         if ((u8)(command->word0 >> 16) & 1)
             time = pp_rem_u32((u16)pp_sndRand(), time);
-        if (time != 65535) {
+        if (time != 0xFFFF) {
             milliseconds = (u8)((u8)(command->word1 >> 8) & 1);
             if (milliseconds)
                 pp_sndConvertMs(&time);
@@ -64,7 +57,7 @@ u8 pp_synth_mcmd_wait(VoiceState *state, MacroCommand *command)
                 }
             }
         } else {
-            state->deadline9C = 4294967295u;
+            state->deadline9C = 0xFFFFFFFFu;
         }
         result = (u8)(state->deadline9C != 0);
     }

@@ -5,16 +5,15 @@
  * Maps `program` through the instance's program map, from bank A for every
  * channel except 9 and from bank B for channel 9 (drums), and stores the
  * 32-bit program id built from the bank entry in the channel's slot (context
- * offset 3968). Does nothing if the program is not in the map (0xFF).
+ * programs). Does nothing if the program is not in the map (0xFF).
  *
  * ROM: 0x80017720 (204 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_bounds.h"
 #include "musyx_native.h"
+#include "musyx.h"
 
-void pp_seq_program_change(SequenceContext *context, u8 program, u8 channel);
 
 /* The 32-bit word a program entry selects: high halfword, middle byte, low byte of the 8-byte entry (big-endian song data) */
 static u32 program_word(const u8 *bank, u8 program)

@@ -8,12 +8,10 @@
  *
  * ROM: 0x8001C508 (120 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
+#include "musyx.h"
 
-void pp_hw_stream_loop_pad(u32 buffer, u32 samples);
-void pp_stream_buffers_flush(void);
 
 void pp_stream_buffers_flush(void)
 {

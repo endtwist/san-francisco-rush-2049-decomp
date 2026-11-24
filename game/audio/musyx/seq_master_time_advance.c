@@ -8,12 +8,9 @@
  *
  * ROM: 0x80018AEC (80 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "musyx_native.h"
-void pp_seq_tick_rate_update(void);
+#include "musyx.h"
 
-void pp_seq_master_time_advance(void);
 
 void pp_seq_master_time_advance(void)
 {
@@ -21,7 +18,7 @@ void pp_seq_master_time_advance(void)
     u32 value;
     if (ctx->timingStartF68) {
         value = ctx->fraction118 + ctx->lowF70;
-        ctx->lowF70 = value & 65535;
+        ctx->lowF70 = value & 0xFFFF;
         value = value >> 16;
         ctx->highF74 = ctx->highF74 + value + (u32)ctx->whole11C;
     }

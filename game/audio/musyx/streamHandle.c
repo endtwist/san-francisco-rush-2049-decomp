@@ -2,7 +2,7 @@
  * streamHandle — MusyX: services the streaming sample buffers once per
  * frame.
  *
- * Each voice has a 24-byte stream record at 0x8004FA50. For every voice in
+ * Each voice has a stream record (stream_slots). For every voice in
  * streaming mode (mode 1) it reads the play position with pp_hwGetPos(). If the
  * position has moved, the stream's callback is called for the part of the
  * ring buffer that was played since the last call (in two pieces when the
@@ -14,12 +14,10 @@
  *
  * ROM: 0x8001C3CC (316 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
-u32 pp_hwGetPos(s32 index);
+#include "musyx.h"
 
-void pp_streamHandle(void);
 
 void pp_streamHandle(void)
 {

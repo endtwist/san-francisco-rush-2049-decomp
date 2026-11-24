@@ -8,23 +8,16 @@
  *
  * ROM: 0x8001CCDC (936 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-u8 pp_s3d_clamp_7bit(u8 value);
-u16 pp_s3d_clamp_14bit(u32 value);
-s32 pp_synth_fx_set_pan(u32 identifier, u8 value);
-s32 pp_synth_fx_set_span(u32 identifier, u8 value);
-s32 pp_synth_fx_set_doppler(u32 identifier, u16 value);
-s32 pp_synth_fx_set_volume(u32 identifier, u8 value);
+#include "musyx.h"
 
-void pp_s3d_fx_params_set(Emitter *em, f32 vol, f32 xPan, f32 yPan, f32 zPan, f32 doppler);
 
-/* s3d_fx_params_set @ 0x8001CCDC: pushes volume, pan, surround pan and doppler of emitter `em` to its voice (each clamped by the s3d_clamp_* callees) */
+/* s3d_fx_params_set: pushes volume, pan, surround pan and doppler of emitter `em` to its voice (each clamped by the s3d_clamp_* callees) */
 void pp_s3d_fx_params_set(Emitter *em, f32 vol, f32 xPan, f32 yPan, f32 zPan, f32 doppler)
 {
     u32 identifier = em->handle;
     (void)yPan;
-    if (em->flags & 1048576u) {
+    if (em->flags & 0x100000u) {
         pp_synth_fx_set_volume(identifier, (u8)pp_s3d_clamp_7bit((u8)pp_f2i_u32((em->fade * vol) * 127.0f)));
     } else {
         pp_synth_fx_set_volume(identifier, (u8)pp_s3d_clamp_7bit((u8)pp_f2i_u32(vol * 127.0f)));

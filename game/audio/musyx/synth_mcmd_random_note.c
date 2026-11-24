@@ -9,14 +9,9 @@
  *
  * ROM: 0x80023564 (428 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "rom_calls.h"
-u16 pp_sndRand(void);
-u8 pp_synth_mcmd_set_note(VoiceState *state, MacroCommand *command);
+#include "musyx.h"
 
-u8 pp_synth_mcmd_random_note(VoiceState *state, MacroCommand *command);
 
 u8 pp_synth_mcmd_random_note(VoiceState *state, MacroCommand *command)
 {
@@ -27,7 +22,7 @@ u8 pp_synth_mcmd_random_note(VoiceState *state, MacroCommand *command)
     s16 upper;
     u8 detune;
     u32 randomDetune;
-    randomDetune = command->word1 & 255;
+    randomDetune = command->word1 & 0xFF;
     if ((u8)(command->word1 >> 8) == 0) {
         low = (u8)(command->word0 >> 8);
         high = (u8)(command->word0 >> 24);

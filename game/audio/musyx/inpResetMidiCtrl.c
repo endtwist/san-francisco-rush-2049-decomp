@@ -9,14 +9,10 @@
  *
  * ROM: 0x80020820 (484 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
-void pp_inpSetMidiCtrl(u8 controller, u8 channel, u8 set, u8 value);
-void pp_inpSetMidiLastNote(u8 channel, u8 set, u8 value);
-void pp_synth_porta_flag_set(u8 channel, u8 set, u8 value);
+#include "musyx.h"
 
-void pp_inpResetMidiCtrl(u8 channel, u8 set);
 
 /* the 134 controller bytes of a channel: set s channel c is channel s * 16 + c of the table, the default set (255) follows the 8 sets */
 static u8 *mx_midi_ctrl(u8 channel, u8 set)

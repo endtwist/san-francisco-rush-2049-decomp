@@ -10,18 +10,14 @@
  *
  * ROM: 0x8001558C (260 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_bounds.h"
 #include "musyx_native.h"
 #include "native/nat_seq.h"
-void pp_hwDisableIrq(void);
-void pp_hwEnableIrq(void);
-u32 pp_seqStartPlay(const u8 *bank_a, const u8 *bank_b, const u8 *program, const u8 *data, const SequenceOptions *options);
+#include "musyx.h"
 
-s32 pp_seqPlaySong(u16 id, u16 program_id, const u8 *stream, const SequenceOptions *options, u8 unlocked);
 
-/* seqPlaySong @ 0x8001558C. A group of the stack is the resource record sndPushGroup stored (id at +4, type at +6, the offsets of the two
+/* seqPlaySong. A group of the stack is the resource record sndPushGroup stored (id at +4, type at +6, the offsets of the two
  * banks and of the programs at +0x1C / +0x20 / +0x24, each counted from the end of the 8-byte head), read through the pointer the slot holds.
  * The song is started with seqStartPlay on the bank records, the program record, the song data and the options. */
 s32 pp_seqPlaySong(u16 id, u16 program_id, const u8 *stream, const SequenceOptions *options, u8 unlocked)
@@ -40,7 +36,7 @@ s32 pp_seqPlaySong(u16 id, u16 program_id, const u8 *stream, const SequenceOptio
                     bank_a = resource + mxr_be32(resource + 0x1C) + 8;
                     bank_b = resource + mxr_be32(resource + 0x20) + 8;
                     program = resource + mxr_be32(resource + 0x24) + 8;
-                    for (; mxr_be16(program) != 65535; program += 132) {
+                    for (; mxr_be16(program) != 0xFFFF; program += 132) {
                         if (mxr_be16(program) == program_id) {
                             if (unlocked) {
                                 result = pp_seqStartPlay(bank_a, bank_b, program, stream, options);

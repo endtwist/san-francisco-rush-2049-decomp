@@ -16,23 +16,14 @@
  *
  * ROM: 0x800178B0 (1160 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_bounds.h"
 #include "musyx_native.h"
 #include "native/nat_seq.h"
-void pp_seq_program_map_build(u8 *map, const u8 *record);
-void pp_synthVolume(u8 volume, u16 time, u8 vGroup, u8 seqMode, u32 seqId);
-void pp_synthSetMusicVolumeType(u8 channel, u8 value);
-void pp_inpSetMidiCtrl(u8 controller, u8 channel, u8 set, u8 value);
-void pp_seq_program_change(SequenceContext *context, u8 program, u8 channel);
-void pp_inpResetMidiCtrl(u8 channel, u8 set);
-void pp_synthSetBpm(u32 value, u8 index);
-u32 pp_seq_public_id_new(u32 slot);
+#include "musyx.h"
 
-u32 pp_seqStartPlay(const u8 *bank_a, const u8 *bank_b, const u8 *program, const u8 *data, const SequenceOptions *options);
 
-/* seqStartPlay @ 0x800178B0. bank_a / bank_b are the 8-byte bank records of the sound group (identifier bytes at +0, program channel at +4,
+/* seqStartPlay. bank_a / bank_b are the 8-byte bank records of the sound group (identifier bytes at +0, program channel at +4,
  * key at +5), program the 132-byte program record (the 16 channel setups from +4), data the song (big-endian: track offsets at +0, master
  * offset at +12, tempo at +16); the context keeps pointers into them. */
 u32 pp_seqStartPlay(const u8 *bank_a, const u8 *bank_b, const u8 *program, const u8 *data, const SequenceOptions *options)
@@ -51,7 +42,7 @@ u32 pp_seqStartPlay(const u8 *bank_a, const u8 *bank_b, const u8 *program, const
             break;
     }
     if (slot == 8)
-        return 4294967295u;
+        return 0xFFFFFFFFu;
     context = &seq_contexts[slot];
     context->request_pending = 0;
     context->bank_a = (void *)bank_a;
@@ -63,14 +54,14 @@ u32 pp_seqStartPlay(const u8 *bank_a, const u8 *bank_b, const u8 *program, const
     for (i = 0; i < 64; i++)
         context->channels528[i] = context->channelFC4;
     if (!options) {
-        context->enabled = context->second114 = 4294967295u;
+        context->enabled = context->second114 = 0xFFFFFFFFu;
         context->speed = 256;
     } else {
         if (options->flags & 1) {
             context->enabled = options->enabled[0];
             context->second114 = options->enabled[1];
         } else {
-            context->enabled = context->second114 = 4294967295u;
+            context->enabled = context->second114 = 0xFFFFFFFFu;
         }
         if (options->flags & 2)
             context->speed = options->speed;
@@ -112,7 +103,7 @@ u32 pp_seqStartPlay(const u8 *bank_a, const u8 *bank_b, const u8 *program, const
     for (i = 0; i < 16; i++)
         pp_inpResetMidiCtrl((u8)i, (u8)slot);
     for (i = 0; i < 16; i++)
-        context->programs[i] = 4294967295u;
+        context->programs[i] = 0xFFFFFFFFu;
     bank = bank_a;
     map = context->map_a;
     for (pass = 0; pass < 2; pass++) {

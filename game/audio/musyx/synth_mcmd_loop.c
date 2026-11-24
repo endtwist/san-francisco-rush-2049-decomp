@@ -2,37 +2,32 @@
  * synth_mcmd_loop — SoundMacro command 0x05 (LOOP): jumps back to a step a
  * counted number of times.
  *
- * The loop counter (offset 0x68) is loaded on entry with the repeat count, a
+ * The loop counter (loop) is loaded on entry with the repeat count, a
  * random value below it, or 0xFFFF for an endless loop. Each pass decrements
  * it and jumps back to the given step. A loop can also end early on key-off
  * or when the hardware voice has finished, depending on the command's flags.
  *
  * ROM: 0x80021F84 (476 bytes)
  */
-#include "pp_rt.h"
-#include "rom_calls.h"
 #include "native/types.h"
-#include "native/nat.h"
-u16 pp_sndRand(void);
-u8 pp_hwIsActive(s32 index);
+#include "musyx.h"
 
-u8 pp_synth_mcmd_loop(VoiceState *state, MacroCommand *command);
 
 u8 pp_synth_mcmd_loop(VoiceState *state, MacroCommand *command)
 {
     u32 word0 = command->word0;
     u32 word1 = command->word1;
-    int again;                     /* the original's label `skip`: the code that either ends the loop or jumps back */
+    int again;                     /* the loop jumps back */
     if (state->loop68 == 0) {
         if ((u8)(word0 >> 16) & 1)
             state->loop68 = (u16)pp_rem_s32((u16)pp_sndRand(), (u16)(word1 >> 16));
         else
             state->loop68 = (u16)(word1 >> 16);
-        again = state->loop68 == 65535;
+        again = state->loop68 == 0xFFFF;
         if (!again)
             state->loop68 = (u16)(state->loop68 + 1);
     } else {
-        again = state->loop68 == 65535;
+        again = state->loop68 == 0xFFFF;
     }
     if (!again) {
         state->loop68 = (u16)(state->loop68 - 1);
@@ -41,7 +36,7 @@ u8 pp_synth_mcmd_loop(VoiceState *state, MacroCommand *command)
     if (again) {
         if (((u8)(word0 >> 8) & 1) != 0 && !(state->flags & 0x40000000u) && (state->flags & 8))
             state->loop68 = 0;
-        else if (((u8)(word0 >> 24) & 1) && !(state->flags & 32) && !(u8)pp_hwIsActive(state->identifier & 255))
+        else if (((u8)(word0 >> 24) & 1) && !(state->flags & 32) && !(u8)pp_hwIsActive(state->identifier & 0xFF))
             state->loop68 = 0;
         else
             state->current04 = state->command00 + (u32)(s32)(u16)word1 * 8u;

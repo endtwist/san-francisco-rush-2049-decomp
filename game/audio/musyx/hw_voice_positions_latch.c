@@ -2,18 +2,16 @@
  * hw_voice_positions_latch — MusyX hardware layer: latches the play
  * positions.
  *
- * For each active voice copies the previous integer position (offset 16) to
- * offset 20 and stores the current position (the double at offset 8) as an
- * integer at offset 16. pp_hwGetPos() returns the older one.
+ * For each active voice copies the current integer position (current) to
+ * position14 and stores the new position (the double `position`) as an
+ * integer in current. pp_hwGetPos() returns the older one (position14).
  *
  * ROM: 0x80013C84 (236 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "musyx_native.h"
-u32 pp_hwGetPos(s32 index);
+#include "musyx.h"
 
-void pp_hw_voice_positions_latch(void);
 
 void pp_hw_voice_positions_latch(void)
 {
