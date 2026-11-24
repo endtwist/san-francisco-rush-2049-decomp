@@ -205,20 +205,19 @@
   "via": "native-diffcheck"
  },
  "dataGetCurve": {
-  "cases": 114,
-  "code_lines": 8,
+  "cases": 53,
+  "code_lines": 7,
   "equivalent": 0,
-  "executed_lines": 8,
-  "killed": 2,
+  "executed_lines": 7,
+  "killed": 1,
   "log": [
-   "' - ' -> ' + ' line 22: killed",
-   "' != ' -> ' == ' line 23: killed"
+   "' != ' -> ' == ' line 19: killed"
   ],
-  "mutants": 2,
-  "sites_executed": 2,
-  "sites_total": 2,
+  "mutants": 1,
+  "sites_executed": 1,
+  "sites_total": 1,
   "src": "game/audio/musyx/dataGetCurve.c",
-  "src_sha": "a17b7724acf825bdc8cfd39aba073784aca3603773bc1816cc5c3645b5cd5548",
+  "src_sha": "4fd33a36dd0fd0722079bc04acbc36b1655bdff91d84038be69ce8941ce1a4b3",
   "via": "native-diffcheck"
  },
  "dataGetFX": {
@@ -1591,21 +1590,20 @@
   "via": "native-diffcheck"
  },
  "hw_sample_cache_take_line": {
-  "cases": 1283,
-  "cases_left_out": 20,
-  "code_lines": 20,
+  "cases": 541,
+  "code_lines": 18,
   "equivalent": 0,
-  "executed_lines": 20,
+  "executed_lines": 18,
   "killed": 2,
   "log": [
-   "' != ' -> ' == ' line 44: killed",
-   "' != ' -> ' == ' line 41: killed"
+   "' != ' -> ' == ' line 40: killed",
+   "' != ' -> ' == ' line 43: killed"
   ],
   "mutants": 2,
   "sites_executed": 2,
   "sites_total": 2,
   "src": "game/audio/musyx/hw_sample_cache_take_line.c",
-  "src_sha": "e4b8100805790884a1a4298cb514f5c341202ad1fffe57b489f479d4e1c9f27d",
+  "src_sha": "c9b2ac6858f24cd451c196c1966fa55f90cee61f01aec6d70565ed12f88b20f5",
   "via": "native-diffcheck"
  },
  "hw_stream_loop_pad": {
@@ -3552,18 +3550,20 @@
   "src_sha": "e0e5e6ecef8768cbc134cd74ab9852ca519dff8279991811c4b3ba65bb900d29"
  },
  "sndConvertMs": {
-  "code_lines": 5,
+  "cases": 222,
+  "code_lines": 2,
   "equivalent": 0,
-  "executed_lines": 5,
+  "executed_lines": 2,
   "killed": 1,
   "log": [
-   "' * ' -> ' + ' line 16: killed"
+   "' * ' -> ' + ' line 13: killed"
   ],
   "mutants": 1,
   "sites_executed": 1,
   "sites_total": 1,
   "src": "game/audio/musyx/sndConvertMs.c",
-  "src_sha": "0a79dc36c4f46389d5876559b31613e5630bf47e47f2d6ce0a1cd36628cbeed0"
+  "src_sha": "d7039851b26215397070efc1318dd06bcebea8b2ba4bdba06b106a237d12c580",
+  "via": "native-diffcheck"
  },
  "sndConvertTicks": {
   "cases": 5,
@@ -4067,19 +4067,19 @@
   "via": "native-diffcheck"
  },
  "snd_group_insert_layers": {
-  "cases": 21,
-  "code_lines": 11,
+  "cases": 16,
+  "code_lines": 10,
   "equivalent": 0,
-  "executed_lines": 5,
+  "executed_lines": 4,
   "killed": 1,
   "log": [
-   "' != ' -> ' == ' line 22: killed"
+   "' != ' -> ' == ' line 19: killed"
   ],
   "mutants": 1,
   "sites_executed": 1,
-  "sites_total": 6,
+  "sites_total": 5,
   "src": "game/audio/musyx/snd_group_insert_layers.c",
-  "src_sha": "70f778ae80974e717f3b084334afe7ef823dad5f1bc3803b7fd200e319c81cf7",
+  "src_sha": "c57a8b249169e4758c3010d04a355c4364bc428f3c5c43bc1bc55c6c73ff1974",
   "via": "native-diffcheck"
  },
  "snd_group_insert_macros": {
@@ -4218,16 +4218,18 @@
   "via": "native-diffcheck"
  },
  "snd_init_engine": {
-  "code_lines": 13,
+  "cases": 1,
+  "code_lines": 10,
   "equivalent": 0,
-  "executed_lines": 13,
+  "executed_lines": 10,
   "killed": 0,
   "log": [],
   "mutants": 0,
   "sites_executed": 0,
   "sites_total": 0,
   "src": "game/audio/musyx/snd_init_engine.c",
-  "src_sha": "b6e1a0462783a38085a704caee5e7c645b662364bf1f31f84912dd2ce23f47c4"
+  "src_sha": "6eb243e83ae77235625545d0fa882d19a83afe3871086f11f5bedeb8bf5425de",
+  "via": "native-diffcheck"
  },
  "snd_macro_id_compare": {
   "code_lines": 5,
@@ -6342,17 +6344,17 @@
   "via": "native-diffcheck"
  },
  "voiceInit": {
-  "cases": 25,
-  "code_lines": 6,
+  "cases": 9,
+  "code_lines": 5,
   "equivalent": 0,
-  "executed_lines": 6,
+  "executed_lines": 5,
   "killed": 0,
   "log": [],
   "mutants": 0,
   "sites_executed": 0,
   "sites_total": 0,
   "src": "game/audio/musyx/voiceInit.c",
-  "src_sha": "ab339ccba5fc6460fe0d92f4d01acaeb3d678098ee3462ac10ae6aba3ce0735c",
+  "src_sha": "71e16e2cd06f67883d2c7263ebdfe6538a4fde95010624ba9359107f6c5945e7",
   "via": "native-diffcheck"
  },
  "voiceInitLastStarted": {
