@@ -1,0 +1,9 @@
+function	addr	cases	perturb	diffcheck	mutation
+guMtxF2L	0x800091E0	2162 (104 seeds, 2058 variants)	24 requested	PASS	not run: body is nat_guMtxF2L in game/native/nat_gu.c, the tool looks for pp_guMtxF2L/guMtxF2L in runtime/shims/gen/guMtxF2L.c (thunk only)
+guMtxIdent	0x8000941C	771 (31 seeds, 744 variants)	24 requested	PASS	not run: same reason (nat_guMtxIdent in nat_gu.c)
+guMtxIdentF	0x80009394	855 (35 seeds, 840 variants)	24 requested	PASS	not run: same reason (nat_guMtxIdentF in nat_gu.c)
+guOrtho	0x80008BB4	36 (36 seeds, 0 variants)	0 valid of 0 tried	PASS	not run: same reason (nat_guOrtho in nat_gu.c)
+guPerspective	0x80008E50	83 (83 seeds, 0 variants)	0 valid of 222 tried (inline callees sinf 0x80008730 / cosf 0x800088F0 have no reference port)	PASS	not run: same reason (nat_guPerspective in nat_gu.c)
+update_viewport	0x80001F2C	6320 (267 seeds, 6340 variants listed)	6340 valid of 6397 tried (osSetIntMask 0x800071D0 / osWritebackDCache 0x80007CA0 no reference port)	FAIL 6266 of 6320 (54 pass: the no-mode-in-force seeds)	not run (does not pass)
+viewport_scale	0x800A7508	2091 (189 seeds, 1921 variants)	24 requested	PASS	9/9 killed = 100% (9 executed sites), archived in tools/port/data/mutation/wave1.json
+modff	0x80002A64	2748 (169 seeds, 3041 variants; 462 duplicates skipped)	3041 valid of 3041 tried	PASS	not run: body is nat_modff in game/native/nat_libm.c (modff.c is a thunk)

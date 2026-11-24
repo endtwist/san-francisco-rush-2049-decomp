@@ -145,3 +145,7 @@ game/cars/respawn_node_select.c	dc-objects: road_graph.branches, route_pts   (th
 game/frontend/text_spacing_set.c	dc-include: "native/nat_font.h"
 game/frontend/text_spacing_set.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
 game/memory/pool_header_init.c	dc-inline: 0x800B04D0   (pool_linked_list_init: the hand entry runs it)
+game/runtime/shims/gen/guOrtho.c	dc-inline: 0x80009394, 0x800091E0   (nat_guOrtho calls guMtxIdentF and guMtxF2L natively)
+game/runtime/shims/gen/guPerspective.c	dc-inline: 0x80009394, 0x800091E0, 0x80008730, 0x800088F0   (nat_guPerspective calls guMtxIdentF, guMtxF2L, nat_sinf and nat_cosf natively)
+game/runtime/shims/gen/guPerspective.c	dc-const: 8002D7F0=3F91DF46,8002D7F4=A2529D39   (gOrthoScale, the double pi / 180)
+game/runtime/shims/gen/update_viewport.c	dc-inline: 0x800071D0, 0x80007C68, 0x80007CA0   (osSetIntMask pair, 80-byte memcpy and osWritebackDCache of the mode build are gone from the native code)
