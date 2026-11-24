@@ -12251,25 +12251,28 @@
   "src_sha": "2d58e0b4f3a9445dd2245c589e155187eed3239b9adca309c2006f2838f4fa8b"
  },
  "viewport_scale": {
-  "code_lines": 18,
+  "cases": 2091,
+  "code_lines": 14,
   "equivalent": 0,
-  "executed_lines": 18,
-  "killed": 8,
+  "executed_lines": 14,
+  "killed": 9,
   "log": [
-   "' + ' -> ' - ' line 23: killed",
-   "' + ' -> ' - ' line 28: killed",
-   "' + ' -> ' - ' line 24: killed",
-   "' + ' -> ' - ' line 27: killed",
-   "' + ' -> ' - ' line 25: killed",
-   "' + ' -> ' - ' line 22: killed",
-   "' + ' -> ' - ' line 26: killed",
-   "' + ' -> ' - ' line 21: killed"
+   "' * ' -> ' + ' line 23: killed",
+   "' * ' -> ' + ' line 24: killed",
+   "' * ' -> ' + ' line 27: killed",
+   "' * ' -> ' + ' line 25: killed",
+   "' * ' -> ' + ' line 22: killed",
+   "' * ' -> ' + ' line 26: killed",
+   "' * ' -> ' + ' line 21: killed",
+   "' < ' -> ' <= ' line 16: killed",
+   "' * ' -> ' + ' line 20: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 52,
-  "sites_total": 52,
+  "mutants": 9,
+  "sites_executed": 9,
+  "sites_total": 9,
   "src": "game/camera/viewport_scale.c",
-  "src_sha": "3bf7d88dc02285dd0f78702b9b96fafc04278efd9b9d0a1f4c9e8cbbbacc445e"
+  "src_sha": "dd1c44bd330523346e813cebaf5ef252fa2f7fe11e142f69e7b3a18c25967c49",
+  "via": "native-diffcheck"
  },
  "visual_objects_update": {
   "cases": 11,
