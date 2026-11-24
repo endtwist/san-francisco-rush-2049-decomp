@@ -313,17 +313,17 @@
   "via": "native-diffcheck"
  },
  "PointInBody": {
-  "cases": 117,
+  "cases": 134,
   "code_lines": 11,
   "equivalent": 0,
   "executed_lines": 11,
-  "killed": 2,
+  "killed": 6,
   "log": [
-   "' < ' -> ' <= ' line 19: SURVIVED",
-   "' < ' -> ' <= ' line 21: SURVIVED",
+   "' < ' -> ' <= ' line 19: killed",
+   "' < ' -> ' <= ' line 21: killed",
    "' < ' -> ' <= ' line 23: killed",
-   "' < ' -> ' <= ' line 19: SURVIVED",
-   "' < ' -> ' <= ' line 21: SURVIVED",
+   "' < ' -> ' <= ' line 19: killed",
+   "' < ' -> ' <= ' line 21: killed",
    "' < ' -> ' <= ' line 23: killed"
   ],
   "mutants": 6,
@@ -4897,15 +4897,15 @@
   "via": "native-diffcheck"
  },
  "mat3_scale_rows": {
-  "cases": 10,
+  "cases": 25,
   "code_lines": 7,
   "equivalent": 0,
   "executed_lines": 7,
-  "killed": 3,
+  "killed": 4,
   "log": [
    "' * ' -> ' + ' line 19: killed",
    "' * ' -> ' + ' line 18: killed",
-   "' < ' -> ' <= ' line 16: SURVIVED",
+   "' < ' -> ' <= ' line 16: killed",
    "' * ' -> ' + ' line 17: killed"
   ],
   "mutants": 4,
@@ -11693,25 +11693,27 @@
   "src_sha": "01acc3eefa4b5be2ad4b4a5297bd13882ac93524b2b62e8b23ac9ebbc4e4fe26"
  },
  "vec3_mul_mat3_signed": {
-  "code_lines": 7,
-  "equivalent": 3,
-  "executed_lines": 7,
-  "killed": 5,
+  "cases": 724,
+  "code_lines": 4,
+  "equivalent": 0,
+  "executed_lines": 4,
+  "killed": 8,
   "log": [
-   "' + ' -> ' - ' line 17: killed",
-   "' + ' -> ' - ' line 18: killed",
-   "' + ' -> ' - ' line 16: EQUIVALENT (identical object)",
    "' * ' -> ' + ' line 17: killed",
+   "' * ' -> ' + ' line 19: killed",
    "' * ' -> ' + ' line 18: killed",
-   "' * ' -> ' + ' line 16: killed",
-   "' + ' -> ' - ' line 17: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 18: EQUIVALENT (identical object)"
+   "' - ' -> ' + ' line 17: killed",
+   "' + ' -> ' - ' line 19: killed",
+   "' + ' -> ' - ' line 18: killed",
+   "' * ' -> ' + ' line 17: killed",
+   "' * ' -> ' + ' line 19: killed"
   ],
-  "mutants": 5,
-  "sites_executed": 57,
-  "sites_total": 57,
+  "mutants": 8,
+  "sites_executed": 15,
+  "sites_total": 15,
   "src": "game/math/vec3_mul_mat3_signed.c",
-  "src_sha": "026cf0d2c790a403a181757936eb593ac4b5608e243499c7f581b20125b227d6"
+  "src_sha": "1cf1c85c396dabdcca0ddba9623d70c4919d684920dd32b27d065d867e79240a",
+  "via": "native-diffcheck"
  },
  "vec3_normalize": {
   "cases": 627,
