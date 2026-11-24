@@ -1,11 +1,13 @@
 /*
- * dc_audio.h -- audio heap blocks for the harness (dc-include: "dc_audio.h", dc-pre: dc_pi_requests_prepare();).
+ * dc_audio.h -- audio heap blocks for the harness (dc-include: "dc_audio.h", dc-pre: dc_pi_requests_prepare(); dc_fx_tables_prepare(); ...).
  *
- * pi_requests is the PI request list: an array of PiRequest {length, src, dst} that hw_dma_init takes from the heap (12 bytes each, two per DMA slot). The model
- * has no record type for the block (PiRequest is no heap record: the bytes are residue), so the state import leaves the pointer a token or a pointer into the
- * pad bytes the words fall in, and a store of a word through it lands in them in the host's byte order. A function that appends a request (hw_codebook_fetch, hw_sample_cache_resolve, hw_voice_build_sfd) gets a host array
- * here, decoded from the words of the case, registered in the address map as an array of 12-byte records (a "map" entry: a pointer to an entry maps back to the address of
- * its words, and the words stay with the model's members) and made the value of pi_requests; the entries the function wrote go back to their words after the call (dc_post_add).
+ * The tables of the sound engine (the PI request list, the effect descriptors of a group, the sample directory records) are arrays of small records in the
+ * heap that the model has no object for: the record type is no heap record, so its bytes are residue. A function that reads or writes the elements through the
+ * typed pointer member would see the pad bytes the words fall in, in the byte order of the image (a store of a word lands byte-swapped). dc_array_view
+ * makes a host array of `count` records of struct id `sid`, decoded member by member from the words of the case (nat_members: width, offset, stride; a pointer
+ * member through the address map), registers it as an array of the N64 element size (a "map" entry: a pointer to an element maps back to the address of its
+ * record, and the words stay with the model's members), points the member at it, and after the call writes the members that changed back to their words
+ * (dc_post_add, dc_thunk.h).
  */
 #ifndef DC_AUDIO_H
 #define DC_AUDIO_H
@@ -15,43 +17,177 @@
 
 #define DC_PI_EXTRA 32u          /* entries past pi_request_count that the call may append */
 
-static PiRequest *dc_pi_host_;
-static u32 dc_pi_n64_, dc_pi_n_;
+#define DC_ARRAYS 16
+typedef struct { s32 sid; u32 n64, count; u8 *host, *orig; } DcArr;
+static DcArr dc_arr_[DC_ARRAYS];
+static int dc_narr_;
 
-static void dc_pi_back_(void)
+static u32 dc_rd_(u32 a, u8 w)
 {
-    u32 i;
+    return w == 1 ? nt_rd8(a) : w == 2 ? nt_rd16(a) : nt_rd32(a);
+}
+static void dc_wr_(u32 a, u8 w, u32 v)
+{
+    if (w == 1) nt_wr8(a, (u8)v); else if (w == 2) nt_wr16(a, (u16)v); else nt_wr32(a, v);
+}
 
-    for (i = 0; i < dc_pi_n_; i++) {
-        u32 a = dc_pi_n64_ + i * 12u;
-        u32 w[3];
+static void dc_rec_decode_(s32 sid, u32 n64, u8 *h)
+{
+    const NatStruct *st = &nat_structs[sid];
+    const NatMember *m = &nat_members[st->first];
+    u32 i, k, b;
 
-        w[0] = dc_pi_host_[i].length;
-        w[1] = dc_pi_host_[i].src;
-        w[2] = dc_pi_host_[i].dst;
-        if (w[0] != nt_rd32(a)) nt_wr32(a, w[0]);
-        if (w[1] != nt_rd32(a + 4)) nt_wr32(a + 4, w[1]);
-        if (w[2] != nt_rd32(a + 8)) nt_wr32(a + 8, w[2]);
+    for (i = 0; i < st->nmem; i++, m++) {
+        u8 *d = h + m->native_off;
+
+        if (m->kind == NAT_BYTES) {
+            for (b = 0; b < m->count; b++) d[b] = nt_rd8(n64 + m->n64_off + b);
+            continue;
+        }
+        for (k = 0; k < m->count; k++) {
+            u32 a = n64 + m->n64_off + k * m->es;
+
+            if (m->kind == NAT_PTR || m->kind == NAT_FN) {
+                void *p = nat_map_host(nt_rd32(a));
+                memcpy(d + k * sizeof p, &p, sizeof p);
+            } else if (m->width == 8) {
+                u64 v = (u64)nt_rd32(a) << 32 | nt_rd32(a + 4);
+                memcpy(d + k * 8, &v, 8);
+            } else {
+                u32 v = dc_rd_(a, m->width);
+                memcpy(d + k * m->width, &v, m->width);        /* little-endian host: the low bytes of v */
+            }
+        }
     }
 }
 
+static void dc_rec_encode_(s32 sid, u32 n64, const u8 *h, const u8 *o)
+{
+    const NatStruct *st = &nat_structs[sid];
+    const NatMember *m = &nat_members[st->first];
+    u32 i, k, b;
+
+    for (i = 0; i < st->nmem; i++, m++) {
+        const u8 *d = h + m->native_off, *od = o + m->native_off;
+
+        if (m->kind == NAT_BYTES) {
+            for (b = 0; b < m->count; b++) if (d[b] != od[b]) nt_wr8(n64 + m->n64_off + b, d[b]);
+            continue;
+        }
+        for (k = 0; k < m->count; k++) {
+            u32 a = n64 + m->n64_off + k * m->es;
+
+            if (m->kind == NAT_PTR || m->kind == NAT_FN) {
+                void *p, *q;
+                memcpy(&p, d + k * sizeof p, sizeof p);
+                memcpy(&q, od + k * sizeof q, sizeof q);
+                if (p != q) nt_wr32(a, nat_map_n64(p));
+            } else if (m->width == 8) {
+                if (memcmp(d + k * 8, od + k * 8, 8)) {
+                    u64 v;
+                    memcpy(&v, d + k * 8, 8);
+                    nt_wr32(a, (u32)(v >> 32));
+                    nt_wr32(a + 4, (u32)v);
+                }
+            } else if (memcmp(d + k * m->width, od + k * m->width, m->width)) {
+                u32 v = 0;
+                memcpy(&v, d + k * m->width, m->width);
+                dc_wr_(a, m->width, v);
+            }
+        }
+    }
+}
+
+static void dc_arr_back_(void)
+{
+    int i;
+    u32 e;
+
+    for (i = 0; i < dc_narr_; i++) {
+        const DcArr *r = &dc_arr_[i];
+        const NatStruct *st = &nat_structs[r->sid];
+
+        for (e = 0; e < r->count; e++)
+            dc_rec_encode_(r->sid, r->n64 + e * st->n64_size, r->host + (size_t)e * st->native_size, r->orig + (size_t)e * st->native_size);
+    }
+}
+
+/* a pointer to a member inside an element of a view (MX_ADDR(&record->frequency)): the address of that member's words. The "map" entry maps element starts only. */
+static u32 dc_arr_hook_(const void *p)
+{
+    int i;
+
+    for (i = 0; i < dc_narr_; i++) {
+        const DcArr *r = &dc_arr_[i];
+        const NatStruct *st = &nat_structs[r->sid];
+        const u8 *b = (const u8 *)p;
+
+        if (b >= r->host && b < r->host + (size_t)r->count * st->native_size) {
+            size_t off = (size_t)(b - r->host), rem = off % st->native_size;
+            u32 e = (u32)(off / st->native_size), j;
+            const NatMember *m = &nat_members[st->first];
+
+            for (j = 0; j < st->nmem; j++, m++) {
+                size_t hs = m->kind == NAT_BYTES ? 1 : (m->kind == NAT_PTR || m->kind == NAT_FN) ? sizeof(void *) : m->width;
+                size_t span = m->kind == NAT_BYTES ? m->count : hs * m->count;
+
+                if (rem >= m->native_off && rem < m->native_off + span && (rem - m->native_off) % hs == 0)
+                    return m->n64_off + (m->kind == NAT_BYTES ? (u32)(rem - m->native_off) : (u32)((rem - m->native_off) / hs) * m->es) + r->n64 + e * st->n64_size;
+            }
+        }
+    }
+    return 0xFFFFFFFFu;
+}
+
+static void dc_array_view(void **slot, s32 sid, u32 count)
+{
+    const NatStruct *st = &nat_structs[sid];
+    DcArr *r;
+    u32 e;
+
+    if (*slot == NULL || *slot == NAT_PTR_NONE || count == 0)
+        return;
+    if (st->heap_size != 0 || dc_narr_ == DC_ARRAYS)
+        pp_fault("dc_array_view: a heap record type, or too many arrays", (u32)sid);
+    r = &dc_arr_[dc_narr_++];
+    r->sid = sid;
+    r->n64 = nat_map_n64(*slot);
+    r->count = count;
+    r->host = (u8 *)calloc(count, st->native_size);
+    r->orig = (u8 *)calloc(count, st->native_size);
+    for (e = 0; e < count; e++)
+        dc_rec_decode_(sid, r->n64 + e * st->n64_size, r->host + (size_t)e * st->native_size);
+    memcpy(r->orig, r->host, (size_t)count * st->native_size);
+    nat_foreign_add(r->n64, count * st->n64_size, r->host, count * st->native_size, st->n64_size, st->native_size, "map");
+    *slot = r->host;
+    if (dc_narr_ == 1) {
+        dc_post_add(dc_arr_back_);
+        nat_foreign_hook_add(dc_arr_hook_);
+    }
+}
+
+/* the PI request list: pi_request_count entries and room for what the call appends */
 static inline void dc_pi_requests_prepare(void)
 {
-    u32 i;
+    dc_array_view((void **)&pi_requests, NAT_SID_PiRequest, (u32)pi_request_count + DC_PI_EXTRA);
+}
 
-    if (pi_requests == NULL || pi_requests == NAT_PTR_NONE)
-        return;
-    dc_pi_n64_ = nat_map_n64(pi_requests);
-    dc_pi_n_ = (u32)pi_request_count + DC_PI_EXTRA;
-    dc_pi_host_ = (PiRequest *)calloc(dc_pi_n_, sizeof *dc_pi_host_);
-    for (i = 0; i < dc_pi_n_; i++) {
-        dc_pi_host_[i].length = nt_rd32(dc_pi_n64_ + i * 12u);
-        dc_pi_host_[i].src = nt_rd32(dc_pi_n64_ + i * 12u + 4);
-        dc_pi_host_[i].dst = nt_rd32(dc_pi_n64_ + i * 12u + 8);
-    }
-    nat_foreign_add(dc_pi_n64_, dc_pi_n_ * 12u, dc_pi_host_, dc_pi_n_ * (u32)sizeof *dc_pi_host_, 12u, (u32)sizeof *dc_pi_host_, "map");
-    pi_requests = dc_pi_host_;
-    dc_post_add(dc_pi_back_);
+/* the effect descriptors of every group of the table */
+static inline void dc_fx_tables_prepare(void)
+{
+    s32 i;
+
+    for (i = 0; i < data_fx_registry.fx_count && i < (s32)(sizeof fx_group_table / sizeof fx_group_table[0]); i++)
+        dc_array_view((void **)&fx_group_table[i].descriptors, NAT_SID_FxDescriptor, fx_group_table[i].count);
+}
+
+/* the sample directory records of every directory of the table */
+static inline void dc_sample_dirs_prepare(void)
+{
+    s32 i;
+
+    for (i = 0; i < data_sample_registry.sample_dir_count && i < (s32)(sizeof sample_dir_table / sizeof sample_dir_table[0]); i++)
+        dc_array_view((void **)&sample_dir_table[i].records, NAT_SID_SampleRecord, sample_dir_table[i].count);
 }
 
 /* hw_dma_init makes the request list a host array and keeps the heap block it took (hw_dma_block) for hw_dma_exit: after the call the host array stands for the

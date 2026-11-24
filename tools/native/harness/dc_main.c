@@ -240,13 +240,22 @@ static void parse_answer(const char *s)
 }
 static int is_answer(u32 a) { for (int i = 0; i < g_nans; i++) if (g_ans[i] == a) return 1; return 0; }
 static const DChild *g_answered;
+/* --answer-ptr ADDR,...: answered callees (as --answer) whose result is a native pointer: the recorded result is the N64 address of the record, and the pointer the
+ * caller gets is the host pointer the address map has for it (dc_native_host; dc-answer-ptr in tools/native/dc_headers.tsv) */
+static u32 g_ansp[64]; static int g_nansp, g_answered_ptr;
+static void parse_answer_ptr(const char *s)
+{
+    while (*s && g_nansp < 64) { char *e; g_ansp[g_nansp++] = (u32)strtoul(s, &e, 16); s = *e == ',' ? e + 1 : e; if (e == s && *s) break; }
+}
+static int is_answer_ptr(u32 a) { for (int i = 0; i < g_nansp; i++) if (g_ansp[i] == a) return 1; return 0; }
+__attribute__((weak)) void *dc_native_host(u32 n64) { return (void *)(uintptr_t)n64; }
 
 /* the trampoline of an answered callee: the recorded result into the saved result registers (integer pair, then the first float register) */
 void dc_stub_result(u64 *iregs, u64 *fregs)
 {
     const DChild *d = g_answered;
     if (!d) return;
-    iregs[0] = d->ri; iregs[1] = d->ri2;
+    iregs[0] = g_answered_ptr ? (u64)(uintptr_t)dc_native_host((u32)d->ri) : d->ri; iregs[1] = d->ri2;
     fregs[0] = d->rd ? d->rd : (u64)d->rf;
 }
 
@@ -260,7 +269,7 @@ int dc_callee_enter(u32 addr)
     if (next_kid >= cur->nk) { fail("extra call 0x%08X (recorded %u calls)", addr, cur->nk); return 0; }
     const DChild *d = &cur->kid[next_kid++];
     if (d->addr != addr) { fail("call %u: made 0x%08X, recorded 0x%08X", next_kid - 1, addr, d->addr); return 0; }
-    if (is_answer(addr)) {
+    if (is_answer(addr) || is_answer_ptr(addr)) {
         u32 *ph = malloc(d->nchg * 4 + 4), *va = malloc(d->nchg * 4 + 4);
         u32 np = 0;
         for (u32 i = 0; i < d->nchg; i++) {
@@ -271,6 +280,7 @@ int dc_callee_enter(u32 addr)
         if (np) dc_native_patch(ph, va, (int)np);
         free(ph); free(va);
         g_answered = d;
+        g_answered_ptr = is_answer_ptr(addr);
         return 1;
     }
     return 0;
@@ -714,6 +724,7 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--vary") && i + 1 < argc) parse_vary(argv[++i]);
         else if (!strcmp(argv[i], "--direct") && i + 1 < argc) parse_direct(argv[++i]);
         else if (!strcmp(argv[i], "--answer") && i + 1 < argc) parse_answer(argv[++i]);
+        else if (!strcmp(argv[i], "--answer-ptr") && i + 1 < argc) parse_answer_ptr(argv[++i]);
         else if (!strcmp(argv[i], "--fn") && i + 1 < argc) want = (u32)strtoul(argv[++i], NULL, 16);
         else if (argv[i][0] == '-') { fprintf(stderr, "dc: unknown option %s\n", argv[i]); return 2; }
         else if (nfiles < 4096) files[nfiles++] = argv[i];
