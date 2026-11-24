@@ -236,3 +236,14 @@ game/math/atanf.c	dc-keep: 801238C0-80123903   (the constants of atanf: a varian
 game/math/atanf.c	dc-direct: 0x8008C680=math/atanf_pos.c   (atanf_pos runs for real on a variant: the reference does too)
 game/math/atanf.c	dc-const: 801238C0=4460324D, 801238C4=41813AA8, 801238C8=43863676, 801238CC=449020F0, 801238D0=44DE8D01, 801238D4=426BD3F0, 801238D8=440610FC, 801238DC=44D05915, 801238E0=4501F55C, 801238E4=3ED413CD, 801238E8=401A827A, 801238EC=3FC90FDB, 801238F0=3F490FDB   (the constants atanf_pos reads in the reference: its coefficients, limits and pi/2, pi/4)
 game/math/matrix_heading.c	dc-const: 801238C0=4460324D, 801238C4=41813AA8, 801238C8=43863676, 801238CC=449020F0, 801238D0=44DE8D01, 801238D4=426BD3F0, 801238D8=440610FC, 801238DC=44D05915, 801238E0=4501F55C, 801238E4=3ED413CD, 801238E8=401A827A, 801238EC=3FC90FDB, 801238F0=3F490FDB, 801238F4=3FC90FDB, 801238F8=BFC90FDB, 801238FC=40490FDB, 80123900=C0490FDB   (the constants atan2f reads in the reference: the atanf coefficients and limits, pi/2, pi/4, +-pi/2, +-pi)
+game/memory/heap_compact.c	dc-ignore: 80152770-801527A3   (the heap lock queue: a host queue natively)
+game/memory/res_load.c	dc-include: "dc_heap_seed.h"
+game/memory/res_load.c	dc-pre: dc_resources_open();   (the native fill reads the extracted files of the resources folder)
+game/memory/res_load.c	dc-pre: dc_heap_block_seed(dc_res_slot_payload(a[0].v.i), 0x100000u);   (the native fill asks the heap for the length of the block; the recording holds no size word of it)
+game/memory/res_slot_fixup.c	dc-include: "dc_heap_seed.h"
+game/memory/res_slot_fixup.c	dc-pre: dc_resources_open();   (the typed loaders read the extracted files of the resources folder)
+game/memory/res_slot_fixup.c	dc-pre: dc_heap_block_seed(dc_res_slot_payload(a[0].v.i), 0x100000u);   (the typed loaders ask the heap for the length of the block; the recording holds no size word of it)
+game/memory/res_slot_fixup.c	dc-objects: attach   (the relocation reads and writes the resource block through the memory view)
+game/memory/res_load.c	dc-ignore: 80035480-80035483   (gLzssToggle, a working variable of the ROM LZSS decoder the native fill replaces)
+game/memory/res_load.c	dc-ignore-poison: yes   (the ROM decoders free a temporary block: its poison fill is no state of the native fill)
+game/memory/heap_free.c	dc-ignore-poison: yes   (the poison fill of a freed payload: the bytes of a freed block are no state of the model; a member that covers part of the block holds only part of the pattern)
