@@ -24,8 +24,10 @@ static inline void dc_texture_banks_prepare(void)
         s32 count = texture_tabs[slot].count;
         NlTexture *host;
 
-        if (texture_tabs[slot].first == NULL || count <= 0 || count > 8192 || nat_obj_n64(texture_tabs[slot].first) != 0)
+        if (texture_tabs[slot].first == NULL || count > 8192 || nat_obj_n64(texture_tabs[slot].first) != 0)
             continue;
+        if (count < 4)
+            count = 4;      /* a bank whose count word the call did not read still holds the page textures a font refresh lists (at most 4) */
         n64 = nat_map_n64(texture_tabs[slot].first);
         host = (NlTexture *)calloc((size_t)count, sizeof *host);
         for (i = 0; i < (u32)count; i++) {
@@ -107,13 +109,53 @@ static inline void dc_blit_pool_names_view(void)
             blits[i].name = (u8 *)nat_bytes_view(nat_map_n64(blits[i].name), 48);
 }
 
-/* the glyph page textures of the text state are directory entries of the font's bank too */
+/* A directory entry the model keeps as the words of a member (no token: the address lies inside a native block), made a host NlTexture decoded from the
+ * words of the case, once for an address. */
+static inline NlTexture *dc_texture_entry_decode(u32 n64)
+{
+    static u32 made_n64[16];
+    static NlTexture *made_host[16];
+    static unsigned nmade;
+    unsigned i;
+    NlTexture *host;
+    u32 k, w;
+
+    for (i = 0; i < nmade; i++)
+        if (made_n64[i] == n64)
+            return made_host[i];
+    host = (NlTexture *)calloc(1, sizeof *host);
+    for (k = 0; k < 16; k++)
+        host->name[k] = (char)nt_rd8(n64 + k);
+    host->width = nt_rd16(n64 + 0x10);
+    host->height = nt_rd16(n64 + 0x12);
+    host->siz = nt_rd8(n64 + 0x14);
+    host->fmt = nt_rd8(n64 + 0x15);
+    host->palette = (s16)nt_rd16(n64 + 0x16);
+    w = nt_rd32(n64 + 0x18);
+    host->image = w != 0 ? (u8 *)nat_map_host(w) : NULL;
+    host->flags = nt_rd32(n64 + 0x1C);
+    host->spare = nt_rd32(n64 + 0x20);
+    nat_foreign_add(n64, DC_TEXTURE_ENTRY_N64, host, (u32)sizeof *host, DC_TEXTURE_ENTRY_N64, (u32)sizeof *host, "dc texture entry");
+    if (nmade < 16) {
+        made_n64[nmade] = n64;
+        made_host[nmade++] = host;
+    }
+    return host;
+}
+
+/* the glyph page textures of the text state are directory entries of the font's bank too (a token, or a pointer into a block of the model that holds the
+ * entry's words) */
 static inline void dc_text_pages_view(void)
 {
     unsigned i;
 
-    for (i = 0; i < sizeof text.page_tex / sizeof text.page_tex[0]; i++)
-        if (text.page_tex[i] != NULL && text.page_tex[i] != NAT_PTR_NONE && nat_is_token(text.page_tex[i]))
+    for (i = 0; i < sizeof text.page_tex / sizeof text.page_tex[0]; i++) {
+        if (text.page_tex[i] == NULL || text.page_tex[i] == NAT_PTR_NONE)
+            continue;
+        if (nat_is_token(text.page_tex[i]))
             text.page_tex[i] = dc_texture_entry(nat_map_n64(text.page_tex[i]));
+        else
+            text.page_tex[i] = dc_texture_entry_decode(nat_map_n64(text.page_tex[i]));
+    }
 }
 #endif

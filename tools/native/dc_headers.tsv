@@ -200,6 +200,8 @@ game/audio/road_data_load_and_ai_reset.c	dc-answer: 0x800BAAA0   (road_data_load
 game/cars/car_slots_shuffle_load.c	dc-answer: 0x80097798, 0x800BAF98, 0x800BB02C   (res_request loads the model archives into the heap, heap_free_bytes reads the heap and car_model_slot_init sizes its slot from it: their recorded words and results are used, they are not run)
 game/frontend/text_glyphs_emit.c	dc-include: "dc_tex_banks.h"
 game/frontend/text_glyphs_emit.c	dc-include: "native/nat_font.h"
+game/frontend/text_glyphs_emit.c	dc-include: "dc_font.h"
+game/frontend/text_glyphs_emit.c	dc-pre: dc_font_prepare();   (the font header's table_count byte, which the original never reads, is made a word of the entry image: dc_font.h)
 game/frontend/text_glyphs_emit.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
 game/frontend/text_glyphs_emit.c	dc-pre: dc_text_pages_view();   (the glyph page textures: host directory entries)
 game/hud/MBOX_FindTexture_Err.c	dc-inline: 0x80092D80   (the original called res_slot_loaded_get directly: its call is not in the recorded log)
@@ -209,3 +211,38 @@ game/frontend/text_width.c	dc-include: "dc_font.h"
 game/frontend/text_width.c	dc-pre: dc_font_prepare();   (the font header's table_count byte, which the original never reads, is made a word of the entry image: dc_font.h)
 game/frontend/text_width.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
 game/frontend/text_width.c	dc-answer: 0x800B3D18   (text_font_tables_refresh reads the font slot words, which a perturbed variant does not hold: its recorded words are applied and it is not run)
+game/frontend/font_char_width.c	dc-include: "dc_font.h"
+game/frontend/font_char_width.c	dc-pre: dc_font_prepare();   (the font header's table_count byte, which the original never reads, is made a word of the entry image: dc_font.h)
+game/frontend/font_char_width.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
+game/objects/text_glyph_height.c	dc-include: "dc_font.h"
+game/objects/text_glyph_height.c	dc-pre: dc_font_prepare();   (the font header's table_count byte, which the original never reads, is made a word of the entry image: dc_font.h)
+game/objects/text_glyph_height.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
+game/audio/text_center_x.c	dc-include: "dc_font.h"
+game/audio/text_center_x.c	dc-pre: dc_font_prepare();   (the font header's table_count byte, which the original never reads, is made a word of the entry image: dc_font.h)
+game/audio/text_center_x.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
+game/race/text_ellipsize_to_width.c	dc-include: "dc_font.h"
+game/race/text_ellipsize_to_width.c	dc-pre: dc_font_prepare();   (the font header's table_count byte, which the original never reads, is made a word of the entry image: dc_font.h)
+game/race/text_ellipsize_to_width.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
+game/camera/text_draw_wrapped.c	dc-include: "dc_font.h"
+game/camera/text_draw_wrapped.c	dc-pre: dc_font_prepare();   (the font header's table_count byte, which the original never reads, is made a word of the entry image: dc_font.h)
+game/camera/text_draw_wrapped.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
+game/frontend/font_size_set.c	dc-include: "dc_font.h"
+game/frontend/font_size_set.c	dc-pre: dc_font_prepare();   (the font header's table_count byte, which the original never reads, is made a word of the entry image: dc_font.h)
+game/frontend/font_size_set.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
+game/frontend/text_font_set.c	dc-include: "dc_font.h"
+game/frontend/text_font_set.c	dc-pre: dc_font_prepare();   (the font header's table_count byte, which the original never reads, is made a word of the entry image: dc_font.h)
+game/frontend/text_font_set.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
+game/track/text_style_reset.c	dc-include: "dc_font.h"
+game/track/text_style_reset.c	dc-pre: dc_font_prepare();   (the font header's table_count byte, which the original never reads, is made a word of the entry image: dc_font.h)
+game/track/text_style_reset.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
+game/track/text_cmd_queue_replay.c	dc-include: "dc_font.h"
+game/track/text_cmd_queue_replay.c	dc-pre: dc_font_prepare();   (the font header's table_count byte, which the original never reads, is made a word of the entry image: dc_font.h)
+game/track/text_cmd_queue_replay.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
+game/battle/battle_round_text_draw.c	dc-include: "dc_font.h"
+game/battle/battle_round_text_draw.c	dc-pre: dc_font_prepare();   (the font header's table_count byte, which the original never reads, is made a word of the entry image: dc_font.h)
+game/battle/battle_round_text_draw.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
+game/hud/hud_coin_icons_draw.c	dc-include: "dc_font.h"
+game/hud/hud_coin_icons_draw.c	dc-pre: dc_font_prepare();   (the font header's table_count byte, which the original never reads, is made a word of the entry image: dc_font.h)
+game/hud/hud_coin_icons_draw.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
+game/audio/text_center_x.c	dc-answer: 0x800B3FA4   (text_width reads the font tables, whose words a perturbed variant does not hold; it has its own diffcheck: its recorded result is used, it is not run)
+game/frontend/text_glyphs_emit.c	dc-answer: 0x800B3D18   (text_font_tables_refresh reads the font slot words, which a perturbed variant does not hold: its recorded words are applied and it is not run)
