@@ -196,7 +196,7 @@ static void test_threads_order(void)
     CHECK(tF.state == OS_STATE_WAITING && tF.queue == &fq && f_done == 0, "sender parked on the full queue");
     OSMesg m = NULL;
     CHECK(osRecvMesg(&fq, &m, OS_MESG_NOBLOCK) == 0 && m == (OSMesg)1, "receive makes room");
-    CHECK(tF.state == OS_STATE_RUNNABLE, "the sender is runnable after the receive (state %d)", tF.state);
+    CHECK(tF.state == OS_STATE_STOPPED && f_done == 1, "the receive woke the sender of higher priority and handed it the processor: it finished (state %d, done %d)", tF.state, f_done);
     osYieldThread();
     CHECK(f_done == 1 && fq.validCount == 1 && fq.msg[fq.first] == (OSMesg)2, "the sender's message is in the queue (done %d)", f_done);
 
@@ -218,7 +218,7 @@ static void test_threads_order(void)
 static void test_threads(void)
 {
     char a[512], b[512];
-    const char *expect = "A1 A2 C1 B1 B2 C2 C3 A3 B3 A4 M";
+    const char *expect = "A1 A2 C1 B1 C2 C3 A3 B2 B3 A4 M";   /* B1 sends to C (priority 10): C runs at once, then A (queued before B resumed) */
     printf("== threads\n");
     CHECK(osGetThreadId(NULL) == 0 && osGetThreadPri(NULL) == 0, "the host thread is the idle thread: id 0, priority 0");
     scenario_order(a, sizeof a);
