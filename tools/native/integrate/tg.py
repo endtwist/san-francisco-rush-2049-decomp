@@ -45,13 +45,24 @@ for f in specs:
     jobs.append((f, addr, dctree))
 
 
-def run(j):
+def run(j, merge=False):
     f, addr, dctree = j
-    r = subprocess.run([sys.executable, ROOT + '/tools/native/targeted/seed_cases.py', '--cases', CASES, '--ref-tree', REF, '--fn', '0x%08X' % addr, '--spec', f] + (['--dc-tree', 'game'] if dctree else []),
+    r = subprocess.run([sys.executable, ROOT + '/tools/native/targeted/seed_cases.py', '--cases', CASES, '--ref-tree', REF, '--fn', '0x%08X' % addr, '--spec', f]
+                       + (['--dc-tree', 'game'] if dctree else []) + (['--merge'] if merge else []),
                        capture_output=True, text=True, cwd=ROOT)
     return f, addr, r.returncode, (r.stdout + r.stderr).strip().splitlines()[-1:] or ['']
 
 
+def run_group(group):
+    """the specs of one function (two lanes may each have written one, e.g. r5_controls.py and r5_U12_controls.py): one after the other, the first replaces
+    targeted/<ADDR>.dcc and every later one adds its cases to it (seed_cases.py --merge), so no spec overwrites another and no two runs write the file at once"""
+    return [run(j, merge=i > 0) for i, j in enumerate(group)]
+
+
+groups = {}
+for j in jobs:
+    groups.setdefault(j[1], []).append(j)
 with cf.ThreadPoolExecutor(2) as ex:
-    for f, addr, rc, t in ex.map(run, jobs):
-        print('%-50s 0x%08X rc=%d %s' % (f.split('targeted/')[1], addr, rc, t[0][:200]), flush=True)
+    for res in ex.map(run_group, groups.values()):
+        for f, addr, rc, t in res:
+            print('%-50s 0x%08X rc=%d %s' % (f.split('targeted/')[1], addr, rc, t[0][:200]), flush=True)
