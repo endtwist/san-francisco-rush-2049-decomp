@@ -839,6 +839,28 @@
   "src_sha": "f6ac51e53c2102406cc842991e9bc7cf7e7f71ff8e98d8d462e0647831905ac9",
   "via": "native-diffcheck"
  },
+ "unl_cheat_code_step": {
+  "cases": 7,
+  "code_lines": 32,
+  "equivalent": 0,
+  "executed_lines": 19,
+  "killed": 2,
+  "log": [
+   "' != ' -> ' == ' line 39: SURVIVED",
+   "' != ' -> ' == ' line 27: SURVIVED",
+   "' + ' -> ' - ' line 31: killed",
+   "' == ' -> ' != ' line 24: SURVIVED",
+   "' + ' -> ' - ' line 32: SURVIVED",
+   "' != ' -> ' == ' line 41: killed",
+   "' <= ' -> ' < ' line 27: SURVIVED"
+  ],
+  "mutants": 7,
+  "sites_executed": 7,
+  "sites_total": 9,
+  "src": "game/unlocks/unl_cheat_code_step.c",
+  "src_sha": "27b22677d723bc9914504605bffde25a300a4d1473204f383188f7b20f40996e",
+  "via": "native-diffcheck"
+ },
  "viewport_setup": {
   "cases": 405,
   "code_lines": 32,
