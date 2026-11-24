@@ -167,7 +167,7 @@ index of -65536 makes the original write 64 KB below its table; native code cann
 and gives its hash, and `--skip HASH,..` leaves it out. `--mutate` leaves out the cases the unmutated native code
 already fails and says how many.
 
-A converted file can steer the variants with lines in its header comment (read by `dc.py` from the file that holds its `pp_info_<name>`):
+A converted file steers the variants with directive lines (`dc-keep`, `dc-const`, `dc-vary`, `dc-inline`, `dc-direct`, `dc-park`). They are kept in `tools/native/dc_headers.tsv` (file, directive; the sources no longer carry them) and read by `dc.py` (`header_directives`), `integrate/tg.py` and `integrate/tg_entries.py`; a tree from before the move (the reference tree) still carries them in the file header, and `dc.py` reads those too:
 
 - `dc-keep: LO-HI,...` and `dc-const: ADDR=VAL,...` -- words the variants never change (the ROM rodata constants the converted code
   has compiled in; `dc-const` also adds the word to every case that lacks it).

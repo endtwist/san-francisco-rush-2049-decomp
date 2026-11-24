@@ -108,7 +108,7 @@ void nat_foreign_add(u32 n64, u32 size, void *host, u32 host_size, u32 elem_n64,
 void nat_foreign_remove(const void *host);
 
 /* Cells of the emulated stack. The shadow stack (physical 0x800000 ..) is not game state: frame slots become locals. A thunk
- * that gets a pointer into a caller's frame (an N64 address >= 0x80800000) makes a cell for the word; nat_ptr gives the native
+ * that gets a pointer into a caller's frame (an N64 address in the caller-frame range) makes a cell for the word; nat_ptr gives the native
  * pointer for any N64 address (a cell for the stack, the member or object for RDRAM). Cells are read from the image given to
  * nat_scratch_import and written by nat_scratch_export. */
 void nat_scratch_import(const u8 *scratch);

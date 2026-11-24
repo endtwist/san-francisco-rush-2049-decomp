@@ -2,7 +2,7 @@
  * display_list_traverse — walks an N64 display list, recursing into sub-lists.
  *
  * Reads 32-bit words from dl until the end-display-list command (0xDF). A branch/call command (0xDE) has its address resolved (segment nibble
- * cleared, or the 0x80000000 base added when the top byte is zero); with flags & 8 an address equal to `match` is overwritten with `replace`. A
+ * cleared, or the kernel segment base added when the top byte is zero); with flags & 8 an address equal to `match` is overwritten with `replace`. A
  * call recurses unless flags & 4; a branch (word0 bit 16 set) continues at the target. A 0xE1 command whose second word is an address, followed by
  * an opcode 0x04 command, is followed when flags & 2 (continue there) or flags & 1 (recurse) and skipped otherwise. Any other command goes to the
  * callback `cb` (if nonzero), which returns its length in words, else it is skipped as two words.

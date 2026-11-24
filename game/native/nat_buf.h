@@ -14,7 +14,7 @@
  *   nat_win2_open(&w, a, la, b, lb, &pa, &pb)         two pointers; one shared window when their ranges overlap
  *
  * A byte of RDRAM is read with nat_peek_u32 and written with nat_poke_u32 (the member that holds it); a byte of the emulated stack
- * (N64 address at or above 0x80800000) goes through nat_cell, the word cell of the caller's frame.
+ * (an N64 address in the caller-frame range) goes through nat_cell, the word cell of the caller's frame.
  */
 #ifndef NAT_BUF_H
 #define NAT_BUF_H
