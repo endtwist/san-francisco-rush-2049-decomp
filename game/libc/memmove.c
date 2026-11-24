@@ -10,9 +10,9 @@
 #include <string.h>
 #include "native/types.h"
 
-void *libc_memmove(void *dst, const void *src, u32 n);
+void *pp_memmove(void *dst, const void *src, u32 n);
 
-void *libc_memmove(void *dst, const void *src, u32 n)
+void *pp_memmove(void *dst, const void *src, u32 n)
 {
     return memmove(dst, src, n);
 }
