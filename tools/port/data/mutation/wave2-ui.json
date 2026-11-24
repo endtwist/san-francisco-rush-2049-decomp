@@ -454,30 +454,19 @@
   "via": "native-diffcheck"
  },
  "playgame_state_change": {
-  "cases": 7102,
-  "code_lines": 166,
+  "cases": 20,
+  "code_lines": 164,
   "equivalent": 0,
-  "executed_lines": 166,
-  "killed": 12,
+  "executed_lines": 29,
+  "killed": 1,
   "log": [
-   "' < ' -> ' <= ' line 341: killed",
-   "' == ' -> ' != ' line 417: killed",
-   "' == ' -> ' != ' line 415: killed",
-   "' != ' -> ' == ' line 371: killed",
-   "' == ' -> ' != ' line 400: killed",
-   "' == ' -> ' != ' line 304: killed",
-   "' != ' -> ' == ' line 344: killed",
-   "' != ' -> ' == ' line 363: killed",
-   "' == ' -> ' != ' line 291: killed",
-   "' == ' -> ' != ' line 406: killed",
-   "' != ' -> ' == ' line 347: killed",
-   "' == ' -> ' != ' line 411: killed"
+   "' == ' -> ' != ' line 164: killed"
   ],
-  "mutants": 12,
-  "sites_executed": 25,
-  "sites_total": 25,
+  "mutants": 1,
+  "sites_executed": 1,
+  "sites_total": 24,
   "src": "game/modes/playgame_state_change.c",
-  "src_sha": "69b4270c2751dcb2d4308194b1059dcf3bb811f0c816de7edac38f7714b0f06c",
+  "src_sha": "3f3d1ae7be4d902bb51222071054908f0347413e738b9e76745663fa444294fb",
   "via": "native-diffcheck"
  },
  "profile_ctrl_config_set": {
