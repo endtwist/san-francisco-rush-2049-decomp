@@ -268,7 +268,7 @@ game/audio/venue_placements_spawn.c	dc-include: "dc_tex_banks.h"
 game/audio/venue_placements_spawn.c	dc-pre: dc_model_banks_prepare();   (the model banks name loader arrays the state import leaves as tokens: decoded from the case words, dc_tex_banks.h)
 game/audio/venue_placements_spawn.c	dc-answer: 0x800C1604   (anim_object_start makes an AnimObj view of the record the venue code holds as a Target: the harness state has one view of a record at a time; its recorded words are applied, it has its own diffcheck)
 game/audio/ui_boxes_release_all.c	dc-with: audio/ui_box_release.c   (the original released a box in place: its RemoveBlit calls are the recorded ones of the compiled-in copy)
-game/audio/ui_boxes_release_all.c	dc-direct: 0x800B358C=hud/RemoveBlit.c   (the blit release the native code calls as it is: the reference of a perturbed variant runs it for real too, so a perturbed byte of the slot record meets the same byte store on both sides)
+game/audio/ui_boxes_release_all.c	dc-answer: 0x800B358C   (RemoveBlit works on the blit pool: its recorded words are applied, it has its own diffcheck)
 game/audio/voice_is_active.c	dc-answer: 0x800201D0   (sndFXCheck asks the MusyX voice state: its recorded result is returned, it has its own diffcheck)
 game/audio/voice_request_start.c	dc-direct: 0x8009211C=memory/list_remove.c, 0x80091FBC=memory/list_insert_before.c   (the list operations the native code calls as they are: the reference of a perturbed variant runs them for real too)
 game/audio/voice_request_stop.c	dc-direct: 0x8009211C=memory/list_remove.c, 0x80091FBC=memory/list_insert_before.c   (the list operations the native code calls as they are: the reference of a perturbed variant runs them for real too)

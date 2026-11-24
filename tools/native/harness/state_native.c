@@ -79,8 +79,16 @@ static void snd_queue_export(u8 *rdram)
     img_put(rdram, SNDQ_FIRST, (u32)q->first);
 }
 
+/* The words a callee's recorded effect was applied to (dc_native_patch). A byte of such a word that no member of the model holds lives only in the state's
+ * snapshot of the image; the export lays the state's view of these words over the image, so that an answered callee's effect on an unmapped byte
+ * reaches the exit image as it does in the original (where the callee stores the whole word). */
+#define PATCHED_MAX 8192
+static u32 patched[PATCHED_MAX];
+static unsigned npatched;
+
 void dc_native_import(const u8 *rdram, const u8 *scratch)
 {
+    npatched = 0;
     nat_import(rdram);
     nat_scratch_import(scratch);
     snd_queue_import(rdram);
@@ -91,6 +99,8 @@ void dc_native_export(u8 *rdram, u8 *scratch)
     nat_export(rdram);
     nat_scratch_export(scratch);
     snd_queue_export(rdram);
+    for (unsigned i = 0; i < npatched; i++)
+        img_put(rdram, patched[i], nat_peek_u32(0x80000000u | patched[i]));
 }
 
 void dc_native_patch(const u32 *phys, const u32 *val, int n)
@@ -98,6 +108,8 @@ void dc_native_patch(const u32 *phys, const u32 *val, int n)
     int queue = 0;
     u32 slots;
 
+    for (int i = 0; i < n; i++)
+        if ((phys[i] & 0x1FFFFFFFu) < 0x800000u && npatched < PATCHED_MAX) patched[npatched++] = phys[i] & 0x1FFFFFFFu;
     nat_patch_words(phys, val, n);
     slots = nat_peek_u32(SNDQ_SLOTS) & 0x1FFFFFFFu;
     for (int i = 0; i < n; i++)         /* a callee that posted to the sound command queue: the host queue follows the words */
