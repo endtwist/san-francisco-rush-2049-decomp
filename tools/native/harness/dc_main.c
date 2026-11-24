@@ -247,14 +247,13 @@ static void parse_answerptr(const char *s)
 static int is_answerptr(u32 a) { for (int i = 0; i < g_nansp; i++) if (g_ansp[i] == a) return 1; return 0; }
 static const DChild *g_answered;
 static int g_answered_ptr;
-extern void *nat_map_host(u32 n64);
 
 /* the trampoline of an answered callee: the recorded result into the saved result registers (integer pair, then the first float register) */
 void dc_stub_result(u64 *iregs, u64 *fregs)
 {
     const DChild *d = g_answered;
     if (!d) return;
-    iregs[0] = (g_answered_ptr && d->ri) ? (u64)(uintptr_t)nat_map_host((u32)d->ri) : d->ri; iregs[1] = d->ri2;
+    iregs[0] = (g_answered_ptr && d->ri) ? (u64)(uintptr_t)dc_native_host((u32)d->ri) : d->ri; iregs[1] = d->ri2;
     fregs[0] = d->rd ? d->rd : (u64)d->rf;
 }
 

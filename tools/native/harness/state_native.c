@@ -104,6 +104,7 @@ void dc_native_patch(const u32 *phys, const u32 *val, int n)
         if ((phys[i] >= (SNDQ_BASE & 0x1FFFFFFFu) && phys[i] < (SNDQ_BASE & 0x1FFFFFFFu) + 24) || (phys[i] >= slots && phys[i] < slots + 128 * 4)) queue = 1;
     if (queue) snd_queue_load(rd_state, NULL);
 }
+void *dc_native_host(u32 n64) { return nat_map_host(n64); }
 void dc_native_poke_local(u32 n64, u32 val) { u32 *p = (u32 *)nat_foreign_host(n64); if (p) *p = val; }
 
 /* ---- the heap objects of the touched state ------------------------------------------------------------------------------------------------
