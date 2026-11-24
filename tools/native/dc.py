@@ -557,7 +557,13 @@ class Build:
         wrap = {sy: ad for sy, ad in callee_symbols(idx, addrs).items() if sy in und}
         if wrap:
             self.wrap, self.wrap_srcs = wrap, set(srcs)
-            self.wrap_flags = ['-D%s(...)=dc_wrap_%s(__VA_ARGS__)' % (sy, sy) for sy in sorted(wrap)]
+            # `dc-wrapptr: ADDR,..` (dc_headers.tsv): callees the file also names without a call (the entries of a table of function pointers): the
+            # symbol itself is renamed, so the table holds the trampoline and the call through the pointer is logged and compared like a direct call
+            ptr = set()
+            for s_ in srcs:
+                for m_ in re.finditer(r'dc-wrapptr:\s*([0-9A-Fa-fx,\s]+)', header_directives(s_)):
+                    ptr |= set(int(x_, 16) for x_ in m_.group(1).replace(' ', '').split(',') if x_)
+            self.wrap_flags = [('-D%s=dc_wrap_%s' if ad_ in ptr else '-D%s(...)=dc_wrap_%s(__VA_ARGS__)') % (sy, sy) for sy, ad_ in sorted(wrap.items())]
             seen = set()
             for s_ in srcs:
                 seen |= obj_undefined(self.obj(s_))
