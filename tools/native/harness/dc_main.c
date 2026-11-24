@@ -146,7 +146,7 @@ u32 dc_case_extent(u32 n64, u32 limit)
     if (!cur) return 0;
     for (u32 i = 0; i < cur->nw; i++) {
         u32 p = cur->w[3 * i];
-        if (p >= base && p - base < limit && p + 4 > hi) hi = p + 4;
+        if (p + 4 > base && (p >= base ? p - base < limit : 1) && p + 4 > hi) hi = p + 4;      /* the word that holds the first bytes of an unaligned pointer counts too */
     }
     return hi > base ? hi - base : 0;
 }
@@ -171,6 +171,17 @@ static u32 peek_word(const u8 *r, const u8 *s, u32 phys)
 {
     const u8 *b = phys < GC_RDRAM_SIZE ? r + phys : s + (phys - GC_RDRAM_SIZE);
     return (u32)b[0] << 24 | (u32)b[1] << 16 | (u32)b[2] << 8 | b[3];
+}
+
+/* A word of the memory the original held but did not read, which the native model needs (a count that sizes an object the model makes from the words: the
+ * recorded call touched only what the original read). The word becomes part of the entry image and of the native state, so it is no stray write; dc-pre
+ * statements call it (harness/dc_font.h). */
+void dc_assume_word(u32 n64, u32 v)
+{
+    u32 phys = n64 & 0x1FFFFFFFu;
+
+    poke_word(g_prer, g_pres, phys, v);
+    dc_native_patch(&phys, &v, 1);
 }
 
 /* the state module's step between the import and the call (dc_iface.h); a module that has none leaves the state as imported */

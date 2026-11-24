@@ -202,3 +202,10 @@ game/frontend/text_glyphs_emit.c	dc-include: "dc_tex_banks.h"
 game/frontend/text_glyphs_emit.c	dc-include: "native/nat_font.h"
 game/frontend/text_glyphs_emit.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
 game/frontend/text_glyphs_emit.c	dc-pre: dc_text_pages_view();   (the glyph page textures: host directory entries)
+game/hud/MBOX_FindTexture_Err.c	dc-inline: 0x80092D80   (the original called res_slot_loaded_get directly: its call is not in the recorded log)
+game/hud/MBOX_FindTexture_Err.c	dc-include: "dc_tex_banks.h"
+game/hud/MBOX_FindTexture_Err.c	dc-pre: dc_texture_banks_prepare();   (the texture banks name loader arrays the state import leaves as tokens: decoded from the case words, dc_tex_banks.h)
+game/frontend/text_width.c	dc-include: "dc_font.h"
+game/frontend/text_width.c	dc-pre: dc_font_prepare();   (the font header's table_count byte, which the original never reads, is made a word of the entry image: dc_font.h)
+game/frontend/text_width.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
+game/frontend/text_width.c	dc-answer: 0x800B3D18   (text_font_tables_refresh reads the font slot words, which a perturbed variant does not hold: its recorded words are applied and it is not run)
