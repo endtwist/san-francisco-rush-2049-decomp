@@ -9480,7 +9480,7 @@ extern u8 car_paint_green[52];
 extern s8 car_variant_idx[13];
 extern s8 car_paint_blue[52];
 extern CarTuning car_tunes[3];
-extern tune_table_t tune_table[2];
+extern tune_table_t tune_table[3];
 extern f32 track_time_limit[6];
 extern s32 place_points[6];
 extern circuit_mode_t circuit_mode[4];

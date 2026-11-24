@@ -321,7 +321,7 @@ u8 car_paint_green[52];
 s8 car_variant_idx[13];
 s8 car_paint_blue[52];
 CarTuning car_tunes[3];
-tune_table_t tune_table[2];
+tune_table_t tune_table[3];
 f32 track_time_limit[6];
 s32 place_points[6];
 circuit_mode_t circuit_mode[4];
@@ -53556,7 +53556,7 @@ const NatRoot nat_roots[] = {
     { "car_variant_idx", (void *)car_variant_idx, 0x8011168Cu, 13, 1, 1, -1, 0, 1 },
     { "car_paint_blue", (void *)car_paint_blue, 0x80111699u, 52, 1, 1, -1, 0, 1 },
     { "car_tunes", (void *)car_tunes, 0x801116D0u, 3, 44, sizeof(CarTuning), 555, 0, 0 },
-    { "tune_table", (void *)tune_table, 0x801116D4u, 2, 44, sizeof(tune_table_t), 109, 0, 0 },
+    { "tune_table", (void *)tune_table, 0x801116D4u, 3, 44, sizeof(tune_table_t), 109, 0, 0 },
     { "track_time_limit", (void *)track_time_limit, 0x80111754u, 6, 4, 4, -1, 8, 4 },
     { "place_points", (void *)place_points, 0x8011176Cu, 6, 4, 4, -1, 4, 4 },
     { "circuit_mode", (void *)circuit_mode, 0x80111784u, 4, 4, sizeof(circuit_mode_t), 110, 0, 0 },
