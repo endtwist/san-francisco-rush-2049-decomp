@@ -145,3 +145,7 @@ game/cars/respawn_node_select.c	dc-objects: road_graph.branches, route_pts   (th
 game/frontend/text_spacing_set.c	dc-include: "native/nat_font.h"
 game/frontend/text_spacing_set.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
 game/memory/pool_header_init.c	dc-inline: 0x800B04D0   (pool_linked_list_init: the hand entry runs it)
+game/render/prompt_box_open.c	dc-direct: 0x800DDF28=input/in_any_enable_get.c, 0x800DDEA4=input/in_stick_dpad_get.c, 0x800C9158=race/player_state_set.c, 0x800C84C0=race/player_mode_set.c
+game/ai/mainui_ncols_update.c	dc-direct: 0x800B4200=frontend/text_font_set.c, 0x80097694=memory/res_slot_find.c, 0x800B3D18=audio/text_font_tables_refresh.c, 0x8009638C=memory/res_slot_activate.c
+game/ai/mainui_ncols_update.c	dc-include: "native/nat_font.h"
+game/ai/mainui_ncols_update.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
