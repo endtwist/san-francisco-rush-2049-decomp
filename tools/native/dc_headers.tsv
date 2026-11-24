@@ -264,3 +264,6 @@ game/audio/text_draw_fitted.c	dc-pre: dc_text_pages_view();   (the glyph page te
 game/audio/text_draw_fitted.c	dc-answer: 0x800B71D4   (text_draw emits the glyph quads through the page textures and the display list: its recorded words are applied, it has its own diffcheck)
 game/audio/gate_cross_indices_update.c	dc-answer: 0x800BA00C   (race_road_length reads the road points through the 816-point block type of the model, which the tracks of 907 to 976 points outrun: that is the callee's own check, in race.c; its recorded result is returned here)
 game/audio/road_data_load.c	dc-answer: 0x800BA7C4   (gate_cross_indices_update ends in race_road_length, which reads the road points through the 816-point block type of the model and faults on the tracks of 907 to 976 points; its recorded words are applied, it has its own diffcheck)
+game/audio/venue_placements_spawn.c	dc-include: "dc_tex_banks.h"
+game/audio/venue_placements_spawn.c	dc-pre: dc_model_banks_prepare();   (the model banks name loader arrays the state import leaves as tokens: decoded from the case words, dc_tex_banks.h)
+game/audio/venue_placements_spawn.c	dc-answer: 0x800C1604   (anim_object_start makes an AnimObj view of the record the venue code holds as a Target: the harness state has one view of a record at a time; its recorded words are applied, it has its own diffcheck)
