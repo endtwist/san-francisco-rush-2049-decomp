@@ -104,11 +104,15 @@ static void dc_want(u32 n64, u32 width, u32 count, u8 kind, s32 sid)
 
 /* a pointer into a host copy that the function (or a callee) stored in the state maps back to the N64 address of its element (nat_map_n64 asks the hook for
  * a pointer it does not know), so the export writes the address the original stored */
+/* the bytes of a window that a pointer into it can name: a byte window stands for resource data, whose records the function addresses by offsets from the
+ * first byte (a pointer it stores may point beyond the words the call touched): 256 KB, as the window of mxr_ptr; any other window ends where its words end */
+static u32 dc_reach_(const DcWin *w) { u32 n = w->hi - w->lo; return !w->kind && w->width == 1 && n < 0x40000u ? 0x40000u : n; }
+
 static u32 dc_hook_(const void *p)
 {
     for (int k = 0; k < dc_nwin_; k++) {
         const DcWin *w = &dc_win_[k];
-        size_t es = w->kind ? sizeof(void *) : w->width, n = (w->hi - w->lo) / w->width;
+        size_t es = w->kind ? sizeof(void *) : w->width, n = dc_reach_(w) / w->width;
         const u8 *b = (const u8 *)p;
         if (b >= w->buf && b < w->buf + n * es)
             return 0x80000000u | (w->lo + (u32)((size_t)(b - w->buf) / es) * w->width);
@@ -119,7 +123,7 @@ static u32 dc_hook_(const void *p)
 static void dc_win_fill_(DcWin *w)
 {
     u32 n = (w->hi - w->lo) / w->width, es = w->kind ? (u32)sizeof(void *) : w->width, base = 0x80000000u | w->lo;
-    w->buf = (u8 *)calloc(n ? n : 1, es);
+    w->buf = (u8 *)calloc(dc_reach_(w) / w->width + 1, es);
     w->orig = (u8 *)calloc(n ? n : 1, es);
     for (u32 i = 0; i < n; i++) {
         u32 a = base + i * w->width;
