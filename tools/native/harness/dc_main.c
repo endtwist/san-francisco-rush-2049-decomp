@@ -151,7 +151,7 @@ u32 dc_case_extent(u32 n64, u32 limit)
     return hi > base ? hi - base : 0;
 }
 static u32 next_kid;
-static char why[1024]; static int nwhy, failed;
+static char why[16384]; static int nwhy, failed;
 static void fail(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
 static void fail(const char *fmt, ...)
 {
@@ -790,7 +790,7 @@ int main(int argc, char **argv)
             _exit(bad);
         }
         close(fds[1]);
-        char buf[1100]; ssize_t n = 0, m;
+        char buf[16400]; ssize_t n = 0, m;
         while ((m = read(fds[0], buf + n, sizeof buf - 1 - (size_t)n)) > 0 && n < (ssize_t)sizeof buf - 2) n += m;
         buf[n > 0 ? n : 0] = 0; close(fds[0]);
         int st; waitpid(pid, &st, 0);
