@@ -263,6 +263,15 @@ static void parse_answer(const char *s)
 }
 static int is_answer(u32 a) { for (int i = 0; i < g_nans; i++) if (g_ans[i] == a) return 1; return 0; }
 static const DChild *g_answered;
+/* the words an answered callee changed and the values they got (applied to the native state): a word of the case's exit set is compared with its recorded exit
+ * value; a word outside it (a perturbed variant's record does not list what an answered callee wrote: the reference answered it from the recording too) is no stray
+ * write while it holds the value the callee gave it */
+static u32 *g_apw, *g_apv; static u32 g_napw, g_capw;
+static void answered_words_add(u32 p, u32 v)
+{
+    if (g_napw == g_capw) { g_capw = g_capw ? g_capw * 2 : 256; g_apw = realloc(g_apw, g_capw * 4); g_apv = realloc(g_apv, g_capw * 4); }
+    g_apw[g_napw] = p; g_apv[g_napw++] = v;
+}
 
 /* the trampoline of an answered callee: the recorded result into the saved result registers (integer pair, then the first float register) */
 void dc_stub_result(u64 *iregs, u64 *fregs)
@@ -291,6 +300,7 @@ int dc_callee_enter(u32 addr)
             u32 p = d->chg[2 * i];
             if (p >= GC_RDRAM_SIZE) continue;       /* a word of the original's emulated frame: the native code has none */
             ph[np] = p; va[np] = d->chg[2 * i + 1]; np++;
+            answered_words_add(p, d->chg[2 * i + 1]);
         }
         if (np) dc_native_patch(ph, va, (int)np);
         free(ph); free(va);
@@ -400,7 +410,7 @@ static int run_case(const DCase *c0)
 
 static int run_case_f(const DCase *c)
 {
-    cur = c; next_kid = 0; g_callee_depth = 0; nwhy = 0; why[0] = 0; failed = 0;
+    cur = c; next_kid = 0; g_napw = 0; g_callee_depth = 0; nwhy = 0; why[0] = 0; failed = 0;
     memset(g_staged, 0, sizeof g_staged); nat_stage_hook = stage_mark;
     memset(gc_rdram, 0, GC_RDRAM_SIZE); memset(pp_scratch, 0, PP_SCRATCH_SIZE);
     for (u32 i = 0; i < c->nw; i++) poke_word(gc_rdram, pp_scratch, c->w[3 * i], c->w[3 * i + 1]);
@@ -482,6 +492,11 @@ static int run_case_f(const DCase *c)
         if (mark[p >> 5] & (1u << ((p >> 2) & 7))) continue;
         if (p >= GC_RDRAM_SIZE && 0x80000000u + p < c->entry_sp + 16u) continue;      /* the function's own emulated frame and the o32 home slots of a0..a3 */
         u32 was = peek_word(g_prer, g_pres, p), now = peek_word(gc_rdram, pp_scratch, p);
+        if (was != now) {       /* the value an answered callee gave the word (the last one wins) */
+            u32 k = g_napw;
+            while (k > 0 && g_apw[k - 1] != p) k--;
+            if (k > 0 && g_apv[k - 1] == now) continue;
+        }
         if (was != now && stray++ < 4) fail("stray write 0x%08X: %08X -> %08X (the original never touched it)", 0x80000000u | p, was, now);
     }
     free(mark);
