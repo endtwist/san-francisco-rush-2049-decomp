@@ -150,7 +150,7 @@ static void sfx(u32 k)
     pp_snd_play(k, 0, 1, 0);
 }
 
-/* ---- 0x80398B40 --------------------------------------------------------------------------------- */
+/* ROM: 0x80398B40 */
 void fe_pak_set_page(u32 page)
 {
     if (page == PAGE_NOTES) {
@@ -167,7 +167,7 @@ void fe_pak_set_page(u32 page)
     fe_pak_page.page = page;
 }
 
-/* ---- 0x80398BF0 --------------------------------------------------------------------------------- */
+/* ROM: 0x80398BF0 */
 /* the handle of the note with file index `index` in the selected controller's note list, or NULL */
 PakNoteHandle *fe_pak_note_find(s32 index)
 {
@@ -178,7 +178,7 @@ PakNoteHandle *fe_pak_note_find(s32 index)
     return h;
 }
 
-/* ---- 0x80398C3C --------------------------------------------------------------------------------- */
+/* ROM: 0x80398C3C */
 void fe_pak_list_input(void)
 {
     u32 repeat = any_repeat;
@@ -244,7 +244,7 @@ void fe_pak_list_input(void)
     }
 }
 
-/* ---- 0x80398E70 --------------------------------------------------------------------------------- */
+/* ROM: 0x80398E70 */
 void fe_pak_ctrl_input(void)
 {
     u32 edge = any_edge;
@@ -304,7 +304,7 @@ void fe_pak_ctrl_input(void)
     pp_view_frame_quads_free();
 }
 
-/* ---- 0x803990D0 --------------------------------------------------------------------------------- */
+/* ROM: 0x803990D0 */
 void fe_pak_screen(void)
 {
     if (fe_pak_overlay.set_up == 0) {
@@ -388,7 +388,7 @@ static void cprint(const u8 *s, s16 w, s32 y)
     pp_text_draw(pp_text_center_x(s, w), (s16)y, s);
 }
 
-/* ---- 0x803A7180 --------------------------------------------------------------------------------- */
+/* ROM: 0x803A7180 */
 void fe_pak_draw_notes(void)
 {
     u8 text[128];
@@ -505,7 +505,7 @@ static int ghost_ref_b_in_port(GhostRefB *link, s32 port)
     return 0;
 }
 
-/* ---- 0x803A7620 --------------------------------------------------------------------------------- */
+/* ROM: 0x803A7620 */
 void fe_pak_draw_ctrls(void)
 {
     u8 title[128];
@@ -566,7 +566,7 @@ static void msg_panel(u8 *buf, u32 first, const char *joiner)
     pp_text_mode_set(0, 3);
 }
 
-/* ---- 0x803A7918 --------------------------------------------------------------------------------- */
+/* ROM: 0x803A7918 */
 s32 fe_pak_draw(Blit *blit)
 {
     (void)blit;
@@ -591,7 +591,7 @@ s32 fe_pak_draw(Blit *blit)
     return 1;
 }
 
-/* ---- 0x800D510C --------------------------------------------------------------------------------- */
+/* ROM: 0x800D510C */
 void ghost_race_setup_port(void)
 {
     s32 k;
@@ -628,7 +628,7 @@ void ghost_race_setup_port(void)
     disable_flag = 0;
 }
 
-/* ---- 0x800CD104 ghost note create  ----------------------------------------------
+/* ROM: 0x800CD104 ghost note create
  * (port, name) -> the profile slot reference of the new note, or NULL. Builds the note name (the 9-byte prefix "RUSH2049"; up to 6 name characters, A-Z 0-9 . : ! @ * - = '
  * and space kept, any other byte -> '*'); from the second try on, the try number is printed with "%0*d" (width 5) and its digits written over the name tail (leading '0's only over
  * empty name bytes). A note of that name and the extension "P" already in the controller's list -> next try. Then pak_note_open (port, name, "P", 0x810, 0x3544, 'NRUE') opens / creates
@@ -732,7 +732,7 @@ ProfileRef *ghost_note_create_port(s32 port, const u8 *name)
     return ref;
 }
 
-/* ---- 0x8010DCFC --------------------------------------------------------------------------------- */
+/* ROM: 0x8010DCFC */
 void mines_object_hit(Target *object)
 {
     CarData *player = &NAT_AT(game_car, object->slot);
@@ -784,13 +784,13 @@ void mines_object_hit(Target *object)
     pp_car_sfx_play_at(NAT_AT(object_models, object->type).trackA, object->slot, object->soundPos, 2);
 }
 
-/* ---- 0x80001E58 --------------------------------------------------------------------------------- */
+/* ROM: 0x80001E58 */
 void apply_display_mode_port(void)
 {
     osViSetMode(gViewportStruct.mode);
 }
 
-/* ---- 0x803A6F2C: page 2 of fe_pak_draw, the delete-confirm panel.
+/* ROM: 0x803A6F2C : page 2 of fe_pak_draw, the delete-confirm panel.
  * The selected note: name and extension joined by "." when the extension is not empty, then the question (language +0x234, the name's suffix +0x238) centred over the name;
  * YES / NO are the strings of the menu table at index +0x30 at (right-aligned to 0x91, 0x82 - !confirm) and (0xAF, 0x82 - !!confirm), the chosen one in font 11 / colour 1, the other in font 10 / colour 0x16. */
 void fe_pak_draw_delete(void)
@@ -831,7 +831,7 @@ void fe_pak_draw_delete(void)
     pp_text_draw(0xAF, (s16)(0x82 - d), no);
 }
 
-/* ---- 0x8039A24C: the message-box callback fe_pak_screen hands to prompt_box_update (its poll argument): 1 when the selected controller has a pak, else, only while the message box
+/* ROM: 0x8039A24C : the message-box callback fe_pak_screen hands to prompt_box_update (its poll argument): 1 when the selected controller has a pak, else, only while the message box
  * is 2, 1 when its pak state byte 5 is set; 0 otherwise. */
 s32 fe_pak_box_cb(void)
 {
@@ -844,7 +844,7 @@ s32 fe_pak_box_cb(void)
     return 1;
 }
 
-/* ---- 0x800A2D4C pak_note_open = the pak note open / create  ---------------------
+/* ROM: 0x800A2D4C pak_note_open = the pak note open / create
  * (port, note name, extension, size in bytes, company, game code) -> the note handle (a node of the free list pak_note_free_list) or NULL.
  * Under the pak lock: the name and the extension to pak font codes; osPfsAllocateFile (pfs, company, game, name, ext, size rounded up to 256, &file) until it
  * succeeds: an error e -> status = pak_err_map (e), unlock, the error callback (port, status, pages, 0, &retry, &abort, status == 3 ? 0 : pak_is_disabled) with pak.error_port = port around it (-1

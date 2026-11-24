@@ -2,7 +2,7 @@
  * nat_queues.h -- the message queues and threads of the game's own services, as typed platform handles.
  *
  * The audio, sound command, DMA list, controller and rumble threads, the display and loader hand-off queues and the scheduler's
- * clients used to be named by N64 address (osCreateMesgQueue (0x801527A8, 8), osCreateThread (10, 0x800992AC ...)).
+ * clients used to be named by N64 address (osCreateMesgQueue (8), osCreateThread (10, 0x800992AC ...)).
  * Here every queue is an OSMesgQueue with its own slot buffer and every thread an OSThread of nat_platform.h; the code passes the
  * handle by pointer (nat_queue(NAT_Q_...), nat_thread(NAT_T_...)) and a thread starts from a function pointer.
  *

@@ -45,19 +45,19 @@ uint8_t pfs_port_last_cmd(void) { return lastcmd; }
 void pfs_port_set_last_cmd(uint8_t cmd) { lastcmd = cmd; }
 
 /* ---- SI access ------------------------------------------------------------------ */
-/* __osSiCreateAccessQueue 0x8000E560 */
+/* ROM: 0x8000E560 __osSiCreateAccessQueue */
 void bl_si_create_access(void)
 {
     __osSiInitialized = 1;
     kport_si_queue_create();
 }
-/* __osSiGetAccess 0x8000E5B0 */
+/* ROM: 0x8000E5B0 __osSiGetAccess */
 void bl_si_get_access(void)
 {
     if (__osSiInitialized == 0) bl_si_create_access();
     kport_si_queue_take();
 }
-/* __osSiRelAccess 0x8000E5F4 */
+/* ROM: 0x8000E5F4 __osSiRelAccess */
 void bl_si_rel_access(void)
 {
     kport_si_queue_give();
@@ -75,20 +75,20 @@ static void pif_pack(const uint8_t block[CONT_BLOCK_BYTES])
     *p = 0xFE;
 }
 
-/* __osPackRequestData 0x80009658 (cmd): zero PIF RAM words 0..14, control word = 1, per controller {FF 01 03 cmd FF FF FF FF}, then FE */
+/* ROM: 0x80009658 __osPackRequestData (cmd): zero PIF RAM words 0..14, control word = 1, per controller {FF 01 03 cmd FF FF FF FF}, then FE */
 void bl_pack_request(uint32_t cmd)
 {
     const uint8_t block[CONT_BLOCK_BYTES] = { 0xFF, 1, 3, (uint8_t)cmd, 0xFF, 0xFF, 0xFF, 0xFF };
     pif_pack(block);
 }
-/* __osPackReadData 0x800098E0: {FF 01 04 01 FF FF FF FF} per controller */
+/* ROM: 0x800098E0 __osPackReadData: {FF 01 04 01 FF FF FF FF} per controller */
 void bl_pack_read(void)
 {
     const uint8_t block[CONT_BLOCK_BYTES] = { 0xFF, 1, 4, 1, 0xFF, 0xFF, 0xFF, 0xFF };
     pif_pack(block);
 }
 
-/* __osContGetInitData 0x800095AC (u8 *bitpattern, OSContStatus *status) */
+/* ROM: 0x800095AC __osContGetInitData (u8 *bitpattern, OSContStatus *status) */
 void bl_cont_get_init(uint8_t *bitpattern, OSContStatus *status)
 {
     uint32_t bits = 0;
@@ -108,7 +108,7 @@ void bl_cont_get_init(uint8_t *bitpattern, OSContStatus *status)
     *bitpattern = (uint8_t)bits;
 }
 
-/* osContInit 0x80009450 (mq, *bitpattern, *status) */
+/* ROM: 0x80009450 osContInit (mq, *bitpattern, *status) */
 int32_t osContInit(OSMesgQueue *mq, uint8_t *bitpattern, OSContStatus *status)
 {
     int32_t ret;
@@ -131,7 +131,7 @@ int32_t osContInit(OSMesgQueue *mq, uint8_t *bitpattern, OSContStatus *status)
     return ret;
 }
 
-/* osContStartQuery 0x80009730 (mq) */
+/* ROM: 0x80009730 osContStartQuery (mq) */
 int32_t osContStartQuery(OSMesgQueue *mq)
 {
     int32_t ret;
@@ -147,14 +147,14 @@ int32_t osContStartQuery(OSMesgQueue *mq)
     bl_si_rel_access();
     return ret;
 }
-/* osContGetQuery 0x800097AC (status): the bitpattern goes to a dead local */
+/* ROM: 0x800097AC osContGetQuery (status): the bitpattern goes to a dead local */
 void osContGetQuery(OSContStatus *status)
 {
     uint8_t unused;
 
     bl_cont_get_init(&unused, status);
 }
-/* osContStartReadData 0x800097D0 (mq) */
+/* ROM: 0x800097D0 osContStartReadData (mq) */
 int32_t osContStartReadData(OSMesgQueue *mq)
 {
     int32_t ret;
@@ -170,7 +170,7 @@ int32_t osContStartReadData(OSMesgQueue *mq)
     bl_si_rel_access();
     return ret;
 }
-/* osContGetReadData 0x80009854 (OSContPad *pad): {u16 button; s8 x, y; u8 errno} per controller */
+/* ROM: 0x80009854 osContGetReadData (OSContPad *pad): {u16 button; s8 x, y; u8 errno} per controller */
 void osContGetReadData(OSContPad *pad)
 {
     const uint8_t *block = s_pif;
@@ -188,7 +188,7 @@ void osContGetReadData(OSContPad *pad)
 }
 
 /* ---- timers --------------------------------------------------------------------- */
-/* __osSetTimerIntr 0x8000C294 (u64 value): COMPARE = COUNT + value, the count the interval is measured from is kept */
+/* ROM: 0x8000C294 __osSetTimerIntr (u64 value): COMPARE = COUNT + value, the count the interval is measured from is kept */
 void bl_set_timer_intr(uint64_t value)
 {
     uint64_t compare;
@@ -198,7 +198,7 @@ void bl_set_timer_intr(uint64_t value)
     kport_set_compare((uint32_t)compare);
 }
 
-/* __osInsertTimer 0x8000C308 (t): the timer goes into the list in order of its value; the value becomes relative to its predecessor and
+/* ROM: 0x8000C308 __osInsertTimer (t): the timer goes into the list in order of its value; the value becomes relative to its predecessor and
  * the successor's is reduced by it. Returns the relative value. */
 uint64_t bl_insert_timer(OSTimer *t)
 {
@@ -218,7 +218,7 @@ uint64_t bl_insert_timer(OSTimer *t)
     return value;
 }
 
-/* osSetTimer 0x8000E3D0 (t, countdown, interval, mq, msg) */
+/* ROM: 0x8000E3D0 osSetTimer (t, countdown, interval, mq, msg) */
 int32_t bl_set_timer(OSTimer *t, uint64_t countdown, uint64_t interval, OSMesgQueue *mq, uint32_t msg)
 {
     uint64_t value;
@@ -245,7 +245,7 @@ void bl_timers_reset(void)
     s_timers.msg = 0;
 }
 
-/* __osTimerInterrupt 0x8000C11C (viMgrMain, COUNTER message): the first timer is due or COMPARE is set for what is left of it */
+/* ROM: 0x8000C11C __osTimerInterrupt (viMgrMain, COUNTER message): the first timer is due or COMPARE is set for what is left of it */
 void bl_timer_interrupt(void)
 {
     if (s_timers.next == &s_timers) return;

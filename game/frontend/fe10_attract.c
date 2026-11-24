@@ -333,7 +333,7 @@ static const AnimKey *att_keys(AnimObj *e, AnimCtl *st, AnimScene *d)
     return kr;
 }
 
-/* ROM 0x800C00E0: the rotation step */
+/* ROM: 0x800C00E0: the rotation step */
 void att_rot(AnimObj *e)
 {
     AnimCtl *st = e->ctl;
@@ -364,7 +364,7 @@ void att_rot(AnimObj *e)
         movcoll_rotate((s32)d->id, e->pos, (const f32 (*)[3])st->mat, (const f32 (*)[3])e->m);
 }
 
-/* ROM 0x800C04CC: the position step */
+/* ROM: 0x800C04CC: the position step */
 void att_pos(AnimObj *e)
 {
     AnimCtl *st = e->ctl;
@@ -431,7 +431,7 @@ static AnimObj *task_object(const EffectNode *task)
     return anim_object_of(task->link);
 }
 
-/* ROM 0x800C0AC0: the animation task (the effect node, and a flag: 0 frees the node) */
+/* ROM: 0x800C0AC0: the animation task (the effect node, and a flag: 0 frees the node) */
 void anim_object_update(EffectNode *task, s32 flag)
 {
     AnimObj *e;

@@ -97,7 +97,7 @@ static void bind_text(const MenuRow *row, const u8 *name)
     pp_scene_node_tex_set((s16)row->handle, (NlTexture *)entry, -1);
 }
 
-/* 0x8038FFD8 (main menu enter, first pass while the menu is not ready). Speed set-up as the menu
+/* ROM: 0x8038FFD8 (main menu enter, first pass while the menu is not ready). Speed set-up as the menu
  * handler (non-race sub-mode < 13: speed_mode0_wrapper (music volume / 10, the blend constant),
  * sync_entry_register (6, 1)), then the frame quads; the 18 row records whose object handle is -1 get an
  * identity transform, their string object (the record of the row's name, then its scene object, with flag
@@ -226,7 +226,7 @@ void fe_marker_follow(f32 *spd, f32 *pos, f32 tgt, f32 f2)
     }
 }
 
-/* 0x8038F79C (main menu per-frame update, called by 0x80390418 every frame): nothing while the menu is not
+/* ROM: 0x8038F79C (main menu per-frame update, called by 0x80390418 every frame): nothing while the menu is not
  * set up. Per row k = 0..9 (y from main_menu_y0 stepping down by main_menu_spacing * scale per enabled row):
  * a disabled row (fe_menu_row_enabled) is hidden (scene_node_hide (handle, 0, 15)); an enabled one shown
  * (scene_node_show (handle, 0, 15)), its highlight eased (rate ease_rate * dt) up to highlight_on when
@@ -404,7 +404,7 @@ static void digit_text(u8 *buf, const u8 *fmt, s32 j)
     pp_text_sprintf(buf, fmt, args);
 }
 
-/* 0x803ADDA8 (the 3D main menu's text layer, called by 0x803AE1C0 when the menu is set up): title (the string
+/* ROM: 0x803ADDA8 (the 3D main menu's text layer, called by 0x803AE1C0 when the menu is set up): title (the string
  * at +0x9C of the language table) centred at the projected position of the title row, style 13 / colour 1; per
  * enabled row whose highlight is not inside the hidden window (hidden_low, hidden_high): fade (128.0 inside the
  * fade window, else -1.0), shadow + colour (RGBA E0E0E0FF below lit_below, else colour 0x16), the label at the
@@ -490,7 +490,7 @@ void fe_menu_draw_3d(void)
     }
 }
 
-/* 0x803AE1C0 (UI element draw callback of the main menu, element arg in a0): the 3D menu's text when it is
+/* ROM: 0x803AE1C0 (UI element draw callback of the main menu, element arg in a0): the 3D menu's text when it is
  * set up (menu_rec_end == 1); else a flat list: title (the string at +0x9C of the language table) at (160, 10),
  * then from y = 40 every enabled row's label at x 160 (selected: colour 0x16, else RGBA E0E0E0FF), 22.5 px
  * apart; row 0 adds the digits 1..4 (fmt_flat) from x 230, 16 px apart: grey 404040FF except the current count
@@ -556,8 +556,8 @@ s32 fe_menu_draw(Blit *element)
     return 1;
 }
 
-/* title_pos_calc 0x800A6244: native, in title_pos_calc.c */
+/* ROM: 0x800A6244 title_pos_calc: native, in title_pos_calc.c */
 
-/* 0x8008E398 (main image, "sign_extend_call": 0x8008E26C (a0, a1, (s16)a2, a3), returning its v0, the
+/* ROM: 0x8008E398 (main image, "sign_extend_call": 0x8008E26C (a0, a1, (s16)a2, a3), returning its v0, the
  * object-create wrapper the main menu's row set-up stores the handle of) runs the merged registry's port,
  * game/math/sign_extend_call.c (registry ret 'i'). */

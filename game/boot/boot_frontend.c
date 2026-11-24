@@ -87,7 +87,7 @@ static const u32 pak_error_roms[] = { 0, NAT_PAK_ERROR_TARGETS(NAT_DISPATCH_ROMS
 /* the language table string at byte offset `off` (a table entry names it) */
 static const u8 *lang_str(u32 off) { return nat_str_entry(lang_text.strs, off); }
 
-/* 0x8039A2A0 (fe_screen_dispatch, front-end state 2): the start-up screen.
+/* ROM: 0x8039A2A0 (fe_screen_dispatch, front-end state 2): the start-up screen.
  * First pass: remember whether any of the four pads holds button bit 0 (the per-pad "held" words),
  * install the screen callback (the pak error box), start the pak poll (1, 0), mark the pak system
  * started and the first pass done; if a button was held, skip ahead: the pages a profile needs
@@ -136,7 +136,7 @@ void fe_startup_screen(void)
     screen.left_once = 1;
 }
 
-/* 0x803A6A28 (an object draw callback, called indirectly by the object draw
+/* ROM: 0x803A6A28 (an object draw callback, called indirectly by the object draw
  * pass): the start-up screen's text layer: begin (depth 0, font 0, spacing 0,
  * character spacing 2, mode (1, 1), colour 1), the wrapped box (160, 165, 288, 110, page -1,
  * 0 lines skipped, the language string +0x3A8), when pad 1 holds exactly 0x3C000 the version line
@@ -187,7 +187,7 @@ static void title_leave(void)
     pp_set_next_game_state(title_choice != 0 ? 0x04000000 : 4);
 }
 
-/* 0x8038A400 (fe_screen_dispatch, front-end state 0x40000000): the title
+/* ROM: 0x8038A400 (fe_screen_dispatch, front-end state 0x40000000): the title
  * ("press start") screen. Needs a connected pad (the four pad records, byte 0 =
  * connected); per controller 0..3 that is usable (pak enabled, byte 5 and byte 6 of its state clear) count it
  * (-> title_pak_count) and leave at once if the pak has the pages a profile needs and a free note
@@ -265,7 +265,7 @@ void fe_pak_check_screen(void)
     title_leave();
 }
 
-/* 0x803AF744 (object draw callback of the title screen): the "press start"
+/* ROM: 0x803AF744 (object draw callback of the title screen): the "press start"
  * box. Language table T. text_sprintf into a 256-byte buffer
  * (title_pak_format; T+0x264 with a usable controller (title_pak_count > 0) else
  * T+0x260, T+0x268, T+0x160, T+0x168, the pages a profile needs, T+0x158), drawn by
@@ -328,7 +328,7 @@ s32 fe_pak_check_text(Blit *blit)
     return 1;
 }
 
-/* 0x8038F454 (fe_screen_dispatch, front-end state 4): the screen after the
+/* ROM: 0x8038F454 (fe_screen_dispatch, front-end state 4): the screen after the
  * title. Entered from another state (gstate_latch != 1, != the current state)
  * it requests state 0x10 at once. Otherwise: the screen flag = -1, the visits are
  * counted (up to 2); on first entry the music (blit descriptors after_title_blits, handle
@@ -392,7 +392,7 @@ void fe_after_title_screen(void)
     pp_set_next_game_state(8);
 }
 
-/* 0x803AE51C (object draw callback of state 4): one box. The notice flag == 1:
+/* ROM: 0x803AE51C (object draw callback of state 4): one box. The notice flag == 1:
  * style 0xD, colour 0x16, the wrapped box (160, 190, 320, 110, -1, 0, after_title_text); else style 0xB / 0x16, box
  * (160, 185, 320, 110, -1, 0, the language string +0x80) and the line +0x3AC at (160, 205) in colour 0 /
  * style 0xC. Returns 1. */
@@ -421,7 +421,7 @@ s32 fe_after_title_text(Blit *blit)
     return 1;
 }
 
-/* 0x8038F744 (row): is main-menu row `row` enabled? menu_row_enabled[row] (s8);
+/* ROM: 0x8038F744 (row): is main-menu row `row` enabled? menu_row_enabled[row] (s8);
  * row 7 also needs the held bit 0x100 of any_cur; row 6 is the cheat menu flag. */
 s32 fe_menu_row_enabled(s32 row)
 {
@@ -432,7 +432,7 @@ s32 fe_menu_row_enabled(s32 row)
     return v;
 }
 
-/* 0x8038F648: a button-sequence matcher (sequence table cheat_seq: count byte at +0, per step "must press" at
+/* ROM: 0x8038F648: a button-sequence matcher (sequence table cheat_seq: count byte at +0, per step "must press" at
  * +0x54 / "must hold" at +4 words; position cheat_step, 1 s window code_deadline against the elapsed time
  * timer_sec). 1 when the last step was entered. */
 s32 fe_menu_sequence(void)
@@ -503,7 +503,7 @@ static void menu_next_enabled(u32 dir)
     } while (fe_menu_row_enabled(r) == 0);
 }
 
-/* 0x80390418 (fe_screen_dispatch, front-end state 0x10): the main menu.
+/* ROM: 0x80390418 (fe_screen_dispatch, front-end state 0x10): the main menu.
  * Selected row menu_sel (0..9, disabled rows skipped), connected-player
  * count main_menu_max_players (leading connected pads) bounds the player count
  * num_humans (Z / START-row buttons 0x1000 / 0x2000 step it while row

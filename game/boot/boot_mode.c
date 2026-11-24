@@ -84,7 +84,7 @@ static void bind_text(const ModeRecord *rec, const u8 *name)
     pp_scene_node_tex_set((s16)rec->handle, (NlTexture *)entry, -1);
 }
 
-/* 0x80399394 (mode `item` enabled): mode_enabled[(players - 1) * 7 + item]; OBSTACLE (5) also needs the unlock test
+/* ROM: 0x80399394 (mode `item` enabled): mode_enabled[(players - 1) * 7 + item]; OBSTACLE (5) also needs the unlock test
  * unl_any_track (0x12). */
 s32 fe_mode_enabled(s32 item)
 {
@@ -94,7 +94,7 @@ s32 fe_mode_enabled(s32 item)
     return v;
 }
 
-/* 0x803998C0 (SELECT MODE set-up, while the screen is not set up): visual objects, the frame quads; the 13
+/* ROM: 0x803998C0 (SELECT MODE set-up, while the screen is not set up): visual objects, the frame quads; the 13
  * records whose handle is -1 get an identity matrix, their string object (the record of the mode's name, then its
  * scene object, with flag 0x42000 for ids 0 / 1 else 0) and the style word (scene_node_color_set); the scenery
  * texts bound to records 7, 8, 10, 12 with matrices tilted by the scenery angle (a turn on record 9, scale 0.5
@@ -179,7 +179,7 @@ void fe_mode_setup(void)
     mode_setup = 1;
 }
 
-/* 0x803993EC (SELECT MODE per-frame animation while the screen is set up): per mode k (y from mode_select_y0 stepping
+/* ROM: 0x803993EC (SELECT MODE per-frame animation while the screen is set up): per mode k (y from mode_select_y0 stepping
  * down by spacing * scale per enabled mode) the highlight eases (rate ease_rate * dt) up to highlight_on when selected /
  * down to 0 (snap right away on the first pass), identity matrix, position (x0, y, z; y follows the target by at most
  * 180 * dt unless snapping), tilt highlight - angle_offset, the text style (row_lit when the highlight is above
@@ -308,7 +308,7 @@ static void select_next_enabled(void)
     }
 }
 
-/* 0x80399D10 (SELECT MODE, front-end state 0x40). Entry while the "entered" flag (gstate_latch) != 1: entered from
+/* ROM: 0x80399D10 (SELECT MODE, front-end state 0x40). Entry while the "entered" flag (gstate_latch) != 1: entered from
  * itself -> flag 1; else straight on to 0x4000 (if the flag was 0x4000) or SELECT TRACK 0x80. Set up once
  * (fe_mode_setup); the selection moves down to an enabled mode; the animation; pad-1 edges: A / B -> confirm 1,
  * start -> confirm 2 (menu input sound), up / down move to the previous / next enabled mode with wrap (menu input

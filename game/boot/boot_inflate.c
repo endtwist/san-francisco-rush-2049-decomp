@@ -96,7 +96,7 @@ static const u16 low_bits_mask[17] = {0x0000, 0x0001, 0x0003, 0x0007, 0x000F, 0x
 #define SH(v, n) ((u32)(v) << ((n) & 31))
 #define SR(v, n) ((u32)(v) >> ((n) & 31))
 
-/* 0x80004D50 huft_pool_init */
+/* ROM: 0x80004D50 huft_pool_init */
 static void inflater_init(Inflater *s, const u8 *src, u32 len, u8 *dst, u32 dst_cap)
 {
     s->in = src;
@@ -110,7 +110,7 @@ static void inflater_init(Inflater *s, const u8 *src, u32 len, u8 *dst, u32 dst_
     s->pool_used = 0;
 }
 
-/* 0x80004D6C huft_alloc: n entries from the pool (NULL when the pool is exhausted) */
+/* ROM: 0x80004D6C huft_alloc: n entries from the pool (NULL when the pool is exhausted) */
 static HuftEntry *pool_alloc(Inflater *s, u32 n)
 {
     HuftEntry *entries;
@@ -153,7 +153,7 @@ static int need_bits(Inflater *s, u32 *b, u32 *k, u32 n)
 }
 #define NEEDBITS(n) do { if (!need_bits(s, &b, &k, (u32)(n))) return 1; } while (0)
 
-/* 0x80004D98 huft_build: the decoding table of the n code lengths in lengths[]. Codes with a value below `simple` are
+/* ROM: 0x80004D98 huft_build: the decoding table of the n code lengths in lengths[]. Codes with a value below `simple` are
  * literals / end of block (simple is 257 for the length table, 0 for the distance table, 19 for the code-length table), the
  * others index base[] and extra[] (NULL for the code-length table). *table gets the first table (NULL for an empty set),
  * *table_bits the bits it looks up at once (at most the value it came in with). Returns HUFT_OK, HUFT_INCOMPLETE (an
@@ -301,7 +301,7 @@ static s32 huft_build(Inflater *s, const u32 *lengths, u32 n, u32 simple, const 
     return y != 0 && g != 1;
 }
 
-/* 0x80005464 inflate_codes: the literal / length and distance codes of one block with the tables tl and td (bl and bd bits
+/* ROM: 0x80005464 inflate_codes: the literal / length and distance codes of one block with the tables tl and td (bl and bd bits
  * looked up first). Returns 0 at the end of the block, 1 for a bad code or a stream that cannot go on. */
 static s32 inflate_codes(Inflater *s, const HuftEntry *tl, const HuftEntry *td, s32 bl, s32 bd)
 {
@@ -367,7 +367,7 @@ static s32 inflate_codes(Inflater *s, const HuftEntry *tl, const HuftEntry *td, 
     }
 }
 
-/* 0x8000595C inflate_stored: a stored block (length, its complement, the bytes) */
+/* ROM: 0x8000595C inflate_stored: a stored block (length, its complement, the bytes) */
 static s32 inflate_stored(Inflater *s)
 {
     u32 k = s->bit_count, b = s->bit_buffer, n;
@@ -395,7 +395,7 @@ static s32 inflate_stored(Inflater *s)
     return 0;
 }
 
-/* 0x80005B7C inflate_fixed: a block with the fixed codes */
+/* ROM: 0x80005B7C inflate_fixed: a block with the fixed codes */
 static s32 inflate_fixed(Inflater *s)
 {
     u32 lengths[INFLATE_MAX_CODES];
@@ -426,7 +426,7 @@ static s32 inflate_fixed(Inflater *s)
     return 0;
 }
 
-/* 0x80005D44 inflate_dynamic: a block with its own codes (the code lengths come first, coded with a 19-symbol code) */
+/* ROM: 0x80005D44 inflate_dynamic: a block with its own codes (the code lengths come first, coded with a 19-symbol code) */
 static s32 inflate_dynamic(Inflater *s)
 {
     u32 lengths[INFLATE_MAX_LENGTHS];
@@ -541,7 +541,7 @@ static s32 inflate_dynamic(Inflater *s)
     return 0;
 }
 
-/* 0x800064D4 inflate_block: one block; *last is set to its last-block flag */
+/* ROM: 0x800064D4 inflate_block: one block; *last is set to its last-block flag */
 static s32 inflate_block(Inflater *s, u32 *last)
 {
     u32 k = s->bit_count, b = s->bit_buffer, type;
@@ -561,7 +561,7 @@ static s32 inflate_block(Inflater *s, u32 *last)
     return 1;
 }
 
-/* 0x80006678 inflate_loop: every block of the stream; 1 on a bad block */
+/* ROM: 0x80006678 inflate_loop: every block of the stream; 1 on a bad block */
 static s32 inflate_loop(Inflater *s)
 {
     u32 last;
@@ -574,7 +574,7 @@ static s32 inflate_loop(Inflater *s)
     return 0;
 }
 
-/* 0x8000697C inflate_ram (src, len, dst): the DEFLATE stream of len bytes at src into dst (capacity dst_cap); returns the
+/* ROM: 0x8000697C inflate_ram (src, len, dst): the DEFLATE stream of len bytes at src into dst (capacity dst_cap); returns the
  * number of bytes written. The ROM's Huffman pool was a 0x2EE0-byte block from the top of the default heap; the block is
  * still taken and returned, so the heap is left as the ROM left it. */
 u32 boot_inflate_ram(const u8 *src, u32 len, u8 *dst, u32 dst_cap)

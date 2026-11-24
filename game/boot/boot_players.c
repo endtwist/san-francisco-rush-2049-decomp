@@ -177,7 +177,7 @@ void fe_players_name_entry(s32 p);
 void fe_players_car_select(s32 p);
 void fe_mainui_close(void);   /* frontend/fe10_mainui.c: 0x800D7DC4, the boards and their sound closed */
 
-/* 0x80394834 (per-pad status, every frame): for pad k = 0..3 the pad status: -4 no pad, -1 no pak (pak_enabled_get),
+/* ROM: 0x80394834 (per-pad status, every frame): for pad k = 0..3 the pad status: -4 no pad, -1 no pak (pak_enabled_get),
  * -2 / -3 pak error; else the number of listed profiles whose pad is k (coming from an error status, every player on
  * pad k gets its snap flag). The pad's "busy" word: 0 without a pad / with an error, else 1 when the pak has less room
  * than a note takes (0x810 bytes) or no free note. */
@@ -210,7 +210,7 @@ void fe_players_pad_status(void)
     }
 }
 
-/* 0x80394564 (p = player, -1 = every player): the row flags of player p. Pad q = player_pad[p]; its status low byte ->
+/* ROM: 0x80394564 (p = player, -1 = every player): the row flags of player p. Pad q = player_pad[p]; its status low byte ->
  * pad_profiles[p] (s). players_row_enabled A: 1, 1, 0, eight "row j < s", s >= 0 && pad not busy, s > 0, 0; sub-state 4 clears
  * A[0], A[1], A[11], A[12]. rows_enabled B: A[0], sub-state 4 ? 1 : A[1] != 0, s < 1 || (busy && sub-state != 4),
  * A[3..13]. rows_visible[p] = the number of nonzero B bytes. */
@@ -258,7 +258,7 @@ void fe_players_row_flags(s32 p)
     }
 }
 
-/* 0x80394B00 (player p, new sub-state k): k 0: the player's profile is looked up in the list and cleared; not listed (or
+/* ROM: 0x80394B00 (player p, new sub-state k): k 0: the player's profile is looked up in the list and cleared; not listed (or
  * without a note): the selection = the default profile, the pad = the player's port (unless the sub-state is 3 / 4),
  * cursor rows 3..10 -> 0; listed: selection = the profile, pad = its pad, cursor rows 3..10 -> 3 + the number of earlier
  * listed profiles on the same pad (at most 10); the "confirmed" byte = 0. k 3: the name buffer, key and length cleared,
@@ -328,7 +328,7 @@ static void bind_text(const ResultsRow *row, const u8 *name)
     pp_scene_node_tex_set((s16)row->handle, (NlTexture *)entry, -1);
 }
 
-/* 0x80397AD8 (player p's 3D entry): the 22 rows of p's panel whose handle is -1 get an identity matrix, their string
+/* ROM: 0x80397AD8 (player p's 3D entry): the 22 rows of p's panel whose handle is -1 get an identity matrix, their string
  * object (the texture named row_names[kind], then its scene object, with flag 0x42000 for kinds 0 1 2 7 8 9 else 0), the
  * style word, hidden and shown on layer 1 << p. Then the fixed parts: the texts of players_names bound to rows 16, 17, 18,
  * 20, matrices tilted by players_consts.tilt (a turn on row 19, scale 0.5 on rows 18 and 20) and the positions (row 16: 0,
@@ -409,7 +409,7 @@ void fe_players_entry_init(s32 p)
     pp_view_records_reset_all();
 }
 
-/* 0x80395E24 (profile, player p): 1 when the profile is set and another player's profile is it */
+/* ROM: 0x80395E24 (profile, player p): 1 when the profile is set and another player's profile is it */
 s32 fe_players_car_taken(const ProfileRef *obj, s32 p)
 {
     s32 v = 0, q;
@@ -420,7 +420,7 @@ s32 fe_players_car_taken(const ProfileRef *obj, s32 p)
     return v;
 }
 
-/* 0x80396F44 / 0x80396EE8 (player p): 1 when another player is in sub-state 3 / 4 */
+/* ROM: 0x80396F44 / 0x80396EE8 (player p): 1 when another player is in sub-state 3 / 4 */
 static s32 other_in(s32 p, u32 st)
 {
     s32 v = 0, q;
@@ -500,7 +500,7 @@ static s32 cursor_step(s32 p, s32 dir)
     return avail[r];
 }
 
-/* 0x80396FA0 (sub-state 0: the player chooses a car / an option). Rows: 0 default car, 1 pad, 2 -, 3..10 the profiles of
+/* ROM: 0x80396FA0 (sub-state 0: the player chooses a car / an option). Rows: 0 default car, 1 pad, 2 -, 3..10 the profiles of
  * the player's pad (the selection walks the profile list), 11 / 12 / 13 the three options. A row that is disabled or no
  * longer acceptable moves the cursor up first (the "confirmed" byte cleared each step). Input edge: bit 0 (A) takes the
  * row's profile (else the default one) -> sub-state 1; bit 1: a car row / row 0 with the confirmed byte 1 loads the
@@ -608,7 +608,7 @@ void fe_players_choose(s32 p)
     }
 }
 
-/* 0x803949CC (leaving the players screen): per player the 22 rows of its panel release their scene object
+/* ROM: 0x803949CC (leaving the players screen): per player the 22 rows of its panel release their scene object
  * (scene_node_release_one ((s16) h), then -1), the panel is not built, the profile box is released (then 0); the board
  * and slots are released (fe_mainui_close); the screen's sound is stopped; the frame quads freed; the field of view 90.0,
  * layout count 1; fullscreen viewport, scene reset; not set up. */
@@ -648,7 +648,7 @@ void fe_players_leave(void)
     players_setup = 0;
 }
 
-/* 0x80397FFC (players screen set-up, while players_setup == 0): every player's profile deactivated (pak file active 0);
+/* ROM: 0x80397FFC (players screen set-up, while players_setup == 0): every player's profile deactivated (pak file active 0);
  * the pad status; per player: team slot = i, port = i, cursor row 3, its entry (fe_players_set_substate (i, 0)), the rows that
  * fit: (players_row_layouts[(n - 1) * 4].height for n players - line height in font 0xB (n >= 2) / 0xD) / line height in font 0xC / 0xA -> rows_fit,
  * then fe_players_entry_init (i); the row flags; the list layout for n players (nplayers = n, 3 counts as 4: unit 1, scale 1
@@ -711,7 +711,7 @@ void fe_players_setup(void)
     players_setup = 1;
 }
 
-/* 0x8039842C (players screen, front-end state 0x20). Entry check while the "entered" flag != 1: if the state was entered
+/* ROM: 0x8039842C (players screen, front-end state 0x20). Entry check while the "entered" flag != 1: if the state was entered
  * from itself the flag is set; else every player's profile must be its default one or in the profile list (else: flag
  * set, run the screen); when all are, the players go straight on (player_mode_set (i, 1) for i >= 2,
  * player_record_activate (i, 1); the rest of the 4 slots off), then the unlock recompute and state 0x40 (SELECT MODE). The
@@ -898,7 +898,7 @@ void fe_players_screen(void)
 /* a name character, the byte before the buffer (an empty name) reading as no space */
 static u8 name_char(s32 p, s32 index) { return index >= 0 ? NAT_AT(players_name_text, p * 13 + index) : 0; }
 
-/* 0x803968C0 (sub-state 3, the name entry). Pad c = player_pad[p]: status < 0 or the pad busy: back to the entry
+/* ROM: 0x803968C0 (sub-state 3, the name entry). Pad c = player_pad[p]: status < 0 or the pad busy: back to the entry
  * (fe_players_set_substate (p, 0)), and the input below still runs. The cursor name_key[p] on a 6 x 9 key grid (0..53) or the keys
  * -1 (END), -2 (DEL), -3 (SPACE); the player's repeat word, first match only: 0x400 up (sound) -1 -> 52, -2 -> 49, -3 -> 46,
  * < 3 -> -3, < 6 -> -2, < 9 -> -1, else -9; 0x800 down -1 -> 7, -2 -> 4, -3 -> 1, < 45 -> +9, < 48 -> -3, < 51 -> -2, else -1;
@@ -1065,7 +1065,7 @@ static void pad_mates_reset(s32 p)
     }
 }
 
-/* 0x80395E8C (sub-state 4, the car choice of the player's pad). Pad c = player_pad[p] (status <= 0: back to the entry); row r
+/* ROM: 0x80395E8C (sub-state 4, the car choice of the player's pad). Pad c = player_pad[p] (status <= 0: back to the entry); row r
  * = car_row[p] (0..13; rows 3..10 are the pad's profiles, the others fixed entries), the enable bytes players_row_enabled, the
  * chosen profile players_profile[p], the snap flag panel_snap[p], name_pending / name_answer / dialog_open (a name
  * pending / its YES / NO answer, a dialog open) and the name copy players_dialog_text. The profiles are the list ghost_refs_a

@@ -113,7 +113,7 @@ static void element_release(CarSelectElement *e)
     e->node = SCENE_NODE_NONE;
 }
 
-/* ---- 0x8039D05C ---------------------------------------------------------- */
+/* ROM: 0x8039D05C */
 void fe_car_leave(void)
 {
     s32 p;
@@ -181,7 +181,7 @@ void fe_car_leave(void)
     car_select_open = 0;
 }
 
-/* ---- 0x803A0498 ---------------------------------------------------------- */
+/* ROM: 0x803A0498 */
 /* the lap time of the ghost the list slot n holds */
 static f32 slot_time(const PakEntrySlot *n) { return ghost_entry(n)->score; }
 /* the ghost entry d is for the venue shown */
@@ -392,7 +392,7 @@ void fe_car_ghosts(void)
     }
 }
 
-/* ---- 0x8039D300 ---------------------------------------------------------- */
+/* ROM: 0x8039D300 */
 void fe_car_stat_factors(s32 p)
 {
     s32 car = NAT_AT(car_choice, p);
@@ -414,7 +414,7 @@ void fe_car_stat_factors(s32 p)
     }
 }
 
-/* ---- 0x8039D494 ---------------------------------------------------------- */
+/* ROM: 0x8039D494 */
 s32 fe_car_row_ok(s32 k, s32 p)
 {
     s32 ok = 1;
@@ -448,7 +448,7 @@ s32 fe_car_row_ok(s32 k, s32 p)
     return ok;
 }
 
-/* ---- 0x8039E3BC -------------------------------------------- */
+/* ROM: 0x8039E3BC */
 void fe_car_rows_build(s32 p)
 {
     s32 k;
@@ -464,7 +464,7 @@ void fe_car_rows_build(s32 p)
     }
 }
 
-/* ---- 0x8039FF04 ---------------------------------------------------------- */
+/* ROM: 0x8039FF04 */
 /* the scene node of an element gets the named texture */
 static void element_texture_set(const CarSelectElement *e, const char *name)
 {
@@ -587,7 +587,7 @@ void fe_car_rows_setup(s32 player)
     pp_view_records_reset_all();
 }
 
-/* ---- 0x8039E200 (cursor, step; returns the new cursor) ---------- */
+/* ROM: 0x8039E200 (cursor, step; returns the new cursor) */
 PakEntrySlot *fe_car_ghost_next(PakEntrySlot *cursor, s32 d)
 {
     s32 step = (s8)d;
@@ -643,9 +643,9 @@ PakEntrySlot *fe_car_ghost_next(PakEntrySlot *cursor, s32 d)
     return cand;
 }
 
-/* 0x8039156C fe_car_slots_reset: native, game/frontend/fe_car_slots_reset.c */
+/* ROM: 0x8039156C fe_car_slots_reset: native, game/frontend/fe_car_slots_reset.c */
 
-/* ---- 0x80391470 ---------------------------------------------------------- */
+/* ROM: 0x80391470 */
 static void model_reset(CarSelectModel *m)
 {
     m->shown = 0;
@@ -682,7 +682,7 @@ void fe_car_models_reset(void)
     car_model_slots[1].value = 0;
 }
 
-/* ---- 0x8039D6A4 ------------------------------------------- */
+/* ROM: 0x8039D6A4 */
 /* the alpha of a row record from its scroll position y (window bottom .. top, fade width span) */
 static u8 fade(f32 y, f32 top, f32 bottom, f32 span)
 {

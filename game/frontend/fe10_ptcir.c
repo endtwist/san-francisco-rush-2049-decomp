@@ -122,7 +122,7 @@ static f32 (*matrix_rows(f32 *m))[3]
 /* the local player's progress record: circuits started, circuits won, race */
 enum { PROGRESS_STARTED = 4, PROGRESS_WON = 8, PROGRESS_RACE = 9 };
 
-/* ---- 0x8039A448 ------------------------------------------------------------------------------ */
+/* ROM: 0x8039A448 */
 u32 fe_cir_row_ok(s32 row)
 {
     if (row == 3) {
@@ -139,7 +139,7 @@ u32 fe_cir_row_ok(s32 row)
 }
 static u32 row_ok(s32 r) { return fe_cir_row_ok(r); }
 
-/* ---- 0x8039B00C ------------------------------------------------------------------------------ */
+/* ROM: 0x8039B00C */
 void fe_cir_leave(void)
 {
     s32 i;
@@ -187,7 +187,7 @@ static void set_texture(s16 node, NlTexture *tex)
     pp_scene_node_tex_set(node, tex, -1);
 }
 
-/* ---- 0x8039B560 ------------------------------------------------------------------------------ */
+/* ROM: 0x8039B560 */
 void fe_cir_build(void)
 {
     u32 tint = cir_build_tint;
@@ -270,7 +270,7 @@ void fe_cir_build(void)
     pp_view_records_reset_all();
 }
 
-/* ---- 0x8039B120 (leaf) ----------------------------------------------------------------------- */
+/* ROM: 0x8039B120 (leaf) */
 /* the circuit kinds offered from the progress record (circuits started, circuits won, race): kind 0 while
  * the race < the limit s8 circuit_race_count and started; kind 1 = started; circuits won > 0 / >= 2 (attract only) /
  * == 3 unlock bytes of the tables unlock_circuits / unlock_tracks / circuit_placed; won == 2 outside attract hides kind 0 */
@@ -319,7 +319,7 @@ static void sprintf_int(u8 *tmp, u32 fmt_off, s32 value)
     pp_text_sprintf(tmp, &cir_text[fmt_off], args);
 }
 
-/* 0x8039B908 (buffer, player): string +0x140, the player's points (gShadowTextureId[p].h2) through the points format, string +0x208 */
+/* ROM: 0x8039B908 (buffer, player): string +0x140, the player's points (gShadowTextureId[p].h2) through the points format, string +0x208 */
 void fe_cir_points_text(u8 *buf, s32 p)
 {
     u8 tmp[TMP_LEN];
@@ -331,7 +331,7 @@ void fe_cir_points_text(u8 *buf, s32 p)
     pp_text_strcat(buf, lang_str(0x208));
 }
 
-/* 0x8039B988 (buffer, player): string +0x134, the standing's name (the menu asset string of the player's place, offset by the header halfword +0x6C), the separator, string +0x204 */
+/* ROM: 0x8039B988 (buffer, player): string +0x134, the standing's name (the menu asset string of the player's place, offset by the header halfword +0x6C), the separator, string +0x204 */
 void fe_cir_standing_text(u8 *buf, s32 p)
 {
     u32 k, i;
@@ -344,7 +344,7 @@ void fe_cir_standing_text(u8 *buf, s32 p)
     pp_text_strcat(buf, lang_str(0x204));
 }
 
-/* 0x8039BA28 (buffer): string +0x120, races left (circuit_race_count - record race) through the races-left format, then "race" when exactly 1 left else "races", string +0x124 */
+/* ROM: 0x8039BA28 (buffer): string +0x120, races left (circuit_race_count - record race) through the races-left format, then "race" when exactly 1 left else "races", string +0x124 */
 void fe_cir_races_left_text(u8 *buf)
 {
     u8 tmp[TMP_LEN];
@@ -361,7 +361,7 @@ void fe_cir_races_left_text(u8 *buf)
     pp_text_strcat(buf, lang_str(0x124));
 }
 
-/* 0x8039BAE0 (buffer): string +0x128, the race (record race) through the race format, then "race" when the race is 1 else "races", string +0x12C */
+/* ROM: 0x8039BAE0 (buffer): string +0x128, the race (record race) through the race format, then "race" when the race is 1 else "races", string +0x12C */
 void fe_cir_race_number_text(u8 *buf)
 {
     u8 tmp[TMP_LEN];
@@ -388,7 +388,7 @@ static void maxw(u32 w)
         cir_box_width = (s16)w;
 }
 
-/* ---- 0x8039BB80 ------------------------------------------------------------------------------ */
+/* ROM: 0x8039BB80 */
 void fe_cir_layout(void)
 {
     s32 started;
@@ -462,7 +462,7 @@ void fe_cir_layout(void)
     }
 }
 
-/* ---- 0x8039BE48 ------------------------------------------------------------------------------ */
+/* ROM: 0x8039BE48 */
 void fe_cir_setup(void)
 {
     s32 i;
@@ -542,7 +542,7 @@ static void step_row(s32 dir)
     }
 }
 
-/* ---- 0x8039C140 ------------------------------------------------------------------------------ */
+/* ROM: 0x8039C140 */
 void fe_cir_screen(void)
 {
     u32 latch;
@@ -726,7 +726,7 @@ void fe_cir_screen(void)
     fe_cir_models();
 }
 
-/* ---- 0x8039A4D4 ------------------------------------------------------------------------------ */
+/* ROM: 0x8039A4D4 */
 /* the follow step of the scroll position, shared by the rows and the trophy: the speed a distance asks for, held between 180 and 540 times the scale */
 static f32 follow_speed(f32 distance, f32 rate, f32 scale)
 {
@@ -953,11 +953,11 @@ void fe_cir_models(void)
     cir_snap = 0;
 }
 
-/* ---- 0x803A5948 (blit Info callback) --------------------------------------------------------- */
+/* ROM: 0x803A5948 (blit Info callback) */
 s32 fe_cir_draw(u32 blit);
 
 /* ---- dispatch entries ------------------------------------------------------------------------ */
-/* ---- 0x8039B214: the code-entry dialog of the circuit screen
+/* ROM: 0x8039B214 : the code-entry dialog of the circuit screen
  * (fe_cir_screen while cir_code_dialog is set). Cursor cir_code_cursor on a 3 x 12 key grid (0..31) or -2 (the
  * delete key); the repeat word any_repeat, first match only: 0x400 (sound 0x28) -2 -> 21, < 8 -> +24, < 12 -> -2,
  * else -12; 0x800 (0x27) -2 -> 9, < 20 -> +12, < 24 -> -2, else -24; 0x1000 (0x29) -2 -> 31, 24 -> -2, % 12 == 0 ->

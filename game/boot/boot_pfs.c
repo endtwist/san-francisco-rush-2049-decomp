@@ -150,7 +150,7 @@ static int check_ipage(const OSPfs *pfs, uint16_t ip)    /* CHECK_IPAGE */
 }
 
 /* ---- the joybus layer --------------------------------------------------------- */
-/* __osContAddressCrc 0x8000F9F0 (decomp name: same): the 5-bit CRC of block
+/* ROM: 0x8000F9F0 __osContAddressCrc (decomp name: same): the 5-bit CRC of block
  * address bits 10..0, then five zero bits (polynomial 0x15) */
 uint8_t pfs_address_crc(uint16_t addr)
 {
@@ -163,7 +163,7 @@ uint8_t pfs_address_crc(uint16_t addr)
     for (int i = 0; i < 5; i++) { uint32_t t = crc << 1; crc = (t & 0x20) ? t ^ 0x15 : t; }
     return (uint8_t)(crc & 0x1F);
 }
-/* __osContDataCrc 0x8000FAC0 (decomp name: same): CRC-8 (0x85) of 32 bytes;
+/* ROM: 0x8000FAC0 __osContDataCrc (decomp name: same): CRC-8 (0x85) of 32 bytes;
  * the accessory computes the same (boot_pak_crc) */
 uint8_t pfs_data_crc(const uint8_t data[32])
 {
@@ -181,7 +181,7 @@ static void si_cycle(OSMesgQueue *mq, int buffer, uint8_t pif[PFS_PIF_BYTES])
     pfs_port_queue_wait(mq);
 }
 
-/* __osPfsRequestOneChannel 0x8000E6F0 (decomp __osContBuildRequest): a status
+/* ROM: 0x8000E6F0 __osPfsRequestOneChannel (decomp __osContBuildRequest): a status
  * request {01 03 cmd FF FF FF} for `channel` only (channel zero bytes before) */
 void pfs_request_one(int32_t channel, uint8_t cmd)
 {
@@ -193,7 +193,7 @@ void pfs_request_one(int32_t channel, uint8_t cmd)
     memcpy(pif_pak + p, f, 6);
     pif_pak[p + 6] = 0xFE;
 }
-/* __osPfsGetOneChannelData 0x8000E7B4 (decomp __osContParseResponse) -> OSContStatus */
+/* ROM: 0x8000E7B4 __osPfsGetOneChannelData (decomp __osContParseResponse) -> OSContStatus */
 void pfs_get_one(int32_t channel, OSContStatus *data)
 {
     const uint8_t *p = pif_pak + (channel > 0 ? channel : 0);
@@ -203,7 +203,7 @@ void pfs_get_one(int32_t channel, OSContStatus *data)
     data->type = (uint16_t)(p[4] << 8 | p[3]);
     data->status = p[5];
 }
-/* __osPfsGetStatus 0x8000E620 (decomp osContStartReadData): is a pak in
+/* ROM: 0x8000E620 __osPfsGetStatus (decomp osContStartReadData): is a pak in
  * `channel`, and is it the same one. Invalidates the inode cache. */
 int32_t pfs_get_status(OSMesgQueue *mq, int32_t channel)
 {
@@ -220,7 +220,7 @@ int32_t pfs_get_status(OSMesgQueue *mq, int32_t channel)
     return 0;
 }
 
-/* __osContRamRead 0x8000E8D0 (decomp name: same): one 32-byte block, up to
+/* ROM: 0x8000E8D0 __osContRamRead (decomp name: same): one 32-byte block, up to
  * three tries on a data CRC error */
 int32_t pfs_ram_read(OSMesgQueue *mq, int32_t channel, uint16_t address, uint8_t buffer[32])
 {
@@ -260,7 +260,7 @@ int32_t pfs_ram_read(OSMesgQueue *mq, int32_t channel, uint16_t address, uint8_t
     return ret;
 }
 
-/* __osContRamWrite 0x8000F680 (decomp: no C; ROM words): one 32-byte block;
+/* ROM: 0x8000F680 __osContRamWrite (decomp: no C; ROM words): one 32-byte block;
  * the ID / label area (blocks 1..6) only with force (block 0, the bank test
  * area, always) */
 int32_t pfs_ram_write(OSMesgQueue *mq, int32_t channel, uint16_t address, const uint8_t buffer[32], int32_t force)
@@ -305,7 +305,7 @@ int32_t pfs_ram_write(OSMesgQueue *mq, int32_t channel, uint16_t address, const 
     return ret;
 }
 
-/* __osPfsSelectBank 0x8000E850 (decomp name: same) */
+/* ROM: 0x8000E850 __osPfsSelectBank (decomp name: same) */
 int32_t pfs_select_bank(OSPfs *pfs, uint8_t bank)
 {
     uint8_t block[BLOCKSIZE];
@@ -316,21 +316,21 @@ int32_t pfs_select_bank(OSPfs *pfs, uint8_t bank)
 }
 
 /* ---- pack ID ------------------------------------------------------------------ */
-/* __osSumcalc 0x8000EB00 */
+/* ROM: 0x8000EB00 __osSumcalc */
 uint16_t pfs_sumcalc(const uint8_t *ptr, int32_t length)
 {
     uint32_t sum = 0;
     for (int32_t i = 0; i < length; i++) sum += ptr[i];
     return (uint16_t)(sum & 0xFFFF);
 }
-/* __osIdCheckSum 0x8000EB74: 14 halfwords, sum and sum of complements */
+/* ROM: 0x8000EB74 __osIdCheckSum: 14 halfwords, sum and sum of complements */
 void pfs_id_checksum(const uint8_t id[32], uint16_t *csum, uint16_t *icsum)
 {
     uint16_t c = 0, ic = 0;
     for (int j = 0; j < 28; j += 2) { uint16_t d = be16(id + j); c += d; ic += (uint16_t)~d; }
     *csum = c; *icsum = ic;
 }
-/* __osRepairPackId 0x8000EC70 (decomp __osRepairId): count the banks by
+/* ROM: 0x8000EC70 __osRepairPackId (decomp __osRepairId): count the banks by
  * writing / reading back block 0 of each, then write a new ID to the four
  * ID blocks */
 int32_t pfs_repair_pack_id(OSPfs *pfs, const uint8_t badraw[32], uint8_t newraw[32])
@@ -377,7 +377,7 @@ int32_t pfs_repair_pack_id(OSPfs *pfs, const uint8_t badraw[32], uint8_t newraw[
     if (memcmp(temp, newraw, BLOCKSIZE) != 0) return PFS_ERR_DEVICE;
     return 0;
 }
-/* __osCheckPackId 0x8000EFC0 (decomp __osCheckId): find a backup ID with a
+/* ROM: 0x8000EFC0 __osCheckPackId (decomp __osCheckId): find a backup ID with a
  * good checksum and copy it over the others */
 int32_t pfs_check_pack_id(OSPfs *pfs, uint8_t temp[32])
 {
@@ -426,7 +426,7 @@ static uint16_t id_deviceid(const uint8_t raw[32])
     pfs_pack_id_decode(raw, &id);
     return id.deviceid;
 }
-/* __osGetId 0x8000F124 (decomp name: same): re-read the ID (repairing it) */
+/* ROM: 0x8000F124 __osGetId (decomp name: same): re-read the ID (repairing it) */
 int32_t pfs_get_id(OSPfs *pfs)
 {
     uint8_t temp[BLOCKSIZE], newid[BLOCKSIZE];
@@ -455,7 +455,7 @@ int32_t pfs_get_id(OSPfs *pfs)
     ERRCK(pfs_ram_read(pfs->queue, pfs->channel, PFS_LABEL_AREA, pfs->label));
     return 0;
 }
-/* __osCheckId 0x8000F2D0 (decomp osPfsReadWriteFile_pages): is it still the
+/* ROM: 0x8000F2D0 __osCheckId (decomp osPfsReadWriteFile_pages): is it still the
  * same pak (ID block 1 against pfs->id) */
 int32_t pfs_check_id(OSPfs *pfs)
 {
@@ -491,7 +491,7 @@ static int32_t inode_block_write(OSPfs *pfs, const PfsInode *inode, int j, uint1
     inode_block_encode(inode, j, raw);
     return pfs_ram_write(pfs->queue, pfs->channel, block, raw, 0);
 }
-/* __osPfsRWInode 0x8000F3A4 (decomp: no C; ROM words): the 256-byte inode
+/* ROM: 0x8000F3A4 __osPfsRWInode (decomp: no C; ROM words): the 256-byte inode
  * table of `bank` (and its mirror on write), checksum in byte 1, through the
  * one-bank cache */
 int32_t pfs_rw_inode(OSPfs *pfs, PfsInode *inode, uint8_t flag, uint8_t bank)
@@ -530,7 +530,7 @@ int32_t pfs_rw_inode(OSPfs *pfs, PfsInode *inode, uint8_t flag, uint8_t bank)
 }
 
 /* ---- initialisation --------------------------------------------------------------- */
-/* __osPfsCheckRamArea 0x80009E18 (decomp __osTimerInterrupt): is block 0 RAM
+/* ROM: 0x80009E18 __osPfsCheckRamArea (decomp __osTimerInterrupt): is block 0 RAM
  * (write 0..31, read back, restore) */
 int32_t pfs_check_ram_area(OSPfs *pfs)
 {
@@ -545,7 +545,7 @@ int32_t pfs_check_ram_area(OSPfs *pfs)
     return pfs_ram_write(pfs->queue, pfs->channel, 0, save, 0);
 }
 
-/* osPfsInitPak 0x80009C10 (decomp name: same) */
+/* ROM: 0x80009C10 osPfsInitPak (decomp name: same) */
 static int32_t osPfsInitPak_run(OSMesgQueue *queue, OSPfs *pfs, int32_t channel)
 {
     uint8_t temp[BLOCKSIZE], newid[BLOCKSIZE];
@@ -584,7 +584,7 @@ static int32_t osPfsInitPak_run(OSMesgQueue *queue, OSPfs *pfs, int32_t channel)
     return ret;
 }
 
-/* osPfsRepairId 0x8000A2F0 (decomp osMotorStop; ROM words): re-read / repair
+/* ROM: 0x8000A2F0 osPfsRepairId (decomp osMotorStop; ROM words): re-read / repair
  * the ID of an initialised (or ID-broken) pak */
 static int32_t osPfsRepairId_run(OSPfs *pfs)
 {
@@ -597,7 +597,7 @@ static int32_t osPfsRepairId_run(OSPfs *pfs)
 }
 
 /* ---- Rumble Pak ------------------------------------------------------------------ */
-/* _MakeMotorData 0x8000A088 (decomp __osMotorAccess): the write block for the
+/* ROM: 0x8000A088 _MakeMotorData (decomp __osMotorAccess): the write block for the
  * motor register (block 0x600 = address 0xC000) in channel's PIF buffer */
 void pfs_make_motor_data(int32_t channel, uint8_t *mdata)
 {
@@ -610,7 +610,7 @@ void pfs_make_motor_data(int32_t channel, uint8_t *mdata)
     ptr[0x26] = 0xFF;
     ptr[0x27] = 0xFE;
 }
-/* osMotorInit 0x8000A194 (decomp osMotorStart): is it a Rumble Pak (bank
+/* ROM: 0x8000A194 osMotorInit (decomp osMotorStart): is it a Rumble Pak (bank
  * register 0x8000 answers 0x80 after 0x80 was written, not 0xFE after 0xFE) */
 static int32_t osMotorInit_run(OSMesgQueue *mq, OSPfs *pfs, int32_t channel)
 {
@@ -639,7 +639,7 @@ static int32_t osMotorInit_run(OSMesgQueue *mq, OSPfs *pfs, int32_t channel)
     pfs->status = PFS_MOTOR_INITIALIZED;
     return 0;
 }
-/* __osMotorAccess 0x80009F20 (decomp osMotorInit): osMotorStart (flag 1) /
+/* ROM: 0x80009F20 __osMotorAccess (decomp osMotorInit): osMotorStart (flag 1) /
  * osMotorStop (flag 0): 32 bytes of flag to the motor register */
 static int32_t __osMotorAccess_run(OSPfs *pfs, int32_t flag)
 {
@@ -668,7 +668,7 @@ static int32_t __osMotorAccess_run(OSPfs *pfs, int32_t flag)
 }
 
 /* ---- files ------------------------------------------------------------------------ */
-/* osPfsFindFile 0x8000A350 (decomp osPfsAllocate) */
+/* ROM: 0x8000A350 osPfsFindFile (decomp osPfsAllocate) */
 static int32_t osPfsFindFile_run(OSPfs *pfs, uint16_t company_code, uint32_t game_code, uint8_t *game_name, uint8_t *ext_name, int32_t *file_no)
 {
     uint8_t raw[BLOCKSIZE];
@@ -691,7 +691,7 @@ static int32_t osPfsFindFile_run(OSPfs *pfs, uint16_t company_code, uint32_t gam
     return PFS_ERR_INVALID;
 }
 
-/* osPfsFileState 0x8000A520 (decomp osPfsDeleteFile) */
+/* ROM: 0x8000A520 osPfsFileState (decomp osPfsDeleteFile) */
 static int32_t osPfsFileState_run(OSPfs *pfs, int32_t file_no, OSPfsState *state)
 {
     PfsInode inode = { { 0 } };
@@ -726,7 +726,7 @@ static int32_t osPfsFileState_run(OSPfs *pfs, int32_t file_no, OSPfsState *state
     return pfs_get_status(pfs->queue, pfs->channel);
 }
 
-/* __osPfsReleasePages 0x8000A8D8 (decomp osPfsFindFile): free the chain from
+/* ROM: 0x8000A8D8 __osPfsReleasePages (decomp osPfsFindFile): free the chain from
  * start_page in this bank's inode; *last_page = the link out of the bank */
 int32_t pfs_release_pages(OSPfs *pfs, PfsInode *inode, uint8_t start_page, uint8_t bank, uint16_t *last_page)
 {
@@ -740,7 +740,7 @@ int32_t pfs_release_pages(OSPfs *pfs, PfsInode *inode, uint8_t start_page, uint8
     return 0;
 }
 
-/* osPfsDeleteFile 0x8000A700 (decomp osPfsRename) */
+/* ROM: 0x8000A700 osPfsDeleteFile (decomp osPfsRename) */
 static int32_t osPfsDeleteFile_run(OSPfs *pfs, uint16_t company_code, uint32_t game_code, uint8_t *game_name, uint8_t *ext_name)
 {
     PfsInode inode = { { 0 } };
@@ -769,7 +769,7 @@ static int32_t osPfsDeleteFile_run(OSPfs *pfs, uint16_t company_code, uint32_t g
     return pfs_ram_write(pfs->queue, pfs->channel, (uint16_t)(pfs->dir_table + file_no), raw, 0);
 }
 
-/* osPfsFreeBlocks 0x8000B240 (decomp name: same) */
+/* ROM: 0x8000B240 osPfsFreeBlocks (decomp name: same) */
 static int32_t osPfsFreeBlocks_run(OSPfs *pfs, int32_t *bytes_not_used)
 {
     PfsInode inode = { { 0 } };
@@ -786,7 +786,7 @@ static int32_t osPfsFreeBlocks_run(OSPfs *pfs, int32_t *bytes_not_used)
     return 0;
 }
 
-/* __osPfsDeclearPage 0x8000ACA4 (decomp name: same): claim free pages of one bank */
+/* ROM: 0x8000ACA4 __osPfsDeclearPage (decomp name: same): claim free pages of one bank */
 int32_t pfs_declear_page(OSPfs *pfs, PfsInode *inode, int32_t file_size_in_pages, int32_t *first_page, uint8_t bank,
                          int32_t *decleared, int32_t *last_page)
 {
@@ -816,7 +816,7 @@ int32_t pfs_declear_page(OSPfs *pfs, PfsInode *inode, int32_t file_size_in_pages
     return 0;
 }
 
-/* osPfsAllocateFile 0x8000A970 (decomp osPfsReadWriteFile) */
+/* ROM: 0x8000A970 osPfsAllocateFile (decomp osPfsReadWriteFile) */
 static int32_t osPfsAllocateFile_run(OSPfs *pfs, uint16_t company_code, uint32_t game_code, uint8_t *game_name, uint8_t *ext_name,
                           int32_t file_size_in_bytes, int32_t *file_no)
 {
@@ -872,7 +872,7 @@ static int32_t osPfsAllocateFile_run(OSPfs *pfs, uint16_t company_code, uint32_t
     return pfs_ram_write(pfs->queue, pfs->channel, (uint16_t)(pfs->dir_table + *file_no), raw, 0);
 }
 
-/* __osPfsGetNextPage 0x8000ADF0 (decomp osPfsGetFileStat) */
+/* ROM: 0x8000ADF0 __osPfsGetNextPage (decomp osPfsGetFileStat) */
 int32_t pfs_get_next_page(OSPfs *pfs, uint8_t *bank, PfsInode *inode, uint16_t *page)
 {
     int32_t ret;
@@ -888,7 +888,7 @@ int32_t pfs_get_next_page(OSPfs *pfs, uint8_t *bank, PfsInode *inode, uint16_t *
     return 0;
 }
 
-/* osPfsReadWriteFile 0x8000AEC4 (decomp osPfsGetFileSize) */
+/* ROM: 0x8000AEC4 osPfsReadWriteFile (decomp osPfsGetFileSize) */
 static int32_t osPfsReadWriteFile_run(OSPfs *pfs, int32_t file_no, uint8_t flag, int32_t offset, int32_t size_in_bytes, uint8_t *data_buffer)
 {
     PfsInode inode = { { 0 } };
@@ -942,7 +942,7 @@ static int32_t osPfsReadWriteFile_run(OSPfs *pfs, int32_t file_no, uint8_t flag,
 }
 
 /* ---- the checker -------------------------------------------------------------------- */
-/* corrupted_init 0x8000B918 (decomp __osPfsCheckPages) */
+/* ROM: 0x8000B918 corrupted_init (decomp __osPfsCheckPages) */
 int32_t pfs_corrupted_init(OSPfs *pfs, PfsInodeCache *cache)
 {
     PfsInode tmp_inode = { { 0 } };
@@ -963,7 +963,7 @@ int32_t pfs_corrupted_init(OSPfs *pfs, PfsInodeCache *cache)
     }
     return 0;
 }
-/* corrupted 0x8000BBF0 (decomp __osPfsPageCheck): how often fpage is linked
+/* ROM: 0x8000BBF0 corrupted (decomp __osPfsPageCheck): how often fpage is linked
  * (0 / 1), NEW_PACK if twice */
 int32_t pfs_corrupted(OSPfs *pfs, uint16_t fpage, PfsInodeCache *cache)
 {
@@ -984,7 +984,7 @@ int32_t pfs_corrupted(OSPfs *pfs, uint16_t fpage, PfsInodeCache *cache)
     }
     return hit;
 }
-/* osPfsChecker 0x8000B3E0 (decomp name: same): drop directory entries with a
+/* ROM: 0x8000B3E0 osPfsChecker (decomp name: same): drop directory entries with a
  * broken chain, rebuild the inode tables from the surviving chains */
 static int32_t osPfsChecker_run(OSPfs *pfs)
 {

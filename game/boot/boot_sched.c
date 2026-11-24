@@ -95,7 +95,7 @@ static OSMesg kind_message(u32 kind) { return (OSMesg)(uintptr_t)kind; }
 /* the thread the scheduler runs: its entry takes the scheduler record */
 static void scheduler_entry(void *sc) { bs_main((OSSched *)sc); }
 
-/* osScAddClient 0x800005D4: links the client at the head of the scheduler's client list and gives it the queue its retrace messages go to
+/* ROM: 0x800005D4 osScAddClient: links the client at the head of the scheduler's client list and gives it the queue its retrace messages go to
  * (the ROM masks interrupts around the three stores; a thread switch cannot happen inside them) */
 void osScAddClient(OSSched *sc, OSScClient *client, OSMesgQueue *queue)
 {
@@ -104,7 +104,7 @@ void osScAddClient(OSSched *sc, OSScClient *client, OSMesgQueue *queue)
     sc->client_list = client;
 }
 
-/* osCreateScheduler 0x80000450 (sc, stack, priority, viModeIndex u8, numFields u8): the stack is the host thread's own */
+/* ROM: 0x80000450 osCreateScheduler (sc, stack, priority, viModeIndex u8, numFields u8): the stack is the host thread's own */
 void bs_create_scheduler(OSSched *sc, void *stack, s32 pri, u32 mode, u32 fields)
 {
     taskcount = 0;
@@ -155,7 +155,7 @@ void bs_main_cmd(OSSched *sc)
         bs_exec(sc, rsp, rdp);
 }
 
-/* __scHandleRetrace 0x80000880 */
+/* ROM: 0x80000880 __scHandleRetrace */
 void bs_on_retrace(OSSched *sc)
 {
     OSScClient *client;
@@ -182,7 +182,7 @@ static void schedule_tail(OSSched *sc)
         bs_exec(sc, rsp, rdp);
 }
 
-/* __scHandleRSP 0x80000950 */
+/* ROM: 0x80000950 __scHandleRSP */
 void bs_handle_rsp(OSSched *sc)
 {
     OSScTask *t = sc->rsp_task;
@@ -204,7 +204,7 @@ void bs_handle_rsp(OSSched *sc)
     schedule_tail(sc);
 }
 
-/* __scHandleRDP 0x80000ACC */
+/* ROM: 0x80000ACC __scHandleRDP */
 void bs_handle_rdp(OSSched *sc)
 {
     OSScTask *t = sc->rdp_task;
@@ -215,7 +215,7 @@ void bs_handle_rdp(OSSched *sc)
     schedule_tail(sc);
 }
 
-/* __scTaskReady 0x80000BA4: t if its framebuffer may be drawn */
+/* ROM: 0x80000BA4 __scTaskReady: t if its framebuffer may be drawn */
 OSScTask *bs_task_ready(OSSched *sc, OSScTask *t)
 {
     u32 current;
@@ -232,7 +232,7 @@ OSScTask *bs_task_ready(OSSched *sc, OSScTask *t)
     return t;
 }
 
-/* __scTaskComplete 0x80000C54 */
+/* ROM: 0x80000C54 __scTaskComplete */
 s32 bs_task_complete(OSSched *sc, OSScTask *t)
 {
     if (t->state & (STATE_RDP_PENDING | STATE_RSP_PENDING))
@@ -255,7 +255,7 @@ s32 bs_task_complete(OSSched *sc, OSScTask *t)
     return 1;
 }
 
-/* __scAppendList 0x80000D6C (leaf; the ROM keeps the type in its 8-byte frame) */
+/* ROM: 0x80000D6C __scAppendList (leaf; the ROM keeps the type in its 8-byte frame) */
 void bs_append_list(OSSched *sc, OSScTask *t)
 {
     if (t->task_type == TASK_AUDIO) {
@@ -276,7 +276,7 @@ void bs_append_list(OSSched *sc, OSScTask *t)
     t->state = t->flags & (STATE_RDP_PENDING | STATE_RSP_PENDING);
 }
 
-/* __scExec 0x80000E20 */
+/* ROM: 0x80000E20 __scExec */
 void bs_exec(OSSched *sc, OSScTask *rsp, OSScTask *rdp)
 {
     if (rsp != NULL) {
@@ -302,7 +302,7 @@ void bs_exec(OSSched *sc, OSScTask *rsp, OSScTask *rdp)
     }
 }
 
-/* __scYield 0x80000F88 */
+/* ROM: 0x80000F88 __scYield */
 void bs_yield(OSSched *sc)
 {
     OSScTask *t = sc->rsp_task;
@@ -321,7 +321,7 @@ static void gfx_list_pop(OSSched *sc)
         sc->gfx_tail = NULL;
 }
 
-/* __scSchedule 0x80000FE8 (sc, *sp, *dp, availRCP) -> availRCP */
+/* ROM: 0x80000FE8 __scSchedule (sc, *sp, *dp, availRCP) -> availRCP */
 s32 bs_schedule(OSSched *sc, OSScTask **rsp, OSScTask **rdp, s32 available)
 {
     s32 left = available;
@@ -379,7 +379,7 @@ s32 bs_schedule(OSSched *sc, OSScTask **rsp, OSScTask **rdp, s32 available)
     return left;
 }
 
-/* __scMain 0x8000063C: the scheduler thread (pri 0xC) */
+/* ROM: 0x8000063C __scMain: the scheduler thread (pri 0xC) */
 void bs_main(OSSched *sc)
 {
     for (;;) {
@@ -421,7 +421,7 @@ void bs_main(OSSched *sc)
     }
 }
 
-/* 0x80001D60: after a swap, count down a pending VI mode change (the swaps left are the high halfword of the pending word, the
+/* ROM: 0x80001D60: after a swap, count down a pending VI mode change (the swaps left are the high halfword of the pending word, the
  * new OSViMode record is the mode built in the viewport buffer, the old one the entry of the mode table the game selected) */
 void bs_vi_mode_tick(void)
 {

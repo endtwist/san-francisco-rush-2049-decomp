@@ -319,7 +319,7 @@ static void stat_cycle(u32 kind_value, s32 d)
     } while (stat_enabled(kind_value, value) == 0);
 }
 
-/* ---- 0x80392F28 ---------------------------------------------------------------------------------- */
+/* ROM: 0x80392F28 */
 void fe_rec_page_kind(void)
 {
     s32 selected_track = track;
@@ -344,7 +344,7 @@ void fe_rec_page_kind(void)
     }
 }
 
-/* ---- 0x80393004 ---------------------------------------------------------------------------------- */
+/* ROM: 0x80393004 */
 void fe_rec_rows(void)
 {
     s32 count;
@@ -375,7 +375,7 @@ void fe_rec_rows(void)
     }
 }
 
-/* ---- 0x803930B8 ---------------------------------------------------------------------------------- */
+/* ROM: 0x803930B8 */
 void fe_rec_pak_counts(void)
 {
     s32 port;
@@ -408,7 +408,7 @@ void fe_rec_pak_counts(void)
     }
 }
 
-/* ---- 0x803931C0 ---------------------------------------------------------------------------------- */
+/* ROM: 0x803931C0 */
 void fe_rec_page(s32 page)
 {
     page_3BA804 = (u32)page;
@@ -445,7 +445,7 @@ void fe_rec_page(s32 page)
     snap_3BA7D4 = 1;
 }
 
-/* ---- 0x803932E4 ---------------------------------------------------------------------------------- */
+/* ROM: 0x803932E4 */
 void fe_rec_leave(void)
 {
     s32 i;
@@ -471,7 +471,7 @@ void fe_rec_leave(void)
     done_3B6528 = 0;
 }
 
-/* ---- 0x80393B3C ---------------------------------------------------------------------------------- */
+/* ROM: 0x80393B3C */
 /* x / y / z of a position stored, each reloaded and multiplied by 1.0f, as the ROM */
 static void position_set(f32 *pos, f32 x, f32 y, f32 z)
 {
@@ -555,7 +555,7 @@ void fe_rec_setup(void)
     done_3B6528 = 1;
 }
 
-/* ---- 0x8039338C ---------------------------------------------------------------------------------- */
+/* ROM: 0x8039338C */
 /* the records page's row selection moves to the row above (or wraps) until an enabled one is found; the note follows the row */
 static s32 row_step_back_no_move(s32 row)
 {
@@ -780,7 +780,7 @@ void fe_rec_records_input(void)
     }
 }
 
-/* ---- 0x80394058 ---------------------------------------------------------------------------------- */
+/* ROM: 0x80394058 */
 void fe_rec_screen(void)
 {
     if (done_3B6528 == 0)
@@ -928,7 +928,7 @@ void fe_rec_screen(void)
     fe_rec_draw();
 }
 
-/* ---- 0x803923B0 / 0x803915E8 common: the title matrix ------------------------------------------- */
+/* ROM: 0x803923B0 / 0x803915E8 common: the title matrix */
 /* Walks the rows' visible flags for the title: the count of visible rows and of those before the cursor place the title's y; the heading row follows its
  * turn (turn: the angle advances by turn x dt and wraps at turn) and its matrix is reset, its position is set from the screen's depth and base. Returns the y of
  * the first row (through *ytop) and the number of visible rows before the cursor, as a float (through *before); `pos` receives the heading's position as it was. */
@@ -1038,7 +1038,7 @@ static void *row_text(u32 *colour, ScreenRow *row, f32 lim, const u8 *name_hi, c
     return texture;
 }
 
-/* ---- 0x803923B0 ---------------------------------------------------------------------------------- */
+/* ROM: 0x803923B0 */
 void fe_rec_draw(void)
 {
     u32 colour;
@@ -1108,7 +1108,7 @@ void fe_rec_draw(void)
     snap_3BA7D4 = 0;
 }
 
-/* ---- 0x803915E8 ---------------------------------------------------------------------------------- */
+/* ROM: 0x803915E8 */
 void fe_rec_records_draw(void)
 {
     u32 colour;

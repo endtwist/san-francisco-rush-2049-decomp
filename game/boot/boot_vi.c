@@ -95,7 +95,7 @@ void bv_mode_build(void)
     gViewportOffsetXExtra[3].word1 = VI_CUSTOM_WORD + VI_MODE_STRIDE * (u32)(nat_vi.current - &nat_vi.custom[0]);
 }
 
-/* update_viewport 0x80001F2C (x, y): moves the viewport by an offset and rebuilds the VI mode. An axis takes the new offset when its moved edges
+/* ROM: 0x80001F2C update_viewport (x, y): moves the viewport by an offset and rebuilds the VI mode. An axis takes the new offset when its moved edges
  * stay strictly inside the limits of the TV type gViewportX (gViewportBoundsTable), the new offsets going to the viewport scale words. Does nothing
  * before the video is set up (no current mode). */
 void update_viewport(s32 x, s32 y)
@@ -118,13 +118,13 @@ void update_viewport(s32 x, s32 y)
     bv_mode_build();
 }
 
-/* 0x80001B44 pp_viewport_setup(tvType, modeIndex, width, height): native, game/boot/viewport_setup.c */
+/* ROM: 0x80001B44 pp_viewport_setup(tvType, modeIndex, width, height): native, game/boot/viewport_setup.c */
 
 /* ---- frame timing helpers 0x800013C0..0x800015E4 (tick is the scheduler's frame count) ---- */
-/* 0x800013C0: gScTimeEnabled = 1;  0x800013DC: = 0 */
+/* ROM: 0x800013C0: gScTimeEnabled = 1;  0x800013DC: = 0 */
 void bv_time_enable(void)  { gScTimeEnabled = 1; }
 void bv_time_disable(void) { gScTimeEnabled = 0; }
-/* 0x800014F0 (f32 seconds): deadline = now + trunc(seconds * fields/s);
+/* ROM: 0x800014F0 (f32 seconds): deadline = now + trunc(seconds * fields/s);
  * gViAccumTotal = now */
 void bv_deadline_set(f32 secs)
 {
@@ -135,7 +135,7 @@ void bv_deadline_set(f32 secs)
     d = pp_f2i_s32(secs * ticks_per_sec);
     gViAccumTime = d + sched.retrace_count;
 }
-/* 0x8000153C (f32 seconds): deadline += trunc(seconds * fields/s) */
+/* ROM: 0x8000153C (f32 seconds): deadline += trunc(seconds * fields/s) */
 void bv_deadline_add(f32 secs)
 {
     s32 d = pp_f2i_s32(secs * ticks_per_sec);
@@ -143,7 +143,7 @@ void bv_deadline_add(f32 secs)
     gViAccumTime = gViAccumTime + d;
 }
 
-/* viUpdateTime 0x800013F4 (the frame time helpers of the scheduler's frame count): the ticks since the last call, the accumulated
+/* ROM: 0x800013F4 viUpdateTime (the frame time helpers of the scheduler's frame count): the ticks since the last call, the accumulated
  * time while the clock runs (gScTimeEnabled) or the elapsed time since the last reset while it is stopped, and the frame delta in
  * seconds with at most five ticks counted */
 void viUpdateTime(void)
@@ -162,7 +162,7 @@ void viUpdateTime(void)
     tick_dt = (f32)frame_ticks * tick_len;
 }
 
-/* viGetTimeToDeadline 0x80001578: the seconds until the deadline of bv_deadline_set */
+/* ROM: 0x80001578 viGetTimeToDeadline: the seconds until the deadline of bv_deadline_set */
 f32 viGetTimeToDeadline(void)
 {
     s32 remaining = gViAccumTime - (s32)sched.retrace_count;
@@ -170,7 +170,7 @@ f32 viGetTimeToDeadline(void)
     return (f32)remaining * tick_len;
 }
 
-/* viDeadlinePassed 0x800015BC: 1 when the deadline has been reached */
+/* ROM: 0x800015BC viDeadlinePassed: 1 when the deadline has been reached */
 s32 viDeadlinePassed(void)
 {
     return gViAccumTime - (s32)sched.retrace_count < 1;

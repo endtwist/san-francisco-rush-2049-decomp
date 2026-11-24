@@ -147,7 +147,7 @@ static s16 cheat_value(s32 k)
     }
 }
 
-/* ---- 0x803A5358 CHEATS draw ------------------------------------------------ */
+/* ROM: 0x803A5358 CHEATS draw */
 s32 fe_md_cheats_draw(Blit *element)
 {
     const u8 *title;
@@ -216,7 +216,7 @@ s32 fe_md_cheats_draw(Blit *element)
     return 1;
 }
 
-/* ---- 0x803A6B50 SELECT MODE draw ------------------------------------------ */
+/* ROM: 0x803A6B50 SELECT MODE draw */
 s32 fe_md_mode_draw(Blit *element)
 {
     s32 x = 0xA0, y = 0xA;
@@ -407,7 +407,7 @@ static s32 name_fit_width(s32 players)
     return (s16)(players == 2 ? 0x46 : 0x37);
 }
 
-/* ---- 0x803A7B58 the player panel (frame 0xB0) ---------------------- */
+/* ROM: 0x803A7B58 the player panel (frame 0xB0) */
 static void fe_md_panel(s32 p)
 {
     f32 layout_scale = players_layout.scale;
@@ -630,7 +630,7 @@ static void fe_md_panel(s32 p)
     pp_text_depth_set(0.0f);
 }
 
-/* ---- 0x803A87D4 the wait panel (frame 0x58) ------------------------ */
+/* ROM: 0x803A87D4 the wait panel (frame 0x58) */
 static void fe_md_wait(s32 p)
 {
     const PlayersLayout *layout;
@@ -691,7 +691,7 @@ static void fe_md_wait(s32 p)
     pp_ui_box_move_record(NAT_AT(players_boxes, p).box, cx - h - 4, y0, cx + h + 4, 2 * lh + y0 + 8);
 }
 
-/* ---- 0x803A8B74 the name entry (frame 0x58) ---- */
+/* ROM: 0x803A8B74 the name entry (frame 0x58) */
 static void fe_md_name(s32 p)
 {
     const f32 *view = NAT_AT(views, p).orientation;
@@ -778,7 +778,7 @@ static void fe_md_name(s32 p)
     pp_ui_box_move_record(NAT_AT(players_boxes, p).box, bx - 0x38, box_top, bx + 0x38, ry + 4);
 }
 
-/* ---- 0x803A9088 the car / ghost panel (frame 0x110) ---------------- */
+/* ROM: 0x803A9088 the car / ghost panel (frame 0x110) */
 static void fe_md_car_panel(s32 p)
 {
     s32 n = num_humans;
@@ -981,7 +981,7 @@ static void fe_md_car_panel(s32 p)
     pp_text_depth_set(0.0f);
 }
 
-/* ---- 0x803A9EEC players-screen draw --------------------------------------- */
+/* ROM: 0x803A9EEC players-screen draw */
 s32 fe_md_players_draw(Blit *element)
 {
     s32 p = 0;

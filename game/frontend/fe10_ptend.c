@@ -87,7 +87,7 @@ static void box_colour_tint(u8 *c, s32 team)
         c[1] = 0x80;
 }
 
-/* ---- 0x800B438C ------------------------------------------------------------------------------ */
+/* ROM: 0x800B438C */
 #define MSG_BUF_LEN 0x50
 
 void msg_box_draw(void)
@@ -136,7 +136,7 @@ void msg_box_draw(void)
     }
 }
 
-/* ---- 0x80104704 ------------------------------------------------------------------------------ */
+/* ROM: 0x80104704 */
 /* the screen position of player p's name entry: the box record of the entry group (its y and x) */
 static const ResultsBox *entry_box(s32 p) { return &NAT_AT(results_player_boxes, 4 * (s32)nplayers + p - 4); }
 
@@ -206,7 +206,7 @@ void hs_entry_draw(s32 p)
     key_draw(*cursor, -1, kx, row_y, &name_entry_key_labels[4]);
 }
 
-/* ---- 0x80102448 ------------------------------------------------------------------------------ */
+/* ROM: 0x80102448 */
 #define STUNT_NUM_LEN 0x20
 #define STUNT_ROWS 0xD
 
@@ -324,7 +324,7 @@ void stunt_results_draw(void)
     justify = 0;
 }
 
-/* ---- 0x80101904 ------------------------------------------------------------------------------ */
+/* ROM: 0x80101904 */
 #define BATTLE_NUM_LEN 0x20
 #define BATTLE_COLS 3
 

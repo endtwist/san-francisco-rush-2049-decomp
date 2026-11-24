@@ -5,7 +5,7 @@
  */
 #include "native/nat_lib.h"
 
-/* memcpy 0x80007C68: one byte at a time, front to back; returns dst. */
+/* ROM: 0x80007C68 memcpy: one byte at a time, front to back; returns dst. */
 void *nat_memcpy(void *dst, const void *src, u32 n)
 {
     u8 *d = (u8 *)dst;
@@ -21,7 +21,7 @@ void *nat_memcpy(void *dst, const void *src, u32 n)
     return dst;
 }
 
-/* memset 0x80002790: the low byte of c into n bytes; returns dst. */
+/* ROM: 0x80002790 memset: the low byte of c into n bytes; returns dst. */
 void *nat_memset(void *dst, s32 c, u32 n)
 {
     u8 *p = (u8 *)dst;
@@ -31,7 +31,7 @@ void *nat_memset(void *dst, s32 c, u32 n)
     return dst;
 }
 
-/* memchr 0x80002730: the first of the `count` bytes at src that equals c (compared as an unsigned word), or NULL. */
+/* ROM: 0x80002730 memchr: the first of the `count` bytes at src that equals c (compared as an unsigned word), or NULL. */
 const void *nat_memchr(const void *src, u32 c, s32 count)
 {
     const u8 *p = (const u8 *)src;
@@ -46,7 +46,7 @@ const void *nat_memchr(const void *src, u32 c, s32 count)
     return NULL;
 }
 
-/* strlen 0x80007C40 */
+/* ROM: 0x80007C40 strlen */
 u32 nat_strlen(const char *s)
 {
     const char *p = s;
@@ -56,7 +56,7 @@ u32 nat_strlen(const char *s)
     return (u32)(p - s);
 }
 
-/* bcopy 0x8000D2B0 (src, dst, n) -> dst. The ROM copies forward when dst < src or dst >= src + n, else backward from the end, so every
+/* ROM: 0x8000D2B0 bcopy (src, dst, n) -> dst. The ROM copies forward when dst < src or dst >= src + n, else backward from the end, so every
  * overlap leaves what a memmove leaves. n < 0 makes the ROM's byte loop run until the address wraps (the game would crash): a fault. */
 void *nat_bcopy(const void *src, void *dst, s32 n)
 {
@@ -78,7 +78,7 @@ void *nat_bcopy(const void *src, void *dst, s32 n)
     return dst;
 }
 
-/* bcmp 0x8000F8D0: 0 when the first n bytes are equal (or n <= 0), else 1. */
+/* ROM: 0x8000F8D0 bcmp: 0 when the first n bytes are equal (or n <= 0), else 1. */
 s32 nat_bcmp(const void *a, const void *b, s32 n)
 {
     const u8 *pa = (const u8 *)a;
@@ -92,7 +92,7 @@ s32 nat_bcmp(const void *a, const void *b, s32 n)
     return 0;
 }
 
-/* __osSpGetStatus 0x8000D2A0 (the inventory's "bzero_alt"): `lw v0, SP_STATUS_REG`. Its only caller is osSpTaskYielded, which the platform layer
+/* ROM: 0x8000D2A0 __osSpGetStatus (the inventory's "bzero_alt"): `lw v0, SP_STATUS_REG`. Its only caller is osSpTaskYielded, which the platform layer
  * replaces; the host has no RSP status register and reports SP_STATUS_HALT (1): halted, never YIELDED (0x100) or TASKDONE (0x80), because tasks
  * complete atomically. */
 u32 __osSpGetStatus(void)
