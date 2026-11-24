@@ -134,11 +134,11 @@ static OSMesgQueue s_heap_lock;
 static OSMesg s_heap_lock_msg[1];
 static int s_heap_lock_ready;
 
-void nat_heap_lock_create(void)
+OSMesgQueue *nat_heap_lock_storage(OSMesg **slots)
 {
-    osCreateMesgQueue(&s_heap_lock, s_heap_lock_msg, 1);
-    osSendMesg(&s_heap_lock, NULL, OS_MESG_NOBLOCK);
+    *slots = s_heap_lock_msg;
     s_heap_lock_ready = 1;
+    return &s_heap_lock;
 }
 
 OSMesgQueue *nat_heap_lock(void)
