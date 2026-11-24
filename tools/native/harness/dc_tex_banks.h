@@ -54,7 +54,7 @@ static inline NlTexture *dc_texture_array_make(u32 n64, s32 count)
     return host;
 }
 
-static inline void dc_texture_banks_prepare(void)
+static inline void dc_texture_banks_prepare_n(s32 unread)
 {
     unsigned slot;
 
@@ -65,8 +65,8 @@ static inline void dc_texture_banks_prepare(void)
         if (count > 8192)
             continue;
         if (count < 4)
-            count = 64;     /* a bank whose count word the call did not read still holds the page textures a font refresh lists (at most 4) and the
-                               textures a polygon record names by index (battle_scorch_place: the scorch sprite); entries the call did not read are zero */
+            count = unread; /* a bank whose count word the call did not read still holds the page textures a font refresh lists (at most 4), or the
+                               textures a polygon record names by index (dc_texture_banks_prepare_polys); entries the call did not read are zero */
         /* the array the bank names now (the state import left a token) and the one the call makes it name (a loader the replay answers from its recorded words
          * changes the word: the pointer then lands in the array made here) */
         if (texture_tabs[slot].first != NULL && nat_obj_n64(texture_tabs[slot].first) == 0)
@@ -74,6 +74,19 @@ static inline void dc_texture_banks_prepare(void)
         if (dc_case_exit_word(nat_map_n64(&texture_tabs[slot].first), &exit_first) && exit_first != 0)
             (void)dc_texture_array_make(exit_first, count);
     }
+}
+
+/* the banks of a call that only looks textures up */
+static inline void dc_texture_banks_prepare(void)
+{
+    dc_texture_banks_prepare_n(4);
+}
+
+/* the banks of a call that sets textures on polygon records by index (poly_record_set): the entries are indexed past the first few, so a bank of unread count
+ * gets 64 entries (a host array registered over 64 * 0x24 bytes of the image: only for calls that touch no other data there) */
+static inline void dc_texture_banks_prepare_polys(void)
+{
+    dc_texture_banks_prepare_n(64);
 }
 
 /* The directory entry a blit's info points at, as a host NlTexture decoded from the words of the case: the entries of the banks are made by
