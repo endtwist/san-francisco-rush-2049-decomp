@@ -1455,6 +1455,12 @@ void nat_mem_w16(u32 a, u16 v)
     if (g_ncell) cells_refresh_word(PHYS(a));
 }
 
+/* a word read byte by byte, big-endian */
+static u32 raw_r32_bytes(u32 a)
+{
+    return (u32)raw_r8(a) << 24 | (u32)raw_r8(a + 1) << 16 | (u32)raw_r8(a + 2) << 8 | raw_r8(a + 3);
+}
+
 static u32 raw_r32(u32 a)
 {
     u32 pa = chk_addr(a);
@@ -1462,7 +1468,7 @@ static u32 raw_r32(u32 a)
         const NatForeign *f = fr_run(pa);
         if (f && fr_host_word(f, pa)) { u32 v; memcpy(&v, (const u8 *)f->host + (pa - PHYS(f->n64)), 4); return v; }
         if (f && f->what && !strcmp(f->what, "local") && !(pa & 1)) return (u32)raw_r16(a) << 16 | raw_r16(a + 2);   /* a struct smaller than a word, or its tail */
-        if (f) goto bytes;
+        if (f) return raw_r32_bytes(a);
     }
     if (!(pa & 3)) {
         if (pa >= RDRAM_MAX) {
@@ -1476,8 +1482,13 @@ static u32 raw_r32(u32 a)
             u32 v; memcpy(&v, h.host, 4); return v;
         }
     }
-bytes:
-    return (u32)raw_r8(a) << 24 | (u32)raw_r8(a + 1) << 16 | (u32)raw_r8(a + 2) << 8 | raw_r8(a + 3);
+    return raw_r32_bytes(a);
+}
+
+/* a word written byte by byte, big-endian */
+static void raw_w32_bytes(u32 a, u32 v)
+{
+    raw_w8(a, (u8)(v >> 24)); raw_w8(a + 1, (u8)(v >> 16)); raw_w8(a + 2, (u8)(v >> 8)); raw_w8(a + 3, (u8)v);
 }
 
 static void raw_w32(u32 a, u32 v)
@@ -1487,7 +1498,7 @@ static void raw_w32(u32 a, u32 v)
         const NatForeign *f = fr_run(pa);
         if (f && fr_host_word(f, pa)) { memcpy((u8 *)f->host + (pa - PHYS(f->n64)), &v, 4); return; }
         if (f && f->what && !strcmp(f->what, "local") && !(pa & 1)) { raw_w16(a, (u16)(v >> 16)); raw_w16(a + 2, (u16)v); return; }
-        if (f) goto bytes;
+        if (f) { raw_w32_bytes(a, v); return; }
     }
     if (!(pa & 3)) {
         if (pa >= RDRAM_MAX) {
@@ -1506,8 +1517,7 @@ static void raw_w32(u32 a, u32 v)
             return;
         }
     }
-bytes:
-    raw_w8(a, (u8)(v >> 24)); raw_w8(a + 1, (u8)(v >> 16)); raw_w8(a + 2, (u8)(v >> 8)); raw_w8(a + 3, (u8)v);
+    raw_w32_bytes(a, v);
 }
 
 /* the address accessors: a stack word or local that a cell holds is synchronised first (cells are write-back copies, nat_cell) */

@@ -137,7 +137,7 @@ void bs_create_scheduler(OSSched *sc, void *stack, s32 pri, u32 mode, u32 fields
     osStartThread(sc->thread);
 }
 
-/* __scSchedule-and-run 0x80000780 [func_80000780]: drain the command queue
+/* __scSchedule-and-run 0x80000780: drain the command queue
  * into the task lists, then yield the RSP to audio or start what can run */
 void bs_main_cmd(OSSched *sc)
 {
@@ -157,7 +157,7 @@ void bs_main_cmd(OSSched *sc)
         bs_exec(sc, rsp, rdp);
 }
 
-/* __scHandleRetrace 0x80000880 [sched_on_retrace] */
+/* __scHandleRetrace 0x80000880 */
 void bs_on_retrace(OSSched *sc)
 {
     OSScClient *client;
@@ -184,7 +184,7 @@ static void schedule_tail(OSSched *sc)
         bs_exec(sc, rsp, rdp);
 }
 
-/* __scHandleRSP 0x80000950 [func_80000950] */
+/* __scHandleRSP 0x80000950 */
 void bs_handle_rsp(OSSched *sc)
 {
     OSScTask *t = sc->rsp_task;
@@ -206,7 +206,7 @@ void bs_handle_rsp(OSSched *sc)
     schedule_tail(sc);
 }
 
-/* __scHandleRDP 0x80000ACC [func_80000ACC] */
+/* __scHandleRDP 0x80000ACC */
 void bs_handle_rdp(OSSched *sc)
 {
     OSScTask *t = sc->rdp_task;
@@ -217,7 +217,7 @@ void bs_handle_rdp(OSSched *sc)
     schedule_tail(sc);
 }
 
-/* __scTaskReady 0x80000BA4 [func_80000BA4]: t if its framebuffer may be drawn */
+/* __scTaskReady 0x80000BA4: t if its framebuffer may be drawn */
 OSScTask *bs_task_ready(OSSched *sc, OSScTask *t)
 {
     u32 current;
@@ -234,7 +234,7 @@ OSScTask *bs_task_ready(OSSched *sc, OSScTask *t)
     return t;
 }
 
-/* __scTaskComplete 0x80000C54 [sched_on_rdp_done] */
+/* __scTaskComplete 0x80000C54 */
 s32 bs_task_complete(OSSched *sc, OSScTask *t)
 {
     if (t->state & (STATE_RDP_PENDING | STATE_RSP_PENDING))
@@ -257,7 +257,7 @@ s32 bs_task_complete(OSSched *sc, OSScTask *t)
     return 1;
 }
 
-/* __scAppendList 0x80000D6C [func_80000D6C] (leaf; the ROM keeps the type in its 8-byte frame) */
+/* __scAppendList 0x80000D6C (leaf; the ROM keeps the type in its 8-byte frame) */
 void bs_append_list(OSSched *sc, OSScTask *t)
 {
     if (t->task_type == TASK_AUDIO) {
@@ -278,7 +278,7 @@ void bs_append_list(OSSched *sc, OSScTask *t)
     t->state = t->flags & (STATE_RDP_PENDING | STATE_RSP_PENDING);
 }
 
-/* __scExec 0x80000E20 [sched_start_task] */
+/* __scExec 0x80000E20 */
 void bs_exec(OSSched *sc, OSScTask *rsp, OSScTask *rdp)
 {
     if (rsp != NULL) {
@@ -304,7 +304,7 @@ void bs_exec(OSSched *sc, OSScTask *rsp, OSScTask *rdp)
     }
 }
 
-/* __scYield 0x80000F88 [func_80000F88] */
+/* __scYield 0x80000F88 */
 void bs_yield(OSSched *sc)
 {
     OSScTask *t = sc->rsp_task;
@@ -323,7 +323,7 @@ static void gfx_list_pop(OSSched *sc)
         sc->gfx_tail = NULL;
 }
 
-/* __scSchedule 0x80000FE8 [func_80000FE8] (sc, *sp, *dp, availRCP) -> availRCP */
+/* __scSchedule 0x80000FE8 (sc, *sp, *dp, availRCP) -> availRCP */
 s32 bs_schedule(OSSched *sc, OSScTask **rsp, OSScTask **rdp, s32 available)
 {
     s32 left = available;
@@ -381,7 +381,7 @@ s32 bs_schedule(OSSched *sc, OSScTask **rsp, OSScTask **rdp, s32 available)
     return left;
 }
 
-/* __scMain 0x8000063C [func_8000063C]: the scheduler thread (pri 0xC) */
+/* __scMain 0x8000063C: the scheduler thread (pri 0xC) */
 void bs_main(OSSched *sc)
 {
     for (;;) {
@@ -423,7 +423,7 @@ void bs_main(OSSched *sc)
     }
 }
 
-/* 0x80001D60 [func_80001D60]: after a swap, count down a pending VI mode change (the swaps left are the high halfword of the pending word, the
+/* 0x80001D60: after a swap, count down a pending VI mode change (the swaps left are the high halfword of the pending word, the
  * new OSViMode record is the mode built in the viewport buffer, the old one the entry of the mode table the game selected) */
 void bs_vi_mode_tick(void)
 {

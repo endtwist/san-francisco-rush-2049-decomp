@@ -75,8 +75,12 @@ void nl_dl_relocate(const NlAddrMap *m, u8 *dl, const u8 *limit, u32 base, int s
             return;
         }
         op = cmd[0];
-        if ((op & 192) == 64 || (op & 192) == 128 || (op >= 9 && op < 64) || (op >= 192 && op < 214))
-            goto next;
+        if ((op & 192) == 64 || (op & 192) == 128 || (op >= 9 && op < 64) || (op >= 192 && op < 214)) {
+            /* a command that is no address carrier: step past it */
+            if (sp >= 0)
+                stack[sp] += 8;
+            continue;
+        }
         op2 = in_buf(cmd + 8, lo, hi, 1) ? cmd[8] : 0;
         if (op == 1 || op == 221 || op == 222 || op == 218 || op == 220 || (op == 225 && (op2 == 4 || op2 == 221)) ||
             op >= 253) {
@@ -133,7 +137,6 @@ void nl_dl_relocate(const NlAddrMap *m, u8 *dl, const u8 *limit, u32 base, int s
                 break;
             }
         }
-    next:
         if (op != 222) {
             if (sp >= 0)
                 stack[sp] += 8;
