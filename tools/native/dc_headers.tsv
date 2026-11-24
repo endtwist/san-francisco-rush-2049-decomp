@@ -245,3 +245,5 @@ game/save/profile_init.c	dc-const: 80000300=00000001   (osTvType: option_default
 game/save/option_default_get.c	dc-const: 80000300=00000001   (osTvType)
 game/save/pak_note_link.c	dc-const: 80144D60=01010000, 80144D70=01010000, 80144D80=01010000, 80144D90=01010000   (the port lists are indirect and doubly linked: the flags pak_system_init sets, which list_insert_before reads in the callee)
 game/audio/validate_and_call.c	dc-answer: 0x800950AC   (strncmp of two strings the recorded call did not read through the state: the recorded result is used, the callee is not run)
+game/frontend/res_record_find_by_name.c	dc-include: "dc_tex_banks.h"
+game/frontend/res_record_find_by_name.c	dc-pre: dc_model_tabs_prepare();   (the model records of the loaded slots are loader arrays the state import leaves as tokens: decoded from the case words, dc_tex_banks.h)
