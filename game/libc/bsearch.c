@@ -12,6 +12,7 @@
  *
  * ROM: 0x80092C58 (296 bytes)
  */
+#include <stddef.h>
 #include "native/types.h"
 #include "native/nat_search.h"
 

@@ -10,13 +10,13 @@
 
 typedef struct ResChunk {
     s32 key;
-    s32 unk_4;
-    s32 unk_8;
-} ResChunk;                    /* 12 bytes in the file */
+    s32 offset;                /* the chunk's data, relative to the header until the table is relocated */
+    s32 count_or_size;         /* a count or a byte size, depending on the chunk */
+} ResChunk;
 
 typedef struct ResChunkTable {
-    s32 count;                 /* N64 +0x4 */
-    ResChunk *tbl;             /* N64 +0x8 */
+    s32 count;
+    ResChunk *tbl;
 } ResChunkTable;
 
 ResChunk *pp_res_chunk_find(const ResChunkTable *h, s32 key);

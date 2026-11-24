@@ -17,7 +17,6 @@
 #include "native/nat_lock_ids.h"
 #include "native/nat_event.h"
 
-#undef event_post   /* rom_calls.h names every ROM function as a call macro; this file defines it */
 EventNode *pp_event_alloc(void);
 
 u32 pp_event_post(s32 type, f32 delay, s32 func, s32 data, s32 nargs, ...);

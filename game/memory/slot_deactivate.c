@@ -10,7 +10,6 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
 void pp_heap_block_use_count_adjust(void *payload, s32 decrement);
 
 void pp_slot_deactivate(s32 index);

@@ -11,12 +11,13 @@
  * inside only by tolerance and 1 when inside. outIdx receives the vertex count
  * from trk_vidx_decode.
  *
- * The polygon, the vertex table, the polygon's vertex index stream and the in / out vectors are typed parameters (the registry
- * thunk gathers them). The callees are typed functions called directly; their results land in locals. A vertex or edge
+ * The polygon, the vertex table, the polygon's vertex index stream and the in / out vectors are typed
+ * parameters. The callees are typed functions called directly; their results land in locals. A vertex or edge
  * index outside its table or a vertex count of 0 is a fault.
  *
  * ROM: 0x800C3AD0 (1448 bytes)
  */
+#include <string.h>
 #include "native/types.h"
 #include "native/nat_track_b5.h"
 

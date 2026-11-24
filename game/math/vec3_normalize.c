@@ -7,11 +7,12 @@
  * ROM: 0x8008E0B8 (140 bytes)  vec3_normalize
  * ROM: 0x8008E098 (32 bytes)  vec3_length_xyz
  */
+#include <math.h>
 #include "native/types.h"
 
 f32 pp_vec3_normalize(f32 *v);
 
-/* sqrtf(x*x + y*y + z*z) (vec3_length_xyz @ 0x8008E098) */
+/* sqrtf(x*x + y*y + z*z) */
 static f32 vec3_length_xyz(f32 x, f32 y, f32 z)
 {
     return sqrtf((x * x + y * y) + z * z);

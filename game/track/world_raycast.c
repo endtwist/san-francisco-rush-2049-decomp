@@ -1,20 +1,22 @@
 /*
  * world_raycast — ground and wall ray query against the collision quadtree.
  *
- * Takes a start and an end point, a result matrix, a radius, a snap flag and a
- * polygon type to skip. It finds the grid cell with coll_quad_find, decodes the
- * polygon lists (trk_polylist_decode), tests the candidate polygons and uses
- * fPathInterp and trk_road_tube for road segments and tubes. Returns non-zero
- * when the ray hits something.
+ * Takes a start and an end point, a result matrix, a radius, a snap flag and a polygon type to skip. It finds the
+ * grid cell with coll_quad_find, decodes the polygon lists (trk_polylist_decode), tests the candidate polygons and
+ * uses fPathInterp and trk_road_tube for road segments and tubes. Returns non-zero when the ray hits something.
+ *
+ * The start and end points and the result matrix are typed float pointers; the grid, the polygon table and the polygon
+ * lists are typed parameters the entry gathers (a node or a polygon is a pointer into its table; an index outside its
+ * table is a fault). The current point, the step, the hit point, the polygon test's outputs (nearest edge point,
+ * polygon index, frame matrix), the quadrants and the decoded polygon list are locals; every callee (coll_quad_find,
+ * trk_polylist_decode, the polygon segment test, mat3_copy, trk_road_tube, fPathInterp, vec3_normalize) is a direct call
+ * with typed arguments.
  *
  * ROM: 0x800ADD58 (3580 bytes)
- *
- * Native: the start and end points and the result matrix are typed float pointers (the thunk loads the words and stores them back); the grid, the
- * polygon table and the polygon lists are typed parameters the entry gathers (a node or a polygon is a pointer into its table; an index outside its
- * table is a fault). The current point, the step, the hit point, the polygon test's outputs (nearest edge point, polygon index, frame matrix),
- * the quadrants and the decoded polygon list are native locals; every callee (coll_quad_find, trk_polylist_decode, the polygon segment test,
- * mat3_copy, trk_road_tube, fPathInterp, vec3_normalize) is a direct call with typed arguments.
  */
+#include <stddef.h>
+#include <stdlib.h>
+#include <string.h>
 #include "native/types.h"
 #include "native/nat_track_u5.h"
 

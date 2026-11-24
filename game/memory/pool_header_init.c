@@ -7,6 +7,7 @@
  *
  * ROM: 0x800B0550 (48 bytes)
  */
+#include <stddef.h>
 #include "native/types.h"
 #include "native/nat_pool.h"
 

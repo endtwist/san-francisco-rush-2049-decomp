@@ -9,14 +9,14 @@
  */
 #include "native/types.h"
 
-f32 pp_atanf_poly(f32 arg0);
+f32 pp_atanf_poly(f32 x);
 
-f32 pp_atanf_poly(f32 arg0)
+f32 pp_atanf_poly(f32 x)
 {
-    f32 square = arg0 * arg0;
+    f32 square = x * x;
     f32 constant = atanf_coef.p0;
 
     return (((((atanf_coef.p4 * square + atanf_coef.p3) * square + atanf_coef.p2) * square + atanf_coef.p1) * square + constant)
             / (((((square + atanf_coef.q4) * square + atanf_coef.q3) * square + atanf_coef.q2) * square + atanf_coef.q1) * square + constant * 1.0f))
-           * arg0;
+           * x;
 }

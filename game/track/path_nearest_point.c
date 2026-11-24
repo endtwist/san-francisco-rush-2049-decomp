@@ -1,13 +1,10 @@
 /*
  * path_nearest_point — returns the index of the closest point of a path set.
  *
- * Set "set" is route entry `set` (a point count and the 8-byte points). The
- * result is the index of the point with the smallest squared distance to pos
- * (three s16 components). The original kept the best index in a stack slot of
- * the ROM's frame, so an empty set returned that slot's old content; the native
- * function returns 0 there (no recorded call has an empty set).
- *
- * The point list is a typed parameter (the registry thunk gathers it from the loaded route).
+ * Set "set" is route entry `set` (a point count and the points). The result is the index of the point
+ * with the smallest squared distance to pos (three s16 components). The original kept the best index in
+ * a stack slot, so an empty set returned that slot's old content; this function returns 0 there. The
+ * point list is a typed parameter.
  *
  * ROM: 0x800D2C10 (196 bytes)
  */

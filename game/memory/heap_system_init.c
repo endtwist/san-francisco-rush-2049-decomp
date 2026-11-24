@@ -9,7 +9,6 @@
  * a private copy of heap_region_init.
  *
  * ROM: 0x800E7D0C (196 bytes)
- * ROM: 0x800E7D04  heap_region_init
  */
 #include "native/types.h"
 #include "native/nat_lock_ids.h"

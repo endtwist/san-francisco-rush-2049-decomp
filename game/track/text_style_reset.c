@@ -1,12 +1,14 @@
 /*
  * text_style_reset — resets the text drawing style.
  *
- * Under the display lock (gfx_mq, the fifth word of ghost_port_status) it loads the default text style (text_style_defaults on the
- * colour, fade amount, x, y, font, line gap and character gap of the text record), selects the font held in text.font, sets text.flags
- * to 0 (0x8000 when the video height is at least 221) and clears the first byte of text_queue_on and the byte text_replay_mode.
+ * Under the font lock it loads the default text style (text_style_defaults on the colour, fade amount, x,
+ * y, font, line gap and character gap of the text record), selects the font held in text.font, sets
+ * text.flags to 0 (0x8000 when the video height is at least 221) and clears the top byte of text_queue_on and
+ * the byte text_replay_mode.
  *
  * ROM: 0x800EDCE8 (216 bytes)
  */
+#include <string.h>
 #include "native/types.h"
 #include "native/nat_lock_ids.h"
 

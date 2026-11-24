@@ -1,12 +1,10 @@
 /*
  * path_nearest_point_set — snaps a car's route marker to the nearest path point of its section.
  *
- * The reference point is entry "point" of the point list of road descriptor
- * `selector`, or of the route points route_pts when selector is negative. It searches the 8-byte search points of the car's
- * path (0x8012E5EC, range from the waypoint indices of the state's next and
- * previous waypoints) for the one nearest to it, then steps that point forward
- * once per player index with path_point_next and calls car_route_marker_init
- * with the result.
+ * The reference point is entry "point" of the point list of road descriptor `selector`, or of the route
+ * points route_pts when selector is negative. It searches the points of the car's path (the range from the
+ * waypoint indices of the state's next and previous waypoints) for the one nearest to it, then steps that
+ * point forward once per player index with path_point_next and calls car_route_marker_init with the result.
  *
  * ROM: 0x800C4CF8 (624 bytes)
  */

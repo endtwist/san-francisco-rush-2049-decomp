@@ -1,14 +1,11 @@
 /*
  * path_walk_next — walks forward along the road nodes, summing the distance.
  *
- * Starting at node with position pos, it adds pos to *dist and moves to the
- * next node (descriptor +1, position +2) until the node is negative, where it
- * stores pos in *out_node and returns 1. It returns 0 when road_node_walk_check
- * reports a loop. depth counts the nodes walked; *dist is set to 0 on the
- * first call. The recursion of the original is a loop; the visited-node check
- * is the shared road_node_walk_check.
- *
- * The road descriptors are a typed parameter (the registry thunk gathers them from the loaded road).
+ * Starting at node with position pos, it adds pos to *dist and moves to the next node (the branch's
+ * next and next_pos) until the node is negative, where it stores pos in *out_node and returns 1. It
+ * returns 0 when road_node_walk_check reports a loop. depth counts the nodes walked; *dist is set to 0
+ * on the first call. The recursion of the original is a loop; the visited-node check is the shared
+ * road_node_walk_check. The road descriptors are a typed parameter.
  *
  * ROM: 0x800D2DCC (200 bytes)  path_walk_next
  */

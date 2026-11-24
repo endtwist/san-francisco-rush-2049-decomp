@@ -1,20 +1,20 @@
 /*
  * track_bounds_compute — computes the bounding box of the track vertices.
  *
- * Sets the minimum (s16 x, y, z) to 32767 and the maximum to -32767, then folds
- * in every vertex of the track's vertex array that is eligible: its index is
- * below the vertex selection's primary count (map_net), or it lies in one of the
- * road descriptors' point ranges whose kind is 1. A descriptor's range is
- * `count` vertices from its `points` word, which names a place in the vertex
- * array: the typed parameter holds it as the first vertex index and the count.
+ * Sets the minimum (s16 x, y, z) to 32767 and the maximum to -32767, then folds in every vertex of the
+ * track's vertex array that is eligible: its index is below the vertex selection's primary count (map_net),
+ * or it lies in one of the road descriptors' point ranges whose kind is 1. A descriptor's range is `count`
+ * vertices from its `points`, which names a place in the vertex array: the typed parameter holds it as the
+ * first vertex index and the count.
  *
- * The vertex array, the ranges and the two bounds are typed parameters of the step (vertex_bounds_find); the native entry track_bounds_compute()
- * (the ROM function takes no argument) gathers the vertices and the ranges from the loaded track and stores the bounds in the model's
- * members: the minimum in map_min (x), track_bounds.min_y and map_min_z (z), the maximum in map_max (x), track_bounds.max_y and
- * map_z_bounds.map_max_z (z).
+ * The vertex array, the ranges and the two bounds are typed parameters of the step (vertex_bounds_find);
+ * track_bounds_compute() (the ROM function takes no argument) gathers the vertices and the ranges from the
+ * loaded track and stores the bounds in the model's members: the minimum in map_min (x), track_bounds.min_y
+ * and map_min_z (z), the maximum in map_max (x), track_bounds.max_y and map_z_bounds.map_max_z (z).
  *
  * ROM: 0x800B9740 (408 bytes)
  */
+#include <stdlib.h>
 #include "native/types.h"
 #include "native/nat_track_b6.h"
 #include "native/nat_track_u6.h"
@@ -31,21 +31,16 @@ static void vertex_bounds_find(const RoadPointV *vertices, s32 vertex_count, con
         bounds_max[nat_idx(axis, 3)] = -32767;
     }
     for (i = 0; i < vertex_count; i++) {
-        s32 eligible;
+        s32 eligible = i < map_net;
         s16 v[3];
 
-        if (i < map_net) {
-            eligible = 1;
-        } else {
-            eligible = 0;
-            for (j = 0; j < range_count; j++) {
-                const VertexRangeV *rg = &ranges[nat_idx(j, (u32)range_count)];
+        for (j = 0; !eligible && j < range_count; j++) {
+            const VertexRangeV *rg = &ranges[nat_idx(j, (u32)range_count)];
 
-                if (i >= rg->first && i < rg->first + rg->count && rg->kind == 1)
-                    eligible = 1;
-            }
+            if (i >= rg->first && i < rg->first + rg->count && rg->kind == 1)
+                eligible = 1;
         }
-        if (eligible != 1)
+        if (!eligible)
             continue;
         v[0] = vertices[i].x;
         v[1] = vertices[i].y;

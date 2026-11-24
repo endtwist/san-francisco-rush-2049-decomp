@@ -8,6 +8,7 @@
  *
  * ROM: 0x8009C3F8 (452 bytes)
  */
+#include <math.h>
 #include "native/nat_idx.h"
 #include "native/types.h"
 

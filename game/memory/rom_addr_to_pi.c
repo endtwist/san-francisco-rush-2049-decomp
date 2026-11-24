@@ -7,9 +7,9 @@
  */
 #include "native/types.h"
 
-s32 pp_rom_addr_to_pi(s32 arg0);
+s32 pp_rom_addr_to_pi(s32 offset);
 
-s32 pp_rom_addr_to_pi(s32 arg0)
+s32 pp_rom_addr_to_pi(s32 offset)
 {
-    return (s32)((u32)(arg0 & 0x0FFFFFFF) | 0xB0000000u);
+    return (s32)((u32)(offset & 0x0FFFFFFF) | 0xB0000000u);
 }

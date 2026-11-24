@@ -1,9 +1,9 @@
 /*
  * results_stats_commit_by_mode — runs the update for the current game mode.
  *
- * Switches on game_mode (0x8014A110): modes 0 and 3 run race_stats_commit, 1
- * race_distance_stats_commit, 2 race_stats_commit_mode2, 4 stunt_stats_add, 5 profile_obstacle_stats_accumulate
- * and 6 profile_battle_stats_accumulate.
+ * Switches on game_mode: modes 0 and 3 run race_stats_commit, 1 race_distance_stats_commit, 2
+ * race_stats_commit_mode2, 4 stunt_stats_add, 5 profile_obstacle_stats_accumulate and 6
+ * profile_battle_stats_accumulate.
  *
  * ROM: 0x800F5EF8 (152 bytes)
  */

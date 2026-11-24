@@ -8,12 +8,12 @@
  */
 #include "native/types.h"
 
-f32 atanf_pos(f32 arg0);
-f32 pp_atanf(f32 arg0);
+f32 atanf_pos(f32 x);
+f32 pp_atanf(f32 x);
 
-f32 pp_atanf(f32 arg0)
+f32 pp_atanf(f32 x)
 {
-    if (arg0 > 0.0f)
-        return atanf_pos(arg0);
-    return -atanf_pos(-arg0);
+    if (x > 0.0f)
+        return atanf_pos(x);
+    return -atanf_pos(-x);
 }

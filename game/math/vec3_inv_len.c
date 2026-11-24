@@ -6,6 +6,7 @@
  *
  * ROM: 0x8008B424 (80 bytes)
  */
+#include <math.h>
 #include "native/types.h"
 
 f32 pp_vec3_inv_len(const f32 *v);

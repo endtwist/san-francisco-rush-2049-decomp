@@ -1,13 +1,10 @@
 /*
  * trk_grid_descend — walks down the collision quadtree to the leaf under a point.
  *
- * At each 20-byte node of the grid it picks the quadrant of (x, y) relative to
- * the node's rectangle centre (bit 0: right half, bit 1: lower half) and, while
- * the node's mask has that quadrant's bit set, moves to the child (a u16 grid
- * index per quadrant). It stores the last quadrant in *out and returns the leaf
- * node, or NULL when it reaches the root again.
- *
- * The grid is a typed parameter (the registry thunk gathers it from the loaded collision data).
+ * At each node of the grid it picks the quadrant of (x, y) relative to the node's rectangle centre (bit 0:
+ * right half, bit 1: lower half) and, while the node's mask has that quadrant's bit set, moves to the child (a
+ * u16 grid index per quadrant). It stores the last quadrant in *out and returns the leaf node, or NULL when it
+ * reaches the root again. The grid is a typed parameter.
  *
  * ROM: 0x800AC9BC (224 bytes)
  */

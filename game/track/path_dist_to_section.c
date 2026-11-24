@@ -7,9 +7,7 @@
  * measures along the lap, to the section's node (adding map_net when the
  * point is past it). Otherwise it measures to the section's second point for
  * that path when it is set, or adds the road descriptor's length and recurses
- * into the descriptor's parent.
- *
- * The road descriptors are a typed parameter (the registry thunk gathers them from the loaded road).
+ * into the descriptor's parent. The road descriptors are a typed parameter.
  *
  * ROM: 0x800D2A74 (412 bytes)
  */

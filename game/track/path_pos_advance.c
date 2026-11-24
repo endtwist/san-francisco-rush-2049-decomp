@@ -6,9 +6,8 @@
  * added. Mode non-zero then wraps the distance by map_net adjusted by the loop
  * checkpoint's node, mode 0 by the per-path point count. Otherwise, if the
  * distance stays below the node's length it is kept in the same node, else the
- * function recurses into the node's parent with the remainder.
- *
- * The road descriptors are a typed parameter (the registry thunk gathers them from the loaded road).
+ * function recurses into the node's parent with the remainder. The road descriptors are a
+ * typed parameter.
  *
  * ROM: 0x800D2928 (332 bytes)
  */

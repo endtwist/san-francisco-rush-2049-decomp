@@ -2,14 +2,10 @@
  * road_tables_init — sets up pointers to the road data tables.
  *
  * The road resource starts with a header of six counts (u16, big endian). The tables follow it back to
- * back: 132-byte records (the segments), 20-byte records (the collision grid), 24-byte (polygons),
- * 8-byte (vertices), 32-byte (moving collision items, count also stored in movcoll_item_count) and a
- * byte table (vertex indices) with the polygon lists after it. The header pointer is also kept in
- * chase_cam_target (the word at 0x801526F0).
- *
- * The resource is a typed parameter: the loaded block as bytes (the registry thunk makes the block from
- * the header word of the state and registers it at its address). The table pointers the game keeps are
- * addresses of places inside that block.
+ * back: the segments, the collision grid, the polygons, the vertices, the moving collision items (count
+ * also stored in movcoll_item_count) and a byte table of vertex indices with the polygon lists after it.
+ * The header pointer is also kept in chase_cam_target. The resource is a typed parameter: the loaded block
+ * as bytes. The table pointers the game keeps are places inside that block.
  *
  * ROM: 0x800AB638 (212 bytes)
  */

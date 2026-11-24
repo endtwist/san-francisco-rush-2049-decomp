@@ -1,14 +1,11 @@
 /*
  * trk_seg_local — expresses a position in a road segment's local frame.
  *
- * Subtracts the segment origin from the position and multiplies the result by
- * the 3x3 basis (mat3_mul_vec3, a private copy of the ROM helper at 0x800A61B0
- * that treats the vector as a row against the matrix rows).
+ * Subtracts the segment origin from the position and multiplies the result by the 3x3 basis (mat3_mul_vec3, a
+ * private copy of the ROM helper that treats the vector as a row against the matrix rows).
  *
- * out may be the same object as the position, the origin or the basis: the
- * difference is formed first and the three results are stored one after the
- * other, as the original does (the registry thunk passes one object for the
- * operands that share an address).
+ * out may be the same object as the position, the origin or the basis: the difference is formed first and the
+ * three results are stored one after the other, as the original does.
  *
  * ROM: 0x800ACB74 (80 bytes)  trk_seg_local
  * ROM: 0x800A61B0  mat3_mul_vec3

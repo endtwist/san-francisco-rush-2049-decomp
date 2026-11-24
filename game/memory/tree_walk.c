@@ -12,15 +12,15 @@
 
 typedef void (*TreeWalkFn)(SndPriorityNode *node, s32 index);
 
-void pp_tree_walk(s32 arg0, SndPriorityNode *n, s32 *count, TreeWalkFn fn);
+void pp_tree_walk(s32 context, SndPriorityNode *n, s32 *count, TreeWalkFn fn);
 extern void pp_snd_voice_rank_apply(SndPriorityNode *v, s32 dist);
 
-void pp_tree_walk(s32 arg0, SndPriorityNode *n, s32 *count, TreeWalkFn fn)
+void pp_tree_walk(s32 context, SndPriorityNode *n, s32 *count, TreeWalkFn fn)
 {
     if (n != NULL) {
-        pp_tree_walk(arg0, n->child, count, fn);
+        pp_tree_walk(context, n->child, count, fn);
         fn(n, *count);
         *count = *count + 1;
-        pp_tree_walk(arg0, n->next, count, fn);
+        pp_tree_walk(context, n->next, count, fn);
     }
 }

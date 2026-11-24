@@ -1,15 +1,16 @@
 /*
  * frame_event_dispatch — handles one scheduler event message.
  *
- * Receives a message from the queue at 0x8002ECF8 and switches on its type. Type 4 (reset) runs snd_pre_nmi, apply_display_mode, blanks
- * the video output, clears running and pak.active, runs rumble_init_all and then loops forever. Type 1 (retrace) checks that the current
- * and next frame buffers are the same and that the three pending flags (game_update_active, frame_begun, gGameStateFlag) are clear; if so it
- * runs gfx_frame_begin, marks the frame current, posts to the queue at 0x8002ECC0 and counts in frame_begin_retraces. Type 2750 clears the render
- * flag (gGameStateFlag), runs frame_task_submit, toggles frameidx and increments frame_events_pending. Type 2 toggles bit 0 of
- * hud_word_table[6].second and decrements frame_events_pending.
+ * Receives a message from the frame request queue and switches on its type. Type 4 (reset) runs
+ * snd_pre_nmi, apply_display_mode, blanks the video output, clears running and pak.active, runs
+ * rumble_init_all and then loops forever. Type 1 (retrace) checks that the current and next frame
+ * buffers are the same and that the three pending flags (game_update_active, frame_begun,
+ * gGameStateFlag) are clear; if so it runs gfx_frame_begin, marks the frame current, posts to the
+ * frame reply queue and counts in frame_begin_retraces. Type 2750 clears the render flag
+ * (gGameStateFlag), runs frame_task_submit, toggles frameidx and increments frame_events_pending. Type
+ * 2 toggles bit 0 of hud_word_table[6].second and decrements frame_events_pending.
  *
- * Native: the receive is osRecvMesg on the frame request queue (the message is the scheduler's record or a NatFrameMsg, of which only the s16 type
- * is read); the sends, the video interface calls and the flags are direct calls and typed globals.
+ * The message is the scheduler's record or a NatFrameMsg, of which only the s16 type is read.
  *
  * ROM: 0x800EE5DC (464 bytes)
  */
@@ -30,7 +31,7 @@ void frame_event_dispatch(void)
     u32 framebuffer;
 
     osRecvMesg(nat_queue(NAT_Q_FRAME_REQUEST), &msg, OS_MESG_BLOCK);
-    switch (((const NatSchedMsg *)msg)->type) {          /* EventMessage.type: the halfword at +0 */
+    switch (((const NatSchedMsg *)msg)->type) {          /* the message type */
     case 4:
         pp_snd_pre_nmi();
         apply_display_mode_port();

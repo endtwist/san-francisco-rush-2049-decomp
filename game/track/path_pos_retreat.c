@@ -6,10 +6,8 @@
  * subtracted, clamped at 0 or wrapped by the header total (map_net) when it
  * falls below the loop checkpoint's node. Otherwise, if the distance covers
  * the amount it is subtracted in the same node; if not, the function moves to
- * the node's previous node (descriptor +1) with the remainder (the recursion of
- * the original is a loop).
- *
- * The road descriptors are a typed parameter (the registry thunk gathers them from the loaded road).
+ * the node's `next` branch with the remainder (the recursion of the original is a loop). The road
+ * descriptors are a typed parameter.
  *
  * ROM: 0x800D2CDC (240 bytes)
  */

@@ -13,6 +13,7 @@
  * ROM: 0x8009C3F8 (452 bytes)  asin_acos_kernel
  * ROM: 0x800BFD68 (36 bytes)  acos
  */
+#include <math.h>
 #include "native/types.h"
 #include "native/nat_bounds.h"
 

@@ -18,7 +18,7 @@
 
 typedef s32 (*DlCommandFn)(u8 *command);
 
-void pp_res_debug_hook(s32 arg0, s32 arg1, s32 arg2);
+void pp_res_debug_hook(s32 slot, s32 flag_a, s32 flag_b);
 void pp_res_models_mirror_apply(s32 index);
 void display_list_traverse(u8 *dl, u32 match, u32 replace, s32 flags, DlCommandFn cb);   /* render/display_list_traverse.c */
 s32 dl_tri_winding_flip(u8 *command);                                                    /* render/dl_tri_winding_flip.c */

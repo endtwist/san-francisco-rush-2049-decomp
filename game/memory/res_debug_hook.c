@@ -7,11 +7,11 @@
  */
 #include "native/types.h"
 
-void pp_res_debug_hook(s32 arg0, s32 arg1, s32 arg2);
+void pp_res_debug_hook(s32 slot, s32 flag_a, s32 flag_b);
 
-void pp_res_debug_hook(s32 arg0, s32 arg1, s32 arg2)
+void pp_res_debug_hook(s32 slot, s32 flag_a, s32 flag_b)
 {
-    (void)arg0;
-    (void)arg1;
-    (void)arg2;
+    (void)slot;
+    (void)flag_a;
+    (void)flag_b;
 }

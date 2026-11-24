@@ -4,9 +4,7 @@
  * Reads big-endian 16-bit words, each holding a run length in the top 3 bits
  * (count - 1) and a first value in the low 13 bits, until count entries are
  * produced. Every value of a run equal to marker is written from the front of
- * the output, every other value from the back.
- *
- * The stream and the output are typed parameters (the registry thunk gathers them from the loaded collision data).
+ * the output, every other value from the back. The stream and the output are typed parameters.
  *
  * ROM: 0x800ADCE0 (120 bytes)
  */

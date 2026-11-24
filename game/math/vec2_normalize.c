@@ -5,6 +5,7 @@
  *
  * ROM: 0x800BDD90 (108 bytes)
  */
+#include <math.h>
 #include "native/types.h"
 
 f32 pp_vec2_normalize(f32 *v);

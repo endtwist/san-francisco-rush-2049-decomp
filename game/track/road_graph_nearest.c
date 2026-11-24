@@ -1,13 +1,11 @@
 /*
  * road_graph_nearest — finds the road point nearest to a position.
  *
- * Searches the main point list of the road header (map_net s16 points) and then
- * the point list of every road descriptor except "skip" (and, depending on
- * at_start, the neighbours that continue into it) for the point with the
- * smallest squared distance to pos. The point index goes to *out_idx and the
- * descriptor index to *out_node (-1 when the best point is in the main list).
- *
- * The road descriptors and the main point list are typed parameters (the registry thunk gathers them from the loaded road).
+ * Searches the main point list of the road header (map_net s16 points) and then the point list of every
+ * road descriptor except "skip" (and, depending on at_start, the neighbours that continue into it) for
+ * the point with the smallest squared distance to pos. The point index goes to *out_idx and the
+ * descriptor index to *out_node (-1 when the best point is in the main list). The road descriptors and
+ * the main point list are typed parameters.
  *
  * ROM: 0x800B9B64 (516 bytes)
  */

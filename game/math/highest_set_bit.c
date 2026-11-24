@@ -9,14 +9,14 @@
  */
 #include "native/types.h"
 
-s32 pp_highest_set_bit(s32 arg0);
+s32 pp_highest_set_bit(s32 value);
 
-s32 pp_highest_set_bit(s32 arg0)
+s32 pp_highest_set_bit(s32 value)
 {
     s32 bit;
 
     for (bit = 31; bit > 0; bit--) {
-        if ((1u << bit) & (u32)arg0)
+        if ((1u << bit) & (u32)value)
             return bit;
     }
     return 0;

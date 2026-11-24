@@ -5,6 +5,7 @@
  *
  * ROM: 0x8008B3C8 (92 bytes)
  */
+#include <math.h>
 #include "native/types.h"
 
 f32 pp_vec3_length(const f32 *v);

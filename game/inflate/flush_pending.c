@@ -10,6 +10,7 @@
  *
  * dc-inline: 0x80007C68   (memcpy: the native code copies directly)
  */
+#include <string.h>
 #include "native/types.h"
 
 void flush_pending(z_stream_s *strm);

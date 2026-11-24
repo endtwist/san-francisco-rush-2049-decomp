@@ -9,10 +9,10 @@
  */
 #include "native/types.h"
 
-void pp_audio_frame_callback_clear(s32 arg0);
+void pp_audio_frame_callback_clear(s32 unused);
 
-void pp_audio_frame_callback_clear(s32 arg0)
+void pp_audio_frame_callback_clear(s32 unused)
 {
-    (void)arg0;
+    (void)unused;
     cb_frame = 0;
 }

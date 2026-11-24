@@ -9,6 +9,7 @@
  *
  * ROM: 0x800A557C (456 bytes)
  */
+#include <math.h>
 #include "native/types.h"
 #include "native/nat_lib.h"
 

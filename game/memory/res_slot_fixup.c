@@ -30,7 +30,6 @@
 #include "native/nat_reschunks.h"
 #include "native/nat_res_typed.h"
 #include "native/nat_heap.h"
-#include "rom_calls.h"
 #include "render/thunk_words.h"
 #include <stdlib.h>
 

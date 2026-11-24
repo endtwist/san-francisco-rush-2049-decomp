@@ -1,16 +1,15 @@
 /*
  * gate_road_cross_find — finds the path point where a gate crosses the road.
  *
- * The gate is a checkpoint record (position, direction, squared radius). It walks the closed loop of road
- * path points (6 bytes each, map_net of them), computing the squared horizontal distance to the gate and
- * which side of the gate's direction each point is on. It returns the index of the first point that, with
- * its predecessor, is within the radius and on the other side; if no crossing is found it returns the index
- * of the nearest point it saw. The original kept the nearest index in a stack slot of the ROM's frame; the
- * native function starts it at 0 (a point is always nearer than the starting 1e20 unless the gate lies
- * about 1e10 units away).
+ * The gate is a checkpoint record (position, direction, squared radius). It walks the closed loop of
+ * road path points (map_net of them), computing the squared horizontal distance to the gate and which
+ * side of the gate's direction each point is on. It returns the index of the first point that, with its
+ * predecessor, is within the radius and on the other side; if no crossing is found it returns the index
+ * of the nearest point it saw. The original kept the nearest index in a stack slot; this function starts
+ * it at 0 (a point is always nearer than the starting 1e20 unless the gate lies about 1e10 units away).
  *
- * The point list is a typed parameter (the registry thunk gathers it from the loaded road); a gate index
- * outside the 10 checkpoints or a point index outside the list is a fault.
+ * The point list is a typed parameter; a gate index outside the 10 checkpoints or a point index outside
+ * the list is a fault.
  *
  * ROM: 0x800BA61C (424 bytes)
  */

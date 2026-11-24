@@ -4,10 +4,8 @@
  * Takes a flag, a segment index idx (the next segment is idx + 1, wrapping at the segment count of the
  * road header), the query position, and outputs the interpolated position and a 3x3 frame. trk_seg_local
  * subtracts a segment origin from the position and rotates it by the segment's basis; mat3_mul_vec3 is
- * the 3x3 matrix times vector helper both use (the file's own copies of the two ROM routines).
- *
- * The segments are a typed parameter (the registry thunk gathers them from the loaded road and
- * registers them at their address). trk_lerp3 is a direct call on the segment vectors and local vectors.
+ * the 3x3 matrix times vector helper both use (the file's own copies of the two ROM routines). The
+ * segments are a typed parameter; trk_lerp3 is a direct call on the segment vectors and local vectors.
  *
  * dc-direct: 0x800ACBC4=track/trk_lerp3.c
  *

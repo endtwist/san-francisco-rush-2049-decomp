@@ -1,17 +1,18 @@
 /*
  * trk_scenery_cull — marks which scenery scene nodes are drawn from the camera position.
  *
- * Walks the chain of road-stretch boxes (scene_boxes, linked by next) and takes the box whose centre the position lies around (x and z
- * inside the box, y above its floor): the closest one by distance in the ground plane, plus the height above the floor when the
- * position is above three quarters of the box height. The chosen stretch picks one 128-bit row of the per-track scenery masks (the row
- * with every bit set when no box matches); bit i of the row says that scenery node i of the track is drawn. Each scenery node of the
- * track (scenery_node_count[track] nodes from scenery_first) gets or loses the hidden flag (bit 31 of its flag word): drawn when its
- * mask bit is set or force_all is nonzero, unless the scenery switch is off. Returns the chosen stretch (-1 for none); the ROM
- * routine returns nothing, the value is for diagnostics and the tests.
+ * Walks the chain of road-stretch boxes (scene_boxes, linked by next) and takes the box whose centre the position
+ * lies around (x and z inside the box, y above its floor): the closest one by distance in the ground plane, plus
+ * the height above the floor when the position is above three quarters of the box height. The chosen stretch picks
+ * one 128-bit row of the per-track scenery masks (the row with every bit set when no box matches); bit i of the row
+ * says that scenery node i of the track is drawn. Each scenery node of the track (scenery_node_count[track] nodes
+ * from scenery_first) gets or loses the hidden flag (bit 31 of its flag word): drawn when its mask bit is set or
+ * force_all is nonzero, unless the scenery switch is off. Returns the chosen stretch (-1 for none); the original
+ * returns nothing, the value is for diagnostics and the tests.
  *
- * The ROM picks the mask table of a track through a jump table of code addresses; here a table of the first row of each track's
- * masks. A track index of 19 or more with a matching box left the ROM reading an uninitialised stack slot; it returns the stretch
- * without touching the nodes (the sessions never reach it). rdl_scenery_cull_hook lets the host app widen the cull for wide views.
+ * The original picks the mask table of a track through a jump table of code addresses; here a table of the first row
+ * of each track's masks. A track index of 19 or more with a matching box left the original reading an uninitialised
+ * stack slot; it returns the stretch without touching the nodes.
  *
  * ROM: 0x8009EBC0 (1176 bytes)
  */
@@ -26,16 +27,13 @@
 #define SCENERY_ROW_WORDS 4                 /* a mask row: 128 bits */
 
 s32 trk_scenery_cull(s32 vp, const f32 *pos, s32 force_all);
-s32 trk_scenery_cull_host(s32 vp, const f32 *pos);
-
-int (*rdl_scenery_cull_hook)(int vp, const float eye[3], int rom_force_all);
 
 /* the first mask row of each track in scenery_masks */
 static const u16 mask_first_row[SCENERY_TRACKS] = {
     0, 117, 234, 351, 472, 575, 697, 698, 699, 700, 701, 715, 716, 717, 718, 719, 720, 721, 722
 };
 
-/* the road box `index` of the chain behind scene_boxes: a ModelNode record (104 bytes) made at its N64 address */
+/* the road box `index` of the chain behind scene_boxes, as a ModelNode record */
 static ModelNode *box_at(s32 index)
 {
     return (ModelNode *)nat_obj_at(NAT_SID_ModelNode, scene_boxes + (u32)index * 104u);
@@ -114,12 +112,4 @@ s32 trk_scenery_cull(s32 vp, const f32 *pos, s32 force_all)
         bits <<= 1;
     }
     return best;
-}
-
-/* the cull the frame build asks for: the host app's hook when it is set, else the ROM's (force_all 0) */
-s32 trk_scenery_cull_host(s32 vp, const f32 *pos)
-{
-    if (rdl_scenery_cull_hook)
-        return rdl_scenery_cull_hook(vp, pos, 0);
-    return trk_scenery_cull(vp, pos, 0);
 }

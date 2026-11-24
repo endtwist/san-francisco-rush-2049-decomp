@@ -1,15 +1,17 @@
 /*
  * frame_task_submit — closes the frame's display list and submits it to the RSP.
  *
- * Runs pp_text_cmd_queue_replay(1), ends the display list (ui_dl_end) and appends three commands to the list at gfxp. It fills the 128-byte
- * task record taskrec[frameidx] with the graphics task: display list range from the frame's block + 40128, ucode and data pointers, stack,
- * output buffer and yield buffer, the flags (0 or 2 depending on frame_events_pending), the reply queue (the frame request queue) and the next frame
- * buffer. It then stops and restarts the scheduler thread, increments taskcount, posts the record to the scheduler's command queue and
- * saves the tick counter in frame_ticks.
+ * Runs text_cmd_queue_replay(1), ends the display list (ui_dl_end) and appends three commands to the
+ * list at gfxp. It fills the graphics task record taskrec[frameidx]: display list range from the
+ * frame's block, ucode and data pointers, stack, output buffer and yield buffer, the flags (0 or 2
+ * depending on frame_events_pending), the reply queue (the frame request queue) and the next frame
+ * buffer. It then stops and restarts the scheduler thread, increments taskcount, posts the record to
+ * the scheduler's command queue and saves the tick counter in frame_ticks.
  *
- * Native: the record is a taskrec_t (the OSTask words of the RSP interface are 32-bit N64 addresses of the boot code, the microcode and its
- * buffers: they are hardware words, so they stay u32 constants). The display list is the renderer's byte command buffer (output to the RSP,
- * not state): the commands go to it at the write pointer gfxp, and the range handed to the RSP is the block's N64 address and the size in
+ * The record is a taskrec_t (the OSTask words of the RSP interface are the 32-bit addresses of the
+ * boot code, the microcode and its buffers: they are hardware words, so they stay u32 constants). The
+ * display list is the renderer's byte command buffer (output to the RSP, not state): the commands go to
+ * it at the write pointer gfxp, and the range handed to the RSP is the block's address and the size in
  * bytes.
  *
  * ROM: 0x800EDACC (540 bytes)

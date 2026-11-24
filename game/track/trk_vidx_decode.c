@@ -5,8 +5,7 @@
  * next byte is 224 or more, its low 5 bits give a run length, and the value is
  * written as consecutive increasing s16 indices for the whole run. Repeats
  * until n entries are produced. Returns the 16-bit value that follows the stream.
- *
- * The stream and the output are typed parameters (the registry thunk gathers them from the loaded collision data).
+ * The stream and the output are typed parameters.
  *
  * ROM: 0x800AD5D0 (128 bytes)
  */

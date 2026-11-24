@@ -12,14 +12,14 @@
 #include "native/nat_bounds.h"
 #include "native/nat.h"
 
-void pp_res_slot_type_init(s32 arg0);
+void pp_res_slot_type_init(s32 index);
 
-void pp_res_slot_type_init(s32 arg0)
+void pp_res_slot_type_init(s32 index)
 {
-    ResSlot *slot = &NAT_AT(res_slots, arg0);
+    ResSlot *slot = &NAT_AT(res_slots, index);
     slot->has_object_tables = NAT_AT(res_type_has_object_tables, slot->type);
     if (slot->has_object_tables != 0) {
-        if (!(arg0 < lang.language))
-            lang.language = (u8)(arg0 + 1);
+        if (!(index < lang.language))
+            lang.language = (u8)(index + 1);
     }
 }

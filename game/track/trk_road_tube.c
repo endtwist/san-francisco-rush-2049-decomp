@@ -1,20 +1,19 @@
 /*
  * trk_road_tube — interpolates the surface of a tube or half-pipe road segment.
  *
- * Handles polygons flagged 0x2000. From the segment's geometry it computes the
- * position and a 3x3 frame for a point on the tube, using trk_rot01 and trk_rot12
- * to turn the frame by the angles derived from the point's offset and the
- * segment's skew, with special cases for the ends of the segment.
+ * Handles polygons flagged as tubes. From the segment's geometry it computes the position and a 3x3 frame for
+ * a point on the tube, using trk_rot01 and trk_rot12 to turn the frame by the angles derived from the point's
+ * offset and the segment's skew, with special cases for the ends of the segment.
+ *
+ * The segments are a typed parameter (RoadSegV, as in fPathInterp; the next segment of the last one is the
+ * first). The query point is read, the position's height and the frame are written through typed float
+ * pointers. The poly argument is not used by the original. trk_rot01 and trk_rot12 are called directly.
  *
  * ROM: 0x800AD128 (928 bytes)
  *
- * Native: the segments are a typed parameter (RoadSegV, the thunk gathers them from the loaded road and registers them at their address,
- * as fPathInterp does; the next segment of the last one is the first). The query point is read, the position's height and the frame are
- * written through typed float pointers (the thunk loads the words and stores them back). The poly argument is not used by the original.
- * trk_rot01 and trk_rot12 are the native functions, called directly.
- *
  * dc-direct: 0x800AD090=track/trk_rot01.c, 0x800ACFF8=track/trk_rot12.c
  */
+#include <math.h>
 #include "native/types.h"
 #include "native/nat_track_b5.h"
 

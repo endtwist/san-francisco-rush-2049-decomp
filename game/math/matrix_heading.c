@@ -7,6 +7,7 @@
  *
  * ROM: 0x800C4180 (128 bytes)
  */
+#include <math.h>
 #include "native/types.h"
 f32 pp_atan2f(f32 y, f32 x);
 

@@ -10,11 +10,11 @@
 #include "native/nat_bounds.h"
 #include "native/nat.h"
 
-s8 pp_res_slot_loaded_get(s32 arg0);
+s8 pp_res_slot_loaded_get(s32 index);
 
-s8 pp_res_slot_loaded_get(s32 arg0)
+s8 pp_res_slot_loaded_get(s32 index)
 {
-    const ResSlot *slot = &NAT_AT(res_slots, arg0);
+    const ResSlot *slot = &NAT_AT(res_slots, index);
     if (slot->p0C == 0)
         return 0;
     if (slot->loaded == 0)

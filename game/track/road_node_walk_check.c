@@ -5,9 +5,7 @@
  * at once for a negative node, for a node of type 0, or for a node whose next
  * node fails the type test. Otherwise it records the node in the visited list
  * road_walk_nodes[depth] and returns 0 when that node already appears among the
- * first depth entries, 1 when it does not.
- *
- * The road descriptors are a typed parameter (the registry thunk gathers them from the loaded road).
+ * first depth entries, 1 when it does not. The road descriptors are a typed parameter.
  *
  * ROM: 0x800B98D8 (308 bytes)
  */

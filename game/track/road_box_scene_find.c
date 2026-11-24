@@ -1,13 +1,10 @@
 /*
  * road_box_scene_find — finds the scene node of the road box that contains a position.
  *
- * Walks the chain of road boxes starting at the first box of the loaded track.
- * The position is taken relative to each box's origin and compared with its
- * minimum and maximum (x and z against both, y against the minimum only); the
- * first box that contains it is passed to scene_find_by_name and that result
- * returned. Returns -1 if no box contains the position.
- *
- * The box chain is a typed parameter (the registry thunk gathers it from the loaded track).
+ * Walks the chain of road boxes starting at the first box of the loaded track. The position is taken
+ * relative to each box's origin and compared with its minimum and maximum (x and z against both, y
+ * against the minimum only); the first box that contains it is passed to scene_find_by_name and that
+ * result returned. Returns -1 if no box contains the position. The box chain is a typed parameter.
  *
  * ROM: 0x800AB53C (252 bytes)
  */

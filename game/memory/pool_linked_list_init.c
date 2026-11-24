@@ -10,6 +10,7 @@
  *
  * ROM: 0x800B04D0 (128 bytes)
  */
+#include <stddef.h>
 #include "native/types.h"
 #include "native/nat_pool.h"
 
