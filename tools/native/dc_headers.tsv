@@ -219,3 +219,4 @@ game/objects/video_options_names_layout.c	dc-pre: nat_font_attach();   (the font
 game/objects/video_options_names_layout.c	dc-include: "native/nat_font.h"
 game/objects/video_options_names_layout.c	dc-answer: 0x800B4200   (text_font_set allocates the font through the game heap, which the state import does not hold: its recorded words are applied and it is not run)
 game/objects/object_box_car_collide.c	dc-pre: nat_obj_at(NAT_SID_Target, a[0].v.i);   (the level object is a heap record: the object is made at its address before the pointer argument is converted)
+game/objects/object_rotate_by_velocity_update.c	dc-pre: dc_obj_member(&((EffectNode *)dc_arg_struct(NAT_SID_EffectNode, a[0].v.i))->link, NAT_SID_Target);   (the target of the effect node is a heap record the state import leaves as a token)
