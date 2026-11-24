@@ -254,9 +254,25 @@ __attribute__((weak)) void *dc_native_host(u32 n64) { return (void *)(uintptr_t)
 void dc_stub_result(u64 *iregs, u64 *fregs)
 {
     const DChild *d = g_answered;
+    u64 argv[8];
     if (!d) return;
+    memcpy(argv, iregs, sizeof argv);
     iregs[0] = g_answered_ptr ? (u64)(uintptr_t)dc_native_host((u32)d->ri) : d->ri; iregs[1] = d->ri2;
     fregs[0] = d->rd ? d->rd : (u64)d->rf;
+    /* a word the recorded callee wrote through a pointer argument into a local of the original's frame (an out parameter: sndConvertMs(&time)): the native argument
+     * is a pointer to the native local, so the word is stored there (the callee is not run; dc_callee_enter skips the frame words for the state) */
+    for (u32 i = 0; i < d->nchg; i++) {
+        u32 p = d->chg[2 * i];
+        if (p < GC_RDRAM_SIZE || (p & 3)) continue;
+        if (getenv("DC_ANS_TRACE")) fprintf(stderr, "answered 0x%08X: frame word 0x%08X = %08X, args %u first 0x%llX kind %u reg0 0x%llX\n", d->addr, p, d->chg[2 * i + 1], d->nargs, (unsigned long long)d->a[0].bits, d->a[0].k, (unsigned long long)argv[0]);
+        for (u32 k = 0; k < d->nargs && k < 8; k++) {
+            u32 ap = (u32)d->a[k].bits & 0x1FFFFFFFu;
+            if (d->a[k].k == 'i' && ap >= GC_RDRAM_SIZE && ap <= p && p - ap < 64 && argv[k] > 0x10000u) {
+                *(u32 *)(uintptr_t)(argv[k] + (p - ap)) = d->chg[2 * i + 1];
+                break;
+            }
+        }
+    }
 }
 
 static int g_callee_depth;
