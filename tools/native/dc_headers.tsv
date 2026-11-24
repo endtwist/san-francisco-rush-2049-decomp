@@ -282,3 +282,5 @@ game/audio/musyx/synth_mcmd_vibrato.c	dc-answer: 0x8001E930   (the recorded word
 game/audio/musyx/inpGetDoppler.c	dc-answer: 0x80021150   (the recorded words and result of the callees are applied, they are not run (a perturbed case carries none of their words, and the callees have their own diffcheck): synth_input_eval)
 game/audio/musyx/seq_note_keyoffs_handle.c	dc-answer: 0x800174D0, 0x8001B8C4   (the recorded words and result of the callees are applied, they are not run (a perturbed case carries none of their words, and the callees have their own diffcheck): seq_note_to_keyoff, synthSendKeyOff)
 game/audio/musyx/synth_volume_curve.c	dc-answer-ptr: 0x80016E68   (a perturbed case carries no words of the curve table: the recorded lookup result, the address of the curve bytes, becomes their host pointer)
+game/audio/musyx/seq_program_change.c	dc-include: "dc_audio.h"
+game/audio/musyx/seq_program_change.c	dc-pre: dc_seq_resources_prepare();   (the banks and streams the context points at are byte runs of the song data: byte windows over the words of the case, dc_audio.h)

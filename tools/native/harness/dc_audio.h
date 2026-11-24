@@ -190,6 +190,40 @@ static inline void dc_sample_dirs_prepare(void)
         dc_array_view((void **)&sample_dir_table[i].records, NAT_SID_SampleRecord, sample_dir_table[i].count);
 }
 
+/* The resource byte streams the sequence contexts point at (the two banks, the song, the track lists and event streams): the import maps a pointer to a word of
+ * the image to the member or pad the word falls in, here a native word of the host's byte order that a byte read of the stream would see swapped; they become the
+ * byte windows of mxr_ptr (musyx_native.h: 256 KB of the image as bytes, a pointer into one maps back to its address). */
+#include "musyx_native.h"
+static void dc_res_ptr_(void **slot)
+{
+    void *p = *slot;
+
+    if (p == NULL || p == NAT_PTR_NONE)
+        return;
+    *slot = (void *)mxr_ptr(nat_map_n64(p));
+}
+static inline void dc_seq_resources_prepare(void)
+{
+    s32 c, i;
+
+    for (c = 0; c < (s32)(sizeof seq_contexts / sizeof seq_contexts[0]); c++) {
+        SequenceContext *x = &seq_contexts[c];
+
+        dc_res_ptr_(&x->bank_a);
+        dc_res_ptr_(&x->bank_b);
+        dc_res_ptr_(&x->sequence_data);
+        dc_res_ptr_(&x->timingStartF68);
+        dc_res_ptr_(&x->currentF6C);
+        for (i = 0; i < 64; i++) {
+            dc_res_ptr_(&x->list_start[i]);
+            dc_res_ptr_(&x->list_cursor[i]);
+            dc_res_ptr_(&x->track_events[i]);
+            dc_res_ptr_(&x->track_pitch_stream[i]);
+            dc_res_ptr_(&x->track_mod_stream[i]);
+        }
+    }
+}
+
 /* hw_dma_init makes the request list a host array and keeps the heap block it took (hw_dma_block) for hw_dma_exit: after the call the host array stands for the
  * block in the address map, so the word pi_requests exports as the block's address ("map" entry: the words stay with the model's members) */
 extern u32 hw_dma_block;
