@@ -200,6 +200,7 @@ void dc_assume_word(u32 n64, u32 v)
 __attribute__((weak)) void dc_native_prepare(const u32 *w, u32 nw, const char *objects) { (void)w; (void)nw; (void)objects; }
 static const char *g_objects = "";      /* --objects NAME,ROOT.MEMBER,...: pointers whose objects the state module makes (dc_iface.h) */
 __attribute__((weak)) void dc_native_poke_local(u32 n64, u32 val) { (void)n64; (void)val; }
+__attribute__((weak)) void *dc_native_ptr(u32 n64) { return (void *)(uintptr_t)n64; }
 __attribute__((weak)) void dc_native_patch(const u32 *phys, const u32 *val, int n)
 {
     if (dc_native_identity) { for (int i = 0; i < n; i++) pp_st_u32(0x80000000u | phys[i], val[i]); return; }   /* through pp_p: a PP_CALLREC build sees the callee's effect */
@@ -263,6 +264,13 @@ static void parse_answer(const char *s)
 }
 static int is_answer(u32 a) { for (int i = 0; i < g_nans; i++) if (g_ans[i] == a) return 1; return 0; }
 static const DChild *g_answered;
+/* --answer-ptr ADDR,...: answered callees whose result is a pointer: the recorded N64 address becomes the native pointer of the object there (dc-answer-ptr) */
+static u32 g_ansptr[16]; static int g_nansptr;
+static void parse_answer_ptr(const char *s)
+{
+    while (*s && g_nansptr < 16) { char *e; u32 a = (u32)strtoul(s, &e, 16); g_ansptr[g_nansptr++] = a; if (g_nans < 64) g_ans[g_nans++] = a; s = *e == ',' ? e + 1 : e; if (e == s && *s) break; }
+}
+static int is_answer_ptr(u32 a) { for (int i = 0; i < g_nansptr; i++) if (g_ansptr[i] == a) return 1; return 0; }
 /* the words an answered callee changed and the values they got (applied to the native state): a word of the case's exit set is compared with its recorded exit
  * value; a word outside it (a perturbed variant's record does not list what an answered callee wrote: the reference answered it from the recording too) is no stray
  * write while it holds the value the callee gave it */
@@ -278,7 +286,7 @@ void dc_stub_result(u64 *iregs, u64 *fregs)
 {
     const DChild *d = g_answered;
     if (!d) return;
-    iregs[0] = d->ri; iregs[1] = d->ri2;
+    iregs[0] = is_answer_ptr(d->addr) ? (u64)(uintptr_t)dc_native_ptr(d->ri) : d->ri; iregs[1] = d->ri2;
     fregs[0] = d->rd ? d->rd : (u64)d->rf;
 }
 
@@ -753,6 +761,7 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--vary") && i + 1 < argc) parse_vary(argv[++i]);
         else if (!strcmp(argv[i], "--direct") && i + 1 < argc) parse_direct(argv[++i]);
         else if (!strcmp(argv[i], "--answer") && i + 1 < argc) parse_answer(argv[++i]);
+        else if (!strcmp(argv[i], "--answer-ptr") && i + 1 < argc) parse_answer_ptr(argv[++i]);
         else if (!strcmp(argv[i], "--fn") && i + 1 < argc) want = (u32)strtoul(argv[++i], NULL, 16);
         else if (argv[i][0] == '-') { fprintf(stderr, "dc: unknown option %s\n", argv[i]); return 2; }
         else if (nfiles < 4096) files[nfiles++] = argv[i];

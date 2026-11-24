@@ -33,6 +33,7 @@ void dc_native_patch(const u32 *phys, const u32 *val, int n);
 /* a word a callee wrote into a local of the converted function (the function passed the local's pseudo address; nat_local_addr): the word at the
  * pseudo address n64 becomes val (the bits of the original's word) */
 void dc_native_poke_local(u32 n64, u32 val);
+void *dc_native_ptr(u32 n64);       /* the native pointer of the object at an N64 address (the result of an answered callee that returns a pointer) */
 
 /* Optional, strong definition in a module that has a step to take between the import and the call. `w` holds the recorded case's touched words as
  * triples (physical address, entry value, exit value), `n` triples; `objects` is the `--objects` list of the function (dc-objects in
