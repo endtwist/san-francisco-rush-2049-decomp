@@ -1078,6 +1078,8 @@ def hdr_flags(srcs, addr=None):
 def run_exe(exe, addr, files, a, extra=()):
     extra = list(extra) + hflags(addr)
     cmd = [exe, '--fn', '0x%08X' % addr, '-t', str(a.t)] + (['-v'] if a.v else []) + (['-x'] if a.x else []) + (['--skip', a.skip] if a.skip else []) + list(extra) + files
+    if os.environ.get('DC_SHOW_CMD'):      # DC_SHOW_CMD=1: the harness command line (a debugger: DC_NOFORK=<case hash> lldb -- <the command>)
+        sys.stderr.write('dc cmd: %s\n' % ' '.join(cmd))
     try:
         r = subprocess.run(cmd, capture_output=True, text=True, timeout=max(600, a.t * 200))
     except subprocess.TimeoutExpired:
