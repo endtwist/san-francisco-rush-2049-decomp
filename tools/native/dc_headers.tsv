@@ -208,3 +208,4 @@ game/render/scene_node_world_pos.c	dc-objects: models.obj   (the transform of a 
 game/camera/tex_anim_init.c	dc-include: "dc_tex_anim.h"
 game/camera/tex_anim_init.c	dc-pre: dc_tex_anim_prepare();   (the texture and palette banks are loader arrays and the names of the rows and items strings of the track data: the state import leaves them as tokens; decoded from the case words, dc_tex_anim.h)
 game/render/race_prepare_step.c	dc-answer: 0x800BB9B0   (race_load_venue posts to the loader thread and waits for its reply, the thread words and the queue it changes belong to the platform: its recorded words are applied and its recorded result is used, it is not run)
+game/render/rdl_text_sprintf.c	dc-inline: 0x80002CD0, 0x80007C68, 0x80007C40   (the library vsprintf the original calls, and its memcpy and strlen, is the formatting the native code does itself: the reference runs it for real on a variant)
