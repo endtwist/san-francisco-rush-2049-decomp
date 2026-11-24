@@ -207,3 +207,4 @@ game/boot/boot_vi.c	dc-objects: gViewportStruct.mode   (the base mode is a recor
 game/render/scene_node_world_pos.c	dc-objects: models.obj   (the transform of a node is read through a typed pointer the import leaves as a token: the transform of every node the call touched is made)
 game/camera/tex_anim_init.c	dc-include: "dc_tex_anim.h"
 game/camera/tex_anim_init.c	dc-pre: dc_tex_anim_prepare();   (the texture and palette banks are loader arrays and the names of the rows and items strings of the track data: the state import leaves them as tokens; decoded from the case words, dc_tex_anim.h)
+game/render/race_prepare_step.c	dc-answer: 0x800BB9B0   (race_load_venue posts to the loader thread and waits for its reply, the thread words and the queue it changes belong to the platform: its recorded words are applied and its recorded result is used, it is not run)
