@@ -41,7 +41,7 @@ void pp_seqCrossFade(const SequenceRequest *state, u32 *result, u8 unlocked)
             context->request.flags = (u8)(context->request.flags & ~4);
             context->request_pending = 1;
             context->request_result = result;
-            *result = state->identifier | 0x80000000u;
+            *result = state->identifier | (1u << 31);
         } else {
             if (unlocked) {
                 if (state->flags & 1)

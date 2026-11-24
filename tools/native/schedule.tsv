@@ -542,12 +542,11 @@ player_xform_table_clear	physics/player_xform_table_clear.c	0x800B90F8	native			
 positions	physics/positions.c	0x800D0424	native				done	
 race_hud_and_hint_update	physics/race_hud_and_hint_update.c	0x800F0100	native				done	
 road_graph_link_build	physics/road_graph_link_build.c	0x800B9D68	native				done	
-road_node_section_find	physics/road_node_section_find.c	0x800B9A0C	native				done	
 scene_node_create_for_views	physics/scene_node_create_for_views.c	0x800AB70C	native				done	
 segment_midpoint_store	physics/segment_midpoint_store.c	0x800AF844	native				done	
 setFBCollisionForce	physics/setFBCollisionForce.c	0x800CE358	native				done	
 skid_quad_init	physics/skid_quad_init.c	0x800AF8C0	native				done	
-skid_segment_update	physics/skid_segment_update.c	0x800AFB38	native				done	
+skid_segment_start	physics/skid_segment_update.c	0x800AFB38	native				done	
 split_views_setup_2p_narrow	physics/split_views_setup_2p_narrow.c	0x800A6BE4	native				done	
 steer_constants	physics/steer_constants.c	0x800D0894	native				done	
 surface_push_apply	physics/surface_push_apply.c	0x800E1F80	native				done	

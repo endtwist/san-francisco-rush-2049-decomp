@@ -640,7 +640,7 @@ addr	name	sig	ret	origin	part	source
 0x800AF844	segment_midpoint_store	i	v	g	wave1	game/physics/segment_midpoint_store.c
 0x800AF8C0	skid_quad_init	iiii	v	g	wave1	game/physics/skid_quad_init.c
 0x800AFA84	pool_node_remove	ii	v	g	wave1	game/memory/pool_node_remove.c
-0x800AFB38	skid_segment_update	iiii	v	g	wave1	game/physics/skid_segment_update.c
+0x800AFB38	skid_segment_start	iiii	v	g	wave1	game/physics/skid_segment_update.c
 0x800AFD5C	car_skids_update	i	v	g	wave1	game/physics/car_skids_update.c
 0x800B0180	car_effects_update	i	v	g	wave2/ui	game/objects/car_effects_update.c
 0x800B04D0	pool_linked_list_init	i	v	g	wave1	game/memory/pool_linked_list_init.c
@@ -741,7 +741,6 @@ addr	name	sig	ret	origin	part	source
 0x800B93A8	gate_path_lengths_compute		v	g	wave2/vehicle	game/physics/gate_path_lengths_compute.c
 0x800B9740	track_bounds_compute		v	g	wave2/loop	game/track/track_bounds_compute.c
 0x800B98D8	road_node_walk_check	ii	i	g	wave1	game/track/road_node_walk_check.c
-0x800B9A0C	road_node_section_find	iiii	i	g	wave1	game/physics/road_node_section_find.c
 0x800B9B64	road_graph_nearest	iiiii	v	g	wave1	game/track/road_graph_nearest.c
 0x800B9D68	road_graph_link_build		v	g	wave1	game/physics/road_graph_link_build.c
 0x800BA2B8	gate_route_cross_find	ii	i	g	wave1	game/track/gate_route_cross_find.c

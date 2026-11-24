@@ -32,7 +32,7 @@ void pp_seqVolume(u8 channel, u16 duration, u32 identifier, u8 flags)
     s32 i;
     if (index >= 0) {
         SequenceContext *ctx = &seq_contexts[index];
-        if (!(identifier & 0x80000000u)) {
+        if (!(identifier & (1u << 31))) {
             pp_synthVolume(channel, duration, ctx->channelFC4, flags, original);
             for (i = 0; i < 64; i++) {
                 if (ctx->channels528[i] != ctx->channelFC4) {

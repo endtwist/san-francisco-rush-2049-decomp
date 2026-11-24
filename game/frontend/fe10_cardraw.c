@@ -338,7 +338,7 @@ s32 fe_cd_cells(Blit *e)
             pp_RenameBlit(e, &car_select_text[TEXT_BARS_SMALL], 0);
             tag = e->anim_id;
         }
-        e->anim_id = tag | 0x80000000u;
+        e->anim_id = tag | (1u << 31);
         n = num_humans;
         if (p < n && n == 1 && game_mode != 2) {
             s32 h8 = e->height / 8;

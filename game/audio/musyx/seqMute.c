@@ -28,7 +28,7 @@ void pp_seqMute(u32 identifier, u32 first, u32 second)
 {
     s32 index = seq_find(identifier);
     if (index >= 0) {
-        if ((identifier & 0x80000000u) == 0) {
+        if ((identifier & (1u << 31)) == 0) {
             seq_contexts[index].enabled = first;
             seq_contexts[index].second114 = second;
         } else {

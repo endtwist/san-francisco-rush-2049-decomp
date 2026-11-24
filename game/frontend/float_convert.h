@@ -20,7 +20,7 @@ static inline u32 f32_to_u32(f32 value)
     }
     rest = value - 2147483648.0f;
     if (rest > -2147483648.0f && rest < 2147483648.0f) {
-        return (u32)(s32)rest | 0x80000000u;
+        return (u32)(s32)rest | (1u << 31);
     }
     return 0xFFFFFFFFu;
 }

@@ -1686,7479 +1686,7479 @@ enum {
 
 /* rdram_base_t: 4 bytes native, 128 bytes N64 */
 struct rdram_base_t {
-    u8 _pad_0x0[0x4];  /* N64 +0x0 */
+    u8 _pad_0x0[0x4];
 };
 
 /* video_t: 8 bytes native, 8 bytes N64 */
 struct video_t {
-    s32 width;  /* N64 +0x0 */
-    s32 height;  /* N64 +0x4 */
+    s32 width;
+    s32 height;
 };
 
 /* gViewportBoundsTable_t: 16 bytes native, 16 bytes N64 */
 struct gViewportBoundsTable_t {
-    s16 left_min;  /* N64 +0x0 */
-    s16 left_max;  /* N64 +0x2 */
-    s16 right_min;  /* N64 +0x4 */
-    s16 right_max;  /* N64 +0x6 */
-    s16 top_min;  /* N64 +0x8 */
-    s16 top_max;  /* N64 +0xA */
-    s16 bottom_min;  /* N64 +0xC */
-    s16 bottom_max;  /* N64 +0xE */
+    s16 left_min;
+    s16 left_max;
+    s16 right_min;
+    s16 right_max;
+    s16 top_min;
+    s16 top_max;
+    s16 bottom_min;
+    s16 bottom_max;
 };
 
 /* gViewportOffsetXExtra_t: 8 bytes native, 8 bytes N64 */
 struct gViewportOffsetXExtra_t {
-    u32 word0;  /* N64 +0x0 */
-    union { u32 word1; struct { u16 word1_low; }; };  /* N64 +0x4 */
+    u32 word0;
+    union { u32 word1; struct { u16 word1_low; }; };
 };
 
 /* t_mask_t: 2 bytes native, 2 bytes N64 */
 struct t_mask_t {
-    u16 mask;  /* N64 +0x0 */
+    u16 mask;
 };
 
 /* t_dbits_t: 4 bytes native, 68 bytes N64 */
 struct t_dbits_t {
-    u8 _pad_0x0[0x4];  /* N64 +0x0 */
+    u8 _pad_0x0[0x4];
 };
 
 /* vi_mgr_t: 24 bytes native, 24 bytes N64 */
 struct vi_mgr_t {
-    u32 thread;  /* N64 +0x0 */
-    u32 cmd_queue;  /* N64 +0x4 */
-    u32 evt_queue;  /* N64 +0x8 */
-    u32 acs_queue;  /* N64 +0xC */
-    u32 dma;  /* N64 +0x10 */
-    u32 edma;  /* N64 +0x14 */
+    u32 thread;
+    u32 cmd_queue;
+    u32 evt_queue;
+    u32 acs_queue;
+    u32 dma;
+    u32 edma;
 };
 
 /* pi_mgr_t: 24 bytes native, 24 bytes N64 */
 struct pi_mgr_t {
-    u32 thread;  /* N64 +0x0 */
-    u32 cmd_queue;  /* N64 +0x4 */
-    u32 evt_queue;  /* N64 +0x8 */
-    u32 acs_queue;  /* N64 +0xC */
-    u32 dma;  /* N64 +0x10 */
-    u32 edma;  /* N64 +0x14 */
+    u32 thread;
+    u32 cmd_queue;
+    u32 evt_queue;
+    u32 acs_queue;
+    u32 dma;
+    u32 edma;
 };
 
 /* os_vi_context_next_t: 24 bytes native, 24 bytes N64 */
 struct os_vi_context_next_t {
-    u16 state;  /* N64 +0x0 */
-    u16 retrace_count;  /* N64 +0x2 */
-    u32 framep;  /* N64 +0x4 */
-    u32 modep;  /* N64 +0x8 */
-    u32 control;  /* N64 +0xC */
-    u32 msgq;  /* N64 +0x10 */
-    u32 msg;  /* N64 +0x14 */
+    u16 state;
+    u16 retrace_count;
+    u32 framep;
+    u32 modep;
+    u32 control;
+    u32 msgq;
+    u32 msg;
 };
 
 /* hw_engine_lock_t: 4 bytes native, 4 bytes N64 */
 struct hw_engine_lock_t {
-    s32 engine_lock_depth;  /* N64 +0x0 */
+    s32 engine_lock_depth;
 };
 
 /* hw_t: 152 bytes native, 860 bytes N64 */
 struct hw_t {
-    u32 frame_callback_install_fn;  /* N64 +0x0 */
-    u32 frame_callback_remove_fn;  /* N64 +0x4 */
-    u32 dma_request_fn;  /* N64 +0x8 */
-    u32 addr_translate_fn;  /* N64 +0xC */
-    u32 alloc_fn;  /* N64 +0x10 */
-    u32 free_fn;  /* N64 +0x14 */
-    u32 frame_hook;  /* N64 +0x18 */
-    u32 pre_frame_hook;  /* N64 +0x1C */
-    u32 cmd_cursor;  /* N64 +0x28 */
-    u32 cmd_cursor_aligned;  /* N64 +0x2C */
-    u8 ai_playing_index;  /* N64 +0x280 */
-    u32 ai_sample_rate;  /* N64 +0x284 */
-    u8 ai_ring_24;  /* N64 +0x288 */
-    u8 ai_paused;  /* N64 +0x289 */
-    u16 ai_buffer_count;  /* N64 +0x28A */
-    AudioState *voice_slots;  /* N64 +0x28C */
-    AudioState *voice_block;  /* N64 +0x290 */
-    u16 voice_count;  /* N64 +0x294 */
-    u8 sfd_buffer_index;  /* N64 +0x296 */
-    u32 subframes_left;  /* N64 +0x298 */
-    u32 subframes_per_frame;  /* N64 +0x29C */
-    u16 dma_slot_count;  /* N64 +0x2A0 */
-    u8 dma_busy;  /* N64 +0x2C4 */
-    u8 task_pending;  /* N64 +0x2C5 */
-    u16 sfd_block_count;  /* N64 +0x2C6 */
-    AudioBlock *sfd_current;  /* N64 +0x2C8 */
-    u16 *sfd_used_ptr;  /* N64 +0x2CC */
-    u32 sfd_buffer0;  /* N64 +0x2D0 */
-    u32 sfd_buffer1;  /* N64 +0x2D4 */
-    u16 sfd_used0;  /* N64 +0x2D8 */
-    u16 sfd_used1;  /* N64 +0x2DA */
-    u32 work_buffer;  /* N64 +0x2DC */
-    AudioLoop *delay_loop;  /* N64 +0x2E0 */
-    s32 delay_position;  /* N64 +0x2E4 */
-    u32 delay_buffer;  /* N64 +0x2E8 */
-    u16 last_built_index;  /* N64 +0x358 */
-    s16 frame_callback_drain;  /* N64 +0x35A */
+    u32 frame_callback_install_fn;
+    u32 frame_callback_remove_fn;
+    u32 dma_request_fn;
+    u32 addr_translate_fn;
+    u32 alloc_fn;
+    u32 free_fn;
+    u32 frame_hook;
+    u32 pre_frame_hook;
+    u32 cmd_cursor;
+    u32 cmd_cursor_aligned;
+    u8 ai_playing_index;
+    u32 ai_sample_rate;
+    u8 ai_ring_24;
+    u8 ai_paused;
+    u16 ai_buffer_count;
+    AudioState *voice_slots;
+    AudioState *voice_block;
+    u16 voice_count;
+    u8 sfd_buffer_index;
+    u32 subframes_left;
+    u32 subframes_per_frame;
+    u16 dma_slot_count;
+    u8 dma_busy;
+    u8 task_pending;
+    u16 sfd_block_count;
+    AudioBlock *sfd_current;
+    u16 *sfd_used_ptr;
+    u32 sfd_buffer0;
+    u32 sfd_buffer1;
+    u16 sfd_used0;
+    u16 sfd_used1;
+    u32 work_buffer;
+    AudioLoop *delay_loop;
+    s32 delay_position;
+    u32 delay_buffer;
+    u16 last_built_index;
+    s16 frame_callback_drain;
 };
 
 /* snd_engine_t: 1 bytes native, 1 bytes N64 */
 struct snd_engine_t {
-    u8 initialized;  /* N64 +0x0 */
+    u8 initialized;
 };
 
 /* snd_voice_config_t: 1 bytes native, 1 bytes N64 */
 struct snd_voice_config_t {
-    u8 voice_count;  /* N64 +0x0 */
+    u8 voice_count;
 };
 
 /* snd_rand_t: 4 bytes native, 4 bytes N64 */
 struct snd_rand_t {
-    u32 seed;  /* N64 +0x0 */
+    u32 seed;
 };
 
 /* res_size_table_t: 4 bytes native, 4 bytes N64 */
 struct res_size_table_t {
-    s32 size;  /* N64 +0x0 */
+    s32 size;
 };
 
 /* gfx_t: 4 bytes native, 4 bytes N64 */
 struct gfx_t {
-    u32 dl_buffer;  /* N64 +0x0 */
+    u32 dl_buffer;
 };
 
 /* clear_fill_t: 4 bytes native, 4 bytes N64 */
 struct clear_fill_t {
-    u32 fill_color_word;  /* N64 +0x0 */
+    u32 fill_color_word;
 };
 
 /* gViewportStruct_t: 48 bytes native, 76 bytes N64 */
 struct gViewportStruct_t {
-    OSViMode *mode;  /* N64 +0x0 */
-    u32 flags;  /* N64 +0x8 */
-    u8 _pad_0xC[0x4];  /* N64 +0xC */
-    u8 _pad_0x20[0x8];  /* N64 +0x20 */
-    u8 _pad_0x2C[0xC];  /* N64 +0x2C */
-    u8 _pad_0x40[0xC];  /* N64 +0x40 */
+    OSViMode *mode;
+    u32 flags;
+    u8 _pad_0xC[0x4];
+    u8 _pad_0x20[0x8];
+    u8 _pad_0x2C[0xC];
+    u8 _pad_0x40[0xC];
 };
 
 /* frame_begun_t: 1 bytes native, 1 bytes N64 */
 struct frame_begun_t {
-    s8 flag;  /* N64 +0x0 */
+    s8 flag;
 };
 
 /* game_update_active_t: 1 bytes native, 1 bytes N64 */
 struct game_update_active_t {
-    u8 flag;  /* N64 +0x0 */
+    u8 flag;
 };
 
 /* thread_record_9_t: 16 bytes native, 16 bytes N64 */
 struct thread_record_9_t {
-    s32 priority;  /* N64 +0x0 */
-    u32 queue;  /* N64 +0x4 */
-    u32 tlnext;  /* N64 +0x8 */
-    u16 flags;  /* N64 +0xE */
+    s32 priority;
+    u32 queue;
+    u32 tlnext;
+    u16 flags;
 };
 
 /* queue_record_4_t: 20 bytes native, 20 bytes N64 */
 struct queue_record_4_t {
-    u32 fullqueue;  /* N64 +0x0 */
-    s32 valid_count;  /* N64 +0x4 */
-    s32 first;  /* N64 +0x8 */
-    s32 msg_count;  /* N64 +0xC */
-    u32 msg;  /* N64 +0x10 */
+    u32 fullqueue;
+    s32 valid_count;
+    s32 first;
+    s32 msg_count;
+    u32 msg;
 };
 
 /* vi_retrace_msg_t: 8 bytes native, 6 bytes N64 */
 struct vi_retrace_msg_t {
-    u8 pri;  /* N64 +0x0 */
-    u32 ret_queue;  /* N64 +0x2 */
+    u8 pri;
+    u32 ret_queue;
 };
 
 /* vi_counter_msg_t: 8 bytes native, 6 bytes N64 */
 struct vi_counter_msg_t {
-    u8 pri;  /* N64 +0x0 */
-    u32 ret_queue;  /* N64 +0x2 */
+    u8 pri;
+    u32 ret_queue;
 };
 
 /* osEventStateTab_t: 8 bytes native, 8 bytes N64 */
 struct osEventStateTab_t {
-    u32 messageQueue;  /* N64 +0x0 */
-    u32 message;  /* N64 +0x4 */
+    u32 messageQueue;
+    u32 message;
 };
 
 /* queue_record_5_t: 20 bytes native, 20 bytes N64 */
 struct queue_record_5_t {
-    u32 fullqueue;  /* N64 +0x0 */
-    s32 valid_count;  /* N64 +0x4 */
-    s32 first;  /* N64 +0x8 */
-    s32 msg_count;  /* N64 +0xC */
-    u32 msg;  /* N64 +0x10 */
+    u32 fullqueue;
+    s32 valid_count;
+    s32 first;
+    s32 msg_count;
+    u32 msg;
 };
 
 /* pifram_t: 8 bytes native, 8 bytes N64 */
 struct pifram_t {
-    u8 rxsize;  /* N64 +0x2 */
-    union { u32 mq_fullq; struct { s8 stick_y; u8 status; u8 typel; }; };  /* N64 +0x4 */
+    u8 rxsize;
+    union { u32 mq_fullq; struct { s8 stick_y; u8 status; u8 typel; }; };
 };
 
 /* queue_record_6_t: 16 bytes native, 20 bytes N64 */
 struct queue_record_6_t {
-    u32 mtqueue;  /* N64 +0x0 */
-    union { u16 _pad_0x4; struct { u8 rx_word_hi; u8 rx_word; }; };  /* N64 +0x4 */
-    union { s8 stick_x; u8 status_byte; };  /* N64 +0x6 */
-    s8 stick_y;  /* N64 +0x7 */
-    s32 valid_count;  /* N64 +0x8 */
-    s32 msg_count;  /* N64 +0x10 */
+    u32 mtqueue;
+    union { u16 _pad_0x4; struct { u8 rx_word_hi; u8 rx_word; }; };
+    union { s8 stick_x; u8 status_byte; };
+    s8 stick_y;
+    s32 valid_count;
+    s32 msg_count;
 };
 
 /* motorbuf_t: 4 bytes native, 64 bytes N64 */
 struct motorbuf_t {
-    u32 pifstatus;  /* N64 +0x3C */
+    u32 pifstatus;
 };
 
 /* pfsbuf_t: 1 bytes native, 1 bytes N64 */
 struct pfsbuf_t {
-    u8 _pad_0x0[0x1];  /* N64 +0x0 */
+    u8 _pad_0x0[0x1];
 };
 
 /* copy_table_t: 12 bytes native, 12 bytes N64 */
 struct copy_table_t {
-    u32 destination;  /* N64 +0x0 */
-    u32 source;  /* N64 +0x4 */
-    u32 size;  /* N64 +0x8 */
+    u32 destination;
+    u32 source;
+    u32 size;
 };
 
 /* ai_buffers_t: 4 bytes native, 4 bytes N64 */
 struct ai_buffers_t {
-    u32 ptr;  /* N64 +0x0 */
+    u32 ptr;
 };
 
 /* snd_group_stack_t: 2 bytes native, 2 bytes N64 */
 struct snd_group_stack_t {
-    s16 count;  /* N64 +0x0 */
+    s16 count;
 };
 
 /* data_sample_registry_t: 8 bytes native, 21656 bytes N64 */
 struct data_sample_registry_t {
-    s32 sample_dir_count;  /* N64 +0x0 */
-    s32 curve_count;  /* N64 +0x68 */
+    s32 sample_dir_count;
+    s32 curve_count;
 };
 
 /* data_registry_t: 12 bytes native, 5140 bytes N64 */
 struct data_registry_t {
-    s32 keymap_count;  /* N64 +0x0 */
-    s32 layer_count;  /* N64 +0x808 */
-    s32 macro_count;  /* N64 +0x1410 */
+    s32 keymap_count;
+    s32 layer_count;
+    s32 macro_count;
 };
 
 /* data_fx_registry_t: 4 bytes native, 4 bytes N64 */
 struct data_fx_registry_t {
-    s32 fx_count;  /* N64 +0x0 */
+    s32 fx_count;
 };
 
 /* sample_dir_table_t: 16 bytes native, 12 bytes N64 */
 struct sample_dir_table_t {
-    SampleRecord *records;  /* N64 +0x0 */
-    u32 base;  /* N64 +0x4 */
-    u16 count;  /* N64 +0x8 */
+    SampleRecord *records;
+    u32 base;
+    u16 count;
 };
 
 /* KeymapEntry: 16 bytes native, 8 bytes N64 */
 struct KeymapEntry {
-    void *payload;  /* N64 +0x0 */
-    u16 id;  /* N64 +0x4 */
-    u16 references;  /* N64 +0x6 */
+    void *payload;
+    u16 id;
+    u16 references;
 };
 
 /* LayerEntry: 16 bytes native, 12 bytes N64 */
 struct LayerEntry {
-    void *payload;  /* N64 +0x0 */
-    u16 id;  /* N64 +0x4 */
-    u16 parameter;  /* N64 +0x6 */
-    u16 references;  /* N64 +0x8 */
+    void *payload;
+    u16 id;
+    u16 parameter;
+    u16 references;
 };
 
 /* MacroEntry: 16 bytes native, 8 bytes N64 */
 struct MacroEntry {
-    u8 *payload;  /* N64 +0x0 */
-    u16 id;  /* N64 +0x4 */
-    u16 references;  /* N64 +0x6 */
+    u8 *payload;
+    u16 id;
+    u16 references;
 };
 
 /* fx_group_table_t: 16 bytes native, 8 bytes N64 */
 struct fx_group_table_t {
-    u16 id;  /* N64 +0x0 */
-    u16 count;  /* N64 +0x2 */
-    FxDescriptor *descriptors;  /* N64 +0x4 */
+    u16 id;
+    u16 count;
+    FxDescriptor *descriptors;
 };
 
 /* data_lookup_t: 24 bytes native, 76 bytes N64 */
 struct data_lookup_t {
-    MacroEntry *macro_result;  /* N64 +0x0 */
-    CurveEntry *curve_result;  /* N64 +0x38 */
-    KeymapEntry *keymap_result;  /* N64 +0x48 */
+    MacroEntry *macro_result;
+    CurveEntry *curve_result;
+    KeymapEntry *keymap_result;
 };
 
 /* sample_search_key_t: 2 bytes native, 2 bytes N64 */
 struct sample_search_key_t {
-    u16 key;  /* N64 +0x0 */
+    u16 key;
 };
 
 /* fx_search_key_t: 2 bytes native, 2 bytes N64 */
 struct fx_search_key_t {
-    u16 key;  /* N64 +0x0 */
+    u16 key;
 };
 
 /* seq_free_notes_t: 8 bytes native, 4048 bytes N64 */
 struct seq_free_notes_t {
-    SequenceNode *note_free_list;  /* N64 +0x0 */
+    SequenceNode *note_free_list;
 };
 
 /* seq_t: 24 bytes native, 16 bytes N64 */
 struct seq_t {
-    union { u32 current_index; struct { u8 current_index_byte; }; };  /* N64 +0x0 */
-    u8 current_fade_out_active;  /* N64 +0x4 */
-    SequenceContext *current_context;  /* N64 +0x8 */
-    u32 public_id_counter;  /* N64 +0xC */
+    union { u32 current_index; struct { u8 current_index_byte; }; };
+    u8 current_fade_out_active;
+    SequenceContext *current_context;
+    u32 public_id_counter;
 };
 
 /* voice_alloc_lock_t: 1 bytes native, 1 bytes N64 */
 struct voice_alloc_lock_t {
-    u8 alloc_locked;  /* N64 +0x0 */
+    u8 alloc_locked;
 };
 
 /* voice_pool_t: 6 bytes native, 2731 bytes N64 */
 struct voice_pool_t {
-    u8 sequenced_limit;  /* N64 +0x0 */
-    u8 external_limit;  /* N64 +0x1 */
-    u8 free_head;  /* N64 +0xAA7 */
-    u8 free_tail;  /* N64 +0xAA8 */
-    u8 external_in_use;  /* N64 +0xAA9 */
-    u8 sequenced_in_use;  /* N64 +0xAAA */
+    u8 sequenced_limit;
+    u8 external_limit;
+    u8 free_head;
+    u8 free_tail;
+    u8 external_in_use;
+    u8 sequenced_in_use;
 };
 
 /* synth_voices_t: 76 bytes native, 416 bytes N64 */
 struct synth_voices_t {
-    u8 volume_curve;  /* N64 +0x2F */
-    u32 pitch_accum_40_;  /* N64 +0x40 */
-    u8 pitch_step_reload_48_;  /* N64 +0x48 */
-    u8 bend_range_down;  /* N64 +0x6A */
-    u8 bend_range_up;  /* N64 +0x6B */
-    u32 vibrato_phase;  /* N64 +0x6C */
-    u32 vibrato_period;  /* N64 +0x70 */
-    u32 vibrato_value;  /* N64 +0x74 */
-    u8 vibrato_depth_keys;  /* N64 +0x78 */
-    u8 vibrato_depth_cents;  /* N64 +0x79 */
-    u32 pitch_step_delta;  /* N64 +0x7C */
-    u32 volume_target;  /* N64 +0x88 */
-    u32 pan_ramp_time;  /* N64 +0xA8 */
-    u32 pan_target;  /* N64 +0xAC */
-    u8 pitch_step_count;  /* N64 +0xB0 */
-    u32 volume_ramp_time;  /* N64 +0xB4 */
-    union { u16 pitch_bend; struct { u8 pitch_bend_lo; }; };  /* N64 +0xB8 */
-    u8 output_level;  /* N64 +0xC2 */
-    u8 output_level_lo;  /* N64 +0xC3 */
-    u32 lfo_vj_phase;  /* N64 +0x168 */
-    u8 _pad_0x16C[0x4];  /* N64 +0x16C */
-    u8 lfo_vj_value_lo;  /* N64 +0x171 */
-    u32 lfo_1_period;  /* N64 +0x178 */
-    u16 lfo_1_value;  /* N64 +0x17C */
+    u8 volume_curve;
+    u32 pitch_accum_40_;
+    u8 pitch_step_reload_48_;
+    u8 bend_range_down;
+    u8 bend_range_up;
+    u32 vibrato_phase;
+    u32 vibrato_period;
+    u32 vibrato_value;
+    u8 vibrato_depth_keys;
+    u8 vibrato_depth_cents;
+    u32 pitch_step_delta;
+    u32 volume_target;
+    u32 pan_ramp_time;
+    u32 pan_target;
+    u8 pitch_step_count;
+    u32 volume_ramp_time;
+    union { u16 pitch_bend; struct { u8 pitch_bend_lo; }; };
+    u8 output_level;
+    u8 output_level_lo;
+    u32 lfo_vj_phase;
+    u8 _pad_0x16C[0x4];
+    u8 lfo_vj_value_lo;
+    u32 lfo_1_period;
+    u16 lfo_1_value;
 };
 
 /* synth_t: 12 bytes native, 1300 bytes N64 */
 struct synth_t {
-    u8 mono;  /* N64 +0x0 */
-    s32 mixer_rate;  /* N64 +0x508 */
-    s32 frame_samples;  /* N64 +0x510 */
+    u8 mono;
+    s32 mixer_rate;
+    s32 frame_samples;
 };
 
 /* synth_tick_rate_t: 4 bytes native, 4 bytes N64 */
 struct synth_tick_rate_t {
-    u32 rate;  /* N64 +0x0 */
+    u32 rate;
 };
 
 /* stream_slots_t: 24 bytes native, 24 bytes N64 */
 struct stream_slots_t {
-    u8 mode;  /* N64 +0x0 */
-    u32 callback;  /* N64 +0x4 */
-    u32 buffer;  /* N64 +0x8 */
-    u32 samples;  /* N64 +0xC */
-    u32 position;  /* N64 +0x10 */
-    u32 context;  /* N64 +0x14 */
+    u8 mode;
+    u32 callback;
+    u32 buffer;
+    u32 samples;
+    u32 position;
+    u32 context;
 };
 
 /* s3d_t: 24 bytes native, 1761 bytes N64 */
 struct s3d_t {
-    Emitter *emitter_list;  /* N64 +0x0 */
-    S3dListener *listeners;  /* N64 +0x4 */
-    u8 group_count;  /* N64 +0x1D0 */
-    u8 start_queue_count;  /* N64 +0x558 */
-    u8 running_entry_count;  /* N64 +0x6E0 */
+    Emitter *emitter_list;
+    S3dListener *listeners;
+    u8 group_count;
+    u8 start_queue_count;
+    u8 running_entry_count;
 };
 
 /* S3dGroup: 24 bytes native, 12 bytes N64 */
 struct S3dGroup {
-    u32 identifier;  /* N64 +0x0 */
-    S3dWaitingNode *large;  /* N64 +0x4 */
-    S3dRunningNode *active;  /* N64 +0x8 */
+    u32 identifier;
+    S3dWaitingNode *large;
+    S3dRunningNode *active;
 };
 
 /* S3dWaitingNode: 40 bytes native, 28 bytes N64 */
 struct S3dWaitingNode {
-    S3dWaitingNode *next;  /* N64 +0x0 */
-    f32 distance;  /* N64 +0x4 */
-    f32 first;  /* N64 +0x8 */
-    f32 second;  /* N64 +0xC */
-    f32 third;  /* N64 +0x10 */
-    f32 fourth;  /* N64 +0x14 */
-    Emitter *object;  /* N64 +0x18 */
+    S3dWaitingNode *next;
+    f32 distance;
+    f32 first;
+    f32 second;
+    f32 third;
+    f32 fourth;
+    Emitter *object;
 };
 
 /* S3dRunningNode: 24 bytes native, 12 bytes N64 */
 struct S3dRunningNode {
-    S3dRunningNode *next;  /* N64 +0x0 */
-    f32 distance;  /* N64 +0x4 */
-    Emitter *object;  /* N64 +0x8 */
+    S3dRunningNode *next;
+    f32 distance;
+    Emitter *object;
 };
 
 /* voice_channel_head_t: 1 bytes native, 1 bytes N64 */
 struct voice_channel_head_t {
-    u8 voice_index;  /* N64 +0x0 */
+    u8 voice_index;
 };
 
 /* VoiceLevelLink: 4 bytes native, 4 bytes N64 */
 struct VoiceLevelLink {
-    u16 next;  /* N64 +0x0 */
-    u16 previous;  /* N64 +0x2 */
+    u16 next;
+    u16 previous;
 };
 
 /* voice_group_list_t: 2 bytes native, 2 bytes N64 */
 struct voice_group_list_t {
-    u16 head;  /* N64 +0x0 */
+    u16 head;
 };
 
 /* vid_list_t: 24 bytes native, 524 bytes N64 */
 struct vid_list_t {
-    u32 next_id;  /* N64 +0x0 */
-    VidNode *head;  /* N64 +0x204 */
-    VidNode *free_nodes;  /* N64 +0x208 */
+    u32 next_id;
+    VidNode *head;
+    VidNode *free_nodes;
 };
 
 /* midi_ctrl_block_t: 1 bytes native, 134 bytes N64 */
 struct midi_ctrl_block_t {
-    u8 ctrl;  /* N64 +0x0 */
+    u8 ctrl;
 };
 
 /* last_started_t: 1 bytes native, 1 bytes N64 */
 struct last_started_t {
-    u8 voice_index;  /* N64 +0x0 */
+    u8 voice_index;
 };
 
 /* SampleInfo: 28 bytes native, 25 bytes N64 */
 struct SampleInfo {
-    u32 frequency;  /* N64 +0x0 */
-    u32 data;  /* N64 +0x4 */
-    u32 offset;  /* N64 +0x8 */
-    u32 length;  /* N64 +0xC */
-    u32 loopstart;  /* N64 +0x10 */
-    u32 looplength;  /* N64 +0x14 */
-    u8 format;  /* N64 +0x18 */
+    u32 frequency;
+    u32 data;
+    u32 offset;
+    u32 length;
+    u32 loopstart;
+    u32 looplength;
+    u8 format;
 };
 
 /* audio_stream_slots_t: 36 bytes native, 4648 bytes N64 */
 struct audio_stream_slots_t {
-    u16 read_count;  /* N64 +0x11A0 */
-    s8 state;  /* N64 +0x11DD */
-    u8 busy;  /* N64 +0x1200 */
-    u8 _pad_0x1201[0x3];  /* N64 +0x1201 */
-    u8 option;  /* N64 +0x1204 */
-    u32 rate;  /* N64 +0x1208 */
-    s32 handle;  /* N64 +0x120C */
-    u32 buffer;  /* N64 +0x1210 */
-    u32 buffer_count;  /* N64 +0x1214 */
-    u8 request_state;  /* N64 +0x1218 */
-    u8 mode;  /* N64 +0x1219 */
-    u32 processed;  /* N64 +0x121C */
-    u8 _pad_0x1220[0x4];  /* N64 +0x1220 */
+    u16 read_count;
+    s8 state;
+    u8 busy;
+    u8 _pad_0x1201[0x3];
+    u8 option;
+    u32 rate;
+    s32 handle;
+    u32 buffer;
+    u32 buffer_count;
+    u8 request_state;
+    u8 mode;
+    u32 processed;
+    u8 _pad_0x1220[0x4];
 };
 
 /* sfx_enable_t: 1 bytes native, 5 bytes N64 */
 struct sfx_enable_t {
-    s8 enabled;  /* N64 +0x0 */
+    s8 enabled;
 };
 
 /* snd_manager_t: 2 bytes native, 73 bytes N64 */
 struct snd_manager_t {
-    s8 running;  /* N64 +0x0 */
-    s8 voices_running;  /* N64 +0x48 */
+    s8 running;
+    s8 voices_running;
 };
 
 /* snd_manager_request_t: 4 bytes native, 4 bytes N64 */
 struct snd_manager_request_t {
-    s32 voice_limit;  /* N64 +0x0 */
+    s32 voice_limit;
 };
 
 /* snd_sources_t: 16 bytes native, 36 bytes N64 */
 struct snd_sources_t {
-    SndNode *table;  /* N64 +0x0 */
-    s32 capacity;  /* N64 +0x20 */
+    SndNode *table;
+    s32 capacity;
 };
 
 /* snd_priority_tree_t: 8 bytes native, 5280 bytes N64 */
 struct snd_priority_tree_t {
-    SndPriorityNode *nodes;  /* N64 +0x0 */
+    SndPriorityNode *nodes;
 };
 
 /* snd_cmds_t: 8 bytes native, 8 bytes N64 */
 struct snd_cmds_t {
-    s32 start_count;  /* N64 +0x0 */
-    s32 stop_count;  /* N64 +0x4 */
+    s32 start_count;
+    s32 stop_count;
 };
 
 /* snd_serials_t: 8 bytes native, 8 bytes N64 */
 struct snd_serials_t {
-    u32 source_serial;  /* N64 +0x0 */
-    u32 event_serial;  /* N64 +0x4 */
+    u32 source_serial;
+    u32 event_serial;
 };
 
 /* snd_handle_t: 8 bytes native, 16 bytes N64 */
 struct snd_handle_t {
-    s32 serial_shift;  /* N64 +0x0 */
-    s32 index_mask;  /* N64 +0xC */
+    s32 serial_shift;
+    s32 index_mask;
 };
 
 /* snd_buffers_t: 24 bytes native, 20 bytes N64 */
 struct snd_buffers_t {
-    ListenerNode *listener;  /* N64 +0x0 */
-    VoiceEntity *voice_manager;  /* N64 +0x4 */
-    s32 listener_count;  /* N64 +0xC */
-    s32 voice_manager_count;  /* N64 +0x10 */
+    ListenerNode *listener;
+    VoiceEntity *voice_manager;
+    s32 listener_count;
+    s32 voice_manager_count;
 };
 
 /* events_t: 8 bytes native, 4 bytes N64 */
 struct events_t {
-    EventNode *pool;  /* N64 +0x0 */
+    EventNode *pool;
 };
 
 /* snd_stats_t: 12 bytes native, 12 bytes N64 */
 struct snd_stats_t {
-    s32 playing_count;  /* N64 +0x0 */
-    s32 waiting_state1_count;  /* N64 +0x4 */
-    s32 waiting_other_count;  /* N64 +0x8 */
+    s32 playing_count;
+    s32 waiting_state1_count;
+    s32 waiting_other_count;
 };
 
 /* snd_voices_t: 8 bytes native, 4 bytes N64 */
 struct snd_voices_t {
-    VoiceSlot *table;  /* N64 +0x0 */
+    VoiceSlot *table;
 };
 
 /* snd_voice_slot_count_t: 4 bytes native, 4 bytes N64 */
 struct snd_voice_slot_count_t {
-    s32 count;  /* N64 +0x0 */
+    s32 count;
 };
 
 /* audio_options_res_names_t: 4 bytes native, 4 bytes N64 */
 struct audio_options_res_names_t {
-    u32 name;  /* N64 +0x0 */
+    u32 name;
 };
 
 /* audio_options_rows_t: 4 bytes native, 64 bytes N64 */
 struct audio_options_rows_t {
-    s32 res_name_index;  /* N64 +0x0 */
+    s32 res_name_index;
 };
 
 /* AudioOptionsRowData: 56 bytes native, 64 bytes N64 */
 struct AudioOptionsRowData {
-    s32 handle;  /* N64 +0x4 */
-    f32 ang;  /* N64 +0x8 */
-    f32 mat[9];  /* N64 +0xC */
-    f32 anchor_pos[3];  /* N64 +0x30 */
+    s32 handle;
+    f32 ang;
+    f32 mat[9];
+    f32 anchor_pos[3];
 };
 
 /* audio_options_records_t: 20 bytes native, 64 bytes N64 */
 struct audio_options_records_t {
-    s32 handle;  /* N64 +0x104 */
-    f32 angle;  /* N64 +0x108 */
-    f32 x;  /* N64 +0x130 */
-    f32 y;  /* N64 +0x134 */
-    f32 z;  /* N64 +0x138 */
+    s32 handle;
+    f32 angle;
+    f32 x;
+    f32 y;
+    f32 z;
 };
 
 /* audio_options_t: 184 bytes native, 422 bytes N64 */
 struct audio_options_t {
-    s16 rows_8_node;  /* N64 +0x0 */
-    f32 selector_angle;  /* N64 +0x2 */
-    f32 selector_mat[9];  /* N64 +0x6 */
-    f32 selector_x;  /* N64 +0x2A */
-    f32 selector_y;  /* N64 +0x2E */
-    f32 selector_z;  /* N64 +0x32 */
-    s16 rows_9_node;  /* N64 +0x40 */
-    f32 rows_9_pos_pos[3];  /* N64 +0x6A */
-    f32 rows_10_pos_pos[3];  /* N64 +0xAA */
-    s16 rows_11_node;  /* N64 +0xC0 */
-    f32 rows_11_pos_pos[3];  /* N64 +0xEA */
-    s32 rows_built;  /* N64 +0xFA */
-    s32 snap;  /* N64 +0xFE */
-    f32 speed_scale;  /* N64 +0x102 */
-    s8 open;  /* N64 +0x172 */
-    Blit *blit;  /* N64 +0x176 */
-    s8 boxes_created;  /* N64 +0x17A */
-    s32 selected_row;  /* N64 +0x17E */
-    s32 leave_state;  /* N64 +0x182 */
-    s32 song;  /* N64 +0x186 */
-    s32 current_song;  /* N64 +0x18A */
-    UiBox *title_box;  /* N64 +0x18E */
-    s8 controller_flag;  /* N64 +0x192 */
-    s32 layout_x;  /* N64 +0x196 */
-    s32 layout_width;  /* N64 +0x19A */
-    s32 layout_height;  /* N64 +0x19E */
-    s32 layout_value_x;  /* N64 +0x1A2 */
+    s16 rows_8_node;
+    f32 selector_angle;
+    f32 selector_mat[9];
+    f32 selector_x;
+    f32 selector_y;
+    f32 selector_z;
+    s16 rows_9_node;
+    f32 rows_9_pos_pos[3];
+    f32 rows_10_pos_pos[3];
+    s16 rows_11_node;
+    f32 rows_11_pos_pos[3];
+    s32 rows_built;
+    s32 snap;
+    f32 speed_scale;
+    s8 open;
+    Blit *blit;
+    s8 boxes_created;
+    s32 selected_row;
+    s32 leave_state;
+    s32 song;
+    s32 current_song;
+    UiBox *title_box;
+    s8 controller_flag;
+    s32 layout_x;
+    s32 layout_width;
+    s32 layout_height;
+    s32 layout_value_x;
 };
 
 /* finish_cam_t: 4 bytes native, 4 bytes N64 */
 struct finish_cam_t {
-    f32 circle_clock;  /* N64 +0x0 */
+    f32 circle_clock;
 };
 
 /* finished_t: 1 bytes native, 1 bytes N64 */
 struct finished_t {
-    s8 controller;  /* N64 +0x0 */
+    s8 controller;
 };
 
 /* cam_y_damp_misc_t: 20 bytes native, 20 bytes N64 */
 struct cam_y_damp_misc_t {
-    f32 acc_elasticity2;  /* N64 +0x0 */
-    f32 last_clock[4];  /* N64 +0x4 */
+    f32 acc_elasticity2;
+    f32 last_clock[4];
 };
 
 /* last_cam_change_t: 4 bytes native, 4 bytes N64 */
 struct last_cam_change_t {
-    f32 clock;  /* N64 +0x0 */
+    f32 clock;
 };
 
 /* cam_hold_t: 4 bytes native, 4 bytes N64 */
 struct cam_hold_t {
-    f32 time;  /* N64 +0x0 */
+    f32 time;
 };
 
 /* car_type_brake_gain_scale_t: 4 bytes native, 4 bytes N64 */
 struct car_type_brake_gain_scale_t {
-    f32 scale;  /* N64 +0x0 */
+    f32 scale;
 };
 
 /* car_type_base_mass_t: 4 bytes native, 4 bytes N64 */
 struct car_type_base_mass_t {
-    f32 mass;  /* N64 +0x0 */
+    f32 mass;
 };
 
 /* car_type_spring_base_t: 4 bytes native, 4 bytes N64 */
 struct car_type_spring_base_t {
-    f32 rate;  /* N64 +0x0 */
+    f32 rate;
 };
 
 /* car_type_damping_base_t: 4 bytes native, 4 bytes N64 */
 struct car_type_damping_base_t {
-    f32 rate;  /* N64 +0x0 */
+    f32 rate;
 };
 
 /* car_colour_t: 65 bytes native, 65 bytes N64 */
 struct car_colour_t {
-    s8 defaults[13];  /* N64 +0x0 */
-    s8 current[52];  /* N64 +0xD */
+    s8 defaults[13];
+    s8 current[52];
 };
 
 /* gear_ratio_t: 4 bytes native, 24 bytes N64 */
 struct gear_ratio_t {
-    f32 ratio;  /* N64 +0x4 */
+    f32 ratio;
 };
 
 /* car_trans_t: 65 bytes native, 65 bytes N64 */
 struct car_trans_t {
-    s8 defaults[13];  /* N64 +0x0 */
-    s8 current[52];  /* N64 +0xD */
+    s8 defaults[13];
+    s8 current[52];
 };
 
 /* car_engine_t: 65 bytes native, 65 bytes N64 */
 struct car_engine_t {
-    s8 defaults[13];  /* N64 +0x0 */
-    s8 current[52];  /* N64 +0xD */
+    s8 defaults[13];
+    s8 current[52];
 };
 
 /* engine_torque_scale_t: 4 bytes native, 16 bytes N64 */
 struct engine_torque_scale_t {
-    f32 scale;  /* N64 +0x0 */
+    f32 scale;
 };
 
 /* car_tire_t: 65 bytes native, 65 bytes N64 */
 struct car_tire_t {
-    s8 defaults[13];  /* N64 +0x0 */
-    s8 current[52];  /* N64 +0xD */
+    s8 defaults[13];
+    s8 current[52];
 };
 
 /* antispin_gain_t: 4 bytes native, 16 bytes N64 */
 struct antispin_gain_t {
-    f32 gain;  /* N64 +0x0 */
+    f32 gain;
 };
 
 /* car_frame_t: 65 bytes native, 65 bytes N64 */
 struct car_frame_t {
-    s8 defaults[13];  /* N64 +0x0 */
-    s8 current[52];  /* N64 +0xD */
+    s8 defaults[13];
+    s8 current[52];
 };
 
 /* mass_part_value_t: 4 bytes native, 4 bytes N64 */
 struct mass_part_value_t {
-    f32 value;  /* N64 +0x0 */
+    f32 value;
 };
 
 /* car_part4_t: 2 bytes native, 14 bytes N64 */
 struct car_part4_t {
-    s8 default_0_;  /* N64 +0x0 */
-    s8 current;  /* N64 +0xD */
+    s8 default_0_;
+    s8 current;
 };
 
 /* car_wheel_scale_front_t: 4 bytes native, 4 bytes N64 */
 struct car_wheel_scale_front_t {
-    f32 default_0_;  /* N64 +0x0 */
+    f32 default_0_;
 };
 
 /* car_wheel_scale_rear_t: 4 bytes native, 4 bytes N64 */
 struct car_wheel_scale_rear_t {
-    f32 default_0_;  /* N64 +0x0 */
+    f32 default_0_;
 };
 
 /* car_type_drive_flags_t: 1 bytes native, 1 bytes N64 */
 struct car_type_drive_flags_t {
-    s8 flags;  /* N64 +0x0 */
+    s8 flags;
 };
 
 /* body_force_curve_t: 8 bytes native, 4 bytes N64 */
 struct body_force_curve_t {
-    BodyCurve *curve;  /* N64 +0x0 */
+    BodyCurve *curve;
 };
 
 /* car_type_body_class_t: 1 bytes native, 1 bytes N64 */
 struct car_type_body_class_t {
-    s8 class;  /* N64 +0x0 */
+    s8 class;
 };
 
 /* car_part8_t: 1 bytes native, 1 bytes N64 */
 struct car_part8_t {
-    s8 current;  /* N64 +0x0 */
+    s8 current;
 };
 
 /* car_part9_t: 14 bytes native, 14 bytes N64 */
 struct car_part9_t {
-    s8 defaults[13];  /* N64 +0x0 */
-    s8 current;  /* N64 +0xD */
+    s8 defaults[13];
+    s8 current;
 };
 
 /* car_model_type_t: 1 bytes native, 1 bytes N64 */
 struct car_model_type_t {
-    s8 type;  /* N64 +0x0 */
+    s8 type;
 };
 
 /* tune_table_t: 4 bytes native, 44 bytes N64 */
 struct tune_table_t {
-    f32 mass_factor;  /* N64 +0x0 */
+    f32 mass_factor;
 };
 
 /* circuit_mode_t: 4 bytes native, 4 bytes N64 */
 struct circuit_mode_t {
-    s32 track_count;  /* N64 +0x0 */
+    s32 track_count;
 };
 
 /* circuit_fog_roll_max_t: 2 bytes native, 4 bytes N64 */
 struct circuit_fog_roll_max_t {
-    u16 lo;  /* N64 +0x2 */
+    u16 lo;
 };
 
 /* circuit_wind_roll_max_t: 2 bytes native, 4 bytes N64 */
 struct circuit_wind_roll_max_t {
-    u16 lo;  /* N64 +0x2 */
+    u16 lo;
 };
 
 /* ctrl_button_table_t: 4 bytes native, 4 bytes N64 */
 struct ctrl_button_table_t {
-    u32 binding;  /* N64 +0x0 */
+    u32 binding;
 };
 
 /* mainui_t: 12 bytes native, 16 bytes N64 */
 struct mainui_t {
-    f32 layout_y0;  /* N64 +0x0 */
-    f32 layout_z;  /* N64 +0x4 */
-    f32 layout_depth;  /* N64 +0xC */
+    f32 layout_y0;
+    f32 layout_z;
+    f32 layout_depth;
 };
 
 /* countdown_corners_t: 8 bytes native, 12 bytes N64 */
 struct countdown_corners_t {
-    u8 _pad_0x0[0x1];  /* N64 +0x0 */
-    f32 z;  /* N64 +0x8 */
+    u8 _pad_0x0[0x1];
+    f32 z;
 };
 
 /* c_identity_t: 4 bytes native, 224 bytes N64 */
 struct c_identity_t {
-    f32 slot_vj_slot;  /* N64 +0x0 */
+    f32 slot_vj_slot;
 };
 
 /* const_f32_0_t: 4 bytes native, 224 bytes N64 */
 struct const_f32_0_t {
-    f32 slot_vj_slot;  /* N64 +0x0 */
+    f32 slot_vj_slot;
 };
 
 /* const_f32_1_t: 4 bytes native, 224 bytes N64 */
 struct const_f32_1_t {
-    f32 slot_vj_slot;  /* N64 +0x0 */
+    f32 slot_vj_slot;
 };
 
 /* default_view_up_x_t: 4 bytes native, 224 bytes N64 */
 struct default_view_up_x_t {
-    f32 slot_vj_slot;  /* N64 +0x0 */
+    f32 slot_vj_slot;
 };
 
 /* default_view_up_y_t: 4 bytes native, 224 bytes N64 */
 struct default_view_up_y_t {
-    f32 slot_vj_slot;  /* N64 +0x0 */
+    f32 slot_vj_slot;
 };
 
 /* default_view_pos_t: 12 bytes native, 12 bytes N64 */
 struct default_view_pos_t {
-    f32 x;  /* N64 +0x0 */
-    f32 y;  /* N64 +0x4 */
-    f32 z;  /* N64 +0x8 */
+    f32 x;
+    f32 y;
+    f32 z;
 };
 
 /* math_t: 12 bytes native, 12 bytes N64 */
 struct math_t {
-    f32 default_dir[3];  /* N64 +0x0 */
+    f32 default_dir[3];
 };
 
 /* FogColor: 3 bytes native, 3 bytes N64 */
 struct FogColor {
-    u8 r;  /* N64 +0x0 */
-    u8 g;  /* N64 +0x1 */
-    u8 b;  /* N64 +0x2 */
+    u8 r;
+    u8 g;
+    u8 b;
 };
 
 /* battle_state_t: 58 bytes native, 61 bytes N64 */
 struct battle_state_t {
-    s8 match_point_sfx_played;  /* N64 +0x0 */
-    FogColor fog[19];  /* N64 +0x4 */
+    s8 match_point_sfx_played;
+    FogColor fog[19];
 };
 
 /* TextDefaults: 12 bytes native, 144 bytes N64 */
 struct TextDefaults {
-    u32 menu_shadow_a;  /* N64 +0x0 */
-    u32 menu_shadow_b;  /* N64 +0x4 */
-    f32 fade_amount;  /* N64 +0x8C */
+    u32 menu_shadow_a;
+    u32 menu_shadow_b;
+    f32 fade_amount;
 };
 
 /* text_shadow_t: 8 bytes native, 8 bytes N64 */
 struct text_shadow_t {
-    u32 shadow_color_a;  /* N64 +0x0 */
-    u32 shadow_color_b;  /* N64 +0x4 */
+    u32 shadow_color_a;
+    u32 shadow_color_b;
 };
 
 /* text_t: 600 bytes native, 1569 bytes N64 */
 struct text_t {
-    s32 font_slot;  /* N64 +0x0 */
-    s32 tex_slot;  /* N64 +0x24 */
-    NlFontMetrics *bank;  /* N64 +0x70 */
-    NlFontGlyph *glyphs;  /* N64 +0x80 */
-    NlTexture *page_tex[4];  /* N64 +0xA0 */
-    s16 char_to_glyph[256];  /* N64 +0xF8 */
-    s32 tex_fmt;  /* N64 +0x388 */
-    s32 tex_siz;  /* N64 +0x3A8 */
-    union { u32 color; struct { u8 color_a; u8 color_b; u8 color_g; }; };  /* N64 +0x3C8 */
-    s8 line_gap;  /* N64 +0x3E0 */
-    u8 char_gap;  /* N64 +0x3F0 */
-    u32 flags;  /* N64 +0x408 */
-    s16 x;  /* N64 +0x612 */
-    s16 y;  /* N64 +0x61E */
-    s8 font;  /* N64 +0x620 */
+    s32 font_slot;
+    s32 tex_slot;
+    NlFontMetrics *bank;
+    NlFontGlyph *glyphs;
+    NlTexture *page_tex[4];
+    s16 char_to_glyph[256];
+    s32 tex_fmt;
+    s32 tex_siz;
+    union { u32 color; struct { u8 color_a; u8 color_b; u8 color_g; }; };
+    s8 line_gap;
+    u8 char_gap;
+    u32 flags;
+    s16 x;
+    s16 y;
+    s8 font;
 };
 
 /* results_menu_state_t: 16 bytes native, 6280 bytes N64 */
 struct results_menu_state_t {
-    s8 shown;  /* N64 +0x0 */
-    Blit *handle;  /* N64 +0x4 */
+    s8 shown;
+    Blit *handle;
 };
 
 /* results_menu_t: 8 bytes native, 2420 bytes N64 */
 struct results_menu_t {
-    s32 mode;  /* N64 +0x0 */
-    s32 selected;  /* N64 +0x970 */
+    s32 mode;
+    s32 selected;
 };
 
 /* text_depth_t: 4 bytes native, 8 bytes N64 */
 struct text_depth_t {
-    f32 depth;  /* N64 +0x0 */
+    f32 depth;
 };
 
 /* CurvePoint: 8 bytes native, 8 bytes N64 */
 struct CurvePoint {
-    f32 x;  /* N64 +0x0 */
-    f32 y;  /* N64 +0x4 */
+    f32 x;
+    f32 y;
 };
 
 /* frame_callbacks_t: 1 bytes native, 1 bytes N64 */
 struct frame_callbacks_t {
-    s8 initialized;  /* N64 +0x0 */
+    s8 initialized;
 };
 
 /* results_t: 2 bytes native, 45 bytes N64 */
 struct results_t {
-    u8 started;  /* N64 +0x0 */
-    s8 record_kind;  /* N64 +0x2C */
+    u8 started;
+    s8 record_kind;
 };
 
 /* results_records_t: 2 bytes native, 2 bytes N64 */
 struct results_records_t {
-    s16 records_group;  /* N64 +0x0 */
+    s16 records_group;
 };
 
 /* circuit_code_t: 1 bytes native, 1 bytes N64 */
 struct circuit_code_t {
-    s8 circuit_code_ready;  /* N64 +0x0 */
+    s8 circuit_code_ready;
 };
 
 /* results_sound_box_t: 8 bytes native, 4 bytes N64 */
 struct results_sound_box_t {
-    UiBox *sound_handles;  /* N64 +0x0 */
+    UiBox *sound_handles;
 };
 
 /* unlocks_t: 1 bytes native, 12 bytes N64 */
 struct unlocks_t {
-    s8 all_unlocked;  /* N64 +0x0 */
+    s8 all_unlocked;
 };
 
 /* hint_texts_t: 88 bytes native, 44 bytes N64 */
 struct hint_texts_t {
-    void *strs[11];  /* N64 +0x0 */
+    void *strs[11];
 };
 
 /* speedo_pos_t: 8 bytes native, 32 bytes N64 */
 struct speedo_pos_t {
-    u8 _pad_0x0[0x8];  /* N64 +0x0 */
+    u8 _pad_0x0[0x8];
 };
 
 /* clock_pos_t: 8 bytes native, 8 bytes N64 */
 struct clock_pos_t {
-    s32 x;  /* N64 +0x0 */
-    u8 _pad_0x4[0x4];  /* N64 +0x4 */
+    s32 x;
+    u8 _pad_0x4[0x4];
 };
 
 /* s32_pair_table_t: 4 bytes native, 32 bytes N64 */
 struct s32_pair_table_t {
-    s32 x_vj_x;  /* N64 +0x0 */
+    s32 x_vj_x;
 };
 
 /* map_pos_t: 8 bytes native, 8 bytes N64 */
 struct map_pos_t {
-    s32 x;  /* N64 +0x0 */
-    u8 _pad_0x4[0x4];  /* N64 +0x4 */
+    s32 x;
+    u8 _pad_0x4[0x4];
 };
 
 /* finish_panel_colors_t: 8 bytes native, 8 bytes N64 */
 struct finish_panel_colors_t {
-    f32 color_a;  /* N64 +0x0 */
-    s32 color_b;  /* N64 +0x4 */
+    f32 color_a;
+    s32 color_b;
 };
 
 /* place_counter_color_t: 3 bytes native, 4 bytes N64 */
 struct place_counter_color_t {
-    u8 r;  /* N64 +0x0 */
-    u8 g;  /* N64 +0x1 */
-    u8 b;  /* N64 +0x2 */
+    u8 r;
+    u8 g;
+    u8 b;
 };
 
 /* hud_word_table_t: 8 bytes native, 8 bytes N64 */
 struct hud_word_table_t {
-    s32 first_word;  /* N64 +0x0 */
-    s32 second;  /* N64 +0x4 */
+    s32 first_word;
+    s32 second;
 };
 
 /* model_tabs_t: 16 bytes native, 8 bytes N64 */
 struct model_tabs_t {
-    NlModel *ptr;  /* N64 +0x0 */
-    s32 count;  /* N64 +0x4 */
+    NlModel *ptr;
+    s32 count;
 };
 
 /* cheats_t: 36 bytes native, 42 bytes N64 */
 struct cheats_t {
-    s16 tail_lock_value;  /* N64 +0x0 */
-    s16 cone_mines_value;  /* N64 +0x2 */
-    s16 car_mines_value;  /* N64 +0x4 */
-    s16 track_orientation_value;  /* N64 +0x6 */
-    s16 auto_abort_value;  /* N64 +0x8 */
-    s16 super_speed_value;  /* N64 +0xA */
-    s16 invincible_value;  /* N64 +0xC */
-    s16 invisible_car_value;  /* N64 +0xE */
-    s16 invisible_track_value;  /* N64 +0x10 */
-    s16 brakes_value;  /* N64 +0x12 */
-    s16 super_tires_value;  /* N64 +0x14 */
-    s16 mass_value;  /* N64 +0x16 */
-    s16 suicide_mode_value;  /* N64 +0x18 */
-    s16 battle_paint_shop_value;  /* N64 +0x1A */
-    s16 resurrect_in_place_value;  /* N64 +0x22 */
-    s16 frame_scale_value;  /* N64 +0x24 */
-    s16 tire_scaling_value;  /* N64 +0x26 */
-    s16 fog_color_value;  /* N64 +0x28 */
+    s16 tail_lock_value;
+    s16 cone_mines_value;
+    s16 car_mines_value;
+    s16 track_orientation_value;
+    s16 auto_abort_value;
+    s16 super_speed_value;
+    s16 invincible_value;
+    s16 invisible_car_value;
+    s16 invisible_track_value;
+    s16 brakes_value;
+    s16 super_tires_value;
+    s16 mass_value;
+    s16 suicide_mode_value;
+    s16 battle_paint_shop_value;
+    s16 resurrect_in_place_value;
+    s16 frame_scale_value;
+    s16 tire_scaling_value;
+    s16 fog_color_value;
 };
 
 /* cheat_mines_abort_t: 3 bytes native, 1285 bytes N64 */
 struct cheat_mines_abort_t {
-    s8 cone_mines;  /* N64 +0x0 */
-    s8 car_mines;  /* N64 +0x1 */
-    s8 auto_abort;  /* N64 +0x504 */
+    s8 cone_mines;
+    s8 car_mines;
+    s8 auto_abort;
 };
 
 /* cheat_super_speed_t: 1 bytes native, 1 bytes N64 */
 struct cheat_super_speed_t {
-    s8 super_speed;  /* N64 +0x0 */
+    s8 super_speed;
 };
 
 /* cheat_mass_t: 1 bytes native, 1 bytes N64 */
 struct cheat_mass_t {
-    s8 mass;  /* N64 +0x0 */
+    s8 mass;
 };
 
 /* OptionsNode: 64 bytes native, 64 bytes N64 */
 struct OptionsNode {
-    s32 kind;  /* N64 +0x0 */
-    s32 handle;  /* N64 +0x4 */
-    f32 ang;  /* N64 +0x8 */
-    f32 mat[9];  /* N64 +0xC */
-    f32 pos[3];  /* N64 +0x30 */
-    u8 alpha;  /* N64 +0x3C */
+    s32 kind;
+    s32 handle;
+    f32 ang;
+    f32 mat[9];
+    f32 pos[3];
+    u8 alpha;
 };
 
 /* options_menu_t: 40 bytes native, 157 bytes N64 */
 struct options_menu_t {
-    s32 list_mode;  /* N64 +0x0 */
-    s32 snap;  /* N64 +0x4 */
-    s8 built;  /* N64 +0x88 */
-    Blit *blit;  /* N64 +0x8C */
-    UiBox *title_box;  /* N64 +0x98 */
-    s8 controller_removed;  /* N64 +0x9C */
+    s32 list_mode;
+    s32 snap;
+    s8 built;
+    Blit *blit;
+    UiBox *title_box;
+    s8 controller_removed;
 };
 
 /* options_list_t: 6 bytes native, 544 bytes N64 */
 struct options_list_t {
-    s16 visible_rows;  /* N64 +0x0 */
-    s16 row_count;  /* N64 +0x218 */
-    s16 scroll;  /* N64 +0x21E */
+    s16 visible_rows;
+    s16 row_count;
+    s16 scroll;
 };
 
 /* options_row_motion_t: 4 bytes native, 4 bytes N64 */
 struct options_row_motion_t {
-    f32 row_speed;  /* N64 +0x0 */
+    f32 row_speed;
 };
 
 /* options_menu_rows_t: 4 bytes native, 4 bytes N64 */
 struct options_menu_rows_t {
-    s32 enabled;  /* N64 +0x0 */
+    s32 enabled;
 };
 
 /* UiBox: 56 bytes native, 32 bytes N64 */
 struct UiBox {
-    s8 active;  /* N64 +0x0 */
-    u8 own;  /* N64 +0x1 */
-    u8 text_a[4];  /* N64 +0x2 */
-    u8 text_b[4];  /* N64 +0x6 */
-    Blit *parts[5];  /* N64 +0xC */
+    s8 active;
+    u8 own;
+    u8 text_a[4];
+    u8 text_b[4];
+    Blit *parts[5];
 };
 
 /* code_symbols_t: 8 bytes native, 4 bytes N64 */
 struct code_symbols_t {
-    u8 *chars;  /* N64 +0x0 */
+    u8 *chars;
 };
 
 /* code_symbols_inverse_t: 1 bytes native, 1 bytes N64 */
 struct code_symbols_inverse_t {
-    u8 index;  /* N64 +0x0 */
+    u8 index;
 };
 
 /* code_bits_t: 12 bytes native, 20 bytes N64 */
 struct code_bits_t {
-    u16 byte_count;  /* N64 +0x0 */
-    u16 data_bits;  /* N64 +0x4 */
-    u16 check_bits;  /* N64 +0x8 */
-    u16 cursor;  /* N64 +0xC */
-    s32 inverse_pending;  /* N64 +0x10 */
+    u16 byte_count;
+    u16 data_bits;
+    u16 check_bits;
+    u16 cursor;
+    s32 inverse_pending;
 };
 
 /* code_bit_buffer_t: 32 bytes native, 32 bytes N64 */
 struct code_bit_buffer_t {
-    u8 data[32];  /* N64 +0x0 */
+    u8 data[32];
 };
 
 /* pause_panel_t: 56 bytes native, 208 bytes N64 */
 struct pause_panel_t {
-    s16 anchor_x;  /* N64 +0x0 */
-    s16 anchor_y;  /* N64 +0x2 */
-    Blit *blit_kind_1;  /* N64 +0xB8 */
-    Blit *blit_shared;  /* N64 +0xBC */
-    Blit *blit_kind_6;  /* N64 +0xC0 */
-    Blit *blit_kind_8;  /* N64 +0xC4 */
-    Blit *blit_kind_7;  /* N64 +0xC8 */
-    UiBox *box;  /* N64 +0xCC */
+    s16 anchor_x;
+    s16 anchor_y;
+    Blit *blit_kind_1;
+    Blit *blit_shared;
+    Blit *blit_kind_6;
+    Blit *blit_kind_8;
+    Blit *blit_kind_7;
+    UiBox *box;
 };
 
 /* seed_t: 4 bytes native, 8 bytes N64 */
 struct seed_t {
-    s32 state;  /* N64 +0x0 */
+    s32 state;
 };
 
 /* name_entry_charset_t: 8 bytes native, 4 bytes N64 */
 struct name_entry_charset_t {
-    u8 *charset;  /* N64 +0x0 */
+    u8 *charset;
 };
 
 /* options_sync_t: 1 bytes native, 1 bytes N64 */
 struct options_sync_t {
-    s8 synced;  /* N64 +0x0 */
+    s8 synced;
 };
 
 /* options_t: 40 bytes native, 41 bytes N64 */
 struct options_t {
-    s8 value;  /* N64 +0x0 */
-    s8 radar_on;  /* N64 +0x1 */
-    s8 clock_on;  /* N64 +0x2 */
-    s8 countdown_clock_on;  /* N64 +0x3 */
-    s8 tach_on;  /* N64 +0x4 */
-    s8 speedo_on;  /* N64 +0x5 */
-    s8 odometer_on;  /* N64 +0x6 */
-    s8 counters_on;  /* N64 +0x7 */
-    s8 shifter_on;  /* N64 +0x8 */
-    s8 metric;  /* N64 +0x9 */
-    s8 player_arrows;  /* N64 +0xA */
-    s8 coin_display;  /* N64 +0xB */
-    s8 music_volume;  /* N64 +0xC */
-    s8 sfx_volume;  /* N64 +0xD */
-    s8 song;  /* N64 +0xE */
-    s8 music_mode;  /* N64 +0xF */
-    s8 language;  /* N64 +0x10 */
-    s8 wrong_way_on;  /* N64 +0x12 */
-    s8 screen_x_offset;  /* N64 +0x13 */
-    s8 screen_y_offset;  /* N64 +0x14 */
-    s8 track_value;  /* N64 +0x15 */
-    s8 extra_cars;  /* N64 +0x16 */
-    s8 ai_difficulty;  /* N64 +0x17 */
-    s8 diff;  /* N64 +0x18 */
-    s8 old_track_flag;  /* N64 +0x19 */
-    s8 catchup;  /* N64 +0x1A */
-    s8 track_variant;  /* N64 +0x1B */
-    s8 mirror_mode;  /* N64 +0x1C */
-    s8 fog_level;  /* N64 +0x1D */
-    s8 wind_level;  /* N64 +0x1E */
-    s8 elimination_rule;  /* N64 +0x1F */
-    s8 stunt_win_type;  /* N64 +0x20 */
-    s8 stunt_toggle;  /* N64 +0x21 */
-    s8 stunt_score_limit;  /* N64 +0x22 */
-    s8 stunt_time_limit_minutes;  /* N64 +0x23 */
-    s8 stunt_count_limit;  /* N64 +0x24 */
-    s8 battle_win_type;  /* N64 +0x25 */
-    s8 battle_kill_limit;  /* N64 +0x26 */
-    s8 battle_time_limit_minutes;  /* N64 +0x27 */
-    s8 battle_penalty_option;  /* N64 +0x28 */
+    s8 value;
+    s8 radar_on;
+    s8 clock_on;
+    s8 countdown_clock_on;
+    s8 tach_on;
+    s8 speedo_on;
+    s8 odometer_on;
+    s8 counters_on;
+    s8 shifter_on;
+    s8 metric;
+    s8 player_arrows;
+    s8 coin_display;
+    s8 music_volume;
+    s8 sfx_volume;
+    s8 song;
+    s8 music_mode;
+    s8 language;
+    s8 wrong_way_on;
+    s8 screen_x_offset;
+    s8 screen_y_offset;
+    s8 track_value;
+    s8 extra_cars;
+    s8 ai_difficulty;
+    s8 diff;
+    s8 old_track_flag;
+    s8 catchup;
+    s8 track_variant;
+    s8 mirror_mode;
+    s8 fog_level;
+    s8 wind_level;
+    s8 elimination_rule;
+    s8 stunt_win_type;
+    s8 stunt_toggle;
+    s8 stunt_score_limit;
+    s8 stunt_time_limit_minutes;
+    s8 stunt_count_limit;
+    s8 battle_win_type;
+    s8 battle_kill_limit;
+    s8 battle_time_limit_minutes;
+    s8 battle_penalty_option;
 };
 
 /* pak_scan_t: 2 bytes native, 5 bytes N64 */
 struct pak_scan_t {
-    s8 wait_frames;  /* N64 +0x0 */
-    s8 port;  /* N64 +0x4 */
+    s8 wait_frames;
+    s8 port;
 };
 
 /* display_t: 4 bytes native, 4 bytes N64 */
 struct display_t {
-    s32 enabled;  /* N64 +0x0 */
+    s32 enabled;
 };
 
 /* fc_edges_t: 1 bytes native, 1 bytes N64 */
 struct fc_edges_t {
-    s8 corner;  /* N64 +0x0 */
+    s8 corner;
 };
 
 /* ObjectModel: 56 bytes native, 48 bytes N64 */
 struct ObjectModel {
-    u8 *name;  /* N64 +0x0 */
-    u8 *file;  /* N64 +0x4 */
-    u32 callback;  /* N64 +0x8 */
-    u32 animation;  /* N64 +0xC */
-    s16 kind;  /* N64 +0x10 */
-    u16 flags;  /* N64 +0x12 */
-    s16 shape;  /* N64 +0x14 */
-    s8 category;  /* N64 +0x16 */
-    s8 element;  /* N64 +0x17 */
-    f32 value;  /* N64 +0x18 */
-    s32 trackA;  /* N64 +0x1C */
-    u32 loop_track;  /* N64 +0x20 */
-    s32 trackB;  /* N64 +0x24 */
-    s32 voice_value;  /* N64 +0x28 */
-    f32 voice_volume;  /* N64 +0x2C */
+    u8 *name;
+    u8 *file;
+    u32 callback;
+    u32 animation;
+    s16 kind;
+    u16 flags;
+    s16 shape;
+    s8 category;
+    s8 element;
+    f32 value;
+    s32 trackA;
+    u32 loop_track;
+    s32 trackB;
+    s32 voice_value;
+    f32 voice_volume;
 };
 
 /* text_colors_t: 4 bytes native, 8 bytes N64 */
 struct text_colors_t {
-    u8 rgba[4];  /* N64 +0x0 */
+    u8 rgba[4];
 };
 
 /* tex_flipbook_table_t: 4 bytes native, 4 bytes N64 */
 struct tex_flipbook_table_t {
-    u32 sequence;  /* N64 +0x0 */
+    u32 sequence;
 };
 
 /* tex_anim_table_t: 4 bytes native, 4 bytes N64 */
 struct tex_anim_table_t {
-    u32 row;  /* N64 +0x0 */
+    u32 row;
 };
 
 /* video_options_records_t: 20 bytes native, 64 bytes N64 */
 struct video_options_records_t {
-    s32 handle;  /* N64 +0x104 */
-    f32 angle;  /* N64 +0x108 */
-    f32 x;  /* N64 +0x130 */
-    f32 y;  /* N64 +0x134 */
-    f32 z;  /* N64 +0x138 */
+    s32 handle;
+    f32 angle;
+    f32 x;
+    f32 y;
+    f32 z;
 };
 
 /* video_options_t: 80 bytes native, 484 bytes N64 */
 struct video_options_t {
-    s32 rows_built;  /* N64 +0xF8 */
-    s32 snap_rows;  /* N64 +0xFC */
-    f32 speed_scale;  /* N64 +0x100 */
-    s8 open;  /* N64 +0x194 */
-    Blit *multiblit;  /* N64 +0x198 */
-    s32 leave_code;  /* N64 +0x1A0 */
-    s32 selected_row;  /* N64 +0x1A8 */
-    s32 y_offset;  /* N64 +0x1B0 */
-    s32 x_offset;  /* N64 +0x1B4 */
-    s8 countdown_box_on;  /* N64 +0x1B8 */
-    s8 confirm_box_on_flags[2];  /* N64 +0x1BB */
-    s8 swap_rows;  /* N64 +0x1C0 */
-    UiBox *title_box;  /* N64 +0x1CC */
-    s8 controller_flag;  /* N64 +0x1D0 */
-    s32 name_box_x;  /* N64 +0x1D4 */
-    u32 name_box_width;  /* N64 +0x1D8 */
-    u32 name_box_height;  /* N64 +0x1DC */
-    u32 name_box_label_x;  /* N64 +0x1E0 */
+    s32 rows_built;
+    s32 snap_rows;
+    f32 speed_scale;
+    s8 open;
+    Blit *multiblit;
+    s32 leave_code;
+    s32 selected_row;
+    s32 y_offset;
+    s32 x_offset;
+    s8 countdown_box_on;
+    s8 confirm_box_on_flags[2];
+    s8 swap_rows;
+    UiBox *title_box;
+    s8 controller_flag;
+    s32 name_box_x;
+    u32 name_box_width;
+    u32 name_box_height;
+    u32 name_box_label_x;
 };
 
 /* video_selector_t: 4 bytes native, 4 bytes N64 */
 struct video_selector_t {
-    f32 selector_step;  /* N64 +0x0 */
+    f32 selector_step;
 };
 
 /* video_options_slot_active_t: 1 bytes native, 1 bytes N64 */
 struct video_options_slot_active_t {
-    s8 active;  /* N64 +0x0 */
+    s8 active;
 };
 
 /* corner_t: 8 bytes native, 12 bytes N64 */
 struct corner_t {
-    u8 _pad_0x0[0x8];  /* N64 +0x0 */
+    u8 _pad_0x0[0x8];
 };
 
 /* track_car_body_colors_t: 8 bytes native, 8 bytes N64 */
 struct track_car_body_colors_t {
-    u32 first;  /* N64 +0x0 */
-    u32 second;  /* N64 +0x4 */
+    u32 first;
+    u32 second;
 };
 
 /* car_default_color_t: 4 bytes native, 4 bytes N64 */
 struct car_default_color_t {
-    u32 rgba;  /* N64 +0x0 */
+    u32 rgba;
 };
 
 /* car_trail_offset_t: 8 bytes native, 12 bytes N64 */
 struct car_trail_offset_t {
-    f32 offset_x;  /* N64 +0x0 */
-    f32 offset_y;  /* N64 +0x4 */
+    f32 offset_x;
+    f32 offset_y;
 };
 
 /* SlotQuadColor: 4 bytes native, 4 bytes N64 */
 struct SlotQuadColor {
-    u8 r;  /* N64 +0x0 */
-    u8 g;  /* N64 +0x1 */
-    u8 b;  /* N64 +0x2 */
-    u8 a;  /* N64 +0x3 */
+    u8 r;
+    u8 g;
+    u8 b;
+    u8 a;
 };
 
 /* configuration_table_t: 8 bytes native, 8 bytes N64 */
 struct configuration_table_t {
-    u16 good_length;  /* N64 +0x0 */
-    u16 max_lazy;  /* N64 +0x2 */
-    u16 nice_length;  /* N64 +0x4 */
-    u16 max_chain;  /* N64 +0x6 */
+    u16 good_length;
+    u16 max_lazy;
+    u16 nice_length;
+    u16 max_chain;
 };
 
 /* zlib_bl_order_t: 1 bytes native, 1 bytes N64 */
 struct zlib_bl_order_t {
-    u8 code_length_index;  /* N64 +0x0 */
+    u8 code_length_index;
 };
 
 /* viewport_t: 2 bytes native, 2 bytes N64 */
 struct viewport_t {
-    s16 scale_x;  /* N64 +0x0 */
+    s16 scale_x;
 };
 
 /* music_t: 4 bytes native, 1516 bytes N64 */
 struct music_t {
-    s32 song_handle;  /* N64 +0x0 */
+    s32 song_handle;
 };
 
 /* audio_t: 1 bytes native, 1 bytes N64 */
 struct audio_t {
-    s8 initialized;  /* N64 +0x0 */
+    s8 initialized;
 };
 
 /* ui_fill_alpha_t: 1 bytes native, 1 bytes N64 */
 struct ui_fill_alpha_t {
-    u8 fill_alpha;  /* N64 +0x0 */
+    u8 fill_alpha;
 };
 
 /* ui_t: 4 bytes native, 4 bytes N64 */
 struct ui_t {
-    s32 draw_mode;  /* N64 +0x0 */
+    s32 draw_mode;
 };
 
 /* ui_sprite_list_t: 4 bytes native, 4 bytes N64 */
 struct ui_sprite_list_t {
-    s32 sprite_count;  /* N64 +0x0 */
+    s32 sprite_count;
 };
 
 /* pak_t: 514 bytes native, 524 bytes N64 */
 struct pak_t {
-    s8 active;  /* N64 +0x0 */
-    s8 error_port;  /* N64 +0x8 */
-    u16 char_table[256];  /* N64 +0xC */
+    s8 active;
+    s8 error_port;
+    u16 char_table[256];
 };
 
 /* pak_error_hook_t: 4 bytes native, 4 bytes N64 */
 struct pak_error_hook_t {
-    u32 error_callback;  /* N64 +0x0 */
+    u32 error_callback;
 };
 
 /* pak_note_free_list_t: 24 bytes native, 16 bytes N64 */
 struct pak_note_free_list_t {
-    u8 indirect;  /* N64 +0x0 */
-    u8 doubly;  /* N64 +0x1 */
-    s32 count;  /* N64 +0x4 */
-    PakNoteHandle *head;  /* N64 +0x8 */
-    PakNoteHandle *tail;  /* N64 +0xC */
+    u8 indirect;
+    u8 doubly;
+    s32 count;
+    PakNoteHandle *head;
+    PakNoteHandle *tail;
 };
 
 /* rumble_t: 1 bytes native, 1 bytes N64 */
 struct rumble_t {
-    s8 enabled;  /* N64 +0x0 */
+    s8 enabled;
 };
 
 /* asin_acos_coef_t: 4 bytes native, 4 bytes N64 */
 struct asin_acos_coef_t {
-    f32 coef;  /* N64 +0x0 */
+    f32 coef;
 };
 
 /* bounds_t: 16 bytes native, 16 bytes N64 */
 struct bounds_t {
-    f32 front;  /* N64 +0x0 */
-    f32 rear;  /* N64 +0x4 */
-    f32 side;  /* N64 +0x8 */
-    f32 height;  /* N64 +0xC */
+    f32 front;
+    f32 rear;
+    f32 side;
+    f32 height;
 };
 
 /* car_shadow_stretch_t: 16 bytes native, 16 bytes N64 */
 struct car_shadow_stretch_t {
-    f32 front_width_scale;  /* N64 +0x0 */
-    f32 rear_width_scale;  /* N64 +0x4 */
-    f32 front_length_scale;  /* N64 +0x8 */
-    f32 rear_length_scale;  /* N64 +0xC */
+    f32 front_width_scale;
+    f32 rear_width_scale;
+    f32 front_length_scale;
+    f32 rear_length_scale;
 };
 
 /* remap_t: 4 bytes native, 4 bytes N64 */
 struct remap_t {
-    u32 hw_button_mask;  /* N64 +0x0 */
+    u32 hw_button_mask;
 };
 
 /* sched_tab_t: 4 bytes native, 8 bytes N64 */
 struct sched_tab_t {
-    u8 _pad_0x0[0x4];  /* N64 +0x0 */
+    u8 _pad_0x0[0x4];
 };
 
 /* grid_ofs_t: 12 bytes native, 12 bytes N64 */
 struct grid_ofs_t {
-    f32 x;  /* N64 +0x0 */
-    u8 _pad_0x4[0x8];  /* N64 +0x4 */
+    f32 x;
+    u8 _pad_0x4[0x8];
 };
 
 /* team_light_color_t: 3 bytes native, 3 bytes N64 */
 struct team_light_color_t {
-    u8 r;  /* N64 +0x0 */
-    u8 g;  /* N64 +0x1 */
-    u8 b;  /* N64 +0x2 */
+    u8 r;
+    u8 g;
+    u8 b;
 };
 
 /* battle_pickup_t: 32 bytes native, 32 bytes N64 */
 struct battle_pickup_t {
-    s32 ammo[8];  /* N64 +0x0 */
+    s32 ammo[8];
 };
 
 /* paint_colors_t: 3 bytes native, 4 bytes N64 */
 struct paint_colors_t {
-    u8 r;  /* N64 +0x0 */
-    u8 g;  /* N64 +0x1 */
-    u8 b;  /* N64 +0x2 */
+    u8 r;
+    u8 g;
+    u8 b;
 };
 
 /* vec3_inv_len_t: 4 bytes native, 4 bytes N64 */
 struct vec3_inv_len_t {
-    f32 min_length_sq;  /* N64 +0x0 */
+    f32 min_length_sq;
 };
 
 /* k_spark_t: 16 bytes native, 16 bytes N64 */
 struct k_spark_t {
-    f32 tire2_x_offset;  /* N64 +0x0 */
-    f32 tire0_x_offset;  /* N64 +0x4 */
-    f32 tire3_x_offset;  /* N64 +0x8 */
-    f32 tire1_x_offset;  /* N64 +0xC */
+    f32 tire2_x_offset;
+    f32 tire0_x_offset;
+    f32 tire3_x_offset;
+    f32 tire1_x_offset;
 };
 
 /* atanf_coef_t: 36 bytes native, 36 bytes N64 */
 struct atanf_coef_t {
-    f32 p0;  /* N64 +0x0 */
-    f32 p4;  /* N64 +0x4 */
-    f32 p3;  /* N64 +0x8 */
-    f32 p2;  /* N64 +0xC */
-    f32 p1;  /* N64 +0x10 */
-    f32 q4;  /* N64 +0x14 */
-    f32 q3;  /* N64 +0x18 */
-    f32 q2;  /* N64 +0x1C */
-    f32 q1;  /* N64 +0x20 */
+    f32 p0;
+    f32 p4;
+    f32 p3;
+    f32 p2;
+    f32 p1;
+    f32 q4;
+    f32 q3;
+    f32 q2;
+    f32 q1;
 };
 
 /* atanf_range_t: 16 bytes native, 16 bytes N64 */
 struct atanf_range_t {
-    f32 small_limit;  /* N64 +0x0 */
-    f32 large_limit;  /* N64 +0x4 */
-    f32 half_pi;  /* N64 +0x8 */
-    f32 quarter_pi;  /* N64 +0xC */
+    f32 small_limit;
+    f32 large_limit;
+    f32 half_pi;
+    f32 quarter_pi;
 };
 
 /* k_rot_t: 24 bytes native, 316 bytes N64 */
 struct k_rot_t {
-    f32 rot_y_deadzone_neg;  /* N64 +0x0 */
-    f32 rot_y_deadzone_pos;  /* N64 +0x4 */
-    f32 rot_x_deadzone_neg;  /* N64 +0x8 */
-    f32 rot_x_deadzone_pos;  /* N64 +0xC */
-    f32 rot_z_deadzone_neg;  /* N64 +0x134 */
-    f32 rot_z_deadzone_pos;  /* N64 +0x138 */
+    f32 rot_y_deadzone_neg;
+    f32 rot_y_deadzone_pos;
+    f32 rot_x_deadzone_neg;
+    f32 rot_x_deadzone_pos;
+    f32 rot_z_deadzone_neg;
+    f32 rot_z_deadzone_pos;
 };
 
 /* k_split_views_t: 16 bytes native, 16 bytes N64 */
 struct k_split_views_t {
-    f32 narrow_quad_fov_scale[4];  /* N64 +0x0 */
+    f32 narrow_quad_fov_scale[4];
 };
 
 /* k_skid_t: 4 bytes native, 4 bytes N64 */
 struct k_skid_t {
-    f32 road_lift;  /* N64 +0x0 */
+    f32 road_lift;
 };
 
 /* hud_icons_t: 12 bytes native, 12 bytes N64 */
 struct hud_icons_t {
-    f32 scale_default;  /* N64 +0x0 */
-    f32 scale_mode_1_2;  /* N64 +0x4 */
-    f32 spin_rate;  /* N64 +0x8 */
+    f32 scale_default;
+    f32 scale_mode_1_2;
+    f32 spin_rate;
 };
 
 /* stunt_flip_t: 24 bytes native, 24 bytes N64 */
 struct stunt_flip_t {
-    f32 off_axis_limit;  /* N64 +0x0 */
-    f32 window_min;  /* N64 +0x4 */
-    f32 window_max;  /* N64 +0x8 */
-    f32 assist_min;  /* N64 +0xC */
-    f32 turn_adjust_pos;  /* N64 +0x10 */
-    f32 turn_adjust_neg;  /* N64 +0x14 */
+    f32 off_axis_limit;
+    f32 window_min;
+    f32 window_max;
+    f32 assist_min;
+    f32 turn_adjust_pos;
+    f32 turn_adjust_neg;
 };
 
 /* stunt_spin_t: 24 bytes native, 24 bytes N64 */
 struct stunt_spin_t {
-    f32 off_axis_limit;  /* N64 +0x0 */
-    f32 window_min;  /* N64 +0x4 */
-    f32 window_max;  /* N64 +0x8 */
-    f32 assist_min;  /* N64 +0xC */
-    f32 turn_adjust_pos;  /* N64 +0x10 */
-    f32 turn_adjust_neg;  /* N64 +0x14 */
+    f32 off_axis_limit;
+    f32 window_min;
+    f32 window_max;
+    f32 assist_min;
+    f32 turn_adjust_pos;
+    f32 turn_adjust_neg;
 };
 
 /* stunt_roll_t: 28 bytes native, 28 bytes N64 */
 struct stunt_roll_t {
-    f32 off_axis_limit_x;  /* N64 +0x0 */
-    f32 off_axis_limit_y;  /* N64 +0x4 */
-    f32 window_min;  /* N64 +0x8 */
-    f32 window_max;  /* N64 +0xC */
-    f32 assist_min;  /* N64 +0x10 */
-    f32 turn_adjust_pos;  /* N64 +0x14 */
-    f32 turn_adjust_neg;  /* N64 +0x18 */
+    f32 off_axis_limit_x;
+    f32 off_axis_limit_y;
+    f32 window_min;
+    f32 window_max;
+    f32 assist_min;
+    f32 turn_adjust_pos;
+    f32 turn_adjust_neg;
 };
 
 /* k_contact_t: 12 bytes native, 12 bytes N64 */
 struct k_contact_t {
-    f32 mass_numerator;  /* N64 +0x0 */
-    f32 response_wall;  /* N64 +0x4 */
-    f32 response_rest;  /* N64 +0x8 */
+    f32 mass_numerator;
+    f32 response_wall;
+    f32 response_rest;
 };
 
 /* k_force_apart_t: 12 bytes native, 12 bytes N64 */
 struct k_force_apart_t {
-    f32 min_len2;  /* N64 +0x0 */
-    f32 fixed_x_push;  /* N64 +0x4 */
-    f32 scale;  /* N64 +0x8 */
+    f32 min_len2;
+    f32 fixed_x_push;
+    f32 scale;
 };
 
 /* k_steer_t: 4 bytes native, 4 bytes N64 */
 struct k_steer_t {
-    f32 gain_scale;  /* N64 +0x0 */
+    f32 gain_scale;
 };
 
 /* k_antispin_t: 8 bytes native, 8 bytes N64 */
 struct k_antispin_t {
-    f32 gain_plus;  /* N64 +0x0 */
-    f32 gain_minus;  /* N64 +0x4 */
+    f32 gain_plus;
+    f32 gain_minus;
 };
 
 /* k_car_mass_t: 16 bytes native, 16 bytes N64 */
 struct k_car_mass_t {
-    f32 scale_per_unit;  /* N64 +0x0 */
-    f32 part_reference;  /* N64 +0x4 */
-    f32 part_reference_spring;  /* N64 +0x8 */
-    f32 damping_per_mass_delta;  /* N64 +0xC */
+    f32 scale_per_unit;
+    f32 part_reference;
+    f32 part_reference_spring;
+    f32 damping_per_mass_delta;
 };
 
 /* attract_start_speed_scale_t: 4 bytes native, 4 bytes N64 */
 struct attract_start_speed_scale_t {
-    f32 value;  /* N64 +0x0 */
+    f32 value;
 };
 
 /* respawn_dist_scale_collidable_t: 4 bytes native, 4 bytes N64 */
 struct respawn_dist_scale_collidable_t {
-    f32 value;  /* N64 +0x0 */
+    f32 value;
 };
 
 /* respawn_settle_time_race_t: 4 bytes native, 4 bytes N64 */
 struct respawn_settle_time_race_t {
-    f32 value;  /* N64 +0x0 */
+    f32 value;
 };
 
 /* arena_start_speed_scale_t: 4 bytes native, 4 bytes N64 */
 struct arena_start_speed_scale_t {
-    f32 value;  /* N64 +0x0 */
+    f32 value;
 };
 
 /* route_start_speed_scale_t: 4 bytes native, 4 bytes N64 */
 struct route_start_speed_scale_t {
-    f32 value;  /* N64 +0x0 */
+    f32 value;
 };
 
 /* k_impact_t: 20 bytes native, 80 bytes N64 */
 struct k_impact_t {
-    f32 point_age_limit;  /* N64 +0x0 */
-    f32 hit_force_scale;  /* N64 +0x8 */
-    f32 scrape_force_scale;  /* N64 +0x10 */
-    f32 scrape_free_delay;  /* N64 +0x30 */
-    f32 collision_sound_delay;  /* N64 +0x4C */
+    f32 point_age_limit;
+    f32 hit_force_scale;
+    f32 scrape_force_scale;
+    f32 scrape_free_delay;
+    f32 collision_sound_delay;
 };
 
 /* k_engine_t: 8 bytes native, 8 bytes N64 */
 struct k_engine_t {
-    f32 min_angvel;  /* N64 +0x0 */
-    f32 torque_limit;  /* N64 +0x4 */
+    f32 min_angvel;
+    f32 torque_limit;
 };
 
 /* k_car_t: 8 bytes native, 8 bytes N64 */
 struct k_car_t {
-    f32 roadboost_scale;  /* N64 +0x0 */
-    f32 collidable_grace_modes_5_6;  /* N64 +0x4 */
+    f32 roadboost_scale;
+    f32 collidable_grace_modes_5_6;
 };
 
 /* k_auto_clutch_t: 12 bytes native, 12 bytes N64 */
 struct k_auto_clutch_t {
-    f32 gas_limit;  /* N64 +0x0 */
-    f32 brake_threshold;  /* N64 +0x4 */
-    f32 ramp;  /* N64 +0x8 */
+    f32 gas_limit;
+    f32 brake_threshold;
+    f32 ramp;
 };
 
 /* steer_k_t: 20 bytes native, 20 bytes N64 */
 struct steer_k_t {
-    f32 deadzone_low;  /* N64 +0x0 */
-    f32 deadzone_low_shift;  /* N64 +0x4 */
-    f32 deadzone_high;  /* N64 +0x8 */
-    f32 change_up;  /* N64 +0xC */
-    f32 change_down;  /* N64 +0x10 */
+    f32 deadzone_low;
+    f32 deadzone_low_shift;
+    f32 deadzone_high;
+    f32 change_up;
+    f32 change_down;
 };
 
 /* k_car_push_t: 12 bytes native, 12 bytes N64 */
 struct k_car_push_t {
-    f32 magnitude_normal;  /* N64 +0x0 */
-    f32 magnitude_crashed;  /* N64 +0x4 */
-    f32 min_len2;  /* N64 +0x8 */
+    f32 magnitude_normal;
+    f32 magnitude_crashed;
+    f32 min_len2;
 };
 
 /* wrong_way_t: 8 bytes native, 8 bytes N64 */
 struct wrong_way_t {
-    f32 range_min;  /* N64 +0x0 */
-    f32 range_max;  /* N64 +0x4 */
+    f32 range_min;
+    f32 range_max;
 };
 
 /* gBssStart_t: 4 bytes native, 4 bytes N64 */
 struct gBssStart_t {
-    u16 code;  /* N64 +0x0 */
-    u16 dl;  /* N64 +0x2 */
+    u16 code;
+    u16 dl;
 };
 
 /* track_render_t: 20 bytes native, 38912 bytes N64 */
 struct track_render_t {
-    f32 last_distance;  /* N64 +0x0 */
-    f32 node_obj_pos[3];  /* N64 +0x90 */
-    s8 lookat_count;  /* N64 +0x9C */
+    f32 last_distance;
+    f32 node_obj_pos[3];
+    s8 lookat_count;
 };
 
 /* palette_cache_t: 4 bytes native, 4 bytes N64 */
 struct palette_cache_t {
-    s32 last_palette_table;  /* N64 +0x0 */
+    s32 last_palette_table;
 };
 
 /* scene_extra_t: 8 bytes native, 32 bytes N64 */
 struct scene_extra_t {
-    s16 root_a_filter;  /* N64 +0x0 */
-    s16 root_a;  /* N64 +0x8 */
-    s16 root_b_filter;  /* N64 +0x1C */
-    s16 root_b;  /* N64 +0x1E */
+    s16 root_a_filter;
+    s16 root_a;
+    s16 root_b_filter;
+    s16 root_b;
 };
 
 /* Route: 16 bytes native, 8 bytes N64 */
 struct Route {
-    u32 numPoints;  /* N64 +0x0 */
-    NlRoutePt8 *points;  /* N64 +0x4 */
+    u32 numPoints;
+    NlRoutePt8 *points;
 };
 
 /* fixed_camera_pos_t: 12 bytes native, 12 bytes N64 */
 struct fixed_camera_pos_t {
-    f32 x;  /* N64 +0x0 */
-    f32 y;  /* N64 +0x4 */
-    f32 z;  /* N64 +0x8 */
+    f32 x;
+    f32 y;
+    f32 z;
 };
 
 /* steady_cam_pos_t: 12 bytes native, 12 bytes N64 */
 struct steady_cam_pos_t {
-    f32 x;  /* N64 +0x0 */
-    f32 y;  /* N64 +0x4 */
-    f32 z;  /* N64 +0x8 */
+    f32 x;
+    f32 y;
+    f32 z;
 };
 
 /* ghost_slots_t: 8 bytes native, 55860 bytes N64 */
 struct ghost_slots_t {
-    GhostSlotTable *slot_table;  /* N64 +0x0 */
+    GhostSlotTable *slot_table;
 };
 
 /* ghost_t: 16 bytes native, 236 bytes N64 */
 struct ghost_t {
-    s8 save_port;  /* N64 +0x0 */
-    PakEntrySlot *compressed;  /* N64 +0xE8 */
+    s8 save_port;
+    PakEntrySlot *compressed;
 };
 
 /* ModelRec: 104 bytes native, 68 bytes N64 */
 struct ModelRec {
-    u32 flags;  /* N64 +0x0 */
-    u32 lights;  /* N64 +0x4 */
-    Xform *obj;  /* N64 +0x8 */
-    f32 scaleA;  /* N64 +0xC */
-    f32 scaleB;  /* N64 +0x10 */
-    u16 id;  /* N64 +0x14 */
-    s16 child;  /* N64 +0x16 */
-    s16 sibling;  /* N64 +0x18 */
-    s16 mode;  /* N64 +0x1A */
-    NodeLights *light;  /* N64 +0x1C */
-    NlTexture *tex[4];  /* N64 +0x20 */
-    DlRect *rect;  /* N64 +0x30 */
-    DlRect *clip;  /* N64 +0x34 */
-    NlPalette *pal;  /* N64 +0x38 */
-    union { u32 v3C; struct { u8 alpha; u8 blue; u8 green; u8 red; }; };  /* N64 +0x3C */
-    u32 texture1;  /* N64 +0x40 */
+    u32 flags;
+    u32 lights;
+    Xform *obj;
+    f32 scaleA;
+    f32 scaleB;
+    u16 id;
+    s16 child;
+    s16 sibling;
+    s16 mode;
+    NodeLights *light;
+    NlTexture *tex[4];
+    DlRect *rect;
+    DlRect *clip;
+    NlPalette *pal;
+    union { u32 v3C; struct { u8 alpha; u8 blue; u8 green; u8 red; }; };
+    u32 texture1;
 };
 
 /* palette_tab_t: 16 bytes native, 8 bytes N64 */
 struct palette_tab_t {
-    NlPalette *pal;  /* N64 +0x0 */
-    s32 count;  /* N64 +0x4 */
+    NlPalette *pal;
+    s32 count;
 };
 
 /* effect_nodes_t: 4 bytes native, 4 bytes N64 */
 struct effect_nodes_t {
-    u32 free_list;  /* N64 +0x0 */
+    u32 free_list;
 };
 
 /* venue_scene_count_t: 4 bytes native, 8 bytes N64 */
 struct venue_scene_count_t {
-    s32 count;  /* N64 +0x0 */
+    s32 count;
 };
 
 /* carflags_t: 4 bytes native, 4 bytes N64 */
 struct carflags_t {
-    u32 flags;  /* N64 +0x0 */
+    u32 flags;
 };
 
 /* ctrl_config_t: 10 bytes native, 10 bytes N64 */
 struct ctrl_config_t {
-    s8 values[10];  /* N64 +0x0 */
+    s8 values[10];
 };
 
 /* blast_effects_t: 2 bytes native, 2 bytes N64 */
 struct blast_effects_t {
-    s16 next_slot;  /* N64 +0x0 */
+    s16 next_slot;
 };
 
 /* crash_trail_points_t: 24 bytes native, 24 bytes N64 */
 struct crash_trail_points_t {
-    f32 trail_a;  /* N64 +0x0 */
-    u8 _pad_0x4[0x8];  /* N64 +0x4 */
-    f32 trail_b[3];  /* N64 +0xC */
+    f32 trail_a;
+    u8 _pad_0x4[0x8];
+    f32 trail_b[3];
 };
 
 /* blast_effect_nodes_t: 8 bytes native, 4 bytes N64 */
 struct blast_effect_nodes_t {
-    Xform *node;  /* N64 +0x0 */
+    Xform *node;
 };
 
 /* camera_list_ptrs_t: 8 bytes native, 4 bytes N64 */
 struct camera_list_ptrs_t {
-    AnimObj *camera;  /* N64 +0x0 */
+    AnimObj *camera;
 };
 
 /* camera_list_t: 4 bytes native, 4 bytes N64 */
 struct camera_list_t {
-    s32 count;  /* N64 +0x0 */
+    s32 count;
 };
 
 /* pool_13F1E0_t: 24 bytes native, 24 bytes N64 */
 struct pool_13F1E0_t {
-    u8 _pad_0x0[0x1];  /* N64 +0x0 */
-    void *active;  /* N64 +0x10 */
-    u32 free;  /* N64 +0x14 */
+    u8 _pad_0x0[0x1];
+    void *active;
+    u32 free;
 };
 
 /* language_t: 2 bytes native, 2 bytes N64 */
 struct language_t {
-    s16 current;  /* N64 +0x0 */
+    s16 current;
 };
 
 /* race_over_t: 1 bytes native, 9 bytes N64 */
 struct race_over_t {
-    s8 flag;  /* N64 +0x0 */
+    s8 flag;
 };
 
 /* cur_t: 4 bytes native, 4 bytes N64 */
 struct cur_t {
-    u32 buttons;  /* N64 +0x0 */
+    u32 buttons;
 };
 
 /* CarSoundSet: 72 bytes native, 84 bytes N64 */
 struct CarSoundSet {
-    CarSndDef *definition;  /* N64 +0x0 */
-    s32 handle[2];  /* N64 +0x4 */
-    f32 level[2];  /* N64 +0x8 */
-    f32 style[2];  /* N64 +0xC */
-    f32 value2[2];  /* N64 +0x10 */
-    f32 value3[2];  /* N64 +0x14 */
-    s32 extra_handle;  /* N64 +0x40 */
-    f32 extra_value[4];  /* N64 +0x44 */
+    CarSndDef *definition;
+    s32 handle[2];
+    f32 level[2];
+    f32 style[2];
+    f32 value2[2];
+    f32 value3[2];
+    s32 extra_handle;
+    f32 extra_value[4];
 };
 
 /* scenery_off_t: 5 bytes native, 10 bytes N64 */
 struct scenery_off_t {
-    s8 scenery_disabled;  /* N64 +0x0 */
-    u8 _pad_0x2[0x4];  /* N64 +0x2 */
+    s8 scenery_disabled;
+    u8 _pad_0x2[0x4];
 };
 
 /* fstick_t: 8 bytes native, 8 bytes N64 */
 struct fstick_t {
-    f32 x;  /* N64 +0x0 */
-    u8 _pad_0x4[0x4];  /* N64 +0x4 */
+    f32 x;
+    u8 _pad_0x4[0x4];
 };
 
 /* CarWheelLayer: 20 bytes native, 20 bytes N64 */
 struct CarWheelLayer {
-    s32 handle;  /* N64 +0x0 */
-    f32 level;  /* N64 +0x4 */
-    f32 style;  /* N64 +0x8 */
-    f32 value2;  /* N64 +0xC */
-    f32 value3;  /* N64 +0x10 */
+    s32 handle;
+    f32 level;
+    f32 style;
+    f32 value2;
+    f32 value3;
 };
 
 /* layers_t: 60 bytes native, 60 bytes N64 */
 struct layers_t {
-    s32 handle[3];  /* N64 +0x0 */
-    f32 level[3];  /* N64 +0x4 */
-    f32 style[3];  /* N64 +0x8 */
-    f32 value2[3];  /* N64 +0xC */
-    f32 value3[3];  /* N64 +0x10 */
+    s32 handle[3];
+    f32 level[3];
+    f32 style[3];
+    f32 value2[3];
+    f32 value3[3];
 };
 
 /* track_bounds_t: 4 bytes native, 34 bytes N64 */
 struct track_bounds_t {
-    s16 max_y;  /* N64 +0x0 */
-    s16 min_y;  /* N64 +0x20 */
+    s16 max_y;
+    s16 min_y;
 };
 
 /* map_z_bounds_t: 2 bytes native, 8076 bytes N64 */
 struct map_z_bounds_t {
-    s16 map_max_z;  /* N64 +0x0 */
+    s16 map_max_z;
 };
 
 /* hud_t: 4 bytes native, 4 bytes N64 */
 struct hud_t {
-    s32 blit_active_count;  /* N64 +0x0 */
+    s32 blit_active_count;
 };
 
 /* hud_tach_t: 1 bytes native, 1 bytes N64 */
 struct hud_tach_t {
-    s8 tach_on;  /* N64 +0x0 */
+    s8 tach_on;
 };
 
 /* hud_odometer_t: 1 bytes native, 1 bytes N64 */
 struct hud_odometer_t {
-    s8 odometer_on;  /* N64 +0x0 */
+    s8 odometer_on;
 };
 
 /* hud_shifter_wrong_way_t: 2 bytes native, 13 bytes N64 */
 struct hud_shifter_wrong_way_t {
-    s8 shifter_on;  /* N64 +0x0 */
-    s8 wrong_way_on;  /* N64 +0xC */
+    s8 shifter_on;
+    s8 wrong_way_on;
 };
 
 /* stunt_rules_t: 12 bytes native, 584 bytes N64 */
 struct stunt_rules_t {
-    s32 win_type;  /* N64 +0x0 */
-    s32 time_limit_minutes;  /* N64 +0x48 */
-    s32 score_limit;  /* N64 +0x244 */
+    s32 win_type;
+    s32 time_limit_minutes;
+    s32 score_limit;
 };
 
 /* road_graph_t: 16 bytes native, 8 bytes N64 */
 struct road_graph_t {
-    u8 branch_count;  /* N64 +0x0 */
-    RoadBranchTable *branches;  /* N64 +0x4 */
+    u8 branch_count;
+    RoadBranchTable *branches;
 };
 
 /* mirror_b_t: 1 bytes native, 6 bytes N64 */
 struct mirror_b_t {
-    s8 mirrored;  /* N64 +0x0 */
+    s8 mirrored;
 };
 
 /* impact_state_t: 2 bytes native, 2 bytes N64 */
 struct impact_state_t {
-    s16 scrape_state;  /* N64 +0x0 */
+    s16 scrape_state;
 };
 
 /* battle_rules_t: 8 bytes native, 6652 bytes N64 */
 struct battle_rules_t {
-    s32 win_type;  /* N64 +0x0 */
-    s32 time_limit_minutes;  /* N64 +0xD0 */
+    s32 win_type;
+    s32 time_limit_minutes;
 };
 
 /* battle_kill_rules_t: 4 bytes native, 4 bytes N64 */
 struct battle_kill_rules_t {
-    s32 kill_limit;  /* N64 +0x0 */
+    s32 kill_limit;
 };
 
 /* impact_scrape_timers_t: 4 bytes native, 4 bytes N64 */
 struct impact_scrape_timers_t {
-    f32 scrape_time;  /* N64 +0x0 */
+    f32 scrape_time;
 };
 
 /* lang_t: 1 bytes native, 8 bytes N64 */
 struct lang_t {
-    u8 language;  /* N64 +0x0 */
+    u8 language;
 };
 
 /* input_buffer_t: 40 bytes native, 32 bytes N64 */
 struct input_buffer_t {
-    void *pal;  /* N64 +0x0 */
-    union { NlTexture *tex; BlitFn draw; };  /* N64 +0x4 */
-    u16 model;  /* N64 +0x8 */
-    s16 x;  /* N64 +0xA */
-    s16 y;  /* N64 +0xC */
-    s16 mode;  /* N64 +0xE */
-    s16 w;  /* N64 +0x10 */
-    s16 h;  /* N64 +0x12 */
-    u8 color;  /* N64 +0x14 */
-    s16 t0;  /* N64 +0x18 */
-    s16 s0;  /* N64 +0x1A */
-    s16 t1;  /* N64 +0x1C */
-    s16 s1;  /* N64 +0x1E */
+    void *pal;
+    union { NlTexture *tex; BlitFn draw; };
+    u16 model;
+    s16 x;
+    s16 y;
+    s16 mode;
+    s16 w;
+    s16 h;
+    u8 color;
+    s16 t0;
+    s16 s0;
+    s16 t1;
+    s16 s1;
 };
 
 /* ui_sprites_t: 2 bytes native, 32 bytes N64 */
 struct ui_sprites_t {
-    u8 flags;  /* N64 +0x15 */
-    s8 hidden;  /* N64 +0x16 */
+    u8 flags;
+    s8 hidden;
 };
 
 /* new_flag_t: 1 bytes native, 1 bytes N64 */
 struct new_flag_t {
-    s8 flag;  /* N64 +0x0 */
+    s8 flag;
 };
 
 /* old_tracks_t: 1 bytes native, 19 bytes N64 */
 struct old_tracks_t {
-    u8 _pad_0x0[0x1];  /* N64 +0x0 */
+    u8 _pad_0x0[0x1];
 };
 
 /* old_cars_t: 2 bytes native, 13 bytes N64 */
 struct old_cars_t {
-    u8 _pad_0x0[0x2];  /* N64 +0x0 */
+    u8 _pad_0x0[0x2];
 };
 
 /* old_trans_t: 1 bytes native, 8 bytes N64 */
 struct old_trans_t {
-    s8 unlocked;  /* N64 +0x0 */
+    s8 unlocked;
 };
 
 /* texframes_t: 2 bytes native, 2 bytes N64 */
 struct texframes_t {
-    u16 res_id;  /* N64 +0x0 */
+    u16 res_id;
 };
 
 /* car_models_t: 4 bytes native, 78 bytes N64 */
 struct car_models_t {
-    u16 detail_model_id;  /* N64 +0x0 */
-    u16 extra_detail_model_id;  /* N64 +0x4C */
+    u16 detail_model_id;
+    u16 extra_detail_model_id;
 };
 
 /* venue_ids_t: 4 bytes native, 4 bytes N64 */
 struct venue_ids_t {
-    u16 pickup_health_model;  /* N64 +0x0 */
-    u16 pickup_armour_model;  /* N64 +0x2 */
+    u16 pickup_health_model;
+    u16 pickup_armour_model;
 };
 
 /* repeat_t: 4 bytes native, 4 bytes N64 */
 struct repeat_t {
-    u32 buttons;  /* N64 +0x0 */
+    u32 buttons;
 };
 
 /* venue_load_t: 24 bytes native, 36 bytes N64 */
 struct venue_load_t {
-    s8 world_hdr_requested;  /* N64 +0x0 */
-    u8 world_hdr_seen_a;  /* N64 +0x1 */
-    u8 world_hdr_seen_b;  /* N64 +0x2 */
-    u8 world_hdr_seen_c;  /* N64 +0x3 */
-    s8 chunk_file_requested;  /* N64 +0x8 */
-    u8 chunk_file_seen;  /* N64 +0x9 */
-    s8 whdr_relocated;  /* N64 +0xA */
-    s8 chunks_looked_up;  /* N64 +0xB */
-    s8 gdat_requested;  /* N64 +0x10 */
-    u8 gdat_seen_a;  /* N64 +0x11 */
-    u8 gdat_seen_b;  /* N64 +0x12 */
-    s8 gdat_done;  /* N64 +0x13 */
-    s8 track_blob_requested;  /* N64 +0x18 */
-    u8 track_blob_seen_a;  /* N64 +0x19 */
-    u8 track_blob_seen_b;  /* N64 +0x1A */
-    s8 track_blob_done;  /* N64 +0x1B */
-    u32 track_blob_slot;  /* N64 +0x1C */
-    s8 shared_requested;  /* N64 +0x20 */
-    u8 setup_set_a;  /* N64 +0x21 */
-    u8 setup_set_b;  /* N64 +0x22 */
-    u8 setup_set_c;  /* N64 +0x23 */
+    s8 world_hdr_requested;
+    u8 world_hdr_seen_a;
+    u8 world_hdr_seen_b;
+    u8 world_hdr_seen_c;
+    s8 chunk_file_requested;
+    u8 chunk_file_seen;
+    s8 whdr_relocated;
+    s8 chunks_looked_up;
+    s8 gdat_requested;
+    u8 gdat_seen_a;
+    u8 gdat_seen_b;
+    s8 gdat_done;
+    s8 track_blob_requested;
+    u8 track_blob_seen_a;
+    u8 track_blob_seen_b;
+    s8 track_blob_done;
+    u32 track_blob_slot;
+    s8 shared_requested;
+    u8 setup_set_a;
+    u8 setup_set_b;
+    u8 setup_set_c;
 };
 
 /* track_res_slots_t: 12 bytes native, 20 bytes N64 */
 struct track_res_slots_t {
-    s32 world_hdr_slot;  /* N64 +0x0 */
-    s32 chunk_file_slot;  /* N64 +0x8 */
-    s32 gdat_slot;  /* N64 +0x10 */
+    s32 world_hdr_slot;
+    s32 chunk_file_slot;
+    s32 gdat_slot;
 };
 
 /* race_state_t: 4 bytes native, 204 bytes N64 */
 struct race_state_t {
-    s32 local_finished_all_laps;  /* N64 +0x0 */
+    s32 local_finished_all_laps;
 };
 
 /* new_aux_t: 1 bytes native, 1 bytes N64 */
 struct new_aux_t {
-    s8 flag;  /* N64 +0x0 */
+    s8 flag;
 };
 
 /* finish_order_t: 1 bytes native, 1 bytes N64 */
 struct finish_order_t {
-    s8 player;  /* N64 +0x0 */
+    s8 player;
 };
 
 /* car_variant_tex_t: 4 bytes native, 4 bytes N64 */
 struct car_variant_tex_t {
-    u32 tex;  /* N64 +0x0 */
+    u32 tex;
 };
 
 /* object_pool_t: 12 bytes native, 12 bytes N64 */
 struct object_pool_t {
-    s32 count;  /* N64 +0x0 */
-    s32 size;  /* N64 +0x4 */
-    u32 mem;  /* N64 +0x8 */
+    s32 count;
+    s32 size;
+    u32 mem;
 };
 
 /* snd_free_list_t: 16 bytes native, 16 bytes N64 */
 struct snd_free_list_t {
-    u8 indirect;  /* N64 +0x0 */
-    u8 doubly;  /* N64 +0x1 */
-    u32 count;  /* N64 +0x4 */
-    u32 head;  /* N64 +0x8 */
-    u32 tail;  /* N64 +0xC */
+    u8 indirect;
+    u8 doubly;
+    u32 count;
+    u32 head;
+    u32 tail;
 };
 
 /* name_entry_t: 2 bytes native, 2 bytes N64 */
 struct name_entry_t {
-    s16 cell;  /* N64 +0x0 */
+    s16 cell;
 };
 
 /* snd_playing_list_t: 24 bytes native, 153 bytes N64 */
 struct snd_playing_list_t {
-    u8 doubly;  /* N64 +0x0 */
-    u32 count;  /* N64 +0x3 */
-    u32 head;  /* N64 +0x7 */
-    u32 tail;  /* N64 +0xB */
-    u8 _pad_0x15[0x1];  /* N64 +0x15 */
-    s8 result;  /* N64 +0x17 */
-    s8 modified;  /* N64 +0x1A */
-    u8 _pad_0x93[0x3];  /* N64 +0x93 */
-    u16 blocks;  /* N64 +0x97 */
+    u8 doubly;
+    u32 count;
+    u32 head;
+    u32 tail;
+    u8 _pad_0x15[0x1];
+    s8 result;
+    s8 modified;
+    u8 _pad_0x93[0x3];
+    u16 blocks;
 };
 
 /* PakFileText: 20 bytes native, 20 bytes N64 */
 struct PakFileText {
-    u8 ext_name[4];  /* N64 +0x0 */
-    u8 game_name[16];  /* N64 +0x4 */
+    u8 ext_name[4];
+    u8 game_name[16];
 };
 
 /* PakState: 696 bytes native, 772 bytes N64 */
 struct PakState {
-    s8 has_pak;  /* N64 +0x0 */
-    s8 enabled;  /* N64 +0x1 */
-    s8 inserted;  /* N64 +0x2 */
-    s8 changed;  /* N64 +0x3 */
-    s8 poll_pending;  /* N64 +0x4 */
-    s8 faulted;  /* N64 +0x5 */
-    s8 rumble_pak;  /* N64 +0x6 */
-    s8 busy;  /* N64 +0x7 */
-    s8 result;  /* N64 +0x8 */
-    s8 file_table_valid;  /* N64 +0x9 */
-    s8 files_active;  /* N64 +0xA */
-    s8 active;  /* N64 +0xB */
-    s32 pfs_status;  /* N64 +0xC */
-    OSMesgQueue *pfs_queue;  /* N64 +0x10 */
-    s32 channel;  /* N64 +0x14 */
-    u8 pfs_id[32];  /* N64 +0x18 */
-    u8 pfs_label[32];  /* N64 +0x38 */
-    s32 pfs_version;  /* N64 +0x58 */
-    s32 dirsize;  /* N64 +0x5C */
-    s32 inode;  /* N64 +0x60 */
-    s32 minode;  /* N64 +0x64 */
-    s32 dirtab;  /* N64 +0x68 */
-    s32 istart;  /* N64 +0x6C */
-    u8 banks;  /* N64 +0x70 */
-    u8 active_bank;  /* N64 +0x71 */
-    u32 status;  /* N64 +0x74 */
-    s32 free_bytes;  /* N64 +0x78 */
-    s8 motorOn;  /* N64 +0x7C */
-    s8 request;  /* N64 +0x7D */
-    s8 level;  /* N64 +0x7E */
-    s16 phase;  /* N64 +0x80 */
-    s8 file_active[16];  /* N64 +0x84 */
-    s8 file_on[16];  /* N64 +0x85 */
-    s8 file_busy[16];  /* N64 +0x86 */
-    u16 file_bitmap[16];  /* N64 +0x88 */
-    s32 file_size[16];  /* N64 +0x8C */
-    u32 file_game[16];  /* N64 +0x90 */
-    u16 file_company[16];  /* N64 +0x94 */
-    PakFileText file_text[16];  /* N64 +0x96 */
+    s8 has_pak;
+    s8 enabled;
+    s8 inserted;
+    s8 changed;
+    s8 poll_pending;
+    s8 faulted;
+    s8 rumble_pak;
+    s8 busy;
+    s8 result;
+    s8 file_table_valid;
+    s8 files_active;
+    s8 active;
+    s32 pfs_status;
+    OSMesgQueue *pfs_queue;
+    s32 channel;
+    u8 pfs_id[32];
+    u8 pfs_label[32];
+    s32 pfs_version;
+    s32 dirsize;
+    s32 inode;
+    s32 minode;
+    s32 dirtab;
+    s32 istart;
+    u8 banks;
+    u8 active_bank;
+    u32 status;
+    s32 free_bytes;
+    s8 motorOn;
+    s8 request;
+    s8 level;
+    s16 phase;
+    s8 file_active[16];
+    s8 file_on[16];
+    s8 file_busy[16];
+    u16 file_bitmap[16];
+    s32 file_size[16];
+    u32 file_game[16];
+    u16 file_company[16];
+    PakFileText file_text[16];
 };
 
 /* snd_wait_list_t: 24 bytes native, 20 bytes N64 */
 struct snd_wait_list_t {
-    u8 indirect;  /* N64 +0x0 */
-    u8 doubly;  /* N64 +0x1 */
-    u32 count;  /* N64 +0x4 */
-    u32 tail;  /* N64 +0xC */
-    VoiceReq *next;  /* N64 +0x10 */
+    u8 indirect;
+    u8 doubly;
+    u32 count;
+    u32 tail;
+    VoiceReq *next;
 };
 
 /* pak_note_lists_t: 24 bytes native, 16 bytes N64 */
 struct pak_note_lists_t {
-    u8 indirect;  /* N64 +0x0 */
-    u8 doubly_linked;  /* N64 +0x1 */
-    s32 count;  /* N64 +0x4 */
-    PakNoteHandle *head;  /* N64 +0x8 */
-    PakNoteHandle *tail;  /* N64 +0xC */
+    u8 indirect;
+    u8 doubly_linked;
+    s32 count;
+    PakNoteHandle *head;
+    PakNoteHandle *tail;
 };
 
 /* ghost_save_t: 4 bytes native, 89 bytes N64 */
 struct ghost_save_t {
-    s8 notice_name_open;  /* N64 +0x0 */
-    s8 confirm_open;  /* N64 +0xC */
-    s8 confirm_yes;  /* N64 +0x41 */
-    s8 notice_port_open;  /* N64 +0x58 */
+    s8 notice_name_open;
+    s8 confirm_open;
+    s8 confirm_yes;
+    s8 notice_port_open;
 };
 
 /* voice_req_t: 8 bytes native, 4 bytes N64 */
 struct voice_req_t {
-    VoiceReq *pool;  /* N64 +0x0 */
+    VoiceReq *pool;
 };
 
 /* opt_t: 2 bytes native, 41 bytes N64 */
 struct opt_t {
-    u8 _pad_0x0[0x1];  /* N64 +0x0 */
-    s8 toggle;  /* N64 +0x28 */
+    u8 _pad_0x0[0x1];
+    s8 toggle;
 };
 
 /* voice_req_free_list_t: 8 bytes native, 8 bytes N64 */
 struct voice_req_free_list_t {
-    u32 head;  /* N64 +0x0 */
-    u32 tail;  /* N64 +0x4 */
+    u32 head;
+    u32 tail;
 };
 
 /* default_car_t: 8 bytes native, 4 bytes N64 */
 struct default_car_t {
-    ProfileSlot *object;  /* N64 +0x0 */
+    ProfileSlot *object;
 };
 
 /* voice_req_active_list_t: 24 bytes native, 16 bytes N64 */
 struct voice_req_active_list_t {
-    u8 indirect;  /* N64 +0x0 */
-    u8 doubly;  /* N64 +0x1 */
-    u32 count;  /* N64 +0x4 */
-    VoiceReq *head;  /* N64 +0x8 */
-    VoiceReq *tail;  /* N64 +0xC */
+    u8 indirect;
+    u8 doubly;
+    u32 count;
+    VoiceReq *head;
+    VoiceReq *tail;
 };
 
 /* snd_listener_free_list_t: 24 bytes native, 16 bytes N64 */
 struct snd_listener_free_list_t {
-    u8 indirect;  /* N64 +0x0 */
-    u8 doubly;  /* N64 +0x1 */
-    u32 count;  /* N64 +0x4 */
-    ListenerNode *head;  /* N64 +0x8 */
-    ListenerNode *tail;  /* N64 +0xC */
+    u8 indirect;
+    u8 doubly;
+    u32 count;
+    ListenerNode *head;
+    ListenerNode *tail;
 };
 
 /* snd_listener_list_t: 24 bytes native, 16 bytes N64 */
 struct snd_listener_list_t {
-    u8 indirect;  /* N64 +0x0 */
-    u8 doubly;  /* N64 +0x1 */
-    s32 count;  /* N64 +0x4 */
-    ListenerNode *head;  /* N64 +0x8 */
-    ListenerNode *tail;  /* N64 +0xC */
+    u8 indirect;
+    u8 doubly;
+    s32 count;
+    ListenerNode *head;
+    ListenerNode *tail;
 };
 
 /* voice_entity_free_list_t: 24 bytes native, 16 bytes N64 */
 struct voice_entity_free_list_t {
-    u8 indirect;  /* N64 +0x0 */
-    u8 doubly;  /* N64 +0x1 */
-    u32 count;  /* N64 +0x4 */
-    VoiceEntity *head;  /* N64 +0x8 */
-    VoiceEntity *tail;  /* N64 +0xC */
+    u8 indirect;
+    u8 doubly;
+    u32 count;
+    VoiceEntity *head;
+    VoiceEntity *tail;
 };
 
 /* voice_entity_active_list_t: 24 bytes native, 16 bytes N64 */
 struct voice_entity_active_list_t {
-    u8 indirect;  /* N64 +0x0 */
-    u8 doubly;  /* N64 +0x1 */
-    u32 count;  /* N64 +0x4 */
-    VoiceEntity *head;  /* N64 +0x8 */
-    VoiceEntity *tail;  /* N64 +0xC */
+    u8 indirect;
+    u8 doubly;
+    u32 count;
+    VoiceEntity *head;
+    VoiceEntity *tail;
 };
 
 /* screen_t: 1 bytes native, 8 bytes N64 */
 struct screen_t {
-    s8 left_once;  /* N64 +0x0 */
+    s8 left_once;
 };
 
 /* results_boxes_t: 8 bytes native, 4 bytes N64 */
 struct results_boxes_t {
-    UiBox *handle;  /* N64 +0x0 */
+    UiBox *handle;
 };
 
 /* cont_status_t: 4 bytes native, 4 bytes N64 */
 struct cont_status_t {
-    u16 type;  /* N64 +0x0 */
-    u8 status;  /* N64 +0x2 */
-    u8 errnum;  /* N64 +0x3 */
+    u16 type;
+    u8 status;
+    u8 errnum;
 };
 
 /* blit_pool_t: 8 bytes native, 4 bytes N64 */
 struct blit_pool_t {
-    Blit *blit;  /* N64 +0x0 */
+    Blit *blit;
 };
 
 /* level_t: 16 bytes native, 84 bytes N64 */
 struct level_t {
-    ObjTreeNode *object_tree;  /* N64 +0x0 */
-    PlacementKeyBlock *placement_keys;  /* N64 +0x50 */
+    ObjTreeNode *object_tree;
+    PlacementKeyBlock *placement_keys;
 };
 
 /* after_title_visits_t: 1 bytes native, 12 bytes N64 */
 struct after_title_visits_t {
-    u8 count;  /* N64 +0x0 */
+    u8 count;
 };
 
 /* results_title_boxes_t: 8 bytes native, 4 bytes N64 */
 struct results_title_boxes_t {
-    UiBox *handle;  /* N64 +0x0 */
+    UiBox *handle;
 };
 
 /* results_menu_boxes_t: 8 bytes native, 4 bytes N64 */
 struct results_menu_boxes_t {
-    UiBox *handle;  /* N64 +0x0 */
+    UiBox *handle;
 };
 
 /* event_free_list_t: 4 bytes native, 4 bytes N64 */
 struct event_free_list_t {
-    u32 head;  /* N64 +0x0 */
+    u32 head;
 };
 
 /* event_list_t: 4 bytes native, 4 bytes N64 */
 struct event_list_t {
-    u32 head;  /* N64 +0x0 */
+    u32 head;
 };
 
 /* split_view_bounds_t: 54 bytes native, 784 bytes N64 */
 struct split_view_bounds_t {
-    s16 full_left;  /* N64 +0x0 */
-    s16 full_top;  /* N64 +0x2 */
-    s16 full_right;  /* N64 +0x4 */
-    s16 full_bottom;  /* N64 +0x6 */
-    s16 two_player_top_left;  /* N64 +0x290 */
-    s16 two_player_top_top;  /* N64 +0x292 */
-    s16 two_player_top_right;  /* N64 +0x294 */
-    s16 two_player_top_bottom;  /* N64 +0x296 */
-    s16 two_player_bottom_left;  /* N64 +0x2B0 */
-    s16 two_player_bottom_top;  /* N64 +0x2B2 */
-    s16 two_player_bottom_right;  /* N64 +0x2B4 */
-    s16 two_player_bottom_bottom;  /* N64 +0x2B6 */
-    s16 quad_top_left_left;  /* N64 +0x2D0 */
-    s16 quad_top_left_top;  /* N64 +0x2D2 */
-    s16 quad_top_left_right;  /* N64 +0x2D4 */
-    s16 quad_top_left_bottom;  /* N64 +0x2D6 */
-    s16 quad_top_right_top;  /* N64 +0x2EA */
-    s16 quad_top_right_right;  /* N64 +0x2EC */
-    s16 quad_top_right_bottom;  /* N64 +0x2EE */
-    s16 quad_bottom_left_left;  /* N64 +0x2F8 */
-    s16 quad_bottom_left_top;  /* N64 +0x2FA */
-    s16 quad_bottom_left_right;  /* N64 +0x2FC */
-    s16 quad_bottom_left_bottom;  /* N64 +0x2FE */
-    s16 quad_bottom_right_left;  /* N64 +0x308 */
-    s16 quad_bottom_right_top;  /* N64 +0x30A */
-    s16 quad_bottom_right_right;  /* N64 +0x30C */
-    s16 quad_bottom_right_bottom;  /* N64 +0x30E */
+    s16 full_left;
+    s16 full_top;
+    s16 full_right;
+    s16 full_bottom;
+    s16 two_player_top_left;
+    s16 two_player_top_top;
+    s16 two_player_top_right;
+    s16 two_player_top_bottom;
+    s16 two_player_bottom_left;
+    s16 two_player_bottom_top;
+    s16 two_player_bottom_right;
+    s16 two_player_bottom_bottom;
+    s16 quad_top_left_left;
+    s16 quad_top_left_top;
+    s16 quad_top_left_right;
+    s16 quad_top_left_bottom;
+    s16 quad_top_right_top;
+    s16 quad_top_right_right;
+    s16 quad_top_right_bottom;
+    s16 quad_bottom_left_left;
+    s16 quad_bottom_left_top;
+    s16 quad_bottom_left_right;
+    s16 quad_bottom_left_bottom;
+    s16 quad_bottom_right_left;
+    s16 quad_bottom_right_top;
+    s16 quad_bottom_right_right;
+    s16 quad_bottom_right_bottom;
 };
 
 /* lap_times_t: 32 bytes native, 32 bytes N64 */
 struct lap_times_t {
-    f32 t[8];  /* N64 +0x0 */
+    f32 t[8];
 };
 
 /* calib_t: 2 bytes native, 2 bytes N64 */
 struct calib_t {
-    u8 _pad_0x0[0x1];  /* N64 +0x0 */
-    s8 range_y;  /* N64 +0x1 */
+    u8 _pad_0x0[0x1];
+    s8 range_y;
 };
 
 /* latch_t: 4 bytes native, 4 bytes N64 */
 struct latch_t {
-    u32 buttons;  /* N64 +0x0 */
+    u32 buttons;
 };
 
 /* prev_t: 4 bytes native, 4 bytes N64 */
 struct prev_t {
-    u32 buttons;  /* N64 +0x0 */
+    u32 buttons;
 };
 
 /* stickb_t: 2 bytes native, 2 bytes N64 */
 struct stickb_t {
-    s8 x;  /* N64 +0x0 */
-    s8 y;  /* N64 +0x1 */
+    s8 x;
+    s8 y;
 };
 
 /* or_enable_t: 1 bytes native, 1 bytes N64 */
 struct or_enable_t {
-    s8 enabled;  /* N64 +0x0 */
+    s8 enabled;
 };
 
 /* stick_dpad_t: 1 bytes native, 1 bytes N64 */
 struct stick_dpad_t {
-    s8 enabled;  /* N64 +0x0 */
+    s8 enabled;
 };
 
 /* repeat_ts_t: 4 bytes native, 128 bytes N64 */
 struct repeat_ts_t {
-    u8 _pad_0x0[0x4];  /* N64 +0x0 */
+    u8 _pad_0x0[0x4];
 };
 
 /* player_board_marks_t: 10 bytes native, 10 bytes N64 */
 struct player_board_marks_t {
-    s8 on[10];  /* N64 +0x0 */
+    s8 on[10];
 };
 
 /* text_cmd_buf_t: 1 bytes native, 1 bytes N64 */
 struct text_cmd_buf_t {
-    u8 byte;  /* N64 +0x0 */
+    u8 byte;
 };
 
 /* results_scroll_t: 2 bytes native, 2 bytes N64 */
 struct results_scroll_t {
-    s16 position;  /* N64 +0x0 */
+    s16 position;
 };
 
 /* PlayerRec: 88 bytes native, 76 bytes N64 */
 struct PlayerRec {
-    union { s32 car; struct { u8 _pad_car_0_0[2]; u8 port; u8 car_slot; }; };  /* N64 +0x0 */
-    u32 edge;  /* N64 +0x4 */
-    u32 cur;  /* N64 +0x8 */
-    u32 repeat;  /* N64 +0xC */
-    f32 sx;  /* N64 +0x10 */
-    f32 sy;  /* N64 +0x14 */
-    u32 gas;  /* N64 +0x18 */
-    u32 brake;  /* N64 +0x1C */
-    u32 steer;  /* N64 +0x20 */
-    u32 gearup;  /* N64 +0x24 */
-    u32 geardn;  /* N64 +0x28 */
-    u32 reverse;  /* N64 +0x2C */
-    u32 btn732;  /* N64 +0x30 */
-    u32 pressed;  /* N64 +0x34 */
-    s32 horn;  /* N64 +0x38 */
-    u32 btn731;  /* N64 +0x3C */
-    u16 count;  /* N64 +0x40 */
-    u8 active;  /* N64 +0x42 */
-    ListenerNode *listener;  /* N64 +0x44 */
-    default_car_t *profile;  /* N64 +0x48 */
+    union { s32 car; struct { u8 _pad_car_0_0[2]; u8 port; u8 car_slot; }; };
+    u32 edge;
+    u32 cur;
+    u32 repeat;
+    f32 sx;
+    f32 sy;
+    u32 gas;
+    u32 brake;
+    u32 steer;
+    u32 gearup;
+    u32 geardn;
+    u32 reverse;
+    u32 btn732;
+    u32 pressed;
+    s32 horn;
+    u32 btn731;
+    u16 count;
+    u8 active;
+    ListenerNode *listener;
+    default_car_t *profile;
 };
 
 /* Car: 2072 bytes native, 2056 bytes N64 */
 struct Car {
-    CarSpec *tires;  /* N64 +0x0 */
-    CarTuning *params;  /* N64 +0x4 */
-    u8 car_type;  /* N64 +0x8 */
-    s8 transmission_type;  /* N64 +0x9 */
-    s8 autotrans;  /* N64 +0xA */
-    s8 tune_type;  /* N64 +0xB */
-    s8 category;  /* N64 +0xC */
-    s8 traction_type;  /* N64 +0xD */
-    s8 mass_type;  /* N64 +0xE */
-    s8 body_type;  /* N64 +0xF */
-    f32 F_x;  /* N64 +0x10 */
-    f32 F_y;  /* N64 +0x14 */
-    f32 F_z;  /* N64 +0x18 */
-    f32 M_x;  /* N64 +0x1C */
-    f32 M_y;  /* N64 +0x20 */
-    f32 M_z;  /* N64 +0x24 */
-    f32 A_x;  /* N64 +0x28 */
-    f32 A_y;  /* N64 +0x2C */
-    f32 A_z;  /* N64 +0x30 */
-    f32 AA_x;  /* N64 +0x34 */
-    f32 AA_y;  /* N64 +0x38 */
-    f32 AA_z;  /* N64 +0x3C */
-    f32 V_x;  /* N64 +0x40 */
-    f32 V_y;  /* N64 +0x44 */
-    f32 V_z;  /* N64 +0x48 */
-    f32 W_x;  /* N64 +0x4C */
-    f32 W_y;  /* N64 +0x50 */
-    f32 W_z;  /* N64 +0x54 */
-    f32 D_x;  /* N64 +0x58 */
-    f32 D_y;  /* N64 +0x5C */
-    f32 D_z;  /* N64 +0x60 */
-    f32 TIREFORCE_0_x;  /* N64 +0x64 */
-    f32 TIREFORCE_0_y;  /* N64 +0x68 */
-    f32 TIREFORCE_0_z;  /* N64 +0x6C */
-    f32 TIREFORCE_1_x;  /* N64 +0x70 */
-    f32 TIREFORCE_1_y;  /* N64 +0x74 */
-    f32 TIREFORCE_1_z;  /* N64 +0x78 */
-    f32 TIREFORCE_2_x;  /* N64 +0x7C */
-    f32 TIREFORCE_2_y;  /* N64 +0x80 */
-    f32 TIREFORCE_2_z;  /* N64 +0x84 */
-    f32 TIREFORCE_3_x;  /* N64 +0x88 */
-    f32 TIREFORCE_3_y;  /* N64 +0x8C */
-    f32 TIREFORCE_3_z;  /* N64 +0x90 */
-    f32 TIREV_0_x;  /* N64 +0x94 */
-    f32 TIREV_0_y;  /* N64 +0x98 */
-    f32 TIREV_0_z;  /* N64 +0x9C */
-    f32 TIREV_1_x;  /* N64 +0xA0 */
-    f32 TIREV_1_y;  /* N64 +0xA4 */
-    f32 TIREV_1_z;  /* N64 +0xA8 */
-    f32 TIREV_2_x;  /* N64 +0xAC */
-    f32 TIREV_2_y;  /* N64 +0xB0 */
-    f32 TIREV_2_z;  /* N64 +0xB4 */
-    f32 TIREV_3_x;  /* N64 +0xB8 */
-    f32 TIREV_3_y;  /* N64 +0xBC */
-    f32 TIREV_3_z;  /* N64 +0xC0 */
-    f32 BODYFORCE_0_x;  /* N64 +0xC4 */
-    f32 BODYFORCE_0_y;  /* N64 +0xC8 */
-    f32 BODYFORCE_0_z;  /* N64 +0xCC */
-    f32 BODYFORCE_1_x;  /* N64 +0xD0 */
-    f32 BODYFORCE_1_y;  /* N64 +0xD4 */
-    f32 BODYFORCE_1_z;  /* N64 +0xD8 */
-    f32 BODYFORCE_2_x;  /* N64 +0xDC */
-    f32 BODYFORCE_2_y;  /* N64 +0xE0 */
-    f32 BODYFORCE_2_z;  /* N64 +0xE4 */
-    f32 BODYFORCE_3_x;  /* N64 +0xE8 */
-    f32 BODYFORCE_3_y;  /* N64 +0xEC */
-    f32 BODYFORCE_3_z;  /* N64 +0xF0 */
-    f32 BODYR_0_x;  /* N64 +0xF4 */
-    f32 BODYR_0_y;  /* N64 +0xF8 */
-    f32 BODYR_0_z;  /* N64 +0xFC */
-    f32 BODYR_1_x;  /* N64 +0x100 */
-    f32 BODYR_1_y;  /* N64 +0x104 */
-    f32 BODYR_1_z;  /* N64 +0x108 */
-    f32 BODYR_2_x;  /* N64 +0x10C */
-    f32 BODYR_2_y;  /* N64 +0x110 */
-    f32 BODYR_2_z;  /* N64 +0x114 */
-    f32 BODYR_3_x;  /* N64 +0x118 */
-    f32 BODYR_3_y;  /* N64 +0x11C */
-    f32 BODYR_3_z;  /* N64 +0x120 */
-    f32 CENTERFORCE_x;  /* N64 +0x124 */
-    f32 CENTERFORCE_y;  /* N64 +0x128 */
-    f32 CENTERFORCE_z;  /* N64 +0x12C */
-    f32 lastforce_x;  /* N64 +0x130 */
-    f32 lastforce_y;  /* N64 +0x134 */
-    f32 lastforce_z;  /* N64 +0x138 */
-    f32 CENTERMOMENT_x;  /* N64 +0x13C */
-    f32 CENTERMOMENT_y;  /* N64 +0x140 */
-    f32 CENTERMOMENT_z;  /* N64 +0x144 */
-    f32 peak_body_force_0_x;  /* N64 +0x148 */
-    f32 peak_body_force_0_y;  /* N64 +0x14C */
-    f32 peak_body_force_0_z;  /* N64 +0x150 */
-    f32 peak_body_force_1_x;  /* N64 +0x154 */
-    f32 peak_body_force_1_y;  /* N64 +0x158 */
-    f32 peak_body_force_1_z;  /* N64 +0x15C */
-    f32 peak_center_force_0_x;  /* N64 +0x160 */
-    f32 peak_center_force_0_y;  /* N64 +0x164 */
-    f32 peak_center_force_0_z;  /* N64 +0x168 */
-    f32 peak_center_force_1_x;  /* N64 +0x16C */
-    f32 peak_center_force_1_y;  /* N64 +0x170 */
-    f32 peak_center_force_1_z;  /* N64 +0x174 */
-    f32 tire_uv_0;  /* N64 +0x178 */
-    f32 tire_uv_1;  /* N64 +0x17C */
-    f32 tire_uv_2;  /* N64 +0x180 */
-    f32 tire_uv_3;  /* N64 +0x184 */
-    f32 tire_uv_4;  /* N64 +0x188 */
-    f32 tire_uv_5;  /* N64 +0x18C */
-    f32 tire_uv_6;  /* N64 +0x190 */
-    f32 tire_uv_7;  /* N64 +0x194 */
-    f32 tire_uv_8;  /* N64 +0x198 */
-    f32 tire_uv_9;  /* N64 +0x19C */
-    f32 tire_uv_10;  /* N64 +0x1A0 */
-    f32 tire_uv_11;  /* N64 +0x1A4 */
-    f32 tire_uv_12;  /* N64 +0x1A8 */
-    f32 tire_uv_13;  /* N64 +0x1AC */
-    f32 tire_uv_14;  /* N64 +0x1B0 */
-    f32 tire_uv_15;  /* N64 +0x1B4 */
-    f32 tire_uv_16;  /* N64 +0x1B8 */
-    f32 tire_uv_17;  /* N64 +0x1BC */
-    f32 tire_uv_18;  /* N64 +0x1C0 */
-    f32 tire_uv_19;  /* N64 +0x1C4 */
-    f32 tire_uv_20;  /* N64 +0x1C8 */
-    f32 tire_uv_21;  /* N64 +0x1CC */
-    f32 tire_uv_22;  /* N64 +0x1D0 */
-    f32 tire_uv_23;  /* N64 +0x1D4 */
-    f32 tire_uv_24;  /* N64 +0x1D8 */
-    f32 tire_uv_25;  /* N64 +0x1DC */
-    f32 tire_uv_26;  /* N64 +0x1E0 */
-    f32 tire_uv_27;  /* N64 +0x1E4 */
-    f32 tire_uv_28;  /* N64 +0x1E8 */
-    f32 tire_uv_29;  /* N64 +0x1EC */
-    f32 tire_uv_30;  /* N64 +0x1F0 */
-    f32 tire_uv_31;  /* N64 +0x1F4 */
-    f32 tire_uv_32;  /* N64 +0x1F8 */
-    f32 tire_uv_33;  /* N64 +0x1FC */
-    f32 tire_uv_34;  /* N64 +0x200 */
-    f32 tire_uv_35;  /* N64 +0x204 */
-    f32 G_x;  /* N64 +0x208 */
-    f32 G_y;  /* N64 +0x20C */
-    f32 G_z;  /* N64 +0x210 */
-    f32 RWA_x;  /* N64 +0x214 */
-    f32 RWA_y;  /* N64 +0x218 */
-    f32 RWA_z;  /* N64 +0x21C */
-    f32 RWV_x;  /* N64 +0x220 */
-    f32 RWV_y;  /* N64 +0x224 */
-    f32 RWV_z;  /* N64 +0x228 */
-    f32 RWR[3];  /* N64 +0x22C */
-    f32 lastRWR_x;  /* N64 +0x238 */
-    f32 lastRWR_y;  /* N64 +0x23C */
-    f32 lastRWR_z;  /* N64 +0x240 */
-    f32 TIRERWR_0_x;  /* N64 +0x244 */
-    u8 _pad_0x248[0x4];  /* N64 +0x248 */
-    f32 TIRERWR_0_z;  /* N64 +0x24C */
-    u8 _pad_0x250[0x4];  /* N64 +0x250 */
-    f32 TIRERWR_1_y;  /* N64 +0x254 */
-    u8 _pad_0x258[0x4];  /* N64 +0x258 */
-    f32 TIRERWR_2_x;  /* N64 +0x25C */
-    u8 _pad_0x260[0x4];  /* N64 +0x260 */
-    f32 TIRERWR_2_z;  /* N64 +0x264 */
-    u8 _pad_0x268[0x4];  /* N64 +0x268 */
-    f32 TIRERWR_3_y;  /* N64 +0x26C */
-    f32 TIRERWR_3_z;  /* N64 +0x270 */
-    f32 BODYRWR_0_x;  /* N64 +0x274 */
-    u8 _pad_0x278[0x4];  /* N64 +0x278 */
-    f32 BODYRWR_0_z;  /* N64 +0x27C */
-    u8 _pad_0x280[0x4];  /* N64 +0x280 */
-    f32 BODYRWR_1_y;  /* N64 +0x284 */
-    u8 _pad_0x288[0x4];  /* N64 +0x288 */
-    f32 BODYRWR_2_x;  /* N64 +0x28C */
-    f32 BODYRWR_2_y;  /* N64 +0x290 */
-    f32 BODYRWR_2_z;  /* N64 +0x294 */
-    f32 BODYRWR_3_x;  /* N64 +0x298 */
-    f32 BODYRWR_3_y;  /* N64 +0x29C */
-    f32 BODYRWR_3_z;  /* N64 +0x2A0 */
-    f32 lastBODYRWR_0;  /* N64 +0x2A4 */
-    f32 lastBODYRWR_1;  /* N64 +0x2A8 */
-    f32 lastBODYRWR_2;  /* N64 +0x2AC */
-    f32 lastBODYRWR_3;  /* N64 +0x2B0 */
-    f32 lastBODYRWR_4;  /* N64 +0x2B4 */
-    f32 lastBODYRWR_5;  /* N64 +0x2B8 */
-    f32 lastBODYRWR_6;  /* N64 +0x2BC */
-    f32 lastBODYRWR_7;  /* N64 +0x2C0 */
-    f32 lastBODYRWR_8;  /* N64 +0x2C4 */
-    f32 lastBODYRWR_9;  /* N64 +0x2C8 */
-    f32 lastBODYRWR_10;  /* N64 +0x2CC */
-    f32 lastBODYRWR_11;  /* N64 +0x2D0 */
-    f32 GRW_x;  /* N64 +0x2D4 */
-    f32 GRW_y;  /* N64 +0x2D8 */
-    f32 GRW_z;  /* N64 +0x2DC */
-    f32 euler_sum[3];  /* N64 +0x2E0 */
-    f32 UV_00;  /* N64 +0x2EC */
-    f32 UV_01;  /* N64 +0x2F0 */
-    f32 UV_02;  /* N64 +0x2F4 */
-    f32 UV_10;  /* N64 +0x2F8 */
-    f32 UV_11;  /* N64 +0x2FC */
-    f32 UV_12;  /* N64 +0x300 */
-    f32 UV_20;  /* N64 +0x304 */
-    f32 UV_21;  /* N64 +0x308 */
-    f32 UV_22;  /* N64 +0x30C */
-    f32 wheel_basis[36];  /* N64 +0x310 */
-    u32 wheel_cell_0;  /* N64 +0x3A0 */
-    u32 wheel_cell_1;  /* N64 +0x3A4 */
-    u32 wheel_cell_2;  /* N64 +0x3A8 */
-    u32 wheel_cell_3;  /* N64 +0x3AC */
-    f32 steerangle;  /* N64 +0x3B0 */
-    f32 torque_0;  /* N64 +0x3B4 */
-    f32 torque_1;  /* N64 +0x3B8 */
-    f32 torque_2;  /* N64 +0x3BC */
-    f32 torque_3;  /* N64 +0x3C0 */
-    f32 steergain;  /* N64 +0x3C4 */
-    f32 trail;  /* N64 +0x3C8 */
-    f32 clutch;  /* N64 +0x3CC */
-    f32 throttle;  /* N64 +0x3D0 */
-    f32 brake;  /* N64 +0x3D4 */
-    f32 brakeroll;  /* N64 +0x3D8 */
-    f32 brakegain_0;  /* N64 +0x3DC */
-    f32 brakegain_1;  /* N64 +0x3E0 */
-    f32 brakegain_2;  /* N64 +0x3E4 */
-    f32 brakegain_3;  /* N64 +0x3E8 */
-    f32 pitchangle;  /* N64 +0x3EC */
-    f32 magvel;  /* N64 +0x3F0 */
-    s16 gear;  /* N64 +0x3F4 */
-    s16 commandgear;  /* N64 +0x3F6 */
-    s16 wing_deployed;  /* N64 +0x3F8 */
-    s32 sound;  /* N64 +0x3FC */
-    f32 scale;  /* N64 +0x400 */
-    f32 engtorque;  /* N64 +0x404 */
-    f32 engangvel;  /* N64 +0x408 */
-    TorqueCurve *torquecurve;  /* N64 +0x40C */
-    f32 dwtorque;  /* N64 +0x410 */
-    f32 dwinvmi;  /* N64 +0x414 */
-    f32 efdwinvmi;  /* N64 +0x418 */
-    f32 dwangvel;  /* N64 +0x41C */
-    f32 clutchtorque;  /* N64 +0x420 */
-    f32 clutchangvel;  /* N64 +0x424 */
-    f32 transratio;  /* N64 +0x428 */
-    f32 totalratio;  /* N64 +0x42C */
-    f32 tire0_tradius;  /* N64 +0x430 */
-    f32 tire0_springK;  /* N64 +0x434 */
-    f32 tire0_rubdamp;  /* N64 +0x438 */
-    f32 tire0_PaveCstiff;  /* N64 +0x43C */
-    f32 tire0_PaveCfmax;  /* N64 +0x440 */
-    f32 tire0_invmi;  /* N64 +0x444 */
-    f32 tire0_Zforce;  /* N64 +0x448 */
-    f32 tire0_Afmax;  /* N64 +0x44C */
-    f32 tire0_k1;  /* N64 +0x450 */
-    f32 tire0_k2;  /* N64 +0x454 */
-    f32 tire0_k3;  /* N64 +0x458 */
-    f32 tire0_l2;  /* N64 +0x45C */
-    f32 tire0_l3;  /* N64 +0x460 */
-    f32 tire0_m1;  /* N64 +0x464 */
-    f32 tire0_m2;  /* N64 +0x468 */
-    f32 tire0_m3;  /* N64 +0x46C */
-    f32 tire0_m4;  /* N64 +0x470 */
-    f32 tire0_patchy;  /* N64 +0x474 */
-    f32 tire0_angvel;  /* N64 +0x478 */
-    f32 tire0_sliptorque;  /* N64 +0x47C */
-    f32 tire0_sideforce;  /* N64 +0x480 */
-    f32 tire0_traction;  /* N64 +0x484 */
-    s8 tire0_slipflag;  /* N64 +0x488 */
-    f32 tire1_tradius;  /* N64 +0x48C */
-    f32 tire1_springK;  /* N64 +0x490 */
-    f32 tire1_rubdamp;  /* N64 +0x494 */
-    f32 tire1_PaveCstiff;  /* N64 +0x498 */
-    f32 tire1_PaveCfmax;  /* N64 +0x49C */
-    f32 tire1_invmi;  /* N64 +0x4A0 */
-    f32 tire1_Zforce;  /* N64 +0x4A4 */
-    f32 tire1_Afmax;  /* N64 +0x4A8 */
-    f32 tire1_k1;  /* N64 +0x4AC */
-    f32 tire1_k2;  /* N64 +0x4B0 */
-    f32 tire1_k3;  /* N64 +0x4B4 */
-    f32 tire1_l2;  /* N64 +0x4B8 */
-    f32 tire1_l3;  /* N64 +0x4BC */
-    f32 tire1_m1;  /* N64 +0x4C0 */
-    f32 tire1_m2;  /* N64 +0x4C4 */
-    f32 tire1_m3;  /* N64 +0x4C8 */
-    f32 tire1_m4;  /* N64 +0x4CC */
-    f32 tire1_patchy;  /* N64 +0x4D0 */
-    f32 tire1_angvel;  /* N64 +0x4D4 */
-    f32 tire1_sliptorque;  /* N64 +0x4D8 */
-    f32 tire1_sideforce;  /* N64 +0x4DC */
-    f32 tire1_traction;  /* N64 +0x4E0 */
-    s8 tire1_slipflag;  /* N64 +0x4E4 */
-    f32 tire2_tradius;  /* N64 +0x4E8 */
-    f32 tire2_springK;  /* N64 +0x4EC */
-    f32 tire2_rubdamp;  /* N64 +0x4F0 */
-    f32 tire2_PaveCstiff;  /* N64 +0x4F4 */
-    f32 tire2_PaveCfmax;  /* N64 +0x4F8 */
-    f32 tire2_invmi;  /* N64 +0x4FC */
-    f32 tire2_Zforce;  /* N64 +0x500 */
-    f32 tire2_Afmax;  /* N64 +0x504 */
-    f32 tire2_k1;  /* N64 +0x508 */
-    f32 tire2_k2;  /* N64 +0x50C */
-    f32 tire2_k3;  /* N64 +0x510 */
-    f32 tire2_l2;  /* N64 +0x514 */
-    f32 tire2_l3;  /* N64 +0x518 */
-    f32 tire2_m1;  /* N64 +0x51C */
-    f32 tire2_m2;  /* N64 +0x520 */
-    f32 tire2_m3;  /* N64 +0x524 */
-    f32 tire2_m4;  /* N64 +0x528 */
-    f32 tire2_patchy;  /* N64 +0x52C */
-    f32 tire2_angvel;  /* N64 +0x530 */
-    f32 tire2_sliptorque;  /* N64 +0x534 */
-    f32 tire2_sideforce;  /* N64 +0x538 */
-    f32 tire2_traction;  /* N64 +0x53C */
-    s8 tire2_slipflag;  /* N64 +0x540 */
-    f32 tire3_tradius;  /* N64 +0x544 */
-    f32 tire3_springK;  /* N64 +0x548 */
-    f32 tire3_rubdamp;  /* N64 +0x54C */
-    f32 tire3_PaveCstiff;  /* N64 +0x550 */
-    f32 tire3_PaveCfmax;  /* N64 +0x554 */
-    f32 tire3_invmi;  /* N64 +0x558 */
-    f32 tire3_Zforce;  /* N64 +0x55C */
-    f32 tire3_Afmax;  /* N64 +0x560 */
-    f32 tire3_k1;  /* N64 +0x564 */
-    f32 tire3_k2;  /* N64 +0x568 */
-    f32 tire3_k3;  /* N64 +0x56C */
-    f32 tire3_l2;  /* N64 +0x570 */
-    f32 tire3_l3;  /* N64 +0x574 */
-    f32 tire3_m1;  /* N64 +0x578 */
-    f32 tire3_m2;  /* N64 +0x57C */
-    f32 tire3_m3;  /* N64 +0x580 */
-    f32 tire3_m4;  /* N64 +0x584 */
-    f32 tire3_patchy;  /* N64 +0x588 */
-    f32 tire3_angvel;  /* N64 +0x58C */
-    f32 tire3_sliptorque;  /* N64 +0x590 */
-    f32 tire3_sideforce;  /* N64 +0x594 */
-    f32 tire3_traction;  /* N64 +0x598 */
-    s8 tire3_slipflag;  /* N64 +0x59C */
-    u16 wheelPoly[4];  /* N64 +0x5A0 */
-    s8 magicdif;  /* N64 +0x5A8 */
-    s8 nothrusttorque;  /* N64 +0x5A9 */
-    f32 drag;  /* N64 +0x5AC */
-    f32 rolling_resistance;  /* N64 +0x5B0 */
-    f32 torque_scale;  /* N64 +0x5B4 */
-    f32 wing_torque_gain;  /* N64 +0x5B8 */
-    f32 mass;  /* N64 +0x5BC */
-    f32 mass_scale;  /* N64 +0x5C0 */
-    f32 spring;  /* N64 +0x5C4 */
-    f32 wheelbase;  /* N64 +0x5C8 */
-    f32 suscomp_0;  /* N64 +0x5CC */
-    f32 suscomp_1;  /* N64 +0x5D0 */
-    f32 suscomp_2;  /* N64 +0x5D4 */
-    f32 suscomp_3;  /* N64 +0x5D8 */
-    f32 tpcomp_0;  /* N64 +0x5DC */
-    f32 tpcomp_1;  /* N64 +0x5E0 */
-    f32 tpcomp_2;  /* N64 +0x5E4 */
-    f32 tpcomp_3;  /* N64 +0x5E8 */
-    f32 wheel_gap[4];  /* N64 +0x5EC */
-    f32 airvel_0;  /* N64 +0x5FC */
-    f32 airvel_1;  /* N64 +0x600 */
-    f32 airvel_2;  /* N64 +0x604 */
-    f32 airvel_3;  /* N64 +0x608 */
-    s32 roadcode_0;  /* N64 +0x60C */
-    s32 roadcode_1;  /* N64 +0x610 */
-    s32 roadcode_2;  /* N64 +0x614 */
-    s32 roadcode_3;  /* N64 +0x618 */
-    u16 sviscode[3];  /* N64 +0x61C */
-    u16 sviscode_3;  /* N64 +0x622 */
-    s16 roadboost;  /* N64 +0x624 */
-    s16 roadboost_1;  /* N64 +0x626 */
-    s16 roadboost_2;  /* N64 +0x628 */
-    s16 roadboost_3;  /* N64 +0x62A */
-    union { s16 sound_flags_0; u16 sound_flags_vj_sound_flags; };  /* N64 +0x62C */
-    s16 sound_flags_1;  /* N64 +0x62E */
-    s16 sound_flags_2;  /* N64 +0x630 */
-    s16 sound_flags_3;  /* N64 +0x632 */
-    f32 dt_634_;  /* N64 +0x634 */
-    f32 idt_638_;  /* N64 +0x638 */
-    f32 crashthreshold;  /* N64 +0x63C */
-    s8 enabled;  /* N64 +0x640 */
-    union { s8 topscrape_641_; u8 topscrape; };  /* N64 +0x641 */
-    s8 thumpflag_642_;  /* N64 +0x642 */
-    s8 last_collision_kind;  /* N64 +0x643 */
-    s16 collision_mask;  /* N64 +0x644 */
-    CollPoly *push_poly;  /* N64 +0x648 */
-    f32 thumpthreshold;  /* N64 +0x64C */
-    f32 forceavg;  /* N64 +0x650 */
-    f32 colrad;  /* N64 +0x654 */
-    f32 shifttime;  /* N64 +0x658 */
-    s16 bog_state;  /* N64 +0x65C */
-    f32 respawn_pos_x;  /* N64 +0x660 */
-    f32 respawn_pos_y;  /* N64 +0x664 */
-    f32 respawn_pos_z;  /* N64 +0x668 */
-    f32 resurrect_pos_x;  /* N64 +0x66C */
-    f32 resurrect_pos_y;  /* N64 +0x670 */
-    f32 resurrect_pos_z;  /* N64 +0x674 */
-    f32 resurrect_uvs_00;  /* N64 +0x678 */
-    f32 resurrect_uvs_01;  /* N64 +0x67C */
-    f32 resurrect_uvs_02;  /* N64 +0x680 */
-    f32 resurrect_uvs_10;  /* N64 +0x684 */
-    f32 resurrect_uvs_11;  /* N64 +0x688 */
-    f32 resurrect_uvs_12;  /* N64 +0x68C */
-    f32 resurrect_uvs_20;  /* N64 +0x690 */
-    f32 resurrect_uvs_21;  /* N64 +0x694 */
-    f32 resurrect_uvs_22;  /* N64 +0x698 */
-    f32 quat_start[4];  /* N64 +0x69C */
-    f32 quat_end[4];  /* N64 +0x6AC */
-    s32 speed;  /* N64 +0x6BC */
-    f32 resurrect_velocity;  /* N64 +0x6C0 */
-    s16 respawn;  /* N64 +0x6C4 */
-    f32 resurrect_time;  /* N64 +0x6C8 */
-    s8 reset_requested;  /* N64 +0x6CC */
-    s8 index;  /* N64 +0x6CD */
-    s16 camera;  /* N64 +0x6D0 */
-    f32 init_pos[3];  /* N64 +0x6D4 */
-    f32 inituv_0;  /* N64 +0x6E0 */
-    f32 inituv_1;  /* N64 +0x6E4 */
-    f32 inituv_2;  /* N64 +0x6E8 */
-    f32 inituv_3;  /* N64 +0x6EC */
-    f32 inituv_4;  /* N64 +0x6F0 */
-    f32 inituv_5;  /* N64 +0x6F4 */
-    f32 inituv_6;  /* N64 +0x6F8 */
-    f32 inituv_7;  /* N64 +0x6FC */
-    f32 inituv_8;  /* N64 +0x700 */
-    f32 grid_pos_x;  /* N64 +0x704 */
-    f32 grid_pos_y;  /* N64 +0x708 */
-    f32 grid_pos_z;  /* N64 +0x70C */
-    s32 fastin_lasttime;  /* N64 +0x710 */
-    f32 clock;  /* N64 +0x714 */
-    f32 fastin_modeltime;  /* N64 +0x718 */
-    s16 selected;  /* N64 +0x71C */
-    f32 steer;  /* N64 +0x720 */
-    f32 mainin_clutch;  /* N64 +0x724 */
-    f32 mainin_brake;  /* N64 +0x728 */
-    f32 gas;  /* N64 +0x72C */
-    s8 mainin_gear;  /* N64 +0x730 */
-    s8 flagB;  /* N64 +0x731 */
-    s8 flagA;  /* N64 +0x732 */
-    f32 base_RWA_x;  /* N64 +0x734 */
-    f32 base_RWA_y;  /* N64 +0x738 */
-    f32 base_RWA_z;  /* N64 +0x73C */
-    f32 base_RWV_x;  /* N64 +0x740 */
-    f32 base_RWV_y;  /* N64 +0x744 */
-    f32 base_RWV_z;  /* N64 +0x748 */
-    f32 base_RWR_x;  /* N64 +0x74C */
-    f32 base_RWR_y;  /* N64 +0x750 */
-    f32 base_RWR_z;  /* N64 +0x754 */
-    s16 mph_758_;  /* N64 +0x758 */
-    f32 wheelHeight_vj_wheelHeight;  /* N64 +0x75C */
-    f32 wheelHeight_1;  /* N64 +0x760 */
-    f32 wheelHeight_2;  /* N64 +0x764 */
-    f32 wheelHeight_3;  /* N64 +0x768 */
-    f32 airdist[4];  /* N64 +0x76C */
-    f32 reckon_RWV_x;  /* N64 +0x77C */
-    f32 reckon_RWV_y;  /* N64 +0x780 */
-    f32 reckon_RWV_z;  /* N64 +0x784 */
-    f32 reckon_RWA_x;  /* N64 +0x788 */
-    f32 reckon_RWA_y;  /* N64 +0x78C */
-    f32 reckon_RWA_z;  /* N64 +0x790 */
-    f32 reckonRWR[3];  /* N64 +0x794 */
-    f32 reckon_UV_00;  /* N64 +0x7A0 */
-    f32 reckon_UV_01;  /* N64 +0x7A4 */
-    f32 reckon_UV_02;  /* N64 +0x7A8 */
-    f32 reckon_UV_10;  /* N64 +0x7AC */
-    f32 reckon_UV_11;  /* N64 +0x7B0 */
-    f32 reckon_UV_12;  /* N64 +0x7B4 */
-    f32 reckon_UV_20;  /* N64 +0x7B8 */
-    f32 reckon_UV_21;  /* N64 +0x7BC */
-    f32 reckon_UV_22;  /* N64 +0x7C0 */
-    s16 path_node;  /* N64 +0x7C4 */
-    s16 slot;  /* N64 +0x7C6 */
-    s16 in_game;  /* N64 +0x7C8 */
-    s16 s7CA;  /* N64 +0x7CA */
-    s8 kind;  /* N64 +0x7CC */
-    s8 tune;  /* N64 +0x7CD */
-    s8 variant;  /* N64 +0x7CE */
-    s8 style;  /* N64 +0x7CF */
-    s16 rpm;  /* N64 +0x7D0 */
-    u32 flags;  /* N64 +0x7D4 */
-    f32 stuck_time;  /* N64 +0x7D8 */
-    s8 laparmed;  /* N64 +0x7DC */
-    s8 data_valid_7DD_;  /* N64 +0x7DD */
-    s8 avoid_ok;  /* N64 +0x7DE */
-    s8 hide_car_7DF_;  /* N64 +0x7DF */
-    s16 force;  /* N64 +0x7E0 */
-    s16 last_cp;  /* N64 +0x7E2 */
-    s16 next_cp;  /* N64 +0x7E4 */
-    s16 drone_target;  /* N64 +0x7E6 */
-    s8 laps;  /* N64 +0x7E8 */
-    s8 cp_side;  /* N64 +0x7E9 */
-    s8 done_a;  /* N64 +0x7EA */
-    s8 done_b;  /* N64 +0x7EB */
-    f32 drone_scale;  /* N64 +0x7EC */
-    f32 time_boost;  /* N64 +0x7F0 */
-    f32 time_fudge_7F4_;  /* N64 +0x7F4 */
-    f32 level_vj_level;  /* N64 +0x7F8 */
-    f32 wheel_b;  /* N64 +0x7FC */
-    f32 wheel_c;  /* N64 +0x800 */
-    f32 wheel_d;  /* N64 +0x804 */
+    CarSpec *tires;
+    CarTuning *params;
+    u8 car_type;
+    s8 transmission_type;
+    s8 autotrans;
+    s8 tune_type;
+    s8 category;
+    s8 traction_type;
+    s8 mass_type;
+    s8 body_type;
+    f32 F_x;
+    f32 F_y;
+    f32 F_z;
+    f32 M_x;
+    f32 M_y;
+    f32 M_z;
+    f32 A_x;
+    f32 A_y;
+    f32 A_z;
+    f32 AA_x;
+    f32 AA_y;
+    f32 AA_z;
+    f32 V_x;
+    f32 V_y;
+    f32 V_z;
+    f32 W_x;
+    f32 W_y;
+    f32 W_z;
+    f32 D_x;
+    f32 D_y;
+    f32 D_z;
+    f32 TIREFORCE_0_x;
+    f32 TIREFORCE_0_y;
+    f32 TIREFORCE_0_z;
+    f32 TIREFORCE_1_x;
+    f32 TIREFORCE_1_y;
+    f32 TIREFORCE_1_z;
+    f32 TIREFORCE_2_x;
+    f32 TIREFORCE_2_y;
+    f32 TIREFORCE_2_z;
+    f32 TIREFORCE_3_x;
+    f32 TIREFORCE_3_y;
+    f32 TIREFORCE_3_z;
+    f32 TIREV_0_x;
+    f32 TIREV_0_y;
+    f32 TIREV_0_z;
+    f32 TIREV_1_x;
+    f32 TIREV_1_y;
+    f32 TIREV_1_z;
+    f32 TIREV_2_x;
+    f32 TIREV_2_y;
+    f32 TIREV_2_z;
+    f32 TIREV_3_x;
+    f32 TIREV_3_y;
+    f32 TIREV_3_z;
+    f32 BODYFORCE_0_x;
+    f32 BODYFORCE_0_y;
+    f32 BODYFORCE_0_z;
+    f32 BODYFORCE_1_x;
+    f32 BODYFORCE_1_y;
+    f32 BODYFORCE_1_z;
+    f32 BODYFORCE_2_x;
+    f32 BODYFORCE_2_y;
+    f32 BODYFORCE_2_z;
+    f32 BODYFORCE_3_x;
+    f32 BODYFORCE_3_y;
+    f32 BODYFORCE_3_z;
+    f32 BODYR_0_x;
+    f32 BODYR_0_y;
+    f32 BODYR_0_z;
+    f32 BODYR_1_x;
+    f32 BODYR_1_y;
+    f32 BODYR_1_z;
+    f32 BODYR_2_x;
+    f32 BODYR_2_y;
+    f32 BODYR_2_z;
+    f32 BODYR_3_x;
+    f32 BODYR_3_y;
+    f32 BODYR_3_z;
+    f32 CENTERFORCE_x;
+    f32 CENTERFORCE_y;
+    f32 CENTERFORCE_z;
+    f32 lastforce_x;
+    f32 lastforce_y;
+    f32 lastforce_z;
+    f32 CENTERMOMENT_x;
+    f32 CENTERMOMENT_y;
+    f32 CENTERMOMENT_z;
+    f32 peak_body_force_0_x;
+    f32 peak_body_force_0_y;
+    f32 peak_body_force_0_z;
+    f32 peak_body_force_1_x;
+    f32 peak_body_force_1_y;
+    f32 peak_body_force_1_z;
+    f32 peak_center_force_0_x;
+    f32 peak_center_force_0_y;
+    f32 peak_center_force_0_z;
+    f32 peak_center_force_1_x;
+    f32 peak_center_force_1_y;
+    f32 peak_center_force_1_z;
+    f32 tire_uv_0;
+    f32 tire_uv_1;
+    f32 tire_uv_2;
+    f32 tire_uv_3;
+    f32 tire_uv_4;
+    f32 tire_uv_5;
+    f32 tire_uv_6;
+    f32 tire_uv_7;
+    f32 tire_uv_8;
+    f32 tire_uv_9;
+    f32 tire_uv_10;
+    f32 tire_uv_11;
+    f32 tire_uv_12;
+    f32 tire_uv_13;
+    f32 tire_uv_14;
+    f32 tire_uv_15;
+    f32 tire_uv_16;
+    f32 tire_uv_17;
+    f32 tire_uv_18;
+    f32 tire_uv_19;
+    f32 tire_uv_20;
+    f32 tire_uv_21;
+    f32 tire_uv_22;
+    f32 tire_uv_23;
+    f32 tire_uv_24;
+    f32 tire_uv_25;
+    f32 tire_uv_26;
+    f32 tire_uv_27;
+    f32 tire_uv_28;
+    f32 tire_uv_29;
+    f32 tire_uv_30;
+    f32 tire_uv_31;
+    f32 tire_uv_32;
+    f32 tire_uv_33;
+    f32 tire_uv_34;
+    f32 tire_uv_35;
+    f32 G_x;
+    f32 G_y;
+    f32 G_z;
+    f32 RWA_x;
+    f32 RWA_y;
+    f32 RWA_z;
+    f32 RWV_x;
+    f32 RWV_y;
+    f32 RWV_z;
+    f32 RWR[3];
+    f32 lastRWR_x;
+    f32 lastRWR_y;
+    f32 lastRWR_z;
+    f32 TIRERWR_0_x;
+    u8 _pad_0x248[0x4];
+    f32 TIRERWR_0_z;
+    u8 _pad_0x250[0x4];
+    f32 TIRERWR_1_y;
+    u8 _pad_0x258[0x4];
+    f32 TIRERWR_2_x;
+    u8 _pad_0x260[0x4];
+    f32 TIRERWR_2_z;
+    u8 _pad_0x268[0x4];
+    f32 TIRERWR_3_y;
+    f32 TIRERWR_3_z;
+    f32 BODYRWR_0_x;
+    u8 _pad_0x278[0x4];
+    f32 BODYRWR_0_z;
+    u8 _pad_0x280[0x4];
+    f32 BODYRWR_1_y;
+    u8 _pad_0x288[0x4];
+    f32 BODYRWR_2_x;
+    f32 BODYRWR_2_y;
+    f32 BODYRWR_2_z;
+    f32 BODYRWR_3_x;
+    f32 BODYRWR_3_y;
+    f32 BODYRWR_3_z;
+    f32 lastBODYRWR_0;
+    f32 lastBODYRWR_1;
+    f32 lastBODYRWR_2;
+    f32 lastBODYRWR_3;
+    f32 lastBODYRWR_4;
+    f32 lastBODYRWR_5;
+    f32 lastBODYRWR_6;
+    f32 lastBODYRWR_7;
+    f32 lastBODYRWR_8;
+    f32 lastBODYRWR_9;
+    f32 lastBODYRWR_10;
+    f32 lastBODYRWR_11;
+    f32 GRW_x;
+    f32 GRW_y;
+    f32 GRW_z;
+    f32 euler_sum[3];
+    f32 UV_00;
+    f32 UV_01;
+    f32 UV_02;
+    f32 UV_10;
+    f32 UV_11;
+    f32 UV_12;
+    f32 UV_20;
+    f32 UV_21;
+    f32 UV_22;
+    f32 wheel_basis[36];
+    u32 wheel_cell_0;
+    u32 wheel_cell_1;
+    u32 wheel_cell_2;
+    u32 wheel_cell_3;
+    f32 steerangle;
+    f32 torque_0;
+    f32 torque_1;
+    f32 torque_2;
+    f32 torque_3;
+    f32 steergain;
+    f32 trail;
+    f32 clutch;
+    f32 throttle;
+    f32 brake;
+    f32 brakeroll;
+    f32 brakegain_0;
+    f32 brakegain_1;
+    f32 brakegain_2;
+    f32 brakegain_3;
+    f32 pitchangle;
+    f32 magvel;
+    s16 gear;
+    s16 commandgear;
+    s16 wing_deployed;
+    s32 sound;
+    f32 scale;
+    f32 engtorque;
+    f32 engangvel;
+    TorqueCurve *torquecurve;
+    f32 dwtorque;
+    f32 dwinvmi;
+    f32 efdwinvmi;
+    f32 dwangvel;
+    f32 clutchtorque;
+    f32 clutchangvel;
+    f32 transratio;
+    f32 totalratio;
+    f32 tire0_tradius;
+    f32 tire0_springK;
+    f32 tire0_rubdamp;
+    f32 tire0_PaveCstiff;
+    f32 tire0_PaveCfmax;
+    f32 tire0_invmi;
+    f32 tire0_Zforce;
+    f32 tire0_Afmax;
+    f32 tire0_k1;
+    f32 tire0_k2;
+    f32 tire0_k3;
+    f32 tire0_l2;
+    f32 tire0_l3;
+    f32 tire0_m1;
+    f32 tire0_m2;
+    f32 tire0_m3;
+    f32 tire0_m4;
+    f32 tire0_patchy;
+    f32 tire0_angvel;
+    f32 tire0_sliptorque;
+    f32 tire0_sideforce;
+    f32 tire0_traction;
+    s8 tire0_slipflag;
+    f32 tire1_tradius;
+    f32 tire1_springK;
+    f32 tire1_rubdamp;
+    f32 tire1_PaveCstiff;
+    f32 tire1_PaveCfmax;
+    f32 tire1_invmi;
+    f32 tire1_Zforce;
+    f32 tire1_Afmax;
+    f32 tire1_k1;
+    f32 tire1_k2;
+    f32 tire1_k3;
+    f32 tire1_l2;
+    f32 tire1_l3;
+    f32 tire1_m1;
+    f32 tire1_m2;
+    f32 tire1_m3;
+    f32 tire1_m4;
+    f32 tire1_patchy;
+    f32 tire1_angvel;
+    f32 tire1_sliptorque;
+    f32 tire1_sideforce;
+    f32 tire1_traction;
+    s8 tire1_slipflag;
+    f32 tire2_tradius;
+    f32 tire2_springK;
+    f32 tire2_rubdamp;
+    f32 tire2_PaveCstiff;
+    f32 tire2_PaveCfmax;
+    f32 tire2_invmi;
+    f32 tire2_Zforce;
+    f32 tire2_Afmax;
+    f32 tire2_k1;
+    f32 tire2_k2;
+    f32 tire2_k3;
+    f32 tire2_l2;
+    f32 tire2_l3;
+    f32 tire2_m1;
+    f32 tire2_m2;
+    f32 tire2_m3;
+    f32 tire2_m4;
+    f32 tire2_patchy;
+    f32 tire2_angvel;
+    f32 tire2_sliptorque;
+    f32 tire2_sideforce;
+    f32 tire2_traction;
+    s8 tire2_slipflag;
+    f32 tire3_tradius;
+    f32 tire3_springK;
+    f32 tire3_rubdamp;
+    f32 tire3_PaveCstiff;
+    f32 tire3_PaveCfmax;
+    f32 tire3_invmi;
+    f32 tire3_Zforce;
+    f32 tire3_Afmax;
+    f32 tire3_k1;
+    f32 tire3_k2;
+    f32 tire3_k3;
+    f32 tire3_l2;
+    f32 tire3_l3;
+    f32 tire3_m1;
+    f32 tire3_m2;
+    f32 tire3_m3;
+    f32 tire3_m4;
+    f32 tire3_patchy;
+    f32 tire3_angvel;
+    f32 tire3_sliptorque;
+    f32 tire3_sideforce;
+    f32 tire3_traction;
+    s8 tire3_slipflag;
+    u16 wheelPoly[4];
+    s8 magicdif;
+    s8 nothrusttorque;
+    f32 drag;
+    f32 rolling_resistance;
+    f32 torque_scale;
+    f32 wing_torque_gain;
+    f32 mass;
+    f32 mass_scale;
+    f32 spring;
+    f32 wheelbase;
+    f32 suscomp_0;
+    f32 suscomp_1;
+    f32 suscomp_2;
+    f32 suscomp_3;
+    f32 tpcomp_0;
+    f32 tpcomp_1;
+    f32 tpcomp_2;
+    f32 tpcomp_3;
+    f32 wheel_gap[4];
+    f32 airvel_0;
+    f32 airvel_1;
+    f32 airvel_2;
+    f32 airvel_3;
+    s32 roadcode_0;
+    s32 roadcode_1;
+    s32 roadcode_2;
+    s32 roadcode_3;
+    u16 sviscode[3];
+    u16 sviscode_3;
+    s16 roadboost;
+    s16 roadboost_1;
+    s16 roadboost_2;
+    s16 roadboost_3;
+    union { s16 sound_flags_0; u16 sound_flags_vj_sound_flags; };
+    s16 sound_flags_1;
+    s16 sound_flags_2;
+    s16 sound_flags_3;
+    f32 dt_634_;
+    f32 idt_638_;
+    f32 crashthreshold;
+    s8 enabled;
+    union { s8 topscrape_641_; u8 topscrape; };
+    s8 thumpflag_642_;
+    s8 last_collision_kind;
+    s16 collision_mask;
+    CollPoly *push_poly;
+    f32 thumpthreshold;
+    f32 forceavg;
+    f32 colrad;
+    f32 shifttime;
+    s16 bog_state;
+    f32 respawn_pos_x;
+    f32 respawn_pos_y;
+    f32 respawn_pos_z;
+    f32 resurrect_pos_x;
+    f32 resurrect_pos_y;
+    f32 resurrect_pos_z;
+    f32 resurrect_uvs_00;
+    f32 resurrect_uvs_01;
+    f32 resurrect_uvs_02;
+    f32 resurrect_uvs_10;
+    f32 resurrect_uvs_11;
+    f32 resurrect_uvs_12;
+    f32 resurrect_uvs_20;
+    f32 resurrect_uvs_21;
+    f32 resurrect_uvs_22;
+    f32 quat_start[4];
+    f32 quat_end[4];
+    s32 speed;
+    f32 resurrect_velocity;
+    s16 respawn;
+    f32 resurrect_time;
+    s8 reset_requested;
+    s8 index;
+    s16 camera;
+    f32 init_pos[3];
+    f32 inituv_0;
+    f32 inituv_1;
+    f32 inituv_2;
+    f32 inituv_3;
+    f32 inituv_4;
+    f32 inituv_5;
+    f32 inituv_6;
+    f32 inituv_7;
+    f32 inituv_8;
+    f32 grid_pos_x;
+    f32 grid_pos_y;
+    f32 grid_pos_z;
+    s32 fastin_lasttime;
+    f32 clock;
+    f32 fastin_modeltime;
+    s16 selected;
+    f32 steer;
+    f32 mainin_clutch;
+    f32 mainin_brake;
+    f32 gas;
+    s8 mainin_gear;
+    s8 flagB;
+    s8 flagA;
+    f32 base_RWA_x;
+    f32 base_RWA_y;
+    f32 base_RWA_z;
+    f32 base_RWV_x;
+    f32 base_RWV_y;
+    f32 base_RWV_z;
+    f32 base_RWR_x;
+    f32 base_RWR_y;
+    f32 base_RWR_z;
+    s16 mph_758_;
+    f32 wheelHeight_vj_wheelHeight;
+    f32 wheelHeight_1;
+    f32 wheelHeight_2;
+    f32 wheelHeight_3;
+    f32 airdist[4];
+    f32 reckon_RWV_x;
+    f32 reckon_RWV_y;
+    f32 reckon_RWV_z;
+    f32 reckon_RWA_x;
+    f32 reckon_RWA_y;
+    f32 reckon_RWA_z;
+    f32 reckonRWR[3];
+    f32 reckon_UV_00;
+    f32 reckon_UV_01;
+    f32 reckon_UV_02;
+    f32 reckon_UV_10;
+    f32 reckon_UV_11;
+    f32 reckon_UV_12;
+    f32 reckon_UV_20;
+    f32 reckon_UV_21;
+    f32 reckon_UV_22;
+    s16 path_node;
+    s16 slot;
+    s16 in_game;
+    s16 s7CA;
+    s8 kind;
+    s8 tune;
+    s8 variant;
+    s8 style;
+    s16 rpm;
+    u32 flags;
+    f32 stuck_time;
+    s8 laparmed;
+    s8 data_valid_7DD_;
+    s8 avoid_ok;
+    s8 hide_car_7DF_;
+    s16 force;
+    s16 last_cp;
+    s16 next_cp;
+    s16 drone_target;
+    s8 laps;
+    s8 cp_side;
+    s8 done_a;
+    s8 done_b;
+    f32 drone_scale;
+    f32 time_boost;
+    f32 time_fudge_7F4_;
+    f32 level_vj_level;
+    f32 wheel_b;
+    f32 wheel_c;
+    f32 wheel_d;
 };
 
 /* car_base_t: 4 bytes native, 2060 bytes N64 */
 struct car_base_t {
-    f32 suspension;  /* N64 +0x5CC */
+    f32 suspension;
 };
 
 /* cameras_t: 4 bytes native, 4 bytes N64 */
 struct cameras_t {
-    f32 pos;  /* N64 +0x24 */
+    f32 pos;
 };
 
 /* View: 152 bytes native, 152 bytes N64 */
 struct View {
-    f32 orientation[9];  /* N64 +0x0 */
-    f32 eye[3];  /* N64 +0x24 */
-    f32 mirror_rot[9];  /* N64 +0x30 */
-    f32 mirror_x;  /* N64 +0x54 */
-    f32 mirror_y;  /* N64 +0x58 */
-    f32 mirror_z;  /* N64 +0x5C */
-    f32 right[3];  /* N64 +0x60 */
-    f32 up[3];  /* N64 +0x6C */
-    f32 forward[3];  /* N64 +0x78 */
-    f32 eye_smoothed[3];  /* N64 +0x84 */
-    f32 spring_save;  /* N64 +0x90 */
-    s8 player;  /* N64 +0x94 */
+    f32 orientation[9];
+    f32 eye[3];
+    f32 mirror_rot[9];
+    f32 mirror_x;
+    f32 mirror_y;
+    f32 mirror_z;
+    f32 right[3];
+    f32 up[3];
+    f32 forward[3];
+    f32 eye_smoothed[3];
+    f32 spring_save;
+    s8 player;
 };
 
 /* UnlockRec: 19 bytes native, 19 bytes N64 */
 struct UnlockRec {
-    u8 track1_0_;  /* N64 +0x0 */
-    u8 track2;  /* N64 +0x1 */
-    u8 track3;  /* N64 +0x2 */
-    u8 track4;  /* N64 +0x3 */
-    u8 track5;  /* N64 +0x4 */
-    u8 track6;  /* N64 +0x5 */
-    u8 dm1;  /* N64 +0x6 */
-    u8 dm2;  /* N64 +0x7 */
-    u8 dm3;  /* N64 +0x8 */
-    u8 dm4;  /* N64 +0x9 */
-    u8 dm5;  /* N64 +0xA */
-    u8 dm6;  /* N64 +0xB */
-    u8 dm7;  /* N64 +0xC */
-    u8 dm8;  /* N64 +0xD */
-    u8 stunt1;  /* N64 +0xE */
-    u8 stunt2;  /* N64 +0xF */
-    u8 stunt3;  /* N64 +0x10 */
-    u8 stunt4;  /* N64 +0x11 */
-    u8 obstacle;  /* N64 +0x12 */
+    u8 track1_0_;
+    u8 track2;
+    u8 track3;
+    u8 track4;
+    u8 track5;
+    u8 track6;
+    u8 dm1;
+    u8 dm2;
+    u8 dm3;
+    u8 dm4;
+    u8 dm5;
+    u8 dm6;
+    u8 dm7;
+    u8 dm8;
+    u8 stunt1;
+    u8 stunt2;
+    u8 stunt3;
+    u8 stunt4;
+    u8 obstacle;
 };
 
 /* unlock_cars_t: 8 bytes native, 13 bytes N64 */
 struct unlock_cars_t {
-    u8 car1;  /* N64 +0x0 */
-    u8 car7;  /* N64 +0x6 */
-    u8 car8;  /* N64 +0x7 */
-    u8 car9;  /* N64 +0x8 */
-    u8 car10;  /* N64 +0x9 */
-    u8 car11;  /* N64 +0xA */
-    u8 car12;  /* N64 +0xB */
-    u8 car13;  /* N64 +0xC */
+    u8 car1;
+    u8 car7;
+    u8 car8;
+    u8 car9;
+    u8 car10;
+    u8 car11;
+    u8 car12;
+    u8 car13;
 };
 
 /* unlock_circuits_t: 4 bytes native, 4 bytes N64 */
 struct unlock_circuits_t {
-    u8 item0_0_;  /* N64 +0x0 */
-    u8 item1;  /* N64 +0x1 */
-    u8 item2;  /* N64 +0x2 */
-    u8 item3;  /* N64 +0x3 */
+    u8 item0_0_;
+    u8 item1;
+    u8 item2;
+    u8 item3;
 };
 
 /* unlock_trans_t: 8 bytes native, 8 bytes N64 */
 struct unlock_trans_t {
-    u8 item0_0_;  /* N64 +0x0 */
-    u8 item1;  /* N64 +0x1 */
-    u8 item2;  /* N64 +0x2 */
-    u8 item3;  /* N64 +0x3 */
-    u8 item4;  /* N64 +0x4 */
-    u8 item5;  /* N64 +0x5 */
-    u8 item6;  /* N64 +0x6 */
-    u8 item7;  /* N64 +0x7 */
+    u8 item0_0_;
+    u8 item1;
+    u8 item2;
+    u8 item3;
+    u8 item4;
+    u8 item5;
+    u8 item6;
+    u8 item7;
 };
 
 /* unlock_engines_t: 9 bytes native, 9 bytes N64 */
 struct unlock_engines_t {
-    u8 item0_0_;  /* N64 +0x0 */
-    u8 item1;  /* N64 +0x1 */
-    u8 item2;  /* N64 +0x2 */
-    u8 item3;  /* N64 +0x3 */
-    u8 item4;  /* N64 +0x4 */
-    u8 item5;  /* N64 +0x5 */
-    u8 item6;  /* N64 +0x6 */
-    u8 item7;  /* N64 +0x7 */
-    u8 item8;  /* N64 +0x8 */
+    u8 item0_0_;
+    u8 item1;
+    u8 item2;
+    u8 item3;
+    u8 item4;
+    u8 item5;
+    u8 item6;
+    u8 item7;
+    u8 item8;
 };
 
 /* unlock_tires_t: 5 bytes native, 5 bytes N64 */
 struct unlock_tires_t {
-    u8 item0_0_;  /* N64 +0x0 */
-    u8 item1;  /* N64 +0x1 */
-    u8 item2;  /* N64 +0x2 */
-    u8 item3;  /* N64 +0x3 */
-    u8 item4;  /* N64 +0x4 */
+    u8 item0_0_;
+    u8 item1;
+    u8 item2;
+    u8 item3;
+    u8 item4;
 };
 
 /* unlock_frames_t: 6 bytes native, 6 bytes N64 */
 struct unlock_frames_t {
-    u8 item0_0_;  /* N64 +0x0 */
-    u8 item1;  /* N64 +0x1 */
-    u8 item2;  /* N64 +0x2 */
-    u8 item3;  /* N64 +0x3 */
-    u8 item4;  /* N64 +0x4 */
-    u8 item5;  /* N64 +0x5 */
+    u8 item0_0_;
+    u8 item1;
+    u8 item2;
+    u8 item3;
+    u8 item4;
+    u8 item5;
 };
 
 /* coins_t: 8 bytes native, 857 bytes N64 */
 struct coins_t {
-    s32 next_number_special;  /* N64 +0x0 */
-    s32 next_number;  /* N64 +0x354 */
+    s32 next_number_special;
+    s32 next_number;
 };
 
 /* names_t: 1 bytes native, 13 bytes N64 */
 struct names_t {
-    u8 chars;  /* N64 +0x0 */
+    u8 chars;
 };
 
 /* fog_t: 4 bytes native, 4 bytes N64 */
 struct fog_t {
-    f32 value;  /* N64 +0x0 */
+    f32 value;
 };
 
 /* places_t: 1 bytes native, 5 bytes N64 */
 struct places_t {
-    s8 player;  /* N64 +0x0 */
+    s8 player;
 };
 
 /* TextureBank: 16 bytes native, 8 bytes N64 */
 struct TextureBank {
-    NlTexture *first;  /* N64 +0x0 */
-    s32 count;  /* N64 +0x4 */
+    NlTexture *first;
+    s32 count;
 };
 
 /* cp_hdr_t: 10 bytes native, 10 bytes N64 */
 struct cp_hdr_t {
-    s16 start_time;  /* N64 +0x0 */
-    s16 loop_checkpoint;  /* N64 +0x2 */
-    s16 finish_checkpoint;  /* N64 +0x4 */
-    s16 arming_checkpoint;  /* N64 +0x6 */
-    s16 count;  /* N64 +0x8 */
+    s16 start_time;
+    s16 loop_checkpoint;
+    s16 finish_checkpoint;
+    s16 arming_checkpoint;
+    s16 count;
 };
 
 /* Checkpoint: 64 bytes native, 80 bytes N64 */
 struct Checkpoint {
-    f32 pos[3];  /* N64 +0x0 */
-    f32 normal[3];  /* N64 +0xC */
-    s32 radius2;  /* N64 +0x18 */
-    s16 flags;  /* N64 +0x1C */
-    s16 timer_a;  /* N64 +0x1E */
-    s16 timer_b;  /* N64 +0x20 */
-    s16 node;  /* N64 +0x22 */
-    s16 first_point_24_;  /* N64 +0x24 */
-    s16 first_point_alt[3];  /* N64 +0x26 */
-    s16 second_point;  /* N64 +0x2C */
-    s16 second_point_rest[4];  /* N64 +0x2E */
-    s16 index;  /* N64 +0x36 */
-    u8 tail_bytes[2];  /* N64 +0x4A */
-    f32 seglen;  /* N64 +0x4C */
+    f32 pos[3];
+    f32 normal[3];
+    s32 radius2;
+    s16 flags;
+    s16 timer_a;
+    s16 timer_b;
+    s16 node;
+    s16 first_point_24_;
+    s16 first_point_alt[3];
+    s16 second_point;
+    s16 second_point_rest[4];
+    s16 index;
+    u8 tail_bytes[2];
+    f32 seglen;
 };
 
 /* g_segs_t: 4 bytes native, 124 bytes N64 */
 struct g_segs_t {
-    u32 table_addr;  /* N64 +0x0 */
+    u32 table_addr;
 };
 
 /* StuntScore: 116 bytes native, 120 bytes N64 */
 struct StuntScore {
-    s16 active;  /* N64 +0x0 */
-    s16 no_bonus;  /* N64 +0x2 */
-    f32 time;  /* N64 +0x4 */
-    s32 best;  /* N64 +0x8 */
-    s32 cur;  /* N64 +0xC */
-    s32 last;  /* N64 +0x10 */
-    s32 key;  /* N64 +0x14 */
-    s32 count;  /* N64 +0x18 */
-    s32 lastcode;  /* N64 +0x1C */
-    s16 cnt[10];  /* N64 +0x20 */
-    s16 prevcnt[10];  /* N64 +0x34 */
-    s16 hist[10];  /* N64 +0x48 */
-    f32 wing;  /* N64 +0x60 */
-    s8 wing_msg;  /* N64 +0x64 */
-    s8 wing_msg_prev;  /* N64 +0x65 */
-    s8 msg;  /* N64 +0x66 */
-    s8 msg_prev;  /* N64 +0x67 */
-    s32 mult;  /* N64 +0x68 */
-    s32 prev;  /* N64 +0x6C */
-    s32 new_types;  /* N64 +0x70 */
-    s32 flag;  /* N64 +0x74 */
+    s16 active;
+    s16 no_bonus;
+    f32 time;
+    s32 best;
+    s32 cur;
+    s32 last;
+    s32 key;
+    s32 count;
+    s32 lastcode;
+    s16 cnt[10];
+    s16 prevcnt[10];
+    s16 hist[10];
+    f32 wing;
+    s8 wing_msg;
+    s8 wing_msg_prev;
+    s8 msg;
+    s8 msg_prev;
+    s32 mult;
+    s32 prev;
+    s32 new_types;
+    s32 flag;
 };
 
 /* prev_pos_t: 12 bytes native, 12 bytes N64 */
 struct prev_pos_t {
-    f32 x;  /* N64 +0x0 */
-    f32 y;  /* N64 +0x4 */
-    f32 z;  /* N64 +0x8 */
+    f32 x;
+    f32 y;
+    f32 z;
 };
 
 /* zlib_dist_code_t: 1 bytes native, 1 bytes N64 */
 struct zlib_dist_code_t {
-    u8 code;  /* N64 +0x0 */
+    u8 code;
 };
 
 /* zlib_length_code_t: 1 bytes native, 1 bytes N64 */
 struct zlib_length_code_t {
-    u8 code;  /* N64 +0x0 */
+    u8 code;
 };
 
 /* team_kills_t: 1 bytes native, 1 bytes N64 */
 struct team_kills_t {
-    s8 kills;  /* N64 +0x0 */
+    s8 kills;
 };
 
 /* elimination_timer_t: 4 bytes native, 5 bytes N64 */
 struct elimination_timer_t {
-    f32 elapsed;  /* N64 +0x0 */
+    f32 elapsed;
 };
 
 /* movcoll_item_count_t: 2 bytes native, 8 bytes N64 */
 struct movcoll_item_count_t {
-    u16 count;  /* N64 +0x0 */
+    u16 count;
 };
 
 /* slot_table_t: 8 bytes native, 4 bytes N64 */
 struct slot_table_t {
-    u32 slot;  /* N64 +0x0 */
-    u8 _pad_0x4[0x4];  /* N64 +0x4 */
+    u32 slot;
+    u8 _pad_0x4[0x4];
 };
 
 /* vec_t: 12 bytes native, 12 bytes N64 */
 struct vec_t {
-    f32 x;  /* N64 +0x0 */
-    f32 y;  /* N64 +0x4 */
-    f32 z;  /* N64 +0x8 */
+    f32 x;
+    f32 y;
+    f32 z;
 };
 
 /* chase_cam_t: 4 bytes native, 4 bytes N64 */
 struct chase_cam_t {
-    f32 offset_dir_scale;  /* N64 +0x0 */
+    f32 offset_dir_scale;
 };
 
 /* chase_cam_axis_t: 4 bytes native, 4 bytes N64 */
 struct chase_cam_axis_t {
-    f32 offset_axis_scale;  /* N64 +0x0 */
+    f32 offset_axis_scale;
 };
 
 /* rear_view_blend_t: 4 bytes native, 4 bytes N64 */
 struct rear_view_blend_t {
-    f32 blend;  /* N64 +0x0 */
+    f32 blend;
 };
 
 /* track_state_block_t: 48 bytes native, 17819 bytes N64 */
 struct track_state_block_t {
-    u16 vertex_count;  /* N64 +0x0 */
-    s16 sched_row;  /* N64 +0x1764 */
-    s16 ai_cursor;  /* N64 +0x179C */
-    u32 shadow_color;  /* N64 +0x17BC */
-    f32 amount;  /* N64 +0x17DC */
-    s16 x;  /* N64 +0x182C */
-    s16 y;  /* N64 +0x19DC */
-    s8 bank;  /* N64 +0x19E0 */
-    s8 mode;  /* N64 +0x19F0 */
-    s8 variant;  /* N64 +0x19F8 */
-    f32 wrong_way_time[4];  /* N64 +0x1C14 */
-    s16 nslots;  /* N64 +0x1C26 */
-    s32 frame_callback_0;  /* N64 +0x2A44 */
+    u16 vertex_count;
+    s16 sched_row;
+    s16 ai_cursor;
+    u32 shadow_color;
+    f32 amount;
+    s16 x;
+    s16 y;
+    s8 bank;
+    s8 mode;
+    s8 variant;
+    f32 wrong_way_time[4];
+    s16 nslots;
+    s32 frame_callback_0;
 };
 
 /* heap_t: 4 bytes native, 4 bytes N64 */
 struct heap_t {
-    u32 default_heap;  /* N64 +0x0 */
+    u32 default_heap;
 };
 
 /* ai_list_t: 2 bytes native, 2 bytes N64 */
 struct ai_list_t {
-    s16 car_index;  /* N64 +0x0 */
+    s16 car_index;
 };
 
 /* CarData: 472 bytes native, 952 bytes N64 */
 struct CarData {
-    u32 lasttime;  /* N64 +0x0 */
-    f32 time;  /* N64 +0x4 */
-    f32 pos[3];  /* N64 +0x8 */
-    f32 vel[3];  /* N64 +0x14 */
-    f32 dr_vel_x;  /* N64 +0x20 */
-    f32 dr_vel_y;  /* N64 +0x24 */
-    f32 dr_vel_z;  /* N64 +0x28 */
-    f32 matrix[9];  /* N64 +0x2C */
-    f32 dr_uvs_tilt_00;  /* N64 +0x50 */
-    f32 dr_uvs_tilt_01;  /* N64 +0x54 */
-    f32 dr_uvs_tilt_02;  /* N64 +0x58 */
-    f32 dr_uvs_tilt_10;  /* N64 +0x5C */
-    f32 dr_uvs_tilt_11;  /* N64 +0x60 */
-    f32 dr_uvs_tilt_12;  /* N64 +0x64 */
-    f32 dr_uvs_tilt_20;  /* N64 +0x68 */
-    f32 dr_uvs_tilt_21;  /* N64 +0x6C */
-    f32 dr_uvs_tilt_22;  /* N64 +0x70 */
-    f32 dr_tirepos_0_dr_tirepos[3];  /* N64 +0x74 */
-    f32 dr_tirepos_1_x;  /* N64 +0x80 */
-    f32 dr_tirepos_1_y;  /* N64 +0x84 */
-    f32 dr_tirepos_1_z;  /* N64 +0x88 */
-    f32 dr_tirepos_2_x;  /* N64 +0x8C */
-    f32 dr_tirepos_2_y;  /* N64 +0x90 */
-    f32 dr_tirepos_2_z;  /* N64 +0x94 */
-    f32 dr_tirepos_3_x;  /* N64 +0x98 */
-    f32 dr_tirepos_3_y;  /* N64 +0x9C */
-    f32 dr_tirepos_3_z;  /* N64 +0xA0 */
-    f32 V[3];  /* N64 +0xA4 */
-    f32 TIRER_0_TIRER[3];  /* N64 +0xB0 */
-    f32 TIRER_1_x;  /* N64 +0xBC */
-    f32 TIRER_1_y;  /* N64 +0xC0 */
-    f32 TIRER_1_z;  /* N64 +0xC4 */
-    f32 TIRER_2_x;  /* N64 +0xC8 */
-    f32 TIRER_2_y;  /* N64 +0xCC */
-    f32 TIRER_2_z;  /* N64 +0xD0 */
-    f32 TIRER_3_TIRER[3];  /* N64 +0xD4 */
-    f32 roll_E0_;  /* N64 +0xE0 */
-    f32 pitch_E4_;  /* N64 +0xE4 */
-    union { u32 flags; s32 appearance_E8_; };  /* N64 +0xE8 */
-    s8 data_valid_EC_;  /* N64 +0xEC */
-    s8 respawn_event;  /* N64 +0xED */
-    s8 place;  /* N64 +0xEE */
-    s8 place_locked;  /* N64 +0xEF */
-    f32 fintime;  /* N64 +0xF0 */
-    union { s32 objnum; struct { s16 pose_node; }; };  /* N64 +0xF4 */
-    union { s32 mph_branch; struct { s16 branch; s16 mph_F8_; }; };  /* N64 +0xF8 */
-    s16 node;  /* N64 +0xFC */
-    s16 mainnode;  /* N64 +0xFE */
-    f32 distance;  /* N64 +0x100 */
-    f32 last_distance;  /* N64 +0x104 */
-    f32 odo;  /* N64 +0x108 */
-    f32 wreck_time;  /* N64 +0x10C */
-    u8 _pad_0x128[0x2];  /* N64 +0x128 */
-    u8 _pad_0x170[0x4];  /* N64 +0x170 */
-    u8 _pad_0x188[0x4];  /* N64 +0x188 */
-    u8 _pad_0x1AA[0x2];  /* N64 +0x1AA */
-    u8 _pad_0x231[0x3];  /* N64 +0x231 */
-    s8 pl_active;  /* N64 +0x308 */
-    s8 collidable;  /* N64 +0x309 */
-    f32 collide_time_30C_;  /* N64 +0x30C */
-    s8 collide_state_310_;  /* N64 +0x310 */
-    s8 collide_count_311_;  /* N64 +0x311 */
-    f32 nav_along;  /* N64 +0x314 */
-    f32 nav_across;  /* N64 +0x318 */
-    f32 cross;  /* N64 +0x31C */
-    f32 nav_seg_len;  /* N64 +0x320 */
-    f32 nav_target_speed;  /* N64 +0x324 */
-    f32 nav_target_x;  /* N64 +0x328 */
-    f32 nav_target_y;  /* N64 +0x32C */
-    f32 nav_target_z;  /* N64 +0x330 */
-    f32 nav_switch_time;  /* N64 +0x334 */
-    union { s32 nav_point; struct { s16 nav_switch_flag; }; };  /* N64 +0x338 */
-    s32 route;  /* N64 +0x33C */
-    f32 start;  /* N64 +0x340 */
-    union { s16 sound_flags_0; u16 sound_flags_vj_sound_flags; };  /* N64 +0x344 */
-    s16 sound_flags_1;  /* N64 +0x346 */
-    s16 sound_flags_2;  /* N64 +0x348 */
-    s16 sound_flags_3;  /* N64 +0x34A */
-    u32 texture0;  /* N64 +0x34C */
-    u32 texture1;  /* N64 +0x350 */
-    s16 weight_index;  /* N64 +0x356 */
-    s8 clear;  /* N64 +0x358 */
-    s8 pl_excluded;  /* N64 +0x359 */
-    s8 in_tunnel;  /* N64 +0x35A */
-    s8 pl_car;  /* N64 +0x35B */
-    s8 view_slot;  /* N64 +0x35C */
-    s8 render_state;  /* N64 +0x35D */
-    s8 saved_render_state;  /* N64 +0x35E */
-    s8 hidden;  /* N64 +0x35F */
-    u32 color;  /* N64 +0x360 */
-    f32 angle;  /* N64 +0x364 */
-    f32 vx;  /* N64 +0x368 */
-    f32 vy;  /* N64 +0x36C */
-    f32 vz;  /* N64 +0x370 */
-    f32 flame_scale[3];  /* N64 +0x374 */
-    PlayerRec *pl_input;  /* N64 +0x380 */
-    s8 pl_weapon;  /* N64 +0x384 */
-    s8 pl_ammo;  /* N64 +0x385 */
-    s16 pl_health;  /* N64 +0x386 */
-    s16 pl_last_hit;  /* N64 +0x388 */
-    u32 pl_flags;  /* N64 +0x38C */
-    f32 pl_status_time;  /* N64 +0x390 */
-    f32 pl_shield_phase_time;  /* N64 +0x394 */
-    f32 pl_shield_scale;  /* N64 +0x398 */
-    f32 pl_shield_spin;  /* N64 +0x39C */
-    u8 pl_3a0;  /* N64 +0x3A0 */
-    u8 pl_armour_alpha;  /* N64 +0x3A1 */
-    u8 pl_3a2;  /* N64 +0x3A2 */
-    s8 pl_3a3;  /* N64 +0x3A3 */
-    u32 pl_3a4;  /* N64 +0x3A4 */
-    f32 pl_armour_fade_time;  /* N64 +0x3A8 */
-    f32 pl_refire_time;  /* N64 +0x3AC */
-    f32 pl_aim_pitch;  /* N64 +0x3B0 */
-    f32 pl_aim_yaw;  /* N64 +0x3B4 */
+    u32 lasttime;
+    f32 time;
+    f32 pos[3];
+    f32 vel[3];
+    f32 dr_vel_x;
+    f32 dr_vel_y;
+    f32 dr_vel_z;
+    f32 matrix[9];
+    f32 dr_uvs_tilt_00;
+    f32 dr_uvs_tilt_01;
+    f32 dr_uvs_tilt_02;
+    f32 dr_uvs_tilt_10;
+    f32 dr_uvs_tilt_11;
+    f32 dr_uvs_tilt_12;
+    f32 dr_uvs_tilt_20;
+    f32 dr_uvs_tilt_21;
+    f32 dr_uvs_tilt_22;
+    f32 dr_tirepos_0_dr_tirepos[3];
+    f32 dr_tirepos_1_x;
+    f32 dr_tirepos_1_y;
+    f32 dr_tirepos_1_z;
+    f32 dr_tirepos_2_x;
+    f32 dr_tirepos_2_y;
+    f32 dr_tirepos_2_z;
+    f32 dr_tirepos_3_x;
+    f32 dr_tirepos_3_y;
+    f32 dr_tirepos_3_z;
+    f32 V[3];
+    f32 TIRER_0_TIRER[3];
+    f32 TIRER_1_x;
+    f32 TIRER_1_y;
+    f32 TIRER_1_z;
+    f32 TIRER_2_x;
+    f32 TIRER_2_y;
+    f32 TIRER_2_z;
+    f32 TIRER_3_TIRER[3];
+    f32 roll_E0_;
+    f32 pitch_E4_;
+    union { u32 flags; s32 appearance_E8_; };
+    s8 data_valid_EC_;
+    s8 respawn_event;
+    s8 place;
+    s8 place_locked;
+    f32 fintime;
+    union { s32 objnum; struct { s16 pose_node; }; };
+    union { s32 mph_branch; struct { s16 branch; s16 mph_F8_; }; };
+    s16 node;
+    s16 mainnode;
+    f32 distance;
+    f32 last_distance;
+    f32 odo;
+    f32 wreck_time;
+    u8 _pad_0x128[0x2];
+    u8 _pad_0x170[0x4];
+    u8 _pad_0x188[0x4];
+    u8 _pad_0x1AA[0x2];
+    u8 _pad_0x231[0x3];
+    s8 pl_active;
+    s8 collidable;
+    f32 collide_time_30C_;
+    s8 collide_state_310_;
+    s8 collide_count_311_;
+    f32 nav_along;
+    f32 nav_across;
+    f32 cross;
+    f32 nav_seg_len;
+    f32 nav_target_speed;
+    f32 nav_target_x;
+    f32 nav_target_y;
+    f32 nav_target_z;
+    f32 nav_switch_time;
+    union { s32 nav_point; struct { s16 nav_switch_flag; }; };
+    s32 route;
+    f32 start;
+    union { s16 sound_flags_0; u16 sound_flags_vj_sound_flags; };
+    s16 sound_flags_1;
+    s16 sound_flags_2;
+    s16 sound_flags_3;
+    u32 texture0;
+    u32 texture1;
+    s16 weight_index;
+    s8 clear;
+    s8 pl_excluded;
+    s8 in_tunnel;
+    s8 pl_car;
+    s8 view_slot;
+    s8 render_state;
+    s8 saved_render_state;
+    s8 hidden;
+    u32 color;
+    f32 angle;
+    f32 vx;
+    f32 vy;
+    f32 vz;
+    f32 flame_scale[3];
+    PlayerRec *pl_input;
+    s8 pl_weapon;
+    s8 pl_ammo;
+    s16 pl_health;
+    s16 pl_last_hit;
+    u32 pl_flags;
+    f32 pl_status_time;
+    f32 pl_shield_phase_time;
+    f32 pl_shield_scale;
+    f32 pl_shield_spin;
+    u8 pl_3a0;
+    u8 pl_armour_alpha;
+    u8 pl_3a2;
+    s8 pl_3a3;
+    u32 pl_3a4;
+    f32 pl_armour_fade_time;
+    f32 pl_refire_time;
+    f32 pl_aim_pitch;
+    f32 pl_aim_yaw;
 };
 
 /* SlotStatus: 8 bytes native, 8 bytes N64 */
 struct SlotStatus {
-    s8 track;  /* N64 +0x0 */
-    u8 model;  /* N64 +0x1 */
-    u8 car_type;  /* N64 +0x2 */
-    u8 tune_3_;  /* N64 +0x3 */
-    u8 variant_4_;  /* N64 +0x4 */
-    u8 start_place;  /* N64 +0x5 */
-    u8 flags_6_;  /* N64 +0x6 */
-    u8 kind;  /* N64 +0x7 */
+    s8 track;
+    u8 model;
+    u8 car_type;
+    u8 tune_3_;
+    u8 variant_4_;
+    u8 start_place;
+    u8 flags_6_;
+    u8 kind;
 };
 
 /* ai_prev_t: 12 bytes native, 12 bytes N64 */
 struct ai_prev_t {
-    u8 _pad_0x0[0xC];  /* N64 +0x0 */
+    u8 _pad_0x0[0xC];
 };
 
 /* ai_base_t: 12 bytes native, 12 bytes N64 */
 struct ai_base_t {
-    u8 _pad_0x0[0xC];  /* N64 +0x0 */
+    u8 _pad_0x0[0xC];
 };
 
 /* circuit_schedule_t: 5 bytes native, 5 bytes N64 */
 struct circuit_schedule_t {
-    u8 track;  /* N64 +0x0 */
-    u8 direction;  /* N64 +0x1 */
-    u8 mirror;  /* N64 +0x2 */
-    u8 fog_level;  /* N64 +0x3 */
-    u8 wind_level;  /* N64 +0x4 */
+    u8 track;
+    u8 direction;
+    u8 mirror;
+    u8 fog_level;
+    u8 wind_level;
 };
 
 /* gShadowTextureId_t: 76 bytes native, 76 bytes N64 */
 struct gShadowTextureId_t {
-    u8 id_vj_id;  /* N64 +0x0 */
-    u8 place;  /* N64 +0x1 */
-    u16 h2;  /* N64 +0x2 */
-    u8 races[24];  /* N64 +0x4 */
-    u8 points[24];  /* N64 +0x1C */
-    s16 skill[12];  /* N64 +0x34 */
+    u8 id_vj_id;
+    u8 place;
+    u16 h2;
+    u8 races[24];
+    u8 points[24];
+    s16 skill[12];
 };
 
 /* circuit_t: 8 bytes native, 52 bytes N64 */
 struct circuit_t {
-    s8 race_index;  /* N64 +0x0 */
-    u32 seed;  /* N64 +0x30 */
+    s8 race_index;
+    u32 seed;
 };
 
 /* ChaseOffsetDir: 12 bytes native, 12 bytes N64 */
 struct ChaseOffsetDir {
-    f32 x;  /* N64 +0x0 */
-    f32 y;  /* N64 +0x4 */
-    f32 z;  /* N64 +0x8 */
+    f32 x;
+    f32 y;
+    f32 z;
 };
 
 /* ChaseLiftDir: 12 bytes native, 12 bytes N64 */
 struct ChaseLiftDir {
-    f32 x;  /* N64 +0x0 */
-    f32 y;  /* N64 +0x4 */
-    f32 z;  /* N64 +0x8 */
+    f32 x;
+    f32 y;
+    f32 z;
 };
 
 /* chase_follow_timer_t: 4 bytes native, 4 bytes N64 */
 struct chase_follow_timer_t {
-    f32 timer;  /* N64 +0x0 */
+    f32 timer;
 };
 
 /* gc_aud_sctask_t: 24 bytes native, 88 bytes N64 */
 struct gc_aud_sctask_t {
-    u8 _pad_0x0[0x4];  /* N64 +0x0 */
-    u32 flags;  /* N64 +0x4 */
-    u8 _pad_0x8[0x4];  /* N64 +0x8 */
-    u32 framebuffer;  /* N64 +0xC */
-    u32 msgq;  /* N64 +0x50 */
-    u32 msg;  /* N64 +0x54 */
+    u8 _pad_0x0[0x4];
+    u32 flags;
+    u8 _pad_0x8[0x4];
+    u32 framebuffer;
+    u32 msgq;
+    u32 msg;
 };
 
 /* stick_t: 8 bytes native, 8 bytes N64 */
 struct stick_t {
-    s32 horizontal;  /* N64 +0x0 */
-    s32 vertical;  /* N64 +0x4 */
+    s32 horizontal;
+    s32 vertical;
 };
 
 /* p1_cur_t: 4 bytes native, 4 bytes N64 */
 struct p1_cur_t {
-    u32 buttons;  /* N64 +0x0 */
+    u32 buttons;
 };
 
 /* edge_t: 4 bytes native, 4 bytes N64 */
 struct edge_t {
-    u32 buttons;  /* N64 +0x0 */
+    u32 buttons;
 };
 
 /* StuntTrick: 120 bytes native, 124 bytes N64 */
 struct StuntTrick {
-    union { s32 flags; u32 flags_0_; };  /* N64 +0x0 */
-    f32 roll_acc_x;  /* N64 +0x4 */
-    f32 roll_acc_y;  /* N64 +0x8 */
-    f32 roll_acc_z;  /* N64 +0xC */
-    f32 flip_acc_x;  /* N64 +0x10 */
-    f32 flip_acc_y;  /* N64 +0x14 */
-    f32 flip_acc_z;  /* N64 +0x18 */
-    f32 spin_acc_x;  /* N64 +0x1C */
-    f32 spin_acc_y;  /* N64 +0x20 */
-    f32 spin_acc_z;  /* N64 +0x24 */
-    f32 spin_acc[3];  /* N64 +0x28 */
-    f32 air_start;  /* N64 +0x34 */
-    f32 air_end;  /* N64 +0x38 */
-    f32 two_wheel_start;  /* N64 +0x3C */
-    f32 two_wheel_end;  /* N64 +0x40 */
-    f32 endo_start_44_;  /* N64 +0x44 */
-    f32 t48;  /* N64 +0x48 */
-    f32 wheelie_start_4C_;  /* N64 +0x4C */
-    f32 wheelie_end_50_;  /* N64 +0x50 */
-    f32 combo_start;  /* N64 +0x54 */
-    u32 ucode;  /* N64 +0x58 */
-    u32 ucode_data;  /* N64 +0x60 */
-    u32 ucode_data_size;  /* N64 +0x64 */
-    u32 dram_stack;  /* N64 +0x68 */
-    u32 dram_stack_size;  /* N64 +0x6C */
-    u32 output_buff;  /* N64 +0x70 */
-    u32 output_buff_size;  /* N64 +0x74 */
-    u32 data_ptr;  /* N64 +0x78 */
+    union { s32 flags; u32 flags_0_; };
+    f32 roll_acc_x;
+    f32 roll_acc_y;
+    f32 roll_acc_z;
+    f32 flip_acc_x;
+    f32 flip_acc_y;
+    f32 flip_acc_z;
+    f32 spin_acc_x;
+    f32 spin_acc_y;
+    f32 spin_acc_z;
+    f32 spin_acc[3];
+    f32 air_start;
+    f32 air_end;
+    f32 two_wheel_start;
+    f32 two_wheel_end;
+    f32 endo_start_44_;
+    f32 t48;
+    f32 wheelie_start_4C_;
+    f32 wheelie_end_50_;
+    f32 combo_start;
+    u32 ucode;
+    u32 ucode_data;
+    u32 ucode_data_size;
+    u32 dram_stack;
+    u32 dram_stack_size;
+    u32 output_buff;
+    u32 output_buff_size;
+    u32 data_ptr;
 };
 
 /* taskrec_t: 92 bytes native, 128 bytes N64 */
 struct taskrec_t {
-    u32 next;  /* N64 +0x0 */
-    u32 flags;  /* N64 +0x8 */
-    u32 framebuffer;  /* N64 +0xC */
-    u8 _pad_0x10[0x24];  /* N64 +0x10 */
-    u32 data_size[5];  /* N64 +0x34 */
-    u8 _pad_0x48[0x8];  /* N64 +0x48 */
-    u32 msgq;  /* N64 +0x50 */
-    u32 message;  /* N64 +0x54 */
-    u32 commands;  /* N64 +0x58 */
-    u32 next_framebuffer;  /* N64 +0x7C */
+    u32 next;
+    u32 flags;
+    u32 framebuffer;
+    u8 _pad_0x10[0x24];
+    u32 data_size[5];
+    u8 _pad_0x48[0x8];
+    u32 msgq;
+    u32 message;
+    u32 commands;
+    u32 next_framebuffer;
 };
 
 /* PadState: 16 bytes native, 16 bytes N64 */
 struct PadState {
-    s8 connected;  /* N64 +0x0 */
-    u32 buttons;  /* N64 +0x4 */
-    u8 sx;  /* N64 +0x8 */
-    s8 sy;  /* N64 +0x9 */
-    u8 unused_a;  /* N64 +0xA */
-    u8 unused_b;  /* N64 +0xB */
-    u8 throttle;  /* N64 +0xC */
-    u8 brake;  /* N64 +0xD */
+    s8 connected;
+    u32 buttons;
+    u8 sx;
+    s8 sy;
+    u8 unused_a;
+    u8 unused_b;
+    u8 throttle;
+    u8 brake;
 };
 
 /* BboxVertex: 6 bytes native, 16 bytes N64 */
 struct BboxVertex {
-    s16 pos16[3];  /* N64 +0x0 */
+    s16 pos16[3];
 };
 
 /* hud_clock_t: 1 bytes native, 20856 bytes N64 */
 struct hud_clock_t {
-    s8 clock_enabled;  /* N64 +0x0 */
+    s8 clock_enabled;
 };
 
 /* hud_options_t: 1 bytes native, 1 bytes N64 */
 struct hud_options_t {
-    s8 show_lap_place_counters;  /* N64 +0x0 */
+    s8 show_lap_place_counters;
 };
 
 /* gfx_frame_t: 16 bytes native, 20 bytes N64 */
 struct gfx_frame_t {
-    u8 *block;  /* N64 +0x0 */
-    u32 mtx_cursor;  /* N64 +0x10 */
+    u8 *block;
+    u32 mtx_cursor;
 };
 
 /* scene_t: 2 bytes native, 2 bytes N64 */
 struct scene_t {
-    s16 root;  /* N64 +0x0 */
+    s16 root;
 };
 
 /* scene_scale_t: 4 bytes native, 4 bytes N64 */
 struct scene_scale_t {
-    f32 view_scale;  /* N64 +0x0 */
+    f32 view_scale;
 };
 
 /* rates_t: 12 bytes native, 12 bytes N64 */
 struct rates_t {
-    f32 x_rate;  /* N64 +0x0 */
-    f32 y_rate;  /* N64 +0x4 */
-    f32 z_rate;  /* N64 +0x8 */
+    f32 x_rate;
+    f32 y_rate;
+    f32 z_rate;
 };
 
 /* prim_pool_t: 4 bytes native, 4 bytes N64 */
 struct prim_pool_t {
-    s32 count;  /* N64 +0x0 */
+    s32 count;
 };
 
 /* resurrect_nodes_t: 12 bytes native, 12 bytes N64 */
 struct resurrect_nodes_t {
-    f32 pos[3];  /* N64 +0x0 */
+    f32 pos[3];
 };
 
 /* texttab_t: 40 bytes native, 40 bytes N64 */
 struct texttab_t {
-    u8 _pad_0x0[0x24];  /* N64 +0x0 */
-    u32 strings;  /* N64 +0x24 */
+    u8 _pad_0x0[0x24];
+    u32 strings;
 };
 
 /* menu_assets_t: 8 bytes native, 8 bytes N64 */
 struct menu_assets_t {
-    u32 header;  /* N64 +0x0 */
-    u32 strings;  /* N64 +0x4 */
+    u32 header;
+    u32 strings;
 };
 
 /* gfx_state_t: 8 bytes native, 308 bytes N64 */
 struct gfx_state_t {
-    NlTexture *last_texture;  /* N64 +0x0 */
+    NlTexture *last_texture;
 };
 
 /* ViewDesc: 80 bytes native, 72 bytes N64 */
 struct ViewDesc {
-    Vp16 *first;  /* N64 +0x0 */
-    Rect16 *bounds;  /* N64 +0x4 */
-    s32 ortho;  /* N64 +0x8 */
-    f32 fovx;  /* N64 +0xC */
-    f32 fovy;  /* N64 +0x10 */
-    f32 tanx;  /* N64 +0x14 */
-    f32 tany;  /* N64 +0x18 */
-    f32 invx;  /* N64 +0x1C */
-    f32 invy;  /* N64 +0x20 */
-    f32 w;  /* N64 +0x24 */
-    f32 h;  /* N64 +0x28 */
-    f32 nearz;  /* N64 +0x2C */
-    f32 farz;  /* N64 +0x30 */
-    f32 aspect;  /* N64 +0x34 */
-    f32 near;  /* N64 +0x38 */
-    f32 fog;  /* N64 +0x3C */
-    u16 near_clip;  /* N64 +0x40 */
-    u16 far_clip;  /* N64 +0x42 */
-    u8 red;  /* N64 +0x44 */
-    u8 green;  /* N64 +0x45 */
-    u8 blue;  /* N64 +0x46 */
-    u8 alpha;  /* N64 +0x47 */
+    Vp16 *first;
+    Rect16 *bounds;
+    s32 ortho;
+    f32 fovx;
+    f32 fovy;
+    f32 tanx;
+    f32 tany;
+    f32 invx;
+    f32 invy;
+    f32 w;
+    f32 h;
+    f32 nearz;
+    f32 farz;
+    f32 aspect;
+    f32 near;
+    f32 fog;
+    u16 near_clip;
+    u16 far_clip;
+    u8 red;
+    u8 green;
+    u8 blue;
+    u8 alpha;
 };
 
 /* battle_ovl_view_mask_t: 4 bytes native, 4 bytes N64 */
 struct battle_ovl_view_mask_t {
-    u32 mask;  /* N64 +0x0 */
+    u32 mask;
 };
 
 /* battle_ovl_health_colour_t: 8 bytes native, 8 bytes N64 */
 struct battle_ovl_health_colour_t {
-    union { u32 bright_r; struct { u8 _pad_bright_r_0_0[1]; u8 bright_b; u8 bright_g; }; };  /* N64 +0x0 */
-    union { u32 dark_r; struct { u8 _pad_dark_r_0_0[1]; u8 dark_b; u8 dark_g; }; };  /* N64 +0x4 */
+    union { u32 bright_r; struct { u8 _pad_bright_r_0_0[1]; u8 bright_b; u8 bright_g; }; };
+    union { u32 dark_r; struct { u8 _pad_dark_r_0_0[1]; u8 dark_b; u8 dark_g; }; };
 };
 
 /* battle_ovl_shield_max_scale_t: 4 bytes native, 4 bytes N64 */
 struct battle_ovl_shield_max_scale_t {
-    f32 scale;  /* N64 +0x0 */
+    f32 scale;
 };
 
 /* battle_ovl_trail_colour_t: 4 bytes native, 4 bytes N64 */
 struct battle_ovl_trail_colour_t {
-    u8 r;  /* N64 +0x0 */
-    u8 g;  /* N64 +0x1 */
-    u8 b;  /* N64 +0x2 */
-    u8 a;  /* N64 +0x3 */
+    u8 r;
+    u8 g;
+    u8 b;
+    u8 a;
 };
 
 /* mount_tab_t: 12 bytes native, 168 bytes N64 */
 struct mount_tab_t {
-    u8 _pad_0x0[0xC];  /* N64 +0x0 */
+    u8 _pad_0x0[0xC];
 };
 
 /* battle_default_refire_t: 4 bytes native, 210 bytes N64 */
 struct battle_default_refire_t {
-    f32 default_refire_time;  /* N64 +0x0 */
+    f32 default_refire_time;
 };
 
 /* battle_ovl_t: 32 bytes native, 116 bytes N64 */
 struct battle_ovl_t {
-    f32 picktab_armour_timer;  /* N64 +0x0 */
-    f32 picktab_shield_timer;  /* N64 +0x4 */
-    u32 picktab_slots;  /* N64 +0x8 */
-    u16 bomb_frame_neutral;  /* N64 +0x18 */
-    u32 bomb_body_res;  /* N64 +0x44 */
-    u32 bomb_light_res;  /* N64 +0x48 */
-    u32 shield_bubble_res;  /* N64 +0x6C */
-    u32 lock0_centre_res;  /* N64 +0x70 */
+    f32 picktab_armour_timer;
+    f32 picktab_shield_timer;
+    u32 picktab_slots;
+    u16 bomb_frame_neutral;
+    u32 bomb_body_res;
+    u32 bomb_light_res;
+    u32 shield_bubble_res;
+    u32 lock0_centre_res;
 };
 
 /* battle_ovl_weapon_icon_t: 4 bytes native, 52 bytes N64 */
 struct battle_ovl_weapon_icon_t {
-    s16 shown_kind;  /* N64 +0x0 */
-    s16 handle;  /* N64 +0x2 */
+    s16 shown_kind;
+    s16 handle;
 };
 
 /* battle_ovl_status_icon_t: 4 bytes native, 52 bytes N64 */
 struct battle_ovl_status_icon_t {
-    u16 shown_kind;  /* N64 +0x0 */
-    s16 handle;  /* N64 +0x2 */
+    u16 shown_kind;
+    s16 handle;
 };
 
 /* battle_ovl_team_coin_t: 2 bytes native, 52 bytes N64 */
 struct battle_ovl_team_coin_t {
-    s16 handle;  /* N64 +0x0 */
+    s16 handle;
 };
 
 /* battle_ovl_hit_event_t: 24 bytes native, 24 bytes N64 */
 struct battle_ovl_hit_event_t {
-    u8 active;  /* N64 +0x0 */
-    s8 frame;  /* N64 +0x1 */
-    s8 source_player;  /* N64 +0x2 */
-    s8 score_player;  /* N64 +0x3 */
-    f32 from_x;  /* N64 +0x4 */
-    f32 from_y;  /* N64 +0x8 */
-    f32 to_x;  /* N64 +0xC */
-    f32 to_y;  /* N64 +0x10 */
-    s8 value;  /* N64 +0x14 */
+    u8 active;
+    s8 frame;
+    s8 source_player;
+    s8 score_player;
+    f32 from_x;
+    f32 from_y;
+    f32 to_x;
+    f32 to_y;
+    s8 value;
 };
 
 /* battle_ovl_hud_marker_state_t: 1 bytes native, 1 bytes N64 */
 struct battle_ovl_hud_marker_state_t {
-    s8 weapon_kind;  /* N64 +0x0 */
+    s8 weapon_kind;
 };
 
 /* lock1_t: 264 bytes native, 268 bytes N64 */
 struct lock1_t {
-    u8 _pad_0x0[0x108];  /* N64 +0x0 */
+    u8 _pad_0x0[0x108];
 };
 
 /* battle_ovl_lock1_t: 136 bytes native, 268 bytes N64 */
 struct battle_ovl_lock1_t {
-    s16 marker_handle[66];  /* N64 +0x2 */
-    f32 flash_time;  /* N64 +0x108 */
+    s16 marker_handle[66];
+    f32 flash_time;
 };
 
 /* lock0_t: 328 bytes native, 328 bytes N64 */
 struct lock0_t {
-    u8 _pad_0x0[0x148];  /* N64 +0x0 */
+    u8 _pad_0x0[0x148];
 };
 
 /* battle_ovl_lock0_t: 266 bytes native, 328 bytes N64 */
 struct battle_ovl_lock0_t {
-    u8 _pad_0x2[0x104];  /* N64 +0x2 */
-    s16 centre_marker_handle;  /* N64 +0x106 */
-    s8 centre_frame;  /* N64 +0x139 */
-    u16 centre_active;  /* N64 +0x13A */
+    u8 _pad_0x2[0x104];
+    s16 centre_marker_handle;
+    s8 centre_frame;
+    u16 centre_active;
 };
 
 /* scr_t: 2556 bytes native, 2816 bytes N64 */
 struct scr_t {
-    u8 _pad_0x0[0x9FC];  /* N64 +0x0 */
+    u8 _pad_0x0[0x9FC];
 };
 
 /* fe_ovl_cir_models_t: 24 bytes native, 64 bytes N64 */
 struct fe_ovl_cir_models_t {
-    u32 handle;  /* N64 +0x4 */
-    f32 highlight;  /* N64 +0x8 */
-    f32 x;  /* N64 +0x30 */
-    f32 y;  /* N64 +0x34 */
-    f32 z;  /* N64 +0x38 */
-    u8 alpha;  /* N64 +0x3C */
+    u32 handle;
+    f32 highlight;
+    f32 x;
+    f32 y;
+    f32 z;
+    u8 alpha;
 };
 
 /* mode_select_anim_t: 24 bytes native, 24 bytes N64 */
 struct mode_select_anim_t {
-    u32 mode_select_snap;  /* N64 +0x0 */
-    f32 mode_select_scale;  /* N64 +0x4 */
-    f32 mode_select_spacing;  /* N64 +0x8 */
-    f32 mode_select_x0;  /* N64 +0xC */
-    f32 mode_select_y0;  /* N64 +0x10 */
-    f32 mode_select_z;  /* N64 +0x14 */
+    u32 mode_select_snap;
+    f32 mode_select_scale;
+    f32 mode_select_spacing;
+    f32 mode_select_x0;
+    f32 mode_select_y0;
+    f32 mode_select_z;
 };
 
 /* fe_ovl_t: 96 bytes native, 9796 bytes N64 */
 struct fe_ovl_t {
-    u32 main_menu_snap;  /* N64 +0xD3C */
-    f32 main_menu_scale;  /* N64 +0xD40 */
-    f32 main_menu_spacing;  /* N64 +0xD44 */
-    f32 main_menu_x0;  /* N64 +0xD48 */
-    f32 main_menu_y0;  /* N64 +0xD4C */
-    f32 main_menu_z;  /* N64 +0xD50 */
-    f32 main_menu_depth;  /* N64 +0xD54 */
-    u32 main_menu_max_players;  /* N64 +0xD5C */
-    u32 main_menu_style;  /* N64 +0xD64 */
-    u32 track_select_snap_rows;  /* N64 +0x1A08 */
-    f32 track_select_row_scale;  /* N64 +0x1A0C */
-    f32 track_select_row_pitch;  /* N64 +0x1A10 */
-    Blit *track_select_blit;  /* N64 +0x1FC0 */
-    u8 track_select_set_up;  /* N64 +0x1FC4 */
-    s32 track_select_vertex_rows;  /* N64 +0x1FC8 */
-    f32 track_select_phase;  /* N64 +0x1FD0 */
-    s32 track_select_name_object;  /* N64 +0x2574 */
-    Blit *track_select_venue_sound;  /* N64 +0x2578 */
-    Blit *track_select_venue_sound_2;  /* N64 +0x257C */
-    f32 track_select_sky_angle;  /* N64 +0x2580 */
-    f32 track_select_spin;  /* N64 +0x2640 */
+    u32 main_menu_snap;
+    f32 main_menu_scale;
+    f32 main_menu_spacing;
+    f32 main_menu_x0;
+    f32 main_menu_y0;
+    f32 main_menu_z;
+    f32 main_menu_depth;
+    u32 main_menu_max_players;
+    u32 main_menu_style;
+    u32 track_select_snap_rows;
+    f32 track_select_row_scale;
+    f32 track_select_row_pitch;
+    Blit *track_select_blit;
+    u8 track_select_set_up;
+    s32 track_select_vertex_rows;
+    f32 track_select_phase;
+    s32 track_select_name_object;
+    Blit *track_select_venue_sound;
+    Blit *track_select_venue_sound_2;
+    f32 track_select_sky_angle;
+    f32 track_select_spin;
 };
 
 /* fe_menu_state_t: 24 bytes native, 4624 bytes N64 */
 struct fe_menu_state_t {
-    f32 track_select_list_speed;  /* N64 +0xDD8 */
-    f32 track_select_row_speed;  /* N64 +0xDF8 */
-    f32 mode_select_marker_speed;  /* N64 +0x1194 */
-    f32 main_menu_marker_speed_a;  /* N64 +0x1198 */
-    f32 main_menu_marker_speed_b;  /* N64 +0x11DC */
-    u32 track_select_shown_venue;  /* N64 +0x11F4 */
+    f32 track_select_list_speed;
+    f32 track_select_row_speed;
+    f32 mode_select_marker_speed;
+    f32 main_menu_marker_speed_a;
+    f32 main_menu_marker_speed_b;
+    u32 track_select_shown_venue;
 };
 
 /* code_table_t: 88 bytes native, 164 bytes N64 */
 struct code_table_t {
-    u8 _pad_0x0[0x58];  /* N64 +0x0 */
+    u8 _pad_0x0[0x58];
 };
 
 /* fe_ovl_mode_items_t: 24 bytes native, 64 bytes N64 */
 struct fe_ovl_mode_items_t {
-    u32 string_id;  /* N64 +0x0 */
-    u32 handle;  /* N64 +0x4 */
-    f32 highlight;  /* N64 +0x8 */
-    f32 x;  /* N64 +0x30 */
-    f32 y;  /* N64 +0x34 */
-    f32 z;  /* N64 +0x38 */
+    u32 string_id;
+    u32 handle;
+    f32 highlight;
+    f32 x;
+    f32 y;
+    f32 z;
 };
 
 /* fe_ovl_players_block_t: 76 bytes native, 1408 bytes N64 */
 struct fe_ovl_players_block_t {
-    f32 rows_vj_highlight_8_;  /* N64 +0x8 */
-    f32 rows_vj_x;  /* N64 +0x30 */
-    f32 rows_vj_y;  /* N64 +0x34 */
-    f32 rows_vj_z_38_;  /* N64 +0x38 */
-    u8 rows_vj_alpha;  /* N64 +0x3C */
-    f32 rows_14_highlight;  /* N64 +0x388 */
-    f32 rows_14_x;  /* N64 +0x3B0 */
-    f32 rows_14_y;  /* N64 +0x3B4 */
-    f32 rows_14_z;  /* N64 +0x3B8 */
-    u8 rows_14_alpha;  /* N64 +0x3BC */
-    f32 rows_15_highlight;  /* N64 +0x3C8 */
-    f32 rows_15_x;  /* N64 +0x3F0 */
-    f32 rows_15_y;  /* N64 +0x3F4 */
-    f32 rows_15_z;  /* N64 +0x3F8 */
-    u8 rows_15_alpha;  /* N64 +0x3FC */
-    f32 rows_16_x;  /* N64 +0x430 */
-    f32 rows_16_y;  /* N64 +0x434 */
-    f32 rows_16_z;  /* N64 +0x438 */
-    f32 rows_17_highlight;  /* N64 +0x448 */
+    f32 rows_vj_highlight_8_;
+    f32 rows_vj_x;
+    f32 rows_vj_y;
+    f32 rows_vj_z_38_;
+    u8 rows_vj_alpha;
+    f32 rows_14_highlight;
+    f32 rows_14_x;
+    f32 rows_14_y;
+    f32 rows_14_z;
+    u8 rows_14_alpha;
+    f32 rows_15_highlight;
+    f32 rows_15_x;
+    f32 rows_15_y;
+    f32 rows_15_z;
+    u8 rows_15_alpha;
+    f32 rows_16_x;
+    f32 rows_16_y;
+    f32 rows_16_z;
+    f32 rows_17_highlight;
 };
 
 /* obj_t: 765 bytes native, 64 bytes N64 */
 struct obj_t {
-    u8 _pad_0x0[0x2FD];  /* N64 +0x0 */
+    u8 _pad_0x0[0x2FD];
 };
 
 /* menu_rec_t: 24 bytes native, 60 bytes N64 */
 struct menu_rec_t {
-    u32 string_id;  /* N64 +0x0 */
-    union { s32 object_handle; struct { s16 object_handle_lo; }; };  /* N64 +0x4 */
-    f32 highlight;  /* N64 +0x8 */
-    f32 x;  /* N64 +0x30 */
-    f32 y;  /* N64 +0x34 */
-    f32 z;  /* N64 +0x38 */
+    u32 string_id;
+    union { s32 object_handle; struct { s16 object_handle_lo; }; };
+    f32 highlight;
+    f32 x;
+    f32 y;
+    f32 z;
 };
 
 /* fe_ovl_track_rows_t: 64 bytes native, 64 bytes N64 */
 struct fe_ovl_track_rows_t {
-    u32 kind;  /* N64 +0x0 */
-    u32 handle;  /* N64 +0x4 */
-    f32 highlight;  /* N64 +0x8 */
-    f32 matrix[9];  /* N64 +0xC */
-    f32 x;  /* N64 +0x30 */
-    f32 y;  /* N64 +0x34 */
-    f32 z;  /* N64 +0x38 */
-    u8 alpha;  /* N64 +0x3C */
+    u32 kind;
+    u32 handle;
+    f32 highlight;
+    f32 matrix[9];
+    f32 x;
+    f32 y;
+    f32 z;
+    u8 alpha;
 };
 
 /* fe_ovl_track_venues_t: 72 bytes native, 72 bytes N64 */
 struct fe_ovl_track_venues_t {
-    s32 handle;  /* N64 +0x0 */
-    f32 x_off;  /* N64 +0x4 */
-    f32 y_off;  /* N64 +0x8 */
-    f32 angle;  /* N64 +0xC */
-    f32 scale;  /* N64 +0x10 */
-    f32 scale_target;  /* N64 +0x14 */
-    f32 matrix[9];  /* N64 +0x18 */
-    f32 pos_x;  /* N64 +0x3C */
-    f32 pos_y;  /* N64 +0x40 */
-    f32 pos_z;  /* N64 +0x44 */
+    s32 handle;
+    f32 x_off;
+    f32 y_off;
+    f32 angle;
+    f32 scale;
+    f32 scale_target;
+    f32 matrix[9];
+    f32 pos_x;
+    f32 pos_y;
+    f32 pos_z;
 };
 
 /* fe_ovl_car_select_t: 1 bytes native, 1 bytes N64 */
 struct fe_ovl_car_select_t {
-    s8 car;  /* N64 +0x0 */
+    s8 car;
 };
 
 /* fe_ovl_records_screen_t: 1 bytes native, 1 bytes N64 */
 struct fe_ovl_records_screen_t {
-    s8 row_enabled;  /* N64 +0x0 */
+    s8 row_enabled;
 };
 
 /* rowsa_t: 4 bytes native, 1 bytes N64 */
 struct rowsa_t {
-    u8 _pad_0x3[0x4];  /* N64 +0x3 */
+    u8 _pad_0x3[0x4];
 };
 
 /* rowsb_t: 4 bytes native, 1 bytes N64 */
 struct rowsb_t {
-    u8 _pad_0x3[0x4];  /* N64 +0x3 */
+    u8 _pad_0x3[0x4];
 };
 
 /* fe_ovl_pak_screen_t: 4 bytes native, 4 bytes N64 */
 struct fe_ovl_pak_screen_t {
-    u32 port_status;  /* N64 +0x0 */
+    u32 port_status;
 };
 
 /* pak_port_notes_t: 4 bytes native, 4 bytes N64 */
 struct pak_port_notes_t {
-    u32 port_note_count;  /* N64 +0x0 */
+    u32 port_note_count;
 };
 
 /* fe_ovl_track_select_t: 2 bytes native, 2 bytes N64 */
 struct fe_ovl_track_select_t {
-    s16 row_kind;  /* N64 +0x0 */
+    s16 row_kind;
 };
 
 /* fe_ovl_track_carousel_t: 24 bytes native, 24 bytes N64 */
 struct fe_ovl_track_carousel_t {
-    s8 venue;  /* N64 +0x0 */
-    f32 x_home;  /* N64 +0x4 */
-    f32 y;  /* N64 +0x8 */
-    f32 z;  /* N64 +0xC */
-    f32 x;  /* N64 +0x10 */
-    u8 slot;  /* N64 +0x14 */
+    s8 venue;
+    f32 x_home;
+    f32 y;
+    f32 z;
+    f32 x;
+    u8 slot;
 };
 
 /* fe_ovl_pads_t: 4 bytes native, 4 bytes N64 */
 struct fe_ovl_pads_t {
-    s32 slot_status;  /* N64 +0x0 */
+    s32 slot_status;
 };
 
 /* fe_ovl_players_t: 1 bytes native, 1 bytes N64 */
 struct fe_ovl_players_t {
-    s8 pad_index;  /* N64 +0x0 */
+    s8 pad_index;
 };
 
 /* tlut_scratch_t: 1092 bytes native, 64 bytes N64 */
 struct tlut_scratch_t {
-    u8 _pad_0x100[0x40];  /* N64 +0x100 */
-    u8 _pad_0x308[0x404];  /* N64 +0x308 */
+    u8 _pad_0x100[0x40];
+    u8 _pad_0x308[0x404];
 };
 
 /* VoiceSlotView: 16 bytes native, 24 bytes N64 */
 struct VoiceSlotView {
-    s8 in_use;  /* N64 +0x0 */
-    s8 hold;  /* N64 +0x1 */
-    u8 stop_marked;  /* N64 +0x4 */
-    s32 handle;  /* N64 +0x8 */
-    u16 effect_id;  /* N64 +0xE */
-    s32 fx_handle;  /* N64 +0x10 */
+    s8 in_use;
+    s8 hold;
+    u8 stop_marked;
+    s32 handle;
+    u16 effect_id;
+    s32 fx_handle;
 };
 
 /* overlay_magic_0_t: 4 bytes native, 4 bytes N64 */
 struct overlay_magic_0_t {
-    u32 magic;  /* N64 +0x0 */
+    u32 magic;
 };
 
 /* overlay_magic_1_t: 4 bytes native, 4 bytes N64 */
 struct overlay_magic_1_t {
-    u32 magic;  /* N64 +0x0 */
+    u32 magic;
 };
 
 /* os_vi_context_curr_t: 24 bytes native, 24 bytes N64 */
 struct os_vi_context_curr_t {
-    u16 state;  /* N64 +0x0 */
-    u16 retrace_count;  /* N64 +0x2 */
-    u32 framep;  /* N64 +0x4 */
-    u32 modep;  /* N64 +0x8 */
-    u32 control;  /* N64 +0xC */
-    u32 msgq;  /* N64 +0x10 */
-    u32 msg;  /* N64 +0x14 */
+    u16 state;
+    u16 retrace_count;
+    u32 framep;
+    u32 modep;
+    u32 control;
+    u32 msgq;
+    u32 msg;
 };
 
 /* queue_record_0_t: 16 bytes native, 20 bytes N64 */
 struct queue_record_0_t {
-    u32 fullqueue;  /* N64 +0x0 */
-    s32 valid_count;  /* N64 +0x4 */
-    s32 first;  /* N64 +0x8 */
-    u32 msg;  /* N64 +0x10 */
+    u32 fullqueue;
+    s32 valid_count;
+    s32 first;
+    u32 msg;
 };
 
 /* queue_record_1_t: 16 bytes native, 20 bytes N64 */
 struct queue_record_1_t {
-    u32 fullqueue;  /* N64 +0x0 */
-    s32 valid_count;  /* N64 +0x4 */
-    s32 first;  /* N64 +0x8 */
-    u32 msg;  /* N64 +0x10 */
+    u32 fullqueue;
+    s32 valid_count;
+    s32 first;
+    u32 msg;
 };
 
 /* decompress_lock_queue_t: 16 bytes native, 20 bytes N64 */
 struct decompress_lock_queue_t {
-    u32 fullqueue;  /* N64 +0x0 */
-    s32 valid_count;  /* N64 +0x4 */
-    s32 first;  /* N64 +0x8 */
-    u32 msg;  /* N64 +0x10 */
+    u32 fullqueue;
+    s32 valid_count;
+    s32 first;
+    u32 msg;
 };
 
 /* thread_record_0_t: 24 bytes native, 24 bytes N64 */
 struct thread_record_0_t {
-    s32 priority;  /* N64 +0x0 */
-    u32 queue;  /* N64 +0x4 */
-    u32 tlnext;  /* N64 +0x8 */
-    u16 state;  /* N64 +0xC */
-    u16 flags;  /* N64 +0xE */
-    s32 id;  /* N64 +0x10 */
-    u32 fp;  /* N64 +0x14 */
+    s32 priority;
+    u32 queue;
+    u32 tlnext;
+    u16 state;
+    u16 flags;
+    s32 id;
+    u32 fp;
 };
 
 /* thread_record_1_t: 24 bytes native, 24 bytes N64 */
 struct thread_record_1_t {
-    s32 priority;  /* N64 +0x0 */
-    u32 queue;  /* N64 +0x4 */
-    u32 tlnext;  /* N64 +0x8 */
-    u16 state;  /* N64 +0xC */
-    u16 flags;  /* N64 +0xE */
-    s32 id;  /* N64 +0x10 */
-    u32 fp;  /* N64 +0x14 */
+    s32 priority;
+    u32 queue;
+    u32 tlnext;
+    u16 state;
+    u16 flags;
+    s32 id;
+    u32 fp;
 };
 
 /* game_thread_record_t: 24 bytes native, 24 bytes N64 */
 struct game_thread_record_t {
-    s32 priority;  /* N64 +0x0 */
-    u32 queue;  /* N64 +0x4 */
-    u32 tlnext;  /* N64 +0x8 */
-    u16 state;  /* N64 +0xC */
-    u16 flags;  /* N64 +0xE */
-    s32 id;  /* N64 +0x10 */
-    u32 fp;  /* N64 +0x14 */
+    s32 priority;
+    u32 queue;
+    u32 tlnext;
+    u16 state;
+    u16 flags;
+    s32 id;
+    u32 fp;
 };
 
 /* thread_record_3_t: 24 bytes native, 24 bytes N64 */
 struct thread_record_3_t {
-    s32 priority;  /* N64 +0x0 */
-    u32 queue;  /* N64 +0x4 */
-    u32 tlnext;  /* N64 +0x8 */
-    u16 state;  /* N64 +0xC */
-    u16 flags;  /* N64 +0xE */
-    s32 id;  /* N64 +0x10 */
-    u32 fp;  /* N64 +0x14 */
+    s32 priority;
+    u32 queue;
+    u32 tlnext;
+    u16 state;
+    u16 flags;
+    s32 id;
+    u32 fp;
 };
 
 /* thread_record_4_t: 24 bytes native, 24 bytes N64 */
 struct thread_record_4_t {
-    s32 priority;  /* N64 +0x0 */
-    u32 queue;  /* N64 +0x4 */
-    u32 tlnext;  /* N64 +0x8 */
-    u16 state;  /* N64 +0xC */
-    u16 flags;  /* N64 +0xE */
-    s32 id;  /* N64 +0x10 */
-    u32 fp;  /* N64 +0x14 */
+    s32 priority;
+    u32 queue;
+    u32 tlnext;
+    u16 state;
+    u16 flags;
+    s32 id;
+    u32 fp;
 };
 
 /* thread_record_5_t: 24 bytes native, 24 bytes N64 */
 struct thread_record_5_t {
-    s32 priority;  /* N64 +0x0 */
-    u32 queue;  /* N64 +0x4 */
-    u32 tlnext;  /* N64 +0x8 */
-    u16 state;  /* N64 +0xC */
-    u16 flags;  /* N64 +0xE */
-    s32 id;  /* N64 +0x10 */
-    u32 fp;  /* N64 +0x14 */
+    s32 priority;
+    u32 queue;
+    u32 tlnext;
+    u16 state;
+    u16 flags;
+    s32 id;
+    u32 fp;
 };
 
 /* sound_cmd_thread_record_t: 24 bytes native, 24 bytes N64 */
 struct sound_cmd_thread_record_t {
-    s32 priority;  /* N64 +0x0 */
-    u32 queue;  /* N64 +0x4 */
-    u32 tlnext;  /* N64 +0x8 */
-    u16 state;  /* N64 +0xC */
-    u16 flags;  /* N64 +0xE */
-    s32 id;  /* N64 +0x10 */
-    u32 fp;  /* N64 +0x14 */
+    s32 priority;
+    u32 queue;
+    u32 tlnext;
+    u16 state;
+    u16 flags;
+    s32 id;
+    u32 fp;
 };
 
 /* audio_thread_record_t: 24 bytes native, 24 bytes N64 */
 struct audio_thread_record_t {
-    s32 priority;  /* N64 +0x0 */
-    u32 queue;  /* N64 +0x4 */
-    u32 tlnext;  /* N64 +0x8 */
-    u16 state;  /* N64 +0xC */
-    u16 flags;  /* N64 +0xE */
-    s32 id;  /* N64 +0x10 */
-    u32 fp;  /* N64 +0x14 */
+    s32 priority;
+    u32 queue;
+    u32 tlnext;
+    u16 state;
+    u16 flags;
+    s32 id;
+    u32 fp;
 };
 
 /* dma_thread_record_t: 24 bytes native, 24 bytes N64 */
 struct dma_thread_record_t {
-    s32 priority;  /* N64 +0x0 */
-    u32 queue;  /* N64 +0x4 */
-    u32 tlnext;  /* N64 +0x8 */
-    u16 state;  /* N64 +0xC */
-    u16 flags;  /* N64 +0xE */
-    s32 id;  /* N64 +0x10 */
-    u32 fp;  /* N64 +0x14 */
+    s32 priority;
+    u32 queue;
+    u32 tlnext;
+    u16 state;
+    u16 flags;
+    s32 id;
+    u32 fp;
 };
 
 /* queue_record_2_t: 8 bytes native, 20 bytes N64 */
 struct queue_record_2_t {
-    u32 fullqueue;  /* N64 +0x0 */
-    u32 msg;  /* N64 +0x10 */
+    u32 fullqueue;
+    u32 msg;
 };
 
 /* queue_record_3_t: 8 bytes native, 20 bytes N64 */
 struct queue_record_3_t {
-    u32 fullqueue;  /* N64 +0x0 */
-    u32 msg;  /* N64 +0x10 */
+    u32 fullqueue;
+    u32 msg;
 };
 
 /* loader_idle_queue_t: 16 bytes native, 20 bytes N64 */
 struct loader_idle_queue_t {
-    u32 fullqueue;  /* N64 +0x0 */
-    s32 valid_count;  /* N64 +0x4 */
-    s32 first;  /* N64 +0x8 */
-    u32 msg;  /* N64 +0x10 */
+    u32 fullqueue;
+    s32 valid_count;
+    s32 first;
+    u32 msg;
 };
 
 /* circuit_placed_t: 3 bytes native, 3 bytes N64 */
 struct circuit_placed_t {
-    s8 item1;  /* N64 +0x0 */
-    s8 item2;  /* N64 +0x1 */
-    s8 item3;  /* N64 +0x2 */
+    s8 item1;
+    s8 item2;
+    s8 item3;
 };
 
 /* race_hud_t: 16 bytes native, 12 bytes N64 */
 struct race_hud_t {
-    Blit *blit_main;  /* N64 +0x0 */
-    Blit *blit_standard;  /* N64 +0x8 */
+    Blit *blit_main;
+    Blit *blit_standard;
 };
 
 /* coin_icons_t: 2 bytes native, 2 bytes N64 */
 struct coin_icons_t {
-    s16 icon1_handle;  /* N64 +0x0 */
+    s16 icon1_handle;
 };
 
 /* UnlockRec_1: 3 bytes native, 19 bytes N64 */
 struct UnlockRec_1 {
-    u8 _pad_0x8[0x3];  /* N64 +0x8 */
+    u8 _pad_0x8[0x3];
 };
 
 /* gc_aud_sched_t: 1 bytes native, 641 bytes N64 */
 struct gc_aud_sched_t {
-    u8 _pad_0x0[0x1];  /* N64 +0x0 */
+    u8 _pad_0x0[0x1];
 };
 
 /* macro_search_key_t: 2 bytes native, 2 bytes N64 */
 struct macro_search_key_t {
-    u16 key;  /* N64 +0x0 */
+    u16 key;
 };
 
 /* curve_search_key_t: 2 bytes native, 2 bytes N64 */
 struct curve_search_key_t {
-    u16 key;  /* N64 +0x0 */
+    u16 key;
 };
 
 /* default_view_target_t: 12 bytes native, 12 bytes N64 */
 struct default_view_target_t {
-    f32 x;  /* N64 +0x0 */
-    f32 y;  /* N64 +0x4 */
-    f32 z;  /* N64 +0x8 */
+    f32 x;
+    f32 y;
+    f32 z;
 };
 
 /* pi_io_message_t: 24 bytes native, 24 bytes N64 */
 struct pi_io_message_t {
-    u16 type;  /* N64 +0x0 */
-    u8 pri;  /* N64 +0x2 */
-    u32 mq;  /* N64 +0x4 */
-    u32 dram_addr;  /* N64 +0x8 */
-    u32 dev_addr;  /* N64 +0xC */
-    u32 size;  /* N64 +0x10 */
-    u8 _pad_0x14[0x4];  /* N64 +0x14 */
+    u16 type;
+    u8 pri;
+    u32 mq;
+    u32 dram_addr;
+    u32 dev_addr;
+    u32 size;
+    u8 _pad_0x14[0x4];
 };
 
 /* HeapRecord12000: 4 bytes native, 12000 bytes N64, heap allocation of 12000 bytes */
 struct HeapRecord12000 {
-    u8 _pad_0x0[0x4];  /* N64 +0x0 */
+    u8 _pad_0x0[0x4];
 };
 
 /* FontRecord: 12 bytes native, 1088 bytes N64, heap allocation of 1088 bytes */
 struct FontRecord {
-    union { u32 _pad_0x0; struct { u8 _pad__pad_0x0_0_0[2]; u8 mode; }; };  /* N64 +0x0 */
-    u8 _pad_0x4[0x1];  /* N64 +0x4 */
-    u8 fixed_width;  /* N64 +0x6 */
-    u8 space_width;  /* N64 +0x7 */
-    u8 char_gap;  /* N64 +0x8 */
-    u8 monospace;  /* N64 +0x9 */
-    u8 kerning;  /* N64 +0xA */
-    u8 _pad_0xB[0x1];  /* N64 +0xB */
-    u8 table_count;  /* N64 +0xC */
+    union { u32 _pad_0x0; struct { u8 _pad__pad_0x0_0_0[2]; u8 mode; }; };
+    u8 _pad_0x4[0x1];
+    u8 fixed_width;
+    u8 space_width;
+    u8 char_gap;
+    u8 monospace;
+    u8 kerning;
+    u8 _pad_0xB[0x1];
+    u8 table_count;
 };
 
 /* VenueSceneBlock: 56 bytes native, 1194272 bytes N64, heap allocation of 1194272 bytes */
 struct VenueSceneBlock {
-    u8 _pad_0x0[0x10];  /* N64 +0x0 */
-    union { s32 flags_s32; u32 flags_u32; };  /* N64 +0x10 */
-    union { f32 _pad_0x14; struct { s16 id; s16 count; }; };  /* N64 +0x14 */
-    VenueSceneBlock *keys;  /* N64 +0x1C */
-    u32 current_ctl;  /* N64 +0x20 */
-    u8 _pad_0x34[0x4];  /* N64 +0x34 */
-    f32 duration;  /* N64 +0x38 */
-    f32 start_value;  /* N64 +0x3C */
-    u32 key_flags;  /* N64 +0x40 */
+    u8 _pad_0x0[0x10];
+    union { s32 flags_s32; u32 flags_u32; };
+    union { f32 _pad_0x14; struct { s16 id; s16 count; }; };
+    VenueSceneBlock *keys;
+    u32 current_ctl;
+    u8 _pad_0x34[0x4];
+    f32 duration;
+    f32 start_value;
+    u32 key_flags;
 };
 
 /* HeapRecord1248: 12 bytes native, 1248 bytes N64, heap allocation of 1248 bytes */
 struct HeapRecord1248 {
-    s16 pos_x;  /* N64 +0x0 */
-    s16 pos_y;  /* N64 +0x2 */
-    s16 pos_z;  /* N64 +0x4 */
-    u8 _pad_0x6[0x6];  /* N64 +0x6 */
+    s16 pos_x;
+    s16 pos_y;
+    s16 pos_z;
+    u8 _pad_0x6[0x6];
 };
 
 /* HeapRecord12544: 8 bytes native, 12544 bytes N64, heap allocation of 12544 bytes */
 struct HeapRecord12544 {
-    union { u32 next_offset; struct { u16 decay; u16 attack; }; };  /* N64 +0x0 */
-    u16 id;  /* N64 +0x4 */
-    u16 release;  /* N64 +0x6 */
+    union { u32 next_offset; struct { u16 decay; u16 attack; }; };
+    u16 id;
+    u16 release;
 };
 
 /* HeapRecord12864: 548 bytes native, 12864 bytes N64, heap allocation of 12864 bytes */
 struct HeapRecord12864 {
-    union { u32 _pad_0x0; struct { u8 _pad__pad_0x0_0_0[3]; u8 lead_byte; }; };  /* N64 +0x0 */
-    u8 _pad_0x28[0x2];  /* N64 +0x28 */
-    u16 str_idx_2a;  /* N64 +0x2A */
-    u16 str_idx_2c;  /* N64 +0x2C */
-    u8 _pad_0x30[0x8];  /* N64 +0x30 */
-    u16 str_idx_4a;  /* N64 +0x4A */
-    u16 str_idx_4e;  /* N64 +0x4E */
-    u8 _pad_0x50[0x2];  /* N64 +0x50 */
-    union { u32 _pad_0x58; struct { u16 str_idx_5a; }; };  /* N64 +0x58 */
-    u16 str_idx_6c;  /* N64 +0x6C */
-    u16 str_idx_6e;  /* N64 +0x6E */
-    u8 _pad_0x70[0x30];  /* N64 +0x70 */
-    u32 str_cc;  /* N64 +0xCC */
-    u32 str_d0;  /* N64 +0xD0 */
-    u8 _pad_0xD4[0x4];  /* N64 +0xD4 */
-    u32 str_d8;  /* N64 +0xD8 */
-    u32 str_fc;  /* N64 +0xFC */
-    u8 _pad_0x158[0x104];  /* N64 +0x158 */
-    u32 str_25c;  /* N64 +0x25C */
-    u8 _pad_0x260[0x48];  /* N64 +0x260 */
-    u32 str_2ac;  /* N64 +0x2AC */
-    u8 _pad_0x334[0x4];  /* N64 +0x334 */
-    s32 tempo;  /* N64 +0x338 */
-    u8 _pad_0x340[0x18];  /* N64 +0x340 */
-    u32 str_35c;  /* N64 +0x35C */
-    u8 _pad_0x360[0x3C];  /* N64 +0x360 */
-    u32 str_3a8;  /* N64 +0x3A8 */
-    u32 str_3ac;  /* N64 +0x3AC */
-    u32 str_3b0;  /* N64 +0x3B0 */
+    union { u32 _pad_0x0; struct { u8 _pad__pad_0x0_0_0[3]; u8 lead_byte; }; };
+    u8 _pad_0x28[0x2];
+    u16 str_idx_2a;
+    u16 str_idx_2c;
+    u8 _pad_0x30[0x8];
+    u16 str_idx_4a;
+    u16 str_idx_4e;
+    u8 _pad_0x50[0x2];
+    union { u32 _pad_0x58; struct { u16 str_idx_5a; }; };
+    u16 str_idx_6c;
+    u16 str_idx_6e;
+    u8 _pad_0x70[0x30];
+    u32 str_cc;
+    u32 str_d0;
+    u8 _pad_0xD4[0x4];
+    u32 str_d8;
+    u32 str_fc;
+    u8 _pad_0x158[0x104];
+    u32 str_25c;
+    u8 _pad_0x260[0x48];
+    u32 str_2ac;
+    u8 _pad_0x334[0x4];
+    s32 tempo;
+    u8 _pad_0x340[0x18];
+    u32 str_35c;
+    u8 _pad_0x360[0x3C];
+    u32 str_3a8;
+    u32 str_3ac;
+    u32 str_3b0;
 };
 
 /* HeapRecord157728: 2 bytes native, 157728 bytes N64, heap allocation of 157728 bytes */
 struct HeapRecord157728 {
-    u16 flags;  /* N64 +0x2 */
+    u16 flags;
 };
 
 /* HeapRecord160512: 10 bytes native, 160512 bytes N64, heap allocation of 160512 bytes */
 struct HeapRecord160512 {
-    u16 tag;  /* N64 +0x0 */
-    u16 matrix;  /* N64 +0x2 */
-    u8 _pad_0x6[0x2];  /* N64 +0x6 */
-    u16 point;  /* N64 +0x16 */
-    u16 frac;  /* N64 +0x1E */
+    u16 tag;
+    u16 matrix;
+    u8 _pad_0x6[0x2];
+    u16 point;
+    u16 frac;
 };
 
 /* BlitTexture: 24 bytes native, 16416 bytes N64, heap allocation of 16416 bytes */
 struct BlitTexture {
-    u8 _pad_0x0[0x1];  /* N64 +0x0 */
-    u16 width;  /* N64 +0x10 */
-    u16 height;  /* N64 +0x12 */
-    union { s32 table; struct { s16 palette; u8 fmt; u8 siz; }; };  /* N64 +0x14 */
-    BlitTexture *image;  /* N64 +0x18 */
+    u8 _pad_0x0[0x1];
+    u16 width;
+    u16 height;
+    union { s32 table; struct { s16 palette; u8 fmt; u8 siz; }; };
+    BlitTexture *image;
 };
 
 /* PlacementKeyBlock: 40 bytes native, 17056 bytes N64, heap allocation of 17056 bytes */
 struct PlacementKeyBlock {
-    union { u32 _pad_0x0; struct { u8 flags; }; };  /* N64 +0x0 */
-    f32 minx;  /* N64 +0x4 */
-    f32 maxx;  /* N64 +0x8 */
-    f32 minz;  /* N64 +0xC */
-    f32 maxz;  /* N64 +0x10 */
-    u16 count;  /* N64 +0x14 */
-    u16 first;  /* N64 +0x16 */
-    u16 child2;  /* N64 +0x18 */
-    u16 child3;  /* N64 +0x1A */
-    u32 node_flags;  /* N64 +0x40 */
-    s16 sibling;  /* N64 +0x44 */
-    s16 child;  /* N64 +0x46 */
-    s32 key;  /* N64 +0x4C */
+    union { u32 _pad_0x0; struct { u8 flags; }; };
+    f32 minx;
+    f32 maxx;
+    f32 minz;
+    f32 maxz;
+    u16 count;
+    u16 first;
+    u16 child2;
+    u16 child3;
+    u32 node_flags;
+    s16 sibling;
+    s16 child;
+    s32 key;
 };
 
 /* HeapRecord17952: 6 bytes native, 17952 bytes N64, heap allocation of 17952 bytes */
 struct HeapRecord17952 {
-    u8 mode;  /* N64 +0x1 */
-    u8 _pad_0x5[0x1];  /* N64 +0x5 */
-    u8 f6;  /* N64 +0x6 */
-    u8 f7;  /* N64 +0x7 */
-    u8 f8;  /* N64 +0x8 */
-    s8 f9;  /* N64 +0x9 */
+    u8 mode;
+    u8 _pad_0x5[0x1];
+    u8 f6;
+    u8 f7;
+    u8 f8;
+    s8 f9;
 };
 
 /* HeapRecord19072: 14 bytes native, 19072 bytes N64, heap allocation of 19072 bytes */
 struct HeapRecord19072 {
-    union { s16 vtx_x; u16 poly_type; };  /* N64 +0x0 */
-    union { s16 vtx_y; u16 poly_cnt; struct { u8 cell_mask; }; };  /* N64 +0x2 */
-    s16 vtx_z;  /* N64 +0x4 */
-    union { s16 quad_x1; u16 vtx_packed_w; };  /* N64 +0x6 */
-    s16 quad_y0;  /* N64 +0x8 */
-    s16 quad_y1;  /* N64 +0xA */
-    u16 poly_off;  /* N64 +0x16 */
+    union { s16 vtx_x; u16 poly_type; };
+    union { s16 vtx_y; u16 poly_cnt; struct { u8 cell_mask; }; };
+    s16 vtx_z;
+    union { s16 quad_x1; u16 vtx_packed_w; };
+    s16 quad_y0;
+    s16 quad_y1;
+    u16 poly_off;
 };
 
 /* HeapRecord192: 4 bytes native, 192 bytes N64, heap allocation of 192 bytes */
 struct HeapRecord192 {
-    u8 mode;  /* N64 +0x1 */
-    u8 _pad_0x2[0x2];  /* N64 +0x2 */
-    s8 spacing_prev;  /* N64 +0x9 */
+    u8 mode;
+    u8 _pad_0x2[0x2];
+    s8 spacing_prev;
 };
 
 /* HeapRecord219296: 8 bytes native, 219296 bytes N64, heap allocation of 219296 bytes */
 struct HeapRecord219296 {
-    u32 data;  /* N64 +0x18 */
-    u32 flags;  /* N64 +0x1C */
+    u32 data;
+    u32 flags;
 };
 
 /* HeapRecord285280: 24 bytes native, 285280 bytes N64, heap allocation of 285280 bytes */
 struct HeapRecord285280 {
-    u32 w0;  /* N64 +0x0 */
-    u32 w1;  /* N64 +0x4 */
-    union { u16 width; struct { u8 last; u8 first; }; };  /* N64 +0x10 */
-    u16 height;  /* N64 +0x12 */
-    union { s32 table; struct { s16 palette; u8 fmt; u8 siz; }; };  /* N64 +0x14 */
-    u32 image;  /* N64 +0x18 */
-    u32 flags;  /* N64 +0x1C */
+    u32 w0;
+    u32 w1;
+    union { u16 width; struct { u8 last; u8 first; }; };
+    u16 height;
+    union { s32 table; struct { s16 palette; u8 fmt; u8 siz; }; };
+    u32 image;
+    u32 flags;
 };
 
 /* HeapRecord30656: 24 bytes native, 30656 bytes N64, heap allocation of 30656 bytes */
 struct HeapRecord30656 {
-    union { u32 magic; struct { union { s16 pos_y; u16 branch_a; }; s16 pos_x; }; struct { u8 _pad_magic_1_0[3]; u8 kind; }; };  /* N64 +0x0 */
-    union { HeapRecord30656 *pos_z; struct { u8 _pad_pos_z_0_0[1]; s8 branch_target; }; };  /* N64 +0x4 */
-    u16 branch_b;  /* N64 +0x6 */
-    u16 count;  /* N64 +0xA */
-    u32 points;  /* N64 +0xC */
+    union { u32 magic; struct { union { s16 pos_y; u16 branch_a; }; s16 pos_x; }; struct { u8 _pad_magic_1_0[3]; u8 kind; }; };
+    union { HeapRecord30656 *pos_z; struct { u8 _pad_pos_z_0_0[1]; s8 branch_target; }; };
+    u16 branch_b;
+    u16 count;
+    u32 points;
 };
 
 /* RoadResource: 56 bytes native, 351456 bytes N64, heap allocation of 351456 bytes */
 struct RoadResource {
-    union { s16 vtx_x; u16 poly_type; };  /* N64 +0x0 */
-    union { s16 vtx_y; u16 poly_cnt; struct { u8 cell_mask; }; };  /* N64 +0x2 */
-    s16 vtx_z;  /* N64 +0x4 */
-    union { s16 quad_x1; u16 vtx_packed_w; };  /* N64 +0x6 */
-    s16 quad_y0;  /* N64 +0x8 */
-    s16 quad_y1;  /* N64 +0xA */
-    u16 poly_off;  /* N64 +0x16 */
-    f32 half_width;  /* N64 +0x54 */
-    f32 len0;  /* N64 +0x58 */
-    f32 skew0;  /* N64 +0x5C */
-    f32 skew1;  /* N64 +0x60 */
-    f32 w_l0;  /* N64 +0x64 */
-    f32 w_l1;  /* N64 +0x68 */
-    f32 w_r0;  /* N64 +0x6C */
-    f32 w_r1;  /* N64 +0x70 */
-    f32 h_l;  /* N64 +0x74 */
-    f32 h_r;  /* N64 +0x78 */
+    union { s16 vtx_x; u16 poly_type; };
+    union { s16 vtx_y; u16 poly_cnt; struct { u8 cell_mask; }; };
+    s16 vtx_z;
+    union { s16 quad_x1; u16 vtx_packed_w; };
+    s16 quad_y0;
+    s16 quad_y1;
+    u16 poly_off;
+    f32 half_width;
+    f32 len0;
+    f32 skew0;
+    f32 skew1;
+    f32 w_l0;
+    f32 w_l1;
+    f32 w_r0;
+    f32 w_r1;
+    f32 h_l;
+    f32 h_r;
 };
 
 /* HeapRecord40128: 8 bytes native, 40128 bytes N64, heap allocation of 40128 bytes */
 struct HeapRecord40128 {
-    u8 type;  /* N64 +0x0 */
-    u16 num;  /* N64 +0xA */
-    u32 pts;  /* N64 +0xC */
+    u8 type;
+    u16 num;
+    u32 pts;
 };
 
 /* HeapRecord45696: 20 bytes native, 45696 bytes N64, heap allocation of 45696 bytes */
 struct HeapRecord45696 {
-    u32 track_offsets;  /* N64 +0x0 */
-    union { u32 patterns; struct { u8 _pad_patterns_0_0[2]; u8 controller; u8 program; }; };  /* N64 +0x4 */
-    union { u32 optional08; struct { u16 value_jump; u16 code; }; struct { u8 _pad_optional08_1_0[1]; s8 value_bytes; }; };  /* N64 +0x8 */
-    u32 master_offset;  /* N64 +0xC */
-    u32 tempo;  /* N64 +0x10 */
+    u32 track_offsets;
+    union { u32 patterns; struct { u8 _pad_patterns_0_0[2]; u8 controller; u8 program; }; };
+    union { u32 optional08; struct { u16 value_jump; u16 code; }; struct { u8 _pad_optional08_1_0[1]; s8 value_bytes; }; };
+    u32 master_offset;
+    u32 tempo;
 };
 
 /* HeapRecord5472: 16 bytes native, 5472 bytes N64, heap allocation of 5472 bytes */
 struct HeapRecord5472 {
-    union { u32 frequency; struct { u16 references; u16 identifier; }; };  /* N64 +0x0 */
-    u32 offset;  /* N64 +0x4 */
-    u32 data;  /* N64 +0x8 */
-    u32 looplength;  /* N64 +0xC */
+    union { u32 frequency; struct { u16 references; u16 identifier; }; };
+    u32 offset;
+    u32 data;
+    u32 looplength;
 };
 
 /* HeapRecord6880: 24 bytes native, 6880 bytes N64, heap allocation of 6880 bytes */
 struct HeapRecord6880 {
-    union { u32 next_offset; struct { u16 high; u16 id; }; };  /* N64 +0x0 */
-    union { u16 identifier; struct { u8 middle; u8 low; }; };  /* N64 +0x4 */
-    union { u16 group_type; struct { u8 default_second; u8 default_first; }; };  /* N64 +0x6 */
-    u8 flags;  /* N64 +0x8 */
-    u8 parameter;  /* N64 +0x9 */
-    u32 bank_a_offset;  /* N64 +0x1C */
-    u32 bank_b_offset;  /* N64 +0x20 */
-    u32 programs_offset;  /* N64 +0x24 */
+    union { u32 next_offset; struct { u16 high; u16 id; }; };
+    union { u16 identifier; struct { u8 middle; u8 low; }; };
+    union { u16 group_type; struct { u8 default_second; u8 default_first; }; };
+    u8 flags;
+    u8 parameter;
+    u32 bank_a_offset;
+    u32 bank_b_offset;
+    u32 programs_offset;
 };
 
 /* HeapRecord93312: 16 bytes native, 93312 bytes N64, heap allocation of 93312 bytes */
 struct HeapRecord93312 {
-    union { u16 width; struct { u8 last; u8 first; }; };  /* N64 +0x10 */
-    u16 height;  /* N64 +0x12 */
-    union { s32 table; struct { s16 palette; u8 fmt; u8 siz; }; };  /* N64 +0x14 */
-    u32 image;  /* N64 +0x18 */
-    u32 flags;  /* N64 +0x1C */
+    union { u16 width; struct { u8 last; u8 first; }; };
+    u16 height;
+    union { s32 table; struct { s16 palette; u8 fmt; u8 siz; }; };
+    u32 image;
+    u32 flags;
 };
 
 /* EventNode: 72 bytes native, 384 bytes N64, heap allocation of 384 bytes */
 struct EventNode {
-    EventNode *link_next;  /* N64 +0x0 */
-    EventNode *link_prev;  /* N64 +0x4 */
-    u32 handle;  /* N64 +0x8 */
-    u8 busy;  /* N64 +0xC */
-    u8 active;  /* N64 +0xD */
-    u8 flag14;  /* N64 +0xE */
-    f32 start;  /* N64 +0x10 */
-    f32 delay;  /* N64 +0x14 */
-    u8 flag24;  /* N64 +0x18 */
-    s32 arg0;  /* N64 +0x1C */
-    s32 arg1;  /* N64 +0x20 */
-    s32 arg2;  /* N64 +0x24 */
-    s32 arg3;  /* N64 +0x28 */
-    s32 data;  /* N64 +0x2C */
-    s32 func;  /* N64 +0x30 */
-    u8 type;  /* N64 +0x34 */
-    s32 link;  /* N64 +0x38 */
+    EventNode *link_next;
+    EventNode *link_prev;
+    u32 handle;
+    u8 busy;
+    u8 active;
+    u8 flag14;
+    f32 start;
+    f32 delay;
+    u8 flag24;
+    s32 arg0;
+    s32 arg1;
+    s32 arg2;
+    s32 arg3;
+    s32 data;
+    s32 func;
+    u8 type;
+    s32 link;
 };
 
 /* SndNode: 88 bytes native, 5440 bytes N64, heap allocation of 5440 bytes */
 struct SndNode {
-    SndNode *next_node;  /* N64 +0x0 */
-    SndNode *prev_node;  /* N64 +0x4 */
-    SndNodeList *owner_list;  /* N64 +0x8 */
-    u32 tag;  /* N64 +0xC */
-    union { s32 state_s32; u32 state_u32; };  /* N64 +0x10 */
-    union { s32 mode; u32 mode_u32; };  /* N64 +0x14 */
-    union { s8 paused_s8; u8 paused_u8; };  /* N64 +0x18 */
-    s8 looped;  /* N64 +0x19 */
-    u8 msg_count;  /* N64 +0x1A */
-    u8 base_priority;  /* N64 +0x1B */
-    s32 priority;  /* N64 +0x1C */
-    f32 start;  /* N64 +0x20 */
-    f32 pos_x;  /* N64 +0x24 */
-    f32 pos_y;  /* N64 +0x28 */
-    f32 pos_z;  /* N64 +0x2C */
-    f32 pos_w;  /* N64 +0x30 */
-    u32 sound_index;  /* N64 +0x34 */
-    u32 owner_slot;  /* N64 +0x38 */
-    union { s32 voice_link; u32 voice_handle; };  /* N64 +0x3C */
-    VoiceEntity *camera;  /* N64 +0x40 */
+    SndNode *next_node;
+    SndNode *prev_node;
+    SndNodeList *owner_list;
+    u32 tag;
+    union { s32 state_s32; u32 state_u32; };
+    union { s32 mode; u32 mode_u32; };
+    union { s8 paused_s8; u8 paused_u8; };
+    s8 looped;
+    u8 msg_count;
+    u8 base_priority;
+    s32 priority;
+    f32 start;
+    f32 pos_x;
+    f32 pos_y;
+    f32 pos_z;
+    f32 pos_w;
+    u32 sound_index;
+    u32 owner_slot;
+    union { s32 voice_link; u32 voice_handle; };
+    VoiceEntity *camera;
 };
 
 /* SndPriorityNode: 24 bytes native, 960 bytes N64, heap allocation of 960 bytes */
 struct SndPriorityNode {
-    SndPriorityNode *child;  /* N64 +0x0 */
-    SndPriorityNode *next;  /* N64 +0x4 */
-    SndNode *sound;  /* N64 +0x8 */
+    SndPriorityNode *child;
+    SndPriorityNode *next;
+    SndNode *sound;
 };
 
 /* VoiceReq: 48 bytes native, 1536 bytes N64, heap allocation of 1536 bytes */
 struct VoiceReq {
-    VoiceReq *next_link;  /* N64 +0x0 */
-    VoiceReq *prev_link;  /* N64 +0x4 */
-    u8 kind;  /* N64 +0x8 */
-    u8 busy;  /* N64 +0x9 */
-    VoiceSlot *key_s32;  /* N64 +0xC */
-    union { f32 value; u32 value_bits; };  /* N64 +0x10 */
-    union { f32 stream; u32 stream_bits; };  /* N64 +0x14 */
-    f32 priority;  /* N64 +0x18 */
-    union { f32 route; u32 route_bits; };  /* N64 +0x1C */
+    VoiceReq *next_link;
+    VoiceReq *prev_link;
+    u8 kind;
+    u8 busy;
+    VoiceSlot *key_s32;
+    union { f32 value; u32 value_bits; };
+    union { f32 stream; u32 stream_bits; };
+    f32 priority;
+    union { f32 route; u32 route_bits; };
 };
 
 /* VoiceSlot: 20 bytes native, 384 bytes N64, heap allocation of 384 bytes */
 struct VoiceSlot {
-    u8 in_use;  /* N64 +0x0 */
-    s8 hold;  /* N64 +0x1 */
-    s8 stopping;  /* N64 +0x2 */
-    s8 key_off_sent;  /* N64 +0x3 */
-    s8 stop_marked;  /* N64 +0x4 */
-    s8 deferred;  /* N64 +0x5 */
-    s32 handle;  /* N64 +0x8 */
-    s32 resource;  /* N64 +0xC */
-    u32 fx_handle;  /* N64 +0x10 */
+    u8 in_use;
+    s8 hold;
+    s8 stopping;
+    s8 key_off_sent;
+    s8 stop_marked;
+    s8 deferred;
+    s32 handle;
+    s32 resource;
+    u32 fx_handle;
 };
 
 /* HeapRecord1216: 8 bytes native, 1216 bytes N64, heap allocation of 1216 bytes */
 struct HeapRecord1216 {
-    union { s32 model; struct { s16 handle; }; };  /* N64 +0x0 */
-    u16 missing;  /* N64 +0x48 */
-    s16 number;  /* N64 +0x4A */
+    union { s32 model; struct { s16 handle; }; };
+    u16 missing;
+    s16 number;
 };
 
 /* HeapRecord1536: 40 bytes native, 1536 bytes N64, heap allocation of 1536 bytes */
 struct HeapRecord1536 {
-    VenueSceneBlock *scene;  /* N64 +0x0 */
-    f32 t;  /* N64 +0x4 */
-    s16 idx;  /* N64 +0xC */
-    u16 mode;  /* N64 +0xE */
-    u8 _pad_0x10[0x8];  /* N64 +0x10 */
-    f32 pos_x;  /* N64 +0x18 */
-    f32 pos_y;  /* N64 +0x1C */
-    f32 pos_z;  /* N64 +0x20 */
+    VenueSceneBlock *scene;
+    f32 t;
+    s16 idx;
+    u16 mode;
+    u8 _pad_0x10[0x8];
+    f32 pos_x;
+    f32 pos_y;
+    f32 pos_z;
 };
 
 /* HeapRecord832: 8 bytes native, 832 bytes N64, heap allocation of 832 bytes */
 struct HeapRecord832 {
-    MovcollRec *record;  /* N64 +0x0 */
+    MovcollRec *record;
 };
 
 /* VoiceEntity: 56 bytes native, 2816 bytes N64, heap allocation of 2816 bytes */
 struct VoiceEntity {
-    VoiceEntity *next;  /* N64 +0x0 */
-    VoiceEntity *prev;  /* N64 +0x4 */
-    s8 active;  /* N64 +0x8 */
-    s8 queued;  /* N64 +0x9 */
-    f32 x;  /* N64 +0xC */
-    f32 y;  /* N64 +0x10 */
-    f32 z;  /* N64 +0x14 */
-    f32 volume;  /* N64 +0x18 */
-    f32 gain_near;  /* N64 +0x1C */
-    f32 gain_far;  /* N64 +0x20 */
-    f32 f36;  /* N64 +0x24 */
-    u32 tag;  /* N64 +0x28 */
+    VoiceEntity *next;
+    VoiceEntity *prev;
+    s8 active;
+    s8 queued;
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 volume;
+    f32 gain_near;
+    f32 gain_far;
+    f32 f36;
+    u32 tag;
 };
 
 /* ListenerNode: 72 bytes native, 320 bytes N64, heap allocation of 320 bytes */
 struct ListenerNode {
-    ListenerNode *next;  /* N64 +0x0 */
-    ListenerNode *prev;  /* N64 +0x4 */
-    u8 type;  /* N64 +0x8 */
-    u8 ready;  /* N64 +0x9 */
-    f32 a_x;  /* N64 +0xC */
-    f32 a_y;  /* N64 +0x10 */
-    f32 a_z;  /* N64 +0x14 */
-    union { f32 b_x; struct { u8 _pad_b_x_0_0[3]; s8 skip_flag; }; };  /* N64 +0x18 */
-    f32 b_y;  /* N64 +0x1C */
-    f32 b_z;  /* N64 +0x20 */
-    f32 c_x;  /* N64 +0x24 */
-    f32 c_y;  /* N64 +0x28 */
-    f32 c_z;  /* N64 +0x2C */
-    f32 d_x;  /* N64 +0x30 */
-    f32 d_y;  /* N64 +0x34 */
-    f32 d_z;  /* N64 +0x38 */
+    ListenerNode *next;
+    ListenerNode *prev;
+    u8 type;
+    u8 ready;
+    f32 a_x;
+    f32 a_y;
+    f32 a_z;
+    union { f32 b_x; struct { u8 _pad_b_x_0_0[3]; s8 skip_flag; }; };
+    f32 b_y;
+    f32 b_z;
+    f32 c_x;
+    f32 c_y;
+    f32 c_z;
+    f32 d_x;
+    f32 d_y;
+    f32 d_z;
 };
 
 /* HeapRecord200576: 1280 bytes native, 200576 bytes N64, heap allocation of 200576 bytes */
 struct HeapRecord200576 {
-    void *pos_x;  /* N64 +0x0 */
-    union { f32 pos_y; s32 node_handle; };  /* N64 +0x4 */
-    union { f32 pos_z; struct { u8 _pad_pos_z_0_0[1]; union { s8 color_b_s8; u8 color_b_u8; }; union { s8 color_g_s8; u8 color_g_u8; }; union { s8 color_r_s8; u8 color_r_u8; }; }; };  /* N64 +0x8 */
-    f32 turn_angle_c;  /* N64 +0xC */
-    u8 _pad_0x10[0x2C];  /* N64 +0x10 */
-    union { f32 venue_pos_x; struct { u8 _pad_venue_pos_x_0_0[3]; u8 alpha_3c; }; };  /* N64 +0x3C */
-    f32 venue_pos_y;  /* N64 +0x40 */
-    f32 venue_pos_z;  /* N64 +0x44 */
-    u32 track_id;  /* N64 +0x48 */
-    u8 _pad_0x54[0x168];  /* N64 +0x54 */
-    union { u32 scene_handle_1c4; struct { s16 scene_node_id_1c6; }; };  /* N64 +0x1C4 */
-    f32 anim_time;  /* N64 +0x1C8 */
-    u8 _pad_0x1F0[0x18];  /* N64 +0x1F0 */
-    union { f32 cir_e0_pos_x_f32; u32 cir_e0_pos_x_u32; };  /* N64 +0x230 */
-    f32 cir_e0_pos_y;  /* N64 +0x234 */
-    f32 cir_e0_pos_z;  /* N64 +0x238 */
-    u8 _pad_0x244[0x20];  /* N64 +0x244 */
-    union { f32 cir_e1_pos_x_f32; u32 cir_e1_pos_x_u32; };  /* N64 +0x270 */
-    f32 cir_e1_pos_y;  /* N64 +0x274 */
-    f32 cir_e1_pos_z;  /* N64 +0x278 */
-    u8 _pad_0x286[0x2];  /* N64 +0x286 */
-    f32 menu_pos_x;  /* N64 +0x288 */
-    f32 menu_pos_y;  /* N64 +0x28C */
-    f32 menu_pos_z;  /* N64 +0x290 */
-    union { f32 cir_e2_pos_x_f32; u32 cir_e2_pos_x_u32; };  /* N64 +0x2B0 */
-    f32 cir_e2_pos_y;  /* N64 +0x2B4 */
-    f32 cir_e2_pos_z;  /* N64 +0x2B8 */
-    u8 _pad_0x2C4[0xC];  /* N64 +0x2C4 */
-    union { f32 cir_e3_pos_x_f32; u32 cir_e3_pos_x_u32; };  /* N64 +0x2F0 */
-    f32 cir_e3_pos_y;  /* N64 +0x2F4 */
-    f32 cir_e3_pos_z;  /* N64 +0x2F8 */
-    u8 _pad_0x2FC[0x88];  /* N64 +0x2FC */
-    union { u32 _pad_0x384; struct { s16 ply_scene_node_id_a; }; };  /* N64 +0x384 */
-    u8 _pad_0x388[0x4];  /* N64 +0x388 */
-    f32 ply_pos_x;  /* N64 +0x3B0 */
-    f32 ply_pos_y;  /* N64 +0x3B4 */
-    f32 ply_pos_z;  /* N64 +0x3B8 */
-    union { f32 _pad_0x3BC; struct { u8 _pad__pad_0x3BC_0_0[3]; u8 alpha_3bc; }; };  /* N64 +0x3BC */
-    union { u32 scene_handle_3c4; struct { s16 scene_node_id_3c6; }; };  /* N64 +0x3C4 */
-    u8 _pad_0x3C8[0x34];  /* N64 +0x3C8 */
-    u8 ply_alpha;  /* N64 +0x3FC */
-    u8 _pad_0x42C[0xC];  /* N64 +0x42C */
-    f32 depth;  /* N64 +0x438 */
-    u8 _pad_0x446[0x42];  /* N64 +0x446 */
-    f32 title_angle;  /* N64 +0x488 */
-    f32 title_pos_x;  /* N64 +0x4B0 */
-    f32 title_pos_y;  /* N64 +0x4B4 */
-    u8 _pad_0x4B8[0x4];  /* N64 +0x4B8 */
-    union { u32 scene_handle_4c4; struct { s16 scene_node_id_4c6; }; };  /* N64 +0x4C4 */
-    u8 _pad_0x4C8[0x4];  /* N64 +0x4C8 */
-    f32 car_pos_x;  /* N64 +0x4F0 */
-    f32 car_pos_y;  /* N64 +0x4F4 */
-    f32 car_pos_z;  /* N64 +0x4F8 */
-    u8 car_alpha;  /* N64 +0x4FC */
-    u8 _pad_0x530[0xC];  /* N64 +0x530 */
-    union { u32 _pad_0x544; struct { s16 ply_scene_node_id_b; }; };  /* N64 +0x544 */
-    u8 _pad_0x548[0x4];  /* N64 +0x548 */
-    s32 venue_id;  /* N64 +0x558 */
-    u8 _pad_0x570[0xD];  /* N64 +0x570 */
-    union { f32 venue_anim_x_f32; u32 venue_anim_x_u32; };  /* N64 +0x594 */
-    union { f32 venue_anim_y_f32; u32 venue_anim_y_u32; };  /* N64 +0x598 */
-    union { f32 venue_anim_z_f32; u32 venue_anim_z_u32; };  /* N64 +0x59C */
-    union { u32 _pad_0x984; struct { s16 ply_scene_node_id_c; }; };  /* N64 +0x984 */
-    u8 _pad_0x9B0[0xC];  /* N64 +0x9B0 */
-    s16 scene_node_id_9c6;  /* N64 +0x9C6 */
-    f32 car_anim_time;  /* N64 +0x9C8 */
-    u8 _pad_0x9F0[0xC];  /* N64 +0x9F0 */
-    s16 scene_node_id_a06;  /* N64 +0xA06 */
-    u8 _pad_0xA30[0x4C];  /* N64 +0xA30 */
-    s16 scene_node_id_a86;  /* N64 +0xA86 */
-    u8 _pad_0xAB0[0xC];  /* N64 +0xAB0 */
-    s16 scene_node_id_ac6;  /* N64 +0xAC6 */
-    f32 track_anim_time;  /* N64 +0xAC8 */
-    u8 _pad_0xAF0[0xC];  /* N64 +0xAF0 */
-    s16 scene_node_id_b06;  /* N64 +0xB06 */
-    u8 _pad_0xB30[0x4C];  /* N64 +0xB30 */
-    s16 scene_node_id_b86;  /* N64 +0xB86 */
-    u8 _pad_0xBB0[0x4C];  /* N64 +0xBB0 */
+    void *pos_x;
+    union { f32 pos_y; s32 node_handle; };
+    union { f32 pos_z; struct { u8 _pad_pos_z_0_0[1]; union { s8 color_b_s8; u8 color_b_u8; }; union { s8 color_g_s8; u8 color_g_u8; }; union { s8 color_r_s8; u8 color_r_u8; }; }; };
+    f32 turn_angle_c;
+    u8 _pad_0x10[0x2C];
+    union { f32 venue_pos_x; struct { u8 _pad_venue_pos_x_0_0[3]; u8 alpha_3c; }; };
+    f32 venue_pos_y;
+    f32 venue_pos_z;
+    u32 track_id;
+    u8 _pad_0x54[0x168];
+    union { u32 scene_handle_1c4; struct { s16 scene_node_id_1c6; }; };
+    f32 anim_time;
+    u8 _pad_0x1F0[0x18];
+    union { f32 cir_e0_pos_x_f32; u32 cir_e0_pos_x_u32; };
+    f32 cir_e0_pos_y;
+    f32 cir_e0_pos_z;
+    u8 _pad_0x244[0x20];
+    union { f32 cir_e1_pos_x_f32; u32 cir_e1_pos_x_u32; };
+    f32 cir_e1_pos_y;
+    f32 cir_e1_pos_z;
+    u8 _pad_0x286[0x2];
+    f32 menu_pos_x;
+    f32 menu_pos_y;
+    f32 menu_pos_z;
+    union { f32 cir_e2_pos_x_f32; u32 cir_e2_pos_x_u32; };
+    f32 cir_e2_pos_y;
+    f32 cir_e2_pos_z;
+    u8 _pad_0x2C4[0xC];
+    union { f32 cir_e3_pos_x_f32; u32 cir_e3_pos_x_u32; };
+    f32 cir_e3_pos_y;
+    f32 cir_e3_pos_z;
+    u8 _pad_0x2FC[0x88];
+    union { u32 _pad_0x384; struct { s16 ply_scene_node_id_a; }; };
+    u8 _pad_0x388[0x4];
+    f32 ply_pos_x;
+    f32 ply_pos_y;
+    f32 ply_pos_z;
+    union { f32 _pad_0x3BC; struct { u8 _pad__pad_0x3BC_0_0[3]; u8 alpha_3bc; }; };
+    union { u32 scene_handle_3c4; struct { s16 scene_node_id_3c6; }; };
+    u8 _pad_0x3C8[0x34];
+    u8 ply_alpha;
+    u8 _pad_0x42C[0xC];
+    f32 depth;
+    u8 _pad_0x446[0x42];
+    f32 title_angle;
+    f32 title_pos_x;
+    f32 title_pos_y;
+    u8 _pad_0x4B8[0x4];
+    union { u32 scene_handle_4c4; struct { s16 scene_node_id_4c6; }; };
+    u8 _pad_0x4C8[0x4];
+    f32 car_pos_x;
+    f32 car_pos_y;
+    f32 car_pos_z;
+    u8 car_alpha;
+    u8 _pad_0x530[0xC];
+    union { u32 _pad_0x544; struct { s16 ply_scene_node_id_b; }; };
+    u8 _pad_0x548[0x4];
+    s32 venue_id;
+    u8 _pad_0x570[0xD];
+    union { f32 venue_anim_x_f32; u32 venue_anim_x_u32; };
+    union { f32 venue_anim_y_f32; u32 venue_anim_y_u32; };
+    union { f32 venue_anim_z_f32; u32 venue_anim_z_u32; };
+    union { u32 _pad_0x984; struct { s16 ply_scene_node_id_c; }; };
+    u8 _pad_0x9B0[0xC];
+    s16 scene_node_id_9c6;
+    f32 car_anim_time;
+    u8 _pad_0x9F0[0xC];
+    s16 scene_node_id_a06;
+    u8 _pad_0xA30[0x4C];
+    s16 scene_node_id_a86;
+    u8 _pad_0xAB0[0xC];
+    s16 scene_node_id_ac6;
+    f32 track_anim_time;
+    u8 _pad_0xAF0[0xC];
+    s16 scene_node_id_b06;
+    u8 _pad_0xB30[0x4C];
+    s16 scene_node_id_b86;
+    u8 _pad_0xBB0[0x4C];
 };
 
 /* HeapRecord384: 6 bytes native, 384 bytes N64, heap allocation of 384 bytes */
 struct HeapRecord384 {
-    u8 mode;  /* N64 +0x1 */
-    u8 f4;  /* N64 +0x4 */
-    u8 f8;  /* N64 +0x8 */
-    u8 f10;  /* N64 +0xA */
-    u8 f11;  /* N64 +0xB */
-    u8 f12;  /* N64 +0xC */
+    u8 mode;
+    u8 f4;
+    u8 f8;
+    u8 f10;
+    u8 f11;
+    u8 f12;
 };
 
 /* HeapRecord390080: 40 bytes native, 390080 bytes N64, heap allocation of 390080 bytes */
 struct HeapRecord390080 {
-    u8 _pad_0x0[0x28];  /* N64 +0x0 */
+    u8 _pad_0x0[0x28];
 };
 
 /* HeapBlockHeader: 32 bytes native, 89056 bytes N64, heap allocation of 89056 bytes */
 struct HeapBlockHeader {
-    u32 magic;  /* N64 +0x0 */
-    Block *next;  /* N64 +0x4 */
-    u32 prev;  /* N64 +0x8 */
-    u32 size;  /* N64 +0xC */
-    u32 ref;  /* N64 +0x10 */
-    s8 used;  /* N64 +0x14 */
-    s8 tag;  /* N64 +0x15 */
-    u8 lock;  /* N64 +0x16 */
+    u32 magic;
+    Block *next;
+    u32 prev;
+    u32 size;
+    u32 ref;
+    s8 used;
+    s8 tag;
+    u8 lock;
 };
 
 /* HeapRecord2336: 12 bytes native, 2336 bytes N64, heap allocation of 2336 bytes */
 struct HeapRecord2336 {
-    union { u32 checksum; struct { u8 _pad_checksum_0_0[3]; u8 dirty_bits; }; };  /* N64 +0x0 */
-    u32 stamp;  /* N64 +0x4 */
-    u32 packed_key;  /* N64 +0x8 */
+    union { u32 checksum; struct { u8 _pad_checksum_0_0[3]; u8 dirty_bits; }; };
+    u32 stamp;
+    u32 packed_key;
 };
 
 /* HeapRecord160: 4 bytes native, 160 bytes N64, heap allocation of 160 bytes */
 struct HeapRecord160 {
-    u8 _pad_0x0[0x4];  /* N64 +0x0 */
+    u8 _pad_0x0[0x4];
 };
 
 /* HeapRecord1600: 4 bytes native, 1600 bytes N64, heap allocation of 1600 bytes */
 struct HeapRecord1600 {
-    u8 _pad_0x28[0x4];  /* N64 +0x28 */
+    u8 _pad_0x28[0x4];
 };
 
 /* CodebookNode: 32 bytes native, 1920 bytes N64, heap allocation of 1920 bytes */
 struct CodebookNode {
-    CodebookNode *next;  /* N64 +0x0 */
-    CodebookNode *previous;  /* N64 +0x4 */
-    u32 buffer;  /* N64 +0x8 */
-    u32 id;  /* N64 +0xC */
-    u16 countdown;  /* N64 +0x10 */
+    CodebookNode *next;
+    CodebookNode *previous;
+    u32 buffer;
+    u32 id;
+    u16 countdown;
 };
 
 /* HeapRecord3328: 72 bytes native, 3328 bytes N64, heap allocation of 3328 bytes */
 struct HeapRecord3328 {
-    union { u16 _pad_0x0; struct { u8 held; u8 active; }; };  /* N64 +0x0 */
-    u16 flags;  /* N64 +0x2 */
-    u16 rate;  /* N64 +0x4 */
-    f64 position;  /* N64 +0x8 */
-    u16 initial_count;  /* N64 +0x20 */
-    u16 decay_count;  /* N64 +0x22 */
-    f32 sustain;  /* N64 +0x24 */
-    u16 release_count;  /* N64 +0x28 */
-    u8 _pad_0x2C[0x4];  /* N64 +0x2C */
-    u32 length;  /* N64 +0x30 */
-    u32 loop_start;  /* N64 +0x34 */
-    u32 loop_length;  /* N64 +0x38 */
-    u32 stop_loop;  /* N64 +0x3C */
-    u16 count;  /* N64 +0x48 */
-    f32 value;  /* N64 +0x4C */
-    u32 step;  /* N64 +0x50 */
-    f32 scale;  /* N64 +0x54 */
-    f32 saved_value;  /* N64 +0x58 */
-    u8 env_state;  /* N64 +0x5C */
-    u8 format;  /* N64 +0x5D */
-    u8 _pad_0x60[0x1];  /* N64 +0x60 */
+    union { u16 _pad_0x0; struct { u8 held; u8 active; }; };
+    u16 flags;
+    u16 rate;
+    f64 position;
+    u16 initial_count;
+    u16 decay_count;
+    f32 sustain;
+    u16 release_count;
+    u8 _pad_0x2C[0x4];
+    u32 length;
+    u32 loop_start;
+    u32 loop_length;
+    u32 stop_loop;
+    u16 count;
+    f32 value;
+    u32 step;
+    f32 scale;
+    f32 saved_value;
+    u8 env_state;
+    u8 format;
+    u8 _pad_0x60[0x1];
 };
 
 /* SampleCacheLine: 32 bytes native, 6144 bytes N64, heap allocation of 6144 bytes */
 struct SampleCacheLine {
-    SampleCacheLine *next_node;  /* N64 +0x0 */
-    SampleCacheLine *prev_node;  /* N64 +0x4 */
-    u32 sample_start;  /* N64 +0x8 */
-    u32 tag;  /* N64 +0xC */
-    u32 sample_end;  /* N64 +0x10 */
-    u32 buffer;  /* N64 +0x14 */
+    SampleCacheLine *next_node;
+    SampleCacheLine *prev_node;
+    u32 sample_start;
+    u32 tag;
+    u32 sample_end;
+    u32 buffer;
 };
 
 /* HeapRecord7744: 80 bytes native, 7744 bytes N64, heap allocation of 7744 bytes */
 struct HeapRecord7744 {
-    union { u32 _pad_0x0; struct { u8 _pad__pad_0x0_0_0[2]; u16 counter; }; };  /* N64 +0x0 */
-    u8 _pad_0x4[0x4C];  /* N64 +0x4 */
+    union { u32 _pad_0x0; struct { u8 _pad__pad_0x0_0_0[2]; u16 counter; }; };
+    u8 _pad_0x4[0x4C];
 };
 
 /* GfxCommandRecord: 32 bytes native, 4064 bytes N64, heap allocation of 4064 bytes */
 struct GfxCommandRecord {
-    u32 gfx_w0;  /* N64 +0x0 */
-    u32 gfx_w1;  /* N64 +0x4 */
-    u32 gfx_w2;  /* N64 +0x8 */
-    u32 gfx_w3;  /* N64 +0xC */
-    u32 gfx_w4;  /* N64 +0x10 */
-    u32 gfx_w5;  /* N64 +0x14 */
-    u32 gfx_w6;  /* N64 +0x18 */
-    u32 gfx_w7;  /* N64 +0x1C */
+    u32 gfx_w0;
+    u32 gfx_w1;
+    u32 gfx_w2;
+    u32 gfx_w3;
+    u32 gfx_w4;
+    u32 gfx_w5;
+    u32 gfx_w6;
+    u32 gfx_w7;
 };
 
 /* HeapRecord6496: 4 bytes native, 6496 bytes N64, heap allocation of 6496 bytes */
 struct HeapRecord6496 {
-    u8 _pad_0xC[0x4];  /* N64 +0xC */
+    u8 _pad_0xC[0x4];
 };
 
 /* Heap: 64 bytes native, 36 bytes N64 */
 struct Heap {
-    u32 magic;  /* N64 +0x0 */
-    Heap *next;  /* N64 +0x4 */
-    Block *first;  /* N64 +0x8 */
-    Block *last;  /* N64 +0xC */
-    u32 end;  /* N64 +0x10 */
-    u16 max_handles;  /* N64 +0x14 */
-    s32 tbl_count;  /* N64 +0x18 */
-    void *tbl_slots;  /* N64 +0x1C */
-    HeapHandleTable *tbl_next;  /* N64 +0x20 */
+    u32 magic;
+    Heap *next;
+    Block *first;
+    Block *last;
+    u32 end;
+    u16 max_handles;
+    s32 tbl_count;
+    void *tbl_slots;
+    HeapHandleTable *tbl_next;
 };
 
 /* Block: 48 bytes native, 32 bytes N64 */
 struct Block {
-    u32 magic;  /* N64 +0x0 */
-    Block *next;  /* N64 +0x4 */
-    Block *prev;  /* N64 +0x8 */
-    u32 size;  /* N64 +0xC */
-    void *owner;  /* N64 +0x10 */
-    s8 used;  /* N64 +0x14 */
-    s8 tag;  /* N64 +0x15 */
-    u8 lock;  /* N64 +0x16 */
+    u32 magic;
+    Block *next;
+    Block *prev;
+    u32 size;
+    void *owner;
+    s8 used;
+    s8 tag;
+    u8 lock;
 };
 
 /* EffectNode: 32 bytes native, 24 bytes N64 */
 struct EffectNode {
-    EffectNode *next;  /* N64 +0x0 */
-    s16 count;  /* N64 +0x4 */
-    s16 handle;  /* N64 +0x6 */
-    s16 state;  /* N64 +0x8 */
-    void *link;  /* N64 +0xC */
-    f32 value;  /* N64 +0x10 */
-    u32 callback;  /* N64 +0x14 */
+    EffectNode *next;
+    s16 count;
+    s16 handle;
+    s16 state;
+    void *link;
+    f32 value;
+    u32 callback;
 };
 
 /* SndCmdSlot: 32 bytes native, 24 bytes N64 */
 struct SndCmdSlot {
-    s16 id;  /* N64 +0x0 */
-    u8 kind;  /* N64 +0x2 */
-    s8 used;  /* N64 +0x3 */
-    u32 value;  /* N64 +0x4 */
-    union { f32 f8; u32 arg08; };  /* N64 +0x8 */
-    union { f32 f12; struct { u8 _pad_f12_0_0[2]; s8 byte0D; s8 byte0C; }; };  /* N64 +0xC */
-    f32 f16;  /* N64 +0x10 */
-    SndNode *node;  /* N64 +0x14 */
+    s16 id;
+    u8 kind;
+    s8 used;
+    u32 value;
+    union { f32 f8; u32 arg08; };
+    union { f32 f12; struct { u8 _pad_f12_0_0[2]; s8 byte0D; s8 byte0C; }; };
+    f32 f16;
+    SndNode *node;
 };
 
 /* Blit: 88 bytes native, 64 bytes N64 */
 struct Blit {
-    u8 *name;  /* N64 +0x0 */
-    void *image;  /* N64 +0x4 */
-    union { BlitTexture *info; BlitFn draw; };  /* N64 +0x8 */
-    u16 tex_index;  /* N64 +0xC */
-    s16 x;  /* N64 +0xE */
-    s16 y;  /* N64 +0x10 */
-    u16 state;  /* N64 +0x12 */
-    s16 width;  /* N64 +0x14 */
-    s16 height;  /* N64 +0x16 */
-    u8 alpha;  /* N64 +0x18 */
-    u8 flip;  /* N64 +0x19 */
-    s8 hide;  /* N64 +0x1A */
-    u8 active;  /* N64 +0x1B */
-    s16 top;  /* N64 +0x1C */
-    s16 bot;  /* N64 +0x1E */
-    s16 left;  /* N64 +0x20 */
-    s16 right;  /* N64 +0x22 */
-    s16 color;  /* N64 +0x24 */
-    BlitFn anim_func;  /* N64 +0x28 */
-    u32 anim_id;  /* N64 +0x2C */
-    s32 user_word;  /* N64 +0x30 */
-    u16 render_slot;  /* N64 +0x34 */
-    s32 spare;  /* N64 +0x38 */
-    Blit *child;  /* N64 +0x3C */
+    u8 *name;
+    void *image;
+    union { BlitTexture *info; BlitFn draw; };
+    u16 tex_index;
+    s16 x;
+    s16 y;
+    u16 state;
+    s16 width;
+    s16 height;
+    u8 alpha;
+    u8 flip;
+    s8 hide;
+    u8 active;
+    s16 top;
+    s16 bot;
+    s16 left;
+    s16 right;
+    s16 color;
+    BlitFn anim_func;
+    u32 anim_id;
+    s32 user_word;
+    u16 render_slot;
+    s32 spare;
+    Blit *child;
 };
 
 /* UnlockCarRow: 13 bytes native, 13 bytes N64 */
 struct UnlockCarRow {
-    s8 car[13];  /* N64 +0x0 */
+    s8 car[13];
 };
 
 /* UnlockCircuitRow: 4 bytes native, 4 bytes N64 */
 struct UnlockCircuitRow {
-    s8 circuit[4];  /* N64 +0x0 */
+    s8 circuit[4];
 };
 
 /* UnlockTransRow: 8 bytes native, 8 bytes N64 */
 struct UnlockTransRow {
-    s8 trans[8];  /* N64 +0x0 */
+    s8 trans[8];
 };
 
 /* UnlockEngineRow: 9 bytes native, 9 bytes N64 */
 struct UnlockEngineRow {
-    s8 engine[9];  /* N64 +0x0 */
+    s8 engine[9];
 };
 
 /* UnlockTireRow: 5 bytes native, 5 bytes N64 */
 struct UnlockTireRow {
-    s8 tire[5];  /* N64 +0x0 */
+    s8 tire[5];
 };
 
 /* UnlockFrameRow: 6 bytes native, 6 bytes N64 */
 struct UnlockFrameRow {
-    s8 frame[6];  /* N64 +0x0 */
+    s8 frame[6];
 };
 
 /* UnlockTrackRow: 19 bytes native, 19 bytes N64 */
 struct UnlockTrackRow {
-    u8 track[19];  /* N64 +0x0 */
+    u8 track[19];
 };
 
 /* TimeDigitRow: 8 bytes native, 8 bytes N64 */
 struct TimeDigitRow {
-    u8 digit[8];  /* N64 +0x0 */
+    u8 digit[8];
 };
 
 /* CurveEntry: 16 bytes native, 8 bytes N64 */
 struct CurveEntry {
-    void *payload;  /* N64 +0x0 */
-    u16 id;  /* N64 +0x4 */
-    u16 references;  /* N64 +0x6 */
+    void *payload;
+    u16 id;
+    u16 references;
 };
 
 /* ResourceRange: 4 bytes native, 4 bytes N64 */
 struct ResourceRange {
-    u16 count;  /* N64 +0x0 */
-    u16 first;  /* N64 +0x2 */
+    u16 count;
+    u16 first;
 };
 
 /* MidiChannelControls: 134 bytes native, 134 bytes N64 */
 struct MidiChannelControls {
-    u8 ctrl[134];  /* N64 +0x0 */
+    u8 ctrl[134];
 };
 
 /* AudioState: 96 bytes native, 104 bytes N64 */
 struct AudioState {
-    u8 active;  /* N64 +0x0 */
-    u8 held;  /* N64 +0x1 */
-    u16 flags;  /* N64 +0x2 */
-    u16 rate;  /* N64 +0x4 */
-    f64 position;  /* N64 +0x8 */
-    u32 current;  /* N64 +0x10 */
-    u32 position14;  /* N64 +0x14 */
-    u16 fields18[4];  /* N64 +0x18 */
-    u16 initial_count;  /* N64 +0x20 */
-    u16 decay_count;  /* N64 +0x22 */
-    f32 sustain;  /* N64 +0x24 */
-    u16 release_count;  /* N64 +0x28 */
-    u32 sample_data;  /* N64 +0x2C */
-    u32 length;  /* N64 +0x30 */
-    u32 loop_start;  /* N64 +0x34 */
-    u32 loop_length;  /* N64 +0x38 */
-    u32 stop_loop;  /* N64 +0x3C */
-    u16 value40;  /* N64 +0x40 */
-    u16 value42;  /* N64 +0x42 */
-    u16 value44;  /* N64 +0x44 */
-    u16 value46;  /* N64 +0x46 */
-    u16 count;  /* N64 +0x48 */
-    f32 value;  /* N64 +0x4C */
-    u32 step;  /* N64 +0x50 */
-    f32 scale;  /* N64 +0x54 */
-    f32 saved_value;  /* N64 +0x58 */
-    u8 env_state;  /* N64 +0x5C */
-    u8 format;  /* N64 +0x5D */
-    u8 bit_index;  /* N64 +0x60 */
-    u8 changed;  /* N64 +0x61 */
+    u8 active;
+    u8 held;
+    u16 flags;
+    u16 rate;
+    f64 position;
+    u32 current;
+    u32 position14;
+    u16 fields18[4];
+    u16 initial_count;
+    u16 decay_count;
+    f32 sustain;
+    u16 release_count;
+    u32 sample_data;
+    u32 length;
+    u32 loop_start;
+    u32 loop_length;
+    u32 stop_loop;
+    u16 value40;
+    u16 value42;
+    u16 value44;
+    u16 value46;
+    u16 count;
+    f32 value;
+    u32 step;
+    f32 scale;
+    f32 saved_value;
+    u8 env_state;
+    u8 format;
+    u8 bit_index;
+    u8 changed;
 };
 
 /* SampleRecord: 28 bytes native, 28 bytes N64 */
 struct SampleRecord {
-    u16 identifier;  /* N64 +0x0 */
-    u16 references;  /* N64 +0x2 */
-    u32 offset;  /* N64 +0x4 */
-    u32 data;  /* N64 +0x8 */
-    u32 frequency;  /* N64 +0xC */
-    u32 payload_offset;  /* N64 +0x10 */
-    u32 payload_data;  /* N64 +0x14 */
-    u32 looplength;  /* N64 +0x18 */
+    u16 identifier;
+    u16 references;
+    u32 offset;
+    u32 data;
+    u32 frequency;
+    u32 payload_offset;
+    u32 payload_data;
+    u32 looplength;
 };
 
 /* FxDescriptor: 12 bytes native, 12 bytes N64 */
 struct FxDescriptor {
-    u16 key;  /* N64 +0x0 */
-    u16 macro_id_high;  /* N64 +0x2 */
-    u32 macro_id_low_defaults;  /* N64 +0x4 */
-    u8 flags;  /* N64 +0x8 */
-    u8 parameter;  /* N64 +0x9 */
-    u8 _pad_0xA[0x2];  /* N64 +0xA */
+    u16 key;
+    u16 macro_id_high;
+    u32 macro_id_low_defaults;
+    u8 flags;
+    u8 parameter;
+    u8 _pad_0xA[0x2];
 };
 
 /* SequenceNode: 32 bytes native, 24 bytes N64 */
 struct SequenceNode {
-    SequenceNode *next;  /* N64 +0x0 */
-    SequenceNode *previous;  /* N64 +0x4 */
-    u32 identifier;  /* N64 +0x8 */
-    s32 deadline;  /* N64 +0xC */
-    u32 fraction;  /* N64 +0x10 */
-    s32 whole;  /* N64 +0x14 */
+    SequenceNode *next;
+    SequenceNode *previous;
+    u32 identifier;
+    s32 deadline;
+    u32 fraction;
+    s32 whole;
 };
 
 /* SequenceRequest: 48 bytes native, 40 bytes N64 */
 struct SequenceRequest {
-    u32 identifier;  /* N64 +0x0 */
-    u16 duration;  /* N64 +0x4 */
-    u16 pad06;  /* N64 +0x6 */
-    u32 next_identifier;  /* N64 +0x8 */
-    u16 next_duration;  /* N64 +0xC */
-    u16 pad0E;  /* N64 +0xE */
-    void *stream;  /* N64 +0x10 */
-    u16 group;  /* N64 +0x14 */
-    u16 program;  /* N64 +0x16 */
-    u8 channel;  /* N64 +0x18 */
-    u8 pad19[3];  /* N64 +0x19 */
-    u32 first;  /* N64 +0x1C */
-    u32 second;  /* N64 +0x20 */
-    u16 value;  /* N64 +0x24 */
-    u8 flags;  /* N64 +0x26 */
-    u8 pad27;  /* N64 +0x27 */
+    u32 identifier;
+    u16 duration;
+    u16 pad06;
+    u32 next_identifier;
+    u16 next_duration;
+    u16 pad0E;
+    void *stream;
+    u16 group;
+    u16 program;
+    u8 channel;
+    u8 pad19[3];
+    u32 first;
+    u32 second;
+    u16 value;
+    u8 flags;
+    u8 pad27;
 };
 
 /* SequenceContext: 5416 bytes native, 4088 bytes N64 */
 struct SequenceContext {
-    u32 identifier;  /* N64 +0x0 */
-    void *bank_a;  /* N64 +0x4 */
-    u8 map_a[128];  /* N64 +0x8 */
-    void *bank_b;  /* N64 +0x88 */
-    u8 map_b[128];  /* N64 +0x8C */
-    void *sequence_data;  /* N64 +0x10C */
-    u32 enabled;  /* N64 +0x110 */
-    u32 second114;  /* N64 +0x114 */
-    u32 fraction118;  /* N64 +0x118 */
-    s32 whole11C;  /* N64 +0x11C */
-    u32 half120;  /* N64 +0x120 */
-    u32 rate124;  /* N64 +0x124 */
-    void *list_start[64];  /* N64 +0x128 */
-    void *list_cursor[64];  /* N64 +0x12C */
-    u32 list_fraction[64];  /* N64 +0x130 */
-    u32 list_time[64];  /* N64 +0x134 */
-    u8 channels528[64];  /* N64 +0x528 */
-    u32 track_fraction[64];  /* N64 +0x568 */
-    s32 track_whole[64];  /* N64 +0x56C */
-    u32 track_event_time[64];  /* N64 +0x570 */
-    void *track_events[64];  /* N64 +0x574 */
-    void *track_pitch_stream[64];  /* N64 +0x578 */
-    void *track_mod_stream[64];  /* N64 +0x57C */
-    u16 track_pitch_value[64];  /* N64 +0x580 */
-    u16 track_mod_value[64];  /* N64 +0x582 */
-    u32 track_pitch_time[64];  /* N64 +0x584 */
-    u32 track_mod_time[64];  /* N64 +0x588 */
-    u8 track_channel[64];  /* N64 +0x58C */
-    s8 track_velocity_offset[64];  /* N64 +0x58D */
-    s8 track_transpose[64];  /* N64 +0x58E */
-    u8 track_number[64];  /* N64 +0x58F */
-    void *timingStartF68;  /* N64 +0xF68 */
-    void *currentF6C;  /* N64 +0xF6C */
-    u32 lowF70;  /* N64 +0xF70 */
-    u32 highF74;  /* N64 +0xF74 */
-    SequenceNode *note_head;  /* N64 +0xF78 */
-    SequenceNode *note_tail;  /* N64 +0xF7C */
-    u32 programs[16];  /* N64 +0xF80 */
-    u8 activeFC0;  /* N64 +0xFC0 */
-    u8 inactiveFC1;  /* N64 +0xFC1 */
-    u16 speed;  /* N64 +0xFC2 */
-    u8 channelFC4;  /* N64 +0xFC4 */
-    u8 state;  /* N64 +0xFC5 */
-    u16 loop_count;  /* N64 +0xFC6 */
-    SequenceRequest request;  /* N64 +0xFC8 */
-    void *request_result;  /* N64 +0xFF0 */
-    u8 request_pending;  /* N64 +0xFF4 */
+    u32 identifier;
+    void *bank_a;
+    u8 map_a[128];
+    void *bank_b;
+    u8 map_b[128];
+    void *sequence_data;
+    u32 enabled;
+    u32 second114;
+    u32 fraction118;
+    s32 whole11C;
+    u32 half120;
+    u32 rate124;
+    void *list_start[64];
+    void *list_cursor[64];
+    u32 list_fraction[64];
+    u32 list_time[64];
+    u8 channels528[64];
+    u32 track_fraction[64];
+    s32 track_whole[64];
+    u32 track_event_time[64];
+    void *track_events[64];
+    void *track_pitch_stream[64];
+    void *track_mod_stream[64];
+    u16 track_pitch_value[64];
+    u16 track_mod_value[64];
+    u32 track_pitch_time[64];
+    u32 track_mod_time[64];
+    u8 track_channel[64];
+    s8 track_velocity_offset[64];
+    s8 track_transpose[64];
+    u8 track_number[64];
+    void *timingStartF68;
+    void *currentF6C;
+    u32 lowF70;
+    u32 highF74;
+    SequenceNode *note_head;
+    SequenceNode *note_tail;
+    u32 programs[16];
+    u8 activeFC0;
+    u8 inactiveFC1;
+    u16 speed;
+    u8 channelFC4;
+    u8 state;
+    u16 loop_count;
+    SequenceRequest request;
+    void *request_result;
+    u8 request_pending;
 };
 
 /* ControlSource: 4 bytes native, 4 bytes N64 */
 struct ControlSource {
-    u8 controller;  /* N64 +0x0 */
-    u8 combine;  /* N64 +0x1 */
-    s16 scale;  /* N64 +0x2 */
+    u8 controller;
+    u8 combine;
+    s16 scale;
 };
 
 /* ControlInput: 18 bytes native, 18 bytes N64 */
 struct ControlInput {
-    ControlSource source[4];  /* N64 +0x0 */
-    u8 count;  /* N64 +0x10 */
+    ControlSource source[4];
+    u8 count;
 };
 
 /* VoiceState: 448 bytes native, 416 bytes N64 */
 struct VoiceState {
-    u8 *command00;  /* N64 +0x0 */
-    u8 *current04;  /* N64 +0x4 */
-    u8 *saved08;  /* N64 +0x8 */
-    u8 *saved0C;  /* N64 +0xC */
-    u32 next_identifier;  /* N64 +0x10 */
-    u32 parent_identifier;  /* N64 +0x14 */
-    VidNode *entry18;  /* N64 +0x18 */
-    u8 *trap1C;  /* N64 +0x1C */
-    u8 *trap20;  /* N64 +0x20 */
-    u32 flags;  /* N64 +0x24 */
-    u32 age28;  /* N64 +0x28 */
-    u16 ageSpeed2C;  /* N64 +0x2C */
-    u8 channel2E;  /* N64 +0x2E */
-    u8 volume_curve;  /* N64 +0x2F */
-    u32 volume30;  /* N64 +0x30 */
-    u32 originalVolume34;  /* N64 +0x34 */
-    u32 panning38;  /* N64 +0x38 */
-    u32 panDelta3C;  /* N64 +0x3C */
-    u32 words40[2];  /* N64 +0x40 */
-    u8 sweepNumber48[2];  /* N64 +0x48 */
-    u8 channel;  /* N64 +0x4A */
-    u8 set;  /* N64 +0x4B */
-    u8 external4C;  /* N64 +0x4C */
-    u16 base_key;  /* N64 +0x4E */
-    u16 key;  /* N64 +0x50 */
-    u8 volume52;  /* N64 +0x52 */
-    u8 panning53;  /* N64 +0x53 */
-    u8 channel54;  /* N64 +0x54 */
-    u8 channel55;  /* N64 +0x55 */
-    u8 section56;  /* N64 +0x56 */
-    u32 sample_data58;  /* N64 +0x58 */
-    u32 pitch5C;  /* N64 +0x5C */
-    u32 identifier;  /* N64 +0x60 */
-    u16 macro64;  /* N64 +0x64 */
-    u16 loop68;  /* N64 +0x68 */
-    u8 bend_range_down;  /* N64 +0x6A */
-    u8 bend_range_up;  /* N64 +0x6B */
-    u32 vibrato_phase;  /* N64 +0x6C */
-    u32 vibrato_period;  /* N64 +0x70 */
-    u32 vibrato_value;  /* N64 +0x74 */
-    u8 vibrato_depth_keys;  /* N64 +0x78 */
-    u8 vibrato_depth_cents;  /* N64 +0x79 */
-    u32 sweepAddition7C[2];  /* N64 +0x7C */
-    s32 volume_delta;  /* N64 +0x84 */
-    u32 volume_target;  /* N64 +0x88 */
-    u32 glide;  /* N64 +0x8C */
-    u32 stored90;  /* N64 +0x90 */
-    u32 pitch;  /* N64 +0x94 */
-    u8 state98;  /* N64 +0x98 */
-    u8 depth99;  /* N64 +0x99 */
-    u8 flag9A;  /* N64 +0x9A */
-    u32 deadline9C;  /* N64 +0x9C */
-    u32 wait_base;  /* N64 +0xA0 */
-    u32 wait_clock;  /* N64 +0xA4 */
-    u32 pan_ramp_time;  /* N64 +0xA8 */
-    u32 pan_target;  /* N64 +0xAC */
-    u8 sweepCountB0[2];  /* N64 +0xB0 */
-    u32 volume_ramp_time;  /* N64 +0xB4 */
-    u16 pitch_bend;  /* N64 +0xB8 */
-    u16 allocationBA;  /* N64 +0xBA */
-    u8 activeBD;  /* N64 +0xBD */
-    u8 groupBE;  /* N64 +0xBE */
-    u8 groupBF;  /* N64 +0xBF */
-    s8 cents;  /* N64 +0xC0 */
-    u8 original_key;  /* N64 +0xC1 */
-    u8 output_level;  /* N64 +0xC2 */
-    u8 output_level_lo;  /* N64 +0xC3 */
-    ControlInput input[9];  /* N64 +0xC4 */
-    u32 lfo_0_phase;  /* N64 +0x168 */
-    u32 lfo_0_period;  /* N64 +0x16C */
-    s16 lfo170;  /* N64 +0x170 */
-    u32 lfo_1_phase;  /* N64 +0x174 */
-    u32 lfo_1_period;  /* N64 +0x178 */
-    s16 lfo17C;  /* N64 +0x17C */
-    s16 variables[16];  /* N64 +0x180 */
+    u8 *command00;
+    u8 *current04;
+    u8 *saved08;
+    u8 *saved0C;
+    u32 next_identifier;
+    u32 parent_identifier;
+    VidNode *entry18;
+    u8 *trap1C;
+    u8 *trap20;
+    u32 flags;
+    u32 age28;
+    u16 ageSpeed2C;
+    u8 channel2E;
+    u8 volume_curve;
+    u32 volume30;
+    u32 originalVolume34;
+    u32 panning38;
+    u32 panDelta3C;
+    u32 words40[2];
+    u8 sweepNumber48[2];
+    u8 channel;
+    u8 set;
+    u8 external4C;
+    u16 base_key;
+    u16 key;
+    u8 volume52;
+    u8 panning53;
+    u8 channel54;
+    u8 channel55;
+    u8 section56;
+    u32 sample_data58;
+    u32 pitch5C;
+    u32 identifier;
+    u16 macro64;
+    u16 loop68;
+    u8 bend_range_down;
+    u8 bend_range_up;
+    u32 vibrato_phase;
+    u32 vibrato_period;
+    u32 vibrato_value;
+    u8 vibrato_depth_keys;
+    u8 vibrato_depth_cents;
+    u32 sweepAddition7C[2];
+    s32 volume_delta;
+    u32 volume_target;
+    u32 glide;
+    u32 stored90;
+    u32 pitch;
+    u8 state98;
+    u8 depth99;
+    u8 flag9A;
+    u32 deadline9C;
+    u32 wait_base;
+    u32 wait_clock;
+    u32 pan_ramp_time;
+    u32 pan_target;
+    u8 sweepCountB0[2];
+    u32 volume_ramp_time;
+    u16 pitch_bend;
+    u16 allocationBA;
+    u8 activeBD;
+    u8 groupBE;
+    u8 groupBF;
+    s8 cents;
+    u8 original_key;
+    u8 output_level;
+    u8 output_level_lo;
+    ControlInput input[9];
+    u32 lfo_0_phase;
+    u32 lfo_0_period;
+    s16 lfo170;
+    u32 lfo_1_phase;
+    u32 lfo_1_period;
+    s16 lfo17C;
+    s16 variables[16];
 };
 
 /* ChannelState: 40 bytes native, 40 bytes N64 */
 struct ChannelState {
-    u32 volume;  /* N64 +0x0 */
-    u32 target;  /* N64 +0x4 */
-    s32 delta;  /* N64 +0x8 */
-    u32 time;  /* N64 +0xC */
-    u32 seqId;  /* N64 +0x10 */
-    u8 type;  /* N64 +0x14 */
-    u8 seqMode;  /* N64 +0x15 */
-    u32 pauseVolume;  /* N64 +0x18 */
-    u32 pauseTarget;  /* N64 +0x1C */
-    u32 pauseDelta;  /* N64 +0x20 */
-    u32 pauseTime;  /* N64 +0x24 */
+    u32 volume;
+    u32 target;
+    s32 delta;
+    u32 time;
+    u32 seqId;
+    u8 type;
+    u8 seqMode;
+    u32 pauseVolume;
+    u32 pauseTarget;
+    u32 pauseDelta;
+    u32 pauseTime;
 };
 
 /* VidNode: 24 bytes native, 16 bytes N64 */
 struct VidNode {
-    VidNode *next;  /* N64 +0x0 */
-    VidNode *previous;  /* N64 +0x4 */
-    u32 key;  /* N64 +0x8 */
-    s32 value;  /* N64 +0xC */
+    VidNode *next;
+    VidNode *previous;
+    u32 key;
+    s32 value;
 };
 
 /* SndGroupSlot: 8 bytes native, 4 bytes N64 */
 struct SndGroupSlot {
-    void *group;  /* N64 +0x0 */
+    void *group;
 };
 
 /* ChannelLink: 4 bytes native, 4 bytes N64 */
 struct ChannelLink {
-    u8 previous;  /* N64 +0x0 */
-    u8 next;  /* N64 +0x1 */
-    u16 active;  /* N64 +0x2 */
+    u8 previous;
+    u8 next;
+    u16 active;
 };
 
 /* RankIds: 120 bytes native, 60 bytes N64 */
 struct RankIds {
-    void *id[15];  /* N64 +0x0 */
+    void *id[15];
 };
 
 /* RankWeights: 96 bytes native, 96 bytes N64 */
 struct RankWeights {
-    u32 checksum;  /* N64 +0x0 */
-    f32 weight[15];  /* N64 +0x4 */
-    f32 sum;  /* N64 +0x40 */
-    u16 flagged;  /* N64 +0x44 */
-    u16 count;  /* N64 +0x46 */
-    u16 first_count;  /* N64 +0x48 */
-    u16 second_count;  /* N64 +0x4A */
-    u16 third_count;  /* N64 +0x4C */
-    u16 samples;  /* N64 +0x4E */
-    u16 flag_count;  /* N64 +0x50 */
-    u16 flag_all_samples_count;  /* N64 +0x52 */
-    u16 updates;  /* N64 +0x54 */
-    u32 distance;  /* N64 +0x58 */
-    u16 flags;  /* N64 +0x5C */
+    u32 checksum;
+    f32 weight[15];
+    f32 sum;
+    u16 flagged;
+    u16 count;
+    u16 first_count;
+    u16 second_count;
+    u16 third_count;
+    u16 samples;
+    u16 flag_count;
+    u16 flag_all_samples_count;
+    u16 updates;
+    u32 distance;
+    u16 flags;
 };
 
 /* CheckpointCellsTail: 18 bytes native, 80 bytes N64 */
 struct CheckpointCellsTail {
-    s16 cell[9];  /* N64 +0x38 */
+    s16 cell[9];
 };
 
 /* SkidPool: 40 bytes native, 24 bytes N64 */
 struct SkidPool {
-    u8 doubly;  /* N64 +0x0 */
-    s32 count;  /* N64 +0x4 */
-    s32 size;  /* N64 +0x8 */
-    EffectObj *mem;  /* N64 +0xC */
-    EffectObj *active;  /* N64 +0x10 */
-    EffectObj *free;  /* N64 +0x14 */
+    u8 doubly;
+    s32 count;
+    s32 size;
+    EffectObj *mem;
+    EffectObj *active;
+    EffectObj *free;
 };
 
 /* CarPartSlot: 64 bytes native, 64 bytes N64 */
 struct CarPartSlot {
-    s32 model_nodes[4];  /* N64 +0x0 */
-    s32 companion_node_a;  /* N64 +0x10 */
-    s32 node;  /* N64 +0x14 */
-    u32 hud_node;  /* N64 +0x18 */
-    s32 details_1C_[9];  /* N64 +0x1C */
+    s32 model_nodes[4];
+    s32 companion_node_a;
+    s32 node;
+    u32 hud_node;
+    s32 details_1C_[9];
 };
 
 /* MovcollItem: 32 bytes native, 32 bytes N64 */
 struct MovcollItem {
-    u16 id;  /* N64 +0x0 */
-    u16 poly;  /* N64 +0x2 */
-    u8 poly_data[18];  /* N64 +0x4 */
-    u16 vertex;  /* N64 +0x16 */
-    u8 vertex_data[8];  /* N64 +0x18 */
+    u16 id;
+    u16 poly;
+    u8 poly_data[18];
+    u16 vertex;
+    u8 vertex_data[8];
 };
 
 /* TexDefRef: 8 bytes native, 4 bytes N64 */
 struct TexDefRef {
-    void *def;  /* N64 +0x0 */
+    void *def;
 };
 
 /* RoadPoint: 6 bytes native, 6 bytes N64 */
 struct RoadPoint {
-    s16 x;  /* N64 +0x0 */
-    s16 y;  /* N64 +0x2 */
-    s16 z;  /* N64 +0x4 */
+    s16 x;
+    s16 y;
+    s16 z;
 };
 
 /* RoadBranch: 24 bytes native, 16 bytes N64 */
 struct RoadBranch {
-    u8 type;  /* N64 +0x0 */
-    s8 next;  /* N64 +0x1 */
-    u16 next_pos;  /* N64 +0x2 */
-    s8 prev;  /* N64 +0x4 */
-    u16 prev_pos;  /* N64 +0x6 */
-    s8 section;  /* N64 +0x8 */
-    u16 num;  /* N64 +0xA */
-    RoadPoint *pts;  /* N64 +0xC */
+    u8 type;
+    s8 next;
+    u16 next_pos;
+    s8 prev;
+    u16 prev_pos;
+    s8 section;
+    u16 num;
+    RoadPoint *pts;
 };
 
 /* TexAnimModel: 72 bytes native, 112 bytes N64 */
 struct TexAnimModel {
-    u8 flags;  /* N64 +0x4 */
-    s16 handle_hi;  /* N64 +0xC */
-    s16 id;  /* N64 +0xE */
-    s16 type;  /* N64 +0x10 */
-    f32 mat[9];  /* N64 +0x14 */
-    f32 pos[3];  /* N64 +0x38 */
-    s16 cur;  /* N64 +0x50 */
-    s16 base;  /* N64 +0x58 */
-    s16 count;  /* N64 +0x5A */
-    void *data;  /* N64 +0x6C */
+    u8 flags;
+    s16 handle_hi;
+    s16 id;
+    s16 type;
+    f32 mat[9];
+    f32 pos[3];
+    s16 cur;
+    s16 base;
+    s16 count;
+    void *data;
 };
 
 /* PolyRecord: 8 bytes native, 88 bytes N64 */
 struct PolyRecord {
-    s16 count;  /* N64 +0x0 */
-    u16 flags;  /* N64 +0x2 */
-    u16 parameter;  /* N64 +0x4 */
-    s16 z;  /* N64 +0x6 */
+    s16 count;
+    u16 flags;
+    u16 parameter;
+    s16 z;
 };
 
 /* PolyVertex: 20 bytes native, 20 bytes N64 */
 struct PolyVertex {
-    f32 x;  /* N64 +0x0 */
-    f32 y;  /* N64 +0x4 */
-    f32 z;  /* N64 +0x8 */
-    s16 s;  /* N64 +0xC */
-    s16 t;  /* N64 +0xE */
-    u32 color;  /* N64 +0x10 */
+    f32 x;
+    f32 y;
+    f32 z;
+    s16 s;
+    s16 t;
+    u32 color;
 };
 
 /* CarSlot: 24 bytes native, 24 bytes N64 */
 struct CarSlot {
-    s16 state;  /* N64 +0x4 */
-    s16 handle;  /* N64 +0x6 */
-    s16 index;  /* N64 +0x8 */
-    union { s32 idx; f32 angle; u32 flags; };  /* N64 +0xC */
-    f32 time;  /* N64 +0x10 */
-    CarSlotFn cb;  /* N64 +0x14 */
+    s16 state;
+    s16 handle;
+    s16 index;
+    union { s32 idx; f32 angle; u32 flags; };
+    f32 time;
+    CarSlotFn cb;
 };
 
 /* PromptBox: 44 bytes native, 44 bytes N64 */
 struct PromptBox {
-    s8 busy;  /* N64 +0x0 */
-    s8 enabled;  /* N64 +0x1 */
-    s8 option_b_selected;  /* N64 +0x2 */
-    s8 player;  /* N64 +0x3 */
-    u8 primary[4];  /* N64 +0x4 */
-    u8 secondary[4];  /* N64 +0x8 */
-    u8 previous[4];  /* N64 +0xC */
-    s8 present;  /* N64 +0x10 */
-    s32 mode;  /* N64 +0x14 */
-    s16 arg[4];  /* N64 +0x18 */
-    s32 edge;  /* N64 +0x20 */
-    s32 held;  /* N64 +0x24 */
-    u32 deadline;  /* N64 +0x28 */
+    s8 busy;
+    s8 enabled;
+    s8 option_b_selected;
+    s8 player;
+    u8 primary[4];
+    u8 secondary[4];
+    u8 previous[4];
+    s8 present;
+    s32 mode;
+    s16 arg[4];
+    s32 edge;
+    s32 held;
+    u32 deadline;
 };
 
 /* AntispinRow: 12 bytes native, 12 bytes N64 */
 struct AntispinRow {
-    f32 gain[3];  /* N64 +0x0 */
+    f32 gain[3];
 };
 
 /* XformSlot: 8 bytes native, 4 bytes N64 */
 struct XformSlot {
-    Xform *xform;  /* N64 +0x0 */
+    Xform *xform;
 };
 
 /* PlaceRow: 5 bytes native, 5 bytes N64 */
 struct PlaceRow {
-    s8 slot[5];  /* N64 +0x0 */
+    s8 slot[5];
 };
 
 /* ImpactPoint: 24 bytes native, 24 bytes N64 */
 struct ImpactPoint {
-    f32 force;  /* N64 +0x0 */
-    f32 vector[3];  /* N64 +0x4 */
-    f32 timestamp;  /* N64 +0x10 */
-    s32 flag;  /* N64 +0x14 */
+    f32 force;
+    f32 vector[3];
+    f32 timestamp;
+    s32 flag;
 };
 
 /* Mtx4F: 64 bytes native, 64 bytes N64 */
 struct Mtx4F {
-    f32 f[16];  /* N64 +0x0 */
+    f32 f[16];
 };
 
 /* CarSpec: 184 bytes native, 180 bytes N64 */
 struct CarSpec {
-    f32 INVI_x;  /* N64 +0xC */
-    f32 INVI_y;  /* N64 +0x10 */
-    f32 INVI_z;  /* N64 +0x14 */
-    f32 springrate[4];  /* N64 +0x18 */
-    f32 arspringrate;  /* N64 +0x28 */
-    f32 cdamping[4];  /* N64 +0x30 */
-    f32 rdamping[4];  /* N64 +0x40 */
-    f32 steerratio;  /* N64 +0x50 */
-    f32 swtpg;  /* N64 +0x54 */
-    f32 drag_quad;  /* N64 +0x58 */
-    f32 drag_const;  /* N64 +0x5C */
-    TireDesc *tire_info_0;  /* N64 +0x60 */
-    TireDesc *tire_info_1;  /* N64 +0x64 */
-    TireDesc *tire_info_2;  /* N64 +0x68 */
-    TireDesc *tire_info_3;  /* N64 +0x6C */
-    f32 tire_pos_x[4];  /* N64 +0x70 */
-    f32 tire_pos_y[4];  /* N64 +0x74 */
-    f32 tire_positions[4];  /* N64 +0x78 */
-    f32 enginvmi;  /* N64 +0xA0 */
-    f32 dwratio;  /* N64 +0xA4 */
-    f32 clutchmaxt;  /* N64 +0xA8 */
-    f32 upshiftangvel;  /* N64 +0xAC */
-    f32 downshiftangvel;  /* N64 +0xB0 */
+    f32 INVI_x;
+    f32 INVI_y;
+    f32 INVI_z;
+    f32 springrate[4];
+    f32 arspringrate;
+    f32 cdamping[4];
+    f32 rdamping[4];
+    f32 steerratio;
+    f32 swtpg;
+    f32 drag_quad;
+    f32 drag_const;
+    TireDesc *tire_info_0;
+    TireDesc *tire_info_1;
+    TireDesc *tire_info_2;
+    TireDesc *tire_info_3;
+    f32 tire_pos_x[4];
+    f32 tire_pos_y[4];
+    f32 tire_positions[4];
+    f32 enginvmi;
+    f32 dwratio;
+    f32 clutchmaxt;
+    f32 upshiftangvel;
+    f32 downshiftangvel;
 };
 
 /* TireDesc: 24 bytes native, 24 bytes N64 */
 struct TireDesc {
-    f32 v[6];  /* N64 +0x0 */
+    f32 v[6];
 };
 
 /* CarTuning: 36 bytes native, 44 bytes N64 */
 struct CarTuning {
-    f32 rear_blend;  /* N64 +0x0 */
-    f32 torque_gain;  /* N64 +0x8 */
-    f32 trans_ratio_gain;  /* N64 +0xC */
-    f32 clutch_gain;  /* N64 +0x10 */
-    f32 shift_angvel_gain;  /* N64 +0x14 */
-    f32 rear_traction_mul;  /* N64 +0x18 */
-    f32 rear_sideforce_cut;  /* N64 +0x1C */
-    f32 scale;  /* N64 +0x20 */
-    f32 drift_gain;  /* N64 +0x24 */
+    f32 rear_blend;
+    f32 torque_gain;
+    f32 trans_ratio_gain;
+    f32 clutch_gain;
+    f32 shift_angvel_gain;
+    f32 rear_traction_mul;
+    f32 rear_sideforce_cut;
+    f32 scale;
+    f32 drift_gain;
 };
 
 /* GearRatios: 192 bytes native, 192 bytes N64 */
 struct GearRatios {
-    f32 v[48];  /* N64 +0x0 */
+    f32 v[48];
 };
 
 /* TorqueFactorRow: 12 bytes native, 12 bytes N64 */
 struct TorqueFactorRow {
-    f32 factor[3];  /* N64 +0x0 */
+    f32 factor[3];
 };
 
 /* TorqueCurve: 240 bytes native, 240 bytes N64 */
 struct TorqueCurve {
-    s16 v[120];  /* N64 +0x0 */
+    s16 v[120];
 };
 
 /* EffectObj: 48 bytes native, 36 bytes N64 */
 struct EffectObj {
-    EffectObj *next;  /* N64 +0x0 */
-    EffectObj *pool_next;  /* N64 +0x4 */
-    f32 start;  /* N64 +0x8 */
-    s32 handle;  /* N64 +0xC */
-    f32 pos[3];  /* N64 +0x10 */
-    u8 bytes[4];  /* N64 +0x1C */
-    s32 enabled;  /* N64 +0x20 */
+    EffectObj *next;
+    EffectObj *pool_next;
+    f32 start;
+    s32 handle;
+    f32 pos[3];
+    u8 bytes[4];
+    s32 enabled;
 };
 
 /* SkidMark: 96 bytes native, 92 bytes N64 */
 struct SkidMark {
-    EffectObj *obj;  /* N64 +0x0 */
-    f32 start[3];  /* N64 +0x4 */
-    f32 pos[3];  /* N64 +0x10 */
-    f32 len_sq;  /* N64 +0x1C */
-    f32 dir[3];  /* N64 +0x20 */
-    f32 quad[6];  /* N64 +0x2C */
-    f32 left[3];  /* N64 +0x44 */
-    f32 right[3];  /* N64 +0x50 */
+    EffectObj *obj;
+    f32 start[3];
+    f32 pos[3];
+    f32 len_sq;
+    f32 dir[3];
+    f32 quad[6];
+    f32 left[3];
+    f32 right[3];
 };
 
 /* Vp16: 16 bytes native, 16 bytes N64 */
 struct Vp16 {
-    s16 scale[4];  /* N64 +0x0 */
-    s16 translate[4];  /* N64 +0x8 */
+    s16 scale[4];
+    s16 translate[4];
 };
 
 /* Rect16: 8 bytes native, 8 bytes N64 */
 struct Rect16 {
-    s16 left;  /* N64 +0x0 */
-    s16 top;  /* N64 +0x2 */
-    s16 right;  /* N64 +0x4 */
-    s16 bottom;  /* N64 +0x6 */
+    s16 left;
+    s16 top;
+    s16 right;
+    s16 bottom;
 };
 
 /* CarEffectRec: 60 bytes native, 60 bytes N64 */
 struct CarEffectRec {
-    s32 handle;  /* N64 +0x0 */
-    f32 mat[9];  /* N64 +0x4 */
-    f32 position[3];  /* N64 +0x28 */
-    u8 alpha;  /* N64 +0x34 */
-    u8 phase;  /* N64 +0x35 */
-    f32 delay;  /* N64 +0x38 */
+    s32 handle;
+    f32 mat[9];
+    f32 position[3];
+    u8 alpha;
+    u8 phase;
+    f32 delay;
 };
 
 /* CarParticlePool: 80 bytes native, 400 bytes N64 */
 struct CarParticlePool {
-    s32 explosion_node;  /* N64 +0x0 */
-    s32 handle_1;  /* N64 +0x54 */
-    s32 handle_2;  /* N64 +0xA8 */
-    s32 handle_3;  /* N64 +0xFC */
-    s32 handle_4;  /* N64 +0x150 */
-    f32 glow_mat[9];  /* N64 +0x154 */
-    f32 pos[3];  /* N64 +0x178 */
-    u8 alpha;  /* N64 +0x184 */
-    u8 phase;  /* N64 +0x185 */
-    f32 life;  /* N64 +0x188 */
-    f32 timer;  /* N64 +0x18C */
+    s32 explosion_node;
+    s32 handle_1;
+    s32 handle_2;
+    s32 handle_3;
+    s32 handle_4;
+    f32 glow_mat[9];
+    f32 pos[3];
+    u8 alpha;
+    u8 phase;
+    f32 life;
+    f32 timer;
 };
 
 /* CarParticle: 80 bytes native, 80 bytes N64 */
 struct CarParticle {
-    f32 mat[9];  /* N64 +0x0 */
-    f32 pos[3];  /* N64 +0x24 */
-    f32 scale;  /* N64 +0x30 */
-    f32 dscale;  /* N64 +0x34 */
-    f32 yaw;  /* N64 +0x38 */
-    f32 dyaw;  /* N64 +0x3C */
-    f32 pitch;  /* N64 +0x40 */
-    f32 dpitch;  /* N64 +0x44 */
-    u8 alpha;  /* N64 +0x48 */
-    u8 fade;  /* N64 +0x49 */
-    f32 height;  /* N64 +0x4C */
+    f32 mat[9];
+    f32 pos[3];
+    f32 scale;
+    f32 dscale;
+    f32 yaw;
+    f32 dyaw;
+    f32 pitch;
+    f32 dpitch;
+    u8 alpha;
+    u8 fade;
+    f32 height;
 };
 
 /* CarModelBuf: 512 bytes native, 512 bytes N64 */
 struct CarModelBuf {
-    u16 palette_lo[160];  /* N64 +0x0 */
-    u16 v[8];  /* N64 +0x140 */
-    u16 palette_hi[88];  /* N64 +0x150 */
+    u16 palette_lo[160];
+    u16 v[8];
+    u16 palette_hi[88];
 };
 
 /* CarModelSlot: 16 bytes native, 24 bytes N64 */
 struct CarModelSlot {
-    u8 flag;  /* N64 +0x0 */
-    u8 flag1;  /* N64 +0x1 */
-    u8 active;  /* N64 +0x10 */
-    u8 marker;  /* N64 +0x11 */
-    u16 value;  /* N64 +0x12 */
-    CarModelBuf *data;  /* N64 +0x14 */
+    u8 flag;
+    u8 flag1;
+    u8 active;
+    u8 marker;
+    u16 value;
+    CarModelBuf *data;
 };
 
 /* Texture36: 8 bytes native, 36 bytes N64 */
 struct Texture36 {
-    u8 first;  /* N64 +0x10 */
-    u8 last;  /* N64 +0x11 */
-    u32 table;  /* N64 +0x14 */
+    u8 first;
+    u8 last;
+    u32 table;
 };
 
 /* SurfaceCurve: 28 bytes native, 28 bytes N64 */
 struct SurfaceCurve {
-    s32 level[5];  /* N64 +0x0 */
-    f32 first;  /* N64 +0x14 */
-    f32 second;  /* N64 +0x18 */
+    s32 level[5];
+    f32 first;
+    f32 second;
 };
 
 /* CarSpecPtr: 8 bytes native, 4 bytes N64 */
 struct CarSpecPtr {
-    CarSpec *spec;  /* N64 +0x0 */
+    CarSpec *spec;
 };
 
 /* CarParamIdx: 68 bytes native, 68 bytes N64 */
 struct CarParamIdx {
-    s8 v[68];  /* N64 +0x0 */
+    s8 v[68];
 };
 
 /* CarParamVals: 12 bytes native, 12 bytes N64 */
 struct CarParamVals {
-    f32 v[3];  /* N64 +0x0 */
+    f32 v[3];
 };
 
 /* RoadBranchTable: 45984 bytes native, 30656 bytes N64 */
 struct RoadBranchTable {
-    RoadBranch b[1916];  /* N64 +0x0 */
+    RoadBranch b[1916];
 };
 
 /* HighName: 13 bytes native, 13 bytes N64 */
 struct HighName {
-    u8 chars[13];  /* N64 +0x0 */
+    u8 chars[13];
 };
 
 /* PakEntry: 64 bytes native, 44 bytes N64 */
 struct PakEntry {
-    PakEntrySlot *next;  /* N64 +0x0 */
-    PakNoteHandle *note;  /* N64 +0x4 */
-    s8 track;  /* N64 +0x8 */
-    u8 hhigh;  /* N64 +0x9 */
-    u8 name[13];  /* N64 +0xA */
-    s32 ident_a;  /* N64 +0x18 */
-    s32 ident_b;  /* N64 +0x1C */
-    f32 score;  /* N64 +0x20 */
-    GhostDataHandle *samples;  /* N64 +0x24 */
-    GhostHandle *image;  /* N64 +0x28 */
+    PakEntrySlot *next;
+    PakNoteHandle *note;
+    s8 track;
+    u8 hhigh;
+    u8 name[13];
+    s32 ident_a;
+    s32 ident_b;
+    f32 score;
+    GhostDataHandle *samples;
+    GhostHandle *image;
 };
 
 /* PakEntrySlot: 8 bytes native, 4 bytes N64 */
 struct PakEntrySlot {
-    PakEntry *entry;  /* N64 +0x0 */
+    PakEntry *entry;
 };
 
 /* GhostRefA: 16 bytes native, 12 bytes N64 */
 struct GhostRefA {
-    GhostRefA *next;  /* N64 +0x0 */
-    s32 id;  /* N64 +0x8 */
+    GhostRefA *next;
+    s32 id;
 };
 
 /* GhostRefB: 16 bytes native, 8 bytes N64 */
 struct GhostRefB {
-    GhostRefB *next;  /* N64 +0x0 */
-    s32 id;  /* N64 +0x4 */
+    GhostRefB *next;
+    s32 id;
 };
 
 /* GhostRefHeadA: 24 bytes native, 16 bytes N64 */
 struct GhostRefHeadA {
-    u8 indirect;  /* N64 +0x0 */
-    u8 doubly;  /* N64 +0x1 */
-    s32 count;  /* N64 +0x4 */
-    GhostRefA *first;  /* N64 +0x8 */
-    GhostRefA *last;  /* N64 +0xC */
+    u8 indirect;
+    u8 doubly;
+    s32 count;
+    GhostRefA *first;
+    GhostRefA *last;
 };
 
 /* GhostRefHeadB: 24 bytes native, 16 bytes N64 */
 struct GhostRefHeadB {
-    u8 indirect;  /* N64 +0x0 */
-    u8 doubly;  /* N64 +0x1 */
-    s32 count;  /* N64 +0x4 */
-    GhostRefB *first;  /* N64 +0x8 */
-    GhostRefB *last;  /* N64 +0xC */
+    u8 indirect;
+    u8 doubly;
+    s32 count;
+    GhostRefB *first;
+    GhostRefB *last;
 };
 
 /* ProfileBlock: 2064 bytes native, 2064 bytes N64 */
 struct ProfileBlock {
-    u8 head[28];  /* N64 +0x0 */
-    u32 opt_sum;  /* N64 +0x1C */
-    u8 opts[24];  /* N64 +0x20 */
-    s32 ctrl_sum;  /* N64 +0x38 */
-    u8 ctrl[11];  /* N64 +0x3C */
-    u8 mode;  /* N64 +0x47 */
-    u32 sum_a;  /* N64 +0x48 */
-    u8 a[16];  /* N64 +0x4C */
-    u32 sum_6;  /* N64 +0x5C */
-    u8 b6[12];  /* N64 +0x60 */
-    u32 sum_4;  /* N64 +0x6C */
-    u8 b4[16];  /* N64 +0x70 */
-    u32 sum_5;  /* N64 +0x80 */
-    u8 b5[8];  /* N64 +0x84 */
-    u8 prog_a[1152];  /* N64 +0x8C */
-    u8 prog_b[256];  /* N64 +0x50C */
-    u8 prog_c[96];  /* N64 +0x60C */
-    u8 prog_d[24];  /* N64 +0x66C */
-    u8 prog_e[112];  /* N64 +0x684 */
-    u8 rec[76];  /* N64 +0x6F4 */
-    u8 cars[208];  /* N64 +0x740 */
+    u8 head[28];
+    u32 opt_sum;
+    u8 opts[24];
+    s32 ctrl_sum;
+    u8 ctrl[11];
+    u8 mode;
+    u32 sum_a;
+    u8 a[16];
+    u32 sum_6;
+    u8 b6[12];
+    u32 sum_4;
+    u8 b4[16];
+    u32 sum_5;
+    u8 b5[8];
+    u8 prog_a[1152];
+    u8 prog_b[256];
+    u8 prog_c[96];
+    u8 prog_d[24];
+    u8 prog_e[112];
+    u8 rec[76];
+    u8 cars[208];
 };
 
 /* ProfileSlot: 64 bytes native, 48 bytes N64 */
 struct ProfileSlot {
-    ProfileRef *link;  /* N64 +0x0 */
-    ProfileRef *left;  /* N64 +0x4 */
-    PakNoteHandle *note;  /* N64 +0x8 */
-    s32 w12;  /* N64 +0xC */
-    s32 w16;  /* N64 +0x10 */
-    u8 name[13];  /* N64 +0x14 */
-    u8 ctrl[11];  /* N64 +0x21 */
-    ProfileData *next;  /* N64 +0x2C */
+    ProfileRef *link;
+    ProfileRef *left;
+    PakNoteHandle *note;
+    s32 w12;
+    s32 w16;
+    u8 name[13];
+    u8 ctrl[11];
+    ProfileData *next;
 };
 
 /* ProfileData: 8 bytes native, 4 bytes N64 */
 struct ProfileData {
-    ProfileBlock *data;  /* N64 +0x0 */
+    ProfileBlock *data;
 };
 
 /* ProfileRef: 8 bytes native, 4 bytes N64 */
 struct ProfileRef {
-    ProfileSlot *slot;  /* N64 +0x0 */
+    ProfileSlot *slot;
 };
 
 /* PakNote: 72 bytes native, 76 bytes N64 */
 struct PakNote {
-    PakNoteHandle *next;  /* N64 +0x0 */
-    PakNoteHandle *prev;  /* N64 +0x4 */
-    u32 func;  /* N64 +0x8 */
-    u32 func_arg;  /* N64 +0xC */
-    u8 port;  /* N64 +0x10 */
-    u8 file;  /* N64 +0x11 */
-    u8 name[18];  /* N64 +0x12 */
-    u32 image;  /* N64 +0x2C */
-    u8 ext_name[8];  /* N64 +0x34 */
-    u32 length;  /* N64 +0x40 */
-    u32 pages;  /* N64 +0x44 */
-    s32 enabled;  /* N64 +0x48 */
+    PakNoteHandle *next;
+    PakNoteHandle *prev;
+    u32 func;
+    u32 func_arg;
+    u8 port;
+    u8 file;
+    u8 name[18];
+    u32 image;
+    u8 ext_name[8];
+    u32 length;
+    u32 pages;
+    s32 enabled;
 };
 
 /* PakNoteHandle: 8 bytes native, 4 bytes N64 */
 struct PakNoteHandle {
-    PakNote *note;  /* N64 +0x0 */
+    PakNote *note;
 };
 
 /* ResSlot: 20 bytes native, 20 bytes N64 */
 struct ResSlot {
-    s8 f0;  /* N64 +0x0 */
-    s8 loaded;  /* N64 +0x1 */
-    u8 active;  /* N64 +0x2 */
-    s8 has_object_tables;  /* N64 +0x3 */
-    u8 mode;  /* N64 +0x4 */
-    s8 sub;  /* N64 +0x5 */
-    u8 type;  /* N64 +0x6 */
-    u32 block_size;  /* N64 +0x8 */
-    u32 p0C;  /* N64 +0xC */
-    u32 w10;  /* N64 +0x10 */
+    s8 f0;
+    s8 loaded;
+    u8 active;
+    s8 has_object_tables;
+    u8 mode;
+    s8 sub;
+    u8 type;
+    u32 block_size;
+    u32 p0C;
+    u32 w10;
 };
 
 /* PointList: 88 bytes native, 88 bytes N64 */
 struct PointList {
-    s16 count;  /* N64 +0x0 */
-    u16 flags;  /* N64 +0x2 */
-    u16 parameter;  /* N64 +0x4 */
-    s16 z;  /* N64 +0x6 */
-    f32 vx[4];  /* N64 +0x8 */
-    f32 vy[4];  /* N64 +0xC */
-    f32 vz[4];  /* N64 +0x10 */
-    s16 x[4];  /* N64 +0x14 */
-    s16 y[4];  /* N64 +0x16 */
-    u32 color[4];  /* N64 +0x18 */
+    s16 count;
+    u16 flags;
+    u16 parameter;
+    s16 z;
+    f32 vx[4];
+    f32 vy[4];
+    f32 vz[4];
+    s16 x[4];
+    s16 y[4];
+    u32 color[4];
 };
 
 /* PointListSlot: 8 bytes native, 4 bytes N64 */
 struct PointListSlot {
-    PointList *list;  /* N64 +0x0 */
+    PointList *list;
 };
 
 /* ScreenDims: 4 bytes native, 20 bytes N64 */
 struct ScreenDims {
-    u16 width;  /* N64 +0x10 */
-    u16 height;  /* N64 +0x12 */
+    u16 width;
+    u16 height;
 };
 
 /* ScreenDimsRef: 8 bytes native, 4 bytes N64 */
 struct ScreenDimsRef {
-    ScreenDims *dims;  /* N64 +0x0 */
+    ScreenDims *dims;
 };
 
 /* ScrollPoint: 56 bytes native, 56 bytes N64 */
 struct ScrollPoint {
-    f32 rect[4];  /* N64 +0x0 */
-    f32 dx;  /* N64 +0x10 */
-    f32 dy;  /* N64 +0x14 */
-    f32 xs[4];  /* N64 +0x18 */
-    f32 ys[4];  /* N64 +0x28 */
+    f32 rect[4];
+    f32 dx;
+    f32 dy;
+    f32 xs[4];
+    f32 ys[4];
 };
 
 /* PadWord: 4 bytes native, 4 bytes N64 */
 struct PadWord {
-    u32 buttons;  /* N64 +0x0 */
+    u32 buttons;
 };
 
 /* PadStick: 8 bytes native, 8 bytes N64 */
 struct PadStick {
-    f32 x;  /* N64 +0x0 */
-    f32 y;  /* N64 +0x4 */
+    f32 x;
+    f32 y;
 };
 
 /* PadAxis: 8 bytes native, 8 bytes N64 */
 struct PadAxis {
-    f32 h;  /* N64 +0x0 */
-    f32 v;  /* N64 +0x4 */
+    f32 h;
+    f32 v;
 };
 
 /* LangText: 72 bytes native, 40 bytes N64 */
 struct LangText {
-    u16 count0;  /* N64 +0x0 */
-    void *strs;  /* N64 +0x4 */
-    u16 count1;  /* N64 +0x8 */
-    u16 count2;  /* N64 +0xA */
-    void *header;  /* N64 +0xC */
-    void *strings;  /* N64 +0x10 */
-    u16 count3;  /* N64 +0x14 */
-    u16 count4;  /* N64 +0x16 */
-    u16 count5;  /* N64 +0x18 */
-    void *data3;  /* N64 +0x1C */
-    void *data4;  /* N64 +0x20 */
-    void *ptrs5;  /* N64 +0x24 */
+    u16 count0;
+    void *strs;
+    u16 count1;
+    u16 count2;
+    void *header;
+    void *strings;
+    u16 count3;
+    u16 count4;
+    u16 count5;
+    void *data3;
+    void *data4;
+    void *ptrs5;
 };
 
 /* Xform: 48 bytes native, 48 bytes N64 */
 struct Xform {
-    f32 m[9];  /* N64 +0x0 */
-    f32 pos_x;  /* N64 +0x24 */
-    f32 pos_y;  /* N64 +0x28 */
-    f32 pos_z;  /* N64 +0x2C */
+    f32 m[9];
+    f32 pos_x;
+    f32 pos_y;
+    f32 pos_z;
 };
 
 /* ViewRecord: 24 bytes native, 24 bytes N64 */
 struct ViewRecord {
-    u32 w[6];  /* N64 +0x0 */
+    u32 w[6];
 };
 
 /* RoutePtsBlock: 4896 bytes native, 4896 bytes N64 */
 struct RoutePtsBlock {
-    RoadPoint pts[816];  /* N64 +0x0 */
+    RoadPoint pts[816];
 };
 
 /* Mat3x3: 36 bytes native, 36 bytes N64 */
 struct Mat3x3 {
-    f32 m[9];  /* N64 +0x0 */
+    f32 m[9];
 };
 
 /* SampleSource: 12 bytes native, 12 bytes N64 */
 struct SampleSource {
-    u8 kind;  /* N64 +0x0 */
-    u32 offset;  /* N64 +0x4 */
-    u32 length;  /* N64 +0x8 */
+    u8 kind;
+    u32 offset;
+    u32 length;
 };
 
 /* SampleBank: 16 bytes native, 12 bytes N64 */
 struct SampleBank {
-    u32 rom_base;  /* N64 +0x0 */
-    u32 size;  /* N64 +0x4 */
-    void *bytes;  /* N64 +0x8 */
+    u32 rom_base;
+    u32 size;
+    void *bytes;
 };
 
 /* SongRow: 4 bytes native, 4 bytes N64 */
 struct SongRow {
-    u8 _pad_0x0[0x2];  /* N64 +0x0 */
-    u16 group_id;  /* N64 +0x2 */
+    u8 _pad_0x0[0x2];
+    u16 group_id;
 };
 
 /* PiRequest: 12 bytes native, 12 bytes N64 */
 struct PiRequest {
-    u32 length;  /* N64 +0x0 */
-    u32 src;  /* N64 +0x4 */
-    u32 dst;  /* N64 +0x8 */
+    u32 length;
+    u32 src;
+    u32 dst;
 };
 
 /* GfxCmd: 8 bytes native, 8 bytes N64 */
 struct GfxCmd {
-    u32 w0;  /* N64 +0x0 */
-    u32 w1;  /* N64 +0x4 */
+    u32 w0;
+    u32 w1;
 };
 
 /* VtxRec: 16 bytes native, 16 bytes N64 */
 struct VtxRec {
-    s16 ob[3];  /* N64 +0x0 */
-    u16 flag;  /* N64 +0x6 */
-    s16 tc[2];  /* N64 +0x8 */
-    u8 color[4];  /* N64 +0xC */
+    s16 ob[3];
+    u16 flag;
+    s16 tc[2];
+    u8 color[4];
 };
 
 /* CollPoly: 24 bytes native, 24 bytes N64 */
 struct CollPoly {
-    u16 type;  /* N64 +0x0 */
-    u16 cnt;  /* N64 +0x2 */
-    s16 body[9];  /* N64 +0x4 */
-    s16 off;  /* N64 +0x16 */
+    u16 type;
+    u16 cnt;
+    s16 body[9];
+    s16 off;
 };
 
 /* ObjTreeNode: 28 bytes native, 28 bytes N64 */
 struct ObjTreeNode {
-    u8 flags;  /* N64 +0x3 */
-    f32 minx;  /* N64 +0x4 */
-    f32 maxx;  /* N64 +0x8 */
-    f32 minz;  /* N64 +0xC */
-    f32 maxz;  /* N64 +0x10 */
-    u16 count;  /* N64 +0x14 */
-    u16 first;  /* N64 +0x16 */
-    u16 child2;  /* N64 +0x18 */
-    u16 child3;  /* N64 +0x1A */
+    u8 flags;
+    f32 minx;
+    f32 maxx;
+    f32 minz;
+    f32 maxz;
+    u16 count;
+    u16 first;
+    u16 child2;
+    u16 child3;
 };
 
 /* RoadHeader: 12 bytes native, 16 bytes N64 */
 struct RoadHeader {
-    u16 count[6];  /* N64 +0x0 */
+    u16 count[6];
 };
 
 /* MacroCommand: 8 bytes native, 8 bytes N64 */
 struct MacroCommand {
-    u32 word0;  /* N64 +0x0 */
-    u32 word1;  /* N64 +0x4 */
+    u32 word0;
+    u32 word1;
 };
 
 /* SpeedoSlot: 8 bytes native, 8 bytes N64 */
 struct SpeedoSlot {
-    s32 x;  /* N64 +0x0 */
-    s32 y;  /* N64 +0x4 */
+    s32 x;
+    s32 y;
 };
 
 /* TireScaleRow: 12 bytes native, 12 bytes N64 */
 struct TireScaleRow {
-    f32 k[3];  /* N64 +0x0 */
+    f32 k[3];
 };
 
 /* GearScaleRow: 24 bytes native, 24 bytes N64 */
 struct GearScaleRow {
-    f32 k[6];  /* N64 +0x0 */
+    f32 k[6];
 };
 
 /* ViewClipTab: 72 bytes native, 72 bytes N64 */
 struct ViewClipTab {
-    s16 w[36];  /* N64 +0x0 */
+    s16 w[36];
 };
 
 /* ViewFogTab: 72 bytes native, 72 bytes N64 */
 struct ViewFogTab {
-    f32 f[18];  /* N64 +0x0 */
+    f32 f[18];
 };
 
 /* FogRegionList: 384 bytes native, 384 bytes N64 */
 struct FogRegionList {
-    s16 x[32];  /* N64 +0x0 */
-    s16 z[32];  /* N64 +0x2 */
-    s16 radius[32];  /* N64 +0x4 */
-    s16 near_clip[32];  /* N64 +0x6 */
-    s16 far_clip[32];  /* N64 +0x8 */
-    s16 fog[32];  /* N64 +0xA */
+    s16 x[32];
+    s16 z[32];
+    s16 radius[32];
+    s16 near_clip[32];
+    s16 far_clip[32];
+    s16 fog[32];
 };
 
 /* FogRegionTab: 120 bytes native, 60 bytes N64 */
 struct FogRegionTab {
-    FogRegionList *list[15];  /* N64 +0x0 */
+    FogRegionList *list[15];
 };
 
 /* CollVert: 8 bytes native, 8 bytes N64 */
 struct CollVert {
-    s16 pos[3];  /* N64 +0x0 */
-    u16 frac;  /* N64 +0x6 */
+    s16 pos[3];
+    u16 frac;
 };
 
 /* PlaceLayout: 128 bytes native, 128 bytes N64 */
 struct PlaceLayout {
-    s32 w[32];  /* N64 +0x0 */
+    s32 w[32];
 };
 
 /* BodyCurve: 36 bytes native, 36 bytes N64 */
 struct BodyCurve {
-    f32 v[9];  /* N64 +0x0 */
+    f32 v[9];
 };
 
 /* AngleVec: 12 bytes native, 12 bytes N64 */
 struct AngleVec {
-    f32 v[3];  /* N64 +0x0 */
+    f32 v[3];
 };
 
 /* PakImageObj: 16 bytes native, 48 bytes N64 */
 struct PakImageObj {
-    PakNoteHandle *image;  /* N64 +0x8 */
-    s32 linked;  /* N64 +0x2C */
+    PakNoteHandle *image;
+    s32 linked;
 };
 
 /* HudAnchorRow: 32 bytes native, 32 bytes N64 */
 struct HudAnchorRow {
-    s32 x[4];  /* N64 +0x0 */
-    s32 y[4];  /* N64 +0x4 */
+    s32 x[4];
+    s32 y[4];
 };
 
 /* HudXY: 8 bytes native, 8 bytes N64 */
 struct HudXY {
-    s32 x;  /* N64 +0x0 */
-    s32 y;  /* N64 +0x4 */
+    s32 x;
+    s32 y;
 };
 
 /* EffectEntity: 88 bytes native, 88 bytes N64 */
 struct EffectEntity {
-    EffectEntity *next;  /* N64 +0x0 */
-    f32 matrix[9];  /* N64 +0x4 */
-    f32 position[3];  /* N64 +0x28 */
-    union { s32 handle; struct { s16 index; s16 handle_hi; }; };  /* N64 +0x34 */
-    f32 life;  /* N64 +0x3C */
-    f32 timer;  /* N64 +0x40 */
-    f32 velocity[3];  /* N64 +0x44 */
-    u32 flags;  /* N64 +0x50 */
-    s16 car;  /* N64 +0x54 */
-    s16 frame;  /* N64 +0x56 */
+    EffectEntity *next;
+    f32 matrix[9];
+    f32 position[3];
+    union { s32 handle; struct { s16 index; s16 handle_hi; }; };
+    f32 life;
+    f32 timer;
+    f32 velocity[3];
+    u32 flags;
+    s16 car;
+    s16 frame;
 };
 
 /* EntityPool: 40 bytes native, 24 bytes N64 */
 struct EntityPool {
-    u8 doubly;  /* N64 +0x0 */
-    s32 count;  /* N64 +0x4 */
-    s32 size;  /* N64 +0x8 */
-    void *mem;  /* N64 +0xC */
-    EffectEntity *active;  /* N64 +0x10 */
-    EffectEntity *free;  /* N64 +0x14 */
+    u8 doubly;
+    s32 count;
+    s32 size;
+    void *mem;
+    EffectEntity *active;
+    EffectEntity *free;
 };
 
 /* VideoNode: 60 bytes native, 64 bytes N64 */
 struct VideoNode {
-    s32 kind;  /* N64 +0x0 */
-    s32 node;  /* N64 +0x4 */
-    f32 ang;  /* N64 +0x8 */
-    f32 mat[9];  /* N64 +0xC */
-    f32 pos[3];  /* N64 +0x30 */
+    s32 kind;
+    s32 node;
+    f32 ang;
+    f32 mat[9];
+    f32 pos[3];
 };
 
 /* LapColor: 4 bytes native, 4 bytes N64 */
 struct LapColor {
-    u8 rgb[3];  /* N64 +0x0 */
-    u8 alpha;  /* N64 +0x3 */
+    u8 rgb[3];
+    u8 alpha;
 };
 
 /* GhostHeader: 96 bytes native, 88 bytes N64 */
 struct GhostHeader {
-    u32 checksum;  /* N64 +0x0 */
-    u8 format;  /* N64 +0x4 */
-    s8 loaded;  /* N64 +0x5 */
-    s8 player;  /* N64 +0x6 */
-    u8 mode;  /* N64 +0x7 */
-    u8 car;  /* N64 +0x8 */
-    u8 setup_front[3];  /* N64 +0x9 */
-    s8 tire;  /* N64 +0xC */
-    u8 setup_mid[2];  /* N64 +0xD */
-    u8 paint_r;  /* N64 +0xF */
-    u8 paint_g;  /* N64 +0x10 */
-    s8 paint_b;  /* N64 +0x11 */
-    s8 tyre;  /* N64 +0x12 */
-    u8 setup_gap;  /* N64 +0x13 */
-    s8 wheel_front;  /* N64 +0x14 */
-    s8 wheel_rear;  /* N64 +0x15 */
-    u8 name[13];  /* N64 +0x16 */
-    u8 name_pad;  /* N64 +0x23 */
-    s16 cleared_36;  /* N64 +0x24 */
-    u8 cleared_pad[2];  /* N64 +0x26 */
-    s32 ident_a;  /* N64 +0x28 */
-    s32 ident_b;  /* N64 +0x2C */
-    u32 best_time;  /* N64 +0x30 */
-    f32 tick_len;  /* N64 +0x34 */
-    f32 score;  /* N64 +0x38 */
-    u32 bytes;  /* N64 +0x3C */
-    s32 samples_bytes;  /* N64 +0x40 */
-    u32 stream_sum;  /* N64 +0x44 */
-    u32 samples_sum;  /* N64 +0x48 */
-    void *offset;  /* N64 +0x4C */
-    u32 head;  /* N64 +0x50 */
-    u32 tail;  /* N64 +0x54 */
+    u32 checksum;
+    u8 format;
+    s8 loaded;
+    s8 player;
+    u8 mode;
+    u8 car;
+    u8 setup_front[3];
+    s8 tire;
+    u8 setup_mid[2];
+    u8 paint_r;
+    u8 paint_g;
+    s8 paint_b;
+    s8 tyre;
+    u8 setup_gap;
+    s8 wheel_front;
+    s8 wheel_rear;
+    u8 name[13];
+    u8 name_pad;
+    s16 cleared_36;
+    u8 cleared_pad[2];
+    s32 ident_a;
+    s32 ident_b;
+    u32 best_time;
+    f32 tick_len;
+    f32 score;
+    u32 bytes;
+    s32 samples_bytes;
+    u32 stream_sum;
+    u32 samples_sum;
+    void *offset;
+    u32 head;
+    u32 tail;
 };
 
 /* GhostHandle: 8 bytes native, 4 bytes N64 */
 struct GhostHandle {
-    GhostHeader *header;  /* N64 +0x0 */
+    GhostHeader *header;
 };
 
 /* GhostDataHandle: 8 bytes native, 4 bytes N64 */
 struct GhostDataHandle {
-    void *samples;  /* N64 +0x0 */
+    void *samples;
 };
 
 /* GhostRecord: 48 bytes native, 44 bytes N64 */
 struct GhostRecord {
-    u8 _pad_0x0[0x8];  /* N64 +0x0 */
-    s8 player;  /* N64 +0x8 */
-    u8 mode;  /* N64 +0x9 */
-    u8 name[13];  /* N64 +0xA */
-    u8 _pad_0x17[0x1];  /* N64 +0x17 */
-    u8 ident[8];  /* N64 +0x18 */
-    f32 score;  /* N64 +0x20 */
-    u8 _pad_0x24[0x4];  /* N64 +0x24 */
-    GhostHandle *handle;  /* N64 +0x28 */
+    u8 _pad_0x0[0x8];
+    s8 player;
+    u8 mode;
+    u8 name[13];
+    u8 _pad_0x17[0x1];
+    u8 ident[8];
+    f32 score;
+    u8 _pad_0x24[0x4];
+    GhostHandle *handle;
 };
 
 /* GhostSlotTable: 320 bytes native, 160 bytes N64 */
 struct GhostSlotTable {
-    GhostRecord *recs[40];  /* N64 +0x0 */
+    GhostRecord *recs[40];
 };
 
 /* PadCalib: 2 bytes native, 2 bytes N64 */
 struct PadCalib {
-    s8 x;  /* N64 +0x0 */
-    s8 y;  /* N64 +0x1 */
+    s8 x;
+    s8 y;
 };
 
 /* PadRepeatTs: 128 bytes native, 128 bytes N64 */
 struct PadRepeatTs {
-    u32 ts[32];  /* N64 +0x0 */
+    u32 ts[32];
 };
 
 /* HudNameSlot: 8 bytes native, 8 bytes N64 */
 struct HudNameSlot {
-    s32 x;  /* N64 +0x0 */
-    s32 y;  /* N64 +0x4 */
+    s32 x;
+    s32 y;
 };
 
 /* HudShifterSlot: 8 bytes native, 8 bytes N64 */
 struct HudShifterSlot {
-    s32 x;  /* N64 +0x0 */
-    s16 y;  /* N64 +0x6 */
+    s32 x;
+    s16 y;
 };
 
 /* MovcollRec: 32 bytes native, 32 bytes N64 */
 struct MovcollRec {
-    f32 bodyr[4];  /* N64 +0x0 */
-    f32 bodyy[2];  /* N64 +0x10 */
-    f32 radius;  /* N64 +0x18 */
-    f32 mass;  /* N64 +0x1C */
+    f32 bodyr[4];
+    f32 bodyy[2];
+    f32 radius;
+    f32 mass;
 };
 
 /* MovcollBody: 72 bytes native, 64 bytes N64 */
 struct MovcollBody {
-    MovcollRec *record;  /* N64 +0x0 */
-    f32 m[9];  /* N64 +0x4 */
-    f32 pos[3];  /* N64 +0x28 */
-    f32 vel[3];  /* N64 +0x34 */
+    MovcollRec *record;
+    f32 m[9];
+    f32 pos[3];
+    f32 vel[3];
 };
 
 /* TargetData: 68 bytes native, 76 bytes N64 */
 struct TargetData {
-    s32 handle;  /* N64 +0x0 */
-    f32 matrix[9];  /* N64 +0x4 */
-    f32 position[3];  /* N64 +0x28 */
-    f32 spin[3];  /* N64 +0x3C */
-    u16 mask;  /* N64 +0x48 */
-    u16 coin;  /* N64 +0x4A */
+    s32 handle;
+    f32 matrix[9];
+    f32 position[3];
+    f32 spin[3];
+    u16 mask;
+    u16 coin;
 };
 
 /* Target: 120 bytes native, 112 bytes N64 */
 struct Target {
-    Target *link;  /* N64 +0x0 */
-    u8 flags;  /* N64 +0x4 */
-    s32 key;  /* N64 +0x8 */
-    s32 node;  /* N64 +0xC */
-    s16 type;  /* N64 +0x10 */
-    f32 uv[9];  /* N64 +0x14 */
-    f32 soundPos[3];  /* N64 +0x38 */
-    f32 pos[3];  /* N64 +0x44 */
-    s16 base_texture;  /* N64 +0x50 */
-    f32 radius;  /* N64 +0x54 */
-    s16 texture;  /* N64 +0x58 */
-    s16 state;  /* N64 +0x5A */
-    s8 slot;  /* N64 +0x5C */
-    s32 voice;  /* N64 +0x60 */
-    s8 index;  /* N64 +0x65 */
-    f32 phase;  /* N64 +0x68 */
-    TargetData *data;  /* N64 +0x6C */
+    Target *link;
+    u8 flags;
+    s32 key;
+    s32 node;
+    s16 type;
+    f32 uv[9];
+    f32 soundPos[3];
+    f32 pos[3];
+    s16 base_texture;
+    f32 radius;
+    s16 texture;
+    s16 state;
+    s8 slot;
+    s32 voice;
+    s8 index;
+    f32 phase;
+    TargetData *data;
 };
 
 /* CamHold: 4 bytes native, 4 bytes N64 */
 struct CamHold {
-    f32 time;  /* N64 +0x0 */
+    f32 time;
 };
 
 /* LevelObjPool: 40 bytes native, 24 bytes N64 */
 struct LevelObjPool {
-    u8 doubly;  /* N64 +0x0 */
-    s32 count;  /* N64 +0x4 */
-    s32 size;  /* N64 +0x8 */
-    LevelObject *mem;  /* N64 +0xC */
-    LevelObject *active;  /* N64 +0x10 */
-    LevelObject *free;  /* N64 +0x14 */
+    u8 doubly;
+    s32 count;
+    s32 size;
+    LevelObject *mem;
+    LevelObject *active;
+    LevelObject *free;
 };
 
 /* BadWordTable: 176 bytes native, 88 bytes N64 */
 struct BadWordTable {
-    u8 *word[22];  /* N64 +0x0 */
+    u8 *word[22];
 };
 
 /* LevelObject: 104 bytes native, 112 bytes N64 */
 struct LevelObject {
-    LevelObject *next;  /* N64 +0x0 */
-    u8 flags;  /* N64 +0x4 */
-    s32 node;  /* N64 +0xC */
-    s16 model;  /* N64 +0x10 */
-    f32 uv[9];  /* N64 +0x14 */
-    f32 pos[3];  /* N64 +0x38 */
-    f32 blast[3];  /* N64 +0x44 */
-    s16 kind;  /* N64 +0x50 */
-    s8 victim;  /* N64 +0x5C */
-    s32 handle;  /* N64 +0x60 */
-    s8 state;  /* N64 +0x64 */
-    s8 owner;  /* N64 +0x65 */
-    f32 age;  /* N64 +0x68 */
-    AnimCtl *ctrl;  /* N64 +0x6C */
+    LevelObject *next;
+    u8 flags;
+    s32 node;
+    s16 model;
+    f32 uv[9];
+    f32 pos[3];
+    f32 blast[3];
+    s16 kind;
+    s8 victim;
+    s32 handle;
+    s8 state;
+    s8 owner;
+    f32 age;
+    AnimCtl *ctrl;
 };
 
 /* StandingsText: 10 bytes native, 10 bytes N64 */
 struct StandingsText {
-    u8 text[10];  /* N64 +0x0 */
+    u8 text[10];
 };
 
 /* AnimKey: 68 bytes native, 68 bytes N64 */
 struct AnimKey {
-    f32 pos[3];  /* N64 +0x0 */
-    f32 dir[3];  /* N64 +0xC */
-    f32 scale[3];  /* N64 +0x18 */
-    f32 rot[4];  /* N64 +0x24 */
-    f32 speed;  /* N64 +0x34 */
-    f32 duration;  /* N64 +0x38 */
-    f32 f3c;  /* N64 +0x3C */
-    s32 key_flags;  /* N64 +0x40 */
+    f32 pos[3];
+    f32 dir[3];
+    f32 scale[3];
+    f32 rot[4];
+    f32 speed;
+    f32 duration;
+    f32 f3c;
+    s32 key_flags;
 };
 
 /* AnimCtl: 72 bytes native, 72 bytes N64 */
 struct AnimCtl {
-    AnimScene *scene;  /* N64 +0x0 */
-    f32 t;  /* N64 +0x4 */
-    s16 idx;  /* N64 +0xC */
-    u16 mode;  /* N64 +0xE */
-    f32 f10;  /* N64 +0x10 */
-    f32 f14;  /* N64 +0x14 */
-    f32 look[3];  /* N64 +0x18 */
-    f32 mat[9];  /* N64 +0x24 */
+    AnimScene *scene;
+    f32 t;
+    s16 idx;
+    u16 mode;
+    f32 f10;
+    f32 f14;
+    f32 look[3];
+    f32 mat[9];
 };
 
 /* AnimScene: 48 bytes native, 36 bytes N64 */
 struct AnimScene {
-    u8 name[16];  /* N64 +0x0 */
-    s32 flags;  /* N64 +0x10 */
-    s16 count;  /* N64 +0x14 */
-    s16 id;  /* N64 +0x16 */
-    AnimScene *linked;  /* N64 +0x18 */
-    AnimKey *keys;  /* N64 +0x1C */
-    AnimCtl *cur;  /* N64 +0x20 */
+    u8 name[16];
+    s32 flags;
+    s16 count;
+    s16 id;
+    AnimScene *linked;
+    AnimKey *keys;
+    AnimCtl *cur;
 };
 
 /* AnimObj: 80 bytes native, 112 bytes N64 */
 struct AnimObj {
-    void *link;  /* N64 +0x0 */
-    u8 flags;  /* N64 +0x4 */
-    s16 slot;  /* N64 +0xE */
-    s16 tbl;  /* N64 +0x10 */
-    f32 m[9];  /* N64 +0x14 */
-    f32 pos[3];  /* N64 +0x38 */
-    s16 frame;  /* N64 +0x50 */
-    s16 frame_first;  /* N64 +0x58 */
-    s16 s5a;  /* N64 +0x5A */
-    s8 state;  /* N64 +0x64 */
-    s8 index;  /* N64 +0x65 */
-    AnimCtl *ctl;  /* N64 +0x6C */
+    void *link;
+    u8 flags;
+    s16 slot;
+    s16 tbl;
+    f32 m[9];
+    f32 pos[3];
+    s16 frame;
+    s16 frame_first;
+    s16 s5a;
+    s8 state;
+    s8 index;
+    AnimCtl *ctl;
 };
 
 /* ObjNode: 16 bytes native, 8 bytes N64 */
 struct ObjNode {
-    ObjNode *link;  /* N64 +0x0 */
-    Target *obj;  /* N64 +0x4 */
+    ObjNode *link;
+    Target *obj;
 };
 
 /* ObjPool: 40 bytes native, 24 bytes N64 */
 struct ObjPool {
-    u8 doubly;  /* N64 +0x0 */
-    s32 count;  /* N64 +0x4 */
-    s32 size;  /* N64 +0x8 */
-    ObjNode *mem;  /* N64 +0xC */
-    ObjNode *active;  /* N64 +0x10 */
-    void *free;  /* N64 +0x14 */
+    u8 doubly;
+    s32 count;
+    s32 size;
+    ObjNode *mem;
+    ObjNode *active;
+    void *free;
 };
 
 /* ct_data_s: 4 bytes native, 4 bytes N64 */
 struct ct_data_s {
-    u16 freq;  /* N64 +0x0 */
-    u16 dad;  /* N64 +0x2 */
+    u16 freq;
+    u16 dad;
 };
 
 /* tree_desc_s: 24 bytes native, 12 bytes N64 */
 struct tree_desc_s {
-    ct_data_s *dyn_tree;  /* N64 +0x0 */
-    s32 max_code;  /* N64 +0x4 */
-    void *stat_desc;  /* N64 +0x8 */
+    ct_data_s *dyn_tree;
+    s32 max_code;
+    void *stat_desc;
 };
 
 /* internal_state: 5880 bytes native, 5800 bytes N64, heap allocation of 5800 bytes */
 struct internal_state {
-    void *strm;  /* N64 +0x0 */
-    void *pending_buf;  /* N64 +0x4 */
-    void *pending_out;  /* N64 +0x8 */
-    s32 pending;  /* N64 +0xC */
-    u32 w_size;  /* N64 +0x14 */
-    u32 w_bits;  /* N64 +0x18 */
-    u32 w_mask;  /* N64 +0x1C */
-    void *window;  /* N64 +0x20 */
-    u32 window_size;  /* N64 +0x24 */
-    void *prev;  /* N64 +0x28 */
-    void *head;  /* N64 +0x2C */
-    u32 ins_h;  /* N64 +0x30 */
-    u32 hash_size;  /* N64 +0x34 */
-    u32 hash_bits;  /* N64 +0x38 */
-    u32 hash_mask;  /* N64 +0x3C */
-    u32 hash_shift;  /* N64 +0x40 */
-    s32 block_start;  /* N64 +0x44 */
-    u32 match_length;  /* N64 +0x48 */
-    u16 prev_match;  /* N64 +0x4C */
-    s32 match_available;  /* N64 +0x50 */
-    u32 strstart;  /* N64 +0x54 */
-    u32 match_start;  /* N64 +0x58 */
-    u32 lookahead;  /* N64 +0x5C */
-    u32 prev_length;  /* N64 +0x60 */
-    u32 max_chain_length;  /* N64 +0x64 */
-    u32 max_lazy_match;  /* N64 +0x68 */
-    s32 level;  /* N64 +0x6C */
-    u32 good_match;  /* N64 +0x70 */
-    s32 nice_match;  /* N64 +0x74 */
-    ct_data_s dyn_ltree[573];  /* N64 +0x78 */
-    ct_data_s dyn_dtree[61];  /* N64 +0x96C */
-    ct_data_s bl_tree[39];  /* N64 +0xA60 */
-    tree_desc_s l_desc;  /* N64 +0xAFC */
-    tree_desc_s d_desc;  /* N64 +0xB08 */
-    tree_desc_s bl_desc;  /* N64 +0xB14 */
-    u16 bl_count[16];  /* N64 +0xB20 */
-    s32 heap[573];  /* N64 +0xB40 */
-    s32 heap_len;  /* N64 +0x1434 */
-    s32 heap_max;  /* N64 +0x1438 */
-    u8 depth[573];  /* N64 +0x143C */
-    void *l_buf;  /* N64 +0x167C */
-    u32 lit_bufsize;  /* N64 +0x1680 */
-    u32 last_lit;  /* N64 +0x1684 */
-    void *d_buf;  /* N64 +0x1688 */
-    u32 opt_len;  /* N64 +0x168C */
-    u32 static_len;  /* N64 +0x1690 */
-    u32 compressed_len;  /* N64 +0x1694 */
-    u32 matches;  /* N64 +0x1698 */
-    s32 last_eob_len;  /* N64 +0x169C */
-    u16 bi_buf;  /* N64 +0x16A0 */
-    s32 bi_valid;  /* N64 +0x16A4 */
+    void *strm;
+    void *pending_buf;
+    void *pending_out;
+    s32 pending;
+    u32 w_size;
+    u32 w_bits;
+    u32 w_mask;
+    void *window;
+    u32 window_size;
+    void *prev;
+    void *head;
+    u32 ins_h;
+    u32 hash_size;
+    u32 hash_bits;
+    u32 hash_mask;
+    u32 hash_shift;
+    s32 block_start;
+    u32 match_length;
+    u16 prev_match;
+    s32 match_available;
+    u32 strstart;
+    u32 match_start;
+    u32 lookahead;
+    u32 prev_length;
+    u32 max_chain_length;
+    u32 max_lazy_match;
+    s32 level;
+    u32 good_match;
+    s32 nice_match;
+    ct_data_s dyn_ltree[573];
+    ct_data_s dyn_dtree[61];
+    ct_data_s bl_tree[39];
+    tree_desc_s l_desc;
+    tree_desc_s d_desc;
+    tree_desc_s bl_desc;
+    u16 bl_count[16];
+    s32 heap[573];
+    s32 heap_len;
+    s32 heap_max;
+    u8 depth[573];
+    void *l_buf;
+    u32 lit_bufsize;
+    u32 last_lit;
+    void *d_buf;
+    u32 opt_len;
+    u32 static_len;
+    u32 compressed_len;
+    u32 matches;
+    s32 last_eob_len;
+    u16 bi_buf;
+    s32 bi_valid;
 };
 
 /* Emitter: 80 bytes native, 68 bytes N64 */
 struct Emitter {
-    Emitter *next;  /* N64 +0x0 */
-    Emitter *previous;  /* N64 +0x4 */
-    u32 flags;  /* N64 +0x8 */
-    f32 pos[3];  /* N64 +0xC */
-    f32 vel[3];  /* N64 +0x18 */
-    f32 max_dist;  /* N64 +0x24 */
-    f32 vol_max;  /* N64 +0x28 */
-    f32 vol_min;  /* N64 +0x2C */
-    f32 curve;  /* N64 +0x30 */
-    u32 handle;  /* N64 +0x34 */
-    u32 group;  /* N64 +0x38 */
-    u16 sound_id;  /* N64 +0x3C */
-    u16 counter;  /* N64 +0x3E */
-    f32 fade;  /* N64 +0x40 */
+    Emitter *next;
+    Emitter *previous;
+    u32 flags;
+    f32 pos[3];
+    f32 vel[3];
+    f32 max_dist;
+    f32 vol_max;
+    f32 vol_min;
+    f32 curve;
+    u32 handle;
+    u32 group;
+    u16 sound_id;
+    u16 counter;
+    f32 fade;
 };
 
 /* S3dListener: 112 bytes native, 136 bytes N64 */
 struct S3dListener {
-    S3dListener *next;  /* N64 +0x0 */
-    S3dListener *previous;  /* N64 +0x4 */
-    u32 flags;  /* N64 +0x8 */
-    f32 pos[3];  /* N64 +0xC */
-    f32 vel[3];  /* N64 +0x18 */
-    f32 matrix[12];  /* N64 +0x48 */
-    f32 front;  /* N64 +0x78 */
-    f32 back;  /* N64 +0x7C */
-    f32 speed;  /* N64 +0x80 */
-    f32 gain;  /* N64 +0x84 */
+    S3dListener *next;
+    S3dListener *previous;
+    u32 flags;
+    f32 pos[3];
+    f32 vel[3];
+    f32 matrix[12];
+    f32 front;
+    f32 back;
+    f32 speed;
+    f32 gain;
 };
 
 /* AudioLoop: 8 bytes native, 16 bytes N64 */
 struct AudioLoop {
-    u32 start;  /* N64 +0x0 */
-    s32 length;  /* N64 +0x4 */
+    u32 start;
+    s32 length;
 };
 
 /* AudioPieces: 12 bytes native, 12 bytes N64 */
 struct AudioPieces {
-    u32 ram[2];  /* N64 +0x0 */
-    u16 len[2];  /* N64 +0x8 */
+    u32 ram[2];
+    u16 len[2];
 };
 
 /* AudioCmd: 80 bytes native, 80 bytes N64 */
 struct AudioCmd {
-    u32 start[4];  /* N64 +0x0 */
-    u32 step[4];  /* N64 +0x10 */
-    u16 phase;  /* N64 +0x20 */
-    u16 rate;  /* N64 +0x22 */
-    AudioPieces pieces[2];  /* N64 +0x24 */
-    u8 blocks_a;  /* N64 +0x3C */
-    u8 blocks_b;  /* N64 +0x3D */
-    u8 skip_a;  /* N64 +0x3E */
-    u8 skip_b;  /* N64 +0x3F */
-    u32 codebook;  /* N64 +0x40 */
-    u32 output;  /* N64 +0x44 */
-    u16 end_a;  /* N64 +0x48 */
-    u16 end_b;  /* N64 +0x4A */
-    u16 step_len;  /* N64 +0x4C */
-    u16 loop_skip;  /* N64 +0x4E */
+    u32 start[4];
+    u32 step[4];
+    u16 phase;
+    u16 rate;
+    AudioPieces pieces[2];
+    u8 blocks_a;
+    u8 blocks_b;
+    u8 skip_a;
+    u8 skip_b;
+    u32 codebook;
+    u32 output;
+    u16 end_a;
+    u16 end_b;
+    u16 step_len;
+    u16 loop_skip;
 };
 
 /* AudioBlock: 2584 bytes native, 2576 bytes N64 */
 struct AudioBlock {
-    u16 count;  /* N64 +0x0 */
-    u16 sample;  /* N64 +0x2 */
-    u32 changed;  /* N64 +0x4 */
-    u32 work;  /* N64 +0x8 */
-    AudioLoop *loop;  /* N64 +0xC */
-    AudioCmd cmd[32];  /* N64 +0x10 */
+    u16 count;
+    u16 sample;
+    u32 changed;
+    u32 work;
+    AudioLoop *loop;
+    AudioCmd cmd[32];
 };
 
 /* CarSndDef: 52 bytes native, 64 bytes N64 */
 struct CarSndDef {
-    s32 object[2];  /* N64 +0x0 */
-    u16 rpm_ref0[2];  /* N64 +0x4 */
-    u16 rpm_ref1[2];  /* N64 +0x6 */
-    u16 bp0[2];  /* N64 +0x8 */
-    u16 bp1[2];  /* N64 +0xA */
-    u16 bp2[2];  /* N64 +0xC */
-    f32 pitch0[2];  /* N64 +0x10 */
-    f32 pitch1[2];  /* N64 +0x14 */
-    f32 pitch2[2];  /* N64 +0x18 */
+    s32 object[2];
+    u16 rpm_ref0[2];
+    u16 rpm_ref1[2];
+    u16 bp0[2];
+    u16 bp1[2];
+    u16 bp2[2];
+    f32 pitch0[2];
+    f32 pitch1[2];
+    f32 pitch2[2];
 };
 
 /* StuntStat: 64 bytes native, 64 bytes N64 */
 struct StuntStat {
-    u32 checksum;  /* N64 +0x0 */
-    u32 maximum;  /* N64 +0x4 */
-    u32 rate;  /* N64 +0x8 */
-    u32 total;  /* N64 +0xC */
-    u16 frames;  /* N64 +0x10 */
-    u16 extra;  /* N64 +0x12 */
-    u32 counters[10];  /* N64 +0x14 */
-    u16 flags;  /* N64 +0x3C */
+    u32 checksum;
+    u32 maximum;
+    u32 rate;
+    u32 total;
+    u16 frames;
+    u16 extra;
+    u32 counters[10];
+    u16 flags;
 };
 
 /* BattleStat: 12 bytes native, 12 bytes N64 */
 struct BattleStat {
-    u32 checksum;  /* N64 +0x0 */
-    u16 count;  /* N64 +0x4 */
-    u16 wins;  /* N64 +0x6 */
-    u16 others;  /* N64 +0x8 */
-    u16 absolute;  /* N64 +0xA */
+    u32 checksum;
+    u16 count;
+    u16 wins;
+    u16 others;
+    u16 absolute;
 };
 
 /* ObstacleStat: 24 bytes native, 24 bytes N64 */
 struct ObstacleStat {
-    u32 checksum;  /* N64 +0x0 */
-    f32 minimum;  /* N64 +0x4 */
-    f32 total;  /* N64 +0x8 */
-    u16 count;  /* N64 +0xC */
-    u16 finished;  /* N64 +0xE */
-    u16 sum;  /* N64 +0x10 */
-    u16 enabled;  /* N64 +0x12 */
-    u16 enabled_finished;  /* N64 +0x14 */
+    u32 checksum;
+    f32 minimum;
+    f32 total;
+    u16 count;
+    u16 finished;
+    u16 sum;
+    u16 enabled;
+    u16 enabled_finished;
 };
 
 /* CircuitStat: 28 bytes native, 28 bytes N64 */
 struct CircuitStat {
-    u32 checksum;  /* N64 +0x0 */
-    u16 total;  /* N64 +0x4 */
-    u16 count[3];  /* N64 +0x6 */
-    u16 unkC;  /* N64 +0xC */
-    u16 unkE;  /* N64 +0xE */
-    u16 best;  /* N64 +0x10 */
-    f32 bestTime;  /* N64 +0x14 */
-    s32 sum;  /* N64 +0x18 */
+    u32 checksum;
+    u16 total;
+    u16 count[3];
+    u16 unkC;
+    u16 unkE;
+    u16 best;
+    f32 bestTime;
+    s32 sum;
 };
 
 /* z_stream_s: 40 bytes native, 28 bytes N64, heap allocation of 28 bytes */
 struct z_stream_s {
-    void *next_in;  /* N64 +0x0 */
-    u32 avail_in;  /* N64 +0x4 */
-    u32 total_in;  /* N64 +0x8 */
-    void *next_out;  /* N64 +0xC */
-    u32 avail_out;  /* N64 +0x10 */
-    u32 total_out;  /* N64 +0x14 */
-    internal_state *state;  /* N64 +0x18 */
+    void *next_in;
+    u32 avail_in;
+    u32 total_in;
+    void *next_out;
+    u32 avail_out;
+    u32 total_out;
+    internal_state *state;
 };
 
 /* static_tree_desc_s: 32 bytes native, 20 bytes N64 */
 struct static_tree_desc_s {
-    ct_data_s *static_tree;  /* N64 +0x0 */
-    void *extra_bits;  /* N64 +0x4 */
-    s32 extra_base;  /* N64 +0x8 */
-    s32 elems;  /* N64 +0xC */
-    s32 max_length;  /* N64 +0x10 */
+    ct_data_s *static_tree;
+    void *extra_bits;
+    s32 extra_base;
+    s32 elems;
+    s32 max_length;
 };
 
 /* ResultsRow: 64 bytes native, 64 bytes N64 */
 struct ResultsRow {
-    s32 kind;  /* N64 +0x0 */
-    s32 handle;  /* N64 +0x4 */
-    f32 ang;  /* N64 +0x8 */
-    f32 mat[9];  /* N64 +0xC */
-    f32 pos[3];  /* N64 +0x30 */
-    u8 alpha;  /* N64 +0x3C */
+    s32 kind;
+    s32 handle;
+    f32 ang;
+    f32 mat[9];
+    f32 pos[3];
+    u8 alpha;
 };
 
 /* ResultsLayout: 24 bytes native, 24 bytes N64 */
 struct ResultsLayout {
-    s32 box_x;  /* N64 +0x0 */
-    s32 y;  /* N64 +0x4 */
-    s32 width;  /* N64 +0x8 */
-    s32 height;  /* N64 +0xC */
-    s32 x;  /* N64 +0x10 */
-    s32 box_y;  /* N64 +0x14 */
+    s32 box_x;
+    s32 y;
+    s32 width;
+    s32 height;
+    s32 x;
+    s32 box_y;
 };
 
 /* SkillRow: 48 bytes native, 48 bytes N64 */
 struct SkillRow {
-    s32 skill[12];  /* N64 +0x0 */
+    s32 skill[12];
 };
 
 /* CircuitScoreRow: 12 bytes native, 12 bytes N64 */
 struct CircuitScoreRow {
-    u16 score[6];  /* N64 +0x0 */
+    u16 score[6];
 };
 
 /* QuadCorner: 12 bytes native, 12 bytes N64 */
 struct QuadCorner {
-    f32 x;  /* N64 +0x0 */
-    f32 y;  /* N64 +0x4 */
-    f32 z;  /* N64 +0x8 */
+    f32 x;
+    f32 y;
+    f32 z;
 };
 
 /* VenueSlot: 16 bytes native, 136 bytes N64 */
 struct VenueSlot {
-    s32 object[3];  /* N64 +0x0 */
-    s16 active;  /* N64 +0x86 */
+    s32 object[3];
+    s16 active;
 };
 
 /* HeapHandleTable: 24 bytes native, 12 bytes N64 */
 struct HeapHandleTable {
-    s32 count;  /* N64 +0x0 */
-    HandleSlot *slots;  /* N64 +0x4 */
-    HeapHandleTable *next;  /* N64 +0x8 */
+    s32 count;
+    HandleSlot *slots;
+    HeapHandleTable *next;
 };
 
 /* HandleSlot: 8 bytes native, 4 bytes N64 */
 struct HandleSlot {
-    void *payload;  /* N64 +0x0 */
+    void *payload;
 };
 
 /* VenueNode: 64 bytes native, 112 bytes N64 */
 struct VenueNode {
-    u8 flags;  /* N64 +0x4 */
-    s32 handle;  /* N64 +0xC */
-    s16 metadata;  /* N64 +0x10 */
-    f32 matrix[9];  /* N64 +0x14 */
-    s16 texture;  /* N64 +0x58 */
-    s8 index;  /* N64 +0x65 */
-    void *state;  /* N64 +0x6C */
+    u8 flags;
+    s32 handle;
+    s16 metadata;
+    f32 matrix[9];
+    s16 texture;
+    s8 index;
+    void *state;
 };
 
 /* PausePos: 8 bytes native, 24 bytes N64 */
 struct PausePos {
-    s32 x;  /* N64 +0x0 */
-    s32 y;  /* N64 +0x4 */
+    s32 x;
+    s32 y;
 };
 
 /* TexAnimRow: 24 bytes native, 20 bytes N64 */
 struct TexAnimRow {
-    u8 *name;  /* N64 +0x0 */
-    s8 kind;  /* N64 +0x9 */
-    f32 time;  /* N64 +0xC */
-    u32 data;  /* N64 +0x10 */
+    u8 *name;
+    s8 kind;
+    f32 time;
+    u32 data;
 };
 
 /* TexItem: 16 bytes native, 12 bytes N64 */
 struct TexItem {
-    u8 *name;  /* N64 +0x0 */
-    u32 resource;  /* N64 +0x4 */
-    u32 output;  /* N64 +0x8 */
+    u8 *name;
+    u32 resource;
+    u32 output;
 };
 
 /* TexSequence: 24 bytes native, 20 bytes N64 */
 struct TexSequence {
-    s16 count;  /* N64 +0x0 */
-    s16 maximum;  /* N64 +0x2 */
-    s16 current;  /* N64 +0x6 */
-    f32 time;  /* N64 +0x8 */
-    f32 default_time;  /* N64 +0xC */
-    TexItem *items;  /* N64 +0x10 */
+    s16 count;
+    s16 maximum;
+    s16 current;
+    f32 time;
+    f32 default_time;
+    TexItem *items;
 };
 
 /* BattleLock: 268 bytes native, 268 bytes N64 */
 struct BattleLock {
-    s32 handle[5];  /* N64 +0x0 */
-    Xform xf[5];  /* N64 +0x14 */
-    u32 active;  /* N64 +0x104 */
-    f32 flash;  /* N64 +0x108 */
+    s32 handle[5];
+    Xform xf[5];
+    u32 active;
+    f32 flash;
 };
 
 /* BattleHud: 328 bytes native, 328 bytes N64 */
 struct BattleHud {
-    s32 handle[5];  /* N64 +0x0 */
-    Xform xf[5];  /* N64 +0x14 */
-    s32 centre;  /* N64 +0x104 */
-    Xform centre_xf;  /* N64 +0x108 */
-    s8 step;  /* N64 +0x138 */
-    s8 frame;  /* N64 +0x139 */
-    s16 flash;  /* N64 +0x13A */
-    f32 scale;  /* N64 +0x13C */
-    f32 ring_timer;  /* N64 +0x140 */
-    f32 timer;  /* N64 +0x144 */
+    s32 handle[5];
+    Xform xf[5];
+    s32 centre;
+    Xform centre_xf;
+    s8 step;
+    s8 frame;
+    s16 flash;
+    f32 scale;
+    f32 ring_timer;
+    f32 timer;
 };
 
 /* MountVec: 12 bytes native, 12 bytes N64 */
 struct MountVec {
-    f32 v[3];  /* N64 +0x0 */
+    f32 v[3];
 };
 
 /* MountRow: 156 bytes native, 156 bytes N64 */
 struct MountRow {
-    MountVec pos[13];  /* N64 +0x0 */
+    MountVec pos[13];
 };
 
 /* ScorchRing: 216 bytes native, 108 bytes N64 */
 struct ScorchRing {
-    s8 full;  /* N64 +0x0 */
-    u16 next;  /* N64 +0x2 */
-    PolyRecord *mark[25];  /* N64 +0x4 */
-    u16 sprite;  /* N64 +0x68 */
+    s8 full;
+    u16 next;
+    PolyRecord *mark[25];
+    u16 sprite;
 };
 
 /* ResultsBox: 12 bytes native, 12 bytes N64 */
 struct ResultsBox {
-    s16 x;  /* N64 +0x0 */
-    s16 y;  /* N64 +0x2 */
-    s16 w;  /* N64 +0x4 */
-    s16 h;  /* N64 +0x6 */
-    s16 centre_x;  /* N64 +0x8 */
-    s16 centre_y;  /* N64 +0xA */
+    s16 x;
+    s16 y;
+    s16 w;
+    s16 h;
+    s16 centre_x;
+    s16 centre_y;
 };
 
 /* DlRect: 8 bytes native, 8 bytes N64 */
 struct DlRect {
-    u16 x0;  /* N64 +0x0 */
-    u16 y0;  /* N64 +0x2 */
-    u16 x1;  /* N64 +0x4 */
-    u16 y1;  /* N64 +0x6 */
+    u16 x0;
+    u16 y0;
+    u16 x1;
+    u16 y1;
 };
 
 /* LightDef: 16 bytes native, 16 bytes N64 */
 struct LightDef {
-    u8 raw[16];  /* N64 +0x0 */
+    u8 raw[16];
 };
 
 /* NodeLights: 40 bytes native, 40 bytes N64 */
 struct NodeLights {
-    u8 ambient[8];  /* N64 +0x0 */
-    LightDef light[2];  /* N64 +0x8 */
+    u8 ambient[8];
+    LightDef light[2];
 };
 
 /* GhostBind: 8 bytes native, 4 bytes N64 */
 struct GhostBind {
-    PakEntrySlot *slot;  /* N64 +0x0 */
+    PakEntrySlot *slot;
 };
 
 /* PoolPtrs: 64 bytes native, 32 bytes N64 */
 struct PoolPtrs {
-    void *p[8];  /* N64 +0x0 */
+    void *p[8];
 };
 
 /* StaticPtrs: 88 bytes native, 44 bytes N64 */
 struct StaticPtrs {
-    void *p[11];  /* N64 +0x0 */
+    void *p[11];
 };
 
 /* ModelNode: 100 bytes native, 104 bytes N64 */
 struct ModelNode {
-    u8 name[16];  /* N64 +0x0 */
-    f32 matrix[9];  /* N64 +0x10 */
-    f32 pos[3];  /* N64 +0x34 */
-    u32 flags;  /* N64 +0x40 */
-    s16 sibling;  /* N64 +0x44 */
-    s16 child;  /* N64 +0x46 */
-    s32 key;  /* N64 +0x4C */
-    f32 minimum[3];  /* N64 +0x50 */
-    f32 maximum[3];  /* N64 +0x5C */
+    u8 name[16];
+    f32 matrix[9];
+    f32 pos[3];
+    u32 flags;
+    s16 sibling;
+    s16 child;
+    s32 key;
+    f32 minimum[3];
+    f32 maximum[3];
 };
 
 /* VenueSceneRef: 8 bytes native, 72 bytes N64 */
 struct VenueSceneRef {
-    AnimScene *scene;  /* N64 +0x0 */
+    AnimScene *scene;
 };
 
 /* CoinIcon: 52 bytes native, 52 bytes N64 */
 struct CoinIcon {
-    s16 handle;  /* N64 +0x0 */
-    Xform xf;  /* N64 +0x4 */
+    s16 handle;
+    Xform xf;
 };
 
 /* MenuRow: 60 bytes native, 60 bytes N64 */
 struct MenuRow {
-    u32 string_id;  /* N64 +0x0 */
-    s32 handle;  /* N64 +0x4 */
-    f32 highlight;  /* N64 +0x8 */
-    Xform xf;  /* N64 +0xC */
+    u32 string_id;
+    s32 handle;
+    f32 highlight;
+    Xform xf;
 };
 
 /* MenuConsts: 60 bytes native, 60 bytes N64 */
 struct MenuConsts {
-    f32 ease_rate;  /* N64 +0x0 */
-    f32 angle_offset;  /* N64 +0x4 */
-    f32 marker_scale;  /* N64 +0x8 */
-    f32 highlight_on;  /* N64 +0xC */
-    f32 bar_spin;  /* N64 +0x10 */
-    f32 bar_scale;  /* N64 +0x14 */
-    f32 music_blend;  /* N64 +0x18 */
-    f32 scenery_tilt;  /* N64 +0x1C */
-    f32 scenery_a_y;  /* N64 +0x20 */
-    f32 scenery_a_x;  /* N64 +0x24 */
-    f32 scenery_b_turn;  /* N64 +0x28 */
-    f32 scenery_b_x;  /* N64 +0x2C */
-    f32 scenery_c_y;  /* N64 +0x30 */
-    f32 scenery_c_x;  /* N64 +0x34 */
-    f32 scenery_d_x;  /* N64 +0x38 */
+    f32 ease_rate;
+    f32 angle_offset;
+    f32 marker_scale;
+    f32 highlight_on;
+    f32 bar_spin;
+    f32 bar_scale;
+    f32 music_blend;
+    f32 scenery_tilt;
+    f32 scenery_a_y;
+    f32 scenery_a_x;
+    f32 scenery_b_turn;
+    f32 scenery_b_x;
+    f32 scenery_c_y;
+    f32 scenery_c_x;
+    f32 scenery_d_x;
 };
 
 /* MenuFade: 20 bytes native, 20 bytes N64 */
 struct MenuFade {
-    f32 fade_high;  /* N64 +0x0 */
-    f32 fade_low;  /* N64 +0x4 */
-    f32 hidden_high;  /* N64 +0x8 */
-    f32 hidden_low;  /* N64 +0xC */
-    f32 lit_below;  /* N64 +0x10 */
+    f32 fade_high;
+    f32 fade_low;
+    f32 hidden_high;
+    f32 hidden_low;
+    f32 lit_below;
 };
 
 /* MenuNames: 104 bytes native, 104 bytes N64 */
 struct MenuNames {
-    u8 fmt_flat[4];  /* N64 +0x0 */
-    u8 fmt_3d[4];  /* N64 +0x4 */
-    u8 scenery_0[16];  /* N64 +0x8 */
-    u8 scenery_1[4];  /* N64 +0x18 */
-    u8 scenery_2[4];  /* N64 +0x1C */
-    u8 scenery_3[8];  /* N64 +0x20 */
-    u8 row_lit[16];  /* N64 +0x28 */
-    u8 row_dim[8];  /* N64 +0x38 */
-    u8 count_lit[16];  /* N64 +0x40 */
-    u8 count_dim[8];  /* N64 +0x50 */
-    u8 title_lit[8];  /* N64 +0x58 */
-    u8 title_dim[8];  /* N64 +0x60 */
+    u8 fmt_flat[4];
+    u8 fmt_3d[4];
+    u8 scenery_0[16];
+    u8 scenery_1[4];
+    u8 scenery_2[4];
+    u8 scenery_3[8];
+    u8 row_lit[16];
+    u8 row_dim[8];
+    u8 count_lit[16];
+    u8 count_dim[8];
+    u8 title_lit[8];
+    u8 title_dim[8];
 };
 
 /* ModeRecord: 60 bytes native, 64 bytes N64 */
 struct ModeRecord {
-    u32 string_id;  /* N64 +0x0 */
-    s32 handle;  /* N64 +0x4 */
-    f32 highlight;  /* N64 +0x8 */
-    Xform xf;  /* N64 +0xC */
+    u32 string_id;
+    s32 handle;
+    f32 highlight;
+    Xform xf;
 };
 
 /* ModeConsts: 44 bytes native, 44 bytes N64 */
 struct ModeConsts {
-    f32 angle_offset;  /* N64 +0x0 */
-    f32 ease_rate;  /* N64 +0x4 */
-    f32 highlight_on;  /* N64 +0x8 */
-    f32 bar_spin;  /* N64 +0xC */
-    f32 scenery_tilt;  /* N64 +0x10 */
-    f32 scenery_y;  /* N64 +0x14 */
-    f32 scenery_a_x;  /* N64 +0x18 */
-    f32 scenery_b_turn;  /* N64 +0x1C */
-    f32 scenery_b_x;  /* N64 +0x20 */
-    f32 scenery_c_x;  /* N64 +0x24 */
-    f32 scenery_d_x;  /* N64 +0x28 */
+    f32 angle_offset;
+    f32 ease_rate;
+    f32 highlight_on;
+    f32 bar_spin;
+    f32 scenery_tilt;
+    f32 scenery_y;
+    f32 scenery_a_x;
+    f32 scenery_b_turn;
+    f32 scenery_b_x;
+    f32 scenery_c_x;
+    f32 scenery_d_x;
 };
 
 /* ModeNames: 56 bytes native, 56 bytes N64 */
 struct ModeNames {
-    u8 bar[8];  /* N64 +0x0 */
-    u8 scenery_1[4];  /* N64 +0x8 */
-    u8 scenery_2[4];  /* N64 +0xC */
-    u8 scenery_3[16];  /* N64 +0x10 */
-    u8 row_lit[16];  /* N64 +0x20 */
-    u8 row_dim[8];  /* N64 +0x30 */
+    u8 bar[8];
+    u8 scenery_1[4];
+    u8 scenery_2[4];
+    u8 scenery_3[16];
+    u8 row_lit[16];
+    u8 row_dim[8];
 };
 
 /* MenuLayout: 32 bytes native, 32 bytes N64 */
 struct MenuLayout {
-    f32 unit;  /* N64 +0x0 */
-    f32 scale;  /* N64 +0x4 */
-    f32 pitch;  /* N64 +0x8 */
-    f32 x0;  /* N64 +0xC */
-    f32 top;  /* N64 +0x10 */
-    f32 bottom;  /* N64 +0x14 */
-    f32 depth;  /* N64 +0x18 */
-    f32 dist;  /* N64 +0x1C */
+    f32 unit;
+    f32 scale;
+    f32 pitch;
+    f32 x0;
+    f32 top;
+    f32 bottom;
+    f32 depth;
+    f32 dist;
 };
 
 /* PlayersPanel: 1408 bytes native, 1408 bytes N64 */
 struct PlayersPanel {
-    ResultsRow rows[22];  /* N64 +0x0 */
+    ResultsRow rows[22];
 };
 
 /* BlitDesc: 48 bytes native, 36 bytes N64 */
 struct BlitDesc {
-    u8 *texname;  /* N64 +0x0 */
-    s16 dulx;  /* N64 +0x4 */
-    s16 duly;  /* N64 +0x6 */
-    s16 width;  /* N64 +0x8 */
-    s16 height;  /* N64 +0xA */
-    s16 top;  /* N64 +0xC */
-    s16 bot;  /* N64 +0xE */
-    s16 left;  /* N64 +0x10 */
-    s16 right;  /* N64 +0x12 */
-    u32 zdepth;  /* N64 +0x14 */
-    u32 alpha;  /* N64 +0x18 */
-    BlitFn animfunc;  /* N64 +0x1C */
-    u32 animid;  /* N64 +0x20 */
+    u8 *texname;
+    s16 dulx;
+    s16 duly;
+    s16 width;
+    s16 height;
+    s16 top;
+    s16 bot;
+    s16 left;
+    s16 right;
+    u32 zdepth;
+    u32 alpha;
+    BlitFn animfunc;
+    u32 animid;
 };
 
 /* ScreenObject: 24 bytes native, 64 bytes N64 */
 struct ScreenObject {
-    u32 kind;  /* N64 +0x0 */
-    f32 phase;  /* N64 +0x8 */
-    f32 pos[3];  /* N64 +0x30 */
-    u8 alpha;  /* N64 +0x3C */
+    u32 kind;
+    f32 phase;
+    f32 pos[3];
+    u8 alpha;
 };
 
 /* ScreenRow: 64 bytes native, 64 bytes N64 */
 struct ScreenRow {
-    s32 kind;  /* N64 +0x0 */
-    s32 node;  /* N64 +0x4 */
-    f32 angle;  /* N64 +0x8 */
-    f32 mat[9];  /* N64 +0xC */
-    f32 pos[3];  /* N64 +0x30 */
-    u8 alpha;  /* N64 +0x3C */
+    s32 kind;
+    s32 node;
+    f32 angle;
+    f32 mat[9];
+    f32 pos[3];
+    u8 alpha;
 };
 
 /* ModelLevelSave: 24 bytes native, 16 bytes N64 */
 struct ModelLevelSave {
-    u16 tex;  /* N64 +0x0 */
-    u16 flags;  /* N64 +0x2 */
-    f32 dist;  /* N64 +0x4 */
-    u8 *dl;  /* N64 +0x8 */
-    u8 *vtx;  /* N64 +0xC */
+    u16 tex;
+    u16 flags;
+    f32 dist;
+    u8 *dl;
+    u8 *vtx;
 };
 
 /* WheelLimits: 12 bytes native, 12 bytes N64 */
 struct WheelLimits {
-    f32 step;  /* N64 +0x0 */
-    f32 low;  /* N64 +0x4 */
-    f32 high;  /* N64 +0x8 */
+    f32 step;
+    f32 low;
+    f32 high;
 };
 
 /* WheelLimitsRear: 8 bytes native, 8 bytes N64 */
 struct WheelLimitsRear {
-    f32 step;  /* N64 +0x0 */
-    f32 low;  /* N64 +0x4 */
+    f32 step;
+    f32 low;
 };
 
 /* CarBox: 8 bytes native, 4 bytes N64 */
 struct CarBox {
-    UiBox *box;  /* N64 +0x0 */
+    UiBox *box;
 };
 
 /* CarRows: 76 bytes native, 76 bytes N64 */
 struct CarRows {
-    u32 kind[19];  /* N64 +0x0 */
+    u32 kind[19];
 };
 
 /* CirModel: 64 bytes native, 64 bytes N64 */
 struct CirModel {
-    s32 id;  /* N64 +0x0 */
-    s32 node;  /* N64 +0x4 */
-    f32 tilt;  /* N64 +0x8 */
-    f32 xform[9];  /* N64 +0xC */
-    f32 pos[3];  /* N64 +0x30 */
-    u8 alpha;  /* N64 +0x3C */
+    s32 id;
+    s32 node;
+    f32 tilt;
+    f32 xform[9];
+    f32 pos[3];
+    u8 alpha;
 };
 
 /* CarSelectBox: 8 bytes native, 4 bytes N64 */
 struct CarSelectBox {
-    UiBox *box;  /* N64 +0x0 */
+    UiBox *box;
 };
 
 /* CarSelectEntry: 12 bytes native, 12 bytes N64 */
 struct CarSelectEntry {
-    f32 highlight;  /* N64 +0x0 */
-    f32 heading;  /* N64 +0x4 */
-    s8 offset;  /* N64 +0x8 */
-    s8 car;  /* N64 +0x9 */
+    f32 highlight;
+    f32 heading;
+    s8 offset;
+    s8 car;
 };
 
 /* NameBoard: 96 bytes native, 96 bytes N64 */
 struct NameBoard {
-    Xform board[2];  /* N64 +0x0 */
+    Xform board[2];
 };
 
 /* CarSelectArrowNodes: 8 bytes native, 8 bytes N64 */
 struct CarSelectArrowNodes {
-    s32 node[2];  /* N64 +0x0 */
+    s32 node[2];
 };
 
 /* BlitDescriptor: 48 bytes native, 36 bytes N64 */
 struct BlitDescriptor {
-    u8 *texname;  /* N64 +0x0 */
-    s16 dulx;  /* N64 +0x4 */
-    s16 duly;  /* N64 +0x6 */
-    s16 width;  /* N64 +0x8 */
-    s16 height;  /* N64 +0xA */
-    s16 top;  /* N64 +0xC */
-    s16 bot;  /* N64 +0xE */
-    s16 left;  /* N64 +0x10 */
-    s16 right;  /* N64 +0x12 */
-    u32 zdepth;  /* N64 +0x14 */
-    u32 alpha;  /* N64 +0x18 */
-    BlitFn animfunc;  /* N64 +0x1C */
-    u32 animid;  /* N64 +0x20 */
+    u8 *texname;
+    s16 dulx;
+    s16 duly;
+    s16 width;
+    s16 height;
+    s16 top;
+    s16 bot;
+    s16 left;
+    s16 right;
+    u32 zdepth;
+    u32 alpha;
+    BlitFn animfunc;
+    u32 animid;
 };
 
 /* CirConsts: 64 bytes native, 64 bytes N64 */
 struct CirConsts {
-    f32 pivot;  /* N64 +0x0 */
-    f32 highlight;  /* N64 +0x4 */
-    f32 rise;  /* N64 +0x8 */
-    f32 fall;  /* N64 +0xC */
-    f32 trophy_turn;  /* N64 +0x10 */
-    f32 trophy_scale;  /* N64 +0x14 */
-    f32 tilt;  /* N64 +0x18 */
-    f32 lower_y;  /* N64 +0x1C */
-    f32 model8_x;  /* N64 +0x20 */
-    f32 model9_turn;  /* N64 +0x24 */
-    f32 model9_x;  /* N64 +0x28 */
-    f32 upper_y;  /* N64 +0x2C */
-    f32 model10_x;  /* N64 +0x30 */
-    f32 model11_x;  /* N64 +0x34 */
-    f32 trophy_node_size;  /* N64 +0x38 */
-    f32 trophy_spin_size;  /* N64 +0x3C */
+    f32 pivot;
+    f32 highlight;
+    f32 rise;
+    f32 fall;
+    f32 trophy_turn;
+    f32 trophy_scale;
+    f32 tilt;
+    f32 lower_y;
+    f32 model8_x;
+    f32 model9_turn;
+    f32 model9_x;
+    f32 upper_y;
+    f32 model10_x;
+    f32 model11_x;
+    f32 trophy_node_size;
+    f32 trophy_spin_size;
 };
 
 /* ArrowPos: 4 bytes native, 4 bytes N64 */
 struct ArrowPos {
-    s16 x;  /* N64 +0x0 */
-    s16 y;  /* N64 +0x2 */
+    s16 x;
+    s16 y;
 };
 
 /* FePakOverlay: 24 bytes native, 16 bytes N64 */
 struct FePakOverlay {
-    s8 set_up;  /* N64 +0x0 */
-    Blit *blit;  /* N64 +0x4 */
-    s8 draw_on;  /* N64 +0x8 */
-    s32 msgbox;  /* N64 +0xC */
+    s8 set_up;
+    Blit *blit;
+    s8 draw_on;
+    s32 msgbox;
 };
 
 /* FePakPage: 32 bytes native, 24 bytes N64 */
 struct FePakPage {
-    u32 page;  /* N64 +0x0 */
-    s32 slots;  /* N64 +0x4 */
-    s8 confirm;  /* N64 +0x8 */
-    s16 port;  /* N64 +0xA */
-    s16 free_pages;  /* N64 +0xC */
-    PakNoteHandle *note;  /* N64 +0x10 */
-    s16 note_count;  /* N64 +0x14 */
-    s16 note_cursor;  /* N64 +0x16 */
+    u32 page;
+    s32 slots;
+    s8 confirm;
+    s16 port;
+    s16 free_pages;
+    PakNoteHandle *note;
+    s16 note_count;
+    s16 note_cursor;
 };
 
 /* FePakList: 6 bytes native, 6 bytes N64 */
 struct FePakList {
-    s16 top;  /* N64 +0x0 */
-    s16 rows;  /* N64 +0x2 */
-    s16 cursor;  /* N64 +0x4 */
+    s16 top;
+    s16 rows;
+    s16 cursor;
 };
 
 /* CarSelectEntry_1: 12 bytes native, 12 bytes N64 */
 struct CarSelectEntry_1 {
-    f32 highlight;  /* N64 +0x0 */
-    f32 heading;  /* N64 +0x4 */
-    s8 car;  /* N64 +0x9 */
+    f32 highlight;
+    f32 heading;
+    s8 car;
 };
 
 /* CarSelectModel: 24 bytes native, 24 bytes N64 */
 struct CarSelectModel {
-    u8 shown;  /* N64 +0x0 */
-    u8 hide_pending;  /* N64 +0x1 */
-    u8 sound_ready;  /* N64 +0x2 */
-    u8 sound_allocated;  /* N64 +0x3 */
-    u32 sound;  /* N64 +0x4 */
-    u8 paint_r;  /* N64 +0x8 */
-    u8 paint_g;  /* N64 +0x9 */
-    u8 paint_b;  /* N64 +0xA */
-    s32 tyre;  /* N64 +0xC */
-    f32 wheel_front;  /* N64 +0x10 */
-    f32 wheel_rear;  /* N64 +0x14 */
+    u8 shown;
+    u8 hide_pending;
+    u8 sound_ready;
+    u8 sound_allocated;
+    u32 sound;
+    u8 paint_r;
+    u8 paint_g;
+    u8 paint_b;
+    s32 tyre;
+    f32 wheel_front;
+    f32 wheel_rear;
 };
 
 /* CarSoundRecord: 8 bytes native, 12 bytes N64 */
 struct CarSoundRecord {
-    u32 handle;  /* N64 +0x0 */
-    u8 in_use;  /* N64 +0x4 */
-    s8 car;  /* N64 +0x5 */
+    u32 handle;
+    u8 in_use;
+    s8 car;
 };
 
 /* StatBar: 52 bytes native, 52 bytes N64 */
 struct StatBar {
-    s16 node;  /* N64 +0x0 */
-    s16 value;  /* N64 +0x2 */
-    Xform xf;  /* N64 +0x4 */
+    s16 node;
+    s16 value;
+    Xform xf;
 };
 
 /* CarSelectRows: 76 bytes native, 76 bytes N64 */
 struct CarSelectRows {
-    s32 kind[19];  /* N64 +0x0 */
+    s32 kind[19];
 };
 
 /* NameBoard_1: 96 bytes native, 96 bytes N64 */
 struct NameBoard_1 {
-    Xform board[2];  /* N64 +0x0 */
+    Xform board[2];
 };
 
 /* OSScSize: 8 bytes native, 8 bytes N64 */
 struct OSScSize {
-    u32 high;  /* N64 +0x0 */
-    u32 low;  /* N64 +0x4 */
+    u32 high;
+    u32 low;
 };
 
 /* OSScTask: 120 bytes native, 128 bytes N64, heap allocation of 128 bytes */
 struct OSScTask {
-    OSScTask *next;  /* N64 +0x0 */
-    u32 state;  /* N64 +0x4 */
-    u32 flags;  /* N64 +0x8 */
-    u32 framebuffer;  /* N64 +0xC */
-    u32 task_type;  /* N64 +0x10 */
-    u32 task_flags;  /* N64 +0x14 */
-    u32 ucode_boot;  /* N64 +0x18 */
-    u32 ucode_boot_size;  /* N64 +0x1C */
-    u32 ucode;  /* N64 +0x20 */
-    u32 ucode_size;  /* N64 +0x24 */
-    u32 ucode_data;  /* N64 +0x28 */
-    u32 ucode_data_size;  /* N64 +0x2C */
-    u32 dram_stack;  /* N64 +0x30 */
-    u32 dram_stack_size;  /* N64 +0x34 */
-    u32 rdp_buffer;  /* N64 +0x38 */
-    OSScSize *rdp_size;  /* N64 +0x3C */
-    u32 data_ptr;  /* N64 +0x40 */
-    u32 data_size;  /* N64 +0x44 */
-    u32 yield_data_ptr;  /* N64 +0x48 */
-    u32 yield_data_size;  /* N64 +0x4C */
-    OSMesgQueue *reply_queue;  /* N64 +0x50 */
-    s16 *reply_msg;  /* N64 +0x54 */
-    u32 commands;  /* N64 +0x58 */
-    s16 reply_kind;  /* N64 +0x5C */
-    u32 next_framebuffer;  /* N64 +0x7C */
+    OSScTask *next;
+    u32 state;
+    u32 flags;
+    u32 framebuffer;
+    u32 task_type;
+    u32 task_flags;
+    u32 ucode_boot;
+    u32 ucode_boot_size;
+    u32 ucode;
+    u32 ucode_size;
+    u32 ucode_data;
+    u32 ucode_data_size;
+    u32 dram_stack;
+    u32 dram_stack_size;
+    u32 rdp_buffer;
+    OSScSize *rdp_size;
+    u32 data_ptr;
+    u32 data_size;
+    u32 yield_data_ptr;
+    u32 yield_data_size;
+    OSMesgQueue *reply_queue;
+    s16 *reply_msg;
+    u32 commands;
+    s16 reply_kind;
+    u32 next_framebuffer;
 };
 
 /* OSScClient: 16 bytes native, 8 bytes N64 */
 struct OSScClient {
-    OSScClient *next;  /* N64 +0x0 */
-    OSMesgQueue *queue;  /* N64 +0x4 */
+    OSScClient *next;
+    OSMesgQueue *queue;
 };
 
 /* OSSched: 96 bytes native, 644 bytes N64 */
 struct OSSched {
-    u16 retrace_msg;  /* N64 +0x0 */
-    u16 prenmi_msg;  /* N64 +0x20 */
-    OSMesgQueue *interrupt_queue;  /* N64 +0x40 */
-    OSMesgQueue *command_queue;  /* N64 +0x78 */
-    OSThread *thread;  /* N64 +0xB0 */
-    OSScClient *client_list;  /* N64 +0x260 */
-    OSScTask *audio_head;  /* N64 +0x264 */
-    OSScTask *gfx_head;  /* N64 +0x268 */
-    OSScTask *audio_tail;  /* N64 +0x26C */
-    OSScTask *gfx_tail;  /* N64 +0x270 */
-    OSScTask *rsp_task;  /* N64 +0x274 */
-    OSScTask *rdp_task;  /* N64 +0x278 */
-    u32 retrace_count;  /* N64 +0x27C */
-    u32 audio_pending;  /* N64 +0x280 */
+    u16 retrace_msg;
+    u16 prenmi_msg;
+    OSMesgQueue *interrupt_queue;
+    OSMesgQueue *command_queue;
+    OSThread *thread;
+    OSScClient *client_list;
+    OSScTask *audio_head;
+    OSScTask *gfx_head;
+    OSScTask *audio_tail;
+    OSScTask *gfx_tail;
+    OSScTask *rsp_task;
+    OSScTask *rdp_task;
+    u32 retrace_count;
+    u32 audio_pending;
 };
 
 /* OSViFieldRegs: 20 bytes native, 20 bytes N64 */
 struct OSViFieldRegs {
-    u32 origin;  /* N64 +0x0 */
-    u32 y_scale;  /* N64 +0x4 */
-    u32 v_start;  /* N64 +0x8 */
-    u32 v_burst;  /* N64 +0xC */
-    u32 v_intr;  /* N64 +0x10 */
+    u32 origin;
+    u32 y_scale;
+    u32 v_start;
+    u32 v_burst;
+    u32 v_intr;
 };
 
 /* OSViMode: 80 bytes native, 80 bytes N64 */
 struct OSViMode {
-    u32 type;  /* N64 +0x0 */
-    u32 ctrl;  /* N64 +0x4 */
-    u32 width;  /* N64 +0x8 */
-    u32 burst;  /* N64 +0xC */
-    u32 v_sync;  /* N64 +0x10 */
-    u32 h_sync;  /* N64 +0x14 */
-    u32 leap;  /* N64 +0x18 */
-    u32 h_start;  /* N64 +0x1C */
-    u32 x_scale;  /* N64 +0x20 */
-    u32 v_current;  /* N64 +0x24 */
-    OSViFieldRegs field[2];  /* N64 +0x28 */
+    u32 type;
+    u32 ctrl;
+    u32 width;
+    u32 burst;
+    u32 v_sync;
+    u32 h_sync;
+    u32 leap;
+    u32 h_start;
+    u32 x_scale;
+    u32 v_current;
+    OSViFieldRegs field[2];
 };
 
 /* CarSelectElement: 64 bytes native, 64 bytes N64 */
 struct CarSelectElement {
-    u32 kind;  /* N64 +0x0 */
-    s32 node;  /* N64 +0x4 */
-    f32 level;  /* N64 +0x8 */
-    f32 matrix[9];  /* N64 +0xC */
-    f32 pos[3];  /* N64 +0x30 */
-    u8 alpha;  /* N64 +0x3C */
+    u32 kind;
+    s32 node;
+    f32 level;
+    f32 matrix[9];
+    f32 pos[3];
+    u8 alpha;
 };
 
 /* CarSelectScreen: 2816 bytes native, 2816 bytes N64 */
 struct CarSelectScreen {
-    CarSelectElement rows[19];  /* N64 +0x0 */
-    CarSelectElement echoes[19];  /* N64 +0x4C0 */
-    CarSelectElement titles[6];  /* N64 +0x980 */
+    CarSelectElement rows[19];
+    CarSelectElement echoes[19];
+    CarSelectElement titles[6];
 };
 
 /* CarSelectRowKinds: 76 bytes native, 76 bytes N64 */
 struct CarSelectRowKinds {
-    u32 kind[19];  /* N64 +0x0 */
+    u32 kind[19];
 };
 
 /* CarSelectFactors: 16 bytes native, 16 bytes N64 */
 struct CarSelectFactors {
-    f32 v[4];  /* N64 +0x0 */
+    f32 v[4];
 };
 
 /* CarSelectFactors_1: 16 bytes native, 16 bytes N64 */
 struct CarSelectFactors_1 {
-    f32 v[4];  /* N64 +0x0 */
+    f32 v[4];
 };
 
 /* Rgba8: 4 bytes native, 4 bytes N64 */
 struct Rgba8 {
-    u8 r;  /* N64 +0x0 */
-    u8 g;  /* N64 +0x1 */
-    u8 b;  /* N64 +0x2 */
-    u8 a;  /* N64 +0x3 */
+    u8 r;
+    u8 g;
+    u8 b;
+    u8 a;
 };
 
 /* CarSelectSwatches: 12 bytes native, 12 bytes N64 */
 struct CarSelectSwatches {
-    Rgba8 slot[3];  /* N64 +0x0 */
+    Rgba8 slot[3];
 };
 
 /* CarSelectArrowNodes_1: 8 bytes native, 8 bytes N64 */
 struct CarSelectArrowNodes_1 {
-    s32 node[2];  /* N64 +0x0 */
+    s32 node[2];
 };
 
 /* CheatCode: 164 bytes native, 164 bytes N64 */
 struct CheatCode {
-    u32 words[41];  /* N64 +0x0 */
+    u32 words[41];
 };
 
 /* TrackLight: 12 bytes native, 16 bytes N64 */
 struct TrackLight {
-    u8 color[3];  /* N64 +0x0 */
-    u8 alpha;  /* N64 +0x3 */
-    u8 clear[4];  /* N64 +0x4 */
-    u32 image;  /* N64 +0x8 */
+    u8 color[3];
+    u8 alpha;
+    u8 clear[4];
+    u32 image;
 };
 
 /* TrackVenueDl: 24 bytes native, 16 bytes N64 */
 struct TrackVenueDl {
-    u16 tex;  /* N64 +0x0 */
-    u16 flags;  /* N64 +0x2 */
-    f32 dist;  /* N64 +0x4 */
-    GfxCmd *dl;  /* N64 +0x8 */
-    VtxRec *verts;  /* N64 +0xC */
+    u16 tex;
+    u16 flags;
+    f32 dist;
+    GfxCmd *dl;
+    VtxRec *verts;
 };
 
 /* TrackRowDefaults: 84 bytes native, 84 bytes N64 */
 struct TrackRowDefaults {
-    s32 row[21];  /* N64 +0x0 */
+    s32 row[21];
 };
 
 /* ScreenRow_1: 64 bytes native, 64 bytes N64 */
 struct ScreenRow_1 {
-    s32 kind;  /* N64 +0x0 */
-    s32 node;  /* N64 +0x4 */
-    f32 angle;  /* N64 +0x8 */
-    f32 mat[9];  /* N64 +0xC */
-    f32 pos[3];  /* N64 +0x30 */
-    u8 alpha;  /* N64 +0x3C */
+    s32 kind;
+    s32 node;
+    f32 angle;
+    f32 mat[9];
+    f32 pos[3];
+    u8 alpha;
 };
 
 /* ModeRecord_1: 60 bytes native, 64 bytes N64 */
 struct ModeRecord_1 {
-    u32 string_id;  /* N64 +0x0 */
-    s32 handle;  /* N64 +0x4 */
-    f32 highlight;  /* N64 +0x8 */
-    Xform xf;  /* N64 +0xC */
+    u32 string_id;
+    s32 handle;
+    f32 highlight;
+    Xform xf;
 };
 
 /* PlayersLayout: 16 bytes native, 24 bytes N64 */
 struct PlayersLayout {
-    s32 y;  /* N64 +0x0 */
-    s32 width;  /* N64 +0x4 */
-    s32 height;  /* N64 +0x8 */
-    s32 x;  /* N64 +0xC */
+    s32 y;
+    s32 width;
+    s32 height;
+    s32 x;
 };
 
 /* UiBoxRef: 8 bytes native, 4 bytes N64 */
 struct UiBoxRef {
-    UiBox *box;  /* N64 +0x0 */
+    UiBox *box;
 };
 
 /* ProfileCursor: 8 bytes native, 4 bytes N64 */
 struct ProfileCursor {
-    ProfileRef *slot;  /* N64 +0x0 */
+    ProfileRef *slot;
 };
 
 /* AiVec3: 12 bytes native, 12 bytes N64 */
 struct AiVec3 {
-    f32 v[3];  /* N64 +0x0 */
+    f32 v[3];
 };
 
 /* PlayersNames: 16 bytes native, 16 bytes N64 */
 struct PlayersNames {
-    u8 cursor[8];  /* N64 +0x0 */
-    u8 a_text[4];  /* N64 +0x8 */
-    u8 b_text[4];  /* N64 +0xC */
+    u8 cursor[8];
+    u8 a_text[4];
+    u8 b_text[4];
 };
 
 /* PlayersConsts: 40 bytes native, 48 bytes N64 */
 struct PlayersConsts {
-    f32 tilt;  /* N64 +0x0 */
-    f32 a_x;  /* N64 +0x4 */
-    f32 y_many;  /* N64 +0x8 */
-    f32 y_one;  /* N64 +0x10 */
-    f32 turn;  /* N64 +0x18 */
-    f32 b_x;  /* N64 +0x1C */
-    f32 c_x;  /* N64 +0x20 */
-    f32 d_x;  /* N64 +0x24 */
-    f32 pitch_2;  /* N64 +0x28 */
-    f32 pitch_n;  /* N64 +0x2C */
+    f32 tilt;
+    f32 a_x;
+    f32 y_many;
+    f32 y_one;
+    f32 turn;
+    f32 b_x;
+    f32 c_x;
+    f32 d_x;
+    f32 pitch_2;
+    f32 pitch_n;
 };
 
 /* ProfileSelection: 8 bytes native, 4 bytes N64 */
 struct ProfileSelection {
-    ProfileRef *profile;  /* N64 +0x0 */
+    ProfileRef *profile;
 };
 
 /* NameBuffer: 13 bytes native, 13 bytes N64 */
 struct NameBuffer {
-    u8 c[13];  /* N64 +0x0 */
+    u8 c[13];
 };
 
 /* BoxSlot: 8 bytes native, 4 bytes N64 */
 struct BoxSlot {
-    UiBox *box;  /* N64 +0x0 */
+    UiBox *box;
 };
 
 /* VoiceReqFreeList: 24 bytes native, 16 bytes N64 */
 struct VoiceReqFreeList {
-    u8 indirect;  /* N64 +0x0 */
-    u8 doubly;  /* N64 +0x1 */
-    u32 count;  /* N64 +0x4 */
-    VoiceReq *head;  /* N64 +0x8 */
-    VoiceReq *tail;  /* N64 +0xC */
+    u8 indirect;
+    u8 doubly;
+    u32 count;
+    VoiceReq *head;
+    VoiceReq *tail;
 };
 
 /* LanguageName: 8 bytes native, 4 bytes N64 */
 struct LanguageName {
-    u8 *text;  /* N64 +0x0 */
+    u8 *text;
 };
 
 /* StandingsName: 8 bytes native, 4 bytes N64 */
 struct StandingsName {
-    u8 *name;  /* N64 +0x0 */
+    u8 *name;
 };
 
 /* RandomName: 8 bytes native, 4 bytes N64 */
 struct RandomName {
-    u8 *name;  /* N64 +0x0 */
+    u8 *name;
 };
 
 /* WorldHdrEntry: 20 bytes native, 20 bytes N64 */
 struct WorldHdrEntry {
-    u32 first;  /* N64 +0x0 */
-    u8 name[16];  /* N64 +0x4 */
+    u32 first;
+    u8 name[16];
 };
 
 /* WorldHdr: 4 bytes native, 4 bytes N64 */
 struct WorldHdr {
-    s32 count;  /* N64 +0x0 */
+    s32 count;
 };
 
 /* WeaponRec: 120 bytes native, 104 bytes N64 */
 struct WeaponRec {
-    WeaponRec *link;  /* N64 +0x0 */
-    s8 owner;  /* N64 +0x4 */
-    s8 hit_mask;  /* N64 +0x5 */
-    s8 kind;  /* N64 +0x6 */
-    s8 flags;  /* N64 +0x7 */
-    f32 life;  /* N64 +0x8 */
-    f32 age;  /* N64 +0xC */
-    f32 radius;  /* N64 +0x10 */
-    f32 vel[3];  /* N64 +0x14 */
-    f32 pos[3];  /* N64 +0x20 */
-    f32 prev[3];  /* N64 +0x2C */
-    f32 mat[9];  /* N64 +0x38 */
-    Particle *particle;  /* N64 +0x5C */
-    FxNode *fx_a;  /* N64 +0x60 */
-    FxNode *fx_b;  /* N64 +0x64 */
+    WeaponRec *link;
+    s8 owner;
+    s8 hit_mask;
+    s8 kind;
+    s8 flags;
+    f32 life;
+    f32 age;
+    f32 radius;
+    f32 vel[3];
+    f32 pos[3];
+    f32 prev[3];
+    f32 mat[9];
+    Particle *particle;
+    FxNode *fx_a;
+    FxNode *fx_b;
 };
 
 /* WeaponPool: 40 bytes native, 24 bytes N64 */
 struct WeaponPool {
-    u8 doubly;  /* N64 +0x0 */
-    s32 count;  /* N64 +0x4 */
-    s32 size;  /* N64 +0x8 */
-    WeaponRec *mem;  /* N64 +0xC */
-    WeaponRec *active;  /* N64 +0x10 */
-    WeaponRec *free;  /* N64 +0x14 */
+    u8 doubly;
+    s32 count;
+    s32 size;
+    WeaponRec *mem;
+    WeaponRec *active;
+    WeaponRec *free;
 };
 
 /* FxNode: 64 bytes native, 60 bytes N64 */
 struct FxNode {
-    FxNode *link;  /* N64 +0x0 */
-    s32 handle;  /* N64 +0x4 */
-    Xform xf;  /* N64 +0x8 */
+    FxNode *link;
+    s32 handle;
+    Xform xf;
 };
 
 /* FxPool: 40 bytes native, 24 bytes N64 */
 struct FxPool {
-    u8 doubly;  /* N64 +0x0 */
-    s32 count;  /* N64 +0x4 */
-    s32 size;  /* N64 +0x8 */
-    FxNode *mem;  /* N64 +0xC */
-    FxNode *active;  /* N64 +0x10 */
-    FxNode *free;  /* N64 +0x14 */
+    u8 doubly;
+    s32 count;
+    s32 size;
+    FxNode *mem;
+    FxNode *active;
+    FxNode *free;
 };
 
 /* Particle: 64 bytes native, 64 bytes N64 */
 struct Particle {
-    Particle *link;  /* N64 +0x0 */
-    u32 flags;  /* N64 +0x8 */
-    f32 life;  /* N64 +0xC */
-    f32 pos[3];  /* N64 +0x10 */
-    f32 last[3];  /* N64 +0x1C */
-    f32 quad_a[3];  /* N64 +0x28 */
-    f32 quad_b[3];  /* N64 +0x34 */
+    Particle *link;
+    u32 flags;
+    f32 life;
+    f32 pos[3];
+    f32 last[3];
+    f32 quad_a[3];
+    f32 quad_b[3];
 };
 
 /* ParticlePool: 40 bytes native, 24 bytes N64 */
 struct ParticlePool {
-    u8 doubly;  /* N64 +0x0 */
-    s32 count;  /* N64 +0x4 */
-    s32 size;  /* N64 +0x8 */
-    Particle *mem;  /* N64 +0xC */
-    Particle *active;  /* N64 +0x10 */
-    Particle *free;  /* N64 +0x14 */
+    u8 doubly;
+    s32 count;
+    s32 size;
+    Particle *mem;
+    Particle *active;
+    Particle *free;
 };
 
 /* TrailSeg: 32 bytes native, 28 bytes N64 */
 struct TrailSeg {
-    TrailSeg *link;  /* N64 +0x0 */
-    s32 prim;  /* N64 +0x8 */
-    f32 life;  /* N64 +0xC */
-    f32 fade;  /* N64 +0x10 */
-    u32 color;  /* N64 +0x14 */
-    Particle *owner;  /* N64 +0x18 */
+    TrailSeg *link;
+    s32 prim;
+    f32 life;
+    f32 fade;
+    u32 color;
+    Particle *owner;
 };
 
 /* TrailPool: 40 bytes native, 24 bytes N64 */
 struct TrailPool {
-    u8 doubly;  /* N64 +0x0 */
-    s32 count;  /* N64 +0x4 */
-    s32 size;  /* N64 +0x8 */
-    TrailSeg *mem;  /* N64 +0xC */
-    TrailSeg *active;  /* N64 +0x10 */
-    TrailSeg *free;  /* N64 +0x14 */
+    u8 doubly;
+    s32 count;
+    s32 size;
+    TrailSeg *mem;
+    TrailSeg *active;
+    TrailSeg *free;
 };
 
 /* DecalNode: 16 bytes native, 8 bytes N64 */
 struct DecalNode {
-    DecalNode *link;  /* N64 +0x0 */
-    s32 prim;  /* N64 +0x4 */
+    DecalNode *link;
+    s32 prim;
 };
 
 /* DecalPool: 40 bytes native, 24 bytes N64 */
 struct DecalPool {
-    u8 doubly;  /* N64 +0x0 */
-    s32 count;  /* N64 +0x4 */
-    s32 size;  /* N64 +0x8 */
-    DecalNode *mem;  /* N64 +0xC */
-    DecalNode *active;  /* N64 +0x10 */
-    DecalNode *free;  /* N64 +0x14 */
+    u8 doubly;
+    s32 count;
+    s32 size;
+    DecalNode *mem;
+    DecalNode *active;
+    DecalNode *free;
 };
 
 /* Casing: 80 bytes native, 72 bytes N64 */
 struct Casing {
-    Casing *link;  /* N64 +0x0 */
-    s32 handle;  /* N64 +0x4 */
-    Xform xf;  /* N64 +0x8 */
-    f32 life;  /* N64 +0x38 */
-    f32 vel[3];  /* N64 +0x3C */
+    Casing *link;
+    s32 handle;
+    Xform xf;
+    f32 life;
+    f32 vel[3];
 };
 
 /* CasingPool: 40 bytes native, 24 bytes N64 */
 struct CasingPool {
-    u8 doubly;  /* N64 +0x0 */
-    s32 count;  /* N64 +0x4 */
-    s32 size;  /* N64 +0x8 */
-    Casing *mem;  /* N64 +0xC */
-    Casing *active;  /* N64 +0x10 */
-    Casing *free;  /* N64 +0x14 */
+    u8 doubly;
+    s32 count;
+    s32 size;
+    Casing *mem;
+    Casing *active;
+    Casing *free;
 };
 
 /* ShieldBubble: 52 bytes native, 52 bytes N64 */
 struct ShieldBubble {
-    s32 handle;  /* N64 +0x0 */
-    Xform xf;  /* N64 +0x4 */
+    s32 handle;
+    Xform xf;
 };
 
 /* PickSlot: 16 bytes native, 8 bytes N64 */
 struct PickSlot {
-    LevelObject *obj;  /* N64 +0x0 */
-    s16 tag;  /* N64 +0x4 */
-    s16 eligible;  /* N64 +0x6 */
+    LevelObject *obj;
+    s16 tag;
+    s16 eligible;
 };
 
 /* PickTab: 24 bytes native, 20 bytes N64 */
 struct PickTab {
-    s8 count;  /* N64 +0x0 */
-    s8 slot_health;  /* N64 +0x1 */
-    s8 slot_shield;  /* N64 +0x2 */
-    s8 slot_armour;  /* N64 +0x3 */
-    f32 timer_health;  /* N64 +0x4 */
-    f32 timer_armour;  /* N64 +0x8 */
-    f32 timer_shield;  /* N64 +0xC */
-    PickSlots *slots;  /* N64 +0x10 */
+    s8 count;
+    s8 slot_health;
+    s8 slot_shield;
+    s8 slot_armour;
+    f32 timer_health;
+    f32 timer_armour;
+    f32 timer_shield;
+    PickSlots *slots;
 };
 
 /* BombState: 136 bytes native, 136 bytes N64, heap allocation of 136 bytes */
 struct BombState {
-    s32 body;  /* N64 +0x0 */
-    s32 light[2];  /* N64 +0x4 */
-    f32 blink;  /* N64 +0xC */
-    Xform ring_xf[2];  /* N64 +0x10 */
-    f32 ring_timer[2];  /* N64 +0x70 */
-    s8 ring_state[2];  /* N64 +0x78 */
-    u8 ring_alpha[2];  /* N64 +0x7A */
-    f32 ring_scale[2];  /* N64 +0x7C */
-    s16 frame;  /* N64 +0x84 */
-    u16 unused;  /* N64 +0x86 */
+    s32 body;
+    s32 light[2];
+    f32 blink;
+    Xform ring_xf[2];
+    f32 ring_timer[2];
+    s8 ring_state[2];
+    u8 ring_alpha[2];
+    f32 ring_scale[2];
+    s16 frame;
+    u16 unused;
 };
 
 /* BombSlots: 40 bytes native, 20 bytes N64 */
 struct BombSlots {
-    LevelObject *bomb[4];  /* N64 +0x0 */
-    s32 count;  /* N64 +0x10 */
+    LevelObject *bomb[4];
+    s32 count;
 };
 
 /* PickSlots: 256 bytes native, 128 bytes N64, heap allocation of 128 bytes */
 struct PickSlots {
-    PickSlot slot[16];  /* N64 +0x0 */
+    PickSlot slot[16];
 };
 
 /* HudIcon: 52 bytes native, 52 bytes N64 */
 struct HudIcon {
-    s16 kind;  /* N64 +0x0 */
-    s16 handle;  /* N64 +0x2 */
-    Xform xf;  /* N64 +0x4 */
+    s16 kind;
+    s16 handle;
+    Xform xf;
 };
 
 /* StuntIcon: 72 bytes native, 72 bytes N64 */
 struct StuntIcon {
-    s16 kind;  /* N64 +0x0 */
-    s16 handle;  /* N64 +0x2 */
-    Xform xf;  /* N64 +0x4 */
-    f32 alpha;  /* N64 +0x34 */
-    s16 pos[2];  /* N64 +0x38 */
-    s16 goal[2];  /* N64 +0x3C */
-    s16 origin[2];  /* N64 +0x40 */
-    f32 time;  /* N64 +0x44 */
+    s16 kind;
+    s16 handle;
+    Xform xf;
+    f32 alpha;
+    s16 pos[2];
+    s16 goal[2];
+    s16 origin[2];
+    f32 time;
 };
 
 /* StuntIconRing: 720 bytes native, 720 bytes N64 */
 struct StuntIconRing {
-    StuntIcon icon[10];  /* N64 +0x0 */
+    StuntIcon icon[10];
 };
 
 /* HealthColor: 6 bytes native, 8 bytes N64 */
 struct HealthColor {
-    u8 bright[3];  /* N64 +0x0 */
-    u8 dark[3];  /* N64 +0x4 */
+    u8 bright[3];
+    u8 dark[3];
 };
 
 /* HealthBar: 8 bytes native, 24 bytes N64 */
 struct HealthBar {
-    HealthColor *color;  /* N64 +0x14 */
+    HealthColor *color;
 };
 
 /* PosRow16: 16 bytes native, 16 bytes N64 */
 struct PosRow16 {
-    s16 x[4];  /* N64 +0x0 */
-    s16 y[4];  /* N64 +0x2 */
+    s16 x[4];
+    s16 y[4];
 };
 
 /* BoxWords: 8 bytes native, 8 bytes N64 */
 struct BoxWords {
-    u8 first[4];  /* N64 +0x0 */
-    u8 second[4];  /* N64 +0x4 */
+    u8 first[4];
+    u8 second[4];
 };
 
 /* NameEntrySource: 8 bytes native, 4 bytes N64 */
 struct NameEntrySource {
-    void *owner;  /* N64 +0x0 */
+    void *owner;
 };
 
 /* SndNodeList: 24 bytes native, 16 bytes N64 */
 struct SndNodeList {
-    u8 indirect;  /* N64 +0x0 */
-    u8 doubly;  /* N64 +0x1 */
-    u32 count;  /* N64 +0x4 */
-    SndNode *head;  /* N64 +0x8 */
-    SndNode *tail;  /* N64 +0xC */
+    u8 indirect;
+    u8 doubly;
+    u32 count;
+    SndNode *head;
+    SndNode *tail;
 };
 
 /* SndCmdQueue: 1024 bytes native, 512 bytes N64 */
 struct SndCmdQueue {
-    SndCmdSlot *slots[128];  /* N64 +0x0 */
+    SndCmdSlot *slots[128];
 };
 
 /* RumbleBoxSlot: 8 bytes native, 4 bytes N64 */
 struct RumbleBoxSlot {
-    UiBox *box;  /* N64 +0x0 */
+    UiBox *box;
 };
 
 /* CoinIconName: 8 bytes native, 4 bytes N64 */
 struct CoinIconName {
-    void *name;  /* N64 +0x0 */
+    void *name;
 };
 
 /* XformOwnerRow: 96 bytes native, 48 bytes N64 */
 struct XformOwnerRow {
-    Xform *xf[12];  /* N64 +0x0 */
+    Xform *xf[12];
 };
 
 /* PakPortSlot: 8 bytes native, 4 bytes N64 */
 struct PakPortSlot {
-    PakEntrySlot *slot;  /* N64 +0x0 */
+    PakEntrySlot *slot;
 };
 
 /* EventList: 24 bytes native, 16 bytes N64 */
 struct EventList {
-    u8 indirect;  /* N64 +0x0 */
-    u8 doubly;  /* N64 +0x1 */
-    u32 count;  /* N64 +0x4 */
-    EventNode *head;  /* N64 +0x8 */
-    EventNode *tail;  /* N64 +0xC */
+    u8 indirect;
+    u8 doubly;
+    u32 count;
+    EventNode *head;
+    EventNode *tail;
 };
 
 /* PiList: 16 bytes native, 16 bytes N64 */
 struct PiList {
-    s8 active;  /* N64 +0x0 */
-    u16 count;  /* N64 +0x2 */
-    u16 next;  /* N64 +0x4 */
-    PiRequest *requests;  /* N64 +0x8 */
+    s8 active;
+    u16 count;
+    u16 next;
+    PiRequest *requests;
 };
 
 /* AudioConfiguration: 28 bytes native, 284 bytes N64 */
 struct AudioConfiguration {
-    u32 frequency;  /* N64 +0x0 */
-    u8 mode;  /* N64 +0x4 */
-    u8 sample_bits;  /* N64 +0x5 */
-    s8 text[19];  /* N64 +0x106 */
+    u32 frequency;
+    u8 mode;
+    u8 sample_bits;
+    s8 text[19];
 };
 
 /* MusicState: 8 bytes native, 108 bytes N64 */
 struct MusicState {
-    s32 current_song;  /* N64 +0x0 */
-    s32 resource_slot;  /* N64 +0x68 */
+    s32 current_song;
+    s32 resource_slot;
 };
 
 /* VoiceHandleState: 8 bytes native, 8 bytes N64 */
 struct VoiceHandleState {
-    u32 handle_counter;  /* N64 +0x0 */
-    s32 stop_pending;  /* N64 +0x4 */
+    u32 handle_counter;
+    s32 stop_pending;
 };
 
 /* SndPriorityTree: 16 bytes native, 12 bytes N64 */
 struct SndPriorityTree {
-    u32 cmp;  /* N64 +0x0 */
-    s32 count;  /* N64 +0x4 */
-    SndPriorityNode *root;  /* N64 +0x8 */
+    u32 cmp;
+    s32 count;
+    SndPriorityNode *root;
 };
 
 /* VoicePriorityLink: 4 bytes native, 4 bytes N64 */
 struct VoicePriorityLink {
-    u8 previous;  /* N64 +0x0 */
-    u8 next;  /* N64 +0x1 */
-    u16 active;  /* N64 +0x2 */
+    u8 previous;
+    u8 next;
+    u16 active;
 };
 
 /* audio_options_hi_t: 120 bytes native, 236 bytes N64 */
 struct audio_options_hi_t {
-    u16 rows_8_node_hi;  /* N64 +0x0 */
-    u16 rows_9_node_hi;  /* N64 +0x40 */
-    f32 rows_9_mat;  /* N64 +0x48 */
-    u8 _pad_0x4C[0x20];  /* N64 +0x4C */
-    s32 rows_10_node;  /* N64 +0x80 */
-    f32 rows_10_mat;  /* N64 +0x88 */
-    u8 _pad_0x8C[0x20];  /* N64 +0x8C */
-    u16 rows_11_node_hi;  /* N64 +0xC0 */
-    f32 rows_11_mat;  /* N64 +0xC8 */
-    u8 _pad_0xCC[0x20];  /* N64 +0xCC */
+    u16 rows_8_node_hi;
+    u16 rows_9_node_hi;
+    f32 rows_9_mat;
+    u8 _pad_0x4C[0x20];
+    s32 rows_10_node;
+    f32 rows_10_mat;
+    u8 _pad_0x8C[0x20];
+    u16 rows_11_node_hi;
+    f32 rows_11_mat;
+    u8 _pad_0xCC[0x20];
 };
 
 /* attract_run_state_t: 36 bytes native, 89 bytes N64 */
 struct attract_run_state_t {
-    u32 countdown_color;  /* N64 +0x0 */
-    u8 _pad_0x5[0x7];  /* N64 +0x5 */
-    u8 _pad_0x11[0x7];  /* N64 +0x11 */
-    u8 _pad_0x1D[0x7];  /* N64 +0x1D */
-    u8 _pad_0x29[0x7];  /* N64 +0x29 */
-    s8 started;  /* N64 +0x58 */
+    u32 countdown_color;
+    u8 _pad_0x5[0x7];
+    u8 _pad_0x11[0x7];
+    u8 _pad_0x1D[0x7];
+    u8 _pad_0x29[0x7];
+    s8 started;
 };
 
 /* default_view_up_z_t: 4 bytes native, 4 bytes N64 */
 struct default_view_up_z_t {
-    f32 value;  /* N64 +0x0 */
+    f32 value;
 };
 
 /* frame_loop_state_t: 5 bytes native, 20 bytes N64 */
 struct frame_loop_state_t {
-    s8 frames_reset_done;  /* N64 +0x0 */
-    u8 blit_color[4];  /* N64 +0x10 */
+    s8 frames_reset_done;
+    u8 blit_color[4];
 };
 
 /* drone_route_cursor_t: 20 bytes native, 28 bytes N64 */
 struct drone_route_cursor_t {
-    u8 _pad_0x0[0x4];  /* N64 +0x0 */
-    u8 _pad_0xC[0xC];  /* N64 +0xC */
-    s32 next_drone_route;  /* N64 +0x18 */
+    u8 _pad_0x0[0x4];
+    u8 _pad_0xC[0xC];
+    s32 next_drone_route;
 };
 
 /* shadow_color_and_boxes_t: 24 bytes native, 47 bytes N64 */
 struct shadow_color_and_boxes_t {
-    UiBox *adjust_box_a;  /* N64 +0x0 */
-    UiBox *adjust_box_b;  /* N64 +0x4 */
-    union { u16 shadow_color_rg; struct { u8 shadow_color_g; u8 shadow_color_r; }; };  /* N64 +0x2C */
-    u8 shadow_color_b;  /* N64 +0x2E */
+    UiBox *adjust_box_a;
+    UiBox *adjust_box_b;
+    union { u16 shadow_color_rg; struct { u8 shadow_color_g; u8 shadow_color_r; }; };
+    u8 shadow_color_b;
 };
 
 /* audio_options_strings_t: 56 bytes native, 63 bytes N64 */
 struct audio_options_strings_t {
-    u8 _pad_0x0[0x1];  /* N64 +0x0 */
-    u8 value_str_a[3];  /* N64 +0x4 */
-    u8 value_str_b;  /* N64 +0x8 */
-    u8 _pad_0xC[0x33];  /* N64 +0xC */
+    u8 _pad_0x0[0x1];
+    u8 value_str_a[3];
+    u8 value_str_b;
+    u8 _pad_0xC[0x33];
 };
 
 /* countdown_texture_names_t: 96 bytes native, 111 bytes N64 */
 struct countdown_texture_names_t {
-    u8 names[17];  /* N64 +0x0 */
-    u8 _pad_0x20[0x4F];  /* N64 +0x20 */
+    u8 names[17];
+    u8 _pad_0x20[0x4F];
 };
 
 /* coin_record_names_t: 43 bytes native, 44 bytes N64 */
 struct coin_record_names_t {
-    u8 names[27];  /* N64 +0x0 */
-    u8 normal_coin_name[16];  /* N64 +0x1C */
+    u8 names[27];
+    u8 normal_coin_name[16];
 };
 
 /* road_header_extra_t: 6 bytes native, 10 bytes N64 */
 struct road_header_extra_t {
-    u16 halfword_after_node_count;  /* N64 +0x0 */
-    u8 bytes_after_branch_count[3];  /* N64 +0x7 */
+    u16 halfword_after_node_count;
+    u8 bytes_after_branch_count[3];
 };
 
 /* object_tree_chunk_word_t: 52 bytes native, 88 bytes N64 */
 struct object_tree_chunk_word_t {
-    s32 value;  /* N64 +0x0 */
-    u8 _pad_0x18[0x18];  /* N64 +0x18 */
-    u8 _pad_0x40[0x18];  /* N64 +0x40 */
+    s32 value;
+    u8 _pad_0x18[0x18];
+    u8 _pad_0x40[0x18];
 };
 
 /* catchup_setting_t: 33 bytes native, 60 bytes N64 */
 struct catchup_setting_t {
-    s8 catchup_mode;  /* N64 +0x0 */
-    u8 _pad_0x1C[0x20];  /* N64 +0x1C */
+    s8 catchup_mode;
+    u8 _pad_0x1C[0x20];
 };
 
 /* checkpoint_header_bytes_t: 2 bytes native, 2 bytes N64 */
 struct checkpoint_header_bytes_t {
-    u8 first_byte;  /* N64 +0x0 */
-    u8 second_byte;  /* N64 +0x1 */
+    u8 first_byte;
+    u8 second_byte;
 };
 
 /* audio_and_road_data_t: 16 bytes native, 8 bytes N64 */
 struct audio_and_road_data_t {
-    u32 audio_resources;  /* N64 +0x0 */
-    RoadHeader *road_header;  /* N64 +0x4 */
+    u32 audio_resources;
+    RoadHeader *road_header;
 };
 
 /* fov_and_search_clock_t: 8 bytes native, 12 bytes N64 */
 struct fov_and_search_clock_t {
-    union { u32 fov_bits; f32 fov; };  /* N64 +0x0 */
-    f32 last_search_time;  /* N64 +0x8 */
+    union { u32 fov_bits; f32 fov; };
+    f32 last_search_time;
 };
 
 /* ai_settings_t: 5 bytes native, 45 bytes N64 */
 struct ai_settings_t {
-    u8 _pad_0x0[0x4];  /* N64 +0x0 */
-    s8 difficulty;  /* N64 +0x2C */
+    u8 _pad_0x0[0x4];
+    s8 difficulty;
 };
 
 /* frame_callbacks_1_9_t: 100 bytes native, 156 bytes N64 */
 struct frame_callbacks_1_9_t {
-    u32 slots[9];  /* N64 +0x0 */
-    u8 _pad_0x5C[0x40];  /* N64 +0x5C */
+    u32 slots[9];
+    u8 _pad_0x5C[0x40];
 };
 
 /* gfx_stunt_map_misc_t: 52 bytes native, 85 bytes N64 */
 struct gfx_stunt_map_misc_t {
-    u8 _pad_0x0[0x4];  /* N64 +0x0 */
-    u32 gfxp_at_submit;  /* N64 +0x20 */
-    u8 _pad_0x28[0x18];  /* N64 +0x28 */
-    s32 x_rate_reversed;  /* N64 +0x40 */
-    u32 gfx2p_at_submit;  /* N64 +0x44 */
-    u8 _pad_0x4C[0x4];  /* N64 +0x4C */
-    s32 y_rate_reversed;  /* N64 +0x50 */
-    s8 map_on;  /* N64 +0x54 */
+    u8 _pad_0x0[0x4];
+    u32 gfxp_at_submit;
+    u8 _pad_0x28[0x18];
+    s32 x_rate_reversed;
+    u32 gfx2p_at_submit;
+    u8 _pad_0x4C[0x4];
+    s32 y_rate_reversed;
+    s8 map_on;
 };
 
 /* scene_misc_state_t: 20 bytes native, 84 bytes N64 */
 struct scene_misc_state_t {
-    s32 bbox_slot_count;  /* N64 +0x0 */
-    s32 z_rate_reversed;  /* N64 +0x4 */
-    s8 radar_on;  /* N64 +0x8 */
-    u32 frame_buffer_0;  /* N64 +0xC */
-    s32 bbox_slot_high_water;  /* N64 +0x50 */
+    s32 bbox_slot_count;
+    s32 z_rate_reversed;
+    s8 radar_on;
+    u32 frame_buffer_0;
+    s32 bbox_slot_high_water;
 };
 
 extern rdram_base_t rdram_base[4];

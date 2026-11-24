@@ -39,7 +39,7 @@ static u32 w2_f2u(f32 f)
         f32 g = f - 2147483648.0f;
         if (!(g > -2147483649.0f && g < 2147483648.0f))
             return 0xFFFFFFFFu;
-        return (u32)(s32)g | 0x80000000u;
+        return (u32)(s32)g | (1u << 31);
     }
     s32 r = (s32)f;
     return r < 0 ? 0xFFFFFFFFu : (u32)r;

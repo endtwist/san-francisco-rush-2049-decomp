@@ -1,17 +1,17 @@
 {
- "prod": {
-  "name": 186,
-  "lit": 1172,
-  "bridge": 1053,
-  "macrocall": 91,
-  "image": 78,
-  "addr": 168,
-  "dispatch": 11
- },
  "other": {
   "bridge": 4,
   "macrocall": 8,
-  "lit": 33
+  "lit": 19
+ },
+ "prod": {
+  "bridge": 1047,
+  "lit": 376,
+  "macrocall": 91,
+  "image": 78,
+  "addr": 168,
+  "name": 3,
+  "dispatch": 11
  },
  "test": {
   "lit": 10669,
@@ -26,15 +26,14 @@
  },
  "header": {
   "image": 48,
-  "lit": 821,
+  "lit": 726,
   "addr": 191,
-  "name": 1908,
+  "name": 1880,
   "bridge": 307,
   "dispatch": 18,
   "macrocall": 8
  },
  "generated": {
-  "name": 55,
   "lit": 1962,
   "bridge": 20
  },

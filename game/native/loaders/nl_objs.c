@@ -118,7 +118,7 @@ static int objs_load(NlRes *r, const u8 *file, size_t size, const char **err)
     }
     eo = nl_be32(file);
     cnt = nl_be32(file + 4);
-    if (eo & 0x80000000u || eo + (u64)cnt * ENT_SIZE > size || cnt > 64) {
+    if (eo & (1u << 31) || eo + (u64)cnt * ENT_SIZE > size || cnt > 64) {
         *err = "objs: chunk table outside the file";
         return -1;
     }

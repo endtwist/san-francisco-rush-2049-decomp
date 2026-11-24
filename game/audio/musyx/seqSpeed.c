@@ -27,7 +27,7 @@ void pp_seqSpeed(u32 identifier, u16 value)
 {
     s32 index = seq_find(identifier);
     if (index >= 0) {
-        if ((identifier & 0x80000000u) == 0) {
+        if ((identifier & (1u << 31)) == 0) {
             seq_contexts[index].speed = value;
         } else {
             seq_contexts[index].request.value = value;

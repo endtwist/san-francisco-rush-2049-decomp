@@ -19,7 +19,7 @@ static void seqStop_local(u32 identifier)
 {
     identifier = mx_seq_private_id(identifier);
     if (identifier != 0xFFFFFFFFu) {
-        if ((identifier & 0x80000000u) == 0) {
+        if ((identifier & (1u << 31)) == 0) {
             MX_CHECK(identifier, seq_contexts);
             if (seq_contexts[identifier].activeFC0 && !seq_contexts[identifier].inactiveFC1) {
                 seq_contexts[identifier].activeFC0 = 0;

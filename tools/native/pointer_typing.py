@@ -264,7 +264,7 @@ def main():
                         continue              # an overlapping access of another width: same bytes, one member
                     if o > pos:
                         f.write('    u8 gap_%d[%d];\n' % (pos, o - pos))
-                    f.write('    %s f_%d;  /* N64 +0x%X */\n' % (CT[a], o, o))
+                    f.write('    %s f_%d;\n' % (CT[a], o))
                     pos = o + ACCW[a]
                 f.write('} %s;\n' % n)
             else:

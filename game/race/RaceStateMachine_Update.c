@@ -148,7 +148,7 @@ void pp_RaceStateMachine_Update(void)
                     u32 o = gstate;
 
                     no_hud = 0;
-                    exit_kind = ((o << 9) & 0x80000000u) ? EXIT_CONTROL_BYTE : EXIT_TEARDOWN;
+                    exit_kind = (o & 0x400000u) ? EXIT_CONTROL_BYTE : EXIT_TEARDOWN;
                 } else
                     pp_pause_panel_setup(8);
                 break;
@@ -180,7 +180,7 @@ void pp_RaceStateMachine_Update(void)
             pp_snd_listeners_init();
             post_sound_command(9);
             pp_music_start_selected(1);
-            if (!((gstate << 10) & 0x80000000u))
+            if (!(gstate & 0x200000u))
                 pp_music_start_selected(0);
             pp_race_go_start();
             pp_player_mode_set(-1, 0);
@@ -215,7 +215,7 @@ void pp_RaceStateMachine_Update(void)
                 u32 o = gstate;
                 u32 st = (u32)MENU_STATE;
 
-                if (((o << 9) & 0x80000000u) && st == 8) {
+                if ((o & 0x400000u) && st == 8) {
                     exit_kind = EXIT_CONTROL_BYTE;
                 } else {
                     no_hud = (s8)(st == 7);

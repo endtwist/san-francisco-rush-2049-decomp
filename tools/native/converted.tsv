@@ -220,7 +220,6 @@ find_best_gear	physics/find_best_gear.c	0x800E313C	B5	types.h	PASS	19 cases
 impact_point_record	physics/impact_point_record.c	0x800DED78	B5	types.h	PASS	12 cases
 init_collision	physics/init_collision.c	0x800D0810	B5	types.h	PASS	23 cases
 player_xform_table_clear	physics/player_xform_table_clear.c	0x800B90F8	B5	types.h	PASS	3 cases
-road_node_section_find	physics/road_node_section_find.c	0x800B9A0C	B5	types.h	PASS	2268 cases
 segment_midpoint_store	physics/segment_midpoint_store.c	0x800AF844	B5	types.h	PASS	95 cases
 skid_quad_init	physics/skid_quad_init.c	0x800AF8C0	B5	types.h	NOCASES	no call in the 22 sessions
 split_views_setup_2p_narrow	physics/split_views_setup_2p_narrow.c	0x800A6BE4	B5	types.h	PASS	2 cases
@@ -1120,7 +1119,7 @@ tex_anim_init	camera/tex_anim_init.c	0x800BDAA8	r4-U5-pointers-render-physics-tr
 trk_surface_probe	camera/trk_surface_probe.c	0x800C4200	r4-U5-pointers-render-physics-track	types.h	PASS	102 cases
 car_skids_update	physics/car_skids_update.c	0x800AFD5C	r4-U5-pointers-render-physics-track	types.h	PASS	154 cases
 car_wheel_fx_spawn	physics/car_wheel_fx_spawn.c	0x8008E408	r4-U5-pointers-render-physics-track	types.h	PASS	3979 cases
-skid_segment_update	physics/skid_segment_update.c	0x800AFB38	r4-U5-pointers-render-physics-track	types.h	PASS	664 cases
+skid_segment_start	physics/skid_segment_update.c	0x800AFB38	r4-U5-pointers-render-physics-track	types.h	PASS	664 cases
 surface_push_apply	physics/surface_push_apply.c	0x800E1F80	r4-U5-pointers-render-physics-track	types.h	PASS	12369 cases
 car_anim_slot_init	render/car_anim_slot_init.c	0x800B08FC	r4-U5-pointers-render-physics-track	types.h	NOTRUN	rest6 L01 (function-pointer members): changed, not run until the test pass
 trk_road_tube	track/trk_road_tube.c	0x800AD128	r4-U5-pointers-render-physics-track	types.h	PASS	1277 cases

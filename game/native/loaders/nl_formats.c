@@ -142,7 +142,7 @@ static int place_load(NlRes *r, const u8 *f, size_t size, const char **err)
     NEED(size >= 8, "placement: shorter than its header");
     eo = nl_be32(f);
     cnt = nl_be32(f + 4);
-    NEED(!(eo & 0x80000000u) && cnt <= 16 && (u64)eo + 12ull * cnt <= size, "placement: chunk table outside the file");
+    NEED(!(eo & (1u << 31)) && cnt <= 16 && (u64)eo + 12ull * cnt <= size, "placement: chunk table outside the file");
     s->nchunks = (int)cnt;
     s->chunks = (NlChunk *)nl_alloc(sizeof(NlChunk) * (cnt ? cnt : 1));
     nl_typed_mark(r, 0, 8);

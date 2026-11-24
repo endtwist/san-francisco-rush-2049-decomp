@@ -2098,7 +2098,7 @@ def emit_header(M):
                                                         (', heap allocation of %d bytes' % st.heap_size) if st.heap_size else ''))
         A('struct %s {' % st.name)
         for m in st.members:
-            A('    ' + cdecl(m) + '  /* N64 +0x%X */' % m.off)
+            A('    ' + cdecl(m))
         A('};')
         A('')
     for r in M.live_roots:

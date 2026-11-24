@@ -7,40 +7,40 @@
 #include "pp_rt.h"
 
 typedef struct CellU16 {
-    u16 f_0;  /* N64 +0x0 */
+    u16 f_0;
 } CellU16;
 typedef struct ForceCurve {
-    f32 f_0;  /* N64 +0x0 */
-    f32 f_4;  /* N64 +0x4 */
-    f32 f_8;  /* N64 +0x8 */
-    f32 f_12;  /* N64 +0xC */
-    f32 f_16;  /* N64 +0x10 */
-    f32 f_20;  /* N64 +0x14 */
-    f32 f_24;  /* N64 +0x18 */
-    f32 f_28;  /* N64 +0x1C */
-    f32 f_32;  /* N64 +0x20 */
+    f32 f_0;
+    f32 f_4;
+    f32 f_8;
+    f32 f_12;
+    f32 f_16;
+    f32 f_20;
+    f32 f_24;
+    f32 f_28;
+    f32 f_32;
 } ForceCurve;
 typedef struct HandleTable {
-    u32 f_0;  /* N64 +0x0 */
-    u32 f_4;  /* N64 +0x4 */
-    u32 f_8;  /* N64 +0x8 */
+    u32 f_0;
+    u32 f_4;
+    u32 f_8;
 } HandleTable;
 typedef struct HeapHandle {
-    u32 f_0;  /* N64 +0x0 */
+    u32 f_0;
 } HeapHandle;
 typedef struct List {
-    u8 f_0;  /* N64 +0x0 */
-    u8 f_1;  /* N64 +0x1 */
+    u8 f_0;
+    u8 f_1;
     u8 gap_2[2];
-    s32 f_4;  /* N64 +0x4 */
-    u32 f_8;  /* N64 +0x8 */
-    u32 f_12;  /* N64 +0xC */
+    s32 f_4;
+    u32 f_8;
+    u32 f_12;
 } List;
 typedef struct ph_PolyCell ph_PolyCell;   /* incomplete: record PolyCell */
 typedef struct Vec3 {
-    f32 f_0;  /* N64 +0x0 */
-    f32 f_4;  /* N64 +0x4 */
-    f32 f_8;  /* N64 +0x8 */
+    f32 f_0;
+    f32 f_4;
+    f32 f_8;
 } Vec3;
 
 #endif

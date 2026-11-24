@@ -85,14 +85,11 @@ SHIM_DEPS := $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(GC)/physics/pa_flag_reset.
 # and its hand_<key>_register() is called by pp_hand_install() through hand_discovered.c (same order as
 # HAND_KEYS); <subsystem>/<key>_adapters.mk (optional) adds the hand-port sources the adapters need:
 # HAND_SRCS += $(GC)/<dir>/<file>.c. A new lane: add it to HAND_ADAPTERS and to hand_discovered.c.
-HAND_ADAPTERS := $(GC)/audio/audio_adapters.c \
-                 $(GC)/frontend/fe10_adapters.c \
-                 $(GC)/frontend/playthru_adapters.c $(GC)/render/render_adapters.c
+HAND_ADAPTERS := $(GC)/audio/audio_adapters.c $(GC)/render/render_adapters.c
 HAND_KEYS     := $(patsubst %_adapters.c,%,$(notdir $(HAND_ADAPTERS)))
 HAND_DISC     := $(ROOT)/hand_discovered.c
 HAND_SRCS := $(GC)/race/race.c $(GC)/race/sim_step.c
-include $(GC)/crash/crash.mk $(GC)/frontend/fe10_adapters.mk \
-        $(GC)/frontend/playthru_adapters.mk \
+include $(GC)/crash/crash.mk $(GC)/frontend/fe10.mk $(GC)/frontend/playthru.mk \
         $(GC)/render/render_adapters.mk
 # the race sources the production library builds with the host flags (they had their adapter files' .mk lists; the race, battle, load and
 # frame code is called directly now)

@@ -23,7 +23,7 @@
 #include "native/nat_view.h"
 
 #define SCENERY_TRACKS 19                   /* the tracks that have a mask table */
-#define SCENERY_NODE_HIDDEN 0x80000000u     /* flag word of a node: not drawn by the scenery mask */
+#define SCENERY_NODE_HIDDEN (1u << 31)     /* flag word of a node: not drawn by the scenery mask */
 #define SCENERY_ROW_WORDS 4                 /* a mask row: 128 bits */
 
 s32 trk_scenery_cull(s32 vp, const f32 *pos, s32 force_all);

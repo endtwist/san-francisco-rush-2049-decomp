@@ -26,7 +26,7 @@ static void seqContinue_local(u32 identifier)
 {
     s32 index = seq_find(identifier);
     if (index >= 0) {
-        if ((identifier & 0x80000000u) == 0) {
+        if ((identifier & (1u << 31)) == 0) {
             seq_contexts[index].activeFC0 = 1;
         } else {
             seq_contexts[index].request.flags = (u8)(seq_contexts[index].request.flags & ~8);

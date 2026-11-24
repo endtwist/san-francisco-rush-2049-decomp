@@ -47,6 +47,8 @@ def lib_sources():
     the hand-adapter lanes and the hand-port sources their .mk files add (HAND_SRCS), the runtime and shim sources of the production
     library, and the native-state sources of runtime/Makefile (NATIVE_LIB_DEPS)"""
     s = set()
+    mf = open(os.path.join(G, 'runtime', 'Makefile')).read()
+    INCLUDED_MK = {m for line in re.findall(r'^include\s+((?:[^\n\\]|\\\n)+)', mf, re.M) for m in re.findall(r'\$\(GC\)/([\w/.-]+\.mk)', line)}
     def add(rel):
         rel = rel.strip().replace('$(GC)/', '').replace('$(ROOT)/', 'runtime/').replace('$(GC)', '')
         if rel.endswith('.c'): s.add('game/' + rel)
@@ -56,12 +58,11 @@ def lib_sources():
             if m: s.add('game/' + m.group(1))
     for dp, dn, fn in os.walk(G):
         for f in fn:
-            if f.endswith('_adapters.mk'):
+            if f.endswith('.mk') and os.path.relpath(os.path.join(dp, f), G) in INCLUDED_MK:      # the source lists runtime/Makefile includes (HAND_SRCS)
                 for tok in re.findall(r'\$\(GC\)/([\w/.-]+\.c)', open(os.path.join(dp, f)).read()):
                     s.add('game/' + tok)
             if f.endswith('_adapters.c') and os.sep + 'test' not in dp:
                 s.add(os.path.relpath(os.path.join(dp, f), ROOT))
-    mf = open(os.path.join(G, 'runtime', 'Makefile')).read()
     for tok in re.findall(r'\$\(GC\)/([\w/.-]+\.c)', mf.split('NATIVE_LIB_DEPS :=')[1].split('\n')[0]):
         s.add('game/' + tok)
     for rel in ('pp_registry.c', 'registry_prod.c', 'hand_adapters.c', 'hand_discovered.c', 'pp_fallback_stub.c', 'shims/pp_shim_fallback.c', 'shims/shims.c'):
