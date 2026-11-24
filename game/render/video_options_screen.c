@@ -140,7 +140,7 @@ void pp_video_options_screen(void)
     if (gstate & BTN_PAD_FOLLOW) {
         PadState *pad = &NAT_AT(pads, menu_player);
 
-        if (!pad->connected != video_options.controller_flag) {
+        if ((!pad->connected) != video_options.controller_flag) {
             video_options.controller_flag = (s8)!pad->connected;
             pp_video_options_title_box_set();
         }

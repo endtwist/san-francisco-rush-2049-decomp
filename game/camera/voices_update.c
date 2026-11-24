@@ -118,7 +118,7 @@ static void request_run(VoiceReq *req)
         return;
     switch (req->kind) {
     case REQ_START:
-        if (snd_voices_total > 0 && pp_snd_voice_start(voice, req->value, req->stream) != 0) {
+        if (snd_voices_total > 0 && pp_snd_voice_start((VoiceSlotView *)voice, req->value, req->stream) != 0) {
             snd_voices_total = snd_voices_total - 1;
             request_release(req);
         } else {
