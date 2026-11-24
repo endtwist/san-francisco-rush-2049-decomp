@@ -355,24 +355,22 @@
   "via": "native-diffcheck"
  },
  "controls_map_apply": {
-  "cases": 772,
-  "code_lines": 20,
+  "cases": 27,
+  "code_lines": 19,
   "equivalent": 0,
-  "executed_lines": 20,
-  "killed": 6,
+  "executed_lines": 13,
+  "killed": 3,
   "log": [
-   "' != ' -> ' == ' line 45: killed",
-   "' < ' -> ' <= ' line 38: killed",
-   "' == ' -> ' != ' line 47: killed",
-   "' < ' -> ' <= ' line 50: killed",
-   "' != ' -> ' == ' line 43: killed",
-   "' != ' -> ' == ' line 43: killed"
+   "' < ' -> ' <= ' line 45: killed",
+   "' != ' -> ' == ' line 38: SURVIVED",
+   "' < ' -> ' <= ' line 33: killed",
+   "' != ' -> ' == ' line 38: killed"
   ],
-  "mutants": 6,
-  "sites_executed": 6,
+  "mutants": 4,
+  "sites_executed": 4,
   "sites_total": 6,
   "src": "game/input/controls_map_apply.c",
-  "src_sha": "72763c88f79000a98906635d1eada99192e90e7fc954839145387df771ab2260",
+  "src_sha": "99dfd6c9b52199cfa249da696247143e3ffd5ad9e9ee8d2bf88adba3ba9bffab",
   "via": "native-diffcheck"
  },
  "ctrl_map_entry_valid": {
