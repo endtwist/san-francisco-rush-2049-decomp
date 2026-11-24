@@ -1372,6 +1372,28 @@ def part_of(name, adir=None):
     return None
 
 
+def expand_skip(spec):
+    """--skip: hashes, or skip files (tools/native/skips_allowed/*.tsv, a path or a glob): one row per case with the columns function, address, hash,
+    case_dir, field, legal_range, case_value, evidence; a row without all eight columns filled in is refused."""
+    out = []
+    for item in [x.strip() for x in spec.split(',') if x.strip()]:
+        if not (os.sep in item or '*' in item or item.endswith('.tsv')):
+            out.append(item)
+            continue
+        files = sorted(glob.glob(item))
+        if not files:
+            die('--skip %s: no such skip file' % item)
+        for f in files:
+            for n, line in enumerate(open(f), 1):
+                cols = line.rstrip('\n').split('\t')
+                if n == 1 and cols[0] == 'function':
+                    continue
+                if len(cols) != 8 or not all(c.strip() for c in cols):
+                    die('%s:%d: a skip row needs function, address, hash, case_dir, field, legal_range, case_value, evidence' % (f, n))
+                out.append(cols[2])
+    return ','.join(out)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('targets', nargs='+')
@@ -1388,7 +1410,8 @@ def main():
     ap.add_argument('--perturb', type=int, default=0); ap.add_argument('--ref-tree'); ap.add_argument('--ref-rev')
     ap.add_argument('--recorded-only', action='store_true'); ap.add_argument('--skip', default=''); ap.add_argument('--archive-dir')
     a = ap.parse_args()
-    a.extra += os.environ.get('DC_EXTRA', '').split()       # files every build of this run links (the shim objects the registry table names)
+    a.skip = expand_skip(a.skip)
+    a.extra += os.environ.get('DC_EXTRA', '').split()      # files every build of this run links (the shim objects the registry table names)
     a.cases = os.path.abspath(a.cases)
     tree = tree_path(a.tree)
     idx = Index(tree)
