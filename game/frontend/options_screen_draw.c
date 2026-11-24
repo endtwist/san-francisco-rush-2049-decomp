@@ -15,6 +15,7 @@
 #include "render/rdl_text.h"
 #include "frontend/text_native.h"
 void pp_options_hud_list_draw(void);
+void screen_fade_set(f32 amount);
 
 void pp_text_shadow_set(u32 first, u32 second);
 
@@ -61,7 +62,7 @@ s32 pp_options_screen_draw(u32 state)
         y = y + pp_text_line_height();
         visible++;
     }
-    (screen_fade_set)(-1.0f);
+    screen_fade_set(-1.0f);
     pp_text_shadow_set(text_defaults.menu_shadow_a, text_defaults.menu_shadow_b);
     pp_text_depth_set(-1.0f);
     return 1;
