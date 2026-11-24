@@ -48,6 +48,41 @@ static inline void dc_texture_banks_prepare(void)
     }
 }
 
+/* The directory entry a blit's info points at, as a host NlTexture decoded from the words of the case: the entries of the banks are made by
+ * dc_texture_banks_prepare, any other entry (a bank whose table words the recorded call did not touch) is made here, one 0x24-byte record at its address. */
+static inline NlTexture *dc_texture_entry(u32 n64)
+{
+    NlTexture *host = (NlTexture *)nat_map_host(n64);
+    u32 k, w;
+
+    if (!nat_is_token(host))
+        return host;
+    host = (NlTexture *)calloc(1, sizeof *host);
+    for (k = 0; k < 16; k++)
+        host->name[k] = (char)nt_rd8(n64 + k);
+    host->width = nt_rd16(n64 + 0x10);
+    host->height = nt_rd16(n64 + 0x12);
+    host->siz = nt_rd8(n64 + 0x14);
+    host->fmt = nt_rd8(n64 + 0x15);
+    host->palette = (s16)nt_rd16(n64 + 0x16);
+    w = nt_rd32(n64 + 0x18);
+    host->image = w != 0 ? (u8 *)nat_map_host(w) : NULL;
+    host->flags = nt_rd32(n64 + 0x1C);
+    host->spare = nt_rd32(n64 + 0x20);
+    nat_foreign_add(n64, DC_TEXTURE_ENTRY_N64, host, (u32)sizeof *host, DC_TEXTURE_ENTRY_N64, (u32)sizeof *host, "dc texture entry");
+    return host;
+}
+
+/* the info of every blit of the pool that names a directory entry becomes the host entry */
+static inline void dc_blit_pool_infos_view(void)
+{
+    unsigned i;
+
+    for (i = 0; i < sizeof blits / sizeof blits[0]; i++)
+        if (blits[i].info != NULL && blits[i].info != NAT_PTR_NONE && nat_is_token(blits[i].info))
+            blits[i].info = (BlitTexture *)dc_texture_entry(nat_map_n64(blits[i].info));
+}
+
 /* A blit's name is the address of a string of the ROM data; the model keeps that data as words of the host's order where it has members over it, so the
  * bytes a C string read sees there are in the wrong order. The name becomes a byte view of the same N64 address (nat_bytes_view: the bytes as the game reads
  * them, mapped back to the address on export). */
