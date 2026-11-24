@@ -62,6 +62,19 @@ int nat_res_decode(int res_id, int method, unsigned char *dst, size_t cap)
     return nat_inflate_decompress(store[res_id].bytes, store[res_id].size, dst, cap);
 }
 
+int nat_res_decoded_size(int res_id, int method)
+{
+    const GcResEntry *e;
+    long n;
+
+    if (!gc_res_is_open() || res_id < 0 || res_id >= (int)(sizeof res_rom_addr / sizeof res_rom_addr[0]) || method == 0) return 0;
+    e = gc_res_find((u32)res_rom_addr[res_id], "deflate");
+    if (!e) e = gc_res_find((u32)res_rom_addr[res_id], "lzss");
+    if (!e) e = gc_res_find((u32)res_rom_addr[res_id], "raw");
+    n = e ? gc_res_file_size(e) : -1;
+    return n > 0 ? (int)n : 0;
+}
+
 int nat_res_fill(int res_id, int method, unsigned char *dst, size_t cap)
 {
     if (res_id >= 0 && res_id < NAT_RES_STORE_MAX && store[res_id].bytes == NULL && dst != NULL && nat_is_attached()) {
