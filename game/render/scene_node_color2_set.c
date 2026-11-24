@@ -9,8 +9,6 @@
 #include "native/types.h"
 #include "native/nat_bounds.h"
 
-void pp_scene_node_color2_set(s16 node_index, const s32 *src);
-
 void pp_scene_node_color2_set(s16 node_index, const s32 *src)
 {
     NAT_AT(models, node_index).texture1 = (u32)*src;

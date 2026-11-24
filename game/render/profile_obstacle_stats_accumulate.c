@@ -19,8 +19,6 @@
 
 void pp_profile_stats_commit(ProfileRef *handle, u8 mode);
 
-void pp_profile_obstacle_stats_accumulate(void);
-
 static void stat_load(ObstacleStat *s, const u8 *b)
 {
     s->checksum = pb_get32(b);

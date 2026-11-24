@@ -20,8 +20,6 @@
 #include "native/nat_gbi.h"
 #include "native/loaders/nl_objs.h"
 
-
-void render_display_list(GfxCmd **gp, const NlTexture *tex, const DlRect *rect, const DlRect *clip, const NlPalette *palettes);
 s32 pp_tex_dim_log2(s32 arg0);
 void tex_tlut_load(GfxCmd **gfxp, const NlPalette *palette);
 
@@ -260,7 +258,6 @@ void render_display_list(GfxCmd **gp, const NlTexture *tex, const DlRect *rect, 
             }
         }
     }
-
 
     if (clip != NULL) {
         gfx--;

@@ -16,8 +16,6 @@
 #define DRAW_FLIP_T 8u          /* mirror vertically */
 #define DRAW_DOUBLE_HEIGHT 0x8000u
 
-void pp_draw_tex_rect(s32 x, s32 y, s32 right, s32 bottom, s32 s, s32 t);
-
 /* texture rectangle (0xE4) with its two follow-up words (0xE1: s, t as 10.5 fixed point, 0xF1: the s and t steps) */
 static void tex_rect_emit(s32 x, s32 y, s32 right, s32 bottom, s32 s, s32 t_fixed, s32 dsdx, s32 dtdy)
 {

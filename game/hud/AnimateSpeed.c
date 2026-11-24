@@ -14,8 +14,6 @@
 #include "frontend/text_native.h"
 s32 pp_font_char_width(u16 id);
 
-s32 pp_AnimateSpeed(s32 arg0);
-
 s32 pp_AnimateSpeed(s32 arg0)
 {
     u8 buf[4];                                     /* 2-byte string: char, NUL */

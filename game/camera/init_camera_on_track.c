@@ -20,8 +20,6 @@ void fix_camera_in_space(s16 mode, const CarData *object, const f32 *carpos, con
 s32 pp_pos_pull_toward_target_if_blocked(f32 *pos, const f32 *target);
 s16 path_point_next(s16 point, s16 path);
 
-void init_camera_on_track(const CarData *object, const RoadPointV *points, s32 npoints, const Position16V *table, s32 ntable);
-
 /* A fixed camera point ahead of the car along its path (a table record of the track within 200 units, else a
  * random height above the path point) */
 void init_camera_on_track(const CarData *object, const RoadPointV *points, s32 npoints, const Position16V *table, s32 ntable)

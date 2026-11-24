@@ -15,8 +15,6 @@ void sync_maxpath_to_checkpoint(void);
 
 #define OVERLAY_BASE 0x8038A400u   /* the overlay region: loaded and released as one heap block */
 
-void pp_display_enable(s32 on);
-
 static void overlay_release(void)
 {
     nat_heap_lock_take();

@@ -11,7 +11,6 @@
 #include "native/nat_bounds.h"
 
 void cam_view_follow(const CarData *object, const f32 *carpos, const f32 *matrix, const f32 *res);
-void fix_camera_in_space(s16 mode, const CarData *object, const f32 *carpos, const f32 *matrix);
 
 /* Mode 0 and 1 fix the camera of the view at `carpos` (mode 1 keeps the distance rule below), any other mode
  * points it from there at the car at `carpos`. */

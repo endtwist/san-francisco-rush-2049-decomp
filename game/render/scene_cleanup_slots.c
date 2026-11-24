@@ -10,8 +10,6 @@
 s32 pp_res_slot_find(s32 arg0, s8 arg1);
 void pp_slot_deactivate(s32 index);
 
-void pp_scene_cleanup_slots(void);
-
 void pp_scene_cleanup_slots(void)
 {
     {

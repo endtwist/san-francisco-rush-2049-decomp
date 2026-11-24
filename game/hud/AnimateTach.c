@@ -17,8 +17,6 @@ void pp_RenameBlit(Blit *blit, const u8 *name, s32 preserve);
 #define TEXT_TACH_2P 0x00 /* offsets in hud_text of the rev meter texture names for two players and for three or more */
 #define TEXT_TACH_3P 0x10
 
-s32 pp_AnimateTach(Blit *blt);
-
 s32 pp_AnimateTach(Blit *blt)
 {
     s32 slot;

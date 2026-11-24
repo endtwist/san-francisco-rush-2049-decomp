@@ -8,8 +8,6 @@
 #include "native/types.h"
 void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
 
-void scene_node_release_one(s16 index);
-
 void scene_node_release_one(s16 index)
 {
     scene_node_free(index, 0, 0);

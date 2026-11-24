@@ -10,7 +10,6 @@
 #include "native/types.h"
 #include "native/gu_types.h"
 
-void pp_gfx_lookat_build(GuLookAt *l, f32 xEye, f32 yEye, f32 zEye, f32 xAt, f32 yAt, f32 zAt, f32 xUp, f32 yUp, f32 zUp);
 static f32 pp_inv_sqrt_clamped(f32 value);
 
 /* a direction component as the signed 1.7 fixed point byte of a light */

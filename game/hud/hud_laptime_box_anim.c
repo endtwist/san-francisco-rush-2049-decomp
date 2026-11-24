@@ -19,8 +19,6 @@
 #include "hud/blit_native.h"
 s32 pp_font_char_width(u16 id);
 
-s32 pp_hud_laptime_box_anim(Blit *blit);
-
 s32 pp_hud_laptime_box_anim(Blit *blit)
 {
     s32 player = (s32)blit->anim_id;

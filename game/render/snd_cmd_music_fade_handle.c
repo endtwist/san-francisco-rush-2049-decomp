@@ -11,7 +11,6 @@
 #include "native/types.h"
 #include "native/nat_voice.h"
 
-void pp_snd_cmd_music_fade_handle(s32 value);
 void pp_voice_request_post(VoiceReq *req);
 
 void pp_snd_cmd_music_fade_handle(s32 value)

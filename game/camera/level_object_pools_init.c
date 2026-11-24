@@ -20,7 +20,6 @@
 
 void camera_list_clear(void);
 u32 pp_heap_alloc(Heap *heap, u32 size);
-void pp_level_object_pools_init(s32 arg0);
 
 #define LEVEL_OBJECTS 130
 #define LEVEL_OBJECT_SIZE 112      /* the game's record size, the value the header stores */

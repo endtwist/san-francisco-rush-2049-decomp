@@ -17,8 +17,6 @@ void scene_node_pose_set(s16 node, const f32 *pos, const f32 *mat);
 void scene_node_hide(s32 node, s32 mode, u32 views);
 void car_vis_flag_clear(s16 car, s16 which);
 
-void pp_car_trail_slot_init(s16 slot, s16 idx);
-
 #define TRAIL_FIRST 16   /* the trail slots follow the 16 slots before them in the table */
 /* the texture ids of the trail objects are entries 224 + 4 * parameter + idx of the texframes table; the model holds that stretch of the table
  * as texframes[218 ...]; the first trail entry is 224 */

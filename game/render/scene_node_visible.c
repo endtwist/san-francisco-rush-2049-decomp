@@ -10,8 +10,6 @@
 #include "scene_native.h"
 s32 scene_chain_visible(const ModelRec *node, s32 view);
 
-s32 scene_node_visible(const ModelRec *node, s32 view);
-
 /* 1 if the node is not hidden in `view`, else whether a node of its child chain is not. */
 s32 scene_node_visible(const ModelRec *node, s32 view)
 {

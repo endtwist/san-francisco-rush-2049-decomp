@@ -10,8 +10,6 @@
 void scene_node_show(s32 node, s32 mode, u32 views);
 void scene_node_hide(s32 node, s32 mode, u32 views);
 
-s32 pp_visual_show_set(s32 flag, const s16 *object);
-
 /* The visual record is a sub-record of a CarSlot / CarData that the model holds only as members; the one member the function reads
  * is its scene-node handle, so it takes the pointer to that handle (as visual_part_show_set does). */
 s32 pp_visual_show_set(s32 flag, const s16 *object)

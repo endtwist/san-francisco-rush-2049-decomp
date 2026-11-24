@@ -14,8 +14,6 @@
 #include "native/loaders/nl_objs.h"
 #include "poly_native.h"
 
-void poly_record_set(s32 record, s32 count, const Vec3 *positions, u16 parameter, const u32 *color, u16 flags, s32 indexed);
-
 /* The texture coordinate (s, t) of corner `corner` (0 to 3; the mirrored order 4 to 7 is 1, 0, 3, 2) of a texture of `width` x `height` texels, in
  * 10.5 fixed point: the far edge (size << 6, less a half texel) or the near one (size << 5, less a half texel, or 0 when flipped). */
 static void texture_corner(const NlTexture *texture, s32 corner, s16 *s, s16 *t)

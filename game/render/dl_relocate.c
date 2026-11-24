@@ -16,7 +16,6 @@
 #include "dl_bytes.h"
 #include "native/nat.h"
 
-void dl_relocate(u8 *dl, s32 base, s32 seg, s32 flag, u32 mask);
 void dl_vtx_records_mark_at(u32 vtx, s32 flag);
 
 /* The address word of a command after relocation: `base` added to the low 24 bits; the segment nibble is kept (seg < 0) or replaced by seg. */

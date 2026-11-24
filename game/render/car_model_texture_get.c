@@ -9,8 +9,6 @@
 #include "native/types.h"
 #include "native/nat_bounds.h"
 
-u16 car_model_texture_get(s16 car, u8 part);
-
 u16 car_model_texture_get(s16 car, u8 part)
 {
     if (part == 13)

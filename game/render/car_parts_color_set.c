@@ -9,8 +9,6 @@
 #include "native/types.h"
 #include "scene_native.h"
 
-void car_parts_color_set(s16 idx, const u32 *color);
-
 /* Stores the colour word *color in the scene nodes of the six parts of car `idx`: their ids are the low halves of six words of the car's player
  * record (car_part_slots[idx]). The colour is read once per node, as the original does (a node's colour word could be it). */
 void car_parts_color_set(s16 idx, const u32 *color)

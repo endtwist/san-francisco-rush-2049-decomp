@@ -17,8 +17,6 @@ typedef struct SceneInstance {
     f32 pos[3];
 } SceneInstance;
 
-s32 pp_scene_mtx_instance(s32 idx, const SceneInstance *src, GuMtx *out, f32 w, s32 absolute);
-
 /* the two words of one matrix entry pair: integer halves in w[row], fraction halves in w[row + 8] */
 static void mtx_put(GuMtx *o, s32 word, s32 a, s32 b)
 {

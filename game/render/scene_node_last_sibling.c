@@ -9,8 +9,6 @@
 #include "native/types.h"
 #include "scene_native.h"
 
-s16 scene_node_last_sibling(s16 node);
-
 s16 scene_node_last_sibling(s16 node)
 {
     s16 last;

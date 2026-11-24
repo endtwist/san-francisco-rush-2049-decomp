@@ -8,8 +8,6 @@
 #include "native/types.h"
 #include "native/nat_bounds.h"
 
-void scene_node_fields_1a_1c_set(s32 index, s32 halfword, NodeLights *light);
-
 void scene_node_fields_1a_1c_set(s32 index, s32 halfword, NodeLights *light)
 {
     ModelRec *node = &NAT_AT(models, index);

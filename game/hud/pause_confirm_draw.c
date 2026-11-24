@@ -13,8 +13,6 @@
 #include "frontend/text_native.h"
 #include "hud/blit_native.h"
 
-s32 pp_pause_confirm_draw(Blit *blt);
-
 /* draws the string centred on x */
 static void draw_centred(s32 x, s32 y, const u8 *str)
 {

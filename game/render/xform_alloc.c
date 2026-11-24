@@ -10,8 +10,6 @@
 #include "native/types.h"
 #include "native/nat_idx.h"
 
-Xform *pp_xform_alloc(void);
-
 /* the identity matrix the transform starts with (the ROM's c_identity: 1 0 0 / 0 1 0 / 0 0 1) */
 static const f32 identity_matrix[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };
 

@@ -31,7 +31,6 @@ void car_matrix_frame_scale(const CarData *car, const f32 *vel, const f32 *mat);
 void interpolate(const f32 *a, const f32 *b, s16 n, f32 lo, f32 hi, f32 t, f32 *out);
 f32 pp_vec3_length(const f32 *v);
 void pp_vector_copy_scale(const f32 *src, f32 *dst);
-void View3Cam(const CarData *car, const f32 *vel);
 
 /* Poses the car's scene node at `vel` (the view's position vector) and places the chase camera of the view `car->view_slot`
  * behind the car: the follow distance and lift are smoothed by the two timers, the offset direction and the up direction are blended

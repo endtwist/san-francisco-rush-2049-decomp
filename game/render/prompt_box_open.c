@@ -12,7 +12,6 @@
 #include "native/types.h"
 #include "native/nat_bounds.h"
 
-void prompt_box_open(s32 player, s32 mode, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
 s8 in_any_enable_get(s32 port);
 s8 in_stick_dpad_get(s32 port);
 void pp_player_state_set(s32 player, s32 value);

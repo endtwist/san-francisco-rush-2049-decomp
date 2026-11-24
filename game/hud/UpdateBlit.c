@@ -15,8 +15,6 @@ void blit_slot_data_set(s32 slot, s32 state, s32 color, u16 mode);            /*
 void blit_slot_flip_flag_set(s32 slot, s32 flip);                             /* input/blit_slot_flip_flag_set.c */
 void blit_slot_callback_flag_set(s32 slot, s32 enable);                       /* input/blit_slot_callback_flag_set.c */
 
-void pp_UpdateBlit(Blit *spr);
-
 /* Sets the model, texture (or draw function), image and the four halfwords of the draw slot of a blit, then its crop,
  * state, colour and mode, the flip flag and the callback flag (set when the name is NAT_PTR_NONE: the slot calls the blit's draw function). */
 void pp_UpdateBlit(Blit *spr)

@@ -16,8 +16,6 @@
 #define G_SETFILLCOLOR 0xF7u
 #define G_FILLRECT 0xF6u
 
-void gfx_fill_screen(u16 color);
-
 /* The physical address of a frame buffer word as the display list carries it: a kernel segment address (0x80000000 .. 0xBFFFFFFF) loses its top
  * three bits; any other address would need the TLB, which the game does not use (the library function answers -1). */
 static u32 physical_address(u32 virtual_address)

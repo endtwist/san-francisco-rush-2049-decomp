@@ -10,8 +10,6 @@
 #include "scene_native.h"
 s16 scene_node_last_sibling(s16 node);
 
-void scene_node_link(s16 node, s16 parent);
-
 void scene_node_link(s16 node, s16 parent)
 {
     if (parent < 0) {

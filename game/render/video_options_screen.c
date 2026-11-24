@@ -26,7 +26,6 @@
 #define OFFSET_LIMIT 32
 #define ROWS 4
 
-void pp_video_options_screen(void);
 s32 pp_viDeadlinePassed(void);
 void pp_video_options_exit(void);
 void pp_pause_panel_setup(s32 kind);

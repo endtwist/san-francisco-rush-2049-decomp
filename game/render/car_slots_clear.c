@@ -8,8 +8,6 @@
 #include "native/types.h"
 #include "car_native.h"
 
-void car_slots_clear(s32 car);
-
 /* Empties the 21 scene-node slots of car `car`: no callback, no scene node. */
 void car_slots_clear(s32 car)
 {

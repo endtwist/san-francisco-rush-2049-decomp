@@ -9,8 +9,6 @@
 #include "native/types.h"
 #include "native/nat_bounds.h"
 
-void scene_node_color_set(s16 index, const u32 *color);
-
 void scene_node_color_set(s16 index, const u32 *color)
 {
     NAT_AT(models, index).v3C = *color;

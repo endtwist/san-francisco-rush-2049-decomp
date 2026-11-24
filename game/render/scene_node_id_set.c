@@ -8,8 +8,6 @@
 #include "native/types.h"
 #include "native/nat_bounds.h"
 
-void scene_node_id_set(s16 index, u16 value);
-
 void scene_node_id_set(s16 index, u16 value)
 {
     NAT_AT(models, index).id = value;

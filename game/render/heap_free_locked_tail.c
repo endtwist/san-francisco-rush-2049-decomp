@@ -11,7 +11,6 @@
 #include "native/nat_host.h"
 
 void heap_free(void *payload, s32 tag);
-void heap_free_locked_tail(void *payload);
 
 /* Frees the block that holds `payload` (tag 0) while holding the heap lock: take the lock, heap_free (which poisons the block and
  * merges it with free neighbours), give the lock back. */

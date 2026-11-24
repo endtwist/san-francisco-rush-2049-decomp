@@ -27,7 +27,6 @@ void steady_move_cam(s16 mode, CarData *car, f32 *pos, const f32 *uvs, const Pro
 void View3Cam(const CarData *car, const f32 *vel);
 void cam_path_follow(s16 update, const CarData *object, const f32 *position, const f32 *matrix);
 s32 pp_pos_pull_toward_target_if_blocked(f32 *pos, const f32 *target);
-void setcamview(CarData *e, const ProfileOwner *owner);
 
 /* the eye leaves the call as the sum of the call's result and the eye (operand order: result first) */
 static void eye_add(View *cam, const f32 *v)

@@ -18,9 +18,6 @@
 void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);   /* math/mat3_mul_vec3.c */
 s32 race_car_tracked(s32 slot);                                 /* race/race_car_tracked.c */
 
-static s32 pp_Hidden(Blit *blt, s32 hide);
-s32 pp_AnimateTraffic(Blit *blt);
-
 #define CAR_N64_SIZE 2056u        /* the N64 record of a car */
 #define CAR_IN_GAME_OFFSET 0x7C8u
 

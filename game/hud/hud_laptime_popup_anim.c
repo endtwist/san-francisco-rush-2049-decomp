@@ -13,8 +13,6 @@
 #include "frontend/text_native.h"
 s32 pp_font_char_width(u16 id);
 
-s32 pp_hud_laptime_popup_anim(Blit *blit);
-
 s32 pp_hud_laptime_popup_anim(Blit *blit)
 {
     u8 digits[9];

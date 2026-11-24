@@ -19,7 +19,6 @@
 typedef s32 (*DlCommandFn)(u8 *command);
 
 s32 dl_tri_winding_flip(u8 *command);
-void display_list_traverse(u8 *dl, u32 match, u32 replace, s32 flags, DlCommandFn cb);
 
 /* Walks a display list (a byte command buffer, big-endian words) to its end command (0xDF000000), following the lists it points to: the address
  * words of 0xDE (call / branch) and 0xE1 + 0x04 commands are N64 address words and are resolved through the address map. flags: 1 follow a 0xE1

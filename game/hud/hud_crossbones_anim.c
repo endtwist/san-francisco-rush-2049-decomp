@@ -12,8 +12,6 @@
 #include "native/nat_bounds.h"
 #include "hud/blit_native.h"
 
-s32 pp_hud_crossbones_anim(Blit *blit);
-
 s32 pp_hud_crossbones_anim(Blit *blit)
 {
     u32 player = blit->anim_id;

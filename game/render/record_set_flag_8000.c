@@ -14,8 +14,6 @@ typedef struct FlagRecord {
     u16 flags;
 } FlagRecord;
 
-void pp_record_set_flag_8000(FlagRecord *rec);
-
 void pp_record_set_flag_8000(FlagRecord *rec)
 {
     rec->flags = (u16)(rec->flags | 32768);

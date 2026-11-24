@@ -25,8 +25,6 @@ void pp_snd_volume_set(s32 h, f32 opacity);
 void pp_snd_free(s32 h);
 void crash_effect_spawn(s32 slot_w, u32 type, s32 alt, const f32 *vec);
 
-void pp_car_visuals_update(CarSlot *v, s16 op);
-
 void scene_node_pose_set(s16 node, const f32 *pos, const f32 *mat);
 void mat3_copy(const f32 *src, f32 *dst);
 void mat3_rotate_x(f32 angle, f32 (*uv)[3]);

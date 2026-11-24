@@ -11,7 +11,6 @@
 #include "native/types.h"
 #include "scene_native.h"
 
-void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
 s16 scene_node_find_parent(s16 node);
 s16 scene_node_find_prev(s16 node);
 

@@ -12,7 +12,6 @@
 #include "native/types.h"
 #include "native/nat_bounds.h"
 
-void pp_visual_objects_update(s32 action);
 s32 pak_note_flush_locked(PakNoteHandle *h, s32 mode);
 
 void pp_visual_objects_update(s32 action)

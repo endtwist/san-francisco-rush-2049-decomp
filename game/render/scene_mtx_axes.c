@@ -11,8 +11,6 @@
 #include "native/types.h"
 #include "scene_native.h"
 
-s32 scene_mtx_axes(s32 view, const f32 (*axes)[4], const f32 *pos, u32 *out, f32 w, s32 absolute);
-
 /* Builds the RDP fixed-point matrix (integer halves in out[0..7], fraction halves in out[8..15]) of an object with the given axes (the
  * upper 3x3 of a 4x4 f32 matrix) at `pos`, relative to the view unless `absolute`. 0 (nothing written) when the position is not
  * inside (-2048, 2048) on every axis, else 1. */

@@ -9,7 +9,6 @@
 #include "native/types.h"
 #include "hud/blit_native.h"
 
-void pp_RenameBlit(Blit *blit, const u8 *name, s32 preserve);
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);   /* MBOX_FindTexture_Err.c */
 
 void pp_RenameBlit(Blit *blit, const u8 *name, s32 preserve)

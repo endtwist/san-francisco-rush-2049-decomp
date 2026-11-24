@@ -11,9 +11,6 @@
 #include "dl_bytes.h"
 #include "thunk_words.h"
 
-void dl_vtx_records_mark(u8 *vtx, s32 flag);
-void dl_vtx_records_mark_at(u32 vtx, s32 flag);
-
 /* Marks the 16-byte vertex records of a display list's vertex block, from the first one to the one whose bit 15 (+6) is clear: sets bit 14
  * (marked) and, when `flag`, replaces the s16 at +8 by (size << 5) - old for records that carry a size (the low 9 bits of +6). */
 void dl_vtx_records_mark(u8 *vtx, s32 flag)

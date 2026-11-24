@@ -27,8 +27,6 @@ void euler_to_matrix(f32 (*matrix)[3], const f32 *angle);
 void mat3_scale(const f32 (*src)[3], f32 (*dst)[3], f32 scale);
 s32 pp_rand(void);
 
-void pp_anim_state_update(CarSlot *v, s16 op);
-
 static f32 tire_suspension(const Car *m, s32 tire)
 {
     switch (nat_index(tire, 4, __LINE__)) {

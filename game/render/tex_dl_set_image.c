@@ -10,9 +10,6 @@
 #include "native/types.h"
 #include "native/nat_thunk.h"
 
-void tex_dl_set_image(GfxCmd *dl, u32 value);
-void tex_dl_set_image_at(u32 addr, u32 value);
-
 void tex_dl_set_image(GfxCmd *dl, u32 value)
 {
     /* every other opcode is skipped (the original lists the classes it skips, none of which contains 0xFD or 0xDF) */

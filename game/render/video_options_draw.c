@@ -33,8 +33,6 @@ static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
 #define ROWS 4                      /* buttons; row i + 4 is the right copy of row i */
 #define ALL_VIEWS 15
 
-void video_options_draw(void);
-
 void video_options_draw(void)
 {
     f32 sel_y = 0.0f;

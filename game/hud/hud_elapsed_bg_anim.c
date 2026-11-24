@@ -14,8 +14,6 @@
 #include "hud/blit_native.h"
 s32 pp_font_char_width(u16 id);
 
-s32 pp_hud_elapsed_bg_anim(Blit *blit);
-
 s32 pp_hud_elapsed_bg_anim(Blit *blit)
 {
     s32 disabled;

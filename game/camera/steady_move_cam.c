@@ -22,7 +22,6 @@ u8 pp_profile_view_get(const ProfileOwner *owner);
 void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);
 void vec3_mul_mat3(const f32 *vec, f32 *out, const f32 *mat);
 void interpolate(const f32 *a, const f32 *b, s16 n, f32 lo, f32 hi, f32 t, f32 *out);
-void steady_move_cam(s16 mode, CarData *car, f32 *pos, const f32 *uvs, const ProfileOwner *owner);
 
 /* update_rear_camera (a private copy of the camera files): the rear offset `camoff` of the car's view: at rest (speed below 100) the fixed
  * offset (0, AB, -ab) in the car's frame, above it the velocity mirrored and rescaled, blended between the two for speeds under 100; it also sets

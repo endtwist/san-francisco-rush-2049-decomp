@@ -11,8 +11,6 @@
 #include "native/nat_bounds.h"
 void pp_ui_prim_depth_set(u16 depth);
 
-void screen_dim_curve_set(f32 value);
-
 /* Sets the screen dimming from a piecewise-linear curve (x, y points of screen_dim_curve, the last point has x >= 32000): `value` is mapped
  * through the curve, stored as the dim depth and, when positive, turns on text.flags bit 0x10 and sets the primitive depth. */
 void screen_dim_curve_set(f32 value)

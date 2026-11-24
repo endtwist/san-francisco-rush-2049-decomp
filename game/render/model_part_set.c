@@ -12,8 +12,6 @@
 #include "native/nat_bounds.h"
 #include "native/loaders/nl_objs.h"
 
-s32 model_part_set(u16 id, s16 part, u16 value);
-
 /* Sets the value of part `part` of model record `id` and marks it changed (flag 0x8000), returning 1; 0 when `part` is past the record's part
  * count (nlevels). A part is a level of the model (its texture word `tex` is the value, `flags` the changed flag). With part < 0 every level of the
  * record gets the value, and the changed flag is set `nlevels` times on the entry the negative index names: for -1 that is the flags halfword of

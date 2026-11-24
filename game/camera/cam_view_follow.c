@@ -14,7 +14,6 @@
 
 void car_matrix_frame_scale(const CarData *car, const f32 *vel, const f32 *mat);
 void LookInDir(const f32 *dir, f32 (*m)[3]);
-void cam_view_follow(const CarData *object, const f32 *carpos, const f32 *matrix, const f32 *res);
 
 /* The camera of the view `object->view_slot` follows the car at `carpos`; `res` is an offset of the target. */
 void cam_view_follow(const CarData *object, const f32 *carpos, const f32 *matrix, const f32 *res)

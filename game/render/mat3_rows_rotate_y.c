@@ -9,8 +9,6 @@
 #include "native/types.h"
 #include "native/nat_host.h"
 
-void mat3_rows_rotate_y(f32 angle, f32 (*rows)[3]);
-
 /* Rotates the three row vectors of a 3x3 matrix about the y axis (x and z components). Angles within 0.001 of zero change nothing. */
 void mat3_rows_rotate_y(f32 angle, f32 (*rows)[3])
 {

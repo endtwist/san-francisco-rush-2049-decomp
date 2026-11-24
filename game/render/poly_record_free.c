@@ -9,8 +9,6 @@
 #include "native/types.h"
 #include "poly_native.h"
 
-void poly_record_free(s32 record);
-
 /* Frees polygon record `record` (vertex count 0). When it was the last record in use, the pool's count drops past it and past the free records
  * below it. (The ROM reads the record below record 0 when the count reaches 0; the count ends the walk there, so that read decides nothing.)
  * The ROM compares the record's end with the pool's end as 32-bit addresses (base + n * 88), so a count that differs from record + 1 only in the

@@ -20,7 +20,6 @@
 void pp_snd_set_mono(u8 value);
 s32 pp_snd_voice_start(VoiceSlotView *voice, f32 volume, f32 pan);
 
-void pp_voices_update(void);
 s32 pp_sndFXKeyOff(u32 identifier);
 s32 pp_snd_fx_volume(u32 identifier, u8 value);
 u32 pp_sndFXCheck(u32 value);

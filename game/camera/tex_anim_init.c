@@ -17,7 +17,6 @@
 #include "native/types.h"
 #include "render/thunk_words.h"
 
-void pp_tex_anim_init(void);
 void *pp_res_palette_find(const char *name, u16 *out, s8 lo, s8 hi);
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
 u32 tex_dl_image_get(const u8 *dl);     /* render/tex_dl_image_get.c */

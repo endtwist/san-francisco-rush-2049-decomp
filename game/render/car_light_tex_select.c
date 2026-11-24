@@ -10,8 +10,6 @@
 #include "native/types.h"
 #include "car_native.h"
 
-void car_light_tex_select(const CarSlot *slot, s16 flag);
-
 /* Copies one of the three light texture tables into the light object of the car `slot` belongs to (slot->index): the off tables when `flag` is
  * 0 or the car's light bit (0x1000) is clear or its 0x10 bit is set, the on tables otherwise; tracks 3 and 5 take the second table of the pair. */
 void car_light_tex_select(const CarSlot *slot, s16 flag)

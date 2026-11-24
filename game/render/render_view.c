@@ -25,8 +25,6 @@
 #include "native/nat_render_glue.h"
 #include "poly_native.h"
 
-
-void render_view(s32 view, const View *eye);
 s32 trk_scenery_cull(s32 vp, const f32 *pos, s32 force_all);
 s32 scene_walk(GfxCmd **gp, const ModelRec *parent, ModelRec *node, s32 view, s32 count, s32 more_in, s32 flags6, const NlPalette *pal);
 void render_display_list(GfxCmd **gp, const NlTexture *tex, const DlRect *rect, const DlRect *clip, const NlPalette *palettes);

@@ -8,7 +8,6 @@
  */
 #include "native/types.h"
 
-void car_effect_pools_init(void);
 Xform *pp_xform_alloc(void);   /* render/xform_alloc.c */
 
 void car_effect_pools_init(void)

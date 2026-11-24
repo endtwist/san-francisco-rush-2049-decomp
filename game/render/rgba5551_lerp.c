@@ -11,8 +11,6 @@
  */
 #include "pp_rt.h"
 
-u32 pp_rgba5551_lerp(s32 ratio, u32 left, u32 right);
-
 u32 pp_rgba5551_lerp(s32 ratio, u32 left, u32 right)
 {
     {

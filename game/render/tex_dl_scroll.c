@@ -14,9 +14,6 @@
 #include "dl_bytes.h"
 #include "thunk_words.h"
 
-void tex_dl_scroll(u8 *commands, s32 x, s32 y, s32 right, s32 bottom);
-void tex_dl_scroll_at(u32 commands, s32 x, s32 y, s32 right, s32 bottom);
-
 /* Sets the scroll position of a texture display list: every 0xF2 (set tile size) command up to the end of the list (0xDF) gets x and y as its
  * upper-left corner (12-bit fields of the first word) and right and bottom as its lower-right (second word); a negative value leaves that field.
  * A second tile of a smaller size gets the position scaled down to match the first. */

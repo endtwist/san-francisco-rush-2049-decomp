@@ -12,7 +12,6 @@
 #include "native/types.h"
 s32 pp_font_char_width(u16 id);
 
-static s8 text_gap_get(void);
 s16 text_wrap_line_count(s16 width, const u8 *text);
 
 static s8 text_gap_get(void)

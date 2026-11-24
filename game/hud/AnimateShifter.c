@@ -12,8 +12,6 @@
 #include "native/nat_str.h"
 #include "frontend/text_native.h"
 
-s32 pp_AnimateShifter(s32 arg0);
-
 s32 pp_AnimateShifter(s32 arg0)
 {
     u8 letter[8];

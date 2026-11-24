@@ -16,9 +16,6 @@
 #define MAP_MIN_Z (map_min_z)
 #define MAP_TEXTURE_SIZE (hud_word_table[5].second)
 
-static s32 pp_Hidden(Blit *blt, s32 hide);
-s32 pp_AnimateDot(Blit *blt);
-
 static s32 pp_Hidden(Blit *blt, s32 hide)
 {
     if (hide != blt->hide) {

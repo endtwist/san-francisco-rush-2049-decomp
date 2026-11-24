@@ -10,8 +10,6 @@
 #include "scene_native.h"
 s16 scene_parent_find(s16 child);
 
-void scene_node_world_pos(f32 *out, s32 node);
-
 /* Component k (x, y, z) of the translation of a node's object record (the Xform its object pointer names; the owner's layout decides where the state
  * keeps each component, see xform_pos). */
 static f32 node_position(s32 node, u32 k)

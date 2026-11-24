@@ -12,8 +12,6 @@
 #include "native/nat_view.h"
 void vec3_mul_mat3(const f32 *vec, f32 *out, const f32 *mat);
 
-void view_screen_point_unproject(s32 view, const s16 *screen, const View *cam, f32 depth, f32 *out);
-
 /* The view descriptor members (view_projections; the names are the model's): invx is the x scale,
  * invy the y scale, w and h the projection factors, nearz and farz the screen centre. */
 void view_screen_point_unproject(s32 view, const s16 *screen, const View *cam, f32 depth, f32 *out)

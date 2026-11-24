@@ -13,8 +13,6 @@
 #include "native/types.h"
 #include "scene_native.h"
 
-void scene_node_hide(s32 node, s32 mode, u32 views);
-
 /* Hides a node. mode 0: the whole-node bit (flags bit 31). 1: the per-view bits (views << 8) of this node. 2: those bits on this node
  * and, for its child chain, on every node below (mode 3). 3: the bits on this node and its later siblings, recursing into each child chain. */
 void scene_node_hide(s32 node, s32 mode, u32 views)

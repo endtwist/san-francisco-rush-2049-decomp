@@ -13,7 +13,6 @@
 
 void battle_icons(void);   /* battle/src/battle_hud2.c: the battle icon drawing of the battle overlay */
 s32 pp_hud_coin_icons_draw(s32 arg0);
-void pp_hud_icons_task(void);
 
 void pp_hud_icons_task(void)
 {

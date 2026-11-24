@@ -11,13 +11,9 @@
 #include "native/types.h"
 #include "native/nat_thunk.h"
 
-
 Blit *pp_NewBlit(const u8 *name, s32 x, s32 y);
 void pp_UpdateBlit(Blit *spr);
 void RemoveBlit(Blit *blit);
-
-
-Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits);
 
 /* runs the callback of a blit once: its result is 0 when the blit is to be removed */
 int blit_anim_run(Blit *blit)

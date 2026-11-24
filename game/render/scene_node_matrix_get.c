@@ -8,8 +8,6 @@
 #include "native/types.h"
 #include "native/nat_bounds.h"
 
-Xform *scene_node_matrix_get(s16 index);
-
 /* The node's transform: models.obj. */
 Xform *scene_node_matrix_get(s16 index)
 {

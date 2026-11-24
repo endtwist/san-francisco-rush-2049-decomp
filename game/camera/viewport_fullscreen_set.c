@@ -8,7 +8,6 @@
  */
 #include "native/types.h"
 
-void viewport_fullscreen_set(void);
 void view_setup(s32 index, Vp16 *first, Rect16 *bounds, f32 horizontal, f32 vertical, f32 width, f32 height, f32 near_plane, f32 far_plane);
 
 void viewport_fullscreen_set(void)

@@ -13,7 +13,6 @@
 #include "native/profile_types.h"
 
 void steady_move_cam(s16 mode, CarData *car, f32 *pos, const f32 *uvs, const ProfileOwner *owner);
-void init_steady_move_cam(CarData *car);
 
 /* The start point is 80 ahead of the car along the third matrix row and 20 along the first, raised by 5. */
 void init_steady_move_cam(CarData *car)

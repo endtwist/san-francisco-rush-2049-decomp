@@ -10,8 +10,6 @@
 #include "native/nat_idx.h"
 #include "native/types.h"
 
-s32 ZOID_AddBlit(s16 model, NlTexture *tex, void *pal, s16 x, s32 y, s32 w, s32 h);
-
 s32 ZOID_AddBlit(s16 model, NlTexture *tex, void *pal, s16 x, s32 y, s32 w, s32 h)
 {
     s32 count = ui_sprite_list.sprite_count;

@@ -17,7 +17,6 @@ void cam_view_follow(const CarData *object, const f32 *carpos, const f32 *matrix
 void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);
 void vec3_mul_mat3(const f32 *vec, f32 *out, const f32 *mat);
 void interpolate(const f32 *a, const f32 *b, s16 n, f32 lo, f32 hi, f32 t, f32 *out);
-void UpdateCarObj(const CarData *car, const f32 *vel, const f32 *mat, const f32 *carpos);
 
 /* Poses the car's scene node (`vel` is its position vector, `mat` its orientation) and points the view's camera at the car
  * at `carpos` from the rear offset (mirrored for camera mode 10).

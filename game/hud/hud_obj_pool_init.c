@@ -8,8 +8,6 @@
  */
 #include "native/types.h"
 
-void hud_obj_pool_init(void);
-
 void hud_obj_pool_init(void)
 {
     s32 i;

@@ -14,7 +14,6 @@
 
 void mat3_copy(const f32 *src, f32 *dst);
 void scene_node_pose_set(s16 node, const f32 *pos, const f32 *mat);
-void car_matrix_frame_scale(const CarData *car, const f32 *vel, const f32 *mat);
 
 void car_matrix_frame_scale(const CarData *car, const f32 *vel, const f32 *mat)
 {

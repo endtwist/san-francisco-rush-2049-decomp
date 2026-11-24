@@ -10,8 +10,6 @@
 #include "native/types.h"
 #include "car_native.h"
 
-void car_part_slots_init(s16 idx);
-
 /* Sets up the five part slots (slots 1 to 5 of the car's table) unless bit 3 of the game state is set: the callback of each, state -1, the car,
  * and the scene-node id of the part from the car's player record. */
 void car_part_slots_init(s16 idx)

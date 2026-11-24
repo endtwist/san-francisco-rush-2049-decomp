@@ -10,8 +10,6 @@
 #include "native/types.h"
 #include "scene_native.h"
 
-s32 scene_chain_visible(const ModelRec *node, s32 view);
-
 /* 1 if any node of the chain starting at `node` (its child chains recursively, its later siblings in a loop) is not hidden in `view`. */
 s32 scene_chain_visible(const ModelRec *node, s32 view)
 {

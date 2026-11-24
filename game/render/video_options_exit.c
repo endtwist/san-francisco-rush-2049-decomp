@@ -10,7 +10,6 @@
  */
 #include "native/types.h"
 
-void pp_video_options_exit(void);
 void pp_visual_objects_update(s32 action);
 void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
 void pp_ui_boxes_release_all(s32 all);

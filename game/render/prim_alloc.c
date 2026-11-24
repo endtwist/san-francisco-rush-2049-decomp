@@ -11,7 +11,6 @@
 #include "native/ptr_placeholders.h"
 #include "poly_native.h"
 
-s32 prim_alloc(s32 active, const Vec3 *vertices, u16 parameter, const u32 *color, u16 flags, s32 indexed);
 void poly_record_set(s32 record, s32 count, const Vec3 *positions, u16 parameter, const u32 *color, u16 flags, s32 indexed);
 
 /* Takes the first free record of the pool (a record with a vertex count of 0 below the pool's count, else the one at the count), grows the pool

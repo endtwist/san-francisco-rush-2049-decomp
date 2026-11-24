@@ -11,8 +11,6 @@
 #include "native/types.h"
 #include "dl_bytes.h"
 
-u32 tex_dl_image_get(const u8 *dl);
-
 /* The image address word of a texture display list: the word of its first 0xFD (set texture image) command. The ROM returns the opcode 0xDF
  * itself when the list ends before one (the register still holds it). Every other command, whatever its opcode, is skipped. */
 u32 tex_dl_image_get(const u8 *dl)

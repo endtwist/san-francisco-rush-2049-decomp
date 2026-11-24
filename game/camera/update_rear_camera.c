@@ -14,7 +14,6 @@
 /* V_A4[1] and V_A4[2] are two consecutive words of the car record */
 _Static_assert(offsetof(CarData, V) + sizeof(f32) == 168, "CarData.V_A4 is not at +164");
 
-void update_rear_camera(const CarData *car, f32 ab, f32 AB, f32 *camoff);
 void vec3_mul_mat3(const f32 *vec, f32 *out, const f32 *mat);
 void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);
 void interpolate(const f32 *a, const f32 *b, s16 n, f32 lo, f32 hi, f32 t, f32 *out);

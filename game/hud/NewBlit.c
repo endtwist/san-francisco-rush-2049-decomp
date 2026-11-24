@@ -11,8 +11,6 @@
 #include "native/nat_bounds.h"
 #include "hud/blit_native.h"
 
-Blit *pp_NewBlit(const u8 *name, s32 x, s32 y);
-
 Blit *pp_NewBlit(const u8 *name, s32 x, s32 y)
 {
     Blit *object;

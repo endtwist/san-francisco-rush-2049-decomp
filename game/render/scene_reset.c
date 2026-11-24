@@ -10,8 +10,6 @@
 #include "native/types.h"
 void viewport_fullscreen_set(void);
 
-void pp_scene_reset(void);
-
 void pp_scene_reset(void)
 {
     scene_node_count = 0;

@@ -13,8 +13,6 @@
 #include "native/nat_bounds.h"
 #include "hud/blit_native.h"
 
-s32 pp_hud_odometer_anim(Blit *blt);
-
 s32 pp_hud_odometer_anim(Blit *blt)
 {
     s32 slot;

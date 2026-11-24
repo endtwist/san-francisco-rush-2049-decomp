@@ -9,8 +9,6 @@
  */
 #include "native/types.h"
 
-s32 dl_tri_winding_flip(u8 *command);
-
 /* Swaps the two low bytes of the first word of a triangle command (opcode 5), and of both words of opcodes 6 and 7, in place. Returns the command
  * length in words (always 2). */
 s32 dl_tri_winding_flip(u8 *command)

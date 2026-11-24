@@ -18,8 +18,6 @@
 _Static_assert(offsetof(Car, tire_uv_35) - offsetof(Car, tire_uv_0) == 35 * sizeof(f32), "Car.tire_uv is not 36 consecutive floats");
 _Static_assert(offsetof(Car, TIREFORCE_3_z) - offsetof(Car, TIREFORCE_0_x) == 11 * sizeof(f32), "Car.TIREFORCE is not 12 consecutive floats");
 
-void tire_force_calc(Car *m, const f32 *tirev, const f32 *tireuvs, s32 tire_index, f32 torque, f32 *forcevec, f32 suscomp, f32 otsuscomp,
-                     f32 springrate, f32 arspringrate, f32 cdamping, f32 rdamping, s32 poortract);
 void tire_friction_circle(Car *m, const f32 *tirev, f32 normalforce, f32 torque, s32 tire_index, f32 *sfp, f32 *trp);
 void vec3_mul_mat3(const f32 *vec, f32 *out, const f32 *mat);
 

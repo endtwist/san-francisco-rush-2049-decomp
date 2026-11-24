@@ -11,8 +11,6 @@
 #include "native/nat.h"
 #include "native/loaders/nl_objs.h"
 
-
-void InitBlit(Blit *blit);
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);   /* MBOX_FindTexture_Err.c */
 
 /* the placeholder image of an empty blit: the record blit_empty_image */

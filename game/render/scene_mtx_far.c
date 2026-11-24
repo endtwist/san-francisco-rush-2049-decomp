@@ -11,8 +11,6 @@
 #include "native/types.h"
 #include "scene_native.h"
 
-void scene_mtx_far(s32 view, const f32 (*obj)[3], u32 *m, f32 scale, s32 absolute);
-
 /* Builds the RDP fixed-point matrix (16 words: integer halves in m[0..7], fraction halves in m[8..15]) of a far object: the translation
  * is taken relative to the view's position unless `absolute`, and a vector longer than 1600 is brought back to 1600 (the rotation
  * rows are scaled down by the same factor). obj is a 4x3 f32 record: three rotation rows, then the translation. */

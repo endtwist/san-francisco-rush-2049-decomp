@@ -9,8 +9,6 @@
 #include "native/types.h"
 #include "native/nat_bounds.h"
 
-void pp_scene_node_tex_set(s16 node_index, NlTexture *tex, s32 word);
-
 void pp_scene_node_tex_set(s16 node_index, NlTexture *tex, s32 word)
 {
     ModelRec *node = &NAT_AT(models, node_index);

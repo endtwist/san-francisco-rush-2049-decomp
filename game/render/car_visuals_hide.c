@@ -13,7 +13,6 @@
 #include "car_native.h"
 
 void scene_node_hide(s32 node, s32 mode, u32 views);
-void car_visuals_hide(s16 car);
 
 /* Hides the scene objects of car `car` when it has a pose node: the player's main object, then each of the 21 slots, through its callback
  * (called with the slot and op 0) or, with no callback, by hiding its node and dropping the handle. */

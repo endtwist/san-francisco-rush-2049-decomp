@@ -17,8 +17,6 @@
 
 void pp_text_printf(s32 x, s32 y, const u8 *fmt, const RdlArg *args);
 
-s32 pp_hud_lap_counter_anim(s32 arg0);
-
 /* the anchor of each player's lap counter, by the number of players (row players - 1, pair `player`) */
 static const s32 lap_xy[4][4][2] = {
     { { 280, 34 }, { 0, 0 }, { 0, 0 }, { 0, 0 } },

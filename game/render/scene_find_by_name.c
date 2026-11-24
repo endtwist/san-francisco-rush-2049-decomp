@@ -11,8 +11,6 @@
 #include "native/loaders/nl_objs.h"
 #include "scene_native.h"
 
-s16 scene_find_by_name(const char *name);
-
 /* The first 20 bytes of a model record as the resource holds them (big-endian words): the name of 13 to 16 characters runs on into the format word,
  * and the comparison goes on into the radius when a name has no end there (a name of 20 or more characters is not met). */
 static void model_head_bytes(const NlModel *m, char out[21])

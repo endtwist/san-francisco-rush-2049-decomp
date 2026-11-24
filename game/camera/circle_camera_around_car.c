@@ -12,7 +12,6 @@
 #include "native/nat_host.h"
 
 void cam_view_follow(const CarData *object, const f32 *carpos, const f32 *matrix, const f32 *res);
-void circle_camera_around_car(const CarData *object, const f32 *carpos, const f32 *matrix);
 
 /* The finish camera of a car circles it once every 6 seconds (on the race clock, or on the clock of
  * the moment the car finished once its controller byte is 2). */

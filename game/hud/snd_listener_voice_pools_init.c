@@ -20,8 +20,6 @@
 u32 pp_heap_alloc(Heap *heap, u32 size);
 void pp_heap_block_use_count_adjust(void *payload, s32 decrement);
 
-void pp_snd_listener_voice_pools_init(s32 numA, s32 numB, f32 arg2, f32 arg3, s32 arg4);
-
 NAT_LIST_CHECK(snd_listener_free_list_t, head, tail);
 
 #define LIST_INIT(l) do { (l).indirect = 0; (l).doubly = 1; (l).head = 0; (l).tail = 0; (l).count = 0; } while (0)

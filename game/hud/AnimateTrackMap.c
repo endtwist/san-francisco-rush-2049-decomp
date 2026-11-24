@@ -18,8 +18,6 @@
 #define ROUTE_PTS_N 816
 #define TEXT_TRACKMAP_FOUR 0xA4 /* offset in hud_text of the track map texture name for four players */
 
-s32 pp_AnimateTrackMap(Blit *blt, u8 *texels, const RoadPointV *route_pts);
-
 /* a texel byte of the window: a bound on the buffer the size of the map names */
 static u8 *texel(u8 *tex, s32 size, s32 index)
 {

@@ -12,8 +12,6 @@
 #include "scene_native.h"
 void scene_node_link(s16 node, s16 parent);   /* scene_node_link.c */
 
-s32 scene_node_create(s32 id, Xform *object, s16 parent, s32 flags);
-
 /* `object` is the transform the node follows (the Xform embedded in the owner: a pool transform, a particle, an object, a menu row). Returns the node index. */
 s32 scene_node_create(s32 id, Xform *object, s16 parent, s32 flags)
 {

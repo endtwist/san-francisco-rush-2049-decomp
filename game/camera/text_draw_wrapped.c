@@ -20,8 +20,6 @@ s32 pp_font_char_width(u16 id);
 s32 pp_text_width(const u8 *str, s16 maxlen);        /* frontend/text_width.c */
 void pp_text_draw_string(const u8 *str, s16 len);    /* frontend/text_draw_string.c */
 
-void pp_text_draw_wrapped(s16 x, s16 y, s16 width, s16 height, s16 page, s16 skip_lines, u8 *str);
-
 void pp_text_draw_wrapped(s16 x, s16 y, s16 width, s16 height, s16 page, s16 skip_lines, u8 *str)
 {
     s16 line_height = (s16)pp_text_line_height();

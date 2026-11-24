@@ -9,8 +9,6 @@
 #include "native/types.h"
 #include "scene_native.h"
 
-s16 scene_node_find_parent(s16 node);
-
 s16 scene_node_find_parent(s16 node)
 {
     s32 i;

@@ -10,8 +10,6 @@
 #include "native/types.h"
 #include "scene_native.h"
 
-void model_bbox_vertices(const f32 *min, const f32 *max, s16 node);
-
 /* Appends the eight corners of the box min..max (x, y, z each) to the bounding-box vertex pool, coordinates times 16 as s16 (corner k takes the
  * maximum for x when bit 2 of k is set, for y with bit 1, for z with bit 0), marks `node` with the first slot (slot << 3 | 7 in its second flag
  * word) and moves the pool's slot counter on by 8, raising its high-water mark. */

@@ -9,8 +9,6 @@
 #include "native/types.h"
 #include "scene_native.h"
 
-s16 scene_parent_find(s16 child);
-
 /* The node that has `child` anywhere in its child chain (its first child or a later sibling of it), else -1. */
 s16 scene_parent_find(s16 child)
 {

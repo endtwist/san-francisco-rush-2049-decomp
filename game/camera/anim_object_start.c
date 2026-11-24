@@ -22,7 +22,6 @@ void movcoll_translate(s32 id, const f32 *off);
 void movcoll_rotate(s32 tag, const f32 *origin, const f32 (*m1)[3], const f32 (*m2)[3]);
 EffectNode *effect_node_alloc(void);
 void pp_anim_path_reset(s32 idx, AnimObj *cam);
-void anim_object_start(AnimObj *cam);
 
 void anim_object_start(AnimObj *cam)
 {

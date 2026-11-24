@@ -9,8 +9,6 @@
  */
 #include "pp_rt.h"
 
-s32 pp_tex_dim_log2(s32 arg0);
-
 s32 pp_tex_dim_log2(s32 arg0)
 {
     {

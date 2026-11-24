@@ -19,7 +19,6 @@
 #include "native/types.h"
 #include "scene_native.h"
 
-void pp_car_draw_cb(CarSlot *ent, s16 alive);
 void scene_node_hide(s32 node, s32 mode, u32 views);
 void scene_node_show(s32 node, s32 mode, u32 views);
 void pp_car_exhaust_flames_update(s16 idx, s32 hidden);

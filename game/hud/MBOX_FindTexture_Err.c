@@ -17,8 +17,6 @@
 #include "native/nat_search.h"
 s8 pp_res_slot_loaded_get(s32 arg0);
 
-void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
-
 /* The text the string compare sees at a directory entry: the 16 bytes of NlTexture.name, and when the name has no end inside them the bytes that follow
  * (width, height, size, format and palette halfword, in the big-endian order of the entry), up to the image pointer; the compare ends at the first
  * zero byte on either side. */

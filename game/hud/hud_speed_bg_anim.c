@@ -16,8 +16,6 @@ s32 pp_text_font_set(s32 selection);
 
 #define APPLY(o) pp_UpdateBlit(o)
 
-s32 pp_hud_speed_bg_anim(Blit *obj);
-
 s32 pp_hud_speed_bg_anim(Blit *obj)
 {
     u32 w = obj->anim_id;                      /* the player slot in the low nibble, the mode in the high nibble */

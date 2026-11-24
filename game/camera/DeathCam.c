@@ -18,7 +18,6 @@ void LookInDir(const f32 *dir, f32 (*m)[3]);
 void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);
 void vec3_mul_mat3(const f32 *vec, f32 *out, const f32 *mat);
 void interpolate(const f32 *a, const f32 *b, s16 n, f32 lo, f32 hi, f32 t, f32 *out);
-void DeathCam(const CarData *car, const f32 *pos, const f32 *uvs);
 
 /* The view's camera eye steps to the rear offset of the car; the car's scene node is posed at `pos` with `uvs`.
  * `car` is the view's car record: view_slot, render_state (the camera mode), vel and matrix. */

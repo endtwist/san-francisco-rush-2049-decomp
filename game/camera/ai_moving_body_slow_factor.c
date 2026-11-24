@@ -10,7 +10,6 @@
 #include "native/types.h"
 #include "physics/movcoll_native.h"
 
-void ai_moving_body_slow_factor(const Car *car, f32 *out);
 void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);
 
 /* the reckoned orientation of a car is nine consecutive floats (Car.reckon_UV_00 .. reckon_UV_22) */

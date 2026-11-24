@@ -29,8 +29,6 @@ void pp_text_printf(s32 x, s32 y, const u8 *fmt, const RdlArg *args);
 #define LAP_FMT_SHADOW 0xAC /* offset in hud_text of the format of the shadow pass of the lap count */
 #define LAP_FMT_FACE 0xB0   /* offset in hud_text of the format of the face pass */
 
-s32 pp_AnimateFlag(Blit *blt);
-
 /* a hidden flag changes the blit's hide byte once, and the HUD is told */
 static void hide_set(Blit *blt, s32 hide)
 {

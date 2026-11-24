@@ -16,7 +16,6 @@
 #include "native/nat_bounds.h"
 #include "native/nat_idx.h"
 
-
 void scene_node_free(s16 index, s32 free_children, s32 free_siblings);   /* render/scene_node_free.c */
 void scene_node_hide(s32 node, s32 mode, u32 views);                     /* render/scene_node_hide.c */
 void scene_node_show(s32 node, s32 mode, u32 views);                     /* render/scene_node_show.c */
@@ -36,13 +35,6 @@ _Static_assert(WHEEL_POS_AT(3, dr_tirepos_1_x) && WHEEL_POS_AT(4, dr_tirepos_1_y
                WHEEL_POS_AT(9, dr_tirepos_3_x) && WHEEL_POS_AT(10, dr_tirepos_3_y) && WHEEL_POS_AT(11, dr_tirepos_3_z),
                "the wheel positions are not twelve consecutive floats");
 _Static_assert(offsetof(Car, sviscode_3) == offsetof(Car, sviscode) + 6, "the wheel codes are not four consecutive u16");
-
-static s32 pp_rand(void);
-static f32 pp_rand_float_max(f32 max);
-static void pp_resource_set_frame(s16 index, u16 frame);
-static s32 puff_handle(const EffectEntity *puff);
-static void puff_remove(EffectEntity *puff);
-void pp_car_effect_entities_update(void);
 
 static s32 pp_rand(void)
 {

@@ -24,8 +24,6 @@
 
 f32 pp_vec3_normalize(f32 *v);   /* math/vec3_normalize.c */
 
-const CollPoly *trk_surface_probe_poly(f32 pos[3], f32 out[3], f32 mat[9]);
-
 /* one lookup at the current position: the polygon (and the hit point in out, the road matrix in mat), or NULL */
 static const CollPoly *probe_once(const f32 pos[3], f32 out[3], f32 mat[9])
 {

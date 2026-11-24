@@ -9,8 +9,6 @@
 #include "native/types.h"
 void pp_ui_fade_apply(u16 arg0);
 
-void screen_fade_set(f32 amount);
-
 /* Sets the screen fade amount (0..255). Outside [0, 255) the fade is off (text.flags bit 0x20 cleared); inside it is on and the fade is applied. */
 void screen_fade_set(f32 amount)
 {

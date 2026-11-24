@@ -32,7 +32,6 @@ void pp_text_depth_set(f32 value);
 void mat3_rotate_y(f32 angle, f32 (*uv)[3]);
 void mat3_scale(const f32 (*src)[3], f32 (*dst)[3], f32 scale);
 
-s32 pp_hud_coin_icons_draw(s32 arg0);
 s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
 
 #define TEXT_FMT_COIN_COUNT 0x90        /* offset in hud_text of the coin count format */

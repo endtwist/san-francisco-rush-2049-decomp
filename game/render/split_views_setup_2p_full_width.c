@@ -12,7 +12,6 @@
 #include "native/types.h"
 #include "native/nat_bounds.h"
 
-s32 split_views_setup_2p_full_width(s32 count);
 void view_setup(s32 index, Vp16 *first, Rect16 *bounds, f32 horizontal, f32 vertical, f32 width, f32 height, f32 near_plane, f32 far_plane);
 
 /* the ROM reads car 6's nav_seg_len for the field of view, one record past the last car: the float of fov_and_search_clock */

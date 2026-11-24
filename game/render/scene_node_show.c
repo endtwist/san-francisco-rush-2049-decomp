@@ -13,8 +13,6 @@
 #include "native/types.h"
 #include "scene_native.h"
 
-void scene_node_show(s32 node, s32 mode, u32 views);
-
 /* The inverse of scene_node_hide: clears the whole-node bit and the per-view bits (views << 8). mode 0: this node. 1: this node and the
  * child chain below it (mode 2). 2: this node and its later siblings, recursing into each child chain. (The ROM tests mode 0 twice:
  * the second test, which would keep bit 31 and set the view bits, can never be reached.) */

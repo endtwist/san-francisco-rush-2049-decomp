@@ -60,8 +60,6 @@ typedef struct ObjectView {
 
 #define STATIC_FRAMES static_flipbook_frames   /* the static frame table the first six tracks use (the animation records hold its address) */
 
-void tex_anim_update(void);
-
 /* Rotates, swaps and recolours the palette entries of the track's palette animations whose delay has run out, then steps the object animations
  * (frame index, and the object's commands or image). */
 void tex_anim_update(void)

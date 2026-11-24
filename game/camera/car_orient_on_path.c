@@ -22,8 +22,6 @@ void pp_matrix_heading(const f32 *m, f32 *out);
 void mat3_rot02(f32 sine, f32 cosine, f32 (*m)[3]);
 f32 asin_acos_kernel(f32 x, s32 flag);
 
-void car_orient_on_path(s32 mode, s32 idx, s32 path, f32 (*m)[3], const RoadPointV *route_pts, const RoadPointV *route_set, const RoadView *road);
-
 /* The orientation of a car on a point of a path; path < 0 reads the route block, mode 0 the route set
  * `path`, any other mode the road descriptor `path` */
 void car_orient_on_path(s32 mode, s32 idx, s32 path, f32 (*m)[3], const RoadPointV *route_pts, const RoadPointV *route_set, const RoadView *road)

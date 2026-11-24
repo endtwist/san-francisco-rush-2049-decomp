@@ -12,7 +12,6 @@
 #include "frontend/text_native.h"
 
 void pp_audio_options_title_box_set(void);   /* frontend/audio_options_title_box_set.c */
-s32 pp_audio_options_boxes_create_once(s32 arg0);
 
 s32 pp_audio_options_boxes_create_once(s32 arg0)
 {

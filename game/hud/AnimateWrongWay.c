@@ -15,14 +15,11 @@
 #include "native/nat_str.h"
 #include "frontend/text_native.h"
 
-s32 pp_AnimateWrongWay(s32 arg0);
-
 /* the "wrong way" string: entry 26 of the language string table */
 static const u8 *warning_text(void)
 {
     return nat_str_entry(lang_text.strs, 0x68u);
 }
-
 
 s32 pp_AnimateWrongWay(s32 arg0)
 {

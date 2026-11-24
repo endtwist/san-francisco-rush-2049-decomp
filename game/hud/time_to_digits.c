@@ -8,8 +8,6 @@
  */
 #include "native/types.h"
 
-s32 pp_time_to_digits(f32 value, u8 *out, u8 format);
-
 s32 pp_time_to_digits(f32 value, u8 *out, u8 format)
 {
     u32 integer;

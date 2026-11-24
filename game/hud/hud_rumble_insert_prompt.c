@@ -15,8 +15,6 @@
 #include "frontend/text_native.h"
 #include "hud/blit_native.h"
 
-s32 pp_hud_rumble_insert_prompt(Blit *blt);
-
 s32 pp_hud_rumble_insert_prompt(Blit *blt)
 {
     const u8 *message = nat_str_entry(lang_text.strs, 904);

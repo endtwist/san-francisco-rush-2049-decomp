@@ -15,8 +15,6 @@
 #include "frontend/text_native.h"
 #include "hud/blit_native.h"
 
-s32 pp_hud_player_name_anim(Blit *blt);
-
 s32 pp_hud_player_name_anim(Blit *blt)
 {
     u32 h = gstate & 0x400000u;

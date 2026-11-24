@@ -9,8 +9,6 @@
 #include "native/nat_idx.h"
 #include "native/types.h"
 
-void RemoveBlit(Blit *blit);
-
 void RemoveBlit(Blit *blit)
 {
     s32 i;

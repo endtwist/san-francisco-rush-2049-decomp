@@ -16,8 +16,6 @@ void pp_RenameBlit(Blit *blit, const u8 *name, s32 preserve);
 
 #define TEXT_RADAR_TEXTURE 0x98 /* offset in hud_text of the radar texture name for two or more players */
 
-s32 pp_AnimateRadar(Blit *node);
-
 s32 pp_AnimateRadar(Blit *node)
 {
     s32 index;

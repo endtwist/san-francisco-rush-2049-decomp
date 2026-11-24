@@ -16,7 +16,6 @@
 
 void cam_view_follow(const CarData *object, const f32 *carpos, const f32 *matrix, const f32 *res);
 s16 path_point_next(s16 point, s16 path);
-void cam_path_follow(s16 update, const CarData *object, const f32 *position, const f32 *matrix);
 
 /* The camera of a view follows a point that runs along the car's route. Per view slot the state is the route point
  * the follow point is past (path_follow_point), the route (path_follow_route), the race clock it started at (path_follow_start_clock) and the distance it has

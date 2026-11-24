@@ -13,10 +13,6 @@
 #include "native/nat_idx.h"
 #include "native/types.h"
 
-static s32 rand_next(void);
-static f32 frand(f32 range);
-void race_slot_configs_assign(void);
-
 static s32 rand_next(void)
 {
     seed.state = (s32)((u32)seed.state * 1103515245u + 12345u);

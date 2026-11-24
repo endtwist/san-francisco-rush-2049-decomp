@@ -29,8 +29,6 @@ void pp_text_depth_set(f32 value);
 s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
 void pp_text_draw_wrapped(s16 x, s16 y, s16 width, s16 height, s16 page, s16 skip_lines, u8 *str);   /* camera/text_draw_wrapped.c */
 
-s32 pp_hud_finish_panel_anim(s32 arg0);
-
 /* IDO float -> unsigned under round-to-zero (as emitted here): a valid cvt.w.s that
  * is negative gives 0xFFFFFFFF; an invalid one (>= 2^31 / NaN) retries biased by 2^31
  * and ORs the top bit (0xFFFFFFFF if still invalid). Hardware semantics; mipsi raises
