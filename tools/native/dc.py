@@ -1038,7 +1038,7 @@ def hdr_flags(srcs, addr=None):
     the variants leave them alone and every case holds them), and `dc-vary: ADDR=VAL,ADDR=VAL;...` (forced variants: boundaries that
     a pair of words has to hit exactly), `dc-inline: ADDR,...` (callees called directly, a converted function in another file: their
     recorded calls are not expected; link the file with --extra) and `dc-direct: ADDR=file.c,...` (the same, with the file named) and `dc-park:` (a thread main that never returns: the case ends at the first blocking osRecvMesg the call log has no answer for): -> harness flags"""
-    keep, const, vary, direct, inl, objs, answer = [], [], [], [], [], [], []
+    keep, const, vary, direct, inl, objs, answer, ignore = [], [], [], [], [], [], [], []
     park = False
     for sp in srcs:
         try:
@@ -1051,6 +1051,8 @@ def hdr_flags(srcs, addr=None):
             objs += [x.strip() for x in m.group(1).split(',') if x.strip()]
         for m in re.finditer(r'dc-keep:\s*([0-9A-Fa-f,\- ]+)', head):
             keep += [x.strip() for x in m.group(1).split(',') if x.strip()]
+        for m in re.finditer(r'dc-ignore:\s*([0-9A-Fa-f,\- ]+)', head):
+            ignore += [x.strip() for x in m.group(1).split(',') if x.strip()]
         for m in re.finditer(r'dc-const:\s*([0-9A-Fa-f=, ]+)', head):
             const += [x.strip() for x in m.group(1).split(',') if x.strip()]
         for m in re.finditer(r'dc-inline:\s*([0-9A-Fa-fx,  ]+)', head):
@@ -1072,7 +1074,7 @@ def hdr_flags(srcs, addr=None):
                     if addr is not None:
                         if f_.strip() not in DIRECT_FILES.setdefault(addr, []):
                             DIRECT_FILES[addr].append(f_.strip())
-    return (['--inline', ','.join(inl)] if inl else []) + (['--answer', ','.join(answer)] if answer else []) + (['--direct', ','.join(direct)] if direct else []) + (['--keep', ','.join(keep)] if keep else []) + (['--const', ','.join(const)] if const else []) + (['--vary', ';'.join(vary)] if vary else []) + (['--park'] if park else []) + (['--objects', ','.join(objs)] if objs else [])
+    return (['--inline', ','.join(inl)] if inl else []) + (['--answer', ','.join(answer)] if answer else []) + (['--direct', ','.join(direct)] if direct else []) + (['--keep', ','.join(keep)] if keep else []) + (['--ignore', ','.join(ignore)] if ignore else []) + (['--const', ','.join(const)] if const else []) + (['--vary', ';'.join(vary)] if vary else []) + (['--park'] if park else []) + (['--objects', ','.join(objs)] if objs else [])
 
 
 def run_exe(exe, addr, files, a, extra=()):

@@ -362,6 +362,28 @@ PPRet dc_unported_call(u32 addr, const char *sig, const char *label, int n, cons
     return r;
 }
 
+/* --ignore LO-HI[,LO-HI...] (N64 addresses, hex, inclusive): words of platform objects whose image bytes the native code keeps outside the model
+ * (the heap lock queue is a host queue: nat_host.c): the exit comparison and the stray-write check leave them out. `dc-ignore:` in
+ * tools/native/dc_headers.tsv. */
+#define DC_NIGNORE 16
+static u32 g_ign_lo[DC_NIGNORE], g_ign_hi[DC_NIGNORE]; static int g_nign;
+static void parse_ignore(const char *s)
+{
+    while (*s && g_nign < DC_NIGNORE) {
+        char *e; u32 lo = (u32)strtoul(s, &e, 16); u32 hi = lo;
+        if (*e == '-') hi = (u32)strtoul(e + 1, &e, 16);
+        g_ign_lo[g_nign] = lo; g_ign_hi[g_nign] = hi; g_nign++;
+        s = (*e == ',') ? e + 1 : e;
+        if (e == s && *s) break;
+    }
+}
+static int ignored(u32 phys)
+{
+    u32 a = 0x80000000u | phys;
+    for (int i = 0; i < g_nign; i++) if (a >= g_ign_lo[i] && a <= g_ign_hi[i]) return 1;
+    return 0;
+}
+
 static int run_case_f(const DCase *c);
 static int run_case(const DCase *c0)
 {
@@ -448,6 +470,7 @@ static int run_case_f(const DCase *c)
         u32 p = c->w[3 * i], want = c->w[3 * i + 2], got = peek_word(gc_rdram, pp_scratch, p);
         if (p >= GC_RDRAM_SIZE && 0x80000000u + p < c->entry_sp) continue;   /* the call's own frame and its callees' frames: recorded as input only */
         if (p >= GC_RDRAM_SIZE && 0x80000000u + p >= c->entry_sp && 0x80000000u + p < c->entry_sp + 16u) continue;   /* the o32 home slots of a0..a3: the callee's own spill area (the original may save its register arguments there; native code has no registers) */
+        if (ignored(p)) continue;
         if (got != want && shown++ < 6) fail("word 0x%08X = %08X, recorded %08X (entry %08X)", 0x80000000u | p, got, want, c->w[3 * i + 1]);
     }
     /* words outside the recorded set must be as they were */
@@ -458,6 +481,7 @@ static int run_case_f(const DCase *c)
         if (mark[p >> 5] & (1u << ((p >> 2) & 7))) continue;
         if (p >= GC_RDRAM_SIZE && 0x80000000u + p < c->entry_sp + 16u) continue;      /* the function's own emulated frame and the o32 home slots of a0..a3 */
         u32 was = peek_word(g_prer, g_pres, p), now = peek_word(gc_rdram, pp_scratch, p);
+        if (ignored(p)) continue;
         if (was != now && stray++ < 4) fail("stray write 0x%08X: %08X -> %08X (the original never touched it)", 0x80000000u | p, was, now);
     }
     free(mark);
@@ -708,6 +732,7 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--skip") && i + 1 < argc) skip = argv[++i];
         else if (!strcmp(argv[i], "--perturb-out") && i + 1 < argc) pert_out = argv[++i];
         else if (!strcmp(argv[i], "--keep") && i + 1 < argc) parse_keep(argv[++i]);
+        else if (!strcmp(argv[i], "--ignore") && i + 1 < argc) parse_ignore(argv[++i]);
         else if (!strcmp(argv[i], "--const") && i + 1 < argc) parse_const(argv[++i]);
         else if (!strcmp(argv[i], "--inline") && i + 1 < argc) parse_inline(argv[++i]);
         else if (!strcmp(argv[i], "--objects") && i + 1 < argc) g_objects = argv[++i];

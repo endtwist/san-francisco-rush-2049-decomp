@@ -96,4 +96,7 @@ void dc_native_prepare(const u32 *w, u32 n, const char *objects)
     }
     g_touch = NULL; g_ntouch = 0;
     free(t);
+    /* `attach` in the list: the case runs on the live memory view (nat_attach), as the game does after the switch: bytes no member or object holds (the payload
+     * of a resource block, a DMA destination) are the residue, which the export leaves in the image. Without it a store to such bytes goes nowhere. */
+    if (wanted(objects, "attach", NULL)) nat_attach(gc_rdram, pp_scratch);
 }
