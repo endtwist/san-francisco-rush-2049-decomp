@@ -452,24 +452,24 @@
   "via": "native-diffcheck"
  },
  "finish_state_alt": {
-  "cases": 33,
-  "cases_left_out": 1,
-  "code_lines": 50,
+  "cases": 8,
+  "cases_left_out": 10,
+  "code_lines": 49,
   "equivalent": 0,
-  "executed_lines": 16,
-  "killed": 4,
+  "executed_lines": 15,
+  "killed": 3,
   "log": [
-   "' == ' -> ' != ' line 71: SURVIVED",
-   "' == ' -> ' != ' line 27: killed",
-   "' != ' -> ' == ' line 47: killed",
-   "' == ' -> ' != ' line 30: killed",
-   "' == ' -> ' != ' line 69: killed"
+   "' == ' -> ' != ' line 43: SURVIVED",
+   "' == ' -> ' != ' line 84: SURVIVED",
+   "' == ' -> ' != ' line 82: killed",
+   "' != ' -> ' == ' line 60: killed",
+   "' == ' -> ' != ' line 40: killed"
   ],
   "mutants": 5,
   "sites_executed": 5,
   "sites_total": 10,
   "src": "game/race/finish_state_alt.c",
-  "src_sha": "17cf6c4dcd2ad7c2026a48b15a96eff75074e544829477db75bce4fba65e0ada",
+  "src_sha": "45af6752fa497982af0a4a90fd4a0c3e0f6df94cfb6ee48a932b7204457ec3d1",
   "via": "native-diffcheck"
  },
  "frame_task_submit": {

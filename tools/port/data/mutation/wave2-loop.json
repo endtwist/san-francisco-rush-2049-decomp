@@ -856,25 +856,28 @@
   "via": "native-diffcheck"
  },
  "render_view": {
-  "code_lines": 597,
-  "equivalent": 2,
-  "executed_lines": 540,
-  "killed": 5,
+  "cases": 70,
+  "cases_left_out": 11,
+  "code_lines": 79,
+  "equivalent": 0,
+  "executed_lines": 63,
+  "killed": 8,
   "log": [
-   "' + ' -> ' - ' line 120: killed",
-   "' + ' -> ' - ' line 132: SURVIVED",
-   "' + ' -> ' - ' line 100: killed",
-   "' + ' -> ' - ' line 69: killed",
-   "' != ' -> ' == ' line 139: killed",
-   "' + ' -> ' - ' line 275: EQUIVALENT (identical object)",
-   "' + ' -> ' - ' line 372: killed",
-   "' + ' -> ' - ' line 522: EQUIVALENT (identical object)"
+   "' != ' -> ' == ' line 295: killed",
+   "' * ' -> ' + ' line 290: killed",
+   "' * ' -> ' + ' line 293: killed",
+   "' >= ' -> ' > ' line 354: killed",
+   "' - ' -> ' + ' line 338: killed",
+   "' < ' -> ' <= ' line 328: killed",
+   "' >= ' -> ' > ' line 348: killed",
+   "' * ' -> ' + ' line 292: killed"
   ],
-  "mutants": 6,
-  "sites_executed": 1672,
-  "sites_total": 1788,
+  "mutants": 8,
+  "sites_executed": 26,
+  "sites_total": 41,
   "src": "game/render/render_view.c",
-  "src_sha": "da2bc61b57b110cef6cf7c25583d18c01885a4083e44b2ea48fb6a81edda1cd1"
+  "src_sha": "1c060101c676326cb70afe47bd53a33ad436a66c78cca1f8e363b79465fa224a",
+  "via": "native-diffcheck"
  },
  "res_load": {
   "cases": 126,
@@ -1020,30 +1023,23 @@
   "via": "native-diffcheck"
  },
  "setcamview": {
-  "cases": 5320,
-  "code_lines": 127,
+  "cases": 773,
+  "cases_left_out": 102,
+  "code_lines": 130,
   "equivalent": 0,
-  "executed_lines": 125,
-  "killed": 10,
+  "executed_lines": 53,
+  "killed": 2,
   "log": [
-   "' + ' -> ' - ' line 119: killed",
-   "' < ' -> ' <= ' line 188: killed",
-   "' * ' -> ' + ' line 169: killed",
-   "' < ' -> ' <= ' line 176: SURVIVED",
-   "' - ' -> ' + ' line 170: killed",
-   "' + ' -> ' - ' line 111: killed",
-   "' < ' -> ' <= ' line 146: SURVIVED",
-   "' - ' -> ' + ' line 177: killed",
-   "' - ' -> ' + ' line 171: killed",
-   "' * ' -> ' + ' line 156: killed",
-   "' == ' -> ' != ' line 164: killed",
-   "' + ' -> ' - ' line 167: killed"
+   "' + ' -> ' - ' line 86: SURVIVED",
+   "' < ' -> ' <= ' line 160: SURVIVED",
+   "' * ' -> ' + ' line 88: killed",
+   "' + ' -> ' - ' line 78: killed"
   ],
-  "mutants": 12,
-  "sites_executed": 41,
-  "sites_total": 41,
+  "mutants": 4,
+  "sites_executed": 4,
+  "sites_total": 43,
   "src": "game/camera/setcamview.c",
-  "src_sha": "ffe6cf3774c1c706b13b46980636729d72887205b83633d57faccf31e033e0c4",
+  "src_sha": "f801a53552ddf5d92d5852092bec9cfe54d8b34a4d0766a4fff64cde897d7b12",
   "via": "native-diffcheck"
  },
  "snd_listener_add": {
