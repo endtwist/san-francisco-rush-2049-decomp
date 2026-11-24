@@ -144,3 +144,4 @@ game/track/trk_road_tube.c	dc-direct: 0x800AD090=track/trk_rot01.c, 0x800ACFF8=t
 game/cars/respawn_node_select.c	dc-objects: road_graph.branches, route_pts   (the road table and the route points are read through typed pointers the import leaves as tokens)
 game/frontend/text_spacing_set.c	dc-include: "native/nat_font.h"
 game/frontend/text_spacing_set.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
+game/memory/pool_header_init.c	dc-inline: 0x800B04D0   (pool_linked_list_init: the hand entry runs it)

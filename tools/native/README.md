@@ -131,13 +131,16 @@ For a target in the switched tree (`game/native/native_ser.c` exists) `Index.dir
 What the generator cannot know is given by hand:
 
 - `harness/entries/<symbol>.c` -- a whole entry (`harness/entries/README`): a native function whose parameters are not the registry arguments (a profile chain
-  the original read from the state, vectors the original had as addresses). `player_coin_count` and `steady_move_cam` have one.
+  the original read from the state, vectors the original had as addresses). 31 functions have one: `player_coin_count` and `steady_move_cam`, and 29 of the
+  track, road, path, pool and camera functions whose native interface takes more than the registry arguments, rebuilt from the removed registry thunks
+  (`git show 9873a4e2:game/<file>` holds those; the entries carry the source file's own macros, types and static helpers where the entry needs them).
 - `dc_headers.tsv`: `dc-pre: STATEMENT;` runs before the call (`nat_font_attach();`) with `dc-include: "header.h"`, and `dc-objects: NAME, ROOT.MEMBER` makes the
   heap objects behind pointers of the global state the function reads through typed pointers (`road_graph.branches`, `route_pts`): the import leaves tokens,
   and `harness/state_native.c` `dc_native_prepare` calls `nat_obj_at` for the ones named whose word the recorded call touched. Not done for every pointer: a function that
   makes its objects itself sees the spans of the objects made here overlap its own.
-- a function the generator cannot unpack (a record by value, `...`, three pointer levels) or whose parameter count differs from the registry signature is `NOSRC`
-  with that reason.
+- a function the generator cannot unpack (a record by value, `...`, three pointer levels) or whose parameter count differs from the registry signature, and that has no
+  entry here, is `NOSRC` with that reason: `ctrl_map_entry_valid`, `trk_poly_segment_test`, `game_load_overlay` (parameter count), `event_post` (variadic),
+  `snd_layer_state_init`, `player_conditional_check` (a record by value).
 
 A target whose file still holds a registry entry (`PPPortInfo` row, the adapter lanes `render_adapters.c`, `audio_adapters.c`) is started through it as before,
 and the reference tree (`--perturb`, `record_calls`) is not switched: it has its registry entries and runs as before.
