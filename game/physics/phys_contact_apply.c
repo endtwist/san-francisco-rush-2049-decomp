@@ -31,7 +31,7 @@ void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);
 void phys_contact_apply(Car *car, const ContactRecord *col)
 {
     s32 i;
-    f32 f12;
+    f32 mass_term;
     f32 k;
     s32 idx;
     f32 a[3];    /* the corner velocity, then the response in face space */
@@ -75,18 +75,18 @@ void phys_contact_apply(Car *car, const ContactRecord *col)
     mat3_mul_vec3(b, a, col->m);
     car->flags = car->flags | 1048576;
     i = col->poly->type & 15;
-    f12 = k_contact.mass_numerator / car->mass_scale;
+    mass_term = k_contact.mass_numerator / car->mass_scale;
     if (i == 5 || (col->poly->type & 8192) || i == 6)
-        k = (car->idt_638_ * f12) * k_contact.response_wall;
+        k = (car->idt_638_ * mass_term) * k_contact.response_wall;
     else
-        k = (car->idt_638_ * f12) * k_contact.response_rest;
+        k = (car->idt_638_ * mass_term) * k_contact.response_rest;
     b[0] = -a[0] * k;
     b[2] = -a[2] * k;
     if (car->kind == 1)
         k = fabsf((mat[6] * col->m[3] + mat[7] * col->m[4]) + mat[8] * col->m[5]) * contact_vertical_slope_drone + contact_vertical_base_drone;
     else
         k = fabsf((mat[6] * col->m[3] + mat[7] * col->m[4]) + mat[8] * col->m[5]) * contact_vertical_slope_non_drone + contact_vertical_base_non_drone;
-    b[1] = ((-a[1] * f12) * car->idt_638_) * k;
+    b[1] = ((-a[1] * mass_term) * car->idt_638_) * k;
     vec3_mul_mat3(b, a, col->m);
     mat3_mul_vec3(a, b, mat);
     if ((i == 5 || i == 6) && *roadcode[idx] == 8 && fabsf(b[2]) < 4.0e3f && fabsf(b[1]) < 4.0e3f) {

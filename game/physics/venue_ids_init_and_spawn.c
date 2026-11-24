@@ -18,7 +18,6 @@ void pp_venue_placements_spawn(void);   /* audio/venue_placements_spawn.c */
 void venue_ids_init_and_spawn(void);
 s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);
 
-void pp_venue_placements_spawn(void);   /* audio/venue_placements_spawn.c */
 
 /* the first word of each of the four name tables inside venue_ptr_table */
 enum { NAMES_SCENE = 39, NAMES_PROPS = 19, NAMES_SIGNS = 27, NAMES_TRACK = 98 };

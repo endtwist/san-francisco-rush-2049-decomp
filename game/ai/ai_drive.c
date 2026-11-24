@@ -32,10 +32,6 @@ void ai_drive(Car *car);
 
 #define TEXT_SHORT_SEGMENT 0xB4  /* index in hud_text of the message the short-segment test prints */
 
-/* the point index and the path of the navigation record: the high halves of the words nav_point and route */
-static s16 point_of(const CarData *g) { return (s16)((u32)g->nav_point >> 16); }
-static void point_set(CarData *g, s16 v) { g->nav_point = (s32)(((u32)(u16)v << 16) | ((u32)g->nav_point & 0xFFFFu)); }
-static s16 path_of(const CarData *g) { return (s16)((u32)g->route >> 16); }
 
 void ai_drive(Car *car)
 {
@@ -44,8 +40,8 @@ void ai_drive(Car *car)
     s16 ni;
     f32 t;
     f32 k;
-    f32 f0;
-    f32 f1;
+    f32 speed_here;
+    f32 speed_next;
     f32 a;
     f32 g;
     s16 sel;
@@ -82,9 +78,9 @@ void ai_drive(Car *car)
     else if (1.0f < t)
         t = 1.0f;
     k = ai_speed_flag_scale;
-    f0 = (f32)ai_route_point(path_of(nav), point_of(nav)).speed * k;
-    f1 = (f32)ai_route_point(path_of(nav), ni).speed * k;
-    nav->nav_target_speed = (f1 - f0) * t + f0;
+    speed_here = (f32)ai_route_point(path_of(nav), point_of(nav)).speed * k;
+    speed_next = (f32)ai_route_point(path_of(nav), ni).speed * k;
+    nav->nav_target_speed = (speed_next - speed_here) * t + speed_here;
     a = nav->nav_across;
     a = 0.0f < a ? a : -a;
     if (a < ai_across_free_dist)

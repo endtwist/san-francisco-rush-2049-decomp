@@ -17,6 +17,12 @@
 #include "native/nat_track_b6.h"
 #include "native/loaders/nl_gen.h"
 
+/* the navigation record keeps the car's point index and path in the high halves of the words nav_point and route (the low half of route is the preferred path) */
+static inline s16 point_of(const CarData *g) { return (s16)((u32)g->nav_point >> 16); }
+static inline void point_set(CarData *g, s16 v) { g->nav_point = (s32)(((u32)(u16)v << 16) | ((u32)g->nav_point & 0xFFFFu)); }
+static inline s16 path_of(const CarData *g) { return (s16)((u32)g->route >> 16); }
+static inline s16 preferred_path_of(const CarData *g) { return (s16)((u32)g->route & 0xFFFFu); }
+
 /* the point `index` of route `path` */
 static inline NlRoutePt8 ai_route_point(s32 path, s32 index)
 {

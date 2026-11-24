@@ -28,9 +28,6 @@ _Static_assert(offsetof(CarData, nav_target_z) == offsetof(CarData, nav_target_x
 _Static_assert(offsetof(Car, reckon_UV_22) == offsetof(Car, reckon_UV_00) + 8 * sizeof(f32) && offsetof(Car, reckon_UV_20) == offsetof(Car, reckon_UV_00) + 6 * sizeof(f32),
                "the car's basis is not nine consecutive floats");
 
-/* the point index and the path of the navigation record: the high halves of the words nav_point and route */
-static s16 point_of(const CarData *g) { return (s16)((u32)g->nav_point >> 16); }
-static s16 path_of(const CarData *g) { return (s16)((u32)g->route >> 16); }
 
 static void clear_vec(f32 *v)
 {

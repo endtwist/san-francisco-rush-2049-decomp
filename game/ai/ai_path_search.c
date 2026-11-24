@@ -23,10 +23,6 @@ f32 pp_vec2_normalize(f32 *v);
 s32 pp_ai_path_nearest(const s16 *pos, s32 a_prev, s32 a_pt, s32 a_row, s32 a_cur);
 void pp_ai_path_search(s32 flag, Car *car, CarData *nav);
 
-/* the point index and the path of the navigation record: the high halves of the words nav_point and route */
-static s16 point_of(const CarData *g) { return (s16)((u32)g->nav_point >> 16); }
-static s16 path_of(const CarData *g) { return (s16)((u32)g->route >> 16); }
-static s16 preferred_path_of(const CarData *g) { return (s16)((u32)g->route & 0xFFFFu); }
 
 void pp_ai_path_search(s32 flag, Car *car, CarData *nav)
 {

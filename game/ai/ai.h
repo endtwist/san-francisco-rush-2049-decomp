@@ -7,7 +7,6 @@
  */
 #ifndef GC_AI_H
 #define GC_AI_H
-#include "physics/physai.h"
 #include "native/types.h"
 
 /* ai_drive.c: void ai_drive(Car *car), the per-step driver of one AI car */

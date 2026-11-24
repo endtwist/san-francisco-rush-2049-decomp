@@ -51,7 +51,6 @@ static const char *const res_name_text[9] = {
 #define AUDIO_BLIT_SMALL 1             /* audio_options_blits[1..2]: the two-element group of the small screen */
 
 void pp_audio_options_setup(void);
-SndCmdSlot * pp_snd_cmd_alloc(void);
 
 /* the texture record of the named texture in the loaded banks (its id word is not used) */
 static const NlTexture *texture_find(const char *name)

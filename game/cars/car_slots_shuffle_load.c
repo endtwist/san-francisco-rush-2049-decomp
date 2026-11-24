@@ -36,22 +36,72 @@ static u32 model_need(u32 model)
     return (u32)NAT_AT(res_size_table, 88 + (s32)model).size + 512u;
 }
 
+#define MODEL_COUNT 13
+
 static void load_model(s32 slot, SlotStatus *sel, s32 *loaded)
 {
     car_model_slot[slot] = (s16)bsp_resource_request((u32)(sel->model + 88), 1, 0, 0, 0);
     (*loaded)++;
 }
 
+/* gives the slot a random model that no earlier slot has */
+static void pick_unused_model(s32 slot, SlotStatus *sel)
+{
+    s32 scan;
+
+    do {
+        sel->model = (u8)(u32)(((f32)next_rand() * 13.0f) / 32768.0f);
+        for (scan = 0; scan < slot; scan++)
+            if (sel->model == slots[scan].model)
+                break;
+    } while (scan != slot);
+}
+
+/* moves on from the slot's model to the first one whose resource is not loaded and fits in memory; 0 when there is none */
+static int next_unloaded_model_that_fits(SlotStatus *sel)
+{
+    s32 scan;
+
+    for (scan = 0; scan < MODEL_COUNT; scan++) {
+        if (pp_res_slot_find(sel->model + 88, -1) < 0 && pp_heap_free_bytes(0) >= model_need(sel->model))
+            return 1;
+        sel->model = (u8)(((s32)sel->model + 1) % MODEL_COUNT);
+    }
+    return 0;
+}
+
+/* moves on from the slot's model to the first one that fits in memory, loaded or not; 0 when there is none */
+static int next_model_that_fits(SlotStatus *sel)
+{
+    s32 scan;
+
+    for (scan = 0; scan < MODEL_COUNT; scan++) {
+        if (pp_heap_free_bytes(0) >= model_need(sel->model))
+            return 1;
+        sel->model = (u8)(((s32)sel->model + 1) % MODEL_COUNT);
+    }
+    return 0;
+}
+
+/* nothing fits: the slot takes the model of an earlier slot */
+static void reuse_earlier_model(s32 slot, SlotStatus *sel, s32 loaded)
+{
+    f32 range = (f32)loaded;
+    s32 choice;
+
+    do {
+        choice = (s32)(((f32)next_rand() * range) / 32768.0f);
+    } while (num_humans < loaded && NAT_AT(slots, choice).model >= MODEL_COUNT);
+    sel->model = NAT_AT(slots, choice).model;
+    car_model_slot[slot] = NAT_AT(car_model_slot, choice);
+    car_model_slot_init(slot, (s32)sel->model, 0);
+}
+
 void pp_car_slots_shuffle_load(s32 force)
 {
     s32 i;
-    s32 scan;
     s32 loaded;
-    s32 choice;
-    u32 available;
-    f32 range;
     SlotStatus *sel;
-    s32 fits;
 
     if (force) {
         fe_car_slots_reset();
@@ -61,69 +111,23 @@ void pp_car_slots_shuffle_load(s32 force)
     for (i = 0; i < 13; i++) {
         sel = &NAT_AT(slots, i);
         if (i < 6 && ((gstate & 8) || NAT_AT(cars, i).kind == 1)) {
-            do {
-                sel->model = (u8)(u32)(((f32)next_rand() * 13.0f) / 32768.0f);
-                for (scan = 0; scan < i; scan++)
-                    if (sel->model == slots[scan].model)
-                        break;
-            } while (scan != i);
+            pick_unused_model(i, sel);
             sel->car_type = (u8)NAT_AT(car_tex_index, CAR_MODEL_TYPE_ROW + sel->model);
             sel->tune_3_ = (u8)NAT_AT(car_tune_idx, sel->model);
             sel->variant_4_ = (u8)NAT_AT(car_variant_idx, sel->model);
-            available = pp_heap_free_bytes(0);
-            scan = 0;
-            fits = !(available < model_need(sel->model));
-            if (!fits) {
-                /* the following models whose resource is not loaded and fits */
-                do {
-                    if (pp_res_slot_find(sel->model + 88, -1) < 0) {
-                        available = pp_heap_free_bytes(0);
-                        if (available >= model_need(sel->model)) {
-                            fits = 1;
-                            break;
-                        }
-                    }
-                    scan++;
-                    sel->model = (u8)(((s32)sel->model + 1) % 13);
-                } while (scan < 13);
-                if (!fits) {
-                    /* any following model that fits */
-                    scan = 0;
-                    do {
-                        available = pp_heap_free_bytes(0);
-                        scan++;
-                        if (available >= model_need(sel->model)) {
-                            fits = 1;
-                            break;
-                        }
-                        sel->model = (u8)(((s32)sel->model + 1) % 13);
-                    } while (scan != 13);
-                }
-                if (!fits) {
-                    /* nothing fits: reuse the model of an earlier slot */
-                    range = (f32)loaded;
-                    do {
-                        choice = (s32)(((f32)next_rand() * range) / 32768.0f);
-                    } while (num_humans < loaded && NAT_AT(slots, choice).model >= 13);
-                    sel->model = NAT_AT(slots, choice).model;
-                    car_model_slot[i] = NAT_AT(car_model_slot, choice);
-                    car_model_slot_init(i, (s32)sel->model, 0);
-                    continue;
-                }
+            if (pp_heap_free_bytes(0) < model_need(sel->model) && !next_unloaded_model_that_fits(sel) && !next_model_that_fits(sel)) {
+                reuse_earlier_model(i, sel, loaded);
+                continue;
             }
             load_model(i, sel, &loaded);
             car_model_slot_init(i, (s32)sel->model, 0);
-            continue;
-        }
-        if (i < 6 && NAT_AT(cars, i).kind == 2) {
-            available = pp_heap_free_bytes(0);
-            if (available < model_need(sel->model)) {
-                for (sel->model = 0; sel->model < 13; sel->model = (u8)(sel->model + 1)) {
-                    available = pp_heap_free_bytes(0);
-                    if (available >= model_need(sel->model))
+        } else if (i < 6 && NAT_AT(cars, i).kind == 2) {
+            if (pp_heap_free_bytes(0) < model_need(sel->model)) {
+                for (sel->model = 0; sel->model < MODEL_COUNT; sel->model = (u8)(sel->model + 1)) {
+                    if (pp_heap_free_bytes(0) >= model_need(sel->model))
                         break;
                 }
-                if (sel->model >= 13) {
+                if (sel->model >= MODEL_COUNT) {
                     sel->model = slots[0].model;
                     car_model_slot[i] = car_model_slot[0];
                     car_model_slot_init(i, (s32)sel->model, 0);
