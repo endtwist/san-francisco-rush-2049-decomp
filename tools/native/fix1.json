@@ -1,0 +1,2872 @@
+{
+ "round": "fix-1",
+ "base": "dcf00ace5a524bf712c1d071af0a9dea58eef87b",
+ "note": "Failure list as given in the task text; the final entries of that text (after snd_layer_state_init) were truncated, so any later failures are not listed here. Rows with file marked \"file by name\" give a path inferred from the function name (address in detail).",
+ "groups": [
+  {
+   "id": "G1",
+   "name": "audio-musyx",
+   "scope": "game/audio/musyx/*",
+   "files": [
+    "game/audio/musyx/hwIsActive.c",
+    "game/audio/musyx/hw_voice_positions_latch.c",
+    "game/audio/musyx/snd_group_insert_curves.c",
+    "game/audio/musyx/synthIsFadeOutActive.c",
+    "game/audio/musyx/synth_key_to_pitch.c",
+    "game/audio/musyx/synth_mcmd_wait.c",
+    "game/audio/musyx/vidRemoveVoiceReferences.c",
+    "game/audio/musyx/voiceSetLastStarted.c",
+    "game/audio/musyx/synth_mcmd_end.c",
+    "game/audio/musyx/synth_update.c",
+    "game/audio/musyx/seq_program_map_build.c",
+    "game/audio/musyx/hwInitSamplePlayback.c",
+    "game/audio/musyx/seqStartPlay.c",
+    "game/audio/musyx/dataInsertMacro.c",
+    "game/audio/musyx/hwKeyOff.c",
+    "game/audio/musyx/inpSetMidiCtrl.c",
+    "game/audio/musyx/inpGetPanning.c",
+    "game/audio/musyx/seq_track_events_handle.c",
+    "game/audio/musyx/hw_codebook_fetch.c",
+    "game/audio/musyx/hw_voice_quick_release.c",
+    "game/audio/musyx/snd_group_insert_fx.c",
+    "game/audio/musyx/synth_input_eval.c",
+    "game/audio/musyx/sndSeqStop.c",
+    "game/audio/musyx/snd_pool_find.c",
+    "game/audio/musyx/synth_mcmd_wait_ms.c",
+    "game/audio/musyx/synth_mcmd_fade_in.c",
+    "game/audio/musyx/voiceSetPriority.c",
+    "game/audio/musyx/hw_voice_activate.c",
+    "game/audio/musyx/dataInsertSDir.c",
+    "game/audio/musyx/hwSetADSR.c",
+    "game/audio/musyx/hw_voice_reset.c",
+    "game/audio/musyx/inpSetMidiLastNote.c",
+    "game/audio/musyx/synthSendKeyOff.c",
+    "game/audio/musyx/synth_mcmd_add_note.c",
+    "game/audio/musyx/synth_mcmd_random_note.c",
+    "game/audio/musyx/synth_porta_flag_get.c",
+    "game/audio/musyx/voiceFree.c",
+    "game/audio/musyx/snd_pool_find_curve.c",
+    "game/audio/musyx/hw_sample_cache_resolve.c",
+    "game/audio/musyx/hw_voice_build_sfd.c",
+    "game/audio/musyx/dataRemoveCurve.c",
+    "game/audio/musyx/hwSetPitch.c",
+    "game/audio/musyx/hw_voices_alloc.c",
+    "game/audio/musyx/sndPopGroup.c",
+    "game/audio/musyx/synthSetBpm.c",
+    "game/audio/musyx/synth_mcmd_set_adsr.c",
+    "game/audio/musyx/synth_porta_flag_set.c",
+    "game/audio/musyx/dataGetFX.c",
+    "game/audio/musyx/hwIRQEnterCritical.c",
+    "game/audio/musyx/hw_lock_init.c",
+    "game/audio/musyx/inpGetPitchBend.c",
+    "game/audio/musyx/synth_mcmd_envelope.c",
+    "game/audio/musyx/macHandle.c",
+    "game/audio/musyx/snd_audio_frame.c",
+    "game/audio/musyx/dataGetMacro.c",
+    "game/audio/musyx/sndPushGroup.c",
+    "game/audio/musyx/snd_group_insert_macros.c",
+    "game/audio/musyx/hw_dma_init.c",
+    "game/audio/musyx/synth_mcmd_start_sample.c",
+    "game/audio/musyx/s3d_emitters_start.c",
+    "game/audio/musyx/synthFXStart.c",
+    "game/audio/musyx/dataGetSample.c",
+    "game/audio/musyx/hw_codebook_cache_init.c",
+    "game/audio/musyx/snd_group_insert_sdir.c",
+    "game/audio/musyx/snd_pool_find_macro.c",
+    "game/audio/musyx/synthVolume.c",
+    "game/audio/musyx/voiceIsLastStarted.c",
+    "game/audio/musyx/hwIRQLeaveCritical.c",
+    "game/audio/musyx/hwStart.c",
+    "game/audio/musyx/sndBSearch.c",
+    "game/audio/musyx/sndSeqPlayEx.c",
+    "game/audio/musyx/dataRemoveMacro.c",
+    "game/audio/musyx/inpGetMidiCtrl.c",
+    "game/audio/musyx/seqHandle.c",
+    "game/audio/musyx/seq_public_id_new.c",
+    "game/audio/musyx/synth_mcmd_set_note.c",
+    "game/audio/musyx/hw_task_wait.c"
+   ],
+   "failures": [
+    {
+     "what": "hwIsActive",
+     "file": "game/audio/musyx/hwIsActive.c",
+     "kind": "fail",
+     "detail": "15 of 65; perturbed assert mx_voice"
+    },
+    {
+     "what": "hw_voice_positions_latch",
+     "file": "game/audio/musyx/hw_voice_positions_latch.c",
+     "kind": "fail",
+     "detail": "6 of 604; perturbed mx_voice assert"
+    },
+    {
+     "what": "snd_group_insert_curves",
+     "file": "game/audio/musyx/snd_group_insert_curves.c",
+     "kind": "fail",
+     "detail": "1 of 9; recorded TIMEOUT"
+    },
+    {
+     "what": "synthIsFadeOutActive",
+     "file": "game/audio/musyx/synthIsFadeOutActive.c",
+     "kind": "fail",
+     "detail": "1 of 9; array index out of range"
+    },
+    {
+     "what": "synth_key_to_pitch",
+     "file": "game/audio/musyx/synth_key_to_pitch.c",
+     "kind": "fail",
+     "detail": "85 of 155; FPE float->unsigned conversion"
+    },
+    {
+     "what": "synth_mcmd_wait",
+     "file": "game/audio/musyx/synth_mcmd_wait.c",
+     "kind": "fail",
+     "detail": "16 of 644; state word mismatches, mx_voice assert"
+    },
+    {
+     "what": "vidRemoveVoiceReferences",
+     "file": "game/audio/musyx/vidRemoveVoiceReferences.c",
+     "kind": "fail",
+     "detail": "285 of 424; word mismatches, asserts in mx_vid_remove_voice_references"
+    },
+    {
+     "what": "voiceSetLastStarted",
+     "file": "game/audio/musyx/voiceSetLastStarted.c",
+     "kind": "fail",
+     "detail": "73 of 994; perturbed crash signal 6"
+    },
+    {
+     "what": "synth_mcmd_end",
+     "file": "game/audio/musyx/synth_mcmd_end.c",
+     "kind": "fail",
+     "detail": "312 of 417; voice list words differ"
+    },
+    {
+     "what": "synth_update",
+     "file": "game/audio/musyx/synth_update.c",
+     "kind": "fail",
+     "detail": "14 of 80; word differs"
+    },
+    {
+     "what": "seq_program_map_build",
+     "file": "game/audio/musyx/seq_program_map_build.c",
+     "kind": "fail",
+     "detail": "5 of 54; array index out of range"
+    },
+    {
+     "what": "hwInitSamplePlayback",
+     "file": "game/audio/musyx/hwInitSamplePlayback.c",
+     "kind": "fail",
+     "detail": "8 of 339; stray write 0x801A89BC"
+    },
+    {
+     "what": "seqStartPlay",
+     "file": "game/audio/musyx/seqStartPlay.c",
+     "kind": "fail",
+     "detail": "29 of 29; crashed signal 6"
+    },
+    {
+     "what": "dataInsertMacro",
+     "file": "game/audio/musyx/dataInsertMacro.c",
+     "kind": "fail",
+     "detail": "60 of 78; crash sig6"
+    },
+    {
+     "what": "hwKeyOff",
+     "file": "game/audio/musyx/hwKeyOff.c",
+     "kind": "fail",
+     "detail": "10 of 89; perturbed crash sig6"
+    },
+    {
+     "what": "inpSetMidiCtrl",
+     "file": "game/audio/musyx/inpSetMidiCtrl.c",
+     "kind": "fail",
+     "detail": "57 of 647; assertion controller range"
+    },
+    {
+     "what": "inpGetPanning",
+     "file": "game/audio/musyx/inpGetPanning.c",
+     "kind": "fail",
+     "detail": "1 of 77; return 0 vs 0x2000"
+    },
+    {
+     "what": "seq_track_events_handle",
+     "file": "game/audio/musyx/seq_track_events_handle.c",
+     "kind": "fail",
+     "detail": "8 of 148; note_free_list differs"
+    },
+    {
+     "what": "hw_codebook_fetch",
+     "file": "game/audio/musyx/hw_codebook_fetch.c",
+     "kind": "fail",
+     "detail": "27 of 172; handle word and byte-swapped words"
+    },
+    {
+     "what": "hw_voice_quick_release",
+     "file": "game/audio/musyx/hw_voice_quick_release.c",
+     "kind": "fail",
+     "detail": "15 of 192; stray writes 00140000"
+    },
+    {
+     "what": "snd_group_insert_fx",
+     "file": "game/audio/musyx/snd_group_insert_fx.c",
+     "kind": "fail",
+     "detail": "6 of 6; crash sig6, recv would block"
+    },
+    {
+     "what": "synth_input_eval",
+     "file": "game/audio/musyx/synth_input_eval.c",
+     "kind": "fail",
+     "detail": "21 of 116; return 0 vs 0x2000"
+    },
+    {
+     "what": "sndSeqStop",
+     "file": "game/audio/musyx/sndSeqStop.c",
+     "kind": "fail",
+     "detail": "42 of 63; words differ"
+    },
+    {
+     "what": "snd_pool_find",
+     "file": "game/audio/musyx/snd_pool_find.c",
+     "kind": "fail",
+     "detail": "27 of 43; TIMEOUT at -t 2 (possibly load-induced)"
+    },
+    {
+     "what": "synth_mcmd_wait_ms",
+     "file": "game/audio/musyx/synth_mcmd_wait_ms.c",
+     "kind": "fail",
+     "detail": "220 of 306; alloc_locked+0x48 differs"
+    },
+    {
+     "what": "synth_mcmd_fade_in",
+     "file": "game/audio/musyx/synth_mcmd_fade_in.c",
+     "kind": "fail",
+     "detail": "178 of 258; division by zero"
+    },
+    {
+     "what": "voiceSetPriority",
+     "file": "game/audio/musyx/voiceSetPriority.c",
+     "kind": "fail",
+     "detail": "21 of 469; crash sig6"
+    },
+    {
+     "what": "hw_voice_activate",
+     "file": "game/audio/musyx/hw_voice_activate.c",
+     "kind": "fail",
+     "detail": "48 of 144 perturbed; stray writes unk_801A8xxx"
+    },
+    {
+     "what": "dataInsertSDir",
+     "file": "game/audio/musyx/dataInsertSDir.c",
+     "kind": "fail",
+     "detail": "1 of 17 perturbed; recv would block"
+    },
+    {
+     "what": "hwSetADSR",
+     "file": "game/audio/musyx/hwSetADSR.c",
+     "kind": "fail",
+     "detail": "28 of 154 perturbed crash sig6"
+    },
+    {
+     "what": "hw_voice_reset",
+     "file": "game/audio/musyx/hw_voice_reset.c",
+     "kind": "fail",
+     "detail": "6 of 314 perturbed crash sig6"
+    },
+    {
+     "what": "inpSetMidiLastNote",
+     "file": "game/audio/musyx/inpSetMidiLastNote.c",
+     "kind": "fail",
+     "detail": "37 of 477 perturbed crash sig6"
+    },
+    {
+     "what": "synthSendKeyOff",
+     "file": "game/audio/musyx/synthSendKeyOff.c",
+     "kind": "fail",
+     "detail": "3 of 155 perturbed return differs"
+    },
+    {
+     "what": "synth_mcmd_add_note",
+     "file": "game/audio/musyx/synth_mcmd_add_note.c",
+     "kind": "fail",
+     "detail": "127 of 351 perturbed free_nodes words"
+    },
+    {
+     "what": "synth_mcmd_random_note",
+     "file": "game/audio/musyx/synth_mcmd_random_note.c",
+     "kind": "fail",
+     "detail": "69 of 95 perturbed seed word, stray writes"
+    },
+    {
+     "what": "synth_porta_flag_get",
+     "file": "game/audio/musyx/synth_porta_flag_get.c",
+     "kind": "fail",
+     "detail": "3 of 50 perturbed crash sig6"
+    },
+    {
+     "what": "voiceFree",
+     "file": "game/audio/musyx/voiceFree.c",
+     "kind": "fail",
+     "detail": "353 of 699 perturbed sequenced_in_use words"
+    },
+    {
+     "what": "snd_pool_find_curve",
+     "file": "game/audio/musyx/snd_pool_find_curve.c",
+     "kind": "fail",
+     "detail": "2 of 2 recorded TIMEOUT"
+    },
+    {
+     "what": "hw_sample_cache_resolve",
+     "file": "game/audio/musyx/hw_sample_cache_resolve.c",
+     "kind": "fail",
+     "detail": "109 of 109 recorded handle word, byte-swapped words"
+    },
+    {
+     "what": "hw_voice_build_sfd",
+     "file": "game/audio/musyx/hw_voice_build_sfd.c",
+     "kind": "fail",
+     "detail": "10 of 116 recorded handle word, byte-swapped words"
+    },
+    {
+     "what": "dataRemoveCurve",
+     "file": "game/audio/musyx/dataRemoveCurve.c",
+     "kind": "fail",
+     "detail": "2 of 16; perturbed engine_lock_depth word"
+    },
+    {
+     "what": "hwSetPitch",
+     "file": "game/audio/musyx/hwSetPitch.c",
+     "kind": "fail",
+     "detail": "22 of 516; perturbed crash sig6"
+    },
+    {
+     "what": "hw_voices_alloc",
+     "file": "game/audio/musyx/hw_voices_alloc.c",
+     "kind": "fail",
+     "detail": "2 of 3; crash sig11"
+    },
+    {
+     "what": "sndPopGroup",
+     "file": "game/audio/musyx/sndPopGroup.c",
+     "kind": "fail",
+     "detail": "10 of 10; recorded battle word 00460001 vs 00460000"
+    },
+    {
+     "what": "synthSetBpm",
+     "file": "game/audio/musyx/synthSetBpm.c",
+     "kind": "fail",
+     "detail": "1 of 50; perturbed array index out of range"
+    },
+    {
+     "what": "synth_mcmd_set_adsr",
+     "file": "game/audio/musyx/synth_mcmd_set_adsr.c",
+     "kind": "fail",
+     "detail": "90 of 135; made 1 of 2 calls, curve_result word"
+    },
+    {
+     "what": "synth_porta_flag_set",
+     "file": "game/audio/musyx/synth_porta_flag_set.c",
+     "kind": "fail",
+     "detail": "25 of 121; perturbed crash sig6"
+    },
+    {
+     "what": "dataGetFX",
+     "file": "game/audio/musyx/dataGetFX.c",
+     "kind": "fail",
+     "detail": "17 of 54; battle return 0 vs 0x801A21F4"
+    },
+    {
+     "what": "hwIRQEnterCritical",
+     "file": "game/audio/musyx/hwIRQEnterCritical.c",
+     "kind": "fail",
+     "detail": "2 of 2; attract word 0x80038370 1 vs 0"
+    },
+    {
+     "what": "hw_lock_init",
+     "file": "game/audio/musyx/hw_lock_init.c",
+     "kind": "fail",
+     "detail": "4 of 4; attract word 0x80038368 0 vs 8002C3D0"
+    },
+    {
+     "what": "inpGetPitchBend",
+     "file": "game/audio/musyx/inpGetPitchBend.c",
+     "kind": "fail",
+     "detail": "2 of 75; perturbed return 0 vs 0x2000"
+    },
+    {
+     "what": "synth_mcmd_envelope",
+     "file": "game/audio/musyx/synth_mcmd_envelope.c",
+     "kind": "fail",
+     "detail": "118 of 199; perturbed division by zero"
+    },
+    {
+     "what": "macHandle",
+     "file": "game/audio/musyx/macHandle.c",
+     "kind": "fail",
+     "detail": "246 of 510; perturbed crash sig6"
+    },
+    {
+     "what": "snd_audio_frame",
+     "file": "game/audio/musyx/snd_audio_frame.c",
+     "kind": "fail",
+     "detail": "1 of 4; perturbed crash sig6"
+    },
+    {
+     "what": "dataGetMacro",
+     "file": "game/audio/musyx/dataGetMacro.c",
+     "kind": "fail",
+     "detail": "16 of 96; perturbed return 0 vs 0x801A2E40"
+    },
+    {
+     "what": "sndPushGroup",
+     "file": "game/audio/musyx/sndPushGroup.c",
+     "kind": "fail",
+     "detail": "5 of 5; TIMEOUT"
+    },
+    {
+     "what": "snd_group_insert_macros",
+     "file": "game/audio/musyx/snd_group_insert_macros.c",
+     "kind": "fail",
+     "detail": "5 of 5; TIMEOUT"
+    },
+    {
+     "what": "hw_dma_init",
+     "file": "game/audio/musyx/hw_dma_init.c",
+     "kind": "fail",
+     "detail": "3 of 3; attract crash sig6"
+    },
+    {
+     "what": "synth_mcmd_start_sample",
+     "file": "game/audio/musyx/synth_mcmd_start_sample.c",
+     "kind": "fail",
+     "detail": "150 of 268; perturbed made 1 of 2 calls"
+    },
+    {
+     "what": "s3d_emitters_start",
+     "file": "game/audio/musyx/s3d_emitters_start.c",
+     "kind": "fail",
+     "detail": "4 of 8; perturbed array index out of range"
+    },
+    {
+     "what": "synthFXStart",
+     "file": "game/audio/musyx/synthFXStart.c",
+     "kind": "fail",
+     "detail": "20 of 98; battle return 0xFFFFFFFF vs 0x29"
+    },
+    {
+     "what": "dataGetSample",
+     "file": "game/audio/musyx/dataGetSample.c",
+     "kind": "fail",
+     "detail": "35 of 116; return 0xFFFFFFFF vs 0; words 0x80056208/C"
+    },
+    {
+     "what": "hw_codebook_cache_init",
+     "file": "game/audio/musyx/hw_codebook_cache_init.c",
+     "kind": "fail",
+     "detail": "2 of 2 crash; nat_map_n64 pointer no native object"
+    },
+    {
+     "what": "snd_group_insert_sdir",
+     "file": "game/audio/musyx/snd_group_insert_sdir.c",
+     "kind": "fail",
+     "detail": "5 of 5 crash sig10"
+    },
+    {
+     "what": "snd_pool_find_macro",
+     "file": "game/audio/musyx/snd_pool_find_macro.c",
+     "kind": "fail",
+     "detail": "10 of 11 TIMEOUT at 2 s"
+    },
+    {
+     "what": "synthVolume",
+     "file": "game/audio/musyx/synthVolume.c",
+     "kind": "fail",
+     "detail": "25 of 126; words after unk_8004F670/unk_8004F648"
+    },
+    {
+     "what": "voiceIsLastStarted",
+     "file": "game/audio/musyx/voiceIsLastStarted.c",
+     "kind": "fail",
+     "detail": "71 of 994 crash sig6; bounds assertions voiceIsLastStarted.c:19/:23"
+    },
+    {
+     "what": "hwIRQLeaveCritical",
+     "file": "game/audio/musyx/hwIRQLeaveCritical.c",
+     "kind": "fail",
+     "detail": "2 of 2; unk_80038368+0x8 0 vs 1"
+    },
+    {
+     "what": "hwStart",
+     "file": "game/audio/musyx/hwStart.c",
+     "kind": "fail",
+     "detail": "54 of 147 perturbed crash sig6"
+    },
+    {
+     "what": "sndBSearch",
+     "file": "game/audio/musyx/sndBSearch.c",
+     "kind": "fail",
+     "detail": "89 of 92 crash sig11"
+    },
+    {
+     "what": "sndSeqPlayEx",
+     "file": "game/audio/musyx/sndSeqPlayEx.c",
+     "kind": "fail",
+     "detail": "20 of 20; crash sig6, index 0x71, recv would block"
+    },
+    {
+     "what": "dataRemoveMacro",
+     "file": "game/audio/musyx/dataRemoveMacro.c",
+     "kind": "fail",
+     "detail": "2 of 74 perturbed crash sig6 recv would block"
+    },
+    {
+     "what": "inpGetMidiCtrl",
+     "file": "game/audio/musyx/inpGetMidiCtrl.c",
+     "kind": "fail",
+     "detail": "17 of 278 perturbed crash sig6 assertion"
+    },
+    {
+     "what": "seqHandle",
+     "file": "game/audio/musyx/seqHandle.c",
+     "kind": "fail",
+     "detail": "39 of 103 perturbed division by zero"
+    },
+    {
+     "what": "seq_public_id_new",
+     "file": "game/audio/musyx/seq_public_id_new.c",
+     "kind": "fail",
+     "detail": "15 of 35 perturbed array index out of range"
+    },
+    {
+     "what": "synth_mcmd_set_note",
+     "file": "game/audio/musyx/synth_mcmd_set_note.c",
+     "kind": "fail",
+     "detail": "69 of 167 perturbed stray write 0x80050CE4"
+    },
+    {
+     "what": "hw_task_wait",
+     "file": "game/audio/musyx/hw_task_wait.c",
+     "kind": "fail",
+     "detail": "4 of 13; attract word 0x80152758 1 vs 0"
+    }
+   ],
+   "count": 77
+  },
+  {
+   "id": "G2",
+   "name": "audio-core",
+   "scope": "game/audio/*.c (not musyx)",
+   "files": [
+    "game/audio/ui_boxes_release_all.c",
+    "game/audio/snd_voice_start.c",
+    "game/audio/snd_free.c",
+    "game/audio/gate_cross_indices_update.c",
+    "game/audio/snd_node_free.c",
+    "game/audio/voice_is_active.c",
+    "game/audio/snd_params_set.c",
+    "game/audio/sound_frame_update.c",
+    "game/audio/car_model_ids_lookup.c",
+    "game/audio/heap_free_bytes.c",
+    "game/audio/snd_voice_rank_apply.c",
+    "game/audio/text_draw_fitted.c",
+    "game/audio/voice_entity_alloc.c",
+    "game/audio/car_paint_palette_build.c",
+    "game/audio/sound_emitters_spatialize.c",
+    "game/audio/car_model_tables_init.c",
+    "game/audio/res_palette_find.c",
+    "game/audio/voice_req_find.c",
+    "game/audio/music_stop.c",
+    "game/audio/text_right_align_x.c",
+    "game/audio/voice_request_doppler_set.c",
+    "game/audio/text_font_tables_refresh.c",
+    "game/audio/car_engine_sound_update.c",
+    "game/audio/snd_listeners_update.c",
+    "game/audio/voice_is_playing.c",
+    "game/audio/voice_request_pan_set.c",
+    "game/audio/car_sound_update.c",
+    "game/audio/skid_marks_fade.c",
+    "game/audio/snd_listener_add.c",
+    "game/audio/voice_request_start.c",
+    "game/audio/venue_placements_spawn.c"
+   ],
+   "failures": [
+    {
+     "what": "ui_boxes_release_all",
+     "file": "game/audio/ui_boxes_release_all.c",
+     "kind": "fail",
+     "detail": "73 of 124; input_buffer words differ"
+    },
+    {
+     "what": "snd_voice_start",
+     "file": "game/audio/snd_voice_start.c",
+     "kind": "fail",
+     "detail": "20 of 98; return 0 vs 1, calls missing"
+    },
+    {
+     "what": "snd_free",
+     "file": "game/audio/snd_free.c",
+     "kind": "fail",
+     "detail": "2 of 2; made 1 of 2 recorded calls"
+    },
+    {
+     "what": "gate_cross_indices_update",
+     "file": "game/audio/gate_cross_indices_update.c",
+     "kind": "fail",
+     "detail": "64 of 76; crashed signal 5"
+    },
+    {
+     "what": "snd_node_free",
+     "file": "game/audio/snd_node_free.c",
+     "kind": "fail",
+     "detail": "397 of 435; heap word 0 vs recorded, stray writes"
+    },
+    {
+     "what": "voice_is_active",
+     "file": "game/audio/voice_is_active.c",
+     "kind": "fail",
+     "detail": "4 of 122; return 0 vs 1"
+    },
+    {
+     "what": "snd_params_set",
+     "file": "game/audio/snd_params_set.c",
+     "kind": "fail",
+     "detail": "51 of 78 recorded gRenderSync+8, gTrackBestLap words"
+    },
+    {
+     "what": "sound_frame_update",
+     "file": "game/audio/sound_frame_update.c",
+     "kind": "fail",
+     "detail": "50 of 54 recorded crash sig11"
+    },
+    {
+     "what": "car_model_ids_lookup",
+     "file": "game/audio/car_model_ids_lookup.c",
+     "kind": "fail",
+     "detail": "230 of 230; gRenderSync+0x18 FFFFFFFF vs 4C004C01"
+    },
+    {
+     "what": "heap_free_bytes",
+     "file": "game/audio/heap_free_bytes.c",
+     "kind": "fail",
+     "detail": "1 of 44; perturbed word gPlayerCarState2+0x8"
+    },
+    {
+     "what": "snd_voice_rank_apply",
+     "file": "game/audio/snd_voice_rank_apply.c",
+     "kind": "fail",
+     "detail": "1 of 540; perturbed old_frames+0x18 word"
+    },
+    {
+     "what": "text_draw_fitted",
+     "file": "game/audio/text_draw_fitted.c",
+     "kind": "fail",
+     "detail": "48 of 48; battle nat_map_n64 pointer no native object"
+    },
+    {
+     "what": "voice_entity_alloc",
+     "file": "game/audio/voice_entity_alloc.c",
+     "kind": "fail",
+     "detail": "56 of 56; obstacle crashed sig11"
+    },
+    {
+     "what": "car_paint_palette_build",
+     "file": "game/audio/car_paint_palette_build.c",
+     "kind": "fail",
+     "detail": "23 of 23; attract crash sig11"
+    },
+    {
+     "what": "sound_emitters_spatialize",
+     "file": "game/audio/sound_emitters_spatialize.c",
+     "kind": "fail",
+     "detail": "80 of 81; obstacle stray write old_frames+0x18"
+    },
+    {
+     "what": "car_model_tables_init",
+     "file": "game/audio/car_model_tables_init.c",
+     "kind": "fail",
+     "detail": "89 of 89; gRenderSync words FFFFFFFF vs 4C004C01"
+    },
+    {
+     "what": "res_palette_find",
+     "file": "game/audio/res_palette_find.c",
+     "kind": "fail",
+     "detail": "76 of 92; extra call 0x80092D80"
+    },
+    {
+     "what": "voice_req_find",
+     "file": "game/audio/voice_req_find.c",
+     "kind": "fail",
+     "detail": "625 of 625; pak_ghost crash sig11"
+    },
+    {
+     "what": "music_stop",
+     "file": "game/audio/music_stop.c",
+     "kind": "fail",
+     "detail": "149 of 149; battle words 00460001 vs 00460000"
+    },
+    {
+     "what": "text_right_align_x",
+     "file": "game/audio/text_right_align_x.c",
+     "kind": "fail",
+     "detail": "178 of 178; obstacle crash sig6"
+    },
+    {
+     "what": "voice_request_doppler_set",
+     "file": "game/audio/voice_request_doppler_set.c",
+     "kind": "fail",
+     "detail": "144 of 346; battle crash sig11"
+    },
+    {
+     "what": "text_font_tables_refresh",
+     "file": "game/audio/text_font_tables_refresh.c",
+     "kind": "fail",
+     "detail": "174 of 272; attract crash sig6"
+    },
+    {
+     "what": "car_engine_sound_update",
+     "file": "game/audio/car_engine_sound_update.c",
+     "kind": "fail",
+     "detail": "78 of 161; perturbed heap_blk_80217EE4 words 0"
+    },
+    {
+     "what": "snd_listeners_update",
+     "file": "game/audio/snd_listeners_update.c",
+     "kind": "fail",
+     "detail": "135 of 139; crash sig11, heap_blk word (0x800DEC8C; file by name)"
+    },
+    {
+     "what": "voice_is_playing",
+     "file": "game/audio/voice_is_playing.c",
+     "kind": "fail",
+     "detail": "30 of 38; made 2 of 5 calls (0x800BF148; file by name)"
+    },
+    {
+     "what": "voice_request_pan_set",
+     "file": "game/audio/voice_request_pan_set.c",
+     "kind": "fail",
+     "detail": "273 of 273 crash sig11 (0x80095B10; file by name)"
+    },
+    {
+     "what": "car_sound_update",
+     "file": "game/audio/car_sound_update.c",
+     "kind": "fail",
+     "detail": "35 of 158 perturbed array index out of range (0x800E05F0; file by name)"
+    },
+    {
+     "what": "skid_marks_fade",
+     "file": "game/audio/skid_marks_fade.c",
+     "kind": "fail",
+     "detail": "78 of 84; attract word FFF0FFF0 vs 03F003F0"
+    },
+    {
+     "what": "snd_listener_add",
+     "file": "game/audio/snd_listener_add.c",
+     "kind": "fail",
+     "detail": "44 of 44; battle crash sig11"
+    },
+    {
+     "what": "voice_request_start",
+     "file": "game/audio/voice_request_start.c",
+     "kind": "fail",
+     "detail": "835 of 856; attract crash sig11"
+    },
+    {
+     "what": "venue_placements_spawn",
+     "file": "game/audio/venue_placements_spawn.c",
+     "kind": "fail",
+     "detail": "32 of 33; attract array index out of range"
+    }
+   ],
+   "count": 31
+  },
+  {
+   "id": "G3",
+   "name": "frontend-menu-ui-save-input-modes",
+   "scope": "game/{frontend,menu,ui,save,input,lang,modes,pak}/*",
+   "files": [
+    "game/save/profile_mode_get.c",
+    "game/input/fe_screen_dispatch.c",
+    "game/frontend/results_order_build.c",
+    "game/frontend/gfx_frame_begin.c",
+    "game/frontend/results_standings_text.c",
+    "game/frontend/pause_panel_clear.c",
+    "game/modes/unl_recompute.c",
+    "game/frontend/pause_panel_setup.c",
+    "game/save/blast_effect_spawn.c",
+    "game/menu/audio_options_layout_measure.c",
+    "game/frontend/GetHighScoreName.c",
+    "game/frontend/pause_confirm_draw.c",
+    "game/pak/pak_note_link.c",
+    "game/frontend/results_screen_step.c",
+    "game/lang/lang_init.c",
+    "game/frontend/postrace_screen_draw.c",
+    "game/frontend/validate_and_call.c",
+    "game/menu/video_options_screen.c",
+    "game/save/profile_options_sync.c",
+    "game/pak/pak_port_dirty_refresh.c",
+    "game/ui/ui_dl_begin.c",
+    "game/input/pad_process.c",
+    "game/pak/pak_str_decode.c",
+    "game/lang/lang_res_swap.c",
+    "game/lang/lang_update.c",
+    "game/menu/audio_options_anim.c",
+    "game/menu/video_options_screen_setup.c",
+    "game/menu/options_menu_anim.c",
+    "game/menu/audio_options_slide_draw.c",
+    "game/menu/audio_options_draw.c",
+    "game/modes/stunt_detect_endo.c",
+    "game/save/option_default_get.c",
+    "game/input/blit_slot_data_set.c",
+    "game/frontend/ui_dl_end.c",
+    "game/frontend/notice_box_create_once.c",
+    "game/frontend/options_menu_setup.c",
+    "game/input/rumble_init_all.c",
+    "game/save/pak_notes_close_all.c",
+    "game/save/pak_port_flush.c",
+    "game/save/profile_car_part_set.c",
+    "game/frontend/ui_frame_draw.c",
+    "game/frontend/res_record_find_by_name.c",
+    "game/modes/stunt_detect_roll.c",
+    "game/input/blit_slot_flip_flag_set.c",
+    "game/frontend/ui_draw_flags_clear.c",
+    "game/frontend/options_menu_input.c",
+    "game/frontend/snd_listener_vectors_set.c",
+    "game/frontend/results_menu_draw.c",
+    "game/save/profile_car_set.c",
+    "game/frontend/options_screen_draw.c",
+    "game/modes/circuit_session_rebuild.c",
+    "game/frontend/text_draw_string.c",
+    "game/modes/stunt_detect_wheelie.c",
+    "game/input/process_inputs.c",
+    "game/save/profile_track_get.c",
+    "game/save/profile_car_get.c",
+    "game/frontend/results_menu_close.c",
+    "game/input/blit_controllers_present_update.c",
+    "game/frontend/checkword.c",
+    "game/menu/audio_options_input.c",
+    "game/save/profile_mode_set.c",
+    "game/frontend/text_byte_len.c",
+    "game/modes/text_char_spacing_set.c",
+    "game/input/car_impact_feedback.c",
+    "game/frontend/attract_demo_race.c",
+    "game/frontend/options_row_draw.c",
+    "game/modes/stunt_award.c",
+    "game/frontend/results_menu_boxes_set.c",
+    "game/frontend/FilterBadChars.c",
+    "game/frontend/results_standings_stunt_draw.c",
+    "game/frontend/title_text_draw.c",
+    "game/frontend/results_screen_mode_set.c"
+   ],
+   "failures": [
+    {
+     "what": "profile_mode_get",
+     "file": "game/save/profile_mode_get.c",
+     "kind": "fail",
+     "detail": "8 of 17; pak_create crashed signal 11"
+    },
+    {
+     "what": "fe_screen_dispatch",
+     "file": "game/input/fe_screen_dispatch.c",
+     "kind": "fail",
+     "detail": "2 of 2; state words zero where recorded nonzero"
+    },
+    {
+     "what": "results_order_build",
+     "file": "game/frontend/results_order_build.c",
+     "kind": "fail",
+     "detail": "226 of 697; crash signal 5"
+    },
+    {
+     "what": "gfx_frame_begin",
+     "file": "game/frontend/gfx_frame_begin.c",
+     "kind": "fail",
+     "detail": "241 of 241; crashed signal 11"
+    },
+    {
+     "what": "results_standings_text",
+     "file": "game/frontend/results_standings_text.c",
+     "kind": "fail",
+     "detail": "19 of 19; crashed signal 11"
+    },
+    {
+     "what": "pause_panel_clear",
+     "file": "game/frontend/pause_panel_clear.c",
+     "kind": "fail",
+     "detail": "7 of 20; last_notch+0xBAC differs"
+    },
+    {
+     "what": "unl_recompute",
+     "file": "game/modes/unl_recompute.c",
+     "kind": "fail",
+     "detail": "9 of 68; crashed signal 11"
+    },
+    {
+     "what": "pause_panel_setup",
+     "file": "game/frontend/pause_panel_setup.c",
+     "kind": "fail",
+     "detail": "11 of 15; page_tex+0x4 8021A9E8 vs 8021A9E4"
+    },
+    {
+     "what": "blast_effect_spawn",
+     "file": "game/save/blast_effect_spawn.c",
+     "kind": "fail",
+     "detail": "102 of 102; dc_thunk record in caller frame"
+    },
+    {
+     "what": "audio_options_layout_measure",
+     "file": "game/menu/audio_options_layout_measure.c",
+     "kind": "fail",
+     "detail": "2 of 2; callee order, crash sig11"
+    },
+    {
+     "what": "GetHighScoreName",
+     "file": "game/frontend/GetHighScoreName.c",
+     "kind": "fail",
+     "detail": "12 of 26; crash sig11, array index"
+    },
+    {
+     "what": "pause_confirm_draw",
+     "file": "game/frontend/pause_confirm_draw.c",
+     "kind": "fail",
+     "detail": "8 of 8; nat_map_n64 pointer no native object"
+    },
+    {
+     "what": "pak_note_link",
+     "file": "game/pak/pak_note_link.c",
+     "kind": "fail",
+     "detail": "6 of 7; link words differ"
+    },
+    {
+     "what": "results_screen_step",
+     "file": "game/frontend/results_screen_step.c",
+     "kind": "fail",
+     "detail": "37 of 68; crash sig11, extra call"
+    },
+    {
+     "what": "lang_init",
+     "file": "game/lang/lang_init.c",
+     "kind": "fail",
+     "detail": "9 of 16; gDmaInitialized not set, crash"
+    },
+    {
+     "what": "postrace_screen_draw",
+     "file": "game/frontend/postrace_screen_draw.c",
+     "kind": "fail",
+     "detail": "50 of 50; nat_map_n64 pointer no native object"
+    },
+    {
+     "what": "validate_and_call",
+     "file": "game/frontend/validate_and_call.c",
+     "kind": "fail",
+     "detail": "7 of 61; return 0 vs 0xFFFFFFFF"
+    },
+    {
+     "what": "video_options_screen",
+     "file": "game/menu/video_options_screen.c",
+     "kind": "fail",
+     "detail": "15 of 15; words differ from recording"
+    },
+    {
+     "what": "profile_options_sync",
+     "file": "game/save/profile_options_sync.c",
+     "kind": "fail",
+     "detail": "9 of 12; gViewportDataPtr, crash sig11"
+    },
+    {
+     "what": "pak_port_dirty_refresh",
+     "file": "game/pak/pak_port_dirty_refresh.c",
+     "kind": "fail",
+     "detail": "4 of 8 perturbed array index out of range"
+    },
+    {
+     "what": "ui_dl_begin",
+     "file": "game/ui/ui_dl_begin.c",
+     "kind": "fail",
+     "detail": "200 of 258 perturbed"
+    },
+    {
+     "what": "pad_process",
+     "file": "game/input/pad_process.c",
+     "kind": "fail",
+     "detail": "20 of 236 perturbed"
+    },
+    {
+     "what": "pak_str_decode",
+     "file": "game/pak/pak_str_decode.c",
+     "kind": "fail",
+     "detail": "1 of 18 perturbed"
+    },
+    {
+     "what": "lang_res_swap",
+     "file": "game/lang/lang_res_swap.c",
+     "kind": "fail",
+     "detail": "1 of 1 recorded words differ"
+    },
+    {
+     "what": "lang_update",
+     "file": "game/lang/lang_update.c",
+     "kind": "fail",
+     "detail": "1 of 1 recorded words differ"
+    },
+    {
+     "what": "audio_options_anim",
+     "file": "game/menu/audio_options_anim.c",
+     "kind": "fail",
+     "detail": "11 of 11 recorded slot_table words 0"
+    },
+    {
+     "what": "video_options_screen_setup",
+     "file": "game/menu/video_options_screen_setup.c",
+     "kind": "fail",
+     "detail": "1 of 1 recorded words differ"
+    },
+    {
+     "what": "options_menu_anim",
+     "file": "game/menu/options_menu_anim.c",
+     "kind": "fail",
+     "detail": "11 of 11 recorded slot_table words 0"
+    },
+    {
+     "what": "audio_options_slide_draw",
+     "file": "game/menu/audio_options_slide_draw.c",
+     "kind": "fail",
+     "detail": "11 of 11 recorded nat_map_n64 pointer no native object"
+    },
+    {
+     "what": "audio_options_draw",
+     "file": "game/menu/audio_options_draw.c",
+     "kind": "fail",
+     "detail": "11 of 11 recorded nat_map_n64 pointer no native object"
+    },
+    {
+     "what": "stunt_detect_endo",
+     "file": "game/modes/stunt_detect_endo.c",
+     "kind": "fail",
+     "detail": "9 of 46; perturbed array index out of range"
+    },
+    {
+     "what": "option_default_get",
+     "file": "game/save/option_default_get.c",
+     "kind": "fail",
+     "detail": "10 of 49; perturbed return 0xFFFFFFFF vs 0x3"
+    },
+    {
+     "what": "blit_slot_data_set",
+     "file": "game/input/blit_slot_data_set.c",
+     "kind": "fail",
+     "detail": "13 of 393; perturbed crash sig6"
+    },
+    {
+     "what": "ui_dl_end",
+     "file": "game/frontend/ui_dl_end.c",
+     "kind": "fail",
+     "detail": "161 of 429; perturbed 2D display list buffer index 0xFFFF"
+    },
+    {
+     "what": "notice_box_create_once",
+     "file": "game/frontend/notice_box_create_once.c",
+     "kind": "fail",
+     "detail": "3 of 8; perturbed crash sig11"
+    },
+    {
+     "what": "options_menu_setup",
+     "file": "game/frontend/options_menu_setup.c",
+     "kind": "fail",
+     "detail": "1 of 1; menu_options word 80288FE8 vs 80288FE4"
+    },
+    {
+     "what": "rumble_init_all",
+     "file": "game/input/rumble_init_all.c",
+     "kind": "fail",
+     "detail": "1 of 4; perturbed lock_queue+0x8 2 vs 1"
+    },
+    {
+     "what": "pak_notes_close_all",
+     "file": "game/save/pak_notes_close_all.c",
+     "kind": "fail",
+     "detail": "5 of 9; perturbed array index out of range"
+    },
+    {
+     "what": "pak_port_flush",
+     "file": "game/save/pak_port_flush.c",
+     "kind": "fail",
+     "detail": "7 of 20; perturbed array index out of range"
+    },
+    {
+     "what": "profile_car_part_set",
+     "file": "game/save/profile_car_part_set.c",
+     "kind": "fail",
+     "detail": "14 of 67; perturbed profile block range fault"
+    },
+    {
+     "what": "ui_frame_draw",
+     "file": "game/frontend/ui_frame_draw.c",
+     "kind": "fail",
+     "detail": "92 of 92; attract nat_map_n64 pointer no native object"
+    },
+    {
+     "what": "res_record_find_by_name",
+     "file": "game/frontend/res_record_find_by_name.c",
+     "kind": "fail",
+     "detail": "209 of 229; extra call 0x80092D80"
+    },
+    {
+     "what": "stunt_detect_roll",
+     "file": "game/modes/stunt_detect_roll.c",
+     "kind": "fail",
+     "detail": "8 of 24; perturbed array index out of range"
+    },
+    {
+     "what": "blit_slot_flip_flag_set",
+     "file": "game/input/blit_slot_flip_flag_set.c",
+     "kind": "fail",
+     "detail": "3 of 221; perturbed crash sig6"
+    },
+    {
+     "what": "ui_draw_flags_clear",
+     "file": "game/frontend/ui_draw_flags_clear.c",
+     "kind": "fail",
+     "detail": "41 of 156; perturbed gfx2p pointer/word"
+    },
+    {
+     "what": "options_menu_input",
+     "file": "game/frontend/options_menu_input.c",
+     "kind": "fail",
+     "detail": "14 of 14; menu_options word diffs"
+    },
+    {
+     "what": "snd_listener_vectors_set",
+     "file": "game/frontend/snd_listener_vectors_set.c",
+     "kind": "fail",
+     "detail": "612 of 612; battle heap_blk words 0 vs floats"
+    },
+    {
+     "what": "results_menu_draw",
+     "file": "game/frontend/results_menu_draw.c",
+     "kind": "fail",
+     "detail": "92 of 92; pak_ghost nat_map_n64 pointer no native object"
+    },
+    {
+     "what": "profile_car_set",
+     "file": "game/save/profile_car_set.c",
+     "kind": "fail",
+     "detail": "7 of 31; pak_create crash sig11"
+    },
+    {
+     "what": "options_screen_draw",
+     "file": "game/frontend/options_screen_draw.c",
+     "kind": "fail",
+     "detail": "15 of 15; menu_options nat_map_n64 pointer no native object"
+    },
+    {
+     "what": "circuit_session_rebuild",
+     "file": "game/modes/circuit_session_rebuild.c",
+     "kind": "fail",
+     "detail": "1 of 27; perturbed array index out of range"
+    },
+    {
+     "what": "text_draw_string",
+     "file": "game/frontend/text_draw_string.c",
+     "kind": "fail",
+     "detail": "103 of 104; attract nat_map_n64 pointer no native object"
+    },
+    {
+     "what": "stunt_detect_wheelie",
+     "file": "game/modes/stunt_detect_wheelie.c",
+     "kind": "fail",
+     "detail": "12 of 50; array index out of range (0x800C2004; file by name)"
+    },
+    {
+     "what": "process_inputs",
+     "file": "game/input/process_inputs.c",
+     "kind": "fail",
+     "detail": "18 of 63; stray write unk_80156950+0x8 NaN (0x800C997C; file by name)"
+    },
+    {
+     "what": "profile_track_get",
+     "file": "game/save/profile_track_get.c",
+     "kind": "fail",
+     "detail": "33 of 33 crash sig11 (0x800CDC3C; file by name)"
+    },
+    {
+     "what": "profile_car_get",
+     "file": "game/save/profile_car_get.c",
+     "kind": "fail",
+     "detail": "58 of 58 crash sig11 (0x800CDE88; file by name)"
+    },
+    {
+     "what": "results_menu_close",
+     "file": "game/frontend/results_menu_close.c",
+     "kind": "fail",
+     "detail": "6 of 9; cont_status+0x14 0 vs 80146250 (0x800F8754; file by name)"
+    },
+    {
+     "what": "blit_controllers_present_update",
+     "file": "game/input/blit_controllers_present_update.c",
+     "kind": "fail",
+     "detail": "5 of 33; last_notch+0xB0C word (0x80094FE8; file by name)"
+    },
+    {
+     "what": "checkword",
+     "file": "game/frontend/checkword.c",
+     "kind": "fail",
+     "detail": "96 of 96 crash sig6 nat_map_n64 (0x800F0674; file by name)"
+    },
+    {
+     "what": "audio_options_input",
+     "file": "game/menu/audio_options_input.c",
+     "kind": "fail",
+     "detail": "13 of 13; unk_80114638 0 vs 80256E60 (0x800D7634; file by name)"
+    },
+    {
+     "what": "profile_mode_set",
+     "file": "game/save/profile_mode_set.c",
+     "kind": "fail",
+     "detail": "2 of 26 crash sig11 (0x800CDA90; file by name)"
+    },
+    {
+     "what": "text_byte_len",
+     "file": "game/frontend/text_byte_len.c",
+     "kind": "fail",
+     "detail": "4 of 579 perturbed return 0x2 vs 0x3"
+    },
+    {
+     "what": "text_char_spacing_set",
+     "file": "game/modes/text_char_spacing_set.c",
+     "kind": "fail",
+     "detail": "11 of 22; attract crash sig6 nat_map_n64"
+    },
+    {
+     "what": "car_impact_feedback",
+     "file": "game/input/car_impact_feedback.c",
+     "kind": "fail",
+     "detail": "4 of 607 perturbed array index out of range"
+    },
+    {
+     "what": "attract_demo_race",
+     "file": "game/frontend/attract_demo_race.c",
+     "kind": "fail",
+     "detail": "12 of 12; attract valid_count 1 vs 0"
+    },
+    {
+     "what": "options_row_draw",
+     "file": "game/frontend/options_row_draw.c",
+     "kind": "fail",
+     "detail": "64 of 64; menu_options nat_map_n64 pointer no native object"
+    },
+    {
+     "what": "stunt_award",
+     "file": "game/modes/stunt_award.c",
+     "kind": "fail",
+     "detail": "21 of 64 perturbed array index out of range"
+    },
+    {
+     "what": "results_menu_boxes_set",
+     "file": "game/frontend/results_menu_boxes_set.c",
+     "kind": "fail",
+     "detail": "33 of 37; pak_ghost word 8021A9E8 vs 8021A9E4"
+    },
+    {
+     "what": "FilterBadChars",
+     "file": "game/frontend/FilterBadChars.c",
+     "kind": "fail",
+     "detail": "9 of 25; pak_create crash sig6 nat_map_n64"
+    },
+    {
+     "what": "results_standings_stunt_draw",
+     "file": "game/frontend/results_standings_stunt_draw.c",
+     "kind": "fail",
+     "detail": "10 of 10 perturbed crash sig11"
+    },
+    {
+     "what": "title_text_draw",
+     "file": "game/frontend/title_text_draw.c",
+     "kind": "fail",
+     "detail": "34 of 34; attract res chunk table too long"
+    },
+    {
+     "what": "results_screen_mode_set",
+     "file": "game/frontend/results_screen_mode_set.c",
+     "kind": "fail",
+     "detail": "14 of 20; pak_ghost crash sig11"
+    }
+   ],
+   "count": 72
+  },
+  {
+   "id": "G4",
+   "name": "hud-battle-text",
+   "scope": "game/{hud,battle,text}/*",
+   "files": [
+    "game/hud/NewBlit.c",
+    "game/hud/MBOX_FindTexture_Err.c",
+    "game/hud/hud_laptime_box_anim.c",
+    "game/hud/hud_rumble_insert_prompt.c",
+    "game/battle/battle_round_text_draw.c",
+    "game/hud/NewMultiBlit.c",
+    "game/hud/hud_laptime_popup_anim.c",
+    "game/text/text_style_reset.c",
+    "game/hud/hud_odometer_anim.c",
+    "game/hud/hud_time_remaining_clock.c",
+    "game/text/text_center_x.c",
+    "game/text/text_ellipsize_to_width.c",
+    "game/hud/UpdateBlit.c",
+    "game/battle/battle_player_reset.c",
+    "game/hud/hud_speed_bg_anim.c",
+    "game/hud/AnimateSpeed.c",
+    "game/battle/battle_scorch_place.c",
+    "game/hud/InitBlit.c",
+    "game/hud/screen_point_lists_scroll.c",
+    "game/hud/hud_place_counter_draw.c",
+    "game/hud/AnimateDot.c",
+    "game/text/text_glyphs_emit.c",
+    "game/hud/AnimateFlag.c",
+    "game/hud/RemoveBlit.c",
+    "game/hud/AnimateRadar.c",
+    "game/hud/hud_finish_panel_anim.c",
+    "game/hud/hud_coin_icons_draw.c"
+   ],
+   "failures": [
+    {
+     "what": "NewBlit",
+     "file": "game/hud/NewBlit.c",
+     "kind": "fail",
+     "detail": "27 of 43; attract crashed signal 6"
+    },
+    {
+     "what": "MBOX_FindTexture_Err",
+     "file": "game/hud/MBOX_FindTexture_Err.c",
+     "kind": "fail",
+     "detail": "294 of 294; extra call 0x80092D80"
+    },
+    {
+     "what": "hud_laptime_box_anim",
+     "file": "game/hud/hud_laptime_box_anim.c",
+     "kind": "fail",
+     "detail": "2 of 17; stray write 0x80140C04"
+    },
+    {
+     "what": "hud_rumble_insert_prompt",
+     "file": "game/hud/hud_rumble_insert_prompt.c",
+     "kind": "fail",
+     "detail": "8 of 23; perturbed crash signal 11"
+    },
+    {
+     "what": "battle_round_text_draw",
+     "file": "game/battle/battle_round_text_draw.c",
+     "kind": "fail",
+     "detail": "47 of 47; nat_map_n64 pointer is no native object"
+    },
+    {
+     "what": "NewMultiBlit",
+     "file": "game/hud/NewMultiBlit.c",
+     "kind": "fail",
+     "detail": "10 of 25; words after sound_handles differ"
+    },
+    {
+     "what": "hud_laptime_popup_anim",
+     "file": "game/hud/hud_laptime_popup_anim.c",
+     "kind": "fail",
+     "detail": "9 of 14; crash sig6/sig11"
+    },
+    {
+     "what": "text_style_reset",
+     "file": "game/text/text_style_reset.c",
+     "kind": "fail",
+     "detail": "120 of 155; stray write 0x80114748"
+    },
+    {
+     "what": "hud_odometer_anim",
+     "file": "game/hud/hud_odometer_anim.c",
+     "kind": "fail",
+     "detail": "68 of 119 perturbed"
+    },
+    {
+     "what": "hud_time_remaining_clock",
+     "file": "game/hud/hud_time_remaining_clock.c",
+     "kind": "fail",
+     "detail": "24 of 28 recorded nat_map_n64 pointer no native object"
+    },
+    {
+     "what": "text_center_x",
+     "file": "game/text/text_center_x.c",
+     "kind": "fail",
+     "detail": "39 of 39 recorded crash sig6"
+    },
+    {
+     "what": "text_ellipsize_to_width",
+     "file": "game/text/text_ellipsize_to_width.c",
+     "kind": "fail",
+     "detail": "36 of 36 recorded crash sig6"
+    },
+    {
+     "what": "UpdateBlit",
+     "file": "game/hud/UpdateBlit.c",
+     "kind": "fail",
+     "detail": "160 of 260; perturbed stray write 0x80140C04"
+    },
+    {
+     "what": "battle_player_reset",
+     "file": "game/battle/battle_player_reset.c",
+     "kind": "fail",
+     "detail": "5 of 15; perturbed array index out of range"
+    },
+    {
+     "what": "hud_speed_bg_anim",
+     "file": "game/hud/hud_speed_bg_anim.c",
+     "kind": "fail",
+     "detail": "31 of 62; perturbed crash sig11"
+    },
+    {
+     "what": "AnimateSpeed",
+     "file": "game/hud/AnimateSpeed.c",
+     "kind": "fail",
+     "detail": "208 of 208; obstacle nat_map_n64 pointer no native object"
+    },
+    {
+     "what": "battle_scorch_place",
+     "file": "game/battle/battle_scorch_place.c",
+     "kind": "fail",
+     "detail": "11 of 18; pak_ghost mtx_cursor words"
+    },
+    {
+     "what": "InitBlit",
+     "file": "game/hud/InitBlit.c",
+     "kind": "fail",
+     "detail": "51 of 175; sound_handles words differ (0x800B362C; file by name)"
+    },
+    {
+     "what": "screen_point_lists_scroll",
+     "file": "game/hud/screen_point_lists_scroll.c",
+     "kind": "fail",
+     "detail": "261 of 262; mtx_cursor words (0x800FC9F8; file by name)"
+    },
+    {
+     "what": "hud_place_counter_draw",
+     "file": "game/hud/hud_place_counter_draw.c",
+     "kind": "fail",
+     "detail": "57 of 75; callee order, made 9 of 28 calls (0x80107AF4; file by name)"
+    },
+    {
+     "what": "AnimateDot",
+     "file": "game/hud/AnimateDot.c",
+     "kind": "fail",
+     "detail": "287 of 306; unk_8014765C words (0x80109A60; file by name)"
+    },
+    {
+     "what": "text_glyphs_emit",
+     "file": "game/text/text_glyphs_emit.c",
+     "kind": "fail",
+     "detail": "114 of 114; nat_map_n64 pointer no native object (0x800B6788; file by name)"
+    },
+    {
+     "what": "AnimateFlag",
+     "file": "game/hud/AnimateFlag.c",
+     "kind": "fail",
+     "detail": "1 of 24 perturbed; last_notch+0x82C word (0x80109F54; file by name)"
+    },
+    {
+     "what": "RemoveBlit",
+     "file": "game/hud/RemoveBlit.c",
+     "kind": "fail",
+     "detail": "53 of 191 perturbed crash sig5"
+    },
+    {
+     "what": "AnimateRadar",
+     "file": "game/hud/AnimateRadar.c",
+     "kind": "fail",
+     "detail": "10 of 24 perturbed last_notch+0x5CC word, stray write"
+    },
+    {
+     "what": "hud_finish_panel_anim",
+     "file": "game/hud/hud_finish_panel_anim.c",
+     "kind": "fail",
+     "detail": "19 of 31; battle crash sig6 nat_map_n64"
+    },
+    {
+     "what": "hud_coin_icons_draw",
+     "file": "game/hud/hud_coin_icons_draw.c",
+     "kind": "fail",
+     "detail": "765 of 765; pak_ghost nat_map_n64 pointer no native object"
+    }
+   ],
+   "count": 27
+  },
+  {
+   "id": "G5",
+   "name": "render-scene-view-tex-blit",
+   "scope": "game/{render,scene,view,tex,blit}/*",
+   "files": [
+    "game/render/car_vis_flag_clear.c",
+    "game/render/poly_record_set.c",
+    "game/render/scene_reset.c",
+    "game/render/rdl_text_sprintf.c",
+    "game/render/scene_walk.c",
+    "game/blit/blit_slot_callback_flag_set.c",
+    "game/render/dl_image_addrs_rebase.c",
+    "game/scene/scene_node_find_prev.c",
+    "game/view/viewport_setup.c",
+    "game/scene/scene_node_world_pos.c",
+    "game/view/view_frame_quads_free.c",
+    "game/scene/scene_node_free.c",
+    "game/view/view_record_pos_to_player_node.c",
+    "game/blit/blit_slot_crop_set.c",
+    "game/view/view_vec_clear.c",
+    "game/scene/scene_node_create_owned.c",
+    "game/scene/scene_mtx_instance.c",
+    "game/tex/tex_anim_init.c",
+    "game/render/scene_node_hide.c",
+    "game/render/screen_dim_curve_set.c",
+    "game/render/model_record_f10_get.c",
+    "game/render/screen_fade_set.c",
+    "game/render/scene_node_tex_set.c",
+    "game/render/race_prepare_step.c",
+    "game/render/render_view.c",
+    "game/render/car_light_tex_select.c",
+    "game/scene/scene_mtx_axes.c",
+    "game/scene/scene_node_last_sibling.c",
+    "game/view/split_views_setup_2p_full_width.c",
+    "game/render/ui_fade_apply.c",
+    "game/render/car_model_texture_get.c",
+    "game/render/scene_mtx_far.c",
+    "game/render/scene_node_link.c",
+    "game/render/tex_anim_update.c"
+   ],
+   "failures": [
+    {
+     "what": "car_vis_flag_clear",
+     "file": "game/render/car_vis_flag_clear.c",
+     "kind": "fail",
+     "detail": "6 of 61; array index out of range"
+    },
+    {
+     "what": "poly_record_set",
+     "file": "game/render/poly_record_set.c",
+     "kind": "fail",
+     "detail": "968 of 968; array index out of range (0x30)"
+    },
+    {
+     "what": "scene_reset",
+     "file": "game/render/scene_reset.c",
+     "kind": "fail",
+     "detail": "6 of 12; words zero where recorded nonzero"
+    },
+    {
+     "what": "text_sprintf",
+     "file": "game/render/rdl_text_sprintf.c",
+     "kind": "fail",
+     "detail": "10 of 91; word differs"
+    },
+    {
+     "what": "scene_walk",
+     "file": "game/render/scene_walk.c",
+     "kind": "fail",
+     "detail": "1117 of 1125; scene node model id beyond list"
+    },
+    {
+     "what": "blit_slot_callback_flag_set",
+     "file": "game/blit/blit_slot_callback_flag_set.c",
+     "kind": "fail",
+     "detail": "6 of 248; perturbed crash sig6"
+    },
+    {
+     "what": "dl_image_addrs_rebase",
+     "file": "game/render/dl_image_addrs_rebase.c",
+     "kind": "fail",
+     "detail": "135 of 143; heap block words differ"
+    },
+    {
+     "what": "scene_node_find_prev",
+     "file": "game/scene/scene_node_find_prev.c",
+     "kind": "fail",
+     "detail": "1 of 769; array index out of range"
+    },
+    {
+     "what": "viewport_setup",
+     "file": "game/view/viewport_setup.c",
+     "kind": "fail",
+     "detail": "1 of 1; gViewportBuffer words 0"
+    },
+    {
+     "what": "scene_node_world_pos",
+     "file": "game/scene/scene_node_world_pos.c",
+     "kind": "fail",
+     "detail": "15 of 41; float words differ"
+    },
+    {
+     "what": "view_frame_quads_free",
+     "file": "game/view/view_frame_quads_free.c",
+     "kind": "fail",
+     "detail": "37 of 47 perturbed words differ"
+    },
+    {
+     "what": "scene_node_free",
+     "file": "game/scene/scene_node_free.c",
+     "kind": "fail",
+     "detail": "2 of 215 perturbed root word, stray write"
+    },
+    {
+     "what": "view_record_pos_to_player_node",
+     "file": "game/view/view_record_pos_to_player_node.c",
+     "kind": "fail",
+     "detail": "16 of 80 perturbed crash sig5"
+    },
+    {
+     "what": "blit_slot_crop_set",
+     "file": "game/blit/blit_slot_crop_set.c",
+     "kind": "fail",
+     "detail": "4 of 341 perturbed"
+    },
+    {
+     "what": "view_vec_clear",
+     "file": "game/view/view_vec_clear.c",
+     "kind": "fail",
+     "detail": "3 of 8 perturbed"
+    },
+    {
+     "what": "scene_node_create_owned",
+     "file": "game/scene/scene_node_create_owned.c",
+     "kind": "fail",
+     "detail": "11 of 38 recorded crash sig6"
+    },
+    {
+     "what": "scene_mtx_instance",
+     "file": "game/scene/scene_mtx_instance.c",
+     "kind": "fail",
+     "detail": "120 of 125 recorded matrix words byte-swapped"
+    },
+    {
+     "what": "tex_anim_init",
+     "file": "game/tex/tex_anim_init.c",
+     "kind": "fail",
+     "detail": "9 of 9 recorded crash sig10"
+    },
+    {
+     "what": "scene_node_hide",
+     "file": "game/render/scene_node_hide.c",
+     "kind": "fail",
+     "detail": "2 of 387; perturbed array index out of range"
+    },
+    {
+     "what": "screen_dim_curve_set",
+     "file": "game/render/screen_dim_curve_set.c",
+     "kind": "fail",
+     "detail": "20 of 50; word 0F0A4000 vs 00504A70"
+    },
+    {
+     "what": "model_record_f10_get",
+     "file": "game/render/model_record_f10_get.c",
+     "kind": "fail",
+     "detail": "29 of 135; attract return float bits 0 vs 0x41BEF030"
+    },
+    {
+     "what": "screen_fade_set",
+     "file": "game/render/screen_fade_set.c",
+     "kind": "fail",
+     "detail": "1 of 18; perturbed display-list word differs"
+    },
+    {
+     "what": "scene_node_tex_set",
+     "file": "game/render/scene_node_tex_set.c",
+     "kind": "fail",
+     "detail": "6 of 351; perturbed array index out of range"
+    },
+    {
+     "what": "race_prepare_step",
+     "file": "game/render/race_prepare_step.c",
+     "kind": "fail",
+     "detail": "28 of 34; attract valid_count 1 vs 0"
+    },
+    {
+     "what": "render_view",
+     "file": "game/render/render_view.c",
+     "kind": "fail",
+     "detail": "11 of 81; obstacle crash sig6"
+    },
+    {
+     "what": "car_light_tex_select",
+     "file": "game/render/car_light_tex_select.c",
+     "kind": "fail",
+     "detail": "380 of 399; heap_blk byte/halfword swap (0x8008BEA4; file by name)"
+    },
+    {
+     "what": "scene_mtx_axes",
+     "file": "game/scene/scene_mtx_axes.c",
+     "kind": "fail",
+     "detail": "509 of 945; byte-swapped words (0x8009D99C; file by name)"
+    },
+    {
+     "what": "scene_node_last_sibling",
+     "file": "game/scene/scene_node_last_sibling.c",
+     "kind": "fail",
+     "detail": "170 of 454; array index out of range (0x8008E144; file by name)"
+    },
+    {
+     "what": "split_views_setup_2p_full_width",
+     "file": "game/view/split_views_setup_2p_full_width.c",
+     "kind": "fail",
+     "detail": "1 of 6; perturbed last_texture+0x18 (0x800A6404; file by name)"
+    },
+    {
+     "what": "ui_fade_apply",
+     "file": "game/render/ui_fade_apply.c",
+     "kind": "fail",
+     "detail": "15 of 82; words unk_80125B84+0x8 / unk_8012AB3C (0x8008A38C; file by name)"
+    },
+    {
+     "what": "car_model_texture_get",
+     "file": "game/render/car_model_texture_get.c",
+     "kind": "fail",
+     "detail": "12 of 127 perturbed array index out of range"
+    },
+    {
+     "what": "scene_mtx_far",
+     "file": "game/render/scene_mtx_far.c",
+     "kind": "fail",
+     "detail": "374 of 815; attract byte-swapped word"
+    },
+    {
+     "what": "scene_node_link",
+     "file": "game/render/scene_node_link.c",
+     "kind": "fail",
+     "detail": "390 of 458; perturbed word FFFFFFFF vs 0003FFFF"
+    },
+    {
+     "what": "tex_anim_update",
+     "file": "game/render/tex_anim_update.c",
+     "kind": "fail",
+     "detail": "270 of 270; attract crash sig11"
+    }
+   ],
+   "count": 34
+  },
+  {
+   "id": "G6",
+   "name": "camera-cars-ai",
+   "scope": "game/{camera,cars,car,ai}/*",
+   "files": [
+    "game/camera/camera_race_setup.c",
+    "game/cars/car_model_slot_init.c",
+    "game/camera/tire_force_calc.c",
+    "game/camera/View3Cam.c",
+    "game/camera/camera_scene_trigger_update.c",
+    "game/car/car_spark_update_tire0.c",
+    "game/cars/car_models_quads_create.c",
+    "game/camera/init_steady_move_cam.c",
+    "game/cars/carsetup.c",
+    "game/car/car_spark_update_tire1.c",
+    "game/car/car_draw_cb.c",
+    "game/car/car_shadow_quad_update.c",
+    "game/camera/text_wrap_line_count.c",
+    "game/camera/DeathCam.c",
+    "game/camera/level_object_pools_init.c",
+    "game/camera/car_orient_on_path.c",
+    "game/camera/tire_friction_circle.c",
+    "game/cars/car_mass_scale_calc.c",
+    "game/ai/audio_options_setup.c",
+    "game/camera/setcamview.c",
+    "game/camera/init_camera_on_track.c",
+    "game/cars/car_part_texture_set.c",
+    "game/camera/steady_move_cam.c",
+    "game/ai/ai_drive.c",
+    "game/cars/car_slots_shuffle_load.c",
+    "game/camera/view_projection_set.c",
+    "game/camera/cam_view_follow.c",
+    "game/cars/car_model_build.c"
+   ],
+   "failures": [
+    {
+     "what": "camera_race_setup",
+     "file": "game/camera/camera_race_setup.c",
+     "kind": "fail",
+     "detail": "128 of 128; heap_blk_80276E44 words differ (byte/halfword swap)"
+    },
+    {
+     "what": "car_model_slot_init",
+     "file": "game/cars/car_model_slot_init.c",
+     "kind": "fail",
+     "detail": "122 of 139; crashed signal 11"
+    },
+    {
+     "what": "tire_force_calc",
+     "file": "game/camera/tire_force_calc.c",
+     "kind": "fail",
+     "detail": "121 of 121; attract crashed signal 6"
+    },
+    {
+     "what": "View3Cam",
+     "file": "game/camera/View3Cam.c",
+     "kind": "fail",
+     "detail": "66 of 1871; gTireSquealPitch FFFFFFFF vs 7FFFFFFF"
+    },
+    {
+     "what": "camera_scene_trigger_update",
+     "file": "game/camera/camera_scene_trigger_update.c",
+     "kind": "fail",
+     "detail": "333 of 333; crash sig5"
+    },
+    {
+     "what": "car_spark_update_tire0",
+     "file": "game/car/car_spark_update_tire0.c",
+     "kind": "fail",
+     "detail": "811 of 811; stray writes slot_table, gTireVelocity"
+    },
+    {
+     "what": "car_models_quads_create",
+     "file": "game/cars/car_models_quads_create.c",
+     "kind": "fail",
+     "detail": "25 of 25; crash sig11"
+    },
+    {
+     "what": "init_steady_move_cam",
+     "file": "game/camera/init_steady_move_cam.c",
+     "kind": "fail",
+     "detail": "1 of 90; word 7FFFFFFF vs FFFFFFFF"
+    },
+    {
+     "what": "carsetup",
+     "file": "game/cars/carsetup.c",
+     "kind": "fail",
+     "detail": "81 of 102; words 42CCF80C etc. missing"
+    },
+    {
+     "what": "car_spark_update_tire1",
+     "file": "game/car/car_spark_update_tire1.c",
+     "kind": "fail",
+     "detail": "703 of 800 perturbed"
+    },
+    {
+     "what": "car_draw_cb",
+     "file": "game/car/car_draw_cb.c",
+     "kind": "fail",
+     "detail": "117 of 117 recorded callee sequence differs"
+    },
+    {
+     "what": "car_shadow_quad_update",
+     "file": "game/car/car_shadow_quad_update.c",
+     "kind": "fail",
+     "detail": "117 of 118 recorded mtx_cursor words, missing call"
+    },
+    {
+     "what": "text_wrap_line_count",
+     "file": "game/camera/text_wrap_line_count.c",
+     "kind": "fail",
+     "detail": "34 of 34; attract crashed sig6"
+    },
+    {
+     "what": "DeathCam",
+     "file": "game/camera/DeathCam.c",
+     "kind": "fail",
+     "detail": "11 of 569; perturbed gTireSquealPitch+0xC"
+    },
+    {
+     "what": "level_object_pools_init",
+     "file": "game/camera/level_object_pools_init.c",
+     "kind": "fail",
+     "detail": "7 of 79; perturbed crash sig11"
+    },
+    {
+     "what": "car_orient_on_path",
+     "file": "game/camera/car_orient_on_path.c",
+     "kind": "fail",
+     "detail": "112 of 136; perturbed TIMEOUT at -t 2 (maybe short limit)"
+    },
+    {
+     "what": "tire_friction_circle",
+     "file": "game/camera/tire_friction_circle.c",
+     "kind": "fail",
+     "detail": "121 of 121; attract crash sig6"
+    },
+    {
+     "what": "car_mass_scale_calc",
+     "file": "game/cars/car_mass_scale_calc.c",
+     "kind": "fail",
+     "detail": "21 of 117; perturbed crash sig6"
+    },
+    {
+     "what": "audio_options_setup",
+     "file": "game/ai/audio_options_setup.c",
+     "kind": "fail",
+     "detail": "1 of 1; menu_audio unk_80114638 0 vs 80256E60"
+    },
+    {
+     "what": "setcamview",
+     "file": "game/camera/setcamview.c",
+     "kind": "fail",
+     "detail": "102 of 875; perturbed gTireSquealPitch words"
+    },
+    {
+     "what": "init_camera_on_track",
+     "file": "game/camera/init_camera_on_track.c",
+     "kind": "fail",
+     "detail": "5 of 10; perturbed TIMEOUT"
+    },
+    {
+     "what": "car_part_texture_set",
+     "file": "game/cars/car_part_texture_set.c",
+     "kind": "fail",
+     "detail": "9 of 9; gAudioState+0x18/+0x1C/+0x3D0 0 vs 8028F6DC (0x800B2658; file by name)"
+    },
+    {
+     "what": "steady_move_cam",
+     "file": "game/camera/steady_move_cam.c",
+     "kind": "fail",
+     "detail": "3 of 594 perturbed array index out of range (0x800E95DC; file by name)"
+    },
+    {
+     "what": "ai_drive",
+     "file": "game/ai/ai_drive.c",
+     "kind": "fail",
+     "detail": "107 of 161; callee order, made 5 of 9 calls (0x800E4B58; file by name)"
+    },
+    {
+     "what": "car_slots_shuffle_load",
+     "file": "game/cars/car_slots_shuffle_load.c",
+     "kind": "fail",
+     "detail": "21 of 23; heap_blk word, res chunk table too long (0x800BB140; file by name)"
+    },
+    {
+     "what": "view_projection_set",
+     "file": "game/camera/view_projection_set.c",
+     "kind": "fail",
+     "detail": "12 of 24; perturbed word 80000000 vs 3F9A2F82"
+    },
+    {
+     "what": "cam_view_follow",
+     "file": "game/camera/cam_view_follow.c",
+     "kind": "fail",
+     "detail": "17 of 562 perturbed array index out of range"
+    },
+    {
+     "what": "car_model_build",
+     "file": "game/cars/car_model_build.c",
+     "kind": "fail",
+     "detail": "22 of 22; attract crash sig11 nat_map_n64"
+    }
+   ],
+   "count": 28
+  },
+  {
+   "id": "G7",
+   "name": "physics-objects-anim",
+   "scope": "game/{physics,objects,anim}/*",
+   "files": [
+    "game/physics/movcoll_rotate.c",
+    "game/objects/car_anim_slot_update.c",
+    "game/objects/track_prop_car_match_update.c",
+    "game/objects/car_effects_update.c",
+    "game/objects/explosion_flipbook_update.c",
+    "game/physics/venue_object_spawn_node.c",
+    "game/objects/car_explosion_spawn.c",
+    "game/anim/anim_state_update.c",
+    "game/objects/car_effect_entities_update.c",
+    "game/objects/car_explosion_particles_update.c",
+    "game/objects/car_effect_pools_init.c",
+    "game/physics/car_object_collide.c",
+    "game/physics/phys_contact_apply.c",
+    "game/physics/setFBCollisionForce.c",
+    "game/anim/anim_object_sound_start_a.c",
+    "game/physics/tire_constants.c",
+    "game/physics/drivetrain.c",
+    "game/objects/explosion_ring_update.c",
+    "game/objects/object_rotate_by_velocity_update.c",
+    "game/objects/view_frame_quads_create.c",
+    "game/physics/movcoll_body_set.c",
+    "game/physics/car_spark_update_tire2.c",
+    "game/physics/syminit.c",
+    "game/physics/attract_state_run.c",
+    "game/physics/venue_ids_init_and_spawn.c",
+    "game/objects/view_record_reset.c",
+    "game/objects/anim_object_sound_update.c",
+    "game/physics/car_spark_update_tire3.c",
+    "game/physics/car_skids_update.c",
+    "game/physics/transmission.c",
+    "game/physics/car_controls.c",
+    "game/physics/engine.c",
+    "game/physics/car_physics_pipeline.c",
+    "game/physics/car_reckon_snapshot.c",
+    "game/objects/object_type_byte3_get.c",
+    "game/physics/car_matrix_frame_scale.c",
+    "game/anim/anim_path_reset.c",
+    "game/objects/effect_entity_pool_init.c",
+    "game/physics/impact_point_record.c",
+    "game/physics/pa_pre_sub.c",
+    "game/physics/game_reckon_all.c",
+    "game/objects/view_records_update.c",
+    "game/objects/obj_pool_alloc.c"
+   ],
+   "failures": [
+    {
+     "what": "movcoll_rotate",
+     "file": "game/physics/movcoll_rotate.c",
+     "kind": "fail",
+     "detail": "6 of 18; word 0 vs recorded"
+    },
+    {
+     "what": "car_anim_slot_update",
+     "file": "game/objects/car_anim_slot_update.c",
+     "kind": "fail",
+     "detail": "163 of 163; extra call 0x8008D8D8"
+    },
+    {
+     "what": "track_prop_car_match_update",
+     "file": "game/objects/track_prop_car_match_update.c",
+     "kind": "fail",
+     "detail": "118 of 119; crashed signal 11"
+    },
+    {
+     "what": "car_effects_update",
+     "file": "game/objects/car_effects_update.c",
+     "kind": "fail",
+     "detail": "152 of 152; heap_blk_80276E44+0x15C swap"
+    },
+    {
+     "what": "explosion_flipbook_update",
+     "file": "game/objects/explosion_flipbook_update.c",
+     "kind": "fail",
+     "detail": "61 of 335; gAudioState+0x1C84 differs"
+    },
+    {
+     "what": "venue_object_spawn_node",
+     "file": "game/physics/venue_object_spawn_node.c",
+     "kind": "fail",
+     "detail": "441 of 441; crashed signal 11"
+    },
+    {
+     "what": "car_explosion_spawn",
+     "file": "game/objects/car_explosion_spawn.c",
+     "kind": "fail",
+     "detail": "18 of 22; gAudioState words differ"
+    },
+    {
+     "what": "anim_state_update",
+     "file": "game/anim/anim_state_update.c",
+     "kind": "fail",
+     "detail": "891 of 891; scene node no transform, crash sig11"
+    },
+    {
+     "what": "car_effect_entities_update",
+     "file": "game/objects/car_effect_entities_update.c",
+     "kind": "fail",
+     "detail": "98 of 286; crash sig6"
+    },
+    {
+     "what": "car_explosion_particles_update",
+     "file": "game/objects/car_explosion_particles_update.c",
+     "kind": "fail",
+     "detail": "3 of 482; crash sig5, float word diffs"
+    },
+    {
+     "what": "car_effect_pools_init",
+     "file": "game/objects/car_effect_pools_init.c",
+     "kind": "fail",
+     "detail": "4 of 15; stray writes 3F800000"
+    },
+    {
+     "what": "car_object_collide",
+     "file": "game/physics/car_object_collide.c",
+     "kind": "fail",
+     "detail": "3 of 3; crash sig11"
+    },
+    {
+     "what": "phys_contact_apply",
+     "file": "game/physics/phys_contact_apply.c",
+     "kind": "fail",
+     "detail": "359 of 359; dc_thunk record in caller frame"
+    },
+    {
+     "what": "setFBCollisionForce",
+     "file": "game/physics/setFBCollisionForce.c",
+     "kind": "fail",
+     "detail": "32 of 65; calls missing, NaN words"
+    },
+    {
+     "what": "anim_object_sound_start_a",
+     "file": "game/anim/anim_object_sound_start_a.c",
+     "kind": "fail",
+     "detail": "5 of 49 perturbed"
+    },
+    {
+     "what": "tire_constants",
+     "file": "game/physics/tire_constants.c",
+     "kind": "fail",
+     "detail": "60 of 60; nat_idx_check assertion"
+    },
+    {
+     "what": "drivetrain",
+     "file": "game/physics/drivetrain.c",
+     "kind": "fail",
+     "detail": "98 of 215; perturbed crash sig11"
+    },
+    {
+     "what": "explosion_ring_update",
+     "file": "game/objects/explosion_ring_update.c",
+     "kind": "fail",
+     "detail": "32 of 315; perturbed word 00C1FFFF vs 00C2FFFF"
+    },
+    {
+     "what": "object_rotate_by_velocity_update",
+     "file": "game/objects/object_rotate_by_velocity_update.c",
+     "kind": "fail",
+     "detail": "494 of 502; attract word 3F3541A7 vs 3F3507AA"
+    },
+    {
+     "what": "view_frame_quads_create",
+     "file": "game/objects/view_frame_quads_create.c",
+     "kind": "fail",
+     "detail": "101 of 101; battle word 0x80114638 0 vs 80256E60"
+    },
+    {
+     "what": "movcoll_body_set",
+     "file": "game/physics/movcoll_body_set.c",
+     "kind": "fail",
+     "detail": "27 of 117; perturbed heap_blk_80276D9C+0x2C"
+    },
+    {
+     "what": "car_spark_update_tire2",
+     "file": "game/physics/car_spark_update_tire2.c",
+     "kind": "fail",
+     "detail": "705 of 802; perturbed stray write 0x8012F008"
+    },
+    {
+     "what": "syminit",
+     "file": "game/physics/syminit.c",
+     "kind": "fail",
+     "detail": "95 of 95; attract byte-swapped float words"
+    },
+    {
+     "what": "attract_state_run",
+     "file": "game/physics/attract_state_run.c",
+     "kind": "fail",
+     "detail": "11 of 11; attract valid_count 1 vs 0"
+    },
+    {
+     "what": "venue_ids_init_and_spawn",
+     "file": "game/physics/venue_ids_init_and_spawn.c",
+     "kind": "fail",
+     "detail": "20 of 20; attract array index out of range"
+    },
+    {
+     "what": "view_record_reset",
+     "file": "game/objects/view_record_reset.c",
+     "kind": "fail",
+     "detail": "3 of 14; perturbed stray writes"
+    },
+    {
+     "what": "anim_object_sound_update",
+     "file": "game/objects/anim_object_sound_update.c",
+     "kind": "fail",
+     "detail": "35 of 117; pak_ghost FPE"
+    },
+    {
+     "what": "car_spark_update_tire3",
+     "file": "game/physics/car_spark_update_tire3.c",
+     "kind": "fail",
+     "detail": "808 of 808; battle stray writes slot_table+8"
+    },
+    {
+     "what": "car_skids_update",
+     "file": "game/physics/car_skids_update.c",
+     "kind": "fail",
+     "detail": "42 of 76; attract mtx_cursor-area words"
+    },
+    {
+     "what": "transmission",
+     "file": "game/physics/transmission.c",
+     "kind": "fail",
+     "detail": "49 of 313 perturbed crash sig6 (0x800E2C70; file by name)"
+    },
+    {
+     "what": "car_controls",
+     "file": "game/physics/car_controls.c",
+     "kind": "fail",
+     "detail": "28 of 502 perturbed crash sig6 (0x800E681C; file by name)"
+    },
+    {
+     "what": "engine",
+     "file": "game/physics/engine.c",
+     "kind": "fail",
+     "detail": "127 of 209 perturbed crash sig11 (0x800E2F00; file by name)"
+    },
+    {
+     "what": "car_physics_pipeline",
+     "file": "game/physics/car_physics_pipeline.c",
+     "kind": "fail",
+     "detail": "280 of 280; FPE (0x800E2A64; file by name)"
+    },
+    {
+     "what": "car_reckon_snapshot",
+     "file": "game/physics/car_reckon_snapshot.c",
+     "kind": "fail",
+     "detail": "334 of 670; word after unk_8014A8C7+0x135 (0x800D4DFC; file by name)"
+    },
+    {
+     "what": "object_type_byte3_get",
+     "file": "game/objects/object_type_byte3_get.c",
+     "kind": "fail",
+     "detail": "62 of 62 crash sig6 nat_map_n64 (0x800B3F28; file by name)"
+    },
+    {
+     "what": "car_matrix_frame_scale",
+     "file": "game/physics/car_matrix_frame_scale.c",
+     "kind": "fail",
+     "detail": "5 of 496 perturbed array index out of range (0x800E8CB8; file by name)"
+    },
+    {
+     "what": "anim_path_reset",
+     "file": "game/anim/anim_path_reset.c",
+     "kind": "fail",
+     "detail": "14 of 14 crash sig11 (0x800C085C; file by name)"
+    },
+    {
+     "what": "effect_entity_pool_init",
+     "file": "game/objects/effect_entity_pool_init.c",
+     "kind": "fail",
+     "detail": "39 of 40; no_brake+0x84 word (0x800B9194; file by name)"
+    },
+    {
+     "what": "impact_point_record",
+     "file": "game/physics/impact_point_record.c",
+     "kind": "fail",
+     "detail": "26 of 76 perturbed nat_idx_check assertion"
+    },
+    {
+     "what": "autoshift",
+     "file": "game/physics/pa_pre_sub.c",
+     "kind": "fail",
+     "detail": "6 of 295 perturbed word 00010006 vs 00010001"
+    },
+    {
+     "what": "game_reckon_all",
+     "file": "game/physics/game_reckon_all.c",
+     "kind": "fail",
+     "detail": "14 of 152 perturbed word 0 vs 3D9C07A4"
+    },
+    {
+     "what": "view_records_update",
+     "file": "game/objects/view_records_update.c",
+     "kind": "fail",
+     "detail": "73 of 111; pak_ghost nat_map_n64 pointer no native object"
+    },
+    {
+     "what": "obj_pool_alloc",
+     "file": "game/objects/obj_pool_alloc.c",
+     "kind": "fail",
+     "detail": "124 of 473 perturbed word C8000000 vs 8014D2F0"
+    }
+   ],
+   "count": 43
+  },
+  {
+   "id": "G8",
+   "name": "track-race-results",
+   "scope": "game/{track,race,results}/*",
+   "files": [
+    "game/track/results_stats_commit_by_mode.c",
+    "game/race/res_slot_release.c",
+    "game/track/gate_road_cross_find.c",
+    "game/track/world_raycast.c",
+    "game/race/munge_gLink_data.c",
+    "game/race/player_cleanup_slots.c",
+    "game/race/slot_deactivate.c",
+    "game/track/trk_edge_near.c",
+    "game/race/antispin_gain_get.c",
+    "game/race/crash_wreck_timer.c",
+    "game/track/track_data_release.c",
+    "game/results/results_sort.c",
+    "game/race/init_view.c",
+    "game/race/race_record_begin.c",
+    "game/race/player_mode_set.c",
+    "game/race/positions.c",
+    "game/race/road.c",
+    "game/track/car_path_point_from_section.c",
+    "game/track/trk_poly_test.c",
+    "game/race/race_car_reset_check.c",
+    "game/race/player_state_set.c",
+    "game/track/car_route_marker_init.c",
+    "game/track/path_nearest_point.c",
+    "game/race/finish_state_alt.c",
+    "game/track/road_data_load_and_ai_reset.c",
+    "game/track/trk_polylist_decode.c",
+    "game/race/player_record_activate.c",
+    "game/race/stat_race_update.c",
+    "game/race/car_place_on_path.c",
+    "game/race/race_branch_remap.c",
+    "game/race/players_race_update.c",
+    "game/track/path_point_next.c",
+    "game/race/player_coin_count.c",
+    "game/race/race_stats_commit.c",
+    "game/race/race_all_finished_check.c"
+   ],
+   "failures": [
+    {
+     "what": "results_stats_commit_by_mode",
+     "file": "game/track/results_stats_commit_by_mode.c",
+     "kind": "fail",
+     "detail": "3 of 9; perturbed state words zero where recorded nonzero"
+    },
+    {
+     "what": "res_slot_release",
+     "file": "game/race/res_slot_release.c",
+     "kind": "fail",
+     "detail": "25 of 47; perturbed crash signal 11"
+    },
+    {
+     "what": "gate_road_cross_find",
+     "file": "game/track/gate_road_cross_find.c",
+     "kind": "fail",
+     "detail": "49 of 274; crash signal 5"
+    },
+    {
+     "what": "world_raycast",
+     "file": "game/track/world_raycast.c",
+     "kind": "fail",
+     "detail": "214 of 325; perturbed TIMEOUT"
+    },
+    {
+     "what": "munge_gLink_data",
+     "file": "game/race/munge_gLink_data.c",
+     "kind": "fail",
+     "detail": "1 of 71; array index out of range"
+    },
+    {
+     "what": "player_cleanup_slots",
+     "file": "game/race/player_cleanup_slots.c",
+     "kind": "fail",
+     "detail": "3 of 9; callee 0x80097694 instead of 0x800AC840"
+    },
+    {
+     "what": "slot_deactivate",
+     "file": "game/race/slot_deactivate.c",
+     "kind": "fail",
+     "detail": "1 of 12; perturbed crash sig11"
+    },
+    {
+     "what": "trk_edge_near",
+     "file": "game/track/trk_edge_near.c",
+     "kind": "fail",
+     "detail": "2 of 320; return 0 vs 1"
+    },
+    {
+     "what": "antispin_gain_get",
+     "file": "game/race/antispin_gain_get.c",
+     "kind": "fail",
+     "detail": "31 of 117 perturbed crash sig6"
+    },
+    {
+     "what": "crash_wreck_timer",
+     "file": "game/race/crash_wreck_timer.c",
+     "kind": "fail",
+     "detail": "6 of 34 perturbed"
+    },
+    {
+     "what": "track_data_release",
+     "file": "game/track/track_data_release.c",
+     "kind": "fail",
+     "detail": "8 of 9 perturbed"
+    },
+    {
+     "what": "results_sort",
+     "file": "game/results/results_sort.c",
+     "kind": "fail",
+     "detail": "2 of 41 perturbed"
+    },
+    {
+     "what": "init_view",
+     "file": "game/race/init_view.c",
+     "kind": "fail",
+     "detail": "3 of 81 perturbed"
+    },
+    {
+     "what": "race_record_begin",
+     "file": "game/race/race_record_begin.c",
+     "kind": "fail",
+     "detail": "3 of 7 perturbed"
+    },
+    {
+     "what": "player_mode_set",
+     "file": "game/race/player_mode_set.c",
+     "kind": "fail",
+     "detail": "6 of 26 perturbed array index out of range"
+    },
+    {
+     "what": "positions",
+     "file": "game/race/positions.c",
+     "kind": "fail",
+     "detail": "124 of 124 recorded float words byte-swapped"
+    },
+    {
+     "what": "road",
+     "file": "game/race/road.c",
+     "kind": "fail",
+     "detail": "137 of 137 recorded FPE float->int"
+    },
+    {
+     "what": "car_path_point_from_section",
+     "file": "game/track/car_path_point_from_section.c",
+     "kind": "fail",
+     "detail": "10 of 31; perturbed crash sig6"
+    },
+    {
+     "what": "trk_poly_test",
+     "file": "game/track/trk_poly_test.c",
+     "kind": "fail",
+     "detail": "770 of 777; attract frame words differ"
+    },
+    {
+     "what": "race_car_reset_check",
+     "file": "game/race/race_car_reset_check.c",
+     "kind": "fail",
+     "detail": "55 of 403; battle callee order, made 8 of 16 calls"
+    },
+    {
+     "what": "player_state_set",
+     "file": "game/race/player_state_set.c",
+     "kind": "fail",
+     "detail": "5 of 33; perturbed array index out of range"
+    },
+    {
+     "what": "car_route_marker_init",
+     "file": "game/track/car_route_marker_init.c",
+     "kind": "fail",
+     "detail": "1 of 45; perturbed crash sig6"
+    },
+    {
+     "what": "path_nearest_point",
+     "file": "game/track/path_nearest_point.c",
+     "kind": "fail",
+     "detail": "47 of 88; perturbed crash sig5"
+    },
+    {
+     "what": "finish_state_alt",
+     "file": "game/race/finish_state_alt.c",
+     "kind": "fail",
+     "detail": "10 of 18; pak_ghost NewMultiBlit callback word not a function of nat_callbacks"
+    },
+    {
+     "what": "road_data_load_and_ai_reset",
+     "file": "game/track/road_data_load_and_ai_reset.c",
+     "kind": "fail",
+     "detail": "15 of 15; map_min, min_y, z words differ (0x800BAD58; file by name)"
+    },
+    {
+     "what": "trk_polylist_decode",
+     "file": "game/track/trk_polylist_decode.c",
+     "kind": "fail",
+     "detail": "97 of 583; words 0x8082D0B4..C0 differ (0x800ADCE0; file by name)"
+    },
+    {
+     "what": "player_record_activate",
+     "file": "game/race/player_record_activate.c",
+     "kind": "fail",
+     "detail": "3 of 7; stray write or_enable (0x800FD7E8; file by name)"
+    },
+    {
+     "what": "stat_race_update",
+     "file": "game/race/stat_race_update.c",
+     "kind": "fail",
+     "detail": "39 of 39; made 0 of 1 calls (0x800FE5B0; file by name)"
+    },
+    {
+     "what": "car_place_on_path",
+     "file": "game/race/car_place_on_path.c",
+     "kind": "fail",
+     "detail": "45 of 83; unk_8014A8C7+0x1 word (0x800C4F68; file by name)"
+    },
+    {
+     "what": "race_branch_remap",
+     "file": "game/race/race_branch_remap.c",
+     "kind": "fail",
+     "detail": "41 of 117; return 0 vs 1 (0x800D3430; file by name)"
+    },
+    {
+     "what": "players_race_update",
+     "file": "game/race/players_race_update.c",
+     "kind": "fail",
+     "detail": "165 of 290; word after unk_8014A8C7+0x135 (0x800D5050; file by name)"
+    },
+    {
+     "what": "path_point_next",
+     "file": "game/track/path_point_next.c",
+     "kind": "fail",
+     "detail": "12 of 228 perturbed crash sig5"
+    },
+    {
+     "what": "player_coin_count",
+     "file": "game/race/player_coin_count.c",
+     "kind": "fail",
+     "detail": "12 of 32 perturbed nat_idx_check assertion"
+    },
+    {
+     "what": "race_stats_commit",
+     "file": "game/race/race_stats_commit.c",
+     "kind": "fail",
+     "detail": "3 of 8 perturbed word 0x8013A0B4 50 vs 4E"
+    },
+    {
+     "what": "race_all_finished_check",
+     "file": "game/race/race_all_finished_check.c",
+     "kind": "fail",
+     "detail": "26 of 276 perturbed array index out of range"
+    }
+   ],
+   "count": 35
+  },
+  {
+   "id": "G9",
+   "name": "memory-math-libc-libultra-tree",
+   "scope": "game/{memory,math,libc,libultra,tree}/*",
+   "files": [
+    "game/memory/heap_poison.c",
+    "game/memory/res_slot_type_init.c",
+    "game/memory/heap_block_size.c",
+    "game/memory/list_remove.c",
+    "game/memory/heap_free_locked.c",
+    "game/memory/list_insert_before.c",
+    "game/memory/event_alloc.c",
+    "game/memory/prim_alloc.c",
+    "game/memory/lookup_with_output.c",
+    "game/math/mtx_rot_to_fixed.c",
+    "game/memory/xform_alloc.c",
+    "game/tree/tree_insert.c",
+    "game/math/vec3_mul_mat3.c",
+    "game/libultra/osAiSetFrequency.c",
+    "game/memory/res_chunk_find.c",
+    "game/memory/tree_walk.c",
+    "game/memory/heap_system_init.c",
+    "game/memory/poly_pool_reset.c",
+    "game/math/matrix_heading.c",
+    "game/memory/heap_alloc_at.c",
+    "game/memory/pool_header_init.c",
+    "game/memory/dma_list_next.c",
+    "game/memory/res_release_by_id.c",
+    "game/memory/pool_linked_list_init.c",
+    "game/math/LookInDir.c",
+    "game/memory/heap_block_find.c",
+    "game/memory/resource_alloc_init.c",
+    "game/memory/res_chunks_init.c"
+   ],
+   "failures": [
+    {
+     "what": "heap_poison",
+     "file": "game/memory/heap_poison.c",
+     "kind": "fail",
+     "detail": "28 of 168; heap_blk word differs"
+    },
+    {
+     "what": "res_slot_type_init",
+     "file": "game/memory/res_slot_type_init.c",
+     "kind": "fail",
+     "detail": "10 of 92; array index out of range"
+    },
+    {
+     "what": "heap_block_size",
+     "file": "game/memory/heap_block_size.c",
+     "kind": "fail",
+     "detail": "3 of 27; return 0 vs 0x3240"
+    },
+    {
+     "what": "list_remove",
+     "file": "game/memory/list_remove.c",
+     "kind": "fail",
+     "detail": "323 of 459; crashed signal 11"
+    },
+    {
+     "what": "heap_free_locked",
+     "file": "game/memory/heap_free_locked.c",
+     "kind": "fail",
+     "detail": "16 of 45; stray write 7FFF0BAD"
+    },
+    {
+     "what": "list_insert_before",
+     "file": "game/memory/list_insert_before.c",
+     "kind": "fail",
+     "detail": "266 of 292; heap words differ"
+    },
+    {
+     "what": "event_alloc",
+     "file": "game/memory/event_alloc.c",
+     "kind": "fail",
+     "detail": "10 of 10; crash sig11, head word differs"
+    },
+    {
+     "what": "prim_alloc",
+     "file": "game/memory/prim_alloc.c",
+     "kind": "fail",
+     "detail": "89 of 89; return 0 vs 0x8015B268"
+    },
+    {
+     "what": "lookup_with_output",
+     "file": "game/memory/lookup_with_output.c",
+     "kind": "fail",
+     "detail": "26 of 26; dc_thunk record in caller frame"
+    },
+    {
+     "what": "mtx_rot_to_fixed",
+     "file": "game/math/mtx_rot_to_fixed.c",
+     "kind": "fail",
+     "detail": "3 of 341; words 0000FFFF vs FFFF0000"
+    },
+    {
+     "what": "xform_alloc",
+     "file": "game/memory/xform_alloc.c",
+     "kind": "fail",
+     "detail": "1 of 24; stray write 3F800000"
+    },
+    {
+     "what": "tree_insert",
+     "file": "game/tree/tree_insert.c",
+     "kind": "fail",
+     "detail": "45 of 52 recorded crash sig11"
+    },
+    {
+     "what": "vec3_mul_mat3",
+     "file": "game/math/vec3_mul_mat3.c",
+     "kind": "fail",
+     "detail": "4 of 58 recorded float words byte-swapped"
+    },
+    {
+     "what": "osAiSetFrequency",
+     "file": "game/libultra/osAiSetFrequency.c",
+     "kind": "fail",
+     "detail": "2 of 9; perturbed return 0x561F vs 0x5620"
+    },
+    {
+     "what": "res_chunk_find",
+     "file": "game/memory/res_chunk_find.c",
+     "kind": "fail",
+     "detail": "187 of 187; dc_thunk record in caller frame"
+    },
+    {
+     "what": "tree_walk",
+     "file": "game/memory/tree_walk.c",
+     "kind": "fail",
+     "detail": "40 of 41; battle crashed sig11"
+    },
+    {
+     "what": "heap_system_init",
+     "file": "game/memory/heap_system_init.c",
+     "kind": "fail",
+     "detail": "3 of 3; attract word 0 vs 8002C3D0"
+    },
+    {
+     "what": "poly_pool_reset",
+     "file": "game/memory/poly_pool_reset.c",
+     "kind": "fail",
+     "detail": "7 of 19; pak_boot2 array index out of range"
+    },
+    {
+     "what": "matrix_heading",
+     "file": "game/math/matrix_heading.c",
+     "kind": "fail",
+     "detail": "2 of 33; perturbed word 0x8081A688 0 vs 3EED10EC"
+    },
+    {
+     "what": "heap_alloc_at",
+     "file": "game/memory/heap_alloc_at.c",
+     "kind": "fail",
+     "detail": "20 of 23; perturbed crash sig11"
+    },
+    {
+     "what": "pool_header_init",
+     "file": "game/memory/pool_header_init.c",
+     "kind": "fail",
+     "detail": "3 of 33; perturbed pool_linked_list_init node block fault"
+    },
+    {
+     "what": "dma_list_next",
+     "file": "game/memory/dma_list_next.c",
+     "kind": "fail",
+     "detail": "215 of 240; cartridge range not served (0x8008ABE4; file by name)"
+    },
+    {
+     "what": "res_release_by_id",
+     "file": "game/memory/res_release_by_id.c",
+     "kind": "fail",
+     "detail": "11 of 28 perturbed crash sig11 (0x800A4AC4; file by name)"
+    },
+    {
+     "what": "pool_linked_list_init",
+     "file": "game/memory/pool_linked_list_init.c",
+     "kind": "fail",
+     "detail": "4 of 62; node block fault (0x800B04D0; file by name)"
+    },
+    {
+     "what": "LookInDir",
+     "file": "game/math/LookInDir.c",
+     "kind": "fail",
+     "detail": "7 of 702 perturbed gTireSquealPitch+0xC"
+    },
+    {
+     "what": "heap_block_find",
+     "file": "game/memory/heap_block_find.c",
+     "kind": "fail",
+     "detail": "45 of 207; attract return 0 vs 0x8019D4E0"
+    },
+    {
+     "what": "resource_alloc_init",
+     "file": "game/memory/resource_alloc_init.c",
+     "kind": "fail",
+     "detail": "10 of 15 perturbed crash sig11"
+    },
+    {
+     "what": "res_chunks_init",
+     "file": "game/memory/res_chunks_init.c",
+     "kind": "fail",
+     "detail": "218 of 218; attract dc_thunk record in caller frame"
+    }
+   ],
+   "count": 28
+  },
+  {
+   "id": "G10",
+   "name": "harness-build-errors-and-evidence-level",
+   "scope": "harness link/compile errors, NOSRC entries, NOCASES lists, mutation-bar items",
+   "files": [
+    "game/input/frame_callbacks_run.c",
+    "game/battle/battle_hud3.c",
+    "game/ui/ui_box_move.c",
+    "game/race/player_conditional_check.c",
+    "game/track/track_coin_collected.c",
+    "game/camera/trk_surface_probe.c",
+    "game/physics/PhysicsObjectList_Update.c",
+    "game/input/trk_poly_segment_test.c",
+    "game/libc/memcmp.c",
+    "game/objects/coin_object_update.c",
+    "game/audio/snd_layer_state_init.c",
+    "tools/native/evidence/test-dc-2-diffcheck.txt",
+    "tools/native/evidence/dc-3-r4/dc.log",
+    "see detail",
+    "/tmp/native-test-dc-6/cases",
+    "tools/port/data/mutation/*.json",
+    "tools/native/evidence/dc-3-r4/mut.log",
+    "game/camera and others",
+    "game/ (car_sound_reset)",
+    "tools/port/data/mutation/wave1.json, wave2-musyx.json"
+   ],
+   "failures": [
+    {
+     "what": "frame_callbacks_run",
+     "file": "game/input/frame_callbacks_run.c",
+     "kind": "harness_error",
+     "detail": "HARNESS ERROR compile: pp_text_pulse_update undeclared; returns f32 where FrameCallbackFn required"
+    },
+    {
+     "what": "car_visuals_hide",
+     "file": "game/battle/battle_hud3.c",
+     "kind": "harness_error",
+     "detail": "HARNESS ERROR link: duplicate _battle_player_hud (battle_hud3.c.o vs libgamecore_ported.a battle.o)"
+    },
+    {
+     "what": "ui_box_move",
+     "file": "game/ui/ui_box_move.c",
+     "kind": "harness_error",
+     "detail": "HARNESS ERROR link: undefined pp_info_ui_box_move (file by name; no source defines the symbol)"
+    },
+    {
+     "what": "player_conditional_check",
+     "file": "game/race/player_conditional_check.c",
+     "kind": "nosrc",
+     "detail": "NOSRC: parameter 0 (SndLayerRef) is a record passed by value"
+    },
+    {
+     "what": "track_coin_collected",
+     "file": "game/track/track_coin_collected.c",
+     "kind": "harness_error",
+     "detail": "HARNESS ERROR link: undefined _pp_info_track_coin_collected"
+    },
+    {
+     "what": "trk_surface_probe",
+     "file": "game/camera/trk_surface_probe.c",
+     "kind": "harness_error",
+     "detail": "HARNESS ERROR link: undefined _pp_info_trk_surface_probe"
+    },
+    {
+     "what": "PhysicsObjectList_Update",
+     "file": "game/physics/PhysicsObjectList_Update.c",
+     "kind": "harness_error",
+     "detail": "HARNESS ERROR compile: undeclared pp_track_prop_car_match_update, pp_coin_object_update, pp_object_rotate_by_velocity_update (lines 45/47/49)"
+    },
+    {
+     "what": "trk_poly_segment_test",
+     "file": "game/input/trk_poly_segment_test.c",
+     "kind": "nosrc",
+     "detail": "NOSRC: native takes 11 params, registry signature has 9"
+    },
+    {
+     "what": "memcmp",
+     "file": "game/libc/memcmp.c",
+     "kind": "harness_error",
+     "detail": "HARNESS ERROR link: undefined pp_info_memcmp"
+    },
+    {
+     "what": "coin_object_update",
+     "file": "game/objects/coin_object_update.c",
+     "kind": "harness_error",
+     "detail": "HARNESS ERROR compile: undeclared pp_rotateuv (line 132)"
+    },
+    {
+     "what": "snd_layer_state_init",
+     "file": "game/audio/snd_layer_state_init.c",
+     "kind": "nosrc",
+     "detail": "NOSRC: parameter 0 (SndLayerRef) is a record passed by value (task text truncated after this entry)"
+    },
+    {
+     "what": "36 NOCASES (dc-2): no recorded calls, not diffchecked",
+     "file": "tools/native/evidence/test-dc-2-diffcheck.txt",
+     "kind": "nocases",
+     "detail": "battle_apply_damage build_tree ghost_ref_replace ghost_save_update hw_ai_set_frequency hwFrq2Pitch input_init hw_delay_exit modf music_start_selected s3d_clamp_14bit road_box_scene_find scene_node_model_draw s3d_emitter_calc prompt_box_title_draw scan_tree seqVolume snd_start_cmd synthKillAllVoices sound_cmd_thread target_overlap_low synth_mcmd_pitch_wheel_range synth_mcmd_split_mod tex_tlut_load track_prop_sound_init update_rear_camera vid_next_id vid_list_find deflate_mem ghost_entry_images_release memset options_defaults_init pak_note_load record_top_flag_set rumble_thread_main seq_tempo_track_handle"
+    },
+    {
+     "what": "37 NOCASES (dc-3-r4)",
+     "file": "tools/native/evidence/dc-3-r4/dc.log",
+     "kind": "nocases",
+     "detail": "seq_channel_ctrl130_set sndInit voice_free_list_init display_list_traverse prompt_box_open prompt_box_mark_done in_any_enable_get modff input_and_ctrl_configs_reset synth_input_select synth_mcmd_play_macro synth_mcmd_split_rnd RenameBlit text_scale_get hwGlobalActivity hw_delay_release hw_frame_callback_remove s3d_clamp_7bit snd_group_remove_fx synth_mcmd_modwheel_select voiceInitPrioSort synth_legato_retrigger sync_maxpath_to_checkpoint menu_input_sound_play_two_way snd_reinit car_push_apply callback_init target_pickup_collect ghost_entries_drop vsprintf s3d_emitter_shutdown sndRemoveEmitter prompt_box_title_three_options_draw compress_block send_tree prompt_box_text_draw pak_ghost_entry_add"
+    },
+    {
+     "what": "34 NOCASES (dc-4/5 run)",
+     "file": "see detail",
+     "kind": "nocases",
+     "detail": "macSetExternalKeyoff seq_channel_volume_set snd_pool_find_keymap records_remove_owner voice_manager_shutdown path_dist_to_section prompt_box_mode_clear in_stick_dpad_get osGetThreadId mainui_ncols_update inpFXCopyCtrl synth_mcmd_add_priority synth_mcmd_scale_volume synth_mcmd_split_vel scene_node_color2_set hw_dma_exit s3d_start_lists_clear sndQuit synth_mcmd_pan_select dataGetKeymap synth_mcmd_last_note car_trail_slot_init code_string_decode sfx_flag_set_effects_volume target_visual_start s3d_emitters_remove_all race_distance_stats_commit deflate_slow gate_path_lengths_compute audio_options_title_box_set prompt_box_update prompt_box_title_two_options_draw pak_ghost_save game_results_exit"
+    },
+    {
+     "what": "38 NOCASES (dc-6)",
+     "file": "/tmp/native-test-dc-6/cases",
+     "kind": "nocases",
+     "detail": "voice_buffers_free menu_input_sound_play dataRemoveLayer inpGetExCtrl seqGetPrivateId seq_note_pool_init sndSeqContinue synth_mcmd_set_flag_bit18 synth_var_get guMtxIdent osSetEventMesg salNormalizeVector synth_mcmd_goto synth_mcmd_send_keyoff synth_mcmd_var_calc heap_block_alloc car_respawn_start options_menu_leave dataRemoveFX hw_sample_cache_free synth_mcmd_pitchwheel_select hw_ai_thread gfx_fill_screen synth_mcmd_setup_lfo cam_path_follow speed_mode0_wrapper snd_master_volume_queue profile_ctrl_config_set s3d_fx_params_set profile_obstacle_stats_accumulate profile_circuit_commit flush_pending pak_error_box ghost_record_match options_title_box_place car_wheel_fx_spawn ghost_slot_bind_back_select results_player_panel_anim"
+    },
+    {
+     "what": "Mutation below 80% (dc-2 PASS set)",
+     "file": "tools/port/data/mutation/*.json",
+     "kind": "mutation",
+     "detail": "highest_set_bit 0/1; unl_tire_unlocked 0/2; unl_cheat_code_step 2/7; synth_mcmd_add_age_count 1/2; strncpy 2/3; mat3_scale_rows 3/4"
+    },
+    {
+     "what": "Mutation below 80% (dc-3-r4)",
+     "file": "tools/native/evidence/dc-3-r4/mut.log",
+     "kind": "mutation",
+     "detail": "race_slot_configs_assign 6/8, visual_part_show_set 0/1, track_point_list_advance 4/6, tanf 6/8, voices_stop_all 0/2, unl_trans_unlocked 0/2, heap_handle_alloc 2/4, pak_note_mark_dirty 0/1, profile_stats_commit 5/8, battle_hud_attach 0/1, RaceStateMachine_Update 3/5; inpGetPedal, track_bounds_compute: no killable mutant"
+    },
+    {
+     "what": "Mutation below 80% (dc-4/5 run)",
+     "file": "game/camera and others",
+     "kind": "mutation",
+     "detail": "PointInBody 2/6, anim_object_sound_start_b 1/4, scene_chain_visible 1/2, blink_resurrecting_cars 6/8, effect_node_alloc 3/4, dl_relocate 6/8, stats_totals_accumulate 6/8; vec3_mul_mat3_signed: --mutate failed, no definition of pp_vec3_mul_mat3_signed"
+    },
+    {
+     "what": "car_sound_reset mutation baseline fails",
+     "file": "game/ (car_sound_reset)",
+     "kind": "mutation",
+     "detail": "under --mutate the unmutated instrumented build reports made 0 of 1 recorded calls on 14/14 cases; no mutants run"
+    },
+    {
+     "what": "mutation: 0 executed sites",
+     "file": "tools/port/data/mutation/wave1.json, wave2-musyx.json",
+     "kind": "mutation",
+     "detail": "hw_frame_callback_install, heap_alloc_top, sndMasterVolume, snd_fx_volume, synth_mcmd_key_off report 0 executed sites in the coverage build"
+    }
+   ],
+   "count": 20
+  }
+ ]
+}
