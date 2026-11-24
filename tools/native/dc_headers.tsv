@@ -255,3 +255,4 @@ game/memory/dma_list_next.c	dc-ignore: 80161438-8016144F   (the OSIoMesg of the 
 game/memory/dma_list_next.c	dc-ignore: 80153E68-80153E8F   (the DMA completion queue and its message slot: a platform queue of nat_queues.h, no image words)
 game/memory/heap_poison.c	dc-objects: attach   (the poison fill goes to bytes no member holds: the live memory view keeps them in the image)
 game/runtime/shims/gen/osSetEventMesg.c	dc-answer: 0x800075E0   (osSendMesg of the shutdown path: the seeds name a null queue, which is no platform queue object; the call is checked and its recorded result returned)
+game/memory/dma_list_start.c	dc-ignore: 80153F1C-80153F1F   (the completion queue of the list: native keeps it as the platform queue pointer dma_list_done, a host variable, and names no queue by an N64 address word)
