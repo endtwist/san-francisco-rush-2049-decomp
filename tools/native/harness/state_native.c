@@ -15,8 +15,23 @@
 #include <string.h>
 #include "dc_iface.h"
 #include "native/nat.h"
+#include "native/nat_host.h"
 
 const int dc_native_identity = 0;
+
+/* ---- the host locks ------------------------------------------------------------------------------------------------------------------------
+ * The input lock and the serial interface lock (Controller Pak, controllers, rumble) are host queues (nat_host.c), not members of the native state; the original kept
+ * them as OSMesgQueue records in the image (validCount at +8, first at +0xC, msgCount at +0x10). Both sides must start from and end in the same lock state, so the
+ * queue words of a case are mirrored: dc_native_prepare sets the host queue to the entry words the recorded call touched, and dc_native_export writes validCount and
+ * first back to the image when the function changed them. */
+typedef struct { u32 n64; OSMesgQueue *(*get)(void); s32 valid, first; int snap; } DcLock;
+static DcLock dc_locks[] = { { 0x801497D0u, nat_si_queue }, { 0x801497A8u, nat_input_lock } };
+#define DC_NLOCKS (sizeof dc_locks / sizeof dc_locks[0])
+static void dc_img_wr32(u8 *rdram, u32 n64, u32 v)
+{
+    u8 *p = rdram + (n64 & 0x1FFFFFFFu);
+    p[0] = (u8)(v >> 24); p[1] = (u8)(v >> 16); p[2] = (u8)(v >> 8); p[3] = (u8)v;
+}
 
 void dc_native_import(const u8 *rdram, const u8 *scratch)
 {
@@ -28,6 +43,15 @@ void dc_native_export(u8 *rdram, u8 *scratch)
 {
     nat_export(rdram);
     nat_scratch_export(scratch);
+    for (unsigned i = 0; i < DC_NLOCKS; i++) {
+        DcLock *l = &dc_locks[i];
+        OSMesgQueue *q;
+
+        if (!l->snap) continue;
+        q = l->get();
+        if (q->validCount != l->valid) dc_img_wr32(rdram, l->n64 + 8, (u32)q->validCount);
+        if (q->first != l->first) dc_img_wr32(rdram, l->n64 + 0xC, (u32)q->first);
+    }
 }
 
 void dc_native_patch(const u32 *phys, const u32 *val, int n) { nat_patch_words(phys, val, n); }
@@ -68,9 +92,28 @@ static void make_object(void **slot, s32 sid)
     *slot = nat_obj_at(sid, nat_map_n64(p));
 }
 
+static void prepare_locks(const u32 *w, u32 n)
+{
+    for (unsigned i = 0; i < DC_NLOCKS; i++) {
+        DcLock *l = &dc_locks[i];
+        OSMesgQueue *q = l->get();
+
+        for (u32 k = 0; k < n; k++) {
+            u32 a = w[3 * k] & 0x1FFFFFFCu, v = w[3 * k + 1];
+
+            if (a == ((l->n64 + 8) & 0x1FFFFFFFu)) q->validCount = (s32)v;
+            else if (a == ((l->n64 + 0xC) & 0x1FFFFFFFu)) q->first = (s32)v;
+        }
+        l->valid = q->validCount;
+        l->first = q->first;
+        l->snap = 1;
+    }
+}
+
 void dc_native_prepare(const u32 *w, u32 n, const char *objects)
 {
     u32 *t;
+    prepare_locks(w, n);
     if (!objects || !*objects) return;
     t = (u32 *)malloc((n ? n : 1) * sizeof *t);
     for (u32 i = 0; i < n; i++) t[i] = w[3 * i] & ~3u;

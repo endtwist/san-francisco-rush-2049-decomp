@@ -249,3 +249,10 @@ game/frontend/res_record_find_by_name.c	dc-include: "dc_tex_banks.h"
 game/frontend/res_record_find_by_name.c	dc-pre: dc_model_tabs_prepare();   (the model records of the loaded slots are loader arrays the state import leaves as tokens: decoded from the case words, dc_tex_banks.h)
 game/save/pak_poll.c	dc-const: 8011194C=01000000   (siq_created: the serial interface lock exists in every session; a callee reads the flag, so a case may lack its word)
 game/save/pak_port_flush.c	dc-answer: 0x800A1F18   (pak_note_flush writes the pak and has its own diffcheck: its recorded words and result are used, it is not run)
+game/audio/audio_options_anim.c	dc-include: "dc_tex_banks.h"
+game/audio/audio_options_anim.c	dc-pre: dc_texture_banks_prepare();   (the texture banks name loader arrays the state import leaves as tokens: decoded from the case words, dc_tex_banks.h)
+game/frontend/GetHighScoreName.c	dc-answer: 0x800015BC   (viDeadlinePassed reads the VI time words the variants of a case do not carry: the recorded result is used on both sides, the callee has its own diffcheck)
+game/audio/blit_controllers_present_update.c	dc-direct: 0x80094EC8=hud/UpdateBlit.c   (UpdateBlit runs for real in both builds, so a variant that changes the flag reaches the same blit words)
+game/frontend/gfx_frame_begin.c	dc-answer: 0x80007D20   (osViSetSpecialFeatures writes through the VI mode pointer the state import does not build: the recorded words are applied on both sides, the callee has its own diffcheck)
+game/modes/init_state_begin.c	dc-objects: ghost_profile_refs.slot, ghost_race_profile_refs.slot   (the profile slot record and the chain behind it are heap objects the state import leaves as tokens)
+game/frontend/lang_init.c	dc-answer: 0x80097798   (bsp_resource_request loads the language resource through the loader thread: its recorded words are applied on both sides and it is not run, it has its own diffcheck)
