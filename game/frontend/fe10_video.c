@@ -231,8 +231,9 @@ void fe_video_adjust(void)
 s32 fe_video_draw(Blit *blit)
 {
     u8 buf[128];
-    u32 x, p, q, s0, s1, s2, t4, row_y, label_x;
+    u32 x, p, q, row_y, label_x;
     int k;
+    int pass;
 
     (void)blit;
     gfx2d_emit(0xE7000000u, 0);
@@ -241,14 +242,17 @@ s32 fe_video_draw(Blit *blit)
     gfx2d_emit(0xFA000000u, 0xFFFFFFFFu);
     gfx2d_emit(0xF6080280u, 0x00060230u);
     /* the grey ramp: four bars per pass */
-    x = 0x20; s0 = 0; s1 = 8; s2 = 0x10; t4 = 0x18;
-    do {
-        bar(s0); rect(x + 8, 0x280, x, 0x230); x += 8;
-        bar(s1); rect(x + 8, 0x280, x, 0x230); x += 8;
-        bar(s2); rect(x + 8, 0x280, x, 0x230); x += 8;
-        bar(t4); rect(x + 8, 0x280, x, 0x230); x += 8;
-        t4 += 0x20; s2 += 0x20; s1 += 0x20; s0 += 0x20;
-    } while (t4 != 0x118);
+    x = 0x20;
+    for (pass = 0; pass < 8; pass++) {
+        u32 shade = (u32)pass * 0x20;
+        int step;
+
+        for (step = 0; step < 4; step++) {
+            bar(shade + 8u * (u32)step);
+            rect(x + 8, 0x280, x, 0x230);
+            x += 8;
+        }
+    }
     gfx2d_emit(0xFA000000u, 0xFF);
     rect(x + 8, 0x280, x, 0x230);
     /* the colour patches */

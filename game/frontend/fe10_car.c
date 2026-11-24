@@ -107,7 +107,7 @@ static void confirmed_box(s32 p)
 {
     f32 pos[3];
     s16 xy[2];
-    s32 s0, s2, s3, s4, h, q;
+    s32 width, top_y, height, center_x, line_height, q;
     s32 waiting = 0;
     s32 waiting_player = 0;
     s32 humans;
@@ -117,9 +117,9 @@ static void confirmed_box(s32 p)
     pos[2] = car_confirm_anchor[2];
     pp_font_size_set(nplayers == 1 ? 0xD : 0xC);
     title_pos_calc(p, pos, NAT_AT(views, p).orientation, NULL, xy);
-    s4 = xy[0];
-    h = pp_text_line_height();
-    s2 = (s16)(xy[1] - h);
+    center_x = xy[0];
+    line_height = pp_text_line_height();
+    top_y = (s16)(xy[1] - line_height);
     humans = num_humans;
     for (q = 0; q < humans; q++) {
         if (q == p || NAT_AT(car_confirmed, q) != 0)
@@ -128,24 +128,24 @@ static void confirmed_box(s32 p)
         waiting++;
     }
     if (waiting == 0) {
-        s2 = (s16)(s2 + pp_text_line_height());
-        s3 = (s16)pp_text_line_height();
-        s0 = (s16)text_w(&car_select_text[TEXT_ALL_CONFIRMED]);
+        top_y = (s16)(top_y + pp_text_line_height());
+        height = (s16)pp_text_line_height();
+        width = (s16)text_w(&car_select_text[TEXT_ALL_CONFIRMED]);
     } else {
-        s0 = (s16)text_w(lang_str(LANG_WAITING_ONE_ALL));
-        s3 = (s16)(pp_text_line_height() << 1);
+        width = (s16)text_w(lang_str(LANG_WAITING_ONE_ALL));
+        height = (s16)(pp_text_line_height() << 1);
         if (waiting == 1) {
             const u8 *name = NAT_AT(players, waiting_player).profile->object->name;
 
-            if (!((u32)text_w(name) < (u32)s0))
-                s0 = (s16)text_w(name);
+            if (!((u32)text_w(name) < (u32)width))
+                width = (s16)text_w(name);
         } else {
-            if (!((u32)text_w(lang_str(LANG_WAITING_MANY)) < (u32)s0))
-                s0 = (s16)text_w(lang_str(LANG_WAITING_MANY));
+            if (!((u32)text_w(lang_str(LANG_WAITING_MANY)) < (u32)width))
+                width = (s16)text_w(lang_str(LANG_WAITING_MANY));
         }
     }
-    s2 = (s16)(s2 - pp_text_line_height() / 2);
-    pp_ui_box_move_record(NAT_AT(car_boxes, p).box, s4 - s0 / 2 - 4, s2 - 4, s4 + s0 / 2 + 4, s2 + s3 + 4);
+    top_y = (s16)(top_y - pp_text_line_height() / 2);
+    pp_ui_box_move_record(NAT_AT(car_boxes, p).box, center_x - width / 2 - 4, top_y - 4, center_x + width / 2 + 4, top_y + height + 4);
     fe_car_rows_update((s32)(s8)p);
 }
 
@@ -159,7 +159,7 @@ static void mode2_boxes(void)
     for (k = 1; k < n; k++) {
         f32 pos[3];
         s16 xy[2];
-        s32 s5, s2, s0, s1;
+        s32 center_x, top_y, width, height;
         PakEntrySlot *slot;
 
         if (NAT_AT(car_boxes, k).box == NULL)
@@ -168,24 +168,24 @@ static void mode2_boxes(void)
         pos[0] = car_select_screens[0].titles[0].pos[0];
         pos[2] = car_select_screens[0].titles[0].pos[2];
         title_pos_calc(k, pos, NAT_AT(views, k).orientation, NULL, xy);
-        s5 = xy[0];
-        s2 = xy[1];
+        center_x = xy[0];
+        top_y = xy[1];
         pp_font_size_set(0xC);
         slot = NAT_AT(ghost_binds, k).slot;
         if (slot == NULL) {
             if (car_select_ghost_rows == 0)
-                s0 = (s16)text_w(lang_str(LANG_SLOT_EMPTY_B));
+                width = (s16)text_w(lang_str(LANG_SLOT_EMPTY_B));
             else
-                s0 = (s16)text_w(lang_str(LANG_SLOT_EMPTY_A));
-            s1 = (s16)pp_text_line_height();
+                width = (s16)text_w(lang_str(LANG_SLOT_EMPTY_A));
+            height = (s16)pp_text_line_height();
         } else {
-            s0 = (s16)text_w(&slot->entry->name[0]);
-            if (!((u32)text_w(&car_select_text[TEXT_CAR_NAME_WIDTH]) < (u32)s0))
-                s0 = (s16)text_w(&car_select_text[TEXT_CAR_NAME_WIDTH2]);
-            s1 = (s16)(pp_text_line_height() << 1);
+            width = (s16)text_w(&slot->entry->name[0]);
+            if (!((u32)text_w(&car_select_text[TEXT_CAR_NAME_WIDTH]) < (u32)width))
+                width = (s16)text_w(&car_select_text[TEXT_CAR_NAME_WIDTH2]);
+            height = (s16)(pp_text_line_height() << 1);
         }
-        s2 = (s16)(s2 - pp_text_line_height() / 2);
-        pp_ui_box_move_record(car_boxes[k].box, s5 - s0 / 2 - 4, s2 - 4, s5 + s0 / 2 + 4, s2 + s1 + 4);
+        top_y = (s16)(top_y - pp_text_line_height() / 2);
+        pp_ui_box_move_record(car_boxes[k].box, center_x - width / 2 - 4, top_y - 4, center_x + width / 2 + 4, top_y + height + 4);
         n = car_extra_slots + 1;
     }
 }
@@ -246,31 +246,31 @@ static void opt_float(const f32 *defaults, f32 *current, s32 p, s32 d, f32 step,
 {
     s32 car = NAT_AT(car_choice, p);
     f32 *slot = &current[13 * p + car];
-    f32 f0;
+    f32 value;
 
     if (d) {
         f32 dd = (f32)d * step;
 
         *slot = *slot + dd;
-        f0 = *slot;
-        if (f0 < lo) {
+        value = *slot;
+        if (value < lo) {
             *slot = 1.5f;
-            f0 = *slot;
-        } else if (hi < f0) {
+            value = *slot;
+        } else if (hi < value) {
             *slot = 0.75f;
-            f0 = *slot;
+            value = *slot;
         }
     } else {
         *slot = defaults[car];
-        f0 = *slot;
+        value = *slot;
     }
-    pp_profile_car_part_set(profile_of(p), (u8)(car & 0xFF), id, (s8)pp_f2i_s32(f0 * 100.0f - 75.0f));
+    pp_profile_car_part_set(profile_of(p), (u8)(car & 0xFF), id, (s8)pp_f2i_s32(value * 100.0f - 75.0f));
 }
 
 /* the colour option: 0..7 until the colour is unlocked (battle: odd colours skipped) */
 static void option_colour(PlayerRec *rec, s32 p, s32 d, s32 *play_sound)
 {
-    s32 a2;
+    s32 value;
     s8 *cur = &car_colour.current[13 * p];
 
     if (game_mode == 6) {
@@ -284,30 +284,30 @@ static void option_colour(PlayerRec *rec, s32 p, s32 d, s32 *play_sound)
             do {
                 b = &cur[NAT_AT(car_choice, p)];
                 *b = (s8)(*b + d);
-                a2 = *b;
-                if (a2 < 0) {
+                value = *b;
+                if (value < 0) {
                     *b = 7;
-                    a2 = *b;
-                } else if (a2 >= 8) {
+                    value = *b;
+                } else if (value >= 8) {
                     *b = 0;
-                    a2 = *b;
+                    value = *b;
                 }
-            } while (pp_unl_trans_unlocked(p, a2) == 0);
+            } while (pp_unl_trans_unlocked(p, value) == 0);
             if (game_mode != 6)
                 break;
             if (!(cur[car_choice[p]] & 1))
                 break;
         }
-        a2 = cur[car_choice[p]];
+        value = cur[car_choice[p]];
     } else {
         s32 car = NAT_AT(car_choice, p);
         s8 *b = &cur[car];
 
         *b = car_colour.defaults[car];
-        a2 = *b;
+        value = *b;
     }
-    rec->active = (u8)a2;
-    pp_profile_colour_set((ProfileRef *)rec->profile, (u8)(a2 & 0xFF));
+    rec->active = (u8)value;
+    pp_profile_colour_set((ProfileRef *)rec->profile, (u8)(value & 0xFF));
 }
 
 /* the car option: the list index wraps over the list length until the car is unlocked; the car's colour byte and the colour table follow */
@@ -351,25 +351,25 @@ static void option_param(s32 p, s32 d)
 {
     s32 car = NAT_AT(car_choice, p);
     s8 *b = &car_param_idx.v[OPTION_CURRENT + 13 * p + car];
-    s32 a3;
+    s32 value;
 
     if (d) {
         s32 mode = game_mode;
 
         *b = (s8)(*b + d);
-        a3 = *b;
-        if (a3 < 0) {
+        value = *b;
+        if (value < 0) {
             *b = (s8)(mode == 4 ? 2 : 1);
-            a3 = *b;
-        } else if ((mode == 4 ? 2 : 1) < a3) {
+            value = *b;
+        } else if ((mode == 4 ? 2 : 1) < value) {
             *b = 0;
-            a3 = *b;
+            value = *b;
         }
     } else {
         *b = car_param_idx.v[car];
-        a3 = *b;
+        value = *b;
     }
-    pp_profile_car_part_set(profile_of(p), (u8)(car & 0xFF), 4, (s8)a3);
+    pp_profile_car_part_set(profile_of(p), (u8)(car & 0xFF), 4, (s8)value);
 }
 
 /* team 0..3, stepped again while every other player has the same team */
@@ -385,13 +385,13 @@ static void option_team(s32 p, s32 d)
     humans = num_humans;
     same = 1;
     do {
-        s32 a0;
+        s32 value;
 
         *t = (s8)(*t + d);
-        a0 = *t;
-        if (a0 < 0)
+        value = *t;
+        if (value < 0)
             *t = 3;
-        else if (!(a0 < 4))
+        else if (!(value < 4))
             *t = 0;
         for (q = 0; q < humans; q++)
             if (q != p && NAT_AT(team_table, q) != *t)
@@ -431,23 +431,23 @@ static void option_texture(s32 p, s32 d)
 {
     s32 car = NAT_AT(car_choice, p);
     s16 *b = &car_select_part_texture[p];
-    s32 a2;
+    s32 value;
 
     if (d) {
         *b = (s16)(*b + d);
-        a2 = *b;
-        if (a2 < 0) {
+        value = *b;
+        if (value < 0) {
             *b = 10;
-            a2 = *b;
-        } else if (a2 >= 11) {
+            value = *b;
+        } else if (value >= 11) {
             *b = 0;
-            a2 = *b;
+            value = *b;
         }
     } else {
         *b = 0;
-        a2 = *b;
+        value = *b;
     }
-    pp_car_part_texture_set((s16)car, (s16)p, (s16)a2);
+    pp_car_part_texture_set((s16)car, (s16)p, (s16)value);
 }
 
 /* a ghost list cursor (kind 16..18: ghost_binds[1..3]) stepped by d */
@@ -605,10 +605,10 @@ static void player_input(s32 p, s32 *play_sound)
         car_input_armed[p] = 1;
     }
     {
-        s32 v0 = car_select_slot_car[p];
+        s32 slot_car = car_select_slot_car[p];
 
-        if (v0 != shown) {
-            if (v0 >= 0) {
+        if (slot_car != shown) {
+            if (slot_car >= 0) {
                 pp_profile_car_set(profile_of(p), (u8)(shown & 0xFF));
                 shown = car_choice[p];
             }
@@ -639,9 +639,9 @@ void fe_car_screen(void)
     if (expansion_pak == 0) {
         car_slot_base = (PakEntrySlot *)ghost_slots.slot_table;
     } else {
-        s32 v1 = hhigh != 0 ? 6 : 0;
+        s32 bank = hhigh != 0 ? 6 : 0;
 
-        car_slot_base = (PakEntrySlot *)&NAT_AT(ghost_slots.slot_table->recs, (v1 + track_index) * 3);
+        car_slot_base = (PakEntrySlot *)&NAT_AT(ghost_slots.slot_table->recs, (bank + track_index) * 3);
     }
     latch = gstate_latch;
     if (latch != 1) {
@@ -654,29 +654,29 @@ void fe_car_screen(void)
     }
     for (k = 1; k < 4; k++) {
         GhostBind *bind = &ghost_binds[k];
-        PakEntrySlot *s1 = (PakEntrySlot *)ghost_refs_b.first;
+        PakEntrySlot *cand = (PakEntrySlot *)ghost_refs_b.first;
 
-        while (s1 != NULL) {
-            PakEntry *n = s1->entry;
+        while (cand != NULL) {
+            PakEntry *n = cand->entry;
             PakNoteHandle *note = n->note;
-            PakEntrySlot *s2 = n->next;
+            PakEntrySlot *after = n->next;
 
-            if ((note == NULL || pp_pak_enabled_get(note->note->port) != 0) && s1 == bind->slot)
+            if ((note == NULL || pp_pak_enabled_get(note->note->port) != 0) && cand == bind->slot)
                 break;
-            s1 = s2;
+            cand = after;
         }
-        if (s1 == NULL) {
+        if (cand == NULL) {
             PakEntrySlot *base = car_slot_base;
             PakEntrySlot *cur = bind->slot;
             s32 j;
 
             for (j = 0; j < 3; j++)
                 if (&base[j] == cur) {
-                    s1 = cur;
+                    cand = cur;
                     break;
                 }
         }
-        bind->slot = s1;
+        bind->slot = cand;
     }
     if (car_select_open == 0)
         fe_car_setup();

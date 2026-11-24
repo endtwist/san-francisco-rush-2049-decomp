@@ -929,20 +929,20 @@ void fe_rec_screen(void)
 }
 
 /* ---- 0x803923B0 / 0x803915E8 common: the title matrix ------------------------------------------- */
-/* Walks the rows' visible flags for the title: the count of visible rows (a1) and of those before the cursor (a0) place the title's y; the heading row follows its
+/* Walks the rows' visible flags for the title: the count of visible rows and of those before the cursor place the title's y; the heading row follows its
  * turn (turn: the angle advances by turn x dt and wraps at turn) and its matrix is reset, its position is set from the screen's depth and base. Returns the y of
  * the first row (through *ytop) and the number of visible rows before the cursor, as a float (through *before); `pos` receives the heading's position as it was. */
 static void title_block(const s8 *flags, s32 nrows, s32 cursor, f32 *pos, f32 turn, f32 *first_y, f32 *before)
 {
     s32 shown = 0;
     s32 passed = 0;
-    s32 v0;
-    f32 f2;
-    f32 f8;
-    f32 f10;
-    f32 f0;
+    s32 i;
+    f32 gaps;
+    f32 rows_height;
+    f32 scaled_height;
+    f32 window;
     f32 y;
-    f32 f22;
+    f32 before_f;
     ScreenRow *title = row_at(ROW_HEADING);
     f32 angle;
     f32 depth;
@@ -951,32 +951,31 @@ static void title_block(const s8 *flags, s32 nrows, s32 cursor, f32 *pos, f32 tu
     f32 m;
     f32 yy;
 
-    for (v0 = 0; v0 != nrows; v0++) {
-        if (flags[v0] == 0)
+    for (i = 0; i != nrows; i++) {
+        if (flags[i] == 0)
             continue;
         shown++;
-        if (v0 < cursor)
+        if (i < cursor)
             passed++;
     }
-    f2 = (f32)(shown - 1);
-    f8 = f2 * rowh;
-    f0 = ytop - ybot;
-    f10 = f8 * scale_3B64E8;
-    if (f0 < f10) {
-        f22 = (f32)passed;
-        y = ytop - (f22 * f0) / f2;
+    gaps = (f32)(shown - 1);
+    rows_height = gaps * rowh;
+    window = ytop - ybot;
+    scaled_height = rows_height * scale_3B64E8;
+    if (window < scaled_height) {
+        before_f = (f32)passed;
+        y = ytop - (before_f * window) / gaps;
     } else {
-        f22 = (f32)passed;
-        y = ytop - (f22 * rowh) * scale_3B64E8;
+        before_f = (f32)passed;
+        y = ytop - (before_f * rowh) * scale_3B64E8;
     }
     pos[0] = title->pos[0];
     pos[1] = title->pos[1];
     pos[2] = title->pos[2];
-    f2 = turn;
-    title->angle = title->angle + f2 * tick_dt;
+    title->angle = title->angle + turn * tick_dt;
     angle = title->angle;
-    if (f2 < angle)
-        title->angle = angle - f2;
+    if (turn < angle)
+        title->angle = angle - turn;
     identity_set(title->mat);
     depth = records_title_depth;
     view_depth = records_view_depth;
@@ -987,33 +986,33 @@ static void title_block(const s8 *flags, s32 nrows, s32 cursor, f32 *pos, f32 tu
     title->pos[0] = x0 / view_depth + m;
     title->pos[1] = yy / view_depth;
     *first_y = y;
-    *before = f22;
+    *before = before_f;
 }
 
 /* the heading's matrix after the follow: the turn about z, the tilt about x, the scale; returns the tilt */
 static f32 title_matrix(f32 tilt, f32 scale_factor)
 {
     ScreenRow *title = row_at(ROW_HEADING);
-    f32 a2;
+    f32 matrix_scale;
 
     mat3_turn_z(title->angle, mat_rows(title->mat));
     mat3_tilt_x(tilt, mat_rows(title->mat));
-    a2 = scale_3B64E8 * scale_factor;
-    mat3_scale(mat_rows(title->mat), mat_rows(title->mat), a2);
+    matrix_scale = scale_3B64E8 * scale_factor;
+    mat3_scale(mat_rows(title->mat), mat_rows(title->mat), matrix_scale);
     return tilt;
 }
 
 /* a value row r placed next to row `row` at x offset xoff x scale: matrix, texture, colour, shown */
 static void value_row(u32 *colour, const ScreenRow *row, ScreenRow *r, f32 xoff, f32 lim, void *texture, s8 shown)
 {
-    f32 f16 = scale_3B64E8;
+    f32 scale = scale_3B64E8;
     u8 alpha;
 
-    r->pos[0] = xoff * f16 + xbase;
+    r->pos[0] = xoff * scale + xbase;
     r->pos[1] = row->pos[1];
     r->pos[2] = row->pos[2];
     r->angle = row->angle;
-    mat3_scale(identity_rows(), mat_rows(r->mat), f16);
+    mat3_scale(identity_rows(), mat_rows(r->mat), scale);
     mat3_tilt_x(r->angle - lim, mat_rows(r->mat));
     node_texture_set(r, texture);
     alpha = row->alpha;
@@ -1044,11 +1043,11 @@ void fe_rec_draw(void)
 {
     u32 colour;
     f32 pos[3];
-    f32 f26;
-    f32 f22;
-    f32 f24;
-    f32 f28;
-    f32 f30;
+    f32 first_y;
+    f32 before;
+    f32 tilt;
+    f32 row_y;
+    f32 tilt_step;
     f32 lim;
     u8 settled = 1;
     s32 i;
@@ -1063,44 +1062,44 @@ void fe_rec_draw(void)
     if (page_3BA804 != 1)
         return;
     colour = totals_rows_colour;
-    title_block(records_totals_visible, 2, (s32)curt, pos, records_totals_title_turn, &f26, &f22);
+    title_block(records_totals_visible, 2, (s32)curt, pos, records_totals_title_turn, &first_y, &before);
     if (snap_3BA7D4 == 0)
         title_follow(pos[1], scale_3B64E8);
-    f24 = title_matrix(records_totals_title_tilt, records_totals_title_scale);
-    f28 = (f22 * rowh) * scale_3B64E8 + f26;
+    tilt = title_matrix(records_totals_title_tilt, records_totals_title_scale);
+    row_y = (before * rowh) * scale_3B64E8 + first_y;
     for (i = 0; i < ROW_TOTALS_FIRST; i++)
         scene_node_hide(row_at(i)->node, 1, 15);
-    f30 = records_totals_tilt_step;
+    tilt_step = records_totals_tilt_step;
     lim = records_totals_tilt_limit;
     for (row_no = ROW_TOTALS_FIRST; row_no != ROW_TOTALS_FIRST + 2; row_no++) {
         ScreenRow *row = row_at(row_no);
         s32 cur = (s32)curt;
         int selected = row_no == cur + 11;
         s8 shown = NAT_AT(records_totals_visible, row_no - ROW_TOTALS_FIRST);
-        f32 f16;
+        f32 scale;
         void *texture;
 
-        tilt_to(&row->angle, selected, selected ? lim : 0.0f, f30);
+        tilt_to(&row->angle, selected, selected ? lim : 0.0f, tilt_step);
         pos[0] = row->pos[0];
         pos[1] = row->pos[1];
         pos[2] = row->pos[2];
-        f16 = scale_3B64E8;
-        row->pos[1] = f28;
-        row->pos[0] = -140.0f * f16 + xbase;
+        scale = scale_3B64E8;
+        row->pos[1] = row_y;
+        row->pos[0] = -140.0f * scale + xbase;
         row->pos[2] = records_view_depth;
-        if (snap_3BA7D4 == 0 && row_follow(row, pos[1], f16))
+        if (snap_3BA7D4 == 0 && row_follow(row, pos[1], scale))
             settled = 0;
-        mat3_scale(identity_rows(), mat_rows(row->mat), f16);
-        mat3_tilt_x(row->angle - f24, mat_rows(row->mat));
-        texture = row_text(&colour, row, f24, records_totals_row_tex_hi, records_totals_row_tex_lo, shown);
+        mat3_scale(identity_rows(), mat_rows(row->mat), scale);
+        mat3_tilt_x(row->angle - tilt, mat_rows(row->mat));
+        texture = row_text(&colour, row, tilt, records_totals_row_tex_hi, records_totals_row_tex_lo, shown);
         if (row_no == ROW_TOTALS_FIRST) {
             /* the ROM reads this row's flag from the byte after the cursor's high bytes (the second byte of the cursor word), not from the flag table */
-            value_row(&colour, row, row_at(ROW_TOTALS_VALUE_A), 100.0f, f24, texture, (s8)((u32)curr >> 16));
+            value_row(&colour, row, row_at(ROW_TOTALS_VALUE_A), 100.0f, tilt, texture, (s8)((u32)curr >> 16));
         } else {
-            value_row(&colour, row, row_at(ROW_TOTALS_VALUE_B), 100.0f, f24, texture, NAT_AT(records_totals_visible, row_no - ROW_TOTALS_FIRST));
+            value_row(&colour, row, row_at(ROW_TOTALS_VALUE_B), 100.0f, tilt, texture, NAT_AT(records_totals_visible, row_no - ROW_TOTALS_FIRST));
         }
         if (shown == 1)
-            f28 = f28 - rowh * scale_3B64E8;
+            row_y = row_y - rowh * scale_3B64E8;
     }
     for (i = ROW_TOTALS_FIRST + 2; i != ROW_COUNT; i++)
         node_show(row_at(i)->node, !(i < ROW_TOTALS_FIRST + 4));
@@ -1114,19 +1113,19 @@ void fe_rec_records_draw(void)
 {
     u32 colour;
     f32 pos[3];
-    f32 f24;
-    f32 f22;
-    f32 f26;
-    f32 f28;
-    f32 f30;
+    f32 first_y;
+    f32 before;
+    f32 tilt;
+    f32 tilt_step;
+    f32 row_y;
     f32 lim;
     u8 settled = 1;
     s32 i;
-    s32 s6;
-    s32 t7 = dlg_a;
+    s32 row_no;
+    s32 dialog_open = dlg_a;
 
     colour = records_rows_colour;
-    if (t7 == 1 || dlg_c == 1) {
+    if (dialog_open == 1 || dlg_c == 1) {
         for (i = 0; i != ROW_COUNT; i++)
             node_show(row_at(i)->node, i == ROW_TITLE || i == ROW_LABEL_A || i == ROW_LABEL_C || i == ROW_LABEL_D);
         return;
@@ -1136,60 +1135,60 @@ void fe_rec_records_draw(void)
 
         node_show(row_at(i)->node, !hidden);
     }
-    title_block(records_row_visible, ROW_PAGE_COUNT, curr, pos, records_title_turn, &f24, &f22);
+    title_block(records_row_visible, ROW_PAGE_COUNT, curr, pos, records_title_turn, &first_y, &before);
     if (snap_3BA7D4 == 0)
         title_follow(pos[1], scale_3B64E8);
-    f26 = title_matrix(records_title_tilt, records_title_scale);
-    f28 = records_row_tilt_step;
-    f30 = (f22 * rowh) * scale_3B64E8 + f24;
+    tilt = title_matrix(records_title_tilt, records_title_scale);
+    tilt_step = records_row_tilt_step;
+    row_y = (before * rowh) * scale_3B64E8 + first_y;
     lim = records_row_tilt_limit;
-    for (s6 = 0; s6 != ROW_PAGE_COUNT; s6++) {
-        ScreenRow *row = row_at(s6);
-        s8 shown = NAT_AT(records_row_visible, s6);
-        int up = s6 == curr && conf_3BA80C == 0;
+    for (row_no = 0; row_no != ROW_PAGE_COUNT; row_no++) {
+        ScreenRow *row = row_at(row_no);
+        s8 shown = NAT_AT(records_row_visible, row_no);
+        int up = row_no == curr && conf_3BA80C == 0;
         u32 row_kind = (u32)row->kind;
-        f32 f18;
+        f32 scale;
         f32 xo;
         void *texture;
 
-        tilt_to(&row->angle, up, up ? lim : 0.0f, f28);
+        tilt_to(&row->angle, up, up ? lim : 0.0f, tilt_step);
         pos[0] = row->pos[0];
         pos[1] = row->pos[1];
         pos[2] = row->pos[2];
-        f18 = scale_3B64E8;
+        scale = scale_3B64E8;
         xo = row_kind == 11 ? 0.0f : row_kind == 9 ? -80.0f : -120.0f;
-        row->pos[0] = xo * f18 + xbase;
-        row->pos[1] = f30;
+        row->pos[0] = xo * scale + xbase;
+        row->pos[1] = row_y;
         row->pos[2] = records_view_depth;
-        if (snap_3BA7D4 == 0 && row_follow(row, pos[1], f18))
+        if (snap_3BA7D4 == 0 && row_follow(row, pos[1], scale))
             settled = 0;
-        mat3_scale(identity_rows(), mat_rows(row->mat), f18);
-        mat3_tilt_x(row->angle - f26, mat_rows(row->mat));
-        texture = row_text(&colour, row, f26, records_row_tex_hi, records_row_tex_lo, shown);
-        if (s6 == 1) {
-            value_row(&colour, row, row_at(ROW_VALUE_RECORDS), 160.0f, f26, texture, shown);
+        mat3_scale(identity_rows(), mat_rows(row->mat), scale);
+        mat3_tilt_x(row->angle - tilt, mat_rows(row->mat));
+        texture = row_text(&colour, row, tilt, records_row_tex_hi, records_row_tex_lo, shown);
+        if (row_no == 1) {
+            value_row(&colour, row, row_at(ROW_VALUE_RECORDS), 160.0f, tilt, texture, shown);
         } else {
-            s32 v0 = curr;
+            s32 cursor_row = curr;
 
-            if (v0 < 3 || !(v0 < 11)) {
+            if (cursor_row < 3 || !(cursor_row < 11)) {
                 ScreenRow *confirm = row_at(ROW_CONFIRM);
 
                 confirm->angle = 0.0f;
                 scene_node_hide(confirm->node, 1, 15);
-            } else if (s6 == v0) {
+            } else if (row_no == cursor_row) {
                 ScreenRow *confirm = row_at(ROW_CONFIRM);
                 int c = conf_3BA80C != 0;
                 void *marker;
                 u8 alpha;
 
-                f18 = scale_3B64E8;
-                confirm->pos[0] = 120.0f * f18 + xbase;
+                scale = scale_3B64E8;
+                confirm->pos[0] = 120.0f * scale + xbase;
                 confirm->pos[1] = row->pos[1];
                 confirm->pos[2] = row->pos[2];
-                tilt_to(&confirm->angle, c, c ? lim : 0.0f, f28);
-                mat3_scale(identity_rows(), mat_rows(confirm->mat), f18);
-                mat3_tilt_x(confirm->angle - f26, mat_rows(confirm->mat));
-                marker = f26 < confirm->angle ? texture_find(records_confirm_tex_hi) : texture_find(records_confirm_tex_lo);
+                tilt_to(&confirm->angle, c, c ? lim : 0.0f, tilt_step);
+                mat3_scale(identity_rows(), mat_rows(confirm->mat), scale);
+                mat3_tilt_x(confirm->angle - tilt, mat_rows(confirm->mat));
+                marker = tilt < confirm->angle ? texture_find(records_confirm_tex_hi) : texture_find(records_confirm_tex_lo);
                 node_texture_set(confirm, marker);
                 alpha = row->alpha;
                 confirm->alpha = alpha;
@@ -1198,7 +1197,7 @@ void fe_rec_records_draw(void)
             }
         }
         if (shown == 1)
-            f30 = f30 - rowh * scale_3B64E8;
+            row_y = row_y - rowh * scale_3B64E8;
     }
     for (i = ROW_PAGE_COUNT; i != ROW_PAGE_COUNT + 2; i++)
         scene_node_hide(row_at(i)->node, 1, 15);

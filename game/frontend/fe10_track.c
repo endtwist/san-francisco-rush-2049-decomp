@@ -67,7 +67,7 @@ static void gfx_wait(void)
 static ProfileRef *profile_of(s32 p) { return (ProfileRef *)NAT_AT(players, p).profile; }
 
 /* ---- ROM: 0x8038B940 ---------------------------------------------------------------------------------- */
-/* Leave SELECT TRACK (the original saves none of s0..s7 / fp: every caller reloads them after the call): the 48 screen rows' scene nodes are released (while the game state has
+/* Leave SELECT TRACK: the 48 screen rows' scene nodes are released (while the game state has
  * a bit of GSTATE_RELEASE_MASK) and cleared, the shown venue is cleared, the screen blit and the frame quads go, the venue sound stops, the name object is released, the gfx tasks are
  * waited for; if the venue models are loaded: the 20 venue records' nodes are released, the gfx wait again, and for each of the six rows and the heading the saved first level of
  * its model is put back (the model found by the row's name, the level's texture / flags / distance / display list / vertices) and its two heap blocks freed; then the scene is

@@ -204,12 +204,12 @@ static int att_ctrl(AnimObj *e, AnimCtl *st, AnimScene *d)
         d2->flags = (s32)((u32)d2->flags & ~SCENE_HALTED);
         f = (u32)d->flags;
     } else if (f & SCENE_TOGGLES) {
-        AnimCtl *s2 = d2->cur;
+        AnimCtl *partner = d2->cur;
 
-        if (s2->mode & MODE_REVERSE)
-            turn(s2, d2, MODE_REVERSE, MODE_FORWARD);
+        if (partner->mode & MODE_REVERSE)
+            turn(partner, d2, MODE_REVERSE, MODE_FORWARD);
         else
-            turn(s2, d2, MODE_FORWARD, MODE_REVERSE);
+            turn(partner, d2, MODE_FORWARD, MODE_REVERSE);
         f = (u32)d->flags;
     }
     f &= ~(SCENE_HALTED | SCENE_PARTNER_DONE | SCENE_ARMED);
@@ -388,16 +388,16 @@ void att_pos(AnimObj *e)
         sp = kr->speed * (t / dur);
     } else {
         s32 n = k + 1;
-        f32 v0, v1, dv, acc;
+        f32 speed_from, speed_to, speed_delta, accel;
 
         if (!(n < cnt) && ((u32)d->flags & SCENE_LOOP))
             n = 0;
-        v0 = kr->f3c;
-        v1 = anim_scene_key(d, n)->f3c;
-        dv = v1 - v0;
+        speed_from = kr->f3c;
+        speed_to = anim_scene_key(d, n)->f3c;
+        speed_delta = speed_to - speed_from;
         key_progress(st, kr, &t, &dur);
-        acc = t * t * dv / (dur * 2.0f);
-        sp = v0 * t + acc;
+        accel = t * t * speed_delta / (dur * 2.0f);
+        sp = speed_from * t + accel;
     }
     w[0] = kr->dir[0];
     w[1] = kr->dir[1];

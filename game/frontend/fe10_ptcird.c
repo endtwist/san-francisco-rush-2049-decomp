@@ -145,71 +145,71 @@ s32 fe_cir_draw(u32 blit)
     buf[1] = 0;
     if (cir_code_dialog != 0) {
         /* name entry */
-        s32 s1, s5, s2, i;
+        s32 col_x, line_y, draw_y, i;
 
         mode(0, 3);
         font(0xB);
-        s1 = 0x73;
+        col_x = 0x73;
         colour(1);
         text_at(centre_x(txt(0xB0), 0xA0), 0x3B, txt(0xB0));
-        s5 = 0x4B;
+        line_y = 0x4B;
         if ((s8)cir_code_wrong != 0 || (s8)cir_code_invalid != 0) {
             colour(5);
-            text_at(centre_x(txt(0x218), 0xA0), s5, txt(0x218));
+            text_at(centre_x(txt(0x218), 0xA0), line_y, txt(0x218));
         }
-        s5 += 0x10;
+        line_y += 0x10;
         colour(0xC);
         buf[1] = 0;
         i = 0;
         do {
             buf[0] = NAT_AT(cir_code_buffer, i);
-            s2 = (s16)s5;
-            text_at(centre_x(buf, s1 + 4), s2, buf);
+            draw_y = (s16)line_y;
+            text_at(centre_x(buf, col_x + 4), draw_y, buf);
             i++;
             if (i % 10 == 0) {
-                s1 = 0x73;
-                s5 += 9;
+                col_x = 0x73;
+                line_y += 9;
             } else {
-                s1 += 9;
+                col_x += 9;
             }
         } while (i < 0x14);
         colour(1);
-        s1 = 0x5E;
-        s5 = 0x7E;
-        s2 = 0x7E;
+        col_x = 0x5E;
+        line_y = 0x7E;
+        draw_y = 0x7E;
         i = 0;
         do {
             buf[0] = code_symbols.chars[i];
             colour(i == cir_code_cursor ? 0x16 : 1);
-            text_at(centre_x(buf, s1 + 5), s2, buf);
+            text_at(centre_x(buf, col_x + 5), draw_y, buf);
             i++;
-            s1 += 0xB;
+            col_x += 0xB;
             if (i % 12 == 0) {
-                s5 += 0xB;
-                s2 = (s16)s5;
-                s1 = 0x5E;
+                line_y += 0xB;
+                draw_y = (s16)line_y;
+                col_x = 0x5E;
             }
         } while (i != 0x20);
-        s1 += 0xC;
+        col_x += 0xC;
         colour(cir_code_cursor == -2 ? 0x16 : 1);
-        text_at(centre_x(DEL_LABEL, s1 + 5), s2, DEL_LABEL);
+        text_at(centre_x(DEL_LABEL, col_x + 5), draw_y, DEL_LABEL);
         if (cir_box != NULL)
             box_at(0x50, 0x37, 0xF0, 0xA5);
     } else if (cir_confirm_dialog != 0) {
         /* YES / NO */
-        s32 h, s5, s2;
+        s32 h, line_y, draw_y;
 
         mode(1, 3);
         font(0xB);
         colour(1);
         pp_text_draw_wrapped(0xA0, 0x3B, 0x8C, 0x4E, -1, 0, (u8 *)txt(0x180));
         h = line_h();
-        s5 = h * 5 + 0x3B;
+        line_y = h * 5 + 0x3B;
         colour((s8)cir_confirm_yes != 0 ? 0x16 : 1);
-        s2 = (s16)s5;
-        text_at(0x91, s2, str_tab(0x30, 0));
+        draw_y = (s16)line_y;
+        text_at(0x91, draw_y, str_tab(0x30, 0));
         colour((s8)cir_confirm_yes != 0 ? 1 : 0x16);
-        text_at(0xAF, s2, str_tab(0x30, 1));
+        text_at(0xAF, draw_y, str_tab(0x30, 1));
         mode(0, 3);
         if (cir_box != NULL)
             box_at(0x3C, 0x37, 0x104, 0x82);
@@ -267,7 +267,7 @@ s32 fe_cir_draw(u32 blit)
         screen_fade_set(-1.0f);
         if (cir_spin != 0) {
             /* circuit complete */
-            s32 w, s5;
+            s32 w, msg_y;
 
             mode(0, 3);
             font(0xB);
@@ -275,23 +275,23 @@ s32 fe_cir_draw(u32 blit)
             nat_sprintf((char *)buf, "%s %s", (const char *)circuit_name(progress), (const char *)txt(0x130));
             w = width(buf) < 0x14 ? 0x14 : (s16)width(buf);
             text_at(centre_x(buf, SCREEN_CENTRE), 0x99, buf);
-            s5 = line_h() + 0x99;
-            s5 += line_h();
+            msg_y = line_h() + 0x99;
+            msg_y += line_h();
             pp_text_strcpy(buf, txt(0x138));
             pp_text_strcat(buf, nat_str_entry(lang_text.strings, 4u * (u32)gShadowTextureId[0].place + 4u * nat_be16(lang_text.header, 0x6C)));
             pp_text_strcat(buf, (const u8 *)" ");
             pp_text_strcat(buf, txt(0x204));
             w = max_w(w, buf);
-            s5 = msg_line(buf, s5);
+            msg_y = msg_line(buf, msg_y);
             w = (s16)w;
             fe_cir_points_text(buf, 0);
             w = max_w(w, buf);
-            s5 = msg_line(buf, s5);
-            msg_box(w, 0x95, s5);
+            msg_y = msg_line(buf, msg_y);
+            msg_box(w, 0x95, msg_y);
         } else if (cir_row == 2) {
             /* points needed */
-            s32 w, h, s5, t1;
-            u32 kind, t0;
+            s32 w, h, msg_y, tracks;
+            u32 kind, per_track;
 
             mode(0, 3);
             font(0xB);
@@ -301,15 +301,15 @@ s32 fe_cir_draw(u32 blit)
             text_at(centre_x(buf, SCREEN_CENTRE), 0x81, buf);
             h = line_h();
             kind = cir_circuit;
-            t1 = NAT_AT(circuit_mode, kind).track_count;
-            s5 = h + 0x81;
-            if (expansion_pak == 0 && !(t1 < 5))
-                t1 = 5;
-            t0 = kind == 3 ? 4 : 2;
-            nat_sprintf((char *)buf, "%d %s", (int)(t0 * (u32)t1), (const char *)txt(0x11C));
+            tracks = NAT_AT(circuit_mode, kind).track_count;
+            msg_y = h + 0x81;
+            if (expansion_pak == 0 && !(tracks < 5))
+                tracks = 5;
+            per_track = kind == 3 ? 4 : 2;
+            nat_sprintf((char *)buf, "%d %s", (int)(per_track * (u32)tracks), (const char *)txt(0x11C));
             w = max_w(w, buf);
-            s5 = msg_line(buf, s5);
-            msg_box(w, 0x7D, s5);
+            msg_y = msg_line(buf, msg_y);
+            msg_box(w, 0x7D, msg_y);
         } else if (cir_started == 0) {
             box_at(-0x14, 0x64, -0xA, 0x78);
         } else {
@@ -323,36 +323,36 @@ s32 fe_cir_draw(u32 blit)
                 if (cir_box != NULL)
                     box_at(0xC, 0x7D, 0x134, 0xCD);
             } else {
-                s32 w, s5;
+                s32 w, msg_y;
 
                 if (cir_continue_offered != 0) {
                     nat_sprintf((char *)buf, "%s %s", (const char *)circuit_name(progress), (const char *)txt(0x10C));
                     w = width(buf) < 0x14 ? 0x14 : (s16)width(buf);
                     text_at(centre_x(buf, SCREEN_CENTRE), 0x81, buf);
-                    s5 = line_h() + 0x81;
+                    msg_y = line_h() + 0x81;
                     w = (s16)w;
                     fe_cir_race_number_text(buf);
                     w = max_w(w, buf);
-                    s5 = msg_line(buf, s5);
+                    msg_y = msg_line(buf, msg_y);
                     w = (s16)w;
                     fe_cir_races_left_text(buf);
                     w = max_w(w, buf);
-                    s5 = msg_line(buf, s5);
+                    msg_y = msg_line(buf, msg_y);
                 } else {
                     nat_sprintf((char *)buf, "%s %s", (const char *)circuit_name(progress), (const char *)txt(0x130));
                     w = width(buf) < 0x14 ? 0x14 : (s16)width(buf);
                     text_at(centre_x(buf, SCREEN_CENTRE), 0x81, buf);
-                    s5 = line_h() + 0x81;
+                    msg_y = line_h() + 0x81;
                 }
-                s5 += line_h();
+                msg_y += line_h();
                 fe_cir_standing_text(buf, 0);
                 w = max_w(w, buf);
-                s5 = msg_line(buf, s5);
+                msg_y = msg_line(buf, msg_y);
                 w = (s16)w;
                 fe_cir_points_text(buf, 0);
                 w = max_w(w, buf);
-                s5 = msg_line(buf, s5);
-                msg_box(w, 0x7D, s5);
+                msg_y = msg_line(buf, msg_y);
+                msg_box(w, 0x7D, msg_y);
             }
         }
     }

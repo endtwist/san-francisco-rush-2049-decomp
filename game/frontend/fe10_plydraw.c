@@ -114,7 +114,7 @@ void fe_players_draw(s32 player)
     u8 settled = 1;
     u32 substate;
     s32 cnt;
-    f32 f2, pitch, scale, height, list_top, count_f;
+    f32 span, pitch, scale, height, list_top, count_f;
     f32 prev_pos[3];
     f32 panel_y_prev;
     f32 step;
@@ -155,11 +155,11 @@ void fe_players_draw(s32 player)
     }
     scale = players_layout.scale;
     pitch = players_layout.pitch;
-    f2 = (f32)(rows_visible[p] - 1);
+    span = (f32)(rows_visible[p] - 1);
     height = players_layout.top - players_layout.bottom;
     count_f = (f32)cnt;
-    if (height < (f2 * pitch) * scale)
-        list_top = players_layout.top - (count_f * height) / f2;
+    if (height < (span * pitch) * scale)
+        list_top = players_layout.top - (count_f * height) / span;
     else
         list_top = players_layout.top - (count_f * pitch) * scale;
 

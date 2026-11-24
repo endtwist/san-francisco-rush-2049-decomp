@@ -323,15 +323,15 @@ void fe_car_setup(void)
                     s32 k = 0;
 
                     do {
-                        s32 a2;
+                        s32 wrapped;
 
                         CarSelectEntry *entry = &NAT_AT(car_select_entries, LIST_ENTRY_STRIDE * p + k);
 
                         entry->offset = (s8)distance;
-                        a2 = entry->offset;
+                        wrapped = entry->offset;
                         k++;
-                        if (a2 < 0)
-                            entry->offset = (s8)(a2 + count);
+                        if (wrapped < 0)
+                            entry->offset = (s8)(wrapped + count);
                         distance++;
                         entry->car = (s8)(NAT_AT(car_list, CARS * p + k - 1) + CARS * p);
                         entry->heading = heading;

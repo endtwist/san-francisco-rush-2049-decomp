@@ -123,17 +123,17 @@ static f32 (*matrix_rows(f32 *m))[3]
 enum { PROGRESS_STARTED = 4, PROGRESS_WON = 8, PROGRESS_RACE = 9 };
 
 /* ---- 0x8039A448 ------------------------------------------------------------------------------ */
-u32 fe_cir_row_ok(s32 a0)
+u32 fe_cir_row_ok(s32 row)
 {
-    if (a0 == 3) {
+    if (row == 3) {
         PakNoteHandle *note = NAT_AT(players, current_player).profile->object->note;
 
         if (note != NULL)
             return 0;
     }
-    if (a0 == 0)
+    if (row == 0)
         return cir_continue_offered != 0;
-    if (a0 != 1)
+    if (row != 1)
         return 1;
     return cir_started != 0;
 }
@@ -380,10 +380,10 @@ void fe_cir_race_number_text(u8 *buf)
 /* the box width = max (itself, w) */
 static void maxw(u32 w)
 {
-    s32 v1 = cir_box_width;
+    s32 current = cir_box_width;
 
-    if ((s32)w < v1)
-        cir_box_width = (s16)v1;
+    if ((s32)w < current)
+        cir_box_width = (s16)current;
     else
         cir_box_width = (s16)w;
 }
@@ -391,15 +391,15 @@ static void maxw(u32 w)
 /* ---- 0x8039BB80 ------------------------------------------------------------------------------ */
 void fe_cir_layout(void)
 {
-    s32 t6;
+    s32 started;
 
     cir_box_width = 0;
-    t6 = cir_started;
+    started = cir_started;
     cir_box_height = 0;
-    if (t6 != 0) {
+    if (started != 0) {
         u8 text[0x50];
-        s32 s4 = 0, s7 = 0, np;
-        u32 s5;
+        s32 widest = 0, turns = 0, np;
+        u32 player;
 
         pp_font_size_set(0xB);
         memset(text, 0, sizeof text);
@@ -415,50 +415,50 @@ void fe_cir_layout(void)
             maxw((u32)pp_text_width(lang_str(0x130), -1));
         }
         cir_box_height = (s16)(cir_box_height + (s32)pp_text_glyph_height() + 0x1E);
-        s5 = current_player;
+        player = current_player;
         for (;;) {
             s32 w;
-            u32 t8;
+            u32 other_player;
 
-            pp_text_strcpy(text, NAT_AT(players, s5).profile->object->name);
+            pp_text_strcpy(text, NAT_AT(players, player).profile->object->name);
             w = pp_text_width(text, -1);
-            if (!(w < s4))
-                s4 = w;
-            fe_cir_standing_text(text, (s32)s5);
+            if (!(w < widest))
+                widest = w;
+            fe_cir_standing_text(text, (s32)player);
             w = pp_text_width(text, -1);
-            if (!(w < s4))
-                s4 = w;
-            fe_cir_points_text(text, (s32)s5);
+            if (!(w < widest))
+                widest = w;
+            fe_cir_points_text(text, (s32)player);
             w = pp_text_width(text, -1);
-            if (!(w < s4))
-                s4 = w;
-            t8 = s5 ^ 1;
+            if (!(w < widest))
+                widest = w;
+            other_player = player ^ 1;
             np = num_humans;
             if (np == 1)
                 break;
-            s7++;
-            s5 = t8;
-            if (s7 == 2)
+            turns++;
+            player = other_player;
+            if (turns == 2)
                 break;
         }
         if (!(np < 2)) {
-            cir_box_width = (s16)(s4 + 0xA0);
+            cir_box_width = (s16)(widest + 0xA0);
         } else {
-            s32 v1 = cir_box_width;
+            s32 current = cir_box_width;
 
-            if (s4 < v1)
-                cir_box_width = (s16)v1;
+            if (widest < current)
+                cir_box_width = (s16)current;
             else
-                cir_box_width = (s16)s4;
+                cir_box_width = (s16)widest;
         }
     }
     cir_box_width = (s16)(cir_box_width + 0x14);
     {
-        s32 v0 = cir_box_top, t9 = cir_box_height;
-        s32 t7 = -v0 - t9 + 0xDC;
-        s32 t8 = (t7 < 0 ? t7 + 1 : t7) >> 1;
+        s32 top = cir_box_top, height = cir_box_height;
+        s32 space = -top - height + 0xDC;
+        s32 offset = (space < 0 ? space + 1 : space) >> 1;
 
-        cir_box_y = (s16)(v0 + t8);
+        cir_box_y = (s16)(top + offset);
     }
 }
 
@@ -525,19 +525,19 @@ void fe_cir_setup(void)
 static void step_row(s32 dir)
 {
     for (;;) {
-        s32 a0 = cir_row + dir;
+        s32 row = cir_row + dir;
 
-        cir_row = a0;
+        cir_row = row;
         if (dir > 0) {
-            if (!(a0 < 4)) {
+            if (!(row < 4)) {
                 cir_row = 0;
-                a0 = 0;
+                row = 0;
             }
-        } else if (a0 < 0) {
+        } else if (row < 0) {
             cir_row = 3;
-            a0 = 3;
+            row = 3;
         }
-        if (row_ok(a0) != 0)
+        if (row_ok(row) != 0)
             break;
     }
 }
@@ -562,11 +562,11 @@ void fe_cir_screen(void)
     if (row_ok(cir_row) == 0)
         step_row(1);
     if (cir_spin != 0) {
-        f32 f6 = tick_dt, f10 = cir_consts.trophy_spin_size;
-        f32 f8 = -90.0f * f6;
-        f32 f12 = f8 * f10;
+        f32 dt = tick_dt, spin_size = cir_consts.trophy_spin_size;
+        f32 spin_step = -90.0f * dt;
+        f32 spin = spin_step * spin_size;
 
-        mat3_rotate_y(f12, matrix_rows(cir_trophy_xform));
+        mat3_rotate_y(spin, matrix_rows(cir_trophy_xform));
         if (any_edge & 7) {
             if (cir_trophy != -1) {
                 scene_node_release_one((s16)cir_trophy);
@@ -626,9 +626,9 @@ void fe_cir_screen(void)
                 pp_menu_input_sound_leftright((s32)edge);
                 cir_confirm_yes = (s8)cir_confirm_yes == 0;
             } else {
-                s32 a0 = cir_row;
+                s32 cursor = cir_row;
 
-                if (a0 == 2) {
+                if (cursor == 2) {
                     pp_menu_input_sound_leftright((s32)edge);
                     s32 c;
 
@@ -648,7 +648,7 @@ void fe_cir_screen(void)
                             c = 0;
                         }
                     } while (pp_unl_any_circuit(c) == 0);
-                } else if (a0 == 1) {
+                } else if (cursor == 1) {
                     s32 c;
 
                     pp_menu_input_sound_leftright((s32)edge);
@@ -727,32 +727,32 @@ void fe_cir_screen(void)
 }
 
 /* ---- 0x8039A4D4 ------------------------------------------------------------------------------ */
-/* the follow step of the scroll position, shared by the rows and the trophy: the speed a distance f14 asks for, held between 180 and 540 times the scale f18 */
-static f32 follow_speed(f32 f14, f32 f30, f32 f18)
+/* the follow step of the scroll position, shared by the rows and the trophy: the speed a distance asks for, held between 180 and 540 times the scale */
+static f32 follow_speed(f32 distance, f32 rate, f32 scale)
 {
-    f32 f16 = (f14 * f30) / 10.0f;
-    f32 f12 = 540.0f * f18;
-    f32 f0 = 180.0f * f18;
+    f32 speed = (distance * rate) / 10.0f;
+    f32 max_speed = 540.0f * scale;
+    f32 min_speed = 180.0f * scale;
 
-    if (!(f16 < f12))
-        f16 = f12;
-    if (!(f0 < f16))
-        f16 = f0;
-    return f16;
+    if (!(speed < max_speed))
+        speed = max_speed;
+    if (!(min_speed < speed))
+        speed = min_speed;
+    return speed;
 }
 
 void fe_cir_models(void)
 {
-    const f32 f28 = 0.0f;
+    const f32 level_min = 0.0f;
     u8 unclamped = 1;           /* cleared when a position moved by a step */
-    f32 row_top = f28;          /* the position the selected row starts at */
+    f32 row_top = level_min;          /* the position the selected row starts at */
     u32 tint = cir_row_tint;
     f32 old[3];
     s32 i;
     CirModel *trophy;
-    f32 f22, f18;
-    const f32 f30 = SPEED_LIMIT_ROWS;
-    f32 f26, f24;
+    f32 row_y, scale;
+    const f32 rate = SPEED_LIMIT_ROWS;
+    f32 tilt_pivot, tilt_top;
 
     if (cir_built == 0)
         return;
@@ -769,14 +769,14 @@ void fe_cir_models(void)
     }
     for (i = 0; i < MODELS; i++)
         scene_node_show(cir_models[i].node, 0, 0xF);
-    f22 = cir_top;
-    f26 = cir_consts.pivot;
-    f24 = cir_consts.highlight;
-    f18 = 0.0f;
+    row_y = cir_top;
+    tilt_pivot = cir_consts.pivot;
+    tilt_top = cir_consts.highlight;
+    scale = 0.0f;
     for (i = 0; i < 4; i++) {
         CirModel *m = &cir_models[i];
         NlTexture *tex;
-        f32 f0;
+        f32 cur_tilt;
 
         if (cir_code_dialog != 0 || cir_confirm_dialog != 0) {
             scene_node_hide(m->node, 0, 0xF);
@@ -787,79 +787,79 @@ void fe_cir_models(void)
             continue;
         }
         if (i == cir_row) {
-            f0 = m->tilt;
-            row_top = f22;
-            if (f0 < f24) {
-                m->tilt = f0 + cir_consts.rise * tick_dt;
-                f0 = m->tilt;
+            cur_tilt = m->tilt;
+            row_top = row_y;
+            if (cur_tilt < tilt_top) {
+                m->tilt = cur_tilt + cir_consts.rise * tick_dt;
+                cur_tilt = m->tilt;
             }
-            if (f24 < f0)
-                m->tilt = f24;
+            if (tilt_top < cur_tilt)
+                m->tilt = tilt_top;
             if (cir_snap != 0)
-                m->tilt = f24;
+                m->tilt = tilt_top;
         } else {
-            f0 = m->tilt;
-            if (f28 < f0) {
-                m->tilt = f0 - cir_consts.fall * tick_dt;
-                f0 = m->tilt;
+            cur_tilt = m->tilt;
+            if (level_min < cur_tilt) {
+                m->tilt = cur_tilt - cir_consts.fall * tick_dt;
+                cur_tilt = m->tilt;
             }
-            if (f0 < f28)
-                m->tilt = f28;
+            if (cur_tilt < level_min)
+                m->tilt = level_min;
             if (cir_snap != 0)
-                m->tilt = f28;
+                m->tilt = level_min;
         }
         memcpy(old, m->pos, sizeof old);
-        f18 = cir_scale;
+        scale = cir_scale;
         {
-            f32 f8 = cir_x;
+            f32 x_base = cir_x;
 
-            m->pos[1] = f22;
-            m->pos[0] = -100.0f * f18 + f8;
+            m->pos[1] = row_y;
+            m->pos[0] = -100.0f * scale + x_base;
             m->pos[2] = cir_depth;
         }
         if (cir_snap == 0) {
-            f32 f20 = old[1];
-            f32 f2 = m->pos[1];
-            f32 f16 = cir_row_speed;
-            f32 f14 = fabsf(f2 - f20);
+            f32 old_y = old[1];
+            f32 new_y = m->pos[1];
+            f32 speed = cir_row_speed;
+            f32 dist = fabsf(new_y - old_y);
 
-            if (f16 < (f14 * f30) / 10.0f)
-                f16 = follow_speed(f14, f30, f18);
-            if (f20 + f16 * tick_dt < f2) {
+            if (speed < (dist * rate) / 10.0f)
+                speed = follow_speed(dist, rate, scale);
+            if (old_y + speed * tick_dt < new_y) {
                 unclamped = 0;
-                m->pos[1] = f20 + f16 * tick_dt;
-                cir_row_speed = f16;
+                m->pos[1] = old_y + speed * tick_dt;
+                cir_row_speed = speed;
             } else {
-                cir_row_speed = f16;
-                if (f2 < f20 - f16 * tick_dt) {
+                cir_row_speed = speed;
+                if (new_y < old_y - speed * tick_dt) {
                     unclamped = 0;
-                    m->pos[1] = f20 - f16 * tick_dt;
-                    cir_row_speed = f16;
+                    m->pos[1] = old_y - speed * tick_dt;
+                    cir_row_speed = speed;
                 }
             }
         }
-        mat3_scale(identity_matrix, matrix_rows(m->xform), f18);
-        mat3_tilt_x(m->tilt - f26, matrix_rows(m->xform));
-        if (f26 < m->tilt)
+        mat3_scale(identity_matrix, matrix_rows(m->xform), scale);
+        mat3_tilt_x(m->tilt - tilt_pivot, matrix_rows(m->xform));
+        if (tilt_pivot < m->tilt)
             tex = texture(TEXT_TEX_ROW_ON);
         else
             tex = texture(TEXT_TEX_ROW_OFF);
         set_texture((s16)m->node, tex);
         {
-            f32 f14 = cir_pitch * cir_scale;
+            f32 fade_span = cir_pitch * cir_scale;
             f32 top = cir_top, y = m->pos[1];
 
-            if (top + f14 < y) {
+            if (top + fade_span < y) {
                 m->alpha = 0;
             } else {
                 f32 bottom = cir_bottom;
 
-                if (y < bottom - f14)
+                if (y < bottom - fade_span)
                     m->alpha = 0;
                 else if (top < y)
-                    m->alpha = pp_f2i_u8(255.0f - ((y - top) * 255.0f) / f14);
+                    m->alpha = pp_f2i_u8(255.0f - ((y - top) * 255.0f) / fade_span);
                 else if (y < bottom)
-                    m->alpha = pp_f2i_u8(255.0f - ((bottom - y) * 255.0f) / f14);
+                    m->alpha = pp_f2i_u8(255.0f - ((bottom - y) * 255.0f) / fade_span);
                 else
                     m->alpha = 0xFF;
             }
@@ -871,13 +871,13 @@ void fe_cir_models(void)
         if (i == 1 || i == 2) {
             CirModel *sub = &cir_models[i == 1 ? MODEL_SUB1 : MODEL_SUB2];
 
-            f18 = cir_scale;
+            scale = cir_scale;
             sub->tilt = m->tilt;
-            sub->pos[0] = 100.0f * f18 + cir_x;
+            sub->pos[0] = 100.0f * scale + cir_x;
             sub->pos[1] = m->pos[1];
             sub->pos[2] = m->pos[2];
-            mat3_scale(identity_matrix, matrix_rows(sub->xform), f18);
-            mat3_tilt_x(sub->tilt - f26, matrix_rows(sub->xform));
+            mat3_scale(identity_matrix, matrix_rows(sub->xform), scale);
+            mat3_tilt_x(sub->tilt - tilt_pivot, matrix_rows(sub->xform));
             set_texture((s16)sub->node, tex);
             sub->alpha = m->alpha;
             scene_node_color_set((s16)sub->node, &tint);
@@ -890,57 +890,57 @@ void fe_cir_models(void)
             scene_node_hide(m->node, 0, 0xF);
         } else if (m->alpha == 0) {
             scene_node_hide(m->node, 0, 0xF);
-            f22 = f22 - cir_pitch * cir_scale;
+            row_y = row_y - cir_pitch * cir_scale;
         } else {
             scene_node_show(m->node, 0, 0xF);
-            f22 = f22 - cir_pitch * cir_scale;
+            row_y = row_y - cir_pitch * cir_scale;
         }
     }
     /* the trophy record */
     trophy = &cir_models[MODEL_TROPHY];
     memcpy(old, trophy->pos, sizeof old);
     {
-        f32 f2 = cir_consts.trophy_turn;
-        f32 f0;
+        f32 turn = cir_consts.trophy_turn;
+        f32 spun;
 
-        trophy->tilt = trophy->tilt + f2 * tick_dt;
-        f0 = trophy->tilt;
-        if (f2 < f0)
-            trophy->tilt = f0 - f2;
+        trophy->tilt = trophy->tilt + turn * tick_dt;
+        spun = trophy->tilt;
+        if (turn < spun)
+            trophy->tilt = spun - turn;
     }
     {
-        f32 f0 = cir_trophy_depth, f6 = cir_x, f2 = cir_depth;
-        f32 f8 = f6 * f0;
-        f32 f6b, f4, f10;
+        f32 depth = cir_trophy_depth, col_x = cir_x, focal = cir_depth;
+        f32 x_scaled = col_x * depth;
+        f32 x_shift, x_proj, y_in;
 
-        f18 = cir_scale;
-        trophy->pos[2] = f0;
-        f6b = -140.0f * f18;
-        f4 = f8 / f2;
-        f10 = row_top;
-        trophy->pos[0] = f4 + f6b;
-        trophy->pos[1] = (f10 * f0) / f2;
+        scale = cir_scale;
+        trophy->pos[2] = depth;
+        x_shift = -140.0f * scale;
+        x_proj = x_scaled / focal;
+        y_in = row_top;
+        trophy->pos[0] = x_proj + x_shift;
+        trophy->pos[1] = (y_in * depth) / focal;
     }
     if (cir_snap == 0) {
-        f32 f20 = old[1], f16 = trophy->pos[1];
-        f32 f2 = cir_trophy_speed;
-        f32 f14 = fabsf(f16 - f20);
+        f32 old_y = old[1], new_y = trophy->pos[1];
+        f32 speed = cir_trophy_speed;
+        f32 dist = fabsf(new_y - old_y);
 
-        if (f2 < (f14 * f30) / 10.0f)
-            f2 = follow_speed(f14, f30, f18);
-        if (f20 + f2 * tick_dt < f16) {
-            trophy->pos[1] = f20 + f2 * tick_dt;
-            cir_trophy_speed = f2;
-        } else if (f16 < f20 - f2 * tick_dt) {
-            trophy->pos[1] = f20 - f2 * tick_dt;
-            cir_trophy_speed = f2;
+        if (speed < (dist * rate) / 10.0f)
+            speed = follow_speed(dist, rate, scale);
+        if (old_y + speed * tick_dt < new_y) {
+            trophy->pos[1] = old_y + speed * tick_dt;
+            cir_trophy_speed = speed;
+        } else if (new_y < old_y - speed * tick_dt) {
+            trophy->pos[1] = old_y - speed * tick_dt;
+            cir_trophy_speed = speed;
         } else {
-            cir_trophy_speed = 180.0f * f18;
+            cir_trophy_speed = 180.0f * scale;
         }
     }
-    mat3_scale(identity_matrix, matrix_rows(trophy->xform), f18 * cir_consts.trophy_scale);
+    mat3_scale(identity_matrix, matrix_rows(trophy->xform), scale * cir_consts.trophy_scale);
     mat3_turn_z(trophy->tilt, matrix_rows(trophy->xform));
-    mat3_tilt_x(f26, matrix_rows(trophy->xform));
+    mat3_tilt_x(tilt_pivot, matrix_rows(trophy->xform));
     if (cir_code_dialog != 0 || cir_confirm_dialog != 0) {
         scene_node_hide(trophy->node, 0, 0xF);
         scene_node_hide(cir_models[9].node, 0, 0xF);
@@ -949,12 +949,12 @@ void fe_cir_models(void)
         scene_node_show(cir_models[9].node, 0, 0xF);
     }
     if (unclamped == 1)
-        cir_row_speed = f28;
+        cir_row_speed = level_min;
     cir_snap = 0;
 }
 
 /* ---- 0x803A5948 (blit Info callback) --------------------------------------------------------- */
-s32 fe_cir_draw(u32 a0);
+s32 fe_cir_draw(u32 blit);
 
 /* ---- dispatch entries ------------------------------------------------------------------------ */
 /* ---- 0x8039B214: the code-entry dialog of the circuit screen

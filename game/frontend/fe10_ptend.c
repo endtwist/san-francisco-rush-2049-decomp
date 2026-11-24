@@ -259,7 +259,7 @@ void stunt_results_draw(void)
             c = 0;
             do {
                 s32 ys;
-                const u8 *s2;
+                const u8 *cell;
 
                 if (r == 0 && c == 0) {
                     c++;
@@ -268,25 +268,25 @@ void stunt_results_draw(void)
                 ys = r * 14 + 0x13;
                 if (r >= 3)
                     ys += 7;
-                s2 = NULL;
+                cell = NULL;
                 if (r == 0) {
                     s32 x = 0xA0 - cols * 60 / 2;
 
                     pp_text_color_set((s32)NAT_AT(player_text_colors, c - 1));
-                    s2 = NAT_AT(players, c - 1).profile->object->name;
-                    pp_text_ellipsize_to_width(name_buf, s2, 0x3C);
+                    cell = NAT_AT(players, c - 1).profile->object->name;
+                    pp_text_ellipsize_to_width(name_buf, cell, 0x3C);
                     text_at(x + c * 60 + 0x1E, ys + 7, name_buf);
                 } else {
                     if (c == 0) {
                         font_lock_set(0xC);
                         if (r == 1) {
                             pp_text_color_set(1);
-                            s2 = lang_str(0x208);
+                            cell = lang_str(0x208);
                         } else if (r == 2) {
                             pp_text_color_set(1);
-                            s2 = lang_str(0x354);
+                            cell = lang_str(0x354);
                         } else {
-                            s2 = num;
+                            cell = num;
                             pp_text_color_set(1);
                             RdlArg none[] = { RDL_END };
 
@@ -295,23 +295,23 @@ void stunt_results_draw(void)
                     } else if (r == 1) {
                         RdlArg args[] = { RDL_I(NAT_AT(stunt_scores, c - 1).key), RDL_END };
 
-                        s2 = num;
+                        cell = num;
                         pp_text_color_set(1);
                         pp_text_sprintf(num, FMT_STUNT_KEY, args);
                     } else if (r == 2) {
                         RdlArg args[] = { RDL_I(NAT_AT(stunt_scores, c - 1).best), RDL_END };
 
-                        s2 = num;
+                        cell = num;
                         pp_text_color_set(1);
                         pp_text_sprintf(num, FMT_STUNT_BEST, args);
                     } else {
                         RdlArg args[] = { RDL_I((s32)NAT_AT(NAT_AT(stunt_scores, c - 1).hist, r - 3)), RDL_END };
 
-                        s2 = num;
+                        cell = num;
                         pp_text_color_set(1);
                         pp_text_sprintf(num, FMT_STUNT_TRICK, args);
                     }
-                    text_at((s32)((u32)c * 60u) - (s32)((u32)cols * 60u) / 2 + 0xBE, ys + 7, s2);
+                    text_at((s32)((u32)c * 60u) - (s32)((u32)cols * 60u) / 2 + 0xBE, ys + 7, cell);
                 }
                 font_lock_set(0xB);
                 c++;
@@ -334,7 +334,7 @@ void battle_results_draw(void)
     u8 name_buf[0x20];
     u8 num[BATTLE_NUM_LEN];
     s32 rows = num_cars + 1;
-    const u8 *s1 = NULL;
+    const u8 *cell = NULL;
     s32 r;
     s32 c;
 
@@ -373,27 +373,27 @@ void battle_results_draw(void)
                 v = NAT_AT(finish_order, r - 1).player;
                 if (v < num_humans) {
                     pp_text_color_set((s32)NAT_AT(player_text_colors, NAT_AT(team_table, v)));
-                    s1 = NAT_AT(players, v).profile->object->name;
+                    cell = NAT_AT(players, v).profile->object->name;
                 } else {
-                    s1 = blank_name;
+                    cell = blank_name;
                     pp_text_color_set(4);
                 }
-                pp_text_ellipsize_to_width(name_buf, s1, 0x3C);
+                pp_text_ellipsize_to_width(name_buf, cell, 0x3C);
                 text_at(0x64, y, name_buf);
                 continue;
             }
             if (r == 0) {
                 if (c == 1) {
                     pp_text_color_set(1);
-                    s1 = lang_str(0x208);
+                    cell = lang_str(0x208);
                 } else if (c == 2) {
                     pp_text_color_set(1);
-                    s1 = lang_str(0x30);
+                    cell = lang_str(0x30);
                 }
             } else {
                 s32 n = 0;
 
-                s1 = num;
+                cell = num;
                 if (c == 1) {
                     s32 v = NAT_AT(finish_order, r - 1).player;
 
@@ -415,7 +415,7 @@ void battle_results_draw(void)
                 pp_text_color_set(1);
                 pp_text_sprintf(num, FMT_NUMBER, args);
             }
-            text_at(c * 60 + 0x64, r * 14 + 0x2B, s1);
+            text_at(c * 60 + 0x64, r * 14 + 0x2B, cell);
         }
     pp_text_depth_set(-1.0f);
     justify_v = 3;
