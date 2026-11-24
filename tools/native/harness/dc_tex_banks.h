@@ -100,37 +100,6 @@ static inline void dc_blit_pool_infos_view(void)
 }
 
 
-/* the model records of the loaded resource slots (model_tabs[slot].ptr): an array of 0x58-byte OBHD records the state import leaves a token because no loader made it.
- * For every slot with a count the records are decoded here from the words of the case (name, format word, radius, level count) into a host array registered in the
- * address map as an array of 0x58-byte records, and the member is pointed at it (dc-pre: dc_model_tabs_prepare();). */
-#define DC_MODEL_ENTRY_N64 0x58u
-static inline void dc_model_tabs_prepare(void)
-{
-    unsigned slot, k;
-
-    for (slot = 0; slot < sizeof model_tabs / sizeof model_tabs[0]; slot++) {
-        u32 n64, i;
-        s32 count = model_tabs[slot].count;
-        NlModel *host;
-
-        if (model_tabs[slot].ptr == NULL || count <= 0 || count > 4096 || !(nat_is_token(model_tabs[slot].ptr) || dc_in_raw(model_tabs[slot].ptr)))
-            continue;
-        n64 = nat_map_n64(model_tabs[slot].ptr);
-        host = (NlModel *)calloc((size_t)count, sizeof *host);
-        for (i = 0; i < (u32)count; i++) {
-            u32 e = n64 + i * DC_MODEL_ENTRY_N64;
-
-            for (k = 0; k < 12; k++)
-                host[i].name[k] = (char)nt_rd8(e + k);
-            host[i].fmt = nt_rd32(e + 0xC);
-            host[i].spare = nt_rd16(e + 0x14);
-            host[i].nlevels = (s16)nt_rd16(e + 0x16);
-        }
-        nat_foreign_add(n64, (u32)count * DC_MODEL_ENTRY_N64, host, (u32)count * (u32)sizeof *host, DC_MODEL_ENTRY_N64, (u32)sizeof *host, "dc model bank");
-        model_tabs[slot].ptr = host;
-    }
-}
-
 /* A blit's name is the address of a string of the ROM data; the model keeps that data as words of the host's order where it has members over it, so the
  * bytes a C string read sees there are in the wrong order. The name becomes a byte view of the same N64 address (nat_bytes_view: the bytes as the game reads
  * them, mapped back to the address on export). */
@@ -155,13 +124,53 @@ static inline void dc_blit_pool_names_view(void)
             blits[i].name = (u8 *)nat_bytes_view(nat_map_n64(blits[i].name), 48);
 }
 
-/* the glyph page textures of the text state are directory entries of the font's bank too */
+/* A directory entry the model keeps as the words of a member (no token: the address lies inside a native block), made a host NlTexture decoded from the
+ * words of the case, once for an address. */
+static inline NlTexture *dc_texture_entry_decode(u32 n64)
+{
+    static u32 made_n64[16];
+    static NlTexture *made_host[16];
+    static unsigned nmade;
+    unsigned i;
+    NlTexture *host;
+    u32 k, w;
+
+    for (i = 0; i < nmade; i++)
+        if (made_n64[i] == n64)
+            return made_host[i];
+    host = (NlTexture *)calloc(1, sizeof *host);
+    for (k = 0; k < 16; k++)
+        host->name[k] = (char)nt_rd8(n64 + k);
+    host->width = nt_rd16(n64 + 0x10);
+    host->height = nt_rd16(n64 + 0x12);
+    host->siz = nt_rd8(n64 + 0x14);
+    host->fmt = nt_rd8(n64 + 0x15);
+    host->palette = (s16)nt_rd16(n64 + 0x16);
+    w = nt_rd32(n64 + 0x18);
+    host->image = w != 0 ? dc_image_ptr(w) : NULL;
+    host->flags = nt_rd32(n64 + 0x1C);
+    host->spare = nt_rd32(n64 + 0x20);
+    nat_foreign_add(n64, DC_TEXTURE_ENTRY_N64, host, (u32)sizeof *host, DC_TEXTURE_ENTRY_N64, (u32)sizeof *host, "dc texture entry");
+    if (nmade < 16) {
+        made_n64[nmade] = n64;
+        made_host[nmade++] = host;
+    }
+    return host;
+}
+
+/* the glyph page textures of the text state are directory entries of the font's bank too (a token or raw run pointer, or a pointer into a block of the model that holds the
+ * entry's words) */
 static inline void dc_text_pages_view(void)
 {
     unsigned i;
 
-    for (i = 0; i < sizeof text.page_tex / sizeof text.page_tex[0]; i++)
-        if (text.page_tex[i] != NULL && text.page_tex[i] != NAT_PTR_NONE && (nat_is_token(text.page_tex[i]) || dc_in_raw(text.page_tex[i])))
+    for (i = 0; i < sizeof text.page_tex / sizeof text.page_tex[0]; i++) {
+        if (text.page_tex[i] == NULL || text.page_tex[i] == NAT_PTR_NONE)
+            continue;
+        if (nat_is_token(text.page_tex[i]) || dc_in_raw(text.page_tex[i]))
             text.page_tex[i] = dc_texture_entry(nat_map_n64(text.page_tex[i]));
+        else
+            text.page_tex[i] = dc_texture_entry_decode(nat_map_n64(text.page_tex[i]));
+    }
 }
 #endif

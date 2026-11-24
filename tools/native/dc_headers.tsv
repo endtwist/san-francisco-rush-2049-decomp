@@ -202,38 +202,6 @@ game/frontend/text_glyphs_emit.c	dc-include: "dc_tex_banks.h"
 game/frontend/text_glyphs_emit.c	dc-include: "native/nat_font.h"
 game/frontend/text_glyphs_emit.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
 game/frontend/text_glyphs_emit.c	dc-pre: dc_text_pages_view();   (the glyph page textures: host directory entries)
-game/frontend/text_line_height.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
-game/frontend/text_draw.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
-game/frontend/text_draw_string.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
-game/modes/text_char_spacing_set.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
-game/hud/pause_confirm_draw.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
-game/frontend/postrace_screen_draw.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
-game/frontend/audio_options_slide_draw.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
-game/frontend/audio_options_draw.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
-game/frontend/results_menu_draw.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
-game/frontend/options_row_draw.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
-game/frontend/options_hud_list_draw.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
-game/frontend/pause_menu_draw.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
-game/frontend/title_text_draw.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
-game/frontend/results_standings_text.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
-game/frontend/results_standings_stunt_draw.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
-game/ai/audio_options_layout_measure.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
-game/frontend/text_line_height.c	dc-include: "native/nat_font.h"
-game/frontend/text_draw.c	dc-include: "native/nat_font.h"
-game/frontend/text_draw_string.c	dc-include: "native/nat_font.h"
-game/modes/text_char_spacing_set.c	dc-include: "native/nat_font.h"
-game/hud/pause_confirm_draw.c	dc-include: "native/nat_font.h"
-game/frontend/postrace_screen_draw.c	dc-include: "native/nat_font.h"
-game/frontend/audio_options_slide_draw.c	dc-include: "native/nat_font.h"
-game/frontend/audio_options_draw.c	dc-include: "native/nat_font.h"
-game/frontend/results_menu_draw.c	dc-include: "native/nat_font.h"
-game/frontend/options_row_draw.c	dc-include: "native/nat_font.h"
-game/frontend/options_hud_list_draw.c	dc-include: "native/nat_font.h"
-game/frontend/pause_menu_draw.c	dc-include: "native/nat_font.h"
-game/frontend/title_text_draw.c	dc-include: "native/nat_font.h"
-game/frontend/results_standings_text.c	dc-include: "native/nat_font.h"
-game/frontend/results_standings_stunt_draw.c	dc-include: "native/nat_font.h"
-game/ai/audio_options_layout_measure.c	dc-include: "native/nat_font.h"
 game/save/profile_mode_get.c	dc-objects: ghost_profile_refs.slot, ghost_race_profile_refs.slot   (the profile slot record and the chain behind it are heap objects the state import leaves as tokens)
 game/save/profile_car_set.c	dc-objects: ghost_profile_refs.slot, ghost_race_profile_refs.slot   (the profile slot record and the chain behind it are heap objects the state import leaves as tokens)
 game/save/profile_view_set.c	dc-objects: ghost_profile_refs.slot, ghost_race_profile_refs.slot   (the profile slot record and the chain behind it are heap objects the state import leaves as tokens)
@@ -245,7 +213,7 @@ game/save/profile_init.c	dc-const: 80000300=00000001   (osTvType: option_default
 game/save/option_default_get.c	dc-const: 80000300=00000001   (osTvType)
 game/save/pak_note_link.c	dc-const: 80144D60=01010000, 80144D70=01010000, 80144D80=01010000, 80144D90=01010000   (the port lists are indirect and doubly linked: the flags pak_system_init sets, which list_insert_before reads in the callee)
 game/audio/validate_and_call.c	dc-answer: 0x800950AC   (strncmp of two strings the recorded call did not read through the state: the recorded result is used, the callee is not run)
-game/frontend/res_record_find_by_name.c	dc-include: "dc_tex_banks.h"
+game/frontend/res_record_find_by_name.c	dc-include: "dc_models.h"
 game/frontend/res_record_find_by_name.c	dc-pre: dc_model_tabs_prepare();   (the model records of the loaded slots are loader arrays the state import leaves as tokens: decoded from the case words, dc_tex_banks.h)
 game/save/pak_poll.c	dc-const: 8011194C=01000000   (siq_created: the serial interface lock exists in every session; a callee reads the flag, so a case may lack its word)
 game/save/pak_port_flush.c	dc-answer: 0x800A1F18   (pak_note_flush writes the pak and has its own diffcheck: its recorded words and result are used, it is not run)
@@ -256,3 +224,39 @@ game/audio/blit_controllers_present_update.c	dc-direct: 0x80094EC8=hud/UpdateBli
 game/frontend/gfx_frame_begin.c	dc-answer: 0x80007D20   (osViSetSpecialFeatures writes through the VI mode pointer the state import does not build: the recorded words are applied on both sides, the callee has its own diffcheck)
 game/modes/init_state_begin.c	dc-objects: ghost_profile_refs.slot, ghost_race_profile_refs.slot   (the profile slot record and the chain behind it are heap objects the state import leaves as tokens)
 game/frontend/lang_init.c	dc-answer: 0x80097798   (bsp_resource_request loads the language resource through the loader thread: its recorded words are applied on both sides and it is not run, it has its own diffcheck)
+game/frontend/text_line_height.c	dc-include: "dc_text.h"
+game/frontend/text_line_height.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
+game/frontend/text_draw.c	dc-include: "dc_text.h"
+game/frontend/text_draw.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
+game/frontend/text_draw_string.c	dc-include: "dc_text.h"
+game/frontend/text_draw_string.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
+game/modes/text_char_spacing_set.c	dc-include: "dc_text.h"
+game/modes/text_char_spacing_set.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
+game/hud/pause_confirm_draw.c	dc-include: "dc_text.h"
+game/hud/pause_confirm_draw.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
+game/frontend/postrace_screen_draw.c	dc-include: "dc_text.h"
+game/frontend/postrace_screen_draw.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
+game/frontend/audio_options_slide_draw.c	dc-include: "dc_text.h"
+game/frontend/audio_options_slide_draw.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
+game/frontend/audio_options_draw.c	dc-include: "dc_text.h"
+game/frontend/audio_options_draw.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
+game/frontend/results_menu_draw.c	dc-include: "dc_text.h"
+game/frontend/results_menu_draw.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
+game/frontend/options_row_draw.c	dc-include: "dc_text.h"
+game/frontend/options_row_draw.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
+game/frontend/options_hud_list_draw.c	dc-include: "dc_text.h"
+game/frontend/options_hud_list_draw.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
+game/frontend/pause_menu_draw.c	dc-include: "dc_text.h"
+game/frontend/pause_menu_draw.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
+game/frontend/title_text_draw.c	dc-include: "dc_text.h"
+game/frontend/title_text_draw.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
+game/frontend/results_standings_text.c	dc-include: "dc_text.h"
+game/frontend/results_standings_text.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
+game/frontend/results_standings_stunt_draw.c	dc-include: "dc_text.h"
+game/frontend/results_standings_stunt_draw.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
+game/ai/audio_options_layout_measure.c	dc-include: "dc_text.h"
+game/ai/audio_options_layout_measure.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
+game/frontend/options_screen_draw.c	dc-include: "dc_text.h"
+game/frontend/options_screen_draw.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
+game/frontend/ui_frame_draw.c	dc-include: "dc_text.h"
+game/frontend/ui_frame_draw.c	dc-pre: dc_text_prepare();   (the font table count, the font tables, the texture banks and the glyph page textures: dc_text.h)
