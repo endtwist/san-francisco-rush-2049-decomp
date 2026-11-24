@@ -11,14 +11,11 @@
  *
  * ROM: 0x8010C448 (320 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_bounds.h"
-#include "native/nat_thunk.h"
 
 s32 pp_OverlapTarget(const s16 *slotp, const f32 *pos, const f32 *radiusp, f32 *dist);
 
-/* OverlapTarget @ 0x8010C448 */
 s32 pp_OverlapTarget(const s16 *slotp, const f32 *pos, const f32 *radiusp, f32 *dist)
 {
     s16 slot = *slotp;
@@ -45,17 +42,3 @@ s32 pp_OverlapTarget(const s16 *slotp, const f32 *pos, const f32 *radiusp, f32 *
         return 1;
     return 0;
 }
-
-PPRet pp_thunk_OverlapTarget(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    s16 slot = (s16)nt_rd16(a[0].v.i);
-    f32 pos[3] = { nt_rdf(a[1].v.i), nt_rdf(a[1].v.i + 4), nt_rdf(a[1].v.i + 8) };
-    f32 radius = nt_rdf(a[2].v.i);
-    f32 gap = 0.0f;
-    r.i = (u32)pp_OverlapTarget(&slot, pos, &radius, a[3].v.i ? &gap : NULL);
-    if (a[3].v.i)
-        nt_wrf(a[3].v.i, gap);
-    return r;
-}
-const PPPortInfo pp_info_OverlapTarget = { "OverlapTarget", 0x8010C448u, "iiii", 'i', 32, pp_thunk_OverlapTarget, 'g' };

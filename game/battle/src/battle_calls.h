@@ -77,7 +77,7 @@ void scene_node_pose_set(s16 node, const f32 *pos, const f32 *mat);             
 #define RDL_END { 0, { .i = 0 } }
 #endif
 
-/* a scene node for resource `res` with the transform `xf` (NULL: none), under `parent` (the ROM's 0x8008E398: scene_node_create with the parent sign-extended from 16 bits) */
+/* a scene node for resource `res` with the transform `xf` (NULL: none), under `parent` (the ROM's sign_extend_call: scene_node_create with the parent sign-extended from 16 bits) */
 static inline s32 battle_scene_create(u32 res, Xform *xf, s32 parent, s32 flags)
 {
     return scene_node_create((s32)res, xf, (s16)parent, flags);
@@ -89,7 +89,7 @@ static inline const NlTexture *battle_texture(u32 id)
     return &texture_tabs[id >> 10].first[id & 0x3FFu];
 }
 
-/* the node takes the texture record as its frame (the ROM's 0x8008D870 with the word -1) */
+/* the node takes the texture record as its frame (the ROM's scene_node_tex_set with the word -1) */
 static inline void battle_node_texture_set(s32 node, const NlTexture *tex)
 {
     pp_scene_node_tex_set((s16)node, (NlTexture *)tex, -1);

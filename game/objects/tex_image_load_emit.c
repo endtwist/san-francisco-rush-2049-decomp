@@ -1,22 +1,14 @@
 /*
  * tex_image_load_emit — emits the RDP commands that load a texture into texture memory.
  *
- * Arguments are the image address, texture type, texel size, width, height, the
- * source rectangle (uls, ult, lrs, lrt), the palette and a tile selector. For
- * tile 0 the image pointer is moved down to row ult (by texel size) and the
- * height becomes lrt - ult + 1. Depending on the type and the renderer mode bits
- * of the render state it writes a sequence of 8-byte display list commands at the
- * display list write pointer: G_SETTIMG (0xFD), G_SETTILE (0xF5), G_LOADSYNC
- * (0xE6), G_LOADTILE (0xF4) or G_LOADBLOCK variants and G_SETTILE for the
- * render tile, with mask and shift values from tex_dim_log2. The first mode
- * decision is kept in a stack slot of the ROM's 632-byte frame, which the
- * port reproduces.
+ * Arguments are the image address, texture type, texel size, width, height, the source rectangle (uls, ult, lrs, lrt), the palette and a tile
+ * selector. For tile 0 the image pointer is moved down to row ult (by texel size) and the height becomes lrt - ult + 1. Depending on the type and the
+ * renderer mode bits of the render state it writes a sequence of 8-byte display list commands at the display list write pointer: G_SETTIMG (0xFD),
+ * G_SETTILE (0xF5), G_LOADSYNC (0xE6), G_LOADTILE (0xF4) or G_LOADBLOCK variants and G_SETTILE for the render tile, with mask and shift values from
+ * tex_dim_log2.
  *
  * ROM: 0x80087A08 (10048 bytes)
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_gfx2d.h"
 void pp_ui_draw_flags_set(u32 mask);
 void pp_ui_draw_mode_set(s32 mode);
@@ -24,10 +16,9 @@ s32 pp_tex_dim_log2(s32 arg0);
 
 void pp_tex_image_load_emit(const u8 *image, u16 type, u16 siz, u16 width, u16 height, u16 uls, u16 ult, u16 lrs, u16 lrt, u16 pal, s32 tile);
 
-/* the ROM keeps the draw mode it decided on in a stack slot of its 632-byte frame (data/romslots.txt, 628(sp)): here it is a local */
 void pp_tex_image_load_emit(const u8 *image, u16 type, u16 siz, u16 width, u16 height, u16 uls, u16 ult, u16 lrs, u16 lrt, u16 pal, s32 tile)
 {
-    s32 mode = ui.draw_mode;               /* a type that sets no mode keeps the current one (the ROM read a stale stack slot here) */
+    s32 mode = ui.draw_mode;               /* a type that sets no mode keeps the current one */
     u32 img = nat_map_n64(image);          /* the image's address as the RDP commands carry it: it is offset to the row ult and stored, never read */
     u16 masks;
     u16 maskt;
@@ -413,11 +404,3 @@ void pp_tex_image_load_emit(const u8 *image, u16 type, u16 siz, u16 width, u16 h
     ui_loaded_image = img;
     ui_loaded_tile = tile;
 }
-
-PPRet pp_thunk_tex_image_load_emit(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_tex_image_load_emit((const u8 *)nat_ptr(a[0].v.i), (u16)a[1].v.i, (u16)a[2].v.i, (u16)a[3].v.i, (u16)a[4].v.i, (u16)a[5].v.i, (u16)a[6].v.i, (u16)a[7].v.i, (u16)a[8].v.i, (u16)a[9].v.i, (s32)a[10].v.i);
-    return r;
-}
-const PPPortInfo pp_info_tex_image_load_emit = { "tex_image_load_emit", 0x80087A08u, "iiiiiiiiiii", 'v', 32, pp_thunk_tex_image_load_emit, 'g' };

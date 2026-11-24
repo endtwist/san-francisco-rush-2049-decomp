@@ -1,9 +1,9 @@
 /*
  * stunt_abort — ends a player's stunt combo early.
  *
- * Marks the player's stunt record as done (+2 = 1) and, if the combo has any tricks
+ * Marks the player's stunt record as done and, if the combo has any tricks
  * (sequence count != 0), awards the landing type 11 to close it. Then it clears the
- * player's trick detector slice (124 bytes at stunt_tricks + idx * 124) and sets its
+ * player's trick detector slice (stunt_tricks[idx]) and sets its
  * flags to 0x15000000. The file holds a private copy of stunt_award (ROM stunt_award).
  *
  * ROM: 0x800C3578 (148 bytes)  stunt_abort
@@ -11,15 +11,10 @@
  * Native: the private copy of stunt_award is nat_stunt_award (native/nat_stunt.h); stunt_scores[idx] / stunt_tricks[idx] are the score and
  * detector records. The memset clears the whole native detector record. A player outside the four records is a fault (NAT_AT).
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
 #include "native/nat_stunt.h"
 
 void pp_stunt_abort(s32 idx);
 
-/* stunt_abort @ 0x800C3578 */
 void pp_stunt_abort(s32 idx)
 {
     StuntScore *score = &NAT_AT(stunt_scores, idx);
@@ -29,6 +24,6 @@ void pp_stunt_abort(s32 idx)
     if (score->count != 0) {
         nat_stunt_award(idx, 11);
     }
-    memset(tricks, 0, sizeof *tricks);   /* the 124 bytes of the N64 record: the native record has no member in its one unused word */
+    memset(tricks, 0, sizeof *tricks);   /* the whole record, including its one unused word */
     tricks->flags = tricks->flags | 352321536;
 }

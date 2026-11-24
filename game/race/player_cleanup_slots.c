@@ -1,23 +1,16 @@
 /*
  * player_cleanup_slots — deactivates the players' resource slots.
  *
- * For each of 16 entries it finds the resource slots with ids i + 22 and i + 38
- * and deactivates every one it finds (slot_deactivate).
- *
- * Native: no state of its own (slot ids and the two callee calls through the registry); only the types header changes.
+ * For each of 16 entries it finds the resource slots with ids i + 22 and i + 38 and deactivates every one it finds (slot_deactivate).
  *
  * ROM: 0x800C90E0 (112 bytes)
  */
-#include "pp_rt.h"
-#include "rom_calls.h"
-#include "native/types.h"
 #include "native/nat.h"
 void pp_slot_deactivate(s32 index);
 s32 pp_res_slot_find(s32 arg0, s8 arg1);
 
 void player_cleanup_slots(void);
 
-/* player_cleanup_slots @ 0x800C90E0 */
 void player_cleanup_slots(void)
 {
     s32 i;
@@ -32,11 +25,3 @@ void player_cleanup_slots(void)
             pp_slot_deactivate(slot);
     }
 }
-
-PPRet pp_thunk_player_cleanup_slots(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    player_cleanup_slots();
-    return r;
-}
-const PPPortInfo pp_info_player_cleanup_slots = { "player_cleanup_slots", 0x800C90E0u, "", 'v', 32, pp_thunk_player_cleanup_slots, 'g' };

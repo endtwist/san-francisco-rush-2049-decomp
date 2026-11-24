@@ -1,21 +1,13 @@
 /*
  * anim_object_sound_update — per-frame update of a scene object's positioned voice.
  *
- * The state byte at obj+0x64 selects the case. State 1 repositions the voice
- * (handle at +0x60) at the object position; the volume and pitch factors
- * depend on the table entry's mode (48-byte entries at 0x80117530): mode 1
- * blends by the ratio of two values read from +0x6C (+0x10 over +0x14), mode
- * 0x12 and 0x61 use fixed factors, others use 0.75 * f + 0.25. State 2 calls
- * anim_object_sound_start_a. Otherwise, once the old voice has stopped playing, it
- * releases it and starts the entry's looping voice (track at +0x20) when sound
- * is enabled, repositioning it when the entry's mode is 1, and sets state 1.
- * The object arrives in $s0 and $s1 is left at 1, as in the ROM.
+ * The object's state byte selects the case. State 1 repositions the voice at the object position; the volume and pitch factors depend on the table
+ * entry's mode (the object_models row): mode 1 blends by the ratio of two values of the object's model data, modes 0x12 and 0x61 use fixed factors,
+ * others use 0.75 * f + 0.25. State 2 calls anim_object_sound_start_a. Otherwise, once the old voice has stopped playing, it releases it and starts
+ * the entry's looping voice when sound is enabled, repositioning it when the entry's mode is 1, and sets state 1.
  *
  * ROM: 0x800BF45C (796 bytes)
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_level_obj.h"
 s32 pp_voice_is_playing(s32 h);
@@ -32,7 +24,7 @@ static void voice_clip(s32 handle, LevelObject *o, f32 level, f32 style)
     pp_voice_position_set(handle, o->pos, 0, level, style);
 }
 
-/* anim_object_sound_update @ 0x800BF45C: o is an entry of the level-object pool; ctrl is its animation control record. */
+/* o is an entry of the level-object pool; ctrl is its animation control record. */
 void pp_anim_object_sound_update(LevelObject *o)
 {
     ObjectModel *m;
@@ -96,16 +88,3 @@ void pp_anim_object_sound_update(LevelObject *o)
         voice_clip(handle, o, vol, pitch);
     o->state = 1;
 }
-
-PPRet pp_thunk_anim_object_sound_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    LevelObject *o = level_object_at(a[0].v.i);
-
-    /* the control record is a heap record the import has not made (the pointer word of the pool entry is a token): make it where the function reads it */
-    if (o != NULL && o->state == 1 && o->handle != -1 && o->ctrl != NULL && NAT_AT(object_models, o->model).loop_track == 1)
-        o->ctrl = (AnimCtl *)nat_obj_at(NAT_SID_AnimCtl, nat_map_n64(o->ctrl));
-    pp_anim_object_sound_update(o);
-    return r;
-}
-const PPPortInfo pp_info_anim_object_sound_update = { "anim_object_sound_update", 0x800BF45Cu, "i", 'v', 32, pp_thunk_anim_object_sound_update, 'o' };

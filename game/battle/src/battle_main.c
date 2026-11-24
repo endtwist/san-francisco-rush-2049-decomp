@@ -166,13 +166,12 @@ static void pickup_respawn(f32 *timer, s8 *slot_index, s32 marker, s32 type, u16
         PickSlot *e;
         LevelObject *o;
 
-        for (;;) {
-            e = &NAT_AT(pick_tab.slots->slot, v1);
-            if (e->eligible == 1 && e->tag != marker)
-                break;
+        e = &NAT_AT(pick_tab.slots->slot, v1);
+        while (!(e->eligible == 1 && e->tag != marker)) {
             v1++;
             if (!(v1 < pick_tab.count))
                 v1 = 0;
+            e = &NAT_AT(pick_tab.slots->slot, v1);
         }
         *slot_index = (s8)v1;
         e->tag = 1;

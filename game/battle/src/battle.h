@@ -1,10 +1,9 @@
 /*
  * battle — shared declarations of the battle mode and the runtime image B (the race HUD, stunts and battle weapons: the battle overlay).
  *
- * All state is native (native/types.h): the players are CarData records of game_car[], their cars Car records of cars[], the projectiles WeaponRec records of
- * weapon_recs (a pool, weapon_pool), the effects FxNode / Particle / TrailSeg / DecalNode / Casing records of their pools, the HUD HudIcon / StuntIcon records.
- * The functions take typed pointers and indices; the registry entries (battle_adapters.c) convert the N64 words of the callers outside the overlay.
- * Names are descriptive, since no original source exists for image B.
+ * All state is native (native/types.h): the players are CarData records of game_car[], their cars Car records of cars[], the projectiles WeaponRec
+ * records of weapon_recs (a pool, weapon_pool), the effects FxNode / Particle / TrailSeg / DecalNode / Casing records of their pools, the HUD HudIcon
+ * / StuntIcon records. Names are descriptive, since no original source exists for image B.
  *
  * ROM: none (C helper)
  */

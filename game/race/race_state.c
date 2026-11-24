@@ -20,14 +20,10 @@
  *
  * dc-direct: 0x800014F0=boot/boot_vi.c, 0x800015BC=runtime/shims/gen/viDeadlinePassed.c, 0x800D510C=frontend/fe10_ptpak.c, 0x800C9BE0=game/modes/init_state_begin.c, 0x800FBF2C=race/race_countdown.c, 0x800FBED8=race/race_countdown.c, 0x800FBE60=race/race_countdown.c
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_ghost.h"
 #include "native/profile_types.h"
 #include "native/nat_thunk.h"
-#include "modes/modes.h"
 
 void race_state_update(void);
 void race_frame_update(void);
@@ -78,7 +74,7 @@ static void end_race(void)
 }
 static void music_fade(void)     /* the ROM wrapper (s1 1, s2 0, f20 0.0, f22 3.0) */
 {
-    pp_snd_master_volume_queue(0.0f, 3.0f, 1, 0);   /* IPA f20,f22,s1,s2 */
+    pp_snd_master_volume_queue(0.0f, 3.0f, 1, 0);
 }
 
 /* a replay is playing on the slot: its bind holds a stream record whose mode byte is not negative */
@@ -276,7 +272,6 @@ static void results_begin(void)
     gstate_next = 0x2000000u;
 }
 
-/* race_state_update @ 0x800FBF88 */
 void race_state_update(void)
 {
     u32 v = gstate;
@@ -291,7 +286,7 @@ void race_state_update(void)
         if (pp_race_prepare_step(1, 0) != 0) {
             first = 1;
             gstate_next = 0x200000u;
-            controller_and_player_input_clear();   /* a0 = 0 in the ROM; never read */
+            controller_and_player_input_clear();
             pre_go();
         } else {
             ping();
@@ -309,11 +304,3 @@ void race_state_update(void)
             view_fog_update(i, NAT_AT(views, i).eye);
     }
 }
-
-PPRet pp_thunk_race_state_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    race_state_update();
-    return r;
-}
-const PPPortInfo pp_info_race_state_update = { "race_state_update", 0x800FBF88u, "", 'v', 32, pp_thunk_race_state_update, 'h' };

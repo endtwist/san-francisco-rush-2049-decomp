@@ -18,14 +18,8 @@
  * entry the original never writes reads as zero. The word before the human list, which the original reads when no car is human, is the last drone
  * slot.
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
-#undef race_drone_catchup
-#undef set_catchup
-#undef map_range_clamped
 
 void race_drone_catchup(void);
 void set_catchup(void);
@@ -176,7 +170,6 @@ static void steer(Frame *f, s16 index, s32 n, s16 nhum)
     CAR(index).time_boost = approach(CAR(index).time_boost, time_scale);
 }
 
-/* race_drone_catchup @ 0x800F93A0 */
 void race_drone_catchup(void)
 {
     Frame frame;
@@ -278,11 +271,3 @@ void race_drone_catchup(void)
         if (CAR(index).s7CA) steer(f, index, n, nhum);
     }
 }
-
-PPRet pp_thunk_race_drone_catchup(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    race_drone_catchup();
-    return r;
-}
-const PPPortInfo pp_info_race_drone_catchup = { "race_drone_catchup", 0x800F93A0u, "", 'v', 32, pp_thunk_race_drone_catchup, 'h' };

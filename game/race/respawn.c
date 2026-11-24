@@ -1,33 +1,29 @@
 /*
  * respawn — car reset and respawn.
  *
- * race_car_reset(action, index) resets one car (race_car_reset.c). Action 0 resets it in place, with
- * the camera back to the slot's setting. Any other value respawns it with the
- * replay or attract camera. Action 2 takes the car out of the race when the
- * elimination rule byte (0x80142760) is set. Otherwise the car's forces are
- * cleared and it is re-placed with race_respawn_place; the sim run flag
- * is then set.
- * race_respawn_place puts the car back on the road: it places it at its route
- * point, orients it along the path and sets its checkpoint.
+ * race_car_reset(action, index) resets one car (race_car_reset.c). Action 0 resets it in place, with the camera back to the slot's setting. Any other
+ * value respawns it with the replay or attract camera. Action 2 takes the car out of the race when the elimination rule byte (elimination_rule) is
+ * set. Otherwise the car's forces are cleared and it is re-placed with race_respawn_place; the sim run flag is then set. race_respawn_place puts the
+ * car back on the road: it places it at its route point, orients it along the path and sets its checkpoint.
  *
  * ROM: 0x800D3B28 (4700 bytes)  race_respawn_place
  *
- * race_respawn_place (ROM 0x800D3B28..0x800D4D83, 4700 bytes): puts a car back on the road. Called by race_car_reset with the car.
+ * race_respawn_place puts a car back on the road. Called by race_car_reset with the car.
  *
  * Car fields: slot_7C6 the slot; resurrect_velocity the time of the last placement (0 = first placement of the race); state_6CC "reset requested";
- * index (+0x6CD); clock the car clock; raw_660 / unk_664 / raw_668 the placement position; resurrect_uvs_00 the orientation block; grid_pos_x / y / z
- * the grid offset; speed the speed after placement; last_cp / next_cp the current and next checkpoint. The record game_car[slot] holds the route
- * of the car (the high half of its route word). The slot records slots[slot] (kind 6 = battle arena: places on the arena node graph).
+ * index; clock the car clock; raw_660 / unk_664 / raw_668 the placement position; resurrect_uvs_00 the orientation block; grid_pos_x / y / z the grid
+ * offset; speed the speed after placement; last_cp / next_cp the current and next checkpoint. The record game_car[slot] holds the route of the car
+ * (the high half of its route word). The slot records slots[slot] (kind 6 = battle arena: places on the arena node graph).
  *
  * Native: the cars are cars[] (Car), the records game_car[] (CarData), the arena node graph road_graph.branches (RoadBranch records; the point lists
  * behind them are heap payloads without a native object, read at the address of the list pointer), the routes routes[] (the route sets are read the
  * same way), the route points route_pts (RoutePtsBlock), the checkpoints checkpoints[] (cp_first_point / cp_second_point name the per-path elements).
- * The frame cells of the original (heading, probe, node and index results, the saved velocity, the offset vector) are locals. The converted callees
- * (syminit, respawn_node_select, car_route_marker_init, matrix_heading, mat3_rot02, mat3_copy, make_quat_from_uvs, vec3_mul_mat3) are called
- * directly, as are trk_surface_probe_poly (on local copies of the position and matrix), car_orient_on_path, path_nearest_point, path_dist_to_section,
- * path_pos_advance, the ROM sin and cos and race_passed_checkpoint; the road and route views they take are gathered at the call.
- * The unsigned-byte -> float conversions of the route speed keep no +2^32 fix (a byte is never negative). The constants are the ROM's rodata floats
- * (attract_start_speed_scale .. route_start_speed_scale, far_124190, maxspd) under the names of their use, the lui immediates (2.0, 3.0, 10.0, 20.0, 1.5) are literals.
+ * The converted callees (syminit, respawn_node_select, car_route_marker_init, matrix_heading, mat3_rot02, mat3_copy, make_quat_from_uvs,
+ * vec3_mul_mat3) are called directly, as are trk_surface_probe_poly (on local copies of the position and matrix), car_orient_on_path,
+ * path_nearest_point, path_dist_to_section, path_pos_advance, the ROM sin and cos and race_passed_checkpoint; the road and route views they take are
+ * gathered at the call. The unsigned-byte -> float conversions of the route speed keep no +2^32 fix (a byte is never negative). The constants are the
+ * ROM's rodata floats (attract_start_speed_scale .. route_start_speed_scale, far_124190, maxspd) under the names of their use, the lui immediates
+ * (2.0, 3.0, 10.0, 20.0, 1.5) are literals.
  *
  * dc-direct: 0x800C4200=game/camera/trk_surface_probe.c
  */
@@ -37,9 +33,7 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "native/nat_buf.h"
 #include "native/nat_road_table.h"
-#include "native/nat_thunk_b6.h"
 #include "native/nat_track_b6.h"
 #include "race/race.h"
 s32 pp_viDeadlinePassed(void);
@@ -69,7 +63,7 @@ float nat_rom_cosf(float x);
 _Static_assert(offsetof(Car, resurrect_uvs_22) == offsetof(Car, resurrect_uvs_00) + 8 * sizeof(f32) && offsetof(Car, resurrect_uvs_12) == offsetof(Car, resurrect_uvs_00) + 5 * sizeof(f32),
                "the orientation block is not nine consecutive floats");
 
-/* The track functions take the loaded road as gathered views (typed arrays copied from the loader-owned blob), as their registry entries gather them. */
+/* The track functions take the loaded road as gathered views (typed arrays copied from the loader-owned blob). */
 
 /* the orientation of the car's block on point `idx` of path `path`: mode 0 reads the route set `path`, any other mode the arena node `path`, path < 0 the route block */
 static void orient_on_path(Car *car, s32 mode, s32 idx, s32 path)
@@ -157,7 +151,7 @@ static void zero_grid(Car *car)
     car->grid_pos_z = 0.0f;
 }
 
-/* the grid offset of row `row` of the table at 0x801210E8 (three floats a row) */
+/* the grid offset of row `row` of the table at grid_ofs (three floats a row) */
 static const f32 *grid_row(s32 row)
 {
     return &NAT_AT(grid_ofs, row).x;
@@ -211,7 +205,6 @@ static void checkpoint(Car *car)
         race_passed_checkpoint(car, car->clock);
 }
 
-/* race_respawn_place @ 0x800D3B28 */
 void race_respawn_place(Car *car)
 {
     f32 head;
@@ -536,13 +529,3 @@ void race_respawn_place(Car *car)
     car->RWV_z = save[2];
     rec->respawn_event = 1;
 }
-
-PPRet pp_thunk_race_respawn_place(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    nat_road_table();
-    nat_route_pts();
-    race_respawn_place((Car *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_race_respawn_place = { "race_respawn_place", 0x800D3B28u, "i", 'v', 32, pp_thunk_race_respawn_place, 'h' };

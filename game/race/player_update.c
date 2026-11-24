@@ -18,9 +18,7 @@
  *
  * dc-direct: 0x800EB690=game/camera/init_camera_on_track.c, 0x800EB028=game/camera/setcamview.c, 0x80001578=runtime/shims/shims.c
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 
 void race_player_update(void);
@@ -70,17 +68,12 @@ static void viewed_car_cycle(void)
     CarData *rec = &NAT_AT(game_car, v);
 
     rec->view_slot = -1;
-    for (;;) {
+    do {
         v++;
-        if (!(v < track_state_block.nslots)) {
+        if (v >= track_state_block.nslots)
             v = 0;
-        }
         rec = &NAT_AT(game_car, v);
-        if (NAT_AT(cars, v).in_game != 0)
-            break;
-        if (rec->view_slot >= 0)
-            break;
-    }
+    } while (NAT_AT(cars, v).in_game == 0 && rec->view_slot < 0);
     rec->view_slot = 0;
     NAT_AT(views, 0).player = (u8)v;
 }
@@ -121,7 +114,7 @@ static s32 pad_camera(PlayerRec *in, CarData *rec, s32 m)
 {
     ProfileSlot *handle;
 
-    /* the byte at +0 of the player record: the high byte of its car word */
+    /* the player record's car index: the high byte of its car word */
     if (NAT_AT(finished, (u32)in->car >> 24).controller != 0 && m != 4)
         return 5;
     if (m == 4)
@@ -171,7 +164,6 @@ static void wheel_contacts(const Car *car, s32 s)
         NAT_AT(wheel_contact_avg, s) = 0.0f;
 }
 
-/* race_player_update @ 0x800EB90C */
 void race_player_update(void)
 {
     s32 v;
@@ -223,11 +215,3 @@ void race_player_update(void)
         mat3_copy(&rec->dr_uvs_tilt_00, obj->m);
     }
 }
-
-PPRet pp_thunk_race_player_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    race_player_update();
-    return r;
-}
-const PPPortInfo pp_info_race_player_update = { "CheckCameraView", 0x800EB90Cu, "", 'v', 32, pp_thunk_race_player_update, 'h' };

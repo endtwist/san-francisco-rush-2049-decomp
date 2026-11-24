@@ -2,14 +2,12 @@
  * view_record_pos_to_player_node — copies a view's x and z position to its linked object.
  *
  * If the node pointer of player `player` is non-null, the x and z floats of the player's view
- * (views[player].eye[0] and [2]) are copied into that node at +0x24 and +0x2C.
+ * (views[player].eye[0] and [2]) are copied into that node's translation (x and z).
  *
  * ROM: 0x800B80C8 (84 bytes)
  */
-#include "pp_rt.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 void view_record_pos_to_player_node(s32 player);
 
@@ -29,11 +27,3 @@ void view_record_pos_to_player_node(s32 player)
         node->pos_z = views[player].eye[2];
     }
 }
-
-PPRet pp_thunk_view_record_pos_to_player_node(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    view_record_pos_to_player_node((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_view_record_pos_to_player_node = { "view_record_pos_to_player_node", 0x800B80C8u, "i", 'v', 32, pp_thunk_view_record_pos_to_player_node, 'g' };

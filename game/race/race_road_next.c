@@ -9,14 +9,8 @@
  *
  * ROM: 0x800B9F60 (172 bytes)
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_idx.h"
-#include "native/nat_args.h"
 #include "native/nat_road_table.h"
-#include "rom_calls.h"
-#undef race_road_next   /* rom_calls.h: the registry call macro of this function */
 
 void race_road_next(s32 branch, s32 idx, s32 *out_branch, s32 *out_idx);
 
@@ -44,18 +38,3 @@ void race_road_next(s32 branch, s32 idx, s32 *out_branch, s32 *out_idx)
         }
     }
 }
-
-PPRet pp_thunk_race_road_next(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    s32 ob = 0, oi = 0;
-
-    nat_road_table();
-    u32 pb = a[2].v.i, pi = a[3].v.i;
-    race_road_next((s32)a[0].v.i, (s32)a[1].v.i, pb ? &ob : NULL, &oi);
-    nat_st_u32(pi, (u32)oi);
-    if (pb)
-        nat_st_u32(pb, (u32)ob);
-    return r;
-}
-const PPPortInfo pp_info_race_road_next = { "race_road_next", 0x800B9F60u, "iiii", 'v', 32, pp_thunk_race_road_next, 'h' };

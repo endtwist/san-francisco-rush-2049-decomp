@@ -1,32 +1,26 @@
 /*
  * code_string_decode — decodes an entered code string into the code bit buffer and checks its checksum.
  *
- * Despite its name it has nothing to do with standings. It clears the bit buffer
- * (0x8012E618, length code_bits), then turns each character of `str` into 5 bits through
- * the table at code_symbols_inverse and appends them (code_bits_write); a character that is not in
- * the table, or a string longer than the buffer, returns 0. It then sums the data bits
- * folded to the checksum width (code_bits_checksum) and compares that with the checksum
- * bits stored at the end of the code; returns 1 when they match, otherwise 0. The file holds
- * private copies of code_bits_checksum (ROM code_bits_checksum) and code_bits_write.
+ * Despite its name it has nothing to do with standings. It clears the bit buffer (code_bit_buffer, length code_bits), then turns each character of
+ * `str` into 5 bits through the table at code_symbols_inverse and appends them (code_bits_write); a character that is not in the table, or a string
+ * longer than the buffer, returns 0. It then sums the data bits folded to the checksum width (code_bits_checksum) and compares that with the checksum
+ * bits stored at the end of the code; returns 1 when they match, otherwise 0. The file holds private copies of code_bits_checksum  and
+ * code_bits_write.
  *
  * ROM: 0x800DC248 (432 bytes)  code_string_decode
  * ROM: 0x800DC120 (140 bytes)  code_bits_checksum
  * ROM: 0x800DC1AC (156 bytes)  code_bits_write
- * Native: the bit buffer is code_bit_buffer.data (32 bytes), the stream fields are code_bits.* (byte_count, data_bits, check_bits, cursor), the
- * character table is code_symbols_inverse[c].index (200 entries). The string is a `const u8 *` into a window of its bytes (native/nat_buf.h, built
- * by the thunk). A byte of the buffer past its 32 bytes, or a character at or above the 200 table entries, is a fault (NAT_AT): the original read
- * the words behind them.
+ * Native: the bit buffer is code_bit_buffer.data, the stream fields are code_bits.* (byte_count, data_bits, check_bits, cursor), the character table
+ * is code_symbols_inverse[c].index (200 entries). A byte of the buffer past its 32 bytes, or a character at or above the 200 table entries, is a
+ * fault (NAT_AT): the original read the words behind them.
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_bounds.h"
-#include "native/nat_buf.h"
 
 s32 pp_code_string_decode(const u8 *str);
 static s32 pp_code_bits_checksum(void);
 static s32 pp_code_bits_write(u32 value, u32 nbits);
 
-/* code_string_decode @ 0x800DC248 */
 s32 pp_code_string_decode(const u8 *str)
 {
     u16 i;
@@ -67,7 +61,6 @@ s32 pp_code_string_decode(const u8 *str)
     return 1;
 }
 
-/* code_bits_checksum @ 0x800DC120 */
 static s32 pp_code_bits_checksum(void)
 {
     u32 bit;
@@ -90,7 +83,6 @@ static s32 pp_code_bits_checksum(void)
     return sum;
 }
 
-/* code_bits_write @ 0x800DC1AC */
 static s32 pp_code_bits_write(u32 value, u32 nbits)
 {
     u32 i;

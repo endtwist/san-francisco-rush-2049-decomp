@@ -1,21 +1,14 @@
 /*
  * video_options_names_layout — lays out the player-name box.
  *
- * Selects font 11 under the 0x801461D0 display lock, then for each of the four
- * slots with 0x8011AD40[i] == 1 counts the player and measures the widest name
- * and the widest label (a formatted string for slot 2). It stores into
- * 0x8011AD70: width (+4) = widest name + widest label + 10, height (+8) = line
- * height times the count, x (+0) = 160 - width / 2 and the label column x (+12)
- * = x + widest name + 5. Registers other than $a0 are clobbered, as in the ROM.
+ * Selects font 11 under the text lock, then for each of the four slots with video_options_slot_active[i] == 1 counts the player and
+ * measures the widest name and the widest label (a formatted string for slot 2). It stores into video_options.name_box: width = widest name + widest label + 10,
+ * height = line height times the count, x = 160 - width / 2 and the label column x = x + widest name + 5.
  *
  * ROM: 0x800B8650 (448 bytes)
- * Native: the 56-byte frame buffer is a local array; the names and the label strings are `const u8 *` of the language table (native/nat_str.h) handed to
- * pp_text_width and pp_text_sprintf (direct calls); the slot flags are video_options_slot_active[], the layout is video_options.name_box_*. The fixed labels
- * at 0x80122684 / 0x80122688 and the format at 0x8012267C are C string constants.
+ * Native: the 56-byte frame buffer is a local array; the names and the label strings are `const u8 *` of the language table (native/nat_str.h) handed
+ * to pp_text_width and pp_text_sprintf (direct calls); the slot flags are video_options_slot_active[], the layout is video_options.name_box_*. The fixed labels and the format are C string constants.
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_host.h"
 #include "native/nat_str.h"
 #include "render/rdl_text.h"
@@ -26,7 +19,7 @@ s32 pp_text_sprintf(u8 *dst, const u8 *fmt, const RdlArg *args);
 
 void pp_video_options_names_layout(void);
 
-/* ROM strings: the label format at 0x8012267C and the two label strings at 0x80122684 / 0x80122688 */
+/* the label format and the two label strings */
 static const u8 label_format[] = "%s  %s";
 static const u8 label_text_a[] = "000";
 static const u8 label_text_b[] = "000";
@@ -82,11 +75,3 @@ void pp_video_options_names_layout(void)
         video_options.name_box_label_x = (u32)x + wname + 5;
     }
 }
-
-PPRet pp_thunk_video_options_names_layout(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_video_options_names_layout();
-    return r;
-}
-const PPPortInfo pp_info_video_options_names_layout = { "video_options_names_layout", 0x800B8650u, "", 'v', 32, pp_thunk_video_options_names_layout, 'o' };

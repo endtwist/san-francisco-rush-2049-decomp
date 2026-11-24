@@ -3,7 +3,7 @@
  *
  * Does nothing while walk_disable is non-zero. The effect is freed when the
  * update flag is 0 or the car's active byte is clear. Otherwise the car
- * vector is copied into the scene node's data (+36..+44), the node value
+ * vector is copied into the translation of the scene node, the node value
  * counts down by the frame time and each time it expires it is reset to
  * the frame interval and the texture is advanced through the frame table
  * (30 frames, then the node is freed). On frame 3 it calls car_explosion_spawn
@@ -18,11 +18,8 @@
  *
  * ROM: 0x800908A0 (712 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "native/nat_thunk.h"
 void pp_car_explosion_spawn(s16 car);
 void effect_node_free(EffectNode *node, s32 unlink);
 void battle_scorch_place(const f32 *pos, s32 car);   /* battle/battle_scorch_place.c */
@@ -30,7 +27,6 @@ void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
 
 void pp_explosion_flipbook_update(EffectNode *node, s16 update);
 
-/* explosion_flipbook_update @ 0x800908A0 */
 void pp_explosion_flipbook_update(EffectNode *node, s16 update)
 {
     if (walk_disable)
@@ -70,11 +66,3 @@ void pp_explosion_flipbook_update(EffectNode *node, s16 update)
         }
     }
 }
-
-PPRet pp_thunk_explosion_flipbook_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pp_explosion_flipbook_update((EffectNode *)nat_ptr(a[0].v.i), (s16)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_explosion_flipbook_update = { "explosion_flipbook_update", 0x800908A0u, "ii", 'v', 32, pp_thunk_explosion_flipbook_update, 'o' };

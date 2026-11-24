@@ -9,10 +9,7 @@
  *
  * ROM: 0x800D5A04 (428 bytes)
  */
-#include "pp_rt.h"
-#include "native/types.h"
 #include "native/nat_locks.h"
-#include "native/nat.h"
 #include "native/nat_idx.h"
 s32 split_views_setup_2p_narrow(s32 players);
 SndCmdSlot * pp_snd_cmd_alloc(void);
@@ -46,7 +43,6 @@ static void post_sound_command(u8 kind)
     nat_snd_cmd_send(msg);
 }
 
-/* race_teardown @ 0x800D5A04 */
 void race_teardown(void)
 {
     s16 i;
@@ -78,11 +74,3 @@ void race_teardown(void)
     }
     controller_and_player_input_clear();
 }
-
-PPRet pp_thunk_race_teardown(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    race_teardown();
-    return r;
-}
-const PPPortInfo pp_info_race_teardown = { "race_teardown", 0x800D5A04u, "", 'v', 32, pp_thunk_race_teardown, 'g' };

@@ -1,27 +1,19 @@
 /*
  * stunt_detect_flip — detects a flip (rotation about the car's x axis) and awards type 0 or 1.
  *
- * While the car is airborne and the x-axis angular rate is larger than the y and z rates
- * it starts tracking (detector flag 64): each frame it adds the car's angular rates to
- * the player's accumulated x, y and z totals. Tracking is cancelled when the y or z total
- * becomes too large or the car lands. When the x total is within the window around a
- * turn it awards back flip (type 0) when the x total is positive and front flip (type 1)
- * when it is negative, subtracts a turn from the x total, zeros y and z and clears
- * flag 128. The file holds a private copy of stunt_award (ROM stunt_award).
+ * While the car is airborne and the x-axis angular rate is larger than the y and z rates it starts tracking (detector flag 64): each frame it adds
+ * the car's angular rates to the player's accumulated x, y and z totals. Tracking is cancelled when the y or z total becomes too large or the car
+ * lands. The file holds a private copy of stunt_award (ROM stunt_award).
  *
  * ROM: 0x800C2430 (660 bytes)  stunt_detect_flip
  * ROM: 0x800C1B60 (1188 bytes)  stunt_award
- * Native: the stunt award of the private copy is nat_stunt_award (native/nat_stunt.h, shared by the converted detector files); the word read as stunt_tricks[4].flags is gfx_stunt_map_misc.x_rate_reversed.
+ * Native: the stunt award of the private copy is nat_stunt_award (native/nat_stunt.h, shared by the converted detector files); the word read as
+ * stunt_tricks[4].flags is gfx_stunt_map_misc.x_rate_reversed.
  */
-#include <math.h>
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat_bounds.h"
 #include "native/nat_stunt.h"
 
 void pp_stunt_detect_flip(s32 idx);
 
-/* stunt_detect_flip @ 0x800C2430 */
 void pp_stunt_detect_flip(s32 idx)
 {
     StuntTrick *p = &NAT_AT(stunt_tricks, idx);

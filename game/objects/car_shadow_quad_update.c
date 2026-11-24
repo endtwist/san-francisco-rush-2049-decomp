@@ -13,13 +13,8 @@
  *
  * ROM: 0x8008D120 (1424 bytes)
  */
-#include "pp_rt.h"
-#include "native/nat_idx.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_track_b5.h"
 #include "native/ptr_placeholders.h"
-#include "render/car_native.h"
 void poly_record_free(s32 record);
 void poly_record_set(s32 record, s32 count, const Vec3 *positions, u16 parameter, const u32 *color, u16 flags, s32 indexed);
 
@@ -120,11 +115,3 @@ void car_shadow_quad_update(CarSlot *v, s16 op)
     colour = ((u32)shadow_color_and_boxes.shadow_color_rg << 16) | ((u32)shadow_color_and_boxes.shadow_color_b << 8) | car_shadow_alpha;
     poly_record_set((s32)nat_idx(v->handle, 200), 4, (const Vec3 *)quad, 0, &colour, 0, 0);
 }
-
-PPRet pp_thunk_car_shadow_quad_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    car_shadow_quad_update(car_slot_at(a[0].v.i), (s16)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_car_shadow_quad_update = { "car_shadow_quad_update", 0x8008D120u, "ii", 'v', 32, pp_thunk_car_shadow_quad_update, 'g' };

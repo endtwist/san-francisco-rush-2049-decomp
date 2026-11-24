@@ -4,18 +4,14 @@
  * Called for every loaded slot by race_load_slots_reset and by the state change's pre-process (wheel_setup_initial path) on
  * the way into the race. Slot i of the 64 resource slots: with no data word nothing happens. Otherwise it waits for the gfx
  * task count to reach 0 (on the host the wait hands time on through race_load_spin_hook, which the threaded boot sets),
- * takes the heap lock (osRecvMesg on the queue 0x80152770, blocking), frees the data block (heap_free, tag 0), gives the lock
+ * takes the heap lock (osRecvMesg on the heap queue, blocking), frees the data block (heap_free, tag 0), gives the lock
  * back (osSendMesg, not blocking), clears the data word and zeroes the slot's three directory entries (a pointer and a count each) (objects,
  * textures, palettes).
  *
  * ROM: 0x80096130 (264 bytes)
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_host.h"
 #include "native/nat_idx.h"
-#include "rom_calls.h"
 void heap_free(void *payload, s32 tag);
 
 extern void (*race_load_spin_hook)(void);
@@ -45,11 +41,3 @@ void res_slot_release(s32 i)
     palette_tabs[i].pal = NULL;
     palette_tabs[i].count = 0;
 }
-
-PPRet pp_thunk_res_slot_release(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    res_slot_release((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_res_slot_release = { "res_slot_release", 0x80096130u, "i", 'v', 32, pp_thunk_res_slot_release, 'h' };

@@ -5,11 +5,8 @@ extern const PPPortInfo pp_info_pak_poll;
 extern const PPPortInfo pp_info_trk_poly_segment_test;
 extern const PPPortInfo pp_info_world_raycast;
 extern const PPPortInfo pp_info_blast_effect_spawn;
-extern const PPPortInfo pp_info_car_effects_update;
-extern const PPPortInfo pp_info_playgame_state_change;
 extern const PPPortInfo pp_info_ghost_load_inflate;
 extern const PPPortInfo pp_info_profile_ctrl_config_set;
-extern const PPPortInfo pp_info_race_car_reset_check;
 extern const PPPortInfo pp_info_mainui_ncols_update;
 extern const PPPortInfo pp_info_impact_point_record;
 extern const PPPortInfo pp_info_attract_state_run;
@@ -19,11 +16,8 @@ const PPPortInfo *const pp_registry[] = {
     &pp_info_trk_poly_segment_test,
     &pp_info_world_raycast,
     &pp_info_blast_effect_spawn,
-    &pp_info_car_effects_update,
-    &pp_info_playgame_state_change,
     &pp_info_ghost_load_inflate,
     &pp_info_profile_ctrl_config_set,
-    &pp_info_race_car_reset_check,
     &pp_info_mainui_ncols_update,
     &pp_info_impact_point_record,
     &pp_info_attract_state_run,

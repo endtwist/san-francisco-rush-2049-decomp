@@ -2,22 +2,17 @@
  * wave2/loop dispatch table (override if present, else gen/), sorted by ROM address. */
 #include "pp_rt.h"
 
-extern const PPPortInfo pp_info_car_shadow_quad_update;
-extern const PPPortInfo pp_info_car_explosion_spawn;
 extern const PPPortInfo pp_info_sound_frame_update;
 extern const PPPortInfo pp_info_render_view;
 extern const PPPortInfo pp_info_pak_note_mark_dirty;
 extern const PPPortInfo pp_info_pak_notes_close_all;
 extern const PPPortInfo pp_info_track_bounds_compute;
-extern const PPPortInfo pp_info_pos_pull_toward_target_if_blocked;
 extern const PPPortInfo pp_info_pak_note_scan;
 extern const PPPortInfo pp_info_voice_manager_shutdown;
 extern const PPPortInfo pp_info_pak_ghost_compress;
 extern const PPPortInfo pp_info_syminit;
-extern const PPPortInfo pp_info_race_teardown;
 extern const PPPortInfo pp_info_music_start_selected;
 extern const PPPortInfo pp_info_audio_options_input;
-extern const PPPortInfo pp_info_RaceStateMachine_Update;
 extern const PPPortInfo pp_info_wheel_surface_flags_update;
 extern const PPPortInfo pp_info_update_game_data;
 extern const PPPortInfo pp_info_text_style_reset;
@@ -28,22 +23,17 @@ extern const PPPortInfo pp_info_ghost_save_update;
 extern const PPPortInfo pp_info_circuit_code_pack;
 
 const PPPortInfo *const pp_registry[] = {
-    &pp_info_car_shadow_quad_update,
-    &pp_info_car_explosion_spawn,
     &pp_info_sound_frame_update,   /* override */
     &pp_info_render_view,
     &pp_info_pak_note_mark_dirty,   /* override */
     &pp_info_pak_notes_close_all,
     &pp_info_track_bounds_compute,
-    &pp_info_pos_pull_toward_target_if_blocked,   /* override */
     &pp_info_pak_note_scan,   /* override */
     &pp_info_voice_manager_shutdown,
     &pp_info_pak_ghost_compress,
     &pp_info_syminit,
-    &pp_info_race_teardown,
     &pp_info_music_start_selected,
     &pp_info_audio_options_input,   /* override */
-    &pp_info_RaceStateMachine_Update,   /* override */
     &pp_info_wheel_surface_flags_update,
     &pp_info_update_game_data,
     &pp_info_text_style_reset,

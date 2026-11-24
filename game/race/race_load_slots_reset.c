@@ -12,18 +12,11 @@
  * The callees are direct calls.
  *
  * dc-direct: 0x800A5A40=camera/viewport_fullscreen_set.c, 0x800A5488=hud/hud_obj_pool_init.c, 0x80096130=race/res_slot_release.c,
- * 0x800A51E0=memory/heap_compact.c, 0x800A5158=frontend/lang_init.c
+ * heap_compact=memory/heap_compact.c, lang_init=frontend/lang_init.c
  */
-#include "pp_rt.h"
-#include "native/types.h"
 #include "native/nat.h"
-#include "native/nat_bounds.h"
-#include "audio/nat_frame.h"
-#include "rom_calls.h"
 #include "native/nat_queues.h"
 
-#undef viewport_fullscreen_set
-#undef hud_obj_pool_init
 
 void race_load_slots_reset(void);
 void viewport_fullscreen_set(void);
@@ -45,7 +38,6 @@ static void spin_gfx_count(void)
     }
 }
 
-/* 0x800A5BB8 */
 void race_load_slots_reset(void)
 {
     OSMesg msg;
@@ -79,11 +71,3 @@ void race_load_slots_reset(void)
     pp_heap_compact(NULL);
     pp_lang_init();
 }
-
-PPRet pp_thunk_race_load_slots_reset(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    race_load_slots_reset();
-    return r;
-}
-const PPPortInfo pp_info_race_load_slots_reset = { "race_load_slots_reset", 0x800A5BB8u, "", 'v', 32, pp_thunk_race_load_slots_reset, 'h' };

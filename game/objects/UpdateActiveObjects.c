@@ -7,12 +7,9 @@
  *
  * ROM: 0x800F733C (192 bytes)
  */
-#include "pp_rt.h"
 #include "native/nat_idx.h"
-#include "native/types.h"
 #include "native/nat.h"
 #include "hud/blit_native.h"
-
 
 void UpdateActiveObjects(void);
 
@@ -30,11 +27,3 @@ void UpdateActiveObjects(void)
         }
     }
 }
-
-PPRet pp_thunk_UpdateActiveObjects(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    UpdateActiveObjects();
-    return r;
-}
-const PPPortInfo pp_info_UpdateActiveObjects = { "UpdateActiveObjects", 0x800F733Cu, "", 'v', 32, pp_thunk_UpdateActiveObjects, 'g' };

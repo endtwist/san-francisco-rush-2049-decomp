@@ -1,28 +1,18 @@
 /*
  * entity_hierarchy_update — changes the fourth parameter of a sound handle.
  *
- * Takes the sound queue lock (queue 0x80142728), asks snd_params_set to change
- * only the w value of handle h (the x, y and z arguments are -2.0, meaning
- * unchanged), and releases the lock. snd_params_set looks the handle up with
- * snd_handle_lookup (68-byte nodes in *0x80110244, index mask 0x80146104),
- * allocates a message with snd_cmd_alloc (128 messages of 24 bytes at
- * 0x80142DD8), fills type 4 with the changed values and posts it to the queue at
- * 0x801427A8.
+ * Takes the sound queue lock, asks snd_params_set to change only the w value of handle h (the x, y and z arguments are -2.0, meaning unchanged), and
+ * releases the lock. snd_params_set looks the handle up with snd_handle_lookup (68-byte nodes in *snd_sources, index mask snd_handle.index_mask),
+ * allocates a message with snd_cmd_alloc (128 messages of 24 bytes at snd_cmd_pool), fills type 4 with the changed values and posts it to the sound
+ * command queue.
  *
  * ROM: 0x80091F34 (136 bytes)  entity_hierarchy_update
  * ROM: 0x80091CA4  snd_params_set
  * ROM: 0x80091BA8  snd_handle_lookup
  * ROM: 0x80091B00  snd_cmd_alloc
- *
- * Native: the three helpers are the file-local copies of the original (the handle's node is the heap record of the sound table, the
- * message a SndCmdSlot of the command pool); the lock and the queue post stay registry calls.
  */
-#include "pp_rt.h"
-#include "native/types.h"
 #include "native/nat_locks.h"
-#include "native/nat.h"
 #include "native/nat_snd.h"
-#include "rom_calls.h"
 
 #define NAT_COUNT(a) ((s32)(sizeof(a) / sizeof((a)[0])))
 
@@ -82,11 +72,3 @@ void pp_entity_hierarchy_update(s32 h, f32 value)
     pp_snd_params_set(h, -2.0f, -2.0f, -2.0f, value);
     nat_lock_give(NAT_LOCK_SOUND);
 }
-
-PPRet pp_thunk_entity_hierarchy_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_entity_hierarchy_update((s32)a[0].v.i, a[1].v.f);
-    return r;
-}
-const PPPortInfo pp_info_entity_hierarchy_update = { "entity_hierarchy_update", 0x80091F34u, "if", 'v', 32, pp_thunk_entity_hierarchy_update, 'g' };

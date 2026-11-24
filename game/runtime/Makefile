@@ -85,16 +85,23 @@ SHIM_DEPS := $(patsubst $(GC)/%.c,$(BUILD)/host/%.o,$(GC)/physics/pa_flag_reset.
 # and its hand_<key>_register() is called by pp_hand_install() through hand_discovered.c (same order as
 # HAND_KEYS); <subsystem>/<key>_adapters.mk (optional) adds the hand-port sources the adapters need:
 # HAND_SRCS += $(GC)/<dir>/<file>.c. A new lane: add it to HAND_ADAPTERS and to hand_discovered.c.
-HAND_ADAPTERS := $(GC)/audio/audio_adapters.c $(GC)/battle/battle_adapters.c $(GC)/crash/crash10_adapters.c \
-                 $(GC)/frontend/fe10_adapters.c $(GC)/race/load10_adapters.c \
-                 $(GC)/frontend/playthru_adapters.c $(GC)/race/race_adapters.c $(GC)/race/raceframe_adapters.c \
-                 $(GC)/render/render_adapters.c $(GC)/race/snapfree_adapters.c
+HAND_ADAPTERS := $(GC)/audio/audio_adapters.c $(GC)/crash/crash10_adapters.c \
+                 $(GC)/frontend/fe10_adapters.c \
+                 $(GC)/frontend/playthru_adapters.c $(GC)/render/render_adapters.c
 HAND_KEYS     := $(patsubst %_adapters.c,%,$(notdir $(HAND_ADAPTERS)))
 HAND_DISC     := $(ROOT)/hand_discovered.c
 HAND_SRCS := $(GC)/race/race.c
-include $(GC)/crash/crash10_adapters.mk $(GC)/frontend/fe10_adapters.mk $(GC)/race/load10_adapters.mk \
-        $(GC)/frontend/playthru_adapters.mk $(GC)/race/race_adapters.mk \
-        $(GC)/race/raceframe_adapters.mk $(GC)/render/render_adapters.mk $(GC)/race/snapfree_adapters.mk
+include $(GC)/crash/crash10_adapters.mk $(GC)/frontend/fe10_adapters.mk \
+        $(GC)/frontend/playthru_adapters.mk \
+        $(GC)/render/render_adapters.mk
+# the race sources the production library builds with the host flags (they had their adapter files' .mk lists; the race, battle, load and
+# frame code is called directly now)
+HAND_SRCS += $(GC)/race/branch.c $(GC)/race/replay.c $(GC)/race/race_modes.c $(GC)/race/respawn.c $(GC)/race/race_countdown.c \
+             $(GC)/race/race_car_tracked.c $(GC)/race/race_car_snapshot.c $(GC)/race/race_car_reset.c $(GC)/race/race_road_next.c \
+             $(GC)/race/race_frame.c $(GC)/race/player_update.c $(GC)/race/drone_catchup.c $(GC)/race/race_state.c \
+             $(GC)/race/race_init.c $(GC)/race/stunt_frame.c $(GC)/race/load_frame.c $(GC)/race/trk_edge_near.c \
+             $(GC)/race/rf_sound.c $(GC)/race/rf_quad.c $(GC)/race/race_load.c $(GC)/race/race_load_slots_reset.c \
+             $(GC)/race/res_slot_release.c
 HAND_SRCS := $(sort $(HAND_SRCS))
 HAND_DEFS := $(foreach k,$(HAND_KEYS),-DPP_HAND_HAVE_$(k))
 # adapter objects: obj/hand/<key>_adapters.o (one directory, as before)

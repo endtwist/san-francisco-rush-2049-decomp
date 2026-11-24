@@ -4,7 +4,7 @@
  * Runs pp_text_font_tables_refresh(0), which re-reads the font metrics address from
  * the font resource slot into text.bank and, when it changed, rebuilds the
  * cached pointers: the entry table (12-byte entries after the 16-byte header),
- * the 256-entry id-to-index map and a few font parameters. Then returns the byte at +2 of the header. The original file carries
+ * the 256-entry id-to-index map and a few font parameters. Then returns byte 2 of the header. The original file carries
  * private copies of res_slot_data_get (data word of the 20-byte resource slot) and the empty res_debug_hook it calls.
  *
  * ROM: 0x800B3F00 (40 bytes)  text_glyph_height
@@ -13,10 +13,6 @@
  * ROM: 0x80096288  res_debug_hook
  * Native: the font metrics are the loader's NlFontMetrics reached through text.bank, a pointer of the model (native/nat_font.h); the refresh helper of the original is nat_text_font_tables_refresh without its force branch (every caller passes 0).
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
 #include "native/nat_font.h"
 void pp_text_font_tables_refresh(s32 force);
 
@@ -28,12 +24,3 @@ u8 pp_text_glyph_height(void)
     nat_text_font_tables_refresh();
     return text.bank->hdr.b2;
 }
-
-PPRet pp_thunk_text_glyph_height(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    nat_font_attach();
-    r.i = pp_text_glyph_height();
-    return r;
-}
-const PPPortInfo pp_info_text_glyph_height = { "text_glyph_height", 0x800B3F00u, "", 'i', 8, pp_thunk_text_glyph_height, 'g' };

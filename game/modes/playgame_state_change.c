@@ -19,16 +19,10 @@
  * Native: the state words are gstate, gstate_next, gstate_latch, num_humans, nplayers, the load-slot and screen flag bytes and the model's names
  * for the rest; the private copies of the helpers are static native functions over the same members (the overlay flags are pp_ovl_flag_a / pp_ovl_flag_b). The ghost list is ghost_refs_a (its head word is the first element of the list the original reads as
  * the sixth element of the old record table); a node holds the link to its object, whose own first word is the next node. The pak note of a player is
- * players[i].profile -> ProfileSlot (note, +8), handed to the callee as the typed record (NULL when the player has none). */
-#include "pp_rt.h"
+ * players[i].profile -> ProfileSlot (note), handed to the callee as the typed record (NULL when the player has none). */
 #include "modes/modes.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_host.h"
-#include "native/nat_bounds.h"
-#include "native/nat_buf.h"
 #include "native/nat_font.h"
-#include "native/nat_queues.h"
 #include "boot/boot_vi.h"
 void pp_pak_note_image_release(PakImageObj *obj);
 s32 bsp_inflate(u32 rom, void *dst, u32 alloc);   /* boot/boot_spine.c */
@@ -334,17 +328,3 @@ void pp_playgame_state_change(void)
         view_fog_set(1000, 999, state_fog_red, state_fog_green, state_fog_blue, 255, 1);
     }
 }
-
-PPRet pp_thunk_playgame_state_change(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    /* the harness state keeps the ghost list head as a plain word of the image: make its first node an object, the chain follows */
-    u32 first_a = nat_peek_u32(0x8012E6E0u);
-
-    if (first_a)
-        ghost_refs_a.first = (GhostRefA *)nat_obj_at(NAT_SID_GhostRefA, first_a);
-    nat_font_attach();
-    pp_playgame_state_change();
-    return r;
-}
-const PPPortInfo pp_info_playgame_state_change = { "playgame_state_change", 0x800CA3B4u, "", 'v', 32, pp_thunk_playgame_state_change, 'o' };

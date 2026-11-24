@@ -14,16 +14,10 @@
  * nodes the pool's handle_0..3 (handle_4 is the glow node, its matrix glow_mat); the colour words are the scene nodes' v3C. mat3_copy,
  * the effect node, the scene nodes and crash_effect_spawn are direct calls. The effect node's callback word is the entry word that PhysicsObjectList_Update maps back to car_explosion_particles_update.
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_idx.h"
 #include "native/nat_bounds.h"
-#include "native/nat_stage.h"
 #include "native/nat_track_b5.h"
 #include "crash/crash.h"
 s32 scene_node_create(s32 id, Xform *object, s16 parent, s32 flags);
-#undef scene_node_free
 void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
 EffectNode * effect_node_alloc(void);
 
@@ -41,7 +35,6 @@ static u32 rng(void)
     return ((u32)seed.state >> 16) & 32767u;
 }
 
-/* car_explosion_spawn @ 0x80090308 */
 void pp_car_explosion_spawn(s16 car_w)
 {
     s32 car = (s32)nat_idx(car_w, 6);
@@ -108,11 +101,3 @@ void pp_car_explosion_spawn(s16 car_w)
     if (num_humans < 4 && (expansion_pak != 0 || track_index >= 6))
         crash_effect_spawn(car, 5, 0, NULL);
 }
-
-PPRet pp_thunk_car_explosion_spawn(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pp_car_explosion_spawn((s16)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_car_explosion_spawn = { "car_explosion_spawn", 0x80090308u, "i", 'v', 32, pp_thunk_car_explosion_spawn, 'g' };

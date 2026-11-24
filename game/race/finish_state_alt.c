@@ -2,23 +2,20 @@
  * finish_state_alt — one frame of the post-race results screen.
  *
  * Called by the race state handler while game state bit 0x00800000 is set. On the first
- * frame (byte 0x80114728 == 0) it shows the results menu boxes, selects the first
- * enabled results menu row (0..6, kept at 0x801391E0), creates the menu's blit and
+ * frame (byte results_menu_state == 0) it shows the results menu boxes, selects the first
+ * enabled results menu row (0..6, kept in results_menu), creates the menu's blit and
  * sets the byte to 1. Every frame it runs blink_resurrecting_cars. Then, when
  * abort_flag is set, it leaves the screen: it releases the track data, the effect
  * nodes and the polygon pool, removes the blit, clears the screen, sends the sound
  * and audio queue messages, sets gstate_latch to 1 and requests game state 4 in
- * gstate_next. Otherwise, in results mode 1 (word 0x80138870) it runs
+ * gstate_next. Otherwise, in results mode 1 (word results_menu) it runs
  * results_menu_input, and in mode 2 it reselects the resource type and redraws
  * the boxes when a pad edge bit (any_edge & 7) is set.
  *
  * ROM: 0x800F8B70 (556 bytes)
  * Native: the results menu, the blit handles and the queue are the native globals; the effect nodes are the typed freelist.
  */
-#include "pp_rt.h"
-#include "native/types.h"
 #include "native/nat_locks.h"
-#include "native/nat.h"
 void RemoveBlit(Blit *blit);
 s32 split_views_setup_2p_narrow(s32 players);
 void pp_results_menu_boxes_set(s32 mode);
@@ -91,11 +88,3 @@ void pp_finish_state_alt(void)
         }
     }
 }
-
-PPRet pp_thunk_finish_state_alt(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_finish_state_alt();
-    return r;
-}
-const PPPortInfo pp_info_finish_state_alt = { "finish_state_alt", 0x800F8B70u, "", 'v', 32, pp_thunk_finish_state_alt, 'g' };

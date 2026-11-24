@@ -1,19 +1,14 @@
 /*
  * snd_cmd_post_stop_all — queues a type 7 sound command.
  *
- * Waits on the message queue at 0x80142728, allocates a command (snd_cmd_alloc),
- * sets its type byte (+2) to 7, releases the queue and posts the command to the
- * queue at 0x801427A8.
+ * Waits on the sound queue lock, allocates a command (snd_cmd_alloc),
+ * sets its type byte to 7, releases the queue and posts the command to the
+ * sound command queue.
  *
  * ROM: 0x800C878C (104 bytes)
  */
-#include "pp_rt.h"
-#include "native/types.h"
 #include "native/nat_locks.h"
-#include "native/nat.h"
-#include "rom_calls.h"
 SndCmdSlot *pp_snd_cmd_alloc(void);
-
 
 void pp_snd_cmd_post_stop_all(void);
 
@@ -29,11 +24,3 @@ void pp_snd_cmd_post_stop_all(void)
     nat_lock_give(NAT_LOCK_SOUND);
     nat_snd_cmd_send(cmd);
 }
-
-PPRet pp_thunk_snd_cmd_post_stop_all(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_snd_cmd_post_stop_all();
-    return r;
-}
-const PPPortInfo pp_info_snd_cmd_post_stop_all = { "snd_cmd_post_stop_all", 0x800C878Cu, "", 'v', 32, pp_thunk_snd_cmd_post_stop_all, 'g' };

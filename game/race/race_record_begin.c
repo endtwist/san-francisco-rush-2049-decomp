@@ -1,26 +1,19 @@
 /*
  * race_record_begin — clears and starts the current player's race record.
  *
- * Clears the 76-byte race record of the current player and fills in the track,
- * the time stamp and the flags.
+ * Clears the 76-byte race record of the current player and fills in the track, the time stamp and the flags.
  *
- * Native: the player is players[current_player] (the current-player byte); its handle_48 is the default_car entry whose ProfileSlot leads
- * (link, data) to the ProfileBlock, and the record is ProfileBlock.rec (note image +0x6F4): +4 started flag, +5 elimination flag
- * (options.elimination_rule), +7 the byte of circuit_difficulty[arg0], +8 the track, +12 the stamp (the low 20 bits of the clock word, the
- * bits of the float timer_sec), +16 the float 0. The clear is a memset of the typed record (a registry call under the harness); the
- * slot's note gets the dirty range of the clear through pak_note_mark_dirty (native, called directly). A player with no loaded profile
- * data, a player byte beyond the four records or a track index beyond circuit_difficulty is a fault.
+ * Native: the player is players[current_player] (the current-player byte); its handle_48 is the default_car entry whose ProfileSlot leads (link,
+ * data) to the ProfileBlock, and the record is ProfileBlock.rec: the started flag, the elimination flag (options.elimination_rule), the byte of
+ * circuit_difficulty[arg0], the track, the stamp (the low 20 bits of the clock word, the bits of the float timer_sec) and a float 0. A player with no
+ * loaded profile data, a player byte beyond the four records or a track index beyond circuit_difficulty is a fault.
  *
  * dc-inline: 0x800A2504, 0x800A1DD4
  *
  * ROM: 0x800FDF88 (248 bytes)
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_bits.h"
-#include "native/nat_stage.h"
 #include "native/nat_profile_blk.h"
 
 void pp_pak_note_mark_dirty(PakNoteHandle *h, const void *range, u32 size);
@@ -44,11 +37,3 @@ void pp_race_record_begin(s32 arg0)
         rec[5] = 1;
     rec[7] = (u8)NAT_AT(circuit_difficulty, arg0);
 }
-
-PPRet pp_thunk_race_record_begin(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_race_record_begin((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_race_record_begin = { "race_record_begin", 0x800FDF88u, "i", 'v', 32, pp_thunk_race_record_begin, 'g' };

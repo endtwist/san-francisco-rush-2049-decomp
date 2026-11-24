@@ -1160,6 +1160,7 @@ PP_PROD_SRCS := \
   hud/AnimateWrongWay.c \
   hud/AnimateFlag.c \
   battle/battle_round_text_draw.c \
+  battle/battle.c \
   frontend/audio_options_draw.c \
   objects/video_options_names_layout.c \
   hud/hud_coin_icons_draw.c \

@@ -15,16 +15,8 @@
  * three road walkers (path_walk_next, path_walk_prev, path_pos_retreat) are converted and take the road descriptors as a gathered view
  * and plain locals; they are called directly (the lengths, positions and node the original kept in its 0x20-byte frame are locals).
  */
-#include <stdlib.h>
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_idx.h"
 #include "native/nat_track_b6.h"
-#include "native/nat_road_table.h"
-#include "rom_calls.h"
 
-#undef race_branch_remap
 
 s32 race_branch_map(s32 node, s32 pos, s32 *out_node, s32 *out_pos, s32 stop_typed, s32 depth);
 s32 race_branch_remap(s32 node, s32 pos, s32 *out_node, s32 *out_pos, s32 stop_typed);
@@ -162,21 +154,3 @@ s32 race_branch_remap(s32 node, s32 pos, s32 *out_node, s32 *out_pos, s32 stop_t
     }
     return race_branch_map(node, pos, out_node, out_pos, stop_typed, 0);
 }
-
-PPRet pp_thunk_race_branch_remap(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    nat_road_table();
-    r.i = (u32)race_branch_remap((s32)a[0].v.i, (s32)a[1].v.i, (s32 *)nat_ptr(a[2].v.i), (s32 *)nat_ptr(a[3].v.i), (s32)a[4].v.i);
-    return r;
-}
-const PPPortInfo pp_info_race_branch_remap = { "race_branch_remap", 0x800D3430u, "iiiii", 'i', 32, pp_thunk_race_branch_remap, 'h' };
-
-PPRet pp_thunk_race_branch_map(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    nat_road_table();
-    r.i = (u32)race_branch_map((s32)a[0].v.i, (s32)a[1].v.i, (s32 *)nat_ptr(a[2].v.i), (s32 *)nat_ptr(a[3].v.i), (s32)a[4].v.i, (s32)a[5].v.i);
-    return r;
-}
-const PPPortInfo pp_info_race_branch_map = { "race_branch_map", 0x800D2FA8u, "iiiiii", 'i', 32, pp_thunk_race_branch_map, 'h' };

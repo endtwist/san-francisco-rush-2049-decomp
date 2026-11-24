@@ -1,33 +1,20 @@
 /*
  * hud_time_remaining_clock — draws the countdown clock in the HUD.
  *
- * HUD task handler (always returns 1). It draws only when HUD flag 0x400000
- * of 0x801174B4 and the clock-enabled byte 0x8015B24C are set, and not in modes
- * 0, 1 or 3 (nor mode 6 without 0x80140B08, nor mode 4 with 0x801407BC == 1).
- * Seconds left (from func_80001578) are clamped at 0 and stored at 0x80124F74.
- * Under 31 seconds a beep counter (0x801161B8) ticks down and plays sound
- * (2, 0, 2, 0); under 6 seconds the clock blinks with frame bit 8 of
- * 0x8002EB64. The time is printed as "m:ss" digit by digit at the anchor for
- * the player count, a shadow first and then the text, leaving out a leading
- * zero.
+ * HUD task handler (always returns 1). It draws only when HUD flag 0x400000 of gstate and the clock-enabled byte hud_clock are set, and not in modes
+ * 0, 1 or 3 (nor mode 6 without battle_rules, nor mode 4 with stunt_rules == 1). Seconds left (from func_80001578) are clamped at 0 and stored at
+ * clock_seconds_left. Under 31 seconds a beep counter (drone_route_cursor) ticks down and plays sound (2, 0, 2, 0); under 6 seconds the clock blinks
+ * with bit 8 of the frame counter. The time is printed as "m:ss" digit by digit at the anchor for the player count, a shadow first and then the text,
+ * leaving out a leading zero.
  *
  * ROM: 0x800EEDB0 (1240 bytes)
  * Native: the anchors are clock_anchor[players - 1] and, in mode 4 with two or more players, map_origin[players - 1] (spec); the beep counter is
- * hud_word_table[4].first_word. The five digits are a local array; text_draw is still a registry call that takes the address of a string, so each character
- * goes through the string slot of the unconverted port (216-byte frame, offset 0xC8: character and terminator; audio/nat_frame.h), which disappears
- * when text_draw takes the string.
+ * hud_word_table[4].first_word.
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "native/nat_idx.h"
-#include "native/nat_nb.h"
-#include "audio/nat_frame.h"
-#include "rom_calls.h"
 #include "native/nat_lock_ids.h"
 void pp_text_draw(s16 x, s16 y, const u8 *object);
-#undef viGetTimeToDeadline
 f32 pp_shim_viGetTimeToDeadline(void);   /* runtime/shims/shims.c: (deadline - tick) * seconds per tick */
 u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);
 void pp_text_color_set(s32 mode);
@@ -41,7 +28,6 @@ s32 pp_hud_time_remaining_clock(s32 arg0)
 {
     u8 digit[5];
     u8 str[2];
-    u32 lock;
     s32 mode;
     f32 left;
     s32 s0;
@@ -135,11 +121,3 @@ s32 pp_hud_time_remaining_clock(s32 arg0)
     pp_text_depth_set(-1.0f);
     return 1;
 }
-
-PPRet pp_thunk_hud_time_remaining_clock(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)pp_hud_time_remaining_clock((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_hud_time_remaining_clock = { "hud_time_remaining_clock", 0x800EEDB0u, "i", 'i', 32, pp_thunk_hud_time_remaining_clock, 'o' };

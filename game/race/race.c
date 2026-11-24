@@ -1,18 +1,13 @@
 /*
  * race — race logic: place ranking, finish places, checkpoints and distance.
  *
- * Floats are single precision, and the file is built with -ffp-contract=off so each
- * multiply and add rounds separately, as in the ROM. Float to int conversion is
- * a plain C cast (the same as MIPS trunc.w.s).
- * race_rank_update places each car still racing by its race distance; locked
- * places are kept. race_finish_place locks a finished car's place and time.
- * race_lap_time_record and race_split_time record a lap or split time for a slot.
- * race_passed_checkpoint and race_check_checkpoints do the checkpoint, lap and side
- * bookkeeping of each car. race_distance_update is the per-frame distance along
- * the road. race_road_next and race_road_length walk the road graph;
- * race_vec_normalize and race_vec_mag are vector helpers. race_car_tracked tells
- * whether a slot's car is being tracked. race_record_init and race_car_snapshot
- * set up a car's race record and copy its snapshot fields.
+ * Floats are single precision, and the file is built with -ffp-contract=off so each multiply and add rounds separately, as in the ROM. Float to int
+ * conversion is a plain C cast (the same as MIPS trunc.w.s). race_rank_update places each car still racing by its race distance; locked places are
+ * kept. race_finish_place locks a finished car's place and time. race_lap_time_record and race_split_time record a lap or split time for a slot.
+ * race_passed_checkpoint and race_check_checkpoints do the checkpoint, lap and side bookkeeping of each car. race_distance_update is the per-frame
+ * distance along the road. race_road_next and race_road_length walk the road graph; race_vec_normalize and race_vec_mag are vector helpers.
+ * race_car_tracked tells whether a slot's car is being tracked. race_record_init and race_car_snapshot set up a car's race record and copy its
+ * snapshot fields.
  *
  * ROM: 0x800D1AB0 (560 bytes)  race_rank_update
  * ROM: 0x800D1CE0 (884 bytes)  race_finish_place
@@ -25,28 +20,18 @@
  * ROM: 0x80098A54 (136 bytes)  race_vec_normalize
  * ROM: none (C helper)  race_vec_mag
  * ROM: 0x800EC270 (136 bytes)  race_record_init
- * ROM: part of 0x800E6AF8 (1336 bytes)  race_clock_tick
+ * ROM: part of 0x800E6AF8  race_clock_tick
  *
- * Native: the cars, their race records and the slot table are cars[], game_car[] and slots[]; the checkpoint table and its header are checkpoints[] and
- * cp_hdr; the road is route_pts->pts[] (the main road, map_net nodes) and road_graph.branches->b[] (each branch has its own points). The frame arrays of
- * the ROM (the sort lists and the times of the ranking functions) are locals of the size of the car table; an index past it is a fault. The other
- * subsystems' functions (sound, banner, time text, music fade, branch remap, distance update) are direct calls; race_hooks is no longer read (the hand
- * adapters of runtime/ still set it). race_passed_checkpoint and race_record_init take the car and its race record; the registry's hand adapters map their address arguments to them.
+ * Native: the cars, their race records and the slot table are cars[], game_car[] and slots[]; the checkpoint table and its header are checkpoints[]
+ * and cp_hdr; the road is route_pts->pts[] (the main road, map_net nodes) and road_graph.branches->b[] (each branch has its own points). The frame
+ * arrays of the ROM (the sort lists and the times of the ranking functions) are locals of the size of the car table; an index past it is a fault.
  *
  * dc-direct: 0x800D3430=race/branch.c, 0x800B9F60=race/race_road_next.c, 0x800CF604=race/race_car_tracked.c
  */
 #include "race.h"
-#include "runtime/pp_rt.h"
-#include <math.h>
-#include <stdio.h>
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
 
-#undef race_road_next
-#undef race_car_tracked
-#undef race_branch_remap
 
 RaceHooks race_hooks;
 
@@ -62,11 +47,11 @@ void pp_race_record_init(Car *car, CarData *rec);
 #define BODY_SECTIONS 2         /* RoadBranch.type of a branch the nearest-node search skips */
 
 /* ---- the callees of other subsystems: direct calls ----------------------- */
-u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);   /* audio/snd_play.c: 0x80092360 sfx / announcer */
-u32 pp_event_post(s32 type, f32 delay, s32 func, s32 data, s32 nargs, ...);   /* memory/event_post.c: 0x800D197C, the laps-to-go banner */
-s32 pp_time_to_digits(f32 value, u8 *out, u8 format);   /* hud/time_to_digits.c: 0x800D2128 */
-void bv_deadline_add(f32 secs);   /* boot/boot_vi.c: 0x8000153C */
-f32 pp_shim_viGetTimeToDeadline(void);   /* runtime/shims/shims.c: 0x80001578 */
+u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);   /* audio/snd_play.c: snd_play sfx / announcer */
+u32 pp_event_post(s32 type, f32 delay, s32 func, s32 data, s32 nargs, ...);   /* memory/event_post.c: event_post, the laps-to-go banner */
+s32 pp_time_to_digits(f32 value, u8 *out, u8 format);   /* hud/time_to_digits.c: time_to_digits */
+void bv_deadline_add(f32 secs);   /* boot/boot_vi.c: viAddTicks */
+f32 pp_shim_viGetTimeToDeadline(void);   /* runtime/shims/shims.c: viGetTimeToDeadline */
 
 static void call_sfx(s32 id, s32 slot, s32 a2, s32 a3)
 {
@@ -76,7 +61,7 @@ static void call_hud_message(s32 a0, f32 a1, s32 a2, s32 a3, s32 s10, s32 s14, s
 {
     (void)pp_event_post(a0, a1, a2, a3, s10, (u32)s14, (u32)s18);
 }
-/* the split time `t` of `slot` as text: the eight bytes (two words, N64 byte order) of the slot's row in road_walk_nodes[16..23] */
+/* the split time `t` of `slot` as text: the eight bytes (two words, big-endian byte order) of the slot's row in road_walk_nodes[16..23] */
 static void format_split_time(f32 t, s32 slot)
 {
     s32 *word = &NAT_AT(road_walk_nodes, 16 + slot * 2);
@@ -93,7 +78,7 @@ static void call_distance_update(void)
 {
     race_distance_update();
 }
-/* the remap of a branch position: `branch` and `node` in, the main-road node out (0x800D3430) */
+/* the remap of a branch position: `branch` and `node` in, the main-road node out (race_branch_remap) */
 static void call_branch_remap(s32 b, s32 n, s32* ob, s32* on)
 {
     s32 branch = b;
@@ -112,7 +97,7 @@ static void call_music_set(f32 v)
     bv_deadline_add(v);
 }
 
-/* ---- 0x8008B3C8: vec3 magnitude ------------------------------------------
+/* ---- vec3_length: vec3 magnitude ------------------------------------------
  * lwc1 x,y,z; f4=x*x; f6=y*y; f8=f4+f6; f10=z*z; f0=f10+f8; sqrt.s */
 f32 race_vec_mag(const f32 v[3])
 {
@@ -121,21 +106,14 @@ f32 race_vec_mag(const f32 v[3])
     return sqrtf(s);
 }
 
-/* ---- 0x800D1AB0 race_rank_update (448 B) ---------------------------------
- * Places every car that is still racing by its race distance (distance_100,
- * truncated to int), behind the cars whose place is already locked. Cars
- * marked pl_excluded > 0 that have not finished are skipped and also do not take
- * a place in this pass. Selection sort, descending distance; ties keep the
- * earlier list entry (strict `<`, ROM `slt` at 0x800D1C40 — this is what
- * decides ties).
+/* ---- race_rank_update ---------------------------------
+ * Places every car that is still racing by its race distance (distance_100, truncated to int), behind the cars whose place is already locked. Cars
+ * marked pl_excluded > 0 that have not finished are skipped and also do not take a place in this pass. Selection sort, descending distance; ties keep
+ * the earlier list entry (strict `<`, which decides ties).
  *
- * list holds the slots still racing (indexed by the running count), dist the
- * truncated distance of each slot (indexed by the slot). The ROM keeps both in
- * one frame; with at most six cars they do not meet.
- * The ROM swaps list entries with a triple XOR (0x800D1CA0..0x800D1CD4),
- * which zeroes list[i] when best == i; reproduced as written. The ROM also
- * uses s0 / s1 without saving them (its callers are IPA-compiled around
- * that); host C has no callee-visible equivalent. */
+ * list holds the slots still racing (indexed by the running count), dist the truncated distance of each slot (indexed by the slot). The ROM keeps
+ * both in one frame; with at most six cars they do not meet. The original swaps list entries with a triple XOR, which zeroes list[i] when best == i;
+ * reproduced as written. */
 void race_rank_update(void)
 {
     s16 list[CARS];
@@ -178,7 +156,7 @@ void race_rank_update(void)
     }
 }
 
-/* ---- 0x800D1CE0 race_finish_place (884 B) --------------------------------
+/* ---- race_finish_place --------------------------------
  * Called when `slot` crosses the line on its last lap with race time t.
  * Locks the slot, then re-sorts all locked slots by finish time (bubble
  * sort, ascending) and assigns places 0..k; finally re-ranks the rest.
@@ -267,7 +245,7 @@ void race_finish_place(s32 slot, f32 t)
     race_rank_update();
 }
 
-/* ---- 0x800D2054 race_lap_time_record (212 B) -----------------------------
+/* ---- race_lap_time_record -----------------------------
  * Human slots only: lap time = t minus the earlier laps; best lap kept. */
 void race_lap_time_record(s32 slot, f32 t)
 {
@@ -288,7 +266,7 @@ void race_lap_time_record(s32 slot, f32 t)
     lap_index[slot] = (u8)(idx + 1);
 }
 
-/* ---- 0x800D2458 race_split_time (112 B) ---------------------------------- */
+/* ---- race_split_time ---------------------------------------- */
 void race_split_time(s32 slot, f32 t)
 {
     laptime_timer[nat_index(slot, 4, __LINE__)] = 6.0f;
@@ -297,7 +275,7 @@ void race_split_time(s32 slot, f32 t)
     format_split_time(t, slot);
 }
 
-/* ---- 0x800D24C8 race_passed_checkpoint (1120 B) --------------------------
+/* ---- race_passed_checkpoint --------------------------
  * `car` crossed the plane of its next checkpoint at race time t. */
 void race_passed_checkpoint(Car *car, f32 t)
 {
@@ -382,7 +360,7 @@ void race_passed_checkpoint(Car *car, f32 t)
     }
 }
 
-/* ---- 0x800F8EC8 race_check_checkpoints (1024 B) --------------------------
+/* ---- race_check_checkpoints --------------------------
  * Per tick: odometer, checkpoint plane crossing (radius test in x/z, crossing
  * time interpolated inside the tick), then distance/placing and the "you are
  * in first place" call for the local player. */
@@ -470,10 +448,10 @@ void race_check_checkpoints(void)
 }
 
 /* ===========================================================================
- * Race distance (0x800ECC18 and helpers)
+ * Race distance (race_distance_update and helpers)
  * ========================================================================= */
 
-/* 0x80098A54: normalize in place, returns the length */
+/* vec3_normalize_safe: normalize in place, returns the length */
 f32 race_vec_normalize(f32 v[3])
 {
     f32 xy = v[0] * v[0] + v[1] * v[1];
@@ -489,14 +467,10 @@ f32 race_vec_normalize(f32 v[3])
     return len;
 }
 
-/* 0x800CF604 race_car_tracked: native, in race_car_tracked.c */
-
 /* a node of the main road */
 static const RoadPoint *road_node(s32 i) { return &NAT_AT(route_pts->pts, i); }
 static const RoadBranch *road_branch(s32 b) { return &NAT_AT(road_graph.branches->b, b); }
 static s16 cp_node(s32 c)    { return NAT_AT(checkpoints, c).node; }
-
-/* 0x800B9F60 race_road_next: native, in race_road_next.c */
 
 /* horizontal length of one road step a -> b (dy forced to 0 in the ROM) */
 static f32 road_step(s32 a, s32 b)
@@ -510,7 +484,7 @@ static f32 road_step(s32 a, s32 b)
     return sqrtf(zz + xy);
 }
 
-/* ---- 0x800BA00C: road length from node `from` to node `to` --------------- */
+/* ---- road length from node `from` to node `to` ---------------------------------------- */
 f32 race_road_length(s32 from, s32 to)
 {
     s32 end, i, nxt;
@@ -541,7 +515,7 @@ static f32 node_d2(const RoadPoint *node, const s16 p[3])
     return xy + dz * dz;
 }
 
-/* ---- 0x800ECC18 race_distance_update (2644 B) ----------------------------
+/* ---- race_distance_update ----------------------------
  * For each tracked, unfinished car: find the nearest road node (5 nodes
  * ahead of the last one first; widen to the current branch, the current
  * checkpoint segment, every branch, then the whole road only while the best
@@ -709,7 +683,7 @@ void race_distance_update(void)
  * Race start / clock
  * ========================================================================= */
 
-/* ---- 0x800EC270 race_record_init (136 B) ---------------------------------
+/* ---- race_record_init ---------------------------------
  *   the nav point = 0xFFFF (half 0, switch flag -1); nav along / across = 0.0;
  *   nav_switch_time = race clock; AI cars (kind 1) take a round-robin
  *   0..3 value into both halves of the route word, others get the upper half 0;
@@ -739,7 +713,7 @@ void pp_race_record_init(Car *car, CarData *rec)
     rec->mainnode = 0;
 }
 
-/* ---- race clock fragment of 0x800E6AF8 ----------------------------------- */
+/* ---- race clock fragment of race_sim_step ----------------------------------- */
 void race_clock_tick(void)
 {
     s32 n;
@@ -749,4 +723,3 @@ void race_clock_tick(void)
     race_clock = (f32)n * tick_len;
 }
 
-/* 0x800D4D84 race_car_snapshot: native, in race_car_snapshot.c */

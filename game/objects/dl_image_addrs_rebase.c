@@ -8,12 +8,7 @@
  *
  * ROM: 0x80096A00 (256 bytes)
  */
-#include "pp_rt.h"
-#include <stdlib.h>
-#include "native/nat_idx.h"
-#include "native/types.h"
 #include "native/nat.h"
-#include "native/nat_thunk_b6.h"
 
 /* one display-list command: two words */
 typedef struct DlCmd {
@@ -39,25 +34,3 @@ void dl_image_addrs_rebase(DlCmd *start, DlCmd *end, s32 base)
         }
     }
 }
-
-PPRet pp_thunk_dl_image_addrs_rebase(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    {
-        u32 n = a[1].v.i > a[0].v.i ? (a[1].v.i - a[0].v.i + 7u) / 8u : 0u;
-        DlCmd *dl = (DlCmd *)calloc(n + 1, sizeof *dl);
-        u32 k;
-
-        for (k = 0; k <= n; k++) {
-            dl[k].w0 = nt_word(a[0].v.i + 8u * k);
-            dl[k].w1 = nt_word(a[0].v.i + 8u * k + 4u);
-        }
-        dl_image_addrs_rebase(dl, dl + n, (s32)a[2].v.i);
-        for (k = 0; k < n; k++)
-            if (dl[k].w1 != nt_word(a[0].v.i + 8u * k + 4u))
-                nt_set_word(a[0].v.i + 8u * k + 4u, dl[k].w1);
-        free(dl);
-    }
-    return r;
-}
-const PPPortInfo pp_info_dl_image_addrs_rebase = { "dl_image_addrs_rebase", 0x80096A00u, "iii", 'v', 32, pp_thunk_dl_image_addrs_rebase, 'g' };

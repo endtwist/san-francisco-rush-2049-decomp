@@ -5,7 +5,7 @@
  * Each frame the model's velocity (phys +12) is changed by the debris
  * acceleration vector times 0.15 and added to its position, the angular velocity scaled
  * by the frame time (tick_dt) rotates the model's UV matrix, and the node
- * timer (+16) counts down. At zero debris_remove frees the scene node (when
+ * timer counts down. At zero debris_remove frees the scene node (when
  * the kind's flag 0x2000 is set), its pool entry and the effect node.
  *
  * ROM: 0x8010E4E4 (432 bytes)  debris_object_update
@@ -14,11 +14,7 @@
  * Native: the node's link is the level object (Target: scene node, kind, matrix uv, position soundPos, the data word); the data word points
  * at the physics record, two AngleVec (the angular velocity, and the velocity 12 bytes on). rotateuv takes the scaled angles as a local array.
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "native/nat_args.h"
 #include "native/nat_host.h"
 #include "native/nat_level_obj.h"
 void pp_rotateuv(const f32 *angles, f32 *mat);
@@ -36,7 +32,6 @@ static void pp_debris_remove(EffectNode *obj, Target *m, const ObjectModel *k)
     effect_node_free(obj, 1);
 }
 
-/* debris_object_update @ 0x8010E4E4 */
 void pp_debris_object_update(EffectNode *obj, s16 mode)
 {
     Target *m;
@@ -69,11 +64,3 @@ void pp_debris_object_update(EffectNode *obj, s16 mode)
     if (obj->value <= 0.0f)
         pp_debris_remove(obj, m, &NAT_AT(object_models, m->type));
 }
-
-PPRet pp_thunk_debris_object_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_debris_object_update((EffectNode *)nat_obj_at(NAT_SID_EffectNode, a[0].v.i), (s16)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_debris_object_update = { "debris_object_update", 0x8010E4E4u, "ii", 'v', 32, pp_thunk_debris_object_update, 'g' };

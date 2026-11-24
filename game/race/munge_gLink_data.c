@@ -1,20 +1,18 @@
 /*
  * munge_gLink_data — builds the active car lists from the slot table.
  *
- * Reads the slot table at 0x80153E88 and builds the active car list from each
+ * Reads the slot table at slots and builds the active car list from each
  * slot's control, drone type, in-game flag, model slot and place, then the human,
  * drone and own-drone lists. The field order matches the arcade munge_gLink_data.
  *
  * ROM: 0x800EC914 (596 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "race/native_bound.h"
 
 void pp_munge_gLink_data(void);
 
-/* 0x80152768 is a s16 count in the game, the model keeps the word as s32: the s16 is its upper half (big-endian word). */
+/* rr_count is a s16 count in the game, the model keeps the word as s32: the s16 is its upper half (big-endian word). */
 static s16 hi16_get(s32 word)
 {
     return (s16)((u32)word >> 16);
@@ -75,11 +73,3 @@ void pp_munge_gLink_data(void)
     }
     framecount = 0;
 }
-
-PPRet pp_thunk_munge_gLink_data(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_munge_gLink_data();
-    return r;
-}
-const PPPortInfo pp_info_munge_gLink_data = { "munge_gLink_data", 0x800EC914u, "", 'v', 32, pp_thunk_munge_gLink_data, 'g' };

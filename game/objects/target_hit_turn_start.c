@@ -1,20 +1,18 @@
 /*
  * target_hit_turn_start — starts the turn reaction of a hit target.
  *
- * Sets the target state (+90) to 7 and allocates an effect node that runs the
- * type's visual callback (table entry at 0x80117530 + type * 48, +12) with a
+ * Sets the target state to 7 and allocates an effect node that runs the
+ * type's visual callback (the object_models entry of its type) with a
  * frame time of 1/30. If the hitting car's velocity points along the target's
  * direction the target matrix is turned half a circle about y. Clears flag
- * bits 2 and 4, links the node into the active list 0x801391F0 and plays the
+ * bits 2 and 4, links the node into the active list freelist and plays the
  * type's hit sound.
  *
  * ROM: 0x8010DBB8 (324 bytes)
  * Native: Target and EffectNode records; the car is game_car[slot] (a slot outside the six cars is a fault).
  */
-#include "pp_rt.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
 EffectNode *effect_node_alloc(void);
 void mat3_rotate_y(f32 angle, f32 (*uv)[3]);
 s32 pp_car_sfx_play_at(s32 sound, s32 slot, const f32 *position, u8 mode);
@@ -45,11 +43,3 @@ void pp_target_hit_turn_start(Target *t)
     freelist = v;
     pp_car_sfx_play_at((u32)object_models[nat_idx(t->type, 131)].trackA, (s32)t->slot, t->soundPos, 2);
 }
-
-PPRet pp_thunk_target_hit_turn_start(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_target_hit_turn_start((Target *)nat_obj_at(NAT_SID_Target, a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_target_hit_turn_start = { "target_hit_turn_start", 0x8010DBB8u, "i", 'v', 32, pp_thunk_target_hit_turn_start, 'g' };

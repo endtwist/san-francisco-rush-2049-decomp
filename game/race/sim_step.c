@@ -14,19 +14,11 @@
  * race_replay_step writes. All callees are direct calls of the converted functions.
  *
  * dc-direct: 0x800E5D64=race/replay.c, 0x800CED3C=physics/pa_phase_a_tail.c, 0x800E681C=input/car_controls.c, 0x800E5C9C=physics/car_auto_clutch.c, 0x800C3578=modes/stunt_abort.c, 0x800C54F0=cars/car_respawn_start.c,
- * 0x800E56F8=cars/update_model.c, 0x800D5050=race/players_race_update.c, 0x800DEC8C=frontend/snd_listeners_update.c
+ * update_model=cars/update_model.c, players_race_update=race/players_race_update.c, snd_listeners_update=frontend/snd_listeners_update.c
  */
-#include <math.h>
-#include "runtime/pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "native/nat_idx.h"
-#include "rom_calls.h"
 
-#undef car_controls
-#undef car_auto_clutch
-#undef car_respawn_start
 
 void car_controls(void);
 void car_auto_clutch(Car *car);
@@ -116,9 +108,9 @@ void race_sim_step(void)
 
     car_controls();
 
-    /* local players. n mirrors the ROM's stack word: written only in
+    /* local players. n is the result of the replay step: written only in
      * mode 2, read by the "step again" test in every mode, kept across players
-     * (its value on entry is stack garbage in the ROM; 0 here). */
+     * (0 on entry). */
     n = 0;
     for (p = 0; p < local_player_count; p++) {
         const PlayerRec *player = &NAT_AT(players, p);

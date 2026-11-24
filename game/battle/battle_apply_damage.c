@@ -10,9 +10,7 @@
  *
  * ROM: 0x8038D3A4 (244 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 
 void battle_apply_damage(CarData *source, CarData *target, s32 amount);
@@ -40,11 +38,3 @@ void battle_apply_damage(CarData *source, CarData *target, s32 amount)
     battle_kill_credit(source->pl_car, target->pl_car, 1);
     NAT_AT(cars, target->pl_car).enabled = 1;
 }
-
-PPRet pp_thunk_battle_apply_damage(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    battle_apply_damage((CarData *)nat_ptr(a[0].v.i), (CarData *)nat_ptr(a[1].v.i), (s32)a[2].v.i);
-    return r;
-}
-const PPPortInfo pp_info_battle_apply_damage = { "battle_apply_damage", 0x8038D3A4u, "iii", 'v', 32, pp_thunk_battle_apply_damage, 'h' };

@@ -1,25 +1,12 @@
 /*
- * player_coin_count — counts a player's coins for the current track and mode.
- * Returns the coin count of player index, read from the player's profile record
- * for the current track (track_index) and mode. lane is the bit mask the count
- * uses (0xFF00 or 0xFF).
- *
- * Native: the player is players[index] (its handle is a pointer to the profile slot, default_car[selector], set on first use; the
- * selector is the byte at +1 of the first word, `car`), the profile is reached through the typed chain of profile_types.h (slot, object,
- * resource, NlProfile) that the thunk builds from the handle; the coins are NlProfile.track[mode].coins (modes 0..5) and
- * NlProfile.stunt[mode - 14].coins (modes 14..17). The bit count is the callee unl_bitcount (a direct call in the end state; under the
- * harness its registry call is replayed).
+ * player_coin_count — counts a player's coins for the current track and mode. Returns the coin count of player index, read from the player's profile
+ * record for the current track (track_index) and mode. lane is the bit mask the count uses (0xFF00 or 0xFF).
  *
  * ROM: 0x800B78F0 (336 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_idx.h"
-#include "native/nat_stage.h"
 #include "native/profile_types.h"
-#include "native/nat_thunk.h"
-#include "rom_calls.h"
 
 u8 player_coin_count(s32 index, s32 lane, const ProfileOwner *owner);
 s32 pp_unl_bitcount(u32 x, u8 n);
@@ -30,7 +17,6 @@ static u32 player_selector(const PlayerRec *player)
     return ((u32)player->car >> 16) & 0xFFu;
 }
 
-/* player_coin_count @ 0x800B78F0 */
 u8 player_coin_count(s32 index, s32 lane, const ProfileOwner *owner)
 {
     s32 mode = track_index;
@@ -66,14 +52,3 @@ u8 player_coin_count(s32 index, s32 lane, const ProfileOwner *owner)
     count = pp_unl_bitcount(bits, 16);
     return (u8)count;
 }
-
-PPRet pp_thunk_player_coin_count(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    PlayerRec *player = &players[NAT_IDX(a[0].v.i, 4)];
-    u32 handle = nat_map_n64(player->profile ? player->profile : &default_car[NAT_IDX(player_selector(player), 4)]);
-
-    r.i = player_coin_count((s32)a[0].v.i, (s32)a[1].v.i, nat_profile_owner_view(handle));
-    return r;
-}
-const PPPortInfo pp_info_player_coin_count = { "player_coin_count", 0x800B78F0u, "ii", 'i', 8, pp_thunk_player_coin_count, 'g' };

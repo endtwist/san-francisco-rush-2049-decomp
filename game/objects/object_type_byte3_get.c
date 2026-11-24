@@ -4,7 +4,7 @@
  * Runs pp_text_font_tables_refresh(0), which re-reads the font metrics address from
  * the font resource slot into text.bank and, when it changed, rebuilds the
  * cached pointers: the entry table (12-byte entries after the 16-byte header),
- * the 256-entry id-to-index map and a few font parameters. Then returns the byte at +3 of the header. The original file carries
+ * the 256-entry id-to-index map and a few font parameters. Then returns byte 3 of the header. The original file carries
  * private copies of res_slot_data_get (data word of the 20-byte resource slot) and the empty res_debug_hook it calls.
  *
  * ROM: 0x800B3F28 (40 bytes)  object_type_byte3_get
@@ -13,10 +13,6 @@
  * ROM: 0x80096288  res_debug_hook
  * Native: the font metrics are the loader's NlFontMetrics reached through text.bank, a pointer of the model (native/nat_font.h); the refresh helper of the original is nat_text_font_tables_refresh without its force branch (every caller passes 0).
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
 #include "native/nat_font.h"
 void pp_text_font_tables_refresh(s32 force);
 
@@ -28,12 +24,3 @@ u8 pp_object_type_byte3_get(void)
     nat_text_font_tables_refresh();
     return text.bank->hdr.b3;
 }
-
-PPRet pp_thunk_object_type_byte3_get(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    nat_font_attach();
-    r.i = pp_object_type_byte3_get();
-    return r;
-}
-const PPPortInfo pp_info_object_type_byte3_get = { "object_type_byte3_get", 0x800B3F28u, "", 'i', 8, pp_thunk_object_type_byte3_get, 'g' };

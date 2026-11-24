@@ -4,7 +4,7 @@
  * Sets the flag bytes gGameStateFlag = 1 and game_update_active = 0, posts a message (type 2750) to
  * the display thread's request queue (NAT_Q_FRAME_REQUEST), then waits for a message on its reply queue (NAT_Q_FRAME_REPLY; once
  * without blocking, once blocking) and drains any more. It then sets game_update_active = 1 and
- * frame_begun = 0, copies the word at gfxp to frame_dl_start, calls viUpdateTime,
+ * frame_begun = 0, copies the display list cursor gfxp to frame_dl_start, calls viUpdateTime,
  * process_inputs and frame_callbacks_run. The state change code calls it three times
  * after entering state 1 to settle the frame timing.
  *
@@ -14,22 +14,14 @@
  * original copies into the pointer frame_dl_start. The queues are platform handles (nat_queues.h); the request is a NatFrameMsg local that
  * lives until the reply arrives (the display thread reads it while this thread waits), the reply message is not used.
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_queues.h"
-#include "rom_calls.h"
 #include "boot/boot_vi.h"
-#include "modes/modes.h"
 
-#undef process_inputs
-#undef frame_callbacks_run
 
 void pp_frame_submit_and_poll_inputs(void);
 void process_inputs(void);
 void frame_callbacks_run(void);
 
-/* frame_submit_and_poll_inputs @ 0x800C9AE0 */
 void pp_frame_submit_and_poll_inputs(void)
 {
     NatFrameMsg message;
@@ -50,11 +42,3 @@ void pp_frame_submit_and_poll_inputs(void)
     process_inputs();
     frame_callbacks_run();
 }
-
-PPRet pp_thunk_frame_submit_and_poll_inputs(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_frame_submit_and_poll_inputs();
-    return r;
-}
-const PPPortInfo pp_info_frame_submit_and_poll_inputs = { "frame_submit_and_poll_inputs", 0x800C9AE0u, "", 'v', 32, pp_thunk_frame_submit_and_poll_inputs, 'g' };

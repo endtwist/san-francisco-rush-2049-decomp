@@ -1,20 +1,15 @@
 /*
  * battle_hud_attach — gives a player a HUD scene object (battle overlay, image B).
  *
- * Does nothing when the player's HUD handle is already set (not below 0). Otherwise the HUD draw record of the player's car data (its slot 20,
- * CarData + 0x2F0) is set up (state cleared, the draw callback word, the player id, the time word copied from timer_sec), a scene object is created for
+ * Does nothing when the player's HUD handle is already set (not below 0). Otherwise the HUD draw record of the player's car data (its slot 20)
+ * is set up (state cleared, the draw callback word, the player id, the time word copied from timer_sec), a scene object is created for
  * it (scene_node_create_owned with the HUD texture id, 15, the car part slot's first id, 0x2000, the player, -1, 1) whose handle is kept in the
- * HUD record and in the car part slot (+0x18), and the object is offset by the HUD mount vector of the player's car type
+ * HUD record and in the car part slot, and the object is offset by the HUD mount vector of the player's car type
  * (scene_node_pose_set). player is a halfword.
  *
  * ROM: 0x8038C910 (276 bytes)
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
 #include "render/car_native.h"
-#include "rom_calls.h"
 s32 scene_node_create_owned(s32 id, s16 layer, s16 parent, s32 flags, s16 row, s16 col, s32 dynamic);
 void scene_node_pose_set(s16 node, const f32 *pos, const f32 *mat);
 
@@ -38,11 +33,3 @@ void battle_hud_attach(s32 player)
     hud->handle = (s16)handle;
     scene_node_pose_set(hud->handle, &NAT_AT(battle_mount[1].pos, NAT_AT(cars, p).car_type), 0);
 }
-
-PPRet pp_thunk_battle_hud_attach(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    battle_hud_attach((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_battle_hud_attach = { "battle_hud_attach", 0x8038C910u, "i", 'v', 32, pp_thunk_battle_hud_attach, 'h' };

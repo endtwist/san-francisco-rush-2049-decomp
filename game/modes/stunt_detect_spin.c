@@ -1,25 +1,16 @@
 /*
  * stunt_detect_spin — detects a spin (rotation about the car's y axis) and awards type 4.
  *
- * Same method as stunt_detect_flip but for the y axis (detector flag 16): it starts
- * when the y-axis angular rate is the largest while airborne, accumulates the three
- * rates, and when the y total is within the window around a turn awards a spin
- * (type 4), then zeros the x and z totals and subtracts a turn from the y total.
  * The file holds a private copy of stunt_award (ROM stunt_award).
  *
  * ROM: 0x800C26C4 (640 bytes)  stunt_detect_spin
  * ROM: 0x800C1B60 (1188 bytes)  stunt_award
- * Native: the stunt award of the private copy is nat_stunt_award (native/nat_stunt.h, shared by the converted detector files); the word read as stunt_tricks[4] +0x20 is gfx_stunt_map_misc.y_rate_reversed.
+ * Native: the stunt award of the private copy is nat_stunt_award (native/nat_stunt.h, shared by the converted detector files); the word read as the member behind stunt_tricks[4] is gfx_stunt_map_misc.y_rate_reversed.
  */
-#include <math.h>
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat_bounds.h"
 #include "native/nat_stunt.h"
 
 void pp_stunt_detect_spin(s32 idx);
 
-/* stunt_detect_spin @ 0x800C26C4 */
 void pp_stunt_detect_spin(s32 idx)
 {
     StuntTrick *p = &NAT_AT(stunt_tricks, idx);
