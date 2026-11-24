@@ -15,12 +15,8 @@
 #include "native/types.h"
 #include "native/nat_bounds.h"
 #include "musyx_native.h"
-const u8 *pp_dataGetLayer(u16 key, u16 *auxiliary);
-u32 pp_synth_legato_try(u8 key, u8 channel, u8 set);
-u32 pp_vidMakeNew(VoiceState *state);
-u32 pp_macStart(u32 packed, u16 allocation, u8 key, u8 volume, u8 panning, u8 channel, u8 set, u16 offset, u16 section, u8 start, u8 group);
+#include "musyx.h"
 
-u32 pp_synth_layer_start(u32 packed, u16 allocation, u8 key, u8 volume, u8 panning, u8 channel, u8 set, u16 offset, u16 section, u8 group);
 
 /* synth_layer_start. The layer table is resource data (big-endian entries: id, low key, high key, transpose, volume,
  * priority, pan), read through the pointer dataGetLayer returned; the entry count comes back through layer_count. */

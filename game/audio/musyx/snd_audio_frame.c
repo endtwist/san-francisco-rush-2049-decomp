@@ -20,22 +20,8 @@
  */
 #include "native/types.h"
 #include "musyx_native.h"
-void pp_hw_codebook_cache_age(void);
-void pp_hw_dma_list_reset(void);
-void pp_hw_task_wait(void);
-void pp_hw_task_submit_frame(void);
-void pp_hw_dma_wait(void);
-void pp_hw_dma_list_start(void);
-void pp_hw_frame_begin(void);
-void pp_hw_voice_positions_latch(void);
-void pp_hwIRQEnterCritical(void);
-void pp_hwIRQLeaveCritical(void);
-void pp_streamHandle(void);
-void pp_stream_buffers_flush(void);
-void pp_s3dHandle(void);
-s32 pp_hw_subframe_process(u16 index, u16 count);
+#include "musyx.h"
 
-void pp_snd_audio_frame(void);
 
 /* snd_audio_frame. The two optional hooks of the hw block (hw.pre_frame_hook, hw.frame_hook) are written only with 0, so
  * their calls are gone; hw.last_built_index is the ring index built up to, hw.ai_playing_index / hw.ai_ring_24 the AI position, hw.ai_buffer_count the ring

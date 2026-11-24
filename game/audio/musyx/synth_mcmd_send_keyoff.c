@@ -10,9 +10,8 @@
  */
 #include "native/types.h"
 #include "native/nat_idx.h"
-s32 pp_macSetExternalKeyoff(u32 id);
+#include "musyx.h"
 
-u8 pp_synth_mcmd_send_keyoff(VoiceState *voice, MacroCommand *command);
 
 u8 pp_synth_mcmd_send_keyoff(VoiceState *voice, MacroCommand *command)
 {

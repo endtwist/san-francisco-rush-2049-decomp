@@ -6,10 +6,8 @@
  * ROM: 0x80021BC0 (48 bytes)
  */
 #include "native/types.h"
-void pp_vidRemoveVoiceReferences(VoiceState *state);
-void pp_voiceFree(VoiceState *state);
+#include "musyx.h"
 
-u8 pp_synth_mcmd_end(VoiceState *state, MacroCommand *command);
 
 u8 pp_synth_mcmd_end(VoiceState *state, MacroCommand *command)
 {

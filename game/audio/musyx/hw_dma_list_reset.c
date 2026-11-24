@@ -10,8 +10,8 @@
  */
 #include "native/types.h"
 #include "native/nat.h"
+#include "musyx.h"
 
-void pp_hw_dma_list_reset(void);
 
 void pp_hw_dma_list_reset(void)
 {

@@ -9,9 +9,8 @@
  * ROM: 0x80012200 (52 bytes)
  */
 #include "native/types.h"
-u32 pp_hw_codebook_fetch(u32 id);
+#include "musyx.h"
 
-void pp_hw_codebook_cache_age(void);
 
 void pp_hw_codebook_cache_age(void)
 {

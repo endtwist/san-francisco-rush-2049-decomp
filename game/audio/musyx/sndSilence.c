@@ -7,13 +7,8 @@
  * ROM: 0x80020274 (80 bytes)
  */
 #include "native/types.h"
-void pp_hwDisableIrq(void);
-void pp_hwEnableIrq(void);
-void pp_seqKillAllInstances(void);
-void pp_s3d_emitters_remove_all(void);
-void pp_synthKillAllVoices(u8 preserve_external);
+#include "musyx.h"
 
-void pp_sndSilence(void);
 
 void pp_sndSilence(void)
 {

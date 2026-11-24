@@ -5,8 +5,8 @@
  * ROM: 0x80014E10 (12 bytes)
  */
 #include "native/types.h"
+#include "musyx.h"
 
-void pp_dataInitStack(void);
 
 void pp_dataInitStack(void)
 {

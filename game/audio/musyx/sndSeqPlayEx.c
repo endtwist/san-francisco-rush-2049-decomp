@@ -9,10 +9,9 @@
  */
 #include "native/types.h"
 #include "native/nat_seq.h"
+#include "musyx.h"
 
-s32 pp_seqPlaySong(u16 id, u16 program_id, const u8 *stream, const SequenceOptions *options, u8 unlocked);
 
-s32 pp_sndSeqPlayEx(u16 group, u16 item, const u8 *stream, const SequenceOptions *options);
 
 s32 pp_sndSeqPlayEx(u16 group, u16 item, const u8 *stream, const SequenceOptions *options)
 {

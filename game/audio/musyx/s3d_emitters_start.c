@@ -20,10 +20,8 @@
 #include "native/types.h"
 #include "native/nat_bounds.h"
 #include "native/nat_s3d.h"
-void pp_s3d_fx_params_set(Emitter *em, f32 vol, f32 xPan, f32 yPan, f32 zPan, f32 doppler);
-u32 pp_synthFXStart(u16 identifier, u8 first, u8 second);
+#include "musyx.h"
 
-void pp_s3d_emitters_start(void);
 
 /* the thresholds are compiled-in floats */
 void pp_s3d_emitters_start(void)

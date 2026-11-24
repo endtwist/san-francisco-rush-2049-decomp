@@ -10,9 +10,9 @@
  * ROM: 0x80012660 (208 bytes)
  */
 #include "native/types.h"
+#include "musyx.h"
 
 
-SampleCacheLine *pp_hw_sample_cache_take_line(u32 tag);
 
 /* Appends a node at the most recently used end of the line list (sample_cache_newest) */
 static void line_append_recent(SampleCacheLine *node)

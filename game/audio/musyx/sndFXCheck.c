@@ -5,9 +5,8 @@
  * ROM: 0x800201D0 (48 bytes)
  */
 #include "native/types.h"
-s32 pp_vidGetInternalId(u32 key);
+#include "musyx.h"
 
-u32 pp_sndFXCheck(u32 value);
 
 u32 pp_sndFXCheck(u32 value)
 {

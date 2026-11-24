@@ -6,9 +6,8 @@
  * ROM: 0x80021F08 (96 bytes)
  */
 #include "native/types.h"
-u8 *pp_dataGetMacro(u16 key);
+#include "musyx.h"
 
-u8 pp_synth_mcmd_trap_event(VoiceState *state, MacroCommand *command);
 
 u8 pp_synth_mcmd_trap_event(VoiceState *state, MacroCommand *command)
 {

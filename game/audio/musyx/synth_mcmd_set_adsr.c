@@ -11,10 +11,8 @@
  */
 #include "native/types.h"
 #include "musyx_native.h"
-const u8 *pp_dataGetCurve(u16 key);
-void pp_hwSetADSR(s32 index, const u16 *data);
+#include "musyx.h"
 
-u8 pp_synth_mcmd_set_adsr(VoiceState *state, MacroCommand *command);
 
 /* The envelope is four big-endian halfwords of the sound group (attack, decay, sustain, release) that the game stores little-endian
  * inside the big-endian file: each is read and byte swapped, and the four go to hwSetADSR as u16. */

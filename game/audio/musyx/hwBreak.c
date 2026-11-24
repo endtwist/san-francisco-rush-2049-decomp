@@ -8,8 +8,8 @@
  */
 #include "native/types.h"
 #include "musyx_native.h"
+#include "musyx.h"
 
-void pp_hwBreak(s32 index);
 
 void pp_hwBreak(s32 index)
 {

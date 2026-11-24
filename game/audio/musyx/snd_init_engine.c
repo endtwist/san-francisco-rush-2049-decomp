@@ -10,14 +10,8 @@
  * ROM: 0x800107E0 (96 bytes)
  */
 #include "native/types.h"
-void pp_dataInitStack(void);
-void pp_dataInit(void);
-void pp_seqInit(void);
-void pp_synthInit(u32 configuration);
-void pp_streamInit(void);
-void pp_s3dInit(void);
+#include "musyx.h"
 
-s32 pp_snd_init_engine(u32 frequency);
 
 s32 pp_snd_init_engine(u32 frequency)
 {

@@ -6,9 +6,8 @@
  */
 #include "native/types.h"
 #include "musyx_native.h"
-s32 pp_dataRemoveLayer(u16 id);
+#include "musyx.h"
 
-void pp_snd_group_remove_layers(const u8 *ids);
 
 void pp_snd_group_remove_layers(const u8 *ids)
 {

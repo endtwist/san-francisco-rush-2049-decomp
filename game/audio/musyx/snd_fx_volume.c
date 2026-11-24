@@ -6,11 +6,8 @@
  * ROM: 0x8001FEA4 (84 bytes)
  */
 #include "native/types.h"
-void pp_hwDisableIrq(void);
-void pp_hwEnableIrq(void);
-s32 pp_synth_fx_set_volume(u32 identifier, u8 value);
+#include "musyx.h"
 
-s32 pp_snd_fx_volume(u32 identifier, u8 value);
 
 s32 pp_snd_fx_volume(u32 identifier, u8 value)
 {

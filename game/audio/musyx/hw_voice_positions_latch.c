@@ -10,9 +10,8 @@
  */
 #include "native/types.h"
 #include "musyx_native.h"
-u32 pp_hwGetPos(s32 index);
+#include "musyx.h"
 
-void pp_hw_voice_positions_latch(void);
 
 void pp_hw_voice_positions_latch(void)
 {

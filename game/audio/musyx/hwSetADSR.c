@@ -9,8 +9,8 @@
  */
 #include "native/types.h"
 #include "musyx_native.h"
+#include "musyx.h"
 
-void pp_hwSetADSR(s32 index, const u16 *data);
 
 /* data: the four 16-bit values of the envelope description (initial count, decay count, sustain in 1/4096, release count) */
 void pp_hwSetADSR(s32 index, const u16 *data)

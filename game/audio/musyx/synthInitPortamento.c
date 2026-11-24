@@ -10,9 +10,8 @@
  * ROM: 0x80019BE4 (168 bytes)
  */
 #include "native/types.h"
-void pp_synth_porta_flag_set(u8 channel, u8 set, u8 value);
+#include "musyx.h"
 
-void pp_synthInitPortamento(VoiceState *state);
 
 void pp_synthInitPortamento(VoiceState *state)
 {

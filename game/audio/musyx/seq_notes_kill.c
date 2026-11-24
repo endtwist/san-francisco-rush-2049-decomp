@@ -5,9 +5,8 @@
  * ROM: 0x8001734C (104 bytes)
  */
 #include "native/types.h"
-s32 pp_voiceKillSound(u32 key);
+#include "musyx.h"
 
-void pp_seq_notes_kill(SequenceContext *context);
 
 void pp_seq_notes_kill(SequenceContext *context)
 {

@@ -8,11 +8,8 @@
  * ROM: 0x80022678 (292 bytes)
  */
 #include "native/types.h"
-void pp_inpSetMidiLastNote(u8 channel, u8 set, u8 value);
-s32 pp_voiceIsLastStarted(VoiceState *voice);
-u8 pp_synth_mcmd_wait(VoiceState *state, MacroCommand *command);
+#include "musyx.h"
 
-u8 pp_synth_mcmd_add_note(VoiceState *state, MacroCommand *command);
 
 u8 pp_synth_mcmd_add_note(VoiceState *state, MacroCommand *command)
 {

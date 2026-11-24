@@ -6,10 +6,9 @@
  */
 #include "native/types.h"
 #include "musyx_native.h"
+#include "musyx.h"
 
-void pp_hw_env_attack(AudioState *audio);
 
-void pp_hw_voice_activate(u16 index);
 
 void pp_hw_voice_activate(u16 index)
 {

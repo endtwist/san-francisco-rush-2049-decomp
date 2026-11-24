@@ -10,78 +10,12 @@
  * instance whose pattern list, track events and key-offs all report nothing
  * left is marked finished and free.
  *
- * Also holds local copies of the helper functions listed below.
- *
- * ROM: 0x80017470 (96 bytes)  seq_keyoff_note_free
- * ROM: 0x80017540 (104 bytes)  seq_keyoff_notes_reap
- * ROM: 0x80018A30 (188 bytes)  seq_tempo_track_handle
- * ROM: 0x800198C8 (300 bytes)  seqHandle
+ * ROM: 0x800198C8 (300 bytes)
  */
 #include "native/types.h"
 #include "musyx_native.h"
-u8 pp_seq_track_events_handle(void);
-void pp_seq_track_time_advance(void);
-s32 pp_seq_note_keyoffs_handle(void);
-void pp_seq_pitchbend_stream_handle(void);
-void pp_seq_modwheel_stream_handle(void);
-u8 pp_seq_pattern_list_handle(void);
-void pp_seq_tick_rate_update(void);
-void pp_seq_master_time_advance(void);
-void pp_synthSetBpm(u32 value, u8 index);
-s32 pp_synthIsFadeOutActive(u8 index);
-u32 pp_sndFXCheck(u32 value);
+#include "musyx.h"
 
-static void pp_seq_keyoff_note_free(SequenceNode *node);
-static void pp_seq_keyoff_notes_reap(void);
-static void pp_seq_tempo_track_handle(void);
-void pp_seqHandle(void);
-
-/* takes a note off the pending list of the current context and puts it on the free list */
-static void pp_seq_keyoff_note_free(SequenceNode *node)
-{
-    if (node->next != NULL) {
-        node->next->previous = node->previous;
-    }
-    if (node->previous != NULL) {
-        node->previous->next = node->next;
-    } else {
-        seq.current_context->note_tail = node->next;
-    }
-    node->next = seq_free_notes.note_free_list;
-    if (node->next != NULL) {
-        seq_free_notes.note_free_list->previous = node;
-    }
-    node->previous = NULL;
-    seq_free_notes.note_free_list = node;
-}
-
-static void pp_seq_keyoff_notes_reap(void)
-{
-    SequenceNode *entry;
-    SequenceNode *next;
-    entry = seq.current_context->note_tail;
-    while (entry != NULL) {
-        next = entry->next;
-        if (pp_sndFXCheck(entry->identifier) == 4294967295u)
-            pp_seq_keyoff_note_free(entry);
-        entry = next;
-    }
-}
-
-/* the tempo track: {time, value} pairs of the loaded song, ended by time 0xFFFFFFFF; currentF6C is the address of the next pair */
-static void pp_seq_tempo_track_handle(void)
-{
-    SequenceContext *context = seq.current_context;
-    if (context->timingStartF68) {
-        while (mxr_be32((const u8 *)context->currentF6C) != 4294967295u) {
-            if (context->highF74 + context->half120 < mxr_be32((const u8 *)context->currentF6C))
-                break;
-            context->rate124 = mxr_be32((const u8 *)context->currentF6C + 4);
-            pp_synthSetBpm(context->rate124, (u8)seq.current_index);
-            context->currentF6C = (const u8 *)context->currentF6C + 8;
-        }
-    }
-}
 
 void pp_seqHandle(void)
 {

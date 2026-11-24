@@ -5,9 +5,8 @@
  * ROM: 0x800238F4 (44 bytes)
  */
 #include "native/types.h"
+#include "musyx.h"
 
-void pp_synth_input_select(VoiceState *state, ControlInput *control, MacroCommand *command, u32 flag);
-u8 pp_synth_mcmd_porta_select(VoiceState *state, MacroCommand *command);
 
 u8 pp_synth_mcmd_porta_select(VoiceState *state, MacroCommand *command)
 {

@@ -11,12 +11,8 @@
  * ROM: 0x800239A4 (304 bytes)
  */
 #include "native/types.h"
-void pp_synthInitPortamento(VoiceState *state);
-void pp_sndConvertTicks(u32 *value, VoiceState *state);
-void pp_synth_porta_flag_set(u8 channel, u8 set, u8 value);
-void pp_sndConvertMs(u32 *time);
+#include "musyx.h"
 
-u8 pp_synth_mcmd_portamento(VoiceState *state, MacroCommand *command);
 
 /* synth_mcmd_portamento: mode, glide time (ms or ticks, converted in place by the callee), then switches portamento off (0) or on (1) */
 u8 pp_synth_mcmd_portamento(VoiceState *state, MacroCommand *command)

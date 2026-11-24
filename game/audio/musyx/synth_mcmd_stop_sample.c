@@ -5,9 +5,8 @@
  * ROM: 0x80022A40 (56 bytes)
  */
 #include "native/types.h"
-void pp_hw_voice_quick_release(s32 index, u8 release);
+#include "musyx.h"
 
-u8 pp_synth_mcmd_stop_sample(VoiceState *state, MacroCommand *command);
 
 u8 pp_synth_mcmd_stop_sample(VoiceState *state, MacroCommand *command)
 {

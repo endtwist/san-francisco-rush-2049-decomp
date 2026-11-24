@@ -7,8 +7,8 @@
  */
 #include "native/types.h"
 #include "musyx_native.h"
+#include "musyx.h"
 
-void pp_voice_free_list_init(void);
 
 void pp_voice_free_list_init(void)
 {

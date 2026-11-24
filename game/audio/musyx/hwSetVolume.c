@@ -8,9 +8,8 @@
  */
 #include "native/types.h"
 #include "musyx_native.h"
+#include "musyx.h"
 
-void pp_hw_volume_calc(u16 *left, u16 *right, u32 volume, u32 pan, u32 span, u16 *span_output, u32 aux, u16 *aux_output);
-void pp_hwSetVolume(s32 index, u32 volume, u32 pan, u32 span, u32 aux);
 
 void pp_hwSetVolume(s32 index, u32 volume, u32 pan, u32 span, u32 aux)
 {

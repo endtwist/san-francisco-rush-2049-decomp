@@ -7,8 +7,8 @@
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"
+#include "musyx.h"
 
-s32 pp_synthIsFadeOutActive(u8 index);
 
 s32 pp_synthIsFadeOutActive(u8 index)
 {

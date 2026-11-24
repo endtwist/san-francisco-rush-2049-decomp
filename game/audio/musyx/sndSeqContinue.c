@@ -4,13 +4,11 @@
  *
  * Also holds local copies of the helper functions listed below.
  *
- * ROM: 0x80017644 (220 bytes)  seqGetPrivateId
  * ROM: 0x80018FEC (128 bytes)  seqContinue
  * ROM: 0x8001906C (64 bytes)  sndSeqContinue
  */
 #include "native/types.h"
-void pp_hwEnableIrq(void);
-void pp_hwDisableIrq(void);
+#include "musyx.h"
 
 /* the context of the running sequence instance with this public id (bit 31 of the id: the instance is still queued), or -1 */
 static s32 seq_find(u32 identifier)
@@ -24,7 +22,7 @@ static s32 seq_find(u32 identifier)
     return -1;
 }
 
-static void pp_seqContinue(u32 identifier)
+static void seqContinue_local(u32 identifier)
 {
     s32 index = seq_find(identifier);
     if (index >= 0) {
@@ -36,13 +34,12 @@ static void pp_seqContinue(u32 identifier)
     }
 }
 
-void pp_sndSeqContinue(u32 identifier);
 
 void pp_sndSeqContinue(u32 identifier)
 {
     if (snd_engine.initialized) {
         pp_hwDisableIrq();
-        pp_seqContinue(identifier);
+        seqContinue_local(identifier);
         pp_hwEnableIrq();
     }
 }

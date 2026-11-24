@@ -12,49 +12,15 @@
  * list. A fade-in counter is stepped while flag 0x100000 is set. At the end
  * pp_s3d_emitters_start() starts the queued emitters.
  *
- * Also holds local copies of the helper functions listed below.
- *
- * ROM: 0x8001D084 (108 bytes)  s3d_emitter_shutdown
- * ROM: 0x8001D928 (28 bytes)  s3d_start_lists_clear
- * ROM: 0x8001DDE0 (736 bytes)  s3dHandle
+ * ROM: 0x8001DDE0 (736 bytes)
  *
  * dc-const: 8002D90C=3E99999A   (the fade-in step, a rodata word compiled in)
  */
 #include "native/types.h"
 #include "native/nat_s3d.h"
-s32 pp_s3d_starting_emitter_add(Emitter *object, f32 distance, f32 first, f32 second, f32 third, f32 fourth);
-void pp_s3d_running_emitter_add(Emitter *object, f32 distance);
-void pp_s3d_fx_params_set(Emitter *em, f32 vol, f32 xPan, f32 yPan, f32 zPan, f32 doppler);
-void pp_s3d_emitters_start(void);
-u32 pp_synthFXStart(u16 identifier, u8 first, u8 second);
-s32 pp_synthSendKeyOff(u32 key);
-u32 pp_sndFXCheck(u32 value);
+#include "musyx.h"
 
-static void pp_s3d_emitter_shutdown(Emitter *state);
-static void pp_s3d_start_lists_clear(void);
-void pp_s3dHandle(void);
 void (pp_s3d_emitter_calc)(const Emitter *e, f32 *vol, f32 *dop, f32 *px, f32 *py, f32 *pz);
-
-/* s3d_emitter_shutdown: unlinks `state` from the emitter list, drops the transient flag bits and keys its voice off */
-static void pp_s3d_emitter_shutdown(Emitter *state)
-{
-    if (state->next != NULL)
-        state->next->previous = state->previous;
-    if (state->previous != NULL)
-        state->previous->next = state->next;
-    else
-        s3d.emitter_list = state->next;
-    state->flags &= 65535u;
-    if (state->handle != 4294967295u)
-        pp_synthSendKeyOff(state->handle);
-}
-
-static void pp_s3d_start_lists_clear(void)
-{
-    s3d.group_count = 0;
-    s3d.start_queue_count = 0;
-    s3d.running_entry_count = 0;
-}
 
 /* s3dHandle (the fade-in step is a compiled-in float). The five results of s3d_emitter_calc are locals. A call that finds
  * no listener leaves the pans as they were. */

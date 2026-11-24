@@ -6,8 +6,8 @@
  * ROM: 0x8002245C (84 bytes)
  */
 #include "native/types.h"
+#include "musyx.h"
 
-u8 pp_synth_mcmd_age_cnt_speed(VoiceState *state, MacroCommand *command);
 
 /* The age counter is 24.8 fixed point; the speed is its whole part divided by the command's time. */
 u8 pp_synth_mcmd_age_cnt_speed(VoiceState *state, MacroCommand *command)

@@ -9,10 +9,8 @@
  */
 #include "native/types.h"
 #include "musyx_native.h"
-void pp_hwEnableIrq(void);
-void pp_hwDisableIrq(void);
+#include "musyx.h"
 
-s32 pp_dataRemoveSDir(SampleRecord *records);
 
 s32 pp_dataRemoveSDir(SampleRecord *records)
 {

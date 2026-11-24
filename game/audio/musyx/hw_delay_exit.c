@@ -7,9 +7,8 @@
  */
 #include "musyx_hooks.h"
 #include "native/types.h"
-void pp_hw_delay_release(void);
+#include "musyx.h"
 
-void pp_hw_delay_exit(void);
 
 void pp_hw_delay_exit(void)
 {

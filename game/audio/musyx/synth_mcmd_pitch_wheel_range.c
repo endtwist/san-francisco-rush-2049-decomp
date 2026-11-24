@@ -6,8 +6,8 @@
  * ROM: 0x800225DC (32 bytes)
  */
 #include "native/types.h"
+#include "musyx.h"
 
-u8 pp_synth_mcmd_pitch_wheel_range(VoiceState *state, MacroCommand *command);
 
 u8 pp_synth_mcmd_pitch_wheel_range(VoiceState *state, MacroCommand *command)
 {

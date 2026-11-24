@@ -6,8 +6,8 @@
  * ROM: 0x800224B0 (100 bytes)
  */
 #include "native/types.h"
+#include "musyx.h"
 
-u8 pp_synth_mcmd_age_cnt_vel(VoiceState *state, MacroCommand *command);
 
 u8 pp_synth_mcmd_age_cnt_vel(VoiceState *state, MacroCommand *command)
 {

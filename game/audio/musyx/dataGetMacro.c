@@ -11,8 +11,8 @@
 #include "native/types.h"
 #include "musyx_native.h"
 #include "musyx_search.h"
+#include "musyx.h"
 
-u8 *pp_dataGetMacro(u16 key);
 
 u8 *pp_dataGetMacro(u16 key)
 {

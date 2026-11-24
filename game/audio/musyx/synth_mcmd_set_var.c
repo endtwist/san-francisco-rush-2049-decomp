@@ -5,9 +5,8 @@
  * ROM: 0x80023D70 (72 bytes)
  */
 #include "native/types.h"
-void pp_synth_var_set(VoiceState *voice, u8 isController, u8 index, s16 value);
+#include "musyx.h"
 
-u8 pp_synth_mcmd_set_var(VoiceState *state, MacroCommand *command);
 
 u8 pp_synth_mcmd_set_var(VoiceState *state, MacroCommand *command)
 {

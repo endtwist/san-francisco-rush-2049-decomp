@@ -11,8 +11,8 @@
 #include "musyx_os.h"
 #include "musyx_hooks.h"
 #include "native/types.h"
+#include "musyx.h"
 
-void pp_hw_dma_list_start(void);
 
 void pp_hw_dma_list_start(void)
 {

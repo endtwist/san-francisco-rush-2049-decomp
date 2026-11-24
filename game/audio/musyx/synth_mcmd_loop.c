@@ -10,10 +10,8 @@
  * ROM: 0x80021F84 (476 bytes)
  */
 #include "native/types.h"
-u16 pp_sndRand(void);
-u8 pp_hwIsActive(s32 index);
+#include "musyx.h"
 
-u8 pp_synth_mcmd_loop(VoiceState *state, MacroCommand *command);
 
 u8 pp_synth_mcmd_loop(VoiceState *state, MacroCommand *command)
 {

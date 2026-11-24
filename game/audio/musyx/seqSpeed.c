@@ -5,12 +5,10 @@
  * For a crossfade request still waiting (id with bit 31) the value is stored
  * in the request and its speed flag set.
  *
- * Also holds local copies of the helper functions listed below.
- *
- * ROM: 0x80017644 (220 bytes)  seqGetPrivateId
- * ROM: 0x80018F20 (132 bytes)  seqSpeed
+ * ROM: 0x80018F20 (132 bytes)
  */
 #include "native/types.h"
+#include "musyx.h"
 
 /* the context of the running sequence instance with this public id (bit 31 of the id: the instance is still queued), or -1 */
 static s32 seq_find(u32 identifier)
@@ -24,7 +22,6 @@ static s32 seq_find(u32 identifier)
     return -1;
 }
 
-void pp_seqSpeed(u32 identifier, u16 value);
 
 void pp_seqSpeed(u32 identifier, u16 value)
 {

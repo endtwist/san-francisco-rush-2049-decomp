@@ -9,10 +9,8 @@
  * ROM: 0x8001A5D8 (128 bytes)
  */
 #include "native/types.h"
-u16 pp_sndPitchUpOne(u16 value);
-u32 pp_sndGetPitch(u8 note, u32 encoded_value);
+#include "musyx.h"
 
-u32 pp_synth_key_to_pitch(VoiceState *state, u32 key);
 
 u32 pp_synth_key_to_pitch(VoiceState *state, u32 key)
 {

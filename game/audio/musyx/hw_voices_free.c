@@ -7,8 +7,8 @@
  */
 #include "musyx_hooks.h"
 #include "native/types.h"
+#include "musyx.h"
 
-void pp_hw_voices_free(void);
 extern u32 hw_voice_heap_block;   /* hw_voices_alloc.c */
 
 void pp_hw_voices_free(void)

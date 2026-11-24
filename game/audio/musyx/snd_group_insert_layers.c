@@ -9,10 +9,8 @@
  */
 #include "native/types.h"
 #include "musyx_native.h"
-const u8 *pp_snd_pool_find_layer(u16 id, const u8 *resource);
-s32 pp_dataInsertLayer(u16 id, const u8 *payload, u16 parameter);
+#include "musyx.h"
 
-void pp_snd_group_insert_layers(const u8 *ids, const u8 *resources);
 
 void pp_snd_group_insert_layers(const u8 *ids, const u8 *resources)
 {

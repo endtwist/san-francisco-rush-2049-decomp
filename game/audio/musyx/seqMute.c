@@ -6,12 +6,10 @@
  * marker (id with bit 31) they go into the stored request instead and its
  * mute flag is set.
  *
- * Also holds local copies of the helper functions listed below.
- *
- * ROM: 0x80017644 (220 bytes)  seqGetPrivateId
- * ROM: 0x800190AC (152 bytes)  seqMute
+ * ROM: 0x800190AC (152 bytes)
  */
 #include "native/types.h"
+#include "musyx.h"
 
 /* the context of the running sequence instance with this public id (bit 31 of the id: the instance is still queued), or -1 */
 static s32 seq_find(u32 identifier)
@@ -25,7 +23,6 @@ static s32 seq_find(u32 identifier)
     return -1;
 }
 
-void pp_seqMute(u32 identifier, u32 first, u32 second);
 
 void pp_seqMute(u32 identifier, u32 first, u32 second)
 {

@@ -12,10 +12,8 @@
  */
 #include "native/types.h"
 #include "musyx_native.h"
-void pp_hwEnableIrq(void);
-void pp_hwDisableIrq(void);
+#include "musyx.h"
 
-s32 pp_dataInsertKeymap(u16 id, const u8 *payload);
 
 s32 pp_dataInsertKeymap(u16 id, const u8 *payload)
 {

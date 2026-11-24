@@ -14,10 +14,9 @@
 #include "musyx_hooks.h"
 #include "native/types.h"
 #include "native/nat_queues.h"
+#include "musyx.h"
 s32 pp_osAiSetFrequency(u32 frequency);
-void pp_hw_ai_thread(void *argument);
 
-void pp_hw_ai_init(u32 *frequency);
 
 void pp_hw_ai_init(u32 *frequency)
 {

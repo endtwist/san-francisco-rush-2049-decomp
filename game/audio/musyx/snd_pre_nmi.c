@@ -4,7 +4,7 @@
  *
  * ROM: 0x800205E4 (44 bytes)
  */
-void pp_hw_ai_halt(void);
+#include "musyx.h"
 
 void pp_snd_pre_nmi(void)
 {

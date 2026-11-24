@@ -14,12 +14,8 @@
  */
 #include "native/types.h"
 #include "musyx_native.h"
-const u8 *pp_dataGetKeymap(u16 key);
-u32 pp_synth_legato_try(u8 key, u8 channel, u8 set);
-u32 pp_synth_layer_start(u32 packed, u16 allocation, u8 key, u8 volume, u8 panning, u8 channel, u8 set, u16 offset, u16 section, u8 group);
-u32 pp_macStart(u32 packed, u16 allocation, u8 key, u8 volume, u8 panning, u8 channel, u8 set, u16 offset, u16 section, u8 start, u8 group);
+#include "musyx.h"
 
-u32 pp_synthStartSound(u32 packed, u8 key, u8 volume, u8 panning, u8 channel, u8 set, u16 offset, u16 section, u8 group, s16 priorityOffset);
 
 /* synthStartSound. The keymap is resource data (big-endian entries: id, transpose, pan, priority), read through the
  * pointer dataGetKeymap returned. The pan of the entry is taken at `key`, not at `index`, as in the original (they differ

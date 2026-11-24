@@ -9,8 +9,8 @@
  */
 #include "native/types.h"
 #include "musyx_native.h"
+#include "musyx.h"
 
-void pp_hw_voice_reset(u16 index, u16 flags);
 
 void pp_hw_voice_reset(u16 index, u16 flags)
 {

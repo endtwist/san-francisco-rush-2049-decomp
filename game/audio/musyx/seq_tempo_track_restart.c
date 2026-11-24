@@ -12,10 +12,8 @@
  */
 #include "native/types.h"
 #include "musyx_native.h"
-void pp_seq_tick_rate_update(void);
-void pp_synthSetBpm(u32 value, u8 index);
+#include "musyx.h"
 
-void pp_seq_tempo_track_restart(u32 value);
 
 /* the tempo track: {time, value} pairs of big-endian words, the last pair's time 0xFFFFFFFF */
 static void seq_tempo_track_handle(void)
@@ -28,7 +26,7 @@ static void seq_tempo_track_handle(void)
             }
             ctx->rate124 = mxr_be32((const u8 *)ctx->currentF6C + 4);
             pp_synthSetBpm(ctx->rate124, seq.current_index_byte);
-            ctx->currentF6C = (const u8 *)ctx->currentF6C + 8;
+            ctx->currentF6C = (u8 *)ctx->currentF6C + 8;
         }
     }
 }

@@ -6,9 +6,8 @@
  * ROM: 0x80023870 (44 bytes)
  */
 #include "native/types.h"
+#include "musyx.h"
 
-void pp_synth_input_select(VoiceState *state, ControlInput *control, MacroCommand *command, u32 flag);
-u8 pp_synth_mcmd_pitchwheel_select(VoiceState *state, MacroCommand *command);
 
 u8 pp_synth_mcmd_pitchwheel_select(VoiceState *state, MacroCommand *command)
 {

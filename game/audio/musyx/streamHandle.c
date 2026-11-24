@@ -16,9 +16,8 @@
  */
 #include "native/types.h"
 #include "musyx_native.h"
-u32 pp_hwGetPos(s32 index);
+#include "musyx.h"
 
-void pp_streamHandle(void);
 
 void pp_streamHandle(void)
 {

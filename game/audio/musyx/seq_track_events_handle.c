@@ -21,15 +21,8 @@
 #include "native/types.h"
 #include "native/nat_bounds.h"
 #include "musyx_native.h"
-void pp_seq_note_free(SequenceNode *node);
-void pp_seqCrossFade(const SequenceRequest *state, u32 *result, u8 unlocked);
-SequenceNode *pp_seq_note_alloc(void);
-u32 pp_synthStartSound(u32 packed, u8 key, u8 volume, u8 panning, u8 channel, u8 set, u16 offset, u16 section, u8 group, s16 priorityOffset);
-void pp_inpSetMidiCtrl(u8 controller, u8 channel, u8 set, u8 value);
-void pp_seq_channel_ctrl130_set(u8 channel, u8 value);
-void pp_seq_program_change(SequenceContext *context, u8 program, u8 channel);
+#include "musyx.h"
 
-u8 pp_seq_track_events_handle(void);
 
 /* the sequence being played (seq.current_context); the event streams are song data, read big-endian through the pointers of the
  * context */

@@ -13,12 +13,8 @@
  * ROM: 0x8002193C (608 bytes)
  */
 #include "native/types.h"
-u16 pp_sndRand(void);
-void pp_sndConvertTicks(u32 *value, VoiceState *state);
-void pp_sndConvertMs(u32 *time);
-u8 pp_hwIsActive(s32 index);
+#include "musyx.h"
 
-u8 pp_synth_mcmd_wait(VoiceState *state, MacroCommand *command);
 
 /* The wait time (milliseconds or ticks) is converted in place by sndConvertMs / sndConvertTicks. */
 u8 pp_synth_mcmd_wait(VoiceState *state, MacroCommand *command)

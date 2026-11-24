@@ -5,8 +5,8 @@
  * ROM: 0x8001EAA0 (76 bytes)
  */
 #include "native/types.h"
+#include "musyx.h"
 
-VidNode *pp_vid_list_find(u32 key);
 
 /* The used-id list is sorted by key. */
 VidNode *pp_vid_list_find(u32 key)

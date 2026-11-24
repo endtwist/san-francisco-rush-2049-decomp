@@ -13,10 +13,8 @@
  */
 #include "native/types.h"
 #include "native/nat_idx.h"
-void pp_synth_fx_ctrls_copy(VoiceState *destination, VoiceState *source);
-u32 pp_macStart(u32 packed, u16 allocation, u8 key, u8 volume, u8 panning, u8 channel, u8 set, u16 offset, u16 section, u8 start, u8 group);
+#include "musyx.h"
 
-u8 pp_synth_mcmd_play_macro(VoiceState *state, MacroCommand *command);
 
 u8 pp_synth_mcmd_play_macro(VoiceState *state, MacroCommand *command)
 {

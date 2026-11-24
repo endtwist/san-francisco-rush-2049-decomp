@@ -7,9 +7,8 @@
  * ROM: 0x800232A4 (268 bytes)
  */
 #include "native/types.h"
-u32 pp_synth_volume_curve(u32 volume, u16 curve);
+#include "musyx.h"
 
-u8 pp_synth_mcmd_scale_volume(VoiceState *state, MacroCommand *command);
 
 u8 pp_synth_mcmd_scale_volume(VoiceState *state, MacroCommand *command)
 {

@@ -21,19 +21,8 @@
 #include "native/types.h"
 #include "native/nat_bounds.h"
 #include "native/nat_seq.h"
-s32 pp_seqPlaySong(u16 id, u16 program_id, const u8 *stream, const SequenceOptions *options, u8 unlocked);
-s32 pp_sndSeqPlayEx(u16 group, u16 item, const u8 *stream, const SequenceOptions *options);
-void pp_seqSpeed(u32 identifier, u16 value);
-void pp_sndSeqSpeed(u32 identifier, u16 value);
-void pp_seqContinue(u32 identifier);
-void pp_sndSeqContinue(u32 identifier);
-void pp_seqMute(u32 identifier, u32 first, u32 second);
-void pp_sndSeqMute(u32 identifier, u32 first, u32 second);
-void pp_seqVolume(u8 channel, u16 duration, u32 identifier, u8 flags);
-void pp_sndSeqVolume(u8 value, u16 duration, u32 identifier, u8 mode);
-u32 pp_seqGetPrivateId(u32 identifier);
+#include "musyx.h"
 
-void pp_seqCrossFade(const SequenceRequest *state, u32 *result, u8 unlocked);
 
 /* seqCrossFade. `state` is the request record, `result` the caller's word for the id of the sequence that plays afterwards (a
  * context keeps its address while the request waits for the next marker). The options of a song started here are a local record. */

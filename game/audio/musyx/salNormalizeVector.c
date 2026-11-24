@@ -6,8 +6,8 @@
  * ROM: 0x80024C9C (104 bytes)
  */
 #include "native/types.h"
+#include "musyx.h"
 
-f32 pp_salNormalizeVector(f32 *vec);
 
 /* salNormalizeVector: scales a 3-vector to length 1 and returns the old length (a zero vector divides by zero: NaN / inf, as the original) */
 f32 pp_salNormalizeVector(f32 *vec)

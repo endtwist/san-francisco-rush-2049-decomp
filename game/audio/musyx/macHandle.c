@@ -24,71 +24,10 @@
  */
 #include "native/types.h"
 #include "musyx_native.h"
-void pp_hwBreak(s32 index);
-void pp_voiceFree(VoiceState *state);
-void pp_inpSetMidiLastNote(u8 channel, u8 set, u8 value);
-u8 pp_inpGetMidiLastNote(u8 channel, u8 set);
-void pp_inpInit(VoiceState *voice);
-void pp_voiceSetLastStarted(VoiceState *voice);
-u8 pp_hwIsActive(s32 index);
+#include "musyx.h"
 
-void pp_macHandle(VoiceState *v);
 
 /* the command handlers: native functions of their own files, called directly */
-u8 pp_synth_mcmd_add_age_count(VoiceState *state, MacroCommand *command);
-u8 pp_synth_mcmd_add_note(VoiceState *state, MacroCommand *command);
-u8 pp_synth_mcmd_add_priority(VoiceState *state, MacroCommand *command);
-u8 pp_synth_mcmd_age_cnt_speed(VoiceState *state, MacroCommand *command);
-u8 pp_synth_mcmd_age_cnt_vel(VoiceState *state, MacroCommand *command);
-u8 pp_synth_mcmd_doppler_select(VoiceState *state, MacroCommand *command);
-u8 pp_synth_mcmd_end(VoiceState *state, MacroCommand *command);
-u8 pp_synth_mcmd_envelope(VoiceState *state, MacroCommand *command);
-u8 pp_synth_mcmd_fade_in(VoiceState *state, MacroCommand *command);
-u8 pp_synth_mcmd_goto(VoiceState *state, MacroCommand *command);
-u8 pp_synth_mcmd_if_compare(VoiceState *voice, MacroCommand *command, u8 comparison);
-u8 pp_synth_mcmd_key_off(VoiceState *state, MacroCommand *command);
-u8 pp_synth_mcmd_last_note(VoiceState *state, MacroCommand *command);
-u8 pp_synth_mcmd_loop(VoiceState *state, MacroCommand *command);
-u8 pp_synth_mcmd_modwheel_select(VoiceState *state, MacroCommand *command);
-u8 pp_synth_mcmd_pan_select(VoiceState *state, MacroCommand *command);
-u8 pp_synth_mcmd_panning(VoiceState *voice, MacroCommand *command);
-u8 pp_synth_mcmd_pedal_select(VoiceState *state, MacroCommand *command);
-u8 pp_synth_mcmd_piano_pan(VoiceState *state, MacroCommand *command);
-u8 pp_synth_mcmd_pitch_sweep(VoiceState *state, MacroCommand *command, s32 index);
-u8 pp_synth_mcmd_pitch_wheel_range(VoiceState *state, MacroCommand *command);
-u8 pp_synth_mcmd_pitchwheel_select(VoiceState *state, MacroCommand *command);
-u8 pp_synth_mcmd_play_macro(VoiceState *state, MacroCommand *command);
-u8 pp_synth_mcmd_porta_select(VoiceState *state, MacroCommand *command);
-u8 pp_synth_mcmd_portamento(VoiceState *state, MacroCommand *command);
-u8 pp_synth_mcmd_random_note(VoiceState *state, MacroCommand *command);
-u8 pp_synth_mcmd_reverb_select(VoiceState *state, MacroCommand *command);
-u8 pp_synth_mcmd_scale_volume(VoiceState *state, MacroCommand *command);
-u8 pp_synth_mcmd_send_flag(VoiceState *state, MacroCommand *command);
-u8 pp_synth_mcmd_send_keyoff(VoiceState *voice, MacroCommand *command);
-u8 pp_synth_mcmd_set_adsr(VoiceState *state, MacroCommand *command);
-u8 pp_synth_mcmd_set_age_count(VoiceState *state, MacroCommand *command);
-u8 pp_synth_mcmd_set_flag_40000(VoiceState *state, MacroCommand *command);
-u8 pp_synth_mcmd_set_note(VoiceState *state, MacroCommand *command);
-u8 pp_synth_mcmd_set_pitch(VoiceState *state, MacroCommand *command);
-u8 pp_synth_mcmd_set_priority(VoiceState *state, MacroCommand *command);
-u8 pp_synth_mcmd_set_reverb(VoiceState *state, MacroCommand *command);
-u8 pp_synth_mcmd_set_var(VoiceState *state, MacroCommand *command);
-u8 pp_synth_mcmd_setup_lfo(VoiceState *state, MacroCommand *command);
-u8 pp_synth_mcmd_span_select(VoiceState *state, MacroCommand *command);
-u8 pp_synth_mcmd_split_key(VoiceState *state, MacroCommand *command);
-u8 pp_synth_mcmd_split_mod(VoiceState *state, MacroCommand *command);
-u8 pp_synth_mcmd_split_rnd(VoiceState *state, MacroCommand *command);
-u8 pp_synth_mcmd_split_vel(VoiceState *state, MacroCommand *command);
-u8 pp_synth_mcmd_start_sample(VoiceState *state, MacroCommand *command);
-u8 pp_synth_mcmd_stop(VoiceState *state, MacroCommand *command);
-u8 pp_synth_mcmd_stop_sample(VoiceState *state, MacroCommand *command);
-u8 pp_synth_mcmd_trap_event(VoiceState *state, MacroCommand *command);
-u8 pp_synth_mcmd_untrap_event(VoiceState *state, MacroCommand *command);
-u8 pp_synth_mcmd_var_calc(VoiceState *voice, MacroCommand *command, u8 operation);
-u8 pp_synth_mcmd_vibrato(VoiceState *state, MacroCommand *command);
-u8 pp_synth_mcmd_vol_select(VoiceState *state, MacroCommand *command);
-u8 pp_synth_mcmd_wait(VoiceState *state, MacroCommand *command);
-u8 pp_synth_mcmd_wait_ms(VoiceState *state, MacroCommand *command);
 
 static u32 handler(VoiceState *v, u32 op)
 {

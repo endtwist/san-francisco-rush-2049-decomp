@@ -6,10 +6,9 @@
  */
 #include "native/types.h"
 #include "musyx_native.h"
+#include "musyx.h"
 
-void pp_hw_env_release(AudioState *audio);
 
-void pp_hw_voice_quick_release(s32 index, u8 release);
 
 void pp_hw_voice_quick_release(s32 index, u8 release)
 {

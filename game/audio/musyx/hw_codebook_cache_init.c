@@ -13,10 +13,10 @@
 #include "musyx_hooks.h"
 #include "native/types.h"
 #include "musyx_native.h"
+#include "musyx.h"
 
 u32 hw_codebook_nodes_block;                 /* the heap block of the node array (hw_codebook_cache_free frees it) */
 
-void pp_hw_codebook_cache_init(s32 count);
 
 /* the ADPCM codebook cache: `count` nodes chained in index order (free list), each owning 256 bytes of one buffer */
 void pp_hw_codebook_cache_init(s32 count)

@@ -10,10 +10,8 @@
  * ROM: 0x80023BDC (404 bytes)
  */
 #include "native/types.h"
-s16 pp_synth_var_get(VoiceState *voice, u8 isController, u8 index);
-void pp_synth_var_set(VoiceState *voice, u8 isController, u8 index, s16 value);
+#include "musyx.h"
 
-u8 pp_synth_mcmd_var_calc(VoiceState *voice, MacroCommand *command, u8 operation);
 
 u8 pp_synth_mcmd_var_calc(VoiceState *voice, MacroCommand *command, u8 operation)
 {

@@ -11,10 +11,10 @@
 #include <stdlib.h>
 #include "musyx_hooks.h"
 #include "native/types.h"
+#include "musyx.h"
 
 extern u32 hw_dma_block;                    /* hw_dma_init.c */
 
-void pp_hw_dma_exit(void);
 
 void pp_hw_dma_exit(void)
 {

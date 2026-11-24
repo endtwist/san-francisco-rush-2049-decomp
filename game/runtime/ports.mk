@@ -1028,14 +1028,9 @@ PP_PROD_SRCS := \
   audio/musyx/hw_sample_cache_resolve.c \
   audio/musyx/hw_voice_build_sfd.c \
   audio/musyx/hwIRQLeaveCritical.c \
-  audio/musyx/hw_data_init_noop.c \
-  audio/musyx/hwSaveSample.c \
-  audio/musyx/hwRemoveSample.c \
-  audio/musyx/hw_voices_update_done_noop.c \
   audio/musyx/synth_voices_update.c \
   audio/musyx/streamInit.c \
   audio/musyx/s3d_emitter_calc.c \
-  audio/musyx/s3dExit.c \
   audio/musyx/voiceAllocate.c \
   audio/musyx/snd_pre_nmi.c \
   audio/musyx/macHandle.c \

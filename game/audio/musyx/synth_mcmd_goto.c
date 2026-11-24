@@ -9,10 +9,8 @@
  * ROM: 0x80021E74 (148 bytes)
  */
 #include "native/types.h"
-u8 *pp_dataGetMacro(u16 key);
-u8 pp_synth_mcmd_end(VoiceState *state, MacroCommand *command);
+#include "musyx.h"
 
-u8 pp_synth_mcmd_goto(VoiceState *state, MacroCommand *command);
 
 u8 pp_synth_mcmd_goto(VoiceState *state, MacroCommand *command)
 {

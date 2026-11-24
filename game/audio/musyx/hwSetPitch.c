@@ -6,8 +6,8 @@
  */
 #include "native/types.h"
 #include "musyx_native.h"
+#include "musyx.h"
 
-void pp_hwSetPitch(s32 index, u16 rate);
 
 void pp_hwSetPitch(s32 index, u16 rate)
 {

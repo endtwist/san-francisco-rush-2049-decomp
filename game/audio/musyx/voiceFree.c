@@ -11,9 +11,8 @@
  */
 #include "native/types.h"
 #include "musyx_native.h"
-void pp_voiceRemovePriority(VoiceState *state);
+#include "musyx.h"
 
-void pp_voiceFree(VoiceState *state);
 
 /* Returns the voice to the pool: off its priority list, no macro, and (unless already free) appended to the free list. */
 void pp_voiceFree(VoiceState *state)

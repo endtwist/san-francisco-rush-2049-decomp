@@ -7,9 +7,8 @@
  */
 #include "native/types.h"
 #include "native/nat_idx.h"
-void pp_sndConvertMs(u32 *time);
+#include "musyx.h"
 
-u8 pp_synth_mcmd_setup_lfo(VoiceState *state, MacroCommand *command);
 
 /* synth_mcmd_setup_lfo: sets the period (in ms, converted to 24.8 by sndConvertMs) of LFO `index` (0 or 1) of the voice; a running LFO restarts at phase 0 */
 u8 pp_synth_mcmd_setup_lfo(VoiceState *state, MacroCommand *command)

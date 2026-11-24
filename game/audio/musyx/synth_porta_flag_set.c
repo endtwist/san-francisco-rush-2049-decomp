@@ -7,8 +7,8 @@
  */
 #include "native/types.h"
 #include "musyx_native.h"
+#include "musyx.h"
 
-void pp_synth_porta_flag_set(u8 channel, u8 set, u8 value);
 
 /* Set 255 is the table of the 32 external voices; the other sets are 16 channels each. */
 void pp_synth_porta_flag_set(u8 channel, u8 set, u8 value)

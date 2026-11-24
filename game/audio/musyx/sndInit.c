@@ -10,10 +10,8 @@
  * ROM: 0x80010840 (160 bytes)
  */
 #include "native/types.h"
-s32 pp_snd_init_engine(u32 frequency);
-s32 pp_hwInit(u32 *frequency, u16 count, u16 size, u32 flags);
+#include "musyx.h"
 
-s32 pp_sndInit(u32 frequency, u8 voices, u8 setting1, u8 setting2, u16 count, u32 flags);
 
 s32 pp_sndInit(u32 frequency, u8 voices, u8 setting1, u8 setting2, u16 count, u32 flags)
 {

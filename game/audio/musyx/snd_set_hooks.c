@@ -11,8 +11,8 @@
  */
 #include "native/types.h"
 #include "musyx_native.h"
+#include "musyx.h"
 
-void pp_snd_set_hooks(const u8 *callbacks);
 
 void pp_snd_set_hooks(const u8 *callbacks)
 {

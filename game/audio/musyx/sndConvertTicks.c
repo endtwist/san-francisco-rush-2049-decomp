@@ -6,9 +6,8 @@
  * ROM: 0x8001E940 (96 bytes)
  */
 #include "native/types.h"
-u32 pp_synthGetTicksPerSecond(VoiceState *state);
+#include "musyx.h"
 
-void pp_sndConvertTicks(u32 *value, VoiceState *state);
 
 void pp_sndConvertTicks(u32 *value, VoiceState *state)
 {

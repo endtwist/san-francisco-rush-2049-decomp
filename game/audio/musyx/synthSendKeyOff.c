@@ -9,9 +9,8 @@
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"
-s32 pp_vidGetInternalId(u32 key);
+#include "musyx.h"
 
-s32 pp_synthSendKeyOff(u32 key);
 
 s32 pp_synthSendKeyOff(u32 key)
 {

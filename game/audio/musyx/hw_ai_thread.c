@@ -17,8 +17,8 @@
 #include "native/types.h"
 #include "native/nat_queues.h"
 #include "musyx_native.h"
+#include "musyx.h"
 
-void pp_hw_ai_thread(void *argument);
 
 #define AI_BUFFER_BYTES 768        /* one ring buffer: 192 stereo frames of 16-bit samples */
 

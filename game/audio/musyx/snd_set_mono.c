@@ -5,13 +5,10 @@
  *
  * ROM: 0x80020518 (16 bytes)
  */
-#include "state.h"
-
-void pp_snd_set_mono(u8 value);
+#include "native/types.h"
+#include "musyx.h"
 
 void pp_snd_set_mono(u8 value)
 {
-    {
-        ST(g_synth.mono, value);
-    }
+    synth.mono = value;
 }

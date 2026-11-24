@@ -10,8 +10,8 @@
  */
 #include "musyx_hooks.h"
 #include "native/types.h"
+#include "musyx.h"
 
-void pp_hw_frame_callback_install(void);
 
 void pp_hw_frame_callback_install(void)
 {

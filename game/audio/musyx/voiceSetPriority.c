@@ -9,9 +9,8 @@
  */
 #include "native/types.h"
 #include "musyx_native.h"
-void pp_voiceRemovePriority(VoiceState *state);
+#include "musyx.h"
 
-void pp_voiceSetPriority(VoiceState *state, u8 channel);
 
 /* Puts the voice at the head of the list of priority level `channel` (voice_channel_head, voice_priority_links links) and, when the
  * level had no voice, inserts the level into the ascending list of used levels (voice_group_list, voice_level_links). */

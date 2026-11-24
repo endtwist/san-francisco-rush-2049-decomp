@@ -15,14 +15,8 @@
 #include "native/types.h"
 #include "native/nat_bounds.h"
 #include "musyx_native.h"
-void pp_snd_group_insert_macros(const u8 *ids, const u8 *resources);
-void pp_snd_group_insert_curves(const u8 *ids, const u8 *resources);
-void pp_snd_group_insert_keymaps(const u8 *ids, const u8 *resources);
-void pp_snd_group_insert_layers(const u8 *ids, const u8 *resources);
-void pp_snd_group_insert_sdir(const u8 *ids, u32 address, const u8 *records);
-void pp_snd_group_insert_fx(u16 id, const u8 *data);
+#include "musyx.h"
 
-s32 pp_sndPushGroup(const u8 *groups, u16 identifier, u32 address, const u8 *records, const u8 *resources);
 
 /* a resource group: {next offset u32, id u16, type u16, offsets[6] u32 (from the end of the 8-byte head)}, big-endian */
 static const u8 *group_part(const u8 *group, s32 k)

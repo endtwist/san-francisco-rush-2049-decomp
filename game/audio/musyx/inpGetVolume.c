@@ -5,9 +5,8 @@
  * ROM: 0x80021428 (32 bytes)
  */
 #include "native/types.h"
+#include "musyx.h"
 
-u16 pp_synth_input_eval(VoiceState *voice, const ControlInput *input);
-u16 pp_inpGetVolume(VoiceState *voice);
 
 u16 pp_inpGetVolume(VoiceState *voice)
 {

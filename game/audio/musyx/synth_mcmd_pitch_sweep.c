@@ -10,10 +10,8 @@
  */
 #include "native/types.h"
 #include "native/nat_idx.h"
-u32 pp_hwFrq2Pitch(u32 rate);
-u8 pp_synth_mcmd_wait(VoiceState *state, MacroCommand *command);
+#include "musyx.h"
 
-u8 pp_synth_mcmd_pitch_sweep(VoiceState *state, MacroCommand *command, s32 index);
 
 /* synth_mcmd_pitch_sweep: starts sweep `index` (0 or 1) of the voice: offset 0, `number` steps, per-step pitch delta; then waits (the command's first word is cleared first) */
 u8 pp_synth_mcmd_pitch_sweep(VoiceState *state, MacroCommand *command, s32 index)

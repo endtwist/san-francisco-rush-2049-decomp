@@ -11,8 +11,8 @@
 #include "native/types.h"
 #include "musyx_native.h"
 #include "musyx_search.h"
+#include "musyx.h"
 
-const u8 *pp_dataGetLayer(u16 key, u16 *auxiliary);
 
 const u8 *pp_dataGetLayer(u16 key, u16 *auxiliary)
 {

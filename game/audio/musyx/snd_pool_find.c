@@ -9,8 +9,8 @@
  */
 #include "native/types.h"
 #include "musyx_native.h"
+#include "musyx.h"
 
-const u8 *pp_snd_pool_find(u16 id, const u8 *entry);
 
 const u8 *pp_snd_pool_find(u16 id, const u8 *entry)
 {

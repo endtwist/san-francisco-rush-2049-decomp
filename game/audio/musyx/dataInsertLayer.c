@@ -13,10 +13,8 @@
  */
 #include "native/types.h"
 #include "musyx_native.h"
-void pp_hwEnableIrq(void);
-void pp_hwDisableIrq(void);
+#include "musyx.h"
 
-s32 pp_dataInsertLayer(u16 id, const u8 *payload, u16 parameter);
 
 s32 pp_dataInsertLayer(u16 id, const u8 *payload, u16 parameter)
 {

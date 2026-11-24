@@ -11,8 +11,8 @@
  */
 #include "native/types.h"
 #include "musyx_native.h"
+#include "musyx.h"
 
-u16 pp_inpGetMidiCtrl(u8 controller, u8 channel, u8 set);
 
 /* the 134 controller bytes of a channel: set s channel c is channel s * 16 + c of the table, the default set (255) follows the 8 sets */
 static u8 *mx_midi_ctrl(u8 channel, u8 set)

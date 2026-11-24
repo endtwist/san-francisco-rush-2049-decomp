@@ -15,10 +15,10 @@
 #include "musyx_hooks.h"
 #include "native/types.h"
 #include "musyx_native.h"
+#include "musyx.h"
 
 void pp_shim_bzero(u32 p, s32 n);   /* runtime/shims/shims.c */
 
-void pp_hw_voices_alloc(u16 count, u32 frequency);
 
 u32 hw_voice_heap_block;   /* the heap block of the voice records (hw_voices_free frees it) */
 

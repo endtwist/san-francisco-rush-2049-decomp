@@ -9,9 +9,8 @@
  * ROM: 0x80023B50 (140 bytes)
  */
 #include "native/types.h"
-void pp_inpSetExCtrl(const VoiceState *voice, u8 controller, s16 value);
+#include "musyx.h"
 
-void pp_synth_var_set(VoiceState *voice, u8 isController, u8 index, s16 value);
 
 void pp_synth_var_set(VoiceState *voice, u8 isController, u8 index, s16 value)
 {

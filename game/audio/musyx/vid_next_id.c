@@ -5,8 +5,8 @@
  * ROM: 0x8001EAEC (36 bytes)
  */
 #include "native/types.h"
+#include "musyx.h"
 
-u32 pp_vid_next_id(void);
 
 u32 pp_vid_next_id(void)
 {

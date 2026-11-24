@@ -8,9 +8,8 @@
  * ROM: 0x8002321C (136 bytes)
  */
 #include "native/types.h"
-const u8 *pp_dataGetCurve(u16 key);
+#include "musyx.h"
 
-u32 pp_synth_volume_curve(u32 volume, u16 curve);
 
 /* Maps a 16.16 volume through the curve `curve` (128 bytes of a sound group, looked up by dataGetCurve): linear between table[high] and
  * table[high + 1], table[127] from there on. Curve 0 or an unknown curve leaves the volume as it is. */

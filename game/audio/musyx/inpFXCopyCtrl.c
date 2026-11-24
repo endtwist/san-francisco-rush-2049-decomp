@@ -12,8 +12,8 @@
  */
 #include "native/types.h"
 #include "native/nat_idx.h"
+#include "musyx.h"
 
-void pp_inpFXCopyCtrl(u8 controller, VoiceState *destination, VoiceState *source);
 
 /* inpFXCopyCtrl: copies one MIDI controller of the default set (set 255: channels 128 + voice index of midi_ctrl_channels) from the channel of
  * `source` to the channel of `destination`; the controller's pair (+32, or the next byte) goes with it */

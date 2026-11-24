@@ -11,9 +11,8 @@
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"
-u32 pp_hwFrq2Pitch(u32 rate);
+#include "musyx.h"
 
-u32 pp_sndGetPitch(u8 note, u32 encoded_value);
 
 u32 pp_sndGetPitch(u8 note, u32 encoded_value)
 {

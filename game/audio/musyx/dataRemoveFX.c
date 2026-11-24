@@ -9,10 +9,8 @@
  */
 #include "native/types.h"
 #include "musyx_native.h"
-void pp_hwEnableIrq(void);
-void pp_hwDisableIrq(void);
+#include "musyx.h"
 
-s32 pp_dataRemoveFX(u16 id);
 
 s32 pp_dataRemoveFX(u16 id)
 {

@@ -7,8 +7,8 @@
  */
 #include "native/types.h"
 #include "musyx_native.h"
+#include "musyx.h"
 
-void pp_voiceRemovePriority(VoiceState *state);
 
 /* Takes the voice off the list of its priority level (voice_channel_head chain of voice_priority_links links); a level whose list
  * becomes empty leaves the sorted list of used levels (voice_group_list, voice_level_links). */

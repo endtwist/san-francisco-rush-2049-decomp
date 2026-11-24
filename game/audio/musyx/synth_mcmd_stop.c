@@ -3,25 +3,11 @@
  * saved by GOTO (saved08 and saved0C) if the command asks for it and one
  * exists; otherwise ends the voice like END and returns 1.
  *
- * Also holds local copies of the helper functions listed below.
- *
- * ROM: 0x80021BC0 (48 bytes)  synth_mcmd_end
- * ROM: 0x80021BF0 (104 bytes)  synth_mcmd_stop
+ * ROM: 0x80021BF0 (104 bytes)
  */
 #include "native/types.h"
-void pp_vidRemoveVoiceReferences(VoiceState *state);
-void pp_voiceFree(VoiceState *state);
+#include "musyx.h"
 
-static u8 pp_synth_mcmd_end(VoiceState *state, MacroCommand *command);
-u8 pp_synth_mcmd_stop(VoiceState *state, MacroCommand *command);
-
-/* SoundMacro command END: drops the voice's references and frees it */
-static u8 pp_synth_mcmd_end(VoiceState *state, MacroCommand *command)
-{
-    pp_vidRemoveVoiceReferences(state);
-    pp_voiceFree(state);
-    return 1;
-}
 
 /* synth_mcmd_stop: ends the voice, or (with a nonzero second argument byte and a saved position) returns to the saved position */
 u8 pp_synth_mcmd_stop(VoiceState *state, MacroCommand *command)

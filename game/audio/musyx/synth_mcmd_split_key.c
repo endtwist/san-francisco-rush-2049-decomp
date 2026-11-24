@@ -5,9 +5,8 @@
  * ROM: 0x80021C58 (132 bytes)
  */
 #include "native/types.h"
-u8 *pp_dataGetMacro(u16 key);
+#include "musyx.h"
 
-u8 pp_synth_mcmd_split_key(VoiceState *state, MacroCommand *command);
 
 u8 pp_synth_mcmd_split_key(VoiceState *state, MacroCommand *command)
 {

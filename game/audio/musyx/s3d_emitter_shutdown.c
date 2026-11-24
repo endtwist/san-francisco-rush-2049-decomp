@@ -7,9 +7,8 @@
  * ROM: 0x8001D084 (108 bytes)
  */
 #include "native/types.h"
-s32 pp_synthSendKeyOff(u32 key);
+#include "musyx.h"
 
-void pp_s3d_emitter_shutdown(Emitter *state);
 
 /* s3d_emitter_shutdown: unlinks `state` from the emitter list, drops the transient flag bits and keys its voice off */
 void pp_s3d_emitter_shutdown(Emitter *state)

@@ -9,10 +9,8 @@
  * ROM: 0x8001B1D0 (204 bytes)
  */
 #include "native/types.h"
-FxDescriptor *pp_dataGetFX(u16 key);
-u32 pp_synthStartSound(u32 packed, u8 key, u8 volume, u8 panning, u8 channel, u8 set, u16 offset, u16 section, u8 group, s16 priorityOffset);
+#include "musyx.h"
 
-u32 pp_synthFXStart(u16 identifier, u8 first, u8 second);
 
 /* synthFXStart. The effect is a FxDescriptor of the sound data (macro id high half in unk_2, the low and middle bytes in the top
  * two bytes of unk_4, default volume and pan in its low two bytes, flags and group after it), the one dataGetFX returns. */

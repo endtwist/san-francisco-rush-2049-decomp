@@ -8,9 +8,8 @@
  * ROM: 0x8001B154 (124 bytes)
  */
 #include "native/types.h"
-void pp_synth_voices_update(void);
+#include "musyx.h"
 
-void pp_synth_update(void);
 
 void pp_synth_update(void)
 {

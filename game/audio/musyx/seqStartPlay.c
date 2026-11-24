@@ -20,16 +20,8 @@
 #include "native/nat_bounds.h"
 #include "musyx_native.h"
 #include "native/nat_seq.h"
-void pp_seq_program_map_build(u8 *map, const u8 *record);
-void pp_synthVolume(u8 volume, u16 time, u8 vGroup, u8 seqMode, u32 seqId);
-void pp_synthSetMusicVolumeType(u8 channel, u8 value);
-void pp_inpSetMidiCtrl(u8 controller, u8 channel, u8 set, u8 value);
-void pp_seq_program_change(SequenceContext *context, u8 program, u8 channel);
-void pp_inpResetMidiCtrl(u8 channel, u8 set);
-void pp_synthSetBpm(u32 value, u8 index);
-u32 pp_seq_public_id_new(u32 slot);
+#include "musyx.h"
 
-u32 pp_seqStartPlay(const u8 *bank_a, const u8 *bank_b, const u8 *program, const u8 *data, const SequenceOptions *options);
 
 /* seqStartPlay. bank_a / bank_b are the 8-byte bank records of the sound group (identifier bytes at +0, program channel at +4,
  * key at +5), program the 132-byte program record (the 16 channel setups from +4), data the song (big-endian: track offsets at +0, master

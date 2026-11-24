@@ -6,9 +6,8 @@
  */
 #include "native/types.h"
 #include "native/nat.h"
-u8 pp_synth_volume_ramp_start(VoiceState *state, MacroCommand *command, u32 start);
+#include "musyx.h"
 
-u8 pp_synth_mcmd_fade_in(VoiceState *state, MacroCommand *command);
 
 u8 pp_synth_mcmd_fade_in(VoiceState *state, MacroCommand *command)
 {

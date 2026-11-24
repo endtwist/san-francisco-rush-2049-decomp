@@ -11,9 +11,8 @@
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"
-void pp_sndConvertMs(u32 *time);
+#include "musyx.h"
 
-void pp_synthVolume(u8 volume, u16 time, u8 vGroup, u8 seqMode, u32 seqId);
 
 /* start a fade of one channel to `volume` (8.16) over `ticks` (`time` is the step divisor the original used) */
 static void synth_channel_fade(ChannelState *channel, u8 volume, u16 time, u32 ticks)

@@ -5,8 +5,8 @@
  * ROM: 0x8001729C (176 bytes)
  */
 #include "native/types.h"
+#include "musyx.h"
 
-void pp_seq_notes_release(SequenceContext *state);
 
 /* the whole list headed by *list goes in front of the free list */
 static void release_list(SequenceNode **list)

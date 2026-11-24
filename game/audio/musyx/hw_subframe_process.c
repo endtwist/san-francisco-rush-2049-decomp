@@ -11,11 +11,8 @@
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"
-void pp_seqHandle(void);
-void pp_synth_update(void);
-void pp_hw_subframe_build(u32 output, u16 samples);
+#include "musyx.h"
 
-s32 pp_hw_subframe_process(u16 index, u16 count);
 
 /* hw_subframe_process: hw.subframes_left counts the subframes to the next tick of the sequencer and the synth, hw.subframes_per_frame
  * reloads it; the subframe is built into AI ring buffer `index` (ai_buffers[index], an address word of the audio output buffer). */

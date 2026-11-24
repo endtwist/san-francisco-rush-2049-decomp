@@ -9,10 +9,8 @@
  * ROM: 0x800215A8 (180 bytes)
  */
 #include "native/types.h"
-u16 pp_inpGetMidiCtrl(u8 controller, u8 channel, u8 set);
-u8 pp_inpTranslateExCtrl(u8 controller);
+#include "musyx.h"
 
-u16 pp_inpGetExCtrl(const VoiceState *voice, u8 controller);
 
 u16 pp_inpGetExCtrl(const VoiceState *voice, u8 controller)
 {

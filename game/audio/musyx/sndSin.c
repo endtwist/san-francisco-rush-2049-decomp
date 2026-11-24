@@ -8,8 +8,8 @@
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"
+#include "musyx.h"
 
-s16 pp_sndSin(u16 phase);
 
 s16 pp_sndSin(u16 phase)
 {

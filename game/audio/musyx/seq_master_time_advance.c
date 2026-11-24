@@ -9,9 +9,8 @@
  * ROM: 0x80018AEC (80 bytes)
  */
 #include "native/types.h"
-void pp_seq_tick_rate_update(void);
+#include "musyx.h"
 
-void pp_seq_master_time_advance(void);
 
 void pp_seq_master_time_advance(void)
 {

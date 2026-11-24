@@ -10,9 +10,8 @@
  * ROM: 0x80011D74 (492 bytes)
  */
 #include "native/types.h"
-f64 pp_f64_trunc_u32(f64 value);
+#include "musyx.h"
 
-void pp_hw_voice_advance(AudioState *audio, u16 samples);
 
 void pp_hw_voice_advance(AudioState *audio, u16 samples)
 {

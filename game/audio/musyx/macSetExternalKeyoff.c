@@ -10,8 +10,8 @@
  */
 #include "native/types.h"
 #include "musyx_native.h"
+#include "musyx.h"
 
-s32 pp_macSetExternalKeyoff(u32 id);
 
 s32 pp_macSetExternalKeyoff(u32 id)
 {

@@ -12,8 +12,8 @@
  */
 #include "native/types.h"
 #include "native/nat_platform.h"
+#include "musyx.h"
 
-void pp_hw_task_submit(const AudioBlock *commands, u16 count);
 
 void pp_hw_task_submit(const AudioBlock *commands, u16 count)
 {

@@ -13,8 +13,8 @@
  */
 #include "native/types.h"
 #include "native/nat_view.h"
+#include "musyx.h"
 
-void pp_hw_stream_loop_pad(u32 buffer, u32 samples);
 
 void pp_hw_stream_loop_pad(u32 buffer, u32 samples)
 {

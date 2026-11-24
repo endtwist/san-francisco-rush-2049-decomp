@@ -8,8 +8,8 @@
  * ROM: 0x80011A3C (40 bytes)
  */
 #include "native/types.h"
+#include "musyx.h"
 
-void pp_hw_env_release(AudioState *audio);
 
 void pp_hw_env_release(AudioState *audio)
 {

@@ -12,8 +12,8 @@
 #include "native/types.h"
 #include "native/nat_bounds.h"
 #include "musyx_native.h"
+#include "musyx.h"
 
-void pp_seq_program_change(SequenceContext *context, u8 program, u8 channel);
 
 /* The 32-bit word a program entry selects: high halfword, middle byte, low byte of the 8-byte entry (big-endian song data) */
 static u32 program_word(const u8 *bank, u8 program)

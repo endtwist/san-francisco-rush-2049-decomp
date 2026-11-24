@@ -8,10 +8,8 @@
  */
 #include "native/types.h"
 #include "musyx_native.h"
-const u8 *pp_snd_pool_find_curve(u16 id, const u8 *resource);
-s32 pp_dataInsertCurve(u16 id, const u8 *payload);
+#include "musyx.h"
 
-void pp_snd_group_insert_curves(const u8 *ids, const u8 *resources);
 
 void pp_snd_group_insert_curves(const u8 *ids, const u8 *resources)
 {

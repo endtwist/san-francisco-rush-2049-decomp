@@ -14,11 +14,8 @@
 #include "native/nat_bounds.h"
 #include "musyx_native.h"
 #include "native/nat_seq.h"
-void pp_hwDisableIrq(void);
-void pp_hwEnableIrq(void);
-u32 pp_seqStartPlay(const u8 *bank_a, const u8 *bank_b, const u8 *program, const u8 *data, const SequenceOptions *options);
+#include "musyx.h"
 
-s32 pp_seqPlaySong(u16 id, u16 program_id, const u8 *stream, const SequenceOptions *options, u8 unlocked);
 
 /* seqPlaySong. A group of the stack is the resource record sndPushGroup stored (id at +4, type at +6, the offsets of the two
  * banks and of the programs at +0x1C / +0x20 / +0x24, each counted from the end of the 8-byte head), read through the pointer the slot holds.

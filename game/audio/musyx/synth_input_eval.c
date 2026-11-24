@@ -14,9 +14,8 @@
  */
 #include "native/types.h"
 #include "native/nat_idx.h"
-u16 pp_inpGetMidiCtrl(u8 controller, u8 channel, u8 set);
+#include "musyx.h"
 
-u16 pp_synth_input_eval(VoiceState *voice, const ControlInput *input);
 
 /* synth_input_eval: evaluates the sources of `input` in order into one 14-bit value */
 u16 pp_synth_input_eval(VoiceState *voice, const ControlInput *input)

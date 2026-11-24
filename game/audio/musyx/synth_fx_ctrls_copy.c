@@ -6,9 +6,8 @@
  * ROM: 0x8001B744 (124 bytes)
  */
 #include "native/types.h"
-void pp_inpFXCopyCtrl(u8 controller, VoiceState *destination, VoiceState *source);
+#include "musyx.h"
 
-void pp_synth_fx_ctrls_copy(VoiceState *destination, VoiceState *source);
 
 void pp_synth_fx_ctrls_copy(VoiceState *destination, VoiceState *source)
 {

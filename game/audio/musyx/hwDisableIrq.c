@@ -10,8 +10,8 @@
  */
 #include "musyx_os.h"
 #include "native/types.h"
+#include "musyx.h"
 
-void pp_hwDisableIrq(void);
 
 void pp_hwDisableIrq(void)
 {

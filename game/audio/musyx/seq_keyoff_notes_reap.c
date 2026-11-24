@@ -4,32 +4,11 @@
  * Walks the current sequence's key-off list and frees every note whose voice
  * id no longer resolves (pp_sndFXCheck() returns -1).
  *
- * Also holds local copies of the helper functions listed below.
- *
- * ROM: 0x80017470 (96 bytes)  seq_keyoff_note_free
- * ROM: 0x80017540 (104 bytes)  seq_keyoff_notes_reap
+ * ROM: 0x80017540 (104 bytes)
  */
 #include "native/types.h"
-u32 pp_sndFXCheck(u32 value);
+#include "musyx.h"
 
-static void pp_seq_keyoff_note_free(SequenceNode *node);
-void pp_seq_keyoff_notes_reap(void);
-
-/* takes a note off the key-off list of the current context and puts it on the free list */
-static void pp_seq_keyoff_note_free(SequenceNode *node)
-{
-    if (node->next != NULL)
-        node->next->previous = node->previous;
-    if (node->previous != NULL)
-        node->previous->next = node->next;
-    else
-        seq.current_context->note_tail = node->next;
-    node->next = seq_free_notes.note_free_list;
-    if (node->next != NULL)
-        seq_free_notes.note_free_list->previous = node;
-    node->previous = NULL;
-    seq_free_notes.note_free_list = node;
-}
 
 void pp_seq_keyoff_notes_reap(void)
 {

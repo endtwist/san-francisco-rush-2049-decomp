@@ -8,10 +8,10 @@
 #include <stdlib.h>
 #include "musyx_hooks.h"
 #include "native/types.h"
+#include "musyx.h"
 
 extern u32 hw_sample_nodes_block;            /* hw_sample_cache_init.c */
 
-void pp_hw_sample_cache_free(void);
 
 void pp_hw_sample_cache_free(void)
 {

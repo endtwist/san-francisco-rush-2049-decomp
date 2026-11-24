@@ -20,9 +20,8 @@
 #include "native/types.h"
 #include "native/loaders/nl_samplebank.h"
 #include "musyx_native.h"
-void pp_hw_voice_reset(u16 index, u16 flags);
+#include "musyx.h"
 
-void pp_hwInitSamplePlayback(u32 index, const SampleInfo *sample, u8 reset);
 
 void pp_hwInitSamplePlayback(u32 index, const SampleInfo *sample, u8 reset)
 {

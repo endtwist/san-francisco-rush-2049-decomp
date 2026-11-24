@@ -11,8 +11,8 @@
 #include "native/types.h"
 #include "musyx_native.h"
 #include "musyx_search.h"
+#include "musyx.h"
 
-FxDescriptor *pp_dataGetFX(u16 key);
 
 FxDescriptor *pp_dataGetFX(u16 key)
 {

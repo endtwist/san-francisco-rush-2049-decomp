@@ -5,8 +5,8 @@
  * ROM: 0x80022A78 (32 bytes)
  */
 #include "native/types.h"
+#include "musyx.h"
 
-u8 pp_synth_mcmd_key_off(VoiceState *state, MacroCommand *command);
 
 u8 pp_synth_mcmd_key_off(VoiceState *state, MacroCommand *command)
 {

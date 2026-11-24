@@ -15,10 +15,8 @@
 #include "musyx_hooks.h"
 #include "native/types.h"
 #include "musyx_native.h"
-void pp_hw_codebook_cache_init(s32 count);
-void pp_hw_sample_cache_init(u16 count);
+#include "musyx.h"
 
-void pp_hw_dma_init(u16 count, u32 frequency, u8 mode);
 
 OSMesgQueue hw_dma_queue;
 u32 hw_dma_block;                    /* the heap block of the request list (hw_dma_exit frees it) */

@@ -17,10 +17,8 @@
  * ROM: 0x80022874 (460 bytes)
  */
 #include "native/types.h"
-void pp_hwInitSamplePlayback(u32 index, const SampleInfo *sample, u8 reset);
-s32 pp_dataGetSample(u16 identifier, SampleInfo *sample);
+#include "musyx.h"
 
-u8 pp_synth_mcmd_start_sample(VoiceState *state, MacroCommand *command);
 
 u8 pp_synth_mcmd_start_sample(VoiceState *state, MacroCommand *command)
 {

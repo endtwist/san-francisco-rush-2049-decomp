@@ -10,8 +10,8 @@
  * ROM: 0x80019AD4 (272 bytes)
  */
 #include "native/types.h"
+#include "musyx.h"
 
-u32 pp_synth_portamento_apply(VoiceState *state, u32 target);
 
 u32 pp_synth_portamento_apply(VoiceState *state, u32 target)
 {

@@ -6,8 +6,8 @@
  */
 #include "native/types.h"
 #include "musyx_native.h"
+#include "musyx.h"
 
-void pp_hw_voice_hold_clear(s32 index);
 
 void pp_hw_voice_hold_clear(s32 index)
 {

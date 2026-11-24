@@ -12,8 +12,8 @@
 #include "native/types.h"
 #include "musyx_native.h"
 #include "musyx_voice.h"
+#include "musyx.h"
 
-void pp_vidRemoveVoiceReferences(VoiceState *state);
 
 void pp_vidRemoveVoiceReferences(VoiceState *state)
 {

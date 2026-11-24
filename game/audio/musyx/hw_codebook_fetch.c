@@ -14,8 +14,8 @@
  * ROM: 0x80012234 (372 bytes)
  */
 #include "native/types.h"
+#include "musyx.h"
 
-u32 pp_hw_codebook_fetch(u32 id);
 
 u32 pp_hw_codebook_fetch(u32 id)
 {

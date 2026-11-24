@@ -4,32 +4,11 @@
  * When the engine is running, runs s3d_emitter_shutdown() under the engine
  * lock and returns 1; otherwise returns 0.
  *
- * Also holds local copies of the helper functions listed below.
- *
- * ROM: 0x8001D084 (108 bytes)  s3d_emitter_shutdown
- * ROM: 0x8001D4CC (76 bytes)  sndRemoveEmitter
+ * ROM: 0x8001D4CC (76 bytes)
  */
 #include "native/types.h"
-void pp_hwDisableIrq(void);
-void pp_hwEnableIrq(void);
-s32 pp_synthSendKeyOff(u32 key);
+#include "musyx.h"
 
-static void pp_s3d_emitter_shutdown(Emitter *state);
-s32 pp_sndRemoveEmitter(Emitter *state);
-
-/* s3d_emitter_shutdown: unlinks `state` from the emitter list, drops the transient flag bits and keys its voice off */
-static void pp_s3d_emitter_shutdown(Emitter *state)
-{
-    if (state->next != NULL)
-        state->next->previous = state->previous;
-    if (state->previous != NULL)
-        state->previous->next = state->next;
-    else
-        s3d.emitter_list = state->next;
-    state->flags &= 65535u;
-    if (state->handle != 4294967295u)
-        pp_synthSendKeyOff(state->handle);
-}
 
 /* sndRemoveEmitter: shuts the emitter down under the engine's interrupt lock; 0 when the engine is not running */
 s32 pp_sndRemoveEmitter(Emitter *state)

@@ -8,8 +8,8 @@
  * ROM: 0x80011A10 (44 bytes)
  */
 #include "native/types.h"
+#include "musyx.h"
 
-void pp_hw_env_attack(AudioState *audio);
 
 void pp_hw_env_attack(AudioState *audio)
 {

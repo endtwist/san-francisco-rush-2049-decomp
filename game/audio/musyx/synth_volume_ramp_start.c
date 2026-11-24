@@ -11,12 +11,8 @@
  * ROM: 0x800233B0 (368 bytes)
  */
 #include "native/types.h"
-void pp_sndConvertTicks(u32 *value, VoiceState *state);
-u32 pp_sndConvert2Ms(u32 time);
-u32 pp_synth_volume_curve(u32 volume, u16 curve);
-void pp_sndConvertMs(u32 *time);
+#include "musyx.h"
 
-u8 pp_synth_volume_ramp_start(VoiceState *state, MacroCommand *command, u32 start);
 
 /* Starts a ramp of the voice volume from `start` to the command's target (scaled by the voice volume, through the volume curve) over the
  * command's time (ms or ticks, converted in place by the callee) */

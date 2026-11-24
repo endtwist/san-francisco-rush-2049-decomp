@@ -7,8 +7,8 @@
  */
 #include "native/types.h"
 #include "musyx_native.h"
+#include "musyx.h"
 
-void pp_inpSetMidiLastNote(u8 channel, u8 set, u8 value);
 
 /* the last note of a channel: set s channel c is byte s * 16 + c of the table, the default set (255) follows the 8 sets */
 static u8 *mx_midi_last_note(u8 channel, u8 set)

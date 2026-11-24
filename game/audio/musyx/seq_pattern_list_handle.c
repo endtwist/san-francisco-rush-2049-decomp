@@ -17,11 +17,8 @@
  */
 #include "native/types.h"
 #include "musyx_native.h"
-void pp_seq_program_change(SequenceContext *context, u8 program, u8 channel);
-void pp_seq_channel_volume_set(u8 channel, u8 value);
-void pp_seq_tempo_track_restart(u32 value);
+#include "musyx.h"
 
-u8 pp_seq_pattern_list_handle(void);
 
 /* the song data is big-endian bytes: an event of the list is {time u32, program u8, controller u8, pad 2, code u16, value 2 bytes} */
 static const u8 *song_at(const u8 *base, u32 offset) { return base + offset; }
@@ -52,7 +49,7 @@ u8 pp_seq_pattern_list_handle(void)
                     ended = 1;
                     break;
                 }
-                context->list_cursor[i] = (const u8 *)context->list_start[i] + (u32)(s32)mxr_be16(event + 10) * 12u;
+                context->list_cursor[i] = (u8 *)context->list_start[i] + (u32)(s32)mxr_be16(event + 10) * 12u;
                 context->list_time[i] = mxr_be32(sequence + 20);
                 context->list_fraction[i] = 0;
                 if (first_loop) {
@@ -67,7 +64,7 @@ u8 pp_seq_pattern_list_handle(void)
                 u32 optional;
                 context->track_whole[i] = 0;
                 context->track_fraction[i] = 0;
-                context->track_events[i] = pattern + 12;
+                context->track_events[i] = (void *)(pattern + 12);
                 context->track_event_time[i] = 0;
                 optional = mxr_be32(pattern + 4);
                 context->track_pitch_stream[i] = optional ? (void *)song_at(sequence, optional) : NULL;
@@ -85,7 +82,7 @@ u8 pp_seq_pattern_list_handle(void)
                     pp_seq_program_change(context, event[4], context->track_channel[i]);
                 if (event[5] != 255)
                     pp_seq_channel_volume_set(event[5], context->track_channel[i]);
-                context->list_cursor[i] = (const u8 *)context->list_cursor[i] + 12;
+                context->list_cursor[i] = (u8 *)context->list_cursor[i] + 12;
                 break;
             }
             }

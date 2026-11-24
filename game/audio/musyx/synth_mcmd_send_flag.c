@@ -6,8 +6,8 @@
  */
 #include "native/types.h"
 #include "native/nat_idx.h"
+#include "musyx.h"
 
-u8 pp_synth_mcmd_send_flag(VoiceState *state, MacroCommand *command);
 
 u8 pp_synth_mcmd_send_flag(VoiceState *state, MacroCommand *command)
 {

@@ -8,10 +8,8 @@
  * ROM: 0x800202C4 (172 bytes)
  */
 #include "native/types.h"
-s32 pp_hwGlobalActivity(void);
-u8 pp_hwIsActive(s32 index);
+#include "musyx.h"
 
-u8 pp_sndIsIdle(void);
 
 u8 pp_sndIsIdle(void)
 {

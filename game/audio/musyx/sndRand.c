@@ -7,8 +7,8 @@
  * ROM: 0x8001E790 (44 bytes)
  */
 #include "native/types.h"
+#include "musyx.h"
 
-u16 pp_sndRand(void);
 
 u16 pp_sndRand(void)
 {

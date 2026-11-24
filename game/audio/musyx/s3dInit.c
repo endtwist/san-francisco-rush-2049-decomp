@@ -5,8 +5,8 @@
  * ROM: 0x8001E0C0 (20 bytes)
  */
 #include "native/types.h"
+#include "musyx.h"
 
-void pp_s3dInit(void);
 
 void pp_s3dInit(void)
 {

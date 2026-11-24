@@ -9,10 +9,8 @@
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"
-s32 pp_vidGetInternalId(u32 key);
-void pp_inpSetMidiCtrl(u8 controller, u8 channel, u8 set, u8 value);
+#include "musyx.h"
 
-s32 pp_synth_fx_set_doppler(u32 identifier, u16 value);
 
 s32 pp_synth_fx_set_doppler(u32 identifier, u16 value)
 {

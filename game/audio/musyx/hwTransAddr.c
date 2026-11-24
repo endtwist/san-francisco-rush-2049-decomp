@@ -9,8 +9,8 @@
  */
 #include "musyx_hooks.h"
 #include "native/types.h"
+#include "musyx.h"
 
-u32 pp_hwTransAddr(u32 address);
 
 u32 pp_hwTransAddr(u32 address)
 {

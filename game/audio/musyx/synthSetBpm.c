@@ -8,8 +8,8 @@
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"
+#include "musyx.h"
 
-void pp_synthSetBpm(u32 value, u8 index);
 
 void pp_synthSetBpm(u32 value, u8 index)
 {

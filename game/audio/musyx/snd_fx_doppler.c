@@ -6,11 +6,8 @@
  * ROM: 0x8001FFA0 (84 bytes)
  */
 #include "native/types.h"
-void pp_hwDisableIrq(void);
-void pp_hwEnableIrq(void);
-s32 pp_synth_fx_set_doppler(u32 identifier, u16 value);
+#include "musyx.h"
 
-s32 pp_snd_fx_doppler(u32 identifier, u16 value);
 
 s32 pp_snd_fx_doppler(u32 identifier, u16 value)
 {

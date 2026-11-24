@@ -11,8 +11,8 @@
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"
+#include "musyx.h"
 
-s32 pp_s3d_starting_emitter_add(Emitter *object, f32 distance, f32 first, f32 second, f32 third, f32 fourth);
 
 /* s3d_starting_emitter_add: queues `object` in its group's start list (the node goes after the entries whose distance value
  * is not smaller); 0 when the group table or the node pool is full. */

@@ -6,8 +6,8 @@
  * ROM: 0x8001D928 (28 bytes)
  */
 #include "native/types.h"
+#include "musyx.h"
 
-void pp_s3d_start_lists_clear(void);
 
 void pp_s3d_start_lists_clear(void)
 {

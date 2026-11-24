@@ -13,10 +13,10 @@
 #include "musyx_hooks.h"
 #include "native/types.h"
 #include "musyx_native.h"
+#include "musyx.h"
 
 u32 hw_sample_nodes_block;                   /* the heap block of the node array (hw_sample_cache_free frees it) */
 
-void pp_hw_sample_cache_init(u16 count);
 
 /* the sample cache: `count` nodes chained in index order (free list), each owning 1536 bytes of one buffer */
 void pp_hw_sample_cache_init(u16 count)

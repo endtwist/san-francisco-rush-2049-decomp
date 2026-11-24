@@ -11,8 +11,8 @@
 #include "native/types.h"
 #include "native/nat_idx.h"
 #include "musyx_native.h"
+#include "musyx.h"
 
-void pp_hw_frame_begin(void);
 
 /* Starts a frame of the audio command buffers: the buffer of the current index becomes the current one, its used-block counter (a halfword
  * of the hw block, reached through the address word sfd_used_ptr) and its command count are cleared, and the command cursor points 16

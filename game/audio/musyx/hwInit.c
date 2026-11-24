@@ -11,12 +11,8 @@
  * ROM: 0x800143C0 (116 bytes)
  */
 #include "native/types.h"
-void pp_hw_lock_init(void);
-void pp_hw_ai_init(u32 *frequency);
-void pp_hw_init_common(const u32 *frequency, u16 count, u16 size, u8 mode);
-u8 pp_hw_flags_to_mode(u32 flags);
+#include "musyx.h"
 
-s32 pp_hwInit(u32 *frequency, u16 count, u16 size, u32 flags);
 
 /* `frequency` is the word the caller keeps the rate in: hw_ai_init rewrites it to the rate the AI really runs at */
 s32 pp_hwInit(u32 *frequency, u16 count, u16 size, u32 flags)

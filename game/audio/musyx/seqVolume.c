@@ -7,13 +7,10 @@
  * the mode decides what is stored in the request: 0 the value, 1 cancels it,
  * 2 the value plus a flag, 3 the value plus another flag.
  *
- * Also holds local copies of the helper functions listed below.
- *
- * ROM: 0x80017644 (220 bytes)  seqGetPrivateId
- * ROM: 0x80019194 (476 bytes)  seqVolume
+ * ROM: 0x80019194 (476 bytes)
  */
 #include "native/types.h"
-void pp_synthVolume(u8 volume, u16 time, u8 vGroup, u8 seqMode, u32 seqId);
+#include "musyx.h"
 
 /* the context of the running sequence instance with this public id (bit 31 of the id: the instance is still queued), or -1 */
 static s32 seq_find(u32 identifier)
@@ -27,7 +24,6 @@ static s32 seq_find(u32 identifier)
     return -1;
 }
 
-void pp_seqVolume(u8 channel, u16 duration, u32 identifier, u8 flags);
 
 void pp_seqVolume(u8 channel, u16 duration, u32 identifier, u8 flags)
 {

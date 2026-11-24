@@ -10,10 +10,8 @@
  */
 #include "native/types.h"
 #include "musyx_native.h"
-void pp_hwEnableIrq(void);
-void pp_hwDisableIrq(void);
+#include "musyx.h"
 
-s32 pp_dataInsertFX(u16 id, FxDescriptor *descriptors, u16 count);
 
 s32 pp_dataInsertFX(u16 id, FxDescriptor *descriptors, u16 count)
 {

@@ -6,8 +6,8 @@
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"
+#include "musyx.h"
 
-void pp_synthSetMusicVolumeType(u8 channel, u8 value);
 
 void pp_synthSetMusicVolumeType(u8 channel, u8 value)
 {

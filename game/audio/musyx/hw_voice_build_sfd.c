@@ -31,13 +31,8 @@
 #include "native/types.h"
 #include "native/nat_bounds.h"
 #include "musyx_native.h"
+#include "musyx.h"
 
-void pp_hw_voice_build_sfd(AudioState *voice, u32 unused, u32 bit_index);
-void pp_hw_sample_cache_resolve(AudioPieces *out, u32 a1, u32 a2, u32 tag);
-u32 pp_hw_codebook_fetch(u32 id);
-void pp_hw_env_update(AudioState *audio, u16 samples, u8 *active);
-void pp_hw_voice_advance(AudioState *audio, u16 samples);
-f64 pp_f64_trunc_u32(f64 value);
 u32 pp_dcache_create_dirty_range(u32 a0, u32 a1);
 
 #define USED (*hw.sfd_used_ptr)

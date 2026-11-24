@@ -9,8 +9,8 @@
  * ROM: 0x80014374 (76 bytes)
  */
 #include "pp_rt.h"
+#include "musyx.h"
 
-u8 pp_hw_flags_to_mode(u32 flags);
 
 u8 pp_hw_flags_to_mode(u32 flags)
 {

@@ -9,8 +9,8 @@
  */
 #include "native/types.h"
 #include "musyx_search.h"
+#include "musyx.h"
 
-const u8 *pp_dataGetCurve(u16 key);
 
 const u8 *pp_dataGetCurve(u16 key)
 {

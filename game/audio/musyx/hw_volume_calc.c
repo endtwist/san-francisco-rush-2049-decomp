@@ -13,8 +13,8 @@
  * ROM: 0x8001E0E0 (864 bytes)
  */
 #include "native/types.h"
+#include "musyx.h"
 
-void pp_hw_volume_calc(u16 *left, u16 *right, u32 volume, u32 pan, u32 span, u16 *span_output, u32 aux, u16 *aux_output);
 
 /* linear interpolation between two entries of a float table */
 static f32 mx_interp(const f32 *table, u32 index, f32 fraction)

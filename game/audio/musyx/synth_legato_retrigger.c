@@ -14,13 +14,8 @@
  */
 #include "native/types.h"
 #include "musyx_native.h"
-void pp_vidRemoveVoiceReferences(VoiceState *state);
-u32 pp_vidMakeNew(VoiceState *state);
-void pp_voiceSetLastStarted(VoiceState *voice);
-u8 pp_hwIsActive(s32 index);
-void pp_inpSetMidiLastNote(u8 channel, u8 set, u8 value);
+#include "musyx.h"
 
-u32 pp_synth_legato_retrigger(u8 key, u8 channel, u8 set);
 
 u32 pp_synth_legato_retrigger(u8 key, u8 channel, u8 set)
 {

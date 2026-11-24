@@ -12,8 +12,8 @@
  */
 #include "musyx_hooks.h"
 #include "native/types.h"
+#include "musyx.h"
 
-void pp_hw_delay_alloc(u32 rate, u16 duration);
 
 void pp_hw_delay_alloc(u32 rate, u16 duration)
 {

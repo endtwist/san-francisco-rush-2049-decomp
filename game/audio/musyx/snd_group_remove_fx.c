@@ -5,9 +5,8 @@
  * ROM: 0x80015348 (36 bytes)
  */
 #include "native/types.h"
-s32 pp_dataRemoveFX(u16 id);
+#include "musyx.h"
 
-void pp_snd_group_remove_fx(u16 id);
 
 void pp_snd_group_remove_fx(u16 id)
 {

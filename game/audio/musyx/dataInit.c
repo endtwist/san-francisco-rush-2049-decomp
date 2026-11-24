@@ -3,16 +3,14 @@
  * registries.
  *
  * Zeroes the entry counts of all six registries, clears the 512-entry macro
- * range index (macro_ranges), then calls pp_hw_data_init_noop() (an empty
- * hardware hook).
+ * range index (macro_ranges).
  *
  * ROM: 0x80017108 (184 bytes)
  */
 #include "native/types.h"
 #include "musyx_native.h"
-void pp_hw_data_init_noop(void);
+#include "musyx.h"
 
-void pp_dataInit(void);
 
 void pp_dataInit(void)
 {
@@ -27,5 +25,4 @@ void pp_dataInit(void)
         macro_ranges[i].count = 0;
         macro_ranges[i].first = 0;
     }
-    pp_hw_data_init_noop();
 }

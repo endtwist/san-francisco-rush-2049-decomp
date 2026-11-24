@@ -6,15 +6,12 @@
  * (a crossfade request still waiting for its sync marker) the pause bit of
  * the stored request is cleared instead. Unknown ids are ignored.
  *
- * Also holds local copies of the helper functions listed below.
- *
- * ROM: 0x80017644 (220 bytes)  seqGetPrivateId
- * ROM: 0x80018FEC (128 bytes)  seqContinue
+ * ROM: 0x80018FEC (128 bytes)
  */
 #include "native/types.h"
 #include "musyx_native.h"
+#include "musyx.h"
 
-void pp_seqContinue(u32 identifier);
 
 void pp_seqContinue(u32 identifier)
 {

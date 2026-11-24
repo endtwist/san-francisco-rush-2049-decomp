@@ -6,8 +6,8 @@
  */
 #include "native/types.h"
 #include "musyx_native.h"
+#include "musyx.h"
 
-void pp_voiceSetLastStarted(VoiceState *voice);
 
 void pp_voiceSetLastStarted(VoiceState *voice)
 {

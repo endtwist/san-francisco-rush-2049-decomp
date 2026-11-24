@@ -24,10 +24,9 @@
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"
+#include "musyx.h"
 
 
-void pp_hw_sample_cache_resolve(AudioPieces *out, u32 a1, u32 a2, u32 tag);
-SampleCacheLine *pp_hw_sample_cache_take_line(u32 tag);
 
 /* One PI request: the data-cache hint counter advances, then the request {length, source, destination} goes to pi_requests[pi_request_count], count++. */
 static void dma_request(u32 length, u32 source, u32 destination)

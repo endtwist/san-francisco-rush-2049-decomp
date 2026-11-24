@@ -12,8 +12,8 @@
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"
+#include "musyx.h"
 
-void pp_s3d_running_emitter_add(Emitter *object, f32 distance);
 
 /* s3d_running_emitter_add: puts a node for `object` into its group's running list, ascending by distance. A full group
  * table (32) with no group for the object overran into the counters after it in the original: here that is a fault. */

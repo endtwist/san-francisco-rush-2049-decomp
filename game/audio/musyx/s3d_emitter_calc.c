@@ -21,10 +21,8 @@
  */
 #include "native/types.h"
 #include "native/nat_s3d.h"
+#include "musyx.h"
 
-void pp_s3d_emitter_calc(const Emitter *e, f32 *vol, f32 *dop, f32 *px, f32 *py, f32 *pz);
-void pp_salApplyMatrix(const f32 *mat, const f32 *in, f32 *out);
-f32 pp_salNormalizeVector(f32 *vec);
 
 /* s3d_emitter_calc: volume, doppler and pan of emitter `e` over all listeners. `pz` is the mean front/back share, `px` / `py`
  * the means of the normalised side and up components; they stay as they were when there is no listener. */

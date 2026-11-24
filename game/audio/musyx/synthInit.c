@@ -11,12 +11,8 @@
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"
-void pp_synthSetBpm(u32 value, u8 index);
-void pp_vidInit(void);
-void pp_voiceInit(void);
-void pp_voiceInitLastStarted(void);
+#include "musyx.h"
 
-void pp_synthInit(u32 configuration);
 
 void pp_synthInit(u32 configuration)
 {

@@ -7,11 +7,8 @@
  * ROM: 0x8001FE58 (76 bytes)
  */
 #include "native/types.h"
-void pp_hwDisableIrq(void);
-void pp_hwEnableIrq(void);
-s32 pp_synthSendKeyOff(u32 key);
+#include "musyx.h"
 
-s32 pp_sndFXKeyOff(u32 identifier);
 
 s32 pp_sndFXKeyOff(u32 identifier)
 {

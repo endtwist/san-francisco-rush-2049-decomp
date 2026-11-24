@@ -7,10 +7,8 @@
  * ROM: 0x80014550 (68 bytes)
  */
 #include "native/types.h"
-void pp_hwDisableIrq(void);
-void pp_hwIRQEnterCritical(void);
+#include "musyx.h"
 
-void pp_hw_lock_init(void);
 
 OSMesgQueue hw_lock_queue;
 static OSMesg hw_lock_token[1];

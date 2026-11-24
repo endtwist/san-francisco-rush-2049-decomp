@@ -6,9 +6,8 @@
  * ROM: 0x80022514 (108 bytes)
  */
 #include "native/types.h"
-void pp_voiceSetPriority(VoiceState *state, u8 channel);
+#include "musyx.h"
 
-u8 pp_synth_mcmd_add_priority(VoiceState *state, MacroCommand *command);
 
 u8 pp_synth_mcmd_add_priority(VoiceState *state, MacroCommand *command)
 {

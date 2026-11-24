@@ -20,8 +20,8 @@
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"
+#include "musyx.h"
 
-s32 pp_voiceAllocate(u32 a0, u32 a1, u32 a2, u32 a3);
 
 /* the voice at index `v` (an index of the 32-voice table; a bad index is a fault, not a read of the next global) */
 #define VOICE(v) (&NAT_AT(synth_voice_table, (v)))

@@ -9,8 +9,8 @@
  * ROM: 0x80017470 (96 bytes)
  */
 #include "native/types.h"
+#include "musyx.h"
 
-void pp_seq_keyoff_note_free(SequenceNode *node);
 
 /* seq_keyoff_note_free: a note of the key-off list goes back to the free list */
 void pp_seq_keyoff_note_free(SequenceNode *node)

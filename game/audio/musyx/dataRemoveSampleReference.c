@@ -2,8 +2,7 @@
  * dataRemoveSampleReference — MusyX: drops a reference on a sample.
  *
  * Looks for `id` in every registered sample directory and decrements its
- * reference count; at 0 it calls hwRemoveSample() with the sample's
- * descriptor and offset. If no sample in that directory is referenced any
+ * reference count. If no sample in that directory is referenced any
  * more, the directory itself is removed with pp_dataRemoveSDir(). Returns 1 if
  * the id was found, 0 otherwise.
  *
@@ -11,11 +10,9 @@
  */
 #include "native/types.h"
 #include "musyx_native.h"
+#include "musyx.h"
 
-void pp_hwRemoveSample(const void *descriptor, const void *data);
-s32 pp_dataRemoveSDir(SampleRecord *records);
 
-s32 pp_dataRemoveSampleReference(u16 id);
 
 s32 pp_dataRemoveSampleReference(u16 id)
 {
@@ -31,9 +28,6 @@ s32 pp_dataRemoveSampleReference(u16 id)
             if (resource->identifier == id) {
                 found = 1;
                 resource->references = (u16)(resource->references - 1);
-                if (resource->references == 0) {
-                    pp_hwRemoveSample(&resource->frequency, NULL);   /* the hardware layer keeps no sample state: the call has no effect */
-                }
             }
             if (resource->references != 0) {
                 used = 1;

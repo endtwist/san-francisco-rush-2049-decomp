@@ -9,8 +9,8 @@
  */
 #include "native/types.h"
 #include "musyx_native.h"
+#include "musyx.h"
 
-void pp_vidInit(void);
 
 /* No ids used; the 32 id nodes chained into the free list. */
 void pp_vidInit(void)

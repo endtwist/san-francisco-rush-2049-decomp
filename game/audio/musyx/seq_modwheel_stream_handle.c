@@ -12,9 +12,8 @@
  */
 #include "native/types.h"
 #include "musyx_native.h"
-void pp_inpSetMidiCtrl(u8 controller, u8 channel, u8 set, u8 value);
+#include "musyx.h"
 
-void pp_seq_modwheel_stream_handle(void);
 
 void pp_seq_modwheel_stream_handle(void)
 {
@@ -46,7 +45,7 @@ void pp_seq_modwheel_stream_handle(void)
                     deadline = context->track_mod_time[i] + (u32)increment;
                     if (now >= deadline) {
                         s16 change;
-                        context->track_mod_stream[i] = (const u8 *)context->track_mod_stream[i] + width;
+                        context->track_mod_stream[i] = (u8 *)context->track_mod_stream[i] + width;
                         context->track_mod_time[i] = deadline;
                         stream = (const u8 *)context->track_mod_stream[i];
                         first = stream[0];
@@ -54,10 +53,10 @@ void pp_seq_modwheel_stream_handle(void)
                         if (first & 128) {
                             change = (s16)(u16)((((u32)first << 8) | second) << 1);
                             change = (s16)(change >> 1);
-                            context->track_mod_stream[i] = (const u8 *)context->track_mod_stream[i] + 2;
+                            context->track_mod_stream[i] = (u8 *)context->track_mod_stream[i] + 2;
                         } else {
                             change = (s8)first;
-                            context->track_mod_stream[i] = (const u8 *)context->track_mod_stream[i] + 1;
+                            context->track_mod_stream[i] = (u8 *)context->track_mod_stream[i] + 1;
                         }
                         context->track_mod_value[i] = (u16)(context->track_mod_value[i] + change);
                         pp_inpSetMidiCtrl(1, context->track_channel[i], (u8)seq.current_index, (u8)(context->track_mod_value[i] >> 7));

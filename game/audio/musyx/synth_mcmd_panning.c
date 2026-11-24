@@ -9,9 +9,8 @@
  * ROM: 0x800230B0 (224 bytes)
  */
 #include "native/types.h"
-void pp_sndConvertMs(u32 *time);
+#include "musyx.h"
 
-u8 pp_synth_mcmd_panning(VoiceState *voice, MacroCommand *command);
 
 u8 pp_synth_mcmd_panning(VoiceState *voice, MacroCommand *command)
 {

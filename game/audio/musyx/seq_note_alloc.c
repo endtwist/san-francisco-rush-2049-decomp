@@ -6,8 +6,8 @@
  * ROM: 0x800173B4 (92 bytes)
  */
 #include "native/types.h"
+#include "musyx.h"
 
-SequenceNode *pp_seq_note_alloc(void);
 
 /* seq_note_alloc: takes a node off the free list and puts it at the head of the current context's active notes (NULL when none is free) */
 SequenceNode *pp_seq_note_alloc(void)

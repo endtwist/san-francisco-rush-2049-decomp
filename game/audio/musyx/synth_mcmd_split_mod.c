@@ -6,10 +6,8 @@
  * ROM: 0x80021D5C (156 bytes)
  */
 #include "native/types.h"
-u8 *pp_dataGetMacro(u16 key);
-u16 pp_inpGetModulation(VoiceState *voice);
+#include "musyx.h"
 
-u8 pp_synth_mcmd_split_mod(VoiceState *state, MacroCommand *command);
 
 u8 pp_synth_mcmd_split_mod(VoiceState *state, MacroCommand *command)
 {

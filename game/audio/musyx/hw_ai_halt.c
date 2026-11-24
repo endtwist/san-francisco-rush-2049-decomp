@@ -5,8 +5,8 @@
  * ROM: 0x80014D1C (20 bytes)
  */
 #include "native/types.h"
+#include "musyx.h"
 
-void pp_hw_ai_halt(void);
 
 void pp_hw_ai_halt(void)
 {

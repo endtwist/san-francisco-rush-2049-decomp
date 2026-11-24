@@ -5,8 +5,8 @@
  * ROM: 0x800175A8 (12 bytes)
  */
 #include "native/types.h"
+#include "musyx.h"
 
-void pp_seq_id_counter_reset(void);
 
 void pp_seq_id_counter_reset(void)
 {

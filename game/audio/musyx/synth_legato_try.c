@@ -6,10 +6,8 @@
  * ROM: 0x80019ED0 (120 bytes)
  */
 #include "native/types.h"
-u32 pp_synth_legato_retrigger(u8 key, u8 channel, u8 set);
-u8 pp_synth_porta_flag_get(u8 channel, u8 set);
+#include "musyx.h"
 
-u32 pp_synth_legato_try(u8 key, u8 channel, u8 set);
 
 u32 pp_synth_legato_try(u8 key, u8 channel, u8 set)
 {

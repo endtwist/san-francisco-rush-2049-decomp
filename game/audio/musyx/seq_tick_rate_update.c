@@ -10,8 +10,8 @@
  * ROM: 0x8001897C (180 bytes)
  */
 #include "native/types.h"
+#include "musyx.h"
 
-void pp_seq_tick_rate_update(void);
 
 void pp_seq_tick_rate_update(void)
 {

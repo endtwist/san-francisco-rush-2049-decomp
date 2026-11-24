@@ -6,9 +6,8 @@
  * ROM: 0x800177EC (56 bytes)
  */
 #include "native/types.h"
-void pp_inpSetMidiCtrl(u8 controller, u8 channel, u8 set, u8 value);
+#include "musyx.h"
 
-void pp_seq_channel_ctrl130_set(u8 channel, u8 value);
 
 void pp_seq_channel_ctrl130_set(u8 channel, u8 value)
 {

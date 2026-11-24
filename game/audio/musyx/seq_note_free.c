@@ -5,8 +5,8 @@
  * ROM: 0x80017410 (96 bytes)
  */
 #include "native/types.h"
+#include "musyx.h"
 
-void pp_seq_note_free(SequenceNode *node);
 
 /* seq_note_free: an active note goes back to the free list */
 void pp_seq_note_free(SequenceNode *node)

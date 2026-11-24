@@ -5,8 +5,8 @@
  * ROM: 0x8001E440 (204 bytes)
  */
 #include "native/types.h"
+#include "musyx.h"
 
-u16 pp_sndPitchUpOne(u16 value);
 
 u16 pp_sndPitchUpOne(u16 value)
 {

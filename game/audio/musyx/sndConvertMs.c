@@ -5,8 +5,8 @@
  * ROM: 0x8001E930 (16 bytes)
  */
 #include "native/types.h"
+#include "musyx.h"
 
-void pp_sndConvertMs(u32 *time);
 
 void pp_sndConvertMs(u32 *time)
 {

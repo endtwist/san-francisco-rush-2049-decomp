@@ -6,9 +6,8 @@
  */
 #include "native/types.h"
 #include "musyx_native.h"
-const u8 *pp_snd_pool_find(u16 id, const u8 *entry);
+#include "musyx.h"
 
-const u8 *pp_snd_pool_find_macro(u16 id, const u8 *resource);
 
 const u8 *pp_snd_pool_find_macro(u16 id, const u8 *resource)
 {

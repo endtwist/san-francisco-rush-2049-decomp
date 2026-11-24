@@ -12,10 +12,8 @@
  * ROM: 0x80022A98 (448 bytes)
  */
 #include "native/types.h"
-void pp_sndConvertTicks(u32 *value, VoiceState *state);
-void pp_sndConvertMs(u32 *time);
+#include "musyx.h"
 
-u8 pp_synth_mcmd_vibrato(VoiceState *state, MacroCommand *command);
 
 /* The period (milliseconds or ticks) is converted in place by sndConvertMs / sndConvertTicks. */
 u8 pp_synth_mcmd_vibrato(VoiceState *state, MacroCommand *command)

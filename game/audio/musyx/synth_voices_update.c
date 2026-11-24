@@ -19,39 +19,14 @@
  * controllers (mono mode, synth.mono, forces pan centre and no surround) and
  * everything goes to hwSetVolume. After the voices, the 32 fader groups
  * (synth_channels) are stepped, and when a fade ends its
- * action runs: 1 seqStop, 2 seqPause, 3 pp_seqMute(id, 0, 0). It ends with
- * pp_hw_voices_update_done_noop().
+ * action runs: 1 seqStop, 2 seqPause, 3 pp_seqMute(id, 0, 0).
  *
  * ROM: 0x8001A658 (2812 bytes)
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"
-void pp_hwStart(u32 index);
-void pp_hw_voice_hold_clear(s32 index);
-void pp_hwSetPitch(s32 index, u16 rate);
-void pp_hwSetVolume(s32 index, u32 volume, u32 pan, u32 span, u32 aux);
-void pp_hw_voices_update_done_noop(void);
-void pp_seqPause(u32 identifier);
-void pp_seqStop(u32 identifier);
-u32 pp_synth_portamento_apply(VoiceState *state, u32 target);
-void pp_synthInitPortamento(VoiceState *state);
-u32 pp_synth_key_to_pitch(VoiceState *state, u32 key);
-s16 pp_sndSin(u16 phase);
-void pp_synth_porta_flag_set(u8 channel, u8 set, u8 value);
-u16 pp_inpGetVolume(VoiceState *voice);
-u16 pp_inpGetPanning(VoiceState *voice);
-u16 pp_inpGetSurPanning(VoiceState *voice);
-u16 pp_inpGetPitchBend(VoiceState *voice);
-u16 pp_inpGetDoppler(VoiceState *voice);
-u16 pp_inpGetModulation(VoiceState *voice);
-u16 pp_inpGetPedal(VoiceState *voice);
-u16 pp_inpGetPortamento(VoiceState *voice);
-u16 pp_inpGetReverb(VoiceState *voice);
-void pp_macHandle(VoiceState *v);
-u8 pp_hwIsActive(s32 index);
-void pp_seqMute(u32 identifier, u32 first, u32 second);
+#include "musyx.h"
 
-void pp_synth_voices_update(void);
 
 #define CLAMP7F(x) ((s32)(x) < 0x7F0001 ? (s32)(x) : 0x7F0000)
 
@@ -335,5 +310,4 @@ void pp_synth_voices_update(void)
             }
         }
     }
-    pp_hw_voices_update_done_noop();
 }

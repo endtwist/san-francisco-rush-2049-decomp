@@ -9,8 +9,8 @@
  */
 #include "musyx_os.h"
 #include "native/types.h"
+#include "musyx.h"
 
-void pp_hwEnableIrq(void);
 
 void pp_hwEnableIrq(void)
 {

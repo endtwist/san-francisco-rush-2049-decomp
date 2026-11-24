@@ -13,8 +13,8 @@
 #include "native/types.h"
 #include "musyx_native.h"
 #include "musyx_search.h"
+#include "musyx.h"
 
-s32 pp_dataGetSample(u16 identifier, SampleInfo *sample);
 
 s32 pp_dataGetSample(u16 identifier, SampleInfo *sample)
 {
