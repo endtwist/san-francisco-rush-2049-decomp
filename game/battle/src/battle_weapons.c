@@ -25,7 +25,7 @@
 
 #define NAT_POOL(p) ((NatPool *)&(p))
 
-/* the 3x3 identity the ROM keeps at 0x8011418C */
+/* the 3x3 identity the ROM keeps at c_identity */
 static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };
 
 /* Spawn a particle node from the particle pool at pos. type 0..3 selects (flags, rise): 0 -> (1, 0.75), 1 -> (2, 0.5), 2 -> (4, 0.35), 3 -> (8, 0.025, and the

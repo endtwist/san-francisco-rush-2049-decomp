@@ -1,16 +1,14 @@
 /*
  * car_exhaust_flames_update — per-frame update of three models attached to a car.
  *
- * idx is the car slot, hidden hides the three scene nodes (the car part slots,
- * 64 bytes per car; ids +4, +8, +12) and returns. Otherwise it
+ * idx is the car slot, hidden hides the three scene nodes (the car part slot's flame models) and returns. Otherwise it
  * shows them, gives them a colour whose alpha is 128 for cars after the first
- * in mode 2, or the car's byte at +929 in mode 6 with flag bit 1, and copies
+ * in mode 2, or the car's flame alpha byte in mode 6 with flag bit 1, and copies
  * the orientation of the car's first model node to each of them with a
  * position 5.6 units behind it along the node's third row. It then sets the
- * car's scale vector (+884): 0.1, 0.1, 0.2 for a car with +900 == 3 in mode 6;
- * a random flicker around 0.25, 0.25, 0.55 when the car's s16 at +248 is
- * negative; otherwise a value that depends on the car state (+976 of the
- * 2056-byte record) and the same random flicker. The scale is applied with
+ * car's scale vector: 0.1, 0.1, 0.2 for a car of the special type in mode 6;
+ * a random flicker around 0.25, 0.25, 0.55 when the car's speed word (mph_F8_) is
+ * negative; otherwise a value that depends on the car's throttle and rpm state and the same random flicker. The scale is applied with
  * mat3_scale. et_rand is the game's linear congruential generator
  * (seed, 1103515245 * x + 12345, bits 16 to 30).
  *
@@ -60,7 +58,6 @@ static void settle_scale(f32 *scale, f32 centre, f32 range, f32 low_gate, f32 fl
     }
 }
 
-/* car_exhaust_flames_update @ 0x800930A4 */
 void pp_car_exhaust_flames_update(s16 idx, s32 hidden)
 {
     CarPartSlot *mdl = &NAT_AT(car_part_slots, idx);

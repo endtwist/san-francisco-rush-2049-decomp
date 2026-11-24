@@ -1,7 +1,7 @@
 /*
  * unl_tire_unlocked — reads one player's "tire unlocked" flag.
  *
- * Returns the byte at 0x80150F00 + row * 5 + column (5 tires per player).
+ * Returns the byte at unlock_tires + row * 5 + column (5 tires per player).
  *
  * ROM: 0x800F75D0 (28 bytes)
  */

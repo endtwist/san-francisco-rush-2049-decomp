@@ -1,15 +1,12 @@
 /*
  * explosion_ring_update — effect-node callback that animates a per-car expanding effect.
  *
- * Does nothing while walk_disable is non-zero. The effect is freed when the update flag is 0 or when the car's enabled byte is clear
- * (the scene node of the effect record goes with it). Otherwise the effect record (car_effect_recs[car]) follows the car position; its
- * delay counts down by the frame time and, each time it expires, the scale grows by 1.5, the phase advances and the delay resets to
- * 1/30. From phase 7 the colour is white with the stored alpha, which drops by 24 per step while it is at least 25; at phase 16 the
- * scene node and the effect node are freed.
+ * Does nothing while walk_disable is non-zero. The effect is freed when the update flag is 0 or when the car's enabled byte is clear (the scene node
+ * of the effect record goes with it). Otherwise the effect record (car_effect_recs[car]) follows the car position; its delay counts down by the frame
+ * time and, each time it expires, the scale grows by 1.5, the phase advances and the delay resets to 1/30. From phase 7 the colour is white with the
+ * stored alpha, which drops by 24 per step while it is at least 25; at phase 16 the scene node and the effect node are freed.
  *
- * Native: the node is the EffectNode (its state is the car index), the record a CarEffectRec; the colour word is the scene node's
- * v3C. The scene node and the effect node are freed through the registry calls (scene_node_free takes the node index, effect_node_free
- * the node's address).
+ * Native: the node is the EffectNode (its state is the car index), the record a CarEffectRec; the colour word is the scene node's v3C.
  *
  * ROM: 0x80090B68 (820 bytes)
  */
@@ -18,7 +15,6 @@
 void effect_node_free(EffectNode *node, s32 unlink);
 void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
 
-#undef explosion_ring_update /* rom_calls.h: the registry call macro of this function */
 
 void explosion_ring_update(EffectNode *node, s16 update);
 

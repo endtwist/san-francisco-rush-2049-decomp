@@ -1,7 +1,7 @@
 /*
  * players_frame_update — per-frame player clean-up.
  *
- * Clears the sim run flag (running, 0x801525F0), stops the car sounds of every car
+ * Clears the sim run flag (running, running), stops the car sounds of every car
  * (num_cars) and, unless attract mode is on (state bit 8), re-initialises the
  * rumble motors (rumble_init_all).
  *

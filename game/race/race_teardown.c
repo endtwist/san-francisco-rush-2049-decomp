@@ -43,7 +43,6 @@ static void post_sound_command(u8 kind)
     nat_snd_cmd_send(msg);
 }
 
-/* race_teardown @ 0x800D5A04 */
 void race_teardown(void)
 {
     s16 i;

@@ -1,18 +1,13 @@
 /*
  * RaceStateMachine_Update — front-end and attract-mode state machine.
  *
- * Nine states on the game state word at 0x801170FC. State 0 waits for a
- * player to press a button and starts the main menu. State 1 drives the menu
- * (eight rows; pad mask 0x400 and 0x800 move up and down, 5 selects, 2 goes
- * back). States 2-5 run their screen updates and 6-8 handle back and select.
- * The tail latches the controller-present flag (0x80117350) and the abort
- * request (0x80157244).
- * menu_input_sound_updown, menu_input_sound_leftright and menu_input_sound_play take the pad
- * word in $a0, which this function leaves there; keep the load order.
+ * Nine states on the game state word at walk_disable. State 0 waits for a player to press a button and starts the main menu. State 1 drives the menu
+ * (eight rows; pad mask 0x400 and 0x800 move up and down, 5 selects, 2 goes back). States 2-5 run their screen updates and 6-8 handle back and
+ * select.
  *
  * Native: the state word is walk_disable (the model names it by its other reader), the pad words players[], the controller records pads[], the level
- * objects the active list of level_obj_pool; the original's three exits (start the race, leave through the teardown, leave through the control
- * byte) are the exit kinds below. Every screen update, sound and menu call is a direct call.
+ * objects the active list of level_obj_pool; the original's three exits (start the race, leave through the teardown, leave through the control byte)
+ * are the exit kinds below. Every screen update, sound and menu call is a direct call.
  *
  * ROM: 0x800DB81C (2148 bytes)
  */
@@ -36,10 +31,10 @@ void race_teardown(void);
 void fe_mainui_frame(void);   /* frontend/fe10_mainui.c: the players screen and race-state board update */
 void msg_box_draw(void);      /* frontend/fe10_ptend.c: the pause message box */
 
-#define MENU_STATE walk_disable        /* 0x801170FC */
-#define CONTROLLER_PRESENT pause_pad_present      /* 0x80117350 */
-#define MENU_FLIP pause_menu_flip               /* 0x80117354 */
-#define SELECTED_PLAYER menu_player                /* 0x8015698C: p1_cur[5].buttons, the player that opened the menu */
+#define MENU_STATE walk_disable
+#define CONTROLLER_PRESENT pause_pad_present
+#define MENU_FLIP pause_menu_flip
+#define SELECTED_PLAYER menu_player                /* menu_player: p1_cur[5].buttons, the player that opened the menu */
 
 enum { EXIT_NONE, EXIT_TEARDOWN, EXIT_CONTROL_BYTE };
 

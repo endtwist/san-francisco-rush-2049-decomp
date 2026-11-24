@@ -1,7 +1,7 @@
 /*
  * unl_frame_unlocked — reads one player's "frame unlocked" flag.
  *
- * Returns the byte at 0x80150F40 + row * 6 + col (6 frames per player).
+ * Returns the byte at unlock_frames + row * 6 + col (6 frames per player).
  *
  * ROM: 0x800F75B0 (32 bytes)
  */

@@ -1,9 +1,9 @@
 /*
  * snd_cmd_post_stop_all — queues a type 7 sound command.
  *
- * Waits on the message queue at 0x80142728, allocates a command (snd_cmd_alloc),
- * sets its type byte (+2) to 7, releases the queue and posts the command to the
- * queue at 0x801427A8.
+ * Waits on the sound queue lock, allocates a command (snd_cmd_alloc),
+ * sets its type byte to 7, releases the queue and posts the command to the
+ * sound command queue.
  *
  * ROM: 0x800C878C (104 bytes)
  */

@@ -1,7 +1,7 @@
 /*
  * unl_trans_unlocked — reads one player's "transmission unlocked" flag.
  *
- * Returns the byte at 0x80150EB8 + row * 8 + column (8 transmissions per player).
+ * Returns the byte at unlock_trans + row * 8 + column (8 transmissions per player).
  *
  * ROM: 0x800F75EC (24 bytes)
  */

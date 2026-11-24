@@ -18,7 +18,6 @@
 #include "native/ptr_placeholders.h"
 #include "render/car_native.h"
 
-
 void poly_record_set(s32 record, s32 count, const Vec3 *positions, u16 parameter, const u32 *color, u16 flags, s32 indexed);
 f32 pp_atan2f(f32 y, f32 x);
 f32 pp_vec3_length(const f32 *v);
@@ -29,7 +28,6 @@ _Static_assert(sizeof(QuadCorner) == sizeof(Vec3), "the corner table is an array
 #define BATTLE 6            /* game mode of the battle arena */
 #define PLAYER_KIND 2       /* Car.kind of a car driven from an input struct */
 #define POLY_HIDDEN 0x8000  /* PolyRecord.flags: the record is not drawn */
-#define GSTATE_QUADS_BIT 22 /* game state bit that allows the quads */
 
 /* the four corners go to the car's polygon record, one view's bit added to the flags */
 static void quad_draw(const CarSlot *task, s32 view, const QuadCorner out[4], u32 colour, u32 flags_lo)

@@ -1,22 +1,14 @@
 /*
  * track_prop_car_match_update — effect-node callback that hides a track prop while a player uses its car.
  *
- * With on == 0 the node is freed. Nothing happens while 0x801170FC is non-zero.
- * A prop already flagged 2 only spins: its velocity times the frame time
- * (0x8002EB94) rotates its matrix. Otherwise, when the prop's scene node is
- * flagged visible-capable (top bit of its flags), the prop type (+80) is mapped
- * to a car index (350, 351, 352, 355, 356, 357, 358, 360 become 0 to 7, anything
- * else -1). If any player's car index (+900) equals it the prop stays hidden;
- * otherwise the node is shown and the prop flagged 2. Props without the top
- * bit are hidden.
+ * With on == 0 the node is freed. Nothing happens while walk_disable is non-zero. A prop already flagged 2 only spins: its velocity times the frame
+ * time (tick_dt) rotates its matrix. Otherwise, when the prop's scene node is flagged visible-capable (top bit of its flags), the prop type is mapped
+ * to a car index (350, 351, 352, 355, 356, 357, 358, 360 become 0 to 7, anything else -1). If any player's car index equals it the prop stays hidden;
+ * otherwise the node is shown and the prop flagged 2. Props without the top bit are hidden.
  *
  * ROM: 0x8010D680 (476 bytes)
- * Native: the node's link is the level object (Target: flags, scene node, prop type in base_texture, matrix uv,
- * data word = the velocity vector, AngleVec); the scene-node record is models[]. rotateuv is still a registry call that takes
- * the address of the scaled angles: they go through the frame slot of the unconverted port (16-byte frame, offset 0; audio/nat_frame.h).
  */
 #include "native/types.h"
-#include "native/nat_args.h"
 #include "native/nat_bounds.h"
 void pp_rotateuv(const f32 *angles, f32 *mat);
 void effect_node_free(EffectNode *node, s32 unlink);

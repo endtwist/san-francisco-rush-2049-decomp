@@ -9,7 +9,6 @@
  */
 #include "native/types.h"
 #include "native/nat_idx.h"
-#undef race_car_snapshot   /* rom_calls.h: the registry call macro of this function */
 
 void race_car_snapshot(s32 car_index, s32 unused);
 

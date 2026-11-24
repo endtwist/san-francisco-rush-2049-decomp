@@ -3,7 +3,7 @@
  *
  * With arg1 == 0 the node is freed. While walk_disable is 0, a frame counter
  * (s16 at model +90) that is not zero counts down and the model's UV matrix
- * (+20) is rotated by the rotation vector at its +108. When the counter is 0
+ * is rotated by the rotation vector at its +108. When the counter is 0
  * the node is freed.
  *
  * ROM: 0x8010E828 (140 bytes)
@@ -11,7 +11,7 @@
  * handed on to rotateuv. As in the original, a node with arg1 == 0 is freed and then goes on to the counter test.
  */
 #include "native/types.h"
-#include "native/nat_args.h"
+#include "native/nat.h"
 void pp_rotateuv(const f32 *angles, f32 *mat);
 void effect_node_free(EffectNode *node, s32 unlink);
 

@@ -1,24 +1,15 @@
 /*
  * circuit_session_rebuild — rebuilds the circuit session from the local player's saved session record.
  *
- * Reads the session record (profile data +1780) of the local player and seeds the
- * generator at 0x80154658 from it. From the record's mode it works out the number of
- * tracks and the schedule length (0x80154640, circuit). It picks distinct random ids
- * (0..54) for the computer opponents, shuffles their skill tables (from skill_rows) among
- * them, and builds the schedule rows at circuit_schedule (5 bytes per race: track, direction,
- * extra flags and two random choices; in mode 3 each track is used at most four times and
- * consecutive races differ). It then fills the six standings rows at gShadowTextureId (76 bytes
- * each): the scores come from the record's stored values (the circuit_score_rows table) when its
- * flag is set, otherwise from the packed result bits, and the rows are ranked by score.
- * The file holds private copies of the generator step (rand_r, ROM 0x800D50E4) and the
- * bounded random helper.
+ * Reads the session record of the local player's profile and seeds the generator (circuit.seed) from it. From the record's mode it works
+ * out the number of tracks and the schedule length (circuit_race_count, circuit). It picks distinct random ids (0..54) for the computer opponents,
+ * shuffles their skill tables (from skill_rows) among them, and builds the schedule rows at circuit_schedule (5 bytes per race: track, direction,
+ * extra flags and two random choices; in mode 3 each track is used at most four times and consecutive races differ). It then fills the six standings
+ * rows at gShadowTextureId (76 bytes each): the scores come from the record's stored values (the circuit_score_rows table) when its flag is set,
+ * otherwise from the packed result bits, and the rows are ranked by score. The file holds private copies of the generator step (rand_r)
+ * and the bounded random helper.
  *
  * ROM: 0x800F34D8 (3568 bytes)
- * Native: no callee and no emulated frame. The session record is the loader's NlProfSession of the player's profile (the chain players[current].profile ->
- * ProfileOwner, made by nat_profile_view_of from the typed chain: profile +1780 is `session`, its bytes +6 / +8 / +9 / +12 / +20 are f6 / b8 / b9 / w12 / bits); the generator is circuit.seed
- * (0x80154658); the schedule rows are circuit_schedule (track, direction, mirror) and circuit_schedule (the two choices at +3 / +4); the standings rows are
- * gShadowTextureId (races, points, skill, h2, place, id); the skill rows are skill_rows; the result scale is place_points, which the ROM lays out in front of
- * circuit_mode (a result value of 6 or 7 reads the first two track counts, as the original did); the order tables of the original's frame are two local arrays.
  * The exchanges the original did with three exclusive-ors are swaps (the two elements are never the same one).
  */
 #include "native/nat_bounds.h"
@@ -26,7 +17,7 @@
 
 void pp_circuit_session_rebuild(const ProfileOwner *owner);
 
-/* rand_r @ 0x800D50E4: the linear congruential step, the result the bits 16 to 30 of the new seed */
+/* the linear congruential step, the result the bits 16 to 30 of the new seed */
 static s32 rand_r_step(u32 *seed)
 {
     *seed = *seed * 1103515245u + 12345u;
@@ -45,6 +36,18 @@ static s32 position_points(u32 position)
     if (position < 6)
         return place_points[position];
     return NAT_AT(circuit_mode, position - 6).track_count;
+}
+
+/* whether one of the first `count` schedule rows has the same (track, direction, mirror) triple as `row` */
+static s32 schedule_row_taken(const circuit_schedule_t *row, s32 count)
+{
+    s32 k;
+
+    for (k = 0; k < count; k++) {
+        if (row->track == circuit_schedule[k].track && row->direction == circuit_schedule[k].direction && row->mirror == circuit_schedule[k].mirror)
+            return 1;
+    }
+    return 0;
 }
 
 /* the schedule row of race i: the track and direction of the next race of a mode 3 circuit (each track at most four times, never the same one twice running,
@@ -67,18 +70,11 @@ static void schedule_random_row(s32 i, s32 n)
             row->track = 0;
         k++;
     }
-    for (;;) {
-        for (k = 0; k < i; k++) {
-            if (row->track == circuit_schedule[k].track && row->direction == circuit_schedule[k].direction && row->mirror == circuit_schedule[k].mirror) {
-                r = (row->direction | (row->mirror << 1)) + 1;
-                r = pp_rem_s32(r, 4);
-                row->direction = (u8)(r & 1);
-                row->mirror = (u8)((r >> 1) & 1);
-                break;
-            }
-        }
-        if (k == i)
-            break;
+    while (schedule_row_taken(row, i)) {
+        r = (row->direction | (row->mirror << 1)) + 1;
+        r = pp_rem_s32(r, 4);
+        row->direction = (u8)(r & 1);
+        row->mirror = (u8)((r >> 1) & 1);
     }
 }
 
@@ -207,7 +203,7 @@ void pp_circuit_session_rebuild(const ProfileOwner *owner)
         gShadowTextureId[order[i]].place = (u8)i;
 }
 
-/* circuit_session_rebuild @ 0x800F34D8: the profile of the current player slot */
+/* the profile of the current player slot */
 void circuit_session_rebuild(void)
 {
     ProfileView view;

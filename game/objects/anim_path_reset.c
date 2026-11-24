@@ -1,8 +1,8 @@
 /*
  * anim_path_reset — moves an animated path object to key idx.
  *
- * The object's animation record (+108) points at its path header. The record's
- * direction halfword (+14) becomes 8 (reverse) when the path is ping-pong and
+ * The object's animation record points at its path header. The record's
+ * direction halfword becomes 8 (reverse) when the path is ping-pong and
  * idx is the last key, else 4. It stores the key index, zeroes time and speed,
  * and copies the key position to the object position and the record's previous
  * position. Path flag bits 0xC0 set bit 0x100 and make this record the current
@@ -36,7 +36,6 @@ static const AnimKey *anim_key(const AnimScene *scene, s16 idx)
     return (const AnimKey *)nat_obj_at(NAT_SID_AnimKey, nat_map_n64(scene->keys) + (u32)idx * ANIM_KEY_N64_SIZE);
 }
 
-/* anim_path_reset @ 0x800C085C */
 void pp_anim_path_reset(s32 idx, AnimObj *cam)
 {
     AnimCtl *ctl = cam->ctl;

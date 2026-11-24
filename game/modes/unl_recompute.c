@@ -11,8 +11,8 @@
  *
  * ROM: 0x800F2A28 (2728 bytes)
  * Native: the profiles are the ProfileOwner chains of native/profile_types.h (one per player, built by nat_profile_owner_of from players[i].profile), ending in the loader's NlProfile:
- * track[k].coins (+92) and .mileage (+88), stunt[k].coins (+60) and .points (+12) (the cup records at +1292), battle[k].points (+8) (the records at +1548), and
- * circuit[k].first / second / third (+6 / +8 / +10 of the records at +1668, the "modes" of the original at +1644 + 28 * (k + 1)); the unlock tables are the unlock_* rows,
+ * track[k].coins and .mileage, stunt[k].coins and .points, battle[k].points, and
+ * circuit[k].first / second / third ; the unlock tables are the unlock_* rows,
  * the 19 track flags unlock_tracks[i] reached by index through unlock_track(); bit counts are the callee unl_bitcount.
  */
 #include "pp_rt.h"
@@ -20,7 +20,6 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_idx.h"
-#include "native/nat_stage.h"
 #include "native/profile_types.h"
 #include "native/nat_profile_view.h"
 #include "modes/modes.h"
@@ -75,7 +74,6 @@ static s32 bitcount(u32 bits)
     return count;
 }
 
-/* unl_recompute @ 0x800F2A28 */
 void pp_unl_recompute(const ProfileOwner *const owners[4])
 {
     s16 i;
@@ -263,7 +261,7 @@ void pp_unl_recompute(const ProfileOwner *const owners[4])
     }
 }
 
-/* unl_recompute @ 0x800F2A28: the profiles of the four player slots */
+/* the profiles of the four player slots */
 void unl_recompute(void)
 {
     const ProfileOwner *owners[4];

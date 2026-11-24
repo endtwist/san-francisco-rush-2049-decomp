@@ -1,27 +1,21 @@
 /*
  * race_car_object_hit_test — tests one car against the world objects it can touch and runs their hit handlers.
  *
- * Despite its name it sets nothing up; it is the per-car object hit test. The argument
- * is the player slot. It returns at once in attract mode (game state bit 8) unless the
- * debug flag is set. In battle mode (game_mode 6) it first walks the active
- * object pool (obj_pool): each object whose type's shape test (the function table indexed by
- * ObjectModel.kind) accepts the car gets flag bit 4 and the player recorded, its onHit is
- * called, and it is removed from the pool. Then it finds the leaf of the track's
- * spatial tree (28-byte nodes behind level.object_tree, bounds in x and z) that holds
- * the car's position, and returns if the car is outside the tree. For every object in
- * that leaf's list (object entries behind the leaf's first index) with flag bits 2 and 8 set it
- * runs the shape test for the object's shape (0..5; shapes 0 to 2 and 3 to 5 take
- * their arguments in a different order) and, on a hit, sets flag bit 4, records
- * the player and calls onHit.
+ * Despite its name it sets nothing up; it is the per-car object hit test. The argument is the player slot. It returns at once in attract mode (game
+ * state bit 8) unless the debug flag is set. In battle mode (game_mode 6) it first walks the active object pool (obj_pool): each object whose type's
+ * shape test (the function table indexed by ObjectModel.kind) accepts the car gets flag bit 4 and the player recorded, its onHit is called, and it is
+ * removed from the pool. Then it finds the leaf of the track's spatial tree (28-byte nodes behind level.object_tree, bounds in x and z) that holds
+ * the car's position, and returns if the car is outside the tree. For every object in that leaf's list (object entries behind the leaf's first index)
+ * with flag bits 2 and 8 set it runs the shape test for the object's shape (0..5; shapes 0 to 2 and 3 to 5 take their arguments in a different order)
+ * and, on a hit, sets flag bit 4, records the player and calls onHit.
  *
  * ROM: 0x800BEAA0 (908 bytes)
- * Native: the car is game_car[player], the pool is obj_pool (typed active list of ObjNode, each holding its level object as a Target record),
- * the object types are object_models[] (shape = kind, onHit = callback), the objects of a leaf are Target records. The tree nodes are a
- * loader-owned array that the model keeps as scattered words, so the leaf search reads them through a typed view of one node
- * (tree_node, an explicit big-endian gather); the objects of a leaf are the entries of placement_object (venue_placements_spawn.c), a table of
- * Target pointers. The battle handlers take the pool record as its LevelObject element (level_object_of). The shape tests are the typed functions in the positions of the table at 0x80117518 (the table is ROM data) and the hit handlers
- * those of the static set of nat_dispatch.h, found by the ROM address word of ObjectModel.callback. An object type or shape index outside its
- * table is a fault (the original read whatever lay beyond).
+ * Native: the car is game_car[player], the pool is obj_pool (typed active list of ObjNode, each holding its level object as a Target record), the
+ * object types are object_models[] (shape = kind, onHit = callback), the objects of a leaf are Target records. The tree nodes are a loader-owned
+ * array that the model keeps as scattered words, so the leaf search reads them through a typed view of one node (tree_node, an explicit big-endian
+ * gather); the objects of a leaf are the entries of placement_object (venue_placements_spawn.c), a table of Target pointers. The battle handlers take
+ * the pool record as its LevelObject element (level_object_of). An object type or shape index outside its table is a fault (the original read
+ * whatever lay beyond).
  *
  * dc-direct: 0x8010C6C8=game/physics/car_proximity_test.c, 0x8010C448=game/objects/OverlapTarget.c, 0x8010C588=game/objects/target_overlap_low.c, 0x8010C7CC=game/objects/target_overlap_none.c, 0x8010C02C=game/objects/object_box_car_collide.c, 0x8010C2E4=game/camera/camera_scene_trigger_update.c, 0x800C1604=game/camera/anim_object_start.c, 0x8010DF90=game/objects/target_pickup_collect.c, 0x8010E72C=game/objects/target_visual_start.c, 0x8010D9CC=game/objects/target_knockdown_start.c, 0x8010DCFC=frontend/fe10_ptpak.c, 0x8010DAF8=game/objects/target_hit_stationary_start.c, 0x8010DBB8=game/objects/target_hit_turn_start.c, 0x8010D3C0=battle/battle_adapters.c, 0x8010C7F4=battle/battle_adapters.c, 0x800AFA84=game/memory/pool_node_remove.c
  */
@@ -41,7 +35,6 @@
 void pp_race_car_object_hit_test(s16 player);
 
 #define TREE_NODE_SIZE 28u
-#define OBJ_POOL_ACTIVE_ADDR 0x80151AB8u   /* ROM: the word obj_pool.active occupies in the recorded image */
 #define SHAPE_COUNT 6
 
 /* One node of the object tree (28 bytes in the loaded data: flags +3, bounds +4 .. +16, count +20, first +22, child2 +24, child3 +26), read
@@ -117,7 +110,7 @@ static s32 shape_test_obj(s32 shape, Target *obj, s16 player)
     }
 }
 
-/* ObjectModel.callback: the word is the ROM address of one of the nine handlers of the static set (nat_dispatch.h) */
+/* ObjectModel.callback: the word names one of the nine handlers of the static set (nat_dispatch.h) */
 void object_hit_handler(u32 callback, Target *obj)
 {
     switch (nat_dispatch_id(hit_handler_roms, NAT_OH_COUNT_, callback)) {
@@ -143,7 +136,6 @@ static void hit_record(Target *obj, const ObjectModel *type, s16 player)
         object_hit_handler(type->callback, obj);
 }
 
-/* race_car_object_hit_test @ 0x800BEAA0 */
 void pp_race_car_object_hit_test(s16 player)
 {
     const CarData *car;
@@ -213,6 +205,3 @@ void pp_race_car_object_hit_test(s16 player)
         }
     }
 }
-
-/* The pool nodes are heap records the model holds as objects made from typed pointer members of other objects; the pointer of a global block
- * (obj_pool.active) is only resolved to a member, so the thunk makes the head node's object (its link and level object members follow). */

@@ -1,18 +1,17 @@
 /*
  * pak_note_block_checksum_update — rewrites the checksum of a pak note block.
  *
- * Locates the 76-byte block at offset 1780 of the object's resource data,
- * stores the checksum of its 72 payload bytes (from +4) in its first word and
- * marks the 76 bytes dirty with pak_note_mark_dirty. pak_block_checksum folds
- * the bytes into one value with an operation chosen by each byte's low three
- * bits: subtract, or, and, xor, multiply, divide, otherwise add.
+ * Locates the 76-byte note block of the profile, stores the checksum of its 72 payload bytes (all but the first word) in its first word and
+ * marks the 76 bytes dirty with pak_note_mark_dirty. pak_block_checksum folds the bytes into one value with an operation chosen by each byte's low
+ * three bits: subtract, or, and, xor, multiply, divide, otherwise add.
  *
  * ROM: 0x800CD748 (80 bytes)  pak_note_block_checksum_update
  * ROM: 0x800B466C  pak_block_checksum
  *
- * Native: the handle is the ProfileRef of the profile (ProfileRef -> ProfileSlot -> ProfileData -> ProfileBlock, the note image: native/nat_profile_blk.h); the block is
- * the 76 bytes at +1780 of the image and its checksum word the first four (big-endian); the fold is pp_pak_block_checksum (save/pak_block_checksum.c). The slot's note
- * (ProfileSlot.note, none for a profile without a pak note) is marked dirty over the block by pp_pak_note_mark_dirty. The thunk takes the handle from the registry address.
+ * Native: the handle is the ProfileRef of the profile (ProfileRef -> ProfileSlot -> ProfileData -> ProfileBlock, the note image:
+ * native/nat_profile_blk.h); the block is the 76 bytes of the note image and its checksum word the first four (big-endian); the fold is
+ * pp_pak_block_checksum (save/pak_block_checksum.c). The slot's note (ProfileSlot.note, none for a profile without a pak note) is marked dirty over
+ * the block by pp_pak_note_mark_dirty.
  */
 #include "native/nat_profile_blk.h"
 void pp_pak_note_mark_dirty(PakNoteHandle *h, const void *range, u32 size);
@@ -20,7 +19,6 @@ u32 pp_pak_block_checksum(const u8 *data, u32 size);
 
 void pp_pak_note_block_checksum_update(const ProfileRef *handle);
 
-/* pak_note_block_checksum_update @ 0x800CD748 */
 void pp_pak_note_block_checksum_update(const ProfileRef *handle)
 {
     ProfileSlot *slot = handle->slot;

@@ -1,9 +1,9 @@
 /*
  * race_lap_state_reset — resets the lap state for a new race.
  *
- * For each player, clears the lap index (0x80144018) and sets the split base
- * (0x80144DA8) to 6000.0. Clears the 3 x 5 high-score place table
- * (0x80151AC0) to -1.
+ * For each player, clears the lap index (lap_index) and sets the split base
+ * (best_lap) to 6000.0. Clears the 3 x 5 high-score place table
+ * (places) to -1.
  *
  * Native: lap_index and best_lap are the per-player arrays of native/types.h, the place table is places[3].slot[5] (PlaceRow, spec); the human count is num_humans.
  *
@@ -14,7 +14,6 @@
 
 void race_lap_state_reset(void);
 
-/* race_lap_state_reset @ 0x800F7EB0 */
 void race_lap_state_reset(void)
 {
     s32 i;

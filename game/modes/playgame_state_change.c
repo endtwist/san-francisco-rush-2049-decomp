@@ -19,7 +19,7 @@
  * Native: the state words are gstate, gstate_next, gstate_latch, num_humans, nplayers, the load-slot and screen flag bytes and the model's names
  * for the rest; the private copies of the helpers are static native functions over the same members (the overlay flags are pp_ovl_flag_a / pp_ovl_flag_b). The ghost list is ghost_refs_a (its head word is the first element of the list the original reads as
  * the sixth element of the old record table); a node holds the link to its object, whose own first word is the next node. The pak note of a player is
- * players[i].profile -> ProfileSlot (note, +8), handed to the callee as the typed record (NULL when the player has none). */
+ * players[i].profile -> ProfileSlot (note), handed to the callee as the typed record (NULL when the player has none). */
 #include "modes/modes.h"
 #include "native/nat_host.h"
 #include "native/nat_font.h"

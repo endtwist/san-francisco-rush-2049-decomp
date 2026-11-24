@@ -18,7 +18,6 @@
 #include "native/nat_track_b5.h"
 #include "crash/crash.h"
 s32 scene_node_create(s32 id, Xform *object, s16 parent, s32 flags);
-#undef scene_node_free
 void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
 EffectNode * effect_node_alloc(void);
 
@@ -36,7 +35,6 @@ static u32 rng(void)
     return ((u32)seed.state >> 16) & 32767u;
 }
 
-/* car_explosion_spawn @ 0x80090308 */
 void pp_car_explosion_spawn(s16 car_w)
 {
     s32 car = (s32)nat_idx(car_w, 6);

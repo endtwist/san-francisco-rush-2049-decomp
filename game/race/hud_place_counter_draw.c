@@ -1,24 +1,13 @@
 /*
- * hud_place_counter_draw — draws the "place/total" position counter for each car.
- * Despite its name it is a position display for the whole race, not a finish handler. For each tracked car
- * (race_car_tracked) whose place is not locked it draws three characters: the car's
- * place as a digit (place + '1'), a "/" and the entrant count (the s16 at 0x801543CA,
- * plus '0'), for example "2/4". The first digit is drawn in the car's colour (table
- * at 0x80116168, 4 bytes per car) and the others in colour 1, each twice: first a
- * shadow at +1,+1 in colour 0. The font is 8 for one car and 5 for more (the last
- * character 5 or 6). Positions come from the layout table at 0x80115CA8. It always
- * returns 1, and draws nothing in attract mode (game state bit 8), with fewer than
- * two entrants, in game mode 1, or while the byte at 0x8016137C is 0.
- *
- * Native: the string is a local buffer (the original's frame is 8 bytes: the one-character string at +0, the three characters at +4);
- * the layout table is place_layout (spec: 32 words), the entrant count track_state_block.nslots, the places game_car[p].place /
- * place_locked_EF, the colour table place_counter_color[p]. text_draw is the native callee (a direct call in the end state; under the harness
- * its registry call is replayed with the character staged into the frame words); the other callees keep their registry calls.
- * The stale frame bytes (+2, +3, +7) are never read.
+ * hud_place_counter_draw — draws the "place/total" position counter for each car. Despite its name it is a position display for the whole race, not a
+ * finish handler. For each tracked car (race_car_tracked) whose place is not locked it draws three characters: the car's place as a digit (place +
+ * '1'), a "/" and the entrant count (track_state_block.nslots, plus '0'), for example "2/4". The first digit is drawn in the car's colour (table at
+ * place_counter_color, 4 bytes per car) and the others in colour 1, each twice: first a shadow one pixel right and down in colour 0. The font is 8 for one car and 5
+ * for more (the last character 5 or 6). Positions come from the layout table at place_layout. It always returns 1, and draws nothing in attract mode
+ * (game state bit 8), with fewer than two entrants, in game mode 1, or while the byte at hud_options is 0.
  *
  * ROM: 0x80107AF4 (1000 bytes)
  */
-#undef hud_place_counter_draw   /* rom_calls.h names the callers' macro; this file defines the function */
 #include "native/nat_idx.h"
 #include "native/types.h"
 #include "native/nat_lock_ids.h"
@@ -39,7 +28,6 @@ static void font(s32 n)
     nat_lock_give(NAT_LOCK_FONT);
 }
 
-/* hud_place_counter_draw @ 0x80107AF4 */
 s32 hud_place_counter_draw(void)
 {
     s32 step;
@@ -48,8 +36,8 @@ s32 hud_place_counter_draw(void)
     s32 y0;
     s32 y1;
     s32 c;
-    u8 text[3];     /* the frame's +4 .. +6 */
-    u8 ch[2];       /* +0, +1 */
+    u8 text[3];     /* the three characters */
+    u8 ch[2];       /* one character and its terminator */
 
     if ((gstate & 8) || track_state_block.nslots < 2 || game_mode == 1 || hud_options.show_lap_place_counters == 0)
         return 1;

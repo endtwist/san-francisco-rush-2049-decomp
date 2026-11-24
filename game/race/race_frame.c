@@ -1,22 +1,18 @@
 /*
  * race_frame — the per-frame race update and the per-player calls.
  *
- * race_frame_update runs the mode's own frame (stunt in mode 4, race_route_progress
- * in mode 5, the battle overlay in mode 6, otherwise the drone catch-up), then the
- * checkpoint check (not in modes 4 and 6), the camera update, the re-placement of
- * cars that were just respawned, and the car reset check.
- * race_frame_players runs the player update (race_player_update) for each local
- * player. In mode 2 it also calls 0x8008D6FC for each extra local player.
+ * race_frame_update runs the mode's own frame (stunt in mode 4, race_route_progress in mode 5, the battle overlay in mode 6, otherwise the drone
+ * catch-up), then the checkpoint check (not in modes 4 and 6), the camera update, the re-placement of cars that were just respawned, and the car
+ * reset check. race_frame_players runs the player update (race_player_update) for each local player. In mode 2 it also calls scene_node_pose_set for
+ * each extra local player.
  *
  * ROM: 0x800EC0DC (180 bytes)  race_frame_players
  * ROM: 0x800FA9B4 (924 bytes)  race_frame_update
  * Native: the cars are cars[] (Car) and game_car[] (CarData), the viewports views[], the local players players[], the slot kinds slots[]. The slot
- * the original kept in its frame (the s16 whose address goes to blast_effect_spawn as the car index) is a local. The replay test follows the
- * ghost chain of the car's bind (ghost_binds[].slot -> entry -> image -> header) to the stream record's mode byte (GhostHeader.loaded).
- * race_player_update, update_game_data, scene_node_pose_set, blast_effect_spawn, car_sounds_stop, snd_play, voice_play_3d, stunt_abort,
- * view_vec_clear, car_effects_update, race_car_object_hit_test, car_effect_entities_update, tex_anim_update and race_hud_and_hint_update are
- * called directly. The battle overlay's frame and the callees that are not native yet (race_stunt_frame, race_route_progress,
- * race_check_checkpoints, race_frame_human_visibility, race_car_reset_check) stay registry calls.
+ * the original kept in its frame (the s16 whose address goes to blast_effect_spawn as the car index) is a local. The replay test follows the ghost
+ * chain of the car's bind (ghost_binds[].slot -> entry -> image -> header) to the stream record's mode byte (GhostHeader.loaded). race_player_update,
+ * update_game_data, scene_node_pose_set, blast_effect_spawn, car_sounds_stop, snd_play, voice_play_3d, stunt_abort, view_vec_clear,
+ * car_effects_update, race_car_object_hit_test, car_effect_entities_update, tex_anim_update and race_hud_and_hint_update are called directly.
  *
  * dc-direct: 0x8038FCE0=battle/battle_adapters.c, 0x80390F60=battle/battle_adapters.c, 0x800D169C=race/race_modes.c, 0x800F8EC8=race/race.c, 0x800AEB54=race/load_frame.c, 0x800CF69C=race/race_car_reset_check.c
  */
@@ -51,7 +47,6 @@ void pp_race_car_object_hit_test(s16 player);
 void tex_anim_update(void);
 void pp_race_hud_and_hint_update(void);
 
-/* race_frame_players @ 0x800EC0DC */
 void race_frame_players(void)
 {
     s32 i;
@@ -75,7 +70,6 @@ static int replay_playing(s32 slot)
     return bind != NULL && ghost_header(ghost_entry(bind))->loaded >= 0;
 }
 
-/* race_frame_update @ 0x800FA9B4 */
 void race_frame_update(void)
 {
     s32 mode;

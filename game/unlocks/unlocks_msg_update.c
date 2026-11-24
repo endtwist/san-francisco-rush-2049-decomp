@@ -1,9 +1,9 @@
 /*
  * unlocks_msg_update — waits for each player to dismiss the new-unlocks message, then moves the results flow on.
  *
- * For each player with the new-unlock flag set (0x80142694[i] == 1) it waits for START or A (pressed word &3 in the player
+ * For each player with the new-unlock flag set (new_flag[i] == 1) it waits for START or A (pressed word &3 in the player
  * record) or the deadline passing, then consumes the press and clears the flag; players without the flag get their sound
- * handle array (0x80149418[i]) cleared. When no flag is left it calls results_screen_mode_set with 2 (when 0x80143CE8 is set),
+ * handle array (results_boxes[i]) cleared. When no flag is left it calls results_screen_mode_set with 2 (when circuit_code is set),
  * 3 (race kind 0, 2 or 3) or 0.
  *
  * ROM: 0x800F2718 (368 bytes)

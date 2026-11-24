@@ -1,19 +1,12 @@
 /*
  * battle_round_text_draw — battle-mode HUD task that draws the round or score line.
  *
- * The HUD task handler (descriptor at 0x801172C4; the argument is the task record). A
- * pending pad-config flag (+0x1A) is consumed first with Input_ApplyPadConfig and, if it
- * is still set, the frame is skipped. Otherwise, holding the 0x801461D0 queue lock with
- * slot 13, it formats the line into a stack buffer (fcvt_wrapper with format 0x801210CC or
- * 0x801210E0, a fixed string-table entry for states 7 and 8, empty for state 6), picks its
- * colour with dispatch_handler and draws it centred on the anchor at 0x80117280
- * (object_manager_update is the text width). Returns 1.
+ * The HUD task handler; the argument is the task record (a Blit). A pending hide flag is consumed first with UpdateBlit and, if it is still set, the
+ * frame is skipped. Otherwise, under the text lock with font 13, it builds the line in a local buffer: "CONTROLLER n name" while a pad is missing, a
+ * language string for the game states 7 and 8, nothing for state 6, and in the other states the name of the menu player followed by a language
+ * string. It picks the text colour and draws the line centred on the pause panel's anchor, using the text width. Returns 1.
  *
  * ROM: 0x8010B5D0 (556 bytes)
- * Native: the task record is a Blit; the 56-byte frame buffer is a local array (nat_frame_local; it starts from the bytes the original's frame held and is staged
- * for the text sprintf callee that fills it); the player's name is the name of the ProfileSlot the player's profile handle holds (players[].profile -> object -> name); the strings are the language tables (nat_str_entry); the formats 0x801210CC and 0x801210E0 are ROM
- * strings handed to the text sprintf callee as their addresses. The text, font, colour and blit callees are called directly (under the harness NAT_CALL replays the
- * recorded registry call); text_sprintf has no native function (a ROM-only variadic) and stays a registry call.
  */
 #include "native/nat_host.h"
 #include "native/nat_bounds.h"

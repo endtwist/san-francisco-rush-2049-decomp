@@ -20,7 +20,7 @@
  * it).
  *
  * dc-direct: 0x800C1B60=modes/stunt_award.c, 0x800C2944=modes/stunt_detect_roll.c, 0x800C26C4=modes/stunt_detect_spin.c, 0x800C2430=modes/stunt_detect_flip.c,
- * 0x800C220C=modes/stunt_detect_endo.c, 0x800C2004=modes/stunt_detect_wheelie.c
+ * stunt_detect_endo=modes/stunt_detect_endo.c, stunt_detect_wheelie=modes/stunt_detect_wheelie.c
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"
@@ -66,7 +66,7 @@ static void flags_or(StuntTrick *p, u32 mask)
     p->flags = (s32)((u32)p->flags | mask);
 }
 
-/* inlined 0x800C2428: spin (sum of |rates| over the air phase >= pi with
+/* inlined func_800C2428: spin (sum of |rates| over the air phase >= pi with
  * at least two axes past 0.4713) */
 static void spin_check(s32 i)
 {
@@ -104,7 +104,7 @@ static void spin_check(s32 i)
     }
 }
 
-/* inlined 0x800C2420: air time (one score 9 per second beyond 5 s) */
+/* inlined func_800C2420: air time (one score 9 per second beyond 5 s) */
 static void air_time(s32 i)
 {
     StuntTrick *p = &NAT_AT(stunt_tricks, i);
@@ -128,7 +128,7 @@ static void air_time(s32 i)
     }
 }
 
-/* inlined 0x800C2418: two-wheel driving (score 6 per 0.15 s beyond 0.25 s) */
+/* inlined func_800C2418: two-wheel driving (score 6 per 0.15 s beyond 0.25 s) */
 static void two_wheels(s32 i)
 {
     StuntTrick *p = &NAT_AT(stunt_tricks, i);
@@ -182,7 +182,6 @@ static void wheel(const Car *car, s32 which, s32 *side, s32 *end)
     }
 }
 
-/* 0x800C2BE0 */
 void race_stunt_frame(void);
 
 void race_stunt_frame(void)

@@ -10,7 +10,6 @@
  * ROM: 0x800CF604 (152 bytes)
  */
 #include "native/types.h"
-#undef race_car_tracked   /* rom_calls.h: the registry call macro of this function */
 
 s32 race_car_tracked(s32 slot);
 

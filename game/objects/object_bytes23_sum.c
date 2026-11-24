@@ -12,7 +12,6 @@ u8 pp_object_type_byte3_get(void);
 
 s16 pp_object_bytes23_sum(void);
 
-/* object_bytes23_sum @ 0x800B7128 */
 s16 pp_object_bytes23_sum(void)
 {
     {

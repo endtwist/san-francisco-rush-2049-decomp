@@ -1,7 +1,7 @@
 /*
  * unl_car_unlocked — reads one player's "car unlocked" flag.
  *
- * Returns the byte at 0x80150E30 + row * 13 + col (13 cars per player).
+ * Returns the byte at unlock_cars + row * 13 + col (13 cars per player).
  *
  * ROM: 0x800F7620 (36 bytes)
  */

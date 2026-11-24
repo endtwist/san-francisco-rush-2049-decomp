@@ -16,7 +16,6 @@
 
 s32 pp_OverlapTarget(const s16 *slotp, const f32 *pos, const f32 *radiusp, f32 *dist);
 
-/* OverlapTarget @ 0x8010C448 */
 s32 pp_OverlapTarget(const s16 *slotp, const f32 *pos, const f32 *radiusp, f32 *dist)
 {
     s16 slot = *slotp;

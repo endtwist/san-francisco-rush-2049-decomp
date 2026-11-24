@@ -1,24 +1,16 @@
 /*
  * init_state_begin — loads the race options into the game's working variables for the new game mode.
  *
- * Outside attract mode (game state bit 8) it first writes the 21 user option bytes
- * (table at options) into the profile of each local player. It then copies the
- * common options into their working variables (volume and display options among them)
- * and applies the settings of the current game mode (game_mode, modes 0 to 6): total
- * laps, the opponent count, mirror mode, the weapons and damage switches, difficulty
- * (diff), the elimination rule and so on. Some of those come from the options
- * table, some are fixed per mode and in mode 3 they come from the circuit
- * session and the player's profile. In attract mode the settings are fixed demo values (3 laps
- * and so on). Finally, for game states whose bits are in the mask 0x7BF0FFFE, the two
- * switches at mirror_b and mirror_c are cleared.
+ * Outside attract mode (game state bit 8) it first writes the 21 user option bytes (table at options) into the profile of each local player. Some of
+ * those come from the options table, some are fixed per mode and in mode 3 they come from the circuit session and the player's profile. In attract
+ * mode the settings are fixed demo values (3 laps and so on).
  *
  * dc-direct: profile_option_set=save/profile_option_set.c
  * ROM: 0x800C9BE0 (1816 bytes)
- * Native: the 21 option bytes are read through a switch over the members (byte 17 of the original's run is the global language_chosen: the model keeps it apart); the
- * circuit rows of mode 3 are circuit_schedule[race_index] (bytes 0 to 2) and circuit_schedule[race_index] (bytes 3 and 4); the player's profile is the ProfileOwner chain
- * that nat_profile_owner_of builds from players[current].profile (session bytes b5 and b7 at profile +1785 and +1787); profile_option_set is a direct call with the typed handle.
- *
- * dc-vary: 80146124=02000000; 80146124=01000000; 80146124=03000000
+ * Native: the 21 option bytes are read through a switch over the members (byte 17 of the original's run is the global language_chosen: the model
+ * keeps it apart); the circuit rows of mode 3 are circuit_schedule[race_index] (bytes 0 to 2) and circuit_schedule[race_index] (bytes 3 and 4); the
+ * player's profile is the ProfileOwner chain that nat_profile_owner_of builds from players[current].profile (session bytes b5 and b7 at profile +1785
+ * and +1787); profile_option_set is a direct call with the typed handle.
  */
 #include "native/nat_bounds.h"
 #include "native/nat_profile_view.h"
@@ -55,7 +47,6 @@ static s8 option_byte(s32 i)
     }
 }
 
-/* init_state_begin @ 0x800C9BE0 */
 void pp_init_state_begin(const ProfileOwner *owner)
 {
     s32 i;
@@ -235,7 +226,7 @@ void pp_init_state_begin(const ProfileOwner *owner)
     }
 }
 
-/* init_state_begin @ 0x800C9BE0: the profile of the current player slot */
+/* the profile of the current player slot */
 void init_state_begin(void)
 {
     const ProfileOwner *owner = current_player < 4 ? nat_profile_owner_of(players[current_player].profile) : NULL;

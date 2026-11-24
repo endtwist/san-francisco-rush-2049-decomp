@@ -1,17 +1,13 @@
 /*
  * text_ellipsize_to_width — copies a text string, shortening it to fit a pixel width.
  *
- * Despite its name it does not track or update a race position. It copies src to dst. If src is wider than maxWidth pixels
- * it keeps the start, an ellipsis (the string at 0x80121DE8) and the last two
- * characters, and cuts characters out of the middle until the result fits. A
- * wide-character string (first byte 255, two bytes per character) is cut two bytes
- * at a time. text_width, text_strcpy and text_strcat do the measuring and copying;
- * the byte at 0x80149B70 is an extra pixel margin.
+ * Despite its name it does not track or update a race position. It copies src to dst. If src is wider than maxWidth pixels it keeps the start, an
+ * ellipsis (a string constant) and the last two characters, and cuts characters out of the middle until the result fits. A wide-character
+ * string (first byte 255, two bytes per character) is cut two bytes at a time. text_width, text_strcpy and text_strcat do the measuring and copying;
+ * the text margin setting is an extra pixel margin.
  *
  * ROM: 0x800BE7BC (484 bytes)
- * Native: dst and src are `u8 *` (the thunk maps them from their N64 addresses, native/nat_buf.h); the 24-byte frame buffer is a
- * local array. The text functions are the typed pp_text_* ones. The ellipsis is the string in debris_accel (a model
- * member typed f32; its bytes are the string).
+ * The text functions are the typed pp_text_* ones. The ellipsis is the string in debris_accel (a model member typed f32; its bytes are the string).
  *
  * dc-direct: 0x800B3FA4=game/frontend/text_width.c, 0x800BE6A4=game/frontend/text_strcpy.c, 0x800BE4F0=game/frontend/text_strcat.c, 0x800BE744=game/frontend/text_char_count.c
  */

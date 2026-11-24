@@ -1,7 +1,7 @@
 /*
  * munge_gLink_data — builds the active car lists from the slot table.
  *
- * Reads the slot table at 0x80153E88 and builds the active car list from each
+ * Reads the slot table at slots and builds the active car list from each
  * slot's control, drone type, in-game flag, model slot and place, then the human,
  * drone and own-drone lists. The field order matches the arcade munge_gLink_data.
  *
@@ -12,7 +12,7 @@
 
 void pp_munge_gLink_data(void);
 
-/* 0x80152768 is a s16 count in the game, the model keeps the word as s32: the s16 is its upper half (big-endian word). */
+/* rr_count is a s16 count in the game, the model keeps the word as s32: the s16 is its upper half (big-endian word). */
 static s16 hi16_get(s32 word)
 {
     return (s16)((u32)word >> 16);

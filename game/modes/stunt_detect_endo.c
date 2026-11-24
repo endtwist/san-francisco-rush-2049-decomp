@@ -1,11 +1,9 @@
 /*
  * stunt_detect_endo — detects an endo (a nose-down wheelie) and pays award type 8.
  *
- * Watches the front and rear wheel load measures of the player's car. It starts when
- * the rear wheels are light and the front heavily loaded, and keeps going while that
- * holds; when it ends it pays one award per 0.15 s beyond the first 0.25 s. It uses
- * bit 2 of the player's detector flags and the start and end times at +0x44 and +0x48
- * of the detector slice. The file holds a private copy of stunt_award (ROM stunt_award).
+ * Watches the front and rear wheel load measures of the player's car. It starts when the rear wheels are light and the front heavily loaded, and
+ * keeps going while that holds; when it ends it pays one award per 0.15 s beyond the first 0.25 s. It uses bit 2 of the player's detector flags and
+ * the start and end times (endo_start_44_ and t48) of the detector slice. The file holds a private copy of stunt_award (ROM stunt_award).
  *
  * ROM: 0x800C220C (524 bytes)  stunt_detect_endo
  * ROM: 0x800C1B60 (1188 bytes)  stunt_award
@@ -15,7 +13,6 @@
 
 void pp_stunt_detect_endo(s32 idx);
 
-/* stunt_detect_endo @ 0x800C220C */
 void pp_stunt_detect_endo(s32 idx)
 {
     StuntTrick *p = &NAT_AT(stunt_tricks, idx);

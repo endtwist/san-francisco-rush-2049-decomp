@@ -1,16 +1,13 @@
 /*
  * object_rotate_by_velocity_update — effect-node callback that spins a model.
  *
- * With arg1 == 0 the node is freed. While walk_disable is 0 the model's angular
- * velocity (three floats at its +108) scaled by the frame time (tick_dt)
- * rotates the model's UV matrix (+20).
+ * With arg1 == 0 the node is freed. While walk_disable is 0 the model's angular velocity (three floats at its +108) scaled by the frame time
+ * (tick_dt) rotates the model's UV matrix.
  *
  * ROM: 0x8010E694 (152 bytes)
- * Native: the node's link is the model record (a Target, the level object); its data word is an N64 address of the vector (AngleVec). rotateuv takes
- * the scaled angles as a local array.
  */
 #include "native/types.h"
-#include "native/nat_args.h"
+#include "native/nat.h"
 void pp_rotateuv(const f32 *angles, f32 *mat);
 void effect_node_free(EffectNode *node, s32 unlink);
 

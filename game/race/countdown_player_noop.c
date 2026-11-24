@@ -1,7 +1,7 @@
 /*
  * countdown_player_noop — pre-GO per-player hook with an empty body.
  *
- * Loops over the local players (num_humans, 0x8014A108) and does nothing in the
+ * Loops over the local players (num_humans, num_humans) and does nothing in the
  * loop. It is kept as a vestigial hook so the call sequence matches the ROM; it
  * has no effect on game state.
  *

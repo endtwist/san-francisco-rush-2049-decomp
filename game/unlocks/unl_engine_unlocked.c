@@ -1,7 +1,7 @@
 /*
  * unl_engine_unlocked — reads one player's "engine unlocked" flag.
  *
- * Returns the byte at 0x80150ED8 + row * 9 + column (9 engines per player).
+ * Returns the byte at unlock_engines + row * 9 + column (9 engines per player).
  *
  * ROM: 0x800F7604 (28 bytes)
  */

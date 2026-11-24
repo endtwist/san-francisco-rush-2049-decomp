@@ -18,17 +18,10 @@
  * ROM: 0x8009508C (32 bytes)  race_load_cmp_name
  * ROM: 0x8008AD48 (36 bytes)  race_load_cmp_name4
  */
-#include "runtime/pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_ghost.h"
-#include "native/nat_nb.h"
 #include "native/nat_reschunks.h"
 #include "physics/venue_native.h"
-#include "rom_calls.h"
-#undef venue_ids_init_and_spawn   /* the converted functions, called directly */
-#undef track_point_list_advance
 
 s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, Heap *arena);   /* boot/boot_spine.c */
 void pp_res_chunks_init(ResTab *table, void *header_block);
@@ -53,7 +46,7 @@ void track_point_list_advance(void);   /* track/track_point_list_advance.c: the 
 void battle_scorch_reset(void);   /* battle/src/battle_core.c: clears the scorch-mark ring (image B) */
 
 void (*race_load_spin_hook)(void);
-/* race_load_slots_reset (0x800A5BB8): native, in race_load_slots_reset.c; the hook it waits through is this one */
+/* race_load_slots_reset is native, in race_load_slots_reset.c; the hook it waits through is this one */
 
 #define KEY_WHDR 0x57484452   /* 'WHDR' */
 #define KEY_GDAT 0x47444154   /* 'GDAT' */
@@ -62,12 +55,12 @@ void (*race_load_spin_hook)(void);
 #define CARS_PER_PLAYER 13
 #define OPTION_SOUND_ROW 68   /* the sound option's table inside car_tex_index */
 
-/* ---- 0x800BB9B0 the venue (track / arena) loader --------------------------
- * (idx = venue index s8 0x8014978C: 0-5 tracks, 6-13 arenas, 14.. stunt /
+/* ---- race_load_venue the venue (track / arena) loader --------------------------
+ * (idx = venue index s8 track_index: 0-5 tracks, 6-13 arenas, 14.. stunt /
  *  obstacle; async = load through the loader thread; quiet = skip the
- *  0x800BB140 start-up) -> 1 when the venue is resident and set up, 0 while a
- * requested resource is still loading (the caller 0x800FB2C8 retries next
- * frame). Progress lives in venue_load and track_res_slots (the record 0x80143A10):
+ *  car_slots_shuffle_load start-up) -> 1 when the venue is resident and set up, 0 while a
+ * requested resource is still loading (the caller race_prepare_step retries next
+ * frame). Progress lives in venue_load and track_res_slots:
  *   venue_load.world_hdr_*  / track_res_slots.world_hdr_slot   resource idx+0x65 (venue world header block)
  *   venue_load.chunk_file_* / track_res_slots.chunk_file_slot   resource idx+0x78 (chunked file: WHDR/GDAT/GTLD), whdr_relocated, chunks_looked_up
  *   venue_load.gdat_*       / track_res_slots.gdat_slot  resource idx+0x8B -> the road header (audio_and_road_data.road_header)
@@ -110,7 +103,7 @@ static WorldHdrEntry *world_entry(WorldHdrEntry *first, s32 i)
     return (WorldHdrEntry *)nat_obj_at(NAT_SID_WorldHdrEntry, nat_map_n64(first) + WORLD_ENTRY_BYTES * (u32)i);
 }
 
-/* bsearch (0x80092C58) over the `n` entries from `first` for the venue name: the library routine's halving, the order is strcmp of the names */
+/* bsearch over the `n` entries from `first` for the venue name: the library routine's halving, the order is strcmp of the names */
 static WorldHdrEntry *world_entry_find(WorldHdrEntry *first, u32 n, const char *name)
 {
     u32 lo = 0, count = n;
@@ -136,7 +129,6 @@ static WorldHdrEntry *world_entry_find(WorldHdrEntry *first, u32 n, const char *
     return NULL;
 }
 
-/* 0x800BB9B0 */
 s32 race_load_venue(s32 idx, s32 async, s32 quiet)
 {
     ResTab chunks;
@@ -292,7 +284,7 @@ s32 race_load_venue(s32 idx, s32 async, s32 quiet)
     return 1;
 }
 
-/* the car colour byte of a profile block (profile_colour_get 0x800CDDE8): the byte +2 of the record of the block's mode (6, 4, 5, else the race one) */
+/* the car colour byte of a profile block (profile_colour_get): the byte +2 of the record of the block's mode (6, 4, 5, else the race one) */
 static u8 profile_block_colour(const ProfileBlock *block)
 {
     switch (block->mode) {
@@ -303,7 +295,7 @@ static u8 profile_block_colour(const ProfileBlock *block)
     }
 }
 
-/* the best time of a venue row of a profile block: the halfword at +0xE0 of the 96-byte row (the rows lie in prog_a) */
+/* the best time of a venue row of a profile block: a halfword of the 96-byte row (the rows lie in prog_a) */
 static u16 profile_block_best_time(const ProfileBlock *block, s32 row)
 {
     s32 at = 0xE0 - 0x8C + 96 * row;
@@ -317,13 +309,13 @@ static ProfileBlock *player_profile_block(s32 p)
     return NAT_AT(players, p).profile->object->next->data;
 }
 
-/* ---- 0x800F6AB8 ghost-race set-up (mode 2) ---------------------------------
+/* ---- race_load_ghosts ghost-race set-up (mode 2) ---------------------------------
  * Runs only in game mode 2. n = Expansion Pak ? 4 : 2 ghost slots. Once (ghost_refs_init_done): the profile handle cells ghost_race_profile_refs[i] name the
  * profile records ghost_race_profile_slots[i] and the handle cells ghost_race_header_cells[i] the ghost headers ghost_race_headers[i] (i < n). Attract (no_hud):
  * the slot count and the human count are 1. Then, for every human player i: the list cell ghost_race_entry_slots[i] names the entry ghost_race_entries[i]
  * (ghost_binds[i] names the cell, the entry's image the header cell); the player's ghost header: loaded = -1, best_time = the venue's best time word (u16 of the row
  * (hhigh ? 6 : 0) + track of the player's profile), player = track, mode = hhigh, name and idents of the profile, setup_front[0] = the car colour, 12 bytes of the car
- * setup (+0x744 + 16 * car of the profile), car, tick_len; unless attract: tail = (s32)((f32)((f64)best venue length + 10.0) * ticks_per_sec) samples and a heap
+ * setup (the car's saved setup record), car, tick_len; unless attract: tail = (s32)((f32)((f64)best venue length + 10.0) * ticks_per_sec) samples and a heap
  * buffer of 3 bytes each; head = 0. Then the slots i in [humans, n): a saved ghost list entry e = ghost_binds[i].slot (stop at the first NULL) is bound (back 1,
  * select 1); 0 -> the entry is dropped (ghost_binds[i..2] = [i+1..3]); else the ghost becomes car c (the running count, starting at the humans): its player record
  * (cleared, handle = the profile handle cell i, the profile record cleared with the ghost's name, car = port = i, active = header setup_front[0]), the seven per-car
@@ -331,7 +323,6 @@ static ProfileBlock *player_profile_block(s32 p)
  * car type, tune, variant, selection = c, flags 0xB0, kind 6), the car c (kind 2, fastin_modeltime = header tick_len); the count + 1 -> nslots. Finally num_humans
  * = local_player_count = the count. */
 
-/* 0x800F6AB8 */
 void race_load_ghosts(void)
 {
     s32 n = expansion_pak ? 4 : 2;
@@ -468,18 +459,18 @@ void race_load_ghosts(void)
 }
 
 /* ---- the two bsearch comparators of the load path ---------------------------
- * 0x8009508C (registry "pointer_compare_thunk") and 0x8008AD48
- * ("pointer_offset_wrapper") are the comparators 0x80092C58 (bsearch) calls
- * for the texture directory (0x800B24EC: key name vs 36-byte directory entry).
- * The ROM bodies are `jal 0x8008AD04` (strcmp) with the arguments unchanged /
+ * race_load_cmp_name (registry "pointer_compare_thunk") and race_load_cmp_name4
+ * ("pointer_offset_wrapper") are the comparators bsearch calls
+ * for the texture directory (MBOX_FindTexture_Err: key name vs 36-byte directory entry).
+ * The ROM bodies are `jal strcmp` (strcmp) with the arguments unchanged /
  * both + 4, and return its v0 (nothing touches v0 after the jal). The
  * generated ports are typed void ('v'), so through the dispatch bsearch
  * always saw 0 = "equal" and returned the middle entry: on the race load the
- * MAP_LG lookup found a font glyph sheet and the minimap blit 0x80109468
+ * MAP_LG lookup found a font glyph sheet and the minimap blit AnimateTrackMap
  * cleared 4.6 KB of that font resource, then faulted. These return the
  * strcmp result. The venue world header search of race_load_venue is a typed search
  * (world_entry_find) and no longer goes through bsearch. */
-/* strcmp of the two NUL-terminated names at N64 addresses (the texture directory is a block of the resource image): the bytes are
+/* strcmp of the two NUL-terminated names (the texture directory is a block of the resource image): the bytes are
  * read through the memory view and compared by the native strcmp */
 static s32 names_compare(u32 a, u32 b)
 {
@@ -492,15 +483,11 @@ static s32 names_compare(u32 a, u32 b)
     return order;
 }
 
-/* 0x8009508C */
 s32 race_load_cmp_name(u32 a, u32 b)
 {
     return names_compare(a, b);
 }
-/* 0x8008AD48 */
 s32 race_load_cmp_name4(u32 a, u32 b)
 {
     return names_compare(a + 4, b + 4);
 }
-
-/* 0x80096130 resource slot release: native, in res_slot_release.c */

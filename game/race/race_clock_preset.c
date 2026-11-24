@@ -2,7 +2,7 @@
  * race_clock_preset — presets the race tick counter and clock to -t.
  *
  * Sets the global time offset to -t and, for each of the six cars (stride 0x808
- * from 0x8014A250), its tick offset and scale. In link mode (game_mode == 2) the
+ * from cars), its tick offset and scale. In link mode (game_mode == 2) the
  * remote records keep their own scale and get round(t * k / scale).
  *
  * ROM: 0x800E762C (228 bytes)

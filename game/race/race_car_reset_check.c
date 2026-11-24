@@ -1,16 +1,9 @@
 /*
  * race_car_reset_check — per-frame car reset check.
  *
- * Run every frame from race_frame_update. A car that falls below y = -190, or
- * that is stuck or going the wrong way for long enough (a timer), is re-placed on
- * the road by car_place_on_path or car_respawn_start. The loop count is num_cars
- * (the field after the car table is zero in every race state and would skip the loop). On a child route the heading target is read from the child
- * record's point array (+0xC), not +4.
- *
- * Native: the cars are Car and CarData records (cars[], game_car[]), the player inputs players[]; the road descriptors and the route points are the
- * typed views the thunk gathers (nat_track_b6.h: RoadView with the child routes' point lists, RoadPointV for route_pts). race_road_next and mat3_mul_vec3
- * are native callees whose results the replay takes from the original's frame cells (nat_stage.h: the 32-byte frame holds the heading vector at +0, its
- * rotation at +12 and the segment and point at +24 / +28); race_car_tracked, car_respawn_start, car_place_on_path and atan2f are registry calls.
+ * Run every frame from race_frame_update. A car that falls below y = -190, or that is stuck or going the wrong way for long enough (a timer), is
+ * re-placed on the road by car_place_on_path or car_respawn_start. The loop count is num_cars (the field after the car table is zero in every race
+ * state and would skip the loop). On a child route the heading target is read from the child record's point array, not +4.
  *
  * ROM: 0x800CF69C (1548 bytes)
  */
@@ -21,7 +14,6 @@ void car_place_on_path(s16 mode, Car *state, s32 callbackFlag, const RoadPointV 
 f32 pp_atan2f(f32 y, f32 x);
 
 #define ROUTE_PTS_N 816
-#define FRAME 32u
 
 void pp_race_car_reset_check(const RoadView *road, const RoadPointV *route_pts);
 void race_car_reset_check(void);
@@ -114,7 +106,7 @@ void pp_race_car_reset_check(const RoadView *road, const RoadPointV *route_pts)
         }
         if (!(2.0f < vehicle->clock - model->start))
             continue;
-        segment = model->branch;     /* N64 +0xFA: the low half of the word at +0xF8 */
+        segment = model->branch;     /* the low half of a record word the model keeps as one s32 */
         point = model->node;
         for (j = 0; j < 5; j++) {
             (race_road_next)(segment, point, &segment, &point);

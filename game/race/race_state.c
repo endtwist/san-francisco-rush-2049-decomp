@@ -74,7 +74,7 @@ static void end_race(void)
 }
 static void music_fade(void)     /* the ROM wrapper (s1 1, s2 0, f20 0.0, f22 3.0) */
 {
-    pp_snd_master_volume_queue(0.0f, 3.0f, 1, 0);   /* IPA f20,f22,s1,s2 */
+    pp_snd_master_volume_queue(0.0f, 3.0f, 1, 0);
 }
 
 /* a replay is playing on the slot: its bind holds a stream record whose mode byte is not negative */
@@ -272,7 +272,6 @@ static void results_begin(void)
     gstate_next = 0x2000000u;
 }
 
-/* race_state_update @ 0x800FBF88 */
 void race_state_update(void)
 {
     u32 v = gstate;
@@ -287,7 +286,7 @@ void race_state_update(void)
         if (pp_race_prepare_step(1, 0) != 0) {
             first = 1;
             gstate_next = 0x200000u;
-            controller_and_player_input_clear();   /* a0 = 0 in the ROM; never read */
+            controller_and_player_input_clear();
             pre_go();
         } else {
             ping();

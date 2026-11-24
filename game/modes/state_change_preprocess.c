@@ -12,7 +12,6 @@
  * dc-direct: res_release_by_id=memory/res_release_by_id.c, 0x800A5BB8=race/race_load_slots_reset.c, player_cleanup_slots=race/player_cleanup_slots.c
  */
 #include "state.h"
-#undef player_cleanup_slots
 void pp_res_slot_activate(s32 index);
 void pp_res_release_by_id(s32 id);
 void race_load_slots_reset(void);
@@ -22,7 +21,7 @@ static s32 pp_res_slot_find(s32 arg0, s8 arg1);
 static void pp_res_ensure_active(s32 id);
 void pp_state_change_preprocess(void);
 
-static /* res_slot_find @ 0x80097694 */
+static
 s32 pp_res_slot_find(s32 arg0, s8 arg1)
 {
     {
@@ -40,7 +39,7 @@ s32 pp_res_slot_find(s32 arg0, s8 arg1)
 
 s32 bsp_resource_request(u32 id, u32 reload, u32 async, u32 kind, void *arena);   /* boot/boot_spine.c */
 
-static /* res_ensure_active @ 0x800C9334 */
+static
 void pp_res_ensure_active(s32 id)
 {
     {
@@ -51,7 +50,6 @@ void pp_res_ensure_active(s32 id)
     }
 }
 
-/* state_change_preprocess @ 0x800CA300 */
 void pp_state_change_preprocess(void)
 {
     {

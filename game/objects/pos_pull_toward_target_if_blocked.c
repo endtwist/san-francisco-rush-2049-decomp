@@ -1,18 +1,12 @@
 /*
  * pos_pull_toward_target_if_blocked — nudges a position a quarter of the way toward a target when a ray between them hits.
  *
- * Casts world_raycast from target to pos with range 0.5 (passed as raw bits
- * 0x3F000000 in $a3), mask 1 and flags 6, using a scratch result. When it
- * reports a hit, the vector from pos to target is normalised with
- * vec3_normalize (which may rewrite it) and pos moves by a quarter of that
+ * When it reports a hit, the vector from pos to target is normalised with vec3_normalize (which may rewrite it) and pos moves by a quarter of that
  * vector. Always returns 0.
  *
  * ROM: 0x800C69C0 (224 bytes)
- * Native: the positions are typed three-float vectors (the thunk hands the caller's: a heap record's field or a frame cell); the
- * vector is a local and vec3_normalize is called directly; the scratch result is a local matrix for world_raycast_at (the native entry
- * of world_raycast that takes native vectors).
  */
-#include "rom_calls.h"
+#include "pp_rt.h"
 u32 world_raycast_at(const f32 start[3], f32 end[3], f32 mat[9], f32 radius, s32 snap, s32 skipType);   /* track/world_raycast.c */
 f32 pp_vec3_normalize(f32 *v);   /* math/vec3_normalize.c */
 

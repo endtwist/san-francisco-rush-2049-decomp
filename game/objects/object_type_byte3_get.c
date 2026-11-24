@@ -4,7 +4,7 @@
  * Runs pp_text_font_tables_refresh(0), which re-reads the font metrics address from
  * the font resource slot into text.bank and, when it changed, rebuilds the
  * cached pointers: the entry table (12-byte entries after the 16-byte header),
- * the 256-entry id-to-index map and a few font parameters. Then returns the byte at +3 of the header. The original file carries
+ * the 256-entry id-to-index map and a few font parameters. Then returns byte 3 of the header. The original file carries
  * private copies of res_slot_data_get (data word of the 20-byte resource slot) and the empty res_debug_hook it calls.
  *
  * ROM: 0x800B3F28 (40 bytes)  object_type_byte3_get

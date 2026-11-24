@@ -20,7 +20,6 @@
 
 void pp_stunt_award(s32 idx, s32 code, s32 hits);
 
-/* stunt_award @ 0x800C1B60 */
 void pp_stunt_award(s32 idx, s32 code, s32 hits)
 {
     (void)hits;

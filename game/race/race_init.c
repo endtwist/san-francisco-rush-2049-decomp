@@ -22,7 +22,6 @@ void car_slots_clear(s32 car);
 
 #define CARS 6                  /* car records */
 #define PART_ROW_SIZE 13        /* one byte per car body in each part table */
-#define PART_COUNT 5            /* tables: transmission, engine, tires, frame, texture */
 #define SLOT_PRESENT 0x80       /* SlotStatus.flags_6_: the slot is in the race */
 #define KIND_DRONE 0            /* SlotStatus.kind */
 #define KIND_LOCAL 6
@@ -157,7 +156,7 @@ static void init_slot(s32 i)
     }
     car->last_cp = 0;
     {
-        s32 next = car->last_cp + 1;                    /* inlined 0x800B930C */
+        s32 next = car->last_cp + 1;                    /* inlined func_800B930C */
 
         if (next == cp_hdr.count)
             next = cp_hdr.loop_checkpoint;
@@ -200,7 +199,6 @@ static void init_slot(s32 i)
     }
 }
 
-/* 0x800EC2F8 */
 void race_init(void);
 
 void race_init(void)

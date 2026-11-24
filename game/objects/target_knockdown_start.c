@@ -1,10 +1,10 @@
 /*
  * target_knockdown_start — starts the knock-down of a hit target.
  *
- * Sets the target state (+90) to 7 and allocates an effect node using the type's
- * callback with the timer from 0x801249BC. The target's direction is the car
+ * Sets the target state to 7 and allocates an effect node using the type's
+ * callback with the timer from target_knockdown_time. The target's direction is the car
  * velocity times 0.125, normalised into the target matrix. Clears flag bits 1
- * and 2, links the node into 0x801391F0 and plays the hit sound.
+ * and 2, links the node into freelist and plays the hit sound.
  *
  * ROM: 0x8010D9CC (300 bytes)
  * Native: Target and EffectNode records; the direction handed to LookInDir is a local with a pseudo address.

@@ -20,9 +20,6 @@
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"
-#undef race_drone_catchup
-#undef set_catchup
-#undef map_range_clamped
 
 void race_drone_catchup(void);
 void set_catchup(void);
@@ -173,7 +170,6 @@ static void steer(Frame *f, s16 index, s32 n, s16 nhum)
     CAR(index).time_boost = approach(CAR(index).time_boost, time_scale);
 }
 
-/* race_drone_catchup @ 0x800F93A0 */
 void race_drone_catchup(void)
 {
     Frame frame;

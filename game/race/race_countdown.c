@@ -1,14 +1,14 @@
 /*
  * race_countdown — the race countdown and deadline helpers.
  *
- * race_countdown runs every pre-GO frame. The countdown digit (s16 0x80152032)
+ * race_countdown runs every pre-GO frame. The countdown digit (s16 countdown_value)
  * is the time left to the deadline that the first pre-GO frame set, rounded
  * towards zero. When it reaches zero the GO state (0x100000) is requested in
- * gstate_next. race_go_reset runs at GO: it clears lead_time (0x80152018) and the
- * byte at 0x80152031, and for each car clears its record +0x108 and copies its
- * position to 0x80152218 + 12 * i. race_time_limit gives the race deadline in
+ * gstate_next. race_go_reset runs at GO: it clears lead_time and the
+ * byte at lead_flag, and for each car clears its record +0x108 and copies its
+ * position to prev_pos + 12 * i. race_time_limit gives the race deadline in
  * seconds: 600 unless game_mode is 2 and track_index is 0 to 5, when it is the
- * table entry for that track (0x80111754).
+ * table entry for that track (track_time_limit).
  *
  * ROM: 0x800FBF2C (92 bytes)  race_countdown
  * ROM: 0x800FBE60 (120 bytes)  race_go_reset
@@ -21,7 +21,6 @@
 
 f32 pp_shim_viGetTimeToDeadline(void);   /* runtime/shims/shims.c: the time left to the frame deadline */
 
-/* 0x800FBF2C */
 void race_countdown(void)
 {
     f32 t = pp_shim_viGetTimeToDeadline() + countdown_ceil_bias;
@@ -30,7 +29,6 @@ void race_countdown(void)
         gstate_next = 0x100000;
 }
 
-/* 0x800FBE60 */
 void race_go_reset(void)
 {
     s32 n = num_cars;
@@ -48,7 +46,6 @@ void race_go_reset(void)
     }
 }
 
-/* 0x800FBED8 */
 f32 race_time_limit(void)
 {
     if (game_mode == 2) {

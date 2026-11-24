@@ -9,7 +9,6 @@
 
 s32 pp_target_overlap_none(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 
-/* target_overlap_none @ 0x8010C7CC */
 s32 pp_target_overlap_none(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
 {
     {

@@ -11,7 +11,6 @@
  */
 #include "native/nat_idx.h"
 #include "native/nat_road_table.h"
-#undef race_road_next   /* rom_calls.h: the registry call macro of this function */
 
 void race_road_next(s32 branch, s32 idx, s32 *out_branch, s32 *out_idx);
 

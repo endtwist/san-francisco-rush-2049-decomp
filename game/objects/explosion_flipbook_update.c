@@ -3,7 +3,7 @@
  *
  * Does nothing while walk_disable is non-zero. The effect is freed when the
  * update flag is 0 or the car's active byte is clear. Otherwise the car
- * vector is copied into the scene node's data (+36..+44), the node value
+ * vector is copied into the translation of the scene node, the node value
  * counts down by the frame time and each time it expires it is reset to
  * the frame interval and the texture is advanced through the frame table
  * (30 frames, then the node is freed). On frame 3 it calls car_explosion_spawn
@@ -27,7 +27,6 @@ void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
 
 void pp_explosion_flipbook_update(EffectNode *node, s16 update);
 
-/* explosion_flipbook_update @ 0x800908A0 */
 void pp_explosion_flipbook_update(EffectNode *node, s16 update)
 {
     if (walk_disable)

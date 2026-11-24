@@ -1,15 +1,14 @@
 /*
  * car_anim_slot_update — per-frame visibility and scale of a car part model.
  *
- * With mode 0 the part's scene node is hidden and the record cleared. Otherwise the record (the car in its index, flags bit 0 selects the
- * side) looks up the car's side record; when its flag 16 is set the node is shown, its matrix reset to the identity, and its scale (the
- * middle diagonal element) set from the car's pose value (the stick x of its input record) times 8 (or -8 on the other side), at least
- * 2.0. Otherwise the node is hidden. Visibility is then set from the car flags (16 off, hidden byte) and, when it applies, the part's
- * quality detail and the top bit of the scene flags are set or cleared according to the view flag (car flag 8 or the invisible-car cheat).
+ * With mode 0 the part's scene node is hidden and the record cleared. Otherwise the record (the car in its index, flags bit 0 selects the side) looks
+ * up the car's side record; when its flag 16 is set the node is shown, its matrix reset to the identity, and its scale (the middle diagonal element)
+ * set from the car's pose value (the stick x of its input record) times 8 (or -8 on the other side), at least 2.0. Otherwise the node is hidden.
+ * Visibility is then set from the car flags (16 off, hidden byte) and, when it applies, the part's quality detail and the top bit of the scene flags
+ * are set or cleared according to the view flag (car flag 8 or the invisible-car cheat).
  *
- * Native: the record is a CarSlot of the car (handle = scene node, index = car, cb = the callback word, flags), the side records are
- * slots 16 and 17 of the car's slot table, the pose a PlayerRec and the matrix an Xform. The nodes are shown and hidden through the
- * registry calls; the identity is copied by mat3_copy (a direct call) from the constant identity.
+ * Native: the record is a CarSlot of the car (handle = scene node, index = car, cb = the callback word, flags), the side records are slots 16 and 17
+ * of the car's slot table, the pose a PlayerRec and the matrix an Xform.
  *
  * ROM: 0x80091874 (636 bytes)
  *
@@ -22,7 +21,6 @@ void (mat3_copy)(const f32 *src, f32 *dst);
 void scene_node_hide(s32 node, s32 mode, u32 views);
 void scene_node_show(s32 node, s32 mode, u32 views);
 
-#undef car_anim_slot_update /* rom_calls.h: the registry call macro of this function */
 
 /* the identity matrix (constant data of the ROM) */
 static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };

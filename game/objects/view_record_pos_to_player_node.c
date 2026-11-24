@@ -2,7 +2,7 @@
  * view_record_pos_to_player_node — copies a view's x and z position to its linked object.
  *
  * If the node pointer of player `player` is non-null, the x and z floats of the player's view
- * (views[player].eye[0] and [2]) are copied into that node at +0x24 and +0x2C.
+ * (views[player].eye[0] and [2]) are copied into that node's translation (x and z).
  *
  * ROM: 0x800B80C8 (84 bytes)
  */

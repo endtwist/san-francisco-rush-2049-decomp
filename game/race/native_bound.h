@@ -1,9 +1,9 @@
 /*
  * native_bound.h -- the bounds check of the address-audit rule for converted race and modes code.
  *
- * A native array has the length the state model gives it (cars 6, players 4, ...); the emulated code ran past it into the
- * next block. nb_idx returns the index when it is in 0..n-1 and stops the game thread (pp_fault) otherwise, so an index
- * that left its table is a fault and not a write into a neighbouring global.
+ * A native array has the length the state model gives it (cars 6, players 4, ...); an index past it would run into the next block. nb_idx returns the
+ * index when it is in 0..n-1 and stops the game thread (pp_fault) otherwise, so an index that left its table is a fault and not a write into a
+ * neighbouring global.
  */
 #ifndef RACE_NATIVE_BOUND_H
 #define RACE_NATIVE_BOUND_H

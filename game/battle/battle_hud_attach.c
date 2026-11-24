@@ -1,10 +1,10 @@
 /*
  * battle_hud_attach — gives a player a HUD scene object (battle overlay, image B).
  *
- * Does nothing when the player's HUD handle is already set (not below 0). Otherwise the HUD draw record of the player's car data (its slot 20,
- * CarData + 0x2F0) is set up (state cleared, the draw callback word, the player id, the time word copied from timer_sec), a scene object is created for
+ * Does nothing when the player's HUD handle is already set (not below 0). Otherwise the HUD draw record of the player's car data (its slot 20)
+ * is set up (state cleared, the draw callback word, the player id, the time word copied from timer_sec), a scene object is created for
  * it (scene_node_create_owned with the HUD texture id, 15, the car part slot's first id, 0x2000, the player, -1, 1) whose handle is kept in the
- * HUD record and in the car part slot (+0x18), and the object is offset by the HUD mount vector of the player's car type
+ * HUD record and in the car part slot, and the object is offset by the HUD mount vector of the player's car type
  * (scene_node_pose_set). player is a halfword.
  *
  * ROM: 0x8038C910 (276 bytes)

@@ -1,14 +1,6 @@
 /*
- * player_coin_count — counts a player's coins for the current track and mode.
- * Returns the coin count of player index, read from the player's profile record
- * for the current track (track_index) and mode. lane is the bit mask the count
- * uses (0xFF00 or 0xFF).
- *
- * Native: the player is players[index] (its handle is a pointer to the profile slot, default_car[selector], set on first use; the
- * selector is the byte at +1 of the first word, `car`), the profile is reached through the typed chain of profile_types.h (slot, object,
- * resource, NlProfile) that the thunk builds from the handle; the coins are NlProfile.track[mode].coins (modes 0..5) and
- * NlProfile.stunt[mode - 14].coins (modes 14..17). The bit count is the callee unl_bitcount (a direct call in the end state; under the
- * harness its registry call is replayed).
+ * player_coin_count — counts a player's coins for the current track and mode. Returns the coin count of player index, read from the player's profile
+ * record for the current track (track_index) and mode. lane is the bit mask the count uses (0xFF00 or 0xFF).
  *
  * ROM: 0x800B78F0 (336 bytes)
  */
@@ -25,7 +17,6 @@ static u32 player_selector(const PlayerRec *player)
     return ((u32)player->car >> 16) & 0xFFu;
 }
 
-/* player_coin_count @ 0x800B78F0 */
 u8 player_coin_count(s32 index, s32 lane, const ProfileOwner *owner)
 {
     s32 mode = track_index;

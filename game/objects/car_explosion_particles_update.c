@@ -1,16 +1,14 @@
 /*
  * car_explosion_particles_update — effect-node callback of the car explosion.
  *
- * Installed by car_explosion_spawn. Nothing happens while walk_disable is non-zero. The explosion lifetime of the car's particle pool
- * counts down by the frame time (tick_dt); when it reaches 0, or the car's respawn state is non-negative, the four particle scene
- * nodes are freed. When the car's enabled byte is clear it also frees the glow node (with expansion_pak set or track_index >= 6),
- * frees the particles and the effect node. While running it copies the car position into the pool and animates the particles with the
- * shared random generator (seed) and the matrix rotations mat3_rotate_x and mat3_rotate_y.
+ * Installed by car_explosion_spawn. Nothing happens while walk_disable is non-zero. The explosion lifetime of the car's particle pool counts down by
+ * the frame time (tick_dt); when it reaches 0, or the car's respawn state is non-negative, the four particle scene nodes are freed. When the car's
+ * enabled byte is clear it also frees the glow node (with expansion_pak set or track_index >= 6), frees the particles and the effect node. While
+ * running it copies the car position into the pool and animates the particles with the shared random generator (seed) and the matrix rotations
+ * mat3_rotate_x and mat3_rotate_y.
  *
- * Native: the pool is car_particle_pools[car] (the node's state is the car index), its four particles the CarParticle records of
- * car_particles_<car> and their scene-node handles the pool's handle_0..3 (handle_4 is the glow node); the colour words are the scene
- * nodes' v3C. The particle matrices are rotated by the registry calls (they take the matrix's address) and the nodes freed by
- * scene_node_free (the node index) and effect_node_free (the node's address).
+ * Native: the pool is car_particle_pools[car] (the node's state is the car index), its four particles the CarParticle records of car_particles_<car>
+ * and their scene-node handles the pool's handle_0..3 (handle_4 is the glow node); the colour words are the scene nodes' v3C.
  *
  * ROM: 0x80090FEC (2184 bytes)
  */
@@ -20,7 +18,6 @@ void mat3_rotate_x(f32 angle, f32 (*uv)[3]);
 void mat3_rotate_y(f32 angle, f32 (*uv)[3]);
 void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
 
-#undef car_explosion_particles_update /* rom_calls.h: the registry call macro of this function */
 
 void car_explosion_particles_update(EffectNode *obj, s16 mode);
 

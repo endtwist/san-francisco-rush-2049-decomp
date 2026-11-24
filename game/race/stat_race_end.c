@@ -1,11 +1,9 @@
 /*
  * stat_race_end — end-of-race release of a car's model buffer.
  *
- * Frees the heap block that the car model slot `index` points at (the slot's data
- * buffer, car_model_slots[index], the table starting at index -3), with the ROM's
- * poison fill and its merge with the neighbouring free blocks, under the lock at
- * 0x80152770. The find and free steps are the ROM's heap routines (the same body
- * as heap_free.c, which the native code calls directly), on the native Heap and Block records.
+ * Frees the heap block that the car model slot `index` points at (the slot's data buffer, car_model_slots[index], the table starting at index -3),
+ * with the ROM's poison fill and its merge with the neighbouring free blocks, under the heap lock. The find and free steps are the ROM's heap
+ * routines (the same body as heap_free.c, which the native code calls directly), on the native Heap and Block records.
  *
  * Native: the buffer address is the slot's typed data pointer. The slot's pointer is
  * not cleared (the ROM did not clear it either: it only passes the address on).

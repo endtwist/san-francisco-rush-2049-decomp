@@ -15,7 +15,6 @@
 
 s8 player_state_get(s32 index);
 
-/* player_state_get @ 0x800AC898 */
 s8 player_state_get(s32 index)
 {
     return res_slots[NAT_IDX(index, 64)].loaded;

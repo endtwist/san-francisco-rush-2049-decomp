@@ -1,7 +1,7 @@
 /*
  * unl_any_circuit — tells whether any active player has a circuit unlocked.
  *
- * Returns 1 when, for any of the num_humans (0x8014A108) players, the circuit flag field (0..3, 4 per player at 0x80150E88)
+ * Returns 1 when, for any of the num_humans players, the circuit flag field (0..3, 4 per player at unlock_circuits)
  * is set, else 0.
  *
  * ROM: 0x800F7564 (76 bytes)

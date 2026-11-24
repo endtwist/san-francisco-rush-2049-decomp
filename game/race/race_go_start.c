@@ -1,8 +1,8 @@
 /*
  * race_go_start — the start of play.
  *
- * Starts every car's sounds (0x800D5E64), sets 0x8011EAE4, and sets the sim run
- * flag (running, 0x801525F0).
+ * Starts every car's sounds (car_sounds_start), sets rumble, and sets the sim run
+ * flag (running, running).
  *
  * ROM: 0x800D60AC (180 bytes)
  */

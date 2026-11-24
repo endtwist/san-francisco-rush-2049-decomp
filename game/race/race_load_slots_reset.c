@@ -12,13 +12,11 @@
  * The callees are direct calls.
  *
  * dc-direct: 0x800A5A40=camera/viewport_fullscreen_set.c, 0x800A5488=hud/hud_obj_pool_init.c, 0x80096130=race/res_slot_release.c,
- * 0x800A51E0=memory/heap_compact.c, 0x800A5158=frontend/lang_init.c
+ * heap_compact=memory/heap_compact.c, lang_init=frontend/lang_init.c
  */
 #include "native/nat.h"
 #include "native/nat_queues.h"
 
-#undef viewport_fullscreen_set
-#undef hud_obj_pool_init
 
 void race_load_slots_reset(void);
 void viewport_fullscreen_set(void);
@@ -40,7 +38,6 @@ static void spin_gfx_count(void)
     }
 }
 
-/* 0x800A5BB8 */
 void race_load_slots_reset(void)
 {
     OSMesg msg;

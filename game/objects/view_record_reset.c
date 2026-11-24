@@ -2,9 +2,7 @@
  * view_record_reset — resets one view record.
  *
  * The view index is the lowest set bit of the mask argument (3 if none of the
- * bits 0-2 is set). The record (152 bytes at 0x80150B70) gets its index byte
- * (+148), a zero position (+36..+44), a copy of the identity matrix at
- * 0x8011418C and a zero at +144.
+ * bits 0-2 is set). The record views[i] gets its player index, a zero eye position, a copy of the identity matrix as its orientation and a zero spring_save.
  *
  * ROM: 0x800B821C (172 bytes)
  */

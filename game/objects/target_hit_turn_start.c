@@ -1,11 +1,11 @@
 /*
  * target_hit_turn_start — starts the turn reaction of a hit target.
  *
- * Sets the target state (+90) to 7 and allocates an effect node that runs the
- * type's visual callback (table entry at 0x80117530 + type * 48, +12) with a
+ * Sets the target state to 7 and allocates an effect node that runs the
+ * type's visual callback (the object_models entry of its type) with a
  * frame time of 1/30. If the hitting car's velocity points along the target's
  * direction the target matrix is turned half a circle about y. Clears flag
- * bits 2 and 4, links the node into the active list 0x801391F0 and plays the
+ * bits 2 and 4, links the node into the active list freelist and plays the
  * type's hit sound.
  *
  * ROM: 0x8010DBB8 (324 bytes)

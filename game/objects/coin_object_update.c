@@ -7,7 +7,7 @@
  * a number (the kind's coin counter, plus 8 for the flag 64 kind), a spin of 3 about y, a scene node at the entity position and
  * a colour, then for each player it asks track_coin_collected: players who
  * already have the coin get the node hidden for them, the others are noted in
- * the coin's missing mask (+72); when every player has it the coin is freed.
+ * the coin's missing mask; when every player has it the coin is freed.
  * Every frame the spin rate scaled by the frame time rotates the coin matrix.
  * resource_set_object and resource_set_color are small helpers that write the
  * object and colour fields of a scene resource record (the 68-byte ModelRec of models[]).
@@ -56,7 +56,6 @@ static void coin_free(EffectNode *node, Target *entity, TargetData *coin)
     effect_node_free(node, 1);
 }
 
-/* coin_object_update @ 0x8010E0FC */
 void pp_coin_object_update(EffectNode *node, s16 update)
 {
     Target *entity;

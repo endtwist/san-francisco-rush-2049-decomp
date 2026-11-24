@@ -1,11 +1,9 @@
 /*
  * ui_box_text_pair_set — sets the text of five blit rows from two 4-byte strings.
  *
- * Copies the 4 bytes at arg1 to arg0+2..5 and the 4 bytes at arg2 to arg0+6..9, then for
- * each of the five blit objects held at arg0+12, +16, ... points its text at the first
- * copy for the object at index 8 (the third) and at the second copy for the others, sets
- * its byte +24 from the fourth byte of the matching source, and calls UpdateBlit.
- * Despite its name it checks no unlock.
+ * Copies the 4 bytes of the first string into text_a and the 4 bytes of the second into text_b, then for each of the box's five blit parts points its
+ * image at the first copy for the third part and at the second copy for the others, sets its alpha from the fourth byte of the matching source, and
+ * calls UpdateBlit. Despite its name it checks no unlock.
  *
  * ROM: 0x800DC794 (248 bytes)
  * dc-direct: UpdateBlit=hud/UpdateBlit.c
@@ -14,7 +12,6 @@
 
 void pp_ui_box_text_pair_set(UiBox *box, const u8 *first, const u8 *second);
 
-/* ui_box_text_pair_set @ 0x800DC794 */
 void pp_ui_box_text_pair_set(UiBox *box, const u8 *first, const u8 *second)
 {
     s32 i;

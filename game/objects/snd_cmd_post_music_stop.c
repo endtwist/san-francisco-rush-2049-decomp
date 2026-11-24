@@ -1,9 +1,9 @@
 /*
  * snd_cmd_post_music_stop — queues a type 1 sound command.
  *
- * Same as snd_cmd_post_stop_all with type 1: waits on the queue at 0x80142728,
- * allocates a command, sets its type byte (+2) to 1, releases the queue and
- * posts the command to the queue at 0x801427A8.
+ * Same as snd_cmd_post_stop_all with type 1: waits on the sound queue lock,
+ * allocates a command, sets its type byte to 1, releases the queue and
+ * posts the command to the sound command queue.
  *
  * ROM: 0x800C87F4 (104 bytes)
  */

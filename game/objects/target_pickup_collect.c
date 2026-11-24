@@ -1,19 +1,15 @@
 /*
  * target_pickup_collect — handles a car collecting a pickup target.
  *
- * Clears flag bit 4 of the target. If the car's state byte (0x80152B74 +
- * slot * 952) is non-negative and track_coin_collected accepts the pickup
- * number, it calls track_coin_mark_collected for the player, hides the target's two scene
- * nodes for that car, clears the car's bit in the missing mask (+72) and, when
- * the mask becomes 0, flags the target 0x80 (finished). It then plays the
- * pickup sound.
+ * Clears flag bit 4 of the target. If the car's view slot (game_car[slot].view_slot) is non-negative and track_coin_collected accepts the pickup
+ * number, it calls track_coin_mark_collected for the player, hides the target's two scene nodes for that car, clears the car's bit in the missing
+ * mask and, when the mask becomes 0, flags the target 0x80 (finished). It then plays the pickup sound.
  *
  * ROM: 0x8010DF90 (364 bytes)
  * Native: Target and TargetData records (the coin data the target points to); the callees take the node and car numbers.
  */
 #include "native/nat_idx.h"
 #include "native/types.h"
-#undef scene_node_hide
 void scene_node_hide(s32 node, s32 mode, u32 views);
 u32 track_coin_collected_of_player(s32 index, s32 bit);   /* track/track_coin_collected.c */
 void pp_track_coin_mark_collected(s32 index, s32 bit);   /* math/track_coin_mark_collected.c */

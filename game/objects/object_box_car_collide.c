@@ -1,24 +1,17 @@
 /*
  * object_box_car_collide — tests a car against a box-shaped object and reports a hit.
  *
- * Takes the object, a pointer to the car slot, and two unused arguments. The
- * box record is entry (object +101) of the 64-byte table at *0x80150F38. It
- * returns 0 immediately for a non-collidable car or when the squared centre
- * distance exceeds the squared sum of the box radius and the car radius. Then
- * each of the car's four corner points is carried into the box's local frame
- * and compared with the box's min and max extents; for the first corner inside
- * it calls car_object_collide with the car, the box, the centre offset and the
- * local point. The function always returns 0.
+ * Takes the object, a pointer to the car slot, and two unused arguments. The box record is entry (object +101) of the 64-byte table at
+ * *movcoll_bodies. It returns 0 immediately for a non-collidable car or when the squared centre distance exceeds the squared sum of the box radius
+ * and the car radius. Then each of the car's four corner points is carried into the box's local frame and compared with the box's min and max
+ * extents; for the first corner inside it calls car_object_collide with the car, the box, the centre offset and the local point. The function always
+ * returns 0.
  *
- * Native: the object is a Target (index: the slot of its body), the car a Car, the box a MovcollBody with its MovcollRec (box limits, y limits,
- * radius), the car slot a pointer to an s16 (the thunk reads it). A car slot outside 0..5 and a body index below 0 are faults. The three vectors
- * (the centre offset, the corner in the car frame and in the box frame) are locals. The callees vec3_mul_mat3, mat3_mul_vec3 and car_object_collide
- * are the native functions, called directly in the end state; under the harness their registry calls are replayed and the results are the
- * recorded ones (nat_stage.h; the original's frame is 40 bytes: the offset at +0, the corner at +12, the box-frame point at +24).
+ * A car slot outside 0..5 and a body index below 0 are faults. The three vectors (the centre offset, the corner in the car frame and in the box
+ * frame) are locals.
  *
  * ROM: 0x8010C02C (696 bytes)
  */
-#undef object_box_car_collide   /* rom_calls.h names the callers' macro; this file defines the function */
 #include "native/nat_bounds.h"
 #include "physics/movcoll_native.h"
 
@@ -31,7 +24,6 @@ void (vec3_mul_mat3)(const f32 *vec, f32 *out, const f32 *mat);
 void (mat3_mul_vec3)(const f32 *vec, f32 *out, const f32 *mat);
 void (car_object_collide)(s32 unused, Car *car, const MovcollBody *body, const f32 *dir, const f32 *pos);
 
-/* object_box_car_collide @ 0x8010C02C */
 s32 pp_object_box_car_collide(const Target *object, const s16 *index, const void *arg2, const void *arg3)
 {
     Car *car;

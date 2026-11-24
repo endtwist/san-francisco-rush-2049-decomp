@@ -3,8 +3,8 @@
  *
  * Not a countdown. Each frame it scans the local players (one when game_mode is 2,
  * otherwise num_humans) for the first pad whose connected flag is 0 and stores that
- * index at 0x801613B0. If every pad is connected it parks the scroll position
- * (word 0x801146F8) at 320 and returns. Otherwise it builds a line from the
+ * index at first_missing_pad. If every pad is connected it parks the scroll position
+ * (word controller_missing_x) at 320 and returns. Otherwise it builds a line from the
  * pointers at byte offsets 496, 500, 504, 508 and 512 of the lang_strs table, with
  * the player number (index + 1) and the player count, and draws it in font 11,
  * colour 22 at x = the scroll position. The line is at y = 8 when the game state has
@@ -14,8 +14,7 @@
  *
  * ROM: 0x800FBC30 (496 bytes)
  * Native: the pads are pads[] (PadState.connected), the language strings are entries of lang_text.strs (native/nat_str.h, byte offsets 496 .. 512), the scroll
- * position is controller_missing_x and the first pad without a controller first_missing_pad. The two buffers the original kept in its 264-byte frame (the number at
- * +0, 8 bytes; the line at +8, 256 bytes) are local arrays; the two format strings ("%d" and "%s%s%s%s%s%d%s") are string literals; the text functions are the
+ * position is controller_missing_x and the first pad without a controller first_missing_pad. The two text buffers (the number, 8 bytes; the line, 256 bytes) are local arrays; the two format strings ("%d" and "%s%s%s%s%s%d%s") are string literals; the text functions are the
  * typed pp_text_* ones. The font lock is NAT_LOCK_FONT (platform state).
  *
  * dc-direct: 0x800B4360=render/rdl_text_sprintf.c, 0x800A4770=game/libc/strcat.c, 0x800B71D4=game/frontend/text_draw.c, 0x800B3FA4=game/frontend/text_width.c

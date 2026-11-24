@@ -17,7 +17,6 @@
  */
 #include "native/nat_track_b6.h"
 
-#undef race_branch_remap
 
 s32 race_branch_map(s32 node, s32 pos, s32 *out_node, s32 *out_pos, s32 stop_typed, s32 depth);
 s32 race_branch_remap(s32 node, s32 pos, s32 *out_node, s32 *out_pos, s32 stop_typed);

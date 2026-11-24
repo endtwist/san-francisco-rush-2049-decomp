@@ -1,18 +1,12 @@
 /*
  * rf_sound — car surface-sound layers.
  *
- * rf_car_surface_layers(car) sets the three surface-sound layers of a car from its
- * four wheels. Each wheel adds a weight, from the car's speed and the wheel's
- * surface, to layer A (surface 0), B (surface 1) or C (surfaces 2 and 3). The
- * largest sum wins; starting a layer stops the other two. rf_layer_update(state,
- * level, style) sets one layer's level and style, sending each only on change.
+ * rf_car_surface_layers(car) sets the three surface-sound layers of a car from its four wheels. Each wheel adds a weight, from the car's speed and
+ * the wheel's surface, to layer A (surface 0), B (surface 1) or C (surfaces 2 and 3). The largest sum wins; starting a layer stops the other two.
+ * rf_layer_update(state, level, style) sets one layer's level and style, sending each only on change.
  *
  * ROM: 0x800DFBA0 (1192 bytes)  rf_car_surface_layers
  * ROM: 0x800DFB08 (152 bytes)  rf_layer_update
- * Native: rf_car_surface_layers takes the Car; its layers are layers[slot] (three 20-byte layer records: handle, level, style, two more values).
- * layer_update sets the level and the style of one record on the typed members; rf_layer_update below is its exported form on the sound state
- * (layers_t) and the layer index (the registry entry of raceframe_adapters.c maps a record's N64 address to them). the layer is reset with
- * snd_layer_reset on the record's members (the model keeps them as parallel arrays).
  *
  * dc-direct: 0x80091C04=audio/snd_free.c, 0x80091CA4=audio/snd_params_set.c, 0x80091E5C=audio/snd_volume_set.c, 0x80092360=audio/snd_play.c
  */
@@ -21,7 +15,6 @@
 #include "native/nat_bounds.h"
 #include "audio/snd_layer.h"
 
-#undef rf_car_surface_layers
 
 u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);
 void pp_snd_free(s32 h);
@@ -54,7 +47,7 @@ static void layer_stop(layers_t *l, s32 k)
     snd_layer_reset(snd_layer_impact(l, k));
 }
 
-/* rf_layer_update @ 0x800DFB08: layer k of a slot's sound state takes the level and the style, each sent only when it changes */
+/* layer k of a slot's sound state takes the level and the style, each sent only when it changes */
 static void layer_update(layers_t *l, s32 k, f32 level, f32 style)
 {
     if (level != l->level[k]) {

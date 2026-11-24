@@ -1,17 +1,13 @@
 /*
  * code_string_encode — finishes the code bit buffer with its checksum and writes it out as a text code.
  *
- * Despite its name it awards no trophy. It appends the checksum (code_bits_checksum) to
- * the end of the bit buffer at 0x8012E618, then reads the buffer five bits at a time and
- * writes one character per group to `out` through the character table whose pointer is at
- * code_symbols, ending with a zero byte. It is the inverse of code_string_decode.
- * The file holds a private copy of code_bits_checksum (ROM code_bits_checksum).
+ * Despite its name it awards no trophy. It appends the checksum (code_bits_checksum) to the end of the bit buffer at code_bit_buffer, then reads the
+ * buffer five bits at a time and writes one character per group to `out` through the character table whose pointer is at code_symbols, ending with a
+ * zero byte. It is the inverse of code_string_decode. The file holds a private copy of code_bits_checksum (ROM code_bits_checksum).
  *
  * ROM: 0x800DC3F8 (388 bytes)  code_string_encode
  * ROM: 0x800DC120 (140 bytes)  code_bits_checksum
- * Native: the bit buffer is code_bit_buffer.data (32 bytes), the stream fields are code_bits.*, the character table is the byte run code_symbols.chars
- * points at (the thunk makes it a view of the table's 32 bytes). `out` is a `u8 *` into a window of the caller's buffer (native/nat_buf.h, built by the
- * thunk). A bit index past the 32 bytes of the buffer, or a symbol index past the 32 bytes of the table, is a fault (nat_index).
+ * A bit index past the 32 bytes of the buffer, or a symbol index past the 32 bytes of the table, is a fault (nat_index).
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"
@@ -19,7 +15,6 @@
 void pp_code_string_encode(u8 *out);
 static s32 pp_code_bits_checksum(void);
 
-/* code_bits_checksum @ 0x800DC120 */
 static s32 pp_code_bits_checksum(void)
 {
     u32 bit;
@@ -42,7 +37,6 @@ static s32 pp_code_bits_checksum(void)
     return sum;
 }
 
-/* code_string_encode @ 0x800DC3F8 */
 void pp_code_string_encode(u8 *out)
 {
     u32 sum;

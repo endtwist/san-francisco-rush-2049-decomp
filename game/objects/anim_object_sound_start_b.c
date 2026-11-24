@@ -1,9 +1,9 @@
 /*
  * anim_object_sound_start_b — switches a scene object to its second positioned voice.
  *
- * Unless the state byte (+100) is already 2, or it is 0 with the current voice
- * still playing, it releases the voice handle (+96) and starts the second track
- * id (+36) of the object's table entry at the object position (stored as -1 if
+ * Unless the state byte is already 2, or it is 0 with the current voice
+ * still playing, it releases the voice handle and starts the second track
+ * id of the object's table entry at the object position (stored as -1 if
  * the id is -1), then sets the state to 2. camera_track_entry is the same
  * voice_play_3d wrapper used by anim_object_sound_start_a.
  *
@@ -29,7 +29,6 @@ static s32 camera_track_entry(LevelObject *o, f32 volume, s32 id, s32 value)
     return pp_voice_play_3d(o->pos, 0, volume, 0.0f, 1.0f, 0.0f, (u32)id, 0, (u32)value, 128);
 }
 
-/* anim_object_sound_start_b @ 0x800BF1C8 */
 void pp_anim_object_sound_start_b(LevelObject *o)
 {
     ObjectModel *m;

@@ -1,10 +1,7 @@
 /*
  * player_cleanup_slots — deactivates the players' resource slots.
  *
- * For each of 16 entries it finds the resource slots with ids i + 22 and i + 38
- * and deactivates every one it finds (slot_deactivate).
- *
- * Native: no state of its own (slot ids and the two callee calls through the registry); only the types header changes.
+ * For each of 16 entries it finds the resource slots with ids i + 22 and i + 38 and deactivates every one it finds (slot_deactivate).
  *
  * ROM: 0x800C90E0 (112 bytes)
  */
@@ -14,7 +11,6 @@ s32 pp_res_slot_find(s32 arg0, s8 arg1);
 
 void player_cleanup_slots(void);
 
-/* player_cleanup_slots @ 0x800C90E0 */
 void player_cleanup_slots(void)
 {
     s32 i;

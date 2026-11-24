@@ -1,12 +1,12 @@
 /*
  * anim_object_sound_start_a — (re)starts the first positioned voice of a scene object.
  *
- * Releases the object's voice handle (+96), then looks up its table entry
- * (48 bytes at 0x80117530, index at +16). If the entry's first track id (+28)
+ * Releases the object's voice handle, then looks up its table entry
+ * (the object_models row of the object's model index). If the entry's first track id
  * is not -1 it starts a positioned voice at the object position and stores the
- * handle, otherwise it stores -1. The state byte (+100) becomes 0.
+ * handle, otherwise it stores -1. The state byte becomes 0.
  * camera_track_entry starts the voice with voice_play_3d, but returns -1 when
- * sound is disabled (byte 0x8010FFC0 is 0) or the id is -1.
+ * sound is disabled (byte sfx_enable is 0) or the id is -1.
  *
  * ROM: 0x800BF394 (200 bytes)  anim_object_sound_start_a
  * ROM: none (C helper)  camera_track_entry
@@ -29,7 +29,7 @@ static s32 camera_track_entry(LevelObject *o, f32 volume, s32 id, s32 value)
     return pp_voice_play_3d(o->pos, 0, volume, 0.0f, 1.0f, 0.0f, (u32)id, 0, (u32)value, 128);
 }
 
-/* anim_object_sound_start_a @ 0x800BF394: o is an entry of the level-object pool (level_objects), its table entry the object model. */
+/* o is an entry of the level-object pool (level_objects), its table entry the object model. */
 void pp_anim_object_sound_start_a(LevelObject *o)
 {
     ObjectModel *m;

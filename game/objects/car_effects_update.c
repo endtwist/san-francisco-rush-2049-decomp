@@ -1,22 +1,17 @@
 /*
  * car_effects_update — per-frame effects of one car.
  *
- * Sets crash_effect_early when the race clock value (rdptime scaled by 64/3000) is below a
- * threshold, chosen from three floats according to the 50.0 constant ticks_per_sec and the
- * player count. Then it starts crash_effect_spawn for the car's four wheels (the wheel's
- * effect state 2, or the matching car flag bit) and for flag bits 0x60 (kind 4). It then calls
- * the car's callback slots (21 entries of 24 bytes) that have a function set, and finishes
- * with car_skids_update.
- *
- * dc-vary: 8002AFB4=42480000,80124F70=0000002F,80123C10=3F800000; 8002AFB4=41F00000,8014A108=00020000,80124F70=0000002F,80123C14=3F800000; 8002AFB4=41F00000,8014A108=00010000,80124F70=0000002F,80123C18=3F800000
- *   (forced variants: the race clock value (47 * 64 / 3000 = 1) exactly at the threshold of each of the three branches: 50 ticks, two or more humans, fewer)
+ * Sets crash_effect_early when the race clock value (rdptime scaled by 64/3000) is below a threshold, chosen from three floats according to the 50.0
+ * constant ticks_per_sec and the player count. Then it starts crash_effect_spawn for the car's four wheels (the wheel's effect state 2, or the
+ * matching car flag bit) and for flag bits 0x60 (kind 4). It then calls the car's callback slots (21 entries of 24 bytes) that have a function set,
+ * and finishes with car_skids_update.
  *
  * ROM: 0x800B0180 (848 bytes)
- * Native: the car is player, its model cars[player] (the four effect states are the halfwords from sviscode, checked by crash_effect.c)
- * and its game record game_car[player], whose 21 scene-node slots are the CarSlot table of the car (car_native.h). crash_effect_spawn
- * (converted) and car_skids_update are direct calls. The slot callback is the CarSlotFn set by the slot initialisers (car_scene_slots_init,
- * car_trail_slot_init, car_anim_slot_init, car_part_slots_init, car_models_quads_create, car_slot_nodes_init, battle_hud_attach); it is called with the
- * slot and the operation 1.
+ * Native: the car is player, its model cars[player] (the four effect states are the halfwords from sviscode, checked by crash_effect.c) and its game
+ * record game_car[player], whose 21 scene-node slots are the CarSlot table of the car (car_native.h). crash_effect_spawn (converted) and
+ * car_skids_update are direct calls. The slot callback is the CarSlotFn set by the slot initialisers (car_scene_slots_init, car_trail_slot_init,
+ * car_anim_slot_init, car_part_slots_init, car_models_quads_create, car_slot_nodes_init, battle_hud_attach); it is called with the slot and the
+ * operation 1.
  */
 #include "native/nat_idx.h"
 #include "render/car_native.h"
@@ -29,7 +24,6 @@ _Static_assert(offsetof(Car, sviscode_3) == offsetof(Car, sviscode) + 3 * sizeof
 
 #define SPAWN(player, type, alt) crash_effect_spawn((player), (type), (alt), NULL)
 
-/* cpak_read @ 0x800B0180 */
 void pp_car_effects_update(s16 player_w)
 {
     s32 player = (s32)nat_idx(player_w, 6);

@@ -1,9 +1,9 @@
 /*
  * input_and_ctrl_configs_reset — resets the controller profiles to the default.
  *
- * Calls input_init, builds the default profile at 0x8013C228
+ * Calls input_init, builds the default profile at default_controls
  * (profile_controls_default) and copies its 10 bytes into each of the four
- * profile slots from 0x8013C068 to 0x8013C090.
+ * profile slots from ctrl_config to snd_pool_param_b.
  *
  * ROM: 0x800EE820 (108 bytes)
  */
@@ -13,7 +13,6 @@ void pp_input_init(void);
 
 void pp_input_and_ctrl_configs_reset(void);
 
-/* input_and_ctrl_configs_reset @ 0x800EE820 */
 void pp_input_and_ctrl_configs_reset(void)
 {
     s32 i;

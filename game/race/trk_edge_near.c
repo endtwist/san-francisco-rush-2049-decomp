@@ -1,20 +1,14 @@
 /*
  * trk_edge_near (func_800AD4C8) — is point p within tol of an edge, in the XZ plane.
  *
- * e is the edge vector from the origin (x at 0, z at 2), p the point. The projection of p on e is t = (e.z p.z + p.x e.x) /
- * (e.z^2 + e.x^2). The nearest point of the edge is the start (t < 0), the end (t > 1) or e scaled by t; the start is the
- * constant pair at 0x801141B0 / 0x801141B8, which is zero. The offset from p to the nearest point goes to out (y = 0), and the
- * result is 1 when its squared length is below tol (squared), else 0. out may be e or p: the stores keep the original order
- * (y, x, z) and e.z / p.z are read again after the x store, as the original does.
- *
- * dc-const: 801141B0=00000000,801141B8=00000000   (the constants compiled in)
- *
- * game/track/track_collision.c still has its own emulated-memory copy, trk_edge_near_mem (its caller trk_poly_test, converted
- * later, then calls this one).
+ * e is the edge vector from the origin (x at 0, z at 2), p the point. The projection of p on e is t = (e.z p.z + p.x e.x) / (e.z^2 + e.x^2). The
+ * nearest point of the edge is the start (t < 0), the end (t > 1) or e scaled by t; the start is the constant pair at default_view_pos,
+ * which is zero. The offset from p to the nearest point goes to out (y = 0), and the result is 1 when its squared length is below tol (squared), else
+ * 0. out may be e or p: the stores keep the original order (y, x, z) and e.z / p.z are read again after the x store, as the original does.
  *
  * ROM: 0x800AD4C8 (264 bytes)
  */
-#include "rom_calls.h"
+#include "pp_rt.h"
 
 s32 trk_edge_near(const f32 *e, const f32 *p, f32 *out, f32 tol);
 

@@ -29,6 +29,8 @@
  * the ground truth (0) instead of claiming that path.
  * ==========================================================================*/
 #include "race.h"
+#include "test/race_mirror.h"
+#include "test/race_mirror.h"
 
 /* the typed entry of race_record_init (race_init.c: Car *, CarData *) over the objects the state's address map gives for the mirror's addresses */
 void pp_race_record_init(void *car, void *rec);
@@ -43,7 +45,7 @@ typedef struct { u32 addr, len; } Range;
 
 /* ---- output field list (what the decompiled code writes) ---------------- */
 /* shared = also written by other ROM code in the same tick (per-car update
- * 0x800E56F8 rewrites car+0x7D4 bits / +0x7EA / rec+0x30C every frame): such a
+ * update_model rewrites car+0x7D4 bits / +0x7EA / rec+0x30C every frame): such a
  * field is loaded from frame k and must come out unchanged unless the
  * decompiled code legitimately writes it (human finish branch only). */
 typedef struct { u32 addr; u32 len; const char* name; int slot; int shared; } Field;
@@ -153,7 +155,7 @@ static int g_pairs, g_pair_fail, g_crossings, g_rank_frames, g_rank_fail, g_lap_
 static int g_field_fail[256];
 static int g_human_laps;         /* laps recorded for slot 0 (RACE_G_LAP_INDEX) in validated pairs */
 
-/* respawn frames: the respawn path (0x800E543C -> 0x800D3B28, NOT
+/* respawn frames: the respawn path (race_car_reset -> race_respawn_place, NOT
  * decompiled) sets rec+0x358 / car+0x6C4 (and the crash flag car+0x640
  * changes) after this tick's checkpoint pass
  * and itself calls race_passed_checkpoint when it re-places the car. Pairs
@@ -241,7 +243,7 @@ static void replay_pair(const Layout* L, const u8* prev, const u8* cur, u32 k, i
 }
 
 /* race clock: frame k's RACE_G_RACE_CLOCK must equal two race_clock_tick()
- * calls from frame k-1 (tick count recovered from k-1's clock; 0x80143FF4
+ * calls from frame k-1 (tick count recovered from k-1's clock; framecount
  * itself is outside the captured ranges). */
 static int g_clock_pairs, g_clock_fail;
 static void clock_pair(const Layout* L, const u8* prev, const u8* cur)
@@ -262,7 +264,7 @@ static void clock_pair(const Layout* L, const u8* prev, const u8* cur)
     if (memcmp(gc_ptr(RACE_G_RACE_CLOCK, 4), b, 4) != 0) g_clock_fail++;
 }
 
-/* race start (RUNNING 0 -> 1): race_record_init (0x800EC270) for cars
+/* race start (RUNNING 0 -> 1): race_record_init (race_record_init) for cars
  * 0..n-1 in order must reproduce the init-owned fields that nothing else
  * rewrites before the frame ends: rec+0x33A, +0x33C/+0x33E (round-robin,
  * counter start recovered from car 0's value), branch/node/mainnode and
@@ -497,8 +499,8 @@ int main(int argc, char** argv)
     /* 1b. references/race-rules.md: Track 1 race with the local player (slot 0) driven by the
      *     capture driver's autopilot (dumps/race/trace_human_auto.bin, 9,257
      *     frames, 3 laps + finish): the human-only paths of
-     *     race_passed_checkpoint, race_lap_time_record (0x800D2054) and
-     *     race_split_time (0x800D2458) against the emulator. Same track as
+     *     race_passed_checkpoint, race_lap_time_record (race_lap_time_record) and
+     *     race_split_time (race_split_time) against the emulator. Same track as
      *     the race1 fixture, whose road graph is loaded. */
     if (argc > 5) {
         int sl;

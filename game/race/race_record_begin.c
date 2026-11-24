@@ -1,15 +1,12 @@
 /*
  * race_record_begin — clears and starts the current player's race record.
  *
- * Clears the 76-byte race record of the current player and fills in the track,
- * the time stamp and the flags.
+ * Clears the 76-byte race record of the current player and fills in the track, the time stamp and the flags.
  *
- * Native: the player is players[current_player] (the current-player byte); its handle_48 is the default_car entry whose ProfileSlot leads
- * (link, data) to the ProfileBlock, and the record is ProfileBlock.rec (note image +0x6F4): +4 started flag, +5 elimination flag
- * (options.elimination_rule), +7 the byte of circuit_difficulty[arg0], +8 the track, +12 the stamp (the low 20 bits of the clock word, the
- * bits of the float timer_sec), +16 the float 0. The clear is a memset of the typed record (a registry call under the harness); the
- * slot's note gets the dirty range of the clear through pak_note_mark_dirty (native, called directly). A player with no loaded profile
- * data, a player byte beyond the four records or a track index beyond circuit_difficulty is a fault.
+ * Native: the player is players[current_player] (the current-player byte); its handle_48 is the default_car entry whose ProfileSlot leads (link,
+ * data) to the ProfileBlock, and the record is ProfileBlock.rec (note image +0x6F4): +4 started flag, +5 elimination flag (options.elimination_rule),
+ * +7 the byte of circuit_difficulty[arg0], +8 the track, +12 the stamp (the low 20 bits of the clock word, the bits of the float timer_sec), +16 the
+ * float 0. A player with no loaded profile data, a player byte beyond the four records or a track index beyond circuit_difficulty is a fault.
  *
  * dc-inline: 0x800A2504, 0x800A1DD4
  *

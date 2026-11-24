@@ -1,12 +1,10 @@
 /*
  * target_hit_stationary_start — starts the reaction of a target that stays in place.
  *
- * Sets the target state (+90) to 12 and allocates an effect node using the
- * type's callback with the timer from 0x801249C0. Clears flag bits 1 and 2,
- * links the node into 0x801391F0 and plays the hit sound.
+ * Sets the target state to 12 and allocates an effect node using the type's callback with the timer from target_hit_stationary_time. Clears flag bits
+ * 1 and 2, links the node into freelist and plays the hit sound.
  *
  * ROM: 0x8010DAF8 (192 bytes)
- * Native: the target is a Target record (heap object), its effect node an EffectNode; the object model table entry is read through object_models; the node pool and sounds are registry callees.
  */
 #include "native/nat_idx.h"
 #include "native/types.h"

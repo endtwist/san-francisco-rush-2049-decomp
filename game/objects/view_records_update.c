@@ -1,13 +1,9 @@
 /*
  * view_records_update — per-frame update of the per-view records.
  *
- * For each view record (152 bytes at 0x80150B70, count in the s16 at
- * 0x80151AD0) it saves the position (+36..+44) as the previous position
- * (+84..+92), copies the 3x3 matrix at +0 to +48 and negates four of the copy's
- * elements (+52, +56, +60, +72). While the state word 0x801170FC is 0 it also
- * calls view_record_pos_to_player_node for that view. After the loop it runs
- * hud_icons_task and race_countdown_numbers_draw, passing whether the s16 at 0x80152032
- * is positive.
+ * For each of the nplayers view records it saves the eye position as the mirror position, copies the orientation matrix to mirror_rot and negates
+ * four of the copy's elements (1, 2, 3 and 6). While the state word walk_disable is 0 it also calls view_record_pos_to_player_node for that view.
+ * After the loop it runs hud_icons_task and race_countdown_numbers_draw, passing whether the s16 at countdown_value is positive.
  *
  * ROM: 0x800B811C (256 bytes)
  */

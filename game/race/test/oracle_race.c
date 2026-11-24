@@ -30,6 +30,7 @@
  * observation of those states.
  * ==========================================================================*/
 #include "../race.h"
+#include "race_mirror.h"
 #include "mipsi.h"
 
 /* race_passed_checkpoint takes the typed car (race.c); the car is the object the state's address map gives for the mirror's address */

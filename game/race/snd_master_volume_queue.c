@@ -1,9 +1,9 @@
 /*
  * snd_master_volume_queue — queues a sound command that sets blend and amount.
  *
- * Takes the sound lock (0x80142728), allocates a type-10 sound command with blend
+ * Takes the sound lock, allocates a type-10 sound command with blend
  * (clamped to 0 to 1) and amount (floored at 0) and the two small ids first and
- * second, and posts it to the sound queue at 0x801427A8. The race state's music
+ * second, and posts it to the sound command queue. The race state's music
  * fade calls it with blend 0.0 and amount 3.0.
  *
  * ROM: 0x800C9210 (204 bytes)
