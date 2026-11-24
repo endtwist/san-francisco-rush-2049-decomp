@@ -16,6 +16,7 @@
 #include "native/nat_idx.h"
 #include "render/car_native.h"
 s32 visual_part_show_set(const s16 *object, s32 show, s32 part);
+s32 pp_visual_show_set(s32 flag, const s16 *object);
 void (mat3_copy)(const f32 *src, f32 *dst);
 void scene_node_hide(s32 node, s32 mode, u32 views);
 void scene_node_show(s32 node, s32 mode, u32 views);
@@ -64,7 +65,7 @@ void car_anim_slot_update(CarSlot *record, s16 mode)
     }
     view = cheat_invisible_car != 0 || (player->flags & 8) != 0;
     enabled = (player->flags & 16) == 0 && player->hidden == 0;
-    if (visual_part_show_set(&record->handle, enabled, -1)) {   /* part < 0: the whole visual */
+    if (pp_visual_show_set(enabled, &record->handle)) {
         visual_part_show_set(&record->handle, player->render_state >= 2, (s32)player->view_slot);
         if (view)
             models[nat_idx(record->handle, 600)].flags ^= 2147483648u;

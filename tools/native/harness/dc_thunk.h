@@ -41,12 +41,28 @@ static void dc_free_(void)
 }
 static void dc_begin(void) { dc_free_(); }
 
+/* the element of a global array of records of type sid that starts at w (a slot table: the record's first bytes are no member, so the address is no member
+ * boundary of nat_map_host; the pointer names the element, as the game's own address lookups do), else NULL */
+static void *dc_root_elem_(s32 sid, u32 w)
+{
+    u32 phys = dc_phys_(w);
+    for (unsigned i = 0; i < nat_nroots; i++) {
+        const NatRoot *r = &nat_roots[i];
+        u32 base = dc_phys_(r->n64_base);
+        if (r->sid == sid && r->n64_stride && phys >= base && (phys - base) % r->n64_stride == 0 && (phys - base) / r->n64_stride < r->count)
+            return (u8 *)r->ptr + (size_t)((phys - base) / r->n64_stride) * r->native_stride;
+    }
+    return NULL;
+}
+
 /* the pointer a word of the image stands for: struct id `sid` (-1: none known) */
 static void *dc_ptr_in_(s32 sid, u32 w)
 {
+    void *e;
     if (w == 0) return NULL;
     if (w == 0xFFFFFFFFu) return NAT_PTR_NONE;
     if (dc_phys_(w) >= GC_RDRAM_SIZE) return nat_cell(w);                       /* a frame word: its cell */
+    if (sid >= 0 && (e = dc_root_elem_(sid, w)) != NULL) return e;
     if (sid >= 0 && nat_structs[sid].heap_size) return nat_obj_at(sid, w);
     return nat_map_host(w);
 }
