@@ -26617,9 +26617,9 @@ member	attract_run_state_t	started	0x58	32	1	1	1	be	s8			access trace	771
 member	default_view_up_z_t	value	0x0	0	4	1	4	be	f32			access trace	124992
 member	frame_loop_state_t	frames_reset_done	0x0	0	1	1	1	be	s8			access trace	70458
 member	frame_loop_state_t	blit_color	0x10	1	1	4	1	be	u8			heap_types.spec	20
-member	drone_route_cursor_t	_pad_0x0	0x0	0	1	4	1	be	bytes			prune	0
-member	drone_route_cursor_t	_pad_0xC	0xC	4	1	12	1	be	bytes			prune	0
-member	drone_route_cursor_t	next_drone_route	0x18	16	4	1	4	be	s32			access trace	1
+member	drone_route_cursor_t	beep_countdown	0x0	0	4	1	4	be	s32			access trace	3
+member	drone_route_cursor_t	track_map_texture_size	0xC	4	4	1	4	be	s32			access trace	3
+member	drone_route_cursor_t	next_drone_route	0x18	8	4	1	4	be	s32			access trace	1
 member	shadow_color_and_boxes_t	adjust_box_a	0x0	0	4	1	4	be	ptr	UiBox		access trace	650
 member	shadow_color_and_boxes_t	adjust_box_b	0x4	8	4	1	4	be	ptr	UiBox		access trace	650
 member	shadow_color_and_boxes_t	shadow_color_rg	0x2C	16	2	1	2	be	u16		shadow_color_g:u8@0,shadow_color_r:u8@1	access trace	1

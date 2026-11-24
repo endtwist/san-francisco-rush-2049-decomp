@@ -7,7 +7,7 @@
  * The blit is a Blit record, the texture its info record's image (a 4-bit buffer of size * size / 2 bytes), the route points RoadPointV
  * (nat_track_b6.h, the first map_net of the track's point list). The original's search of the road descriptors for the list that holds point i sat
  * under `i >= map_net` inside a loop that runs while `i < map_net`: it never ran and is not carried over. The map size is kept in the HUD word the
- * original wrote (hud_word_table[5].second), which the callees read.
+ * original wrote (drone_route_cursor.track_map_texture_size), which the callees read.
  *
  * ROM: 0x80109468 (1528 bytes)
  */
@@ -56,7 +56,7 @@ s32 pp_AnimateTrackMap(Blit *blt, u8 *texels, const RoadPointV *route_pts)
     if (nplayers == 4)
         pp_RenameBlit(blt, &hud_text[TEXT_TRACKMAP_FOUR], 0);
     size = blt->width;
-    hud_word_table[5].second = size;
+    drone_route_cursor.track_map_texture_size = size;
     if (blt->anim_id & 16) {
         blt->anim_id = blt->anim_id & 15;
         blt->x = (s16)(map_origin[nat_idx(nplayers - 1, 4)].x - pp_div_s32(size, 2));
