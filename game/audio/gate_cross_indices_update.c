@@ -23,22 +23,16 @@ s16 gate_road_cross_find(const RoadPointV *points, s32 count, s16 gate_index);
 s16 gate_route_cross_find(const Checkpoint *gate, const RoadPointV *points, s32 count);
 f32 race_road_length(s32 from, s32 to);
 
-/* The crossing of gate `gate` on the main road (-1 if none): the points of the road are the typed point block of the loaded track (route_pts). */
+/* The crossing of gate `gate` on the main road (-1 if none): the points of the road are the map_net six-byte points route_pts names in the
+ * loaded track (a track has as many as its header says, more than the 816 of the block type the model carries for it). */
 static s16 road_cross(s16 gate)
 {
     s32 count = (s32)map_net;
-    const RoutePtsBlock *block = nat_route_pts();
-    RoadPointV *pts = (RoadPointV *)calloc((size_t)(count > 0 ? count : 1), sizeof *pts);
+    RoadPointV *pts;
     s16 found;
-    s32 i;
 
-    for (i = 0; block != NULL && i < count; i++) {
-        const RoadPoint *p = &block->pts[nat_idx(i, 816)];
-
-        pts[i].x = p->x;
-        pts[i].y = p->y;
-        pts[i].z = p->z;
-    }
+    (void)nat_route_pts();   /* the typed block the later race_road_length reads */
+    pts = nt_get_points_stride(route_pts, count, 6);
     found = gate_road_cross_find(pts, count, gate);
     free(pts);
     return found;
