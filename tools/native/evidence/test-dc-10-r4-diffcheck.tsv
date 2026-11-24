@@ -1,0 +1,120 @@
+function	rom	status	cases	passed	failed
+atanf	0x8008C720	FAIL	69	67	2
+visual_show_set	0x8008B26C	FAIL	201	178	23
+dataInsertFX	0x800164D0	FAIL	24	22	2
+hwGetPos	0x80014C18	NOCASES			
+hw_voice_hold_clear	0x800149DC	FAIL	109	89	20
+inpResetMidiCtrl	0x80020820	PASS	49	49	0
+seqMute	0x800190AC	NOCASES			
+seq_track_time_advance	0x800180A0	PASS	495	495	0
+sndSin	0x8001E7BC	PASS	459	459	0
+snd_group_remove_macros	0x800150C8	FAIL	10	4	6
+synthInitPortamento	0x80019BE4	NOCASES			
+synth_fx_set_volume	0x8001B7C0	PASS	143	143	0
+movcoll_restore_tag	0x800B2D20	FAIL	16	10	6
+synth_mcmd_vibrato	0x80022A98	FAIL	618	569	49
+vidMakeNew	0x8001ECE0	PASS	1078	1078	0
+voiceResetLastStarted	0x80021844	FAIL	822	775	47
+ui_box_release	0x800DC720	FAIL	40	17	23
+car_slots_clear	0x800B27E4	FAIL	36	0	36
+poly_record_free	0x8008D0C0	FAIL	610	0	610
+scene_node_fields_1a_1c_set	0x800A79B8	NOCASES			
+scene_node_show	0x8008B0D8	FAIL	405	400	5
+billboard_yaw_mtx	0x8009E9D8	PASS	359	359	0
+viewport_scale	0x800A7508	NOCASES			
+segment_midpoint_store	0x800AF844	PASS	850	850	0
+race_lap_state_reset	0x800F7EB0	PASS	35	35	0
+UpdateActiveObjects	0x800F733C	FAIL	54	24	30
+road_graph_nearest	0x800B9B64	NOCASES			
+font_char_width	0x800BDDFC	FAIL	92	0	92
+text_spacing_set	0x800B41C0	PASS	27	27	0
+code_bits_checksum	0x800DC120	NOCASES			
+pak_insert_poll	0x800A43FC	PASS	60	60	0
+profile_controls_default	0x800C77C4	PASS	36	36	0
+atanf_pos	0x8008C680	PASS	202	202	0
+mat3_rotate_z	0x8009EA68	PASS	166	166	0
+records_reset	0x800C9480	PASS	3	3	0
+strcpy	0x800A473C	PASS	384	384	0
+sign_extend_call	0x8008E398	PASS	30	30	0
+heap_find	0x80095F8C	PASS	1	1	0
+res_slot_loaded_get	0x80092D80	FAIL	47	41	6
+memchr	0x80002730	NOCASES			
+lang_text_parse	0x800A4E58	FAIL	18	2	16
+race_car_tracked	0x800CF604	FAIL	8	2	6
+audio_options_boxes_create_once	0x800FECA4	NOCASES			
+seq_note_to_keyoff	0x800174D0	FAIL	309	308	1
+synth_mcmd_piano_pan	0x80023190	NOCASES			
+synth_mcmd_set_var	0x80023D70	NOCASES			
+mat3_copy	0x8008D6B0	PASS	727	727	0
+gfx_lookat_build	0x8009C5E0	PASS	87	87	0
+ui_prim_depth_set	0x8008A644	FAIL	209	42	167
+car_proximity_test	0x8010C6C8	FAIL	225	224	1
+trk_poly_mat	0x800AD650	PASS	699	699	0
+snd_priority_calc	0x80098710	PASS	441	441	0
+view_float_tables_reset	0x800FAEE4	PASS	18	18	0
+font_size_set	0x800B42F0	FAIL	29	11	18
+results_menu_row_enabled	0x800F84B0	PASS	94	94	0
+text_font_set	0x800B4200	FAIL	43	34	9
+unl_engine_unlocked	0x800F7604	PASS	14	14	0
+hwEnableIrq	0x800145DC	FAIL	1	0	1
+hw_codebook_cache_free	0x800121BC	NOCASES			
+hw_env_release	0x80011A3C	PASS	852	852	0
+inpGetDoppler	0x800214A8	FAIL	77	76	1
+inpTranslateExCtrl	0x80021548	NOCASES			
+sndFXStartEx	0x80020174	FAIL	98	78	20
+snd_fx_panning	0x8001FFF4	PASS	128	128	0
+synth_mcmd_doppler_select	0x80023978	NOCASES			
+synth_mcmd_vol_select	0x80023818	NOCASES			
+sym	0x800E3724	FAIL	333	0	333
+seq_note_keyoffs_handle	0x80018184	FAIL	319	301	18
+voice_play_3d	0x800AED64	NOCASES			
+ai_moving_body_slow_factor	0x800BEE2C	FAIL	94	93	1
+movcoll_disable_tag	0x800B2CB4	PASS	79	79	0
+update_resurrecting_car	0x800D000C	FAIL	173	64	109
+frame_task_submit	0x800EDACC	NOCASES			
+AnimateWrongWay	0x80108AB0	FAIL	341	52	289
+text_glyph_height	0x800B3F00	FAIL	62	0	62
+hud_icons_task	0x800B7FF8	FAIL	132	91	41
+pak_note_image_free	0x800A25C0	NOCASES			
+blit_hide_callback	0x8010B560	FAIL	10	4	6
+heap_block_relocate	0x800CB9D0	NOCASES			
+heap_compact	0x800A51E0	FAIL	17	13	4
+menu_input_sound_leftright	0x800B5F88	NOCASES			
+seq_program_change	0x80017720	FAIL	156	120	36
+snd_cmd_music_fade_post	0x800D6E00	NOCASES			
+voice_request_post	0x800953CC	FAIL	255	4	251
+hud_player_name_anim	0x80106B3C	FAIL	29	5	24
+voice_play_3d_checked	0x800AEFE0	NOCASES			
+scene_node_reparent	0x800A7AE4	NOCASES			
+target_hit_turn_start	0x8010DBB8	NOCASES			
+path_walk_next	0x800D2DCC	NOCASES			
+snd_node_alloc	0x80092278	NOCASES			
+voice_request_volume_set	0x80095BFC	FAIL	517	368	149
+prompt_box_toggle_enable	0x800DCD58	NOCASES			
+car_spark_bottom_update	0x8008B964	FAIL	803	97	706
+snd_cmd_music_fade_handle	0x800954A8	FAIL	8	0	8
+pak_note_flush	0x800A1F18	PASS	9	9	0
+audio_init	0x800A5D34	NOCASES			
+__ecvt_internal	0x80003C3C	NOCASES			
+macStart	0x80024988	PASS	129	129	0
+seqPlaySong	0x8001558C	FAIL	20	0	20
+profile_track_option_set	0x800B4738	NOCASES			
+name_entry_init	0x800F2888	FAIL	14	11	3
+code_bits_read	0x800DC57C	NOCASES			
+profile_option_get	0x800B4B94	FAIL	116	79	37
+_tr_tally	0x800AA028	NOCASES			
+longest_match	0x800AA224	NOCASES			
+stunt_detect_spin	0x800C26C4	FAIL	18	12	6
+results_flow_update	0x800F5F90	NOCASES			
+video_options_title_box_set	0x800B574C	NOCASES			
+text_printf / music_tempo_adjust	0x800BE9E8	FAIL	71	0	71
+crash_effect_spawn	0x8008EA10	FAIL	281	174	107
+pause_menu_draw	0x8010B7FC	FAIL	71	0	71
+anim_object_start	0x800C1604	FAIL	197	0	197
+trk_road_tube	0x800AD128	NOCASES			
+debris_object_update	0x8010E4E4	NOCASES			
+render_display_list	0x80099BFC	FAIL	89	0	89
+pak_ghost_compress	0x800CC50C	NOCASES			
+venue_object_node_activate	0x800AB7D8	NOCASES			
+countdown_player_noop	0x800FBE30	PASS	13	13	0
+ctrl_map_entry_valid	0x800D8078	NOSRC			

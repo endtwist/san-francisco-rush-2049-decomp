@@ -39,30 +39,24 @@
   "via": "native-diffcheck"
  },
  "AnimateWrongWay": {
-  "cases": 7381,
-  "code_lines": 59,
+  "cases": 52,
+  "cases_left_out": 289,
+  "code_lines": 55,
   "equivalent": 0,
-  "executed_lines": 59,
-  "killed": 11,
+  "executed_lines": 29,
+  "killed": 2,
   "log": [
-   "' < ' -> ' <= ' line 42: killed",
-   "' == ' -> ' != ' line 74: killed",
-   "' - ' -> ' + ' line 63: killed",
-   "' == ' -> ' != ' line 54: killed",
-   "' == ' -> ' != ' line 52: killed",
-   "' < ' -> ' <= ' line 65: killed",
-   "' * ' -> ' + ' line 76: killed",
-   "' == ' -> ' != ' line 36: killed",
-   "' - ' -> ' + ' line 77: killed",
-   "' <= ' -> ' < ' line 48: killed",
-   "' + ' -> ' - ' line 81: killed",
-   "' >= ' -> ' > ' line 50: SURVIVED"
+   "' <= ' -> ' < ' line 42: SURVIVED",
+   "' < ' -> ' <= ' line 36: killed",
+   "' >= ' -> ' > ' line 44: SURVIVED",
+   "' == ' -> ' != ' line 30: killed",
+   "' <= ' -> ' < ' line 42: SURVIVED"
   ],
-  "mutants": 12,
-  "sites_executed": 17,
+  "mutants": 5,
+  "sites_executed": 5,
   "sites_total": 17,
   "src": "game/hud/AnimateWrongWay.c",
-  "src_sha": "a1cd3a7b73a81f42c04baa25e4e4074aa935be8e390a38bcfcab6b6deed4768c",
+  "src_sha": "a1a5a92ce3987c2227afd0a5f37541b3619a4976e4f07472276fdba7d6907cb2",
   "via": "native-diffcheck"
  },
  "anim_object_sound_update": {

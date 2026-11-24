@@ -170,17 +170,18 @@
   "via": "native-diffcheck"
  },
  "font_size_set": {
-  "cases": 26,
-  "code_lines": 7,
+  "cases": 11,
+  "cases_left_out": 18,
+  "code_lines": 2,
   "equivalent": 0,
-  "executed_lines": 7,
+  "executed_lines": 2,
   "killed": 0,
   "log": [],
   "mutants": 0,
   "sites_executed": 0,
   "sites_total": 0,
   "src": "game/frontend/font_size_set.c",
-  "src_sha": "84a87a0be4612208c57d4070fc2068d19849f3f7d82d477ffefa8ecd3f16574e",
+  "src_sha": "05a360a2b9a15e29dac88e5867856889dae1a7d779a4aab0f2d0ad154b83d75c",
   "via": "native-diffcheck"
  },
  "gfx_frame_begin": {
@@ -778,25 +779,27 @@
   "via": "native-diffcheck"
  },
  "text_font_set": {
-  "code_lines": 24,
+  "cases": 34,
+  "cases_left_out": 9,
+  "code_lines": 19,
   "equivalent": 0,
-  "executed_lines": 24,
-  "killed": 7,
+  "executed_lines": 12,
+  "killed": 5,
   "log": [
-   "' == ' -> ' != ' line 31: killed",
-   "' + ' -> ' - ' line 27: killed",
-   "' + ' -> ' - ' line 25: killed",
-   "' != ' -> ' == ' line 29: killed",
-   "' + ' -> ' - ' line 23: SURVIVED",
+   "' < ' -> ' <= ' line 27: SURVIVED",
+   "' + ' -> ' - ' line 26: killed",
+   "' == ' -> ' != ' line 33: killed",
    "' + ' -> ' - ' line 21: killed",
-   "' != ' -> ' == ' line 19: killed",
-   "' + 22)' -> ' + 26)' line 27: killed"
+   "' != ' -> ' == ' line 20: killed",
+   "' != ' -> ' == ' line 31: killed",
+   "' < ' -> ' <= ' line 22: SURVIVED"
   ],
-  "mutants": 8,
-  "sites_executed": 13,
-  "sites_total": 13,
+  "mutants": 7,
+  "sites_executed": 7,
+  "sites_total": 11,
   "src": "game/frontend/text_font_set.c",
-  "src_sha": "eac579410f860f47f27ea6663ef6b6dedb18889c93a95ceca9a4ae81cd37bff7"
+  "src_sha": "7787dfdf158e89cf82050aa9cb0529ef8201bb54d4728d2c30b68e4fbaac880a",
+  "via": "native-diffcheck"
  },
  "text_line_height": {
   "cases": 202,
