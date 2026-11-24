@@ -9026,13 +9026,13 @@ struct audio_options_hi_t {
     u16 rows_8_node_hi;
     u16 rows_9_node_hi;
     f32 rows_9_mat;
-    u8 _pad_0x4C[0x20];
+    f32 rows_9_mat_rest[8];
     s32 rows_10_node;
     f32 rows_10_mat;
-    u8 _pad_0x8C[0x20];
+    f32 rows_10_mat_rest[8];
     u16 rows_11_node_hi;
     f32 rows_11_mat;
-    u8 _pad_0xCC[0x20];
+    f32 rows_11_mat_rest[8];
 };
 
 /* attract_run_state_t: 36 bytes native, 89 bytes N64 */
