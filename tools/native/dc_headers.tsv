@@ -202,3 +202,4 @@ game/frontend/text_glyphs_emit.c	dc-include: "dc_tex_banks.h"
 game/frontend/text_glyphs_emit.c	dc-include: "native/nat_font.h"
 game/frontend/text_glyphs_emit.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
 game/frontend/text_glyphs_emit.c	dc-pre: dc_text_pages_view();   (the glyph page textures: host directory entries)
+game/cars/car_model_build.c	dc-answer: 0x800B10D4   (car_paint_palette_build fetches the palette resource through the resource table and edits a heap buffer: its recorded words are applied, it is not run)
