@@ -243,3 +243,4 @@ game/physics/transmission.c	dc-const: 80110EBC=C0466666   (the reverse ratio of 
 game/physics/attract_state_run.c	dc-answer: 0x800FCDF8, 0x800015BC   (attract_demo_race starts a race and allocates from the game heap, viDeadlinePassed reads the video timing: neither is part of the state of the case: their recorded words and results are applied and they are not run. They have their own diffcheck)
 game/physics/car_skids_update.c	dc-include: "dc_tex_banks.h"
 game/physics/car_skids_update.c	dc-pre: dc_texture_banks_prepare();   (poly_record_set, run for real, reads the texture records of the banks: loader arrays the state import leaves as tokens, decoded from the case words, dc_tex_banks.h)
+game/physics/venue_object_spawn_node.c	dc-answer: 0x8008E26C   (scene_node_create fills a scene node record: its recorded words and result are applied and it is not run; the reference answers it from the recording, so the native side answers it too. It has its own diffcheck)

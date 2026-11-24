@@ -705,6 +705,7 @@ static void *dorm_take(s32 sid, u32 n64)
     return NULL;
 }
 
+static u8 peek_byte(u32 pa);
 static void mem_read_bytes(u32 phys, u8 *dst, u32 len);          /* live mode: the bytes the game would read (members, runs, residue) */
 static void own_mark(u32 phys, u32 len);
 
@@ -753,6 +754,10 @@ static void *obj_create(s32 sid, u32 n64, int *fresh)
         u8 *live = NULL;
         if (pre_live) live = pre_live;
         else if (g_live && g_snap) { live = malloc(full ? full : 1); mem_read_bytes(phys, live, full); }       /* the members read the whole span, the claim may be shorter */
+        else if (g_snap) {                             /* the harness (not live): the bytes as the members hold them now, not as the import read them (a member the function wrote before it made the object) */
+            live = malloc(full ? full : 1);
+            for (u32 i = 0; i < full; i++) live[i] = peek_byte(phys + i);
+        }
         u8 *host = (u8 *)dorm_take(sid, n64);          /* a view made earlier is read again in place: the pointers that name it stay good */
         int again = host != NULL;
         if (!again) {
