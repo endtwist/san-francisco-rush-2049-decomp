@@ -202,3 +202,5 @@ game/frontend/text_glyphs_emit.c	dc-include: "dc_tex_banks.h"
 game/frontend/text_glyphs_emit.c	dc-include: "native/nat_font.h"
 game/frontend/text_glyphs_emit.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
 game/frontend/text_glyphs_emit.c	dc-pre: dc_text_pages_view();   (the glyph page textures: host directory entries)
+game/objects/track_prop_car_match_update.c	dc-pre: dc_obj_member(&((EffectNode *)dc_arg_struct(NAT_SID_EffectNode, a[0].v.i))->link, NAT_SID_Target);   (the target of the effect node is a heap record the state import leaves as a token)
+game/objects/track_prop_car_match_update.c	dc-pre: dc_obj_member_word(((EffectNode *)dc_arg_struct(NAT_SID_EffectNode, a[0].v.i))->link, offsetof(Target, data), 108, NAT_SID_TargetData);   (the velocity record of the target is a heap record the state import leaves empty)

@@ -274,6 +274,36 @@ static void *dc_arg_struct(s32 sid, u32 n64)
     return dc_ptr_in_(sid, n64);
 }
 
+/* A pointer member of a record that the state import left as a token (the target is no member boundary of a global block and no heap object was made for it):
+ * the member names the heap record of struct id `sid` at that address. A null, a none and a pointer that is already a native object stay as they are. */
+static void dc_obj_member(void *member, s32 sid)
+{
+    void **m = (void **)member;
+    u32 n64;
+    if (*m == NULL || *m == NAT_PTR_NONE) return;
+    n64 = nat_map_n64(*m);
+    if (n64 == 0 || dc_phys_(n64) >= GC_RDRAM_SIZE) return;
+    *m = nat_obj_at(sid, n64);
+}
+
+/* the same for a pointer member (at byte offset `off` of the native record) of the record that `rec` points to; a null or none `rec` is left alone */
+static void dc_obj_member_in(void *rec, size_t off, s32 sid)
+{
+    if (rec == NULL || rec == NAT_PTR_NONE) return;
+    dc_obj_member((u8 *)rec + off, sid);
+}
+
+/* A pointer member that the state import left empty although the case holds the pointer word: the member (byte offset `off` of the native record `rec`) is made
+ * from the image word at `word_off` bytes into the record's N64 image, as the heap record of struct id `sid` */
+static void dc_obj_member_word(void *rec, size_t off, u32 word_off, s32 sid)
+{
+    u32 w;
+    if (rec == NULL || rec == NAT_PTR_NONE) return;
+    w = nt_rd32(nat_map_n64(rec) + word_off);
+    if (w == 0 || w == 0xFFFFFFFFu || dc_phys_(w) >= GC_RDRAM_SIZE) return;
+    *(void **)((u8 *)rec + off) = nat_obj_at(sid, w);
+}
+
 static void *dc_arg_fn(u32 n64)
 {
     return n64 ? (void *)nat_callback_of(n64) : NULL;
