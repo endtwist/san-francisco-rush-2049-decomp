@@ -308,5 +308,3 @@ game/render/snd_cmd_music_fade_handle.c	dc-direct: 0x800953CC=audio/voice_reques
 game/audio/gate_cross_indices_update.c	dc-direct: 0x800BA2B8=track/gate_route_cross_find.c, 0x800BA61C=track/gate_road_cross_find.c   (callees the native code calls as they are: the reference of a perturbed variant runs them for real too)
 game/audio/res_palette_find.c	dc-include: "dc_tex_banks.h"
 game/audio/res_palette_find.c	dc-pre: dc_palette_banks_prepare();   (the palette banks name loader arrays the state import leaves as tokens: decoded from the case words, dc_tex_banks.h)
-game/audio/sound_emitters_spatialize.c	dc-keep: 80142730-80142737   (the sound lock queue's blocked-thread lists: a perturbed pointer there is a thread the native lock does not have)
-game/audio/snd_listener_add.c	dc-keep: 80146170-80146171, 80146188-80146189, 80142730-80142737   (the sound lock queue's blocked-thread lists: a perturbed pointer there is a thread the native lock does not have)

@@ -1372,6 +1372,23 @@ def part_of(name, adir=None):
     return None
 
 
+def expand_skip(spec):
+    """--skip takes case hashes and/or skip files (tools/native/skips_allowed/*.tsv: function, address, hash, case_dir, field, legal_range,
+    case_value, evidence; one row per case): a file contributes the hash column of its rows."""
+    out = []
+    for item in filter(None, (spec or '').split(',')):
+        if os.path.isfile(item):
+            for line in open(item):
+                if line.startswith('#') or not line.strip():
+                    continue
+                cols = line.rstrip('\n').split('\t')
+                if len(cols) >= 3 and re.fullmatch(r'[0-9a-f]{16}', cols[2]):
+                    out.append(cols[2])
+        else:
+            out.append(item)
+    return ','.join(out)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('targets', nargs='+')
@@ -1388,7 +1405,8 @@ def main():
     ap.add_argument('--perturb', type=int, default=0); ap.add_argument('--ref-tree'); ap.add_argument('--ref-rev')
     ap.add_argument('--recorded-only', action='store_true'); ap.add_argument('--skip', default=''); ap.add_argument('--archive-dir')
     a = ap.parse_args()
-    a.extra += os.environ.get('DC_EXTRA', '').split()       # files every build of this run links (the shim objects the registry table names)
+    a.skip = expand_skip(a.skip)
+    a.extra += os.environ.get('DC_EXTRA', '').split()     # files every build of this run links (the shim objects the registry table names)
     a.cases = os.path.abspath(a.cases)
     tree = tree_path(a.tree)
     idx = Index(tree)
