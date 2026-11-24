@@ -82,6 +82,7 @@ def main():
     ap.add_argument('--spec', required=True)
     ap.add_argument('--entry', default='seeds', help='the function of SPEC.py that returns the seeds (default seeds)')
     ap.add_argument('--tree', default=None, help='tree whose registry names the function (default --ref-tree)')
+    ap.add_argument('--merge', action='store_true', help='add the recorded cases to an existing DIR/targeted/<addr>.dcc instead of replacing it (a second spec of the same function)')
     ap.add_argument('--dc-tree', default=None, help='tree handed to dc.py (default --ref-tree): the converted tree, whose header lines (dc-direct, dc-keep, ...) steer the reference run')
     a = ap.parse_args()
     spec = load_spec(a.spec)
@@ -112,7 +113,10 @@ def main():
         got = D.read(out)
         dest = os.path.join(a.cases, 'targeted')
         os.makedirs(dest, exist_ok=True)
-        D.write(os.path.join(dest, '%08X.dcc' % addr), got)
+        dest_file = os.path.join(dest, '%08X.dcc' % addr)
+        if a.merge and os.path.exists(dest_file) and os.path.getsize(dest_file) > 0:
+            got = D.read(dest_file) + got
+        D.write(dest_file, got)
         print('seed_cases: 0x%08X: %d of %d seeds recorded by the reference -> %s' % (addr, len(got), len(seeds),
                                                                                        os.path.join(dest, '%08X.dcc' % addr)))
     finally:
