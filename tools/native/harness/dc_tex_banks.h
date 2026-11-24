@@ -15,38 +15,63 @@
 
 #define DC_TEXTURE_ENTRY_N64 0x24u
 
+int dc_case_exit_word(u32 n64, u32 *val);
+
+/* the host array of `count` directory entries at n64, decoded from the words of the case (once for an address), registered in the address map as an array of
+ * 0x24-byte records */
+static inline NlTexture *dc_texture_array_make(u32 n64, s32 count)
+{
+    static u32 made_n64[64];
+    static NlTexture *made_host[64];
+    static unsigned nmade;
+    unsigned i, k;
+    NlTexture *host;
+
+    for (i = 0; i < nmade; i++)
+        if (made_n64[i] == n64)
+            return made_host[i];
+    host = (NlTexture *)calloc((size_t)count, sizeof *host);
+    for (i = 0; i < (unsigned)count; i++) {
+        u32 e = n64 + i * DC_TEXTURE_ENTRY_N64;
+        u32 w = nt_rd32(e + 0x18);
+
+        for (k = 0; k < 16; k++)
+            host[i].name[k] = (char)nt_rd8(e + k);
+        host[i].width = nt_rd16(e + 0x10);
+        host[i].height = nt_rd16(e + 0x12);
+        host[i].siz = nt_rd8(e + 0x14);
+        host[i].fmt = nt_rd8(e + 0x15);
+        host[i].palette = (s16)nt_rd16(e + 0x16);
+        host[i].image = w != 0 ? (u8 *)nat_map_host(w) : NULL;
+        host[i].flags = nt_rd32(e + 0x1C);
+        host[i].spare = nt_rd32(e + 0x20);
+    }
+    nat_foreign_add(n64, (u32)count * DC_TEXTURE_ENTRY_N64, host, (u32)count * (u32)sizeof *host, DC_TEXTURE_ENTRY_N64, (u32)sizeof *host, "dc texture bank");
+    if (nmade < 64) {
+        made_n64[nmade] = n64;
+        made_host[nmade++] = host;
+    }
+    return host;
+}
+
 static inline void dc_texture_banks_prepare(void)
 {
-    unsigned slot, k;
+    unsigned slot;
 
     for (slot = 0; slot < sizeof texture_tabs / sizeof texture_tabs[0]; slot++) {
-        u32 n64, i;
         s32 count = texture_tabs[slot].count;
-        NlTexture *host;
+        u32 exit_first;
 
-        if (texture_tabs[slot].first == NULL || count > 8192 || nat_obj_n64(texture_tabs[slot].first) != 0)
+        if (count > 8192)
             continue;
         if (count < 4)
             count = 4;      /* a bank whose count word the call did not read still holds the page textures a font refresh lists (at most 4) */
-        n64 = nat_map_n64(texture_tabs[slot].first);
-        host = (NlTexture *)calloc((size_t)count, sizeof *host);
-        for (i = 0; i < (u32)count; i++) {
-            u32 e = n64 + i * DC_TEXTURE_ENTRY_N64;
-            u32 w = nt_rd32(e + 0x18);
-
-            for (k = 0; k < 16; k++)
-                host[i].name[k] = (char)nt_rd8(e + k);
-            host[i].width = nt_rd16(e + 0x10);
-            host[i].height = nt_rd16(e + 0x12);
-            host[i].siz = nt_rd8(e + 0x14);
-            host[i].fmt = nt_rd8(e + 0x15);
-            host[i].palette = (s16)nt_rd16(e + 0x16);
-            host[i].image = w != 0 ? (u8 *)nat_map_host(w) : NULL;
-            host[i].flags = nt_rd32(e + 0x1C);
-            host[i].spare = nt_rd32(e + 0x20);
-        }
-        nat_foreign_add(n64, (u32)count * DC_TEXTURE_ENTRY_N64, host, (u32)count * (u32)sizeof *host, DC_TEXTURE_ENTRY_N64, (u32)sizeof *host, "dc texture bank");
-        texture_tabs[slot].first = host;
+        /* the array the bank names now (the state import left a token) and the one the call makes it name (a loader the replay answers from its recorded words
+         * changes the word: the pointer then lands in the array made here) */
+        if (texture_tabs[slot].first != NULL && nat_obj_n64(texture_tabs[slot].first) == 0)
+            texture_tabs[slot].first = dc_texture_array_make(nat_map_n64(texture_tabs[slot].first), count);
+        if (dc_case_exit_word(nat_map_n64(&texture_tabs[slot].first), &exit_first) && exit_first != 0)
+            (void)dc_texture_array_make(exit_first, count);
     }
 }
 

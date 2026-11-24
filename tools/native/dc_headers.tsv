@@ -246,3 +246,18 @@ game/hud/hud_coin_icons_draw.c	dc-pre: dc_font_prepare();   (the font header's t
 game/hud/hud_coin_icons_draw.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
 game/audio/text_center_x.c	dc-answer: 0x800B3FA4   (text_width reads the font tables, whose words a perturbed variant does not hold; it has its own diffcheck: its recorded result is used, it is not run)
 game/frontend/text_glyphs_emit.c	dc-answer: 0x800B3D18   (text_font_tables_refresh reads the font slot words, which a perturbed variant does not hold: its recorded words are applied and it is not run)
+game/frontend/text_font_set.c	dc-include: "dc_tex_banks.h"
+game/frontend/text_font_set.c	dc-pre: dc_texture_banks_prepare();   (the texture banks name loader arrays the state import leaves as tokens: decoded from the case words, dc_tex_banks.h)
+game/frontend/font_size_set.c	dc-include: "dc_tex_banks.h"
+game/frontend/font_size_set.c	dc-pre: dc_texture_banks_prepare();   (the texture banks name loader arrays the state import leaves as tokens: decoded from the case words, dc_tex_banks.h)
+game/track/text_style_reset.c	dc-include: "dc_tex_banks.h"
+game/track/text_style_reset.c	dc-pre: dc_texture_banks_prepare();   (the texture banks name loader arrays the state import leaves as tokens: decoded from the case words, dc_tex_banks.h)
+game/track/text_cmd_queue_replay.c	dc-include: "dc_tex_banks.h"
+game/track/text_cmd_queue_replay.c	dc-pre: dc_texture_banks_prepare();   (the texture banks name loader arrays the state import leaves as tokens: decoded from the case words, dc_tex_banks.h)
+game/battle/battle_round_text_draw.c	dc-include: "dc_tex_banks.h"
+game/battle/battle_round_text_draw.c	dc-pre: dc_texture_banks_prepare();   (the texture banks name loader arrays the state import leaves as tokens: decoded from the case words, dc_tex_banks.h)
+game/hud/hud_coin_icons_draw.c	dc-include: "dc_tex_banks.h"
+game/hud/hud_coin_icons_draw.c	dc-pre: dc_texture_banks_prepare();   (the texture banks name loader arrays the state import leaves as tokens: decoded from the case words, dc_tex_banks.h)
+game/frontend/font_size_set.c	dc-with: frontend/text_font_set.c   (the original ran text_font_set inline: its recorded calls are the ones the compiled-in copy makes)
+game/frontend/font_size_set.c	dc-answer: 0x80097798, 0x8009638C   (the resource request and activation load the font into the heap; their recorded words and results are used, they are not run)
+game/frontend/text_font_set.c	dc-answer: 0x80097798, 0x8009638C   (the resource request and activation load the font into the heap; their recorded words and results are used, they are not run)
