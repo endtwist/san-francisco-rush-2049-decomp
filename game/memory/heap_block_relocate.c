@@ -1,7 +1,7 @@
 /*
  * heap_block_relocate — moves one movable block into an earlier free block.
  *
- * Under the heap lock it finds the heap and block for addr. It then scans the
+ * Under the heap lock it finds the heap and block for `payload`. It then scans the
  * heap from the first block for a free block that is at least as big as the
  * block (or the free block directly in front of it). If none is found it
  * returns. Otherwise it copies the header fields and moves the payload with
@@ -9,17 +9,14 @@
  * remainder of 64 bytes or more as a free block, and frees the old block with
  * heap_free. This is the same move heap_compact performs for each block.
  *
- * ROM: 0x800CB9D0 (516 bytes)
+ * The owner is the handle slot, written as a word (a slot array is a heap block without a record
+ * type). A block without an owner (the original wrote through address 0) is not movable: that
+ * write is left out. The old header of an adjacent block is dropped from the model when the
+ * split header overlaps it.
  *
- * Native: heap and blocks are the Heap / Block objects (pp_heap_find / heap_block_find on the payload pointer, the payload move is a
- * memmove between the two payloads, the final heap_free takes the payload). The owner is the handle slot: its word is written as an N64 word
- * (a slot array is a heap block without a record type). A block without an owner (the original wrote through address 0) is not
- * movable: that write is left out. The old header of an adjacent block is dropped from the model when the split header overlaps it.
- * Never called in the 22 sessions.
+ * ROM: 0x800CB9D0 (516 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_host.h"
 void heap_free(void *payload, s32 tag);
 Heap *pp_heap_find(const void *payload);   /* heap_find.c */
@@ -27,8 +24,6 @@ Block *heap_block_find(Heap *heap, const void *payload, s32 tag);   /* heap_bloc
 
 void pp_heap_block_relocate(void *payload);
 
-/* heap_block_relocate @ 0x800CB9D0: the block holding `payload` moves into the first free block that fits (or the free block just in
- * front of it), its handle slot follows, and the old block is freed. */
 void pp_heap_block_relocate(void *payload)
 {
     Heap *heap;
@@ -105,11 +100,3 @@ void pp_heap_block_relocate(void *payload)
     heap_free(nat_heap_block_payload(old), 0);
     nat_heap_lock_give();
 }
-
-PPRet pp_thunk_heap_block_relocate(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_heap_block_relocate(nat_map_host(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_heap_block_relocate = { "heap_block_relocate", 0x800CB9D0u, "i", 'v', 32, pp_thunk_heap_block_relocate, 'g' };

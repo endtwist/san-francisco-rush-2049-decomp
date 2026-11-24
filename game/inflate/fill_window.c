@@ -15,11 +15,9 @@
  *
  * dc-inline: 0x80007C68   (memcpy: the window slide and read_buf copy directly)
  */
-#include "pp_rt.h"
+#include <string.h>
 #include "native/types.h"
 #include "deflate_native.h"
-#include "native/nat.h"
-#include "deflate_thunk.h"
 
 void fill_window(internal_state *s);
 
@@ -38,7 +36,6 @@ static s32 read_buf(z_stream_s *strm, u8 *buf, u32 size)
     return (s32)len;
 }
 
-/* fill_window @ 0x800AA454 */
 void fill_window(internal_state *s)
 {
     z_stream_s *strm = (z_stream_s *)s->strm;
@@ -84,30 +81,3 @@ void fill_window(internal_state *s)
         }
     } while (s->lookahead < MIN_LOOKAHEAD && strm->avail_in != 0);
 }
-
-PPRet pp_thunk_fill_window(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    internal_state *s = (internal_state *)nat_obj_at(NAT_SID_internal_state, a[0].v.i);
-    void *strm_word = s->strm;
-    z_stream_s *strm = (z_stream_s *)nat_obj_at(NAT_SID_z_stream_s, nat_map_n64(strm_word));
-    DflBind win, head, prv, in;
-
-    s->strm = strm;
-    dfl_bind(&win, &s->window, s->window_size);
-    dfl_bind16(&head, &s->head, 2 * s->hash_size);
-    dfl_bind16(&prv, &s->prev, 2 * s->w_size);
-    dfl_bind(&in, &strm->next_in, strm->avail_in);
-    fill_window(s);
-    dfl_restore(&win);
-    dfl_restore(&head);
-    dfl_restore(&prv);
-    dfl_restore(&in);
-    s->strm = strm_word;
-    dfl_flush(&win);
-    dfl_flush(&head);
-    dfl_flush(&prv);
-    dfl_flush(&in);
-    return r;
-}
-const PPPortInfo pp_info_fill_window = { "fill_window", 0x800AA454u, "i", 'v', 32, pp_thunk_fill_window, 'g' };

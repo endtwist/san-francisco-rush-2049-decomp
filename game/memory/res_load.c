@@ -1,24 +1,17 @@
 /*
  * res_load — reads a resource slot's data from the cartridge.
  *
- * Resource slots are 20 bytes each from 0x80156D38. The slot's byte +6 (the
- * resource id) indexes a method table at 0x80123564: 0 copies the data with a
- * PI DMA (cache-invalidating the target and waiting on the queue at
- * 0x80035410), 1 uses lzss_decompress, anything else uses inflate_decompress.
- * The source address comes from the table at 0x8011B5BC and, for the DMA, the
- * size from the table at 0x8002E580. The destination is the slot's data word
- * (+12), or the word it points to when the slot's byte +5 is non-zero. Afterwards
- * the slot's byte +0 is set to 1 and pp_res_slot_fixup(slot, 1) parses and
- * relocates the loaded data.
+ * The slot's resource type indexes the load-method table: 0 copies the data with a PI DMA, 1 uses
+ * lzss_decompress, anything else uses inflate_decompress. The destination is the slot's data word,
+ * or the word it points to when the slot's sub-type is non-zero. Afterwards the slot is marked
+ * loaded and res_slot_fixup(slot, 1) parses and relocates the loaded data.
  *
- * Native: the slot and the three tables are the model's arrays. The cartridge is not a native object: the data of resource `type` comes from the
- * resource store (nat_res_fill, nat_res.h: the extracted file, copied, LZSS-decoded or inflated by the table's method) into the block the
- * destination word names. Under the harness the method's callee calls (cache invalidation, PI DMA and the wait on its queue, lzss_decompress,
- * inflate_decompress) are the recorded ones (NAT_CALL), as is the effect of the DMA on the block; in the end state they do not exist.
+ * The cartridge is not a native object: the data of resource `type` comes from the resource store
+ * (nat_res_fill, nat_res.h: the extracted file, copied, LZSS-decoded or inflated by the table's
+ * method) into the block the destination word names.
  *
  * ROM: 0x80097164 (344 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_bounds.h"
 #include "native/nat_view.h"
@@ -31,7 +24,6 @@
 void pp_res_load(s32 index);
 void pp_res_slot_fixup(s32 slot, s32 first);
 
-/* res_load @ 0x80097164 */
 void pp_res_load(s32 index)
 {
     ResSlot *slot = &NAT_AT(res_slots, index);

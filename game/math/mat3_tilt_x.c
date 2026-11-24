@@ -8,13 +8,11 @@
  *
  * ROM: 0x800B5898 (168 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_lib.h"
 
 void mat3_tilt_x(f32 angle, f32 (*uv)[3]);
 
-/* mat3_tilt_x @ 0x800B5898 */
 void mat3_tilt_x(f32 angle, f32 (*uv)[3])
 {
     f32 ut;

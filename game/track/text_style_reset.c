@@ -1,17 +1,15 @@
 /*
  * text_style_reset — resets the text drawing style.
  *
- * Under the display lock (gfx_mq, the fifth word of ghost_port_status) it loads the default text style (text_style_defaults on the
- * colour, fade amount, x, y, font, line gap and character gap of the text record), selects the font held in text.font, sets text.flags
- * to 0 (0x8000 when the video height is at least 221) and clears the first byte of text_queue_on and the byte text_replay_mode.
+ * Under the font lock it loads the default text style (text_style_defaults on the colour, fade amount, x,
+ * y, font, line gap and character gap of the text record), selects the font held in text.font, sets
+ * text.flags to 0 (0x8000 when the video height is at least 221) and clears the top byte of text_queue_on and
+ * the byte text_replay_mode.
  *
  * ROM: 0x800EDCE8 (216 bytes)
  */
-#include "pp_rt.h"
-#include "native/nat_idx.h"
+#include <string.h>
 #include "native/types.h"
-#include "native/nat.h"
-#include "rom_calls.h"
 #include "native/nat_lock_ids.h"
 
 
@@ -40,11 +38,3 @@ void text_style_reset(void)
     text_replay_mode = 0;
     nat_lock_give(NAT_LOCK_FONT);
 }
-
-PPRet pp_thunk_text_style_reset(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    text_style_reset();
-    return r;
-}
-const PPPortInfo pp_info_text_style_reset = { "text_style_reset", 0x800EDCE8u, "", 'v', 32, pp_thunk_text_style_reset, 'g' };

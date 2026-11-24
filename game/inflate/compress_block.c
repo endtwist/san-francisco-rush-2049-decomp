@@ -10,15 +10,11 @@
  *
  * ROM: 0x800A8284 (1268 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "deflate_native.h"
-#include "native/nat.h"
-#include "deflate_thunk.h"
 
 void compress_block(internal_state *s, const ct_data_s *ltree, const ct_data_s *dtree);
 
-/* compress_block @ 0x800A8284 */
 void compress_block(internal_state *s, const ct_data_s *ltree, const ct_data_s *dtree)
 {
     const u16 *d_buf = (const u16 *)s->d_buf;
@@ -57,23 +53,3 @@ void compress_block(internal_state *s, const ct_data_s *ltree, const ct_data_s *
     send_code(s, END_BLOCK, ltree);
     s->last_eob_len = ct_len(ltree[END_BLOCK]);
 }
-
-PPRet pp_thunk_compress_block(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    internal_state *s = (internal_state *)nat_obj_at(NAT_SID_internal_state, a[0].v.i);
-    DflBind pend, lb, db;
-
-    dfl_bind(&pend, &s->pending_buf, DFL_BUF_WINDOW);
-    dfl_bind(&lb, &s->l_buf, DFL_BUF_WINDOW);
-    dfl_bind16(&db, &s->d_buf, 2 * DFL_BUF_WINDOW);
-    compress_block(s, (const ct_data_s *)nat_ptr(a[1].v.i), (const ct_data_s *)nat_ptr(a[2].v.i));
-    dfl_restore(&pend);
-    dfl_restore(&lb);
-    dfl_restore(&db);
-    dfl_flush(&pend);
-    dfl_flush(&lb);
-    dfl_flush(&db);
-    return r;
-}
-const PPPortInfo pp_info_compress_block = { "compress_block", 0x800A8284u, "iii", 'v', 32, pp_thunk_compress_block, 'g' };

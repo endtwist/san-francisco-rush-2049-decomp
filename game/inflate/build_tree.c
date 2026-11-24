@@ -12,17 +12,14 @@
  *
  * dc-direct: 0x800A928C=inflate/pqdownheap.c, 0x800A9054=inflate/gen_bitlen.c, 0x800A8F64=inflate/gen_codes.c
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "deflate_native.h"
-#include "native/nat.h"
 
 void build_tree(internal_state *s, tree_desc_s *desc);
 void pqdownheap(internal_state *s, ct_data_s *tree, s32 k);
 void gen_bitlen(internal_state *s, tree_desc_s *desc);
 void gen_codes(ct_data_s *tree, s32 max_code, const u16 *bl_count);
 
-/* build_tree @ 0x800A9390 */
 void build_tree(internal_state *s, tree_desc_s *desc)
 {
     ct_data_s *tree = desc->dyn_tree;
@@ -79,13 +76,3 @@ void build_tree(internal_state *s, tree_desc_s *desc)
     gen_bitlen(s, desc);
     gen_codes(tree, max_code, s->bl_count);
 }
-
-PPRet pp_thunk_build_tree(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    internal_state *s = (internal_state *)nat_obj_at(NAT_SID_internal_state, a[0].v.i);
-
-    build_tree(s, (tree_desc_s *)nat_ptr(a[1].v.i));
-    return r;
-}
-const PPPortInfo pp_info_build_tree = { "build_tree", 0x800A9390u, "ii", 'v', 32, pp_thunk_build_tree, 'g' };

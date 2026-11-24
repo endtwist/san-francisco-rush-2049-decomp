@@ -1,27 +1,24 @@
 /*
  * world_raycast — ground and wall ray query against the collision quadtree.
  *
- * Takes a start and an end point, a result matrix, a radius, a snap flag and a
- * polygon type to skip. It finds the grid cell with coll_quad_find, decodes the
- * polygon lists (trk_polylist_decode), tests the candidate polygons and uses
- * fPathInterp and trk_road_tube for road segments and tubes. Returns non-zero
- * when the ray hits something.
+ * Takes a start and an end point, a result matrix, a radius, a snap flag and a polygon type to skip. It finds the
+ * grid cell with coll_quad_find, decodes the polygon lists (trk_polylist_decode), tests the candidate polygons and
+ * uses fPathInterp and trk_road_tube for road segments and tubes. Returns non-zero when the ray hits something.
+ *
+ * The start and end points and the result matrix are typed float pointers; the grid, the polygon table and the polygon
+ * lists are typed parameters the entry gathers (a node or a polygon is a pointer into its table; an index outside its
+ * table is a fault). The current point, the step, the hit point, the polygon test's outputs (nearest edge point,
+ * polygon index, frame matrix), the quadrants and the decoded polygon list are locals; every callee (coll_quad_find,
+ * trk_polylist_decode, the polygon segment test, mat3_copy, trk_road_tube, fPathInterp, vec3_normalize) is a direct call
+ * with typed arguments.
  *
  * ROM: 0x800ADD58 (3580 bytes)
- *
- * Native: the start and end points and the result matrix are typed float pointers (the thunk loads the words and stores them back); the grid, the
- * polygon table and the polygon lists are typed parameters the entry gathers (a node or a polygon is a pointer into its table; an index outside its
- * table is a fault). The current point, the step, the hit point, the polygon test's outputs (nearest edge point, polygon index, frame matrix),
- * the quadrants and the decoded polygon list are native locals; every callee (coll_quad_find, trk_polylist_decode, the polygon segment test,
- * mat3_copy, trk_road_tube, fPathInterp, vec3_normalize) is a direct call with typed arguments.
  */
-#include "pp_rt.h"
-#include "native/nat_idx.h"
+#include <stddef.h>
+#include <stdlib.h>
+#include <string.h>
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_track_u5.h"
-#include "native/nat_buf.h"
-#include "native/nat_thunk_buf.h"
 
 
 
@@ -272,20 +269,3 @@ u32 world_raycast_at(const f32 start[3], f32 end[3], f32 mat[9], f32 radius, s32
     free(lists);
     return hit;
 }
-
-PPRet pp_thunk_world_raycast(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    {
-        u32 start_n = a[0].v.i, end_n = a[1].v.i, mat_n = a[2].v.i;
-        f32 start[3], end[3], mat[9];
-        nat_ld_f32v(start_n, start, 3);
-        nat_ld_f32v(end_n, end, 3);
-        nat_ld_f32v(mat_n, mat, 9);
-        r.i = world_raycast_at(start, end, mat, a[3].v.f, (s32)a[4].v.i, (s32)a[5].v.i);
-        nat_st_f32v(end_n, end, 3);
-        nat_st_f32v(mat_n, mat, 9);
-    }
-    return r;
-}
-const PPPortInfo pp_info_world_raycast = { "world_raycast", 0x800ADD58u, "iiifii", 'i', 32, pp_thunk_world_raycast, 'g' };

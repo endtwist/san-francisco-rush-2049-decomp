@@ -8,13 +8,11 @@
  *
  * ROM: 0x800B5940 (168 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_lib.h"
 
 void mat3_turn_z(f32 angle, f32 (*uv)[3]);
 
-/* mat3_turn_z @ 0x800B5940 */
 void mat3_turn_z(f32 angle, f32 (*uv)[3])
 {
     f32 ut;

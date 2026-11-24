@@ -2,18 +2,18 @@
  * track_point_list_advance — steps to the next entry of the current track's point list.
  *
  * The list is chosen by the track selector track_index (plus 6 when hhigh is set). Its cursor
- * (debug_spawn_list_cursor[index]) is moved on by one and wraps to 0 at the list length (debug_spawn_list_len[index]). The entry at
- * the cursor in the list is stored in debug_spawn_section.
+ * (debug_spawn_list_cursor[index]) is moved on by one and wraps to 0 at the list length (debug_spawn_list_len[index]).
+ * The entry at the cursor in the list is stored in debug_spawn_section.
  *
- * The lists are constant tables of the program data (debug_spawn_list_addr holds each list's address, debug_spawn_list_len its length): the typed step
- * (spawn_list_step) takes them as a parameter, track_point_list_advance() reads them from the data tables and is the native entry of the ROM function.
+ * The lists are constant tables of the program data (debug_spawn_list_addr holds each list's address,
+ * debug_spawn_list_len its length): the typed step (spawn_list_step) takes them as a parameter,
+ * track_point_list_advance() reads them from the data tables and is the native entry of the ROM function.
  *
  * ROM: 0x800B9284 (136 bytes)
  */
-#include "pp_rt.h"
-#include "native/nat_idx.h"
+#include <stddef.h>
+#include <stdlib.h>
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_track_b6.h"
 
 static void spawn_list_step(const s16 *const lists[12]);
@@ -54,11 +54,3 @@ void track_point_list_advance(void)
     for (k = 0; k < 12; k++)
         free(lists[k]);
 }
-
-PPRet pp_thunk_track_point_list_advance(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    track_point_list_advance();
-    return r;
-}
-const PPPortInfo pp_info_track_point_list_advance = { "track_point_list_advance", 0x800B9284u, "", 'v', 32, pp_thunk_track_point_list_advance, 'g' };

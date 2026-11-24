@@ -1,9 +1,8 @@
 /*
  * dma_list_next — starts the next request of the current DMA list.
  *
- * The list descriptor is the model's pi_list: byte +0 active flag, u16 +2 request
- * count, u16 +4 index of the next request, +8 pointer to the request array
- * (12-byte entries: size at +0, source word at +4, RAM address at +8),
+ * The list descriptor is the model's pi_list: the active flag, the request count, the index of the
+ * next request and the request array (entries of size, source word and RAM address),
  * and dma_list_done, the list's completion queue. If requests remain, it advances the index and starts
  * a PI read (the loaders' cartridge read, then the completion message) for that
  * entry, completing into the DMA thread's queue, and returns 1. When the list
@@ -15,7 +14,7 @@
  *
  * ROM: 0x8008ABE4 (144 bytes)
  */
-#include "pp_rt.h"
+#include <string.h>
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_queues.h"
@@ -30,9 +29,6 @@ OSMesgQueue *dma_list_done;
 /* the PI request record the completion message names (the original's OSIoMesg) */
 static OSIoMesg pi_request;
 
-/* dma_list_next @ 0x8008ABE4. Native: the active flag, the next index, the request count and the request array are the members of
- * pi_list (PiRequest entries: size, source word, RAM address). The DMA thread's queue receives the request record when it is
- * done, as osPiStartDma's completion does. */
 s32 pp_dma_list_next(void)
 {
     const PiRequest *request;

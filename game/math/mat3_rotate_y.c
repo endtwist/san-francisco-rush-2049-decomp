@@ -7,18 +7,13 @@
  *
  * ROM: 0x80090E9C (168 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat_idx.h"
-#include "native/nat.h"
-#include "native/nat_thunk_buf.h"
 
 float nat_rom_sinf(float x);
 float nat_rom_cosf(float x);
 
 void mat3_rotate_y(f32 angle, f32 (*uv)[3]);
 
-/* mat3_rotate_y @ 0x80090E9C */
 void mat3_rotate_y(f32 angle, f32 (*uv)[3])
 {
     f32 ut;
@@ -29,22 +24,9 @@ void mat3_rotate_y(f32 angle, f32 (*uv)[3])
         sint = nat_rom_sinf(angle);
         cost = nat_rom_cosf(angle);
         for (i = 0; i < 3; i++) {
-            (void)NAT_IDX(i, 3);
             ut = uv[0][i] * cost + uv[2][i] * sint;
             uv[2][i] = uv[2][i] * cost - uv[0][i] * sint;
             uv[0][i] = ut;
         }
     }
 }
-
-PPRet pp_thunk_mat3_rotate_y(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    f32 m[3][3], m0[3][3];
-    nat_words_get(a[1].v.i, m, 9);
-    memcpy(m0, m, sizeof m0);
-    mat3_rotate_y(a[0].v.f, m);
-    nat_words_put(a[1].v.i, m, m0, 9);
-    return r;
-}
-const PPPortInfo pp_info_mat3_rotate_y = { "mat3_rotate_y", 0x80090E9Cu, "fi", 'v', 32, pp_thunk_mat3_rotate_y, 'g' };

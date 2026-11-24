@@ -1,24 +1,25 @@
 /*
  * scene_node_model_draw — draws a scene node: level-of-detail choice and display list commands.
  *
- * The main function (0x8009C8F0) chooses the model level from the distance to
- * the camera and builds the node's display list: the look-at lights of a node
- * that faces the camera (flag 0x80000), the palette and texture load
- * (tex_tlut_load and render_display_list, shared with the rest of the render
- * chain), the clip, prim and env colours, the G_DL of the level's display list
- * and the state it restores afterwards. Returns 1 when the node was drawn.
- * asin_acos_kernel is the same rational arcsine and arccosine approximation as in game/math.
+ * Chooses the model level from the distance to the camera and builds the node's display list: the
+ * look-at lights of a node that faces the camera (NODE_FACE_CAMERA), the palette and texture load
+ * (tex_tlut_load and render_display_list, shared with the rest of the render chain), the clip, prim and
+ * env colours, the G_DL of the level's display list and the state it restores afterwards. Returns 1 when
+ * the node was drawn. asin_acos_kernel is the same rational arcsine and arccosine approximation as in
+ * game/math.
+ *
+ * The node and its parent are ModelRec records, the node's textures, palette, rect and clip typed pointers
+ * (NlTexture, NlPalette, DlRect), the model of the node an NlModel record of the loader (its levels: texture
+ * word, flags, switch distance, display list), the display-list cursor a GfxCmd pointer, the frame block the
+ * FrameHead the cursor's list belongs to. The clip rectangle of a node that faces the camera is a local that
+ * the node points at until the node is done. The position of a node is read from the transform its obj names.
+ * The original read a position vector it had not written when `count` was 2 or more and the distance test ran;
+ * the vector is zero there.
  *
  * ROM: 0x8009C8F0 (2900 bytes)  scene_node_model_draw
  * dc-direct: 0x80099BFC=render/render_display_list.c, 0x80099B30=render/tex_tlut_load.c, 0x8009C3F8=math/asin_acos_kernel.c, 0x8008E0B8=math/vec3_normalize.c, 0x8009C5E0=camera/gfx_lookat_build.c, 0x800EDDC0=frontend/gfx_frame_begin.c
- *
- * Native: the node and its parent are ModelRec records, the node's textures, palette, rect and clip typed pointers (NlTexture, NlPalette, DlRect),
- * the model of the node an NlModel record of the loader (its levels: texture word, flags, switch distance, display list), the display-list cursor a
- * GfxCmd pointer, the frame block the FrameHead the cursor's list belongs to. The clip rectangle of a node that faces the camera is a local that
- * the node points at until the node is done (the ROM kept it in its frame). The position of a node is read from the transform its obj names.
- * The ROM read a position vector it had not written when `count` was 2 or more and the distance test ran; the vector is zero there.
  */
-#include "pp_rt.h"
+#include <math.h>
 #include "native/types.h"
 #include "native/nat_bounds.h"
 #include "native/nat_gbi.h"
@@ -26,12 +27,9 @@
 #include "native/nat_render_glue.h"
 #include "native/loaders/nl_objs.h"
 #include "render/scene_native.h"
-#include "rom_calls.h"
 #include "native/nat.h"
 f32 pp_atan2f(f32 y, f32 x);
 
-#undef scene_node_model_draw   /* rom_calls.h names the registry call; this file defines the function */
-#undef tex_tlut_load
 
 s32 scene_node_model_draw(GfxCmd **gp, const ModelRec *parent, s32 count, s32 flag, ModelRec *node, s32 view, const NlPalette *pal);
 void render_display_list(GfxCmd **gp, const NlTexture *tex, const DlRect *rect, const DlRect *clip, const NlPalette *palettes);
@@ -208,24 +206,3 @@ s32 scene_node_model_draw(GfxCmd **gp, const ModelRec *parent, s32 count, s32 fl
     *gp = gfx;
     return drawn;
 }
-
-PPRet pp_thunk_scene_node_model_draw(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    NatScene scene;
-    GfxCmd *local = NULL;
-    GfxCmd **gp;
-    NlPalette pal;
-    ModelRec *parent = a[1].v.i != 0 ? (ModelRec *)nat_map_host(a[1].v.i) : NULL;
-    ModelRec *node = (ModelRec *)nat_map_host(a[4].v.i);
-
-    nat_scene_open(&scene);
-    gp = nat_scene_cursor(a[0].v.i, &local);
-    if (a[6].v.i != 0)
-        nat_glue_palette(&pal, a[6].v.i);
-    r.i = (u32)scene_node_model_draw(gp, parent, (s32)a[2].v.i, (s32)a[3].v.i, node, (s32)a[5].v.i, a[6].v.i != 0 ? &pal : NULL);
-    nat_scene_cursor_close(a[0].v.i, &local);
-    nat_scene_close(&scene);
-    return r;
-}
-const PPPortInfo pp_info_scene_node_model_draw = { "scene_node_model_draw", 0x8009C8F0u, "iiiiiii", 'i', 32, pp_thunk_scene_node_model_draw, 'g' };

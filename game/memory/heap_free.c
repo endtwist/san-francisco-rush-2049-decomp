@@ -1,19 +1,18 @@
 /*
  * heap_free — frees a heap block and merges it with free neighbours.
  *
- * Finds the heap (heap_find) and block (heap_block_find with the given tag) for
- * the address, fills the payload with the 0x7FFF0BAD pattern (heap_poison),
+ * Finds the heap (heap_find) and block (heap_block_find with the given tag)
+ * for the payload, fills the payload with the poison pattern (heap_poison_range),
  * and clears the owner's handle slot if the block has one. If the next block is
- * free it is absorbed (its header is poisoned too); the block is then marked
- * free (used, tag and lock cleared) and, if the previous block is free, merged
- * into it. It does not take the heap lock; heap_free_locked does. The file
- * includes private copies of heap_find and heap_block_find.
+ * free it is absorbed (its header is poisoned too); the block is then marked free
+ * (used, tag and lock cleared) and, if the previous block is free, merged
+ * into it. It does not take the heap lock; heap_free_locked does. The poison fill of the freed
+ * bytes is heap_poison_range: the bytes of a freed payload are not state beyond the words members
+ * hold. The file includes private copies of heap_find and heap_block_find.
  *
  * ROM: 0x80095FD8 (244 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_heap.h"
 
 void heap_free(void *payload, s32 tag);
@@ -22,8 +21,6 @@ Heap *pp_heap_find(const void *payload);   /* heap_find.c */
 Block *heap_block_find(Heap *heap, const void *payload, s32 tag);   /* heap_block_find.c */
 void heap_poison_range(void *bytes, u32 size);   /* heap_poison.c */
 
-/* heap_free @ 0x80095FD8: free the block of the tag that holds `payload` and merge it with free neighbours. The poison fill of the
- * freed bytes is heap_poison_range: the bytes of a freed payload are not state beyond the words members hold. */
 void heap_free(void *payload, s32 tag)
 {
     Heap *heap = pp_heap_find(payload);
@@ -66,11 +63,3 @@ void heap_free(void *payload, s32 tag)
         }
     }
 }
-
-PPRet pp_thunk_heap_free(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    heap_free(nat_map_host(a[0].v.i), (s32)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_heap_free = { "heap_free", 0x80095FD8u, "ii", 'v', 32, pp_thunk_heap_free, 'g' };

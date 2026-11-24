@@ -20,11 +20,8 @@
  * dc-inline: 0x80007C68   (memcpy: fill_window and flush_pending copy directly)
  * dc-direct: 0x800AA454=inflate/fill_window.c, 0x800AA224=inflate/longest_match.c, 0x800AA028=inflate/_tr_tally.c, 0x800A99C8=inflate/_tr_flush_block.c, 0x800A80D0=inflate/flush_pending.c, 0x800A81FC=inflate/init_block.c, 0x800A9390=inflate/build_tree.c, 0x800A9710=inflate/scan_tree.c, 0x800A8778=inflate/send_tree.c, 0x800A8D9C=inflate/_tr_stored_block.c, 0x800A8284=inflate/compress_block.c, 0x800A8174=inflate/bi_windup.c, 0x800A928C=inflate/pqdownheap.c, 0x800A9054=inflate/gen_bitlen.c, 0x800A8F64=inflate/gen_codes.c
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "deflate_native.h"
-#include "native/nat.h"
-#include "deflate_thunk.h"
 
 #define TOO_FAR 4096
 
@@ -51,7 +48,6 @@ static void flush_block_only(internal_state *s, s32 eof)
     flush_pending((z_stream_s *)s->strm);
 }
 
-/* deflate_slow @ 0x800AA708 */
 s32 deflate_slow(internal_state *s)
 {
     u16 hash_head = 0;
@@ -117,44 +113,3 @@ s32 deflate_slow(internal_state *s)
         return 2;
     return 1;
 }
-
-PPRet pp_thunk_deflate_slow(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    internal_state *s = (internal_state *)nat_obj_at(NAT_SID_internal_state, a[0].v.i);
-    void *strm_word = s->strm;
-    z_stream_s *strm = (z_stream_s *)nat_obj_at(NAT_SID_z_stream_s, nat_map_n64(strm_word));
-    DflBind pend, pout, win, head, prv, lb, db, in, out;
-
-    s->strm = strm;
-    dfl_bind(&pend, &s->pending_buf, DFL_BUF_WINDOW);
-    dfl_bind_inner(&pout, &s->pending_out, &pend);
-    dfl_bind(&win, &s->window, 2 * DFL_BUF_WINDOW);   /* fixed sizes: the state's window_size / hash_size are words the call may not read, and a replay holds the others as 0 */
-    dfl_bind16(&head, &s->head, 2 * DFL_BUF_WINDOW);
-    dfl_bind16(&prv, &s->prev, 2 * DFL_BUF_WINDOW);
-    dfl_bind(&lb, &s->l_buf, DFL_BUF_WINDOW);
-    dfl_bind16(&db, &s->d_buf, 2 * DFL_BUF_WINDOW);
-    dfl_bind(&in, &strm->next_in, strm->avail_in);
-    dfl_bind(&out, &strm->next_out, strm->avail_out);
-    r.i = (u32)deflate_slow(s);
-    dfl_restore(&out);
-    dfl_restore(&in);
-    dfl_restore(&pout);
-    dfl_restore(&pend);
-    dfl_restore(&win);
-    dfl_restore(&head);
-    dfl_restore(&prv);
-    dfl_restore(&lb);
-    dfl_restore(&db);
-    s->strm = strm_word;
-    dfl_flush(&out);
-    dfl_flush(&in);
-    dfl_flush(&pend);
-    dfl_flush(&win);
-    dfl_flush(&head);
-    dfl_flush(&prv);
-    dfl_flush(&lb);
-    dfl_flush(&db);
-    return r;
-}
-const PPPortInfo pp_info_deflate_slow = { "deflate_slow", 0x800AA708u, "i", 'i', 32, pp_thunk_deflate_slow, 'g' };

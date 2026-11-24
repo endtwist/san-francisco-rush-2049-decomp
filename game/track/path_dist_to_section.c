@@ -7,16 +7,11 @@
  * measures along the lap, to the section's node (adding map_net when the
  * point is past it). Otherwise it measures to the section's second point for
  * that path when it is set, or adds the road descriptor's length and recurses
- * into the descriptor's parent.
- *
- * The road descriptors are a typed parameter (the registry thunk gathers them from the loaded road).
+ * into the descriptor's parent. The road descriptors are a typed parameter.
  *
  * ROM: 0x800D2A74 (412 bytes)
  */
-#include "pp_rt.h"
-#include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_track_b6.h"
 
 s32 path_dist_to_section(const RoadView *road, s32 mode, s32 path, s32 point, s32 sec);
@@ -43,16 +38,3 @@ s32 path_dist_to_section(const RoadView *road, s32 mode, s32 path, s32 point, s3
         return b->num_points + path_dist_to_section(road, mode, b->prev, b->prev_pos, sec) - point;
     }
 }
-
-PPRet pp_thunk_path_dist_to_section(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    {
-        RoadView road;
-        nt_road_gather(&road, 0, 256);
-        r.i = (u32)path_dist_to_section(&road, (s32)a[0].v.i, (s32)a[1].v.i, (s32)a[2].v.i, (s32)a[3].v.i);
-        nt_road_free(&road);
-    }
-    return r;
-}
-const PPPortInfo pp_info_path_dist_to_section = { "path_dist_to_section", 0x800D2A74u, "iiii", 'i', 32, pp_thunk_path_dist_to_section, 'g' };

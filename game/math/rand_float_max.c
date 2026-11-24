@@ -1,41 +1,18 @@
 /*
  * rand_float_max — random float in [0, max).
  *
- * Returns rand() * max / 32768. The file holds a private copy of rand (same generator
- * state, 0x8011735C).
+ * Returns rand() * max / 32768.
  *
- * ROM: 0x8008B2E4 (72 bytes)  rand_float_max
- * ROM: 0x8008B2B4 (48 bytes)  rand
+ * ROM: 0x8008B2E4 (72 bytes)
+ *
+ * dc-direct: 0x8008B2B4=math/rand.c
  */
-#include "pp_rt.h"
-#include "state.h"
+#include "native/types.h"
 
-static s32 pp_rand(void);
+s32 pp_rand(void);
 f32 pp_rand_float_max(f32 max);
 
-static /* rand @ 0x00000000 */
-s32 pp_rand(void)
-{
-    {
-        ST(g_seed, LD(g_seed) * 1103515245 + 12345);
-        return (LD(g_seed) >> 16) & 32767;
-    }
-}
-
-/* rand_float_max @ 0x8008B2E4 */
 f32 pp_rand_float_max(f32 max)
 {
-    {
-        f32 rannum;
-        rannum = ((f32)(pp_rand() & 32767) * max) / 32768.0f;
-        return rannum;
-    }
+    return ((f32)(pp_rand() & 32767) * max) / 32768.0f;
 }
-
-PPRet pp_thunk_rand_float_max(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    r.f = pp_rand_float_max(a[0].v.f);
-    return r;
-}
-const PPPortInfo pp_info_rand_float_max = { "rand_float_max", 0x8008B2E4u, "f", 'f', 32, pp_thunk_rand_float_max, 'g' };

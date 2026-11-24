@@ -5,16 +5,11 @@
  * at once for a negative node, for a node of type 0, or for a node whose next
  * node fails the type test. Otherwise it records the node in the visited list
  * road_walk_nodes[depth] and returns 0 when that node already appears among the
- * first depth entries, 1 when it does not.
- *
- * The road descriptors are a typed parameter (the registry thunk gathers them from the loaded road).
+ * first depth entries, 1 when it does not. The road descriptors are a typed parameter.
  *
  * ROM: 0x800B98D8 (308 bytes)
  */
-#include "pp_rt.h"
-#include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_track_b6.h"
 
 s32 road_node_walk_check(const RoadView *road, s32 node, s32 depth);
@@ -36,16 +31,3 @@ s32 road_node_walk_check(const RoadView *road, s32 node, s32 depth)
     }
     return 1;
 }
-
-PPRet pp_thunk_road_node_walk_check(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    {
-        RoadView road;
-        nt_road_gather(&road, 0, 256);
-        r.i = (u32)road_node_walk_check(&road, (s32)a[0].v.i, (s32)a[1].v.i);
-        nt_road_free(&road);
-    }
-    return r;
-}
-const PPPortInfo pp_info_road_node_walk_check = { "road_node_walk_check", 0x800B98D8u, "ii", 'i', 32, pp_thunk_road_node_walk_check, 'g' };

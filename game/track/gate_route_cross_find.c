@@ -1,23 +1,15 @@
 /*
  * gate_route_cross_find — finds the point of a path where a gate crosses it.
  *
- * Like gate_road_cross_find, but it walks a path's 8-byte points (the route
- * set `path`) instead of the road points. The gate is a checkpoint record
- * (80 bytes: position x and z, the first and third floats; direction x and z, the
- * first and third floats of the normal; squared radius). It
- * returns the first point that, with its predecessor, is within the radius and
- * on the other side of the gate; failing that, the nearest point seen. The
- * best index lived in a stack slot of the ROM's 56-byte frame; here it is a
- * local that starts at 0.
- *
- * The route points are a typed parameter (the registry thunk gathers them from the loaded route).
+ * Like gate_road_cross_find, but it walks the points of a route (the route set `path`) instead of the
+ * road points. The gate is a checkpoint record (position x and z, direction x and z, squared radius).
+ * It returns the first point that, with its predecessor, is within the radius and on the other side of
+ * the gate; failing that, the nearest point seen. The original kept the best index in a stack slot;
+ * here it is a local that starts at 0. The route points are a typed parameter.
  *
  * ROM: 0x800BA2B8 (436 bytes)
  */
-#include "pp_rt.h"
-#include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_track_b6.h"
 
 s16 gate_route_cross_find(const Checkpoint *gate, const RoadPointV *points, s32 count);
@@ -57,18 +49,3 @@ s16 gate_route_cross_find(const Checkpoint *gate, const RoadPointV *points, s32 
         return closest;
     return i;
 }
-
-PPRet pp_thunk_gate_route_cross_find(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    {
-        s16 gate = (s16)a[0].v.i, path = (s16)a[1].v.i;
-        s32 count = route_count(path);
-        RoadPointV *pts = nt_get_points_stride(nt_points_addr(routes[nat_idx(path, 4)].points), count, 8);
-
-        r.i = (u32)(s32)gate_route_cross_find(&checkpoints[nat_idx(gate, 10)], pts, count);
-        free(pts);
-    }
-    return r;
-}
-const PPPortInfo pp_info_gate_route_cross_find = { "gate_route_cross_find", 0x800BA2B8u, "ii", 'i', 16, pp_thunk_gate_route_cross_find, 'g' };

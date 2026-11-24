@@ -2,9 +2,6 @@
  * render_adapters — registers the hand-written render functions for the per-frame graphics-task build.
  *
  * Functions reached by the frame build that are replaced here:
- *   - the per-road-stretch scenery mask (the one callee of the view renderer without a generated port); it calls trk_scenery_cull from the track
- *     code (game/track/trk_scenery_cull.c, native state). The original passes force_all = 0; a host may widen it for views wider than 4:3 through
- *     rdl_scenery_cull_hook (the app points it at rdl_host_scenery_cull_rom). NULL = the original behaviour.
  *   - the race clock HUD element (rdl_hud.c).
  *   - the sprintf wrapper and the text printf (the variadic ports of rdl_text_sprintf.c and rdl_text_printf.c). They take every argument word the
  *     caller placed, so they can shadow the generated fcvt_wrapper / music_tempo_adjust entries.
@@ -21,10 +18,9 @@ static PPRet hr_race_clock(const PPArg *a)
     return r;
 }
 
-extern const PPPortInfo pp_info_trk_scenery_cull;
 static const PPPortInfo hri_clock = { "hud_race_clock",   0x8010761Cu, "i",   'i', 32, hr_race_clock,   'h' };
 extern const PPPortInfo pp_info_text_sprintf, pp_info_text_printf;
-static const PPPortInfo *const pp_hand_render_registry[] = { &pp_info_trk_scenery_cull, &hri_clock, &pp_info_text_sprintf, &pp_info_text_printf, 0 };
+static const PPPortInfo *const pp_hand_render_registry[] = { &hri_clock, &pp_info_text_sprintf, &pp_info_text_printf, 0 };
 
 static const PPPortInfo *const k_vararg_ports[] = { &pp_info_text_sprintf, &pp_info_text_printf, 0 };
 const PPPortInfo *const *rdl_hud_vararg_ports(void) { return k_vararg_ports; }
