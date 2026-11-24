@@ -1,0 +1,6 @@
+PERT  trk_rot01                          0x800AD090  2395 valid variants of 2395 tried, from 200 recorded cases (reference: /private/tmp/native-test-U10-cases-track-render/ref/game)
+FAIL  trk_rot01                          0x800AD090  4 of 2580 cases
+    #0 /tmp/native-test-U10-cases-track-render/cases/perturbed/800AD090.dcc:1126 hash=c17e6849d447aa19: word 0x8011B638 [(after unk_8011B5BA+0x7E)] = FFFFFFFF, recorded FFFF0000 (entry 3F800000);
+    #0 /tmp/native-test-U10-cases-track-render/cases/perturbed/800AD090.dcc:1245 hash=8333940dbead33cf: word 0x8011B648 [(after unk_8011B5BA+0x8E)] = FFFFFFFE, recorded FFFFFFFF (entry FFFFFFFF);
+    #0 /tmp/native-test-U10-cases-track-render/cases/perturbed/800AD090.dcc:1834 hash=9ddb61aa9a66908f: word 0x8011B648 [(after unk_8011B5BA+0x8E)] = FFFFFFFF, recorded 7FD4E578 (entry 7F94E578);
+    #0 /tmp/native-test-U10-cases-track-render/cases/perturbed/800AD090.dcc:2352 hash=6394166f2370e7e5: word 0x8011B648 [(after unk_8011B5BA+0x8E)] = FFFF0000, recorded FFFFFFFF (entry FFFFFFFF);

@@ -1,0 +1,30 @@
+PERT  scene_node_fields_1a_1c_set        0x800A79B8  4733 valid variants of 4794 tried, from 200 recorded cases (reference: /private/tmp/native-test-U10-cases-track-render/ref/game)
+FAIL  scene_node_fields_1a_1c_set        0x800A79B8  461 of 4520 cases
+    #0 /tmp/native-test-U10-cases-track-render/cases/perturbed/800A79B8.dcc:1 hash=bfa7d6f0372ab1d7: fault: native array index out of range (0x0000000D);
+    #0 /tmp/native-test-U10-cases-track-render/cases/perturbed/800A79B8.dcc:3 hash=bfb876c4d3783c0b: fault: native array index out of range (0x0000000D);
+    #0 /tmp/native-test-U10-cases-track-render/cases/perturbed/800A79B8.dcc:5 hash=bf94499d21fd08fe: fault: native array index out of range (0x0000000D);
+    #0 /tmp/native-test-U10-cases-track-render/cases/perturbed/800A79B8.dcc:13 hash=f5e11301339f401c: fault: dc_thunk: a record in the caller's frame (0xFFFFFFFE);
+    #0 /tmp/native-test-U10-cases-track-render/cases/perturbed/800A79B8.dcc:15 hash=f5e113010d79e4d2: fault: dc_thunk: a record in the caller's frame (0xFFFFFFFD);
+    #0 /tmp/native-test-U10-cases-track-render/cases/perturbed/800A79B8.dcc:17 hash=f5e1130131e1e008: fault: dc_thunk: a record in the caller's frame (0xFFFFFFFC);
+    #0 /tmp/native-test-U10-cases-track-render/cases/perturbed/800A79B8.dcc:20 hash=f5e115355377dd0c: fault: dc_thunk: a record in the caller's frame (0xFFFFFFFE);
+    #0 /tmp/native-test-U10-cases-track-render/cases/perturbed/800A79B8.dcc:24 hash=bf24e141219db03e: fault: native array index out of range (0x0000000D);
+    #0 /tmp/native-test-U10-cases-track-render/cases/perturbed/800A79B8.dcc:26 hash=bf3a3a7233a1e320: fault: native array index out of range (0x0000000D);
+    #0 /tmp/native-test-U10-cases-track-render/cases/perturbed/800A79B8.dcc:28 hash=bf12617ade13587b: fault: native array index out of range (0x0000000D);
+    #0 /tmp/native-test-U10-cases-track-render/cases/perturbed/800A79B8.dcc:48 hash=bf24233f0ea47c4f: fault: native array index out of range (0x0000000D);
+    #0 /tmp/native-test-U10-cases-track-render/cases/perturbed/800A79B8.dcc:50 hash=bf3a22eb5bb24aa7: fault: native array index out of range (0x0000000D);
+    #0 /tmp/native-test-U10-cases-track-render/cases/perturbed/800A79B8.dcc:52 hash=bf1205f10be5c74f: fault: native array index out of range (0x0000000D);
+    #0 /tmp/native-test-U10-cases-track-render/cases/perturbed/800A79B8.dcc:64 hash=9e69478fb975ea6d: fault: native array index out of range (0x0000000D);
+    #0 /tmp/native-test-U10-cases-track-render/cases/perturbed/800A79B8.dcc:70 hash=bf24e46f254c405d: fault: native array index out of range (0x0000000D);
+    #0 /tmp/native-test-U10-cases-track-render/cases/perturbed/800A79B8.dcc:72 hash=bf3a3a4c696ff82e: fault: native array index out of range (0x0000000D);
+    #0 /tmp/native-test-U10-cases-track-render/cases/perturbed/800A79B8.dcc:74 hash=bf12616119011573: fault: native array index out of range (0x0000000D);
+    #0 /tmp/native-test-U10-cases-track-render/cases/perturbed/800A79B8.dcc:94 hash=bfc740e343999e8c: fault: native array index out of range (0x0000000D);
+    #0 /tmp/native-test-U10-cases-track-render/cases/perturbed/800A79B8.dcc:96 hash=beabc0018825e2ad: fault: native array index out of range (0x0000000D);
+    #0 /tmp/native-test-U10-cases-track-render/cases/perturbed/800A79B8.dcc:98 hash=be6a2e28fd8fada6: fault: native array index out of range (0x0000000D);
+    #0 /tmp/native-test-U10-cases-track-render/cases/perturbed/800A79B8.dcc:108 hash=f55b5ee9eb74c179: fault: dc_thunk: a record in the caller's frame (0xFFFFFFFE);
+    #0 /tmp/native-test-U10-cases-track-render/cases/perturbed/800A79B8.dcc:110 hash=f55b5ee9ea7669d3: fault: dc_thunk: a record in the caller's frame (0xFFFFFFFD);
+    #0 /tmp/native-test-U10-cases-track-render/cases/perturbed/800A79B8.dcc:112 hash=9e108a3a74b12473: fault: native array index out of range (0x0000000D);
+    #0 /tmp/native-test-U10-cases-track-render/cases/perturbed/800A79B8.dcc:114 hash=bfc740e3b6796bd8: fault: native array index out of range (0x0000000D);
+    #0 /tmp/native-test-U10-cases-track-render/cases/perturbed/800A79B8.dcc:118 hash=be5d1b7cc4544e15: fault: native array index out of range (0x0000000D);
+    #0 /tmp/native-test-U10-cases-track-render/cases/perturbed/800A79B8.dcc:120 hash=bf2657e40a516293: fault: native array index out of range (0x0000000D);
+    #0 /tmp/native-test-U10-cases-track-render/cases/perturbed/800A79B8.dcc:122 hash=beef4bc3327efb71: fault: native array index out of range (0x0000000D);
+    #0 /tmp/native-test-U10-cases-track-render/cases/perturbed/800A79B8.dcc:141 hash=be5e12f46eb91173: fault: native array index out of range (0x0000000D);

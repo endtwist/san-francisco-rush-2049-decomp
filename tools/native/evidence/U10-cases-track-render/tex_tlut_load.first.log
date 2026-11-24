@@ -1,0 +1,13 @@
+== diffcheck tex_tlut_load
+PERT  tex_tlut_load                      0x80099B30  7871 valid variants of 7871 tried, from 328 recorded cases (reference: /private/tmp/native-test-U10-cases-track-render/ref/game)
+NOTE  tex_tlut_load: 7818 of 7830 cases fail with the unmutated code and are left out of the mutant runs (see diffcheck tex_tlut_load)
+MUT   tex_tlut_load                      0x80099B30  2/7 killed = 29% (7 executed sites, 0 equivalent, 12 cases)
+      ' - ' -> ' + ' line 43: SURVIVED
+      ' - ' -> ' + ' line 26: SURVIVED
+      ' + ' -> ' - ' line 34: SURVIVED
+      ' + ' -> ' - ' line 43: SURVIVED
+      ' - ' -> ' + ' line 43: SURVIVED
+      below the 80% V3 bar
+mutation result: /tmp/native-test-U10-cases-track-render/build/mutation.json
+archived tex_tlut_load in tools/port/data/mutation/wave1.json
+== exit 1

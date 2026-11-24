@@ -1,0 +1,8 @@
+== diffcheck controls
+PERT  controls                           0x800E3430  7004 valid variants of 7008 tried, from 292 recorded cases (reference: /private/tmp/native-test-U10-cases-track-render/ref/game)
+NOTE  controls: 234 of 7259 cases fail with the unmutated code and are left out of the mutant runs (see diffcheck controls)
+MUT   controls                           0x800E3430  7/8 killed = 88% (16 executed sites, 0 equivalent, 7025 cases)
+      ' > ' -> ' >= ' line 63: SURVIVED
+mutation result: /tmp/native-test-U10-cases-track-render/build/mutation.json
+archived controls in tools/port/data/mutation/wave1.json
+== exit 0

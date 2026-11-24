@@ -1,6 +1,6 @@
 """Seeds for skid_quad_init (0x800AF8C0), round 5 U10. No session draws a skid mark. Arguments slot (a skid mark), player, wheel and the colour (three bytes); it reads the twelve wheel
 position floats of game_car[player], the four wheel heights of cars[player], the road lift constant (0x80123C08), timer_sec and the colour bytes, writes the mark's position and left
-and right edge points and the effect object's start time and colour (alpha 192), and calls poly_record_set (a registry call, declared as a callee log entry) with the object's
+and right edge points and the effect object's start time and colour (alpha 192), and calls poly_record_set (dc-direct: it runs for real on both sides, writing the pool record) with the object's
 handle, the mark's quad and the object's colour bytes. The unit-vector helper runs for real (dc-direct). Entry only: the six cars and the four wheels, the mark and its effect object
 at several places of their tables, wheel positions and heights of both signs and several magnitudes (axle along each coordinate axis, a tilted axle, equal heights), the road lift
 zero, negative and positive, the timer at zero and large, both colour tables, colour bytes at 0 and 255. The reference records the result (seed_cases.py with --dc-tree game)."""
@@ -16,7 +16,7 @@ TIMER = 0x8002EB90
 ROAD_LIFT = 0x80123C08
 COLOR_A = 0x8011AD8C
 COLOR_B = 0x80117438
-POLY_SET = 0x8008C074
+POLY_POOL = 0x8015B268       # poly_records: 200 records of 88 bytes
 
 
 def seeds(D):
@@ -52,11 +52,10 @@ def seeds(D):
                 mark = MARKS + 92 * rng.randrange(8)
                 node = NODES + 36 * rng.randrange(60)
                 w[mark] = node
-                w[node + 12] = rng.choice((1, 7, 300, 0xFFFF, 0x12345))
+                w[node + 12] = POLY_POOL + 88 * rng.choice((0, 1, 7, 100, 198, 199, rng.randrange(200)))   # the address of a record of the poly pool
                 for off in (16, 20, 24, 68, 72, 76, 80, 84, 88):
                     w[mark + off] = rng.getrandbits(32)           # earlier values the function overwrites
                 for off in (8, 28):
                     w[node + off] = rng.getrandbits(32)
-                kid = D.kid(POLY_SET, [w[node + 12], 4, mark + 44, 0, node + 28, 0, 0], 0, [])
-                out.append({'args': [mark, player, wheel, color], 'words': w, 'kids': [kid]})
+                out.append({'args': [mark, player, wheel, color], 'words': w})
     return L.thin(out, 168)

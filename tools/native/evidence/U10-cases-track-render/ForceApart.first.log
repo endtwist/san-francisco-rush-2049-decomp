@@ -1,0 +1,5 @@
+== diffcheck ForceApart
+PERT  ForceApart                         0x800CE1EC  skipped: no recorded calls to vary
+FAIL  ForceApart: no recorded calls to mutate against; nothing to mutate
+mutation result: /tmp/native-test-U10-cases-track-render/build/mutation.json
+== exit 1

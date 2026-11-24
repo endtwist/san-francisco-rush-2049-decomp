@@ -1,0 +1,7 @@
+== diffcheck tex_tlut_load
+PERT  tex_tlut_load                      0x80099B30  7844 valid variants of 7844 tried, from 327 recorded cases (reference: /private/tmp/native-test-U10-cases-track-render/ref/game)
+NOTE  tex_tlut_load: 6799 of 7810 cases fail with the unmutated code and are left out of the mutant runs (see diffcheck tex_tlut_load)
+MUT   tex_tlut_load                      0x80099B30  7/7 killed = 100% (7 executed sites, 0 equivalent, 1011 cases)
+mutation result: /tmp/native-test-U10-cases-track-render/build/mutation.json
+archived tex_tlut_load in tools/port/data/mutation/wave1.json
+== exit 0

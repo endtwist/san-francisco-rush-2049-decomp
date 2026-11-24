@@ -1,0 +1,16 @@
+== diffcheck skid_quad_init
+PERT  skid_quad_init                     0x800AF8C0  3982 valid variants of 4025 tried, from 168 recorded cases (reference: /private/tmp/native-test-U10-cases-track-render/ref/game)
+FAIL  skid_quad_init: the unmutated code does not pass its cases; nothing to mutate
+ file nat_idx.h, line 16.
+Assertion failed: (i >= 0 && i < n), function nat_idx_check, file nat_idx.h, line 16.
+Assertion failed: (i >= 0 && i < n), function nat_idx_check, file nat_idx.h, line 16.
+Assertion failed: (i >= 0 && i < n), function nat_idx_check, file nat_idx.h, line 16.
+Assertion failed: (i >= 0 && i < n), function nat_idx_check, file nat_idx.h, line 16.
+Assertion failed: (i >= 0 && i < n), function nat_idx_check, file nat_idx.h, line 16.
+Assertion failed: (i >= 0 && i < n), function nat_idx_check, file nat_idx.h, line 16.
+Assertion failed: (i >= 0 && i < n), function nat_idx_check, file nat_idx.h, line 16.
+Assertion failed: (i >= 0 && i < n), function nat_idx_check, file nat_idx.h, line 16.
+Assertion failed: (i >= 0 && i < n), function nat_idx_check, file nat_idx.h, line 16.
+
+mutation result: /tmp/native-test-U10-cases-track-render/build/mutation.json
+== exit 1

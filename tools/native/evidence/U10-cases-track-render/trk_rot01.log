@@ -1,0 +1,7 @@
+== diffcheck trk_rot01
+PERT  trk_rot01                          0x800AD090  2395 valid variants of 2395 tried, from 200 recorded cases (reference: /private/tmp/native-test-U10-cases-track-render/ref/game)
+NOTE  trk_rot01: 4 of 2580 cases fail with the unmutated code and are left out of the mutant runs (see diffcheck trk_rot01)
+MUT   trk_rot01                          0x800AD090  7/7 killed = 100% (7 executed sites, 0 equivalent, 2576 cases)
+mutation result: /tmp/native-test-U10-cases-track-render/build/mutation.json
+archived trk_rot01 in tools/port/data/mutation/wave1.json
+== exit 0

@@ -1,0 +1,5 @@
+== diffcheck skid_quad_init
+PERT  skid_quad_init                     0x800AF8C0  skipped: no recorded calls to vary
+FAIL  skid_quad_init: no recorded calls to mutate against; nothing to mutate
+mutation result: /tmp/native-test-U10-cases-track-render/build/mutation.json
+== exit 1

@@ -1,0 +1,8 @@
+== diffcheck road_node_walk_check
+PERT  road_node_walk_check               0x800B98D8  8572 valid variants of 8775 tried, from 367 recorded cases (reference: /private/tmp/native-test-U10-cases-track-render/ref/game)
+NOTE  road_node_walk_check: 907 of 7958 cases fail with the unmutated code and are left out of the mutant runs (see diffcheck road_node_walk_check)
+MUT   road_node_walk_check               0x800B98D8  7/8 killed = 88% (8 executed sites, 0 equivalent, 7051 cases)
+      ' >= ' -> ' > ' line 24: SURVIVED
+mutation result: /tmp/native-test-U10-cases-track-render/build/mutation.json
+archived road_node_walk_check in tools/port/data/mutation/wave1.json
+== exit 0

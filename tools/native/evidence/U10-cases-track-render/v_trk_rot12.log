@@ -1,0 +1,4 @@
+PERT  trk_rot12                          0x800ACFF8  2397 valid variants of 2397 tried, from 200 recorded cases (reference: /private/tmp/native-test-U10-cases-track-render/ref/game)
+FAIL  trk_rot12                          0x800ACFF8  2 of 2582 cases
+    #0 /tmp/native-test-U10-cases-track-render/cases/perturbed/800ACFF8.dcc:891 hash=626d1f34f4c08c6f: word 0x8011B618 [(after unk_8011B5BA+0x5E)] = FFFFFFFF, recorded FFFFFFFE (entry BFE9A90E);word 0x8011B61C [(after unk_8011B5BA+0x62)] = FFFFFFFF, recorded FFFFFFFE (entry C0F8D918);
+    #0 /tmp/native-test-U10-cases-track-render/cases/perturbed/800ACFF8.dcc:1320 hash=a76f3bee39a7ef86: word 0x8011B654 [(after unk_8011B5BA+0x9A)] = 7FFF0000, recorded FFFFFFFF (entry BFE9A90E);word 0x8011B658 [(after unk_8011B5BA+0x9E)] = 7FFF0000, recorded FFFFFFFF (entry C0F8D918);

@@ -1,0 +1,19 @@
+trk_rot01 finished
+trk_rot12 finished
+path_dist_to_section finished
+road_graph_nearest finished
+road_node_walk_check finished
+skid_quad_init finished
+tex_tlut_load finished
+scene_node_fields_1a_1c_set finished
+controls finished
+ForceApart finished
+ALLDONE
+skid_quad_init finished (2nd)
+ForceApart finished (2nd)
+ALLDONE2
+tex_tlut_load finished (2nd)
+road_graph_nearest finished (2nd)
+ALLDONE3
+scene_node_fields_1a_1c_set finished (2nd)
+ALLDONE4
