@@ -239,14 +239,22 @@ static void parse_answer(const char *s)
     while (*s && g_nans < 64) { char *e; g_ans[g_nans++] = (u32)strtoul(s, &e, 16); s = *e == ',' ? e + 1 : e; if (e == s && *s) break; }
 }
 static int is_answer(u32 a) { for (int i = 0; i < g_nans; i++) if (g_ans[i] == a) return 1; return 0; }
+static u32 g_ansp[16]; static int g_nansp;
+static void parse_answerptr(const char *s)
+{
+    while (*s && g_nansp < 16) { char *e; g_ansp[g_nansp++] = (u32)strtoul(s, &e, 16); s = *e == ',' ? e + 1 : e; if (e == s && *s) break; }
+}
+static int is_answerptr(u32 a) { for (int i = 0; i < g_nansp; i++) if (g_ansp[i] == a) return 1; return 0; }
 static const DChild *g_answered;
+static int g_answered_ptr;
+extern void *nat_map_host(u32 n64);
 
 /* the trampoline of an answered callee: the recorded result into the saved result registers (integer pair, then the first float register) */
 void dc_stub_result(u64 *iregs, u64 *fregs)
 {
     const DChild *d = g_answered;
     if (!d) return;
-    iregs[0] = d->ri; iregs[1] = d->ri2;
+    iregs[0] = (g_answered_ptr && d->ri) ? (u64)(uintptr_t)nat_map_host((u32)d->ri) : d->ri; iregs[1] = d->ri2;
     fregs[0] = d->rd ? d->rd : (u64)d->rf;
 }
 
@@ -270,7 +278,7 @@ int dc_callee_enter(u32 addr)
         }
         if (np) dc_native_patch(ph, va, (int)np);
         free(ph); free(va);
-        g_answered = d;
+        g_answered = d; g_answered_ptr = is_answerptr(addr);
         return 1;
     }
     return 0;
@@ -723,6 +731,7 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--vary") && i + 1 < argc) parse_vary(argv[++i]);
         else if (!strcmp(argv[i], "--direct") && i + 1 < argc) parse_direct(argv[++i]);
         else if (!strcmp(argv[i], "--answer") && i + 1 < argc) parse_answer(argv[++i]);
+        else if (!strcmp(argv[i], "--answerptr") && i + 1 < argc) parse_answerptr(argv[++i]);
         else if (!strcmp(argv[i], "--fn") && i + 1 < argc) want = (u32)strtoul(argv[++i], NULL, 16);
         else if (argv[i][0] == '-') { fprintf(stderr, "dc: unknown option %s\n", argv[i]); return 2; }
         else if (nfiles < 4096) files[nfiles++] = argv[i];

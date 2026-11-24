@@ -5,8 +5,8 @@
  * that is loaded, binary-searches its sorted palette records (palette_tabs[bank]: records and count) for the name. Returns the record and
  * stores the id (record index | bank << 10) in *out; if there is no match returns NULL and stores 0. Callers use the record's colour data.
  *
- * The records are the loader's NlPalette array of the bank; the search is the halving loop of the C library bsearch (with its final
- * comparison of the single remaining candidate) over strcmp of the key and the record's name.
+ * The records are the loader's NlPalette array of the bank; the search is the game's table search (nat_bsearch) over strcmp of the key and the
+ * record's name.
  *
  * ROM: 0x800B0F68 (364 bytes)
  */
@@ -16,35 +16,25 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/loaders/nl_objs.h"
+#include "native/nat_search.h"
 s8 pp_res_slot_loaded_get(s32 arg0);
+const void *nat_bsearch(const void *key, const void *base, u32 n, u32 size, NatTableCompare compare);   /* libc/bsearch.c */
 
-/* the record of `table[0..count)` named `key`, or NULL: the search of bsearch, which compares the middle record of each halving and the one
- * left over at the end */
-static NlPalette *palette_search(const char *key, NlPalette *table, u32 count)
+/* The text the string compare of the table search sees at a palette record: the 16 bytes of NlPalette.name, and when the name has no end inside them
+ * the bytes that follow (first, last and the spare halfword, in the big-endian order of the record); the compare ends at the first zero byte on
+ * either side. */
+static s32 palette_compare(const void *key, const void *element)
 {
-    NlPalette *base = table;
-    NlPalette *end = table + count;
-    NlPalette *mid;
-    u32 n = count;
-    s32 order;
+    const NlPalette *p = (const NlPalette *)element;
+    char text[21];
 
-    if (n == 0)
-        return NULL;
-    while (n != 0) {
-        mid = base + n / 2;
-        order = strcmp(key, mid->name);
-        if (order < 0) {
-            n = n / 2;
-        } else if (order > 0) {
-            base = mid + 1;
-            n = n / 2 - ((n & 1) ? 0u : 1u);
-        } else {
-            return mid;
-        }
-    }
-    if (base < end && strcmp(key, base->name) == 0)
-        return base;
-    return NULL;
+    memcpy(text, p->name, 16);
+    text[16] = (char)p->first;
+    text[17] = (char)p->last;
+    text[18] = (char)(p->spare >> 8);
+    text[19] = (char)p->spare;
+    text[20] = 0;
+    return strcmp((const char *)key, text);
 }
 
 /* Finds `name` in the loaded palette banks and returns the record, storing its id (record index | bank << 10) in *out, or returns NULL and
@@ -62,7 +52,7 @@ void *pp_res_palette_find(const char *name, u16 *out, s8 lo, s8 hi)
     for (i = lo; i <= hi; i++) {
         if ((s8)pp_res_slot_loaded_get(i) == 0)
             continue;
-        found = palette_search(key, NAT_AT(palette_tabs, i).pal, (u32)palette_tabs[i].count);
+        found = (NlPalette *)nat_bsearch(key, NAT_AT(palette_tabs, i).pal, (u32)palette_tabs[i].count, sizeof(NlPalette), palette_compare);
         if (found != NULL)
             break;
     }
