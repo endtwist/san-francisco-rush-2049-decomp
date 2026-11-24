@@ -700,25 +700,21 @@
   "via": "native-diffcheck"
  },
  "pak_note_scan": {
-  "code_lines": 149,
-  "equivalent": 1,
-  "executed_lines": 149,
-  "killed": 7,
+  "cases": 5,
+  "code_lines": 45,
+  "equivalent": 0,
+  "executed_lines": 8,
+  "killed": 2,
   "log": [
-   "' >= ' -> ' > ' line 55: killed",
-   "' + ' -> ' - ' line 136: killed",
-   "' != ' -> ' == ' line 177: killed",
-   "' + ' -> ' - ' line 125: killed",
-   "' != ' -> ' == ' line 91: killed",
-   "' + ' -> ' - ' line 82: killed",
-   "' * ' -> ' + ' line 174: killed",
-   "' + ' -> ' - ' line 100: EQUIVALENT (identical object)"
+   "' - ' -> ' + ' line 90: killed",
+   "' >= ' -> ' > ' line 89: killed"
   ],
-  "mutants": 7,
-  "sites_executed": 104,
-  "sites_total": 104,
+  "mutants": 2,
+  "sites_executed": 2,
+  "sites_total": 17,
   "src": "game/save/pak_note_scan.c",
-  "src_sha": "e36a606019fd5972601c17ae915d626abeca55413054c245a0220f519d5e1fc9"
+  "src_sha": "cec04a3bea8cfed8508ea768641c1c97b811de634f68672486243543a0d766aa",
+  "via": "native-diffcheck"
  },
  "pak_notes_close_all": {
   "cases": 81,
