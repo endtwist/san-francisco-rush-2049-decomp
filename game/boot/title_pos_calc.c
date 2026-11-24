@@ -1,14 +1,14 @@
 /*
  * title_pos_calc — projects a 3D UI point to screen coordinates.
  *
- * The camera-space point p = M (node - pos), with the 3x3 matrix M at the start of gfx and the camera position pos at
- * gfx +0x24 (twelve floats). The depth is clamped to at least 2.5. For the screen record idx: x = p.x / d * invx * w
- * + nearz and y = farz - p.y / d * invy * h, each stored as an s16 in xy (below -32768.0 gives 0x8000, above the
- * float limit of its axis gives 0x7FFF, else the truncated value). p goes to cam when cam is not NULL.
+ * The camera-space point is p = M (node - pos), with the 3x3 matrix M at the start of `gfx` and the camera position pos behind it
+ * (twelve floats). The depth is clamped to at least 2.5. For the screen record idx: x = p.x / d * invx * w + nearz and
+ * y = farz - p.y / d * invy * h, each stored as an s16 in xy (below -32768.0 gives 0x8000, above the float limit of its axis
+ * gives 0x7FFF, else the truncated value). p goes to cam when cam is not NULL.
  *
  * dc-inline: 0x800A61B0   (mat3_mul_vec3 is a native function called directly)
  *
- * ROM: 0x800A6244 (main image; the registry label of the generated port, "brake_light_update", is wrong)
+ * ROM: 0x800A6244
  */
 #include "native/types.h"
 #include "native/nat_idx.h"

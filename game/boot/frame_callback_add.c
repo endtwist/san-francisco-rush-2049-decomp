@@ -22,7 +22,7 @@ static s32 *frame_callback_slot(int i)
     return i == 0 ? &track_state_block.frame_callback_0 : (s32 *)&frame_callbacks_1_9.slots[i - 1];
 }
 
-/* the first-use clearing of the table (ROM 0x800B73E4; the standalone copy is pp_frame_callbacks_init) */
+/* the first-use clearing of the table (the standalone copy is pp_frame_callbacks_init) */
 static void callbacks_clear_once(void)
 {
     if (frame_callbacks.initialized == 0) {
