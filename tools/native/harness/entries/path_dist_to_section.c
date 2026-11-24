@@ -1,0 +1,24 @@
+/*
+ * path_dist_to_section -- hand entry of the harness (tools/native/harness/entries/README).
+ *
+ * The entry the registry thunk was, rebuilt for the harness: the marshalling of the native parameters by hand.
+ */
+#include "native/nat_idx.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_track_b6.h"
+
+s32 path_dist_to_section(const RoadView *road, s32 mode, s32 path, s32 point, s32 sec);
+
+static PPRet dc_thunk_path_dist_to_section(const PPArg *a)
+{
+    PPRet r; memset(&r, 0, sizeof r); (void)a;
+    {
+        RoadView road;
+        nt_road_gather(&road, 0, 256);
+        r.i = (u32)path_dist_to_section(&road, (s32)a[0].v.i, (s32)a[1].v.i, (s32)a[2].v.i, (s32)a[3].v.i);
+        nt_road_free(&road);
+    }
+    return r;
+}
+const PPPortInfo dc_info_path_dist_to_section = { "path_dist_to_section", 0x800D2A74u, "iiii", 'i', 32, dc_thunk_path_dist_to_section, 'g' };

@@ -1,4 +1,4 @@
-# the diffcheck header directives (dc-direct, dc-inline, dc-keep, dc-vary, dc-const, dc-park) of the converted files: file<TAB>directive.
+# the diffcheck header directives (dc-direct, dc-inline, dc-keep, dc-vary, dc-const, dc-park, dc-pre, dc-include, dc-objects) of the converted files: file<TAB>directive.
 # tools/native/dc.py reads them from here (and from the header of the file, for trees that still carry them).
 game/audio/audio_thread_main.c	dc-park: yes   (a thread main that never returns: a case ends at the first blocking osRecvMesg the recorded call log has no answer for)
 game/audio/car_scene_slots_init.c	dc-direct: 0x800B0A88=render/car_trail_slot_init.c, 0x800B08FC=render/car_anim_slot_init.c
@@ -143,4 +143,4 @@ game/track/track_coin_collected.c	dc-vary: 8014978C=05000000; 8014978C=06000000;
 game/track/trk_road_tube.c	dc-direct: 0x800AD090=track/trk_rot01.c, 0x800ACFF8=track/trk_rot12.c
 game/cars/respawn_node_select.c	dc-objects: road_graph.branches, route_pts   (the road table and the route points are read through typed pointers the import leaves as tokens)
 game/frontend/text_spacing_set.c	dc-include: "native/nat_font.h"
-game/frontend/text_spacing_set.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call, as the unconverted entry did)
+game/frontend/text_spacing_set.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)

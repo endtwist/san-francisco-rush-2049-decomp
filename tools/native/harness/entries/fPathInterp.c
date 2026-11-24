@@ -1,0 +1,35 @@
+/*
+ * fPathInterp -- hand entry of the harness (tools/native/harness/entries/README).
+ *
+ * The entry the registry thunk was, rebuilt for the harness: the marshalling of the native parameters by hand.
+ */
+#include "native/nat_idx.h"
+#include "native/types.h"
+#include "native/nat.h"
+#include "native/nat_track_b5.h"
+
+void fPathInterp(const RoadSegV *segs, s32 count, s32 flag, u16 idx, const f32 pos[3], f32 outPos[3], f32 outMat[9]);
+
+static PPRet dc_thunk_fPathInterp(const PPArg *a)
+{
+    PPRet r; memset(&r, 0, sizeof r); (void)a;
+    {
+        u32 hdr = chase_cam_target ? nat_map_n64(chase_cam_target) : 0;
+        s32 count = (s32)nt_get_u16(hdr);
+        u32 base = g_segs.table_addr;
+        RoadSegV *segs = nt_get_segs(base, count);
+        f32 pos[3], outPos[3], outMat[9];
+
+        nat_ld_f32v(a[2].v.i, pos, 3);
+        nat_ld_f32v(a[3].v.i, outPos, 3);
+        nat_ld_f32v(a[4].v.i, outMat, 9);
+        nat_foreign_add(base, (u32)count * 132u, segs, (u32)count * 132u, 0, 0, "segments");
+        fPathInterp(segs, count, (s32)a[0].v.i, (u16)a[1].v.i, pos, outPos, outMat);
+        nat_foreign_remove(segs);
+        free(segs);
+        nat_st_f32v(a[3].v.i, outPos, 3);
+        nat_st_f32v(a[4].v.i, outMat, 9);
+    }
+    return r;
+}
+const PPPortInfo dc_info_fPathInterp = { "fPathInterp", 0x800ACC18u, "iiiii", 'v', 32, dc_thunk_fPathInterp, 'g' };

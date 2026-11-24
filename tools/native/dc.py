@@ -1010,6 +1010,27 @@ def header_directives(path):
     return '\n'.join(' * ' + d for d in _SIDECAR.get('game/' + ap[k + 6:] if k >= 0 else path, []))
 
 
+_NAMEIDX = None
+
+
+def name_addr(tok, file_):
+    """the ROM address (hex digits, lower case, no 0x) a `dc-direct:` / `dc-inline:` token names: an address as it is, or (the cleanup took the addresses out of
+    the directives) the name of the callee (level table, manifest, the identifiers after `ROM:`), else the address of the source file it names"""
+    if re.fullmatch(r'(0x)?[0-9A-Fa-f]{8}', tok):
+        return tok.lower().replace('0x', '')
+    idx = _NAMEIDX
+    if idx is None:
+        return None
+    ad = idx.names.get(tok)
+    if ad is None:
+        ad = next((a for a, m in idx.manifest.items() if m['name'] == tok), None)
+    if ad is None:
+        ad = next((a for a, names in idx.rom_aliases().items() if tok in names), None)
+    if ad is None and file_:
+        ad = next((a for a, fs in idx.rom_index().items() if any(f.replace(os.sep, '/').endswith('/' + file_) for f in fs)), None)
+    return '%08x' % ad if ad is not None else None
+
+
 def hdr_flags(srcs, addr=None):
     """`dc-keep: LO-HI,...` and `dc-const: ADDR=VAL,...` in the header of a converted file (the ROM constants it compiled in:
     the variants leave them alone and every case holds them), and `dc-vary: ADDR=VAL,ADDR=VAL;...` (forced variants: boundaries that
@@ -1031,7 +1052,7 @@ def hdr_flags(srcs, addr=None):
         for m in re.finditer(r'dc-const:\s*([0-9A-Fa-f=, ]+)', head):
             const += [x.strip() for x in m.group(1).split(',') if x.strip()]
         for m in re.finditer(r'dc-inline:\s*([0-9A-Fa-fx,  ]+)', head):
-            inl += [x.strip().replace('0x', '') for x in m.group(1).split(',') if x.strip()]
+            inl += [name_addr(x.strip(), '') for x in m.group(1).split(',') if x.strip() and name_addr(x.strip(), '')]
         for m in re.finditer(r'dc-vary:\s*([0-9A-Fa-f=,; ]+)', head):
             vary.append(m.group(1).strip().replace(' ', ''))
         # `dc-direct: 0xADDR=dir/file.c, ...`: callees the native code calls directly (they are converted, with their own diffcheck;
@@ -1041,8 +1062,9 @@ def hdr_flags(srcs, addr=None):
                 x = x.strip()
                 if '=' in x:
                     a_, f_ = x.split('=', 1)
-                    if a_.strip().lower().replace('0x', '') not in direct:
-                        direct.append(a_.strip().lower().replace('0x', ''))
+                    a_ = name_addr(a_.strip(), f_.strip())
+                    if a_ and a_ not in direct:
+                        direct.append(a_)
                     if addr is not None:
                         if f_.strip() not in DIRECT_FILES.setdefault(addr, []):
                             DIRECT_FILES[addr].append(f_.strip())
@@ -1350,6 +1372,8 @@ def main():
     a.cases = os.path.abspath(a.cases)
     tree = tree_path(a.tree)
     idx = Index(tree)
+    global _NAMEIDX
+    _NAMEIDX = idx
     targets, nosrc = [], []
     for s in a.targets:
         try:
@@ -1363,12 +1387,17 @@ def main():
     for t in targets:
         HDR[t.addr] = hdr_flags(([t.src] if t.src else []) + own_srcs(tree, t.addr) + [os.path.abspath(x) for x in a.src], t.addr)
     if a.perturb:
+        def perturb_safe(t):
+            try:
+                perturb(a, t, tree)
+            except (SystemExit, Exception) as e:      # a function whose variants cannot be made is reported and left without them; the run goes on
+                print('PERT  %-34s 0x%08X  skipped: %s' % (t.name, t.addr, ('exit %s' % e.code) if isinstance(e, SystemExit) else repr(e)), flush=True)
         if a.j > 1 and len(targets) > 1:          # the variants of different functions are independent (one case file each)
             with cf.ThreadPoolExecutor(a.j) as ex:
-                list(ex.map(lambda t: perturb(a, t, tree), targets))
+                list(ex.map(perturb_safe, targets))
         else:
             for t in targets:
-                perturb(a, t, tree)
+                perturb_safe(t)
     if a.mutate:
         rc, allres = 0, {}
         for t in targets:
