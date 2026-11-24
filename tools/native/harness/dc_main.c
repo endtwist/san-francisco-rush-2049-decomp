@@ -146,7 +146,7 @@ u32 dc_case_extent(u32 n64, u32 limit)
     if (!cur) return 0;
     for (u32 i = 0; i < cur->nw; i++) {
         u32 p = cur->w[3 * i];
-        if (p >= base && p - base < limit && p + 4 > hi) hi = p + 4;
+        if (p + 4 > base && (p < base || p - base < limit) && p + 4 > hi) hi = p + 4;   /* a word that holds base (a pointer into the middle of a word) counts */
     }
     return hi > base ? hi - base : 0;
 }

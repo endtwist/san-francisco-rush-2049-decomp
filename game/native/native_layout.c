@@ -3483,23 +3483,23 @@ _Static_assert(offsetof(Car, lastRWR_x) == 576, "Car.lastRWR_x");
 _Static_assert(offsetof(Car, lastRWR_y) == 580, "Car.lastRWR_y");
 _Static_assert(offsetof(Car, lastRWR_z) == 584, "Car.lastRWR_z");
 _Static_assert(offsetof(Car, TIRERWR_0_x) == 588, "Car.TIRERWR_0_x");
-_Static_assert(offsetof(Car, _pad_0x248) == 592, "Car._pad_0x248");
+_Static_assert(offsetof(Car, TIRERWR_0_y) == 592, "Car.TIRERWR_0_y");
 _Static_assert(offsetof(Car, TIRERWR_0_z) == 596, "Car.TIRERWR_0_z");
-_Static_assert(offsetof(Car, _pad_0x250) == 600, "Car._pad_0x250");
+_Static_assert(offsetof(Car, TIRERWR_1_x) == 600, "Car.TIRERWR_1_x");
 _Static_assert(offsetof(Car, TIRERWR_1_y) == 604, "Car.TIRERWR_1_y");
-_Static_assert(offsetof(Car, _pad_0x258) == 608, "Car._pad_0x258");
+_Static_assert(offsetof(Car, TIRERWR_1_z) == 608, "Car.TIRERWR_1_z");
 _Static_assert(offsetof(Car, TIRERWR_2_x) == 612, "Car.TIRERWR_2_x");
-_Static_assert(offsetof(Car, _pad_0x260) == 616, "Car._pad_0x260");
+_Static_assert(offsetof(Car, TIRERWR_2_y) == 616, "Car.TIRERWR_2_y");
 _Static_assert(offsetof(Car, TIRERWR_2_z) == 620, "Car.TIRERWR_2_z");
-_Static_assert(offsetof(Car, _pad_0x268) == 624, "Car._pad_0x268");
+_Static_assert(offsetof(Car, TIRERWR_3_x) == 624, "Car.TIRERWR_3_x");
 _Static_assert(offsetof(Car, TIRERWR_3_y) == 628, "Car.TIRERWR_3_y");
 _Static_assert(offsetof(Car, TIRERWR_3_z) == 632, "Car.TIRERWR_3_z");
 _Static_assert(offsetof(Car, BODYRWR_0_x) == 636, "Car.BODYRWR_0_x");
-_Static_assert(offsetof(Car, _pad_0x278) == 640, "Car._pad_0x278");
+_Static_assert(offsetof(Car, BODYRWR_0_y) == 640, "Car.BODYRWR_0_y");
 _Static_assert(offsetof(Car, BODYRWR_0_z) == 644, "Car.BODYRWR_0_z");
-_Static_assert(offsetof(Car, _pad_0x280) == 648, "Car._pad_0x280");
+_Static_assert(offsetof(Car, BODYRWR_1_x) == 648, "Car.BODYRWR_1_x");
 _Static_assert(offsetof(Car, BODYRWR_1_y) == 652, "Car.BODYRWR_1_y");
-_Static_assert(offsetof(Car, _pad_0x288) == 656, "Car._pad_0x288");
+_Static_assert(offsetof(Car, BODYRWR_1_z) == 656, "Car.BODYRWR_1_z");
 _Static_assert(offsetof(Car, BODYRWR_2_x) == 660, "Car.BODYRWR_2_x");
 _Static_assert(offsetof(Car, BODYRWR_2_y) == 664, "Car.BODYRWR_2_y");
 _Static_assert(offsetof(Car, BODYRWR_2_z) == 668, "Car.BODYRWR_2_z");
@@ -28796,23 +28796,23 @@ const NatMember nat_members[] = {
     { 572, offsetof(Car, lastRWR_y), 1, 4, 8, 4, -1, "lastRWR_y", 0 },
     { 576, offsetof(Car, lastRWR_z), 1, 4, 8, 4, -1, "lastRWR_z", 0 },
     { 580, offsetof(Car, TIRERWR_0_x), 1, 4, 8, 4, -1, "TIRERWR_0_x", 0 },
-    { 584, offsetof(Car, _pad_0x248), 4, 1, 11, 1, -1, "_pad_0x248", 0 },
+    { 584, offsetof(Car, TIRERWR_0_y), 1, 4, 8, 4, -1, "TIRERWR_0_y", 0 },
     { 588, offsetof(Car, TIRERWR_0_z), 1, 4, 8, 4, -1, "TIRERWR_0_z", 0 },
-    { 592, offsetof(Car, _pad_0x250), 4, 1, 11, 1, -1, "_pad_0x250", 0 },
+    { 592, offsetof(Car, TIRERWR_1_x), 1, 4, 8, 4, -1, "TIRERWR_1_x", 0 },
     { 596, offsetof(Car, TIRERWR_1_y), 1, 4, 8, 4, -1, "TIRERWR_1_y", 0 },
-    { 600, offsetof(Car, _pad_0x258), 4, 1, 11, 1, -1, "_pad_0x258", 0 },
+    { 600, offsetof(Car, TIRERWR_1_z), 1, 4, 8, 4, -1, "TIRERWR_1_z", 0 },
     { 604, offsetof(Car, TIRERWR_2_x), 1, 4, 8, 4, -1, "TIRERWR_2_x", 0 },
-    { 608, offsetof(Car, _pad_0x260), 4, 1, 11, 1, -1, "_pad_0x260", 0 },
+    { 608, offsetof(Car, TIRERWR_2_y), 1, 4, 8, 4, -1, "TIRERWR_2_y", 0 },
     { 612, offsetof(Car, TIRERWR_2_z), 1, 4, 8, 4, -1, "TIRERWR_2_z", 0 },
-    { 616, offsetof(Car, _pad_0x268), 4, 1, 11, 1, -1, "_pad_0x268", 0 },
+    { 616, offsetof(Car, TIRERWR_3_x), 1, 4, 8, 4, -1, "TIRERWR_3_x", 0 },
     { 620, offsetof(Car, TIRERWR_3_y), 1, 4, 8, 4, -1, "TIRERWR_3_y", 0 },
     { 624, offsetof(Car, TIRERWR_3_z), 1, 4, 8, 4, -1, "TIRERWR_3_z", 0 },
     { 628, offsetof(Car, BODYRWR_0_x), 1, 4, 8, 4, -1, "BODYRWR_0_x", 0 },
-    { 632, offsetof(Car, _pad_0x278), 4, 1, 11, 1, -1, "_pad_0x278", 0 },
+    { 632, offsetof(Car, BODYRWR_0_y), 1, 4, 8, 4, -1, "BODYRWR_0_y", 0 },
     { 636, offsetof(Car, BODYRWR_0_z), 1, 4, 8, 4, -1, "BODYRWR_0_z", 0 },
-    { 640, offsetof(Car, _pad_0x280), 4, 1, 11, 1, -1, "_pad_0x280", 0 },
+    { 640, offsetof(Car, BODYRWR_1_x), 1, 4, 8, 4, -1, "BODYRWR_1_x", 0 },
     { 644, offsetof(Car, BODYRWR_1_y), 1, 4, 8, 4, -1, "BODYRWR_1_y", 0 },
-    { 648, offsetof(Car, _pad_0x288), 4, 1, 11, 1, -1, "_pad_0x288", 0 },
+    { 648, offsetof(Car, BODYRWR_1_z), 1, 4, 8, 4, -1, "BODYRWR_1_z", 0 },
     { 652, offsetof(Car, BODYRWR_2_x), 1, 4, 8, 4, -1, "BODYRWR_2_x", 0 },
     { 656, offsetof(Car, BODYRWR_2_y), 1, 4, 8, 4, -1, "BODYRWR_2_y", 0 },
     { 660, offsetof(Car, BODYRWR_2_z), 1, 4, 8, 4, -1, "BODYRWR_2_z", 0 },
