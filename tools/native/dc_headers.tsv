@@ -145,3 +145,4 @@ game/cars/respawn_node_select.c	dc-objects: road_graph.branches, route_pts   (th
 game/frontend/text_spacing_set.c	dc-include: "native/nat_font.h"
 game/frontend/text_spacing_set.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
 game/memory/pool_header_init.c	dc-inline: 0x800B04D0   (pool_linked_list_init: the hand entry runs it)
+game/runtime/shims/gen/vsprintf.c	dc-inline: 0x80007C68, 0x80007C40   (memcpy and strlen: the formatting copies and measures directly; the targeted seeds of vsprintf list no call of them)
