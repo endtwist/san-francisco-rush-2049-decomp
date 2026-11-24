@@ -94,6 +94,8 @@ def seed(slot, mode, clock, elim, flag, count=0, other=3):
             w[sc + i] = junk(i)
         tr = TRICKS + TRICK_STRIDE * slot
         for i in range(0, TRICK_STRIDE, 4):
+            if i == 0x5C:
+                continue        # the one word of the 124-byte record the native StuntTrick (120 bytes) does not model: no code reads it, so no seed puts junk there
             w[tr + i] = junk(i + 7) if i else 0x00A0F00F
     if mode == 6:
         gc = GCAR + GCAR_STRIDE * slot

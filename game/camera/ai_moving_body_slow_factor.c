@@ -1,7 +1,8 @@
 /*
  * ai_moving_body_slow_factor — lowers a factor when objects lie in front of a car.
  *
- * For each body of the moving-collision table (movcoll_body_count entries, the last one left out) it takes the vector from the car's reckoned
+ * For each body of the moving-collision table (movcoll_body_count entries, the last one left out: the walk ends at the table address plus (count - 1) * 64
+ * in 32-bit arithmetic, so a count of 2^26 or more wraps) it takes the vector from the car's reckoned
  * position to the body, rotates it into the car's reckoned frame (Car.reckon_UV), and skips the body unless it is ahead (z between 0 and 225) and
  * within 14 sideways. A z under 125 gives 0.75, up to 225 a value rising from 0.75 to 1.0, and the smallest value is stored in *out.
  *
@@ -17,15 +18,19 @@ _Static_assert(offsetof(Car, reckon_UV_22) - offsetof(Car, reckon_UV_00) == 8 * 
 
 void ai_moving_body_slow_factor(const Car *car, f32 *out)
 {
-    s32 i;
+    u32 base;
+    u32 end;
+    u32 p;
     f32 delta[3];
     f32 local[3];
     f32 val;
 
     if (movcoll_body_count == 0)
         return;
-    for (i = 0; i < movcoll_body_count - 1; i++) {
-        const MovcollBody *body = movcoll_body(i);
+    base = movcoll_bodies != NULL ? nat_map_n64(movcoll_bodies) : 0u;
+    end = base + (u32)(movcoll_body_count - 1) * 64u;
+    for (p = base; p < end; p += 64u) {
+        const MovcollBody *body = movcoll_body((s32)((p - base) / 64u));
 
         delta[0] = body->pos[0] - car->reckonRWR[0];
         delta[1] = body->pos[1] - car->reckonRWR[1];
