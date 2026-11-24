@@ -62,7 +62,22 @@ static const u8 *area_string(void *ctx, u8 *buf)
     return buf;
 }
 
-static s32 *area_count(void *ctx) { return (s32 *)nat_map_host(va_word((NatVa *)ctx)); }
+/* the pointer of %n: a word of the caller's memory that the format stores a char, a halfword or a word into (the length modifier decides: the native
+ * routine writes through a typed host pointer). Each %n gets a 4-byte host slot that starts as a known fill; the bytes it changed, read in host order, are
+ * the value and the width, which the thunk stores into the image in big-endian order through the address accessors after the format ran. */
+#define COUNT_SLOTS 8
+static u8 count_slot[COUNT_SLOTS][4];
+static u32 count_addr[COUNT_SLOTS];
+static u32 count_used;
+
+static s32 *area_count(void *ctx)
+{
+    u32 k = count_used < COUNT_SLOTS ? count_used : COUNT_SLOTS - 1u;
+
+    count_used++;
+    count_addr[k] = va_word((NatVa *)ctx);
+    return (s32 *)count_slot[k];
+}
 
 s32 pp_vsprintf(u8 *output, const u8 *fmt, NatVa *va)
 {
@@ -101,13 +116,41 @@ PPRet pp_thunk_vsprintf(const PPArg *a)
     u32 phase = a[2].v.i & 7u;
     u8 *fmt = nb_load(a[1].v.i, nb_strlen(a[1].v.i) + 1, NULL);
     u8 *args = nb_load(a[2].v.i & ~7u, VA_COPY_BYTES, NULL);
-    u8 *out = (u8 *)calloc(OUT_COPY_BYTES, 1);
+    u8 *out = (u8 *)malloc(OUT_COPY_BYTES);
+    u8 *probe = (u8 *)malloc(OUT_COPY_BYTES);
     NatVa va = { args, VA_COPY_BYTES, phase };
-    u32 n;
+    NatVa va_probe = { args, VA_COPY_BYTES, phase };
+    u32 n = 0;
+    u8 count_a[COUNT_SLOTS][4];
+    u32 stores = 0;
+
+    /* the bytes the format wrote, an embedded NUL included (the result is only the length up to the first NUL), and the width of every %n store: the buffer
+     * and the count slots are formatted into twice, filled with two different bytes, and every byte that differs from its fill was written */
+    memset(out, 0xA5, OUT_COPY_BYTES);
+    memset(probe, 0x5A, OUT_COPY_BYTES);
+    memset(count_slot, 0xA5, sizeof count_slot);
+    count_used = 0;
     r.i = (u32)pp_vsprintf(out, fmt, &va);
-    n = nat_strlen((const char *)out) + 1;
+    stores = count_used < COUNT_SLOTS ? count_used : COUNT_SLOTS;
+    memcpy(count_a, count_slot, sizeof count_a);
+    memset(count_slot, 0x5A, sizeof count_slot);
+    count_used = 0;
+    pp_vsprintf(probe, fmt, &va_probe);
+    for (u32 i = 0; i < OUT_COPY_BYTES; i++)
+        if (out[i] != 0xA5 || probe[i] != 0x5A)
+            n = i + 1;
     for (u32 i = 0; i < n; i++)
         nb_put8(a[0].v.i + i, out[i]);
+    for (u32 k = 0; k < stores; k++) {
+        u32 width = 0;
+
+        for (u32 i = 0; i < 4; i++)
+            if (count_a[k][i] != 0xA5 || count_slot[k][i] != 0x5A)
+                width = i + 1;
+        for (u32 i = 0; i < width; i++)                     /* the value in host order, stored big-endian: the high byte of the width first */
+            nb_put8(count_addr[k] + (width - 1 - i), count_a[k][i]);
+    }
+    free(probe);
     free(out);
     nb_free(args);
     nb_free(fmt);
