@@ -154,9 +154,10 @@ void pp_car_draw_cb(CarSlot *ent, s16 alive)
     SCENE_NODE((s16)id).texture1 = col_b1;
     if (hidden) {
         c->hidden = 0;
-        t = (u16)car_model_texture_get(car, 13);
-        if (t != tex0)
+        if ((u16)car_model_texture_get(car, 13) != tex0) {
+            t = (u16)car_model_texture_get(car, 13);
             SCENE_NODE(ent->handle).id = t;
+        }
         scene_node_hide(m10, 1, 15);
         scene_node_hide(m14, 1, 15);
         visual_part_show_set(&ent->handle, 1, (s32)c->view_slot);
@@ -205,9 +206,10 @@ void pp_car_draw_cb(CarSlot *ent, s16 alive)
         else
             scene_node_hide(m14, 1, 1 << a3);
     }
-    t = (u16)car_model_texture_get(car, st->car_type);
-    if (t != tex0)
+    if ((u16)car_model_texture_get(car, st->car_type) != tex0) {
+        t = (u16)car_model_texture_get(car, st->car_type);
         SCENE_NODE(ent->handle).id = t;
+    }
     if (game_mode == 6 && st->respawn >= 0)
         SCENE_NODE(ent->handle).flags |= 2147483648u;
     else if (cheat_invisible_car != 0 || (c->flags & 8))
