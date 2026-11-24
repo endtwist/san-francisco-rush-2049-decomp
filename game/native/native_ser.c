@@ -547,12 +547,18 @@ void nat_reset(void)
 }
 
 static void import_roots(const u8 *rdram);
+/* bytes of a callee's effect that the model has no member for (unhomed_byte_set, below): the export carries them */
+typedef struct { u32 pa; u8 val; } UnhomedByte;
+static UnhomedByte *g_unhomed;
+static u32 g_nunhomed, g_unhomedcap;
+
 void nat_import(const u8 *rdram)
 {
     nat_reset();
     memset(&nat_stats, 0, sizeof nat_stats);
     if (!g_snap) g_snap = malloc(RDRAM_MAX);
     memcpy(g_snap, rdram, RDRAM_MAX);
+    g_nunhomed = 0;
     import_roots(rdram);
 }
 
@@ -606,6 +612,7 @@ void nat_export(u8 *rdram)
         }
     }
     for (u32 i = 0; i < g_nobj; i++) exp_struct(g_obj[i].sid, rdram + PHYS(g_obj[i].n64), g_obj[i].host, PHYS(g_obj[i].n64), 1);
+    for (u32 i = 0; i < g_nunhomed; i++) rdram[g_unhomed[i].pa] = g_unhomed[i].val;
 }
 
 /* ------------------------------------------------------------------------------------------------- objects */
@@ -964,6 +971,20 @@ static int find_home(u32 pa, Home *h)
     return 0;
 }
 
+/* A byte of a callee's effect that no member of the model covers (padding the model has no name for): the image the export writes carries it, as the
+ * original's memory did (the harness compares the words of the image; nothing in the model reads such a byte). */
+static void unhomed_byte_set(u32 pa, u8 val)
+{
+    for (u32 i = 0; i < g_nunhomed; i++)
+        if (g_unhomed[i].pa == pa) { g_unhomed[i].val = val; return; }
+    if (g_nunhomed == g_unhomedcap) {
+        g_unhomedcap = g_unhomedcap ? g_unhomedcap * 2 : 256;
+        g_unhomed = realloc(g_unhomed, (size_t)g_unhomedcap * sizeof *g_unhomed);
+    }
+    g_unhomed[g_nunhomed].pa = pa;
+    g_unhomed[g_nunhomed++].val = val;
+}
+
 static void patch_byte(u32 pa, u8 val)
 {
     Home h;
@@ -975,7 +996,7 @@ static void patch_byte(u32 pa, u8 val)
             return;
         }
     }
-    if (!find_home(pa, &h)) return;
+    if (!find_home(pa, &h)) { unhomed_byte_set(pa, val); return; }
     u32 j = pa - h.start;
     if (h.kind == NAT_BYTES) { h.host[j] = val; return; }
     u8 tmp[8];
