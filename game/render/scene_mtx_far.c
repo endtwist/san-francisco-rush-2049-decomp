@@ -1,14 +1,10 @@
 /*
  * scene_mtx_far — builds a fixed-point Mtx for a far backdrop object, pulled in to a fixed distance.
  *
- * Arguments: view index, the object record (3x3 rotation at +0, position at
- * +36), the output Mtx, a scale and an "absolute" flag. The position is taken
- * relative to the view's camera position unless absolute is set. A
- * position farther than 1600 units from the camera is scaled back to exactly
- * 1600 along the same direction, and the rotation is shrunk by the same
- * factor so the object keeps its apparent size. Writes the rotation (scaled
- * by 65536), the position (scaled by 2^20) and the given scale (by 65536)
- * as an N64 Mtx. No return value.
+ * Arguments: view index, the object record (a 3x3 rotation followed by a position), the output Mtx, a scale and an "absolute" flag. The position is
+ * taken relative to the view's camera position unless absolute is set. A position farther than 1600 units from the camera is scaled back to
+ * exactly 1600 along the same direction, and the rotation is shrunk by the same factor so the object keeps its apparent size. Writes the rotation
+ * (scaled by 65536), the position (scaled by 2^20) and the given scale (by 65536) as an N64 Mtx. No return value.
  *
  * ROM: 0x8009D708 (660 bytes)
  */

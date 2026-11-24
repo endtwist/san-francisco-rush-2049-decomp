@@ -1,10 +1,8 @@
 /*
  * scene_node_visible — tells whether a scene node is visible in a view.
  *
- * Tells whether scene node `arg0` counts as visible in view `arg1`: 1 if the
- * node's flag bit (256 << view) is clear. If it is set and the node has a child
- * (s16 +22), the result is whatever 0x8009DC50 says about that child for the
- * same view; otherwise 0.
+ * Tells whether scene node `arg0` counts as visible in view `arg1`: 1 if the node's flag bit (256 << view) is clear. If it is set and the node has
+ * a child, the result is whatever scene_chain_visible says about that child for the same view; otherwise 0.
  *
  * ROM: 0x8009DD18 (112 bytes)
  */

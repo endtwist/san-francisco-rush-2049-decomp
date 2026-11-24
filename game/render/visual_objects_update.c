@@ -1,16 +1,11 @@
 /*
  * visual_objects_update — calls a handler on every enabled visual node.
  *
- * Walks the four lists of visual nodes at 0x80144D60 (16 bytes apiece, head
- * at +8) and, for every node whose body has a non-zero word at +72, calls
- * 0x800A2378 with the node and `action`. The body's word +0 links to the next
- * node.
- *
- * Native: the four lists are pak_note_lists[4]; a node is a PakNoteHandle and its body the PakNote it points at (next, enabled). The handler is
- * pak_note_flush_locked, called directly.
+ * Walks the four lists of visual nodes (pak_note_lists[4]) and, for every node whose body has a non-zero enabled word, calls pak_note_flush_locked
+ * with the node and `action`. The body's first word links to the next node. A node is a PakNoteHandle and its body the PakNote it points at (next,
+ * enabled).
  *
  * ROM: 0x800B55FC (140 bytes)
- 
  *
  * dc-direct: 0x800A2378=save/pak_note_flush_locked.c
  */

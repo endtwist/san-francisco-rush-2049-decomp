@@ -1,11 +1,9 @@
 /*
  * scene_find_by_name — finds the scene node whose model name matches a string.
  *
- * Scans the live scene nodes (count at 0x80156990, 68-byte records at
- * 0x8012E700) and compares the given string, with strcmp, against the model
- * name that each node's key (+20) selects in the model tables at 0x801161F4
- * (table = key >> 10, entry = key & 0x3FF). Returns the index of the first
- * match, or -1 when none matches.
+ * Scans the live scene nodes (scene_node_count entries of models) and compares the given string, with strcmp, against the model name that each
+ * node's key selects in the model tables model_tabs (table = key >> 10, entry = key & 0x3FF). Returns the index of the first match, or -1 when
+ * none matches.
  *
  * ROM: 0x800A7C9C (208 bytes)
  */
@@ -33,7 +31,7 @@ static void model_head_bytes(const NlModel *m, char out[21])
     out[20] = '\0';
 }
 
-/* The first live node whose model record (88 bytes, in the table the node's id selects: id >> 10, record id & 1023) starts with the given name.
+/* The first live node whose model record (in the table the node's id selects: id >> 10, record id & 1023) starts with the given name.
  * A table with no records loaded (NULL) matches nothing. */
 s16 scene_find_by_name(const char *name)
 {

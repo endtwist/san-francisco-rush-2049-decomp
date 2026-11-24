@@ -1,8 +1,7 @@
 /*
- * record_set_flag_8000 — sets bit 15 of the halfword at offset 2 of a record.
+ * record_set_flag_8000 — sets bit 15 of the second halfword of a record.
  *
- * Takes the record address; ORs 0x8000 into the u16 at record+2 and leaves
- * everything else alone. No return value.
+ * Takes the record; ORs 0x8000 into its u16 at record+2 and leaves everything else alone. No return value.
  *
  * ROM: 0x8008C874 (16 bytes)
  */

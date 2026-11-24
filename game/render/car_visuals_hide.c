@@ -1,14 +1,11 @@
 /*
  * car_visuals_hide — hides a car's visuals and releases its slots.
  *
- * If the car has a scene node (car+244 not negative) it hides the player's
- * main scene object, then goes through the 21 slots from car+272: a slot with
- * a callback has it called with op 0 (as anim_state_update does to hide
- * itself); one without a callback but with a valid handle gets that node
- * hidden and the handle set to -1. Despite the name nothing is drawn.
+ * If the car has a scene node (objnum not negative) it hides the player's main scene object, then goes through the 21 slots of the car's slot
+ * table: a slot with a callback has it called with op 0 (as anim_state_update does to hide itself); one without a callback but with a valid
+ * handle gets that node hidden and the handle set to -1. Despite the name nothing is drawn.
  *
  * ROM: 0x800B1F30 (220 bytes)
- 
  *
  * dc-direct: 0x8008AE8C=render/scene_node_hide.c, 0x8008D120=objects/car_shadow_quad_update.c, 0x8008C884=race/rf_quad.c, 0x80093B20=render/car_draw_cb.c, 0x8038AA8C=battle/src/battle_hud3.c, 0x8008B964=physics/car_spark_bottom_update.c, 0x8008BA84=physics/car_spark_update_tire2.c, 0x8008BB8C=physics/car_spark_update_tire0.c, 0x8008BC94=physics/car_spark_update_tire3.c, 0x8008BD9C=physics/car_spark_update_tire1.c, 0x8008BEA4=render/car_light_tex_select.c, 0x8008D93C=render/anim_state_update.c, 0x80091874=objects/car_anim_slot_update.c, 0x800924F4=render/car_visuals_update.c
  */

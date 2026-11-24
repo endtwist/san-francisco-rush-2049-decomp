@@ -1,21 +1,15 @@
 /*
  * car_visuals_update — update callback of a car's trail effect object (op 0 hides it).
  *
- * v is the 24-byte visual slot (callback set by car_trail_slot_init). With
- * op 0 it hides the scene object and clears the callback and object id.
- * Otherwise, while the car's model state (s16 +0x3F8) is nonzero it shows the
- * object, plays sound 61 for the car (kept in model +0x3FC), and scales the
- * object up in six steps (index 0..6, one step per timer interval); when the state returns to zero it steps back down to nothing,
- * frees the sound and clears the flags. While active it also poses the object
- * from the car's pose angle and, in a one-player game (num_humans == 1),
- * spawns the crash effect for the car. Visibility and translucency
- * follow the car flags (0x10 hides, 0x08 makes translucent).
+ * v is the visual slot (a CarSlot: state = the scale step, handle = the scene object, index = the car, flags, time; the callback is set by
+ * car_trail_slot_init). With op 0 it hides the scene object and clears the callback and object id. Otherwise, while the car's model state is
+ * nonzero it shows the object, plays sound 61 for the car (kept in the car's sound member), and scales the object up in six steps (index 0..6,
+ * one step per timer interval); when the state returns to zero it steps back down to nothing, frees the sound and clears the flags. While active
+ * it also poses the object from the car's pose angle and, in a one-player game (num_humans == 1), spawns the crash effect for the car. Visibility
+ * and translucency follow the car flags (0x10 hides, 0x08 makes translucent). The car's model record is cars[slot] and its game record
+ * game_car[slot]. The sound start of the two show paths is one helper.
  *
  * ROM: 0x800924F4 (1676 bytes)
- * Native: v is a CarSlot (state = the scale step, handle = the scene object, index = the car, flags, time), the car's model record is
- * cars[slot] and its game record game_car[slot]. The scale vector and the matrix are one local frame (the original's 48 bytes: the vector at
- * +0, the matrix at +12); the callees that take them are the native functions, called directly. The growth and shrink steps of the original share one body that the shrink branch enters with
- * a goto; here the branch decides first (`growing`). The sound start of the two show paths is one helper.
  */
 #include "native/types.h"
 #include "native/nat_locks.h"
@@ -46,7 +40,7 @@ void mat3_rotate_x(f32 angle, f32 (*uv)[3]);
 
 static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };   /* the 3x3 identity matrix */
 
-/* The original's frame: the scale vector (+0) and the object's matrix (+12). */
+/* The scale vector and the object's matrix. */
 typedef struct Frame {
     f32 pos[3];
     f32 mat[9];

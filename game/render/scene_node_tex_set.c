@@ -1,9 +1,8 @@
 /*
  * scene_node_tex_set — sets one or all of a scene node's texture words.
  *
- * Sets a texture word of scene node `node_index`. With `word` < 0 the value `value` is
- * stored in all four texture pointers (tex[], +0x20..+0x2C of the node); otherwise only in
- * entry number `word`. The value is the texture record (NULL: none).
+ * Sets a texture word of scene node `node_index`. With `word` < 0 the value `value` is stored in all four texture pointers (tex[] of the node);
+ * otherwise only in entry number `word`. The value is the texture record (NULL: none).
  *
  * ROM: 0x8008D870 (104 bytes)
  */

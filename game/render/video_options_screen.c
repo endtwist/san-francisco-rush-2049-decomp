@@ -1,23 +1,18 @@
 /*
  * video_options_screen — per-frame handler of the VIDEO options screen.
  *
- * Reads the buttons from the shared pad words (any_edge, any_repeat, any_cur) when
- * gstate & 0x7C03FFFE is non-zero, otherwise from the current player's
- * (menu_player). Up and down (0x400, 0x800) move the selected row over the visible
- * rows, wrapping from 0 to 3. On rows 0 and 1 left and right
- * (0x1000, 0x2000, with auto-repeat) change the screen position offsets
- * y_offset and x_offset within -32 to 32, store them as the option bytes
- * screen_y_offset and screen_x_offset and call update_viewport. On row 3 button 2 resets
- * both offsets. Each frame it draws the screen with video_options_draw. When
- * gstate & 0x7C0000 is non-zero it also follows the current player's pad byte
- * (pads[player].connected) into controller_flag, calling video_options_title_box_set when
- * that changes. The screen is left on abort_flag (code 4) or leave_code (code 16).
+ * Reads the buttons from the shared pad words (any_edge, any_repeat, any_cur) when gstate & 0x7C03FFFE is non-zero, otherwise from the current
+ * player's (menu_player). Up and down (0x400, 0x800) move the selected row over the visible rows, wrapping from 0 to 3. On rows 0 and 1 left and
+ * right (0x1000, 0x2000, with auto-repeat) change the screen position offsets y_offset and x_offset within -32 to 32, store them as the option
+ * bytes screen_y_offset and screen_x_offset and call update_viewport. On row 3 button 2 resets both offsets. Each frame it draws the screen with
+ * video_options_draw. When gstate & 0x7C0000 is non-zero it also follows the current player's pad byte (pads[player].connected) into
+ * controller_flag, calling video_options_title_box_set when that changes. The screen is left on abort_flag (code 4) or leave_code (code 16).
+ *
+ * The screen's state is the members of video_options (adjust_on_1B8 is the deadline-pending flag, adjust_on_1BB[1] the confirm-pending flag,
+ * swap_rows the confirm choice), the button words are the pad globals indexed by the current player (a player outside the table is a fault,
+ * NAT_AT), the options are `options`; the retrace deadline check is the C shim pp_viDeadlinePassed.
  *
  * ROM: 0x800B8C14 (1252 bytes)
- * Native: the screen's state is the members of video_options (the flags at +0x1B8, +0x1BB and +0x1C0 keep the model's placeholder names:
- * adjust_on_1B8 is the deadline-pending flag, adjust_on_1BB[1] the confirm-pending flag, swap_rows the confirm choice), the button words are the
- * pad globals indexed by the current player (a player outside the table is a fault, NAT_AT), the options are `options`; the callees are direct calls
- * (the retrace deadline check is the C shim pp_viDeadlinePassed).
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"

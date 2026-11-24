@@ -1,10 +1,9 @@
 /*
- * poly_native.h -- the polygon-record pool as the native conversion of game/render sees it.
+ * poly_native.h -- the polygon-record pool of game/render.
  *
- * 200 records of 88 bytes at 0x8015B268 (heap_types.spec, lane r1-B4): a header (PolyRecord: vertex count, 0 = free, flags, texture
- * parameter, z) and four vertices of 20 bytes inline from +8. The vertices are four arrays of the record stride, so vertex k of record r
- * is poly_vertices_k[r]. A record is named by its index; the N64 address of record r is that of poly_records[r], which the thunks and the
- * calls to functions not yet converted get from the address map (nat_map_n64), never by arithmetic.
+ * 200 records (poly_records): a header (PolyRecord: vertex count, 0 = free, flags, texture parameter, z) and four vertices. The vertices are four
+ * arrays of the record stride, so vertex k of record r is poly_vertices_k[r]. A record is named by its index; poly_record_of turns the address of
+ * a record (what a caller outside the native state holds) back into the index.
  */
 #ifndef POLY_NATIVE_H
 #define POLY_NATIVE_H
@@ -23,7 +22,7 @@ static inline PolyVertex *poly_vertex(s32 record, s32 k)
     }
 }
 
-/* thunk side: the index of the record at an N64 address (a fault when the address is no record of the pool) */
+/* The index of the record at an N64 address (a fault when the address is no record of the pool). */
 static inline s32 poly_record_of(u32 n64)
 {
     u32 offset = n64 - 0x8015B268u;

@@ -1,13 +1,12 @@
 /*
  * scene_node_show — clears the hidden bits of a scene node, and optionally of its children and siblings.
  *
- * Clears the hidden bits of a scene node; the counterpart of scene_node_hide.
- * Node `a`, mode and mask `v`; the bits cleared are `(v << 8) | bit 31`:
+ * Clears the hidden bits of a scene node; the counterpart of scene_node_hide. Node `a`, mode and mask `v`; the bits cleared are `(v << 8) | bit 31`:
  *   mode 0  this node only;
  *   mode 1  this node and its child chain (the children are walked with mode 2);
  *   mode 2  this node, its children and then its siblings, until the chain ends.
- * The original has a third `mode == 0` branch that can never run (it would clear
- * bit 31 and set `v << 8`); it is kept as it is. Other modes do nothing.
+ * The original has a third `mode == 0` branch that can never run (it would clear bit 31 and set `v << 8`); it is kept as it is. Other modes do
+ * nothing.
  *
  * ROM: 0x8008B0D8 (404 bytes)
  */

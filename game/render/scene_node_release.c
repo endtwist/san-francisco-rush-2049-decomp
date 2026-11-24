@@ -1,8 +1,7 @@
 /*
  * scene_node_release — frees a scene node, optionally with its children.
  *
- * Frees scene node `arg0` through scene_node_free, passing `arg1` as the flag
- * that also frees its children, and no third argument.
+ * Frees scene node `arg0` through scene_node_free, passing `arg1` as the flag that also frees its children, and no third argument.
  *
  * ROM: 0x80090228 (44 bytes)
  */

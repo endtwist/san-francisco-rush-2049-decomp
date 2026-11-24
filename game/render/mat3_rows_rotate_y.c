@@ -1,8 +1,7 @@
 /*
  * mat3_rows_rotate_y — rotates three float triples in their x/z components.
  *
- * For `angle` beyond +-0.001 rad, each of the three 12-byte vectors at `uv`
- * gets (x, z) replaced by (x*cos + z*sin, z*cos - x*sin); y is untouched.
+ * For `angle` beyond +-0.001 rad, each of the three vectors at `uv` gets (x, z) replaced by (x*cos + z*sin, z*cos - x*sin); y is untouched.
  * Smaller angles leave the vectors alone.
  *
  * ROM: 0x8009EB10 (168 bytes)

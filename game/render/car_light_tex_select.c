@@ -1,11 +1,9 @@
 /*
  * car_light_tex_select — chooses the eight 16-bit values of a car light object.
  *
- * in+8 is the car index; the light object comes from the table at 0x8013FEF4
- * (24 bytes each). The eight u16 values at object+320 are copied from one of
- * three tables: 0x8011B57C or 0x8011B58C when the light is off (flag 0 or the
- * car's flags lack bit 0x1000 or have bit 0x10), 0x8011B58C or 0x8011B59C when
- * on. The second of each pair is used when the byte at 0x8014978C is 3 or 5.
+ * The slot's index is the car index; the light object comes from car_model_slots. The eight u16 values of the object are copied from one of
+ * three tables: car_light_vals_unlit_std or car_light_tex_mid when the light is off (flag 0 or the car's flags lack bit 0x1000 or have bit 0x10),
+ * car_light_tex_mid or car_light_vals_lit_track35 when on. The second of each pair is used when track_index is 3 or 5.
  *
  * ROM: 0x8008BEA4 (464 bytes)
  */

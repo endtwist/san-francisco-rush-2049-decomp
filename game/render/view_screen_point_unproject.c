@@ -1,12 +1,9 @@
 /*
  * view_screen_point_unproject — converts a screen point to a world point at a given depth.
  *
- * view is the view index (descriptor at 0x8017A510, 72 bytes each), screen two
- * s16 pixel coordinates, cam the camera record and depth the distance along
- * the view axis. The point is un-projected through the view's centre, scale
- * and projection factors, mirrored in x when 0x80140A04 is set and in x and y
- * when 0x80151AD8 is set, rotated by the camera matrix and offset by the camera
- * position into out. Nothing is drawn; the name does not describe it.
+ * view is the view index (an entry of view_projections), screen two s16 pixel coordinates, cam the camera record and depth the distance along the
+ * view axis. The point is un-projected through the view's centre, scale and projection factors, mirrored in x when mirror_b is set and in x and y
+ * when mirror_a is set, rotated by the camera matrix and offset by the camera position into out. Nothing is drawn; the name does not describe it.
  *
  * ROM: 0x800A6094 (284 bytes)
  */
@@ -17,7 +14,7 @@ void vec3_mul_mat3(const f32 *vec, f32 *out, const f32 *mat);
 
 void view_screen_point_unproject(s32 view, const s16 *screen, const View *cam, f32 depth, f32 *out);
 
-/* view_screen_point_unproject @ 0x800A6094. The view descriptor members (view_projections, the names of the model are placeholders): invx is the x scale,
+/* The view descriptor members (view_projections; the names are the model's): invx is the x scale,
  * invy the y scale, w and h the projection factors, nearz and farz the screen centre. */
 void view_screen_point_unproject(s32 view, const s16 *screen, const View *cam, f32 depth, f32 *out)
 {

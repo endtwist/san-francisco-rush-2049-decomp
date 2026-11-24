@@ -1,24 +1,19 @@
 /*
  * display_list_traverse — walks an N64 display list, recursing into sub-lists.
  *
- * Reads 32-bit words from dl until the end-display-list command (0xDF). A
- * branch/call command (0xDE) has its address resolved (segment nibble cleared,
- * or 0x80000000 added when the top byte is zero); with flags & 8 an address equal
- * to `match` is overwritten with `replace`. A call recurses unless flags & 4;
- * a branch (word0 bit 16 set) continues at the target. A 0xE1 command whose
- * second word is an address, followed by an opcode 0x04 command, is followed
- * when flags & 2 (continue there) or flags & 1 (recurse) and skipped otherwise.
- * Any other command goes to the callback `cb` (if nonzero), which returns its
- * length in words, else it is skipped as two words.
+ * Reads 32-bit words from dl until the end-display-list command (0xDF). A branch/call command (0xDE) has its address resolved (segment nibble
+ * cleared, or the 0x80000000 base added when the top byte is zero); with flags & 8 an address equal to `match` is overwritten with `replace`. A
+ * call recurses unless flags & 4; a branch (word0 bit 16 set) continues at the target. A 0xE1 command whose second word is an address, followed by
+ * an opcode 0x04 command, is followed when flags & 2 (continue there) or flags & 1 (recurse) and skipped otherwise. Any other command goes to the
+ * callback `cb` (if nonzero), which returns its length in words, else it is skipped as two words.
  *
  * ROM: 0x800963E8 (468 bytes)
- 
  *
  * dc-direct: 0x8008AD6C=render/dl_tri_winding_flip.c
  */
 #include "native/types.h"
 #include "dl_bytes.h"
-#include "thunk_words.h"
+#include "native/nat.h"
 
 /* a command handler: gets the command's address, returns its length in words */
 typedef s32 (*DlCommandFn)(u8 *command);
@@ -67,21 +62,4 @@ void display_list_traverse(u8 *dl, u32 match, u32 replace, s32 flags, DlCommandF
             dl += 8;
         }
     }
-}
-
-/* The lists a call walks are byte buffers of the loaders (big-endian words) that the native state holds as scattered members. The thunk gives
- * the call one contiguous window of THUNK_DL_BYTES from the list's address, registered at its N64 address so that the address words of the
- * lists inside it (nested calls and branches, the callback's argument) map to and from window bytes; the last command of the window is an end
- * command. The words the call changed are written back. */
-#define THUNK_DL_BYTES 4096u
-
-/* thunk side: the handler a code address of a recorded call names (the only one the game passes is dl_tri_winding_flip) */
-static DlCommandFn command_fn(u32 code)
-{
-    if (code == 0)
-        return NULL;
-    if (code == 0x8008AD6Cu)
-        return dl_tri_winding_flip;
-    pp_fault("display_list_traverse: unknown command handler", code);
-    return NULL;
 }

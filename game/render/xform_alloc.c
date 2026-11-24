@@ -1,14 +1,9 @@
 /*
  * xform_alloc — allocates a transform record from the pool.
  *
- * Takes the next 48-byte transform record from the pool at 0x8015F740. The
- * count at 0x80156BAC is incremented first and used as the index, and the
- * high-water mark 0x80156BD0 follows it. The record's position (+36..+44) is
- * zeroed and the 36-byte identity matrix at 0x8011418C is copied into it
- * (through 0x8008D6B0). Returns the record's address.
- *
- * Native form: xform_pool[] of Xform (spec), the index is bound-checked (the pool has 131 records, the highest index the sessions reach is 130), the matrix is a copy
- * of the identity matrix.
+ * Takes the next transform record from xform_pool. The count xform_count is incremented first and used as the index, and the high-water mark
+ * xform_peak follows it. The record's position is zeroed and the identity matrix c_identity is copied into it (through mat3_copy). Returns the
+ * record. The index is bound-checked (the pool has 131 records, the highest index the sessions reach is 130).
  *
  * ROM: 0x800A7D6C (132 bytes)
  */

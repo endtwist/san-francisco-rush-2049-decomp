@@ -1,8 +1,7 @@
 /*
  * scene_parent_find — finds the parent of a scene node.
  *
- * Returns the index of the scene node that has `child` in its child chain, or
- * -1. Searches the nodes 0 to count-1 (count at 0x80156990) in order, checking
+ * Returns the index of the scene node that has `child` in its child chain, or -1. Searches the nodes 0 to scene_node_count - 1 in order, checking
  * each node's first child and then that child's siblings.
  *
  * ROM: 0x800A7BF8 (164 bytes)

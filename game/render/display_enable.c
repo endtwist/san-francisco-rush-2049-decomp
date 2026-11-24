@@ -3,11 +3,10 @@
  *
  * With on set and the display flag clear, it frees the overlay block (under the heap lock) if the byte pp_ovl_flag_b is set, clears that byte,
  * calls sync_maxpath_to_checkpoint and sets the display flag. With on clear and the display flag set, it does the same free using byte
- * pp_ovl_flag_a and clears the display flag.
+ * pp_ovl_flag_a and clears the display flag. The overlay block is the fixed overlay region of the platform (OVERLAY_BASE, where the overlay loader
+ * puts a code overlay); heap_free still takes its address until the heap is converted.
  *
  * ROM: 0x800C8FA4 (316 bytes)
- * Native: the overlay block is the fixed overlay region of the platform (OVERLAY_BASE, where the overlay loader puts a code overlay); heap_free
- * still takes its N64 address until the heap is converted.
  */
 #include "native/types.h"
 #include "native/nat_host.h"

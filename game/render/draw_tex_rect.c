@@ -1,16 +1,11 @@
 /*
  * draw_tex_rect — draws a clipped textured screen rectangle.
  *
- * Clips (x, y, right, bottom) against the screen clip box (left 0x8012E60C,
- * top 0x8012E668, right 0x8012E610, bottom 0x8012E674), shifting the texture
- * coordinates s, t to follow, and returns when nothing is left. Then appends a
- * texture-rectangle command (0xE4), its two follow-up words (0xE1 with s, t in
- * 5-bit fractions; 0xF1 with the s and t steps) to the display list at
- * 0x80149438. Flag word 0x8012E608 selects the mirrored variants: bit 4 flips
- * horizontally, bit 8 vertically, bit 0x8000 doubles the height and halves
- * the vertical step. When 0x8014A248 is nonzero the rectangle is drawn one pixel
- * larger on the right and bottom with the step in 1024ths or 512ths (copy mode).
- * Used for HUD, menu and font rectangles.
+ * Clips (x, y, right, bottom) against the screen clip box (ui_clip_x0, ui_clip_y0, ui_clip_x1, ui_clip_y1), shifting the texture coordinates s, t
+ * to follow, and returns when nothing is left. Then appends a texture-rectangle command (0xE4), its two follow-up words (0xE1 with s, t in 5-bit
+ * fractions; 0xF1 with the s and t steps) to the display list at gfx2p. The flag word ui_draw_flags selects the mirrored variants: bit 4 flips
+ * horizontally, bit 8 vertically, bit 0x8000 doubles the height and halves the vertical step. When `ui` is nonzero the rectangle is drawn one pixel
+ * larger on the right and bottom with the step in 1024ths or 512ths (copy mode). Used for HUD, menu and font rectangles.
  *
  * ROM: 0x80087110 (1780 bytes)
  */

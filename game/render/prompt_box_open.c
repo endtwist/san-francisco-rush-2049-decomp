@@ -1,15 +1,11 @@
 /*
  * prompt_box_open — opens a timed prompt box for a player.
  *
- * The first call clears all slots (4 players x 2 slots of 44 bytes at
- * 0x80153FD8). A call picks the player's first free slot (mode 0) and fills it:
- * mode, the four arguments as s16, a deadline of three seconds (3 * the float at
- * 0x8002AFB4, added to the tick counter), a snapshot of each pad's enable and
- * stick/d-pad state, and the player's present flag. It then sets every player's
- * state and mode to 0 through player_state_set / player_mode_set and sets the
- * opened player (or, for modes 1 and 2, all players) to 1. Mode 10 also sets
- * 0x80116DB4. If both of the player's slots are busy the slot index runs to 2
- * and the write lands in the next player's first slot.
+ * The first call clears all slots (4 players x 2 slots, prompt_boxes). A call picks the player's first free slot (mode 0) and fills it: mode, the
+ * four arguments as s16, a deadline of three seconds (3 * ticks_per_sec, added to the tick counter), a snapshot of each pad's enable and
+ * stick/d-pad state, and the player's present flag. It then sets every player's state and mode to 0 through player_state_set / player_mode_set
+ * and sets the opened player (or, for modes 1 and 2, all players) to 1. Mode 10 also sets prompt_mode10_opened. If both of the player's slots are
+ * busy the slot index runs to 2 and the write lands in the next player's first slot.
  *
  * ROM: 0x800DDFAC (608 bytes)
  */

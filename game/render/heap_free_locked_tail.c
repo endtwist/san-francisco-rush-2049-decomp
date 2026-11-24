@@ -1,11 +1,9 @@
 /*
  * heap_free_locked_tail — frees a heap block under the heap lock.
  *
- * Takes the heap lock (a blocking receive on its queue), frees the block that
- * holds `address` with tag 0 (heap_free: poisons it and merges it with free
- * neighbours) and gives the lock back. Nothing is rendered. Same work as
- * heap_free_locked at 0x800960D4; this copy sits at the end of the render
- * overlay's code.
+ * Takes the heap lock (a blocking receive on its queue), frees the block that holds `address` with tag 0 (heap_free: poisons it and merges it with
+ * free neighbours) and gives the lock back. Nothing is rendered. Same work as heap_free_locked; this copy sits at the end of the render overlay's
+ * code.
  *
  * ROM: 0x8010FCC0 (92 bytes)
  */

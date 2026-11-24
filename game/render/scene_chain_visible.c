@@ -1,11 +1,9 @@
 /*
  * scene_chain_visible — tells whether any node of a scene sibling chain is visible for a view.
  *
- * Takes a scene node (68-byte records at 0x8012E700) and a view number.
- * A node is hidden for the view when bit (8 + view) of its flags is set.
- * Walks the node and its later siblings (+24); returns 1 as soon as a node is
- * not hidden, or when the chain below a node's first child (+22) holds a
- * visible one (recursive), and 0 when the whole chain is hidden.
+ * Takes a scene node (an entry of models) and a view number. A node is hidden for the view when bit (8 + view) of its flags is set. Walks the node
+ * and its later siblings; returns 1 as soon as a node is not hidden, or when the chain below a node's first child holds a visible one (recursive),
+ * and 0 when the whole chain is hidden.
  *
  * ROM: 0x8009DC50 (200 bytes)
  */

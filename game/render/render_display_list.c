@@ -1,25 +1,20 @@
 /*
  * render_display_list — appends the commands that bind a texture to the display list.
  *
- * Arguments: display-list cursor pointer, texture record, optional rect and
- * clip rectangles, and the palette table. A texture flagged as a display-list
- * image gets a single G_DL to its image. Otherwise the texture is loaded:
- * the tile size masks come from tex_dim_log2 of its width and height (or of
- * the rect extent, minus 5, when a rect is given), the clamp and mirror
- * flags set the cm/mask fields, and a SETTIMG / LOADBLOCK / SETTILE
- * sequence is emitted for each supported format and texel size (one
- * branch per format 0, 2, 4 and 3; a rect makes it a LOADTILE of the rect
- * instead of a LOADBLOCK of the whole texture). When the texture uses a palette
- * (index >= 0, not flagged otherwise) a TLUT load is appended for it. A
- * clip (or, failing that, the rect) is applied as a G_SETTILESIZE (0xF2)
- * built from its x0/y0/x1/y1 shifted down by 3, over the command before the
- * cursor. The updated cursor is written back.
+ * Arguments: display-list cursor pointer, texture record, optional rect and clip rectangles, and the palette table. A texture flagged as a
+ * display-list image gets a single G_DL to its image. Otherwise the texture is loaded: the tile size masks come from tex_dim_log2 of its width and
+ * height (or of the rect extent, minus 5, when a rect is given), the clamp and mirror flags set the cm/mask fields, and a SETTIMG / LOADBLOCK /
+ * SETTILE sequence is emitted for each supported format and texel size (one branch per format 0, 2, 4 and 3; a rect makes it a LOADTILE of the
+ * rect instead of a LOADBLOCK of the whole texture). When the texture uses a palette (index >= 0, not flagged otherwise) a TLUT load is appended
+ * for it. A clip (or, failing that, the rect) is applied as a G_SETTILESIZE (0xF2) built from its x0/y0/x1/y1 shifted down by 3, over the command
+ * before the cursor. The updated cursor is written back.
+ *
+ * The cursor is a GfxCmd pointer (nat_gfx.h), the texture an NlTexture of the loader (nl_objs.h) and the palettes the loader's NlPalette records;
+ * a texel address in a command is the image's address (gfx_emit_ptr).
  *
  * ROM: 0x80099BFC (10236 bytes)  render_display_list
- * dc-direct: 0x80087804=render/tex_dim_log2.c, 0x80099B30=render/tex_tlut_load.c
  *
- * Native: the cursor is a GfxCmd pointer (nat_gfx.h), the texture an NlTexture of the loader (nl_objs.h) and the palettes the loader's
- * NlPalette records (24 bytes each in the N64 image); a texel address in a command is the image's address (gfx_emit_ptr).
+ * dc-direct: 0x80087804=render/tex_dim_log2.c, 0x80099B30=render/tex_tlut_load.c
  */
 #include "native/types.h"
 #include "native/nat_gbi.h"

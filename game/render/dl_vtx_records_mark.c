@@ -1,11 +1,9 @@
 /*
  * dl_vtx_records_mark — marks the 16-byte vertex records of a vertex block.
  *
- * Starting at the block address (forced into the 0x80000000 range), sets bit
- * 0x4000 in the u16 at record+6 of each record that does not have it yet and,
- * when arg1 is nonzero and the low 9 bits of that field are nonzero, replaces the
- * s16 at +8 with (low 9 bits << 5) minus its old value. Records are visited
- * until one has bit 0x8000 clear in the field at +6.
+ * Starting at the block address (forced into the 0x80000000 range), sets bit 0x4000 in the u16 at record+6 of each record that does not have it
+ * yet and, when arg1 is nonzero and the low 9 bits of that field are nonzero, replaces the s16 at +8 with (low 9 bits << 5) minus its old value.
+ * Records are visited until one has bit 0x8000 clear in the field at +6.
  *
  * ROM: 0x800966D8 (92 bytes)
  */

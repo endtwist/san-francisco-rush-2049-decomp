@@ -1,13 +1,11 @@
 /*
- * model_record_f10_get — reads the float at offset 16 of a model record.
+ * model_record_f10_get — reads the bounding radius of a model record.
  *
- * `arg0` selects the record as in model_part_set (list = arg0 >> 10, below the
- * list count; index = arg0 & 1023 below that list's count).
- * Returns 0.0 for an out-of-range id.
+ * `arg0` selects the record as in model_part_set (list = arg0 >> 10, below the list count; index = arg0 & 1023 below that list's count). Returns
+ * 0.0 for an out-of-range id. The list is model_tabs[list] (checked) and its records are the loader's NlModel records; the float is the bounding
+ * radius.
  *
  * ROM: 0x800ABB58 (120 bytes)
- * Native: the list is model_tabs[list] (checked), its records are the loader's NlModel records (OBHD, 88 bytes) and the float is the
- * bounding radius; the table word stays an address value outside the call (the thunk makes the records the loader would have).
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"

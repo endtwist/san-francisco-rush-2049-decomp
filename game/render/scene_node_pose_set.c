@@ -1,9 +1,8 @@
 /*
  * scene_node_pose_set — sets a scene node's position and orientation.
  *
- * Sets the pose of scene node `arg0`. A non-null `arg1` is a vec3 copied to the
- * position slot (+36..+44) of the node's transform record; a non-null `arg2` is
- * a 3x3 matrix copied into the record by 0x8008D6B0.
+ * Sets the pose of scene node `arg0`. A non-null `arg1` is a vec3 copied to the position slot of the node's transform record; a non-null `arg2` is a
+ * 3x3 matrix copied into the record by mat3_copy.
  *
  * ROM: 0x8008D6FC (104 bytes)
  *

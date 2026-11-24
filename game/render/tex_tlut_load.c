@@ -1,17 +1,13 @@
 /*
  * tex_tlut_load — appends the palette load commands for a palette record.
  *
- * Appends the commands that load a palette to the display list whose write
- * pointer is at `gfxp`, unless the same palette table is already loaded. The
- * record gives the table (colors) and the entry range (first to last). The
- * loaded table is remembered at 0x8017A4B0 and is reloaded anyway while 0x80161430
- * (dl_patch) is non-zero. Six commands are written: G_SETTIMG of the table, tile
- * sync, G_SETTILE at TMEM address 256 + first, load sync, G_LOADTLUT of
- * last - first + 1 entries, pipe sync.
+ * Appends the commands that load a palette to the display list whose write pointer is at `gfxp`, unless the same palette table is already loaded.
+ * The record gives the table (colors) and the entry range (first to last). The loaded table is remembered in palette_cache and is reloaded anyway
+ * while dl_patch is non-zero. Six commands are written: G_SETTIMG of the table, tile sync, G_SETTILE at TMEM address 256 + first, load sync,
+ * G_LOADTLUT of last - first + 1 entries, pipe sync.
  *
- * Native: the display list is written as GfxCmd words (nat_gfx.h) through the write pointer; the palette record is the loader's NlPalette
- * (nl_objs.h) and the table's address goes into the command as the address word the renderer reads; the remembered table is
- * palette_cache.last_palette_table.
+ * The display list is written as GfxCmd words (nat_gfx.h) through the write pointer; the palette record is the loader's NlPalette (nl_objs.h) and
+ * the table's address goes into the command as the address word the renderer reads; the remembered table is palette_cache.last_palette_table.
  *
  * ROM: 0x80099B30 (204 bytes)
  */

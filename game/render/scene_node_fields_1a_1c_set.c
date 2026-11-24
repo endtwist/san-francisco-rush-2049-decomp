@@ -1,8 +1,7 @@
 /*
  * scene_node_fields_1a_1c_set — sets two data fields of a scene node.
  *
- * Stores a halfword at offset 0x1A (the node's lighting mode) and a word at offset 0x1C
- * (its light record) of scene node index (68-byte records at 0x8012E700).
+ * Stores a halfword in the node's mode (its lighting mode) and a word in its light record pointer, for scene node index (an entry of models).
  *
  * ROM: 0x800A79B8 (36 bytes)
  */

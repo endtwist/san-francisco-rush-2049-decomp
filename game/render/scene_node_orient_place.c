@@ -1,10 +1,8 @@
 /*
  * scene_node_orient_place — orients a scene node along a direction and places it.
  *
- * Sets up the transform of scene node `idx` from a direction and a position.
- * Writes the direction (x, y, z) into the position slot (+36) of the node's
- * transform record, has 0x8008B4C4 turn it into the record's 3x3 orientation,
- * then overwrites the position slot with (nx, ny, nz).
+ * Sets up the transform of scene node `idx` from a direction and a position. Writes the direction (x, y, z) into the position slot of the node's
+ * transform record, has LookInDir turn it into the record's 3x3 orientation, then overwrites the position slot with (nx, ny, nz).
  *
  * ROM: 0x8008B640 (92 bytes)
  *

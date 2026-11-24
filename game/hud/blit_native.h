@@ -1,15 +1,12 @@
 /*
- * blit_native.h -- the HUD blit functions (game/hud, game/race/stat_race_update.c) with their typed interfaces. A blit is a Blit record
- * (native/types.h) passed by pointer; the registry names of these functions (UpdateBlit(), InitBlit() ...) are not used.
+ * blit_native.h -- declarations of the HUD blit functions (game/hud, game/race/stat_race_update.c). A blit is a Blit record
+ * (native/types.h) passed by pointer.
  *
  * ROM: none (declarations)
  */
 #ifndef BLIT_NATIVE_H
 #define BLIT_NATIVE_H
 #include "native/types.h"
-
-/* the registry macros of rom_calls.h share these names: the declarations below are the native functions */
-#undef stat_race_update
 
 Blit *pp_NewBlit(const u8 *name, s32 x, s32 y);                                     /* hud/NewBlit.c: `name` is the texture name (NULL: an empty blit, NAT_PTR_NONE: a blit that draws itself) */
 Blit *pp_NewMultiBlit(s16 ulx, s16 uly, const BlitDescriptor *mblit, s16 nblits);   /* hud/NewMultiBlit.c */

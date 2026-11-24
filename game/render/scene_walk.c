@@ -1,22 +1,22 @@
 /*
  * scene_walk — walks a chain of scene nodes and emits their commands into the 3D display list.
  *
- * Arguments: the display-list cursor, the parent node, the first node of the chain, the view, the nesting count
- * (0 at the root, 1 for a child, which is placed relative to its parent), whether more nodes follow the chain in the caller, the
- * inherited node flag 8 and the inherited palette. For each node that is not hidden it emits the vertex of the view's light
- * direction (flag 0x1000), the node's matrix (flags 0x10000 axes, 0x8000 billboard, 0x400000 far, else the instance matrix; flag 0x80
- * means no matrix; it is pushed only when more nodes follow in the chain), light commands chosen by the node's mode field,
- * a pushed sub-list (flags 0x10 and 0x20, or a light-vertex block culled by distance when the lights field is set), then the node's
- * model through scene_node_model_draw, then its children, then a matrix pop for a pushed matrix. A pushed sub-list is dropped
- * again if nothing was drawn into it. Returns the number of models drawn. Nodes can also be skipped by the filters
+ * Arguments: the display-list cursor, the parent node, the first node of the chain, the view, the nesting count (0 at the root, 1 for a child,
+ * which is placed relative to its parent), whether more nodes follow the chain in the caller, the inherited node flag 8 and the inherited palette.
+ * For each node that is not hidden it emits the vertex of the view's light direction (flag 0x1000), the node's matrix (flags 0x10000 axes, 0x8000
+ * billboard, 0x400000 far, else the instance matrix; flag 0x80 means no matrix; it is pushed only when more nodes follow in the chain), light
+ * commands chosen by the node's mode field, a pushed sub-list (flags 0x10 and 0x20, or a light-vertex block culled by distance when the lights
+ * field is set), then the node's model through scene_node_model_draw, then its children, then a matrix pop for a pushed matrix. A pushed sub-list
+ * is dropped again if nothing was drawn into it. Returns the number of models drawn. Nodes can also be skipped by the filters
  * scene_extra.root_a_filter / root_b_filter, which remember the first skipped node in root_a / root_b.
  *
- * ROM: 0x8009DD88 (2712 bytes)  scene_walk
- * dc-direct: 0x8009C8F0=track/scene_node_model_draw.c, 0x80099BFC=render/render_display_list.c, 0x80099B30=render/tex_tlut_load.c, 0x80087804=render/tex_dim_log2.c, 0x8009C3F8=math/asin_acos_kernel.c, 0x8008E0B8=math/vec3_normalize.c, 0x8009C5E0=camera/gfx_lookat_build.c, 0x8009D99C=render/scene_mtx_axes.c, 0x8009D708=render/scene_mtx_far.c, 0x8009D45C=render/scene_mtx_instance.c, 0x8009DD18=render/scene_node_visible.c, 0x8009DC50=render/scene_chain_visible.c, 0x8008C768=math/atan2f.c, 0x8008C680=math/atanf_pos.c, 0x8008C720=math/atanf.c, 0x8008C5E0=math/atanf_pos.c, 0x800EDDC0=frontend/gfx_frame_begin.c
+ * Nodes are ModelRec records (the pool `models`), the cursor a GfxCmd pointer into the frame block, a command's address word the address of the
+ * object it names (gfx_emit_ptr, gfx_patch_ptr). The matrices go to the frame block's matrix area, which gfx_frame.mtx_cursor addresses. The branch of
+ * a pushed sub-list is patched through dl_patch, the command after the two it emitted.
  *
- * Native: nodes are ModelRec records (the pool `models`), the cursor a GfxCmd pointer into the frame block, a command's address word
- * the N64 address of the object it names (gfx_emit_ptr, gfx_patch_ptr). The matrices go to the frame block's matrix area, which gfx_frame.mtx_cursor addresses.
- * The branch of a pushed sub-list is patched through dl_patch, the command after the two it emitted.
+ * ROM: 0x8009DD88 (2712 bytes)  scene_walk
+ *
+ * dc-direct: 0x8009C8F0=track/scene_node_model_draw.c, 0x80099BFC=render/render_display_list.c, 0x80099B30=render/tex_tlut_load.c, 0x80087804=render/tex_dim_log2.c, 0x8009C3F8=math/asin_acos_kernel.c, 0x8008E0B8=math/vec3_normalize.c, 0x8009C5E0=camera/gfx_lookat_build.c, 0x8009D99C=render/scene_mtx_axes.c, 0x8009D708=render/scene_mtx_far.c, 0x8009D45C=render/scene_mtx_instance.c, 0x8009DD18=render/scene_node_visible.c, 0x8009DC50=render/scene_chain_visible.c, 0x8008C768=math/atan2f.c, 0x8008C680=math/atanf_pos.c, 0x8008C720=math/atanf.c, 0x8008C5E0=math/atanf_pos.c, 0x800EDDC0=frontend/gfx_frame_begin.c
  */
 #include "native/types.h"
 #include "native/nat_gbi.h"

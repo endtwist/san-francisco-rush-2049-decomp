@@ -1,8 +1,7 @@
 /*
  * car_slots_clear — empties the 21 visual slots of a car record.
  *
- * Starting at arg0+272, for each of 21 slots of 24 bytes it sets the callback
- * word (+20) to 0 and the scene handle (+6) to -1.
+ * For each of the 21 slots of the car's slot table it sets the callback to 0 and the scene handle to -1.
  *
  * ROM: 0x800B27E4 (52 bytes)
  */

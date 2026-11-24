@@ -2,13 +2,12 @@
  * car_trail_slot_init — sets up one trail visual slot (index idx) of a car.
  *
  * The slot is slot 16 + idx of the car's scene-node slot table (car_native.h). In game modes 2 and 6, or when the car's s7CA word is nonzero, it
- * only clears the callback. Otherwise it sets the callback (0x800924F4: the slot callback, a code address), the car and the index, creates a
- * scene object with a texture id from the texframes table (base 224), poses it at a height read from the per-car-type table at 0x8011B4B8,
- * hides it and calls car_vis_flag_clear for the slot.
+ * only clears the callback. Otherwise it sets the callback (car_visuals_update), the car and the index, creates a scene object with a texture id
+ * from the texframes table (base 224), poses it at a height read from the per-car-type table car_trail_offset[].offset_y, hides it and calls
+ * car_vis_flag_clear for the slot. The pose vector is a local passed to scene_node_pose_set. A slot above the six cars, or a trail slot index past
+ * the 21 slots of the table, is a fault (the original wrote into whatever followed the table).
  *
  * ROM: 0x800B0A88 (448 bytes)
- * Native: the pose vector is a local passed to scene_node_pose_set. A slot above the
- * six cars, or a trail slot index past the 21 slots of the table, is a fault (the original wrote into whatever followed the table).
  */
 #include "native/types.h"
 #include "car_native.h"
@@ -22,7 +21,7 @@ void pp_car_trail_slot_init(s16 slot, s16 idx);
 
 #define TRAIL_FIRST 16   /* the trail slots follow the 16 slots before them in the table */
 /* the texture ids of the trail objects are entries 224 + 4 * parameter + idx of the texframes table; the model holds that stretch of the table
- * (0x80142980 ...) as texframes[218 ...]; the first trail entry is 224 */
+ * as texframes[218 ...]; the first trail entry is 224 */
 #define TRAIL_TEX_FIRST 6
 
 void pp_car_trail_slot_init(s16 slot, s16 idx)

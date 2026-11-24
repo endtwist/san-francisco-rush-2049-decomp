@@ -1,15 +1,12 @@
 /*
  * video_options_exit — closes the VIDEO options screen.
  *
- * Closes the VIDEO options screen, if it is open (video_options.open).
- * Calls visual_objects_update with action 1, frees the scene nodes of the twelve
- * VideoNode records (handle at +4, reset to -1), clears video_options.rows_built,
- * clears the sound handles, clears video_options.title_box, removes the blit
- * video_options.multiblit if there is one, calls 0x800B557C, and clears
- * notice_box_created and video_options.open.
+ * Closes the VIDEO options screen, if it is open (video_options.open). Calls visual_objects_update with action 1, frees the scene nodes of the
+ * twelve VideoNode records (video_nodes[], node handle reset to -1), clears video_options.rows_built, clears the sound handles, clears
+ * video_options.title_box, removes the blit video_options.multiblit if there is one, calls view_frame_quads_free, and clears notice_box_created
+ * and video_options.open.
  *
  * ROM: 0x800B5688 (196 bytes)
- * Native: the twelve records are video_nodes[] (VideoNode), the screen's flags are members of video_options; the callees are direct calls; the blit is the Blit pointer video_options.multiblit holds.
  */
 #include "native/types.h"
 

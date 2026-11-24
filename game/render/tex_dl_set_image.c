@@ -1,13 +1,8 @@
 /*
  * tex_dl_set_image — sets the image address of a texture display list.
  *
- * Stores `value` as the image address (second word) of the first G_SETTIMG
- * (0xFD) in a display list. Commands are 8 bytes; the scan stops at G_ENDDL
- * (0xDF) without writing anything.
- *
- * Native: the display list is an array of GfxCmd (nat_gfx.h) and the stored value the address word of the image; the harness thunk copies the
- * commands up to the first set-image or end command out of the caller's memory (nt_rd32) and writes the changed word back (a display list is
- * a byte command buffer, not model state).
+ * Stores `value` as the image address (second word) of the first G_SETTIMG (0xFD) in a display list. Commands are 8 bytes; the scan stops at
+ * G_ENDDL (0xDF) without writing anything. The display list is an array of GfxCmd (nat_gfx.h) and the stored value the address word of the image.
  *
  * ROM: 0x800BD080 (132 bytes)
  */

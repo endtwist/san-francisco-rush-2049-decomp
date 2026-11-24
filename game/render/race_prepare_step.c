@@ -1,29 +1,21 @@
 /*
  * race_prepare_step — race start step: sets up the race and starts the countdown.
  *
- * Called with arg1 != 0 it only clears the start latch and returns 0.
- * On the first call (latch clear) it begins state init and, when debug_flags
- * bit 25 marks a restart, resets each player's race records, rebuilds the two
- * order tables (rr_list and ai_list), resets view tables and the race
- * cars, calls race_hud_and_hint_update and returns 1. Otherwise it resets the
- * viewport, HUD and lap state, then sets one full-screen view per player
- * (split_views_setup_2p_narrow, 1 view in mode 2), loads the track state through
- * race_load_venue (returns 0 while it is not ready), sets fog per view, resets the
- * cars, music and HUD, and for modes 6 and 4 clears the extra battle and
- * stunt state. Returns 1 when the step completed. The name is wrong: it
- * flushes no display list.
+ * Called with arg1 != 0 it only clears the start latch (race_prepare_latch) and returns 0. On the first call (latch clear) it begins state init
+ * and, when debug_flags bit 25 marks a restart, resets each player's race records, rebuilds the two order tables (rr_list and ai_list), resets view
+ * tables and the race cars, calls race_hud_and_hint_update and returns 1. Otherwise it resets the viewport, HUD and lap state, then sets one
+ * full-screen view per player (split_views_setup_2p_narrow, 1 view in mode 2), loads the track state through race_load_venue (returns 0 while it is
+ * not ready), sets fog per view, resets the cars, music and HUD, and for modes 6 and 4 clears the extra battle and stunt state. Returns 1 when the
+ * step completed. The name is wrong: it flushes no display list.
  *
- * Native: the latch is race_prepare_latch, the game state word gstate, the order tables rr_list / ai_list (rr_count is the word whose upper half is
- * the original's halfword count, as in munge_gLink_data), the player records players[] with the car slot as their first byte (raw_0), the fog colours
- * the rows of battle_state.fog indexed by the track slot old_trans_flag, the field of view scale (the float of the record one past the
- * last car) fov_and_search_clock.fov, and the battle and stunt state of modes 6 and 4 the named blocks cleared below. The ROM memset
- * (0x80002790) is the C memset on those blocks. The callees are called directly; the two queue operations to the sound thread are platform calls.
- *
- * dc-inline: 0x80002790   (memset: the native code clears the blocks directly)
+ * rr_count is the word whose upper half is the original's halfword count (as in munge_gLink_data); the player records are players[] with the car slot
+ * as their first byte (raw_0); the fog colours are the rows of battle_state.fog indexed by the track slot old_trans_flag; the field of view scale is
+ * fov_and_search_clock.fov (the float of the record one past the last car); the battle and stunt state of modes 6 and 4 are the named blocks cleared
+ * below with memset. The two queue operations to the sound thread are platform calls.
  *
  * ROM: 0x800FB2C8 (2356 bytes)
- 
  *
+ * dc-inline: 0x80002790   (memset: the native code clears the blocks directly)
  * dc-direct: 0x80091B00=audio/snd_cmd_alloc.c, 0x800A5488=hud/hud_obj_pool_init.c, 0x800A5A40=camera/viewport_fullscreen_set.c, 0x800A6BE4=physics/split_views_setup_2p_narrow.c, 0x800A7480=camera/view_fog_set.c, 0x800AB18C=camera/view_fog_update.c, 0x800B1B48=audio/car_models_quads_create.c, 0x800B200C=audio/car_model_appearance_set.c, 0x800B6138=objects/controller_and_player_input_clear.c, 0x800BDAA8=camera/tex_anim_init.c, 0x800C9BE0=modes/init_state_begin.c, 0x800D6530=audio/snd_listeners_init.c, 0x800E543C=race/race_car_reset.c, 0x800EC914=race/munge_gLink_data.c, 0x800F0100=physics/race_hud_and_hint_update.c, 0x800F7EB0=race/race_lap_state_reset.c, 0x800FADE0=camera/init_view.c, 0x800FAEE4=camera/view_float_tables_reset.c, 0x800FAF6C=camera/race_slot_configs_assign.c, 0x800FB234=boot/sfx_flag_set_effects_volume.c, 0x8038CA24=battle/battle_player_reset.c
  */
 #include "native/types.h"

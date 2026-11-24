@@ -1,8 +1,8 @@
 /*
  * scene_node_color2_set — stores a second colour word in a scene node.
  *
- * Copies the 32-bit value at *src into offset 0x40 of scene node node_index
- * (68-byte records at 0x8012E700). scene_node_color_set writes offset 0x3C.
+ * Copies the 32-bit value at *src into the texture1 word of scene node node_index (an entry of models). scene_node_color_set writes the colour word
+ * (v3C).
  *
  * ROM: 0x80092BC8 (44 bytes)
  */

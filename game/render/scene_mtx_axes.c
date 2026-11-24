@@ -1,14 +1,10 @@
 /*
  * scene_mtx_axes — builds a fixed-point N64 Mtx from a float basis matrix and a position.
  *
- * Arguments: view index, a 4x4 float matrix whose first three columns give
- * the axes, a position (vec3), the output Mtx, a w value and an "absolute"
- * flag. The position is taken relative to the view's camera position
- * (0x80150B70 + 152*view + 36) unless absolute is set. Returns 0 without
- * writing when any component of the position is outside +-2048. Otherwise it
- * writes the 3x3 axes scaled by 65536, the position scaled by 2^20 and w
- * scaled by 65536 into the Mtx (integer halves in words 0-7, fraction halves
- * in words 8-15) and returns 1.
+ * Arguments: view index, a 4x4 float matrix whose first three columns give the axes, a position (vec3), the output Mtx, a w value and an "absolute"
+ * flag. The position is taken relative to the view's camera position (views[view].eye) unless absolute is set. Returns 0 without writing when any
+ * component of the position is outside +-2048. Otherwise it writes the 3x3 axes scaled by 65536, the position scaled by 2^20 and w scaled by 65536
+ * into the Mtx (integer halves in words 0-7, fraction halves in words 8-15) and returns 1.
  *
  * ROM: 0x8009D99C (692 bytes)
  */

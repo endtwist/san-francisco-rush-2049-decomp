@@ -1,8 +1,7 @@
 /*
  * scene_node_release_one — frees a single scene node.
  *
- * Frees the single scene node `arg0` through scene_node_free, with both of its
- * other arguments zero.
+ * Frees the single scene node `arg0` through scene_node_free, with both of its other arguments zero.
  *
  * ROM: 0x80090254 (48 bytes)
  */

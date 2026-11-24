@@ -1,14 +1,11 @@
 /*
  * split_views_setup_2p_full_width — sets up the split-screen views for a given player count.
  *
- * Same job as split_views_setup_2p_narrow with a different layout for two players. With
- * count > 0 it stores the count at 0x80146204 and builds the views through
- * view_setup (0x800A5908): one full-screen view for 1 player; two full-width
- * views, top half and bottom half, for 2 players (field-of-view scale
- * 127/90); four quadrant views for 3 or 4 players (scales from 0x80123BDC..E8).
- * Each view gets a clip rectangle and an entry in the view table at 0x8017A510.
- * Returns the layout id at 0x8017A63C: 0 for one view, 1 for two, 2 for four.
- * The name does not describe it: no car is drawn.
+ * Same job as split_views_setup_2p_narrow with a different layout for two players. With count > 0 it stores the count in nviews and builds the
+ * views through view_setup: one full-screen view for 1 player; two full-width views, top half and bottom half, for 2 players (field-of-view scale
+ * 127/90); four quadrant views for 3 or 4 players (scales from quad_fov_scale_tl and the three following words). Each view gets a clip rectangle and
+ * an entry in view_projections. Returns the layout id split_layout: 0 for one view, 1 for two, 2 for four. The name does not describe it: no car is
+ * drawn.
  *
  * ROM: 0x800A6404 (2016 bytes)
  */
@@ -18,7 +15,7 @@
 s32 split_views_setup_2p_full_width(s32 count);
 void view_setup(s32 index, Vp16 *first, Rect16 *bounds, f32 horizontal, f32 vertical, f32 width, f32 height, f32 near_plane, f32 far_plane);
 
-/* the ROM reads car 6's nav_seg_len for the field of view, one record past the last car: the float at 0x80154188 */
+/* the ROM reads car 6's nav_seg_len for the field of view, one record past the last car: the float of fov_and_search_clock */
 #define SCALE (fov_and_search_clock.fov)
 
 /* Registers view `slot` in the view table: the view record and its clip rectangle. */

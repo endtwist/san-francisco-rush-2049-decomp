@@ -1,11 +1,9 @@
 /*
  * prim_alloc — allocates a polygon record and fills it.
  *
- * Finds the first inactive record in the pool at 0x8015B268 (88 bytes each, at
- * most 200; returns 0 if full), grows the pool count 0x801613B4 and its
- * high-water mark 0x8014269C when needed, stores `flags` (plus 0x400 and the
- * texture index `parameter` when `indexed`), then calls poly_record_set with the
- * vertex count `active`, positions `vertices`, and colour. Returns the record.
+ * Finds the first inactive record in the pool poly_records (at most 200; returns 0 if full), grows the pool count prim_pool and its high-water mark
+ * prim_pool_high_water when needed, stores `flags` (plus 0x400 and the texture index `parameter` when `indexed`), then calls poly_record_set with
+ * the vertex count `active`, positions `vertices`, and colour. Returns the record.
  *
  * ROM: 0x800A78BC (252 bytes)
  */

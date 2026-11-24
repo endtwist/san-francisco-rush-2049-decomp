@@ -1,13 +1,10 @@
 /*
  * scene_node_create — allocates and initialises a scene node and links it under a parent.
  *
- * Arguments: key/id, owner (matrix) pointer, parent node and the flags word.
- * Takes the first free record (id 0xFFFF) of the 68-byte table at 0x8012E700,
- * growing the live count at 0x80156990 (and the high-water mark at 0x801569A8)
- * when the table has no gap. The node gets the flags, a zero second word, the
- * owner, scale 1.0 twice, the id, child / sibling / +0x1A links of -1 and
- * its 36 bytes from +0x1C zeroed, then is linked as the last child of
- * parent (scene_node_link). Returns the new node's index.
+ * Arguments: key/id, owner (matrix) pointer, parent node and the flags word. Takes the first free record (id 0xFFFF) of models, growing the live
+ * count scene_node_count (and the high-water mark gObjectMaxCount) when the table has no gap. The node gets the flags, a zero second word, the
+ * owner, scale 1.0 twice, the id, child / sibling / mode links of -1 and its light and texture members zeroed, then is linked as the last child
+ * of parent (scene_node_link). Returns the new node's index.
  *
  * ROM: 0x8008E26C (300 bytes)
  */
@@ -17,7 +14,7 @@ void scene_node_link(s16 node, s16 parent);   /* scene_node_link.c */
 
 s32 scene_node_create(s32 id, Xform *object, s16 parent, s32 flags);
 
-/* scene_node_create @ 0x8008E26C: `object` is the transform the node follows (the Xform embedded in the owner: a pool transform, a particle, an object, a menu row). Returns the node index. */
+/* `object` is the transform the node follows (the Xform embedded in the owner: a pool transform, a particle, an object, a menu row). Returns the node index. */
 s32 scene_node_create(s32 id, Xform *object, s16 parent, s32 flags)
 {
     ModelRec *node;

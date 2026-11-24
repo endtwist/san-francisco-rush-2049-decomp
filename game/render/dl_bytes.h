@@ -1,9 +1,9 @@
 /*
- * dl_bytes.h -- big-endian access to display-list command buffers for the converted functions of game/render.
+ * dl_bytes.h -- big-endian access to display-list command buffers of game/render.
  *
  * A display list stays a byte command buffer (output for the GPU, not game state), as in game/native/loaders/nl_dl.c: its words are
  * big-endian, the address words inside it are N64 address words (0x8xxxxxxx or the 24-bit form the relocation leaves) that the
- * renderer resolves through the address map (nat_map_host). These are the byte-order helpers; nothing here reads the emulated image.
+ * renderer resolves through the address map (nat_map_host). These are the byte-order helpers.
  */
 #ifndef DL_BYTES_H
 #define DL_BYTES_H

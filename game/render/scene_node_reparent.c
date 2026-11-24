@@ -1,14 +1,10 @@
 /*
  * scene_node_reparent — moves a scene node under a new parent.
  *
- * Moves scene node `arg0` under parent `arg1`. Does nothing if its current
- * parent (scene_node_find_parent) is already arg1. Otherwise it unlinks the node:
- * with a parent, the parent's child link is replaced by the node's own sibling
- * link without looking for a previous sibling, so the node is expected to be its
- * parent's first child; without one the node is removed from the root chain
- * (head 0x8015B254, or after its predecessor from scene_node_find_prev). Then the
- * node's sibling link is cleared and it is appended under arg1 with
- * scene_node_link.
+ * Moves scene node `arg0` under parent `arg1`. Does nothing if its current parent (scene_node_find_parent) is already arg1. Otherwise it unlinks the
+ * node: with a parent, the parent's child link is replaced by the node's own sibling link without looking for a previous sibling, so the node is
+ * expected to be its parent's first child; without one the node is removed from the root chain (head scene.root, or after its predecessor from
+ * scene_node_find_prev). Then the node's sibling link is cleared and it is appended under arg1 with scene_node_link.
  *
  * ROM: 0x800A7AE4 (276 bytes)
  */

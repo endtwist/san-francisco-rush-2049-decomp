@@ -1,67 +1,60 @@
 /*
  * tex_anim_update — per-frame palette and texture animation update.
  *
- * Per-frame update of the track's texture animations. The track number is the
- * s8 track_index. It returns at once when gstate & 8 is set and
- * the track-animation override flag is zero.
- * First the palette animations (20-byte records of tex_anim_table[track], ended by a
- * null owner), each with a countdown that is refilled when it runs out. Actions:
- * 0 and 1 rotate the palette entries first..last up or down by one; 2 and 3 swap
- * or rotate blocks of entries; 4, 5 and 6 cycle three fixed palette entries
- * through three colour states with different delays; 7 and 8 light up a row of
- * entries step by step; 9 and 10 move the first/last field and scroll the
- * texture's display list in x or y with tex_dl_scroll.
- * Then the object animations (20-byte records of tex_flipbook_table[track], ended by a
- * zero count): when the delay has run out, the frame index steps up or down
- * (wrapping) and the object's image address is set from the frame table, with
- * tex_dl_set_image, or its commands pointer when flag 0x8000000 is set.
- * Records using the static frame table are skipped when that flag is zero
- * and the track number is 0 to 5.
+ * Per-frame update of the track's texture animations. The track number is the s8 track_index. It returns at once when gstate & 8 is set and the
+ * track-animation override flag is zero. First the palette animations (records of tex_anim_table[track], ended by a null owner), each with a
+ * countdown that is refilled when it runs out. Actions: 0 and 1 rotate the palette entries first..last up or down by one; 2 and 3 swap or rotate
+ * blocks of entries; 4, 5 and 6 cycle three fixed palette entries through three colour states with different delays; 7 and 8 light up a row of
+ * entries step by step; 9 and 10 move the first/last field and scroll the texture's display list in x or y with tex_dl_scroll. Then the object
+ * animations (records of tex_flipbook_table[track], ended by a zero count): when the delay has run out, the frame index steps up or down (wrapping)
+ * and the object's image address is set from the frame table, with tex_dl_set_image, or its commands pointer when flag 0x8000000 is set. Records
+ * using the static frame table are skipped when that flag is zero and the track number is 0 to 5.
+ *
+ * The animation tables belong to the resource loaders (they own the arrays and register them with nat_foreign_add); the records here are native
+ * structs, fields in host order. The u32 words are handles to other loader objects (a palette, a display list, a frame table, a texture): they are
+ * resolved with nat_map_host when used and handed on as they are to the callees that take the address.
  *
  * ROM: 0x800BD2C8 (1884 bytes)
  */
 #include "native/types.h"
 #include "native/nat_bounds.h"
-#include "thunk_words.h"
+#include "native/nat.h"
 
 void tex_dl_scroll_at(u32 commands, s32 x, s32 y, s32 right, s32 bottom);   /* render/tex_dl_scroll.c */
 void tex_dl_set_image_at(u32 addr, u32 value);                                /* render/tex_dl_set_image.c */
 
-/* The animation tables belong to the resource loaders in the end state (they own the arrays and register them with nat_foreign_add); these are
- * the records as native structs, fields in host order, N64 layout sizes in the comments. The u32 words are handles to other loader objects
- * (a palette, a display list, a frame table, a texture): they are resolved with nat_map_host when used and handed on as they are to the
- * callees that take the N64 address. */
-typedef struct PaletteAnimation {   /* 20 bytes */
-    u32 owner;         /* +0: the texture object the palette belongs to; 0 ends the list */
-    s16 first;         /* +4 */
-    s16 last;          /* +6 */
-    s8 step;           /* +8 */
-    u8 action;         /* +9 */
-    s16 ticks;         /* +10 */
-    f32 delay;         /* +12 */
-    u32 data;          /* +16: the palette (u16 entries), or the texture's display list for actions 9 and 10 */
+/* The records of the animation tables: native structs, fields in host order. */
+typedef struct PaletteAnimation {
+    u32 owner;         /* the texture object the palette belongs to; 0 ends the list */
+    s16 first;
+    s16 last;
+    s8 step;
+    u8 action;
+    s16 ticks;
+    f32 delay;
+    u32 data;          /* the palette (u16 entries), or the texture's display list for actions 9 and 10 */
 } PaletteAnimation;
 
-typedef struct ObjectAnimation {    /* 20 bytes */
-    s16 count;         /* +0: frames; 0 ends the list */
-    s16 object_index;  /* +2: the frame whose object is changed */
-    s16 direction;     /* +4 */
-    s16 index;         /* +6 */
-    f32 delay;         /* +8 */
-    f32 interval;      /* +12 */
-    u32 frames;        /* +16 */
+typedef struct ObjectAnimation {
+    s16 count;         /* frames; 0 ends the list */
+    s16 object_index;  /* the frame whose object is changed */
+    s16 direction;
+    s16 index;
+    f32 delay;
+    f32 interval;
+    u32 frames;
 } ObjectAnimation;
 
-typedef struct AnimationFrame {     /* 12 bytes */
+typedef struct AnimationFrame {
     u32 unk_0;
-    u32 object;        /* +4 */
-    u32 commands;      /* +8 */
+    u32 object;
+    u32 commands;
 } AnimationFrame;
 
-typedef struct ObjectView {         /* 36 bytes */
+typedef struct ObjectView {
     u32 raw_0[6];
-    u32 commands;      /* +24 */
-    u32 flags;         /* +28 */
+    u32 commands;
+    u32 flags;
     u32 raw_20[2];
 } ObjectView;
 
@@ -221,151 +214,3 @@ void tex_anim_update(void)
         } while (oa->count != 0);
     }
 }
-
-/* ---- the thunk: the records the call reaches, as the loader would register them */
-static u32 be32at(const u8 *p) { return ((u32)p[0] << 24) | ((u32)p[1] << 16) | ((u32)p[2] << 8) | p[3]; }
-static u32 be16at(const u8 *p) { return (u32)((p[0] << 8) | p[1]); }
-static void put32at(u8 *p, u32 v) { p[0] = (u8)(v >> 24); p[1] = (u8)(v >> 16); p[2] = (u8)(v >> 8); p[3] = (u8)v; }
-static void put16at(u8 *p, u32 v) { p[0] = (u8)(v >> 8); p[1] = (u8)v; }
-
-static void pa_fill(void *host, const u8 *be)
-{
-    PaletteAnimation *p = (PaletteAnimation *)host;
-    u32 d = be32at(be + 12);
-
-    p->owner = be32at(be);
-    p->first = (s16)be16at(be + 4);
-    p->last = (s16)be16at(be + 6);
-    p->step = (s8)be[8];
-    p->action = be[9];
-    p->ticks = (s16)be16at(be + 10);
-    memcpy(&p->delay, &d, 4);
-    p->data = be32at(be + 16);
-}
-
-static void pa_spill(u8 *be, const void *host)
-{
-    const PaletteAnimation *p = (const PaletteAnimation *)host;
-    u32 d;
-
-    memcpy(&d, &p->delay, 4);
-    put32at(be, p->owner);
-    put16at(be + 4, (u16)p->first);
-    put16at(be + 6, (u16)p->last);
-    be[8] = (u8)p->step;
-    be[9] = p->action;
-    put16at(be + 10, (u16)p->ticks);
-    put32at(be + 12, d);
-    put32at(be + 16, p->data);
-}
-
-static void oa_fill(void *host, const u8 *be)
-{
-    ObjectAnimation *o = (ObjectAnimation *)host;
-    u32 d = be32at(be + 8), iv = be32at(be + 12);
-
-    o->count = (s16)be16at(be);
-    o->object_index = (s16)be16at(be + 2);
-    o->direction = (s16)be16at(be + 4);
-    o->index = (s16)be16at(be + 6);
-    memcpy(&o->delay, &d, 4);
-    memcpy(&o->interval, &iv, 4);
-    o->frames = be32at(be + 16);
-}
-
-static void oa_spill(u8 *be, const void *host)
-{
-    const ObjectAnimation *o = (const ObjectAnimation *)host;
-    u32 d, iv;
-
-    memcpy(&d, &o->delay, 4);
-    memcpy(&iv, &o->interval, 4);
-    put16at(be, (u16)o->count);
-    put16at(be + 2, (u16)o->object_index);
-    put16at(be + 4, (u16)o->direction);
-    put16at(be + 6, (u16)o->index);
-    put32at(be + 8, d);
-    put32at(be + 12, iv);
-    put32at(be + 16, o->frames);
-}
-
-static void frame_fill(void *host, const u8 *be)
-{
-    AnimationFrame *f = (AnimationFrame *)host;
-
-    f->unk_0 = be32at(be);
-    f->object = be32at(be + 4);
-    f->commands = be32at(be + 8);
-}
-
-static void frame_spill(u8 *be, const void *host)
-{
-    const AnimationFrame *f = (const AnimationFrame *)host;
-
-    put32at(be, f->unk_0);
-    put32at(be + 4, f->object);
-    put32at(be + 8, f->commands);
-}
-
-static void object_fill(void *host, const u8 *be)
-{
-    ObjectView *o = (ObjectView *)host;
-    s32 k;
-
-    for (k = 0; k < 6; k++)
-        o->raw_0[k] = be32at(be + 4 * k);
-    o->commands = be32at(be + 24);
-    o->flags = be32at(be + 28);
-    o->raw_20[0] = be32at(be + 32);
-    o->raw_20[1] = 0;
-}
-
-static void object_spill(u8 *be, const void *host)
-{
-    const ObjectView *o = (const ObjectView *)host;
-    s32 k;
-
-    for (k = 0; k < 6; k++)
-        put32at(be + 4 * k, o->raw_0[k]);
-    put32at(be + 24, o->commands);
-    put32at(be + 28, o->flags);
-    put32at(be + 32, o->raw_20[0]);
-}
-
-static void palette_fill(void *host, const u8 *be)
-{
-    *(u16 *)host = (u16)be16at(be);
-}
-
-static void palette_spill(u8 *be, const void *host)
-{
-    put16at(be, *(const u16 *)host);
-}
-
-#define MAX_NEEDS 96
-typedef struct Need { u32 addr; u32 entries; int kind; } Need;
-typedef struct Needs { Need list[MAX_NEEDS]; u32 n; } Needs;
-
-/* the largest number of entries wanted at an address (a table that two animations share is registered once) */
-static void need_add(Needs *ns, u32 addr, u32 entries, int kind)
-{
-    u32 k;
-
-    if (addr == 0)
-        return;
-    for (k = 0; k < ns->n; k++) {
-        if (ns->list[k].addr == addr && ns->list[k].kind == kind) {
-            if (entries > ns->list[k].entries)
-                ns->list[k].entries = entries;
-            return;
-        }
-    }
-    if (ns->n < MAX_NEEDS) {
-        ns->list[ns->n].addr = addr;
-        ns->list[ns->n].entries = entries;
-        ns->list[ns->n].kind = kind;
-        ns->n++;
-    }
-}
-
-enum { NEED_PA, NEED_OA, NEED_FRAMES, NEED_OBJECT, NEED_PALETTE };

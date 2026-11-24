@@ -1,9 +1,8 @@
 /*
  * scene_node_last_sibling — finds the last node of a sibling chain.
  *
- * Returns the last node of a sibling chain, starting at node `arg0`.
- * Follows the sibling link (s16 +24) until it is negative or comes back round
- * to the starting node, so a circular chain also terminates.
+ * Returns the last node of a sibling chain, starting at node `arg0`. Follows the sibling link until it is negative or comes back round to the
+ * starting node, so a circular chain also terminates.
  *
  * ROM: 0x8008E144 (88 bytes)
  */

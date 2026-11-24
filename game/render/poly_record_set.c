@@ -1,15 +1,11 @@
 /*
- * poly_record_set — fills in an 88-byte polygon record.
+ * poly_record_set — fills in a polygon record.
  *
- * Stores `count` (kept if zero), `flags` (kept if zero) and, when `indexed`, the
- * texture index `parameter` with flag 0x400. For a textured record it looks the
- * texture up (the texture lists, parameter >> 10 and & 1023, 36-byte entries) and
- * sets each vertex's s, t to the corners of the texture, honouring the texture's
- * flip flags; vertices 4-7 of the corner table (the mirrored order) are used when
- * the mirror flag is nonzero and the record has flag 0x80. `positions` copies
- * x, y, z from a float triple array, times 16 (flag 0x4000: x and y copied as
- * they are, z untouched), and `color` copies one colour word into every vertex.
- * A record holds up to four 20-byte vertices from +8.
+ * Stores `count` (kept if zero), `flags` (kept if zero) and, when `indexed`, the texture index `parameter` with flag 0x400. For a textured record it
+ * looks the texture up (the texture lists, parameter >> 10 and & 1023) and sets each vertex's s, t to the corners of the texture, honouring the
+ * texture's flip flags; vertices 4-7 of the corner table (the mirrored order) are used when the mirror flag is nonzero and the record has flag
+ * 0x80. `positions` copies x, y, z from a float triple array, times 16 (flag 0x4000: x and y copied as they are, z untouched), and `color` copies
+ * one colour word into every vertex. A record holds up to four vertices.
  *
  * ROM: 0x8008C074 (1232 bytes)
  */
@@ -86,26 +82,4 @@ void poly_record_set(s32 record, s32 count, const Vec3 *positions, u16 parameter
         if (color != NULL)
             vertex->color = *color;
     }
-}
-
-/* the thunk side of the texture list: the 36-byte texture records of a list as native records (the resource loader registers its own in the end state) */
-static void texture_fill(void *host, const u8 *be)
-{
-    NlTexture *t = (NlTexture *)host;
-
-    memcpy(t->name, be, 16);
-    t->width = (u16)((be[16] << 8) | be[17]);
-    t->height = (u16)((be[18] << 8) | be[19]);
-    t->siz = be[20];
-    t->fmt = be[21];
-    t->palette = (s16)((be[22] << 8) | be[23]);
-    t->image = NULL;
-    t->flags = ((u32)be[28] << 24) | ((u32)be[29] << 16) | ((u32)be[30] << 8) | be[31];
-    t->unk_20 = ((u32)be[32] << 24) | ((u32)be[33] << 16) | ((u32)be[34] << 8) | be[35];
-}
-
-static void texture_spill(u8 *be, const void *host)
-{
-    (void)be;
-    (void)host;   /* the function does not change a texture record */
 }

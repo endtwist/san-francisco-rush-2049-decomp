@@ -1,11 +1,9 @@
 /*
  * car_matrix_frame_scale — poses a car's scene node from a matrix, with a y squash.
  *
- * Converts mat to a 3x3 (mat3_copy). If the byte cheat_frame_scale is
- * nonzero, the y components (elements 1, 4, 7) are multiplied by the entry of
- * the table cheat_frame_scale_table for that value. When the car has a scene node
- * (word at car+244 not negative) it sets the node's pose from position vel and
- * the matrix.
+ * Converts mat to a 3x3 (mat3_copy). If cheat_frame_scale is nonzero, the y components (elements 1, 4, 7) are multiplied by the entry of
+ * cheat_frame_scale_table for that value. When the car has a scene node (objnum not negative) it sets the node's pose from position vel and the
+ * matrix.
  *
  * ROM: 0x800E8CB8 (152 bytes)
  *

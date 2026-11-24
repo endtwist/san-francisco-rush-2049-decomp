@@ -1,12 +1,9 @@
 /*
  * scene_mtx_instance — builds a fixed-point Mtx from an instance record's rotation and position.
  *
- * Arguments: view index, the instance record (3x3 float rotation at +0,
- * position at +36), the output Mtx, a w value and an "absolute" flag. The
- * position is taken relative to the view's camera position unless absolute is
- * set. Returns 0 without writing when any component of the position is
- * outside +-2048. Otherwise writes the rotation scaled by 65536, the position
- * scaled by 2^20 and w scaled by 65536 into the Mtx and returns 1.
+ * Arguments: view index, the instance record (a 3x3 float rotation followed by a position), the output Mtx, a w value and an "absolute" flag. The
+ * position is taken relative to the view's camera position unless absolute is set. Returns 0 without writing when any component of the position is
+ * outside +-2048. Otherwise writes the rotation scaled by 65536, the position scaled by 2^20 and w scaled by 65536 into the Mtx and returns 1.
  *
  * ROM: 0x8009D45C (684 bytes)
  */
@@ -14,7 +11,7 @@
 #include "native/gu_types.h"
 #include "native/nat_bounds.h"
 
-/* the first 48 bytes of an instance record: its 3x3 rotation (N64 +0) and its position (+36) */
+/* the head of an instance record: its 3x3 rotation and its position */
 typedef struct SceneInstance {
     f32 m[9];
     f32 pos[3];

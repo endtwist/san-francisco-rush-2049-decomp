@@ -1,14 +1,10 @@
 /*
  * scene_node_free — frees a scene node, optionally with its children and later siblings.
  *
- * Arguments: node index, free-children flag, free-siblings flag. Later
- * siblings (+24) are freed first (recursively, children and siblings
- * included), then the first child chain (+22). The node is then unlinked: if
- * it is some node's first child that node takes over its sibling; otherwise
- * if it is the scene root (0x8015B254) the root moves to its sibling;
- * otherwise the previous sibling's link skips it. Its id is set to 0xFFFF and
- * its links to -1, and when it was the last record the live count at
- * 0x80156990 shrinks past trailing free records.
+ * Arguments: node index, free-children flag, free-siblings flag. Later siblings are freed first (recursively, children and siblings included), then
+ * the first child chain. The node is then unlinked: if it is some node's first child that node takes over its sibling; otherwise if it is the scene
+ * root (scene.root) the root moves to its sibling; otherwise the previous sibling's link skips it. Its id is set to 0xFFFF and its links to -1, and
+ * when it was the last record the live count scene_node_count shrinks past trailing free records.
  *
  * ROM: 0x80090088 (416 bytes)
  */

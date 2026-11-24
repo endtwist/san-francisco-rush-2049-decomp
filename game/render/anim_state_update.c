@@ -9,10 +9,10 @@
  * wheels, and for tire 0 picks the blurred or sharp tire texture. It then builds the rotation, applies a per-car-type scale and sets the scene
  * node pose; translucency toggles node flag bit 31.
  *
+ * The pose, matrix and euler angles are locals that the callees (euler_to_matrix, mat3_scale, scene_node_pose_set) take by pointer. The per-tire
+ * members of the car record (suspension, angular velocity, surface code, tire description) are named per tire in the model, hence the switches.
+ *
  * ROM: 0x8008D93C (1840 bytes)
- * Native: the pose, matrix and euler angles are locals the typed callees (euler_to_matrix, mat3_scale, scene_node_pose_set) take by pointer. The per-tire members
- * of the car record (suspension, angular velocity, surface code, tire description) are named per tire in the model, hence the switches; the byte
- * 0x8015978C is the high byte of bbox_vertices[596].pos16[2] (the model has no member of its own for it).
  *
  * dc-direct: 0x8008B32C=math/mat3_scale.c
  */
@@ -67,7 +67,7 @@ static f32 tire_radius(const CarSpec *spec, s32 tire)
     return d->v[0];
 }
 
-/* the byte at N64 0x8015978C */
+/* a byte the model has no member of its own for: the high byte of bbox_vertices[596].pos16[2] */
 static s8 bbox_vertex_596_high_byte(void)
 {
     return (s8)((u16)bbox_vertices[596].pos16[2] >> 8);

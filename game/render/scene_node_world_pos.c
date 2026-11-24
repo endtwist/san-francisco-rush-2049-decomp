@@ -1,9 +1,8 @@
 /*
  * scene_node_world_pos — sums a scene node's position with its ancestors'.
  *
- * Writes into the vec3 `arg0` the position of scene node `arg1`: the sum of
- * the positions (transform record +36..+44) of the node and of each ancestor,
- * found one at a time with scene_parent_find until it returns -1.
+ * Writes into the vec3 `arg0` the position of scene node `arg1`: the sum of the positions (the position slot of the transform record) of the node
+ * and of each ancestor, found one at a time with scene_parent_find until it returns -1.
  *
  * ROM: 0x800ABBD0 (248 bytes)
  */

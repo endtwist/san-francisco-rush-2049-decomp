@@ -1,12 +1,9 @@
 /*
  * screen_dim_curve_set — sets the screen dimming level through a lookup curve.
  *
- * Sets the screen dimming level through a lookup curve. The curve is a table
- * of (x, y) float pairs at 0x80114750, ended by an x of 32000 or more. The input
- * is interpolated linearly between the two pairs around it (left unchanged if
- * it is at or below the first x) and the result is stored at 0x80114744. A
- * result above zero sets bit 0x10 of the render flags 0x80149B88 and passes the
- * level, as a u16, to 0x8008A644; otherwise the bit is cleared.
+ * The curve is a table of (x, y) float pairs, screen_dim_curve, ended by an x of 32000 or more. The input is interpolated linearly between the two
+ * pairs around it (left unchanged if it is at or below the first x) and the result is stored in text_depth. A result above zero sets bit 0x10 of
+ * the render flags and passes the level, as a u16, to ui_prim_depth_set; otherwise the bit is cleared.
  *
  * ROM: 0x800F6928 (400 bytes)
  */

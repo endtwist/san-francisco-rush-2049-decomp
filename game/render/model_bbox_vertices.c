@@ -1,11 +1,9 @@
 /*
  * model_bbox_vertices — writes a bounding box as eight vertices.
  *
- * Appends the eight corners of the box from `min` to `max` (float triples) to
- * the bounding-box vertex pool starting at its slot counter, each coordinate
- * multiplied by 16 and stored as an s16. ORs ((slot << 3) | 7) into the second
- * flag word of scene node `idx`, advances the slot counter by 8 and raises the
- * high-water mark.
+ * Appends the eight corners of the box from `min` to `max` (float triples) to the bounding-box vertex pool starting at its slot counter, each
+ * coordinate multiplied by 16 and stored as an s16. ORs ((slot << 3) | 7) into the second flag word of scene node `idx`, advances the slot counter
+ * by 8 and raises the high-water mark.
  *
  * ROM: 0x800A7E10 (704 bytes)
  */

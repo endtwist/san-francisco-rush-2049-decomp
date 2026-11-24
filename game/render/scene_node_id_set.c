@@ -1,7 +1,7 @@
 /*
  * scene_node_id_set — sets the id field of a scene node.
  *
- * Stores `value` in the 16-bit id field (+20) of scene node `index`.
+ * Stores `value` in the 16-bit id field of scene node `index`.
  *
  * ROM: 0x80090770 (44 bytes)
  */
