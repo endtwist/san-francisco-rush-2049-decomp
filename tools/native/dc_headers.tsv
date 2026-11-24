@@ -204,3 +204,4 @@ game/frontend/text_glyphs_emit.c	dc-pre: nat_font_attach();   (the font tables a
 game/frontend/text_glyphs_emit.c	dc-pre: dc_text_pages_view();   (the glyph page textures: host directory entries)
 game/objects/track_prop_car_match_update.c	dc-pre: dc_obj_member(&((EffectNode *)dc_arg_struct(NAT_SID_EffectNode, a[0].v.i))->link, NAT_SID_Target);   (the target of the effect node is a heap record the state import leaves as a token)
 game/objects/track_prop_car_match_update.c	dc-pre: dc_obj_member_word(((EffectNode *)dc_arg_struct(NAT_SID_EffectNode, a[0].v.i))->link, offsetof(Target, data), 108, NAT_SID_TargetData);   (the velocity record of the target is a heap record the state import leaves empty)
+game/objects/car_effects_update.c	dc-objects: car_model_slots.data   (the light object of a car is written through a typed pointer by car_light_tex_select, a callee of the slot callbacks; the import leaves the pointer as a token)
