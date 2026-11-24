@@ -197,3 +197,4 @@ game/physics/car_reckon_snapshot.c	dc-direct: 0x8008D6B0=math/mat3_copy.c   (mat
 game/race/branch.c	dc-objects: road_graph.branches, route_pts   (the road table and the route points are read through typed pointers the import leaves as tokens)
 game/cars/car_place_on_path.c	dc-objects: road_graph.branches, route_pts   (the road table and the route points are read through typed pointers the import leaves as tokens)
 game/audio/road_data_load_and_ai_reset.c	dc-answer: 0x800BAAA0   (road_data_load reads the track resource files; its recorded words are applied and it is not run)
+game/cars/car_slots_shuffle_load.c	dc-answer: 0x80097798, 0x800BAF98, 0x800BB02C   (res_request loads the model archives into the heap, heap_free_bytes reads the heap and car_model_slot_init sizes its slot from it: their recorded words and results are used, they are not run)
