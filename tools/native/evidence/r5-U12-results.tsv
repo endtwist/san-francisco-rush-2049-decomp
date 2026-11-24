@@ -1,0 +1,13 @@
+function	cases	skipped	diffcheck	mutation	notes
+audio_frame_callback_clear	329	0	PASS	no mutable executed line	
+code_bits_checksum	8560	1595	PASS	4/4 killed	
+ghost_ref_replace	2042	0	PASS	4/4 killed	
+view_fog_get	732	306	PASS	no mutable executed line	
+res_ensure_active	558	0	PASS	1/1 killed	found path only; the not-found path calls bsp_resource_request (resource load) which no seed can declare
+race_go_start	2552	0	PASS	1/1 killed	
+car_respawn_start	1816	220	FAIL 23	5/5 killed	13 seeds: stunt detector word +0x5C not in the native record (memset(124) in the original clears it); 10 perturbed: declared overlay-reset effect fixed
+dma_list_start	878	0	FAIL 832	1/1 killed	word 0x80153F1C (completion queue, +12 of the list descriptor) is not kept in the native state; 40 of 50 seeds
+unl_any_circuit	3108	0	FAIL 242	0/2 killed	native guard (u32)field>=4 returns 0; the original reads neighbouring rows for field outside 0..3 (1 seed, 232 perturbed); 10 perturbed with num_humans beyond the table
+speed_mode0_wrapper	1235	274	PASS	no mutable executed line	
+controls	4520	101	FAIL 39	11/12 killed (92%)	NaN sign of the torque (native 0x7FFFFFFF / FFC00000 vs original FFFFFFFF / 7FC00000) with NaN inputs; 1 seed
+ForceApart	2974	0	PASS	11/12 killed (92%)	
