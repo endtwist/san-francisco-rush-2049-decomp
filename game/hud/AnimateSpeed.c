@@ -44,7 +44,7 @@ s32 pp_AnimateSpeed(s32 arg0)
 
         if (NAT_AT(game_car, NAT_AT(cars, i).slot).place_locked == 1)
             continue;
-        f0 = (f32)(NAT_AT(game_car, i).branch >> 2) * speed_k;
+        f0 = (f32)(NAT_AT(game_car, i).mph >> 2) * speed_k;
         if (metric != 0)
             f0 = f0 * speed_kph;
         if (f0 < 0.0f)
