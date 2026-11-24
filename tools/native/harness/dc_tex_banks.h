@@ -24,8 +24,10 @@ static inline void dc_texture_banks_prepare(void)
         s32 count = texture_tabs[slot].count;
         NlTexture *host;
 
-        if (texture_tabs[slot].first == NULL || count <= 0 || count > 8192 || nat_obj_n64(texture_tabs[slot].first) != 0)
+        if (texture_tabs[slot].first == NULL || count < 0 || count > 8192 || nat_obj_n64(texture_tabs[slot].first) != 0)
             continue;
+        if (count == 0)     /* a bank whose count word the call did not touch: a pointer into it (first + i) still has the record stride of the directory */
+            count = 256;
         n64 = nat_map_n64(texture_tabs[slot].first);
         host = (NlTexture *)calloc((size_t)count, sizeof *host);
         for (i = 0; i < (u32)count; i++) {
@@ -115,5 +117,37 @@ static inline void dc_text_pages_view(void)
     for (i = 0; i < sizeof text.page_tex / sizeof text.page_tex[0]; i++)
         if (text.page_tex[i] != NULL && text.page_tex[i] != NAT_PTR_NONE && nat_is_token(text.page_tex[i]))
             text.page_tex[i] = dc_texture_entry(nat_map_n64(text.page_tex[i]));
+}
+
+/* model_tabs[bank].ptr names the loader's array of NlModel records (OBHD, 0x58 bytes each) of a slot, a token after the state import. A lookup by name
+ * (res_record_find_by_name) searches those arrays: for every bank with a count the record names and format words are decoded here from the words of the
+ * case (the words the recorded call did not touch are zero) into a host array registered in the address map as an array of 0x58-byte records. */
+#define DC_MODEL_ENTRY_N64 0x58u
+
+static inline void dc_model_banks_prepare(void)
+{
+    unsigned bank, k;
+
+    for (bank = 0; bank < sizeof model_tabs / sizeof model_tabs[0]; bank++) {
+        u32 n64, i;
+        s32 count = model_tabs[bank].count;
+        NlModel *host;
+
+        if (model_tabs[bank].ptr == NULL || count <= 0 || count > 8192 || nat_obj_n64(model_tabs[bank].ptr) != 0)
+            continue;
+        n64 = nat_map_n64(model_tabs[bank].ptr);
+        host = (NlModel *)calloc((size_t)count, sizeof *host);
+        for (i = 0; i < (u32)count; i++) {
+            u32 e = n64 + i * DC_MODEL_ENTRY_N64;
+
+            for (k = 0; k < 12; k++)
+                host[i].name[k] = (char)nt_rd8(e + k);
+            host[i].fmt = nt_rd32(e + 0x0C);
+            host[i].spare = nt_rd16(e + 0x14);
+            host[i].nlevels = (s16)nt_rd16(e + 0x16);
+        }
+        nat_foreign_add(n64, (u32)count * DC_MODEL_ENTRY_N64, host, (u32)count * (u32)sizeof *host, DC_MODEL_ENTRY_N64, (u32)sizeof *host, "dc model bank");
+        model_tabs[bank].ptr = host;
+    }
 }
 #endif

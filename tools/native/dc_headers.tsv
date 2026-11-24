@@ -224,3 +224,16 @@ game/audio/snd_params_set.c	dc-inline: 0x800075E0   (osSendMesg: the post of the
 game/audio/snd_voice_start.c	dc-answer: 0x80020174, 0x8001FEA4, 0x8001FFF4   (sndFXStartEx, snd_fx_volume, snd_fx_panning: the MusyX voice state is not the function's; their recorded words are applied and their recorded results returned, each has its own diffcheck)
 game/audio/sound_frame_update.c	dc-objects: snd_free_list.head, snd_free_list.tail, snd_playing_list.head, snd_playing_list.tail, snd_wait_list.head, snd_wait_list.tail, voice_entity_free_list.head, voice_entity_free_list.tail, voice_entity_active_list.head, voice_entity_active_list.tail   (the ends of the sound node and voice entity lists are heap records the state import leaves as tokens)
 game/audio/sound_emitters_spatialize.c	dc-objects: snd_free_list.head, snd_free_list.tail, snd_playing_list.head, snd_playing_list.tail, snd_wait_list.head, snd_wait_list.tail, voice_entity_free_list.head, voice_entity_free_list.tail, voice_entity_active_list.head, voice_entity_active_list.tail, snd_listener_list.head, snd_listener_list.tail   (the ends of the sound node, voice entity and listener lists are heap records the state import leaves as tokens)
+game/audio/car_model_ids_lookup.c	dc-include: "dc_tex_banks.h"
+game/audio/car_model_ids_lookup.c	dc-pre: dc_model_banks_prepare();   (the model banks name loader arrays the state import leaves as tokens: decoded from the case words, dc_tex_banks.h)
+game/audio/car_model_tables_init.c	dc-include: "dc_tex_banks.h"
+game/audio/car_model_tables_init.c	dc-pre: dc_model_banks_prepare();   (the model banks name loader arrays the state import leaves as tokens: decoded from the case words, dc_tex_banks.h)
+game/audio/car_model_tables_init.c	dc-pre: dc_texture_banks_prepare();   (the texture banks name loader arrays the state import leaves as tokens: decoded from the case words, dc_tex_banks.h)
+game/audio/text_right_align_x.c	dc-include: "native/nat_font.h"
+game/audio/text_right_align_x.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
+game/audio/text_draw_fitted.c	dc-include: "native/nat_font.h"
+game/audio/text_draw_fitted.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
+game/audio/text_font_tables_refresh.c	dc-include: "native/nat_font.h"
+game/audio/text_font_tables_refresh.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
+game/audio/text_font_tables_refresh.c	dc-include: "dc_tex_banks.h"
+game/audio/text_font_tables_refresh.c	dc-pre: dc_texture_banks_prepare();   (the texture banks name loader arrays the state import leaves as tokens: decoded from the case words, dc_tex_banks.h)
