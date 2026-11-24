@@ -152,3 +152,21 @@ game/runtime/shims/gen/guPerspective.c	dc-inline: 0x80009394, 0x800091E0, 0x8000
 game/runtime/shims/gen/guPerspective.c	dc-const: 8002D7F0=3F91DF46,8002D7F4=A2529D39   (gOrthoScale, the double pi / 180)
 game/runtime/shims/gen/update_viewport.c	dc-inline: 0x800071D0, 0x80007C68, 0x80007CA0   (osSetIntMask pair, 80-byte memcpy and osWritebackDCache of the mode build are gone from the native code)
 game/runtime/shims/gen/vsprintf.c	dc-inline: 0x80007C68, 0x80007C40   (memcpy and strlen: the formatting copies and measures directly; the targeted seeds of vsprintf list no call of them)
+game/render/prompt_box_open.c	dc-direct: 0x800DDF28=input/in_any_enable_get.c, 0x800DDEA4=input/in_stick_dpad_get.c, 0x800C9158=race/player_state_set.c, 0x800C84C0=race/player_mode_set.c
+game/ai/mainui_ncols_update.c	dc-direct: 0x800B4200=frontend/text_font_set.c, 0x80097694=memory/res_slot_find.c, 0x800B3D18=audio/text_font_tables_refresh.c, 0x8009638C=memory/res_slot_activate.c
+game/ai/mainui_ncols_update.c	dc-include: "native/nat_font.h"
+game/ai/mainui_ncols_update.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
+game/objects/input_and_ctrl_configs_reset.c	dc-direct: 0x800E7038=input/input_init.c, 0x800C95DC=input/controller_poll.c, 0x800C9590=input/pad_stick_scale.c, 0x800C77C4=save/profile_controls_default.c
+game/objects/input_and_ctrl_configs_reset.c	dc-inline: 0x80007C68   (the memcpy of the profile slots is a C memcpy in the native code)
+game/audio/musyx/sndIsIdle.c	dc-direct: 0x8001467C=audio/musyx/hwIsActive.c, 0x800146AC=audio/musyx/hwGlobalActivity.c
+game/audio/musyx/hw_frame_callback_remove.c	dc-direct: 0x8010FC70=memory/audio_frame_callback_clear.c
+game/frontend/options_menu_leave.c	dc-direct: 0x800B45BC=audio/ui_boxes_release_all.c, 0x800B358C=hud/RemoveBlit.c, 0x800B557C=audio/view_frame_quads_free.c, 0x80090088=render/scene_node_free.c, 0x8009002C=render/scene_node_find_parent.c, 0x8008FFD0=render/scene_node_find_prev.c
+game/objects/snd_cmd_post_music_stop.c	dc-direct: 0x80091B00=audio/snd_cmd_alloc.c
+game/boot/sfx_flag_set_effects_volume.c	dc-direct: 0x800C9210=race/snd_master_volume_queue.c, 0x80091B00=audio/snd_cmd_alloc.c
+game/audio/musyx/hw_voices_free.c	dc-direct: 0x8010FCC0=render/heap_free_locked_tail.c, 0x80095EC0=memory/heap_poison.c
+game/audio/musyx/hw_voices_free.c	dc-pre: extern u32 hw_voice_heap_block;
+game/audio/musyx/hw_voices_free.c	dc-pre: hw_voice_heap_block = 0x80300080u;   (the native-only global of the voice block, hw_voices_alloc.c; block 0 of the seeds)
+game/audio/musyx/inpGetExCtrl.c	dc-direct: 0x80021548=audio/musyx/inpTranslateExCtrl.c
+game/objects/snd_cmd_post_music_stop.c	dc-inline: 0x800075E0   (osSendMesg: the post of the command to the sound queue is nat_snd_cmd_send, a native queue operation, not a registry call)
+game/frontend/options_menu_leave.c	dc-objects: options_menu.blit, blit_pool.blit
+game/audio/musyx/hw_delay_exit.c	dc-direct: 0x8010FCC0=render/heap_free_locked_tail.c, 0x80095EC0=memory/heap_poison.c, 0x80011074=audio/musyx/hw_delay_release.c

@@ -3866,34 +3866,27 @@
   "via": "native-diffcheck"
  },
  "heap_block_resize": {
-  "code_lines": 74,
+  "cases": 6320,
+  "code_lines": 66,
   "equivalent": 0,
-  "executed_lines": 74,
-  "killed": 15,
+  "executed_lines": 66,
+  "killed": 8,
   "log": [
-   "'>= 64' -> '>= 32' line 53: killed",
-   "'==' -> '!=' line 51: killed",
-   "'!=' -> '==' line 91: killed",
-   "'-' -> '+' line 53: killed",
-   "'>=' -> '>' line 53: killed",
-   "'+' -> '-' line 99: killed",
-   "'-' -> '+' line 65: SURVIVED (equivalent in practice: with size == desired the carved header lands on the free neighbour it replaces, same result)",
-   "'<' -> '<=' line 87: killed",
-   "'!=' -> '==' line 100: killed",
-   "'+' -> '-' line 95: killed",
-   "'>=' -> '>' line 65: killed",
-   "'-' -> '+' line 99: killed",
-   "'>= 32' -> '>= 64' line 65: killed",
-   "'+' -> '-' line 87: killed",
-   "'+' -> '-' line 21: killed",
-   "'!=' -> '==' line 51: killed"
+   "' - ' -> ' + ' line 64: killed",
+   "' >= ' -> ' > ' line 43: killed",
+   "' == ' -> ' != ' line 45: killed",
+   "' != ' -> ' == ' line 85: killed",
+   "' + ' -> ' - ' line 89: killed",
+   "' - ' -> ' + ' line 59: killed",
+   "' - ' -> ' + ' line 47: killed",
+   "' + ' -> ' - ' line 39: killed"
   ],
-  "mutants": 16,
-  "sites_executed": 16,
-  "sites_total": 16,
+  "mutants": 8,
+  "sites_executed": 24,
+  "sites_total": 24,
   "src": "game/frontend/heap_block_resize.c",
-  "src_sha": "0ca78ba26d5366c0ebbf8550f5e02f9d3097730b96ee5eaec9c39f43deb89a23",
-  "via": "game/frontend/test/heap_block_resize_test.sh (own randomised test against the old port: the function has no recorded calls in the 22 sessions; 16 sampled mutants, 300 operations x 6 seeds each)"
+  "src_sha": "2d44b21ebb87c8e542222cb150e482c4974794f05851e687c98124e955c773fb",
+  "via": "native-diffcheck"
  },
  "heap_block_size": {
   "cases": 27,
@@ -4415,19 +4408,20 @@
   "via": "native-diffcheck"
  },
  "input_and_ctrl_configs_reset": {
-  "code_lines": 18,
+  "cases": 68,
+  "code_lines": 5,
   "equivalent": 0,
-  "executed_lines": 18,
-  "killed": 2,
+  "executed_lines": 5,
+  "killed": 0,
   "log": [
-   "' * ' -> ' + ' line 25: killed",
-   "' != ' -> ' == ' line 27: killed"
+   "' < ' -> ' <= ' line 22: SURVIVED"
   ],
-  "mutants": 2,
-  "sites_executed": 2,
-  "sites_total": 2,
+  "mutants": 1,
+  "sites_executed": 1,
+  "sites_total": 1,
   "src": "game/objects/input_and_ctrl_configs_reset.c",
-  "src_sha": "2718091bc38678b12ee13e4779dff1cb81ff1ac2b9654e36482045e4747a15a0"
+  "src_sha": "7bc97a09a73acaa502683d0fda1da55bc1ac20cc76d05c163a70f0c5d23a3dcd",
+  "via": "native-diffcheck"
  },
  "interpolate": {
   "cases": 411,
@@ -7036,25 +7030,27 @@
   "via": "native-diffcheck"
  },
  "prompt_box_open": {
-  "code_lines": 68,
+  "cases": 5962,
+  "code_lines": 50,
   "equivalent": 0,
-  "executed_lines": 57,
+  "executed_lines": 50,
   "killed": 7,
   "log": [
-   "' + ' -> ' - ' line 39: killed",
-   "' + ' -> ' - ' line 81: killed",
-   "' == ' -> ' != ' line 21: killed",
-   "' + ' -> ' - ' line 31: killed",
-   "' + ' -> ' - ' line 77: killed",
-   "' + ' -> ' - ' line 51: killed",
-   "' + ' -> ' - ' line 64: killed",
-   "' < ' -> ' <= ' line 37: SURVIVED"
+   "' * ' -> ' + ' line 45: killed",
+   "' < ' -> ' <= ' line 51: killed",
+   "' < ' -> ' <= ' line 34: SURVIVED",
+   "' == ' -> ' != ' line 58: killed",
+   "' < ' -> ' <= ' line 33: killed",
+   "' * ' -> ' + ' line 47: killed",
+   "' == ' -> ' != ' line 63: killed",
+   "' * ' -> ' + ' line 36: killed"
   ],
   "mutants": 8,
-  "sites_executed": 145,
-  "sites_total": 145,
+  "sites_executed": 18,
+  "sites_total": 18,
   "src": "game/render/prompt_box_open.c",
-  "src_sha": "e7a45ec1e7c761f33de861b814ee6342eca07f56641d453e56ab2f8842b044c9"
+  "src_sha": "1db67f67b93f0bfbaa71e8379e0f16262899c4d95b313422bf4924ce9c313fce",
+  "via": "native-diffcheck"
  },
  "prompt_box_toggle_enable": {
   "cases": 823,
@@ -8768,33 +8764,35 @@
   "via": "native-diffcheck"
  },
  "sfx_flag_set_effects_volume": {
-  "cases": 109,
-  "code_lines": 6,
+  "cases": 1430,
+  "code_lines": 5,
   "equivalent": 0,
-  "executed_lines": 6,
+  "executed_lines": 5,
   "killed": 0,
   "log": [],
   "mutants": 0,
   "sites_executed": 0,
   "sites_total": 0,
   "src": "game/boot/sfx_flag_set_effects_volume.c",
-  "src_sha": "1172d4336a7068b4be609a022caf8d6b93b70ff3e01f8e744db70e884b4f487c",
+  "src_sha": "aa20e516aa3723382ccfa28d01eeb7cc7a6d635013c6c3554f664d7d97af7d89",
   "via": "native-diffcheck"
  },
  "sfx_play": {
-  "code_lines": 13,
+  "cases": 3041,
+  "code_lines": 6,
   "equivalent": 0,
-  "executed_lines": 13,
+  "executed_lines": 5,
   "killed": 2,
   "log": [
-   "' == ' -> ' != ' line 20: killed",
+   "' == ' -> ' != ' line 14: killed",
    "' == ' -> ' != ' line 16: killed"
   ],
   "mutants": 2,
   "sites_executed": 2,
   "sites_total": 2,
   "src": "game/audio/sfx_play.c",
-  "src_sha": "5d468f3d5df88a69a33058c33d5aa0abcf928e5dd99c68f6c45e572b24555a2b"
+  "src_sha": "05051687294940f31235e5d0544b6e7a97a7b414f96764e2faab3122b38de7b5",
+  "via": "native-diffcheck"
  },
  "sign_extend_call": {
   "cases": 30,
@@ -8924,20 +8922,19 @@
   "via": "native-diffcheck"
  },
  "snd_cmd_post_music_stop": {
-  "cases": 303,
-  "code_lines": 9,
+  "cases": 291,
+  "code_lines": 8,
   "equivalent": 0,
-  "executed_lines": 9,
-  "killed": 2,
+  "executed_lines": 8,
+  "killed": 1,
   "log": [
-   "' != ' -> ' == ' line 27: killed",
-   "' != ' -> ' == ' line 30: killed"
+   "' != ' -> ' == ' line 22: killed"
   ],
-  "mutants": 2,
-  "sites_executed": 2,
-  "sites_total": 2,
+  "mutants": 1,
+  "sites_executed": 1,
+  "sites_total": 1,
   "src": "game/objects/snd_cmd_post_music_stop.c",
-  "src_sha": "16688b2e972fd8716eeb5a836c03d3e8124cefafbe9470fac48e00bd627fb9e6",
+  "src_sha": "6af14fc26d29e64f69d2d30e14e2a30a9b786db17f9ef39e723731b4a9485791",
   "via": "native-diffcheck"
  },
  "snd_cmd_post_stop_all": {
@@ -10322,16 +10319,18 @@
   "via": "native-diffcheck"
  },
  "text_scale_get": {
-  "code_lines": 5,
+  "cases": 214,
+  "code_lines": 2,
   "equivalent": 0,
-  "executed_lines": 5,
+  "executed_lines": 2,
   "killed": 0,
   "log": [],
   "mutants": 0,
   "sites_executed": 0,
   "sites_total": 0,
   "src": "game/frontend/text_scale_get.c",
-  "src_sha": "54e7ade05c8d40c63568a0d26fb14c961850eb462e60c6c3ed28a86518ffddbd"
+  "src_sha": "5d4c5f2a11da5bfc68e63bfd2c97a2a6f214bb5c8babd7fa049a385e5bd5ebab",
+  "via": "native-diffcheck"
  },
  "text_shadow_set": {
   "cases": 216,
