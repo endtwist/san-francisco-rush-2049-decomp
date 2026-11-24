@@ -1,0 +1,265 @@
+PASS  hw_voice_activate                  0x80011C84  93 cases, 131 duplicate recordings skipped
+PASS  dataInsertSDir                     0x8001605C  2 cases, 85 duplicate recordings skipped
+PASS  hwSetADSR                          0x800148F8  36 cases, 10 duplicate recordings skipped
+PASS  hw_voice_reset                     0x80011C1C  96 cases, 128 duplicate recordings skipped
+PASS  inpSetMidiLastNote                 0x80020F4C  67 cases, 168 duplicate recordings skipped
+FAIL  snd_pool_find_curve                0x80014E90  2 of 2 cases
+    #457 /tmp/native-test-dc-3/cases/battle/80014E90.dcc:0 hash=9d2b91007afdb4bb: TIMEOUT
+    #718 /tmp/native-test-dc-3/cases/pak_ghost/80014E90.dcc:1 hash=bc747f3059de2016: TIMEOUT
+PASS  synthSendKeyOff                    0x8001B8C4  143 cases, 81 duplicate recordings skipped
+PASS  synth_mcmd_add_note                0x80022678  118 cases, 73 duplicate recordings skipped
+PASS  synth_mcmd_random_note             0x80023564  26 cases, 0 duplicate recordings skipped
+PASS  synth_porta_flag_get               0x80021028  14 cases, 209 duplicate recordings skipped
+PASS  voiceFree                          0x8001F6EC  107 cases, 76 duplicate recordings skipped
+PASS  view_frame_quads_free              0x800B557C  10 cases, 45 duplicate recordings skipped
+PASS  scene_node_free                    0x80090088  73 cases, 128 duplicate recordings skipped
+PASS  antispin_gain_get                  0x800D0A34  13 cases, 46 duplicate recordings skipped
+PASS  view_record_pos_to_player_node     0x800B80C8  37 cases, 235 duplicate recordings skipped
+FAIL  lang_res_swap                      0x800A501C  1 of 1 cases
+    #19 /tmp/native-test-dc-3/cases/attract/800A501C.dcc:0 hash=e29dbd7162105507: word 0x800354B8 [outptr] = 801A072B, recorded 801A03A2 (entry 801A072B);word 0x800354D0 [src] = 00036300, recorded 0002F4E0 (entry 00036300);word 0x8019D504 [unk_8019D504] = 8019E060, recorded 00000B60 (entry 8019E060);word 0x8019D508 [(after unk_8019D504+0x4)] = 8019E069, recorded 00000B6A (entry 8019E069);word 0x8019D50C [(after unk_8019D504+0x8)] = 8019E06F, recorded 00000B72 (entry 8019E06F);word 0x8019D510 [(after unk_8019D504+0xC)] = 8019E07A, recorded 00000B77 (entry 8019E07A);
+PASS  pak_port_dirty_refresh             0x800A1BB4  1 cases, 0 duplicate recordings skipped
+PASS  blit_slot_crop_set                 0x80094E00  69 cases, 189 duplicate recordings skipped
+FAIL  scene_node_create_owned            0x800AF5E0  11 of 38 cases
+    #301 /tmp/native-test-dc-3/cases/battle/800AF5E0.dcc:1 hash=8179f1c78acb09a5: crashed (signal 6)
+    #302 /tmp/native-test-dc-3/cases/battle/800AF5E0.dcc:2 hash=ac2420b87c2061b8: crashed (signal 6)
+    #304 /tmp/native-test-dc-3/cases/battle/800AF5E0.dcc:4 hash=ecd0d0d2c4f087d8: crashed (signal 6)
+    #305 /tmp/native-test-dc-3/cases/battle/800AF5E0.dcc:5 hash=953f8594c915b83a: crashed (signal 6)
+    #364 /tmp/native-test-dc-3/cases/obstacle/800AF5E0.dcc:1 hash=f3a714e9e8cc163c: crashed (signal 6)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x009D8028)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x009D8028)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x009D8028)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x009D8028)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x009D8028)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x009D8028)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x009D8028)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x009D8028)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x009D8028)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x009D8028)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x009D8028)
+    ... 6 more failing cases
+FAIL  tree_insert                        0x80098620  45 of 52 cases
+    #256 /tmp/native-test-dc-3/cases/battle/80098620.dcc:8 hash=7c44971cf25452a1: crashed (signal 11)
+    #444 /tmp/native-test-dc-3/cases/battle/80098620.dcc:11 hash=4b962fd318d9ad68: crashed (signal 11)
+    #498 /tmp/native-test-dc-3/cases/obstacle/80098620.dcc:11 hash=d23a111c17192b10: crashed (signal 11)
+    #488 /tmp/native-test-dc-3/cases/pak_ghost/80098620.dcc:9 hash=87e2a016c1fd1e45: crashed (signal 11)
+    #506 /tmp/native-test-dc-3/cases/pak_ghost/80098620.dcc:10 hash=8762d600a916cb89: crashed (signal 11)
+    ... 40 more failing cases
+PASS  crash_wreck_timer                  0x800D138C  10 cases, 194 duplicate recordings skipped
+PASS  track_data_release                 0x800B912C  1 cases, 0 duplicate recordings skipped
+FAIL  vec3_mul_mat3                      0x8009E820  4 of 58 cases
+    #238 /tmp/native-test-dc-3/cases/attract/8009E820.dcc:1 hash=abd72295280bf88d: word 0x8014A498 [(after unk_8014A453+0x45)] = CDCC4CBF, recorded BF4CCCCD (entry 00000000);
+    #239 /tmp/native-test-dc-3/cases/attract/8009E820.dcc:2 hash=83843dc40e15f1c9: word 0x8014A4C8 [(after unk_8014A453+0x75)] = 00006040, recorded 40600000 (entry 00000000);
+    #240 /tmp/native-test-dc-3/cases/attract/8009E820.dcc:3 hash=5d4f897a99f2b6fc: word 0x8014A4D0 [(after unk_8014A453+0x7D)] = 42BFDC40, recorded 40DCBF42 (entry 00000000);word 0x8014A4D8 [(after unk_8014A453+0x85)] = 79072940, recorded 40290779 (entry 00000000);
+    #254 /tmp/native-test-dc-3/cases/attract/8009E820.dcc:7 hash=bfc7083c3ef44fbc: word 0x8014BCE8 [(after unk_8014BBC7+0x121)] = 42BFDC40, recorded 40DCBF42 (entry 00000000);word 0x8014BCF0 [(after unk_8014BBC7+0x129)] = 79072940, recorded 40290779 (entry 00000000);
+PASS  ui_dl_begin                        0x800A4934  46 cases, 224 duplicate recordings skipped
+FAIL  scene_mtx_instance                 0x8009D45C  120 of 125 cases
+    #306 /tmp/native-test-dc-3/cases/attract/8009D45C.dcc:0 hash=33e8d21fac4a18d9: word 0x80058DA8 [unk_80058DA8] = 30E00000, recorded 0000E030 (entry 00000000);word 0x80058DAC [(after unk_80058DA8+0x4)] = 01000000, recorded 00000001 (entry 00000000);word 0x80058D90 [(after unk_80058D74+0x1C)] = 00000100, recorded 00010000 (entry 00000000);word 0x80058D98 [(after unk_80058D74+0x24)] = 01000000, recorded 00000001 (entry 00000000);word 0x80058DA4 [(after unk_80058D9C+0x8)] = 00000100, recorded 00010000 (entry 00000000);
+    #307 /tmp/native-test-dc-3/cases/attract/8009D45C.dcc:1 hash=4e5bd38057cd1326: return 0x00000000, recorded 0x00000001;word 0x80058E28 [(after unk_80058DD4+0x54)] = 00000000, recorded ACC01330 (entry 00000000);word 0x80058E48 [(after unk_80058DD4+0x74)] = 00000000, recorded E2000000 (entry 00000000);word 0x80058E2C [(after unk_80058DD4+0x58)] = 00000000, recorded FCB20001 (entry 00000000);word 0x80058E4C [(after unk_80058DD4+0x78)] = 00000000, recorded 75800000 (entry 00000000);word 0x80058E10 [(after unk_80058DD4+0x3C)] = 00000000, recorded 00010000 (entry 00000000);word 0x80058E18 [(after unk_80058DD4+0x44)] = 00000000, recorded 00000001 (entry 00000000);
+    #308 /tmp/native-test-dc-3/cases/attract/8009D45C.dcc:2 hash=4afdfe3f6e4bf5d1: return 0x00000000, recorded 0x00000001;word 0x80058E68 [(after unk_80058DD4+0x94)] = 00000000, recorded D7C00630 (entry 00000000);word 0x80058E88 [(after unk_80058DD4+0xB4)] = 00000000, recorded E2000000 (entry 00000000);word 0x80058E6C [(after unk_80058DD4+0x98)] = 00000000, recorded 11B20001 (entry 00000000);word 0x80058E8C [unk_80058E8C] = 00000000, recorded 75800000 (entry 00000000);word 0x80058E50 [(after unk_80058DD4+0x7C)] = 00000000, recorded 00010000 (entry 00000000);word 0x80058E58 [(after unk_80058DD4+0x84)] = 00000000, recorded 00000001 (entry 00000000);
+    #309 /tmp/native-test-dc-3/cases/attract/8009D45C.dcc:3 hash=39018716c08eaecf: return 0x00000000, recorded 0x00000001;word 0x80058EE8 [(after unk_80058ED8+0x10)] = 00000000, recorded F6C00530 (entry 00000000);word 0x80058F08 [(after unk_80058EF4+0x14)] = 00000000, recorded E2000000 (entry 00000000);word 0x80058EEC [unk_80058EEC] = 00000000, recorded 0CB20001 (entry 00000000);word 0x80058F0C [(after unk_80058EF4+0x18)] = 00000000, recorded 75800000 (entry 00000000);word 0x80058ED0 [(after unk_80058EC4+0xC)] = 00000000, recorded 00010000 (entry 00000000);word 0x80058ED8 [unk_80058ED8] = 00000000, recorded 00000001 (entry 00000000);
+    #310 /tmp/native-test-dc-3/cases/attract/8009D45C.dcc:4 hash=4fad8e996a97f0c7: return 0x00000000, recorded 0x00000001;word 0x80058FE8 [(after unk_80058FD8+0x10)] = 00000000, recorded F4C00430 (entry 00000000);word 0x80059008 [(after unk_80058FD8+0x30)] = 00000000, recorded E2000000 (entry 00000000);word 0x80058FEC [(after unk_80058FD8+0x14)] = 00000000, recorded F2B20001 (entry 00000000);word 0x8005900C [(after unk_80058FD8+0x34)] = 00000000, recorded 75800000 (entry 00000000);word 0x80058FD0 [(after unk_80058F74+0x5C)] = 00000000, recorded 00010000 (entry 00000000);word 0x80058FD8 [unk_80058FD8] = 00000000, recorded 00000001 (entry 00000000);
+    ... 115 more failing cases
+PASS  view_vec_clear                     0x800F8E90  1 cases, 18 duplicate recordings skipped
+FAIL  lang_update                        0x800A510C  1 of 1 cases
+    #20 /tmp/native-test-dc-3/cases/attract/800A510C.dcc:0 hash=5d663c5845f3f1f2: word 0x800354B8 [outptr] = 801A072B, recorded 801A03A2 (entry 801A072B);word 0x800354D0 [src] = 00036300, recorded 0002F4E0 (entry 00036300);word 0x8019D504 [unk_8019D504] = 0033B560, recorded 8019E060 (entry 8019E060);word 0x8019D508 [(after unk_8019D504+0x4)] = 0033B569, recorded 8019E06A (entry 8019E069);word 0x8019D50C [(after unk_8019D504+0x8)] = 0033B56F, recorded 8019E072 (entry 8019E06F);word 0x8019D510 [(after unk_8019D504+0xC)] = 0033B57A, recorded 8019E077 (entry 8019E07A);
+PASS  results_sort                       0x800F7F3C  5 cases, 10 duplicate recordings skipped
+FAIL  audio_options_anim                 0x800D6914  11 of 11 cases
+    #260 /tmp/native-test-dc-3/cases/menu_audio/800D6914.dcc:0 hash=8b0012be4710bba4: word 0x8012E720 [(after slot_table+0x28)] = 00000000, recorded 80256ECC (entry 00000000);word 0x8012E724 [(after slot_table+0x2C)] = 00000000, recorded 80256ECC (entry 00000000);word 0x8012E728 [(after slot_table+0x30)] = 00000000, recorded 80256ECC (entry 00000000);word 0x8012E72C [(after slot_table+0x34)] = 00000000, recorded 80256ECC (entry 00000000);word 0x8012E830 [(after slot_table+0x138)] = 00000000, recorded 80256ECC (entry 00000000);word 0x8012E834 [(after slot_table+0x13C)] = 00000000, recorded 80256ECC (entry 00000000);
+    #263 /tmp/native-test-dc-3/cases/menu_audio/800D6914.dcc:1 hash=308432bb3bbc74de: word 0x8012E720 [(after slot_table+0x28)] = 00000000, recorded 80256ECC (entry 80256ECC);word 0x8012E724 [(after slot_table+0x2C)] = 00000000, recorded 80256ECC (entry 80256ECC);word 0x8012E728 [(after slot_table+0x30)] = 00000000, recorded 80256ECC (entry 80256ECC);word 0x8012E72C [(after slot_table+0x34)] = 00000000, recorded 80256ECC (entry 80256ECC);word 0x8012E830 [(after slot_table+0x138)] = 00000000, recorded 80256ECC (entry 80256ECC);word 0x8012E834 [(after slot_table+0x13C)] = 00000000, recorded 80256ECC (entry 80256ECC);
+    #266 /tmp/native-test-dc-3/cases/menu_audio/800D6914.dcc:2 hash=8102f4f65e0064aa: word 0x8012E720 [(after slot_table+0x28)] = 00000000, recorded 80256ECC (entry 80256ECC);word 0x8012E724 [(after slot_table+0x2C)] = 00000000, recorded 80256ECC (entry 80256ECC);word 0x8012E728 [(after slot_table+0x30)] = 00000000, recorded 80256ECC (entry 80256ECC);word 0x8012E72C [(after slot_table+0x34)] = 00000000, recorded 80256ECC (entry 80256ECC);word 0x8012E830 [(after slot_table+0x138)] = 00000000, recorded 80256ECC (entry 80256ECC);word 0x8012E834 [(after slot_table+0x13C)] = 00000000, recorded 80256ECC (entry 80256ECC);
+    #270 /tmp/native-test-dc-3/cases/menu_audio/800D6914.dcc:3 hash=56a23153e5eb1a3a: word 0x8012E720 [(after slot_table+0x28)] = 00000000, recorded 80256ECC (entry 80256ECC);word 0x8012E724 [(after slot_table+0x2C)] = 00000000, recorded 80256ECC (entry 80256ECC);word 0x8012E728 [(after slot_table+0x30)] = 00000000, recorded 80256ECC (entry 80256ECC);word 0x8012E72C [(after slot_table+0x34)] = 00000000, recorded 80256ECC (entry 80256ECC);word 0x8012E830 [(after slot_table+0x138)] = 00000000, recorded 80256ECC (entry 80256ECC);word 0x8012E834 [(after slot_table+0x13C)] = 00000000, recorded 80256ECC (entry 80256ECC);
+    #274 /tmp/native-test-dc-3/cases/menu_audio/800D6914.dcc:4 hash=f35229ff26b2b31c: word 0x8012E720 [(after slot_table+0x28)] = 00000000, recorded 80256ECC (entry 80256ECC);word 0x8012E724 [(after slot_table+0x2C)] = 00000000, recorded 80256ECC (entry 80256ECC);word 0x8012E728 [(after slot_table+0x30)] = 00000000, recorded 80256ECC (entry 80256ECC);word 0x8012E72C [(after slot_table+0x34)] = 00000000, recorded 80256ECC (entry 80256ECC);word 0x8012E830 [(after slot_table+0x138)] = 00000000, recorded 80256ECC (entry 80256ECC);word 0x8012E834 [(after slot_table+0x13C)] = 00000000, recorded 80256ECC (entry 80256ECC);
+    ... 6 more failing cases
+FAIL  car_draw_cb                        0x80093B20  117 of 117 cases
+    #274 /tmp/native-test-dc-3/cases/attract/80093B20.dcc:0 hash=ff0042ffb2a72385: call 4: made 0x80092B80, recorded 0x8008AE8C;extra call 0x8008AE8C (recorded 5 calls);stray write 0x8012E714 [(after slot_table+0x1C)]: 00000000 -> 4C000000 (the original never touched it);
+    #277 /tmp/native-test-dc-3/cases/attract/80093B20.dcc:1 hash=3d9a65cb20adabc8: call 2: made 0x8008AE8C, recorded 0x8008B0D8;stray write 0x8012E700 [(after slot_table+0x8)]: 00000000 -> 00000F00 (the original never touched it);stray write 0x8012E73C [(after slot_table+0x44)]: 00000000 -> FCDD7E19 (the original never touched it);stray write 0x8012E740 [(after slot_table+0x48)]: 00000000 -> FF5B3519 (the original never touched it);stray write 0x80152B64 [gCarBodyForce+0x24]: 00000000 -> FFFFFFFF (the original never touched it);
+    #279 /tmp/native-test-dc-3/cases/attract/80093B20.dcc:2 hash=f962743d410787f8: call 2: made 0x8008AE8C, recorded 0x8008B0D8;stray write 0x8012E700 [(after slot_table+0x8)]: 00000000 -> 00000F00 (the original never touched it);stray write 0x8012E73C [(after slot_table+0x44)]: 00000000 -> FCDD7E19 (the original never touched it);stray write 0x8012E740 [(after slot_table+0x48)]: 00000000 -> FF5B3519 (the original never touched it);stray write 0x80152B64 [gCarBodyForce+0x24]: 00000000 -> FFFFFFFF (the original never touched it);
+    #282 /tmp/native-test-dc-3/cases/attract/80093B20.dcc:3 hash=c767a1002e937392: call 2: made 0x8008AE8C, recorded 0x8008B0D8;stray write 0x8012E700 [(after slot_table+0x8)]: 00000000 -> 00000F00 (the original never touched it);stray write 0x8012E73C [(after slot_table+0x44)]: 00000000 -> FCDD7E19 (the original never touched it);stray write 0x8012E740 [(after slot_table+0x48)]: 00000000 -> FF5B3519 (the original never touched it);stray write 0x80152B64 [gCarBodyForce+0x24]: 00000000 -> FFFFFFFF (the original never touched it);
+    #320 /tmp/native-test-dc-3/cases/attract/80093B20.dcc:4 hash=4454614fd2c79c6e: call 2: made 0x8008AE8C, recorded 0x8008B0D8;word 0x801532D4 [gMPCtl+0x194] = FFFFFFFF, recorded 646464FF (entry FFFFFFFF);word 0x80131A80 [gAudioState+0x1A80] = FFFFFFFF, recorded 646464FF (entry FFFFFFFF);word 0x80131AC4 [gAudioState+0x1AC4] = FFFFFFFF, recorded 646464FF (entry FFFFFFFF);word 0x80131B4C [gAudioState+0x1B4C] = FFFFFFFF, recorded 646464FF (entry FFFFFFFF);word 0x80131B90 [gAudioState+0x1B90] = FFFFFFFF, recorded 646464FF (entry FFFFFFFF);word 0x80131BD4 [gAudioState+0x1BD4] = FFFFFFFF, recorded 646464FF (entry FFFFFFFF);stray write 0x8012E700 [(after slot_table+0x8)]: 00000000 -> 00000F00 (the original never touched it);stray write 0x8012E73C [(after slot_table+0x44)]: 00000000 -> FCDD7E19 (the original never touched it);stray write 0x8012E740 [(after slot_table+0x48)]: 00000000 -> FF5B3519 (the original never touched it);stray write 0x80152B64 [gCarBodyForce+0x24]: 00000000 -> 000000FF (the original never touched it);
+    ... 112 more failing cases
+PASS  view_fog_update                    0x800AB18C  2 cases, 155 duplicate recordings skipped
+FAIL  positions                          0x800D0424  124 of 124 cases
+    #244 /tmp/native-test-dc-3/cases/attract/800D0424.dcc:0 hash=071d3fe0bd5302e0: word 0x8014A498 [(after unk_8014A453+0x45)] = 0000FA43, recorded 43FA0000 (entry 43F9999A);word 0x8014A4A0 [(after unk_8014A453+0x4D)] = 07417C45, recorded 457C4107 (entry 457C4107);word 0x8014A4A8 [(after unk_8014A453+0x55)] = 47D19344, recorded 4493D147 (entry 4493D147);word 0x8014A4B0 [(after unk_8014A453+0x5D)] = 6626FA43, recorded 43FA2666 (entry 43F9A000);word 0x8014A4B8 [(after unk_8014A453+0x65)] = 99C37B45, recorded 457BC399 (entry 457BC399);word 0x8014A4C8 [(after unk_8014A453+0x75)] = 66E6FB43, recorded 43FBE666 (entry 43FBC000);
+    #249 /tmp/native-test-dc-3/cases/attract/800D0424.dcc:1 hash=b8b6b16c74dcdcf8: word 0x8014ACA0 [(after unk_8014AB27+0x179)] = 0000FA43, recorded 43FA0000 (entry 43F9999A);word 0x8014ACA8 [(after unk_8014AB27+0x181)] = BB927D45, recorded 457D92BB (entry 457D92BB);word 0x8014ACB0 [(after unk_8014AB27+0x189)] = 07F29144, recorded 4491F207 (entry 4491F207);word 0x8014ACB8 [(after unk_8014AB27+0x191)] = 6626FA43, recorded 43FA2666 (entry 43F9A000);word 0x8014ACC0 [(after unk_8014AB27+0x199)] = 4D157D45, recorded 457D154D (entry 457D154D);word 0x8014ACD0 [(after unk_8014AB27+0x1A9)] = 66E6FB43, recorded 43FBE666 (entry 43FBC000);
+    #253 /tmp/native-test-dc-3/cases/attract/800D0424.dcc:2 hash=65835a0877318cf5: word 0x8014B4A8 [(after unk_8014B32B+0x17D)] = 0000FA43, recorded 43FA0000 (entry 43F9999A);word 0x8014B4B0 [(after unk_8014B32B+0x185)] = FEE17D45, recorded 457DE1FE (entry 457DE1FE);word 0x8014B4B8 [(after unk_8014B32B+0x18D)] = E1479344, recorded 449347E1 (entry 449347E1);word 0x8014B4C0 [(after unk_8014B32B+0x195)] = 6626FA43, recorded 43FA2666 (entry 43F9A000);word 0x8014B4C8 [(after unk_8014B32B+0x19D)] = 44317D45, recorded 457D3144 (entry 457D3144);word 0x8014B4D8 [(after unk_8014B32B+0x1AD)] = 66E6FB43, recorded 43FBE666 (entry 43FBC000);
+    #258 /tmp/native-test-dc-3/cases/attract/800D0424.dcc:3 hash=357baf70576cf582: word 0x8014C4B8 [(after unk_8014C333+0x185)] = 0000FA43, recorded 43FA0000 (entry 43F9999A);word 0x8014C4C0 [(after unk_8014C333+0x18D)] = 838F7E45, recorded 457E8F83 (entry 457E8F83);word 0x8014C4C8 [(after unk_8014C333+0x195)] = 24A39444, recorded 4494A324 (entry 4494A324);word 0x8014C4D0 [(after unk_8014C333+0x19D)] = 6626FA43, recorded 43FA2666 (entry 43F9A000);word 0x8014C4D8 [(after unk_8014C333+0x1A5)] = EAFC7D45, recorded 457DFCEA (entry 457DFCEA);word 0x8014C4E8 [(after unk_8014C333+0x1B5)] = 66E6FB43, recorded 43FBE666 (entry 43FBC000);
+    #289 /tmp/native-test-dc-3/cases/attract/800D0424.dcc:4 hash=2f0d6996edfd95dd: word 0x8014B4A8 [(after unk_8014B32B+0x17D)] = 3500FA43, recorded 43FA0035 (entry 43FA0000);word 0x8014B4B0 [(after unk_8014B32B+0x185)] = CB047E45, recorded 457E04CB (entry 457DE1FE);word 0x8014B4B8 [(after unk_8014B32B+0x18D)] = 37449344, recorded 44934437 (entry 449347E1);word 0x8014B4C0 [(after unk_8014B32B+0x195)] = 3001FA43, recorded 43FA0130 (entry 43FA2666);word 0x8014B4C8 [(after unk_8014B32B+0x19D)] = 12547D45, recorded 457D5412 (entry 457D3144);word 0x8014B4D8 [(after unk_8014B32B+0x1AD)] = 74E6FB43, recorded 43FBE674 (entry 43FBE666);
+    ... 119 more failing cases
+FAIL  car_shadow_quad_update             0x8008D120  117 of 118 cases
+    #272 /tmp/native-test-dc-3/cases/attract/8008D120.dcc:0 hash=7807868e31cbbe99: word 0x8015B27C [(after mtx_cursor+0x1C)] = FFF0FFF0, recorded 03F007F0 (entry 03F007F0);word 0x8015B290 [(after mtx_cursor+0x30)] = FFF0FFF0, recorded 01F007F0 (entry 01F007F0);word 0x8015B2A4 [(after mtx_cursor+0x44)] = FFF0FFF0, recorded 01F003F0 (entry 01F003F0);word 0x8015B2B8 [(after mtx_cursor+0x58)] = FFF0FFF0, recorded 03F003F0 (entry 03F003F0);
+    #276 /tmp/native-test-dc-3/cases/attract/8008D120.dcc:1 hash=fad1e52ab60bdd9b: made 0 of 1 recorded calls;word 0x8015B2C0 [(after mtx_cursor+0x60)] = 0004860F, recorded 0004060F (entry 0004860F);word 0x8015B2C8 [(after mtx_cursor+0x68)] = 41800000, recorded 00000000 (entry 41800000);word 0x8015B2DC [(after mtx_cursor+0x7C)] = C1800000, recorded 00000000 (entry C1800000);word 0x8015B2F0 [(after mtx_cursor+0x90)] = C1800000, recorded 00000000 (entry C1800000);word 0x8015B2F4 [(after mtx_cursor+0x94)] = C1800000, recorded 41800000 (entry C1800000);word 0x8015B304 [(after mtx_cursor+0xA4)] = 41800000, recorded 00000000 (entry 41800000);stray write 0x8015B268 [(after mtx_cursor+0x8)]: 00000000 -> 00008000 (the original never touched it);
+    #278 /tmp/native-test-dc-3/cases/attract/8008D120.dcc:2 hash=ba978688bab26b47: made 0 of 1 recorded calls;word 0x8015B318 [(after mtx_cursor+0xB8)] = 0004860F, recorded 0004060F (entry 0004860F);word 0x8015B320 [(after mtx_cursor+0xC0)] = 41800000, recorded 00000000 (entry 41800000);word 0x8015B334 [(after mtx_cursor+0xD4)] = C1800000, recorded 00000000 (entry C1800000);word 0x8015B348 [unk_8015B348] = C1800000, recorded 00000000 (entry C1800000);word 0x8015B34C [(after unk_8015B348+0x4)] = C1800000, recorded 41800000 (entry C1800000);word 0x8015B35C [(after unk_8015B350+0xC)] = 41800000, recorded 00000000 (entry 41800000);stray write 0x8015B268 [(after mtx_cursor+0x8)]: 00000000 -> 00008000 (the original never touched it);
+    #281 /tmp/native-test-dc-3/cases/attract/8008D120.dcc:3 hash=2f9c278ecede3294: made 0 of 1 recorded calls;word 0x8015B3C8 [(after unk_8015B350+0x78)] = 0004860F, recorded 0004060F (entry 0004860F);word 0x8015B3D0 [(after unk_8015B350+0x80)] = 41800000, recorded 00000000 (entry 41800000);word 0x8015B3E4 [(after unk_8015B350+0x94)] = C1800000, recorded 00000000 (entry C1800000);word 0x8015B3F8 [(after unk_8015B350+0xA8)] = C1800000, recorded 00000000 (entry C1800000);word 0x8015B3FC [(after unk_8015B350+0xAC)] = C1800000, recorded 41800000 (entry C1800000);word 0x8015B40C [(after unk_8015B350+0xBC)] = 41800000, recorded 00000000 (entry 41800000);stray write 0x8015B268 [(after mtx_cursor+0x8)]: 00000000 -> 00008000 (the original never touched it);
+    #319 /tmp/native-test-dc-3/cases/attract/8008D120.dcc:4 hash=03d18d09aa605b5b: made 0 of 1 recorded calls;word 0x8015B320 [(after mtx_cursor+0xC0)] = 00000000, recorded 477E5FE9 (entry 00000000);word 0x8015B324 [(after mtx_cursor+0xC4)] = 41800000, recorded 45FA3D7E (entry 41800000);word 0x8015B328 [(after mtx_cursor+0xC8)] = 00000000, recorded 46925FAE (entry 00000000);word 0x8015B334 [(after mtx_cursor+0xD4)] = 00000000, recorded 477E665B (entry 00000000);word 0x8015B338 [(after mtx_cursor+0xD8)] = 41800000, recorded 45FA3D7E (entry 41800000);word 0x8015B33C [(after mtx_cursor+0xDC)] = 00000000, recorded 4693549F (entry 00000000);stray write 0x8015B268 [(after mtx_cursor+0x8)]: 00000000 -> 00008000 (the original never touched it);
+    ... 112 more failing cases
+FAIL  hud_time_remaining_clock           0x800EEDB0  24 of 28 cases
+    #521 /tmp/native-test-dc-3/cases/obstacle/800EEDB0.dcc:8 hash=b94a102d74dae77f: fault: nat_map_n64: pointer is no native object (0x88F82180);
+    #545 /tmp/native-test-dc-3/cases/obstacle/800EEDB0.dcc:9 hash=754f9a8dd940a419: fault: nat_map_n64: pointer is no native object (0x88F82180);
+    #544 /tmp/native-test-dc-3/cases/pak_ghost/800EEDB0.dcc:8 hash=817b32e5045b7147: fault: nat_map_n64: pointer is no native object (0x88F82180);
+    #560 /tmp/native-test-dc-3/cases/pak_ghost/800EEDB0.dcc:9 hash=e243ef832fbe496a: fault: nat_map_n64: pointer is no native object (0x88F82180);
+    #591 /tmp/native-test-dc-3/cases/pak_ghost/800EEDB0.dcc:10 hash=3770d8d07dfe1305: fault: nat_map_n64: pointer is no native object (0x88F82180);
+    ... 19 more failing cases
+FAIL  video_options_screen_setup         0x800B8820  1 of 1 cases
+    #263 /tmp/native-test-dc-3/cases/menu_video/800B8820.dcc:0 hash=e978e13501254988: word 0x80114638 [unk_80114638] = 00000000, recorded 80256E60 (entry 80256E60);word 0x8015B268 [(after mtx_cursor+0x8)] = 00001611, recorded 00041611 (entry 00001611);word 0x8015B2C0 [(after mtx_cursor+0x60)] = 00001611, recorded 00041611 (entry 00001611);word 0x8015B318 [(after mtx_cursor+0xB8)] = 00001611, recorded 00041611 (entry 00001611);word 0x8015B370 [(after unk_8015B350+0x20)] = 00001611, recorded 00041611 (entry 00001611);word 0x8014625C [(after sound_handles+0x54)] = 00000000, recorded 10080000 (entry 10090100);
+PASS  hud_odometer_anim                  0x80106D94  51 cases, 59 duplicate recordings skipped
+FAIL  options_menu_anim                  0x800DA2C0  11 of 11 cases
+    #258 /tmp/native-test-dc-3/cases/menu_options/800DA2C0.dcc:0 hash=f1103a3b5892a3f4: word 0x8012E720 [(after slot_table+0x28)] = 00000000, recorded 80256EA8 (entry 00000000);word 0x8012E724 [(after slot_table+0x2C)] = 00000000, recorded 80256EA8 (entry 00000000);word 0x8012E728 [(after slot_table+0x30)] = 00000000, recorded 80256EA8 (entry 00000000);word 0x8012E72C [(after slot_table+0x34)] = 00000000, recorded 80256EA8 (entry 00000000);word 0x8012EAD8 [(after slot_table+0x3E0)] = 00000000, recorded 80256EA8 (entry 00000000);word 0x8012EADC [(after slot_table+0x3E4)] = 00000000, recorded 80256EA8 (entry 00000000);
+    #259 /tmp/native-test-dc-3/cases/menu_options/800DA2C0.dcc:1 hash=e7141556eb7db299: word 0x8012E720 [(after slot_table+0x28)] = 00000000, recorded 80256EA8 (entry 80256EA8);word 0x8012E724 [(after slot_table+0x2C)] = 00000000, recorded 80256EA8 (entry 80256EA8);word 0x8012E728 [(after slot_table+0x30)] = 00000000, recorded 80256EA8 (entry 80256EA8);word 0x8012E72C [(after slot_table+0x34)] = 00000000, recorded 80256EA8 (entry 80256EA8);word 0x8012EAD8 [(after slot_table+0x3E0)] = 00000000, recorded 80256EA8 (entry 80256EA8);word 0x8012EADC [(after slot_table+0x3E4)] = 00000000, recorded 80256EA8 (entry 80256EA8);
+    #260 /tmp/native-test-dc-3/cases/menu_options/800DA2C0.dcc:2 hash=8a2c9371edefba84: word 0x8012E720 [(after slot_table+0x28)] = 00000000, recorded 80256EA8 (entry 80256EA8);word 0x8012E724 [(after slot_table+0x2C)] = 00000000, recorded 80256EA8 (entry 80256EA8);word 0x8012E728 [(after slot_table+0x30)] = 00000000, recorded 80256EA8 (entry 80256EA8);word 0x8012E72C [(after slot_table+0x34)] = 00000000, recorded 80256EA8 (entry 80256EA8);word 0x8012EAD8 [(after slot_table+0x3E0)] = 00000000, recorded 80256EA8 (entry 80256EA8);word 0x8012EADC [(after slot_table+0x3E4)] = 00000000, recorded 80256EA8 (entry 80256EA8);
+    #263 /tmp/native-test-dc-3/cases/menu_options/800DA2C0.dcc:3 hash=4b48458b80d1409a: word 0x8012E720 [(after slot_table+0x28)] = 00000000, recorded 80256EA8 (entry 80256EA8);word 0x8012E724 [(after slot_table+0x2C)] = 00000000, recorded 80256EA8 (entry 80256EA8);word 0x8012E728 [(after slot_table+0x30)] = 00000000, recorded 80256EA8 (entry 80256EA8);word 0x8012E72C [(after slot_table+0x34)] = 00000000, recorded 80256EA8 (entry 80256EA8);word 0x8012EAD8 [(after slot_table+0x3E0)] = 00000000, recorded 80256EA8 (entry 80256EA8);word 0x8012EADC [(after slot_table+0x3E4)] = 00000000, recorded 80256EA8 (entry 80256EA8);
+    #264 /tmp/native-test-dc-3/cases/menu_options/800DA2C0.dcc:4 hash=d3b6490a2580899a: word 0x8012E720 [(after slot_table+0x28)] = 00000000, recorded 80256EA8 (entry 80256EA8);word 0x8012E724 [(after slot_table+0x2C)] = 00000000, recorded 80256EA8 (entry 80256EA8);word 0x8012E728 [(after slot_table+0x30)] = 00000000, recorded 80256EA8 (entry 80256EA8);word 0x8012E72C [(after slot_table+0x34)] = 00000000, recorded 80256EA8 (entry 80256EA8);word 0x8012EAD8 [(after slot_table+0x3E0)] = 00000000, recorded 80256EA8 (entry 80256EA8);word 0x8012EADC [(after slot_table+0x3E4)] = 00000000, recorded 80256EA8 (entry 80256EA8);
+    ... 6 more failing cases
+PASS  pad_process                        0x800E7134  31 cases, 261 duplicate recordings skipped
+FAIL  snd_params_set                     0x80091CA4  51 of 78 cases
+    #474 /tmp/native-test-dc-3/cases/pak_hotplug/80091CA4.dcc:0 hash=fbb1037ad3329c17: word 0x801427B0 [gRenderSync+0x8] = 00000000, recorded 00000001 (entry 00000000);word 0x80142BD8 [gTrackBestLap+0x8] = 8002E8E8, recorded 80142DD8 (entry 8002E8E8);
+    #475 /tmp/native-test-dc-3/cases/pak_hotplug/80091CA4.dcc:1 hash=ba64c29b6fe62187: word 0x801427B0 [gRenderSync+0x8] = 00000001, recorded 00000002 (entry 00000001);word 0x80142BDC [gTrackBestLap+0xC] = 8002E8E8, recorded 80142DF0 (entry 8002E8E8);
+    #476 /tmp/native-test-dc-3/cases/pak_hotplug/80091CA4.dcc:2 hash=a28f49866e6a44b0: word 0x801427B0 [gRenderSync+0x8] = 00000002, recorded 00000003 (entry 00000002);word 0x80142BE0 [gTrackBestLap+0x10] = 8002E8E8, recorded 80142E08 (entry 8002E8E8);
+    #477 /tmp/native-test-dc-3/cases/pak_hotplug/80091CA4.dcc:3 hash=583b9ba27ff6743a: word 0x801427B0 [gRenderSync+0x8] = 00000004, recorded 00000005 (entry 00000004);word 0x80142BE8 [gTrackBestLap+0x18] = 8002E8E8, recorded 80142E38 (entry 8002E8E8);
+    #478 /tmp/native-test-dc-3/cases/pak_hotplug/80091CA4.dcc:4 hash=e281c84ec5220077: word 0x801427B0 [gRenderSync+0x8] = 00000008, recorded 00000009 (entry 00000008);word 0x80142BF8 [gPlayerFinishTimes+0x8] = 8002E8E8, recorded 80142E98 (entry 8002E8E8);
+    ... 46 more failing cases
+FAIL  text_center_x                      0x800B71A0  39 of 39 cases
+    #210 /tmp/native-test-dc-3/cases/battle/800B71A0.dcc:0 hash=822bef27c9636162: crashed (signal 6)
+    #211 /tmp/native-test-dc-3/cases/battle/800B71A0.dcc:1 hash=344051cda79d7345: crashed (signal 6)
+    #212 /tmp/native-test-dc-3/cases/battle/800B71A0.dcc:2 hash=0a695a9550afb8cc: crashed (signal 6)
+    #213 /tmp/native-test-dc-3/cases/battle/800B71A0.dcc:3 hash=5c3357962a804724: crashed (signal 6)
+    #217 /tmp/native-test-dc-3/cases/battle/800B71A0.dcc:4 hash=acf84a8ce7b5b66a: crashed (signal 6)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x04C0E6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x04C0E6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x04C0E6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x04C0E6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x04C0E6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x04C0E6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x04C0E6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x04C0E6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x04C0E6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x04C0E6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x04C0E6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x04C0E6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x04C0E6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x04C0E6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x04C0E6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x04C0E6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x04C0E6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x04C0E6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x04C0E6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x04C0E6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x04C0E6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x04C0E6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x04C0E6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x04C0E6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x04C0E6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x04C0E6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x04C0E6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x04C0E6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x04C0E6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x04C0E6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x04C0E6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x04C0E6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x04C0E6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x04C0E6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x04C0E6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x04C0E6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x04C0E6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x04C0E6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x04C0E6C8)
+    ... 34 more failing cases
+FAIL  text_ellipsize_to_width            0x800BE7BC  36 of 36 cases
+    #298 /tmp/native-test-dc-3/cases/battle/800BE7BC.dcc:0 hash=650e1929ca731015: crashed (signal 6)
+    #299 /tmp/native-test-dc-3/cases/battle/800BE7BC.dcc:1 hash=83c45c18a76a5369: crashed (signal 6)
+    #306 /tmp/native-test-dc-3/cases/battle/800BE7BC.dcc:2 hash=7912c22de35e1034: crashed (signal 6)
+    #362 /tmp/native-test-dc-3/cases/obstacle/800BE7BC.dcc:0 hash=773cd140830bdf81: crashed (signal 6)
+    #368 /tmp/native-test-dc-3/cases/obstacle/800BE7BC.dcc:1 hash=286c9d5024a90f3e: crashed (signal 6)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x050DE6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x050DE6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x050DE6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x050DE6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x050DE6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x050DE6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x050DE6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x050DE6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x050DE6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x050DE6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x050DE6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x050DE6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x050DE6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x050DE6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x050DE6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x050DE6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x050DE6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x050DE6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x050DE6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x050DE6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x050DE6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x050DE6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x050DE6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x050DE6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x050DE6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x050DE6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x050DE6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x050DE6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x050DE6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x050DE6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x050DE6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x050DE6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x050DE6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x050DE6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x050DE6C8)
+    gamecore FATAL: pp_fault: nat_map_n64: pointer is no native object (0x050DE6C8)
+    ... 31 more failing cases
+FAIL  sound_frame_update                 0x80098FB8  50 of 54 cases
+    #282 /tmp/native-test-dc-3/cases/battle/80098FB8.dcc:10 hash=ce777987d853ed2b: crashed (signal 11)
+    #473 /tmp/native-test-dc-3/cases/battle/80098FB8.dcc:11 hash=2cc94522b9528e06: crashed (signal 11)
+    #284 /tmp/native-test-dc-3/cases/menu_audio/80098FB8.dcc:10 hash=3b9d52d1b59bbfc1: crashed (signal 11)
+    #277 /tmp/native-test-dc-3/cases/menu_options/80098FB8.dcc:10 hash=f0edc229827911b2: crashed (signal 11)
+    #270 /tmp/native-test-dc-3/cases/menu_video/80098FB8.dcc:10 hash=35b3e160690e9a17: crashed (signal 11)
+    ... 45 more failing cases
+PASS  init_view                          0x800FADE0  9 cases, 10 duplicate recordings skipped
+PASS  anim_object_sound_start_a          0x800BF394  23 cases, 49 duplicate recordings skipped
+PASS  car_spark_update_tire1             0x8008BD9C  97 cases, 68 duplicate recordings skipped
+FAIL  hw_sample_cache_resolve            0x80012730  109 of 109 cases
+    #153 /tmp/native-test-dc-3/cases/attract/80012730.dcc:0 hash=1389d7546d299c99: word 0x8003803C [handle] = 801AD1E0, recorded 801AD1F0 (entry 801AD1E0);word 0x801AD1E4 [(after unk_801AD1D6+0xE)] = 503919B0, recorded B0193950 (entry 00000000);word 0x801AD1E0 [(after unk_801AD1D6+0xA)] = 00010000, recorded 00000100 (entry 00000000);word 0x801AD1E8 [(after unk_801AD1D6+0x12)] = C0421B80, recorded 801B42C0 (entry 00000000);word 0x801A9294 [unk_801A9294] = C0421B80, recorded 801B42C0 (entry 00000000);word 0x801A929C [unk_801A929C] = 50000000, recorded 00500000 (entry 00000000);
+    #155 /tmp/native-test-dc-3/cases/attract/80012730.dcc:1 hash=bf84c859c14c7fd6: word 0x8003803C [handle] = 801AD200, recorded 801AD210 (entry 801AD200);word 0x801AD1FC [(after unk_801AD1D6+0x26)] = B8151AB0, recorded B01A15B8 (entry 00000000);word 0x801AD1F8 [(after unk_801AD1D6+0x22)] = 00010000, recorded 00000100 (entry 00000000);word 0x801AD200 [(after unk_801AD1D6+0x2A)] = C0481B80, recorded 801B48C0 (entry 00000000);word 0x801A92E4 [unk_801A92E4] = C0481B80, recorded 801B48C0 (entry 00000000);word 0x801A92EC [unk_801A92EC] = 50000000, recorded 00500000 (entry 00000000);
+    #157 /tmp/native-test-dc-3/cases/attract/80012730.dcc:2 hash=5eb51d38d7012d6c: word 0x8003803C [handle] = 801AD220, recorded 801AD230 (entry 801AD220);word 0x801AD214 [(after unk_801AD1D6+0x3E)] = 106219B0, recorded B0196210 (entry 00000000);word 0x801AD210 [(after unk_801AD1D6+0x3A)] = 00010000, recorded 00000100 (entry 00000000);word 0x801AD218 [(after unk_801AD1D6+0x42)] = C04E1B80, recorded 801B4EC0 (entry 00000000);word 0x801A9334 [unk_801A9334] = C04E1B80, recorded 801B4EC0 (entry 00000000);word 0x801A933C [unk_801A933C] = 50000000, recorded 00500000 (entry 00000000);
+    #160 /tmp/native-test-dc-3/cases/attract/80012730.dcc:3 hash=5e359dcc0a93d500: word 0x801AB0F4 [unk_801AB0F4] = E8421B80, recorded 801B42E8 (entry 00000000);word 0x801AB0FC [unk_801AB0FC] = 50000000, recorded 00500000 (entry 00000000);
+    #166 /tmp/native-test-dc-3/cases/attract/80012730.dcc:4 hash=cad095d1151bf427: word 0x801ABB04 [unk_801ABB04] = 10431B80, recorded 801B4310 (entry 00000000);word 0x801ABB0C [unk_801ABB0C] = 50000000, recorded 00500000 (entry 00000000);
+    ... 104 more failing cases
+PASS  pak_str_decode                     0x800A1644  2 cases, 0 duplicate recordings skipped
+PASS  race_record_begin                  0x800FDF88  1 cases, 0 duplicate recordings skipped
+FAIL  audio_options_slide_draw           0x800FEE04  11 of 11 cases
+    #261 /tmp/native-test-dc-3/cases/menu_audio/800FEE04.dcc:0 hash=a095c00fb22da287: fault: nat_map_n64: pointer is no native object (0x88742880);
+    #264 /tmp/native-test-dc-3/cases/menu_audio/800FEE04.dcc:1 hash=4ef4c4ec3c08235c: fault: nat_map_n64: pointer is no native object (0x88742880);
+    #267 /tmp/native-test-dc-3/cases/menu_audio/800FEE04.dcc:2 hash=f881d9c252a0e8fe: fault: nat_map_n64: pointer is no native object (0x88742880);
+    #272 /tmp/native-test-dc-3/cases/menu_audio/800FEE04.dcc:3 hash=d18013f8eb13327e: fault: nat_map_n64: pointer is no native object (0x88742880);
+    #275 /tmp/native-test-dc-3/cases/menu_audio/800FEE04.dcc:4 hash=d2b3385b1acfa392: fault: nat_map_n64: pointer is no native object (0x88742880);
+    ... 6 more failing cases
+FAIL  hw_voice_build_sfd                 0x80012D18  10 of 116 cases
+    #154 /tmp/native-test-dc-3/cases/attract/80012D18.dcc:0 hash=25973270bfbaa408: word 0x8003803C [handle] = 801AD1E0, recorded 801AD200 (entry 801AD1E0);word 0x801AD1E4 [(after unk_801AD1D6+0xE)] = 503919B0, recorded B0193950 (entry 00000000);word 0x801AD1E0 [(after unk_801AD1D6+0xA)] = 00010000, recorded 00000100 (entry 00000000);word 0x801AD1E8 [(after unk_801AD1D6+0x12)] = C0421B80, recorded 801B42C0 (entry 00000000);word 0x801AD1F0 [(after unk_801AD1D6+0x1A)] = 503819B0, recorded B0193850 (entry 00000000);word 0x801AD1EC [(after unk_801AD1D6+0x16)] = 00010000, recorded 00000100 (entry 00000000);
+    #156 /tmp/native-test-dc-3/cases/attract/80012D18.dcc:1 hash=ef511f7cb084c78b: word 0x8003803C [handle] = 801AD200, recorded 801AD220 (entry 801AD200);word 0x801AD1FC [(after unk_801AD1D6+0x26)] = B8151AB0, recorded B01A15B8 (entry 00000000);word 0x801AD1F8 [(after unk_801AD1D6+0x22)] = 00010000, recorded 00000100 (entry 00000000);word 0x801AD200 [(after unk_801AD1D6+0x2A)] = C0481B80, recorded 801B48C0 (entry 00000000);word 0x801AD208 [(after unk_801AD1D6+0x32)] = B8141AB0, recorded B01A14B8 (entry 00000000);word 0x801AD204 [(after unk_801AD1D6+0x2E)] = 00010000, recorded 00000100 (entry 00000000);
+    #158 /tmp/native-test-dc-3/cases/attract/80012D18.dcc:2 hash=ccde94ee105ad75a: word 0x8003803C [handle] = 801AD220, recorded 801AD240 (entry 801AD220);word 0x801AD214 [(after unk_801AD1D6+0x3E)] = 106219B0, recorded B0196210 (entry 00000000);word 0x801AD210 [(after unk_801AD1D6+0x3A)] = 00010000, recorded 00000100 (entry 00000000);word 0x801AD218 [(after unk_801AD1D6+0x42)] = C04E1B80, recorded 801B4EC0 (entry 00000000);word 0x801AD220 [(after unk_801AD1D6+0x4A)] = 106119B0, recorded B0196110 (entry 00000000);word 0x801AD21C [(after unk_801AD1D6+0x46)] = 00010000, recorded 00000100 (entry 00000000);
+    #193 /tmp/native-test-dc-3/cases/attract/80012D18.dcc:10 hash=a8752f78b6a843b2: word 0x8003803C [handle] = 801AD1F0, recorded 801AD200 (entry 801AD1F0);word 0x801AD1F0 [(after unk_801AD1D6+0x1A)] = 607E19B0, recorded B0197E60 (entry B0197D60);word 0x801AD1EC [(after unk_801AD1D6+0x16)] = 00010000, recorded 00000100 (entry 00000100);word 0x801AD1F4 [(after unk_801AD1D6+0x1E)] = C0A11B80, recorded 801BA1C0 (entry 801BA0C0);
+    #468 /tmp/native-test-dc-3/cases/attract/80012D18.dcc:15 hash=be6484803b776df5: word 0x8003803C [handle] = 801AD1E0, recorded 801AD1F0 (entry 801AD1E0);word 0x801AD1E4 [(after unk_801AD1D6+0xE)] = 60FD16B0, recorded B016FD60 (entry B016FC60);word 0x801AD1E0 [(after unk_801AD1D6+0xA)] = 00010000, recorded 00000100 (entry 00000100);word 0x801AD1E8 [(after unk_801AD1D6+0x12)] = C03E1E80, recorded 801E3EC0 (entry 801E3DC0);
+    ... 5 more failing cases
+FAIL  road                               0x800CF06C  137 of 137 cases
+    #242 /tmp/native-test-dc-3/cases/attract/800CF06C.dcc:0 hash=ff6b6b0cbc776e61: fault: FPE: float->int conversion out of range / NaN (R4300 Unimplemented Operation; the game thread stops) (0x00000000);
+    #247 /tmp/native-test-dc-3/cases/attract/800CF06C.dcc:1 hash=fafc3807d5b34a12: fault: FPE: float->int conversion out of range / NaN (R4300 Unimplemented Operation; the game thread stops) (0x00000000);
+    #252 /tmp/native-test-dc-3/cases/attract/800CF06C.dcc:2 hash=0915001e0c425ca8: fault: FPE: float->int conversion out of range / NaN (R4300 Unimplemented Operation; the game thread stops) (0x00000000);
+    #257 /tmp/native-test-dc-3/cases/attract/800CF06C.dcc:3 hash=0ed1fa7794cccd80: fault: FPE: float->int conversion out of range / NaN (R4300 Unimplemented Operation; the game thread stops) (0x00000000);
+    #288 /tmp/native-test-dc-3/cases/attract/800CF06C.dcc:4 hash=90492e1d7f452227: fault: FPE: float->int conversion out of range / NaN (R4300 Unimplemented Operation; the game thread stops) (0x00000000);
+    ... 132 more failing cases
+FAIL  tex_anim_init                      0x800BDAA8  9 of 9 cases
+    #233 /tmp/native-test-dc-3/cases/attract/800BDAA8.dcc:0 hash=b5a0f459de682174: crashed (signal 10)
+    #343 /tmp/native-test-dc-3/cases/battle/800BDAA8.dcc:0 hash=83ad12b2c64f3cef: crashed (signal 10)
+    #393 /tmp/native-test-dc-3/cases/obstacle/800BDAA8.dcc:0 hash=e1dc5ab64fd42b2b: crashed (signal 10)
+    #461 /tmp/native-test-dc-3/cases/pak_ghost/800BDAA8.dcc:1 hash=69c340b0b767ea09: crashed (signal 10)
+    #451 /tmp/native-test-dc-3/cases/pak_hotplug/800BDAA8.dcc:1 hash=53e66f5e4b141387: crashed (signal 10)
+    ... 4 more failing cases
+FAIL  audio_options_draw                 0x800FF298  11 of 11 cases
+    #262 /tmp/native-test-dc-3/cases/menu_audio/800FF298.dcc:0 hash=59682e402fde655f: fault: nat_map_n64: pointer is no native object (0x88742880);
+    #265 /tmp/native-test-dc-3/cases/menu_audio/800FF298.dcc:1 hash=f6abd75f95f4c299: fault: nat_map_n64: pointer is no native object (0x88742880);
+    #268 /tmp/native-test-dc-3/cases/menu_audio/800FF298.dcc:2 hash=ba43669f1787a664: fault: nat_map_n64: pointer is no native object (0x88742880);
+    #273 /tmp/native-test-dc-3/cases/menu_audio/800FF298.dcc:3 hash=4360d5e9a8f5729c: fault: nat_map_n64: pointer is no native object (0x88742880);
+    #276 /tmp/native-test-dc-3/cases/menu_audio/800FF298.dcc:4 hash=ff75c87f9d71cc63: fault: nat_map_n64: pointer is no native object (0x88742880);
+    ... 6 more failing cases
+PASS  player_mode_set                    0x800C84C0  4 cases, 85 duplicate recordings skipped
+54 functions, 30 passed
+exit 1

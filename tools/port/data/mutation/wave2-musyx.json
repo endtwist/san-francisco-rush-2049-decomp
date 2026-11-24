@@ -182,27 +182,26 @@
   "via": "native-diffcheck"
  },
  "dataAddSampleReference": {
-  "cases": 382,
-  "cases_left_out": 13,
-  "code_lines": 17,
+  "cases": 15,
+  "code_lines": 15,
   "equivalent": 0,
-  "executed_lines": 17,
+  "executed_lines": 15,
   "killed": 8,
   "log": [
-   "' == ' -> ' != ' line 28: killed",
-   "' + ' -> ' - ' line 32: killed",
-   "' < ' -> ' <= ' line 25: killed",
-   "' != ' -> ' == ' line 26: killed",
-   "' + ' -> ' - ' line 29: killed",
-   "' == ' -> ' != ' line 27: killed",
-   "' + 1)' -> ' + 5)' line 32: killed",
-   "' != ' -> ' == ' line 25: killed"
+   "' + ' -> ' - ' line 28: killed",
+   "' < ' -> ' <= ' line 22: killed",
+   "' == ' -> ' != ' line 25: killed",
+   "' + ' -> ' - ' line 26: killed",
+   "' != ' -> ' == ' line 23: killed",
+   "' == ' -> ' != ' line 24: killed",
+   "' + 1)' -> ' + 5)' line 28: killed",
+   "' != ' -> ' == ' line 22: killed"
   ],
   "mutants": 8,
-  "sites_executed": 9,
-  "sites_total": 9,
+  "sites_executed": 8,
+  "sites_total": 8,
   "src": "game/audio/musyx/dataAddSampleReference.c",
-  "src_sha": "ab83c3b099439f3e7fbf05a85479996934c993cfa929a98f886c108db304a7b0",
+  "src_sha": "46445c0abbba5997237da9ad8d237e57b10875fc6a9c9bbb57187f5615ef2f5e",
   "via": "native-diffcheck"
  },
  "dataGetCurve": {
@@ -1436,21 +1435,21 @@
   "src_sha": "5e79f366caed8d134f45720ae1107b1f54bd99c049e2148bd05f4f32624e4ace"
  },
  "hw_frame_begin": {
-  "cases": 424,
-  "code_lines": 14,
+  "cases": 167,
+  "code_lines": 13,
   "equivalent": 0,
-  "executed_lines": 14,
+  "executed_lines": 13,
   "killed": 3,
   "log": [
-   "' == ' -> ' != ' line 27: killed",
-   "' + ' -> ' - ' line 31: killed",
-   "' == ' -> ' != ' line 26: killed"
+   "' + ' -> ' - ' line 29: killed",
+   "' == ' -> ' != ' line 25: killed",
+   "' == ' -> ' != ' line 24: killed"
   ],
   "mutants": 3,
   "sites_executed": 3,
   "sites_total": 3,
   "src": "game/audio/musyx/hw_frame_begin.c",
-  "src_sha": "59d4315c2794780e1909587d96b30cfd8866453c8998d6430e189de9c6727caf",
+  "src_sha": "c4ad967b2cc4858815cc8279d4fddba31bebda68fcd3ea6314ae765dd4282c9d",
   "via": "native-diffcheck"
  },
  "hw_frame_callback_install": {
@@ -2057,17 +2056,17 @@
   "via": "native-diffcheck"
  },
  "inpGetPedal": {
-  "cases": 86,
-  "code_lines": 3,
+  "cases": 77,
+  "code_lines": 2,
   "equivalent": 0,
-  "executed_lines": 3,
+  "executed_lines": 2,
   "killed": 0,
   "log": [],
   "mutants": 0,
   "sites_executed": 0,
   "sites_total": 0,
   "src": "game/audio/musyx/inpGetPedal.c",
-  "src_sha": "5ca9aac790ed45618ec70d3869854b00adf507e2c71094e3b3185d74fd199adc",
+  "src_sha": "f7edba81a81db9cf253a40f7bd4ba7631d13e73911a3f67ff2ab4d57208eaf66",
   "via": "native-diffcheck"
  },
  "inpGetPitchBend": {
@@ -3699,18 +3698,20 @@
   "via": "native-diffcheck"
  },
  "sndPitchUpOne": {
-  "code_lines": 5,
+  "cases": 118,
+  "code_lines": 2,
   "equivalent": 0,
-  "executed_lines": 5,
+  "executed_lines": 2,
   "killed": 1,
   "log": [
-   "' * ' -> ' + ' line 16: killed"
+   "' * ' -> ' + ' line 12: killed"
   ],
   "mutants": 1,
   "sites_executed": 1,
   "sites_total": 1,
   "src": "game/audio/musyx/sndPitchUpOne.c",
-  "src_sha": "d88b3fcf0652b217e61e57267ba5c86d0f32d8e11c75f57c3e2a5506990ff75a"
+  "src_sha": "941f680cdf2242f65517f83141b74de847f4cebc40f122b3ff6a98be2dca9d42",
+  "via": "native-diffcheck"
  },
  "sndPopGroup": {
   "cases": 25,
@@ -4050,19 +4051,19 @@
   "via": "native-diffcheck"
  },
  "snd_group_insert_keymaps": {
-  "cases": 29,
-  "code_lines": 11,
+  "cases": 14,
+  "code_lines": 10,
   "equivalent": 0,
-  "executed_lines": 5,
+  "executed_lines": 4,
   "killed": 1,
   "log": [
-   "' != ' -> ' == ' line 21: killed"
+   "' != ' -> ' == ' line 18: killed"
   ],
   "mutants": 1,
   "sites_executed": 1,
   "sites_total": 4,
   "src": "game/audio/musyx/snd_group_insert_keymaps.c",
-  "src_sha": "57e15e4f73fe87ac9b345996dde3a0bcee06d374e65c12692a71277f8a33b421",
+  "src_sha": "649b840ff08f291478bc61a9e3b647c954e79b476fb9f963aa8d7029c0ae57d0",
   "via": "native-diffcheck"
  },
  "snd_group_insert_layers": {
