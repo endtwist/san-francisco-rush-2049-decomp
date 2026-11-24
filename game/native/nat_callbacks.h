@@ -10,6 +10,7 @@ s32 fe_td_venue_box_cb(Blit * a0);
 s32 fe_td_arrow_cb(Blit * a0);
 s32 fe_td_text_cb(Blit * a0);
 s32 pp_fe_records_page_cb(Blit * a0);
+s32 pp_results_laptimes_draw_cb(Blit * a0);
 s32 pp_hud_time_remaining_clock_cb(Blit * a0);
 s32 pp_AnimateShifter_cb(Blit * a0);
 s32 pp_AnimateSpeed_cb(Blit * a0);
