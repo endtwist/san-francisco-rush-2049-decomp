@@ -103,19 +103,19 @@
   "via": "native-diffcheck"
  },
  "battle_hud_attach": {
-  "cases": 649,
+  "cases": 4,
   "code_lines": 15,
   "equivalent": 0,
-  "executed_lines": 15,
-  "killed": 1,
+  "executed_lines": 14,
+  "killed": 0,
   "log": [
-   "' >= ' -> ' > ' line 28: killed"
+   "' >= ' -> ' > ' line 25: SURVIVED"
   ],
   "mutants": 1,
   "sites_executed": 1,
   "sites_total": 1,
   "src": "game/battle/battle_hud_attach.c",
-  "src_sha": "41d7aafcc3b9b97f26d1bdc0c4808143af814af122c213e530d0f43bf6b86808",
+  "src_sha": "5cb618cc8d371cbf63c32f7d7e1952cf95db2861cc8fe0b302af25e5e1ef3a73",
   "via": "native-diffcheck"
  },
  "battle_player_reset": {
@@ -837,6 +837,22 @@
   "sites_total": 20,
   "src": "game/race/trk_edge_near.c",
   "src_sha": "f6ac51e53c2102406cc842991e9bc7cf7e7f71ff8e98d8d462e0647831905ac9",
+  "via": "native-diffcheck"
+ },
+ "trk_scenery_cull": {
+  "cases": 351,
+  "code_lines": 38,
+  "equivalent": 0,
+  "executed_lines": 10,
+  "killed": 1,
+  "log": [
+   "' == ' -> ' != ' line 84: killed"
+  ],
+  "mutants": 1,
+  "sites_executed": 1,
+  "sites_total": 14,
+  "src": "game/track/trk_scenery_cull.c",
+  "src_sha": "04c86b6f2e5605d036ee0041d418a2e05f7af205d273c0f49cc8a9c93657fd65",
   "via": "native-diffcheck"
  },
  "viewport_setup": {

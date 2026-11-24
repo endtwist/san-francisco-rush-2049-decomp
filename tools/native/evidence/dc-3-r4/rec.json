@@ -1,0 +1,542 @@
+[
+ {
+  "fn": "hw_voice_activate",
+  "addr": 2147556484,
+  "rc": 0,
+  "status": "PASS",
+  "cases": 93,
+  "passed": 93,
+  "failed": 0,
+  "dup": 131
+ },
+ {
+  "fn": "dataInsertSDir",
+  "addr": 2147573852,
+  "rc": 0,
+  "status": "PASS",
+  "cases": 2,
+  "passed": 2,
+  "failed": 0,
+  "dup": 85
+ },
+ {
+  "fn": "hwSetADSR",
+  "addr": 2147567864,
+  "rc": 0,
+  "status": "PASS",
+  "cases": 36,
+  "passed": 36,
+  "failed": 0,
+  "dup": 10
+ },
+ {
+  "fn": "hw_voice_reset",
+  "addr": 2147556380,
+  "rc": 0,
+  "status": "PASS",
+  "cases": 96,
+  "passed": 96,
+  "failed": 0,
+  "dup": 128
+ },
+ {
+  "fn": "inpSetMidiLastNote",
+  "addr": 2147618636,
+  "rc": 0,
+  "status": "PASS",
+  "cases": 67,
+  "passed": 67,
+  "failed": 0,
+  "dup": 168
+ },
+ {
+  "fn": "snd_pool_find_curve",
+  "addr": 2147569296,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 2,
+  "passed": 0,
+  "failed": 2,
+  "dup": 14
+ },
+ {
+  "fn": "synthSendKeyOff",
+  "addr": 2147596484,
+  "rc": 0,
+  "status": "PASS",
+  "cases": 143,
+  "passed": 143,
+  "failed": 0,
+  "dup": 81
+ },
+ {
+  "fn": "synth_mcmd_add_note",
+  "addr": 2147624568,
+  "rc": 0,
+  "status": "PASS",
+  "cases": 118,
+  "passed": 118,
+  "failed": 0,
+  "dup": 73
+ },
+ {
+  "fn": "synth_mcmd_random_note",
+  "addr": 2147628388,
+  "rc": 0,
+  "status": "PASS",
+  "cases": 26,
+  "passed": 26,
+  "failed": 0,
+  "dup": 0
+ },
+ {
+  "fn": "synth_porta_flag_get",
+  "addr": 2147618856,
+  "rc": 0,
+  "status": "PASS",
+  "cases": 14,
+  "passed": 14,
+  "failed": 0,
+  "dup": 209
+ },
+ {
+  "fn": "voiceFree",
+  "addr": 2147612396,
+  "rc": 0,
+  "status": "PASS",
+  "cases": 107,
+  "passed": 107,
+  "failed": 0,
+  "dup": 76
+ },
+ {
+  "fn": "view_frame_quads_free",
+  "addr": 2148226428,
+  "rc": 0,
+  "status": "PASS",
+  "cases": 10,
+  "passed": 10,
+  "failed": 0,
+  "dup": 45
+ },
+ {
+  "fn": "scene_node_free",
+  "addr": 2148073608,
+  "rc": 0,
+  "status": "PASS",
+  "cases": 73,
+  "passed": 73,
+  "failed": 0,
+  "dup": 128
+ },
+ {
+  "fn": "antispin_gain_get",
+  "addr": 2148338228,
+  "rc": 0,
+  "status": "PASS",
+  "cases": 13,
+  "passed": 13,
+  "failed": 0,
+  "dup": 46
+ },
+ {
+  "fn": "view_record_pos_to_player_node",
+  "addr": 2148237512,
+  "rc": 0,
+  "status": "PASS",
+  "cases": 37,
+  "passed": 37,
+  "failed": 0,
+  "dup": 235
+ },
+ {
+  "fn": "lang_res_swap",
+  "addr": 2148159516,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 1,
+  "passed": 0,
+  "failed": 1,
+  "dup": 21
+ },
+ {
+  "fn": "pak_port_dirty_refresh",
+  "addr": 2148146100,
+  "rc": 0,
+  "status": "PASS",
+  "cases": 1,
+  "passed": 1,
+  "failed": 0,
+  "dup": 0
+ },
+ {
+  "fn": "blit_slot_crop_set",
+  "addr": 2148093440,
+  "rc": 0,
+  "status": "PASS",
+  "cases": 69,
+  "passed": 69,
+  "failed": 0,
+  "dup": 189
+ },
+ {
+  "fn": "scene_node_create_owned",
+  "addr": 2148201952,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 38,
+  "passed": 27,
+  "failed": 11,
+  "dup": 78
+ },
+ {
+  "fn": "tree_insert",
+  "addr": 2148107808,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 52,
+  "passed": 7,
+  "failed": 45,
+  "dup": 201
+ },
+ {
+  "fn": "crash_wreck_timer",
+  "addr": 2148340620,
+  "rc": 0,
+  "status": "PASS",
+  "cases": 10,
+  "passed": 10,
+  "failed": 0,
+  "dup": 194
+ },
+ {
+  "fn": "track_data_release",
+  "addr": 2148241708,
+  "rc": 0,
+  "status": "PASS",
+  "cases": 1,
+  "passed": 1,
+  "failed": 0,
+  "dup": 0
+ },
+ {
+  "fn": "vec3_mul_mat3",
+  "addr": 2148132896,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 58,
+  "passed": 54,
+  "failed": 4,
+  "dup": 269
+ },
+ {
+  "fn": "ui_dl_begin",
+  "addr": 2148157748,
+  "rc": 0,
+  "status": "PASS",
+  "cases": 46,
+  "passed": 46,
+  "failed": 0,
+  "dup": 224
+ },
+ {
+  "fn": "scene_mtx_instance",
+  "addr": 2148127836,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 125,
+  "passed": 5,
+  "failed": 120,
+  "dup": 185
+ },
+ {
+  "fn": "view_vec_clear",
+  "addr": 2148503184,
+  "rc": 0,
+  "status": "PASS",
+  "cases": 1,
+  "passed": 1,
+  "failed": 0,
+  "dup": 18
+ },
+ {
+  "fn": "lang_update",
+  "addr": 2148159756,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 1,
+  "passed": 0,
+  "failed": 1,
+  "dup": 21
+ },
+ {
+  "fn": "results_sort",
+  "addr": 2148499260,
+  "rc": 0,
+  "status": "PASS",
+  "cases": 5,
+  "passed": 5,
+  "failed": 0,
+  "dup": 10
+ },
+ {
+  "fn": "audio_options_anim",
+  "addr": 2148362516,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 11,
+  "passed": 0,
+  "failed": 11,
+  "dup": 0
+ },
+ {
+  "fn": "car_draw_cb",
+  "addr": 2148088608,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 117,
+  "passed": 0,
+  "failed": 117,
+  "dup": 79
+ },
+ {
+  "fn": "view_fog_update",
+  "addr": 2148184460,
+  "rc": 0,
+  "status": "PASS",
+  "cases": 2,
+  "passed": 2,
+  "failed": 0,
+  "dup": 155
+ },
+ {
+  "fn": "positions",
+  "addr": 2148336676,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 124,
+  "passed": 0,
+  "failed": 124,
+  "dup": 80
+ },
+ {
+  "fn": "car_shadow_quad_update",
+  "addr": 2148061472,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 118,
+  "passed": 1,
+  "failed": 117,
+  "dup": 78
+ },
+ {
+  "fn": "hud_time_remaining_clock",
+  "addr": 2148462000,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 28,
+  "passed": 4,
+  "failed": 24,
+  "dup": 99
+ },
+ {
+  "fn": "video_options_screen_setup",
+  "addr": 2148239392,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 1,
+  "passed": 0,
+  "failed": 1,
+  "dup": 0
+ },
+ {
+  "fn": "hud_odometer_anim",
+  "addr": 2148560276,
+  "rc": 0,
+  "status": "PASS",
+  "cases": 51,
+  "passed": 51,
+  "failed": 0,
+  "dup": 59
+ },
+ {
+  "fn": "options_menu_anim",
+  "addr": 2148377280,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 11,
+  "passed": 0,
+  "failed": 11,
+  "dup": 0
+ },
+ {
+  "fn": "pad_process",
+  "addr": 2148430132,
+  "rc": 0,
+  "status": "PASS",
+  "cases": 31,
+  "passed": 31,
+  "failed": 0,
+  "dup": 261
+ },
+ {
+  "fn": "snd_params_set",
+  "addr": 2148080804,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 78,
+  "passed": 27,
+  "failed": 51,
+  "dup": 28
+ },
+ {
+  "fn": "text_center_x",
+  "addr": 2148233632,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 39,
+  "passed": 0,
+  "failed": 39,
+  "dup": 188
+ },
+ {
+  "fn": "text_ellipsize_to_width",
+  "addr": 2148263868,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 36,
+  "passed": 0,
+  "failed": 36,
+  "dup": 96
+ },
+ {
+  "fn": "sound_frame_update",
+  "addr": 2148110264,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 54,
+  "passed": 4,
+  "failed": 50,
+  "dup": 238
+ },
+ {
+  "fn": "init_view",
+  "addr": 2148511200,
+  "rc": 0,
+  "status": "PASS",
+  "cases": 9,
+  "passed": 9,
+  "failed": 0,
+  "dup": 10
+ },
+ {
+  "fn": "anim_object_sound_start_a",
+  "addr": 2148266900,
+  "rc": 0,
+  "status": "PASS",
+  "cases": 23,
+  "passed": 23,
+  "failed": 0,
+  "dup": 49
+ },
+ {
+  "fn": "car_spark_update_tire1",
+  "addr": 2148056476,
+  "rc": 0,
+  "status": "PASS",
+  "cases": 97,
+  "passed": 97,
+  "failed": 0,
+  "dup": 68
+ },
+ {
+  "fn": "hw_sample_cache_resolve",
+  "addr": 2147559216,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 109,
+  "passed": 0,
+  "failed": 109,
+  "dup": 208
+ },
+ {
+  "fn": "pak_str_decode",
+  "addr": 2148144708,
+  "rc": 0,
+  "status": "PASS",
+  "cases": 2,
+  "passed": 2,
+  "failed": 0,
+  "dup": 0
+ },
+ {
+  "fn": "race_record_begin",
+  "addr": 2148523912,
+  "rc": 0,
+  "status": "PASS",
+  "cases": 1,
+  "passed": 1,
+  "failed": 0,
+  "dup": 0
+ },
+ {
+  "fn": "audio_options_slide_draw",
+  "addr": 2148527620,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 11,
+  "passed": 0,
+  "failed": 11,
+  "dup": 0
+ },
+ {
+  "fn": "hw_voice_build_sfd",
+  "addr": 2147560728,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 116,
+  "passed": 106,
+  "failed": 10,
+  "dup": 201
+ },
+ {
+  "fn": "road",
+  "addr": 2148331628,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 137,
+  "passed": 0,
+  "failed": 137,
+  "dup": 67
+ },
+ {
+  "fn": "tex_anim_init",
+  "addr": 2148260520,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 9,
+  "passed": 0,
+  "failed": 9,
+  "dup": 10
+ },
+ {
+  "fn": "audio_options_draw",
+  "addr": 2148528792,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 11,
+  "passed": 0,
+  "failed": 11,
+  "dup": 0
+ },
+ {
+  "fn": "player_mode_set",
+  "addr": 2148304064,
+  "rc": 0,
+  "status": "PASS",
+  "cases": 4,
+  "passed": 4,
+  "failed": 0,
+  "dup": 85
+ }
+]

@@ -1,0 +1,1050 @@
+[
+ {
+  "fn": "hw_voice_activate",
+  "addr": 2147556484,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 144,
+  "passed": 96,
+  "failed": 48,
+  "dup": 131
+ },
+ {
+  "fn": "rand",
+  "addr": 2148053684,
+  "rc": 0,
+  "status": "PASS",
+  "cases": 411,
+  "passed": 411,
+  "failed": 0,
+  "dup": 138
+ },
+ {
+  "fn": "dataAddSampleReference",
+  "addr": 2147574444,
+  "rc": 0,
+  "status": "PASS",
+  "cases": 15,
+  "passed": 15,
+  "failed": 0,
+  "dup": 187
+ },
+ {
+  "fn": "dataInsertSDir",
+  "addr": 2147573852,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 17,
+  "passed": 16,
+  "failed": 1,
+  "dup": 85
+ },
+ {
+  "fn": "hwSetADSR",
+  "addr": 2147567864,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 154,
+  "passed": 126,
+  "failed": 28,
+  "dup": 176
+ },
+ {
+  "fn": "hw_voice_reset",
+  "addr": 2147556380,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 314,
+  "passed": 308,
+  "failed": 6,
+  "dup": 678
+ },
+ {
+  "fn": "inpSetMidiLastNote",
+  "addr": 2147618636,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 477,
+  "passed": 440,
+  "failed": 37,
+  "dup": 294
+ },
+ {
+  "fn": "seq_channel_ctrl130_set",
+  "addr": 2147579884,
+  "status": "NOCASES",
+  "msg": "no recorded calls in /tmp/native-test-dc-3/cases (tools/native/record_calls.py)"
+ },
+ {
+  "fn": "sndInit",
+  "addr": 2147551296,
+  "status": "NOCASES",
+  "msg": "no recorded calls in /tmp/native-test-dc-3/cases (tools/native/record_calls.py)"
+ },
+ {
+  "fn": "snd_group_insert_keymaps",
+  "addr": 2147569644,
+  "rc": 0,
+  "status": "PASS",
+  "cases": 14,
+  "passed": 14,
+  "failed": 0,
+  "dup": 85
+ },
+ {
+  "fn": "snd_pool_find_curve",
+  "addr": 2147569296,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 2,
+  "passed": 0,
+  "failed": 2,
+  "dup": 14
+ },
+ {
+  "fn": "synthSendKeyOff",
+  "addr": 2147596484,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 155,
+  "passed": 152,
+  "failed": 3,
+  "dup": 81
+ },
+ {
+  "fn": "synth_mcmd_add_note",
+  "addr": 2147624568,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 351,
+  "passed": 224,
+  "failed": 127,
+  "dup": 78
+ },
+ {
+  "fn": "synth_mcmd_random_note",
+  "addr": 2147628388,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 95,
+  "passed": 26,
+  "failed": 69,
+  "dup": 0
+ },
+ {
+  "fn": "synth_porta_flag_get",
+  "addr": 2147618856,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 50,
+  "passed": 47,
+  "failed": 3,
+  "dup": 285
+ },
+ {
+  "fn": "voiceFree",
+  "addr": 2147612396,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 699,
+  "passed": 346,
+  "failed": 353,
+  "dup": 80
+ },
+ {
+  "fn": "voice_free_list_init",
+  "addr": 2147612652,
+  "status": "NOCASES",
+  "msg": "no recorded calls in /tmp/native-test-dc-3/cases (tools/native/record_calls.py)"
+ },
+ {
+  "fn": "view_frame_quads_free",
+  "addr": 2148226428,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 47,
+  "passed": 10,
+  "failed": 37,
+  "dup": 45
+ },
+ {
+  "fn": "display_list_traverse",
+  "addr": 2148099048,
+  "status": "NOCASES",
+  "msg": "no recorded calls in /tmp/native-test-dc-3/cases (tools/native/record_calls.py)"
+ },
+ {
+  "fn": "prompt_box_open",
+  "addr": 2148392876,
+  "status": "NOCASES",
+  "msg": "no recorded calls in /tmp/native-test-dc-3/cases (tools/native/record_calls.py)"
+ },
+ {
+  "fn": "scene_node_free",
+  "addr": 2148073608,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 215,
+  "passed": 213,
+  "failed": 2,
+  "dup": 132
+ },
+ {
+  "fn": "scene_parent_find",
+  "addr": 2148170744,
+  "rc": 0,
+  "status": "PASS",
+  "cases": 213,
+  "passed": 213,
+  "failed": 0,
+  "dup": 73
+ },
+ {
+  "fn": "race_slot_configs_assign",
+  "addr": 2148511596,
+  "rc": 0,
+  "status": "PASS",
+  "cases": 81,
+  "passed": 81,
+  "failed": 0,
+  "dup": 4
+ },
+ {
+  "fn": "antispin_gain_get",
+  "addr": 2148338228,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 117,
+  "passed": 86,
+  "failed": 31,
+  "dup": 46
+ },
+ {
+  "fn": "steer_constants",
+  "addr": 2148337812,
+  "rc": 0,
+  "status": "PASS",
+  "cases": 117,
+  "passed": 117,
+  "failed": 0,
+  "dup": 46
+ },
+ {
+  "fn": "visual_part_show_set",
+  "addr": 2148063448,
+  "rc": 0,
+  "status": "PASS",
+  "cases": 213,
+  "passed": 213,
+  "failed": 0,
+  "dup": 190
+ },
+ {
+  "fn": "view_record_pos_to_player_node",
+  "addr": 2148237512,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 80,
+  "passed": 64,
+  "failed": 16,
+  "dup": 480
+ },
+ {
+  "fn": "track_point_list_advance",
+  "addr": 2148242052,
+  "rc": 0,
+  "status": "PASS",
+  "cases": 11,
+  "passed": 11,
+  "failed": 0,
+  "dup": 12
+ },
+ {
+  "fn": "prompt_box_mark_done",
+  "addr": 2148388064,
+  "status": "NOCASES",
+  "msg": "no recorded calls in /tmp/native-test-dc-3/cases (tools/native/record_calls.py)"
+ },
+ {
+  "fn": "ui_clip_rect_set",
+  "addr": 2148049892,
+  "rc": 0,
+  "status": "PASS",
+  "cases": 207,
+  "passed": 207,
+  "failed": 0,
+  "dup": 311
+ },
+ {
+  "fn": "lang_res_swap",
+  "addr": 2148159516,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 1,
+  "passed": 0,
+  "failed": 1,
+  "dup": 21
+ },
+ {
+  "fn": "pak_port_dirty_refresh",
+  "addr": 2148146100,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 8,
+  "passed": 4,
+  "failed": 4,
+  "dup": 0
+ },
+ {
+  "fn": "blit_slot_crop_set",
+  "addr": 2148093440,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 341,
+  "passed": 337,
+  "failed": 4,
+  "dup": 469
+ },
+ {
+  "fn": "in_any_enable_get",
+  "addr": 2148392744,
+  "status": "NOCASES",
+  "msg": "no recorded calls in /tmp/native-test-dc-3/cases (tools/native/record_calls.py)"
+ },
+ {
+  "fn": "make_quat_from_uvs",
+  "addr": 2148340980,
+  "rc": 0,
+  "status": "PASS",
+  "cases": 216,
+  "passed": 216,
+  "failed": 0,
+  "dup": 4
+ },
+ {
+  "fn": "mat3_tilt_x",
+  "addr": 2148227224,
+  "rc": 0,
+  "status": "PASS",
+  "cases": 117,
+  "passed": 117,
+  "failed": 0,
+  "dup": 203
+ },
+ {
+  "fn": "scene_node_create_owned",
+  "addr": 2148201952,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 43,
+  "passed": 27,
+  "failed": 16,
+  "dup": 78
+ },
+ {
+  "fn": "tanf",
+  "addr": 2148160892,
+  "rc": 0,
+  "status": "PASS",
+  "cases": 24,
+  "passed": 24,
+  "failed": 0,
+  "dup": 137
+ },
+ {
+  "fn": "vec3_inv_len",
+  "addr": 2148054052,
+  "rc": 0,
+  "status": "PASS",
+  "cases": 950,
+  "passed": 950,
+  "failed": 0,
+  "dup": 95
+ },
+ {
+  "fn": "pool_node_remove",
+  "addr": 2148203140,
+  "rc": 0,
+  "status": "PASS",
+  "cases": 454,
+  "passed": 454,
+  "failed": 0,
+  "dup": 114
+ },
+ {
+  "fn": "tree_insert",
+  "addr": 2148107808,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 125,
+  "passed": 25,
+  "failed": 100,
+  "dup": 202
+ },
+ {
+  "fn": "modff",
+  "addr": 2147494500,
+  "status": "NOCASES",
+  "msg": "no recorded calls in /tmp/native-test-dc-3/cases (tools/native/record_calls.py)"
+ },
+ {
+  "fn": "crash_wreck_timer",
+  "addr": 2148340620,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 34,
+  "passed": 28,
+  "failed": 6,
+  "dup": 252
+ },
+ {
+  "fn": "track_data_release",
+  "addr": 2148241708,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 9,
+  "passed": 1,
+  "failed": 8,
+  "dup": 0
+ },
+ {
+  "fn": "input_and_ctrl_configs_reset",
+  "addr": 2148460576,
+  "status": "NOCASES",
+  "msg": "no recorded calls in /tmp/native-test-dc-3/cases (tools/native/record_calls.py)"
+ },
+ {
+  "fn": "synth_input_select",
+  "addr": 2147628884,
+  "status": "NOCASES",
+  "msg": "no recorded calls in /tmp/native-test-dc-3/cases (tools/native/record_calls.py)"
+ },
+ {
+  "fn": "synth_mcmd_play_macro",
+  "addr": 2147623264,
+  "status": "NOCASES",
+  "msg": "no recorded calls in /tmp/native-test-dc-3/cases (tools/native/record_calls.py)"
+ },
+ {
+  "fn": "synth_mcmd_split_rnd",
+  "addr": 2147622392,
+  "status": "NOCASES",
+  "msg": "no recorded calls in /tmp/native-test-dc-3/cases (tools/native/record_calls.py)"
+ },
+ {
+  "fn": "vec3_mul_mat3",
+  "addr": 2148132896,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 520,
+  "passed": 490,
+  "failed": 30,
+  "dup": 271
+ },
+ {
+  "fn": "ui_dl_begin",
+  "addr": 2148157748,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 258,
+  "passed": 58,
+  "failed": 200,
+  "dup": 224
+ },
+ {
+  "fn": "RenameBlit",
+  "addr": 2148464048,
+  "status": "NOCASES",
+  "msg": "no recorded calls in /tmp/native-test-dc-3/cases (tools/native/record_calls.py)"
+ },
+ {
+  "fn": "scene_mtx_instance",
+  "addr": 2148127836,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 869,
+  "passed": 56,
+  "failed": 813,
+  "dup": 191
+ },
+ {
+  "fn": "heap_block_use_count_adjust",
+  "addr": 2148098772,
+  "rc": 0,
+  "status": "PASS",
+  "cases": 100,
+  "passed": 100,
+  "failed": 0,
+  "dup": 156
+ },
+ {
+  "fn": "voices_stop_all",
+  "addr": 2148096184,
+  "rc": 0,
+  "status": "PASS",
+  "cases": 114,
+  "passed": 114,
+  "failed": 0,
+  "dup": 10
+ },
+ {
+  "fn": "view_vec_clear",
+  "addr": 2148503184,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 8,
+  "passed": 5,
+  "failed": 3,
+  "dup": 18
+ },
+ {
+  "fn": "lang_update",
+  "addr": 2148159756,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 3,
+  "passed": 0,
+  "failed": 3,
+  "dup": 21
+ },
+ {
+  "fn": "results_sort",
+  "addr": 2148499260,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 41,
+  "passed": 39,
+  "failed": 2,
+  "dup": 12
+ },
+ {
+  "fn": "text_scale_get",
+  "addr": 2148264496,
+  "status": "NOCASES",
+  "msg": "no recorded calls in /tmp/native-test-dc-3/cases (tools/native/record_calls.py)"
+ },
+ {
+  "fn": "unl_trans_unlocked",
+  "addr": 2148496876,
+  "rc": 0,
+  "status": "PASS",
+  "cases": 9,
+  "passed": 9,
+  "failed": 0,
+  "dup": 9
+ },
+ {
+  "fn": "hwGlobalActivity",
+  "addr": 2147567276,
+  "status": "NOCASES",
+  "msg": "no recorded calls in /tmp/native-test-dc-3/cases (tools/native/record_calls.py)"
+ },
+ {
+  "fn": "hw_delay_release",
+  "addr": 2147553396,
+  "status": "NOCASES",
+  "msg": "no recorded calls in /tmp/native-test-dc-3/cases (tools/native/record_calls.py)"
+ },
+ {
+  "fn": "hw_frame_callback_remove",
+  "addr": 2147565888,
+  "status": "NOCASES",
+  "msg": "no recorded calls in /tmp/native-test-dc-3/cases (tools/native/record_calls.py)"
+ },
+ {
+  "fn": "inpGetPedal",
+  "addr": 2147620072,
+  "rc": 0,
+  "status": "PASS",
+  "cases": 77,
+  "passed": 77,
+  "failed": 0,
+  "dup": 237
+ },
+ {
+  "fn": "s3d_clamp_7bit",
+  "addr": 2147601564,
+  "status": "NOCASES",
+  "msg": "no recorded calls in /tmp/native-test-dc-3/cases (tools/native/record_calls.py)"
+ },
+ {
+  "fn": "sndPitchUpOne",
+  "addr": 2147607616,
+  "rc": 0,
+  "status": "PASS",
+  "cases": 118,
+  "passed": 118,
+  "failed": 0,
+  "dup": 265
+ },
+ {
+  "fn": "snd_group_remove_fx",
+  "addr": 2147570504,
+  "status": "NOCASES",
+  "msg": "no recorded calls in /tmp/native-test-dc-3/cases (tools/native/record_calls.py)"
+ },
+ {
+  "fn": "synth_mcmd_modwheel_select",
+  "addr": 2147629212,
+  "status": "NOCASES",
+  "msg": "no recorded calls in /tmp/native-test-dc-3/cases (tools/native/record_calls.py)"
+ },
+ {
+  "fn": "voiceInitPrioSort",
+  "addr": 2147610164,
+  "status": "NOCASES",
+  "msg": "no recorded calls in /tmp/native-test-dc-3/cases (tools/native/record_calls.py)"
+ },
+ {
+  "fn": "audio_options_anim",
+  "addr": 2148362516,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 25,
+  "passed": 0,
+  "failed": 25,
+  "dup": 0
+ },
+ {
+  "fn": "synth_legato_retrigger",
+  "addr": 2147589260,
+  "status": "NOCASES",
+  "msg": "no recorded calls in /tmp/native-test-dc-3/cases (tools/native/record_calls.py)"
+ },
+ {
+  "fn": "car_draw_cb",
+  "addr": 2148088608,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 773,
+  "passed": 0,
+  "failed": 773,
+  "dup": 94
+ },
+ {
+  "fn": "view_fog_update",
+  "addr": 2148184460,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 18,
+  "passed": 16,
+  "failed": 2,
+  "dup": 155
+ },
+ {
+  "fn": "positions",
+  "addr": 2148336676,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 376,
+  "passed": 0,
+  "failed": 376,
+  "dup": 80
+ },
+ {
+  "fn": "car_shadow_quad_update",
+  "addr": 2148061472,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 785,
+  "passed": 12,
+  "failed": 773,
+  "dup": 103
+ },
+ {
+  "fn": "sync_maxpath_to_checkpoint",
+  "addr": 2148143932,
+  "status": "NOCASES",
+  "msg": "no recorded calls in /tmp/native-test-dc-3/cases (tools/native/record_calls.py)"
+ },
+ {
+  "fn": "hud_time_remaining_clock",
+  "addr": 2148462000,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 68,
+  "passed": 30,
+  "failed": 38,
+  "dup": 102
+ },
+ {
+  "fn": "video_options_screen_setup",
+  "addr": 2148239392,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 1,
+  "passed": 0,
+  "failed": 1,
+  "dup": 0
+ },
+ {
+  "fn": "hud_odometer_anim",
+  "addr": 2148560276,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 119,
+  "passed": 51,
+  "failed": 68,
+  "dup": 59
+ },
+ {
+  "fn": "options_menu_anim",
+  "addr": 2148377280,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 34,
+  "passed": 0,
+  "failed": 34,
+  "dup": 0
+ },
+ {
+  "fn": "pad_process",
+  "addr": 2148430132,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 236,
+  "passed": 216,
+  "failed": 20,
+  "dup": 261
+ },
+ {
+  "fn": "heap_handle_alloc",
+  "addr": 2148103404,
+  "rc": 0,
+  "status": "PASS",
+  "cases": 48,
+  "passed": 48,
+  "failed": 0,
+  "dup": 95
+ },
+ {
+  "fn": "menu_input_sound_play_two_way",
+  "addr": 2148527200,
+  "status": "NOCASES",
+  "msg": "no recorded calls in /tmp/native-test-dc-3/cases (tools/native/record_calls.py)"
+ },
+ {
+  "fn": "hw_frame_begin",
+  "addr": 2147563876,
+  "rc": 0,
+  "status": "PASS",
+  "cases": 167,
+  "passed": 167,
+  "failed": 0,
+  "dup": 273
+ },
+ {
+  "fn": "snd_reinit",
+  "addr": 2147551456,
+  "status": "NOCASES",
+  "msg": "no recorded calls in /tmp/native-test-dc-3/cases (tools/native/record_calls.py)"
+ },
+ {
+  "fn": "snd_params_set",
+  "addr": 2148080804,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 221,
+  "passed": 170,
+  "failed": 51,
+  "dup": 47
+ },
+ {
+  "fn": "text_center_x",
+  "addr": 2148233632,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 219,
+  "passed": 0,
+  "failed": 219,
+  "dup": 255
+ },
+ {
+  "fn": "text_ellipsize_to_width",
+  "addr": 2148263868,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 36,
+  "passed": 0,
+  "failed": 36,
+  "dup": 96
+ },
+ {
+  "fn": "car_push_apply",
+  "addr": 2148522204,
+  "status": "NOCASES",
+  "msg": "no recorded calls in /tmp/native-test-dc-3/cases (tools/native/record_calls.py)"
+ },
+ {
+  "fn": "callback_init",
+  "addr": 2148535600,
+  "status": "NOCASES",
+  "msg": "no recorded calls in /tmp/native-test-dc-3/cases (tools/native/record_calls.py)"
+ },
+ {
+  "fn": "target_pickup_collect",
+  "addr": 2148589456,
+  "status": "NOCASES",
+  "msg": "no recorded calls in /tmp/native-test-dc-3/cases (tools/native/record_calls.py)"
+ },
+ {
+  "fn": "track_bounds_compute",
+  "addr": 2148243264,
+  "rc": 0,
+  "status": "PASS",
+  "cases": 135,
+  "passed": 135,
+  "failed": 0,
+  "dup": 24
+ },
+ {
+  "fn": "sound_frame_update",
+  "addr": 2148110264,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 81,
+  "passed": 10,
+  "failed": 71,
+  "dup": 238
+ },
+ {
+  "fn": "init_view",
+  "addr": 2148511200,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 81,
+  "passed": 78,
+  "failed": 3,
+  "dup": 10
+ },
+ {
+  "fn": "anim_object_sound_start_a",
+  "addr": 2148266900,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 49,
+  "passed": 44,
+  "failed": 5,
+  "dup": 49
+ },
+ {
+  "fn": "car_spark_update_tire1",
+  "addr": 2148056476,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 800,
+  "passed": 97,
+  "failed": 703,
+  "dup": 86
+ },
+ {
+  "fn": "ghost_entries_drop",
+  "addr": 2148092968,
+  "status": "NOCASES",
+  "msg": "no recorded calls in /tmp/native-test-dc-3/cases (tools/native/record_calls.py)"
+ },
+ {
+  "fn": "pak_note_mark_dirty",
+  "addr": 2148148484,
+  "rc": 0,
+  "status": "PASS",
+  "cases": 24,
+  "passed": 24,
+  "failed": 0,
+  "dup": 234
+ },
+ {
+  "fn": "hw_sample_cache_resolve",
+  "addr": 2147559216,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 954,
+  "passed": 0,
+  "failed": 954,
+  "dup": 208
+ },
+ {
+  "fn": "vsprintf",
+  "addr": 2147495120,
+  "status": "NOCASES",
+  "msg": "no recorded calls in /tmp/native-test-dc-3/cases (tools/native/record_calls.py)"
+ },
+ {
+  "fn": "s3d_emitter_shutdown",
+  "addr": 2147602564,
+  "status": "NOCASES",
+  "msg": "no recorded calls in /tmp/native-test-dc-3/cases (tools/native/record_calls.py)"
+ },
+ {
+  "fn": "sndRemoveEmitter",
+  "addr": 2147603660,
+  "status": "NOCASES",
+  "msg": "no recorded calls in /tmp/native-test-dc-3/cases (tools/native/record_calls.py)"
+ },
+ {
+  "fn": "sound_emitter_schedule",
+  "addr": 2148108504,
+  "rc": 0,
+  "status": "PASS",
+  "cases": 1,
+  "passed": 1,
+  "failed": 0,
+  "dup": 291
+ },
+ {
+  "fn": "prompt_box_title_three_options_draw",
+  "addr": 2148387228,
+  "status": "NOCASES",
+  "msg": "no recorded calls in /tmp/native-test-dc-3/cases (tools/native/record_calls.py)"
+ },
+ {
+  "fn": "pak_str_decode",
+  "addr": 2148144708,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 18,
+  "passed": 17,
+  "failed": 1,
+  "dup": 0
+ },
+ {
+  "fn": "profile_stats_commit",
+  "addr": 2148325612,
+  "rc": 0,
+  "status": "PASS",
+  "cases": 17,
+  "passed": 17,
+  "failed": 0,
+  "dup": 1
+ },
+ {
+  "fn": "compress_block",
+  "addr": 2148172420,
+  "status": "NOCASES",
+  "msg": "no recorded calls in /tmp/native-test-dc-3/cases (tools/native/record_calls.py)"
+ },
+ {
+  "fn": "send_tree",
+  "addr": 2148173688,
+  "status": "NOCASES",
+  "msg": "no recorded calls in /tmp/native-test-dc-3/cases (tools/native/record_calls.py)"
+ },
+ {
+  "fn": "race_record_begin",
+  "addr": 2148523912,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 7,
+  "passed": 4,
+  "failed": 3,
+  "dup": 0
+ },
+ {
+  "fn": "audio_options_slide_draw",
+  "addr": 2148527620,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 42,
+  "passed": 0,
+  "failed": 42,
+  "dup": 20
+ },
+ {
+  "fn": "hw_voice_build_sfd",
+  "addr": 2147560728,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 1012,
+  "passed": 106,
+  "failed": 906,
+  "dup": 233
+ },
+ {
+  "fn": "road",
+  "addr": 2148331628,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 307,
+  "passed": 0,
+  "failed": 307,
+  "dup": 117
+ },
+ {
+  "fn": "prompt_box_text_draw",
+  "addr": 2148389056,
+  "status": "NOCASES",
+  "msg": "no recorded calls in /tmp/native-test-dc-3/cases (tools/native/record_calls.py)"
+ },
+ {
+  "fn": "tex_anim_init",
+  "addr": 2148260520,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 16,
+  "passed": 0,
+  "failed": 16,
+  "dup": 10
+ },
+ {
+  "fn": "battle_hud_attach",
+  "addr": 2151205136,
+  "rc": 0,
+  "status": "PASS",
+  "cases": 4,
+  "passed": 4,
+  "failed": 0,
+  "dup": 0
+ },
+ {
+  "fn": "RaceStateMachine_Update",
+  "addr": 2148382748,
+  "rc": 0,
+  "status": "PASS",
+  "cases": 14,
+  "passed": 14,
+  "failed": 0,
+  "dup": 150
+ },
+ {
+  "fn": "trk_scenery_cull",
+  "addr": 2148133824,
+  "rc": 0,
+  "status": "PASS",
+  "cases": 351,
+  "passed": 351,
+  "failed": 0,
+  "dup": 233
+ },
+ {
+  "fn": "pak_ghost_entry_add",
+  "addr": 2148302536,
+  "status": "NOCASES",
+  "msg": "no recorded calls in /tmp/native-test-dc-3/cases (tools/native/record_calls.py)"
+ },
+ {
+  "fn": "audio_options_draw",
+  "addr": 2148528792,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 16,
+  "passed": 0,
+  "failed": 16,
+  "dup": 0
+ },
+ {
+  "fn": "player_mode_set",
+  "addr": 2148304064,
+  "rc": 1,
+  "status": "FAIL",
+  "cases": 26,
+  "passed": 20,
+  "failed": 6,
+  "dup": 95
+ },
+ {
+  "fn": "player_conditional_check",
+  "addr": 0,
+  "status": "NOSRC",
+  "msg": "0x800D54E0 (player_conditional_check): the harness cannot generate the entry of pp_player_conditional_check (game/race/player_conditional_check.c): parameter 0 (SndLayerRef): a record passed by value"
+ }
+]

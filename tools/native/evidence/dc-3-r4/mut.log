@@ -1,0 +1,88 @@
+MUT   rand                               0x8008B2B4  2/2 killed = 100% (2 executed sites, 0 equivalent, 411 cases)
+MUT   dataAddSampleReference             0x800162AC  8/8 killed = 100% (8 executed sites, 0 equivalent, 15 cases)
+MUT   snd_group_insert_keymaps           0x80014FEC  1/1 killed = 100% (1 executed sites, 0 equivalent, 14 cases)
+MUT   scene_parent_find                  0x800A7BF8  4/4 killed = 100% (4 executed sites, 0 equivalent, 213 cases)
+MUT   race_slot_configs_assign           0x800FAF6C  6/8 killed = 75% (14 executed sites, 0 equivalent, 81 cases)
+      ' < ' -> ' <= ' line 64: SURVIVED
+      ' == ' -> ' != ' line 49: SURVIVED
+      below the 80% V3 bar
+MUT   steer_constants                    0x800D0894  3/3 killed = 100% (3 executed sites, 0 equivalent, 117 cases)
+MUT   visual_part_show_set               0x8008D8D8  0/1 killed = 0% (1 executed sites, 0 equivalent, 213 cases)
+      ' < ' -> ' <= ' line 28: SURVIVED
+      below the 80% V3 bar
+MUT   track_point_list_advance           0x800B9284  4/6 killed = 67% (6 executed sites, 0 equivalent, 11 cases)
+      ' < ' -> ' <= ' line 50: SURVIVED
+      ' > ' -> ' >= ' line 47: SURVIVED
+      below the 80% V3 bar
+MUT   ui_clip_rect_set                   0x8008A3E4  2/2 killed = 100% (6 executed sites, 4 equivalent, 207 cases)
+MUT   make_quat_from_uvs                 0x800D14F4  8/8 killed = 100% (28 executed sites, 0 equivalent, 216 cases)
+FAIL  mat3_tilt_x: no definition of pp_mat3_tilt_x or mat3_tilt_x in /Users/joshuagross/Source/rush-2149-rebuild/.claude/worktrees/wf_326f5cca-97d-146/game/runtime/shims/lib_thunks.c; nothing to mutate
+MUT   tanf                               0x800A557C  6/8 killed = 75% (28 executed sites, 0 equivalent, 24 cases)
+      ' >= ' -> ' > ' line 30: SURVIVED
+      ' < ' -> ' <= ' line 35: SURVIVED
+      below the 80% V3 bar
+MUT   vec3_inv_len                       0x8008B424  5/6 killed = 83% (6 executed sites, 0 equivalent, 950 cases)
+      ' < ' -> ' <= ' line 18: SURVIVED
+MUT   pool_node_remove                   0x800AFA84  6/6 killed = 100% (6 executed sites, 0 equivalent, 454 cases)
+FAIL  heap_block_use_count_adjust: no definition of pp_heap_block_use_count_adjust or heap_block_use_count_adjust in /Users/joshuagross/Source/rush-2149-rebuild/.claude/worktrees/wf_326f5cca-97d-146/game/runtime/audio_ports_wave1.c; nothing to mutate
+MUT   voices_stop_all                    0x800958B8  0/2 killed = 0% (2 executed sites, 0 equivalent, 114 cases)
+      ' < ' -> ' <= ' line 16: SURVIVED
+      ' < ' -> ' <= ' line 16: SURVIVED
+      below the 80% V3 bar
+MUT   unl_trans_unlocked                 0x800F75EC  0/2 killed = 0% (2 executed sites, 0 equivalent, 9 cases)
+      ' >= ' -> ' > ' line 14: SURVIVED
+      ' >= ' -> ' > ' line 14: SURVIVED
+      below the 80% V3 bar
+MUT   inpGetPedal                        0x800214E8  no killable mutant (0 executed sites, 0 equivalent, 77 cases)
+MUT   sndPitchUpOne                      0x8001E440  1/1 killed = 100% (1 executed sites, 0 equivalent, 118 cases)
+MUT   heap_handle_alloc                  0x800974EC  2/4 killed = 50% (4 executed sites, 0 equivalent, 48 cases)
+      ' < ' -> ' <= ' line 83: SURVIVED
+      ' < ' -> ' <= ' line 87: SURVIVED
+      below the 80% V3 bar
+MUT   hw_frame_begin                     0x80013964  3/3 killed = 100% (3 executed sites, 0 equivalent, 167 cases)
+MUT   track_bounds_compute               0x800B9740  no killable mutant (0 executed sites, 0 equivalent, 135 cases)
+MUT   pak_note_mark_dirty                0x800A2504  0/1 killed = 0% (1 executed sites, 0 equivalent, 24 cases)
+      ' == ' -> ' != ' line 36: SURVIVED
+      below the 80% V3 bar
+MUT   sound_emitter_schedule             0x800988D8  1/1 killed = 100% (1 executed sites, 0 equivalent, 1 cases)
+MUT   profile_stats_commit               0x800CD8EC  5/8 killed = 62% (15 executed sites, 0 equivalent, 17 cases)
+      ' >= ' -> ' > ' line 28: SURVIVED
+      ' + ' -> ' - ' line 26: SURVIVED
+      ' >= ' -> ' > ' line 34: SURVIVED
+      below the 80% V3 bar
+MUT   battle_hud_attach                  0x8038C910  0/1 killed = 0% (1 executed sites, 0 equivalent, 4 cases)
+      ' >= ' -> ' > ' line 25: SURVIVED
+      below the 80% V3 bar
+MUT   RaceStateMachine_Update            0x800DB81C  3/5 killed = 60% (6 executed sites, 1 equivalent, 14 cases)
+      ' != ' -> ' == ' line 83: SURVIVED
+      ' < ' -> ' <= ' line 93: SURVIVED
+      below the 80% V3 bar
+MUT   trk_scenery_cull                   0x8009EBC0  1/1 killed = 100% (1 executed sites, 0 equivalent, 351 cases)
+mutation result: /tmp/native-test-dc-3/r4/mutation.json
+archived rand in tools/port/data/mutation/wave1.json
+archived dataAddSampleReference in tools/port/data/mutation/wave2-musyx.json
+archived snd_group_insert_keymaps in tools/port/data/mutation/wave2-musyx.json
+archived scene_parent_find in tools/port/data/mutation/wave1.json
+archived race_slot_configs_assign in tools/port/data/mutation/wave2-loop.json
+archived steer_constants in tools/port/data/mutation/wave1.json
+archived visual_part_show_set in tools/port/data/mutation/wave1.json
+archived track_point_list_advance in tools/port/data/mutation/wave1.json
+archived ui_clip_rect_set in tools/port/data/mutation/wave1.json
+archived make_quat_from_uvs in tools/port/data/mutation/wave1.json
+archived tanf in tools/port/data/mutation/wave1.json
+archived vec3_inv_len in tools/port/data/mutation/wave1.json
+archived pool_node_remove in tools/port/data/mutation/wave1.json
+archived voices_stop_all in tools/port/data/mutation/wave1.json
+archived unl_trans_unlocked in tools/port/data/mutation/wave1.json
+archived inpGetPedal in tools/port/data/mutation/wave2-musyx.json
+archived sndPitchUpOne in tools/port/data/mutation/wave2-musyx.json
+archived heap_handle_alloc in tools/port/data/mutation/wave1.json
+archived hw_frame_begin in tools/port/data/mutation/wave2-musyx.json
+archived track_bounds_compute in tools/port/data/mutation/wave2-loop.json
+archived pak_note_mark_dirty in tools/port/data/mutation/wave2-loop.json
+archived sound_emitter_schedule in tools/port/data/mutation/wave2-loop.json
+archived profile_stats_commit in tools/port/data/mutation/wave2-world.json
+archived battle_hud_attach in tools/port/data/mutation/native-handports.json
+archived RaceStateMachine_Update in tools/port/data/mutation/wave2-loop.json
+archived trk_scenery_cull in tools/port/data/mutation/native-handports.json
+exit 1
