@@ -49,12 +49,21 @@ static inline VoiceReq *voice_req_free_back(void)
     return voice_req_free_list.tail;
 }
 
-/* The thunks' part: the active list's tail is a pointer member of a global block, which the state import leaves without a heap object;
- * make the tail and, with it, the chain of records it links back through. */
-static inline void voice_req_active_prepare(void)
+/* The thunks' part: the head and tail of a request list are pointer members of a global block, which the state import leaves without a heap
+ * object (a token); make the nodes and, with them, the chain of records they link through. */
+static inline void voice_req_node_prepare(VoiceReq **slot)
 {
-    if (voice_req_active_list.tail != NULL && nat_obj_n64(voice_req_active_list.tail) == 0)
-        voice_req_active_list.tail = (VoiceReq *)nat_obj_at(NAT_SID_VoiceReq, nat_map_n64(voice_req_active_list.tail));
+    if (*slot != NULL && nat_obj_n64(*slot) == 0)
+        *slot = (VoiceReq *)nat_obj_at(NAT_SID_VoiceReq, nat_map_n64(*slot));
+}
+
+/* Both ends of the active list and of the free list, for the request units. */
+static inline void voice_req_lists_prepare(void)
+{
+    voice_req_node_prepare(&voice_req_active_list.head);
+    voice_req_node_prepare(&voice_req_active_list.tail);
+    voice_req_node_prepare(&voice_req_free_list.head);
+    voice_req_node_prepare(&voice_req_free_list.tail);
 }
 
 /* the request list operations (game/audio/voice_request_post.c, voice_req_find.c) */

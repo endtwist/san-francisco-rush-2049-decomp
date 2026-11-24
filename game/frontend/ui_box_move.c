@@ -11,7 +11,7 @@
 #include "frontend/text_native.h"
 
 /* Moves a UI box record (as ui_box_create makes it): the five blits that draw it are parts[0] .. parts[4]: top edge, left edge, fill, right edge, bottom edge. */
-void pp_ui_box_move_record(const UiBox *box, s32 x1, s32 y1, s32 x2, s32 y2)
+void pp_ui_box_move(const UiBox *box, s32 x1, s32 y1, s32 x2, s32 y2)
 {
     Blit *const *part = box->parts;
     s32 i;

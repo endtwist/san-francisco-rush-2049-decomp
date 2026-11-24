@@ -20,7 +20,7 @@
 #include "native/nat_str.h"
 #include "render/rdl_text.h"
 
-void pp_ui_box_move_record(const UiBox *box, s32 x1, s32 y1, s32 x2, s32 y2);    /* frontend/ui_box_move.c */
+void pp_ui_box_move(const UiBox *box, s32 x1, s32 y1, s32 x2, s32 y2);    /* frontend/ui_box_move.c */
 UiBox *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
 
 void pp_text_depth_set(f32 value);
@@ -125,14 +125,14 @@ void msg_box_draw(void)
     if (pause_panel.box == NULL)
         pause_panel.box = pp_ui_box_create(-0x14, 0, -10, 10, 0xB0, 0, 0, 0);
     if (w == 0) {
-        pp_ui_box_move_record(pause_panel.box, -0x14, 0, -10, 10);
+        pp_ui_box_move(pause_panel.box, -0x14, 0, -10, 10);
         return;
     }
     {
         s32 h = pp_text_line_height();
         s32 half = w / 2;
 
-        pp_ui_box_move_record(pause_panel.box, x - half - 8, y - 4, half + x + 8, h + y + 4);
+        pp_ui_box_move(pause_panel.box, x - half - 8, y - 4, half + x + 8, h + y + 4);
     }
 }
 

@@ -26,7 +26,7 @@ s32 pp_text_font_set_locked(s32 selection);    /* pp_text_font_set between acqui
 
 /* UI boxes: records of ui_boxes (five blits each; frontend/ui_box_*.c, modes/ui_box_text_pair_set.c, audio/ui_box_release.c) */
 UiBox *pp_ui_box_create(s32 x1, s32 y1, s32 x2, s32 y2, s32 style, s32 word40, s32 word44, s32 own);
-void pp_ui_box_move_record(const UiBox *box, s32 x1, s32 y1, s32 x2, s32 y2);
+void pp_ui_box_move(const UiBox *box, s32 x1, s32 y1, s32 x2, s32 y2);
 void pp_ui_box_release(UiBox *box);
 void pp_ui_box_text_pair_set(UiBox *box, const u8 *first, const u8 *second);   /* two 4-byte colours */
 
