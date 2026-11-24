@@ -1,33 +1,22 @@
 /*
- * game_reckon_all — dead-reckons every car in the game to the given time.
+ * game_reckon_all -- dead-reckons every car in the game to the given time.
  *
- * For each of the six car slots in the game (in_game set, not excluded) it forms deltime = (time - lasttime) * time_fudge, sets the
- * reckoned position to position + velocity * deltime, copies the orientation to the reckoned one and rotates that by the angular velocity
- * * deltime (rotateuv).
+ * For each of the six car slots in the game (in_game set, not excluded: game_car[i].pl_excluded) it forms deltime = (time - lasttime) * time_fudge,
+ * sets the reckoned position to position + velocity * deltime, copies the orientation to the reckoned one and rotates that by the angular velocity *
+ * deltime (rotateuv).
  *
- * Native: the cars are cars[0..5] (the exclusion byte is game_car[i].pl_excluded), the vector is a local; mat3_copy and rotateuv are the
- * native callees (direct calls; under the harness their registry calls are replayed and their effects applied; the original's frame is
- * 16 bytes: the vector at +0).
- *
- * ROM: 0x800D4EF4 (216 bytes)
+ * ROM: 0x800D4EF4
  */
-#include <stddef.h>
-#include "pp_rt.h"
-#include "rom_calls.h"
-#undef game_reckon_all   /* rom_calls.h names the callers' macro; this file defines the function */
-#include "native/nat_stage.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 _Static_assert(offsetof(Car, UV_22) - offsetof(Car, UV_00) == 8 * sizeof(f32), "Car.UV is one 3x3 matrix");
 _Static_assert(offsetof(Car, reckon_UV_22) - offsetof(Car, reckon_UV_00) == 8 * sizeof(f32), "Car.reckon_UV is one 3x3 matrix");
 _Static_assert(offsetof(Car, RWV_z) - offsetof(Car, RWV_x) == 2 * sizeof(f32), "Car.RWV is three consecutive floats");
 
 void game_reckon_all(f32 time);
-void (mat3_copy)(const f32 *src, f32 *dst);
+void mat3_copy(const f32 *src, f32 *dst);
 void pp_rotateuv(const f32 *angles, f32 *mat);
 
-/* game_reckon_all @ 0x800D4EF4 */
 void game_reckon_all(f32 time)
 {
     s32 i;
@@ -47,7 +36,7 @@ void game_reckon_all(f32 time)
             m->reckonRWR[0] = m->RWR[0] + vec[0];
             m->reckonRWR[1] = m->RWR[1] + vec[1];
             m->reckonRWR[2] = m->RWR[2] + vec[2];
-            (mat3_copy)(&m->UV_00, &m->reckon_UV_00);
+            mat3_copy(&m->UV_00, &m->reckon_UV_00);
             vec[0] = m->W_x * deltime;
             vec[1] = m->W_y * deltime;
             vec[2] = m->W_z * deltime;
@@ -55,11 +44,3 @@ void game_reckon_all(f32 time)
         }
     }
 }
-
-PPRet pp_thunk_game_reckon_all(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    game_reckon_all(a[0].v.f);
-    return r;
-}
-const PPPortInfo pp_info_game_reckon_all = { "game_reckon_all", 0x800D4EF4u, "f", 'v', 32, pp_thunk_game_reckon_all, 'g' };

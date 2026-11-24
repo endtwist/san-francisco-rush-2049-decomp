@@ -1,23 +1,15 @@
 /*
- * controls — copies the player's inputs into the car model and derives the
- * braking torques.
+ * controls -- copies the player's inputs into the car model and derives the braking torques.
  *
- * Sets dt from the model time and 1/dt, the steering angle as steer gain *
- * wheel input, the clutch and the throttle (zero while the car is place
- * locked) and the brake. While 0x80152718 or the lock is set the brake is
- * 0.7 with no throttle and the clutch engaged; while 0x8013FECB is set it
- * is 0.33 likewise; a brake above 0.99 becomes 1.0. The commanded gear is
- * the input gear (also the current gear without automatic transmission);
- * a negative flags word forces neutral, clutch in and full brake. For each
- * tyre the brake torque is -brake gain * brake * a roll-off factor that is
- * 0 below |angular velocity| 2, grows by 0.05 per unit and saturates at
- * +/-1 from 10.
+ * Sets dt from the model time and 1/dt, the steering angle as steer gain * wheel input, the clutch and the throttle (zero while the car is place
+ * locked) and the brake. While race_over_b or the lock is set the brake is 0.7 with no throttle and the clutch engaged; while race_over.flag is set
+ * it is 0.33 likewise; a brake above 0.99 becomes 1.0. The commanded gear is the input gear (also the current gear without automatic transmission);
+ * a negative last-time forces neutral, clutch in and full brake. For each tyre the brake torque is -brake gain * brake * a roll-off factor that is 0
+ * below |angular velocity| 2, grows by 0.05 per unit and saturates at +/-1 from 10.
  *
- * ROM: 0x800E3430 (756 bytes)
+ * ROM: 0x800E3430
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include <assert.h>
 
 void controls(Car *car);
@@ -82,11 +74,3 @@ void controls(Car *car)
         *torque[i] = (-*brakegain[i] * car->brake) * rolloff;
     }
 }
-
-PPRet pp_thunk_controls(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    controls((Car *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_controls = { "controls", 0x800E3430u, "i", 'v', 32, pp_thunk_controls, 'g' };

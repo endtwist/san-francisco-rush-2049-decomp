@@ -1,20 +1,13 @@
 /*
- * car_push_apply — shoves a car along a direction.
+ * car_push_apply -- shoves a car along a direction.
  *
- * The magnitude is one constant when the car's flag at +0x640 is 0 and
- * another otherwise. The direction is normalised and scaled by it (a
- * fixed vector along x when its squared length is below a constant),
- * rotated into the car's frame with the basis at +0x7A0 and added to the
- * car's force at +0x124.
+ * The magnitude is one constant when the car's `enabled` flag is 0 and another otherwise. The direction is normalised and scaled by it (a fixed
+ * vector along x when its squared length is below a constant), rotated into the car's frame with the reckon_UV basis and added to the car's centre
+ * force (CENTERFORCE).
  *
- * ROM: 0x800FD8DC (284 bytes)
- *
- * dc-direct: 0x800A61B0=math/mat3_mul_vec3.c
+ * ROM: 0x800FD8DC
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_thunk.h"
 
 void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);
 void car_push_apply(Car *car, const f32 *dir);
@@ -42,12 +35,3 @@ void car_push_apply(Car *car, const f32 *dir)
     car->CENTERFORCE_y = car->CENTERFORCE_y + frame_push[1];
     car->CENTERFORCE_z = car->CENTERFORCE_z + frame_push[2];
 }
-
-PPRet pp_thunk_car_push_apply(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    f32 dir[3] = { nt_rdf(a[1].v.i), nt_rdf(a[1].v.i + 4), nt_rdf(a[1].v.i + 8) };
-    car_push_apply((Car *)nat_ptr(a[0].v.i), dir);
-    return r;
-}
-const PPPortInfo pp_info_car_push_apply = { "car_push_apply", 0x800FD8DCu, "ii", 'v', 32, pp_thunk_car_push_apply, 'g' };

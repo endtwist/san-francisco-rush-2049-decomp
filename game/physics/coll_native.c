@@ -1,21 +1,18 @@
 /*
- * coll_native — the car-versus-track queries of the physics code on typed arguments: the collision grid, the polygon lists, the polygon test, the
+ * coll_native -- the car-versus-track queries of the physics code on typed arguments: the collision grid, the polygon lists, the polygon test, the
  * tube and path refinements of the road. Each takes native values (a cell, a face, floats, arrays of the caller) and returns native results; the
- * converted callees (coll_quad_find, trk_polylist_decode, trk_vidx_decode, trk_poly_test, trk_road_tube, fPathInterp) are called directly.
+ * callees (coll_quad_find, trk_polylist_decode, trk_vidx_decode, trk_poly_test, trk_road_tube, fPathInterp) are called directly.
  *
  * The road's collision data is loader-owned bytes the model has no typed members for (g_grid_base, g_polylists, g_vidx and the segment table g_segs
- * are plain words holding the data's N64 address; see contact_native.h): this file is the one place that reads them, as the typed views the callees
- * take (QNode grid, RoadSegV segments, the polygon list and vertex index streams), in the same gathers the callees' own entry points make. The faces
- * (CollPoly) and the vertex table (CollVert) are typed records.
+ * are plain words holding the data's address; see contact_native.h): this file is the one place that reads them, as the typed views the callees
+ * take (QNode grid, RoadSegV segments, the polygon list and vertex index streams). The faces (CollPoly) and the vertex table (CollVert) are typed
+ * records.
  *
  * A grid cell is named by the address of its node (the word the car keeps for each wheel); coll_cell_find turns it into the node of a gathered grid
  * and back.
+ *
+ * ROM: none (C helper)
  */
-#include <stdlib.h>
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_idx.h"
 #include "native/nat_track_b5.h"
 #include "physics/contact_native.h"
 

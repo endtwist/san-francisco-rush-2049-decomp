@@ -1,25 +1,17 @@
 /*
- * PhysicsObjectList_Update — runs the callback of every record on the
- * effect-animation list, then updates the audio voices.
+ * PhysicsObjectList_Update -- runs the callback of every record on the effect-animation list, then updates the audio voices.
  *
- * Walks the list headed at 0x801391F0 (the records linked there by the
- * object-node initialiser); for each record whose callback at +20 is set,
- * calls it with (record, 1). The next pointer is read before the call.
- * Ends with a call to skid_marks_fade.
+ * Walks the list headed at freelist (an EffectNode chain, effect_node_pool, linked by the object-node initialiser); for each record whose callback is
+ * set, calls it with (record, 1). The next pointer is read before the call. Ends with a call to skid_marks_fade.
  *
- * Native: the list is freelist, an EffectNode chain (effect_node_pool). The callback word of a node (+20) is a ROM entry address written by the units that
- * start an effect (explosion, flipbook, coin, rotation, track prop, animated object: the writers store the literal entry or the entry of an object
- * model row), so this is the one place that turns the word back into a function: the table below names the eleven units that are effect-node callbacks,
- * all natives called directly with (node, 1); a word that names no unit of the table is a fault. The word stays an address until the model carries a
- * dispatch id for it (nat_dispatch.h lists the holders; the generator and serializer do not carry this one).
- * skid_marks_fade is the native function, called directly.
+ * The callback word of a node is written by the units that start an effect (explosion, flipbook, coin, rotation, track prop, animated object), so this
+ * is the one place that turns the word back into a function: the table below names the eleven units that are effect-node callbacks, all called
+ * directly with (node, 1); a word that names no unit of the table is a fault. The word stays an address until the model carries a dispatch id for it
+ * (nat_dispatch.h lists the holders).
  *
- * ROM: 0x800B0868 (116 bytes)
- * dc-direct: 0x800B066C=audio/skid_marks_fade.c
+ * ROM: 0x800B0868
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 void pp_skid_marks_fade(void);
 void car_explosion_particles_update(EffectNode *node, s16 mode);
@@ -43,7 +35,7 @@ static void anim_object_task(EffectNode *node, s16 update)
     anim_object_update(node, update);
 }
 
-/* the units that run as the callback of an effect node, by the ROM entry the node's word holds */
+/* the units that run as the callback of an effect node, by the entry the node's word holds */
 static const struct { u32 entry; EffectNodeCallback run; } effect_node_callbacks[] = {
     { 0x800908A0u, pp_explosion_flipbook_update },
     { 0x80090B68u, explosion_ring_update },
@@ -71,7 +63,6 @@ static void effect_node_run(EffectNode *node, u32 entry)
     pp_fault("effect node callback is not a unit of the effect-node table", entry);
 }
 
-/* PhysicsObjectList_Update @ 0x800B0868 */
 void PhysicsObjectList_Update(void)
 {
     EffectNode *node = freelist;
@@ -88,11 +79,3 @@ void PhysicsObjectList_Update(void)
     }
     pp_skid_marks_fade();
 }
-
-PPRet pp_thunk_PhysicsObjectList_Update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    PhysicsObjectList_Update();
-    return r;
-}
-const PPPortInfo pp_info_PhysicsObjectList_Update = { "PhysicsObjectList_Update", 0x800B0868u, "", 'v', 32, pp_thunk_PhysicsObjectList_Update, 'g' };

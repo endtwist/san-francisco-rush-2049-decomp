@@ -1,38 +1,22 @@
 /*
- * phys_face_contact — tests a car's body box against one collision face and records the deepest contact.
+ * phys_face_contact -- tests a car's body box against one collision face and records the deepest contact.
  *
- * Takes the car, a collision face (CollPoly) and the contact record "hit"
- * that the wall pre-pass shares between faces. Vertex 0 of the face is the origin
- * of face space. The four body corners (BODYRWR) are taken into face space; a
- * second set, pushed along the car's wheel-height vector (by -3 for face types 5 and 6, else
- * -4.5 or -0.5 depending on how upright the face is against it), completes an
- * 8-corner box. Each of the 8 box edges (fc_edges) that crosses the face plane is
- * clipped against the face outline, and the deepest one whose moving corner heads
- * into the face wins.
- * Faces of type 4, 7 and 3 are triggers instead of surfaces (armed only when the
- * car's race record has pl_excluded and clear zero and the car's respawn is -1): type 4 sets
- * the car's enabled flag (and in game modes 4 and 6 calls the battle hit event); type 7 sets the car's index byte and
- * starts a respawn; type 3 does the same, plays sound 21 for a local player when
- * sound is on, and returns at its first clipped edge.
- * A winning contact is stored in hit when hit is empty. Otherwise the shallower of
- * the two is applied (phys_contact_apply) and the function calls itself for the
- * other, so at most one face stays pending.
+ * Takes the car, a collision face (CollPoly) and the contact record "hit" (ContactRecord, contact_native.h) that the wall pre-pass shares between
+ * faces. Vertex 0 of the face is the origin of face space. The four body corners (BODYRWR) are taken into face space; a second set, pushed along the
+ * car's wheel-height vector (by -3 for face types 5 and 6, else -4.5 or -0.5 depending on how upright the face is against it), completes an 8-corner
+ * box. Each of the 8 box edges (fc_edges) that crosses the face plane is clipped against the face outline, and the deepest one whose moving corner
+ * heads into the face wins.
+ * Faces of type 4, 7 and 3 are triggers instead of surfaces (armed only when the car's game record has pl_excluded and clear zero and the car's
+ * respawn is -1): type 4 sets the car's enabled flag (and in game modes 4 and 6 calls the battle hit event); type 7 sets the car's index byte and
+ * starts a respawn; type 3 does the same, plays sound 21 for a local player when sound is on, and returns at its first clipped edge.
+ * A winning contact is stored in hit when hit is empty. Otherwise the shallower of the two is applied (phys_contact_apply) and the function calls itself
+ * for the other, so at most one face stays pending.
  *
- * ROM: 0x800C5644 (3520 bytes)
- * Native: takes the car, the face and a ContactRecord (contact_native.h). The face basis (mtx), the box (pts), the outline (pv) and the vectors are
- * locals; the face's body is the s16 basis (CollPoly.body) and its vertices are CollVert records (the vertex table is made record by record at
- * its address). trk_poly_mat, mat3_mul_vec3, mat3_copy, phys_contact_apply, car_respawn_start, snd_play and the recursion are native functions,
- * called directly. The vertex index list is decoded from the road's index stream by coll_vertex_indices (coll_native.c, which calls trk_vidx_decode);
- * the battle hit event battle_hit_event is the battle overlay function, called directly.
+ * The face basis (mtx), the box (pts), the outline (pv) and the vectors are locals; the face's body is the s16 basis (CollPoly.body) and its vertices
+ * are CollVert records. The vertex index list is decoded from the road's index stream by coll_vertex_indices (coll_native.c).
  *
- * dc-direct: 0x800A61B0=math/mat3_mul_vec3.c, 0x8008D6B0=math/mat3_copy.c, 0x800AD650=track/trk_poly_mat.c, 0x800C36A0=physics/phys_contact_apply.c, 0x800C5644=physics/pa_face_contact.c, 0x800C54F0=cars/car_respawn_start.c, 0x80092360=audio/snd_play.c
+ * ROM: 0x800C5644
  */
-#include <math.h>
-#include <stddef.h>
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_args.h"
 #include "native/nat_bounds.h"
 #include "native/nat_idx.h"
 #include "physics/contact_native.h"
@@ -46,7 +30,7 @@ void mat3_copy(const f32 *src, f32 *dst);
 void pp_trk_poly_mat(const s16 *frame, f32 *out);
 void car_respawn_start(s16 slot, s32 arg1);
 u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);
-void battle_hit_event(s32 a, s32 b, s32 c);   /* battle/src/battle_rules.c: the battle hit event (ROM 0x803914B4) */
+void battle_hit_event(s32 a, s32 b, s32 c);   /* battle/src/battle_rules.c: the battle hit event */
 
 #define MAX_FACE_VERTICES 15
 #define BOX_CORNERS 8
@@ -75,22 +59,21 @@ static s32 trigger_armed(const Car *car, s32 slot)
 
 void phys_face_contact(Car *car, const CollPoly *face, ContactRecord *hit);
 
-/* phys_face_contact @ 0x800C5644 */
 void phys_face_contact(Car *car, const CollPoly *face, ContactRecord *hit)
 {
-    u16 index[MAX_FACE_VERTICES + 1];  /* the frame's +568: the face's vertex indices */
-    f32 origin[3];                      /* +552: vertex 0 */
-    f32 d[3];                           /* +540 */
-    f32 pts[BOX_CORNERS][3];            /* +444: the four body corners in face space, then the four pushed ones */
-    f32 pv_x[MAX_FACE_VERTICES + 1];    /* +316: the outline in face space (x and z of vertices 1 .. n-1) */
+    u16 index[MAX_FACE_VERTICES + 1];  /* the face's vertex indices */
+    f32 origin[3];                      /* vertex 0 of the face */
+    f32 d[3];                           /* scratch vector: a corner relative to the origin */
+    f32 pts[BOX_CORNERS][3];            /* the four body corners in face space, then the four pushed ones */
+    f32 pv_x[MAX_FACE_VERTICES + 1];    /* the outline in face space (x and z of vertices 1 .. n-1) */
     f32 pv_z[MAX_FACE_VERTICES + 1];
-    f32 mtx[9];                         /* +280: the face basis */
+    f32 mtx[9];                         /* the face basis */
     f32 *const body_world = &car->BODYRWR_0_x;
     f32 *const body_last = &car->lastBODYRWR_0;
-    s32 converted = 0;                  /* +276: the outline has been taken */
-    f32 best;                           /* +256: the deepest contact so far */
-    s32 best_corner;                    /* +220 */
-    s32 best_edge = 0;                  /* +216 */
+    s32 converted = 0;                  /* the outline has been taken */
+    f32 best;                           /* the deepest contact so far */
+    s32 best_corner;                    /* its corner */
+    s32 best_edge = 0;                  /* its edge */
     s32 n;
     s32 type;
     s32 i;
@@ -331,27 +314,3 @@ void phys_face_contact(Car *car, const CollPoly *face, ContactRecord *hit)
         phys_face_contact(car, older, hit);
     }
 }
-
-PPRet pp_thunk_phys_face_contact(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    ContactRecord hit;
-    u32 c = a[2].v.i;
-    int j;
-
-    /* the contact record is the caller's frame word by word */
-    hit.poly = nat_ld_u32(c) != 0 ? (const CollPoly *)nat_obj_at(NAT_SID_CollPoly, nat_ld_u32(c)) : NULL;
-    for (j = 0; j < 9; j++)
-        hit.m[j] = nat_ld_f32(c + 4u + 4u * (u32)j);
-    hit.idx = (s16)(nat_ld_u32(c + 40u) >> 16);
-    hit.edge = (s16)(nat_ld_u32(c + 40u));
-    hit.k = nat_ld_f32(c + 44u);
-    phys_face_contact((Car *)nat_ptr(a[0].v.i), (const CollPoly *)nat_obj_at(NAT_SID_CollPoly, a[1].v.i), &hit);
-    nat_st_u32(c, hit.poly ? nat_map_n64(hit.poly) : 0);
-    for (j = 0; j < 9; j++)
-        nat_st_f32(c + 4u + 4u * (u32)j, hit.m[j]);
-    nat_st_u32(c + 40u, ((u32)(u16)hit.idx << 16) | (u16)hit.edge);
-    nat_st_f32(c + 44u, hit.k);
-    return r;
-}
-const PPPortInfo pp_info_phys_face_contact = { "phys_face_contact", 0x800C5644u, "iii", 'v', 32, pp_thunk_phys_face_contact, 'h' };

@@ -1,38 +1,26 @@
 /*
- * wheel_surface_flags_update — per-car wheel effect levels and their flag bits.
+ * wheel_surface_flags_update -- per-car wheel effect levels and their flag bits.
  *
- * index is the car. From the four per-wheel surface codes (car+0x61C) it sets
- * or clears flag bits in the effect flags (+0x7D4) for wheels on surface 1.
- * For each of four force channels it takes the larger absolute force of a pair
- * of wheel values, runs it through a five-point curve (table at 0x80120EEC,
- * 28 bytes per channel; thresholds scaled by params +0x20, or 3.0 in
- * battle mode) to get a level 0..1 stored at +0x7F8 + 4 * channel, and sets
- * the channel's two flag bits when the level passes the curve's first and
- * second thresholds. With no force the level falls by 0.125 a step and the
- * bits clear at zero. All levels and bits are cleared when a rear wheel
- * is on surface 8 or 2, or 0x8013FECB is set.
+ * index is the car (cars[index]). From the four per-wheel surface codes (sviscode[3] and sviscode_3) it sets or clears flag bits in the car's effect
+ * flags (flags) for wheels on surface 1. For each of four force channels it takes the larger absolute force of a pair of wheel values (the tire
+ * members sideforce and traction), runs it through a five-point curve (surface_curves[], a SurfaceCurve: five s32 thresholds, first and second float
+ * thresholds; thresholds scaled by params->scale, or 3.0 in battle mode) to get a level 0..1 (level_vj_level and wheel_b..d) and sets the channel's two
+ * flag bits (effect_flag_second / ECC / EDC) when the level passes the curve's first and second thresholds. With no force the level falls by 0.125 a
+ * step and the bits clear at zero. All levels and bits are cleared when a rear wheel is on surface 8 or 2, or race_over.flag is set. The segment
+ * search never leaves the five thresholds (the sample is clamped to the last one).
  *
- * Native: the car is cars[index] (wheel codes sviscode[3] + sviscode_3, levels level_vj_level + wheel_b..d, flags, the tire members tire0..3_
- * sideforce / traction, params->scale); the flag-bit tables are effect_flag_second / ECC / EDC and the curves surface_curves[] (SurfaceCurve, spec:
- * five s32 thresholds, first and second float thresholds). The segment search never leaves the five thresholds (the sample is clamped to the last one).
- *
- * ROM: 0x800E7FA0 (1244 bytes)
+ * ROM: 0x800E7FA0
  */
-#include <math.h>
-#include <stddef.h>
-#include "pp_rt.h"
 #include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
 
-/* the four wheel codes (u16 at +0x61C) and the four level floats (+0x7F8) of a car are consecutive members */
+/* the four wheel codes (u16) and the four level floats of a car are consecutive members */
 _Static_assert(offsetof(Car, sviscode_3) == offsetof(Car, sviscode) + 6, "the wheel codes are not four consecutive u16");
 _Static_assert(offsetof(Car, wheel_b) == offsetof(Car, level_vj_level) + 4 && offsetof(Car, wheel_c) == offsetof(Car, level_vj_level) + 8 &&
                offsetof(Car, wheel_d) == offsetof(Car, level_vj_level) + 12, "the effect levels are not four consecutive floats");
 
 void wheel_surface_flags_update(s16 index);
 
-/* wheel_surface_flags_update @ 0x800E7FA0 */
 void wheel_surface_flags_update(s16 index)
 {
     Car *car = &cars[NAT_IDX(index, 6)];
@@ -119,11 +107,3 @@ void wheel_surface_flags_update(s16 index)
         }
     }
 }
-
-PPRet pp_thunk_wheel_surface_flags_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    wheel_surface_flags_update((s16)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_wheel_surface_flags_update = { "wheel_surface_flags_update", 0x800E7FA0u, "i", 'v', 32, pp_thunk_wheel_surface_flags_update, 'g' };

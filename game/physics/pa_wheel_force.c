@@ -1,35 +1,20 @@
 /*
- * phys_wheel_force — finds the road under one wheel and fills its contact state.
+ * phys_wheel_force -- finds the road under one wheel and fills its contact state.
  *
- * Called four times by phase A. Takes the car, the wheel's world position, an output
- * point, an output road code, an output basis and the wheel number. The position's x
- * and z (floored the way the ROM does) select a cell of the collision grid
- * (per-wheel cache in the car), which gives a list of face indices. Each face whose
- * type (flags & 15) is not 5, 6 or 15 is tested with trk_poly_test; the nearest hit
- * deeper than -5 (250 as the start depth) provides the road point, basis and the
- * face hint (wheelPoly) of the wheel. Wall faces (0x2000) and path faces (0x1000) are refined
- * with trk_road_tube and fPathInterp. The face fills the road code (type), the
- * visual code (sviscode), the slope (roadboost, negated by flag 0x8000) and the surface
- * attribute (sound_flags). Faces of type 3, 4 and 7 under 0.25 are triggers handled as
- * in face_contact (water, respawn, respawn with sound). With no face, the code and
- * attributes are 0, the point is the wheel position 200 units down and the basis
- * is the identity.
+ * Called four times by phase A. Takes the car, the wheel's world position, an output point, an output road code, an output basis and the wheel number.
+ * The position's x and z (floored the way the ROM does) select a cell of the collision grid (per-wheel cache in the car), which gives a list of face
+ * indices. Each face whose type (flags & 15) is not 5, 6 or 15 is tested with trk_poly_test; the nearest hit deeper than -5 (250 as the start depth)
+ * provides the road point, basis and the face hint (wheelPoly) of the wheel. Wall faces (0x2000) and path faces (0x1000) are refined with
+ * trk_road_tube and fPathInterp. The face fills the road code (type), the visual code (sviscode), the slope (roadboost, negated by flag 0x8000) and the
+ * surface attribute (sound_flags). Faces of type 3, 4 and 7 under 0.25 are triggers handled as in face_contact (water, respawn, respawn with sound).
+ * With no face, the code and attributes are 0, the point is the wheel position 200 units down and the basis is the identity.
  *
- * ROM: 0x800C6AA0 (1564 bytes)
- * Native: takes the car, the position (three floats of the car), the point and the basis as float arrays, the road code as a word of the car and the
- * wheel number; the wheel's cell, face hint and attributes are the wheel-th element of the car's runs of consecutive words (checked below).
- * The faces are CollPoly records. The collision data callees are the typed queries of coll_native.c (the cell search, the polygon list decode, the polygon
- * test, the tube and path refinements), called with locals: the face list, the hit point, the depth, the vertex index and the face basis are
- * locals of the function. mat3_copy, car_respawn_start and snd_play are native, called directly; the battle hit event battle_hit_event is the
- * battle overlay function, called directly.
+ * The position is three floats of the car, the point and the basis are float arrays, the road code a word of the car; the wheel's cell, face hint and
+ * attributes are the wheel-th element of the car's runs of consecutive words (checked below). The faces are CollPoly records and the collision data
+ * queries are those of coll_native.c; the face list, hit point, depth, vertex index and face basis are locals.
  *
- * dc-direct: 0x8008D6B0=math/mat3_copy.c, 0x800C54F0=cars/car_respawn_start.c, 0x80092360=audio/snd_play.c
+ * ROM: 0x800C6AA0
  */
-#include <stddef.h>
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_args.h"
 #include "native/nat_bounds.h"
 #include "native/nat_idx.h"
 #include "physics/contact_native.h"
@@ -44,9 +29,9 @@ void mat3_copy(const f32 *src, f32 *dst);
 void car_respawn_start(s16 slot, s32 arg1);
 u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);
 void phys_wheel_force(Car *car, const f32 *pos, f32 *out, s32 *code, f32 *basis, s32 wheel);
-void battle_hit_event(s32 a, s32 b, s32 c);   /* battle/src/battle_rules.c: the battle hit event (ROM 0x803914B4) */
+void battle_hit_event(s32 a, s32 b, s32 c);   /* battle/src/battle_rules.c: the battle hit event */
 
-#define FRAME_LIST_ENTRIES 36       /* the face indices of one cell the original had room for */
+#define FRAME_LIST_ENTRIES 36       /* the most face indices one cell lists */
 
 #define WHEELS 4
 #define START_DEPTH 250.0f
@@ -73,7 +58,6 @@ static void no_road(const f32 *pos, f32 *out, s32 *code, f32 *basis, u16 *visual
     mat3_copy(identity, basis);
 }
 
-/* phys_wheel_force @ 0x800C6AA0 */
 void phys_wheel_force(Car *car, const f32 *pos, f32 *out, s32 *code, f32 *basis, s32 wheel)
 {
     u16 list[FRAME_LIST_ENTRIES];     /* the face indices of the cell */
@@ -204,16 +188,3 @@ void phys_wheel_force(Car *car, const f32 *pos, f32 *out, s32 *code, f32 *basis,
         }
     }
 }
-
-PPRet pp_thunk_phys_wheel_force(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    f32 out[3];
-
-    /* the point is three words of the caller's frame (or of a record); the position, the road code and the basis are words of the car */
-    nat_ld_f32v(a[2].v.i, out, 3);
-    phys_wheel_force((Car *)nat_ptr(a[0].v.i), (const f32 *)nat_ptr(a[1].v.i), out, (s32 *)nat_ptr(a[3].v.i), (f32 *)nat_ptr(a[4].v.i), (s32)a[5].v.i);
-    nat_st_f32v(a[2].v.i, out, 3);
-    return r;
-}
-const PPPortInfo pp_info_phys_wheel_force = { "phys_wheel_force", 0x800C6AA0u, "iiiiii", 'v', 32, pp_thunk_phys_wheel_force, 'h' };

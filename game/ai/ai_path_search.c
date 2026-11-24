@@ -1,38 +1,28 @@
 /*
- * ai_path_search — scores the four AI paths against the car and fills in
- * the car's position along the chosen path.
+ * ai_path_search -- scores the four AI paths against the car and fills in the car's position along the chosen path.
  *
- * nav (the AI navigation record, the block of the car's game record from nav_along): nav_along the distance along the segment, nav_across across,
- * cross across of the next segment, nav_seg_len the segment length, nav_switch_time the time of the last path switch, the point (high half of
- * nav_point), nav_switch_flag the switch flag, the selected path (high half of route) and the preferred path (its low half). When the flag argument is set,
- * more than half a second has passed since the last search and it is this car's turn in the round-robin list (rr_idx steps through rr_list), every path
- * is scored from the nearest point to the car (ai_path_nearest): closeness to the line, how well the car's speed matches the point's speed flag, a
- * bonus for the preferred path and one for matching the heading. The first best score wins and, if it differs from the current path, switches the
- * navigation record to it. Finally the segment vector, its normalised length and the car's offset along and across it are computed. Constants
- * 0.5, 400, 10 and 1 are ROM immediates. The path-count word rr_count is read as a halfword (its high half), as in the ROM.
+ * nav (the car's CarData navigation fields): nav_along is the distance along the segment, nav_across across, cross across of the next segment,
+ * nav_seg_len the segment length, nav_switch_time the time of the last path switch, the point is the high half of nav_point, nav_switch_flag the switch
+ * flag, the selected path the high half of route and the preferred path its low half. When the flag argument is set, more than half a second has passed
+ * since the last search and it is this car's turn in the round-robin list (rr_idx steps through rr_list), every path is scored from the nearest point to
+ * the car (ai_path_nearest): closeness to the line, how well the car's speed matches the point's speed flag, a bonus for the preferred path and one for
+ * matching the heading. The first best score wins and, if it differs from the current path, switches the navigation record to it. Finally the segment
+ * vector, its normalised length and the car's offset along and across it are computed. The path-count word rr_count is read as a halfword (its high half).
  *
- * ROM: 0x800E451C (1588 bytes)
- * Native: takes the Car and its CarData; the points are ai_route_point(path, index), the ROM floats ai_path_consts; the segment vector is a local pair that vec2_normalize
- * normalises in place; ai_path_search (the registry entry the ROM callers use) takes the addresses of the car and of the navigation record.
+ * The points are ai_route_point(path, index), the float constants ai_path_consts; the segment vector is a local pair that vec2_normalize normalises
+ * in place.
  *
- * dc-direct: 0x800E4300=ai/ai_path_nearest.c, 0x800B9338=track/path_point_next.c, 0x800BDD90=math/vec2_normalize.c
+ * ROM: 0x800E451C
  */
-#include <math.h>
-#include "ai/ai.h"
 #include "ai/ai_route.h"
 #include "native/nat_bounds.h"
 
-#undef path_point_next
 
 s16 path_point_next(s16 point, s16 path);
 f32 pp_vec2_normalize(f32 *v);
 s32 pp_ai_path_nearest(const s16 *pos, s32 a_prev, s32 a_pt, s32 a_row, s32 a_cur);
 void pp_ai_path_search(s32 flag, Car *car, CarData *nav);
 
-/* the point index and the path of the navigation record: the high halves of the words nav_point and route */
-static s16 point_of(const CarData *g) { return (s16)((u32)g->nav_point >> 16); }
-static s16 path_of(const CarData *g) { return (s16)((u32)g->route >> 16); }
-static s16 preferred_path_of(const CarData *g) { return (s16)((u32)g->route & 0xFFFFu); }
 
 void pp_ai_path_search(s32 flag, Car *car, CarData *nav)
 {
@@ -52,7 +42,8 @@ void pp_ai_path_search(s32 flag, Car *car, CarData *nav)
     }
     now = race_clock;
     if (flag != 0 && now - fov_and_search_clock.last_search_time > 0.5f && (rr_idx == -1 || car->slot == NAT_AT(rr_list, rr_idx))) {
-        s16 i = 0;
+        s16 i;
+        s16 rr_total = (s16)((u32)rr_count >> 16);
         s16 best = 0, sel = -1;
         f32 best_score = 0.0f;
         f32 cx, cz;
@@ -64,15 +55,13 @@ void pp_ai_path_search(s32 flag, Car *car, CarData *nav)
         f32 tm;
         s16 cur;
 
-        if ((s16)((u32)rr_count >> 16) > 0) {
-            do {
-                rr_idx = (s16)(rr_idx + 1);
-                if (!(rr_idx < (s16)((u32)rr_count >> 16)))
-                    rr_idx = 0;
-                if (NAT_AT(cars, NAT_AT(rr_list, rr_idx)).s7CA != 0)
-                    break;
-                i = (s16)(i + 1);
-            } while (i < (s16)((u32)rr_count >> 16));
+        /* step the round-robin index to the next car in the list that has s7CA set */
+        for (i = 0; i < rr_total; i++) {
+            rr_idx = (s16)(rr_idx + 1);
+            if (rr_idx >= rr_total)
+                rr_idx = 0;
+            if (NAT_AT(cars, NAT_AT(rr_list, rr_idx)).s7CA != 0)
+                break;
         }
         fov_and_search_clock.last_search_time = now;
         cx = car->reckonRWR[0];

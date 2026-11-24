@@ -1,20 +1,14 @@
 /*
- * impact_state_reset — clears one player's impact records and sound state.
+ * impact_state_reset -- clears one player's impact records and sound state.
  *
- * Takes a player slot. Zeroes the five 24-byte records of that player (stride 120
- * from 0x80140808: a force float, a timestamp float, a flag word), releases the
- * sound handle held in the word at 0x80140AE0[slot] (snd_free) and sets it to -1,
- * then zeroes the player's per-slot values at 0x80140A08 (u16), 0x80140B10,
- * 0x80140BE0 and 0x80142518 (floats). The IPA calling convention of the ROM passes
- * the slot in s2.
+ * Takes a player slot. Zeroes the five ImpactPoint records of that player (force, timestamp, flag), releases the sound handle held in
+ * impact_snd_handle[slot] (snd_free) and sets it to -1, then zeroes the player's impact_scrape_state, impact_scrape_timers, impact_hit_time and
+ * impact_kind_time entries.
  *
- * ROM: 0x800D5BB0 (224 bytes)
+ * ROM: 0x800D5BB0
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
 void pp_snd_free(s32 h);
 
 void pp_impact_state_reset(s16 slot);
@@ -37,11 +31,3 @@ void pp_impact_state_reset(s16 slot)
     NAT_AT(impact_hit_time, slot) = 0.0f;
     NAT_AT(impact_kind_time, slot) = 0.0f;
 }
-
-PPRet pp_thunk_impact_state_reset(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pp_impact_state_reset((s16)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_impact_state_reset = { "impact_state_reset", 0x800D5BB0u, "i", 'v', 32, pp_thunk_impact_state_reset, 'o' };

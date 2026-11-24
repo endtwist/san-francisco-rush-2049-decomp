@@ -1,22 +1,15 @@
 /*
- * blink_resurrecting_cars — per-frame blink of cars that have just
- * respawned.
+ * blink_resurrecting_cars -- per-frame blink of cars that have just respawned.
  *
- * For each of the six cars that is in the game and whose player record
- * (0x80152818 + 952 * i, byte +236) is set: while the byte at +777 is 0,
- * counts down the byte at +784. When it goes below 0, steps the blink
- * phase byte (+785): on an odd phase it resets the countdown and clears
- * bit 3 (value 8) of the car's flags word (+2004); otherwise it reloads the
- * countdown from the integer part of the difference between two floats
- * (car +1812 minus player +780): 0 or 1 gives 2, 2 or 3 gives 1, anything
- * else 0. Bit 3 is set again only while the byte at +857 is not positive.
- * If the byte at +777 is set, bit 3 is cleared.
+ * For each of the six cars that is in the game and whose game record has data_valid set: while the record's collidable flag is 0, counts down
+ * collide_state. When it goes below 0, steps the blink phase (collide_count): on an odd phase it resets the countdown and clears bit 3 (value 8)
+ * of the car's flags; otherwise it reloads the countdown from the integer part of the time since collide_time (car clock minus collide_time): 0 or 1
+ * gives 2, 2 or 3 gives 1, anything else 0. Bit 3 is set again only while the record's pl_excluded is not positive. If collidable is set, bit 3 is
+ * cleared.
  *
- * ROM: 0x800CFCA8 (324 bytes)
+ * ROM: 0x800CFCA8
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 void blink_resurrecting_cars(void);
 
@@ -62,11 +55,3 @@ void blink_resurrecting_cars(void)
         }
     }
 }
-
-PPRet pp_thunk_blink_resurrecting_cars(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    blink_resurrecting_cars();
-    return r;
-}
-const PPPortInfo pp_info_blink_resurrecting_cars = { "blink_resurrecting_cars", 0x800CFCA8u, "", 'v', 32, pp_thunk_blink_resurrecting_cars, 'g' };

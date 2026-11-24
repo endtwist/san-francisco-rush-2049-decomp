@@ -1,14 +1,11 @@
 /*
- * car_physics_pipeline — runs the physics steps for one car.
+ * car_physics_pipeline -- runs the physics steps for one car.
  *
- * Calls, in order: road, forces1, forces2, antispin, torques,
- * accelerations, velocities, positions.
+ * Calls, in order: road, forces1, forces2, antispin, torques, accelerations, velocities, positions.
  *
- * ROM: 0x800E2A64 (96 bytes)
+ * ROM: 0x800E2A64
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 void car_physics_pipeline(Car *car);
 
@@ -33,11 +30,3 @@ void car_physics_pipeline(Car *car)
     phys_phase_g(car);
     positions(car);
 }
-
-PPRet pp_thunk_car_physics_pipeline(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    car_physics_pipeline((Car *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_car_physics_pipeline = { "car_physics_pipeline", 0x800E2A64u, "i", 'v', 32, pp_thunk_car_physics_pipeline, 'g' };

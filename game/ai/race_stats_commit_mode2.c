@@ -1,33 +1,19 @@
 /*
- * race_stats_commit_mode2 — records each human player's race result into the
- * per-track statistics and best-time tables.
+ * race_stats_commit_mode2 -- records each human player's race result into the per-track statistics and best-time tables.
  *
- * For every human player (num_humans) and for both stat sets (the saved
- * profile's record for the current track and a second table at
- * the session table): if the player's model record is flagged eligible (+239) the
- * race time (+240) is inserted into the five-entry ascending best-time
- * list (a zero entry counts as empty); for the second set the matching
- * rank-holder bytes and handle table are shifted
- * and updated too. It then adds to the set's counters: races, updates,
- * lap-sample count and sum (per player) and the
- * distance driven (model+264 / 528). Finally profile_stats_commit is
- * called with the player's handle. The track index (track_index) is
- * offset by 6 when the high flag (hhigh) is set, and the commit argument by 19.
- * The name is the original's; the code does not assign drones.
+ * For every human player (num_humans) and for both stat sets (the saved profile's record for the current track and the session table rank_weights[]):
+ * if the player's model record is flagged eligible the race time is inserted into the five-entry ascending best-time list (a zero entry counts as
+ * empty); for the second set the matching rank-holder bytes (places[2].slot[k]) and the owner ids (rank_ids[table].id[10 + k], the player's profile
+ * handle) are shifted and updated too. It then adds to the set's counters: races, updates, lap-sample count and sum (per player) and the distance
+ * driven. Finally profile_stats_commit is called with the player's handle. The track index (track_index) is offset by 6 when the high flag (hhigh) is
+ * set, and the commit argument by 19.
  *
- * Native: the player's profile is players[i].profile -> default_car entry -> ProfileSlot -> ProfileData -> ProfileBlock (the note image,
- * native/nat_profile_blk.h: the track's record is the 96 big-endian bytes at +140 + 96 * table, read into a RankWeights (the model's record of
- * the session table: the five best times are weight[10 .. 14]), updated and written back); the session table is rank_weights[]
- * (twelve records). One update routine serves both; the second set also shifts the rank holders: the player bytes places[2].slot[k] (k = 0..4)
- * (places[2].slot[k]; the byte before the first, +9, is places[1].slot[4]) and the owner ids of rank_ids[table].id[10 + k] (the player's
- * profile handle). A table outside the profile's twelve records or the session's is a fault. profile_stats_commit stays a registry call
- * with the N64 address of the handle.
+ * The player's profile is players[i].profile -> default_car entry -> ProfileSlot -> ProfileData -> ProfileBlock (native/nat_profile_blk.h: the track's
+ * record is read into a RankWeights, updated and written back; the five best times are weight[10 .. 14]). A table outside the profile's twelve records or
+ * the session's is a fault. The drone cars are not assigned.
  *
- * ROM: 0x800F4FEC (1236 bytes)
+ * ROM: 0x800F4FEC
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_profile_blk.h"
 
@@ -143,11 +129,3 @@ void pp_race_stats_commit_mode2(void)
         pp_profile_stats_commit((ProfileRef *)record->profile, (u8)refresh);  /* the handle record: a default_car entry, whose one word is the slot */
     }
 }
-
-PPRet pp_thunk_race_stats_commit_mode2(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_race_stats_commit_mode2();
-    return r;
-}
-const PPPortInfo pp_info_race_stats_commit_mode2 = { "race_stats_commit_mode2", 0x800F4FECu, "", 'v', 32, pp_thunk_race_stats_commit_mode2, 'g' };

@@ -1,29 +1,20 @@
 /*
- * gate_path_lengths_compute — computes the length of each route section.
+ * gate_path_lengths_compute -- computes the length of each route section.
  *
- * Walks the checkpoint records (checkpoints[], count in cp_hdr.count) twice: pass 0 stores each section's length in
- * timer_a, pass 1 in timer_b. A section runs from its first route point (path 0) to the first point of the next
- * checkpoint (the point count of the route when the next checkpoint is not ahead); its length is the sum of the segment lengths of
- * the route points (8 bytes each: x, y, z as s16, a speed byte at +6), each divided by (speed * route_speed_scale). The last segment
- * of a section ends at path_point_next of its start point (the call is made once per axis, three times in a row, as the ROM does).
- * Pass 0 starts at the arming checkpoint, pass 1 at the finish checkpoint; both walk the loop until the finish checkpoint is
- * reached (pass 0 walks it a second time when the arming checkpoint is not 0). It then sets cp_hdr.start_time to timer_a of
- * checkpoint 0 plus 10 and adds one thirtieth of the sum of the timer_b values of the loop (finish checkpoint round the
- * loop) to it and to timer_b of the finish checkpoint. The IPA callers pass no arguments.
+ * Walks the checkpoint records (checkpoints[], count in cp_hdr.count) twice: pass 0 stores each section's length in timer_a, pass 1 in timer_b. A
+ * section runs from its first route point (path 0) to the first point of the next checkpoint (the point count of the route when the next checkpoint
+ * is not ahead); its length is the sum of the segment lengths of the route points (x, y, z as s16 and a speed byte), each divided by
+ * (speed * route_speed_scale). The last segment of a section ends at path_point_next of its start point (the call is made once per axis, three times in
+ * a row). Pass 0 starts at the arming checkpoint, pass 1 at the finish checkpoint; both walk the loop until the finish checkpoint is reached (pass 0
+ * walks it a second time when the arming checkpoint is not 0). It then sets cp_hdr.start_time to timer_a of checkpoint 0 plus 10 and adds one
+ * thirtieth of the sum of the timer_b values of the loop (finish checkpoint round the loop) to it and to timer_b of the finish checkpoint.
  *
- * The route points are a typed parameter (the registry thunk gathers them from the loaded route 0: the walk reads the point count
- * only where a section wraps, so the points are bounded by what an s16 index can name, not by the count).
- * dc-const: 8012E5E8=00280000   (route 0 has 40 points in the seeds: the point count is read only where a section wraps, so no recorded word held it for the other calls)
+ * The route points are a typed parameter: the walk reads the point count only where a section wraps, so the points are bounded by what an s16 index
+ * can name, not by the count.
  *
- * ROM: 0x800B93A8 (920 bytes)
+ * ROM: 0x800B93A8
  */
-#include "pp_rt.h"
-#include "native/nat_idx.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_track_b6.h"
-#include "rom_calls.h"
-#undef path_point_next   /* the converted function, called directly */
 
 /* a route point with its speed byte */
 typedef struct RoutePtW { s16 x, y, z; u8 speed; } RoutePtW;
@@ -55,11 +46,11 @@ void gate_path_lengths_compute(const RoutePtW *pts)
     f32 sum, third;
 
     for (pass = 0; pass < 2; pass++) {
-        /* the second lap of pass 0 is taken unless the arming checkpoint is 0 (then it ends at the first return to finish) */
-        s32 done_lap = cp_hdr.arming_checkpoint == 0 || pass != 0;
+        /* pass 0 walks the loop a second time unless the arming checkpoint is 0 (then it ends at the first arrival at the finish checkpoint) */
+        s32 laps = (cp_hdr.arming_checkpoint == 0 || pass != 0) ? 1 : 2;
 
         cur = pass == 0 ? cp_hdr.arming_checkpoint : finish;
-        for (;;) {
+        do {
             Checkpoint *c = &checkpoints[nat_idx(cur, 10)];
             s32 stop;
             s16 i;
@@ -90,12 +81,9 @@ void gate_path_lengths_compute(const RoutePtW *pts)
             len += sqrtf(dz * dz + (dx * dx + dy * dy)) / ((f32)p->speed * route_speed_scale);
             *(pass == 0 ? &c->timer_a : &c->timer_b) = (s16)pp_f2i_s32(len);
             cur = next;
-            if (next != finish)
-                continue;
-            if (done_lap)
-                break;
-            done_lap = 1;
-        }
+            if (next == finish)
+                laps--;
+        } while (laps > 0);
     }
 
     sum_cp = finish;
@@ -112,35 +100,3 @@ void gate_path_lengths_compute(const RoutePtW *pts)
     cp_hdr.start_time = (s16)pp_f2i_s32((f32)cp_hdr.start_time + third);
     checkpoints[nat_idx(finish, 10)].timer_b = (s16)pp_f2i_s32((f32)checkpoints[nat_idx(finish, 10)].timer_b + third);
 }
-
-PPRet pp_thunk_gate_path_lengths_compute(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    {
-        u32 base = routes[0].points ? nat_map_n64(routes[0].points) : 0;
-        RoutePtW *pts = (RoutePtW *)calloc(ROUTE_PTS_MAX, sizeof *pts);
-        s32 i;
-
-        for (i = 0; i < ROUTE_PTS_MAX; i++) {
-            u32 a = base + 8u * (u32)i;
-
-            if ((base & 3u) == 0) {
-                u32 w0 = nt_word(a), w1 = nt_word(a + 4);
-
-                pts[i].x = (s16)(w0 >> 16);
-                pts[i].y = (s16)w0;
-                pts[i].z = (s16)(w1 >> 16);
-                pts[i].speed = (u8)(w1 >> 8);
-            } else {
-                pts[i].x = nt_get_s16(a);
-                pts[i].y = nt_get_s16(a + 2);
-                pts[i].z = nt_get_s16(a + 4);
-                pts[i].speed = nt_get_u8(a + 6);
-            }
-        }
-        gate_path_lengths_compute(pts);
-        free(pts);
-    }
-    return r;
-}
-const PPPortInfo pp_info_gate_path_lengths_compute = { "gate_path_lengths_compute", 0x800B93A8u, "", 'v', 32, pp_thunk_gate_path_lengths_compute, 'g' };

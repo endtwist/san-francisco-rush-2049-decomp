@@ -1,33 +1,19 @@
 /*
- * car_wheel_fx_spawn — spawns two effect objects at a wheel.
+ * car_wheel_fx_spawn -- spawns two effect objects at a wheel.
  *
- * Takes the wheel number (type 0..3); each wheel has a flag bit
- * (256 << type) in 0x801392D8[car] that makes it fire once until cleared.
- * Takes two objects from the pool at 0x8013F1E0. Each gets the car's
- * heading as its matrix (scaled down at low speed: reversing
- * 0.25 + 0.75 * speed / 70, forward 0.15 + 0.85 * speed / 90, below
- * speed 90), the wheel position as its position, the car's velocity times
- * a random factor in [-0.5, 0.5) as its velocity, and is lifted by 1.25.
- * The first object gets a scene node of texture 0 and the second one with
- * variant 4 (the node's model comes from the table at 0x8014295A).
+ * Takes the wheel number (type 0..3); each wheel has a flag bit (256 << type) in carflags[car].flags that makes it fire once until cleared. Takes two
+ * records from the effect entity pool (entity_pool over effect_entities[]). Each gets the car's heading as its matrix (scaled down at low speed:
+ * reversing 0.25 + 0.75 * speed / 70, forward 0.15 + 0.85 * speed / 90, below speed 90), the wheel position as its position, the car's velocity times a
+ * random factor in [-0.5, 0.5) as its velocity, and is lifted by 1.25. The first object gets a scene node of texture 0 and the second one with variant 4
+ * (the node's model comes from texframes[205 + frame]).
  *
- * ROM: 0x8008E408 (1544 bytes)
+ * The car is game_car[idx] (heading dir_14, the speed halfword, the wheel positions as the twelve consecutive floats from dr_tirepos_0_dr_tirepos); the
+ * scene node (scene_node_create) takes the record's matrix as the transform it follows. The random factor is the LCG of seed as rand_float_max computes
+ * it. A wheel type above 3 or a car outside the six is a fault.
  *
- * Native: the pool is entity_pool over the EffectEntity records effect_entities[] (the records car_effect_entities_update walks); the
- * allocation is nat_pool_alloc on the pool header (an EntityPool has a NatPool's layout) and its result is the record. The car is game_car[idx] (heading
- * dir_14, the three words at +0x2C that the original takes for the velocity (matrix[0..2]), the speed halfword at +0xF8, the wheel positions as the twelve consecutive floats from dr_tirepos_0_dr_tirepos), the
- * fired-wheel flags are carflags[idx].flags, the model ids texframes[205 + frame]. The scene node (scene_node_create) takes the record's matrix as the transform it follows. vec3_normalize, LookInDir and mat3_copy are the converted functions, called directly on the local direction and matrix. The random
- * factor is the LCG of seed as rand_float_max computes it. A wheel type above 3 or a car outside the six is a
- * fault.
- *
- * dc-direct: 0x8008E0B8=math/vec3_normalize.c, 0x8008B4C4=math/LookInDir.c, 0x8008D6B0=math/mat3_copy.c, 0x8008B474=math/vector_copy_scale.c, 0x8008B3C8=math/vec3_length.c, 0x8008B424=math/vec3_inv_len.c
+ * ROM: 0x8008E408
  */
-#include <math.h>
-#include <stddef.h>
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_args.h"
 #include "native/nat_bounds.h"
 #include "native/nat_idx.h"
 s32 scene_node_create(s32 id, Xform *object, s16 parent, s32 flags);   /* render/scene_node_create.c (the hub contract: the transform the node follows) */
@@ -60,7 +46,7 @@ static EffectEntity *fx_alloc(void)
     return (EffectEntity *)nat_pool_alloc((NatPool *)&entity_pool);
 }
 
-/* the position, velocity and lift both objects get; the frame word the object is created with is `frame` */
+/* the position, velocity and lift both objects get; `frame` is the frame the object starts at */
 static void fx_motion(EffectEntity *o, const CarData *car, u32 type, s16 frame)
 {
     const f32 *wheel = car->dr_tirepos_0_dr_tirepos + nat_idx((s32)type, 4) * 3;
@@ -163,11 +149,3 @@ void pp_car_wheel_fx_spawn(s16 idx, u32 type)
     fx_motion(o, car, type, 4);
     fx_node(o, (s32)NAT_AT(texframes, 205 + 4).res_id);
 }
-
-PPRet pp_thunk_car_wheel_fx_spawn(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_car_wheel_fx_spawn((s16)a[0].v.i, a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_car_wheel_fx_spawn = { "car_wheel_fx_spawn", 0x8008E408u, "ii", 'v', 32, pp_thunk_car_wheel_fx_spawn, 'g' };

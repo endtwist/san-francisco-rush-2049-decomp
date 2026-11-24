@@ -6,9 +6,7 @@
  *
  * ROM: 0x800E30F4 (72 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 void upshift(Car *car);
 
@@ -22,11 +20,3 @@ void upshift(Car *car)
         }
     }
 }
-
-PPRet pp_thunk_upshift(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    upshift((Car *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_upshift = { "upshift", 0x800E30F4u, "i", 'v', 32, pp_thunk_upshift, 'g' };

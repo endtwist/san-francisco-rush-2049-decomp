@@ -1,49 +1,30 @@
 /*
- * venue_object_spawn_node — spawns one level object from a placement record.
+ * venue_object_spawn_node -- spawns one level object from a placement record.
  *
- * rec is the placement record (name at +0, matrix +0x10, position +0x34, flags
- * +0x40, key +0x4C). It searches the 122 object descriptors at 0x80117530 for
- * the one whose name is a prefix of the record's name and returns 0 if none
- * matches. Otherwise it returns 1 whether or not it creates anything: it skips
- * the object in some conditions (debug_flags bit 3 with 0x80156994 clear, mode
- * 2 for kind-4 objects when `other` is set, descriptors without flag 0x20) and
- * for the wrong team (names containing "_BW" or "_FW" against 0x80152570). When it does
- * create one it takes a node from the pool at 0x80143FC8, fills it from the
- * descriptor (texture, scale, flags, category counters, position and
- * matrix), makes the scene node under the parent found from the road (or
- * the given parent), and in battle mode runs the node initialiser
- * venue_object_node_activate. The name has nothing to do with a transmission.
+ * rec is the placement record (name, matrix, position, flags, key). It searches the 122 object descriptors (object_models[]) for the one whose name is
+ * a prefix of the record's name and returns 0 if none matches. Otherwise it returns 1 whether or not it creates anything: it skips the object in some
+ * conditions (debug_flags bit 3 with no expansion pak, mode 2 for kind-4 objects when `other` is set, descriptors without flag 0x20) and for the wrong
+ * team (names containing "_BW" or "_FW" against the team setting). When it does create one it takes a node from the level object pool, fills it from
+ * the descriptor (texture, scale, flags, category counters, position and matrix), makes the scene node under the parent found from the road (or the
+ * given parent), and in battle mode runs the node initialiser venue_object_node_activate.
  *
- * (venue_object_node_activate, which this function runs in battle mode, is in physics/venue_object_node_activate.c.)
+ * The record `rec` is either a placement scene (AnimScene, `scene`) or a model node (ModelNode, `model`); both begin with the inline name. The new
+ * object is a Target taken from the level pool, the category counts are venue_pool_count[]. A descriptor row or a category outside its table is a
+ * fault.
  *
- * ROM: 0x800ABCC8 (1808 bytes)  venue_object_spawn_node
- *
- * Native: the record `rec` is either a placement scene (AnimScene, `scene`) or a model node (ModelNode, `model`: the `src` argument of the original is
- * model != NULL); both begin with the inline name. The new object is a Target made at the address the level pool hands out, the descriptors are rows of
- * object_models[], the category counts venue_pool_count[]. The callees take the object's matrix or position as typed pointers (the level pool is a NatPool, the road boxes are gathered for road_box_scene_find); the string
- * calls are libc's. The node activation is called directly.
- * A descriptor row or a category outside its table is a fault.
- *
- * dc-direct: 0x800AB7D8=physics/venue_object_node_activate.c
+ * ROM: 0x800ABCC8
  */
-#include "pp_rt.h"
-#include <string.h>
-#include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_idx.h"
 #include "native/nat_bounds.h"
-#include "native/nat_stage.h"
-#include "native/nat_thunk.h"
 #include "native/nat_track_u6.h"
 #include "native/nat_host.h"
 #include "venue_native.h"
 s32 scene_node_create(s32 id, Xform *object, s16 parent, s32 flags);   /* render/scene_node_create.c (the hub contract: the transform the node follows) */
 s32 road_box_scene_find(const SceneBoxV *box, const f32 *position);   /* track/road_box_scene_find.c */
 
-void (mat3_copy)(const f32 *src, f32 *dst);
-f32 (model_record_f10_get)(s32 key);
-void (scene_node_world_pos)(f32 *out, s32 node);
-s32 (pp_res_record_find_by_name)(const u8 *name, s8 first, s8 last, s8 complain);
+void mat3_copy(const f32 *src, f32 *dst);
+f32 model_record_f10_get(s32 key);
+void scene_node_world_pos(f32 *out, s32 node);
+s32 pp_res_record_find_by_name(const u8 *name, s8 first, s8 last, s8 complain);
 void pp_venue_object_node_activate(Target *node);
 s32 pp_venue_object_spawn_node(AnimScene *scene, ModelNode *model, s16 parent, const f32 *pos, s8 index, s32 place, s32 other);
 
@@ -75,7 +56,7 @@ s32 pp_venue_object_spawn_node(AnimScene *scene, ModelNode *model, s16 parent, c
 #define NODE_FLAG_SOLID 4194304u
 #define SCENE_FLAG_DETAILED 32
 
-static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };   /* the 3x3 identity at 0x8011418C */
+static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };   /* the 3x3 identity */
 
 /* Does the (NUL terminated) name contain `needle`? */
 static s32 name_contains(const u8 *name, const char *needle)
@@ -105,7 +86,7 @@ static s32 record_key(const u8 *file)
 {
     s32 key = 0;
 
-    key = (pp_res_record_find_by_name)(file, 0, (s8)(lang.language - 1), 1);
+    key = pp_res_record_find_by_name(file, 0, (s8)(lang.language - 1), 1);
     return key;
 }
 
@@ -113,11 +94,10 @@ static f32 model_size(s32 key)
 {
     f32 size = 0.0f;
 
-    size = (model_record_f10_get)(key);
+    size = model_record_f10_get(key);
     return size;
 }
 
-/* venue_object_spawn_node @ 0x800ABCC8 */
 s32 pp_venue_object_spawn_node(AnimScene *scene, ModelNode *model, s16 parent, const f32 *pos, s8 index, s32 place, s32 other)
 {
     const u8 *name = model != NULL ? model->name : scene->name;
@@ -194,9 +174,9 @@ s32 pp_venue_object_spawn_node(AnimScene *scene, ModelNode *model, s16 parent, c
             node->soundPos[1] = from[1];
             node->soundPos[2] = from[2];
             if (model != NULL)
-                (mat3_copy)(model->matrix, node->uv);
+                mat3_copy(model->matrix, node->uv);
             else
-                (mat3_copy)(identity, node->uv);
+                mat3_copy(identity, node->uv);
             if (mflags & DESC_BOX_ORIGIN) {
                 flags = flags | NODE_FLAG_ATTACHED;
                 res = -1;
@@ -212,7 +192,7 @@ s32 pp_venue_object_spawn_node(AnimScene *scene, ModelNode *model, s16 parent, c
             }
             if (category == CATEGORY_COIN) {
                 res = -1;
-                (mat3_copy)(identity, node->uv);
+                mat3_copy(identity, node->uv);
                 flags = flags | NODE_FLAG_COIN;
             }
             if (num_humans < 2 || !(mflags & DESC_ONE_PLAYER))
@@ -226,7 +206,7 @@ s32 pp_venue_object_spawn_node(AnimScene *scene, ModelNode *model, s16 parent, c
             }
             if (category == CATEGORY_SCENE && model_size(node->key) < 5.0e1f)
                 NAT_AT(models, node->node).flags |= SCENE_FLAG_DETAILED;
-            (scene_node_world_pos)(node->pos, node->node);
+            scene_node_world_pos(node->pos, node->node);
         }
         if (md->value == -1.0f)
             node->radius = model_size(node->key);
@@ -250,30 +230,3 @@ s32 pp_venue_object_spawn_node(AnimScene *scene, ModelNode *model, s16 parent, c
     }
     return 0;
 }
-
-PPRet pp_thunk_venue_object_spawn_node(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    {
-        u32 rec = a[0].v.i;
-        f32 pos[3] = { 0.0f, 0.0f, 0.0f };
-        s8 index = (s8)a[4].v.i;
-
-        if (a[3].v.i != 0) {
-            ModelNode *model = (ModelNode *)nat_obj_at(NAT_SID_ModelNode, rec);
-
-            r.i = (u32)pp_venue_object_spawn_node(NULL, model, (s16)a[1].v.i, pos, index, (s32)a[5].v.i, (s32)a[6].v.i);
-        } else {
-            AnimScene *scene = (AnimScene *)nat_obj_at(NAT_SID_AnimScene, rec);
-
-            if (a[2].v.i != 0) {
-                pos[0] = nt_rdf(a[2].v.i);
-                pos[1] = nt_rdf(a[2].v.i + 4);
-                pos[2] = nt_rdf(a[2].v.i + 8);
-            }
-            r.i = (u32)pp_venue_object_spawn_node(scene, NULL, (s16)a[1].v.i, pos, index, (s32)a[5].v.i, (s32)a[6].v.i);
-        }
-    }
-    return r;
-}
-const PPPortInfo pp_info_venue_object_spawn_node = { "venue_object_spawn_node", 0x800ABCC8u, "iiiiiii", 'i', 32, pp_thunk_venue_object_spawn_node, 'g' };

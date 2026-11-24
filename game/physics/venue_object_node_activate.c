@@ -1,46 +1,27 @@
 /*
- * venue_object_node_activate — initialises a world object node from its metadata
- * record.
+ * venue_object_node_activate -- initialises a world object node from its metadata record.
  *
- * Looks up the node's 48-byte metadata record (table 0x80117530) and
- * assigns the node's state from its category (a per-category cursor that
- * advances by the category's entry size). A node with a texture index
- * gets its scene record id from the table at 0x801427C0. When metadata
- * flag 2 is set an animation record is taken from the effect free list,
- * given the metadata's animation data and linked at the head of the list
- * at 0x801391F0 (calling the metadata callback when flag 4 is set). With
- * flag 0x4000 it calls the metadata callback, or for a node with flag
- * bit 16 sets up a moving collision body from the node's transform. The
- * name is the original's; nothing here computes torque.
+ * Looks up the node's metadata record (a row of object_models[]) and assigns the node's state from its category (a per-category cursor that advances
+ * by the category's entry size). A node with a texture index gets its scene record id from texframes. When metadata flag 2 is set an animation
+ * record (an EffectNode) is taken from the effect free list, given the metadata's animation data and linked at the head of the active effect list
+ * (freelist) (calling the metadata callback when flag 4 is set). With flag 0x4000 it calls the metadata callback, or for a node with flag bit 16 sets
+ * up a moving collision body (a MovcollBody of movcoll_bodies) from the node's transform.
  *
- * ROM: 0x800AB7D8 (896 bytes)
- * ROM: none (C helper)  sound_node_state_assign
+ * The node is a Target (venue_native.h), the category 4 state record a VenueSceneRef, the category 5 slots VenueSlot records. The records of the
+ * other categories are only addressed (venue_record_after), never read. The callbacks run through object_hit_handler by the code address word of the
+ * descriptor (race/object_hit.h). A descriptor index or a category outside its table is a fault; a category 5 search that finds no free slot among
+ * the 16 takes the record after the last.
  *
- * Native: the node is a Target (venue_native.h) and its descriptor a row of object_models[]; the animation record is an EffectNode pushed on `freelist`
- * (the head of the active effect list), the category 4 state record a VenueSceneRef, the category 5 slots VenueSlot records made at their addresses, the
- * moving-collision body a MovcollBody of movcoll_bodies. The records of the other categories are only addressed (venue_record_after), never read. The
- * callbacks run through object_hit_handler by the code address word of the descriptor (race/object_hit.h); the callees that take the node's
- * matrix and position (mat3_copy, movcoll_body_set) are called directly. A descriptor index or a category outside its table is a fault; a category 5 search that
- * finds no free slot among the 16 takes the record after the last, as the original does.
- *
- * dc-const: 80118DFC=0,80118E00=0,80118E04=0   (the body's velocity, three ROM zeros at 0x80118DFC)
- *
- * dc-direct: 0x800C1604=game/camera/anim_object_start.c, 0x8010DF90=game/objects/target_pickup_collect.c, 0x8010E72C=game/objects/target_visual_start.c, 0x8010D9CC=game/objects/target_knockdown_start.c, 0x8010DCFC=frontend/fe10_ptpak.c, 0x8010DAF8=game/objects/target_hit_stationary_start.c, 0x8010DBB8=game/objects/target_hit_turn_start.c, 0x8010D3C0=battle/battle_adapters.c, 0x8010C7F4=battle/battle_adapters.c
+ * ROM: 0x800AB7D8
  */
-#include "pp_rt.h"
-#include "rom_calls.h"
-#include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_idx.h"
 #include "native/nat_bounds.h"
-#include "native/nat_stage.h"
 #include "movcoll_native.h"
 #include "venue_native.h"
 #include "race/object_hit.h"
 
-void (mat3_copy)(const f32 *src, f32 *dst);
-void (movcoll_body_set)(s32 index, const f32 *vel, const f32 *pos, const f32 *mat);
-EffectNode *(effect_node_alloc)(void);
+void mat3_copy(const f32 *src, f32 *dst);
+void movcoll_body_set(s32 index, const f32 *vel, const f32 *pos, const f32 *mat);
+EffectNode *effect_node_alloc(void);
 void pp_venue_object_node_activate(Target *node);
 
 #define GSTATE_BATTLE 4194304u     /* game state bit 22 */
@@ -50,7 +31,7 @@ void pp_venue_object_node_activate(Target *node);
 #define KIND_BODY 4                /* descriptor kind: the object has a moving collision body */
 #define SLOT_COUNT 16
 
-/* the 3x3 identity at 0x8011418C (ROM data) */
+/* the 3x3 identity */
 static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };
 
 /* Gives the node the state record of its category (the cursor of the category's pool, which then advances by one record, or the record of the static table),
@@ -80,7 +61,7 @@ static void sound_node_state_assign(Target *node, const ObjectModel *md, s32 cat
             node->index = (s8)movcoll_body_count;
             movcoll_body_count = movcoll_body_count + 1;
             body = movcoll_body(node->index);
-            (mat3_copy)(identity, body->m);
+            mat3_copy(identity, body->m);
             for (i = 0; i < 3; i++) {
                 body->vel[i] = 0.0f;
                 body->pos[i] = 0.0f;
@@ -103,7 +84,6 @@ static void sound_node_state_assign(Target *node, const ObjectModel *md, s32 cat
     }
 }
 
-/* venue_object_node_activate @ 0x800AB7D8 */
 void pp_venue_object_node_activate(Target *node)
 {
     const ObjectModel *md = &NAT_AT(object_models, node->type);
@@ -113,10 +93,8 @@ void pp_venue_object_node_activate(Target *node)
     if (node->texture != -1)
         NAT_AT(models, (s16)node->node).id = NAT_AT(texframes, node->texture).res_id;
     if (md->flags & 2) {
-        EffectNode *animation = NULL;
-        u32 animation_n64 = 0;
+        EffectNode *animation = effect_node_alloc();
 
-        animation = (effect_node_alloc)();
         if (animation != NULL) {
             animation->count = 0;
             animation->callback = md->animation;
@@ -134,15 +112,7 @@ void pp_venue_object_node_activate(Target *node)
         } else {
             f32 velocity[3] = { 0.0f, 0.0f, 0.0f };
 
-            (movcoll_body_set)(node->index, velocity, node->pos, node->uv);
+            movcoll_body_set(node->index, velocity, node->pos, node->uv);
         }
     }
 }
-
-PPRet pp_thunk_venue_object_node_activate(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pp_venue_object_node_activate(venue_object_at(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_venue_object_node_activate = { "venue_object_node_activate", 0x800AB7D8u, "i", 'v', 32, pp_thunk_venue_object_node_activate, 'g' };

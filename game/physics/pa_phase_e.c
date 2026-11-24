@@ -1,23 +1,15 @@
 /*
- * phys_phase_e — pipeline phase E: sums the torque on the car.
+ * phys_phase_e -- pipeline phase E: sums the torque on the car.
  *
- * Clears the torque (Car.M) and adds force x arm for each wheel: the four tire
- * forces with the arm's y raised by the suspension compression, then the
- * four body forces with arm y = 0. The arms are the tire positions of the car's
- * parameter block. When Car.flags & 0x10 is clear, all four wheel heights exceed 5 and
- * game_mode is not 6, state_3F8 is set from flagB; if set and the car's player record
- * has an input record, a pitch and roll term (its sy and sx times unk_5b8 and speed,
- * with the sign flipped by mirror_b) is added. Otherwise state_3F8 is cleared. The centre
- * moment is added last.
+ * Clears the torque (Car.M) and adds force x arm for each wheel: the four tire forces with the arm's y raised by the suspension compression, then the
+ * four body forces with arm y = 0. The arms are the tire positions of the car's parameter block. When bit 0x10 of Car.flags is clear, all four wheel
+ * heights exceed 5 and game_mode is not 6, state_3F8 is set from flagB; if set and the car's player record has an input record, a pitch and roll term
+ * (its sy and sx times unk_5b8 and speed, with the sign flipped by mirror_b) is added. Otherwise state_3F8 is cleared. The centre moment is added last.
  *
- * ROM: 0x800E15A0 (1280 bytes)
+ * ROM: 0x800E15A0
  */
-#include <stddef.h>
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_idx.h"
-#include "physics/physai.h"
 
 void phys_phase_e(Car *car);
 
@@ -40,7 +32,6 @@ static void add_cross(Car *car, const f32 *f, const f32 r[3])
     car->M_z = car->M_z + c2;
 }
 
-/* phys_phase_e @ 0x800E15A0 */
 void phys_phase_e(Car *car)
 {
     const CarSpec *spec = car->tires;
@@ -92,11 +83,3 @@ void phys_phase_e(Car *car)
     for (k = 0; k < 3; k++)
         (&car->M_x)[k] = (&car->M_x)[k] + moment[k];
 }
-
-PPRet pp_thunk_phys_phase_e(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    phys_phase_e((Car *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_phys_phase_e = { "torques", 0x800E15A0u, "i", 'v', 32, pp_thunk_phys_phase_e, 'h' };

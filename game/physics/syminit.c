@@ -1,27 +1,18 @@
 /*
- * syminit — initialises the physics state of a car.
+ * syminit -- initialises the physics state of a car.
  *
- * Calls initialize on the body, sets the input fields to neutral (steer, clutch
- * and brake 0, throttle (gas) 1.0, gear 1), then runs road and positions and
- * sets the rpm from the engine angular velocity scaled by two constants.
+ * Calls initialize on the body, sets the input fields to neutral (steer, clutch and brake 0, throttle (gas) 1.0, gear 1), then runs road and positions
+ * and sets the rpm from the engine angular velocity scaled by two constants.
  *
- * ROM: 0x800D11BC (140 bytes)
- * Native: takes the car (cars[]). road is converted (pa_phase_a.c): the end state calls it directly, the harness replays the registry call;
- * initialize and positions are called directly with the car.
+ * ROM: 0x800D11BC
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_stage.h"
-#include "rom_calls.h"
 
-#undef initialize
 void initialize(Car *car);
 void positions(Car *m);
 void pp_syminit(Car *car);
-void (road)(Car *car);
+void road(Car *car);
 
-/* syminit @ 0x800D11BC */
 void pp_syminit(Car *car)
 {
     initialize(car);
@@ -30,15 +21,7 @@ void pp_syminit(Car *car)
     car->mainin_brake = 0.0f;
     car->gas = 1.0f;
     car->mainin_gear = 1;
-    (road)(car);
+    road(car);
     positions(car);
     car->rpm = (s16)pp_f2i_s32((car->engangvel * rdpstorpm) * rpm_display_scale);
 }
-
-PPRet pp_thunk_syminit(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    pp_syminit((Car *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_syminit = { "syminit", 0x800D11BCu, "i", 'v', 32, pp_thunk_syminit, 'g' };

@@ -1,32 +1,19 @@
 /*
- * positions — car integrator: moves the car by its velocity and spin for one step.
+ * positions -- car integrator: moves the car by its velocity and spin for one step.
  *
- * Takes the car. Saves the last world position (car+568), takes the local
- * acceleration and velocity into world space (car+532, +544), advances the world
- * position (car+556) by velocity * dt (car+1588) and rotates the orientation
- * (car+748) by angular velocity * dt via rotateuv; in game mode 4 the Euler angle
- * sum at car+736 is also advanced. Every 1024th frame (frame counter car+1808 & 1023
- * == 1023) the orientation is re-normalised (car_orientation_renormalize when the byte at
- * 0x801427A1 is set, otherwise each row by 1/|row|). The world velocity is taken
- * back into the car's frame, the largest tire-pressure excess over 0.5 (car+1500[4])
- * is turned into a lift of the car and the four tire entries are reset to 0.5, and
- * the world positions of the four tire contact points and four body corners are
- * rebuilt.
+ * Takes the car. Saves the last world position (lastRWR), takes the local acceleration and velocity into world space (RWA, RWV), advances the world
+ * position (RWR) by velocity * dt (dt_634_) and rotates the orientation (UV) by angular velocity * dt via rotateuv; in game mode 4 the Euler angle sum
+ * (euler_sum) is also advanced. Every 1024th frame (the frame counter fastin_lasttime & 1023 == 1023) the orientation is re-normalised
+ * (car_orientation_renormalize when cheat_super_speed is set, otherwise each row by 1/|row|). The world velocity is taken back into the car's frame,
+ * the largest tire-pressure excess over 0.5 (tpcomp, four entries) is turned into a lift of the car and the four tire entries are reset to 0.5, and
+ * the world positions of the four tire contact points and four body corners are rebuilt.
  *
- * Native: the car is a Car (the 3-vectors are runs of consecutive floats, checked below), the tire corners are CarSpec.tire_pos_x /
- * tire_pos_y / tire_positions (z), the two vectors of the frame are locals; the callees (vec3_mul_mat3, mat3_mul_vec3, rotateuv,
- * vec3_inv_len, car_orientation_renormalize) are the native functions, called directly in the end state; under the harness their registry
- * calls are replayed and their effects applied (the original's frame is 72 bytes: the vectors at +0 and +12).
+ * The 3-vectors are runs of consecutive floats (checked below), the tire corners are CarSpec.tire_pos_x / tire_pos_y / tire_positions (z), and the
+ * two vectors of the step are locals.
  *
- * ROM: 0x800D0424 (996 bytes)
+ * ROM: 0x800D0424
  */
-#include <stddef.h>
-#include "pp_rt.h"
-#include "rom_calls.h"
-#include "native/nat_idx.h"
-#include "native/nat_stage.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 #define RUN(last, first, n) _Static_assert(offsetof(Car, last) - offsetof(Car, first) == ((n) - 1) * sizeof(f32), "Car." #first " is not " #n " consecutive floats")
 RUN(UV_22, UV_00, 9);
@@ -41,13 +28,12 @@ RUN(RWV_z, RWV_x, 3);
 RUN(lastRWR_z, lastRWR_x, 3);
 
 void positions(Car *m);
-void (vec3_mul_mat3)(const f32 *vec, f32 *out, const f32 *mat);
-void (mat3_mul_vec3)(const f32 *vec, f32 *out, const f32 *mat);
+void vec3_mul_mat3(const f32 *vec, f32 *out, const f32 *mat);
+void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);
 void pp_rotateuv(const f32 *angles, f32 *mat);
 f32 pp_vec3_inv_len(const f32 *v);
-void (car_orientation_renormalize)(Car *car);
+void car_orientation_renormalize(Car *car);
 
-/* positions @ 0x800D0424 */
 void positions(Car *m)
 {
     f32 *const uv = &m->UV_00;
@@ -57,14 +43,14 @@ void positions(Car *m)
     f32 *const bodyrwr = &m->BODYRWR_0_x;
     f32 *const tpcomp[4] = { &m->tpcomp_0, &m->tpcomp_1, &m->tpcomp_2, &m->tpcomp_3 };
     f32 *const rwv = &m->RWV_x;
-    f32 u[3];    /* the frame's +0 vector */
-    f32 t[3];    /* +12 */
+    f32 u[3];    /* the step: velocity * dt, then angular velocity * dt, then the lift */
+    f32 t[3];    /* the lift in world space */
     f32 movef;
     s32 i;
 
     m->lastRWR_x = rwr[0], m->lastRWR_y = rwr[1], m->lastRWR_z = rwr[2];
-    (vec3_mul_mat3)(&m->A_x, &m->RWA_x, uv);
-    (vec3_mul_mat3)(&m->V_x, rwv, uv);
+    vec3_mul_mat3(&m->A_x, &m->RWA_x, uv);
+    vec3_mul_mat3(&m->V_x, rwv, uv);
     u[0] = rwv[0] * m->dt_634_;
     u[1] = rwv[1] * m->dt_634_;
     u[2] = rwv[2] * m->dt_634_;
@@ -82,7 +68,7 @@ void positions(Car *m)
     pp_rotateuv(u, uv);
     if ((m->fastin_lasttime & 1023) == 1023) {
         if (cheat_super_speed.super_speed != 0) {
-            (car_orientation_renormalize)(m);
+            car_orientation_renormalize(m);
         } else {
             for (i = 0; i < 3; i++) {
                 movef = pp_vec3_inv_len(&uv[i * 3]);
@@ -92,7 +78,7 @@ void positions(Car *m)
             }
         }
     }
-    (mat3_mul_vec3)(rwv, &m->V_x, uv);
+    mat3_mul_vec3(rwv, &m->V_x, uv);
     u[1] = 0.0f;
     for (i = 0; i < 4; i++) {
         movef = *tpcomp[i] - 0.5f;
@@ -104,7 +90,7 @@ void positions(Car *m)
     if (u[1] > 0.0f) {
         u[0] = 0.0f;
         u[2] = 0.0f;
-        (vec3_mul_mat3)(u, t, uv);
+        vec3_mul_mat3(u, t, uv);
         rwr[0] = t[0] + rwr[0];
         rwr[1] = t[1] + rwr[1];
         rwr[2] = t[2] + rwr[2];
@@ -115,7 +101,7 @@ void positions(Car *m)
         u[0] = m->tires->tire_pos_x[i];
         u[1] = m->tires->tire_pos_y[i] + *tpcomp[i];
         u[2] = m->tires->tire_positions[i];
-        (vec3_mul_mat3)(u, rwp, uv);
+        vec3_mul_mat3(u, rwp, uv);
         rwp[0] = rwp[0] + rwr[0];
         rwp[1] = rwp[1] + rwr[1];
         rwp[2] = rwp[2] + rwr[2];
@@ -124,17 +110,9 @@ void positions(Car *m)
         f32 *bp = &bodyr[i * 3];
         f32 *rwp = &bodyrwr[i * 3];
 
-        (vec3_mul_mat3)(bp, rwp, uv);
+        vec3_mul_mat3(bp, rwp, uv);
         rwp[0] = rwp[0] + rwr[0];
         rwp[1] = rwp[1] + rwr[1];
         rwp[2] = rwp[2] + rwr[2];
     }
 }
-
-PPRet pp_thunk_positions(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    positions((Car *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_positions = { "positions", 0x800D0424u, "i", 'v', 32, pp_thunk_positions, 'g' };

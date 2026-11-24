@@ -1,34 +1,21 @@
 /*
- * split_views_setup_2p_narrow — sets up the split-screen views for a given player count.
+ * split_views_setup_2p_narrow -- sets up the split-screen views for a given player count.
  *
- * With players > 0 it stores the count at 0x80146204 and builds the views:
- * one full-screen view for 1 player; two views of three quarters of the
- * screen width stacked top and bottom for 2 players; four quadrant views for
- * 3 or 4 players (a field-of-view scale per quadrant from 0x80123BEC..F8).
- * Each view is made by view_setup (0x800A5908) and gets a clip rectangle and
- * an entry in the view table at 0x8017A510 (72 bytes each). Returns the layout
- * id kept at 0x8017A63C: 0 for one view, 1 for two, 2 for four. The name does
- * not describe it: no wheels are drawn.
+ * With players > 0 it stores the count and builds the views: one full-screen view for 1 player; two views of three quarters of the screen width
+ * stacked top and bottom for 2 players; four quadrant views for 3 or 4 players (a field-of-view scale per quadrant). Each view is made by view_setup
+ * and gets a clip rectangle and an entry in the view table (view_projections[]). Returns the layout id: 0 for one view, 1 for two, 2 for four.
  *
- * Native: the views are view_projections[], their viewports viewports[1..6] (16 bytes each from 0x8011EA30) and clip rectangles the
- * roots view_rect_full / _two_top / _two_bottom / _quad_tl / _tr / _bl / _br (Rect16 at 0x80149870, B00, B20, B40, B58, B68, B78); the horizontal field of view is
- * the float word the model holds as fov_and_search_clock.fov_bits; view_setup is called directly.
+ * The views are view_projections[], their viewports viewports[1..6] and clip rectangles the roots view_rect_full / _two_top / _two_bottom / _quad_tl /
+ * _tr / _bl / _br (Rect16); the horizontal field of view is the float word the model holds as fov_and_search_clock.fov_bits.
  *
- * ROM: 0x800A6BE4 (2072 bytes)
+ * ROM: 0x800A6BE4
  */
-#include "pp_rt.h"
-#include "rom_calls.h"
-#undef split_views_setup_2p_narrow   /* rom_calls.h names the callers' macro; this file defines the function */
 #include "native/nat_bits.h"
-#include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
-
 
 s32 split_views_setup_2p_narrow(s32 players);
 void view_setup(s32 index, Vp16 *first, Rect16 *bounds, f32 horizontal, f32 vertical, f32 width, f32 height, f32 near_plane, f32 far_plane);
 
-/* split_views_setup_2p_narrow @ 0x800A6BE4 */
 s32 split_views_setup_2p_narrow(s32 players)
 {
     s32 width;
@@ -122,11 +109,3 @@ s32 split_views_setup_2p_narrow(s32 players)
     }
     return split_layout;
 }
-
-PPRet pp_thunk_split_views_setup_2p_narrow(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    r.i = (u32)split_views_setup_2p_narrow((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_split_views_setup_2p_narrow = { "split_views_setup_2p_narrow", 0x800A6BE4u, "i", 'i', 32, pp_thunk_split_views_setup_2p_narrow, 'g' };

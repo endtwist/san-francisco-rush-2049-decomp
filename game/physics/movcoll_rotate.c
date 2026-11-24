@@ -1,27 +1,14 @@
 /*
- * movcoll_rotate — rotates the moving-collision items of one object.
- * Takes a tag, an origin vector and two 3x3 matrices. For every item in the
- * moving-collision table (word at 0x801525EC, 32-byte items, count at 0x8015267C)
- * with that tag: the item's rest-pose face matrix (nine s16 at 2^-14) is
- * multiplied by both matrices and stored in the output record (0x801497F8, 24 bytes
- * per record) as nine s16 scaled by 16384; the item's rest vertex (position s16 with
- * 5-bit fractions, 1/32 units) is moved relative to the origin through both
- * matrices and stored back into the vertex table (word at 0x8015201C, 8 bytes per
- * vertex).
+ * movcoll_rotate -- rotates the moving-collision items of one object.
  *
- * Native: the items are MovcollItem records (movcoll_item), the output records CollPoly (coll_face) and CollVert (coll_vert); the big-endian s16 of
- * an item's rest pose are decoded from its byte members. The origin and matrices are typed parameters (the thunk copies them from the caller's
- * words); the callees (mat3_mul, vec3_mul_mat3) are the native functions, called directly.
+ * Takes a tag, an origin vector and two 3x3 matrices. For every item in the moving-collision table (MovcollItem records) with that tag: the item's
+ * rest-pose face matrix (nine big-endian s16 at 2^-14) is multiplied by both matrices and stored in the output face record (CollPoly, coll_face) as
+ * nine s16 scaled by 16384; the item's rest vertex (position s16 with 5-bit fractions, 1/32 units) is moved relative to the origin through both
+ * matrices and stored back into the vertex table (CollVert, coll_vert).
  *
- * ROM: 0x800BF838 (944 bytes)  movcoll_rotate
- * ROM: 0x800AD650 (228 bytes)  trk_poly_mat
+ * ROM: 0x800BF838  movcoll_rotate
+ * ROM: 0x800AD650  trk_poly_mat
  */
-#include "pp_rt.h"
-#include "native/nat_stage.h"
-#include "native/nat_thunk.h"
-#include "native/nat_idx.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "movcoll_native.h"
 #include "contact_native.h"
 
@@ -35,7 +22,7 @@ static s16 be_s16(const u8 *p)
     return (s16)((p[0] << 8) | p[1]);
 }
 
-/* trk_poly_mat @ 0x800AD650: the nine s16 of an item's rest pose as a float matrix (units of 2^-14) */
+/* trk_poly_mat: the nine s16 of an item's rest pose as a float matrix (units of 2^-14) */
 static void trk_poly_mat(const u8 *p, f32 (*o)[3])
 {
     s32 k;
@@ -44,7 +31,6 @@ static void trk_poly_mat(const u8 *p, f32 (*o)[3])
         o[k / 3][k % 3] = (f32)be_s16(p + 2 * k) * 6.1035156e-5f;
 }
 
-/* movcoll_rotate @ 0x800BF838 */
 void movcoll_rotate(s32 tag, const f32 *origin, const f32 (*m1)[3], const f32 (*m2)[3])
 {
     s32 i;
@@ -95,21 +81,3 @@ void movcoll_rotate(s32 tag, const f32 *origin, const f32 (*m1)[3], const f32 (*
         }
     }
 }
-
-PPRet pp_thunk_movcoll_rotate(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    f32 origin[3];
-    f32 m1[3][3];
-    f32 m2[3][3];
-
-    for (int j = 0; j < 3; j++)
-        origin[j] = nt_rdf(a[1].v.i + 4u * (u32)j);
-    for (int j = 0; j < 9; j++) {
-        m1[j / 3][j % 3] = nt_rdf(a[2].v.i + 4u * (u32)j);
-        m2[j / 3][j % 3] = nt_rdf(a[3].v.i + 4u * (u32)j);
-    }
-    movcoll_rotate((s32)a[0].v.i, origin, (const f32 (*)[3])m1, (const f32 (*)[3])m2);
-    return r;
-}
-const PPPortInfo pp_info_movcoll_rotate = { "movcoll_rotate", 0x800BF838u, "iiii", 'v', 32, pp_thunk_movcoll_rotate, 'g' };

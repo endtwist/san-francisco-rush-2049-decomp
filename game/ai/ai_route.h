@@ -1,9 +1,9 @@
 /*
- * ai_route.h — the route data the AI functions read: the points of a route and the table of the AI's ROM constants.
+ * ai_route.h -- the route data the AI functions read: the points of a route and the table of the AI's float constants.
  *
- * A route's points are a loader-owned run behind routes[k].points (8 bytes each: x, y, z, speed, type): the model's pointer reaches the first record only, so a
- * point is read from the state by its address, as the track functions do (the end state indexes routes[k].points). The checkpoint rows hold the first
- * point of each path (cp_first_point) and, from +0x30, the point count the path has reached by that row (ai_checkpoint_reach).
+ * A route's points are a loader-owned run behind routes[k].points (8 bytes each: x, y, z, speed, type); the model's pointer reaches the first record only,
+ * so a point is read through its address. The checkpoint rows hold the first point of each path and the point count each path has reached by that row
+ * (ai_checkpoint_reach).
  *
  * ROM: none (C helper)
  */
@@ -16,6 +16,12 @@
 #include "native/nat_idx.h"
 #include "native/nat_track_b6.h"
 #include "native/loaders/nl_gen.h"
+
+/* the navigation record keeps the car's point index and path in the high halves of the words nav_point and route (the low half of route is the preferred path) */
+static inline s16 point_of(const CarData *g) { return (s16)((u32)g->nav_point >> 16); }
+static inline void point_set(CarData *g, s16 v) { g->nav_point = (s32)(((u32)(u16)v << 16) | ((u32)g->nav_point & 0xFFFFu)); }
+static inline s16 path_of(const CarData *g) { return (s16)((u32)g->route >> 16); }
+static inline s16 preferred_path_of(const CarData *g) { return (s16)((u32)g->route & 0xFFFFu); }
 
 /* the point `index` of route `path` */
 static inline NlRoutePt8 ai_route_point(s32 path, s32 index)
@@ -33,7 +39,7 @@ static inline NlRoutePt8 ai_route_point(s32 path, s32 index)
     return pt;
 }
 
-/* the point count path `path` has reached at checkpoint row `c`: the halfword at +0x30 + 2 * path of the 80-byte row (raw_2E[1..3], then the row's index member, which follows them) */
+/* the point count path `path` has reached at checkpoint row `c`: second_point_rest[1..3] for paths 0 to 2, then the row's index member, which follows them */
 _Static_assert(offsetof(Checkpoint, index) == offsetof(Checkpoint, second_point_rest) + 4 * sizeof(s16), "Checkpoint.index follows raw_2E");
 static inline s16 ai_checkpoint_reach(const Checkpoint *c, s32 path)
 {
@@ -46,7 +52,7 @@ static inline s16 ai_checkpoint_reach(const Checkpoint *c, s32 path)
     __builtin_trap();
 }
 
-/* the entries of ai_path_consts (the ROM float constants of the AI) */
+/* the entries of ai_path_consts (the float constants of the AI) */
 enum {
     AI_STEER_MIN_SPEED,        /* a car slower than this is not steered by the target */
     AI_SPEED_FLAG_UNIT,        /* a route point's speed byte times this is its speed */

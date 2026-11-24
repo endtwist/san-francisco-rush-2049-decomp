@@ -1,30 +1,21 @@
 /*
- * whatslips — clutch and engine speed step.
+ * whatslips -- clutch and engine speed step.
  *
- * Works out the clutch torque limit from the clutch pedal (zero above 0.8,
- * else (0.8 - clutch) * 1.25 * params clutchmaxt, scaled by the tuning clutch
- * gain) and decides whether the engine is slipping against the driveline
- * (engine speed above clutch speed = driveshaft speed * total ratio). With
- * the clutch fully out or in neutral it frees the engine: no clutch torque,
- * engine speed integrated from engine torque alone. Otherwise it applies the
- * clutch torque (positive while slipping, negative when not), and locks the
- * engine speed to the clutch speed when one step would cross it. It also
- * stores the effective driveline inverse inertia and the torque passed to the
- * driveline. Engine speed is never allowed below 1000 rpm.
+ * Works out the clutch torque limit from the clutch pedal (zero above 0.8, else (0.8 - clutch) * 1.25 * the spec's clutchmaxt, scaled by the tuning
+ * clutch gain) and decides whether the engine is slipping against the driveline (engine speed above clutch speed = driveshaft speed * total ratio).
+ * With the clutch fully out or in neutral it frees the engine: no clutch torque, engine speed integrated from engine torque alone. Otherwise it
+ * applies the clutch torque (positive while slipping, negative when not), and locks the engine speed to the clutch speed when one step would cross
+ * it. It also stores the effective driveline inverse inertia and the torque passed to the driveline. Engine speed is never allowed below 1000 rpm.
  *
- * Native: the car is a Car (engangvel +0x408 engine speed, engtorque, clutch, clutchtorque, clutchangvel, dwangvel, dwtorque, dwinvmi,
- * efdwinvmi, totalratio, gear_3F4, dt_634_), its parameter record Car.tires (CarSpec enginvmi, clutchmaxt) and tuning record Car.params
- * (CarTuning clutch_gain).
+ * The car's members are engangvel, engtorque, clutch, clutchtorque, clutchangvel, dwangvel, dwtorque, dwinvmi, efdwinvmi, totalratio, gear_3F4 and
+ * dt_634_; its parameter record Car.tires is a CarSpec (enginvmi, clutchmaxt), its tuning record Car.params a CarTuning (clutch_gain).
  *
- * ROM: 0x800E2AC4 (428 bytes)
+ * ROM: 0x800E2AC4
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 void whatslips(Car *m);
 
-/* whatslips @ 0x800E2AC4 */
 void whatslips(Car *m)
 {
     const CarSpec *spec = m->tires;
@@ -67,11 +58,3 @@ void whatslips(Car *m)
     m->efdwinvmi = (f32)1.0 / ((f32)1.0 / m->dwinvmi + totratsq / spec->enginvmi);
     m->dwtorque = m->clutchtorque * m->totalratio;
 }
-
-PPRet pp_thunk_whatslips(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    whatslips((Car *)nat_map_host(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_whatslips = { "whatslips", 0x800E2AC4u, "i", 'v', 32, pp_thunk_whatslips, 'g' };

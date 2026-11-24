@@ -1,21 +1,15 @@
 /*
- * ai_path_nearest — finds the point of an AI path nearest to a position.
+ * ai_path_nearest -- finds the point of an AI path nearest to a position.
  *
- * Searches a window of 2*win+1 points (win = max(difference, 5)) around the
- * expected index on path `cur`, wrapping at the point count; the expected
- * index is the current point shifted by the difference between the paths'
- * row start indices. Distances are squared (float of the s16 differences)
- * and the first strict minimum wins. After the last point the scan
- * continues at the start index of the last row. Returns the best index.
- * Called by ai_path_search.
+ * Searches a window of 2 * win + 1 points (win = max(difference, 5)) around the expected index on path `cur`, wrapping at the point count; the expected
+ * index is the current point shifted by the difference between the paths' row start indices. Distances are squared (float of the s16 differences) and the
+ * first strict minimum wins. After the last point the scan continues at the start index of the last row. Returns the best index. Called by ai_path_search.
  *
- * ROM: 0x800E4300 (540 bytes)
- * Native: the position is the s16 triple of the caller, the rows are checkpoints[row] (ai_checkpoint_reach: the point count each path has reached by the row), the point counts
- * route_count(path), the points ai_route_point(path, index) and the constants ai_path_consts. The ROM has no frame of its own and spills its four register arguments into the
- * caller's argument area: the emulated stack is no state and the spill is not kept. ai_path_nearest (the registry entry the ROM callers use) takes the position as the address of
- * the caller's s16 triple.
+ * The rows are checkpoints[row] (ai_checkpoint_reach: the point count each path has reached by the row), the point counts route_count(path), the points
+ * ai_route_point(path, index) and the constants ai_path_consts.
+ *
+ * ROM: 0x800E4300
  */
-#include "ai/ai.h"
 #include "ai/ai_route.h"
 #include "native/nat_bounds.h"
 
@@ -31,7 +25,7 @@ s32 pp_ai_path_nearest(const s16 *pos, s32 a_prev, s32 a_pt, s32 a_row, s32 a_cu
     s16 best = 0;
     s16 win;
     s32 i;
-    s32 k = 0;
+    s32 k;
 
     if (row + 1 == cp_hdr.count)
         diff = (s16)((route_count(cur) - route_count(prev)) - d);
@@ -47,25 +41,21 @@ s32 pp_ai_path_nearest(const s16 *pos, s32 a_prev, s32 a_pt, s32 a_row, s32 a_cu
     while (i >= route_count(cur))
         i -= route_count(cur);
     win = (s16)(win * 2 + 1);
-    if (win > 0) {
-        for (;;) {
-            NlRoutePt8 p = ai_route_point(cur, i);
-            f32 dx = (f32)(p.x - pos[0]);
-            f32 dy = (f32)(p.y - pos[1]);
-            f32 dz = (f32)(p.z - pos[2]);
-            f32 dist = dx * dx + dy * dy + dz * dz;
+    for (k = 0; k < win; k++) {
+        NlRoutePt8 p = ai_route_point(cur, i);
+        f32 dx = (f32)(p.x - pos[0]);
+        f32 dy = (f32)(p.y - pos[1]);
+        f32 dz = (f32)(p.z - pos[2]);
+        f32 dist = dx * dx + dy * dy + dz * dz;
 
-            if (dist < bestd) {
-                bestd = dist;
-                best = (s16)i;
-            }
-            if (i == route_count(cur) - 1)
-                i = cp_first_point(&NAT_AT(checkpoints, cp_hdr.loop_checkpoint), cur);
-            else
-                i++;
-            if (++k == win)
-                break;
+        if (dist < bestd) {
+            bestd = dist;
+            best = (s16)i;
         }
+        if (i == route_count(cur) - 1)
+            i = cp_first_point(&NAT_AT(checkpoints, cp_hdr.loop_checkpoint), cur);
+        else
+            i++;
     }
     return best;
 }

@@ -1,25 +1,20 @@
 /*
- * update_game_data — copies each in-game car's model state into its game record.
+ * update_game_data -- copies each in-game car's model state into its game record.
  *
- * Stops the sim thread for the duration, runs game_reckon_all and then, for each of the 6 cars that is in the game and whose record
- * state (pl_excluded) is below 2, copies time, position, velocity, acceleration and orientation from the car model (cars[i]) into the
- * record (game_car[i]). The model's euler sum vector is moved to the record and zeroed. Body roll and pitch are low-passed (0.6/0.4 and
- * 0.7/0.3) from the summed wheel forces through the body's curve (body_curves, picked by the body class of the car type) and applied
- * to a second orientation matrix, and the four tire positions are rotated by the orientation and offset by the position. For slot
- * kinds 0 and 6 it also derives the in-tunnel flag from the most common wheel sound flag, sets or clears the model's appearance bits
- * (crash, wheel contact at speed above 20, thump, collidable) and calls wheel_surface_flags_update. Finally the appearance, collidable
- * and data_valid fields are copied and the collide time and state are managed. The thread is restarted at the end.
+ * Stops the sim thread for the duration, runs game_reckon_all and then, for each of the 6 cars that is in the game and whose record state
+ * (pl_excluded) is below 2, copies time, position, velocity, acceleration and orientation from the car model (cars[i]) into the record (game_car[i]).
+ * The model's euler sum vector is moved to the record and zeroed. Body roll and pitch are low-passed (0.6/0.4 and 0.7/0.3) from the summed wheel forces
+ * through the body's curve (body_force_curve, picked by the body class of the car type) and applied to a second orientation matrix, and the four tire
+ * positions are rotated by the orientation and offset by the position. For slot kinds 0 and 6 it also derives the in-tunnel flag from the most common
+ * wheel sound flag, sets or clears the model's appearance bits (crash, wheel contact at speed above 20, thump, collidable) and calls
+ * wheel_surface_flags_update. Finally the appearance, collidable and data_valid fields are copied and the collide time and state are managed. The
+ * thread is restarted at the end.
  *
- * Native: the model is a Car and the record a CarData; the curve a BodyCurve and the tire positions the members of the car spec
- * (tire_pos_x, tire_pos_y, tire_positions). The matrix helpers, vec3_mul_mat3 (it takes the spec's tire position by address),
- * wheel_surface_flags_update, game_reckon_all and the thread calls are direct calls on the native members.
+ * The model is a Car and the record a CarData; the curve a BodyCurve and the tire positions the members of the car spec (tire_pos_x, tire_pos_y,
+ * tire_positions).
  *
- * ROM: 0x800E847C (2100 bytes)
+ * ROM: 0x800E847C
  */
-#include "pp_rt.h"
-#include "native/nat_idx.h"
-#include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_track_b5.h"
 #include "native/nat_platform.h"
 
@@ -233,11 +228,3 @@ void update_game_data(void)
     }
     osStartThread(boot_game_thread());
 }
-
-PPRet pp_thunk_update_game_data(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    update_game_data();
-    return r;
-}
-const PPPortInfo pp_info_update_game_data = { "update_game_data", 0x800E847Cu, "", 'v', 32, pp_thunk_update_game_data, 'g' };

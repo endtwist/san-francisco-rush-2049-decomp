@@ -1,28 +1,16 @@
 /*
- * car_object_collide — collision response between a car and a moving
- * collision body.
+ * car_object_collide -- collision response between a car and a moving collision body.
  *
- * Puts the car's position relative to the body in the body's frame and
- * checks it against the body's x and z limits (inside both: the car is
- * overlapping the box). With the flag at car+0x640 set and the car inside,
- * it calls car_push_apply and stops. Otherwise it builds a force: along
- * x and z a spring-like term from the relative velocity (x2500, clamped
- * to +/-4000) and, when beside the box, a penetration term; along y 100
- * times the relative velocity. The force is carried back into the car
- * frame, scaled by the body's mass over the mean of both masses, and
- * subtracted from the car's force at +0x124. The flag at +0x640 is then
- * set, unless already set, game mode 0x8014A110 is 6 or the car's record
- * state is 2, when 0x8017A634 is 1, is 2 for a mode-2 car, or the force
- * exceeds 0.8 of the car value at +0x63C.
+ * Puts the car's position relative to the body in the body's frame and checks it against the body's x and z limits (inside both: the car is
+ * overlapping the box). With the car's `enabled` flag set and the car inside, it calls car_push_apply and stops. Otherwise it builds a force: along
+ * x and z a spring-like term from the relative velocity (x2500, clamped to +/-4000) and, when beside the box, a penetration term; along y 100 times
+ * the relative velocity. The force is carried back into the car frame, scaled by the body's mass over the mean of both masses, and subtracted from
+ * the car's centre force. `enabled` is then set, unless it is already set, game_mode is 6 or the car's record state is 2, when
+ * cheat_suicide_mode is 1, is 2 for a mode-2 car, or the force exceeds 0.8 of the car's crashthreshold.
  *
- * ROM: 0x800FD9F8 (1424 bytes)
- *
- * dc-direct: 0x800FD8DC=physics/car_push_apply.c, 0x800A61B0=math/mat3_mul_vec3.c, 0x8009E820=math/vec3_mul_mat3.c, 0x8008B3C8=math/vec3_length.c
+ * ROM: 0x800FD9F8
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_thunk.h"
 #include "native/nat_bounds.h"
 
 void car_push_apply(Car *car, const f32 *dir);
@@ -31,7 +19,7 @@ void vec3_mul_mat3(const f32 *vec, f32 *out, const f32 *mat);
 f32 pp_vec3_length(const f32 *v);
 void car_object_collide(s32 unused, Car *car, const MovcollBody *body, const f32 *dir, const f32 *pos);
 
-/* car_object_collide @ 0x800FD9F8: `car` against the moving collision body `body` (its shape record holds the box limits and the mass);
+/* car_object_collide: `car` against the moving collision body `body` (its shape record holds the box limits and the mass);
  * `pos` is the contact position in the body's frame, `dir` the push direction. `unused` is the first argument, which the code never reads. */
 void car_object_collide(s32 unused, Car *car, const MovcollBody *body, const f32 *dir, const f32 *pos)
 {
@@ -110,7 +98,7 @@ void car_object_collide(s32 unused, Car *car, const MovcollBody *body, const f32
         }
     }
     force[1] = local_vel[1] * 1.0e2f;
-    mass = (car->spring + shape->mass) * 0.5f;          /* spring: the word at +0x5C4 is the car's mass */
+    mass = (car->spring + shape->mass) * 0.5f;          /* spring is the car's mass here */
     vec3_mul_mat3(force, tmp, body->m);
     mat3_mul_vec3(tmp, local_pos, &car->reckon_UV_00);
     scale = shape->mass / mass;
@@ -125,18 +113,3 @@ void car_object_collide(s32 unused, Car *car, const MovcollBody *body, const f32
             car->enabled = 1;
     }
 }
-
-PPRet pp_thunk_car_object_collide(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    f32 dir[3], pos[3];
-    u32 i;
-
-    for (i = 0; i < 3; i++) {
-        dir[i] = nt_rdf(a[3].v.i + 4 * i);
-        pos[i] = nt_rdf(a[4].v.i + 4 * i);
-    }
-    car_object_collide((s32)a[0].v.i, (Car *)nat_ptr(a[1].v.i), (const MovcollBody *)nat_obj_at(NAT_SID_MovcollBody, a[2].v.i), dir, pos);
-    return r;
-}
-const PPPortInfo pp_info_car_object_collide = { "car_object_collide", 0x800FD9F8u, "iiiii", 'v', 32, pp_thunk_car_object_collide, 'g' };

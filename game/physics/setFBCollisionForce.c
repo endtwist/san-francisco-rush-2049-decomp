@@ -1,34 +1,20 @@
 /*
- * setFBCollisionForce — car-to-car contact force for one corner hit.
+ * setFBCollisionForce -- car-to-car contact force for one corner hit.
  *
- * m1 and m2 are the two car bodies and pos is the contact point in m2's frame.
- * The relative position and velocity are rotated into m2's frame; if the
- * contact lies inside m2's body box both ways it calls ForceApart instead.
- * Otherwise it builds a force from the relative velocity (x/z clamped to
- * +-4000, a 20000 * |overlap| spring term at the box edge, y = 100 * velocity),
- * splits it by the mass ratio and applies it as opposite centre forces on the
- * two cars. A hard hit sets each body's damage flag (+0x640). In battle mode
- * (game_mode 6) a car carrying the attack state (0x384 == 5) hitting an
- * opposing-team car with its charge timer at zero or below sets the timer to
- * 1/3, takes one off its counter and calls the battle hit function 0x8038D3A4.
+ * m1 and m2 are the two car bodies and pos is the contact point in m2's frame. The relative position and velocity are rotated into m2's frame; if the
+ * contact lies inside m2's body box both ways it calls ForceApart instead. Otherwise it builds a force from the relative velocity (x/z clamped to
+ * +-4000, a 20000 * |overlap| spring term at the box edge, y = 100 * velocity), splits it by the mass ratio and applies it as opposite centre forces
+ * on the two cars. A hard hit sets each body's damage flag (enabled). In battle mode (game_mode 6) a car carrying the attack state (state 5) hitting
+ * an opposing-team car with its charge timer at zero or below sets the timer to 1/3, takes one off its counter and calls the battle hit function
+ * (battle_apply_damage).
  *
- * Native: the bodies are Car records (m, m1, m2), the players CarData records of their slots, pos and dir vectors the thunk reads into locals; the body
- * box is the twelve BODYR floats from +0xF4 (four corners), the matrices and vectors of a body consecutive floats of its record. The vector
- * callees (mat3_mul_vec3, vec3_mul_mat3, vec3_length, ForceApart, battle_apply_damage) are the native functions, called directly.
+ * The bodies are Car records (m, m1, m2), the players CarData records of their slots; the body box is the twelve BODYR floats (four corners), the
+ * matrices and vectors of a body consecutive floats of its record.
  *
- * ROM: 0x800CE358 (2356 bytes)
- *
- * dc-direct: 0x800A61B0=math/mat3_mul_vec3.c, 0x8009E820=math/vec3_mul_mat3.c, 0x8008B3C8=math/vec3_length.c, 0x800CE1EC=physics/ForceApart.c, 0x8038D3A4=battle/battle_apply_damage.c
+ * ROM: 0x800CE358
  */
-#include <math.h>
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "native/nat_thunk.h"
-#include "rom_calls.h"
-#undef vec3_length
-#undef battle_apply_damage
 
 void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);
 void vec3_mul_mat3(const f32 *vec, f32 *out, const f32 *mat);
@@ -49,14 +35,13 @@ static CarData *player_of(const Car *c)
     return &NAT_AT(game_car, c->slot);
 }
 
-/* setFBCollisionForce @ 0x800CE358 */
 void pp_setFBCollisionForce(Car *m, Car *m1, Car *m2, const f32 *dir, const f32 *pos)
 {
-    f32 force[3];       /* the frame's +0 */
-    f32 rel[3];         /* +12 */
-    f32 local_a[3];     /* +36 */
-    f32 local_b[3];     /* +48 */
-    f32 local_c[3];     /* +60 */
+    f32 force[3];       /* the force on the pair */
+    f32 rel[3];         /* the relative position, then the relative velocity of the two cars */
+    f32 local_a[3];     /* the relative velocity in m2's frame */
+    f32 local_b[3];     /* the relative position in m2's frame */
+    f32 local_c[3];     /* the relative position in m1's frame */
     f32 mass;
     f32 scale;
     s32 beside;
@@ -191,14 +176,3 @@ void pp_setFBCollisionForce(Car *m, Car *m1, Car *m2, const f32 *dir, const f32 
             m2->enabled = 1;
     }
 }
-
-PPRet pp_thunk_setFBCollisionForce(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    f32 dir[3] = { nt_rdf(a[3].v.i), nt_rdf(a[3].v.i + 4), nt_rdf(a[3].v.i + 8) };
-    f32 pos[3] = { nt_rdf(a[4].v.i), nt_rdf(a[4].v.i + 4), nt_rdf(a[4].v.i + 8) };
-
-    pp_setFBCollisionForce((Car *)nat_ptr(a[0].v.i), (Car *)nat_ptr(a[1].v.i), (Car *)nat_ptr(a[2].v.i), dir, pos);
-    return r;
-}
-const PPPortInfo pp_info_setFBCollisionForce = { "setFBCollisionForce", 0x800CE358u, "iiiii", 'v', 32, pp_thunk_setFBCollisionForce, 'g' };

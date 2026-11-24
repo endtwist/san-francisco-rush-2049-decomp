@@ -1,22 +1,19 @@
 /*
- * road (phase A of the car physics) — wheel and suspension pass.
+ * road (phase A of the car physics) -- wheel and suspension pass.
  *
- * Zeroes the twelve body force floats, runs the wheel pre-pass, then for each wheel calls wheel_force with the tire world position to get the
- * road point. Compression suscomp[i] = tire compression tpcomp[i] - road y; wheel_gap[i] (the height) = -compression, the last value kept for
- * the air velocity; compression is clamped to [-3, 3] and the tire compression stored as max(0, compression). A negative compression marks the
- * wheel airborne (visual code 8 and road code 8). The air velocity airvel[i] is the height change times 1/dt (idt), clamped to [-40, 40].
- * Ends with the car-car contact test (phase A tail).
+ * Zeroes the twelve body force floats, runs the wheel pre-pass, then for each wheel calls wheel_force with the tire world position to get the road
+ * point. Compression suscomp[i] = tire compression tpcomp[i] - road y; wheel_gap[i] (the height) = -compression, the last value kept for the air
+ * velocity; compression is clamped to [-3, 3] and the tire compression stored as max(0, compression). A negative compression marks the wheel airborne
+ * (visual code 8 and road code 8). The air velocity airvel[i] is the height change times 1/dt (idt), clamped to [-40, 40]. Ends with the car-car
+ * contact test (phase A tail).
  *
- * ROM: 0x800CF06C (548 bytes)
- * Native: takes the car; wheel_force, wheel_pre_pass and the phase A tail are called directly (the road point is a local float[3]). The four wheel bases (36 bytes each from car+0x310) are the `wheel_basis` floats of the car
- * (heap_types.spec); the per-wheel arrays of the car record are runs of scalar members (checked below).
+ * Takes the car; wheel_force, wheel_pre_pass and the phase A tail are called directly (the road point is a local float[3]). The four wheel bases are
+ * the `wheel_basis` floats of the car; the per-wheel arrays of the car record are runs of scalar members (checked below).
+ *
+ * ROM: 0x800CF06C
  */
-#include <stddef.h>
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_idx.h"
-#include "rom_calls.h"
 
 #define RUN(first, last, n) (offsetof(Car, last) == offsetof(Car, first) + sizeof(f32) * ((n) - 1))
 _Static_assert(RUN(BODYFORCE_0_x, BODYFORCE_3_z, 12), "the body forces are not twelve consecutive floats");
@@ -77,11 +74,3 @@ void road(Car *car)
     }
     phys_phase_a_tail(car);
 }
-
-PPRet pp_thunk_road(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    road((Car *)nat_ptr(a[0].v.i));
-    return r;
-}
-const PPPortInfo pp_info_road = { "road", 0x800CF06Cu, "i", 'v', 32, pp_thunk_road, 'h' };
