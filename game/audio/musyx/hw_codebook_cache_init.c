@@ -24,8 +24,8 @@ void pp_hw_codebook_cache_init(s32 count)
     s32 i;
     CodebookNode *nodes;
     MX_CHECK_COUNT(count, audio_buffer_nodes);
-    hw_codebook_nodes_block = mx_alloc((u32)count * 20u, 0);          /* the heap block the original takes (its place in the heap stays); the nodes are a host array */
-    codebook_nodes = (CodebookNode *)calloc((size_t)(count > 0 ? count : 1), sizeof(CodebookNode));   /* the original writes node 0 even for no nodes */
+    hw_codebook_nodes_block = mx_alloc((u32)count * 20u, 0);          /* the heap block the original takes (its place in the heap stays); the nodes are the array audio_buffer_nodes */
+    codebook_nodes = audio_buffer_nodes;                              /* the original writes node 0 even for no nodes */
     codebook_buffers = mx_alloc((u32)(count * 256), 0);
     codebook_active = NULL;
     codebook_free = codebook_nodes;

@@ -53,4 +53,16 @@ static inline void dc_pi_requests_prepare(void)
     pi_requests = dc_pi_host_;
     dc_post_add(dc_pi_back_);
 }
+
+/* hw_dma_init makes the request list a host array and keeps the heap block it took (hw_dma_block) for hw_dma_exit: after the call the host array stands for the
+ * block in the address map, so the word pi_requests exports as the block's address ("map" entry: the words stay with the model's members) */
+extern u32 hw_dma_block;
+static void dc_dma_map_(void)
+{
+    u32 n = (u32)hw.dma_slot_count * 2u;
+
+    if (pi_requests != NULL && n != 0)
+        nat_foreign_add(hw_dma_block, n * 12u, pi_requests, n * (u32)sizeof *pi_requests, 12u, (u32)sizeof *pi_requests, "map");
+}
+static inline void dc_dma_init_post(void) { dc_post_add(dc_dma_map_); }
 #endif
