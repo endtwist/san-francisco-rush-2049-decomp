@@ -251,3 +251,6 @@ game/audio/voice_entity_alloc.c	dc-objects: voice_entity_free_list.head, voice_e
 game/audio/car_paint_palette_build.c	dc-include: "dc_tex_banks.h"
 game/audio/car_paint_palette_build.c	dc-pre: dc_palette_banks_prepare();   (the palette banks name loader arrays the state import leaves as tokens: decoded from the case words, dc_tex_banks.h)
 game/audio/car_paint_palette_build.c	dc-objects: car_model_slots.data   (the palette record of a car slot is a heap object the state import leaves as a pointer into the raw store)
+game/audio/skid_marks_fade.c	dc-include: "dc_tex_banks.h"
+game/audio/skid_marks_fade.c	dc-pre: dc_texture_banks_prepare();   (the texture banks name loader arrays the state import leaves as tokens: decoded from the case words, dc_tex_banks.h)
+game/audio/audio_shutdown.c	dc-answer: 0x800A4B6C, 0x80096238, 0x80020274, 0x800202C4   (voices_shutdown waits for the audio thread, music_stop, sndSilence and the sndIsIdle poll: the harness has no other thread, so their recorded words and results are applied, each has its own diffcheck)

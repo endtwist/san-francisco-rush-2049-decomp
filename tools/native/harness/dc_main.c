@@ -695,6 +695,15 @@ static int perturb_main(int k, int secs, int maxcases, const char *outdir, u32 w
     return made ? 0 : 3;
 }
 
+/* A busy-wait of the function under test (pp_spin) ends by what its callees answer (a recorded result of the polled call); the harness has no
+ * other thread to hand the time to, so the hook only guards against a wait that no answer ends. */
+static void dc_spin_hook(void)
+{
+    static unsigned spins;
+
+    if (++spins > 1000000u) pp_fault("busy-wait that no answered call ends", 0);
+}
+
 int main(int argc, char **argv)
 {
     int verbose = 0, xfirst = 0, secs = 20, maxcases = 0, nperturb = 0; u32 want = 0; const char *pert_out = NULL, *skip = NULL; int nfiles = 0; const char *files[4096];
@@ -724,6 +733,7 @@ int main(int argc, char **argv)
     if (!g_info) { fprintf(stderr, "dc: no registry entry for 0x%08X in this build\n", want); return 2; }
     for (int i = 0; i < nfiles; i++) if (load_file(files[i], want) < 0) return 2;
     gc_rdram_init(); pp_rt_init();
+    pp_spin_hook = dc_spin_hook;
     g_prer = malloc(GC_RDRAM_SIZE); g_pres = malloc(PP_SCRATCH_SIZE);
     pp_prefer_ports = 0;          /* every call the function makes goes to dc_unported_call */
     int pass = 0, fl = 0, dup = 0, ran = 0, nskip = 0;
