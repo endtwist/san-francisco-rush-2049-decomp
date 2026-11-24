@@ -270,7 +270,10 @@ static void *dc_arg_struct(s32 sid, u32 n64)
 {
     if (n64 == 0) return NULL;
     if (n64 == 0xFFFFFFFFu) return NAT_PTR_NONE;
-    if (dc_phys_(n64) >= GC_RDRAM_SIZE) pp_fault("dc_thunk: a record in the caller's frame", n64);
+    if (dc_phys_(n64) >= GC_RDRAM_SIZE) {
+        if (sid < 0) return NULL;       /* a `void *` of unknown record type: the function cannot read it, whatever number the case gives (an unused argument) */
+        pp_fault("dc_thunk: a record in the caller's frame", n64);
+    }
     return dc_ptr_in_(sid, n64);
 }
 
