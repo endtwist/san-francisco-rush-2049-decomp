@@ -23,7 +23,7 @@ u8 pp_synth_mcmd_set_pitch(VoiceState *state, MacroCommand *command)
     u32 ofrq;
     u32 no;
     frq = (u16)(command->word0 >> 8);
-    ofrq = state->pitch5C & 16777215;
+    ofrq = state->pitch5C & 0xFFFFFF;
     if (ofrq == frq) {
         state->key = (u8)(state->pitch5C >> 24);
         state->cents = 0;
@@ -53,6 +53,6 @@ u8 pp_synth_mcmd_set_pitch(VoiceState *state, MacroCommand *command)
             }
         }
     }
-    state->flags = state->flags | 256;
+    state->flags = state->flags | 0x100;
     return 0;
 }

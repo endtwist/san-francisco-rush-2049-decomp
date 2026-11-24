@@ -8,20 +8,14 @@
 #include "native/types.h"
 #include "musyx.h"
 
-
 u8 pp_synth_mcmd_age_cnt_vel(VoiceState *state, MacroCommand *command)
 {
-    {
-        u32 value;
-        value = (u16)(command->word0 >> 16) + (((command->word1 & 65535) * (state->volume30 >> 16)) >> 7);
-        if (value > 60000)
-            {
-                (state->age28 = 1966080000);
-            }
-        else
-            {
-                (state->age28 = value << 15);
-            }
-        return 0;
+    u32 value;
+    value = (u16)(command->word0 >> 16) + (((command->word1 & 0xFFFF) * (state->volume30 >> 16)) >> 7);
+    if (value > 60000) {
+        (state->age28 = 1966080000);
+    } else {
+        (state->age28 = value << 15);
     }
+    return 0;
 }

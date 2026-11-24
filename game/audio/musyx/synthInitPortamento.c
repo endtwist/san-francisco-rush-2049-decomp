@@ -15,9 +15,9 @@
 
 void pp_synthInitPortamento(VoiceState *state)
 {
-    if (!(state->flags & 524288)) {
+    if (!(state->flags & 0x80000)) {
         if (state->state98 == 1) {
-            if (!(state->flags & 8192)) {
+            if (!(state->flags & 0x2000)) {
                 state->glide = 0;
             } else {
                 state->glide = state->stored90;

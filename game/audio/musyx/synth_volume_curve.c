@@ -22,7 +22,7 @@ u32 pp_synth_volume_curve(u32 volume, u16 curve)
     if (curve != 0) {
         if ((table = pp_dataGetCurve(curve)) != NULL) {
             high = volume >> 16;
-            low = volume & 65535;
+            low = volume & 0xFFFF;
             if (high < 127) {
                 difference = low * (u32)(table[high + 1] - table[high]);
                 volume = difference + (u32)(table[high] << 16);

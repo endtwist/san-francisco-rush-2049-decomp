@@ -29,7 +29,7 @@ s32 pp_sndPushGroup(const u8 *groups, u16 identifier, u32 address, const u8 *rec
     const u8 *group;
     if (snd_engine.initialized && snd_group_stack.count < 128) {
         group = groups;
-        while (mxr_be32(group) != 4294967295u) {
+        while (mxr_be32(group) != 0xFFFFFFFFu) {
             if (mxr_be16(group + 4) == identifier) {
                 NAT_AT(snd_group_slots, snd_group_stack.count).group = (void *)group;
                 pp_snd_group_insert_macros(group_part(group, 0), resources);

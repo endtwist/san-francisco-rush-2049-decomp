@@ -32,27 +32,27 @@ void pp_s3dHandle(void)
     pp_s3d_start_lists_clear();
     for (emitter = nat_emitter(s3d.emitter_list); emitter != NULL; emitter = next) {
         next = emitter->next;
-        if (emitter->flags & 262144) {
+        if (emitter->flags & 0x40000) {
             pp_s3d_emitter_shutdown(emitter);
             continue;
         }
         if (emitter->flags & 131073) {
             (pp_s3d_emitter_calc)(emitter, &volume, &doppler, &pan_x, &pan_y, &pan_z);
         }
-        if (!(emitter->flags & 524288)) {
-            if (emitter->flags & 131072) {
+        if (!(emitter->flags & 0x80000)) {
+            if (emitter->flags & 0x20000) {
                 if (volume == 0.0f && (emitter->flags & 4)) {
-                    emitter->flags |= 524288;
-                    emitter->flags &= (u32)~131072;
+                    emitter->flags |= 0x80000;
+                    emitter->flags &= (u32)~0x20000;
                 } else if (emitter->flags & 1) {
                     if (pp_s3d_starting_emitter_add(emitter, volume, pan_x, pan_y, pan_z, doppler))
                         continue;
                 } else {
                     emitter->handle = (u32)pp_synthFXStart(emitter->sound_id, 127, 64);
-                    if (emitter->handle == 4294967295u) {
+                    if (emitter->handle == 0xFFFFFFFFu) {
                         if (!(emitter->flags & 2)) {
-                            emitter->flags |= 262144;
-                            emitter->flags &= (u32)~131072;
+                            emitter->flags |= 0x40000;
+                            emitter->flags &= (u32)~0x20000;
                         } else {
                             continue;
                         }
@@ -60,35 +60,35 @@ void pp_s3dHandle(void)
                 }
             } else {
                 emitter->handle = (u32)pp_sndFXCheck(emitter->handle);
-                if (emitter->handle == 4294967295u) {
+                if (emitter->handle == 0xFFFFFFFFu) {
                     if (emitter->flags & 2)
-                        emitter->flags |= 131072;
+                        emitter->flags |= 0x20000;
                     else
-                        emitter->flags |= 262144;
+                        emitter->flags |= 0x40000;
                 }
             }
-            if (emitter->handle != 4294967295u) {
+            if (emitter->handle != 0xFFFFFFFFu) {
                 if (emitter->flags & 1)
                     pp_s3d_running_emitter_add(emitter, volume);
                 if (volume == 0.0f && (emitter->flags & 4)) {
                     pp_synthSendKeyOff(emitter->handle);
-                    emitter->handle = 4294967295u;
+                    emitter->handle = 0xFFFFFFFFu;
                     if (emitter->flags & 2)
-                        emitter->flags |= 524288;
+                        emitter->flags |= 0x80000;
                     else
-                        emitter->flags |= 262144;
+                        emitter->flags |= 0x40000;
                 } else {
                     pp_s3d_fx_params_set(emitter, volume, pan_x, pan_y, pan_z, doppler);
                 }
             }
-            if (emitter->flags & 1048576) {
+            if (emitter->flags & 0x100000) {
                 emitter->fade = emitter->fade + 0.3f;
                 if (emitter->fade >= 1.0f)
-                    emitter->flags &= (u32)~1048576;
+                    emitter->flags &= (u32)~0x100000;
             }
         } else if (volume != 0.0f) {
-            emitter->flags &= (u32)~524288;
-            emitter->flags |= 131072;
+            emitter->flags &= (u32)~0x80000;
+            emitter->flags |= 0x20000;
         }
     }
     pp_s3d_emitters_start();

@@ -11,19 +11,15 @@
 #include "native/types.h"
 #include "musyx.h"
 
-
 u8 pp_synth_mcmd_goto(VoiceState *state, MacroCommand *command)
 {
-    {
-        u8 *address;
-        if ((address = pp_dataGetMacro((u16)(command->word0 >> 16))) != NULL)
-            {
-                (state->saved08 = state->command00);
-                (state->saved0C = state->current04);
-                (state->command00 = address);
-                (state->current04 = address + (command->word1 & 65535) * 8u);
-                return 0;
-            }
-        return (u8)pp_synth_mcmd_end(state, command);
+    u8 *address;
+    if ((address = pp_dataGetMacro((u16)(command->word0 >> 16))) != NULL) {
+        (state->saved08 = state->command00);
+        (state->saved0C = state->current04);
+        (state->command00 = address);
+        (state->current04 = address + (command->word1 & 0xFFFF) * 8u);
+        return 0;
     }
+    return (u8)pp_synth_mcmd_end(state, command);
 }

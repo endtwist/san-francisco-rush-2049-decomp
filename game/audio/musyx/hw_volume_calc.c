@@ -28,41 +28,41 @@ void pp_hw_volume_calc(u16 *left, u16 *right, u32 volume, u32 pan, u32 span, u16
     f32 gain;
     f32 factor;
     f32 scale;
-    if (volume > 8323072u) {
-        volume = 8323072u;
+    if (volume > 0x7F0000u) {
+        volume = 0x7F0000u;
     }
-    fraction = (f32)(volume & 65535u) * (1.0f / 65536.0f);
+    fraction = (f32)(volume & 0xFFFFu) * (1.0f / 65536.0f);
     gain = mx_interp(snd_pitch_ratio + 256, volume >> 16, fraction);
-    fraction = (f32)(span & 4194303u) * (1.0f / 4194304.0f);
+    fraction = (f32)(span & 0x3FFFFFu) * (1.0f / 4194304.0f);
     factor = mx_interp(pan_gain_curve, span >> 22, fraction);
     scale = mix_output_scale;
     *span_output = (u16)pp_f2i_s32(((gain * factor) * mix_span_scale) * scale);
-    span = 8388608u - span;
-    if (span >= 8388608u) {
-        span = 8323072u;
+    span = 0x800000u - span;
+    if (span >= 0x800000u) {
+        span = 0x7F0000u;
     }
-    fraction = (f32)(span & 4194303u) * (1.0f / 4194304.0f);
+    fraction = (f32)(span & 0x3FFFFFu) * (1.0f / 4194304.0f);
     factor = mx_interp(pan_gain_curve, span >> 22, fraction);
     gain = gain * factor;
-    if (pan == 8388608u) {
+    if (pan == 0x800000u) {
         *left = (u16)pp_f2i_s32((gain * mix_center_left) * scale);
         *right = (u16)pp_f2i_s32((gain * mix_center_right) * scale);
     } else {
-        fraction = (f32)(pan & 4194303u) * (1.0f / 4194304.0f);
+        fraction = (f32)(pan & 0x3FFFFFu) * (1.0f / 4194304.0f);
         factor = mx_interp(pan_gain_curve, pan >> 22, fraction);
         *left = (u16)pp_f2i_s32((gain * factor) * scale);
-        pan = 8388608u - pan;
-        if (pan >= 8388608u) {
-            pan = 8323072u;
+        pan = 0x800000u - pan;
+        if (pan >= 0x800000u) {
+            pan = 0x7F0000u;
         }
-        fraction = (f32)(pan & 4194303u) * (1.0f / 4194304.0f);
+        fraction = (f32)(pan & 0x3FFFFFu) * (1.0f / 4194304.0f);
         factor = mx_interp(pan_gain_curve, pan >> 22, fraction);
         *right = (u16)pp_f2i_s32((gain * factor) * scale);
     }
-    if (aux > 8323072u) {
-        aux = 8323072u;
+    if (aux > 0x7F0000u) {
+        aux = 0x7F0000u;
     }
-    fraction = (f32)(aux & 65535u) * (1.0f / 65536.0f);
+    fraction = (f32)(aux & 0xFFFFu) * (1.0f / 65536.0f);
     gain = mx_interp(snd_pitch_ratio + 256, aux >> 16, fraction);
     *aux_output = (u16)pp_f2i_s32((gain * mix_aux_scale) * scale);
 }

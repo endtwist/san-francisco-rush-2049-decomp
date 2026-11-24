@@ -24,7 +24,7 @@ s32 pp_dataRemoveSampleReference(u16 id)
     found = 0;
     for (i = 0; i < (u32)data_sample_registry.sample_dir_count; i++) {
         used = 0;
-        for (resource = sample_dir_table[i].records; resource->identifier != 65535; resource++) {
+        for (resource = sample_dir_table[i].records; resource->identifier != 0xFFFF; resource++) {
             if (resource->identifier == id) {
                 found = 1;
                 resource->references = (u16)(resource->references - 1);

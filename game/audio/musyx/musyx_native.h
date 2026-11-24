@@ -38,11 +38,11 @@ static inline u32 mx_seq_private_id(u32 identifier)
 {
     s32 i;
     for (i = 0; i < MX_COUNT(seq_contexts); ++i) {
-        if (seq_contexts[i].inactiveFC1 == 0 && seq_contexts[i].identifier == (identifier & 2147483647u)) {
-            return (identifier & 2147483648u) | (u32)i;
+        if (seq_contexts[i].inactiveFC1 == 0 && seq_contexts[i].identifier == (identifier & 0x7FFFFFFFu)) {
+            return (identifier & 0x80000000u) | (u32)i;
         }
     }
-    return 4294967295u;
+    return 0xFFFFFFFFu;
 }
 
 #endif

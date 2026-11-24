@@ -13,11 +13,11 @@ u32 pp_synth_legato_try(u8 key, u8 channel, u8 set)
 {
     u32 identifier;
     if (channel != 255 && (u8)pp_synth_porta_flag_get(channel, set) != 0) {
-        key = (u8)(key & 127);
+        key = (u8)(key & 0x7F);
         identifier = pp_synth_legato_retrigger(key, channel, set);
-        if (identifier != 4294967295u) {
+        if (identifier != 0xFFFFFFFFu) {
             return identifier;
         }
     }
-    return 4294967295u;
+    return 0xFFFFFFFFu;
 }

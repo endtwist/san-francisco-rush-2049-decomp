@@ -39,7 +39,7 @@ void pp_snd_audio_frame(void)
         target = (u16)(hw.ai_playing_index - 1);
     if (snd_engine.initialized != 0)
         pp_s3dHandle();
-    if (hw.last_built_index != 65535) {
+    if (hw.last_built_index != 0xFFFF) {
         pp_hw_dma_wait();
         pp_hw_dma_list_reset();
         pp_hw_codebook_cache_age();

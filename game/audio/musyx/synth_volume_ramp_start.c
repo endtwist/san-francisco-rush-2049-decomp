@@ -38,6 +38,6 @@ u8 pp_synth_volume_ramp_start(VoiceState *state, MacroCommand *command, u32 star
     state->volume_target = target;
     state->volume_delta = pp_div_s32((s32)(target - start), milliseconds);
     state->volume30 = start;
-    state->flags |= 131072;
+    state->flags |= 0x20000;
     return 0;
 }

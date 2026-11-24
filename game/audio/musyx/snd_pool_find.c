@@ -15,7 +15,7 @@
 const u8 *pp_snd_pool_find(u16 id, const u8 *entry)
 {
     u32 offset;
-    while ((offset = mxr_be32(entry)) != 4294967295u) {
+    while ((offset = mxr_be32(entry)) != 0xFFFFFFFFu) {
         if (mxr_be16(entry + 4) == id) {
             return entry;
         }

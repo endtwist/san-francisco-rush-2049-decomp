@@ -18,19 +18,19 @@ s32 pp_synth_fx_set_doppler(u32 identifier, u16 value)
     s32 result = -1;
     u8 slot;
     identifier = pp_vidGetInternalId(identifier);
-    while (identifier != 4294967295u) {
-        voice = &NAT_AT(synth_voice_table, identifier & 255);
+    while (identifier != 0xFFFFFFFFu) {
+        voice = &NAT_AT(synth_voice_table, identifier & 0xFF);
         if (voice->identifier != identifier) {
             return result;
         }
         result = 0;
-        slot = (u8)(identifier & 255);
+        slot = (u8)(identifier & 0xFF);
         if (voice->flags & 2) {
             pp_inpSetMidiCtrl(132, slot, voice->channel55, (u8)(value >> 7));
-            pp_inpSetMidiCtrl(133, slot, voice->channel55, (u8)(value & 127));
+            pp_inpSetMidiCtrl(133, slot, voice->channel55, (u8)(value & 0x7F));
         } else {
             pp_inpSetMidiCtrl(132, slot, voice->set, (u8)(value >> 7));
-            pp_inpSetMidiCtrl(133, slot, voice->set, (u8)(value & 127));
+            pp_inpSetMidiCtrl(133, slot, voice->set, (u8)(value & 0x7F));
         }
         identifier = voice->next_identifier;
     }

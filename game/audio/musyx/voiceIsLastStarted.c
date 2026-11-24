@@ -13,7 +13,7 @@
 s32 pp_voiceIsLastStarted(VoiceState *voice)
 {
     u8 index;
-    if (voice->identifier != 4294967295u && voice->channel != 255) {
+    if (voice->identifier != 0xFFFFFFFFu && voice->channel != 255) {
         index = (u8)voice->identifier;
         if (voice->set == 255) {
             MX_CHECK(index, last_started);

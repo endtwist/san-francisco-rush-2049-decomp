@@ -42,7 +42,7 @@ u32 pp_seqStartPlay(const u8 *bank_a, const u8 *bank_b, const u8 *program, const
             break;
     }
     if (slot == 8)
-        return 4294967295u;
+        return 0xFFFFFFFFu;
     context = &seq_contexts[slot];
     context->request_pending = 0;
     context->bank_a = (void *)bank_a;
@@ -54,14 +54,14 @@ u32 pp_seqStartPlay(const u8 *bank_a, const u8 *bank_b, const u8 *program, const
     for (i = 0; i < 64; i++)
         context->channels528[i] = context->channelFC4;
     if (!options) {
-        context->enabled = context->second114 = 4294967295u;
+        context->enabled = context->second114 = 0xFFFFFFFFu;
         context->speed = 256;
     } else {
         if (options->flags & 1) {
             context->enabled = options->enabled[0];
             context->second114 = options->enabled[1];
         } else {
-            context->enabled = context->second114 = 4294967295u;
+            context->enabled = context->second114 = 0xFFFFFFFFu;
         }
         if (options->flags & 2)
             context->speed = options->speed;
@@ -103,7 +103,7 @@ u32 pp_seqStartPlay(const u8 *bank_a, const u8 *bank_b, const u8 *program, const
     for (i = 0; i < 16; i++)
         pp_inpResetMidiCtrl((u8)i, (u8)slot);
     for (i = 0; i < 16; i++)
-        context->programs[i] = 4294967295u;
+        context->programs[i] = 0xFFFFFFFFu;
     bank = bank_a;
     map = context->map_a;
     for (pass = 0; pass < 2; pass++) {

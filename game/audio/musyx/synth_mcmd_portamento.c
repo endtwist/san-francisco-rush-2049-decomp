@@ -27,15 +27,15 @@ u8 pp_synth_mcmd_portamento(VoiceState *state, MacroCommand *command)
     state->stored90 = time;
     switch ((s32)(u8)(command->word0 >> 8)) {
     case 0:
-        state->flags &= (u32)~2048;
-        state->flags |= 4096;
+        state->flags &= (u32)~0x800;
+        state->flags |= 0x1000;
         if (state->channel != 255)
             pp_synth_porta_flag_set(state->channel, state->set, 0);
         break;
     case 1:
-        if (!(state->flags & 2048))
+        if (!(state->flags & 0x800))
             pp_synthInitPortamento(state);
-        state->flags |= 6144;
+        state->flags |= 0x1800;
         break;
     }
     return 0;

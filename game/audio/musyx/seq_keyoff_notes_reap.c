@@ -17,7 +17,7 @@ void pp_seq_keyoff_notes_reap(void)
     entry = seq.current_context->note_tail;
     while (entry != NULL) {
         next = entry->next;
-        if (pp_sndFXCheck(entry->identifier) == 4294967295u)
+        if (pp_sndFXCheck(entry->identifier) == 0xFFFFFFFFu)
             pp_seq_keyoff_note_free(entry);
         entry = next;
     }

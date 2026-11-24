@@ -17,7 +17,7 @@ void pp_seq_track_time_advance(void)
     for (i = 0; i < 64; i++) {
         if (ctx->track_events[i] || ctx->track_pitch_stream[i] || ctx->track_mod_stream[i]) {
             sum = (s32)(ctx->track_fraction[i] + ctx->fraction118);
-            ctx->track_fraction[i] = (u32)sum & 65535;
+            ctx->track_fraction[i] = (u32)sum & 0xFFFF;
             sum = sum >> 16;
             ctx->track_whole[i] = (s32)((u32)ctx->track_whole[i] + (u32)sum + (u32)ctx->whole11C);
         }

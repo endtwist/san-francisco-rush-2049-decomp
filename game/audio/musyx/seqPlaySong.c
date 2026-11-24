@@ -36,7 +36,7 @@ s32 pp_seqPlaySong(u16 id, u16 program_id, const u8 *stream, const SequenceOptio
                     bank_a = resource + mxr_be32(resource + 0x1C) + 8;
                     bank_b = resource + mxr_be32(resource + 0x20) + 8;
                     program = resource + mxr_be32(resource + 0x24) + 8;
-                    for (; mxr_be16(program) != 65535; program += 132) {
+                    for (; mxr_be16(program) != 0xFFFF; program += 132) {
                         if (mxr_be16(program) == program_id) {
                             if (unlocked) {
                                 result = pp_seqStartPlay(bank_a, bank_b, program, stream, options);

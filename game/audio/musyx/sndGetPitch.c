@@ -19,7 +19,7 @@ u32 pp_sndGetPitch(u8 note, u32 encoded_value)
     u8 reference;
     f32 factor;
     f32 value;
-    if (encoded_value == 4294967295u) {
+    if (encoded_value == 0xFFFFFFFFu) {
         encoded_value = 1073763874u;
     }
     reference = (u8)(encoded_value >> 24);
@@ -29,9 +29,9 @@ u32 pp_sndGetPitch(u8 note, u32 encoded_value)
         } else {
             factor = NAT_AT(snd_pitch_ratio, 128 + (reference - note));
         }
-        value = factor * (f32)(encoded_value & 16777215u);
+        value = factor * (f32)(encoded_value & 0xFFFFFFu);
     } else {
-        value = (f32)(encoded_value & 16777215u);
+        value = (f32)(encoded_value & 0xFFFFFFu);
     }
     return pp_f2i_u32((value * 4096.0f) / (f32)synth.mixer_rate);
 }

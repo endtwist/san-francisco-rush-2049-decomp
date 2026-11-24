@@ -23,7 +23,7 @@ void pp_synthInit(u32 configuration)
     synth.mono = 0;
     for (i = 0; i < 32; i++) {
         VoiceState *voice = &NAT_AT(synth_voice_table, i);
-        voice->identifier = 4294967295u;
+        voice->identifier = 0xFFFFFFFFu;
         voice->command00 = NULL;
         voice->flags = 0;
         voice->age28 = 0;

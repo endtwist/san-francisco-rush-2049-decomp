@@ -33,7 +33,7 @@ void pp_seqCrossFade(const SequenceRequest *state, u32 *result, u8 unlocked)
     SequenceContext *context;
     memset(&options, 0, sizeof options);
     index = pp_seqGetPrivateId(state->identifier);
-    if (index != 4294967295u) {
+    if (index != 0xFFFFFFFFu) {
         if (state->flags & 4) {
             context = &NAT_AT(seq_contexts, index);
             /* the request is copied into the context (the whole record, pads included) and runs at the next marker of the sequence */
@@ -41,7 +41,7 @@ void pp_seqCrossFade(const SequenceRequest *state, u32 *result, u8 unlocked)
             context->request.flags = (u8)(context->request.flags & ~4);
             context->request_pending = 1;
             context->request_result = result;
-            *result = state->identifier | 2147483648u;
+            *result = state->identifier | 0x80000000u;
         } else {
             if (unlocked) {
                 if (state->flags & 1)
@@ -60,7 +60,7 @@ void pp_seqCrossFade(const SequenceRequest *state, u32 *result, u8 unlocked)
             }
             if (result != NULL) {
                 if (state->flags & 2) {
-                    if (pp_seqGetPrivateId(state->next_identifier) != 4294967295u) {
+                    if (pp_seqGetPrivateId(state->next_identifier) != 0xFFFFFFFFu) {
                         if (unlocked) {
                             pp_seqContinue(state->next_identifier);
                             pp_seqVolume(state->channel, state->next_duration, state->next_identifier, 0);
@@ -78,7 +78,7 @@ void pp_seqCrossFade(const SequenceRequest *state, u32 *result, u8 unlocked)
                         }
                         *result = state->next_identifier;
                     } else {
-                        *result = 4294967295u;
+                        *result = 0xFFFFFFFFu;
                     }
                 } else {
                     options.flags = 4;
@@ -98,11 +98,11 @@ void pp_seqCrossFade(const SequenceRequest *state, u32 *result, u8 unlocked)
                     options.fade_count = 0;
                     if (unlocked) {
                         *result = (u32)pp_seqPlaySong(state->group, state->program, (const u8 *)state->stream, &options, 1);
-                        if (*result != 4294967295u && (state->flags & 128))
+                        if (*result != 0xFFFFFFFFu && (state->flags & 0x80))
                             pp_seqMute(*result, 0, 0);
                     } else {
                         *result = (u32)pp_sndSeqPlayEx(state->group, state->program, (const u8 *)state->stream, &options);
-                        if (*result != 4294967295u && (state->flags & 128))
+                        if (*result != 0xFFFFFFFFu && (state->flags & 0x80))
                             pp_sndSeqMute(*result, 0, 0);
                     }
                 }

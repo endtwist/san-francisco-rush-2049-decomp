@@ -31,10 +31,10 @@ u16 pp_inpGetMidiCtrl(u8 controller, u8 channel, u8 set)
         pair = ctrl + (controller & 31);
         return (u16)((pair[0] << 7) | pair[32]);
     } else if (controller == 128 || controller == 129) {
-        pair = ctrl + (controller & 254);
+        pair = ctrl + (controller & 0xFE);
         return (u16)((pair[0] << 7) | pair[1]);
     } else if (controller == 132 || controller == 133) {
-        pair = ctrl + (controller & 254);
+        pair = ctrl + (controller & 0xFE);
         return (u16)((pair[0] << 7) | pair[1]);
     } else if (controller < 70) {
         return (u16)(ctrl[controller] < 64 ? 0 : 16383);

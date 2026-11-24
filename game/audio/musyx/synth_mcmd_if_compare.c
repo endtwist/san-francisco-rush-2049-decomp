@@ -9,32 +9,26 @@
 #include "native/types.h"
 #include "musyx.h"
 
-
 u8 pp_synth_mcmd_if_compare(VoiceState *voice, MacroCommand *command, u8 comparison)
 {
-    {
-        s16 left;
-        s16 right;
-        u8 condition;
-        left = (s16)pp_synth_var_get(voice, (u8)(command->word0 >> 8), (u8)(command->word0 >> 16));
-        right = (s16)pp_synth_var_get(voice, (u8)(command->word0 >> 24), (u8)command->word1);
-        switch ((s32)comparison)
-            {
-                case 0:
-                    condition = (u8)(left == right);
-                break;
-                case 1:
-                    condition = (u8)(left < right);
-                break;
-            }
-        if ((command->word1 >> 8) & 255)
-            {
-                condition = (u8)!condition;
-            }
-        if (condition)
-            {
-                (voice->current04 = voice->command00 + ((command->word1 >> 16) & 65535) * 8u);
-            }
-        return 0;
+    s16 left;
+    s16 right;
+    u8 condition;
+    left = (s16)pp_synth_var_get(voice, (u8)(command->word0 >> 8), (u8)(command->word0 >> 16));
+    right = (s16)pp_synth_var_get(voice, (u8)(command->word0 >> 24), (u8)command->word1);
+    switch ((s32)comparison) {
+        case 0:
+            condition = (u8)(left == right);
+            break;
+        case 1:
+            condition = (u8)(left < right);
+            break;
     }
+    if ((command->word1 >> 8) & 0xFF) {
+        condition = (u8)!condition;
+    }
+    if (condition) {
+        (voice->current04 = voice->command00 + ((command->word1 >> 16) & 0xFFFF) * 8u);
+    }
+    return 0;
 }

@@ -19,7 +19,7 @@ void pp_s3d_emitter_shutdown(Emitter *state)
         state->previous->next = state->next;
     else
         s3d.emitter_list = state->next;
-    state->flags &= 65535u;
-    if (state->handle != 4294967295u)
+    state->flags &= 0xFFFFu;
+    if (state->handle != 0xFFFFFFFFu)
         pp_synthSendKeyOff(state->handle);
 }

@@ -7,16 +7,11 @@
 #include "native/types.h"
 #include "musyx.h"
 
-
 u32 pp_vid_next_id(void)
 {
-    {
-        u32 value;
-        do
-            {
-                value = vid_list.next_id++;
-            }
-        while (value == 4294967295u);
-        return value;
-    }
+    u32 value;
+    do {
+        value = vid_list.next_id++;
+    } while (value == 0xFFFFFFFFu);
+    return value;
 }

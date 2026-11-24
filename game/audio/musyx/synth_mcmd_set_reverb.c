@@ -7,12 +7,9 @@
 #include "native/types.h"
 #include "musyx.h"
 
-
 u8 pp_synth_mcmd_set_reverb(VoiceState *state, MacroCommand *command)
 {
-    {
-        (state->depth99 = (u8)(command->word0 >> 8));
-        (state->flag9A = (u8)(command->word0 >> 16));
-        return 0;
-    }
+    (state->depth99 = (u8)(command->word0 >> 8));
+    (state->flag9A = (u8)(command->word0 >> 16));
+    return 0;
 }

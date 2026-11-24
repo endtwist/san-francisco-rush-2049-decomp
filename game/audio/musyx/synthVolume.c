@@ -37,7 +37,7 @@ void pp_synthVolume(u8 volume, u16 time, u8 vGroup, u8 seqMode, u32 seqId)
         for (i = 0; i < 32; ++i) {
             if (synth_channels[i].type == 0 || synth_channels[i].type == 1) {
                 synth_channel_fade(&synth_channels[i], volume, time, ticks);
-                synth_channels[i].seqId = 4294967295u;
+                synth_channels[i].seqId = 0xFFFFFFFFu;
             }
         }
         return;
@@ -45,7 +45,7 @@ void pp_synthVolume(u8 volume, u16 time, u8 vGroup, u8 seqMode, u32 seqId)
         for (i = 0; i < 32; ++i) {
             if (synth_channels[i].type == 2 || synth_channels[i].type == 3) {
                 synth_channel_fade(&synth_channels[i], volume, time, ticks);
-                synth_channels[i].seqId = 4294967295u;
+                synth_channels[i].seqId = 0xFFFFFFFFu;
             }
         }
         return;
@@ -57,7 +57,7 @@ void pp_synthVolume(u8 volume, u16 time, u8 vGroup, u8 seqMode, u32 seqId)
         for (i = 0; i < 32; ++i) {
             if (synth_channels[i].type == type) {
                 synth_channel_fade(&synth_channels[i], volume, time, ticks);
-                synth_channels[i].seqId = 4294967295u;
+                synth_channels[i].seqId = 0xFFFFFFFFu;
             }
         }
         return;

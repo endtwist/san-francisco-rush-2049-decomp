@@ -38,7 +38,7 @@ u8 pp_synth_mcmd_start_sample(VoiceState *state, MacroCommand *command)
         }
         if (sample_info.offset >= sample_info.length)
             sample_info.offset = sample_info.length - 1;
-        pp_hwInitSamplePlayback(state->identifier & 255, &sample_info, (u8)((state->flags & 512) == 0));
+        pp_hwInitSamplePlayback(state->identifier & 0xFF, &sample_info, (u8)((state->flags & 0x200) == 0));
         state->pitch5C = sample_info.frequency;
         state->sample_data58 = sample_info.data;
         state->flags |= 32;

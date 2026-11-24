@@ -9,26 +9,19 @@
 #include "native/types.h"
 #include "musyx.h"
 
-
 u8 pp_synth_mcmd_scale_volume(VoiceState *state, MacroCommand *command)
 {
-    {
-        u16 curve;
-        if ((u8)(command->word1 >> 8) == 0)
-            {
-                (state->volume30 = ((u8)(command->word0 >> 8) * state->volume30) >> 7);
-            }
-        else
-            {
-                (state->volume30 = ((u8)(command->word0 >> 8) * state->originalVolume34) >> 7);
-            }
-        (state->volume30 = state->volume30 + (u32)((u8)(command->word0 >> 16) << 16));
-        if (state->volume30 > 8323072)
-            {
-                (state->volume30 = 8323072);
-            }
-        curve = (u16)(((u8)(command->word0 >> 24) << 8) | (u8)command->word1);
-        (state->volume30 = pp_synth_volume_curve(state->volume30, curve));
-        return 0;
+    u16 curve;
+    if ((u8)(command->word1 >> 8) == 0) {
+        (state->volume30 = ((u8)(command->word0 >> 8) * state->volume30) >> 7);
+    } else {
+        (state->volume30 = ((u8)(command->word0 >> 8) * state->originalVolume34) >> 7);
     }
+    (state->volume30 = state->volume30 + (u32)((u8)(command->word0 >> 16) << 16));
+    if (state->volume30 > 8323072) {
+        (state->volume30 = 8323072);
+    }
+    curve = (u16)(((u8)(command->word0 >> 24) << 8) | (u8)command->word1);
+    (state->volume30 = pp_synth_volume_curve(state->volume30, curve));
+    return 0;
 }

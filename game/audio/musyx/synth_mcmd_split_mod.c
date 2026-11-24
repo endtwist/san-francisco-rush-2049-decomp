@@ -8,24 +8,18 @@
 #include "native/types.h"
 #include "musyx.h"
 
-
 u8 pp_synth_mcmd_split_mod(VoiceState *state, MacroCommand *command)
 {
-    {
-        u8 *address;
-        u8 modulation;
-        if (state->channel != 255)
-            {
-                modulation = (u8)((u16)pp_inpGetModulation(state) >> 7);
-                if (modulation >= (u8)(command->word0 >> 8))
-                    {
-                        if ((address = pp_dataGetMacro((u16)(command->word0 >> 16))) != NULL)
-                            {
-                                (state->command00 = address);
-                                (state->current04 = address + (command->word1 & 65535) * 8u);
-                            }
-                    }
+    u8 *address;
+    u8 modulation;
+    if (state->channel != 255) {
+        modulation = (u8)((u16)pp_inpGetModulation(state) >> 7);
+        if (modulation >= (u8)(command->word0 >> 8)) {
+            if ((address = pp_dataGetMacro((u16)(command->word0 >> 16))) != NULL) {
+                (state->command00 = address);
+                (state->current04 = address + (command->word1 & 0xFFFF) * 8u);
             }
-        return 0;
+        }
     }
+    return 0;
 }

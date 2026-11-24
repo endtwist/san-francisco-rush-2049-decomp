@@ -17,7 +17,7 @@ static s32 seq_find(u32 identifier)
 {
     s32 i;
     for (i = 0; i < 8; ++i) {
-        if (seq_contexts[i].inactiveFC1 == 0 && seq_contexts[i].identifier == (identifier & 2147483647u)) {
+        if (seq_contexts[i].inactiveFC1 == 0 && seq_contexts[i].identifier == (identifier & 0x7FFFFFFFu)) {
             return i;
         }
     }
@@ -32,7 +32,7 @@ void pp_seqVolume(u8 channel, u16 duration, u32 identifier, u8 flags)
     s32 i;
     if (index >= 0) {
         SequenceContext *ctx = &seq_contexts[index];
-        if (!(identifier & 2147483648u)) {
+        if (!(identifier & 0x80000000u)) {
             pp_synthVolume(channel, duration, ctx->channelFC4, flags, original);
             for (i = 0; i < 64; i++) {
                 if (ctx->channels528[i] != ctx->channelFC4) {
@@ -53,7 +53,7 @@ void pp_seqVolume(u8 channel, u16 duration, u32 identifier, u8 flags)
                 break;
             case 3:
                 ctx->request.channel = channel;
-                ctx->request.flags = (u8)(ctx->request.flags | 128);
+                ctx->request.flags = (u8)(ctx->request.flags | 0x80);
                 break;
             }
         }

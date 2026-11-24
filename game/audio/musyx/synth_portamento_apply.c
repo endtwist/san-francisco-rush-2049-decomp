@@ -19,7 +19,7 @@ u32 pp_synth_portamento_apply(VoiceState *state, u32 target)
     u32 previous;
     u32 start;
     u32 end;
-    if (state->flags & 2048) {
+    if (state->flags & 0x800) {
         end = state->stored90;
         start = state->glide;
         duration = (s32)((end - start) >> 8);

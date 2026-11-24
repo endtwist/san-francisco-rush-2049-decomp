@@ -35,8 +35,8 @@ void pp_seq_modwheel_stream_handle(void)
                     s16 increment;
                     s32 width;
                     u32 deadline;
-                    if (first & 128) {
-                        increment = (s16)(((first & 127) << 8) | second);
+                    if (first & 0x80) {
+                        increment = (s16)(((first & 0x7F) << 8) | second);
                         width = 2;
                     } else {
                         increment = first;
@@ -50,7 +50,7 @@ void pp_seq_modwheel_stream_handle(void)
                         stream = (const u8 *)context->track_mod_stream[i];
                         first = stream[0];
                         second = stream[1];
-                        if (first & 128) {
+                        if (first & 0x80) {
                             change = (s16)(u16)((((u32)first << 8) | second) << 1);
                             change = (s16)(change >> 1);
                             context->track_mod_stream[i] = (u8 *)context->track_mod_stream[i] + 2;
@@ -60,7 +60,7 @@ void pp_seq_modwheel_stream_handle(void)
                         }
                         context->track_mod_value[i] = (u16)(context->track_mod_value[i] + change);
                         pp_inpSetMidiCtrl(1, context->track_channel[i], (u8)seq.current_index, (u8)(context->track_mod_value[i] >> 7));
-                        pp_inpSetMidiCtrl(33, context->track_channel[i], (u8)seq.current_index, (u8)(context->track_mod_value[i] & 127));
+                        pp_inpSetMidiCtrl(33, context->track_channel[i], (u8)seq.current_index, (u8)(context->track_mod_value[i] & 0x7F));
                     } else {
                         done = 1;
                     }

@@ -13,5 +13,5 @@ u32 pp_sndFXCheck(u32 value)
     if (pp_vidGetInternalId(value) != -1) {
         return value;
     }
-    return 4294967295u;
+    return 0xFFFFFFFFu;
 }

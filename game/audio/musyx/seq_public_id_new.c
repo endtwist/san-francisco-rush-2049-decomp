@@ -19,14 +19,14 @@ u32 pp_seq_public_id_new(u32 slot)
     s32 i;
     do {
         identifier = seq.public_id_counter++;
-        seq.public_id_counter &= 2147483647u;
+        seq.public_id_counter &= 0x7FFFFFFFu;
         for (i = 0; i < 8; i++) {
             if (seq_contexts[i].inactiveFC1 == 0 && seq_contexts[i].identifier == identifier) {
-                identifier = 4294967295u;
+                identifier = 0xFFFFFFFFu;
                 break;
             }
         }
-    } while (identifier == 4294967295u);
+    } while (identifier == 0xFFFFFFFFu);
     NAT_AT(seq_contexts, slot).identifier = identifier;
     return identifier;
 }

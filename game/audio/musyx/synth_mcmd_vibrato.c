@@ -22,16 +22,16 @@ u8 pp_synth_mcmd_vibrato(VoiceState *state, MacroCommand *command)
     s8 centRange;
     u32 period;
     if ((u8)(command->word0 >> 24) & 3)
-        state->flags |= 32768;
+        state->flags |= 0x8000;
     else
-        state->flags &= (u32)~32768;
+        state->flags &= (u32)~0x8000;
     period = (u16)(command->word1 >> 16);
     if ((u8)(command->word1 >> 8) & 1)
         pp_sndConvertMs(&period);
     else
         pp_sndConvertTicks(&period, state);
     if (period) {
-        state->flags |= 16384;
+        state->flags |= 0x4000;
         state->vibrato_period = period;
         keyRange = (s8)(command->word0 >> 8);
         centRange = (s8)(command->word0 >> 16);
@@ -59,7 +59,7 @@ u8 pp_synth_mcmd_vibrato(VoiceState *state, MacroCommand *command)
             state->vibrato_depth_keys = (u8)keyRange;
         }
     } else {
-        state->flags &= (u32)~16384;
+        state->flags &= (u32)~0x4000;
     }
     return 0;
 }

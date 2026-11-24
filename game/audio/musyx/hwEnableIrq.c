@@ -11,16 +11,11 @@
 #include "native/types.h"
 #include "musyx.h"
 
-
 void pp_hwEnableIrq(void)
 {
-    {
-        if (hw_engine_lock.engine_lock_depth > 0)
-            {
-                if (--hw_engine_lock.engine_lock_depth == 0)
-                    {
-                        osSendMesg(&hw_lock_queue, NULL, OS_MESG_NOBLOCK);
-                    }
-            }
+    if (hw_engine_lock.engine_lock_depth > 0) {
+        if (--hw_engine_lock.engine_lock_depth == 0) {
+            osSendMesg(&hw_lock_queue, NULL, OS_MESG_NOBLOCK);
+        }
     }
 }

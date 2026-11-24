@@ -33,15 +33,15 @@ u8 pp_synth_mcmd_wait(VoiceState *state, MacroCommand *command)
             state->flags &= ~4u;
         }
         if ((u8)(command->word0 >> 24) & 1) {
-            if (!(state->flags & 32) && !(u8)pp_hwIsActive(state->identifier & 255))
+            if (!(state->flags & 32) && !(u8)pp_hwIsActive(state->identifier & 0xFF))
                 return 0;
-            state->flags |= 1048576;
+            state->flags |= 0x100000;
         } else {
-            state->flags &= ~1048576u;
+            state->flags &= ~0x100000u;
         }
         if ((u8)(command->word0 >> 16) & 1)
             time = pp_rem_u32((u16)pp_sndRand(), time);
-        if (time != 65535) {
+        if (time != 0xFFFF) {
             milliseconds = (u8)((u8)(command->word1 >> 8) & 1);
             if (milliseconds)
                 pp_sndConvertMs(&time);
@@ -57,7 +57,7 @@ u8 pp_synth_mcmd_wait(VoiceState *state, MacroCommand *command)
                 }
             }
         } else {
-            state->deadline9C = 4294967295u;
+            state->deadline9C = 0xFFFFFFFFu;
         }
         result = (u8)(state->deadline9C != 0);
     }

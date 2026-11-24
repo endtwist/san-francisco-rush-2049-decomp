@@ -8,17 +8,13 @@
 #include "native/types.h"
 #include "musyx.h"
 
-
 u8 pp_synth_mcmd_trap_event(VoiceState *state, MacroCommand *command)
 {
-    {
-        u8 *start;
-        start = pp_dataGetMacro((u16)((command->word0 >> 16) & 65535));
-        if (start != NULL)
-            {
-                (state->trap1C = start);
-                (state->trap20 = start + (command->word1 & 65535) * 8u);
-            }
-        return 0;
+    u8 *start;
+    start = pp_dataGetMacro((u16)((command->word0 >> 16) & 0xFFFF));
+    if (start != NULL) {
+        (state->trap1C = start);
+        (state->trap20 = start + (command->word1 & 0xFFFF) * 8u);
     }
+    return 0;
 }

@@ -35,7 +35,7 @@ void pp_hw_codebook_cache_init(s32 count)
     for (i = 1; i < count; i++) {
         nodes[i].previous = &nodes[i - 1];
         nodes[i - 1].next = &nodes[i];
-        nodes[i].buffer = codebook_buffers + (u32)(i * 256) * 1u;
+        nodes[i].buffer = codebook_buffers + (u32)(i * 256);
     }
     nodes[i - 1].next = NULL;
     codebook_cache_handle = 0;

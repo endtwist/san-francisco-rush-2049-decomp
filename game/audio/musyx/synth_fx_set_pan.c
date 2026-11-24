@@ -15,16 +15,16 @@ s32 pp_synth_fx_set_pan(u32 identifier, u8 value)
     VoiceState *voice;
     s32 result = -1;
     identifier = (u32)pp_vidGetInternalId(identifier);
-    while (identifier != 4294967295u) {
-        voice = &NAT_AT(synth_voice_table, identifier & 255);
+    while (identifier != 0xFFFFFFFFu) {
+        voice = &NAT_AT(synth_voice_table, identifier & 0xFF);
         if (voice->identifier != identifier) {
             return result;
         }
         result = 0;
         if (voice->flags & 2) {
-            pp_inpSetMidiCtrl(10, (u8)(identifier & 255), voice->channel55, value);
+            pp_inpSetMidiCtrl(10, (u8)(identifier & 0xFF), voice->channel55, value);
         } else {
-            pp_inpSetMidiCtrl(10, (u8)(identifier & 255), voice->set, value);
+            pp_inpSetMidiCtrl(10, (u8)(identifier & 0xFF), voice->set, value);
         }
         identifier = voice->next_identifier;
     }

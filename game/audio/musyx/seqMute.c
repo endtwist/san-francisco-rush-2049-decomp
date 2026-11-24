@@ -16,7 +16,7 @@ static s32 seq_find(u32 identifier)
 {
     s32 i;
     for (i = 0; i < 8; ++i) {
-        if (seq_contexts[i].inactiveFC1 == 0 && seq_contexts[i].identifier == (identifier & 2147483647u)) {
+        if (seq_contexts[i].inactiveFC1 == 0 && seq_contexts[i].identifier == (identifier & 0x7FFFFFFFu)) {
             return i;
         }
     }
@@ -28,7 +28,7 @@ void pp_seqMute(u32 identifier, u32 first, u32 second)
 {
     s32 index = seq_find(identifier);
     if (index >= 0) {
-        if ((identifier & 2147483648u) == 0) {
+        if ((identifier & 0x80000000u) == 0) {
             seq_contexts[index].enabled = first;
             seq_contexts[index].second114 = second;
         } else {

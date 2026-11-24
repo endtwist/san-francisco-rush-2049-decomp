@@ -27,8 +27,8 @@ u8 pp_synth_mcmd_set_adsr(VoiceState *state, MacroCommand *command)
             u16 value = mxr_be16(curve + i * 2);
             envelope[i] = (u16)((value >> 8) | (value << 8));
         }
-        pp_hwSetADSR(state->identifier & 255, envelope);
-        state->flags |= 512;
+        pp_hwSetADSR(state->identifier & 0xFF, envelope);
+        state->flags |= 0x200;
     }
     return 0;
 }

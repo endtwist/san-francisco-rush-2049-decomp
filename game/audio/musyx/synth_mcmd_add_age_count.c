@@ -19,7 +19,7 @@ u8 pp_synth_mcmd_add_age_count(VoiceState *state, MacroCommand *command)
     value = (s32)((state->age28 >> 15) + (u32)delta);
     if (value < 0) {
         state->age28 = 0;
-    } else if (value > 65535) {
+    } else if (value > 0xFFFF) {
         state->age28 = 2147450880;
     } else {
         state->age28 = (u32)value << 15;

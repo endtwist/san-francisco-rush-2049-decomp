@@ -18,8 +18,8 @@ s32 pp_synthSendKeyOff(u32 key)
     s32 result = -1;
     if (snd_engine.initialized) {
         key = (u32)pp_vidGetInternalId(key);
-        while (key != 4294967295u) {
-            voice = &NAT_AT(synth_voice_table, key & 255);
+        while (key != 0xFFFFFFFFu) {
+            voice = &NAT_AT(synth_voice_table, key & 0xFF);
             if (voice->identifier == key) {
                 voice->flags = voice->flags | 8;
                 result = 0;

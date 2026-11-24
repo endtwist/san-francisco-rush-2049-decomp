@@ -52,16 +52,16 @@ void pp_s3d_emitters_start(void)
                     }
                 }
                 state->handle = (u32)pp_synthFXStart(state->sound_id, 127, 64);
-                if (state->handle == 4294967295u) {
+                if (state->handle == 0xFFFFFFFFu) {
                     if (!(state->flags & 2)) {
-                        state->flags |= 262144;
-                        state->flags &= ~131072u;
+                        state->flags |= 0x40000;
+                        state->flags &= ~0x20000u;
                     }
                 } else {
                     state->fade = 0.0f;
-                    state->flags |= 1048576;
+                    state->flags |= 0x100000;
                     pp_s3d_fx_params_set(state, entry->distance, entry->first, entry->second, entry->third, entry->fourth);
-                    state->flags &= ~131072u;
+                    state->flags &= ~0x20000u;
                     if (group->active != NULL)
                         group->active = group->active->next;
                 }

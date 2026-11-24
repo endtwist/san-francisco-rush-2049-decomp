@@ -18,10 +18,10 @@ s16 pp_sndSin(u16 phase)
         return NAT_AT(snd_sin_table, phase);
     }
     if (phase < 2048) {
-        return NAT_AT(snd_sin_table, 1023 - (phase & 1023));
+        return NAT_AT(snd_sin_table, 1023 - (phase & 0x3FF));
     }
     if (phase < 3072) {
-        return (s16)-NAT_AT(snd_sin_table, phase & 1023);
+        return (s16)-NAT_AT(snd_sin_table, phase & 0x3FF);
     }
-    return (s16)-NAT_AT(snd_sin_table, 1023 - (phase & 1023));
+    return (s16)-NAT_AT(snd_sin_table, 1023 - (phase & 0x3FF));
 }

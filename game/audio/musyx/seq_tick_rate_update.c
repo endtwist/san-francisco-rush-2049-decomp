@@ -19,7 +19,7 @@ void pp_seq_tick_rate_update(void)
     u32 value;
     value = (pp_div_u32(ctx->rate124 * 3072u, 60u) * (u32)pp_div_s32((s32)((u32)synth.frame_samples << 16), synth.mixer_rate)) >> 3;
     value = (ctx->speed * value) >> 8;
-    ctx->fraction118 = value & 65535;
+    ctx->fraction118 = value & 0xFFFF;
     ctx->whole11C = (s32)(value >> 16);
     ctx->half120 = (u32)(ctx->whole11C >> 1);
 }

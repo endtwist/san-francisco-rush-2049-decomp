@@ -13,7 +13,7 @@ void pp_snd_group_remove_keymaps(const u8 *ids)
 {
     u16 id;
     id = mxr_be16(ids);
-    while (id != 65535) {
+    while (id != 0xFFFF) {
         pp_dataRemoveKeymap(id);
         ids += 2;
         id = mxr_be16(ids);

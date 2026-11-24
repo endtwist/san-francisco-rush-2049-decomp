@@ -22,5 +22,5 @@ void pp_voiceInitPrioSort(void)
     for (i = 0; i < 256; i++) {
         voice_channel_head[i].voice_index = 255;
     }
-    voice_group_list.head = 65535;
+    voice_group_list.head = 0xFFFF;
 }

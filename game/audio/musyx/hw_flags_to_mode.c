@@ -15,13 +15,13 @@
 u8 pp_hw_flags_to_mode(u32 flags)
 {
     u8 result;
-    if (flags & 65536) {
+    if (flags & 0x10000) {
         result = 2;
-    } else if (flags & 131072) {
+    } else if (flags & 0x20000) {
         result = 3;
-    } else if (flags & 262144) {
+    } else if (flags & 0x40000) {
         result = 4;
-    } else if (flags & 524288) {
+    } else if (flags & 0x80000) {
         result = 0;
     } else {
         result = 1;

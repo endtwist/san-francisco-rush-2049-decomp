@@ -11,7 +11,7 @@
 s32 pp_vidGetInternalId(u32 key)
 {
     VidNode *node;
-    if (key != 4294967295u) {
+    if (key != 0xFFFFFFFFu) {
         node = pp_vid_list_find(key);
         if (node != NULL)
             return node->value;

@@ -18,8 +18,8 @@ static void seqStop_local(u32 identifier);
 static void seqStop_local(u32 identifier)
 {
     identifier = mx_seq_private_id(identifier);
-    if (identifier != 4294967295u) {
-        if ((identifier & 2147483648u) == 0) {
+    if (identifier != 0xFFFFFFFFu) {
+        if ((identifier & 0x80000000u) == 0) {
             MX_CHECK(identifier, seq_contexts);
             if (seq_contexts[identifier].activeFC0 && !seq_contexts[identifier].inactiveFC1) {
                 seq_contexts[identifier].activeFC0 = 0;
@@ -28,7 +28,7 @@ static void seqStop_local(u32 identifier)
             }
             seq_contexts[identifier].inactiveFC1 = 1;
         } else {
-            identifier = identifier & 2147483647u;
+            identifier = identifier & 0x7FFFFFFFu;
             MX_CHECK(identifier, seq_contexts);
             if (seq_contexts[identifier].activeFC0 && !seq_contexts[identifier].inactiveFC1) {
                 seq_contexts[identifier].request_result = 0;

@@ -19,7 +19,7 @@ u32 pp_synth_key_to_pitch(VoiceState *state, u32 key)
     u32 fraction;
     whole = (u16)pp_sndGetPitch((u8)(key >> 16), state->pitch5C);
     result = whole << 16;
-    fraction = key & 65535;
+    fraction = key & 0xFFFF;
     if (fraction != 0) {
         result = result + ((u16)pp_sndPitchUpOne((u16)whole) - whole) * fraction;
     }

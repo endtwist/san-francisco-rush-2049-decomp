@@ -39,7 +39,7 @@ u8 pp_seq_pattern_list_handle(void)
             const u8 *event = (const u8 *)context->list_cursor[i];
             const u8 *sequence = (const u8 *)context->sequence_data;
             switch ((s32)mxr_be16(event + 8)) {
-            case 65535:
+            case 0xFFFF:
                 context->list_cursor[i] = NULL;
                 ended = 1;
                 break;
@@ -89,7 +89,7 @@ u8 pp_seq_pattern_list_handle(void)
         }
         if (!ended) {
             u32 sum = context->list_fraction[i] + context->fraction118;
-            context->list_fraction[i] = sum & 65535;
+            context->list_fraction[i] = sum & 0xFFFF;
             context->list_time[i] += (sum >> 16) + (u32)context->whole11C;
         }
     }

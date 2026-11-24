@@ -23,8 +23,8 @@ s32 pp_voiceKillSound(u32 key)
     result = -1;
     if (snd_engine.initialized) {
         key = (u32)pp_vidGetInternalId(key);
-        while (key != 4294967295u) {
-            index = key & 255;
+        while (key != 0xFFFFFFFFu) {
+            index = key & 0xFF;
             MX_CHECK(index, synth_voice_table);
             next = synth_voice_table[index].next_identifier;
             if (key == synth_voice_table[index].identifier) {

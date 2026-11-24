@@ -8,12 +8,9 @@
 #include "native/types.h"
 #include "musyx.h"
 
-
 u8 pp_synth_mcmd_pitch_wheel_range(VoiceState *state, MacroCommand *command)
 {
-    {
-        (state->bend_range_down = (u8)(command->word0 >> 16));
-        (state->bend_range_up = (u8)(command->word0 >> 8));
-        return 0;
-    }
+    (state->bend_range_down = (u8)(command->word0 >> 16));
+    (state->bend_range_up = (u8)(command->word0 >> 8));
+    return 0;
 }

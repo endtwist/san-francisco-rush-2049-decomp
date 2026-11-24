@@ -16,7 +16,7 @@ void pp_snd_group_insert_sdir(const u8 *ids, u32 address, const u8 *records)
 {
     u16 id;
     if (pp_dataInsertSDir((SampleRecord *)records, pp_hwTransAddr(address))) {
-        while ((id = mxr_be16(ids)) != 65535) {
+        while ((id = mxr_be16(ids)) != 0xFFFF) {
             pp_dataAddSampleReference(id, (SampleRecord *)records);
             ids += 2;
         }

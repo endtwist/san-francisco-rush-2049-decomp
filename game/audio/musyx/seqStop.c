@@ -15,9 +15,9 @@ void pp_seqStop(u32 identifier)
 {
     u32 index;
     identifier = mx_seq_private_id(identifier);
-    if (identifier != 4294967295u) {
-        index = identifier & 2147483647u;
-        if ((identifier & 2147483648u) == 0) {
+    if (identifier != 0xFFFFFFFFu) {
+        index = identifier & 0x7FFFFFFFu;
+        if ((identifier & 0x80000000u) == 0) {
             if (seq_contexts[index].activeFC0 && !seq_contexts[index].inactiveFC1) {
                 seq_contexts[index].activeFC0 = 0;
                 pp_seq_notes_kill(&seq_contexts[index]);

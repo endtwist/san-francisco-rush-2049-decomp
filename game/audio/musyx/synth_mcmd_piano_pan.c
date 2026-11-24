@@ -8,33 +8,27 @@
 #include "native/types.h"
 #include "musyx.h"
 
-
 u8 pp_synth_mcmd_piano_pan(VoiceState *state, MacroCommand *command)
 {
-    {
-        u32 parameter;
-        s32 value;
-        u32 gain;
-        s32 limited;
-        parameter = command->word0;
-        value = (s32)(((u32)state->key << 16) - (((parameter >> 16) & 255) << 16));
-        gain = (parameter >> 8) & 255;
-        gain = (u32)(s8)gain;
-        value = (s32)((u32)value * gain);
-        value = value >> 7;
-        value = value + ((u8)(parameter >> 24) << 16);
-        if (value < 0)
-            {
-                value = 0;
-            }
-        else
-            {
-                limited = value;
-                if (value > 8323072)
-                    limited = 8323072;
-                value = limited;
-            }
-        (state->panning38 = value);
-        return 0;
+    u32 parameter;
+    s32 value;
+    u32 gain;
+    s32 limited;
+    parameter = command->word0;
+    value = (s32)(((u32)state->key << 16) - (((parameter >> 16) & 0xFF) << 16));
+    gain = (parameter >> 8) & 0xFF;
+    gain = (u32)(s8)gain;
+    value = (s32)((u32)value * gain);
+    value = value >> 7;
+    value = value + ((u8)(parameter >> 24) << 16);
+    if (value < 0) {
+        value = 0;
+    } else {
+        limited = value;
+        if (value > 8323072)
+            limited = 8323072;
+        value = limited;
     }
+    (state->panning38 = value);
+    return 0;
 }

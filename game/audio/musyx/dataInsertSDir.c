@@ -26,7 +26,7 @@ s32 pp_dataInsertSDir(SampleRecord *records, u32 base)
         if (data_sample_registry.sample_dir_count < 8) {
             count = 0;
             entry = records;
-            while (entry->identifier != 65535) {
+            while (entry->identifier != 0xFFFF) {
                 ++count;
                 entry++;
             }

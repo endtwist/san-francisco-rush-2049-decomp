@@ -17,12 +17,12 @@ void pp_seqContinue(u32 identifier)
 {
     u32 index;
     index = mx_seq_private_id(identifier);
-    if (index != 4294967295u) {
-        MX_CHECK(index & 2147483647u, seq_contexts);
-        if ((index & 2147483648u) == 0) {
+    if (index != 0xFFFFFFFFu) {
+        MX_CHECK(index & 0x7FFFFFFFu, seq_contexts);
+        if ((index & 0x80000000u) == 0) {
             seq_contexts[index].activeFC0 = 1;
         } else {
-            seq_contexts[index & 2147483647u].request.flags = (u8)(seq_contexts[index & 2147483647u].request.flags & ~8);
+            seq_contexts[index & 0x7FFFFFFFu].request.flags = (u8)(seq_contexts[index & 0x7FFFFFFFu].request.flags & ~8);
         }
     }
 }

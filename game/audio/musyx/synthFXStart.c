@@ -16,14 +16,14 @@
  * two bytes of unk_4, default volume and pan in its low two bytes, flags and group after it), the one dataGetFX returns. */
 u32 pp_synthFXStart(u16 identifier, u8 first, u8 second)
 {
-    u32 result = 4294967295u;
+    u32 result = 0xFFFFFFFFu;
     const FxDescriptor *preset = pp_dataGetFX(identifier);
     if (preset != NULL) {
         if (first == 255)
             first = (u8)(preset->macro_id_low_defaults >> 8);
         if (second == 255)
             second = (u8)preset->macro_id_low_defaults;
-        result = pp_synthStartSound(((u32)preset->macro_id_high << 16) | (((preset->macro_id_low_defaults >> 16) & 255u) << 8) | (preset->macro_id_low_defaults >> 24), (u8)(preset->flags | 128), first, second, 255, 255, 0, 255, preset->parameter, 0);
+        result = pp_synthStartSound(((u32)preset->macro_id_high << 16) | (((preset->macro_id_low_defaults >> 16) & 255u) << 8) | (preset->macro_id_low_defaults >> 24), (u8)(preset->flags | 0x80), first, second, 255, 255, 0, 255, preset->parameter, 0);
     }
     return result;
 }

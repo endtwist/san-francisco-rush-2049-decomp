@@ -15,7 +15,7 @@
 
 void pp_hw_frame_callback_install(void)
 {
-    hw.last_built_index = 65535;
+    hw.last_built_index = 0xFFFF;
     hw.frame_hook = 0;
     hw.pre_frame_hook = 0;
     pp_audio_frame_callback_set(SND_AUDIO_FRAME_CALLBACK);

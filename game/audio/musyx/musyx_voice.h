@@ -15,19 +15,19 @@ static inline void mx_vid_remove_voice_references(VoiceState *state)
 {
     VidNode *node;
     pp_voiceResetLastStarted(state);
-    if (state->identifier != 4294967295u) {
-        if (state->parent_identifier != 4294967295u) {
-            MX_CHECK(state->parent_identifier & 255, synth_voice_table);
-            synth_voice_table[state->parent_identifier & 255].next_identifier = state->next_identifier;
-            if (state->next_identifier != 4294967295u) {
-                MX_CHECK(state->next_identifier & 255, synth_voice_table);
-                synth_voice_table[state->next_identifier & 255].parent_identifier = state->parent_identifier;
+    if (state->identifier != 0xFFFFFFFFu) {
+        if (state->parent_identifier != 0xFFFFFFFFu) {
+            MX_CHECK(state->parent_identifier & 0xFF, synth_voice_table);
+            synth_voice_table[state->parent_identifier & 0xFF].next_identifier = state->next_identifier;
+            if (state->next_identifier != 0xFFFFFFFFu) {
+                MX_CHECK(state->next_identifier & 0xFF, synth_voice_table);
+                synth_voice_table[state->next_identifier & 0xFF].parent_identifier = state->parent_identifier;
             }
-        } else if (state->next_identifier != 4294967295u) {
-            MX_CHECK(state->next_identifier & 255, synth_voice_table);
+        } else if (state->next_identifier != 0xFFFFFFFFu) {
+            MX_CHECK(state->next_identifier & 0xFF, synth_voice_table);
             state->entry18->value = (s32)state->next_identifier;
-            synth_voice_table[state->next_identifier & 255].parent_identifier = 4294967295u;
-            synth_voice_table[state->next_identifier & 255].entry18 = state->entry18;
+            synth_voice_table[state->next_identifier & 0xFF].parent_identifier = 0xFFFFFFFFu;
+            synth_voice_table[state->next_identifier & 0xFF].entry18 = state->entry18;
         } else {
             node = state->entry18;
             if (node->previous != NULL)

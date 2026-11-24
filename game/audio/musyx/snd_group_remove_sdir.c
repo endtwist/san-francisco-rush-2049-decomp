@@ -15,7 +15,7 @@ void pp_snd_group_remove_sdir(const u8 *ids)
 {
     s32 count = 0;
     s32 i;
-    while (mxr_be16(ids + 2 * count) != 65535) {
+    while (mxr_be16(ids + 2 * count) != 0xFFFF) {
         count++;
     }
     for (i = count - 1; i >= 0; i--) {

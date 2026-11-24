@@ -36,7 +36,7 @@ void pp_hw_sample_cache_init(u16 count)
     for (i = 1; i < count; i++) {
         nodes[i - 1].next_node = &nodes[i];
         nodes[i].prev_node = &nodes[i - 1];
-        nodes[i].buffer = sample_cache_buffers + (u32)(i * 1536) * 1u;
+        nodes[i].buffer = sample_cache_buffers + (u32)(i * 1536);
     }
     nodes[i - 1].next_node = NULL;
 }

@@ -29,7 +29,7 @@ s32 pp_dataGetSample(u16 identifier, SampleInfo *sample)
             sample->data = record->data;
             sample->offset = 0;
             sample->loopstart = record->payload_data;
-            sample->length = record->payload_offset & 16777215;
+            sample->length = record->payload_offset & 0xFFFFFF;
             sample->looplength = record->looplength;
             sample->format = (u8)(record->payload_offset >> 24);
             sample_frequency_addr = MX_ADDR(&record->frequency);

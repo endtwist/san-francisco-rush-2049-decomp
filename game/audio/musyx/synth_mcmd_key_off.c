@@ -11,6 +11,6 @@
 u8 pp_synth_mcmd_key_off(VoiceState *state, MacroCommand *command)
 {
     (void)command;
-    state->flags |= 128;
+    state->flags |= 0x80;
     return 0;
 }

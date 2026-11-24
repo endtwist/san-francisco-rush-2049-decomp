@@ -17,7 +17,7 @@ void pp_seq_tempo_track_handle(void)
 {
     SequenceContext *context = seq.current_context;
     if (context->timingStartF68) {
-        while (mxr_be32((const u8 *)context->currentF6C) != 4294967295u) {
+        while (mxr_be32((const u8 *)context->currentF6C) != 0xFFFFFFFFu) {
             if (context->highF74 + context->half120 < mxr_be32((const u8 *)context->currentF6C))
                 break;
             context->rate124 = mxr_be32((const u8 *)context->currentF6C + 4);

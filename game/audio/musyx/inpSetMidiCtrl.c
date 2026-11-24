@@ -21,5 +21,5 @@ static u8 *mx_midi_ctrl(u8 channel, u8 set)
 void pp_inpSetMidiCtrl(u8 controller, u8 channel, u8 set, u8 value)
 {
     MX_CHECK(controller, midi_ctrl_channels[0].ctrl);
-    mx_midi_ctrl(channel, set)[controller] = (u8)(value & 127);
+    mx_midi_ctrl(channel, set)[controller] = (u8)(value & 0x7F);
 }

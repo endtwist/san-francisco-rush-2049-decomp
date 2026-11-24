@@ -20,7 +20,7 @@ static void seq_tempo_track_handle(void)
 {
     SequenceContext *ctx = seq.current_context;
     if (ctx->timingStartF68) {
-        while (mxr_be32((const u8 *)ctx->currentF6C) != 4294967295u) {
+        while (mxr_be32((const u8 *)ctx->currentF6C) != 0xFFFFFFFFu) {
             if (ctx->highF74 + ctx->half120 < mxr_be32((const u8 *)ctx->currentF6C)) {
                 break;
             }

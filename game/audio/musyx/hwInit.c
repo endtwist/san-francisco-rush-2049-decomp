@@ -19,7 +19,7 @@ s32 pp_hwInit(u32 *frequency, u16 count, u16 size, u32 flags)
 {
     hw.ai_paused = 0;
     pp_hw_lock_init();
-    hw.ai_ring_24 = (u8)((flags & 1048576) != 0);
+    hw.ai_ring_24 = (u8)((flags & 0x100000) != 0);
     pp_hw_ai_init(frequency);
     pp_hw_init_common(frequency, count, size, pp_hw_flags_to_mode(flags));
     return 0;

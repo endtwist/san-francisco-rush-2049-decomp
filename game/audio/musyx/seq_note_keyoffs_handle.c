@@ -31,7 +31,7 @@ s32 pp_seq_note_keyoffs_handle(void)
             pp_seq_note_to_keyoff(node);
         } else {
             sum = (s32)(node->fraction + context->fraction118);
-            node->fraction = (u32)sum & 65535;
+            node->fraction = (u32)sum & 0xFFFF;
             sum = sum >> 16;
             node->whole = (s32)((u32)node->whole + (u32)sum + (u32)context->whole11C);
         }

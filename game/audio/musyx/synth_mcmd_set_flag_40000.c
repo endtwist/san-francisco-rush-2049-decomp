@@ -11,6 +11,6 @@
 u8 pp_synth_mcmd_set_flag_40000(VoiceState *state, MacroCommand *command)
 {
     (void)command;
-    state->flags |= 262144;
+    state->flags |= 0x40000;
     return 0;
 }

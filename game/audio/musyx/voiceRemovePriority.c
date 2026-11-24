@@ -16,8 +16,8 @@ void pp_voiceRemovePriority(VoiceState *state)
 {
     VoicePriorityLink *link;
     VoiceLevelLink *group;
-    MX_CHECK(state->identifier & 255, voice_priority_links);
-    link = &voice_priority_links[state->identifier & 255];
+    MX_CHECK(state->identifier & 0xFF, voice_priority_links);
+    link = &voice_priority_links[state->identifier & 0xFF];
     if (link->active == 1) {
         if (link->previous != 255) {
             MX_CHECK(link->previous, voice_priority_links);
@@ -30,11 +30,11 @@ void pp_voiceRemovePriority(VoiceState *state)
             voice_priority_links[link->next].previous = link->previous;
         } else if (link->previous == 255) {
             group = &voice_level_links[state->channel2E];
-            if (group->previous != 65535)
+            if (group->previous != 0xFFFF)
                 voice_level_links[group->previous].next = group->next;
             else
                 voice_group_list.head = group->next;
-            if (group->next != 65535)
+            if (group->next != 0xFFFF)
                 voice_level_links[group->next].previous = group->previous;
         }
         link->active = 0;

@@ -31,7 +31,7 @@ u32 pp_vidMakeNew(VoiceState *state)
     }
     node = vid_list.free_nodes;
     if (node == NULL)
-        return 4294967295u;
+        return 0xFFFFFFFFu;
     vid_list.free_nodes = vid_list.free_nodes->next;
     if (vid_list.free_nodes != NULL)
         vid_list.free_nodes->previous = NULL;

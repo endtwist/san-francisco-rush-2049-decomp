@@ -20,10 +20,10 @@ s32 pp_dataAddSampleReference(u16 id, SampleRecord *records)
     u32 index;
     MX_CHECK_COUNT(data_sample_registry.sample_dir_count, sample_dir_table);
     for (index = 0; index < (u32)data_sample_registry.sample_dir_count && sample_dir_table[index].records != records; ++index) {}
-    while (records->identifier != 65535) {
+    while (records->identifier != 0xFFFF) {
         if (records->identifier == id) {
             if (records->references == 0) {
-                records->data = sample_dir_table[index].base + records->offset * 1u;
+                records->data = sample_dir_table[index].base + records->offset;
             }
             records->references = (u16)(records->references + 1);
             break;

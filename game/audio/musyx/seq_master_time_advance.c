@@ -18,7 +18,7 @@ void pp_seq_master_time_advance(void)
     u32 value;
     if (ctx->timingStartF68) {
         value = ctx->fraction118 + ctx->lowF70;
-        ctx->lowF70 = value & 65535;
+        ctx->lowF70 = value & 0xFFFF;
         value = value >> 16;
         ctx->highF74 = ctx->highF74 + value + (u32)ctx->whole11C;
     }

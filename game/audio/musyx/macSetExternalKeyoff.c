@@ -16,9 +16,9 @@
 s32 pp_macSetExternalKeyoff(u32 id)
 {
     VoiceState *voice;
-    if (id != 4294967295u) {
-        MX_CHECK(id & 255, synth_voice_table);
-        voice = &synth_voice_table[id & 255];
+    if (id != 0xFFFFFFFFu) {
+        MX_CHECK(id & 0xFF, synth_voice_table);
+        voice = &synth_voice_table[id & 0xFF];
         if (voice->identifier == id) {
             voice->flags = voice->flags | 8;
             return 0;

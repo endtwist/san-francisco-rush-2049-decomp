@@ -11,7 +11,7 @@
 
 u8 pp_synth_mcmd_set_note(VoiceState *state, MacroCommand *command)
 {
-    state->key = (u16)((u8)(command->word0 >> 8) & 127);
+    state->key = (u16)((u8)(command->word0 >> 8) & 0x7F);
     state->cents = (s8)(command->word0 >> 16);
     if (pp_voiceIsLastStarted(state))
         pp_inpSetMidiLastNote(state->channel, state->set, (u8)state->key);
