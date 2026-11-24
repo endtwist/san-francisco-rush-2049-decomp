@@ -15,6 +15,22 @@
 
 #define DC_TEXTURE_ENTRY_N64 0x24u
 
+/* The pixel data a texture entry names: a pointer the display list commands map back to its N64 address. An address the model holds as bytes of a raw run
+ * maps to a host pointer that nat_map_n64 does not know, so the data is a byte view of the address (nat_bytes_view); any other address is the member or object. */
+static inline int dc_in_raw(const void *q)
+{
+    return (const u8 *)q >= nat_raw_store && (const u8 *)q < nat_raw_store + sizeof nat_raw_store;
+}
+
+static inline u8 *dc_image_ptr(u32 n64)
+{
+    u8 *p = (u8 *)nat_map_host(n64);
+
+    if (nat_is_token(p) || dc_in_raw(p))
+        return (u8 *)nat_bytes_view(n64, 16);
+    return p;
+}
+
 static inline void dc_texture_banks_prepare(void)
 {
     unsigned slot, k;
@@ -39,7 +55,7 @@ static inline void dc_texture_banks_prepare(void)
             host[i].siz = nt_rd8(e + 0x14);
             host[i].fmt = nt_rd8(e + 0x15);
             host[i].palette = (s16)nt_rd16(e + 0x16);
-            host[i].image = w != 0 ? (u8 *)nat_map_host(w) : NULL;
+            host[i].image = w != 0 ? dc_image_ptr(w) : NULL;
             host[i].flags = nt_rd32(e + 0x1C);
             host[i].spare = nt_rd32(e + 0x20);
         }
@@ -55,7 +71,7 @@ static inline NlTexture *dc_texture_entry(u32 n64)
     NlTexture *host = (NlTexture *)nat_map_host(n64);
     u32 k, w;
 
-    if (!nat_is_token(host))
+    if (!nat_is_token(host) && !dc_in_raw(host))
         return host;
     host = (NlTexture *)calloc(1, sizeof *host);
     for (k = 0; k < 16; k++)
@@ -66,7 +82,7 @@ static inline NlTexture *dc_texture_entry(u32 n64)
     host->fmt = nt_rd8(n64 + 0x15);
     host->palette = (s16)nt_rd16(n64 + 0x16);
     w = nt_rd32(n64 + 0x18);
-    host->image = w != 0 ? (u8 *)nat_map_host(w) : NULL;
+    host->image = w != 0 ? dc_image_ptr(w) : NULL;
     host->flags = nt_rd32(n64 + 0x1C);
     host->spare = nt_rd32(n64 + 0x20);
     nat_foreign_add(n64, DC_TEXTURE_ENTRY_N64, host, (u32)sizeof *host, DC_TEXTURE_ENTRY_N64, (u32)sizeof *host, "dc texture entry");
@@ -79,7 +95,7 @@ static inline void dc_blit_pool_infos_view(void)
     unsigned i;
 
     for (i = 0; i < sizeof blits / sizeof blits[0]; i++)
-        if (blits[i].info != NULL && blits[i].info != NAT_PTR_NONE && nat_is_token(blits[i].info))
+        if (blits[i].info != NULL && blits[i].info != NAT_PTR_NONE && (nat_is_token(blits[i].info) || dc_in_raw(blits[i].info)))
             blits[i].info = (BlitTexture *)dc_texture_entry(nat_map_n64(blits[i].info));
 }
 
@@ -113,7 +129,7 @@ static inline void dc_text_pages_view(void)
     unsigned i;
 
     for (i = 0; i < sizeof text.page_tex / sizeof text.page_tex[0]; i++)
-        if (text.page_tex[i] != NULL && text.page_tex[i] != NAT_PTR_NONE && nat_is_token(text.page_tex[i]))
+        if (text.page_tex[i] != NULL && text.page_tex[i] != NAT_PTR_NONE && (nat_is_token(text.page_tex[i]) || dc_in_raw(text.page_tex[i])))
             text.page_tex[i] = dc_texture_entry(nat_map_n64(text.page_tex[i]));
 }
 #endif
