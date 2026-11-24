@@ -331,27 +331,22 @@
   "via": "native-diffcheck"
  },
  "controller_missing_ticker": {
-  "cases": 275,
-  "code_lines": 51,
+  "cases": 63,
+  "code_lines": 47,
   "equivalent": 0,
-  "executed_lines": 51,
-  "killed": 9,
+  "executed_lines": 18,
+  "killed": 3,
   "log": [
-   "' == ' -> ' != ' line 44: killed",
-   "' - ' -> ' + ' line 78: killed",
+   "' == ' -> ' != ' line 38: killed",
    "' < ' -> ' <= ' line 45: killed",
-   "' - ' -> ' + ' line 79: killed",
-   "' + ' -> ' - ' line 59: killed",
-   "' == ' -> ' != ' line 46: killed",
-   "' < ' -> ' <= ' line 51: killed",
-   "' < ' -> ' <= ' line 79: killed",
-   "' + 1)' -> ' + 5)' line 59: killed"
+   "' < ' -> ' <= ' line 39: SURVIVED",
+   "' == ' -> ' != ' line 40: killed"
   ],
-  "mutants": 9,
-  "sites_executed": 9,
+  "mutants": 4,
+  "sites_executed": 4,
   "sites_total": 9,
   "src": "game/race/controller_missing_ticker.c",
-  "src_sha": "b96f2f60765b9e5a3025ff6b5009c205822134622641a87c1c68f0d9580ede68",
+  "src_sha": "b51c15223ac412050e5df03e2924454b7d0c75914a5f0a0b325a0fa79f8566cb",
   "via": "native-diffcheck"
  },
  "controls_map_apply": {

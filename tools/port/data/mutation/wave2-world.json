@@ -601,16 +601,16 @@
  },
  "pak_state_reset": {
   "cases": 4,
-  "code_lines": 6,
+  "code_lines": 4,
   "equivalent": 0,
-  "executed_lines": 6,
+  "executed_lines": 4,
   "killed": 0,
   "log": [],
   "mutants": 0,
   "sites_executed": 0,
   "sites_total": 0,
   "src": "game/save/pak_state_reset.c",
-  "src_sha": "730efc244a6e13cde9554932677895d8300ccc30f3ca8f5c76c0cac95cd6daae",
+  "src_sha": "1c0adfd8d514b43bc35e1c308412f4333beec2f3105069058b7aed934f1dd945",
   "via": "native-diffcheck"
  },
  "pause_menu_draw": {

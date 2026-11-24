@@ -292,20 +292,20 @@
   "via": "native-diffcheck"
  },
  "fe_car_slots_reset": {
-  "cases": 2,
+  "cases": 17,
   "code_lines": 9,
   "equivalent": 0,
   "executed_lines": 9,
   "killed": 2,
   "log": [
-   "' < ' -> ' <= ' line 20: killed",
-   "' < ' -> ' <= ' line 22: killed"
+   "' < ' -> ' <= ' line 17: killed",
+   "' < ' -> ' <= ' line 15: killed"
   ],
   "mutants": 2,
   "sites_executed": 2,
   "sites_total": 2,
   "src": "game/frontend/fe_car_slots_reset.c",
-  "src_sha": "4f49f85b0b7deadfd686c26ac0bc125db96ff35a12f7f11ce36ab117b695eda0",
+  "src_sha": "df815c5de1301b43d0d5208713039629a65ac02722b4786a42eb0c5ddfe9158e",
   "via": "native-diffcheck"
  },
  "guLookAtF": {
@@ -336,26 +336,26 @@
   "via": "native-diffcheck"
  },
  "pak_dirty_mark": {
-  "cases": 43,
-  "code_lines": 18,
+  "cases": 18,
+  "code_lines": 17,
   "equivalent": 0,
-  "executed_lines": 16,
+  "executed_lines": 15,
   "killed": 7,
   "log": [
+   "' + ' -> ' - ' line 33: killed",
    "' + ' -> ' - ' line 40: killed",
-   "' - ' -> ' + ' line 42: killed",
-   "' + ' -> ' - ' line 41: killed",
-   "' + ' -> ' - ' line 48: killed",
-   "' < ' -> ' <= ' line 44: SURVIVED",
-   "' < ' -> ' <= ' line 56: killed",
-   "' != ' -> ' == ' line 50: killed",
-   "' - ' -> ' + ' line 41: killed"
+   "' != ' -> ' == ' line 42: killed",
+   "' + ' -> ' - ' line 32: killed",
+   "' < ' -> ' <= ' line 36: SURVIVED",
+   "' - ' -> ' + ' line 34: killed",
+   "' <= ' -> ' < ' line 39: killed",
+   "' - ' -> ' + ' line 33: killed"
   ],
   "mutants": 8,
   "sites_executed": 9,
   "sites_total": 9,
   "src": "game/save/pak_dirty_mark.c",
-  "src_sha": "bc366389c06ccc29c94dc7a8bb996400092b021bc6c7693bcba656b5db969696",
+  "src_sha": "16f2b9a7ffdba47d6547d07f066e6d3b89737980325f03a681b2cc40a5cf33ef",
   "via": "native-diffcheck"
  },
  "pak_dirty_next": {
@@ -657,6 +657,20 @@
   "src_sha": "bd21eb9d6b26a18a649bfdd845638881fe6ff57f780114abfbc04d7cfdfb7b1a",
   "via": "native-diffcheck"
  },
+ "res_debug_hook": {
+  "cases": 104,
+  "code_lines": 4,
+  "equivalent": 0,
+  "executed_lines": 4,
+  "killed": 0,
+  "log": [],
+  "mutants": 0,
+  "sites_executed": 0,
+  "sites_total": 0,
+  "src": "game/memory/res_debug_hook.c",
+  "src_sha": "51755697c41288e0456252304c6b2be0e9b21df912763020bc31c5ba36ba8006",
+  "via": "native-diffcheck"
+ },
  "res_slot_release": {
   "cases": 46,
   "cases_left_out": 1,
@@ -676,31 +690,26 @@
   "via": "native-diffcheck"
  },
  "rf_car_surface_layers": {
-  "cases": 1221,
-  "cases_left_out": 61,
+  "cases": 35,
   "code_lines": 57,
-  "equivalent": 1,
-  "executed_lines": 57,
-  "killed": 10,
+  "equivalent": 0,
+  "executed_lines": 30,
+  "killed": 2,
   "log": [
-   "' == ' -> ' != ' line 82: killed",
-   "' == ' -> ' != ' line 106: killed",
-   "' - ' -> ' + ' line 102: killed",
-   "' < ' -> ' <= ' line 100: EQUIVALENT (identical object)",
-   "' < ' -> ' <= ' line 80: SURVIVED",
-   "' < ' -> ' <= ' line 109: killed",
-   "' * ' -> ' + ' line 101: killed",
-   "' < ' -> ' <= ' line 105: killed",
-   "' == ' -> ' != ' line 69: killed",
-   "' != ' -> ' == ' line 116: killed",
-   "' == ' -> ' != ' line 73: killed",
+   "' == ' -> ' != ' line 86: killed",
+   "' < ' -> ' <= ' line 118: SURVIVED",
+   "' < ' -> ' <= ' line 79: SURVIVED",
+   "' == ' -> ' != ' line 82: SURVIVED",
+   "' < ' -> ' <= ' line 93: SURVIVED",
+   "' != ' -> ' == ' line 129: SURVIVED",
+   "' < ' -> ' <= ' line 104: SURVIVED",
    "' == ' -> ' != ' line 95: killed"
   ],
-  "mutants": 11,
-  "sites_executed": 17,
+  "mutants": 8,
+  "sites_executed": 11,
   "sites_total": 17,
   "src": "game/race/rf_sound.c",
-  "src_sha": "a317ef266cdce386d78ade744dfc465d2908cca83cf2b58bc59197352ac1c596",
+  "src_sha": "499c3a1cb50812eeb65c64c8b188e18a207fea1a1afe7602e2dce01654a10bf2",
   "via": "native-diffcheck"
  },
  "road": {
