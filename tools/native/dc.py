@@ -152,7 +152,7 @@ class Index(AddressIndex):
         files = self.rom_index().get(addr, [])
         if any(f.endswith('_adapters.c') for f in files):
             return None
-        files = [f for f in files if os.path.exists(f)]
+        files = [f for f in files if os.path.exists(f) and '/runtime/shims/' not in f.replace(os.sep, '/')]   # the registry thunks of runtime/shims list the addresses of typed routines that live in their own files
         m = self.manifest.get(addr)
         names = []
         for n in ([m['name']] if m else []) + [x.strip() for x in self.addrs.get(addr, '').split(' / ')] + sorted(self.rom_aliases().get(addr, [])):
@@ -1255,7 +1255,7 @@ def mutate(a, tree, idx, t):
     if not files:
         print('FAIL  %s: no recorded calls to mutate against; nothing to mutate' % t.name)
         return None
-    own = own_srcs(tree, t.addr)      # the file of a converted port's registry entry, when the ROM-header search names another file too
+    own = [] if t.sym else own_srcs(tree, t.addr)      # the file of a converted port's registry entry, when the ROM-header search names another file too (a native function found by its own definition, t.sym, is mutated in its own file: the registry thunks of runtime/ name the same address)
     srcs = [os.path.abspath(s) if os.path.isabs(s) else os.path.join(tree, s) for s in a.src] or ([own[0]] if own else [t.src])
     if not a.src:
         srcs += [w for w in with_sources(tree, srcs[0]) if w not in srcs]
