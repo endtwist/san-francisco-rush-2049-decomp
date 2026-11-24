@@ -224,6 +224,15 @@ static inline void dc_seq_resources_prepare(void)
     }
 }
 
+/* the sound groups of the stack: each slot points at the resource record of its group, which the code reads byte by byte (big-endian) */
+static inline void dc_group_slots_prepare(void)
+{
+    s32 i;
+
+    for (i = 0; i < (s32)snd_group_stack.count && i < (s32)(sizeof snd_group_slots / sizeof snd_group_slots[0]); i++)
+        dc_res_ptr_(&snd_group_slots[i].group);
+}
+
 /* hw_dma_init makes the request list a host array and keeps the heap block it took (hw_dma_block) for hw_dma_exit: after the call the host array stands for the
  * block in the address map, so the word pi_requests exports as the block's address ("map" entry: the words stay with the model's members) */
 extern u32 hw_dma_block;

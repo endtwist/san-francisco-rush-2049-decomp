@@ -288,3 +288,5 @@ game/audio/musyx/sndSeqStop.c	dc-with: audio/musyx/seqStop.c, audio/musyx/seq_no
 
 game/audio/musyx/synth_volume_curve.c	dc-answer-bytes: 0x80016E68   (a perturbed case carries no words of the curve table: the recorded lookup result, the address of the curve bytes, becomes a byte view of them)
 game/audio/musyx/synth_mcmd_set_adsr.c	dc-answer-bytes: 0x80016E68   (as synth_volume_curve: the curve lookup result is a byte view of the curve at the recorded address)
+game/audio/musyx/seqPlaySong.c	dc-include: "dc_audio.h"
+game/audio/musyx/seqPlaySong.c	dc-pre: dc_group_slots_prepare();   (the group records the slots point at are byte runs of the resource: byte windows over the words of the case, dc_audio.h)
