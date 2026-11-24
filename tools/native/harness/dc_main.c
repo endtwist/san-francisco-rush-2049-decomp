@@ -277,6 +277,7 @@ static int g_callee_depth;
 int dc_callee_enter(u32 addr)
 {
     if (g_perturb_run || !cur) return 0;
+    if (getenv("DC_TRACE")) fprintf(stderr, "dc: callee 0x%08X (depth %d, next recorded call %u of %u)\n", addr, g_callee_depth, next_kid, cur->nk);      /* DC_TRACE=1: every trampoline call, for a debugger-less look at a failing case */
     if (g_callee_depth++) return 0;
     skip_direct(addr);
     if (g_park && g_park_jb && next_kid >= cur->nk && addr == 0x80007270u) longjmp(*g_park_jb, 1);
