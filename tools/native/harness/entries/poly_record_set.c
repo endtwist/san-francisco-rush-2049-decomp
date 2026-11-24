@@ -20,7 +20,20 @@ static PPRet dc_thunk_poly_record_set(const PPArg *a)
     const u32 *color_in = NULL;
     s32 i;
 
+    s32 saved_count = 0;
+    TextureBank *list = NULL;
+    u16 parameter_after = (s32)a[6].v.i != 0 ? (u16)a[3].v.i : POLY_RECORD(record).parameter;
+    u16 flags_after = (u16)a[5].v.i != 0 ? (u16)a[5].v.i : POLY_RECORD(record).flags;
+
     memset(&r, 0, sizeof r);
+    if ((s32)a[6].v.i != 0)
+        flags_after |= 1024;
+    if (flags_after & 1024) {       /* the bank of the record's texture holds at least the entry it names (the image has no count: the call never reads it) */
+        list = &NAT_AT(texture_tabs, parameter_after >> 10);
+        saved_count = list->count;
+        if (list->count < (s32)(parameter_after & 1023) + 1)
+            list->count = (s32)(parameter_after & 1023) + 1;
+    }
     dc_texture_banks_prepare();
     if (a[2].v.i != 0 && count > 0 && count <= 16) {
         for (i = 0; i < count; i++) {
@@ -35,6 +48,8 @@ static PPRet dc_thunk_poly_record_set(const PPArg *a)
         color_in = &color;
     }
     poly_record_set(record, (s32)a[1].v.i, positions_in, (u16)a[3].v.i, color_in, (u16)a[5].v.i, (s32)a[6].v.i);
+    if (list != NULL)
+        list->count = saved_count;
     return r;
 }
 const PPPortInfo dc_info_poly_record_set = { "poly_record_set", 0x8008C074u, "iiiiiii", 'v', 32, dc_thunk_poly_record_set, 'g' };
