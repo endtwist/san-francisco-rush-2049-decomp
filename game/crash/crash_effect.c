@@ -21,6 +21,7 @@
  */
 #include <stddef.h>
 #include "native/nat_bounds.h"
+#include "native/nat_bits.h"
 #include "native/nat_idx.h"
 #include "native/nat_pool.h"
 #include "native/loaders/nl_objs.h"
@@ -49,6 +50,34 @@ _Static_assert(offsetof(Car, wheelHeight_1) == offsetof(Car, wheelHeight_vj_whee
 #define WHEEL_POS_AT(k, m) (offsetof(CarData, m) == offsetof(CarData, dr_tirepos_0_dr_tirepos) + 4 * (k))
 _Static_assert(WHEEL_POS_AT(3, dr_tirepos_1_x) && WHEEL_POS_AT(6, dr_tirepos_2_x) && WHEEL_POS_AT(9, dr_tirepos_3_x) && WHEEL_POS_AT(11, dr_tirepos_3_z),
                "the wheel positions are not twelve consecutive floats");
+
+/* The previous trail point of the type 6 trail is three floats at the start of the car's crash_trail_points record; the model types the first (trail_a)
+ * and holds the other two as the bytes _pad_0x4 (big-endian words, as the image has them). Element k of the point: */
+static f32 trail_a_get(const crash_trail_points_t *tr, s32 k)
+{
+    const u8 *b;
+
+    if (k == 0)
+        return tr->trail_a;
+    b = &tr->_pad_0x4[(k - 1) * 4];
+    return nat_bits_f32(((u32)b[0] << 24) | ((u32)b[1] << 16) | ((u32)b[2] << 8) | (u32)b[3]);
+}
+
+static void trail_a_set(crash_trail_points_t *tr, s32 k, f32 v)
+{
+    u32 w = nat_f32_bits(v);
+    u8 *b;
+
+    if (k == 0) {
+        tr->trail_a = v;
+        return;
+    }
+    b = &tr->_pad_0x4[(k - 1) * 4];
+    b[0] = (u8)(w >> 24);
+    b[1] = (u8)(w >> 16);
+    b[2] = (u8)(w >> 8);
+    b[3] = (u8)w;
+}
 
 /* the game's linear congruential generator (seed), 15 bits */
 static u32 rng(void)
@@ -400,18 +429,22 @@ void crash_effect_spawn(s32 slot_w, u32 type, s32 alt, const f32 *vec)
 
                 if (type == 6 || type == 7) {
                     u32 bit = type == 6 ? 0x4000u : 0x8000u;
-                    f32 *pt = type == 6 ? &tr->trail_a : &tr->trail_b[0];
+                    s32 e;
 
                     if (!(w & bit)) {
                         *flags = w | bit;
                     } else {
-                        prev[0] = pt[0];
-                        prev[1] = pt[1];
-                        prev[2] = pt[2];
+                        for (e = 0; e < 3; e++)
+                            prev[e] = type == 6 ? trail_a_get(tr, e) : tr->trail_b[e];
                     }
-                    pt[0] = x;
-                    pt[1] = y;
-                    pt[2] = z;
+                    for (e = 0; e < 3; e++) {
+                        f32 c = e == 0 ? x : (e == 1 ? y : z);
+
+                        if (type == 6)
+                            trail_a_set(tr, e, c);
+                        else
+                            tr->trail_b[e] = c;
+                    }
                 }
             } else {
                 f32 len;
