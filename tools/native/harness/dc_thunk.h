@@ -39,7 +39,16 @@ static void dc_free_(void)
     for (int i = 0; i < dc_nwin_; i++) { free(dc_win_[i].buf); free(dc_win_[i].orig); }
     dc_nwin_ = dc_nreq_ = 0;
 }
-static void dc_begin(void) { dc_free_(); }
+/* work a dc-pre helper leaves for after the call (a host array it made over words of the image: the changed words go back, dc_end) */
+#define DC_POSTS 8
+static void (*dc_post_[DC_POSTS])(void);
+static int dc_npost_;
+static void dc_post_add(void (*fn)(void))
+{
+    if (dc_npost_ == DC_POSTS) pp_fault("dc_thunk: too many post steps", 0);
+    dc_post_[dc_npost_++] = fn;
+}
+static void dc_begin(void) { dc_free_(); dc_npost_ = 0; }
 
 /* the pointer a word of the image stands for: struct id `sid` (-1: none known) */
 static void *dc_ptr_in_(s32 sid, u32 w)
@@ -230,6 +239,8 @@ static void *dc_get(int i)
 /* the host copies go back: an element the function changed is written to its words, an unchanged one is not touched */
 static void dc_end(void)
 {
+    for (int i = 0; i < dc_npost_; i++) dc_post_[i]();
+    dc_npost_ = 0;
     for (int k = 0; k < dc_nwin_; k++) {
         DcWin *m = &dc_win_[k];
         u32 es = m->kind ? (u32)sizeof(void *) : m->width, n = (m->hi - m->lo) / m->width;
