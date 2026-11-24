@@ -220,3 +220,7 @@ game/objects/video_options_names_layout.c	dc-include: "native/nat_font.h"
 game/objects/video_options_names_layout.c	dc-answer: 0x800B4200   (text_font_set allocates the font through the game heap, which the state import does not hold: its recorded words are applied and it is not run)
 game/objects/object_box_car_collide.c	dc-pre: nat_obj_at(NAT_SID_Target, a[0].v.i);   (the level object is a heap record: the object is made at its address before the pointer argument is converted)
 game/objects/object_rotate_by_velocity_update.c	dc-pre: dc_obj_member(&((EffectNode *)dc_arg_struct(NAT_SID_EffectNode, a[0].v.i))->link, NAT_SID_Target);   (the target of the effect node is a heap record the state import leaves as a token)
+game/objects/view_frame_quads_create.c	dc-include: "dc_tex_banks.h"
+game/objects/view_frame_quads_create.c	dc-pre: dc_texture_banks_prepare();   (MBOX_FindTexture_Err searches the texture banks: loader arrays the state import leaves as tokens, decoded from the case words, dc_tex_banks.h)
+game/physics/model_node_tree_create.c	dc-pre: if (a[0].v.i) nat_obj_at(NAT_SID_ModelNode, a[0].v.i);   (the model node is a record of the scene box table: the object is made at its address before the pointer argument is converted)
+game/physics/model_node_tree_create.c	dc-answer: 0x800ABCC8   (venue_object_spawn_node reads the object descriptor table and the level pool, words the recorded call of this function does not hold: its recorded words and result are applied and it is not run)
