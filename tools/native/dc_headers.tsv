@@ -151,4 +151,11 @@ game/ai/mainui_ncols_update.c	dc-include: "native/nat_font.h"
 game/ai/mainui_ncols_update.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
 game/objects/input_and_ctrl_configs_reset.c	dc-direct: 0x800E7038=input/input_init.c, 0x800C95DC=input/controller_poll.c, 0x800C9590=input/pad_stick_scale.c, 0x800C77C4=save/profile_controls_default.c
 game/objects/input_and_ctrl_configs_reset.c	dc-inline: 0x80007C68   (the memcpy of the profile slots is a C memcpy in the native code)
-game/frontend/options_menu_leave.c	dc-inline: 0x800B45BC, 0x800B358C, 0x800B557C, 0x80090088   (ui_boxes_release_all, RemoveBlit, view_frame_quads_free, scene_node_free: link stubs, tools/native/targeted/r5_u11_stubs_options_menu_leave.c)
+game/audio/musyx/sndIsIdle.c	dc-direct: 0x8001467C=audio/musyx/hwIsActive.c, 0x800146AC=audio/musyx/hwGlobalActivity.c
+game/audio/musyx/hw_frame_callback_remove.c	dc-direct: 0x8010FC70=memory/audio_frame_callback_clear.c
+game/frontend/options_menu_leave.c	dc-direct: 0x800B45BC=audio/ui_boxes_release_all.c, 0x800B358C=hud/RemoveBlit.c, 0x800B557C=audio/view_frame_quads_free.c, 0x80090088=render/scene_node_free.c, 0x8009002C=render/scene_node_find_parent.c, 0x8008FFD0=render/scene_node_find_prev.c
+game/objects/snd_cmd_post_music_stop.c	dc-direct: 0x80091B00=audio/snd_cmd_alloc.c
+game/boot/sfx_flag_set_effects_volume.c	dc-direct: 0x800C9210=race/snd_master_volume_queue.c, 0x80091B00=audio/snd_cmd_alloc.c
+game/audio/musyx/hw_voices_free.c	dc-direct: 0x8010FCC0=render/heap_free_locked_tail.c
+game/audio/musyx/hw_voices_free.c	dc-pre: extern u32 hw_voice_heap_block;
+game/audio/musyx/hw_voices_free.c	dc-pre: hw_voice_heap_block = 0x80300080u;   (the native-only global of the voice block, hw_voices_alloc.c; block 0 of the seeds)
