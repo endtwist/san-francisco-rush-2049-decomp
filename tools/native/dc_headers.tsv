@@ -204,3 +204,4 @@ game/frontend/text_glyphs_emit.c	dc-pre: nat_font_attach();   (the font tables a
 game/frontend/text_glyphs_emit.c	dc-pre: dc_text_pages_view();   (the glyph page textures: host directory entries)
 game/race/race_car_reset_check.c	dc-direct: 0x8008C768=math/atan2f.c
 game/race/race_car_reset_check.c	dc-answer: 0x800CF604   (race_car_tracked reads the slot's clear, enabled, respawn, done and hide bytes, which the recorded call of its caller does not carry; its recorded result is returned)
+game/race/race_car_object_hit_test.c	dc-pre: placement_objects_import(4096);   (the object table behind placement_object is made from the key words the image holds)
