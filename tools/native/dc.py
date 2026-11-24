@@ -53,6 +53,7 @@ sys.path.insert(0, os.path.join(ROOT, 'tools/port'))
 sys.path.insert(0, os.path.join(ROOT, 'tools/refactor'))
 HARN = os.path.join(HERE, 'harness')
 sys.path.insert(0, HERE)
+import dc_thunk
 from callee_map import AddressIndex, callee_symbols, source_definitions, source_rank      # the one mapping of a ROM address to its C symbols (callee_symbols_check.py uses it too)
 TMP = os.environ.get('TMPDIR', '/tmp').rstrip('/')
 CC = os.environ.get('CC', 'cc')
@@ -107,11 +108,13 @@ def fn_def(path, name, text=None):
 
 
 def entry_symbol(t):
-    """the C symbol the harness starts the function under test from: today the registry entry (`pp_info_<name>`, whose thunk takes PPArg arguments), or
-    None when the target has none. This is the ONLY place that names it: glue() takes the symbol from here. When the integrator deletes the thunks
-    after the Test phase this function returns the function's own C symbol and glue() builds the entry from its signature (tools/native/README.md,
-    "The harness without the registry thunks")."""
-    return t.info
+    """the C symbol the harness starts the function under test from: the registry entry of a target that still has one (`pp_info_<name>`, whose thunk
+    takes PPArg arguments: a hand port of an adapter lane, an unconverted port of the reference tree), else the entry generated from the function's own
+    C definition (tools/native/dc_thunk.py; `dc_info_<symbol>`), or None. This is the ONLY place that names it: glue() takes the symbol from here
+    (tools/native/README.md, "The harness without the registry thunks")."""
+    if t.info:
+        return t.info
+    return t.thunk[1] if t.thunk else None
 
 
 class Target:
@@ -123,6 +126,9 @@ class Target:
         self.key = None
         self.origin = None
         self.static_inc = None   # a file whose static registry entry is the target's: included into the glue unit instead of linked
+        self.sym = None          # the C symbol of a native function that has no registry entry (the harness generates one: dc_thunk.py)
+        self.thunk = None        # (source of the generated entry, its PPPortInfo symbol, signature, return kind)
+        self.includes = []       # the #include lines of the source, for the generated entry
 
     def __repr__(self):
         return '%s 0x%08X' % (self.name, self.addr)
@@ -132,8 +138,58 @@ class Index(AddressIndex):
     """AddressIndex (tools/native/callee_map.py: name <-> ROM address, the registry manifest, where each address is implemented) plus the
     targets of the harness"""
 
+    @property
+    def native(self):
+        """the switched tree: its functions are native and have no registry thunk"""
+        return os.path.exists(os.path.join(self.tree, 'native/native_ser.c'))
+
+    def direct_target(self, addr):
+        """the Target of a native function that is started by its own C symbol, or None when the address has a registry entry (an adapter lane's table, a
+        PPPortInfo row in its file) or no source defining a function for it. The file: the sources whose `ROM:` header names the address, then the
+        manifest's; the symbol: the name of the address (manifest, level table, the identifiers after `ROM: 0xADDR`) as it is, `pp_<name>` or `nat_<name>`.
+        Raises NoSource when the function is found and the harness cannot marshal its parameters."""
+        files = self.rom_index().get(addr, [])
+        if any(f.endswith('_adapters.c') for f in files):
+            return None
+        files = [f for f in files if os.path.exists(f)]
+        m = self.manifest.get(addr)
+        names = []
+        for n in ([m['name']] if m else []) + [x.strip() for x in self.addrs.get(addr, '').split(' / ')] + sorted(self.rom_aliases().get(addr, [])):
+            if n and re.fullmatch(r'[A-Za-z_]\w*', n) and n not in names:
+                names.append(n)
+        if m:
+            f = os.path.join(self.tree, re.sub(r'^game/', '', m['src']))
+            if os.path.exists(f) and f not in files:
+                files.append(f)
+        for f in files:
+            try:
+                text = open(f, errors='replace').read()
+            except OSError:
+                continue
+            if info_def(f, addr, text):
+                return None
+            for n in names:
+                for sym in (n, 'pp_' + n, 'nat_' + n):
+                    d = dc_thunk.find_definition(text, sym)
+                    if not d:
+                        continue
+                    t = Target(addr, m['name'] if m else n)
+                    t.src, t.sym, t.origin, t.includes = f, sym, 'n', dc_thunk.includes_of(text)
+                    sig = m['sig'] if m else None
+                    try:
+                        gen = dc_thunk.gen(t.name, addr, sym, d[0], d[1], dc_thunk.sid_names(self.tree), len(sig) if sig is not None else None)
+                    except dc_thunk.Unsupported as e:
+                        raise NoSource('0x%08X (%s): the harness cannot generate the entry of %s (%s): %s' % (addr, t.name, sym, os.path.relpath(f, ROOT), e))
+                    t.thunk = gen
+                    return t
+        return None
+
     def target(self, addr, origin=None, hand_src=None):
         """origin: which implementation the recording ran ('g'/'o' registry port, 'h' hand port); None = the manifest's"""
+        if self.native:
+            t = self.direct_target(addr)
+            if t:
+                return t
         name = self.addrs.get(addr, '0x%08X' % addr)
         t = Target(addr, name)
         m = self.manifest.get(addr)
@@ -319,7 +375,14 @@ class Build:
         reg, keys = [], []
         for t in targets:
             ent = entry_symbol(t)
-            if t.static_inc:      # a static entry: the file is part of this unit (exe() does not compile it again)
+            if t.thunk and not t.info:        # the entry generated from the native function's definition (dc_thunk.py): in this unit, with the includes of the source
+                for inc in t.includes:
+                    if inc not in L:
+                        L.append(inc)
+                if '#include "dc_thunk.h"' not in L:
+                    L.append('#include "dc_thunk.h"')
+                L.append(t.thunk[0]); reg.append('&%s' % ent)
+            elif t.static_inc:      # a static entry: the file is part of this unit (exe() does not compile it again)
                 L.append('#include "%s"' % t.static_inc); reg.append('&%s' % ent)
             elif ent:
                 L.append('extern const PPPortInfo %s;' % ent); reg.append('&%s' % ent)
@@ -515,7 +578,8 @@ class Build:
         objs.append(self.obj(os.path.join(self.tree, 'runtime/pp_registry.c'), ['-Dpp_unported_call=dc_unported_call'], '.dc'))
         objs.append(self.obj(os.path.join(self.tree, 'core/core.c')))
         statics = [os.path.realpath(t.static_inc) for t in self.targets if t.static_inc]
-        objs.append(self.obj(self.glue(self.targets), sum((['-I', os.path.dirname(x)] for x in statics), [])))
+        objs.append(self.obj(self.glue(self.targets), sum((['-I', os.path.dirname(x)] for x in statics), []) +
+                             sum((['-I', os.path.dirname(t.src)] for t in self.targets if t.thunk and not t.info), [])))
         inc = set(statics)           # sources an adapter file #includes into its own unit are compiled as part of it
         for t in self.targets:
             if t.adapter:
@@ -578,6 +642,7 @@ class Build:
             unresolved = []
             for u in und:
                 f = self.sym_src(u)
+                if os.environ.get('DC_DEBUG_OBJS'): print('UNDEF round %d %s -> %s' % (_round, u, f and os.path.relpath(f, self.tree)))
                 if f and os.path.realpath(f) not in have:
                     have.add(os.path.realpath(f)); add.append(f)
                 elif not f:
@@ -714,13 +779,23 @@ def ref_tree(a):
     base = os.path.abspath(a.build or os.environ.get('DC_BUILD') or os.path.join(TMP, 'native-diffcheck-build'))
     d = os.path.join(base, 'ref-' + full[:10])
     stamp = os.path.join(d, 'recorder.applied')
-    if not os.path.exists(os.path.join(d, 'game/runtime/pp_rt.h')) or not os.path.exists(stamp):
+    if not os.path.exists(os.path.join(d, 'game/runtime/pp_rt.h')) or not os.path.exists(stamp) \
+            or not os.path.isfile(os.path.join(d, 'tools/playable/run.c')):
         shutil.rmtree(d, ignore_errors=True)
         os.makedirs(d, exist_ok=True)
         r = subprocess.run('git -C %s archive %s game | tar -x -C %s' % (ROOT, full, d), shell=True, capture_output=True, text=True)
         if r.returncode:
             die('git archive %s failed: %s' % (rev, r.stderr))
         add_recorder(d)
+        # the stand-in root of the reference: HEAD's tools/ with the reference revision's own tools/playable/run and run.c (the runner build is
+        # a script of tools/playable: the list of game files it links; HEAD's names boot_pfs_rom.c, nat_platform.c, nat_hw.c that the reference
+        # tree lacks), as tools/refactor/gram.py does for its base revision
+        for e in os.listdir(ROOT):
+            if e not in ('.git', 'game', 'tools', '.claude'):
+                os.symlink(os.path.join(ROOT, e), os.path.join(d, e))
+        os.symlink(os.path.join(ROOT, 'tools'), os.path.join(d, 'tools'))
+        import gram
+        gram.base_tools(full, d)
         open(stamp, 'w').write('recorder commits: %s\n' % ' '.join(RECORDER_COMMITS))
     return os.path.join(d, 'game')
 
@@ -920,7 +995,7 @@ def retarget(a, tree, t):
     files = case_files(a.cases, t.addr, False)
     o, src = case_origin(files)
     if o == 'h' and (t.origin != 'h' or src):
-        return Index(tree).target(t.addr, o, src)
+        return get_index(tree).target(t.addr, o, src)
     return t
 
 

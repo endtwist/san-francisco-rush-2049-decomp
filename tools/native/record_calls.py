@@ -64,7 +64,12 @@ def main():
     build = os.path.abspath(a.build)
     os.makedirs(build, exist_ok=True)
     env = dict(os.environ, PP_CALLREC='1', GC_TREE=tree, GC_BUILD_DIR=build)
-    r = subprocess.run([os.path.join(ROOT, 'tools/playable/run'), '--build-only'], capture_output=True, text=True, env=env)
+    # the runner is built by the script of the tree's own repo root when it has one (the reference tree: its stand-in root carries the reference
+    # revision's tools/playable/run and run.c, whose source list names the files that tree has), else by this checkout's
+    run = os.path.join(os.path.dirname(tree), 'tools/playable/run')
+    if not os.path.isfile(run):
+        run = os.path.join(ROOT, 'tools/playable/run')
+    r = subprocess.run([run, '--build-only'], capture_output=True, text=True, env=env)
     if r.returncode:
         sys.exit('record_calls: runner build failed\n' + (r.stdout + r.stderr)[-3000:])
     binp = r.stdout.strip().splitlines()[-1]

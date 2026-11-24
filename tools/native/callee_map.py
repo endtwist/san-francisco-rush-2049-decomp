@@ -31,7 +31,7 @@ class AddressIndex:
             for l in open(mf):
                 t = l.rstrip('\n').split('\t')
                 if len(t) >= 7 and t[0].startswith('0x'):
-                    self.manifest[int(t[0], 16)] = dict(name=t[1], origin=t[4], src=t[6])
+                    self.manifest[int(t[0], 16)] = dict(name=t[1], origin=t[4], src=t[6], sig=t[2], ret=t[3])
         self._rom = None
         self._alias = {}
 
@@ -139,4 +139,6 @@ def source_definitions(tree):
 
 def source_rank(path):
     """several definitions of a symbol: the platform code (game/native) first, then anything but the host core (game/core), then by path"""
+    if path.endswith('/native/nat_cont.c'):      # the platform test's copy of the Controller Pak layer: production links the boot lane's (boot_libultra.c, boot_pfs*.c) under the same names
+        return (3, path)
     return (0 if '/native/' in path else (2 if '/core/' in path else 1), path)

@@ -87,6 +87,38 @@ def base_tools(rev, root):
             sys.exit('gram: git show %s:tools/playable/%s: %s' % (rev, f, r.stderr.decode().strip()))
         open(dst, 'wb').write(r.stdout)
     os.chmod(os.path.join(tl, 'playable', 'run'), 0o755)
+    # run.c includes ../sbs/sbs_runner.h and the app bridge header gcb_unlock_all.h, which name headers of their own tree (native/nat_platform.h and
+    # native/nat_bridge.h exist at HEAD only): the base's copy of tools/sbs and of Rush2049-Mac/Sources/GameCoreBridge
+    export_from_rev(rev, root, 'tools/sbs')
+    export_from_rev(rev, root, 'Rush2049-Mac/Sources/GameCoreBridge')
+
+
+def export_from_rev(rev, root, rel):
+    """replace `rel` of the stand-in root (reached through symlinks to the HEAD's tree) by its content at `rev`: every symlink on the path becomes a
+    directory of links to its entries, the last component the files of `git archive rev rel`"""
+    if subprocess.run(['git', '-C', ROOT, 'cat-file', '-e', '%s:%s' % (rev, rel)], capture_output=True).returncode:
+        return                      # the revision has no such path: the stand-in root keeps the HEAD's
+    parts = rel.split('/')
+    cur = root
+    for k, part in enumerate(parts):
+        nxt = os.path.join(cur, part)
+        if k == len(parts) - 1:
+            if os.path.islink(nxt):
+                os.unlink(nxt)
+            elif os.path.isdir(nxt):
+                shutil.rmtree(nxt)
+            break
+        if os.path.islink(nxt):
+            target = os.path.realpath(nxt)
+            os.unlink(nxt)
+            os.makedirs(nxt)
+            for e in os.listdir(target):
+                os.symlink(os.path.join(target, e), os.path.join(nxt, e))
+        cur = nxt
+    a = subprocess.run(['git', '-C', ROOT, 'archive', rev, rel], capture_output=True)
+    if a.returncode:
+        sys.exit('gram: git archive %s %s: %s' % (rev, rel, a.stderr.decode().strip()))
+    subprocess.run(['tar', '-x', '-C', root], input=a.stdout, check=True)
 
 
 def build_runner(tree, bdir, log):
