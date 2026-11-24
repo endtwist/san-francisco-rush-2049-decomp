@@ -17,7 +17,6 @@
 #include "native/nat_bounds.h"
 #include "native/ptr_placeholders.h"
 #include "hud/blit_native.h"
-#include "render/poly_native.h"
 
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);   /* hud/MBOX_FindTexture_Err.c */
 s32 prim_alloc(s32 active, const Vec3 *vertices, u16 parameter, const u32 *color, u16 flags, s32 indexed);   /* render/prim_alloc.c */
@@ -29,30 +28,6 @@ s32 prim_alloc(s32 active, const Vec3 *vertices, u16 parameter, const u32 *color
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);   /* hud/MBOX_FindTexture_Err.c */
 
 void pp_view_frame_quads_create(void);
-
-/* The list is the view of the polygon record that prim_alloc just filled (the model keeps the record as the header array and four vertex arrays): the
- * view takes the record's present members. */
-static void poly_list_sync(PointList *list, s32 record)
-{
-    s32 k;
-
-    if (record < 0)
-        return;
-    list->count = POLY_RECORD(record).count;
-    list->flags = POLY_RECORD(record).flags;
-    list->parameter = POLY_RECORD(record).parameter;
-    list->z = POLY_RECORD(record).z;
-    for (k = 0; k < 4; k++) {
-        const PolyVertex *vertex = poly_vertex(record, k);
-
-        list->vx[k] = vertex->x;
-        list->vy[k] = vertex->y;
-        list->vz[k] = vertex->z;
-        list->x[k] = vertex->s;
-        list->y[k] = vertex->t;
-        list->color[k] = vertex->color;
-    }
-}
 
 void pp_view_frame_quads_create(void)
 {
@@ -86,7 +61,6 @@ void pp_view_frame_quads_create(void)
         corner[3][0] = right;  corner[3][1] = top;  corner[3][2] = scale;
         record = prim_alloc(4, (const Vec3 *)corner, (u16)texture_id, &color, NAT_AT(frame_quad_flags, (nplayers - 1) * 4 + i) | 4624, 1);
         list = (PointList *)nat_obj_at(NAT_SID_PointList, record < 0 ? 0u : nat_map_n64(&NAT_AT(poly_records, record)));
-        poly_list_sync(list, record);
         point_lists[i].list = list;
         list->flags = (u16)(list->flags & 32767);
         if (NAT_AT(scroll_done, nplayers - 1) == 1) {
