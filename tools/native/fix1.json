@@ -1,7 +1,7 @@
 {
  "round": "fix-1",
  "base": "dcf00ace5a524bf712c1d071af0a9dea58eef87b",
- "note": "Failure list as given in the task text; the final entries of that text (after snd_layer_state_init) were truncated, so any later failures are not listed here. Rows with file marked \"file by name\" give a path inferred from the function name (address in detail).",
+ "note": "Failure list from the fix round 1 task text, extended with the entries after snd_layer_state_init (event_post through the gates). Rows whose file says 'by name' have a path inferred from the function name; rows of kind nocases/mutation/gate name several functions in detail. status: fixed = addressed by native/fix-1-inferred (harness entry, dc lines, snd_listener_is_none), pending the end-phase test; skips-only = only skip lists added there; partial = incomplete.",
  "groups": [
   {
    "id": "G1",
@@ -548,9 +548,207 @@
      "file": "game/audio/musyx/hw_task_wait.c",
      "kind": "fail",
      "detail": "4 of 13; attract word 0x80152758 1 vs 0"
+    },
+    {
+     "what": "hw_init_common",
+     "file": "game/audio/musyx/hw_init_common.c",
+     "kind": "fail",
+     "detail": "4 of 4 crash signal 6 (0x80014198)"
+    },
+    {
+     "what": "inpGetMidiLastNote",
+     "file": "game/audio/musyx/<name>.c",
+     "kind": "fail",
+     "detail": "dc-7: perturbed crashes / word and return mismatches"
+    },
+    {
+     "what": "synth_mcmd_stop_sample",
+     "file": "game/audio/musyx/<name>.c",
+     "kind": "fail",
+     "detail": "dc-7: perturbed crashes / word and return mismatches"
+    },
+    {
+     "what": "voiceKillSound",
+     "file": "game/audio/musyx/<name>.c",
+     "kind": "fail",
+     "detail": "dc-7: perturbed crashes / word and return mismatches"
+    },
+    {
+     "what": "hw_dma_wait",
+     "file": "game/audio/musyx/<name>.c",
+     "kind": "fail",
+     "detail": "dc-7: perturbed crashes / word and return mismatches"
+    },
+    {
+     "what": "inpGetVolume",
+     "file": "game/audio/musyx/<name>.c",
+     "kind": "fail",
+     "detail": "dc-7: perturbed crashes / word and return mismatches"
+    },
+    {
+     "what": "sndFXCheck",
+     "file": "game/audio/musyx/<name>.c",
+     "kind": "fail",
+     "detail": "dc-7: perturbed crashes / word and return mismatches"
+    },
+    {
+     "what": "hw_subframe_build",
+     "file": "game/audio/musyx/<name>.c",
+     "kind": "fail",
+     "detail": "dc-7: perturbed crashes / word and return mismatches"
+    },
+    {
+     "what": "synth_voices_update",
+     "file": "game/audio/musyx/<name>.c",
+     "kind": "fail",
+     "detail": "dc-7: perturbed crashes / word and return mismatches"
+    },
+    {
+     "what": "seq_pattern_list_handle",
+     "file": "game/audio/musyx/<name>.c",
+     "kind": "fail",
+     "detail": "dc-7: perturbed crashes / word and return mismatches"
+    },
+    {
+     "what": "synth_volume_curve",
+     "file": "game/audio/musyx/<name>.c",
+     "kind": "fail",
+     "detail": "dc-7: perturbed crashes / word and return mismatches"
+    },
+    {
+     "what": "dataInsertCurve",
+     "file": "game/audio/musyx/<name>.c",
+     "kind": "fail",
+     "detail": "dc-9: recorded/perturbed failures (nat_map_n64 pointer, mx_voice asserts, state words)"
+    },
+    {
+     "what": "hwBreak",
+     "file": "game/audio/musyx/<name>.c",
+     "kind": "fail",
+     "detail": "dc-9: recorded/perturbed failures (nat_map_n64 pointer, mx_voice asserts, state words)"
+    },
+    {
+     "what": "hw_sample_cache_init",
+     "file": "game/audio/musyx/<name>.c",
+     "kind": "fail",
+     "detail": "dc-9: recorded/perturbed failures (nat_map_n64 pointer, mx_voice asserts, state words)"
+    },
+    {
+     "what": "synthInit",
+     "file": "game/audio/musyx/<name>.c",
+     "kind": "fail",
+     "detail": "dc-9: recorded/perturbed failures (nat_map_n64 pointer, mx_voice asserts, state words)"
+    },
+    {
+     "what": "voiceRemovePriority",
+     "file": "game/audio/musyx/<name>.c",
+     "kind": "fail",
+     "detail": "dc-9: recorded/perturbed failures (nat_map_n64 pointer, mx_voice asserts, state words)"
+    },
+    {
+     "what": "hwDisableIrq",
+     "file": "game/audio/musyx/<name>.c",
+     "kind": "fail",
+     "detail": "dc-9: recorded/perturbed failures (nat_map_n64 pointer, mx_voice asserts, state words)"
+    },
+    {
+     "what": "sndFXKeyOff",
+     "file": "game/audio/musyx/<name>.c",
+     "kind": "fail",
+     "detail": "dc-9: recorded/perturbed failures (nat_map_n64 pointer, mx_voice asserts, state words)"
+    },
+    {
+     "what": "seq_pitchbend_stream_handle",
+     "file": "game/audio/musyx/<name>.c",
+     "kind": "fail",
+     "detail": "dc-9: recorded/perturbed failures (nat_map_n64 pointer, mx_voice asserts, state words)"
+    },
+    {
+     "what": "synth_volume_ramp_start",
+     "file": "game/audio/musyx/<name>.c",
+     "kind": "fail",
+     "detail": "dc-9: recorded/perturbed failures (nat_map_n64 pointer, mx_voice asserts, state words)"
+    },
+    {
+     "what": "hw_subframe_process",
+     "file": "game/audio/musyx/<name>.c",
+     "kind": "fail",
+     "detail": "dc-9: recorded/perturbed failures (nat_map_n64 pointer, mx_voice asserts, state words)"
+    },
+    {
+     "what": "seqPlaySong",
+     "file": "game/audio/musyx/<name>.c",
+     "kind": "fail",
+     "detail": "dc-10: recorded or perturbed failures"
+    },
+    {
+     "what": "hwEnableIrq",
+     "file": "game/audio/musyx/<name>.c",
+     "kind": "fail",
+     "detail": "dc-10: recorded or perturbed failures"
+    },
+    {
+     "what": "sndFXStartEx",
+     "file": "game/audio/musyx/<name>.c",
+     "kind": "fail",
+     "detail": "dc-10: recorded or perturbed failures"
+    },
+    {
+     "what": "seq_program_change",
+     "file": "game/audio/musyx/<name>.c",
+     "kind": "fail",
+     "detail": "dc-10: recorded or perturbed failures"
+    },
+    {
+     "what": "dataInsertFX",
+     "file": "game/audio/musyx/<name>.c",
+     "kind": "fail",
+     "detail": "dc-10: recorded or perturbed failures"
+    },
+    {
+     "what": "hw_voice_hold_clear",
+     "file": "game/audio/musyx/<name>.c",
+     "kind": "fail",
+     "detail": "dc-10: recorded or perturbed failures"
+    },
+    {
+     "what": "snd_group_remove_macros",
+     "file": "game/audio/musyx/<name>.c",
+     "kind": "fail",
+     "detail": "dc-10: recorded or perturbed failures"
+    },
+    {
+     "what": "synth_mcmd_vibrato",
+     "file": "game/audio/musyx/<name>.c",
+     "kind": "fail",
+     "detail": "dc-10: recorded or perturbed failures"
+    },
+    {
+     "what": "voiceResetLastStarted",
+     "file": "game/audio/musyx/<name>.c",
+     "kind": "fail",
+     "detail": "dc-10: recorded or perturbed failures"
+    },
+    {
+     "what": "seq_note_to_keyoff",
+     "file": "game/audio/musyx/<name>.c",
+     "kind": "fail",
+     "detail": "dc-10: recorded or perturbed failures"
+    },
+    {
+     "what": "inpGetDoppler",
+     "file": "game/audio/musyx/<name>.c",
+     "kind": "fail",
+     "detail": "dc-10: recorded or perturbed failures"
+    },
+    {
+     "what": "seq_note_keyoffs_handle",
+     "file": "game/audio/musyx/<name>.c",
+     "kind": "fail",
+     "detail": "dc-10: recorded or perturbed failures"
     }
    ],
-   "count": 77
+   "count": 110
   },
   {
    "id": "G2",
@@ -732,25 +930,29 @@
      "what": "snd_listeners_update",
      "file": "game/audio/snd_listeners_update.c",
      "kind": "fail",
-     "detail": "135 of 139; crash sig11, heap_blk word (0x800DEC8C; file by name)"
+     "detail": "135 of 139; crash sig11, heap_blk word (0x800DEC8C; file by name)",
+     "status": "fixed"
     },
     {
      "what": "voice_is_playing",
      "file": "game/audio/voice_is_playing.c",
      "kind": "fail",
-     "detail": "30 of 38; made 2 of 5 calls (0x800BF148; file by name)"
+     "detail": "30 of 38; made 2 of 5 calls (0x800BF148; file by name)",
+     "status": "fixed"
     },
     {
      "what": "voice_request_pan_set",
      "file": "game/audio/voice_request_pan_set.c",
      "kind": "fail",
-     "detail": "273 of 273 crash sig11 (0x80095B10; file by name)"
+     "detail": "273 of 273 crash sig11 (0x80095B10; file by name)",
+     "status": "fixed"
     },
     {
      "what": "car_sound_update",
      "file": "game/audio/car_sound_update.c",
      "kind": "fail",
-     "detail": "35 of 158 perturbed array index out of range (0x800E05F0; file by name)"
+     "detail": "35 of 158 perturbed array index out of range (0x800E05F0; file by name)",
+     "status": "skips-only"
     },
     {
      "what": "skid_marks_fade",
@@ -775,9 +977,100 @@
      "file": "game/audio/venue_placements_spawn.c",
      "kind": "fail",
      "detail": "32 of 33; attract array index out of range"
+    },
+    {
+     "what": "gate_table_load",
+     "file": "game/audio/<name>.c",
+     "kind": "fail",
+     "detail": "dc-9: state words / crash"
+    },
+    {
+     "what": "music_start",
+     "file": "game/audio/<name>.c",
+     "kind": "fail",
+     "detail": "dc-9: state words / crash"
+    },
+    {
+     "what": "snd_node_requeue_state3",
+     "file": "game/audio/<name>.c",
+     "kind": "fail",
+     "detail": "dc-9: state words / crash"
+    },
+    {
+     "what": "road_data_load",
+     "file": "game/audio/<name>.c",
+     "kind": "fail",
+     "detail": "dc-9: state words / crash"
+    },
+    {
+     "what": "voice_release",
+     "file": "game/audio/<name>.c",
+     "kind": "fail",
+     "detail": "dc-9: state words / crash"
+    },
+    {
+     "what": "voice_request_surround_pan_set",
+     "file": "game/audio/<name>.c",
+     "kind": "fail",
+     "detail": "dc-9: state words / crash"
+    },
+    {
+     "what": "car_scene_slots_init",
+     "file": "game/audio/<name>.c",
+     "kind": "fail",
+     "detail": "dc-9: state words / crash"
+    },
+    {
+     "what": "voice_request_stop",
+     "file": "game/audio/<name>.c",
+     "kind": "fail",
+     "detail": "dc-7: crashes / index range"
+    },
+    {
+     "what": "voices_update",
+     "file": "game/audio/<name>.c",
+     "kind": "fail",
+     "detail": "dc-7: crashes / index range"
+    },
+    {
+     "what": "car_sounds_stop",
+     "file": "game/audio/<name>.c",
+     "kind": "fail",
+     "detail": "dc-7: crashes / index range"
+    },
+    {
+     "what": "snd_listeners_free",
+     "file": "game/audio/<name>.c",
+     "kind": "fail",
+     "detail": "dc-7: crashes / index range",
+     "status": "fixed"
+    },
+    {
+     "what": "audio_shutdown",
+     "file": "game/audio/audio_shutdown.c",
+     "kind": "fail",
+     "detail": "45 of 45: voices_shutdown waits for the audio thread, harness has no other thread"
+    },
+    {
+     "what": "snd_cmd_music_fade_handle",
+     "file": "game/audio/<name>.c",
+     "kind": "fail",
+     "detail": "dc-10: recorded failures"
+    },
+    {
+     "what": "voice_request_post",
+     "file": "game/audio/<name>.c",
+     "kind": "fail",
+     "detail": "dc-10: recorded failures"
+    },
+    {
+     "what": "voice_request_volume_set",
+     "file": "game/audio/<name>.c",
+     "kind": "fail",
+     "detail": "dc-10: recorded failures"
     }
    ],
-   "count": 31
+   "count": 46
   },
   {
    "id": "G3",
@@ -1180,49 +1473,57 @@
      "what": "process_inputs",
      "file": "game/input/process_inputs.c",
      "kind": "fail",
-     "detail": "18 of 63; stray write unk_80156950+0x8 NaN (0x800C997C; file by name)"
+     "detail": "18 of 63; stray write unk_80156950+0x8 NaN (0x800C997C; file by name)",
+     "status": "skips-only"
     },
     {
      "what": "profile_track_get",
      "file": "game/save/profile_track_get.c",
      "kind": "fail",
-     "detail": "33 of 33 crash sig11 (0x800CDC3C; file by name)"
+     "detail": "33 of 33 crash sig11 (0x800CDC3C; file by name)",
+     "status": "fixed"
     },
     {
      "what": "profile_car_get",
      "file": "game/save/profile_car_get.c",
      "kind": "fail",
-     "detail": "58 of 58 crash sig11 (0x800CDE88; file by name)"
+     "detail": "58 of 58 crash sig11 (0x800CDE88; file by name)",
+     "status": "fixed"
     },
     {
      "what": "results_menu_close",
      "file": "game/frontend/results_menu_close.c",
      "kind": "fail",
-     "detail": "6 of 9; cont_status+0x14 0 vs 80146250 (0x800F8754; file by name)"
+     "detail": "6 of 9; cont_status+0x14 0 vs 80146250 (0x800F8754; file by name)",
+     "status": "skips-only"
     },
     {
      "what": "blit_controllers_present_update",
      "file": "game/input/blit_controllers_present_update.c",
      "kind": "fail",
-     "detail": "5 of 33; last_notch+0xB0C word (0x80094FE8; file by name)"
+     "detail": "5 of 33; last_notch+0xB0C word (0x80094FE8; file by name)",
+     "status": "skips-only"
     },
     {
      "what": "checkword",
      "file": "game/frontend/checkword.c",
      "kind": "fail",
-     "detail": "96 of 96 crash sig6 nat_map_n64 (0x800F0674; file by name)"
+     "detail": "96 of 96 crash sig6 nat_map_n64 (0x800F0674; file by name)",
+     "status": "fixed"
     },
     {
      "what": "audio_options_input",
      "file": "game/menu/audio_options_input.c",
      "kind": "fail",
-     "detail": "13 of 13; unk_80114638 0 vs 80256E60 (0x800D7634; file by name)"
+     "detail": "13 of 13; unk_80114638 0 vs 80256E60 (0x800D7634; file by name)",
+     "status": "fixed"
     },
     {
      "what": "profile_mode_set",
      "file": "game/save/profile_mode_set.c",
      "kind": "fail",
-     "detail": "2 of 26 crash sig11 (0x800CDA90; file by name)"
+     "detail": "2 of 26 crash sig11 (0x800CDA90; file by name)",
+     "status": "fixed"
     },
     {
      "what": "text_byte_len",
@@ -1289,9 +1590,183 @@
      "file": "game/frontend/results_screen_mode_set.c",
      "kind": "fail",
      "detail": "14 of 20; pak_ghost crash sig11"
+    },
+    {
+     "what": "pak_free_notes_count",
+     "file": "game/{pak,frontend,save,menu,input}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-7: crashes / words differ"
+    },
+    {
+     "what": "ui_fill_rect",
+     "file": "game/{pak,frontend,save,menu,input}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-7: crashes / words differ"
+    },
+    {
+     "what": "profile_colour_get",
+     "file": "game/{pak,frontend,save,menu,input}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-7: crashes / words differ"
+    },
+    {
+     "what": "video_options_draw",
+     "file": "game/{pak,frontend,save,menu,input}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-7: crashes / words differ"
+    },
+    {
+     "what": "controller_poll",
+     "file": "game/{pak,frontend,save,menu,input}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-7: crashes / words differ"
+    },
+    {
+     "what": "title_pos_calc",
+     "file": "game/{pak,frontend,save,menu,input}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-7: crashes / words differ"
+    },
+    {
+     "what": "pak_dirty_next",
+     "file": "game/{pak,frontend,save,menu,input}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-7: crashes / words differ"
+    },
+    {
+     "what": "profile_track_set",
+     "file": "game/{pak,frontend,save,menu,input}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-7: crashes / words differ"
+    },
+    {
+     "what": "init_state_begin",
+     "file": "game/{pak,frontend,save,menu,input}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-7: crashes / words differ"
+    },
+    {
+     "what": "pak_poll",
+     "file": "game/{pak,frontend,save,menu,input}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-7: crashes / words differ"
+    },
+    {
+     "what": "text_line_height",
+     "file": "game/{frontend,save,modes}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-9: crashes / words differ"
+    },
+    {
+     "what": "car_slot_nodes_init",
+     "file": "game/{frontend,save,modes}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-9: crashes / words differ"
+    },
+    {
+     "what": "sync_acquire_menu",
+     "file": "game/{frontend,save,modes}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-9: crashes / words differ"
+    },
+    {
+     "what": "ui_palette_set",
+     "file": "game/{frontend,save,modes}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-9: crashes / words differ"
+    },
+    {
+     "what": "profile_view_get",
+     "file": "game/{frontend,save,modes}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-9: crashes / words differ"
+    },
+    {
+     "what": "text_draw",
+     "file": "game/{frontend,save,modes}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-9: crashes / words differ"
+    },
+    {
+     "what": "pak_lock",
+     "file": "game/{frontend,save,modes}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-9: crashes / words differ"
+    },
+    {
+     "what": "options_hud_list_draw",
+     "file": "game/{frontend,save,modes}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-9: crashes / words differ"
+    },
+    {
+     "what": "profile_view_set",
+     "file": "game/{frontend,save,modes}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-9: crashes / words differ"
+    },
+    {
+     "what": "profile_init",
+     "file": "game/{frontend,save,modes}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-9: crashes / words differ"
+    },
+    {
+     "what": "stunt_detect_flip",
+     "file": "game/{frontend,save,modes}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-9: crashes / words differ"
+    },
+    {
+     "what": "pause_menu_draw",
+     "file": "game/{frontend,save,ui,lang,modes}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-10: failures"
+    },
+    {
+     "what": "profile_option_get",
+     "file": "game/{frontend,save,ui,lang,modes}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-10: failures"
+    },
+    {
+     "what": "name_entry_init",
+     "file": "game/{frontend,save,ui,lang,modes}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-10: failures"
+    },
+    {
+     "what": "ui_box_release",
+     "file": "game/{frontend,save,ui,lang,modes}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-10: failures"
+    },
+    {
+     "what": "lang_text_parse",
+     "file": "game/{frontend,save,ui,lang,modes}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-10: failures"
+    },
+    {
+     "what": "ui_prim_depth_set",
+     "file": "game/{frontend,save,ui,lang,modes}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-10: failures"
+    },
+    {
+     "what": "stunt_detect_spin",
+     "file": "game/{frontend,save,ui,lang,modes}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-10: failures"
+    },
+    {
+     "what": "unl_any_circuit",
+     "file": "game/unlocks/unl_any_circuit.c",
+     "kind": "fail",
+     "detail": "242 of 3108: native guard (u32)field >= 4 returns 0, original reads neighbouring row"
     }
    ],
-   "count": 72
+   "count": 101
   },
   {
    "id": "G4",
@@ -1433,7 +1908,8 @@
      "what": "InitBlit",
      "file": "game/hud/InitBlit.c",
      "kind": "fail",
-     "detail": "51 of 175; sound_handles words differ (0x800B362C; file by name)"
+     "detail": "51 of 175; sound_handles words differ (0x800B362C; file by name)",
+     "status": "fixed"
     },
     {
      "what": "screen_point_lists_scroll",
@@ -1457,13 +1933,15 @@
      "what": "text_glyphs_emit",
      "file": "game/text/text_glyphs_emit.c",
      "kind": "fail",
-     "detail": "114 of 114; nat_map_n64 pointer no native object (0x800B6788; file by name)"
+     "detail": "114 of 114; nat_map_n64 pointer no native object (0x800B6788; file by name)",
+     "status": "partial"
     },
     {
      "what": "AnimateFlag",
      "file": "game/hud/AnimateFlag.c",
      "kind": "fail",
-     "detail": "1 of 24 perturbed; last_notch+0x82C word (0x80109F54; file by name)"
+     "detail": "1 of 24 perturbed; last_notch+0x82C word (0x80109F54; file by name)",
+     "status": "skips-only"
     },
     {
      "what": "RemoveBlit",
@@ -1488,9 +1966,141 @@
      "file": "game/hud/hud_coin_icons_draw.c",
      "kind": "fail",
      "detail": "765 of 765; pak_ghost nat_map_n64 pointer no native object"
+    },
+    {
+     "what": "race_countdown_numbers_draw",
+     "file": "game/{hud,text}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-7: failures"
+    },
+    {
+     "what": "text_depth_set",
+     "file": "game/{hud,text}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-7: failures"
+    },
+    {
+     "what": "AnimateTach",
+     "file": "game/{hud,text}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-7: failures"
+    },
+    {
+     "what": "hud_crossbones_anim",
+     "file": "game/{hud,text}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-7: failures"
+    },
+    {
+     "what": "text_width",
+     "file": "game/{hud,text}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-7: failures"
+    },
+    {
+     "what": "hud_lap_counter_anim",
+     "file": "game/{hud,text}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-7: failures"
+    },
+    {
+     "what": "text_draw_wrapped",
+     "file": "game/{hud,text}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-7: failures"
+    },
+    {
+     "what": "text_cmd_queue_replay",
+     "file": "game/{hud,text}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-7: failures"
+    },
+    {
+     "what": "AnimateTrackMap",
+     "file": "game/{hud,text}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-7: failures"
+    },
+    {
+     "what": "race_hud_and_hint_update",
+     "file": "game/{hud,text}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-7: failures"
+    },
+    {
+     "what": "AnimateTraffic",
+     "file": "game/hud/<name>.c",
+     "kind": "fail",
+     "detail": "dc-9: failures"
+    },
+    {
+     "what": "hud_elapsed_bg_anim",
+     "file": "game/hud/<name>.c",
+     "kind": "fail",
+     "detail": "dc-9: failures"
+    },
+    {
+     "what": "AnimateShifter",
+     "file": "game/hud/<name>.c",
+     "kind": "fail",
+     "detail": "dc-9: failures"
+    },
+    {
+     "what": "font_char_width",
+     "file": "game/{text,hud,blit}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-10: failures"
+    },
+    {
+     "what": "text_glyph_height",
+     "file": "game/{text,hud,blit}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-10: failures"
+    },
+    {
+     "what": "text_printf",
+     "file": "game/{text,hud,blit}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-10: failures"
+    },
+    {
+     "what": "font_size_set",
+     "file": "game/{text,hud,blit}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-10: failures"
+    },
+    {
+     "what": "text_font_set",
+     "file": "game/{text,hud,blit}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-10: failures"
+    },
+    {
+     "what": "hud_icons_task",
+     "file": "game/{text,hud,blit}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-10: failures"
+    },
+    {
+     "what": "hud_player_name_anim",
+     "file": "game/{text,hud,blit}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-10: failures"
+    },
+    {
+     "what": "blit_hide_callback",
+     "file": "game/{text,hud,blit}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-10: failures"
+    },
+    {
+     "what": "AnimateWrongWay",
+     "file": "game/{text,hud,blit}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-10: failures"
     }
    ],
-   "count": 27
+   "count": 49
   },
   {
    "id": "G5",
@@ -1687,13 +2297,15 @@
      "what": "car_light_tex_select",
      "file": "game/render/car_light_tex_select.c",
      "kind": "fail",
-     "detail": "380 of 399; heap_blk byte/halfword swap (0x8008BEA4; file by name)"
+     "detail": "380 of 399; heap_blk byte/halfword swap (0x8008BEA4; file by name)",
+     "status": "fixed"
     },
     {
      "what": "scene_mtx_axes",
      "file": "game/scene/scene_mtx_axes.c",
      "kind": "fail",
-     "detail": "509 of 945; byte-swapped words (0x8009D99C; file by name)"
+     "detail": "509 of 945; byte-swapped words (0x8009D99C; file by name)",
+     "status": "fixed"
     },
     {
      "what": "scene_node_last_sibling",
@@ -1705,13 +2317,15 @@
      "what": "split_views_setup_2p_full_width",
      "file": "game/view/split_views_setup_2p_full_width.c",
      "kind": "fail",
-     "detail": "1 of 6; perturbed last_texture+0x18 (0x800A6404; file by name)"
+     "detail": "1 of 6; perturbed last_texture+0x18 (0x800A6404; file by name)",
+     "status": "skips-only"
     },
     {
      "what": "ui_fade_apply",
      "file": "game/render/ui_fade_apply.c",
      "kind": "fail",
-     "detail": "15 of 82; words unk_80125B84+0x8 / unk_8012AB3C (0x8008A38C; file by name)"
+     "detail": "15 of 82; words unk_80125B84+0x8 / unk_8012AB3C (0x8008A38C; file by name)",
+     "status": "skips-only"
     },
     {
      "what": "car_model_texture_get",
@@ -1736,9 +2350,99 @@
      "file": "game/render/tex_anim_update.c",
      "kind": "fail",
      "detail": "270 of 270; attract crash sig11"
+    },
+    {
+     "what": "model_bbox_vertices",
+     "file": "game/{render,scene,view}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-7: index out of range / words"
+    },
+    {
+     "what": "scene_node_color_set",
+     "file": "game/{render,scene,view}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-7: index out of range / words"
+    },
+    {
+     "what": "scene_node_matrix_get",
+     "file": "game/{render,scene,view}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-7: index out of range / words"
+    },
+    {
+     "what": "view_scene_nodes_create",
+     "file": "game/{render,scene,view}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-7: index out of range / words"
+    },
+    {
+     "what": "car_parts_color_set",
+     "file": "game/{render,scene}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-9: failures"
+    },
+    {
+     "what": "model_part_set",
+     "file": "game/{render,scene}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-9: failures"
+    },
+    {
+     "what": "scene_node_create",
+     "file": "game/{render,scene}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-9: failures"
+    },
+    {
+     "what": "scene_node_release_one",
+     "file": "game/{render,scene}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-9: failures"
+    },
+    {
+     "what": "car_visuals_update",
+     "file": "game/{render,scene}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-9: failures"
+    },
+    {
+     "what": "poly_record_free",
+     "file": "game/{render,scene}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-10: failures"
+    },
+    {
+     "what": "render_display_list",
+     "file": "game/{render,scene}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-10: failures"
+    },
+    {
+     "what": "scene_node_show",
+     "file": "game/{render,scene}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-10: failures"
+    },
+    {
+     "what": "visual_show_set",
+     "file": "game/{render,scene}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-10: failures"
+    },
+    {
+     "what": "car_slots_clear",
+     "file": "game/{render,scene}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-10: failures"
+    },
+    {
+     "what": "update_viewport",
+     "file": "game/boot/boot_vi.c",
+     "kind": "fail",
+     "detail": "6266 of 6320: nat_vi.current stays NULL or bv_mode_build output not exported; early return"
     }
    ],
-   "count": 34
+   "count": 49
   },
   {
    "id": "G6",
@@ -1905,25 +2609,29 @@
      "what": "car_part_texture_set",
      "file": "game/cars/car_part_texture_set.c",
      "kind": "fail",
-     "detail": "9 of 9; gAudioState+0x18/+0x1C/+0x3D0 0 vs 8028F6DC (0x800B2658; file by name)"
+     "detail": "9 of 9; gAudioState+0x18/+0x1C/+0x3D0 0 vs 8028F6DC (0x800B2658; file by name)",
+     "status": "fixed"
     },
     {
      "what": "steady_move_cam",
      "file": "game/camera/steady_move_cam.c",
      "kind": "fail",
-     "detail": "3 of 594 perturbed array index out of range (0x800E95DC; file by name)"
+     "detail": "3 of 594 perturbed array index out of range (0x800E95DC; file by name)",
+     "status": "skips-only"
     },
     {
      "what": "ai_drive",
      "file": "game/ai/ai_drive.c",
      "kind": "fail",
-     "detail": "107 of 161; callee order, made 5 of 9 calls (0x800E4B58; file by name)"
+     "detail": "107 of 161; callee order, made 5 of 9 calls (0x800E4B58; file by name)",
+     "status": "skips-only"
     },
     {
      "what": "car_slots_shuffle_load",
      "file": "game/cars/car_slots_shuffle_load.c",
      "kind": "fail",
-     "detail": "21 of 23; heap_blk word, res chunk table too long (0x800BB140; file by name)"
+     "detail": "21 of 23; heap_blk word, res chunk table too long (0x800BB140; file by name)",
+     "status": "fixed"
     },
     {
      "what": "view_projection_set",
@@ -1942,9 +2650,63 @@
      "file": "game/cars/car_model_build.c",
      "kind": "fail",
      "detail": "22 of 22; attract crash sig11 nat_map_n64"
+    },
+    {
+     "what": "car_part_slots_init",
+     "file": "game/{cars,camera}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-7: failures"
+    },
+    {
+     "what": "circle_camera_around_car",
+     "file": "game/{cars,camera}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-7: failures"
+    },
+    {
+     "what": "pos_pull_toward_target_if_blocked",
+     "file": "game/{cars,camera}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-7: failures"
+    },
+    {
+     "what": "viewport_fullscreen_set",
+     "file": "game/{camera,cars}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-9: failures"
+    },
+    {
+     "what": "init_view3",
+     "file": "game/{camera,cars}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-9: failures"
+    },
+    {
+     "what": "update_model",
+     "file": "game/{camera,cars}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-9: failures"
+    },
+    {
+     "what": "car_proximity_test",
+     "file": "game/{camera,ai}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-10: perturbed failures"
+    },
+    {
+     "what": "ai_moving_body_slow_factor",
+     "file": "game/{camera,ai}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-10: perturbed failures"
+    },
+    {
+     "what": "car_respawn_start",
+     "file": "game/cars/car_respawn_start.c",
+     "kind": "fail",
+     "detail": "13 seeded cases: stunt detector word +0x5C not modeled in native StuntTrick"
     }
    ],
-   "count": 28
+   "count": 37
   },
   {
    "id": "G7",
@@ -2174,19 +2936,22 @@
      "what": "transmission",
      "file": "game/physics/transmission.c",
      "kind": "fail",
-     "detail": "49 of 313 perturbed crash sig6 (0x800E2C70; file by name)"
+     "detail": "49 of 313 perturbed crash sig6 (0x800E2C70; file by name)",
+     "status": "skips-only"
     },
     {
      "what": "car_controls",
      "file": "game/physics/car_controls.c",
      "kind": "fail",
-     "detail": "28 of 502 perturbed crash sig6 (0x800E681C; file by name)"
+     "detail": "28 of 502 perturbed crash sig6 (0x800E681C; file by name)",
+     "status": "skips-only"
     },
     {
      "what": "engine",
      "file": "game/physics/engine.c",
      "kind": "fail",
-     "detail": "127 of 209 perturbed crash sig11 (0x800E2F00; file by name)"
+     "detail": "127 of 209 perturbed crash sig11 (0x800E2F00; file by name)",
+     "status": "skips-only"
     },
     {
      "what": "car_physics_pipeline",
@@ -2198,13 +2963,15 @@
      "what": "car_reckon_snapshot",
      "file": "game/physics/car_reckon_snapshot.c",
      "kind": "fail",
-     "detail": "334 of 670; word after unk_8014A8C7+0x135 (0x800D4DFC; file by name)"
+     "detail": "334 of 670; word after unk_8014A8C7+0x135 (0x800D4DFC; file by name)",
+     "status": "fixed"
     },
     {
      "what": "object_type_byte3_get",
      "file": "game/objects/object_type_byte3_get.c",
      "kind": "fail",
-     "detail": "62 of 62 crash sig6 nat_map_n64 (0x800B3F28; file by name)"
+     "detail": "62 of 62 crash sig6 nat_map_n64 (0x800B3F28; file by name)",
+     "status": "fixed"
     },
     {
      "what": "car_matrix_frame_scale",
@@ -2216,13 +2983,15 @@
      "what": "anim_path_reset",
      "file": "game/anim/anim_path_reset.c",
      "kind": "fail",
-     "detail": "14 of 14 crash sig11 (0x800C085C; file by name)"
+     "detail": "14 of 14 crash sig11 (0x800C085C; file by name)",
+     "status": "fixed"
     },
     {
      "what": "effect_entity_pool_init",
      "file": "game/objects/effect_entity_pool_init.c",
      "kind": "fail",
-     "detail": "39 of 40; no_brake+0x84 word (0x800B9194; file by name)"
+     "detail": "39 of 40; no_brake+0x84 word (0x800B9194; file by name)",
+     "status": "fixed"
     },
     {
      "what": "impact_point_record",
@@ -2253,9 +3022,123 @@
      "file": "game/objects/obj_pool_alloc.c",
      "kind": "fail",
      "detail": "124 of 473 perturbed word C8000000 vs 8014D2F0"
+    },
+    {
+     "what": "wheel_surface_flags_update",
+     "file": "game/{physics,objects}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-7: failures"
+    },
+    {
+     "what": "init_road",
+     "file": "game/{physics,objects}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-7: failures"
+    },
+    {
+     "what": "surface_push_apply",
+     "file": "game/{physics,objects}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-7: failures"
+    },
+    {
+     "what": "player_xform_table_clear",
+     "file": "game/{physics,objects}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-9: failures"
+    },
+    {
+     "what": "tex_image_load_emit",
+     "file": "game/{physics,objects}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-9: failures"
+    },
+    {
+     "what": "initialize",
+     "file": "game/{physics,objects}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-9: failures"
+    },
+    {
+     "what": "event_free",
+     "file": "game/{physics,objects}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-9: failures"
+    },
+    {
+     "what": "object_box_car_collide",
+     "file": "game/{physics,objects}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-9: failures"
+    },
+    {
+     "what": "video_options_names_layout",
+     "file": "game/{physics,objects}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-9: failures"
+    },
+    {
+     "what": "car_exhaust_flames_update",
+     "file": "game/{physics,objects}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-9: failures"
+    },
+    {
+     "what": "model_node_tree_create",
+     "file": "game/{physics,objects}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-9: failures"
+    },
+    {
+     "what": "sym",
+     "file": "game/{physics,objects,anim}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-10: failures"
+    },
+    {
+     "what": "anim_object_start",
+     "file": "game/{physics,objects,anim}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-10: failures"
+    },
+    {
+     "what": "UpdateActiveObjects",
+     "file": "game/{physics,objects,anim}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-10: failures"
+    },
+    {
+     "what": "movcoll_restore_tag",
+     "file": "game/{physics,objects,anim}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-10: failures"
+    },
+    {
+     "what": "update_resurrecting_car",
+     "file": "game/{physics,objects,anim}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-10: failures"
+    },
+    {
+     "what": "car_spark_bottom_update",
+     "file": "game/{physics,objects,anim}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-10: failures"
+    },
+    {
+     "what": "crash_effect_spawn",
+     "file": "game/{physics,objects,anim}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-10: failures"
+    },
+    {
+     "what": "controls",
+     "file": "game/physics/controls.c",
+     "kind": "fail",
+     "detail": "39 of 4520: NaN sign of the brake torque differs"
     }
    ],
-   "count": 43
+   "count": 62
   },
   {
    "id": "G8",
@@ -2447,43 +3330,50 @@
      "what": "road_data_load_and_ai_reset",
      "file": "game/track/road_data_load_and_ai_reset.c",
      "kind": "fail",
-     "detail": "15 of 15; map_min, min_y, z words differ (0x800BAD58; file by name)"
+     "detail": "15 of 15; map_min, min_y, z words differ (0x800BAD58; file by name)",
+     "status": "fixed"
     },
     {
      "what": "trk_polylist_decode",
      "file": "game/track/trk_polylist_decode.c",
      "kind": "fail",
-     "detail": "97 of 583; words 0x8082D0B4..C0 differ (0x800ADCE0; file by name)"
+     "detail": "97 of 583; words 0x8082D0B4..C0 differ (0x800ADCE0; file by name)",
+     "status": "fixed"
     },
     {
      "what": "player_record_activate",
      "file": "game/race/player_record_activate.c",
      "kind": "fail",
-     "detail": "3 of 7; stray write or_enable (0x800FD7E8; file by name)"
+     "detail": "3 of 7; stray write or_enable (0x800FD7E8; file by name)",
+     "status": "skips-only"
     },
     {
      "what": "stat_race_update",
      "file": "game/race/stat_race_update.c",
      "kind": "fail",
-     "detail": "39 of 39; made 0 of 1 calls (0x800FE5B0; file by name)"
+     "detail": "39 of 39; made 0 of 1 calls (0x800FE5B0; file by name)",
+     "status": "fixed"
     },
     {
      "what": "car_place_on_path",
      "file": "game/race/car_place_on_path.c",
      "kind": "fail",
-     "detail": "45 of 83; unk_8014A8C7+0x1 word (0x800C4F68; file by name)"
+     "detail": "45 of 83; unk_8014A8C7+0x1 word (0x800C4F68; file by name)",
+     "status": "fixed"
     },
     {
      "what": "race_branch_remap",
      "file": "game/race/race_branch_remap.c",
      "kind": "fail",
-     "detail": "41 of 117; return 0 vs 1 (0x800D3430; file by name)"
+     "detail": "41 of 117; return 0 vs 1 (0x800D3430; file by name)",
+     "status": "fixed"
     },
     {
      "what": "players_race_update",
      "file": "game/race/players_race_update.c",
      "kind": "fail",
-     "detail": "165 of 290; word after unk_8014A8C7+0x135 (0x800D5050; file by name)"
+     "detail": "165 of 290; word after unk_8014A8C7+0x135 (0x800D5050; file by name)",
+     "status": "skips-only"
     },
     {
      "what": "path_point_next",
@@ -2508,9 +3398,81 @@
      "file": "game/race/race_all_finished_check.c",
      "kind": "fail",
      "detail": "26 of 276 perturbed array index out of range"
+    },
+    {
+     "what": "path_point_prev",
+     "file": "game/{track,race}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-7: failures"
+    },
+    {
+     "what": "race_hud_release",
+     "file": "game/{track,race}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-7: failures"
+    },
+    {
+     "what": "race_car_reset",
+     "file": "game/{track,race}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-7: failures"
+    },
+    {
+     "what": "fPathInterp",
+     "file": "game/{track,race}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-7: failures"
+    },
+    {
+     "what": "gate_route_cross_find",
+     "file": "game/{track,race}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-7: failures"
+    },
+    {
+     "what": "race_car_object_hit_test",
+     "file": "game/{track,race}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-7: failures"
+    },
+    {
+     "what": "respawn_node_select",
+     "file": "game/{track,race}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-7: failures"
+    },
+    {
+     "what": "player_state_get",
+     "file": "game/{race,track}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-9/dc-10/U10: failures (trk_rot01/12 NaN payload only)"
+    },
+    {
+     "what": "trk_vidx_decode",
+     "file": "game/{race,track}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-9/dc-10/U10: failures (trk_rot01/12 NaN payload only)"
+    },
+    {
+     "what": "race_car_tracked",
+     "file": "game/{race,track}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-9/dc-10/U10: failures (trk_rot01/12 NaN payload only)"
+    },
+    {
+     "what": "trk_rot01",
+     "file": "game/{race,track}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-9/dc-10/U10: failures (trk_rot01/12 NaN payload only)"
+    },
+    {
+     "what": "trk_rot12",
+     "file": "game/{race,track}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-9/dc-10/U10: failures (trk_rot01/12 NaN payload only)"
     }
    ],
-   "count": 35
+   "count": 47
   },
   {
    "id": "G9",
@@ -2683,13 +3645,15 @@
      "what": "res_release_by_id",
      "file": "game/memory/res_release_by_id.c",
      "kind": "fail",
-     "detail": "11 of 28 perturbed crash sig11 (0x800A4AC4; file by name)"
+     "detail": "11 of 28 perturbed crash sig11 (0x800A4AC4; file by name)",
+     "status": "skips-only"
     },
     {
      "what": "pool_linked_list_init",
      "file": "game/memory/pool_linked_list_init.c",
      "kind": "fail",
-     "detail": "4 of 62; node block fault (0x800B04D0; file by name)"
+     "detail": "4 of 62; node block fault (0x800B04D0; file by name)",
+     "status": "skips-only"
     },
     {
      "what": "LookInDir",
@@ -2714,9 +3678,141 @@
      "file": "game/memory/res_chunks_init.c",
      "kind": "fail",
      "detail": "218 of 218; attract dc_thunk record in caller frame"
+    },
+    {
+     "what": "bsearch",
+     "file": "game/libc/bsearch.c",
+     "kind": "fail",
+     "detail": "93 of 93: dc_thunk fault, record in the caller frame (0x8081A648)"
+    },
+    {
+     "what": "asin_acos_kernel",
+     "file": "game/{math,memory}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-7: failures"
+    },
+    {
+     "what": "res_slot_data_get",
+     "file": "game/{math,memory}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-7: failures"
+    },
+    {
+     "what": "heap_free",
+     "file": "game/{math,memory}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-7: failures"
+    },
+    {
+     "what": "res_load",
+     "file": "game/{math,memory}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-7: failures"
+    },
+    {
+     "what": "rotateuv",
+     "file": "game/{math,memory}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-9/dc-10: failures"
+    },
+    {
+     "what": "res_slot_fixup",
+     "file": "game/{math,memory}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-9/dc-10: failures"
+    },
+    {
+     "what": "atanf",
+     "file": "game/{math,memory}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-9/dc-10: failures"
+    },
+    {
+     "what": "res_slot_loaded_get",
+     "file": "game/{math,memory}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-9/dc-10: failures"
+    },
+    {
+     "what": "heap_compact",
+     "file": "game/{math,memory}/<name>.c (by name)",
+     "kind": "fail",
+     "detail": "dc-9/dc-10: failures"
+    },
+    {
+     "what": "strlen",
+     "file": "game/native/nat_libc.c",
+     "kind": "fail",
+     "detail": "U9: recorded or perturbed variants fail"
+    },
+    {
+     "what": "memchr",
+     "file": "game/native/nat_libc.c",
+     "kind": "fail",
+     "detail": "U9: recorded or perturbed variants fail"
+    },
+    {
+     "what": "memcpy",
+     "file": "game/native/nat_libc.c",
+     "kind": "fail",
+     "detail": "U9: recorded or perturbed variants fail"
+    },
+    {
+     "what": "memset",
+     "file": "game/native/nat_libc.c",
+     "kind": "fail",
+     "detail": "U9: recorded or perturbed variants fail"
+    },
+    {
+     "what": "osGetThreadId",
+     "file": "game/native/nat_platform.c",
+     "kind": "fail",
+     "detail": "U9: seeded and perturbed cases fail"
+    },
+    {
+     "what": "osSetEventMesg",
+     "file": "game/native/nat_platform.c",
+     "kind": "fail",
+     "detail": "U9: seeded and perturbed cases fail"
+    },
+    {
+     "what": "osScAddClient",
+     "file": "game/boot/boot_sched.c",
+     "kind": "fail",
+     "detail": "U9: 119 of 120 seeded cases fail"
+    },
+    {
+     "what": "vsprintf",
+     "file": "game/native/nat_vsprintf.c",
+     "kind": "fail",
+     "detail": "U9: partial last word / perturbed failures"
+    },
+    {
+     "what": "__round_helper",
+     "file": "game/native/nat_vsprintf.c",
+     "kind": "fail",
+     "detail": "U9: partial last word / perturbed failures"
+    },
+    {
+     "what": "__ecvt_internal",
+     "file": "game/native/nat_vsprintf.c",
+     "kind": "fail",
+     "detail": "U9: partial last word / perturbed failures"
+    },
+    {
+     "what": "modf",
+     "file": "game/native/nat_libm.c",
+     "kind": "fail",
+     "detail": "mutation 9/12 = 75%"
+    },
+    {
+     "what": "dma_list_start",
+     "file": "game/memory/dma_list_start.c",
+     "kind": "fail",
+     "detail": "40 of 50 seeded: completion queue word at +12 not kept in native state"
     }
    ],
-   "count": 28
+   "count": 50
   },
   {
    "id": "G10",
@@ -2761,7 +3857,8 @@
      "what": "ui_box_move",
      "file": "game/ui/ui_box_move.c",
      "kind": "harness_error",
-     "detail": "HARNESS ERROR link: undefined pp_info_ui_box_move (file by name; no source defines the symbol)"
+     "detail": "HARNESS ERROR link: undefined pp_info_ui_box_move (file by name; no source defines the symbol)",
+     "status": "fixed"
     },
     {
      "what": "player_conditional_check",
@@ -2864,9 +3961,261 @@
      "file": "tools/port/data/mutation/wave1.json, wave2-musyx.json",
      "kind": "mutation",
      "detail": "hw_frame_callback_install, heap_alloc_top, sndMasterVolume, snd_fx_volume, synth_mcmd_key_off report 0 executed sites in the coverage build"
+    },
+    {
+     "what": "event_post",
+     "file": "game/memory/event_post.c",
+     "kind": "harness_error",
+     "detail": "NOSRC: variadic parameter, harness cannot generate the entry"
+    },
+    {
+     "what": "dataInit",
+     "file": "various (by name)",
+     "kind": "mutation",
+     "detail": "mutation below 80% (dc-7): dataInit 0%, coll_quad_find 33%, rf_car_surface_layers 25%, others 50-75%"
+    },
+    {
+     "what": "mat3_rows_rotate_y",
+     "file": "various (by name)",
+     "kind": "mutation",
+     "detail": "mutation below 80% (dc-7): dataInit 0%, coll_quad_find 33%, rf_car_surface_layers 25%, others 50-75%"
+    },
+    {
+     "what": "whatslips",
+     "file": "various (by name)",
+     "kind": "mutation",
+     "detail": "mutation below 80% (dc-7): dataInit 0%, coll_quad_find 33%, rf_car_surface_layers 25%, others 50-75%"
+    },
+    {
+     "what": "quat_slerp",
+     "file": "various (by name)",
+     "kind": "mutation",
+     "detail": "mutation below 80% (dc-7): dataInit 0%, coll_quad_find 33%, rf_car_surface_layers 25%, others 50-75%"
+    },
+    {
+     "what": "ui_draw_mode_set",
+     "file": "various (by name)",
+     "kind": "mutation",
+     "detail": "mutation below 80% (dc-7): dataInit 0%, coll_quad_find 33%, rf_car_surface_layers 25%, others 50-75%"
+    },
+    {
+     "what": "profile_car_part_get",
+     "file": "various (by name)",
+     "kind": "mutation",
+     "detail": "mutation below 80% (dc-7): dataInit 0%, coll_quad_find 33%, rf_car_surface_layers 25%, others 50-75%"
+    },
+    {
+     "what": "set_catchup",
+     "file": "various (by name)",
+     "kind": "mutation",
+     "detail": "mutation below 80% (dc-7): dataInit 0%, coll_quad_find 33%, rf_car_surface_layers 25%, others 50-75%"
+    },
+    {
+     "what": "text_color_set",
+     "file": "various (by name)",
+     "kind": "mutation",
+     "detail": "mutation below 80% (dc-7): dataInit 0%, coll_quad_find 33%, rf_car_surface_layers 25%, others 50-75%"
+    },
+    {
+     "what": "stream_buffers_flush",
+     "file": "various (by name)",
+     "kind": "mutation",
+     "detail": "mutation below 80% (dc-7): dataInit 0%, coll_quad_find 33%, rf_car_surface_layers 25%, others 50-75%"
+    },
+    {
+     "what": "coll_quad_find",
+     "file": "various (by name)",
+     "kind": "mutation",
+     "detail": "mutation below 80% (dc-7): dataInit 0%, coll_quad_find 33%, rf_car_surface_layers 25%, others 50-75%"
+    },
+    {
+     "what": "controller_missing_ticker",
+     "file": "various (by name)",
+     "kind": "mutation",
+     "detail": "mutation below 80% (dc-7): dataInit 0%, coll_quad_find 33%, rf_car_surface_layers 25%, others 50-75%"
+    },
+    {
+     "what": "circuit_code_pack",
+     "file": "various (by name)",
+     "kind": "mutation",
+     "detail": "mutation below 80% (dc-7): dataInit 0%, coll_quad_find 33%, rf_car_surface_layers 25%, others 50-75%"
+    },
+    {
+     "what": "rf_car_surface_layers",
+     "file": "various (by name)",
+     "kind": "mutation",
+     "detail": "mutation below 80% (dc-7): dataInit 0%, coll_quad_find 33%, rf_car_surface_layers 25%, others 50-75%"
+    },
+    {
+     "what": "car_model_appearance_set",
+     "file": "game/audio/*.c (by name)",
+     "kind": "mutation",
+     "detail": "mutation not run: no definition of pp_<name> in audio_ports_wave1.c / audio_ports_prod.c"
+    },
+    {
+     "what": "car_sounds_start",
+     "file": "game/audio/*.c (by name)",
+     "kind": "mutation",
+     "detail": "mutation not run: no definition of pp_<name> in audio_ports_wave1.c / audio_ports_prod.c"
+    },
+    {
+     "what": "NOCASES_dc7_36",
+     "file": "tools/native/evidence (dc-7 dc.log)",
+     "kind": "nocases",
+     "detail": "36 functions without recorded calls (bi_reverse, sndSeqMute, effect_node_texture_anim_step, synth_var_set, voiceKill, trk_rot01, pak_entry_alloc, profile_track_option_get, audio_frame_callback_clear, guMtxIdentF, strlen, hw_ai_init, seq_keyoff_note_free, synth_mcmd_if_compare, synth_mcmd_set_pitch, sfx_play, +20)"
+    },
+    {
+     "what": "game_load_overlay",
+     "file": "game/memory/game_load_overlay.c",
+     "kind": "harness_error",
+     "detail": "NOSRC: native takes 6 parameters, registry signature of the original has 8"
+    },
+    {
+     "what": "memmove",
+     "file": "game/libc/memmove.c",
+     "kind": "harness_error",
+     "detail": "harness error: build failed (0x800A47C0)"
+    },
+    {
+     "what": "voice_position_set",
+     "file": "game/audio/voice_position_set.c",
+     "kind": "mutation",
+     "detail": "mutation: no definition of pp_voice_position_set in audio_ports_wav*; not archived"
+    },
+    {
+     "what": "mutation_below_80_dc8",
+     "file": "mutation archive",
+     "kind": "mutation",
+     "detail": "dataRemoveSampleReference 60%, snd_group_remove_keymaps 0%, snd_cmd_alloc 50%, ZOID_AddBlit 75%, mat3_rotate_x 75%, OverlapTarget 25%, camera_list_clear 0%, attract_slots_setup 75%, results_boxes_free 29%, unl_any_track 60%, hw_voice_advance 75%, race_stats_commit_mode2 60%"
+    },
+    {
+     "what": "NOCASES_dc10_39",
+     "file": "tools/native/evidence (dc-10)",
+     "kind": "nocases",
+     "detail": "39 functions without recorded calls (hwGetPos, seqMute, synthInitPortamento, scene_node_fields_1a_1c_set, viewport_scale, road_graph_nearest, memchr, ...)"
+    },
+    {
+     "what": "ctrl_map_entry_valid",
+     "file": "game/input/ctrl_map_entry_valid.c",
+     "kind": "harness_error",
+     "detail": "NOSRC: harness cannot generate an entry"
+    },
+    {
+     "what": "mutation_below_80_dc10",
+     "file": "tools/port/data/mutation/*.json",
+     "kind": "mutation",
+     "detail": "27 functions below 80%: atanf 0/1, inpResetMidiCtrl 0/1, sndSin 2/5, synth_mcmd_vibrato 2/3, race_car_tracked 0/4, unl_engine_unlocked 0/2, pak_note_flush 0/2, hud_player_name_anim 2/7, ..."
+    },
+    {
+     "what": "mutation_not_possible_dc10",
+     "file": "various",
+     "kind": "mutation",
+     "detail": "12 functions whose unmutated code fails its cases (car_slots_clear, poly_record_free, font_char_width, hwEnableIrq, sym, text_glyph_height, snd_cmd_music_fade_handle, seqPlaySong, text_printf, pause_menu_draw, anim_object_start, render_display_list); movcoll_restore_tag and mat3_copy have no source definition; 12 with 0 executed sites"
+    },
+    {
+     "what": "U8_mutation_not_runnable",
+     "file": "game/runtime/shims/gen/*.c, game/native/nat_gu.c, nat_libm.c",
+     "kind": "mutation",
+     "detail": "guMtxF2L guMtxIdent guMtxIdentF guOrtho guPerspective modff: dc.py body_span does not match nat_ prefix; guOrtho/guPerspective perturbation yields no variants"
+    },
+    {
+     "what": "U9_goal_cases",
+     "file": "tools/native/converted.tsv",
+     "kind": "mutation",
+     "detail": "memchr memcpy memset fail perturbed variants; strcat passes (see G9 entries)"
+    },
+    {
+     "what": "scene_node_fields_1a_1c_set",
+     "file": "game/render/scene_node_fields_1a_1c_set.c",
+     "kind": "mutation",
+     "detail": "mutation: no killable mutant (0 executed sites), no score"
+    },
+    {
+     "what": "U10_skips_review",
+     "file": "tools/native/targeted/r5_U10_skips.tsv",
+     "kind": "nocases",
+     "detail": "skipped perturbed variants (controls, path_dist_to_section, road_graph_nearest, road_node_walk_check, scene_node_fields_1a_1c_set, skid_quad_init, tex_tlut_load); tex_tlut_load and controls skips not re-audited"
+    },
+    {
+     "what": "U11_nocases_hw",
+     "file": "tools/native/evidence/r5-U11-cases-frontend-audio.tsv",
+     "kind": "nocases",
+     "detail": "no cases: hwInit hwFlushStream hw_codebook_cache_free hw_sample_cache_free hw_dma_exit"
+    },
+    {
+     "what": "U11_mutation_below_80",
+     "file": "tools/native/evidence/r5-U11-cases-frontend-audio.tsv",
+     "kind": "mutation",
+     "detail": "dataInsertKeymap 75%, voiceInitPrioSort 67%, input_and_ctrl_configs_reset 0/1, s3d_clamp_14bit 0/1, sndQuit 0/1, seqKillAllInstances 0/1; inpSetExCtrl and voice_manager_shutdown not run"
+    },
+    {
+     "what": "U11_seeded_domain_narrowed",
+     "file": "tools/native/targeted/r5_*.py",
+     "kind": "nocases",
+     "detail": "several functions seeded on narrow domains (audio_options_boxes_create_once, sfx_play, dataInsertKeymap, dataInsertLayer, dataRemoveSDir, inpGetExCtrl, inpSetExCtrl, hwExit, sndQuit, ...)"
+    },
+    {
+     "what": "core_tests",
+     "file": "tools/native/core_tests.sh",
+     "kind": "gate",
+     "detail": "FAIL: platform_test link lacks _nat_callbacks/_nat_ncallbacks; with a stub, platform_test.c:226 hand-off order and :199 sender state fail (nat_platform.c osRecvMesg wake/hand-off of a blocked sender)"
+    },
+    {
+     "what": "gram",
+     "file": "tools/refactor/gram.py",
+     "kind": "gate",
+     "detail": "0 of 22 sessions identical; scene_node_model_draw.c:79 model id fault, attract spin in camera_race_setup/scene_node_show, tex_dl_image_get+4 bus error, field-1 OS state mismatch"
+    },
+    {
+     "what": "run_all",
+     "file": "game/run_all.sh",
+     "kind": "gate",
+     "detail": "12 suites fail: oracle link undefined _pp_info_*/_fe_* symbols, crash/physics/race/render/oracle diffs"
+    },
+    {
+     "what": "regcheck",
+     "file": "tools/port/regcheck.py",
+     "kind": "gate",
+     "detail": "7 STALE allow-list INLSIG lines (trk_poly_segment_test, circuit_code_build, AnimateTrackMap, race_car_reset_check, explosion_flipbook_update, pool_linked_list_init, pool_header_init)"
+    },
+    {
+     "what": "playthru_gate",
+     "file": "tools/playable/playthru_gate.sh",
+     "kind": "gate",
+     "detail": "6 of 6 scripts fail (scene_node_model_draw.c:79 fault, battle2p wait timeouts, totals spin)"
+    },
+    {
+     "what": "playable_run_modes",
+     "file": "tools/playable/run",
+     "kind": "gate",
+     "detail": "8 verdicts fail (attract TIMEOUT, battle/obstacle/race/stunt NO_RACE_FRAME)"
+    },
+    {
+     "what": "no_rom_strict",
+     "file": "tools/gate/no_rom.sh",
+     "kind": "gate",
+     "detail": "boot gate, modes verdict, app build (_rdl_scenery_cull_hook), access logs code-guard 0x80004000"
+    },
+    {
+     "what": "pak_gate",
+     "file": "tools/gate/pak.sh",
+     "kind": "gate",
+     "detail": "boot2, rumble, hotplug, ghost, create fail (tex_dl_image_get+4 bus error in tex_anim_init.c)"
+    },
+    {
+     "what": "mac_build",
+     "file": "Rush2049-Mac/Sources/GameCoreBridge/gcb.c",
+     "kind": "gate",
+     "detail": "swift link: undefined _rdl_scenery_cull_hook (declared gcb.c:16, assigned :49; no definition under game/)"
+    },
+    {
+     "what": "reachmap",
+     "file": "tools/coverage/reachmap.py",
+     "kind": "gate",
+     "detail": "done 499 of 1664 live; 1170 functions done on main not done on head, follows from failed oracle suites"
     }
    ],
-   "count": 20
+   "count": 62
   }
  ]
 }
