@@ -292,6 +292,7 @@ int dc_callee_enter(u32 addr)
             if (p >= GC_RDRAM_SIZE) continue;       /* a word of the original's emulated frame: the native code has none */
             ph[np] = p; va[np] = d->chg[2 * i + 1]; np++;
         }
+        if (getenv("DC_ANS_TRACE")) { fprintf(stderr, "answer 0x%08X: %u words", addr, np); for (u32 q = 0; q < np && q < 12; q++) fprintf(stderr, " %05X=%08X", ph[q], va[q]); fprintf(stderr, "\n"); }
         if (np) dc_native_patch(ph, va, (int)np);
         free(ph); free(va);
         g_answered = d;

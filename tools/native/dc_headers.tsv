@@ -284,3 +284,5 @@ game/audio/musyx/seq_note_keyoffs_handle.c	dc-answer: 0x800174D0, 0x8001B8C4   (
 game/audio/musyx/synth_volume_curve.c	dc-answer-ptr: 0x80016E68   (a perturbed case carries no words of the curve table: the recorded lookup result, the address of the curve bytes, becomes their host pointer)
 game/audio/musyx/seq_program_change.c	dc-include: "dc_audio.h"
 game/audio/musyx/seq_program_change.c	dc-pre: dc_seq_resources_prepare();   (the banks and streams the context points at are byte runs of the song data: byte windows over the words of the case, dc_audio.h)
+
+game/audio/musyx/sndSeqStop.c	dc-with: audio/musyx/seqStop.c, audio/musyx/seq_notes_kill.c, audio/musyx/seq_notes_release.c   (the original has these three inline: their calls of voiceKillSound are the recorded calls of sndSeqStop)
