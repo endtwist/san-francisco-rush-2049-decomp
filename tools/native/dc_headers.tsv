@@ -177,3 +177,6 @@ game/physics/ForceApart.c	dc-direct: 0x800A61B0=math/mat3_mul_vec3.c   (U12 seed
 game/objects/profile_mode_set.c	dc-objects: ghost_profile_refs.slot   (the profile slot record and the chain behind it are heap objects the state import leaves as tokens)
 game/audio/voice_is_playing.c	dc-with: audio/voice_playing_check.c   (the original called voice_playing_check directly: its recorded take, voice_is_active and give calls are the ones the compiled-in copy makes)
 game/render/car_light_tex_select.c	dc-objects: car_model_slots.data   (the light object of the car is read through a typed pointer the import leaves as a token)
+game/hud/InitBlit.c	dc-include: "dc_tex_banks.h"
+game/hud/InitBlit.c	dc-pre: dc_blit_name_view((Blit *)dc_arg_struct(NAT_SID_Blit, a[0].v.i));   (the name is a ROM string: read as bytes)
+game/hud/InitBlit.c	dc-pre: dc_texture_banks_prepare();   (the texture banks name loader arrays the state import leaves as tokens: decoded from the case words, dc_tex_banks.h)

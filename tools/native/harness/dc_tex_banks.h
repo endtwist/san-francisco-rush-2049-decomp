@@ -1,0 +1,63 @@
+/*
+ * dc_tex_banks.h -- the texture banks of the loaded resource slots for the harness (dc-pre: dc_texture_banks_prepare();).
+ *
+ * texture_tabs[slot].first names the loader's array of NlTexture records (nl_objs.h) of a slot; the state import leaves the member a token because no loader
+ * made the array. A function that looks a texture up (pp_MBOX_FindTexture_Err and everything that calls it) searches those arrays, so for every slot with a
+ * count the records are decoded here from the words of the case (the big-endian directory entries, 0x24 bytes each; the words the recorded call did not touch
+ * are zero) into a host array that is registered in the address map as an array of 0x24-byte records, and the member is pointed at it. A pointer to a record
+ * the function stores in the state maps back to the address of the directory entry.
+ */
+#ifndef DC_TEX_BANKS_H
+#define DC_TEX_BANKS_H
+#include <stdlib.h>
+#include "native/nat_thunk.h"
+#include "native/loaders/nl_objs.h"
+
+#define DC_TEXTURE_ENTRY_N64 0x24u
+
+static inline void dc_texture_banks_prepare(void)
+{
+    unsigned slot, k;
+
+    for (slot = 0; slot < sizeof texture_tabs / sizeof texture_tabs[0]; slot++) {
+        u32 n64, i;
+        s32 count = texture_tabs[slot].count;
+        NlTexture *host;
+
+        if (texture_tabs[slot].first == NULL || count <= 0 || count > 8192 || nat_obj_n64(texture_tabs[slot].first) != 0)
+            continue;
+        n64 = nat_map_n64(texture_tabs[slot].first);
+        host = (NlTexture *)calloc((size_t)count, sizeof *host);
+        for (i = 0; i < (u32)count; i++) {
+            u32 e = n64 + i * DC_TEXTURE_ENTRY_N64;
+            u32 w = nt_rd32(e + 0x18);
+
+            for (k = 0; k < 16; k++)
+                host[i].name[k] = (char)nt_rd8(e + k);
+            host[i].width = nt_rd16(e + 0x10);
+            host[i].height = nt_rd16(e + 0x12);
+            host[i].siz = nt_rd8(e + 0x14);
+            host[i].fmt = nt_rd8(e + 0x15);
+            host[i].palette = (s16)nt_rd16(e + 0x16);
+            host[i].image = w != 0 ? (u8 *)nat_map_host(w) : NULL;
+            host[i].flags = nt_rd32(e + 0x1C);
+            host[i].spare = nt_rd32(e + 0x20);
+        }
+        nat_foreign_add(n64, (u32)count * DC_TEXTURE_ENTRY_N64, host, (u32)count * (u32)sizeof *host, DC_TEXTURE_ENTRY_N64, (u32)sizeof *host, "dc texture bank");
+        texture_tabs[slot].first = host;
+    }
+}
+
+/* A blit's name is the address of a string of the ROM data; the model keeps that data as words of the host's order where it has members over it, so the
+ * bytes a C string read sees there are in the wrong order. The name becomes a byte view of the same N64 address (nat_bytes_view: the bytes as the game reads
+ * them, mapped back to the address on export). */
+static inline void dc_blit_name_view(Blit *blit)
+{
+    u32 n64;
+
+    if (blit == NULL || blit->name == NULL || blit->name == NAT_PTR_NONE)
+        return;
+    n64 = nat_map_n64(blit->name);
+    blit->name = (void *)nat_bytes_view(n64, 48);
+}
+#endif
