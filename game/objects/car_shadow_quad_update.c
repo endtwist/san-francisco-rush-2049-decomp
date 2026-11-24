@@ -6,7 +6,7 @@
  * states. If it is shown, the four corners start at the car's tire positions lowered by the air distance (clamped at 0) plus a margin up
  * to 2, are stretched by a per-body-type scale table (car_shadow_stretch, 16 bytes per body type, type 13 when car flag 16 is set), and are
  * passed to poly_record_set. The shadow alpha is 255 minus the mean air distance times 8 (clamped to 20..255), at most 192. The car's
- * player bit in the record flags is cleared or set according to the car state bytes slot_35C and render_state.
+ * player bit in the record flags is cleared or set according to the car state bytes view_slot and render_state.
  *
  * Native: the record is the CarSlot of the car (its handle is the polygon record, its index the car), the car and its model are
  * game_car[] and cars[]; the corners are a local array and the colour word is assembled from the bytes of the model and car_shadow_alpha.

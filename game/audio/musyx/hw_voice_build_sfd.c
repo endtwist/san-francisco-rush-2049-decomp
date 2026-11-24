@@ -22,7 +22,7 @@
  * Native: the voice is an AudioState of audio_voices, the command an AudioCmd of the current AudioBlock (spec: start / step gains, phase, rate, the two
  * AudioPieces, block counts, skips, codebook, end positions). The piece lengths, the phases and the active state are
  * locals. The two read pieces are (start, length) pairs A / B and, for a read that wraps, D / C; `marker` is -1 for a read inside the loop or the sample, -2
- * for the end of a one-shot, otherwise the offset where the loop restarts. A sample's `unk_2c` is its base, a SampleSource word (read from the voice, added to
+ * for the end of a one-shot, otherwise the offset where the loop restarts. A sample's base word is its start, a SampleSource word (read from the voice, added to
  * the piece offsets, handed on to the cache). The PCM format keeps two u16 lengths in the word that the ADPCM format uses for the codebook address
  * (`codebook`, high and low half). A voice format other than 0 and 3 leaves the original reading frame words it never wrote (nothing is defined for it): the
  * halves of the command it would have used are 0 here. f64_trunc_u32 is the truncation of the double (pp_f64_trunc_u32), the data-cache hint the end of the

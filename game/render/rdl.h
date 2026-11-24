@@ -249,7 +249,7 @@ typedef struct {
     /* --- append-only --- */
     int            touch_sources; /* recording pass: every TMEM load takes the pages of its source (and of the rows a texture
                                      CRC reads) into `mem`, so a build of the same frame on frozen pages finds them */
-    uint32_t       hud_lo, hud_hi;/* the game's 2D / HUD list [lo, hi) (live build: 0x80124FE8
+    uint32_t       hud_lo, hud_hi;/* the game's 2D / HUD list [lo, hi) (live build:
                                      buffer the frame end called); transform states created
                                      inside a call into it are marked hud (never blended) */
 } RdlParams;
@@ -296,7 +296,7 @@ uint32_t rdl_emit_objmap(RdlMemory *mem, const uint8_t *dl, uint32_t dl_bytes,
 /* Host view parameters for game-side culling (widescreen).
  * The N64 game culls for a 4:3 view in two places: the RSP frustum (G_CULLDL
  * and triangle clip, handled here by RdlParams.clip_x_scale) and the CPU-side
- * per-road-stretch scenery mask (0x8009EBC0, game/track
+ * per-road-stretch scenery mask (game/track
  * trk_scenery_cull(vp, eye, force_all)). Game-side culling ports read this
  * block; the default (aspect 4/3) reproduces the ROM exactly. */
 typedef struct {

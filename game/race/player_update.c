@@ -12,7 +12,7 @@
  *
  * ROM: 0x800EB90C (2000 bytes)
  * Native: the viewports are views[] (the car of a viewport is View.player), the car records game_car[] (CarData: render_state is the camera view
- * mode, slot_35C the viewport of the car) and cars[] (Car), the pad words p1_cur_words / edge words, the per-viewport tables cam_hold (the fourth viewport's word is cheat_frame_scale_table[0]), vec,
+ * mode, view_slot the viewport of the car) and cars[] (Car), the pad words p1_cur_words / edge words, the per-viewport tables cam_hold (the fourth viewport's word is cheat_frame_scale_table[0]), vec,
  * wheel_contact_count and wheel_contact_avg, the car models models[].obj (Xform). The camera functions init_view3, profile_view_set, blink_resurrecting_cars,
  * mat3_copy are called directly; init_camera_on_track_for and setcamview_for gather the road and the profile and call the typed functions.
  *

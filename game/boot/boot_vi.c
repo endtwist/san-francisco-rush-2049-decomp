@@ -4,7 +4,7 @@
  * Hand ports. pp_viewport_setup(tvType, modeIndex, width, height) is native (viewport_setup.c) and
  * bv_mode_build, which builds a custom OSViMode from the base mode and the screen geometry in one of
  * two buffers; vi_mode_tick (in boot_sched.c) sets it two retraces later. Also the time helpers
- * bv_time_enable / bv_time_disable (gScTimeEnabled), bv_deadline_set (0x800014F0: deadline = now + seconds * fields per
+ * bv_time_enable / bv_time_disable (gScTimeEnabled), bv_deadline_set (deadline = now + seconds * fields per
  * second) and bv_deadline_add, and an empty function.
  *
  * Native: the VI modes are OSViMode records of the model (native/types.h, the libultra layout): the two buffers a viewport mode is
@@ -120,7 +120,7 @@ void update_viewport(s32 x, s32 y)
 
 /* ROM: 0x80001B44 pp_viewport_setup(tvType, modeIndex, width, height): native, game/boot/viewport_setup.c */
 
-/* ---- frame timing helpers 0x800013C0..0x800015E4 (tick is the scheduler's frame count) ---- */
+/* ---- frame timing helpers (tick is the scheduler's frame count) ---- */
 /* ROM: 0x800013C0: gScTimeEnabled = 1;  0x800013DC: = 0 */
 void bv_time_enable(void)  { gScTimeEnabled = 1; }
 void bv_time_disable(void) { gScTimeEnabled = 0; }

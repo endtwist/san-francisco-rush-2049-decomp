@@ -1,5 +1,5 @@
 /*
- * record_set_flag_8000 — sets bit 15 of the second halfword of a record.
+ * record_top_flag_set — sets bit 15 of the second halfword of a record.
  *
  * Takes the record; ORs 0x8000 into its u16 at record+2 and leaves everything else alone. No return value.
  *
@@ -10,11 +10,11 @@
 /* The head of the records this is called with: a halfword, then the flag halfword. The only caller in the tree is the battle overlay
  * (ring of effect records); nothing else about the record is read here, so only these two members are declared. */
 typedef struct FlagRecord {
-    u16 unk_0;
+    u16 _pad_0x0;
     u16 flags;
 } FlagRecord;
 
-void pp_record_set_flag_8000(FlagRecord *rec)
+void pp_record_top_flag_set(FlagRecord *rec)
 {
     rec->flags = (u16)(rec->flags | 32768);
 }

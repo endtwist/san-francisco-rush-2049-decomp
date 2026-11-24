@@ -36,8 +36,8 @@
  * ROM: 0x803949CC  fe_players_leave
  * ROM: 0x80397FFC  fe_players_setup
  * ROM: 0x8039842C  fe_players_screen
- * ROM: 0x803968C0  func_803968C0 (fe_players_name_entry)
- * ROM: 0x80395E8C  func_80395E8C (fe_players_car_select)
+ * ROM: 0x803968C0  fe_players_name_entry
+ * ROM: 0x80395E8C  fe_players_car_select
  * ROM: 0x80395E24  fe_players_car_taken
  * ROM: 0x80396F44  fe_players_other_in_name
  * ROM: 0x80396EE8  fe_players_other_in_car
@@ -175,7 +175,7 @@ void fe_players_leave(void);
 void fe_players_setup(void);
 void fe_players_name_entry(s32 p);
 void fe_players_car_select(s32 p);
-void fe_mainui_close(void);   /* frontend/fe10_mainui.c: 0x800D7DC4, the boards and their sound closed */
+void fe_mainui_close(void);   /* frontend/fe10_mainui.c: the boards and their sound closed */
 
 /* ROM: 0x80394834 (per-pad status, every frame): for pad k = 0..3 the pad status: -4 no pad, -1 no pak (pak_enabled_get),
  * -2 / -3 pak error; else the number of listed profiles whose pad is k (coming from an error status, every player on

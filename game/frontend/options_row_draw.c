@@ -24,7 +24,7 @@ void pp_options_row_draw(s32 index, s32 x, s32 y, const char *label, const char 
         text_shadow.shadow_color_b = shadow->menu_shadow_b;
         colour = angle < options_select_angle ? 1 : 0x16;
     } else {
-        colour = index == cursor_116D9C ? 0x16 : 1;
+        colour = index == options_cursor ? 0x16 : 1;
     }
     pp_text_color_set(colour);
     ry = (s16)y;

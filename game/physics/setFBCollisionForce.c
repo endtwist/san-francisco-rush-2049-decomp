@@ -24,9 +24,9 @@ void battle_apply_damage(CarData *source, CarData *target, s32 amount);
 
 void pp_setFBCollisionForce(Car *m, Car *m1, Car *m2, const f32 *dir, const f32 *pos);
 
-/* the four corners of a body's box: [corner][x y z], the floats BODYR_0_x .. BODYR_3_z_120 of the record */
+/* the four corners of a body's box: [corner][x y z], the floats BODYR_0_x .. BODYR_3_z of the record */
 static const f32 *body_box(const Car *c) { return &c->BODYR_0_x; }
-/* the matrix (reckon_UV_00 .. 22), the relative world position (reckonRWR), velocity (RWV_x_220) and acceleration (reckon_RWA_x) of a body */
+/* the matrix (reckon_UV_00 .. 22), the relative world position (reckonRWR), velocity (RWV_x) and acceleration (reckon_RWA_x) of a body */
 static const f32 *body_matrix(const Car *c) { return &c->reckon_UV_00; }
 static f32 *body_centre_force(Car *c) { return &c->CENTERFORCE_x; }
 

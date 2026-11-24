@@ -1,7 +1,7 @@
 /*
  * nl_save.c -- Controller Pak save data: profile, ghost, block checksum (nl_save.h).
  *
- * The ghost frames are inflated with zlib's raw DEFLATE decoder (the game's own decoder is inflate_ram 0x8000697C,
+ * The ghost frames are inflated with zlib's raw DEFLATE decoder (the game's own decoder is inflate_ram,
  * a raw DEFLATE decoder as well); a build without zlib uses the game's decoder through the same interface.
  */
 #include "nl_save.h"

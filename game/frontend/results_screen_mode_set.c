@@ -1,7 +1,7 @@
 /*
  * results_screen_mode_set — switches the post-race screen to a new mode.
  *
- * Does nothing when mode equals results_screen_mode. Otherwise it removes the looping blit (snd_1148CC), tears down the old mode (modes 1 and 3
+ * Does nothing when mode equals results_screen_mode. Otherwise it removes the looping blit (results_loop_blit), tears down the old mode (modes 1 and 3
  * release each player's box, 2 the sound box, 4 and 5 their boxes), stores the new mode and sets it up: 0 frees the results boxes, 1 and 3 create the
  * per-player boxes, 2 creates the sound box, 4 the title and two panel boxes (and runs ghost_record_match for each ghost), 5 prepares the standings
  * text (results_standings_text) and creates the title and table boxes. It ends by creating a multi-blit from results_blit and keeping its handle.
@@ -72,9 +72,9 @@ void pp_results_screen_mode_set(s32 mode)
 
     if (mode == cur)
         return;
-    if (snd_1148CC != NULL) {
-        RemoveBlit(snd_1148CC);
-        snd_1148CC = NULL;
+    if (results_loop_blit != NULL) {
+        RemoveBlit(results_loop_blit);
+        results_loop_blit = NULL;
         cur = results_screen_mode;
     }
     switch (cur) {                                   /* tear down the old mode */
@@ -155,5 +155,5 @@ void pp_results_screen_mode_set(s32 mode)
         break;
     }
     if (shown != 0)
-        snd_1148CC = pp_NewMultiBlit(0, 0, &results_blit, 1);
+        results_loop_blit = pp_NewMultiBlit(0, 0, &results_blit, 1);
 }

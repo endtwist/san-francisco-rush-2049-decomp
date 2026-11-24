@@ -16,7 +16,7 @@ extern "C" {
 #endif
 
 /* Decompress src[0..src_len) into dst (capacity dst_cap).
- * Returns the number of bytes written (what func_80004AFC returns: dst
+ * Returns the number of bytes written (what lzss_decode returns: dst
  * pointer at the end marker minus dst start), or a negative error:
  *   -1 input exhausted before the end marker (the ROM code would keep
  *      streaming cartridge bytes; a bounded buffer cannot)

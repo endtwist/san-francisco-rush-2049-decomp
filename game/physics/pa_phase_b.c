@@ -6,7 +6,7 @@
  * traction" for the rear wheels is derived from the road codes. If the surface the car pushes against is set it calls surface_push_apply. Wind
  * (D_x, D_y) is applied only when all four road codes are 8 (airborne) and the game record's in_tunnel flag is clear. The drag force D_z is
  * +-(drag_const + base + k*s*s) with s the forward speed (V_z) less a wind term, negated for s > 0 (base and k depend on flag 0x10 of the car's
- * flags), scaled by a per-car gear table when the car's state_3F8 is set, and then added to by a road-code dependent term with the slip torque_scale.
+ * flags), scaled by a per-car gear table when the car's wing_deployed is set, and then added to by a road-code dependent term with the slip torque_scale.
  * All tables and constants come from the model; 1, 10, 20, 30 and 80 are immediates.
  *
  * The per-wheel records are runs of consecutive floats of the car (TIREV, TIREFORCE, tire_uv, suscomp, torque, roadcode: checked in pa_phase_a.c,

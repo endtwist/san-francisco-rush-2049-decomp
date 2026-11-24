@@ -8,7 +8,7 @@
  * 24-bit form the relocation leaves); they are resolved to host memory through the address map.
  *
  * ROM: 0x80096734 dl_relocate, 0x800966D8 dl_vtx_records_mark, 0x80096A00 dl_image_addrs_rebase,
- *      0x800963E8 display_list_traverse, 0x8008AD6C dl_tri_winding_flip.
+ * display_list_traverse, dl_tri_winding_flip.
  */
 #ifndef NL_DL_H
 #define NL_DL_H

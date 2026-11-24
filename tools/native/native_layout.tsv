@@ -126,7 +126,7 @@ root	inend		0x800354B4	0	4	1	4	be	u32				4
 root	outptr		0x800354B8	0	4	1	4	be	ptr				17
 root	bitbuf		0x800354BC	0	4	1	4	be	u32				9
 root	bitcnt		0x800354C0	0	4	1	4	be	u32				9
-root	pool_0354C4		0x800354C4	0	4	1	4	be	u32				2
+root	inflate_pool_base		0x800354C4	0	4	1	4	be	u32				2
 root	used		0x800354C8	0	4	1	4	be	u32				12
 root	psize		0x800354CC	0	4	1	4	be	u32				1
 root	src		0x800354D0	0	4	1	4	be	u32				4
@@ -212,7 +212,7 @@ root	seq_nodes		0x800426B0	0	24	256	24	be	struct	SequenceNode
 root	seq_free_notes		0x80043EB0	0	4048	1	4048	be	struct	seq_free_notes_t			
 root	seq_contexts		0x80043EB8	0	4088	8	4088	be	struct	SequenceContext			
 root	seq		0x8004BE78	0	16	1	16	be	struct	seq_t			
-root	ticks_04BE90		0x8004BE90	0	4	1	4	be	u32				12
+root	synth_frame_ticks		0x8004BE90	0	4	1	4	be	u32				12
 root	voice_alloc_lock		0x8004BE94	0	1	1	1	be	struct	voice_alloc_lock_t			
 root	synth_global_variables		0x8004BE98	0	2	16	2	be	s16				1000000
 root	synth_voice_table		0x8004BEB8	0	416	32	416	be	struct	VoiceState			
@@ -408,7 +408,7 @@ root	frame_callbacks		0x801147C4	0	1	1	1	be	struct	frame_callbacks_t
 root	random_names		0x801147C8	0	4	55	4	be	struct	RandomName			
 root	results		0x801148A4	0	45	1	45	be	struct	results_t			
 root	results_blit		0x801148A8	0	36	1	36	be	struct	BlitDescriptor			
-root	snd_1148CC		0x801148CC	0	4	1	4	be	ptr				1000000
+root	results_loop_blit		0x801148CC	0	4	1	4	be	ptr				1000000
 root	port_name_index		0x801148D4	0	4	4	4	be	s32				1000000
 root	unlocks		0x801148E4	0	12	1	12	be	struct	unlocks_t			
 root	results_player_boxes		0x801148E8	0	12	16	12	be	struct	ResultsBox			
@@ -462,7 +462,7 @@ root	options_menu		0x80116D0C	0	157	1	157	be	struct	options_menu_t
 root	options_menu_rows		0x80116D14	0	4	14	4	be	struct	options_menu_rows_t			
 root	options_list_blit		0x80116D4C	0	36	1	36	be	struct	BlitDescriptor			
 root	options_page_blit		0x80116D70	0	36	1	36	be	struct	BlitDescriptor			
-root	cursor_116D9C		0x80116D9C	0	2	1	2	be	s16				23
+root	options_cursor		0x80116D9C	0	2	1	2	be	s16				23
 root	options_exit_request		0x80116DA0	0	4	1	4	be	s32				3
 root	options_row_model_word		0x80116DAC	0	4	1	4	be	s32				1000000
 root	options_row_colour		0x80116DB0	0	4	1	4	be	u32				1000000
@@ -771,13 +771,13 @@ root	car_init_thumpthreshold		0x80124164	0	4	1	4	be	f32				1
 root	super_speed_uv_diag		0x80124168	0	4	1	4	be	f32				1
 root	rdpstorpm		0x8012416C	0	4	1	4	be	f32				1
 root	rpm_display_scale		0x80124170	0	4	1	4	be	f32				1
-root	far_124174		0x80124174	0	4	1	4	be	f32				1
+root	route_search_start_distance		0x80124174	0	4	1	4	be	f32				1
 root	finish_base		0x80124178	0	4	1	4	be	f32				1
 root	respawn_search_init_dist		0x80124180	0	4	1	4	be	f32				1
 root	attract_start_speed_scale		0x80124184	0	4	1	4	be	struct	attract_start_speed_scale_t			
 root	respawn_dist_scale_collidable		0x80124188	0	4	1	4	be	struct	respawn_dist_scale_collidable_t			
 root	respawn_dist_scale_plain		0x8012418C	0	4	1	4	be	f32				1
-root	far_124190		0x80124190	0	4	1	4	be	f32				1
+root	respawn_far_distance		0x80124190	0	4	1	4	be	f32				1
 root	respawn_settle_time_race		0x80124194	0	4	1	4	be	struct	respawn_settle_time_race_t			
 root	arena_start_speed_scale		0x80124198	0	4	1	4	be	struct	arena_start_speed_scale_t			
 root	route_start_speed_scale		0x8012419C	0	4	1	4	be	struct	route_start_speed_scale_t			
@@ -947,7 +947,7 @@ root	entity_pool		0x8013F1E0	0	24	1	24	be	struct	EntityPool
 root	pak_entry_slots		0x8013F1F8	0	4	64	4	be	struct	PakEntrySlot			
 root	wrong_way_active		0x8013F2F8	0	1	4	1	be	s8				2
 root	no_brake		0x8013F2FC	0	1	1	1	be	s8				12
-root	paint_colors_5551		0x8013F300	0	4	32	4	be	u32				4
+root	paint_colors_rgba5551		0x8013F300	0	4	32	4	be	u32				4
 root	crash_explosion_textures		0x8013F380	0	2	8	2	be	u16				1
 root	pak_entries		0x8013F390	0	44	64	44	be	struct	PakEntry			
 root	car_model_slot_ready		0x8013FE90	0	1	8	1	be	u8				2
@@ -1582,7 +1582,7 @@ root	players_name_keys		0x803B5EDC	0	1	12	1	be	u8				1000000
 root	players_style		0x803B5EE8	0	4	1	4	be	u32				1000000
 root	records_row_names		0x803B5EF0	0	4	14	4	be	ptr				1000000
 root	records_rows		0x803B5F28	0	64	23	64	be	struct	ScreenRow			
-root	scale_3B64E8		0x803B64E8	0	4	1	4	be	f32				15
+root	records_scale		0x803B64E8	0	4	1	4	be	f32				15
 root	rowh		0x803B64EC	0	4	1	4	be	f32				6
 root	xbase		0x803B64F0	0	4	1	4	be	f32				5
 root	ytop		0x803B64F4	0	4	1	4	be	f32				2
@@ -1590,7 +1590,7 @@ root	ybot		0x803B64F8	0	4	1	4	be	f32				2
 root	records_view_depth		0x803B64FC	0	4	1	4	be	f32				1000000
 root	records_title_depth		0x803B6500	0	4	1	4	be	f32				1000000
 root	records_blit_desc		0x803B6504	0	36	1	36	be	struct	BlitDescriptor			
-root	done_3B6528		0x803B6528	0	1	1	1	be	u8				3
+root	records_entered		0x803B6528	0	1	1	1	be	u8				3
 root	records_blit		0x803B652C	0	4	1	4	be	ptr				1000000
 root	records_box		0x803B6530	0	4	1	4	be	ptr				1000000
 root	records_track_enabled		0x803B6534	0	1	32	1	be	s8				1000000
@@ -1808,8 +1808,8 @@ root	cir_trophy_speed		0x803BA228	0	4	1	4	be	f32				1000000
 root	cir_row_speed		0x803BA22C	0	4	1	4	be	f32				1000000
 root	car_sound_records		0x803BA230	0	12	16	12	be	struct	CarSoundRecord			
 root	car_select_models		0x803BA2F0	0	24	52	24	be	struct	CarSelectModel			
-root	setup_3BA7D0		0x803BA7D0	0	4	1	4	be	u32				3
-root	snap_3BA7D4		0x803BA7D4	0	4	1	4	be	u32				10
+root	records_setup_done		0x803BA7D0	0	4	1	4	be	u32				3
+root	records_snap		0x803BA7D4	0	4	1	4	be	u32				10
 root	vhdr		0x803BA7D8	0	4	1	4	be	f32				10
 root	vrow		0x803BA7DC	0	4	1	4	be	f32				11
 root	records_row_enabled		0x803BA7E0	0	1	11	1	be	s8				1000000
@@ -1818,9 +1818,9 @@ root	records_row_visible		0x803BA7F0	0	1	11	1	be	s8				1000000
 root	records_totals_enabled		0x803BA7FC	0	1	2	1	be	s8				1000000
 root	records_totals_visible		0x803BA7FE	0	1	2	1	be	s8				1000000
 root	note		0x803BA800	0	4	1	4	be	ptr				39
-root	page_3BA804		0x803BA804	0	4	1	4	be	u32				4
+root	records_page		0x803BA804	0	4	1	4	be	u32				4
 root	curr		0x803BA808	0	4	1	4	be	s32				16
-root	conf_3BA80C		0x803BA80C	0	1	1	1	be	u8				10
+root	records_confirm		0x803BA80C	0	1	1	1	be	u8				10
 root	curt		0x803BA810	0	4	1	4	be	u32				12
 root	fe_ovl_pak_screen		0x803BA818	0	4	6	4	be	struct	fe_ovl_pak_screen_t			
 root	pak_port_notes		0x803BA830	0	4	4	4	be	struct	pak_port_notes_t			
@@ -4425,7 +4425,7 @@ member	HeapRecord200576	cir_e3_pos_x_f32	0x2F0	568	4	1	4	be	f32		cir_e3_pos_x_u3
 member	HeapRecord200576	cir_e3_pos_y	0x2F4	572	4	1	4	be	f32			rec H1	13
 member	HeapRecord200576	cir_e3_pos_z	0x2F8	576	4	1	4	be	f32			rec H1	13
 member	HeapRecord200576	_pad_0x2FC	0x2FC	580	1	136	1	be	bytes			prune	0
-member	HeapRecord200576	_pad_0x384	0x384	716	4	1	4	be	u32		scene_node_id_386:s16@0	rec H1	13
+member	HeapRecord200576	_pad_0x384	0x384	716	4	1	4	be	u32		ply_scene_node_id_a:s16@0	rec H1	13
 member	HeapRecord200576	_pad_0x388	0x388	720	1	4	1	be	bytes			prune	0
 member	HeapRecord200576	ply_pos_x	0x3B0	724	4	1	4	be	f32			rec H1	13
 member	HeapRecord200576	ply_pos_y	0x3B4	728	4	1	4	be	f32			rec H1	13
@@ -4448,14 +4448,14 @@ member	HeapRecord200576	car_pos_y	0x4F4	912	4	1	4	be	f32			rec H1	13
 member	HeapRecord200576	car_pos_z	0x4F8	916	4	1	4	be	f32			rec H1	13
 member	HeapRecord200576	car_alpha	0x4FC	920	1	1	1	be	u8			rec H1	13
 member	HeapRecord200576	_pad_0x530	0x530	921	1	12	1	be	bytes			prune	0
-member	HeapRecord200576	_pad_0x544	0x544	936	4	1	4	be	u32		scene_node_id_546:s16@0	rec H1	13
+member	HeapRecord200576	_pad_0x544	0x544	936	4	1	4	be	u32		ply_scene_node_id_b:s16@0	rec H1	13
 member	HeapRecord200576	_pad_0x548	0x548	940	1	4	1	be	bytes			prune	0
 member	HeapRecord200576	venue_id	0x558	944	4	1	4	be	s32			rec H1	13
 member	HeapRecord200576	_pad_0x570	0x570	948	1	13	1	be	bytes			prune	0
 member	HeapRecord200576	venue_anim_x_f32	0x594	964	4	1	4	be	f32		venue_anim_x_u32:u32	rec H1	13
 member	HeapRecord200576	venue_anim_y_f32	0x598	968	4	1	4	be	f32		venue_anim_y_u32:u32	rec H1	13
 member	HeapRecord200576	venue_anim_z_f32	0x59C	972	4	1	4	be	f32		venue_anim_z_u32:u32	rec H1	13
-member	HeapRecord200576	_pad_0x984	0x984	976	4	1	4	be	u32		scene_node_id_986:s16@0	rec H1	13
+member	HeapRecord200576	_pad_0x984	0x984	976	4	1	4	be	u32		ply_scene_node_id_c:s16@0	rec H1	13
 member	HeapRecord200576	_pad_0x9B0	0x9B0	980	1	12	1	be	bytes			prune	0
 member	HeapRecord200576	scene_node_id_9c6	0x9C6	992	2	1	2	be	s16			rec H1+review-ok	13
 member	HeapRecord200576	car_anim_time	0x9C8	996	4	1	4	be	f32			rec H1	13

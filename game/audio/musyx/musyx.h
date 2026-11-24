@@ -296,7 +296,7 @@ u8 pp_synth_mcmd_send_flag(VoiceState *state, MacroCommand *command);
 u8 pp_synth_mcmd_send_keyoff(VoiceState *voice, MacroCommand *command);
 u8 pp_synth_mcmd_set_adsr(VoiceState *state, MacroCommand *command);
 u8 pp_synth_mcmd_set_age_count(VoiceState *state, MacroCommand *command);
-u8 pp_synth_mcmd_set_flag_40000(VoiceState *state, MacroCommand *command);
+u8 pp_synth_mcmd_set_flag_bit18(VoiceState *state, MacroCommand *command);
 u8 pp_synth_mcmd_set_note(VoiceState *state, MacroCommand *command);
 u8 pp_synth_mcmd_set_pitch(VoiceState *state, MacroCommand *command);
 u8 pp_synth_mcmd_set_priority(VoiceState *state, MacroCommand *command);

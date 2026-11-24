@@ -25,10 +25,10 @@ u32 pp_synth_portamento_apply(VoiceState *state, u32 target)
         duration = (s32)((end - start) >> 8);
         if (duration > 0) {
             previous = state->pitch;
-            state->pitch += (u32)pp_div_s32((s32)(ticks_04BE90 * (u32)((s32)(target - state->pitch) >> 8)), duration);
+            state->pitch += (u32)pp_div_s32((s32)(synth_frame_ticks * (u32)((s32)(target - state->pitch) >> 8)), duration);
             if ((previous < target && state->pitch < target) || (previous > target && state->pitch > target)) {
                 target = state->pitch;
-                state->glide = start + ticks_04BE90;
+                state->glide = start + synth_frame_ticks;
             } else {
                 state->glide = end;
             }

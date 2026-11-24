@@ -15,7 +15,7 @@
  *
  * ROM: 0x800C2BE0 (2456 bytes)
  * Native: a player's trick record, car record, car and score record are stunt_tricks[i], game_car[i], cars[i] and stunt_scores[i]; the four wheels' surface codes
- * are the consecutive halfwords of the car's sviscode. The three flip flags are the words the detectors read (gfx_stunt_map_misc.x_rate_reversed and .unk_50,
+ * are the consecutive halfwords of the car's sviscode. The three flip flags are the words the detectors read (gfx_stunt_map_misc.x_rate_reversed and .steerratio,
  * scene_misc_state.z_rate_reversed). stunt_award and the detectors are direct calls (stunt_award reads its own stale local in the original; the converted one handles
  * it).
  *
@@ -65,7 +65,7 @@ static void flags_or(StuntTrick *p, u32 mask)
     p->flags = (s32)((u32)p->flags | mask);
 }
 
-/* inlined func_800C2428: spin (sum of |rates| over the air phase >= pi with
+/* inlined the spin detector: spin (sum of |rates| over the air phase >= pi with
  * at least two axes past 0.4713) */
 static void spin_check(s32 i)
 {
@@ -103,7 +103,7 @@ static void spin_check(s32 i)
     }
 }
 
-/* inlined func_800C2420: air time (one score 9 per second beyond 5 s) */
+/* inlined the air-time detector: air time (one score 9 per second beyond 5 s) */
 static void air_time(s32 i)
 {
     StuntTrick *p = &NAT_AT(stunt_tricks, i);
@@ -127,7 +127,7 @@ static void air_time(s32 i)
     }
 }
 
-/* inlined func_800C2418: two-wheel driving (score 6 per 0.15 s beyond 0.25 s) */
+/* inlined the two-wheel detector: two-wheel driving (score 6 per 0.15 s beyond 0.25 s) */
 static void two_wheels(s32 i)
 {
     StuntTrick *p = &NAT_AT(stunt_tricks, i);

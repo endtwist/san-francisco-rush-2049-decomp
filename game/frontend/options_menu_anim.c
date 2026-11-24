@@ -40,7 +40,7 @@ void pp_options_menu_anim(void)
     if (options_menu.list_mode == 0)
         return;
     n = 0;
-    for (j = 0; j < cursor_116D9C; j++) {
+    for (j = 0; j < options_cursor; j++) {
         if (NAT_AT(options_menu_rows, j).enabled != 0)
             n++;
     }
@@ -81,7 +81,7 @@ void pp_options_menu_anim(void)
         OptionsNode *row = &options_nodes[i];
         OptionsNode *row2 = &options_nodes[i + 14];
 
-        if (i == cursor_116D9C) {
+        if (i == options_cursor) {
             if (row->ang < 3.1415927f)
                 row->ang = row->ang + 12.566371f * tick_dt;
             if (3.1415927f < row->ang)

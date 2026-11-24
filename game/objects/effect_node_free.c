@@ -1,7 +1,7 @@
 /*
  * effect_node_free — returns an effect node to the free list.
  *
- * Hides the node's scene node (handle, if non-negative), clears its unk_14 and
+ * Hides the node's scene node (handle, if non-negative), clears its callback and
  * handle, and when unlink is non-zero removes it from the active list. The node
  * is then pushed on the free list, the live count drops by one and the
  * high-water mark is kept at least as large as the count.

@@ -4,7 +4,7 @@
  * Four 183-entry tables describe the resources: the cartridge offset of each, how it is stored
  * (0 raw, 1 LZSS, 2 DEFLATE), whether it is a chunked container the fixup parses and its
  * decoded size; plus the language byte and the cartridge offsets of the two overlays
- * (0x8002B020 / 0x8002B024). They live in the data sections the game loads at start-up (code/gamecode and
+ * ( /). They live in the data sections the game loads at start-up (code/gamecode and
  * code/boot of the extracted resources); everything else in those sections (the rest of the game's initialised
  * data: strings, jump tables, the game's own state at start) is not typed here.
  */

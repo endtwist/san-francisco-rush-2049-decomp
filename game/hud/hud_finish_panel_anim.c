@@ -6,7 +6,7 @@
  * chosen by game mode: mode 4 a score line, 5 a time (m:ss.mmm) or a fixed string, 6 a count, otherwise the position with the best lap and the time
  * or team line. Text is formatted with sprintf into local buffers. Returns 1.
  *
- * The player records are cars[i] (laps_7E8, slot_7C6, kind), the race records game_car[i], the panel anchors wrong_way_anchor[players - 1].x[i] /
+ * The player records are cars[i] (laps, slot, kind), the race records game_car[i], the panel anchors wrong_way_anchor[players - 1].x[i] /
  * .y[i], the box handles rumble_box[i].box (rumble_box[4] is the cached banner box; a box pointer one past the table means that no group was free).
  * The player's race record index is the first byte of players[i].car, the name the string inside the note object the player's handle names. The
  * three text buffers (140, 32 and 32 bytes) are plain locals; the format strings are entries of the pool hud_text and the language strings entries

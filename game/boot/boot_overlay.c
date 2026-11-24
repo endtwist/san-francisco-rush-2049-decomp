@@ -1,7 +1,7 @@
 /*
  * boot_overlay — overlay-aware dispatch.
  *
- * Two code images share the overlay region: image A (the front end, ROM pointer 0x8002B020)
+ * Two code images share the overlay region: image A (the front end, ROM pointer)
  * and image B (the battle HUD and weapons); inflate_rom loads one or the other
  * (boot_res.c tracks which). The merged registry's overlay entries are all image-B ports,
  * registered by address only. While image A is resident a call to one of those addresses is

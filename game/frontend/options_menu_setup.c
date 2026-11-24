@@ -79,15 +79,15 @@ void pp_options_menu_setup(void)
         options_list.visible_rows = options_list.row_count;
     else
         options_list.visible_rows = (s16)pp_div_s32(rows_space, pp_text_line_height());
-    cursor_116D9C = 0;
+    options_cursor = 0;
     if (options_menu_rows[0].enabled == 0) {
         do {
-            cursor_116D9C = (s16)(cursor_116D9C + 1);
-            if (cursor_116D9C >= 14)
-                cursor_116D9C = 0;
-        } while (options_menu_rows[cursor_116D9C].enabled == 0);
+            options_cursor = (s16)(options_cursor + 1);
+            if (options_cursor >= 14)
+                options_cursor = 0;
+        } while (options_menu_rows[options_cursor].enabled == 0);
     }
-    options_list.scroll = cursor_116D9C;
+    options_list.scroll = options_cursor;
     options_exit_request = 0;
     if ((s32)gstate & 2080636926) {
         pp_view_frame_quads_create();

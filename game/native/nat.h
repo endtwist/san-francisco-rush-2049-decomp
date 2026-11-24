@@ -17,7 +17,7 @@
 #define NAT_H
 #include "pp_rt.h"
 
-enum { NAT_S8, NAT_U8, NAT_S16, NAT_U16, NAT_S32, NAT_U32, NAT_S64, NAT_U64, NAT_F32, NAT_F64, NAT_PTR, NAT_BYTES, NAT_FN };
+enum { NAT_S8, NAT_U8, NAT_S16, NAT_U16, NAT_S32, NAT_U32, NAT_S64, NAT_U64, NAT_FLOAT32, NAT_FLOAT64, NAT_PTR, NAT_BYTES, NAT_FN };
 
 /* The word 0xFFFFFFFF of a pointer member (a blit's name -1: no texture, it draws itself) is the pointer NAT_PTR_NONE; it maps back to the same word. */
 #define NAT_PTR_NONE ((void *)(uintptr_t)-1)
@@ -115,7 +115,7 @@ void nat_scratch_import(const u8 *scratch);
 void nat_scratch_export(u8 *scratch);
 u32 *nat_cell(u32 n64);
 void *nat_ptr(u32 n64);
-u32 nat_local_slot(u32 size);      /* a free pseudo address in the stack range (0x8083F000 + k * 0x100) for a local of `size` bytes: one counter for every translation unit */
+u32 nat_local_slot(u32 size);      /* a free pseudo address in the stack range ( + k * 0x100) for a local of `size` bytes: one counter for every translation unit */
 void *nat_foreign_host(u32 n64);   /* host address of a registered foreign object, any N64 range (a pseudo local address); NULL if none */
 
 /* ---- live memory view: the native state is the game's memory (the switch; native_ser.c, "live memory view").

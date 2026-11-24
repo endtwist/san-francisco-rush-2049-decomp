@@ -28,7 +28,7 @@ static inline CarTireRef car_tire_ref(Car *m, s32 t)
     return all[NAT_IDX(t, 4)];
 }
 
-/* the harness boundary: the N64 address of a tire record inside a car (0x8014A250 + 2056 * car + 0x430 + 92 * tire) as the car and the
+/* the harness boundary: the N64 address of a tire record inside a car ( + 2056 * car + 0x430 + 92 * tire) as the car and the
  * tire index (0 when the address is no tire record) */
 static inline Car *car_tire_at(u32 tire_addr, s32 *tire)
 {

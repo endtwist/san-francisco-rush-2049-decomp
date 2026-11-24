@@ -106,7 +106,7 @@ f32 race_vec_mag(const f32 v[3])
 }
 
 /* ---- race_rank_update ---------------------------------
- * Places every car that is still racing by its race distance (distance_100, truncated to int), behind the cars whose place is already locked. Cars
+ * Places every car that is still racing by its race distance (distance, truncated to int), behind the cars whose place is already locked. Cars
  * marked pl_excluded > 0 that have not finished are skipped and also do not take a place in this pass. Selection sort, descending distance; ties keep
  * the earlier list entry (strict `<`, which decides ties).
  *
@@ -520,7 +520,7 @@ static f32 node_d2(const RoadPoint *node, const s16 p[3])
  * checkpoint segment, every branch, then the whole road only while the best
  * squared distance stays above the thresholds), accept it only if it lies in
  * the car's current checkpoint segment, then
- *   distance_100 = completed laps + checkpoint segments passed this lap
+ *   distance = completed laps + checkpoint segments passed this lap
  *            + road length from the last checkpoint's node to the node
  *            + projection of the car onto the node's direction (x/z). */
 void race_distance_update(void)

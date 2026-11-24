@@ -2,7 +2,7 @@
  * phys_phase_a_tail -- car-vs-car contact test at the end of phase A.
  *
  * Also called by the sim step for cars not stepped this tick. Returns at once if the lock byte (tail_lock) is set and game_mode is not 1, if the car's
- * done_a flag is 0, or if game_mode is 2. Otherwise, for every later car in the six-car array that has in_game_7C8 and done_a set, and whose bounding
+ * done_a flag is 0, or if game_mode is 2. Otherwise, for every later car in the six-car array that has in_game and done_a set, and whose bounding
  * spheres (colrad) overlap, it takes each of the four body corners of this car (BODYR) into the other car's frame and tests the corner with
  * PointInBody; the first corner inside calls setFBCollisionForce and ends the test. The same is then tried with the roles swapped. The 5.0 is the
  * height limit of the body test.

@@ -46,7 +46,7 @@ typedef struct ObjectAnimation {
 } ObjectAnimation;
 
 typedef struct AnimationFrame {
-    u32 unk_0;
+    u32 _pad_0x0;
     u32 object;
     u32 commands;
 } AnimationFrame;

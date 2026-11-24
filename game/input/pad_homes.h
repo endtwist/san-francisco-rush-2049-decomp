@@ -20,8 +20,8 @@ static inline u32 pad_buttons_cur(s32 pad)
     switch (NAT_IDX(pad, 4)) {
     case 0: return pad_cur[0].buttons;
     case 1: return pad_cur[1].buttons;
-    case 2: return (u32)car_model_slots[2].active << 24 | (u32)car_model_slots[2].marker << 16 | car_model_slots[2].value;   /* 0x8013FED8 */
-    default: return (u32)(uintptr_t)car_model_slots[2].data;                                                                /* 0x8013FEDC */
+    case 2: return (u32)car_model_slots[2].active << 24 | (u32)car_model_slots[2].marker << 16 | car_model_slots[2].value;
+    default: return (u32)(uintptr_t)car_model_slots[2].data;
     }
 }
 

@@ -6,7 +6,7 @@
  * block (no free: the pool is reset), and the output is written straight to the destination (no sliding window: back references
  * read the output itself). Native form: the input and the output are byte buffers, the Huffman tables are native HuftEntry
  * arrays in the pool of one Inflater, the DEFLATE tables are const arrays, and every function is a typed C function over the
- * Inflater (the decoder state the ROM kept in globals 0x800354B0..0x800354D8).
+ * Inflater (the decoder state the ROM kept in globals).
  *
  * ROM: 0x80004D50 (28 bytes)  huft_pool_init          -> inflater_init
  * ROM: 0x80004D6C (44 bytes)  huft_alloc              -> pool_alloc
@@ -31,7 +31,7 @@
  *     incomplete code past its last symbol read the pool memory the ROM never initialised, here zero;
  *   - a back reference that reaches before the start of the output, and an output that would pass its capacity, are a bad
  *     stream (the ROM read or wrote the memory around the destination).
- * The heap block of inflate_ram is still taken and released (heap state is game state), and the cartridge entry 0x80006814
+ * The heap block of inflate_ram is still taken and released (heap state is game state), and the cartridge entry
  * (inflate_rom) is the host endpoint of boot_spine.c.
  */
 #include <stdlib.h>
@@ -52,7 +52,7 @@ void pp_heap_free_locked(void *payload);
 /* huft_build return codes (gzip) */
 #define HUFT_OK          0
 #define HUFT_INCOMPLETE  1
-#define HUFT_BAD         2
+#define HUFT_OVERSUBSCRIBED         2
 #define HUFT_NO_MEMORY   3
 
 /* struct huft of gzip: extra bits (16 + n: a link to a sub-table of n bits; 16: a literal byte; 15: end of block; 99: invalid),
@@ -74,8 +74,8 @@ typedef struct Inflater {
     u8 *out_start;
     u8 *out;                    /* next output byte */
     u8 *out_end;
-    u32 bit_buffer;             /* 0x800354BC */
-    u32 bit_count;              /* 0x800354C0 */
+    u32 bit_buffer;
+    u32 bit_count;
     u32 pool_used;              /* entries of the pool in use */
     HuftEntry pool[INFLATE_POOL_ENTRIES];
 } Inflater;
@@ -157,7 +157,7 @@ static int need_bits(Inflater *s, u32 *b, u32 *k, u32 n)
  * literals / end of block (simple is 257 for the length table, 0 for the distance table, 19 for the code-length table), the
  * others index base[] and extra[] (NULL for the code-length table). *table gets the first table (NULL for an empty set),
  * *table_bits the bits it looks up at once (at most the value it came in with). Returns HUFT_OK, HUFT_INCOMPLETE (an
- * incomplete set, usable when it has a single code), HUFT_BAD (over-subscribed) or HUFT_NO_MEMORY. */
+ * incomplete set, usable when it has a single code), HUFT_OVERSUBSCRIBED (over-subscribed) or HUFT_NO_MEMORY. */
 static s32 huft_build(Inflater *s, const u32 *lengths, u32 n, u32 simple, const u16 *base, const u16 *extra,
                       HuftEntry **table, s32 *table_bits)
 {
@@ -201,10 +201,10 @@ static s32 huft_build(Inflater *s, const u32 *lengths, u32 n, u32 simple, const 
     *table_bits = l;
     for (y = (s32)SH(1, j); j < i; j++, y = (s32)((u32)y << 1)) {
         y -= (s32)count[j];
-        if (y < 0) return HUFT_BAD;
+        if (y < 0) return HUFT_OVERSUBSCRIBED;
     }
     y -= (s32)count[i];
-    if (y < 0) return HUFT_BAD;
+    if (y < 0) return HUFT_OVERSUBSCRIBED;
     count[i] += (u32)y;
     offset[1] = 0;
     j = 0;

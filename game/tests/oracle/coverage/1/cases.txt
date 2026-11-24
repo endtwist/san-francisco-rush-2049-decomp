@@ -110,7 +110,7 @@ direct car_light_tex_select ${ROOT}/game/tests/oracle/coverage/1/fixtures/emu_ru
 direct poly_record_set ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-race_attract_full_5700.bin.gz 0x8021BF80 0x4 0x8011AD90 0x57E8 0x80146150 0xB70 0x8012E700
 direct poly_record_set ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-race_attract_full_5700.bin.gz 0x80142728 0x4 0x8014A250 0x578C 0x8013A028 0x50B0 0xF
 direct atan2f ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-unlocks_s05_cheats_after.bin.gz f:0.0 f:-0.0
-direct record_set_flag_8000 ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-stunt_stunt1_t04.bin.gz 0x80152818
+direct record_top_flag_set ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-stunt_stunt1_t04.bin.gz 0x80152818
 direct car_wheel_fx_spawn ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-content_car_08_race.bin.gz 0x2 0x2
 direct car_wheel_fx_spawn ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-stunt_stunt1_t04.bin.gz 0x0 0x0
 direct car_wheel_fx_spawn ${ROOT}/game/frontend/fixtures/title.bin.gz 0x0 0x8021BF80

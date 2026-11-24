@@ -311,7 +311,7 @@ addr	name	sig	ret	origin	part	source
 0x80023520	synth_mcmd_envelope	ii	i	g	wave2/musyx	game/audio/musyx/synth_mcmd_envelope.c
 0x80023544	synth_mcmd_fade_in	ii	i	g	wave2/musyx	game/audio/musyx/synth_mcmd_fade_in.c
 0x80023564	synth_mcmd_random_note	ii	i	g	wave2/musyx	game/audio/musyx/synth_mcmd_random_note.c
-0x80023710	synth_mcmd_set_flag_40000	ii	i	g	wave2/musyx	game/audio/musyx/synth_mcmd_set_flag_40000.c
+0x80023710	synth_mcmd_set_flag_bit18	ii	i	g	wave2/musyx	game/audio/musyx/synth_mcmd_set_flag_bit18.c
 0x80023734	synth_mcmd_set_reverb	ii	i	g	wave2/musyx	game/audio/musyx/synth_mcmd_set_reverb.c
 0x80023754	synth_input_select	iiii	v	g	wave2/musyx	game/audio/musyx/synth_input_select.c
 0x80023818	synth_mcmd_vol_select	ii	i	g	wave2/musyx	game/audio/musyx/synth_mcmd_vol_select.c
@@ -379,7 +379,7 @@ addr	name	sig	ret	origin	part	source
 0x8008C680	atanf_pos	f	f	g	wave1	game/math/atanf_pos.c
 0x8008C720	atanf	f	f	g	wave1	game/math/atanf.c
 0x8008C768	atan2f	ff	f	g	wave1	game/math/atan2f.c
-0x8008C874	record_set_flag_8000	i	v	g	wave1	game/render/record_set_flag_8000.c
+0x8008C874	record_top_flag_set	i	v	g	wave1	game/render/record_top_flag_set.c
 0x8008D0C0	poly_record_free	i	v	g	wave1	game/render/poly_record_free.c
 0x8008D120	car_shadow_quad_update	ii	v	g	wave2/loop	game/objects/car_shadow_quad_update.c
 0x8008D6B0	mat3_copy	ii	v	g	wave1	game/math/mat3_copy.c

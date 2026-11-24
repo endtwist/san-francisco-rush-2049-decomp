@@ -5,7 +5,7 @@
  * one note (what pak_note_load puts in memory) and give back typed data.
  *
  * ROM: 0x800B466C pak_block_checksum, 0x800CCEFC profile_load / 0x800C7818 pak_note_check_repair (the block list),
- *      0x800CBE08 ghost_load_inflate.
+ * ghost_load_inflate.
  */
 #ifndef NL_SAVE_H
 #define NL_SAVE_H

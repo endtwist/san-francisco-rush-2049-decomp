@@ -10,8 +10,8 @@
  *
  * race_respawn_place puts a car back on the road. Called by race_car_reset with the car.
  *
- * Car fields: slot_7C6 the slot; resurrect_velocity the time of the last placement (0 = first placement of the race); state_6CC "reset requested";
- * index; clock the car clock; raw_660 / unk_664 / raw_668 the placement position; resurrect_uvs_00 the orientation block; grid_pos_x / y / z the grid
+ * Car fields: slot the slot; resurrect_velocity the time of the last placement (0 = first placement of the race); reset_requested "reset requested";
+ * index; clock the car clock; respawn_pos_x / respawn_pos_y / respawn_pos_z the placement position; resurrect_uvs_00 the orientation block; grid_pos_x / y / z the grid
  * offset; speed the speed after placement; last_cp / next_cp the current and next checkpoint. The record game_car[slot] holds the route of the car
  * (the high half of its route word). The slot records slots[slot] (kind 6 = battle arena: places on the arena node graph).
  *
@@ -22,7 +22,7 @@
  * vec3_mul_mat3) are called directly, as are trk_surface_probe_poly (on local copies of the position and matrix), car_orient_on_path,
  * path_nearest_point, path_dist_to_section, path_pos_advance, the ROM sin and cos and race_passed_checkpoint; the road and route views they take are
  * gathered at the call. The unsigned-byte -> float conversions of the route speed keep no +2^32 fix (a byte is never negative). The constants are the
- * ROM's rodata floats (attract_start_speed_scale .. route_start_speed_scale, far_124190, maxspd) under the names of their use, the lui immediates
+ * ROM's rodata floats (attract_start_speed_scale .. route_start_speed_scale, respawn_far_distance, maxspd) under the names of their use, the lui immediates
  * (2.0, 3.0, 10.0, 20.0, 1.5) are literals.
  *
  */
@@ -138,7 +138,7 @@ static void pos_advance(s32 mode, s32 segment, s32 distance, s32 increment, s32 
 #define ROUTE_START_SPEED_SCALE    route_start_speed_scale.value   /* route: route speed * this */
 #define ARENA_RELOCATE_MODE        cheat_resurrect_in_place            /* nonzero: a battle car is dropped where it is */
 #define MAX_START_SPEED            maxspd
-#define FAR_DISTANCE               far_124190
+#define FAR_DISTANCE               respawn_far_distance
 
 static int mode_is(s32 m, s32 a, s32 b, s32 c, s32 d) { return m == a || m == b || m == c || m == d; }
 static int mode_is3(s32 m, s32 a, s32 b, s32 c) { return m == a || m == b || m == c; }

@@ -42,7 +42,7 @@ void pp_gfx_lookat_build(GuLookAt *l, f32 xEye, f32 yEye, f32 zEye, f32 xAt, f32
 #define NODE_PRIM_COLOR 8192u           /* node flag: set the prim colour */
 #define NODE_ENV_COLOR 16384u           /* node flag: set the env colour */
 #define NODE_FACE_CAMERA 524288u        /* node flag: the node faces the camera (look-at lights, a clip rectangle that follows the view direction) */
-#define NODE_FADE 2097152u              /* node flag: the prim alpha fades out between 24 and 80 feet */
+#define NODE_FADE_OUT 2097152u              /* node flag: the prim alpha fades out between 24 and 80 feet */
 
 #define LEVEL_TEXTURE_LOAD 1u           /* level flag: load the node's texture */
 #define LEVEL_PALETTE_RELOAD 2u         /* level flag: forget the palette loaded last, load the parent's */
@@ -171,7 +171,7 @@ s32 scene_node_model_draw(GfxCmd **gp, const ModelRec *parent, s32 count, s32 fl
     }
     if ((NAT_AT(set->level, lod).flags & LEVEL_PRIM_COLOR) || (node->flags & NODE_PRIM_COLOR)) {
         alpha = node->alpha;
-        if ((node->flags & NODE_FADE) && track_render.last_distance > 24.0f) {
+        if ((node->flags & NODE_FADE_OUT) && track_render.last_distance > 24.0f) {
             if (track_render.last_distance > 8.0e1f)
                 alpha = 0;
             else

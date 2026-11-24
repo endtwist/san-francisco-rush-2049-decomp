@@ -41,7 +41,7 @@ static Pak g_pak[4];
 static pthread_mutex_t g_pak_mx = PTHREAD_MUTEX_INITIALIZER;
 void (*boot_pak_motor_hook)(int port, int on);
 
-/* the accessory's data CRC (libultra __osContDataCrc 0x8000FAC0, same bit order) */
+/* the accessory's data CRC (libultra __osContDataCrc, same bit order) */
 u8 boot_pak_crc(const u8 *d)
 {
     u32 t = 0;
@@ -65,7 +65,7 @@ u8 boot_pak_crc(const u8 *d)
  *   pages 3-4         the 16-entry directory (empty)
  *   pages 5-127       data (zeros)
  * Every real pak leaves the factory with its own serial number, and the game
- * tells paks apart by the whole ID (track_render_process 0x800A377C compares
+ * tells paks apart by the whole ID (track_render_process compares
  * the 32 bytes against the other ports' paks: two paks with one ID count as
  * one pak moved between controllers). `serial` fills serial_mid. */
 void boot_pak_format_serial(u8 *img, u32 serial)

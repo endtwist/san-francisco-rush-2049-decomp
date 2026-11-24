@@ -5,7 +5,7 @@
  * length of the velocity unless the car's player record is excluded with state 2. Over 300 the velocity is scaled back to 300 and the phase ends.
  * Otherwise the angular velocity (Car.W) gains angular acceleration * dt, minus damping by phys_angvel_damping when forceavg (body force length) is
  * nonzero; with all four wheel heights above 0 or the car enabled flag set it is also reduced by |w|^2 times a drag constant (phys_angdrag_enabled or
- * phys_angdrag_airborne). At speed under 3 the car is stopped when the pedal (brake_3D4) exceeds 0.5 or the up y (UV_11) is negative, and the spin is
+ * phys_angdrag_airborne). At speed under 3 the car is stopped when the pedal (brake) exceeds 0.5 or the up y (UV_11) is negative, and the spin is
  * zeroed when upside down (up y < -0.75) and slow.
  *
  * ROM: 0x800E114C

@@ -3,8 +3,8 @@
  *
  * Clears the torque (Car.M) and adds force x arm for each wheel: the four tire forces with the arm's y raised by the suspension compression, then the
  * four body forces with arm y = 0. The arms are the tire positions of the car's parameter block. When bit 0x10 of Car.flags is clear, all four wheel
- * heights exceed 5 and game_mode is not 6, state_3F8 is set from flagB; if set and the car's player record has an input record, a pitch and roll term
- * (its sy and sx times unk_5b8 and speed, with the sign flipped by mirror_b) is added. Otherwise state_3F8 is cleared. The centre moment is added last.
+ * heights exceed 5 and game_mode is not 6, wing_deployed is set from flagB; if set and the car's player record has an input record, a pitch and roll term
+ * (its sy and sx times wing_torque_gain and speed, with the sign flipped by mirror_b) is added. Otherwise wing_deployed is cleared. The centre moment is added last.
  *
  * ROM: 0x800E15A0
  */

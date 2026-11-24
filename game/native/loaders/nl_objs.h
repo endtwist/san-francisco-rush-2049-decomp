@@ -8,7 +8,7 @@
  * here the offsets are pointers into the native objects, and nothing is relocated by address arithmetic.
  *
  * Layout of the records is that of the ROM (references/cars-and-models.md, display-lists-and-textures.md,
- * tracks-and-roads.md); fields no code was found to use are named unk_<offset>.
+ * tracks-and-roads.md); fields no code was found to use are named `spare`.
  */
 #ifndef NL_OBJS_H
 #define NL_OBJS_H
@@ -31,7 +31,7 @@ typedef struct NlModel {
     char name[12];      /* +0x00, NUL-padded */
     u32  fmt;           /* +0x0C: format word 0x1007xxxx, or the tail of a 13..16 character name */
     f32  radius;        /* +0x10: bounding radius */
-    u16  unk_14;        /* +0x14 */
+    u16  spare;        /* +0x14 */
     s16  nlevels;       /* +0x16 */
     NlModelLevel level[4];
 } NlModel;
@@ -46,7 +46,7 @@ typedef struct NlTexture {
     s16  palette;       /* +0x16: palette index, -1 none */
     u8  *image;         /* +0x18: texels (into the IMAG chunk) or, for a display-list texture, the TXLD list */
     u32  flags;         /* +0x1C: bit 27 = swap this pointer in flipbook animation */
-    u32  unk_20;        /* +0x20 */
+    u32  spare;        /* +0x20 */
 } NlTexture;
 
 /* PLHD record, 0x18 bytes */
@@ -54,7 +54,7 @@ typedef struct NlPalette {
     char name[16];      /* +0x00 */
     u8   first;         /* +0x10: first palette entry the record loads */
     u8   last;          /* +0x11: last entry */
-    u16  unk_12;        /* +0x12 */
+    u16  spare;        /* +0x12 */
     u8  *colors;        /* +0x14: palette entries (into the IMAG chunk) */
 } NlPalette;
 
@@ -78,7 +78,7 @@ typedef struct NlPathHead {
     s16  sound;         /* +0x16 */
     void *link;         /* +0x18: an IMAG address, or for a TRIGGER the linked PTHD record */
     NlPathKey *keys;    /* +0x1C: first PATH key */
-    u32  unk_20;        /* +0x20: runtime animation record, object id or -1 */
+    u32  anim_record;        /* +0x20: runtime animation record, object id or -1 */
 } NlPathHead;
 
 /* one chunk-table entry; data is the chunk's native storage (typed array or a place in the blob) */

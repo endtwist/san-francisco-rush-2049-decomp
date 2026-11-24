@@ -10,7 +10,7 @@
  * ROM: 0x803A7B58 (3196 bytes)  fe_md_panel
  * ROM: 0x803A87D4 (920 bytes)  fe_md_wait
  * ROM: 0x803A8B74 (1300 bytes)  fe_md_name
- * ROM: 0x803A9088 (3668 bytes)  fe_md_9088 (fe_md_car_panel)
+ * ROM: 0x803A9088 (3668 bytes)  fe_md_car_panel
  *
  * Native: the UI walker's element is a Blit (unused by these callbacks). The cheat list is the cheats screen's value members (cheat_value), cheat_revealed and the cursor cs_sel, its strings entries
  * of the language tables; the SELECT MODE rows are mode_records and the cursor mode_sel; a player's SELECT PLAYERS screen is 22 rows of players_panels (kind, tilt angle, position, fade), the layout of

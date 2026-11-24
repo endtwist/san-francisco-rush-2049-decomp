@@ -14,7 +14,7 @@
 void pp_synth_update(void)
 {
     if (synth.frame_samples != 0) {
-        ticks_04BE90 = (u32)pp_div_s32((s32)((u32)synth.frame_samples * 32000u), synth.mixer_rate) << 3;
+        synth_frame_ticks = (u32)pp_div_s32((s32)((u32)synth.frame_samples * 32000u), synth.mixer_rate) << 3;
         pp_synth_voices_update();
     }
 }

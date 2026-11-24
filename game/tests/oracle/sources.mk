@@ -43,7 +43,7 @@ PP_GEN_SRCS := \
   math/atanf_pos.c \
   math/atanf.c \
   math/atan2f.c \
-  render/record_set_flag_8000.c \
+  render/record_top_flag_set.c \
   render/poly_record_free.c \
   math/mat3_copy.c \
   render/scene_node_pose_set.c \

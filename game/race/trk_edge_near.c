@@ -1,5 +1,5 @@
 /*
- * trk_edge_near (func_800AD4C8) — is point p within tol of an edge, in the XZ plane.
+ * trk_edge_near (trk_edge_near) — is point p within tol of an edge, in the XZ plane.
  *
  * e is the edge vector from the origin (x at 0, z at 2), p the point. The projection of p on e is t = (e.z p.z + p.x e.x) / (e.z^2 + e.x^2). The
  * nearest point of the edge is the start (t < 0), the end (t > 1) or e scaled by t; the start is the constant pair at default_view_pos,

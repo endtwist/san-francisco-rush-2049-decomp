@@ -40,7 +40,7 @@ static inline char *nat_strcpy(char *dst, const char *src) { return strcpy(dst, 
 static inline void nat_bzero(void *p, size_t n) { if (n) memset(p, 0, n); }
 int nat_sprintf(char *dst, const char *fmt, ...) __attribute__((format(printf, 2, 3)));
 
-/* ---- the game's generator step (rand_r, ROM 0x800D50E4) and the bounded helper over it (irand): the seed is a typed word, not an address */
+/* ---- the game's generator step (rand_r, ROM) and the bounded helper over it (irand): the seed is a typed word, not an address */
 int32_t nat_rand_r(uint32_t *seed);                       /* *seed = *seed * 1103515245 + 12345; returns bits 16..30 */
 uint16_t nat_irand(uint32_t *seed, uint16_t max);         /* nat_rand_r(seed) % (max + 1) */
 

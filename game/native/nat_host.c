@@ -5,7 +5,7 @@
  *   pools   game/camera/level_object_pools_init.c (pool_init) -> game/memory/pool_header_init.c, pool_linked_list_init.c,
  *           objects/obj_pool_alloc.c, memory/pool_node_remove.c
  *   mem     game/inflate/deflate_mem.c (mem_free -> heap_free_locked)
- *   decompress  boot/boot_spine.c (lzss_decode ROM 0x80004AFC), boot/boot_inflate.c (the gzip inflate)
+ *   decompress  boot/boot_spine.c (lzss_decode ROM), boot/boot_inflate.c (the gzip inflate)
  */
 #include "native/nat_host.h"
 

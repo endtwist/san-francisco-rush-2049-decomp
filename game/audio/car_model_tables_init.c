@@ -2,7 +2,7 @@
  * car_model_tables_init — initialises the car model tables.
  *
  * The function:
- *   - builds the 32-entry RGBA5551 colour table paint_colors_5551 from the RGB bytes of paint_colors (alpha bit set) and stores 11, 5, 26, 16
+ *   - builds the 32-entry RGBA5551 colour table paint_colors_rgba5551 from the RGB bytes of paint_colors (alpha bit set) and stores 11, 5, 26, 16
  *     in rgb_four;
  *   - with for_game == 0 stops there; otherwise clears car_part_slots (4 cars x 13 parts);
  *   - if gstate has bit 0x100 set, calls fe_car_models_reset and zeroes the 156 texframes ids; otherwise calls car_model_ids_lookup for each of
@@ -37,7 +37,7 @@ void pp_car_model_tables_init(s32 for_game)
     s8 last_bank = (s8)(lang.language - 1);
     assert(sizeof car_part_slots / sizeof car_part_slots[0] >= 52);
     for (i = 0; i < 32; i++) {
-        paint_colors_5551[i] = (u32)((u16)(((paint_colors[i].r << 8) & 63488) | ((paint_colors[i].g << 3) & 1984) |
+        paint_colors_rgba5551[i] = (u32)((u16)(((paint_colors[i].r << 8) & 63488) | ((paint_colors[i].g << 3) & 1984) |
                                       ((paint_colors[i].b >> 2) & 62) | (0 & 1)) | 1);
     }
     rgb_four[0] = 11;

@@ -22,7 +22,7 @@ atanf_poly	0x8008C5E0	160	called	real	16	0	0	0	9/9	9/9	0/0	0/0	2/8	25%		WEAK	kil
 atanf_pos	0x8008C680	160	called	real	16	2	0	0	2/5	5/5	1/4	4/4	7/8	88%				line 33: ' < ' -> ' <= '
 atanf	0x8008C720	72	called	real	17	0	0	0	2/3	2/3	1/2	1/2	0/1	0%		WEAK	lines 2/3	line 16: ' > ' -> ' >= '
 atan2f	0x8008C768	268	called	real	25	0	0	1	12/13	13/13	11/12	12/12	3/8	38%		WEAK	kill 3/8	line 16: ' + ' -> ' - ' | line 36: ' > ' -> ' >= ' | line 30: ' >= ' -> ' > ' | line 28: ' < ' -> ' <= '
-record_set_flag_8000	0x8008C874	16	called	synthetic	0	0	0	1	0/1	1/1	0/0	0/0	5/6	83%		WEAK	synthetic args only (ROM-called but no captured state reaches it)	line 16: 'pp_ld_u16(' -> 'pp_ld_s16('
+record_top_flag_set	0x8008C874	16	called	synthetic	0	0	0	1	0/1	1/1	0/0	0/0	5/6	83%		WEAK	synthetic args only (ROM-called but no captured state reaches it)	line 16: 'pp_ld_u16(' -> 'pp_ld_s16('
 func_8008D084	0x8008D084	20	no-ref-found	synthetic	0	0	0	1	0/1	1/1	0/0	0/0	3/4	75%		WEAK	synthetic args only (dead code: no ROM reference)	line 16: 'pp_ld_u16(' -> 'pp_ld_s16('
 func_8008D098	0x8008D098	24	no-ref-found	synthetic	0	0	0	1	0/1	1/1	0/0	0/0	1/4	25%		WEAK	synthetic args only (dead code: no ROM reference); kill 1/4	line 16: ' + ' -> ' - ' | line 16: ' + 2 /*Header.flags*/)' -> ' + 6 /*Header.flags*/)' | line 16: 'pp_ld_u16(' -> 'pp_ld_s16('
 func_8008D0B0	0x8008D0B0	16	no-ref-found	synthetic	0	0	0	1	0/1	1/1	0/0	0/0	3/6	50%		WEAK	synthetic args only (dead code: no ROM reference); kill 3/6	line 16: ' * ' -> ' + ' | line 16: ' * ' -> ' + ' | line 16: 'pp_ld_u16(' -> 'pp_ld_s16('

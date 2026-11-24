@@ -12,8 +12,8 @@
 #include "musyx.h"
 
 
-/* synthFXStart. The effect is a FxDescriptor of the sound data (macro id high half in unk_2, the low and middle bytes in the top
- * two bytes of unk_4, default volume and pan in its low two bytes, flags and group after it), the one dataGetFX returns. */
+/* synthFXStart. The effect is a FxDescriptor of the sound data (macro id high half in macro_id_high, the low and middle bytes in the top
+ * two bytes of macro_id_low_defaults, default volume and pan in its low two bytes, flags and group after it), the one dataGetFX returns. */
 u32 pp_synthFXStart(u16 identifier, u8 first, u8 second)
 {
     u32 result = 0xFFFFFFFFu;

@@ -134,7 +134,7 @@ size_t        nl_res_serialize(const NlRes *r, u8 *out, size_t cap);
 size_t        nl_res_serialize_loaded(const NlRes *r, u8 *out, size_t cap);
 
 /* What the original loader stores in the per-slot tables (OBHD 0x801161F4, TXHD 0x80151AE8, PLHD 0x80138670,
- * the level PTHD pair 0x801392D0/D4): the chunk's N64 address and its count. All zero for formats without. */
+ * the level PTHD pair/D4): the chunk's N64 address and its count. All zero for formats without. */
 typedef struct NlSlotTables {
     u32 objs_ptr, objs_count;
     u32 texs_ptr, texs_count;
@@ -148,7 +148,7 @@ int nl_res_bad_pointers(const NlRes *r);   /* pointer fields whose target was no
 /* Coverage: how the bytes of the file are held. */
 typedef struct NlCoverage {
     size_t total;        /* file bytes */
-    size_t typed;        /* bytes held in typed struct fields (named or unk_NN fields of a described record) */
+    size_t typed;        /* bytes held in typed struct fields (named or spare fields of a described record) */
     size_t image;        /* OBJS: texel and palette data (IMAG), byte buffers by design */
     size_t display_list; /* OBJS: display lists and vertex pools (TXLD, OBJS): byte command buffers by design */
     size_t other;        /* any other bytes kept as an opaque run (event streams, packed lists, string text, samples) */

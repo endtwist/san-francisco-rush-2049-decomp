@@ -304,7 +304,7 @@ W2_SRCS := \
   audio/musyx/synth_mcmd_envelope.c \
   audio/musyx/synth_mcmd_fade_in.c \
   audio/musyx/synth_mcmd_random_note.c \
-  audio/musyx/synth_mcmd_set_flag_40000.c \
+  audio/musyx/synth_mcmd_set_flag_bit18.c \
   audio/musyx/synth_mcmd_set_reverb.c \
   audio/musyx/synth_input_select.c \
   audio/musyx/synth_mcmd_vol_select.c \

@@ -296,7 +296,7 @@ _Static_assert(offsetof(g_gfx_t, fill_color_word) == 0xF6418, "g_gfx_t.fill_colo
 #define outptr (*(u32 *)0x800354B8u)
 #define bitbuf (*(u32 *)0x800354BCu)
 #define bitcnt (*(u32 *)0x800354C0u)
-#define pool_0354C4 (*(u32 *)0x800354C4u)
+#define inflate_pool_base (*(u32 *)0x800354C4u)
 #define g_used (*(u32 *)0x800354C8u)
 #define psize (*(u32 *)0x800354CCu)
 #define st_src (*(u32 *)0x800354D0u)
@@ -635,7 +635,7 @@ _Static_assert(offsetof(arr_80043EB8_t, valueFEC) == 0xFEC, "arr_80043EB8_t.valu
 _Static_assert(offsetof(arr_80043EB8_t, pendingFF0) == 0xFF0, "arr_80043EB8_t.pendingFF0");
 #define arr_80043EB8_base 0x80043EB8u
 
-#define ticks_04BE90 (*(u32 *)0x8004BE90u)
+#define synth_frame_ticks (*(u32 *)0x8004BE90u)
 typedef struct {
     u8 alloc_locked;  /* +0x0 */
     u8 _pad01[0x3B84];
@@ -1524,7 +1524,7 @@ _Static_assert(offsetof(g_results_t, sound_handles) == 0x31964, "g_results_t.sou
 _Static_assert(offsetof(g_results_t, title_box) == 0x34ED4, "g_results_t.title_box");
 #define g_results (*(g_results_t *)0x801148A4u)
 
-#define snd_1148CC (*(s32 *)0x801148CCu)
+#define results_loop_blit (*(s32 *)0x801148CCu)
 typedef struct {
     s8 all_unlocked;  /* +0x0 */
 } g_unlocks_t;
@@ -1665,7 +1665,7 @@ _Static_assert(offsetof(options_menu_t, scroll) == 0x33096, "options_menu_t.scro
 _Static_assert(offsetof(options_menu_t, row_speed) == 0x3BA30, "options_menu_t.row_speed");
 #define options_menu (*(options_menu_t *)0x80116D0Cu)
 
-#define cursor_116D9C (*(s16 *)0x80116D9Cu)
+#define options_cursor (*(s16 *)0x80116D9Cu)
 typedef struct {
     s8 active;  /* +0x0 */
     u8 own;  /* +0x1 */
@@ -2346,9 +2346,9 @@ _Static_assert(offsetof(k_car_mass_t, part_reference_spring) == 0x8, "k_car_mass
 _Static_assert(offsetof(k_car_mass_t, damping_per_mass_delta) == 0xC, "k_car_mass_t.damping_per_mass_delta");
 #define k_car_mass (*(k_car_mass_t *)0x80124150u)
 
-#define far_124174 (*(f32 *)0x80124174u)
+#define route_search_start_distance (*(f32 *)0x80124174u)
 #define finish_base (*(f32 *)0x80124178u)
-#define far_124190 (*(f32 *)0x80124190u)
+#define respawn_far_distance (*(f32 *)0x80124190u)
 #define maxspd (*(f32 *)0x801241A0u)
 typedef struct {
     f32 point_age_limit;  /* +0x0 */
@@ -4745,12 +4745,12 @@ _Static_assert(offsetof(fe_ovl_t, track_select.target_venue) == 0x3578, "fe_ovl_
 #define k1c (*(f32 *)0x803B5D1Cu)
 #define k20 (*(f32 *)0x803B5D20u)
 #define g_k24 (*(f32 *)0x803B5D24u)
-#define scale_3B64E8 (*(f32 *)0x803B64E8u)
+#define records_scale (*(f32 *)0x803B64E8u)
 #define rowh (*(f32 *)0x803B64ECu)
 #define xbase (*(f32 *)0x803B64F0u)
 #define g_ytop (*(f32 *)0x803B64F4u)
 #define ybot (*(f32 *)0x803B64F8u)
-#define done_3B6528 (*(u8 *)0x803B6528u)
+#define records_entered (*(u8 *)0x803B6528u)
 #define g_ctl (*(s8 *)0x803B65A4u)
 #define menu_ready (*(u8 *)0x803B65DCu)
 #define menu_obj (*(u32 *)0x803B65E0u)
@@ -4791,16 +4791,16 @@ _Static_assert(offsetof(menu_rec_t, z) == 0x38, "menu_rec_t.z");
 #define caridx (*(s8 *)0x803B9FD0u)
 #define sbase (*(u32 *)0x803BA010u)
 #define conf_3BA028 (*(s8 *)0x803BA028u)
-#define setup_3BA7D0 (*(u32 *)0x803BA7D0u)
-#define snap_3BA7D4 (*(u32 *)0x803BA7D4u)
+#define records_setup_done (*(u32 *)0x803BA7D0u)
+#define records_snap (*(u32 *)0x803BA7D4u)
 #define vhdr (*(f32 *)0x803BA7D8u)
 #define vrow (*(f32 *)0x803BA7DCu)
 #define rowsa (*(u8 *)0x803BA7E0u)
 #define rowsb (*(u8 *)0x803BA7F0u)
 #define g_note (*(u32 *)0x803BA800u)
-#define page_3BA804 (*(u32 *)0x803BA804u)
+#define records_page (*(u32 *)0x803BA804u)
 #define g_curr (*(s32 *)0x803BA808u)
-#define conf_3BA80C (*(u8 *)0x803BA80Cu)
+#define records_confirm (*(u8 *)0x803BA80Cu)
 #define curt (*(u32 *)0x803BA810u)
 #define dlg_a (*(s8 *)0x803BA84Du)
 #define shown_3BA84E (*(s16 *)0x803BA84Eu)

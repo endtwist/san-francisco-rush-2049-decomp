@@ -33,7 +33,7 @@
 /* one step of a low frequency oscillator: the phase advances by the tick, the value is the sine table at phase / period */
 static u32 lfo_step(u32 *phase, u32 period)
 {
-    u32 ph = *phase + ticks_04BE90;
+    u32 ph = *phase + synth_frame_ticks;
     u32 a0;
     *phase = ph;
     a0 = pp_div_u32(pp_rem_u32(ph, period) << 4, period >> 8) & 0xFFFF;
@@ -78,7 +78,7 @@ static void voice_update(VoiceState *v, s32 index)
     /* the vibrato LFO */
     if (v->flags & 0x4000u) {
         u32 per = v->vibrato_period;
-        u32 ph = v->vibrato_phase + ticks_04BE90;
+        u32 ph = v->vibrato_phase + synth_frame_ticks;
         u32 a0;
         v->vibrato_phase = ph;
         ph = v->vibrato_phase;
@@ -136,14 +136,14 @@ static void voice_update(VoiceState *v, s32 index)
     }
     /* the age counter */
     if (v->age28 != 0) {
-        v->age28 = v->age28 - v->ageSpeed2C * ticks_04BE90;
+        v->age28 = v->age28 - v->ageSpeed2C * synth_frame_ticks;
         if ((s32)v->age28 < 0)
             v->age28 = 0;
     }
     /* the pan ramp */
     if (v->flags & 0x10000u) {
         ramp(&v->panning38, v->pan_target, v->panDelta3C, v->pan_ramp_time);
-        v->pan_ramp_time = v->pan_ramp_time - ticks_04BE90;
+        v->pan_ramp_time = v->pan_ramp_time - synth_frame_ticks;
         if (v->pan_ramp_time == 0) {
             v->flags &= 0xFFFEFFFFu;
             v->panning38 = v->pan_target;
@@ -199,7 +199,7 @@ static void voice_update(VoiceState *v, s32 index)
     /* the volume ramp */
     if (v->flags & 0x20000u) {
         ramp(&v->volume30, v->volume_target, (u32)v->volume_delta, v->volume_ramp_time);
-        v->volume_ramp_time = v->volume_ramp_time - ticks_04BE90;
+        v->volume_ramp_time = v->volume_ramp_time - synth_frame_ticks;
         if ((s32)v->volume_ramp_time <= 0) {
             v->flags &= 0xFFFDFFFFu;
             v->volume30 = v->volume_target;
@@ -273,7 +273,7 @@ void pp_synth_voices_update(void)
             s32 v0 = (s32)(c->target - (u32)c->delta * (u32)((s32)v1 >> 8));
             u32 tick;
             c->volume = (u32)v0;
-            tick = ticks_04BE90;
+            tick = synth_frame_ticks;
             if (v0 < 0) {
                 c->volume = 0;
                 v1 = c->time;
@@ -297,7 +297,7 @@ void pp_synth_voices_update(void)
             s32 v0 = (s32)(c->pauseTarget - c->pauseDelta * (u32)((s32)v1 >> 8));
             u32 tick;
             c->pauseVolume = (u32)v0;
-            tick = ticks_04BE90;
+            tick = synth_frame_ticks;
             if (v0 < 0) {
                 c->pauseVolume = 0;
                 v1 = c->pauseTime;

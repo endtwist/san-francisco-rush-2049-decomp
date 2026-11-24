@@ -7,7 +7,7 @@
  * applies the clutch torque (positive while slipping, negative when not), and locks the engine speed to the clutch speed when one step would cross
  * it. It also stores the effective driveline inverse inertia and the torque passed to the driveline. Engine speed is never allowed below 1000 rpm.
  *
- * The car's members are engangvel, engtorque, clutch, clutchtorque, clutchangvel, dwangvel, dwtorque, dwinvmi, efdwinvmi, totalratio, gear_3F4 and
+ * The car's members are engangvel, engtorque, clutch, clutchtorque, clutchangvel, dwangvel, dwtorque, dwinvmi, efdwinvmi, totalratio, gear and
  * dt_634_; its parameter record Car.tires is a CarSpec (enginvmi, clutchmaxt), its tuning record Car.params a CarTuning (clutch_gain).
  *
  * ROM: 0x800E2AC4

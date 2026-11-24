@@ -1,7 +1,7 @@
 /*
  * boot_menu — the front-end main menu (front-end state 0x10): set-up, animation and drawing.
  *
- * Overlay (image A) functions, hand-ported from the ROM in boot reach order: fe_menu_enter (0x8038FFD8, the first
+ * Overlay (image A) functions, hand-ported from the ROM in boot reach order: fe_menu_enter (the first
  * pass of fe_menu_screen), fe_menu_update (per frame), fe_marker_follow (the
  * easing of the two moving markers), fe_menu_draw_3d (the 3D menu's text layer),
  * fe_menu_draw (the UI element's draw callback) (title_pos_calc, native, is in title_pos_calc.c).

@@ -185,7 +185,7 @@ extern int32_t nat_vi_clock;                    /* osViClock (default NTSC 48681
 extern uint32_t nat_ai_dacrate, nat_ai_bitrate; /* the AI_DACRATE / AI_BITRATE registers */
 int32_t osAiSetFrequency(uint32_t frequency);
 
-/* ---- audio task hand-off (audio_task_submit 0x8010FBE0, hw_task_submit 0x80011910)
+/* ---- audio task hand-off (audio_task_submit, hw_task_submit)
  * The RSP microcode task does not exist natively: a frame's command list is handed to the host mixer as an AudioTask, a pointer to
  * the first of `blocks` AudioBlocks (NAT_AUDIO_BLOCK_BYTES each) and their number. nat_audio_task_submit calls the sink once per
  * non-empty task (a zero count posts nothing, as hw_task_submit does) and keeps the last NAT_AUDIO_LOG tasks in a log. */

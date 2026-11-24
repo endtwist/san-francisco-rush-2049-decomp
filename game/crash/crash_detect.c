@@ -1,7 +1,7 @@
 /*
  * crash_detect — per-car crash detection, run after the physics step.
  *
- * Called once per car; rec is the car's CarData record (game_car[car->slot_7C6]).
+ * Called once per car; rec is the car's CarData record (game_car[car->slot]).
  * Does nothing while rec->pl_excluded is set (car finished or out). Then:
  * 1. Wheel load levels: each wheel's load (tpcomp) is compared with the three floors crash_load_floor_1..3;
  *    car->thumpflag_642_ = highest level reached (0..3), car->collision_mask = mask of wheels that raised it.

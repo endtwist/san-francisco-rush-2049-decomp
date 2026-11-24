@@ -5,7 +5,7 @@
  * hand_audio_register().
  *
  * audio_ai_set_next_buffer reproduces the visible effects of
- * osAiSetNextBuffer: byte 0x8002C3C0 (__osAiNeedsAlign) becomes 1 exactly when
+ * osAiSetNextBuffer: byte (__osAiNeedsAlign) becomes 1 exactly when
  * (vaddr + len) & 0x1FFF == 0, and if it was already set on entry the start
  * address is moved back by 0x2000. The physical address (osVirtualToPhysical)
  * and the length are kept in gc_ai_dram_addr / gc_ai_len for the host mixer

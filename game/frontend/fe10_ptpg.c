@@ -43,7 +43,7 @@ s16 text_wrap_line_count(s16 width, const u8 *string);
 void pp_unl_recompute(const ProfileOwner *const owners[4]);
 
 /* readable names of overlay words the model still carries under their address names */
-#define records_page page_3BA804         /* 0: the list of notes, 1: the record pages */
+#define records_page records_page         /* 0: the list of notes, 1: the record pages */
 #define frame_group records_box         /* handle of the box group that frames the page text */
 #define circuit_page records_arena        /* the selected circuit record */
 #define depth_scale_divisor records_view_depth /* the divisor of the slide shift (the depth range of the screen) */
@@ -98,7 +98,7 @@ static void frame_box(s32 x1, s32 y1, s32 x2, u32 y2)
 /* the projected x shifted left by c * scale * 300 / divisor (the ROM's single-precision order) */
 static s32 pg_scale(f32 c, s32 x)
 {
-    f32 m = c * scale_3B64E8;
+    f32 m = c * records_scale;
 
     m = m * 300.0f;
     m = m / depth_scale_divisor;

@@ -16,7 +16,7 @@
 
 #define REP_3_6 16
 #define REPZ_3_10 17
-#define REPZ_11_138 18
+#define REPZ_RUN_LONG 18
 
 void send_tree(internal_state *s, const ct_data_s *tree, s32 max_code);
 
@@ -53,7 +53,7 @@ void send_tree(internal_state *s, const ct_data_s *tree, s32 max_code)
             send_code(s, REPZ_3_10, s->bl_tree);
             send_bits(s, count - 3, 3);
         } else {
-            send_code(s, REPZ_11_138, s->bl_tree);
+            send_code(s, REPZ_RUN_LONG, s->bl_tree);
             send_bits(s, count - 11, 7);
         }
         count = 0;

@@ -36,7 +36,7 @@ static inline void nat_glue_tex(NlTexture *t, u32 a)
     t->palette = (s16)w;
     t->image = (u8 *)nat_map_host(nat_word_get(a + 0x18));
     t->flags = nat_word_get(a + 0x1C);
-    t->unk_20 = nat_word_get(a + 0x20);
+    t->spare = nat_word_get(a + 0x20);
 }
 
 /* a palette record (PLHD, 24 bytes) */
@@ -47,7 +47,7 @@ static inline void nat_glue_palette(NlPalette *p, u32 a)
     memset(p, 0, sizeof *p);
     p->first = (u8)(w >> 24);
     p->last = (u8)(w >> 16);
-    p->unk_12 = (u16)w;
+    p->spare = (u16)w;
     p->colors = (u8 *)nat_map_host(nat_word_get(a + 0x14));
 }
 
@@ -301,7 +301,7 @@ static inline void nat_glue_model(NlModel *m, u32 a)
     memset(m, 0, sizeof *m);
     m->radius = 0;
     w = nat_word_get(a + 0x14);
-    m->unk_14 = (u16)(w >> 16);
+    m->spare = (u16)(w >> 16);
     m->nlevels = (s16)w;
     for (k = 0; k < 4; k++) {
         u32 tf = nat_word_get(a + 0x18 + 16u * (u32)k);

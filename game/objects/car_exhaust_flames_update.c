@@ -16,7 +16,7 @@
  * ROM: none (C helper)  et_rand
  *
  * Native: the three flame models are the car part slot's ids 1 to 3 (CarPartSlot), their scene objects the Xform that the model's obj word points at (a
- * matrix and a translation), the source the object of id 0; the car is a CarData (scale_374, mph_F8_, the flags), its state a Car (throttle, rpm, respawn). The colour
+ * matrix and a translation), the source the object of id 0; the car is a CarData (flame_scale, mph_F8_, the flags), its state a Car (throttle, rpm, respawn). The colour
  * word is a local and is stored into the three models (v3C). mat3_copy and mat3_scale are direct calls on the objects' matrices.
  */
 #include "native/types.h"

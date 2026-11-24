@@ -8,7 +8,7 @@
  * ROM: 0x8038B940 (628 bytes)  fe_track_leave
  *
  * Native: the rows and models are the model's own (fe_ovl_track_rows, fe_ovl_track_venues, track_level_saves, the model banks' NlModel records), the race options are the
- * members of `options` (the 20 bytes from track_value to unk_28 are consecutive: race_option), the screen's cursor words are named model globals, the players' profiles are
+ * members of `options` (the 20 bytes from track_value to battle_penalty_option are consecutive: race_option), the screen's cursor words are named model globals, the players' profiles are
  * players[i].profile (the profile callees take the handle), and the screen's other functions (fe_track_setup, fe_track_frame,
  * fe_track_snd_stop, fe_track_snd_release, fe_track_venue_load, fe_track_venue_anim, fe_track_venue_draw, fe_track_light, fe_track_venue_ok) are called directly.
  */
@@ -138,7 +138,7 @@ void fe_track_leave(void)
     fe_ovl.track_select_set_up = 0;
 }
 
-/* the 20 option bytes track_value .. unk_28 (the race options) as the profile stores them */
+/* the 20 option bytes track_value .. battle_penalty_option (the race options) as the profile stores them */
 #define RACE_OPTION_FIRST 0x15
 #define RACE_OPTION_COUNT 0x14
 _Static_assert(offsetof(options_t, battle_penalty_option) - offsetof(options_t, track_value) == RACE_OPTION_COUNT - 1, "the race options are consecutive bytes");

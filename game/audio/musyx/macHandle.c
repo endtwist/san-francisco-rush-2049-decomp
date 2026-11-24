@@ -68,7 +68,7 @@ static u32 handler(VoiceState *v, u32 op)
     case 0x32: return pp_synth_mcmd_send_flag(v, (MacroCommand *)&cmd);
     case 0x33: return pp_synth_mcmd_pitch_wheel_range(v, (MacroCommand *)&cmd);
     case 0x34: return pp_synth_mcmd_set_reverb(v, (MacroCommand *)&cmd);
-    case 0x35: return pp_synth_mcmd_set_flag_40000(v, &cmd);
+    case 0x35: return pp_synth_mcmd_set_flag_bit18(v, &cmd);
     case 0x36: return pp_synth_mcmd_set_priority(v, (MacroCommand *)&cmd);
     case 0x37: return pp_synth_mcmd_add_priority(v, (MacroCommand *)&cmd);
     case 0x38: return pp_synth_mcmd_age_cnt_speed(v, &cmd);
@@ -188,14 +188,14 @@ void pp_macHandle(VoiceState *v)
             if (op < 0x72 && handler(v, op) != 0)
                 break;
         }
-        v->wait_clock += ticks_04BE90;
+        v->wait_clock += synth_frame_ticks;
         return;
     }
 
     /* .L80024880: waiting */
     t = v->wait_clock;
     f = v->flags;
-    v->wait_clock = t + ticks_04BE90;
+    v->wait_clock = t + synth_frame_ticks;
     if ((f & 4) && !(f & 0x40000000u) && (f & 8)) {
         u32 now = v->wait_clock;
         v->flags = f & ~4u;

@@ -8,14 +8,14 @@
  * (state 0x200, main image) builds itself: pill objects from the game's models (BUTTON_S3G1,
  * BUTTON_S1G1, BUTTON_S2G1, CURSORG1, AB_BUTTONG1, ARROW_FGG1), a UI element whose draw
  * callback is a host function drawing with the game's text routines (font 13 for the title,
- * 11 for rows, under the font mutex 0x801461D0), the results screens' cell boxes for
+ * 11 for rows, under the font mutex), the results screens' cell boxes for
  * tables, the game's sounds, and the front end's edge and repeat words for input.
  * Wiring, all behind the option: MAIN MENU row 5 (WEB SITE, hidden in the ROM by the table
- * 0x803B65E4) is enabled and relabelled "ONLINE"; A on it runs the ROM's empty case
- * 0x803909B8 and the host then requests state 0x10000000 (the unused DEBUG state, which has no
- * handler); the dispatcher 0x800FD238 gets one extra branch that runs the online screens
+ * is enabled and relabelled "ONLINE"; A on it runs the ROM's empty case
+ * and the host then requests state 0x10000000 (the unused DEBUG state, which has no
+ * handler); the dispatcher gets one extra branch that runs the online screens
  * for that state. Demo data only: rooms, seats and results are static tables, and there is
- * no networking yet. Host data lives in the page 0x807E0000 (unused in the front end): the
+ * no networking yet. Host data lives in the page (unused in the front end): the
  * UI descriptor, the pill records and the per-frame string pool.
  *
  * ROM: none (C helper)
@@ -390,7 +390,7 @@ static void screen_build(void)
         else obj_new(R_ROW + i, M_S3);
     }
     pp_view_records_reset_all();
-    /* the text layer: a UI element like the OPTIONS screen's (descriptor 0x80116D4C), callback = host */
+    /* the text layer: a UI element like the OPTIONS screen's (descriptor), callback = host */
     g_desc = options_list_blit;
     g_desc.animfunc = online_draw;
     g_elem = pp_NewMultiBlit(0, 0, &g_desc, 1);
@@ -407,7 +407,7 @@ static void go(int sc)
     g_sc = sc;
 }
 
-/* ---- per-frame pill update (the OPTIONS screen's 0x800DA2C0 behaviour) ----------- */
+/* ---- per-frame pill update (the OPTIONS screen's behaviour) ----------- */
 static f32 follow(f32 *spd, f32 cur, f32 tgt, f32 lo, f32 hi, int *moving)
 {
     f32 dt = tick_dt;
@@ -928,8 +928,8 @@ static int online_frame_pre(int *menu)
     if (*menu) main_menu_row5();
     return 0;
 }
-/* the post hook: A on row 5: the ROM's case 0x803909B8 is empty, the menu tore itself down
- * (0x803B65DC = 0) and stays in state 0x10: go to the online screens */
+/* the post hook: A on row 5: the ROM's case is empty, the menu tore itself down
+ * ( = 0) and stays in state 0x10: go to the online screens */
 static void online_frame_post(int menu)
 {
     if (menu && menu_ready == 0 && menu_sel == 5u &&

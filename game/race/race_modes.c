@@ -28,7 +28,7 @@ void race_route_progress(void)
     f32 x = game_car[0].pos[0];
     f32 y = game_car[0].pos[1];
     f32 z = game_car[0].pos[2];
-    f32 best = far_124174;
+    f32 best = route_search_start_distance;
     s32 idx;
     const RoadPoint *pt;
 

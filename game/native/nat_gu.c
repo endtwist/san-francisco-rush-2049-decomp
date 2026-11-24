@@ -4,7 +4,7 @@
  */
 #include "native/nat_lib.h"
 
-extern f64 gOrthoScale;         /* 0x8002D7F0: degrees to radians, the factor guPerspectiveF applies to the field of view */
+extern f64 gOrthoScale;         /*: degrees to radians, the factor guPerspectiveF applies to the field of view */
 
 /* guMtxIdentF @ 0x80009394 */
 void nat_guMtxIdentF(f32 mf[4][4])

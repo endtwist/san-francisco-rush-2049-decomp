@@ -4,7 +4,7 @@
  * If the no-thrust flag (Car.nothrusttorque) is set and the mean of the two rear tire forces' z is positive, each rear wheel's z is blended toward it
  * (zeroed when that wheel's road code is 8). The force Car.F is then the sum of the four tire forces plus gravity, drag (Car.D) and the summed body
  * forces (whose length goes to Car.forceavg) and the centre force. Gravity is mass_scale times force_scale down the world y axis, scaled through a
- * per-car table when state_3F8 is nonzero and the car is moving in -x, then taken into the car's frame (Car.UV) as Car.G.
+ * per-car table when wing_deployed is nonzero and the car is moving in -x, then taken into the car's frame (Car.UV) as Car.G.
  *
  * ROM: 0x800E1C30
  */

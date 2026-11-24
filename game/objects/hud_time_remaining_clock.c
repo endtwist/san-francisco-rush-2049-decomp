@@ -2,7 +2,7 @@
  * hud_time_remaining_clock — draws the countdown clock in the HUD.
  *
  * HUD task handler (always returns 1). It draws only when HUD flag 0x400000 of gstate and the clock-enabled byte hud_clock are set, and not in modes
- * 0, 1 or 3 (nor mode 6 without battle_rules, nor mode 4 with stunt_rules == 1). Seconds left (from func_80001578) are clamped at 0 and stored at
+ * 0, 1 or 3 (nor mode 6 without battle_rules, nor mode 4 with stunt_rules == 1). Seconds left (from viGetTimeToDeadline) are clamped at 0 and stored at
  * clock_seconds_left. Under 31 seconds a beep counter (drone_route_cursor) ticks down and plays sound (2, 0, 2, 0); under 6 seconds the clock blinks
  * with bit 8 of the frame counter. The time is printed as "m:ss" digit by digit at the anchor for the player count, a shadow first and then the text,
  * leaving out a leading zero.

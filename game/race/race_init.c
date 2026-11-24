@@ -155,7 +155,7 @@ static void init_slot(s32 i)
     }
     car->last_cp = 0;
     {
-        s32 next = car->last_cp + 1;                    /* inlined func_800B930C */
+        s32 next = car->last_cp + 1;                    /* inlined the next-checkpoint step */
 
         if (next == cp_hdr.count)
             next = cp_hdr.loop_checkpoint;

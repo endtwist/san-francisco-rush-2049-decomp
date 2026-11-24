@@ -67,28 +67,28 @@ void pp_options_menu_input(void)
         options_exit_request = 2;
     } else if (pressed & 0x400) {
         pp_menu_input_sound_updown(pressed);
-        v = cursor_116D9C;
+        v = options_cursor;
         do {
             v = (s16)(v - 1);
             if (v < 0) {
                 v = 13;
             }
         } while (options_menu_rows[nat_idx(v, 14)].enabled == 0);
-        cursor_116D9C = (s16)v;
+        options_cursor = (s16)v;
     } else if (pressed & 0x800) {
         pp_menu_input_sound_updown(pressed);
-        v = cursor_116D9C;
+        v = options_cursor;
         do {
             v = (s16)(v + 1);
             if (v >= 14) {
                 v = 0;
             }
         } while (options_menu_rows[nat_idx(v, 14)].enabled == 0);
-        cursor_116D9C = (s16)v;
+        options_cursor = (s16)v;
     }
     /* scroll offset: centre the cursor in a window of `rows`, clamp to [0, 14-rows] */
     rows = options_list.visible_rows;
-    want = cursor_116D9C - rows / 2;
+    want = options_cursor - rows / 2;
     v = options_list.scroll;
     if (v < want) {
         options_list.scroll = (s16)want;
@@ -110,7 +110,7 @@ void pp_options_menu_input(void)
         u32 row;
 
         pp_menu_input_sound_leftright((s32)held);
-        row = (u16)cursor_116D9C;
+        row = (u16)options_cursor;
         if (row == 0) {
             s32 x;
 

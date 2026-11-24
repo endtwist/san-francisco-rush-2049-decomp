@@ -31,8 +31,8 @@ s32 nat_vsprintf(char *output, const char *fmt, va_list ap);
 int nat_sprintf(char *dst, const char *fmt, ...) __attribute__((format(printf, 2, 3)));
 
 /* the helpers of the formatter, ROM functions of their own */
-s32 nat_ecvt_internal(f64 number, s32 prec, s32 flags, u8 *signp, s32 fmtch, u8 *startp, u8 *endp);       /* 0x80003C3C: the digits of %e %f %g into [startp, endp) */
-u8 *nat_round_helper(f64 value, s32 *exponent, u8 *start, u8 *end, u8 nextDigit, u8 *sign);               /* 0x80004674: decimal rounding of the digit string */
+s32 nat_ecvt_internal(f64 number, s32 prec, s32 flags, u8 *signp, s32 fmtch, u8 *startp, u8 *endp);       /*: the digits of %e %f %g into [startp, endp) */
+u8 *nat_round_helper(f64 value, s32 *exponent, u8 *start, u8 *end, u8 nextDigit, u8 *sign);               /*: decimal rounding of the digit string */
 
 typedef struct NatVa {
     const u8 *bytes;

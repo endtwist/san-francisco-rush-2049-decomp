@@ -1,7 +1,7 @@
 /*
  * boot_gfx — start-up of the display-list machinery and audio command list.
  *
- * bg_gfx_init (ROM 0x800C8B8C; called voice_manager_start in the registry) sets up the
+ * bg_gfx_init (ROM; called voice_manager_start in the registry) sets up the
  * sound command lock (nat_snd_lock_create), the audio start-up (audio_init), the sound command thread (id 10,
  * entry sound_cmd_thread, priority 10) and the task and command pools. Its arguments are as every
  * caller passes them (game_late_init and the state change code): (32, 16, 16, 5, 64, 1.0, 200.0, 0)

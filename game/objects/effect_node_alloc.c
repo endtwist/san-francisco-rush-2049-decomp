@@ -3,7 +3,7 @@
  *
  * Returns NULL when the free list is empty. Otherwise it pops the node, raises
  * the live count and the high-water mark, clears the node's link and fields
- * count, state, link, value and unk_14, and sets its scene-node handle to -1.
+ * count, state, link, value and callback, and sets its scene-node handle to -1.
  * The node is not linked into the active list; the caller does that.
  *
  * ROM: 0x80090284 (132 bytes)

@@ -3,7 +3,7 @@
  *
  * For car slot `index` it sets the slot's ready flag, fetches the 256-colour palette named "C<palette + 1>PALETTE" and copies it into a
  * temporary buffer. If `first` is 0 colours 1..31 are replaced by grey ramps from the red channel brightened by 25%; likewise colours 33..63
- * when `second` is 0. Colours 32, 64 and 96 are set to the entries `first`, `second` and `third` of paint_colors_5551, and the 31, 31 and 30
+ * when `second` is 0. Colours 32, 64 and 96 are set to the entries `first`, `second` and `third` of paint_colors_rgba5551, and the 31, 31 and 30
  * colours after them to ramps from that colour toward black (rgba5551_lerp, steps of 8 out of 255). The result is copied over the palette data
  * of the slot's record in car_model_slots and the record is stored in the palette member of the slot's two scene nodes. The heap block of the
  * buffer is freed under the heap lock.
@@ -110,9 +110,9 @@ void pp_car_paint_palette_build(s16 index, s16 palette, u8 first, u8 second, u8 
         for (i = 33; i < 64; i++)
             colors[i] = grey_of(colors[i]);
     }
-    first_color = NAT_AT(paint_colors_5551, first);
-    second_color = NAT_AT(paint_colors_5551, second);
-    third_color = NAT_AT(paint_colors_5551, third);
+    first_color = NAT_AT(paint_colors_rgba5551, first);
+    second_color = NAT_AT(paint_colors_rgba5551, second);
+    third_color = NAT_AT(paint_colors_rgba5551, third);
     colors[32] = (u16)first_color;
     for (ratio = 0, cursor = 33; ratio < 248; ratio = ratio + 8)
         colors[cursor++] = (u16)pp_rgba5551_lerp(ratio, first_color, 1);

@@ -10,7 +10,7 @@
  * record and level), which wins over the scan and is ranked by provenance:
  * emit (3) > driver tables (2) > scan (1). Streams from drivers that supply
  * no map (cars, wheels, HUD 3D icons, props) rely on the scan alone.
- * The track scene's entry 0x800992AC is a thread entry, not the track renderer.
+ * The track scene's entry is a thread entry, not the track renderer.
  *
  * ROM: none (C helper)
  */

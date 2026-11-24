@@ -8,10 +8,10 @@
  * writes the offsets, the final form the N64 addresses.
  *
  * Original second-stage code (the final forms):
- *   strings    lang_text_parse 0x800A4E58   adds the block address to the pointers of tables 0, 2 and 5
- *   placement  race_load_venue 0x800BB9B0   res_chunks_init, then WHDR entry pointers
- *   route      road_data_load 0x800BAAA0    stores each section's point-array address in its record
- *   sdir       audio_init 0x800A5D34 (sndInit) writes the cartridge address of each sample
+ *   strings    lang_text_parse   adds the block address to the pointers of tables 0, 2 and 5
+ *   placement  race_load_venue   res_chunks_init, then WHDR entry pointers
+ *   route      road_data_load    stores each section's point-array address in its record
+ *   sdir       audio_init (sndInit) writes the cartridge address of each sample
  *   proj       audio_init                   sets byte 9 of each SFX entry to 0x1F
  */
 #include "nl_internal.h"

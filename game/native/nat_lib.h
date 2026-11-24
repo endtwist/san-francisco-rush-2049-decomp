@@ -2,22 +2,22 @@
  * nat_lib.h -- the C library, libm and libultra gu routines of the game's boot segment as native code (nat_libc.c, nat_libm.c, nat_gu.c,
  * nat_vsprintf.c). Each is the ROM routine bit for bit (its own sinf / cosf / modf / vsprintf, never the host's) on typed pointers.
  *
- *   nat_memcpy       memcpy 0x80007C68   byte loop, front to back (an overlapping copy to a higher address repeats bytes)
- *   nat_memset       memset 0x80002790
- *   nat_memchr       memchr 0x80002730   the byte is compared as an unsigned word: a value above 255 never matches
- *   nat_strlen       strlen 0x80007C40
- *   nat_bcopy        bcopy  0x8000D2B0   (src, dst, n) -> dst; the result of a memmove
- *   nat_bcmp         bcmp   0x8000F8D0   0 equal / 1 differ
- *   nat_sp_status    __osSpGetStatus 0x8000D2A0 (the inventory's "bzero_alt"): the RSP status the host reports, SP_STATUS_HALT
- *   nat_sinf, nat_cosf     libultra __sinf 0x80008730 / __cosf 0x800088F0
- *   nat_sqrtf        sqrtf 0x8000E3C0
- *   nat_modf, nat_modff    modf 0x800028A0 / modff 0x80002A64
- *   nat_dbl_is_inf   ROM "__isnan" 0x80002C60 (the ROM's two names are swapped: this one is true for +-Inf)
- *   nat_dbl_is_nan   ROM "__isinf" 0x80002BF0 (true for a NaN)
+ *   nat_memcpy       memcpy   byte loop, front to back (an overlapping copy to a higher address repeats bytes)
+ *   nat_memset       memset
+ *   nat_memchr       memchr   the byte is compared as an unsigned word: a value above 255 never matches
+ *   nat_strlen       strlen
+ *   nat_bcopy        bcopy   (src, dst, n) -> dst; the result of a memmove
+ *   nat_bcmp         bcmp   0 equal / 1 differ
+ *   nat_sp_status    __osSpGetStatus (the inventory's "bzero_alt"): the RSP status the host reports, SP_STATUS_HALT
+ *   nat_sinf, nat_cosf     libultra __sinf / __cosf
+ *   nat_sqrtf        sqrtf
+ *   nat_modf, nat_modff    modf / modff
+ *   nat_dbl_is_inf   ROM "__isnan" (the ROM's two names are swapped: this one is true for +-Inf)
+ *   nat_dbl_is_nan   ROM "__isinf" (true for a NaN)
  *   nat_guMtxIdentF, nat_guMtxIdent, nat_guMtxF2L, nat_guOrthoF, nat_guOrtho, nat_guPerspectiveF, nat_guPerspective, nat_guLookAtF
- *                    guMtxIdentF 0x80009394, guMtxIdent 0x8000941C, guMtxF2L 0x800091E0, guOrtho 0x80008BB4 (guOrthoF 0x80008A60),
- *                    guPerspective 0x80008E50 (guPerspectiveF 0x80008C20), guLookAtF 0x80008EB0
- *   nat_vsprintf, nat_sprintf   vsprintf 0x80002CD0 / sprintf 0x80004990 (native/nat_vsprintf.h)
+ *                    guMtxIdentF, guMtxIdent, guMtxF2L, guOrtho (guOrthoF),
+ *                    guPerspective (guPerspectiveF), guLookAtF
+ *   nat_vsprintf, nat_sprintf   vsprintf / sprintf (native/nat_vsprintf.h)
  *
  * bzero is nat_bzero of nat_host.h. The earlier names nat_rom_sinf / nat_rom_cosf stay as the same functions.
  */
@@ -34,7 +34,7 @@ const void *nat_memchr(const void *src, u32 c, s32 count);      /* the first mat
 u32 nat_strlen(const char *s);
 void *nat_bcopy(const void *src, void *dst, s32 n);             /* n == 0 or src == dst: nothing; n < 0 is a fault */
 s32 nat_bcmp(const void *a, const void *b, s32 n);
-u32 __osSpGetStatus(void);   /* ROM 0x8000D2A0 (the inventory's "bzero_alt"): the RSP status register as the host reports it, SP_STATUS_HALT */
+u32 __osSpGetStatus(void);   /* ROM (the inventory's "bzero_alt"): the RSP status register as the host reports it, SP_STATUS_HALT */
 u32 nat_sp_status(void);
 
 /* ---- libm (nat_libm.c) */

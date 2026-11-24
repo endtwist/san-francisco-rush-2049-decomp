@@ -11,7 +11,7 @@
  * Native: the element is a Blit. The screen's rows are fe_ovl_track_rows (the label of row kind k is record k, its value record k + 21; a record's angle is `highlight`, the anchor
  * triple x / y / z), the kinds shown are fe_ovl_track_select[].row_kind, the arrow positions track_arrow_pos[k2 * 4 + k1] and the arrow image names track_arrow_blit_name[2 * kind + selected].
  * The angle limits of the rows (40, 140 and 90 degrees: a row is drawn only outside the window, in the near colour below 90) are the overlay's float constants. The label strings are entries
- * of the language tables, the value text is a local buffer, the screen position of title_pos_calc a local s16 pair. The track name of the first row kind is a word of ROM data (arr_8011A8D8)
+ * of the language tables, the value text is a local buffer, the screen position of title_pos_calc a local s16 pair. The track name of the first row kind is a word of ROM data
  * without a native home yet, handed on to the text callee as that word.
  */
 #include <stdio.h>

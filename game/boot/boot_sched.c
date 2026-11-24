@@ -135,7 +135,7 @@ void bs_create_scheduler(OSSched *sc, void *stack, s32 pri, u32 mode, u32 fields
     osStartThread(sc->thread);
 }
 
-/* __scSchedule-and-run 0x80000780: drain the command queue
+/* __scSchedule-and-run: drain the command queue
  * into the task lists, then yield the RSP to audio or start what can run */
 void bs_main_cmd(OSSched *sc)
 {
@@ -341,7 +341,7 @@ s32 bs_schedule(OSSched *sc, OSScTask **rsp, OSScTask **rdp, s32 available)
                 sc->audio_tail = NULL;
         }
     } else if (bs_task_ready(sc, gfx) != NULL) {
-        u32 kind = (gfx->flags & TASK_KIND_MASK) - 1;   /* jump table 0x8002D4A4: 2,6,7 -> B; 3 -> A */
+        u32 kind = (gfx->flags & TASK_KIND_MASK) - 1;   /* jump table: 2,6,7 -> B; 3 -> A */
 
         if (kind == 2) {                                /* OS_SC_XBUS (RSP+RDP together) */
             if (gfx->state & STATE_YIELDED) {

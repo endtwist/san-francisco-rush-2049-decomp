@@ -6119,7 +6119,7 @@ struct HeapRecord200576 {
     f32 cir_e3_pos_y;  /* N64 +0x2F4 */
     f32 cir_e3_pos_z;  /* N64 +0x2F8 */
     u8 _pad_0x2FC[0x88];  /* N64 +0x2FC */
-    union { u32 _pad_0x384; struct { s16 scene_node_id_386; }; };  /* N64 +0x384 */
+    union { u32 _pad_0x384; struct { s16 ply_scene_node_id_a; }; };  /* N64 +0x384 */
     u8 _pad_0x388[0x4];  /* N64 +0x388 */
     f32 ply_pos_x;  /* N64 +0x3B0 */
     f32 ply_pos_y;  /* N64 +0x3B4 */
@@ -6142,14 +6142,14 @@ struct HeapRecord200576 {
     f32 car_pos_z;  /* N64 +0x4F8 */
     u8 car_alpha;  /* N64 +0x4FC */
     u8 _pad_0x530[0xC];  /* N64 +0x530 */
-    union { u32 _pad_0x544; struct { s16 scene_node_id_546; }; };  /* N64 +0x544 */
+    union { u32 _pad_0x544; struct { s16 ply_scene_node_id_b; }; };  /* N64 +0x544 */
     u8 _pad_0x548[0x4];  /* N64 +0x548 */
     s32 venue_id;  /* N64 +0x558 */
     u8 _pad_0x570[0xD];  /* N64 +0x570 */
     union { f32 venue_anim_x_f32; u32 venue_anim_x_u32; };  /* N64 +0x594 */
     union { f32 venue_anim_y_f32; u32 venue_anim_y_u32; };  /* N64 +0x598 */
     union { f32 venue_anim_z_f32; u32 venue_anim_z_u32; };  /* N64 +0x59C */
-    union { u32 _pad_0x984; struct { s16 scene_node_id_986; }; };  /* N64 +0x984 */
+    union { u32 _pad_0x984; struct { s16 ply_scene_node_id_c; }; };  /* N64 +0x984 */
     u8 _pad_0x9B0[0xC];  /* N64 +0x9B0 */
     s16 scene_node_id_9c6;  /* N64 +0x9C6 */
     f32 car_anim_time;  /* N64 +0x9C8 */
@@ -9287,7 +9287,7 @@ extern u32 inend;
 extern void *outptr;
 extern u32 bitbuf;
 extern u32 bitcnt;
-extern u32 pool_0354C4;
+extern u32 inflate_pool_base;
 extern u32 used;
 extern u32 psize;
 extern u32 src;
@@ -9373,7 +9373,7 @@ extern SequenceNode seq_nodes[256];
 extern seq_free_notes_t seq_free_notes;
 extern SequenceContext seq_contexts[8];
 extern seq_t seq;
-extern u32 ticks_04BE90;
+extern u32 synth_frame_ticks;
 extern voice_alloc_lock_t voice_alloc_lock;
 extern s16 synth_global_variables[16];
 extern VoiceState synth_voice_table[32];
@@ -9569,7 +9569,7 @@ extern frame_callbacks_t frame_callbacks;
 extern RandomName random_names[55];
 extern results_t results;
 extern BlitDescriptor results_blit;
-extern Blit *snd_1148CC;
+extern Blit *results_loop_blit;
 extern s32 port_name_index[4];
 extern unlocks_t unlocks;
 extern ResultsBox results_player_boxes[16];
@@ -9623,7 +9623,7 @@ extern options_menu_t options_menu;
 extern options_menu_rows_t options_menu_rows[14];
 extern BlitDescriptor options_list_blit;
 extern BlitDescriptor options_page_blit;
-extern s16 cursor_116D9C;
+extern s16 options_cursor;
 extern s32 options_exit_request;
 extern s32 options_row_model_word;
 extern u32 options_row_colour;
@@ -9932,13 +9932,13 @@ extern f32 car_init_thumpthreshold;
 extern f32 super_speed_uv_diag;
 extern f32 rdpstorpm;
 extern f32 rpm_display_scale;
-extern f32 far_124174;
+extern f32 route_search_start_distance;
 extern f32 finish_base;
 extern f32 respawn_search_init_dist;
 extern attract_start_speed_scale_t attract_start_speed_scale;
 extern respawn_dist_scale_collidable_t respawn_dist_scale_collidable;
 extern f32 respawn_dist_scale_plain;
-extern f32 far_124190;
+extern f32 respawn_far_distance;
 extern respawn_settle_time_race_t respawn_settle_time_race;
 extern arena_start_speed_scale_t arena_start_speed_scale;
 extern route_start_speed_scale_t route_start_speed_scale;
@@ -10108,7 +10108,7 @@ extern EntityPool entity_pool;
 extern PakEntrySlot pak_entry_slots[64];
 extern s8 wrong_way_active[4];
 extern s8 no_brake;
-extern u32 paint_colors_5551[32];
+extern u32 paint_colors_rgba5551[32];
 extern u16 crash_explosion_textures[8];
 extern PakEntry pak_entries[64];
 extern u8 car_model_slot_ready[8];
@@ -10743,7 +10743,7 @@ extern u8 players_name_keys[12];
 extern u32 players_style;
 extern u8 *records_row_names[14];
 extern ScreenRow records_rows[23];
-extern f32 scale_3B64E8;
+extern f32 records_scale;
 extern f32 rowh;
 extern f32 xbase;
 extern f32 ytop;
@@ -10751,7 +10751,7 @@ extern f32 ybot;
 extern f32 records_view_depth;
 extern f32 records_title_depth;
 extern BlitDescriptor records_blit_desc;
-extern u8 done_3B6528;
+extern u8 records_entered;
 extern Blit *records_blit;
 extern UiBox *records_box;
 extern s8 records_track_enabled[32];
@@ -10969,8 +10969,8 @@ extern f32 cir_trophy_speed;
 extern f32 cir_row_speed;
 extern CarSoundRecord car_sound_records[16];
 extern CarSelectModel car_select_models[52];
-extern u32 setup_3BA7D0;
-extern u32 snap_3BA7D4;
+extern u32 records_setup_done;
+extern u32 records_snap;
 extern f32 vhdr;
 extern f32 vrow;
 extern s8 records_row_enabled[11];
@@ -10979,9 +10979,9 @@ extern s8 records_row_visible[11];
 extern s8 records_totals_enabled[2];
 extern s8 records_totals_visible[2];
 extern void *note;
-extern u32 page_3BA804;
+extern u32 records_page;
 extern s32 curr;
-extern u8 conf_3BA80C;
+extern u8 records_confirm;
 extern u32 curt;
 extern fe_ovl_pak_screen_t fe_ovl_pak_screen[6];
 extern pak_port_notes_t pak_port_notes[4];

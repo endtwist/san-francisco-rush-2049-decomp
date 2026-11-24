@@ -32,7 +32,7 @@
 
 typedef struct {
     int      idx;            /* frame buffer index used (frameidx at begin)  */
-    uint32_t task;           /* OSTask address (0x80156BF0 + 128*idx)          */
+    uint32_t task;           /* OSTask address ( + 128*idx)          */
     uint32_t dl, dl_end;     /* main DL [dl, dl_end)                            */
     uint32_t dl2, dl2_end;   /* 2D/HUD list [dl2, dl2_end) (0 when none)        */
     uint32_t emit_a, emit_b; /* main-DL cursor before/after the per-view scene  */

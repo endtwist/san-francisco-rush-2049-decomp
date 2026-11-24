@@ -4,7 +4,7 @@
  * On its first call (guarded by heap_lock_created) it creates the heap lock, a one-slot message
  * queue, and posts one message so the lock starts free. It then sets up the default heap: the
  * header sits at the first 32-byte boundary at or after the heap region start and its end is the
- * RAM size (with the top bit set); when that end is at or above 0x80400001 (more than 4 MB of RAM)
+ * RAM size (with the top bit set); when that end is at or above (more than 4 MB of RAM)
  * it also sets expansion_pak. Finally heap_init(heap, count, a) builds the heap. The file includes
  * a private copy of heap_region_init.
  *

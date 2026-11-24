@@ -23,7 +23,7 @@
 
 _Static_assert(offsetof(Car, BODYRWR_3_z) - offsetof(Car, BODYRWR_0_x) == 11 * sizeof(f32), "Car.BODYRWR is not 12 consecutive floats");
 _Static_assert(offsetof(Car, lastBODYRWR_11) - offsetof(Car, lastBODYRWR_0) == 11 * sizeof(f32), "Car.lastBODYRWR is not 12 consecutive floats");
-_Static_assert(offsetof(Car, wheelHeight_3) - offsetof(Car, wheelHeight_1) == 2 * sizeof(f32), "the three wheel heights from unk_760 are not consecutive");
+_Static_assert(offsetof(Car, wheelHeight_3) - offsetof(Car, wheelHeight_1) == 2 * sizeof(f32), "the three wheel heights from wheelHeight_1 are not consecutive");
 
 void mat3_mul_vec3(const f32 *vec, f32 *out, const f32 *mat);
 void mat3_copy(const f32 *src, f32 *dst);

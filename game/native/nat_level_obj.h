@@ -1,7 +1,7 @@
 /*
  * nat_level_obj.h -- the LevelObject element of the level object pool that a pool record pointer names.
  *
- * The 130 records of the pool (level_objects, 112 bytes from 0x8014D280) are a LevelObject root array and, to the venue and camera code, Target and
+ * The 130 records of the pool (level_objects, 112 bytes from) are a LevelObject root array and, to the venue and camera code, Target and
  * AnimObj records made over the same bytes (nat_obj_at). A pointer to such a record maps to the address of the record, but a pointer typed LevelObject
  * must be the root element: an AnimObj or Target host has another layout, so a LevelObject member written through it lands in a member of the
  * other record (handle and state of the sound code landed in AnimObj.m[2] and m[3]). level_object_of turns any pointer to a pool record (root

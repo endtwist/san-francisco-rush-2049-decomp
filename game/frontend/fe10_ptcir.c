@@ -274,7 +274,7 @@ void fe_cir_build(void)
 /* the circuit kinds offered from the progress record (circuits started, circuits won, race): kind 0 while
  * the race < the limit s8 circuit_race_count and started; kind 1 = started; circuits won > 0 / >= 2 (attract only) /
  * == 3 unlock bytes of the tables unlock_circuits / unlock_tracks / circuit_placed; won == 2 outside attract hides kind 0 */
-void fe_cir_unl_progress(void)   /* 0x8039B120 unl_circuit_progress (renamed: game/unlocks/cheats.c keeps an older, unshipped copy under the ROM name) */
+void fe_cir_unl_progress(void)   /* unl_circuit_progress (renamed: game/unlocks/cheats.c keeps an older, unshipped copy under the ROM name) */
 {
     const u8 *rec = circuit_progress;
     s32 offered = (s8)rec[PROGRESS_RACE] < circuit_race_count;

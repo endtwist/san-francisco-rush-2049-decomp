@@ -28,13 +28,6 @@ typedef struct HandleTable {
 typedef struct HeapHandle {
     u32 f_0;  /* N64 +0x0 */
 } HeapHandle;
-typedef struct LangStrings {
-    u8 gap_0[496];
-    u32 f_496;  /* N64 +0x1F0 */
-    u32 f_500;  /* N64 +0x1F4 */
-    u32 f_504;  /* N64 +0x1F8 */
-    u32 f_508;  /* N64 +0x1FC */
-} LangStrings;
 typedef struct List {
     u8 f_0;  /* N64 +0x0 */
     u8 f_1;  /* N64 +0x1 */

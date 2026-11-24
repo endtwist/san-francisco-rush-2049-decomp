@@ -4,7 +4,7 @@
  * Shows or hides one part of a visual record (its scene node handle). With part < 0 it shows or hides the whole visual, as visual_show_set.
  * Otherwise it calls scene_node_show (mode 0) or scene_node_hide (mode 1) with the mask 1 << part. Returns `show`.
  *
- * The visual record is a sub-record of a CarData that the model holds only as members (the scene-node handle is CarData's unk_1A6_vj_unk_1A6 of
+ * The visual record is a sub-record of a CarData that the model holds only as members (the scene-node handle is a member of
  * the car it lies in), so the function takes the pointer to its scene-node handle, the one member it reads.
  *
  * ROM: 0x8008D8D8 (100 bytes)

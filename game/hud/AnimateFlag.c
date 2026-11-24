@@ -7,7 +7,7 @@
  * mode 1, not with gstate bit 8) the lap count is drawn as text at the marker's position, in a shadow and a face colour; otherwise the blit is shown
  * (alpha 128, mirrored in a mirrored race) and its flag animation steps through five frames every 100 ticks.
  *
- * The blit is a Blit record (anim_id the frame, unk_30 the frame timer), the checkpoint a Checkpoint of checkpoints[], the map origin
+ * The blit is a Blit record (anim_id the frame, user_word the frame timer), the checkpoint a Checkpoint of checkpoints[], the map origin
  * map_origin[players - 1] and the texture size hud_word_table[5].second as in AnimateDot. The two lap count formats are entries of the pool hud_text.
  * The text branch is carried over from the original but cannot run: the first test hides the blit and returns whenever laps_left >= 2, which is the
  * only way the second test can hide it without game mode 1 or gstate bit 8.
@@ -27,7 +27,7 @@ void pp_text_printf(s32 x, s32 y, const u8 *fmt, const RdlArg *args);
 #define MAP_MIN_Z (map_min_z)
 #define MAP_TEXTURE_SIZE (hud_word_table[5].second)
 #define LAP_FMT_SHADOW 0xAC /* offset in hud_text of the format of the shadow pass of the lap count */
-#define LAP_FMT_FACE 0xB0   /* offset in hud_text of the format of the face pass */
+#define LAP_FACE_FORMAT 0xB0   /* offset in hud_text of the format of the face pass */
 
 /* a hidden flag changes the blit's hide byte once, and the HUD is told */
 static void hide_set(Blit *blt, s32 hide)
@@ -94,7 +94,7 @@ s32 pp_AnimateFlag(Blit *blt)
             pp_text_color_set(0);
             pp_text_printf((s32)(s16)(x + 1), (s32)(s16)(y + 1), &hud_text[LAP_FMT_SHADOW], lap_args);
             pp_text_color_set(11);
-            pp_text_printf((s32)(s16)x, (s32)(s16)y, &hud_text[LAP_FMT_FACE], lap_args);
+            pp_text_printf((s32)(s16)x, (s32)(s16)y, &hud_text[LAP_FACE_FORMAT], lap_args);
             justify_v = 3;
             justify = 0;
             pp_text_depth_set(-1.0f);

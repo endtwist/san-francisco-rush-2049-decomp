@@ -2,7 +2,7 @@
  * boot_frontend — front-end overlay (image A) functions on the boot path.
  *
  * Image A is the front-end code overlay (ROM pointer, loaded at
- * 0x8038A400). The functions here are hand-ported from the ROM in the order the boot
+ * The functions here are hand-ported from the ROM in the order the boot
  * reaches them: fe_startup_screen (front-end state 2, the start-up screen), fe_pak_check_screen
  * (state 0x40000000, the title) with its "press start" text callback, fe_after_title_screen
  * (state 4, the screen after the title) with its box callback, fe_menu_row_enabled (is

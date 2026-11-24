@@ -7,8 +7,8 @@
  * section. mode 2 restores the saved position and saved speed. Other modes do nothing. The callbackFlag argument is not used.
  *
  * The car is a Car record; the route block and the route set of the player's path are RoadPointV lists (native/nat_track_b6.h); car_orient_on_path and
- * path_nearest_point_set work on those lists and the car. The members used: position resurrect_pos_x_66C (3 floats), matrix resurrect_uvs_00
- * (9 floats), speed resurrect_velocity, saved speed clock, saved position reckonRWR, player slot_7C6, current section last_cp, next section next_cp.
+ * path_nearest_point_set work on those lists and the car. The members used: position resurrect_pos_x (3 floats), matrix resurrect_uvs_00
+ * (9 floats), speed resurrect_velocity, saved speed clock, saved position reckonRWR, player slot, current section last_cp, next section next_cp.
  *
  * ROM: 0x800C4F68
  */

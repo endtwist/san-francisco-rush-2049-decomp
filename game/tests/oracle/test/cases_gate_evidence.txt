@@ -160,7 +160,7 @@ capture poly_record_set ${ROOT}/game/debugmenu/fixtures/mainmenu_rom.bin.gz 800A
 direct poly_record_set ${ROOT}/game/tests/oracle/coverage/1/fixtures/m64-race_attract_full_5700.bin.gz 0x8021BF80 0x4 0x8011AD90 0x57E8 0x80146150 0xB70 0x8012E700 patch=b:80140A04:1  # evidence v2: read, +2 branch outcomes
 capture poly_record_set ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800B1B48 1 0 patch=w:8015B7E8:5A5A5A5A,w:8015B7EC:5A5A5A5A,w:8015B7F0:5A5A5A5A,w:8015B7F4:5A5A5A5A,w:8015B7F8:5A5A5A5A,w:8015B7FC:5A5A5A5A,w:8015B800:5A5A5A5A,w:8015B804:5A5A5A5A,w:8015B808:5A5A5A5A,w:8015B80C:5A5A5A5A,w:8015B810:5A5A5A5A,w:8015B814:5A5A5A5A,w:8015B818:5A5A5A5A,w:8015B81C:5A5A5A5A,w:8015B820:5A5A5A5A,w:8015B824:5A5A5A5A,w:8015B828:5A5A5A5A,w:8015B82C:5A5A5A5A,w:8015B830:5A5A5A5A,w:8015B834:5A5A5A5A,w:8015B838:5A5A5A5A,w:8015B83C:5A5A5A5A  # evidence v2: poison, +1 branch outcomes
 capture poly_record_set ${ROOT}/game/battle/fixtures/fl_k3_006.bin.gz 800B1B48 1 0 regs=a1:5  # evidence v2: arg, +1 branch outcomes
-direct record_set_flag_8000 ${ROOT}/game/frontend/fixtures/title.bin.gz 0x80152818 patch=w:80152818:5A5A5A5A  # evidence v2: second dump (poison)
+direct record_top_flag_set ${ROOT}/game/frontend/fixtures/title.bin.gz 0x80152818 patch=w:80152818:5A5A5A5A  # evidence v2: second dump (poison)
 capture scene_node_pose_set ${ROOT}/game/battle/fixtures/fl_k0_007.bin.gz 800EB90C 1 1 regs=a1:0  # evidence v2: arg, +1 branch outcomes
 capture scene_node_color_set ${ROOT}/dumps/m64ctl/fr_1200.bin 800FD238 1 0 patch=w:8012E73C:5A5A5A5A  # evidence vacuous: poison, ROM writes 4 B
 capture scene_node_color_set ${ROOT}/dumps/m64ctl/fr_1200.bin 800FD238 1 0 regs=a0:FFFFFFFF  # evidence vacuous: arg, ROM writes 4 B

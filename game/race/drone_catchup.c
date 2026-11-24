@@ -11,8 +11,8 @@
  * read as whatever the stack holds, as in the ROM.
  *
  * ROM: 0x800F93A0 (5652 bytes)
- * Native: the cars are cars[] (Car: slot_7C6 the slot, kind the human (2) or drone (1) kind, drone_target the car a drone follows, drone_scale_7EC
- * and time_boost the two outputs) and game_car[] (CarData: place_EE the race place, distance_100 the distance, pos the position, weight_index
+ * Native: the cars are cars[] (Car: slot the slot, kind the human (2) or drone (1) kind, drone_target the car a drone follows, drone_scale
+ * and time_boost the two outputs) and game_car[] (CarData: place the race place, distance the distance, pos the position, weight_index
  * the drone's rank), the handicap rows gShadowTextureId[slot].skill, the difficulty diff. The tables the original kept in its 0x1D8-byte frame
  * (place, order, pair counts, drone and human lists, the squared distances, the position difference) are the locals of the Frame record; an
  * entry the original never writes reads as zero. The word before the human list, which the original reads when no car is human, is the last drone

@@ -8,7 +8,7 @@
  * video_options_draw. When gstate & 0x7C0000 is non-zero it also follows the current player's pad byte (pads[player].connected) into
  * controller_flag, calling video_options_title_box_set when that changes. The screen is left on abort_flag (code 4) or leave_code (code 16).
  *
- * The screen's state is the members of video_options (adjust_on_1B8 is the deadline-pending flag, adjust_on_1BB[1] the confirm-pending flag,
+ * The screen's state is the members of video_options (countdown_box_on is the deadline-pending flag, confirm_box_on_flags[1] the confirm-pending flag,
  * swap_rows the confirm choice), the button words are the pad globals indexed by the current player (a player outside the table is a fault,
  * NAT_AT), the options are `options`; the retrace deadline check is the C shim pp_viDeadlinePassed.
  *

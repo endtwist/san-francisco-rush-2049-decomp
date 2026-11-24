@@ -1,7 +1,7 @@
 /*
  * nat_gfx3d.h -- the 3D display list of a frame as native code sees it (the counterpart of nat_gfx2d.h for the 2D list).
  *
- * The game keeps two frame blocks (taskrec[0].commands = 0x800586D0 and taskrec[1].commands = 0x8006A090, 72128 bytes each, set by game_late_init): a head of
+ * The game keeps two frame blocks (taskrec[0].commands = and taskrec[1].commands =, 72128 bytes each, set by game_late_init): a head of
  * 40128 bytes (matrices: the matrix area starts at +1728, the look-at records at +640) and a command area of 32000 bytes, 4000 commands, that gfx_frame_begin opens
  * and the scene walk fills through the cursor gfxp. A frame block is a native object (FrameDl, two of them), the cursor a GfxCmd pointer into its command area;
  * the finished list reaches the RSP as the block's N64 address (taskrec[i].commands) and the command count. The display list is output to the GPU, not game state:

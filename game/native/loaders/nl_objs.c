@@ -2,7 +2,7 @@
  * nl_objs.c -- OBJS containers: parse into native structs, serialize back (nl_objs.h).
  *
  * Original: res_slot_fixup 0x80096CA8 with res_chunks_init 0x80096C28, lookup_with_output 0x80096B5C,
- * dl_relocate 0x80096734, dl_image_addrs_rebase 0x80096A00, res_models_mirror_apply 0x800965BC.
+ * dl_relocate, dl_image_addrs_rebase, res_models_mirror_apply.
  *
  * What the original does to the RAM copy, and what happens here:
  *  - header +0 (entry table offset) and every entry's offset become absolute: here they are pointers
@@ -236,7 +236,7 @@ static int objs_load(NlRes *r, const u8 *file, size_t size, const char **err)
         copy_name(m->name, s, 12);
         m->fmt = nl_be32(s + 0x0C);
         m->radius = nl_bef32(s + 0x10);
-        m->unk_14 = nl_be16(s + 0x14);
+        m->spare = nl_be16(s + 0x14);
         m->nlevels = (s16)nl_be16(s + 0x16);
         for (int k = 0; k < 4; k++) {
             NlModelLevel *lv = &m->level[k];
@@ -267,7 +267,7 @@ static int objs_load(NlRes *r, const u8 *file, size_t size, const char **err)
         t->palette = (s16)nl_be16(s + 0x16);
         t->image = ptr_of_off(&c, c.imag_off + nl_be32(s + 0x18));
         t->flags = nl_be32(s + 0x1C);
-        t->unk_20 = nl_be32(s + 0x20);
+        t->spare = nl_be32(s + 0x20);
         r->nptr++;
     }
     /* PLHD */
@@ -277,7 +277,7 @@ static int objs_load(NlRes *r, const u8 *file, size_t size, const char **err)
         copy_name(p->name, s, 16);
         p->first = s[0x10];
         p->last = s[0x11];
-        p->unk_12 = nl_be16(s + 0x12);
+        p->spare = nl_be16(s + 0x12);
         p->colors = ptr_of_off(&c, c.imag_off + nl_be32(s + 0x14));
         r->nptr++;
     }
@@ -311,7 +311,7 @@ static int objs_load(NlRes *r, const u8 *file, size_t size, const char **err)
         p->sound = (s16)nl_be16(s + 0x16);
         p->link = ptr_of_off(&c, nl_be32(s + 0x18));
         p->keys = (NlPathKey *)ptr_of_off(&c, nl_be32(s + 0x1C));
-        p->unk_20 = nl_be32(s + 0x20);
+        p->anim_record = nl_be32(s + 0x20);
         r->nptr += 2;
     }
 
@@ -389,7 +389,7 @@ static size_t objs_serialize(const NlRes *r, u8 *out, size_t cap, int final)
         memcpy(s, m->name, 12);
         nl_put32(s + 0x0C, m->fmt);
         nl_putf32(s + 0x10, m->radius);
-        nl_put16(s + 0x14, m->unk_14);
+        nl_put16(s + 0x14, m->spare);
         nl_put16(s + 0x16, (u16)m->nlevels);
         for (int k = 0; k < 4; k++) {
             const NlModelLevel *lv = &m->level[k];
@@ -412,7 +412,7 @@ static size_t objs_serialize(const NlRes *r, u8 *out, size_t cap, int final)
         nl_put16(s + 0x16, (u16)t->palette);
         nl_put32(s + 0x18, nl_n64_of(r, t->image));
         nl_put32(s + 0x1C, t->flags);
-        nl_put32(s + 0x20, t->unk_20);
+        nl_put32(s + 0x20, t->spare);
     }
     for (int i = 0; i < o->npalettes; i++) {
         const NlPalette *p = &o->palettes[i];
@@ -420,7 +420,7 @@ static size_t objs_serialize(const NlRes *r, u8 *out, size_t cap, int final)
         memcpy(s, p->name, 16);
         s[0x10] = p->first;
         s[0x11] = p->last;
-        nl_put16(s + 0x12, p->unk_12);
+        nl_put16(s + 0x12, p->spare);
         nl_put32(s + 0x14, nl_n64_of(r, p->colors));
     }
     for (int i = 0; i < o->nkeys; i++) {
@@ -447,7 +447,7 @@ static size_t objs_serialize(const NlRes *r, u8 *out, size_t cap, int final)
         nl_put16(s + 0x16, (u16)p->sound);
         nl_put32(s + 0x18, nl_n64_of(r, p->link));
         nl_put32(s + 0x1C, nl_n64_of(r, p->keys));
-        nl_put32(s + 0x20, p->unk_20);
+        nl_put32(s + 0x20, p->anim_record);
     }
     return r->size;
 }
