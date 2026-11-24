@@ -299,3 +299,5 @@ game/hud/hud_coin_icons_draw.c	dc-answer: 0x80092E2C, 0x8008E26C   (res_record_f
 game/hud/hud_coin_icons_draw.c	dc-answer: 0x800B78F0   (player_coin_count reads the player profile chain, which a perturbed variant does not hold; it has its own diffcheck: its recorded result is used, it is not run)
 game/battle/battle_scorch_place.c	dc-include: "dc_tex_banks.h"
 game/battle/battle_scorch_place.c	dc-pre: dc_texture_banks_prepare();   (the texture banks name loader arrays the state import leaves as tokens: decoded from the case words, dc_tex_banks.h)
+game/frontend/screen_point_lists_scroll.c	dc-include: "dc_tex_banks.h"
+game/frontend/screen_point_lists_scroll.c	dc-pre: if (point_scroll_dims.dims != NULL && point_scroll_dims.dims != NAT_PTR_NONE) point_scroll_dims.dims = (ScreenDims *)dc_texture_entry_decode(nat_map_n64(point_scroll_dims.dims));   (the size record is the texture directory entry the frame quads found: a host entry decoded from the case words, dc_tex_banks.h)
