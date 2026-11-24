@@ -7,6 +7,7 @@
 
 typedef struct ViModeState {
     OSViMode custom[2];     /* the buffers a viewport mode is built in */
+    OSViMode foreign;       /* stands for a mode in force that is neither buffer (never built into) */
     OSViMode *current;      /* the mode in force (NULL before the video is set up) */
 } ViModeState;
 extern ViModeState nat_vi;

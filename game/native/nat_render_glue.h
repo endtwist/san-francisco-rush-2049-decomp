@@ -364,6 +364,7 @@ static inline void nat_scene_open(NatScene *s)
         if ((block != 0 && block == nat_frame_base[i]) || (cursor - nat_frame_base[i] < (u32)sizeof(FrameDl))
             || (gfx_frame.mtx_cursor - nat_frame_base[i] < (u32)sizeof(FrameDl)))
             s->frame = i;
+    nat_scene_fix(s, (void **)&gfx_state.last_texture, gfx_state.last_texture != NULL ? nat_map_n64(gfx_state.last_texture) : 0);   /* the texture the walk loaded last can be a record of the scene */
     if (s->frame >= 0) {
         FrameDl *f = &frame_dl[s->frame];
         u32 w;
