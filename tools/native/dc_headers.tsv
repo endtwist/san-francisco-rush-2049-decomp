@@ -149,3 +149,4 @@ game/runtime/shims/gen/guOrtho.c	dc-inline: 0x80009394, 0x800091E0   (nat_guOrth
 game/runtime/shims/gen/guPerspective.c	dc-inline: 0x80009394, 0x800091E0, 0x80008730, 0x800088F0   (nat_guPerspective calls guMtxIdentF, guMtxF2L, nat_sinf and nat_cosf natively)
 game/runtime/shims/gen/guPerspective.c	dc-const: 8002D7F0=3F91DF46,8002D7F4=A2529D39   (gOrthoScale, the double pi / 180)
 game/runtime/shims/gen/update_viewport.c	dc-inline: 0x800071D0, 0x80007C68, 0x80007CA0   (osSetIntMask pair, 80-byte memcpy and osWritebackDCache of the mode build are gone from the native code)
+game/runtime/shims/gen/vsprintf.c	dc-inline: 0x80007C68, 0x80007C40   (memcpy and strlen: the formatting copies and measures directly; the targeted seeds of vsprintf list no call of them)

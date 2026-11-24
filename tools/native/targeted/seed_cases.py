@@ -34,7 +34,8 @@ sys.path.insert(0, os.path.dirname(HERE))
 import dcc_lib as D  # noqa: E402
 
 KIND_F = 102          # 'f'
-RETK = {'v': 0x6776, 'i': 0x6769, 'f': 0x6766}      # origin 'g' (registry port) << 8 | return kind
+KIND_D = 100          # 'd'
+RETK = {'v': 0x6776, 'i': 0x6769, 'f': 0x6766, 'd': 0x6764}      # origin 'g' (registry port) << 8 | return kind
 
 
 def load_spec(path):
@@ -61,7 +62,10 @@ def make_seed(tpl, sd, seq):
     for a in sd.get('args', []):
         if isinstance(a, tuple):
             k, v = a
-            args.append((KIND_F if k == 'f' else D.KIND_I, v & 0xFFFFFFFF))
+            if k == 'd':          # a double: the IEEE bits (64)
+                args.append((KIND_D, v & 0xFFFFFFFFFFFFFFFF))
+            else:
+                args.append((KIND_F if k == 'f' else D.KIND_I, v & 0xFFFFFFFF))
         else:
             args.append((D.KIND_I, a & 0xFFFFFFFF))
     words = {phys(a): (v & 0xFFFFFFFF, v & 0xFFFFFFFF) for a, v in sd.get('words', {}).items()}
