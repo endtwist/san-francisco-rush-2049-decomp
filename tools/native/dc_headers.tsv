@@ -197,7 +197,7 @@ game/physics/car_reckon_snapshot.c	dc-direct: 0x8008D6B0=math/mat3_copy.c   (mat
 game/race/branch.c	dc-objects: road_graph.branches, route_pts   (the road table and the route points are read through typed pointers the import leaves as tokens)
 game/cars/car_place_on_path.c	dc-objects: road_graph.branches, route_pts   (the road table and the route points are read through typed pointers the import leaves as tokens)
 game/audio/road_data_load_and_ai_reset.c	dc-answer: 0x800BAAA0   (road_data_load reads the track resource files; its recorded words are applied and it is not run)
-game/cars/car_slots_shuffle_load.c	dc-answer: 0x80097798, 0x800BAF98, 0x800BB02C   (res_request loads the model archives into the heap, heap_free_bytes reads the heap and car_model_slot_init sizes its slot from it: their recorded words and results are used, they are not run)
+game/cars/car_slots_shuffle_load.c	dc-answer: 0x80097798, 0x800BAF98, 0x800BB02C, 0x8039156C   (res_request loads the model archives into the heap, heap_free_bytes reads the heap, car_model_slot_init sizes its slot from it and fe_car_slots_reset rewrites the slot and sound records: the reference of a perturbed variant answers all four from the recording, so the replay answers them too: their recorded words and results are applied, they are not run; each has its own diffcheck)
 game/frontend/text_glyphs_emit.c	dc-include: "dc_tex_banks.h"
 game/frontend/text_glyphs_emit.c	dc-include: "native/nat_font.h"
 game/frontend/text_glyphs_emit.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)

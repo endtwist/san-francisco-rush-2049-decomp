@@ -823,7 +823,8 @@ int main(int argc, char **argv)
             close(fds[0]); dup2(fds[1], 3); signal(SIGALRM, on_alarm); alarm((unsigned)secs);
             int bad = run_case(c);
             alarm(0);
-            if (bad) (void)!write(3, why, strlen(why));
+            if (bad && getenv("DC_NOFORK")) fprintf(stderr, "NOFORK FAIL %s\n", why);       /* no parent reads the pipe in this mode */
+            else if (bad) (void)!write(3, why, strlen(why));
             if (getenv("DC_PROFILE")) exit(bad);      /* coverage runs (diffcheck --mutate) need the profile written */
             _exit(bad);
         }
