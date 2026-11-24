@@ -15,7 +15,6 @@
  *
  * ROM: 0x800A377C (3200 bytes)
  */
-#include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_locks.h"
 #include "native/nat_list.h"

@@ -7,7 +7,6 @@
  *
  * ROM: 0x800B4DA4 (196 bytes)
  */
-#include "native/types.h"
 #include "save/profile_options.h"
 s32 pp_profile_option_get(ProfileRef *owner, u8 selector);
 void pp_update_viewport(s32 x, s32 y);

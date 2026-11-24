@@ -20,7 +20,6 @@
  * dc-inline: 0x800B466C
  * ROM: 0x800C7818 (1704 bytes)
  */
-#include "native/types.h"
 #include "native/nat_str.h"
 #include "save/profile_options.h"
 void pak_note_delete(PakNoteHandle *node);

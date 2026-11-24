@@ -38,7 +38,6 @@
  */
 #include <stddef.h>
 #include "boot/boot_vi.h"
-#include "native/nat_args.h"
 #include "native/nat_bounds.h"
 #include "native/nat_hw.h"
 

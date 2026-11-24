@@ -10,7 +10,6 @@
  * ROM: 0x800A2990 (852 bytes)
  */
 #include "save/pak_note_cb.h"
-#include "native/nat_host.h"
 #include "native/nat_bounds.h"
 #include "native/nat_locks.h"
 #include "native/nat_buf.h"
