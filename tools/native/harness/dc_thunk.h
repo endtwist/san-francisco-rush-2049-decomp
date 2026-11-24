@@ -289,6 +289,18 @@ static void dc_obj_member(void *member, s32 sid)
     *m = nat_obj_at(sid, n64);
 }
 
+/* A pointer member that the state import left as a token although it names an element of a global array of records of type sid (a pool header's list heads: the
+ * element's first bytes are the list links, no member boundary of nat_map_host): the member names the element, as the game's own address lookups do. Anything else
+ * stays as it is. */
+static void dc_root_member(void *member, s32 sid)
+{
+    void **m = (void **)member;
+    void *e;
+    if (*m == NULL || *m == NAT_PTR_NONE || !nat_is_token(*m)) return;
+    e = dc_root_elem_(sid, nat_map_n64(*m));
+    if (e != NULL) *m = e;
+}
+
 /* the same for a pointer member (at byte offset `off` of the native record) of the record that `rec` points to; a null or none `rec` is left alone */
 static void dc_obj_member_in(void *rec, size_t off, s32 sid)
 {

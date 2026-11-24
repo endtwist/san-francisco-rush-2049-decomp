@@ -251,3 +251,5 @@ game/physics/car_physics_pipeline.c	dc-answer: 0x800CF06C, 0x800E23A4   (road an
 game/objects/UpdateActiveObjects.c	dc-objects: blit_pool.blit   (the blits of the pool are heap records the state import leaves as tokens)
 game/physics/sym.c	dc-answer: 0x800E2A64   (car_physics_pipeline: the contact forces it sums depend on the road polygon tables, which the state of the case holds only for the polygons the recorded call touched: its recorded words are applied and it is not run; the reference answers it from the recording, so the native side answers it too. It has its own diffcheck)
 game/physics/pa_input_smooth.c	dc-const: 801243E8=4118C9F4,801243EC=3F6CCCCD   (the rpm scale and the automatic torque factor, rodata words compiled in as K_RPM_* and K_TORQUE_AUTO)
+game/hud/car_effect_entities_update.c	dc-pre: dc_root_member(&entity_pool.active, NAT_SID_EffectEntity);   (the used list head of the entity pool names an element of effect_entities, which the state import leaves as a token)
+game/hud/car_effect_entities_update.c	dc-pre: dc_root_member(&entity_pool.free, NAT_SID_EffectEntity);   (the first free node, the same)
