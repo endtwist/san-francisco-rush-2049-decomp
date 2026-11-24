@@ -60,4 +60,15 @@ static inline void dc_blit_name_view(Blit *blit)
     n64 = nat_map_n64(blit->name);
     blit->name = (void *)nat_bytes_view(n64, 48);
 }
+
+/* the same for every blit of the pool: the names of the blits the case holds are ROM string addresses too, and the functions that update blits look their
+ * textures up by them */
+static inline void dc_blit_pool_names_view(void)
+{
+    unsigned i;
+
+    for (i = 0; i < sizeof blits / sizeof blits[0]; i++)
+        if (blits[i].name != NULL && blits[i].name != NAT_PTR_NONE && nat_is_token(blits[i].name))
+            blits[i].name = (u8 *)nat_bytes_view(nat_map_n64(blits[i].name), 48);
+}
 #endif

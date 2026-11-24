@@ -182,3 +182,6 @@ game/hud/InitBlit.c	dc-pre: dc_blit_name_view((Blit *)dc_arg_struct(NAT_SID_Blit
 game/hud/InitBlit.c	dc-pre: dc_texture_banks_prepare();   (the texture banks name loader arrays the state import leaves as tokens: decoded from the case words, dc_tex_banks.h)
 game/audio/car_part_texture_set.c	dc-include: "dc_tex_banks.h"
 game/audio/car_part_texture_set.c	dc-pre: dc_texture_banks_prepare();   (the texture banks name loader arrays the state import leaves as tokens: decoded from the case words, dc_tex_banks.h)
+game/audio/audio_options_input.c	dc-include: "dc_tex_banks.h"
+game/audio/audio_options_input.c	dc-pre: dc_texture_banks_prepare();   (the texture banks name loader arrays the state import leaves as tokens: decoded from the case words, dc_tex_banks.h)
+game/audio/audio_options_input.c	dc-pre: dc_blit_pool_names_view();   (the names of the blits are ROM strings: read as bytes)
