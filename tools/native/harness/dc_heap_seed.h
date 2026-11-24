@@ -5,8 +5,8 @@
  * res_load and res_slot_fixup ask the heap how long the block of the resource is (the loaders fill and forget exactly that block); the original wrote and
  * relocated the data without knowing it, so a recorded case holds no size word of that block (often no block at all). The size is the one fact
  * the native code needs and the recording cannot give: dc_heap_block_seed makes the heap of the model know the block of `payload` with at least `size`
- * bytes. The words it adds go through dc_seed_word (dc_main.c): into the native state and the image the stray check compares with, and out of the exit
- * comparison. A recorded heap that already has the block with a size >= `size` is not touched.
+ * bytes. The words it adds go through dc_seed_word (dc_main.c): into the native state and the image the stray check compares with; a word the recording holds
+ * is left as recorded, and nothing is left out of any comparison. A recorded heap that already has the block with a size >= `size` is not touched.
  */
 #ifndef DC_HEAP_SEED_H
 #define DC_HEAP_SEED_H
@@ -18,7 +18,7 @@
 #include "core.h"
 #include <stdlib.h>
 
-void dc_seed_word(u32 n64, u32 v);      /* dc_main.c */
+int dc_seed_word(u32 n64, u32 v);       /* dc_main.c */
 
 /* the resources folder the loaders read ($RUSH_RESOURCES), opened once: the native fill reads the extracted files where the original read the cartridge */
 static void dc_resources_open(void)
