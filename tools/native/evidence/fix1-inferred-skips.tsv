@@ -1,0 +1,4 @@
+function	hash	reason
+voice_is_playing	23adbcdede200029	perturbed word 0x80142730 (the sound lock queue count): the native lock is a host primitive that keeps no queue words, the reference wrote the perturbed count back
+voice_is_playing	f6ce7f460fe9ab49	perturbed word 0x80142730 (the sound lock queue count): the native lock is a host primitive that keeps no queue words
+voice_is_playing	27bde81ee801f12e	perturbed word 0x80142730 (the sound lock queue count): the native lock is a host primitive that keeps no queue words

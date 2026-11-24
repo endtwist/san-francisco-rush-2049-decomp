@@ -175,3 +175,4 @@ game/memory/res_ensure_active.c	dc-direct: 0x80097694=memory/res_slot_find.c   (
 game/cars/car_respawn_start.c	dc-direct: 0x800C3578=modes/stunt_abort.c, 0x800C4F68=cars/car_place_on_path.c   (U12 seeds: the two callees run for real in both builds; the battle overlay reset is declared by the seed)
 game/physics/ForceApart.c	dc-direct: 0x800A61B0=math/mat3_mul_vec3.c   (U12 seeds: the matrix product runs for real in both builds)
 game/objects/profile_mode_set.c	dc-objects: ghost_profile_refs.slot   (the profile slot record and the chain behind it are heap objects the state import leaves as tokens)
+game/audio/voice_is_playing.c	dc-with: audio/voice_playing_check.c   (the original called voice_playing_check directly: its recorded take, voice_is_active and give calls are the ones the compiled-in copy makes)

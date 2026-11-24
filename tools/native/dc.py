@@ -1109,6 +1109,18 @@ def retarget(a, tree, t):
     return t
 
 
+def with_sources(tree, src):
+    """`dc-with: dir/file.c, ...` in the directives of a source: files compiled into the same unit set as the function under test, so that the
+    registry calls they make are traced like its own (a callee the original called directly, whose registry calls the recording lists as the
+    caller's: voice_playing_check under voice_is_playing)"""
+    out = []
+    for m in re.finditer(r'dc-with:\s*((?:[\w/.]+\.c\s*,?\s*)+)', header_directives(src) if src else ''):
+        for x in re.findall(r'[\w/.]+\.c', m.group(1)):
+            if os.path.join(tree, x) not in out:
+                out.append(os.path.join(tree, x))
+    return out
+
+
 def check_one(a, tree, t):
     try:
         t = retarget(a, tree, t)
@@ -1116,6 +1128,8 @@ def check_one(a, tree, t):
         return dict(fn=t.name, addr=t.addr, status='NOSRC', msg=str(e))
     files = case_files(a.cases, t.addr, not a.recorded_only)
     srcs = [os.path.abspath(s) if os.path.isabs(s) else os.path.join(tree, s) for s in a.src] or ([t.src] if t.src else [])
+    if not a.src:
+        srcs += [w for w in with_sources(tree, t.src) if w not in srcs]
     b = Build(a, tree, [t])
     if not files:
         return dict(fn=t.name, addr=t.addr, status='NOCASES', msg='no recorded calls in %s (tools/native/record_calls.py)' % a.cases)
@@ -1239,6 +1253,8 @@ def mutate(a, tree, idx, t):
         return None
     own = own_srcs(tree, t.addr)      # the file of a converted port's registry entry, when the ROM-header search names another file too
     srcs = [os.path.abspath(s) if os.path.isabs(s) else os.path.join(tree, s) for s in a.src] or ([own[0]] if own else [t.src])
+    if not a.src:
+        srcs += [w for w in with_sources(tree, srcs[0]) if w not in srcs]
     src_path = srcs[0]
     b = Build(a, tree, [t])
     try:
