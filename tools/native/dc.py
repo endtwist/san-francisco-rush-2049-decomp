@@ -1079,7 +1079,7 @@ def run_exe(exe, addr, files, a, extra=()):
     extra = list(extra) + hflags(addr)
     cmd = [exe, '--fn', '0x%08X' % addr, '-t', str(a.t)] + (['-v'] if a.v else []) + (['-x'] if a.x else []) + (['--skip', a.skip] if a.skip else []) + list(extra) + files
     try:
-        r = subprocess.run(cmd, capture_output=True, text=True, timeout=max(600, a.t * 200))
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=int(os.environ.get('DC_RUN_TIMEOUT', max(600, a.t * 200))))
     except subprocess.TimeoutExpired:
         return 124, 'harness timed out'
     return r.returncode, r.stdout + r.stderr
