@@ -1,36 +1,22 @@
 /*
- * hand_adapters — argument adapters for hand-written ports that run on the RDRAM mirror.
+ * hand_adapters — the hand-port table that pp_call looks in before the registry, the race hooks, and the discovered adapter lists.
  *
- * Where a function has a hand-written port, that port stays the primary implementation. These
- * adapters give the dispatcher (after pp_hand_install()) and the oracle's cross-check a uniform
- * entry point: arguments arrive as N64 values (pointers are N64 addresses into gc_rdram) and
- * results go back as N64 values. The hand ports call other subsystems through hook tables
- * (race_hooks) that default to a loud GC_STUB; pp_hand_install_hooks() points them at
- * the ported C functions directly (sfx_play, hud_message, format_time, music_get, music_set); the others stay loud
- * stubs. Covered: the game/race hand ports (13 of its 14 ROM functions; 0x800D1CE0 has no
- * generated twin) and the race/battle sim step 0x800E6AF8. To add one: write
- * PPRet hand_NAME(const PPArg *a), add a PPPortInfo with the same address, signature and return
- * as the generated pp_info_<name> and origin 'h', list it in pp_hand_registry[], and add the .c
- * file to HAND_SRCS in the Makefile.
+ * pp_hand_install() fills the table from the built-in entry (vec3_length, whose race_vec_mag port the rom_calls.h wrapper reaches
+ * by ROM address) and from the lists the subsystems register (hand_discovered.c). It also points the race hooks (race_hooks) at the
+ * ported C functions directly (sfx_play, hud_message, format_time, music_get, music_set); the other hooks stay loud stubs.
  *
  * ROM: none (C helper)
  */
 #include <stdio.h>
 #include "native/types.h"
+#include "native/nat.h"
 #include "race/race.h"
-void race_passed_checkpoint(Car *car, f32 t);
-void pp_race_record_init(Car *car, CarData *rec);
 u32 pp_snd_play(u32 index, u32 other, u32 value, u8 mode);                       /* memory/snd_play.c */
 u32 pp_event_post(s32 type, f32 delay, s32 func, s32 data, s32 _a_nargs, ...);  /* memory/event_post.c */
 s32 pp_time_to_digits(f32 value, u8 *out, u8 format);                            /* hud/time_to_digits.c */
-/* racebattle hand ports without a generated twin: compiled into this
- * translation unit because ported/Makefile's HAND_SRCS lists only race.c
- * (ported/ outside hand/ is not ours); libgamecore.a builds them as their
- * own objects for production. */
-#include "../race/sim_step.c"
 #include "boot/boot_vi.h"
 
-/* ---- hook forwarders (race_hooks -> pp_call) ---------------------------- */
+/* ---- race hook forwarders ------------------------------------------------- */
 static void fwd_sfx_play(s32 id, s32 slot, s32 a2, s32 a3)
 {
     (void)pp_snd_play((u32)id, (u32)slot, (u32)a2, (u8)a3);
@@ -53,68 +39,32 @@ void pp_hand_install_hooks(void)
     race_hooks.format_time = fwd_format_time;
     race_hooks.music_get = fwd_music_get;
     race_hooks.music_set = fwd_music_set;
-    /* distance_update: NULL = the hand race_distance_update(); branch_remap:
-     * not decompiled anywhere -> stays a loud stub (diverges if reached). */
+    /* distance_update: NULL = the hand race_distance_update(); branch_remap: not decompiled anywhere, stays a loud stub */
 }
 
-/* ---- helpers -------------------------------------------------------------- */
-static void ld_vec3(u32 a, f32 v[3]) { v[0] = pp_ld_f32(a); v[1] = pp_ld_f32(a + 4); v[2] = pp_ld_f32(a + 8); }
-static void st_vec3(u32 a, const f32 v[3]) { pp_st_f32(a, v[0]); pp_st_f32(a + 4, v[1]); pp_st_f32(a + 8, v[2]); }
 static int g_hooks_done;
-#define HOOKS() do { if (!g_hooks_done) { g_hooks_done = 1; pp_hand_install_hooks(); } } while (0)
-#define RET0 PPRet r; memset(&r, 0, sizeof r)
 
-/* ---- race (game/race/race.c) -------------------------------- */
-static PPRet hand_race_check_checkpoints(const PPArg *a) { RET0; (void)a; HOOKS(); race_check_checkpoints(); return r; }
-static PPRet hand_race_passed_checkpoint(const PPArg *a) { RET0; HOOKS(); race_passed_checkpoint((Car *)nat_ptr(a[0].v.i), a[1].v.f); return r; }
-static PPRet hand_race_rank_update(const PPArg *a) { RET0; (void)a; HOOKS(); race_rank_update(); return r; }
-static PPRet hand_race_lap_time_record(const PPArg *a) { RET0; HOOKS(); race_lap_time_record((s32)a[0].v.i, a[1].v.f); return r; }
-static PPRet hand_race_split_time(const PPArg *a) { RET0; HOOKS(); race_split_time((s32)a[0].v.i, a[1].v.f); return r; }
-static PPRet hand_race_distance_update(const PPArg *a) { RET0; (void)a; HOOKS(); race_distance_update(); return r; }
-static PPRet hand_race_road_length(const PPArg *a) { RET0; HOOKS(); r.f = race_road_length((s32)a[0].v.i, (s32)a[1].v.i); return r; }
-static PPRet hand_race_vec_normalize(const PPArg *a)
+/* ---- vec3_length (0x8008B3C8): the race lane's race_vec_mag ---------------- */
+static PPRet hand_race_vec_mag(const PPArg *a)
 {
-    RET0; HOOKS();
+    PPRet r;
     f32 v[3];
-    ld_vec3(a[0].v.i, v);
-    r.f = race_vec_normalize(v);
-    st_vec3(a[0].v.i, v);
+
+    memset(&r, 0, sizeof r);
+    if (!g_hooks_done) {
+        g_hooks_done = 1;
+        pp_hand_install_hooks();
+    }
+    v[0] = pp_ld_f32(a[0].v.i);
+    v[1] = pp_ld_f32(a[0].v.i + 4);
+    v[2] = pp_ld_f32(a[0].v.i + 8);
+    r.f = race_vec_mag(v);
     return r;
 }
-static PPRet hand_race_record_init(const PPArg *a) { RET0; HOOKS(); pp_race_record_init((Car *)nat_ptr(a[0].v.i), (CarData *)nat_ptr(a[1].v.i)); return r; }
-static PPRet hand_race_vec_mag(const PPArg *a) { RET0; HOOKS(); f32 v[3]; ld_vec3(a[0].v.i, v); r.f = race_vec_mag(v); return r; }
-/* whole sim step (validated by race/test/oracle_hand.c) */
-static PPRet hand_race_sim_step(const PPArg *a) { RET0; (void)a; race_sim_step(); return r; }
 
-#define H(nm, ad, sg, rt, fn) static const PPPortInfo hi_##fn = { nm, ad, sg, rt, 32, fn, 'h' };
-H("race_check_checkpoints", 0x800F8EC8u, "", 'v', hand_race_check_checkpoints)
-H("race_passed_checkpoint", 0x800D24C8u, "if", 'v', hand_race_passed_checkpoint)
-H("race_rank_update", 0x800D1AB0u, "", 'v', hand_race_rank_update)   /* not registered: see pp_hand_builtin */
-static const PPPortInfo *const pp_hand_demoted[] __attribute__((unused)) = { &hi_hand_race_rank_update, 0 };
-H("race_lap_time_record", 0x800D2054u, "if", 'v', hand_race_lap_time_record)
-H("race_split_time", 0x800D2458u, "if", 'v', hand_race_split_time)
-H("race_distance_update", 0x800ECC18u, "", 'v', hand_race_distance_update)
-H("race_road_length", 0x800BA00Cu, "ii", 'f', hand_race_road_length)
-/* race_car_tracked, race_car_snapshot: native, registry entries in race/race_car_tracked.c, race/race_car_snapshot.c */
-extern const PPPortInfo pp_info_race_car_tracked, pp_info_race_car_snapshot, pp_info_race_road_next;
-H("vec3_normalize_safe", 0x80098A54u, "i", 'f', hand_race_vec_normalize)
-H("race_record_init", 0x800EC270u, "ii", 'v', hand_race_record_init)
-H("vec3_length", 0x8008B3C8u, "i", 'f', hand_race_vec_mag)
-H("race_sim_step", 0x800E6AF8u, "", 'v', hand_race_sim_step)
+static const PPPortInfo hi_hand_race_vec_mag = { "vec3_length", 0x8008B3C8u, "i", 'f', 32, hand_race_vec_mag, 'h' };
 
-static const PPPortInfo *const pp_hand_builtin[] = {
-    /* race_rank_update (0x800D1AB0) DEMOTED by the merge: the
-     * generated race_rank_update (ROM arrays pinned at their stack offsets) agrees
-     * with the ROM on all 92 oracle lines; the hand port diverged on 20 (the
-     * STACKOOB perturbations: n > 8 overruns its host arrays list[8]/dist[8],
-     * which crashed the -x cross-check once callees ran at the ROM's sp).
-     * Hand ports win only where they agree on the oracle. */
-    &hi_hand_race_check_checkpoints, &hi_hand_race_passed_checkpoint,
-    &hi_hand_race_lap_time_record, &hi_hand_race_split_time, &hi_hand_race_distance_update,
-    &hi_hand_race_road_length, &pp_info_race_road_next, &pp_info_race_car_tracked,
-    &hi_hand_race_vec_normalize, &pp_info_race_car_snapshot, &hi_hand_race_record_init,
-    &hi_hand_race_vec_mag, &hi_hand_race_sim_step,
-    0 };
+static const PPPortInfo *const pp_hand_builtin[] = { &hi_hand_race_vec_mag, 0 };
 
 /* ---- the dispatch table: built-ins + every discovered lane ------------------ */
 #define PP_HAND_MAX 1024

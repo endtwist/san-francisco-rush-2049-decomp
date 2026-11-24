@@ -91,7 +91,7 @@ HAND_ADAPTERS := $(GC)/audio/audio_adapters.c $(GC)/battle/battle_adapters.c \
                  $(GC)/render/render_adapters.c $(GC)/race/snapfree_adapters.c
 HAND_KEYS     := $(patsubst %_adapters.c,%,$(notdir $(HAND_ADAPTERS)))
 HAND_DISC     := $(ROOT)/hand_discovered.c
-HAND_SRCS := $(GC)/race/race.c
+HAND_SRCS := $(GC)/race/race.c $(GC)/race/sim_step.c
 include $(GC)/crash/crash.mk $(GC)/frontend/fe10_adapters.mk $(GC)/race/load10_adapters.mk \
         $(GC)/physics/physai_adapters.mk $(GC)/frontend/playthru_adapters.mk $(GC)/race/race_adapters.mk \
         $(GC)/race/raceframe_adapters.mk $(GC)/render/render_adapters.mk $(GC)/race/snapfree_adapters.mk
