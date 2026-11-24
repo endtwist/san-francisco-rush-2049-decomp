@@ -1,0 +1,120 @@
+hw_task_submit|PASS  hw_task_submit                     0x80011910  1 cases, 22 duplicate recordings skipped
+highest_set_bit|PASS  highest_set_bit                    0x800C8738  9 cases, 21 duplicate recordings skipped
+unl_cheat_code_step|PASS  unl_cheat_code_step                0x8038F648  7 cases, 134 duplicate recordings skipped
+dataInsertMacro|FAIL  dataInsertMacro                    0x8001671C  60 of 78 cases
+hwKeyOff|FAIL  hwKeyOff                           0x80014B3C  10 of 89 cases
+hw_voice_quick_release|FAIL  hw_voice_quick_release             0x8001489C  15 of 192 cases
+inpSetMidiCtrl|FAIL  inpSetMidiCtrl                     0x80020610  57 of 647 cases
+seqVolume|NOCASES seqVolume                        0x80019194  no recorded calls in /tmp/native-test-dc-2/cases (tools/native/record_calls.py)
+sndGetPitch|PASS  sndGetPitch                        0x8001E50C  147 cases, 323 duplicate recordings skipped
+snd_group_insert_fx|FAIL  snd_group_insert_fx                0x80015318  6 of 6 cases
+snd_pool_find|FAIL  snd_pool_find                      0x80014E1C  27 of 43 cases
+synthKillAllVoices|NOCASES synthKillAllVoices               0x8001FAE4  no recorded calls in /tmp/native-test-dc-2/cases (tools/native/record_calls.py)
+synth_mcmd_add_age_count|PASS  synth_mcmd_add_age_count           0x800223D0  563 cases, 88 duplicate recordings skipped
+synth_mcmd_key_off|PASS  synth_mcmd_key_off                 0x80022A78  255 cases, 40 duplicate recordings skipped
+synth_mcmd_wait_ms|FAIL  synth_mcmd_wait_ms                 0x80021B9C  220 of 306 cases
+vid_list_find|NOCASES vid_list_find                    0x8001EAA0  no recorded calls in /tmp/native-test-dc-2/cases (tools/native/record_calls.py)
+voiceSetPriority|FAIL  voiceSetPriority                   0x8001EF8C  21 of 469 cases
+validate_and_call|FAIL  validate_and_call                  0x80095120  7 of 61 cases
+car_visuals_hide|FAIL  car_visuals_hide                   0x800B1F30  harness error
+prim_alloc|FAIL  prim_alloc                         0x800A78BC  89 of 89 cases
+scene_node_find_prev|FAIL  scene_node_find_prev               0x8008FFD0  1 of 769 cases
+scene_node_world_pos|FAIL  scene_node_world_pos               0x800ABBD0  15 of 41 cases
+car_effect_pools_init|FAIL  car_effect_pools_init              0x800AF51C  4 of 15 cases
+carsetup|FAIL  carsetup                           0x800D0BA0  81 of 102 cases
+split_views_setup_2p_narrow|PASS  split_views_setup_2p_narrow        0x800A6BE4  12 cases, 268 duplicate recordings skipped
+tex_tlut_load|NOCASES tex_tlut_load                    0x80099B30  no recorded calls in /tmp/native-test-dc-2/cases (tools/native/record_calls.py)
+dl_image_addrs_rebase|FAIL  dl_image_addrs_rebase              0x80096A00  135 of 143 cases
+text_style_reset|FAIL  text_style_reset                   0x800EDCE8  120 of 155 cases
+options_defaults_init|NOCASES options_defaults_init            0x800DE45C  no recorded calls in /tmp/native-test-dc-2/cases (tools/native/record_calls.py)
+text_strcpy|PASS  text_strcpy                        0x800BE6A4  338 cases, 111 duplicate recordings skipped
+ghost_ref_replace|NOCASES ghost_ref_replace                0x800949D4  no recorded calls in /tmp/native-test-dc-2/cases (tools/native/record_calls.py)
+pak_note_link|FAIL  pak_note_link                      0x800A2D0C  6 of 7 cases
+blit_slot_callback_flag_set|FAIL  blit_slot_callback_flag_set        0x80094D20  6 of 248 cases
+frame_callbacks_run|FAIL  frame_callbacks_run                0x800C9528  harness error
+interpolate|PASS  interpolate                        0x800CFDEC  411 cases, 11 duplicate recordings skipped
+mat3_scale_rows|PASS  mat3_scale_rows                    0x800FD754  10 cases, 139 duplicate recordings skipped
+rumble_thread_main|NOCASES rumble_thread_main               0x8008A77C  no recorded calls in /tmp/native-test-dc-2/cases (tools/native/record_calls.py)
+strncpy|PASS  strncpy                            0x80092DCC  331 cases, 164 duplicate recordings skipped
+vec2_normalize|PASS  vec2_normalize                     0x800BDD90  152 cases, 108 duplicate recordings skipped
+list_insert_before|FAIL  list_insert_before                 0x80091FBC  266 of 292 cases
+slot_deactivate|FAIL  slot_deactivate                    0x800AC840  1 of 12 cases
+memset|NOCASES memset                           0x80002790  no recorded calls in /tmp/native-test-dc-2/cases (tools/native/record_calls.py)
+xform_alloc|FAIL  xform_alloc                        0x800A7D6C  1 of 24 cases
+trk_edge_near|FAIL  trk_edge_near                      0x800AD4C8  2 of 320 cases
+heap_alloc_top|PASS  heap_alloc_top                     0x800CC3C0  18 cases, 142 duplicate recordings skipped
+synth_input_eval|FAIL  synth_input_eval                   0x80021150  21 of 116 cases
+synth_mcmd_pitch_wheel_range|NOCASES synth_mcmd_pitch_wheel_range     0x800225DC  no recorded calls in /tmp/native-test-dc-2/cases (tools/native/record_calls.py)
+synth_mcmd_split_mod|NOCASES synth_mcmd_split_mod             0x80021D5C  no recorded calls in /tmp/native-test-dc-2/cases (tools/native/record_calls.py)
+mtx_rot_to_fixed|FAIL  mtx_rot_to_fixed                   0x8009E8B4  3 of 341 cases
+ui_box_move|FAIL  ui_box_move                        0x800B39BC  harness error
+NewMultiBlit|FAIL  NewMultiBlit                       0x800B37E8  10 of 25 cases
+record_top_flag_set|NOCASES record_top_flag_set              0x8008C874  no recorded calls in /tmp/native-test-dc-2/cases (tools/native/record_calls.py)
+car_sound_reset|PASS  car_sound_reset                    0x800D5828  14 cases, 27 duplicate recordings skipped
+voice_is_active|FAIL  voice_is_active                    0x800987E8  4 of 122 cases
+view_fog_set|PASS  view_fog_set                       0x800A7480  45 cases, 113 duplicate recordings skipped
+lang_init|FAIL  lang_init                          0x800A5158  9 of 16 cases
+results_screen_step|FAIL  results_screen_step                0x800F64D4  37 of 68 cases
+text_pulse_update|PASS  text_pulse_update                  0x800947F0  183 cases, 245 duplicate recordings skipped
+unl_tire_unlocked|PASS  unl_tire_unlocked                  0x800F75D0  14 cases, 64 duplicate recordings skipped
+hwFrq2Pitch|NOCASES hwFrq2Pitch                      0x80014D30  no recorded calls in /tmp/native-test-dc-2/cases (tools/native/record_calls.py)
+hw_delay_exit|NOCASES hw_delay_exit                    0x800110C4  no recorded calls in /tmp/native-test-dc-2/cases (tools/native/record_calls.py)
+hw_frame_callback_install|PASS  hw_frame_callback_install          0x800140F8  9 cases, 21 duplicate recordings skipped
+inpGetPanning|FAIL  inpGetPanning                      0x80021448  1 of 77 cases
+s3d_clamp_14bit|NOCASES s3d_clamp_14bit                  0x8001CCC0  no recorded calls in /tmp/native-test-dc-2/cases (tools/native/record_calls.py)
+sndMasterVolume|PASS  sndMasterVolume                    0x80020494  11 cases, 94 duplicate recordings skipped
+snd_fx_volume|PASS  snd_fx_volume                      0x8001FEA4  143 cases, 44 duplicate recordings skipped
+synth_mcmd_fade_in|FAIL  synth_mcmd_fade_in                 0x80023544  178 of 258 cases
+vid_next_id|NOCASES vid_next_id                      0x8001EAEC  no recorded calls in /tmp/native-test-dc-2/cases (tools/native/record_calls.py)
+upshift|PASS  upshift                            0x800E30F4  375 cases, 117 duplicate recordings skipped
+sndSeqStop|FAIL  sndSeqStop                         0x80018E2C  42 of 63 cases
+anim_state_update|FAIL  anim_state_update                  0x8008D93C  891 of 891 cases
+update_rear_camera|NOCASES update_rear_camera               0x800E92C8  no recorded calls in /tmp/native-test-dc-2/cases (tools/native/record_calls.py)
+phys_contact_apply|FAIL  phys_contact_apply                 0x800C36A0  359 of 359 cases
+car_explosion_particles_update|FAIL  car_explosion_particles_update     0x80090FEC  3 of 482 cases
+road_tables_init|PASS  road_tables_init                   0x800AB638  62 cases, 13 duplicate recordings skipped
+car_effect_entities_update|FAIL  car_effect_entities_update         0x800CADA4  98 of 286 cases
+track_prop_sound_init|NOCASES track_prop_sound_init            0x8010D85C  no recorded calls in /tmp/native-test-dc-2/cases (tools/native/record_calls.py)
+hud_laptime_popup_anim|FAIL  hud_laptime_popup_anim             0x801084D4  9 of 14 cases
+ghost_entry_images_release|NOCASES ghost_entry_images_release       0x800CBE8C  no recorded calls in /tmp/native-test-dc-2/cases (tools/native/record_calls.py)
+input_init|NOCASES input_init                       0x800E7038  no recorded calls in /tmp/native-test-dc-2/cases (tools/native/record_calls.py)
+heap_free_locked|FAIL  heap_free_locked                   0x800960D4  16 of 45 cases
+lookup_with_output|FAIL  lookup_with_output                 0x80096B5C  26 of 26 cases
+hw_ai_set_frequency|NOCASES hw_ai_set_frequency              0x80010D3C  no recorded calls in /tmp/native-test-dc-2/cases (tools/native/record_calls.py)
+seq_tempo_track_handle|NOCASES seq_tempo_track_handle           0x80018A30  no recorded calls in /tmp/native-test-dc-2/cases (tools/native/record_calls.py)
+snd_handle_lookup|PASS  snd_handle_lookup                  0x80091BA8  338 cases, 193 duplicate recordings skipped
+audio_options_layout_measure|FAIL  audio_options_layout_measure       0x800D6E7C  2 of 2 cases
+pause_confirm_draw|FAIL  pause_confirm_draw                 0x8010B9C8  8 of 8 cases
+car_object_collide|FAIL  car_object_collide                 0x800FD9F8  3 of 3 cases
+music_start_selected|NOCASES music_start_selected             0x800D6160  no recorded calls in /tmp/native-test-dc-2/cases (tools/native/record_calls.py)
+target_overlap_low|NOCASES target_overlap_low               0x8010C588  no recorded calls in /tmp/native-test-dc-2/cases (tools/native/record_calls.py)
+road_box_scene_find|NOCASES road_box_scene_find              0x800AB53C  no recorded calls in /tmp/native-test-dc-2/cases (tools/native/record_calls.py)
+sound_cmd_thread|NOCASES sound_cmd_thread                 0x800992AC  no recorded calls in /tmp/native-test-dc-2/cases (tools/native/record_calls.py)
+init_steady_move_cam|FAIL  init_steady_move_cam               0x800FAD50  1 of 90 cases
+event_alloc|FAIL  event_alloc                        0x800D18D8  10 of 10 cases
+car_spark_update_tire0|FAIL  car_spark_update_tire0             0x8008BB8C  811 of 811 cases
+video_options_screen|FAIL  video_options_screen               0x800B8C14  15 of 15 cases
+pak_note_load|NOCASES pak_note_load                    0x800A2990  no recorded calls in /tmp/native-test-dc-2/cases (tools/native/record_calls.py)
+hw_codebook_fetch|FAIL  hw_codebook_fetch                  0x80012234  27 of 172 cases
+modf|NOCASES modf                             0x800028A0  no recorded calls in /tmp/native-test-dc-2/cases (tools/native/record_calls.py)
+s3d_emitter_calc|NOCASES s3d_emitter_calc                 0x8001C860  no recorded calls in /tmp/native-test-dc-2/cases (tools/native/record_calls.py)
+seq_track_events_handle|FAIL  seq_track_events_handle            0x80017D38  8 of 148 cases
+snd_start_cmd|NOCASES snd_start_cmd                    0x800D5C90  no recorded calls in /tmp/native-test-dc-2/cases (tools/native/record_calls.py)
+prompt_box_title_draw|NOCASES prompt_box_title_draw            0x800DC88C  no recorded calls in /tmp/native-test-dc-2/cases (tools/native/record_calls.py)
+pak_file_active_set|PASS  pak_file_active_set                0x800A3424  15 cases, 14 duplicate recordings skipped
+profile_options_sync|FAIL  profile_options_sync               0x800B4DA4  9 of 12 cases
+build_tree|NOCASES build_tree                       0x800A9390  no recorded calls in /tmp/native-test-dc-2/cases (tools/native/record_calls.py)
+scan_tree|NOCASES scan_tree                        0x800A9710  no recorded calls in /tmp/native-test-dc-2/cases (tools/native/record_calls.py)
+pak_note_block_checksum_update|PASS  pak_note_block_checksum_update     0x800CD748  8 cases, 0 duplicate recordings skipped
+deflate_mem|NOCASES deflate_mem                      0x800AAE68  no recorded calls in /tmp/native-test-dc-2/cases (tools/native/record_calls.py)
+viewport_setup|FAIL  viewport_setup                     0x80001B44  1 of 1 cases
+car_models_quads_create|FAIL  car_models_quads_create            0x800B1B48  25 of 25 cases
+car_explosion_spawn|FAIL  car_explosion_spawn                0x80090308  18 of 22 cases
+postrace_screen_draw|FAIL  postrace_screen_draw               0x80105480  50 of 50 cases
+camera_scene_trigger_update|FAIL  camera_scene_trigger_update        0x8010C2E4  333 of 333 cases
+battle_apply_damage|NOCASES battle_apply_damage              0x8038D3A4  no recorded calls in /tmp/native-test-dc-2/cases (tools/native/record_calls.py)
+setFBCollisionForce|FAIL  setFBCollisionForce                0x800CE358  32 of 65 cases
+scene_node_model_draw|NOCASES scene_node_model_draw            0x8009C8F0  no recorded calls in /tmp/native-test-dc-2/cases (tools/native/record_calls.py)
+ghost_save_update|NOCASES ghost_save_update                0x800F1930  no recorded calls in /tmp/native-test-dc-2/cases (tools/native/record_calls.py)
+GetHighScoreName|FAIL  GetHighScoreName                   0x800F207C  12 of 26 cases
+player_cleanup_slots|FAIL  player_cleanup_slots               0x800C90E0  3 of 9 cases

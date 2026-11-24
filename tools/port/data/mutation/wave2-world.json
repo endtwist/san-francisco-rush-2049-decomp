@@ -1045,25 +1045,20 @@
   "via": "native-diffcheck"
  },
  "view_fog_set": {
-  "code_lines": 21,
+  "cases": 45,
+  "code_lines": 11,
   "equivalent": 0,
-  "executed_lines": 21,
-  "killed": 8,
+  "executed_lines": 11,
+  "killed": 1,
   "log": [
-   "' * ' -> ' + ' line 15: killed",
-   "' + ' -> ' - ' line 25: killed",
-   "' + ' -> ' - ' line 24: killed",
-   "' * ' -> ' + ' line 28: killed",
-   "' + ' -> ' - ' line 22: killed",
-   "' + ' -> ' - ' line 23: killed",
-   "' + ' -> ' - ' line 18: killed",
-   "' + ' -> ' - ' line 21: killed"
+   "' * ' -> ' + ' line 21: killed"
   ],
-  "mutants": 8,
-  "sites_executed": 16,
-  "sites_total": 16,
+  "mutants": 1,
+  "sites_executed": 1,
+  "sites_total": 1,
   "src": "game/camera/view_fog_set.c",
-  "src_sha": "50c96a94515a2aa2760b5f58b0b9d351e99fe6a3391d24032ef0df5e1f42ad5f"
+  "src_sha": "4f14d6fcf9a2476cd969d298d1d34fef0e3d4293d3f94add86960fffe93a0a61",
+  "via": "native-diffcheck"
  },
  "view_frame_quads_create": {
   "cases": 203,

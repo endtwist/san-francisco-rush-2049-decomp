@@ -828,23 +828,23 @@
   "via": "native-diffcheck"
  },
  "split_views_setup_2p_narrow": {
-  "cases": 32,
+  "cases": 12,
   "code_lines": 89,
   "equivalent": 0,
   "executed_lines": 11,
   "killed": 4,
   "log": [
-   "' == ' -> ' != ' line 53: killed",
-   "' > ' -> ' >= ' line 39: SURVIVED",
-   "' == ' -> ' != ' line 77: killed",
-   "' == ' -> ' != ' line 41: killed",
-   "' == ' -> ' != ' line 77: killed"
+   "' > ' -> ' >= ' line 26: SURVIVED",
+   "' == ' -> ' != ' line 28: killed",
+   "' == ' -> ' != ' line 64: killed",
+   "' == ' -> ' != ' line 40: killed",
+   "' == ' -> ' != ' line 64: killed"
   ],
   "mutants": 5,
   "sites_executed": 5,
   "sites_total": 58,
   "src": "game/physics/split_views_setup_2p_narrow.c",
-  "src_sha": "4a87a7cc013926321cd22510fdc4fa9fa0ea3b7477213b74c972efc62fa582b7",
+  "src_sha": "03426ea31e271e1891e3ea85c64241042b3d5cd9dcc0177706bc70479bc9bd38",
   "via": "native-diffcheck"
  },
  "text_cmd_queue_replay": {
