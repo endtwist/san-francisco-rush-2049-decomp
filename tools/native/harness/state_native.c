@@ -15,19 +15,75 @@
 #include <string.h>
 #include "dc_iface.h"
 #include "native/nat.h"
+#include "native/nat_queues.h"
 
 const int dc_native_identity = 0;
+
+/* ---- the sound command queue ------------------------------------------------------------------------------------------------------------
+ * The queue the game posts its sound commands to (OSMesgQueue at 0x801427A8, 128 slots) is a host queue of the native code (NAT_Q_SND_CMD): the
+ * words of the image hold what the original left in it, the host queue what the native code posted. The state module carries one into the other:
+ * a call that touched the queue's words (message count 128) imports the waiting messages (valid count, index of the oldest, the slots in between,
+ * each the command at its address) and exports them back over the same words. */
+#define SNDQ_BASE 0x801427A8u
+#define SNDQ_VALID (SNDQ_BASE + 8)
+#define SNDQ_FIRST (SNDQ_BASE + 12)
+#define SNDQ_COUNT (SNDQ_BASE + 16)
+#define SNDQ_SLOTS (SNDQ_BASE + 20)
+
+static u32 img_word(const u8 *rdram, u32 n64)
+{
+    const u8 *b = rdram + (n64 & 0x1FFFFFFFu);
+    return (u32)b[0] << 24 | (u32)b[1] << 16 | (u32)b[2] << 8 | b[3];
+}
+
+static void img_put(u8 *rdram, u32 n64, u32 v)
+{
+    u8 *b = rdram + (n64 & 0x1FFFFFFFu);
+    b[0] = (u8)(v >> 24); b[1] = (u8)(v >> 16); b[2] = (u8)(v >> 8); b[3] = (u8)v;
+}
+
+static void snd_queue_import(const u8 *rdram)
+{
+    OSMesgQueue *q = nat_queue(NAT_Q_SND_CMD);
+    u32 valid = img_word(rdram, SNDQ_VALID), first = img_word(rdram, SNDQ_FIRST), slots = img_word(rdram, SNDQ_SLOTS);
+
+    nat_queue_create(NAT_Q_SND_CMD);
+    if (img_word(rdram, SNDQ_COUNT) != 128 || valid > 128 || first >= 128 || (slots & 0x1FFFFFFFu) + 128 * 4 > 0x800000u) return;
+    for (u32 k = 0; k < valid; k++) {
+        u32 i = (first + k) & 127;
+        q->msg[i] = (OSMesg)nat_map_host(img_word(rdram, slots + 4 * i));
+    }
+    q->validCount = (int32_t)valid;
+    q->first = (int32_t)first;
+}
+
+static void snd_queue_export(u8 *rdram)
+{
+    OSMesgQueue *q = nat_queue(NAT_Q_SND_CMD);
+    u32 slots = img_word(rdram, SNDQ_SLOTS);
+
+    if (img_word(rdram, SNDQ_COUNT) != 128 || q->msgCount != 128 || q->validCount < 0 || q->validCount > 128 || q->first < 0 || q->first >= 128 ||
+        (slots & 0x1FFFFFFFu) + 128 * 4 > 0x800000u) return;
+    for (int32_t k = 0; k < q->validCount; k++) {
+        u32 i = (u32)(q->first + k) & 127;
+        img_put(rdram, slots + 4 * i, q->msg[i] ? nat_map_n64(q->msg[i]) : 0);
+    }
+    img_put(rdram, SNDQ_VALID, (u32)q->validCount);
+    img_put(rdram, SNDQ_FIRST, (u32)q->first);
+}
 
 void dc_native_import(const u8 *rdram, const u8 *scratch)
 {
     nat_import(rdram);
     nat_scratch_import(scratch);
+    snd_queue_import(rdram);
 }
 
 void dc_native_export(u8 *rdram, u8 *scratch)
 {
     nat_export(rdram);
     nat_scratch_export(scratch);
+    snd_queue_export(rdram);
 }
 
 void dc_native_patch(const u32 *phys, const u32 *val, int n) { nat_patch_words(phys, val, n); }
