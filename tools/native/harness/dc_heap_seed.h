@@ -14,6 +14,7 @@
 #include "native/nat.h"
 #include "native/nat_heap.h"
 #include "native/nat_view.h"
+#include "native/nat_nb.h"
 #include "core.h"
 #include <stdlib.h>
 
@@ -68,5 +69,17 @@ static void dc_heap_block_seed(u32 payload, u32 size)
         dc_seed_word(header + 32, 0);
         dc_seed_word(NAT_DEFAULT_HEAP_PTR, header);               /* heap.default_heap */
     }
+}
+
+/* The request array of the running DMA list (pi_list.requests) is a table of typed records the callers of dma_list_start own; in a recorded case it is
+ * words of a heap block that the import leaves as raw bytes. The pre-statement gives the list a host copy of the `count` requests, read through the address
+ * accessors and registered in the address map (nat_nb.h) so the pointer maps back to the block's address. */
+static void dc_pi_requests_view(void)
+{
+    u32 count = pi_list.count;
+
+    if (pi_list.requests == NULL || count == 0 || count > 4096u)
+        return;
+    pi_list.requests = (PiRequest *)nb_load_words(nat_map_n64(pi_list.requests), 3u * count, NULL);
 }
 #endif
