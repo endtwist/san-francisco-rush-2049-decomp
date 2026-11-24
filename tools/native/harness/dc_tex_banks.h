@@ -106,4 +106,14 @@ static inline void dc_blit_pool_names_view(void)
         if (blits[i].name != NULL && blits[i].name != NAT_PTR_NONE && nat_is_token(blits[i].name))
             blits[i].name = (u8 *)nat_bytes_view(nat_map_n64(blits[i].name), 48);
 }
+
+/* the glyph page textures of the text state are directory entries of the font's bank too */
+static inline void dc_text_pages_view(void)
+{
+    unsigned i;
+
+    for (i = 0; i < sizeof text.page_tex / sizeof text.page_tex[0]; i++)
+        if (text.page_tex[i] != NULL && text.page_tex[i] != NAT_PTR_NONE && nat_is_token(text.page_tex[i]))
+            text.page_tex[i] = dc_texture_entry(nat_map_n64(text.page_tex[i]));
+}
 #endif
