@@ -31,7 +31,6 @@ static s16 road_cross(s16 gate)
     RoadPointV *pts;
     s16 found;
 
-    (void)nat_route_pts();   /* the typed block the later race_road_length reads */
     pts = nt_get_points_stride(route_pts, count, 6);
     found = gate_road_cross_find(pts, count, gate);
     free(pts);

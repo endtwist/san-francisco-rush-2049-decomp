@@ -14,9 +14,10 @@
  *
  * The track blob is a loader-owned byte run (plans/native-loaders.md) that keeps its own position words: reads of it go through the
  * track_blob_* readers (track_blob.h), the one write per branch record through section_points_set. A position in the blob is a u32 only
- * inside this file, where the format stores it; every pointer member of the state gets a typed pointer. road_graph_link_build and
- * track_bounds_compute take typed arguments (the road branches with their point lists, the route points, the vertex array and its ranges), which
- * are read from the blob here; the links, sections and bounds they return are stored back into the blob's branch records and the state's members.
+ * inside this file, where the format stores it; every pointer member of the state gets a typed pointer. road_graph_link_build takes typed arguments
+ * (the road branches with their point lists and the route points), which
+ * are read from the blob here; the links and sections it returns are stored back into the blob's branch records. track_bounds_compute gathers its own
+ * vertices and ranges from the state and stores the bounds in the state's members.
  *
  * ROM: 0x800BAAA0 (696 bytes)
  * ROM: 0x800B93A8 (920 bytes)  gate_path_lengths_compute
@@ -33,8 +34,7 @@
 #include "track_blob.h"
 void pp_gate_cross_indices_update(s16 mode);
 void road_graph_link_build(RoadView *road, const RoadPointV *route);   /* physics/road_graph_link_build.c */
-void track_bounds_compute(const RoadPointV *vertices, s32 vertex_count, const VertexRangeV *ranges, s32 range_count, s16 bounds_min[3],
-                          s16 bounds_max[3]);                          /* track/track_bounds_compute.c */
+void track_bounds_compute(void);                                       /* track/track_bounds_compute.c: gathers the vertices and the ranges itself */
 
 #define ROAD_SECTION_OFFSET 812   /* the road section follows the checkpoint section of the track blob */
 
@@ -121,48 +121,6 @@ static void road_links_build(void)
     road_links_store(branches, &road);
     road_view_free(&road);
     free(route);
-}
-
-/* ceil(a / b) for b > 0 */
-static s64 ceil_div(s64 a, s64 b)
-{
-    s64 q = a / b;
-
-    return (a % b != 0 && a > 0) ? q + 1 : q;
-}
-
-/* the bounds of the track vertices (track_vertex_table, vertex_count of them): the eligible ones are the first map_net and those of the branches of kind
- * 1, whose point run is a range of the vertex array */
-static void track_bounds_update(void)
-{
-    s32 vertex_count = (s32)track_state_block.vertex_count;
-    u32 vertex_base = nat_map_n64(track_vertex_table);
-    RoadPointV *vertices = points_read(vertex_base, vertex_count);
-    s32 range_count = (s32)road_graph.branch_count;
-    u32 branches = nat_map_n64(road_graph.branches);
-    VertexRangeV *ranges = (VertexRangeV *)calloc((size_t)(range_count > 0 ? range_count : 1), sizeof *ranges);
-    s16 bounds_min[3];
-    s16 bounds_max[3];
-    s32 i;
-
-    for (i = 0; i < range_count; i++) {
-        u32 record = branches + 16u * (u32)i;
-        s64 run = track_blob_u32(record + 12u);
-        s64 length = track_blob_u16(record + 10u);
-
-        ranges[i].kind = track_blob_u8(record);
-        ranges[i].first = (s32)ceil_div(run - (s64)vertex_base, 6);
-        ranges[i].count = (s32)(ceil_div(run + 6 * length - (s64)vertex_base, 6) - ranges[i].first);
-    }
-    track_bounds_compute(vertices, vertex_count, ranges, range_count, bounds_min, bounds_max);
-    map_min = bounds_min[0];
-    track_bounds.min_y = bounds_min[1];
-    map_min_z = bounds_min[2];
-    map_max = bounds_max[0];
-    track_bounds.max_y = bounds_max[1];
-    map_z_bounds.map_max_z = bounds_max[2];
-    free(vertices);
-    free(ranges);
 }
 
 /* the point after `point` on route 0: the next one, or at the end of the route the first point of the loop section */
@@ -264,7 +222,7 @@ void pp_road_data_load(void)
         gate_path_lengths_compute();
         pp_gate_cross_indices_update(-1);
         road_links_build();
-        track_bounds_update();
+        track_bounds_compute();
         gate_path_lengths_compute();
         return;
     }
@@ -307,6 +265,6 @@ void pp_road_data_load(void)
     }
     pp_gate_cross_indices_update(-1);
     road_links_build();
-    track_bounds_update();
+    track_bounds_compute();
     gate_path_lengths_compute();
 }
