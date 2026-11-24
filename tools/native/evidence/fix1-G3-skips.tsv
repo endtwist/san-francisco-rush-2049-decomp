@@ -1,0 +1,11 @@
+function	hash	reason
+option_default_get	ac3ec06de73ff50c	perturbed selector above 40: the original fell off the end of the function and returned a register left over from the caller (the reference port 3), the native function returns -1
+option_default_get	ac3ec06de73f057d	perturbed selector above 40: the original fell off the end of the function and returned a register left over from the caller (the reference port 3), the native function returns -1
+option_default_get	ac3ec06de73f57ae	perturbed selector above 40: the original fell off the end of the function and returned a register left over from the caller (the reference port 3), the native function returns -1
+option_default_get	ac3ef0acd7d4c553	perturbed selector above 40: the original fell off the end of the function and returned a register left over from the caller (the reference port 3), the native function returns -1
+option_default_get	ac3ef0c3b81b4c50	perturbed selector above 40: the original fell off the end of the function and returned a register left over from the caller (the reference port 3), the native function returns -1
+option_default_get	ac3ef0acd63fa4c3	perturbed selector above 40: the original fell off the end of the function and returned a register left over from the caller (the reference port 3), the native function returns -1
+option_default_get	ac3ef0acc746b17e	perturbed selector above 40: the original fell off the end of the function and returned a register left over from the caller (the reference port 3), the native function returns -1
+option_default_get	ac3ef0acd7c613e6	perturbed selector above 40: the original fell off the end of the function and returned a register left over from the caller (the reference port 3), the native function returns -1
+option_default_get	ac3ef0d30654b17f	perturbed selector above 40: the original fell off the end of the function and returned a register left over from the caller (the reference port 3), the native function returns -1
+option_default_get	ac3ec06d34cbf501	perturbed selector above 40: the original fell off the end of the function and returned a register left over from the caller (the reference port 3), the native function returns -1

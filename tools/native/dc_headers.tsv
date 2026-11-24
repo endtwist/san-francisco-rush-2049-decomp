@@ -202,3 +202,44 @@ game/frontend/text_glyphs_emit.c	dc-include: "dc_tex_banks.h"
 game/frontend/text_glyphs_emit.c	dc-include: "native/nat_font.h"
 game/frontend/text_glyphs_emit.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
 game/frontend/text_glyphs_emit.c	dc-pre: dc_text_pages_view();   (the glyph page textures: host directory entries)
+game/frontend/text_line_height.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
+game/frontend/text_draw.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
+game/frontend/text_draw_string.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
+game/modes/text_char_spacing_set.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
+game/hud/pause_confirm_draw.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
+game/frontend/postrace_screen_draw.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
+game/frontend/audio_options_slide_draw.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
+game/frontend/audio_options_draw.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
+game/frontend/results_menu_draw.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
+game/frontend/options_row_draw.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
+game/frontend/options_hud_list_draw.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
+game/frontend/pause_menu_draw.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
+game/frontend/title_text_draw.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
+game/frontend/results_standings_text.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
+game/frontend/results_standings_stunt_draw.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
+game/ai/audio_options_layout_measure.c	dc-pre: nat_font_attach();   (the font tables are attached to the state before the call)
+game/frontend/text_line_height.c	dc-include: "native/nat_font.h"
+game/frontend/text_draw.c	dc-include: "native/nat_font.h"
+game/frontend/text_draw_string.c	dc-include: "native/nat_font.h"
+game/modes/text_char_spacing_set.c	dc-include: "native/nat_font.h"
+game/hud/pause_confirm_draw.c	dc-include: "native/nat_font.h"
+game/frontend/postrace_screen_draw.c	dc-include: "native/nat_font.h"
+game/frontend/audio_options_slide_draw.c	dc-include: "native/nat_font.h"
+game/frontend/audio_options_draw.c	dc-include: "native/nat_font.h"
+game/frontend/results_menu_draw.c	dc-include: "native/nat_font.h"
+game/frontend/options_row_draw.c	dc-include: "native/nat_font.h"
+game/frontend/options_hud_list_draw.c	dc-include: "native/nat_font.h"
+game/frontend/pause_menu_draw.c	dc-include: "native/nat_font.h"
+game/frontend/title_text_draw.c	dc-include: "native/nat_font.h"
+game/frontend/results_standings_text.c	dc-include: "native/nat_font.h"
+game/frontend/results_standings_stunt_draw.c	dc-include: "native/nat_font.h"
+game/ai/audio_options_layout_measure.c	dc-include: "native/nat_font.h"
+game/save/profile_mode_get.c	dc-objects: ghost_profile_refs.slot, ghost_race_profile_refs.slot   (the profile slot record and the chain behind it are heap objects the state import leaves as tokens)
+game/save/profile_car_set.c	dc-objects: ghost_profile_refs.slot, ghost_race_profile_refs.slot   (the profile slot record and the chain behind it are heap objects the state import leaves as tokens)
+game/save/profile_view_set.c	dc-objects: ghost_profile_refs.slot, ghost_race_profile_refs.slot   (the profile slot record and the chain behind it are heap objects the state import leaves as tokens)
+game/save/profile_init.c	dc-objects: ghost_profile_refs.slot, ghost_race_profile_refs.slot   (the profile slot record and the chain behind it are heap objects the state import leaves as tokens)
+game/save/profile_option_get.c	dc-objects: ghost_profile_refs.slot, ghost_race_profile_refs.slot   (the profile slot record and the chain behind it are heap objects the state import leaves as tokens)
+game/save/profile_track_set.c	dc-objects: ghost_profile_refs.slot, ghost_race_profile_refs.slot   (the profile slot record and the chain behind it are heap objects the state import leaves as tokens)
+game/save/profile_car_part_set.c	dc-objects: ghost_profile_refs.slot, ghost_race_profile_refs.slot   (the profile slot record and the chain behind it are heap objects the state import leaves as tokens)
+game/save/profile_init.c	dc-const: 80000300=00000001   (osTvType: option_default_get reads it for option 9)
+game/save/option_default_get.c	dc-const: 80000300=00000001   (osTvType)
