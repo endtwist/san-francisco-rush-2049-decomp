@@ -7,32 +7,39 @@
  *
  *   dc_arg_struct   a pointer to a record the model knows (struct id of native/types.h): the object of a heap record type (nat_obj_at), the member
  *                   or element of a global block (nat_ptr) otherwise
- *   dc_arg_scalar   a pointer to numbers (u8 ... s64, f32, f64): a pointer to the native member where one exists and the element is a word or
- *                   wider, else a host copy of `count` elements, read through the address accessors (a word of the caller's frame is a cell, any
- *                   other word the member or the image copy) and written back element by element when the function changed it (dc_end)
- *   dc_arg_ptrs     a pointer to pointers (an out parameter, a table of records): the same, the elements converted as pointers
+ *   dc_want / dc_commit / dc_get   a pointer to numbers (u8 ... s64, f32, f64) or to pointers (an out parameter, a table of records): the native
+ *                   member where one exists and the element is a word or wider, else a host copy of the words the recorded call touched from there
+ *                   on, read through the address accessors (a word of the caller's frame is a cell, any other word the member or the image copy)
+ *                   and written back element by element when the function changed it (dc_end)
  *   dc_arg_fn       a function pointer: the native function listed for the ROM code address (nat_callback_of)
  *   dc_ret_ptr      a returned pointer as the N64 address of the native object (nat_map_n64)
  */
 #ifndef DC_THUNK_H
 #define DC_THUNK_H
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "native/nat.h"
 #include "native/nat_thunk.h"
 
-#define DC_MIRRORS 32
-typedef struct { u32 n64; u32 width, count; u8 kind; u8 *buf, *orig; s32 sid; } DcMirror;   /* kind: 0 numbers, 1 pointers */
-static DcMirror dc_mir_[DC_MIRRORS];
-static int dc_nmir_;
+/* the span in bytes, from n64, that the recorded call touched within `limit` bytes (dc_main.c): the size of a host copy */
+u32 dc_case_extent(u32 n64, u32 limit);
 
-static void dc_begin(void)
-{
-    for (int i = 0; i < dc_nmir_; i++) { free(dc_mir_[i].buf); free(dc_mir_[i].orig); }
-    dc_nmir_ = 0;
-}
+#define DC_REQS 16
+typedef struct { u32 n64, width, count, min; u8 kind; s32 sid; int mode; void *p; } DcReq;   /* mode: 0 NULL, 1 none (-1), 2 native pointer, 3 host copy */
+typedef struct { u32 lo, hi; u32 width; u8 kind; u8 *buf, *orig; s32 sid; } DcWin;      /* [lo, hi): physical byte range; kind 0 numbers, 1 pointers */
+static DcReq dc_req_[DC_REQS];
+static DcWin dc_win_[DC_REQS];
+static int dc_nreq_, dc_nwin_;
 
 static u32 dc_phys_(u32 n64) { return n64 & 0x1FFFFFFFu; }
+
+static void dc_free_(void)
+{
+    for (int i = 0; i < dc_nwin_; i++) { free(dc_win_[i].buf); free(dc_win_[i].orig); }
+    dc_nwin_ = dc_nreq_ = 0;
+}
+static void dc_begin(void) { dc_free_(); }
 
 /* the pointer a word of the image stands for: struct id `sid` (-1: none known) */
 static void *dc_ptr_in_(s32 sid, u32 w)
@@ -51,50 +58,178 @@ static u32 dc_ret_ptr(const void *p)
     return nat_map_n64(p);
 }
 
-static void *dc_mirror_(u32 n64, u32 width, u32 count, u8 kind, s32 sid)
+/* A pointer argument that points at numbers (or at pointers): dc_want records it, dc_commit makes the host copies, dc_get gives the pointer.
+ * A pointer to a native member (numbers of a word or wider, pointers) is used as it is. Any other pointer gets a host copy of the words the recorded call
+ * touched from there on (at least `count` elements): one copy per run of overlapping arguments of the same element type, so two arguments that overlap
+ * (an out vector that is also an input) see the same elements. */
+/* 1 when the native pointer p holds the `count` elements at n64 one after the other, as the image has them (a member of a record is not an array of the
+ * following members' type: the layout of the native record differs from the N64 one) */
+static int dc_linear_(const void *p, u32 n64, u32 width, u32 count)
 {
-    u32 phys = dc_phys_(n64), end = phys >= GC_RDRAM_SIZE ? GC_RDRAM_SIZE + PP_SCRATCH_SIZE : GC_RDRAM_SIZE;
-    u32 es = kind ? (u32)sizeof(void *) : width;
-    DcMirror *m;
-    u8 *b;
-
-    if (phys + width > end) pp_fault("dc_thunk: pointer argument outside the image", n64);
-    if (count > (end - phys) / width) count = (end - phys) / width;
-    if (dc_nmir_ == DC_MIRRORS) pp_fault("dc_thunk: too many pointer arguments", n64);
-    m = &dc_mir_[dc_nmir_++];
-    m->n64 = n64; m->width = width; m->count = count; m->kind = kind; m->sid = sid;
-    m->buf = (u8 *)calloc(count ? count : 1, es);
-    m->orig = (u8 *)calloc(count ? count : 1, es);
-    b = m->buf;
+    const u8 *b = (const u8 *)p;
     for (u32 i = 0; i < count; i++) {
         u32 a = n64 + i * width;
-        if (kind) {
-            void *p = dc_ptr_in_(sid, nt_rd32(a));
-            memcpy(b + i * es, &p, sizeof p);
-        } else if (width == 8) {
+        if (width == 4) { u32 v; memcpy(&v, b + 4 * i, 4); if (v != nt_rd32(a)) return 0; }
+        else if (width == 2) { u16 v; memcpy(&v, b + 2 * i, 2); if (v != nt_rd16(a)) return 0; }
+        else if (width == 1) { if (b[i] != nt_rd8(a)) return 0; }
+        else { u64 v; memcpy(&v, b + 8 * i, 8); if (v != ((u64)nt_rd32(a) << 32 | nt_rd32(a + 4))) return 0; }
+    }
+    return 1;
+}
+
+static void dc_want(u32 n64, u32 width, u32 count, u8 kind, s32 sid)
+{
+    DcReq *q;
+    u32 phys, end, ext;
+
+    if (dc_nreq_ == DC_REQS) pp_fault("dc_thunk: too many pointer arguments", n64);
+    q = &dc_req_[dc_nreq_++];
+    q->n64 = n64; q->width = width; q->count = q->min = count ? count : 1; q->kind = kind; q->sid = sid; q->p = NULL;
+    if (n64 == 0) { q->mode = 0; return; }
+    if (n64 == 0xFFFFFFFFu) { q->mode = 1; return; }
+    phys = dc_phys_(n64);
+    end = phys >= GC_RDRAM_SIZE ? GC_RDRAM_SIZE + PP_SCRATCH_SIZE : GC_RDRAM_SIZE;
+    ext = (dc_case_extent(n64, 0x1000u) + width - 1) / width;
+    if (ext > q->count) q->count = ext;
+    if (phys + width > end) pp_fault("dc_thunk: pointer argument outside the image", n64);
+    if (q->count > (end - phys) / width) q->count = (end - phys) / width;
+    if (phys < GC_RDRAM_SIZE && (kind || width >= 4)) {
+        void *p = nat_map_host(n64);
+        if (!nat_is_token(p) && (kind || dc_linear_(p, n64, width, q->count))) { q->mode = 2; q->p = p; return; }
+    }
+    q->mode = 3;
+}
+
+/* a pointer into a host copy that the function (or a callee) stored in the state maps back to the N64 address of its element (nat_map_n64 asks the hook for
+ * a pointer it does not know), so the export writes the address the original stored */
+static u32 dc_hook_(const void *p)
+{
+    for (int k = 0; k < dc_nwin_; k++) {
+        const DcWin *w = &dc_win_[k];
+        size_t es = w->kind ? sizeof(void *) : w->width, n = (w->hi - w->lo) / w->width;
+        const u8 *b = (const u8 *)p;
+        if (b >= w->buf && b < w->buf + n * es)
+            return 0x80000000u | (w->lo + (u32)((size_t)(b - w->buf) / es) * w->width);
+    }
+    return 0xFFFFFFFFu;
+}
+
+static void dc_win_fill_(DcWin *w)
+{
+    u32 n = (w->hi - w->lo) / w->width, es = w->kind ? (u32)sizeof(void *) : w->width, base = 0x80000000u | w->lo;
+    w->buf = (u8 *)calloc(n ? n : 1, es);
+    w->orig = (u8 *)calloc(n ? n : 1, es);
+    for (u32 i = 0; i < n; i++) {
+        u32 a = base + i * w->width;
+        u8 *b = w->buf + (size_t)i * es;
+        if (w->kind) {
+            void *p = dc_ptr_in_(w->sid, nt_rd32(a));
+            memcpy(b, &p, sizeof p);
+        } else if (w->width == 8) {
             u64 v = (u64)nt_rd32(a) << 32 | nt_rd32(a + 4);
-            memcpy(b + i * es, &v, 8);
-        } else if (width == 4) {
-            u32 v = nt_rd32(a); memcpy(b + i * es, &v, 4);
-        } else if (width == 2) {
-            u16 v = nt_rd16(a); memcpy(b + i * es, &v, 2);
+            memcpy(b, &v, 8);
+        } else if (w->width == 4) {
+            u32 v = nt_rd32(a); memcpy(b, &v, 4);
+        } else if (w->width == 2) {
+            u16 v = nt_rd16(a); memcpy(b, &v, 2);
         } else {
-            b[i] = nt_rd8(a);
+            b[0] = nt_rd8(a);
         }
     }
-    memcpy(m->orig, m->buf, (size_t)count * es);
-    return m->buf;
+    memcpy(w->orig, w->buf, (size_t)n * es);
+}
+
+static void dc_commit(void)
+{
+    /* the words the call touched after a pointer argument may belong to another argument of another element type (a frame holds locals of every
+     * type side by side): a copy stops where such an argument starts */
+    for (int i = 0; i < dc_nreq_; i++) {
+        DcReq *q = &dc_req_[i];
+        u32 lo, hi;
+        if (q->mode != 3) continue;
+        lo = dc_phys_(q->n64); hi = lo + q->count * q->width;
+        for (int j = 0; j < dc_nreq_; j++) {
+            DcReq *r = &dc_req_[j];
+            u32 rl;
+            if (j == i || r->mode != 3 || (r->kind == q->kind && r->width == q->width)) continue;
+            rl = dc_phys_(r->n64);
+            if (rl > lo && rl < hi) {
+                u32 n = (rl - lo + q->width - 1) / q->width;
+                q->count = n > q->min ? n : q->min;
+                hi = lo + q->count * q->width;
+            }
+        }
+    }
+    for (int i = 0; i < dc_nreq_; i++) {
+        DcReq *q = &dc_req_[i];
+        u32 lo, hi;
+        int k;
+        if (q->mode != 3) continue;
+        lo = dc_phys_(q->n64); hi = lo + q->count * q->width;
+        for (k = 0; k < dc_nwin_; k++) {
+            DcWin *w = &dc_win_[k];
+            if (hi <= w->lo || lo >= w->hi) continue;
+            if (w->kind != q->kind || w->width != q->width || (lo - w->lo) % q->width) pp_fault("dc_thunk: pointer arguments overlap with different element types", q->n64);
+            if (lo < w->lo) w->lo = lo;
+            if (hi > w->hi) w->hi = hi;
+            break;
+        }
+        if (k == dc_nwin_) {
+            DcWin *w = &dc_win_[dc_nwin_++];
+            w->lo = lo; w->hi = hi; w->width = q->width; w->kind = q->kind; w->sid = q->sid; w->buf = w->orig = NULL;
+        }
+    }
+    /* extending a window can make it reach another of the same kind: merge until none overlaps */
+    for (int again = 1; again;) {
+        again = 0;
+        for (int a = 0; a < dc_nwin_ && !again; a++)
+            for (int b = a + 1; b < dc_nwin_ && !again; b++) {
+                DcWin *x = &dc_win_[a], *y = &dc_win_[b];
+                if (y->hi <= x->lo || y->lo >= x->hi) continue;
+                if (x->kind != y->kind || x->width != y->width || (y->lo - x->lo) % x->width) pp_fault("dc_thunk: pointer arguments overlap with different element types", 0x80000000u | x->lo);
+                if (y->lo < x->lo) x->lo = y->lo;
+                if (y->hi > x->hi) x->hi = y->hi;
+                *y = dc_win_[--dc_nwin_];
+                again = 1;
+            }
+    }
+    for (int k = 0; k < dc_nwin_; k++) dc_win_fill_(&dc_win_[k]);
+    nat_foreign_hook_add(dc_hook_);
+    if (getenv("DC_THUNK_TRACE")) {
+        for (int i = 0; i < dc_nreq_; i++)
+            fprintf(stderr, "dc_thunk: arg %d: 0x%08X width %u count %u kind %u mode %d\n", i, dc_req_[i].n64, dc_req_[i].width, dc_req_[i].count, dc_req_[i].kind, dc_req_[i].mode);
+        for (int k = 0; k < dc_nwin_; k++)
+            fprintf(stderr, "dc_thunk: copy 0x%08X..0x%08X width %u kind %u\n", 0x80000000u | dc_win_[k].lo, 0x80000000u | dc_win_[k].hi, dc_win_[k].width, dc_win_[k].kind);
+    }
+}
+
+static void *dc_get(int i)
+{
+    DcReq *q = &dc_req_[i];
+    u32 phys = dc_phys_(q->n64);
+    switch (q->mode) {
+    case 0: return NULL;
+    case 1: return NAT_PTR_NONE;
+    case 2: return q->p;
+    }
+    for (int k = 0; k < dc_nwin_; k++) {
+        DcWin *w = &dc_win_[k];
+        if (w->kind == q->kind && w->width == q->width && phys >= w->lo && phys < w->hi)
+            return w->buf + (size_t)((phys - w->lo) / w->width) * (w->kind ? sizeof(void *) : w->width);
+    }
+    pp_fault("dc_thunk: no host copy for a pointer argument", q->n64);
+    return NULL;
 }
 
 /* the host copies go back: an element the function changed is written to its words, an unchanged one is not touched */
 static void dc_end(void)
 {
-    for (int k = 0; k < dc_nmir_; k++) {
-        DcMirror *m = &dc_mir_[k];
-        u32 es = m->kind ? (u32)sizeof(void *) : m->width;
-        for (u32 i = 0; i < m->count; i++) {
-            u32 a = m->n64 + i * m->width;
-            const u8 *nb = m->buf + i * es, *ob = m->orig + i * es;
+    for (int k = 0; k < dc_nwin_; k++) {
+        DcWin *m = &dc_win_[k];
+        u32 es = m->kind ? (u32)sizeof(void *) : m->width, n = (m->hi - m->lo) / m->width;
+        for (u32 i = 0; i < n; i++) {
+            u32 a = 0x80000000u | (m->lo + i * m->width);
+            const u8 *nb = m->buf + (size_t)i * es, *ob = m->orig + (size_t)i * es;
             if (!memcmp(nb, ob, es)) continue;
             if (m->kind) {
                 void *p;
@@ -112,7 +247,7 @@ static void dc_end(void)
             }
         }
     }
-    dc_begin();
+    dc_free_();
 }
 
 static void *dc_arg_struct(s32 sid, u32 n64)
@@ -121,28 +256,6 @@ static void *dc_arg_struct(s32 sid, u32 n64)
     if (n64 == 0xFFFFFFFFu) return NAT_PTR_NONE;
     if (dc_phys_(n64) >= GC_RDRAM_SIZE) pp_fault("dc_thunk: a record in the caller's frame", n64);
     return dc_ptr_in_(sid, n64);
-}
-
-static void *dc_arg_scalar(u32 n64, u32 width, u32 count)
-{
-    if (n64 == 0) return NULL;
-    if (n64 == 0xFFFFFFFFu) return NAT_PTR_NONE;
-    if (dc_phys_(n64) < GC_RDRAM_SIZE && width >= 4) {
-        void *p = nat_map_host(n64);
-        if (!nat_is_token(p)) return p;
-    }
-    return dc_mirror_(n64, width, count, 0, -1);
-}
-
-static void *dc_arg_ptrs(u32 n64, s32 sid, u32 count)
-{
-    if (n64 == 0) return NULL;
-    if (n64 == 0xFFFFFFFFu) return NAT_PTR_NONE;
-    if (dc_phys_(n64) < GC_RDRAM_SIZE) {
-        void *p = nat_map_host(n64);
-        if (!nat_is_token(p)) return p;
-    }
-    return dc_mirror_(n64, 4, count, 1, sid);
 }
 
 static void *dc_arg_fn(u32 n64)

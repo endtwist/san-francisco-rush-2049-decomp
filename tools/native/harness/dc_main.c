@@ -137,6 +137,19 @@ static void stage_mark(u32 n64, u32 words)
 static int stage_is_marked(u32 p) { u32 k = (p - GC_RDRAM_SIZE) / 4; return p >= GC_RDRAM_SIZE && k < sizeof g_staged && g_staged[k]; }
 static int g_perturb_run;      /* 1: running a perturbed variant on the reference to record it: no comparison with the recording */
 static const DCase *cur;
+
+/* The span in bytes from n64 that the recorded call touched within `limit` bytes of it (0: nothing): the generated entries (dc_thunk.h) size the host copy
+ * of a pointer argument by it; a word the call never touched is zero in the image and holds nothing the function could read. */
+u32 dc_case_extent(u32 n64, u32 limit)
+{
+    u32 base = n64 & 0x1FFFFFFFu, hi = 0;
+    if (!cur) return 0;
+    for (u32 i = 0; i < cur->nw; i++) {
+        u32 p = cur->w[3 * i];
+        if (p >= base && p - base < limit && p + 4 > hi) hi = p + 4;
+    }
+    return hi > base ? hi - base : 0;
+}
 static u32 next_kid;
 static char why[1024]; static int nwhy, failed;
 static void fail(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
@@ -160,6 +173,9 @@ static u32 peek_word(const u8 *r, const u8 *s, u32 phys)
     return (u32)b[0] << 24 | (u32)b[1] << 16 | (u32)b[2] << 8 | b[3];
 }
 
+/* the state module's step between the import and the call (dc_iface.h); a module that has none leaves the state as imported */
+__attribute__((weak)) void dc_native_prepare(const u32 *w, u32 nw, const char *objects) { (void)w; (void)nw; (void)objects; }
+static const char *g_objects = "";      /* --objects NAME,ROOT.MEMBER,...: pointers whose objects the state module makes (dc_iface.h) */
 __attribute__((weak)) void dc_native_poke_local(u32 n64, u32 val) { (void)n64; (void)val; }
 __attribute__((weak)) void dc_native_patch(const u32 *phys, const u32 *val, int n)
 {
@@ -345,6 +361,7 @@ static int run_case_f(const DCase *c)
         free(tr); free(ts);
         if (failed) return 1;
     }
+    dc_native_prepare(c->w, c->nw, g_objects);
     pp_sp = c->entry_sp;
     PPArg a[PP_MAXARGS];
     memset(a, 0, sizeof a);
@@ -659,6 +676,7 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--keep") && i + 1 < argc) parse_keep(argv[++i]);
         else if (!strcmp(argv[i], "--const") && i + 1 < argc) parse_const(argv[++i]);
         else if (!strcmp(argv[i], "--inline") && i + 1 < argc) parse_inline(argv[++i]);
+        else if (!strcmp(argv[i], "--objects") && i + 1 < argc) g_objects = argv[++i];
         else if (!strcmp(argv[i], "--vary") && i + 1 < argc) parse_vary(argv[++i]);
         else if (!strcmp(argv[i], "--direct") && i + 1 < argc) parse_direct(argv[++i]);
         else if (!strcmp(argv[i], "--fn") && i + 1 < argc) want = (u32)strtoul(argv[++i], NULL, 16);

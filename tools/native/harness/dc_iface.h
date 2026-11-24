@@ -34,6 +34,14 @@ void dc_native_patch(const u32 *phys, const u32 *val, int n);
  * pseudo address n64 becomes val (the bits of the original's word) */
 void dc_native_poke_local(u32 n64, u32 val);
 
+/* Optional, strong definition in a module that has a step to take between the import and the call. `w` holds the recorded case's touched words as
+ * triples (physical address, entry value, exit value), `n` triples; `objects` is the `--objects` list of the function (dc-objects in
+ * tools/native/dc_headers.tsv: names of pointer variables and ROOT.MEMBER pointer members). state_native.c makes the heap objects those pointer
+ * words stand for (after the import a pointer to a record the loaders make is a token of the address map until nat_obj_at makes the record). */
+void dc_native_prepare(const u32 *w, u32 n, const char *objects);
+/* a pointer variable of the global state whose target is a record of the model (generated per tree by dc.py from native_layout.c) */
+typedef struct { const char *name; void **slot; u32 n64; s32 sid; } DcPtrRoot;
+
 /* 1 in state_identity.c (the native state is gc_rdram / pp_scratch themselves), 0 in a real module. */
 extern const int dc_native_identity;
 

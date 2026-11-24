@@ -10,9 +10,10 @@ builds the entry from the function's own C definition: this module reads the def
 
 Parameter kinds (tools/native/harness/dc_thunk.h has the runtime half):
   integer / enum / typedef of one    (T)a[i].v.i  (a 64-bit type: v.l)          float: v.f      double: v.d
-  T *, T an integer or float type    dc_arg_scalar: the native member where there is one, else a host copy written back when changed
+  T *, T an integer or float type    dc_want / dc_get: the native member where there is one, else a host copy of the words the recorded call
+                                     touched, written back when changed
   T *, T a record of the model       dc_arg_struct: nat_obj_at (heap record types) / nat_ptr
-  T **                               dc_arg_ptrs
+  T **                               dc_want / dc_get with the elements as pointers
   T name[N], T (*name)[N]            as T *, with N elements (rows * columns for the second form, rows = columns)
   function pointer                   dc_arg_fn
   void *, an unknown record          dc_arg_struct(-1, ...)
@@ -31,7 +32,6 @@ INTS = {'u8': (1, False), 's8': (1, True), 'u16': (2, False), 's16': (2, True), 
         'char': (1, True), 'unsigned char': (1, False), 'signed char': (1, True), 'short': (2, True), 'unsigned short': (2, False),
         'int': (4, True), 'unsigned int': (4, False), 'unsigned': (4, False), 'bool': (1, False), '_Bool': (1, False), 'size_t': (4, False),
         'long long': (8, True), 'unsigned long long': (8, False)}
-DEFAULT_COUNT = {1: 64, 2: 32, 4: 16, 8: 8}
 
 
 def strip_comments(s):
@@ -157,7 +157,7 @@ def gen(name, addr, sym, ret, params_text, sids, sig_len=None):
     rc = classify(ret)
     if rc['stars'] > 1:
         raise Unsupported('a return type with several pointer levels')
-    pre, args, sigs = [], [], ''
+    pre, args, sigs, nreq = [], [], '', 0
     for i, p in enumerate(params):
         v = 'a[%d].v' % i
         f = p['form']
@@ -198,7 +198,8 @@ def gen(name, addr, sym, ret, params_text, sids, sig_len=None):
             c = dict(c, stars=stars)
         if stars == 0 and c['kind'] in ('int', 'f32', 'f64'):
             w = c['width']
-            args.append('(%s)dc_arg_scalar(%s.i, %d, %d)' % (p['type'], v, w, cnt or DEFAULT_COUNT[w]))
+            pre.append('dc_want(%s.i, %d, %d, 0, -1);' % (v, w, cnt or 1))
+            args.append('(%s)dc_get(%d)' % (p['type'], nreq)); nreq += 1
         elif stars == 0 and c['kind'] in ('void', 'rec'):
             if c['kind'] == 'rec' and _is_record(c['base'], sids):
                 args.append('(%s)dc_arg_struct(NAT_SID_%s, %s.i)' % (p['type'], c['base'], v))
@@ -208,10 +209,12 @@ def gen(name, addr, sym, ret, params_text, sids, sig_len=None):
                 args.append('(%s)dc_arg_struct(-1, %s.i)' % (p['type'], v))
         elif stars == 1:
             sid = 'NAT_SID_%s' % c['base'] if c['kind'] == 'rec' and _is_record(c['base'], sids) else '-1'
-            args.append('(%s)dc_arg_ptrs(%s.i, %s, %d)' % (p['type'], v, sid, cnt or 16))
+            pre.append('dc_want(%s.i, 4, %d, 1, %s);' % (v, cnt or 1, sid))
+            args.append('(%s)dc_get(%d)' % (p['type'], nreq)); nreq += 1
         else:
             raise Unsupported('parameter %d (%s): too many pointer levels' % (i, p['type']))
     call = '%s(%s)' % (sym, ', '.join(args))
+    prelude = ''.join('    %s\n' % l for l in pre) + ('    dc_commit();\n' if nreq else '')
     if rc['kind'] == 'void' and rc['stars'] == 0:
         body, rk, rbits = '    %s;\n' % call, 'v', 32
     elif rc['stars'] == 1:
@@ -229,7 +232,7 @@ def gen(name, addr, sym, ret, params_text, sids, sig_len=None):
         raise Unsupported('return type %s' % ret)
     isym = 'dc_info_' + sym
     src = ('%s %s(%s);\n' % (ret, sym, params_text.strip() or 'void') +
-           'static PPRet dc_thunk_%s(const PPArg *a)\n{\n    PPRet r;\n    memset(&r, 0, sizeof r);\n    (void)a;\n    dc_begin();\n%s    dc_end();\n    return r;\n}\n' % (sym, body) +
+           'static PPRet dc_thunk_%s(const PPArg *a)\n{\n    PPRet r;\n    memset(&r, 0, sizeof r);\n    (void)a;\n    dc_begin();\n%s%s    dc_end();\n    return r;\n}\n' % (sym, prelude, body) +
            'const PPPortInfo %s = { "%s", 0x%08Xu, "%s", \'%s\', %d, dc_thunk_%s, \'g\' };\n' % (isym, name, addr, sigs, rk, rbits, sym))
     return src, isym, sigs, rk
 
