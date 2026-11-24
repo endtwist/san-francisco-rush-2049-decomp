@@ -230,16 +230,50 @@ static void skip_direct(u32 want)       /* leave the recorded direct callees tha
  * before the real callee and dc_callee_leave() after it. The first enter of a depth is a call the function under test makes: it is checked
  * against the next recorded call (address and order; arguments are native objects, the callee's own diffcheck covers them). Registry calls
  * that the real callee itself makes (depth > 0) run for real when the harness has their entry, and fail the case otherwise. */
-static int g_callee_depth;
-void dc_callee_enter(u32 addr)
+/* --answer ADDR,...: callees the function under test makes through a trampoline that are not run: a loader, a heap or a file read whose effect the state of the
+ * case cannot reproduce. Their recorded call is checked like any other (address and order), the words the recorded call changed are applied to the native state and
+ * the recorded result is returned (dc-answer in tools/native/dc_headers.tsv). Not applied to the reference run of --perturb. */
+static u32 g_ans[64]; static int g_nans;
+static void parse_answer(const char *s)
 {
-    if (g_perturb_run || !cur) return;
-    if (g_callee_depth++) return;
+    while (*s && g_nans < 64) { char *e; g_ans[g_nans++] = (u32)strtoul(s, &e, 16); s = *e == ',' ? e + 1 : e; if (e == s && *s) break; }
+}
+static int is_answer(u32 a) { for (int i = 0; i < g_nans; i++) if (g_ans[i] == a) return 1; return 0; }
+static const DChild *g_answered;
+
+/* the trampoline of an answered callee: the recorded result into the saved result registers (integer pair, then the first float register) */
+void dc_stub_result(u64 *iregs, u64 *fregs)
+{
+    const DChild *d = g_answered;
+    if (!d) return;
+    iregs[0] = d->ri; iregs[1] = d->ri2;
+    fregs[0] = d->rd ? d->rd : (u64)d->rf;
+}
+
+static int g_callee_depth;
+int dc_callee_enter(u32 addr)
+{
+    if (g_perturb_run || !cur) return 0;
+    if (g_callee_depth++) return 0;
     skip_direct(addr);
     if (g_park && g_park_jb && next_kid >= cur->nk && addr == 0x80007270u) longjmp(*g_park_jb, 1);
-    if (next_kid >= cur->nk) { fail("extra call 0x%08X (recorded %u calls)", addr, cur->nk); return; }
+    if (next_kid >= cur->nk) { fail("extra call 0x%08X (recorded %u calls)", addr, cur->nk); return 0; }
     const DChild *d = &cur->kid[next_kid++];
-    if (d->addr != addr) fail("call %u: made 0x%08X, recorded 0x%08X", next_kid - 1, addr, d->addr);
+    if (d->addr != addr) { fail("call %u: made 0x%08X, recorded 0x%08X", next_kid - 1, addr, d->addr); return 0; }
+    if (is_answer(addr)) {
+        u32 *ph = malloc(d->nchg * 4 + 4), *va = malloc(d->nchg * 4 + 4);
+        u32 np = 0;
+        for (u32 i = 0; i < d->nchg; i++) {
+            u32 p = d->chg[2 * i];
+            if (p >= GC_RDRAM_SIZE) continue;       /* a word of the original's emulated frame: the native code has none */
+            ph[np] = p; va[np] = d->chg[2 * i + 1]; np++;
+        }
+        if (np) dc_native_patch(ph, va, (int)np);
+        free(ph); free(va);
+        g_answered = d;
+        return 1;
+    }
+    return 0;
 }
 void dc_callee_leave(void) { if (g_callee_depth > 0) g_callee_depth--; }
 
@@ -679,6 +713,7 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--objects") && i + 1 < argc) g_objects = argv[++i];
         else if (!strcmp(argv[i], "--vary") && i + 1 < argc) parse_vary(argv[++i]);
         else if (!strcmp(argv[i], "--direct") && i + 1 < argc) parse_direct(argv[++i]);
+        else if (!strcmp(argv[i], "--answer") && i + 1 < argc) parse_answer(argv[++i]);
         else if (!strcmp(argv[i], "--fn") && i + 1 < argc) want = (u32)strtoul(argv[++i], NULL, 16);
         else if (argv[i][0] == '-') { fprintf(stderr, "dc: unknown option %s\n", argv[i]); return 2; }
         else if (nfiles < 4096) files[nfiles++] = argv[i];

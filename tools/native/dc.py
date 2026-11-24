@@ -586,12 +586,13 @@ class Build:
                      'stp x0, x1, [sp, #128]', 'stp x2, x3, [sp, #144]', 'stp x4, x5, [sp, #160]', 'stp x6, x7, [sp, #176]', 'str x8, [sp, #192]',
                      'stp d0, d1, [sp, #208]', 'stp d2, d3, [sp, #224]', 'stp d4, d5, [sp, #240]', 'stp d6, d7, [sp, #256]',
                      'movz w0, #0x%x' % (ad & 0xFFFF), 'movk w0, #0x%x, lsl #16' % (ad >> 16), 'bl %sdc_callee_enter' % u,
+                     'cbz w0, 1f', 'add x0, sp, #128', 'add x1, sp, #208', 'bl %sdc_stub_result' % u, 'b 2f', '1:',      # an answered callee (dc-answer): not run
                      'ldp x0, x1, [sp, #128]', 'ldp x2, x3, [sp, #144]', 'ldp x4, x5, [sp, #160]', 'ldp x6, x7, [sp, #176]', 'ldr x8, [sp, #192]',
                      'ldp d0, d1, [sp, #208]', 'ldp d2, d3, [sp, #224]', 'ldp d4, d5, [sp, #240]', 'ldp d6, d7, [sp, #256]')
                 for k in range(8):
                     emit('ldp x16, x17, [x29, #%d]' % (16 + 16 * k), 'stp x16, x17, [sp, #%d]' % (16 * k))
                 emit('bl %s%s' % (u, sy),
-                     'stp x0, x1, [sp, #128]', 'stp d0, d1, [sp, #208]', 'stp d2, d3, [sp, #224]',
+                     'stp x0, x1, [sp, #128]', 'stp d0, d1, [sp, #208]', 'stp d2, d3, [sp, #224]', '2:',
                      'bl %sdc_callee_leave' % u,
                      'ldp x0, x1, [sp, #128]', 'ldp d0, d1, [sp, #208]', 'ldp d2, d3, [sp, #224]',
                      'mov sp, x29', 'ldp x29, x30, [sp], #16', 'ret')
@@ -602,12 +603,13 @@ class Build:
                 emit(*['movq %s, %d(%%rsp)' % (r, 128 + 8 * k) for k, r in enumerate(regs)])
                 emit(*['movups %%xmm%d, %d(%%rsp)' % (k, 192 + 16 * k) for k in range(8)])
                 emit('movl $%d, %%edi' % ad, 'call %sdc_callee_enter%s' % (u, plt))
+                emit('testl %eax, %eax', 'jz 1f', 'leaq 128(%rsp), %rdi', 'leaq 192(%rsp), %rsi', 'call %sdc_stub_result%s' % (u, plt), 'jmp 2f', '1:')     # an answered callee (dc-answer): not run
                 emit(*['movq %d(%%rsp), %s' % (128 + 8 * k, r) for k, r in enumerate(regs[:6])])
                 emit(*['movups %d(%%rsp), %%xmm%d' % (192 + 16 * k, k) for k in range(8)])
                 for k in range(16):
                     emit('movq %d(%%rbp), %%r11' % (16 + 8 * k), 'movq %%r11, %d(%%rsp)' % (8 * k))
                 emit('movq 176(%rsp), %rax', 'call %s%s%s' % (u, sy, plt),
-                     'movq %rax, 128(%rsp)', 'movq %rdx, 136(%rsp)', 'movups %xmm0, 192(%rsp)', 'movups %xmm1, 208(%rsp)',
+                     'movq %rax, 128(%rsp)', 'movq %rdx, 136(%rsp)', 'movups %xmm0, 192(%rsp)', 'movups %xmm1, 208(%rsp)', '2:',
                      'call %sdc_callee_leave%s' % (u, plt),
                      'movq 128(%rsp), %rax', 'movq 136(%rsp), %rdx', 'movups 192(%rsp), %xmm0', 'movups 208(%rsp), %xmm1',
                      'leave', 'ret')
@@ -1036,7 +1038,7 @@ def hdr_flags(srcs, addr=None):
     the variants leave them alone and every case holds them), and `dc-vary: ADDR=VAL,ADDR=VAL;...` (forced variants: boundaries that
     a pair of words has to hit exactly), `dc-inline: ADDR,...` (callees called directly, a converted function in another file: their
     recorded calls are not expected; link the file with --extra) and `dc-direct: ADDR=file.c,...` (the same, with the file named) and `dc-park:` (a thread main that never returns: the case ends at the first blocking osRecvMesg the call log has no answer for): -> harness flags"""
-    keep, const, vary, direct, inl, objs = [], [], [], [], [], []
+    keep, const, vary, direct, inl, objs, answer = [], [], [], [], [], [], []
     park = False
     for sp in srcs:
         try:
@@ -1053,6 +1055,8 @@ def hdr_flags(srcs, addr=None):
             const += [x.strip() for x in m.group(1).split(',') if x.strip()]
         for m in re.finditer(r'dc-inline:\s*([0-9A-Fa-fx,  ]+)', head):
             inl += [name_addr(x.strip(), '') for x in m.group(1).split(',') if x.strip() and name_addr(x.strip(), '')]
+        for m in re.finditer(r'dc-answer:\s*((?:0x)?[0-9A-Fa-f]{8}(?:\s*,\s*(?:0x)?[0-9A-Fa-f]{8})*)', head):
+            answer += [name_addr(x.strip(), '') for x in m.group(1).split(',') if x.strip() and name_addr(x.strip(), '')]
         for m in re.finditer(r'dc-vary:\s*([0-9A-Fa-f=,; ]+)', head):
             vary.append(m.group(1).strip().replace(' ', ''))
         # `dc-direct: 0xADDR=dir/file.c, ...`: callees the native code calls directly (they are converted, with their own diffcheck;
@@ -1068,7 +1072,7 @@ def hdr_flags(srcs, addr=None):
                     if addr is not None:
                         if f_.strip() not in DIRECT_FILES.setdefault(addr, []):
                             DIRECT_FILES[addr].append(f_.strip())
-    return (['--inline', ','.join(inl)] if inl else []) + (['--direct', ','.join(direct)] if direct else []) + (['--keep', ','.join(keep)] if keep else []) + (['--const', ','.join(const)] if const else []) + (['--vary', ';'.join(vary)] if vary else []) + (['--park'] if park else []) + (['--objects', ','.join(objs)] if objs else [])
+    return (['--inline', ','.join(inl)] if inl else []) + (['--answer', ','.join(answer)] if answer else []) + (['--direct', ','.join(direct)] if direct else []) + (['--keep', ','.join(keep)] if keep else []) + (['--const', ','.join(const)] if const else []) + (['--vary', ';'.join(vary)] if vary else []) + (['--park'] if park else []) + (['--objects', ','.join(objs)] if objs else [])
 
 
 def run_exe(exe, addr, files, a, extra=()):
