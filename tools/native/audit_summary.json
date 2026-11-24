@@ -6,12 +6,12 @@
  },
  "prod": {
   "bridge": 1047,
-  "lit": 376,
+  "lit": 373,
   "macrocall": 91,
   "image": 78,
   "addr": 168,
-  "name": 3,
-  "dispatch": 11
+  "dispatch": 11,
+  "name": 2
  },
  "test": {
   "lit": 10669,
@@ -26,10 +26,10 @@
  },
  "header": {
   "image": 48,
-  "lit": 726,
+  "lit": 724,
   "addr": 191,
   "name": 1880,
-  "bridge": 307,
+  "bridge": 306,
   "dispatch": 18,
   "macrocall": 8
  },
