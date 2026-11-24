@@ -370,6 +370,9 @@ PPRet dc_unported_call(u32 addr, const char *sig, const char *label, int n, cons
         }
         free(tr); free(ts);
     }
+    if (g_perturb_run)      /* the reference answers the callee from the recording: the words the callee read are read here, so the variant's record holds them too */
+        for (u32 i = 0; i < d->nin; i++)
+            if (d->in[2 * i] < GC_RDRAM_SIZE) (void)pp_ld_u32(0x80000000u | d->in[2 * i]);
     if (d->nchg) {
         u32 *ph = malloc(d->nchg * 4), *va = malloc(d->nchg * 4);
         u32 np = 0;
@@ -406,8 +409,43 @@ static int run_case(const DCase *c0)
     return r;
 }
 
+static int cmp_u32(const void *a, const void *b) { u32 x = *(const u32 *)a, y = *(const u32 *)b; return x < y ? -1 : x > y; }
+
+/* The words the callees of the call read (the `in` lists of the recorded calls) that the case does not hold: a perturbed variant's record lists the words the
+ * reference itself read or wrote, and the reference answered its callees from the recording, so what they read is not among them. The native code runs
+ * those callees for real (or reads the words itself where the original handed a string or table to a callee), so the entry image gets the recorded
+ * values; a word the case holds is left alone (the variant's own value). They join the touched words with entry = exit: nothing wrote them. */
+static DCase *case_with_callee_reads(const DCase *c)
+{
+    DCase *m = malloc(sizeof *m);
+    u32 *ph = malloc(((size_t)c->nw + 1) * 4), extra = 0, cap = c->nw;
+
+    *m = *c;
+    for (u32 i = 0; i < c->nw; i++) ph[i] = c->w[3 * i];
+    qsort(ph, c->nw, 4, cmp_u32);
+    m->w = malloc(((size_t)cap + 1) * 12);
+    memcpy(m->w, c->w, (size_t)c->nw * 12);
+    for (u32 k = 0; k < c->nk; k++) {
+        const DChild *d = &c->kid[k];
+
+        for (u32 i = 0; i < d->nin; i++) {
+            u32 p = d->in[2 * i], v = d->in[2 * i + 1];
+
+            if (p >= GC_RDRAM_SIZE || bsearch(&p, ph, c->nw, 4, cmp_u32)) continue;
+            for (u32 j = 0; j < extra; j++) if (m->w[3 * (c->nw + j)] == p) goto have;
+            if (c->nw + extra == cap) { cap = cap * 2 + 16; m->w = realloc(m->w, ((size_t)cap + 1) * 12); }
+            m->w[3 * (c->nw + extra)] = p; m->w[3 * (c->nw + extra) + 1] = v; m->w[3 * (c->nw + extra) + 2] = v; extra++;
+          have:;
+        }
+    }
+    m->nw = c->nw + extra;
+    free(ph);
+    return m;
+}
+
 static int run_case_f(const DCase *c)
 {
+    if (!g_perturb_run && !getenv("DC_NO_CALLEE_READS")) c = case_with_callee_reads(c);
     cur = c; next_kid = 0; g_callee_depth = 0; nwhy = 0; why[0] = 0; failed = 0;
     memset(g_staged, 0, sizeof g_staged); nat_stage_hook = stage_mark;
     memset(gc_rdram, 0, GC_RDRAM_SIZE); memset(pp_scratch, 0, PP_SCRATCH_SIZE);
