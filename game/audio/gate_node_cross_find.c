@@ -1,14 +1,10 @@
 /*
  * gate_node_cross_find — finds where a route's points switch side of a section.
  *
- * Arguments: a section of cp_hdr (80-byte record: position x/z at +12/+20,
- * direction dx/dz at +24/+32, squared range at +36) and a route index. Returns
- * -1 if the route index is not below the count of map_net. A route
- * record (16 bytes) of type 2 yields 0 for section 0 and -1 otherwise. For
- * other routes it walks the route's 6-byte points: among the points within the
- * squared range of the section it takes the side of each (sign of the dot
- * product with the direction) and returns the index of the first in-range point
- * whose side differs from the first in-range point's, or -1 if none does.
+ * Arguments: a section of cp_hdr (checkpoint: position x/z, normal x/z, squared radius) and a route index. Returns -1 if the route index is
+ * not below road_graph.branch_count. A route of type 2 yields 0 for section 0 and -1 otherwise. For other routes it walks the route's points: among
+ * the points within the squared radius of the section it takes the side of each (sign of the dot product with the normal) and returns the
+ * index of the first in-range point whose side differs from the first in-range point's, or -1 if none does.
  *
  * ROM: 0x800BA46C (432 bytes)
  */
@@ -19,10 +15,7 @@
 #include "native/nat_road_table.h"
 #include <assert.h>
 
-s32 pp_gate_node_cross_find(s16 who, s16 route);
-
-/* The branch records and their points are heap records behind pointers, not arrays of the native state: element i is made at its N64
- * address (16-byte branches, 6-byte points). */
+/* The branch records and their points are heap records behind pointers, not arrays of the native state. */
 static RoadBranch *road_branch_at(s32 index)
 {
     return &road_graph.branches->b[nat_idx(index, 1916)];
@@ -76,12 +69,3 @@ s32 pp_gate_node_cross_find(s16 who, s16 route)
     }
     return -1;
 }
-
-PPRet pp_thunk_gate_node_cross_find(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    nat_road_table();
-    r.i = (u32)pp_gate_node_cross_find((s16)a[0].v.i, (s16)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_gate_node_cross_find = { "gate_node_cross_find", 0x800BA46Cu, "ii", 'i', 32, pp_thunk_gate_node_cross_find, 'g' };

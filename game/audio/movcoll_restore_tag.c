@@ -1,23 +1,16 @@
 /*
- * movcoll_restore_tag — copies stored poly and vertex data back for all
- * moving-collision records with a given tag.
+ * movcoll_restore_tag — copies stored poly and vertex data back for all moving-collision records with a given tag.
  *
- * For each moving-collision record (movcoll_item_count of them) whose id equals the argument, the 18 bytes the record stores for its
- * polygon become the body of that polygon in the poly table (g_polys, entry index in the record) and the 8 bytes it stores for its vertex
- * become the vertex in the vertex table (g_verts, entry index in the record). The stored bytes are the big-endian halfwords of the
- * resource.
+ * For each moving-collision item (movcoll_item_count of them) whose id equals the argument, the poly_data the item stores for its polygon
+ * becomes the body of that polygon in the poly table (g_polys, entry item->poly) and the vertex_data it stores for its vertex becomes the
+ * vertex in the vertex table (g_verts, entry item->vertex). The stored values are big-endian halfwords of the resource.
  *
  * ROM: 0x800B2D20 (216 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_str.h"
 
-void pp_movcoll_restore_tag(s32 arg0);
-
-/* The items are heap records behind a pointer word (not an array of the native state): each is made at its N64 address, as are the polygon
- * and the vertex records they overwrite (road data outside the native model). */
+/* The items, polygons and vertices are heap records behind pointers (road data outside the native model); they are reached through their addresses. */
 void pp_movcoll_restore_tag(s32 arg0)
 {
     s32 i;
@@ -41,11 +34,3 @@ void pp_movcoll_restore_tag(s32 arg0)
         }
     }
 }
-
-PPRet pp_thunk_movcoll_restore_tag(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_movcoll_restore_tag((s32)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_movcoll_restore_tag = { "movcoll_restore_tag", 0x800B2D20u, "i", 'v', 32, pp_thunk_movcoll_restore_tag, 'g' };

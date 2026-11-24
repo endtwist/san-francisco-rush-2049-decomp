@@ -1,32 +1,20 @@
 /*
  * voices_init — sets up the voice system for a number of voices.
  *
- * Initialises the request lists voice_req_active_list and the free list (both doubly
- * linked), stores the count in snd_voice_slot_count and snd_voices_total, allocates and
- * clears the voice table (count entries of 24 bytes, snd_voices.table) and a pool of 3 * count 32-byte request nodes
- * (voice_req.pool) from the heap, and links every pool node into the free list. Also clears the five words of
- * voice_release_history and the stop-pending byte, and sets the voice-system-running byte.
- * The static helpers are list_init (set indirect/doubly bytes, then clear)
- * and list_head_clear (head, tail and count to 0).
+ * Initialises the request lists voice_req_active_list and voice_req_free_list (both doubly linked), stores the count in snd_voice_slot_count and
+ * snd_voices_total, allocates and clears the voice table (count VoiceSlot entries, snd_voices.table) and a pool of 3 * count request nodes
+ * (voice_req.pool) from the heap, and links every pool node into the free list. Also clears voice_release_history and the stop-pending flag, and
+ * sets the voices-running flag.
  *
  * ROM: 0x800A4CB8 (408 bytes)
  */
-#include <string.h>
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_voice.h"
-#include "native/nat_bounds.h"
 u32 pp_heap_alloc(Heap *heap, u32 size);
 void pp_heap_block_use_count_adjust(void *payload, s32 decrement);
 
-void pp_voices_init(s32 count);
-
-/* voices_init. The active request list is one record; the free list is the byte pair unk_80146138 /
- * unk_80146139 (indirect, doubly), the count word unk_8014613C and voice_req_free_list (head, tail). The voice table and the request pool are
- * heap blocks the game heap hands out (heap_alloc returns the payload address, the pool's word is voice_req.pool); the table's pointer is
- * snd_voices.table. The blocks are cleared slot by slot and node by node: a slot is a VoiceSlot and a node a VoiceReq made at its
- * place in the block (nat_voice.h). */
+/* The voice table and the request pool are heap blocks the game heap hands out (heap_alloc returns the payload address); the table's
+ * pointer is snd_voices.table, the pool's is voice_req.pool. The blocks are cleared slot by slot and node by node (nat_voice.h). */
 void pp_voices_init(s32 count)
 {
     s32 i;
@@ -63,7 +51,7 @@ void pp_voices_init(s32 count)
     /* the number of voices released in each of the last five voices_update calls */
     for (i = 0; i < 5; i++)
         voice_release_history[i] = 0;
-    /* a byte store at the top of the word: the other three bytes stay */
+    /* the stop-pending flag is the top byte of the word; the other three bytes stay */
     voice_handle_state.stop_pending = (s32)((u32)voice_handle_state.stop_pending & 0x00FFFFFFu);
     snd_manager.voices_running = 1;
 }

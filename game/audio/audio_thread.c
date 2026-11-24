@@ -11,18 +11,14 @@
  * order: audio tasks already posted to the scheduler, the AI buffer-done steps,
  * the retrace messages, the sound-command thread, the audio thread (MusyX frame
  * callback), the DMA-list thread, then the audio tasks again.
- * gc_audio_sp_task_start stands in for the RSP: it hands an M_AUDTASK OSTask to
- * the mixer.
+ * gc_audio_sp_task_start stands in for the RSP: it hands an audio task to the mixer.
  *
  * ROM: none (C helper)
  */
-#include "../runtime/pp_rt.h"
-#include "audio_thread.h"
-#include "audio_out.h"
 #include "native/types.h"
+#include "audio_thread.h"
 #include "native/nat.h"
 #include "native/nat_queues.h"
-#include <stdio.h>
 void pp_snd_pre_nmi(void);
 void pp_snd_audio_frame(void);
 void pp_dma_message_handle(void);   /* memory/dma_thread_main.c */
@@ -51,7 +47,7 @@ s32 gc_audio_post_retrace(void)
 s32 gc_audio_sp_task_start(const OSScTask *task)
 {
     u32 data, n;
-    if (task->task_type != 2)                        /* OSTask.type: M_AUDTASK */
+    if (task->task_type != 2)                        /* M_AUDTASK */
         return -1;
     data = task->data_ptr;                           /* the first SFD block */
     n = task->data_size;                             /* the SFD count */
@@ -60,7 +56,7 @@ s32 gc_audio_sp_task_start(const OSScTask *task)
     return gc_audio_submit_sfd(data, n);
 }
 
-/* __scTaskComplete for an audio task: done message, current RSP task cleared (__scHandleRSP) */
+/* Completes an audio task: the done message goes to its reply queue and the scheduler's current RSP task is cleared. */
 static void complete_task(OSScTask *task)
 {
     if (sched.rsp_task == task)
@@ -80,7 +76,7 @@ s32 gc_audio_sched_audio_tasks(void)
             gc_audio_sp_task_start((OSScTask *)m);
             complete_task((OSScTask *)m);
             ran++;
-            {   /* consume the matching wake-up 0x29E, keep every other message in order */
+            {   /* consume the matching wake-up message (0x29E), keep every other message in order */
                 s32 k = iq->msgCount, j, taken = 0;
                 for (j = 0; j < k; j++) {
                     OSMesg wake = NULL;
@@ -106,7 +102,7 @@ s32 gc_audio_thread_step(void)
     switch (type) {
     case NAT_SCHED_MSG_RETRACE: {
         if (cb_frame != 0) {
-            /* ROM: spin while the scheduler's current RSP task is the audio task. On the host
+            /* The game spins while the scheduler's current RSP task is the audio task. On the host
              * the RSP stage is synchronous, so a task still current here is one a dump caught
              * in flight: finish it (RSP stage + __scTaskComplete) instead of spinning. */
             OSScTask *cur = cur_aud;
@@ -122,7 +118,7 @@ s32 gc_audio_thread_step(void)
         break;
     }
     case NAT_SCHED_MSG_PRENMI:
-        pp_snd_pre_nmi();   /* controller_rumble_thunk */
+        pp_snd_pre_nmi();
         break;
     }
     return type;
@@ -161,14 +157,11 @@ s32 gc_dma_thread_step(void)
     return n;
 }
 
-/* ---- sound-command thread (sound_cmd_thread, thread 10, pri 10) ----------
- * The game-side sound API takes the command lock, fills a
- * block from the 128-entry pool (snd_cmd_alloc) and posts it to the thread's queue (NAT_Q_SND_CMD, nat_snd_cmd_send). The
- * thread frees the block (busy byte +3 = 0) after the command ran. On the N64 it outranks every
- * sender (game 5, gfx list 6, sim 7, audio 9), so it takes the block the moment it is posted
- * and runs the command the moment the sender gives the lock back. A host that never runs it
- * exhausts the pool after 128 commands: snd_cmd_alloc returns NULL and the sender's
- * Msg.type store goes to address 0x2 (the app's "handle 0x2" faults).
+/* ---- sound-command thread (sound_cmd_thread, priority 10) ----------
+ * The game-side sound API takes the command lock, fills a block from the 128-entry pool (snd_cmd_alloc) and posts it to the thread's
+ * queue (NAT_Q_SND_CMD, nat_snd_cmd_send). The thread frees the block after the command ran. It outranks every sender (game 5, gfx list 6,
+ * sim 7, audio 9), so it takes the block the moment it is posted and runs the command the moment the sender gives the lock back. A host
+ * that never runs it exhausts the pool after 128 commands: snd_cmd_alloc returns NULL and the sender writes through it.
  *
  * Host model (snapshot path, single host thread): gc_sound_cmd_attach() sets the two hooks of the queue
  * and the lock; after a post to the queue or a give of the lock from anything but the thread itself, the thread
@@ -179,7 +172,6 @@ s32 gc_dma_thread_step(void)
 static OSMesg g_held;                     /* message the thread received, waiting for the lock */
 static int g_have_held;                   /* g_held is set (a NULL message is a message too) */
 static int g_in_thread, g_sched;          /* the thread is running / the host scheduler posts */
-static long g_cmds;
 
 /* the sound command lock is the host queue of game/native/nat_host.c */
 extern void (*nat_snd_lock_given_hook)(void);
@@ -212,11 +204,7 @@ s32 gc_sound_cmd_step(void)
     g_in_thread = 1;
     musyx_sound_cmd_handle(message);
     g_in_thread = 0;
-    if (type != NAT_SCHED_MSG_RETRACE) {
-        g_cmds++;
-        return 2;
-    }
-    return 1;
+    return type != NAT_SCHED_MSG_RETRACE ? 2 : 1;
 }
 
 s32 gc_sound_cmd_drain(void)
@@ -226,8 +214,6 @@ s32 gc_sound_cmd_drain(void)
         n++;
     return n;
 }
-
-long gc_sound_cmd_count(void) { return g_cmds; }
 
 /* a command was posted to the queue (nat_snd_cmd_posted_hook): the thread runs as after a send to its queue */
 static void after_cmd_post(void)

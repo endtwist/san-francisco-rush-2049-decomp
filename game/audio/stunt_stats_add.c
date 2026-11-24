@@ -1,21 +1,15 @@
 /*
- * stunt_stats_add — accumulates the per-player live counters into the
- * stunt-arena statistics blocks.
+ * stunt_stats_add — accumulates the per-player live counters into the stunt-arena statistics blocks.
  *
- * For each human player (0x8014A108) it picks the 64-byte block numbered
- * track_index - 14 in two places: the profile data reached through the
- * player's resource (offset +1292) and the session copy at 0x80151410. In
- * both blocks it keeps the maximum of the live "maximum" at +8, the maximum
- * per-frame rate (live total / 0x80140804), the running total, the frame count
- * (+0x80140804 per call), a second 16-bit counter fed from the player record
- * and ten 32-bit counters fed from the live 16-bit ones. After each player it
- * calls profile_stats_commit with the player's resource and track_index. The
- * whole call returns early if a player's resource is not loaded.
+ * For each human player (num_humans) it picks the statistics block numbered track_index - 14 in two places: the profile data reached through
+ * the player's resource and the session copy stunt_stats. In both blocks it keeps the maximum of the live best, the maximum per-frame rate
+ * (live key / stunt_rules.time_limit_minutes), the running total, the frame count (plus time_limit_minutes per call), a second 16-bit counter
+ * fed from the player record and ten 32-bit counters fed from the live 16-bit histogram. After each player it calls profile_stats_commit with
+ * the player's resource and track_index. The whole call returns early if a player's resource is not loaded.
  *
- * Native: the player's profile is players[i].profile -> default_car entry -> ProfileSlot -> ProfileData -> ProfileBlock (the note image,
- * native/nat_profile_blk.h: the block is the 64 big-endian bytes at +1292 + 64 * (track_index - 14), read into a StuntStat, updated and
- * written back); the session copy is stunt_stats[], the live counters stunt_scores[]. One update routine serves both. A block outside the
- * profile's four, or the session's four, is a fault. pp_profile_stats_commit is called directly with the handle.
+ * The player's profile is players[i].profile -> default_car entry -> ProfileSlot -> ProfileData -> ProfileBlock (the note image,
+ * native/nat_profile_blk.h: the block is a big-endian record, read into a StuntStat, updated and written back); the live counters are
+ * stunt_scores[]. One update routine serves both. A block outside the profile's four, or the session's four, is a fault.
  *
  * ROM: 0x800F4D94 (600 bytes)
  */
@@ -24,11 +18,12 @@
 #include "native/nat.h"
 #include "native/nat_bounds.h"
 #include "native/nat_profile_blk.h"
-#include "rom_calls.h"
+#include <string.h>
+
+#define STUNT_BLOCKS_OFFSET 1292u   /* the stunt-arena statistics blocks in the profile data */
+#define STUNT_BLOCK_SIZE 64
 
 void pp_profile_stats_commit(ProfileRef *handle, u8 mode);   /* save/profile_stats_commit.c */
-
-void pp_stunt_stats_add(void);
 
 static void stat_load(StuntStat *s, const u8 *b)
 {
@@ -98,11 +93,11 @@ void pp_stunt_stats_add(void)
         if (slot->next == NULL) {
             return;
         }
-        bytes = pb_at(pb_data(slot), 1292u + (u32)(selector * 64), 64);
+        bytes = pb_at(pb_data(slot), STUNT_BLOCKS_OFFSET + (u32)(selector * STUNT_BLOCK_SIZE), STUNT_BLOCK_SIZE);
         stat_load(&stats, bytes);
         stat_add(&stats, &NAT_AT(stunt_scores, player), record);
         stat_store(&stats, bytes);
         stat_add(&NAT_AT(stunt_stats, selector), &NAT_AT(stunt_scores, player), record);
-        pp_profile_stats_commit((ProfileRef *)record->profile, (u8)track_index);   /* the handle record: a default_car entry, whose one word is the slot */
+        pp_profile_stats_commit((ProfileRef *)record->profile, (u8)track_index);   /* the handle is a default_car entry */
     }
 }

@@ -1,28 +1,20 @@
 /*
  * skid_marks_fade — fades out and retires the marks of the skid mark pool.
  *
- * Counts the nodes on the pool's free list, then walks its active list.
- * Each enabled node ages as (timer_sec - start) / (count * 2 / 100 + 2),
- * so the fewer nodes are free the faster the marks fade. With
- * amount = age * 255 + 63, while amount < 255 the mark's alpha byte is set
- * to 255 - amount (capped at 192) and its poly record is rewritten through
- * poly_record_set. Once amount reaches 255 the poly record is freed with
- * poly_record_free and the node is unlinked with pool_node_remove. Nodes with
- * enabled == 0 are skipped.
+ * Counts the nodes on the pool's free list, then walks its active list. Each enabled node ages as (timer_sec - start) / (count * 2 / 100 + 2),
+ * so the fewer nodes are free the faster the marks fade. With amount = age * 255 + 63, while amount < 255 the mark's alpha byte is set to
+ * 255 - amount (capped at 192) and its poly record is rewritten through poly_record_set. Once amount reaches 255 the poly record is freed with
+ * poly_record_free and the node is unlinked with pool_node_remove. Nodes with enabled == 0 are skipped.
  *
  * ROM: 0x800B066C (508 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_pool.h"
 #include "native/ptr_placeholders.h"
 #include "render/poly_native.h"
 
 void poly_record_set(s32 record, s32 count, const Vec3 *positions, u16 parameter, const u32 *color, u16 flags, s32 indexed);   /* render/poly_record_set.c */
 void poly_record_free(s32 record);   /* render/poly_record_free.c */
-
-void pp_skid_marks_fade(void);
 
 /* Fades the marks of the skid pool: the fewer free nodes, the faster they age; a mark that has faded out frees its polygon record
  * and goes back to the pool. */

@@ -5,19 +5,14 @@
  * first node of the free list snd_listener_free_list, sets its type to 0, copies the four 3-float vectors a, b, c, d into the node, links it before
  * the head of the listener list snd_listener_list, sets its ready flag and returns the node.
  *
+ * Both lists are doubly linked and direct (indirect 0, doubly 1: what snd_listener_voice_pools_init sets); the unlink from the free list and the
+ * insert before the head of the listener list are written on the nodes' next and prev members and the lists' head and tail. An empty free
+ * list takes no node: the lock is released and the result is NULL.
+ *
  * ROM: 0x800D63EC (324 bytes)
- * Native: the node is a ListenerNode object (the list heads and tails are typed pointers) and the function returns it. The two list operations are the unlink of the free list and the insert before the head of the listener list,
- * both lists doubly linked and direct (indirect 0, doubly 1: what snd_listener_voice_pools_init sets), written on the nodes' typed next and prev
- * members and the head and tail words. An empty free list (the original stored through address 0) takes no node: the lock is released and the
- * result is NULL.
  */
-#include "pp_rt.h"
 #include "native/types.h"
 #include "native/nat_locks.h"
-#include "native/nat.h"
-
-
-ListenerNode *pp_snd_listener_add(const f32 a[3], const f32 b[3], const f32 c[3], const f32 d[3]);
 
 /* list_remove on the free list: unlinks `node` and counts it out */
 static void free_list_unlink(ListenerNode *node)

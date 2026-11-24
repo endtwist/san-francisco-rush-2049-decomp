@@ -12,10 +12,8 @@
  */
 #include "../native/nat_platform.h"
 #include "../native/nat.h"
-#include "audio_out.h"
 #include "mixer.h"
 #include <stdatomic.h>
-#include <string.h>
 
 #define RING_FRAMES 32768u            /* power of two; ~0.68 s at 48 kHz */
 

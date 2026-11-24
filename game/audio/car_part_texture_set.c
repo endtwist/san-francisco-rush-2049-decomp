@@ -1,15 +1,10 @@
 /*
- * car_part_texture_set — hides or retextures one part of a car model (the name does not
- * match).
+ * car_part_texture_set — hides or retextures one part of a car model.
  *
- * Despite the name nothing here stops a sound. `car` (0..3) picks the per-player
- * draw mask 1 << car (any other value leaves the mask unset), `part` and `car`
- * select the 64-byte entry (car * 13 + part) of the car model table
- * car_part_slots, and `tex` is -1..10; any other value returns at once.
- * With tex == -1 the entry's scene node (+20) is hidden for that mask
- * (scene_node_hide). Otherwise the texture named by table car_part_color_words[tex] is
- * looked up in the resource banks, set on the node (scene_node_tex_set) and the
- * node is shown again for the mask (scene_node_show).
+ * `car` (0..3) picks the per-player draw mask 1 << car (any other value leaves the mask 0), `part` and `car` select the entry
+ * car * 13 + part of car_part_slots, and `tex` is -1..10; any other value returns at once. With tex == -1 the entry's scene node is hidden for
+ * that mask (scene_node_hide). Otherwise the texture named by sheen_texture_names[tex] is looked up in the resource banks, set on the node
+ * (scene_node_tex_set) and the node is shown again for the mask (scene_node_show).
  *
  * ROM: 0x800B2658 (396 bytes)
  */
@@ -21,8 +16,6 @@ void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err)
 void scene_node_hide(s32 node, s32 mode, u32 views);
 void scene_node_show(s32 node, s32 mode, u32 views);
 void pp_scene_node_tex_set(s16 node_index, NlTexture *tex, s32 word);
-
-void pp_car_part_texture_set(s16 part, s16 car, s16 tex);
 
 /* the names of the eleven part textures, indexed by tex */
 static const char *const sheen_texture_names[11] = {

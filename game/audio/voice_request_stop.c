@@ -1,32 +1,19 @@
 /*
  * voice_request_stop — queues a stop request for a voice from the voice table.
  *
- * Takes a voice handle (-1 is ignored). Its 24-byte entry sits in the table at
- * snd_voices.table, indexed by handle & 255; if the entry still holds that handle,
- * the function takes the head node of the free list (voice_req_free_list), marks it
- * kind 2 pointing at the entry, sets the entry's third flag byte, zeroes the
- * entry's handle and hands the node to voice_request_post.
- *
- * voice_request_post (static) either queues the node at the
- * tail of the active list (voice_req_active_list), or, for a kind-2 node whose entry's second flag byte
- * is clear, recycles instead: every node already on voice_req_active_list for the same
- * entry returns to voice_req_free_list, the entry's first flag byte and handle are
- * cleared, and the node itself returns to voice_req_free_list.
+ * Takes a voice handle (-1 is ignored). Its entry sits in snd_voices.table, indexed by the handle's low byte; if the entry still holds that
+ * handle, the function takes the node at the back of the free list (voice_req_free_list), makes it a kind-2 request for the entry, sets the
+ * entry's stopping flag, zeroes the entry's handle and hands the node to voice_request_post.
  *
  * ROM: 0x80095924 (184 bytes)  voice_request_stop
  * ROM: 0x800953CC  voice_request_post
- * Native: the voice entry and the request nodes are heap records (nat_voice.h); the entry of a handle is the slot of its low byte (a
- * handle whose index is not below the voice count names no entry and is ignored); an exhausted node pool drops the request.
+ *
+ * A handle whose index is not below the voice count names no entry and is ignored; an exhausted node pool drops the request.
  *
  * dc-const: 801460F4=00000010   (the voice count, 16 in every session: the bound of the table index reads it; no session word held it for this call)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_voice.h"
-#include "rom_calls.h"
-
-void pp_voice_request_stop(s32 handle);
 
 /* Queues a stop request for the voice `handle` names (-1 and a stale handle are ignored): the entry is flagged (its third flag byte set,
  * its handle cleared) and a kind-2 request for it is posted. */

@@ -1,17 +1,14 @@
 /*
- * res_palette_find — finds a named resource in the loaded resource banks (the
- * name does not match).
+ * res_palette_find — finds a named palette in the loaded resource banks.
  *
- * Despite the name nothing is loaded. It copies `name` to a local buffer,
- * clamps the bank range to lo..hi (hi defaults to the last bank, lang.language banks) and, for each bank that is loaded, binary-searches
- * its sorted 24-byte palette records (palette_tabs[bank]: base and count) for the name.
- * Returns the record and stores the id (record index | bank << 10) in
- * the u16 at `out`; if there is no match returns NULL and stores 0. Callers use
- * the record's colour pointer (+20).
+ * It copies `name` to a local buffer, clamps the bank range to lo..hi (hi defaults to the last bank, lang.language banks) and, for each bank
+ * that is loaded, binary-searches its sorted palette records (palette_tabs[bank]: records and count) for the name. Returns the record and
+ * stores the id (record index | bank << 10) in *out; if there is no match returns NULL and stores 0. Callers use the record's colour data.
+ *
+ * The records are the loader's NlPalette array of the bank; the search is the halving loop of the C library bsearch (with its final
+ * comparison of the single remaining candidate) over strcmp of the key and the record's name.
  *
  * ROM: 0x800B0F68 (364 bytes)
- * Native: the records are the loader's NlPalette array of the bank; the search is the halving loop of the C library bsearch (with its final
- * comparison of the single remaining candidate) over strcmp of the key and the record's name.
  */
 #include <string.h>
 #include "pp_rt.h"
@@ -20,8 +17,6 @@
 #include "native/nat_bounds.h"
 #include "native/loaders/nl_objs.h"
 s8 pp_res_slot_loaded_get(s32 arg0);
-
-void *pp_res_palette_find(const char *name, u16 *out, s8 lo, s8 hi);
 
 /* the record of `table[0..count)` named `key`, or NULL: the search of bsearch, which compares the middle record of each halving and the one
  * left over at the end */

@@ -18,11 +18,7 @@
  *
  * ROM: 0x800D6914 (1260 bytes)
  */
-#include <math.h>
-#include <string.h>
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 
 void *pp_MBOX_FindTexture_Err(const char *name, s16 *out, s8 lo, s8 hi, s32 err);
 void scene_node_show(s32 node, s32 mode, u32 views);
@@ -32,8 +28,6 @@ void mat3_turn_z(f32 angle, f32 (*uv)[3]);
 void pp_scene_node_tex_set(s16 node_index, NlTexture *tex, s32 word);
 
 static const f32 identity[9] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f };
-
-void pp_audio_options_anim(void);
 
 /* The records the function animates are audio_options_row_data[0..7] (rows i and their right-hand twins i + 4) and the selector, which the model
  * holds as audio_options.selector_*: angle, position (x, y, z in a row) and its matrix. A row's previous height is read before the

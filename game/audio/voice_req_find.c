@@ -1,18 +1,12 @@
 /*
  * voice_req_find — finds a voice request by key.
  *
- * Walks the voice-request list at 0x80146160 starting at the word at +12
- * of the list header and following the link at +4 of each node. Returns
- * the first node whose kind byte (+8) is 3 and whose key (+12) equals the
- * argument, or 0 when none matches.
+ * Walks the voice-request list (voice_req_active_list) from its tail. Returns the first node whose kind is 3 and whose key equals the argument, or
+ * NULL when none matches.
  *
  * ROM: 0x800956BC (80 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-
-VoiceReq *pp_voice_req_find(const VoiceSlot *key);
 
 /* The newest active request (the list is walked from its tail) of kind 3 that belongs to the voice entry `key`, or NULL. */
 VoiceReq *pp_voice_req_find(const VoiceSlot *key)

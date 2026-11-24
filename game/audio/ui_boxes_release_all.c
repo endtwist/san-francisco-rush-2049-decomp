@@ -1,37 +1,24 @@
 /*
- * ui_boxes_release_all — releases the blits of all UI box records (the name does
- * not match).
+ * ui_boxes_release_all — releases the blits of all UI box records.
  *
- * Walks the 16 box records. A record whose active flag is set is released when
- * `all` is nonzero or its own flag is zero: its five blits are removed with
- * RemoveBlit and cleared, and the active flag is cleared.
+ * Walks the 16 box records. A record whose active flag is set is released (ui_box_release) when `all` is nonzero or its own flag is zero.
  *
  * ROM: 0x800B45BC (176 bytes)
  */
-#include "pp_rt.h"
-#include "native/types.h"
-#include "native/nat.h"
 /* length of a native array (declared in game/native/types.h) */
 #define MX_COUNT(a) ((s32)(sizeof(a) / sizeof((a)[0])))
 #include "hud/blit_native.h"
 
 void pp_ui_boxes_release_all(s32 arg0);
+void pp_ui_box_release(UiBox *box);   /* audio/ui_box_release.c */
 
-/* Releases every box that is in use and, unless `all` is set, not owned (byte +1 zero). */
+/* Releases every box that is in use and, unless `all` is set, not owned (own flag zero). */
 void pp_ui_boxes_release_all(s32 all)
 {
     s32 b;
-    s32 i;
     for (b = 0; b < MX_COUNT(ui_boxes); b++) {
         UiBox *box = &ui_boxes[b];
-        if (box->active != 0 && (all != 0 || (s8)box->own == 0)) {
-            for (i = 0; i < 5; i++) {
-                if (box->parts[i] != NULL) {
-                    RemoveBlit(box->parts[i]);
-                    box->parts[i] = NULL;
-                }
-            }
-            box->active = 0;
-        }
+        if (box->active != 0 && (all != 0 || (s8)box->own == 0))
+            pp_ui_box_release(box);
     }
 }

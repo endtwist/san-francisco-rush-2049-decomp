@@ -1,21 +1,15 @@
 /*
  * voices_stop_all — flags every active voice for stopping.
  *
- * For each of the 0x801460F4 entries of the voice table (*0x80144C48,
- * 24 bytes each) whose byte +0 is non-zero, sets the stop-request byte
- * at +4 to 1. Then sets the stop-pending byte 0x8011028C, which the audio
- * thread clears once it has carried out the stops.
+ * For each of the snd_voice_slot_count entries of the voice table (voice_slots_view) whose in-use flag is set, sets the stop mark. Then sets
+ * the stop-pending flag (voice_handle_state.stop_pending), which the audio thread clears once it has carried out the stops.
  *
  * ROM: 0x800958B8 (100 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 
-void pp_voices_stop_all(void);
-
-/* Flags every active voice slot (voice_slots_view) to stop and raises the stop-pending flag. The flag is the byte at N64 +0 of the word
- * voice_handle_state.stop_pending (big-endian: its top byte). */
+/* Flags every active voice slot (voice_slots_view) to stop and raises the stop-pending flag, which is the top byte of the word
+ * voice_handle_state.stop_pending. */
 void pp_voices_stop_all(void)
 {
     s32 i;

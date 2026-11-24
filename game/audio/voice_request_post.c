@@ -1,22 +1,16 @@
 /*
  * voice_request_post — files a voice request node (kind 2 retires the entry).
  *
- * A node of kind 2 whose entry has flag byte 1 clear first moves every active
- * node for the same entry from the active list (voice_req_active_list) to the free list
- * voice_req_free_list, clears the entry's flag byte 0 and handle, and puts itself on the
- * front of the free list. Any other node, and any kind-4 node, is put on the
- * front of the active list. The ROM takes the node in register s4 instead of
- * a0; list_remove and list_insert_before do the list work.
+ * A node of kind 2 whose entry has its hold flag clear first moves every active node for the same entry from the active list
+ * (voice_req_active_list) to the free list (voice_req_free_list), clears the entry's in-use flag and handle, and puts itself on the front of the
+ * free list. Any other node, and any kind-4 node, is put on the front of the active list. list_remove and list_insert_before do the list work.
  *
- * Native: the request nodes link through next_link / prev_link (typed); the two lists, the active list and the free list, have typed head and tail
- * and are both doubly linked and direct, so the game's list routines (nat_list.h) work on them. voice_req_free_detach is the free list's removal
- * the other request units use.
+ * The request nodes link through next_link / prev_link; the active list and the free list are doubly linked and direct, so the game's list
+ * routines (nat_list.h) work on them. voice_req_free_detach is the free list's removal the other request units use.
  *
  * ROM: 0x800953CC (212 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_voice.h"
 
 

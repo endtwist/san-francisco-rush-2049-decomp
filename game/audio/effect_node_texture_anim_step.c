@@ -1,17 +1,12 @@
 /*
- * effect_node_texture_anim_step — steps a texture-frame animation on an object.
+ * effect_node_texture_anim_step — steps a texture-frame animation on an effect node.
  *
- * With mode 0 the object is released with effect_node_free(obj, 1). Otherwise
- * it returns while walk_disable is non-zero. The frame time
- * (tick_dt) is subtracted from the object's timer (+16); when the timer runs
- * out the frame (+4) advances and the timer is reloaded with 0.0625. When the
- * frame reaches the model's frame count (+90 of the model record), the object
- * kind's flags (the object_models table, flags member) decide: bit 0x1000
- * releases the object, bit 0x2000 frees the scene node first and then releases
- * it, otherwise the frame wraps to 0. Finally, if the model's base frame plus
- * the current frame differs from its current frame field (+80), the texture id
- * from the texframes table is written into the models record of the scene node id and the
- * field is updated.
+ * With mode 0 the node is released with effect_node_free(node, 1). Otherwise it returns while walk_disable is non-zero. The frame time
+ * (tick_dt) is subtracted from the node's timer (value); when the timer runs out the frame (count) advances and the timer is reloaded with
+ * 0.0625. When the frame reaches the model's frame count, the node kind's flags (object_models[model type].flags) decide: bit 0x1000 releases the
+ * node, bit 0x2000 frees the scene node first and then releases it, otherwise the frame wraps to 0. Finally, if the model's base frame plus
+ * the current frame differs from its current frame field, the texture id from the texframes table is written into the models record of the scene
+ * node and the field is updated.
  *
  * ROM: 0x80094888 (332 bytes)
  */
@@ -19,15 +14,12 @@
 #include "native/types.h"
 #include "native/nat.h"
 #include "native/nat_bounds.h"
-#include "rom_calls.h"
-
-#undef scene_node_free
+#include <string.h>
 
 void effect_node_free(EffectNode *node, s32 unlink);
 void scene_node_free(s16 index, s32 free_children, s32 free_siblings);
-void pp_effect_node_texture_anim_step(EffectNode *obj, s16 mode);
 
-/* The model record the node drives is a heap record behind the untyped link: it is made at its N64 address (TexAnimModel, spec). */
+/* The model record the node drives is a heap record behind the node's untyped link (TexAnimModel). */
 void pp_effect_node_texture_anim_step(EffectNode *obj, s16 mode)
 {
     TexAnimModel *m;
@@ -68,11 +60,3 @@ void pp_effect_node_texture_anim_step(EffectNode *obj, s16 mode)
     }
     effect_node_free(obj, 1);
 }
-
-PPRet pp_thunk_effect_node_texture_anim_step(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_effect_node_texture_anim_step((EffectNode *)nat_obj_at(NAT_SID_EffectNode, a[0].v.i), (s16)a[1].v.i);
-    return r;
-}
-const PPPortInfo pp_info_effect_node_texture_anim_step = { "effect_node_texture_anim_step", 0x80094888u, "ii", 'v', 32, pp_thunk_effect_node_texture_anim_step, 'g' };

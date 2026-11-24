@@ -1,14 +1,14 @@
 /*
  * gate_table_load — copies the checkpoint header, resets section state.
  *
- * Copies the 812-byte checkpoint header of the track blob (a 12-byte header and ten 80-byte sections) into cp_hdr and the checkpoints. The
- * three selected section fields (loop, finish, arming) start at -1 and the limit is set to 90. Over the sections (count in the header) the
- * first one with flag bit 4 becomes the loop checkpoint, bit 1 the finish and bit 2 the arming one. Every section's 20 s16 cells
- * are cleared and both of its timers are set to 45. A selection still negative afterwards becomes 0.
+ * Copies the checkpoint header of the track blob (a short header and ten checkpoint sections) into cp_hdr and the checkpoints. The three
+ * selected section fields (loop, finish, arming) start at -1 and start_time is set to 90. Over the sections (count in the header) the first one
+ * with flag bit 4 becomes the loop checkpoint, bit 1 the finish and bit 2 the arming one. Every section's crossing cells are cleared and both
+ * of its timers are set to 45. A selection still negative afterwards becomes 0.
  *
  * ROM: 0x800BADE0 (388 bytes)
- * Native: the copy decodes each member of the header and of the ten sections from the blob (track_blob.h); the first four header
- * halfwords are overwritten right after the copy, so only the count is read from them.
+ * The copy decodes each member of the header and of the ten sections from the blob (track_blob.h); the first four header halfwords are
+ * overwritten right after the copy, so only the count is read from them.
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -16,13 +16,11 @@
 #include "native/nat_bounds.h"
 #include "track_blob.h"
 
-void pp_gate_table_load(void);
-
 #define CHECKPOINT_HEADER_SIZE 12
 #define CHECKPOINT_SIZE 80
 #define CHECKPOINT_COUNT 10
 
-/* one 80-byte section of the blob into checkpoints[i] and its cells */
+/* one section of the blob (CHECKPOINT_SIZE bytes of big-endian fields) into checkpoints[i] and its cells */
 static void checkpoint_load(s32 i, u32 at)
 {
     Checkpoint *c = &checkpoints[i];
@@ -51,7 +49,7 @@ static void checkpoint_load(s32 i, u32 at)
     c->seglen = track_blob_f32(at + 0x4C);
 }
 
-/* The 20 s16 cells of a section (+34 .. +73): the model has them as Checkpoint members up to +55 and as checkpoint_cells_tail after. */
+/* The 20 s16 crossing cells of a section: the model holds the first eleven as Checkpoint members and the rest in checkpoint_cells_tail. */
 static void checkpoint_cells_clear(s32 i)
 {
     Checkpoint *c = &NAT_AT(checkpoints, i);

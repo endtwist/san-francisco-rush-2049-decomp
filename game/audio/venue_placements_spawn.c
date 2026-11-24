@@ -1,60 +1,40 @@
 /*
  * venue_placements_spawn — instantiates the placed objects of the current venue.
- * (The name is a leftover; it does not touch sound.)
  *
- * Returns at once if bit 8 of debug_flags (0x801174B4) is set while 0x80156994
- * is 0. Otherwise it walks the placement records at *0x801392D0 (36 bytes each,
- * count at 0x801392D4). A record with an action tag above 0 is skipped in game
- * mode 2 (0x8014A110) unless one of its resources has flag 0x1000000, and its
- * moving-collision tag is disabled with movcoll_disable_tag. Records chosen by
- * flag bits 4 and 8 (against the byte 0x80152570) spawn each resource that has
- * flag bit 1 as an object node with venue_object_spawn_node; with the byte
- * 0x80150DD0 set, pp_movcoll_restore_tag(action) is called for the tag too.
- * Records with flag 2048 only disable their tag.
+ * Returns at once if gstate has the attract bit (8) set while expansion_pak is 0. Otherwise it walks the placement records
+ * (venue_scene_records, venue_scene_count of them). A record with an action tag above 0 is skipped in game mode 2 unless one of its
+ * resources has the force flag, and its moving-collision tag is disabled with movcoll_disable_tag. Records chosen by the low and high detail flags
+ * (against hhigh) spawn each resource that has the spawn flag as an object node with venue_object_spawn_node; with level_objects_no_hud set,
+ * movcoll_restore_tag(action) is called for the tag too. Records with the only-tag flag just disable their tag.
  *
- * With 0x80150DD0 clear it also allocates the per-category object arrays
- * (eight categories, counts at 0x80150E28) and the 64-byte moving-body table
- * from the heap, and resolves the keys at 0x801497C0 to nodes. In game mode 6
- * it clears the sixteen 136-byte slots of category 5. At the end it resets the
- * counter 0x80150F80, copies the category array bases to 0x80150E98 and runs
- * venue_object_node_activate on every node of the pool at 0x80143FC8; mode 6 then
- * calls func_8039133C.
- *
- * (venue_object_spawn_node and venue_object_node_activate, which the original held as private
- * copies here, are physics/venue_object_spawn_node.c and physics/venue_object_node_activate.c.)
+ * With level_objects_no_hud clear it also allocates the per-category object arrays (VENUE_CATEGORIES categories, counts venue_pool_count) and the
+ * moving-body table from the heap, and resolves the placement keys to nodes. In game mode 6 it clears the pickup slots. At the end it resets
+ * movcoll_body_count, copies the category array bases to venue_pool_next and runs venue_object_node_activate on every node of the pool; mode 6
+ * then calls battle_pickup_setup.
  *
  * ROM: 0x800B2DF8 (1428 bytes)  venue_placements_spawn
  *
- * Native: the placement records are AnimScene records and their resources AnimKey records (made at their N64 addresses, camera/camera_native.h and
- * venue_native.h), the pools venue_pool_base / venue_pool_next / venue_pool_count, the moving-body table movcoll_bodies, the level objects Target records.
- * The placement keys (level.placement_keys) are loader words, read only; the object made for each key is an entry of the table behind
- * placement_object (the original overwrote the key word with the object's address, or 0). The spawn and the activation are called directly, as the original ran its own copies. The overlay call at game mode 6 stays a
- * registry call until the overlay is a function of its own.
+ * The placement records are AnimScene records and their resources AnimKey records (camera/camera_native.h and venue_native.h), the pools are
+ * venue_pool_base / venue_pool_next / venue_pool_count, the moving-body table is movcoll_bodies, the level objects are Target records. The
+ * placement keys (level.placement_keys) are loader words, read only; the object made for each key is an entry of the table behind
+ * placement_object (the original overwrote the key word with the object's address, or 0).
  *
  * dc-direct: 0x800ABCC8=physics/venue_object_spawn_node.c, 0x800AB7D8=physics/venue_object_node_activate.c
  */
-#include "pp_rt.h"
-#include "rom_calls.h"
-#undef movcoll_disable_tag   /* the converted function, called directly */
-void movcoll_disable_tag(u32 id);
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_idx.h"
-#include "native/nat_bounds.h"
+void movcoll_disable_tag(u32 id);
 #include "native/nat_stage.h"
 #include <stdlib.h>
 #include "camera/camera_native.h"
-#include "physics/movcoll_native.h"
 #include "physics/venue_native.h"
 void pp_movcoll_restore_tag(s32 arg0);
 
 s32 pp_venue_object_spawn_node(AnimScene *scene, ModelNode *model, s16 parent, const f32 *pos, s8 index, s32 place, s32 other);
 void pp_venue_object_node_activate(Target *node);
-void pp_venue_placements_spawn(void);
 u32 pp_heap_alloc(Heap *heap, u32 size);   /* memory/heap_alloc.c */
 void battle_pickup_setup(s32 keep_array);   /* battle/src/battle_main.c */
 
-#define GSTATE_ATTRACT 8u               /* game state bit 3 */
+#define GSTATE_ATTRACT 8u               /* the attract-mode bit of gstate */
 #define MODE_RACE_CHECK 2               /* game mode 2: placements with an action tag spawn only when a resource asks for it */
 #define MODE_BATTLE 6
 #define SCENE_USE_LOW 4                 /* placement scene flags: shown in the low / high detail level, only one of them, only the other */
@@ -179,7 +159,6 @@ static void pools_allocate(void)
     }
 }
 
-/* venue_placements_spawn @ 0x800B2DF8 */
 void pp_venue_placements_spawn(void)
 {
     Target *node;
@@ -209,5 +188,5 @@ void pp_venue_placements_spawn(void)
     for (node = venue_first_object(); node != NULL; node = venue_next_object(node))
         pp_venue_object_node_activate(node);
     if (game_mode == MODE_BATTLE)
-        battle_pickup_setup((s32)level_objects_no_hud);   /* the battle pickup table set-up (battle/src/battle_main.c) */
+        battle_pickup_setup((s32)level_objects_no_hud);
 }

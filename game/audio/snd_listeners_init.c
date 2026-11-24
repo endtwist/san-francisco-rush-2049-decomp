@@ -1,17 +1,15 @@
 /*
  * snd_listeners_init — creates a 3D-sound listener for every player.
  *
- * Does nothing if debug_flags (gstate) has bit 8 set. Otherwise, for each
- * of the num_humans player records (players[], 76 bytes each),
- * it stores in handle_44 a listener from snd_listener_add (vectors default_view_pos,
- * default_view_pos, default_view_target and the triple that starts at default_view_up_x), or -1 when game_mode is 2
- * and the record's first byte is nonzero. It then queues the master volume
- * change with the sfx volume divided by 10.0 and the f32 listener_sfx_amount.
+ * Does nothing if gstate has bit 8 set. Otherwise, for each of the num_humans player records it stores in players[i].listener a listener from
+ * snd_listener_add (vectors default_view_pos, default_view_pos, default_view_target and the up vector default_view_up), or "none" when game_mode
+ * is 2 and the player's car_slot is nonzero. It then queues the master volume change with options.sfx_volume divided by 10.0 and
+ * listener_sfx_amount.
+ *
+ * snd_listener_add takes the four vectors as float triples (the up vector is assembled from the three model words that hold it) and returns
+ * the listener node, which becomes the player's handle (NULL stores the "none" handle).
  *
  * ROM: 0x800D6530 (352 bytes)
- * Native: the player records are players[] (the loop bound is checked against its length), the flags word is gstate and the sfx volume
- * options.sfx_volume. snd_listener_add takes the four vectors as float triples (the last one is read from the three words of the model that
- * hold it, which sit in three blocks) and returns the listener node, which is the player's handle (NULL, no node, stores the "none" handle).
  */
 #include "pp_rt.h"
 #include "native/types.h"
@@ -20,8 +18,6 @@
 #include "snd_listener.h"
 ListenerNode *pp_snd_listener_add(const f32 a[3], const f32 b[3], const f32 c[3], const f32 d[3]);
 void pp_snd_master_volume_queue(f32 blend, f32 amount, s32 first, s32 second);
-
-void pp_snd_listeners_init(void);
 
 void pp_snd_listeners_init(void)
 {

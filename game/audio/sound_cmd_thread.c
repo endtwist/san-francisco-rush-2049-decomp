@@ -1,55 +1,42 @@
 /*
  * sound_cmd_thread — main loop of the game-side sound command thread.
  *
- * Creates the message queue of the thread (NAT_Q_SND_CMD, 128 slots) and
- * registers it as a client of the scheduler (nat_sched_add_client). It
- * then loops forever, receiving one message at a time. A scheduler retrace
- * message (s16 type 1) runs the per-frame sound_frame_update. Anything else is
- * a command block from snd_cmd_alloc: the thread takes the sound command lock
- * (NAT_LOCK_SOUND), runs the handler for the opcode (u8 at +2; operands from +4),
- * clears the block's busy byte (+3) and gives the lock back.
+ * Creates the message queue of the thread (NAT_Q_SND_CMD) and registers it as a client of the scheduler (nat_sched_add_client). It then loops
+ * forever, receiving one message at a time. A scheduler retrace message runs the per-frame sound_frame_update. Anything else is a command block
+ * from snd_cmd_alloc: the thread takes the sound command lock (NAT_LOCK_SOUND), runs the handler for the opcode (SndCmdSlot.kind), clears the
+ * block's busy flag and gives the lock back.
  *
- * Opcodes (the current song is cur_song; sound nodes: +0 next, +0x10 state, +0x18
- * paused, +0x1A pending-command count, +0x24/+0x28/+0x2C/+0x30 parameters,
- * +0x3C voice handle; new sounds wait in the pending list and move to the
- * playing list when their voice starts):
- *    0  start song +4, if none is playing and it differs: pp_music_start(song, s8 +8)
+ * Opcodes (the current song is cur_song; new sounds wait in snd_wait_list and move to snd_playing_list when their voice starts):
+ *    0  start the song named by the command, if none is playing and it differs: music_start(song, s8 argument)
  *    1  stop the current song, if any
- *    2  start sound +0x14 (see snd_play for the duplicate handling in +4)
- *    3  start the voice of sound +4 and move it to the playing list
- *    4  update the parameters of sound +0x14 (values at +4..+0x10, -2.0 = keep)
- *    5  stop sound +4
- *    6  free sound +4
+ *    2  start the sound the command names (see snd_play for the duplicate handling selected by the command's value)
+ *    3  start the voice of the sound and move it to the playing list
+ *    4  update the parameters of the sound (four floats, -2.0 = keep)
+ *    5  stop the sound
+ *    6  free the sound
  *    7  stop everything and free both sound lists
  *    8  pause all sounds
  *    9  resume all sounds
- *   10  pp_snd_master_volume_set(+4, +8 * 1000.0, s8 +0xC, s8 +0xD)
- *   11  ROM: 0x800954A8 (s8 +4)
+ *   10  snd_master_volume_set(value, duration * 1000.0, first, second)
+ *   11  snd_cmd_music_fade_handle (s8 argument)
  *  >=12 nothing
  *
- * musyx_sound_cmd_handle runs the body for one received message, so a host
- * driver can handle messages one at a time without running the loop.
+ * musyx_sound_cmd_handle runs the body for one received message, so a host driver can handle messages one at a time without running the loop.
+ *
+ * A command block is a SndCmdSlot of the command pool (the thread's message is a pointer to it; the scheduler's retrace message is a NatSchedMsg
+ * whose first s16 is the kind, as the command's id is -1). A sound is a SndNode reached through the command's node member. The sound lists are
+ * the typed lists of the model (snd_playing_list, snd_wait_list) and are changed with list_remove / list_insert_before; the event list is a chain
+ * of EventNode records. The scheduler client record is a static of the thread function (it lives as long as the thread). The s8 operands of
+ * opcodes 0 and 11 are the top byte of the command's 32-bit operand word.
  *
  * ROM: 0x800992AC (2180 bytes)
  * dc-park: yes   (a thread main that never returns: a case ends at the first blocking osRecvMesg the recorded call log has no answer for)
- * Native: a command block is a SndCmdSlot of the command pool (the thread's message is a pointer to it; the scheduler's retrace message is a
- * NatSchedMsg whose first s16 is the kind, as the command's id is -1), a sound is a heap record (SndNode, SndNode) reached through the
- * command's node member or through the node address in its +4 word, the sound lists are the typed lists of the model (snd_playing_list, snd_wait_list),
- * the event list a chain of EventNode records. The voice, music and sound-node callees are direct calls in the original's order; the lists are moved with the
- * game's list_remove / list_insert_before (native, game/memory) on the list records. The scheduler client record is a static of the thread function (it lives as long as the thread; the queue and the thread
- * are platform handles, nat_queues.h); the function never returns. Opcode 4 carries four floats in the words at +4, +8, +0xC and +0x10
- * (value, f8, f12, f16); the s8 operands of opcodes 0 and 11 are the top byte of the u32 at +8 / +4 (the game reads the big-endian word).
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_bits.h"
-#include "native/nat_buf.h"
 #include "native/nat_locks.h"
-#include "native/nat_queues.h"
 #include "native/nat_sndcmd.h"
 #include "native/nat_sndnode.h"
-#include "rom_calls.h"
 void pp_voice_request_stop(s32 handle);
 s32 pp_voice_request_start(s32 resource, f32 value, f32 stream);
 void pp_voice_request_doppler_set(s32 handle, f32 value);
@@ -70,8 +57,6 @@ void pp_snd_node_requeue_state3(SndNode *n);   /* audio/snd_node_requeue_state3.
 
 static void dispatch(const SndCmdSlot *cmd);
 void musyx_sound_cmd_handle(OSMesg msg);
-void pp_sound_cmd_thread(void *arg);
-
 /* Receives the messages of the sound command queue for ever: a scheduler retrace message runs the frame update, a command block its handler. */
 void pp_sound_cmd_thread(void *arg)
 {
@@ -87,8 +72,8 @@ void pp_sound_cmd_thread(void *arg)
     }
 }
 
-/* The loop body for one received message: a retrace message (s16 type 1) runs the per-frame update, anything else is a command block that
- * runs under the command lock and is then released (busy byte cleared). The host driver in audio_thread.c (gc_sound_cmd_step) runs exactly
+/* The loop body for one received message: a retrace message runs the per-frame update, anything else is a command block that
+ * runs under the command lock and is then released (busy flag cleared). The host driver in audio_thread.c (gc_sound_cmd_step) runs exactly
  * this per message. A NULL message (the command pool was exhausted when it was posted) has no command to run. */
 void musyx_sound_cmd_handle(OSMesg msg)
 {
@@ -113,8 +98,8 @@ static void effect_setup(SndNode *node)
     pp_snd_node_free(node);
 }
 
-/* the two match loops of opcode 2: a node of the list starting at `node` other than `obj`, with the state test `want` (0: any nonzero state,
- * 1: state == 1) and equal keys +0x34 / +0x38 / +0x14 */
+/* the two match loops of opcode 2: a node of the list starting at `node` other than `obj`, with the state test `want1` (0: any nonzero state,
+ * 1: state == 1) and equal keys (sound_index, owner_slot, mode) */
 static SndNode *find_match(SndNode *node, const SndNode *obj, int want1)
 {
     for (; node != NULL; node = node->next_node) {
@@ -394,18 +379,3 @@ static void dispatch(const SndCmdSlot *cmd)
         break;
     }
 }
-
-PPRet pp_thunk_sound_cmd_thread(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r);
-    /* thunk-side glue (it goes with the switch to native state): the sound a command slot names is a heap record the image import does not make */
-    for (u32 i = 0; i < 128; i++) {
-        SndCmdSlot *slot = &snd_cmd_pool[i];
-
-        if (slot->node != NULL && nat_obj_n64(slot->node) == 0)
-            slot->node = (SndNode *)nat_obj_at(NAT_SID_SndNode, nat_map_n64(slot->node));
-    }
-    pp_sound_cmd_thread(NULL);
-    return r;
-}
-const PPPortInfo pp_info_sound_cmd_thread = { "sound_cmd_thread", 0x800992ACu, "i", 'v', 32, pp_thunk_sound_cmd_thread, 'o' };

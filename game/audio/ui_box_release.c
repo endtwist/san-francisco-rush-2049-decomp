@@ -1,23 +1,13 @@
 /*
- * ui_box_release — releases the blits of one UI box record (the name
- * does not match).
+ * ui_box_release — releases the blits of one UI box record.
  *
- * Does nothing for a null pointer or when the record's flag byte (+0) is zero.
- * Otherwise removes the five blits whose handles are the words at +12, +16, +20,
- * +24 and +28 (RemoveBlit; handles that are 0 are skipped, the others are
- * zeroed) and clears the flag byte. The record has the layout of the 32-byte
- * entries of the table ui_boxes.
+ * Does nothing for a null pointer or when the record's active flag is zero. Otherwise removes the five blits of the box (RemoveBlit; handles
+ * that are NULL are skipped, the others are cleared) and clears the active flag. The record is an entry of the table ui_boxes.
  *
  * ROM: 0x800DC720 (116 bytes)
  */
-#include "pp_rt.h"
 #include "native/types.h"
-#include "native/nat.h"
-#include "native/nat_bounds.h"
 #include "hud/blit_native.h"
-
-void pp_ui_box_release(UiBox *box);
-
 
 void pp_ui_box_release(UiBox *box)
 {

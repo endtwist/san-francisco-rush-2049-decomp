@@ -1,30 +1,20 @@
 /*
  * gate_cross_indices_update — locates checkpoint sections on the road graph.
  *
- * For every section of cp_hdr (80-byte records) it fills the 20 s16 index slots
- * at +46 with crossing indices: slot 0 from gate_road_cross_find, slots 1..4
- * from gate_route_cross_find(section, j - 1) and slots 5.. from
- * gate_node_cross_find(section, route). A negative mode fills all slots, mode 0
+ * For every section of cp_hdr it fills the 20 crossing index slots (cp_slot) of the checkpoint: slot 0 from gate_road_cross_find, slots 1..4
+ * from gate_route_cross_find(section, j - 1) and slots 5.. from gate_node_cross_find(section, route). A negative mode fills all slots, mode 0
  * fills slot 0 and the route slots, and a positive mode fills only that slot.
  *
- * It then stores in +88 of each section the road length to the next section
- * (race_road_length of their slot-0 indices; the last section wraps to the
- * first). lap1_length becomes the sum of those lengths for the sections
- * before the header's finish section (+4); lap_length the sum from the loop
- * section (+2) on. Nothing here concerns audio mixing.
+ * It then stores in each section's seglen the road length to the next section (race_road_length of their nodes; the last section wraps to
+ * the loop section). lap1_length becomes the sum of those lengths for the sections before the finish section (cp_hdr.finish_checkpoint, all of
+ * them when it is section 0); lap_length the sum from the loop section on.
  *
- * gate_node_cross_find (static copy) is described in its own file.
+ * gate_node_cross_find here works on the gathered road view; the version over the road graph is in gate_node_cross_find.c.
  *
  * ROM: 0x800BA7C4 (732 bytes)
  * ROM: 0x800BA46C (432 bytes)  gate_node_cross_find
- * Native: the checkpoints are the typed records (the crossing slots through cp_slot); the road descriptors and their point lists are a
- * typed parameter (the registry thunk gathers them from the loaded road). The three finders and race_road_length are called directly.
  */
-#include <stdlib.h>
-#include "pp_rt.h"
-#include "native/nat_idx.h"
 #include "native/types.h"
-#include "native/nat.h"
 #include "native/nat_track_b6.h"
 #include "native/nat_road_table.h"
 #include "native/nat_track_u6.h"
@@ -33,9 +23,7 @@ s16 gate_road_cross_find(const RoadPointV *points, s32 count, s16 gate_index);
 s16 gate_route_cross_find(const Checkpoint *gate, const RoadPointV *points, s32 count);
 f32 race_road_length(s32 from, s32 to);
 
-void pp_gate_cross_indices_update(s16 mode);
-
-/* The crossing of gate `gate` on the main road (-1 if none): the points of the road are the typed point block of the loaded track (route_pts, 816 points). */
+/* The crossing of gate `gate` on the main road (-1 if none): the points of the road are the typed point block of the loaded track (route_pts). */
 static s16 road_cross(s16 gate)
 {
     s32 count = (s32)map_net;
@@ -107,7 +95,7 @@ void pp_gate_cross_indices_update(s16 mode)
 {
     RoadView roadv;
     const RoadView *road = &roadv;
-    s32 i, j, k, next, done;
+    s32 i, j, k, next, lap1_end;
 
     nt_road_gather(&roadv, 1, road_graph.branch_count);
 
@@ -131,24 +119,14 @@ void pp_gate_cross_indices_update(s16 mode)
     }
     lap1_length = 0.0f;
     lap_length = lap1_length;
-    done = 0;
+    lap1_end = cp_hdr.finish_checkpoint > 0 ? cp_hdr.finish_checkpoint : cp_hdr.count;
     for (k = 0; k < cp_hdr.count; k++) {
         next = (k + 1 == cp_hdr.count) ? cp_hdr.loop_checkpoint : k + 1;
         checkpoints[nat_idx(k, 10)].seglen = race_road_length((s32)checkpoints[k].node, (s32)checkpoints[nat_idx(next, 10)].node);
-        if (k > 0 && k == cp_hdr.finish_checkpoint)
-            done = 1;
-        if (!done)
+        if (k < lap1_end)
             lap1_length = lap1_length + checkpoints[k].seglen;
         if (k >= cp_hdr.loop_checkpoint)
             lap_length = lap_length + checkpoints[k].seglen;
     }
     nt_road_free(&roadv);
 }
-
-PPRet pp_thunk_gate_cross_indices_update(const PPArg *a)
-{
-    PPRet r; memset(&r, 0, sizeof r); (void)a;
-    pp_gate_cross_indices_update((s16)a[0].v.i);
-    return r;
-}
-const PPPortInfo pp_info_gate_cross_indices_update = { "gate_cross_indices_update", 0x800BA7C4u, "i", 'v', 32, pp_thunk_gate_cross_indices_update, 'g' };

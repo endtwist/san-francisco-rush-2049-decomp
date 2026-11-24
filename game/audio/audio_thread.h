@@ -22,18 +22,16 @@
  *                 PI completion it starts the next request of the list the
  *                 engine queued with dma_list_start (sample-cache lines,
  *                 codebooks).               -> gc_dma_thread_step()
- *   scheduler     posts the audio OSScTask (OSTask at +0x10) to
- *                 the RSP and, when the RSP is done, sends task->msg to
- *                 task->msgQ.
+ *   scheduler     posts the audio OSScTask to the RSP and, when the RSP is
+ *                 done, sends the task's reply message to its reply queue.
  *                                           -> gc_audio_sp_task_start()
  *
- * gc_audio_sp_task_start() is the RSP: for an M_AUDTASK OSTask it synthesises
+ * gc_audio_sp_task_start() is the RSP: for an audio task it synthesises
  * the task's SFD blocks with the high-level mixer (gc_audio_submit_task). The
  * scheduler's osSpTaskStartGo host binding should call it; until
  * the scheduler thread runs natively,
  * gc_audio_sched_audio_tasks() takes the audio tasks the game posted to the
- * scheduler's task queue (sc + 0x78) and completes them the way __scExec and
- * __scTaskComplete do.
+ * scheduler's task queue and completes them the way the scheduler does.
  *
  * ROM: none (C helper)
  */
@@ -47,8 +45,6 @@ struct OSScTask;   /* native/types.h: a scheduler task record */
 #ifdef __cplusplus
 extern "C" {
 #endif
-
-#define GC_AUD_SCHED          0x8002E8E8u   /* OSSched; retrace message = the sched itself */
 
 /* Post the scheduler's retrace message to the audio thread's queue (what __scHandleRetrace
  * does for every client). Returns the osSendMesg result (0, or -1 if the queue is full). */
@@ -72,8 +68,8 @@ s32 gc_audio_sp_task_start(const struct OSScTask *task);
 s32 gc_audio_submit_sfd(u32 data, u32 nsfd);
 
 /* Scaffolding until the scheduler thread runs natively: drain the scheduler task queue
- * (sc + 0x78) and the matching wake-up (0x29E on sc + 0x40); run every audio task through
- * gc_audio_sp_task_start and send its done message (task +0x54 to task +0x50). Non-audio
+ * and the matching wake-up message of its interrupt queue; run every audio task through
+ * gc_audio_sp_task_start and send its done message to its reply queue. Non-audio
  * tasks are left alone (re-queued). Returns the number of audio tasks run. */
 s32 gc_audio_sched_audio_tasks(void);
 
@@ -84,7 +80,7 @@ s32 gc_audio_sched_audio_tasks(void);
  * one call. Returns the messages handled. */
 s32 gc_dma_thread_step(void);
 
-/* Sound-command thread sound_cmd_thread (thread 10, pri 10; queue NAT_Q_SND_CMD, the sound command lock,
+/* Sound-command thread sound_cmd_thread (priority 10; queue NAT_Q_SND_CMD, the sound command lock,
  * block pool snd_cmd_pool x 128). It is a scheduler client too: a retrace message runs
  * the per-frame sound update sound_frame_update; a command block runs under the lock and is freed.
  * gc_sound_cmd_post_retrace  post the scheduler's retrace message to the queue.
@@ -97,13 +93,11 @@ s32 gc_dma_thread_step(void);
  * gc_sound_cmd_attach        snapshot path only (no threads): sets the hooks of nat_snd_cmd_send and
  *                            of the sound lock so that a post to the queue or a give of the lock runs the
  *                            thread right after it, as its priority (10, above every sender)
- *                            makes the N64 do. Not for boot_run (real threads).
- * gc_sound_cmd_count         commands handled since process start. */
+ *                            makes the N64 do. Not for boot_run (real threads). */
 s32 gc_sound_cmd_post_retrace(void);
 s32 gc_sound_cmd_step(void);
 s32 gc_sound_cmd_drain(void);
 void gc_sound_cmd_attach(void);
-long gc_sound_cmd_count(void);
 
 /* AI "buffer done" interrupts per 60 Hz VI frame: 22047 Hz DAC / 192 frames per buffer. */
 #define GC_AUD_AI_PER_VI (22047.0 / 192.0 / 60.0)
